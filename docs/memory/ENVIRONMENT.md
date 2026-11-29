@@ -117,6 +117,10 @@ next session the same hour it cost the last one.
 | `file_upload` refuses a path you just wrote | `file_upload TAKES PATHS UNDER` |
 | a dark round control at the edge of a preview screenshot | `A VERCEL PREVIEW BUILD INJECTS` |
 | you are about to say `_to_delete/` blocks the ship script | `_to_delete/ HAS NEVER BLOCKED A SHIP` |
+| a shape or hole measure on a scan returns zero counters, or letters read half height | `THE INK THRESHOLD ON A LIGHT SCAN` |
+| a script you ran in the container cannot find a file you can see under `$HOME/mnt` | `device_bash AND THE CONTAINER ARE TWO MACHINES` |
+| you need a scan loaded into Ilya in Dann's Chrome | `LOADING A SCAN INTO ILYA THROUGH THE EXTENSION` |
+| `gh api` returns 403 on a public repository | `gh NEEDS add_repo FIRST, THEN A PLAIN CLONE` |
 | you need a score file from IMSLP | `IMSLP: ACCEPT THE DISCLAIMER` |
 | you need a paper filed in Dann's library | `THE VOICE PEDAGOGY LIBRARY NEEDS ITS OWN FOLDER GRANT` |
 | you are about to look for Russian scores in OpenScore | `THE OPENSCORE LIEDER CORPUS HOLDS NO RUSSIAN` |
@@ -6258,3 +6262,39 @@ A step 0 measure about where ink sits on a scan has to use the rasteriser Ilya u
 - `pnpm install --frozen-lockfile` exits 1 on "Ignored build scripts" (esbuild, protobufjs, tesseract.js) while still populating `node_modules`. **Check for the directory, not the exit code.**
 
 **The route: clone `Shane` shallow, install, serve the repo over a local static server, load a page that imports `pdfjs-dist`, render the page to a canvas at the lane's pixel size, and read the pixels back.** Name the rasteriser that produced every figure in the report.
+
+
+## THE INK THRESHOLD ON A LIGHT SCAN (desk, 2026-11-28)
+
+**`grey < 160` fragments the Alyabyev Jurgenson scan's lyric letters, and not one enclosed counter closes on the whole
+page.** Measured on `nightingale-p4` (paper tone 227, 1st percentile 89): at `<160` the median component height is 12
+to 26 px where a letter is 33, and a hole count over every component on a row returns **zero**, which cannot be true
+of a line holding о, е and в. **At `<195` letters reach full height and counters appear** (34 holes on the row that
+gave 0). **Every shape figure the desk took before 2026-11-28 17:00 was measured on broken letters and is void.**
+Check the threshold against component height before trusting any shape or counter measure on a light scan.
+
+## device_bash AND THE CONTAINER ARE TWO MACHINES (desk, 2026-11-28)
+
+`device_bash` runs on a VM that mounts Dann's folders at `$HOME/mnt/...`. **The `Bash` tool runs in a different
+container that cannot see those paths**, and `$HOME` there is `/root`. A script written for one and run on the other
+fails with `FileNotFoundError` on paths that plainly exist. **Bring files across with `device_stage_files`**, which
+lands them under `/mnt/user-data/uploads/...`, and send results back with `device_commit_files`, whose `stagedPath`
+must be under `/mnt/user-data/outputs/` or `/mnt/project-files/` and **never the uploads path staging returned**.
+
+## LOADING A SCAN INTO ILYA THROUGH THE EXTENSION (desk, 2026-11-27)
+
+`file_upload` DOES take a ref: `find` locates the score input (it surfaced as a hidden `file-input`), contrary to the
+older note that it is absent from the accessibility tree. The route that worked: `device_stage_files` the PDF, then
+`file_upload` with the `/mnt/user-data/uploads/...` path and that ref. **Press `New song` first**, or the upload
+replaces the open song's score. **Ilya recognises a score it has read before** and offers a card, "Ilya has met this
+music before", with `Open that song` and `Put it in this song`: taking the first reuses the existing reading and
+costs no second 90-second read.
+
+## gh NEEDS add_repo FIRST, THEN A PLAIN CLONE (desk, 2026-11-28)
+
+`gh api` on a public repository the session has not attached returns **403, "GitHub access to this repository is not
+enabled for this session"**. `add_repo` with `access: "read"` answers that anonymous git reads are already served and
+attaches nothing; the clone then works with
+`GIT_LFS_SKIP_SMUDGE=1 git clone --depth 1 <url> /home/claude/<owner>/<repo>`. **`gh search repos` works without any
+of that** and is the cheap way to find whether a repository exists at all. WebFetch on a `github.com/.../tree/...`
+page is refused as `robots_disallowed`, so read repository contents from a clone, never from the web UI.

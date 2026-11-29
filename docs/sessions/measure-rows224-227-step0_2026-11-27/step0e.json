@@ -1,0 +1,224 @@
+[
+ {
+  "name": "nightingale-p2",
+  "w": 4400,
+  "h": 5500,
+  "systems": 3,
+  "banded": 3,
+  "rowsFound": 3,
+  "trip": [],
+  "nosys": 0
+ },
+ {
+  "name": "nightingale-p3",
+  "w": 4400,
+  "h": 5500,
+  "systems": 3,
+  "banded": 3,
+  "rowsFound": 3,
+  "trip": [
+   1
+  ],
+  "nosys": 0
+ },
+ {
+  "name": "nightingale-p4",
+  "w": 4400,
+  "h": 5500,
+  "systems": 16,
+  "banded": 16,
+  "rowsFound": 16,
+  "trip": [
+   2,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16
+  ],
+  "nosys": 0
+ },
+ {
+  "name": "nightingale-p5",
+  "w": 4400,
+  "h": 5500,
+  "systems": 1,
+  "banded": 1,
+  "rowsFound": 1,
+  "trip": [],
+  "nosys": 0
+ },
+ {
+  "name": "nightingale-p6",
+  "skipped": "no MusicXML or no staves in the saved homr output"
+ },
+ {
+  "name": "song1-p1",
+  "w": 4400,
+  "h": 5877,
+  "systems": 4,
+  "banded": 4,
+  "rowsFound": 4,
+  "trip": [
+   1,
+   2,
+   3
+  ],
+  "nosys": 0
+ },
+ {
+  "name": "song1-p2",
+  "w": 4400,
+  "h": 5705,
+  "systems": 4,
+  "banded": 4,
+  "rowsFound": 4,
+  "trip": [
+   1,
+   3,
+   4
+  ],
+  "nosys": 0
+ },
+ {
+  "name": "song2-p1",
+  "w": 4400,
+  "h": 5617,
+  "systems": 3,
+  "banded": 3,
+  "rowsFound": 3,
+  "trip": [
+   1,
+   2,
+   3
+  ],
+  "nosys": 0
+ },
+ {
+  "name": "song2-p4",
+  "w": 4400,
+  "h": 6172,
+  "systems": 4,
+  "banded": 4,
+  "rowsFound": 4,
+  "trip": [
+   1,
+   2,
+   3
+  ],
+  "nosys": 0
+ },
+ {
+  "name": "song3-p1",
+  "w": 4400,
+  "h": 5842,
+  "systems": 1,
+  "banded": 1,
+  "rowsFound": 1,
+  "trip": [],
+  "nosys": 0
+ },
+ {
+  "name": "song3-p6",
+  "w": 4400,
+  "h": 5843,
+  "systems": 5,
+  "banded": 5,
+  "rowsFound": 5,
+  "trip": [
+   1,
+   2,
+   3,
+   4,
+   5
+  ],
+  "nosys": 0
+ },
+ {
+  "name": "song4-p1",
+  "w": 4400,
+  "h": 5823,
+  "systems": 2,
+  "banded": 2,
+  "rowsFound": 2,
+  "trip": [
+   1,
+   2
+  ],
+  "nosys": 0
+ },
+ {
+  "name": "song4-p5",
+  "w": 4400,
+  "h": 5840,
+  "systems": 3,
+  "banded": 3,
+  "rowsFound": 3,
+  "trip": [
+   1
+  ],
+  "nosys": 0
+ },
+ {
+  "name": "withoutsun-p23",
+  "w": 3699,
+  "h": 4920,
+  "systems": 2,
+  "banded": 2,
+  "rowsFound": 2,
+  "trip": [
+   1
+  ],
+  "nosys": 0
+ },
+ {
+  "name": "withoutsun-p4",
+  "w": 3699,
+  "h": 4920,
+  "systems": 3,
+  "banded": 3,
+  "rowsFound": 3,
+  "trip": [
+   1,
+   2
+  ],
+  "nosys": 0
+ },
+ {
+  "name": "withoutsun-p5",
+  "w": 3699,
+  "h": 4920,
+  "systems": 3,
+  "banded": 3,
+  "rowsFound": 3,
+  "trip": [
+   1,
+   2,
+   3
+  ],
+  "nosys": 0
+ },
+ {
+  "name": "withoutsun-p6",
+  "w": 3699,
+  "h": 4920,
+  "systems": 4,
+  "banded": 4,
+  "rowsFound": 4,
+  "trip": [
+   1,
+   2,
+   3,
+   4
+  ],
+  "nosys": 0
+ }
+]

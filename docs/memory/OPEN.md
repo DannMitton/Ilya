@@ -5046,7 +5046,9 @@ Moved onto the bar number's baseline, one staff space to its right, the label si
 
 **What is true today, read by the desk 2026-11-25.** `stripScale` (`apps/web/src/lib/score/loupe-print.svelte.ts:197-203`) returns `min(native, max(1, open * zoom * pinch))`. On a desktop `open` is 1, because the legibility floor at `:201` is gated on `o.phone`, so at rest the scale is 1 and `LoupePrintStrip.svelte:131` draws the image at `boxW * scale`, which is exactly the panel's width whatever the bar measures on paper. A narrow bar is therefore magnified by however narrow it is. `MIN_LETTER_PX = 18` (`:187`) and `LETTER_OF_SPACE = 0.8` (`:189`) are both marked JUDGEMENT, not measured.
 
-**The rule:**
+**THE FIVE RULES BELOW ARE THE DESK'S WORDING, NOT DANN'S RULING. Corrected 2026-11-28 13:11 on his challenge**, transcribed as written: *"I couldn't care less about declaring floors or ceilings so I dbloubt that ruling was mine? Sounds more like another ruling you imposed when you posed an engineering question to this non-programmer"*. **He is right, and the file says so above:** his words of 17:50 are *"It needs to be legible and one bar needs to fit in the Loupe"* and nothing more. The numbered floor, the never-past-native rule, and the ranking between them are the desk's, built from that one sentence. **The cost of the mislabel landed on 2026-11-28:** design r2 told him a floor and a ceiling collide and handed him the ranking as his dilemma, when the desk had written both sides of it. **Nothing below is his to overrule because none of it is his to begin with. What is his is the sentence above: legible, and one bar fits.** This is the same desk habit he named on 2026-09-24 (*"It is your nature to ratify and entrench my first expressed gesture"*) and again on 2026-11-27 10:43. Worded by the desk under `CONTRACT.md` §1 item 6.
+
+**The desk's rules, all five:**
 
 1. **The whole bar fits the Loupe's width.** That is the target, not the ceiling. The strip is no longer drawn to the panel's width.
 2. **Letters never fall below the legible floor, on every device.** The floor stops being phone-only. Its value is unmeasured and the lane measures it rather than inheriting 18 px on faith.
@@ -5168,3 +5170,141 @@ Moved onto the bar number's baseline, one staff space to its right, the label si
 ### The lane carries all of it
 
 Rows 212, 213, and 217 are one lane, because the cut, the clip's content, and the stepper all change the same thing, which is what a stored scan keeps. Dann's rulings inside it: the clip is one measure of music and words (18:14); its left bound is the barline or the clef group (18:08, 18:12); the bar fits the Loupe and stays legible (17:50); the arrows walk measures however the Loupe was opened (18:10).
+
+## ILYA IGNORES A LATIN-SCRIPT UNDERLAY, AND NEVER MISREPRESENTS IT. WORKING DRAFT, 2026-11-27, IN FLUX, NOT RULED
+
+**NOTHING IN THIS SECTION IS RATIFIED.** Dann named the problem at 10:37 and corrected the desk's sketch at 10:41; the desk then wrote both up as rulings, which he struck at 10:43, transcribed as written: *"it is not resonable at this point in our exploration and discovery to lock down something I said as a ruling. I never asked fgor that. I was you to collaborate with me on a solutions that worlks. Then we will take your brief to Fable to poke holes in it and return to account for those shortfalls. This is a plastic process, one in flux."* This is the second naming of the same desk habit (`CONTRACT.md` §5, *"It is your nature to ratify and entrench my first expressed gesture"*, 2026-09-24), so it stands as a rule under §1 item 6: **the desk does not record a thing Dann says in exploration as a ruling, and a design in flux is filed as a dated draft until he says it is ready.** The problem statement below is his; everything after it is a draft the two of them are working on, and it is incomplete by his own test of 10:43, *"does it serve the user? Is the function complete and responsive? No, it is not."*
+
+**His words, transcribed as written:** *"it is likely that international scores may pair Russian with text underlays in other languages that must be ignored: English, French, German, Italian. Solve this problem so that all of these Latin-character langauges are safely IGNORED, not misrepresented."* Said after 10:34, *"Russian does not look like German. Russian is written in Cyrillic characters and we have the full set to match them, even obsolete characters. German uses Latin characters and combinations of diacritics that never appear in Russian. Ilya should not be processing german. It is not bult fo German, it is built for Russian."*
+
+**Scope.** Every Latin-script underlay row, in any language, on any page: English, French, German, Italian, a transliteration, a publisher's imprint, an editorial note. Not German alone. The rule is about the SCRIPT, not the language, which is why it needs no language model.
+
+**What "ignored" means, and it is already ruled.** Ilya draws the row as the print draws it, transcribes nothing from it, seats nothing from it, and names to the singer which line it did transcribe (his ruling of 2026-11-25 02:16, VERSES WRITTEN OUT item 5, above). An ignored row is never misrepresented, which is what Ilya does today.
+
+**WHY HIS TEST CANNOT RUN WHERE THE CODE WOULD PUT IT, and this is the structural finding of 2026-11-27.** Ilya's page reader is loaded with ONE model and it is Cyrillic only: `UNDERLAY_LANG = 'rus_prereform_r2_29000'` (`apps/web/src/lib/omr/underlay-recognize.ts:31`, read 2026-11-27; its only use is `startTesseract` at `:120`). **That model has no Latin letters to return.** So Ilya transcribes a German, French, English or Italian line INTO Cyrillic letters, and the evidence his test needs is gone before any test could read it: of the 41 rows Ilya found on Nightingale page 4, all 41 came back 100 per cent Cyrillic with zero Latin letters, the 16 German lines included (lane dump `../sessions/measure-staff-finder-light-scan_2026-11-25/step3-rows.out.txt`; Fable and the step 0 helper each re-derived it).
+
+**The consequence, and it decides the shape of every fix: a script test must run BEFORE or BESIDE the Cyrillic recognizer, never after it.** Every measure that reads the recognizer's output is reading destroyed evidence. That is why the dictionary-share measure the rows 224/227 lane was built on fails: it scores a German row above the printed Russian line in 18 of 80 (system, look) cases on this page, including the first look on systems 2 and 9 (step 0, 2026-11-27).
+
+**Two families, and the desk's recommendation, NOT MEASURED.**
+
+- **A. A second recognizer pass with a Latin model**, then the row goes to whichever script fits. Cost: a second `.traineddata` in `static/` (Tesseract `deu` is about 1.5 MB gzipped against the 7.8 MB Ilya already ships), plus a second pass over every row. NOT ESTABLISHED: the added page-read time, whether one Latin model covers four languages on period prints, and whether running two languages degrades the Russian reading.
+- **B. A script test on the row's INK, before the OCR runs.** DESK PROPOSAL, coined by the desk 2026-11-27, untested, and it is a hypothesis and not a finding: Latin lowercase carries ascenders (b d f h k l t) and descenders (g j p q y) at high frequency, where Russian lowercase has almost no ascenders beyond «б» and descenders only on «р у ф ц щ», so the vertical ink profile of a Latin row and a Cyrillic row differ measurably. Cost at run time: no model, no bytes, no second pass, and it answers all five languages at once.
+
+**DESK RECOMMENDATION:** measure B first, because it costs nothing at run time and generalizes by script rather than by language, which is the shape of Dann's rule; keep A as the fallback where B does not separate. **Neither is built and neither is measured. The measure runs on the step 0 harness, which is saved.**
+
+**What this does to QUEUE rows 224 and 227.** Steps 1 to 3 of brief r3 are withdrawn: both rested on choosing between rows after the Cyrillic OCR had already run. Row 224 (the band's top edge cutting the Russian line) stands on its own evidence and is unaffected.
+
+**THE SKETCH TAKES NO ROW INDEX, AND THAT IS DANN'S CORRECTION OF THE DESK, 2026-11-27 10:41. NOT RULED**, transcribed as written: *"A poorly-written rule that ignores row 2 would throw away your written-out verses, but we are smarter than that. We can codify the differene between multiple verses (IN CYRILLIC!!!!!!!!!!!) and Latin-character text underlay"*. **Occasion: the desk had answered his geometry proposal of 10:39 by saying geometry cannot tell a Russian second verse from a German line, which is true and which the desk offered as a reason the idea would not work.** That is the status-quo defence tether 22 forbids; the design he asked for was the one that uses both.
+
+**The sketch, and it is not complete. The desk's claim that no part of it names a row's position was overstated: see the open holes below.**
+1. **Geometry finds the candidate rows.** Ilya already does this.
+2. **Script decides each row, one test for every row.** Cyrillic: the row is a verse of the song; Ilya keeps it and numbers it under his ruling of 2026-11-25 02:16. Latin: Ilya draws the row as the print draws it, transcribes nothing from it, and seats nothing from it.
+3. **Ilya names to the singer which line it transcribed** (2026-11-25 02:16, unbuilt).
+
+**What this replaces:** every proposal in this file's history that chose a row by its order on the page, including brief r3's steps 1 to 3 and `underlay-fallback.ts`'s first-qualifying-row rule. A second Russian verse and a German line stop being one problem, because Ilya stops asking where a row sits. The only place a position rule survives is the publisher's imprint below the music, which is Latin and is therefore caught by the script test anyway.
+
+### DISCOVERY OF 2026-11-27 AFTERNOON, ON THE LATIN-UNDERLAY PROBLEM. WORKING RECORD, NOTHING RULED, RESUME POINT
+
+**Dann asked at 17:20 that all of it be recorded before the session turned to the Loupe.** Everything below is a
+measurement or a source, not a decision. All page figures are Nightingale page 4 (Alyabyev «Соловей», Jurgenson,
+16 systems, 400 dpi), rasterised through Ilya's own pdf.js. Scripts and outputs:
+`../sessions/measure-rows224-227-step0_2026-11-27/`. Memos: `../sessions/memo-desk-script-id-survey_r1_2026-11-27.md`
+(literature) and `../sessions/memo-desk-script-id-engineering_r1_2026-11-27.md` (how working systems do it).
+
+**THE STRUCTURAL FACT, and everything else follows from it.** Ilya's reader holds one model, Cyrillic only, so Ilya
+transliterates a Latin row into Cyrillic letters. Any test downstream of that reads Ilya's own corruption. **A script
+test runs on the row's ink, or on a recognizer allowed to answer in both alphabets. Never on Ilya's Cyrillic output.**
+
+**T1, SEATING OFFSET (Dann's, 2026-11-27 11:04).** Top of each lyric line's body in staff spaces below its own
+staff's bottom line, from ink, same method both lines (`seating-ink-only.py`): **Russian 0.94 to 1.71, Latin 3.18 to
+4.56, gap 1.47 spaces, 16 of 16.** The ink-derived tops agree with the hand key to +2.0 px mean, so **the key was
+drawn from ink and not traced off Ilya's band edge**, which Fable had flagged as a possible circularity. **Its real
+content on this page is ordinal: the Russian is the upper line. n is 1 for the convention, not 16.** Untested:
+a page where the translation sits above; a lyric line dropped to clear low notes.
+
+**AND IT PROVES ROW 224 FROM GEOMETRY.** Ilya sets the band's top edge at 1.50 spaces (`underlay-band.ts:27`, `:98`,
+read 2026-11-27). The Russian line's body top runs 0.94 to 1.71. So the edge sits at or below the top of the Russian
+line on essentially every system, which is why the row is cut, why it fails the Russian test, and why the fallback
+reaches the Latin row.
+
+**THE INK THRESHOLD, and it invalidates the desk's own morning numbers.** At `grey < 160` this scan's letters
+fragment: median component height 12 to 26 px where a letter is 33, and **not one enclosed counter closes on the
+whole page**, which is why the desk's hole detector read zero. **At `grey < 195` letters reach full height and
+counters appear** (34 holes on one row against 0). Paper tone is 227, 1st percentile 89. **Every shape figure the
+desk took before 17:00 was measured on broken letters and is owed a re-run.**
+
+**T2, SHAPE SHARE (the desk's, superseded).** Fraction of components reaching outside the line's core. No absolute
+threshold separates the groups; 15 of 16 as a within-page pair. Taken at `<160`, so unreliable. **Superseded by the
+vote below.** The desk earlier blamed its system 16 failure on the band edge; the script never applies the band, so
+that was co-occurrence and is struck.
+
+**THE ABSTAIN VOTE, and it is the afternoon's result** (`vote.py`, Dann's correction of 17:0x: presence of a
+discriminating form, never a share, *"we don't need every single character to differentiate itself otherwise we will
+be stopped by a e o y"*). Per component: aspect, enclosed counters, fill, ink-run crossings at three heights,
+relative height. Gaussian naive Bayes, **a component votes only where its log-odds margin exceeds 1.0 and abstains
+otherwise**, row verdict by majority. **Leave-one-system-out: 30 of 32 rows correct. 42 per cent of components
+abstain.** Both failures are Russian rows called Latin, systems 1 and 16. **Fable inferred system 1 was a capitals
+line; the desk opened the crop and it is lowercase («ло вей мой со»), so that explanation is struck and the cause is
+NOT ESTABLISHED.**
+
+**THE PAIRING IS THE POINT: T1 and the vote fail on different systems.** T1 reads systems 1 and 16 with its widest
+margins; the vote fails on exactly those two and reads the other fourteen. Nothing yet combines them.
+
+**WHAT THE LITERATURE HAS, from the survey memo.** No published absolute Cyrillic-against-Latin test at line or word
+level on period print. The only measured line-level result is Fujii 2017 (arXiv 1708.04671), Table IV, 1.3 per cent
+Cyrillic and 1.1 per cent Latin line error on MODERN books with a partly synthetic test set, about 3M weights.
+Brodić 2013 (PMC3872444) Table 4 gives the ascender share as 19.39 per cent Latin Serbian against 1.74 per cent in
+Cyrillic, but **computed from text files, not images, and at document level**; its Table 3 shows the contrast
+**collapses on capitals** (about 90 to 93 per cent ascender-class in both). Rashid 2010 (DAS) is Greek against Latin
+at component level, 96.37 per cent rising to **98.40 per cent with a neighbour vote inside the line**, a free gain to
+copy. Nothing in the field uses T1's line position or page-internal calibration. Paywalled, for Dann to fetch:
+Spitz 1997 TPAMI 19(3), Hochberg 1997 TPAMI 19(2), Ghosh 2010 TPAMI 32(12), Brodić 2014 Soft Computing, Busch 2005
+TPAMI 27(11). Three PDFs in `~/Downloads/_desk-script-id-2026-11-27/`.
+
+**HOW TESSERACT ITSELF DOES IT, from the engineering memo** (`osdetect.cpp`, Apache-2.0). Per connected component.
+Blobs under 10 px tall or over aspect 2.0 dropped (L41-42, L243-254); each classified at four rotations by the legacy
+adaptive classifier; **a blob votes only where its best script beats the next by more than 1.0 certainty (L503-521),
+so look-alike letters abstain**, which is the design the desk ported above. **Hard floor: fewer than
+`min_characters_to_try`/2 surviving blobs returns failure (L286-289), default 50, so a strip needs 25 or more blobs**
+and a three-to-five-word lyric row sits near it. The parameter is non-init, so lowering it is plausible and untested.
+**Precedent for per-line use:** OCR-D's `ocrd_tesserocr` `deskew.py` runs `operation_level=line` and accepts
+`script_conf` of 10 or more; no measured accuracy found. `worker.detect` in tesseract.js needs `legacyCore` and
+`legacyLang` true. Sizes measured: `osd.traineddata` 10,562,874 B, legacy core about +593,807 B,
+`eng.traineddata` (tessdata_fast) 4,113,088 B; script-level Latin and Cyrillic models 89.4 MB and 29.3 MB, over cap.
+
+**NO PROJECT SHIPS A SMALL STANDALONE SCRIPT CLASSIFIER.** Kraken (Apache-2.0) routes by user-trained line classes;
+eScriptorium takes the script from the user; OCRopus and PaddleOCR have none; OCR-D calls Tesseract OSD and also uses
+a **confidence race** (run each candidate model per segment, keep the best `MeanTextConf`), which is the cheapest
+untested route for Ilya. Transkribus NOT ESTABLISHED. **Avoid Audiveris and homr code for borrowing: AGPL-3.0.**
+
+**WHERE TO RESUME, in the desk's order and nothing ruled.** (1) Re-run the shape figures at `<195`. (2) Find why
+systems 1 and 16 fail the vote. (3) Combine T1 and the vote, since their failures do not overlap, and test the
+combination leave-one-system-out. (4) Add Rashid's neighbour vote. (5) Measure on a second page and a second press,
+which is the only thing that answers whether any of this travels; **n is still 1.** (6) Measure the confidence race,
+which costs 4.1 MB and no new classifier. (7) Row 224 is independent of all of it and is ready to brief.
+
+## THE SQUIRCLE IS ILYA SPEAKING. Dann's framing, 2026-11-28 14:18 and 14:20. NOT A RULING, and he said "so far"
+
+**His words, transcribed as written.** 14:18: *"I think of the squircle as Ilya speaking. Does that reframe it for
+you?"* 14:20: *"Yes it's my idea that [squ]ircles always contain information that is curated commentary or helpful
+navigation? So far. But with way Ilya is my imagined voice behind squircled content"*.
+
+**Occasion.** Drafting the Loupe's courtesy messages (`../sessions/design-loupe-snapshot_r3_2026-11-28.md`), the desk
+flagged that putting prose in a squircle might read as a mark on the music, since the squircle is Ilya's marker for
+the active syllable. **His reframe dissolves it rather than answering it:** the desk was reading the squircle as a
+POINTER, meaning "this note"; he reads it as a SPEAKER, meaning "Ilya here". Under his reading the active syllable
+and a courtesy line are the same act with different content, and prose in a squircle is consistent rather than novel.
+
+**What it would govern if it holds, and this is the desk's extrapolation, not his:** every surface where Ilya
+addresses the singer, the banner about partly-read words included, would share one visual signature for Ilya
+speaking, instead of a different treatment per surface.
+
+**IT IS TESTABLE AGAINST THE SHIPPED BUILD, AND HAS NOT BEEN TESTED.** If every squircle holds curated commentary or
+helpful navigation, then a squircle on screen today holding neither is a defect or an exception he wants named.
+**NOT ESTABLISHED: what the red dashed squircles on MELODY mark** (seen in his screenshots of 2026-11-27 17:35; the
+desk has not read what draws them). The check is a walk across the surfaces, not an argument, and it also answers
+whether a prose squircle in the Loupe arrives as a new kind of thing or as one a singer has already met.
+
+**Open, and the desk's to settle by drawing it, not by reasoning:** inside the Loupe both would be on screen at
+once, the squircle round the active syllable and a squircle holding a sentence. A singer has to tell them apart
+without being told.
