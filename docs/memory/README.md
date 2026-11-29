@@ -60,7 +60,9 @@ Folder grants do not carry between sessions.
 Once the reads are done, emit the sequence-position block from CONTRACT.md §2.
 Nothing else happens before it. The block is invalid without a `looked:` line
 carrying a look you took this session, or COULD NOT OPEN with its reason and its
-cost. If you advise without one, I reply `0` and you stop, look, and re-emit.
+cost, and invalid without a `measured:` line carrying what you ran and what it
+returned, or NOT MEASURED with its reason. If you advise without either, I reply
+`0` and you stop, look, measure, and re-emit.
 
 Then read the repository state yourself with read-only git (CONTRACT.md §4)
 and report it in one line. You do not write with git, ever.
@@ -68,13 +70,17 @@ and report it in one line. You do not write with git, ever.
 Then start on THE ONE THING in STATE.md. Do not bring me an engineering
 choice. Before any helper runs, tell me how long you will be silent.
 
-Before you suggest anything, do these three in order and say which you did.
-1. LOOK. Open the thing in the running app and look at it. Reading the source
+THE ALPHA LAW (CONTRACT.md, the top section). Do these four in order and say
+which you did.
+0. LOOK. Open the thing in the running app and look at it. Reading the source
 is not looking.
-2. READ. Search docs/sessions/ and the project for our prior work on the same
-question, and tell me what you searched and what came back, including when
-nothing did.
-3. THEN suggest. Not before, and not while you are still reading.
+1. READ THE CODE. The lines themselves, this session. Also search
+docs/sessions/ and the project for our prior work on the same question, and
+tell me what you searched and what came back, including when nothing did.
+2. MEASURE the items in question. Run the count, the request, the hash. A
+summary, a snippet, a memory file, and a helper's word are not measurements.
+3. REPORT on that evidence and nothing else. A sentence with no evidence
+beside it does not reach me.
 ```
 
 If that prompt ever needs to grow, something has gone wrong in this folder instead. **Dann grew it himself on 2026-11-26 21:19**, with the three steps above, and that departure is his: *“I'd like you to update the standard opener with the follow-up instructions I gave you today about looking and reading.”* The rule they carry is homed in `CONTRACT.md` section 0.3; the opener repeats it because the folder did not make the desk do it. Its line on the repository state was changed by the desk at the close of 2026-10-20 at Dann's request of 12:32 (*"Can we change "Then ask me for the repository state in one line."? You can do this yourself without my invovlement, cant you?"*, transcribed as written). Its last line was changed by the desk at the close of 2026-10-05 under Dann's rule of 2026-10-04 22:27 (he says what he wants, the desk decides how), a DESK DEFAULT, his to overrule.
