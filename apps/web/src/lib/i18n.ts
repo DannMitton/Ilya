@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,356 keys.
+   This file holds 1,361 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -49,7 +49,7 @@
    intake.        54  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           30  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         7  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
-   loupe.        129  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
+   loupe.        134  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
    lyrics.         3  lib/components/Drawer/IntakeViews.svelte (the receipt line and the tap note of the join of Poem to a scan's Lyrics)
    markup.         2  lib/melody/melody-pages.ts
    meta.          15  lib/components/Drawer/MetadataFields.svelte, lib/components/Paper/TitleHeader.svelte
@@ -738,6 +738,19 @@ const strings: Record<string, Record<Language, string>> = {
 	'loupe.checkPrev':             { en: 'Previous bar to check',         fr: 'Mesure précédente à vérifier' },
 	'loupe.checkNext':             { en: 'Next bar to check',             fr: 'Mesure suivante à vérifier' },
 	'loupe.fillFromPoem':          { en: 'Fill from the poem',            fr: 'Compléter à partir du poème' },
+	// LANE A step 4, DRAFT FOR DANN (not ratified). English is the desk's. French is built from this file's own « Ilya n’a pas pu … » (`upload.err.imageHeic`, `upload.err.pictureUnclear`) and « mesure » (`loupe.checkPrev`).
+	// OPEN CHOICES, his: « situer » or « placer »; « sur la page » or « sur la partition ». `loupe.recentre` is the title of the bar line when it is the way back; « Recentrer » is not in the file, and « imprimé » is `loupe.fillFromPoem`'s neighbour in the banner (« l’imprimé de votre partition »).
+	'loupe.printUnplaced':         { en: 'Ilya could not place this bar on the page.', fr: 'Ilya n’a pas pu situer cette mesure sur la page.' },
+	'loupe.recentre':              { en: 'Put the print back on this bar', fr: 'Ramener l’imprimé sur cette mesure' },
+	// LANE A step 8, DRAFT FOR DANN (not ratified). `loupe.checkPrev` and `loupe.checkNext` (ratified 2026-11-04) say « to check », which is false once the
+	// arrows walk every bar; they are left as ratified and no longer used by the arrows. English is the desk's. French is built from those two ratified
+	// strings with « à vérifier » removed: « Mesure précédente », « Mesure suivante ». No open choice beyond whether Dann wants the old pair retired.
+	'loupe.stepPrev':              { en: 'Previous bar', fr: 'Mesure précédente' },
+	'loupe.stepNext':              { en: 'Next bar', fr: 'Mesure suivante' },
+	// LANE A step 6, DRAFT FOR DANN (not ratified). English is the desk's. French is built from this file's own words: « Redimensionner » is not in the file, and
+	// « fenêtre » and « imprimé » are not a ratified pair for this control. OPEN CHOICES, his: « fenêtre » or « cadre »; « Redimensionner » or « Ajuster ». « hauteur » is
+	// deliberately avoided: in this file it is the word for PITCH (`loupe.station.pitchTakes`). No glossary file was found in the tree to cite.
+	'loupe.apertureResize':        { en: 'Resize the print window', fr: 'Redimensionner la fenêtre de l’imprimé' },
 	'loupe.printAlt':              { en: 'Bar {bar} as printed in your score', fr: 'La mesure {bar} telle qu’imprimée dans votre partition' },
 	'lyrics.filled.note':          { en: 'Filled from your poem. Your score’s print read “{scan}”.', fr: 'Complété à partir de votre poème. Votre partition portait «\u00a0{scan}\u00a0».' },
 	// THE ONE HEADER, ruled by Dann 2026-08-27: DURATION, PITCH and

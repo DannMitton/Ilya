@@ -19,6 +19,8 @@ const notes = (...xs: number[]) => xs.map((x, i) => ({ id: i, x, bar: 1 }));
 /** Notes numbered from `first`, as the notes of a later system are in a page. */
 const notesFrom = (first: number, ...xs: number[]) => xs.map((x, i) => ({ id: first + i, x, bar: 2 }));
 const system = (n: ReturnType<typeof notes>, rows: RowLayout[], hasBand = true): SystemLayout => ({ staffSpace: 30, notes: n, hasBand, rows });
+/** The foot of every row these tests make: offsetY 265 plus the framed height, over the page's 1100 (lane A step 2, `rowsFoot`). */
+const FOOT = Math.round(((265 + transform(1).height) / 1100) * 1e5) / 1e5;
 const layout = (...systems: SystemLayout[]): PageLayout => ({ width: 1200, height: 1100, systems, unfound: 0 });
 const shape = (p: ReturnType<typeof seatPage>) => p.words.map((w) => w.syllables.map((s) => [s.text, s.syllabic, s.note]));
 
@@ -62,7 +64,7 @@ describe('pageTokens, the dash that is the print\'s line', () => {
 describe('seatPage', () => {
 	it('seats the words of a row under the notes of its system, a word the engine cuts across several', () => {
 		const page = seatPage(layout(system(notes(100, 200, 300, 400, 500), [row(0)])), [[box('Средь', 90, 110), box('шумного', 180, 320), box('бала', 380, 520)]], seams);
-		expect(page.systems).toEqual([{ written: true, bars: [1, 1], why: null }]);
+		expect(page.systems).toEqual([{ written: true, bars: [1, 1], why: null, foot: FOOT }]);
 		// Six units for five notes: «но» is the one the least-cost alignment leaves out, and its letters join the next syllable of the word.
 		expect(shape(page)).toEqual([
 			[['Средь', 'single', 0]],
@@ -79,7 +81,7 @@ describe('seatPage', () => {
 
 	it('does not seat a row that is not Russian, and says the system took no words', () => {
 		const page = seatPage(layout(system(notes(100, 200), [row(0)])), [[box('Wohl', 80, 120), box('dem', 180, 220)]], seams);
-		expect(page.systems).toEqual([{ written: false, bars: [1, 1], why: 'no Russian row' }]);
+		expect(page.systems).toEqual([{ written: false, bars: [1, 1], why: 'no Russian row', foot: FOOT }]);
 		expect(page.words).toEqual([]);
 		expect(page.stats).toMatchObject({ russianRows: 0, systemsRussian: 0 });
 	});
@@ -100,15 +102,15 @@ describe('seatPage', () => {
 	it('keeps the words of the system that has a Russian row where another of the page has none, and says which, with its bars', () => {
 		const page = seatPage(layout(system(notes(100), [row(0)]), system(notesFrom(10, 100, 200), [row(1)])), [[box('мир', 80, 120)], [box('qq', 80, 120)]], seams);
 		expect(page.systems).toEqual([
-			{ written: true, bars: [1, 1], why: null },
-			{ written: false, bars: [2, 2], why: 'no Russian row' },
+			{ written: true, bars: [1, 1], why: null, foot: FOOT },
+			{ written: false, bars: [2, 2], why: 'no Russian row', foot: FOOT },
 		]);
 		expect(shape(page)).toEqual([[['мир', 'single', 0]]]);
 	});
 
 	it('gives a system the first and the last bar of its notes, as homr numbers them on the page', () => {
 		const n = [{ id: 0, x: 100, bar: 7 }, { id: 1, x: 200, bar: 8 }, { id: 2, x: 300, bar: 9 }];
-		expect(seatPage(layout(system(n, [row(0)])), [[box('qq', 80, 120)]], seams).systems).toEqual([{ written: false, bars: [7, 9], why: 'no Russian row' }]);
+		expect(seatPage(layout(system(n, [row(0)])), [[box('qq', 80, 120)]], seams).systems).toEqual([{ written: false, bars: [7, 9], why: 'no Russian row', foot: FOOT }]);
 	});
 
 	it('gives a system with no note no bars', () => {
@@ -180,7 +182,7 @@ describe('seatPage, the row fallback (dictionary sewing)', () => {
 
 	it('seats the row of a system where no row is Russian, its tokens as they are, and counts the system', () => {
 		const page = seatPage(layout(system(notes(...print.map((b) => b.x0 - 16)), [row(0)])), [print], sewing);
-		expect(page.systems).toEqual([{ written: true, bars: [1, 1], why: null }]);
+		expect(page.systems).toEqual([{ written: true, bars: [1, 1], why: null, foot: FOOT }]);
 		expect(page.stats).toMatchObject({ fallback: 1, russianRows: 0, systemsRussian: 0, seated: 9 });
 		expect(page.words.flatMap((w) => w.syllables.map((y) => y.text))).toEqual(['тейской', 'ме', 'ло', 'чи', 'неза.', 'глу.', 'шимый', 'шо', 'пот,']);
 	});
@@ -195,7 +197,7 @@ describe('seatPage, the row fallback (dictionary sewing)', () => {
 
 	it('seats nothing for a row of noise, and says the system took no words', () => {
 		const page = seatPage(layout(system(notes(100, 200, 300), [row(0)])), [spaced('і', 'у', 'т')], sewing);
-		expect(page.systems).toEqual([{ written: false, bars: [1, 1], why: 'no Russian row' }]);
+		expect(page.systems).toEqual([{ written: false, bars: [1, 1], why: 'no Russian row', foot: FOOT }]);
 		expect(page.stats.fallback).toBe(0);
 	});
 
@@ -208,7 +210,7 @@ describe('seatPage, the row fallback (dictionary sewing)', () => {
 
 	it('skips a system with no free note', () => {
 		const page = seatPage(layout(system([], [row(0)])), [print], sewing);
-		expect(page.systems).toEqual([{ written: false, bars: null, why: 'no Russian row' }]);
+		expect(page.systems).toEqual([{ written: false, bars: null, why: 'no Russian row', foot: FOOT }]);
 		expect(page.stats.fallback).toBe(0);
 	});
 });

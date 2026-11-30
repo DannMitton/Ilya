@@ -51,6 +51,17 @@ export async function cutBandStrip(page: Blob, band: BandFractions): Promise<Str
 	}
 }
 
+/** The size of a rendered page in its own pixels, for the Loupe's aperture; null where the browser cannot decode it. */
+export async function measurePage(page: Blob): Promise<{ width: number; height: number } | null> {
+	if (typeof createImageBitmap === 'undefined') return null;
+	const bitmap = await createImageBitmap(page);
+	try {
+		return bitmap.width > 0 && bitmap.height > 0 ? { width: bitmap.width, height: bitmap.height } : null;
+	} finally {
+		bitmap.close();
+	}
+}
+
 /** Page `page` (1-based) of the stored scan, rendered as the read renders it (`reader/page-pdf.ts`, `reader/page-image.ts`). */
 export async function renderScanPage(file: File, kind: 'image' | 'pdf', page: number): Promise<Blob> {
 	if (kind === 'image') {
