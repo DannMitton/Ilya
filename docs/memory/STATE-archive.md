@@ -1955,3 +1955,30 @@ The close of the 2026-11-25 early Opus desk, lifted whole from THE SHARE when th
 
 ---
 
+---
+
+> Moved from `STATE.md` at the close of 2026-11-30, verbatim, under `README.md` closing step 1 (the 200-line tripwire).
+
+**CLOSE OF 2026-11-29 MORNING (Opus 5 desk; Dann present 07:06 to 07:43, ending the session dysregulated by this desk's errors). THE NEXT DESK STARTS HERE.**
+
+**NOTHING SHIPPED. No lane ran, no gate moved, no source changed.** Uncommitted: `CONTRACT.md`, `INBOX.md`, and three new files in `docs/sessions/`.
+
+**THE ALPHA LAW IS NOW THE TOP SECTION OF `CONTRACT.md`, ABOVE THE ALPHA RULE. Ruled by Dann 07:41, said three times that morning.** 0. Look. 1. Read the code. 2. Measure the items in question. 3. Report on that evidence and nothing else. **The sequence block carries a `measured:` line beside `looked:`, and `0` corrects either.** The opener in `README.md` was grown to match, under the same ruling. **Read that section before anything else; it outranks this file.**
+
+**WHY IT WAS RULED: this desk put four wrong claims in front of Dann in forty minutes, first thing on the morning his subscription reset.** (1) production "has never carried any OMR model" (five files measured, three families claimed); (2) "Ilya carries no inventory of itself" (no source read; the GUI schematic is cited at `+page.svelte:642`, `:1149`, `:1423`, `entry.ts:33`); (3) "42 assets, newest checkpoint 426" from a fetch summary (measured: 29 assets, newest 617); (4) two builds dated 28 November (measured: the evening of the 26th, Toronto). He caught all four. His words at 07:41: *"Four wrong facts in thirty minutes on a bootup that should have ben seamless."*
+
+**THE FINDING THAT STANDS, measured with a control.** Ilya's deployed scan reader cannot start. homr deleted the three checkpoint-465 files from its `onnx_checkpoints` release between 2026-11-25 05:26 UTC and 2026-11-27 01:33 UTC, and `fetch-omr-models.mjs` exits 0 on a failed download (`:28-32`, `:148-153`), so the build shipped green. **Census of all seven READY deployments:** four at 5 of 5 (24 and 25 Nov), two at 2 of 5 (26 Nov evening), production at 0 of 5. **Control:** the same Lamm scan reads on `66dfb5f9` and stops on `5a05ad57`. **The three files, SHA-256 verified, are now in three places:** the Mac's git-ignored `static/omr/models/`, four preview deployments, and `~/Downloads/_desk-2026-11-29/homr-models/` (all five, 203 MB, copied this session).
+
+**THE REPAIR, Fable-reviewed SOUND WITH AMENDMENTS** (`../sessions/brief-fable-omr-models-missing_r1_2026-11-29.md`, review not filed to disk; its substance is here). Steps: (1) Dann attaches all five model files to a release on his public `DannMitton/Ilya`, **tagged on `Shane`, not the default branch**, since GitHub shows the repository's licence as MIT from `main`'s LICENSE while the working tree is AGPL-3.0; (2) `fetch-omr-models.mjs` takes them from there; (3) `OMR_MODELS_STRICT=1` in the Vercel build command, **in the same commit as (2), never before it**. **Fable's blocker: moving the alias is NOT part of this repair.** Every route to production rebuilds, so a promotion today would come out at 2 of 5, and `main` is 1,203 commits behind `Shane`, so moving it is a release decision of Dann's. **The Code brief is unwritten.** Also owed: a second copy of the five files (done), and the missing control arm, `5a05ad57`'s own code with all models present on local `dev`.
+
+**RULED BY DANN 07:31, and it is bigger than the incident:** *"Ilya cannot make fals claims!"*. `upload.err.parseFailed` (`i18n.ts:1187`) tells a singer her score "may be incomplete or use unsupported features" when the cause is Ilya's own reader failing to start. `scan.ts:94-95` sends every homr code except `not_music` to `hooks.fail()`, which takes no argument (`:63`), so the cause dies there. **Fable's note: `engine_missing` also fires when a singer's connection drops during an 80 to 110 MB model download, so this repair is owed whatever happens to the hosting.** English draft owed by the desk; French his.
+
+**THE CENSUS OF WHAT ILYA THROWS AWAY IS FILED** (`../sessions/census-what-ilya-throws-away_r1_2026-11-29.md`), commissioned on his instruction of 07:35. Thirteen sites, worst first; rows 1, 2, 3, 5, 8, 11, 12 and 13 are one fault, Ilya establishing a reason and the surface stating another or none. **Row 5 is the cheapest singer-visible win: a three-page scan is refused whole when page 3 fails, discarding pages 1 and 2 (`homr-reader.ts:393-395`).** `omr/` is mostly swept, `score/` partly, `analysis/` and `packages/` barely.
+
+**`CONTRACT.md` §0.2 CARRIES A STALE CITATION.** Its `underlay-units.ts:79-85` and `underlay-recognize.ts:51-56` now point at unrelated code, and the letter-share fault it describes was repaired 2026-11-05: `underlay-recognize.ts:83` keeps tesseract's per-letter boxes and `underlay-units.ts:112-132` places each piece on its own vowel's ink, with the share a counted fallback. **Desk-verified by reading those lines.** The paragraph needs rewording; its rule is untouched.
+
+**THE ONE THING IS UNCHANGED: the Loupe's aperture, design r5** (`../sessions/design-loupe-snapshot_r5_2026-11-28.md`, md5 `a1a1f467`, not the `404273c8` the 2026-11-28 close recorded; the file was edited at 00:01 on the 29th). **Its Fable delta review is still owed, and no Code brief exists.** Whether it or the reader repair goes first is Dann's.
+
+**The closes of 2026-11-26/27 and 2026-11-26 LATE moved to `STATE-archive.md`, verbatim, at the close of 2026-11-29 under `README.md` closing step 1 (the 200-line tripwire).**
+
+---

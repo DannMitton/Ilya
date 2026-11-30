@@ -193,6 +193,12 @@ next session the same hour it cost the last one.
 | rendering an SVG to look at it, or fetching kenbozeman.com | `RENDERING AN SVG, AND A SITE WEBFETCH CANNOT REACH` |
 | the desk's own shell dies with exit 144, or you plan to message Code directly | `THE DESK HAS NO LINE TO CODE, AND PKILL KILLS ITS OWN SHELL` |
 | an untracked `Claude outputs/` folder appeared | `CLAUDE OUTPUTS IS THE DESKTOP APP` |
+| Dann must walk a lane, or a preview of a lane branch is wanted | `A LANE IS WALKED ON DANN'S MAC` |
+| a scan will not read on a deployment, or you need the homr models | `A LANE IS WALKED ON DANN'S MAC` |
+| you want to put a file into Ilya through Dann's Chrome | `A LANE IS WALKED ON DANN'S MAC` |
+| running Playwright while Dann's dev server is up | `A LANE IS WALKED ON DANN'S MAC` |
+| `heic-offline.test.ts` fails with EADDRNOTAVAIL | `A LANE IS WALKED ON DANN'S MAC` |
+| keeping the Mac awake for the length of a server run | `A LANE IS WALKED ON DANN'S MAC` |
 | a stale `.git/index.lock` blocks Dann's commit | `CHECK-IGNORE TAKES THE INDEX LOCK` |
 | Dann rules on something a recent brief departed from | `A DESK DEPARTURE OUTLIVED DANN'S RULE` |
 | you are about to run ANY read-only git from the bridge | `NO-OPTIONAL-LOCKS IS THE FIX` |
@@ -6335,3 +6341,27 @@ page is refused as `robots_disallowed`, so read repository contents from a clone
 `git --no-optional-locks --no-pager branch -r --no-merged origin/Shane` found four. **`cloud-lane-23` was real**: row 165 step 8, ratified by Dann 2026-11-01 22:47, two commits, five files, and `apps/web/src/lib/insights/tessituragram-finding.test.ts`, which is in no commit on `Shane`. Four weeks unmerged. The other three were stale, and **the way to tell is to check whether the content reached `Shane` by another route, not whether the branch merged**: `cloud-lane-29`'s sixteen commits look alarming and its work is all in `Shane` already (`retained-voicing.test.ts`, the `бог` rule, the composer change), rebuilt under row 71's close.
 
 **Mergeability is checkable from the bridge without writing:** `git merge-base`, then `git --no-optional-locks --no-pager merge-tree <base> origin/Shane <branch>` and grep for conflict markers. Git 2.34 on the bridge does **not** support `merge-tree --write-tree`; use the three-argument form.
+
+
+## A LANE IS WALKED ON DANN'S MAC. 2026-11-30, the walk of lane A
+
+**There is no preview for a lane branch.** Vercel builds `Shane` only: all twelve of the newest deployments carry `githubCommitRef: Shane` (read through the connector, 2026-11-30 00:1x). So a lane is never walked on a URL. Dann fetches it, checks it out, and runs it.
+
+**Neither reachable `Shane` origin can read a scan, and his Mac can.** homr deleted the three checkpoint-465 files from its release, so production serves none of the five model files and `241e1d48` serves two (HEAD requests from the preview: 200, 404, 200, 404, 404). His Mac holds all five under `apps/web/static/omr/models/<sha256>/`, at 28,667,207, 26,466,256, 57,311,361, 52,861,122 and 47,309,835 bytes, which are the manifest's own figures at `scripts/fetch-omr-models.mjs:42-48`. That script does not re-download a file already present with the right SHA-256, so `pnpm dev` on his Mac serves the models with no network. **A scan read is therefore a local errand, not a deployed one.**
+
+**The walk, start to finish, as it ran:**
+
+1. `git fetch origin <branch>` then `git checkout <branch>`, his hands. Check first whether the lane touched `package.json` or the lockfile; lane A did not, so no install was needed.
+2. `cd ~/Desktop/ilya-rewrite/apps/web && caffeinate -dimsu pnpm dev`. **One window does both jobs**: `caffeinate` with a command holds the Mac awake for exactly as long as that command runs, which beats a second window that can be closed by accident (it was, at 00:49).
+3. The desk drives `http://localhost:5173` in his Chrome and looks.
+
+**The Chrome extension cannot upload a file that the bridge can read.** `file_upload` refuses a path with "only files this session is allowed to read can be uploaded", because the extension's shared-file set is not the bridge's granted folders. **So Dann drops the file himself**, through "choose a file" under the poem box. Do not spend a turn trying to route around it.
+
+**A song already in his localhost library may not be a scan.** All three stored sources there on 2026-11-30 were `.musicxml` or `.musx` with no reading and no bands, so `loupePrint.hasScan()` was false and the Loupe drew no print region at all. Read the library before concluding a surface is missing: `indexedDB.open('ilya-library')`, stores `meta`, `songs`, `sources`; a scan's source carries `reading.bands`.
+
+**Playwright reuses the dev server, so nothing needs stopping.** `playwright.config.ts` sets `webServer.reuseExistingServer: !process.env.CI`. The e2e files can be named on the command line and both projects filter by their own `testDir` (`./e2e` for `chromium`, `./e2e-phone` for `phone`).
+
+**`heic-offline.test.ts` cannot pass on his Mac as written.** It binds a second server on `127.0.0.2:4173` and fails with `EADDRNOTAVAIL: address not available`. macOS configures only `127.0.0.1` on `lo0`. This is his machine and not Ilya, and it fails identically on `Shane`.
+
+**Separate a lane's failures from the tree's with a control, never by reasoning.** Run the named tests on the lane, then `git checkout Shane` and run the same ones. On 2026-11-30 six failed on lane A and the same six failed identically on `Shane`, which is what cleared the merge.
+
