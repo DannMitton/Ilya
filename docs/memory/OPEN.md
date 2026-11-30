@@ -5171,6 +5171,81 @@ Moved onto the bar number's baseline, one staff space to its right, the label si
 
 Rows 212, 213, and 217 are one lane, because the cut, the clip's content, and the stepper all change the same thing, which is what a stored scan keeps. Dann's rulings inside it: the clip is one measure of music and words (18:14); its left bound is the barline or the clef group (18:08, 18:12); the bar fits the Loupe and stays legible (17:50); the arrows walk measures however the Loupe was opened (18:10).
 
+## THE REVIEW PACKET: THE SIX REVIEWERS, AND WHAT THE DESK STRUCK FROM IT. Dann 2026-11-29 22:06 to 22:10 (N.170 step 2, DANN.md D18)
+
+**THE LIST IS SETTLED AT SIX**, confirmed by him 22:10, transcribed as written: *"Yes Karine and Pierre read French, so does Kathleen. I'm happy with this list."*
+
+Ian Howell · Kayla Gautereaux · Karine St-Pierre · Pierre-André Doucet · Kathleen Silverstein · Joanne Bozeman.
+
+Named by him 2026-11-09 21:21 and 21:23 (`OPEN.md:3592-3593`), with Bozeman added 2026-11-16 and Silverstein confirmed in tonight. **His reasoning of 21:21 stands as the list's rule:** voice teachers rather than Russian coaches, to avoid a dispute with Grayson's system.
+
+**TWO OF THE SIX GET THE FRENCH LETTER: St-Pierre and Doucet**, in « tu », his ruling of 2026-11-29 23:05, since he knows them professionally and personally. **Silverstein reads French and takes the English letter** (his correction of 23:11). The desk's record of 23:03, that three readers meant three French letters, was wrong. This changes the French from a contingency to a requirement. The desk's standing default of 2026-11-27, that the packet goes out in English and a French pass follows if a reviewer reads in French, is spent: **a French packet and French questions are owed before those two are written to**, and they ride in a French sitting under his ruling of 2026-11-22 19:14. Desk work, not his.
+
+**THE KNOWN-ROUGH LIST IS STRUCK FROM THE PACKET, 22:06**, and the desk's draft of 2026-11-27 carried it wrongly. It named five rough things and told reviewers not to report them. **The desk then handed Dann his own earlier words as the reason to reconsider it, which he corrected on the spot**, transcribed as written: *"We are in a state of creative flux. please stop decalring that I have made a ruling when I am just trying to move forward. ... Stop posing bloickers."* **This is the third naming of that habit** (2026-09-24, *"It is your nature to ratify and entrench my first expressed gesture"*; 2026-11-27 10:43, *"it is not resonable at this point in our exploration and discovery to lock down something I said as a ruling"*), so it stands under `CONTRACT.md` §1 item 6: **an exploratory sentence of his is not a ruling, and the desk never quotes one back to him as a constraint on the work in front of them.** Reviewers now report what they find, the five known-rough items included.
+
+**THE SONG FOR THE SCREENSHOTS IS THE DESK'S, taken 22:06:** «Средь шумного бала». Its INSIGHTS is the document that shows the repetition a reviewer is most likely to notice, and Dann has already walked those pages. TEXT, MELODY, and INSIGHTS on that one song, in both languages, and printed, from step 1's frozen build.
+
+**D18 IS CLOSED, 2026-11-29 23:03: he wrote the packet himself** rather than ratifying the desk's. `../sessions/review-packet_r4_2026-11-29.md` (md5 `129078d7`) is the packet; the desk's r3 is superseded whole. **Established by his own test the same minute:** wireless printing from Chrome works on his setup, so the letter's printing sentence stands; Safari printing stays on the walk debt as unwalked, which is not doubt about his claim. **The send is gated by step 1 alone**, which is the desk's: the address serves `2b980e7b` (21 September, `main`), which predates the scan reader, and the letter invites a photographed page.
+
+## THE FOUR SINGER'S MARKS LIVE IN CORRECTIONS' LENGTH GROUP. Ruled by Dann 2026-11-29 21:48, closing D5
+
+**His ruling, transcribed as written:** *"The fermata does affect length, even if we haven't specified it yet? And the breath affects attack, which is timing. They all belong on the Corrections groups Length with the minimal curation you suggest"*.
+
+**What he overruled, and he was right.** The desk had drafted four sentence verbs ("Add or remove the staccato on this note", and three like it) as new top-level entries in Corrections. He asked at 21:45 why each articulation needs its own name and whether one general term would do. **The tree already answered him:** `correct.length` "Length" (`i18n.ts:369`) is a group label and `correct.dot` "Dot" (`:371`) is a short noun inside it, so Corrections already groups note-duration controls under one term with nouns beneath. The desk's four sentences were the weaker shape and did not match the nearest existing pattern.
+
+**He then tested the group's name against the domain, 21:46**, asking whether "articulations" is correct. Gould's chapter "Articulation" (*Behind Bars*, pp. 108 to 122, read by the desk 2026-10-19, `../sessions/gould-pp108-122-slurs-and-articulation_r1_2026-10-19.md`) holds slurs, staccato, tenuto, accents, and wedges. **The fermata and the breath are not in those pages**, and where Gould files them is NOT ESTABLISHED: the desk has not read them. So "Articulations" fits two of the four and sits loosely on the other two.
+
+**The group is Length, and his own inclusion test is why.** On 2026-09-17 he ruled these four in, and accent and marcato out, on the test that each changes how long the voice sounds (`../sessions/spec-n92-edit-surface_r1_2026-09-17.md:81`). Tonight he closed the two cases the desk had left open: the fermata lengthens the note even though Ilya has not yet specified by how much, and the breath affects attack, which is timing.
+
+**The strings, as ruled:** four nouns inside the existing Length group, beside Dot. **Staccato, Tenuto, Fermata, Breath.** No new group label, and no sentence verbs.
+
+**What the nouns give up, named so it is not rediscovered:** the desk's draft had said "after this note" for the breath, because the mark stands between two notes and belongs to neither alone. As a toggle on the note in hand, the drawn mark shows where it lands, as the score does.
+
+**THE FRENCH, RATIFIED BY DANN 2026-11-29 21:51**, transcribed as written: *"I ratify them all. We can depend on our French colleagues for good feedbvack if our terms don't work"*. **« staccato », « tenuto », « point d'orgue », « respiration ».** He ratified them as a marked draft of the desk's, with their provenance on the draft's face: « respiration » has an in-file precedent at `i18n.ts:2605`, where « Respiration » names the act of breathing during a take rather than the printed mark; the other three were the desk's proposals with no source named, « staccato » and « tenuto » keeping the Italian as the English does, and « point d'orgue » as the standard name for the sign. **His ruling settles them and also sets where a correction would come from:** the French colleagues of N.170's review, which is the first time these words meet a reader who is not him.
+
+**Superseded by the line above:** the desk's position of 2026-11-26 that no French could be drafted until a source was named. He ruled otherwise and took the risk himself.
+
+**Owed by the desk, not by him:** the French. `i18n.ts` holds no French for any of the four, and Roberge's *GDRM* has no section on articulation signs (read 2026-11-26), so the desk names a source first, the OQLF's *Grand dictionnaire terminologique* being its next step, and brings the four to a walk sitting. Draft record: `../sessions/strings-owed-four-singers-marks_r1_2026-11-26.md` (md5 `95cdeb27`), whose English is now superseded by this section.
+
+**Unblocks:** N.92's marks lane, which could not be briefed without the strings.
+
+## INSIGHTS SPEAKS ONCE ABOUT MANY EVENTS: THE REDUNDANCY SHAPE. Ruled by Dann 2026-11-29 21:26 to 21:35, closing D6
+
+**The problem in his words, 21:31, transcribed as written:** *"At the moment there are a bunch of repetirtive machined comments populating In sights. The content is accurae but the repetition exposes the machined nature of these comments. We want comments that sound natural. Once that can group a bunch of like instances and cov er them under one overarching point. At the moment Ilya will say the same thing six time. Instead, I want ilya to say that a piece of information applies to these x-a,ount of events in the score."*
+
+**His earlier form of the same ask, 2026-10-14 about 14:13** (`INBOX.md`, and he recalled it himself tonight): *"Fully express the first challenge, explain and cite, and tack on to it (see also mm. x, y, and z)?"*
+
+**What he ruled tonight, four answers, each to one question:**
+
+1. **The unit is the demand, not the bar.** One block per demand, its other bars named in the heading, and what differs at one bar is a clause inside the block rather than a comment of its own. ("yes", 21:26.)
+2. **The block sits at the bar where she first meets it**, so INSIGHTS still walks the score from the top, rather than ranked by how often a demand returns. ("Firat bvar", 21:28.)
+3. **The two advisories stop repeating.** "Discuss this approach with your voice teacher" and the placeholder caveat each appear once in the document. **His breadcrumb ruling of 2026-09-25 is untouched:** every block still carries its short citation, and a printed INSIGHTS still ends with Sources cited. What leaves is the advisory, not the trail.
+4. **The group's opening sentence may give the vowel the action.** ("Keep it", 21:35, on *"Your [u] meets this spot four times"*, against his own usual preference recorded in his voice file.)
+
+**MEASURED ON HIS OWN PAGES, in his Chrome, build `5a05ad57`, 2026-11-29 21:25**, six pages of INSIGHTS on «Средь шумного бала», read from the page's own text: six occasions named, four of them one [u] demand (mm. 11, 48, and 52 on D4, m. 78 on C♯4) and [ɑ] at m. 66; "Discuss this approach with your voice teacher" 7 times; "rests on a placeholder value" 7 times; Bozeman cited 8 times, Miller 6, Reid 6, McKinney 3. The 2026-11-22 count on the same song was 5 comments and 5 of each advisory, so the repetition has grown, not shrunk.
+
+**WHY A POST-HOC EDITOR CANNOT DO THIS, and it is the reason the merge sits where it does.** Dann proposed at 21:28 an editing subroutine watching the output bound for INSIGHTS. His own unity-in-variety principle (`PRODUCT.md`, 2026-09-25 12:21) has Ilya word each instance differently, and the desk's reading of 2026-11-22 found it detaches the author from the page reference a different way each time, so three citations of one page fingerprint as three sources. **So the consolidation runs on the demands, before the wording is composed, where the conditions are exact. Same subroutine, one stage earlier.**
+
+**THE SECOND LEVER, NOT YET TOUCHED, and it is the desk's to measure first.** Grouping removes the repeated claim. It does not stop every block arriving in one internal order, claim, then sources, then exercise, then the bar that differs, which reads as a form once there are six of them. That belongs to the variety machinery, and the desk measures the shipped order across a document before proposing anything.
+
+**Still the desk's, and not his:** the strings. They are drafted once the shape is built, and they reach him with their French in a walk sitting.
+
+**Source:** `../sessions/ruling-owed-insights-redundancy_r1_2026-11-27.md` (md5 `18f7e7a2`), which recovered what was his from the 2026-11-22 thread. QUEUE row 130; N.173's curation rules travel with it.
+
+## THE LOUPE'S APERTURE: ITS HEIGHT IS THAT SYSTEM'S OWN INK, AND SHE CAN STRETCH IT. Ruled by Dann 2026-11-29 20:27 and 20:28
+
+**His words of 20:27, transcribed as written:** *"To start, the height is never a number, it is that system's own ink. The aperture maintains its fixed dimensions as the user navigates and zooms, but the aperture always serves the height of the systems own ink. the user being able to touch-drag (or click-drag) will make up for any slight misalignments. Does that sounbd like a workable solution?"*
+
+**His words of 20:28, transcribed as written:** *"Or should we just mimic the Input field itself and make the aperture stretchable on demand?"* With a screenshot of INPUT's own resize grabber.
+
+**PROVENANCE, because two desks have already dressed their own rules as his on this design.** The sentence "the height is never a number, it is that system's own ink" was the DESK'S recommendation at 20:26, offered after he asked (20:20): *"I wonder if the height needs to be flexible to accommodate that possiblity of varying spaces betwee the staves and the line of lyrics? If we nail ndown a single height, inevitably Ilya is goping to run into media where it has to make a concession. Help me solve this."* **He adopted it and added two things of his own: that the aperture keeps fixed dimensions as she navigates and zooms, and that a drag covers the misalignment.** The stretch handle of 20:28 is HIS, raised as a question; the desk concurred with measurements. **Everything else written from these two sentences is the desk's and is his to strike**, the foot stopping at the words, the clearance above the staff, and the height persisting with her zoom among them.
+
+**What the measurements under it are.** Band height in that system's own staff spaces, from his two stored readings: the Nightingale page's 16 systems run 4.57 to 7.48, its last system 18.49 because no staff follows it; the Tchaikovsky's 11 run 3.44 to 5.32. The staff space itself drifts 4 to 5 per cent system to system on both scans. With the magnification set so one bar fits the width, a 300 px aperture shows the whole ink block on 48 of the Nightingale's 128 bars and a 400 px aperture on 105 of 128, while the Tchaikovsky at 400 px shows it on 33 of 83. **So no single opening height serves both editions, which is the case for the handle.**
+
+**Where every quantity comes from, and none of it is new.** The staff's bottom line is `band.y0 - MARGIN * space`, `MARGIN = 1.5` (`underlay-band.ts:27`, `:98`); its top line is four spaces above that; the foot of the words is `band.y1`, already the next staff's top line less 1.5 spaces, or 20 spaces below where no staff follows (`:31`, `:101`). All three are stored per system. **The one thing Ilya finds and discards is the lowest lyric row**, which is the only new stored field lane A adds.
+
+**Built by:** `../sessions/design-loupe-snapshot_r6_2026-11-29.md` and the lane A brief at r2 (`../sessions/brief-code-loupe-aperture-lane-a_r2_2026-11-29.md`), both shipped in `241e1d48`.
+
 ## ILYA IGNORES A LATIN-SCRIPT UNDERLAY, AND NEVER MISREPRESENTS IT. WORKING DRAFT, 2026-11-27, IN FLUX, NOT RULED
 
 **NOTHING IN THIS SECTION IS RATIFIED.** Dann named the problem at 10:37 and corrected the desk's sketch at 10:41; the desk then wrote both up as rulings, which he struck at 10:43, transcribed as written: *"it is not resonable at this point in our exploration and discovery to lock down something I said as a ruling. I never asked fgor that. I was you to collaborate with me on a solutions that worlks. Then we will take your brief to Fable to poke holes in it and return to account for those shortfalls. This is a plastic process, one in flux."* This is the second naming of the same desk habit (`CONTRACT.md` §5, *"It is your nature to ratify and entrench my first expressed gesture"*, 2026-09-24), so it stands as a rule under §1 item 6: **the desk does not record a thing Dann says in exploration as a ruling, and a design in flux is filed as a dated draft until he says it is ready.** The problem statement below is his; everything after it is a draft the two of them are working on, and it is incomplete by his own test of 10:43, *"does it serve the user? Is the function complete and responsive? No, it is not."*

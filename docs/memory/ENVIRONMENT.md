@@ -15,6 +15,10 @@ The index was added 2026-09-01. Nothing below it was moved, reworded, or removed
 **When you add a section, add its row here.** A trap nobody can find costs the
 next session the same hour it cost the last one.
 
+### Learned 2026-11-29 (Opus desk, evening: the loose-ends sweep)
+- `WHAT THE RECORDS NAME AND THE DISK DOES NOT HOLD` (last sections of this file): three named files exist nowhere, sixteen are in `~/Downloads` rather than `docs/sessions`, and an unanchored file-name regex clips a `draft-` prefix and invents three more.
+- `A BRANCH CAN HOLD RATIFIED WORK THAT NO FILE TRACKS` (last sections): `cloud-lane-23`, four weeks unmerged, with a test absent from `Shane`. `QUEUE.md` tracks briefs and rows, never branches.
+
 ### Learned 2026-11-23 (Opus desk: lane 84 merged)
 - `VERCEL BUILDS GET THE COMMIT, NOT 'unknown'` (last sections of this file): measured on the first deployment after N.211. `VERCEL_GIT_COMMIT_SHA` reaches the build, so `build-id.js`'s fallback does not fire in production.
 - `lib/markup/ BECAME lib/melody/ ON 2026-11-23` (last sections of this file): every citation of `apps/web/src/lib/markup/...` written before `70fee262` reads through to `lib/melody/...`. The records are NOT rewritten.
@@ -6315,3 +6319,19 @@ page is refused as `robots_disallowed`, so read repository contents from a clone
 - **A second copy of all five files, SHA-256 verified, is at `~/Downloads/_desk-2026-11-29/homr-models/`** (203 MB), made 2026-11-29 because the only copies were a git-ignored folder on the Mac and four preview deployments.
 - **`file_upload` in Dann's Chrome refuses a Mac path.** `/Users/dannmitton/...` is rejected with "only files this session is allowed to read". Stage the file first with `device_stage_files`, then pass the returned `/mnt/user-data/uploads/...` path. Measured 2026-11-29 on both forms.
 - **`add_repo` with `access: "push"` was refused by the session's safety classifier** on 2026-11-29 ("Unauthorized Access"), so the desk cannot create a GitHub release on Dann's repository. Release uploads are his paste.
+
+
+## WHAT THE RECORDS NAME AND THE DISK DOES NOT HOLD (desk, 2026-11-29 evening)
+
+**Swept this session**, 422 report, memo, and review file names collected from `docs/memory/*.md` and tested against disk.
+
+- **Three exist nowhere**, under `docs/sessions/` or `~/Downloads/`: `memo-sonnet-precedents_r1_2026-09-23.md`, `report-code-n182-suggesting-a-key_r1_2026-10-11.md`, and **`review-fable-lane88-round4-delta_r1_2026-11-24.md`**, which is the review that cleared the lane shipped as N.221. The pattern behind all three is the one already recorded as `A FABLE REVIEW NEVER REACHES THE TREE BY ITSELF`: a subagent returns a memo in a thread and the desk records it as filed. **The trap was already in this file and did not stop it happening again**, which is why the check is now a step of the closing ritual rather than a warning here.
+- **Sixteen are filed in `~/Downloads`** while the records cite them as if they were in `docs/sessions/`. Harmless to the work, costly to a reader: look in both before calling a file missing.
+- **THE INSTRUMENT LIES IF THE REGEX IS UNANCHORED.** `(review|memo|report)-[a-z0-9-]+_r[0-9]+_...` matches inside `draft-review-packet_r3_...`, so three files on disk were reported absent. **Anchor it** with `(^|/)`. The desk caught this only by testing each "missing" name against a `.*<name>` match before reporting a number to Dann.
+- **A per-file `find` across `~/Downloads` times out** at 2,288 entries: build one `find -printf "%f\n"` index and `comm` against it.
+
+## A BRANCH CAN HOLD RATIFIED WORK THAT NO FILE TRACKS (desk, 2026-11-29 evening)
+
+`git --no-optional-locks --no-pager branch -r --no-merged origin/Shane` found four. **`cloud-lane-23` was real**: row 165 step 8, ratified by Dann 2026-11-01 22:47, two commits, five files, and `apps/web/src/lib/insights/tessituragram-finding.test.ts`, which is in no commit on `Shane`. Four weeks unmerged. The other three were stale, and **the way to tell is to check whether the content reached `Shane` by another route, not whether the branch merged**: `cloud-lane-29`'s sixteen commits look alarming and its work is all in `Shane` already (`retained-voicing.test.ts`, the `бог` rule, the composer change), rebuilt under row 71's close.
+
+**Mergeability is checkable from the bridge without writing:** `git merge-base`, then `git --no-optional-locks --no-pager merge-tree <base> origin/Shane <branch>` and grep for conflict markers. Git 2.34 on the bridge does **not** support `merge-tree --write-tree`; use the three-argument form.
