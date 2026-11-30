@@ -37,7 +37,7 @@ import { vowelsPerNote, type Breach } from './vowels-per-note';
 import { freeNoteXs, manyVowelsInUnits, manyVowelsMerged, type ManyVowelCounts } from './underlay-counts';
 import { rowWordSpans, splitTokens } from './underlay-tokens';
 import type { Look } from './underlay-looks';
-import { barExtents, bandFractions, type BandFractions, type BarExtent } from './kept-bands';
+import { barExtents, rowsFoot, bandFractions, type BandFractions, type BarExtent } from './kept-bands';
 import { markExtenderNotes, NO_EXTENDERS, type ExtenderArm, type ExtenderCounts } from './underlay-extender';
 import { cutUnits, noVowelBoxes, type CutCounts, type VowelBoxCounts } from './underlay-units';
 import { sewWords, type Word } from './underlay-words';
@@ -185,6 +185,8 @@ export interface SystemWords {
 	band?: BandFractions;
 	/** Each bar's extent across the page (the page's own bar numbers), for the strip cut to the bar (`kept-bands.ts`). */
 	barXs?: BarExtent[];
+	/** Where the system's lowest lyric row ends, as a fraction of the page's height (`kept-bands.ts` `rowsFoot`); absent where it had no row. */
+	foot?: number;
 }
 
 export interface UnderlayPage {
@@ -403,6 +405,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 		if (seated && rescue === null) stats.systemsRussian++;
 		const bars = system.notes.map((n) => n.bar);
 		const noInk = !seated && bandHeldNoInk(system);
+		const footOf = rowsFoot(system.rows, layout.height);
 		const frac = system.band ? bandFractions(system.band, system.staffSpace, layout.width, layout.height) : null;
 		// Nothing to read and nothing to say: no ink in the band, and every sung note a tie's continuation (item 6 (c)).
 		const silent = noInk && system.notes.length > 0 && system.notes.every((n) => n.tiedInto === true);
@@ -414,6 +417,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			...(silent ? { silent: true } : {}),
 			...(frac ? { band: frac } : {}),
 			...(frac && system.band ? { barXs: barExtents(system.notes, system.staffSpace, system.band, layout.width) } : {}),
+			...(footOf !== null ? { foot: footOf } : {}),
 		});
 	});
 	const words = sewWords(seats);

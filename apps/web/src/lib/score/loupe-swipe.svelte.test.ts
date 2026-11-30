@@ -7,6 +7,8 @@ import { LoupeSwipe } from './loupe-swipe.svelte';
 
 const surface = { closest: (sel: string) => (sel.includes('.loupe') ? {} : null) };
 const off = { closest: () => null };
+/** Inside the print's aperture or on its stretch handle: on the loupe, and marked `[data-loupe-aperture]` (lane A step 6). */
+const aperture = { closest: () => ({}) };
 const ev = (id: number, x: number, y: number, target: unknown = surface) => ({ pointerId: id, clientX: x, clientY: y, target }) as unknown as PointerEvent;
 
 describe('LoupeSwipe', () => {
@@ -45,6 +47,20 @@ describe('LoupeSwipe', () => {
 		s.down(ev(1, 100, 100));
 		s.up(ev(1, 100, 200));
 		expect(dismissed).toBe(0);
+	});
+
+	it('never dismisses for a drag that began in the aperture or on its handle, which still counts as a gesture on the surface (lane A step 6)', () => {
+		const s = make();
+		s.down(ev(1, 100, 100, aperture));
+		expect(s.onSurface).toBe(true);
+		s.up(ev(1, 102, 170));
+		s.down(ev(1, 100, 100, aperture));
+		s.up(ev(1, 100, 400));
+		expect(dismissed).toBe(0);
+		// The same pull from the loupe's own surface is still the dismiss.
+		s.down(ev(1, 100, 100));
+		s.up(ev(1, 102, 170));
+		expect(dismissed).toBe(1);
 	});
 
 	it('does not dismiss when two pointers are down, nor for the pointerup that ends either (a pinch)', () => {

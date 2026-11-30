@@ -16,7 +16,7 @@ import type { BarRange } from '$lib/omr/unread-bars';
 import type { JoinDeps } from '$lib/text/poem-join.svelte';
 import type { RunEvent } from '$lib/text/poem-join-wire';
 import { barsOf } from '$lib/omr/banner-bars';
-import { firstNoteOfBar, type PrintDeps } from './loupe-print.svelte';
+import { barsOfMeasures, firstNoteOfBar, type PrintDeps } from './loupe-print.svelte';
 
 /** The parts of the page's ingested score the two builders read. */
 export interface IngestedLend {
@@ -80,6 +80,7 @@ export function printDeps(l: PrintLend): PrintDeps {
 			return s?.reading?.bands ? { systems: s.reading.bands, file: new File([s.bytes], s.fileName), kind: /\.pdf$/i.test(s.fileName) ? 'pdf' : 'image' } : null;
 		},
 		toCheck: () => barsOf(unreadBarsOf(l.ingested())),
+		bars: () => barsOfMeasures(l.ingested()?.result.score.measures ?? []),
 		...(l.readingLabel ? { readingLabel: l.readingLabel } : {}),
 		openAt: (bar) => {
 			const id = firstNoteOfBar(l.ingested()?.result.score.measures ?? [], l.line(), bar);

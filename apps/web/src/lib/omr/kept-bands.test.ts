@@ -4,7 +4,7 @@
  */
 import 'fake-indexeddb/auto';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { bandFractions, bandRect, isKeptSystems, type KeptSystem } from './kept-bands';
+import { bandFractions, bandRect, isKeptSystems, rowsFoot, type KeptSystem } from './kept-bands';
 import { cutBandStrip, maybeMeasureStrips, measureBandStrips, stripsLine, stripsMeasureOn, type StripDeps } from './band-strip';
 import { applyUnderlay } from './underlay-song';
 import { seatPage, type PageLayout, type Seams, type SystemLayout, type UnderlayPage, type WordBox } from './underlay-page';
@@ -30,6 +30,17 @@ describe('bandFractions and bandRect', () => {
 	});
 });
 
+describe('rowsFoot (lane A step 2)', () => {
+	it('is the lowest row\'s top plus its framed height, as a fraction of the page; null with no row or no page height', () => {
+		const t = (height: number) => ({ height });
+		expect(rowsFoot([{ offsetY: 265, transform: t(42) }, { offsetY: 330, transform: t(40) }], 2000)).toBe(0.185);
+		expect(rowsFoot([{ offsetY: 265, transform: t(42) }], 2000)).toBe(0.1535);
+		expect(rowsFoot([], 2000)).toBeNull();
+		expect(rowsFoot([{ offsetY: 1, transform: t(1) }], 0)).toBeNull();
+		expect(rowsFoot([{ offsetY: 1900, transform: t(500) }], 2000)).toBe(1);
+	});
+});
+
 describe('isKeptSystems', () => {
 	const ok: KeptSystem = { page: 1, system: 2, bars: [3, 6], why: 'no Russian row', band: { x0: 0, x1: 1, y0: 0.2, y1: 0.3, space: 0.01 } };
 	it('accepts a list of kept systems and refuses a malformed one, which is read as none', () => {
@@ -38,6 +49,13 @@ describe('isKeptSystems', () => {
 		expect(isKeptSystems([{ ...ok, bars: [1] }])).toBe(false);
 		expect(isKeptSystems([{ ...ok, band: { x0: 0 } }])).toBe(false);
 		expect(isKeptSystems('no')).toBe(false);
+	});
+
+	it('takes a foot where it is a number, and a system kept before the foot existed as it was', () => {
+		expect(isKeptSystems([{ ...ok, foot: 0.31 }])).toBe(true);
+		expect(isKeptSystems([ok])).toBe(true);
+		expect(isKeptSystems([{ ...ok, foot: 'low' }])).toBe(false);
+		expect(isKeptSystems([{ ...ok, foot: Number.NaN }])).toBe(false);
 	});
 });
 
@@ -63,6 +81,25 @@ describe('seatPage and applyUnderlay keep the bands', () => {
 		expect(page.systems[0].band).toEqual({ x0: 0, x1: 1, y0: 0.1, y1: 0.2, space: 0.015 });
 		expect(page.systems[1].band).toEqual({ x0: 0, x1: 1, y0: 0.45, y1: 0.55, space: 0.015 });
 		expect(page.systems[2].band).toBeUndefined();
+	});
+
+	it('keeps the lowest lyric row\'s foot on a system that has a row, and nothing on one that has none', () => {
+		const page = seatPage(layout, [[word('мир')]], seams);
+		expect(page.systems[0].foot).toBe(0.1535);
+		expect(page.systems[1].foot).toBeUndefined();
+		expect('foot' in page.systems[1]).toBe(false);
+		const full: UnderlayPage = { ...page, ms: { prepare: 0, read: 0, seat: 0 } };
+		const xml = '<score-partwise><part id="P1"><measure number="1"/><measure number="2"/><measure number="3"/></part></score-partwise>';
+		const song = applyUnderlay([xml], [full]);
+		// `underlay-song.ts` copies fields by name: the foot must arrive on the kept system, and only on the system that had it.
+		expect(song.systems.map((s) => s.foot)).toEqual([0.1535, undefined, undefined]);
+		expect(isKeptSystems(song.systems)).toBe(true);
+	});
+
+	it('still loads and draws a reading stored before the foot: a kept system with no foot is valid and its band unchanged', () => {
+		const old: KeptSystem[] = [{ page: 1, system: 1, bars: [1, 4], why: null, band: { x0: 0, x1: 1, y0: 0.2, y1: 0.3, space: 0.01 }, barXs: [{ bar: 1, x0: 0.1, x1: 0.4 }] }];
+		expect(isKeptSystems(old)).toBe(true);
+		expect(old[0].foot).toBeUndefined();
 	});
 
 	it('keeps a system with its page, place, song bars, reason, and band; the page is the scan\'s, not the song\'s, after a cover', () => {

@@ -1,28 +1,32 @@
 <script lang="ts">
-	/* THE PRINT STRIP AND THE BAR ROW (row 181 step 6; `OPEN.md` JOINING POEM TO LYRICS ON A SCAN items 8 to 15).
+	/* THE APERTURE AND THE BAR ROW (row 181 step 6, and lane A of the Loupe's aperture, `brief-code-loupe-aperture-lane-a_r2_2026-11-29.md`;
+	   `OPEN.md` JOINING POEM TO LYRICS ON A SCAN items 8 to 15).
 
-	   Directly under the LOUPE header, above the drawn notes (item 15): the singer's own scan at this bar, cut from the stored scan
-	   when the Loupe opens, in a hairline frame, a picture of the print and nothing more (memo finding 3: it is not aligned to the
-	   drawn notes, which the Loupe spaces for the finger, and no alignment is sought or tested; Dann 14:18). It is open on every bar
-	   of a scanned song (item 13), a running witness to what Ilya replicated, never printed. A song that is not a scan read with
-	   bands draws nothing at all.
+	   Directly under the LOUPE header, above the drawn notes (item 15): a fixed window onto the singer's own stored scan PAGE, at the
+	   bar. Nothing is cut: the whole page is drawn and the window shows part of it, opened on the bar's span across and the system's own
+	   ink down, so a frame that opens imperfectly costs a drag and not the music. A hairline frame, a picture of the print and nothing
+	   more (memo finding 3: it is not aligned to the drawn notes, which the Loupe spaces for the finger). It is open on every bar of a
+	   scanned song (item 13), a running witness to what Ilya replicated, never printed. A song that is not a scan read with bands draws
+	   nothing at all.
 
 	   On a bar the banner lists, a row under it: Previous and Next through the listed bars, and "Fill from the poem" where the join
 	   has poem words for that bar (`poemJoin.canFill`). The count, «m. 14 · to check, 1 of 3», is the Loupe's tag, replaced for a
 	   listed bar by the same string (`loupePrint.tagFor`); the row's hidden twin takes focus when the Loupe opens itself (finding 9).
 
-	   ZOOM. One for the strip and the notes (item 14): the Loupe's minus and plus (`loupeZoom`). Her pinch on the strip, or a
-	   trackpad pinch (a wheel with the control key down), or a tap, enlarges the strip alone (item 10), in place, up to the scan's
-	   own pixels: it is drawn from the stored scan at its own resolution, never stretched past it. It pans sideways inside its frame.
-	   TWO POINTERS ARE A PINCH AND NEVER THE DISMISS SWIPE (`loupe-swipe.svelte.ts`, memo finding 2). On a phone the strip opens at
-	   a scale that keeps the print's letters at `MIN_LETTER_PX`, panning, with the pinch to refine (finding 4).
+	   ZOOM. One for the picture and the notes (item 14): the Loupe's minus and plus (`loupeZoom`). Her pinch on the aperture, or a
+	   trackpad pinch (a wheel with the control key down), or a tap, enlarges it further, up to the scan's own pixels: it is drawn from
+	   the stored scan at its own resolution, never stretched past it. One finger or a mouse drags it in both axes; a drag past
+	   `DRAG_SLOP_PX` is not a tap. The window's height is held (`loupeAperture`) as she steps between bars and zooms.
+	   TWO POINTERS ARE A PINCH AND NEVER THE DISMISS SWIPE (`loupe-swipe.svelte.ts`, memo finding 2).
 
 	   NOT RUN IN A BROWSER in the step that wrote it: the build is unit tested for its logic and checked by `svelte-check`; the walk
 	   is the desk's. */
-	import { onDestroy } from 'svelte';
+	import { onDestroy, untrack } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
-	import { loupePrint, stripScale, type PrintStrip } from '$lib/score/loupe-print.svelte';
+	import { apertureScale, loupePrint, type PrintStrip } from '$lib/score/loupe-print.svelte';
 	import { loupeZoom } from '$lib/score/loupe-fit.svelte';
+	import { loupeAperture } from '$lib/score/loupe-aperture.svelte';
+	import { APERTURE_MIN_PX, DRAG_SLOP_PX, HANDLE_KEY_PX, clampOffset, inkHeight, openOffset, resizedHeight, zoomAbout, type Offset } from '$lib/score/loupe-aperture';
 	import { poemJoin } from '$lib/text/poem-join.svelte';
 
 	interface Props {
@@ -31,21 +35,26 @@
 		/** The Loupe's tag text for the held measure, so the hidden twin reads what the tag reads. */
 		tag: string;
 		language: Language;
-		isPhone: boolean;
 	}
-	let { bar, tag, language, isPhone }: Props = $props();
+	let { bar, tag, language }: Props = $props();
 
 	let strip = $state<PrintStrip | null>(null);
 	let box = $state<HTMLDivElement | undefined>(undefined);
 	let boxW = $state(0);
 	let counter = $state<HTMLElement | undefined>(undefined);
 	let pinch = $state(1);
+	let pos = $state<Offset>({ x: 0, y: 0 });
+	let dragging = $state(false);
 
 	const listed = $derived(bar === null ? null : loupePrint.position(bar));
 	const prev = $derived(bar === null ? null : loupePrint.neighbour(bar, -1));
 	const next = $derived(bar === null ? null : loupePrint.neighbour(bar, 1));
 	const canFill = $derived(bar !== null && listed !== null && poemJoin.canFill(bar));
-	const scale = $derived(strip ? stripScale(strip, boxW, { phone: isPhone, zoom: loupeZoom.factor, pinch }) : 1);
+	/* CSS pixels per scan pixel now, and with her pinch at 1: the second is where the window's height is first taken and what the pinch may grow from. */
+	const scale = $derived(strip ? apertureScale(strip, boxW, { zoom: loupeZoom.factor, pinch }) : 1);
+	const openScale = $derived(strip ? apertureScale(strip, boxW, { zoom: loupeZoom.factor, pinch: 1 }) : 1);
+	/* The window's height: held once set; before that, the opening system's own ink at the opening scale (Dann 2026-11-29 20:27). */
+	const windowH = $derived(loupeAperture.height ?? (strip && boxW > 0 ? inkHeight(strip.focus, strip.height, openScale) : 0));
 
 	$effect(() => {
 		const b = bar;
@@ -55,6 +64,34 @@
 		let live = true;
 		void loupePrint.strip(b).then((s) => live && (strip = s));
 		return () => (live = false);
+	});
+
+	/* The height is taken once, when the first page has laid out, and held (the handle sets it after). */
+	$effect(() => {
+		if (loupeAperture.height === null && windowH > 0) loupeAperture.height = windowH;
+	});
+
+	/* Where the page stands in the window: opened on the bar when a page arrives; after that, a change of scale holds what is at the window's centre. */
+	let placed: PrintStrip | null = null;
+	let lastTick = loupeAperture.recentre;
+	/* Until she has dragged, the aperture stays opened on the bar as the window settles (the card finishes growing a moment after it opens); once she has, a change of scale holds what she is looking at. */
+	let touched = false;
+	let lastScale = 1;
+	$effect(() => {
+		const s = strip;
+		const w = boxW;
+		const h = windowH;
+		const m = scale;
+		if (!s || !(w > 0) || !(h > 0)) return;
+		const tick = loupeAperture.recentre;
+		untrack(() => {
+			const d = { width: s.width, height: s.height, scale: m };
+			if (placed !== s || tick !== lastTick) touched = false;
+			pos = !touched ? openOffset(s.focus, d, w, h) : clampOffset(zoomAbout(pos, lastScale, m, w, h), d, w, h);
+			placed = s;
+			lastTick = tick;
+			lastScale = m;
+		});
 	});
 
 	/* The Loupe opened itself: the row's hidden twin takes focus once for each opening. */
@@ -68,38 +105,90 @@
 	});
 	onDestroy(() => loupePrint.closed());
 
-	/* ── The pinch ─────────────────────────────────────────────────────── */
+	/* ── The drag and the pinch ────────────────────────────────────────── */
 	const down = new Map<number, { x: number; y: number }>();
 	let start: { d: number; pinch: number } | null = null;
 	let pinched = false;
+	let travelled = 0;
+	/* Where the one pointer went down and where the page stood then: the pan follows the pointer's whole displacement from there, so the few pixels spent crossing `DRAG_SLOP_PX` are not lost. */
+	let grab: { x: number; y: number; at: Offset } | null = null;
 	const gap = (): number => {
 		const [a, b] = [...down.values()];
 		return Math.hypot(a.x - b.x, a.y - b.y);
 	};
-	const limit = (p: number): number => Math.min(strip ? Math.max(1, strip.width / Math.max(1, boxW)) : 1, Math.max(1, p));
+	/* Her pinch cannot take the page past its own pixels: the most it may reach is what returns the scale to 1. */
+	const limit = (p: number): number => Math.min(Math.max(1, 1 / Math.max(1e-6, openScale)), Math.max(1, p));
 
 	function onDown(e: PointerEvent): void {
 		down.set(e.pointerId, { x: e.clientX, y: e.clientY });
+		try {
+			(e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+		} catch {
+			/* a pointer that has already gone: nothing to capture */
+		}
+		if (down.size === 1) {
+			travelled = 0;
+			grab = { x: e.clientX, y: e.clientY, at: pos };
+		}
 		if (down.size === 2) {
 			start = { d: gap(), pinch };
 			pinched = true;
 		}
 	}
 	function onMove(e: PointerEvent): void {
-		if (!down.has(e.pointerId)) return;
+		const before = down.get(e.pointerId);
+		if (!before) return;
 		down.set(e.pointerId, { x: e.clientX, y: e.clientY });
-		if (down.size === 2 && start && start.d > 0) pinch = limit((start.pinch * gap()) / start.d);
+		if (down.size === 2 && start && start.d > 0) {
+			pinch = limit((start.pinch * gap()) / start.d);
+		} else if (down.size === 1 && strip && grab) {
+			travelled += Math.hypot(e.clientX - before.x, e.clientY - before.y);
+			if (travelled > DRAG_SLOP_PX) {
+				dragging = true;
+				touched = true;
+				pos = clampOffset({ x: grab.at.x + e.clientX - grab.x, y: grab.at.y + e.clientY - grab.y }, { width: strip.width, height: strip.height, scale }, boxW, windowH);
+			}
+		}
 	}
 	function onUp(e: PointerEvent): void {
 		down.delete(e.pointerId);
 		if (down.size < 2) start = null;
-		if (down.size === 0) requestAnimationFrame(() => (pinched = false));
+		if (down.size === 0) {
+			dragging = false;
+			requestAnimationFrame(() => (pinched = false));
+		}
 	}
-	/* A tap enlarges the strip in place and a second tap returns it; a click that ends a pinch is not a tap. */
+	/* A tap enlarges the page in place and a second tap returns it; a click that ends a pinch, or a drag past `DRAG_SLOP_PX`, is not a tap. */
 	function onTap(): void {
-		if (pinched) return;
+		if (pinched || travelled > DRAG_SLOP_PX) return;
 		pinch = pinch > 1 ? 1 : limit(2);
 	}
+	/* ── The stretch handle (lane A step 6) ────────────────────────────── */
+	/* A hand-built handle, not CSS `resize`: INPUT's field uses `resize: vertical`, which does nothing under WebKit, and the singer walks on an iPhone. */
+	let stretch: { y: number; h: number } | null = null;
+	const tallest = (): number => (strip ? strip.height * scale : 0);
+	function onHandleDown(e: PointerEvent): void {
+		e.preventDefault();
+		try {
+			(e.currentTarget as Element).setPointerCapture?.(e.pointerId);
+		} catch {
+			/* a pointer that has already gone */
+		}
+		stretch = { y: e.clientY, h: windowH };
+	}
+	function onHandleMove(e: PointerEvent): void {
+		if (stretch) loupeAperture.height = resizedHeight(stretch.h, e.clientY - stretch.y, tallest());
+	}
+	function onHandleUp(): void {
+		stretch = null;
+	}
+	function onHandleKey(e: KeyboardEvent): void {
+		const d = e.key === 'ArrowDown' ? HANDLE_KEY_PX : e.key === 'ArrowUp' ? -HANDLE_KEY_PX : 0;
+		if (d === 0) return;
+		e.preventDefault();
+		loupeAperture.height = resizedHeight(windowH, d, tallest());
+	}
+
 	/* A trackpad pinch arrives as a wheel with the control key down; left alone it would zoom the whole page. */
 	$effect(() => {
 		const el = box;
@@ -118,6 +207,9 @@
 	<div class="print">
 		<div
 			class="strip"
+			data-loupe-aperture
+			class:dragging
+			style:height={windowH > 0 ? `${windowH}px` : undefined}
 			bind:this={box}
 			bind:clientWidth={boxW}
 			onpointerdown={onDown}
@@ -128,20 +220,45 @@
 			role="presentation"
 		>
 			{#if strip}
-				<img src={strip.url} alt={loupePrint.altFor(bar, language)} style:width="{boxW * scale}px" draggable="false" />
+				{#if strip.focus.how === 'extent'}
+					<!-- The marker (lane A step 7): "the notes of your bar are here", a soft wash with no hard edge. The extents are note-based and begin late on a bar that opens with a rest, so this claims the notes' place and not the barlines'; the panel's line keeps the exact claim in words. Not drawn where the bar has no extent of its own. -->
+					<div class="wash" aria-hidden="true" style:left="{pos.x + strip.focus.x0 * strip.width * scale}px" style:width="{(strip.focus.x1 - strip.focus.x0) * strip.width * scale}px"></div>
+				{/if}
+				<img src={strip.url} alt={loupePrint.altFor(bar, language)} style:width="{strip.width * scale}px" style:transform="translate({pos.x}px, {pos.y}px)" draggable="false" />
 			{/if}
 		</div>
-		{#if listed}
-			<div class="row">
-				<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-				<span class="twin" tabindex="-1" bind:this={counter}>{tag}</span>
-				<button type="button" class="step" aria-label={t('loupe.checkPrev', language)} disabled={prev === null} onclick={() => prev !== null && loupePrint.goto(prev)}><span aria-hidden="true">&lsaquo;</span></button>
-				<button type="button" class="step" aria-label={t('loupe.checkNext', language)} disabled={next === null} onclick={() => next !== null && loupePrint.goto(next)}><span aria-hidden="true">&rsaquo;</span></button>
-				{#if canFill}
-					<button type="button" class="fill" onclick={() => bar !== null && poemJoin.fillBar(bar)}>{t('loupe.fillFromPoem', language)}</button>
-				{/if}
-			</div>
+		{#if strip}
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<div
+				class="handle"
+				data-loupe-aperture
+				role="slider"
+				tabindex="0"
+				aria-orientation="vertical"
+				aria-label={t('loupe.apertureResize', language)}
+				aria-valuemin={APERTURE_MIN_PX}
+				aria-valuemax={Math.max(APERTURE_MIN_PX, Math.round(tallest()))}
+				aria-valuenow={Math.round(windowH)}
+				onpointerdown={onHandleDown}
+				onpointermove={onHandleMove}
+				onpointerup={onHandleUp}
+				onpointercancel={onHandleUp}
+				onkeydown={onHandleKey}
+			></div>
 		{/if}
+		{#if strip && strip.focus.how === 'unplaced'}
+			<p class="unplaced">{t('loupe.printUnplaced', language)}</p>
+		{/if}
+		<!-- The row is drawn on every bar (lane A step 8): the arrows step to the adjacent measure however the Loupe was opened, and the banner's flagged list is what the tag reports. -->
+		<div class="row">
+			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+			<span class="twin" tabindex="-1" bind:this={counter}>{tag}</span>
+			<button type="button" class="step" aria-label={t('loupe.stepPrev', language)} disabled={prev === null} onclick={() => prev !== null && loupePrint.goto(prev)}><span aria-hidden="true">&lsaquo;</span></button>
+			<button type="button" class="step" aria-label={t('loupe.stepNext', language)} disabled={next === null} onclick={() => next !== null && loupePrint.goto(next)}><span aria-hidden="true">&rsaquo;</span></button>
+			{#if canFill}
+				<button type="button" class="fill" onclick={() => bar !== null && poemJoin.fillBar(bar)}>{t('loupe.fillFromPoem', language)}</button>
+			{/if}
+		</div>
 	</div>
 {/if}
 
@@ -150,25 +267,66 @@
 		margin: 0 8px 4px;
 	}
 
-	/* A hairline frame: a picture of the print, with the bar's two ends at the frame's two ends. It is the scroller, so its own
-	   touch-action holds while the card's is none: one finger pans it, two are the pinch (handled above). */
+	/* A hairline frame: a picture of the print, a fixed window onto the page. It does not scroll: the page is moved inside it by a drag
+	   (`onMove`), so the browser's own pan is taken away here, and `LoupeSwipe` is told the gesture is not the dismiss (step 6). */
 	.strip {
-		overflow-x: auto;
-		overflow-y: hidden;
+		position: relative;
+		overflow: hidden;
 		border: 1px solid var(--ink-tertiary);
 		border-radius: 3px;
 		background: #fff;
-		touch-action: pan-x;
+		touch-action: none;
+		cursor: grab;
 		line-height: 0;
 		min-height: 2px;
 	}
 
+	/* A wash and not a box: it fades in and out across its width, so no edge of it can be read as a barline. */
+	.wash {
+		position: absolute;
+		top: 0;
+		bottom: 0;
+		pointer-events: none;
+		background: linear-gradient(to right, transparent, color-mix(in srgb, var(--sage) 22%, transparent) 30%, color-mix(in srgb, var(--sage) 22%, transparent) 70%, transparent);
+		z-index: 1;
+	}
+
+	.strip.dragging {
+		cursor: grabbing;
+	}
+
 	.strip img {
+		position: absolute;
+		top: 0;
+		left: 0;
 		display: block;
 		max-width: none;
 		height: auto;
+		transform-origin: 0 0;
 		user-select: none;
 		-webkit-user-drag: none;
+	}
+
+	/* The stretch handle: a grip on the aperture's lower edge. Its own touch-action, so a finger on it is a stretch and not a page scroll. */
+	.unplaced {
+		margin: 2px 0 0;
+		font-family: var(--font-sans);
+		font-size: 0.8rem;
+		color: var(--ink-secondary);
+	}
+
+	.handle {
+		height: 14px;
+		margin-top: 2px;
+		cursor: ns-resize;
+		touch-action: none;
+		background: linear-gradient(var(--ink-tertiary), var(--ink-tertiary)) center / 36px 3px no-repeat;
+		border-radius: 3px;
+	}
+
+	.handle:focus-visible {
+		outline: 2px solid var(--sage);
+		outline-offset: 1px;
 	}
 
 	.row {
@@ -213,6 +371,10 @@
 	}
 
 	@media (pointer: coarse) {
+		.handle {
+			height: 24px;
+			background-size: 44px 4px;
+		}
 		.row {
 			min-height: 44px;
 		}

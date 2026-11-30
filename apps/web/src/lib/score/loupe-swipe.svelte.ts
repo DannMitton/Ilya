@@ -8,6 +8,8 @@
  * swipe test is skipped. `onSurface` is the flag the page's tap handlers read ("the gesture began on the loupe or the dock"), so a
  * pinch that drifts onto the drawn notes cannot place a syllable by the click that follows it.
  *
+ * A gesture that begins in the print's aperture or on its stretch handle (`[data-loupe-aperture]`) is never the swipe (lane A step 6).
+ *
  * THE SWIPE IS THE PHONE'S GESTURE AND STAYS THERE (Dann, slice 4): a mouse dragged down the loupe would dismiss it, which
  * nobody on a desk does on purpose and everybody does by accident while selecting. The desk's ways out are Escape and Close.
  */
@@ -42,7 +44,11 @@ export class LoupeSwipe {
 			return;
 		}
 		this.onSurface = !!el;
-		this.#from = el ? { x: e.clientX, y: e.clientY } : null;
+		/* A drag inside the aperture or on its handle pans or stretches it and is never the dismiss (lane A step 6). `#from` is cleared and
+		   `onSurface` left true: the page's tap handlers still read that the gesture began on the loupe. NOT `stopPropagation`, which
+		   would starve `onSurface`. Pointer capture is not enough: this listens at the window and tests coordinates only. */
+		const inAperture = !!(e.target as Element | null)?.closest?.('[data-loupe-aperture]');
+		this.#from = el && !inAperture ? { x: e.clientX, y: e.clientY } : null;
 	}
 
 	up(e: PointerEvent): void {
