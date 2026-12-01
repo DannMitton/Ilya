@@ -1,15 +1,88 @@
 /**
- * The words the reader left out, carried with the reading (lane 1, `brief-code-the-words-the-reader-threw-away_r2`).
+ * The words the reader left out, carried with the reading (lane 1, `brief-code-the-words-the-reader-threw-away_r2`, step 1).
  *
- * STEP 0 (the spike): the reader below reads nothing yet. It exists so that the type, the cast in `collectScoreWords`, and the
- * third reader at the ingestion seam are built and type-checked before anything is written into the text. Step 1 writes the field;
- * step 2 gives this reader its body.
+ * Where the print has more syllables than the reader finds notes, the surplus tokens come back unseated and their letters
+ * were thrown away: only a count survived. `sewWordsAndLeftOut` (`underlay-words.ts`) now reports them, `applyUnderlay`
+ * puts them in the song's order (`underlay-song.ts`), and `markCarriedWords` writes them into the joined MusicXML as ONE
+ * `<miscellaneous-field>` of `<identification>`, beside the unread bars (`unread-bars.ts`) and the extender line
+ * (`extend-convention.ts`), for the same reason: a kept reading holds the MusicXML and the stamp and nothing else, and a
+ * reopened scan is ingested from that text, so a fact not in the text is lost on the second opening.
  *
- * Pure.
+ * THE PLACE: `at`, a count in text order, the number of the reading's words that stand before the word, over the whole song.
+ * Never a note, an event id, or a bar: `withVowelPerNote` deals syllables onto later notes after the ingestion seam reads
+ * the field, so a note anchor can land inside a word. THE COUNT IS OF WORDS THAT REACH THE JOINED TEXT: a page of the piano
+ * alone gives none. Where the number of words in the joined text's `<lyric>` elements differs from the number the pages gave
+ * (`writeLyrics` leaves some syllables unwritten), nothing is carried for that song and the console line says so.
+ *
+ * THE ENCODING. The field's value holds no `<` (`setMiscField`). It is entries joined by `|`; an entry is `at:K:text`, `at` a
+ * whole number, `K` one letter (`u`: left unseated by the alignment, no note to take it; `f`: left out as FAR from every free
+ * note, `FAR_FACTOR`), and `text` the letters as printed with the hyphens off its ends. In `text`, `%`, `|`, `:`, `&`, `<`,
+ * `>`, and every control character are written `%XX` (two capital hex digits); nothing else is changed, so Cyrillic stays
+ * Cyrillic. The writer and the reader are two halves of one convention, kept together here. Pure.
+ *
+ * STEP 2 gives `readCarriedWords` its body; until then it reads nothing, which is the arrival as it was.
  */
 import type { CarriedWord } from '$lib/score/vowel-resolver';
+import { setMiscField } from './unread-bars';
 
-/** The words the file's `ilya-` field carries; none until step 2. */
+/** The `name` of the `<miscellaneous-field>` that holds the left-out words. */
+export const CARRIED_FIELD = 'ilya-unseated-words';
+
+/** A word left out, with its place in the song: `at` words of the reading stand before it. */
+export interface LeftOutAt {
+	at: number;
+	text: string;
+	/** Left out as FAR from every free note, rather than as a surplus token. */
+	far: boolean;
+}
+
+/** What `applyUnderlay` hands on: the left-out words, and the number of words the pages gave that reach the joined text. */
+export interface SongCarried {
+	words: LeftOutAt[];
+	given: number;
+}
+
+const ESCAPED = /[%|:&<>\u0000-\u001f\u007f]/g;
+const hex = (c: string): string => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`;
+
+/** The field's value for these words: see THE ENCODING. */
+export function encodeCarried(words: readonly LeftOutAt[]): string {
+	return words.map((w) => `${w.at}:${w.far ? 'f' : 'u'}:${w.text.replace(ESCAPED, hex)}`).join('|');
+}
+
+/** The words an `encodeCarried` value holds; nothing where it is not one. */
+export function decodeCarried(value: string): LeftOutAt[] {
+	if (value === '') return [];
+	const out: LeftOutAt[] = [];
+	for (const entry of value.split('|')) {
+		const m = /^(\d+):([fu]):(.+)$/.exec(entry);
+		if (!m) return [];
+		out.push({ at: Number(m[1]), far: m[2] === 'f', text: m[3].replace(/%([0-9A-F]{2})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16))) });
+	}
+	return out;
+}
+
+/** The words in a MusicXML text's `<lyric>` elements: one for each syllable that is `single` or `begin`. */
+export function countLyricWords(xml: string): number {
+	return (xml.match(/<lyric\b[\s\S]*?<\/lyric>/g) ?? []).filter((l) => /<syllabic>\s*(?:single|begin)\s*<\/syllabic>/.test(l)).length;
+}
+
+/**
+ * The joined MusicXML with the left-out words written into its `<identification>`, and the line for the console. The text as it
+ * was, and a line saying why, where the joined text's word count is not the pages'; the text as it was, and no line, where there
+ * is nothing to carry.
+ */
+export function markCarriedWords(xml: string, carried: SongCarried | undefined): { xml: string; line: string | null } {
+	if (!carried || carried.words.length === 0) return { xml, line: null };
+	const n = carried.words.length;
+	const here = countLyricWords(xml);
+	if (here !== carried.given) {
+		return { xml, line: `${n} unseated word${n === 1 ? '' : 's'} not carried: the joined text holds ${here} word${here === 1 ? '' : 's'} and the pages gave ${carried.given}` };
+	}
+	return { xml: setMiscField(xml, CARRIED_FIELD, encodeCarried(carried.words)), line: `${n} unseated word${n === 1 ? '' : 's'} carried in the file` };
+}
+
+/** The words the file's `ilya-unseated-words` field carries; none until step 2. */
 export function readCarriedWords(_xml: string): readonly CarriedWord[] {
 	return [];
 }

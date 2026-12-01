@@ -151,6 +151,12 @@ export interface Seat {
 	runTogether: boolean;
 	/** Another token is seated on the same note. */
 	shared: boolean;
+	/**
+	 * Set only where `monotone` left the token out as FAR from every free note (`FAR_FACTOR`), before the alignment; absent otherwise,
+	 * and absent on a surplus token or a system with no free note. The kept reading carries it (`carried-words.ts`), so the desk can
+	 * tell the two apart without a second read of the print.
+	 */
+	far?: true;
 }
 
 const HYPHENS = /^[-–—‐‑]+$/u;
@@ -231,6 +237,8 @@ export function seatTokens(tokens: Token[], notes: NotePlace[], rule: SeatRule):
 	// For each syllable token (by position in `sy`): the note position in `staff`, and the rule that placed it.
 	const at = new Array<number>(sy.length).fill(-1);
 	const by = new Array<SeatRule>(sy.length).fill('nearest');
+	// The syllable tokens (by position in `sy`) `monotone` left out as FAR, before the alignment.
+	const farK = new Set<number>();
 	if (free.length > 0) {
 		const cx = sy.map((i) => centre[i]);
 		cx.forEach((c, k) => (at[k] = free[nearestOf(c, xs)]));
@@ -239,6 +247,10 @@ export function seatTokens(tokens: Token[], notes: NotePlace[], rule: SeatRule):
 			// A token far from every free note is not the voice's lyric: left out before the alignment, so it takes no note and moves none.
 			const reach = FAR_FACTOR * medianGap(xs);
 			const near = cx.flatMap((c, k) => (reach > 0 && Math.abs(c - xs[nearestOf(c, xs)]) > reach ? [] : [k]));
+			const kept = new Set(near);
+			cx.forEach((_, k) => {
+				if (!kept.has(k)) farK.add(k);
+			});
 			by.fill('monotone');
 			at.fill(-1);
 			monotone(near.map((k) => cx[k]), xs).forEach((j, n) => {
@@ -275,7 +287,7 @@ export function seatTokens(tokens: Token[], notes: NotePlace[], rule: SeatRule):
 		if (!placed || placed.j < 0) {
 			const syllable = kinds[i] === 'syllable';
 			// A token the rule left over was still placed by the rule: `monotone`, with no note.
-			return { ...base, note: null, offset: null, by: placed && free.length > 0 ? by[placed.k] : null, unseated: syllable, runTogether: syllable && RUN_TOGETHER.test(tokens[i].text), shared: false };
+			return { ...base, note: null, offset: null, by: placed && free.length > 0 ? by[placed.k] : null, unseated: syllable, runTogether: syllable && RUN_TOGETHER.test(tokens[i].text), shared: false, ...(placed && farK.has(placed.k) ? { far: true as const } : {}) };
 		}
 		const note = staff[placed.j];
 		return {

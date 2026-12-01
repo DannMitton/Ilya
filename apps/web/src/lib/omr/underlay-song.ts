@@ -36,6 +36,7 @@ import { measureCount, voiceNotes } from './underlay-prepare';
 import { writeLyrics } from './underlay-words';
 import { mergeRanges, type BarRange } from './unread-bars';
 import type { KeptSystem, SystemWhy } from './kept-bands';
+import type { LeftOutAt, SongCarried } from './carried-words';
 
 /** A part of the song that took no words: for the console, and the desk's measure. */
 export interface Unread {
@@ -62,6 +63,11 @@ export interface SongUnderlay {
 	unread: Unread[];
 	/** `unread`'s bars merged: what the banner names. Empty where no voice system was written, and where none was left. */
 	unreadBars: BarRange[];
+	/**
+	 * The words no note took, in the song's order, and the number of words the pages gave that reach the joined text (lane 1,
+	 * `carried-words.ts`). Absent where none was left out, so a song with none has the record it had.
+	 */
+	carried?: SongCarried;
 	/** Every voice system of every page the reader answered for, with its band as fractions of the page: what the reading keeps (`kept-bands.ts`). */
 	systems: KeptSystem[];
 }
@@ -113,6 +119,14 @@ export function applyUnderlay(xmls: readonly string[], pages: readonly (Underlay
 		const why = notRead.length ? `${notRead.join('; ')}, and no other page has a word, so nothing is written` : 'no voice staff with words was found, so nothing is written';
 		return { xmls: [...xmls], written: false, line: why, syllables: 0, unseated, unread, unreadBars: [], systems: kept };
 	}
+	// The left-out words in the song's order. A word's place is a count of the words that reach the joined text, so a page of the piano alone, and a page not read, add none.
+	const carried: LeftOutAt[] = [];
+	let given = 0;
+	pages.forEach((page, i) => {
+		if (!page || alone[i]) return;
+		for (const c of page.carried ?? []) carried.push({ at: given + c.at, text: c.text, far: c.far });
+		given += page.words.length;
+	});
 	const left = unread.length ? `; no words in ${unread.map((u) => `page ${u.page}${u.system === null ? '' : ` system ${u.system}`} (${range(u.bars)}, ${u.why})`).join(', ')}` : '';
 	return {
 		xmls: xmls.map((xml, i) => (pages[i] ? writeLyrics(xml, pages[i]!.words) : xml)),
@@ -123,5 +137,6 @@ export function applyUnderlay(xmls: readonly string[], pages: readonly (Underlay
 		unread,
 		unreadBars: writtenSystems > 0 ? mergeRanges(unread.map((u) => u.bars)) : [],
 		systems: kept,
+		...(carried.length > 0 ? { carried: { words: carried, given } } : {}),
 	};
 }

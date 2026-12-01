@@ -262,3 +262,44 @@ describe('the report of a read', () => {
 		expect(log.mock.calls.map((c) => String(c[0])).join('\n')).toContain('6 syllables written on 3 of 3 pages, 6 units left unseated');
 	});
 });
+
+describe('the words the reader left out ride with the reading (lane 1, step 1)', () => {
+	const FIELD = /<miscellaneous-field name="ilya-unseated-words">([^<]*)<\/miscellaneous-field>/;
+	const withLeftOut: ReadUnderlay = async (_i, xml) => {
+		const n = PAGES.indexOf(xml);
+		const base = page(xml, WORDS[n]);
+		return n === 1 ? { ...base, carried: [{ text: 'и', at: 1, far: false }] } : n === 2 ? { ...base, carried: [{ text: 'Дудка', at: 0, far: true }] } : base;
+	};
+
+	it('writes the field into the joined MusicXML, each word at its place among the words of the song', async () => {
+		const log = vi.spyOn(console, 'info').mockImplementation(() => {});
+		const joined = await read(withLeftOut);
+		expect(FIELD.exec(joined)?.[1]).toBe('3:u:и|4:f:Дудка');
+		expect(log.mock.calls.map((c) => String(c[0]))).toContain('[omr] underlay: 2 unseated words carried in the file');
+	});
+
+	it('changes nothing else: the joined text with the field taken out is the text a song with none left out gives', async () => {
+		const plain = await read(answerAll);
+		const joined = await read(withLeftOut);
+		// The field is the one child of the `<miscellaneous>` this write made, so the pair goes out together.
+		expect(joined.replace(/<miscellaneous>\s*<miscellaneous-field name="ilya-unseated-words">[^<]*<\/miscellaneous-field>\s*<\/miscellaneous>/, '')).toBe(plain);
+		expect(plain).not.toContain('ilya-unseated-words');
+	});
+
+	it('carries nothing, and says so, where the joined text holds a different number of words than the pages gave', async () => {
+		const log = vi.spyOn(console, 'info').mockImplementation(() => {});
+		// Page 1 gives a word on a note that does not exist, so `writeLyrics` leaves it unwritten.
+		const short: ReadUnderlay = async (_i, xml) => {
+			const n = PAGES.indexOf(xml);
+			const base = page(xml, WORDS[n]);
+			return n === 0 ? { ...base, words: [...base.words, { syllables: [{ note: 9999, text: 'лишнее', syllabic: 'single' as const, sustained: false }] }], carried: [{ text: 'и', at: 1, far: false }] } : base;
+		};
+		const joined = await read(short);
+		expect(joined).not.toContain('ilya-unseated-words');
+		expect(log.mock.calls.map((c) => String(c[0]))).toContain('[omr] underlay: 1 unseated word not carried: the joined text holds 6 words and the pages gave 7');
+	});
+
+	it('writes no field where no page left a word out', async () => {
+		expect(await read(answerAll)).not.toContain('ilya-unseated-words');
+	});
+});
