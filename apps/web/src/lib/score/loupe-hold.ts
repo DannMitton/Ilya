@@ -101,9 +101,12 @@ export class HeldHeight {
  * is kept, which is where the notehead is. MEASURED after: the notehead in
  * view from F♯1 to F♯6 (630 and 447 px, window 419 to 644).
  *
- * THE VERTICAL SCROLL IS SET HERE AND NOWHERE ELSE. The window keeps
+ * THE VERTICAL SCROLL IS SET HERE ON THE PHONE. There the window keeps
  * `overflow-y: hidden`, so no finger drag scrolls it and the vertical swipe
- * still dismisses the loupe (desk default, calm-loupe brief §4).
+ * still dismisses the loupe (desk default, calm-loupe brief §4). On the
+ * DESKTOP it is `overflow-y: auto` (the appliance lane, step 3: zoom moves the
+ * contents and the window's height is held, so the lower ink is reached by a
+ * wheel or a finger), and this function still follows the taken entry.
  */
 export function followEntry(
 	win: HTMLElement,

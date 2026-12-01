@@ -151,3 +151,28 @@ export async function sweep(page: Page, from: number, to: number): Promise<Readi
 }
 
 export const distinct = (xs: number[], places = 1): number[] => [...new Set(xs.map((x) => Number(x.toFixed(places))))].sort((a, b) => a - b);
+
+/** The Loupe's foot pair: its zoom. One press, then the card settles. */
+export async function press(page: Page, which: 'Zoom in' | 'Zoom out', times = 1): Promise<void> {
+	for (let i = 0; i < times; i++) {
+		await page.getByRole('button', { name: which, exact: true }).click();
+		await page.waitForTimeout(500);
+	}
+}
+
+/** Raise the Loupe on a FRESH load with the scan attached BEFORE the first open, and leave it open: the song's fit has not been run before. */
+export async function raiseFresh(page: Page): Promise<void> {
+	await page.goto('/');
+	await page.locator('input.hidden-input').setInputFiles(FIXTURE);
+	await page.getByRole('tab', { name: 'MELODY' }).click();
+	await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached' });
+	await page.waitForTimeout(6_000);
+	const asWritten = page.getByRole('button', { name: 'As written' });
+	if (await asWritten.count()) await asWritten.first().click();
+	await attachScan(page);
+	const hit = page.locator('.score-page [data-hit]').first();
+	await hit.scrollIntoViewIfNeeded();
+	await hit.click();
+	await page.locator('.loupe .loupe-header').waitFor();
+	await page.locator('.print .strip img').waitFor();
+}

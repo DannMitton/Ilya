@@ -1683,7 +1683,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		   Every surface now pins the loupe's bottom edge a fixed lift above
 		   the stage's floor, so the singer's eye and thumb keep one
 		   relationship for the whole session on all three. */
-		/* The page's ink band at this scale; held per measure below (`HeldHeight`). */
+		/* The page's ink band at this scale, with her zoom in it. THE PHONE holds it per measure below (`HeldHeight`); THE DESKTOP holds the band at the song's fit with her zoom divided out (step 3 of the appliance lane), so a zoom changes the drawing and not the window. */
 		const windowHeight = cropHeight * unitPx * magnification;
 		/* THE LOUPE IS CENTRED ON THE PAGE'S VISIBLE HEIGHT. It sat in the
 		   page's lower third before, which put it below the eyeline; that was
@@ -2000,7 +2000,16 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			ring,
 			stripWidth,
 			contentHeight,
-			windowHeight: derive ? windowHeight : heightHold.hold(`${measure}|${maxWidth.toFixed(1)}|${unitPx.toFixed(3)}|${factor.toFixed(3)}`, windowHeight),
+			/* STEP 3 OF THE APPLIANCE LANE (`brief-code-loupe-appliance_r4_2026-11-30.md`), DESKTOP: the window's height is held with her zoom DIVIDED OUT.
+			   It is the band at the base magnification times the song's fit, and its key carries the fit in place of `factor`, so it is re-taken when
+			   the fit settles and never when she zooms or steps. The drawing at a zoom other than 0 is then taller or shorter than the window, which
+			   scrolls (`.loupe-window:not(.phone)`). Holding the first height drawn, as the phone still does, would take whatever zoom she was on when
+			   the next bar opened. THE PHONE'S LINE IS UNCHANGED. */
+			windowHeight: derive
+				? windowHeight
+				: isPhone
+					? heightHold.hold(`${measure}|${maxWidth.toFixed(1)}|${unitPx.toFixed(3)}|${factor.toFixed(3)}`, windowHeight)
+					: heightHold.hold(`${measure}|${maxWidth.toFixed(1)}|${unitPx.toFixed(3)}|fit${songSizes.get(fitKey).toFixed(3)}`, cropHeight * unitPx * baseMagnification * songSizes.get(fitKey)),
 			centreY,
 			stageTop,
 			stageBottom,
@@ -2309,7 +2318,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		<LoupePrintStrip bar={measureLabel === null ? null : Number.parseInt(loupePrint.readingLabelOf(measureLabel) ?? measureLabel, 10)} tag={loupePrint.tagFor(measureLabel, language) ?? tag} {language} />
 		<p class="loupe-tag"><LoupeBarLine text={loupePrint.tagFor(measureLabel, language) ?? tag} scan={measureLabel !== null && loupePrint.hasScan()} title={T('loupe.recentre')} /></p>
 		<p class="loupe-note">{noteLine || '\u00a0'}</p>
-		<div class="loupe-window" bind:this={windowEl} style="height: {frame.windowHeight}px;">
+		<div class="loupe-window" class:phone={isPhone} bind:this={windowEl} style="height: {frame.windowHeight}px;">
 			<!-- ARIA-HIDDEN for the reason the accidental glyphs already carry:
 			     this is the page said louder, not a second thing to hear. The
 			     score region has its own label and the dock's readout names the
@@ -2716,6 +2725,17 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		touch-action: pan-x;
 		overscroll-behavior-x: contain;
 		scrollbar-width: none;
+	}
+
+	/* THE APPLIANCE LANE, STEP 3, DESKTOP (`brief-code-loupe-appliance_r4_2026-11-30.md`). Zoom moves the contents and nothing else (Dann 2026-11-30
+	   00:35), so the window's height is held (`windowHeight`, in the script) and the drawing at a zoom above 0 is taller than it. The lower ink must
+	   then be reachable: a wheel, and a finger under a coarse pointer, scroll the window up and down. The phone keeps `overflow-y: hidden` and
+	   `pan-x`, because there the vertical swipe is the dismiss (`loupe-swipe.svelte.ts`); the gate is `.phone`, which is `isPhone`, so a tablet
+	   (a window under 768 px in either axis is the phone, anything larger is not) is on this branch. */
+	.loupe-window:not(.phone) {
+		overflow-y: auto;
+		touch-action: pan-x pan-y;
+		overscroll-behavior-y: contain;
 	}
 
 	/* N.147, RULED BY DANN 2026-09-17: THE HAIRLINE under the notes, drawing 1
