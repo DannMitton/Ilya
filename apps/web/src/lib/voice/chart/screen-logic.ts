@@ -102,6 +102,14 @@ export function tapEffect(phase: RitualPhase): 'focus' | 'endDwellAndFocus' | 'i
 }
 
 /**
+ * What a tap clear of every dot does (N.204 item 6): at rest it widens the view to all ten; in the landing and during a take it does nothing, so a stray tap
+ * neither ends the dwell (which would send the screen to the summary at once, the hazard `focusFromDwell`'s comment names) nor moves the queue. DESK DEFAULT.
+ */
+export function clearTapEffect(phase: RitualPhase): 'widen' | 'ignore' {
+	return phase === 'idle' ? 'widen' : 'ignore';
+}
+
+/**
  * What a tap on a vowel during the dwell leaves behind (follow-up fix 4): the focus is the tapped vowel, and both things the dwell had queued are cleared, the
  * vowel Ilya's rule would have moved to, and the return to the summary that ends a re-take pass. Cleared together, so the screen does not leave under a
  * singer who has just chosen a vowel.

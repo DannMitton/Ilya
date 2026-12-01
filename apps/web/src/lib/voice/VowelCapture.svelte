@@ -41,7 +41,7 @@
 	import SagittalDrawing from './chart/SagittalDrawing.svelte';
 	import { failedTake, readingTake, type TakeRecord, type TakeVisibility } from './takes';
 	import {
-		GLYPH_NUDGE, bracket, buttonLabel, buttonStates, cueText, firstTimeExplanation, hintText, hintsFor, idleCue, mainButton, staysAfterTake, stopLabel, tapEffect, focusFromDwell
+		GLYPH_NUDGE, bracket, buttonLabel, buttonStates, cueText, firstTimeExplanation, hintText, hintsFor, idleCue, mainButton, staysAfterTake, stopLabel, tapEffect, clearTapEffect, focusFromDwell
 	} from './chart/screen-logic';
 
 	let {
@@ -168,13 +168,15 @@
 		const have = extra ?? profile[v];
 		return zoomTarget(model.full, zone, have ? [{ f1: have.f1, f2: have.f2 }] : []);
 	};
+	/** The view rests wide, on all ten, after a tap clear of every dot (N.204 item 6). It is the view's own state: the focus (`selected`) does not change on that tap. */
+	let wide = $state(false);
 	let view = $state<View>(untrack(() => targetFor(startVowel)));
 	const motion = createViewMotion(untrack(() => targetFor(startVowel)), (v) => (view = v));
 	// The subject is the take's vowel while one runs or lands, else the focus. A change of subject, or of the reading it holds, aims the view at
 	// it: a glide of about 800 ms, a jump under reduced motion, and none in hidden mode (the chart is not drawn). The dwell is the ritual's: the
 	// chart rests on the new dot for its 1.4 s because the subject does not change until the dwell is over.
 	$effect(() => {
-		const target = targetFor(subject, profile[subject]);
+		const target = wide && ritual.vowel === null ? model.full : targetFor(subject, profile[subject]);
 		const ms = reducedMotion || hiding ? 0 : GLIDE_MS;
 		untrack(() => motion.to(target, ms));
 	});
@@ -201,6 +203,7 @@
 		if (ritual.phase === 'idle' && pendingSelected !== null) {
 			selected = pendingSelected;
 			pendingSelected = null;
+			wide = false;
 		}
 	})
 	$effect(() => {
@@ -238,13 +241,19 @@
 		notice = null;
 		confirmingClear = false;
 		tookAny = true;
+		wide = false;
 		visit.resume(); // the Start tap is a gesture: a context the system suspended between takes resumes here
 		ritual.begin(v);
 	}
 	/** A tap focuses a vowel and never records (Dann 2026-11-15 19:23). During a take it does nothing; during the dwell on a new dot it ends the dwell at once (DESK DEFAULT). */
-	function tapVowel(v: Vowel) {
+	function tapVowel(v: Vowel | null) {
+		if (v === null) {
+			if (clearTapEffect(ritual.phase) === 'widen') wide = true; // a tap clear of every dot: the focus stays, the view goes wide
+			return;
+		}
 		const effect = tapEffect(ritual.phase);
 		if (effect === 'ignore') return;
+		wide = false; // a dot or a chip, including the vowel already selected, brings the view back in
 		if (effect === 'endDwellAndFocus') {
 			ritual.endDwell();
 			// The dwell's queued moves go with it: the next vowel and, at the end of a re-take pass, the return to the summary.

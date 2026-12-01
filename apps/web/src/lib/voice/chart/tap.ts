@@ -1,7 +1,8 @@
 /**
  * A TAP ON THE CHART FOCUSES A VOWEL (N.203 lane 59 Step 5; Dann 2026-11-16 00:32: "the vowel space map was supposed to be touch-sensitive").
- * Pure geometry, no DOM. A tap inside one or more zones focuses the vowel whose dot (sung, else placeholder) is nearest the tap, in the chart's own
- * units; a tap outside every zone focuses nothing. The tap is read against the view as it stands at that instant, so a tap mid-glide hits what is drawn.
+ * Pure geometry, no DOM. THE DOTS ARE THE TARGETS (N.204 item 6; Dann 2026-11-26 00:06): a tap focuses the vowel whose dot (sung, else placeholder) is nearest
+ * the tap, if that dot lies within the tap radius; a tap clear of every dot answers null, and the screen reads that as "show all ten". The tap is read against
+ * the view as it stands at that instant, so a tap mid-glide hits what is drawn.
  *
  * `zoneEllipse` is the same ellipse `ChartLayers.svelte` draws for a zone (the centre at the middle of its fR1 window on a log axis, `rx` from its fR2
  * half-span in semitones, `ry` from its fR1 window), so the tap and the drawing cannot disagree.
@@ -11,6 +12,13 @@ import { project, type View } from './geometry';
 import type { PlaceholderDot, SungDot, Zone } from './zones';
 
 const SEMITONE = Math.log(2) / 12;
+
+/**
+ * The reach of a tap around a dot, in CSS pixels (N.204 item 6). DESK DEFAULT, Dann's to strike. It derives from the 44 px touch floor (the same floor as
+ * `score/loupe-render.ts` `TAP_FLOOR_PX`, kept as its own constant here so `voice` imports nothing from `score`): half of it is 22, which reaches a dot's
+ * symbol centre (17 chart units from the dot) but not its far corner (28), so the radius is 30 to cover the symbol the singer is reading.
+ */
+export const TAP_RADIUS_PX = 30;
 
 export interface Ellipse {
 	cx: number;
@@ -30,11 +38,11 @@ export function zoneEllipse(zone: Zone, view: View, w: number, h: number): Ellip
 	};
 }
 
-const inside = (e: Ellipse, x: number, y: number): boolean => ((x - e.cx) / e.rx) ** 2 + ((y - e.cy) / e.ry) ** 2 <= 1;
-
 /**
- * The vowel a tap at (`x`, `y`) focuses, or null. Where a vowel has a sung reading its dot is that reading (a reading with no fR2 sits across its own
- * zone at its fR1, as the chart draws it: its x is the zone's centre); otherwise its dot is its placeholder.
+ * The vowel a tap at (`x`, `y`) focuses, or null. Every vowel's dot is a candidate: where a vowel has a sung reading its dot is that reading (a reading with
+ * no fR2 is drawn as a bar across its own zone at its fR1, and its target is the bar's midpoint, the zone's centre x); otherwise its dot is its placeholder.
+ * The nearest dot wins, and is answered only if it lies within `radius` (chart units; `tapped` in `VowelChart.svelte` derives it from `TAP_RADIUS_PX` and
+ * `chartScale`). An exact tie goes to the earlier vowel in `zones` order.
  */
 export function vowelForTap(
 	x: number,
@@ -44,12 +52,12 @@ export function vowelForTap(
 	h: number,
 	zones: readonly Zone[],
 	sung: readonly SungDot[],
-	placeholders: readonly PlaceholderDot[]
+	placeholders: readonly PlaceholderDot[],
+	radius: number
 ): Vowel | null {
 	let best: { vowel: Vowel; d: number } | null = null;
 	for (const z of zones) {
 		const e = zoneEllipse(z, view, w, h);
-		if (!inside(e, x, y)) continue;
 		const s = sung.find((d) => d.vowel === z.vowel);
 		const p = placeholders.find((d) => d.vowel === z.vowel);
 		let dot: { x: number; y: number } | null = null;
@@ -62,15 +70,18 @@ export function vowelForTap(
 		const d = Math.hypot(dot.x - x, dot.y - y);
 		if (best === null || d < best.d) best = { vowel: z.vowel, d };
 	}
-	return best?.vowel ?? null;
+	return best !== null && best.d <= radius ? best.vowel : null;
 }
+
+/** The scale from the chart's own units to CSS pixels in a rendered box: the frame is drawn `meet`, so it is the smaller of the two ratios. */
+export const chartScale = (box: { width: number; height: number }, w: number, h: number): number => Math.min(box.width / w, box.height / h);
 
 /**
  * Where a client point falls in the chart's own units. The SVG is drawn with `preserveAspectRatio="xMidYMid meet"`, so a box of another shape letterboxes
  * the frame: the scale is the smaller of the two, and the frame is centred. A point in the letterbox is outside the frame (`null`).
  */
 export function chartPoint(clientX: number, clientY: number, box: { left: number; top: number; width: number; height: number }, w: number, h: number): { x: number; y: number } | null {
-	const scale = Math.min(box.width / w, box.height / h);
+	const scale = chartScale(box, w, h);
 	if (!(scale > 0)) return null;
 	const x = (clientX - box.left - (box.width - w * scale) / 2) / scale;
 	const y = (clientY - box.top - (box.height - h * scale) / 2) / scale;

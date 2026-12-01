@@ -3,7 +3,7 @@ import type { Vowel } from '../engine/types';
 import { VOWELS } from '../engine/types';
 import { stringKeys, t } from '$lib/i18n';
 import {
-	GLYPH_NUDGE, bracket, buttonLabel, buttonStates, cueText, firstTimeExplanation, hintText, hintsFor, idleCue, mainButton, staysAfterTake, stopLabel
+	GLYPH_NUDGE, bracket, buttonLabel, buttonStates, cueText, firstTimeExplanation, hintText, hintsFor, idleCue, mainButton, staysAfterTake, stopLabel, clearTapEffect
 } from './screen-logic';
 
 const S = (...vs: Vowel[]) => new Set<Vowel>(vs);
@@ -140,5 +140,14 @@ describe('the words', () => {
 	});
 	it('brackets a symbol', () => {
 		expect(bracket('ɪ')).toBe('[ɪ]');
+	});
+});
+
+describe('what a tap clear of every dot does', () => {
+	it('widens the view at rest', () => {
+		expect(clearTapEffect('idle')).toBe('widen');
+	});
+	it.each(['landing', 'breathe', 'sing', 'shape', 'listening', 'sweep'] as const)('does nothing in the landing and during a take (%s)', (phase) => {
+		expect(clearTapEffect(phase)).toBe('ignore');
 	});
 });

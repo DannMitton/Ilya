@@ -11,7 +11,7 @@
 <script lang="ts">
 	import type { Vowel } from '../engine/types';
 	import { labelSizeFor, type View } from './geometry';
-	import { chartPoint, vowelForTap } from './tap';
+	import { chartPoint, chartScale, TAP_RADIUS_PX, vowelForTap } from './tap';
 	import { CHART_W, CHART_H, type ChartModel } from './model';
 	import ChartLayers from './ChartLayers.svelte';
 	import { tv, type Language } from '$lib/i18n';
@@ -28,8 +28,8 @@
 		language: Language;
 		/** The vowel being measured: its zone takes a deeper saturation. */
 		active?: Vowel | null;
-		/** A tap inside one or more zones focuses the vowel whose dot is nearest (`tap.ts`). Absent: the chart takes no taps. */
-		onFocus?: (vowel: Vowel) => void;
+		/** A tap focuses the vowel whose dot is nearest, within the tap radius; a tap clear of every dot answers null (`tap.ts`). Absent: the chart takes no taps. */
+		onFocus?: (vowel: Vowel | null) => void;
 	} = $props();
 
 	// The chart scales to the width it is given, so a symbol sized in its own units shrinks on a phone. The grid's numbers and the axis words are sized
@@ -40,11 +40,11 @@
 	/** A tap (a `click`, never `pointerdown` or `touchstart`: the chart sits where a thumb scrolls, and a scroll that starts on it must not change the focus). */
 	function tapped(ev: MouseEvent) {
 		if (!onFocus) return;
-		const p = chartPoint(ev.clientX, ev.clientY, (ev.currentTarget as SVGRectElement).ownerSVGElement!.getBoundingClientRect(), CHART_W, CHART_H);
+		const box = (ev.currentTarget as SVGRectElement).ownerSVGElement!.getBoundingClientRect();
+		const p = chartPoint(ev.clientX, ev.clientY, box, CHART_W, CHART_H);
 		if (!p) return;
-		// Read against the view as it stands at this instant: it may be mid-glide.
-		const v = vowelForTap(p.x, p.y, view, CHART_W, CHART_H, model.zones, model.sung, model.placeholders);
-		if (v) onFocus(v);
+		// Read against the view as it stands at this instant: it may be mid-glide. The radius is in CSS pixels, so it is turned into chart units here, where the box is known.
+		onFocus(vowelForTap(p.x, p.y, view, CHART_W, CHART_H, model.zones, model.sung, model.placeholders, TAP_RADIUS_PX / chartScale(box, CHART_W, CHART_H)));
 	}
 </script>
 
