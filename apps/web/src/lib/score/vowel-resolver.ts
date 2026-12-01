@@ -155,6 +155,25 @@ export interface ScoreWord {
 	cells: Array<{ eventId: string; text: string }>;
 }
 
+/**
+ * A word the reader found on the print and left unseated, brought back to her text (lane 1, `brief-code-the-words-the-reader-threw-away_r2`).
+ * `word` is `{ raw, clean, slots: [], cells: [] }`: its letters are in `raw` and `clean` and in NO cell and NO slot, so it seats nothing
+ * (a cell with no note would pass `score-seat.ts` and be written under the key `undefined`). `at` is the number of the reading's own words
+ * that stand before it, over the whole song: a count, never a note, an event id, or a bar, because `withVowelPerNote` deals syllables onto
+ * later notes after the ingestion seam reads the field.
+ */
+export interface CarriedWord {
+	at: number;
+	word: ScoreWord & { slots: []; cells: [] };
+}
+
+/**
+ * The score as the ingestion seam may hand it on: the package's `ParsedScore` plus the words the reader left out. Declared here, app-side,
+ * because `packages/score-parser/src/types.ts` is at its 1,000-line limit. It survives every function that derives a score by spread, the
+ * way `dictionMarks` does (`types.ts`, of `dictionMarks`: "which spread the score and so keep this field").
+ */
+export type ScoreWithUnseatedWords = ParsedScore & { unseatedWords?: readonly CarriedWord[] };
+
 // QUEUE row 25: ѣ, і, and ѵ are vowels too, so a score printed in the old spelling («гѣ», «мір») counts the syllables the modern word has.
 export const CYRILLIC_VOWEL = /[аеёиоуыэюяѣіѵ]/iu;
 
@@ -309,6 +328,12 @@ export function collectScoreWords(parsed: ParsedScore, verseNumber: number): Sco
 		}
 	}
 	close(); // an unterminated final word still counts
+	// The words the reader left out, for verse 1 alone (the print's one verse); each stands after the `at` words of the reading before it.
+	const carried = verseNumber === 1 ? (parsed as ScoreWithUnseatedWords).unseatedWords : undefined;
+	if (carried && carried.length > 0) {
+		const placed = [...carried].sort((a, b) => a.at - b.at);
+		placed.forEach((c, i) => words.splice(Math.min(c.at + i, words.length), 0, c.word));
+	}
 	return words;
 }
 
