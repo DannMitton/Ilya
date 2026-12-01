@@ -108,6 +108,7 @@ next session the same hour it cost the last one.
 | you are about to quote a cost for a Fable review of a PLAN, or for a web-research pass | `ESTIMATES BY KIND OF JOB: THREE ACTUALS FROM 2026-11-23 EVENING` |
 | a scan is refused on a deployed build, or you are about to trust that a deployment carries what the tree holds | `THE OMR MODELS ARE FETCHED AT BUILD AND CAN SILENTLY GO MISSING` |
 | you need to put a file into a page's file input in Dann's Chrome | `THE OMR MODELS ARE FETCHED AT BUILD AND CAN SILENTLY GO MISSING`, last bullet |
+| you are about to cut a cloud lane, or to pick a branch in a Claude Code session | `THE CODE BRANCH PICKER SETS THE PUSH TARGET, NOT A BASE` |
 | you are about to read Dann's usage page, or say how much Fable is left | `HOW TO READ THE FABLE BAR` |
 | a desk is about to cite "no vowel is ever blank" as Dann's ruling | `NO VOWEL IS EVER BLANK IS A GLOSS` |
 | you are about to call a skin plate, mockup or Paper study a skin | `A PAPER STUDY IS NOT A SKIN` |
@@ -5321,6 +5322,9 @@ Quote the range; cap at its top; add each actual when it lands. Actuals from `ST
 | Fable review of a brief or design | 156k to 315k, most near 200k; 2026-11-13: 212k (N.200 r1), 222k in 6.6 min with 26 tool uses (N.199 readings r2, cap 330k; the brief pasted whole into the prompt, the desk's clone already installed); 2026-11-15: 360k in 15.2 min with 81 tool uses (N.202 r1, cap 250k, over by 110k: the helper read some sixty files, both lanes' diffs, and 100,000 characters of a web page); 2026-11-16: 227k in 6.2 min with 22 tool uses (lane 59 r2, cap 370k, with a Sonnet scout packet and the scout's clone) | 160k to 370k |
 | Fable review of two built lanes (as built, merge-tree, one probe) | 367k (2026-11-09, 46 min, cap 320k) | 300k to 400k |
 | Fable review of three Code briefs (B0, row 166, row 182 with its data file) | 378k (cap 400k), 71 min, 141 tool uses, 2026-11-09; 303k harness count (cap 420k), 13 min, 64 tool uses, 2026-11-12 (polish lane r2, rhyme r2, L17 r2, with a scout packet) | 300k to 420k |
+| Fable review of one Code brief for a UI layout lane, every citation verified at one commit, no browser | 170,539 (Loupe appliance r1, cap 225k, 15 tool uses, 5.1 min, 2026-11-30; DO NOT SEND, three blockers, twelve amendments; it caught that the desk's zoom range would be dead on every narrow bar and that the brief's "the phone is untouched" was false, there being no phone branch at the line it changed) | 170k to 225k, and the actual sat at the floor |
+| Fable DELTA review of a brief revision, SPAWNED FRESH rather than resumed | 171,926 (Loupe appliance r2, cap 200k, 15 tool uses, 6.6 min, 2026-11-30; DO NOT SEND, four blockers, eleven amendments; it caught that the desk had written a quotation Dann never said and labelled it transcribed) | 170k to 200k, and a fresh spawn came in at the floor where a resumed delta came in over its cap (2026-11-27) |
+| Fable SCOPED delta review, the scope named by the previous review | 173,451 (Loupe appliance r3, cap 200k, 20 tool uses, 6.7 min, 2026-11-30; SEND WITH AMENDMENTS, no blockers, twelve amendments; it caught that the desk's floor figure was derived from the page's width where `space` is a share of its height) | 170k to 200k; scoping did not lower the cost, it raised the yield |
 | Opus review standing in for Fable | 130k, 170k, 171k, 183k, 215k | 130k to 220k |
 | Fable review of one Code brief, read from the tree through the bridge | 176,112 (lane 69 r2, cap 370k, 13 tool uses, 4.7 min, 2026-11-18); the helper's own estimate of its cost was about 75k on the delta below, less than half the harness count, so take a helper's self-report as NOT ESTABLISHED | 150k to 260k |
 | Fable review of one Code brief with nine string groups and a sibling lane to cross-check | 193,929 (cap 260k, 22 tool uses, 7.9 min, 2026-11-21, lane 77 r3, a 15.2 kB brief; DO NOT SEND, nine blockers, thirteen amendments) | 150k to 260k, and the 2026-11-21 actual sat below its middle |
@@ -6365,3 +6369,15 @@ page is refused as `robots_disallowed`, so read repository contents from a clone
 
 **Separate a lane's failures from the tree's with a control, never by reasoning.** Run the named tests on the lane, then `git checkout Shane` and run the same ones. On 2026-11-30 six failed on lane A and the same six failed identically on `Shane`, which is what cleared the merge.
 
+
+## THE CODE BRANCH PICKER SETS THE PUSH TARGET, NOT A BASE. 2026-11-30, cutting lane 92
+
+**Choosing `Shane` in the branch chip at the foot of a new Claude Code session does not give the session `Shane` as a base to cut from. It makes `Shane` the branch the session pushes to**, and the line above the task box changes to read "Claude will push directly to Shane". That is the one thing `CONTRACT.md` §4 forbids outright. Seen and reversed by the desk 2026-11-30 19:2x before any prompt was typed; the chip was put back to a merged, inert lane branch first.
+
+**The picker lists only branches that already exist and offers no way to create one**, which is the same finding as 2026-11-21 (lane 76) from the other direction. **So the order is: Dann creates the remote branch, then the chip selects it, then the prompt is typed.** One command of his, which does not touch his checkout or his current branch:
+
+`git push origin HEAD:refs/heads/cloud-lane-<n>`
+
+It answers with `* [new branch]      HEAD -> cloud-lane-<n>`. Then the chip finds it by name and the line above the box reads "Claude will push directly to cloud-lane-<n>".
+
+**Never leave the chip on `Shane` or `main` while a prompt sits in the box.** The prompt's own words are not the safeguard; the chip is.
