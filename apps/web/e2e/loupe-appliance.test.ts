@@ -360,10 +360,15 @@ test.describe('step 5: the navigation strip on the desktop', () => {
 			expect(b.imgW, `${name}: the print's drawn width changed`).toBeLessThan(a.imgW - 1);
 			expect(b.stripW, `${name}: the engraving's size did not change`).toBeCloseTo(a.stripW, 1);
 		}
-		await stripBtn(page, PLUS).click();
-		await page.waitForTimeout(400);
+		/* Two minus presses were made above (the held scale carries to the next bar), so plus is pressed until it goes quiet, and the presses are counted. */
+		let plusPresses = 0;
+		while (!(await stripBtn(page, PLUS).isDisabled()) && plusPresses < 12) {
+			await stripBtn(page, PLUS).click();
+			plusPresses++;
+			await page.waitForTimeout(300);
+		}
 		const back = await read(page);
-		out.plus = { imgW: back.imgW, scale: scaleOf(back), quiet: await stripBtn(page, PLUS).isDisabled() };
+		out.plus = { presses: plusPresses, imgW: back.imgW, scale: scaleOf(back), quiet: await stripBtn(page, PLUS).isDisabled() };
 		record('step5.minusPlus', out);
 		expect(scaleOf(back), 'the scan\'s own pixels').toBeCloseTo(1, 3);
 		expect(await stripBtn(page, PLUS).isDisabled(), 'plus goes quiet at the end').toBe(true);
@@ -411,9 +416,11 @@ test.describe('step 5: the navigation strip on the desktop', () => {
 			steps.push(scaleOf(await read(page)));
 		}
 		const end = await read(page);
-		record('step5.range', { steps, endScale: scaleOf(end), apertureW: end.aperture.w, wholePageFit: end.aperture.w / PAGE_W, minusQuiet: await stripBtn(page, MINUS).isDisabled() });
+		/* The scale reads the aperture's `clientWidth`, which is its box less its 1 px border on each side. */
+		const inner = end.aperture.w - 2;
+		record('step5.range', { steps, endScale: scaleOf(end), apertureBoxW: end.aperture.w, apertureClientW: inner, wholePageFit: inner / PAGE_W, minusQuiet: await stripBtn(page, MINUS).isDisabled() });
 		expect(await stripBtn(page, MINUS).isDisabled()).toBe(true);
-		expect(scaleOf(end)).toBeCloseTo(end.aperture.w / PAGE_W, 3);
+		expect(scaleOf(end)).toBeCloseTo(inner / PAGE_W, 3);
 	});
 });
 
