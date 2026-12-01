@@ -4,6 +4,30 @@ Open this before forming any opinion about what Ilya should do or look like.
 
 ---
 
+## NO HYPHENS IN IPA. Ruled by Dann 2026-12-01 02:40
+
+**His words, transcribed as written:** *"We fdon't use hyphens in IPA"*.
+
+**The rule.** Ilya draws no hyphen on an IPA row, anywhere and for any reason: not between the syllables of a word, not at a system's end where a word carries on, and not at the start of a Loupe measure whose syllable continues a word. Syllable division on the IPA row is carried by the spacing and by the stress marks, as the field sets it. **A proposal to put a hyphen on an IPA row is answered by this section and is not put to him again.**
+
+**The tree already agrees, which is why this was found rather than broken.** The renderer draws its hyphens at one height, `hyphenY = cyrY - 4` (`packages/score-parser/src/staff-renderer.ts:3309`), taken from the Cyrillic baseline, so no IPA row in Ilya has ever carried one.
+
+**Occasion.** The desk wrote a brief adding a leading hyphen to the Loupe's first syllable where it continues a word, and put it on both rows without checking either the renderer or the convention. Fable caught the tree half; Dann ruled the convention half. The lane carries the Cyrillic row alone.
+
+## AN ERROR IS TOLERABLE IN PROPORTION TO WHAT CORRECTIONS CAN DO ABOUT IT. Ruled by Dann 2026-12-01 02:03
+
+**His words, transcribed as written:** *"My willingness to accept error is directly proportional to the ability of Corrections to rectify it."*
+
+**What it decides.** An error a singer can put right is a cost; an error she cannot is a defect. So the question about any reading fault is never "does Ilya ever get this wrong", it is "what can she do about it when Ilya does". **Before any work is proposed on a reading fault, say what Corrections can do about that fault today**, and rank the work by that answer and not by how wrong the reading looks.
+
+**Its first use, the same minute it was ruled, on the three faults of 2026-12-01.** (a) Fifteen syllables sit on no note: she selects the note and taps the grey syllable (N.147, Dann 2026-09-17), so the error is rectifiable and the work is wayfinding, telling her they exist, and not the reading. (b) Three syllables carry two vowels on one note: Corrections holds no verb that divides a syllable (its lyric verbs are the melisma and the two shifts, `i18n.ts:668-670`), but the Lyrics box is editable and holds the word, measured in the running app 2026-12-01 02:0x (`readOnly` false, 466 characters, opening «Средь шумнаго бала случайно, вътревогѣмірской су еты»), so she types the space and the word's seats are then hers to redo. (c) A whole unseated word's letters are thrown away (`apps/web/src/lib/omr/underlay-words.ts:89-90`), so they are in no text on her screen; the print is, in the Loupe's aperture, so she can read them off it and type them.
+
+**The ranking the measure gives, and it is cost and not possibility:** (a) one tap; (b) an edit in Lyrics plus that word's seats again; (c) noticing that something is absent at all, finding it on the print, and typing it. **All three are rectifiable. What separates (c) is that it is the only one she cannot see**, and an error she cannot see is one this principle cannot reach. So an absence outranks a visible fault, and the work that makes an absence visible outranks the work that prevents it. **DESK CORRECTION, 2026-12-01 02:0x:** the first wording of this paragraph said nothing in Corrections could recover the thrown-away letters, which was the desk reasoning from the code without looking at her screen, where the print sits.
+
+**What it says about a repair, and this is the part that bites.** A repair that makes a fault LESS rectifiable is worse than the fault. Withholding a bad syllable is a repair of that kind wherever its letters then reach no text, which is why the carrier comes before the refusal.
+
+**Occasion.** Dann stated it unprompted while the desk was weighing how hard to push on the one-vowel-per-note refusal. Transcribed by the desk; his to amend.
+
 ## Why Ilya exists: a legacy others can build on. Stated by Dann 2026-09-17
 
 **His words:** *"This is my legacy. I want it to be good, to be useful, and to help
