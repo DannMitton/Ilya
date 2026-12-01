@@ -297,6 +297,15 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	   is a change to this number. */
 	const FRAME_SIDES = 2 * (10 + 1.4);
 
+	/* THE CARD'S ONE WIDTH ON THE DESKTOP (`brief-code-loupe-appliance_r4_2026-11-30.md`, step 1; Dann 2026-11-30 00:39, *"The Loupe must bee
+	   like a stable applianace with predictable behaviour"*, and his 00:44 *"I love it"* to one standard size per form factor, held across bars
+	   and across zoom). The card is this wide, or the room where the room is smaller; the engraving moves inside it (`.loupe-window` centres a
+	   narrower strip and scrolls a wider one). DESK DEFAULT, reversible, Dann's to strike: on «Средь шумного бала», 90 per cent of the bars
+	   needed 914 px or less of engraving under the old fit, and the room measured was 966 px. NOT ESTABLISHED beyond that song, that viewport,
+	   and that drawer state, and the share moves once this changes the room the song's fit uses. The phone is not changed by this lane: it
+	   keeps the content-fitted width of clause 12. */
+	const APPLIANCE_WIDTH = 920;
+
 	/* ── THE FRAME IS CUT TO THE PAGE'S INK ──────────────────────────────
 	   Ruled by Dann 2026-08-27: the loupe was too loose around its content,
 	   and empty loupe is page the singer cannot see. The crop used to take the
@@ -1878,7 +1887,12 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			}
 		}
 
-		/* ── CLAUSE 12. THE LOUPE SIZES TO ITS CONTENTS ───────────────────────
+		/* ── THE APPLIANCE LANE SUPERSEDES CLAUSE 12 ON THE DESKTOP ───────────
+		   `brief-code-loupe-appliance_r4_2026-11-30.md`, step 1: on the desktop the card is `APPLIANCE_WIDTH`, or the room where that is smaller,
+		   at every bar and at every zoom, and the engraving moves inside it. The block below is clause 12 as it stands for the PHONE, whose width
+		   this lane does not change, and it records why `MIN_WIDTH` is what it is.
+
+		   ── CLAUSE 12. THE LOUPE SIZES TO ITS CONTENTS ───────────────────────
 		   Dann, after the width retraction made every loupe full width: *"I
 		   see no reason to impose uniformity in dimension for all Loupes...
 		   this Loupe can be much tighter to its contents than it is."*
@@ -1910,7 +1924,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		   ESTABLISHED beyond this fixture's own longest strings. */
 		const stripWidth = headWidth + meterWidth + carryWidth + bodyContentWidth + tailWidth;
 		const MIN_WIDTH = 280;
-		const fitted = Math.min(maxWidth, Math.max(MIN_WIDTH, stripWidth + FRAME_SIDES));
+		const fitted = isPhone ? Math.min(maxWidth, Math.max(MIN_WIDTH, stripWidth + FRAME_SIDES)) : Math.min(maxWidth, APPLIANCE_WIDTH);
 		const { width, eased } = derive ? { width: fitted, eased: false } : widthHold.hold(`${measure}|${maxWidth.toFixed(1)}|${font ? 'face' : ''}|${factor.toFixed(3)}`, fitted);
 
 		/* THE LOUPE CENTRES ON THE PAGE'S OWN AXIS, ruled by Dann 2026-08-27:
@@ -1943,7 +1957,8 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			derivationSets,
 			ringRooms,
 			scale,
-			room: maxWidth,
+			/* The room the song's fit fits to: on the desktop the card's own width, since the card no longer grows to meet the notation. */
+			room: isPhone ? maxWidth : Math.min(maxWidth, APPLIANCE_WIDTH),
 			spacePx: drawnLineGap * baseMagnification,
 			frame: {
 			inner: clone.innerHTML,

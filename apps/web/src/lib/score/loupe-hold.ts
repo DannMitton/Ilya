@@ -5,7 +5,10 @@
  * (`docs/memory/STATE.md`, item 4; calm-loupe brief §4): while the singer
  * stays on one measure the frame may grow but never shrinks; growth is eased
  * over about 150 ms, none under reduced motion; both reset on a new measure
- * or a close. The frame opens tight to its contents, as clause 12 rules.
+ * or a close. The frame opened tight to its contents, as clause 12 ruled; that
+ * holds for the PHONE only. On the desktop the card is one width at every bar
+ * and every zoom (the appliance lane, `brief-code-loupe-appliance_r4_2026-11-30.md`,
+ * step 1), so this hold never has a growth to ease there.
  *
  * WHAT STILL GROWS IT, after calm-loupe slice 3 took the selection and the
  * mode out of the width: a change to the drawing itself. An accidental, a
