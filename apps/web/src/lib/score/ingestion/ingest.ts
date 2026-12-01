@@ -48,8 +48,8 @@ import { foldVowelessSyllables } from './vowelless-fold';
 import { countUnderlay, type UnderlayCount } from './underlay-count';
 import { decodeBars, encodeBars, mergeRanges, readUnreadBars, type BarRange } from '$lib/omr/unread-bars';
 import { extenderMelismaIds } from '$lib/omr/extend-convention';
-import { readCarriedWords } from '$lib/omr/carried-words';
-import type { ScoreWithUnseatedWords } from '$lib/score/vowel-resolver';
+import { readCarriedField } from '$lib/omr/carried-words';
+import { cleanForAlignment, type CarriedWord, type ScoreWithUnseatedWords } from '$lib/score/vowel-resolver';
 
 // ── Provenance (drives the fidelity surface, Round 9 Item 1) ─────
 
@@ -178,7 +178,7 @@ function withExtenders(result: ParseResult, text: string): ParseResult {
  * at this seam, beside `withUnreadBars` and `withExtenders`. A file with no field comes back BY REFERENCE.
  */
 function withUnseatedWords(result: ParseResult, text: string): ParseResult {
-	const carried = readCarriedWords(text);
+	const carried: CarriedWord[] = readCarriedField(text).map((c) => ({ at: c.at, word: { raw: c.text, clean: cleanForAlignment(c.text), slots: [], cells: [] } }));
 	if (carried.length === 0) return result;
 	const score: ScoreWithUnseatedWords = { ...result.score, unseatedWords: carried };
 	return { ...result, score };

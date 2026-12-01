@@ -330,11 +330,29 @@ export function collectScoreWords(parsed: ParsedScore, verseNumber: number): Sco
 	close(); // an unterminated final word still counts
 	// The words the reader left out, for verse 1 alone (the print's one verse); each stands after the `at` words of the reading before it.
 	const carried = verseNumber === 1 ? (parsed as ScoreWithUnseatedWords).unseatedWords : undefined;
-	if (carried && carried.length > 0) {
-		const placed = [...carried].sort((a, b) => a.at - b.at);
-		placed.forEach((c, i) => words.splice(Math.min(c.at + i, words.length), 0, c.word));
+	return carried && carried.length > 0 ? withCarried(words, carried) : words;
+}
+
+const NBSP = '\u00a0';
+
+/**
+ * The reading's words with the carried words among them. A carried word's `at` is the number of the reading's words, as the JOINED
+ * TEXT had them, that stand before it; the arrival seam has since fused a vowelless whole word into its neighbour with a no-break space
+ * («ты в мир» is two words, `vowelless-fold.ts`), so each no-break space in a word's `raw` counts as one more word of the reading.
+ * A carried word past the last word goes last.
+ */
+function withCarried(words: ScoreWord[], carried: readonly CarriedWord[]): ScoreWord[] {
+	const placed = [...carried].sort((a, b) => a.at - b.at);
+	const out: ScoreWord[] = [];
+	let before = 0;
+	let k = 0;
+	for (const w of words) {
+		while (k < placed.length && placed[k].at <= before) out.push(placed[k++].word);
+		out.push(w);
+		before += 1 + (w.raw.split(NBSP).length - 1);
 	}
-	return words;
+	while (k < placed.length) out.push(placed[k++].word);
+	return out;
 }
 
 /**

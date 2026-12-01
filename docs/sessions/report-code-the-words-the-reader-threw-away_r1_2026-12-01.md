@@ -67,3 +67,29 @@ Not exercised yet, because the reader is empty: whether the property survives ea
 - Whether page and joined word counts agree on real print, which decides how often the carry-nothing fallback fires. The only joined texts run here are the three Tchaikovsky fixture pages, where they agree.
 - How often a FAR token is joined by a hyphen. The fixtures do not hold one.
 - The number of carried words on each fixture (the brief's Report item): no scan fixture of this repository has been put through the real seating here. That is for the last step, and only the layouts above are measured so far.
+
+## Step 2: the ingestion reads the field into the score's words
+
+**Gates after this step:** type check 0 errors, 12 warnings; `pnpm ratchets` exit 0; `+page.svelte` 5,533 and `types.ts` 1,000; gate 4 7054 passed, 5 skipped (7059), which is 7030 plus 24; gate 5 913 passed, 5 skipped (918).
+
+**What was built**
+
+- `readCarriedField` in `omr/carried-words.ts`: plain data out of the text, no import of the pipeline or the OMR reader (the rule `unread-bars.ts` states). The step 0 stub `readCarriedWords` and its `CarriedWord` import are gone from that file.
+- `withUnseatedWords` in `ingest.ts` (the third reader from step 0) now turns each entry into `{ at, word: { raw, clean, slots: [], cells: [] } }`, with `clean` from `cleanForAlignment`. A file with no field comes back by reference, and the score has no `unseatedWords` key (tested).
+- `collectScoreWords` places the carried words by `at` (`withCarried`, `vowel-resolver.ts`), for verse 1 only.
+
+**FINDING THE BRIEF DID NOT FORESEE: a count of words is a count of the reading's words, and the arrival has since made some of them one.** `vowelless-fold.ts:26-27` fuses a vowelless whole word into its neighbour with U+00A0 (`vowelless-fold.test.ts`: «ты в мир дом» becomes `['ты', 'в мир', 'дом', null]`). The joined text had four words and the dealt score has three, so a carried word at `at` 3 would have landed one word late, or at the end. **The placement counts each no-break space in a word's `raw` as one more word of the reading.** Tested with a mutant: with the weighting removed, the fused-word test and the deal test both fail. It is a DESK DEFAULT, and it is wrong only where the joined text's own `<text>` held a no-break space, which no reader here writes. NOT ESTABLISHED: whether OCR can produce one in a token on real print. Two cases remain that the count does not survive, both from the arrival's own deal and not from this lane: a vowelless word with no host (`orphans`) and a word pushed off the end (`overflow`) each leave a score with fewer words, so a carried word after one would stand early, and past the end it goes last. Neither was measured on a fixture.
+
+**Done-when items this step settles** (tests in `omr/carried-words-ingest.test.ts`, 24)
+
+- Reading the text back through `ingest.ts` yields a score whose words hold the letters exactly once, in the print's order: at the start, in the middle, at the end, past the end, two at one place, and a capital and a comma kept.
+- The letters survive a second opening: the kept text ingested twice gives the same text.
+- The property survives `withDictionMarksFolded` and `withVowelPerNote` (the score comes back through both), `transposeScore`, `engraveInKey`, `shiftVocalOctave`, `verseView`, and `withSingerTempo`; `collectScoreWords(parsed, 2)` returns no carried word, nor does `collectScoreWords(verseView(score, 1), 2)`.
+- A file with no field yields the score and the words it yields today.
+- The place holds through `joinPages` on two pages, and on a page of the piano alone between two pages (its words and its left-out word move nothing).
+- The place holds through `ingestScoreFile` on a reading with a token of two vowels earlier than the carried word: «тере» is divided into «те» and «ре» on two notes, and the carried word stands between the same two words before and after the deal.
+- A layout where the fold takes a mid-word unseated token: the token is not in the field, and the word it belongs to is in the text once.
+
+**A loss measured here, not this lane's.** On the «шумного» layout of `underlay-page.test.ts` (five notes), ingesting what the reader writes gives `Средь шумного ба`: the fold made «ного» a syllable of two vowels on one note, and the arrival's own deal pushes «ла» off the last note that held text. It is the same with or without this lane (the test asserts the carried-words write leaves the file byte for byte as it was). It is the one-vowel-per-note refusal and the fold's removal, which the brief gives to lane 3. Reported, not touched.
+
+**NOT ESTABLISHED in this step:** the shape of a carried word against the pipeline (step 3), and the effect on `seatScoreWords` (step 5).

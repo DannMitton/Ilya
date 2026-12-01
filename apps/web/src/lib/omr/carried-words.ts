@@ -20,9 +20,9 @@
  * `>`, and every control character are written `%XX` (two capital hex digits); nothing else is changed, so Cyrillic stays
  * Cyrillic. The writer and the reader are two halves of one convention, kept together here. Pure.
  *
- * STEP 2 gives `readCarriedWords` its body; until then it reads nothing, which is the arrival as it was.
+ * `readCarriedField` is the reader: plain data, so ingestion reads it without loading the OMR reader or the pipeline (the same rule as
+ * `unread-bars.ts`). `ingest.ts` (`withUnseatedWords`) turns each entry into a `ScoreWord` of the shape `CarriedWord` states.
  */
-import type { CarriedWord } from '$lib/score/vowel-resolver';
 import { setMiscField } from './unread-bars';
 
 /** The `name` of the `<miscellaneous-field>` that holds the left-out words. */
@@ -82,7 +82,11 @@ export function markCarriedWords(xml: string, carried: SongCarried | undefined):
 	return { xml: setMiscField(xml, CARRIED_FIELD, encodeCarried(carried.words)), line: `${n} unseated word${n === 1 ? '' : 's'} carried in the file` };
 }
 
-/** The words the file's `ilya-unseated-words` field carries; none until step 2. */
-export function readCarriedWords(_xml: string): readonly CarriedWord[] {
-	return [];
+const FIELD_PATTERN = new RegExp(`<miscellaneous-field\\s+name="${CARRIED_FIELD}"\\s*>([^<]*)</miscellaneous-field>`);
+
+/** The words a MusicXML text carries, in the order written; nothing where it carries none or the field is not an encoding. */
+export function readCarriedField(xml: string): LeftOutAt[] {
+	if (!xml.includes(CARRIED_FIELD)) return [];
+	const m = FIELD_PATTERN.exec(xml);
+	return m ? decodeCarried(m[1]) : [];
 }
