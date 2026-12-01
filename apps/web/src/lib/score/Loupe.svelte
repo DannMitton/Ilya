@@ -31,7 +31,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	import { LoupePlace } from '$lib/score/loupe-place.svelte';
 	import type { RequiredGlyphName } from '@ilya/score-parser';
 	import type { LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
-	import { followEntry, GrowOnlyWidth, HeldHeight } from '$lib/score/loupe-hold';
+	import { cardWidth, fitRoom, followEntry, GrowOnlyWidth, HeldHeight, heldWindow } from '$lib/score/loupe-hold';
 	import { releasesFocus, type LoupeMode } from '$lib/score/loupe-panel.svelte';
 	import { animatePanel, ModeTween, reducedMotion } from '$lib/score/loupe-tween.svelte';
 	import { floorFactor, fitSong, measureHold, singingMeasures, songKey, type MeasureHold } from '$lib/score/loupe-fit';
@@ -296,15 +296,6 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	   the arithmetic agree with it. A change to the frame's padding or border
 	   is a change to this number. */
 	const FRAME_SIDES = 2 * (10 + 1.4);
-
-	/* THE CARD'S ONE WIDTH ON THE DESKTOP (`brief-code-loupe-appliance_r4_2026-11-30.md`, step 1; Dann 2026-11-30 00:39, *"The Loupe must bee
-	   like a stable applianace with predictable behaviour"*, and his 00:44 *"I love it"* to one standard size per form factor, held across bars
-	   and across zoom). The card is this wide, or the room where the room is smaller; the engraving moves inside it (`.loupe-window` centres a
-	   narrower strip and scrolls a wider one). DESK DEFAULT, reversible, Dann's to strike: on «Средь шумного бала», 90 per cent of the bars
-	   needed 914 px or less of engraving under the old fit, and the room measured was 966 px. NOT ESTABLISHED beyond that song, that viewport,
-	   and that drawer state, and the share moves once this changes the room the song's fit uses. The phone is not changed by this lane: it
-	   keeps the content-fitted width of clause 12. */
-	const APPLIANCE_WIDTH = 920;
 
 	/* ── THE FRAME IS CUT TO THE PAGE'S INK ──────────────────────────────
 	   Ruled by Dann 2026-08-27: the loupe was too loose around its content,
@@ -1887,44 +1878,9 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			}
 		}
 
-		/* ── THE APPLIANCE LANE SUPERSEDES CLAUSE 12 ON THE DESKTOP ───────────
-		   `brief-code-loupe-appliance_r4_2026-11-30.md`, step 1: on the desktop the card is `APPLIANCE_WIDTH`, or the room where that is smaller,
-		   at every bar and at every zoom, and the engraving moves inside it. The block below is clause 12 as it stands for the PHONE, whose width
-		   this lane does not change, and it records why `MIN_WIDTH` is what it is.
-
-		   ── CLAUSE 12. THE LOUPE SIZES TO ITS CONTENTS ───────────────────────
-		   Dann, after the width retraction made every loupe full width: *"I
-		   see no reason to impose uniformity in dimension for all Loupes...
-		   this Loupe can be much tighter to its contents than it is."*
-
-		   THE STRIP'S OWN WIDTH, `stripWidth` below, IS ALREADY EVERY PANEL
-		   THIS EFFECT JUST BUILT, side by side, at the `scale` `maxWidth`
-		   capped. The frame's own outer width is that plus the card's own
-		   padding and border (`FRAME_SIDES`, the same figure `fitWidth`
-		   already spends), clamped between `MIN_WIDTH` below and `maxWidth`,
-		   the room the stage offers, unchanged from what `width` used to be
-		   unconditionally.
-
-		   `MIN_WIDTH`'S OWN NUMBER, set by what has to fit ABOVE the
-		   notation, not by the notation: the tag row and the readout's own
-		   second line, whose text is neither fixed nor short (a fill flag
-		   widens the tag, a taken rest with a beat and a pulse widens the
-		   readout). MEASURED on this fixture, off the DOM's own font at
-		   canvas `measureText`, not `getBoundingClientRect` (the tag's own
-		   box already fills its row, so its rect reports the ROW's width,
-		   not the text's): the widest tag, `m. 17 · system 6 of 6 · 14 of
-		   12, over`, sets `220.7` px at the tag's own weight and tracking;
-		   the widest readout, `Rest · beat 4, pulse 2 · Quarter`, sets
-		   `160.6` px at the readout's own, lighter weight. `280` clears the
-		   wider of the two (the tag) by `59.3` px past its own text plus
-		   the card's own padding and border (`FRAME_SIDES`, `22.8` px),
-		   room for a longer fill flag or a higher system count than this
-		   fixture carries, not chosen by eye. DESK DEFAULT, reversible:
-		   Dann's own ask was for "a minimum," not this figure. NOT
-		   ESTABLISHED beyond this fixture's own longest strings. */
+		/* THE CARD'S WIDTH is `cardWidth` in `loupe-hold.ts`, with the clause 12 ruling it carries. */
 		const stripWidth = headWidth + meterWidth + carryWidth + bodyContentWidth + tailWidth;
-		const MIN_WIDTH = 280;
-		const fitted = isPhone ? Math.min(maxWidth, Math.max(MIN_WIDTH, stripWidth + FRAME_SIDES)) : Math.min(maxWidth, APPLIANCE_WIDTH);
+		const fitted = cardWidth(isPhone, maxWidth, stripWidth + FRAME_SIDES);
 		const { width, eased } = derive ? { width: fitted, eased: false } : widthHold.hold(`${measure}|${maxWidth.toFixed(1)}|${font ? 'face' : ''}|${factor.toFixed(3)}`, fitted);
 
 		/* THE LOUPE CENTRES ON THE PAGE'S OWN AXIS, ruled by Dann 2026-08-27:
@@ -1952,13 +1908,15 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			? Math.min(Math.max(sheet.x + sheet.width / 2 - width / 2, dockInset + GUTTER), stop)
 			: dockInset + GUTTER;
 
+		const fit = songSizes.get(fitKey);
+		const held = heldWindow({ isPhone, measure, maxWidth, unitPx, factor, fit, drawn: windowHeight, atFit: cropHeight * unitPx * baseMagnification * fit });
+
 		return {
 			marks,
 			derivationSets,
 			ringRooms,
 			scale,
-			/* The room the song's fit fits to: on the desktop the card's own width, since the card no longer grows to meet the notation. */
-			room: isPhone ? maxWidth : Math.min(maxWidth, APPLIANCE_WIDTH),
+			room: fitRoom(isPhone, maxWidth),
 			spacePx: drawnLineGap * baseMagnification,
 			frame: {
 			inner: clone.innerHTML,
@@ -2000,16 +1958,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			ring,
 			stripWidth,
 			contentHeight,
-			/* STEP 3 OF THE APPLIANCE LANE (`brief-code-loupe-appliance_r4_2026-11-30.md`), DESKTOP: the window's height is held with her zoom DIVIDED OUT.
-			   It is the band at the base magnification times the song's fit, and its key carries the fit in place of `factor`, so it is re-taken when
-			   the fit settles and never when she zooms or steps. The drawing at a zoom other than 0 is then taller or shorter than the window, which
-			   scrolls (`.loupe-window:not(.phone)`). Holding the first height drawn, as the phone still does, would take whatever zoom she was on when
-			   the next bar opened. THE PHONE'S LINE IS UNCHANGED. */
-			windowHeight: derive
-				? windowHeight
-				: isPhone
-					? heightHold.hold(`${measure}|${maxWidth.toFixed(1)}|${unitPx.toFixed(3)}|${factor.toFixed(3)}`, windowHeight)
-					: heightHold.hold(`${measure}|${maxWidth.toFixed(1)}|${unitPx.toFixed(3)}|fit${songSizes.get(fitKey).toFixed(3)}`, cropHeight * unitPx * baseMagnification * songSizes.get(fitKey)),
+			windowHeight: derive ? windowHeight : heightHold.hold(held.key, held.height),
 			centreY,
 			stageTop,
 			stageBottom,
