@@ -93,3 +93,19 @@ Not exercised yet, because the reader is empty: whether the property survives ea
 **A loss measured here, not this lane's.** On the «шумного» layout of `underlay-page.test.ts` (five notes), ingesting what the reader writes gives `Средь шумного ба`: the fold made «ного» a syllable of two vowels on one note, and the arrival's own deal pushes «ла» off the last note that held text. It is the same with or without this lane (the test asserts the carried-words write leaves the file byte for byte as it was). It is the one-vowel-per-note refusal and the fold's removal, which the brief gives to lane 3. Reported, not touched.
 
 **NOT ESTABLISHED in this step:** the shape of a carried word against the pipeline (step 3), and the effect on `seatScoreWords` (step 5).
+
+## Step 3: a carried word has to come back from the pipeline, or nothing seats
+
+**Gates after this step:** type check 0 errors, 12 warnings; `pnpm ratchets` exit 0; `+page.svelte` 5,533 and `types.ts` 1,000; gate 4 7091 passed, 5 skipped (7096), which is 7054 plus 37; gate 5 913 passed, 5 skipped (918).
+
+**What was built.** `isCarriable` in `omr/carried-words.ts`: the text, hyphens already off its ends, is Cyrillic letters (with combining marks) and at most trailing punctuation, on NFC. `withUnseatedWords` brings only those into the score's words. Any other word stays in the field, is not in the score's words, and is counted in a developer-facing `console.warn` (no singer-facing string, no French). One Step 2 test changed with it: a word holding `&`, `<`, and `|` now decodes from the field exactly and is kept out of the text.
+
+**Done-when items this step settles** (`omr/carried-words-shape.test.ts`, 37 tests, on the engraved Sunless no. 1 with the real pipeline)
+
+- A carried word in old spelling («лѣсъ»: ѣ and a final ъ), one with a capital («Ночь»), one with a trailing comma («ночь,»), and a vowel-bearing preposition («изъ», «о»): at the start, at 1, in the middle, last, and past the last word, `align` returns rows (the song still seats 96 syllables, as it does with no carried word), and `sameWords` is true. Five words at once also seat 96.
+- A left-out token holding a Latin letter, a digit, or a mark between letters is in the field and not in `scoreWordsText`. Tested through `ingestScoreFile` on the Sunless file with a field of four words, one Cyrillic and three not; the console line counts the three.
+- No carried word of the permitted shape failed, so the lane does not stop here.
+
+**FINDING: the brief's reason for this filter did not reproduce as stated.** The brief says `align` returns null for the whole song on a score word the pipeline does not spell. Measured here (Sunless, one word carried at position 5, `seatScoreWords`), a Latin word «abc», «мир3», «м'ир», «м.ир», ««мир», «mир», and several other non-Cyrillic shapes each leave the song seating 96 syllables, the same as the baseline; they only raise `withheld`. The pipeline hands such a token back, and `spellsAs` compares letters only. **What does return null, and seats 0 for the whole song, is a token the pipeline splits into THREE or more words**: «мир дом ночь» and «м и р» both gave 0 (a token of two pipeline words, «ab cd», still seated 96, because `align` reads one or two). A token with no letter at all gives 0 too, but a token with no letter is never a syllable token, so it cannot be in the field. `isCarriable` rejects all of these, because it allows no whitespace. So the filter is correct, but the shapes it names Latin, digit, and mark are excluded as a precaution (DESK DEFAULT in the brief), not because they were shown to break the song. The desk may want to loosen it. Both facts are tests in the file.
+
+**NOT ESTABLISHED:** whether OCR on real print ever hands the field a token with whitespace inside. Tokens come from word boxes, so it is expected not to, but no real scan was read here.

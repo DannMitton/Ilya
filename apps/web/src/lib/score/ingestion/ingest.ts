@@ -48,7 +48,7 @@ import { foldVowelessSyllables } from './vowelless-fold';
 import { countUnderlay, type UnderlayCount } from './underlay-count';
 import { decodeBars, encodeBars, mergeRanges, readUnreadBars, type BarRange } from '$lib/omr/unread-bars';
 import { extenderMelismaIds } from '$lib/omr/extend-convention';
-import { readCarriedField } from '$lib/omr/carried-words';
+import { isCarriable, readCarriedField } from '$lib/omr/carried-words';
 import { cleanForAlignment, type CarriedWord, type ScoreWithUnseatedWords } from '$lib/score/vowel-resolver';
 
 // ── Provenance (drives the fidelity surface, Round 9 Item 1) ─────
@@ -178,7 +178,11 @@ function withExtenders(result: ParseResult, text: string): ParseResult {
  * at this seam, beside `withUnreadBars` and `withExtenders`. A file with no field comes back BY REFERENCE.
  */
 function withUnseatedWords(result: ParseResult, text: string): ParseResult {
-	const carried: CarriedWord[] = readCarriedField(text).map((c) => ({ at: c.at, word: { raw: c.text, clean: cleanForAlignment(c.text), slots: [], cells: [] } }));
+	const field = readCarriedField(text);
+	// A word that is not Cyrillic letters with at most trailing punctuation stays in the field and out of the score's words (`isCarriable`).
+	const brought = field.filter((c) => isCarriable(c.text));
+	if (brought.length < field.length) console.warn(`${field.length - brought.length} left-out word${field.length - brought.length === 1 ? '' : 's'} kept in the file's field and not brought into the text (not Cyrillic letters)`);
+	const carried: CarriedWord[] = brought.map((c) => ({ at: c.at, word: { raw: c.text, clean: cleanForAlignment(c.text), slots: [], cells: [] } }));
 	if (carried.length === 0) return result;
 	const score: ScoreWithUnseatedWords = { ...result.score, unseatedWords: carried };
 	return { ...result, score };

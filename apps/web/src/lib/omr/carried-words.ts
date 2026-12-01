@@ -90,3 +90,13 @@ export function readCarriedField(xml: string): LeftOutAt[] {
 	const m = FIELD_PATTERN.exec(xml);
 	return m ? decodeCarried(m[1]) : [];
 }
+
+/**
+ * Whether a left-out word may enter the score's words (lane 1, step 3): its text, hyphens already off its ends, is Cyrillic letters
+ * (with the combining marks a stress takes) and at most trailing punctuation. `align` (`clitic-seat.ts`) returns null for the WHOLE
+ * song on one score word the next one or two pipeline words do not spell, and a Latin letter, a digit, or a mark between letters is
+ * a word the pipeline does not give back as it stands. Such a word stays in the field and out of the score's words. DESK DEFAULT.
+ */
+export function isCarriable(text: string): boolean {
+	return /^\p{Script=Cyrillic}[\p{Script=Cyrillic}\p{M}]*\p{P}*$/u.test(text.normalize('NFC'));
+}

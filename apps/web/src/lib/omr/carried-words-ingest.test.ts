@@ -105,9 +105,10 @@ describe('the ingestion reads the field into the score\'s words', () => {
 		expect(second).toBe('Средь и шумного бала');
 	});
 
-	it('the field\'s own text is not read as anything else: a value with `&`, `<`, and `|` in a word comes back as its letters', async () => {
-		const words = collectScoreWords(await arrive(withField(PLAIN, [one('а&б<в|г', 1)])), 1);
-		expect(words[1].raw).toBe('а&б<в|г');
+	it('the field\'s own text is not read as anything else: a word with `&`, `<`, and `|` decodes to its letters, and (step 3) is kept out of the text', async () => {
+		const xml = withField(PLAIN, [one('а&б<в|г', 1), one('ёлка', 1)]);
+		expect(readCarriedField(xml).map((c) => c.text)).toEqual(['а&б<в|г', 'ёлка']);
+		expect((await lyricsOf(xml)).split(' ')).toEqual(['Средь', 'ёлка', 'шумного', 'бала']);
 	});
 });
 
