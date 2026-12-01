@@ -150,6 +150,20 @@ test.describe('the VOICE pane at rest', () => {
 		await expect(page.getByRole('button', { name: /^start over$/i })).toBeVisible();
 	});
 
+	test('on the summary the three controls read Finish, Print this sheet, Back to the ten vowels, top to bottom (N.204 item 7)', async ({ page }) => {
+		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass', formants: { ...NINE, u: R(346, 804) } }]);
+		await door(page, /^your vowel space$/i).click();
+		await expect(page.locator('.vowel-sheet')).toBeVisible();
+		const tops: number[] = [];
+		for (const name of [/^finish$/i, /^print this sheet$/i, /^back to the ten vowels$/i]) {
+			const b = page.getByRole('button', { name });
+			await expect(b).toHaveCount(1);
+			tops.push(await b.evaluate((el) => el.getBoundingClientRect().top));
+		}
+		expect(tops[0]).toBeLessThan(tops[1]);
+		expect(tops[1]).toBeLessThan(tops[2]);
+	});
+
 	test('a request from rest lands on the asked screen even though the wizard was left stowed on the capture screen; Finish returns to the pane and writes nothing', async ({ page }) => {
 		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass', formants: NINE }]);
 		await door(page, /^carry on recording$/i).click();

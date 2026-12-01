@@ -9,7 +9,7 @@
 	the ratified words in `i18n.ts` (`sheet.*`), English and French. Nothing here says "goal" or "target", and nothing tells a singer the voice
 	looks wrong: a zone is a neighbourhood (brief section 1).
 
-	`forPrint` draws the same sheet without its screen control, on white, at the letter page's measure (`print-sheet.ts` mounts
+	`forPrint` draws the same sheet on white, at the letter page's measure (`print-sheet.ts` mounts
 	it on the page for the print dialogue).
 -->
 <script lang="ts">
@@ -31,7 +31,6 @@
 		language,
 		voiceName,
 		forPrint = false,
-		onprint,
 		onLearnNote
 	}: {
 		profile: Partial<Record<Vowel, CalibratedFormant>>;
@@ -39,8 +38,6 @@
 		language: Language;
 		voiceName?: string;
 		forPrint?: boolean;
-		/** The screen's print control. Absent: no control is drawn. */
-		onprint?: () => void;
 		/** The ⓘ beside [o] that opens LEARN. Absent, or on paper: no ⓘ is drawn. */
 		onLearnNote?: () => void;
 	} = $props();
@@ -162,10 +159,6 @@
 	</ul>
 
 	<p class="provenance"><Italics text={sheetProvenance(voiceType, language)} /></p>
-
-	{#if onprint && !forPrint}
-		<button type="button" class="sheet-print-btn" onclick={onprint}>{tv('sheet.print', language)}</button>
-	{/if}
 </section>
 
 <style>
@@ -415,25 +408,6 @@
 		font-size: 0.75rem;
 		line-height: 1.4;
 		color: var(--ink-tertiary);
-	}
-	.sheet-print-btn {
-		align-self: flex-start;
-		min-height: 44px;
-		padding: 0 1.1rem;
-		border-radius: 22px;
-		border: 1.5px solid var(--lavender-jewel);
-		background: transparent;
-		color: var(--lavender-ink);
-		font: inherit;
-		font-weight: 600;
-		cursor: pointer;
-	}
-	.sheet-print-btn:hover {
-		background: var(--lavender-wash);
-	}
-	.sheet-print-btn:focus-visible {
-		outline: 2px solid var(--ink-primary);
-		outline-offset: 2px;
 	}
 
 	/* The page the print dialogue gets (`print-sheet.ts` mounts the sheet on the body and marks the body). The app's own
