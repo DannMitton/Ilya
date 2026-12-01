@@ -116,6 +116,11 @@ next session the same hour it cost the last one.
 | you are about to type a multi-paragraph prompt into Claude Code in Dann's Chrome | `A NEWLINE SENDS THE CODE PROMPT` |
 | you are about to cut a cloud lane and the composer says it will push to `Shane` | `THE CODE BRANCH PICKER DOES NOT CREATE BRANCHES` |
 | a lane reports gate failures it did not predict, on a Playwright run | `A STORED BROWSER STATE PINNED TO ONE PORT` |
+| a Playwright run reaches "Running 1 test" and then produces nothing | `LEARNED ON 2026-11-30 EVENING` |
+| a rig or probe reads a tree you did not change, or `.print` never renders | `LEARNED ON 2026-11-30 EVENING` |
+| `device_commit_files` says written and the file on the Mac is the old one | `LEARNED ON 2026-11-30 EVENING` |
+| the 0a branch sweep, when a lane has pushed since your last fetch | `LEARNED ON 2026-11-30 EVENING` |
+| the 0b file-existence check, before you report anything missing | `LEARNED ON 2026-11-30 EVENING` |
 | you are about to skip part of the opening read, or write a partial `read:` line | `THE OPENING READ IS NOT A MENU` |
 | a sentence saying no source gives fR2, or "Bozeman charts fR1 only" | `BOZEMAN GIVES fR2` |
 | a helper's report lands while you still have the full text only in the thread | `A HELPER'S REPORT WAS FILED CONDENSED` |
@@ -6202,6 +6207,11 @@ Five helpers, every figure the harness's own count, not the agent's self-report.
 | **Sonnet eight-gate measure of one merge in the desk's own container** (fresh clone, merge, `pnpm install`, all eight gates once each) | 74,955 | 150k | 8 | **23.5** | 
 | **Fable N.204 unit read, unit j**, 29 files and 5,453 lines of source | **216,957** | 180k, **OVER by 37k** | 16 | 5.0 |
 | **Fable N.204 unit read, unit l**, 55 files and 13,106 lines of source | **630,541** | 560k, **OVER by 70k** | 53 | 11.6 |
+| **Fable as-built read of one cloud lane**, its own clone, two e2e suites run, five unit files, two browser probes against a control | 199,334 | 350k | 29 | 20.0 |
+| **Fable DELTA review of one brief, resumed from an as-built read** (it carries the lane's whole context, so it is NOT the 60k a cold delta costs) | 210,503 | 120k, **OVER by 90k** | 2 | 1.0 |
+| **Fable review of one Code brief, with a trial application of the whole step and three test files run** | 144,775 | 260k | 18 | 3.8 |
+| **Fable review of one Code brief, with a numeric probe prototyped beside the real function** | 172,651 | 260k | 15 | 4.5 |
+| **Sonnet timing measure of the whole suite** (fresh clone, install, unit suite with JSON reporter, both Playwright projects, seven gates) | 135,459 | 350k | 40 | **95.8** |
 
 **THE MULTIPLIER FOR A UNIT READ IS ABOUT 4.5 TIMES THE SOURCE, NOT 3.3 TO 4.** Unit j's source is sized "about 45k" in the plan's table and cost 217k, 4.8 times. Unit l's is sized "about 140k" and cost 631k, 4.5 times. **Both caps were set from the plan's 3.3-to-4 figure and both were breached**, so the plan's range is low and a cap built on it will be breached again. **Quote 4.5 to 5 times the source and cap at the top of that.** On that multiplier the five remaining Fable units (c about 110k, i about 90k, k 113k, m about 100k, n about 140k, so 553k of source) cost about **2.5M to 2.8M Fable tokens**, which is the figure to put against his weekly allowance rather than the plan's.
 
@@ -6381,3 +6391,19 @@ page is refused as `robots_disallowed`, so read repository contents from a clone
 It answers with `* [new branch]      HEAD -> cloud-lane-<n>`. Then the chip finds it by name and the line above the box reads "Claude will push directly to cloud-lane-<n>".
 
 **Never leave the chip on `Shane` or `main` while a prompt sits in the box.** The prompt's own words are not the safeguard; the chip is.
+
+## LEARNED ON 2026-11-30 EVENING (Opus desk; lane 92, two tier 4 briefs, and the suite's first timing)
+
+**A DEV SERVER LEFT RUNNING WHILE A `.svelte.ts` IS EDITED SERVES TWO INSTANCES OF THAT MODULE, AND A PLAYWRIGHT RUN THEN WAITS FOREVER.** Lane 92 edited `loupe-print.svelte.ts` with `pnpm dev` up. After the hot reload the rig attached the scan to one copy of the module and the app read the other, so `.print` never rendered, the run reached "Running 1 test" and produced nothing past its own timeout, and the lane killed it with `pkill`. **Restarting the dev server cleared it.** It cost most of an hour and it is not a defect in the lane's code. The desk offered two causes from these records, the stored browser state pinned to a port and the clef prompt's `<select>` elements, and the lane ruled both out by measurement before finding this one.
+
+**`playwright.config.ts:61` REUSES ANY SERVER ALREADY ON PORT 5173.** Fable's first probe of lane 92 read a `Shane` clone that happened to be serving that port in the same workspace, while believing it read the lane; the card widths, 727 and 812, gave it away. **A lane's e2e in the desk's own container needs its own port and a storage-state file for that origin.** Fable's second probe used 5192.
+
+**`device_commit_files` CAN REPORT `written` WHILE DELIVERING A STALE STAGED COPY.** The desk edited a file in `/mnt/user-data/outputs/`, re-committed the same staged path with `force: true`, and the Mac kept the earlier bytes: 5,795 against the corrected 5,827, and 0 of the 16 expected `U+2019`. **Copying the corrected file to a NEW staged path and committing that worked.** The existing note warns about re-STAGING returning a stale copy; this is the same trap on the way back. **Verify every commit of an edited file by reading it on the Mac, not by trusting the result.**
+
+**THE 0a BRANCH SWEEP CANNOT SEE A LANE THAT HAS PUSHED SINCE THE LAST FETCH.** `git branch -r --no-merged origin/Shane` reads local remote-tracking refs, no agent may fetch, and `cloud-lane-92`'s ref still pointed at its cut commit, which is an ancestor of `Shane`. **So the lane was absent from the sweep while holding nine commits.** Say so when reporting 0a, or read the lane's real tip from a clone of the branch in the desk's own container.
+
+**THE 0b FILE-EXISTENCE CHECK MUST WALK `~/Downloads` RECURSIVELY.** A top-level listing reported 19 names missing everywhere; `os.walk` found 10 of them in `_desk-*` subfolders and left 9 genuinely missing. The README already warns to anchor the pattern; this is the second instrument fault in the same check. **The ten and their paths are recorded in `STATE.md`'s close, so a later check can stop re-reporting them.**
+
+**A LANE'S OWN REPORT IS NOT ON DANN'S MAC.** `report-code-loupe-appliance_r1_2026-11-30.md` reads as missing to 0b because it lives on `cloud-lane-92` and is unmerged. **A report cited before its lane merges is expected to be absent; do not list it as a record fault.** The desk read it from a depth-1 clone: `git clone --depth 1 --branch <lane> --single-branch https://github.com/DannMitton/Ilya`.
+
+**THE AUDIT'S FIRST TIMING OF THE SUITE, and it corrects two figures this file carried.** Measured on `Shane` at `c94f7947` in a two-core container (`../sessions/memo-sonnet-gate-timing_r1_2026-11-30.md`). **Gate 4 is 623 s, of which import and transform are 344 s and test bodies 239 s**, so roughly half of it is not tests. **The desktop Playwright project is 342 tests in 48 files and 64.9 minutes, not the 88 tests in 17.6 minutes this file recorded on 2026-11-17**; that figure was a real measurement then and the suite has grown past it. **`calibrate-new` is 11 per cent of desktop tests and 18.1 per cent of the time, not "most of it"**; `pages-without-gaps` is 15.2 per cent. **314 of 374 unit files take 6.0 s together**, and `poem-arias.test.ts` with `burg.test.ts` are 35.6 per cent of all unit test-body time. Eight e2e tests fail on a clean clone, four desktop and four phone, and five of those eight are the same tests that fail on Dann's Mac.

@@ -5383,3 +5383,111 @@ whether a prose squircle in the Loupe arrives as a new kind of thing or as one a
 **Open, and the desk's to settle by drawing it, not by reasoning:** inside the Loupe both would be on screen at
 once, the squircle round the active syllable and a squircle holding a sentence. A singer has to tell them apart
 without being told.
+
+## ROW E: THE 44 px CARET FLOOR BINDS UNDER A COARSE POINTER ONLY. Ruled by Dann 2026-11-30 20:34
+
+**His act was one letter, `b`, against three options the desk worded and put to him in prose.** He wrote nothing
+else, so **every word below is the desk's** and is his to strike (`CONTRACT.md` §0.0a: a quotation of him is
+copied from the record or it is not written, and there is no quotation here because there is no sentence of his).
+
+**What he ruled in, in the desk's wording as he read it:** *"The 44 px floor binds only under a coarse pointer. A
+phone and a tablet keep it, a mouse does not, because a mouse never needed 44 px. Gould's spacing on the
+desktop, where you were looking."* **What he ruled out:** the carets ceasing to drive the engraving at all
+(option a), and leaving it as built (option c).
+
+**What the singer gets.** On a desktop the Loupe's bar draws at the page's own spacing, tight pairs included, so
+the engraving under the aperture keeps the print's proportions throughout. On a phone and a tablet nothing
+changes: no two adjacent carets stand closer than 44 px, and the tight pairs still open up to make that true.
+
+**Read this session, 2026-11-30 20:3x, by the desk, from `Shane` at `c94f7947`.**
+- `apps/web/src/lib/score/loupe-render.ts:72`, `export const TAP_FLOOR_PX = 44;`
+- `:81-83`, the header of `renderLoupeMeasure`: the loupe renders measure `m` alone at natural width with
+  `minGap` as the one spacing knob, and *"`pxPerWhole` stays the page's, so the engraving keeps the page's
+  rhythmic proportion and only the floor under the short gaps moves."*
+- `:85` and `:90`, `renderLoupeMeasure` with `delete options.targetWidth`.
+- `:195`, `deriveMinGap`, which bisects for the smallest `minGap` at which no adjacent pair of carets stands
+  nearer than the floor; `:198` takes `floor: number = TAP_FLOOR_PX`.
+- A tree-wide grep for `TAP_FLOOR_PX` returns seven sites: `loupe-render.ts:72`, `:135`, `:198`, and
+  `Loupe.svelte:40` (the import), `:2027`, `:2036`, `:2043`. **Every one is the Loupe.** No other surface reads
+  it, so this ruling reaches no other surface.
+
+**So the change is one condition on one search**, and the desk's reading is that it belongs where `deriveMinGap`
+is called rather than inside it, so the floor's constant and its float guard stay what they are. NOT
+ESTABLISHED until a brief reads the call site.
+
+**What this does not change.** `TAP_FLOOR_PX` itself. The tap targets of the controls, which are CSS and not this
+search. The aperture, the strip, and everything lane 92 is building; r4 puts this item out of that lane's scope
+by name, so nothing here disturbs it.
+
+**A lead, not a finding:** N.162 (a caret and a note compete for the same thumb) rests on caret-to-note
+separation, not caret-to-caret, and the record says `nearestTarget` pools notes and carets. Whether this ruling
+touches N.162 is NOT ESTABLISHED and a brief settles it before it changes anything.
+
+**Owed: a row and a Code brief, Fable-reviewed before it goes.** Not written at the time of this entry.
+
+## THE SINGER'S SCAN IS "THE PRINT" AND « L'IMPRIMÉ »; "THE PAGE" IS ILYA'S OWN DOCUMENT ALONE. Ruled by Dann 2026-11-30 20:45
+
+**His words, said in this session at 20:45, transcribed as written:** *"Yes, as you recommend."* The
+recommendation he ruled in is the desk's: a singer's scanned sheet is "the print" and « l’imprimé » in Ilya's
+strings, and "the page" and « la page » go back to naming Ilya's own document alone, which `CONTRACT.md` §1
+item 6a already settles.
+
+**A census of every string holding "page" or « page », taken this session from `apps/web/src/lib/i18n.ts` on
+`Shane` at `c94f7947`. The word carries THREE concepts, not two.**
+
+1. **Ilya's own document, the ruled meaning, correct in all of these:** `drawer.paper` (`:139`), `a11y.paper`
+   (`:256`), `inspector.cliticArrow.encliticBlurb` and `...procliticBlurb` (`:795`, `:796`), `aid.label`
+   (`:1109`), `insights.verdict.rangeOnly` (`:1863`), `insights.verdict.cannotSay` (`:1866`),
+   `insights.findings.remainderOne`, `...remainderMany` and `...deferredHeading` (`:1876`, `:1877`, `:1878`),
+   `insights.method.silent` (`:1893`), `insights.silence.unmeasured` (`:1900`), `console.selectWord`
+   (`:2569`). Thirteen strings, none of them changed by this ruling.
+
+2. **The singer's scanned sheet, which this ruling changes:** `loupe.printUnplaced` (`:743`),
+   `intake.pdf.noText` (`:1006`, "If it is a picture of a page" and « S’il s’agit d'une image de page »), and
+   `upload.status.readingPage` (`:1157`, "Reading the page…" and « Lecture de la page… »). **Only the first is
+   in the Loupe, so the ruling reaches two strings the desk had not named when it put the question.** The two
+   drafts in the appliance brief, `loupe.printZoomOut` and `loupe.printZoomIn`, make five once they land.
+
+3. **The browser's page, a third meaning, NOT ruled:** `upload.err.wasmLoadFailed` (`:1196`),
+   `upload.err.msczWasmLoadFailed` (`:1198`), `storage.saveFailed.generic` (`:1618`), `storage.none`
+   (`:1661`). Four strings.
+
+**The desk's reading of family 3, put to Dann and not ruled.** `storage.saveFailed.generic` tells a singer her
+syllable placements *"will be lost when you leave this page"*, and `storage.none` that her work *"will not
+survive closing the page"*. With "the page" naming Ilya's own document, a singer who moves from MELODY to TEXT
+can read either sentence as a warning about that move. **This is the desk's reading of the words and is not
+measured on a singer.**
+
+**Owed:** a strings row carrying family 2, riding with the seven French drafts in
+`../sessions/french-loupe-strings_r1_2026-11-30.md`. `loupe.printUnplaced`'s other open choice, « situer » or
+« placer », is untouched by this ruling and stays in that sitting. Family 3 waits on Dann.
+
+**FAMILY 3 IS RULED, AND SO IS THE SIZE OF THIS ITEM. Dann 2026-11-30 20:49, transcribed as written:** *"SO,
+I doni't really care about this percevied inconsistency? The word 'page' is a common English noun, so I think
+worry about how we use this common word is a little precious? That being said, I'm happy your diligence is
+letting us housekeep, so I choose Option a. thank you Claude. Without making too big of a deal about it."*
+
+Family 3's four strings name the browser: the two storage lines take "when you close this tab" and
+« lorsque vous fermerez cet onglet », the two converter errors take "Reload Ilya and try again" and
+« Rechargez Ilya et réessayez », and the French tense is corrected in the same pass.
+
+**The second half of what he said is the part a later desk needs.** He calls the consistency worry precious,
+and he is right that "page" is an ordinary English noun doing ordinary work. **This item is housekeeping and
+is carried as housekeeping:** it rides in the strings row, it never displaces anything, it is not raised with
+him again, and no desk builds a case out of it. Recorded by the desk under `CONTRACT.md` §1 item 6.
+
+## THE LOUPE IS A STABLE APPLIANCE: THE FOUR RULINGS OF THE LANE A WALK. Ruled by Dann 2026-11-30, 00:29 to 00:47
+
+**Rehomed from `QUEUE.md` and `../sessions/walk-lane-a_r1_2026-11-30.md` by the desk at the close of 2026-11-30 evening.** Two closes had left them in the queue, where a ruling has no home. Every quotation below is copied from the walk file by grep, with its line.
+
+1. **THE LOUPE IS A STABLE APPLIANCE.** 00:39, transcribed as written, `walk-lane-a_r1_2026-11-30.md:87`: *"The Loupe must bee like a stable applianace with predictable behaviour"*. **The shape was the desk's recommendation and he ratified it at 00:44** by quoting it back with *"I love it"* (`:84`), which is a ratification and not an authorship. One standard size per form factor, held across bars and across zoom, with the content moving inside it; the desktop one generous size; the phone near-full with swipe and X as its exits, after its gestures are settled. **The form-factor split, the phone's exits, and the gesture precondition are the desk's wording, his to strike.**
+
+2. **ZOOM MOVES THE CONTENTS AND NOTHING ELSE.** 00:35, transcribed as written, `:55`: *"Zoom controls should resuize the contents only, neither the aperture nor the Loupr itslef should change"*.
+
+3. **THE APERTURE'S HEIGHT STAYS WHERE SHE PUT IT.** 00:47, transcribed as written, `:162`: *"the height of the aperture would sustain a manual resizing as a way of maintaing stability and confidence. a GUI that jumps under the user is one that doesn't instil confidence"*.
+
+4. **THE NAVIGATION STRIP.** 00:34, transcribed as written, `:30` and `:42`: *"let's put them together as a navigation strip"* and *"Cheverons flush left, zoom fluch right"*. One strip under the aperture; its zoom moves the print alone and the panel's pair goes back to the engraving.
+
+**What they rest on, measured on his Mac during the walk:** the aperture's width ran 584.8, 393.9 and 315.8 px across m. 8, 9 and 10 at one zoom, because the panel sizes itself to the engraved measure and the aperture is the panel less a constant 38.2 px; and one zoom press moved the panel, the aperture and the print together.
+
+**Built by lane 92 on the desktop only**, to `brief-code-loupe-appliance_r4_2026-11-30.md`. **So ruling 2 is delivered on the desktop alone by that lane**: on the phone the foot zoom still changes the card's width and the aperture's with it. The phone's size, exits, gestures, and strip are one row and are owed.

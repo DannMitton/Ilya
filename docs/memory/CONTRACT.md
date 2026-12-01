@@ -244,3 +244,15 @@ Dann is AuDHD. This is the operating spec, not a caveat.
 
 ---
 *r1 draft of 2026-10-12. Sourced from `CONTRACT.md` as of that date, read in full; the narratives and the earlier wordings are in `CONTRACT-archive.md` with a pointer from each. The original was SOURCED from `claude/e48-thread-opener_v1_2026-08-13.md`.*
+
+### OCCASION, 2026-11-30 20:53, AND IT IS THE SECOND HALF OF THIS SECTION'S RULE
+
+**Dann asked whether the time the suites take is justified for an app of Ilya's size.** The desk answered with figures read out of `ENVIRONMENT.md` and labelled, in the reply, "all read from our own records this session, not measured by me tonight": the desktop Playwright project at 88 tests in 17.6 minutes, with `calibrate-new` as 37 of the 88 and most of the time.
+
+**Measured the same night on `Shane` at `c94f7947`: 342 desktop tests in 48 files, 64.9 minutes, and `calibrate-new` is 38 of 342 and 18.1 per cent of the time** (`../sessions/memo-sonnet-gate-timing_r1_2026-11-30.md`). Four times the tests, nearly four times the clock, and the one file the record named as the cause is not the cause.
+
+**The record was not wrong when it was written.** Fable measured it on 2026-11-17 on a merge, and the suite has grown since. **So this is tether 17 as well as this section:** the desk quoted a two-week-old measurement without dating it, without saying how old it was, and without asking what had touched it since.
+
+**THE RULE THE OCCASION ADDS: a hedge is not a measurement, and naming the source does not discharge step 2 when the figure IS the answer.** Saying "from the records, not measured by me" tells Dann where a number came from; it does not tell him the number may be four times wrong. Where a figure is context, a dated citation is enough. **Where a figure is the answer to the question he asked, the desk measures it, or says it is NOT ESTABLISHED and names what establishing it would cost.** The desk did start the measure in the same message, which is why the error was caught in ninety minutes rather than never; starting a measure does not license answering ahead of it.
+
+**The cost: Dann spent the next hour with a figure four times off, and found the fault himself by asking why the desk had not measured.** Worded by the desk under section 1 item 6; his to strike.
