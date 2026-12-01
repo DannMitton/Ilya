@@ -2083,3 +2083,37 @@ The close of the 2026-11-25 early Opus desk, lifted whole from THE SHARE when th
 **STILL THE DESK'S, UNSTARTED:** the audit's four unblocked steps (N.204 items 6, 7, 11, 14), which need nothing from him and nothing from Fable; the pass over sixteen reports the records cite as if in `docs/sessions` that are filed in `~/Downloads`; and a row for the six e2e tests that fail on his Mac on `Shane` with lane A nowhere near them.
 
 **HIS VOLUME LIMIT WAS NOT CROSSED TODAY.** The register that worked was one instruction per message with the path walked first.
+
+---
+
+> **Lifted from `STATE.md` at the close of 2026-12-01 morning, verbatim, under the 200-line tripwire (`README.md` closing step 1).**
+
+**CLOSE OF 2026-11-30 LATE (Opus 5 desk; Dann present 20:04 to 23:1x). THE NEXT DESK STARTS HERE.**
+
+**NOTHING SHIPPED. No lane merged, no gate moved, no source changed on `Shane`.** HEAD is `c94f7947` (N.241, 20:00). The tree carries three modified memory files and fourteen untracked session files, and **the ship script refuses on untracked files, so Dann runs `git add` before he ships**.
+
+**LANE 92 IS MID-STEP-6, AND IT IS THE NEXT DESK'S ONE THING.** Steps 1 to 5 are built and reported (`../sessions/report-code-loupe-appliance_r1_2026-11-30.md`, md5 `66462c30`, on the lane at `54de90e8`, read in full by the desk from a depth-1 clone). **Fable read the lane as built: MERGE WITH FIXES, one blocker** (`../sessions/review-fable-lane92-as-built_r1_2026-11-30.md`, md5 `c195c794`). The blocker is the ratchets gate, `Loupe.svelte` at 3,043 lines against 3,008. **Step 6 closes it ON THE LANE, before Dann's merge and not after, because CI runs the same script**; Fable objected to the desk's word "follow-up" and was right. Brief `../sessions/brief-code-loupe-appliance-step6-ratchet_r2_2026-11-30.md` (md5 `0ce89823`), pasted into the lane at 22:09 and running at this close. **Every figure in the lane's report comes from a synthetic rig on the «Sunless» fixture, not from the Jurgenson; Dann's walk on his Mac is where they meet a real scan.**
+
+**GATE 4 MOVES BY FOUR WHEN THIS MERGES, AND DANN HEARS IT BEFORE HE SHIPS.** `~/Downloads/ilya-ship.sh:185` carries two strings, one for his Mac with `scipy` and one without. They become `6997 passed | 1 skipped (6998)` and `6993 passed | 5 skipped (6998)`. **Arithmetic from the lane's measured +4, not a reading of his Mac.** The desk moves them with a backup once the ratchet passes.
+
+**TWO TIER 4 CHUNKS ARE BRIEFED, CLEARED, AND WAIT ONLY ON A BRANCH FROM DANN.** N.204 item 7, FINISH leads the button group (`../sessions/brief-code-n204-item7-finish-leads_r2_2026-11-30.md`, md5 `449bac5a`), and N.204 item 6, the chart's taps target the dots (`../sessions/brief-code-n204-item6-chart-taps-the-dots_r2_2026-11-30.md`, md5 `2e097b2e`). Both Fable-reviewed with every amendment applied; **no further review is owed on either**. **Item 7 lands `CalibrationWizard.svelte` at exactly 1,126 against a ceiling of 1,126, with zero spare**, which Fable verified by applying the whole step as a trial and restoring the tree. **Item 6's own finding: the vowel-space sheet takes no taps at all**, so the item changes `VowelCapture`'s chart and nothing on the sheet.
+
+**ROW E IS RULED** (`OPEN.md`, ROW E): the 44 px caret floor binds under a coarse pointer only. His answer was the single letter `b`, so every word of that entry is the desk's. A tree-wide grep puts `TAP_FLOOR_PX` in seven sites and every one is the Loupe. **Owed a row and a brief, neither written.**
+
+**A SINGER'S SCAN IS "THE PRINT" AND « L'IMPRIMÉ »** (`OPEN.md`); "the page" goes back to naming Ilya's own document alone. A census found the word carrying three meanings across seventeen strings, of which five change. **He called the worry precious and ruled it anyway, so it is housekeeping: it rides in the strings row, displaces nothing, and is not raised with him again.**
+
+**THE WALK'S FOUR RULINGS ARE REHOMED TO `OPEN.md`** after two closes left them in `QUEUE.md`. The superseded 2026-11-30 morning block moved to `STATE-archive.md`, verbatim.
+
+**THE SUITE HAS ITS FIRST TIMING** (`../sessions/memo-sonnet-gate-timing_r1_2026-11-30.md`; raw material in `~/Downloads/_desk-2026-11-30/desk-gate-timing-2026-11-30.tar.gz`). **Gate 4 is 623 s, of which 344 s is import and transform.** The desktop Playwright project is **342 tests in 64.9 minutes**, against the 88 tests in 17.6 minutes this project's records carried. **Eight e2e tests fail on a clean clone of `Shane`, four desktop and four phone, and five of them are the same tests that fail on Dann's Mac**, which closes the row this session opened: those five are the tree's.
+
+**TWO DESK FAULTS, BOTH CAUGHT BY DANN.** (1) The desk answered his question about whether the suites' cost is justified from a two-week-old record rather than measuring, and the figure was four times wrong. He found it by asking why the desk had not measured. Recorded as an occasion under `CONTRACT.md` §0.4, with the rule it adds: **a hedge is not a measurement, and naming a source does not discharge step 2 when the figure IS the answer.** (2) Three smaller errors Fable caught against the tree, each corrected in an r2: a test given as a reason that runs on another phase, `print-sheet.ts:11` cited as a mount when it is the import, and a behaviour-baseline expectation the baseline cannot see.
+
+**README CLOSING STEPS 0a AND 0b RAN.** 0a: four branches unmerged into `origin/Shane` (`cloud-lane` 23 files, `-23` 5 files, `-29` 58 files, `-90` 1 file). **`cloud-lane-92` is ABSENT from that sweep while holding nine commits**, because its local ref is stale and no agent may fetch. 0b, walked recursively: 380 names cited, 361 in `docs/sessions`, **10 in `~/Downloads` subfolders whose paths are now recorded in `ENVIRONMENT.md`**, and 9 missing everywhere, one of which is lane 92's own report and is expected until the merge.
+
+**THE FRENCH SHEET IS READY FOR HIS SITTING:** `../sessions/french-loupe-strings_r1_2026-11-30.md` (md5 `97b5ad4a`), seven strings with their sources and open choices, plus the question of whether `loupe.checkPrev` and `loupe.checkNext` retire.
+
+**STILL HIS, UNSTARTED:** a branch for items 7 and 6; the merge of `cloud-lane-23`, ratified 2026-11-01 and unmerged five weeks; the French sitting; row E's remaining shape if he strikes the desk's.
+
+**STILL THE DESK'S, UNSTARTED:** row E's brief; the strings row carrying the five "page" strings and the seven French drafts; **the audit's eleven remaining unit reads, nine of them ungated (e, f, j, k, l, m, n, o, t)**, which are the critical path and which this session did not move.
+
+**HIS VOLUME LIMIT WAS NOT CROSSED.** He pushed back twice on substance and was right both times.

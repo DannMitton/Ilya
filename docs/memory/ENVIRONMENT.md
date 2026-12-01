@@ -136,6 +136,10 @@ next session the same hour it cost the last one.
 | you need a score file from IMSLP | `IMSLP: ACCEPT THE DISCLAIMER` |
 | you need a paper filed in Dann's library | `THE VOICE PEDAGOGY LIBRARY NEEDS ITS OWN FOLDER GRANT` |
 | you are about to look for Russian scores in OpenScore | `THE OPENSCORE LIEDER CORPUS HOLDS NO RUSSIAN` |
+| you are about to tell Dann how long a ship run takes | `WHAT THE SHIP SCRIPT ACTUALLY RUNS` |
+| you need the reader's own counted line for a stored song | `A STORED SONG WILL NOT PRINT AN [omr] COUNTED LINE` |
+| you are about to say a file has room, or that a ceiling can come down | `THE RATCHET RULE FOR A FILE WITH NO CEILING` |
+| the Loupe needs to measure a mark the way the renderer does | `THE HYPHEN CONSTANTS ARE NOT EXPORTED` |
 
 ### Desk errors recorded 2026-10-21 (afternoon desk)
 
@@ -6423,3 +6427,34 @@ Three Fable helpers, every figure the harness's own count and not the agent's se
 
 **AN AS-BUILT READ THAT RUNS THE GATES IS CHEAP IN TOKENS AND LONG IN MINUTES**, like the gate measure before it: 147k and 27 minutes, of which about 23 were waiting on the e2e run, the unit suite and the build. **Quote the minutes, not the tokens, when telling Dann how long the desk will be silent for one.**
 
+## WHAT THE SHIP SCRIPT ACTUALLY RUNS (desk, 2026-12-01 08:4x, read from `~/Downloads/ilya-ship.sh`)
+
+**Eight gates, and Playwright is not among them.** Dann ruled 2026-09-26 23:47 that Playwright stays in CI, and the script's own comment above gate 6 says so. The eight: 1 phonology, 2 dictionary, 3 `@ilya/web check`, 4 `@ilya/web test`, 5 `@ilya/score-parser test`, 6 blurb, 7 integration, 8 ratchets. **So a ship is about a quarter of an hour, not an hour**: gate 4 is the long one, 623 s measured 2026-11-30 (`../sessions/memo-sonnet-gate-timing_r1_2026-11-30.md`), and the rest are short. The 64.9-minute desktop Playwright project in that memo is CI's, never the ship's.
+
+**It refuses on UNTRACKED files only** (`git ls-files --others --exclude-standard`), so `git add` of new files clears the refusal: a staged new file is no longer untracked. It then runs `git add -u` and commits the whole index, so staged new files are committed with the tracked modifications. It pushes in the same command.
+
+**Gate 4 chooses its own baseline** by `python3 -c "import numpy, scipy"`, so the with-scipy and without-scipy figures are both in the script and the right one is picked on the machine.
+
+## A STORED SONG WILL NOT PRINT AN `[omr]` COUNTED LINE (desk, 2026-12-01 02:2x)
+
+`underlay-reader.ts:74` prints the reader's counted line, including the count of notes breaking one vowel per note and how many carry no syllable. **Reopening a stored scan does not print it**, because `restore.ts:53` returns the kept reading as it stands whenever the stamp matches and nothing is read. **To get that line, drop the scan into a NEW song.** Two further traps: `read_console_messages` in Dann's Chrome starts tracking when it is first called, so a page loaded before that call has no history; and the Loupe's syllable row cannot stand in for the line, because the row is derived from the transcription and so cannot show what is in no text at all.
+
+## THE RATCHET RULE FOR A FILE WITH NO CEILING (desk, 2026-12-01 02:1x, read from `scripts/ratchets.mjs:60-70`)
+
+A file WITH a ceiling in `scripts/ratchets.json` breaches above it. **A file WITHOUT one breaches above `newFileMaxLines`, which is 1,000**, so a file sitting at exactly 1,000 with no ceiling has zero spare and is invisible in the ceilings list. `packages/score-parser/src/types.ts` is that case. **`canLower` only prints**; only `breaches` exits 1, so a lowerable ceiling never fails a ship. `apps/web/src/lib/i18n.ts` is the one exempt file, so a ruled string costs nothing against the size gate.
+
+**Measured on `Shane` at `f96bc638`, 2026-12-01 02:1x. Zero spare:** `+page.svelte` 5,533, `types.ts` 1,000, `InsightsPane.svelte` 668, `MarkupPane.svelte` 1,231, `CorrectionSurface.svelte` 1,227, `Loupe.svelte` 2,992, `engine.ts` 2,048, `mnx-parser.ts` 1,170, `musicxml-parser.ts` 1,167, `staff-renderer.ts` 3,413. **Seven can come down:** `pairings.ts` 1422 to 1372, `InspectorPanel.svelte` 2432 to 2396, `pipeline.ts` 901 to 896, `Drawer.svelte` 1990 to 1986, `LearnContent.svelte` 4099 to 4097, `ScoreUploader.svelte` 867 to 865, `CalibrationWizard.svelte` 1126 to 1124. **The last of those is N.204 item 7's whole spare**, and its brief forbids raising the ceiling, so item 7 ships before that one drops.
+
+## THE HYPHEN CONSTANTS ARE NOT EXPORTED (desk, 2026-12-01 02:4x)
+
+`estimateCyrillicWidthPx`, `HYPHEN_HALF`, and `LINE_END_HYPHEN_OFFSET_PX` live in `packages/score-parser/src/staff-renderer.ts` and **are not in `packages/score-parser/src/index.ts`** (grep, 2026-12-01). Anything outside the package that has to measure a hyphen the way the renderer measures its own needs them exported first; that file is 225 lines with no ceiling, so the export lines are free.
+
+## THE 0b FILE-EXISTENCE SWEEP, WIDENED (desk, 2026-12-01 08:5x)
+
+Run with `(^|/)(review|memo|report|brief|plan|draft|read)-`, wider than `README.md`'s three prefixes. **821 names cited across `docs/memory/*.md`: 792 in `docs/sessions`, 11 in `~/Downloads` only, 18 found nowhere.**
+
+In `~/Downloads` only: `brief-code-n199-calibrate-single-vowel_r3_2026-11-12.md`, `memo-sonnet-kvp2_r1_2026-09-25.md`, `report-desk-poem-library-build0-part1_r1_2026-11-03.md`, `report-desk-poem-threshold_r1_2026-11-03.md`, `report-desk-pw-poem-witness_r3_2026-11-02.md`, `report-guide-learn-survey_r1_2026-11-11.md`, `report-sonnet-key-mode-detection_r1_2026-11-25.md`, `report-sonnet-staffin-failure_r1_2026-11-25.md`, `report-walk-september-findings_r1_2026-11-12.md`, `review-fable-lanes-39-40-as-built_r1_2026-11-10.md`, `review-fable-row175-built_r1_2026-11-02.md`.
+
+Found nowhere: `brief-code-batch-a_r1_2026-10-20.md`, `brief-code-lane67-voice-threshold_r1_2026-11-17.md`, `brief-harvest-template_r1_2026-09-29.md`, `draft-challenge-list_r2_2026-10-14.md`, `draft-insights-catalogue_r1_2026-10-26.md`, `draft-musical-analysis-module_r1_2026-10-13.md`, `draft-p1a_r1_2026-09-24.md`, `draft-three-comments_r2_2026-09-25.md`, `_r6_2026-09-28.md`, `_r7_2026-09-29.md`, `draft-voice-families_r2_2026-10-11.md`, `_r3_2026-10-12.md`, `memo-sonnet-precedents_r1_2026-09-23.md`, `plan-intake_r1_2026-09-23.md`, `report-code-n182-suggesting-a-key_r1_2026-10-11.md`, `report-code-poem-build1-stepN_r1_2026-11-03.md`, `review-01b.md`, `review-fable-lane88-round4-delta_r1_2026-11-24.md`.
+
+**Three qualifications, so a later desk does not chase ghosts.** `plan-intake_r1_2026-09-23.md` is recorded in `STATE.md` as living in `~/Documents/Voice Pedagogy Library/Insights Research/`, which this sweep did not search for want of a folder grant. `report-code-poem-build1-stepN_r1_2026-11-03.md`, `brief-harvest-template_r1_2026-09-29.md`, and `review-01b.md` read as placeholders rather than as files that were written. **`review-fable-lane88-round4-delta_r1_2026-11-24.md` is the one the close of 2026-11-29 already named as missing**, and it is still missing.
