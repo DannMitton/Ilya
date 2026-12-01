@@ -134,3 +134,57 @@ Not exercised yet, because the reader is empty: whether the property survives ea
 **FINDING, not reachable today: `verseView` hands a later verse the carried words.** `verseView(score, n)` returns `{ ...parsed, vocalLine }` with verse `n` renumbered to verse 1 (`packages/score-parser/src/verses.ts`, `verseView`), and so keeps `unseatedWords`; `melody-pages.ts:87` then calls `buildUnderlayResolvers(view, 1)`. For a score with a carried word and a second verse, `collectScoreWords(verseView(score, 2), 1)` would therefore include them. A scan has one verse (`writeLyrics` writes `<lyric number="1">` only), so it cannot happen on a scan; I did not run it, and did not touch the package. Worth a line in lane 3's brief if a second verse of a scan is ever read.
 
 **NOT ESTABLISHED in this step:** the poem join, `lyricsInPoemLines`, and the watchlist on a real score with a carried word, as marked above.
+
+## Step 5: the rest of the song still seats, and the tag still shows
+
+**Gates after this step:** type check 0 errors, 12 warnings; `pnpm ratchets` exit 0; `+page.svelte` 5,533 and `types.ts` 1,000; gate 4 7103 passed, 5 skipped (7108), which is 7095 plus 8; gate 5 913 passed, 5 skipped (918); **build exit 0** (`pnpm build` in `apps/web`, 21 s).
+
+**Done-when items this step settles** (`omr/carried-words-seat.test.ts`, 7; `omr/underlay-integration.test.ts`, 1)
+
+- `align` returns a row for the carried word and goes on. The row owns the one slot its vowel makes in the queue and no cell; every later row's offset is one lower than it was (the offset goes negative, as the brief expected).
+- `seatScoreWords` seats every other word on the same notes. On the engraved Sunless no. 1, five carried words (old spelling, a capital, a trailing comma, two prepositions) at four places each seat **96 syllables with and without them: equal**, and withhold exactly the one vowel each carried word has. The pairings are identical note for note once the origin's text position is set aside.
+- `sameWords(fill text, scoreText)` is true on arrival and after `restoreScan` returns the kept reading, through the real reader, the join, the kept reading, and `ingestScoreFile` (Tchaikovsky fixtures, two words left out on two pages). The number of syllables `seatScoreWords` seats on that reading is equal with and without the property, and above zero; the figure itself was not recorded.
+
+**The two consequences the brief asked to be reported, measured**
+
+1. The offset goes negative after a carried word, so `foldAt` refuses every clitic fold after it (`clitic-seat.ts`, condition 5). Measured on the raw parse of the lone-«в» fixture (`sunless-01-finale-lone-v`): a carried word at or before the clitic refuses the fold (1 fold becomes 0); one after it cuts the fold's run short at the carried word (the fold's run is the whole slide to the end of the verse, 60 seats, and with the carried word at word 15 it is 1 seat, at word 25 it is 26).
+2. **The expectation that this costs nothing on a scan holds, measured:** through `ingestScoreFile`, the same fixture has 0 clitic folds after the arrival with no carried word, and 0 with a carried word at 0, 20, and past the end, because the arrival seam has fused the lone «в» into its host. Every file reaches the page through that seam. **No fixture has a fold after a carried word, because no fixture carries the field**: `grep` finds `ilya-unseated-words` in 0 of the 218 `.musicxml` files in the tree.
+3. `sameWords` keeps the `from score` tag true on arrival and on every reopening (tested above).
+
+**FINDING NOT IN THE BRIEF, unreachable through the seam, and worth the desk's eye.** On the RAW parse (no arrival), with a carried word LAST and a fold running to the end, the fold seats the carried word's syllable on the song's last note: the baseline's fold blanks that note (`blanked: ['m17-5-8']`), and with a carried word at the end it blanks nothing and seats «лѣсъ» («ɫs») there, 61 seats against 60. That would change a note's seating. It cannot happen on any file that has passed `ingestScoreFile`, because there is no fold to run, and the app builds every score that way. I did not assert it in a test (a test would fix a wrong behaviour in place) and did not touch `clitic-seat.ts`.
+
+**FINDING: a carried word moves the text position of every pairing after it by one word.** Each pairing's `origin.wordIndex` is a position in the poem text, and the text gained a word. On the engraved Sunless no. 1 with a word carried at 5, 83 of 96 origins are one word later; the other 13 and every syllable, vowel, IPA, and note are unchanged (tested). For a song made after this lane the origins and the text agree, because both come from the one text. A stored pairing made before the lane belongs to a text without the word: it is not met on a reopening of a stored scan (its kept reading has no field), and it IS met if lane 3's stamp bump re-reads a stored scan and the new reading carries a word. The brief's note for lane 3 covers `sameWords`; **the origin shift is a second thing that bump meets**, and `reconcilePairings` (`+page.svelte`, against `slotQueue`) is where it would show. NOT ESTABLISHED: what `reconcilePairings` does with a shifted origin; it was not run.
+
+## Summary of the lane
+
+| | Baseline (measured on `0ab7d1fd` before any code) | After step 5 |
+| --- | --- | --- |
+| Gate 4, web unit suite | 374 files, 7001 passed, 5 skipped (7006) | 379 files, 7103 passed, 5 skipped (7108): +102 tests |
+| Gate 5, score-parser | 45 files, 913 passed, 5 skipped (918) | unchanged: no test added there |
+| Type check | 0 errors, 12 warnings | 0 errors, 12 warnings |
+| `pnpm ratchets` | exit 0 | exit 0 |
+| `+page.svelte`, `types.ts` | 5,533 and 1,000 lines | 5,533 and 1,000: no line added |
+| Build | not run on the base | exit 0 |
+
+Tests added per step: step 1, 29 (25 in `carried-words.test.ts`, 4 in `underlay-integration.test.ts`); step 2, 24; step 3, 37; step 4, 4; step 5, 8. That is 102.
+
+**Carried words on each fixture:** 0 on every MusicXML fixture, because none carries the field. Layouts that leave a token out, measured through `seatPage`: the surplus layout of `underlay-page.test.ts` gives 1 («и», surplus); the cue layout gives 1 («Дудка», FAR); a note count of one gives 1; a lone tied note gives 1; the «шумного» layout, where the fold takes «но», gives 0 and has no `carried` key.
+
+**DESK DEFAULTS made in the lane, each marked where it is made and each reversible**
+
+- `CarriedWord` is a record `{ at, word }`, so the anchor does not ride on the `ScoreWord` (step 0).
+- A word is `f` (FAR) only where every one of its tokens was; a mixed word is `u` (step 1).
+- `at` counts the open word as standing before the left-out word (step 1).
+- A no-break space inside a word counts as a word boundary when a carried word is placed (step 2).
+- The console says so, once per ingestion, of words kept in the field and out of the text (step 3). The line is not for the singer.
+
+**NOT ESTABLISHED, in one place**
+
+- Whether page and joined word counts agree on real print, which decides how often the carry-nothing fallback fires; and whether the pages' sewn order is the notes' order in the joined text. Only the three Tchaikovsky fixture pages were joined here.
+- How often a FAR token is joined by a hyphen. No fixture holds one.
+- Whether OCR on real print can hand the field a token with whitespace inside, or a no-break space.
+- The effect of a carried word on `lyricsInPoemLines`, the poem join, the watchlist (read, not run), and `reconcilePairings`.
+- Whether «Средь шумнаго бала случайно,» has a thrown-away word at all, and how many. No figure for this lane's effect on that song is given, as the brief says.
+- The desk's own line stands: after the merge, drop the Jurgenson into a NEW song and count the Loupe's row against 134 and 15.
+
+**Left for lane 3, observed here and not touched:** the arrival's deal loses «ла» of «бала» on the five-note «шумного» layout, with or without this lane (step 2); `verseView` renumbers a later verse as verse 1 and keeps the carried words (step 4, a scan has one verse); the reader stamp is not bumped, so a stored scan is not re-read and gains no carried word until lane 3 bumps it.

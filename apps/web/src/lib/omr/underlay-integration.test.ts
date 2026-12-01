@@ -12,7 +12,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Recognizer } from 'homr-web';
 import { MusicXmlScoreParser, type ScoreParser } from '@ilya/score-parser';
 import { parseXml } from '$lib/score/ingestion/mini-dom';
-import { collectScoreWords } from '$lib/score/vowel-resolver';
+import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
+import { seatScoreWords } from '$lib/score/score-seat';
+import { processText } from '$lib/pipeline';
+import { sameWords } from '$lib/text/same-words';
 import { withExtenderMelismas } from '$lib/score/slur-seat';
 import { makeReader, type ReaderDeps } from './homr-reader';
 import { measureCount, voiceNotes } from './underlay-prepare';
@@ -297,6 +300,32 @@ describe('the words the reader left out ride with the reading (lane 1, step 1)',
 		const joined = await read(short);
 		expect(joined).not.toContain('ilya-unseated-words');
 		expect(log.mock.calls.map((c) => String(c[0]))).toContain('[omr] underlay: 1 unseated word not carried: the joined text holds 6 words and the pages gave 7');
+	});
+
+	it('keeps the words, and the `from score` test, true on arrival and after restoreScan returns the kept reading, and every other word still seats (lane 1, step 5)', async () => {
+		vi.spyOn(console, 'info').mockImplementation(() => {});
+		vi.spyOn(console, 'warn').mockImplementation(() => {});
+		const musicXml = await read(withLeftOut);
+		const first = await restoreScan(new File([], 'a.pdf'), 'pdf', null, async () => ({ ok: true, musicXml, pagesRead: 3, pages: 3, backend: 'wasm', durationMs: 1 }), undefined, scanStamp());
+		const kept = first.ok ? first.reading! : null;
+		const again = await restoreScan(new File([], 'a.pdf'), 'pdf', kept, async () => { throw new Error('not read again'); }, undefined, scanStamp());
+		expect(again).toMatchObject({ ok: true, from: 'kept' });
+		const arrival = await arrive(readingFile(new File([''], 'song.pdf'), first.ok ? first.musicXml : ''));
+		const reopened = await arrive(readingFile(new File([''], 'song.pdf'), again.ok ? again.musicXml : ''));
+		const fill = scoreWordsText(collectScoreWords(arrival.result.score, 1));
+		const scoreText = scoreWordsText(collectScoreWords(reopened.result.score, 1));
+		// The fill on arrival is the score's words; the words of the reopened reading are the same words, and the page's `from score` test holds.
+		expect(fill.split(' ')).toEqual(expect.arrayContaining(['и', 'Дудка']));
+		expect(sameWords(fill, scoreText)).toBe(true);
+		expect(sameWords(fill, fill)).toBe(true);
+		// Every other word seats as it does with the property taken off: the same number of syllables.
+		const score = reopened.result.score as typeof reopened.result.score & { unseatedWords?: unknown };
+		const { unseatedWords: _carried, ...plain } = score;
+		void _carried;
+		const without = seatScoreWords(plain as typeof score, {}, processText(scoreWordsText(collectScoreWords(plain as typeof score, 1)), { language: 'en' }));
+		const withIt = seatScoreWords(score, {}, processText(scoreText, { language: 'en' }));
+		expect(withIt.seated).toBe(without.seated);
+		expect(withIt.seated).toBeGreaterThan(0);
 	});
 
 	it('writes no field where no page left a word out', async () => {
