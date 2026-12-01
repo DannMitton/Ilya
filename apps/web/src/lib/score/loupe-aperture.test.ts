@@ -1,6 +1,6 @@
 /** Lane A step 3: where the page sits in the aperture and how it moves (`loupe-aperture.ts`), on synthetic numbers. */
 import { describe, expect, it } from 'vitest';
-import { APERTURE_MIN_PX, clampOffset, inkHeight, openOffset, resizedHeight, zoomAbout } from './loupe-aperture';
+import { APERTURE_MIN_PX, clampOffset, inkHeight, openOffset, pressedScale, resizedHeight, scaleFloor, zoomAbout } from './loupe-aperture';
 
 const page = { width: 2000, height: 3000, scale: 0.5 };
 
@@ -61,5 +61,36 @@ describe('resizedHeight (the stretch handle)', () => {
 	});
 	it('never goes under the least height, even for a page drawn smaller than it', () => {
 		expect(resizedHeight(100, 10, 20)).toBe(APERTURE_MIN_PX);
+	});
+});
+
+/* The strip's zoom (appliance lane, step 5). Every expected value is written by hand from the brief: the page is 3,598 scan pixels wide, the aperture 880 px, so the
+   page's whole width fits at 880 / 3598, about 0.245; each press is 1.25. */
+describe('the strip\'s zoom range and press', () => {
+	it('runs from the scale that fits the page\'s whole width to the scan\'s own pixels', () => {
+		expect(scaleFloor(3598, 880)).toBeCloseTo(0.2446, 3);
+		expect(scaleFloor(3598, 4000)).toBe(1);
+		expect(scaleFloor(0, 880)).toBe(1);
+		expect(scaleFloor(3598, 0)).toBe(1);
+	});
+
+	it('steps the scale on screen by a quarter either way', () => {
+		expect(pressedScale(1, -1, 0.2446)).toBeCloseTo(0.8, 10);
+		expect(pressedScale(0.8, 1, 0.2446)).toBeCloseTo(1, 10);
+		expect(pressedScale(0.5, 1, 0.2446)).toBeCloseTo(0.625, 10);
+	});
+
+	it('lands on the end rather than passing it, and stays there', () => {
+		expect(pressedScale(0.3, -1, 0.2446)).toBe(0.2446);
+		expect(pressedScale(0.2446, -1, 0.2446)).toBe(0.2446);
+		expect(pressedScale(0.9, 1, 0.2446)).toBe(1);
+		expect(pressedScale(1, 1, 0.2446)).toBe(1);
+	});
+
+	it('steps from what is on screen, so a press after a tap is not dead (the brief\'s minus, tap, minus)', () => {
+		// Held 0.8; the tap's pinch of 1.25 puts 1 on screen. The second minus steps FROM 1, to 0.8, and her pinch returns to 1: the drawn width changes from 1 to 0.8 of the page.
+		const onScreen = 0.8 * 1.25;
+		expect(onScreen).toBeCloseTo(1, 10);
+		expect(pressedScale(onScreen, -1, 0.2446)).toBeCloseTo(0.8, 10);
 	});
 });

@@ -195,8 +195,9 @@ export const LETTER_OF_SPACE = 1.59;
 
 /**
  * CSS pixels per scan pixel the page is drawn at (lane A steps 3 and 5). The BASE is the bar's span fitted to the window (his 17:50 ruling), raised
- * where that would draw the print's letters under `MIN_LETTER_PX`, on every device. Her pinch and the Loupe's plus and minus (JOINING item 14: one zoom
- * for the picture and the notes) multiply it, so the singer may choose smaller. Never past the scan's own pixels: the page is drawn from the stored scan at
+ * where that would draw the print's letters under `MIN_LETTER_PX`, on every device. Her pinch multiplies it, and ON THE PHONE the Loupe's plus and minus do too
+ * (JOINING item 14: one zoom for the picture and the notes), so the singer may choose smaller. ON THE DESKTOP `zoom` is 1 here (the appliance lane, step 5: the foot
+ * pair keeps the engraving), and the strip's own pair holds a scale of its own (`loupeAperture.scale`) that replaces this BASE once she has pressed it. Never past the scan's own pixels: the page is drawn from the stored scan at
  * its own resolution, and enlarging it further would stretch the picture, not show more. Where the floor and the fit cannot both hold, the floor wins and the
  * bar is wider than the window; the aperture then opens at the bar's start (`openOffset`) and she drags for its tail.
  */

@@ -8,7 +8,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { writeFileSync, existsSync, readFileSync } from 'node:fs';
-import { raise, raiseFresh, read, press, stepTo, sweep, distinct, type Reading } from './loupe-appliance-rig';
+import { raise, raiseFresh, read, press, stepTo, sweep, distinct, WIDEST_BAR, NARROWEST_BAR, MID_BAR, PAGE_W, SPAN_OF, SPACE, PAGE_H, type Reading } from './loupe-appliance-rig';
 
 /** The fixture's measures are bars 2 to 18 in the Loupe's tag (the first hit reads m. 2). */
 const FROM = 2;
@@ -292,5 +292,182 @@ test.describe('step 4: the aperture follows the card, which no longer moves', ()
 		expect(heights, 'aperture height across the sweep').toHaveLength(1);
 		expect(pressW, 'aperture width across presses').toHaveLength(1);
 		expect(pressH, 'aperture height across presses').toHaveLength(1);
+	});
+});
+
+
+/* ── STEP 5, the navigation strip ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
+const MINUS = 'Show more of the page';
+const PLUS = 'Show the page closer';
+/** The print's scale, CSS pixels per scan pixel, as drawn. */
+const scaleOf = (r: Reading): number => r.imgW / PAGE_W;
+const stripBtn = (page: import('@playwright/test').Page, name: string) => page.getByRole('button', { name, exact: true });
+
+/** What `apertureScale` answers for a bar at zoom 1 and no pinch: the span fitted to the aperture, never under the floor, never over 1 (`loupe-print.svelte.ts`). */
+const fitted = (bar: number, apertureW: number): number => {
+	const span = (SPAN_OF[bar] ?? NaN) * PAGE_W;
+	const floor = 18 / (1.59 * SPACE * PAGE_H);
+	return Math.min(1, Math.max(Math.min(1, apertureW / span), floor));
+};
+
+test.describe('step 5: the navigation strip on the desktop', () => {
+	test.setTimeout(300_000);
+
+	test('four buttons in one row under the aperture, flush to its edges, the chevron as the 10 x 10 polyline, every box 32 x 32', async ({ page }) => {
+		await page.setViewportSize({ width: 1680, height: 1152 });
+		await raise(page);
+		await page.waitForTimeout(2_000);
+		const m = await page.evaluate(() => {
+			const ap = document.querySelector('.print .strip')!.getBoundingClientRect();
+			const row = document.querySelector('.print .row')!.getBoundingClientRect();
+			const bs = [...document.querySelectorAll('.print .row > button')].map((b) => {
+				const r = b.getBoundingClientRect();
+				const svg = b.querySelector('svg');
+				const poly = svg?.querySelector('polyline');
+				const sr = svg?.getBoundingClientRect();
+				return { label: b.getAttribute('aria-label'), x: r.x, right: r.right, y: r.y, w: r.width, h: r.height, text: (b.textContent ?? '').trim(), svg: svg ? { w: sr!.width, h: sr!.height, viewBox: svg.getAttribute('viewBox'), stroke: svg.getAttribute('stroke-width'), cap: svg.getAttribute('stroke-linecap'), points: poly?.getAttribute('points') } : null };
+			});
+			return { ap: { left: ap.left, right: ap.right, bottom: ap.bottom }, row: { top: row.top }, bs };
+		});
+		record('step5.row', m);
+		expect(m.bs.map((b) => b.label)).toEqual(['Previous bar', 'Next bar', MINUS, PLUS]);
+		expect(Math.abs(m.bs[0].x - m.ap.left), 'the chevrons\' left edge to the aperture\'s').toBeLessThanOrEqual(1);
+		expect(Math.abs(m.bs[3].right - m.ap.right), 'the plus button\'s right edge to the aperture\'s').toBeLessThanOrEqual(1);
+		expect(one(m.bs.map((b) => b.y), 0), 'one row').toHaveLength(1);
+		for (const b of m.bs) {
+			expect([Math.round(b.w), Math.round(b.h)], b.label ?? '').toEqual([32, 32]);
+		}
+		for (const b of m.bs.slice(0, 2)) {
+			expect(b.text, 'the chevron is not text').toBe('');
+			expect(b.svg).toMatchObject({ viewBox: '0 0 10 10', stroke: '1.8', cap: 'round', points: '3,1.5 7,5 3,8.5' });
+			expect([Math.round(b.svg!.w), Math.round(b.svg!.h)]).toEqual([10, 10]);
+		}
+		expect(m.bs.slice(2).map((b) => b.text)).toEqual(['\u2212', '+']);
+	});
+
+	test('the strip\'s minus changes the print\'s drawn width at the widest bar and at the narrowest, and the engraving\'s size does not; the plus returns it to the scan\'s own pixels and goes quiet', async ({ page }) => {
+		await page.setViewportSize({ width: 1680, height: 1152 });
+		await raise(page);
+		await page.waitForTimeout(3_000);
+		const out: Record<string, unknown> = {};
+		for (const [name, bar] of [['widest', WIDEST_BAR], ['narrowest', NARROWEST_BAR]] as const) {
+			await stepTo(page, bar);
+			const a = await read(page);
+			await stripBtn(page, MINUS).click();
+			await page.waitForTimeout(400);
+			const b = await read(page);
+			out[name] = { bar, before: { imgW: a.imgW, scale: scaleOf(a), stripW: a.stripW }, after: { imgW: b.imgW, scale: scaleOf(b), stripW: b.stripW } };
+			expect(b.imgW, `${name}: the print's drawn width changed`).toBeLessThan(a.imgW - 1);
+			expect(b.stripW, `${name}: the engraving's size did not change`).toBeCloseTo(a.stripW, 1);
+		}
+		await stripBtn(page, PLUS).click();
+		await page.waitForTimeout(400);
+		const back = await read(page);
+		out.plus = { imgW: back.imgW, scale: scaleOf(back), quiet: await stripBtn(page, PLUS).isDisabled() };
+		record('step5.minusPlus', out);
+		expect(scaleOf(back), 'the scan\'s own pixels').toBeCloseTo(1, 3);
+		expect(await stripBtn(page, PLUS).isDisabled(), 'plus goes quiet at the end').toBe(true);
+	});
+
+	test('press minus, then tap the print, then press minus again: the drawn width changes at the second press', async ({ page }) => {
+		await page.setViewportSize({ width: 1680, height: 1152 });
+		await raise(page);
+		await page.waitForTimeout(3_000);
+		await stepTo(page, MID_BAR);
+		await stripBtn(page, MINUS).click();
+		await page.waitForTimeout(400);
+		const afterMinus = await read(page);
+		await page.locator('.print .strip').click({ position: { x: 100, y: 60 } });
+		await page.waitForTimeout(400);
+		const afterTap = await read(page);
+		await stripBtn(page, MINUS).click();
+		await page.waitForTimeout(400);
+		const second = await read(page);
+		record('step5.tap', { afterMinus: scaleOf(afterMinus), afterTap: scaleOf(afterTap), second: scaleOf(second) });
+		expect(scaleOf(afterTap), 'the tap enlarged the print').toBeGreaterThan(scaleOf(afterMinus) + 0.01);
+		expect(second.imgW, 'the second minus changed the drawn width').toBeLessThan(afterTap.imgW - 1);
+	});
+
+	test('the foot pair changes the engraving and the print\'s drawn width does not', async ({ page }) => {
+		await page.setViewportSize({ width: 1680, height: 1152 });
+		await raise(page);
+		await page.waitForTimeout(3_000);
+		const a = await read(page);
+		await press(page, 'Zoom in', 2);
+		const b = await read(page);
+		record('step5.footPair', { before: { imgW: a.imgW, stripW: a.stripW }, after: { imgW: b.imgW, stripW: b.stripW } });
+		expect(b.stripW).toBeGreaterThan(a.stripW + 1);
+		expect(b.imgW).toBeCloseTo(a.imgW, 1);
+	});
+
+	test('the strip\'s pair goes quiet at the far end, which is the page\'s whole width in the aperture', async ({ page }) => {
+		await page.setViewportSize({ width: 1680, height: 1152 });
+		await raise(page);
+		await page.waitForTimeout(3_000);
+		const steps: number[] = [];
+		for (let i = 0; i < 12 && !(await stripBtn(page, MINUS).isDisabled()); i++) {
+			await stripBtn(page, MINUS).click();
+			await page.waitForTimeout(250);
+			steps.push(scaleOf(await read(page)));
+		}
+		const end = await read(page);
+		record('step5.range', { steps, endScale: scaleOf(end), apertureW: end.aperture.w, wholePageFit: end.aperture.w / PAGE_W, minusQuiet: await stripBtn(page, MINUS).isDisabled() });
+		expect(await stripBtn(page, MINUS).isDisabled()).toBe(true);
+		expect(scaleOf(end)).toBeCloseTo(end.aperture.w / PAGE_W, 3);
+	});
+});
+
+/* A TABLET: the aperture is narrower than the widest bar's span, so `fit` differs by bar, which is the brief's reason for holding a scale and not a factor. */
+test.describe('step 5 where the fit differs by bar (768 x 1024, coarse pointer, still the desktop branch)', () => {
+	test.setTimeout(300_000);
+	test.use({ viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+
+	test('every bar opens fitted before her first press; every box is 44 x 44', async ({ page }) => {
+		await raise(page);
+		await page.waitForTimeout(3_000);
+		const rows: { bar: number; scale: number; expected: number | null; apertureW: number }[] = [];
+		for (const bar of [FROM, MID_BAR, WIDEST_BAR, NARROWEST_BAR, 10]) {
+			await stepTo(page, bar);
+			const r = await read(page);
+			rows.push({ bar, scale: scaleOf(r), expected: SPAN_OF[bar] ? fitted(bar, r.aperture.w) : null, apertureW: r.aperture.w });
+		}
+		const boxes = await page.evaluate(() => [...document.querySelectorAll('.print .row > button')].map((b) => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)]));
+		record('step5.opensFitted', { rows, boxes });
+		for (const r of rows) if (r.expected !== null) expect(r.scale, `bar ${r.bar} opens fitted`).toBeCloseTo(r.expected, 2);
+		expect(rows.find((r) => r.bar === WIDEST_BAR)!.scale, 'the widest bar is fitted below 1 here').toBeLessThan(0.99);
+		expect(boxes).toEqual([[44, 44], [44, 44], [44, 44], [44, 44]]);
+	});
+
+	test('plus until quiet on the widest bar, step to the mid bar, minus once: the drawn width changes (a held factor would be dead)', async ({ page }) => {
+		await raise(page);
+		await page.waitForTimeout(3_000);
+		await stepTo(page, WIDEST_BAR);
+		for (let i = 0; i < 8 && !(await stripBtn(page, PLUS).isDisabled()); i++) {
+			await stripBtn(page, PLUS).tap();
+			await page.waitForTimeout(300);
+		}
+		const atEnd = await read(page);
+		await stepTo(page, MID_BAR);
+		const mid = await read(page);
+		await stripBtn(page, MINUS).tap();
+		await page.waitForTimeout(400);
+		const after = await read(page);
+		record('step5.heldScale', { widestAtEnd: scaleOf(atEnd), midBefore: scaleOf(mid), midAfter: scaleOf(after) });
+		expect(scaleOf(atEnd)).toBeCloseTo(1, 3);
+		expect(scaleOf(mid), 'the held scale is absolute on the next bar').toBeCloseTo(1, 3);
+		expect(after.imgW, 'the press moved the print').toBeLessThan(mid.imgW - 1);
+	});
+
+	test('minus once at the mid bar, step to the widest: the print is drawn at the same scale', async ({ page }) => {
+		await raise(page);
+		await page.waitForTimeout(3_000);
+		await stepTo(page, MID_BAR);
+		await stripBtn(page, MINUS).tap();
+		await page.waitForTimeout(400);
+		const mid = await read(page);
+		await stepTo(page, WIDEST_BAR);
+		const widest = await read(page);
+		record('step5.sameScale', { mid: scaleOf(mid), widest: scaleOf(widest) });
+		expect(scaleOf(widest)).toBeCloseTo(scaleOf(mid), 3);
 	});
 });
