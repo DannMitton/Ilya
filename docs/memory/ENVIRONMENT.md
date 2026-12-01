@@ -6407,3 +6407,18 @@ It answers with `* [new branch]      HEAD -> cloud-lane-<n>`. Then the chip find
 **A LANE'S OWN REPORT IS NOT ON DANN'S MAC.** `report-code-loupe-appliance_r1_2026-11-30.md` reads as missing to 0b because it lives on `cloud-lane-92` and is unmerged. **A report cited before its lane merges is expected to be absent; do not list it as a record fault.** The desk read it from a depth-1 clone: `git clone --depth 1 --branch <lane> --single-branch https://github.com/DannMitton/Ilya`.
 
 **THE AUDIT'S FIRST TIMING OF THE SUITE, and it corrects two figures this file carried.** Measured on `Shane` at `c94f7947` in a two-core container (`../sessions/memo-sonnet-gate-timing_r1_2026-11-30.md`). **Gate 4 is 623 s, of which import and transform are 344 s and test bodies 239 s**, so roughly half of it is not tests. **The desktop Playwright project is 342 tests in 48 files and 64.9 minutes, not the 88 tests in 17.6 minutes this file recorded on 2026-11-17**; that figure was a real measurement then and the suite has grown past it. **`calibrate-new` is 11 per cent of desktop tests and 18.1 per cent of the time, not "most of it"**; `pages-without-gaps` is 15.2 per cent. **314 of 374 unit files take 6.0 s together**, and `poem-arias.test.ts` with `burg.test.ts` are 35.6 per cent of all unit test-body time. Eight e2e tests fail on a clean clone, four desktop and four phone, and five of those eight are the same tests that fail on Dann's Mac.
+
+## ESTIMATES BY KIND OF JOB, actuals from the 2026-12-01 early desk
+
+Three Fable helpers, every figure the harness's own count and not the agent's self-report. **All three self-reported low again**, by 47k, 69k and 17k, which is the fourth, fifth and sixth time: a helper's self-report stays NOT ESTABLISHED.
+
+| kind of job | actual | cap | tool uses | minutes | self-reported |
+|---|---|---|---|---|---|
+| **Fable N.204 unit read, unit k** (`omr/`), 47 files and 8,740 lines, ran code under `tsx` to settle claims | **397,073** | 565k | 50 | 15.4 | "about 350,000" |
+| **Fable N.204 unit read, unit m** (`library/` and `text/`), 45 files and 8,105 lines | **368,903** | 500k | 45 | 15.2 | "about 300,000" |
+| **Fable as-built read of one lane STEP, spawned fresh, running every gate itself in its own container** (a shallow clone, both e2e projects, the full unit suite, the build) | **146,651** | 260k | 22 | **26.9** | "about 130,000" |
+
+**THE UNIT-READ MULTIPLIER HOLDS AT ABOUT 3.5 TO 3.7, NOT 4.5.** Unit k's source is sized 113k in plan r10's table and cost 397k; unit m's is sized about 100k and cost 369k. Both came in UNDER caps set at five times. **So the 2026-11-25 instruction to quote 4.5 to 5 times is right as a cap and high as an estimate**: quote 3.5 to 5 and cap at 5.
+
+**AN AS-BUILT READ THAT RUNS THE GATES IS CHEAP IN TOKENS AND LONG IN MINUTES**, like the gate measure before it: 147k and 27 minutes, of which about 23 were waiting on the e2e run, the unit suite and the build. **Quote the minutes, not the tokens, when telling Dann how long the desk will be silent for one.**
+
