@@ -31,7 +31,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	import { LoupePlace } from '$lib/score/loupe-place.svelte';
 	import type { RequiredGlyphName } from '@ilya/score-parser';
 	import type { LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
-	import { followEntry, GrowOnlyWidth, HeldHeight } from '$lib/score/loupe-hold';
+	import { cardWidth, fitRoom, followEntry, GrowOnlyWidth, HeldHeight, heldWindow } from '$lib/score/loupe-hold';
 	import { releasesFocus, type LoupeMode } from '$lib/score/loupe-panel.svelte';
 	import { animatePanel, ModeTween, reducedMotion } from '$lib/score/loupe-tween.svelte';
 	import { floorFactor, fitSong, measureHold, singingMeasures, songKey, type MeasureHold } from '$lib/score/loupe-fit';
@@ -1674,7 +1674,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		   Every surface now pins the loupe's bottom edge a fixed lift above
 		   the stage's floor, so the singer's eye and thumb keep one
 		   relationship for the whole session on all three. */
-		/* The page's ink band at this scale; held per measure below (`HeldHeight`). */
+		/* The page's ink band at this scale, with her zoom in it. THE PHONE holds it per measure below (`HeldHeight`); THE DESKTOP holds the band at the song's fit with her zoom divided out (step 3 of the appliance lane), so a zoom changes the drawing and not the window. */
 		const windowHeight = cropHeight * unitPx * magnification;
 		/* THE LOUPE IS CENTRED ON THE PAGE'S VISIBLE HEIGHT. It sat in the
 		   page's lower third before, which put it below the eyeline; that was
@@ -1878,39 +1878,9 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			}
 		}
 
-		/* ── CLAUSE 12. THE LOUPE SIZES TO ITS CONTENTS ───────────────────────
-		   Dann, after the width retraction made every loupe full width: *"I
-		   see no reason to impose uniformity in dimension for all Loupes...
-		   this Loupe can be much tighter to its contents than it is."*
-
-		   THE STRIP'S OWN WIDTH, `stripWidth` below, IS ALREADY EVERY PANEL
-		   THIS EFFECT JUST BUILT, side by side, at the `scale` `maxWidth`
-		   capped. The frame's own outer width is that plus the card's own
-		   padding and border (`FRAME_SIDES`, the same figure `fitWidth`
-		   already spends), clamped between `MIN_WIDTH` below and `maxWidth`,
-		   the room the stage offers, unchanged from what `width` used to be
-		   unconditionally.
-
-		   `MIN_WIDTH`'S OWN NUMBER, set by what has to fit ABOVE the
-		   notation, not by the notation: the tag row and the readout's own
-		   second line, whose text is neither fixed nor short (a fill flag
-		   widens the tag, a taken rest with a beat and a pulse widens the
-		   readout). MEASURED on this fixture, off the DOM's own font at
-		   canvas `measureText`, not `getBoundingClientRect` (the tag's own
-		   box already fills its row, so its rect reports the ROW's width,
-		   not the text's): the widest tag, `m. 17 · system 6 of 6 · 14 of
-		   12, over`, sets `220.7` px at the tag's own weight and tracking;
-		   the widest readout, `Rest · beat 4, pulse 2 · Quarter`, sets
-		   `160.6` px at the readout's own, lighter weight. `280` clears the
-		   wider of the two (the tag) by `59.3` px past its own text plus
-		   the card's own padding and border (`FRAME_SIDES`, `22.8` px),
-		   room for a longer fill flag or a higher system count than this
-		   fixture carries, not chosen by eye. DESK DEFAULT, reversible:
-		   Dann's own ask was for "a minimum," not this figure. NOT
-		   ESTABLISHED beyond this fixture's own longest strings. */
+		/* THE CARD'S WIDTH is `cardWidth` in `loupe-hold.ts`, with the clause 12 ruling it carries. */
 		const stripWidth = headWidth + meterWidth + carryWidth + bodyContentWidth + tailWidth;
-		const MIN_WIDTH = 280;
-		const fitted = Math.min(maxWidth, Math.max(MIN_WIDTH, stripWidth + FRAME_SIDES));
+		const fitted = cardWidth(isPhone, maxWidth, stripWidth + FRAME_SIDES);
 		const { width, eased } = derive ? { width: fitted, eased: false } : widthHold.hold(`${measure}|${maxWidth.toFixed(1)}|${font ? 'face' : ''}|${factor.toFixed(3)}`, fitted);
 
 		/* THE LOUPE CENTRES ON THE PAGE'S OWN AXIS, ruled by Dann 2026-08-27:
@@ -1938,12 +1908,15 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			? Math.min(Math.max(sheet.x + sheet.width / 2 - width / 2, dockInset + GUTTER), stop)
 			: dockInset + GUTTER;
 
+		const fit = songSizes.get(fitKey);
+		const held = heldWindow({ isPhone, measure, maxWidth, unitPx, factor, fit, drawn: windowHeight, atFit: cropHeight * unitPx * baseMagnification * fit });
+
 		return {
 			marks,
 			derivationSets,
 			ringRooms,
 			scale,
-			room: maxWidth,
+			room: fitRoom(isPhone, maxWidth),
 			spacePx: drawnLineGap * baseMagnification,
 			frame: {
 			inner: clone.innerHTML,
@@ -1985,7 +1958,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			ring,
 			stripWidth,
 			contentHeight,
-			windowHeight: derive ? windowHeight : heightHold.hold(`${measure}|${maxWidth.toFixed(1)}|${unitPx.toFixed(3)}|${factor.toFixed(3)}`, windowHeight),
+			windowHeight: derive ? windowHeight : heightHold.hold(held.key, held.height),
 			centreY,
 			stageTop,
 			stageBottom,
@@ -2291,10 +2264,10 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	>
 		<div class="loupe-top" bind:offsetHeight={topH}>
 		<LoupeHeader {language} {isPhone} {undoLabel} {redoLabel} {onundo} {onredo} {onclose} {place} />
-		<LoupePrintStrip bar={measureLabel === null ? null : Number.parseInt(loupePrint.readingLabelOf(measureLabel) ?? measureLabel, 10)} tag={loupePrint.tagFor(measureLabel, language) ?? tag} {language} />
+		<LoupePrintStrip bar={measureLabel === null ? null : Number.parseInt(loupePrint.readingLabelOf(measureLabel) ?? measureLabel, 10)} tag={loupePrint.tagFor(measureLabel, language) ?? tag} {language} {isPhone} />
 		<p class="loupe-tag"><LoupeBarLine text={loupePrint.tagFor(measureLabel, language) ?? tag} scan={measureLabel !== null && loupePrint.hasScan()} title={T('loupe.recentre')} /></p>
 		<p class="loupe-note">{noteLine || '\u00a0'}</p>
-		<div class="loupe-window" bind:this={windowEl} style="height: {frame.windowHeight}px;">
+		<div class="loupe-window" class:phone={isPhone} bind:this={windowEl} style="height: {frame.windowHeight}px;">
 			<!-- ARIA-HIDDEN for the reason the accidental glyphs already carry:
 			     this is the page said louder, not a second thing to hear. The
 			     score region has its own label and the dock's readout names the
@@ -2701,6 +2674,17 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		touch-action: pan-x;
 		overscroll-behavior-x: contain;
 		scrollbar-width: none;
+	}
+
+	/* THE APPLIANCE LANE, STEP 3, DESKTOP (`brief-code-loupe-appliance_r4_2026-11-30.md`). Zoom moves the contents and nothing else (Dann 2026-11-30
+	   00:35), so the window's height is held (`windowHeight`, in the script) and the drawing at a zoom above 0 is taller than it. The lower ink must
+	   then be reachable: a wheel, and a finger under a coarse pointer, scroll the window up and down. The phone keeps `overflow-y: hidden` and
+	   `pan-x`, because there the vertical swipe is the dismiss (`loupe-swipe.svelte.ts`); the gate is `.phone`, which is `isPhone`, so a tablet
+	   (a window under 768 px in either axis is the phone, anything larger is not) is on this branch. */
+	.loupe-window:not(.phone) {
+		overflow-y: auto;
+		touch-action: pan-x pan-y;
+		overscroll-behavior-y: contain;
 	}
 
 	/* N.147, RULED BY DANN 2026-09-17: THE HAIRLINE under the notes, drawing 1

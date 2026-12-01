@@ -1,0 +1,179 @@
+/**
+ * The rig the appliance lane's measurements share (`docs/sessions/brief-code-loupe-appliance_r4_2026-11-30.md`). No scan fixture exists under
+ * `apps/web`, and the Jurgenson 1878 scan of «Средь шумного бала» lives only in the maintainer's browser (`indexedDB` `ilya-library`), so
+ * EVERY FIGURE THIS RIG PRODUCES IS A SYNTHETIC-RIG FIGURE and says nothing about that scan.
+ *
+ * What it does reproduce is the scan's geometry, taken from the brief ("What the desk measured"): a page of 3,598 by 4,910 scan pixels, a staff
+ * space of 0.00586 of the page's HEIGHT (28.8 px), and bar spans from 0.0278 of the page (100 px) to 0.19372 (697 px), with 0.12118 (436 px)
+ * between. Which bar of the song takes which span is this rig's choice (`SPAN_OF`), because the fixture song is «Sunless», not the Jurgenson song.
+ *
+ * `openAt` is made to work: the page's own `openAt` is not reachable from a test, so the arrows' bar is opened by a click on the first hit of
+ * the measure the bar names (bar n is measure index n - 1 on this fixture, which `stepTo` checks against the Loupe's own tag).
+ */
+import { expect, type Page } from '@playwright/test';
+
+export const FIXTURE = 'src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml';
+export const PAGE_W = 3598;
+export const PAGE_H = 4910;
+export const SPACE = 0.00586;
+
+/** Fraction of the page's width each named bar spans. Every other bar takes `FILLER[bar % FILLER.length]`. */
+export const SPAN_OF: Record<number, number> = { 5: 0.19372, 9: 0.0278, 3: 0.12118 };
+export const FILLER = [0.15, 0.09, 0.05, 0.17, 0.11, 0.07, 0.13];
+export const WIDEST_BAR = 5;
+export const NARROWEST_BAR = 9;
+export const MID_BAR = 3;
+
+/** Raise the Loupe on the fixture's first note, attach the synthetic scan, and reopen so the strip meets it. */
+export async function raise(page: Page): Promise<void> {
+	await page.goto('/');
+	await page.locator('input.hidden-input').setInputFiles(FIXTURE);
+	await page.getByRole('tab', { name: 'MELODY' }).click();
+	await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached' });
+	await page.waitForTimeout(6_000);
+	const asWritten = page.getByRole('button', { name: 'As written' });
+	if (await asWritten.count()) await asWritten.first().click();
+	const hit = page.locator('.score-page [data-hit]').first();
+	await hit.scrollIntoViewIfNeeded();
+	await hit.click();
+	await page.locator('.loupe .loupe-header').waitFor();
+	await attachScan(page);
+	await page.getByRole('button', { name: 'Close', exact: true }).click();
+	await expect(page.locator('.loupe')).toHaveCount(0);
+	await hit.click();
+	await page.locator('.loupe .loupe-header').waitFor();
+	await page.locator('.print .strip img').waitFor();
+	await page.waitForTimeout(600);
+}
+
+export async function attachScan(page: Page): Promise<void> {
+	await page.evaluate(
+		async ({ W, H, space, spanOf, filler }) => {
+			const canvas = document.createElement('canvas');
+			canvas.width = W;
+			canvas.height = H;
+			const ctx = canvas.getContext('2d')!;
+			ctx.fillStyle = '#fff';
+			ctx.fillRect(0, 0, W, H);
+			ctx.fillStyle = '#000';
+			const sp = space * H;
+			const top = 0.3 * H - 5.5 * sp;
+			for (let i = 0; i < 5; i++) ctx.fillRect(0, top + i * sp, W, 3);
+			ctx.font = `${sp * 1.6}px serif`;
+			for (let x = 0.05; x < 0.95; x += 0.1) ctx.fillText('синтетический', x * W, 0.3 * H + sp * 3);
+			const blob: Blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b!), 'image/png'));
+			const file = new File([blob], 'synthetic-scan.png', { type: 'image/png' });
+			const path = '/src/lib/score/loupe-print.svelte.ts';
+			const { loupePrint } = await import(/* @vite-ignore */ path);
+			const spanFor = (bar: number): number => (spanOf as Record<number, number>)[bar] ?? (filler as number[])[bar % (filler as number[]).length];
+			const barXs = Array.from({ length: 200 }, (_, i) => {
+				const bar = i + 1;
+				const x0 = 0.4 - spanFor(bar) / 2;
+				return { bar, x0, x1: x0 + spanFor(bar) };
+			});
+			loupePrint.attach({
+				songId: () => 'e2e-appliance',
+				scan: () => ({ systems: [{ page: 1, system: 1, bars: [1, 200], why: null, band: { x0: 0, x1: 1, y0: 0.3, y1: 0.34, space }, barXs }], file, kind: 'image' }),
+				toCheck: () => [],
+				bars: () => Array.from({ length: 200 }, (_, i) => i + 1),
+				openAt: (bar: number) => {
+					((window as unknown as { __opened: number[] }).__opened ??= []).push(bar);
+					const hit = document.querySelector(`.score-page [data-hit^="m${bar - 1}-"]`);
+					if (!hit) return;
+					const r = hit.getBoundingClientRect();
+					hit.dispatchEvent(new MouseEvent('click', { bubbles: true, clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 }));
+				},
+			});
+		},
+		{ W: PAGE_W, H: PAGE_H, space: SPACE, spanOf: SPAN_OF, filler: FILLER },
+	);
+}
+
+export interface Reading {
+	bar: number;
+	card: { x: number; y: number; w: number; h: number };
+	win: { h: number; clientW: number; scrollW: number; clientH: number; scrollH: number; overflowY: string; touchAction: string };
+	/** `w` and `h` are the aperture's border box; `clientW` is its inner width, which is the width the print's scale reads (`LoupePrintStrip.svelte`, `bind:clientWidth`). */
+	aperture: { w: number; h: number; clientW: number };
+	/** The top edge of the first button of the row under the aperture. */
+	stepTop: number;
+	/** The drawn width of the print, CSS pixels. */
+	imgW: number;
+	/** The width of the engraving's strip, CSS pixels. */
+	stripW: number;
+}
+
+/** Every number the done-whens name, read from the live render. */
+export async function read(page: Page): Promise<Reading> {
+	return page.evaluate(() => {
+		const q = <T extends Element>(s: string): T => document.querySelector(s) as T;
+		const card = q<HTMLElement>('.loupe').getBoundingClientRect();
+		const win = q<HTMLElement>('.loupe-window');
+		const cs = getComputedStyle(win);
+		const ap = q<HTMLElement>('.print .strip').getBoundingClientRect();
+		const step = q<HTMLElement>('.print .row .step').getBoundingClientRect();
+		const img = q<HTMLElement>('.print .strip img').getBoundingClientRect();
+		const stripW = q<HTMLElement>('.loupe-strip').getBoundingClientRect().width;
+		const tag = (q<HTMLElement>('.loupe-tag').innerText.match(/\d+/) ?? ['0'])[0];
+		return {
+			bar: Number(tag),
+			card: { x: card.x, y: card.y, w: card.width, h: card.height },
+			win: { h: win.getBoundingClientRect().height, clientW: win.clientWidth, scrollW: win.scrollWidth, clientH: win.clientHeight, scrollH: win.scrollHeight, overflowY: cs.overflowY, touchAction: cs.touchAction },
+			aperture: { w: ap.width, h: ap.height, clientW: q<HTMLElement>('.print .strip').clientWidth },
+			stepTop: step.top,
+			imgW: img.width,
+			stripW,
+		};
+	});
+}
+
+/** Press the row's Next or Previous until the Loupe's tag names `bar`, and let the card settle. */
+export async function stepTo(page: Page, bar: number): Promise<void> {
+	for (let guard = 0; guard < 40; guard++) {
+		const now = Number(((await page.locator('.loupe-tag').innerText()).match(/\d+/) ?? ['0'])[0]);
+		if (now === bar) break;
+		await page.getByRole('button', { name: now < bar ? 'Next bar' : 'Previous bar', exact: true }).click();
+		await page.waitForTimeout(450);
+	}
+	await page.waitForTimeout(450);
+	const got = Number(((await page.locator('.loupe-tag').innerText()).match(/\d+/) ?? ['0'])[0]);
+	expect(got, `the Loupe's tag after stepping to bar ${bar}`).toBe(bar);
+}
+
+/** One reading per bar from `from` to `to`, stepping with the row's arrows. */
+export async function sweep(page: Page, from: number, to: number): Promise<Reading[]> {
+	await stepTo(page, from);
+	const out: Reading[] = [await read(page)];
+	for (let bar = from + 1; bar <= to; bar++) {
+		await stepTo(page, bar);
+		out.push(await read(page));
+	}
+	return out;
+}
+
+export const distinct = (xs: number[], places = 1): number[] => [...new Set(xs.map((x) => Number(x.toFixed(places))))].sort((a, b) => a - b);
+
+/** The Loupe's foot pair: its zoom. One press, then the card settles. */
+export async function press(page: Page, which: 'Zoom in' | 'Zoom out', times = 1): Promise<void> {
+	for (let i = 0; i < times; i++) {
+		await page.getByRole('button', { name: which, exact: true }).click();
+		await page.waitForTimeout(500);
+	}
+}
+
+/** Raise the Loupe on a FRESH load with the scan attached BEFORE the first open, and leave it open: the song's fit has not been run before. */
+export async function raiseFresh(page: Page): Promise<void> {
+	await page.goto('/');
+	await page.locator('input.hidden-input').setInputFiles(FIXTURE);
+	await page.getByRole('tab', { name: 'MELODY' }).click();
+	await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached' });
+	await page.waitForTimeout(6_000);
+	const asWritten = page.getByRole('button', { name: 'As written' });
+	if (await asWritten.count()) await asWritten.first().click();
+	await attachScan(page);
+	const hit = page.locator('.score-page [data-hit]').first();
+	await hit.scrollIntoViewIfNeeded();
+	await hit.click();
+	await page.locator('.loupe .loupe-header').waitFor();
+	await page.locator('.print .strip img').waitFor();
+}

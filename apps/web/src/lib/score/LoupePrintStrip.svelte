@@ -13,10 +13,12 @@
 	   has poem words for that bar (`poemJoin.canFill`). The count, «m. 14 · to check, 1 of 3», is the Loupe's tag, replaced for a
 	   listed bar by the same string (`loupePrint.tagFor`); the row's hidden twin takes focus when the Loupe opens itself (finding 9).
 
-	   ZOOM. One for the picture and the notes (item 14): the Loupe's minus and plus (`loupeZoom`). Her pinch on the aperture, or a
-	   trackpad pinch (a wheel with the control key down), or a tap, enlarges it further, up to the scan's own pixels: it is drawn from
-	   the stored scan at its own resolution, never stretched past it. One finger or a mouse drags it in both axes; a drag past
-	   `DRAG_SLOP_PX` is not a tap. The window's height is held (`loupeAperture`) as she steps between bars and zooms.
+	   ZOOM. ON THE PHONE, one for the picture and the notes (item 14): the Loupe's minus and plus (`loupeZoom`), as at `d7f174b9`. ON THE DESKTOP (the appliance lane,
+	   `brief-code-loupe-appliance_r4_2026-11-30.md`, step 5; it supersedes item 14 for the print alone) the print has a zoom of its own, the pair flush right in this row, and the
+	   Loupe's foot pair keeps the engraving: a press steps the scale ON SCREEN by `ZOOM_STEP`, holds it for the session (`loupeAperture.scale`, null until her first press,
+	   so every bar still opens fitted), and returns her pinch to 1. Her pinch on the aperture, or a trackpad pinch (a wheel with the control key down), or a tap, enlarges it
+	   further, up to the scan's own pixels: it is drawn from the stored scan at its own resolution, never stretched past it. One finger or a mouse drags it in both axes; a drag
+	   past `DRAG_SLOP_PX` is not a tap. The window's height is held (`loupeAperture`) as she steps between bars and zooms.
 	   TWO POINTERS ARE A PINCH AND NEVER THE DISMISS SWIPE (`loupe-swipe.svelte.ts`, memo finding 2).
 
 	   NOT RUN IN A BROWSER in the step that wrote it: the build is unit tested for its logic and checked by `svelte-check`; the walk
@@ -26,7 +28,7 @@
 	import { apertureScale, loupePrint, type PrintStrip } from '$lib/score/loupe-print.svelte';
 	import { loupeZoom } from '$lib/score/loupe-fit.svelte';
 	import { loupeAperture } from '$lib/score/loupe-aperture.svelte';
-	import { APERTURE_MIN_PX, DRAG_SLOP_PX, HANDLE_KEY_PX, clampOffset, inkHeight, openOffset, resizedHeight, zoomAbout, type Offset } from '$lib/score/loupe-aperture';
+	import { APERTURE_MIN_PX, DRAG_SLOP_PX, HANDLE_KEY_PX, clampOffset, inkHeight, openOffset, pressedScale, resizedHeight, scaleFloor, zoomAbout, type Offset } from '$lib/score/loupe-aperture';
 	import { poemJoin } from '$lib/text/poem-join.svelte';
 
 	interface Props {
@@ -35,8 +37,10 @@
 		/** The Loupe's tag text for the held measure, so the hidden twin reads what the tag reads. */
 		tag: string;
 		language: Language;
+		/** The phone keeps the row, its two text marks, and the print's reading of the Loupe's zoom exactly as they were; the desktop gains the strip's own zoom pair. */
+		isPhone: boolean;
 	}
-	let { bar, tag, language }: Props = $props();
+	let { bar, tag, language, isPhone }: Props = $props();
 
 	let strip = $state<PrintStrip | null>(null);
 	let box = $state<HTMLDivElement | undefined>(undefined);
@@ -50,9 +54,24 @@
 	const prev = $derived(bar === null ? null : loupePrint.neighbour(bar, -1));
 	const next = $derived(bar === null ? null : loupePrint.neighbour(bar, 1));
 	const canFill = $derived(bar !== null && listed !== null && poemJoin.canFill(bar));
-	/* CSS pixels per scan pixel now, and with her pinch at 1: the second is where the window's height is first taken and what the pinch may grow from. */
-	const scale = $derived(strip ? apertureScale(strip, boxW, { zoom: loupeZoom.factor, pinch }) : 1);
-	const openScale = $derived(strip ? apertureScale(strip, boxW, { zoom: loupeZoom.factor, pinch: 1 }) : 1);
+	/* The least the strip's zoom may reach: the page's whole width in the aperture (the page's range, not the bar's). */
+	const floor = $derived(strip ? scaleFloor(strip.width, boxW) : 1);
+	/* CSS pixels per scan pixel now, and with her pinch at 1: the second is where the window's height is first taken and what the pinch may grow from.
+	   THE PHONE reads the Loupe's zoom, as at `d7f174b9`. THE DESKTOP reads the held scale once she has pressed the strip's pair, and before that the bar fitted (zoom 1: the foot pair
+	   no longer drives the print). */
+	const openScale = $derived(
+		!strip
+			? 1
+			: isPhone
+				? apertureScale(strip, boxW, { zoom: loupeZoom.factor, pinch: 1 })
+				: loupeAperture.scale !== null
+					? Math.min(1, Math.max(floor, loupeAperture.scale))
+					: apertureScale(strip, boxW, { zoom: 1, pinch: 1 }),
+	);
+	const scale = $derived(strip ? (isPhone ? apertureScale(strip, boxW, { zoom: loupeZoom.factor, pinch }) : Math.min(1, openScale * pinch)) : 1);
+	/* Each end of the strip's range goes quiet when reached. */
+	const canOut = $derived(strip !== null && scale > floor + 1e-6);
+	const canIn = $derived(strip !== null && scale < 1 - 1e-6);
 	/* The window's height: held once set; before that, the opening system's own ink at the opening scale (Dann 2026-11-29 20:27). */
 	const windowH = $derived(loupeAperture.height ?? (strip && boxW > 0 ? inkHeight(strip.focus, strip.height, openScale) : 0));
 
@@ -118,6 +137,14 @@
 	};
 	/* Her pinch cannot take the page past its own pixels: the most it may reach is what returns the scale to 1. */
 	const limit = (p: number): number => Math.min(Math.max(1, 1 / Math.max(1e-6, openScale)), Math.max(1, p));
+
+	/* A press of the strip's pair (desktop): the scale ON SCREEN, which is the held scale times her pinch, stepped and held, and her pinch returned to 1. Without that last
+	   clause a press after a tap is dead: the held scale would become the value it already was while the pinch still stood. */
+	function pressZoom(direction: 1 | -1): void {
+		if (!strip) return;
+		loupeAperture.scale = pressedScale(scale, direction, floor);
+		pinch = 1;
+	}
 
 	function onDown(e: PointerEvent): void {
 		down.set(e.pointerId, { x: e.clientX, y: e.clientY });
@@ -250,13 +277,22 @@
 			<p class="unplaced">{t('loupe.printUnplaced', language)}</p>
 		{/if}
 		<!-- The row is drawn on every bar (lane A step 8): the arrows step to the adjacent measure however the Loupe was opened, and the banner's flagged list is what the tag reports. -->
-		<div class="row">
+		<!-- THE NAVIGATION STRIP on the desktop (appliance lane, step 5; Dann 2026-11-30 00:34, "Cheverons flush left, zoom fluch right", "under the aperture"): the two chevrons, `.fill` where it is listed, then the print's own zoom pair. The chevron is the CONTROLS surface's one mark (`viewBox 0 0 10 10`, `points="3,1.5 7,5 3,8.5"`, 1.8 px, round caps, 10 by 10), rotated for left. THE PHONE keeps its two text glyphs and no pair. -->
+		<div class="row" class:desk={!isPhone}>
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<span class="twin" tabindex="-1" bind:this={counter}>{tag}</span>
-			<button type="button" class="step" aria-label={t('loupe.stepPrev', language)} disabled={prev === null} onclick={() => prev !== null && loupePrint.goto(prev)}><span aria-hidden="true">&lsaquo;</span></button>
-			<button type="button" class="step" aria-label={t('loupe.stepNext', language)} disabled={next === null} onclick={() => next !== null && loupePrint.goto(next)}><span aria-hidden="true">&rsaquo;</span></button>
+			<button type="button" class="step" aria-label={t('loupe.stepPrev', language)} disabled={prev === null} onclick={() => prev !== null && loupePrint.goto(prev)}>
+				{#if isPhone}<span aria-hidden="true">&lsaquo;</span>{:else}<svg class="chev back" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3,1.5 7,5 3,8.5" /></svg>{/if}
+			</button>
+			<button type="button" class="step" aria-label={t('loupe.stepNext', language)} disabled={next === null} onclick={() => next !== null && loupePrint.goto(next)}>
+				{#if isPhone}<span aria-hidden="true">&rsaquo;</span>{:else}<svg class="chev" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3,1.5 7,5 3,8.5" /></svg>{/if}
+			</button>
 			{#if canFill}
 				<button type="button" class="fill" onclick={() => bar !== null && poemJoin.fillBar(bar)}>{t('loupe.fillFromPoem', language)}</button>
+			{/if}
+			{#if !isPhone}
+				<button type="button" class="step zoom-first" data-print-zoom="out" aria-label={t('loupe.printZoomOut', language)} disabled={!canOut} onclick={() => pressZoom(-1)}><span aria-hidden="true">{'\u2212'}</span></button>
+				<button type="button" class="step" data-print-zoom="in" aria-label={t('loupe.printZoomIn', language)} disabled={!canIn} onclick={() => pressZoom(1)}><span aria-hidden="true">+</span></button>
 			{/if}
 		</div>
 	</div>
@@ -368,6 +404,24 @@
 
 	.fill {
 		margin-left: auto;
+	}
+
+	/* The desktop's row: `.fill` sits after the chevrons, and the zoom pair takes the free space to its left, so the chevrons are flush left and the zoom flush right. */
+	.row.desk .fill {
+		margin-left: 0;
+	}
+
+	.row.desk .zoom-first {
+		margin-left: auto;
+	}
+
+	.chev {
+		display: block;
+		margin: 0 auto;
+	}
+
+	.chev.back {
+		transform: rotate(180deg);
 	}
 
 	@media (pointer: coarse) {

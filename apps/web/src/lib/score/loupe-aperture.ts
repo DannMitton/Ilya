@@ -8,6 +8,7 @@
  * Pure: numbers in, numbers out. Every length here is a CSS pixel unless it says it is a scan's.
  */
 import type { Placement } from '$lib/omr/kept-bands';
+import { ZOOM_STEP } from '$lib/score/loupe-fit';
 
 /** Where the page's top-left corner stands in the window, in CSS pixels: `x` and `y` are zero or negative once the page is larger than the window. */
 export interface Offset {
@@ -67,4 +68,23 @@ export const HANDLE_KEY_PX = 24;
 /** The window's height after the handle has moved `dy` from where it was taken at `start`, held between the least height and `max` (the page's own drawn height). */
 export function resizedHeight(start: number, dy: number, max: number): number {
 	return Math.round(Math.min(Math.max(APERTURE_MIN_PX, max), Math.max(APERTURE_MIN_PX, start + dy)));
+}
+
+/**
+ * THE STRIP'S ZOOM RANGE, the print's scale as CSS pixels per scan pixel (appliance lane, step 5, `brief-code-loupe-appliance_r4_2026-11-30.md`). It runs from
+ * the scale at which the page's WHOLE WIDTH fits the aperture, up to the scan's own pixels (1). It is the page's range and not the bar's: a bar's own span is
+ * what the print OPENS fitted to, and the singer may go further out than that to find her place on the page (Dann 2026-11-30 00:31, "for navigating that
+ * aperture"). DESK DEFAULT, his to strike. Where the page is already narrower than the aperture the range is the single value 1.
+ */
+export function scaleFloor(pageWidth: number, apertureWidth: number): number {
+	return pageWidth > 0 && apertureWidth > 0 ? Math.min(1, apertureWidth / pageWidth) : 1;
+}
+
+/**
+ * One press of the strip's pair: the scale ON SCREEN (the held scale times her pinch), stepped by `ZOOM_STEP` and held between `floor` and 1. The last press lands on
+ * the end it was going to, so a press that would pass it stops there. The caller holds the result and returns her pinch to 1.
+ */
+export function pressedScale(onScreen: number, direction: 1 | -1, floor: number): number {
+	const next = direction > 0 ? onScreen * ZOOM_STEP : onScreen / ZOOM_STEP;
+	return Math.min(1, Math.max(floor, next));
 }

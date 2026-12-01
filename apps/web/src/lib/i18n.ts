@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,361 keys.
+   This file holds 1,363 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -49,7 +49,7 @@
    intake.        54  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           30  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         7  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
-   loupe.        134  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
+   loupe.        136  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
    lyrics.         3  lib/components/Drawer/IntakeViews.svelte (the receipt line and the tap note of the join of Poem to a scan's Lyrics)
    markup.         2  lib/melody/melody-pages.ts
    meta.          15  lib/components/Drawer/MetadataFields.svelte, lib/components/Paper/TitleHeader.svelte
@@ -751,6 +751,11 @@ const strings: Record<string, Record<Language, string>> = {
 	// « fenêtre » and « imprimé » are not a ratified pair for this control. OPEN CHOICES, his: « fenêtre » or « cadre »; « Redimensionner » or « Ajuster ». « hauteur » is
 	// deliberately avoided: in this file it is the word for PITCH (`loupe.station.pitchTakes`). No glossary file was found in the tree to cite.
 	'loupe.apertureResize':        { en: 'Resize the print window', fr: 'Redimensionner la fenêtre de l’imprimé' },
+	// APPLIANCE LANE step 5, DRAFT FOR DANN (not ratified). English is the desk's (`brief-code-loupe-appliance_r4_2026-11-30.md`). THE FRENCH IS DANN'S AND IS OWED, so these two keys carry the
+	// ENGLISH IN BOTH SLOTS, the treatment `input.transcribe` gives its owed French: `t()` prints `[MISSING: key]` for an absent variant. Nothing here is French, and no French has been drafted.
+	// They name the strip's own zoom pair, which is not the foot pair (`loupe.zoomOut`, `loupe.zoomIn`).
+	'loupe.printZoomOut':          { en: 'Show more of the page', fr: 'Show more of the page' },
+	'loupe.printZoomIn':           { en: 'Show the page closer', fr: 'Show the page closer' },
 	'loupe.printAlt':              { en: 'Bar {bar} as printed in your score', fr: 'La mesure {bar} telle qu’imprimée dans votre partition' },
 	'lyrics.filled.note':          { en: 'Filled from your poem. Your score’s print read “{scan}”.', fr: 'Complété à partir de votre poème. Votre partition portait «\u00a0{scan}\u00a0».' },
 	// THE ONE HEADER, ruled by Dann 2026-08-27: DURATION, PITCH and

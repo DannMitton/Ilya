@@ -3,7 +3,7 @@
  * is written out by hand from the ruling `loupe-hold.ts` cites.
  */
 import { describe, expect, it } from 'vitest';
-import { cleanEdges, followScroll, GrowOnlyWidth, HeldHeight } from './loupe-hold';
+import { cardWidth, cleanEdges, fitRoom, followScroll, GrowOnlyWidth, HeldHeight, heldWindow } from './loupe-hold';
 
 describe('GrowOnlyWidth', () => {
 	it('the first frame on a measure is its own width, not eased', () => {
@@ -115,5 +115,65 @@ describe('cleanEdges', () => {
 
 	it('never asks for a scroll the window cannot reach', () => {
 		expect(cleanEdges(23, 225, [200, 240], [ipa], 8, 30)).toBe(23);
+	});
+});
+
+/* STEP 6 OF THE APPLIANCE LANE. The three expressions moved out of `Loupe.svelte` unchanged. Each expected value is the `0e2d6b35` expression written
+   out literally here, with the numbers the file held (MIN_WIDTH 280, APPLIANCE_WIDTH 920), and not read back from the module. */
+describe('cardWidth', () => {
+	it('on the phone is Math.min(maxWidth, Math.max(280, contentWidth))', () => {
+		for (const [maxWidth, contentWidth] of [[299.25, 100], [299.25, 290], [299.25, 900], [160, 100], [600, 450.5]]) {
+			expect(cardWidth(true, maxWidth, contentWidth)).toBe(Math.min(maxWidth, Math.max(280, contentWidth)));
+		}
+	});
+
+	it('on the desktop is Math.min(maxWidth, 920), whatever the content', () => {
+		for (const [maxWidth, contentWidth] of [[1120, 100], [1120, 800], [1120, 1400], [672, 1400], [920, 5]]) {
+			expect(cardWidth(false, maxWidth, contentWidth)).toBe(Math.min(maxWidth, 920));
+		}
+	});
+
+	it('on the desktop does not move with the content, and on the phone it does', () => {
+		expect(cardWidth(false, 1120, 400)).toBe(cardWidth(false, 1120, 900));
+		expect(cardWidth(true, 600, 400)).not.toBe(cardWidth(true, 600, 500));
+	});
+});
+
+describe('fitRoom', () => {
+	it('answers maxWidth on the phone and Math.min(maxWidth, 920) on the desktop', () => {
+		for (const maxWidth of [160, 299.25, 672, 920, 1120]) {
+			expect(fitRoom(true, maxWidth)).toBe(maxWidth);
+			expect(fitRoom(false, maxWidth)).toBe(Math.min(maxWidth, 920));
+		}
+	});
+});
+
+describe('heldWindow', () => {
+	const at = { measure: 8, maxWidth: 299.25, unitPx: 1.234567, factor: 1.25, fit: 0.8, drawn: 102.17, atFit: 81.73 };
+
+	it('on the phone keys on the measure, the room, the unit and the ZOOM FACTOR, and holds what was drawn', () => {
+		const got = heldWindow({ isPhone: true, ...at });
+		expect(got.key).toBe(`${at.measure}|${at.maxWidth.toFixed(1)}|${at.unitPx.toFixed(3)}|${at.factor.toFixed(3)}`);
+		expect(got.key).toBe('8|299.3|1.235|1.250');
+		expect(got.height).toBe(at.drawn);
+	});
+
+	it('on the desktop keys on the song\'s fit, ending |fit and its three decimals, and holds the height at the fit', () => {
+		const got = heldWindow({ isPhone: false, ...at });
+		expect(got.key).toBe(`${at.measure}|${at.maxWidth.toFixed(1)}|${at.unitPx.toFixed(3)}|fit${at.fit.toFixed(3)}`);
+		expect(got.key).toBe('8|299.3|1.235|fit0.800');
+		expect(got.height).toBe(at.atFit);
+	});
+
+	it('on the desktop the key moves with the fit and not with the zoom', () => {
+		const a = heldWindow({ isPhone: false, ...at });
+		expect(heldWindow({ isPhone: false, ...at, factor: 1.5625, drawn: 130 }).key).toBe(a.key);
+		expect(heldWindow({ isPhone: false, ...at, fit: 0.64 }).key).not.toBe(a.key);
+	});
+
+	it('on the phone the key moves with the zoom, which is the base behaviour kept', () => {
+		const a = heldWindow({ isPhone: true, ...at });
+		expect(heldWindow({ isPhone: true, ...at, factor: 1.5625 }).key).not.toBe(a.key);
+		expect(heldWindow({ isPhone: true, ...at, fit: 0.64 }).key).toBe(a.key);
 	});
 });
