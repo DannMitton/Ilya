@@ -265,3 +265,32 @@ test.describe('step 3 under a coarse pointer at 768 x 1024', () => {
 		expect(open, 'the drag did not dismiss the Loupe').toBe(1);
 	});
 });
+
+test.describe('step 4: the aperture follows the card, which no longer moves', () => {
+	test.setTimeout(240_000);
+	test('across the sweep the aperture\'s width and height are one value each, and both hold across three presses of the foot pair (the strip\'s pair is step 5)', async ({ page }) => {
+		await page.setViewportSize({ width: 1680, height: 1152 });
+		await raise(page);
+		await page.waitForTimeout(4_000);
+		const rows = await sweep(page, FROM, TO);
+		const widths = one(rows.map((r) => r.aperture.w), 2);
+		const heights = one(rows.map((r) => r.aperture.h), 2);
+		await stepTo(page, FROM);
+		const held: Awaited<ReturnType<typeof read>>[] = [await read(page)];
+		for (let i = 0; i < 3; i++) {
+			await press(page, 'Zoom in');
+			held.push(await read(page));
+		}
+		for (let i = 0; i < 6; i++) {
+			await press(page, 'Zoom out');
+			held.push(await read(page));
+		}
+		const pressW = one(held.map((r) => r.aperture.w), 2);
+		const pressH = one(held.map((r) => r.aperture.h), 2);
+		record('step4', { sweep: { bars: rows.length, widths, heights }, presses: { reads: held.length, widths: pressW, heights: pressH } });
+		expect(widths, 'aperture width across the sweep').toHaveLength(1);
+		expect(heights, 'aperture height across the sweep').toHaveLength(1);
+		expect(pressW, 'aperture width across presses').toHaveLength(1);
+		expect(pressH, 'aperture height across presses').toHaveLength(1);
+	});
+});
