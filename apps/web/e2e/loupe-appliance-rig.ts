@@ -93,7 +93,8 @@ export interface Reading {
 	bar: number;
 	card: { x: number; y: number; w: number; h: number };
 	win: { h: number; clientW: number; scrollW: number; clientH: number; scrollH: number; overflowY: string; touchAction: string };
-	aperture: { w: number; h: number };
+	/** `w` and `h` are the aperture's border box; `clientW` is its inner width, which is the width the print's scale reads (`LoupePrintStrip.svelte`, `bind:clientWidth`). */
+	aperture: { w: number; h: number; clientW: number };
 	/** The top edge of the first button of the row under the aperture. */
 	stepTop: number;
 	/** The drawn width of the print, CSS pixels. */
@@ -118,7 +119,7 @@ export async function read(page: Page): Promise<Reading> {
 			bar: Number(tag),
 			card: { x: card.x, y: card.y, w: card.width, h: card.height },
 			win: { h: win.getBoundingClientRect().height, clientW: win.clientWidth, scrollW: win.scrollWidth, clientH: win.clientHeight, scrollH: win.scrollHeight, overflowY: cs.overflowY, touchAction: cs.touchAction },
-			aperture: { w: ap.width, h: ap.height },
+			aperture: { w: ap.width, h: ap.height, clientW: q<HTMLElement>('.print .strip').clientWidth },
 			stepTop: step.top,
 			imgW: img.width,
 			stripW,

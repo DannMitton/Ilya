@@ -71,17 +71,24 @@ test.describe('the appliance lane leaves the phone as it was', () => {
 		expect(r.touchAction).toBe('pan-x');
 	});
 
-	test('a press of the foot plus changes the print\'s drawn width, the engraving window\'s height, and the card\'s width', async ({ page }) => {
+	/* THE PHONE SEQUENCE (step 6 of the appliance lane): foot minus, minus, then plus four times. On this rig the print opens at the scan's own pixels (3598) and the card at the phone's
+	   cap, so a plus first has nowhere to go, then the zoom climbs back through 1 and past it. The expected figures are what the `0e2d6b35` source gives, read from the lane report. */
+	test('foot minus, minus, then plus four times: the print, the window and the card follow the Loupe\'s zoom as before, and the card stays at the phone\'s cap', async ({ page }) => {
 		await raise(page);
-		/* The rig's print opens at the scan's own pixels and its card at the phone's cap, so a plus has nowhere to go on either; a MINUS is the press that shows what the foot pair drives. */
-		const a = await reading(page);
-		await page.getByRole('button', { name: 'Zoom out', exact: true }).tap();
-		await page.waitForTimeout(900);
-		const b = await reading(page);
-		record('phone.footMinus', { before: a, after: b });
-		expect(b.imgW, 'the print\'s drawn width').not.toBeCloseTo(a.imgW, 0);
-		expect(b.winH, 'the engraving window\'s height').not.toBeCloseTo(a.winH, 0);
-		/* The card's width is RECORDED, not asserted: on this rig the phone's strip is wider than the card's cap at both zooms, so the width does not move here. The brief's claim is "as it does at d7f174b9", so the same test is run on that source and the figures compared in the report. */
+		const seen = [await reading(page)];
+		for (const name of ['Zoom out', 'Zoom out', 'Zoom in', 'Zoom in', 'Zoom in', 'Zoom in']) {
+			await page.getByRole('button', { name, exact: true }).tap();
+			await page.waitForTimeout(900);
+			seen.push(await reading(page));
+		}
+		record('phone.sequence', seen);
+		const imgW = [3598, 2878.39, 2302.72, 2878.39, 3598, 3598, 3598];
+		const winH = [102.17, 81.73, 65.39, 81.73, 102.17, 127.72, 159.64];
+		seen.forEach((r, i) => {
+			expect(r.imgW, `the print's drawn width at reading ${i}`).toBeCloseTo(imgW[i], 0);
+			expect(r.winH, `the engraving window's height at reading ${i}`).toBeCloseTo(winH[i], 0);
+			expect(r.cardW, `the card's width at reading ${i}`).toBeCloseTo(299.25, 1);
+		});
 	});
 
 	test('the dismiss swipe still closes the Loupe', async ({ page }) => {

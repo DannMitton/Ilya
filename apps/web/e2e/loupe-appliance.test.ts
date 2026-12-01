@@ -43,6 +43,7 @@ test.describe('step 1: the card takes one width on the desktop', () => {
 			const scrolls = rows.filter((r) => r.win.scrollW > r.win.clientW + 1).length;
 			record(`step1.${vp.name}`, { bars: rows.length, widths, heights, tops, lefts, scrollsSideways: `${scrolls} of ${rows.length}`, rows: rows.map((r) => ({ bar: r.bar, w: r.card.w, h: r.card.h, x: r.card.x, y: r.card.y, stepTop: r.stepTop, winH: r.win.h, scrollW: r.win.scrollW, clientW: r.win.clientW })) });
 			expect(widths, 'card widths across the sweep').toHaveLength(1);
+			expect(heights, 'card heights across the sweep').toHaveLength(1);
 			expect(tops, 'the top edge of the step buttons across the sweep').toHaveLength(1);
 		});
 	}
@@ -144,17 +145,31 @@ test.describe('step 3: zoom moves the contents and nothing else', () => {
 		expect(after.card.h).toBeCloseTo(before.card.h, 1);
 	});
 
-	test('on a fresh load, open one bar, wait for the fit, step once: the window height at the second bar equals the first', async ({ page }) => {
-		await page.setViewportSize({ width: 1680, height: 1152 });
+	/* AT 800 x 800 so that the song's fit is below 1 (the room is narrower than the widest strip), which is the case the brief's mechanism is for. At 1680 x 1152 the fit is 1
+	   on this fixture and this test could not fail. The window changes ONCE after open, when the fit settles; the next bar equals that; a foot press does not move it. */
+	test('on a fresh load at 800 x 800 the window height changes once when the fit settles, the next bar equals it, and a zoom press does not change it', async ({ page }) => {
+		await page.setViewportSize({ width: 800, height: 800 });
 		await raiseFresh(page);
-		await page.waitForTimeout(5_000);
-		const first = await read(page);
+		const atOpen = (await read(page)).win.h;
+		let settled = atOpen;
+		const t0 = Date.now();
+		while (Math.abs(settled - atOpen) < 0.5 && Date.now() - t0 < 10_000) {
+			await page.waitForTimeout(250);
+			settled = (await read(page)).win.h;
+		}
+		const settledAfterMs = Date.now() - t0;
+		await page.waitForTimeout(1_500);
+		const stable = (await read(page)).win.h;
 		await page.getByRole('button', { name: 'Next bar', exact: true }).click();
 		await page.waitForTimeout(900);
 		const second = await read(page);
-		record('step3.fresh', { first: { bar: first.bar, winH: first.win.h, cardH: first.card.h }, second: { bar: second.bar, winH: second.win.h, cardH: second.card.h } });
-		expect(second.bar).toBe(first.bar + 1);
-		expect(second.win.h).toBeCloseTo(first.win.h, 1);
+		await press(page, 'Zoom in');
+		const pressed = await read(page);
+		record('step3.fresh800', { atOpen, settled, settledAfterMs, stable, nextBar: { bar: second.bar, winH: second.win.h }, afterFootPlus: pressed.win.h });
+		expect(Math.abs(settled - atOpen), 'the window changed once after open').toBeGreaterThan(0.5);
+		expect(stable, 'and stayed where it settled').toBeCloseTo(settled, 1);
+		expect(second.win.h, 'the next bar equals it').toBeCloseTo(settled, 1);
+		expect(pressed.win.h, 'a zoom press does not change it').toBeCloseTo(settled, 1);
 	});
 
 	test('at full zoom in the lowest ink is brought into view by a wheel; at zoom 0 nothing is clipped on any bar', async ({ page }) => {
@@ -268,7 +283,7 @@ test.describe('step 3 under a coarse pointer at 768 x 1024', () => {
 
 test.describe('step 4: the aperture follows the card, which no longer moves', () => {
 	test.setTimeout(240_000);
-	test('across the sweep the aperture\'s width and height are one value each, and both hold across three presses of the foot pair (the strip\'s pair is step 5)', async ({ page }) => {
+	test('across the sweep the aperture\'s width and height are one value each, and both hold across presses of the foot pair and of the strip\'s pair', async ({ page }) => {
 		await page.setViewportSize({ width: 1680, height: 1152 });
 		await raise(page);
 		await page.waitForTimeout(4_000);
@@ -283,6 +298,12 @@ test.describe('step 4: the aperture follows the card, which no longer moves', ()
 		}
 		for (let i = 0; i < 6; i++) {
 			await press(page, 'Zoom out');
+			held.push(await read(page));
+		}
+		/* The strip's own pair: three presses of the minus. */
+		for (let i = 0; i < 3; i++) {
+			await stripBtn(page, MINUS).click();
+			await page.waitForTimeout(300);
 			held.push(await read(page));
 		}
 		const pressW = one(held.map((r) => r.aperture.w), 2);
@@ -303,11 +324,11 @@ const PLUS = 'Show the page closer';
 const scaleOf = (r: Reading): number => r.imgW / PAGE_W;
 const stripBtn = (page: import('@playwright/test').Page, name: string) => page.getByRole('button', { name, exact: true });
 
-/** What `apertureScale` answers for a bar at zoom 1 and no pinch: the span fitted to the aperture, never under the floor, never over 1 (`loupe-print.svelte.ts`). */
-const fitted = (bar: number, apertureW: number): number => {
+/** What `apertureScale` answers for a bar at zoom 1 and no pinch: the span fitted to the aperture's CLIENT width (what `bind:clientWidth` gives it), never under the floor, never over 1 (`loupe-print.svelte.ts`). */
+const fitted = (bar: number, apertureClientW: number): number => {
 	const span = (SPAN_OF[bar] ?? NaN) * PAGE_W;
 	const floor = 18 / (1.59 * SPACE * PAGE_H);
-	return Math.min(1, Math.max(Math.min(1, apertureW / span), floor));
+	return Math.min(1, Math.max(Math.min(1, apertureClientW / span), floor));
 };
 
 test.describe('step 5: the navigation strip on the desktop', () => {
@@ -367,6 +388,7 @@ test.describe('step 5: the navigation strip on the desktop', () => {
 			plusPresses++;
 			await page.waitForTimeout(300);
 		}
+		expect(plusPresses, 'two minus presses were made, so two plus presses return the print to 1').toBe(2);
 		const back = await read(page);
 		out.plus = { presses: plusPresses, imgW: back.imgW, scale: scaleOf(back), quiet: await stripBtn(page, PLUS).isDisabled() };
 		record('step5.minusPlus', out);
@@ -416,8 +438,8 @@ test.describe('step 5: the navigation strip on the desktop', () => {
 			steps.push(scaleOf(await read(page)));
 		}
 		const end = await read(page);
-		/* The scale reads the aperture's `clientWidth`, which is its box less its 1 px border on each side. */
-		const inner = end.aperture.w - 2;
+		/* The scale reads the aperture's `clientWidth` (`bind:clientWidth`), read here from the DOM and not derived from the box. */
+		const inner = end.aperture.clientW;
 		record('step5.range', { steps, endScale: scaleOf(end), apertureBoxW: end.aperture.w, apertureClientW: inner, wholePageFit: inner / PAGE_W, minusQuiet: await stripBtn(page, MINUS).isDisabled() });
 		expect(await stripBtn(page, MINUS).isDisabled()).toBe(true);
 		expect(scaleOf(end)).toBeCloseTo(inner / PAGE_W, 3);
@@ -436,11 +458,11 @@ test.describe('step 5 where the fit differs by bar (768 x 1024, coarse pointer, 
 		for (const bar of [FROM, MID_BAR, WIDEST_BAR, NARROWEST_BAR, 10]) {
 			await stepTo(page, bar);
 			const r = await read(page);
-			rows.push({ bar, scale: scaleOf(r), expected: SPAN_OF[bar] ? fitted(bar, r.aperture.w) : null, apertureW: r.aperture.w });
+			rows.push({ bar, scale: scaleOf(r), expected: SPAN_OF[bar] ? fitted(bar, r.aperture.clientW) : null, apertureW: r.aperture.clientW });
 		}
 		const boxes = await page.evaluate(() => [...document.querySelectorAll('.print .row > button')].map((b) => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)]));
 		record('step5.opensFitted', { rows, boxes });
-		for (const r of rows) if (r.expected !== null) expect(r.scale, `bar ${r.bar} opens fitted`).toBeCloseTo(r.expected, 2);
+		for (const r of rows) if (r.expected !== null) expect(r.scale, `bar ${r.bar} opens fitted`).toBeCloseTo(r.expected, 3);
 		expect(rows.find((r) => r.bar === WIDEST_BAR)!.scale, 'the widest bar is fitted below 1 here').toBeLessThan(0.99);
 		expect(boxes).toEqual([[44, 44], [44, 44], [44, 44], [44, 44]]);
 	});
