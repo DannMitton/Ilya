@@ -44,6 +44,7 @@ import type { ReadUnderlay, UnderlayPage } from './underlay-page';
 import { applyUnderlay } from './underlay-song';
 import { markUnreadBars, type BarRange } from './unread-bars';
 import { markExtenders } from './extend-convention';
+import { markCarriedWords, type SongCarried } from './carried-words';
 import type { KeptSystem } from './kept-bands';
 import { choosePathFor, type GpuLike, type PathChoice, type PreferredBackend } from './path-choice';
 
@@ -403,6 +404,7 @@ export function makeReader(deps: ReaderDeps): Reader {
 		// The words under the voice staff, written into each page's MusicXML (the notes' text rides through the join) on every system that has a Russian row; the bars of the others ride in the joined file (`unread-bars.ts`).
 		let pages = song.map((p) => p.xml);
 		let unreadBars: BarRange[] = [];
+		let carried: SongCarried | undefined;
 		let bands: KeptSystem[] | undefined;
 		if (deps.underlay) {
 			const applied = applyUnderlay(pages, await Promise.all(song.map((p) => p.underlay)), song.map((p) => p.scanPage));
@@ -410,6 +412,7 @@ export function makeReader(deps: ReaderDeps): Reader {
 			console.info(`[omr] underlay: ${applied.line}`);
 			pages = applied.xmls;
 			unreadBars = applied.unreadBars;
+			carried = applied.carried;
 		}
 		let musicXml: string;
 		try {
@@ -421,6 +424,9 @@ export function makeReader(deps: ReaderDeps): Reader {
 				for (const line of joined.metreLog) console.info(`[omr] metre: ${line}`);
 			} else musicXml = joinPages(pages);
 			musicXml = markExtenders(markUnreadBars(musicXml, unreadBars)); // the extender line rides with the reading (`extend-convention.ts`)
+			const marked = markCarriedWords(musicXml, carried); // and so do the words no note took (`carried-words.ts`)
+			musicXml = marked.xml;
+			if (marked.line) console.info(`[omr] underlay: ${marked.line}`);
 		} catch (err) {
 			return { ok: false, error: 'join_failed', log: message(err) };
 		}

@@ -40,7 +40,7 @@ import type { Look } from './underlay-looks';
 import { barExtents, rowsFoot, bandFractions, type BandFractions, type BarExtent } from './kept-bands';
 import { markExtenderNotes, NO_EXTENDERS, type ExtenderArm, type ExtenderCounts } from './underlay-extender';
 import { cutUnits, noVowelBoxes, type CutCounts, type VowelBoxCounts } from './underlay-units';
-import { sewWords, type Word } from './underlay-words';
+import { sewWordsAndLeftOut, type LeftOutWord, type Word } from './underlay-words';
 
 /** A word box the reader returned for a framed row, in the framed row's pixels. */
 export interface WordBox {
@@ -194,6 +194,11 @@ export interface UnderlayPage {
 	systems: SystemWords[];
 	/** The words seated on this page's notes, by the notes' ordinals in this page's MusicXML. */
 	words: Word[];
+	/**
+	 * The words the page's tokens made that no note took and `sewWords` left out, each with the number of this page's words that stand before it
+	 * (lane 1, `carried-words.ts`). Absent where there are none, so the record of a page with none is as it was.
+	 */
+	carried?: LeftOutWord[];
 	stats: UnderlayStats;
 	/** Milliseconds: the worker's preparation, the reader, and the assembly; `look`, where a second look was made, its Worker, reader, and seating together (not in `seat`). */
 	ms: { prepare: number; read: number; seat: number; look?: number };
@@ -420,11 +425,11 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			...(footOf !== null ? { foot: footOf } : {}),
 		});
 	});
-	const words = sewWords(seats);
+	const { words, leftOut } = sewWordsAndLeftOut(seats);
 	// Step 6's check on the page's sewn words, as written, now over EVERY sung note of the seated systems (N.135 step 5):
 	// a note with no syllable that is not a continuation is `no-syllable`. Counted, never repaired.
 	const textOf = new Map<number, string>();
 	for (const w of words) for (const y of w.syllables) if (!textOf.has(y.note)) textOf.set(y.note, y.text);
 	stats.counted.breaches = vowelsPerNote(sung.map((n) => ({ id: n.id, text: textOf.get(n.id) ?? null, continuation: n.continuation })));
-	return { systems, words, stats };
+	return { systems, words, ...(leftOut.length > 0 ? { carried: leftOut } : {}), stats };
 }

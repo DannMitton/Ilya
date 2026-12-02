@@ -38,6 +38,17 @@ export interface Word {
 	syllables: Syllable[];
 }
 
+/**
+ * A word the walk left out: its letters, thrown away until lane 1 (`carried-words.ts`). `at` is the number of words the page
+ * had opened before it (the open word counts: it stands before). `far` is true where every token of it was left out as FAR
+ * (`Seat.far`), false where any was a surplus token or took no note for want of a free one.
+ */
+export interface LeftOutWord {
+	text: string;
+	at: number;
+	far: boolean;
+}
+
 const HYPHEN_AT_START = /^[-–—‐‑]/u;
 const HYPHEN_AT_END = /[-–—‐‑]$/u;
 const HYPHENS_AT_ENDS = /^[-–—‐‑]+|[-–—‐‑]+$/gu;
@@ -90,13 +101,25 @@ function oneToANote(seats: Seat[]): Seat[] {
  * left out: stage 2b counts those. It is never merged into a neighbouring word.
  */
 export function sewWords(seats: Seat[]): Word[] {
+	return sewWordsAndLeftOut(seats).words;
+}
+
+/**
+ * `sewWords`, and the tokens it leaves out of every word, which is the one place that knows them (lane 1, step 1). Exactly the
+ * syllable tokens no word takes, and no other: a token no branch of the `note === null` arm takes (a whole unseated word); a held
+ * run that ends on an unseated token; and a token still held when the walk ends. A token the fold takes (joined into the open word,
+ * through `pending` or directly) is NOT left out: its letters are already in a `<lyric>`. The tokens of one printed word that are
+ * all left out come back as one word, joined as the print's hyphens join them, with the hyphens at the ends of each token off.
+ */
+export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: LeftOutWord[] } {
 	const words: Word[] = [];
+	const leftOut: LeftOutWord[] = [];
 	let open: Syllable[] | null = null;
 	let glue = false;
 	// Unseated text inside the open word, waiting for the next syllable of it.
 	let pending = '';
 	// An unseated token that began a word of its own: its text, and whether a hyphen carries it on.
-	let held: { text: string; goes: boolean } | null = null;
+	let held: { text: string; goes: boolean; at: number; far: boolean } | null = null;
 	const flush = () => {
 		if (open && pending) open[open.length - 1].text += pending;
 		pending = '';
@@ -120,7 +143,11 @@ export function sewWords(seats: Seat[]): Word[] {
 			if (held) {
 				held.text += text;
 				held.goes = endsHyphen;
-				if (!endsHyphen) held = null;
+				held.far = held.far && seat.far === true;
+				if (!endsHyphen) {
+					leftOut.push({ text: held.text, at: held.at, far: held.far });
+					held = null;
+				}
 			} else if (continues && open) {
 				if (endsHyphen) pending += text;
 				else {
@@ -130,9 +157,9 @@ export function sewWords(seats: Seat[]): Word[] {
 				}
 			} else if (endsHyphen) {
 				flush();
-				held = { text, goes: true };
+				held = { text, goes: true, at: words.length, far: seat.far === true };
 				glue = false;
-			}
+			} else leftOut.push({ text, at: words.length, far: seat.far === true });
 			continue;
 		}
 		const syllable: Syllable = { note: seat.note, text: pending + text, syllabic: 'single', sustained: false };
@@ -152,13 +179,15 @@ export function sewWords(seats: Seat[]): Word[] {
 		glue = endsHyphen;
 	}
 	flush();
+	// A token still held when the walk ends was carried by neither `flush` nor a syllable.
+	if (held) leftOut.push({ text: held.text, at: held.at, far: held.far });
 	for (const word of words) {
 		const n = word.syllables.length;
 		word.syllables.forEach((s, i) => {
 			s.syllabic = n === 1 ? 'single' : i === 0 ? 'begin' : i === n - 1 ? 'end' : 'middle';
 		});
 	}
-	return words;
+	return { words, leftOut };
 }
 
 const PART = /<part(?=[\s>])[^>]*>/;

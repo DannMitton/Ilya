@@ -48,6 +48,8 @@ import { foldVowelessSyllables } from './vowelless-fold';
 import { countUnderlay, type UnderlayCount } from './underlay-count';
 import { decodeBars, encodeBars, mergeRanges, readUnreadBars, type BarRange } from '$lib/omr/unread-bars';
 import { extenderMelismaIds } from '$lib/omr/extend-convention';
+import { isCarriable, readCarriedField } from '$lib/omr/carried-words';
+import { cleanForAlignment, type CarriedWord, type ScoreWithUnseatedWords } from '$lib/score/vowel-resolver';
 
 // ── Provenance (drives the fidelity surface, Round 9 Item 1) ─────
 
@@ -168,6 +170,22 @@ function withExtenders(result: ParseResult, text: string): ParseResult {
 	if (found.ids.length === 0 && found.unaligned === 0) return result;
 	const message = `A printed extender sustains ${found.ids.length} note(s)${found.unaligned ? `; ${found.unaligned} bar(s) holding one could not be lined up with the notes and mark nothing` : ''}.`;
 	return { ...result, warnings: [...result.warnings, { code: 'extender-notes', message, eventIds: found.ids }] };
+}
+
+/**
+ * The parse with the words the reader left out, if the MusicXML says so (`omr/carried-words.ts`): they ride ON the score as
+ * `unseatedWords`, a property the package type does not declare, and `collectScoreWords` reads them for verse 1. The third reader
+ * at this seam, beside `withUnreadBars` and `withExtenders`. A file with no field comes back BY REFERENCE.
+ */
+function withUnseatedWords(result: ParseResult, text: string): ParseResult {
+	const field = readCarriedField(text);
+	// A word that is not Cyrillic letters with at most trailing punctuation stays in the field and out of the score's words (`isCarriable`).
+	const brought = field.filter((c) => isCarriable(c.text));
+	if (brought.length < field.length) console.warn(`${field.length - brought.length} left-out word${field.length - brought.length === 1 ? '' : 's'} kept in the file's field and not brought into the text (not Cyrillic letters)`);
+	const carried: CarriedWord[] = brought.map((c) => ({ at: c.at, word: { raw: c.text, clean: cleanForAlignment(c.text), slots: [], cells: [] } }));
+	if (carried.length === 0) return result;
+	const score: ScoreWithUnseatedWords = { ...result.score, unseatedWords: carried };
+	return { ...result, score };
 }
 
 export interface IngestedScore {
@@ -325,7 +343,7 @@ async function parseMusicXmlText(
 	provenance: IngestProvenance
 ): Promise<IngestOutcome> {
 	return toOutcome(
-		withExtenders(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text),
+		withUnseatedWords(withExtenders(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text), text),
 		fileName,
 		provenance
 	);

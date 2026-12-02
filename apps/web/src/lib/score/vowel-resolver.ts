@@ -155,6 +155,25 @@ export interface ScoreWord {
 	cells: Array<{ eventId: string; text: string }>;
 }
 
+/**
+ * A word the reader found on the print and left unseated, brought back to her text (lane 1, `brief-code-the-words-the-reader-threw-away_r2`).
+ * `word` is `{ raw, clean, slots: [], cells: [] }`: its letters are in `raw` and `clean` and in NO cell and NO slot, so it seats nothing
+ * (a cell with no note would pass `score-seat.ts` and be written under the key `undefined`). `at` is the number of the reading's own words
+ * that stand before it, over the whole song: a count, never a note, an event id, or a bar, because `withVowelPerNote` deals syllables onto
+ * later notes after the ingestion seam reads the field.
+ */
+export interface CarriedWord {
+	at: number;
+	word: ScoreWord & { slots: []; cells: [] };
+}
+
+/**
+ * The score as the ingestion seam may hand it on: the package's `ParsedScore` plus the words the reader left out. Declared here, app-side,
+ * because `packages/score-parser/src/types.ts` is at its 1,000-line limit. It survives every function that derives a score by spread, the
+ * way `dictionMarks` does (`types.ts`, of `dictionMarks`: "which spread the score and so keep this field").
+ */
+export type ScoreWithUnseatedWords = ParsedScore & { unseatedWords?: readonly CarriedWord[] };
+
 // QUEUE row 25: ѣ, і, and ѵ are vowels too, so a score printed in the old spelling («гѣ», «мір») counts the syllables the modern word has.
 export const CYRILLIC_VOWEL = /[аеёиоуыэюяѣіѵ]/iu;
 
@@ -309,7 +328,32 @@ export function collectScoreWords(parsed: ParsedScore, verseNumber: number): Sco
 		}
 	}
 	close(); // an unterminated final word still counts
-	return words;
+	// The words the reader left out, for verse 1 alone (the print's one verse); each stands after the `at` words of the reading before it.
+	const carried = verseNumber === 1 ? (parsed as ScoreWithUnseatedWords).unseatedWords : undefined;
+	return carried && carried.length > 0 ? withCarried(words, carried) : words;
+}
+
+const NBSP = '\u00a0';
+
+/**
+ * The reading's words with the carried words among them. A carried word's `at` is the number of words that stand before it, where each
+ * no-break space in a word's `raw` counts as one more word. Both folds write that space, and `at` already holds the reader's: the
+ * reader's fold (`underlay-clitics.ts`) is weighted into `at` by `applyUnderlay` (`underlay-song.ts`), and the arrival seam's fold
+ * («ты в мир» is two words, `vowelless-fold.ts`) happens after the text is written, so it is counted here and nowhere else.
+ * A carried word past the last word goes last.
+ */
+function withCarried(words: ScoreWord[], carried: readonly CarriedWord[]): ScoreWord[] {
+	const placed = [...carried].sort((a, b) => a.at - b.at);
+	const out: ScoreWord[] = [];
+	let before = 0;
+	let k = 0;
+	for (const w of words) {
+		while (k < placed.length && placed[k].at <= before) out.push(placed[k++].word);
+		out.push(w);
+		before += 1 + (w.raw.split(NBSP).length - 1);
+	}
+	while (k < placed.length) out.push(placed[k++].word);
+	return out;
 }
 
 /**
