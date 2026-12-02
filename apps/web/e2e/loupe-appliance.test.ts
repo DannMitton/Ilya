@@ -318,8 +318,8 @@ test.describe('step 4: the aperture follows the card, which no longer moves', ()
 
 
 /* ── STEP 5, the navigation strip ──────────────────────────────────────────────────────────────────────────────────────────────────────── */
-const MINUS = 'Show more of the page';
-const PLUS = 'Show the page closer';
+const MINUS = 'Show more of the print';
+const PLUS = 'Show the print closer';
 /** The print's scale, CSS pixels per scan pixel, as drawn. */
 const scaleOf = (r: Reading): number => r.imgW / PAGE_W;
 const stripBtn = (page: import('@playwright/test').Page, name: string) => page.getByRole('button', { name, exact: true });

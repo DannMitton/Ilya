@@ -932,6 +932,26 @@ languages from start to finish."*
 `SEQUENCE.md` dependency 6 still holds, N.130 inside the release and N.131 outside it, and
 Dann has not moved that. **It raises the weight of a parity failure, not the schedule.**
 
+**SAID AGAIN 2026-12-01 18:28, AND IT ADDS THE REASON. His words, transcribed as written:**
+*"Ilya must work in French and English equally well. In Canada, French citizens have the
+right to service in their preferred official lanaguage. I would like to align Ilya with
+this. French is not a second thought. It deserves our respect and our efforts to achieve
+parity with Ilya's English content."* With 2026-09-22 above and his ask of 2026-11-25
+(`OPEN.md`, "Can you make sure our audit catches these disparities and remedies them?"),
+this is the third saying, so it stands as a rule under `CONTRACT.md` section 1 item 6.
+
+**Occasion, and it is the desk's own framing that drew it.** The desk measured the French
+gap with one instrument, the French slot repeating the English word for word, found three
+entries in `i18n.ts` (`input.transcribe:289`, `loupe.printZoomOut:757`,
+`loupe.printZoomIn:758`), and reported that as the state of the French. **That instrument
+measures the floor, not parity.** It cannot see French that is grammatical and wrong in
+register, a desk proposal he never ratified (`group.scoreMarkup:163` « VOIX »), an English
+string that moved while its French stayed (`OWED.md`, `fit.heading`), prose outside the
+string table (`LearnContent.svelte` 4,097 lines, `GuideContent.svelte` 669 lines), OQLF
+typography, or the 〈е〉 case of 2026-11-25 where the French carried an example the English
+had lost. **Parity is measured against the English content, not against the presence of a
+French string.** Transcribed by the desk under section 1 item 6; his to strike or reword.
+
 ---
 
 ### Transposition moves every note by the same interval. Ruled by Dann 2026-09-28 21:35

@@ -5495,3 +5495,72 @@ him again, and no desk builds a case out of it. Recorded by the desk under `CONT
 **What they rest on, measured on his Mac during the walk:** the aperture's width ran 584.8, 393.9 and 315.8 px across m. 8, 9 and 10 at one zoom, because the panel sizes itself to the engraved measure and the aperture is the panel less a constant 38.2 px; and one zoom press moved the panel, the aperture and the print together.
 
 **Built by lane 92 on the desktop only**, to `brief-code-loupe-appliance_r4_2026-11-30.md`. **So ruling 2 is delivered on the desktop alone by that lane**: on the phone the foot zoom still changes the card's width and the aperture's with it. The phone's size, exits, gestures, and strip are one row and are owed.
+
+## THE PRINT ZOOM PAIR, RATIFIED EN AND FR. Dann 2026-12-01 18:47
+
+**His words, transcribed as written:** *"Yes I ratify your recommnendations"*, on the desk's recommendation of 18:46.
+
+**Built, `apps/web/src/lib/i18n.ts:757-758`:**
+
+- `loupe.printZoomOut`: EN "Show more of the print", FR « Éloigner l’imprimé »
+- `loupe.printZoomIn`: EN "Show the print closer", FR « Rapprocher l’imprimé »
+
+**The English changed as well, and that half is his ruling of 2026-11-30 20:45 applied rather than a new choice** (the singer's scan is "the print" and « l’imprimé »; "the page" names Ilya's own document alone). Both strings had called the scan the page. DESK DEFAULT, not put to him.
+
+**The pin moved with the text, as `CONTRACT.md` section 1 item 11a requires:** `apps/web/e2e/loupe-appliance.test.ts:321-322`, `MINUS` and `PLUS`. That is a Playwright constant, and Playwright stays in CI rather than the ship's eight gates (Dann 2026-09-26 23:47), so the ship would not have caught it. A grep of `apps` and `packages` shows nothing else holds the old English. `i18n.ts` is the ratchet-exempt file, so the size gate is untouched.
+
+**Coined and adopted, as section 7 requires:** « Éloigner » and « Rapprocher » are the desk's, coined for this pair, with no glossary source. « l’imprimé » is adopted, from his ruling of 2026-11-30 and already live at `:744` and `:753`. Both are infinitives naming an action and neither agrees with anything, so the agreement check is empty. Neither carries a colon, a semicolon, a question mark, an exclamation mark or guillemets, so OQLF spacing does not bite.
+
+**What the desk told him after he ratified, and it stands unless he reverses it.** The desk of 2026-11-30 had already drafted « Élargir la vue de l’imprimé » and « Rapprocher la vue de l’imprimé » (`../sessions/french-loupe-strings_r1_2026-11-30.md`, entries 6 and 7) and had deliberately avoided echoing `loupe.zoomOut` « Réduire le zoom » and `loupe.zoomIn` « Agrandir le zoom », because a singer meets both pairs in one Loupe. **The desk recommended the echo without having read that document**, and surfaced the conflict in the same message as the edit. The desk's reading, his to overrule: the two pairs are told apart by their noun, « le zoom » against « l’imprimé », and these two strings are `aria-label`s nobody sees, so a two-word spoken label beats a five-word one.
+
+**STILL OPEN IN THAT SAME DOCUMENT, and they are his:** `loupe.apertureResize`, where « fenêtre » or « cadre » and « Redimensionner » or « Ajuster » are unruled; and whether `loupe.checkPrev` and `loupe.checkNext` retire, which he ratified with their French on 2026-11-04 and which the app uses nowhere.
+
+## THE ENGRAVING'S ZOOM RETIRES. Ruled by Dann 2026-12-01 18:54
+
+**His words, transcribed as written:** *"The Loupe only engraves one measure at a time, with proper Gould-style spacing. The engraving doesn't require a zoom control. So we can get rid of it if it is causing a problem. It serves no real purpose now that the design has evolved."*
+
+**His condition, and it is met, measured 2026-12-01 18:5x.** (a) Two control pairs of identical appearance sit in one Loupe, one for the engraving and one for the print, and telling them apart was the open question the 2026-11-30 French drafts could not settle (`../sessions/french-loupe-strings_r1_2026-11-30.md`, entries 6 and 7). (b) `apps/web/src/lib/score/Loupe.svelte` stands at 2,992 lines against a ceiling of 2,992, zero spare, and row E's change goes in that file; the retirement frees the room row E needs. (c) The file itself states that the zoom **ignores the legibility floor** because "it is the singer's choice" (`loupe-fit.ts:39-41`), so its one distinct power is to take the engraving below the size Ilya judged legible.
+
+**WHAT RETIRES AND WHAT STAYS. The song's FIT stays; the singer's multiplier goes.** `loupe-fit.ts` still sets one notation size per song so the song's ordinary measures fit without scrolling, and a dense measure, wider than `DENSE_OVER_MEDIAN` (1.6) times the song's median, still scrolls sideways by its own rule and not by the zoom. **The print strip's own zoom is untouched**, and it keeps its reason, his of 2026-11-04 13:58: *"these are all pinchable to open on mobile, right? IF a user needs to scrutinize for greater detail., this should be an option"*.
+
+**Where it lives, read 2026-12-01 18:5x.** Strings `loupe.zoomOut` and `loupe.zoomIn` (`i18n.ts:551-552`). `ZOOM_STEP` 1.25, `ZOOM_LIMIT` 3 and `zoomFactor` (`loupe-fit.ts:50-55`). Six sites in `Loupe.svelte`: `:542` `songSizes.get(fitKey) * loupeZoom.factor`, `:559`, `:862` `magnification = baseMagnification * factor`, `:1884` the width-hold key, `:1912` `heldWindow`, and `:1989` to `:2013` the spacing search's key and attempts. One test file pins it, `loupe-fit.test.ts`. **NOT ESTABLISHED: whether lane 92's appliance work leans on the factor**, since the 2026-11-30 ruling says the Loupe holds its size "across zoom"; a brief reads that before it removes anything.
+
+**DESK DEFAULT, his to overrule: the retirement and row E ship in one brief, retirement first.** Both change the Loupe's sizing, the file has zero spare, and doing them in two passes means two reviews of the same lines.
+
+## REHOMED: THE AMENDMENT OF 2026-09-28 01:34, which had no home in this file
+
+Found 2026-12-01 18:5x while answering his question about the engraving's zoom. The amendment is cited in three code comments and in `../sessions/brief-code-calm-loupe_r1_2026-09-28.md:47-48`, and a grep of `docs/memory/` found it nowhere. A brief is not a ruling's home (`README.md`, closing step 2).
+
+**Clause 8 of THE CARET (2026-09-18), AMENDED by Dann 2026-09-28 01:34:** *"The notation's point size is the fixed quantity"* is retracted. The notation's size is set once per song, chosen so the song's ordinary measures fit the room without scrolling; only a measure that still cannot fit scrolls sideways. **The zoom offered in the same breath** (*"I guess? Maybe include a zoom/pan control as courtesy to users who need finer control."*, transcribed as written) **is retired by his ruling of 2026-12-01 18:54 above.** The size-per-song half stands.
+
+## `toc.guide.ai` HARMONIZED WITH ITS OWN HEADING, RATIFIED. Dann 2026-12-01 19:02
+
+**His words, transcribed as written:** *"I ratify your recommendation."*, on the desk's advice of 19:02 to harmonize toward the heading rather than the entry.
+
+**Built, `i18n.ts:2549`:** `toc.guide.ai` French becomes « Ilya est-il un outil d’IA? », taken verbatim from the French Guide's own heading at `GuideContent.svelte:47`. The English is untouched: its entry and its heading already agreed. Nothing coined.
+
+**Why the heading won, as put to him.** The contents entry is a promise about what she will find, and « Ilya et l’IA » promised a topic where the heading asks a question. Eleven sibling entries keep their question, so the label form was the odd one out twice over, against the English and against its own neighbours. **Not brought as taste**, because harmonizing the other way would have required deciding all twelve entries and their English counterparts together; that remains available and is his whenever he wants a calmer contents list.
+
+**No pin to move:** `Drawer.svelte:752` draws it through `t()` and nothing asserts its text.
+
+**A DESK ERROR, CAUGHT AND CORRECTED IN THE SAME MINUTE.** The desk first wrote the value with a no-break space before the question mark, which his OQLF ruling forbids (a no-break space before « : », none before « ; », « ! », « ? »). Corrected at once, and a count over the whole file confirms zero French values carry a space before a question mark.
+
+## LANE A'S FOUR DRAFTS RATIFIED, AND THE OLD ARROW PAIR RETIRED. Dann 2026-12-01 19:06
+
+**His word, transcribed as written:** *"yes"*, to the desk's single question covering both halves.
+
+**RATIFIED, as built after the desk's own revision of the first:**
+
+| key | English | French |
+|---|---|---|
+| `loupe.printUnplaced` | Ilya could not place this bar on the print. | « Ilya n’a pas pu situer cette mesure sur l’imprimé. » |
+| `loupe.recentre` | Put the print back on this bar | « Ramener l’imprimé sur cette mesure » |
+| `loupe.stepPrev` | Previous bar | « Mesure précédente » |
+| `loupe.stepNext` | Next bar | « Mesure suivante » |
+| `loupe.apertureResize` | Resize the print window | « Redimensionner la fenêtre de l’imprimé » |
+
+**`loupe.printUnplaced` was revised in BOTH languages before he saw it**, under his ruling of 2026-11-30 20:45: it said "on the page" and « sur la page », and the bar is located in the print. The record's two open choices are closed with it: « situer » kept over « placer », because Ilya locates the bar rather than putting it anywhere; and neither « sur la page » nor « sur la partition », both superseded by « l’imprimé ». **`loupe.apertureResize` was not put to him at all**: tether 13, the do-nothing option held, since the control resizes an opening rather than a border and changes a size rather than tuning toward a target. **Nothing in the five is coined**: « Mesure précédente » and « Mesure suivante » are his own ratified `loupe.checkPrev` and `loupe.checkNext` with « à vérifier » removed.
+
+**RETIRED: `loupe.checkPrev` and `loupe.checkNext`**, "Previous bar to check" / « Mesure précédente à vérifier » and "Next bar to check" / « Mesure suivante à vérifier », ratified by him 2026-11-04 and removed from `i18n.ts` tonight. **Read by no component**, and the arrows now walk every bar, so « à vérifier » named something Ilya no longer does. Their four pins left `loupe-print.svelte.test.ts` in the same pass, inside an `it` block that still stands, so the test count does not move. **`loupe.measureTagCheck` is NOT retired and stays**: it is read at `loupe-print.svelte.ts:121` and appears only for a bar that is in the check list, so « à vérifier » is true of it.
+
+**Provenance kept rather than orphaned:** `loupe.printUnplaced`'s comment still cites « mesure » as coming from `loupe.checkPrev`, now marked ratified 2026-11-04 and retired 2026-12-01, so the next desk can trace the word.

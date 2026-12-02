@@ -364,10 +364,6 @@ describe('the ratified strings, exactly (strings-row181_r1_2026-11-04.md)', () =
 	it('are as Dann ratified them in English and French', () => {
 		expect(t('loupe.stepPrev', 'en')).toBe('Previous bar');
 		expect(t('loupe.stepNext', 'en')).toBe('Next bar');
-		expect(t('loupe.checkPrev', 'en')).toBe('Previous bar to check');
-		expect(t('loupe.checkPrev', 'fr')).toBe('Mesure précédente à vérifier');
-		expect(t('loupe.checkNext', 'en')).toBe('Next bar to check');
-		expect(t('loupe.checkNext', 'fr')).toBe('Mesure suivante à vérifier');
 		expect(t('loupe.fillFromPoem', 'en')).toBe('Fill from the poem');
 		expect(t('loupe.fillFromPoem', 'fr')).toBe('Compléter à partir du poème');
 		expect(t('lyrics.receipt.fromPoemOne', 'en')).toBe('1 syllable filled from your poem');

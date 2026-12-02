@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,363 keys.
+   This file holds 1,361 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -49,7 +49,7 @@
    intake.        54  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           30  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         7  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
-   loupe.        136  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
+   loupe.        134  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
    lyrics.         3  lib/components/Drawer/IntakeViews.svelte (the receipt line and the tap note of the join of Poem to a scan's Lyrics)
    markup.         2  lib/melody/melody-pages.ts
    meta.          15  lib/components/Drawer/MetadataFields.svelte, lib/components/Paper/TitleHeader.svelte
@@ -735,27 +735,27 @@ const strings: Record<string, Record<Language, string>> = {
 	'lyrics.receipt.fromPoemOne':  { en: '1 syllable filled from your poem', fr: '1 syllabe complétée à partir de votre poème' },
 	// ROW 181 step 6, RATIFIED by Dann 2026-11-04 14:33 and 14:34 (`docs/sessions/strings-row181_r1_2026-11-04.md`, items 1 to 5; 9 and 10 are the two banner keys above, revised). %m, %s, %t as `loupe.measureTag`; {bar} stands for the example's 14.
 	'loupe.measureTagCheck':       { en: 'm.\u00a0%m \u00b7 to check, %s of %t', fr: 'mes.\u00a0%m \u00b7 à vérifier, %s sur %t' },
-	'loupe.checkPrev':             { en: 'Previous bar to check',         fr: 'Mesure précédente à vérifier' },
-	'loupe.checkNext':             { en: 'Next bar to check',             fr: 'Mesure suivante à vérifier' },
+	// RETIRED by Dann 2026-12-01 19:06: `loupe.checkPrev` and `loupe.checkNext` (“Previous bar to check” / « Mesure précédente à vérifier », “Next bar to check” / « Mesure suivante à vérifier »), ratified 2026-11-04 and read by no component. The arrows walk every bar, so “to check” was false of what Ilya does. `loupe.stepPrev` and `loupe.stepNext` stand alone. Their four pins left `loupe-print.svelte.test.ts` in the same pass.
 	'loupe.fillFromPoem':          { en: 'Fill from the poem',            fr: 'Compléter à partir du poème' },
-	// LANE A step 4, DRAFT FOR DANN (not ratified). English is the desk's. French is built from this file's own « Ilya n’a pas pu … » (`upload.err.imageHeic`, `upload.err.pictureUnclear`) and « mesure » (`loupe.checkPrev`).
-	// OPEN CHOICES, his: « situer » or « placer »; « sur la page » or « sur la partition ». `loupe.recentre` is the title of the bar line when it is the way back; « Recentrer » is not in the file, and « imprimé » is `loupe.fillFromPoem`'s neighbour in the banner (« l’imprimé de votre partition »).
-	'loupe.printUnplaced':         { en: 'Ilya could not place this bar on the page.', fr: 'Ilya n’a pas pu situer cette mesure sur la page.' },
+	// LANE A step 4. RATIFIED by Dann 2026-12-01 19:06. English is the desk's. French is built from this file's own « Ilya n’a pas pu … » (`upload.err.imageHeic`, `upload.err.pictureUnclear`) and « mesure », which came from `loupe.checkPrev`, ratified 2026-11-04 and retired 2026-12-01 19:06.
+	// RATIFIED by Dann 2026-12-01 19:06. The open choices are closed: « situer » kept over « placer », because Ilya locates the bar in the scan rather than putting it anywhere; and neither « sur la page » nor « sur la partition », because his ruling of 2026-11-30 20:45 makes the scan “the print” and « l’imprimé », which also changed the ENGLISH from “on the page”. `loupe.recentre` is the title of the bar line when it is the way back.
+	'loupe.printUnplaced':         { en: 'Ilya could not place this bar on the print.', fr: 'Ilya n’a pas pu situer cette mesure sur l’imprimé.' },
 	'loupe.recentre':              { en: 'Put the print back on this bar', fr: 'Ramener l’imprimé sur cette mesure' },
-	// LANE A step 8, DRAFT FOR DANN (not ratified). `loupe.checkPrev` and `loupe.checkNext` (ratified 2026-11-04) say « to check », which is false once the
-	// arrows walk every bar; they are left as ratified and no longer used by the arrows. English is the desk's. French is built from those two ratified
-	// strings with « à vérifier » removed: « Mesure précédente », « Mesure suivante ». No open choice beyond whether Dann wants the old pair retired.
+	// LANE A step 8. RATIFIED by Dann 2026-12-01 19:06. English is the desk's. French is built from the retired `loupe.checkPrev` and `loupe.checkNext`
+	// (ratified 2026-11-04) with « à vérifier » removed: « Mesure précédente », « Mesure suivante ». Nothing here is coined. The old pair retired in the
+	// same ruling, because the arrows walk every bar and « à vérifier » named something Ilya no longer does.
 	'loupe.stepPrev':              { en: 'Previous bar', fr: 'Mesure précédente' },
 	'loupe.stepNext':              { en: 'Next bar', fr: 'Mesure suivante' },
-	// LANE A step 6, DRAFT FOR DANN (not ratified). English is the desk's. French is built from this file's own words: « Redimensionner » is not in the file, and
+	// LANE A step 6. RATIFIED by Dann 2026-12-01 19:06, as built: the desk took the do-nothing option, since the control resizes an opening rather than a border (« fenêtre ») and changes a size rather than tuning toward a target (« Redimensionner »). English is the desk's. French is built from this file's own words: « Redimensionner » is not in the file, and
 	// « fenêtre » and « imprimé » are not a ratified pair for this control. OPEN CHOICES, his: « fenêtre » or « cadre »; « Redimensionner » or « Ajuster ». « hauteur » is
 	// deliberately avoided: in this file it is the word for PITCH (`loupe.station.pitchTakes`). No glossary file was found in the tree to cite.
 	'loupe.apertureResize':        { en: 'Resize the print window', fr: 'Redimensionner la fenêtre de l’imprimé' },
-	// APPLIANCE LANE step 5, DRAFT FOR DANN (not ratified). English is the desk's (`brief-code-loupe-appliance_r4_2026-11-30.md`). THE FRENCH IS DANN'S AND IS OWED, so these two keys carry the
-	// ENGLISH IN BOTH SLOTS, the treatment `input.transcribe` gives its owed French: `t()` prints `[MISSING: key]` for an absent variant. Nothing here is French, and no French has been drafted.
-	// They name the strip's own zoom pair, which is not the foot pair (`loupe.zoomOut`, `loupe.zoomIn`).
-	'loupe.printZoomOut':          { en: 'Show more of the page', fr: 'Show more of the page' },
-	'loupe.printZoomIn':           { en: 'Show the page closer', fr: 'Show the page closer' },
+	// APPLIANCE LANE step 5. RATIFIED EN AND FR by Dann 2026-12-01 18:47 (`OPEN.md`, THE PRINT ZOOM PAIR). The English changed from "the page" to "the print"
+	// under his ruling of 2026-11-30 20:45 (the singer's scan is "the print"; "the page" is Ilya's own document alone), applied as a DESK DEFAULT, and the pin
+	// moved with it at `apps/web/e2e/loupe-appliance.test.ts:321-322`. « Éloigner » and « Rapprocher » are the desk's, coined for this pair; « l'imprimé » is adopted.
+	// They name the strip's own zoom pair. The foot pair (`loupe.zoomOut`, `loupe.zoomIn`) RETIRES by his ruling of 2026-12-01 18:54 (`OPEN.md`, THE ENGRAVING'S ZOOM RETIRES).
+	'loupe.printZoomOut':          { en: 'Show more of the print', fr: 'Éloigner l’imprimé' },
+	'loupe.printZoomIn':           { en: 'Show the print closer', fr: 'Rapprocher l’imprimé' },
 	'loupe.printAlt':              { en: 'Bar {bar} as printed in your score', fr: 'La mesure {bar} telle qu’imprimée dans votre partition' },
 	'lyrics.filled.note':          { en: 'Filled from your poem. Your score’s print read “{scan}”.', fr: 'Complété à partir de votre poème. Votre partition portait «\u00a0{scan}\u00a0».' },
 	// THE ONE HEADER, ruled by Dann 2026-08-27: DURATION, PITCH and
@@ -2546,7 +2546,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'toc.guide.what': { en: 'What does Ilya do?', fr: 'Que fait Ilya?' },
 	'toc.guide.paste': { en: 'Pasting a Russian text', fr: 'Saisie d\u2019un texte russe' },
 	'toc.guide.source': { en: 'Why only one source?', fr: 'Pourquoi une seule source?' },
-	'toc.guide.ai': { en: 'Is Ilya an AI tool?', fr: 'Ilya et l\u2019IA' },
+	'toc.guide.ai': { en: 'Is Ilya an AI tool?', fr: 'Ilya est-il un outil d\u2019IA?' },
 	'toc.guide.role': { en: 'Your role as user', fr: 'R\u00f4le de l\u2019utilisateur' },
 	'toc.guide.limits': { en: 'Limitations', fr: 'Limites d\u2019Ilya' },
 	'toc.guide.future': { en: 'Where is Ilya headed?', fr: 'O\u00f9 va Ilya?' },
