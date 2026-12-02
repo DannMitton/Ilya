@@ -74,7 +74,7 @@ test('a singer offline who never opened a HEIC can open one', async ({ browser }
 	await page.locator('input.hidden-input').waitFor({ state: 'attached', timeout: 60_000 });
 	await page.locator('input.hidden-input').setInputFiles('src/lib/reader/fixtures/staff-page.heic');
 	await expect(
-		page.getByText(/Ilya is reading the notes off your page|Reading the page/).first()
+		page.getByText(/Ilya is reading the notes off your page|Reading the print/).first()
 	).toBeVisible({ timeout: 60_000 });
 	const refusals = page.getByText(/could not open this iPhone photo|This browser cannot open that picture/);
 	await expect(refusals).toHaveCount(0);

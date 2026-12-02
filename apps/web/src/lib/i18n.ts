@@ -1008,7 +1008,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// The honest answer where a PDF answered "the poem" holds no text at all,
 	// which is what a scan is. It is a mis-answer and not a broken file, so it
 	// says what happened and points at the other answer.
-	'intake.pdf.noText':  { en: 'There are no words in this PDF to read. If it is a picture of a page, drop it again and choose The score.', fr: 'Il n\u2019y a aucun mot à lire dans ce PDF. S\u2019il s\u2019agit d\u2019une image de page, déposez-le de nouveau et choisissez La partition.' },
+	'intake.pdf.noText':  { en: 'There are no words in this PDF to read. If it is a picture of the print, drop it again and choose The score.', fr: 'Il n\u2019y a aucun mot à lire dans ce PDF. S\u2019il s\u2019agit d\u2019une image de l\u2019imprimé, déposez-le de nouveau et choisissez La partition.' },
 	// THE PICTURE ASKS THE SAME QUESTION, N.108 increment 4, ruled by Dann
 	// 2026-09-03: the camera icon, Choose a file, and Read a score from a
 	// photograph "all serve the same function". One picker takes every kind,
@@ -1159,7 +1159,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// read report the drawer declares (Ruling D), and the reader's fidelity
 	// tier. Every French term here is adopted, ordinary musical French:
 	// clé, armure, dièse, bémol, portée, interligne, silence. Nothing coined.
-	'upload.status.readingPage':   { en: 'Reading the page…', fr: 'Lecture de la page…' },
+	'upload.status.readingPage':   { en: 'Reading the print…', fr: 'Lecture de l’imprimé…' },
 	'upload.status.preparingReader': { en: 'Ilya is reading the notes off your page. Starting the reader might take about one minute, then a few seconds for each page of music after that.', fr: 'Ilya lit les notes sur votre page. Le démarrage du lecteur peut prendre environ une minute, et après quelques secondes par page de partition.' },
 	// The wait for the reader, shown on the Paper (`brief-code-wait-on-the-paper_r1_2026-10-07.md`). RATIFIED by Dann 2026-10-07 20:24. {page} and {pages} are filled at render, so the line follows the language.
 	'wait.reading': { en: 'Reading your score · page {page} of {pages}', fr: 'Lecture de votre partition · page {page} sur {pages}' },
