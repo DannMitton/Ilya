@@ -928,6 +928,16 @@ languages from start to finish."*
   a parity failure whose cause is timing rather than a missing translation is the same
   failure to the singer.
 
+### PARITY IS CONTENT AND REGISTER, NOT WORD FOR WORD. Ruled by Dann 2026-12-01 22:19, the second saying of the evening
+
+**His words, transcribed as written:** *"The English and French should agree in content and register, if not specidically in idion and delivery."*
+
+**What it settles.** The two documents teach the same things, to the same reader, in the same voice. **What may differ is idiom and delivery**, which is what a translator owes a language rather than a licence to say something else. So an idiomatic French sentence that carries the English sentence's content and register is right, and a literal one that reads as a calque is wrong; the test is what the reader learns and how she is spoken to, never a word count or a sentence map.
+
+**What it makes a defect.** A passage that teaches something in one language and not the other, or that teaches something different under the same picture, is a parity failure even when both passages are well written and both are true. **Occasion, 2026-12-01 22:1x:** the Guide's figure 25 carries a screenshot of the custom gloss field; the English caption (`GuideContent.svelte:493`) teaches the custom gloss and the French (`:183`) teaches that «ё» always carries the stress. Both are true, neither is a mistranslation, and a grep of the file finds the «ё» lesson in French alone. His own reply when the desk reported it: *"This should nnot be."* The two Guides are written as separate blocks in one file, so a sentence can diverge in one and not the other with nothing to catch it.
+
+**What the desk owes under it.** Any audit that compares the two documents compares what each TEACHES, section by section, and not only whether every string has a translation. A missing teaching is a parity failure of the same kind as a missing string.
+
 **What it does NOT do:** it does not make every untranslated string release-blocking.
 `SEQUENCE.md` dependency 6 still holds, N.130 inside the release and N.131 outside it, and
 Dann has not moved that. **It raises the weight of a parity failure, not the schedule.**

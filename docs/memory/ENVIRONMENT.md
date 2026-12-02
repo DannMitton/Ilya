@@ -104,6 +104,7 @@ next session the same hour it cost the last one.
 | you are about to check whether Ilya loads anything from outside, or to read the built output | `N.197'S SWEEP IS READ OFF THE RUNNING APP` |
 | you are about to treat `ilya.dannmitton.com` as current, or to walk a screen on it | `THE PRODUCTION ALIAS SERVES A SEPTEMBER BUILD OFF main` |
 | you are about to run a gate on a tree extracted with `git archive`, or on any copy without a `.git` | `A GATE RUN NEEDS A .git, AND THREE TEST FILES SAY SO AT COLLECTION` |
+| a lane reports gates 4 and 5 and no type check, or you are about to judge a lane on its unit tests alone | `GATE 3 COVERS TEST FILES, AND GATE 4 CANNOT SEE A TYPE ERROR` |
 | you are about to name a report file in a subagent's brief | `A REPORT PATH WAS ALREADY TAKEN` |
 | you are about to quote a cost for a Fable read of one audit unit | `ESTIMATES BY KIND OF JOB` |
 | you are about to quote a cost for a Fable review of a PLAN, or for a web-research pass | `ESTIMATES BY KIND OF JOB: THREE ACTUALS FROM 2026-11-23 EVENING` |
@@ -6510,3 +6511,13 @@ Learned 2026-12-01 21:0x by a Sonnet helper measuring gate 4 on two merge result
 **The fix, and it stays inside the rule.** Run `git init` and one local commit inside the EXTRACTED directory, never in the clone the tree came from, then re-run. That is a write with git on a throwaway copy in the helper's own container, not on Dann's tree and not on any branch that is pushed.
 
 **Why the three files need it:** `fixture-rule.test.ts` enforces the one-vowel-per-note rule across every TRACKED MusicXML file, and `markup-pages.test.ts` counts every tracked `.musicxml`, so both ask git which files are tracked. A copy with no git has no tracked files and the question has no answer.
+
+## GATE 3 COVERS TEST FILES, AND GATE 4 CANNOT SEE A TYPE ERROR
+
+Measured 2026-12-01 22:3x by lane 95 at the desk's instruction, on `cloud-lane-95` at `4ea02323`, and recorded by the desk (Opus 5).
+
+**Vitest does not type-check, so a test file can hold a type error while every test in it passes.** Lane 95's first push had three: `carried-words-ingest.test.ts` at `241:42`, `253:62`, and `253:69`, each `Property 'ms' is missing in type 'Omit<UnderlayPage, "ms">'`, because `seatPage` returns `Omit<UnderlayPage, 'ms'>` (`underlay-page.ts:242`) and `applyUnderlay` takes the whole type (`underlay-song.ts:90`). **Gate 4 passed on that tree, 7105 tests.**
+
+**Gate 3 DOES cover test files, measured both ways on the same tree.** Before the fix: `svelte-check found 3 errors and 12 warnings in 6 files`. After: `svelte-check found 0 errors and 12 warnings in 5 files`, which is the ship script's recorded baseline. **So the error was never going to reach `Shane`:** the ship script runs gate 3 before it commits anything.
+
+**What it costs and what it means for a brief.** A lane that reports gates 4 and 5 and no type check has not shown that its tests compile, and the desk cannot tell from its report. **Every brief's done-when asks for gate 3 as well**, and an as-built read treats a missing gate 3 figure as NOT ESTABLISHED rather than as a pass. Fable found this one by reading the types; one run of `pnpm --filter @ilya/web check` settles it for about a minute of a lane's time.
