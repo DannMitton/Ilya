@@ -140,6 +140,12 @@ next session the same hour it cost the last one.
 | you need the reader's own counted line for a stored song | `A STORED SONG WILL NOT PRINT AN [omr] COUNTED LINE` |
 | you are about to say a file has room, or that a ceiling can come down | `THE RATCHET RULE FOR A FILE WITH NO CEILING` |
 | the Loupe needs to measure a mark the way the renderer does | `THE HYPHEN CONSTANTS ARE NOT EXPORTED` |
+| you are about to add or remove a key in `i18n.ts` | `THE KEY INDEX AT THE HEAD OF i18n.ts IS COUNTED AND GATED` |
+| the Claude Code change panel reports a diff far larger than a lane's work | `THE CODE CHANGE PANEL COMPARES AGAINST A STALE BASE` |
+| `javascript_tool` refuses, saying the page is on one of Claude's own sites | `JAVASCRIPT WILL NOT RUN ON claude.ai THROUGH THE EXTENSION` |
+| a script in the bridge VM reports `md5: command not found` | `THE BRIDGE VM HAS md5sum AND NOT md5` |
+| you are about to give Dann a `git merge` line | `A MERGE WITHOUT --no-edit DROPS HIM INTO vi` |
+| the Loupe's engraved bar fills the card, or you are about to blame the caret floor | `THE LOUPE'S CARD IS SIZED TO ITS STRIP, AND THE RING DRIVES THE WIDTH` |
 
 ### Desk errors recorded 2026-10-21 (afternoon desk)
 
@@ -6458,3 +6464,36 @@ In `~/Downloads` only: `brief-code-n199-calibrate-single-vowel_r3_2026-11-12.md`
 Found nowhere: `brief-code-batch-a_r1_2026-10-20.md`, `brief-code-lane67-voice-threshold_r1_2026-11-17.md`, `brief-harvest-template_r1_2026-09-29.md`, `draft-challenge-list_r2_2026-10-14.md`, `draft-insights-catalogue_r1_2026-10-26.md`, `draft-musical-analysis-module_r1_2026-10-13.md`, `draft-p1a_r1_2026-09-24.md`, `draft-three-comments_r2_2026-09-25.md`, `_r6_2026-09-28.md`, `_r7_2026-09-29.md`, `draft-voice-families_r2_2026-10-11.md`, `_r3_2026-10-12.md`, `memo-sonnet-precedents_r1_2026-09-23.md`, `plan-intake_r1_2026-09-23.md`, `report-code-n182-suggesting-a-key_r1_2026-10-11.md`, `report-code-poem-build1-stepN_r1_2026-11-03.md`, `review-01b.md`, `review-fable-lane88-round4-delta_r1_2026-11-24.md`.
 
 **Three qualifications, so a later desk does not chase ghosts.** `plan-intake_r1_2026-09-23.md` is recorded in `STATE.md` as living in `~/Documents/Voice Pedagogy Library/Insights Research/`, which this sweep did not search for want of a folder grant. `report-code-poem-build1-stepN_r1_2026-11-03.md`, `brief-harvest-template_r1_2026-09-29.md`, and `review-01b.md` read as placeholders rather than as files that were written. **`review-fable-lane88-round4-delta_r1_2026-11-24.md` is the one the close of 2026-11-29 already named as missing**, and it is still missing.
+
+
+## THE KEY INDEX AT THE HEAD OF `i18n.ts` IS COUNTED AND GATED (desk, 2026-12-01 19:1x)
+
+`apps/web/src/lib/i18n.ts` opens with a hand-written feature index: one line per key prefix with that prefix's key count, and a header sentence "This file holds N keys." **`apps/web/src/lib/i18n-index.test.ts` fails when a count, the total, or the sum of the lines disagrees with `stringKeys()`.** Removing `loupe.checkPrev` and `loupe.checkNext` moved both the `loupe.` line and the total, the ship stopped at gate 4 with two failed assertions, and nothing else was wrong.
+
+**Move the numbers by the DELTA, never by a recount.** The test's own comment says a script that reads the file as text starts five keys short, because five entries do not fit one-line parsing. So for a removal of two keys: the prefix line 136 to 134 and the total 1,363 to 1,361. A check that the stated prefix counts sum to the stated total is cheap and catches an arithmetic slip before the ship does.
+
+## THE CODE CHANGE PANEL COMPARES AGAINST A STALE BASE (desk, 2026-12-01 18:2x and 19:1x)
+
+The Changes panel in a Claude Code session reported **+27,267 and -394** for `cloud-lane-93` and **+27,149 and -394** for `cloud-lane-94`. **Lane 93's real diff against its own merge base is +1,316 and -12 across 15 files**, measured by a Sonnet helper from a clone. The two lanes are unrelated and share no file, and the identical -394 is the tell: the panel is differencing against something other than the branch's base. **The panel's figure is not evidence about a lane.** Measure the diff from a clone, or through the bridge once Dann has fetched.
+
+## JAVASCRIPT WILL NOT RUN ON claude.ai THROUGH THE EXTENSION (desk, 2026-12-01 18:1x)
+
+`mcp__claude-in-chrome__javascript_tool` refuses on any page on claude.ai, claude.com or docs.claude.com while the chat counts as auto mode, with an error naming that condition. **Use `read_page` instead**, which works there and returns the accessibility tree, including a session's own message text. Reading a Code session's report is `read_page` with a generous `max_chars`, not a script.
+
+## THE BRIDGE VM HAS `md5sum` AND NOT `md5` (desk, 2026-12-01 18:0x)
+
+`md5 -q <file>` fails with `command not found` in the `device_bash` VM; `md5sum <file> | cut -c1-8` gives the eight characters the records use. A command block that offers both with `||` reports exit 127 even when the fallback succeeds, which reads as a failure in the result.
+
+## A MERGE WITHOUT `--no-edit` DROPS HIM INTO `vi` (desk fault, 2026-12-01 18:11)
+
+The desk gave Dann `git --no-pager merge origin/cloud-lane-23`. Git had no `core.editor` set, so it opened **`vi`** for the merge message, which took over his Terminal window and printed `hint: Waiting for your editor to close the file...`. He reported that he could not read the output. The merge was staged and correct; only the commit was waiting. **Escape, then `:wq`, then Return** finished it.
+
+**Every merge line given to Dann carries `--no-edit`.** He is not a programmer and has not seen `vi`. The same applies to any command that may open an editor: `git commit` without `-m`, `git rebase -i` (forbidden anyway), `git tag -a`.
+
+## THE LOUPE'S CARD IS SIZED TO ITS STRIP, AND THE RING DRIVES THE WIDTH (desk, 2026-12-01 09:1x to 09:3x, measured in the running app)
+
+**The card does not stretch the bar. The bar sets the card.** `Loupe.svelte:1882-1883`: `stripWidth` is the sum of the five segment widths and `cardWidth` is then fitted to it. Measured on «Средь шумнаго бала случайно,» m. 11: card 920 px, strip 894 px running terminus to terminus, five segments at one scale, head 82, meter 42, carry 306, body 452, tail 12.
+
+**What makes the strip wide is `deriveMinGap` chasing RING room, not a caret.** Ilya's own log: `[loupe] m.10 minGap 73.90 (page 14), 11 renders in 28 ms, worst 24.35 px`, then `[loupe] m.10 kept minGap 73.90 short of the 44 px floor:  (set aside: ring m10-0-1)`. So it raised the gap to 5.28 times the page's, failed to clear the pair, set it aside, and kept the widening. `Loupe.svelte:2000` puts `ringRooms` into the pairs the search must clear.
+
+**The trap for the next desk:** `loupe-render.ts:81-90`'s own comment says the measure is rendered "at natural width" and deletes `targetWidth`, which is true of the markup and says nothing about the spacing the search then sets. **Quoting that comment as an account of what is on screen is how this desk told Dann something false on 2026-12-01 at 09:09.** Read the `[loupe]` log before saying anything about the Loupe's width; it prints only when the search falls short, so its absence is also information.
