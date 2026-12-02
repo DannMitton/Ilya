@@ -1126,3 +1126,17 @@ Measured 2026-12-01 18:3x by a Sonnet helper on `origin/Shane` at `3c77124f`, re
 5. **ALL FIFTEEN GUIDE FIGURES ARE ENGLISH-UI SCREENSHOTS, with no French variants** (`:114`, `:119`, `:124`, `:131`, `:136`, `:143`, `:148`, `:153`, `:160`, `:165`, `:172`, `:177`, `:182`, `:187`, `:192`). One was viewed and confirmed English on its face: the toggle, "Aria or song title", "Paste Russian text here…" and "TRANSCRIPTION/LEARN/GUIDE". **The other fourteen are NOT ESTABLISHED and establishing them is the desk's.** `/images/russian-alphabet-song.png` is one file for both languages and its embedded text was not read. **This one is HIS: re-capturing the Guide in French mode is real work against the release, and he decides whether it goes before or after.**
 6. **Two English quotations in Learn carry no French gloss:** `:1821` ("the voicing of the entire cluster is that of the final member") and `:1987` ("think of speaking the single consonant twice without any break in between"). Elsewhere every English quotation is glossed.
 7. **Paragraph counts differ in two places only**, both with a reason: Learn `learn-u5-l` French carries Grayson's English quotation and its French rendering as two paragraphs; Guide `guide-licences` is finding 4.
+
+## THE THREE FRENCH POINTS FROM THE STRINGS LANE, FOR DANN'S NEXT FRENCH SITTING. Raised by Fable 2026-12-02, none blocking
+
+Found in its as-built read of `cloud-lane-96` (`../sessions/review-fable-as-built-strings-row_r1_2026-12-02.md`). All three are his to rule; the desk holds them rather than spending a question on them at the merge.
+
+1. **The Guide's figure 25 caption says « sous le mot » and then « le mot sous la glose » one sentence later**, and **the English at `GuideContent.svelte:493` has the same reversal**, so this is a content point in both languages and not a translation fault. Fable's draft for the French: « le mot auquel la glose se rattache ». The English needs its own wording if he rules the point in.
+2. **« personnelles » at `:183` against « personnalisées » at `:109`.** One concept, two words. Fable reads it as a small inconsistency rather than a confusion.
+3. **« une image de l’imprimé » (`i18n.ts:1011`) is a little stiff**, and matches the English it carries. Ratified by him 23:12 on 2026-12-01, so this is a refinement and not a correction.
+
+## WHAT THE STRINGS LANE COULD NOT ESTABLISH, 2026-12-02
+
+- **Whether the two Playwright pins pass at all**, `apps/web/e2e/heic-offline.test.ts:77` and `apps/web/e2e/heic-reader-path.test.ts:16`. No run was made; Playwright lives in CI and not in the eight gates. Fable established only that a stale second branch could cause a false failure and never a false pass, because `scan.ts:81` always shows the first branch first, and that neither pin was stale at `a2b3d8b5`.
+- **How long "Reading the print…" is on a singer's screen**, since `ScoreUploader.svelte:637` prefers the wait's own line.
+- **Whether `LearnContent.svelte` covers the «ё» lesson in either language.** The strings lane replaced that lesson's only home, the French caption of the Guide's figure 25. **The lesson is true and is owed a home in both languages, with a figure that shows a word carrying «ё».** The desk's, not a lane's, and the first thing the parity pass should look at.
