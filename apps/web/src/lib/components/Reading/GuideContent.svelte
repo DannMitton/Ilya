@@ -179,8 +179,8 @@
 							</figure>
 
 							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-25.webp" alt="Le mot закалённому sélectionné sur le papier, affichant sa transcription API dans le panneau Analyse." width="1200" loading="lazy" />
-								<figcaption>Le mot <em>закалённому</em> contient la lettre ё, qui porte toujours l'accent tonique en russe. <em>Ilya</em> repère ё sans inférence : aucune consultation du dictionnaire n'est nécessaire pour placer l'accent sur un mot qui en contient une.</figcaption>
+								<img src="/guide/guide-step-25.webp" alt="Le mot Жестокосердой sélectionné sur la page, avec son champ de glose ouvert dans le panneau Analyse." width="1200" loading="lazy" />
+								<figcaption>Les gloses du dictionnaire sont parfois justes grammaticalement, mais sans vie dramatique. Cliquez sur Dictionnaire pour rendre le champ de glose modifiable. Le champ accepte jusqu’à vingt caractères et paraît sur la page à la place de la glose produite automatiquement. Votre glose paraît alors sous le mot, à la place de l’entrée du dictionnaire. Les gloses personnelles survivent aux nouvelles transcriptions et paraissent à l’impression, sauf si le mot sous la glose change d’une transcription à l’autre, auquel cas la glose est abandonnée.</figcaption>
 							</figure>
 
 							<figure class="guide-step-figure">
@@ -489,7 +489,7 @@
 							</figure>
 
 							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-25.webp" alt="The word закалённому selected on the paper, showing its IPA transcription in the Analysis panel." width="1200" loading="lazy" />
+								<img src="/guide/guide-step-25.webp" alt="The word Жестокосердой selected on the page, with its custom gloss field open in the Analysis panel." width="1200" loading="lazy" />
 								<figcaption>Dictionary glosses are sometimes grammatically accurate but dramatically inert. Click Dictionary to make the gloss field editable. The field accepts up to twenty characters and will appear on the paper in place of the auto-generated gloss. A custom gloss now appears beneath the word on the paper, replacing the dictionary entry. Custom glosses persist through re-transcriptions and will appear in the printed output, unless the specific word beneath a gloss changes between transcriptions, in which case that gloss is dropped.</figcaption>
 							</figure>
 
