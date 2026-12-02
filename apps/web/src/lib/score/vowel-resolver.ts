@@ -336,9 +336,10 @@ export function collectScoreWords(parsed: ParsedScore, verseNumber: number): Sco
 const NBSP = '\u00a0';
 
 /**
- * The reading's words with the carried words among them. A carried word's `at` is the number of the reading's words, as the JOINED
- * TEXT had them, that stand before it; the arrival seam has since fused a vowelless whole word into its neighbour with a no-break space
- * («ты в мир» is two words, `vowelless-fold.ts`), so each no-break space in a word's `raw` counts as one more word of the reading.
+ * The reading's words with the carried words among them. A carried word's `at` is the number of words that stand before it, where each
+ * no-break space in a word's `raw` counts as one more word. Both folds write that space, and `at` already holds the reader's: the
+ * reader's fold (`underlay-clitics.ts`) is weighted into `at` by `applyUnderlay` (`underlay-song.ts`), and the arrival seam's fold
+ * («ты в мир» is two words, `vowelless-fold.ts`) happens after the text is written, so it is counted here and nowhere else.
  * A carried word past the last word goes last.
  */
 function withCarried(words: ScoreWord[], carried: readonly CarriedWord[]): ScoreWord[] {

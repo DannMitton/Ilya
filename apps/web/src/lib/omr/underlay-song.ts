@@ -31,6 +31,7 @@
  * Pure.
  */
 import { pianoAlonePages } from './join-pages';
+import { NBSP } from './underlay-clitics';
 import type { UnderlayPage } from './underlay-page';
 import { measureCount, voiceNotes } from './underlay-prepare';
 import { writeLyrics } from './underlay-words';
@@ -64,8 +65,8 @@ export interface SongUnderlay {
 	/** `unread`'s bars merged: what the banner names. Empty where no voice system was written, and where none was left. */
 	unreadBars: BarRange[];
 	/**
-	 * The words no note took, in the song's order, and the number of words the pages gave that reach the joined text (lane 1,
-	 * `carried-words.ts`). Absent where none was left out, so a song with none has the record it had.
+	 * The words no note took, in the song's order, each placed among the words as the arrival reads them (a fused pair counts two),
+	 * and the number of words the pages gave that reach the joined text, a fused pair counted once (lane 1, `carried-words.ts`). Absent where none was left out, so a song with none has the record it had.
 	 */
 	carried?: SongCarried;
 	/** Every voice system of every page the reader answered for, with its band as fractions of the page: what the reading keeps (`kept-bands.ts`). */
@@ -119,13 +120,20 @@ export function applyUnderlay(xmls: readonly string[], pages: readonly (Underlay
 		const why = notRead.length ? `${notRead.join('; ')}, and no other page has a word, so nothing is written` : 'no voice staff with words was found, so nothing is written';
 		return { xmls: [...xmls], written: false, line: why, syllables: 0, unseated, unread, unreadBars: [], systems: kept };
 	}
-	// The left-out words in the song's order. A word's place is a count of the words that reach the joined text, so a page of the piano alone, and a page not read, add none.
+	// The left-out words in the song's order. A word's place is a count of the words as the ARRIVAL reads them (`vowel-resolver.ts`,
+	// `withCarried`): a fused pair, a word holding a no-break space the reader's fold wrote, is two there, so each page word weighs one
+	// plus the no-break spaces it holds. A page of the piano alone, and a page not read, add none.
+	// Two running numbers: `weighted` offsets a place; `given` stays the raw count of words, because the guard compares it with
+	// `countLyricWords`, which counts a fused pair once (`carried-words.ts`).
+	const weight = (w: UnderlayPage['words'][number]) => 1 + w.syllables.reduce((n, s) => n + s.text.split(NBSP).length - 1, 0);
 	const carried: LeftOutAt[] = [];
 	let given = 0;
+	let weighted = 0;
 	pages.forEach((page, i) => {
 		if (!page || alone[i]) return;
-		for (const c of page.carried ?? []) carried.push({ at: given + c.at, text: c.text, far: c.far });
+		for (const c of page.carried ?? []) carried.push({ at: weighted + page.words.slice(0, c.at).reduce((n, w) => n + weight(w), 0), text: c.text, far: c.far });
 		given += page.words.length;
+		weighted += page.words.reduce((n, w) => n + weight(w), 0);
 	});
 	const left = unread.length ? `; no words in ${unread.map((u) => `page ${u.page}${u.system === null ? '' : ` system ${u.system}`} (${range(u.bars)}, ${u.why})`).join(', ')}` : '';
 	return {

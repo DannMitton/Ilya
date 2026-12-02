@@ -8,10 +8,12 @@
  * (`extend-convention.ts`), for the same reason: a kept reading holds the MusicXML and the stamp and nothing else, and a
  * reopened scan is ingested from that text, so a fact not in the text is lost on the second opening.
  *
- * THE PLACE: `at`, a count in text order, the number of the reading's words that stand before the word, over the whole song.
+ * THE PLACE: `at`, a count in text order, the number of the reading's words that stand before the word, over the whole song, counted
+ * as the ARRIVAL reads them: a word the reader fused with a no-break space (`underlay-clitics.ts`) counts as two, because the arrival
+ * counts each no-break space as one more word (`vowel-resolver.ts`, `withCarried`).
  * Never a note, an event id, or a bar: `withVowelPerNote` deals syllables onto later notes after the ingestion seam reads
- * the field, so a note anchor can land inside a word. THE COUNT IS OF WORDS THAT REACH THE JOINED TEXT: a page of the piano
- * alone gives none. Where the number of words in the joined text's `<lyric>` elements differs from the number the pages gave
+ * the field, so a note anchor can land inside a word. THE GUARD'S COUNT, `given`, is a different number: the words that reach the joined text, a fused pair
+ * once, as `countLyricWords` counts them. A page of the piano alone gives none of either. Where the number of words in the joined text's `<lyric>` elements differs from the number the pages gave
  * (`writeLyrics` leaves some syllables unwritten), nothing is carried for that song and the console line says so.
  *
  * THE ENCODING. The field's value holds no `<` (`setMiscField`). It is entries joined by `|`; an entry is `at:K:text`, `at` a
