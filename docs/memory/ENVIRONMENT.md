@@ -103,6 +103,7 @@ next session the same hour it cost the last one.
 | you are about to write memory-file prose that contains backticks or quotes | `WRITE MEMORY PROSE THROUGH A QUOTED HEREDOC, NEVER python3 -c` |
 | you are about to check whether Ilya loads anything from outside, or to read the built output | `N.197'S SWEEP IS READ OFF THE RUNNING APP` |
 | you are about to treat `ilya.dannmitton.com` as current, or to walk a screen on it | `THE PRODUCTION ALIAS SERVES A SEPTEMBER BUILD OFF main` |
+| you are about to run a gate on a tree extracted with `git archive`, or on any copy without a `.git` | `A GATE RUN NEEDS A .git, AND THREE TEST FILES SAY SO AT COLLECTION` |
 | you are about to name a report file in a subagent's brief | `A REPORT PATH WAS ALREADY TAKEN` |
 | you are about to quote a cost for a Fable read of one audit unit | `ESTIMATES BY KIND OF JOB` |
 | you are about to quote a cost for a Fable review of a PLAN, or for a web-research pass | `ESTIMATES BY KIND OF JOB: THREE ACTUALS FROM 2026-11-23 EVENING` |
@@ -6497,3 +6498,15 @@ The desk gave Dann `git --no-pager merge origin/cloud-lane-23`. Git had no `core
 **What makes the strip wide is `deriveMinGap` chasing RING room, not a caret.** Ilya's own log: `[loupe] m.10 minGap 73.90 (page 14), 11 renders in 28 ms, worst 24.35 px`, then `[loupe] m.10 kept minGap 73.90 short of the 44 px floor:  (set aside: ring m10-0-1)`. So it raised the gap to 5.28 times the page's, failed to clear the pair, set it aside, and kept the widening. `Loupe.svelte:2000` puts `ringRooms` into the pairs the search must clear.
 
 **The trap for the next desk:** `loupe-render.ts:81-90`'s own comment says the measure is rendered "at natural width" and deletes `targetWidth`, which is true of the markup and says nothing about the spacing the search then sets. **Quoting that comment as an account of what is on screen is how this desk told Dann something false on 2026-12-01 at 09:09.** Read the `[loupe]` log before saying anything about the Loupe's width; it prints only when the search falls short, so its absence is also information.
+
+## A GATE RUN NEEDS A .git, AND THREE TEST FILES SAY SO AT COLLECTION
+
+Learned 2026-12-01 21:0x by a Sonnet helper measuring gate 4 on two merge results, and recorded by the desk (Opus 5).
+
+**The instrument.** To measure a gate on a merge without any agent writing with git, compute the merge as a tree (`git merge-tree --write-tree <base> <tip>`, which writes no ref and touches no working tree) and extract that tree with `git archive <tree> | tar -x -C <dir>`. That is the cheapest honest way to put a merge result on disk, and it is what `CONTRACT.md` §4 allows.
+
+**The trap.** An extracted tree carries no `.git`, and three test files run git commands at collection time, so they fail before a single assertion: `apps/web/src/lib/melody/markup-pages.test.ts`, `apps/web/src/lib/melody/strophic-byte-baseline.test.ts`, and `apps/web/src/lib/score/ingestion/fixture-rule.test.ts`. The run then prints `Test Files 3 failed | 377 passed (380)` and `Tests 6447 passed | 1 skipped (6448)`, which is 663 tests short of the real figure and looks like a lane that broke three files. **Measured: lane 93's merge tree without a `.git` printed 6447, and the same tree with one printed 7110.**
+
+**The fix, and it stays inside the rule.** Run `git init` and one local commit inside the EXTRACTED directory, never in the clone the tree came from, then re-run. That is a write with git on a throwaway copy in the helper's own container, not on Dann's tree and not on any branch that is pushed.
+
+**Why the three files need it:** `fixture-rule.test.ts` enforces the one-vowel-per-note rule across every TRACKED MusicXML file, and `markup-pages.test.ts` counts every tracked `.musicxml`, so both ask git which files are tracked. A copy with no git has no tracked files and the question has no answer.
