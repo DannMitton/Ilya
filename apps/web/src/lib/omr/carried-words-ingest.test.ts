@@ -222,6 +222,41 @@ describe('the place holds through the join', () => {
 	});
 });
 
+describe('the place holds through a fold the READER made, through applyUnderlay (the production path)', () => {
+	// «в» is a vowelless proclitic: the reader fuses it into «мир» with a no-break space, so «в мир» is ONE word of the text written.
+	// «ах» is left out, standing after «дом», two seated words after the fold's index plus one: the shape where a seated word stands
+	// between the folded pair and the carried word (a carried word directly after the pair, or a pair last, lands right as built).
+	const seams: Seams = { isWord: (w) => ['мир', 'дом', 'ты', 'ах'].includes(w), cut: (w) => [w.toLowerCase()], clitics: (ws) => ws.map((w) => (w === 'в' ? 'proclitic' : null)) };
+	const row: RowLayout = { id: 0, transform: { scale: 1, pad: 16, angle: 0, width: 1200, height: 42 }, offsetX: 0, offsetY: 265 };
+	const box = (text: string, x0: number, x1: number): WordBox => ({ text, x0: x0 + 16, x1: x1 + 16, y0: 16, y1: 48 });
+	const seatedPage = (printed: WordBox[], xs: number[]) => seatPage({ width: 1200, height: 1100, unfound: 0, systems: [{ staffSpace: 30, hasBand: true, rows: [row], notes: xs.map((x, i) => ({ id: i, x, bar: 1 })) }] }, [printed], seams);
+
+	it('one page: «ах» stands after «дом», not before it', async () => {
+		const seated = seatedPage([box('в', 80, 100), box('мир', 190, 230), box('дом', 290, 330), box('ах', 340, 370), box('ты', 390, 420)], [200, 300, 400]);
+		// The preconditions, so a test that proves nothing fails loudly.
+		expect(seated.stats.clitics.folded).toBe(1);
+		expect(seated.words[0].syllables[0].text).toContain('\u00a0');
+		expect(seated.carried![0].at).toBeGreaterThanOrEqual(2);
+		const page = song([], 3);
+		const applied = applyUnderlay([page], [seated]);
+		const marked = markCarriedWords(joinPages(applied.xmls), applied.carried);
+		expect(marked.line).toBe('1 unseated word carried in the file');
+		expect(await lyricsOf(marked.xml)).toBe('в\u00a0мир дом ах ты');
+	});
+
+	it('two pages: the fold on the first, «ах» left out on the second, stands after «дом»', async () => {
+		const first = seatedPage([box('в', 80, 100), box('мир', 190, 230)], [200]);
+		const second = seatedPage([box('дом', 90, 130), box('ах', 140, 170), box('ты', 190, 220)], [100, 200]);
+		expect(first.stats.clitics.folded).toBe(1);
+		expect(first.words[0].syllables[0].text).toContain('\u00a0');
+		expect(second.carried![0].at).toBe(1);
+		const applied = applyUnderlay([song([], 1), song([], 2)], [first, second]);
+		const marked = markCarriedWords(joinPages(applied.xmls), applied.carried);
+		expect(marked.line).toBe('1 unseated word carried in the file');
+		expect(await lyricsOf(marked.xml)).toBe('в\u00a0мир дом ах ты');
+	});
+});
+
 describe('a token the fold takes is not carried, and its letters are in her text once', () => {
 	const known = new Set(['шумного', 'бала', 'средь']);
 	const pieces: Record<string, string[]> = { шумного: ['шум', 'но', 'го'], бала: ['ба', 'ла'] };
