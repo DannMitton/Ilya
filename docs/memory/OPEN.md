@@ -5592,3 +5592,13 @@ His word on the French draft, transcribed as written: *"Yes to your French"*, wi
 The term « l’imprimé » is his, from 2026-11-30 20:45, and is already Ilya's word for the scan at `loupe.recentre` and `loupe.printUnplaced`. **The sentences were the desk's and were put to him as such**, after Fable caught the brief calling them ruled. The fourth and fifth browser strings' wording, "Reload Ilya and try again" and « Rechargez Ilya et réessayez », and the storage line's « lorsque vous fermerez cet onglet », are his own from 2026-11-30 20:49 and are recorded in THE SINGER'S SCAN IS "THE PRINT" above.
 
 **What is NOT ratified and stays the desk's to hold:** `loupe.apertureResize`, which `OPEN.md` records as never put to him and whose choices `i18n.ts:750` still lists as open; and the Guide's ten "the paper" and three « le papier », which need a judgement each and are their own row.
+
+## SKINS ARE OUT OF THIS RELEASE. Ruled by Dann 2026-12-02 00:43
+
+**His words, transcribed as written:** *"Skins will not be included pre-release. It is clear to me that more work is needed to capture the kind of aesthetic transformations I want while retaining Ilya's legibility and ease of use. So we remove skins from this cycle and reserve them for future development."*
+
+**This reverses his ruling of 2026-11-26 21:48**, which had put skins into this release, and it is his to reverse (`CONTRACT.md` §1 item 11a: ratification is approval at that moment, never fossilization). **The reason is his own and is recorded because it shapes the later work:** the aesthetic transformations he wants have to hold Ilya's legibility and ease of use, and that is not solved yet.
+
+**What stays and is not discarded:** the research filed, the nine plates on a Design canvas, MONOCHROME's board, and his four earlier rulings (A SKIN PRINTS, WHICH SKINS SHIP, HOW A SKIN IS NAMED, THE TOKENS ILYA WAS MISSING). They move to after the release with the item.
+
+**What it changes in the plan:** `../sessions/plan-desk-road-to-the-walk_r2_2026-12-02.md` carried skins as item A10 and as one of Group 0's two decisions. Both are struck. **It was the one before-release item with no build at all behind it, so striking it removes the plan's largest unknown.**
