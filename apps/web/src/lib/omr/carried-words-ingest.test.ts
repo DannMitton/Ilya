@@ -229,14 +229,15 @@ describe('the place holds through a fold the READER made, through applyUnderlay 
 	const seams: Seams = { isWord: (w) => ['мир', 'дом', 'ты', 'ах'].includes(w), cut: (w) => [w.toLowerCase()], clitics: (ws) => ws.map((w) => (w === 'в' ? 'proclitic' : null)) };
 	const row: RowLayout = { id: 0, transform: { scale: 1, pad: 16, angle: 0, width: 1200, height: 42 }, offsetX: 0, offsetY: 265 };
 	const box = (text: string, x0: number, x1: number): WordBox => ({ text, x0: x0 + 16, x1: x1 + 16, y0: 16, y1: 48 });
-	const seatedPage = (printed: WordBox[], xs: number[]) => seatPage({ width: 1200, height: 1100, unfound: 0, systems: [{ staffSpace: 30, hasBand: true, rows: [row], notes: xs.map((x, i) => ({ id: i, x, bar: 1 })) }] }, [printed], seams);
+	const seatedPage = (printed: WordBox[], xs: number[]): UnderlayPage => ({ ...seatPage({ width: 1200, height: 1100, unfound: 0, systems: [{ staffSpace: 30, hasBand: true, rows: [row], notes: xs.map((x, i) => ({ id: i, x, bar: 1 })) }] }, [printed], seams), ms: { prepare: 0, read: 0, seat: 0 } });
 
 	it('one page: «ах» stands after «дом», not before it', async () => {
 		const seated = seatedPage([box('в', 80, 100), box('мир', 190, 230), box('дом', 290, 330), box('ах', 340, 370), box('ты', 390, 420)], [200, 300, 400]);
 		// The preconditions, so a test that proves nothing fails loudly.
 		expect(seated.stats.clitics.folded).toBe(1);
 		expect(seated.words[0].syllables[0].text).toContain('\u00a0');
-		expect(seated.carried![0].at).toBeGreaterThanOrEqual(2);
+		expect(seated.carried![0].text).toBe('ах');
+		expect(seated.carried![0].at).toBe(2);
 		const page = song([], 3);
 		const applied = applyUnderlay([page], [seated]);
 		const marked = markCarriedWords(joinPages(applied.xmls), applied.carried);

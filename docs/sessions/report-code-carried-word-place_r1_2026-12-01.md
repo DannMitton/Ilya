@@ -55,3 +55,16 @@ Comments updated: `carried-words.ts` (the place and the guard's count), `underla
 - A left-out unit that itself holds a fold is still not carried (`isCarriable`, `carried-words.ts:101`). Out of scope, still owed as its own row.
 - What a singer sees in the running app. No build was looked at.
 - A page word whose syllable text holds U+00A0 for any reason other than the reader's fold would also weigh two. `underlay-clitics.ts:128` is the only writer found by the brief's search; I did not repeat the search.
+
+## Addendum, 2026-12-02: gate 3, the type error gate 4 could not see
+
+Gate 3 is `pnpm --filter @ilya/web check`. I ran it on `4ea02323`, before changing anything.
+
+**Before the fix, gate 3 reported the error.** Exact line: `svelte-check found 3 errors and 12 warnings in 6 files`. The three errors were all in `carried-words-ingest.test.ts`, at `:241:42`, `:253:62`, and `:253:69`, each reading `Property 'ms' is missing in type 'Omit<UnderlayPage, "ms">' but required in type 'UnderlayPage'.` Gate 4 passed on the same tree (379 files, 7105 tests), so vitest does not type-check and gate 4 cannot see this class of error. **Gate 3 covers test files.** It was my omission not to run it in the first report.
+
+**The fix.** `seatedPage` (`carried-words-ingest.test.ts:232`) now returns `seatPage`'s result spread with `ms: { prepare: 0, read: 0, seat: 0 }`, typed `UnderlayPage`, as `underlay-page.test.ts:193` and `underlay-extender.test.ts:147` do. The precondition at the old line 239 now asserts `carried[0].text` is `ах` and `carried[0].at` is exactly 2.
+
+**After the fix.**
+
+- Gate 3: `svelte-check found 0 errors and 12 warnings in 5 files` (exit 0). The 12 warnings are unchanged and none is in this file.
+- Gate 4: `Test Files  379 passed (379)` and `Tests  7105 passed | 5 skipped (7110)`. scipy was NOT present, as before. The test count is the same because the change adds assertions, not tests.
