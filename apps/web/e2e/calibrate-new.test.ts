@@ -105,6 +105,44 @@ test.describe('the new capture screen on the stub', () => {
 			return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
 		});
 
+	/** Where a vowel's dot is on the screen (a placeholder on the stub, a sung dot once recorded), read at the instant: the chart may be mid-glide. */
+	const dotCentre = (page: Page, v: string) =>
+		page.locator(`[data-placeholder="${v}"], [data-sung="${v}"]`).first().evaluate((e) => {
+			const b = e.getBoundingClientRect();
+			return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+		});
+	/** Every dot's centre and the chart's box, for the view as it stands. */
+	const dotsAndBox = (page: Page) =>
+		page.evaluate(() => {
+			const box = document.querySelector('.vowel-chart')!.getBoundingClientRect();
+			const dots = [...document.querySelectorAll('[data-placeholder], [data-sung]')].map((e) => {
+				const b = e.getBoundingClientRect();
+				return { v: e.getAttribute('data-placeholder') ?? e.getAttribute('data-sung')!, x: b.left + b.width / 2, y: b.top + b.height / 2 };
+			});
+			return { box: { x: box.x, y: box.y, w: box.width, h: box.height }, dots };
+		});
+	/** The point in the chart farthest from every dot: a tap there is clear of all of them, and the test asserts it is further than the 30 px radius. */
+	const clearPoint = async (page: Page) => {
+		const { box, dots } = await dotsAndBox(page);
+		let best = { x: box.x + 20, y: box.y + 20, d: 0 };
+		for (let x = box.x + 10; x < box.x + box.w - 10; x += 8) {
+			for (let y = box.y + 10; y < box.y + box.h - 10; y += 8) {
+				const d = Math.min(...dots.map((q) => Math.hypot(q.x - x, q.y - y)));
+				if (d > best.d) best = { x, y, d };
+			}
+		}
+		expect(best.d, 'the view has a point clear of every dot').toBeGreaterThan(35);
+		return best;
+	};
+	/** Whether all ten dots are inside the chart's frame (the wide view) and the axis numbers it shows, read from the drawing. */
+	const view = async (page: Page) => {
+		const { box, dots } = await dotsAndBox(page);
+		const inside = dots.filter((q) => q.x >= box.x && q.x <= box.x + box.w && q.y >= box.y && q.y <= box.y + box.h).length;
+		const nums = await page.locator('.vowel-chart .numbers text').evaluateAll((els) => els.map((e) => ({ t: Number(e.textContent), a: e.getAttribute('text-anchor') })));
+		const range = (a: string) => { const v = nums.filter((n) => n.a === a).map((n) => n.t); return [Math.max(...v), Math.min(...v)]; };
+		return { inside, total: dots.length, f2: range('middle'), f1: [Math.min(...nums.filter((n) => n.a === 'start').map((n) => n.t)), Math.max(...nums.filter((n) => n.a === 'start').map((n) => n.t))] };
+	};
+
 	test('the microphone is held open for the visit: open when the capture screen mounts, closed after Back, open on return, closed after See your vowel space (N.203 follow-up, fix 3)', async ({ page }) => {
 		test.setTimeout(90_000);
 		const ALL = Object.fromEntries(['i', 'e', 'ɪ', 'ɨ', 'ɛ', 'a', 'ɑ', 'ʌ', 'o', 'u'].map((v, k) => [v, READING(300 + 40 * k, 2200 - 130 * k)]));
@@ -124,23 +162,90 @@ test.describe('the new capture screen on the stub', () => {
 		await expect.poll(visitOpen).toBe(false);
 	});
 
-	test('a tap on a zone of the chart focuses that vowel and records nothing (N.203 Step 5)', async ({ page }) => {
+	test('a tap on a dot of the chart focuses that vowel and records nothing (N.203 Step 5; N.204 item 6: the dots are the targets)', async ({ page }) => {
 		test.setTimeout(60_000);
 		await open(page);
 		await toCapture(page);
 		await page.locator('.chart-box').scrollIntoViewIfNeeded();
 		await page.waitForTimeout(1000); // the glide to [i] is over
 		expect(await selected(page)).toBe('i');
-		const ic = await zoneCentre(page, 'i');
-		await page.mouse.click(ic.x, ic.y); // inside [i]'s zone
+		const ic = await dotCentre(page, 'i');
+		await page.mouse.click(ic.x, ic.y); // on [i]'s dot
 		expect(await selected(page)).toBe('i');
 		await btn(page, /^open-e/).click(); // focus [e] by its button; the chart glides there
 		await page.waitForTimeout(1000);
-		const c = await zoneCentre(page, 'e');
+		const c = await dotCentre(page, 'e');
 		await page.mouse.click(c.x, c.y);
 		expect(await selected(page)).toBe('e');
 		await expect(count(page)).toHaveText('0 of 10');
 		await expect(page.locator('.main')).toHaveText('Start [e]');
+	});
+
+	test('a tap clear of every dot widens the view to all ten; a tap on a dot brings it back in, and so does one on the vowel already selected (N.204 item 6)', async ({ page }) => {
+		test.setTimeout(60_000);
+		await open(page);
+		await toCapture(page);
+		await page.locator('.chart-box').scrollIntoViewIfNeeded();
+		await page.waitForTimeout(1000);
+		const before = await view(page);
+		expect(before.inside, 'the capture screen opens zoomed on [i], not on all ten').toBeLessThan(10);
+		const clear = await clearPoint(page);
+		await page.mouse.click(clear.x, clear.y);
+		await page.waitForTimeout(1200);
+		const wide = await view(page);
+		console.log('AXIS before', JSON.stringify(before), 'after the clear tap', JSON.stringify(wide));
+		expect(wide.inside).toBe(10);
+		expect(await selected(page), 'the focus does not change on a clear tap').toBe('i');
+		await expect(page.locator('.main')).toHaveText('Start [i]');
+		// The dead tap: [i] is still selected, so its dot (and its chip) must bring the view back in.
+		const ic = await dotCentre(page, 'i');
+		await page.mouse.click(ic.x, ic.y);
+		await page.waitForTimeout(1200);
+		expect((await view(page)).inside, 'a tap on the selected vowel’s dot brings the view back in').toBeLessThan(10);
+		// A tap clear again, then a different dot.
+		const clear2 = await clearPoint(page);
+		await page.mouse.click(clear2.x, clear2.y);
+		await page.waitForTimeout(1200);
+		expect((await view(page)).inside).toBe(10);
+		const ec = await dotCentre(page, 'e');
+		await page.mouse.click(ec.x, ec.y);
+		await page.waitForTimeout(1200);
+		expect(await selected(page)).toBe('e');
+		expect((await view(page)).inside).toBeLessThan(10);
+		// And the chip of the vowel already selected does the same.
+		const clear3 = await clearPoint(page);
+		await page.mouse.click(clear3.x, clear3.y);
+		await page.waitForTimeout(1200);
+		expect((await view(page)).inside).toBe(10);
+		await btn(page, /^close-e/).click(); // [e] is the selected vowel: its chip brings the view back in too
+		await page.waitForTimeout(1200);
+		expect((await view(page)).inside).toBeLessThan(10);
+	});
+
+	test('a clear tap does not change what Start records, and during a take it changes nothing, the view included (N.204 item 6)', async ({ page }) => {
+		test.setTimeout(60_000);
+		await open(page);
+		await toCapture(page);
+		await page.locator('.chart-box').scrollIntoViewIfNeeded();
+		await page.waitForTimeout(1000);
+		await btn(page, /^close-e/).click(); // [e], the close vowel
+		await page.waitForTimeout(1200);
+		const clear = await clearPoint(page);
+		await page.mouse.click(clear.x, clear.y);
+		await page.waitForTimeout(1200);
+		await expect(page.locator('.main')).toHaveText('Start [e]'); // Start still reads the vowel it pointed at
+		await page.locator('.main').click();
+		await expect(cue(page)).toHaveText('Breathe.');
+		await page.waitForTimeout(1200); // the glide in to [e] for the take is over
+		const snap = async () => (await dotsAndBox(page)).dots.map((q) => `${q.v}:${Math.round(q.x)},${Math.round(q.y)}`).join(' ');
+		const during = await snap();
+		const clear2 = await clearPoint(page);
+		await page.mouse.click(clear2.x, clear2.y);
+		await page.waitForTimeout(1200);
+		expect(await snap(), 'the view does not move on a clear tap during a take').toBe(during);
+		expect(await selected(page)).toBe('e');
+		await expect(page.getByRole('button', { name: /^Stop$/ })).toBeVisible(); // the take is still running
+		await page.getByRole('button', { name: /^Stop$/ }).click();
 	});
 
 	test('a tap on the chart during a take changes nothing, and a vertical drag that starts on the chart leaves the focus alone (N.203 Step 5)', async ({ page }) => {

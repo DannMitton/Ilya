@@ -74,10 +74,9 @@ describe('the sheet', () => {
 		expect(text).not.toMatch(/\bgoals?\b|\btargets?\b|\bwrong\b|\bimplausible\b|\bfault/);
 	});
 
-	it('draws the print control only on the screen copy and only when handed a handler', () => {
-		expect(html({})).not.toContain('sheet-print-btn');
-		expect(html({ onprint: () => {} })).toContain('sheet-print-btn');
-		expect(html({ onprint: () => {}, forPrint: true })).not.toContain('sheet-print-btn');
+	it('holds no control at all, on the screen copy or on paper (the print button is the wizard\u2019s own, CONTRACT.md:222)', () => {
+		expect(html({})).not.toContain('<button');
+		expect(html({ forPrint: true, onLearnNote: () => {} })).not.toContain('<button');
 		expect(html({ forPrint: true })).toContain('for-print');
 	});
 
