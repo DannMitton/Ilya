@@ -5564,3 +5564,31 @@ Found 2026-12-01 18:5x while answering his question about the engraving's zoom. 
 **RETIRED: `loupe.checkPrev` and `loupe.checkNext`**, "Previous bar to check" / « Mesure précédente à vérifier » and "Next bar to check" / « Mesure suivante à vérifier », ratified by him 2026-11-04 and removed from `i18n.ts` tonight. **Read by no component**, and the arrows now walk every bar, so « à vérifier » named something Ilya no longer does. Their four pins left `loupe-print.svelte.test.ts` in the same pass, inside an `it` block that still stands, so the test count does not move. **`loupe.measureTagCheck` is NOT retired and stays**: it is read at `loupe-print.svelte.ts:121` and appears only for a bar that is in the check list, so « à vérifier » is true of it.
 
 **Provenance kept rather than orphaned:** `loupe.printUnplaced`'s comment still cites « mesure » as coming from `loupe.checkPrev`, now marked ratified 2026-11-04 and retired 2026-12-01, so the next desk can trace the word.
+
+## THE STRINGS ROW'S RATIFIED TEXT, EN AND FR. Dann 2026-12-01, 22:18 and 23:12
+
+**Homed here because a ratification that lives only in `STATE.md` has no home**, which Fable caught in its review of the strings brief: the figure 25 text was ratified at 22:18 and no file under `docs/` held the words. A brief is not a ruling's home either (`CONTRACT.md` §0.0a).
+
+### The Guide's figure 25, ratified 22:18
+
+His word on the French draft, transcribed as written: *"Yes to your French"*, with the question he answered carrying the caption and both alt texts. The figure's screenshot shows «Жестокосердой» with the custom gloss field open on "translation here :)". **The English caption at `GuideContent.svelte:493` already teaches the custom gloss and does not change.** What changes:
+
+- **French caption** (`:183`, which teaches «ё» instead and is the parity failure of his 22:19 ruling): « Les gloses du dictionnaire sont parfois justes grammaticalement, mais sans vie dramatique. Cliquez sur Dictionnaire pour rendre le champ de glose modifiable. Le champ accepte jusqu’à vingt caractères et paraît sur la page à la place de la glose produite automatiquement. Votre glose paraît alors sous le mot, à la place de l’entrée du dictionnaire. Les gloses personnelles survivent aux nouvelles transcriptions et paraissent à l’impression, sauf si le mot sous la glose change d’une transcription à l’autre, auquel cas la glose est abandonnée. »
+- **French alt** (`:182`): « Le mot Жестокосердой sélectionné sur la page, avec son champ de glose ouvert dans le panneau Analyse. »
+- **English alt** (`:492`): "The word Жестокосердой selected on the page, with its custom gloss field open in the Analysis panel."
+
+**Both alt texts named «закалённому», a word the picture does not contain.** The desk's open choice, « sans vie dramatique » for "dramatically inert", was put to him with the draft and rode in on the same *"Yes"*; the alternative it beat was « dramatiquement inerte », which reads as a calque. **Fable's non-blocking note, not ruled:** « personnalisées » appears at `:109` where this caption says « personnelles ».
+
+### Three French values for the strings row, ratified 23:12
+
+**His words, transcribed as written:** *"Yes, well done, those three go in"*. Each was put to him as the desk's construction, built from French already in `i18n.ts`, because the tree holds no glossary file.
+
+| key | now | ratified |
+|---|---|---|
+| `intake.pdf.noText` | « S’il s’agit d’une image de page » | « S’il s’agit d’une image de l’imprimé » |
+| `upload.status.readingPage` | « Lecture de la page… » | « Lecture de l’imprimé… » |
+| `storage.none` | « ne survivra pas à la fermeture de la page » | « ne survivra pas à la fermeture de cet onglet » |
+
+The term « l’imprimé » is his, from 2026-11-30 20:45, and is already Ilya's word for the scan at `loupe.recentre` and `loupe.printUnplaced`. **The sentences were the desk's and were put to him as such**, after Fable caught the brief calling them ruled. The fourth and fifth browser strings' wording, "Reload Ilya and try again" and « Rechargez Ilya et réessayez », and the storage line's « lorsque vous fermerez cet onglet », are his own from 2026-11-30 20:49 and are recorded in THE SINGER'S SCAN IS "THE PRINT" above.
+
+**What is NOT ratified and stays the desk's to hold:** `loupe.apertureResize`, which `OPEN.md` records as never put to him and whose choices `i18n.ts:750` still lists as open; and the Guide's ten "the paper" and three « le papier », which need a judgement each and are their own row.
