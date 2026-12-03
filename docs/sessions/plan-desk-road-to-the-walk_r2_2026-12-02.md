@@ -1,6 +1,6 @@
 # The road to the walk, the last looks, and the colleagues
 
-r2, written by the desk 2026-12-02 00:4x, after Dann's ruling that images come late and his
+r2, written by the desk 2026-12-02 00:4x and amended in place by the desk 2026-12-03 00:2x (five marks: skins struck in group 0 and A10, A4 running, A3's blocker corrected, C3 half closed), after Dann's ruling that images come late and his
 instruction to reshape the plan with the desk's own optimizations. **r1 (md5 `361ca798`) is
 superseded.** This is the guiding document for the final stages and the thing progress is
 gauged against.
@@ -38,10 +38,11 @@ times the actual, so a date would be a forecast, which `CONTRACT.md` §1 item 11
 These are first because the plan is unreliable until they are answered, not because they are
 urgent in themselves.
 
-- `[ ]` `[D]` **Skins.** Ruled into this release 2026-11-26 21:48, and **nothing is built**: the
-  only `skin` in the source is a comment at `CorrectionSurface.svelte:391`. What is open is
-  which skins to pursue. **This is the one before-release item with no build behind it at all,
-  so it is the item most able to move everything after it.**
+- `[x]` **Skins. STRUCK FROM THIS RELEASE by Dann 2026-12-02 00:43**, reversing his ruling of
+  2026-11-26 21:48. His reason: the aesthetic transformations he wants must hold Ilya's
+  legibility and ease of use, and that is not solved (`OPEN.md`, SKINS ARE OUT OF THIS RELEASE;
+  `SCHEDULE.md` 9c). **This group 0 item closed before r2 was written and r2 carried it stale;
+  corrected by the desk 2026-12-03 00:2x, DESK DEFAULT.**
 - `[ ]` `[D]` **Row 137, the name a printed or saved page takes.** Nothing sets
   `document.title`, so every save proposes the same filename. Taste, and small, but it changes
   a string the Guide will teach.
@@ -54,17 +55,25 @@ Ordered so that the items which change what the Guide must teach come first.
   English and French together, the French as marked drafts.
 - `[ ]` A2. The eleven advice lines name their section, then the CONTROLS and « LES COMMANDES »
   rename.
-- `[B]` A3. The Loupe's mid-word hyphen. Briefed to r2, Fable-cleared, waiting only on a branch.
-- `[ ]` A4. Row E: the 44 px caret floor under a coarse pointer only, with the bar centred and
-  note-spaced to Gould. Ruled 2026-11-30 20:34 and amended 2026-12-01 09:15; **the brief is
-  owed by the desk.**
+- `[B]` A3. The Loupe's mid-word hyphen. Briefed to r2, Fable-cleared. **Its branch
+  `cloud-lane-98` exists at `bb2bc468` and carries no work** (Dann cut it 2026-12-02 21:51), so
+  it no longer waits on a branch. **It waits on A4 merging**, because both edit `Loupe.svelte`
+  and A4 is already fighting that file's 2,992-line ratchet. DESK DEFAULT 2026-12-03 00:1x.
+- `[~]` A4. Row E: the 44 px caret floor under a coarse pointer only, with the bar centred and
+  note-spaced to Gould. Ruled 2026-11-30 20:34, amended 2026-12-01 09:15, and amended again
+  2026-12-02 23:08 and 23:10 (the engraving takes no zoom on any surface) with the foot pair's
+  scan gate ratified 23:35. **Briefed, cleared, and RUNNING on `cloud-lane-99` from 2026-12-03
+  00:1x**: `brief-code-loupe-zoom-retirement-and-row-e_r4_2026-12-02.md` (md5 `5d188365`), after
+  two Fable refusals and a SEND WITH AMENDMENTS on r3. **The centring half needs no code; it is
+  already built.**
 - `[ ]` A5. The far-off card for a vowel outside its zone. **Blocked on one desk measure:** his
   ten stored readings run against the zones.
 - `[ ]` A6. The four singer's marks in Corrections: staccato, tenuto, fermata, breath.
 - `[ ]` A7. N.190, accidentals drawn as the print prints them.
 - `[ ]` A8. Row 145, printed slurs with an engraver's shape.
 - `[ ]` A9. Strophic lane C, INSIGHTS by verse.
-- `[ ]` A10. Skins, if Group 0 keeps them. **Sized only after that answer.**
+- `[x]` A10. Skins. **STRUCK: group 0 answered on 2026-12-02 00:43 and they are out of this
+  release.**
 - Conditional, settled by a measure and not by a date: the tie drawn through a grace notehead,
   before the release only if the desk's run on row 114's real set shows it happening.
 
@@ -97,8 +106,11 @@ and empty.
   `main`, measured 2026-12-01 19:3x. **Moved into this group from the packet, because a stale
   alias is a trap for every look anyone takes, not only for colleagues.** Not yet a row; the
   desk's to brief.
-- `[ ]` C3. Vercel's Deployment Storage question: whether the meter is cumulative or a measure
-  of live builds, and what retention is set.
+- `[ ]` C3. Vercel's Deployment Storage question. **Half closed 2026-12-02**: measured through
+  the connector, 14 deployments held, 13 preview and 1 production, nothing older than six days
+  but the live alias, so pre-production retention of one week is doing the work. **Still open:
+  whether the 8.82 GB meter is cumulative over 30 days or a measure of live builds**, which
+  needs the dashboard read.
 - `[ ]` C4. N.184's photographed-poem path onto the pre-reform model.
 
 **Done when:** C1 names a level, C2 serves the current build, C3 and C4 are answered or struck.

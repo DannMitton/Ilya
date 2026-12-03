@@ -106,3 +106,11 @@ It is visible on every page of every document, in both languages.
 - `QUEUE.md` carries `cloud-lane-48` as NOT in `Shane`. All ten owed lanes (48, 50, 52, 54, 55,
   56, 59, 60, 61, 69) are ancestors of `Shane`, measured 2026-12-02.
 - `OPEN.md`'s desk default cites `voiceIntake.notSure` at `i18n.ts:2201`; it is at `:2213`.
+
+---
+
+**ADDED 2026-12-03 00:3x, ONE CHECK, NOT A SCREEN. Row 137, and Dann asked for it himself:** *"Am I correct in assuming thatb the user always has manual control and can overwrite what ism, until they ratify it, suggesstion text for the filename? Is the user's agency still protected this way?"* (transcribed from the live thread, not a grep).
+
+**What to do:** with a song open, print or save one page and look at the save dialogue before confirming. **What to report:** whether the proposed name is an editable field, and what the browser did to the spaces, the dashes and the parentheses.
+
+**Why it is yours and not a gate:** Playwright cannot drive an operating system's save dialogue, and the desk will not open a print dialogue through browser automation because a modal freezes the session. `brief-code-row137-page-name_r3_2026-11-27.md` marks it NOT ESTABLISHED in its own words: *"What any browser proposes from `document.title`, what it does to `/`, `:` or length, and whether it reads the title when the dialogue opens or when the file is saved."*
