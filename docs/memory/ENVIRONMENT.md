@@ -15,6 +15,12 @@ The index was added 2026-09-01. Nothing below it was moved, reworded, or removed
 **When you add a section, add its row here.** A trap nobody can find costs the
 next session the same hour it cost the last one.
 
+### Learned 2026-12-03 (Opus 5 desk, the autonomous night)
+- `A STRING COST MEASURE THAT SEARCHES i18n.ts MISSES THE GUIDE'S INLINE CAPTIONS` (last sections of this file): `GuideContent.svelte` holds 33 Drawer or Tiroir occurrences on 28 lines, in captions and prose a singer reads, and `INBOX.md:1090` records that it holds none. Also: a count of lines is not a count of occurrences, and this desk published one as the other.
+- `ESTIMATES BY KIND OF JOB, actuals from the 2026-12-03 desk` (last sections): a Fable brief review came in UNDER the quoted range's floor, twice, so the floors for a single-brief review and for a delta review both come down.
+- `AN AS-BUILT BRIEF MUST BOUND ITS PLAYWRIGHT, OR THE READ RUNS FOR HOURS` (last sections of this file): "run the gates yourself" reads as the full projects, which is over an hour each on a shared two-core container.
+- `A LITERAL CONTROL BYTE MAKES A .ts FILE INVISIBLE TO EVERY DIFF` (last sections of this file): `library/binder.ts:77` writes a regex class with real NUL, 0x1f and 0x7f bytes, so git reports `Bin 11990 -> 12494 bytes` and no reviewer sees the change.
+
 ### Learned 2026-12-02 (Opus 5 desk: row E's reads and the rename lane's third refusal)
 - `THE PREVIEW ALIAS IS A MEASURING INSTRUMENT WHEN THE DEV SERVER IS DOWN` (last sections of this file): `console.debug` survives the production build, so the `[loupe]` spacing lines read on the Shane alias in Dann's own Chrome, with his library in it. His `localhost:5173` is often not running.
 - `NO TEST READS THE gender FIELD IN names.ts` (last sections): nor the gender column in `docs/house-style/interface-text.md`. A lane can move a name from `m` to `f.pl`, get it wrong, and pass every gate.
@@ -5831,6 +5837,12 @@ The usage page shows three bars: the current session, the week, and Fable. **The
 
 **His standing rule, in the same breath and said the day before at 15:10:** Fable is for **reviews of briefs, and matters of taste or insight**, and nothing else. That is section 4's practice 6 in his own words, and it is what the allowance exists to be spent on.
 
+**A THIRD DESK MISREAD IT, 2026-12-03 02:27, and the index row naming this trap was never consulted.** The Opus 5 desk read "Fable 49% used" off his screenshot as Fable being spent for the week and said so in its second line of the session, steering every farm-out of the night to Sonnet. **Dann, 02:29, transcribed as written:** *"No you have read the stats wrong. Fable capactiy is hald used but we still have the other half. Fable is allocated half of the shared capacity. So half of fable is a quarter of the shared poo;l. We are still ok and Fable should still review briefs and matters of taste"*. **Provenance: transcribed from the live thread minutes after he said it, not copied by a grep** (`CONTRACT.md` §0.0a), because the sentence was said in the thread and filed nowhere until this line.
+
+**His arithmetic, which this section did not carry before tonight:** Fable's allowance is half the weekly limit, so half of Fable remaining is a quarter of the week's whole pool. The screenshot that caused it read: session 12 per cent, week 57 per cent, Fable 49 per cent, with the page's own warning that at that pace the week runs out Saturday night before Sunday's reset.
+
+**The structural cause, and it is not inattention.** His screenshot arrives in the opening minutes, before this file is open. The opening ritual reads `ENVIRONMENT.md` only "when you are about to touch a tool, a path, or a gate", and reading his usage page is none of the three, so nothing sends a desk to the index row that exists for exactly this. **The remedy: a usage screenshot is not answered in the reply that receives it until this section has been read.** Three desks, three misreads, in the same direction every time, which is the direction that rations a resource `CONTRACT.md` §4 says not to ration. Worded by the desk under `CONTRACT.md` §1 item 6; his to strike.
+
 
 ## A CLOUD LANE STALLS ON ITS OWN BASE BRANCH (desk, 2026-11-21 19:2x)
 
@@ -6275,6 +6287,10 @@ The sweep's source half was done 2026-11-23 and came back same-origin. Its build
 
 **Measured consequence, 2026-11-25:** the alias loads `fonts.googleapis.com` and six `fonts.gstatic.com` files on every visit, because it predates `app.html:46` and `static/fonts/google-families.css` (dated 2026-11-15), which serve the four families from Ilya's own origin. This is not an N.197 defect. It is the gap between `main` and `Shane`, and release day closes it (`SCHEDULE.md`, item 10).
 
+**RE-MEASURED 2026-12-03 03:0x through the connector, and two figures move.** The alias still points at the same deployment, built 2026-09-21 03:17:39 UTC from `main` at `2b980e7b`, and `origin/main` is still at that commit. **`Shane` is now 1,263 commits ahead of it**, not the 1,203 the records carry; `git --no-optional-locks rev-list --count 2b980e7b..origin/Shane` is the measure, and it moves every time he ships, so quote it fresh or not at all.
+
+**A HAZARD THE SECTION DID NOT CARRY: THAT DEPLOYMENT HOLDS FIVE ALIASES AND ONE OF THEM IS THE APEX OF HIS STUDIO SITE.** `get_alias` returns `dannmitton.com`, `ilya.dannmitton.com`, `ilya-mauve.vercel.app`, `ilya-dannmittons-projects.vercel.app`, and `ilya-git-main-dannmittons-projects.vercel.app` on `dpl_J14bV1A9e4wvt9KFsdQbkpXhbCe7`. **A fetch of `https://dannmitton.com` returns his voice studio page and no Ilya**, so that entry does not govern what a visitor gets. **What does govern it is NOT ESTABLISHED**: either DNS points elsewhere or another project holds the domain, and the domain configuration was not read. **Settle that before any promotion, not after**, because if the entry is live on the Vercel side, promoting this deployment could move his studio's front door with it. Detail: `../sessions/brief-desk-production-alias-and-the-models_r1_2026-12-03.md`.
+
 
 ## WRITE MEMORY PROSE THROUGH A QUOTED HEREDOC, NEVER `python3 -c` (desk fault, 2026-11-25)
 
@@ -6358,6 +6374,10 @@ page is refused as `robots_disallowed`, so read repository contents from a clone
 - **A second copy of all five files, SHA-256 verified, is at `~/Downloads/_desk-2026-11-29/homr-models/`** (203 MB), made 2026-11-29 because the only copies were a git-ignored folder on the Mac and four preview deployments.
 - **`file_upload` in Dann's Chrome refuses a Mac path.** `/Users/dannmitton/...` is rejected with "only files this session is allowed to read". Stage the file first with `device_stage_files`, then pass the returned `/mnt/user-data/uploads/...` path. Measured 2026-11-29 on both forms.
 - **`add_repo` with `access: "push"` was refused by the session's safety classifier** on 2026-11-29 ("Unauthorized Access"), so the desk cannot create a GitHub release on Dann's repository. Release uploads are his paste.
+
+**RE-MEASURED 2026-12-03 03:0x, FOUR DAYS ON: STILL TWO OF FIVE, AND HOMR HAS RESTORED NOTHING.** A ranged request against each of the five assets `fetch-omr-models.mjs:39` names returns 206 for both `segnet_308` zips and **404 for all three checkpoint-465 zips** (`encoder..._fp16`, `encoder...`, `decoder...`). The script still points at `liebharc/homr/releases/download/onnx_checkpoints` (`:39`) and `OMR_MODELS_STRICT` (`:50`, `:153`) is still off unless the environment sets it, so **a production build today would go green carrying two of five models.** The repair ruled on 2026-11-29 is not built.
+
+**The five files are on Dann's Mac at the exact byte counts the script expects**, under `apps/web/static/omr/models/<sha256>/`: decoder 47,309,835; encoder fp16 26,466,256; encoder 52,861,122; segnet fp16 28,667,207; segnet 57,311,361. All five total 212,615,781 bytes and the three that 404 total 126,637,213. **So the repair is an upload of files he already holds.** It is `DANN.md` D22, because it publishes assets under his name on his own public repository.
 
 
 ## WHAT THE RECORDS NAME AND THE DISK DOES NOT HOLD (desk, 2026-11-29 evening)
@@ -6574,3 +6594,106 @@ Learned 2026-12-02 23:1x, on Fable's delta review of the Loupe zoom and row E br
 **The practice: any brief whose steps branch on `isPhone` or on the pointer carries the two-by-two table**, with what each control, each constant, and each rule does in all four cells. A done-when that says "on the desktop" and "on the phone" is not a measurement of four cells.
 
 **A second trap in the same family, measured the same night.** `e2e/loupe-appliance.test.ts:240-253` runs coarse at 768 by 1024 under the `chromium` project and its own comment calls it the desktop branch, which is correct and reads as a contradiction. **The Playwright projects are named `chromium` and `phone`** (`apps/web/playwright.config.ts:27`, `:46`); there is no project called desktop, and `e2e/` runs entirely under `chromium`, coarse blocks included.
+
+## A STRING COST MEASURE THAT SEARCHES `i18n.ts` MISSES THE GUIDE'S INLINE CAPTIONS (desk, 2026-12-03 03:1x, measured this session; CORRECTED at 03:4x)
+
+**The CONTROLS rename's cost measure of 2026-12-02 records that `GuideContent.svelte` has no singer-facing site holding the surface's name** (`INBOX.md:1090`, naming `i18n.ts:237`, `names.ts:268`, and nine occurrences in `LearnContent.svelte`). **That half of the line is wrong.** Measured on `Shane` at `100163da`:
+
+| file | occurrences | lines holding one | case |
+|---|---|---|---|
+| `GuideContent.svelte` | **33** | 28 | 31 capitalized, 2 lower-case, 0 upper-case |
+| `LearnContent.svelte` | **13** | 9 | 13 upper-case, 0 otherwise |
+
+**The cause of the miss: the Guide's and Learn's prose is inline in the component, not in `i18n.ts`.** A census keyed on translation keys sees the whole interface and neither of the two documents a singer reads end to end. **So a string rename's cost is measured over `apps/web/src` entire, case-insensitively, and the report says which files it searched.** The case matters on its own: `LearnContent.svelte`'s thirteen are all `DRAWER` and `TIROIR` in capitals, so a case-sensitive grep for `Drawer` returns nothing there and reads as an absence.
+
+**A COUNT OF LINES IS NOT A COUNT OF OCCURRENCES, AND THIS DESK PUBLISHED ONE AS THE OTHER.** The first version of this section, written at 03:1x, gave `GuideContent.svelte` 28 occurrences. 28 is `grep -c`, the number of LINES with a match; the occurrences are 33 (`grep -o | wc -l`). `INBOX.md:1090`'s own "nine occurrences in `LearnContent.svelte`" is the same error, and the figure is 13 on 9 lines. **When a count is the answer to the question, take it with `grep -o | wc -l` and say which of the two the figure is.**
+
+**AND THE CONSEQUENCE THIS SECTION FIRST CLAIMED IS FALSE.** It said a rename lane trusting that record line would ship leaving the Guide calling the surface the Drawer. **It would not.** `brief-code-controls-and-ipa-rename_r3_2026-12-02.md:154` carries "Step 3b, the GUIDE's thirty-one occurrences", so the rename brief counts them itself, and `review-fable-brief-controls-and-ipa-rename-r3_r1_2026-12-02.md:204` already orders the stale "carries none" line removed. **The stale record line is real and the risk it would have caused is not.** The desk measured one line of a memory file and wrote a sentence about what a lane would do without reading the lane's brief, which is `CONTRACT.md` §0.4 exactly: the scope of a sentence never exceeds the scope of what was measured. Caught by Fable's delta review, not by the desk.
+
+**A second finding from the same read, and it belongs to plan item B2 rather than to any rename:** several of those captions are stale against ratified names in ways no rename touches. `:425` names the retired tab "Fit" and calls the page "the WYSIWYG Paper"; `:115` and `:425` give the DRAWER's three sections as Metadata, Analysis and Notation, against the REPERTOIRE, PIECE, INPUT, ANALYSIS and VOICE the desk saw on the running preview this session. **Every Guide figure is a claim about what Ilya shows, which is B2's own reason for opening all fourteen.** Worded by the desk under `CONTRACT.md` §1 item 6; his to strike.
+
+## ESTIMATES BY KIND OF JOB, actuals from the 2026-12-03 desk
+
+Both figures are the harness's own count, not the agent's self-report. **Neither agent reported a
+count, because both briefs forbade it**, which is the practice the three low self-reports of
+2026-12-01 argue for.
+
+| kind of job | actual | cap | tool uses | minutes | quoted range before |
+|---|---|---|---|---|---|
+| **Fable review of ONE brief alone**, read through the bridge, no report, no build, the desk having checked the citations first | **173,782** | 300k | 25 | 5.6 | 180k to 300k |
+| **Fable DELTA review of a brief revision, spawned fresh** | **131,065** | 200k | 12 | 4.5 | prior actuals 171,926 and 168,865 |
+
+**BOTH CAME IN UNDER THE FLOOR OF THEIR RANGE**, the first by 6k and the second by 38k against the
+lower of its two prior actuals. **So both floors come down: quote 130k to 300k for a single-brief
+review and 130k to 200k for a delta.** The cap stays at the top in each case, which is what a cap is
+for.
+
+**What the two reviews bought, for the record, because the estimate exists to place work and not to
+judge it** (`CONTRACT.md` §4). The first found six blocking faults in a brief the desk thought
+finished, among them a done-when that could not pass, a test forbidden and required in the same
+brief, and a straight apostrophe in quoted French. The second found two more in the revision, one of
+them a cost the desk had priced at six strings when it is eight. **Neither desk pass would have found
+any of them**, and the delta review cost less than half its cap.
+
+**A THIRD ACTUAL THE SAME NIGHT, and it is a new kind.** **Sonnet whole-tree sweep for a class of
+CHARACTER, with a four-way classification and a hand check of every non-comment hit: 160,696 tokens,
+26 tool uses, 5.4 minutes, cap 200k.** Quoted from the nearest neighbouring kind, a read-only
+whole-tree sweep for a class of string, at 110k to 200k; the actual sits near the top of it, so the
+range holds and the cap was right. **Quote 110k to 200k and cap at 200k for a sweep that classifies
+rather than only counts.**
+
+**What made it worth more than its tokens: it classified 391 occurrences into 48 prose, 54 marker,
+213 comment and 76 code.** A desk grep had found 110 files and would have reported the whole 391 as
+a house-style breach. **The 213 in comments and the 52 lone table cells standing for "none" are not
+breaches at all**, and the desk had already started down that road tonight before narrowing the
+measure. **So the farm-out bought the distinction, not the count**, which is the shape of job worth
+sending: mechanical, verifiable, and large enough that the desk would have sampled where a helper
+reads all of it.
+
+**A FOURTH ACTUAL, AND IT CONFIRMS THE ONE KIND THE RECORD ALREADY HAD.** **Fable as-built read of one
+whole lane, spawned fresh, cloning the branch into its own container and running the gates there:
+142,173 tokens, 28 tool uses, 29.3 minutes, cap 300k** (lane 100, row 137). The 2026-12-01 actual for
+the same shape over one lane STEP was 146,651 in 26.9 minutes. **Two actuals now agree inside 5k
+tokens and 3 minutes, so quote 140k to 160k and about 30 minutes, and cap at 260k to 300k.** **Quote
+the minutes to Dann, not the tokens**, as the earlier entry says: 23 of the 27 minutes then, and most
+of the 29 now, were spent waiting on suites.
+
+**WHAT THE 142k BOUGHT, because the estimate places work and never judges it.** The lane had left gate
+5 unrun, reporting Playwright's chromium figures under its name, and had matched gate 4 by arithmetic
+having taken no clean baseline. **Fable ran both: gate 5 at `913 passed | 5 skipped (918)` and gate 4
+at `7145 passed | 1 skipped (7146)`, the second reconciling exactly.** It also corrected the lane on
+its own flake reading, in the lane's favour and against its reasoning: the lane said neither file it
+touched reaches `time-signature-card`, and the spec loads `/`, so the effect does run; the flake
+reading survives on structure instead. **A desk read of the report alone would have carried both the
+unrun gate and the wrong reason.**
+
+## AN AS-BUILT BRIEF MUST BOUND ITS PLAYWRIGHT, OR THE READ RUNS FOR HOURS (desk fault, 2026-12-03 05:2x)
+
+**I wrote two as-built briefs the same night from the same template, and only one of them bounded the Playwright.** Both said to run the gates in the agent's own clone and to control every "it fails on the base too" claim. **Lane 100's read took 29.3 minutes and ran 16 specs on the branch and 4 on the base. Lane 99's was still running at 97 minutes with no report written**, and the difference is that lane 99's brief named both Playwright projects, 366 chromium tests and 78 phone, while lane 100's named the specs in question.
+
+**The arithmetic that makes this a trap and not a slow day:** a full chromium project measures about 65 minutes on this tree (`ENVIRONMENT.md`, the gate-timing memo), and an as-built read that runs it on the branch AND on the base is two hours before a single line is read. **The unit gates are cheap and the browser gates are not**, and a brief that lists them together as "the gates" hides a factor of fifty.
+
+**THE RULE: an as-built brief names the Playwright specs to run, never a project.** The specs in question are the ones the lane's own report disputes, plus any the reader finds reachable from the change. Where a whole project is genuinely wanted, the brief says so in its own sentence, quotes the minutes, and raises the cap for them. **And the three or four questions that are READS rather than RUNS are listed first and marked as the priority**, so a read that runs out of time still returns what only a reader can give.
+
+**What it cost: an hour of a Fable run, and nothing else**, because the desk caught it from the absence of the report file rather than from the agent. **The correction went to the agent mid-run** with the specs named, the reads prioritized, and an instruction that an incomplete report marking what it could not establish beats a complete one an hour later. **An overrun is not a fault** (`CONTRACT.md` §4, Dann 2026-11-25 01:01); a quote that hides a factor of fifty is the desk's. Worded by the desk under `CONTRACT.md` §1 item 6; his to strike.
+
+## FOUR HARD-WON FACTS ABOUT RUNNING THE GATES IN A CLOUD CONTAINER (from Fable's lane 99 read, 2026-12-03)
+
+**Reported by the helper from its own runs, not measured by the desk**, and each cost it time:
+
+- **`gh repo clone` FAILS with HTTP 403 in a cloud container** because GraphQL is closed to it. **`git clone` over HTTPS works.** Both as-built briefs of 2026-12-03 named `gh repo clone` first; name `git clone` first from now on.
+- **Playwright needs `PW_CHROMIUM_PATH=/usr/bin/google-chrome`** there.
+- **The full chromium project is over 90 minutes on two cores**, which is why the section above asks a brief to name specs rather than a project.
+- **Gate 4 took 805 seconds** in that container, against 999 seconds in the lane 100 reader's. **So quote gate 4 at 13 to 17 minutes wherever it runs on two cores.**
+
+**ESTIMATES BY KIND OF JOB, the night's fourth and fifth actuals.** **Fable as-built read of one whole lane, cloning and running the gates itself: 142,173 tokens in 29.3 minutes over 28 tool uses (lane 100), and 238,539 tokens in 109 minutes over 52 tool uses (lane 99), both against a 300k cap.** The difference is the Playwright: lane 100's brief named the specs, lane 99's named both projects. **Tokens scale with what is read and minutes with what is run**, so quote the two separately: 140k to 240k, and 30 minutes for a specs-only read against two hours or more for a project run.
+
+## A LITERAL CONTROL BYTE MAKES A `.ts` FILE INVISIBLE TO EVERY DIFF (desk, 2026-12-03 10:1x, measured by reading the bytes)
+
+**`apps/web/src/lib/library/binder.ts` line 77 holds `.replace(/[\x00-\x1f\x7f]/g, ' ')` written with the REAL bytes, not escapes.** Measured: the file carries exactly one NUL, at byte offset 3517 of 11,990, inside that character class. **Git therefore classes the whole file as binary**, and every diff of it prints `Bin 11990 -> 12494 bytes` and no content.
+
+**WHAT THAT COST, on the night it was found.** `cloud-lane-100` refactored that file by 504 bytes, splitting `binderFileName` into `sanitizeFileName`, `capFileNameBytes` and `safeFileName`, which is its brief's step 3 and which the page name now depends on. **The lane's own report named five changed files where its commit changed eight, and named neither this file nor `page-config.ts` nor `voice/chart/print-sheet.ts`. Fable's as-built read named none of the three either, and returned MERGE.** Neither was careless: a reviewer reading a diff sees `Bin` and moves on. **The desk found it only by diffing the file's two versions outside git with the NUL stripped**, and then read the change: it is correct and on-brief, and `binderFileName`'s behaviour is preserved, fallback before cap in both versions.
+
+**THE REPAIR IS ONE LINE AND IT IS NOT COSMETIC: write the three bytes as `\u0000`, `\u001f` and `\u007f`.** The regex is then identical, the file is text, and every future diff of it is readable. **Until that lands, any change to `binder.ts` is unreviewable by diff**, including one that alters the sanitizer every exported file name and every page name passes through.
+
+**THE GENERAL RULE: a reviewer who sees `Bin` on a source file has found a defect in the project's ability to review itself, not a file to skip.** Check for it with `git --no-optional-locks diff --stat` before trusting any lane's list of changed files, and check a lane's file count against `git show --stat` rather than against its report.

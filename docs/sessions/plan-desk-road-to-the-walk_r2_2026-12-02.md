@@ -1,6 +1,6 @@
 # The road to the walk, the last looks, and the colleagues
 
-r2, written by the desk 2026-12-02 00:4x and amended in place by the desk 2026-12-03 00:2x (five marks: skins struck in group 0 and A10, A4 running, A3's blocker corrected, C3 half closed), after Dann's ruling that images come late and his
+r2, written by the desk 2026-12-02 00:4x, amended in place 2026-12-03 00:2x and again 2026-12-03 10:1x after Dann's two merges (the 00:2x marks were: skins struck in group 0 and A10, A4 running, A3's blocker corrected, C3 half closed), after Dann's ruling that images come late and his
 instruction to reshape the plan with the desk's own optimizations. **r1 (md5 `361ca798`) is
 superseded.** This is the guiding document for the final stages and the thing progress is
 gauged against.
@@ -43,9 +43,11 @@ urgent in themselves.
   legibility and ease of use, and that is not solved (`OPEN.md`, SKINS ARE OUT OF THIS RELEASE;
   `SCHEDULE.md` 9c). **This group 0 item closed before r2 was written and r2 carried it stale;
   corrected by the desk 2026-12-03 00:2x, DESK DEFAULT.**
-- `[ ]` `[D]` **Row 137, the name a printed or saved page takes.** Nothing sets
-  `document.title`, so every save proposes the same filename. Taste, and small, but it changes
-  a string the Guide will teach.
+- `[M]` `[D]` **Row 137, the name a printed or saved page takes. CLOSED AND MERGED 2026-12-03.** He
+  ruled the shape in three rulings inside one hour on 2026-12-03 (00:30, 00:36, 00:40): `<composer> -
+  <title> - <document>`, the composer in the page's own language, no identifier. Built on
+  `cloud-lane-100`, read as built by Fable (MERGE, no blocker), merged by Dann 10:12.
+  **GROUP 0 IS NOW CLOSED.**
 
 ## Group A: what a singer touches. Nothing in B starts until this closes
 
@@ -55,11 +57,12 @@ Ordered so that the items which change what the Guide must teach come first.
   English and French together, the French as marked drafts.
 - `[ ]` A2. The eleven advice lines name their section, then the CONTROLS and « LES COMMANDES »
   rename.
-- `[B]` A3. The Loupe's mid-word hyphen. Briefed to r2, Fable-cleared. **Its branch
-  `cloud-lane-98` exists at `bb2bc468` and carries no work** (Dann cut it 2026-12-02 21:51), so
-  it no longer waits on a branch. **It waits on A4 merging**, because both edit `Loupe.svelte`
-  and A4 is already fighting that file's 2,992-line ratchet. DESK DEFAULT 2026-12-03 00:1x.
-- `[~]` A4. Row E: the 44 px caret floor under a coarse pointer only, with the bar centred and
+- `[B]` A3. The Loupe's mid-word hyphen. Briefed to r2, Fable-cleared. **UNBLOCKED 2026-12-03 10:11:
+  A4 has merged, so the reason it waited is gone.** Its branch `cloud-lane-98` sits at `bb2bc468`
+  and carries no work, so it needs cutting again from the new tip before it runs. **The ratchet on
+  `Loupe.svelte` stays at 2,992 for this item**, which is the whole reason the desk did not lower it
+  to 2,987 when lane 99 offered: A3 edits the same file. DESK DEFAULT, his to overrule.
+- `[M]` A4. **MERGED 2026-12-03 10:11.** Row E: the 44 px caret floor under a coarse pointer only, with the bar centred and
   note-spaced to Gould. Ruled 2026-11-30 20:34, amended 2026-12-01 09:15, and amended again
   2026-12-02 23:08 and 23:10 (the engraving takes no zoom on any surface) with the foot pair's
   scan gate ratified 23:35. **Briefed, cleared, and RUNNING on `cloud-lane-99` from 2026-12-03
