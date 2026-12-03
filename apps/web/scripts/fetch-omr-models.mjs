@@ -19,7 +19,7 @@
  * OCR off. Names, sizes, and SHA-256 values are the records in the changed
  * port's manifest (`third_party/homr-web/src/models/manifest.ts`).
  *
- * Each file is homr's own release asset, a zip holding the one `.onnx` file.
+ * Each file is a release asset on Dann's mirror of homr's file, a zip holding the one `.onnx` file.
  * A file already present with the right SHA-256 is not downloaded again.
  *
  * THE MODELS ARE GENERATED, NEVER EDITED, AND NEVER COMMITTED: the folder is
@@ -36,7 +36,7 @@ import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync 
 import { fileURLToPath } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
 
-const RELEASE = 'https://github.com/liebharc/homr/releases/download/onnx_checkpoints';
+const RELEASE = 'https://github.com/DannMitton/Ilya/releases/download/omr-models-465';
 const DEST = new URL('../static/omr/models/', import.meta.url);
 
 const MODELS = [

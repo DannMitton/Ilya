@@ -32,6 +32,17 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # The score reader's models, 212.6 MB, fetched from the omr-models-465
+      # release. The path also receives metre/ and underlay/ on a build, and the
+      # key hashes neither of their scripts, so after a revision of either, the
+      # old file can return beside the new one in CI's build output. Nothing
+      # deploys from CI's build.
+      - name: Cache the score reader's models
+        uses: actions/cache@v4
+        with:
+          path: apps/web/static/omr/models
+          key: omr-models-${{ runner.os }}-${{ hashFiles('apps/web/scripts/fetch-omr-models.mjs') }}
+
       # Type-check the whole web project with svelte-check, including modules that
       # nothing imports yet (the engine batch core). vite build tree-shakes those
       # away and esbuild does not type-check, so this step is what actually guards
@@ -118,6 +129,25 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      # The score reader's models, 212.6 MB, fetched from the omr-models-465
+      # release. The path also receives metre/ and underlay/ on a build, and the
+      # key hashes neither of their scripts, so after a revision of either, the
+      # old file can return beside the new one in CI's build output. Nothing
+      # deploys from CI's build.
+      - name: Cache the score reader's models
+        uses: actions/cache@v4
+        with:
+          path: apps/web/static/omr/models
+          key: omr-models-${{ runner.os }}-${{ hashFiles('apps/web/scripts/fetch-omr-models.mjs') }}
+
+      # Fetch the models here, strictly, so the download happens outside the web
+      # server's 30 seconds (playwright.config.ts). `pnpm dev` then finds the
+      # files present and skips them. The suite reads no scan; the models matter
+      # to this job for that window alone.
+      - name: Fetch the score reader's models
+        working-directory: apps/web
+        run: OMR_MODELS_STRICT=1 node scripts/fetch-omr-models.mjs
 
       - name: Cache Playwright's browsers
         uses: actions/cache@v4
