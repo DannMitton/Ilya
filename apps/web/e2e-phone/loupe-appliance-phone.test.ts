@@ -1,12 +1,13 @@
 /**
- * The appliance lane does not change the phone (`docs/sessions/brief-code-loupe-appliance_r4_2026-11-30.md`, "The phone, named rather than assumed"). At 390 x 844 on real touch:
- * the row holds its two text glyphs and no zoom pair; `.loupe-window` keeps `overflow-y: hidden` and `touch-action: pan-x`; the dismiss swipe still closes the Loupe; and a press of
- * the foot plus changes the print's drawn width, the engraving window's height, and the card's width. The scan is the SYNTHETIC rig (`e2e/loupe-appliance-rig.ts`), so these are rig figures.
+ * The Loupe's foot pair on the phone (`docs/sessions/brief-code-loupe-zoom-retirement-and-row-e_r4_2026-12-02.md`, step 7; first written for `brief-code-loupe-appliance_r4_2026-11-30.md`). At 390 x 844 on real touch:
+ * the row holds its two text glyphs and no zoom pair; `.loupe-window` keeps `overflow-y: hidden` and `touch-action: pan-x`; the dismiss swipe still closes the Loupe; and the foot pair,
+ * present only where there is a scan (Dann 2026-12-02 23:35, `OPEN.md:5544`), drives the PRINT and never the engraving: a press changes the print's drawn width and nothing about the
+ * engraving's strip or window, and the pair goes grey where the print can go no further. The scan is the SYNTHETIC rig (`e2e/loupe-appliance-rig.ts`), so these are rig figures.
  *
  *     pnpm --filter @ilya/web exec playwright test --project=phone loupe-appliance-phone
  */
 import { test, expect, type Page } from '@playwright/test';
-import { FIXTURE, attachScan } from '../e2e/loupe-appliance-rig';
+import { FIXTURE, attachScan, footPair } from '../e2e/loupe-appliance-rig';
 import { writeFileSync, existsSync, readFileSync } from 'node:fs';
 
 function record(name: string, data: unknown): void {
@@ -40,6 +41,9 @@ async function raise(page: Page) {
 	await page.waitForTimeout(900);
 }
 
+/** The engraving window's height at every reading, CSS pixels. NOT DERIVED: taken from a run on 2026-12-03 (A4 step 7). */
+const WIN_H = 102.17;
+
 const reading = (page: Page) =>
 	page.evaluate(() => {
 		const win = document.querySelector('.loupe-window') as HTMLElement;
@@ -48,12 +52,13 @@ const reading = (page: Page) =>
 			imgW: document.querySelector('.print .strip img')!.getBoundingClientRect().width,
 			winH: win.getBoundingClientRect().height,
 			cardW: document.querySelector('.loupe')!.getBoundingClientRect().width,
+			stripW: document.querySelector('.loupe-strip')!.getBoundingClientRect().width,
 			overflowY: cs.overflowY,
 			touchAction: cs.touchAction,
 		};
 	});
 
-test.describe('the appliance lane leaves the phone as it was', () => {
+test.describe('the phone: the foot pair drives the print and never the engraving', () => {
 	test.setTimeout(180_000);
 
 	test('the row keeps its two text glyphs and no zoom pair; the window keeps overflow-y hidden and pan-x', async ({ page }) => {
@@ -71,24 +76,84 @@ test.describe('the appliance lane leaves the phone as it was', () => {
 		expect(r.touchAction).toBe('pan-x');
 	});
 
-	/* THE PHONE SEQUENCE (step 6 of the appliance lane): foot minus, minus, then plus four times. On this rig the print opens at the scan's own pixels (3598) and the card at the phone's
-	   cap, so a plus first has nowhere to go, then the zoom climbs back through 1 and past it. The expected figures are what the `0e2d6b35` source gives, read from the lane report. */
-	test('foot minus, minus, then plus four times: the print, the window and the card follow the Loupe\'s zoom as before, and the card stays at the phone\'s cap', async ({ page }) => {
+	/* THE PHONE SEQUENCE: foot minus, minus, then plus twice. On this rig the print opens at the scan's own pixels (3598), so a plus first has nowhere to go (done-when 13). The ENGRAVING does not
+	   follow the pair any more (Dann 2026-12-01 18:54): its strip and its window hold one figure at every reading (done-when 11). Readings 5 and 6 of the old sequence pressed a plus that is now grey,
+	   and are replaced by the grey assertions in the next tests. The window height below is NOT DERIVED: it was taken from a run on 2026-12-03. */
+	test('foot minus, minus, then plus twice: the print follows the pair, the engraving holds one width and one height, and the card stays at the phone\'s cap', async ({ page }) => {
 		await raise(page);
 		const seen = [await reading(page)];
-		for (const name of ['Zoom out', 'Zoom out', 'Zoom in', 'Zoom in', 'Zoom in', 'Zoom in']) {
+		for (const name of ['Zoom out', 'Zoom out', 'Zoom in', 'Zoom in']) {
 			await page.getByRole('button', { name, exact: true }).tap();
 			await page.waitForTimeout(900);
 			seen.push(await reading(page));
 		}
 		record('phone.sequence', seen);
-		const imgW = [3598, 2878.39, 2302.72, 2878.39, 3598, 3598, 3598];
-		const winH = [102.17, 81.73, 65.39, 81.73, 102.17, 127.72, 159.64];
+		const imgW = [3598, 2878.39, 2302.72, 2878.39, 3598];
 		seen.forEach((r, i) => {
 			expect(r.imgW, `the print's drawn width at reading ${i}`).toBeCloseTo(imgW[i], 0);
-			expect(r.winH, `the engraving window's height at reading ${i}`).toBeCloseTo(winH[i], 0);
+			expect(r.winH, `the engraving window's height at reading ${i}`).toBeCloseTo(WIN_H, 0);
+			expect(r.stripW, `the engraving strip's width at reading ${i}`).toBeCloseTo(seen[0].stripW, 1);
 			expect(r.cardW, `the card's width at reading ${i}`).toBeCloseTo(299.25, 1);
 		});
+	});
+
+	test('the foot pair is ABSENT where there is no scan, and present with two buttons once there is one', async ({ page }) => {
+		await page.emulateMedia({ reducedMotion: 'reduce' });
+		await page.goto('/');
+		await page.locator('input.hidden-input').setInputFiles(FIXTURE);
+		await page.getByRole('tab', { name: 'MELODY' }).tap();
+		await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached' });
+		await page.waitForTimeout(6_000);
+		const asWritten = page.getByRole('button', { name: 'As written' });
+		if (await asWritten.count()) await asWritten.first().tap();
+		const hit = page.locator('.score-page [data-hit]').first();
+		await hit.scrollIntoViewIfNeeded();
+		await hit.tap();
+		await page.locator('.loupe .loupe-header').waitFor();
+		const without = await footPair(page).count();
+		await attachScan(page);
+		await page.getByRole('button', { name: 'Close', exact: true }).tap();
+		await expect(page.locator('.loupe')).toHaveCount(0);
+		await hit.tap();
+		await page.locator('.loupe .loupe-header').waitFor();
+		await page.locator('.print .strip img').waitFor();
+		await page.waitForTimeout(600);
+		const withScan = await footPair(page).count();
+		record('phone.footPairScanGate', { without, withScan });
+		expect(without, 'isPhone true and no scan').toBe(0);
+		expect(withScan, 'isPhone true with a scan').toBe(2);
+	});
+
+	/* DONE-WHEN 13, the four grey assertions. The third has the print's own range in it: a grey that ignored her pinch would pass the first two. */
+	test('the pair goes grey: the plus at the clamp, the minus at step -3, and the plus after two minus presses and one tap on the aperture', async ({ page }) => {
+		await raise(page);
+		const minus = page.getByRole('button', { name: 'Zoom out', exact: true });
+		const plus = page.getByRole('button', { name: 'Zoom in', exact: true });
+		const atClamp = { plus: await plus.isDisabled(), minus: await minus.isDisabled() };
+		expect(atClamp, 'at the clamp the plus is disabled and the minus enabled').toEqual({ plus: true, minus: false });
+		for (let i = 0; i < 3; i++) {
+			await minus.tap();
+			await page.waitForTimeout(700);
+		}
+		const atFloorStep = { minus: await minus.isDisabled(), plus: await plus.isDisabled() };
+		expect(atFloorStep.minus, 'at step -3 the minus is disabled').toBe(true);
+		expect(atFloorStep.plus, 'and the plus is live').toBe(false);
+		await plus.tap();
+		await page.waitForTimeout(700);
+		await plus.tap();
+		await page.waitForTimeout(700);
+		await plus.tap();
+		await page.waitForTimeout(700);
+		expect(await plus.isDisabled(), 'back at step 0 the print is at its own pixels, so the plus is disabled').toBe(true);
+		await minus.tap();
+		await minus.tap();
+		await page.waitForTimeout(700);
+		expect(await plus.isDisabled(), 'at step -2 the plus is live').toBe(false);
+		await page.locator('.print .strip').tap({ position: { x: 100, y: 40 } });
+		await page.waitForTimeout(700);
+		const afterTap = { plus: await plus.isDisabled(), minus: await minus.isDisabled(), imgW: (await reading(page)).imgW };
+		record('phone.grey', { atClamp, atFloorStep, afterTap });
+		expect(afterTap.plus, 'after two minus presses and one tap the print is at its own pixels and the plus is disabled').toBe(true);
 	});
 
 	test('the dismiss swipe still closes the Loupe', async ({ page }) => {

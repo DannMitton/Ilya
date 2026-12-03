@@ -67,6 +67,8 @@ export class LoupePrint {
 	#returnTo: Element | null = null;
 	/** Bumped each time the Loupe opens itself, so the strip's row can take focus once for each. */
 	focusRequest = $state(0);
+	/** Where the print's own range stands, published by the strip (`LoupePrintStrip.svelte`) for the Loupe's foot pair: it can see neither her pinch nor the aperture's width. False at both ends where there is no strip. */
+	reach = $state({ out: false, in: false });
 
 	attach(deps: PrintDeps): void {
 		this.#deps = deps;
@@ -178,6 +180,7 @@ export class LoupePrint {
 
 	/** The Loupe has closed: focus goes back to where it was before it opened itself (finding 9). */
 	closed(): void {
+		this.reach = { out: false, in: false };
 		const el = this.#returnTo as HTMLElement | null;
 		this.#returnTo = null;
 		if (el && typeof el.focus === 'function' && el.isConnected) el.focus();
@@ -196,8 +199,7 @@ export const LETTER_OF_SPACE = 1.59;
 /**
  * CSS pixels per scan pixel the page is drawn at (lane A steps 3 and 5). The BASE is the bar's span fitted to the window (his 17:50 ruling), raised
  * where that would draw the print's letters under `MIN_LETTER_PX`, on every device. Her pinch multiplies it, and ON THE PHONE the Loupe's plus and minus do too
- * (JOINING item 14: one zoom for the picture and the notes), so the singer may choose smaller. ON THE DESKTOP `zoom` is 1 here (the appliance lane, step 5: the foot
- * pair keeps the engraving), and the strip's own pair holds a scale of its own (`loupeAperture.scale`) that replaces this BASE once she has pressed it. Never past the scan's own pixels: the page is drawn from the stored scan at
+ * (JOINING item 14: one zoom for the picture and the notes), so the singer may choose smaller. ON THE DESKTOP `zoom` is 1 here (the foot pair is absent where `isPhone` is false, Dann 2026-12-01 18:54, and the foot pair never reaches the engraving any more), and the strip's own pair holds a scale of its own (`loupeAperture.scale`) that replaces this BASE once she has pressed it. Never past the scan's own pixels: the page is drawn from the stored scan at
  * its own resolution, and enlarging it further would stretch the picture, not show more. Where the floor and the fit cannot both hold, the floor wins and the
  * bar is wider than the window; the aperture then opens at the bar's start (`openOffset`) and she drags for its tail.
  */

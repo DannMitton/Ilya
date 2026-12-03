@@ -36,8 +36,9 @@
  *   is in pixels, so a floor-limited measure shrinks less than the notation
  *   does. `fitSong` therefore measures the measures that limit it again after
  *   each lowering, up to `FIT_PASSES` times.
- * - The zoom steps by `ZOOM_STEP` (1.25) either way, `ZOOM_LIMIT` (3) steps
- *   each side, and ignores the legibility floor: it is the singer's choice.
+ * - The zoom (the phone's foot pair, which drives the PRINT alone since Dann's
+ *   ruling of 2026-12-01 18:54) steps by `ZOOM_STEP` (1.25) either way,
+ *   `ZOOM_LIMIT` (3) steps each side, and ignores the legibility floor.
  */
 import type { ParsedScore, VocalLineEvent } from '@ilya/score-parser';
 import { positionsInMeasure, type Cursor } from '$lib/score/entry';
@@ -185,10 +186,11 @@ export function measureHold(score: ParsedScore, measure: number): MeasureHold {
 /**
  * Which song a size belongs to: the title, the measure count, the first event,
  * and the room it was fitted to (to eight px, the viewport and drawer, so a
- * resize that matters refits and a hair does not). Not the event count: entering
+ * resize that matters refits and a hair does not), and whether the pointer is
+ * coarse (the tap floor binds only then, so a flip is a different fit). Not the event count: entering
  * a note must not change the size under the singer's hand. Not the page's scale
  * either: it differs from one system to the next, and a song has one size.
  */
-export function songKey(score: ParsedScore, room: number, isPhone: boolean): string {
-	return [score.workMetadata?.title ?? '', score.measures.length, score.vocalLine[0]?.id ?? '', Math.round(room / 8), isPhone ? 'p' : 'd'].join('|');
+export function songKey(score: ParsedScore, room: number, isPhone: boolean, coarse: boolean): string {
+	return [score.workMetadata?.title ?? '', score.measures.length, score.vocalLine[0]?.id ?? '', Math.round(room / 8), isPhone ? 'p' : 'd', coarse ? 'c' : 'f'].join('|');
 }

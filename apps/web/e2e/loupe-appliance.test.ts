@@ -8,7 +8,7 @@
  */
 import { test, expect } from '@playwright/test';
 import { writeFileSync, existsSync, readFileSync } from 'node:fs';
-import { raise, raiseFresh, read, press, stepTo, sweep, distinct, WIDEST_BAR, NARROWEST_BAR, MID_BAR, PAGE_W, SPAN_OF, SPACE, PAGE_H, type Reading } from './loupe-appliance-rig';
+import { raise, raiseFresh, read, press, stepTo, sweep, distinct, installPointerStub, setCoarse, watching, collectLoupeLines, footPair, WIDEST_BAR, NARROWEST_BAR, MID_BAR, PAGE_W, SPAN_OF, SPACE, PAGE_H, type Reading } from './loupe-appliance-rig';
 
 /** The fixture's measures are bars 2 to 18 in the Loupe's tag (the first hit reads m. 2). */
 const FROM = 2;
@@ -49,40 +49,43 @@ test.describe('step 1: the card takes one width on the desktop', () => {
 	}
 });
 
-test.describe('step 2: the engraving lives inside the card and scrolls', () => {
+/* A4 (`brief-code-loupe-zoom-retirement-and-row-e_r4_2026-12-02.md`, step 6, done-when 14). THE WIDE HALF THIS TEST HAD IS REMOVED: it made the engraving wider than the window with three
+   presses of the foot's plus, which the ruling of 2026-12-01 18:54 retired (the engraving's zoom). Whether any bar of the rig now overflows is recorded below and pinned, not invented. */
+test.describe('step 2: the engraving lives inside the card and is centred in the window', () => {
 	test.setTimeout(240_000);
-	test('a narrower engraving draws centred, a wider one scrolls sideways, and the card is the same in both', async ({ page }) => {
+	test('under a fine pointer the narrowest bar and the widest bar that fits draw with equal air to a pixel, and the card is the same in both', async ({ page }) => {
 		await page.setViewportSize({ width: 1680, height: 1152 });
 		await raise(page);
 		await page.waitForTimeout(4_000);
+		const pointer = await page.evaluate(() => ({ coarse: matchMedia('(pointer: coarse)').matches, anyCoarse: matchMedia('(any-pointer: coarse)').matches }));
 		const rows = await sweep(page, FROM, TO);
+		const fits = rows.filter((r) => r.stripW <= r.win.clientW);
 		const narrow = rows.reduce((a, b) => (b.stripW < a.stripW ? b : a));
-		// Three presses of the foot's plus make the engraving wider than the window on the widest bar.
-		const widest = rows.reduce((a, b) => (b.stripW > a.stripW ? b : a));
-		const centred = await page.evaluate(() => {
-			const w = document.querySelector('.loupe-window') as HTMLElement;
-			const s = document.querySelector('.loupe-strip') as HTMLElement;
-			return { left: s.getBoundingClientRect().left - w.getBoundingClientRect().left, right: w.getBoundingClientRect().right - s.getBoundingClientRect().right, clientW: w.clientWidth, stripW: s.getBoundingClientRect().width, scrollW: w.scrollWidth };
-		});
+		const widestFitting = fits.reduce((a, b) => (b.stripW > a.stripW ? b : a));
+		const overflowing = rows.filter((r) => r.win.scrollW > r.win.clientW + 1).map((r) => r.bar);
+		const air = () =>
+			page.evaluate(() => {
+				const w = document.querySelector('.loupe-window') as HTMLElement;
+				const s = document.querySelector('.loupe-strip') as HTMLElement;
+				const wr = w.getBoundingClientRect();
+				const sr = s.getBoundingClientRect();
+				return { left: sr.left - wr.left, right: wr.right - sr.right, clientW: w.clientWidth, scrollW: w.scrollWidth, stripW: sr.width };
+			});
 		await stepTo(page, narrow.bar);
-		const nArr = await page.evaluate(() => {
-			const w = document.querySelector('.loupe-window') as HTMLElement;
-			const s = document.querySelector('.loupe-strip') as HTMLElement;
-			const wr = w.getBoundingClientRect();
-			const sr = s.getBoundingClientRect();
-			return { left: sr.left - wr.left, right: wr.right - sr.right, clientW: w.clientWidth, scrollW: w.scrollWidth, stripW: sr.width };
-		});
+		const nArr = await air();
 		const nCard = await read(page);
-		await stepTo(page, widest.bar);
-		for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
-		await page.waitForTimeout(900);
+		await stepTo(page, widestFitting.bar);
+		const wArr = await air();
 		const wCard = await read(page);
-		record('step2', { first: centred, narrow: { bar: narrow.bar, ...nArr, card: nCard.card }, wider: { bar: widest.bar, stripW: wCard.stripW, clientW: wCard.win.clientW, scrollW: wCard.win.scrollW, card: wCard.card } });
-		expect(Math.abs(nArr.left - nArr.right), 'the narrower strip is centred, to a pixel').toBeLessThanOrEqual(1);
+		record('step2', { pointer, widths: rows.map((r) => ({ bar: r.bar, stripW: r.stripW, clientW: r.win.clientW })), overflowing, narrow: { bar: narrow.bar, ...nArr }, widestFitting: { bar: widestFitting.bar, ...wArr } });
+		expect(pointer, 'a fine pointer').toEqual({ coarse: false, anyCoarse: false });
+		expect(Math.abs(nArr.left - nArr.right), 'the narrowest strip is centred, to a pixel').toBeLessThanOrEqual(1);
+		expect(Math.abs(wArr.left - wArr.right), 'the widest strip that fits is centred, to a pixel').toBeLessThanOrEqual(1);
 		expect(nArr.scrollW).toBeLessThanOrEqual(nArr.clientW + 1);
-		expect(wCard.win.scrollW, 'the wider strip scrolls sideways').toBeGreaterThan(wCard.win.clientW + 1);
 		expect(wCard.card.w).toBe(nCard.card.w);
 		expect(wCard.card.x).toBe(nCard.card.x);
+		/* With no zoom and the caret floor off, no bar of this rig overflows 920 px, so the wide half (a strip that starts at its left end, `Loupe.svelte` `safe center`) is UNREACHABLE on the rig and is not invented. */
+		expect(overflowing, 'bars that overflow the window with no zoom').toEqual([]);
 	});
 });
 
@@ -91,63 +94,9 @@ const one = (xs: number[], places = 1): number[] => distinct(xs, places);
 test.describe('step 3: zoom moves the contents and nothing else', () => {
 	test.setTimeout(240_000);
 
-	test('three presses of the foot pair: one card width, one window height, one card top and left, an unchanged aperture; the drawing changes at each press', async ({ page }) => {
-		await page.setViewportSize({ width: 1680, height: 1152 });
-		await raise(page);
-		await page.waitForTimeout(4_000);
-		const reads: Awaited<ReturnType<typeof read>>[] = [await read(page)];
-		for (let i = 0; i < 3; i++) {
-			await press(page, 'Zoom in');
-			reads.push(await read(page));
-		}
-		record('step3.threePresses', reads.map((r) => ({ card: r.card, winH: r.win.h, aperture: r.aperture, stripW: r.stripW, scrollH: r.win.scrollH, clientH: r.win.clientH })));
-		expect(one(reads.map((r) => r.card.w)), 'card width').toHaveLength(1);
-		expect(one(reads.map((r) => r.win.h)), 'engraving window height').toHaveLength(1);
-		expect(one(reads.map((r) => r.card.y)), 'card top').toHaveLength(1);
-		expect(one(reads.map((r) => r.card.x)), 'card left').toHaveLength(1);
-		expect(one(reads.map((r) => r.aperture.w)), 'aperture width').toHaveLength(1);
-		expect(one(reads.map((r) => r.aperture.h)), 'aperture height').toHaveLength(1);
-		for (let i = 1; i < reads.length; i++) expect(reads[i].stripW, `the drawing's width at press ${i}`).toBeGreaterThan(reads[i - 1].stripW + 1);
-	});
-
-	test('plus twice at one bar, step to the next and back: the window height and the card height are the same three values', async ({ page }) => {
-		await page.setViewportSize({ width: 1680, height: 1152 });
-		await raise(page);
-		await page.waitForTimeout(4_000);
-		await stepTo(page, 8);
-		const a = await read(page);
-		await press(page, 'Zoom in', 2);
-		const b = await read(page);
-		await stepTo(page, 9);
-		const c = await read(page);
-		await stepTo(page, 8);
-		const d = await read(page);
-		record('step3.stepAndBack', [a, b, c, d].map((r) => ({ bar: r.bar, winH: r.win.h, cardH: r.card.h, cardY: r.card.y })));
-		expect(one([a, b, c, d].map((r) => r.win.h), 2), 'window height').toHaveLength(1);
-		expect(one([a, b, c, d].map((r) => r.card.h), 2), 'card height').toHaveLength(1);
-	});
-
-	test('dismiss and reopen at that zoom: the same height', async ({ page }) => {
-		await page.setViewportSize({ width: 1680, height: 1152 });
-		await raise(page);
-		await page.waitForTimeout(4_000);
-		await press(page, 'Zoom in', 2);
-		const before = await read(page);
-		await page.getByRole('button', { name: 'Close', exact: true }).click();
-		await expect(page.locator('.loupe')).toHaveCount(0);
-		await page.locator('.score-page [data-hit]').first().click();
-		await page.locator('.loupe .loupe-header').waitFor();
-		await page.locator('.print .strip img').waitFor();
-		await page.waitForTimeout(900);
-		const after = await read(page);
-		record('step3.reopen', { before: { winH: before.win.h, cardH: before.card.h }, after: { winH: after.win.h, cardH: after.card.h } });
-		expect(after.win.h).toBeCloseTo(before.win.h, 1);
-		expect(after.card.h).toBeCloseTo(before.card.h, 1);
-	});
-
 	/* AT 800 x 800 so that the song's fit is below 1 (the room is narrower than the widest strip), which is the case the brief's mechanism is for. At 1680 x 1152 the fit is 1
 	   on this fixture and this test could not fail. The window changes ONCE after open, when the fit settles; the next bar equals that; a foot press does not move it. */
-	test('on a fresh load at 800 x 800 the window height changes once when the fit settles, the next bar equals it, and a zoom press does not change it', async ({ page }) => {
+	test('on a fresh load at 800 x 800 the window height changes once when the fit settles, and the next bar equals it', async ({ page }) => {
 		await page.setViewportSize({ width: 800, height: 800 });
 		await raiseFresh(page);
 		const atOpen = (await read(page)).win.h;
@@ -163,62 +112,24 @@ test.describe('step 3: zoom moves the contents and nothing else', () => {
 		await page.getByRole('button', { name: 'Next bar', exact: true }).click();
 		await page.waitForTimeout(900);
 		const second = await read(page);
-		await press(page, 'Zoom in');
-		const pressed = await read(page);
-		record('step3.fresh800', { atOpen, settled, settledAfterMs, stable, nextBar: { bar: second.bar, winH: second.win.h }, afterFootPlus: pressed.win.h });
+		/* The press and its assertion ('a zoom press does not change it') went with the engraving's zoom, Dann 2026-12-01 18:54. */
+		record('step3.fresh800', { atOpen, settled, settledAfterMs, stable, nextBar: { bar: second.bar, winH: second.win.h } });
 		expect(Math.abs(settled - atOpen), 'the window changed once after open').toBeGreaterThan(0.5);
 		expect(stable, 'and stayed where it settled').toBeCloseTo(settled, 1);
 		expect(second.win.h, 'the next bar equals it').toBeCloseTo(settled, 1);
-		expect(pressed.win.h, 'a zoom press does not change it').toBeCloseTo(settled, 1);
 	});
 
-	test('at full zoom in the lowest ink is brought into view by a wheel; at zoom 0 nothing is clipped on any bar', async ({ page }) => {
+	/* REMOVED by his ruling of 2026-12-01 18:54 (`OPEN.md`, THE ENGRAVING'S ZOOM RETIRES), which retired the engraving's zoom, each of these tested it: 'three presses of the foot pair: one card
+	   width, one window height, one card top and left, an unchanged aperture, the drawing changes at each press'; 'plus twice at one bar, step to the next and back'; 'dismiss and reopen at that
+	   zoom'; and 'the taken note is in view after each press'. The full-zoom half of the wheel test went with them (nothing sits below the window at zoom 0); its zoom-0 half stays. */
+	test('at zoom 0 nothing is clipped on any bar', async ({ page }) => {
 		await page.setViewportSize({ width: 1680, height: 1152 });
 		await raise(page);
 		await page.waitForTimeout(4_000);
 		const rows = await sweep(page, FROM, TO);
 		const clipped = rows.filter((r) => r.win.scrollH > r.win.clientH + 1).map((r) => ({ bar: r.bar, scrollH: r.win.scrollH, clientH: r.win.clientH }));
-		await press(page, 'Zoom in', 3);
-		const win = page.locator('.loupe-window');
-		const box = (await win.boundingBox())!;
-		const before = await win.evaluate((el) => ({ top: el.scrollTop, max: el.scrollHeight - el.clientHeight, overflowY: getComputedStyle(el).overflowY, touchAction: getComputedStyle(el).touchAction }));
-		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
-		await page.mouse.wheel(0, 4000);
-		await page.waitForTimeout(400);
-		const after = await win.evaluate((el) => ({ top: el.scrollTop, max: el.scrollHeight - el.clientHeight }));
-		record('step3.wheel', { clippedAtZoom0: clipped, before, after });
+		record('step3.wheel', { clippedAtZoom0: clipped });
 		expect(clipped, 'bars with a clipped drawing at zoom 0').toEqual([]);
-		expect(before.max, 'there is something below the window at full zoom').toBeGreaterThan(1);
-		expect(after.top, 'a wheel scrolled the window').toBeGreaterThan(0);
-		expect(after.top).toBeGreaterThanOrEqual(after.max - 1);
-	});
-
-	test('the taken note is in view after each press', async ({ page }) => {
-		await page.setViewportSize({ width: 1680, height: 1152 });
-		await raise(page);
-		await page.waitForTimeout(4_000);
-		const id = await page.locator('.score-page [data-hit]').first().getAttribute('data-hit');
-		const inView = async () =>
-			page.evaluate((id) => {
-				const w = document.querySelector('.loupe-window')!.getBoundingClientRect();
-				const h = document.querySelector(`.loupe-window [data-loupe-hit="${id}"]`)?.getBoundingClientRect();
-				if (!h) return { found: false } as const;
-				return { found: true, in: h.left >= w.left - 1 && h.right <= w.right + 1 && h.bottom > w.top + 1 && h.top < w.bottom - 1, hit: { l: h.left, r: h.right, t: h.top, b: h.bottom }, win: { l: w.left, r: w.right, t: w.top, b: w.bottom } } as const;
-			}, id);
-		const seen = [await inView()];
-		for (let i = 0; i < 3; i++) {
-			await press(page, 'Zoom in');
-			seen.push(await inView());
-		}
-		for (let i = 0; i < 3; i++) {
-			await press(page, 'Zoom out');
-			seen.push(await inView());
-		}
-		record('step3.followed', seen);
-		for (const s of seen) {
-			expect(s.found).toBe(true);
-			expect((s as { in?: boolean }).in).toBe(true);
-		}
 	});
 
 	test('moving the handle changes the aperture\'s height and the card\'s total height with it', async ({ page }) => {
@@ -238,52 +149,33 @@ test.describe('step 3: zoom moves the contents and nothing else', () => {
 });
 
 /* A TABLET: 768 x 1024 under a coarse pointer. `isPhone` is `Math.min(innerWidth, innerHeight) < 768` (`routes/+page.svelte:3636`), so this is the DESKTOP branch,
-   in the phone's layout (`isMobile`, width under 1400). */
+   in the phone's layout (`isMobile`, width under 1400). IT LOSES THE FOOT PAIR (Dann 2026-12-01 18:54, `OPEN.md:5542`, DESK DEFAULT) AND KEEPS THE STRIP'S OWN PAIR. The finger drag that
+   brought the lower ink into view at full zoom went with the engraving's zoom: nothing sits below the window at zoom 0. */
 test.describe('step 3 under a coarse pointer at 768 x 1024', () => {
 	test.setTimeout(240_000);
 	test.use({ viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 
-	test('at zoom 0 nothing is clipped; at full zoom a finger drag brings the lower ink into view; the window height holds across presses', async ({ page }) => {
+	test('the foot pair is absent and the strip\'s own pair draws at 44 x 44; at zoom 0 nothing is clipped; the window height holds across bars', async ({ page }) => {
 		await raise(page);
 		await page.waitForTimeout(4_000);
 		const pointer = await page.evaluate(() => ({ coarse: matchMedia('(pointer: coarse)').matches, w: innerWidth, h: innerHeight }));
 		const rows = await sweep(page, FROM, FROM + 4);
 		const clipped = rows.filter((r) => r.win.scrollH > r.win.clientH + 1).map((r) => ({ bar: r.bar, scrollH: r.win.scrollH, clientH: r.win.clientH }));
-		const zero = await read(page);
-		for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Zoom in', exact: true }).tap();
-		await page.waitForTimeout(900);
-		const full = await read(page);
-		const win = page.locator('.loupe-window');
-		const box = (await win.boundingBox())!;
-		const before = await win.evaluate((el) => ({ top: el.scrollTop, max: el.scrollHeight - el.clientHeight, overflowY: getComputedStyle(el).overflowY, touchAction: getComputedStyle(el).touchAction }));
-		await win.evaluate((el) => { el.scrollTop = 0; });
-		/* A REAL TOUCH DRAG through the browser's input pipeline (`Input.dispatchTouchEvent`), so `touch-action` is honoured. `Input.synthesizeScrollGesture` is NOT used:
-		   it moved neither this window nor the horizontal control that scrolled under a real drag, so it is not evidence either way. */
-		const cdp = await page.context().newCDPSession(page);
-		const x0 = Math.round(box.x + box.width / 2);
-		const y0 = Math.round(box.y + box.height / 2);
-		await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: x0, y: y0 }] });
-		for (let i = 1; i <= 12; i++) {
-			await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x0, y: y0 - (before.max + 40) * (i / 12) }] });
-			await page.waitForTimeout(16);
-		}
-		await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-		await page.waitForTimeout(600);
-		const after = await win.evaluate((el) => ({ top: el.scrollTop, max: el.scrollHeight - el.clientHeight }));
-		const open = await page.locator('.loupe').count();
-		record('step3.coarse', { pointer, clippedAtZoom0: clipped, zeroWinH: zero.win.h, fullWinH: full.win.h, zeroCard: zero.card, fullCard: full.card, before, after, loupeStillOpen: open === 1 });
+		const foot = await footPair(page).count();
+		const stripPair = await page.evaluate(() => [...document.querySelectorAll('.print .row [data-print-zoom]')].map((b) => [b.getAttribute('aria-label'), Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)]));
+		const heights = rows.map((r) => r.win.h);
+		record('step3.coarse', { pointer, footPairCount: foot, stripPair, clippedAtZoom0: clipped, windowHeights: heights });
 		expect(pointer.coarse).toBe(true);
+		expect(foot, 'the foot pair where isPhone is false').toBe(0);
+		expect(stripPair, 'the strip\'s own pair').toEqual([[MINUS, 44, 44], [PLUS, 44, 44]]);
 		expect(clipped, 'bars with a clipped drawing at zoom 0').toEqual([]);
-		expect(full.win.h).toBeCloseTo(zero.win.h, 1);
-		expect(before.max, 'something is below the window at full zoom').toBeGreaterThan(1);
-		expect(after.top, 'a finger drag scrolled the window').toBeGreaterThan(0);
-		expect(open, 'the drag did not dismiss the Loupe').toBe(1);
+		expect(Math.max(...heights) - Math.min(...heights), 'the window height holds across bars, to a pixel').toBeLessThanOrEqual(1);
 	});
 });
 
 test.describe('step 4: the aperture follows the card, which no longer moves', () => {
 	test.setTimeout(240_000);
-	test('across the sweep the aperture\'s width and height are one value each, and both hold across presses of the foot pair and of the strip\'s pair', async ({ page }) => {
+	test('across the sweep the aperture\'s width and height are one value each, and both hold across presses of the strip\'s pair', async ({ page }) => {
 		await page.setViewportSize({ width: 1680, height: 1152 });
 		await raise(page);
 		await page.waitForTimeout(4_000);
@@ -292,14 +184,7 @@ test.describe('step 4: the aperture follows the card, which no longer moves', ()
 		const heights = one(rows.map((r) => r.aperture.h), 2);
 		await stepTo(page, FROM);
 		const held: Awaited<ReturnType<typeof read>>[] = [await read(page)];
-		for (let i = 0; i < 3; i++) {
-			await press(page, 'Zoom in');
-			held.push(await read(page));
-		}
-		for (let i = 0; i < 6; i++) {
-			await press(page, 'Zoom out');
-			held.push(await read(page));
-		}
+		/* The foot pair's presses (three plus, six minus) went with the engraving's zoom, Dann 2026-12-01 18:54. */
 		/* The strip's own pair: three presses of the minus. */
 		for (let i = 0; i < 3; i++) {
 			await stripBtn(page, MINUS).click();
@@ -415,16 +300,16 @@ test.describe('step 5: the navigation strip on the desktop', () => {
 		expect(second.imgW, 'the second minus changed the drawn width').toBeLessThan(afterTap.imgW - 1);
 	});
 
-	test('the foot pair changes the engraving and the print\'s drawn width does not', async ({ page }) => {
+	/* REPLACED (Dann 2026-12-01 18:54): 'the foot pair changes the engraving and the print's drawn width does not' tested the engraving's zoom. Where `isPhone` is false there is no foot pair. */
+	test('the foot pair is absent on the desktop, and the strip\'s pair is the print\'s only zoom', async ({ page }) => {
 		await page.setViewportSize({ width: 1680, height: 1152 });
 		await raise(page);
 		await page.waitForTimeout(3_000);
-		const a = await read(page);
-		await press(page, 'Zoom in', 2);
-		const b = await read(page);
-		record('step5.footPair', { before: { imgW: a.imgW, stripW: a.stripW }, after: { imgW: b.imgW, stripW: b.stripW } });
-		expect(b.stripW).toBeGreaterThan(a.stripW + 1);
-		expect(b.imgW).toBeCloseTo(a.imgW, 1);
+		expect(await footPair(page).count(), 'the foot pair where isPhone is false').toBe(0);
+		await expect(page.getByRole('button', { name: 'Zoom in', exact: true })).toHaveCount(0);
+		await expect(page.getByRole('button', { name: 'Zoom out', exact: true })).toHaveCount(0);
+		await expect(stripBtn(page, MINUS)).toHaveCount(1);
+		await expect(stripBtn(page, PLUS)).toHaveCount(1);
 	});
 
 	test('the strip\'s pair goes quiet at the far end, which is the page\'s whole width in the aperture', async ({ page }) => {
@@ -498,5 +383,126 @@ test.describe('step 5 where the fit differs by bar (768 x 1024, coarse pointer, 
 		const widest = await read(page);
 		record('step5.sameScale', { mid: scaleOf(mid), widest: scaleOf(widest) });
 		expect(scaleOf(widest)).toBeCloseTo(scaleOf(mid), 3);
+	});
+});
+
+/* ── A4: THE ENGRAVING'S ZOOM RETIRES, AND ROW E ────────────────────────────────────────────────────────────────────────────────────── */
+
+test.describe('A4 done-when 11 and 12: the foot pair drives the print and never the engraving', () => {
+	test.setTimeout(300_000);
+
+	/* THE FINE PLUS `isPhone`-TRUE CELL. `isPhone` is `Math.min(innerWidth, innerHeight) < 768` (`routes/+page.svelte:3636`). MEASURED 2026-12-03: at 1440 x 700 (and 1440 x 760, 1100 x 760, 900 x 700) the Loupe raises, the pair is
+	   present, but the desktop card is 888 px tall and the pair sits at y 861 to 893, BELOW the viewport, so a mouse cannot press it. 700 x 1000 works (card 846 tall, pair at y 917 to 949): `isPhone` true by width,
+	   `isMobile` false, no touch, a fine pointer. That is the window used here. */
+	test('fine pointer, isPhone true (700 x 1000) with a scan: the pair is present, a press changes the print\'s drawn width and not the engraving\'s', async ({ page }) => {
+		await page.setViewportSize({ width: 700, height: 1000 });
+		await raise(page);
+		await page.waitForTimeout(3_000);
+		const env = await page.evaluate(() => ({ coarse: matchMedia('(pointer: coarse)').matches, w: innerWidth, h: innerHeight }));
+		const count = await footPair(page).count();
+		const a = await read(page);
+		await press(page, 'Zoom out', 2);
+		const b = await read(page);
+		record('done12.fine700', { env, footPairCount: count, before: { imgW: a.imgW, stripW: a.stripW, winH: a.win.h }, after: { imgW: b.imgW, stripW: b.stripW, winH: b.win.h } });
+		expect(env.coarse).toBe(false);
+		expect(count, 'the foot pair where isPhone is true and there is a scan').toBe(2);
+		expect(b.imgW, 'a press changes the print\'s drawn width').toBeLessThan(a.imgW - 1);
+		expect(b.stripW, 'and not the engraving\'s').toBeCloseTo(a.stripW, 1);
+	});
+
+	/* The isPhone FALSE half: steps held while `isPhone` was true must not reach the engraving once `isPhone` is false. */
+	test('steps pressed in a window under 768 wide do not reach the engraving after a resize above it', async ({ page }) => {
+		await page.setViewportSize({ width: 1440, height: 1000 });
+		await raise(page);
+		await page.waitForTimeout(3_000);
+		const before = await read(page);
+		await page.setViewportSize({ width: 700, height: 1000 });
+		await page.waitForTimeout(1_500);
+		await press(page, 'Zoom out', 2);
+		await page.setViewportSize({ width: 1440, height: 1000 });
+		await page.waitForTimeout(2_000);
+		const after = await read(page);
+		record('done11.resize', { before: { stripW: before.stripW, winH: before.win.h }, after: { stripW: after.stripW, winH: after.win.h }, footPair: await footPair(page).count() });
+		expect(await footPair(page).count(), 'the foot pair is gone where isPhone is false again').toBe(0);
+		expect(after.stripW, 'the engraving ignores the held steps').toBeCloseTo(before.stripW, 1);
+	});
+});
+
+test.describe('A4 done-when 10, 9, 14 and 15: the caret floor follows the pointer', () => {
+	test.setTimeout(420_000);
+
+	test('a pointer flip with the Loupe open and no reload changes what is drawn on a bar whose carets crowd, and the watcher is torn down on every dismiss', async ({ page }) => {
+		await installPointerStub(page, false);
+		const lines = collectLoupeLines(page);
+		await page.setViewportSize({ width: 1680, height: 1152 });
+		await raise(page);
+		await page.waitForTimeout(4_000);
+		const fine = await sweep(page, FROM, TO);
+		const finePlan = lines.filter((l) => l.type === 'debug').map((l) => l.text);
+		await setCoarse(page, true);
+		await page.waitForTimeout(2_500);
+		const coarse = await sweep(page, FROM, TO);
+		const crowded = coarse.filter((r, i) => r.stripW > fine[i].stripW + 1).map((r) => r.bar);
+		record('done10.sweep', { fine: fine.map((r) => ({ bar: r.bar, stripW: r.stripW })), coarse: coarse.map((r) => ({ bar: r.bar, stripW: r.stripW })), crowded });
+		expect(crowded.length, 'bars whose carets crowd at the page\'s spacing').toBeGreaterThan(0);
+		const bar = crowded[0];
+		// THE FLIP ITSELF: held on that bar, coarse -> fine -> coarse, no reload, no stepping.
+		await stepTo(page, bar);
+		const c1 = await read(page);
+		await setCoarse(page, false);
+		await page.waitForTimeout(1_500);
+		const f1 = await read(page);
+		await setCoarse(page, true);
+		await page.waitForTimeout(1_500);
+		const c2 = await read(page);
+		record('done10.flip', { bar, coarse: c1.stripW, fine: f1.stripW, coarseAgain: c2.stripW, fineConsole: finePlan.length });
+		expect(f1.stripW, 'fine draws the bar narrower').toBeLessThan(c1.stripW - 1);
+		expect(c2.stripW, 'and coarse again draws it wider, to the same width').toBeCloseTo(c1.stripW, 1);
+		// DONE-WHEN 9: raise and dismiss the Loupe three times; the live listeners do not grow.
+		const w0 = await watching(page);
+		for (let i = 0; i < 3; i++) {
+			await page.getByRole('button', { name: 'Close', exact: true }).click();
+			await expect(page.locator('.loupe')).toHaveCount(0);
+			await page.locator('.score-page [data-hit]').first().click();
+			await page.locator('.loupe .loupe-header').waitFor();
+		}
+		const w1 = await watching(page);
+		record('done9.listeners', { before: w0, after: w1 });
+		expect(w1.live, 'live pointer listeners after three raises and dismisses').toBe(w0.live);
+		expect(w1.added - w0.added, 'each raise added one').toBe(3);
+		expect(w1.removed - w0.removed, 'and each dismiss removed one').toBe(3);
+	});
+
+	test('under a fine pointer minGap equals the page\'s where every ring clears, and the bars the ring clause held above the page\'s are counted and named', async ({ page }) => {
+		const lines = collectLoupeLines(page);
+		await page.setViewportSize({ width: 1680, height: 1152 });
+		await raise(page);
+		await page.waitForTimeout(4_000);
+		await sweep(page, FROM, TO);
+		const RE = /^\[loupe\] m\.(\d+) minGap ([\d.]+) \(page ([\d.]+)\), (\d+) renders in (\d+) ms, worst ([\d.]+|Infinity) px$/;
+		const parsed = lines.filter((l) => l.type === 'debug').map((l) => RE.exec(l.text)).filter((m): m is RegExpExecArray => !!m).map((m) => ({ measure: Number(m[1]), minGap: Number(m[2]), page: Number(m[3]), line: m[0] }));
+		const last = new Map(parsed.map((p) => [p.measure, p]));
+		const held = [...last.values()].filter((p) => p.minGap > p.page + 0.005);
+		const equal = [...last.values()].filter((p) => Math.abs(p.minGap - p.page) < 0.005);
+		record('done15.fine', { bars: last.size, ringClauseHeldAbove: held.map((p) => p.line), equal: equal.length, quoted: equal[0]?.line ?? null, warnings: lines.filter((l) => l.type === 'warning').map((l) => l.text) });
+		expect(last.size, 'bars read').toBeGreaterThan(0);
+		expect(equal.length, 'at least one bar draws at the page\'s own spacing').toBeGreaterThan(0);
+		for (const p of equal) expect(p.minGap).toBeCloseTo(p.page, 2);
+	});
+
+	test.describe('at 768 x 1024 under a coarse pointer', () => {
+		test.use({ viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+		test('a crowded bar reads minGap above the page\'s', async ({ page }) => {
+			const lines = collectLoupeLines(page);
+			await raise(page);
+			await page.waitForTimeout(4_000);
+			await sweep(page, FROM, TO);
+			const RE = /^\[loupe\] m\.(\d+) minGap ([\d.]+) \(page ([\d.]+)\)/;
+			const parsed = lines.filter((l) => l.type === 'debug').map((l) => ({ m: RE.exec(l.text), text: l.text })).filter((x) => x.m);
+			const above = parsed.filter((x) => Number(x.m![2]) > Number(x.m![3]) + 0.005);
+			record('done15.coarse768', { bars: parsed.length, crowdedLines: above.map((x) => x.text), warnings: lines.filter((l) => l.type === 'warning').map((l) => l.text) });
+			expect(parsed.length, 'lines read').toBeGreaterThan(0);
+			expect(above.length, 'bars whose carets crowd at this width').toBeGreaterThan(0);
+		});
 	});
 });

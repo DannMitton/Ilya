@@ -315,11 +315,10 @@ export function fitRoom(isPhone: boolean, maxWidth: number): number {
 	return isPhone ? maxWidth : Math.min(maxWidth, APPLIANCE_WIDTH);
 }
 
-/* STEP 3 OF THE APPLIANCE LANE (`brief-code-loupe-appliance_r4_2026-11-30.md`), DESKTOP: the window's height is held with her zoom DIVIDED OUT.
+/* STEP 3 OF THE APPLIANCE LANE (`brief-code-loupe-appliance_r4_2026-11-30.md`), DESKTOP: the window's height is held with the song's fit as its key.
    It is the band at the base magnification times the song's fit, and its key carries the fit in place of `factor`, so it is re-taken when
-   the fit settles and never when she zooms or steps. The drawing at a zoom other than 0 is then taller or shorter than the window, which
-   scrolls (`.loupe-window:not(.phone)`). Holding the first height drawn, as the phone still does, would take whatever zoom she was on when
-   the next bar opened. THE PHONE'S LINE IS UNCHANGED. */
+   the fit settles and never when she steps. THE ENGRAVING'S ZOOM RETIRED (Dann 2026-12-01 18:54), so `factor` IS the fit now and the two
+   branches key on one quantity; they still differ in the height they hold (`drawn` against `atFit`). */
 export function heldWindow(a: {
 	isPhone: boolean;
 	measure: number;

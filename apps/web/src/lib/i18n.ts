@@ -753,7 +753,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// APPLIANCE LANE step 5. RATIFIED EN AND FR by Dann 2026-12-01 18:47 (`OPEN.md`, THE PRINT ZOOM PAIR). The English changed from "the page" to "the print"
 	// under his ruling of 2026-11-30 20:45 (the singer's scan is "the print"; "the page" is Ilya's own document alone), applied as a DESK DEFAULT, and the pin
 	// moved with it at `apps/web/e2e/loupe-appliance.test.ts:321-322`. « Éloigner » and « Rapprocher » are the desk's, coined for this pair; « l'imprimé » is adopted.
-	// They name the strip's own zoom pair. The foot pair (`loupe.zoomOut`, `loupe.zoomIn`) RETIRES by his ruling of 2026-12-01 18:54 (`OPEN.md`, THE ENGRAVING'S ZOOM RETIRES).
+	// They name the strip's own zoom pair. The foot pair (`loupe.zoomOut`, `loupe.zoomIn`) no longer zooms the engraving, by his ruling of 2026-12-01 18:54 (`OPEN.md`, THE ENGRAVING'S ZOOM RETIRES); it stays only where `isPhone` is true and there is a scan, and drives the print there.
 	'loupe.printZoomOut':          { en: 'Show more of the print', fr: 'Éloigner l’imprimé' },
 	'loupe.printZoomIn':           { en: 'Show the print closer', fr: 'Rapprocher l’imprimé' },
 	'loupe.printAlt':              { en: 'Bar {bar} as printed in your score', fr: 'La mesure {bar} telle qu’imprimée dans votre partition' },

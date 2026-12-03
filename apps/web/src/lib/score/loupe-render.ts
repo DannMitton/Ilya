@@ -240,6 +240,72 @@ export function deriveMinGap(
 }
 
 /**
+ * The spacing search's cache key: one measure, drawn at one size, on one branch.
+ * The key is the drawing, not the bundle: `pageSvg` is the measure's render at
+ * the page's own spacing (null where it cannot be drawn). Moved from
+ * `Loupe.svelte` (A4, step 1); every name it closed over is now an argument.
+ */
+export function spacingKey(
+	measure: number,
+	isPhone: boolean,
+	coarse: boolean,
+	unitPx: number,
+	factor: number,
+	positionCount: number,
+	pageSvg: string | null,
+): string {
+	return `${measure}|${isPhone ? 'p' : 'd'}|${coarse ? 'c' : 'f'}|${unitPx.toFixed(3)}|${factor.toFixed(3)}|${positionCount}|${pageSvg ? fingerprint(pageSvg) : ''}`;
+}
+
+/** What one placement attempt offers the search: the carets of each selection, each caret's ring room, and the scale. */
+export interface PairSource {
+	derivationSets: readonly (readonly { after: string | null; x: number }[])[];
+	ringRooms: readonly { after: string | null; room: number }[];
+	scale: number;
+}
+
+/**
+ * One attempt's pairs and their worst, for `deriveMinGap`. Caret pairs are
+ * added where `coarse` is true; ring pairs always. Moved from `Loupe.svelte`
+ * (A4, step 1).
+ */
+export function assemblePairs(a: PairSource, coarse: boolean): { worst: number; pairs: Record<string, number> } {
+	const pairs = coarse ? pairSeparations(a.derivationSets, a.scale) : {};
+	// Calm-loupe slice 7: a caret's ring room meets the floor exactly when it holds the ring.
+	for (const r of a.ringRooms) pairs[`ring ${r.after ?? 'head'}`] = r.room * TAP_FLOOR_PX;
+	return { worst: Math.min(Infinity, ...Object.values(pairs)), pairs };
+}
+
+/**
+ * The console's warning for a measure the search could not clear, to be called
+ * where `!derived.converged || derived.worst < floor`. `at` is the attempt at
+ * the spacing the search returned, or null where it cannot be drawn. Moved from
+ * `Loupe.svelte` (A4, step 1).
+ *
+ * UNDER A COARSE POINTER the line is as it was: every caret pair under the
+ * floor, by `offendingPairs`, which `e2e-phone/loupe-rules.ts` parses (prefix,
+ * `'; '` separator). UNDER A FINE POINTER a caret pair is no offence, so the
+ * list names only the pairs that still bind, which are rings. A ring's entry in
+ * the search's pairs is a ratio times the floor, not a distance, so it is
+ * printed as the share of its ring's room it has, never as pixels.
+ */
+export function warnShort(measure: number, derived: DerivedSpacing, at: PairSource | null, coarse: boolean): void {
+	/* THE MEASURE CANNOT HAVE THE WIDTH IT NEEDS. Best spacing reached is
+	   drawn, and the residue goes to the console: no mark on the page and
+	   none in the loupe (CONTRACT.md section 6). */
+	let pairs: string[] = [];
+	if (at && coarse) pairs = at.derivationSets.flatMap((set) => offendingPairs(set, at.scale));
+	else if (at) {
+		pairs = Object.entries(assemblePairs(at, false).pairs)
+			.filter(([, v]) => v < TAP_FLOOR_PX - TAP_FLOOR_EPS_PX)
+			.map(([k, v]) => `${k} holds ${(v / TAP_FLOOR_PX).toFixed(2)} of its ring's room`);
+	}
+	console.warn(
+		`[loupe] m.${measure} kept minGap ${derived.minGap.toFixed(2)} short of the ${TAP_FLOOR_PX} px floor: ${pairs.join('; ')}${derived.stuck.length ? ` (set aside: ${derived.stuck.join(', ')})` : ''}`,
+	);
+}
+
+/**
  * Stage 3a's entry point, no longer called by `Loupe.svelte` since stage 3b and
  * kept because `loupe-render.test.ts` proves with it that a slice renders as the
  * page drew it. It is the one place this module passes `targetWidth`; the
