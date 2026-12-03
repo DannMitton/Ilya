@@ -13,9 +13,9 @@
 	   has poem words for that bar (`poemJoin.canFill`). The count, «m. 14 · to check, 1 of 3», is the Loupe's tag, replaced for a
 	   listed bar by the same string (`loupePrint.tagFor`); the row's hidden twin takes focus when the Loupe opens itself (finding 9).
 
-	   ZOOM. ON THE PHONE, one for the picture and the notes (item 14): the Loupe's minus and plus (`loupeZoom`), as at `d7f174b9`. ON THE DESKTOP (the appliance lane,
-	   `brief-code-loupe-appliance_r4_2026-11-30.md`, step 5; it supersedes item 14 for the print alone) the print has a zoom of its own, the pair flush right in this row, and the
-	   Loupe's foot pair keeps the engraving: a press steps the scale ON SCREEN by `ZOOM_STEP`, holds it for the session (`loupeAperture.scale`, null until her first press,
+	   ZOOM. ON THE PHONE the Loupe's foot pair (`loupeZoom`) drives the print alone, and appears only where there is a scan (Dann 2026-12-01 18:54, amended 23:08 and 23:10, ratified 23:35: the engraving's zoom retires).
+	   ON THE DESKTOP (the appliance lane, `brief-code-loupe-appliance_r4_2026-11-30.md`, step 5) the print has a zoom of its own, the pair flush right in this row, and the
+	   foot pair is absent: a press steps the scale ON SCREEN by `ZOOM_STEP`, holds it for the session (`loupeAperture.scale`, null until her first press,
 	   so every bar still opens fitted), and returns her pinch to 1. Her pinch on the aperture, or a trackpad pinch (a wheel with the control key down), or a tap, enlarges it
 	   further, up to the scan's own pixels: it is drawn from the stored scan at its own resolution, never stretched past it. One finger or a mouse drags it in both axes; a drag
 	   past `DRAG_SLOP_PX` is not a tap. The window's height is held (`loupeAperture`) as she steps between bars and zooms.
@@ -72,6 +72,8 @@
 	/* Each end of the strip's range goes quiet when reached. */
 	const canOut = $derived(strip !== null && scale > floor + 1e-6);
 	const canIn = $derived(strip !== null && scale < 1 - 1e-6);
+	/* The Loupe's foot pair (the phone) goes grey on these too: its own step limits cannot see the print's range (A4 step 2). */
+	$effect.pre(() => void (loupePrint.reach = { out: canOut, in: canIn }));
 	/* The window's height: held once set; before that, the opening system's own ink at the opening scale (Dann 2026-11-29 20:27). */
 	const windowH = $derived(loupeAperture.height ?? (strip && boxW > 0 ? inkHeight(strip.focus, strip.height, openScale) : 0));
 

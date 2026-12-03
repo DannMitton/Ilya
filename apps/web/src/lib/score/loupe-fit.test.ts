@@ -152,12 +152,16 @@ describe('a song and its measures', () => {
 	});
 
 	it('keys a song by title, measure count, first event, and the room, not by its event count', () => {
-		const k = songKey(score, 1200, false);
-		expect(k).toBe('Sunless|2|a|150|d');
+		const k = songKey(score, 1200, false, false);
+		expect(k).toBe('Sunless|2|a|150|d|f');
 		const more = { ...score, vocalLine: [...score.vocalLine, ev('d', 1)] } as ParsedScore;
-		expect(songKey(more, 1200, false)).toBe(k);
-		expect(songKey(score, 1203, false)).toBe(k);
-		expect(songKey(score, 900, false)).not.toBe(k);
+		expect(songKey(more, 1200, false, false)).toBe(k);
+		expect(songKey(score, 1203, false, false)).toBe(k);
+		expect(songKey(score, 900, false, false)).not.toBe(k);
+		// A4 row E: the tap floor binds only under a coarse pointer, so a pointer flip is a different fit.
+		expect(songKey(score, 1200, false, true)).not.toBe(k);
+		expect(songKey(score, 1200, false, true)).toBe('Sunless|2|a|150|d|c');
+		expect(songKey(score, 1200, true, false)).not.toBe(k);
 	});
 });
 

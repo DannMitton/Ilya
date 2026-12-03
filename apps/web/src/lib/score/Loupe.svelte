@@ -35,9 +35,10 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	import { releasesFocus, type LoupeMode } from '$lib/score/loupe-panel.svelte';
 	import { animatePanel, ModeTween, reducedMotion } from '$lib/score/loupe-tween.svelte';
 	import { floorFactor, fitSong, measureHold, singingMeasures, songKey, type MeasureHold } from '$lib/score/loupe-fit';
+	import { watchCoarsePointer } from '$lib/input-modality';
 	import { loupeZoom, songSizes } from '$lib/score/loupe-fit.svelte'; import LoupePrintStrip from './LoupePrintStrip.svelte'; import { loupePrint } from '$lib/score/loupe-print.svelte'; import LoupeBarLine from './LoupeBarLine.svelte';
 	import { headerRightOf, musicInk, pageMetrics, restOrNoteInk, staffVerticals } from '$lib/score/loupe-ink';
-	import { deriveMinGap, fingerprint, offendingPairs, pairSeparations, renderLoupeMeasure, systemMarkup, TAP_FLOOR_EPS_PX, TAP_FLOOR_PX, type DerivedSpacing } from '$lib/score/loupe-render';
+	import { assemblePairs, deriveMinGap, renderLoupeMeasure, spacingKey, systemMarkup, TAP_FLOOR_EPS_PX, TAP_FLOOR_PX, warnShort, type DerivedSpacing } from '$lib/score/loupe-render';
 	import {
 		headBound,
 		clipToHead,
@@ -482,7 +483,11 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		return renderHost.firstElementChild;
 	}
 	let gone = false; // the loupe was dismissed: the song's fit stops (item 4)
+	/* ROW E: THE CARET FLOOR BINDS ONLY UNDER A COARSE POINTER (E.36, 2026-08-10). Read in script, before the effect's first run, because the watcher calls back at once; its teardown runs on dismiss. */
+	let coarsePointer = $state(false);
+	const unwatchPointer = watchCoarsePointer((c) => (coarsePointer = c));
 	onMount(() => () => {
+		unwatchPointer();
 		gone = true;
 		renderHost?.remove();
 		renderHost = null;
@@ -538,8 +543,8 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			return;
 		}
 		const measure = measureIndex;
-		const fitKey = songKey(drawnFrom.readingScore, window.innerWidth - dockInset, isPhone);
-		const sizeFactor = songSizes.get(fitKey) * loupeZoom.factor;
+		const fitKey = songKey(drawnFrom.readingScore, window.innerWidth - dockInset, isPhone, coarsePointer);
+		const sizeFactor = songSizes.get(fitKey);
 
 		/* ONE ATTEMPT AT THE HELD MEASURE, at a `minGap` (stage 3b). The spacing
 		   loop below calls it repeatedly with `derive` set, which measures the
@@ -852,7 +857,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		   QUANTITY"*; DANN AMENDED IT 2026-09-28 01:34: the size is set ONCE PER SONG so the ordinary
 		   measures fit without scrolling, and a zoom beside Undo lets the singer go finer. So the figure
 		   above is the BASE, and the magnification is that times `factor`: the song's fit (never above 1,
-		   `loupe-fit.ts`) times the singer's zoom (`loupeZoom`, held for the session). */
+		   `loupe-fit.ts`). THE ZOOM NO LONGER REACHES THE ENGRAVING (Dann 2026-12-01 18:54, `OPEN.md` THE ENGRAVING'S ZOOM RETIRES): `loupeZoom` drives the print alone, on the phone. */
 		const baseMagnification = isPhone
 			? MAGNIFICATION
 			: Math.min(
@@ -1988,17 +1993,14 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		   size is a different search. */
 		const spacingFor = (h: MeasureHold, factor: number, report: boolean): DerivedSpacing => {
 			const pageRender = renderLoupeMeasure(drawnFrom, h.measure, drawnFrom.spacing.minGap);
-			const key = `${h.measure}|${isPhone ? 'p' : 'd'}|${unitPx.toFixed(3)}|${factor.toFixed(3)}|${h.positions.length}|${pageRender ? fingerprint(pageRender.svg) : ''}`;
+			const key = spacingKey(h.measure, isPhone, coarsePointer, unitPx, factor, h.positions.length, pageRender ? pageRender.svg : null);
 			let derived = spacingCache.get(key);
 			if (derived) return derived;
 			const t0 = performance.now();
 			derived = deriveMinGap(drawnFrom.spacing.minGap, (g) => {
 				const a = attempt(g, true, h, factor);
 				if (!a) return null;
-				const pairs = pairSeparations(a.derivationSets, a.scale);
-				// Calm-loupe slice 7: a caret's ring room meets the floor exactly when it holds the ring.
-				for (const r of a.ringRooms) pairs[`ring ${r.after ?? 'head'}`] = r.room * TAP_FLOOR_PX;
-				return { worst: Math.min(Infinity, ...Object.values(pairs)), scale: a.scale, pairs };
+				return { ...assemblePairs(a, coarsePointer), scale: a.scale };
 			});
 			if (spacingCache.size > 400) spacingCache.clear();
 			spacingCache.set(key, derived);
@@ -2006,16 +2008,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			console.debug(
 				`[loupe] m.${h.measure} minGap ${derived.minGap.toFixed(2)} (page ${drawnFrom.spacing.minGap}), ${derived.iterations} renders in ${(performance.now() - t0).toFixed(0)} ms, worst ${derived.worst.toFixed(2)} px`,
 			);
-			if (!derived.converged || derived.worst < TAP_FLOOR_PX - TAP_FLOOR_EPS_PX) {
-				/* THE MEASURE CANNOT HAVE THE WIDTH IT NEEDS. Best spacing reached is
-				   drawn, and the residue goes to the console: no mark on the page and
-				   none in the loupe (CONTRACT.md section 6). */
-				const at = attempt(derived.minGap, true, h, factor);
-				const pairs = at ? at.derivationSets.flatMap((set) => offendingPairs(set, at.scale)) : [];
-				console.warn(
-					`[loupe] m.${h.measure} kept minGap ${derived.minGap.toFixed(2)} short of the ${TAP_FLOOR_PX} px floor: ${pairs.join('; ')}${derived.stuck.length ? ` (set aside: ${derived.stuck.join(', ')})` : ''}`,
-				);
-			}
+			if (!derived.converged || derived.worst < TAP_FLOOR_PX - TAP_FLOOR_EPS_PX) warnShort(h.measure, derived, attempt(derived.minGap, true, h, factor), coarsePointer);
 			return derived;
 		};
 		const derived = spacingFor(held, sizeFactor, true);
@@ -2495,9 +2488,11 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			</div>
 			<span class="loupe-bar-break" aria-hidden="true"></span>
 			<div class="loupe-bar-right">
-				<!-- ITEM 4, THE ZOOM, ruled by Dann 2026-09-28 01:34 and its words ratified 2026-09-30 11:17: a minus and a plus beside Undo, held for the session, applied to every measure. -->
-				<button type="button" class="loupe-action loupe-zoom" aria-label={T('loupe.zoomOut')} disabled={!loupeZoom.canOut} onclick={loupeZoom.zoomOut}><span aria-hidden="true">{'\u2212'}</span></button>
-				<button type="button" class="loupe-action loupe-zoom" aria-label={T('loupe.zoomIn')} disabled={!loupeZoom.canIn} onclick={loupeZoom.zoomIn}><span aria-hidden="true">+</span></button>
+				<!-- THE FOOT PAIR now drives the PRINT and nothing else (Dann 2026-12-01 18:54, amended 23:08, 23:10; ratified 23:35, `OPEN.md:5544`): it appears only where `isPhone` and there is a scan, and goes grey when the step limit or the print's own range is reached. The desktop's print has its own pair in the strip. -->
+				{#if isPhone && loupePrint.hasScan()}
+					<button type="button" class="loupe-action loupe-zoom" aria-label={T('loupe.zoomOut')} disabled={!loupeZoom.canOut || !loupePrint.reach.out} onclick={loupeZoom.zoomOut}><span aria-hidden="true">{'\u2212'}</span></button>
+					<button type="button" class="loupe-action loupe-zoom" aria-label={T('loupe.zoomIn')} disabled={!loupeZoom.canIn || !loupePrint.reach.in} onclick={loupeZoom.zoomIn}><span aria-hidden="true">+</span></button>
+				{/if}
 				<button
 					type="button"
 					class="loupe-syl-toggle"
