@@ -126,7 +126,21 @@ is appended in a follow-up commit. This departs from the brief's "both before th
 written". Because no cache was saved, I expect a miss, which would mean the warm run shows
 "downloading" lines again.
 
-WARM RUN: see the appendix, if present. If there is none, it is NOT ESTABLISHED.
+**Warm run**: run `47173618796`, commit `25a909ce` (this report's first commit; no edit to
+`fetch-omr-models.mjs`). Both jobs are red at the same two steps. **It is a miss, not a hit.**
+
+- End-to-end job, id `144493387231`: the models cache step reports
+  `Cache not found for input keys: omr-models-Linux-e61fabfe...` (the same key as the cold run).
+  Step 5 printed **five "downloading" lines** and no WARNING, 18:26:01 to 18:26:03, **2 seconds**
+  (the cold run took 6). "Install Chromium for Playwright" failed on `ubuntu26.04-x64` again, and
+  "Run the desktop suite" was skipped.
+- Build job, id `144493387828`: cache step success, "Run all tests" failed, "Build web app" skipped.
+  I did not read its cache line.
+- The "Post Cache" steps were skipped in both jobs again.
+
+So the warm-run condition of done-when 6 (a hit, and no "downloading" line) is **NOT met**, for the
+reason given above: no entry has ever been saved. Two cold runs back to back is what this measures.
+The 6-second and 2-second figures are one sample each and are not a comparison of anything.
 
 ## For Dann
 
