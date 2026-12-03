@@ -15,6 +15,11 @@ The index was added 2026-09-01. Nothing below it was moved, reworded, or removed
 **When you add a section, add its row here.** A trap nobody can find costs the
 next session the same hour it cost the last one.
 
+### Learned 2026-12-02 (Opus 5 desk: row E's reads and the rename lane's third refusal)
+- `THE PREVIEW ALIAS IS A MEASURING INSTRUMENT WHEN THE DEV SERVER IS DOWN` (last sections of this file): `console.debug` survives the production build, so the `[loupe]` spacing lines read on the Shane alias in Dann's own Chrome, with his library in it. His `localhost:5173` is often not running.
+- `NO TEST READS THE gender FIELD IN names.ts` (last sections): nor the gender column in `docs/house-style/interface-text.md`. A lane can move a name from `m` to `f.pl`, get it wrong, and pass every gate.
+- `FIVE e2e SITES CALL THE DRAWER AND NOTATION BY NAME` (last sections): Playwright is not one of the eight gates, so a rename can pass all eight and still break the suite.
+
 ### Learned 2026-11-29 (Opus desk, evening: the loose-ends sweep)
 - `WHAT THE RECORDS NAME AND THE DISK DOES NOT HOLD` (last sections of this file): three named files exist nowhere, sixteen are in `~/Downloads` rather than `docs/sessions`, and an unanchored file-name regex clips a `draft-` prefix and invents three more.
 - `A BRANCH CAN HOLD RATIFIED WORK THAT NO FILE TRACKS` (last sections): `cloud-lane-23`, four weeks unmerged, with a test absent from `Shane`. `QUEUE.md` tracks briefs and rows, never branches.
@@ -6521,3 +6526,36 @@ Measured 2026-12-01 22:3x by lane 95 at the desk's instruction, on `cloud-lane-9
 **Gate 3 DOES cover test files, measured both ways on the same tree.** Before the fix: `svelte-check found 3 errors and 12 warnings in 6 files`. After: `svelte-check found 0 errors and 12 warnings in 5 files`, which is the ship script's recorded baseline. **So the error was never going to reach `Shane`:** the ship script runs gate 3 before it commits anything.
 
 **What it costs and what it means for a brief.** A lane that reports gates 4 and 5 and no type check has not shown that its tests compile, and the desk cannot tell from its report. **Every brief's done-when asks for gate 3 as well**, and an as-built read treats a missing gate 3 figure as NOT ESTABLISHED rather than as a pass. Fable found this one by reading the types; one run of `pnpm --filter @ilya/web check` settles it for about a minute of a lane's time.
+
+
+---
+
+## THE PREVIEW ALIAS IS A MEASURING INSTRUMENT WHEN THE DEV SERVER IS DOWN
+
+**Learned 2026-12-02 21:5x**, taking row E's look. `http://localhost:5173/` returned an error page: Dann's dev server was not running, and he had been using his terminal for the ship. **Do not assume it is up, and do not ask him to start it when a measurement can be taken elsewhere.**
+
+**`console.debug` survives the Vercel production build.** On `ilya-git-shane-dannmittons-projects.vercel.app`, raising the Loupe printed `[loupe] m.0 minGap 38.74 (page 14), 10 renders in 18 ms, worst 44.48 px` from `_app/immutable/chunks/...js`. So the branch alias, read in Dann's own Chrome where his IndexedDB library lives, is a working instrument for anything the app logs.
+
+**Two cautions.** The alias serves a built `Shane`, so it lags the working tree by one ship. And `read_console_messages` only sees messages logged after its first call, so call it once with `clear: true` before the action that should log.
+
+**Also worth having:** `matchMedia('(pointer: coarse)').matches` read in the page settles the input modality without guessing from the window size. On his iMac both `(pointer: coarse)` and `(any-pointer: coarse)` are false.
+
+---
+
+## NO TEST READS THE gender FIELD IN names.ts
+
+**Learned 2026-12-02** by Fable, reading `names.test.ts`, `names-table.test.ts` and the interface-text check for the CONTROLS rename lane.
+
+`names.ts` records a grammatical gender on every concept (`:68-69`), used for the French. **Nothing asserts it.** `names.test.ts` checks keys, ids and patterns; `names-table.test.ts:46-54` compares seven cells and gender is not among them; the `interface-text.md` check reads the English and French cells only (`:95-99`).
+
+**What it costs.** The CONTROLS rename moves the drawer's name from `m` to `f.pl` because « les commandes » is feminine plural. A lane that forgets, or that writes `f.` where `m.` belongs, ships wrong French and every gate stays green. **A brief that changes a gender states its own assertion**, for example `CONCEPTS.find(c => c.id === 'drawer')?.gender === 'f.pl'` plus a `grep -c` on the table's cell.
+
+---
+
+## FIVE e2e SITES CALL THE DRAWER AND NOTATION BY NAME
+
+**Learned 2026-12-02** by Fable, reviewing the CONTROLS and IPA rename brief at r3.
+
+`core-loop.test.ts:164` and `:354` and `typed-hyphens.test.ts:18` call `expandStation(page, 'Notation')`; the helper at `e2e/helpers.ts:59` finds a button named `^Notation$`, and `:54` special-cases `/^notation$/i` to open ANALYSIS first. `calibrate-new.test.ts:25` clicks the drawer pull by `{ name: /drawer|tiroir/i }` under 1400 px.
+
+**Playwright is not one of the eight gates** (see `Eight gates, and Playwright is not among them` above). So a rename lane can report gates 3, 4 and 5 green and have broken five e2e sites. **A brief that changes a singer-facing control name names these sites and adds a done-when that runs those specs.**
