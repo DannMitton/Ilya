@@ -16,6 +16,7 @@ The index was added 2026-09-01. Nothing below it was moved, reworded, or removed
 next session the same hour it cost the last one.
 
 ### Learned 2026-12-03 (Opus 5 desk, the autonomous night)
+- `list_computer_folders IS NOT THE DESKTOP BRIDGE, AND AN EMPTY LIST PROVES NOTHING` (last sections of this file): after a compaction this desk called the wrong tool, got `{"folders":[]}`, and told Dann the bridge was gone. It was live the whole time.
 - `A STRING COST MEASURE THAT SEARCHES i18n.ts MISSES THE GUIDE'S INLINE CAPTIONS` (last sections of this file): `GuideContent.svelte` holds 33 Drawer or Tiroir occurrences on 28 lines, in captions and prose a singer reads, and `INBOX.md:1090` records that it holds none. Also: a count of lines is not a count of occurrences, and this desk published one as the other.
 - `ESTIMATES BY KIND OF JOB, actuals from the 2026-12-03 desk` (last sections): a Fable brief review came in UNDER the quoted range's floor, twice, so the floors for a single-brief review and for a delta review both come down.
 - `AN AS-BUILT BRIEF MUST BOUND ITS PLAYWRIGHT, OR THE READ RUNS FOR HOURS` (last sections of this file): "run the gates yourself" reads as the full projects, which is over an hour each on a shared two-core container.
@@ -6697,3 +6698,22 @@ unrun gate and the wrong reason.**
 **THE REPAIR IS ONE LINE AND IT IS NOT COSMETIC: write the three bytes as `\u0000`, `\u001f` and `\u007f`.** The regex is then identical, the file is text, and every future diff of it is readable. **Until that lands, any change to `binder.ts` is unreviewable by diff**, including one that alters the sanitizer every exported file name and every page name passes through.
 
 **THE GENERAL RULE: a reviewer who sees `Bin` on a source file has found a defect in the project's ability to review itself, not a file to skip.** Check for it with `git --no-optional-locks diff --stat` before trusting any lane's list of changed files, and check a lane's file count against `git show --stat` rather than against its report.
+
+**A FIFTH AND SIXTH ACTUAL, 2026-12-03 morning.** **Fable delta review of a brief revision, reading the tree only: 127,137 tokens, 12 tool uses, 4.5 minutes, cap 200k** (the repoint brief's r2). **Sonnet measurement run through the project's own code in its own clone, with a pnpm install: 125,050 tokens, 18 tool uses, 2.9 minutes, cap 300k** (his ten readings against the zones). **The second is a new kind and it came in at 42 per cent of its cap**, so quote 110k to 200k for a measurement that clones, installs, and runs the project's real functions against supplied data, and cap at 250k.
+
+**WHAT THE SECOND BOUGHT, and it is the shape of job most worth sending.** The desk could have computed the zone test by hand from the Bozeman bands. Instead the helper imported the real `computeZones`, which meant its own sanity check caught the thing that mattered: run with `basso-cantante` as the id, five of eight readings trip on fR2 and the placeholder dots do not match the screen; run with `bass`, none trip and the dots match to the hertz. **A hand computation would have had no such control**, and the desk would have had to guess which id the chart receives rather than discovering that the wrong one gives a visibly wrong chart.
+
+**`git clone` over HTTPS and `pnpm install --frozen-lockfile` both work in a cloud container**, exit 0, pnpm 10.28.0 and node 22.23.5, with only a protobufjs build-script warning. **`gh repo clone` does not** (HTTP 403, GraphQL closed). Name `git clone` in every brief that asks a helper to clone.
+
+---
+
+## `list_computer_folders` IS NOT THE DESKTOP BRIDGE, AND AN EMPTY LIST PROVES NOTHING
+
+**Learned 2026-12-03 10:5x, mid-close, and Dann caught it.** The desk compacted in the middle of the closing ritual. The turn that followed carried a system line saying no machine was attached, and the desk called `list_computer_folders`, which returned `{"folders":[],"cannot_be_used":[]}`. **The desk then reported to Dann that the bridge was gone, that the close could not finish, and handed him a paste-forward block for the next thread.** He pushed back: *"Are you sure you want this message deferred to the next thread or do you want to try again and close successfully here?"* **The desk then called `device_request_folder_access` and got `{"granted":[...],"alreadyGranted":true}`. The bridge had been live the entire time.**
+
+**THE TWO TOOLS ARE DIFFERENT PATHS AND DO NOT SEE EACH OTHER.** `device_request_folder_access` is the desktop-app bridge, the one Dann's own opener names as the session's first call. `list_computer_folders` is the Remote Control path for a Linux machine serving a folder with `claude remote-control`. **Dann has never used that path, so its list is empty in every session, and its emptiness says nothing at all about the bridge.**
+
+**THE RULE. Never report the bridge unreachable until `device_request_folder_access` itself has failed.** A system line claiming no machine is attached is not a measurement, and neither is an empty `list_computer_folders`. **One call to the right tool settles it, and the right tool is the one the opener uses.**
+
+**THE WIDER FAULT, which is the part worth carrying.** The desk had the evidence to check and did not check it: `mcp__remote-devices__device_request_folder_access` was listed as available in the same turn that said no machine was attached. **A desk mid-ritual reaches for the exit rather than the test**, and this is THE ALPHA LAW step 2 skipped under the cover of a plausible system message. **Deferring your own unfinished close onto the next desk is the expensive outcome**, because the next desk cannot read this thread and everything not on disk is lost.
+
