@@ -1090,19 +1090,26 @@ Found while resolving a different contradiction (whether batch 3 closes `BAND_ID
 
 ---
 
-## THE FRENCH OF THE FOUR SINGER'S MARKS HAS NO NAMED SOURCE. Desk debt, opened 2026-11-26
+## THE FRENCH OF THE FOUR SINGER'S MARKS. CLOSED 2026-12-02; HE RATIFIED IT ON 2026-11-29
 
-Staccato, tenuto, fermata, and breath need French before the marks lane can be briefed, and `DANN.md` D5b holds his
-ruling on it. **The desk cannot draft it yet, and that is the debt.** `apps/web/src/lib/i18n.ts` holds no French for
-any of the four: a search of the whole file this session returns only `capture.part.breathe` « Respiration »
-(`:2605`), which names the act of breathing during a take and not the printed mark. **Roberge's *Guide des difficultés
-de rédaction en musique*, the source behind the pitch-naming ruling of 2026-10-11, has no section on articulation
-signs**: its plan (`https://roberge.mus.ulaval.ca/gdrm/00-plan.htm`, read 2026-11-26) offers "Ornements mélodiques"
-and "Indications de tempo et de dynamique" under `04-notes.htm`, neither of which covers these. **NOT ESTABLISHED:
-which source governs French articulation-mark names for this project.** The desk's next step is the OQLF's *Grand
-dictionnaire terminologique*, already the ruled authority for Ilya's French typography (`CONTRACT.md` section 7).
-Drafts ride in the weekly walk sitting (his ruling 2026-11-22 19:14).
+**CLOSED, and this entry was a false statement standing in front of a lane for three days.** It
+said the desk could not draft the French until a source was named, and that the marks lane could
+not be briefed without it. **Dann ratified the four himself on 2026-11-29 21:51**, transcribed as
+written in `OPEN.md`: *"I ratify them all. We can depend on our French colleagues for good
+feedbvack if our terms don't work"*. The four are « staccato », « tenuto », « point d'orgue », and
+« respiration ». `OPEN.md` carries the ratification and marks the desk's 2026-11-26 position as
+superseded; this file was never ticked.
 
+**Found 2026-12-02** by the names audit (`../sessions/audit-sonnet-names-ruled-vs-tree_r1_2026-12-02.md`,
+row 4), which also establishes that **no key for any of the four exists in `i18n.ts`**, so the
+strings are ratified and unbuilt. That is a build owed by a Code lane (`SCHEDULE.md`, the marks
+lane under N.92), not a debt owed by the desk and not a question for Dann.
+
+**What the entry was right about, and it survives as a note rather than a blocker:** Roberge's
+*GDRM* has no section on articulation signs, so the project still has no named French authority
+for mark names. He took that risk himself in the words above. Where a term is later found wanting,
+the OQLF's *Grand dictionnaire terminologique* is the next step, and his colleagues are the test he
+named.
 ## WHETHER THE CYRILLIC-SHARE RULE IS BUILT ON THE MUSICXML PATH. Unsettled, opened 2026-11-26
 
 Dann's ruling of 2026-11-25 02:16 (`OPEN.md`, VERSES WRITTEN OUT item 5) says Ilya transcribes the line with the
