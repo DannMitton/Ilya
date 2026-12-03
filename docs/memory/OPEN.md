@@ -5658,3 +5658,134 @@ The term « l’imprimé » is his, from 2026-11-30 20:45, and is already Ilya's
 **What stays and is not discarded:** the research filed, the nine plates on a Design canvas, MONOCHROME's board, and his four earlier rulings (A SKIN PRINTS, WHICH SKINS SHIP, HOW A SKIN IS NAMED, THE TOKENS ILYA WAS MISSING). They move to after the release with the item.
 
 **What it changes in the plan:** `../sessions/plan-desk-road-to-the-walk_r2_2026-12-02.md` carried skins as item A10 and as one of Group 0's two decisions. Both are struck. **It was the one before-release item with no build at all behind it, so striking it removes the plan's largest unknown.**
+
+## A2's FRENCH, RULED IN ONE SITTING. Dann 2026-12-03, 13:09 to 13:23
+
+**Provenance, stated because it is not a grep.** Transcribed by Claude from the live thread of
+2026-12-03, minutes after he said it. `CONTRACT.md` section 0.0a asks that every quotation of Dann
+be copied from the record by a grep. No grep was available for sentences said in the thread and
+never filed, so the chain of custody is written here instead of hidden, which is the remedy used in
+`../sessions/walk-dann_r1_2026-12-02.md` and in `CONTRACT.md` section 0.5.
+
+**This section closes the three French blockers on the CONTROLS and IPA rename**
+(`../sessions/review-fable-brief-controls-and-ipa-rename-r3_r1_2026-12-02.md`, md5 `e7ff5e87`,
+DO NOT SEND). Plan item A2. **r4 of the brief is now writable.**
+
+**1. The station's name in LEARN's geminate sentences is API, not NOTATION.** Ruled 13:09,
+transcribed as written: *"API"*. So `LearnContent.svelte:997` reads « dans le panneau des
+COMMANDES, sous API » and `:2003` reads « dans la section API des COMMANDES ». **This resolves the
+collision between his ruling of 2026-11-25 01:54 (the row that was NOTATION becomes IPA, « API »,
+`OPEN.md:4960`) and his ratified sentence of 2026-12-02 21:04, which named NOTATION.** The later
+word is API. **It also settles the sentence Fable found mislabelled**: the brief's line 228 gave
+« ... sous API » as RULED when his ruling of 21:04 said NOTATION; it is ruled now, by this.
+
+**2. The name appears in two shapes in one paragraph, and that is accepted.** Ruled 13:10,
+transcribed as written: *"accept"*. « LES COMMANDES » keeps its capitalized article when it stands
+free; a contraction absorbs it as « des COMMANDES », which French grammar forces. Both land in
+`:997`'s paragraph. The desk recommended accepting, on the ground that a French reader reads
+« des COMMANDES » as the same name.
+
+**3. The GUIDE's sixteen French sites, ratified as a table.** Ruled 13:14, transcribed as written:
+*"yes"*. Fifteen « Tiroir » and one « tiroir » in `GuideContent.svelte`, at `:57`, `:85`, `:114`,
+`:115` (twice), `:120`, `:124`, `:125` (twice), `:131`, `:132`, `:143`, `:165`, `:166`, `:198`,
+`:285`. **Five are not article swaps**: « déployé » to « déployées » (`:114`, `:115`), « est
+organisé » to « sont organisées » (`:115`), « replié à sa poignée » to « repliées à leur poignée »
+(`:124`), and « son liseré ... ses sections » to « leur liseré ... leurs sections » (`:285`).
+**`:125` loses two words rather than gaining an article**, becoming « La poignée est le demi-cercle
+... », because « poignée du Tiroir » is a retired pattern at `names.ts:273` and « poignée » alone
+passes. **`:115` and `:198` also take API for the section name**, under ruling 1. Nothing was
+coined; the agreements are forced by « les commandes » being feminine plural; the capitals follow
+the settled ruling on the five names, which the GUIDE had not been carrying.
+
+**4. GEMINATES ARE GLOBAL, AND THE PARAGRAPH THAT SAID OTHERWISE WAS FALSE.** Ruled 13:23,
+transcribed as written: *"yes"*, on the paragraph below. His own statement of the fact, 13:23,
+transcribed as written: *"Spot reconstitution is either global (toggle) or word-specific
+(checkbox), but my feeling is that geninates must apply globally either one way or the other.
+Geminates are not offered per-word."*
+
+**How it surfaced, and it was his question and not the desk's reading.** At 13:14 he asked, of
+« Ces contrôles existent parce que la décision simple ou double relève souvent de l'interprétation,
+non de l'absolu »: *"Does this sentence agree with the fact that these are cosmetic changes in
+notation preference, and not the judicious doublig of single consonants at will?"* And at 13:15,
+naming it exactly: *"It's the interprétation part that threw me: the notation can align witht he
+prefernce of the user butnits message remains identical in either version"*.
+
+**What the tree says, read 2026-12-03 13:16 to 13:19.** `i18n.ts:324-325` gives the two toggle
+positions as « Géminées séparées [tt] » and « Marqueurs de durée [tː] », and `:344-345` gives the
+row's description as « Afficher les marqueurs de durée ». **There is no single option.** Both
+notations assert a long consonant. `components/Paper/shown-ipa.ts` applies the global
+`notationPrefs` and one per-word mechanism, `spotReconstituted`, typed to
+`Pick<NotationPreferences, 'reconstitution'>`. `InspectorPanel.svelte:30-38` lists the per-word
+overrides as stress, ё, syllable boundary, and spot reconstitution.
+
+**LOOKED, and it is his own screen, 2026-12-03 13:22**, on
+`ilya-gfc5jme44-dannmittons-projects.vercel.app` (N.261 at `26e1d367`, the newest READY build):
+the NOTATION section shows seven toggles, and below the word card for бьющемся there is exactly one
+per-word checkbox, Spot reconstitution. **No geminate box exists.**
+
+**THE RATIFIED PARAGRAPH, `LearnContent.svelte:2003`:**
+
+> « **Le basculeur de géminées.** La notation par défaut des géminées dans Ilya correspond à la
+> préférence de Grayson pour les symboles API doublés. Le basculeur de géminées, dans la section
+> API des COMMANDES, change la notation des géminées dans tout le texte. Les deux notations portent
+> le même message&#160;: la consonne est longue. Le choix porte sur l'écriture, non sur le son. Là
+> encore, pour savoir si une double graphie se chante longue, rien ne remplace l'oreille d'une
+> répétitrice ou d'un répétiteur natif. »
+
+**AND ITS ENGLISH TWIN, `:4013`:**
+
+> "**The geminate toggle.** Ilya's default notation of geminates aligns with Grayson's preference
+> for doubled IPA symbols. The geminate toggle, in the API section of CONTROLS, changes geminate
+> notation throughout the text. Both notations carry the same message: the consonant is long. The
+> choice is how it is written, not what is sung. Again, for whether a doubled spelling is sung long,
+> nothing replaces a native coach's ear."
+
+**Three things the paragraph loses, and why.** The per-word checkbox sentence goes, because the
+control does not exist. The lead-in names one control, superseding the desk's « Le basculeur et la
+case à cocher. » which he ratified at 13:13 on the desk's wrong premise. And « un changement
+global » becomes « dans tout le texte », because with nothing local to contrast against, "global"
+carried no fact. **This is `CONTRACT.md` section 0.4's second half, his ruling of 2026-11-29 07:31
+that Ilya cannot make false claims, applied to LEARN.**
+
+**A DESK ERROR CORRECTED BY HIM IN THE SAME SITTING, recorded under his rule 5.** The desk read
+`shown-ipa.ts`, found only `spotReconstituted`, and told him the per-word control did not exist. He
+corrected it at 13:18: *"The per-word control is located in the Inspector, spearate from the
+toggles. Toggles apply globally, the inspector checkbbox applies per-word"*. **The desk had read one
+computation and written a sentence about the whole app, which is the scope fault section 0.4 names.**
+The conclusion it reached about geminates happened to be right; the reasoning it published was not.
+
+**DESK DEFAULT, his to overrule: « API » is masculine.** `interface-text.md:32` records the station
+as feminine, which was right while it was « la NOTATION ». « API » is « alphabet phonétique
+international », so the record is what changes, and `LearnContent.svelte:682` already writes
+« l'API vous est familier ». `names.ts` takes `gender: 'm'` and the table's cell takes `m.`
+
+**TWO FINDINGS HELD OUT OF THIS LANE, named so they are not rediscovered.** `GuideContent.svelte:125`
+still calls the page « le Papier », retired by the page ruling; that is already captured in plan item
+B2 and the desk left it there rather than widening this lane. And `:198` calls the API row's switches
+« sept commutateurs » where LEARN calls one of them « le basculeur »; the count of seven is accurate,
+confirmed on his screen, so this is one term for one concept and not accuracy. Its own row.
+
+**5. ONE TERM FOR A TOGGLE: « basculeur » EVERYWHERE. Ruled by Dann 2026-12-03 13:26**, transcribed
+as written: *"yes"*, to the desk's recommendation; he raised the question himself at 13:24: *"Should
+we align terms and replace commutateru with basculaer?"* **This supersedes the paragraph above that
+held the term question out of this lane as "its own row"; it is in the lane.**
+
+**The split was GUIDE against LEARN, not seven-switches against one-toggle**, which is how the desk
+first reported it. Read 2026-12-03 13:25: `GuideContent.svelte` uses « commutateur » five times,
+singular at `:119` and `:120` for the language control and plural at `:198` and twice at `:200` for
+the notation controls; `LearnContent.svelte` uses « basculeur » at `:988`, `:991`, and `:2003`.
+**The English is already on one term**: "The language toggle" (`:430`), "seven toggles" (`:508`),
+and "the shcha, geminate, and palatal nasal toggles" (`:510`). So this is his ask of 2026-11-25
+18:02 that English and French say the same thing (`OPEN.md:5142`), and the parity gate would have
+flagged it.
+
+**Why « basculeur » and not « commutateur ».** The GUIDE already uses « basculer » as the verb at
+`:76`, `:85`, `:87`, `:93`, `:120`, and `:298`, so noun and verb share a root; and « commutateur »
+reads as an electrical or network switch where « basculeur » is the interface control.
+
+**The one site that needs more than a swap, `:120`.** It reads « Le commutateur de langue, en haut à
+droite, fait basculer l'intégralité de l'interface entre l'anglais et le français », which after the
+swap would carry the root twice. **RATIFIED by Dann 2026-12-03 14:39**, transcribed as written: *"yes"*: « Le basculeur de langue, en haut à
+droite, met l'intégralité de l'interface en anglais ou en français. » It steps away from the
+English "switches ... between" in favour of plainness; the desk offered it on that ground and he
+ruled it in. `:119`'s alt takes the plain swap, as do `:198` and `:200`.
