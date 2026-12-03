@@ -178,6 +178,24 @@ export function extractSurname(name: string): string {
 }
 
 /**
+ * `extractSurname`'s mixed-case sibling (row 137): the same stripping rules, with the case the name was written in.
+ * A page's file name reads `Mussorgsky - Sunless 1 - MELODY`, and the running header's uppercase would shout it.
+ * It is not named `extractSurname`, since `composers-poets.ts` already carries one of that name and
+ * `extractSurname` above is not edited (the header depends on its uppercase, `one-head-one-foot.test.ts`).
+ * A test ties the two: this uppercased equals `extractSurname`.
+ */
+export function extractSurnameCased(name: string): string {
+	const stripped = name.replace(/\s*\([^)]*\)/g, '').trim();
+
+	if (stripped.includes(',')) {
+		return stripped.split(',')[0].trim();
+	}
+
+	const parts = stripped.split(/\s+/);
+	return parts[parts.length - 1];
+}
+
+/**
  * Format a running header string for subsequent pages.
  *
  * Returns "COMPOSER SURNAME | POET SURNAME | TITLE" in uppercase: one pipe joins every part, since no

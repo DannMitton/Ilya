@@ -59,6 +59,7 @@
 	import { hashBytes, fingerprintVocalLine } from '$lib/library/fingerprint';
 	import { arrivalDecision } from '$lib/library/library';
 	import { readBinder } from '$lib/library/binder';
+	import { syncPageTitle } from '$lib/page-name';
 	// N.67 step 5, the remainder. Which songs go into a binder, and what happens
 	// to each song that comes out of one, are decisions in plain TypeScript for
 	// the same reason the door's are: runes are inert under vitest, so a rule
@@ -2163,9 +2164,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		);
 	}
 
-	function handlePrint() {
-		window.print();
-	}
+	$effect(() => syncPageTitle(doc, activeTab, language)); // row 137: the tab's title is the page's name (page-name.ts)
 	function handleWordClick(word: WordStackData) {
 		selectedWord = word;
 		lastFocusedWord = { line: word.lineIndex, word: word.wordIndex };
@@ -4450,7 +4449,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		     already stands. -->
 		{#if destination === 'studio'}
 			<div class="sheet-print">
-				<button class="sheet-print-btn" type="button" onclick={handlePrint}>
+				<button class="sheet-print-btn" type="button" onclick={() => window.print()}>
 					{t('input.print', language)}
 				</button>
 			</div>
