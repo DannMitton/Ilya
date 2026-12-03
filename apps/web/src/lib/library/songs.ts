@@ -47,11 +47,19 @@ export function proposeName(record: SongRecord): string {
 	if (composer && title) return `${composer}, ${title}`;
 	if (title) return title;
 	if (composer) return composer;
-	const fromFile = fileBaseName(record.source?.fileName ?? '');
+	return nameTail(record.source?.fileName ?? '', record.publishedPoem ?? '', record.poem);
+}
+
+/**
+ * The tail of `proposeName`'s chain, as its own function so a page's name (row 137, `page-name.ts`) draws on the same
+ * rule and not a copy: the source file's base name, then the poem's first four words, or the empty string.
+ */
+export function nameTail(fileName: string, publishedPoem: string, poem: string): string {
+	const fromFile = fileBaseName(fileName);
 	if (fromFile) return fromFile;
 	// N.135 stage 3, DESK DEFAULT: the poet's text names an unnamed song before the sung words do.
 	// Row 139: Poem is not ruled for a typed #, so a title ignores it as it ignores punctuation.
-	return (record.publishedPoem?.trim() ? record.publishedPoem : record.poem).replace(GLUED_MARK, '').trim().split(/\s+/).filter(Boolean).slice(0, 4).join(' ');
+	return (publishedPoem.trim() ? publishedPoem : poem).replace(GLUED_MARK, '').trim().split(/\s+/).filter(Boolean).slice(0, 4).join(' ');
 }
 
 /**

@@ -8,6 +8,7 @@
 import { mount, unmount } from 'svelte';
 import type { Language } from '$lib/i18n';
 import type { CalibratedFormant, Vowel } from '../engine/types';
+import { holdStaticTitle, releaseStaticTitle } from '$lib/page-name';
 import VowelSpaceSheet from './VowelSpaceSheet.svelte';
 
 export const PRINT_ROOT_CLASS = 'vowel-sheet-print-root';
@@ -27,6 +28,8 @@ export function printVowelSheet(input: PrintSheetInput): void {
 	document.body.appendChild(root);
 	const app = mount(VowelSpaceSheet, { target: root, props: { ...input, forPrint: true } });
 	document.body.classList.add(PRINTING_BODY_CLASS);
+	// Row 137: a page about her voice proposes the app's own title, not a song's. Counted, so a second press cannot read the song's name as the static one.
+	holdStaticTitle();
 	let cleaned = false;
 	const cleanUp = () => {
 		if (cleaned) return;
@@ -35,6 +38,7 @@ export function printVowelSheet(input: PrintSheetInput): void {
 		void unmount(app);
 		root.remove();
 		document.body.classList.remove(PRINTING_BODY_CLASS);
+		releaseStaticTitle();
 	};
 	window.addEventListener('afterprint', cleanUp);
 	// Two frames, so the sheet and the Lato IPA subset have laid out before the dialogue takes its picture.
