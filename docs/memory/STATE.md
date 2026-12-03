@@ -16,6 +16,29 @@ git -C "$HOME/mnt/ilya-rewrite" --no-optional-locks --no-pager log -1 --format="
 
 ## THE SHARE (from 2026-11-09; this section wins over everything below it)
 
+**CLOSE OF 2026-12-03, 00:2x TO 02:2x (Opus 5 desk; Dann present throughout). THE NEXT DESK STARTS HERE.**
+
+**THE ONE THING: watch the two lanes and merge them when they land. Both are running and neither needs a branch.**
+
+**Row E, `cloud-lane-99`, brief r4 (md5 `5d188365`), running from 2026-12-03 00:1x.** Read off the session in Dann's Chrome at 02:1x: step 1 took `Loupe.svelte` from 2,992 to **2,980**, under the brief's 2,983 floor, by moving `spacingKey`, `assemblePairs` and `warnShort` into `loupe-render.ts`; gate 4 at baseline; **the rewritten phone spec passes with the engraving's window height at 102.17 px at every reading** and the assertion *"the foot pair is ABSENT where there is no scan, and present with two buttons once there is one"*. **Dann's two rulings of 23:08 and 23:35 are measured, not promised.** It was running its final gates at 02:1x. **It also ran a control before recording a baseline**: the phone project's four failures occur on the clean tree too.
+
+**Row 137, `cloud-lane-100`, brief r5 (md5 `6c1d44e2`), started 2026-12-03 02:2x.** Its prompt names the four files row E owns and forbids touching them. Its stop condition is the ratchet: `routes/+page.svelte` is AT 5533 of 5533.
+
+**THE NAME IS SETTLED: `<composer> - <title> - <document>`, the composer spelled in the PAGE'S language.** English `Mussorgsky - Sunless 1 - MELODY`; French `Moussorgski - Sunless 1 - CHANT`; the song's own title untranslated in both; no student name anywhere. **Three rulings of his inside one hour, all homed in `OPEN.md`:** identifier to the end in parentheses (00:30), the filename follows the page's language (00:36), the identifier struck entirely (00:40). **He also settled the singer's agency at 00:39** (*"Yes, users have manual control. That settels it."*). **No new French was coined**, so none of it reached him as a French draft.
+
+**A DESK FAULT WORTH THE NEXT DESK'S ATTENTION, caught by Fable.** The desk wrote the 00:30 ruling into `OPEN.md` and wrote neither of the two that superseded it, while sending Code a brief built on them, so a lane reading the record would have met a standing ruling contradicting its own brief. Corrected 00:5x. **And the older half of the same fault: the rulings of 2026-11-22 21:28 and 21:32 put a student identifier in that filename, and NO revision of the brief ever carried it, through three revisions and two Fable reviews, because no brief ever named it.** It surfaced only when Dann asked to be reoriented against the plan.
+
+**THE PLAN WAS AMENDED IN PLACE, five marks** (`../sessions/plan-desk-road-to-the-walk_r2_2026-12-02.md`): skins struck from group 0 and A10 by his ruling of 2026-12-02 00:43, which r2 had carried stale; A4 marked running; A3's blocker corrected (its branch `cloud-lane-98` exists, so it waits on A4 merging rather than on a branch); C3 marked half closed.
+
+**HIS, OWED:** one check on his walk list, added tonight: whether a browser keeps the filename's punctuation when it writes the file, which Playwright cannot reach and the desk will not open a print dialogue to find out. **Also his:** merging both lanes; the rename lane's French; `DANN.md`'s D11, D8, D7, D14, D19, D20, D21.
+
+**THE DESK'S, UNSTARTED:** his Guide note of 00:41, captured in `INBOX.md` in his words, riding on plan item B3: that Ilya puts no student name in the file, so a teacher with several students appends one herself. **Also:** adding the French composer forms to `formatNameForPaper`'s matcher so a French edition's spelling normalizes, its own small row, named and not folded into row 137.
+
+**SHIPS: `f775c536` (N.258) at 00:07 and `8432496d` (N.259) at 02:18, both all eight gates at baseline, both documents only.** **FABLE SPEND FOR THE NIGHT: 643,030 tokens across four reviews**, every one under its cap: 183,504 and 168,865 on row E's r1 and r2 (both DO NOT SEND), 181,443 on r3 (SEND WITH AMENDMENTS, eighteen), 109,218 on row 137's r4 (SEND WITH AMENDMENTS, six).
+
+**HIS VOLUME LIMIT WAS CROSSED TWICE AND HE SAID SO BOTH TIMES**, at 00:34 (*"Please simplify this for me? I'm loist in the nuance"*) and at 02:13 (*"Can you say this mor simply/ I can't understand whether you need me to make a decision or what we should do now"*). **Both followed desk replies that stacked a finding, a recommendation and a consequence in one message.** The reply that worked after each was one rule, one example, one consequence. **He also asked at 00:21 to be reoriented against the plan, the second night running that he has asked at about that hour.**
+
+
 **CLOSE OF 2026-12-02 EVENING INTO 2026-12-03 (Opus 5 desk; Dann present 22:43 to 00:0x, continuously). THE NEXT DESK STARTS HERE.**
 
 **THE ONE THING: cut `cloud-lane-99` and run row E's lane on brief r4.** The brief is `../sessions/brief-code-loupe-zoom-retirement-and-row-e_r4_2026-12-02.md` (md5 `5d188365`, 254 lines, eight steps, nineteen done-whens). **It is cleared and sendable.** `cloud-lane-97` and `-98` already exist at `bb2bc468` and are merged, so 99 is the next free number; the branch is cut with `git push origin HEAD:refs/heads/cloud-lane-99` and the Code chip then finds it (`ENVIRONMENT.md`, THE CODE BRANCH PICKER SETS THE PUSH TARGET).
