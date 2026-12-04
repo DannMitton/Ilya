@@ -10,7 +10,7 @@ Brief: `brief-code-loupe-tells-her-what-she-cannot-see_r2_2026-12-01.md` (md5 `1
 
 **Call sites touched.** One: `renderLoupeMeasure` in `loupe-render.ts`. `renderLoupeSystem` (the stage 3a path the page-equality tests use) is not changed. Nothing on the page's render path runs this code.
 
-**Paths differ from the brief.** The Loupe files are in `apps/web/src/lib/score/`, not `melody/`. `loupe-render.ts` was 346 lines at the base (the brief said 280), now 355, under the 1,000 limit for a file with no ceiling.
+**Paths differ from the brief.** The Loupe files are in `apps/web/src/lib/score/`, not `melody/`. `loupe-render.ts` was 346 lines at the base (the brief said 280), now 351, under the 1,000 limit for a file with no ceiling.
 
 `git diff --stat 12240884 HEAD`:
 
