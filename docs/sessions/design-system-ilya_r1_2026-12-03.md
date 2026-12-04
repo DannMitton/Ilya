@@ -319,3 +319,74 @@ Transcribed as written: *"Can my disswertation title not break across lines?"*.
 **`white-space: nowrap` on the anchor carrying *Sung Russian for the Low Male Voice Classical Singer*.** MEASURED by looking: it sets whole on the credit's third line with no overflow of the column, and the credit stays three lines. Published as version `1796353390-b2e3`.
 
 **This is a brittle fix and the next desk owns it.** The title fits because the column is about 312px at 11px in this layout; **it will overflow the moment the foot row's proportions change, the French credit is drafted (French runs 1.13 to 1.17 times the English), or the sheet is drawn at a phone width.** The durable form is either a credit column sized to the title or the title on a line of its own by construction. **NOT ESTABLISHED: which.**
+
+---
+
+# RULED 2026-12-03, 22:05 to 22:56: the vowel-space detail and the foot
+
+## CORRECTED ERROR, 2026-12-03 22:3x, under rule 5
+
+**I built the corner graphic on a chart frame I invented.** The first real-geometry draft used a frame of 900 by 620, which is nowhere in the tree. **The printed sheet's frame is 720 by 360** (`../../apps/web/src/lib/voice/chart/VowelSpaceSheet.svelte:46-48`: `const W = 720`, `const H = $derived(forPrint ? 360 : 420)`), read 2026-12-03 22:3x. At my proportions the zone ovals came out roughly 1.4 times taller for their width than Ilya draws them, so they read as circles where the real chart draws wide flat ellipses. **Fable flagged the symptom and could not name the cause, because it had not seen the chart code; I had not read the frame.** Rebuilt at 720 by 360, the ovals are the shapes Dann's own printout shows, which is also the "flatter" he asked for.
+
+## 21. THE DETAIL IS A TRUE CROP OF THE CHART. Dann 22:08
+
+Transcribed as written: *"We want to replace the abstracted voiwel space graphic in the top left with something closer to the attached image without the grid. Can you rrender these kinds of shapes to represent a flatter graphic that is appealing and converys CAlm Authority?"* He sent a crop of the real chart with it, showing [ɨ], [ʌ], [a], [ɑ], and [o] with their dispersion ellipses, the dashed outline, and the IPA glyphs.
+
+**MEASURED AND BUILT from the tree, every element with its line.** Zone colours `app.css:166-172` and `:52`. Fill opacities 0.24 for a Bozeman zone and 0.30 for a personal zone on the guard's window, `ChartLayers.svelte:60`. `mix-blend-mode: multiply`, `:111`. Every oval the same width, because `FR2_HALF_SPAN_SEMITONES` is one constant 2.5 (`zones.ts:41`); heights differ because each is that vowel's own fR1 window. Bands `plausibility.ts:75-82`, margins `:124-127` and `:170-172`, personal centres `derivations.ts:20-26`, fR2 template `stand-ins.ts:46`, view and projection `geometry.ts:38-85` and `:139-141`, hull `:144-159`. **The crop is chart units x 300 to 640, y 100 to 350, drawn at 1.68, offset left -115 and top -95.** No grid and no axis numbers, on his instruction.
+
+**TWO POSITIVE CONTROLS, taken before anything was drawn:** the [ɨ] placeholder computes to 443.6 Hz fR1 and 1101.3 Hz fR2 against the 444 and the derived value his sheet prints, and the hull's six vertices reproduce the print's outline (i, u, o, ɑ, a, ɛ). The bucket is therefore `bass`, which is an inference from the agreement of numbers and not a read of the call site.
+
+## 22. HIS [o] AND [u] SIT OUTSIDE THEIR OWN ZONES, AND NOTHING IS WRONG WITH THE READINGS. His question, 22:10 and 22:11
+
+Transcribed as written: *"When I think of it, why is dark-a floating without an ovid area to stands on? Is there somethign wrong with my values I entered?"*, corrected by him a minute later: *"O and U are the ones not grounded on oviod, my mistake. Why is this happening?"*
+
+**MEASURED from `Vowel_Sopace_Print.pdf` and the constants above, bass bucket.** Every fR1 is inside its window. On fR2, from each zone's centre: i -0.16, e -0.88, ɛ -0.90, ɑ +0.82, **o +3.27, u +3.90** semitones, against a half span of 2.5. **So [o] is outside by 0.77 of a semitone and [u] by 1.40**, and both in the same direction: he sings them darker than the template expects. The template is his own Mitton (2020) Table 5.3, and a zone's fR2 centre is the template with nothing sung, by ruling 5 of N.199, so the zone cannot slide under its own dot. Both readings also fall below Bozeman's floor for second resonances, F5 at 698.46 Hz: [o] by 0.36 of a semitone, [u] by 1.46. **Whether the readings are mis-extracted or the voice is that dark is NOT ESTABLISHED.** The 2.5 half span is the desk's placeholder and says so on his sheet, so a dot outside its oval is as likely the oval being too narrow.
+
+## THIS CHANGES A5, AND THE PLAN RESTS ON THE OLDER PROFILE
+
+`../sessions/memo-sonnet-readings-against-zones_r1_2026-12-03.md` concluded that zero of eight sung readings trip, closest [u] at 2.35 semitones. **It measured [u] at 702 Hz fR2 and eight readings. His print of tonight has nine readings and [u] at 642.** On tonight's numbers two trip. **A5's "the no-tolerance rule does not fire on his own voice" rests on a profile his own printout no longer matches, and A5 is marked UNBLOCKED on that memo.** Which profile the memo measured is NOT ESTABLISHED.
+
+## 23. THE FOOT LOSES ITS COLUMNS. Ruled 22:43
+
+Transcribed as written: *"Is it possible to eliminate the columns at the bottom ans present them as two fully justified paragraphs? The Made in Canada would be the lowest text on the splash page"*. And, a minute later: *"The Begin button remains where it is, undisturbed"*. Built: the hairline still runs full width; two justified paragraphs under it, credit then Canada; Begin absolutely placed at right 40, bottom 36, with the text block stopping 150 px clear of it rather than wrapping.
+
+## 24. EACH SENTENCE OF THE CANADA LINE ON ITS OWN LINE. Ruled 22:55
+
+Transcribed as written: *"since the second paragprah wraps to two lines anyway, let's put easch sentence on its own line. Move the Canadian fglag to the end of the first sentence adjacent to the word Canada"*. **Read by the desk as the end of the first sentence, after "French.", since "Canada" is not that sentence's last word; his to flip.** Consequence stated to him: a forced break leaves both lines unstretched, so that paragraph now rags right while the credit above it justifies to both edges.
+
+## 25. THE DASHED LINE IS TANGENT AT THE GREEN ARC'S BLEED. Ruled 22:55, AND ITS LAST LEG IS THE DESK'S INVENTION
+
+Transcribed as written: *"I don't tlike the dashed line leading nowhere. Can you tighten the angle so that i is tangent to the spot where the arc of the green ovoid meets the bleed?"*
+
+**MEASURED: no crop can do this honestly.** The hull's exit and the [o] zone's right arc meet only where the artboard's top edge sits at chart y 197.6, and at that crop the green ovoid is a sliver rather than a field. At the ruled crop the hull exits 34.7 chart units, about 58 px, to the right of the arc.
+
+**So the drawn line is now the true hull from [i] through [ɛ], [a], and [ɑ], and a last leg that is mine**, running from [ɑ] to the point where the [o] zone's right arc crosses the artboard's top edge, computed in the build rather than eyeballed. **The [o] and [u] vertices leave the visible path.** Marked here under `CONTRACT.md` §0: a drawing of a shipped surface is a claim about the code, and anything not read is marked on its face as the desk's invention. **This is the one element of the detail that is not the chart.**
+
+## FABLE'S CRITIQUE, 2026-12-03 22:38
+
+SHIP WITH CHANGES. Its three ranked changes: enlarge the field, hang the foot columns from the hairline, and collapse the type scale with the caution broken at the sentence. **Change 1's premise was the invented frame and was overtaken by the correction above. Change 2 was overtaken by his ruling 23. Change 3 was applied in full**: tagline to 16 px in `#6A655F`, caution to 16 px in ink `#1a1612` at 380 px with a break after "mistakes.", and link underlines in `#C4D3C1` at a 2 px offset. **It named the right spine as the sheet's authority**, Français, wordmark, tagline, caution, and Begin all ending on one edge, and asked that it not be touched. **Cost: 96k tokens against the 35k the desk quoted**, reported to him as one fact.
+
+## RATIFIED 22:56
+
+*"I love this. Ratified."*, said of version `1796356509-ece1`, which carried everything above except ruling 25. **Ruling 25 published after it as `1796356628-167a`, and he ratified that version too at 22:58**, transcribed as written: *"the way it loks now is perfect, the line adjustment you made is ideal, just waht I asked for"*. **So the working model stands ratified at `1796356628-167a`, the desk's last leg included.**
+
+## 26. THE FRENCH OF THE WELCOME SHEET. Drafted 2026-12-03 23:0x, RATIFIED by Dann 23:04
+
+His words, transcribed as written: *"It's perfect. I ratify both."*, said of version `1796356885-6dd2`, board C (English) and board D (French).
+
+**ADOPTED from the tree, unchanged:** the tagline « Le russe chanté, simplifié. » (`i18n.ts:2688`); « <em>Ilya</em> peut se tromper. » (`:2689`); « Fait avec cœur au Canada, en anglais et en français » (`:2693`); « Commencer » (`:1295`); and the pill's word, which is an autonym and deliberately not routed through `t()` (`language-switch.ts:9-11`), so the French sheet's pill reads English.
+
+**DRAFTED, each built from the ratified French beside it, and ratified as drawn:**
+- The caution's second sentence, compressed from the long form at `:2690`: « Vérifiez tout auprès de votre professeure ou professeur, ou de votre coach. »
+- The credit, from `:2691` and `:2692`: « Créé par Dann Mitton, professeur de chant et chercheur, d'après la méthode de Craig Grayson, *Russian Lyric Diction* (Washington, 2012), et ses propres recherches doctorales, *Sung Russian for the Low Male Voice Classical Singer* (Toronto, 2020). »
+- The licence, from `:2694`: « Gratuit et à code ouvert selon les termes de la licence publique générale GNU Affero, version 3 », with the tree's own no-break space before the number.
+
+**AGREEMENTS CHECKED against their referents:** « recherches doctorales » feminine plural with its written noun; « professeur de chant et chercheur » masculine singular because it names Dann rather than a role, which is how `:2692` already sets it, so §7's inclusive pair does not apply there; the pair does apply in the caution and is kept, feminine first.
+
+**MEASURED, and it is the cost the pair carries:** the caution sets in THREE lines in French against two in English, at 16 px in a 380 px measure. A shorter wording (« ou coach » for « ou de votre coach ») was drafted and rendered and still sets in three, with only the last line shorter, so the fuller wording was kept. Widening the block to the column's full 420 px does not reach two lines either. **So the French staircase has three steps and the English two.** Dann ratified that rather than taking the neutral wording his ruling of 2026-10-11 00:21 allows.
+
+**THE THREE FLAGGED CHOICES WERE PUT TO HIM AND HE RATIFIED THE BOARD AS DRAWN**, which settles all three for this sheet: three lines rather than the neutral wording, « d'après » rather than « sur », and « ses propres recherches doctorales ». **Whether the second and third extend to A2's other sites is NOT ESTABLISHED and stays A2's to settle**; `STATE.md` lists them there as open.
+
+**CORRECTED 2026-12-03 23:1x, under rule 5:** the margin citation above read `:85-88`, which is `BAND_SOURCES`; the margins are `FLOOR_MARGIN_SEMITONES` and `CEILING_MARGIN_SEMITONES` at `plausibility.ts:124-127`. Caught by Fable's review of the rebuild brief, not by the desk.
+
+**THE TWO BOARDS ARE NOW IN THE TREE**, filed 2026-12-03 23:1x as `../sessions/welcome-sheet/ilya-welcome-2026-12-03-en.html` (md5 `3a6e7a24`) and `-fr.html` (md5 `02215e6a`), byte for byte from artifact version `1796356885-6dd2`, so a Code session that cannot open the artifact can still read what was ratified. Boards C and D are artboards in artifact `1ae95bce-dad5-4efd-9b61-d0ebb2cee673`. The strings above have no key yet, and `WelcomeSheet.svelte` is untouched. Building the ratified sheet is its own lane and is not briefed.
