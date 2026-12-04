@@ -15,6 +15,11 @@ The index was added 2026-09-01. Nothing below it was moved, reworded, or removed
 **When you add a section, add its row here.** A trap nobody can find costs the
 next session the same hour it cost the last one.
 
+### Learned 2026-12-03 evening (Opus 5 desk, the aesthetic pass)
+- `A DESIGN ARTBOARD'S TEXT INHERITS ITS FONT, SO "WHICH FONT" IS A READ` (last sections of this file): Dann picked a font by pointing at an artboard. The element that carries it declares no `font-family` at all.
+- `SWEEP 0b'S INSTRUMENT IS BROKEN AND ITS COUNTS DISAGREE WITH THEMSELVES` (last sections of this file): 5, then 10, then 18 missing of about 402, three closes running, and a recursive `find` over `~/Downloads` that times out at 120 seconds.
+- `A DESIGN ARTIFACT CAN GROW A VERSION NOBODY MADE` (last sections of this file): `edit_version` answered that the base version was stale because the server had published a newer one itself to update the artifact's type.
+
 ### Learned 2026-12-03 (Opus 5 desk, the autonomous night)
 - `list_computer_folders IS NOT THE DESKTOP BRIDGE, AND AN EMPTY LIST PROVES NOTHING` (last sections of this file): after a compaction this desk called the wrong tool, got `{"folders":[]}`, and told Dann the bridge was gone. It was live the whole time.
 - `A STRING COST MEASURE THAT SEARCHES i18n.ts MISSES THE GUIDE'S INLINE CAPTIONS` (last sections of this file): `GuideContent.svelte` holds 33 Drawer or Tiroir occurrences on 28 lines, in captions and prose a singer reads, and `INBOX.md:1090` records that it holds none. Also: a count of lines is not a count of occurrences, and this desk published one as the other.
@@ -6778,3 +6783,21 @@ unrun gate and the wrong reason.**
 
 **`ENVIRONMENT.md:6115` says `.github/workflows/ci.yml:26-29` "pins Node 20, which does not load TypeScript".** The first half goes stale the moment the runner-pin lane merges and the line numbers have already moved to `:29`. **Correct it at the close that merges that lane**, and keep the TypeScript half, which is about the loader and not about the version.
 
+
+## A DESIGN ARTBOARD'S TEXT INHERITS ITS FONT, SO "WHICH FONT" IS A READ
+
+**2026-12-03 21:55.** Dann chose a typeface by pointing: *"for the title ILya I like the font from the middel example"*. **The element he was pointing at declares no `font-family` of its own.** In `project/B-LeftPanel.dc.html` of artifact `1ae95bce-dad5-4efd-9b61-d0ebb2cee673`, the 40px line carries only `font-size`, `line-height` and `color`; the family comes from the artboard's root `div`, which sets `font-family: 'Source Sans 3', system-ui, sans-serif`. **A guess from the picture would have been "a serif", because the same artboard sets its «И» in Source Serif 4 eight lines above.**
+
+**The rule: when he picks a visual property off a picture, read the file for it before naming it.** A design canvas is still source, and the cascade still applies. One `read_file` call settled it.
+
+## SWEEP 0b'S INSTRUMENT IS BROKEN AND ITS COUNTS DISAGREE WITH THEMSELVES
+
+**Three closes, three answers, same corpus.** 2026-12-03 morning: 10 missing of 402. 2026-12-03 afternoon: 5 missing of 402. 2026-12-03 evening: **18 missing of 404**, and the recursive `find` over `~/Downloads` timed out at 120 seconds before it finished. **The corpus did not move by that much in a day. The swing is the evidence that the instrument is the defect, not the records**, and a sweep whose count cannot be reproduced is not a check.
+
+**What it needs, and none of it is done:** one script in `docs/sessions/`, not a command retyped each close; the anchored pattern `(^|/)(review|memo|report)-` that `README.md` step 0b already names; a bounded `~/Downloads` search with `-maxdepth` rather than a full walk; and the count printed with the corpus size so two closes can be compared. **Until it is rebuilt, record the figure AND the doubt, and do not report a change in the count as a change in the records.**
+
+## A DESIGN ARTIFACT CAN GROW A VERSION NOBODY MADE
+
+**2026-12-03 22:00.** An `edit_version` call against the version from the previous edit's own result came back published, with a warning: the base version was not live because **the server had itself published a newer version to update the artifact's type**. No person made it and no writable file differed between the two.
+
+**So a version conflict on an artifact is not proof that Dann edited it.** Take the version from the newest result and carry on; do not re-read the whole artifact or ask him whether he changed something.
