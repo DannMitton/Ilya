@@ -13,7 +13,9 @@ concurrency:
 jobs:
   test:
     name: Test, type-check, and build
-    runs-on: ubuntu-latest
+    # Pinned 2026-12-03: ubuntu-latest rolled to Ubuntu 26.04, which Playwright 1.58.2
+    # does not support. Lift the pin when Playwright is upgraded to a release that does.
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -111,7 +113,9 @@ jobs:
     # Added on the audit branch, 2026-09-26, after the suite was found to have
     # failed silently from 5f6a2f3 (2026-09-07) with nothing running it.
     name: End-to-end (desktop)
-    runs-on: ubuntu-latest
+    # Pinned 2026-12-03: ubuntu-latest rolled to Ubuntu 26.04, which Playwright 1.58.2
+    # does not support. Lift the pin when Playwright is upgraded to a release that does.
+    runs-on: ubuntu-24.04
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
