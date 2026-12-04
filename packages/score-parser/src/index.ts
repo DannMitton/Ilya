@@ -50,6 +50,8 @@ export {
 	BAR_NUMBER,
 	CYR_FONT_SIZE,
 	CYR_FONT_FAMILY,
+	HYPHEN_HALF,
+	LINE_END_HYPHEN_OFFSET_PX,
 	IPA_FONT_FAMILY,
 	IPA_FONT_SIZE,
 	IPA_TO_CYR_BASELINE,
@@ -58,6 +60,7 @@ export {
 	METER_RUN_IN_SP,
 	type StaffRenderOptions,
 } from './staff-renderer';
+export { estimateCyrillicWidthPx } from './underlay-widths';
 export { placeholderMark, rotatedEllipseHeight, PLACEHOLDER_DASH, PLACEHOLDER_HOLLOW_STROKE_SP, type HollowHead, type PlaceholderStyle } from './placeholder-mark';
 export { stemLegendDrawing, turningHeadLegendDrawing, TURNING_LEGEND_LINE_GAP, type StemLegendDirection, type StemLegendDrawing, type TurningHeadLegendKind } from './stem-legend';
 export { chooseClef, chooseClefForSpan, clefFromSource, type RenderClef } from './clef-select';
