@@ -154,7 +154,9 @@ describe('French spacing follows the OQLF table', () => {
 
 	it('every French value in i18n.ts follows the table', () => {
 		// A key whose French is owed (empty on purpose) reads `[MISSING: key]`, which is not French prose.
-		const found = stringKeys().filter((k) => hasString(k, 'fr')).flatMap((k) => faults(t(k, 'fr')).map((f) => `${k}: ${f}`));
+		// A colon inside an English title keeps its source's punctuation (row 68's rule, as in the test above): lane 106's sources note cites Vennard's *Singing: The Mechanism and the Technic*.
+		const ENGLISH_TITLES = ['Singing: The Mechanism'];
+		const found = stringKeys().filter((k) => hasString(k, 'fr')).flatMap((k) => faults(ENGLISH_TITLES.reduce((s, x) => s.replaceAll(x, ''), t(k, 'fr'))).map((f) => `${k}: ${f}`));
 		expect(found).toEqual([]);
 		// Not vacuous: on 2026-09-30 the table carried 16 « ; », 21 « ? », 62 « : », and 8 « » pairs in French prose.
 		const count = (c: string) => stringKeys().filter((k) => hasString(k, 'fr')).reduce((n, k) => n + [...prose(t(k, 'fr'))].filter((x) => x === c).length, 0);

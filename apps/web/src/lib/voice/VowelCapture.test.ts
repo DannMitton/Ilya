@@ -57,7 +57,7 @@ describe('the screen at rest', () => {
 		expect(text(h)).toContain('Ready for [i].');
 		expect(h).toContain('Start [i]');
 		expect(text(h)).toContain('Tap a vowel to focus on it. Tap Start to record it.');
-		expect(text(h)).toContain('Start gives you a breath, then [i]. Sing it first as you usually do');
+		expect(text(h)).toContain('Start gives you a breath, then sing [i] as you usually do, comfortably on a low or middle note'); // lane 106, RULED 2026-12-04 19:23
 		expect(text(html({ profile: pick('i') }))).not.toContain('First sing it as you usually do');
 	});
 
@@ -157,6 +157,14 @@ describe('the screen at rest', () => {
 
 	it('renders for every voice type and none, and in French, every string French and none missing', () => {
 		for (const voiceType of [undefined, 'soprano', 'contralto', 'countertenor', 'bass-baritone', 'not-sure']) expect(buttons(html({ voiceType }))).toHaveLength(10);
+		// Lane 106, item 1b: with no zone drawn, an unsung vowel's button names the vowel only, never "placeholder"; a declared type's still says it.
+		for (const voiceType of [undefined, 'not-sure', 'castrato']) {
+			const labels = buttons(html({ voiceType, profile: pick('i') }));
+			expect(labels[0], String(voiceType)).toBe('cardinal-i, recorded, selected');
+			expect(labels.slice(1).some((l) => l.includes('placeholder')), String(voiceType)).toBe(false);
+			expect(labels[1]).toBe('close-e');
+		}
+		expect(buttons(html({ voiceType: 'bass', profile: pick('i') }))[1]).toBe('close-e, placeholder');
 		const fr = html({ language: 'fr', profile: pick('i') });
 		expect(text(html({ language: 'fr', profile: pick('i', 'e', 'ɛ', 'ɑ', 'o') }))).toContain('Utiliser ce que j’ai capté');
 		expect(text(fr)).toContain('Tout recommencer');
@@ -230,11 +238,44 @@ describe('the readings list (readings brief, Step 1)', () => {
 	});
 
 	it('does the same with no declared type, and in French', () => {
+		// Lane 106, item 1b: no type draws no placeholder, so the list holds the recorded vowels only.
 		const none = html({ voiceType: undefined, profile: pick('i') });
-		expect(rowsOf(none)).toHaveLength(10);
+		expect(rowsOf(none)).toEqual([['i', 'sung']]);
 		const fr = html({ language: 'fr', profile: pick('i') });
 		expect(text(fr)).toContain('Vos lectures');
 		expect(text(fr)).toContain('Voyelle');
 		expect(fr).toContain('i cardinal, captée');
+	});
+});
+
+describe('lane 106: a voice with no zone (no type, "Not sure", an unknown id)', () => {
+	it('opens without a throw, with nothing sung and with four core vowels sung, and draws its sung dots and no zone or placeholder', () => {
+		for (const voiceType of [undefined, 'not-sure', 'castrato']) {
+			for (const profile of [{}, pick('i', 'e', 'ɛ', 'u')]) {
+				const h = html({ voiceType, profile, startVowel: 'ɑ' });
+				expect(h, String(voiceType)).not.toContain('data-zone=');
+				expect(h, String(voiceType)).not.toContain('data-placeholder=');
+				expect((h.match(/data-sung=/g) ?? []).length, String(voiceType)).toBe(Object.keys(profile).length);
+			}
+		}
+	});
+
+	it('says capture.hint.noZones in place of the placeholder sentence and the count of what is left', () => {
+		const h = text(html({ voiceType: undefined, profile: pick('i', 'e'), startVowel: 'ɑ' }));
+		expect(h).toContain('Your vowels appear as you record them. Coloured ovals appear when you choose a voice type.');
+		expect(h).not.toContain('to go, in any order');
+		expect(h).not.toContain('from typical voices');
+		const fr = text(html({ language: 'fr', voiceType: undefined, profile: pick('i', 'e'), startVowel: 'ɑ' }));
+		expect(fr).toContain('Vos voyelles apparaissent à mesure que vous les captez.');
+	});
+
+	it('a sung reading with no fR2 and no zone draws as a short bar on the frame, never at fR2 = 1 Hz', () => {
+		const h = html({ voiceType: undefined, profile: { i: f(296) }, startVowel: 'i' });
+		const bar = h.match(/<line class="bar[^"]*" x1="([\d.-]+)" y1="([\d.-]+)" x2="([\d.-]+)"/);
+		expect(bar).not.toBeNull();
+		const [x1, x2] = [Number(bar![1]), Number(bar![3])];
+		expect(x2 - x1).toBeCloseTo(24, 0);
+		expect(x1).toBeGreaterThan(0);
+		expect(x2).toBeLessThan(484);
 	});
 });

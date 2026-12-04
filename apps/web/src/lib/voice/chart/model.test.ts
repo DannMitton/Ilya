@@ -20,11 +20,12 @@ describe('the chart model', () => {
 			expect(Math.log(p.f1)).toBeLessThanOrEqual(m.full.v1);
 		}
 	});
-	it('works with nothing sung for every voice type', () => {
+	it('works with nothing sung for every voice type: ten placeholders for a declared type, none for no type or "Not sure" (lane 106; rewritten)', () => {
 		for (const t of [undefined, 'soprano', 'contralto', 'countertenor', 'bass', 'not-sure']) {
 			const m = buildChartModel({}, t);
-			expect(m.placeholders).toHaveLength(10);
+			expect(m.placeholders, String(t)).toHaveLength(t === undefined || t === 'not-sure' ? 0 : 10);
 			expect(m.full.u0).toBeGreaterThan(m.full.u1);
+			expect(m.full.v1).toBeGreaterThan(m.full.v0);
 		}
 	});
 });

@@ -76,8 +76,9 @@ describe('the capture screen’s readings list, as rows (readings brief, Step 1)
 	const listFor = (profile: Partial<Record<Vowel, CalibratedFormant>>, type?: string) =>
 		readingListRows(profile, computeZones(profile, type).placeholders);
 
-	for (const type of [...TIER1, undefined]) {
-		it(`for ${type ?? 'no type'}: ten rows in the buttons' order; a sung vowel takes its stored values, a vowel not sung takes its placeholder's, the very number its hollow dot is drawn at`, () => {
+	// Lane 106: "Not sure" and no type draw no placeholder (the union bands), so they list the sung vowels only (the test after this loop).
+	for (const type of TIER1.filter((t) => t !== 'not-sure')) {
+		it(`for ${type}: ten rows in the buttons' order; a sung vowel takes its stored values, a vowel not sung takes its placeholder's, the very number its hollow dot is drawn at`, () => {
 			const rows = listFor(PROFILE, type);
 			expect(rows.map((r) => r.vowel)).toEqual([...VOWELS]);
 			const ph = computeZones(PROFILE, type).placeholders;
@@ -98,6 +99,14 @@ describe('the capture screen’s readings list, as rows (readings brief, Step 1)
 		});
 	}
 
+	it('lane 106, item 1b: for "Not sure" and no type, the sung vowels only, in the buttons’ order, and no placeholder row', () => {
+		for (const type of ['not-sure', undefined]) {
+			const rows = listFor(PROFILE, type);
+			expect(rows.map((r) => r.vowel), String(type)).toEqual(['i', 'e', 'ɑ', 'u']);
+			expect(rows.every((r) => r.kind === 'sung'), String(type)).toBe(true);
+		}
+	});
+
 	it('keeps a sung reading that lies far outside its zone, with its stored values', () => {
 		const r = listFor(PROFILE, 'bass').find((x) => x.vowel === 'ɑ')!;
 		expect([r.kind, r.fR1.hz, r.fR2!.hz]).toEqual(['sung', 1100, 2900]);
@@ -109,8 +118,9 @@ describe('the capture screen’s readings list, as rows (readings brief, Step 1)
 		expect(rows.find((r) => r.vowel === 'u')!.fR2).toBeUndefined();
 	});
 
-	it('is ten placeholders for an empty profile, and each is positive', () => {
-		for (const type of [...TIER1, undefined]) {
+	it('is ten placeholders for an empty profile, and each is positive, for a declared type; none for "Not sure" and no type (lane 106)', () => {
+		for (const type of ['not-sure', undefined]) expect(listFor({}, type), String(type)).toEqual([]);
+		for (const type of TIER1.filter((t) => t !== 'not-sure')) {
 			const rows = listFor({}, type);
 			expect(rows).toHaveLength(10);
 			for (const r of rows) {

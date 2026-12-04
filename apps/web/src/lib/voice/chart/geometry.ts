@@ -54,6 +54,10 @@ const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x
 /**
  * The full view: every zone, every placeholder, every reading of this voice, with a margin; fR2 held to Bozeman's F5 to
  * D7 wherever the data allow (an edge the data pass is not held back), and never beyond the extractor's search range.
+ *
+ * THE FLOOR (lane 106, item 1a; DESK DEFAULT in the brief): with no zone to frame, the view is never narrower than the extractor's own
+ * ranges, so it is those ranges. A reading cannot lie outside them, so every sung dot is in view, and one dot is never stretched to the
+ * frame (with no zones, one sung dot gave a view about half a semitone wide). The test is on the zones handed in, never on a voice type.
  */
 export function fullView(zones: readonly Zone[], points: readonly ChartPoint[] = []): View {
 	let uLo = Infinity, uHi = -Infinity, vLo = Infinity, vHi = -Infinity;
@@ -61,6 +65,10 @@ export function fullView(zones: readonly Zone[], points: readonly ChartPoint[] =
 		if (u !== undefined && isFinite(u)) { uLo = Math.min(uLo, u); uHi = Math.max(uHi, u); }
 		if (v !== undefined && isFinite(v)) { vLo = Math.min(vLo, v); vHi = Math.max(vHi, v); }
 	};
+	if (zones.length === 0) {
+		take(L(EXTRACTOR_FR2_HZ.low), L(EXTRACTOR_FR1_HZ.low));
+		take(L(EXTRACTOR_FR2_HZ.high), L(EXTRACTOR_FR1_HZ.high));
+	}
 	for (const z of zones) {
 		const h = z.f2HalfSpanSemitones * semitone;
 		take(L(z.f2Centre) - h, L(z.f1Low));

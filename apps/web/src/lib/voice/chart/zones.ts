@@ -1,31 +1,42 @@
 /**
- * THE CHART'S NUMBERS (N.199 Step 1). For each of the ten vowels, the zone the chart draws and, for each vowel not
+ * THE CHART'S NUMBERS (N.199 Step 1; lane 106, option A). For each vowel, the zone the chart draws and, for each vowel not
  * yet sung, the placeholder dot. Nothing here draws; `geometry.ts` turns these into a view and `VowelChart.svelte`
  * (Step 4a) turns that into pixels.
  *
- * ONE WINDOW. The zone's fR1 extent is the plausibility guard's window, from the same function and the same inputs the
- * wizard gives it at `CalibrationWizard.svelte`'s `withPlausibility` (`windowFor` in `engine/plausibility.ts`, the
- * declared type, and `anchorF1sFor(profile)`). The zone a singer sees is the window the guard applies.
+ * THE CHART DRAWS ONLY WHAT IT CAN STAND BEHIND (lane 106; brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, Dann 2026-12-04
+ * 18:54, "Make it honest and consistent", and 18:57, "we can't acssume bass values stand for every singer"). Three rules, and why:
  *
- *   - The six Bozeman vowels [i e ɛ ɑ o u]: the band fixed by the declared voice type, margins applied; with no type,
- *     the union bands. It does not move when vowels are sung (Dann 2026-11-12 23:49, "1"; 2026-11-13 00:04).
- *   - The four personal vowels [ɪ ɨ a ʌ]: the guard centres their window on the singer's own anchors
- *     (`expectedF1`). With an anchor sung, the zone's fR1 extent IS that window (`basis: 'guard'`) and so moves once,
- *     when the anchor arrives; its fR2 centre stays on the template (Step 6a: it followed the singer's own reading before). With none, the guard has no window ("unchecked"); the zone is then drawn around the type's
- *     placeholder value with the same margins and carries `basis: 'placeholder'`, so the legend never calls it the
- *     guard's.
+ *   1. EVERY AREA WITH `basis: 'guard'` IS THE GUARD'S WINDOW. Its fR1 extent comes from the same function and the same inputs the wizard
+ *      gives the guard at `CalibrationWizard.svelte`'s `withPlausibility` (`windowFor` in `engine/plausibility.ts`, the declared type, and
+ *      `anchorF1sFor(profile)`), so a singer who sees a guard area sees the window the guard applies. The six Bozeman vowels [i e ɛ ɑ o u]
+ *      take the band the declared type fixes, margins applied; it does not move when vowels are sung (Dann 2026-11-12 23:49, "1";
+ *      2026-11-13 00:04). For a personal voice (five stable core vowels, `isPersonal`) the four lavender vowels [ɪ ɨ a ʌ] take the guard's
+ *      window centred on her own anchors (`expectedF1`), and their fR2 centre stays on the type's template ("zones stay", ruling 5).
+ *   2. A LAVENDER AREA OF A VOICE NOT YET PERSONAL IS DRAWN ROUND ITS PLACEHOLDER AND CARRIES `basis: 'placeholder'`. Below five stable core
+ *      vowels the placeholder dot for [ɪ ɨ a ʌ] is derived from the template's anchors alone (`stand-ins.ts`, the not-personal branch), so
+ *      the area is drawn from those same anchors, with the guard's margins. The dot can then never sit outside its own area, which it
+ *      could when the area followed her sung anchors and the dot did not (Fable measured Dann's [ɪ] 1.24 and [ɨ] 0.28 semitones past their
+ *      ceilings). The guard itself is unchanged: it still centres its window on her sung anchors and still judges every take.
+ *   3. WHERE NO AREA IS DRAWN, THE GUARD STILL RUNS. With no declared type, "Not sure", or an id this build does not know, the guard
+ *      routes to the union bands (`bucketFor` gives `union`), the widest floor and ceiling over all staves, which fit no one voice. Those
+ *      bands are a net for mis-extractions, not a picture of a voice, so the chart draws no area for them, and no placeholder dot from the
+ *      five-staff average (Dann 2026-11-19 11:55 to 11:57, "No average"). Her sung dots still draw. A personal voice with no type also
+ *      draws no area in this lane (DESK DEFAULT; option B gives it areas from its own vowels); its placeholders stay, scaled from her own
+ *      tract (`stand-ins.ts` step 2).
  *
- * ONE SET OF VALUES. The fR2 centre and every placeholder dot come from `resolveVowelValues` with
- * `placeholders: 'always'`, the function the forecast reads. Every zone's fR2 centre is the type's template with
- * nothing sung, so no zone slides under the dot; a placeholder dot is the value the tract scale (`stand-ins.ts`) gives for that
- * vowel now, so it moves as Ilya learns the voice. THE ONE COMPUTATION THIS CHANGES: the chart shows a placeholder for
- * every voice, including the two cases the adapter withholds them from ("Not sure" and no type; the eight declared
- * types have a placeholder profile since QUEUE row 167); the forecast's own behaviour is unchanged (`resolve-values.ts`, the flag).
+ * Every reader of `zones` takes a vowel with no zone, per vowel (`tap.ts`, `ChartLayers.svelte`, `geometry.ts` `fullView`,
+ * `VowelCapture.svelte` `targetFor`), because option B will draw partial sets.
+ *
+ * ONE SET OF VALUES. The fR2 centre and every placeholder dot come from `resolveVowelValues` with `placeholders: 'always'`, the function
+ * the forecast reads; the filter of rule 3 lives here, and `resolve-values.ts` and its flag are untouched (`finish-early.ts` and
+ * `adapter-golden.test.ts` read it). Every zone's fR2 centre is the type's template with nothing sung, so no zone slides under the dot; a
+ * placeholder dot is the value the tract scale (`stand-ins.ts`) gives for that vowel now, so it moves as Ilya learns the voice.
  */
 import type { CalibratedFormant, Vowel } from '../engine/types';
 import { VOWELS } from '../engine/types';
 import { anchorF1sFor, applyMargins, bucketFor, windowFor, type VoiceTypeBucket } from '../engine/plausibility';
-import { isSung } from '../engine/sung';
+import { isPersonal, isSung } from '../engine/sung';
+import { DERIVE_ANCHORS } from '../engine/derivations';
 import { resolveVowelValues } from '../engine/resolve-values';
 
 /**
@@ -53,7 +64,7 @@ export interface Zone {
 	/** Half the zone's extent along fR2, in semitones (`FR2_HALF_SPAN_SEMITONES`). */
 	f2HalfSpanSemitones: number;
 	basis: ZoneBasis;
-	/** The bucket the guard routed this vowel by; `union` when no type is declared. */
+	/** The bucket the guard routed this vowel by. Never `union`: no zone is drawn on the union bands (lane 106). */
 	voiceTypeBucket: VoiceTypeBucket;
 }
 
@@ -73,9 +84,9 @@ export interface SungDot {
 }
 
 export interface ZoneSet {
-	/** All ten, in Grayson's inventory order (`VOWELS`). */
+	/** In Grayson's inventory order (`VOWELS`): all ten for a declared type, none on the union bands (lane 106). A reader takes a vowel with no zone. */
 	zones: Zone[];
-	/** One for every vowel with no stored reading, in the same order. */
+	/** One for every vowel with no stored reading, in the same order; none for a voice on the union bands that is not yet personal (lane 106). */
 	placeholders: PlaceholderDot[];
 }
 
@@ -84,6 +95,10 @@ export interface ZoneSet {
  * @param voiceType the declared voice type, as the wizard passes it to the guard.
  */
 export function computeZones(profile: Partial<Record<Vowel, CalibratedFormant>>, voiceType?: string): ZoneSet {
+	const personal = isPersonal(profile);
+	// Rule 3: no area on the union bands, and no placeholder from the five-staff average below five stable core vowels. Her sung dots are `sungDots`'.
+	const union = bucketFor(voiceType) === 'union';
+	if (union && !personal) return { zones: [], placeholders: [] };
 	const anchors = anchorF1sFor(profile);
 	// The values the voice would have with nothing sung: the zones' fixed ground.
 	const ground = resolveVowelValues({}, voiceType, { placeholders: 'always' });
@@ -93,8 +108,13 @@ export function computeZones(profile: Partial<Record<Vowel, CalibratedFormant>>,
 	const zones: Zone[] = [];
 	const placeholders: PlaceholderDot[] = [];
 	for (const vowel of VOWELS) {
-		const w = windowFor(vowel, voiceType, anchors);
-		if (w) {
+		const sungHere = isSung(profile[vowel]);
+		// Rule 2: below five stable core vowels an unsung lavender vowel's dot comes from the template's anchors, so its area does too.
+		const onPlaceholder = !personal && !sungHere && vowel in DERIVE_ANCHORS;
+		const w = onPlaceholder ? null : windowFor(vowel, voiceType, anchors);
+		if (union) {
+			// A personal voice with no type: no area (DESK DEFAULT; option B places areas from her own vowels).
+		} else if (w) {
 			zones.push({
 				vowel,
 				f1Low: w.low,
@@ -107,6 +127,7 @@ export function computeZones(profile: Partial<Record<Vowel, CalibratedFormant>>,
 				voiceTypeBucket: w.voiceTypeBucket
 			});
 		} else {
+			// Round the placeholder. Not yet personal, `ground` and `now` agree for an unsung lavender vowel: both derive it from the template's anchors.
 			const m = applyMargins(ground.fR1[vowel], ground.fR1[vowel]);
 			zones.push({
 				vowel,
@@ -118,7 +139,7 @@ export function computeZones(profile: Partial<Record<Vowel, CalibratedFormant>>,
 				voiceTypeBucket: bucketFor(voiceType)
 			});
 		}
-		if (!isSung(profile[vowel])) {
+		if (!sungHere) {
 			const src = now.fR1Source[vowel];
 			placeholders.push({ vowel, f1: now.fR1[vowel], f2: now.fR2[vowel], source: src === 'derived' ? 'derived' : 'surrogate' });
 		}

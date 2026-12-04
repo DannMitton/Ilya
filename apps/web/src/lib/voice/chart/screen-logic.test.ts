@@ -88,8 +88,9 @@ describe('the main button', () => {
 describe('the cue', () => {
 	it('shows the bracketed symbol to the eye and the spoken name to the ear', () => {
 		expect(cueText({ key: 'pacifier.singFirst', vowel: 'ɨ' }, 'en')).toEqual({
-			eye: 'Sing [ɨ] as you usually do.',
-			ear: 'Sing the velar-i vowel as you usually do.'
+			// Lane 106: the cue at every take, English RULED by Dann 2026-12-04 19:23.
+			eye: 'Sing [ɨ] as you usually do, comfortably on a low or middle note.',
+			ear: 'Sing the velar-i vowel as you usually do, comfortably on a low or middle note.'
 		});
 		expect(cueText({ key: 'capture.cue.ready', vowel: 'i' }, 'en').eye).toBe('Ready for [i].');
 		expect(cueText({ key: 'capture.cue.ready', vowel: 'i' }, 'en').ear).toBe('Ready for the cardinal-i vowel.');
@@ -126,8 +127,9 @@ describe('the cue', () => {
 describe('the first-time explanation', () => {
 	it('is sheet line 17, for the vowel in the selection (the bracketed symbol)', () => {
 		const en = firstTimeExplanation('i', 'en');
-		expect(en).toBe('Start gives you a breath, then [i]. Sing it first as you usually do, to coordinate the shape of your vocal tract. Then stop, but keep that shape, and begin again, this time in vocal fry. Ilya measures the fry.');
-		expect(firstTimeExplanation('i', 'fr')).toContain('puis vient [i]. Chantez-la d’abord comme d’habitude');
+		// Lane 106: English RULED by Dann 2026-12-04 19:23; the French is the desk's draft, not ruled.
+		expect(en).toBe('Start gives you a breath, then sing [i] as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya measures the fry to find your resonances.');
+		expect(firstTimeExplanation('i', 'fr')).toContain('chantez ensuite [i] comme d’habitude');
 	});
 });
 
@@ -149,5 +151,29 @@ describe('what a tap clear of every dot does', () => {
 	});
 	it.each(['landing', 'breathe', 'sing', 'shape', 'listening', 'sweep'] as const)('does nothing in the landing and during a take (%s)', (phase) => {
 		expect(clearTapEffect(phase)).toBe('ignore');
+	});
+});
+
+describe('lane 106, item 1b: where no zone or placeholder is drawn', () => {
+	it('an unsung vowel with no placeholder is open, and its name says nothing of a placeholder', () => {
+		const states = buttonStates(S('i'), S());
+		expect(states.i).toBe('sung');
+		expect(states.e).toBe('open');
+		expect(buttonStates(S('i'), S('e')).e).toBe('placed');
+		expect(buttonLabel('e', 'open', false, 'en')).toBe('close-e');
+		expect(buttonLabel('e', 'open', true, 'fr')).not.toContain('valeur par défaut');
+		expect(buttonLabel('e', 'open', true, 'en')).toBe('close-e, selected');
+	});
+
+	it('the hint for a vowel with no zone is capture.hint.noZones, after the re-take sentence when it is sung; with a zone it is as before', () => {
+		const base = { active: false, confirmingClear: false, sung: S('i', 'e'), voiceType: undefined, zoned: S() };
+		expect(hintsFor({ ...base, selected: 'ɑ' }).map((h) => h.key)).toEqual(['capture.hint.noZones']);
+		expect(hintsFor({ ...base, selected: 'i' }).map((h) => h.key)).toEqual(['capture.hint.retake', 'capture.hint.noZones']);
+		expect(hintText(hintsFor({ ...base, selected: 'ɑ' }), 'en')).toBe('Your vowels appear as you record them. Coloured ovals appear when you choose a voice type.');
+		// Nothing sung and all ten sung keep their own sentences.
+		expect(hintsFor({ ...base, sung: S(), selected: 'ɑ' }).map((h) => h.key)).toEqual(['capture.hint.first']);
+		expect(hintsFor({ ...base, sung: ALL, selected: 'ɑ' }).map((h) => h.key)).toEqual(['capture.hint.finished']);
+		// Per vowel: a zoned selection keeps today's hints.
+		expect(hintsFor({ ...base, voiceType: 'bass', selected: 'ɑ', zoned: S('ɑ') }).map((h) => h.key)).toEqual(['capture.hint.placed.typed', 'capture.hint.toGo']);
 	});
 });

@@ -62,9 +62,12 @@ describe('the sheet', () => {
 	it('carries the legend’s four entries, the provenance line, and the symbol for fR1 and fR2', () => {
 		const h = html({ profile: pick('i') }).replace(/&#39;|&#x27;/g, "'");
 		for (const k of ['sheet.legend.sung', 'sheet.legend.placeholder', 'sheet.legend.hull'] as const) expect(h).toContain(t(k, 'en'));
+		// Lane 106: the ruled provenance (2026-12-04 19:39) names Vennard, Bozeman's bands, Mitton (2020), and the staff; it no longer cites p. 35.
+		expect(h).toContain('Vennard');
 		expect(h).toContain('Bozeman');
-		expect(h).toContain('p. 35');
+		expect(h).toContain('scaled by Ilya to the bass staff');
 		expect(h).toContain('Mitton (2020)');
+		expect(h).not.toContain(t('sheet.legend.noZones', 'en'));
 		expect(h).toContain('aria-label="f R 1"');
 		expect(h).toContain('aria-label="f R 2"');
 	});
@@ -80,10 +83,10 @@ describe('the sheet', () => {
 		expect(html({ forPrint: true })).toContain('for-print');
 	});
 
-	it('works for every voice type and none, with nothing sung (a placeholder for every voice)', () => {
+	it('works for every voice type and none, with nothing sung: a placeholder for every declared type, none for no type or "Not sure" (lane 106; rewritten)', () => {
 		for (const voiceType of [undefined, 'soprano', 'mezzo-soprano', 'contralto', 'countertenor', 'tenor', 'baritone', 'bass-baritone', 'bass', 'not-sure']) {
 			const h = html({ voiceType });
-			expect(count(h, /data-placeholder=/g), String(voiceType)).toBe(10);
+			expect(count(h, /data-placeholder=/g), String(voiceType)).toBe(voiceType === undefined || voiceType === 'not-sure' ? 0 : 10);
 		}
 	});
 
@@ -127,5 +130,30 @@ describe('the sheet’s grid numbers (readings brief, Step 4)', () => {
 	it('on screen are sized by the rendered width (the frame’s own width before it is measured), and in print are 12 units whatever is measured', () => {
 		expect(numbersSize(html({ profile: pick('i') }))).toBe('11');
 		expect(numbersSize(html({ profile: pick('i'), forPrint: true }))).toBe('12');
+	});
+});
+
+describe('lane 106, item 1b: a voice with no zone (no type, "Not sure", an unknown id)', () => {
+	for (const voiceType of [undefined, 'not-sure', 'castrato']) {
+		it(`${voiceType ?? 'no type'}: no zone and no placeholder; the table lists the recorded vowels only; the legend drops the placeholder entry and shows noZones; no sources note`, () => {
+			const h = html({ voiceType, profile: pick('i', 'e', 'ɛ', 'u') }).replace(/&#39;|&#x27;/g, "'");
+			expect(count(h, /data-zone=/g)).toBe(0);
+			expect(count(h, /data-placeholder=/g)).toBe(0);
+			expect(count(h, /data-sung=/g)).toBe(4);
+			expect([...h.matchAll(/data-row="([^"]+)"/g)].map((m) => m[1])).toEqual(['i', 'e', 'ɛ', 'u']);
+			expect(h).not.toContain('aria-label="placeholder"');
+			expect(h).not.toContain(t('sheet.legend.placeholder', 'en'));
+			expect(h).not.toContain(t('sheet.legend.zones', 'en'));
+			expect(h).toContain(t('sheet.legend.noZones', 'en'));
+			expect(h).toContain(t('sheet.legend.sung', 'en'));
+			expect(h).not.toContain('class="provenance"');
+			// With nothing sung: no table at all, and the same legend.
+			const empty = html({ voiceType }).replace(/&#39;|&#x27;/g, "'");
+			expect(count(empty, /data-row=/g)).toBe(0);
+			expect(empty).toContain(t('sheet.legend.noZones', 'en'));
+		});
+	}
+	it('in French, the noZones entry is the draft French', () => {
+		expect(html({ voiceType: undefined, language: 'fr', profile: pick('i') }).replace(/&#39;|&#x27;/g, "'")).toContain(t('sheet.legend.noZones', 'fr'));
 	});
 });

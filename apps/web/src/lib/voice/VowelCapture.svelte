@@ -162,9 +162,13 @@
 	}
 
 	// ── The chart's view: it rests on the focused vowel and glides on every change of focus (N.203 Step 4) ────────
-	/** The view that moves in on a vowel's zone, widened to hold the reading it has (a re-take) or is about to have. */
+	/**
+	 * The view that moves in on a vowel's zone, widened to hold the reading it has (a re-take) or is about to have. A vowel with no zone (lane 106,
+	 * item 1a: no area is drawn on the union bands) has nothing to move in on, so the view rests on the full view, which holds every reading.
+	 */
 	const targetFor = (v: Vowel, extra?: CalibratedFormant) => {
-		const zone = model.zones.find((z) => z.vowel === v)!;
+		const zone = model.zones.find((z) => z.vowel === v);
+		if (!zone) return model.full;
 		const have = extra ?? profile[v];
 		return zoomTarget(model.full, zone, have ? [{ f1: have.f1, f2: have.f2 }] : []);
 	};
@@ -218,9 +222,9 @@
 	const running = $derived(ritual.phase !== 'idle');
 	const finished = $derived(sungSet.size === VOWELS.length);
 	const hiding = $derived(hideWhileSinging && active);
-	const states = $derived(buttonStates(sungSet));
+	const states = $derived(buttonStates(sungSet, new Set(model.placeholders.map((p) => p.vowel))));
 	const cue = $derived(running ? cueText(ritual.cue, language) : cueText(notice ?? idleCue(selected, sungSet), language));
-	const hint = $derived(hintText(hintsFor({ active, confirmingClear, selected, sung: sungSet, voiceType }), language));
+	const hint = $derived(hintText(hintsFor({ active, confirmingClear, selected, sung: sungSet, voiceType, zoned: new Set(model.zones.map((z) => z.vowel)) }), language));
 	const main = $derived(mainButton(running, sungSet, selected, language));
 	const showExplain = $derived(!tookAny && sungSet.size === 0);
 	/** The vowel the chart and the readout are about: the take's, while one is running or landing; else the selection. */

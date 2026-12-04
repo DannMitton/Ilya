@@ -42,9 +42,10 @@ function viewsOf(profile: Profile, voice: string | undefined): Array<[string, Vi
 	const m = buildChartModel(profile, voice);
 	const out: Array<[string, View]> = [['full', m.full]];
 	for (const v of VOWELS) {
-		const z = m.zones.find((q) => q.vowel === v)!;
+		// As `VowelCapture.svelte`'s `targetFor`: a vowel with no zone (lane 106, the union bands) rests on the full view.
+		const z = m.zones.find((q) => q.vowel === v);
 		const have = profile[v];
-		const target = zoomTarget(m.full, z, have ? [{ f1: have.f1, f2: have.f2 }] : []);
+		const target = z ? zoomTarget(m.full, z, have ? [{ f1: have.f1, f2: have.f2 }] : []) : m.full;
 		out.push([`zoom ${v}`, target]);
 		for (const t of [0.25, 0.5, 0.75]) out.push([`mix ${v} ${t}`, mixView(m.full, target, t)]);
 	}

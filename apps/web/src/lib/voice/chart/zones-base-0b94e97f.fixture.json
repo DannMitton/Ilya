@@ -1,0 +1,646 @@
+{
+ "soprano": [
+  {
+   "vowel": "i",
+   "f1Low": 277.1846853600819,
+   "f1High": 493.8833012561241,
+   "f2Centre": 2087,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "soprano"
+  },
+  {
+   "vowel": "e",
+   "f1Low": 415.30192156550453,
+   "f1High": 739.9943299684372,
+   "f2Centre": 1875.3,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "soprano"
+  },
+  {
+   "vowel": "ɪ",
+   "f1Low": 494.9516300183364,
+   "f1High": 660.681161634897,
+   "f2Centre": 1957.9,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "soprano"
+  },
+  {
+   "vowel": "ɨ",
+   "f1Low": 437.09795664888077,
+   "f1High": 583.455772711212,
+   "f2Centre": 1348.1,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "soprano"
+  },
+  {
+   "vowel": "ɛ",
+   "f1Low": 439.99904928150613,
+   "f1High": 783.9948422621648,
+   "f2Centre": 1604.7,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "soprano"
+  },
+  {
+   "vowel": "a",
+   "f1Low": 656.2355624639988,
+   "f1High": 875.9693825006347,
+   "f2Centre": 1364,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "soprano"
+  },
+  {
+   "vowel": "ɑ",
+   "f1Low": 493.88369157096423,
+   "f1High": 879.9990212540654,
+   "f2Centre": 1240,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "soprano"
+  },
+  {
+   "vowel": "ʌ",
+   "f1Low": 570.6323073911707,
+   "f1High": 761.7027459827406,
+   "f2Centre": 1429.6,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "soprano"
+  },
+  {
+   "vowel": "o",
+   "f1Low": 415.30192156550453,
+   "f1High": 739.9943299684372,
+   "f2Centre": 1011.1,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "soprano"
+  },
+  {
+   "vowel": "u",
+   "f1Low": 293.66625509905475,
+   "f1High": 554.3615564190331,
+   "f2Centre": 984.1,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "soprano"
+  }
+ ],
+ "mezzo-soprano": [
+  {
+   "vowel": "i",
+   "f1Low": 246.93764130340585,
+   "f1High": 440.0051229372742,
+   "f2Centre": 1998.5,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "e",
+   "f1Low": 415.30192156550453,
+   "f1High": 739.9943299684372,
+   "f2Centre": 1795.7,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "ɪ",
+   "f1Low": 494.9516300183364,
+   "f1High": 660.681161634897,
+   "f2Centre": 1874.8,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "ɨ",
+   "f1Low": 389.4191299039952,
+   "f1High": 519.8121745720707,
+   "f2Centre": 1290.9,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "ɛ",
+   "f1Low": 439.99904928150613,
+   "f1High": 783.9948422621648,
+   "f2Centre": 1536.7,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "a",
+   "f1Low": 656.2355624639988,
+   "f1High": 875.9693825006347,
+   "f2Centre": 1306.1,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "ɑ",
+   "f1Low": 493.88369157096423,
+   "f1High": 879.9990212540654,
+   "f2Centre": 1187.4,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "ʌ",
+   "f1Low": 570.6323073911707,
+   "f1High": 761.7027459827406,
+   "f2Centre": 1369,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "o",
+   "f1Low": 369.9944227116344,
+   "f1High": 739.9943299684372,
+   "f2Centre": 968.2,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "u",
+   "f1Low": 277.1846853600819,
+   "f1High": 493.8833012561241,
+   "f2Centre": 942.4,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  }
+ ],
+ "contralto": [
+  {
+   "vowel": "i",
+   "f1Low": 246.93764130340585,
+   "f1High": 440.0051229372742,
+   "f2Centre": 1998.5,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "e",
+   "f1Low": 415.30192156550453,
+   "f1High": 739.9943299684372,
+   "f2Centre": 1795.7,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "ɪ",
+   "f1Low": 494.9516300183364,
+   "f1High": 660.681161634897,
+   "f2Centre": 1874.8,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "ɨ",
+   "f1Low": 389.4191299039952,
+   "f1High": 519.8121745720707,
+   "f2Centre": 1290.9,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "ɛ",
+   "f1Low": 439.99904928150613,
+   "f1High": 783.9948422621648,
+   "f2Centre": 1536.7,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "a",
+   "f1Low": 656.2355624639988,
+   "f1High": 875.9693825006347,
+   "f2Centre": 1306.1,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "ɑ",
+   "f1Low": 493.88369157096423,
+   "f1High": 879.9990212540654,
+   "f2Centre": 1187.4,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "ʌ",
+   "f1Low": 570.6323073911707,
+   "f1High": 761.7027459827406,
+   "f2Centre": 1369,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "o",
+   "f1Low": 369.9944227116344,
+   "f1High": 739.9943299684372,
+   "f2Centre": 968.2,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "u",
+   "f1Low": 277.1846853600819,
+   "f1High": 493.8833012561241,
+   "f2Centre": 942.4,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  }
+ ],
+ "tenor": [
+  {
+   "vowel": "i",
+   "f1Low": 246.93764130340585,
+   "f1High": 440.0051229372742,
+   "f2Centre": 1998.5,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "e",
+   "f1Low": 415.30192156550453,
+   "f1High": 739.9943299684372,
+   "f2Centre": 1795.7,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "ɪ",
+   "f1Low": 494.9516300183364,
+   "f1High": 660.681161634897,
+   "f2Centre": 1874.8,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "ɨ",
+   "f1Low": 389.4191299039952,
+   "f1High": 519.8121745720707,
+   "f2Centre": 1290.9,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "ɛ",
+   "f1Low": 439.99904928150613,
+   "f1High": 783.9948422621648,
+   "f2Centre": 1536.7,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "a",
+   "f1Low": 656.2355624639988,
+   "f1High": 875.9693825006347,
+   "f2Centre": 1306.1,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "ɑ",
+   "f1Low": 493.88369157096423,
+   "f1High": 879.9990212540654,
+   "f2Centre": 1187.4,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "ʌ",
+   "f1Low": 570.6323073911707,
+   "f1High": 761.7027459827406,
+   "f2Centre": 1369,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "o",
+   "f1Low": 369.9944227116344,
+   "f1High": 739.9943299684372,
+   "f2Centre": 968.2,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  },
+  {
+   "vowel": "u",
+   "f1Low": 277.1846853600819,
+   "f1High": 493.8833012561241,
+   "f2Centre": 942.4,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "tenor-mezzo"
+  }
+ ],
+ "baritone": [
+  {
+   "vowel": "i",
+   "f1Low": 246.93764130340585,
+   "f1High": 440.0051229372742,
+   "f2Centre": 1850.4,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "baritone"
+  },
+  {
+   "vowel": "e",
+   "f1Low": 369.9944227116344,
+   "f1High": 659.2556348335441,
+   "f2Centre": 1662.6,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "baritone"
+  },
+  {
+   "vowel": "ɪ",
+   "f1Low": 440.9660801590479,
+   "f1High": 588.6190981334352,
+   "f2Centre": 1735.8,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "baritone"
+  },
+  {
+   "vowel": "ɨ",
+   "f1Low": 389.4191299039952,
+   "f1High": 519.8121745720707,
+   "f2Centre": 1195.3,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "baritone"
+  },
+  {
+   "vowel": "ɛ",
+   "f1Low": 415.30192156550453,
+   "f1High": 739.9943299684372,
+   "f2Centre": 1422.8,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "baritone"
+  },
+  {
+   "vowel": "a",
+   "f1Low": 584.5911878843824,
+   "f1High": 780.3356159846762,
+   "f2Centre": 1209.3,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "baritone"
+  },
+  {
+   "vowel": "ɑ",
+   "f1Low": 439.99904928150613,
+   "f1High": 783.9948422621648,
+   "f2Centre": 1099.4,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "baritone"
+  },
+  {
+   "vowel": "ʌ",
+   "f1Low": 508.3218830208705,
+   "f1High": 678.528308203016,
+   "f2Centre": 1267.6,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "baritone"
+  },
+  {
+   "vowel": "o",
+   "f1Low": 369.9944227116344,
+   "f1High": 659.2556348335441,
+   "f2Centre": 896.4,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "baritone"
+  },
+  {
+   "vowel": "u",
+   "f1Low": 246.93764130340585,
+   "f1High": 440.0051229372742,
+   "f2Centre": 872.6,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "baritone"
+  }
+ ],
+ "bass-baritone": [
+  {
+   "vowel": "i",
+   "f1Low": 246.93764130340585,
+   "f1High": 369.9971649842186,
+   "f2Centre": 1705,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "e",
+   "f1Low": 329.6313947794561,
+   "f1High": 554.3615564190331,
+   "f2Centre": 1532,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "ɪ",
+   "f1Low": 381.682882883661,
+   "f1High": 509.4855237276244,
+   "f2Centre": 1599.5,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "ɨ",
+   "f1Low": 357.1287075582526,
+   "f1High": 476.7096319169907,
+   "f2Centre": 1101.3,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "ɛ",
+   "f1Low": 415.30192156550453,
+   "f1High": 659.2556348335441,
+   "f2Centre": 1311,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "a",
+   "f1Low": 584.5911878843824,
+   "f1High": 780.3356159846762,
+   "f2Centre": 1114.3,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "ɑ",
+   "f1Low": 439.99904928150613,
+   "f1High": 783.9948422621648,
+   "f2Centre": 1013,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "ʌ",
+   "f1Low": 508.3218830208705,
+   "f1High": 678.528308203016,
+   "f2Centre": 1168,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "o",
+   "f1Low": 329.6313947794561,
+   "f1High": 554.3615564190331,
+   "f2Centre": 826,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "u",
+   "f1Low": 246.93764130340585,
+   "f1High": 391.9974211310824,
+   "f2Centre": 804,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "bass"
+  }
+ ],
+ "bass": [
+  {
+   "vowel": "i",
+   "f1Low": 246.93764130340585,
+   "f1High": 369.9971649842186,
+   "f2Centre": 1705,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "e",
+   "f1Low": 329.6313947794561,
+   "f1High": 554.3615564190331,
+   "f2Centre": 1532,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "ɪ",
+   "f1Low": 381.682882883661,
+   "f1High": 509.4855237276244,
+   "f2Centre": 1599.5,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "ɨ",
+   "f1Low": 357.1287075582526,
+   "f1High": 476.7096319169907,
+   "f2Centre": 1101.3,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "ɛ",
+   "f1Low": 415.30192156550453,
+   "f1High": 659.2556348335441,
+   "f2Centre": 1311,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "a",
+   "f1Low": 584.5911878843824,
+   "f1High": 780.3356159846762,
+   "f2Centre": 1114.3,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "ɑ",
+   "f1Low": 439.99904928150613,
+   "f1High": 783.9948422621648,
+   "f2Centre": 1013,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "ʌ",
+   "f1Low": 508.3218830208705,
+   "f1High": 678.528308203016,
+   "f2Centre": 1168,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "placeholder",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "o",
+   "f1Low": 329.6313947794561,
+   "f1High": 554.3615564190331,
+   "f2Centre": 826,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "bass"
+  },
+  {
+   "vowel": "u",
+   "f1Low": 246.93764130340585,
+   "f1High": 391.9974211310824,
+   "f2Centre": 804,
+   "f2HalfSpanSemitones": 2.5,
+   "basis": "guard",
+   "voiceTypeBucket": "bass"
+  }
+ ]
+}
