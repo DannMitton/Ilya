@@ -21,7 +21,8 @@
  *   because `seatTokens` and `sewWords` read it; the harness dropped it. A lone
  *   long dash, wider than half the row's ink height, was an empty mark (stage 2a
  *   review, amendment 9), then an `extender` token (row 181 step 1), then a joint (step 8a); since
- *   integration step 7c it is an empty mark again, with `longDash: true` and its box unchanged, so it ends the word.
+ *   integration step 7c it is an empty mark again, with `longDash: true` and its box unchanged. It ends the
+ *   row's words; the page's words join across it where `dashJoins` passes it (lane 105, `underlay-dash-join.ts`).
  *
  * `rowWords` sews a row's tokens into the words `rowLanguage` judges.
  *
@@ -51,16 +52,17 @@ export function splitTokens(tokens: readonly Token[], options: SplitOptions = {}
 		const text = token.text.trim();
 		if (letters(text) === 0) {
 			const longDash = options.inkHeight !== undefined && kindOf(text) === 'joint' && token.x1 - token.x0 > 0.5 * options.inkHeight;
-			// A LONG DASH ENDS THE WORD (integration step 7c, 2026-11-09, the desk's ruling on its own measure). It checks nothing and
-			// decides one thing: a hyphen-only box wider than half the ink height keeps its box and its `longDash: true` flag, and its
-			// text is '' (an empty mark, which `sewWords` drops), so the word is split at the dash and does not sew across it. WHY: the
-			// desk measured row 114's first file, the same three songs, captured three times, identical for songs 2 and 5: with the dash
-			// a joint (step 8a, a word sewing across it) 376 of 590 seats right; with the dash splitting the word, 385
-			// (`docs/sessions/report-desk-row181-c-drop_r1_2026-11-05.md`, arm S; the control, before row 181, was 369). On this print the
-			// long dash is the printed hyphen between syllables, not an extender (step 1's extender reading marked 151 notes and was
-			// withdrawn in 8a). WHAT FOLLOWS: with a joint, syllables sewed into longer words and (c) fell 121 to 99; with a split they do
-			// not. The `longDash` flag still counts the dashes for the console and for `?extender=a|b` (`underlay-extender.ts`), which
-			// reads the box and not the text, so the flag stays when the text goes. It relates to `underlay-words.ts` (`sewWords`).
+			// A LONG DASH IS A MARK FOR THE ROW'S WORDS AND A JOINT FOR THE PAGE'S WORDS WHERE THE JOIN TEST PASSES (lane 105,
+			// `docs/sessions/brief-code-long-dash-joins-the-word_r4_2026-12-04.md`). Here it checks nothing and decides one thing: a
+			// hyphen-only box wider than half the ink height keeps its box and its `longDash: true` flag, and its text is '' (an empty
+			// mark, which `sewWords` drops), so `rowWordSpans` ends a word at it. `seatPage` then hands it to `seatTokens` as a joint,
+			// `-`, where the print and the dictionary both witness the join (`dashJoins`, `underlay-dash-join.ts`), so the page's words
+			// sew across it there. WHY NOT HERE: a joint here would move seats through `rowWordSpans`. HISTORY: integration step 7c
+			// (2026-11-09) made every long dash end the word on one measure, row 114's first file, one capture per arm: 376 of 590
+			// seats right with the dash a joint, 385 with it splitting the word. Its report says the two may be reader variance, NOT
+			// ESTABLISHED (`docs/sessions/report-desk-row181-c-drop_r1_2026-11-05.md:19`), and that the drop in word credit measures
+			// "more syllables sewn into longer words", not more words wrong (`:8`). The `longDash` flag also counts the dashes for the
+			// console and for `?extender=a|b` (`underlay-extender.ts`), which reads the box and not the text.
 			out.push(longDash ? { ...token, text: '', longDash: true } : { ...token, text });
 			continue;
 		}

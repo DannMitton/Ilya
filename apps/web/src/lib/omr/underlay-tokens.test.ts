@@ -59,7 +59,8 @@ describe('splitTokens', () => {
 		expect(splitTokens([t('ка', 0, 20), t('-', 22, 30), t('___', 40, 120), t('.', 130, 134)]).map((o) => o.text)).toEqual(['ка', '-', '___', '.']);
 	});
 
-	/* Integration step 7c: a long dash ends the word: an empty mark with its box and its flag. The hyphen beside it stays a joint. */
+	/* Integration step 7c: a long dash is an empty mark with its box and its flag, so it ends the row's words. The hyphen beside it stays a
+	   joint. The page's words join across a long dash only in `seatPage`, where the join test passes (lane 105, `underlay-dash-join.ts`). */
 	it('makes a lone dash wider than half the ink height an empty mark, flagged long, its box unchanged (row 181 step 7c)', () => {
 		const out = splitTokens([t('—', 0, 20), t('-', 30, 38)], { inkHeight: 32 });
 		expect(out.map((o) => o.text)).toEqual(['', '-']);
@@ -89,8 +90,8 @@ describe('rowWords', () => {
 		expect(rowWords(tokens)).toEqual(['Комнат', 'ка', 'тесная']);
 	});
 
-	/* Integration step 7c: the long dash splits the word (385 of 590 seats against the joint's 376, row 114); a hyphen still sews. If
-	   this reverts, a word sews across a dash that ends it. */
+	/* The row's words end at a long dash (integration step 7c); a hyphen still sews. Since lane 105 the page's words may join across the dash
+	   (`seatPage`, `dashJoins`), but the row's words do not, deliberately: `rowWordSpans` feeds the seats, and they must not move. */
 	it('ends the word at a long dash between two syllables, and sews across a hyphen (row 181 step 7c)', () => {
 		const tokens = splitTokens([t('ту', 0, 30), t('—', 40, 80), t('ман', 90, 120)], { inkHeight: 32 });
 		expect(rowWords(tokens)).toEqual(['ту', 'ман']);

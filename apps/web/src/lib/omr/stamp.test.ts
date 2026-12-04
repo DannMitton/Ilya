@@ -31,8 +31,14 @@ describe('READER_STAMP', () => {
 	/* Closing polish lane, step 0b: the reader's files are served from this build. A scan kept under `underlay@5` was kept while they were not,
 	   so it has no words and is read again once (Dann 2026-11-11 23:37). */
 	it('is the sixth underlay reader, the files served, and a scan kept under the fifth is stale', () => {
-		expect(UNDERLAY_READER).toBe('underlay@6');
 		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+underlay@5`);
+	});
+
+	/* Lane 105: a long dash between two syllables joins the word, so the same page sews different words. A scan kept under `underlay@6` is
+	   read again once. If it were left at 6, a scan kept before this build would keep «те» and «бя» apart for good. */
+	it('is the seventh underlay reader, the long dash that joins, and a scan kept under the sixth is stale', () => {
+		expect(UNDERLAY_READER).toBe('underlay@7');
+		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+underlay@6`);
 	});
 
 	it('carries the underlay reader: joining them re-reads every stored scan once', () => {

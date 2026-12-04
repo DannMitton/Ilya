@@ -33,7 +33,8 @@ export const EXTENDER_QUERY = 'extender';
 
 /**
  * The setting of the extender rule (`underlay-extender.ts`) for a measurement: `?extender=a` or `?extender=b`; anything else,
- * including no query, is `off` (row 181 step 8a: no note is marked at all, and a long dash sews words as a hyphen does).
+ * including no query, is `off` (row 181 step 8a: no note is marked at all; a long dash joins the page's words only where the
+ * print and the dictionary both witness it, `underlay-dash-join.ts`).
  * Not a singer's switch: the desk measures the three on row 114 and one becomes the only one.
  */
 export function extenderArm(search: string = here()): 'off' | 'a' | 'b' {

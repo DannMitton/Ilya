@@ -49,9 +49,11 @@ export const OMR_MODEL = '465';
  * and B0g: each syllable is placed where its own vowel's ink is, not a share of the way along the word's box, and a grace note or
  * a chord tone takes no syllable, so the same page seats differently (a reading kept as `underlay@4` is read again once). `underlay@6`
  * reads nothing differently; it marks that the reader's files are served, so a scan kept while they were not (kept with no words, and
- * current under `underlay@5`) is read again once. RULED by Dann 2026-11-11 23:37.
+ * current under `underlay@5`) is read again once. RULED by Dann 2026-11-11 23:37. `underlay@7` is lane 105: a long dash between two
+ * syllables joins the word where the print and the dictionary both witness it (`underlay-dash-join.ts`); a reading kept as `underlay@6`
+ * is read again once.
  */
-export const UNDERLAY_READER = 'underlay@6';
+export const UNDERLAY_READER = 'underlay@7';
 
 /** What a kept reading is stamped with: the homr reader and the underlay reader together (`homr-web@V/model+underlay@N`). */
 export const READER_STAMP = `homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}`;

@@ -77,8 +77,14 @@ export interface Token {
 	text: string;
 	x0: number;
 	x1: number;
-	/** The token was a hyphen-only box wider than half the row's ink height: the print's line, kept as an `extender` (`splitTokens`). Counted, never read by a rule. */
+	/**
+	 * The token was a hyphen-only box wider than half the row's ink height (`splitTokens`): a long dash, an empty mark for the row's
+	 * words, and a joint for the page's words where `dashJoins` (`underlay-dash-join.ts`) passes it. Read by that test and counted.
+	 */
 	longDash?: boolean;
+	/** The top and foot of a letterless token's box, in the framed row's pixels (`pageTokens`), for the long-dash log. Absent on a token with letters. */
+	y0?: number;
+	y1?: number;
 	/**
 	 * The token's letter boxes, one for each letter the reader gave, in page pixels (row 181 B0 step 1). Present only where the reader gave
 	 * them; read through `letterBoxes` (`underlay-units.ts`) by `splitTokens` and `cutUnits` to put a piece where its vowel's ink is (step 3). Nothing else reads it.

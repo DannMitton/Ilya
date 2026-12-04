@@ -49,9 +49,9 @@ describe('pageTokens, the dash that is the print\'s line', () => {
 	// A dash 20 page-pixels wide. The row's ink is 32 framed px high: 32 page px at scale 1, 16 at scale 2, 64 at scale 0.5.
 	const dash = (scale: number) => pageTokens(row(0, scale), [box('—', 100, 120, scale)]).map((t) => t.text);
 
-	/* Integration step 7c: a long dash ends the word, so it is an empty mark that keeps its flag (the desk measured 385 of 590
-	   against the joint's 376; `underlay-tokens.ts`). A dash not wider than half the ink height stays a hyphen, a joint. If this
-	   changes, a word sews across a dash it should end at, or splits at a hyphen it should cross. */
+	/* Integration step 7c: a long dash is an empty mark that keeps its flag, so the row's words end at it (`underlay-tokens.ts`). The page's
+	   words join across it only where `seatPage`'s join test passes (lane 105). A dash not wider than half the ink height stays a hyphen, a
+	   joint. If this changes, the row's words sew across a dash and the seats move, or a word splits at a hyphen it should cross. */
 	it('is an empty mark flagged long where it is wider than half the ink height on the page, and a joint where it is not (row 181 step 7c)', () => {
 		const long = (scale: number) => pageTokens(row(0, scale), [box('—', 100, 120, scale)]).map((t) => [t.text, t.longDash === true]);
 		expect(long(1)).toEqual([['', true]]);
@@ -393,5 +393,97 @@ describe('seatPage, the slur gate per system (row 177 step 2): decided, recorded
 		expect(slurred.stats.clitics.ownNote).toBe(0);
 		// Free notes never change the units the clitic fold makes.
 		expect(shape(slurred).map((w) => w.map((y) => y[0]))).toEqual(plain.words.map((w) => w.syllables.map((y) => y.text)));
+	});
+});
+
+/* Lane 105 (`brief-code-long-dash-joins-the-word_r4_2026-12-04.md`): a long dash between two syllables joins the page's words where the
+   print and the dictionary both witness it, and stays the empty mark otherwise. The seats never move: only the words do. If this fails,
+   «тебя» reads as «те» and «бя» again, or two words the print keeps apart are sewn into one. */
+describe('seatPage, a long dash between two syllables (lane 105)', () => {
+	/** A dictionary of the words given, and a cut that leaves every token whole. */
+	const dict = (...words: string[]): Seams => ({ isWord: (w) => words.includes(w), cut: (w) => [w.toLowerCase()] });
+	const dash = (x0: number, x1: number) => box('—', x0, x1);
+	const read = (boxes: WordBox[], xs: number[], s: Seams) => seatPage(layout(system(notes(...xs), [row(0)])), [boxes], s);
+	const entries = (p: ReturnType<typeof seatPage>) => (p.stats.longDashes?.entries ?? []).map((e) => [e.before, e.after, e.join, e.refused]);
+
+	it('joins «те», long dash, «бя» into one word, begin and end, where «тебя» is a word, on the same notes', () => {
+		const page = read([box('те', 80, 120), dash(130, 170), box('бя', 180, 220)], [100, 200], dict('те', 'тебя'));
+		expect(shape(page)).toEqual([[['те', 'begin', 0], ['бя', 'end', 1]]]);
+		expect(entries(page)).toEqual([['те', 'бя', true, null]]);
+		expect(page.stats.longDashes?.entries[0]).toMatchObject({ segments: ['те', 'бя'], sewing: ['тебя'], gapBefore: 10, gapAfter: 10, mid: 0.5 });
+	});
+
+	it('keeps two pieces apart where their join is not a word, and the seats are those of the join', () => {
+		const joined = read([box('те', 80, 120), dash(130, 170), box('бя', 180, 220)], [100, 200], dict('те', 'тебя'));
+		const apart = read([box('те', 80, 120), dash(130, 170), box('бя', 180, 220)], [100, 200], dict('те'));
+		expect(shape(apart)).toEqual([[['те', 'single', 0]], [['бя', 'single', 1]]]);
+		expect(entries(apart)).toEqual([['те', 'бя', false, 'dictionary']]);
+		expect(apart.stats.longDashes?.runs).toEqual([{ system: 1, row: 1, segments: ['те', 'бя'] }]);
+		expect(shape(apart).flat().map((y) => y[2])).toEqual(shape(joined).flat().map((y) => y[2]));
+	});
+
+	it('keeps «ем,», long dash, «е» two words: the syllable before ends in punctuation, clause (b)', () => {
+		const page = read([box('ем,', 80, 120), dash(130, 170), box('е', 180, 220)], [100, 200], dict('ем', 'еме'));
+		expect(shape(page)).toEqual([[['ем,', 'single', 0]], [['е', 'single', 1]]]);
+		expect(entries(page)).toEqual([['ем,', 'е', false, 'b']]);
+	});
+
+	it('does not join across a unit refused a note, clause (a)', () => {
+		const page = read([box('те', 80, 108), box('ж', 110, 120), dash(130, 170), box('бя', 180, 220)], [100, 200], dict('те', 'тебя', 'тежбя'));
+		expect(shape(page)).toEqual([[['те', 'single', 0]], [['бя', 'single', 1]]]);
+		expect(entries(page)).toEqual([['ж', 'бя', false, 'a']]);
+	});
+
+	it('does not join where the syllable after opens with a capital letter, clause (c)', () => {
+		const page = read([box('те', 80, 120), dash(130, 170), box('Бя', 180, 220)], [100, 200], dict('те', 'тебя'));
+		expect(shape(page)).toEqual([[['те', 'single', 0]], [['Бя', 'single', 1]]]);
+		expect(entries(page)).toEqual([['те', 'Бя', false, 'c']]);
+	});
+
+	it('joins both dashes of «су», «е», «ты» into «суеты»', () => {
+		const page = read([box('су', 80, 120), dash(130, 170), box('е', 180, 220), dash(230, 270), box('ты', 280, 320)], [100, 200, 300], dict('ты', 'суеты'));
+		expect(shape(page)).toEqual([[['су', 'begin', 0], ['е', 'middle', 1], ['ты', 'end', 2]]]);
+		expect(entries(page).map((e) => e[2])).toEqual([true, true]);
+	});
+
+	it('sews «яр», «ким», «я» into «ярким» and «я»', () => {
+		const page = read([box('яр', 80, 120), dash(130, 170), box('ким', 180, 220), dash(230, 270), box('я', 280, 320)], [100, 200, 300], dict('яр', 'ярким'));
+		expect(shape(page)).toEqual([[['яр', 'begin', 0], ['ким', 'end', 1]], [['я', 'single', 2]]]);
+		expect(entries(page)).toEqual([['яр', 'ким', true, null], ['ким', 'я', false, 'dictionary']]);
+	});
+
+	it('keeps «бала» whole and sews «слу», «чай», «но» into «случайно»: «баласлучайно» is not a word', () => {
+		const boxes = [box('бала', 60, 140), dash(150, 170), box('слу', 180, 220), dash(230, 270), box('чай', 280, 320), dash(330, 370), box('но', 380, 420)];
+		const page = read(boxes, [100, 200, 300, 400], dict('бала', 'но', 'случайно'));
+		expect(shape(page)).toEqual([[['бала', 'single', 0]], [['слу', 'begin', 1], ['чай', 'middle', 2], ['но', 'end', 3]]]);
+		expect(entries(page).map((e) => [e[2], e[3]])).toEqual([[false, 'dictionary'], [true, null], [true, null]]);
+	});
+
+	it('does not join where the dash stands beside a folded clitic', () => {
+		const s: Seams = { ...dict('те', 'тебя', 'бя'), clitics: (words) => words.map((w) => (w === 'в' ? 'proclitic' : null)) };
+		const page = read([box('те', 80, 120), dash(125, 150), box('в', 155, 165), box('бя', 180, 220)], [100, 200], s);
+		expect(shape(page)).toEqual([[['те', 'single', 0]], [['в\u00a0бя', 'single', 1]]]);
+		expect(entries(page)).toEqual([['те', 'в\u00a0бя', false, 'clitic']]);
+	});
+
+	it('never joins a dash at a row\'s edge, and counts it as edge', () => {
+		const page = read([box('те', 80, 120), dash(130, 170)], [100, 200], dict('те', 'тебя'));
+		expect(shape(page)).toEqual([[['те', 'single', 0]]]);
+		expect(entries(page)).toEqual([['те', null, false, 'edge']]);
+	});
+
+	it('finds a pre-reform word through its modern form: «у», long dash, «дѣлъ» is «удел»', () => {
+		const modern = (w: string) => w.replace(/ѣ/g, 'е').replace(/ъ$/, '');
+		const known = ['дел', 'удел'];
+		const s: Seams = { isWord: (w) => known.includes(w) || known.includes(modern(w)), cut: (w) => [w.toLowerCase()] };
+		const page = read([box('у', 80, 120), dash(130, 170), box('дѣлъ', 180, 220)], [100, 200], s);
+		expect(shape(page)).toEqual([[['у', 'begin', 0], ['дѣлъ', 'end', 1]]]);
+	});
+
+	it('stays the print\'s line, `_`, and joins nothing in a system that took the extender marks', () => {
+		const page = seatPage(layout(system(notes(100, 200, 300), [row(0)])), [[box('те', 80, 120), dash(130, 250), box('бя', 280, 320)]], dict('те', 'тебя'), { extenderArm: 'a' });
+		expect(page.stats.counted.perSystem[0].extender).toBe(true);
+		expect(entries(page)).toEqual([['те', 'бя', false, 'extender']]);
+		expect(shape(page)).toEqual([[['те', 'single', 0]], [['бя', 'single', 2]]]);
 	});
 });

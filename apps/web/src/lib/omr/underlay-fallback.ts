@@ -33,15 +33,16 @@ const letterCount = (word: string): number => [...word.replace(/[^\p{L}]/gu, '')
 /**
  * The row's words sewn by the dictionary: the sewing with the most known
  * letters; on a tie the one with more pieces, so a word the reader read whole
- * is never joined to its neighbour for nothing.
+ * is never joined to its neighbour for nothing. `maxJoin` is `MAX_JOIN` here; the long-dash join passes its own
+ * (`underlay-dash-join.ts`, `DASH_MAX_JOIN`).
  */
-export function sewByDictionary(words: readonly string[], isWord: (word: string) => boolean): string[] {
+export function sewByDictionary(words: readonly string[], isWord: (word: string) => boolean, maxJoin = MAX_JOIN): string[] {
 	const n = words.length;
 	// best[i]: the best (known letters, pieces) for words[i..], and the length of the first piece that gives it.
 	const best: { known: number; pieces: number; take: number }[] = Array.from({ length: n + 1 }, () => ({ known: 0, pieces: 0, take: 0 }));
 	for (let i = n - 1; i >= 0; i--) {
 		let chosen = { known: -1, pieces: -1, take: 1 };
-		for (let k = 1; k <= Math.min(MAX_JOIN, n - i); k++) {
+		for (let k = 1; k <= Math.min(maxJoin, n - i); k++) {
 			const joined = words.slice(i, i + k).join('');
 			const here = wordKnown(joined, isWord);
 			if (k >= 2 && here !== true) continue;

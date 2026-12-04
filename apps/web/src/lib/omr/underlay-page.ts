@@ -41,6 +41,7 @@ import { barExtents, rowsFoot, bandFractions, type BandFractions, type BarExtent
 import { markExtenderNotes, NO_EXTENDERS, type ExtenderArm, type ExtenderCounts } from './underlay-extender';
 import { cutUnits, noVowelBoxes, type CutCounts, type VowelBoxCounts } from './underlay-units';
 import { sewWordsAndLeftOut, type LeftOutWord, type Word } from './underlay-words';
+import { dashJoins, type DashEntry, type DashRun } from './underlay-dash-join';
 
 /** A word box the reader returned for a framed row, in the framed row's pixels. */
 export interface WordBox {
@@ -166,6 +167,8 @@ export interface UnderlayStats {
 		perSystem: { system: number; free: number; slurFree: number; units: number; slurReading: boolean; /** The extender marks were taken for the system (step 8b). */ extender?: boolean }[];
 		breaches: Breach[];
 	};
+	/** Every long dash of the seated rows, judged (`underlay-dash-join.ts`), and the runs whose segments the dictionary refused to join: for the console only. */
+	longDashes?: { entries: DashEntry[]; runs: DashRun[] };
 }
 
 /** What one system of the page came to: the words it took, or why it took none. */
@@ -229,7 +232,9 @@ export function pageTokens(row: RowLayout, words: readonly WordBox[], boxes?: Vo
 			const u = unframeBox(row.transform, y);
 			return { c: y.text, x0: u.x0 + row.offsetX, x1: u.x1 + row.offsetX };
 		});
-		return { text: w.text, x0: b.x0 + row.offsetX, x1: b.x1 + row.offsetX, ...(syms ? { syms } : {}) };
+		// A letterless box keeps its top and foot in the framed row's pixels, where the ink band is the same for every row (lane 105, the long-dash log).
+		const ys = /\p{L}/u.test(w.text) ? {} : { y0: w.y0, y1: w.y1 };
+		return { text: w.text, x0: b.x0 + row.offsetX, x1: b.x1 + row.offsetX, ...(syms ? { syms } : {}), ...ys };
 	});
 	// The row's ink height on the page, for the dash that is a mark and not a joint.
 	return splitTokens(raw, { inkHeight: DEFAULT_INK_HEIGHT / row.transform.scale, ...(boxes ? { boxes } : {}) });
@@ -262,6 +267,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 		skippedNotes: { grace: 0, chord: 0, wouldSkip: { cue: 0, voice2: 0 } },
 		vowelBoxes: noVowelBoxes(),
 		counted: { ownNote: [], manyVowels: { cut: [], merged: [] }, perSystem: [], breaches: [] },
+		longDashes: { entries: [], runs: [] },
 	};
 	const seats: Seat[] = [];
 	const sung: { id: number; continuation: boolean }[] = [];
@@ -343,6 +349,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			// One vowel per note (`CONTRACT.md` §0.1): a unit with no vowel letter takes no note, and a stray mark is no unit.
 			// Whatever `foldClitics` could not join to a host is dropped here, on every path, with or without calls.
 			const checked = assertVowelPerNote(units, wholeTokenOf(cutRow.origin, origin));
+			const unchecked = units;
 			units = checked.kept;
 			// THE SLUR GATE, per system (row 177; Dann 2026-10-20 03:37, `OPEN.md` "A PRINTED SLUR IS A MELISMA ILYA OBSERVES, NOT ONE IT
 			// CREATES"): a slur printed over the voice's notes is evidence of a melisma, and the seating observes it when doing so makes
@@ -398,8 +405,24 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			stats.cuts.cut += counts.cut;
 			stats.cuts.whole += counts.whole;
 			stats.cuts.mismatched += counts.mismatched;
-			// A long dash stands for the print's line only in a system that took the marks; elsewhere it stays the joint it is.
-			const toSeat = extTaken ? units.map((u) => (u.longDash ? { ...u, text: '_' } : u)) : units;
+			// A LONG DASH IS THE PRINT'S LINE only in a system that took the marks, where it becomes `_`. Elsewhere it is the empty mark
+			// `splitTokens` made, and it is handed to `seatTokens` as a joint, `-`, where the print and the dictionary both witness that
+			// it joins two syllables of one word (`dashJoins`, lane 105). `seatTokens` aligns syllable tokens only, so the seats do not
+			// move; only the page's words do. THE ROW'S WORDS STILL END AT EVERY LONG DASH, deliberately: `rowWordSpans` and its readers
+			// (`rowLanguage`, `wordKnown`, `fallbackRow`, `foldClitics`, and `chooseLook` in `underlay-choose.ts`) are not changed, and
+			// that disagreement with the page's words is what keeps the seats still. `checked.refused[].index` indexes the units before
+			// the check, so the joins are mapped onto the kept units here.
+			const dashes = dashJoins(unchecked, new Set(checked.refused.map((x) => x.index)), seams.isWord, { system: s + 1, row: r + 1, band: { inkHeight: DEFAULT_INK_HEIGHT, pad: row.transform.pad } });
+			if (extTaken) for (const e of dashes.entries) Object.assign(e, { join: false, refused: 'extender' });
+			stats.longDashes!.entries.push(...dashes.entries);
+			if (!extTaken) stats.longDashes!.runs.push(...dashes.refusedRuns);
+			const keptAt = new Map<number, number>();
+			for (const [i, u] of unchecked.entries()) {
+				const k = checked.kept.indexOf(u);
+				if (k >= 0) keptAt.set(i, k);
+			}
+			const joining = new Set([...dashes.joins].map((i) => keptAt.get(i)));
+			const toSeat = extTaken ? units.map((u) => (u.longDash ? { ...u, text: '_' } : u)) : units.map((u, i) => (joining.has(i) ? { ...u, text: '-' } : u));
 			// And an extender seat in a system that did not take the marks is dropped, so `sustained` is never written for a line not taken.
 			const placed = seatTokens(toSeat, seatNotes, 'monotone').filter((p) => extTaken || p.kind !== 'extender');
 			stats.seated += placed.filter((p) => p.kind === 'syllable' && p.note !== null).length;

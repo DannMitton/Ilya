@@ -12,7 +12,8 @@
  *
  * THREE SETTINGS, chosen by `?extender=` (`underlay-switch.ts`) and measured by the desk on row 114; DEFAULT `'off'` until it has
  * (step 8a: on row 114 the long dash is the printed hyphen between syllables, and step 1's marking lost seats):
- * - `'off'`: no note is marked at all. The long dash is a joint that sews words, as a hyphen does.
+ * - `'off'`: no note is marked at all. The long dash ends the row's words, and joins the page's words only where the print and
+ *   the dictionary both witness it (`underlay-dash-join.ts`, lane 105).
  * - `'a'`: an `extender` token (an underscore) or a long dash standing after a syllable token on the same row.
  * - `'b'`: `'a'`, and also a `joint` token (an ordinary hyphen) whose OWN box spans at least one free note's x. The
  *   evidence is still the token's box, never the distance between two seats; a hyphen that spans no note marks nothing.
