@@ -25,6 +25,7 @@
  */
 import { renderSystemSlice, type StaffRenderOptions } from '@ilya/score-parser';
 import type { LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
+import { withLeadingHyphen } from '$lib/score/loupe-lead-hyphen';
 import { LOUPE_METER_RUN_IN_SP, RUN_ON_SP, type SystemRange } from '$lib/score/loupe';
 
 export interface LoupeSystemRender {
@@ -89,10 +90,14 @@ export function renderLoupeMeasure(bundle: LoupeRenderBundle, m: number, minGap:
 	const options: StaffRenderOptions = { ...bundleRenderOptions(bundle), minGap, meterRunInSp: LOUPE_METER_RUN_IN_SP, runOnTieSp: m === measures - 1 ? 0 : RUN_ON_SP };
 	delete options.targetWidth;
 	/* N.192: the loupe's one bar is not at the end of a system, so it closes with no courtesy key signature. */
-	const svg = renderSystemSlice(bundle.readingScore, bundle.analyzed, options, m, m, {
-		finalBarline: m === measures - 1,
-		courtesy: false,
-	});
+	const svg = withLeadingHyphen(
+		renderSystemSlice(bundle.readingScore, bundle.analyzed, options, m, m, {
+			finalBarline: m === measures - 1,
+			courtesy: false,
+		}),
+		bundle,
+		m,
+	);
 	const box = svg.match(/viewBox="0 ([\d.-]+) ([\d.]+) ([\d.]+)"/);
 	return box ? { svg, minY: Number(box[1]), width: Number(box[2]), height: Number(box[3]) } : null;
 }
