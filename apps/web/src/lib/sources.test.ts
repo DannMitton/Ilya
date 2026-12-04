@@ -33,6 +33,8 @@ const NOT_AUTHORS: Record<string, string> = {
 	University: 'a thesis imprint: "University of Washington, 2012"',
 	Université: 'a thesis imprint: « Université de Toronto, 2020 »',
 	Rachmaninov: 'French for Challis’s Rachmaninoff volume (1989), owed as "Challis 1989"',
+	Washington: 'a thesis imprint on the welcome sheet\u2019s credit: "(Washington, 2012)", the ratified board\u2019s short form of "University of Washington, 2012"',
+	Toronto: 'a thesis imprint on the welcome sheet\u2019s credit: "(Toronto, 2020)", the ratified board\u2019s short form of "University of Toronto, 2020"',
 	Mitton: 'only as "Mitton 2020", or "arr. Dann Mitton (2017)", the Russian Alphabet Song, which is music, not a work cited'
 };
 

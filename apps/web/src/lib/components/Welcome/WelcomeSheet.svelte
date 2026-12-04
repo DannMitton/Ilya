@@ -1,9 +1,13 @@
 <script lang="ts">
 	/**
-	 * THE WELCOME SHEET (lane `cloud-lane-57`, brief r2). Shown over the app on a browser's first visit, before anything else is usable, until the
-	 * singer chooses Begin; then `ilya:welcomeSeen` is written and a returning browser never sees it. Design RATIFIED by Dann 2026-11-15 01:30
-	 * (English and design) and 01:38 (French): `docs/memory/OPEN.md`, "THE WELCOME SHEET, EN AND FR, RATIFIED". The prototypes it reproduces are
-	 * `docs/sessions/welcome-sheet/ilya-welcome-draft-17.html` and `-17-fr.html`; the critique is `critique-fable-welcome_r1.md`.
+	 * THE WELCOME SHEET, REBUILT 2026-12-04 to the design Dann ratified 2026-12-03 (`docs/sessions/brief-code-welcome-sheet-rebuild_r3_2026-12-03.md`). The
+	 * specification is the two boards, filed at `docs/sessions/welcome-sheet/ilya-welcome-2026-12-03-en.html` (md5 `3a6e7a24b43c78ff2dc3b325f5ba561e`) and `-fr.html` (md5
+	 * `02215e6adefcd60f6b6114b1ba9b1c1e`); his rulings are in `docs/sessions/design-system-ilya_r1_2026-12-03.md`. It replaces the sheet of 2026-11-15 (a plate,
+	 * three station labels, a head band, an 83-word paragraph, a foot bar) and does not redesign it. Eighty words, nothing boxed, one right edge.
+	 *
+	 * WHAT IT HOLDS, top to bottom: the vowel-space detail bleeding off the top left; the language pill, top right; the wordmark `Ilya`, flush right; the tagline
+	 * (`h1#welcome-title`); the caution (`welcome.lead`, a hard break, `welcome.caution`); a hairline and two justified paragraphs, the credit and then the Canada and
+	 * licence paragraph, the lowest text on the sheet; and Begin, at right 40 px, bottom 36 px of the sheet, with the foot's text stopping 150 px clear of it.
 	 *
 	 * BUILT THE WAY THE CARDS ARE: a `<div role="dialog" aria-modal="true">` moved to `<body>` by `use:portal`, over a full-viewport scrim, as
 	 * `KeySignatureCard.svelte` and `TimeSignatureControls.svelte` are, and NOT a native `<dialog>`: `app.css` resets `margin: 0`, which breaks a
@@ -13,22 +17,39 @@
 	 *
 	 * BEFORE ANYTHING ELSE IS USABLE: while it is open the app (`.app-shell`, `+layout.svelte`) is `inert`, so nothing behind the scrim takes a key or
 	 * a tap, and the sheet stands over the install banner (z-index 9000) and the clef chip because it sits at 9400. It does not delay the dictionary or the
-	 * service worker: it mounts beside `HeaderBar`, reads one localStorage key, and awaits nothing (`+page.svelte`'s `loadDictionary` is not awaited, and
-	 * the service worker is registered from `app.html`). It never prints.
+	 * service worker: it mounts beside `HeaderBar`, reads one localStorage key, and awaits nothing. It never prints.
 	 *
-	 * THE LANGUAGE follows the app's. The pill is the header pill's rule (`language-switch.ts`) and calls the page's one `handleLanguageChange`.
-	 * THE PLATE is `WelcomePlate.svelte`; the motion is `welcome-motion.ts`, once, about 5.5 s, all text readable and Begin usable from the first frame.
-	 * DESK DEFAULT: focus lands on the SCROLLING TEXT (`.body`, `tabindex="-1"`), not on Begin, so the first Enter does not skip the reading (critique, open
-	 * item 6) and the arrow keys, Space, Page Down, and End scroll the text at once. It used to land on the sheet, which is not the scroller: at 1280 x 600 the text
-	 * overflows and no key scrolled it (the desk's review, 2026-11-16). Tab reaches the links, then Begin; Shift+Tab reaches the language pill.
+	 * THE LANGUAGE follows the app's. The pill is the header pill's rule (`language-switch.ts`) and calls the page's one `handleLanguageChange`; its word is an
+	 * autonym and is never translated.
+	 *
+	 * FOCUS, AND THE SHORT WINDOW (brief section 7). Focus lands on the DIALOG ITSELF, and the dialog is its own scroll container (`overflow-y: auto`), so the element
+	 * that has focus is the element the arrow keys, Space, Page Down, and End scroll. At 1280 x 600 the scrim's 24 px padding leaves 552 px for a 560 px sheet, so the
+	 * sheet scrolls by 8 px and Begin is in view the whole time. `aria-describedby` points at the caution, so a screen-reader singer hears it at open and not only
+	 * the title. DESK DEFAULT, and new rather than kept: the sheet shows a visible focus ring at open (`.sheet:focus-visible`, the app's own ring); `outline: none`
+	 * used to be survivable only because focus landed on text. Tab order: the pill, then the links in reading order, then Begin; Shift+Tab from the dialog reaches Begin.
+	 *
+	 * THE PHONE AND THE SHORT WINDOW ARE THE DESK'S (brief section 8, DESK DEFAULT, Dann's to overrule at the walk). The detail scales with the sheet (see its comment). Below 700 px
+	 * the side margins drop from 40 px to 20 px, the 150 px clearance beside Begin is dropped, and Begin moves ABOVE the hairline, flush right, so the Canada paragraph is
+	 * still the lowest text. Begin stays last in the document, so the tab order is the same at every width; on a phone it is drawn above the credit links but is still reached after them.
+	 *
+	 * THE VOWEL-SPACE DETAIL. ONE FIXED CROP of Ilya's own vowel-space chart, drawn from the chart's own numbers, shipped as the board holds it. NOT computed at runtime: no voice exists
+	 * at a first visit, and a runtime computation would make a first-visit screen depend on the voice engine (brief section 5). The drawing is the ratified board's lines 19 to 34, identical in
+	 * the English and French boards, md5 `5a4fef2b2a0666e8599e385adca7ec8b` (`welcome-sheet-detail.test.ts` compares the children byte for byte once whitespace is normalized, and pins the
+	 * colours to the tokens). The root `<svg>` differs from the board's in three attributes only (`width`, `height`, and the inline `style` that positioned it in pixels), which a class sets in
+	 * container units so the detail scales with the sheet: let `s` be the sheet's width divided by 760; its width is 571 s, its left is minus 115 s, its top is minus 95 s.
+	 * Sources, read at commit `e014a259` (2026-12-03): zone colours `app.css:166-172` and `:52`; fill opacities `voice/chart/ChartLayers.svelte:60`; equal widths from
+	 * `FR2_HALF_SPAN_SEMITONES`, `voice/chart/zones.ts:41`; bands `voice/engine/plausibility.ts:75-82`; margins `voice/engine/plausibility.ts:124-127` and `:170-172`; the fR2 template
+	 * `voice/engine/stand-ins.ts:46`; the projection `voice/chart/geometry.ts:139-141`. THE LAST LEG OF THE DASHED LINE IS THE DESK'S INVENTION, NOT THE HULL: the line is the true hull from [i]
+	 * through [ɛ], [a], and [ɑ], then a final leg from [ɑ] to where the [o] zone's right arc crosses the artboard's top edge, drawn so the line does not lead nowhere (Dann 22:55;
+	 * `docs/sessions/design-system-ilya_r1_2026-12-03.md`, ruling 25). Do not read the whole line as measured data. Glyph coverage of the two IPA letters in the drawing, U+0251 and U+028C, is reported in
+	 * `docs/sessions/report-code-welcome-sheet-rebuild_r1_2026-12-04.md`.
 	 */
 	import { onMount, tick } from 'svelte';
 	import { browser } from '$app/environment';
 	import { t, type Language } from '$lib/i18n';
 	import { languageSwitch } from '$lib/language-switch';
 	import { hasSeenWelcome, markWelcomeSeen } from '$lib/welcome-seen';
-	import WelcomePlate from './WelcomePlate.svelte';
-	import { FINAL, FIRST_FRAME, LEAVE_MS, SHEET_LEAVE_MS, STATION_OF_IMAGE, plan } from './welcome-motion';
+	import { LEAVE_MS, SHEET_LEAVE_MS } from './welcome-leave';
 
 	let { language, onlanguagechange }: { language: Language; onlanguagechange: (lang: Language) => void } = $props();
 
@@ -43,37 +64,15 @@
 	/** Decided at init, before the first paint, so a first visit never flashes the app and a returning browser never builds the sheet. */
 	let open = $state(browser ? !hasSeenWelcome(() => localStorage) : false);
 	let leaving = $state(false);
-	const reduced = browser ? prefersReducedMotion() : false;
-	let animate = $state(!reduced);
-	let turned = $state(reduced ? FINAL.turned : FIRST_FRAME.turned);
-	let station = $state(reduced ? FINAL.station : FIRST_FRAME.station);
 	let sheetEl: HTMLElement | undefined = $state();
 
 	const sw = $derived(languageSwitch(language));
 	const T = (key: string) => t(key, language);
-	const stations: { key: string; family: string }[] = [
-		{ key: 'tab.text', family: 'sage' },
-		{ key: 'tab.markedScore', family: 'lav' },
-		{ key: 'tab.insights', family: 'rose' }
-	];
 
 	function portal(node: HTMLElement) {
 		document.body.appendChild(node);
 		return { destroy: () => node.remove() };
 	}
-
-	/** The motion: five turns, once. Reduced motion has already been given the final state and runs nothing. */
-	$effect(() => {
-		if (!open) return;
-		const p = plan(prefersReducedMotion());
-		if (!p.animate) return;
-		const timers: ReturnType<typeof setTimeout>[] = [];
-		for (const turn of p.turns) {
-			timers.push(setTimeout(() => (turned = turn.image), turn.startMs));
-			timers.push(setTimeout(() => (station = STATION_OF_IMAGE[turn.image]), turn.stationMs));
-		}
-		return () => timers.forEach(clearTimeout);
-	});
 
 	/** Nothing behind the sheet takes a key or a tap while it stands. */
 	$effect(() => {
@@ -90,8 +89,8 @@
 			sheetEl
 				? [...sheetEl.querySelectorAll<HTMLElement>('button, a[href], [tabindex]:not([tabindex="-1"])')].filter((el) => el.getClientRects().length > 0)
 				: [];
-		/** Where focus lives: the scrolling text, so the keys that scroll work at once; the sheet itself if that is not found. */
-		const home = (): HTMLElement | undefined => sheetEl?.querySelector<HTMLElement>('.body') ?? sheetEl;
+		/** Where focus lives: the dialog itself, which is the scroll container, so the keys that scroll work at once. */
+		const home = (): HTMLElement | undefined => sheetEl;
 		const onKey = (e: KeyboardEvent) => {
 			if (e.key === 'Escape') {
 				e.preventDefault();
@@ -160,36 +159,46 @@
 {#if open}
 	<div class="overlay" use:portal>
 		<div class="scrim" class:leaving style:--leave="{LEAVE_MS}ms" style:--leave-sheet="{SHEET_LEAVE_MS}ms">
-			<div bind:this={sheetEl} class="sheet" role="dialog" aria-modal="true" aria-labelledby="welcome-title" tabindex="-1">
-				<div class="head">
-					<span>{T('welcome.band')}</span>
+			<div
+				bind:this={sheetEl}
+				class="sheet"
+				role="dialog"
+				aria-modal="true"
+				aria-labelledby="welcome-title"
+				aria-describedby="welcome-caution"
+				tabindex="-1"
+			>
+				<div class="stage">
+					<svg class="detail" viewBox="300 100 340 250" aria-hidden="true">
+					<ellipse cx="372" cy="168.1" rx="82.8" ry="38.6" fill="#6C4D8C" fill-opacity="0.3" style="mix-blend-mode: multiply"></ellipse>
+					<ellipse cx="272" cy="219.9" rx="82.8" ry="61.7" fill="#B07A12" fill-opacity="0.24" style="mix-blend-mode: multiply"></ellipse>
+					<ellipse cx="365.3" cy="302.1" rx="82.8" ry="38.6" fill="#6C4D8C" fill-opacity="0.3" style="mix-blend-mode: multiply"></ellipse>
+					<ellipse cx="419.9" cy="250.8" rx="82.8" ry="77.2" fill="#A8606F" fill-opacity="0.24" style="mix-blend-mode: multiply"></ellipse>
+					<ellipse cx="338.3" cy="264.8" rx="82.8" ry="38.6" fill="#6C4D8C" fill-opacity="0.3" style="mix-blend-mode: multiply"></ellipse>
+					<ellipse cx="536.9" cy="165.9" rx="82.8" ry="69.5" fill="#5E8A55" fill-opacity="0.24" style="mix-blend-mode: multiply"></ellipse>
+					<ellipse cx="552.4" cy="81" rx="82.8" ry="61.7" fill="#4E6478" fill-opacity="0.24" style="mix-blend-mode: multiply"></ellipse>
+					<polyline points="116,92.7 242.2,214.7 389.6,282 447.2,272.5 618.9,156.5" fill="none" stroke="#6C4D8C" stroke-width="1.19" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="4.17 3.33" opacity="0.85"></polyline>
+					<circle cx="389.6" cy="282" r="3.87" fill="#6C4D8C" stroke="#FAF8F5" stroke-width="0.83"></circle>
+					<circle cx="447.2" cy="272.5" r="3.87" fill="#6C4D8C" stroke="#FAF8F5" stroke-width="0.83"></circle>
+					<circle cx="397.2" cy="228.9" r="3.87" fill="#6C4D8C" stroke="#FAF8F5" stroke-width="0.83"></circle>
+					<text x="402.1" y="267" font-size="12.5" fill="#1a1612" style="paint-order: stroke; stroke: #FAF8F5; stroke-width: 1.19px; stroke-linejoin: round">a</text>
+					<text x="459.7" y="257.5" font-size="12.5" fill="#1a1612" style="paint-order: stroke; stroke: #FAF8F5; stroke-width: 1.19px; stroke-linejoin: round">ɑ</text>
+					<text x="409.7" y="213.9" font-size="12.5" fill="#1a1612" style="paint-order: stroke; stroke: #FAF8F5; stroke-width: 1.19px; stroke-linejoin: round">ʌ</text>
+					</svg>
+
 					<button type="button" class="pill" lang={sw.other} onclick={() => onlanguagechange(sw.other)}>{sw.label}</button>
-				</div>
-				<div class="body" tabindex="-1">
-					<div class="side">
-						<WelcomePlate {turned} {animate} />
-						<ul class="stations" class:done={station < 0} aria-hidden="true">
-							{#each stations as s, i (s.key)}
-								<li class:on={station === i} data-f={s.family}>{T(s.key)}</li>
-							{/each}
-						</ul>
-					</div>
-					<div class="main">
+
+					<div class="copy">
+						<p class="mark">Ilya</p>
 						<h1 id="welcome-title">{T('welcome.title')}</h1>
-						<div class="care"><p><span class="lead">{@html T('welcome.lead')}</span> {@html T('welcome.body')}</p></div>
+						<p id="welcome-caution" class="caution">{@html T('welcome.lead')}<br />{T('welcome.caution')}</p>
 					</div>
-					<p class="who">{@html T('welcome.method')}</p>
-					<p class="who">{@html T('welcome.maker')}</p>
-					<div class="fines m">
-						<p class="fine">{T('welcome.madeIn')}&#8194;{@render flag()}</p>
-						<p class="fine">{@html T('welcome.licence')}</p>
+
+					<div class="foot">
+						<p class="credit">{@html T('welcome.credit')}</p>
+						<p class="canada">{T('welcome.madeIn')}{@render flag()}<br />{@html T('welcome.licenceShort')}</p>
 					</div>
-				</div>
-				<div class="foot">
-					<div class="fines">
-						<p class="fine">{T('welcome.madeIn')}&#8194;{@render flag()}</p>
-						<p class="fine">{@html T('welcome.licence')}</p>
-					</div>
+
 					<button type="button" class="go" onclick={begin}>{T('calib.welcome.beginButton')}</button>
 				</div>
 			</div>
@@ -225,22 +234,26 @@
 		box-sizing: border-box;
 		transition: opacity var(--leave) ease-out;
 	}
+	/* The board's width, 760, narrower than the shipped 880. No corner radius: nothing on this sheet is boxed (Dann 2026-12-03 20:58). The sheet is its own scroll container. */
 	.sheet {
 		box-sizing: border-box;
-		width: min(100%, 880px);
+		width: min(100%, 760px);
 		max-height: 100%;
-		display: flex;
-		flex-direction: column;
+		overflow-x: hidden;
+		overflow-y: auto;
 		background: var(--drawer-bg);
 		color: var(--ink-primary);
-		border-radius: 16px;
-		overflow: hidden;
-		outline: none;
+		font-family: var(--font-sans);
 		/* The app's own float shadow (`app.css`, `--float-shadow`): the ratified design names "the app's float shadow" (OPEN.md, the welcome sheet), the desk's amendment of 2026-11-16, item 3. */
 		box-shadow: var(--float-shadow);
 		transition:
 			opacity var(--leave-sheet) ease-out,
 			transform var(--leave-sheet) ease-out;
+	}
+	/* The app's own focus ring, drawn on the dialog at open (DESK DEFAULT, new: see the component comment). */
+	.sheet:focus-visible {
+		outline: 2px solid var(--cobalt-jewel);
+		outline-offset: 2px;
 	}
 	.leaving.scrim {
 		opacity: 0;
@@ -251,165 +264,133 @@
 		transform: translateY(10px);
 	}
 
-	.head {
-		flex: none;
-		height: 40px;
-		background: var(--sage-head);
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		padding: 0 18px 0 22px;
+	/* The board is 760 by 560. `container-type` lets the detail size itself in `cqw`, so one picture scales with the sheet at every width. */
+	.stage {
+		position: relative;
 		box-sizing: border-box;
+		min-height: 560px;
+		overflow: hidden;
+		container-type: inline-size;
+		display: flex;
+		flex-direction: column;
 	}
-	.head span {
-		font: 600 11.5px/1 var(--font-sans);
-		letter-spacing: 0.16em;
-		color: var(--sage-ink);
+
+	/* Board: left -115, top -95, 571 by 420 at a 760 sheet. 115/760, 95/760, 571/760, 420/760 as container widths. */
+	.detail {
+		position: absolute;
+		left: -15.13158cqw;
+		top: -12.5cqw;
+		width: 75.13158cqw;
+		height: 55.26316cqw;
 	}
+	/* The three IPA glyphs carry no family in the board and inherit Source Sans 3 from it. */
+	.detail text {
+		font-family: var(--font-sans);
+	}
+
+	/* The language pill: an outlined capsule, an autonym. The board draws no hover state; none is built (NOT ESTABLISHED, brief section 11). */
 	.pill {
-		font: 500 13px/1 var(--font-sans);
-		color: #fff;
-		background: var(--sage-jewel);
-		border: 0;
-		border-radius: 9999px;
-		padding: 5px 12px;
+		position: absolute;
+		top: 34px;
+		right: 40px;
+		font-family: var(--font-sans);
+		font-size: 13px;
+		line-height: normal;
+		color: var(--sage-jewel);
+		background: var(--drawer-bg);
+		border: 1px solid var(--sage-head);
+		border-radius: 999px;
+		padding: 10px 18px;
 		cursor: pointer;
 		white-space: nowrap;
 	}
 
-	.body {
-		flex: 1;
-		min-height: 0;
-		overflow: auto;
-		outline: none;
-		display: grid;
-		grid-template-columns: 208px 1fr;
-		column-gap: 40px;
-		row-gap: 22px;
-		padding: 32px 40px 26px 36px;
+	.copy {
+		margin: 104px 40px 0 auto;
+		width: min(420px, calc(100% - 80px));
+		text-align: right;
 	}
-	.side {
-		display: flex;
-		flex-direction: column;
-		align-items: center;
-		align-self: center;
+	.mark {
+		margin: 0;
+		font-size: 48px;
+		line-height: 54px;
+		font-weight: 400;
+		color: var(--ink-primary);
 	}
-	.stations {
-		display: flex;
-		gap: 14px;
-		margin: 16px 0 0;
-		padding: 0;
-		list-style: none;
-		font: 600 11px/1 var(--font-sans);
-		letter-spacing: 0.16em;
-		/* The prototype's resting grey (#B9B4AC). No token carries it; it is lighter than --ink-tertiary on purpose, so a lit label reads as lit. */
-		color: #b9b4ac;
-	}
-	.stations li {
-		transition: color 300ms ease-out;
-		padding-bottom: 5px;
-		border-bottom: 1.5px solid transparent;
-	}
-	.stations li.on {
-		border-bottom-color: currentColor;
-	}
-	.stations li.on[data-f='sage'] {
-		color: var(--sage-ink);
-	}
-	.stations li.on[data-f='lav'] {
-		color: var(--lavender-ink);
-	}
-	.stations li.on[data-f='rose'] {
-		color: var(--rose-ink);
-	}
-	.stations.done li {
+	h1 {
+		margin: 6px 0 0;
+		font-size: 16px;
+		line-height: 24px;
+		font-weight: 400;
 		color: var(--ink-tertiary);
 	}
-
-	h1 {
-		font: 600 34px/1.12 var(--font-serif);
-		letter-spacing: -0.018em;
-		margin: 0 0 20px;
+	.caution {
+		margin: 26px 0 0 auto;
+		width: min(380px, 100%);
+		font-size: 16px;
+		line-height: 24px;
 		color: var(--ink-primary);
-	}
-	.care {
-		background: var(--sage-wash);
-		border-radius: 12px;
-		padding: 18px 22px 19px;
-		margin: 0;
-	}
-	.care .lead {
-		display: block;
-		font: 600 20px/1.3 var(--font-serif);
-		margin: 0 0 8px;
-		color: var(--ink-primary);
-	}
-	.care p {
-		font: 400 16px/1.6 var(--font-serif);
-		margin: 0;
-		text-wrap: pretty;
-		color: var(--ink-primary);
-	}
-	.care :global(strong) {
-		font-weight: 600;
-	}
-	.who {
-		font: 400 14.5px/1.55 var(--font-serif);
-		margin: 0;
-		color: var(--ink-secondary);
-		text-wrap: pretty;
 	}
 	.sheet :global(em) {
 		font-style: italic;
 	}
-	.sheet :global(a) {
-		color: var(--sage-ink);
-		text-decoration-thickness: 1px;
-		text-underline-offset: 3px;
-		text-decoration-color: rgba(54, 94, 45, 0.45);
-	}
 
+	/* The foot: a hairline across the full measure, two justified paragraphs, and the text stops 150 px clear of Begin rather than wrapping around it. */
 	.foot {
-		flex: none;
-		display: flex;
-		align-items: center;
-		gap: 28px;
-		padding: 14px 22px 14px 36px;
-		border-top: 1px solid rgba(58, 53, 47, 0.14);
-		background: var(--drawer-bg);
-	}
-	.fines {
-		flex: 1;
-	}
-	.fine {
-		font: 400 12.5px/1.5 var(--font-sans);
+		position: absolute;
+		left: 40px;
+		right: 40px;
+		bottom: 36px;
+		border-top: 1px solid var(--sage-head);
+		padding: 18px 150px 0 0;
+		font-size: 11px;
+		line-height: 17px;
 		color: var(--ink-tertiary);
+	}
+	.foot p {
 		margin: 0;
+		text-align: justify;
 	}
-	.fine :global(em) {
-		font-family: var(--font-serif);
+	.foot .canada {
+		margin-top: 10px;
 	}
+	/* The flag sits in the sentence, at the end of the first one (Dann 22:55; his ruling of 22:01). */
 	.flag {
 		display: inline-block;
-		width: 20px;
-		height: 10px;
-		vertical-align: baseline;
-		position: relative;
-		top: 0.5px;
+		width: 22px;
+		height: 11px;
+		vertical-align: -1px;
+		margin-left: 6px;
 	}
+	/* Dann's dissertation title does not break (Dann 22:02). A phone lifts this below the width at which it overflows its measure (brief section 8). */
+	.sheet :global(.nowrap) {
+		white-space: nowrap;
+	}
+	.sheet :global(a) {
+		color: var(--sage-ink);
+		text-decoration-color: var(--sage-head);
+		text-underline-offset: 2px;
+	}
+	.sheet :global(a:hover) {
+		color: var(--ink-primary);
+	}
+
 	.go {
-		flex: none;
-		font: 600 16px/1 var(--font-sans);
-		letter-spacing: 0.02em;
-		color: #fff;
+		position: absolute;
+		right: 40px;
+		bottom: 36px;
+		font-family: var(--font-sans);
+		font-size: 16px;
+		line-height: normal;
+		font-weight: 600;
+		color: var(--paper-cream);
 		background: var(--sage-jewel);
 		border: 0;
-		border-radius: 9999px;
-		padding: 13px 40px;
+		border-radius: 999px;
+		padding: 13px 32px;
 		cursor: pointer;
 	}
-	.go:hover,
-	.pill:hover {
+	.go:hover {
 		background: var(--sage-ink);
 	}
 	.go:focus-visible,
@@ -418,67 +399,50 @@
 		outline: 2px solid var(--cobalt-jewel);
 		outline-offset: 2px;
 	}
-	.fines.m {
-		display: none;
-	}
 
-	/* The phone, as the prototype's narrow layout. `screen and`, so it never matches paper (`ENVIRONMENT.md`, PRINT). */
+	/* THE PHONE, the desk's (brief section 8). `screen and`, so it never matches paper (`ENVIRONMENT.md`, PRINT). */
 	@media screen and (max-width: 700px) {
-		.scrim {
-			padding: 12px;
+		.stage {
+			min-height: 0;
+			padding-bottom: 36px;
 		}
-		.body {
-			display: block;
-			padding: 20px;
+		.pill {
+			right: 20px;
 		}
-		.side {
-			float: left;
-			padding: 0;
-			margin: 0 16px 10px 0;
-			--plate-size: 76px;
+		.copy {
+			margin-right: 20px;
+			width: min(420px, calc(100% - 40px));
 		}
-		.stations {
-			display: none;
-		}
-		h1 {
-			font-size: 25px;
-			min-height: 86px;
-			display: flex;
-			align-items: center;
-			margin: 0 0 10px;
-		}
-		.care {
-			clear: both;
-			padding: 16px 18px;
-			margin-bottom: 16px;
-		}
-		.who {
-			margin-bottom: 8px;
-		}
-		.care .lead {
-			font-size: 19px;
+		/* Begin above the hairline, flush right; the foot takes the full measure and sits last. */
+		.go {
+			position: static;
+			order: 1;
+			align-self: flex-end;
+			margin: 32px 20px 24px 0;
 		}
 		.foot {
-			padding: 12px 20px;
+			position: static;
+			order: 2;
+			margin: 0 20px;
+			padding-right: 0;
 		}
-		.foot .fines {
-			display: none;
+	}
+	/* 11 px justified in a narrow measure opens rivers. */
+	@media screen and (max-width: 560px) {
+		.foot p {
+			text-align: left;
 		}
-		.go {
-			flex: 1;
-			padding: 15px;
-		}
-		.fines.m {
-			display: block;
-			margin-top: 14px;
-			padding-top: 12px;
-			border-top: 1px solid rgba(58, 53, 47, 0.14);
+	}
+	/* Dann's title is 234 px wide at 11 px (MEASURED, 2026-12-04, in the English and the French sheet alike: the same string). The foot's measure on a phone is the stage's width less 40 px, so it overflows
+	   below a stage of 274 px (a 322 px window); there the title may break rather than cross the margin. His ruling of 22:02 holds above it. The durable form is still NOT ESTABLISHED. */
+	@container (max-width: 273px) {
+		.sheet :global(.nowrap) {
+			white-space: normal;
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.scrim,
-		.sheet,
-		.stations li {
+		.sheet {
 			transition: none;
 		}
 	}
