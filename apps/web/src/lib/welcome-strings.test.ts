@@ -1,86 +1,154 @@
 /**
- * THE WELCOME SHEET'S STRINGS, pinned character for character (lane `cloud-lane-57`, brief r2 item 4). Ratified by Dann 2026-11-15 01:30 (English and
- * design) and 01:38 (French): `docs/memory/OPEN.md`, "THE WELCOME SHEET, EN AND FR, RATIFIED". Each pair below was taken by a script from the two
- * prototypes he ratified (`docs/sessions/welcome-sheet/ilya-welcome-draft-17.html` and `-17-fr.html`), not typed. Ratification is approval at a moment
- * (CONTRACT 11a): when Dann changes one, change it here in the same breath.
+ * THE WELCOME SHEET'S STRINGS, proved against the two boards Dann ratified 2026-12-03 (English and design 22:56 and 22:58, French 23:04), not against the
+ * superseded `draft-17` prototypes. The boards are filed at `docs/sessions/welcome-sheet/ilya-welcome-2026-12-03-en.html` (md5 `3a6e7a24b43c78ff2dc3b325f5ba561e`) and
+ * `-fr.html` (md5 `02215e6adefcd60f6b6114b1ba9b1c1e`), and this test reads them. The brief is `docs/sessions/brief-code-welcome-sheet-rebuild_r3_2026-12-03.md`.
+ * Ratification is approval at a moment (CONTRACT 11a): when Dann changes a string, change the board and this test in the same breath.
  *
- * THE ENGLISH LICENCE LINE IS NOT THE PROTOTYPE'S. Ruled by Dann 2026-11-15 13:20: it carries the copyright as the French line does, and is the first two
- * sentences of the GUIDE's ratified English paragraph (`GuideContent.svelte:579`) with both "Ilya" in italics and the prototype's no-break space before the 3. It supersedes
- * the OPEN.md bullet that says to copy the licence line from the prototype, for English only. The French line is still the prototype's.
- *
- * The only other difference from the prototype's markup is one attribute: each link opens in a new tab (`target="_blank" rel="noopener"`), as
- * `footer.attribution`'s do, so a singer who follows one does not leave the sheet. The words, the tags, and the entities are the prototype's.
+ * THE EXCEPTIONS, named because the boards do not carry them in the component's form (brief section 9, item 2):
+ *  1. every link in a string carries `target="_blank" rel="noopener"`, as `footer.attribution`'s do, so a singer who follows one does not leave the sheet;
+ *  2. the licence name links to `https://www.gnu.org/licenses/agpl-3.0.html`, where the board's href is the mockup placeholder `#licences` (DESK DEFAULT);
+ *  3. Dann's dissertation title carries `class="nowrap"` where the board carries `style="white-space: nowrap"`, so a phone can lift it (brief section 8);
+ *  4. the flag of Canada sits between two strings: the board's Canada paragraph is `welcome.madeIn`, the flag, a hard break, and `welcome.licenceShort`, and the
+ *     flag and the break are the component's markup, not a string;
+ *  5. the caution is two keys where the board has one paragraph: `welcome.lead`, the board's hard break, and `welcome.caution`.
+ * The pill's word is an autonym and is compared against `languageSwitch`, not against `t()`.
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { stringKeys, t } from './i18n';
+import { languageSwitch } from './language-switch';
 
-const PAIRS: ReadonlyArray<readonly [string, string, string]> = [
-	['welcome.band', "WELCOME", "BIENVENUE"],
-	['welcome.title', "Sung Russian made easier.", "Le russe chanté, simplifié."],
-	['welcome.lead', "<em>Ilya</em> can make mistakes.", "<em>Ilya</em> peut se tromper."],
-	['welcome.body', "<em>Ilya</em> bundles a live IPA transcription engine, an onboard Russian dictionary with English and French glosses, optical music recognition (OMR) that reads scores by machine, and an acoustic module that estimates your resonances using the microphone in your own device. Any of these steps can go wrong. So treat what <em>Ilya</em> shares as an early consultation within a much longer process of studying your song or aria, and <strong>confirm anything <em>Ilya</em> tells you with your teacher or coach before you rely on it.</strong>", "<em>Ilya</em> réunit un moteur de transcription en API en direct, un dictionnaire russe intégré avec des gloses anglaises et françaises, une reconnaissance optique de la musique qui lit les partitions par machine, et un module acoustique qui estime vos résonances au moyen du microphone de votre propre appareil. Chacune de ces étapes peut faillir. Considérez donc ce qu’<em>Ilya</em> vous présente comme une première consultation dans un processus bien plus long d’étude de votre chant ou de votre air, et <strong>vérifiez tout ce qu’<em>Ilya</em> vous indique auprès de votre professeure ou professeur de chant, ou de votre coach, avant de vous y fier.</strong>"],
-	['welcome.method', "The method is Craig Grayson’s: <a target=\"_blank\" rel=\"noopener\" href=\"https://hdl.handle.net/1773/20548\"><em>Russian Lyric Diction</em></a> (University of Washington, 2012).", "La méthode est celle de Craig Grayson : <a target=\"_blank\" rel=\"noopener\" href=\"https://hdl.handle.net/1773/20548\"><em>Russian Lyric Diction</em></a> (University of Washington, 2012)."],
-	['welcome.maker', "Made by Dann Mitton, voice teacher and researcher, <a target=\"_blank\" rel=\"noopener\" href=\"https://dannmitton.com\">dannmitton.com</a>. His doctoral research, <a target=\"_blank\" rel=\"noopener\" href=\"https://hdl.handle.net/1807/100864\"><em>Sung Russian for the Low Male Voice Classical Singer</em></a> (University of Toronto, 2020), is the argument behind <em>Ilya</em>; <a target=\"_blank\" rel=\"noopener\" href=\"https://ilya.dannmitton.com\">ilya.dannmitton.com</a> is its home.", "Créé par Dann Mitton, professeur de chant et chercheur, <a target=\"_blank\" rel=\"noopener\" href=\"https://dannmitton.com\">dannmitton.com</a>. Ses recherches doctorales, <a target=\"_blank\" rel=\"noopener\" href=\"https://hdl.handle.net/1807/100864\"><em>Sung Russian for the Low Male Voice Classical Singer</em></a> (University of Toronto, 2020), en fournissent l’argumentaire; <em>Ilya</em> vit à <a target=\"_blank\" rel=\"noopener\" href=\"https://ilya.dannmitton.com\">ilya.dannmitton.com</a>."],
-	['welcome.madeIn', "Made with love in Canada, in English and French", "Fait avec cœur au Canada, en anglais et en français"],
-	['welcome.licence', "<em>Ilya</em> is free and open source, © 2026 Dann Mitton, and released under the GNU Affero General Public License, version\u00a03. The name <em>Ilya</em> and its icon are not licensed under it.", "<em>Ilya</em> est gratuit et à code ouvert, © 2026 Dann Mitton, et publié selon les termes de la licence publique générale GNU Affero, version 3. Le nom <em>Ilya</em> et son icône ne sont pas visés par cette licence."],
-];
+const board = (lang: 'en' | 'fr'): string =>
+	readFileSync(new URL(`../../../../docs/sessions/welcome-sheet/ilya-welcome-2026-12-03-${lang}.html`, import.meta.url), 'utf8');
 
-describe('the welcome sheet strings (OPEN.md, "THE WELCOME SHEET, EN AND FR, RATIFIED")', () => {
-	for (const [key, en, fr] of PAIRS) {
-		it(`${key} says what Dann ratified, in both languages`, () => {
-			expect(t(key, 'en')).toBe(en);
-			expect(t(key, 'fr')).toBe(fr);
+/** Board markup to the component's string form: exceptions 1, 2, and 3. */
+const asString = (markup: string): string =>
+	markup
+		.replace(' style="white-space: nowrap"', '')
+		.replace(/<a href="https:\/\/hdl\.handle\.net\/1807\/100864"/, '<a class="nowrap" href="https://hdl.handle.net/1807/100864"')
+		.replace('href="#licences"', 'href="https://www.gnu.org/licenses/agpl-3.0.html"')
+		.replace(/<a (class="nowrap" )?href=/g, (_m, nowrap: string | undefined) => `<a target="_blank" rel="noopener" ${nowrap ?? ''}href=`);
+
+interface FromBoard {
+	title: string;
+	lead: string;
+	caution: string;
+	credit: string;
+	madeIn: string;
+	licenceShort: string;
+	pill: string;
+	begin: string;
+}
+function read(lang: 'en' | 'fr'): FromBoard {
+	const html = board(lang);
+	const one = (re: RegExp): string => {
+		const m = html.match(re);
+		if (!m) throw new Error(`not found on the ${lang} board: ${re}`);
+		return m[1];
+	};
+	const [lead, caution] = one(/width: 380px[^>]*>(.*?)<\/p>/).split('<br>');
+	const canada = one(/<p style="margin: 10px 0 0; text-align: justify">(.*?)<\/p>/);
+	return {
+		title: one(/font-size: 16px; line-height: 24px; color: #6A655F">(.*?)<\/p>/),
+		lead,
+		caution,
+		credit: asString(one(/<p style="margin: 0; text-align: justify">(.*?)<\/p>/)),
+		madeIn: canada.split('<svg')[0],
+		licenceShort: asString(canada.split('<br>')[1]),
+		pill: one(/<button type="button"[^>]*>(.*?)<\/button>/),
+		begin: one(/<a href="#begin"[^>]*>(.*?)<\/a>/)
+	};
+}
+
+describe('the welcome sheet strings are the two ratified boards, character for character', () => {
+	for (const lang of ['en', 'fr'] as const) {
+		const b = read(lang);
+		it(`${lang}: title, lead, caution, credit, madeIn, and licenceShort equal the ${lang} board (exceptions 1 to 5 named above)`, () => {
+			expect(t('welcome.title', lang)).toBe(b.title);
+			expect(t('welcome.lead', lang)).toBe(b.lead);
+			expect(t('welcome.caution', lang)).toBe(b.caution);
+			expect(t('welcome.credit', lang)).toBe(b.credit);
+			expect(t('welcome.madeIn', lang)).toBe(b.madeIn);
+			expect(t('welcome.licenceShort', lang)).toBe(b.licenceShort);
+		});
+		it(`${lang}: Begin is the calibration wizard's existing key and the pill is the other language's autonym, as the board has them`, () => {
+			expect(t('calib.welcome.beginButton', lang)).toBe(b.begin);
+			expect(languageSwitch(lang).label).toBe(b.pill);
 		});
 	}
 
-	it('holds exactly these eight keys under `welcome.`, and Begin is the calibration wizard\'s existing key', () => {
-		expect(stringKeys().filter((k) => k.startsWith('welcome.')).sort()).toEqual(PAIRS.map((p) => p[0]).sort());
+	it('the two boards are the two files whose md5 the brief names', async () => {
+		const { createHash } = await import('node:crypto');
+		const md5 = (s: string) => createHash('md5').update(s).digest('hex');
+		expect(md5(board('en'))).toBe('3a6e7a24b43c78ff2dc3b325f5ba561e');
+		expect(md5(board('fr'))).toBe('02215e6adefcd60f6b6114b1ba9b1c1e');
+	});
+
+	it('the credit carries the three links, each opening in a new tab, and Dann\'s dissertation title does not break', () => {
+		for (const lang of ['en', 'fr'] as const) {
+			const credit = t('welcome.credit', lang);
+			const hrefs = [...credit.matchAll(/<a ([^>]*)href="([^"]+)"/g)];
+			expect(hrefs.map((m) => m[2])).toEqual(['https://dannmitton.com', 'https://hdl.handle.net/1773/20548', 'https://hdl.handle.net/1807/100864']);
+			for (const m of hrefs) expect(m[1]).toContain('target="_blank" rel="noopener"');
+			expect(credit).toContain('<a target="_blank" rel="noopener" class="nowrap" href="https://hdl.handle.net/1807/100864"><em>Sung Russian for the Low Male Voice Classical Singer</em></a>');
+		}
+	});
+
+	it('the licence name is a link to the AGPL on gnu.org, and no string says "#licences"', () => {
+		for (const lang of ['en', 'fr'] as const) {
+			expect(t('welcome.licenceShort', lang)).toContain('href="https://www.gnu.org/licenses/agpl-3.0.html"');
+			expect(t('welcome.licenceShort', lang)).not.toContain('#licences');
+		}
+	});
+
+	it('the French licence sentence keeps the tree\'s own no-break space before the number', () => {
+		expect(t('welcome.licenceShort', 'fr')).toContain('GNU Affero, version 3</a>.');
+	});
+
+	it('every sentence the sheet sets ends in a full stop but the tagline, as the board has them', () => {
+		for (const lang of ['en', 'fr'] as const) {
+			expect(t('welcome.madeIn', lang).endsWith('.')).toBe(true);
+			expect(t('welcome.lead', lang).endsWith('.')).toBe(true);
+			expect(t('welcome.caution', lang).endsWith('.')).toBe(true);
+		}
+	});
+});
+
+describe('the key set', () => {
+	it('holds exactly these seven keys under `welcome.`, and Begin is the calibration wizard\'s existing key', () => {
+		expect(stringKeys().filter((k) => k.startsWith('welcome.')).sort()).toEqual(
+			['welcome.caution', 'welcome.credit', 'welcome.licence', 'welcome.licenceShort', 'welcome.lead', 'welcome.madeIn', 'welcome.title'].sort()
+		);
 		expect(t('calib.welcome.beginButton', 'en')).toBe('Begin');
 		expect(t('calib.welcome.beginButton', 'fr')).toBe('Commencer');
 	});
 
-	it('reuses the three station labels the tabs carry', () => {
-		expect([t('tab.text', 'en'), t('tab.markedScore', 'en'), t('tab.insights', 'en')]).toEqual(['TEXT', 'MELODY', 'INSIGHTS']);
-		expect([t('tab.text', 'fr'), t('tab.markedScore', 'fr'), t('tab.insights', 'fr')]).toEqual(['TEXTE', 'CHANT', 'APERÇUS']);
+	it('`welcome.band`, `welcome.method`, `welcome.maker`, and `welcome.body` have left', () => {
+		const keys = stringKeys();
+		for (const gone of ['welcome.band', 'welcome.method', 'welcome.maker', 'welcome.body']) expect(keys).not.toContain(gone);
 	});
 
-	it('carries the copyright in both languages: the English is the GUIDE\'s opening (Dann 2026-11-15 13:20), the French is the prototype\'s', () => {
-		expect(t('welcome.licence', 'en')).toContain('\u00a9 2026 Dann Mitton');
-		expect(t('welcome.licence', 'fr')).toContain('\u00a9 2026 Dann Mitton');
-		expect(t('welcome.licence', 'en').startsWith('<em>Ilya</em> is free and open source, ')).toBe(true);
-		expect(t('welcome.licence', 'en').match(/<em>Ilya<\/em>/g)).toHaveLength(2);
-		expect(t('welcome.licence', 'en')).toContain('version\u00a03.');
-	});
-
-	it('the English licence line is the first two sentences of the GUIDE\'s English paragraph, character for character, but for the no-break space before the 3', () => {
-		const guide = readFileSync(new URL('./components/Reading/GuideContent.svelte', import.meta.url), 'utf8');
-		const para = guide.match(/<p>(<em>Ilya<\/em> is free and open source, [^<]*(?:<em>Ilya<\/em>[^<]*)+)<\/p>/)![1];
-		const twoSentences = para.slice(0, para.indexOf(' It stands on the generosity'));
-		expect(twoSentences).toContain('version 3. The name');
-		expect(t('welcome.licence', 'en')).toBe(twoSentences.replace('version 3.', 'version\u00a03.'));
+	it('`welcome.licence` stays as the full notice, with the copyright, though the sheet no longer reads it', () => {
+		for (const lang of ['en', 'fr'] as const) {
+			expect(t('welcome.licence', lang)).toContain('© 2026 Dann Mitton');
+			expect(t('welcome.licence', lang)).toContain('GNU Affero');
+		}
+		const sheet = readFileSync(new URL('./components/Welcome/WelcomeSheet.svelte', import.meta.url), 'utf8');
+		expect(sheet).not.toMatch(/T\('welcome\.licence'\)/);
 	});
 });
 
-describe('the welcome strings are copied from the two ratified prototypes', () => {
-	const decode = (s: string) =>
-		s
-			.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
-			.replace(/<a href=/g, '<a target="_blank" rel="noopener" href=');
-	const read = (name: string) => readFileSync(new URL(`../../../../docs/sessions/welcome-sheet/${name}`, import.meta.url), 'utf8').replace(/base64,[A-Za-z0-9+/=]{200,}/g, 'base64,');
-	for (const [lang, file] of [['en', 'ilya-welcome-draft-17.html'], ['fr', 'ilya-welcome-draft-17-fr.html']] as const) {
-		it(`${lang}: every string (the English licence line excepted) is in ${file}`, () => {
-			const html = read(file);
-			const licence = decode(html.match(/<p class="fine">\s*([^<]*(?:<em>Ilya<\/em>[^<]*)+)<\/p><\/div>\s*<button/)![1]).trim();
-			// The English licence line was changed by Dann's ruling of 2026-11-15 13:20 and is no longer the prototype's; the French one is.
-			if (lang === 'fr') expect(t('welcome.licence', lang)).toBe(licence);
-			for (const [key, en, fr] of PAIRS) {
-				if (key === 'welcome.licence' && lang === 'en') continue;
-				const want = lang === 'en' ? en : fr;
-				const raw = want.replace(/<a target="_blank" rel="noopener" href=/g, '<a href=');
-				const plain = (s: string) => s.replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)));
-				expect(plain(html), key).toContain(raw);
-			}
-		});
-	}
+describe('the 83-word paragraph moved to the Guide, whole, in both languages (brief section 4; Dann 2026-12-03 21:38)', () => {
+	const guide = readFileSync(new URL('./components/Reading/GuideContent.svelte', import.meta.url), 'utf8');
+	// The text as `welcome.body` held it, taken from `i18n.ts` at commit e014a259 before it was removed.
+	const EN =
+		'<em>Ilya</em> bundles a live IPA transcription engine, an onboard Russian dictionary with English and French glosses, optical music recognition (OMR) that reads scores by machine, and an acoustic module that estimates your resonances using the microphone in your own device. Any of these steps can go wrong. So treat what <em>Ilya</em> shares as an early consultation within a much longer process of studying your song or aria, and <strong>confirm anything <em>Ilya</em> tells you with your teacher or coach before you rely on it.</strong>';
+	const FR =
+		'<em>Ilya</em> réunit un moteur de transcription en API en direct, un dictionnaire russe intégré avec des gloses anglaises et françaises, une reconnaissance optique de la musique qui lit les partitions par machine, et un module acoustique qui estime vos résonances au moyen du microphone de votre propre appareil. Chacune de ces étapes peut faillir. Considérez donc ce qu’<em>Ilya</em> vous présente comme une première consultation dans un processus bien plus long d’étude de votre chant ou de votre air, et <strong>vérifiez tout ce qu’<em>Ilya</em> vous indique auprès de votre professeure ou professeur de chant, ou de votre coach, avant de vous y fier.</strong>';
+	it('appears once in each language, as the first paragraph after the "What does Ilya do?" heading', () => {
+		expect(guide.split(`<p>${EN}</p>`)).toHaveLength(2);
+		expect(guide.split(`<p>${FR}</p>`)).toHaveLength(2);
+		expect(guide).toMatch(/<h4 id="guide-what">What does Ilya do\?<\/h4>\s*<p><em>Ilya<\/em> bundles a live IPA/);
+		expect(guide).toMatch(/<h4 id="guide-what">Que fait Ilya\?<\/h4>\s*<p><em>Ilya<\/em> réunit un moteur/);
+	});
 });

@@ -5,7 +5,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { LEAVE_MS, SHEET_LEAVE_MS } from './welcome-motion';
+import { LEAVE_MS, SHEET_LEAVE_MS } from './welcome-leave';
 
 const sheet = readFileSync(new URL('./WelcomeSheet.svelte', import.meta.url), 'utf8');
 const proto = readFileSync(new URL('../../../../../../docs/sessions/welcome-sheet/ilya-welcome-draft-17.html', import.meta.url), 'utf8').replace(/base64,[A-Za-z0-9+/=]{200,}/g, 'base64,');
@@ -35,5 +35,25 @@ describe('the sheet leaves as the prototype has it', () => {
 		expect(sheet).toContain('style:--leave-sheet="{SHEET_LEAVE_MS}ms"');
 		expect(rule('.scrim')).toContain('transition: opacity var(--leave) ease-out;');
 		expect(rule('.sheet')).toMatch(/opacity var\(--leave-sheet\) ease-out,\s*transform var\(--leave-sheet\) ease-out/);
+	});
+});
+
+describe('the sheet is unboxed, a scroll container of its own, and described by its caution (rebuild of 2026-12-04, brief sections 3 and 7)', () => {
+	it('has no corner radius, takes the board\'s 760 px width, and scrolls on its own', () => {
+		const sheetRule = rule('.sheet');
+		expect(sheetRule).not.toMatch(/border-radius/);
+		expect(sheetRule).toMatch(/width:\s*min\(100%, 760px\)/);
+		expect(sheetRule).toMatch(/overflow-y:\s*auto/);
+	});
+	it('names the caution as its description and the tagline as its label, and shows a focus ring on the dialog', () => {
+		expect(sheet).toContain('aria-labelledby="welcome-title"');
+		expect(sheet).toContain('aria-describedby="welcome-caution"');
+		expect(sheet).toContain('<h1 id="welcome-title">');
+		expect(sheet).toContain('id="welcome-caution"');
+		expect(sheet).toMatch(/\.sheet:focus-visible \{[^}]*outline: 2px solid var\(--cobalt-jewel\)/);
+	});
+	it('keeps the existing `{#snippet flag()}` and sets it after the first Canada sentence', () => {
+		expect(sheet).toContain('{#snippet flag()}');
+		expect(sheet).toContain("{T('welcome.madeIn')}{@render flag()}<br />{@html T('welcome.licenceShort')}");
 	});
 });
