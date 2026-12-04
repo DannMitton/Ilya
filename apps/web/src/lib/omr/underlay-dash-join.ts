@@ -18,6 +18,12 @@
  * segments; the candidate dashes that join are those inside a joined word of that sewing, which is always a word the
  * dictionary holds.
  *
+ * A TIE GOES TO THE JOINED WORD (DESK RULING 2026-12-04, after Fable's review of the tie-break): the sewing is asked with
+ * `tie: 'fewer'`, so a run joins wherever its joined segments are a word the dictionary holds, INCLUDING where every segment
+ * is itself a word: «пес» + «ня» is «песня», and «по» + «том» is «потом» too. The print's long dash is the witness that the
+ * pieces belong to one word; the dictionary only ratifies. Where that is wrong, the singer's cure is a space in LYRICS (Dann,
+ * 2026-12-04 18:15). A join where both segments beside the dash are words of two letters or more is flagged `tie` in the log.
+ *
  * WHY: the 2026-11-09 split rested on one measure that does not support it as a rule
  * (`report-desk-row181-c-drop_r1_2026-11-05.md`, lines 8 and 19). WHAT FOLLOWS when it is wrong: a wrong join is always a
  * dictionary word, and the singer mends it with a space in LYRICS; a word the dictionary lacks stays cut, as before, and the
@@ -27,6 +33,7 @@
  * Pure. No DOM.
  */
 import { sewByDictionary } from './underlay-fallback';
+import { wordKnown } from './underlay-language';
 import { kindOf, type Token } from './underlay-seat';
 import { VOWEL } from './underlay-units';
 import { NBSP } from './underlay-clitics';
@@ -46,6 +53,8 @@ export interface DashEntry {
 	before: string | null;
 	after: string | null;
 	join: boolean;
+	/** The dash joins, and the segments on both sides of it are each a known word of two letters or more: a join the tie-break made. */
+	tie: boolean;
 	refused: DashRefusal | null;
 	/** The segments of the dash's run and the sewing the dictionary chose; empty where the dash was not a candidate. */
 	segments: string[];
@@ -115,6 +124,7 @@ export function dashJoins(units: readonly Token[], refused: ReadonlySet<number>,
 			before: prev === null ? null : units[prev].text,
 			after: next === null ? null : units[next].text,
 			join: false,
+			tie: false,
 			refused: null,
 			segments: [],
 			sewing: [],
@@ -167,7 +177,7 @@ export function dashJoins(units: readonly Token[], refused: ReadonlySet<number>,
 	for (const r of runs) {
 		if (r.dashes.length === 0) continue;
 		const segments = r.segments.map((s) => s.map((i) => lettersOf(units[i].text)).join(''));
-		const sewing = sewByDictionary(segments, isWord, DASH_MAX_JOIN);
+		const sewing = sewByDictionary(segments, isWord, DASH_MAX_JOIN, 'fewer');
 		// The sewing's pieces are the segments joined in order: dash k (between segment k and k + 1) joins where both are in one piece.
 		let at = 0;
 		const pieceOf: number[] = [];
@@ -184,7 +194,8 @@ export function dashJoins(units: readonly Token[], refused: ReadonlySet<number>,
 			const join = pieceOf[k] === pieceOf[k + 1];
 			if (join) joins.add(d);
 			else refusedHere = true;
-			if (entry) Object.assign(entry, { join, refused: join ? null : 'dictionary', segments, sewing });
+			const tie = join && wordKnown(segments[k], isWord) === true && wordKnown(segments[k + 1], isWord) === true;
+			if (entry) Object.assign(entry, { join, tie, refused: join ? null : 'dictionary', segments, sewing });
 		});
 		if (refusedHere) refusedRuns.push({ system: where.system, row: where.row, segments });
 	}
@@ -200,7 +211,7 @@ const round = (n: number): number => Math.round(n * 10) / 10;
 export function dashLines(entries: readonly DashEntry[], runs: readonly DashRun[]): string[] {
 	if (entries.length === 0) return [];
 	const q = (s: string | null) => (s === null ? '(edge)' : `«${s}»`);
-	const list = entries.map((e) => `s${e.system}r${e.row} ${q(e.before)} + ${q(e.after)}: ${e.join ? 'join' : `no join (${e.refused})`}${e.segments.length ? `, segments ${e.segments.join('|')}, sewing ${e.sewing.join('|')}` : ''}, gaps ${e.gapBefore ?? '-'}/${e.gapAfter ?? '-'} px, mid ${e.mid ?? '-'}`);
+	const list = entries.map((e) => `s${e.system}r${e.row} ${q(e.before)} + ${q(e.after)}: ${e.join ? (e.tie ? 'join (tie)' : 'join') : `no join (${e.refused})`}${e.segments.length ? `, segments ${e.segments.join('|')}, sewing ${e.sewing.join('|')}` : ''}, gaps ${e.gapBefore ?? '-'}/${e.gapAfter ?? '-'} px, mid ${e.mid ?? '-'}`);
 	const joined = entries.filter((e) => e.join).length;
 	const edge = entries.filter((e) => e.refused === 'edge').length;
 	const byDictionary = entries.filter((e) => e.refused === 'dictionary').length;

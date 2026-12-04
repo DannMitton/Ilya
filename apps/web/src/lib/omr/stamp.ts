@@ -50,8 +50,8 @@ export const OMR_MODEL = '465';
  * a chord tone takes no syllable, so the same page seats differently (a reading kept as `underlay@4` is read again once). `underlay@6`
  * reads nothing differently; it marks that the reader's files are served, so a scan kept while they were not (kept with no words, and
  * current under `underlay@5`) is read again once. RULED by Dann 2026-11-11 23:37. `underlay@7` is lane 105: a long dash between two
- * syllables joins the word where the print and the dictionary both witness it (`underlay-dash-join.ts`); a reading kept as `underlay@6`
- * is read again once.
+ * syllables joins the word where the print and the dictionary both witness it (`underlay-dash-join.ts`), a tie going to the joined word
+ * (DESK RULING 2026-12-04; `underlay@7` had not shipped, so it was kept); a reading kept as `underlay@6` is read again once.
  */
 export const UNDERLAY_READER = 'underlay@7';
 

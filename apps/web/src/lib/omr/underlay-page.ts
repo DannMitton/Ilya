@@ -413,7 +413,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			// that disagreement with the page's words is what keeps the seats still. `checked.refused[].index` indexes the units before
 			// the check, so the joins are mapped onto the kept units here.
 			const dashes = dashJoins(unchecked, new Set(checked.refused.map((x) => x.index)), seams.isWord, { system: s + 1, row: r + 1, band: { inkHeight: DEFAULT_INK_HEIGHT, pad: row.transform.pad } });
-			if (extTaken) for (const e of dashes.entries) Object.assign(e, { join: false, refused: 'extender' });
+			if (extTaken) for (const e of dashes.entries) Object.assign(e, { join: false, tie: false, refused: 'extender' });
 			stats.longDashes!.entries.push(...dashes.entries);
 			if (!extTaken) stats.longDashes!.runs.push(...dashes.refusedRuns);
 			const keptAt = new Map<number, number>();

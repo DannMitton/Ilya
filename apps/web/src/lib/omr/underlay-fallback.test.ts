@@ -43,3 +43,13 @@ describe('fallbackRow', () => {
 		expect(fallbackRow([['х'], U5, ['мир', 'ты', 'мир']], isWord)).toBe(1);
 	});
 });
+
+/* DESK RULING 2026-12-04: the long-dash join asks the sewing with `tie: 'fewer'`. The default, which `fallbackRow` uses, still keeps two
+   pieces that are both words apart. If the default changed, the fallback would join a row's words it reads whole. */
+describe('sewByDictionary, the tie', () => {
+	const words = (w: string) => ['пес', 'ня', 'песня'].includes(w);
+	it('keeps «пес» and «ня» apart by default, and joins them into «песня» with fewer pieces on a tie', () => {
+		expect(sewByDictionary(['пес', 'ня'], words)).toEqual(['пес', 'ня']);
+		expect(sewByDictionary(['пес', 'ня'], words, undefined, 'fewer')).toEqual(['песня']);
+	});
+});

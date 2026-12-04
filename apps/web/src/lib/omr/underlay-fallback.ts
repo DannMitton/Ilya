@@ -32,11 +32,15 @@ const letterCount = (word: string): number => [...word.replace(/[^\p{L}]/gu, '')
 
 /**
  * The row's words sewn by the dictionary: the sewing with the most known
- * letters; on a tie the one with more pieces, so a word the reader read whole
- * is never joined to its neighbour for nothing. `maxJoin` is `MAX_JOIN` here; the long-dash join passes its own
- * (`underlay-dash-join.ts`, `DASH_MAX_JOIN`).
+ * letters. On equal known letters, `tie` decides: `'more'` (the default, and
+ * what `fallbackRow` uses) takes the sewing with more pieces, so a word the
+ * reader read whole is never joined to its neighbour for nothing; `'fewer'`
+ * takes the one with fewer pieces, so a joined word that is in the dictionary
+ * wins even where every piece is a word too. The long-dash join passes
+ * `'fewer'` (`underlay-dash-join.ts`, DESK RULING 2026-12-04). `maxJoin` is
+ * `MAX_JOIN` by default; the long-dash join passes its own (`DASH_MAX_JOIN`).
  */
-export function sewByDictionary(words: readonly string[], isWord: (word: string) => boolean, maxJoin = MAX_JOIN): string[] {
+export function sewByDictionary(words: readonly string[], isWord: (word: string) => boolean, maxJoin = MAX_JOIN, tie: 'more' | 'fewer' = 'more'): string[] {
 	const n = words.length;
 	// best[i]: the best (known letters, pieces) for words[i..], and the length of the first piece that gives it.
 	const best: { known: number; pieces: number; take: number }[] = Array.from({ length: n + 1 }, () => ({ known: 0, pieces: 0, take: 0 }));
@@ -48,7 +52,7 @@ export function sewByDictionary(words: readonly string[], isWord: (word: string)
 			if (k >= 2 && here !== true) continue;
 			const known = (here === true ? letterCount(joined) : 0) + best[i + k].known;
 			const pieces = 1 + best[i + k].pieces;
-			if (known > chosen.known || (known === chosen.known && pieces > chosen.pieces)) chosen = { known, pieces, take: k };
+			if (known > chosen.known || (known === chosen.known && (tie === 'more' ? pieces > chosen.pieces : pieces < chosen.pieces))) chosen = { known, pieces, take: k };
 		}
 		best[i] = chosen;
 	}

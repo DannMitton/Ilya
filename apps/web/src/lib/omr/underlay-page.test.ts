@@ -480,6 +480,47 @@ describe('seatPage, a long dash between two syllables (lane 105)', () => {
 		expect(shape(page)).toEqual([[['у', 'begin', 0], ['дѣлъ', 'end', 1]]]);
 	});
 
+	/* DESK RULING 2026-12-04 (Fable's review of the tie-break): a tie goes to the joined word, so a run joins wherever its joined segments
+	   are a word, even where every segment is a word too. If these fail, «песня» reads «пес» «ня» again, and «тихая» reads «Ти» «хая». */
+	const tieCase = (pieces: string[], words: string[]) => {
+		const boxes: WordBox[] = [];
+		pieces.forEach((p, i) => {
+			if (i > 0) boxes.push(dash(100 * i + 30, 100 * i + 70));
+			boxes.push(box(p, 100 * i + 80, 100 * i + 120));
+		});
+		return read(boxes, pieces.map((_, i) => 100 * i + 100), dict(...words));
+	};
+
+	it('joins «пес», long dash, «ня» into «песня» though both pieces are words, and flags the tie', () => {
+		const page = tieCase(['пес', 'ня'], ['пес', 'ня', 'песня']);
+		expect(shape(page)).toEqual([[['пес', 'begin', 0], ['ня', 'end', 1]]]);
+		expect(page.stats.longDashes?.entries.map((e) => [e.join, e.tie])).toEqual([[true, true]]);
+	});
+
+	it('joins «Ти», «ха», «я» into «тихая», both dashes, and not «Ти» and «хая»', () => {
+		const page = tieCase(['Ти', 'ха', 'я'], ['ти', 'хая', 'тихая']);
+		expect(shape(page)).toEqual([[['Ти', 'begin', 0], ['ха', 'middle', 1], ['я', 'end', 2]]]);
+		expect(entries(page).map((e) => e[2])).toEqual([true, true]);
+	});
+
+	it('joins «не», long dash, «подвижный» into «неподвижный»', () => {
+		const page = tieCase(['не', 'подвижный'], ['не', 'подвижный', 'неподвижный']);
+		expect(shape(page)).toEqual([[['не', 'begin', 0], ['подвижный', 'end', 1]]]);
+	});
+
+	it('joins «надеж», long dash, «да» into «надежда»', () => {
+		const page = tieCase(['надеж', 'да'], ['надеж', 'да', 'надежда']);
+		expect(shape(page)).toEqual([[['надеж', 'begin', 0], ['да', 'end', 1]]]);
+	});
+
+	/* A COST PINNED ON PURPOSE (DESK RULING 2026-12-04): «по» + «том» joins into «потом» wherever the print sets a long dash between them,
+	   though both are words. The long dash is the witness; the singer's cure for a wrong join is a space in LYRICS (Dann 2026-12-04 18:15). */
+	it('joins «по», long dash, «том» into «потом», flagged as a tie: the ruling\'s known cost', () => {
+		const page = tieCase(['по', 'том'], ['по', 'том', 'потом']);
+		expect(shape(page)).toEqual([[['по', 'begin', 0], ['том', 'end', 1]]]);
+		expect(page.stats.longDashes?.entries.map((e) => [e.join, e.tie])).toEqual([[true, true]]);
+	});
+
 	it('stays the print\'s line, `_`, and joins nothing in a system that took the extender marks', () => {
 		const page = seatPage(layout(system(notes(100, 200, 300), [row(0)])), [[box('те', 80, 120), dash(130, 250), box('бя', 280, 320)]], dict('те', 'тебя'), { extenderArm: 'a' });
 		expect(page.stats.counted.perSystem[0].extender).toBe(true);

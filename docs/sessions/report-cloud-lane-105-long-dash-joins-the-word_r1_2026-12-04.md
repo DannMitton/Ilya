@@ -127,6 +127,71 @@ Each of those can move a seat, which is why the brief leaves them alone.
 - Whether `mid` tells a baseline line from a mid-height dash on any print.
 - NOT ESTABLISHED beats a complete invented answer.
 
+## r2: a tie goes to the joined word (DESK RULING 2026-12-04)
+
+The desk ruled on the finding above, after Fable's review (`review-fable-lane105-tie-break_r1_2026-12-04.md`, on the desk's tree; its text reached the lane through the coordinator). This is a second commit on top of `6c5afaa7`, on the same branch.
+
+**In plain words.** When the joined word and its pieces are all dictionary words, the long-dash join now chooses the joined word. On the Lamm scan, that fixes «тихая» (no more «хая»), and makes «песня», «неподвижный», and «надежда» whole. No seat moved, and the one-vowel-per-note results are identical to the base.
+
+### Item by item
+
+1. **`sewByDictionary` takes a fourth parameter, `tie: 'more' | 'fewer' = 'more'`** (`underlay-fallback.ts`). With `'fewer'`, on equal known letters the sewing with fewer pieces wins. The default and `fallbackRow`'s calls do not change. The doc comment states both.
+2. **`dashJoins` asks with `'fewer'`.** The header of `underlay-dash-join.ts` now says, tagged DESK RULING: a run joins wherever its joined segments are a word the dictionary holds, including where every segment is itself a word («пес» + «ня», and «по» + «том» too); the print's long dash is the witness and the dictionary only ratifies; and the singer's cure for a wrong join is a space in LYRICS (Dann, 2026-12-04 18:15).
+3. **`DashEntry` gains `tie`:** true where the dash joins and the segments on both sides of it are each a known word of two letters or more (`wordKnown`). `dashLines` prints `join (tie)` for those. The gaps and `mid` stay in the log; nothing reads them.
+4. **Tests, 6:** on `seatPage`, «пес|ня» gives «песня» with `tie` true; «Ти|ха|я» gives «тихая», both dashes joined; «не|подвижный» gives «неподвижный»; «надеж|да» gives «надежда»; «по|том» gives «потом» with `tie` true, a cost pinned on purpose, with a comment naming the ruling. On `sewByDictionary` alone (`underlay-fallback.test.ts`): the default still returns «пес», «ня», and `'fewer'` returns «песня».
+5. **Stamp:** `underlay@7` kept, as it has not shipped; its sentence now says a tie goes to the joined word.
+6. **The Lamm scan, read again** through the app as before, with the same one-reading comparison against the base's `underlay-page.ts` (the temporary instrumentation removed again before the gates and the commit).
+
+### The Lamm scan, r2
+
+- **Seats: identical to the base** on both pages (47 and 48 `(note, text)` seats).
+- **One vowel per note: identical to the base.** Page 1 the same two breaches (note 17 `no-syllable`, note 46 `many-vowels` «ющем»); page 2 none. `carried` identical (page 2, «по»). Per-system counts identical.
+- **Every changed word, against the base:**
+
+| Page | Base | r2 | Right? |
+|---|---|---|---|
+| 1 | «Ти» «ха» «я,» | «Тихая,» | Yes |
+| 1 | «пес» «ня» | «песня» | Yes |
+| 1 | «уны» «ла.» | «уныла.» | Yes |
+| 1 | «надеж» «да» | «надежда» | Yes |
+| 2 | «мгновени» «я;» | «мгновения;» | Yes |
+| 2 | «не» «подвижный» | «неподвижный» | Yes |
+| 2 | «Мно» «го» | «Много» | Yes |
+| 2 | «мо» «я,» | «моя,» | Yes |
+
+Eight joins, none wrong that I can see. The one remaining dictionary refusal, «но» + «ка», is right: the word is «одинокая», and in this reading «оди» and «я» are not linked to it by a long dash.
+
+The console's long-dash lines, r2, quoted in full:
+
+Page 1:
+
+```
+[omr] underlay: long dashes in the seated rows: 6, 5 joined, 0 at a row's edge; s1r1 «Ти» + «ха»: join (tie), segments Ти|ха|я, sewing Тихая, gaps -19.8/21.9 px, mid 0.75; s1r1 «ха» + «я,»: join, segments Ти|ха|я, sewing Тихая, gaps 25.4/40.4 px, mid 0.98; s1r1 «-» + «Ла»: no join (a), gaps 156/-104.2 px, mid 0.73; s3r1 «пес» + «ня»: join (tie), segments пес|ня, sewing песня, gaps -107.8/34.5 px, mid 0.81; s3r1 «ны» + «ла.»: join, segments уны|ла, sewing уныла, gaps -27.3/25.9 px, mid 0.81; s3r1 «деж» + «да»: join (tie), segments надеж|да, sewing надежда, gaps 64.7/18.7 px, mid 0.86
+[omr] underlay: long dashes refused by the dictionary alone: 0
+```
+
+Page 2:
+
+```
+[omr] underlay: long dashes in the seated rows: 7, 4 joined, 0 at a row's edge; s1r1 «;» + «Быст-»: no join (a), gaps 32/280.1 px, mid 0.27; s1r1 «ни» + «я;»: join, segments мгновени|я, sewing мгновения, gaps -91.6/15.2 px, mid 0.83; s1r1 «не» + «под»: join (tie), segments не|подвижный, sewing неподвижный, gaps 36.6/31.9 px, mid 0.7; s2r1 «Мно» + «го»: join, segments Мно|го, sewing Много, gaps -109.4/28.4 px, mid 0.8; s2r1 «.» + «ни»: no join (a), gaps 111.6/-96.3 px, mid 0.92; s3r1 «мо» + «я,»: join, segments мо|я, sewing моя, gaps 31.3/31.3 px, mid 0.66; s3r1 «но» + «ка»: no join (dictionary), segments но|ка, sewing но|ка, gaps 35.9/50 px, mid 0.63
+[omr] underlay: long dashes refused by the dictionary alone: 1; runs: s3r1 но|ка
+```
+
+Then: «95 syllables written on 2 of 2 pages, 2 units left unseated», as in r1.
+
+### Gates, r2
+
+| Gate | Base `f316a7d0` | r1 `6c5afaa7` | r2 |
+|---|---|---|---|
+| 4, `apps/web` vitest | 7148 passed, 5 skipped (7153), 382 files | 7164 passed, 5 skipped (7169), 383 files | 7170 passed, 5 skipped (7175), 383 files |
+| 5, `packages/score-parser` vitest | 913 passed, 5 skipped (918), 45 files | the same | the same |
+
+Gate 4 moves by +6 over r1, the six tests above. Type check: `svelte-check` 0 errors, 12 warnings in 5 files. Build: `pnpm build` exit 0. `pnpm ratchets` exits 0, no ceiling moved.
+
+### The open question, answered by the desk
+
+«надеж» counts as known through ё-restoration in `lookupStress` (`packages/phonology/src/engine.ts:736-755`; «надёж» is a key). That is the desk's reading, relayed; I did not reread those lines.
+
 ## Not done
 
 No pull request opened, `Shane` and `main` untouched, no `.bak` file created. The staged PDF under `apps/web/static/reader/` is gitignored and not committed.
