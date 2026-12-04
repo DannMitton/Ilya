@@ -72,7 +72,7 @@ Ordered so that the items which change what the Guide must teach come first.
 - `[ ]` A5. The far-off card for a vowel outside its zone. **UNBLOCKED 2026-12-03 10:5x: the measure is
   taken** (`../sessions/memo-sonnet-readings-against-zones_r1_2026-12-03.md`). **Zero of his eight sung
   readings trip**, on both the box test and the ellipse the chart draws, so the no-tolerance rule he ruled
-  2026-11-23 23:49 does not fire on his own voice and the 2.5 semitone fR2 half span is NOT the work.
+  2026-11-18 23:49 (corrected 2026-12-04 from "11-23"; `INBOX.md:902`) does not fire on his own voice and the 2.5 semitone fR2 half span is NOT the work.
   Closest call: sung [u] on fR2 at 2.35 semitones, 0.992 of the way to the edge. The two placeholder
   vowels sit outside on fR1 but are not sung, so nothing of theirs can trip. **The measure's one caveat
   is closed by the desk**: `profileStore.ts:101-107` and the chain at `CalibrationWizard.svelte:867`

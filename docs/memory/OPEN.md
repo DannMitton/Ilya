@@ -499,6 +499,25 @@ Step 2's candidate list is closed. The packet asks these four, in this order, an
 
 **DESK DEFAULT on the French, his to overrule:** the four questions are drafted and sent in English. If the packet goes to a francophone colleague, they take a French pass in his next weekly French sitting rather than holding the packet now. NOT ESTABLISHED: whether any reviewer on the list reads in French.
 
+**A FIFTH QUESTION, FOR THE ACOUSTICS REVIEWERS ONLY (Bozeman and Howell), RULED by Dann 2026-12-04 19:09** (*"Yres ot your question 5, bnith KEn and Ian can handle that complexity."*, transcribed as written; both sentences kept). It follows the four, in their packets only:
+
+5. Ilya reads each vowel's resonances from vocal fry. The singer first sings the vowel to set the shape of her vocal tract, then holds that shape and continues in fry. At what pitch should a treble voice set the vowel, so that Ilya captures the vowel itself rather than its adjustment to that pitch? And can a singer carry a shape from singing into fry without changing it?
+
+The question is addressed to colleagues, not to a singer, so the no-"hold" rule of 19:22 (`../house-style/interface-text.md` §4) does not reach it; the words stand as he ruled them (`INBOX.md:1108-1109`).
+
+### THE VOWEL CHART, RULED 2026-12-04 18:54 TO 19:39 (records in `INBOX.md:1103-1117`)
+
+1. **A, then B** (18:54, 18:55). A makes the chart honest and consistent: brief r2, `../sessions/brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, on lane 106. B replaces the nearest-staff pick with ovals placed from her own vowels, no staff chosen (19:09 *"yes, replace it"*); B waits on treble and tenor fry recordings, which Dann asks Ian Howell for.
+2. **No bass stands for every singer** (18:57, transcribed as written: *"we can't acssume bass values stand for every singer: that is laughably unwise."*). Source: Richard Miller, *Securing Baritone, Bass-Baritone, and Bass Voices* (2008), p. 3: "Most males are baritones. Tenors and basses are deviations from the norm." (photo 19:12, IMG_6790.HEIC). Binding on every chart and voice brief.
+3. **The capture cue asks for a comfortable low or middle note before the fry** (19:09), since the shape set at a high pitch is a modified vowel. Its strings are ruled in English in brief r2, item 6; French is the desk's draft, NOT RULED.
+4. **For A9 (INSIGHTS)** (19:09): a fo/fR1 collision is a feature of a treble and a hurdle for a bass; *"Both are correct."* The squircles that flag it for a bass must not flag the same event as trouble for a treble.
+5. **The ovals' form is credited to Vennard** (19:39): *Singing: The Mechanism and the Technic* (1967), p. 137; their values are not his. The sentence on Ilya's departure from his axes is owed to the GUIDE (`:3778`).
+   **The page, read by the desk 2026-12-04 14:4x Eastern from `~/Downloads/IMG_6619.HEIC` (Dann's photo; he named it):** Vennard 1967, p. 137, **Fig. 60, "Formants of English Vowels"**. F1 runs left to right (250, 500, 1000) and F2 bottom to top (500 to 4000), each on a keyboard scale. **The ovals are tilted eggs**, the front vowels leaning along a diagonal. The caption, in substance: the averages come from Denes and Pinson, Fairbanks, and Peterson and Barney; the egg-shaped overlapping areas are based on Peterson and Barney, showing the wide latitude of frequencies the ear accepts for a given vowel; shaded areas show the soprano's easy range, with an upper limit near C6. **Two facts for B:** (1) his areas come from mixed speakers (Peterson and Barney measured men, women, and children), not from one voice type; (2) the tilt is in his figure, so B's tilt question has a printed precedent. NOT RULED: whether `sheet.provenance` names "Fig. 60" beside "p. 137".
+
+### THE DISPLAY TIER, RULED by Dann 2026-12-04 18:35 (*"yes to a display tier of 40 and 48 only"*)
+
+Above the six-step Minor Third scale (11, 13, 16, 19, 23, 28; `../sessions/design-system-ilya_r1_2026-12-03.md:126`), two display sizes and no others: 48 px (the welcome sheet's name, `WelcomeSheet.svelte:315`) and 40 px (the reading paper's title, `ReadingPaper.svelte:298`). 34 is not added, since nothing uses it (`INBOX.md:1098-1100`).
+
 
 
 

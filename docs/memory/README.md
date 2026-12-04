@@ -54,9 +54,9 @@ Claude, I'm Dann.
 Read ~/Desktop/ilya-rewrite/docs/memory/README.md first and follow its read
 order. Do not read the whole folder.
 
-Your first call is device_request_folder_access for
-/Users/dannmitton/Desktop/ilya-rewrite and /Users/dannmitton/Downloads.
-Folder grants do not carry between sessions.
+You run in Code, in the project "ILya release prep", on my iMac, in
+/Users/dannmitton/Desktop/ilya-rewrite. ~/Downloads holds ilya-ship.sh and
+the scans; read it from the shell.
 
 Once the reads are done, emit the sequence-position block from CONTRACT.md §2.
 Nothing else happens before it. The block is invalid without a `looked:` line
@@ -84,7 +84,7 @@ summary, a snippet, a memory file, and a helper's word are not measurements.
 beside it does not reach me.
 ```
 
-If that prompt ever needs to grow, something has gone wrong in this folder instead. **Dann grew it himself on 2026-11-26 21:19**, with the three steps above, and that departure is his: *“I'd like you to update the standard opener with the follow-up instructions I gave you today about looking and reading.”* The rule they carry is homed in `CONTRACT.md` section 0.3; the opener repeats it because the folder did not make the desk do it. Its line on the repository state was changed by the desk at the close of 2026-10-20 at Dann's request of 12:32 (*"Can we change "Then ask me for the repository state in one line."? You can do this yourself without my invovlement, cant you?"*, transcribed as written). Its last line was changed by the desk at the close of 2026-10-05 under Dann's rule of 2026-10-04 22:27 (he says what he wants, the desk decides how), a DESK DEFAULT, his to overrule.
+If that prompt ever needs to grow, something has gone wrong in this folder instead. **Its third paragraph was changed by the desk 2026-12-04 at Dann's ruling (14:55 Eastern, transcribed as written: *"YEs, Code. Please produce the adjusted opener"*): the desk sits in Code, in the project "ILya release prep", and no longer asks for folder grants.** **Dann grew it himself on 2026-11-26 21:19**, with the three steps above, and that departure is his: *“I'd like you to update the standard opener with the follow-up instructions I gave you today about looking and reading.”* The rule they carry is homed in `CONTRACT.md` section 0.3; the opener repeats it because the folder did not make the desk do it. Its line on the repository state was changed by the desk at the close of 2026-10-20 at Dann's request of 12:32 (*"Can we change "Then ask me for the repository state in one line."? You can do this yourself without my invovlement, cant you?"*, transcribed as written). Its last line was changed by the desk at the close of 2026-10-05 under Dann's rule of 2026-10-04 22:27 (he says what he wants, the desk decides how), a DESK DEFAULT, his to overrule.
 
 ## Closing a session
 
