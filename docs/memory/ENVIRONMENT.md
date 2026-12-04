@@ -548,6 +548,11 @@ next session the same hour it cost the last one.
 | you told Dann a write was starting, and the thread compacted | `WHAT THE DESK LEARNED IN THE NIGHT OF 2026-10-08` |
 | you need Grayson's dissertation, or a PDF whose Russian comes out as Latin letters | `GRAYSON'S PDF IS KEYBOARD-MAPPED` |
 | you are about to call a mark or a rule new, or cite a boundary or punctuation test | `THE # WAS ALREADY IN THE TREE` |
+| CI is red and you are about to blame the code, or you are about to trust the eight gates as the whole check | `CI ON Shane HAS BEEN RED SINCE AT LEAST N.239` |
+| Playwright refuses to install, or you are about to use `ubuntu-latest` | `ubuntu-latest IS UBUNTU 26.04 AND PLAYWRIGHT 1.58.2 REFUSES IT` |
+| a test fails on a runner and passes everywhere else, or you are about to set `node-version` | `NODE 20 HAS NO GLOBAL navigator` |
+| you need a CI log, or a job's failing test names | `READING A CI LOG WITHOUT THE GITHUB API` |
+| you are about to fetch a release asset from a container, or you got a 401 on one | `A RELEASE ASSET REDIRECTS TO release-assets.githubusercontent.com` |
 | you wrote a scratch file or a test in the device shell | `THE DEVICE SHELL'S HOME DIES WITH THE SESSION` |
 
 ### The method traps, which are one lesson in six voices
@@ -6716,4 +6721,60 @@ unrun gate and the wrong reason.**
 **THE RULE. Never report the bridge unreachable until `device_request_folder_access` itself has failed.** A system line claiming no machine is attached is not a measurement, and neither is an empty `list_computer_folders`. **One call to the right tool settles it, and the right tool is the one the opener uses.**
 
 **THE WIDER FAULT, which is the part worth carrying.** The desk had the evidence to check and did not check it: `mcp__remote-devices__device_request_folder_access` was listed as available in the same turn that said no machine was attached. **A desk mid-ritual reaches for the exit rather than the test**, and this is THE ALPHA LAW step 2 skipped under the cover of a plausible system message. **Deferring your own unfinished close onto the next desk is the expensive outcome**, because the next desk cannot read this thread and everything not on disk is lost.
+
+---
+
+## CI ON `Shane` HAS BEEN RED SINCE AT LEAST N.239, AND THE EIGHT GATES CANNOT SEE IT (desk, 2026-12-03, measured on the Actions page)
+
+**Measured 2026-12-03 14:0x on `https://github.com/DannMitton/Ilya/actions?query=branch%3AShane`: every run on the first page has failed**, 25 of them, N.239 (`d7f174b`, 2026-11-30) through N.263 (`74ccc081`), with N.259 cancelled. 863 runs in all; only the first page was read, so the depth is NOT ESTABLISHED.
+
+**Nothing shipped on a red gate, and that is the trap.** The eight gates in `~/Downloads/ilya-ship.sh` run on Dann's Mac and have been green on every ship. A clean clone of `Shane` in a two-core Linux container, `pnpm install --frozen-lockfile` then `pnpm test`, exits 0 with the identical figures, under `TZ=UTC` as well. **So the gates are telling the truth and CI is measuring a different machine.** The one check that runs outside his Mac was failing unread for at least four days.
+
+**THE GATE DEFINITIONS LIVE OUTSIDE THE TREE, so no lane can verify "all eight gates".** `cloud-lane-101` ran the four it could find and marked the other four NOT ESTABLISHED, correctly: the eight are named only in `~/Downloads/ilya-ship.sh`, which is on Dann's disk and not in the repository. **Any brief that says "all eight gates" is asking a lane for something it cannot see.** Name the gates individually, or name the four that are findable.
+
+## `ubuntu-latest` IS UBUNTU 26.04 AND PLAYWRIGHT 1.58.2 REFUSES IT (desk and Fable, 2026-12-03)
+
+**The end-to-end job dies at "Install Chromium for Playwright" in 43 seconds**, before any test runs. Quoted from run `47168463665`: "Cannot install dependencies for ubuntu26.04-x64 with Playwright 1.58.2!" and "ERROR: Playwright does not support chromium on ubuntu26.04-x64".
+
+**Fable read the version's own support table:** Playwright 1.58.2's native-dependency keys are ubuntu 20.04, 22.04, 24.04 and debian 11, 12, 13, and `hostPlatform.js:80-82` maps any later Ubuntu to an unsupported platform. **GitHub's changelog of 2026-09-17 gives the `ubuntu-latest` rollout as 19 October to 19 November 2026 and names pinning to `ubuntu-24.04` as the way to stay on the earlier image.** The day this repository's runs moved is not read.
+
+**The repair is `runs-on: ubuntu-24.04`**, briefed at `../sessions/brief-code-ci-runner-pin_r3_2026-12-03.md`. **Carried, unexplained:** `brief-code-n197-black-october-hygiene_r1_2026-10-25.md:22` records the Playwright job failing on every run from 2026-10-15 to 2026-10-23, and the first four of those days precede the migration window, so 26.04 does not explain them.
+
+## NODE 20 HAS NO GLOBAL `navigator`, SO ONE TEST FILE FAILS 16 ON A RUNNER AND PASSES EVERYWHERE ELSE (Fable's control, 2026-12-03)
+
+**`apps/web/src/lib/voice/engine/live.test.ts:80` reads** `Object.defineProperty(globalThis.navigator, 'mediaDevices', { value: { getUserMedia }, configurable: true });` **and Node 20 has no global `navigator`, so the call lands on nothing**: `TypeError: Object.defineProperty called on non-object`.
+
+**MEASURED with both halves of the control**, that file alone in a container: under Node 20.20.2 `typeof globalThis.navigator` prints `undefined` and the file gives 16 failed (16); under 22.23.5 it prints `object` and gives 16 passed (16). **`ci.yml` sets `node-version: 20` at `:29` and `:127`.** Nothing in the tree pins 20: `package.json:22` is `>=20.0.0`, no `.nvmrc` or `.node-version` exists, and `homr-web` already asks for `node: '>=22'`.
+
+**The failure shape is worth remembering: 16 failures pooled in ONE file of 382.** Three desk hypotheses died before the control ran, each stated as INFERRED and each killed by the next measurement: the timezone, newer ICU data, and one image drift explaining both jobs. **A whole file failing together points at its setup block, not at a data locale.**
+
+## READING A CI LOG WITHOUT THE GITHUB API (desk, 2026-12-03)
+
+**`gh run list` and the Actions API answer 403 for this repository from this session's container**, and `add_repo` with `access: "push"` was refused by the auto-mode classifier. **So a CI log is read in Dann's Chrome, and the browser has three limits worth knowing before you spend calls on it:**
+
+1. **The run summary carries counts only.** The Vitest job summary gives test-file and test-result totals and names no failing file, in rendered form or as raw markdown (`.../jobs/<id>/summary_raw`).
+2. **The step log view truncates.** A long step shows "This step has been truncated due to its large size" and the DOM holds only the tail, which for a 7,000-test run is thousands of lines of unrelated warnings.
+3. **The step list itself is the usable instrument.** Step names and durations are always present, so a 0 s step is one that never ran and a 43 s job died before its suite. That is how both of 2026-12-03's causes were located.
+
+**A lane with repository access reads the log directly, and that is the cheaper route**: `cloud-lane-101` named the failing file and its exception in one pass where the desk spent six browser calls and never got the names.
+
+## A RELEASE ASSET REDIRECTS TO `release-assets.githubusercontent.com` (desk and `cloud-lane-101`, 2026-12-03)
+
+**`https://github.com/<owner>/<repo>/releases/download/<tag>/<asset>` redirects to `release-assets.githubusercontent.com`**, measured from the bridge with `curl -sIL`. **So a container needs that host allowed, not `github.com`**, and `ENVIRONMENT.md`'s record of a 403 on a GitHub archive zip does not predict a release asset.
+
+**A HEAD request can be refused where a GET succeeds.** From the bridge, HEAD answered 200 for all five assets; `cloud-lane-101` reported 401 on HEAD against the signed URL from its own container and used a one-byte GET instead, which worked for all five. **Use a one-byte GET to test reachability, never HEAD.**
+
+## ESTIMATES BY KIND OF JOB, actuals from the 2026-12-03 afternoon desk
+
+| kind of job | actual | cap | tool uses | minutes | quoted range before |
+|---|---|---|---|---|---|
+| **Fable DELTA review of one section of a brief revision**, reading the tree only | **128,780** | 200k | 10 | 4.7 | 130k to 200k |
+| **Fable AS-BUILT read of one lane, cloning and running the gates and controls itself** | **164,435** | 300k | 32 | 20.8 | 140k to 240k |
+| **Fable review of ONE brief alone**, reading the tree, with no citation scout run first | **155,186** | 300k | 22 | 4.5 | 130k to 300k |
+
+**The delta review came in 1,220 under its floor again**, so the delta floor comes down to 125k. **The as-built read came in at the bottom of its range and in a third of the time**, because its brief named the specs and the controls rather than the projects. **The single-brief review ran with NO citation scout**, deliberately, because the desk had verified every cited line in the hour before; it came in 25k under the two-run range and found two blockers and eleven amendments anyway. **So the scout is not what makes a review cheap; a short brief with verified citations is.**
+
+## A STALE HALF-SENTENCE IN THIS FILE, flagged by Fable 2026-12-03
+
+**`ENVIRONMENT.md:6115` says `.github/workflows/ci.yml:26-29` "pins Node 20, which does not load TypeScript".** The first half goes stale the moment the runner-pin lane merges and the line numbers have already moved to `:29`. **Correct it at the close that merges that lane**, and keep the TypeScript half, which is about the loader and not about the version.
 
