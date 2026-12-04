@@ -6122,7 +6122,7 @@ Svelte's default `cssHash` hashes the component's **file name**, taken relative 
 
 Learned 2026-11-22/23 (Fable, on batch 3's step 0).
 
-`apps/web/svelte.config.js:1-2` is plain JavaScript loaded by Node; `.github/workflows/ci.yml:26-29` pins Node 20, which does not load TypeScript. `vite.config.ts` is loaded by Vite, not by Node.
+`apps/web/svelte.config.js:1-2` is plain JavaScript loaded by Node; `.github/workflows/ci.yml` pins Node 22 since `b77cc368` (2026-12-04); this line was written when it pinned Node 20, which does not load TypeScript. `vite.config.ts` is loaded by Vite, not by Node.
 
 **So a value both files need lives in a third plain module** (batch 3 slice 1 creates `apps/web/build-id.js` for `buildId()`), imported by each. Copying the function into both is the failure this entry exists to prevent: two sites computing one value is exactly what the consistency work is removing.
 
@@ -6801,3 +6801,8 @@ unrun gate and the wrong reason.**
 **2026-12-03 22:00.** An `edit_version` call against the version from the previous edit's own result came back published, with a warning: the base version was not live because **the server had itself published a newer version to update the artifact's type**. No person made it and no writable file differed between the two.
 
 **So a version conflict on an artifact is not proof that Dann edited it.** Take the version from the newest result and carry on; do not re-read the whole artifact or ask him whether he changed something.
+
+## ESTIMATES BY KIND OF JOB, actuals from the 2026-12-04 early desk
+
+- Fable as-built read of a two-value CI lane, logs through `gh api`, no suite run: **135,929 tokens, 16 tool uses, 3.2 minutes**.
+- Fable as-built read of a UI lane with a scratch clone, build, and BOTH full Playwright projects: **241,918 tokens, 77 tool uses, 69 minutes**, cap 200k. The desk quoted up to 30 minutes and had not counted the desktop suite's hour. A brief that permits the full desktop suite is quoted at 60 to 110 minutes.
