@@ -166,3 +166,64 @@ Only `pacifier.pause`, "Stop. Hold that shape, silently.", tells the singer to h
 - With no type and nothing sung, the capture hint is only `capture.hint.first`; `noZones` appears once a vowel is selected that has no zone.
 - A personal voice with no type keeps its placeholder rows in the sheet's table but gets no sources note, since no ovals are drawn.
 - The DESK DEFAULT bar for a reading with no fR2 and no zone is 24 chart units wide, at the frame's centre.
+
+---
+
+## r2, 2026-12-05: delta 1, a sung lavender oval keeps the template's place
+
+Brief: `brief-code-vowel-chart-honest-areas_r2-delta-1_2026-12-04.md`, the copy attached to the lane, after Fable's `review-fable-lane-106-as-built_r1_2026-12-04.md`, finding 1. One more commit on `cloud-lane-106`, on top of `e3b99d22`. No pull request; Shane and main untouched.
+
+### In plain words
+
+Fable was right. Before five core vowels, once the singer recorded [a], [ʌ], [ɪ], or [ɨ], that vowel's lavender oval moved to follow her own vowels. The ruled sources note says the ovals follow the staff's values until she has recorded five core vowels. Now they do, sung or not. Her own dot for that vowel stays where she sang it, and may sit outside the oval; that is allowed, and the numbers are below.
+
+### The diff
+
+`apps/web/src/lib/voice/chart/zones.ts`, one condition and two comments:
+
+```ts
+// Rule 2: below five stable core vowels a lavender vowel's placeholder comes from the template's anchors, so its area does too,
+// sung or not (delta 1): the ratios follow her own values only once the voice is personal. A sung dot may sit outside this guide.
+const onPlaceholder = !personal && vowel in DERIVE_ANCHORS;
+```
+
+It was `!personal && !sungHere && vowel in DERIVE_ANCHORS`. The comment on the `else` branch now says "Round the template's value" in place of "Round the placeholder", since a sung lavender vowel has no placeholder dot. No string changed. The guard is untouched: it still centres its window on her sung anchors when it judges a take.
+
+### The test
+
+`zones.test.ts`, in the item 2 block: "a sung lavender vowel of a voice not yet personal keeps the template's oval: [a] and [ʌ] sung, as unsung (delta 1)". It uses Dann's eight readings (two stable core vowels, [a] and [ʌ] sung) for a declared bass, then for every declared type. For [a] and for [ʌ], the zone has `basis: 'placeholder'` and equals, field for field, the zone drawn from the same readings with that one vowel left out.
+
+- On `e3b99d22`: fails, "bass a: expected 'guard' to be 'placeholder'".
+- After: passes.
+
+### What the change does to sung lavender dots (delta step 3)
+
+**How it was measured.** The same six voices and eight declared types as item 2. Every set of zero to four core vowels sung, times every non-empty set of the four lavender vowels sung: 41,040 voices, none personal, 87,552 sung lavender dots. A dot is outside when its distance from its own oval's centre, by `chart/tap.ts`'s formula, is over 1. Script: `lane106-pictures/delta1-sung-lavender-measure.test.ts.txt` (it ran from `apps/web/src/lib/voice/chart/` and is not in the tree).
+
+| Case | Before (`e3b99d22`) | After |
+|---|---|---|
+| All 41,040 voices | 58,744 of 87,552 outside | 69,768 of 87,552 outside |
+| A declared bass sung with the bass's own values (scale 1) | 0 of 1,824 | 0 of 1,824 |
+| Dann's eight as a bass, [a] | 0.348 (inside) | 0.224 (inside) |
+| Dann's eight as a bass, [ʌ] | 0.755 (inside) | 0.724 (inside) |
+
+Most of the count is a voice sung on a staff that is not its own (a bass's values on a soprano's chart, or values scaled 15 to 35 percent), so it says more about the test voices than about singers. After, by vowel: [ɪ] 18,696, [ɨ] 17,328, [a] 15,960, and [ʌ] 17,784, each of 21,888. By type, each of 10,944: soprano 7,752; mezzo-soprano, contralto, countertenor, and tenor 9,120 each; baritone 8,208; bass-baritone and bass 8,664 each. Dann's eight on the other staves: [a] 1.779 and [ʌ] 2.271 as a soprano; 1.512 and 1.993 as a mezzo-soprano, contralto, countertenor, or tenor; 0.785 and 1.291 as a baritone. So on Dann's own staff both of his sung lavender dots sit inside the guide.
+
+The change moves the count up by 11,024, because before, a sung lavender oval was centred on her own anchors and so sat nearer her sung dot.
+
+### Pictures
+
+Case (c) retaken: English and French, desktop and phone, summary, sheet, and capture screen, and the print sheet for both languages. They replace the earlier (c) files in `docs/sessions/lane106-pictures/`; `counts.txt` updated. Both prints are still one page. Counts unchanged: 10 ovals, 2 placeholder dots, and 8 sung dots. I compared the old and new (c) English desktop sheet: only the [a] and [ʌ] ovals changed. They are now the lighter placeholder lavender and sit a little lower on the chart (higher fR1), with both of Dann's dots inside. I looked at that one picture closely; the desk looks at every picture before Dann sees one.
+
+### Gates
+
+| Gate | After r1 (`e3b99d22`) | After r2 |
+|---|---|---|
+| 4, `apps/web` vitest | 7,204 passed, 5 skipped (7,209), 383 files | 7,205 passed, 5 skipped (7,210), 383 files |
+| 5, `packages/score-parser` vitest | 913 passed, 5 skipped (918) | 913 passed, 5 skipped (918) |
+
+Gate 4 moves by +1, the new test. Type check: `svelte-check` 0 errors, 12 warnings in 5 files. Build: `pnpm build` in `apps/web` exit 0. `pnpm ratchets` OK, no ceiling moved.
+
+### A correction to r1
+
+Fable's finding 5 is right. The base fixture `zones-base-0b94e97f.fixture.json` holds zones only, not placeholders, and its test compares zones only. r1 says "7 types × 10 zones and their placeholders": that is wrong. That placeholder dots are unchanged for those types with nothing sung holds by reading (the placeholder code is the base's), but no test pins it.

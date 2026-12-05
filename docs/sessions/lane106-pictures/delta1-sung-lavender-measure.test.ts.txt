@@ -1,0 +1,48 @@
+import { it } from 'vitest';
+import { writeFileSync } from 'node:fs';
+import { VOWELS, type CalibratedFormant, type Vowel } from '$lib/voice/engine/types';
+import { buildChartModel, CHART_W, CHART_H } from '$lib/voice/chart/model';
+import { zoneEllipse } from '$lib/voice/chart/tap';
+import { isPersonal } from '$lib/voice/engine/sung';
+const f = (f1: number, f2: number): CalibratedFormant => ({ f1, f2, f2Quality: 'clear', confidence: 'high', reading: 'captured', source: 'measured-user' }) as CalibratedFormant;
+const prov = (f1: number, f2: number): CalibratedFormant => ({ f1, f2, f2Quality: 'clear', confidence: 'low', reading: 'provisional', source: 'measured-user' }) as CalibratedFormant;
+const BASS: Record<Vowel, CalibratedFormant> = { i: f(296, 1705), e: f(381, 1532), ɪ: f(393, 1600), ɨ: f(404, 1100), ɛ: f(577, 1311), a: f(711, 1113), ɑ: f(617, 1013), ʌ: f(616, 1167), o: f(489, 826), u: f(346, 804) };
+const DECLARED = ['soprano', 'mezzo-soprano', 'contralto', 'countertenor', 'tenor', 'baritone', 'bass-baritone', 'bass'];
+const CORE: Vowel[] = ['i', 'e', 'ɛ', 'ɑ', 'o', 'u'];
+const scaled = (k1: number, k2: number) => Object.fromEntries(VOWELS.map((v) => [v, { ...BASS[v], f1: BASS[v].f1 * k1, f2: BASS[v].f2! * k2 }])) as Record<Vowel, CalibratedFormant>;
+const VOICES: Array<[string, Record<Vowel, CalibratedFormant>]> = [['bass x0.85', scaled(0.85, 0.85)], ['bass x1', scaled(1, 1)], ['bass x1.15', scaled(1.15, 1.15)], ['bass x1.35', scaled(1.35, 1.35)], ['fR1 a fourth up', scaled(Math.pow(2, 5 / 12), 1)], ['fR2 a fourth up', scaled(1, Math.pow(2, 5 / 12))]];
+const DANN: Partial<Record<Vowel, CalibratedFormant>> = { i: prov(273, 1658), e: prov(365, 1622), ɛ: f(531, 1352), a: prov(681, 1080), ɑ: prov(586, 999), ʌ: prov(587, 1052), o: f(425, 744), u: prov(289, 702) };
+const DANN6: Partial<Record<Vowel, CalibratedFormant>> = { i: f(273, 1658), e: f(365, 1622), ɛ: f(531, 1352), a: f(681, 1080), ɑ: f(586, 999), ʌ: f(587, 1052), o: f(425, 744), u: f(289, 702) };
+const LAV: Vowel[] = ['ɪ', 'ɨ', 'a', 'ʌ'];
+function sungCheck(profile: Partial<Record<Vowel, CalibratedFormant>>, type: string) {
+	const m = buildChartModel(profile, type);
+	let out = 0, n = 0; const ds: Record<string, number> = {};
+	for (const s of m.sung) {
+		if (!LAV.includes(s.vowel) || s.f2 === undefined) continue;
+		const z = m.zones.find((q) => q.vowel === s.vowel); if (!z) continue;
+		const e = zoneEllipse(z, m.full, CHART_W, CHART_H);
+		const x = (CHART_W * (m.full.u0 - Math.log(s.f2))) / (m.full.u0 - m.full.u1);
+		const y = (CHART_H * (Math.log(s.f1) - m.full.v0)) / (m.full.v1 - m.full.v0);
+		const d = Math.sqrt(((x - e.cx) / e.rx) ** 2 + ((y - e.cy) / e.ry) ** 2);
+		ds[s.vowel] = Math.round(d * 1000) / 1000; n++; if (d > 1 + 1e-9) out++;
+	}
+	return { out, n, ds };
+}
+const subsets = <T,>(xs: T[], lo: number, hi: number) => { const r: T[][] = []; for (let m = 0; m < 1 << xs.length; m++) { const s = xs.filter((_, i) => m & (1 << i)); if (s.length >= lo && s.length <= hi) r.push(s); } return r; };
+it('measure sung lavender', () => {
+	let out = 0, n = 0, profiles = 0; const byType: Record<string, [number, number]> = {}; const byVowel: Record<string, [number, number]> = {}; const byVoice: Record<string, [number, number]> = {};
+	for (const type of (process.env.ONLY_TYPE ? [process.env.ONLY_TYPE] : DECLARED)) { byType[type] = [0, 0];
+		for (const [label, voice] of VOICES) { byVoice[label] ??= [0, 0];
+			for (const c of subsets(CORE, 0, 4)) for (const l of subsets(LAV, 1, 4)) {
+				const p = Object.fromEntries([...c, ...l].map((v) => [v, voice[v]])) as Partial<Record<Vowel, CalibratedFormant>>;
+				if (isPersonal(p)) continue; profiles++;
+				const m = buildChartModel(p, type);
+				for (const s of m.sung) {
+					if (!LAV.includes(s.vowel)) continue;
+				}
+				const r = sungCheck(p, type); out += r.out; n += r.n; byType[type][0] += r.out; byType[type][1] += r.n; byVoice[label][0] += r.out; byVoice[label][1] += r.n;
+				for (const [v, d] of Object.entries(r.ds)) { byVowel[v] ??= [0, 0]; byVowel[v][1]++; if (d > 1 + 1e-9) byVowel[v][0]++; }
+			} } }
+	const dann = Object.fromEntries(DECLARED.map((t) => [t, sungCheck(DANN, t).ds]));
+	writeFileSync(process.env.DUMP_OUT!, JSON.stringify({ out, n, profiles, byType, byVowel, byVoice, dann }, null, 1));
+});

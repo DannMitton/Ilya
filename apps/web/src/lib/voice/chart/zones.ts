@@ -109,8 +109,9 @@ export function computeZones(profile: Partial<Record<Vowel, CalibratedFormant>>,
 	const placeholders: PlaceholderDot[] = [];
 	for (const vowel of VOWELS) {
 		const sungHere = isSung(profile[vowel]);
-		// Rule 2: below five stable core vowels an unsung lavender vowel's dot comes from the template's anchors, so its area does too.
-		const onPlaceholder = !personal && !sungHere && vowel in DERIVE_ANCHORS;
+		// Rule 2: below five stable core vowels a lavender vowel's placeholder comes from the template's anchors, so its area does too,
+		// sung or not (delta 1): the ratios follow her own values only once the voice is personal. A sung dot may sit outside this guide.
+		const onPlaceholder = !personal && vowel in DERIVE_ANCHORS;
 		const w = onPlaceholder ? null : windowFor(vowel, voiceType, anchors);
 		if (union) {
 			// A personal voice with no type: no area (DESK DEFAULT; option B places areas from her own vowels).
@@ -127,7 +128,7 @@ export function computeZones(profile: Partial<Record<Vowel, CalibratedFormant>>,
 				voiceTypeBucket: w.voiceTypeBucket
 			});
 		} else {
-			// Round the placeholder. Not yet personal, `ground` and `now` agree for an unsung lavender vowel: both derive it from the template's anchors.
+			// Round the template's value. Not yet personal, `ground` and `now` agree for an unsung lavender vowel: both derive it from the template's anchors.
 			const m = applyMargins(ground.fR1[vowel], ground.fR1[vowel]);
 			zones.push({
 				vowel,

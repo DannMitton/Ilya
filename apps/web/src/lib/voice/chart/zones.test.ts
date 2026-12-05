@@ -324,6 +324,19 @@ describe('lane 106, item 2: every placeholder dot of a voice not yet personal li
 			expect(r.misses, type).toEqual([]);
 		}
 	});
+
+	it('a sung lavender vowel of a voice not yet personal keeps the template’s oval: [a] and [ʌ] sung, as unsung (delta 1)', () => {
+		expect(isPersonal(DANN)).toBe(false);
+		for (const type of ['bass', ...DECLARED]) {
+			const sung = byVowel(computeZones(DANN, type).zones);
+			for (const v of ['a', 'ʌ'] as const) {
+				const { [v]: _dropped, ...without } = DANN;
+				const unsung = byVowel(computeZones(without, type).zones);
+				expect(sung[v].basis, `${type} ${v}`).toBe('placeholder');
+				expect(sung[v], `${type} ${v}`).toEqual(unsung[v]);
+			}
+		}
+	});
 });
 
 describe('the sung dots', () => {

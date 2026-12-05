@@ -16,6 +16,14 @@ b-fr-desktop capture hint: Touchez une voyelle pour l’afficher. Touchez Commen
 b-fr-desktop zones 10, placeholders 10, sung 0, bars 0
 b-fr-phone capture hint: Touchez une voyelle pour l’afficher. Touchez Commencer pour la capter.
 b-fr-phone zones 10, placeholders 10, sung 0, bars 0
+d-en-desktop capture hint: Tap a vowel to focus on it. Tap Start to record it.
+d-en-desktop zones 10, placeholders 10, sung 0, bars 0
+d-en-phone capture hint: Tap a vowel to focus on it. Tap Start to record it.
+d-en-phone zones 10, placeholders 10, sung 0, bars 0
+d-fr-desktop capture hint: Touchez une voyelle pour l’afficher. Touchez Commencer pour la capter.
+d-fr-desktop zones 10, placeholders 10, sung 0, bars 0
+d-fr-phone capture hint: Touchez une voyelle pour l’afficher. Touchez Commencer pour la capter.
+d-fr-phone zones 10, placeholders 10, sung 0, bars 0
 c-en-desktop print pages: 1
 c-en-desktop capture hint: Ilya has placed [ɨ] from its bass values for now. Its placeholder moves as you record. 2 to go, in any order. Ilya keeps a placeholder for each until you record it.
 c-en-desktop zones 10, placeholders 2, sung 8, bars 0
@@ -26,11 +34,3 @@ c-fr-desktop capture hint: Ilya a placé [ɨ] d’après ses valeurs de basse, p
 c-fr-desktop zones 10, placeholders 2, sung 8, bars 0
 c-fr-phone capture hint: Ilya a placé [ɨ] d’après ses valeurs de basse, pour l’instant. Sa valeur par défaut évolue à mesure que vous captez vos voyelles. Il en reste 2, dans l’ordre de votre choix. Ilya garde une valeur par défaut pour chaque voyelle jusqu’à ce que vous la captiez.
 c-fr-phone zones 10, placeholders 2, sung 8, bars 0
-d-en-desktop capture hint: Tap a vowel to focus on it. Tap Start to record it.
-d-en-desktop zones 10, placeholders 10, sung 0, bars 0
-d-en-phone capture hint: Tap a vowel to focus on it. Tap Start to record it.
-d-en-phone zones 10, placeholders 10, sung 0, bars 0
-d-fr-desktop capture hint: Touchez une voyelle pour l’afficher. Touchez Commencer pour la capter.
-d-fr-desktop zones 10, placeholders 10, sung 0, bars 0
-d-fr-phone capture hint: Touchez une voyelle pour l’afficher. Touchez Commencer pour la capter.
-d-fr-phone zones 10, placeholders 10, sung 0, bars 0
