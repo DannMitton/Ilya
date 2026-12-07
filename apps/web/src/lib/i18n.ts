@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,374 keys.
+   This file holds 1,375 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -53,7 +53,7 @@
    lyrics.         3  lib/components/Drawer/IntakeViews.svelte (the receipt line and the tap note of the join of Poem to a scan's Lyrics)
    markup.         2  lib/melody/melody-pages.ts
    meta.          15  lib/components/Drawer/MetadataFields.svelte, lib/components/Paper/TitleHeader.svelte
-   notation.      16  lib/score/CorrectionSurface.svelte, lib/components/Drawer/bandState.ts, routes/+page.svelte
+   notation.      17  lib/score/CorrectionSurface.svelte, lib/score/ParensCell.svelte, lib/components/Drawer/bandState.ts, routes/+page.svelte
    notePicker.    10  lib/voice/NotePicker.svelte, lib/analysis/watchlist.ts
    octave.         5  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
    pacifier.      17  lib/voice/capture-ritual.svelte.ts
@@ -445,6 +445,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'notation.tool.flat':          { en: 'Flat',                        fr: 'Bémol' },
 	'notation.tool.sharp':         { en: 'Sharp',                       fr: 'Dièse' },
 	'notation.tool.natural':       { en: 'Natural',                     fr: 'Bécarre' },
+	// A7 (N.190 part 2): the bracket cell. FR ADOPTED from standard musical usage, as « Bécarre » was; awaiting Dann's eye.
+	'notation.tool.parens':        { en: 'Parentheses',                 fr: 'Parenthèses' },
 
 	// ── N.92 mobile slice 2: the loupe and the dock ──────────
 	// EVERY FRENCH WORD HERE AWAITS DANN'S EYE. The strings table in

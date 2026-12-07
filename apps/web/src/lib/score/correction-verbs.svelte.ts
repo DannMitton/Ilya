@@ -67,6 +67,7 @@ import type { HeldBar, Through } from './time-signature';
 import type { HeldKey, KeySpec } from './key-signature';
 import { markAllowed, markDrawn, SINGER_MARKS, writeMark, type SingerMark } from './singer-marks';
 import type { MarkCellsModel } from './MarkCells.svelte';
+import { drawnAt, pressParens } from './accidental-brackets';
 
 /** The clef in force, as `arrivalPitch` and `middleLine` read it. */
 type Clef = { sign: 'G' | 'F' | 'C'; octaveChange?: number };
@@ -175,7 +176,21 @@ export class CorrectionVerbs {
 		return {
 			marks: SINGER_MARKS.map((mark) => ({ mark, on: !at.inGap && !!ev && markDrawn(ev, mark, scan), enabled: !!ev && markAllowed(mark, at) })),
 			onmark: this.handleMark,
+			// A7: the bracket cell rides in this model, so the page passes nothing new. Engaged where the note draws a bracketed sign.
+			parens: { on: this.#parensAllowed && this.#drawnHere()?.now === 'parens', enabled: this.#parensAllowed, onpress: this.handleParens },
 		};
+	}
+
+	/** A7: the bracket cell acts on a full note: not in a gap, on a rest, or on a grace note (`markAllowed`'s tests). */
+	get #parensAllowed(): boolean {
+		return !this.#d.inGap() && !!this.selectedEvent && !this.selectedIsRest && !this.selectedIsGrace;
+	}
+
+	/** A7: what the taken note's accidental draws now, and with no bracket record (`accidental-brackets.ts`). */
+	#drawnHere(): ReturnType<typeof drawnAt> {
+		const id = this.#d.selectedEventId();
+		const graces = new Set((this.#d.graces?.() ?? []).map((g) => g.id));
+		return id ? drawnAt(this.#d.line(), graces, (m) => this.#d.keyOf(m)?.fifths ?? 0, id) : undefined;
 	}
 
 	get selectedEvent(): VocalLineEvent | undefined {
@@ -336,7 +351,8 @@ export class CorrectionVerbs {
 	/* The accidental verbs. Cumulative, capped at doubles, and the policy is
 	   NOT consulted: a spelling the singer chose by hand is the answer, and
 	   nothing re-spells it afterwards. */
-	handleAccidental = (kind: 'flat' | 'natural' | 'sharp'): void => {
+	handleAccidental = (kind: 'flat' | 'natural' | 'sharp' | 'parens'): void => {
+		if (kind === 'parens') return this.handleParens();
 		const ev = this.selectedEvent;
 		const p = ev && currentPitch(ev, this.#d.corrections());
 		if (!p) return;
@@ -349,6 +365,18 @@ export class CorrectionVerbs {
 		if (next === p) return;
 		this.#d.pushUndo({ kind: 'change', from: this.#d.label(p), to: this.#d.label(next) });
 		this.#correct({ pitch: next });
+	};
+
+	/** A7 (N.190 part 2): the bracket cell. Brackets the drawn sign, takes the brackets off, or adds a bracketed sign; never the pitch. */
+	handleParens = (): void => {
+		const ev = this.selectedEvent;
+		const drawn = this.#parensAllowed ? this.#drawnHere() : undefined;
+		const p = ev && currentPitch(ev, this.#d.corrections());
+		if (!ev || !drawn || !p) return;
+		const label = this.#d.label(p);
+		const on = drawn.now === 'parens';
+		this.#d.pushUndo({ kind: 'change', from: on ? `(${label})` : label, to: on ? label : `(${label})` });
+		this.#d.setCorrections(pressParens(this.#d.corrections(), ev.id, drawn));
 	};
 
 	handleBase = (base: (typeof DIGIT_BASE)[string]): void => {
