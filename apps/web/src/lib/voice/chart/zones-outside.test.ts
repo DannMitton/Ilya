@@ -36,8 +36,9 @@ describe('outsideOwnZone: the shape the chart draws', () => {
 	const at = (x: number, y: number): SungDot => ({ vowel: 'e', f1: Math.exp(mid + y * half), f2: Math.exp(Math.log(zone.f2Centre) - x * span) });
 
 	// THE EDGE, MEASURED (lane 107 report). A point constructed on the ellipse does not compute to exactly 1 in floating point: (0.6, 0.8) gives
-	// 1.0000000000000022; at fR2's centre the fR1 ceiling gives 0.9999999999999967 and the floor 1.0000000000000036. The desk ruled (2026-12-07) that the
-	// edge counts as inside, as the brief said, so the test allows `EDGE_TOLERANCE` (1e-9): all three are inside, as the bar test calls its own edges.
+	// 1.0000000000000022; at fR2's centre the fR1 ceiling gives 0.9999999999999967 and the floor 1.0000000000000036. DESK DEFAULT (2026-12-07): the
+	// edge counts as inside, as the brief said, so the test allows `EDGE_TOLERANCE` (1e-9), float error only, not a tolerance band (Dann's "no tolerance
+	// band" stands): all three are inside, as the bar test calls its own edges.
 	it('a point exactly on the ellipse is inside: the edge is read with a tolerance of 1e-9', () => {
 		expect(EDGE_TOLERANCE).toBe(1e-9);
 		const d2 = zoneDistanceSquared(at(0.6, 0.8), zone);
