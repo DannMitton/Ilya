@@ -1,0 +1,76 @@
+[
+ {
+  "state": "off",
+  "cells": [
+   {
+    "label": "Flat",
+    "svg": true,
+    "w": 6.844,
+    "h": 22,
+    "viewBox": "-1.5 -52.5 24 77",
+    "pressed": null
+   },
+   {
+    "label": "Natural",
+    "svg": true,
+    "w": 6.844,
+    "h": 22,
+    "viewBox": "-3.5 -39 24 77",
+    "pressed": null
+   },
+   {
+    "label": "Sharp",
+    "svg": true,
+    "w": 6.844,
+    "h": 22,
+    "viewBox": "0 -39 24 77",
+    "pressed": null
+   },
+   {
+    "label": "Parentheses",
+    "svg": true,
+    "w": 12.563,
+    "h": 22,
+    "viewBox": "0 -39 44 77",
+    "pressed": "false"
+   }
+  ]
+ },
+ {
+  "state": "engaged",
+  "cells": [
+   {
+    "label": "Flat",
+    "svg": true,
+    "w": 6.844,
+    "h": 22,
+    "viewBox": "-1.5 -52.5 24 77",
+    "pressed": null
+   },
+   {
+    "label": "Natural",
+    "svg": true,
+    "w": 6.844,
+    "h": 22,
+    "viewBox": "-3.5 -39 24 77",
+    "pressed": null
+   },
+   {
+    "label": "Sharp",
+    "svg": true,
+    "w": 6.844,
+    "h": 22,
+    "viewBox": "0 -39 24 77",
+    "pressed": null
+   },
+   {
+    "label": "Parentheses",
+    "svg": true,
+    "w": 12.563,
+    "h": 22,
+    "viewBox": "0 -39 44 77",
+    "pressed": "true"
+   }
+  ]
+ }
+]

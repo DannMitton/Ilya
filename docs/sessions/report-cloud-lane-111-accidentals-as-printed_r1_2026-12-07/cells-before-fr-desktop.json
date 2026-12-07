@@ -1,0 +1,39 @@
+[
+ {
+  "state": "off",
+  "cells": [
+   {
+    "label": "Bémol",
+    "svg": true,
+    "w": 6.844,
+    "h": 22,
+    "viewBox": "-1.5 -52.5 24 77",
+    "pressed": null
+   },
+   {
+    "label": "Bécarre",
+    "svg": true,
+    "w": 6.844,
+    "h": 22,
+    "viewBox": "-3.5 -39 24 77",
+    "pressed": null
+   },
+   {
+    "label": "Dièse",
+    "svg": true,
+    "w": 6.844,
+    "h": 22,
+    "viewBox": "0 -39 24 77",
+    "pressed": null
+   },
+   {
+    "label": "Silence",
+    "svg": false,
+    "w": 60.641,
+    "h": 44,
+    "viewBox": null,
+    "pressed": "false"
+   }
+  ]
+ }
+]
