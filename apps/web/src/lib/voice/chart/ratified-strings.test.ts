@@ -202,13 +202,13 @@ describe('the DRAFT block (lane 106): English ruled, French drafted', () => {
 
 /**
  * THE ZONE NOTE (lane 107; brief `brief-code-reading-outside-its-zone_r4_2026-12-06.md`, item 5, replaced by Dann's ruling). The English is RATIFIED by Dann
- * 2026-12-07 00:47 UTC ("Yes, your editied message is more helpful"), pinned character for character with U+2019 apostrophes; the French is the desk's DRAFT,
+ * 2026-12-07 00:47 UTC ("Yes, your editied message is more helpful"), pinned character for character with U+2019 apostrophes and U+2011 in "Re‑take" (lane 107 follow-up, so the word never breaks at its hyphen); the French is the desk's DRAFT,
  * NOT RULED. These keys are `calib.`, not `capture.` or `sheet.`, and each row holds both languages, so they are pinned in a block of their own rather than split
  * across RATIFIED and DRAFT above: the English assertions stand for the ratified block, the French for the draft one.
  */
 const ZONE_NOTE_EN_RATIFIED: Array<[string, string]> = [
-	['calib.summary.outsideZoneOne', '{vowels} came out outside the range Ilya expects for this vowel in your voice type. Most often the vowel’s shape shifted during the fry. Re-take it to check, or keep it as it stands: some voices do sit there.'],
-	['calib.summary.outsideZone', '{vowels} came out outside the ranges Ilya expects for these vowels in your voice type. Most often a vowel’s shape shifted during the fry. Re-take them to check, or keep them as they stand: some voices do sit there.'],
+	['calib.summary.outsideZoneOne', '{vowels} came out outside the range Ilya expects for this vowel in your voice type. Most often the vowel’s shape shifted during the fry. Re\u2011take it to check, or keep it as it stands: some voices do sit there.'],
+	['calib.summary.outsideZone', '{vowels} came out outside the ranges Ilya expects for these vowels in your voice type. Most often a vowel’s shape shifted during the fry. Re\u2011take them to check, or keep them as they stand: some voices do sit there.'],
 ];
 const ZONE_NOTE_FR_DRAFT: Array<[string, string]> = [
 	['calib.summary.outsideZoneOne', '{vowels} se situe hors de la plage qu’Ilya attend pour cette voyelle dans votre type de voix. Le plus souvent, la forme de la voyelle a changé pendant la friture. Reprenez-la pour vérifier, ou gardez-la telle quelle : certaines voix se situent bien là.'],
