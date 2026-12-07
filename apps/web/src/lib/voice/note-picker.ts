@@ -47,9 +47,10 @@ function diatonicNumber(p: Pitch): number {
  * bass clef; tenor and the treble voices (soprano, mezzo-soprano, contralto,
  * countertenor) take the treble clef; no type, "Not sure", or a type this build
  * does not know keeps the pitch rule. The bucket comes from `bucketFor`, the
- * one place a declared type is sorted (`engine/plausibility.ts`); only the
- * countertenor, which that sort leaves in `union` for the formant guard, is
- * named here, because the ruling calls it a treble voice.
+ * one place a declared type is sorted (`engine/plausibility.ts`). The
+ * countertenor is also named here, because the ruling calls it a treble voice;
+ * since lane 106 that sort routes it with mezzo and tenor too, so the two
+ * agree, and the named line stays as the ruling's own words.
  */
 export function clefForVoiceType(voiceType?: string): PickerClef | null {
 	if ((voiceType ?? '').trim().toLowerCase() === 'countertenor') return 'treble';

@@ -8,6 +8,7 @@
  * half-span in semitones, `ry` from its fR1 window), so the tap and the drawing cannot disagree.
  */
 import type { Vowel } from '../engine/types';
+import { VOWELS } from '../engine/types';
 import { project, type View } from './geometry';
 import type { PlaceholderDot, SungDot, Zone } from './zones';
 
@@ -39,10 +40,23 @@ export function zoneEllipse(zone: Zone, view: View, w: number, h: number): Ellip
 }
 
 /**
- * The vowel a tap at (`x`, `y`) focuses, or null. Every vowel's dot is a candidate: where a vowel has a sung reading its dot is that reading (a reading with
- * no fR2 is drawn as a bar across its own zone at its fR1, and its target is the bar's midpoint, the zone's centre x); otherwise its dot is its placeholder.
- * The nearest dot wins, and is answered only if it lies within `radius` (chart units; `tapped` in `VowelChart.svelte` derives it from `TAP_RADIUS_PX` and
- * `chartScale`). An exact tie goes to the earlier vowel in `zones` order.
+ * A sung reading with no fR2 has no place across the chart, so it is drawn as a bar at its fR1 (lane 106, item 1a). With a zone, the bar runs
+ * across the zone (`ChartLayers.svelte`); with no zone, it is a short bar of `NO_ZONE_BAR_UNITS` in the chart's own units, centred across the
+ * frame, never at fR2 = 1 Hz. JUDGEMENT, the lane's: short enough to read as a mark, not an area, and centred because nothing places it.
+ */
+export const NO_ZONE_BAR_UNITS = 24;
+
+/** The bar for a reading with no fR2: its ends and its midpoint across the frame `w` wide, from its zone's ellipse or, with none, the frame's centre. */
+export function barAcross(e: Ellipse | null | undefined, w: number): { x1: number; x2: number; mid: number } {
+	if (e) return { x1: e.cx - e.rx, x2: e.cx + e.rx, mid: e.cx };
+	return { x1: w / 2 - NO_ZONE_BAR_UNITS / 2, x2: w / 2 + NO_ZONE_BAR_UNITS / 2, mid: w / 2 };
+}
+
+/**
+ * The vowel a tap at (`x`, `y`) focuses, or null. Every vowel's dot is a candidate, zone or no zone (lane 106: a vowel may have none): where a vowel
+ * has a sung reading its dot is that reading (a reading with no fR2 is drawn as a bar at its fR1, and its target is the bar's midpoint, `barAcross`);
+ * otherwise its dot is its placeholder, if it has one. The nearest dot wins, and is answered only if it lies within `radius` (chart units; `tapped` in
+ * `VowelChart.svelte` derives it from `TAP_RADIUS_PX` and `chartScale`). An exact tie goes to the earlier vowel in Grayson's order (`VOWELS`).
  */
 export function vowelForTap(
 	x: number,
@@ -56,19 +70,19 @@ export function vowelForTap(
 	radius: number
 ): Vowel | null {
 	let best: { vowel: Vowel; d: number } | null = null;
-	for (const z of zones) {
-		const e = zoneEllipse(z, view, w, h);
-		const s = sung.find((d) => d.vowel === z.vowel);
-		const p = placeholders.find((d) => d.vowel === z.vowel);
+	for (const vowel of VOWELS) {
+		const z = zones.find((q) => q.vowel === vowel);
+		const s = sung.find((d) => d.vowel === vowel);
+		const p = placeholders.find((d) => d.vowel === vowel);
 		let dot: { x: number; y: number } | null = null;
 		if (s) {
 			const hasF2 = typeof s.f2 === 'number' && s.f2 > 0;
 			const q = project(view, w, h, s.f1, hasF2 ? s.f2! : 1);
-			dot = { x: hasF2 ? q.x : e.cx, y: q.y };
+			dot = { x: hasF2 ? q.x : barAcross(z ? zoneEllipse(z, view, w, h) : null, w).mid, y: q.y };
 		} else if (p) dot = project(view, w, h, p.f1, p.f2);
 		if (!dot) continue;
 		const d = Math.hypot(dot.x - x, dot.y - y);
-		if (best === null || d < best.d) best = { vowel: z.vowel, d };
+		if (best === null || d < best.d) best = { vowel, d };
 	}
 	return best !== null && best.d <= radius ? best.vowel : null;
 }

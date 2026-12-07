@@ -7,6 +7,10 @@ import { VOWELS, type CalibratedFormant, type Vowel } from '../engine/types';
 import { anchorF1sFor, checkPlausibility, windowFor } from '../engine/plausibility';
 import { resolveVowelValues } from '../engine/resolve-values';
 import { FR2_HALF_SPAN_SEMITONES, computeZones, sungDots, type Zone } from './zones';
+import { isPersonal } from '../engine/sung';
+import { buildChartModel, CHART_W, CHART_H } from './model';
+import { zoneEllipse } from './tap';
+import BASE_ZONES from './zones-base-0b94e97f.fixture.json';
 
 const f = (f1: number, f2: number): CalibratedFormant => ({ f1, f2, f2Quality: 'clear', confidence: 'high', reading: 'captured', source: 'measured-user' }) as CalibratedFormant;
 const BASS: Record<Vowel, CalibratedFormant> = {
@@ -40,15 +44,17 @@ describe('the zone set', () => {
 	});
 });
 
-describe('the zone’s fR1 window equals the guard’s', () => {
-	// Every vowel, every bucket, no type; with nothing sung and with the five anchors sung.
+describe('every area with basis guard is the guard’s window (lane 106, item 4; rewritten)', () => {
+	// Every vowel, every bucket, no type; with nothing sung, two core vowels sung (not yet personal), and the five anchors sung (personal).
 	for (const type of TYPES) {
-		for (const profile of [{}, sung('i', 'e', 'ɛ', 'ɑ', 'u'), BASS]) {
+		for (const profile of [{}, sung('i', 'ɑ'), sung('i', 'e', 'ɛ', 'ɑ', 'u'), BASS]) {
 			it(`${type ?? 'no type'}, ${Object.keys(profile).length} sung`, () => {
 				const anchors = anchorF1sFor(profile);
 				for (const z of computeZones(profile, type).zones) {
 					const w = windowFor(z.vowel, type, anchors);
-					if (w) {
+					if (z.basis === 'guard') {
+						expect(w).not.toBeNull();
+						if (!w) continue;
 						expect(z.basis).toBe('guard');
 						expect(z.f1Low).toBe(w.low);
 						expect(z.f1High).toBe(w.high);
@@ -58,10 +64,11 @@ describe('the zone’s fR1 window equals the guard’s', () => {
 						expect(checkPlausibility(z.f1Low * 0.9998, z.vowel, type, anchors).plausibility).toBe('implausible');
 						expect(checkPlausibility(z.f1High * 1.0002, z.vowel, type, anchors).plausibility).toBe('implausible');
 					} else {
-						// No guard window: a personal vowel with no sung anchor, drawn on its placeholder, and never called the guard's.
+						// Round its placeholder: a lavender vowel, unsung, of a voice not yet personal (item 2), or one with no guard window (no anchor sung).
 						expect(PERSONAL).toContain(z.vowel);
 						expect(z.basis).toBe('placeholder');
-						expect(checkPlausibility(500, z.vowel, type, anchors).plausibility).toBe('unchecked');
+						expect(!isPersonal(profile) || w === null).toBe(true);
+						if (w === null) expect(checkPlausibility(500, z.vowel, type, anchors).plausibility).toBe('unchecked');
 					}
 				}
 			});
@@ -74,11 +81,14 @@ describe('the zone’s fR1 window equals the guard’s', () => {
 		expect(z.f1High).toBeCloseTo(370.0, 0);
 	});
 
-	it('uses the union bands with no type, so [e] and [o] share one window', () => {
-		const z = byVowel(computeZones({}, undefined).zones);
-		expect(z.e.f1Low).toBe(z.o.f1Low);
-		expect(z.e.f1High).toBe(z.o.f1High);
-		expect(z.e.voiceTypeBucket).toBe('union');
+	it('draws no area on the union bands with no type (lane 106, item 1), while the guard still uses them, so its [e] and [o] share one window', () => {
+		expect(computeZones({}, undefined).zones).toEqual([]);
+		const we = windowFor('e', undefined, {})!;
+		const wo = windowFor('o', undefined, {})!;
+		expect(we.low).toBe(wo.low);
+		expect(we.high).toBe(wo.high);
+		expect(we.voiceTypeBucket).toBe('union');
+		expect(checkPlausibility(1063, 'i', undefined, {}).plausibility).toBe('implausible'); // the guard still runs
 		const b = byVowel(computeZones({}, 'bass').zones);
 		expect(b.e.f1Low).toBe(b.o.f1Low); // the bass bands for [e] and [o] are in fact the same
 		const s = byVowel(computeZones({}, 'soprano').zones);
@@ -143,18 +153,24 @@ describe('zones stay, placeholders move', () => {
 });
 
 describe('the personal vowels', () => {
-	it('draw on their placeholder with the same margins until an anchor is sung, then take the guard’s window', () => {
+	it('draw round their placeholder until the voice is personal, an anchor sung or not (lane 106, item 2; rewritten), then take the guard’s window', () => {
 		const before = byVowel(computeZones({}, 'bass').zones)['ɨ'];
 		expect(before.basis).toBe('placeholder');
-		const after = byVowel(computeZones(sung('i'), 'bass').zones)['ɨ'];
-		expect(after.basis).toBe('guard');
-		const w = windowFor('ɨ', 'bass', { i: 296 })!;
-		expect([after.f1Low, after.f1High]).toEqual([w.low, w.high]);
-		// [ɨ] needs [i]; [ɪ] needs [e]; [a] and [ʌ] need [ɑ].
-		expect(byVowel(computeZones(sung('i'), 'bass').zones)['ɪ'].basis).toBe('placeholder');
-		expect(byVowel(computeZones(sung('e'), 'bass').zones)['ɪ'].basis).toBe('guard');
-		expect(byVowel(computeZones(sung('ɑ'), 'bass').zones)['a'].basis).toBe('guard');
-		expect(byVowel(computeZones(sung('ɑ'), 'bass').zones)['ʌ'].basis).toBe('guard');
+		// Not yet personal: [i] sung, and [ɨ]'s area stays round its placeholder, as its dot does.
+		const one = byVowel(computeZones(sung('i'), 'bass').zones);
+		expect(one['ɨ'].basis).toBe('placeholder');
+		expect([one['ɨ'].f1Low, one['ɨ'].f1High]).toEqual([before.f1Low, before.f1High]);
+		for (const [anchor, vs] of [['i', ['ɨ', 'ɪ']], ['e', ['ɪ']], ['ɑ', ['a', 'ʌ']]] as Array<[Vowel, Vowel[]]>) {
+			for (const v of vs) expect(byVowel(computeZones(sung(anchor), 'bass').zones)[v].basis, `${anchor} ${v}`).toBe('placeholder');
+		}
+		// Personal (five core vowels sung): the guard's window on her own anchors. [ɨ] needs [i]; [ɪ] needs [e]; [a] and [ʌ] need [ɑ].
+		const five = byVowel(computeZones(sung('i', 'e', 'ɛ', 'ɑ', 'u'), 'bass').zones);
+		const anchors = anchorF1sFor(sung('i', 'e', 'ɛ', 'ɑ', 'u'));
+		for (const v of ['ɨ', 'ɪ', 'a', 'ʌ'] as Vowel[]) {
+			expect(five[v].basis, v).toBe('guard');
+			const w = windowFor(v, 'bass', anchors)!;
+			expect([five[v].f1Low, five[v].f1High]).toEqual([w.low, w.high]);
+		}
 	});
 
 	it('the placeholder-basis window is the placeholder with the guard’s margins, both sides of its value', () => {
@@ -169,7 +185,8 @@ describe('a personal zone stays put when its own vowel is sung (Step 6a)', () =>
 	it('the fR2 centre is the same before and after [ɨ], [ɪ], [a], or [ʌ] is sung four semitones off, in every voice type', () => {
 		const off = (v: Vowel) => ({ ...BASS[v], f1: BASS[v].f1 * Math.pow(2, 4 / 12), f2: BASS[v].f2! * Math.pow(2, 4 / 12) });
 		const anchors = sung('i', 'e', 'ɑ', 'ɛ', 'u');
-		for (const type of [undefined, 'soprano', 'tenor', 'baritone', 'bass', 'contralto']) {
+		// Lane 106: no type is left out; a personal voice with no type draws no area (DESK DEFAULT).
+		for (const type of ['soprano', 'tenor', 'baritone', 'bass', 'contralto']) {
 			const before = byVowel(computeZones(anchors, type).zones);
 			for (const v of ['ɨ', 'ɪ', 'a', 'ʌ'] as Vowel[]) {
 				const after = byVowel(computeZones({ ...anchors, [v]: off(v) }, type).zones);
@@ -180,15 +197,143 @@ describe('a personal zone stays put when its own vowel is sung (Step 6a)', () =>
 	});
 });
 
-describe('the chart shows a placeholder for every voice (the one computation this changes)', () => {
-	it('for contralto, countertenor, bass-baritone, not sure, and no type, with nothing sung', () => {
-		for (const type of ['contralto', 'countertenor', 'bass-baritone', 'not-sure', undefined]) {
+describe('the chart shows a placeholder for every declared type, and none from the average (lane 106; rewritten)', () => {
+	it('for contralto, countertenor, and bass-baritone, ten zones and ten placeholders with nothing sung; for not sure, no type, and an unknown id, none', () => {
+		for (const type of ['contralto', 'countertenor', 'bass-baritone']) {
 			const { zones, placeholders } = computeZones({}, type);
 			expect(zones).toHaveLength(10);
 			expect(placeholders, String(type)).toHaveLength(10);
 			for (const p of placeholders) {
 				expect(p.f1).toBeGreaterThan(0);
 				expect(p.f2).toBeGreaterThan(0);
+			}
+		}
+		for (const type of ['not-sure', undefined, 'castrato']) expect(computeZones({}, type), String(type)).toEqual({ zones: [], placeholders: [] });
+	});
+});
+
+describe('lane 106, item 1: no union areas, no average dots', () => {
+	for (const type of ['not-sure', undefined, 'castrato']) {
+		it(`${type ?? 'no type'}: no zones and no placeholders, with nothing sung and with four core vowels sung; the sung dots are there`, () => {
+			for (const profile of [{}, sung('i', 'e', 'ɛ', 'u')]) {
+				const m = buildChartModel(profile, type);
+				expect(m.zones).toEqual([]);
+				expect(m.placeholders).toEqual([]);
+				expect(m.sung.map((d) => d.vowel)).toEqual(Object.keys(profile).sort((a, b) => VOWELS.indexOf(a as Vowel) - VOWELS.indexOf(b as Vowel)));
+			}
+		});
+	}
+
+	it('a personal voice with no type draws no zones (DESK DEFAULT), and keeps its placeholders, scaled from her own tract', () => {
+		const profile = sung('i', 'e', 'ɛ', 'ɑ', 'u');
+		expect(isPersonal(profile)).toBe(true);
+		for (const type of ['not-sure', undefined]) {
+			const { zones, placeholders } = computeZones(profile, type);
+			expect(zones).toEqual([]);
+			expect(placeholders.map((p) => p.vowel)).toEqual(VOWELS.filter((v) => !(v in profile)));
+			const r = resolveVowelValues(profile, type, { placeholders: 'always' });
+			for (const p of placeholders) expect([p.f1, p.f2]).toEqual([r.fR1[p.vowel], r.fR2[p.vowel]]);
+		}
+	});
+
+	it('every declared type except countertenor, with nothing sung, draws its zones exactly as on the base (0b94e97f), compared numerically', () => {
+		const base = BASE_ZONES as unknown as Record<string, Zone[]>;
+		expect(Object.keys(base).sort()).toEqual(['baritone', 'bass', 'bass-baritone', 'contralto', 'mezzo-soprano', 'soprano', 'tenor']);
+		for (const [type, zones] of Object.entries(base)) {
+			const now = computeZones({}, type).zones;
+			expect(now.map((z) => z.vowel), type).toEqual([...VOWELS]);
+			for (const z of zones) {
+				const n = byVowel(now)[z.vowel];
+				for (const k of ['f1Low', 'f1High', 'f2Centre', 'f2HalfSpanSemitones'] as const) expect(n[k], `${type} ${z.vowel} ${k}`).toBe(z[k]);
+				expect([n.basis, n.voiceTypeBucket], `${type} ${z.vowel}`).toEqual([z.basis, z.voiceTypeBucket]);
+			}
+		}
+	});
+});
+
+describe('lane 106, item 3: the countertenor follows its placeholder staff', () => {
+	it('its zones equal a tenor’s, with nothing sung, with two core vowels sung, and with five', () => {
+		for (const profile of [{}, sung('i', 'ɑ'), sung('i', 'e', 'ɛ', 'ɑ', 'u')]) expect(computeZones(profile, 'countertenor')).toEqual(computeZones(profile, 'tenor'));
+		expect(computeZones({}, 'countertenor').zones.every((z) => z.voiceTypeBucket === 'tenor-mezzo')).toBe(true);
+	});
+});
+
+/**
+ * LANE 106, ITEM 2: A PLACEHOLDER DOT OF A VOICE NOT YET PERSONAL IS NEVER OUTSIDE ITS OWN AREA, by `tap.ts`'s ellipse (`zoneEllipse`, the shape
+ * `ChartLayers.svelte` draws), in the capture chart's frame and full view. Every declared Tier 1 type; six test voices (the bass of this file,
+ * scaled by 0.85, 1, 1.15, and 1.35, and two voices off every staff: the bass with its fR1 a fourth higher and its fR2 unchanged, and the
+ * reverse); every set of zero to four core vowels (57 sets); and Dann's eight readings of 2026-12-03 (`memo-sonnet-readings-against-zones_r1`,
+ * coreCount 2). The count of dots checked is pinned so the instrument cannot pass by checking nothing.
+ */
+describe('lane 106, item 2: every placeholder dot of a voice not yet personal lies inside its own area', () => {
+	const DECLARED = ['soprano', 'mezzo-soprano', 'contralto', 'countertenor', 'tenor', 'baritone', 'bass-baritone', 'bass'];
+	const CORE: Vowel[] = ['i', 'e', 'ɛ', 'ɑ', 'o', 'u'];
+	const scaled = (k1: number, k2: number) =>
+		Object.fromEntries(VOWELS.map((v) => [v, { ...BASS[v], f1: BASS[v].f1 * k1, f2: BASS[v].f2! * k2 }])) as Record<Vowel, CalibratedFormant>;
+	const VOICES = [scaled(0.85, 0.85), scaled(1, 1), scaled(1.15, 1.15), scaled(1.35, 1.35), scaled(Math.pow(2, 5 / 12), 1), scaled(1, Math.pow(2, 5 / 12))];
+	const subsets = (n: number): Vowel[][] => {
+		const out: Vowel[][] = [];
+		for (let m = 0; m < 1 << CORE.length; m++) {
+			const s = CORE.filter((_, i) => m & (1 << i));
+			if (s.length <= n) out.push(s);
+		}
+		return out;
+	};
+	const prov = (f1: number, f2: number): CalibratedFormant => ({ f1, f2, f2Quality: 'clear', confidence: 'low', reading: 'provisional', source: 'measured-user' }) as CalibratedFormant;
+	const DANN: Partial<Record<Vowel, CalibratedFormant>> = {
+		i: prov(273, 1658), e: prov(365, 1622), ɛ: f(531, 1352), a: prov(681, 1080), ɑ: prov(586, 999), ʌ: prov(587, 1052), o: f(425, 744), u: prov(289, 702)
+	};
+	const outside = (profile: Partial<Record<Vowel, CalibratedFormant>>, type: string) => {
+		const m = buildChartModel(profile, type);
+		const zones = byVowel(m.zones);
+		const misses: string[] = [];
+		for (const p of m.placeholders) {
+			const e = zoneEllipse(zones[p.vowel], m.full, CHART_W, CHART_H);
+			const x = (CHART_W * (m.full.u0 - Math.log(p.f2))) / (m.full.u0 - m.full.u1);
+			const y = (CHART_H * (Math.log(p.f1) - m.full.v0)) / (m.full.v1 - m.full.v0);
+			const d = ((x - e.cx) / e.rx) ** 2 + ((y - e.cy) / e.ry) ** 2;
+			if (!(d <= 1 + 1e-9)) misses.push(`${type} ${p.vowel} ${d.toFixed(3)}`);
+		}
+		return { misses, checked: m.placeholders.length };
+	};
+
+	it('nothing sung, one to four core vowels sung, six voices, every declared type: none outside', () => {
+		let checked = 0;
+		const misses: string[] = [];
+		for (const type of DECLARED) {
+			for (const voice of VOICES) {
+				for (const set of subsets(4)) {
+					const profile = Object.fromEntries(set.map((v) => [v, voice[v]])) as Partial<Record<Vowel, CalibratedFormant>>;
+					expect(isPersonal(profile)).toBe(false);
+					const r = outside(profile, type);
+					checked += r.checked;
+					misses.push(...r.misses);
+				}
+			}
+		}
+		expect(misses).toEqual([]);
+		// 8 types, 6 voices, 57 sets; a set of n core vowels leaves 10 - n placeholders: 57 sets hold 1*10 + 6*9 + 15*8 + 20*7 + 15*6 = 414 dots.
+		expect(checked).toBe(8 * 6 * 414);
+	});
+
+	it('Dann’s eight readings (coreCount 2): [ɪ] and [ɨ] inside their own areas, in every declared type', () => {
+		expect(isPersonal(DANN)).toBe(false);
+		for (const type of DECLARED) {
+			const r = outside(DANN, type);
+			expect(r.checked).toBe(2);
+			expect(r.misses, type).toEqual([]);
+		}
+	});
+
+	it('a sung lavender vowel of a voice not yet personal keeps the template’s oval: [a] and [ʌ] sung, as unsung (delta 1)', () => {
+		expect(isPersonal(DANN)).toBe(false);
+		for (const type of ['bass', ...DECLARED]) {
+			const sung = byVowel(computeZones(DANN, type).zones);
+			for (const v of ['a', 'ʌ'] as const) {
+				const { [v]: _dropped, ...without } = DANN;
+				const unsung = byVowel(computeZones(without, type).zones);
+				expect(sung[v].basis, `${type} ${v}`).toBe('placeholder');
+				expect(sung[v], `${type} ${v}`).toEqual(unsung[v]);
 			}
 		}
 	});

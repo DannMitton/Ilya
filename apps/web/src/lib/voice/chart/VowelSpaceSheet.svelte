@@ -53,7 +53,10 @@
 	let chartWidth = $state(0);
 	const labelSize = $derived(forPrint ? 12 : labelSizeFor(W, chartWidth));
 	const model = $derived(buildChartModel(profile, voiceType));
-	// Ten rows, always: a recorded vowel's reading, or the placeholder the chart draws for one not recorded (N.203 lane 60, Step 5).
+	// A row for each recorded vowel's reading and for each placeholder the chart draws (N.203 lane 60, Step 5): ten for a declared type. Where no
+	// placeholder is drawn (lane 106, item 1b: the union bands), the table lists the recorded vowels only, so nothing says a placeholder exists.
+	const hasZones = $derived(model.zones.length > 0);
+	const hasPlaceholders = $derived(model.placeholders.length > 0);
 	const rows = $derived(summaryRows(profile, model.placeholders, language));
 	const allTen = $derived(model.allTen);
 	const hz = $derived(t('calib.common.hz', language));
@@ -140,25 +143,38 @@
 			<svg viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><circle cx="12" cy="8" r="6" class="swatch-dot" /></svg>
 			<span>{tv('sheet.legend.sung', language)}</span>
 		</li>
-		<li>
-			<svg viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><circle cx="12" cy="8" r="5.5" class="swatch-ghost" /></svg>
-			<span>{tv('sheet.legend.placeholder', language)}</span>
-		</li>
-		<li>
-			<svg viewBox="0 0 24 16" width="24" height="16" aria-hidden="true">
-				<ellipse cx="8" cy="8" rx="7" ry="5" style="fill: {zoneColour('i')}; fill-opacity: 0.4; mix-blend-mode: multiply" />
-				<ellipse cx="14" cy="8" rx="7" ry="5" style="fill: {zoneColour('e')}; fill-opacity: 0.4; mix-blend-mode: multiply" />
-				<ellipse cx="17" cy="8" rx="6" ry="4.5" style="fill: {zoneColour('ɨ')}; fill-opacity: 0.4; mix-blend-mode: multiply" />
-			</svg>
-			<span>{tv('sheet.legend.zones', language)}</span>
-		</li>
+		{#if hasPlaceholders}
+			<li>
+				<svg viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><circle cx="12" cy="8" r="5.5" class="swatch-ghost" /></svg>
+				<span>{tv('sheet.legend.placeholder', language)}</span>
+			</li>
+		{/if}
+		{#if hasZones}
+			<li>
+				<svg viewBox="0 0 24 16" width="24" height="16" aria-hidden="true">
+					<ellipse cx="8" cy="8" rx="7" ry="5" style="fill: {zoneColour('i')}; fill-opacity: 0.4; mix-blend-mode: multiply" />
+					<ellipse cx="14" cy="8" rx="7" ry="5" style="fill: {zoneColour('e')}; fill-opacity: 0.4; mix-blend-mode: multiply" />
+					<ellipse cx="17" cy="8" rx="6" ry="4.5" style="fill: {zoneColour('ɨ')}; fill-opacity: 0.4; mix-blend-mode: multiply" />
+				</svg>
+				<span>{tv('sheet.legend.zones', language)}</span>
+			</li>
+		{:else}
+			<!-- Lane 106, item 1b: no ovals are drawn, so the legend says what the chart shows and how to bring the ovals in. No swatch: there is nothing to match it to. -->
+			<li class="no-zones" data-legend="noZones">
+				<span class="swatch-space" aria-hidden="true"></span>
+				<span>{tv('sheet.legend.noZones', language)}</span>
+			</li>
+		{/if}
 		<li>
 			<svg viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><path d="M2 12 L8 3 L20 6 L14 14 Z" class="swatch-hull" class:dashed={!allTen} /></svg>
 			<span>{tv('sheet.legend.hull', language)}</span>
 		</li>
 	</ul>
 
-	<p class="provenance"><Italics text={sheetProvenance(voiceType, language)} /></p>
+	{#if hasZones}
+		<!-- Where the ovals come from; with no ovals drawn (lane 106) there is nothing to source. -->
+		<p class="provenance"><Italics text={sheetProvenance(voiceType, language)} /></p>
+	{/if}
 </section>
 
 <style>
@@ -261,6 +277,11 @@
 	.legend svg {
 		flex: none;
 		margin-top: 0.1rem;
+	}
+	/* The noZones entry has no swatch; this keeps its words in line with the entries that do (lane 106). */
+	.swatch-space {
+		flex: none;
+		width: 24px;
 	}
 	.swatch-dot {
 		fill: var(--lavender-jewel);

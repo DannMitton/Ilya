@@ -189,10 +189,10 @@ describe('8. {type} fills with the Tier 1 name, so the French gender holds', () 
 describe('9. a bass who chose octavist', () => {
 	it('reads "a bass voice" in the VOICE pane, "the bass staff" on the sheet, and "from its bass values" in the capture hint', () => {
 		expect(pane('bass', 'en')).toContain('for a bass voice');
-		expect(sheetProvenance('bass', 'en')).toContain('scaled to the bass staff');
+		expect(sheetProvenance('bass', 'en')).toContain('scaled by Ilya to the bass staff'); // lane 106: the ruled English of 2026-12-04 19:39
 		expect(hint('bass', 'en')).toContain('from its bass values');
 		expect(pane('bass', 'fr')).toContain('voix type de basse');
-		expect(sheetProvenance('bass', 'fr')).toContain('ajusté à la portée de basse');
+		expect(sheetProvenance('bass', 'fr')).toContain('ajustées par Ilya à la portée de basse'); // lane 106: the desk's French draft, not ruled
 		expect(hint('bass', 'fr')).toContain('d’après ses valeurs de basse');
 		// The three labels take the Tier 1 id alone: a Tier 2 label cannot reach them.
 		expect(borrowedStaffLabel('bass', 'en')).toBe('bass');
@@ -207,16 +207,20 @@ describe('10. the sheet’s door', () => {
 	});
 });
 
-describe('11. an undeclared voice draws the undeclared forms', () => {
+describe('11. an undeclared voice draws no ovals and says so (lane 106; was: the undeclared forms)', () => {
 	for (const language of LANGS) {
-		it(`${language}: "Not sure", no type, and an unknown id each draw sheet.provenance.undeclared and capture.hint.placed.untyped`, () => {
+		it(`${language}: "Not sure", no type, and an unknown id draw no zone, so the capture hint is capture.hint.noZones and the sheet prints no sources note; a declared type keeps capture.hint.placed.typed`, async () => {
+			const { buildChartModel } = await import('$lib/voice/chart/model');
+			const zonedFor = (id: string | undefined) => new Set(buildChartModel({ i: f(296, 1705) }, id).zones.map((z) => z.vowel));
 			for (const id of ['not-sure', undefined, '', 'castrato']) {
+				expect(zonedFor(id).size, String(id)).toBe(0);
+				expect(hintsFor({ active: false, confirmingClear: false, selected: 'ɑ', sung: new Set<Vowel>(['i']), voiceType: id, zoned: zonedFor(id) }).map((h) => h.key), String(id)).toEqual(['capture.hint.noZones']);
+				// The function still answers with the undeclared form; the sheet no longer prints it where no oval is drawn (VowelSpaceSheet.test.ts).
 				expect(sheetProvenance(id, language), String(id)).toBe(t('sheet.provenance.undeclared', language));
-				expect(hintsFor({ active: false, confirmingClear: false, selected: 'ɑ', sung: new Set<Vowel>(['i']), voiceType: id })[0].key, String(id)).toBe('capture.hint.placed.untyped');
 			}
 			for (const id of [...THREE, ...FIVE_PUBLISHED]) {
 				expect(sheetProvenance(id, language), id).not.toBe(t('sheet.provenance.undeclared', language));
-				expect(hintsFor({ active: false, confirmingClear: false, selected: 'ɑ', sung: new Set<Vowel>(['i']), voiceType: id })[0].key, id).toBe('capture.hint.placed.typed');
+				expect(hintsFor({ active: false, confirmingClear: false, selected: 'ɑ', sung: new Set<Vowel>(['i']), voiceType: id, zoned: zonedFor(id) })[0].key, id).toBe('capture.hint.placed.typed');
 			}
 		});
 	}
@@ -241,8 +245,12 @@ describe('13. one page read whole for a contralto, a countertenor, and a bass-ba
 				const naming = ['MELODY subtitle (4.1)', 'INSIGHTS lede (4.2)', 'vowel chart caption (4.3)', 'VOICE pane (4.6)', 'borrowing line (4.7)', 'sheet sources note (4.10)', 'capture hint (4.10)'];
 				for (const key of naming) {
 					let text = s[key].toLowerCase();
-					// The sheet's note names the zones' sources (Bozeman, "for baritones") before it names the staff; only its placeholder clause says whose values these are.
-					if (key === 'sheet sources note (4.10)') text = text.slice(text.search(/placeholder values|valeurs par défaut/));
+					// The sheet's note names the ovals' sources (Bozeman, "for baritones", and Mitton's one bass) before it names the staff; only its clause on the staff
+					// says whose values these are (lane 106: the ruled English of 2026-12-04 19:39 and the desk's French draft), so the test reads that clause alone.
+					if (key === 'sheet sources note (4.10)') {
+						const from = text.search(/scaled by ilya to the|ajustées par ilya à la portée/);
+						text = text.slice(from, text.indexOf('.', from) + 1);
+					}
 					expect(text, `${id} ${key}`).toContain(staff);
 					// Strip the staff's own words, then no other staff or voice type may appear beside it, except the declared type inside the borrowing line.
 					// The borrowing line is stripped of the declared type first, since "bass-baritone" contains "bass".
@@ -270,7 +278,8 @@ describe('14. every string the lane writes or edits: U+2019 apostrophes, U+00A0 
 	it('no straight apostrophe in either language, and every French colon is preceded by U+00A0', () => {
 		for (const key of KEYS) {
 			for (const language of LANGS) expect(t(key, language), `${key} ${language}`).not.toContain("'");
-			const fr = t(key, 'fr');
+			// Lane 106: an English title in italics keeps its own colon (*Singing: The Mechanism and the Technic*, in the sources note), so it is set aside first.
+			const fr = t(key, 'fr').replace(/\*[^*]*\*/g, (m) => m.replace(/:/g, ''));
 			for (const m of fr.matchAll(/:/g)) expect(fr[m.index! - 1], `${key}: colon at ${m.index}`).toBe('\u00a0');
 		}
 	});

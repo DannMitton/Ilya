@@ -37,7 +37,7 @@ describe('voice type slice A: bucketFor routes every Tier 1 id', () => {
 		['baritone', 'baritone'],
 		['bass-baritone', 'bass'],
 		['bass', 'bass'],
-		['countertenor', 'union'],
+		['countertenor', 'tenor-mezzo'], // lane 106, item 3: the staff `standInBucket` names
 		['not-sure', 'union']
 	])('%s routes to %s', (id, bucket) => {
 		expect(bucketFor(id)).toBe(bucket);

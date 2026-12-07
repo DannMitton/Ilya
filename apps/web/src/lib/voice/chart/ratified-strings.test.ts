@@ -21,14 +21,10 @@ const RATIFIED: Array<[string, string, string]> = [
 	['sheet.col.fr2', 'Hz and note', 'Hz et note'],
 	['sheet.legend.sung', 'A vowel you recorded, measured in vocal fry.', 'Une voyelle que vous avez captée, mesurée en friture vocale.'],
 	['sheet.legend.placeholder', 'A placeholder: where Ilya expects a vowel you have not recorded yet.', 'Une valeur par défaut : là où Ilya attend une voyelle que vous n’avez pas encore captée.'],
-	['sheet.legend.zones', 'Each coloured area reflects the neighbourhood where Ilya expects a vowel to resonate in a voice like yours. The lavender areas mark [ɪ], [ɨ], [a], and [ʌ]: Ilya can work out these four from your samples of the other six, or you can choose to sample them directly. Overlap between areas (where the colours blend) is normal.', 'Chaque zone colorée reflète le voisinage où Ilya s’attend à ce qu’une voyelle résonne dans une voix comme la vôtre. Les zones lavande marquent [ɪ], [ɨ], [a] et [ʌ]\u00a0: Ilya peut déduire ces quatre-là de vos échantillons des six autres, ou vous pouvez choisir de les chanter directement. Le chevauchement entre les zones (là où les couleurs se fondent) est normal.'],
 	['sheet.legend.hull', 'The outline surrounds your recorded vowels. It is dashed until all ten are recorded.', 'Le contour entoure vos voyelles captées. Il reste en pointillé jusqu’à ce que les dix soient captées.'],
 	['sheet.axis.front', 'tongue forward', 'langue avancée'],
 	['sheet.axis.back', 'tongue back', 'langue reculée'],
 	['sheet.axis.open', 'mouth more open', 'bouche plus ouverte'],
-	// QUEUE row 167: `sheet.provenance` RATIFIED by Dann 2026-11-19 12:01 (last clause names the staff, `{borrowed}`); `sheet.provenance.undeclared` is the DESK DEFAULT assembled from his ratified Guide wording "the middle of its five staves", not separately ratified.
-	['sheet.provenance', 'Zones along the first resonance: Bozeman, *Kinesthetic Voice Pedagogy*, 2nd ed. (2021), Figs. 8 to 10; for baritones, Bozeman, “Levels of Acoustic Registration” (kenbozeman.com). The second resonance’s range: Bozeman, *Practical Vocal Acoustics*, 2nd ed. (2025), p. 35. Placeholder values: the centre of each zone for the first resonance, and Mitton (2020), Table 5.3, scaled to the {borrowed} staff, for the second. Each zone’s width along the second resonance is Ilya’s own estimate.', 'Zones le long de la première résonance : Bozeman, *Kinesthetic Voice Pedagogy*, 2e éd. (2021), fig. 8 à 10; pour les barytons, Bozeman, “Levels of Acoustic Registration” (kenbozeman.com). Étendue de la deuxième résonance : Bozeman, *Practical Vocal Acoustics*, 2e éd. (2025), p. 35. Valeurs par défaut : le centre de chaque zone pour la première résonance, et Mitton (2020), tableau 5.3, ajusté à la portée de {borrowed}, pour la deuxième. La largeur de chaque zone le long de la deuxième résonance est une estimation d’Ilya.'],
-	['sheet.provenance.undeclared', 'Zones along the first resonance: Bozeman, *Kinesthetic Voice Pedagogy*, 2nd ed. (2021), Figs. 8 to 10; for baritones, Bozeman, “Levels of Acoustic Registration” (kenbozeman.com). The second resonance’s range: Bozeman, *Practical Vocal Acoustics*, 2nd ed. (2025), p. 35. Placeholder values: the centre of each zone for the first resonance, and Mitton (2020), Table 5.3, scaled to the middle of Ilya’s five staves, for the second. Each zone’s width along the second resonance is Ilya’s own estimate.', 'Zones le long de la première résonance : Bozeman, *Kinesthetic Voice Pedagogy*, 2e éd. (2021), fig. 8 à 10; pour les barytons, Bozeman, “Levels of Acoustic Registration” (kenbozeman.com). Étendue de la deuxième résonance : Bozeman, *Practical Vocal Acoustics*, 2e éd. (2025), p. 35. Valeurs par défaut : le centre de chaque zone pour la première résonance, et Mitton (2020), tableau 5.3, ajusté au milieu des cinq portées d’Ilya, pour la deuxième. La largeur de chaque zone le long de la deuxième résonance est une estimation d’Ilya.'],
 	['capture.title', 'Your resonances', 'Vos résonances'],
 	['capture.count', '{n} of 10', '{n} sur 10'],
 	['capture.explain', 'Each dot is one of your vowels: the higher your tongue, the higher the dot; the further forward, the nearer the front edge.', 'Chaque point est l’une de vos voyelles : plus votre langue est haute, plus le point est haut; plus elle est avancée, plus il s’approche du bord avant.'],
@@ -45,7 +41,6 @@ const RATIFIED: Array<[string, string, string]> = [
 	['capture.part.shape', 'Shape', 'Forme'],
 	['capture.part.fry', 'Fry', 'Friture'],
 	['capture.cue.breathe', 'Breathe.', 'Respirez.'],
-	['capture.firstTime', 'Start gives you a breath, then {v}. Sing it first as you usually do, to coordinate the shape of your vocal tract. Then stop, but keep that shape, and begin again, this time in vocal fry. Ilya measures the fry.', 'Commencer vous laisse le temps d’une respiration, puis vient {v}. Chantez-la d’abord comme d’habitude, pour coordonner la forme de votre conduit vocal. Puis arrêtez, mais gardez cette forme, et recommencez, cette fois en friture vocale. Ilya mesure la friture.'],
 	['capture.finish.useRecorded', 'Use what I’ve recorded', 'Utiliser ce que j’ai capté'],
 	['capture.finish.useRecorded.caption', 'If you wish, you can stop here: Ilya fills the other {m} from what you have recorded so far.', 'Si vous le souhaitez, vous pouvez vous arrêter ici\u00a0: Ilya complète les {m} autres à partir de ce que vous avez capté jusqu’ici.'],
 	['capture.finish.useRecorded.captionLast', 'If you wish, you can stop here: Ilya fills the last one from what you have recorded so far.', 'Si vous le souhaitez, vous pouvez vous arrêter ici\u00a0: Ilya complète la dernière à partir de ce que vous avez capté jusqu’ici.'],
@@ -69,10 +64,8 @@ const RATIFIED: Array<[string, string, string]> = [
 	['capture.hint.first', 'Tap a vowel to focus on it. Tap Start to record it.', 'Touchez une voyelle pour l’afficher. Touchez Commencer pour la capter.'],
 	['capture.hint.active', 'Stop ends this take and sets it aside.', 'Arrêter met fin à cette prise et la met de côté.'],
 	['capture.hint.retake', 'A re-take replaces {v} only if the new reading is as clear.', 'Une reprise ne remplace {v} que si la nouvelle lecture est aussi nette.'],
-	// QUEUE row 167, RATIFIED by Dann 2026-11-19 12:01.
+	// QUEUE row 167, RATIFIED by Dann 2026-11-19 12:01. (`capture.hint.placed.untyped` moved to the DRAFT block below, lane 106.)
 	['capture.hint.placed.typed', 'Ilya has placed {v} from its {borrowed} values for now. Its placeholder moves as you record.', 'Ilya a placé {v} d’après ses valeurs de {borrowed}, pour l’instant. Sa valeur par défaut évolue à mesure que vous captez vos voyelles.'],
-	['capture.hint.placed.untyped', 'Ilya has placed {v} from typical voices for now. Its placeholder moves as you record.', 'Ilya a placé {v} d’après des voix typiques, pour l’instant. Sa valeur par défaut évolue à mesure que vous captez vos voyelles.'],
-	['capture.hint.toGo', '{count} to go, in any order. Ilya keeps a placeholder for each until you record it.', 'Il en reste {count}, dans l’ordre de votre choix. Ilya garde une valeur par défaut pour chaque voyelle jusqu’à ce que vous la captiez.'],
 	['capture.hint.finished', 'Tap any vowel to focus on it. Re-take records it again.', 'Touchez une voyelle pour l’afficher. Reprendre la capte de nouveau.'],
 	['capture.hint.confirmClear', 'Tap Clear all to clear every reading for this voice.', 'Touchez Tout effacer pour effacer toutes les lectures de cette voix.'],
 	['capture.uncertain', '{v} is noted, though this take was less clear. A re-take can replace it.', '{v} est noté, même si cette prise était moins nette. Une reprise peut le remplacer.'],
@@ -89,18 +82,45 @@ const RATIFIED: Array<[string, string, string]> = [
 	['capture.credit.noPlate', 'Drawing: Dann Mitton. Bolla has no plate for this vowel.', 'Dessin\u00a0: Dann Mitton. Bolla ne donne pas de planche pour cette voyelle.'],
 ];
 
+/**
+ * THE DRAFT BLOCK (lane 106; brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6). No draft sits in `RATIFIED`. Every key the brief names
+ * that this file pinned as ratified moved here, with the new keys and the cue lines the brief changes. The English of the first seven is RULED by Dann
+ * 2026-12-04 (19:23 to 19:39, the brief quotes each); their French is the desk's DRAFT, NOT RULED, until his French sitting, used here verbatim. The
+ * last three keep the text they had: `sheet.provenance.undeclared` and `capture.hint.placed.untyped` are retired where no zone is drawn and still read
+ * only for `mezzo` and `mezzo soprano` (ids `bucketFor` routes but `borrowedStaffLabel` does not name); `capture.hint.toGo` is ratified text
+ * (2026-11-13 11:52), moved because the brief lists its pin, and no longer shown where the vowel in the selection has no zone.
+ */
+const DRAFT: Array<[string, string, string]> = [
+	['sheet.legend.zones', 'Coloured ovals are guides, not measurements of your voice. They come from published values and from Ilya’s estimates. The lavender ovals mark [ɪ], [ɨ], [a], and [ʌ], which Ilya places in relation to the other six. Overlap between ovals is normal.', 'Les ovales colorés sont des repères, et non des mesures de votre voix. Ils proviennent de valeurs publiées et d’estimations d’Ilya. Les ovales lavande marquent [ɪ], [ɨ], [a] et [ʌ], qu’Ilya place par rapport aux six autres. Le chevauchement des ovales est normal.'],
+	['sheet.legend.noZones', 'The chart shows the vowels you have recorded. Choose a voice type to bring in the coloured ovals.', 'Le graphique montre les voyelles que vous avez captées. Choisissez un type de voix pour faire apparaître les ovales colorés.'],
+	['capture.hint.noZones', 'Your vowels appear as you record them. Coloured ovals appear when you choose a voice type.', 'Vos voyelles apparaissent à mesure que vous les captez. Les ovales colorés apparaissent quand vous choisissez un type de voix.'],
+	['sheet.provenance', 'The ovals follow the form of Vennard’s vowel chart (*Singing: The Mechanism and the Technic*, 1967, p. 137); their values do not come from it. The ovals’ height, along the first resonance: Bozeman’s approximate bands (*Kinesthetic Voice Pedagogy*, 2nd ed., 2021, Figs. 8 to 10; for baritones, “Levels of Acoustic Registration”), widened by Ilya by 3 semitones below and 2 above. Their place along the second resonance: Mitton (2020), Table 5.3, one bass’s values, scaled by Ilya to the {borrowed} staff. Their width: Ilya’s own estimate. The lavender ovals: ratios Ilya fitted to the same bass’s values, applied to the staff’s values until you have recorded five core vowels, and to your own after that.', 'Les ovales suivent la forme du graphique vocalique de Vennard (*Singing: The Mechanism and the Technic*, 1967, p. 137); leurs valeurs n’en proviennent pas. Leur hauteur, le long de la première résonance\u00a0: les bandes approximatives de Bozeman (*Kinesthetic Voice Pedagogy*, 2e éd., 2021, fig. 8 à 10; pour les barytons, “Levels of Acoustic Registration”), élargies par Ilya de 3 demi-tons vers le bas et de 2 vers le haut. Leur place le long de la deuxième résonance\u00a0: Mitton (2020), tableau 5.3, les valeurs d’une seule basse, ajustées par Ilya à la portée de {borrowed}. Leur largeur\u00a0: une estimation d’Ilya. Les ovales lavande\u00a0: des rapports qu’Ilya a ajustés aux valeurs de cette même basse, appliqués aux valeurs de la portée jusqu’à ce que vous ayez capté cinq voyelles de base, puis aux vôtres.'],
+	['pacifier.singFirst', 'Sing {v} as you usually do, comfortably on a low or middle note.', 'Chantez {v} comme d’habitude, confortablement, sur une note grave ou médiane.'],
+	['capture.firstTime', 'Start gives you a breath, then sing {v} as you usually do, comfortably on a low or middle note, to coordinate the shape of your vocal tract. Then stop singing, but maintain that shape without sound. Now begin again: this time phonate through that vowel shape using easy vocal fry. Ilya measures the fry to find your resonances.', 'Commencer vous laisse le temps d’une respiration; chantez ensuite {v} comme d’habitude, confortablement, sur une note grave ou médiane, pour coordonner la forme de votre conduit vocal. Puis arrêtez de chanter, mais maintenez cette forme sans son. Recommencez alors\u00a0: cette fois, faites passer le son par cette forme vocalique, en friture vocale aisée. Ilya mesure la friture pour trouver vos résonances.'],
+	['calib.welcome.fryAnswer', 'A low, creaky voice register, easy to sustain and gentle on the voice. Ilya reads your resonances from it.', 'Un registre vocal grave et grésillant, facile à soutenir et doux pour la voix. Ilya y lit vos résonances.'],
+	['sheet.provenance.undeclared', 'Zones along the first resonance: Bozeman, *Kinesthetic Voice Pedagogy*, 2nd ed. (2021), Figs. 8 to 10; for baritones, Bozeman, “Levels of Acoustic Registration” (kenbozeman.com). The second resonance’s range: Bozeman, *Practical Vocal Acoustics*, 2nd ed. (2025), p. 35. Placeholder values: the centre of each zone for the first resonance, and Mitton (2020), Table 5.3, scaled to the middle of Ilya’s five staves, for the second. Each zone’s width along the second resonance is Ilya’s own estimate.', 'Zones le long de la première résonance : Bozeman, *Kinesthetic Voice Pedagogy*, 2e éd. (2021), fig. 8 à 10; pour les barytons, Bozeman, “Levels of Acoustic Registration” (kenbozeman.com). Étendue de la deuxième résonance : Bozeman, *Practical Vocal Acoustics*, 2e éd. (2025), p. 35. Valeurs par défaut : le centre de chaque zone pour la première résonance, et Mitton (2020), tableau 5.3, ajusté au milieu des cinq portées d’Ilya, pour la deuxième. La largeur de chaque zone le long de la deuxième résonance est une estimation d’Ilya.'],
+	['capture.hint.placed.untyped', 'Ilya has placed {v} from typical voices for now. Its placeholder moves as you record.', 'Ilya a placé {v} d’après des voix typiques, pour l’instant. Sa valeur par défaut évolue à mesure que vous captez vos voyelles.'],
+	['capture.hint.toGo', '{count} to go, in any order. Ilya keeps a placeholder for each until you record it.', 'Il en reste {count}, dans l’ordre de votre choix. Ilya garde une valeur par défaut pour chaque voyelle jusqu’à ce que vous la captiez.'],
+];
+
 describe('the ratified calibration and sheet strings', () => {
-	it('pins all seventy-two, in both languages', () => {
-		expect(RATIFIED).toHaveLength(72);
+	it('pins all sixty-six, in both languages', () => {
+		expect(RATIFIED).toHaveLength(66);
 		for (const [key, en, fr] of RATIFIED) {
 			expect(t(key, 'en'), `${key} en`).toBe(en);
 			expect(t(key, 'fr'), `${key} fr`).toBe(fr);
 		}
 	});
 
-	it('is every key under capture. and sheet., and no other', () => {
+	it('is every key under capture. and sheet., with the DRAFT block, and no other', () => {
 		const live = stringKeys().filter((k) => k.startsWith('capture.') || k.startsWith('sheet.')).sort();
-		expect(live).toEqual(RATIFIED.map((r) => r[0]).sort());
+		const pinned = [...RATIFIED, ...DRAFT].map((r) => r[0]).filter((k) => k.startsWith('capture.') || k.startsWith('sheet.'));
+		expect(live).toEqual(pinned.sort());
+	});
+
+	it('holds no key in both blocks', () => {
+		const ratified = new Set(RATIFIED.map((r) => r[0]));
+		for (const [key] of DRAFT) expect(ratified.has(key), key).toBe(false);
 	});
 
 	// `calib.voiceTypeFirst.hint`: the wizard's first screen, re-ratified by Dann 2026-11-17 15:46 (EN, his words) and 15:47 (FR, "I ratify your better French"). Not a capture. or sheet. key, so pinned here beside the list.
@@ -113,15 +133,12 @@ describe('the ratified calibration and sheet strings', () => {
 		expect(t('pacifier.pause', 'en')).toBe('Stop. Hold that shape, silently.');
 		expect(t('pacifier.pause', 'fr')).toBe('Arrêtez. Gardez cette forme, en silence.');
 		// N.203 sheet line 16 and the words supplement's item 8, RATIFIED 2026-11-16. The keys are `pacifier.`, so they are pinned here, not in the list.
-		expect(t('pacifier.singFirst', 'en')).toBe('Sing {v} as you usually do.');
-		expect(t('pacifier.singFirst', 'fr')).toBe('Chantez {v} comme d’habitude.');
+		// `pacifier.singFirst` moved to the DRAFT block (lane 106).
 		expect(t('pacifier.nowSustain', 'en')).toBe('Now sustain. Ilya is measuring.');
 		expect(t('pacifier.nowSustain', 'fr')).toBe('Soutenez maintenant. Ilya mesure.');
 	});
 
 	it('fills its placeholders with `tv` and leaves an unfilled one showing', () => {
-		expect(tv('capture.hint.toGo', 'en', { count: 7 })).toBe('7 to go, in any order. Ilya keeps a placeholder for each until you record it.');
-		expect(tv('capture.hint.toGo', 'fr', { count: 7 })).toBe('Il en reste 7, dans l’ordre de votre choix. Ilya garde une valeur par défaut pour chaque voyelle jusqu’à ce que vous la captiez.');
 		expect(tv('capture.count', 'fr', { n: 3 })).toBe('3 sur 10');
 		expect(tv('capture.start', 'en', { v: '[ɨ]' })).toBe('Start [ɨ]');
 		expect(tv('capture.drawingAlt', 'en', { name: 'velar-i' })).toBe('Side view of the mouth and throat for velar-i');
@@ -142,6 +159,42 @@ describe('the ratified calibration and sheet strings', () => {
 		for (const [key, , fr] of RATIFIED) {
 			expect(fr, key).not.toContain("'");
 			expect(fr, key).not.toMatch(/[^\u00a0]:/);
+			expect(hasString(key, 'fr'), key).toBe(true);
+		}
+	});
+});
+
+describe('the DRAFT block (lane 106): English ruled, French drafted', () => {
+	it('pins all ten, in both languages', () => {
+		expect(DRAFT).toHaveLength(10);
+		for (const [key, en, fr] of DRAFT) {
+			expect(t(key, 'en'), `${key} en`).toBe(en);
+			expect(t(key, 'fr'), `${key} fr`).toBe(fr);
+		}
+	});
+
+	it('fills `{count}` in `capture.hint.toGo` with `tv` (moved from the ratified block)', () => {
+		expect(tv('capture.hint.toGo', 'en', { count: 7 })).toBe('7 to go, in any order. Ilya keeps a placeholder for each until you record it.');
+		expect(tv('capture.hint.toGo', 'fr', { count: 7 })).toBe('Il en reste 7, dans l’ordre de votre choix. Ilya garde une valeur par défaut pour chaque voyelle jusqu’à ce que vous la captiez.');
+	});
+
+	it('follows the copy rules: no em dash, no "goal", "target", "held", or "hold", Canadian spelling', () => {
+		for (const [key, en, fr] of DRAFT) {
+			for (const [lang, s] of [['en', en], ['fr', fr]] as const) {
+				expect(s, `${key} ${lang}`).not.toContain('\u2014');
+				expect(s.toLowerCase(), `${key} ${lang}`).not.toMatch(/\bgoals?\b|\btargets?\b|\bheld\b|\bholds?\b/);
+			}
+			expect(en, key).not.toMatch(/neighborhood|\bcolor(ed)?\b|\bcenter\b/);
+		}
+	});
+
+	// The brief asked for U+00A0 before « ; » too; the tree's own table (`i18n.test.ts`, OQLF) sets no space before a semicolon, and the tree wins (lane 106 report).
+	it('writes French with U+2019 apostrophes, U+00A0 before every colon and question mark, and no space before a semicolon, outside an English title in italics', () => {
+		for (const [key, , fr] of DRAFT) {
+			const french = fr.replace(/\*[^*]*\*/g, '');
+			const kept = ['sheet.provenance.undeclared', 'capture.hint.placed.untyped', 'capture.hint.toGo'].includes(key);
+			expect(fr, key).not.toContain("'");
+			expect(french, key).not.toMatch(kept ? /[^\u00a0]:/ : /[^\u00a0][:?]|\s;/);
 			expect(hasString(key, 'fr'), key).toBe(true);
 		}
 	});

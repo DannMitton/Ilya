@@ -57,12 +57,24 @@ describe('the full view', () => {
 	});
 
 	it('holds fR2 to Bozeman’s F5 to D7 where the data lie inside it, and lets data outside it through', () => {
-		const inside = fullView([], [{ f1: 300, f2: 800 }, { f1: 600, f2: 1500 }]);
+		// Lane 106: rewritten with one zone in view, since with none the view is the floor (the test below). The zone is the bass [ɑ]'s, well inside F5 to D7.
+		const zone = computeZones({}, 'bass').zones.filter((z) => z.vowel === 'ɑ');
+		const inside = fullView(zone, [{ f1: 300, f2: 800 }, { f1: 600, f2: 1500 }]);
 		expect(inside.u1).toBeGreaterThanOrEqual(L(BOZEMAN_FR2_HZ.low) - 1e-12);
 		expect(inside.u0).toBeLessThanOrEqual(L(BOZEMAN_FR2_HZ.high) + 1e-12);
-		const outside = fullView([], [{ f1: 300, f2: 560 }, { f1: 600, f2: 2800 }]);
+		const outside = fullView(zone, [{ f1: 300, f2: 560 }, { f1: 600, f2: 2800 }]);
 		expect(outside.u1).toBeLessThan(L(560));
 		expect(outside.u0).toBeGreaterThan(L(2800));
+	});
+
+	it('lane 106, item 1a: with no zone, the view is never narrower than the extractor’s own ranges, however few the dots', () => {
+		for (const points of [[{ f1: 300, f2: 1600 }], [{ f1: 300 }], [{ f1: 300, f2: 1600 }, { f1: 320, f2: 1650 }]]) {
+			const v = fullView([], points);
+			expect(v.u0).toBeCloseTo(L(EXTRACTOR_FR2_HZ.high), 12);
+			expect(v.u1).toBeCloseTo(L(EXTRACTOR_FR2_HZ.low), 12);
+			expect(v.v0).toBeCloseTo(L(EXTRACTOR_FR1_HZ.low), 12);
+			expect(v.v1).toBeCloseTo(L(EXTRACTOR_FR1_HZ.high), 12);
+		}
 	});
 
 	it('frames nothing as the extractor’s own range', () => {

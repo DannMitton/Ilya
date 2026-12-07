@@ -26,7 +26,8 @@ describe('bucketFor', () => {
 		expect(bucketFor('BARITONE')).toBe('baritone');
 		expect(bucketFor('bass')).toBe('bass');
 		expect(bucketFor(undefined)).toBe('union');
-		expect(bucketFor('countertenor')).toBe('union'); // unknown: never a guess
+		expect(bucketFor('countertenor')).toBe('tenor-mezzo'); // lane 106, item 3: the staff its placeholders come from
+		expect(bucketFor('castrato')).toBe('union'); // unknown: never a guess
 	});
 });
 

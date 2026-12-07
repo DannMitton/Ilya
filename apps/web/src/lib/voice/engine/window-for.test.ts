@@ -80,7 +80,9 @@ describe('anchorF1sFor', () => {
 describe('the two bucket functions are not one (pinned, not unified)', () => {
 	// `bucketFor` (the guard) and `standInBucket` (the stand-ins) route differently; N.199's chart reads both. Where they
 	// differ is pinned here so a change to either is a decision, not an accident. CONTRACT.md section 4's list of sites.
-	it('differ for countertenor and for no type, agree on the five declared types', async () => {
+	// Lane 106, item 3: the countertenor now routes to tenor-mezzo in both, so they agree on every declared Tier 1 type and differ only for no type,
+	// "Not sure", and one spelling (reported, not fixed: `mezzo soprano`, below).
+	it('differ for no type and "Not sure", agree on every declared Tier 1 type, countertenor included', async () => {
 		const { standInBucket } = await import('./stand-ins');
 		const rows: Array<[string | undefined, string, string]> = [
 			['soprano', 'soprano', 'soprano'],
@@ -90,7 +92,7 @@ describe('the two bucket functions are not one (pinned, not unified)', () => {
 			['baritone', 'baritone', 'baritone'],
 			['bass-baritone', 'bass', 'bass'],
 			['bass', 'bass', 'bass'],
-			['countertenor', 'union', 'tenor-mezzo'],
+			['countertenor', 'tenor-mezzo', 'tenor-mezzo'],
 			['not-sure', 'union', 'middle'],
 			[undefined, 'union', 'middle'],
 			['', 'union', 'middle'],

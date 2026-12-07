@@ -13,6 +13,7 @@
 	import type { PlaceholderDot, SungDot, Zone } from './zones';
 	import { zoneColour } from './colours';
 	import { placeLabels, type LabelAnchor } from './labels';
+	import { barAcross } from './tap';
 
 	let {
 		view,
@@ -85,7 +86,8 @@
 		const anchors: LabelAnchor[] = [];
 		for (const d of dots) {
 			const e = ellipses.find((q) => q.vowel === d.vowel);
-			anchors.push(d.hasF2 ? { id: d.vowel, x: d.x, y: d.y, r: 6 } : { id: d.vowel, x: e ? e.cx : d.x, y: d.y, r: 0 });
+			// A reading with no fR2: its symbol sits on its bar's midpoint, across its zone or, with no zone, at the frame's centre (lane 106, `barAcross`).
+			anchors.push(d.hasF2 ? { id: d.vowel, x: d.x, y: d.y, r: 6 } : { id: d.vowel, x: r1(barAcross(e, width).mid), y: d.y, r: 0 });
 		}
 		for (const g of ghosts) anchors.push({ id: g.vowel, x: g.x, y: g.y, r: 5.5 });
 		return new Map(placeLabels(anchors, symbolSize, { w: width, h: height }).map((l) => [l.id, l]));
@@ -93,15 +95,14 @@
 	const outline = $derived(
 		hull(dots.filter((d) => d.hasF2).map((d) => [d.x, d.y] as [number, number])).map((p) => `${r1(p[0])},${r1(p[1])}`).join(' ')
 	);
-	// The bar for a reading with no fR2: across its own zone at its fR1.
+	// The bar for a reading with no fR2, at its fR1: across its own zone, or, where the vowel has no zone, a short bar across the frame's centre (lane 106, item 1a).
 	const bars = $derived(
 		dots
 			.filter((d) => !d.hasF2)
 			.map((d) => {
-				const e = ellipses.find((q) => q.vowel === d.vowel);
-				return e ? { vowel: d.vowel, x1: r1(e.cx - e.rx), x2: r1(e.cx + e.rx), y: d.y } : null;
+				const b = barAcross(ellipses.find((q) => q.vowel === d.vowel), width);
+				return { vowel: d.vowel, x1: r1(b.x1), x2: r1(b.x2), y: d.y };
 			})
-			.filter((b): b is { vowel: Vowel; x1: number; x2: number; y: number } => b !== null)
 	);
 </script>
 

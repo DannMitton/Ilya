@@ -131,11 +131,17 @@ const CEILING_RATIO = Math.pow(2, CEILING_MARGIN_SEMITONES / 12);
  * Voice type slice A (2026-09-30) adds the Tier 1 ids of `voiceTypes.ts`:
  * contralto routes with mezzo and tenor, bass-baritone with bass (the
  * draft's DESK DEFAULT, Boldrey p. 11 calling it "a sub-category of bass"),
- * and countertenor and not-sure stay union. */
+ * and not-sure stays union. Lane 106 (brief item 3): countertenor routes with
+ * mezzo and tenor, the staff `standInBucket` (`stand-ins.ts`) already gives
+ * its placeholders, so its guard, its areas, and its placeholders come from
+ * one staff, which the sheet names through `{borrowed}`. Before lane 106 it
+ * routed to union here and to tenor-mezzo there. Safe for stored profiles:
+ * the verdict is written at capture and read by nothing
+ * (`resolve-values.ts`), and `outside.ts` reads `confidence` only. */
 export function bucketFor(voiceType?: string): VoiceTypeBucket {
 	const t = (voiceType ?? '').trim().toLowerCase();
 	if (t === 'soprano') return 'soprano';
-	if (t === 'mezzo' || t === 'mezzo-soprano' || t === 'mezzo soprano' || t === 'contralto' || t === 'tenor')
+	if (t === 'mezzo' || t === 'mezzo-soprano' || t === 'mezzo soprano' || t === 'contralto' || t === 'tenor' || t === 'countertenor')
 		return 'tenor-mezzo';
 	if (t === 'baritone') return 'baritone';
 	if (t === 'bass' || t === 'bass-baritone') return 'bass';

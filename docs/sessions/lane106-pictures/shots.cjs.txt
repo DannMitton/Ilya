@@ -1,0 +1,93 @@
+const { chromium, devices } = require('playwright');
+const { execSync } = require('child_process');
+const fs = require('fs');
+const OUT = process.argv[2] || '/tmp/lane106/shots';
+const BASE = 'http://localhost:5173';
+const R = (f1, f2, low) => ({ f1, f2, confidence: low ? 'low' : 'high', f2Quality: 'clear', reading: low ? 'provisional' : 'captured', source: 'measured-user', plausibility: 'plausible' });
+const SCEN = {
+  a: { label: 'no type, four vowels sung', voiceType: undefined, formants: { i: R(296, 1705), e: R(381, 1532), 'ɛ': R(577, 1311), u: R(346, 804) } },
+  b: { label: 'soprano, nothing sung', voiceType: 'soprano', formants: {} },
+  c: { label: "bass, Dann's eight readings", voiceType: 'bass', formants: { i: R(273, 1658, 1), e: R(365, 1622, 1), 'ɛ': R(531, 1352), a: R(681, 1080, 1), 'ɑ': R(586, 999, 1), 'ʌ': R(587, 1052, 1), o: R(425, 744), u: R(289, 702, 1) } },
+  d: { label: 'countertenor, nothing sung', voiceType: 'countertenor', formants: {} },
+};
+const only = process.env.ONLY ? process.env.ONLY.split(',') : null;
+(async () => {
+  const browser = await chromium.launch();
+  const log = [];
+  for (const [key, sc] of Object.entries(SCEN)) {
+    for (const lang of ['en', 'fr']) {
+      for (const dev of ['desktop', 'phone']) {
+        if (only && !only.includes(`${key}-${lang}-${dev}`)) continue;
+        const ctx = await browser.newContext(dev === 'desktop' ? { viewport: { width: 1440, height: 1000 }, deviceScaleFactor: 2 } : { ...devices['iPhone 13'] });
+        const page = await ctx.newPage();
+        const errors = [];
+        page.on('pageerror', (e) => errors.push(String(e)));
+        const now = new Date().toISOString();
+        const voice = { id: 'v', name: 'Dann', createdAt: now, updatedAt: now, calibratedAt: now, formants: sc.formants };
+        if (sc.voiceType) voice.voiceType = sc.voiceType;
+        const store = { version: 2, activeId: 'v', voices: [voice] };
+        await page.addInitScript(([s, l]) => { localStorage.setItem('ilya:language', l); localStorage.setItem('ilya:welcomeSeen', '1'); localStorage.setItem('shane.profiles.v2', s); window.print = () => {}; }, [JSON.stringify(store), lang]);
+        const tag = `${key}-${lang}-${dev}`;
+        try {
+          await page.goto(BASE + '/?capture=stub');
+          await page.locator('textarea.text-input').waitFor({ state: 'visible', timeout: 90000 });
+          if ((page.viewportSize()?.width ?? 1440) < 1400) await page.getByRole('button', { name: /drawer|tiroir/i }).first().click();
+          await page.getByRole('button', { name: /^(voice|voix)$/i }).click();
+          await page.getByRole('button', { name: /^(your vowel space|votre espace vocalique)$/i }).click();
+          const sheet = page.locator('.vowel-sheet').first();
+          await sheet.waitFor({ state: 'visible', timeout: 20000 });
+          await page.waitForTimeout(600);
+          await sheet.scrollIntoViewIfNeeded();
+          // The summary: what the singer sees on arrival.
+          await page.evaluate(() => document.querySelector('.vowel-sheet')?.closest('.wizard-phase')?.scrollIntoView({ block: 'start' }));
+          await page.waitForTimeout(300);
+          await page.screenshot({ path: `${OUT}/${tag}-1-summary.png` });
+          { const vs = page.viewportSize(); await page.setViewportSize({ width: vs.width, height: 3400 });
+            await page.evaluate(() => { let n = document.querySelector('.vowel-sheet'); while (n && n !== document.body) { n.style.overflow = 'visible'; n.style.maxHeight = 'none'; n.style.height = 'auto'; n = n.parentElement; } });
+            await page.waitForTimeout(400);
+            await sheet.screenshot({ path: `${OUT}/${tag}-2-sheet.png` }); await page.setViewportSize(vs);
+            await page.evaluate(() => { let n = document.querySelector('.vowel-sheet'); while (n && n !== document.body) { n.style.overflow = ''; n.style.maxHeight = ''; n.style.height = ''; n = n.parentElement; } });
+            await page.waitForTimeout(300); }
+          if (dev === 'desktop' && (key === 'b' || key === 'c')) {
+            await page.getByRole('button', { name: /^(print this sheet|imprimer cette feuille)$/i }).click();
+            await page.waitForTimeout(500);
+            await page.emulateMedia({ media: 'print' });
+            const pdf = `${OUT}/${tag}-4-print.pdf`;
+            await page.pdf({ path: pdf, format: 'Letter', printBackground: true });
+            const pages = /Pages:\s+(\d+)/.exec(execSync(`pdfinfo ${pdf}`).toString())[1];
+            execSync(`pdftoppm -r 80 -png ${pdf} ${OUT}/${tag}-4-print`);
+            log.push(`${tag} print pages: ${pages}`);
+            await page.emulateMedia({ media: 'screen' });
+            await page.evaluate(() => { document.querySelector('.vowel-sheet-print-root')?.remove(); document.body.classList.remove('printing-vowel-sheet'); });
+          }
+          if (Object.keys(sc.formants).length) await page.getByRole('button', { name: /^(back to the ten vowels|retour aux dix voyelles)$/i }).click();
+          else {
+            // Nothing recorded: the pane's door, Begin, the test fry's Start, Continue (as e2e/calibrate-new.test.ts's toCapture).
+            await page.getByRole('button', { name: /^(back to the ten vowels|retour aux dix voyelles)$/i }).click();
+            await page.getByRole('button', { name: /^(begin|commencer)$/i }).click();
+            await page.getByRole('button', { name: /^(start|commencer)$/i }).click();
+            await page.getByRole('button', { name: /^(continue|continuer)$/i }).click({ timeout: 30000 });
+          }
+          const cap = page.locator('.capture').first();
+          await cap.waitFor({ state: 'visible', timeout: 20000 });
+          await page.waitForTimeout(1500);
+          { const vs = page.viewportSize(); await page.setViewportSize({ width: vs.width, height: 3400 });
+            await page.evaluate(() => { let n = document.querySelector('.capture'); while (n && n !== document.body) { n.style.overflow = 'visible'; n.style.maxHeight = 'none'; n.style.height = 'auto'; n = n.parentElement; } });
+            await page.waitForTimeout(600);
+            await cap.screenshot({ path: `${OUT}/${tag}-3-capture.png` }); await page.setViewportSize(vs); }
+          const hint = await page.locator('.capture .hint').innerText();
+          log.push(`${tag} capture hint: ${hint}`);
+          log.push(`${tag} zones ${await page.locator('.capture [data-zone]').count()}, placeholders ${await page.locator('.capture [data-placeholder]').count()}, sung ${await page.locator('.capture [data-sung]').count()}, bars ${await page.locator('.capture line.bar').count()}`);
+        } catch (e) {
+          log.push(`${tag} FAILED: ${String(e).split('\n')[0]}`);
+          await page.screenshot({ path: `${OUT}/${tag}-error.png` }).catch(() => {});
+        }
+        if (errors.length) log.push(`${tag} page errors: ${errors.join(' | ')}`);
+        await ctx.close();
+      }
+    }
+  }
+  await browser.close();
+  fs.writeFileSync(`${OUT}/log.txt`, log.join('\n') + '\n');
+  console.log(log.join('\n'));
+})();
