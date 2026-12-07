@@ -10,6 +10,7 @@ import { describe, it, expect } from 'vitest';
 import {
 	autoName,
 	binderFileName,
+	sanitizeFileName,
 	buildBinder,
 	readBinder,
 	BINDER_FORMAT,
@@ -98,6 +99,12 @@ describe('binderFileName', () => {
 	it('caps the length in BYTES, because Cyrillic costs two apiece', () => {
 		const name = binderFileName('Я'.repeat(400), TODAY);
 		expect(new TextEncoder().encode(name).length).toBeLessThanOrEqual(186);
+	});
+});
+
+describe('sanitizeFileName', () => {
+	it('turns each control character into a space (the regex written in escapes, lane 109)', () => {
+		expect(sanitizeFileName('a\u0000b\u001fc\u007fd')).toBe('a b c d');
 	});
 });
 

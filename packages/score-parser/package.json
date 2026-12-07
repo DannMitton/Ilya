@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "Ilya score parser: dual-canonical (MNX + MusicXML) ingestion into ParsedScore, plus Verovio renderer output",
+  "license": "AGPL-3.0-only",
   "type": "module",
   "main": "src/index.ts",
   "types": "src/index.ts",
