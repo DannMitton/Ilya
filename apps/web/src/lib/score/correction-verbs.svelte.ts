@@ -25,7 +25,7 @@
  * `pitchLabel` and the language switch come in as closures (`label`, `word`)
  * because `score/` may not import `voice/` or the page's language state.
  */
-import type { GraceNote, NoteBase, Pitch, SpellingContext, VocalLineEvent } from '@ilya/score-parser';
+import type { GraceNote, NoteBase, ParsedScore, Pitch, SpellingContext, VocalLineEvent } from '@ilya/score-parser';
 import { addGrace, isGraceId, toggleGrace, toggleSlash } from './grace-verbs';
 import {
 	amendsNote,
@@ -92,6 +92,8 @@ export interface CorrectionVerbsDeps {
 	selectEntry: (id: string | null) => void;
 	/** The key in force in one measure, from the parsers' per-measure snapshot. */
 	keyOf: (measureIndex: number) => SpellingContext['key'];
+	/** A7 r2: the score MELODY draws for `line` in another key (`engraveInKey`), or null as printed. The bracket cell reads that drawing (DESK DEFAULT). */
+	inKey?: (line: VocalLineEvent[]) => ParsedScore | null;
 	clef: () => Clef | undefined;
 	label: (p: Pitch) => string;
 	/** A string from the table, in the language in force. */
@@ -186,11 +188,20 @@ export class CorrectionVerbs {
 		return !this.#d.inGap() && !!this.selectedEvent && !this.selectedIsRest && !this.selectedIsGrace;
 	}
 
-	/** A7: what the taken note's accidental draws now, and with no bracket record (`accidental-brackets.ts`). */
+	/**
+	 * A7: what the taken note's accidental draws now, and with no bracket record (`accidental-brackets.ts`). A7 r2 (DESK DEFAULT): where MELODY
+	 * is drawn in another key, the walk is over THAT line, its print dropped and its keys moved (`inKey`), so the cell's lit state and one press
+	 * match what the singer sees. The record is kept by id, so it rides through `engraveInKey` (`withoutPrint` keeps the form).
+	 */
 	#drawnHere(): ReturnType<typeof drawnAt> {
 		const id = this.#d.selectedEventId();
+		if (!id) return undefined;
 		const graces = new Set((this.#d.graces?.() ?? []).map((g) => g.id));
-		return id ? drawnAt(this.#d.line(), graces, (m) => this.#d.keyOf(m)?.fifths ?? 0, id) : undefined;
+		const line = this.#d.line();
+		const drawn = this.#d.inKey?.(line) ?? null;
+		if (!drawn) return drawnAt(line, graces, (m) => this.#d.keyOf(m)?.fifths ?? 0, id);
+		const fifths = new Map(drawn.measures.map((m) => [m.index, m.keySignature.fifths]));
+		return drawnAt(drawn.vocalLine, graces, (m) => fifths.get(m) ?? 0, id);
 	}
 
 	get selectedEvent(): VocalLineEvent | undefined {

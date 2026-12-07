@@ -25,7 +25,7 @@ import {
 import type { AnalyzedEvent, VoiceProfileSnapshot } from './analysis-types';
 import { analyzeScore, pitchToHz } from './overlay-engine';
 import type { ParsedScore, Pitch, VocalLineEvent } from './types';
-import { prepareSmuflFont, REQUIRED_GLYPHS } from './smufl-metadata';
+import { prepareSmuflFont } from './smufl-metadata';
 import { estimateCyrillicWidthPx } from './underlay-widths';
 import { paginateScore, sliceScore, sliceWidth } from './page-layout';
 import {

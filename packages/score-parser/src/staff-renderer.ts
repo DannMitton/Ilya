@@ -1119,7 +1119,7 @@ export function clampHyphenX(hx: number, from: number, to: number, half = HYPHEN
  * that follows it.
  *
  * THE BRIEF NAMES IT `INK_CLEAR`. The `_SP` suffix is this file's convention
- * for a stave-space quantity (`COURTESY_GAP_SP`, `TURNING_CLEARANCE_SP`,
+ * for a stave-space quantity (`HEAD_RUN_IN_SP`, `TURNING_CLEARANCE_SP`,
  * `STEM_LENGTH_SP`) and is added so the unit is legible where it is spent.
  * Nothing else about it changed.
  */

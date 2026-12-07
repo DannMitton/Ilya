@@ -12,6 +12,7 @@ import { analyzeScore } from './overlay-engine';
 import { prepareSmuflFont } from './smufl-metadata';
 import { columnInk, inkMetrics, newAccidentalCarry, renderAnalyzedStaff } from './staff-renderer';
 import { doubleAccidentalsDrawn, engraveInKey, transposeScore } from './transposition';
+import { renderSystemSlice } from './page-layout';
 import type { ParsedScore, ParseWarning } from './types';
 
 const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
@@ -155,3 +156,24 @@ describe('a scan read draws as it did, but for the one-glyph courtesy (done-when
 
 const SUN3_2_SEQUENCE =
 	'm0-1-4:# m0-5-8:n m0-3-4:b m1-0-1:b m1-1-4:b m1-1-2:b m2-0-1:b m2-11-16:(n) m4-0-1:b m4-3-4:b m4-5-4:n m5-0-1:b m6-0-1:b m6-3-4:b m6-5-4:n m7-0-1:b m8-0-1:b m9-0-1:b m10-1-2:b m11-3-4:b';
+
+/*
+ * A7 r2 item 6: the Loupe draws one bar at a time through `renderSystemSlice(m, m)` (`apps/web/src/lib/score/loupe-render.ts`), with the
+ * closing state of the bar before it handed in. Sunless no. 1 (`sunless-01-engraved.musicxml`) prints its signs, so bars 3 and 6, the two
+ * where the rule drew a courtesy on the base (step 1's table), draw none in the Loupe either. The same bars with the print stripped draw
+ * the rule's courtesy, so the test sees the difference.
+ */
+const SUNLESS = readFileSync(new URL('../../../apps/web/src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url), 'utf8');
+describe("Sunless bars 3 and 6 through the Loupe's slice (A7 r2)", () => {
+	const slice = (s: ParsedScore, m: number) => drawnBy(renderSystemSlice(s, analyse(s), OPTS, m, m, { finalBarline: false, courtesy: false }));
+	it('draws no courtesy on either bar; with the print stripped, the rule draws one on each', async () => {
+		const { score } = await parseText(SUNLESS);
+		const { score: bare } = await parseText(SUNLESS.replace(/<accidental[^>]*>[^<]*<\/accidental>/g, ''));
+		for (const [m, id, sign] of [[2, 'm2-0-1', 'accidentalNaturalParens'], [5, 'm5-1-4', 'accidentalSharpParens']] as const) {
+			const printed = slice(score, m);
+			expect(Object.values(printed).flat().filter((n) => n.endsWith('Parens'))).toEqual([]);
+			expect(printed[id]).toBeUndefined();
+			expect(slice(bare, m)[id]).toEqual([sign]);
+		}
+	});
+});
