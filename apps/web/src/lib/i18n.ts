@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,376 keys.
+   This file holds 1,375 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -53,7 +53,7 @@
    lyrics.         3  lib/components/Drawer/IntakeViews.svelte (the receipt line and the tap note of the join of Poem to a scan's Lyrics)
    markup.         2  lib/melody/melody-pages.ts
    meta.          15  lib/components/Drawer/MetadataFields.svelte, lib/components/Paper/TitleHeader.svelte
-   notation.      16  lib/score/CorrectionSurface.svelte, lib/components/Drawer/bandState.ts, routes/+page.svelte
+   notation.      15  lib/score/CorrectionSurface.svelte, lib/components/Drawer/bandState.ts, routes/+page.svelte
    notePicker.    10  lib/voice/NotePicker.svelte, lib/analysis/watchlist.ts
    octave.         5  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
    pacifier.      17  lib/voice/capture-ritual.svelte.ts
@@ -121,14 +121,15 @@ const strings: Record<string, Record<Language, string>> = {
 	'dict.inflections':            { en: 'inflections',                  fr: 'flexions' },
 
 	// ── Drawer ───────────────────────────────────────────────
-	'drawer.collapse':             { en: 'Collapse drawer',              fr: 'Réduire le tiroir' },
-	'drawer.expand':               { en: 'Expand drawer',                fr: 'Ouvrir le tiroir' },
+	'drawer.collapse':             { en: 'Collapse controls',            fr: 'Réduire les commandes' },
+	'drawer.expand':               { en: 'Expand controls',              fr: 'Ouvrir les commandes' },
 	// N.108 increment 1a. THE PHONE'S PULL CARRIES TWO WORDS, one per state,
 	// and it says where the press GOES rather than what it does: PAPER with
-	// the drawer up, DRAWER with the paper up. Drawn at
+	// the drawer up, the drawer's name with the paper up. Drawn at
 	// `docs/sessions/drawing-n108-pull_r2_2026-09-02.png`, ruled by Dann
-	// 2026-09-02. `drawer.pull` above carries DRAWER and is ratified in both
-	// languages; only the other half is new.
+	// 2026-09-02. `drawer.pull` carries the name, CONTROLS / « LES COMMANDES »
+	// since lane 112 (Dann's ruling of 2026-11-18, `OPEN.md`, "THE NAME OF THE
+	// CONTROL SURFACE"); it read DRAWER / « TIROIR » before.
 	//
 	// FRENCH IS DEFERRED, as it is for the six N.108 strings below: the
 	// English stands in both slots because `t()` prints `[MISSING: key]` for an
@@ -234,7 +235,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// of 2026-08-19: fewer text elements onscreen). The ratified word is its
 	// ACCESSIBLE name instead, with aria-expanded carrying the state, so the
 	// name stays put while the drawer opens and closes.
-	'drawer.pull':                 { en: 'DRAWER',                       fr: 'TIROIR' },
+	'drawer.pull':                 { en: 'CONTROLS',                     fr: 'LES COMMANDES' },
 
 	// ── Accessible names (N.62) ──────────────────────────────
 	//    Four strings a sighted singer never sees and a screen reader always
@@ -314,7 +315,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'meta.placeholderLine':        { en: 'Composer, opus, and poet information', fr: 'Informations sur la compositrice ou le compositeur, l\u2019opus et la ou le poète' },
 
 	// ── Notation options (IPA display toggles) ──────────────
-	'cosmetic.heading':            { en: 'NOTATION',                     fr: 'NOTATION' },
+	// The row's name, IPA / « API » since lane 112 (Dann's ruling of 2026-11-25
+	// 01:54, `OPEN.md`, "THE IPA ROW"); it read NOTATION in both languages.
+	'cosmetic.heading':            { en: 'IPA',                          fr: 'API' },
 	'cosmetic.stressAcutes.left':  { en: 'No stress marks',             fr: 'Sans accents toniques' },
 	'cosmetic.stressAcutes.right': { en: 'Apply stress acutes',         fr: 'Appliquer les accents toniques' },
 	'cosmetic.reducedVowel.left':  { en: 'Default [ʌ]',                 fr: 'Par défaut [ʌ]' },
@@ -336,7 +339,6 @@ const strings: Record<string, Record<Language, string>> = {
 	'display.stressDiacritics.right': { en: 'Apply stress acutes',      fr: 'Appliquer les accents toniques' },
 
 	// ── Legacy notation keys (kept for backward compatibility) ──
-	'notation.heading':            { en: 'NOTATION',                     fr: 'NOTATION' },
 	'notation.reducedVowel':       { en: 'Reduced vowel',               fr: 'Voyelle réduite' },
 	'notation.reducedVowel.desc':  { en: 'ʌ → ə',                       fr: 'ʌ → ə' },
 	'notation.palatalNasal':       { en: 'Palatal nasal',               fr: 'Nasale palatale' },
@@ -453,7 +455,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// ruling of 2026-08-26 asks for.
 	//
 	// ADOPTED, each from a string already shipped in this file: `tiroir`
-	// (drawer.collapse), `mesures` (upload.report.events, removed 2026-11-12), `système`
+	// (drawer.collapse at the time; it says « les commandes » since lane 112), `mesures` (upload.report.events, removed 2026-11-12), `système`
 	// (upload.report.systems, removed), `sur` for "of" (footer.of), `Durée`
 	// (correct.length), `Hauteur` (upload.report.pitchSubs, removed), `Altération`
 	// (notePicker.accidentalAria), `Silence` (upload.report.events, removed), `Texte`
@@ -470,8 +472,9 @@ const strings: Record<string, Record<Language, string>> = {
 	// under N.62 and asserted by `i18n.test.ts` against his own table. So the
 	// key that briefly lived here, `loupe.dockAria` (`Drawer` / `Tiroir`), is
 	// struck rather than kept beside it: one concept, one term, one key. No
-	// desktop string moved, and `Tiroir` stays what `drawer.collapse` calls the
-	// drawer in its own sentence.
+	// desktop string moved. `drawer.collapse` named the drawer `tiroir` in its
+	// own sentence then; since lane 112 it says « les commandes », the visible
+	// name of 2026-11-18.
 	// The measure tag, inside the loupe's top left. `%m` is the measure's own
 	// display number from the score, not its index, so a pickup measure prints
 	// what the publisher printed.

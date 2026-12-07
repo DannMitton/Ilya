@@ -38,20 +38,20 @@ export async function transcribe(page: Page, text: string): Promise<void> {
 }
 
 /**
- * Expand a drawer band or station by its label ("Repertoire", "Analysis",
- * "Notation", ...), if it is not already expanded. N.201: REPERTOIRE and
+ * Expand a band or station in CONTROLS by its label ("Repertoire", "Analysis",
+ * "IPA", ...), if it is not already expanded. N.201: REPERTOIRE and
  * ANALYSIS are bands now, and a word tap opens ANALYSIS by itself, so this
- * leaves it alone when it is open. Notation renders
+ * leaves it alone when it is open. IPA (the row that was NOTATION until lane 112) renders
  * their content only `{#if expanded}` (NotationFields.svelte, and
  * AnalysisStation.svelte:73), and both start collapsed in a fresh browser
- * context, so a test that needs the toggle switches (Notation) or the
+ * context, so a test that needs the toggle switches (IPA) or the
  * Inspector (Analysis, which mounts InspectorPanel only inside its own
  * `{#if expanded}`, AnalysisStation.svelte:73-83) must open the station
  * first.
  */
 export async function expandStation(page: Page, label: string): Promise<void> {
-	// N.201: NOTATION is ANALYSIS's first row, so its band opens first.
-	if (/^notation$/i.test(label)) await expandStation(page, 'Analysis');
+	// N.201: IPA is ANALYSIS's first row, so its band opens first.
+	if (/^ipa$/i.test(label)) await expandStation(page, 'Analysis');
 	// The station names are capitals by value since consistency batch 1 ("Voice"
 	// reads VOICE), and `exact: true` is case-sensitive, so match the whole name
 	// without regard to case.

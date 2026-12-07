@@ -182,7 +182,8 @@ rules for naming are in `docs/house-style/`.
 | corrections | `loupe.station.corrections` | CORRECTIONS | CORRECTIONS |  |  |  |
 | underlay | `underlay.heading` | UNDERLAY | PLACEMENT DES PAROLES |  |  |  |
 | analysis | `console.placeholder` | ANALYSIS | ANALYSE | `AnalysisStation` |  | `\bInspector\b`, `\bRibbon\b`, `\bInspecteur\b`, `Ruban syllabique` |
-| drawer | `drawer.pull` | DRAWER | TIROIR | `Drawer` |  | `The Handle`, `poignée du Tiroir` |
+| drawer | `drawer.pull` | CONTROLS | LES COMMANDES | `Drawer` |  | `The Handle`, `poignée du Tiroir`, `\bDRAWER\b`, `\bTIROIR\b` |
+| ipa | `cosmetic.heading` | IPA | API | `NotationFields` |  | `\bNOTATION\b`, `\bNOTATION\b` |
 | page | `drawer.paper` | the page | la page |  |  | `the Paper`, `le Papier` |
 | spotReduction | `inspector.spot.reduction` | Spot reduction | Réduction ponctuelle |  |  | `Réduction ciblée` |
 | spotReconstitution | `inspector.spot.reconstitution` | Spot reconstitution | Reconstitution ponctuelle |  |  | `Reconstitution ciblée` |

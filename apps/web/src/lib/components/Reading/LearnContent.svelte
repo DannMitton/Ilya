@@ -994,7 +994,7 @@
 
 						<p>Transcrivez ⟨хорошо⟩. Trois ⟨о⟩ identiques produisent trois sons différents&#160;: <code>[ʌ]</code>, <code>/ɑ/</code>, <code>/o/</code>. Activez ensuite la reconstitution&#160;: le <code>[ʌ]</code> éloigné revient à <code>/ɑ/</code>, mais aucune voyelle inaccentuée ne revient à <code>/o/</code>. La porte à sens unique à l’œuvre.</p>
 
-						<p>Essayez ensuite ⟨жена⟩ (une épouse). Sans reconstitution, le ⟨е⟩ inaccentué après le ⟨ж⟩ toujours dur apparaît comme <code>[ɨ]</code>. Dans le panneau du TIROIR, sous NOTATION, activez la reconstitution globale, et <em>Ilya</em> le restaure en <code>[ɛ]</code> — l’écart par rapport à Grayson décrit ci-dessus. Quels que soient vos paramètres globaux, si vous préférez la règle originale de Grayson, vous pouvez cliquer sur <strong>Réduction ponctuelle</strong> ou <strong>Reconstitution ponctuelle</strong> sous la pile de mots dans le TIROIR (ces intitulés répondent contextuellement à vos paramètres globaux), et votre <code>[ɨ]</code> réapparaîtra dûment.</p>
+						<p>Essayez ensuite ⟨жена⟩ (une épouse). Sans reconstitution, le ⟨е⟩ inaccentué après le ⟨ж⟩ toujours dur apparaît comme <code>[ɨ]</code>. Dans le panneau des COMMANDES, sous API, activez la reconstitution globale, et <em>Ilya</em> le restaure en <code>[ɛ]</code> — l’écart par rapport à Grayson décrit ci-dessus. Quels que soient vos paramètres globaux, si vous préférez la règle originale de Grayson, vous pouvez cliquer sur <strong>Réduction ponctuelle</strong> ou <strong>Reconstitution ponctuelle</strong> sous la pile de mots dans LES COMMANDES (ces intitulés répondent contextuellement à vos paramètres globaux), et votre <code>[ɨ]</code> réapparaîtra dûment.</p>
 
 						<p><em>Source Grayson&#160;: ch. 3 §§3, 5, 7–8 (pp. 97–129), ch. 7 §1 (pp. 263–267). Tableau de reconstitution&#160;: p. 128, note p. 129. Différenciation auditive des formes casuelles&#160;: p. 266, n. 306. Cadre accentuel&#160;: Mitton (thèse, §4.5). Note de Kochetov&#160;: communication personnelle, soutenance de récital DMA, Université de Toronto.</em></p>
 
@@ -2000,7 +2000,7 @@
 						</tbody>
 						</table>
 
-						<p><strong>Les contrôles d’Ilya.</strong> La notation par défaut des géminées dans Ilya correspond à la préférence de Grayson pour les symboles API doublés. Le basculeur de géminées, dans la section NOTATION du TIROIR, permet d’appliquer un changement global à la notation des géminées. La case à cocher dans les entrées pertinentes du TIROIR permet de contrôler la notation localement, mot par mot. Ces contrôles existent parce que la décision simple ou double relève souvent de l’interprétation, non de l’absolu. Là encore, rien ne remplace l’oreille d’une répétitrice ou d’un répétiteur natif.</p>
+						<p><strong>Le basculeur de géminées.</strong> La notation par défaut des géminées dans Ilya correspond à la préférence de Grayson pour les symboles API doublés. Le basculeur de géminées, dans la section API des COMMANDES, change la notation des géminées dans tout le texte. Les deux notations portent le même message&#160;: la consonne est longue. Le choix porte sur l’écriture, non sur le son. Là encore, pour savoir si une double graphie se chante longue, rien ne remplace l’oreille d’une répétitrice ou d’un répétiteur natif.</p>
 
 						<h4 id="learn-u7-tryit">&Agrave; vous de jouer dans Ilya</h4>
 
@@ -2016,7 +2016,7 @@
 
 						<p><strong>Les cas particuliers.</strong> Transcrivez конечно (bien sûr) et что (quoi). Dans les deux mots, ⟨ч⟩ a perdu sa composante occlusive et s’est réduit à <code>/ʃ/</code>.</p>
 
-						<p><strong>Les géminées.</strong> Transcrivez русский (russe). La graphie montre deux ⟨сс⟩, mais la ligne API affiche un seul <code>/s/</code>. Ouvrez le TIROIR et repérez les contrôles de géminées.</p>
+						<p><strong>Les géminées.</strong> Transcrivez русский (russe). La graphie montre deux ⟨сс⟩, mais la ligne API affiche un seul <code>/s/</code>. Ouvrez LES COMMANDES et repérez le basculeur de géminées, sous API.</p>
 
 						<p>La couche d’enseignement du module LEÇONS est complète. Chaque règle dont vous avez besoin pour lire un texte russe à l’aide d’Ilya a été présentée, de l’alphabet jusqu’à l’assimilation. Pour le comportement complet de chaque lettre, la Couche de référence est alphabétisée, reliée par hyperliens et encyclopédique. Et pour ce qu’aucune règle ni aucun outil ne saurait entièrement saisir, il y a l’oreille d’une répétitrice ou d’un répétiteur natif.</p>
 
@@ -2048,7 +2048,7 @@
 
 						<h2 id="learn-notation">Note sur la notation</h2>
 
-						<p>La notation phonétique est paradigmatique, non absolue. Une comparaison de dix ressources imprimées de diction lyrique russe révèle dix approches différentes de la notation de la palatalisation seule, et des inventaires vocaliques allant de sept à dix symboles. Les choix API de Grayson représentent un ensemble cohérent et bien raisonné parmi plusieurs. Là où les autorités divergent (sur la transcription de ⟨щ⟩, sur la représentation des nasales palatalisées, sur les symboles de voyelles réduites), les différences reflètent des positions réfléchies, non des erreurs. Les sélecteurs de notation d'Ilya, dans le TIROIR, rendent ces choix visibles et réversibles&#160;: vous pouvez lire à leur sujet ici, puis les voir en action là-bas. Il ne s'agit pas de tribalisme; il s'agit de comprendre les principes sous-jacents aux symboles, afin de prendre des décisions éclairées dans votre propre pratique.</p>
+						<p>La notation phonétique est paradigmatique, non absolue. Une comparaison de dix ressources imprimées de diction lyrique russe révèle dix approches différentes de la notation de la palatalisation seule, et des inventaires vocaliques allant de sept à dix symboles. Les choix API de Grayson représentent un ensemble cohérent et bien raisonné parmi plusieurs. Là où les autorités divergent (sur la transcription de ⟨щ⟩, sur la représentation des nasales palatalisées, sur les symboles de voyelles réduites), les différences reflètent des positions réfléchies, non des erreurs. Les sélecteurs de notation d'Ilya, dans LES COMMANDES, rendent ces choix visibles et réversibles&#160;: vous pouvez lire à leur sujet ici, puis les voir en action là-bas. Il ne s'agit pas de tribalisme; il s'agit de comprendre les principes sous-jacents aux symboles, afin de prendre des décisions éclairées dans votre propre pratique.</p>
 
 						<hr />
 
@@ -3026,7 +3026,7 @@
 						<p>The first claim is sound. When ⟨и⟩ follows a hard consonant, the resulting [ɨ] is not a reduction: it is the vowel’s identity in that environment. Russians know and understand that in this instance ⟨и⟩ is pronounced [ɨ], or perhaps we can understand it as [ɨ] being spelled ⟨и⟩ in this case; they amount to the same outcome. There is no source vowel to reconstitute to, it is simply the traditional vowel that is performed in this circumstance, acknowledging that [ɨ] must follow an unpalatalized consonant, never [i]. The hard consonant forces the expression of the velar-i. I agree with Grayson here; reconstitution does not apply.</p>
 						<p>I believe his second claim warrants reconsideration. When unstressed ⟨е⟩ follows one of the always-hard consonants (⟨ж⟩, ⟨ш⟩, ⟨ц⟩) to produce [ɨ], the underlying vowel is /ɛ/. /ɛ/ reduces to become [ɨ] in this case, and therefore the logic of reconstitution should still apply. I assert that on sustained notes or in slow(er) tempi, the singer can return (reconstitute) toward [ɛ]. In my experience, native Russian speakers and coaches consistently advocate this choice. Dr. Alexei Kochetov, a native Russian speaker and phonetician at the University of Toronto, offered precisely this note on my performance of Kabalevsky’s Op. 52, no. 2: “[toj ʒɨ] should probably be [toj ʒɛ] (with no reduction).”</p>
 						<p>Perhaps an articulatory argument can support reconstitution in this case? The tongue postures of [ɛ] and the always-hard consonants [ʃ], [ʒ], and [ts] occupy the same medial neighbourhood; [ɛ] is not fronted enough to impose a conflict. This is not analogous to attempting /i/ after a hard consonant, where the fronting genuinely contradicts the consonant environment.</p>
-						<p>This is the single point on which <em>Ilya</em> departs from Grayson’s reconstitution rules. When the reconstitution toggle is active, unstressed ⟨е⟩ after an always-hard consonant reconstitutes to [ɛ]. Nevertheless, if you disagree with me and wish to observe Grayson’s commitment to the inviolability of [ɨ] in this case, you can click the <strong>Spot reduction</strong> checkbox under the Word Stack in the DRAWER and your [ɨ] will dutifully reappear.</p>
+						<p>This is the single point on which <em>Ilya</em> departs from Grayson’s reconstitution rules. When the reconstitution toggle is active, unstressed ⟨е⟩ after an always-hard consonant reconstitutes to [ɛ]. Nevertheless, if you disagree with me and wish to observe Grayson’s commitment to the inviolability of [ɨ] in this case, you can click the <strong>Spot reduction</strong> checkbox under the Word Stack in CONTROLS and your [ɨ] will dutifully reappear.</p>
 						</blockquote>
 
 						<p>When to reconstitute is a matter of context and taste. A short note on a weak beat in a brisk tempo may welcome full reduction. A sustained note on a strong beat in a slow tempo may call for reconstitution. Russians seem to expect less reduction in the delivery of poetic texts, perhaps as a means of setting art apart from quotidian speech. The singer’s best confirmation comes from a native Russian coach; Ilya offers both options through the reconstitution toggle, so the singer can compare the two readings and make an informed choice.</p>
@@ -3035,7 +3035,7 @@
 
 						<p>Transcribe ⟨хорошо⟩. Three identical ⟨о⟩ letters produce three different sounds: <code>[ʌ]</code>, <code>/ɑ/</code>, <code>/o/</code>. Then toggle reconstitution on: the remote <code>[ʌ]</code> returns to <code>/ɑ/</code>, but neither unstressed vowel returns to <code>/o/</code>. The one-way door at work.</p>
 
-						<p>Then try ⟨жена⟩ (a wife). With reconstitution off, the unstressed ⟨е⟩ after always-hard ⟨ж⟩ appears as <code>[ɨ]</code>. On the DRAWER panel under NOTATION, toggle global reconstitution on, and <em>Ilya</em> restores it to <code>[ɛ]</code> — the departure from Grayson described above. Regardless of your global settings, if you prefer Grayson’s original rule, you can click <strong>Spot reduction</strong> or <strong>Spot reconstitution</strong> under the Word Stack in the DRAWER (these labels respond contextually to your global settings), and your <code>[ɨ]</code> will dutifully reappear.</p>
+						<p>Then try ⟨жена⟩ (a wife). With reconstitution off, the unstressed ⟨е⟩ after always-hard ⟨ж⟩ appears as <code>[ɨ]</code>. In CONTROLS, under IPA, toggle global reconstitution on, and <em>Ilya</em> restores it to <code>[ɛ]</code> — the departure from Grayson described above. Regardless of your global settings, if you prefer Grayson’s original rule, you can click <strong>Spot reduction</strong> or <strong>Spot reconstitution</strong> under the Word Stack in CONTROLS (these labels respond contextually to your global settings), and your <code>[ɨ]</code> will dutifully reappear.</p>
 
 						<p><em>Grayson source: Ch. 3 §§3, 5, 7–8 (pp. 97–129), Ch. 7 §1 (pp. 263–267). Reconstitution chart: p. 128, note p. 129. Aural differentiation of case forms: p. 266, fn. 306. Stress-timing framework: Mitton (dissertation, §4.5). Kochetov correction: personal communication, DMA recital adjudication, University of Toronto.</em></p>
 
@@ -4010,7 +4010,7 @@
 						</tbody>
 						</table>
 
-						<p><strong>Ilya’s controls.</strong> Ilya’s default notation of geminates aligns with Grayson’s preference for doubled IPA symbols. Use the geminate toggle in the NOTATION section of the DRAWER to apply global changes to geminate notation, or choose the checkbox on relevant DRAWER entries where you can control geminate notation locally per word. These controls exist because the single-vs-double decision is often interpretive, not absolute. Again, nothing replaces a native coach’s ear.</p>
+						<p><strong>The geminate toggle.</strong> Ilya’s default notation of geminates aligns with Grayson’s preference for doubled IPA symbols. The geminate toggle, in the IPA section of CONTROLS, changes geminate notation throughout the text. Both notations carry the same message: the consonant is long. The choice is how it is written, not what is sung. Again, for whether a doubled spelling is sung long, nothing replaces a native coach’s ear.</p>
 
 						<h4 id="learn-u7-tryit">Try This in Ilya</h4>
 
@@ -4026,7 +4026,7 @@
 
 						<p><strong>Rules-of-one.</strong> Transcribe конечно (of course) and что (what). In both words, ⟨ч⟩ has lost its stop component and reduced to <code>/ʃ/</code>.</p>
 
-						<p><strong>Geminates.</strong> Transcribe русский (Russian). The spelling shows two ⟨сс⟩, but the IPA line shows a single <code>/s/</code>. Open the DRAWER and look for the geminate controls.</p>
+						<p><strong>Geminates.</strong> Transcribe русский (Russian). The spelling shows two ⟨сс⟩, but the IPA line shows a single <code>/s/</code>. Open CONTROLS and look for the geminate toggle, under IPA.</p>
 
 						<p>The Teaching Layer of LEARN is complete. Every rule the singer needs to read a Russian text with Ilya’s help has been introduced, from the alphabet through assimilation. For any letter’s complete behaviour, the Reference Layer is alphabetised, hyperlinked, and encyclopedic. And for what no rule or tool can fully capture, there is a native coach’s ear.</p>
 
@@ -4058,7 +4058,7 @@
 
 						<h2 id="learn-notation">A Note on Notation</h2>
 
-						<p>Phonetic notation is paradigmatic, not absolute. A comparison of ten Russian lyric diction print resources reveals ten different approaches to the notation of palatalization alone, and vowel inventories ranging from seven to ten symbols. Grayson's IPA choices are one well-reasoned set among several. Where authorities differ (on the transcription of ⟨щ⟩, on the representation of palatalized nasals, on reduced vowel symbols), the differences reflect considered positions, not errors. Ilya's notation toggles, in the DRAWER, make these choices visible and reversible: you can read about them here, then see them in action there. This is not tribalism; it is understanding the principles beneath the symbols, so that you can make informed decisions in your own practice.</p>
+						<p>Phonetic notation is paradigmatic, not absolute. A comparison of ten Russian lyric diction print resources reveals ten different approaches to the notation of palatalization alone, and vowel inventories ranging from seven to ten symbols. Grayson's IPA choices are one well-reasoned set among several. Where authorities differ (on the transcription of ⟨щ⟩, on the representation of palatalized nasals, on reduced vowel symbols), the differences reflect considered positions, not errors. Ilya's notation toggles, in CONTROLS, make these choices visible and reversible: you can read about them here, then see them in action there. This is not tribalism; it is understanding the principles beneath the symbols, so that you can make informed decisions in your own practice.</p>
 
 						<hr />
 
