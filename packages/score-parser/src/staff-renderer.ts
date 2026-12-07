@@ -60,7 +60,7 @@ import { placeholderMark, rotatedEllipseHeight } from './placeholder-mark';
 import { CROSSING_RING_HEADROOM, CROSSING_RING_REACH } from './ring-geometry';
 import { drawGrace, graceGroupsOf, graceRoom, GRACE_SCALE, type GraceMetrics } from './grace-draw';
 import { keyChangeLayout, keyChangeMarkup, keyChangeRoom, doubleBarExtraPx, thinBarPx, KEY_CHANGE_CLEAR_SP, type KeyChangeGlyph, type KeyChangeLayout } from './key-change';
-import { outgoingKeyAfter, accidentalStateAtEndOf, advanceAccidentalState, carryIntoMeasure, FLAT_ORDER, keyDeclaredAt, keyInForce, keySignatureAlter, newAccidentalCarry, SHARP_ORDER, type AccidentalCarry } from './accidental-carry';
+import { outgoingKeyAfter, accidentalDrawn, accidentalStateAtEndOf, advanceAccidentalState, carryIntoMeasure, FLAT_ORDER, keyDeclaredAt, keyInForce, keySignatureAlter, newAccidentalCarry, SHARP_ORDER, type AccidentalCarry } from './accidental-carry';
 export { accidentalKey, accidentalStateAtEndOf, advanceAccidentalState, carryIntoMeasure, newAccidentalCarry, type AccidentalCarry, type AccidentalMark } from './accidental-carry';
 
 /**
@@ -191,26 +191,6 @@ export const METER_RUN_IN_SP = 2;
  */
 export const METER_KEY_CLEAR_SP = 1;
 export const METER_BARLINE_CLEAR_SP = 1;
-
-/**
- * The air between a courtesy accidental and each of its parentheses, in stave
- * spaces (N.102 increment 1a, Dann's ruling 2026-09-02).
- *
- * Increment 1 abutted the three glyphs at their bounding boxes, and abutted is
- * what Finale Maestro's own boxes make it: the parenthesis box ends where its
- * ink ends, so a sharp's outer stroke and a parenthesis's inner stroke meet
- * with nothing between them. This is the gap Dann ruled in.
- *
- * JUDGEMENT, and it carries no rule number. The Gould extraction is not on
- * this machine, so 0.2 is Dann's value and not a citation. It is exported so
- * the tests read the same number the renderer draws, rather than repeating a
- * literal that could drift from it.
- *
- * THE GAP IS THE FIRST THING TO GIVE. Where the measure-opening floor binds,
- * the gap closes by exactly as much as the floor asks, down to nothing, before
- * the cluster is allowed to move right off the accidental's own position.
- */
-export const COURTESY_GAP_SP = 0.2;
 
 /**
  * The air between the sung unit's right ink edge and the turning unit's left
@@ -1207,9 +1187,8 @@ export interface InkMetrics {
   restHalfW(base: NoteBase): number;
   /** 0 where the alteration has no glyph at all. */
   accidentalW(alter: number): number;
-  /** Parens, gaps, and accidental at the FULL `COURTESY_GAP_SP`; 0 where none draws. */
-  courtesyClusterW(alter: number): number;
-  courtesyParts(alter: number): { wL: number; wA: number; wR: number; gap: number } | undefined;
+  /** A7: a parenthesized accidental: the face's one glyph (`PreparedSmuflFont.parens`), else the sign between the registry parentheses, abutting; 0 where none draws. */
+  parensW(alter: number): number;
   dotW: number;
   dotClear: number;
   turningHeadW: number;
@@ -1244,17 +1223,6 @@ export function inkMetrics(options: StaffRenderOptions = {}): InkMetrics {
        `ACC_GAP_PX`, at font-size 15. */
     return ACCIDENTAL_GLYPH[alter] ? 12.3 : 0;
   };
-  const courtesyParts = (alter: number) => {
-    if (!smufl) return undefined;
-    const name = ACCIDENTAL_SMUFL[alter];
-    if (!name) return undefined;
-    return {
-      wL: sp(smufl.glyph('accidentalParensLeft').widthSp),
-      wA: sp(smufl.glyph(name).widthSp),
-      wR: sp(smufl.glyph('accidentalParensRight').widthSp),
-      gap: sp(COURTESY_GAP_SP),
-    };
-  };
   return {
     lineGap,
     sp,
@@ -1262,13 +1230,15 @@ export function inkMetrics(options: StaffRenderOptions = {}): InkMetrics {
     ledgerHalf: (base) => (smufl ? round2px(headHalfW(base) + sp(ed!.legerLineExtension)) : 11),
     restHalfW: (base) => (smufl ? sp(smufl.glyph(REST_SMUFL[base]).widthSp / 2) : 5),
     accidentalW,
-    courtesyParts,
-    courtesyClusterW: (alter) => {
-      const c = courtesyParts(alter);
-      if (c) return c.wL + c.wA + c.wR + 2 * c.gap;
+    parensW: (alter) => {
+      const name = ACCIDENTAL_SMUFL[alter];
+      if (smufl && name) {
+        const one = smufl.parens?.(alter);
+        return one ? sp(one.widthSp) : sp(smufl.glyph('accidentalParensLeft').widthSp + smufl.glyph(name).widthSp + smufl.glyph('accidentalParensRight').widthSp);
+      }
       /* Primitive mode draws `(♮)` as one text run at `nx - 25`, which implies
          this width against the same head half and `ACC_GAP_PX`. */
-      return ACCIDENTAL_GLYPH[alter] ? 17.3 : 0;
+      return smufl ? 0 : ACCIDENTAL_GLYPH[alter] ? 17.3 : 0;
     },
     dotW: smufl ? sp(smufl.glyph('augmentationDot').widthSp) : sp(0.4),
     dotClear: sp(0.5),
@@ -1403,14 +1373,10 @@ export function columnInk(
 
   // ── Left: the head, then whatever accidental the rule says draws ──
   let left = M.headHalfW(base);
-  const mark = advanceAccidentalState(pitch, accState.fifths, accState.measureAcc, accState.prevMeasureAcc);
-  if (mark === 'required') {
-    const w = M.accidentalW(pitch.alter);
-    if (w > 0) left = Math.max(left, M.headHalfW(base) + ACC_GAP_PX + w);
-  } else if (mark === 'courtesy') {
-    const w = M.courtesyClusterW(pitch.alter);
-    if (w > 0) left = Math.max(left, M.headHalfW(base) + ACC_GAP_PX + w);
-  }
+  // A7: what draws is `accidentalDrawn`'s answer, the call the draw loop makes, the print and her brackets included.
+  const drawn = accidentalDrawn({ pitch, accidentalDisplay: ev.accidentalDisplay }, accState.fifths, accState.measureAcc, accState.prevMeasureAcc);
+  const accW = drawn === 'bare' ? M.accidentalW(pitch.alter) : drawn === 'parens' ? M.parensW(pitch.alter) : 0;
+  if (accW > 0) left = Math.max(left, M.headHalfW(base) + ACC_GAP_PX + accW);
 
   // ── Right: the head, an up-stem, the dots ──
   const dotCount = ev.duration.dots ?? 0;
@@ -2705,12 +2671,13 @@ export function renderAnalyzedStaff(
     // Measure-opening notes nudge the accidental right so it clears the
     // barline at nx - 18 (Kimi's collision rule, 2026-07-12).
     //
-    // THE RULE ITSELF LIVES IN `advanceAccidentalState` since N.102 increment
-    // 1b, so `accidentalStateAtEndOf` can answer what a slice inherits by
-    // making the same call this loop makes. Everything below decides only what
-    // the mark LOOKS like; what it is was decided there.
-    const mark = advanceAccidentalState(pitch, carry.fifths, carry.measureAcc, carry.prevMeasureAcc);
-    if (mark === 'required') {
+    // WHAT DRAWS IS DECIDED IN `accidentalDrawn` (A7, N.190): the rule
+    // (`advanceAccidentalState`, N.102), what a MusicXML score prints, and the
+    // singer's brackets, in one call that `columnInk` and `doubleAccidentalsDrawn`
+    // also make, so the width, the count, and the page cannot disagree. Everything
+    // below decides only what the mark LOOKS like.
+    const drawnAs = accidentalDrawn({ pitch, accidentalDisplay: ev.accidentalDisplay }, carry.fifths, carry.measureAcc, carry.prevMeasureAcc);
+    if (drawnAs === 'bare') {
       /* The width is `inkMetrics`'s in both modes since N.103, so the spacer's
          left extent and this placement are the same number. Primitive mode's
          `nx - 20` is now that arithmetic rather than a literal, and lands on
@@ -2730,83 +2697,35 @@ export function renderAnalyzedStaff(
             ),
           );
       }
-    } else if (mark === 'courtesy') {
-      /* ── THE COURTESY ACCIDENTAL ACROSS A BARLINE (N.102, increment 1) ──
-         Gould p.81, extraction v7 rule 121, as distilled by the desk in
-         `brief-n102-courtesy-accidentals_r1_2026-09-02.md` §2: a pitch altered
-         in one bar and repeated in the next carries either a restated
-         accidental or an explicit cancellation, EVEN THOUGH the barline has
-         reset it, and even when the key signature already restores the pitch.
-         The extraction itself is not on this machine, so the rule's own words
-         are the brief's paraphrase and not a quotation. Until now this file
-         had no courtesy accidental of any kind, and what a walk once read as
-         one was a mandatory cancellation
-         (`memo-mobile-slice4_r1_2026-08-27.md` §1).
+    } else if (drawnAs === 'parens') {
+      /* ── A PARENTHESIZED ACCIDENTAL IS ONE GLYPH (A7; Dann 2026-10-19 15:28) ──
+         The rule's courtesy (N.102; Gould v7 rule 121), a sign the score prints in
+         parentheses, and the singer's bracket all draw the face's own
+         `accidental*Parens` glyph (`PreparedSmuflFont.parens`), hung from the RIGHT:
+         its right edge lands where a bare sign's would, so the sign keeps the
+         position a required one takes and the brackets grow leftward. A face with
+         none (Leland) draws the two registry parentheses and the sign, abutting,
+         as one unit of the same width. At a bar's opening it moves right off the
+         `nx - 16` floor at once, as a required sign does; Gould v7 rule 124:
+         accidentals sit "always entirely to the right of a barline".
 
-         THE BRANCH IS AN `else`, so it can only fire where the required
-         accidental did not. The three conditions on it are r121's own: the
-         pitch was altered in the directly preceding bar (`prevMeasureAcc` has
-         the key), it now sounds at a different alter, and no accidental has
-         been stated for it yet in THIS bar. A required accidental is never
-         parenthesized, and nothing here changes one.
-
-         IT IS DRAWN ONCE. Writing `measureAcc` makes the bar behave as though
-         the accidental had been stated, and clearing the key from
-         `prevMeasureAcc` makes a second recurrence in this same bar draw
-         nothing. Either alone would do it; both are written because the
-         invariant is worth stating twice rather than inferring.
-
-         KEYED ON STEP AND OCTAVE (r116), so B flat in bar 1 says nothing at
-         all about a B in another octave in bar 2.
-
-         AND IT IS INK, NOT A CONFIDENCE MARK. `#1a1612`, the same colour as
-         every required accidental, never the analysis layer's lavender. A
-         courtesy accidental is an engraving convention. It does not say Ilya
-         is unsure; it says the singer is not misreading.
-
-         SCOPE. Sung line only, this desk's default. The turning layer keeps
-         its own per-measure state and draws no courtesy at all. Rule 122, the
-         generous cautionaries of chromatic music, is NOT built here. */
-      if (smufl) {
-        const name = ACCIDENTAL_SMUFL[pitch.alter];
-        if (name) {
-          /* Parens left, accidental, parens right, with `COURTESY_GAP_SP` of
-             air on each side of the accidental (increment 1a), and the whole
-             cluster hung from the RIGHT: its right edge lands exactly where a
-             bare accidental's right edge would, so the accidental keeps the
-             position the required one would have taken and the brackets grow
-             leftward from it.
-
-             THE GAP GIVES BEFORE THE CLUSTER MOVES. A measure-opening cluster
-             may reach back past the `nx - 16` floor that keeps it off the
-             barline at `nx - 18`. When it does, `overrun` is how far, and the
-             gap closes by half of it on each side, which buys back exactly
-             that much and holds the right edge where it was. Only when the
-             whole gap is spent does the cluster move right, and at that point
-             `gap` is 0 and the arithmetic is increment 1's exactly, so the
-             behaviour Dann walked on 2026-09-02 is what a cluster too wide for
-             its bar still gets.
-
-             HALF ON EACH SIDE rather than closing one gap first: the brackets
-             stay symmetrical about the accidental at every width, and an
-             asymmetric pair reads as a mistake rather than as tight spacing. */
-          const { wL, wA, wR, gap: gapWanted } = M.courtesyParts(pitch.alter)!;
-          const rightEdge = nx - headHalfW - ACC_GAP_PX;
-          const floor = newMeasure ? nx - 16 : -Infinity;
-          const overrun = Math.max(0, floor - (rightEdge - (wL + wA + wR + 2 * gapWanted)));
-          const gap = Math.max(0, gapWanted - overrun / 2);
-          const clusterW = wL + wA + wR + 2 * gap;
-          const gx = Math.max(rightEdge - clusterW, floor);
+         INK, NOT A CONFIDENCE MARK: `#1a1612`, as every required accidental. The
+         turning layer keeps its own state and draws no courtesy (N.106). */
+      const name = ACCIDENTAL_SMUFL[pitch.alter];
+      if (smufl && name) {
+        const w = M.parensW(pitch.alter);
+        const gx = Math.max(nx - headHalfW - ACC_GAP_PX - w, newMeasure ? nx - 16 : -Infinity);
+        const one = smufl.parens?.(pitch.alter);
+        if (one) parts.push(partOfEvent(`<text x="${round2(gx)}" y="${round2(y)}" font-size="${glyphSize}px" font-family="${esc(o.fontFamily)}" fill="#1a1612">${one.char}</text>`, ev.id));
+        else {
+          const wL = sp(smufl.glyph('accidentalParensLeft').widthSp);
           parts.push(partOfEvent(glyphAt('accidentalParensLeft', gx, y, '#1a1612', true), ev.id));
-          parts.push(partOfEvent(glyphAt(name, gx + wL + gap, y, '#1a1612', true), ev.id));
-          parts.push(partOfEvent(glyphAt('accidentalParensRight', gx + wL + gap + wA + gap, y, '#1a1612', true), ev.id));
+          parts.push(partOfEvent(glyphAt(name, gx + wL, y, '#1a1612', true), ev.id));
+          parts.push(partOfEvent(glyphAt('accidentalParensRight', gx + wL + sp(smufl.glyph(name).widthSp), y, '#1a1612', true), ev.id));
         }
-      } else {
+      } else if (!smufl) {
         // Primitive mode has no font to measure, so it brackets with the
-        // ordinary parentheses it already draws text with. The rule is the
-        // renderer's, not the font's, and a mode that drew the required
-        // accidental but not the courtesy would be wrong in the mode the
-        // sandbox tests by default.
+        // ordinary parentheses it already draws text with.
         const g = ACCIDENTAL_GLYPH[pitch.alter] ?? '';
         if (g)
           parts.push(

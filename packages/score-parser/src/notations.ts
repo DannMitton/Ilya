@@ -12,6 +12,9 @@
  */
 import type { Articulation, FermataInfo, ParseWarning, SlurEnd, VocalLineEvent } from './types';
 
+/** A7 (N.190): what one note prints for its accidental, as `VocalLineEvent.accidentalDisplay.print` holds it. */
+export type PrintedAccidental = NonNullable<NonNullable<VocalLineEvent['accidentalDisplay']>['print']>;
+
 interface XmlEl {
 	readonly tagName: string;
 	getAttribute(name: string): string | null;
@@ -156,4 +159,37 @@ export function pairSlurs(vocalLine: readonly VocalLineEvent[], warnings: ParseW
 	}
 	for (const { end, ev } of open.values()) warn(`Slur ${end.number} starts and never stops; the start is left unpaired.`, ev);
 	return paired;
+}
+
+// ── The printed accidental (A7, N.190) ──────────────────────────────
+
+/** The five signs the renderer draws, by MusicXML's `<accidental>` value, as the alteration each one shows. */
+const PRINTED_ALTER: Record<string, number> = { sharp: 1, flat: -1, natural: 0, 'double-sharp': 2, 'flat-flat': -2 };
+
+/**
+ * The sign one `<note>` prints (A7, N.190; Dann 2026-10-19 and 2026-12-07): a bare or a
+ * parenthesized sign (`parentheses="yes"`), or `'none'`. `print-object="no"` prints nothing.
+ * `bracket`, `cautionary`, and `editorial` change nothing drawn. A value outside the five
+ * (`natural-sharp`, `sharp-sharp`, the quarter tones) is read as no sign, with a warning.
+ */
+export function readPrintedAccidental(note: XmlEl, warnings: ParseWarning[], measureIndex: number, eventId: string): PrintedAccidental {
+	const el = directChildren(note, 'accidental')[0];
+	if (!el || el.getAttribute('print-object') === 'no') return 'none';
+	const value = (el.textContent ?? '').trim();
+	const alter = PRINTED_ALTER[value];
+	if (alter === undefined) {
+		warnings.push({ code: 'unrecognised-element', message: `Accidental '${value}' is not one Ilya draws; the note takes the accidental rule.`, location: { measureIndex, eventId } });
+		return 'none';
+	}
+	return { alter, parens: el.getAttribute('parentheses') === 'yes' };
+}
+
+/**
+ * A7 (N.190), after the whole part is read: where the part prints no sign at all (a scan,
+ * a file that prints none), no note keeps a mark, so every note takes the accidental rule
+ * whole. Where it prints one, every note keeps its own: its sign, or `'none'`.
+ */
+export function unmarkUnprintedPart(vocalLine: VocalLineEvent[]): void {
+	if (vocalLine.some((ev) => typeof ev.accidentalDisplay?.print === 'object')) return;
+	for (const ev of vocalLine) delete ev.accidentalDisplay;
 }

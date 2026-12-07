@@ -12,6 +12,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import {
   demoProfile,
   demoResolver,
@@ -36,7 +37,6 @@ import {
   HYPHEN_PAD,
   LINE_END_HYPHEN_OFFSET_PX,
   CYR_FONT_SIZE,
-  COURTESY_GAP_SP,
   HYPHEN_HALF,
   layoutColumns,
   meterDeclaredAt,
@@ -1363,15 +1363,15 @@ describe('columnInk (N.103)', () => {
     expect(M.accidentalW(-1)).toBeGreaterThan(0);
   });
 
-  it('adds the whole courtesy cluster on the left, parentheses and gaps included', () => {
+  it('adds the whole parenthesized natural on the left (A7: one glyph)', () => {
     // B flat in bar 1, B natural in bar 2: r121's plain cancellation, and the
-    // cluster is wider than the bare natural the required branch would draw.
+    // parenthesized glyph is wider than the bare natural the required branch would draw.
     const carry = newAccidentalCarry(0);
     const turningState: Record<string, number> = {};
     inkOf(note(P('B', 4, -1), { id: 'c1', measureIndex: 0 }), undefined, carry, turningState);
     const ink = inkOf(note(P('B', 4, 0), { id: 'c2', measureIndex: 1 }), undefined, carry, turningState);
-    expect(ink.left).toBeCloseTo(HEAD_HALF + ACC_GAP + M.courtesyClusterW(0), 6);
-    expect(M.courtesyClusterW(0)).toBeGreaterThan(M.accidentalW(0));
+    expect(ink.left).toBeCloseTo(HEAD_HALF + ACC_GAP + M.parensW(0), 6);
+    expect(M.parensW(0)).toBeGreaterThan(M.accidentalW(0));
   });
 
   it('adds the augmentation dot on the right', () => {
@@ -1425,7 +1425,7 @@ describe('columnInk (N.103)', () => {
     const ink = columnInk(note(P('B', 4, -1)), undefined, carry, {}, { clef: 'treble' });
     expect(ink.left).toBeCloseTo(prim.headHalfW('quarter') + ACC_GAP + prim.accidentalW(-1), 6);
     expect(prim.accidentalW(-1)).toBeGreaterThan(0);
-    expect(prim.courtesyClusterW(0)).toBeGreaterThan(0);
+    expect(prim.parensW(0)).toBeGreaterThan(0);
     expect(prim.turningHeadW).toBeGreaterThan(0);
   });
 });
@@ -1846,6 +1846,8 @@ const PARENS_RIGHT = String.fromCodePoint(0xe26b);
 const NATURAL = String.fromCodePoint(0xe261);
 const FLAT = String.fromCodePoint(0xe260);
 const SHARP = String.fromCodePoint(0xe262);
+/** A7: the one-glyph parenthesized natural, at Finale Maestro's own codepoint (`syntheticSmuflFont` takes Maestro's five). */
+const NATURAL_PARENS = String.fromCodePoint(0xf5d6);
 
 /** One quarter note, spelled [measure, step, octave, alter]. */
 type Slot = [number, Pitch['step'], number, number];
@@ -1915,15 +1917,13 @@ describe('courtesy accidentals across a barline (N.102 increment 1)', () => {
 
   /** Every accidental-family glyph the SMuFL render drew, in document order. */
   const accidentalRun = (svg: string): string =>
-    [...svg.matchAll(/>([\u{E260}-\u{E26B}])<\/text>/gu)].map((m) => m[1]).join('');
+    [...svg.matchAll(/>([\u{E260}-\u{E26B}\u{F5D5}-\u{F5D9}])<\/text>/gu)].map((m) => m[1]).join('');
 
   it('cancels in bar 2 a flat stated in bar 1, in parentheses, though C major already gives the natural', () => {
     // The whole rule in one case: B flat, barline, B natural. The barline has
     // reset the flat and the key signature agrees with the natural, so nothing
     // was drawn here before N.102.
-    expect(accidentalRun(glyphs([[0, 'B', 4, -1], [1, 'B', 4, 0]]))).toBe(
-      FLAT + PARENS_LEFT + NATURAL + PARENS_RIGHT,
-    );
+    expect(accidentalRun(glyphs([[0, 'B', 4, -1], [1, 'B', 4, 0]]))).toBe(FLAT + NATURAL_PARENS);
   });
 
   it('draws the same case in primitive mode, where there is no font to measure', () => {
@@ -1936,8 +1936,8 @@ describe('courtesy accidentals across a barline (N.102 increment 1)', () => {
     // Bar 3's B natural follows a bar 2 that stated nothing about B, so r121
     // has no altered pitch to restate and the page stays quiet.
     const svg = glyphs([[0, 'B', 4, -1], [1, 'B', 4, 0], [2, 'B', 4, 0]]);
-    expect(accidentalRun(svg)).toBe(FLAT + PARENS_LEFT + NATURAL + PARENS_RIGHT);
-    expect((svg.match(new RegExp(PARENS_LEFT, 'gu')) ?? []).length).toBe(1);
+    expect(accidentalRun(svg)).toBe(FLAT + NATURAL_PARENS);
+    expect((svg.match(new RegExp(NATURAL_PARENS, 'gu')) ?? []).length).toBe(1);
   });
 
   it('draws a required accidental bare, and never parenthesizes one', () => {
@@ -1953,9 +1953,7 @@ describe('courtesy accidentals across a barline (N.102 increment 1)', () => {
     // The first B in bar 2 takes the cancellation; the second is governed by
     // it and takes nothing, exactly as a stated accidental governs the rest of
     // its bar.
-    expect(accidentalRun(glyphs([[0, 'B', 4, -1], [1, 'B', 4, 0], [1, 'B', 4, 0]]))).toBe(
-      FLAT + PARENS_LEFT + NATURAL + PARENS_RIGHT,
-    );
+    expect(accidentalRun(glyphs([[0, 'B', 4, -1], [1, 'B', 4, 0], [1, 'B', 4, 0]]))).toBe(FLAT + NATURAL_PARENS);
   });
 
   it('keys on step AND octave, so another octave says nothing (r116 per the brief)', () => {
@@ -1971,34 +1969,20 @@ describe('courtesy accidentals across a barline (N.102 increment 1)', () => {
     expect(accidentalRun(glyphs([[0, 'B', 4, -1], [2, 'B', 4, 0]]))).toBe(FLAT);
   });
 
-  it('draws the cluster in ink, never in the lavender of the analysis layer', () => {
+  it('draws the courtesy in ink, never in the lavender of the analysis layer', () => {
     // A courtesy accidental is an engraving convention, not a confidence mark.
     const svg = glyphs([[0, 'B', 4, -1], [1, 'B', 4, 0]]);
-    const cluster = [...svg.matchAll(/<text [^>]*fill="([^"]+)"[^>]*>[\u{E26A}\u{E26B}]<\/text>/gu)];
-    expect(cluster.length).toBe(2);
+    const cluster = [...svg.matchAll(/<text [^>]*fill="([^"]+)"[^>]*>[\u{F5D6}]<\/text>/gu)];
+    expect(cluster.length).toBe(1);
     expect(cluster.every((m) => m[1] === '#1a1612')).toBe(true);
   });
 
-  it('binds all three glyphs to the note, so the selection squircle encloses them', () => {
+  it('binds the glyph to the note, so the selection squircle encloses it', () => {
     // The accidental has carried `data-of-event` since the squircle was found
-    // slicing through one; a bracketed accidental is three marks with the same
-    // need.
+    // slicing through one; a bracketed accidental has the same need.
     const svg = glyphs([[0, 'B', 4, -1], [1, 'B', 4, 0]]);
-    const bound = [...svg.matchAll(/<text data-of-event="c2"[^>]*>([\u{E260}-\u{E26B}])<\/text>/gu)];
-    expect(bound.map((m) => m[1]).join('')).toBe(PARENS_LEFT + NATURAL + PARENS_RIGHT);
-  });
-
-  it('abuts the three glyphs and lands the cluster where the bare accidental would end', () => {
-    // Parens left, accidental, parens right, at their bounding boxes with no
-    // gap, and the cluster's RIGHT edge where a bare accidental's right edge
-    // would sit. The synthetic font gives every glyph a width of 1.18 spaces
-    // and the default lineGap is 12, so each step is 14.16 px.
-    const svg = glyphs([[0, 'B', 4, -1], [1, 'B', 4, 0]]);
-    const xs = [...svg.matchAll(/<text [^>]*x="([-\d.]+)"[^>]*>([\u{E26A}\u{E261}\u{E26B}])<\/text>/gu)]
-      .map((m) => Number(m[1]));
-    expect(xs.length).toBe(3);
-    expect(xs[1] - xs[0]).toBeCloseTo(14.16, 5);
-    expect(xs[2] - xs[1]).toBeCloseTo(14.16, 5);
+    const bound = [...svg.matchAll(/<text data-of-event="c2"[^>]*>([\u{E260}-\u{E26B}\u{F5D5}-\u{F5D9}])<\/text>/gu)];
+    expect(bound.map((m) => m[1]).join('')).toBe(NATURAL_PARENS);
   });
 
   it('keeps a measure-opening cluster clear of the barline it follows', () => {
@@ -2006,7 +1990,7 @@ describe('courtesy accidentals across a barline (N.102 increment 1)', () => {
     // is the branch under test: the cluster is nudged right rather than
     // allowed to reach back across the barline at `nx - 18`.
     const svg = glyphs([[0, 'B', 4, -1], [1, 'B', 4, 0]]);
-    const left = Number(svg.match(new RegExp(`<text [^>]*x="([-\\d.]+)"[^>]*>${PARENS_LEFT}</text>`, 'u'))![1]);
+    const left = Number(svg.match(new RegExp(`<text [^>]*x="([-\\d.]+)"[^>]*>${NATURAL_PARENS}</text>`, 'u'))![1]);
     const bars = [...svg.matchAll(/<line x1="([\d.]+)" y1="72" x2="\1"/g)].map((m) => Number(m[1]));
     const opening = Math.max(...bars.filter((x) => x < left + 1));
     expect(left).toBeGreaterThan(opening);
@@ -2044,125 +2028,67 @@ describe('courtesy accidentals across a barline (N.102 increment 1)', () => {
   });
 });
 
-// ── N.102 increment 1a: the courtesy's parentheses breathe ───────────
+// ── A7 (N.190): a parenthesized accidental is one glyph ──────────────
 //
-// Dann's ruling, 2026-09-02. Increment 1 abutted the three glyphs at their
-// bounding boxes, so a sharp's outer stroke and a parenthesis's inner stroke
-// met with nothing between them. `COURTESY_GAP_SP` puts 0.2 stave-spaces on
-// each side of the accidental, and the gap is the FIRST thing to give: where
-// the measure-opening floor binds, the gap closes before the cluster is
-// allowed to move right off the accidental's own position.
-//
-// The three cases are the three the ruling names, and each is reached by
-// changing only the glyph widths the font reports, never the rule.
-describe('the courtesy cluster breathes (N.102 increment 1a)', () => {
-  /**
-   * A synthetic font whose every glyph is `widthSp` wide, so the case a test
-   * lands in is set by one number. `syntheticSmuflFont` fixes 1.18 spaces,
-   * which at the default 12 px lineGap overruns the measure-opening floor by
-   * far more than the gap can buy back; the narrower font below overruns it by
-   * less, which is the only way to reach the middle case.
-   */
-  const fontOfWidth = (widthSp: number) => {
-    const glyphBBoxes: Record<string, { bBoxNE: [number, number]; bBoxSW: [number, number] }> = {};
-    const glyphsWithAnchors: Record<string, Record<string, [number, number]>> = {};
-    for (const name of REQUIRED_GLYPHS) {
-      glyphBBoxes[name] = { bBoxNE: [widthSp, 0.5], bBoxSW: [0, -0.5] };
-      glyphsWithAnchors[name] = { stemUpSE: [widthSp, 0.168], stemDownNW: [0, -0.168] };
-    }
-    return prepareSmuflFont({
-      fontName: 'GapFont',
-      fontVersion: '1.0',
-      engravingDefaults: {
-        staffLineThickness: 0.13, stemThickness: 0.12, beamThickness: 0.5, beamSpacing: 0.25,
-        thinBarlineThickness: 0.16, thickBarlineThickness: 0.5,
-        legerLineThickness: 0.16, legerLineExtension: 0.4, tupletBracketThickness: 0.16,
-        tieMidpointThickness: 0.22, tieEndpointThickness: 0.1,
-        slurMidpointThickness: 0.22, slurEndpointThickness: 0.1,
-      },
-      glyphBBoxes,
-      glyphsWithAnchors,
-    });
-  };
-
+// Dann's ruling of 2026-10-19 15:28: the face's own `accidental*Parens` glyph
+// replaces the three-glyph cluster and its gap (`COURTESY_GAP_SP`, N.102
+// increment 1a), whose three tests ("the courtesy cluster breathes") went with
+// it. The glyph hangs from the right as the cluster did, and a face with none
+// (Leland) draws the two registry parentheses and the sign abutting.
+describe('a parenthesized accidental is one glyph (A7)', () => {
   const LINE_GAP = 12; // the renderer's default, restated so the arithmetic below is readable
 
-  /** The x of each glyph in the courtesy cluster, left to right. */
-  const clusterXs = (svg: string): number[] => {
-    const all = [...svg.matchAll(/<text [^>]*x="([-\d.]+)"[^>]*>([\u{E260}-\u{E26B}])<\/text>/gu)]
+  /** The x and codepoint of every accidental-family glyph, the five parenthesized ones included, left to right. */
+  const clusterXs = (svg: string): { x: number; cp: number }[] =>
+    [...svg.matchAll(/<text [^>]*x="([-\d.]+)"[^>]*>([\u{E260}-\u{E26B}\u{F5D5}-\u{F5E4}])<\/text>/gu)]
       .map((m) => ({ x: Number(m[1]), cp: m[2].codePointAt(0)! }));
-    const i = all.findIndex((m) => m.cp === 0xe26a);
-    expect(i, 'no courtesy cluster was drawn').toBeGreaterThanOrEqual(0);
-    return all.slice(i, i + 3).map((m) => m.x);
-  };
 
   /** The notehead's centre, which is what every accidental offset is measured from. */
   const noteheadCentre = (svg: string, id: string, widthSp: number): number =>
     Number(eventGroup(svg, id).match(/<text [^>]*x="([-\d.]+)"[^>]*>\u{E0A4}<\/text>/u)![1]) +
     (widthSp / 2) * LINE_GAP;
 
-  /** The x a bare accidental's RIGHT edge would take: what the cluster hangs from. */
-  const bareRightEdge = (nx: number, widthSp: number): number => nx - (widthSp / 2) * LINE_GAP - 1.5;
-
-  it('takes the full gap on both sides where the floor does not bind', () => {
+  it('hangs the one glyph from where a bare accidental would end, mid-measure', () => {
     // The courtesy is on the THIRD note: G4 opens bar 2 and draws nothing, so
-    // the B4 that takes the cancellation is mid-measure and `newMeasure` is
-    // false. With no floor the cluster hangs entirely from the right edge.
-    const w = 1.18;
-    const svg = render([[0, 'B', 4, -1], [1, 'G', 4, 0], [1, 'B', 4, 0]], {
-      font: syntheticSmuflFont(), fontFamily: 'TestFont',
-    });
-    const [xL, xA, xR] = clusterXs(svg);
-    const glyphW = w * LINE_GAP;
-    const gap = COURTESY_GAP_SP * LINE_GAP;
-    expect(xA - xL).toBeCloseTo(glyphW + gap, 5);
-    expect(xR - xA).toBeCloseTo(glyphW + gap, 5);
-    // And the accidental still ends where a bare one would: the brackets grew
-    // leftward, they did not push the accidental off its place.
-    expect(xR + glyphW).toBeCloseTo(bareRightEdge(noteheadCentre(svg, 'c3', w), w), 5);
+    // the B4 that takes the cancellation is mid-measure and no floor binds.
+    // `syntheticSmuflFont`: noteheads 1.18 spaces, the parenthesized glyphs 2.36.
+    const svg = render([[0, 'B', 4, -1], [1, 'G', 4, 0], [1, 'B', 4, 0]], { font: syntheticSmuflFont(), fontFamily: 'TestFont' });
+    const run = clusterXs(svg);
+    expect(run.map((g) => g.cp)).toEqual([0xe260, 0xf5d6]);
+    const nx = noteheadCentre(svg, 'c3', 1.18);
+    expect(run[1].x + 2.36 * LINE_GAP).toBeCloseTo(nx - (1.18 / 2) * LINE_GAP - 1.5, 5);
   });
 
-  it('closes the gap part way, and no further, where the floor binds by less than two gaps', () => {
-    // GapFont at 0.3 spaces: the full-gap cluster reaches 18.9 px left of the
-    // notehead centre and the floor sits at 16, so it overruns by 2.9 px. That
-    // is inside the 4.8 px the two gaps can buy back, so each gap gives 1.45 px
-    // and the cluster's right edge does not move at all.
-    const w = 0.3;
-    const svg = render([[0, 'B', 4, -1], [1, 'B', 4, 0]], {
-      font: fontOfWidth(w), fontFamily: 'GapFont',
-    });
-    const [xL, xA, xR] = clusterXs(svg);
-    const glyphW = w * LINE_GAP;
-    const nx = noteheadCentre(svg, 'c2', w);
-    const gap = xA - xL - glyphW;
+  const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
+  const face = (path: string, fallback?: ReturnType<typeof prepareSmuflFont>) => prepareSmuflFont(JSON.parse(readFileSync(new URL(path, fonts), 'utf8')), fallback);
+  const bravura = face('bravura/bravura_metadata.json');
+  const maestro = face('finale-maestro/FinaleMaestro.json', bravura);
+  const leland = face('leland/leland_metadata.json', bravura);
 
-    expect(gap).toBeCloseTo(0.95, 5);                         // 2.4 wanted, 1.45 given back
-    expect(gap).toBeGreaterThan(0);
-    expect(gap).toBeLessThan(COURTESY_GAP_SP * LINE_GAP);
-    expect(xR - xA).toBeCloseTo(glyphW + gap, 5);             // still symmetrical
-    expect(xL).toBeCloseTo(nx - 16, 5);                       // the floor holds it
-    expect(xR + glyphW).toBeCloseTo(bareRightEdge(nx, w), 5); // and the accidental keeps its place
+  it("draws each face's own character for the parenthesized sharp, and Leland's three glyphs", () => {
+    // An F sharp the singer bracketed (`accidentalDisplay.form`), so the sharp is asked for directly.
+    const run = (font: ReturnType<typeof prepareSmuflFont>) => {
+      const parsed = scoreOf([[0, 'F', 4, 1]]);
+      parsed.vocalLine[0] = { ...parsed.vocalLine[0], accidentalDisplay: { form: 'parens' } };
+      const analyzed = analyzeScore(parsed, bareProfile, () => undefined, { generatedAt: '2026-12-07T00:00:00.000Z' });
+      const svg = renderAnalyzedStaff(parsed, analyzed, { clef: 'treble', font, fontFamily: 'X' });
+      return clusterXs(svg).map((g) => g.cp);
+    };
+    expect(run(maestro)).toEqual([0xf5d7]);
+    expect(run(bravura)).toEqual([0xf5e2]);
+    expect(leland.parens?.(1)).toBeUndefined();
+    expect(run(leland)).toEqual([0xe26a, 0xe262, 0xe26b]);
   });
 
-  it('spends the gap entirely and then moves the cluster, where the floor binds by more', () => {
-    // The 1.18-space font at a measure opening overruns the floor by 39.86 px,
-    // which two gaps of 2.4 cannot buy back. The gap goes to nothing and the
-    // cluster sits on the floor: increment 1's geometry exactly, which is what
-    // Dann walked, so a cluster too wide for its bar loses nothing it had.
-    const w = 1.18;
-    const svg = render([[0, 'B', 4, -1], [1, 'B', 4, 0]], {
-      font: syntheticSmuflFont(), fontFamily: 'TestFont',
-    });
-    const [xL, xA, xR] = clusterXs(svg);
-    const glyphW = w * LINE_GAP;
-    const nx = noteheadCentre(svg, 'c2', w);
-
-    expect(xA - xL).toBeCloseTo(glyphW, 5); // abutted: no gap left to give
-    expect(xR - xA).toBeCloseTo(glyphW, 5);
-    expect(xL).toBeCloseTo(nx - 16, 5);
-    // The right edge is now PAST where a bare accidental would end, which is
-    // the collision the floor accepts rather than crossing the barline.
-    expect(xR + glyphW).toBeGreaterThan(bareRightEdge(nx, w));
+  it("abuts Leland's three glyphs and hangs them from the same right edge", () => {
+    const svg = render([[0, 'B', 4, -1], [1, 'G', 4, 0], [1, 'B', 4, 0]], { font: leland, fontFamily: 'Leland' });
+    const run = clusterXs(svg).slice(1);
+    const w = (n: Parameters<typeof leland.glyph>[0]) => leland.glyph(n).widthSp * LINE_GAP;
+    expect(run.map((g) => g.cp)).toEqual([0xe26a, 0xe261, 0xe26b]);
+    expect(run[1].x - run[0].x).toBeCloseTo(w('accidentalParensLeft'), 1); // the file's two-decimal grid
+    expect(run[2].x - run[1].x).toBeCloseTo(w('accidentalNatural'), 1);
+    const nx = noteheadCentre(svg, 'c3', leland.glyph('noteheadBlack').widthSp);
+    expect(run[2].x + w('accidentalParensRight')).toBeCloseTo(nx - (leland.glyph('noteheadBlack').widthSp / 2) * LINE_GAP - 1.5, 1);
   });
 });
 
@@ -2181,6 +2107,7 @@ describe('the courtesy survives the system break (N.102 increment 1b)', () => {
   const PL = String.fromCodePoint(0xe26a);
   const PR = String.fromCodePoint(0xe26b);
   const NAT = String.fromCodePoint(0xe261);
+  const NATP = String.fromCodePoint(0xf5d6);
 
   describe('accidentalStateAtEndOf', () => {
     it('carries the flat a bar stated, keyed on step and octave', () => {
@@ -2248,17 +2175,17 @@ describe('the courtesy survives the system break (N.102 increment 1b)', () => {
       expect(out.systems.map((s) => [s.fromMeasure, s.toMeasure])).toEqual([[0, 0], [1, 1]]);
 
       // System 1 states the flat and brackets nothing.
-      expect(count(out.systems[0].svg, PL)).toBe(0);
-      // System 2 opens with the cancellation, and draws it exactly once.
-      expect(count(out.systems[1].svg, PL)).toBe(1);
-      expect(count(out.systems[1].svg, PR)).toBe(1);
+      expect(count(out.systems[0].svg, NATP)).toBe(0);
+      // System 2 opens with the cancellation, and draws it exactly once (A7: one glyph).
+      expect(count(out.systems[1].svg, NATP)).toBe(1);
+      expect(count(out.systems[1].svg, PL)).toBe(0);
       // On the first note of that system, and bracketing a natural.
-      const trio = out.systems[1].svg.match(
-        new RegExp(`<text data-of-event="c2"[^>]*>([\\u{E260}-\\u{E26B}])</text>`, 'gu'),
+      const one = out.systems[1].svg.match(
+        new RegExp(`<text data-of-event="c2"[^>]*>([\\u{E260}-\\u{E26B}\\u{F5D5}-\\u{F5D9}])</text>`, 'gu'),
       );
-      expect(trio).toHaveLength(3);
+      expect(one).toHaveLength(1);
       expect(out.systems[1].svg).toContain(`<text data-of-event="c2"`);
-      expect(count(out.systems[1].svg, NAT)).toBe(1);
+      expect(count(out.systems[1].svg, NAT)).toBe(0);
     });
 
     it('says nothing across a system break where nothing was altered', () => {
