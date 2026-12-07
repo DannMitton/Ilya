@@ -6776,6 +6776,8 @@ unrun gate and the wrong reason.**
 | **Fable DELTA review of one section of a brief revision**, reading the tree only | **128,780** | 200k | 10 | 4.7 | 130k to 200k |
 | **Fable AS-BUILT read of one lane, cloning and running the gates and controls itself** | **164,435** | 300k | 32 | 20.8 | 140k to 240k |
 | **Fable review of ONE brief alone**, reading the tree, with no citation scout run first | **155,186** | 300k | 22 | 4.5 | 130k to 300k |
+| **Fable review of ONE brief alone** (A6 r1, 2026-12-07, no scout; BLOCK, 3 blocking, 7 amendments) | **184,041** | 300k | 32 | 5.4 | 130k to 300k |
+| **Fable as-built read** (lane 108, A6, 2026-12-07; MERGE, 0 blocking; ran ratchets, check, two vitest suites in a fresh archive copy) | **216,339** | 240k | 45 | 6.0 | 140k to 240k |
 
 **The delta review came in 1,220 under its floor again**, so the delta floor comes down to 125k. **The as-built read came in at the bottom of its range and in a third of the time**, because its brief named the specs and the controls rather than the projects. **The single-brief review ran with NO citation scout**, deliberately, because the desk had verified every cited line in the hour before; it came in 25k under the two-run range and found two blockers and eleven amendments anyway. **So the scout is not what makes a review cheap; a short brief with verified citations is.**
 
