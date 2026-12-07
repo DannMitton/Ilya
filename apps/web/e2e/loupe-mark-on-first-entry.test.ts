@@ -94,4 +94,29 @@ test.describe('the Loupe on a bar that opens on rests, with a fermata on the fir
 			expect.soft(after.rest && inside(after.rest, after.ring!), `the box ${JSON.stringify(after.ring)} holds the rest ${JSON.stringify(after.rest)}`).toBe(true);
 		});
 	}
+
+	/* r2: a taken CARET's box stays on the caret. The carets are drawn in the body, so a caret among the opening rests
+	   is placed by the body's map, and its box must be too; r1 sent it to the carry panel, among the rests. */
+	for (const after of ['m10-0-1', 'm10-1-8']) {
+		test(`bar 11, the caret after ${after}: the box stands on the caret taken`, async ({ page }) => {
+			await raise(page, 'm10-0-1');
+			const tap = await page.evaluate((after) => {
+				const b = document.querySelector(`.loupe-body [data-loupe-gap="${after}"]`)!.getBoundingClientRect();
+				return { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+			}, after);
+			await page.mouse.click(tap.x, tap.y);
+			await page.waitForTimeout(900);
+			const seen = await page.evaluate((after) => {
+				const body = document.querySelector('.loupe svg.loupe-body')!;
+				const p = body.getBoundingClientRect();
+				const [vx, , vw] = (body.getAttribute('viewBox') ?? '').split(' ').map(Number);
+				const g = body.querySelector(`[data-loupe-gap="${after}"]`)!;
+				const x = Number(g.getAttribute('x')) + Number(g.getAttribute('width')) / 2;
+				const ring = document.querySelector('.loupe .loupe-ring rect')?.getBoundingClientRect();
+				return { caret: p.left + ((x - vx) * p.width) / vw, ring: ring ? { left: ring.left, right: ring.right } : null };
+			}, after);
+			expect(seen.ring, 'a box is drawn for the caret taken').not.toBeNull();
+			expect(seen.caret >= seen.ring!.left && seen.caret <= seen.ring!.right, `the box ${JSON.stringify(seen.ring)} stands on the caret at ${seen.caret}`).toBe(true);
+		});
+	}
 });

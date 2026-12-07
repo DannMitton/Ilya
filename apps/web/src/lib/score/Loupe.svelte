@@ -787,7 +787,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		const inkXs = ink.xs;
 		const headerRight = headerRightOf(sysEl);
 		/* LANE 110: a marking over a bar's opening rest is carried with the rest, not where the head ends (`headEnd`). */
-		const { head: headWidthUnits, band } = headEnd(ink, headerRight, preGateBand(ink.nodes, ink.gate, sysWidth));
+		const { head: headWidthUnits, band } = headEnd(ink, preGateBand(ink.nodes, ink.gate, sysWidth));
 
 		/* THE WINDOW BEGINS WHERE THE HEAD ENDS. `clipToHead` in `loupe.ts`
 		   carries the whole of that rule, why the two were one number until
@@ -1695,7 +1695,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 					headWidth + meterWidth + carryWidth,
 					cropTop,
 					scale,
-					carry && { ...carry, leftPx: headWidth + meterWidth },
+					pageRing && carry && { ...carry, leftPx: headWidth + meterWidth }, // an entry's box only: carets are drawn in the body
 				)
 			: null;
 

@@ -634,7 +634,9 @@ export interface InkSpan {
  * stave line and not the ground. The carried band opens on the leftmost of them
  * that reaches past the header, and closes at `headBound`, where the body opens,
  * so the carried band and the body abut exactly the way the old head and body
- * did, and a ledger line that straddles the seam is still whole.
+ * did. A ledger line that straddles the seam is CUT there today: its left end is
+ * drawn in the carry panel and the rest in the body, past the body's caret room
+ * (seen on a scan's bar 1 by cloud lane 110, r2; the desk files it as its own row).
  *
  * CARRIED ONLY WHERE IT ABUTS THE BODY. On a measure that opens its system,
  * `clipToHead` opens the body at `headBound` and the band is that measure's own

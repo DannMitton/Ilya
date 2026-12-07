@@ -190,10 +190,17 @@ export function preGateBand(nodes: readonly Element[], gate: number, sysWidth: n
  * on the first rest is counted at 48.47, `headBound` falls to it, the band holds nothing, no carry panel is drawn,
  * and the rests and the fermata stand in no panel. All 19 bars of the fixture that open on a rest did the same.
  *
- * THE RULE. Where pre-gate ink stands between the header and the MUSIC's own bound (`musicXs`, the markings left
- * out), the head ends on the music and the markings join the band, so the carry panel opens on the fermata (48.47)
- * and draws it whole with the rests. Everywhere else the head ends where it always did, on `xs`, markings
- * counted.
+ * THE RULE, DECIDED PER MARKING (r2). A marking that ends at or left of the MUSIC's own bound (`musicXs`, the
+ * markings left out) stands over something the head does not reach, an opening rest, so it joins the band and the
+ * carry panel draws it whole with that rest: bar 11's carry opens on the fermata (48.47). A marking that reaches
+ * past the music's bound stands over the first note, so it still counts where the head ends, as on the base, and
+ * the body draws it whole. With no marking the head is `headBound(musicXs)`, which is `headBound(xs)`, unchanged.
+ *
+ * r1 DECIDED PER BAR, and that split a fermata on the first NOTE after opening rests: the bar had pre-gate ink, so
+ * every marking joined the band. MEASURED on `docs/sessions/measure-set3-four-below_2026-10-11/after/drops/V.musicxml`,
+ * bars 13 and 22: the fermata stood 7 px in the carry panel and 20 px in the body, where the base drew it whole in the
+ * body. Fable's review of r1, relayed by the desk, 2026-12-07; a ledger stub left of a first note would have
+ * tripped the same per-bar test.
  *
  * WHY NOT ONLY LEAVE MARKINGS OUT OF `xs`. Two measured reasons. (1) The band is walked before the gate, so a
  * carry would open on the rest at 52.84 and cut the fermata's left 4.4 units (the brief, step 2). (2) On a bar
@@ -206,11 +213,11 @@ export function preGateBand(nodes: readonly Element[], gate: number, sysWidth: n
  * BOTH CALLERS read this: the frame in `Loupe.svelte` and `pageMetrics` below, so the survey's lower bound and
  * the frame's head agree.
  */
-export function headEnd(ink: MusicInk, headerRight: number, band: readonly InkSpan[]): { head: number; band: InkSpan[] } {
+export function headEnd(ink: Pick<MusicInk, 'musicXs' | 'marks'>, band: readonly InkSpan[]): { head: number; band: InkSpan[] } {
 	const music = headBound(ink.musicXs);
-	const carried =
-		ink.marks.length > 0 && Number.isFinite(headerRight) && band.some((b) => b.right > headerRight && b.left < music);
-	return carried ? { head: music, band: [...band, ...ink.marks] } : { head: headBound(ink.xs), band: [...band] };
+	const over = ink.marks.filter((m) => m.right <= music);
+	const counted = ink.marks.filter((m) => m.right > music).map((m) => m.left);
+	return { head: headBound([...ink.musicXs, ...counted]), band: [...band, ...over] };
 }
 
 /** The x of every RESTS-OR-NOTES mark on the system, and of nothing else.
@@ -356,7 +363,7 @@ export function pageMetrics(container: Element): PageInk | null {
 		   at the later of its hit rectangle and the head's bound. */
 		const headerRight = headerRightOf(sys);
 		const ink = musicInk(sys);
-		const bound = headEnd(ink, headerRight, preGateBand(ink.nodes, ink.gate, sysWidth)).head;
+		const bound = headEnd(ink, preGateBand(ink.nodes, ink.gate, sysWidth)).head;
 		const headTerm = Number.isFinite(headerRight) ? Math.min(headerRight, head) : head;
 		for (let i = 0; i < edges.length - 1; i++) {
 			/* The window's left edge sits half a gap inside the barline it
