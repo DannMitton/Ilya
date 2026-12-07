@@ -65,6 +65,8 @@ import type { BarMap } from './rebar';
 import { adoptBarMarks } from './entry-marks';
 import type { HeldBar, Through } from './time-signature';
 import type { HeldKey, KeySpec } from './key-signature';
+import { markAllowed, markDrawn, SINGER_MARKS, writeMark, type SingerMark } from './singer-marks';
+import type { MarkCellsModel } from './MarkCells.svelte';
 
 /** The clef in force, as `arrivalPitch` and `middleLine` read it. */
 type Clef = { sign: 'G' | 'F' | 'C'; octaveChange?: number };
@@ -79,10 +81,11 @@ export interface CorrectionVerbsDeps {
 	cursor: () => Cursor | null;
 	inGap: () => boolean;
 	selectedEventId: () => string | null;
-	/** N.187: the corrected grace list, the read one, and whether a scan's unmarked lone grace note draws slashed. `line` then carries each grace note as a stop (`lineWithGraceStops`). */
+	/** N.187: the corrected grace list and the read one. `line` then carries each grace note as a stop (`lineWithGraceStops`). */
 	graces?: () => GraceNote[] | undefined;
 	readGraces?: () => GraceNote[] | undefined;
-	slashDefault?: () => boolean;
+	/** The score was read from a scan (`isReadScan`): a scan's unmarked lone grace note draws slashed (N.187), and only measured kinds of the read's marks are drawn (A6). */
+	readScan?: () => boolean;
 	setCursor: (next: Cursor | null) => void;
 	/** Moves the selection off a deleted note (`CorrectionCursor.selectedEventId`). */
 	selectEntry: (id: string | null) => void;
@@ -158,9 +161,20 @@ export class CorrectionVerbs {
 		return {
 			mode: this.#d.inGap() ? 'gap' : g ? 'grace' : 'note',
 			slashable: !!g && flagged && group.length === 1,
-			slashed: !!g && (g.slash ?? this.#d.slashDefault?.() ?? false),
+			slashed: !!g && (g.slash ?? this.#d.readScan?.() ?? false),
 			ongrace: this.handleGrace,
 			onslash: this.handleGraceSlash,
+		};
+	}
+
+	/** A6: the four mark cells. A cell is engaged when its mark is DRAWN on the entry in hand, which on a scan is not every mark the reader wrote. */
+	get markCells(): MarkCellsModel {
+		const ev = this.selectedEvent;
+		const at = { inGap: this.#d.inGap(), grace: this.selectedIsGrace, rest: this.selectedIsRest };
+		const scan = this.#d.readScan?.() ?? false;
+		return {
+			marks: SINGER_MARKS.map((mark) => ({ mark, on: !at.inGap && !!ev && markDrawn(ev, mark, scan), enabled: !!ev && markAllowed(mark, at) })),
+			onmark: this.handleMark,
 		};
 	}
 
@@ -352,6 +366,16 @@ export class CorrectionVerbs {
 		const on = currentDuration(ev, this.#d.corrections()).dots > 0;
 		this.#d.pushUndo({ kind: 'text', key: on ? 'loupe.undo.dotOff' : 'loupe.undo.dotOn' });
 		this.#correct({ dots: on ? 0 : 1 });
+	};
+
+	/** A6: one singer's mark on or off, in `handleDot`'s shape: read what is drawn, name the Undo, write and settle the mark. */
+	handleMark = (mark: SingerMark): void => {
+		const ev = this.selectedEvent;
+		if (!ev || this.#d.inGap() || !markAllowed(mark, { inGap: false, grace: this.selectedIsGrace, rest: this.selectedIsRest })) return;
+		const scan = this.#d.readScan?.() ?? false;
+		const on = markDrawn(ev, mark, scan);
+		this.#d.pushUndo({ kind: 'text', key: `loupe.undo.${mark}${on ? 'Off' : 'On'}` });
+		this.#d.setCorrections(writeMark(this.#d.corrections(), ev.id, mark, !on, this.#readOf(ev.id), scan));
 	};
 
 	handleDeleteNote = (): void => {

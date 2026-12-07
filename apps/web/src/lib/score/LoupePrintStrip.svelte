@@ -73,7 +73,7 @@
 	const canOut = $derived(strip !== null && scale > floor + 1e-6);
 	const canIn = $derived(strip !== null && scale < 1 - 1e-6);
 	/* The Loupe's foot pair (the phone) goes grey on these too: its own step limits cannot see the print's range (A4 step 2). */
-	$effect.pre(() => void (loupePrint.reach = { out: canOut, in: canIn }));
+	$effect.pre(() => { loupePrint.reach = { out: canOut, in: canIn }; });
 	/* The window's height: held once set; before that, the opening system's own ink at the opening scale (Dann 2026-11-29 20:27). */
 	const windowH = $derived(loupeAperture.height ?? (strip && boxW > 0 ? inkHeight(strip.focus, strip.height, openScale) : 0));
 

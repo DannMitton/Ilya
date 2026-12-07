@@ -1,0 +1,86 @@
+en-desktop cells on C5 bar 10: staccato:false tenuto:false fermata:false breath:false
+en-desktop Length row box {"x":609.5,"y":770.0625,"width":741,"height":44}; cells in row 13
+wrote 1-length-row-en-desktop.png
+wrote 1-loupe-corrections-en-desktop.png
+en-desktop after Staccato: staccato:true tenuto:false fermata:false breath:false
+wrote 2-staccato-on-row-en-desktop.png
+wrote 2-staccato-loupe-en-desktop.png
+en-desktop m9-1-4 after tenuto: staccato:false tenuto:true fermata:false breath:false
+wrote 2-tenuto-loupe-en-desktop.png
+en-desktop m11-0-1 after fermata: staccato:false tenuto:false fermata:true breath:false
+wrote 2-fermata-loupe-en-desktop.png
+en-desktop m11-1-4 after breath: staccato:false tenuto:false fermata:false breath:true
+wrote 2-breath-loupe-en-desktop.png
+en-desktop data-hit on the bar 11 rest m10-0-1: 1
+en-desktop rest cells: staccato:false(disabled) tenuto:false(disabled) fermata:false breath:false(disabled)
+en-desktop rest after fermata: staccato:false(disabled) tenuto:false(disabled) fermata:true breath:false(disabled)
+wrote 3-rest-fermata-loupe-en-desktop.png
+en-desktop MELODY page marks drawn: {"staccato":1,"tenuto":1,"fermata":2,"breath-mark":1}
+wrote 4-melody-page-en-desktop.png
+wrote 5-print-page-1-en-desktop.png; marks in print view: 5
+en-desktop accent note cells: staccato:false tenuto:false fermata:false breath:false
+wrote 6-accent-plus-staccato-loupe-en-desktop.png
+fr-desktop cells on C5 bar 10: staccato:false tenuto:false fermata:false breath:false
+fr-desktop Length row box {"x":609.5,"y":770.0625,"width":741,"height":44}; cells in row 13
+wrote 1-length-row-fr-desktop.png
+wrote 1-loupe-corrections-fr-desktop.png
+fr-desktop after Staccato: staccato:true tenuto:false fermata:false breath:false
+wrote 2-staccato-on-row-fr-desktop.png
+wrote 2-staccato-loupe-fr-desktop.png
+fr-desktop m9-1-4 after tenuto: staccato:false tenuto:true fermata:false breath:false
+wrote 2-tenuto-loupe-fr-desktop.png
+fr-desktop m11-0-1 after fermata: staccato:false tenuto:false fermata:true breath:false
+wrote 2-fermata-loupe-fr-desktop.png
+fr-desktop m11-1-4 after breath: staccato:false tenuto:false fermata:false breath:true
+wrote 2-breath-loupe-fr-desktop.png
+fr-desktop data-hit on the bar 11 rest m10-0-1: 1
+fr-desktop rest cells: staccato:false(disabled) tenuto:false(disabled) fermata:false breath:false(disabled)
+fr-desktop rest after fermata: staccato:false(disabled) tenuto:false(disabled) fermata:true breath:false(disabled)
+wrote 3-rest-fermata-loupe-fr-desktop.png
+fr-desktop MELODY page marks drawn: {"staccato":1,"tenuto":1,"fermata":2,"breath-mark":1}
+wrote 4-melody-page-fr-desktop.png
+wrote 5-print-page-1-fr-desktop.png; marks in print view: 5
+fr-desktop accent note cells: staccato:false tenuto:false fermata:false breath:false
+wrote 6-accent-plus-staccato-loupe-fr-desktop.png
+en-phone cells on C5 bar 10: staccato:false tenuto:false fermata:false breath:false
+en-phone Length row box {"x":66,"y":553.71875,"width":258,"height":140}; cells in row 13
+wrote 1-length-row-en-phone.png
+wrote 1-loupe-corrections-en-phone.png
+en-phone after Staccato: staccato:true tenuto:false fermata:false breath:false
+wrote 2-staccato-on-row-en-phone.png
+wrote 2-staccato-loupe-en-phone.png
+en-phone m9-1-4 after tenuto: staccato:false tenuto:true fermata:false breath:false
+wrote 2-tenuto-loupe-en-phone.png
+en-phone m11-0-1 after fermata: staccato:false tenuto:false fermata:true breath:false
+wrote 2-fermata-loupe-en-phone.png
+en-phone m11-1-4 after breath: staccato:false tenuto:false fermata:false breath:true
+wrote 2-breath-loupe-en-phone.png
+en-phone data-hit on the bar 11 rest m10-0-1: 1
+en-phone rest cells: staccato:false(disabled) tenuto:false(disabled) fermata:false breath:false(disabled)
+en-phone rest after fermata: staccato:false(disabled) tenuto:false(disabled) fermata:true breath:false(disabled)
+wrote 3-rest-fermata-loupe-en-phone.png
+en-phone MELODY page marks drawn: {"staccato":1,"tenuto":1,"fermata":2,"breath-mark":1}
+wrote 4-melody-page-en-phone.png
+en-phone accent note cells: staccato:false tenuto:false fermata:false breath:false
+wrote 6-accent-plus-staccato-loupe-en-phone.png
+fr-phone cells on C5 bar 10: staccato:false tenuto:false fermata:false breath:false
+fr-phone Length row box {"x":66,"y":553.71875,"width":258,"height":140}; cells in row 13
+wrote 1-length-row-fr-phone.png
+wrote 1-loupe-corrections-fr-phone.png
+fr-phone after Staccato: staccato:true tenuto:false fermata:false breath:false
+wrote 2-staccato-on-row-fr-phone.png
+wrote 2-staccato-loupe-fr-phone.png
+fr-phone m9-1-4 after tenuto: staccato:false tenuto:true fermata:false breath:false
+wrote 2-tenuto-loupe-fr-phone.png
+fr-phone m11-0-1 after fermata: staccato:false tenuto:false fermata:true breath:false
+wrote 2-fermata-loupe-fr-phone.png
+fr-phone m11-1-4 after breath: staccato:false tenuto:false fermata:false breath:true
+wrote 2-breath-loupe-fr-phone.png
+fr-phone data-hit on the bar 11 rest m10-0-1: 1
+fr-phone rest cells: staccato:false(disabled) tenuto:false(disabled) fermata:false breath:false(disabled)
+fr-phone rest after fermata: staccato:false(disabled) tenuto:false(disabled) fermata:true breath:false(disabled)
+wrote 3-rest-fermata-loupe-fr-phone.png
+fr-phone MELODY page marks drawn: {"staccato":1,"tenuto":1,"fermata":2,"breath-mark":1}
+wrote 4-melody-page-fr-phone.png
+fr-phone accent note cells: staccato:false tenuto:false fermata:false breath:false
+wrote 6-accent-plus-staccato-loupe-fr-phone.png

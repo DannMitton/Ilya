@@ -9,7 +9,7 @@
  * drawn once its measured accuracy on Dann's proofed pages earns it, so a
  * detection error is not drawn as the composer's.
  */
-import type { Articulation, ParsedScore, SlurEnd } from './types';
+import type { Articulation, ParsedScore, SlurEnd, VocalLineEvent } from './types';
 
 /** `ScoreSource.origin` of a score the page reader (homr) read from an image. */
 export const READ_SCAN_ORIGIN = 'homr-musicxml-from-image';
@@ -46,7 +46,22 @@ export function isReadScan(parsed: Pick<ParsedScore, 'source'>): boolean {
 
 /** Whether Markup draws this kind of mark on this score. */
 export function drawsKind(parsed: Pick<ParsedScore, 'source'>, kind: MarkKind): boolean {
-  return !isReadScan(parsed) || SCAN_DRAWN_KINDS.has(kind);
+  return drawsKindOn(isReadScan(parsed), kind);
+}
+
+/** `drawsKind` for a score known only as read from a scan or not, which is what Corrections' verbs hold (A6). */
+export function drawsKindOn(scan: boolean, kind: MarkKind): boolean {
+  return !scan || SCAN_DRAWN_KINDS.has(kind);
+}
+
+/**
+ * A6. Whether this kind is drawn on this event. The read's own marks keep
+ * `drawsKind`'s meaning; a kind the singer added in Corrections is her
+ * decision, not a detection, so it is drawn on every score, a scan included.
+ * Recorded PER KIND, so her staccato never lets the reader's tenuto through.
+ */
+export function drawsOnEvent(parsed: Pick<ParsedScore, 'source'>, ev: Pick<VocalLineEvent, 'singerMarks'>, kind: MarkKind): boolean {
+  return drawsKind(parsed, kind) || (kind !== 'slur' && !!ev.singerMarks?.includes(kind));
 }
 
 /** The key one slur end is known by: its event, its number, and which end. */

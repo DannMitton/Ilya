@@ -520,12 +520,11 @@ export interface VocalLineEvent {
   /** Fermata if present on this event. */
   fermata?: FermataInfo;
 
-  /**
-   * Articulations attached to this event. v1 analysis primarily attends
-   * to `'breath-mark'` and `'caesura'` for phrase boundary detection;
-   * others are preserved verbatim for the renderer-output pipeline.
-   */
+  /** Articulations on this event; v1 analysis reads `'breath-mark'` and `'caesura'` as phrase ends. */
   articulations?: Articulation[];
+
+  /** A6. The kinds the singer added in Corrections (`singer-marks.ts`), drawn on every score, a scan included. */
+  singerMarks?: Array<Articulation | 'fermata'>;
 
   /** N.188. Slur ends printed on this note, in document order (MusicXML only; never on a rest). */
   slurs?: SlurEnd[];

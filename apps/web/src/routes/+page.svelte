@@ -889,7 +889,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		readLine: () => readLine,
 		graces: () => layer.score?.graceNotes,
 		readGraces: () => ingestedScore?.result.score.graceNotes,
-		slashDefault: () => (ingestedScore ? isReadScan(ingestedScore.result.score) : false),
+		readScan: () => (ingestedScore ? isReadScan(ingestedScore.result.score) : false),
 		cursor: () => cursor,
 		inGap: () => inGap,
 		selectedEventId: () => selectedEventId,
@@ -4497,6 +4497,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			ontie={handleTie}
 			onrestore={handleRestoreNote}
 			grace={verbs.graceCells}
+			marks={verbs.markCells}
 			{restoreAvailable}
 			placed={placedSlotCount}
 			total={slotQueue.length}
