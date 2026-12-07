@@ -6,6 +6,8 @@ r1 draft, 2026-10-12. Created 2026-09-30 by the desk after Dann: *"are there any
 
 ## Open rows, in run order
 
+**UPDATE 2026-12-07 21:47 UTC (Opus 5.5 desk). N.276 SHIPPED, LANE 107 ON SHANE `f507439f`:** Dann's ship run on the clean tree, all eight gates OK at baseline (gate 4 `7276 passed | 1 skipped (7277)`, gate 5 `916 passed | 5 skipped (921)`); nothing to commit, already pushed. Next merge: lane 110 r2, then 111 r3, then A8 (brief r3).
+
 **UPDATE 2026-12-07 21:5x UTC (desk):** **A8 brief r3 is ready to launch once lane 111 merges** (`../sessions/brief-code-a8-slur-shape_r3_2026-12-07.md`). It takes the delta review's amendments A to G, and Dann ruled the excerpt (21:32, bars 4 to 6). MEASURED by a scratch probe through `paginateScore` (removed): each excerpt draws bar 5's slur exactly as the whole file does (drop `m1-0-1` span 57.37 sp, rise 11.71; truth `m1-1-4` 45.89 and 4.70). The two excerpts are in project files. No further Fable pass: r3 is the delta review's own text plus the ruling.
 
 **UPDATE 2026-12-07 21:4x UTC (desk):** Fable's delta review of A8 r2 (`../sessions/review-fable-brief-a8-slur-shape_r2_2026-12-07.md`) is CLEAR WITH AMENDMENTS (A to G). **A is Dann's question, now asked:** song 1 is in the sealed held-out set (row 114), and `p02` is the page he proofed (`CONTRACT.md:97`: burning a held-out song is his call). The desk recommended an excerpt of bars 4 to 6, as row 126 cut bars 9 and 10. **B, corrected to Dann:** song 1 is the 1967 Mussorgsky collection's «Где ты», not Sunless. r3 waits on his answer; amendments C to G go into r3 with it.
