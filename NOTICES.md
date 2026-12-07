@@ -2,7 +2,7 @@
 
 ## Ilya's licence
 
-Copyright (c) 2026 Dann Mitton. Ilya is licensed under the GNU Affero General Public License, version 3 only (AGPL-3.0-only); the full text is in [LICENSE](./LICENSE). Under section 7(e) of that licence, the name *Ilya* and its icon are not licensed: the licence grants no right to use them.
+*Ilya* is free and open source, © 2026 Dann Mitton. You may share and change it under the GNU Affero General Public License, version 3 only (AGPL-3.0-only); the full text is in [LICENSE](./LICENSE), and the source code is at [github.com/DannMitton/Ilya](https://github.com/DannMitton/Ilya). It comes with no warranty. Under section 7(e) of that licence, the name *Ilya* and its icon are not licensed under it: the licence grants no right to use them.
 
 ## Scholarly Authority
 
