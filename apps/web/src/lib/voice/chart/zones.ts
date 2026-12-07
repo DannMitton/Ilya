@@ -176,11 +176,17 @@ export function zoneDistanceSquared(dot: SungDot, zone: Zone): number {
 }
 
 /**
- * Whether a sung dot lies outside its own zone as drawn (lane 107): outside where the squared distance is over 1; a dot exactly on the edge is inside.
- * A dot with no fR2 (the bar) is outside where its fR1 is below `f1Low` or above `f1High`. Pure. It judges nothing about the reading: the summary's
+ * Floating point's allowance at the edge (lane 107, the desk's ruling 2026-12-07): a point built exactly on the ellipse computes to within a few parts in
+ * 1e15 of 1 (1.0000000000000022 at (0.6, 0.8)), so the test reads "over 1" as over `1 + EDGE_TOLERANCE`, and a dot on the edge counts as inside.
+ */
+export const EDGE_TOLERANCE = 1e-9;
+
+/**
+ * Whether a sung dot lies outside its own zone as drawn (lane 107): outside where the squared distance is over 1 (with `EDGE_TOLERANCE`); a dot exactly
+ * on the edge is inside. A dot with no fR2 (the bar) is outside where its fR1 is below `f1Low` or above `f1High`. Pure. It judges nothing about the reading: the summary's
  * note (`outside.ts`, `outsideZoneVowels`) only describes, and no reading is dropped, demoted, or altered (`../memory/PRODUCT.md:1328`).
  */
 export function outsideOwnZone(dot: SungDot, zone: Zone): boolean {
 	if (dot.f2 === undefined) return dot.f1 < zone.f1Low || dot.f1 > zone.f1High;
-	return zoneDistanceSquared(dot, zone) > 1;
+	return zoneDistanceSquared(dot, zone) > 1 + EDGE_TOLERANCE;
 }

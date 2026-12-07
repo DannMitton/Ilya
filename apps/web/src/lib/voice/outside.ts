@@ -104,7 +104,8 @@ export type OutsideNoteKind = 'unstable' | 'igh' | 'zone';
 /**
  * The note's string key: the unstable readings' sentence (`count` is how many readings it names: one takes `calib.summary.unstableOne`, "This reading was unstable", lane 68;
  * two or more take `calib.summary.unstable`), the far-off [ɨ]'s (`kind` 'igh', `calib.summary.outsideIgh`, ratified 2026-11-13 15:29), or the zone note's (`kind` 'zone',
- * lane 107: `calib.summary.outsideZoneOne` for one reading, `calib.summary.outsideZone` for two or more). No voice type in any. The words live in `i18n.ts` alone.
+ * lane 107: `calib.summary.outsideZoneOne` for one reading, `calib.summary.outsideZone` for two or more). The unstable and [ɨ] notes name no voice type; the zone
+ * note names it ("the range Ilya expects for this vowel in your voice type", ratified by Dann 2026-12-07 00:47 UTC). The words live in `i18n.ts` alone.
  */
 export function outsideNote(kind: OutsideNoteKind = 'unstable', count = 2): { key: string } {
 	if (kind === 'igh') return { key: 'calib.summary.outsideIgh' };

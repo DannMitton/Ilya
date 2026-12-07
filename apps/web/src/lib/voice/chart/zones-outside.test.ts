@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { CalibratedFormant, Vowel } from '../engine/types';
-import { computeZones, outsideOwnZone, sungDots, zoneDistanceSquared, type SungDot, type Zone } from './zones';
+import { EDGE_TOLERANCE, computeZones, outsideOwnZone, sungDots, zoneDistanceSquared, type SungDot, type Zone } from './zones';
 import { zoneEllipse } from './tap';
 import { fullView, project } from './geometry';
 import { MEMO } from './memo-readings.fixture';
@@ -35,15 +35,22 @@ describe('outsideOwnZone: the shape the chart draws', () => {
 	const span = (zone.f2HalfSpanSemitones * Math.LN2) / 12;
 	const at = (x: number, y: number): SungDot => ({ vowel: 'e', f1: Math.exp(mid + y * half), f2: Math.exp(Math.log(zone.f2Centre) - x * span) });
 
-	// THE EDGE, MEASURED (lane 107 report). The rule: exactly 1 is inside, and no tolerance is added. A point constructed on the ellipse does not compute to
-	// exactly 1 in floating point: (0.6, 0.8) gives 1.0000000000000022, so the test calls it outside by 2.2e-15; the fR1 ceiling at fR2's centre gives
-	// 0.9999999999999967 (inside) and the floor 1.0000000000000036 (outside), where the bar test, which compares hertz, calls both inside. The lane adds no
-	// tolerance and records the figures here; whether to add one (1e-9 would do) is the desk's call.
-	it('a point constructed on the ellipse computes to within 4e-15 of 1, and is judged by that figure with no tolerance', () => {
+	// THE EDGE, MEASURED (lane 107 report). A point constructed on the ellipse does not compute to exactly 1 in floating point: (0.6, 0.8) gives
+	// 1.0000000000000022; at fR2's centre the fR1 ceiling gives 0.9999999999999967 and the floor 1.0000000000000036. The desk ruled (2026-12-07) that the
+	// edge counts as inside, as the brief said, so the test allows `EDGE_TOLERANCE` (1e-9): all three are inside, as the bar test calls its own edges.
+	it('a point exactly on the ellipse is inside: the edge is read with a tolerance of 1e-9', () => {
+		expect(EDGE_TOLERANCE).toBe(1e-9);
 		const d2 = zoneDistanceSquared(at(0.6, 0.8), zone);
 		expect(Math.abs(d2 - 1)).toBeLessThan(1e-14);
-		expect(outsideOwnZone(at(0.6, 0.8), zone)).toBe(d2 > 1);
-		expect(outsideOwnZone(at(0.3, 0.4), zone)).toBe(false);
+		expect(outsideOwnZone(at(0.6, 0.8), zone)).toBe(false);
+		expect(outsideOwnZone(at(0, 1), zone)).toBe(false);
+		expect(outsideOwnZone(at(0, -1), zone)).toBe(false);
+		expect(outsideOwnZone(at(1, 0), zone)).toBe(false);
+		expect(outsideOwnZone(at(-1, 0), zone)).toBe(false);
+		expect(outsideOwnZone({ vowel: 'e', f1: zone.f1High, f2: zone.f2Centre }, zone)).toBe(false);
+		expect(outsideOwnZone({ vowel: 'e', f1: zone.f1Low, f2: zone.f2Centre }, zone)).toBe(false);
+		// Just past the edge is outside: a millionth of a half-width is well beyond the tolerance.
+		expect(outsideOwnZone(at(0.6 * 1.000001, 0.8 * 1.000001), zone)).toBe(true);
 		// The bar compares hertz, so its edges are exact: both are inside.
 		expect(outsideOwnZone({ vowel: 'e', f1: zone.f1High }, zone)).toBe(false);
 		expect(outsideOwnZone({ vowel: 'e', f1: zone.f1Low }, zone)).toBe(false);
