@@ -22,8 +22,10 @@
 	 * for the other types), and the pitch rule otherwise (bass below middle
 	 * C, treble from middle C up, by sounding pitch). A note the type's clef
 	 * could not show takes the pitch rule's clef. A bass's low D2 and a
-	 * soprano's high C6 each sit near their staff. The preview's box is sized for
-	 * C1–B6 (the octave controls' span), so no legal note ever clips.
+	 * soprano's high C6 each sit near their staff. The preview's box sizes to
+	 * what it draws (`previewBox`, lane 113), so no legal note from C1 to B6
+	 * (the octave controls' span) ever clips, and the controls stay put at the
+	 * row's top when a note changes the box's height.
 	 *
 	 * Every field is optional (the phase is skippable, never a gate):
 	 * the letter control carries a none state, and Clear returns to it.
@@ -41,9 +43,11 @@
 		emptyPickerStart,
 		staffOffset,
 		ledgerOffsets,
+		previewBox,
 		spokenPitchLabel,
 		type Step
 	} from '$lib/voice/note-picker';
+	import type { CharacteristicField } from '$lib/voice/seam';
 
 	interface Props {
 		/** The field's visible name (fieldset legend), e.g. "Lowest comfortable note". */
@@ -59,9 +63,14 @@
 		 * clef (`clefFor`). Absent or "Not sure" keeps the pitch rule.
 		 */
 		voiceType?: string | undefined;
+		/**
+		 * Which of the six fields this picker sets, so an empty bass-clef picker opens on the field's octave (`emptyPickerStart`, lane 113).
+		 * Optional: a picker that names none opens as before.
+		 */
+		field?: CharacteristicField | undefined;
 	}
 
-	let { label, value = undefined, font = null, onchange, language, voiceType = undefined }: Props = $props();
+	let { label, value = undefined, font = null, onchange, language, voiceType = undefined, field = undefined }: Props = $props();
 
 	// N.50: the house dictionary pattern, per `const T` in CalibrationWizard.svelte.
 	const T = (key: string) => t(key, language);
@@ -72,7 +81,7 @@
 	// `null` until the singer sets an octave (the control, or Clear): until then
 	// the octave follows the declared voice type (`emptyPickerStart`).
 	let stagedOctave = $state<number | null>(null);
-	let start = $derived(emptyPickerStart(voiceType));
+	let start = $derived(emptyPickerStart(voiceType, field));
 	let curStep = $derived<Step | ''>(value?.step ?? '');
 	let curAlter = $derived(value ? value.alter : stagedAlter);
 	let curOctave = $derived(value ? value.octave : (stagedOctave ?? start.octave));
@@ -113,15 +122,18 @@
 	}
 
 	// ── Staff preview geometry ────────────────────────────────────────
-	// Sized for the controls' full span (C1 bass to B6 treble): lineGap 8,
-	// middle line at y=68 in a 150×136 box. The box is constant whether or
-	// not a note is set — the reserved-space discipline (the hold-slot and
-	// static-roster precedent), so choosing a letter never shifts layout.
+	// lineGap 8, the middle line at y=68 in the drawing's own coordinates,
+	// 150 wide. THE BOX'S HEIGHT SIZES TO WHAT IT DRAWS (lane 113, brief A1 r2
+	// item 2, DESK DEFAULT; `previewBox`): the stave, the clef, and the note
+	// with its ledger lines and accidental, plus one staff space above and
+	// below. That supersedes, for this box, the reserved-space discipline it
+	// kept before (a fixed 150×136 for C1 to B6): choosing a note may change
+	// the box's height. The controls do not move when it does, because
+	// `.np-row` aligns to the top.
 	const L = 8; // lineGap, px
 	const HALF = L / 2;
 	const MID = 68;
 	const W = 150;
-	const H = 136;
 	const NOTE_X = 100; // notehead centre
 	const ACC_X = 82; // accidental centre
 	const glyphSize = smuflFontSizePx(L); // 4 spaces, one em spans the staff
@@ -153,6 +165,29 @@
 	// right one. 'x' is the conventional plain-text double sharp and carries
 	// no font-coverage risk, which U+1D12A would.
 	const ACC_TEXT: Record<number, string> = { [-2]: '♭♭', [-1]: '♭', 1: '♯', 2: 'x' };
+
+	const extent = (name: RequiredGlyphName) => {
+		const g = prepared?.glyph(name);
+		return g ? { ne: g.bBoxNE[1], sw: g.bBoxSW[1] } : { ne: 0, sw: 0 };
+	};
+	let box = $derived(
+		previewBox({
+			gap: L,
+			mid: MID,
+			clef,
+			staffLineT,
+			ledgerT,
+			glyphs:
+				prepared && font
+					? {
+							clef: extent(clef === 'bass' ? 'fClef' : 'gClef'),
+							head: extent('noteheadWhole'),
+							accidental: value && value.alter !== 0 ? extent(ACC_GLYPH[value.alter]) : undefined
+						}
+					: null,
+			note: value ? { offset, ledgers, accidental: value.alter !== 0 } : undefined
+		})
+	);
 
 	/** The x that centres a SMuFL glyph (drawn from its left edge) on `x`. */
 	function glyphX(name: RequiredGlyphName, x: number): number {
@@ -201,9 +236,9 @@
 		     note name below carries the same information in words. -->
 		<svg
 			class="np-staff"
-			viewBox="0 0 {W} {H}"
+			viewBox="0 {box.top} {W} {box.height}"
 			width={W}
-			height={H}
+			height={box.height}
 			aria-hidden="true"
 			focusable="false"
 		>
@@ -315,9 +350,10 @@
 		color: var(--ink-primary);
 		margin-bottom: 0.25rem;
 	}
+	/* Lane 113: top-aligned, not centred, so the controls stay where they are when a note changes the preview's height. */
 	.np-row {
 		display: flex;
-		align-items: center;
+		align-items: flex-start;
 		gap: 0.75rem;
 		flex-wrap: wrap;
 	}

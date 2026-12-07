@@ -65,6 +65,13 @@
 	 * Whether the two can share the slot is NOT ESTABLISHED and is Dann's,
 	 * once he writes the copy; nothing here decides it, and a header that
 	 * wanted both would render both in this one span.
+	 *
+	 * LANE 113 (brief A1 r2 item 1): THE STATUS MAY WRAP. The VOICE pane's
+	 * voice type row puts the singer's type here, and a type typed into Other
+	 * has no length limit, so a status that could not shrink pushed the name
+	 * to zero width and then ran off the row. The status now shrinks and
+	 * wraps, never cut, and the name keeps its own width whenever a status is
+	 * drawn. NOTATION's changed line keeps its own `nowrap` and is unchanged.
 	 */
 	import type { Snippet } from 'svelte';
 
@@ -138,7 +145,7 @@
 			aria-controls={expanded ? controls : undefined}
 			onclick={ontoggle}
 		>
-			<span class="station-name">{#if children}{@render children()}{:else}{label}{/if}</span>
+			<span class="station-name" class:beside-status={status !== undefined}>{#if children}{@render children()}{:else}{label}{/if}</span>
 			{#if status}<span class="station-status">{@render status()}</span>{/if}
 			<svg class="chevron-icon" class:expanded width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg>
 		</button>
@@ -237,11 +244,25 @@
 		min-width: 0;
 	}
 
+	/* Lane 113: beside a status the name keeps its own width (its basis is its
+	   text, and it never shrinks), so a long status wraps rather than squeezing
+	   the name away. With no status the rule above is unchanged, and a long
+	   name still wraps in the flexible column. */
+	.station-name.beside-status {
+		flex: 1 0 auto;
+	}
+
 	/* THE CHEVRON STAYS OUTERMOST RIGHT, on every header, with or without a
 	   status beside it. A chevron that sits in a different place on one header
 	   than on every other breaks the pattern Dann ruled. */
+	/* Lane 113: it shrinks and wraps (`min-width: 0`, `overflow-wrap:
+	   anywhere`), never cut, and a wrapped status keeps its right edge beside
+	   the chevron. Was `flex-shrink: 0`, which could not wrap. */
 	.station-status {
-		flex-shrink: 0;
+		flex: 0 1 auto;
+		min-width: 0;
+		overflow-wrap: anywhere;
+		text-align: right;
 		font-size: 0.75rem;
 		font-weight: 500;
 		letter-spacing: 0;

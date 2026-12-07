@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,376 keys.
+   This file holds 1,377 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -27,7 +27,7 @@
    analysis.       7  lib/analysis/analyze-score-adapter.ts (the broad-analysis note), lib/components/Drawer/bandState.ts (ANALYSIS's closed line)
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
    binder.        10  lib/library/exchange.ts, lib/components/Drawer/RootPanel.svelte
-   calib.        132  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
+   calib.        133  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
    capture.       56  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
    clitic.         3  no literal consumer found (lib/score/clitic-seat.ts does the seating)
    collide.        5  routes/+page.svelte
@@ -1479,6 +1479,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.pane.door.describe': { en: 'Describe your voice', fr: 'D\u00e9crire votre voix' },
 	'calib.pane.door.insights': { en: 'What INSIGHTS shares, and how', fr: 'Ce que partagent les APER\u00c7US, et comment' },
 	'calib.pane.chooseType': { en: 'Choose a voice type', fr: 'Choisir un type de voix' },
+	// Lane 113 (brief A1 r2 item 5, DESK DEFAULT): the first line of "What INSIGHTS shares, and how", as `calib.characteristics.lede` opens "Describe your voice". Read by `voice/InsightsShares.svelte`. French: the desk's DRAFT, NOT RULED.
+	'calib.insights.lede': { en: 'These answers shape what INSIGHTS comments on and how it presents each comment. Change them anytime.', fr: 'Ces réponses déterminent ce que les APERÇUS commentent et la présentation de chaque commentaire. Modifiez-les à tout moment.' },
 	// Sheet line 25, RATIFIED by Dann 2026-11-16 01:13 and 01:20 (English sheet r2, French sheet r1).
 	'calib.summary.backToTen': { en: 'Back to the ten vowels', fr: 'Retour aux dix voyelles' },
 	'calib.summary.finishButton': { en: 'Finish', fr: 'Terminer' },
@@ -1488,7 +1490,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.summary.startOverButton': { en: 'Start over', fr: 'Tout recommencer' },
 	// UNUSED SINCE N.203 lane 61 Step 2 (the characteristics screen left the takeover; the stations name themselves with `calib.pane.door.*`). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.characteristics.title': { en: 'Voice characteristics', fr: 'Caractéristiques vocales' },
-	'calib.characteristics.lede': { en: 'These optional values sharpen MELODY and INSIGHTS. Any field can stay blank; where a value is missing, the analysis simply stays broad for that dimension.', fr: 'Ces valeurs facultatives précisent le CHANT et les APERÇUS. Tout champ peut rester vide. Là où une valeur manque, l\u2019analyse demeure simplement générale pour cette dimension.' },
+	// Lane 113 (brief A1 r2 item 8, DESK DEFAULT): "simply" and « simplement » dropped; nothing else changed. French: the desk's DRAFT, NOT RULED.
+	'calib.characteristics.lede': { en: 'These optional values sharpen MELODY and INSIGHTS. Any field can stay blank; where a value is missing, the analysis stays broad for that dimension.', fr: 'Ces valeurs facultatives précisent le CHANT et les APERÇUS. Tout champ peut rester vide. Là où une valeur manque, l\u2019analyse demeure générale pour cette dimension.' },
 	'calib.characteristics.rangeHeading': { en: 'Range', fr: 'Ambitus' },
 	'calib.characteristics.rangeLowLabel': { en: 'Lowest comfortable note', fr: 'Note la plus grave confortable' },
 	'calib.characteristics.rangeHighLabel': { en: 'Highest comfortable note', fr: 'Note la plus aiguë confortable' },
@@ -1523,8 +1526,10 @@ const strings: Record<string, Record<Language, string>> = {
 	'profile.count.9': { en: 'Nine', fr: 'Neuf' },
 	'profile.count.10': { en: 'Ten', fr: 'Dix' },
 	'profile.statusSetPlain': { en: 'Your profile is now set.', fr: 'Votre profil est maintenant établi.' },
-	'profile.statusSetMeasuredSingular': { en: 'Your profile is now set with {count} vowel measured.', fr: 'Votre profil est maintenant établi, avec {count} voyelle mesurée.' },
-	'profile.statusSetMeasuredPlural': { en: 'Your profile is now set with {count} vowels measured.', fr: 'Votre profil est maintenant établi, avec {count} voyelles mesurées.' },
+	// Lane 113 (brief A1 r2 item 7, DESK DEFAULT): MELODY's count takes the VOICE pane's verb from five stable core vowels, "recorded" / « capté »
+	// (`calib.pane.*`); these two reach the singer only when the profile is personal (`melody/profile-status.ts`). Was "measured" / « mesurée ». French: the desk's DRAFT, NOT RULED.
+	'profile.statusSetMeasuredSingular': { en: 'Your profile is now set with {count} vowel recorded.', fr: 'Votre profil est maintenant établi, avec {count} voyelle captée.' },
+	'profile.statusSetMeasuredPlural': { en: 'Your profile is now set with {count} vowels recorded.', fr: 'Votre profil est maintenant établi, avec {count} voyelles captées.' },
 	// RATIFIED by Dann 2026-11-19 09:25 (plural) and 2026-11-20 17:17 (singular): the sentence names VOICE, which is a link on the blank page, and no direction.
 	'profile.provisional.sentenceSingular': { en: 'Your {vowels} is provisional; set it in VOICE.', fr: 'Votre voyelle {vowels} est provisoire; réglez-la dans VOIX.' },
 	'profile.provisional.sentencePlural': { en: 'Your {vowels} are provisional; set them in VOICE.', fr: 'Vos voyelles {vowels} sont provisoires; réglez-les dans VOIX.' },
@@ -2233,7 +2238,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'voiceIntake.count.8': { en: 'Eight', fr: 'Huit' },
 	'voiceIntake.count.9': { en: 'Nine', fr: 'Neuf' },
 	'voiceIntake.count.10': { en: 'Ten', fr: 'Dix' },
-	'voiceIntake.notSure': { en: 'Not sure', fr: 'Je ne sais pas' },
+	// Lane 113 (brief A1 r2 item 6, DESK DEFAULT): a full stop, as its five siblings end. French: the desk's DRAFT, NOT RULED.
+	'voiceIntake.notSure': { en: 'Not sure.', fr: 'Je ne sais pas.' },
 	'voiceIntake.clear': { en: 'Clear answer', fr: 'Effacer la réponse' },
 	'voiceIntake.top.stem': { en: 'How is the top of your voice right now, around and above your secondary passaggio?', fr: 'Où en est le haut de votre voix en ce moment, autour et au-dessus de votre <em>passaggio</em> secondaire?' },
 	'voiceIntake.top.1': { en: 'I cannot reach it reliably yet.', fr: 'Je ne l\u2019atteins pas encore de façon fiable.' },
@@ -2281,7 +2287,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'voiceIntake.topic.softHigh': { en: 'Soft singing up high', fr: 'Le chant <em>piano</em> dans l\u2019aigu' },
 	'voiceIntake.topic.other': { en: 'Other things worth noticing', fr: 'Les autres points à remarquer' },
 	'voiceIntake.appear.heading': { en: 'How comments appear', fr: 'Présentation des commentaires' },
-	'voiceIntake.appear.count': { en: 'How many suggestions should each comment show?', fr: 'Combien de suggestions chaque commentaire doit-il afficher?' },
+	// Lane 113 (brief A1 r2 item 9, DESK DEFAULT): no "should", parallel with `voiceIntake.topics.stem`. French: the desk's DRAFT, NOT RULED.
+	'voiceIntake.appear.count': { en: 'How many suggestions would you like in each comment?', fr: 'Combien de suggestions aimeriez-vous dans chaque commentaire?' },
 	'voiceIntake.appear.two': { en: 'Two, with the rest a tap away', fr: 'Deux, les autres affichées sur demande' },
 	'voiceIntake.appear.all': { en: 'All of them', fr: 'Toutes' },
 	// Voice type slice A (2026-09-30). RATIFIED by Dann: the heading, hint, both group labels, Tier 1,

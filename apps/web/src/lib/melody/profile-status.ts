@@ -24,10 +24,13 @@ function countWord(n: number, language: Language): string {
 // Built as an expression so the leading space survives Svelte's
 // block-boundary whitespace trimming (the "setwith" bug, caught by
 // Dann in live testing, 2026-07-12).
-// DRAFT copy, flagged for Dann (§B.2). "measured" replaces "successfully
-// captured": the count spans every reading the singer sampled (`isSung`),
-// which includes provisional and unstable ones, and "successfully captured"
-// would overclaim their quality. Below five stable core vowels the profile is
+// DESK DEFAULT, Dann's to overrule (lane 113, brief A1 r2 item 7; French the
+// desk's DRAFT, NOT RULED): the count says "recorded" / « capté », the verb the
+// VOICE pane uses from five stable core vowels (`calib.pane.*`), since these
+// two strings reach the singer only when the profile is personal. It was
+// "measured" (§B.2), which had replaced "successfully captured": the count
+// spans every reading the singer sampled (`isSung`), including provisional and
+// unstable ones, and "successfully captured" would overclaim their quality. Below five stable core vowels the profile is
 // not set, so the line says where the voice stands, in the words the VOICE pane
 // prints (`calib.pane.belowCore`). INSIGHTS and MELODY with a score say the same
 // in their own sentence (`placeholder.line.belowCore`).

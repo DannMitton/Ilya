@@ -372,6 +372,11 @@
 		.vowel-sheet:not(.for-print) {
 			gap: 0.55rem;
 		}
+		/* Lane 113 (brief A1 r2 item 4, DESK DEFAULT): one column on a phone. Two columns of 151 px at 390 px ran the first item 228 px tall
+		   beside a neighbour of 70 (measured). Scoped as the rule above is, so the printed legend is never reached. */
+		.vowel-sheet:not(.for-print) .legend {
+			grid-template-columns: 1fr;
+		}
 		.readings th,
 		.readings td {
 			padding: 0.12rem 0.3rem 0.12rem 0;
