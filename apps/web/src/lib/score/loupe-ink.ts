@@ -14,6 +14,7 @@ import {
 	isRestGlyph,
 	MUSIC_MARK,
 	type InkBox,
+	type InkSpan,
 	type PageInk,
 	type Vertical,
 } from '$lib/score/loupe';
@@ -100,13 +101,26 @@ const isVerseLabel = (el: Element): boolean => el.hasAttribute('data-verse-label
    copy. N.138 increments 2 and 3 need all three in both places, so they
    live once. */
 
+/** What `musicInk` reads: `xs` is every counted mark's left, as it always was; `musicXs` leaves out the markings
+    (`data-marking`), and `marks` holds each marking's span. Lane 110, `headEnd` below. */
+export interface MusicInk {
+	nodes: Element[];
+	gate: number;
+	xs: number[];
+	musicXs: number[];
+	marks: InkSpan[];
+}
+
 /** The system's paint order, the `MUSIC_MARK` gate in it, and the music's
     ink from the gate on. The frame effect's ink-walk comment says what is
-    skipped and why; this is that walk, moved and unchanged. */
-export function musicInk(sys: Element): { nodes: Element[]; gate: number; xs: number[] } {
+    skipped and why; this is that walk, moved and unchanged. Lane 110 adds
+    `musicXs` and `marks` beside `xs`, which it leaves as it was. */
+export function musicInk(sys: Element): MusicInk {
 	const nodes = [...sys.querySelectorAll('*')];
 	const gate = nodes.findIndex((el) => el.matches(MUSIC_MARK));
 	const xs: number[] = [];
+	const musicXs: number[] = [];
+	const marks: InkSpan[] = [];
 	for (let i = gate; i >= 0 && i < nodes.length; i++) {
 		const el = nodes[i];
 		if (isHitRect(el) || el.hasAttribute('data-event-id') || el.hasAttribute('data-verse-event-id') || isVerseLabel(el)) continue;
@@ -123,9 +137,80 @@ export function musicInk(sys: Element): { nodes: Element[]; gate: number; xs: nu
 		} catch {
 			continue;
 		}
-		if (b && (b.width || b.height)) xs.push(b.x);
+		if (!b || !(b.width || b.height)) continue;
+		xs.push(b.x);
+		if (el.hasAttribute('data-marking')) marks.push({ left: b.x, right: b.x + b.width });
+		else musicXs.push(b.x);
 	}
-	return { nodes, gate, xs };
+	return { nodes, gate, xs, musicXs, marks };
+}
+
+/** What the renderer painted BEFORE the gate, between the header and the
+    music: an opening rest, a first note's ledger line, or a barline between
+    opening rests (`carryBand` in `loupe.ts`). Walked over the same paint
+    order as the ink walk, with the header, the stave lines, the ground, and
+    the marks the clone strips all left out. MOVED from the frame effect in
+    `Loupe.svelte` by lane 110, unchanged, so `headEnd` and `pageMetrics` can
+    read it too. */
+export function preGateBand(nodes: readonly Element[], gate: number, sysWidth: number): InkSpan[] {
+	const band: InkSpan[] = [];
+	for (let i = 0; i < gate; i++) {
+		const el = nodes[i];
+		if (el.tagName === 'g' || el.hasAttribute('data-key-signature') || el.closest('[data-clef]')) continue;
+		/* A HIT RECTANGLE IS NOT INK, and it sorts before the gate: it is its
+		   note group's first child, and `MUSIC_MARK` excludes it by name.
+		   MEASURED on Kabalevsky T05, system 2: `data-hit="m13-0-1"` at
+		   x = 56, left of the header's edge at 61.25, so without this the
+		   band opened on the header and carried the whole gap back in. */
+		if (el.hasAttribute('data-hit') || el.hasAttribute('data-selection-ring') || el.hasAttribute('data-bar-number')) continue;
+		if (el.closest('[data-analysis]') || el.closest('[data-held-measure]')) continue;
+		/* N.139: a page head meter stands in this band and is stripped from
+		   the clone, so it must not open a carried band of empty stave. */
+		if (el.closest('[data-meter]')) continue;
+		let b: DOMRect;
+		try {
+			b = (el as SVGGraphicsElement).getBBox();
+		} catch {
+			continue;
+		}
+		if (!b || !(b.width || b.height) || b.width >= sysWidth / 2) continue;
+		band.push({ left: b.x, right: b.x + b.width });
+	}
+	return band;
+}
+
+/**
+ * WHERE THE HEAD ENDS, AND THE BAND IT CARRIES. Cloud lane 110,
+ * `docs/sessions/brief-code-loupe-mark-on-a-first-entry_r2_2026-12-07.md`.
+ *
+ * A marking (`data-marking`, `packages/score-parser/src/markings.ts`) is painted after the gate, so `musicInk`
+ * counts it, and `headBound` takes the least counted x. MEASURED on the base `a6ae4644`, «Средь шумного бала»,
+ * bar 11, the Loupe's own one-bar render: with no mark `headBound` is 121.02 (the syllable «слу») and the band
+ * between the header (38.26) and it holds both opening rests, from 52.84, so the carry panel draws them. A fermata
+ * on the first rest is counted at 48.47, `headBound` falls to it, the band holds nothing, no carry panel is drawn,
+ * and the rests and the fermata stand in no panel. All 19 bars of the fixture that open on a rest did the same.
+ *
+ * THE RULE. Where pre-gate ink stands between the header and the MUSIC's own bound (`musicXs`, the markings left
+ * out), the head ends on the music and the markings join the band, so the carry panel opens on the fermata (48.47)
+ * and draws it whole with the rests. Everywhere else the head ends where it always did, on `xs`, markings
+ * counted.
+ *
+ * WHY NOT ONLY LEAVE MARKINGS OUT OF `xs`. Two measured reasons. (1) The band is walked before the gate, so a
+ * carry would open on the rest at 52.84 and cut the fermata's left 4.4 units (the brief, step 2). (2) On a bar
+ * that opens on a NOTE whose fermata is the least ink (bars 26, 58, and 93 of the fixture: the fermata at 48.47,
+ * the notehead at 52.25 on bar 58), a counted marking is what keeps the fermata whole in the body today. Leaving
+ * it out opened a carry of 48.47 to 52.25 and split the fermata between that panel and the body, with the body's
+ * caret room between the two halves: MEASURED in this lane's first build, 8.2 px in the carry and 23.8 px in the
+ * body of a 32 px glyph.
+ *
+ * BOTH CALLERS read this: the frame in `Loupe.svelte` and `pageMetrics` below, so the survey's lower bound and
+ * the frame's head agree.
+ */
+export function headEnd(ink: MusicInk, headerRight: number, band: readonly InkSpan[]): { head: number; band: InkSpan[] } {
+	const music = headBound(ink.musicXs);
+	const carried =
+		ink.marks.length > 0 && Number.isFinite(headerRight) && band.some((b) => b.right > headerRight && b.left < music);
+	return carried ? { head: music, band: [...band, ...ink.marks] } : { head: headBound(ink.xs), band: [...band] };
 }
 
 /** The x of every RESTS-OR-NOTES mark on the system, and of nothing else.
@@ -270,7 +355,8 @@ export function pageMetrics(container: Element): PageInk | null {
 		   the body. The first measure's body opens where `clipToHead` opens it,
 		   at the later of its hit rectangle and the head's bound. */
 		const headerRight = headerRightOf(sys);
-		const bound = headBound(musicInk(sys).xs);
+		const ink = musicInk(sys);
+		const bound = headEnd(ink, headerRight, preGateBand(ink.nodes, ink.gate, sysWidth)).head;
 		const headTerm = Number.isFinite(headerRight) ? Math.min(headerRight, head) : head;
 		for (let i = 0; i < edges.length - 1; i++) {
 			/* The window's left edge sits half a gap inside the barline it

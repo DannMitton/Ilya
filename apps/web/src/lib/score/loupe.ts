@@ -797,6 +797,10 @@ export interface Box {
  *
  * THE SHAPE IS THE PAGE'S, ruled 2026-09-14: same box, same corner, same
  * stroke, only scaled. Nothing here adjusts it.
+ *
+ * An entry the CARRY panel draws is placed by the carry panel's map, not the body's: the body's crop overlaps the
+ * carry's x and is clipped there, so the body's map laid bar 11's first rest about 84 px right of where it is drawn
+ * (cloud lane 110). The ring's centre names the panel.
  */
 export function stripRing(
 	ring: Box & { radius: number; stroke: number },
@@ -804,9 +808,12 @@ export function stripRing(
 	bodyLeftPx: number,
 	cropTop: number,
 	scale: number,
+	carry: (InkSpan & { leftPx: number }) | null = null,
 ): Box & { radius: number; stroke: number } {
+	const cx = ring.x + ring.width / 2;
+	const [from, at] = carry && cx >= carry.left && cx < carry.right ? [carry.left, carry.leftPx] : [viewLeft, bodyLeftPx];
 	return {
-		x: bodyLeftPx + (ring.x - viewLeft) * scale,
+		x: at + (ring.x - from) * scale,
 		y: (ring.y - cropTop) * scale,
 		width: ring.width * scale,
 		height: ring.height * scale,
