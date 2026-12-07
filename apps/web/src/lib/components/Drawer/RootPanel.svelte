@@ -50,8 +50,8 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 		 */
 		/* `onprint` AND `printDisabled` LEFT WITH THE BUTTON, N.65, Dann's
 		   ruling of 2026-08-21. Print is not a drawer control any more; it
-		   sits under the sheet, rendered by `+page.svelte`, which is where
-		   `handlePrint` always lived. The guard left with it because the
+		   sits under the sheet, rendered by `+page.svelte`, whose button calls
+		   `window.print()` itself. The guard left with it because the
 		   control under the sheet is ALWAYS LIVE, which is the same ruling. */
 		onexport: () => void;
 		onimport: () => void;
