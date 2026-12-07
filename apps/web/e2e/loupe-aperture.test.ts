@@ -43,7 +43,7 @@ test.describe('the Loupe aperture on the desk', () => {
 		await raise(page, true, 100);
 		await expect(page.locator('.print .strip img')).toHaveCount(1);
 		await expect(page.locator('.print .strip .wash')).toHaveCount(0);
-		await expect(page.locator('.print .unplaced')).toHaveText('Ilya could not place this bar on the page.');
+		await expect(page.locator('.print .unplaced')).toHaveText('Ilya could not place this bar on the print.');
 	});
 
 	test('tapping the bar line puts the print back where it opened, after she has dragged away (step 4)', async ({ page }) => {
