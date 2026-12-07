@@ -37,10 +37,9 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	import { floorFactor, fitSong, measureHold, singingMeasures, songKey, type MeasureHold } from '$lib/score/loupe-fit';
 	import { watchCoarsePointer } from '$lib/input-modality';
 	import { loupeZoom, songSizes } from '$lib/score/loupe-fit.svelte'; import LoupePrintStrip from './LoupePrintStrip.svelte'; import { loupePrint } from '$lib/score/loupe-print.svelte'; import LoupeBarLine from './LoupeBarLine.svelte';
-	import { headerRightOf, musicInk, pageMetrics, restOrNoteInk, staffVerticals } from '$lib/score/loupe-ink';
+	import { headEnd, headerRightOf, musicInk, pageMetrics, preGateBand, restOrNoteInk, staffVerticals } from '$lib/score/loupe-ink';
 	import { assemblePairs, deriveMinGap, renderLoupeMeasure, spacingKey, systemMarkup, TAP_FLOOR_EPS_PX, TAP_FLOOR_PX, warnShort, type DerivedSpacing } from '$lib/score/loupe-render';
 	import {
-		headBound,
 		clipToHead,
 		firstInkIn,
 		openingBarline,
@@ -784,8 +783,11 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		   the opposite reason: it is a mark on the music rather than music, and
 		   its box is two and a half times as tall as it is wide, so letting it
 		   size the crop would open the frame around the taken note alone. */
-		const { nodes, gate, xs: inkXs } = musicInk(sysEl);
-		const headWidthUnits = headBound(inkXs);
+		const ink = musicInk(sysEl);
+		const inkXs = ink.xs;
+		const headerRight = headerRightOf(sysEl);
+		/* LANE 110: a marking over a bar's opening rest is carried with the rest, not where the head ends (`headEnd`). */
+		const { head: headWidthUnits, band } = headEnd(ink, preGateBand(ink.nodes, ink.gate, sysWidth));
 
 		/* THE WINDOW BEGINS WHERE THE HEAD ENDS. `clipToHead` in `loupe.ts`
 		   carries the whole of that rule, why the two were one number until
@@ -924,7 +926,6 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		let headCropUnits = headWidthUnits;
 		const clefText = sysEl.querySelector('[data-clef] text');
 		const family = clefText?.getAttribute('font-family') ?? '';
-		const headerRight = headerRightOf(sysEl);
 		if (meter && font && clefText && family.replace(/['"]/g, '') === font.family) {
 			/* ── N.138 INCREMENT 2. THE PANEL REPLACES THE HEAD'S AIR ────────────
 			   Found by Dann on the walk of `78f3db8`: *"an inexplicable gap between
@@ -942,32 +943,9 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			   `carryBand` in `loupe.ts` says what the renderer can paint between
 			   the header and `headBound`, which is an opening rest, a first note's
 			   ledger line, or a barline between opening rests. The band is walked
-			   here over the same paint order as the ink walk, before the gate,
-			   with the header, the stave lines, the ground, and the marks the
-			   clone strips all left out. */
-			const band: InkSpan[] = [];
-			for (let i = 0; i < gate; i++) {
-				const el = nodes[i];
-				if (el.tagName === 'g' || el.hasAttribute('data-key-signature') || el.closest('[data-clef]')) continue;
-				/* A HIT RECTANGLE IS NOT INK, and it sorts before the gate: it is its
-				   note group's first child, and `MUSIC_MARK` excludes it by name.
-				   MEASURED on Kabalevsky T05, system 2: `data-hit="m13-0-1"` at
-				   x = 56, left of the header's edge at 61.25, so without this the
-				   band opened on the header and carried the whole gap back in. */
-				if (el.hasAttribute('data-hit') || el.hasAttribute('data-selection-ring') || el.hasAttribute('data-bar-number')) continue;
-				if (el.closest('[data-analysis]') || el.closest('[data-held-measure]')) continue;
-				/* N.139: a page head meter stands in this band and is stripped from
-				   the clone, so it must not open a carried band of empty stave. */
-				if (el.closest('[data-meter]')) continue;
-				let b: DOMRect;
-				try {
-					b = (el as SVGGraphicsElement).getBBox();
-				} catch {
-					continue;
-				}
-				if (!b || !(b.width || b.height) || b.width >= sysWidth / 2) continue;
-				band.push({ left: b.x, right: b.x + b.width });
-			}
+			   by `preGateBand` in `loupe-ink.ts`, before the gate, with the
+			   header, the stave lines, the ground, and the marks the clone strips
+			   all left out; since lane 110 it is walked once, with `headEnd`. */
 			const headEnds = Number.isFinite(headerRight) && headerRight < headWidthUnits;
 			carry = headEnds ? carryBand(headerRight, headWidthUnits, view.left, band) : null;
 			/* THE RUN-IN IS MEASURED TO THE FIRST REST OR NOTE, never to underlay or
@@ -1717,6 +1695,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 					headWidth + meterWidth + carryWidth,
 					cropTop,
 					scale,
+					pageRing && carry && { ...carry, leftPx: headWidth + meterWidth }, // an entry's box only: carets are drawn in the body
 				)
 			: null;
 

@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,375 keys.
+   This file holds 1,377 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -27,7 +27,7 @@
    analysis.       7  lib/analysis/analyze-score-adapter.ts (the broad-analysis note), lib/components/Drawer/bandState.ts (ANALYSIS's closed line)
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
    binder.        10  lib/library/exchange.ts, lib/components/Drawer/RootPanel.svelte
-   calib.        130  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
+   calib.        132  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
    capture.       56  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
    clitic.         3  no literal consumer found (lib/score/clitic-seat.ts does the seating)
    collide.        5  routes/+page.svelte
@@ -1370,6 +1370,12 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.summary.unstable': { en: 'These readings were unstable: {vowels}. Another try may help.', fr: 'Ces lectures étaient instables\u00a0: {vowels}. Une reprise pourrait aider.' },
 	// Lane 68 (Dann 2026-11-18 14:00, RATIFIED): the note for one unstable reading. Its button is `calib.summary.keepOne`.
 	'calib.summary.unstableOne': { en: 'This reading was unstable: {vowels}. Another try may help.', fr: 'Cette lecture \u00e9tait instable\u00a0: {vowels}. Une reprise pourrait aider.' },
+	// Lane 107 (brief `brief-code-reading-outside-its-zone_r4_2026-12-06.md`, item 5, as replaced): the note on a reading outside its own vowel's coloured oval, read by
+	// `voice/OutsideNote.svelte`, kind 'zone'. English RATIFIED by Dann 2026-12-07 00:47 UTC ("Yes, your editied message is more helpful"), replacing the brief's r4
+	// wording; "Re‑take" carries U+2011, a non-breaking hyphen, so it never breaks across a line (DESK DEFAULT, lane 107 follow-up; words unchanged). French: the desk's DRAFT, NOT RULED. Buttons reuse `calib.summary.keepOne`, `calib.summary.keepAll`, and `calib.common.retake` (« Le garder » against a
+	// feminine « voyelle » is open, `OPEN.md:4125`). These two lines are the only place the words live.
+	'calib.summary.outsideZoneOne': { en: '{vowels} came out outside the range Ilya expects for this vowel in your voice type. Most often the vowel\u2019s shape shifted during the fry. Re\u2011take it to check, or keep it as it stands: some voices do sit there.', fr: '{vowels} se situe hors de la plage qu\u2019Ilya attend pour cette voyelle dans votre type de voix. Le plus souvent, la forme de la voyelle a chang\u00e9 pendant la friture. Reprenez-la pour v\u00e9rifier, ou gardez-la telle quelle\u00a0: certaines voix se situent bien l\u00e0.' },
+	'calib.summary.outsideZone': { en: '{vowels} came out outside the ranges Ilya expects for these vowels in your voice type. Most often a vowel\u2019s shape shifted during the fry. Re\u2011take them to check, or keep them as they stand: some voices do sit there.', fr: '{vowels} se situent hors des plages qu\u2019Ilya attend pour ces voyelles dans votre type de voix. Le plus souvent, la forme d\u2019une voyelle a chang\u00e9 pendant la friture. Reprenez-les pour v\u00e9rifier, ou gardez-les telles quelles\u00a0: certaines voix se situent bien l\u00e0.' },
 	// RATIFIED by Dann 2026-11-18 10:49, English and French (lane 67 brief r2, section 6): the far-off [ɨ]'s two buttons. « Le garder »: a vowel named alone is masculine.
 	'calib.summary.keepOne': { en: 'Keep it', fr: 'Le garder' },
 	'calib.summary.useEstimate': { en: 'Use Ilya\'s estimate for now', fr: 'Utiliser l\u2019estimation d\u2019Ilya pour l\u2019instant' },

@@ -14,7 +14,7 @@ import { checkPlausibility, keepReading } from '$lib/voice/engine/plausibility';
 import { computeZones } from '$lib/voice/chart/zones';
 import { finishEarlyState } from '$lib/voice/chart/finish-early';
 import { summaryRows } from '$lib/voice/chart/readings';
-import { outsideVowels } from '$lib/voice/outside';
+import { outsideVowels, outsideZoneVowels } from '$lib/voice/outside';
 import { usableReadingCount } from '$lib/voice/profileStore';
 import { isSung } from '$lib/voice/engine/sung';
 import { buildVoiceProfileSnapshot } from './analyze-score-adapter';
@@ -94,10 +94,27 @@ describe('what the summary\'s note does (lane 67): it follows the take\'s own st
 		expect(buildVoiceProfileSnapshot(clone(shaky), undefined)).toEqual(buildVoiceProfileSnapshot(clone(kept), undefined));
 	});
 
-	it('the wizard hands the note the stored profile as it is: no verdict is computed for it', () => {
-		const src = readFileSync(join(__dirname, '../voice/CalibrationWizard.svelte'), 'utf8');
-		expect(src).toContain('outsideVowels(profile, ALL_VOWELS)');
-		expect(src).not.toContain('judgeUnchecked');
+	// Lane 107: a steady reading outside its own coloured oval is named by the zone note, and counts exactly as the same reading kept.
+	const offOval: Profile = { ...five, o: f(334, 2241) };
+	it('a reading outside its zone and the same reading kept give the same snapshot (lane 107)', () => {
+		expect(outsideZoneVowels(offOval, VOWELS, 'bass')).toEqual(['o']);
+		const kept = keptTwin(offOval, ['o']);
+		expect(outsideZoneVowels(kept, VOWELS, 'bass')).toEqual([]);
+		expect(buildVoiceProfileSnapshot(clone(offOval), undefined)).toEqual(buildVoiceProfileSnapshot(clone(kept), undefined));
+		expect(buildVoiceProfileSnapshot(clone(offOval), undefined, 'golden', undefined, 'bass')).toEqual(buildVoiceProfileSnapshot(clone(kept), undefined, 'golden', undefined, 'bass'));
+	});
+
+	it('the notes read the stored profile as it is, and the zone test changes no reading', () => {
+		// The notes moved into `SummaryNotes.svelte` (lane 107); the wizard passes it the profile and the roster's order.
+		const wizard = readFileSync(join(__dirname, '../voice/CalibrationWizard.svelte'), 'utf8');
+		const notes = readFileSync(join(__dirname, '../voice/SummaryNotes.svelte'), 'utf8');
+		expect(wizard).toMatch(/<SummaryNotes \{profile\} \{voiceType\}[^>]*order=\{ALL_VOWELS\}/);
+		expect(notes).toContain('outsideVowels(profile, order)');
+		expect(notes).toContain('zoneExcursions(profile, order, voiceType)');
+		for (const src of [wizard, notes]) expect(src).not.toContain('judgeUnchecked');
+		const before = clone(offOval);
+		outsideZoneVowels(before, VOWELS, 'bass');
+		expect(before).toEqual(offOval);
 	});
 
 	it('the "Beyond Ilya\'s reference values" mark is retired: a kept reading carries no mark of its own', () => {

@@ -362,16 +362,18 @@ test.describe('the new capture screen on the stub', () => {
 		test.setTimeout(120_000);
 		await open(page, { formants: { i: { ...READING(296, 1705), confidence: 'low', reading: 'provisional' }, u: READING(346, 804) } });
 		await page.getByRole('button', { name: /^your vowel space$/i }).click();
-		await page.getByRole('button', { name: /^re-take$/i }).first().click(); // the note's Re-take walks its pass
+		await page.locator('.outside-note').filter({ hasText: /was unstable/ }).getByRole('button', { name: /^re-take$/i }).click(); // the unstable note's Re-take walks its pass
 		await page.locator('.main').click();
 		await expect(page.locator('.vowel-sheet tr[data-row]:not(.placed)')).toHaveCount(2, { timeout: 40_000 }); // the lede is gone
+		// Lane 107: the stub's clean [i] (300 and 2200 Hz, `engine/stub.ts`) lands outside the bass [i] oval, so the summary's zone note names it.
+		await expect(page.locator('.outside-note').filter({ hasText: /came out outside the range/ })).toContainText('[i]');
 	});
 
 	test('a tap during the dwell at the end of a re-take pass keeps the screen: it does not return to the summary under the singer (follow-up fix 4)', async ({ page }) => {
 		test.setTimeout(90_000);
 		await open(page, { formants: { i: { ...READING(296, 1705), confidence: 'low', reading: 'provisional' }, u: READING(346, 804) }, next: ['captured'] });
 		await page.getByRole('button', { name: /^your vowel space$/i }).click();
-		await page.getByRole('button', { name: /^re-take$/i }).first().click(); // the note's Re-take: a pass of one
+		await page.locator('.outside-note').filter({ hasText: /was unstable/ }).getByRole('button', { name: /^re-take$/i }).click(); // the unstable note's Re-take: a pass of one
 		await page.locator('.main').click();
 		await expect(cue(page)).toHaveText('[i] captured.', { timeout: 40_000 }); // the dwell has begun
 		await btn(page, /^close-e/).click();
