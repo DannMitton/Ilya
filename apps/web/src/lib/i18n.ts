@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,362 keys.
+   This file holds 1,374 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -33,7 +33,7 @@
    collide.        5  routes/+page.svelte
    comment.       40  the note comments: lib/insights/singer-blocks.ts, lib/insights/comment-text.ts, lib/analysis/watchlist.ts
    console.        2  lib/components/Drawer/AnalysisStation.svelte
-   correct.       47  lib/score/CorrectionSurface.svelte, lib/score/correction.ts, lib/score/correction-verbs.svelte.ts
+   correct.       51  lib/score/CorrectionSurface.svelte, lib/score/correction.ts, lib/score/correction-verbs.svelte.ts, lib/score/MarkCells.svelte
    cosmetic.      15  lib/components/Drawer/NotationFields.svelte
    dict.           3  lib/components/Paper/TitlePage.svelte, lib/components/Drawer/AnalysisStation.svelte, lib/one-action.ts
    display.        5  no literal consumer found
@@ -49,7 +49,7 @@
    intake.        54  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           30  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         7  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
-   loupe.        134  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
+   loupe.        142  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
    lyrics.         3  lib/components/Drawer/IntakeViews.svelte (the receipt line and the tap note of the join of Poem to a scan's Lyrics)
    markup.         2  lib/melody/melody-pages.ts
    meta.          15  lib/components/Drawer/MetadataFields.svelte, lib/components/Paper/TitleHeader.svelte
@@ -370,6 +370,12 @@ const strings: Record<string, Record<Language, string>> = {
 	// QUEUE row 62: a settled one-line field. RATIFIED by Dann 2026-10-11 05:11 (*"yes"*), on the OQLF GDT's « enregistrer » = save (« sauvegarder » = back up).
 	'field.saved':                 { en: 'Saved',                         fr: 'Enregistré' },
 	'correct.dot':                 { en: 'Dot',                           fr: 'Point' },
+	// A6, the four singer's marks in the Length group: RATIFIED by Dann 2026-11-29 21:48 (English) and 21:51 (French, `OPEN.md:5246-5264`).
+	// The French capital is the desk's, the row's convention applied to his words; it is shown to Dann at his next sitting.
+	'correct.staccato':            { en: 'Staccato',                      fr: 'Staccato' },
+	'correct.tenuto':              { en: 'Tenuto',                        fr: 'Tenuto' },
+	'correct.fermata':             { en: 'Fermata',                       fr: 'Point d’orgue' },
+	'correct.breath':              { en: 'Breath',                        fr: 'Respiration' },
 	// N.183, QUEUE row 75: RATIFIED in both languages by Dann 2026-10-11 19:00.
 	'correct.len64th':             { en: 'Sixty-fourth',                  fr: 'Quadruple croche' },
 	'correct.len32nd':             { en: 'Thirty-second',                 fr: 'Triple croche' },
@@ -499,6 +505,15 @@ const strings: Record<string, Record<Language, string>> = {
 	'loupe.undo.dotOn':            { en: 'dot added',                    fr: 'point ajouté' },
 	'loupe.undo.dotDouble':        { en: 'double dot added',             fr: 'double point ajouté' },
 	'loupe.undo.dotOff':           { en: 'dot removed',                  fr: 'point retiré' },
+	// A6: DESK DRAFTS, NOT RULED, English and French (`score/singer-marks-strings.test.ts`, its DRAFT table).
+	'loupe.undo.staccatoOn':       { en: 'staccato added',               fr: 'staccato ajouté' },
+	'loupe.undo.staccatoOff':      { en: 'staccato removed',             fr: 'staccato retiré' },
+	'loupe.undo.tenutoOn':         { en: 'tenuto added',                 fr: 'tenuto ajouté' },
+	'loupe.undo.tenutoOff':        { en: 'tenuto removed',               fr: 'tenuto retiré' },
+	'loupe.undo.fermataOn':        { en: 'fermata added',                fr: 'point d’orgue ajouté' },
+	'loupe.undo.fermataOff':       { en: 'fermata removed',              fr: 'point d’orgue retiré' },
+	'loupe.undo.breathOn':         { en: 'breath added',                 fr: 'respiration ajoutée' },
+	'loupe.undo.breathOff':        { en: 'breath removed',               fr: 'respiration retirée' },
 	'loupe.undo.lyrics':           { en: 'syllables shifted',            fr: 'syllabes décalées' },
 	'loupe.undo.restored':         { en: 'corrections cleared',          fr: 'corrections effacées' },
 	// N.111-3b. The Redo pill's frame, and the one action name the two pills

@@ -42,6 +42,7 @@
 	import { barlineUi } from '$lib/score/barline-ui';
 	import { tsUi } from '$lib/score/time-signature-ui.svelte';
 	import GraceCells, { type GraceCellsModel } from '$lib/score/GraceCells.svelte';
+	import MarkCells, { type MarkCellsModel } from '$lib/score/MarkCells.svelte';
 	import {
 		stepCount,
 		stepValue,
@@ -107,6 +108,8 @@
 		onrestore: () => void;
 		restoreAvailable: boolean;
 		grace?: GraceCellsModel;
+		/** A6: the four singer's marks, after Dot. */
+		marks?: MarkCellsModel;
 		/** N.65's counter, on the LYRIC label. Drawn only where there are slots. */
 		placed?: number;
 		total?: number;
@@ -173,6 +176,7 @@
 		ontie,
 		onrestore,
 		grace,
+		marks,
 		restoreAvailable,
 		placed = 0,
 		total = 0,
@@ -555,6 +559,7 @@
 				>
 					{@render cell(DOT_GLYPH, noteCommon, NOTE_H, T('correct.dot'))}
 				</button>
+				<MarkCells cells={marks} {language} />
 				<button type="button" class="cell" disabled={inGap} onclick={onopentuplet}
 					>{T('loupe.tuplet')}</button
 				>
@@ -661,12 +666,10 @@
 			     it converts both ways. It is the one cell in this station that a
 			     gap does not disable. -->
 			<button type="button" class="cell" class:engaged={selectedIsRest} aria-pressed={!inGap && selectedIsRest} onclick={onrest}>{T('loupe.rest')}</button>
-			<!-- DELETE IN A GAP DOES NOTHING, so it says nothing: there is no note
-			     under the bar to remove. -->
+			<!-- DELETE IN A GAP DOES NOTHING, so it says nothing: there is no note under the bar to remove. -->
 			<button type="button" class="cell" disabled={inGap} aria-label={T('correct.delete')} onclick={ondelete}>{T('loupe.delete')}</button>
-			<!-- TIE joins two soundings of ONE pitch, so it is offered only where
-			     the entry after this one can legally take it. Anything else is a
-			     slur, which is a different mark with a different meaning. -->
+			<!-- TIE joins two soundings of ONE pitch, so it is offered only where the entry after this one can legally take it.
+			     Anything else is a slur, which is a different mark with a different meaning. -->
 			<button
 				type="button"
 				class="cell"
@@ -682,11 +685,8 @@
 			<GraceCells cells={grace} {inGap} {language} />
 			<!-- TIME SIGNATURE (QUEUE row 138, T1): opens the card, which changes it from the bar held to the next change or the end. -->
 			<button type="button" class="cell" data-ts-open disabled={inGap || !tsUi.held} aria-haspopup="dialog" aria-label={T('correct.tsChange')} onclick={(e) => tsUi.show(e.currentTarget)}>{T('loupe.timeSignature')}</button>
-			<!-- RESTORE clears every correction on ONE entry, which the Undo pill
-			     cannot do: the pill reverses the last verb and this reverses all
-			     of them here. It is offered only where the READ still carries the
-			     entry, because a hand-entered one has nothing to be restored to
-			     and Delete is the verb that removes it. -->
+			<!-- RESTORE clears every correction on ONE entry, which the Undo pill cannot do: the pill reverses the last verb and this reverses all
+			     of them here. It is offered only where the READ still carries the entry, because a hand-entered one has nothing to be restored to and Delete is the verb that removes it. -->
 			<button
 				type="button"
 				class="cell"

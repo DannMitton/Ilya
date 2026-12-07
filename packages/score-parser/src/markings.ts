@@ -27,7 +27,7 @@
  */
 import type { Articulation, ParsedScore, Pitch, VocalLineEvent } from './types';
 import type { PreparedSmuflFont, RequiredGlyphName } from './smufl-metadata';
-import { drawsKind } from './printed-marks';
+import { drawsOnEvent } from './printed-marks';
 
 /** JUDGEMENT. Clear air between a notehead's edge and the first mark beside it, in stave spaces. */
 const MARK_HEAD_GAP_SP = 0.3;
@@ -163,7 +163,7 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
 
     // Articulations beside the notehead, or above the stave when beside it would hang below the stave.
     if (isNote) {
-      const beside = (ev.articulations ?? []).filter((a) => PAIRS[a] && drawsKind(c.parsed, a));
+      const beside = (ev.articulations ?? []).filter((a) => PAIRS[a] && drawsOnEvent(c.parsed, ev, a));
       if (beside.length > 0) {
         const away = stem.up ? 'down' : 'up';
         let laid = stack(beside, x, away === 'up' ? head.top - sp(MARK_HEAD_GAP_SP) : head.bottom + sp(MARK_HEAD_GAP_SP), away);
@@ -177,7 +177,7 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
       // A breath mark or a caesura: above the stave, after its note.
       for (const a of ev.articulations ?? []) {
         const name = AFTER_NOTE[a];
-        if (!name || !drawsKind(c.parsed, a)) continue;
+        if (!name || !drawsOnEvent(c.parsed, ev, a)) continue;
         const g = c.font.glyph(name);
         const cx = x + head.halfW + sp(BREATH_AFTER_SP) + sp(g.widthSp) / 2;
         const l = lay(name, a, cx, staffTop - sp(BREATH_ABOVE_STAFF_SP), 'up', false);
@@ -188,7 +188,7 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
     }
 
     // A fermata, on a note or on a rest. Above unless the file inverted it.
-    if (ev.fermata && drawsKind(c.parsed, 'fermata')) {
+    if (ev.fermata && drawsOnEvent(c.parsed, ev, 'fermata')) {
       const below = ev.fermata.placement === 'below';
       const l = below
         ? lay('fermataBelow', 'fermata', x, bottom + sp(FERMATA_GAP_SP), 'down', false)
