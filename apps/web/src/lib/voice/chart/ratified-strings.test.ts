@@ -199,3 +199,36 @@ describe('the DRAFT block (lane 106): English ruled, French drafted', () => {
 		}
 	});
 });
+
+/**
+ * THE ZONE NOTE (lane 107; brief `brief-code-reading-outside-its-zone_r4_2026-12-06.md`, item 5, replaced by Dann's ruling). The English is RATIFIED by Dann
+ * 2026-12-07 00:47 UTC ("Yes, your editied message is more helpful"), pinned character for character with U+2019 apostrophes; the French is the desk's DRAFT,
+ * NOT RULED. These keys are `calib.`, not `capture.` or `sheet.`, and each row holds both languages, so they are pinned in a block of their own rather than split
+ * across RATIFIED and DRAFT above: the English assertions stand for the ratified block, the French for the draft one.
+ */
+const ZONE_NOTE_EN_RATIFIED: Array<[string, string]> = [
+	['calib.summary.outsideZoneOne', '{vowels} came out outside the range Ilya expects for this vowel in your voice type. Most often the vowel’s shape shifted during the fry. Re-take it to check, or keep it as it stands: some voices do sit there.'],
+	['calib.summary.outsideZone', '{vowels} came out outside the ranges Ilya expects for these vowels in your voice type. Most often a vowel’s shape shifted during the fry. Re-take them to check, or keep them as they stand: some voices do sit there.'],
+];
+const ZONE_NOTE_FR_DRAFT: Array<[string, string]> = [
+	['calib.summary.outsideZoneOne', '{vowels} se situe hors de la plage qu’Ilya attend pour cette voyelle dans votre type de voix. Le plus souvent, la forme de la voyelle a changé pendant la friture. Reprenez-la pour vérifier, ou gardez-la telle quelle : certaines voix se situent bien là.'],
+	['calib.summary.outsideZone', '{vowels} se situent hors des plages qu’Ilya attend pour ces voyelles dans votre type de voix. Le plus souvent, la forme d’une voyelle a changé pendant la friture. Reprenez-les pour vérifier, ou gardez-les telles quelles : certaines voix se situent bien là.'],
+];
+
+describe('the zone note (lane 107): English ratified, French drafted', () => {
+	it('pins the English as ratified, character for character', () => {
+		for (const [key, en] of ZONE_NOTE_EN_RATIFIED) expect(t(key, 'en'), key).toBe(en);
+	});
+	it('pins the French draft', () => {
+		for (const [key, fr] of ZONE_NOTE_FR_DRAFT) expect(t(key, 'fr'), key).toBe(fr);
+	});
+	it('follows the copy rules: no em dash, no "goal", "target", "held", or "hold", Canadian spelling; French with U+2019 and U+00A0 before every colon', () => {
+		for (const [key, s] of [...ZONE_NOTE_EN_RATIFIED, ...ZONE_NOTE_FR_DRAFT]) {
+			expect(s, key).not.toContain('—');
+			expect(s.toLowerCase(), key).not.toMatch(/\bgoals?\b|\btargets?\b|\bheld\b|\bholds?\b/);
+			expect(s, key).not.toContain("'");
+		}
+		for (const [key, en] of ZONE_NOTE_EN_RATIFIED) expect(en, key).not.toMatch(/neighborhood|\bcolor(ed)?\b|\bcenter\b/);
+		for (const [key, fr] of ZONE_NOTE_FR_DRAFT) expect(fr, key).not.toMatch(/[^ ][:?]|\s;/);
+	});
+});

@@ -4,12 +4,13 @@
 	 * `docs/sessions/brief-code-calibration-first-moments_r1_2026-09-30.md`).
 	 * It names the unstable readings (lane 67), once, and
 	 * offers Keep or Re-take; with one reading, its own sentence and "Keep it" (lane 68). Strings ratified 2026-11-18 10:49 and 14:00, verbatim. Which readings,
-	 * and which sentence, come from `outside.ts`; the wizard owns the profile.
+	 * and which sentence, come from `outside.ts`; the wizard owns the profile. Lane 107 adds a third kind, 'zone': the readings outside their own vowel's coloured
+	 * oval, with Keep and Re-take exactly as the unstable note has them. `SummaryNotes.svelte` places all three.
 	 */
 	import type { Snippet } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import type { Vowel } from './engine/types';
-	import { outsideNote } from './outside';
+	import { outsideNote, type OutsideNoteKind } from './outside';
 
 	interface Props {
 		vowels: Vowel[];
@@ -18,15 +19,15 @@
 		tag: Snippet<[Vowel]>;
 		onkeep: () => void;
 		onretake: () => void;
-		/** 'igh': the far-off [ɨ]'s note (lane 67, Step 7): its own sentence, and Keep it, Re-take, and "Use Ilya's estimate for now". */
-		kind?: 'unstable' | 'igh';
+		/** 'igh': the far-off [ɨ]'s note (lane 67, Step 7): its own sentence, and Keep it, Re-take, and "Use Ilya's estimate for now". 'zone': lane 107's. */
+		kind?: OutsideNoteKind;
 		onuseestimate?: () => void;
 	}
 
 	let { vowels, language, tag, onkeep, onretake, kind = 'unstable', onuseestimate }: Props = $props();
 
 	const T = (key: string) => t(key, language);
-	/* {vowels} is the list of tags (the unstable note only; the [ɨ] note names its vowel in its own words). */
+	/* {vowels} is the list of tags (the unstable and zone notes; the [ɨ] note names its vowel in its own words). */
 	const parts = $derived.by(() => {
 		const [before, after = ''] = T(outsideNote(kind, vowels.length).key).split('{vowels}');
 		return { before, after };
@@ -35,7 +36,7 @@
 
 <div class="outside-note" role="status">
 	<p>
-		{parts.before}{#if kind === 'unstable'}{#each vowels as g, i (g)}{#if i > 0}{', '}{/if}{@render tag(g)}{/each}{/if}{parts.after}
+		{parts.before}{#if kind !== 'igh'}{#each vowels as g, i (g)}{#if i > 0}{', '}{/if}{@render tag(g)}{/each}{/if}{parts.after}
 	</p>
 	<div class="outside-actions">
 		<button type="button" onclick={onkeep}>{T(kind === 'igh' || vowels.length === 1 ? 'calib.summary.keepOne' : 'calib.summary.keepAll')}</button>

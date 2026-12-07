@@ -158,3 +158,29 @@ export function sungDots(profile: Partial<Record<Vowel, CalibratedFormant>>): Su
 	}
 	return out;
 }
+
+/**
+ * THE ZONE TEST (lane 107; brief `brief-code-reading-outside-its-zone_r4_2026-12-06.md`, item 1). How far a sung dot sits from the centre of its own
+ * zone, in the zone's own half-widths, squared: the ellipse the chart draws (`zoneEllipse`, `tap.ts`; `ChartLayers.svelte`) is where this is 1. The
+ * chart's view cancels, so the figure is the same at every zoom. Along fR1 the centre is the window's geometric middle and the half-width half its
+ * span in log frequency; along fR2 the centre is `f2Centre` and the half-width `f2HalfSpanSemitones` semitones. `f2Quality` takes no part, as it
+ * takes none in the drawing: the dot is the dot `sungDots` gives. A dot with no fR2 is drawn as a bar across the zone, so only its fR1 counts.
+ */
+export function zoneDistanceSquared(dot: SungDot, zone: Zone): number {
+	const lnLow = Math.log(zone.f1Low);
+	const lnHigh = Math.log(zone.f1High);
+	const y = (Math.log(dot.f1) - (lnLow + lnHigh) / 2) / ((lnHigh - lnLow) / 2);
+	if (dot.f2 === undefined) return y * y;
+	const x = (Math.log(zone.f2Centre) - Math.log(dot.f2)) / ((zone.f2HalfSpanSemitones * Math.LN2) / 12);
+	return x * x + y * y;
+}
+
+/**
+ * Whether a sung dot lies outside its own zone as drawn (lane 107): outside where the squared distance is over 1; a dot exactly on the edge is inside.
+ * A dot with no fR2 (the bar) is outside where its fR1 is below `f1Low` or above `f1High`. Pure. It judges nothing about the reading: the summary's
+ * note (`outside.ts`, `outsideZoneVowels`) only describes, and no reading is dropped, demoted, or altered (`../memory/PRODUCT.md:1328`).
+ */
+export function outsideOwnZone(dot: SungDot, zone: Zone): boolean {
+	if (dot.f2 === undefined) return dot.f1 < zone.f1Low || dot.f1 > zone.f1High;
+	return zoneDistanceSquared(dot, zone) > 1;
+}
