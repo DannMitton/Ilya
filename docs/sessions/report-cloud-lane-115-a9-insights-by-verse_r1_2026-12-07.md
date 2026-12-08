@@ -29,9 +29,9 @@ INSIGHTS now reads every pass MELODY prints, each with its own verse's words, in
 
    Further bar labels found: the reading list (`further-reading.ts`, via `barOf`) and the tessituragram's row tags (`tessituragram-layout.ts:356`, via findings). Both follow rows 1 to 5 through the same values; neither needed its own change.
 
-   **One lane judgement, row 5.** A key passage is a run of bars. The lane (a) never lets a run cross from one verse into the next, and (b) names the verse once, on the run's last bar: "bars 7 to 9 · verse 2", not "bars 7 · verse 2 to 9 · verse 2". A one-bar passage reads "bar 4 · verse 2". Both are substitution into the existing slots; no string changed. The desk may prefer another form.
+   **One lane judgement, row 5 (ACCEPTED by the desk, 2026-12-08).** A key passage is a run of bars. The lane (a) never lets a run cross from one verse into the next, and (b) names the verse once, on the run's last bar: "bars 7 to 9 · verse 2", not "bars 7 · verse 2 to 9 · verse 2". A one-bar passage reads "bar 4 · verse 2". Both are substitution into the existing slots; no string changed. The desk may prefer another form.
 
-   **Row 7 touches one-verse songs in one edge case.** De-duplicating by printed number also merges two distinct notated bars that print the same number. The lane found no fixture where that happens; no existing test moved.
+   **Row 7 touches one-verse songs in one edge case (ACCEPTED by the desk, 2026-12-08, including the one-verse case).** De-duplicating by printed number also merges two distinct notated bars that print the same number. The desk asked for the one-verse fixtures whose output changed, with before and after. MEASURED (a scratch probe, not committed): every tracked `.musicxml` and `.xml` under `apps/`, `docs/`, `tools/`, and `packages/` (222 files; 221 parse with a vocal line), run through the new chain, comparing the list before de-duplication with `phonationSection(...).untrustedMeasures` after. Exactly one score has an untrusted bar at all: `apps/web/src/lib/score/ingestion/fixtures/sunless-01-finale-lone-v.musicxml`, one bar (measure index 16), listed the same before and after. **No fixture's output changed.**
 
 ## Done-whens
 
@@ -83,7 +83,11 @@ Gate 4, +27: `insights/sung-reading.test.ts` 17 and `melody/strophic-melody-unch
 
 **8. Further figures the brief asks for.**
 
-- **Comments that differ only by verse:** with this voice the page shows no note comments (no "Moments" section, before or after), so the count is 0 of 0. The lane did not find a stored voice that earns comments on this fixture; a count with one is not measured.
+- **Comments that differ only by verse** (r1 said 0 of 0 with the bass voice, which earns none; the desk asked for a voice that earns them). MEASURED, 2026-12-08:
+  - **A declared type with its starting profile earns no comment on any type** (bass, baritone, tenor, mezzo-soprano, soprano; scratch probe through the pane's chain). Why, SOURCED: a starting profile has no typed passaggi, so a note's `toSecondo` is never set (`comments.ts:175` sets it only from a secondo). Then `firesSustained` returns false at `comments.ts:222`, `firesTurning` at `:242`, and `isTreble` returns undefined (`:112-114`), so `firesClosedU` returns false at `:251`.
+  - **A typed voice earns them.** A grid over bass, baritone, and tenor, with the e2e formants of `insights-page.test.ts`, secondo from A2 to C5, primo 3 to 5 semitones under it, found comments only with a secondo from F♯4 to A♯4. Every such voice shows the same two.
+  - **Shot in the app:** a stored tenor, range F3 to C♯5, tessitura A3 to F4, primo D4, secondo G4, the voice line read as written. **INSIGHTS shows 2 comments; 2 of 2 differ only by verse:** "m. 6 · A4 · [ɛ]" (verse 1) and "m. 6 · verse 3 · A4 · [ɛ]", the same note, the same comment (turning), and the same vowel. Their first paragraphs are word for word the same. Their second paragraphs open differently ("You can also come at it differently. One thing to explore is …" and "There is another way in. Consider …"): the page's own rotation of lead-ins, not the verse. Verse 2 sings [o] on that note (an un-open vowel for this comment), so it earns none. The base, with the same voice, shows 1 comment, "m. 6 · A4 · [ɛ]". The reading list under "Further reading" lists each of the two again, tagged the same way. Nothing merged, as the brief says.
+  - Pictures: `comments-tenor-before-insights-p1-en-desktop.png`, `comments-tenor-after-insights-p1-` and `p2-`, `-en-desktop` and `-fr-desktop`, and `comments-tenor-after-verse-tagged-item-en-desktop.png` and `-fr-desktop.png` (the tag « mes. 6 · couplet 3 · A4 · [ɛ] »).
 - **The key search's time on `strophic-repeat`** (`suggestKeys`, the bass-ish profile of the test file, `facts: null`, 41 runs after 5 warm-ups, median): before 4.12 ms and 6.83 ms in two runs, after 4.27 ms and 4.03 ms. The difference is inside the noise of this container; the search did not get measurably slower.
 
 ## Left alone (step 6)
@@ -94,7 +98,6 @@ Gate 4, +27: `insights/sung-reading.test.ts` 17 and `melody/strophic-melody-unch
 
 ## Not measured or not covered
 
-- Note comments on a later pass, on screen: covered by the unit test of `commentBar`'s tag function only, since the shoot voice earns no comments.
 - The B1 class (a repeat left drawn inside `render.score`): the chain handles it by construction (the second `scoreInPerformanceOrder`), but the lane built no synthetic fixture for it; Fable's figures stand unverified here.
 - Playwright suites, desktop and phone.
 - French copy is unchanged; the FR picture shows « couplet » from the ratified `markup.verseTag`.
