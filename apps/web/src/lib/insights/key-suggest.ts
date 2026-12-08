@@ -162,6 +162,8 @@ export interface KeySearchInput {
 	vowelForEvent?: VowelForEvent;
 	intake?: IntakeAnswers;
 	window?: number;
+	/** A9: each bar's verse place and its tagged name (`sung-reading.ts`, `verseBars`). Absent, every bar is place 1 and named as printed. */
+	verses?: { place(index: number): number; tag(bar: string, index: number): string };
 	/** How many groups to show before the reveal; `MAX_KEY_GROUPS` when absent. Only a test passes it (the cap now binds rarely, see the row 71 report). */
 	maxGroups?: number;
 }
@@ -219,25 +221,33 @@ export function matters(k: KeyOption, w: KeyOption): boolean {
 	return !sameSet(k.set, w.set) || moved(k.primoShare, w.primoShare) || moved(k.secondoShare, w.secondoShare);
 }
 
-/** The passages of one side: runs of consecutive bars with an out-of-range note, ranked by sung time. */
-function passagesOf(score: ParsedScore, hits: Array<{ bar: number; time: number }>): Passage[] {
+/**
+ * The passages of one side: runs of consecutive bars with an out-of-range note, ranked by sung time. A9: a run
+ * never crosses from one verse into the next, and a run in a later verse names it once, on its last bar
+ * ("bars 4 to 6 · verse 2"; one bar, "bar 5 · verse 2").
+ */
+function passagesOf(score: ParsedScore, hits: Array<{ bar: number; time: number }>, verses?: KeySearchInput['verses']): Passage[] {
 	const sorted = [...hits].sort((a, b) => a.bar - b.bar);
 	const runs: Array<{ from: number; to: number; time: number }> = [];
+	const place = (bar: number) => verses?.place(bar) ?? 1;
 	for (const h of sorted) {
 		const last = runs[runs.length - 1];
-		if (last && h.bar - last.to <= 1) {
+		if (last && h.bar - last.to <= 1 && place(h.bar) === place(last.to)) {
 			last.to = Math.max(last.to, h.bar);
 			last.time += h.time;
 		} else runs.push({ from: h.bar, to: h.bar, time: h.time });
 	}
 	return runs
 		.sort((a, b) => b.time - a.time || a.from - b.from)
-		.map((r) => ({ from: barLabel(score, r.from), to: barLabel(score, r.to), time: r.time }));
+		.map((r) => {
+			const to = verses ? verses.tag(barLabel(score, r.to), r.to) : barLabel(score, r.to);
+			return { from: r.from === r.to ? to : barLabel(score, r.from), to, time: r.time };
+		});
 }
 
 /** One key, measured, `semitones` from the score given. Null without a typed range. */
 export function measureKey(input: KeySearchInput, semitones: number): KeyOption | null {
-	const { score, profile, facts, vowelForEvent, intake, voiceType } = input;
+	const { score, profile, facts, vowelForEvent, intake, voiceType, verses } = input;
 	if (!profile.range) return null;
 	const top = pitchToMidi(profile.range.highest);
 	const bottom = pitchToMidi(profile.range.lowest);
@@ -261,8 +271,8 @@ export function measureKey(input: KeySearchInput, semitones: number): KeyOption 
 			hitsBelow.push({ bar: ev.measureIndex, time });
 		}
 	}
-	const above: Beyond | null = farAbove > 0 ? { semitones: farAbove, passages: passagesOf(score, hitsAbove) } : null;
-	const below: Beyond | null = farBelow > 0 ? { semitones: farBelow, passages: passagesOf(score, hitsBelow) } : null;
+	const above: Beyond | null = farAbove > 0 ? { semitones: farAbove, passages: passagesOf(score, hitsAbove, verses) } : null;
+	const below: Beyond | null = farBelow > 0 ? { semitones: farBelow, passages: passagesOf(score, hitsBelow, verses) } : null;
 	const range: RangeAxis = above && below ? 'both' : above ? 'above' : below ? 'below' : 'inside';
 	const workable = farAbove <= RANGE_CHALLENGE_MARGIN && farBelow <= RANGE_CHALLENGE_MARGIN;
 
@@ -281,7 +291,7 @@ export function measureKey(input: KeySearchInput, semitones: number): KeyOption 
 			if (!f.chainHead || !f.note.held || f.toSecondo === undefined || f.toSecondo + semitones <= 0) continue;
 			if (!best || (f.chainSeconds ?? 0) > (best.chainSeconds ?? 0)) best = f;
 		}
-		if (best) sustained = { bar: barLabel(score, best.note.measureIndex) };
+		if (best) sustained = { bar: verses ? verses.tag(barLabel(score, best.note.measureIndex), best.note.measureIndex) : barLabel(score, best.note.measureIndex) };
 	}
 
 	// Vowels past their turn: sung and derived vowels only (rule 6).
