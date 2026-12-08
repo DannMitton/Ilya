@@ -287,6 +287,8 @@ export interface InsightsInputs {
 	analyzed?: AnalyzedScore | null;
 	/** The notated score, which arbitrates each bar's sounding length (`noteConditions`). */
 	readingScore?: ParsedScore;
+	/** A9: names a finding's bar by its verse in a later pass (`sung-reading.ts`, `verseBars`). Absent, the bar as printed. */
+	barTag?: (bar: string, measureIndex: number) => string;
 }
 
 function pitched(score: ParsedScore): Array<VocalLineEvent & { pitch: Pitch }> {
@@ -436,7 +438,7 @@ function hazardKey(e: WatchEntry): string {
  * own severity order. Hazards sort by their summed mass, and a tie keeps the
  * order of their first appearance in the watch list.
  */
-export function groupFindings(watchList: WatchList | null, analysisScore: ParsedScore): Finding[] {
+export function groupFindings(watchList: WatchList | null, analysisScore: ParsedScore, barTag?: (bar: string, measureIndex: number) => string): Finding[] {
 	if (!watchList || watchList.entries.length === 0) return [];
 
 	const massById = new Map<string, number>();
@@ -472,7 +474,7 @@ export function groupFindings(watchList: WatchList | null, analysisScore: Parsed
 			kind: anchor.kinds[0],
 			...(anchor.rangeDirection ? { rangeDirection: anchor.rangeDirection } : {}),
 			...(anchor.timbreDirection ? { timbreDirection: anchor.timbreDirection } : {}),
-			measure: anchor.bar,
+			measure: barTag ? barTag(anchor.bar, ev.measureIndex) : anchor.bar,
 			pitch: ev.pitch,
 			vowel: anchor.vowel,
 			...(anchor.word ? { word: anchor.word } : {}),
@@ -532,7 +534,7 @@ export function phonationSection(
 	const tempo = pricing?.tempo ?? null;
 	const total = fractionToNumber(totals.total);
 	const untrustedMeasures =
-		totals.trust.untrustedBars > 0 ? totals.trust.untrustedMeasureIndices.map((i) => measureNumber(score, i)) : null;
+		totals.trust.untrustedBars > 0 ? [...new Set(totals.trust.untrustedMeasureIndices.map((i) => measureNumber(score, i)))] : null; // A9 row 7: each printed bar once, however many verses sing it
 	if (total <= 0) {
 		return { timing, tempo, phonation: null, length: null, zones: null, vowels: null, untrustedMeasures, nothingSung: true };
 	}
@@ -762,7 +764,7 @@ export function formatTempo(tempo: TempoResolution, language: 'en' | 'fr'): stri
 }
 
 /** Build page one's model from seams that already exist. Pure and deterministic. */
-export function buildInsights({ analysisScore, profile, watchList, vowelForEvent, analyzed, readingScore }: InsightsInputs): InsightsModel {
+export function buildInsights({ analysisScore, profile, watchList, vowelForEvent, analyzed, readingScore, barTag }: InsightsInputs): InsightsModel {
 	const line = pitched(analysisScore);
 	const range = rangeRow(line, profile, (analysisScore.graceNotes ?? []).map((g) => g.pitch));
 	const crossings = crossingsRow(line, profile);
@@ -771,7 +773,7 @@ export function buildInsights({ analysisScore, profile, watchList, vowelForEvent
 		watchList && analyzed && vowelForEvent
 			? gatedWatchList(watchList, gateBand({ watchList, analysisScore, ...(readingScore ? { readingScore } : {}), analyzed, profile, vowelForEvent }))
 			: watchList;
-	const grouped = groupFindings(gated, analysisScore);
+	const grouped = groupFindings(gated, analysisScore, barTag);
 	const phonation = phonationSection(analysisScore, profile, grouped, vowelForEvent);
 
 	/* Option 2, "only as a complement to option 1's claims" (Dann, 2026-09-22):

@@ -47,18 +47,16 @@
 		keyAfterTransposition,
 		pitchToMidi,
 		shiftVocalOctave,
-		scoreInPerformanceOrder,
 		type IntakeAnswers,
 		type KeyChoice,
 		type Pitch,
 	} from '@ilya/score-parser';
 	import { isTreble, noteComments, noteFacts, registerFor, selectComments } from '$lib/insights/comments';
 	import { renderComments, songSeed, speaks, type RenderedComment } from '$lib/insights/comment-text';
-	import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
-	import { withPairedVowel, type PairingMap, type DrawnUnderlay } from '$lib/score/pairings';
+	import type { PairingMap, DrawnUnderlay } from '$lib/score/pairings';
 	import { resolveAdvice } from '$lib/analysis/advice-resolver';
 	import { buildVoiceProfileSnapshot } from '$lib/analysis/analyze-score-adapter';
-	import { buildWatchList } from '$lib/analysis/watchlist';
+	import { sungReading, sungWatchList, verseBars } from '$lib/insights/sung-reading';
 	import { borrowingLine, placeholderLine, placeholderVowels } from '$lib/analysis/placeholder-line';
 	import { pitchName } from '$lib/voice/note-picker';
 	import {
@@ -176,32 +174,16 @@
 	const { suggestedShift, shift: octaveShift } = $derived(reading);
 	const printedReading = $derived(parsed && octaveShift !== 0 ? shiftVocalOctave(parsed, octaveShift) : parsed);
 	const readingScore = $derived(printedReading && (keyRuler?.draw(printedReading) ?? printedReading));
-	const analysisScore = $derived(readingScore ? scoreInPerformanceOrder(readingScore).score : null);
-	const underlayResolvers = $derived(
-		readingScore
-			? buildUnderlayResolvers(readingScore, 1, {
-					openSyllabification,
-					...(transcribedLines ? { transcribedLines } : {}),
-				})
-			: null,
-	);
-	const vowelResolver = $derived(underlayResolvers ? withPairedVowel(underlayResolvers.vowel, pairings, drawnUnderlay) : null);
-	const analyzed = $derived(
-		analysisScore && vowelResolver
-			? resolveAdvice(analyzeScore(analysisScore, adapted.snapshot, vowelResolver))
-			: null,
-	);
+	/* A9 (Dann 2026-12-07 22:05): the song as MELODY prints it, every pass with its own verse's words, in one analysis (`sung-reading.ts`).
+	   `sung.score` stands where the chain read the notated score; a one-verse song's is `readingScore` itself. */
+	const sung = $derived(readingScore ? sungReading(readingScore, { openSyllabification, pairings, drawnUnderlay, ...(transcribedLines ? { transcribedLines } : {}) }) : null);
+	const analysisScore = $derived(sung?.analysisScore ?? null);
+	const vowelResolver = $derived(sung?.vowelResolver ?? null);
+	const verses = $derived(verseBars(sung?.render, language)); // a later pass's bar names its verse, « %m · couplet %v »
+	const analyzed = $derived(sung ? resolveAdvice(analyzeScore(sung.analysisScore, adapted.snapshot, sung.vowelResolver)) : null);
 	// QUEUE row 69: the vowels the page rests on that the singer never sampled.
 	const placeholders = $derived(placeholderVowels(analyzed));
-	const watchList = $derived(
-		readingScore && analyzed && analysisScore && vowelResolver
-			? buildWatchList(readingScore, analyzed, 1, {
-					analysisScore,
-					profile: adapted.snapshot,
-					resolver: vowelResolver,
-				})
-			: null,
-	);
+	const watchList = $derived(sung && analyzed ? sungWatchList(sung, analyzed, adapted.snapshot) : null);
 
 	/* THE CONDITION IS THE MEASURED VOICE, as it is for the score page's
 	   withheld statement (`MarkupPane.svelte`, `showWithheld`). With no
@@ -214,7 +196,8 @@
 					analysisScore,
 					profile: adapted.snapshot,
 					watchList,
-					...(vowelResolver ? { vowelForEvent: vowelResolver, analyzed, ...(readingScore ? { readingScore } : {}) } : {}),
+					barTag: verses.tag,
+					...(vowelResolver ? { vowelForEvent: vowelResolver, analyzed, ...(sung ? { readingScore: sung.score } : {}) } : {}),
 				})
 			: null,
 	);
@@ -228,7 +211,7 @@
 		measured && analysisScore && analyzed && vowelResolver
 			? noteConditions(analysisScore, adapted.snapshot, analyzed.events, {
 					vowelForEvent: vowelResolver,
-					...(readingScore ? { barsFrom: readingScore } : {}),
+					...(sung ? { barsFrom: sung.score } : {}),
 				}).notes
 			: null,
 	);
@@ -278,7 +261,7 @@
 
 	/** The printed bar a comment sits in. */
 	function commentBar(r: RenderedComment): string {
-		return analysisScore?.measures[r.comment.measureIndex]?.number || String(r.comment.measureIndex + 1);
+		return verses.tag(analysisScore?.measures[r.comment.measureIndex]?.number || String(r.comment.measureIndex + 1), r.comment.measureIndex);
 	}
 
 	// ── The identity head (composed in `identity.ts`, voice type slice A) ──
@@ -327,7 +310,7 @@
 	   octave reading, so every move is from the key INSIGHTS reads; the lines name the key it lands in by the ruler's own naming. */
 	const keys = $derived.by((): KeyWords | null => {
 		if (!model || !analysisScore) return null;
-		const found = suggestKeys({ score: analysisScore, profile: adapted.snapshot, voiceType: voiceType?.voiceType, facts, vowelForEvent: vowelResolver ?? undefined, intake });
+		const found = suggestKeys({ score: analysisScore, profile: adapted.snapshot, voiceType: voiceType?.voiceType, facts, vowelForEvent: vowelResolver ?? undefined, intake, verses });
 		const source = analysisScore.keySignatures[0]?.signature;
 		return found && keyWords(found, (semitones) => {
 			const key = source ? keyAfterTransposition(source, semitones) : null;
@@ -348,8 +331,8 @@
 				profile: adapted.snapshot,
 				verdict,
 				noneFlagged,
-				held: longestAboveSecondo(facts, analysisScore),
-				outside: firstOutsideRange(analysisScore, adapted.snapshot, (id) => vowelResolver?.({ id } as never)),
+				held: longestAboveSecondo(facts, analysisScore, verses.tag),
+				outside: firstOutsideRange(analysisScore, adapted.snapshot, (id) => vowelResolver?.({ id } as never), verses.tag),
 				keys,
 				comments: renderedComments.shown,
 				more: renderedComments.more,

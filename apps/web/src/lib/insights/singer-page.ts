@@ -97,6 +97,7 @@ function measureNumber(score: ParsedScore, index: number): string {
 export function longestAboveSecondo(
 	facts: readonly NoteFacts[] | null,
 	score: ParsedScore,
+	barTag: (bar: string, index: number) => string = (bar) => bar,
 ): (NamedNote & { seconds: number }) | null {
 	if (!facts) return null;
 	let best: NoteFacts | null = null;
@@ -110,7 +111,7 @@ export function longestAboveSecondo(
 	if (!ev?.pitch) return null;
 	return {
 		eventId: ev.id,
-		measure: measureNumber(score, best.note.measureIndex),
+		measure: barTag(measureNumber(score, best.note.measureIndex), best.note.measureIndex),
 		pitch: ev.pitch,
 		vowel: best.note.vowel ?? '',
 		seconds: best.chainSeconds,
@@ -122,6 +123,7 @@ export function firstOutsideRange(
 	score: ParsedScore,
 	profile: VoiceProfileSnapshot,
 	vowelOf?: (eventId: string) => string | undefined,
+	barTag: (bar: string, index: number) => string = (bar) => bar,
 ): (NamedNote & { direction: 'above' | 'below' }) | null {
 	if (!profile.range) return null;
 	const low = pitchToMidi(profile.range.lowest);
@@ -141,7 +143,7 @@ export function firstOutsideRange(
 			if (m >= low && m <= high) continue;
 			return {
 				eventId: ev.id,
-				measure: measureNumber(score, ev.measureIndex),
+				measure: barTag(measureNumber(score, ev.measureIndex), ev.measureIndex),
 				pitch,
 				vowel: vowelOf?.(ev.id) ?? '',
 				direction: m > high ? 'above' : 'below',
