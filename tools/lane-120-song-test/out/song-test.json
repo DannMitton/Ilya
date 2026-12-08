@@ -1,0 +1,1020 @@
+[
+	{
+		"song": "Sunless 1 (engraved)",
+		"voice": "soprano",
+		"transpose": 17,
+		"range": "F♯4–G5",
+		"sungNotes": 96,
+		"ringed": {
+			"notes": 6,
+			"places": 5,
+			"where": [
+				"bar 9 [ɛ] D5 “вет”",
+				"bar 11 [ɑ] F5 “мгно”",
+				"bar 12 [ɨ] C5 “ный”",
+				"bar 14 [ɪ] D5 “я,”",
+				"bar 15 [ɪ] D5 “я.”"
+			]
+		},
+		"aboveFR1": 28,
+		"handoff": {
+			"notes": 12,
+			"memoSustained": 2,
+			"held": 0,
+			"heldPlaces": 0
+		},
+		"zone": {
+			"notes": 18,
+			"close": 1,
+			"closeMemoSustained": 0,
+			"closeHeld": 0,
+			"share": 0.15555555555555556,
+			"entriesExits": 19
+		},
+		"onTurn": {
+			"notes": 0,
+			"memoSustained": 0,
+			"held": 0,
+			"longClimb": 0,
+			"heldOrClimbPlaces": 0
+		},
+		"turnAlt": {
+			"within100": 0,
+			"within100MemoSus": 0,
+			"flipToClose": 0,
+			"flipToCloseMemoSus": 0
+		},
+		"closeAtOrAboveFR1": {
+			"memo": 15,
+			"ringOrAbove": 15
+		},
+		"item8Entry": 11,
+		"item8EntryOutsideRing": 11,
+		"leaps": {
+			"up8": 0,
+			"crossBoundary": 0,
+			"crossPassaggioTyped": 0
+		},
+		"typed": {
+			"isTreble": true,
+			"comments": {
+				"sustained": 0,
+				"turning": 1,
+				"closedU": 0,
+				"total": 1
+			},
+			"bothWhoopAndClosedU": 0,
+			"bothItem7AndTurning": 0,
+			"ringedAlsoComment": 1,
+			"shareAtOrAbovePrimo": 1,
+			"anchoredZoneShare": 0.15555555555555556
+		}
+	},
+	{
+		"song": "Sunless 1 (engraved)",
+		"voice": "mezzo-soprano",
+		"transpose": 14,
+		"range": "E♭4–E5",
+		"sungNotes": 96,
+		"ringed": {
+			"notes": 1,
+			"places": 1,
+			"where": [
+				"bar 8 [u] F♯4 “в бью”"
+			]
+		},
+		"aboveFR1": 16,
+		"handoff": {
+			"notes": 1,
+			"memoSustained": 0,
+			"held": 0,
+			"heldPlaces": 0
+		},
+		"zone": {
+			"notes": 36,
+			"close": 4,
+			"closeMemoSustained": 1,
+			"closeHeld": 0,
+			"share": 0.3611111111111111,
+			"entriesExits": 23
+		},
+		"onTurn": {
+			"notes": 0,
+			"memoSustained": 0,
+			"held": 0,
+			"longClimb": 0,
+			"heldOrClimbPlaces": 0
+		},
+		"turnAlt": {
+			"within100": 12,
+			"within100MemoSus": 0,
+			"flipToClose": 8,
+			"flipToCloseMemoSus": 4
+		},
+		"closeAtOrAboveFR1": {
+			"memo": 13,
+			"ringOrAbove": 14
+		},
+		"item8Entry": 11,
+		"item8EntryOutsideRing": 11,
+		"leaps": {
+			"up8": 0,
+			"crossBoundary": 0,
+			"crossPassaggioTyped": 0
+		},
+		"typed": {
+			"isTreble": true,
+			"comments": {
+				"sustained": 0,
+				"turning": 0,
+				"closedU": 0,
+				"total": 0
+			},
+			"bothWhoopAndClosedU": 0,
+			"bothItem7AndTurning": 0,
+			"ringedAlsoComment": 0,
+			"shareAtOrAbovePrimo": 0.9611111111111111,
+			"anchoredZoneShare": 0.36666666666666664
+		}
+	},
+	{
+		"song": "Sunless 1 (engraved)",
+		"voice": "tenor",
+		"transpose": 5,
+		"range": "F♯3–G4",
+		"sungNotes": 96,
+		"ringed": {
+			"notes": 0,
+			"places": 0,
+			"where": []
+		},
+		"aboveFR1": 1,
+		"handoff": {
+			"notes": 0,
+			"memoSustained": 0,
+			"held": 0,
+			"heldPlaces": 0
+		},
+		"zone": {
+			"notes": 17,
+			"close": 5,
+			"closeMemoSustained": 2,
+			"closeHeld": 0,
+			"share": 0.2222222222222222,
+			"entriesExits": 28
+		},
+		"onTurn": {
+			"notes": 5,
+			"memoSustained": 2,
+			"held": 0,
+			"longClimb": 1,
+			"heldOrClimbPlaces": 1
+		},
+		"turnAlt": {
+			"within100": 11,
+			"within100MemoSus": 2,
+			"flipToClose": 19,
+			"flipToCloseMemoSus": 5
+		},
+		"closeAtOrAboveFR1": {
+			"memo": 1,
+			"ringOrAbove": 1
+		},
+		"item8Entry": 1,
+		"item8EntryOutsideRing": 1,
+		"leaps": {
+			"up8": 0,
+			"crossBoundary": 0,
+			"crossPassaggioTyped": 0
+		},
+		"typed": {
+			"isTreble": false,
+			"comments": {
+				"sustained": 0,
+				"turning": 0,
+				"closedU": 0,
+				"total": 0
+			},
+			"bothWhoopAndClosedU": 0,
+			"bothItem7AndTurning": 0,
+			"ringedAlsoComment": 0,
+			"shareAtOrAbovePrimo": 0.4,
+			"anchoredZoneShare": 0.38333333333333336
+		}
+	},
+	{
+		"song": "Sunless 1 (engraved)",
+		"voice": "baritone",
+		"transpose": 2,
+		"range": "E♭3–E4",
+		"sungNotes": 96,
+		"ringed": {
+			"notes": 0,
+			"places": 0,
+			"where": []
+		},
+		"aboveFR1": 0,
+		"handoff": {
+			"notes": 0,
+			"memoSustained": 0,
+			"held": 0,
+			"heldPlaces": 0
+		},
+		"zone": {
+			"notes": 3,
+			"close": 1,
+			"closeMemoSustained": 1,
+			"closeHeld": 0,
+			"share": 0.05,
+			"entriesExits": 6
+		},
+		"onTurn": {
+			"notes": 7,
+			"memoSustained": 2,
+			"held": 0,
+			"longClimb": 1,
+			"heldOrClimbPlaces": 1
+		},
+		"turnAlt": {
+			"within100": 10,
+			"within100MemoSus": 3,
+			"flipToClose": 17,
+			"flipToCloseMemoSus": 4
+		},
+		"closeAtOrAboveFR1": {
+			"memo": 0,
+			"ringOrAbove": 0
+		},
+		"item8Entry": 0,
+		"item8EntryOutsideRing": 0,
+		"leaps": {
+			"up8": 0,
+			"crossBoundary": 0,
+			"crossPassaggioTyped": 0
+		},
+		"typed": {
+			"isTreble": false,
+			"comments": {
+				"sustained": 0,
+				"turning": 0,
+				"closedU": 0,
+				"total": 0
+			},
+			"bothWhoopAndClosedU": 0,
+			"bothItem7AndTurning": 0,
+			"ringedAlsoComment": 0,
+			"shareAtOrAbovePrimo": 0.4,
+			"anchoredZoneShare": 0.38333333333333336
+		}
+	},
+	{
+		"song": "Sunless 1 (engraved)",
+		"voice": "bass",
+		"transpose": 0,
+		"range": "C♯3–D4",
+		"sungNotes": 96,
+		"ringed": {
+			"notes": 0,
+			"places": 0,
+			"where": []
+		},
+		"aboveFR1": 0,
+		"handoff": {
+			"notes": 0,
+			"memoSustained": 0,
+			"held": 0,
+			"heldPlaces": 0
+		},
+		"zone": {
+			"notes": 0,
+			"close": 0,
+			"closeMemoSustained": 0,
+			"closeHeld": 0,
+			"share": 0,
+			"entriesExits": 0
+		},
+		"onTurn": {
+			"notes": 3,
+			"memoSustained": 1,
+			"held": 0,
+			"longClimb": 0,
+			"heldOrClimbPlaces": 0
+		},
+		"turnAlt": {
+			"within100": 6,
+			"within100MemoSus": 1,
+			"flipToClose": 18,
+			"flipToCloseMemoSus": 5
+		},
+		"closeAtOrAboveFR1": {
+			"memo": 0,
+			"ringOrAbove": 0
+		},
+		"item8Entry": 0,
+		"item8EntryOutsideRing": 0,
+		"leaps": {
+			"up8": 0,
+			"crossBoundary": 0,
+			"crossPassaggioTyped": 0
+		},
+		"typed": {
+			"isTreble": false,
+			"comments": {
+				"sustained": 0,
+				"turning": 0,
+				"closedU": 0,
+				"total": 0
+			},
+			"bothWhoopAndClosedU": 0,
+			"bothItem7AndTurning": 0,
+			"ringedAlsoComment": 0,
+			"shareAtOrAbovePrimo": 0.4,
+			"anchoredZoneShare": 0.38333333333333336
+		}
+	},
+	{
+		"song": "Sunless 1 (Finale, lone V)",
+		"voice": "soprano",
+		"transpose": 17,
+		"range": "F♯4–G5",
+		"sungNotes": 96,
+		"ringed": {
+			"notes": 4,
+			"places": 4,
+			"where": [
+				"bar 11 [ɑ] F5 “мгно”",
+				"bar 11 [e] C♯5 “ве”",
+				"bar 12 [ɨ] C5 “ный”",
+				"bar 16 [ɪ] D5 “я.”"
+			]
+		},
+		"aboveFR1": 27,
+		"handoff": {
+			"notes": 13,
+			"memoSustained": 4,
+			"held": 0,
+			"heldPlaces": 0
+		},
+		"zone": {
+			"notes": 19,
+			"close": 2,
+			"closeMemoSustained": 0,
+			"closeHeld": 0,
+			"share": 0.15053763440860216,
+			"entriesExits": 19
+		},
+		"onTurn": {
+			"notes": 0,
+			"memoSustained": 0,
+			"held": 0,
+			"longClimb": 0,
+			"heldOrClimbPlaces": 0
+		},
+		"turnAlt": {
+			"within100": 0,
+			"within100MemoSus": 0,
+			"flipToClose": 0,
+			"flipToCloseMemoSus": 0
+		},
+		"closeAtOrAboveFR1": {
+			"memo": 13,
+			"ringOrAbove": 13
+		},
+		"item8Entry": 10,
+		"item8EntryOutsideRing": 9,
+		"leaps": {
+			"up8": 0,
+			"crossBoundary": 0,
+			"crossPassaggioTyped": 0
+		},
+		"typed": {
+			"isTreble": true,
+			"comments": {
+				"sustained": 0,
+				"turning": 1,
+				"closedU": 0,
+				"total": 1
+			},
+			"bothWhoopAndClosedU": 0,
+			"bothItem7AndTurning": 0,
+			"ringedAlsoComment": 1,
+			"shareAtOrAbovePrimo": 1,
+			"anchoredZoneShare": 0.15053763440860216
+		}
+	},
+	{
+		"song": "Sunless 1 (Finale, lone V)",
+		"voice": "mezzo-soprano",
+		"transpose": 14,
+		"range": "E♭4–E5",
+		"sungNotes": 96,
+		"ringed": {
+			"notes": 1,
+			"places": 1,
+			"where": [
+				"bar 11 [ɪ] D5 “ньем”"
+			]
+		},
+		"aboveFR1": 13,
+		"handoff": {
+			"notes": 1,
+			"memoSustained": 0,
+			"held": 0,
+			"heldPlaces": 0
+		},
+		"zone": {
+			"notes": 36,
+			"close": 4,
+			"closeMemoSustained": 0,
+			"closeHeld": 0,
+			"share": 0.3817204301075269,
+			"entriesExits": 23
+		},
+		"onTurn": {
+			"notes": 0,
+			"memoSustained": 0,
+			"held": 0,
+			"longClimb": 0,
+			"heldOrClimbPlaces": 0
+		},
+		"turnAlt": {
+			"within100": 11,
+			"within100MemoSus": 0,
+			"flipToClose": 6,
+			"flipToCloseMemoSus": 4
+		},
+		"closeAtOrAboveFR1": {
+			"memo": 12,
+			"ringOrAbove": 12
+		},
+		"item8Entry": 11,
+		"item8EntryOutsideRing": 11,
+		"leaps": {
+			"up8": 0,
+			"crossBoundary": 0,
+			"crossPassaggioTyped": 0
+		},
+		"typed": {
+			"isTreble": true,
+			"comments": {
+				"sustained": 0,
+				"turning": 0,
+				"closedU": 0,
+				"total": 0
+			},
+			"bothWhoopAndClosedU": 0,
+			"bothItem7AndTurning": 0,
+			"ringedAlsoComment": 0,
+			"shareAtOrAbovePrimo": 0.9623655913978495,
+			"anchoredZoneShare": 0.3870967741935484
+		}
+	},
+	{
+		"song": "Sunless 1 (Finale, lone V)",
+		"voice": "tenor",
+		"transpose": 5,
+		"range": "F♯3–G4",
+		"sungNotes": 96,
+		"ringed": {
+			"notes": 0,
+			"places": 0,
+			"where": []
+		},
+		"aboveFR1": 2,
+		"handoff": {
+			"notes": 0,
+			"memoSustained": 0,
+			"held": 0,
+			"heldPlaces": 0
+		},
+		"zone": {
+			"notes": 17,
+			"close": 4,
+			"closeMemoSustained": 3,
+			"closeHeld": 0,
+			"share": 0.21505376344086022,
+			"entriesExits": 28
+		},
+		"onTurn": {
+			"notes": 5,
+			"memoSustained": 1,
+			"held": 0,
+			"longClimb": 1,
+			"heldOrClimbPlaces": 1
+		},
+		"turnAlt": {
+			"within100": 12,
+			"within100MemoSus": 1,
+			"flipToClose": 16,
+			"flipToCloseMemoSus": 3
+		},
+		"closeAtOrAboveFR1": {
+			"memo": 2,
+			"ringOrAbove": 2
+		},
+		"item8Entry": 2,
+		"item8EntryOutsideRing": 2,
+		"leaps": {
+			"up8": 0,
+			"crossBoundary": 0,
+			"crossPassaggioTyped": 0
+		},
+		"typed": {
+			"isTreble": false,
+			"comments": {
+				"sustained": 0,
+				"turning": 0,
+				"closedU": 0,
+				"total": 0
+			},
+			"bothWhoopAndClosedU": 0,
+			"bothItem7AndTurning": 0,
+			"ringedAlsoComment": 0,
+			"shareAtOrAbovePrimo": 0.3870967741935484,
+			"anchoredZoneShare": 0.3709677419354839
+		}
+	},
+	{
+		"song": "Sunless 1 (Finale, lone V)",
+		"voice": "baritone",
+		"transpose": 2,
+		"range": "E♭3–E4",
+		"sungNotes": 96,
+		"ringed": {
+			"notes": 0,
+			"places": 0,
+			"where": []
+		},
+		"aboveFR1": 0,
+		"handoff": {
+			"notes": 0,
+			"memoSustained": 0,
+			"held": 0,
+			"heldPlaces": 0
+		},
+		"zone": {
+			"notes": 3,
+			"close": 2,
+			"closeMemoSustained": 2,
+			"closeHeld": 0,
+			"share": 0.04838709677419355,
+			"entriesExits": 6
+		},
+		"onTurn": {
+			"notes": 5,
+			"memoSustained": 0,
+			"held": 0,
+			"longClimb": 1,
+			"heldOrClimbPlaces": 1
+		},
+		"turnAlt": {
+			"within100": 12,
+			"within100MemoSus": 0,
+			"flipToClose": 13,
+			"flipToCloseMemoSus": 3
+		},
+		"closeAtOrAboveFR1": {
+			"memo": 0,
+			"ringOrAbove": 0
+		},
+		"item8Entry": 0,
+		"item8EntryOutsideRing": 0,
+		"leaps": {
+			"up8": 0,
+			"crossBoundary": 0,
+			"crossPassaggioTyped": 0
+		},
+		"typed": {
+			"isTreble": false,
+			"comments": {
+				"sustained": 0,
+				"turning": 0,
+				"closedU": 0,
+				"total": 0
+			},
+			"bothWhoopAndClosedU": 0,
+			"bothItem7AndTurning": 0,
+			"ringedAlsoComment": 0,
+			"shareAtOrAbovePrimo": 0.3870967741935484,
+			"anchoredZoneShare": 0.3709677419354839
+		}
+	},
+	{
+		"song": "Sunless 1 (Finale, lone V)",
+		"voice": "bass",
+		"transpose": 0,
+		"range": "C♯3–D4",
+		"sungNotes": 96,
+		"ringed": {
+			"notes": 0,
+			"places": 0,
+			"where": []
+		},
+		"aboveFR1": 0,
+		"handoff": {
+			"notes": 0,
+			"memoSustained": 0,
+			"held": 0,
+			"heldPlaces": 0
+		},
+		"zone": {
+			"notes": 0,
+			"close": 0,
+			"closeMemoSustained": 0,
+			"closeHeld": 0,
+			"share": 0,
+			"entriesExits": 0
+		},
+		"onTurn": {
+			"notes": 8,
+			"memoSustained": 0,
+			"held": 0,
+			"longClimb": 0,
+			"heldOrClimbPlaces": 0
+		},
+		"turnAlt": {
+			"within100": 9,
+			"within100MemoSus": 1,
+			"flipToClose": 14,
+			"flipToCloseMemoSus": 3
+		},
+		"closeAtOrAboveFR1": {
+			"memo": 0,
+			"ringOrAbove": 0
+		},
+		"item8Entry": 0,
+		"item8EntryOutsideRing": 0,
+		"leaps": {
+			"up8": 0,
+			"crossBoundary": 0,
+			"crossPassaggioTyped": 0
+		},
+		"typed": {
+			"isTreble": false,
+			"comments": {
+				"sustained": 0,
+				"turning": 0,
+				"closedU": 0,
+				"total": 0
+			},
+			"bothWhoopAndClosedU": 0,
+			"bothItem7AndTurning": 0,
+			"ringedAlsoComment": 0,
+			"shareAtOrAbovePrimo": 0.3870967741935484,
+			"anchoredZoneShare": 0.3709677419354839
+		}
+	},
+	{
+		"song": "Tchaikovsky 38/3",
+		"voice": "soprano",
+		"transpose": 3,
+		"range": "D4–G5",
+		"sungNotes": 174,
+		"ringed": {
+			"notes": 9,
+			"places": 8,
+			"where": [
+				"bar 15 [ɪ] D5 “е”",
+				"bar 31 [ɑ] F5 “такъ”",
+				"bar 39 [ɑ] F5 “мо”",
+				"bar 44 [ɑ] F5 “ра”",
+				"bar 45 [ɨ] C5 “кій”",
+				"bar 50 [ɑ] F5 “а”",
+				"bar 56 [ɛ] D5 “серд”",
+				"bar 82 [ɛ] D5 “вѣ”"
+			]
+		},
+		"aboveFR1": 87,
+		"handoff": {
+			"notes": 27,
+			"memoSustained": 0,
+			"held": 0,
+			"heldPlaces": 0
+		},
+		"zone": {
+			"notes": 23,
+			"close": 10,
+			"closeMemoSustained": 0,
+			"closeHeld": 0,
+			"share": 0.10918114143920596,
+			"entriesExits": 24
+		},
+		"onTurn": {
+			"notes": 1,
+			"memoSustained": 0,
+			"held": 0,
+			"longClimb": 0,
+			"heldOrClimbPlaces": 0
+		},
+		"turnAlt": {
+			"within100": 6,
+			"within100MemoSus": 1,
+			"flipToClose": 3,
+			"flipToCloseMemoSus": 0
+		},
+		"closeAtOrAboveFR1": {
+			"memo": 59,
+			"ringOrAbove": 59
+		},
+		"item8Entry": 28,
+		"item8EntryOutsideRing": 27,
+		"leaps": {
+			"up8": 8,
+			"crossBoundary": 4,
+			"crossPassaggioTyped": 0
+		},
+		"typed": {
+			"isTreble": true,
+			"comments": {
+				"sustained": 0,
+				"turning": 7,
+				"closedU": 0,
+				"total": 7
+			},
+			"bothWhoopAndClosedU": 0,
+			"bothItem7AndTurning": 0,
+			"ringedAlsoComment": 3,
+			"shareAtOrAbovePrimo": 0.9702233250620348,
+			"anchoredZoneShare": 0.10918114143920596
+		}
+	},
+	{
+		"song": "Tchaikovsky 38/3",
+		"voice": "mezzo-soprano",
+		"transpose": 0,
+		"range": "B3–E5",
+		"sungNotes": 174,
+		"ringed": {
+			"notes": 15,
+			"places": 13,
+			"where": [
+				"bar 29 [e] C♯5 “дѣ”",
+				"bar 42 [ɛ] D5 “Мнѣ”",
+				"bar 47 [e] C♯5 “весь”",
+				"bar 51 [ɛ] D5 “смѣхъ”",
+				"bar 53 [o] C♯5 “звон”",
+				"bar 56 [ɨ] B♭4 “цѣ”",
+				"bar 61 [o] C♯5 “но”",
+				"bar 63 [o] C♯5 “но”",
+				"bar 64 [u] F♯4 “люб”",
+				"bar 68 [u] F♯4 “жу”",
+				"bar 73 [u] F♯4 “шу”",
+				"bar 80 [u] F♯4 “ю,”",
+				"bar 91 [u] F♯4 “люб”"
+			]
+		},
+		"aboveFR1": 56,
+		"handoff": {
+			"notes": 7,
+			"memoSustained": 0,
+			"held": 0,
+			"heldPlaces": 0
+		},
+		"zone": {
+			"notes": 58,
+			"close": 29,
+			"closeMemoSustained": 1,
+			"closeHeld": 0,
+			"share": 0.29528535980148884,
+			"entriesExits": 40
+		},
+		"onTurn": {
+			"notes": 3,
+			"memoSustained": 0,
+			"held": 0,
+			"longClimb": 0,
+			"heldOrClimbPlaces": 0
+		},
+		"turnAlt": {
+			"within100": 6,
+			"within100MemoSus": 0,
+			"flipToClose": 9,
+			"flipToCloseMemoSus": 1
+		},
+		"closeAtOrAboveFR1": {
+			"memo": 49,
+			"ringOrAbove": 56
+		},
+		"item8Entry": 31,
+		"item8EntryOutsideRing": 30,
+		"leaps": {
+			"up8": 8,
+			"crossBoundary": 4,
+			"crossPassaggioTyped": 5
+		},
+		"typed": {
+			"isTreble": true,
+			"comments": {
+				"sustained": 0,
+				"turning": 3,
+				"closedU": 0,
+				"total": 3
+			},
+			"bothWhoopAndClosedU": 0,
+			"bothItem7AndTurning": 0,
+			"ringedAlsoComment": 2,
+			"shareAtOrAbovePrimo": 0.8933002481389578,
+			"anchoredZoneShare": 0.3002481389578164
+		}
+	},
+	{
+		"song": "Tchaikovsky 38/3",
+		"voice": "tenor",
+		"transpose": -9,
+		"range": "D3–G4",
+		"sungNotes": 174,
+		"ringed": {
+			"notes": 4,
+			"places": 4,
+			"where": [
+				"bar 14 [i] F4 “мір”",
+				"bar 28 [i] F4 “гля”",
+				"bar 46 [i] F4 “и”",
+				"bar 51 [i] F4 “и”"
+			]
+		},
+		"aboveFR1": 5,
+		"handoff": {
+			"notes": 0,
+			"memoSustained": 0,
+			"held": 0,
+			"heldPlaces": 0
+		},
+		"zone": {
+			"notes": 48,
+			"close": 17,
+			"closeMemoSustained": 1,
+			"closeHeld": 0,
+			"share": 0.2878411910669975,
+			"entriesExits": 46
+		},
+		"onTurn": {
+			"notes": 13,
+			"memoSustained": 0,
+			"held": 0,
+			"longClimb": 1,
+			"heldOrClimbPlaces": 1
+		},
+		"turnAlt": {
+			"within100": 29,
+			"within100MemoSus": 0,
+			"flipToClose": 38,
+			"flipToCloseMemoSus": 0
+		},
+		"closeAtOrAboveFR1": {
+			"memo": 5,
+			"ringOrAbove": 5
+		},
+		"item8Entry": 5,
+		"item8EntryOutsideRing": 1,
+		"leaps": {
+			"up8": 8,
+			"crossBoundary": 5,
+			"crossPassaggioTyped": 8
+		},
+		"typed": {
+			"isTreble": false,
+			"comments": {
+				"sustained": 0,
+				"turning": 1,
+				"closedU": 5,
+				"total": 6
+			},
+			"bothWhoopAndClosedU": 0,
+			"bothItem7AndTurning": 0,
+			"ringedAlsoComment": 0,
+			"shareAtOrAbovePrimo": 0.4838709677419355,
+			"anchoredZoneShare": 0.4640198511166253
+		}
+	},
+	{
+		"song": "Tchaikovsky 38/3",
+		"voice": "baritone",
+		"transpose": -12,
+		"range": "B2–E4",
+		"sungNotes": 174,
+		"ringed": {
+			"notes": 0,
+			"places": 0,
+			"where": []
+		},
+		"aboveFR1": 0,
+		"handoff": {
+			"notes": 0,
+			"memoSustained": 0,
+			"held": 0,
+			"heldPlaces": 0
+		},
+		"zone": {
+			"notes": 4,
+			"close": 1,
+			"closeMemoSustained": 0,
+			"closeHeld": 0,
+			"share": 0.019851116625310174,
+			"entriesExits": 8
+		},
+		"onTurn": {
+			"notes": 6,
+			"memoSustained": 0,
+			"held": 0,
+			"longClimb": 1,
+			"heldOrClimbPlaces": 1
+		},
+		"turnAlt": {
+			"within100": 23,
+			"within100MemoSus": 0,
+			"flipToClose": 33,
+			"flipToCloseMemoSus": 0
+		},
+		"closeAtOrAboveFR1": {
+			"memo": 0,
+			"ringOrAbove": 0
+		},
+		"item8Entry": 0,
+		"item8EntryOutsideRing": 0,
+		"leaps": {
+			"up8": 8,
+			"crossBoundary": 2,
+			"crossPassaggioTyped": 8
+		},
+		"typed": {
+			"isTreble": false,
+			"comments": {
+				"sustained": 0,
+				"turning": 1,
+				"closedU": 4,
+				"total": 5
+			},
+			"bothWhoopAndClosedU": 0,
+			"bothItem7AndTurning": 0,
+			"ringedAlsoComment": 0,
+			"shareAtOrAbovePrimo": 0.4838709677419355,
+			"anchoredZoneShare": 0.4640198511166253
+		}
+	},
+	{
+		"song": "Tchaikovsky 38/3",
+		"voice": "bass",
+		"transpose": -14,
+		"range": "A2–D4",
+		"sungNotes": 174,
+		"ringed": {
+			"notes": 0,
+			"places": 0,
+			"where": []
+		},
+		"aboveFR1": 0,
+		"handoff": {
+			"notes": 0,
+			"memoSustained": 0,
+			"held": 0,
+			"heldPlaces": 0
+		},
+		"zone": {
+			"notes": 0,
+			"close": 0,
+			"closeMemoSustained": 0,
+			"closeHeld": 0,
+			"share": 0,
+			"entriesExits": 0
+		},
+		"onTurn": {
+			"notes": 11,
+			"memoSustained": 0,
+			"held": 0,
+			"longClimb": 3,
+			"heldOrClimbPlaces": 3
+		},
+		"turnAlt": {
+			"within100": 22,
+			"within100MemoSus": 1,
+			"flipToClose": 39,
+			"flipToCloseMemoSus": 0
+		},
+		"closeAtOrAboveFR1": {
+			"memo": 0,
+			"ringOrAbove": 0
+		},
+		"item8Entry": 0,
+		"item8EntryOutsideRing": 0,
+		"leaps": {
+			"up8": 8,
+			"crossBoundary": 3,
+			"crossPassaggioTyped": 8
+		},
+		"typed": {
+			"isTreble": false,
+			"comments": {
+				"sustained": 0,
+				"turning": 0,
+				"closedU": 0,
+				"total": 0
+			},
+			"bothWhoopAndClosedU": 0,
+			"bothItem7AndTurning": 0,
+			"ringedAlsoComment": 0,
+			"shareAtOrAbovePrimo": 0.4838709677419355,
+			"anchoredZoneShare": 0.4640198511166253
+		}
+	}
+]
