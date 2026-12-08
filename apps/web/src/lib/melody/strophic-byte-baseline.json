@@ -195,6 +195,8 @@
 	"docs/sessions/webgpu-against-wasm_r1_2026-10-05/webgpu.page2.musicxml": "f6d5b490ed286f1e43d40c1056a0f1ca5ad738f7caf62b36f9e396441e395e7e",
 	"docs/sessions/webgpu-against-wasm_r1_2026-10-05/webgpu.page3.musicxml": "56411414b3995f81d5c6da4fd93f57ce40c05136b9f05843f441295efee126a2",
 	"packages/score-parser/src/fixtures/a7-printed-accidentals.musicxml": "ce67b35af4376be391af8421a5db24e2b36752cdd22002a601b5415cbe2f0909",
+	"packages/score-parser/src/fixtures/a8-song1-drop-bars-4-6.musicxml": "46d84d4934876bf1508096aca32a9f1cd344e098d2e97836a5a19dd0ef3c9f97",
+	"packages/score-parser/src/fixtures/a8-song1-truth-bars-4-6.musicxml": "38bcfce04c613aa829e6e25388cac009fbc9ef54586356876140c7e44e362338",
 	"packages/score-parser/src/fixtures/grace-notes.musicxml": "4f4edf6c8a50c0a60055c01a4eea2b9c906054e9b777c471d6916aad3530a622",
 	"packages/score-parser/src/fixtures/key-and-grace.musicxml": "72bb65707a7bf0559a66024490c1f8eed9b1272f83241ff4b51f16ce579ea488",
 	"packages/score-parser/src/fixtures/key-changes.musicxml": "354ec3c4e4f0dd249488c3afdee4616a61825d0f02a178dcaffc1f388e449cf4",
