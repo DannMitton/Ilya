@@ -8,7 +8,9 @@
  * score must stay byte-identical. Eight hashes were re-taken on 2026-11-16 (strophic lane A follow-up, fix 1): the tacet-sliver fix
  * changed those eight measure fixtures' pages on purpose (`docs/sessions/report-code-strophic-a-followup_r1_2026-11-16.md`).
  * Lane 111 (A7, 2026-12-07) re-took three, whose prints now replace Ilya's courtesies, and added its own fixture
- * (`docs/sessions/report-cloud-lane-111-accidentals-as-printed_r1_2026-12-07.md`). The committed file is
+ * (`docs/sessions/report-cloud-lane-111-accidentals-as-printed_r1_2026-12-07.md`). Lane 114 (A8, 2026-12-08) added its two
+ * song 1 excerpts and then re-took 106 keys, every one a score that draws a slur, printed or derived, whose curve and
+ * law A8 changed (`docs/sessions/report-cloud-lane-114-a8-slur-shape_r1_2026-12-08.md`). The committed file is
  * `strophic-byte-baseline.json`; it was written by running this test with
  * `UPDATE_STROPHIC_BASELINE=1` on the base commit and never again.
  *

@@ -22,6 +22,7 @@ import { paginateScore, renderSystemSlice } from './page-layout';
 import { drawsKind, isReadScan, SCAN_DRAWN_KINDS, slurEndsAcross } from './printed-marks';
 import type { ParseResult, ParsedScore, VocalLineEvent } from './types';
 import type { AnalyzedScore } from './analysis-types';
+import { slurArcOf } from './slur-path.test-support';
 
 const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
 const readJson = (p: string): unknown => JSON.parse(readFileSync(new URL(p, fonts), 'utf8'));
@@ -239,7 +240,7 @@ describe('N.188 renderer: one arc per printed slur', () => {
 		expect(id(a)).toBe(id(b));
 		// the leaving half reaches the system's content edge: its last x is the viewBox width
 		const width = Number(a.match(/viewBox="0 [\d.-]+ ([\d.]+)/)![1]);
-		const end = Number(a.match(/<path d="M[\d.-]+ [\d.-]+ Q [\d.-]+ [\d.-]+ ([\d.-]+) [\d.-]+[^"]*"[^>]*data-slur-half="out"/)![1]);
+		const end = slurArcOf(a.match(/<path d="([^"]*)"[^>]*data-slur-half="out"/)![1]).x2;
 		expect(end).toBeCloseTo(width, 0);
 		// whole-score pagination at a narrow width splits it the same way
 		const pages = paginateScore(score, analyzed, { ...OPTS, pageWidth: 520, pageHeight: 900, marginTop: 0, marginBottom: 0, marginLeft: 0, marginRight: 0 }).pages.join('\n');

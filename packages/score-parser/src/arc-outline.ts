@@ -4,6 +4,8 @@
  * ratchet ceiling without raising it. A move, not a change.
  */
 
+import { slurControls, SLUR_RISE_PER_H } from './slur-curve';
+
 function round2px(v: number): number {
   return Math.round(v * 100) / 100;
 }
@@ -61,39 +63,39 @@ export function arcOutline(
 }
 
 /**
- * The tapered arc of a PRINTED slur (N.188): `arcOutline` with the two ends at
- * their own heights.
+ * The tapered arc of a SLUR, printed or derived (A8, brief r3 step 1): the cubic
+ * of `slur-curve.ts`, with its two ends at their own heights.
  *
- * A printed slur ends at its two noteheads, and the heads are rarely level, so
- * the chord is sloped. The curve is the same quadratic: the control point
- * stands at the chord's midpoint, displaced `depth` vertically, so x runs
- * linearly in t and `y(t) = (1-t)y1 + t y2 + 2t(1-t)depth`. That identity is
- * what lets the renderer solve for the depth that clears an inner note.
+ * The outer edge runs terminal to terminal through the two control points
+ * `slurControls` gives. The inner edge returns `endThick` away at the terminals,
+ * and its two controls stand `endThick + (midThick - endThick) / 0.75` inside the
+ * outer two, so the ink is `endThick + 3u(1 - u)(k - endThick)`: exactly
+ * `endThick` at each end and exactly `midThick` at the middle, the thickest point.
+ * (The quadratic's `2 * midThick - endThick` would thin a cubic's stroke, the
+ * N.125 defect again.) Both edges share their control x, so the two edges stand
+ * over the same x at `u` and `1 - u`.
  *
- * LEVEL ENDS GIVE `arcOutline` BACK, byte for byte, so the thickness
- * construction is not restated: `endThick` and `midThick` mean what they mean
- * there. Ties and the derived melisma slur keep `arcOutline` itself, so their
- * tests do not move.
+ * ENDS THAT ARE POINTS STAY POINTS: with `endThick` at 0 the joining segment is
+ * left out, as `arcOutline` does.
  *
- * @param y1 @param y2  Each terminal's own y.
- * @param depth         Signed height of the control point above or below the chord's midpoint: negative bows up.
+ * @param h  The control points' signed displacement from the chord: negative bows up.
  */
-export function slopedArcOutline(
+export function slurArcOutline(
   x1: number,
   y1: number,
   x2: number,
   y2: number,
-  depth: number,
+  h: number,
   midThick: number,
   endThick: number,
 ): string {
-  const sgn = Math.sign(depth) || 1;
-  const mid = round2px((x1 + x2) / 2);
-  const ym = (y1 + y2) / 2;
-  const inner = ym + depth - sgn * (2 * midThick - endThick);
+  const sgn = Math.sign(h) || 1;
+  const [ax, ay, bx, by] = slurControls({ x1, y1, x2, y2, h });
+  const k = endThick + (midThick - endThick) / SLUR_RISE_PER_H;
   const back1 = round2px(y1 - sgn * endThick);
   const back2 = round2px(y2 - sgn * endThick);
-  const out = `M${round2px(x1)} ${round2px(y1)} Q ${mid} ${round2px(ym + depth)} ${round2px(x2)} ${round2px(y2)}`;
-  const ret = `Q ${mid} ${round2px(inner)} ${round2px(x1)} ${back1} Z`;
-  return endThick === 0 ? `${out} ${ret}` : `${out} L ${round2px(x2)} ${back2} ${ret}`;
+  const r = round2px;
+  const out = `M${r(x1)} ${r(y1)} C ${r(ax)} ${r(ay)} ${r(bx)} ${r(by)} ${r(x2)} ${r(y2)}`;
+  const ret = `C ${r(bx)} ${r(by - sgn * k)} ${r(ax)} ${r(ay - sgn * k)} ${r(x1)} ${back1} Z`;
+  return endThick === 0 ? `${out} ${ret}` : `${out} L ${r(x2)} ${back2} ${ret}`;
 }
