@@ -85,10 +85,12 @@ test.describe('the two VOICE stations', () => {
 		expect((await stored(page)).calibratedAt).toBe(NOW);
 	});
 
-	test('"What INSIGHTS shares, and how": the topics, the acoustics question, and how comments appear are stored, and no intro is drawn', async ({ page }) => {
+	/* Lane 113 (brief A1 r2 item 5): the station opens with its own sentence, `calib.insights.lede`; the questions' intro of "Describe your voice" is still not drawn here. */
+	test('"What INSIGHTS shares, and how": it opens with its sentence; the topics, the acoustics question, and how comments appear are stored', async ({ page }) => {
 		await open(page);
 		await header(page, SHARES).click();
 		const body = page.locator('#insights-shares-body');
+		await expect(body.locator('.intake-lede')).toHaveText('These answers shape what INSIGHTS comments on and how it presents each comment. Change them anytime.');
 		await expect(body).not.toContainText('quick questions');
 		await expect(body.locator('fieldset.intake-question')).toHaveCount(3);
 		await body.getByRole('checkbox').first().uncheck();

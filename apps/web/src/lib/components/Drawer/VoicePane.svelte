@@ -3,7 +3,8 @@
 	 * THE VOICE PANE AT REST (N.203 lane 60, Step 2; plan r4 sections 4.1 and 4.2). It replaces `VoiceAnchor`.
 	 *
 	 * In order (Dann 2026-11-17 15:04, his option 2; lane 65 Step 1): the voice's name with the built switcher and its list; three rows of
-	 * equal weight, each a full-width `StationHeader`: "Choose a voice type" (or the type chosen), which opens the built voice type control in
+	 * equal weight, each a full-width `StationHeader`: "Voice type", with the type chosen (or "Choose a voice type") as its state at the right
+	 * (lane 113, brief A1 r2 item 1, DESK DEFAULT; `voiceTypeRowHeader`, `voice-pane.ts`), which opens the built voice type control in
 	 * place; "Describe your voice"; and "What INSIGHTS shares, and how"; then the voice's sentence; then the doors. With no voice saved it shows
 	 * the built first-launch form and nothing else. The one filled control in the pane is that form's Start (`ProfileSwitcher.svelte`), as the
 	 * Drawer fills one pill at rest (`docs/memory/PRODUCT.md:522`); every door is quiet, because the next thing on the path is the piece, which
@@ -12,7 +13,8 @@
 	 * The three rows open in place, as NOTATION opens in ANALYSIS (Dann 2026-11-15 20:20: "they are analogous to text;'s Notation section"). The
 	 * two stations (N.203 lane 61, Step 1) are closed on arrival, never stored open (`UNPERSISTED_STATIONS`), and on a phone one at a time across
 	 * the station tier. The voice type row is a station of `STATION_IDS` too (`voiceType`, lane 66, Step 3), so all three open one at a time on a phone;
-	 * like the other two it is never stored and closed on arrival. They have no state line when closed: no words for one are ratified. Each answer
+	 * like the other two it is never stored and closed on arrival. The voice type row shows its type as a state line, open or closed (lane 113,
+	 * DESK DEFAULT); the other two have none, as before: what they show closed is not defaulted (`OPEN.md`, the walk of 2026-11-18/19). Each answer
 	 * and each note saves as it changes, through the seam.
 	 *
 	 * This component decides nothing about the voices: it renders the published seam (`voice/seam.ts`) and calls its commands. The sentence,
@@ -30,7 +32,7 @@
 	import type { IntakeAnswers } from '@ilya/score-parser';
 	import StationHeader from './StationHeader.svelte';
 	import { STATION_IDS, type SectionSet } from './sections.svelte';
-	import { paneSentence, recordDoorKey, showVowelSpaceDoor, typeControlLabel } from './voice-pane';
+	import { paneSentence, recordDoorKey, showVowelSpaceDoor, voiceTypeRowHeader } from './voice-pane';
 
 	interface Props {
 		language: Language;
@@ -55,7 +57,7 @@
 	}
 	let { language, seam, voiceType, usable, core, hasStoredReading, restWorkedOut = false, onopen, sections, characteristics, intake }: Props = $props();
 
-	const typeLabel = $derived(typeControlLabel(voiceType, language));
+	const typeRow = $derived(voiceTypeRowHeader(voiceType, language));
 	const sentence = $derived(paneSentence({ usable, core, voiceType: voiceType?.voiceType, restWorkedOut }, language));
 	const T = (key: string) => t(key, language);
 </script>
@@ -76,11 +78,13 @@
 		{#if seam.voices.length}
 			<div class="vp-station" data-vp-row="voiceType">
 				<StationHeader
-					label={typeLabel ?? T('calib.pane.chooseType')}
+					label={typeRow.label}
 					expanded={sections.has(STATION_IDS.voiceType)}
 					ontoggle={() => sections.toggle(STATION_IDS.voiceType)}
 					controls="voice-type-body"
+					status={typeStatus}
 				/>
+				{#snippet typeStatus()}{typeRow.status}{/snippet}
 				{#if sections.has(STATION_IDS.voiceType)}
 					<div class="vp-station-body" id="voice-type-body"><VoiceTypeIntake value={voiceType ?? {}} {language} onchange={(next) => seam?.setOwn(next)} /></div>
 				{/if}

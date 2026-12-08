@@ -10,16 +10,16 @@ const set = (sampledCount: number) => ({ sampledCount, personal: true, core: FIV
 const below = (sampledCount: number, core: Vowel[]) => ({ sampledCount, personal: false, core });
 
 describe('the Markup profile status lines', () => {
-	it('names the measured count in words, lowercased, in both languages', () => {
+	it('names the recorded count in words, lowercased, in both languages', () => {
 		expect(statusLineFor(set(0), 'en')).toBe('Your profile is now set.');
-		expect(statusLineFor(set(1), 'en')).toBe('Your profile is now set with one vowel measured.');
-		expect(statusLineFor(set(5), 'en')).toBe('Your profile is now set with five vowels measured.');
-		expect(statusLineFor(set(7), 'en')).toBe('Your profile is now set with seven vowels measured.');
-		expect(statusLineFor(set(7), 'fr')).toBe('Votre profil est maintenant établi, avec sept voyelles mesurées.');
+		expect(statusLineFor(set(1), 'en')).toBe('Your profile is now set with one vowel recorded.');
+		expect(statusLineFor(set(5), 'en')).toBe('Your profile is now set with five vowels recorded.');
+		expect(statusLineFor(set(7), 'en')).toBe('Your profile is now set with seven vowels recorded.');
+		expect(statusLineFor(set(7), 'fr')).toBe('Votre profil est maintenant établi, avec sept voyelles captées.');
 	});
 
 	it('past ten, the count is a numeral', () => {
-		expect(statusLineFor(set(11), 'en')).toBe('Your profile is now set with 11 vowels measured.');
+		expect(statusLineFor(set(11), 'en')).toBe('Your profile is now set with 11 vowels recorded.');
 	});
 
 	it('below five stable core vowels, says where the voice stands, in the sentence the VOICE pane prints', () => {
@@ -44,7 +44,7 @@ describe('the Markup profile status lines', () => {
 	});
 
 	it('pins the singular form of the set sentence, which the pane cannot reach (isPersonal needs five stable core vowels)', () => {
-		expect(statusLineFor(set(1), 'en')).toBe('Your profile is now set with one vowel measured.');
+		expect(statusLineFor(set(1), 'en')).toBe('Your profile is now set with one vowel recorded.');
 	});
 
 	it('counts the vowels the singer sampled, never the values the forecast holds', () => {

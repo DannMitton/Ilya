@@ -24,7 +24,6 @@ import {
 	renderScoreOf,
 	scoreInPerformanceOrder,
 	systemSeam,
-	verseView,
 	type AnalyzedScore,
 	type PaginatedScore,
 	type ParsedScore,
@@ -33,7 +32,7 @@ import {
 	type VoiceProfileSnapshot,
 } from '@ilya/score-parser';
 import { applyNotationPreferences, type NotationPreferences } from '@ilya/phonology';
-import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
+import { verseResolvers } from '$lib/analysis/verse-resolvers';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
 import type { EngravingValues } from '$lib/score/engraving';
 import { t, type Language } from '$lib/i18n';
@@ -83,8 +82,7 @@ export interface MelodyPages extends PaginatedScore {
 
 /** One later verse's analysis and five channels, keyed by derived ids (D5). */
 function laterVerse(score: ParsedScore, lyricNumber: number, place: number, build: VerseBuild) {
-	const view = verseView(score, lyricNumber);
-	const resolvers = buildUnderlayResolvers(view, 1, { openSyllabification: build.openSyllabification });
+	const { view, resolvers } = verseResolvers(score, lyricNumber, build.openSyllabification);
 	const analysisScore = scoreInPerformanceOrder(view).score;
 	const analysed = resolveAdvice(analyzeScore(analysisScore, build.profile, resolvers.vowel));
 	const events: AnalyzedScore['events'] = {};

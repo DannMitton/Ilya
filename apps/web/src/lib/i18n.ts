@@ -27,7 +27,7 @@
    analysis.       7  lib/analysis/analyze-score-adapter.ts (the broad-analysis note), lib/components/Drawer/bandState.ts (ANALYSIS's closed line)
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
    binder.        10  lib/library/exchange.ts, lib/components/Drawer/RootPanel.svelte
-   calib.        132  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
+   calib.        133  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
    capture.       56  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
    clitic.         3  no literal consumer found (lib/score/clitic-seat.ts does the seating)
    collide.        5  routes/+page.svelte
@@ -53,7 +53,7 @@
    lyrics.         3  lib/components/Drawer/IntakeViews.svelte (the receipt line and the tap note of the join of Poem to a scan's Lyrics)
    markup.         2  lib/melody/melody-pages.ts
    meta.          15  lib/components/Drawer/MetadataFields.svelte, lib/components/Paper/TitleHeader.svelte
-   notation.      17  lib/score/CorrectionSurface.svelte, lib/score/ParensCell.svelte, lib/components/Drawer/bandState.ts, routes/+page.svelte
+   notation.      16  lib/score/CorrectionSurface.svelte, lib/score/ParensCell.svelte, lib/components/Drawer/bandState.ts, routes/+page.svelte
    notePicker.    10  lib/voice/NotePicker.svelte, lib/analysis/watchlist.ts
    octave.         5  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
    pacifier.      17  lib/voice/capture-ritual.svelte.ts
@@ -121,14 +121,15 @@ const strings: Record<string, Record<Language, string>> = {
 	'dict.inflections':            { en: 'inflections',                  fr: 'flexions' },
 
 	// ── Drawer ───────────────────────────────────────────────
-	'drawer.collapse':             { en: 'Collapse drawer',              fr: 'Réduire le tiroir' },
-	'drawer.expand':               { en: 'Expand drawer',                fr: 'Ouvrir le tiroir' },
+	'drawer.collapse':             { en: 'Collapse controls',            fr: 'Réduire les commandes' },
+	'drawer.expand':               { en: 'Expand controls',              fr: 'Ouvrir les commandes' },
 	// N.108 increment 1a. THE PHONE'S PULL CARRIES TWO WORDS, one per state,
 	// and it says where the press GOES rather than what it does: PAPER with
-	// the drawer up, DRAWER with the paper up. Drawn at
+	// the drawer up, the drawer's name with the paper up. Drawn at
 	// `docs/sessions/drawing-n108-pull_r2_2026-09-02.png`, ruled by Dann
-	// 2026-09-02. `drawer.pull` above carries DRAWER and is ratified in both
-	// languages; only the other half is new.
+	// 2026-09-02. `drawer.pull` carries the name, CONTROLS / « LES COMMANDES »
+	// since lane 112 (Dann's ruling of 2026-11-18, `OPEN.md`, "THE NAME OF THE
+	// CONTROL SURFACE"); it read DRAWER / « TIROIR » before.
 	//
 	// FRENCH IS DEFERRED, as it is for the six N.108 strings below: the
 	// English stands in both slots because `t()` prints `[MISSING: key]` for an
@@ -234,7 +235,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// of 2026-08-19: fewer text elements onscreen). The ratified word is its
 	// ACCESSIBLE name instead, with aria-expanded carrying the state, so the
 	// name stays put while the drawer opens and closes.
-	'drawer.pull':                 { en: 'DRAWER',                       fr: 'TIROIR' },
+	'drawer.pull':                 { en: 'CONTROLS',                     fr: 'LES COMMANDES' },
 
 	// ── Accessible names (N.62) ──────────────────────────────
 	//    Four strings a sighted singer never sees and a screen reader always
@@ -314,7 +315,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'meta.placeholderLine':        { en: 'Composer, opus, and poet information', fr: 'Informations sur la compositrice ou le compositeur, l\u2019opus et la ou le poète' },
 
 	// ── Notation options (IPA display toggles) ──────────────
-	'cosmetic.heading':            { en: 'NOTATION',                     fr: 'NOTATION' },
+	// The row's name, IPA / « API » since lane 112 (Dann's ruling of 2026-11-25
+	// 01:54, `OPEN.md`, "THE IPA ROW"); it read NOTATION in both languages.
+	'cosmetic.heading':            { en: 'IPA',                          fr: 'API' },
 	'cosmetic.stressAcutes.left':  { en: 'No stress marks',             fr: 'Sans accents toniques' },
 	'cosmetic.stressAcutes.right': { en: 'Apply stress acutes',         fr: 'Appliquer les accents toniques' },
 	'cosmetic.reducedVowel.left':  { en: 'Default [ʌ]',                 fr: 'Par défaut [ʌ]' },
@@ -336,7 +339,6 @@ const strings: Record<string, Record<Language, string>> = {
 	'display.stressDiacritics.right': { en: 'Apply stress acutes',      fr: 'Appliquer les accents toniques' },
 
 	// ── Legacy notation keys (kept for backward compatibility) ──
-	'notation.heading':            { en: 'NOTATION',                     fr: 'NOTATION' },
 	'notation.reducedVowel':       { en: 'Reduced vowel',               fr: 'Voyelle réduite' },
 	'notation.reducedVowel.desc':  { en: 'ʌ → ə',                       fr: 'ʌ → ə' },
 	'notation.palatalNasal':       { en: 'Palatal nasal',               fr: 'Nasale palatale' },
@@ -455,7 +457,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// ruling of 2026-08-26 asks for.
 	//
 	// ADOPTED, each from a string already shipped in this file: `tiroir`
-	// (drawer.collapse), `mesures` (upload.report.events, removed 2026-11-12), `système`
+	// (drawer.collapse at the time; it says « les commandes » since lane 112), `mesures` (upload.report.events, removed 2026-11-12), `système`
 	// (upload.report.systems, removed), `sur` for "of" (footer.of), `Durée`
 	// (correct.length), `Hauteur` (upload.report.pitchSubs, removed), `Altération`
 	// (notePicker.accidentalAria), `Silence` (upload.report.events, removed), `Texte`
@@ -472,8 +474,9 @@ const strings: Record<string, Record<Language, string>> = {
 	// under N.62 and asserted by `i18n.test.ts` against his own table. So the
 	// key that briefly lived here, `loupe.dockAria` (`Drawer` / `Tiroir`), is
 	// struck rather than kept beside it: one concept, one term, one key. No
-	// desktop string moved, and `Tiroir` stays what `drawer.collapse` calls the
-	// drawer in its own sentence.
+	// desktop string moved. `drawer.collapse` named the drawer `tiroir` in its
+	// own sentence then; since lane 112 it says « les commandes », the visible
+	// name of 2026-11-18.
 	// The measure tag, inside the loupe's top left. `%m` is the measure's own
 	// display number from the score, not its index, so a pickup measure prints
 	// what the publisher printed.
@@ -1481,6 +1484,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.pane.door.describe': { en: 'Describe your voice', fr: 'D\u00e9crire votre voix' },
 	'calib.pane.door.insights': { en: 'What INSIGHTS shares, and how', fr: 'Ce que partagent les APER\u00c7US, et comment' },
 	'calib.pane.chooseType': { en: 'Choose a voice type', fr: 'Choisir un type de voix' },
+	// Lane 113 (brief A1 r2 item 5, DESK DEFAULT): the first line of "What INSIGHTS shares, and how", as `calib.characteristics.lede` opens "Describe your voice". Read by `voice/InsightsShares.svelte`. French RULED by Dann 2026-12-08 (his wording, « la façon dont ils présentent »); English a DESK DEFAULT.
+	'calib.insights.lede': { en: 'These answers shape what INSIGHTS comments on and how it presents each comment. Change them anytime.', fr: 'Ces réponses déterminent ce que les APERÇUS commentent et la façon dont ils présentent chaque commentaire. Modifiez-les à tout moment.' },
 	// Sheet line 25, RATIFIED by Dann 2026-11-16 01:13 and 01:20 (English sheet r2, French sheet r1).
 	'calib.summary.backToTen': { en: 'Back to the ten vowels', fr: 'Retour aux dix voyelles' },
 	'calib.summary.finishButton': { en: 'Finish', fr: 'Terminer' },
@@ -1490,7 +1495,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.summary.startOverButton': { en: 'Start over', fr: 'Tout recommencer' },
 	// UNUSED SINCE N.203 lane 61 Step 2 (the characteristics screen left the takeover; the stations name themselves with `calib.pane.door.*`). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.characteristics.title': { en: 'Voice characteristics', fr: 'Caractéristiques vocales' },
-	'calib.characteristics.lede': { en: 'These optional values sharpen MELODY and INSIGHTS. Any field can stay blank; where a value is missing, the analysis simply stays broad for that dimension.', fr: 'Ces valeurs facultatives précisent le CHANT et les APERÇUS. Tout champ peut rester vide. Là où une valeur manque, l\u2019analyse demeure simplement générale pour cette dimension.' },
+	// Lane 113 (brief A1 r2 item 8, DESK DEFAULT): "simply" and « simplement » dropped; nothing else changed. French RULED by Dann 2026-12-08; English a DESK DEFAULT.
+	'calib.characteristics.lede': { en: 'These optional values sharpen MELODY and INSIGHTS. Any field can stay blank; where a value is missing, the analysis stays broad for that dimension.', fr: 'Ces valeurs facultatives précisent le CHANT et les APERÇUS. Tout champ peut rester vide. Là où une valeur manque, l\u2019analyse demeure générale pour cette dimension.' },
 	'calib.characteristics.rangeHeading': { en: 'Range', fr: 'Ambitus' },
 	'calib.characteristics.rangeLowLabel': { en: 'Lowest comfortable note', fr: 'Note la plus grave confortable' },
 	'calib.characteristics.rangeHighLabel': { en: 'Highest comfortable note', fr: 'Note la plus aiguë confortable' },
@@ -1525,8 +1531,10 @@ const strings: Record<string, Record<Language, string>> = {
 	'profile.count.9': { en: 'Nine', fr: 'Neuf' },
 	'profile.count.10': { en: 'Ten', fr: 'Dix' },
 	'profile.statusSetPlain': { en: 'Your profile is now set.', fr: 'Votre profil est maintenant établi.' },
-	'profile.statusSetMeasuredSingular': { en: 'Your profile is now set with {count} vowel measured.', fr: 'Votre profil est maintenant établi, avec {count} voyelle mesurée.' },
-	'profile.statusSetMeasuredPlural': { en: 'Your profile is now set with {count} vowels measured.', fr: 'Votre profil est maintenant établi, avec {count} voyelles mesurées.' },
+	// Lane 113 (brief A1 r2 item 7, DESK DEFAULT): MELODY's count takes the VOICE pane's verb from five stable core vowels, "recorded" / « capté »
+	// (`calib.pane.*`); these two reach the singer only when the profile is personal (`melody/profile-status.ts`). Was "measured" / « mesurée ». French RULED by Dann 2026-12-08; English a DESK DEFAULT.
+	'profile.statusSetMeasuredSingular': { en: 'Your profile is now set with {count} vowel recorded.', fr: 'Votre profil est maintenant établi, avec {count} voyelle captée.' },
+	'profile.statusSetMeasuredPlural': { en: 'Your profile is now set with {count} vowels recorded.', fr: 'Votre profil est maintenant établi, avec {count} voyelles captées.' },
 	// RATIFIED by Dann 2026-11-19 09:25 (plural) and 2026-11-20 17:17 (singular): the sentence names VOICE, which is a link on the blank page, and no direction.
 	'profile.provisional.sentenceSingular': { en: 'Your {vowels} is provisional; set it in VOICE.', fr: 'Votre voyelle {vowels} est provisoire; réglez-la dans VOIX.' },
 	'profile.provisional.sentencePlural': { en: 'Your {vowels} are provisional; set them in VOICE.', fr: 'Vos voyelles {vowels} sont provisoires; réglez-les dans VOIX.' },
@@ -2235,7 +2243,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'voiceIntake.count.8': { en: 'Eight', fr: 'Huit' },
 	'voiceIntake.count.9': { en: 'Nine', fr: 'Neuf' },
 	'voiceIntake.count.10': { en: 'Ten', fr: 'Dix' },
-	'voiceIntake.notSure': { en: 'Not sure', fr: 'Je ne sais pas' },
+	// Lane 113 (brief A1 r2 item 6, DESK DEFAULT): a full stop, as its five siblings end. French RULED by Dann 2026-12-08; English a DESK DEFAULT.
+	'voiceIntake.notSure': { en: 'Not sure.', fr: 'Je ne sais pas.' },
 	'voiceIntake.clear': { en: 'Clear answer', fr: 'Effacer la réponse' },
 	'voiceIntake.top.stem': { en: 'How is the top of your voice right now, around and above your secondary passaggio?', fr: 'Où en est le haut de votre voix en ce moment, autour et au-dessus de votre <em>passaggio</em> secondaire?' },
 	'voiceIntake.top.1': { en: 'I cannot reach it reliably yet.', fr: 'Je ne l\u2019atteins pas encore de façon fiable.' },
@@ -2275,7 +2284,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'voiceIntake.acoustics.3': { en: 'I know the main ideas: resonance, harmonics, and turning over.', fr: 'J\u2019en connais les idées principales\u00a0: la résonance, les harmoniques, le changement de timbre.' },
 	'voiceIntake.acoustics.4': { en: 'I use them in my teaching or my practice.', fr: 'Je les emploie dans mon enseignement ou ma pratique.' },
 	'voiceIntake.acoustics.5': { en: 'I read and discuss voice acoustics research.', fr: 'Je lis et commente la recherche en acoustique vocale.' },
-	'voiceIntake.topics.stem': { en: 'What would you like INSIGHTS to comment on?', fr: 'Qu\u2019aimeriez-vous que les APERÇUS commentent?' },
+	// English and French RULED by Dann 2026-12-08, reopening his ratification of 2026-09-25 (lane 113): a fieldset legend that ends with a full stop, as `voiceIntake.appear.count` does.
+	'voiceIntake.topics.stem': { en: 'Choose what you would like INSIGHTS to comment on.', fr: 'Choisissez ce que vous aimeriez que les APERÇUS commentent.' },
 	'voiceIntake.topic.high': { en: 'High notes', fr: 'Les notes aiguës' },
 	'voiceIntake.topic.low': { en: 'Low notes', fr: 'Les notes graves' },
 	'voiceIntake.topic.passaggi': { en: 'Moving through the passaggi', fr: 'La traversée des <em>passaggi</em>' },
@@ -2283,7 +2293,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'voiceIntake.topic.softHigh': { en: 'Soft singing up high', fr: 'Le chant <em>piano</em> dans l\u2019aigu' },
 	'voiceIntake.topic.other': { en: 'Other things worth noticing', fr: 'Les autres points à remarquer' },
 	'voiceIntake.appear.heading': { en: 'How comments appear', fr: 'Présentation des commentaires' },
-	'voiceIntake.appear.count': { en: 'How many suggestions should each comment show?', fr: 'Combien de suggestions chaque commentaire doit-il afficher?' },
+	// Lane 113 (brief A1 r2 item 9): no "should". English and French RULED by Dann 2026-12-08, his wording: a fieldset legend that ends with a full stop, an instruction parallel with `voiceIntake.topics.stem`.
+	'voiceIntake.appear.count': { en: 'Choose how many suggestions each comment shows.', fr: 'Choisissez combien de suggestions chaque commentaire affiche.' },
 	'voiceIntake.appear.two': { en: 'Two, with the rest a tap away', fr: 'Deux, les autres affichées sur demande' },
 	'voiceIntake.appear.all': { en: 'All of them', fr: 'Toutes' },
 	// Voice type slice A (2026-09-30). RATIFIED by Dann: the heading, hint, both group labels, Tier 1,

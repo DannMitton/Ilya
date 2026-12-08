@@ -49,14 +49,16 @@ test.describe('the VOICE pane at rest', () => {
 	test('the pane’s children stand in the ruled order for a voice with no type, with a type, and with readings', async ({ page }) => {
 		await open(page, [{ id: 'v', name: 'Dann' }]);
 		expect(await paneOrder(page)).toEqual(ORDER);
-		await page.getByRole('button', { name: /^choose a voice type$/i }).click();
+		await page.getByRole('button', { name: /^voice type\s*choose a voice type$/i }).click();
 		await page.getByRole('radio', { name: 'Bass', exact: true }).check();
 		expect(await paneOrder(page)).toEqual(ORDER);
 	});
-	test('with a type chosen the row names the type, in the same order', async ({ page }) => {
+	/* Lane 113 (brief A1 r2 item 1, DESK DEFAULT): the row keeps its name, "Voice type", and shows the type as its state. */
+	test('with a type chosen the row keeps its name and shows the type as its state, in the same order', async ({ page }) => {
 		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass' }]);
 		expect(await paneOrder(page)).toEqual(ORDER);
-		await expect(page.locator('[data-vp-row="voiceType"] .station-name')).toHaveText(/bass/i);
+		await expect(page.locator('[data-vp-row="voiceType"] .station-name')).toHaveText('Voice type');
+		await expect(page.locator('[data-vp-row="voiceType"] .station-status')).toHaveText('Bass');
 	});
 	test('with readings stored the order is the same, and the doors name the state', async ({ page }) => {
 		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass', formants: NINE }]);
@@ -66,7 +68,7 @@ test.describe('the VOICE pane at rest', () => {
 	});
 	test('the voice type row opens and closes the control in place, closed on arrival', async ({ page }) => {
 		await open(page, [{ id: 'v', name: 'Dann' }]);
-		const row = page.getByRole('button', { name: /^choose a voice type$/i });
+		const row = page.getByRole('button', { name: /^voice type\s*choose a voice type$/i });
 		await expect(row).toHaveAttribute('aria-expanded', 'false');
 		await expect(page.locator('#voice-type-body')).toHaveCount(0);
 		await row.click();
@@ -85,7 +87,7 @@ test.describe('the VOICE pane at rest', () => {
 
 	test('the type control in the pane writes the stored voice type, and the sentence and the doors follow', async ({ page }) => {
 		await open(page, [{ id: 'v', name: 'Dann' }]);
-		await page.getByRole('button', { name: /^choose a voice type$/i }).click();
+		await page.getByRole('button', { name: /^voice type\s*choose a voice type$/i }).click();
 		await page.getByRole('radio', { name: 'Bass', exact: true }).check();
 		expect((await stored(page)).voices[0].voiceType).toBe('bass');
 		await expect(sentence(page)).toHaveText('Ilya is using generic values for a bass voice until you record your own.');

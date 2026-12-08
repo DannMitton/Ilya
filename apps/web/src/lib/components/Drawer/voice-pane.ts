@@ -90,3 +90,19 @@ export function typeControlLabel(choice: { voiceType?: string; voiceTypeSpecific
 	const label = printed ?? (choice?.voiceType === 'not-sure' ? t('voiceType.type.not-sure', language) : undefined);
 	return label ? label.charAt(0).toLocaleUpperCase(language) + label.slice(1) : undefined;
 }
+
+/**
+ * THE VOICE-TYPE ROW'S HEADER (lane 113, brief A1 r2 item 1, DESK DEFAULT). The row keeps its name, "Voice type" (`voiceType.heading`), and
+ * shows the type as its state in `StationHeader`'s status slot: the built label, the singer's own Other text as typed, "Not sure" by its own
+ * name, or, with no type chosen, "Choose a voice type" (`calib.pane.chooseType`). Before lane 113 the label itself was the chosen type, so
+ * a closed row read a bare "Bass". Pure, so the three states are tested without a browser.
+ */
+export function voiceTypeRowHeader(
+	choice: { voiceType?: string; voiceTypeSpecific?: string; voiceTypeOther?: string } | undefined,
+	language: Language
+): { label: string; status: string } {
+	return {
+		label: t('voiceType.heading', language),
+		status: typeControlLabel(choice, language) ?? t('calib.pane.chooseType', language)
+	};
+}

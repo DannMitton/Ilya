@@ -1,0 +1,122 @@
+/**
+ * INSIGHTS reads the song as MELODY prints it (A9, brief r2,
+ * `docs/sessions/brief-code-a9-insights-by-verse_r2_2026-12-07.md`).
+ *
+ * Dann 2026-12-07 22:05: one report for the whole song as sung. Every pass,
+ * each with its own verse's words, is counted in one analysis; a flagged
+ * moment in a later pass names its bar and its verse with the ratified tag
+ * `markup.verseTag` ("%m · verse %v", « %m · couplet %v »).
+ *
+ * The chain, step 1:
+ *   sung = renderScoreOf(readingScore), the score MELODY paginates;
+ *   analysisScore = scoreInPerformanceOrder(sung.score).score, because a repeat
+ *   round bars with one line of words, or none, stays drawn in `sung.score`
+ *   (`render-score.ts`, `planFromRepeats` and `planStacked`).
+ * On the `'notated'` path `sung.score` is `readingScore` itself
+ * (`render-score.ts`, `notated`), so a one-verse song runs today's chain with
+ * no branch.
+ *
+ * The vowel resolver routes by id alone (the pane calls it with `{ id }`): an
+ * id carrying `~v<k>` resolves through place k's verse (`verseResolvers`),
+ * except a bar MELODY draws from verse 1's channels (`render.liveVerse1Ids`, a
+ * second ending), which resolves through verse 1's, as every other id does.
+ *
+ * Agrees with: `melody/melody-pages.ts` (the same render score, the same place
+ * routing), `InsightsPane.svelte` (its one caller).
+ */
+import {
+	renderScoreOf,
+	scoreInPerformanceOrder,
+	type AnalyzedScore,
+	type ParsedScore,
+	type RenderScore,
+	type VoiceProfileSnapshot,
+	type VowelForEvent,
+} from '@ilya/score-parser';
+import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
+import { withPairedVowel, type DrawnUnderlay, type PairingMap } from '$lib/score/pairings';
+import { verseResolvers } from '$lib/analysis/verse-resolvers';
+import { buildWatchList, type WatchList } from '$lib/analysis/watchlist';
+import { t, type Language } from '$lib/i18n';
+import type { LineData } from '$lib/types';
+
+export interface SungReadingOptions {
+	openSyllabification: boolean;
+	transcribedLines?: readonly LineData[];
+	pairings?: PairingMap;
+	drawnUnderlay?: DrawnUnderlay;
+}
+
+export interface SungReading {
+	/** The render score: the song in the order MELODY prints it. */
+	render: RenderScore;
+	/** `render.score`: where the chain reads the notated score today (watch list, bar lengths). */
+	score: ParsedScore;
+	/** The sung order of `score`, the one score every figure is counted over. */
+	analysisScore: ParsedScore;
+	/** Each event's vowel, routed by its id to its verse. */
+	vowelResolver: VowelForEvent;
+}
+
+/** A later pass's place, read from a derived id (`render-score.ts`, `derivedId`); 1 for a bare id. */
+const PLACE = /~v(\d+)/;
+
+export function sungReading(readingScore: ParsedScore, o: SungReadingOptions): SungReading {
+	const render = renderScoreOf(readingScore);
+	const verse1 = buildUnderlayResolvers(readingScore, 1, {
+		openSyllabification: o.openSyllabification,
+		...(o.transcribedLines ? { transcribedLines: o.transcribedLines } : {}),
+	});
+	const first = withPairedVowel(verse1.vowel, o.pairings, o.drawnUnderlay);
+	const places = new Map<number, VowelForEvent>();
+	for (let place = 2; place <= render.verses.length; place++) {
+		places.set(place, verseResolvers(readingScore, render.verses[place - 1], o.openSyllabification).resolvers.vowel);
+	}
+	const vowelResolver: VowelForEvent = (ev) => {
+		const place = PLACE.exec(ev.id);
+		if (!place) return first(ev);
+		const bare = { ...ev, id: ev.id.replace(/~v\d+/, '') };
+		if (render.liveVerse1Ids.has(ev.id)) return first(bare);
+		const own = places.get(Number(place[1]));
+		return own ? own(bare) : first(bare);
+	};
+	return {
+		render,
+		score: render.score,
+		analysisScore: scoreInPerformanceOrder(render.score).score,
+		vowelResolver: render.path === 'notated' ? first : vowelResolver,
+	};
+}
+
+/**
+ * The watch list over the sung score, step 2. Its first argument is `score`, not
+ * the notated score: it joins every analysed id against that score's vocal line
+ * (`watchlist.ts`, `if (!ev || !ev.pitch) continue;`), so a later pass's ids
+ * would vanish there. Its verse stays 1: in the render score every pass's words
+ * are numbered 1.
+ */
+export function sungWatchList(s: SungReading, analyzed: AnalyzedScore, profile: VoiceProfileSnapshot): WatchList {
+	return buildWatchList(s.score, analyzed, 1, { analysisScore: s.analysisScore, profile, resolver: s.vowelResolver });
+}
+
+/**
+ * Names a printed bar by its verse, step 3. `tag(bar, index)` returns `bar` as
+ * given in place 1, and `markup.verseTag` filled with it and its place in a later
+ * pass. `index` is the measure index of the sung score (`render.bars`).
+ */
+export interface VerseBars {
+	place(index: number): number;
+	tag(bar: string, index: number): string;
+}
+
+export function verseBars(render: RenderScore | null | undefined, language: Language): VerseBars {
+	const place = (index: number) => render?.bars[index]?.place ?? 1;
+	const template = t('markup.verseTag', language);
+	return {
+		place,
+		tag: (bar, index) => {
+			const k = place(index);
+			return k > 1 ? template.replace('%m', bar).replace('%v', String(k)) : bar;
+		},
+	};
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { paneSentence, paneState, recordDoorKey, showVowelSpaceDoor, typeControlLabel, type PaneState } from './voice-pane';
+import { paneSentence, paneState, recordDoorKey, showVowelSpaceDoor, typeControlLabel, voiceTypeRowHeader, type PaneState } from './voice-pane';
 import { t } from '$lib/i18n';
 import { usableReadingCount, assignToVoice, type StoredVoice } from '$lib/voice/profileStore';
 import { withTier1 } from '$lib/voice/voiceTypes';
@@ -233,5 +233,25 @@ describe('lane 75, item 1: the pane names the staff and gives no reason, for all
 				}
 			}
 		}
+	});
+});
+
+/** Lane 113 (brief A1 r2 item 1, DESK DEFAULT): the row keeps its name and shows the type as its state. Literals, so the pin does not share code with the function it pins. */
+describe('the voice type row: its name, and the type as its state', () => {
+	it('a chosen type: "Voice type", and the type at the right', () => {
+		expect(voiceTypeRowHeader({ voiceType: 'bass' }, 'en')).toEqual({ label: 'Voice type', status: 'Bass' });
+		expect(voiceTypeRowHeader({ voiceType: 'bass' }, 'fr')).toEqual({ label: 'Type de voix', status: 'Basse' });
+		expect(voiceTypeRowHeader({ voiceType: 'mezzo-soprano', voiceTypeSpecific: 'coloratura-mezzo' }, 'fr')).toEqual({ label: 'Type de voix', status: 'Mezzo-soprano colorature' });
+		expect(voiceTypeRowHeader({ voiceType: 'not-sure' }, 'en')).toEqual({ label: 'Voice type', status: 'Not sure' });
+	});
+	it('no type: the state asks for one', () => {
+		expect(voiceTypeRowHeader(undefined, 'en')).toEqual({ label: 'Voice type', status: 'Choose a voice type' });
+		expect(voiceTypeRowHeader({}, 'fr')).toEqual({ label: 'Type de voix', status: 'Choisir un type de voix' });
+	});
+	it('an Other value: printed as typed, at any length', () => {
+		expect(voiceTypeRowHeader({ voiceType: 'bass', voiceTypeSpecific: 'other', voiceTypeOther: 'Seriöser baß' }, 'en')).toEqual({ label: 'Voice type', status: 'Seriöser baß' });
+		const long = 'Basse chantante, profonde et très sombre';
+		expect(long.length).toBe(40);
+		expect(voiceTypeRowHeader({ voiceType: 'bass', voiceTypeSpecific: 'other', voiceTypeOther: long }, 'fr').status).toBe(long);
 	});
 });

@@ -54,7 +54,7 @@ export const FIRST_RUN_STATIONS: readonly string[] = ['input'];
 
 /**
  * THE VOICE PANE'S THREE ROWS JOIN NOTATION HERE (N.203 lane 61, Step 1; plan r4 D1, DESK DEFAULT; the voice type row joined in lane 66, Step 3):
- * "Choose a voice type" (or the type chosen), "Describe your voice", and "What INSIGHTS shares, and how" open in place, closed on arrival and
+ * "Voice type" (its state the type chosen, or "Choose a voice type"; lane 113), "Describe your voice", and "What INSIGHTS shares, and how" open in place, closed on arrival and
  * never stored open, as NOTATION is. The row's state lives in the page's set, so it stays open across a remount of the pane within one page load.
  *
  * NOTATION DOES NOT JOIN THE PERSISTED SET, AND THIS IS DELIBERATE (§B.4).
