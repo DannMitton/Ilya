@@ -101,3 +101,24 @@ Gate 4, +27: `insights/sung-reading.test.ts` 17 and `melody/strophic-melody-unch
 - The B1 class (a repeat left drawn inside `render.score`): the chain handles it by construction (the second `scoreInPerformanceOrder`), but the lane built no synthetic fixture for it; Fable's figures stand unverified here.
 - Playwright suites, desktop and phone.
 - French copy is unchanged; the FR picture shows « couplet » from the ratified `markup.verseTag`.
+
+## After taking Shane `9ccad1ea` (2026-12-08)
+
+The desk asked the lane to merge `9ccad1ea` (lane 113 shipped) and re-run everything. The merge was clean: no conflict, and no file of this lane's changed on `Shane`. **The i18n key count needed no change.** This lane adds no key, and `i18n.ts:19` reads "This file holds 1,377 keys" on the merged tree; `i18n-index.test.ts` passes.
+
+| Gate, on the merged tree | Result |
+|---|---|
+| 3, `pnpm --filter @ilya/web check` | 0 errors, 12 warnings in 5 files |
+| 4, `pnpm --filter @ilya/web test` | 392 files; 7353 passed, 5 skipped (7358) |
+| 5, `pnpm --filter @ilya/score-parser test` | 47 files; 924 passed, 5 skipped (929) |
+| `node scripts/ratchets.mjs` | OK, no ceiling raised |
+| `strophic-melody-unchanged.test.ts` and `strophic-byte-baseline.test.ts` | pass, unchanged |
+
+Gate 4 is the merged base's count plus this lane's 27 new tests (7326 + 27).
+
+**Playwright.** The lane changed no spec. It ran the INSIGHTS specs on both projects:
+
+- Phone, `e2e-phone/insights-label.test.ts` and `insights-links.test.ts`: 9 passed.
+- Desktop, `e2e/insights-page.test.ts`, `insights-key-lines.test.ts`, `insights-links.test.ts`, and `insights-no-score.test.ts`: 58 passed, 2 failed. Both fail on `Shane` `9ccad1ea` as well, each re-run there alone:
+  - `insights-key-lines.test.ts:780` (the docked ruler at 390 px): `expect(received).toBeGreaterThan(expected)` on the lane and on `Shane`, the same assertion.
+  - `insights-page.test.ts:224` (the passaggio names): fails at `:243` on both. INFERENCE from the code: each case opens `browser.newContext({ viewport })` with no `storageState` (`:226`, `:241`), so the welcome sheet covers the app and `textarea.text-input` is never found. On the lane the 45 s wait ran out first; on `Shane` the 60 s test timeout ran out first. This lane's earlier memory notes record both as failing on earlier bases too.
