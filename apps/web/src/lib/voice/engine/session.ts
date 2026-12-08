@@ -104,4 +104,24 @@ export interface CaptureSession {
 	openVisit(): void;
 	/** Ends the visit: silently supersedes any run, then releases the tracks and the context. Idempotent. */
 	closeVisit(): void;
+	/**
+	 * THE MICROPHONE STEP (lane 117, brief `brief-code-microphone-step_r2_2026-12-08.md` step 1). Asks for the microphone now, inside the
+	 * Start tap, so the browser's prompt follows the tap and not the fry eight seconds later. No run starts: on success the stream is held
+	 * as a run's would be (kept inside a visit, released outside one) and `onReady` fires; on a failure `onError` fires with the same codes
+	 * a run reports (`MIC_PERMISSION_DENIED` above all). It supersedes any run in flight, and a `cancel()` before it settles ends it with
+	 * `CANCELLED`, as for a run.
+	 */
+	prime(handlers: PrimeHandlers): void;
+	/**
+	 * Whether this visit has asked the browser for the microphone: set at the first `getUserMedia` call of the visit (the readiness run's,
+	 * a take's at the fry, or `prime()`), cleared when the visit closes. Read only; the line that announces the browser's prompt hides once
+	 * it is set (`MicBefore.svelte`).
+	 */
+	readonly micRequested: boolean;
+}
+
+/** `prime()`'s callbacks: the stream is open, or it could not be opened. */
+export interface PrimeHandlers {
+	onReady(): void;
+	onError(error: CaptureError): void;
 }

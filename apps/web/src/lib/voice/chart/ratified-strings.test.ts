@@ -232,3 +232,35 @@ describe('the zone note (lane 107): English ratified, French drafted', () => {
 		for (const [key, fr] of ZONE_NOTE_FR_DRAFT) expect(fr, key).not.toMatch(/[^ ][:?]|\s;/);
 	});
 });
+
+/**
+ * THE MICROPHONE LINE (lane 117; brief `brief-code-microphone-step_r2_2026-12-08.md` step 2). The English is the desk's DEFAULT, not yet ruled by Dann; the
+ * French is the desk's DRAFT, NOT RULED. Pinned in a block of its own, as the zone note is, because it is a `calib.` key and neither half is ratified.
+ */
+const MIC_BEFORE: [string, string, string] = [
+	'calib.mic.before',
+	'When you tap Start, your browser asks to use your microphone. The sound stays on this device.',
+	'Lorsque vous touchez Commencer, votre navigateur vous demande l’accès à votre microphone. Le son reste sur cet appareil.'
+];
+
+describe('the microphone line (lane 117): English a desk default, French drafted', () => {
+	it('pins both languages, character for character', () => {
+		const [key, en, fr] = MIC_BEFORE;
+		expect(t(key, 'en'), `${key} en`).toBe(en);
+		expect(t(key, 'fr'), `${key} fr`).toBe(fr);
+	});
+	it('follows the copy rules: no em dash, no "goal", "target", "held", or "hold", Canadian spelling; French with U+2019', () => {
+		const [key, en, fr] = MIC_BEFORE;
+		for (const s of [en, fr]) {
+			expect(s, key).not.toContain('—');
+			expect(s.toLowerCase(), key).not.toMatch(/\bgoals?\b|\btargets?\b|\bheld\b|\bholds?\b/);
+		}
+		expect(fr, key).not.toContain("'");
+		expect(fr, key).not.toMatch(/[^ ][:?]|\s;/);
+	});
+	it('names the button as the screen’s own hint does: "Tap Start" and « Touchez Commencer » (`capture.hint.first`)', () => {
+		const [, en, fr] = MIC_BEFORE;
+		expect(en).toContain('tap Start');
+		expect(fr).toContain('touchez Commencer');
+	});
+});

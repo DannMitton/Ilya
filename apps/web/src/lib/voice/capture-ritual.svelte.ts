@@ -41,7 +41,8 @@ export const WAIT_FILL_MS = 1000;
 export const PROGRESS_STEP_MS = 50;
 export const PROGRESS_STEP_REDUCED_MS = 250;
 
-export type RitualPhase = 'idle' | 'breathe' | 'sing' | 'shape' | 'listening' | 'sweep' | 'landing';
+/** `asking` (lane 117): the take's first Start of a visit, at a permission that is not `granted`, waits here on the browser's prompt before the count-in. */
+export type RitualPhase = 'idle' | 'asking' | 'breathe' | 'sing' | 'shape' | 'listening' | 'sweep' | 'landing';
 
 /** What the take line shows: the part the take is in, how far through it (0 to 1), and whether it is holding for steady fry. */
 export interface TakeProgress {
@@ -69,6 +70,13 @@ export interface CaptureRitualDeps {
 	reducedMotion: () => boolean;
 	/** The audio tick on the seconds of Sing (default true). */
 	ticks?: boolean;
+	/**
+	 * THE MICROPHONE STEP (lane 117, brief r2 step 1): asked at each Start. True: the session's `prime()` asks for the microphone inside the
+	 * tap, and the count-in begins only once the stream is open; a refusal ends the take with the session's error. False or absent: the
+	 * take runs as it always has, and the session asks at the fry. The screen answers true when the permission is not `granted` and this
+	 * visit has not asked yet.
+	 */
+	primeFirst?: () => boolean;
 	onCaptured?: (vowel: Vowel, formant: CalibratedFormant) => void;
 	onRolledBack?: (vowel: Vowel, rejected: CalibratedFormant) => void;
 	/** A take that ended without a reading: a real failure, or `{ code: 'CANCELLED' }`. */
@@ -231,6 +239,28 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		sessionStarted = false;
 		clockDone = false;
 		pending = null;
+		if (deps.primeFirst?.()) {
+			phase = 'asking';
+			sessionStarted = true; // a cancel must reach the session's request
+			deps.session.prime({
+				onReady: () => {
+					if (id !== takeId || phase !== 'asking') return;
+					sessionStarted = false;
+					countIn(id, v);
+				},
+				onError: (error) => {
+					if (id !== takeId || phase !== 'asking') return; // a late CANCELLED from a cancelled request is dropped here
+					fail(v, error);
+				}
+			});
+			return true;
+		}
+		countIn(id, v);
+		return true;
+	}
+
+	/** Breathe, Sing, Shape, then the fry: `count-in.ts`'s timing, from now. */
+	function countIn(id: number, v: Vowel) {
 		const enter = (p: 'breathe' | 'sing' | 'shape', key: string) => {
 			phase = p;
 			partStartedAt = Date.now();
@@ -246,7 +276,6 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 			if (step === 'sing') return enter('sing', 'pacifier.singFirst');
 			enter('shape', 'pacifier.pause');
 		}, after);
-		return true;
 	}
 
 	function startListening(id: number, v: Vowel) {

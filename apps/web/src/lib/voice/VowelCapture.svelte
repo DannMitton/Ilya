@@ -27,6 +27,8 @@
 	import TakeLine from './TakeLine.svelte';
 	import { TAKE_PART_IDS, TAKE_WEIGHTS } from './take-line';
 	import { createVisit, leaveScreen, type Visit } from './visit';
+	import MicBefore from './MicBefore.svelte';
+	import { primeAtTap, type MicPermission } from './mic-permission';
 	import { resetScrollAncestors } from './scroll-top';
 	import { finishEarlyState, finishEarlyText } from './chart/finish-early';
 	import { spokenName } from './vowel-names';
@@ -105,6 +107,8 @@
 	/** A pass ended with the last capture: return to the summary when the landing is over. */
 	let returnWhenIdle = $state(false);
 	let reducedMotion = $state(false);
+	/** The microphone's permission, read by `MicBefore` (lane 117). Not `granted`, and this visit has not asked: Start asks inside the tap. */
+	let micState = $state<MicPermission>('pending');
 
 	const sungSet = $derived(new Set(VOWELS.filter((v) => isSung(profile[v]))));
 	const model = $derived(buildChartModel(profile, voiceType));
@@ -116,6 +120,7 @@
 		voiceType: () => voiceType,
 		previous: (v) => profile[v],
 		reducedMotion: () => reducedMotion,
+		primeFirst: () => primeAtTap(micState, session.micRequested),
 		onCaptured: (v, f) => {
 			onTake?.(readingTake(takeContext(v), f));
 			onCaptured(v, { ...f, visibility: takeVisible }); // the reading carries how it was taken
@@ -223,7 +228,7 @@
 	const finished = $derived(sungSet.size === VOWELS.length);
 	const hiding = $derived(hideWhileSinging && active);
 	const states = $derived(buttonStates(sungSet, new Set(model.placeholders.map((p) => p.vowel))));
-	const cue = $derived(running ? cueText(ritual.cue, language) : cueText(notice ?? idleCue(selected, sungSet), language));
+	const cue = $derived(running && ritual.phase !== 'asking' ? cueText(ritual.cue, language) : cueText(notice ?? idleCue(selected, sungSet), language));
 	const hint = $derived(hintText(hintsFor({ active, confirmingClear, selected, sung: sungSet, voiceType, zoned: new Set(model.zones.map((z) => z.vowel)) }), language));
 	const main = $derived(mainButton(running, sungSet, selected, language));
 	const showExplain = $derived(!tookAny && sungSet.size === 0);
@@ -369,6 +374,8 @@
 		<button type="button" class="main" disabled={main.disabled} onclick={pressMain}>{main.label}</button>
 		<button type="button" class="stop" disabled={stopDisabled} onclick={pressStop}>{stopLabel(active, confirmingClear, language)}</button>
 	</div>
+	<!-- Lane 117: before a visit's first request, what Start will bring (the browser's own prompt). Beside the Start row, so the row stays in view. -->
+	<MicBefore {session} {language} place="capture" refresh={ritual.phase} bind:permission={micState} />
 	{#if seeSpaceShown}
 		<button type="button" class="see-space" onclick={onReturn}>{tv('capture.seeSpace', language)}</button>
 	{/if}
