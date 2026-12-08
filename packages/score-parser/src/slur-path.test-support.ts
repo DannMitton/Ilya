@@ -3,7 +3,7 @@
  *
  * A slur is drawn by `slurArcOutline` (`arc-outline.ts`): the outer edge
  * `M x1 y1 C ax ay bx by x2 y2`, then the inner edge back. The tests read the
- * outer edge, recover the control displacement `h` from it, and ask
+ * outer edge, recover the control displacement `h` and the peak's skew from it, and ask
  * `slurCurve`, the one reader the renderer itself uses, for a height at any x.
  * So no test keeps its own copy of the curve.
  */
@@ -21,8 +21,10 @@ export interface SlurPath extends SlurArc {
 export function slurArcOf(d: string): SlurArc {
   const m = d.match(new RegExp(`^${OUTER}`));
   if (!m) throw new Error(`not a slur outline: ${d}`);
-  const [x1, y1, , ay, , , x2, y2] = m.slice(1, 9).map(Number);
-  return { x1, y1, x2, y2, h: ay - (y1 + SLUR_CURVE_F * (y2 - y1)) };
+  const [x1, y1, ax, ay, , , x2, y2] = m.slice(1, 9).map(Number);
+  // The first control's inset gives the skew (rounded to the planner's steps of 0.01), and its height gives `h`.
+  const f1 = x2 === x1 ? SLUR_CURVE_F : SLUR_CURVE_F + Math.round(((ax - x1) / (x2 - x1) - SLUR_CURVE_F) * 100) / 100;
+  return { x1, y1, x2, y2, h: ay - (y1 + f1 * (y2 - y1)), skew: f1 - SLUR_CURVE_F };
 }
 
 /** Every slur of one kind in an SVG, in document order: printed (`data-slur-printed`) by default, or derived (`data-slur`). */

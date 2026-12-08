@@ -14,7 +14,7 @@
  */
 import type { AnalyzedScore } from './analysis-types';
 import { arcOutline, slurArcOutline } from './arc-outline';
-import { slurCurve, slurLawSp, slurShapeAt, SLUR_RISE_CAP_SP, SLUR_RISE_PER_H } from './slur-curve';
+import { slurCurve, slurInsets, slurLawSp, slurShapeAt, SLUR_RISE_CAP_SP, SLUR_RISE_PER_H, SLUR_SKEWS } from './slur-curve';
 import { slurEndKey } from './printed-marks';
 import { numeralBox, type BracketRec } from './tuplet-bracket';
 import type { PreparedSmuflFont, RequiredGlyphName } from './smufl-metadata';
@@ -70,6 +70,8 @@ export const SLUR_END_LIFT_SP = 1.0;
 export const SLUR_END_LIFT_MAX_SP = 5.0;
 const SLUR_MIDDLE_FROM = 0.4;
 const SLUR_SHAPE_NEAR_END = 0.5;
+/** JUDGEMENT: a skewed peak must lower the rise by more than this, in stave spaces, to win over a more centred one. */
+const SLUR_SKEW_GAIN_SP = 0.05;
 /** Below this many px, a constraint counts as met: the arithmetic's own noise. */
 const EPS = 1e-6;
 /** JUDGEMENT. How far an end moves toward its stem on each try, in stave spaces. */
@@ -286,6 +288,8 @@ export interface PrintedSlurPlan {
   y2: number;
   /** The cubic's control displacement `h` from the chord (`slur-curve.ts`): negative bows up. The rise is `0.75 * |h|`. */
   depth: number;
+  /** The peak's skew along the chord (`slur-curve.ts`, `SLUR_SKEWS`): positive moves it right. */
+  skew: number;
   /** How far each end stands off its default position, in stave spaces (the clearing order's lift). */
   lifts: [number, number];
   /** The step of the clearing order that met every constraint: 1 the law, 2 flatten, 3 lift, 4 the exception, 5 past the cap. */
@@ -352,14 +356,17 @@ export function planPrintedSlurs(
     return partner?.slurs?.find((e) => e.partnerEventId === ev.id && e.type !== end.type)?.placement;
   };
 
-  const geometry = (
+  const geometryAt = (
     dir: 'above' | 'below',
     from: number,
     to: number,
     half: 'out' | 'in' | 'through' | undefined,
     clearBrackets: readonly BracketRec[],
+    skew: number,
   ): Omit<PrintedSlurPlan, 'id' | 'from' | 'to' | 'half'> => {
     const s = dir === 'above' ? -1 : 1;
+    const [f1, f2] = slurInsets(skew);
+    const shapeAt = (t: number): number => slurShapeAt(t, f1, f2);
     /** The outermost of two levels: the one further from the notes in the slur's direction. */
     const outer = (a: number, b: number): number => (dir === 'above' ? Math.min(a, b) : Math.max(a, b));
     const markEdge = (id: string): number | undefined => (dir === 'above' ? marks.top.get(id) : marks.bottom.get(id));
@@ -457,13 +464,13 @@ export function planPrintedSlurs(
     /** How far the curve falls short of a constraint at this rise; 0 or less is met. */
     const shortfall = (q: { x: number; lvl: number }, rise: number): number => {
       const t = tOf(q.x);
-      return s * (q.lvl - (chordAt(t) + s * (rise / SLUR_RISE_PER_H) * slurShapeAt(t)));
+      return s * (q.lvl - (chordAt(t) + s * (rise / SLUR_RISE_PER_H) * shapeAt(t)));
     };
     /** The least rise that meets a constraint with the ends where they stand; Infinity at an end it misses. */
     const needs = (q: { x: number; lvl: number }): number => {
       const t = tOf(q.x);
       const gap = s * (q.lvl - chordAt(t));
-      const shape = slurShapeAt(t);
+      const shape = shapeAt(t);
       if (gap <= EPS) return 0;
       return shape < 1e-9 ? Infinity : (SLUR_RISE_PER_H * gap) / shape;
     };
@@ -524,26 +531,51 @@ export function planPrintedSlurs(
           // 5. Past the cap: an end near its constraint goes on lifting, then the rise takes what is left.
           rule = 5;
           for (let guard = 0; guard < 400; guard++) {
-            const near = constraints().filter((p) => shortfall(p, cap) > EPS && slurShapeAt(tOf(p.x)) < SLUR_SHAPE_NEAR_END);
+            const near = constraints().filter((p) => shortfall(p, cap) > EPS && shapeAt(tOf(p.x)) < SLUR_SHAPE_NEAR_END);
             if (!near.some((p) => lift(tOf(p.x) < 0.5 ? 0 : 1, Infinity))) break;
           }
         }
       }
     }
     const rise = half === 'through' ? lawRise() : leastRise();
-    return { dir, x1: xA, y1: yEnd(0), x2: xB, y2: yEnd(1), depth: (s * rise) / SLUR_RISE_PER_H, lifts: [lifts[0] / c.o.lineGap, lifts[1] / c.o.lineGap], rule };
+    return { dir, x1: xA, y1: yEnd(0), x2: xB, y2: yEnd(1), depth: (s * rise) / SLUR_RISE_PER_H, skew, lifts: [lifts[0] / c.o.lineGap, lifts[1] / c.o.lineGap], rule };
+  };
+
+  /* THE PEAK FOLLOWS THE LINE (Dann, 2026-12-08). Each skew in `SLUR_SKEWS` runs the whole clearing order; the
+     best plan meets its constraints at the earliest step, then with the least lift, then with a rise lower by more
+     than `SLUR_SKEW_GAIN_SP`; a tie keeps the smaller skew, so a slur with nothing pulling it keeps a centred peak.
+     A slur that crosses a whole system has nothing to follow and stays centred. */
+  const geometry = (
+    dir: 'above' | 'below',
+    from: number,
+    to: number,
+    half: 'out' | 'in' | 'through' | undefined,
+    clearBrackets: readonly BracketRec[],
+  ): Omit<PrintedSlurPlan, 'id' | 'from' | 'to' | 'half'> => {
+    let best = geometryAt(dir, from, to, half, clearBrackets, 0);
+    if (half === 'through') return best;
+    const liftOf = (g: typeof best): number => g.lifts[0] + g.lifts[1];
+    const riseOf = (g: typeof best): number => (Math.abs(g.depth) * SLUR_RISE_PER_H) / c.o.lineGap;
+    for (const skew of SLUR_SKEWS) {
+      if (skew === 0) continue;
+      const g = geometryAt(dir, from, to, half, clearBrackets, skew);
+      const better =
+        g.rule !== best.rule ? g.rule < best.rule : Math.abs(liftOf(g) - liftOf(best)) > 1e-6 ? liftOf(g) < liftOf(best) : riseOf(g) < riseOf(best) - SLUR_SKEW_GAIN_SP;
+      if (better) best = g;
+    }
+    return best;
   };
 
   const plan = (i: number, j: number, ev: VocalLineEvent, end: SlurEnd, half?: 'out' | 'in', clearBrackets: readonly BracketRec[] = brackets): void => {
     const wanted = placementOf(ev, end) ?? 'above';
     let g = geometry(wanted, i, j, half, clearBrackets);
     if (wanted === 'below') {
-      if (slurCurve({ x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, h: g.depth }).apex > inkBelow) g = geometry('above', i, j, half, clearBrackets);
+      if (slurCurve({ x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, h: g.depth, skew: g.skew }).apex > inkBelow) g = geometry('above', i, j, half, clearBrackets);
     }
     // A slur drawn above and wholly inside a bracket's run raises that bracket to clear its apex (row 126).
     const run = !half && g.dir === 'above' ? brackets.find((br) => br.from <= i && j <= br.to) : undefined;
     if (run && clearBrackets.length === 0) {
-      const apex = slurCurve({ x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, h: g.depth }).apex;
+      const apex = slurCurve({ x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, h: g.depth, skew: g.skew }).apex;
       run.yBr = Math.min(run.yBr, apex - 8);
     }
     // For a half the slur's identity is the real end's event.
@@ -557,7 +589,7 @@ export function planPrintedSlurs(
       if (placed.length === 0) break;
       const wanted = t.placement ?? 'above';
       let g = geometry(wanted, 0, placed.length - 1, 'through', brackets);
-      if (wanted === 'below' && slurCurve({ x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, h: g.depth }).apex > inkBelow) g = geometry('above', 0, placed.length - 1, 'through', brackets);
+      if (wanted === 'below' && slurCurve({ x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, h: g.depth, skew: g.skew }).apex > inkBelow) g = geometry('above', 0, placed.length - 1, 'through', brackets);
       plans.push({ id: t.id, ...g, half: 'through', from: 0, to: placed.length - 1 });
       for (let k = 0; k < placed.length; k++) (g.dir === 'above' ? slurredAbove : slurredBelow).add(k);
     }
@@ -601,9 +633,9 @@ export function drawPrintedSlurs(c: ArcCtx, plans: readonly PrintedSlurPlan[]): 
   const loupe = !!c.o.runOnTieSp && c.o.runOnTieSp > 0;
   for (const p of plans) {
     const handle = `data-slur-printed="${esc(p.id)}"${p.half ? ` data-slur-half="${p.half}"` : ''}${(p.half === 'out' || p.half === 'through') && loupe ? ` data-slur-runon="${esc(p.id)}"` : ''}`;
-    parts.push(`<path d="${slurArcOutline(p.x1, p.y1, p.x2, p.y2, p.depth, c.arcInk.slurMid, c.arcInk.slurEnd)}" fill="#1a1612" ${handle}/>`);
+    parts.push(`<path d="${slurArcOutline(p.x1, p.y1, p.x2, p.y2, p.depth, c.arcInk.slurMid, c.arcInk.slurEnd, p.skew)}" fill="#1a1612" ${handle}/>`);
     // The curve's own outermost point and both ends (A8 step 4), not a control point.
-    const apex = slurCurve({ x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, h: p.depth }).apex;
+    const apex = slurCurve({ x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, h: p.depth, skew: p.skew }).apex;
     highestInk = Math.min(highestInk, p.y1, p.y2, apex);
     if (p.dir === 'below') lowestInk = Math.max(lowestInk, p.y1, p.y2, apex);
   }

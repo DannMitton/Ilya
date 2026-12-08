@@ -94,3 +94,37 @@ describe('A8 done-when 5: a slur tilts with its melody', () => {
 		expect(s.y2).toBeLessThan(s.y1);
 	});
 });
+
+describe('A8 done-when 6: the peak follows the line (Dann, 2026-12-08)', () => {
+	const note = (step: string, oct: number, slur?: string) =>
+		`<note><pitch><step>${step}</step><octave>${oct}</octave></pitch><duration>12</duration><type>eighth</type>${slur ? `<notations><slur type="${slur}" number="1"/></notations>` : ''}</note>`;
+	const doc = (notes: string[]) =>
+		`<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>24</divisions><key><fifths>0</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>${notes.join('')}</measure></part></score-partwise>`;
+	const rightEndDownDeg = (s: SlurPath): number => {
+		const m = s.d.match(/^M[\d.-]+ [\d.-]+ C [\d.-]+ [\d.-]+ ([\d.-]+) ([\d.-]+) ([\d.-]+) ([\d.-]+)/)!.slice(1).map(Number);
+		return (Math.atan2(m[3] - m[1], m[2] - m[0]) * 180) / Math.PI;
+	};
+
+	it('song 1 bar 5 (drop): the numeral near the right end moves the peak right and turns the right end down', async () => {
+		const slur = slurPaths(await render(fixture('a8-song1-drop-bars-4-6'))).find((s) => s.id === 'm1-0-1')!;
+		expect(slur.skew).toBeGreaterThan(0);
+		expect(rightEndDownDeg(slur)).toBeGreaterThan(15);
+	});
+
+	it('song 1 bar 5 (truth): the numeral near the middle keeps the peak centred', async () => {
+		const slur = slurPaths(await render(fixture('a8-song1-truth-bars-4-6'))).find((s) => s.id === 'm1-1-4')!;
+		expect(slur.skew).toBe(0);
+	});
+
+	it('an even line peaks at the middle', async () => {
+		const [s] = slurPaths(await render(doc([note('C', 5, 'start'), note('C', 5), note('C', 5), note('C', 5), note('C', 5), note('C', 5, 'stop'), note('C', 5), note('C', 5)])));
+		expect(s.skew).toBe(0);
+	});
+
+	it('a line whose highest notes come early peaks early, and one whose highest come late peaks late', async () => {
+		const [early] = slurPaths(await render(doc([note('C', 5, 'start'), note('A', 5), note('G', 5), note('D', 5), note('C', 5), note('C', 5, 'stop'), note('C', 5), note('C', 5)])));
+		const [late] = slurPaths(await render(doc([note('C', 5, 'start'), note('C', 5), note('D', 5), note('G', 5), note('A', 5), note('C', 5, 'stop'), note('C', 5), note('C', 5)])));
+		expect(early.skew).toBeLessThan(0);
+		expect(late.skew).toBeGreaterThan(0);
+	});
+});

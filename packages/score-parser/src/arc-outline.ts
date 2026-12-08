@@ -88,9 +88,10 @@ export function slurArcOutline(
   h: number,
   midThick: number,
   endThick: number,
+  skew = 0,
 ): string {
   const sgn = Math.sign(h) || 1;
-  const [ax, ay, bx, by] = slurControls({ x1, y1, x2, y2, h });
+  const [ax, ay, bx, by] = slurControls({ x1, y1, x2, y2, h, skew });
   const k = endThick + (midThick - endThick) / SLUR_RISE_PER_H;
   const back1 = round2px(y1 - sgn * endThick);
   const back2 = round2px(y2 - sgn * endThick);

@@ -2,7 +2,7 @@
  * The slur's curve and law (A8, brief r3 done-when 8: "A new unit test pins the curve function").
  */
 import { describe, expect, it } from 'vitest';
-import { slurCurve, slurLawSp, slurShapeAt, SLUR_RISE_CAP_SP, SLUR_RISE_PER_H, type SlurArc } from './slur-curve';
+import { slurControls, slurCurve, slurInsets, slurLawSp, slurShapeAt, SLUR_RISE_CAP_SP, SLUR_RISE_PER_H, SLUR_SKEWS, type SlurArc } from './slur-curve';
 import { slurArcOutline } from './arc-outline';
 import { slurInkOf } from './slur-path.test-support';
 
@@ -50,6 +50,42 @@ describe('the curve', () => {
 		expect(ink.mid).toBeCloseTo(1.4, 2);
 		expect(ink.end).toBeCloseTo(0.3, 2);
 		expect(ink.peak).toBeCloseTo(ink.mid, 2);
+	});
+});
+
+describe('the skew (the peak follows the line)', () => {
+	it.each(SLUR_SKEWS)('skew %s puts the peak at 0.5 + 0.75 skew of the span, 0.75h from the chord', (skew) => {
+		const [f1, f2] = slurInsets(skew);
+		let best = 0;
+		let at = 0;
+		for (let i = 0; i <= 4000; i++) {
+			const v = slurShapeAt(i / 4000, f1, f2);
+			if (v > best) { best = v; at = i / 4000; }
+		}
+		expect(best).toBeCloseTo(0.75, 6);
+		expect(at).toBeCloseTo(0.5 + 0.75 * skew, 3);
+	});
+
+	it('keeps both controls h from the chord, so the curve bows one way', () => {
+		for (const skew of SLUR_SKEWS) {
+			const [ax, ay, bx, by] = slurControls({ ...arc, skew });
+			const chordAt = (x: number): number => arc.y1 + ((arc.y2 - arc.y1) * (x - arc.x1)) / (arc.x2 - arc.x1);
+			expect(ay - chordAt(ax)).toBeCloseTo(arc.h, 9);
+			expect(by - chordAt(bx)).toBeCloseTo(arc.h, 9);
+		}
+	});
+
+	it('steepens the end the peak moves toward', () => {
+		const [, , bx, by] = slurControls({ ...arc, skew: 0.06 });
+		const [, , bx0, by0] = slurControls(arc);
+		const right = (y: number, x: number): number => (y - arc.y2) / (arc.x2 - x);
+		expect(Math.abs(right(by, bx))).toBeGreaterThan(Math.abs(right(by0, bx0)));
+	});
+
+	it('draws midThick of ink at the peak with a skew', () => {
+		const ink = slurInkOf(slurArcOutline(arc.x1, arc.y1, arc.x2, arc.y2, arc.h, 1.4, 0.3, 0.06));
+		expect(ink.end).toBeCloseTo(0.3, 2);
+		expect(ink.peak).toBeCloseTo(1.4, 2);
 	});
 });
 

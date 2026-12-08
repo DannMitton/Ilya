@@ -10,7 +10,8 @@
  * Lane 111 (A7, 2026-12-07) re-took three, whose prints now replace Ilya's courtesies, and added its own fixture
  * (`docs/sessions/report-cloud-lane-111-accidentals-as-printed_r1_2026-12-07.md`). Lane 114 (A8, 2026-12-08) added its two
  * song 1 excerpts and then re-took 106 keys, every one a score that draws a slur, printed or derived, whose curve and
- * law A8 changed (`docs/sessions/report-cloud-lane-114-a8-slur-shape_r1_2026-12-08.md`). The committed file is
+ * law A8 changed (`docs/sessions/report-cloud-lane-114-a8-slur-shape_r1_2026-12-08.md`), then 19 more whose printed slur
+ * now skews its peak toward the notes it clears (Dann, 2026-12-08, `slur-curve.ts` `SLUR_SKEWS`). The committed file is
  * `strophic-byte-baseline.json`; it was written by running this test with
  * `UPDATE_STROPHIC_BASELINE=1` on the base commit and never again.
  *

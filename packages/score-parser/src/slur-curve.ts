@@ -59,21 +59,34 @@ export function slurLawSp(spanSp: number): number {
   return Math.min(SLUR_RISE_CAP_SP, far - (far - near) * Math.exp(-Math.max(0, spanSp) / length));
 }
 
-/** The curve's x along its chord, as a fraction of the span, at parameter `u`. Monotonic for `f` up to 0.5. */
-function xFrac(u: number, f: number): number {
+/**
+ * JUDGEMENT (Dann, 2026-12-08, the v2 25° picture of song 1 bar 5): the slur's peak follows the notes and marks
+ * under it. The two control points move together along the chord by `skew`, the left one to `SLUR_CURVE_F + skew`
+ * and the right one to `SLUR_CURVE_F - skew`, both still `h` from the chord, so the outer edge stays a single bow:
+ * the control polygon stays convex and the curve can never take an S bend. A positive skew moves the peak right,
+ * to `0.5 + 0.75 * skew` of the span, and steepens the right end; a negative one does the same on the left. The
+ * v2 picture Dann chose measures about 0.06.
+ */
+export const SLUR_SKEW_MAX = 0.06;
+
+/** The skews the planner tries, zero first, so an even line keeps a centred peak. */
+export const SLUR_SKEWS: readonly number[] = [0, 0.02, -0.02, 0.04, -0.04, 0.06, -0.06];
+
+/** The curve's x along its chord, as a fraction of the span, at parameter `u`, for control insets `f1` and `f2`. Monotonic for insets up to 0.5. */
+function xFrac(u: number, f1: number, f2: number): number {
   const v = 1 - u;
-  return 3 * u * v * v * f + 3 * u * u * v * (1 - f) + u * u * u;
+  return 3 * u * v * v * f1 + 3 * u * u * v * (1 - f2) + u * u * u;
 }
 
 /** The parameter `u` at which the curve stands over the fraction `t` of its span, by bisection. */
-export function slurParamAt(t: number, f: number = SLUR_CURVE_F): number {
+export function slurParamAt(t: number, f1: number = SLUR_CURVE_F, f2: number = f1): number {
   if (t <= 0) return 0;
   if (t >= 1) return 1;
   let lo = 0;
   let hi = 1;
   for (let i = 0; i < 40; i++) {
     const m = (lo + hi) / 2;
-    if (xFrac(m, f) < t) lo = m;
+    if (xFrac(m, f1, f2) < t) lo = m;
     else hi = m;
   }
   return (lo + hi) / 2;
@@ -81,12 +94,15 @@ export function slurParamAt(t: number, f: number = SLUR_CURVE_F): number {
 
 /**
  * The shape value `3u(1 - u)` over the fraction `t` of the span: how much of `h`
- * the outer edge stands from the chord there. 0.75 at the middle, 0 at each end.
+ * the outer edge stands from the chord there. At most 0.75, at the peak, and 0 at each end.
  */
-export function slurShapeAt(t: number, f: number = SLUR_CURVE_F): number {
-  const u = slurParamAt(t, f);
+export function slurShapeAt(t: number, f1: number = SLUR_CURVE_F, f2: number = f1): number {
+  const u = slurParamAt(t, f1, f2);
   return 3 * u * (1 - u);
 }
+
+/** The control insets `[f1, f2]` for a skew. */
+export const slurInsets = (skew = 0): [number, number] => [SLUR_CURVE_F + skew, SLUR_CURVE_F - skew];
 
 /** A slur's outer edge: its two terminals and `h`, the control points' signed displacement from the chord (negative bows up). */
 export interface SlurArc {
@@ -95,13 +111,16 @@ export interface SlurArc {
   x2: number;
   y2: number;
   h: number;
+  /** The peak's skew along the chord (`SLUR_SKEWS`); 0 or absent is a centred peak. */
+  skew?: number;
 }
 
-/** The two control points of the outer edge. */
-export function slurControls(a: SlurArc, f: number = SLUR_CURVE_F): [number, number, number, number] {
+/** The two control points of the outer edge. A given `f` sets both insets and overrides the skew. */
+export function slurControls(a: SlurArc, f?: number): [number, number, number, number] {
+  const [f1, f2] = f === undefined ? slurInsets(a.skew) : [f, f];
   const span = a.x2 - a.x1;
   const dy = a.y2 - a.y1;
-  return [a.x1 + f * span, a.y1 + f * dy + a.h, a.x2 - f * span, a.y1 + (1 - f) * dy + a.h];
+  return [a.x1 + f1 * span, a.y1 + f1 * dy + a.h, a.x2 - f2 * span, a.y1 + (1 - f2) * dy + a.h];
 }
 
 /**
@@ -109,10 +128,11 @@ export function slurControls(a: SlurArc, f: number = SLUR_CURVE_F): [number, num
  * x, its y there, and its outermost point: the lowest y for a slur that bows up,
  * the highest for one that bows down, ends included.
  */
-export function slurCurve(a: SlurArc, f: number = SLUR_CURVE_F): { offsetAt: (x: number) => number; yAt: (x: number) => number; apex: number } {
+export function slurCurve(a: SlurArc, f?: number): { offsetAt: (x: number) => number; yAt: (x: number) => number; apex: number } {
   const span = a.x2 - a.x1;
   const frac = (x: number): number => (span === 0 ? 0.5 : (x - a.x1) / span);
-  const offsetAt = (x: number): number => a.h * slurShapeAt(frac(x), f);
+  const [f1, f2] = f === undefined ? slurInsets(a.skew) : [f, f];
+  const offsetAt = (x: number): number => a.h * slurShapeAt(frac(x), f1, f2);
   const yAt = (x: number): number => a.y1 + (a.y2 - a.y1) * frac(x) + offsetAt(x);
   // Sampled on the parameter, where the curve is a plain cubic: 256 steps put the
   // outermost point within a hundredth of a pixel on any slur a page can hold.
