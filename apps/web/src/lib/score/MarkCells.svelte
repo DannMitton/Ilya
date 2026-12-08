@@ -1,10 +1,13 @@
 <script module lang="ts">
 	import type { SingerMark } from './singer-marks';
+	import type { ParensCellModel } from './ParensCell.svelte';
 	/** What the four mark cells need (`CorrectionVerbs.markCells`). */
 	export interface MarkCellsModel {
 		/** Each mark in row order: whether it is drawn on the entry in hand, and whether that entry may take it. */
 		marks: { mark: SingerMark; on: boolean; enabled: boolean }[];
 		onmark: (mark: SingerMark) => void;
+		/** A7: the bracket cell of the ACCIDENTAL row, carried here so the page passes nothing new (`ParensCell.svelte`). */
+		parens?: ParensCellModel;
 	}
 </script>
 

@@ -104,6 +104,7 @@ export {
   smuflFontSizePx,
   REQUIRED_GLYPHS,
   SMUFL_CODEPOINTS,
+  PARENS_GLYPHS,
   type PreparedSmuflFont,
   type SmuflGlyphMetrics,
   type SmuflEngravingDefaults,
@@ -225,4 +226,4 @@ export {
 } from './tempo-lexicon';
 export * from './ring-geometry';
 export { isReadScan, drawsKindOn, drawsOnEvent } from './printed-marks';
-export { keySignatureAlter } from './accidental-carry';
+export { keySignatureAlter, accidentalDrawn, advanceAccidentalState, carryIntoMeasure, newAccidentalCarry, type AccidentalDrawn } from './accidental-carry';

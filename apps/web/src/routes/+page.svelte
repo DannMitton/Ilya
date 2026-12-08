@@ -879,9 +879,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 
 	/* ── THE VERBS, and the readings of the taken entry they act on, live in
 	   `$lib/score/correction-verbs.svelte.ts` (audit phase 4, slice 5). The page
-	   hands in what it reads and the one function that writes the corrections,
-	   and keeps the names every prop, comment, and the keyboard below already
-	   use, each a `$derived` read of the class or a verb taken from it. */
+	   hands in what it reads and the one function that writes the corrections, and keeps the
+	   names every prop, comment, and the keyboard below already use, each a `$derived` read of the class or a verb taken from it. */
 	const verbs = new CorrectionVerbs({
 		corrections: () => doc.corrections,
 		setCorrections: (next) => (doc.corrections = next),
@@ -896,6 +895,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		setCursor,
 		selectEntry: (id) => (stationCursor.selectedEventId = id),
 		keyOf: (measureIndex) => layer.measureAt(measureIndex)?.keySignature,
+		inKey: (line) => { const s = layer.score && keyRuler.draw({ ...layer.score, vocalLine: line }); return s && s.vocalLine !== line ? s : null; }, // A7 r2: the key MELODY draws
 		clef: () => scoreClef,
 		label: pitchLabel,
 		word: (key) => t(key, language),

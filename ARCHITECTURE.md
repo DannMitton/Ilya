@@ -237,6 +237,15 @@ broken.
     `reader`, then `score`, `voice`, and `analysis`, then `melody` and
     `insights`, which do not import each other. Other folders are not checked.
     *Tested:* `scripts/ratchets.mjs`.
+14. **A part that prints its accidentals is drawn as printed.** Where any note
+    of the sung line prints a sign, every note carries `accidentalDisplay.print`,
+    and MELODY draws what is printed, plus a required sign the print omits; it adds
+    no courtesy of its own (Dann, 2026-12-07, N.190). *Tested:*
+    `packages/score-parser/src/printed-accidentals.test.ts`.
+15. **The print is dropped in another key.** `engraveInKey` and `transposeScore`
+    remove `accidentalDisplay.print` and keep the singer's bracket record
+    (`accidentalDisplay.form`), so a transposed page draws by the accidental rule.
+    *Tested:* `printed-accidentals.test.ts`, and `apps/web/e2e/correction-parens.test.ts`.
 
 ## Cross-cutting concerns
 

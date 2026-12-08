@@ -77,7 +77,7 @@ import type {
 	WorkMetadata,
 } from './types';
 import { adoptPickupMeter } from './pickup';
-import { pairSlurs, readNoteNotations } from './notations';
+import { pairSlurs, readNoteNotations, readPrintedAccidental, unmarkUnprintedPart } from './notations';
 import { markDoubleBars } from './barline-style';
 import { extendHoldsLine, extenderNotes } from './extender-span';
 import { graceField, keepGrace, type RawGrace } from './grace';
@@ -651,7 +651,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 		const carriesPrintedSlurs = pairSlurs(vocalLine, warnings);
 
 		// 6. wordContext per verse (mirrors the MNX pass).
-		assignWordContexts(vocalLine, warnings);
+		assignWordContexts(vocalLine, warnings); unmarkUnprintedPart(vocalLine); // A7: a part that prints no sign keeps no mark
 
 		// 7. Provenance and work metadata (§A.6/§A.16).
 		const software = readSoftware(scorePartwise);
@@ -845,7 +845,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 			measureIndex,
 			rhythmicPosition: { fraction: position },
 			duration,
-			...(pitch ? { pitch } : {}),
+			...(pitch ? { pitch, accidentalDisplay: { print: readPrintedAccidental(note, ctx.warnings, measureIndex, eventId) } } : {}),
 			...(syllable ? { syllable } : {}),
 			...(notations.fermata ? { fermata: notations.fermata } : {}),
 			...(articulations ? { articulations } : {}),

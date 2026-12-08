@@ -71,7 +71,23 @@ export interface PreparedSmuflFont {
   glyph(name: RequiredGlyphName): SmuflGlyphMetrics;
   /** Fallbacks and gaps recorded during preparation. Empty = fully native. */
   warnings: string[];
+  /**
+   * A7 (N.190, Dann's ruling 2026-10-19 15:28): the face's own one-glyph parenthesized accidental for an
+   * alteration (`accidentalFlatParens` and kin), or undefined where the face gives none (Leland 0.80).
+   * Read from the face's `optionalGlyphs`, never from `SMUFL_CODEPOINTS`: each face puts these five at
+   * its own codepoint (Finale Maestro 2.7 U+F5D5 to U+F5D9, Bravura 1.392 U+F5E0 to U+F5E4).
+   */
+  parens?(alter: number): SmuflGlyphMetrics | undefined;
 }
+
+/** A7: the five parenthesized accidentals' SMuFL names, by alteration. Optional glyphs: no registry codepoint. */
+export const PARENS_GLYPHS: Readonly<Record<number, string>> = {
+  [-1]: 'accidentalFlatParens',
+  0: 'accidentalNaturalParens',
+  1: 'accidentalSharpParens',
+  2: 'accidentalDoubleSharpParens',
+  [-2]: 'accidentalDoubleFlatParens',
+};
 
 // ── SMuFL glyph registry subset (SMuFL 1.4, spec-stable codepoints) ──
 
@@ -219,6 +235,7 @@ interface RawMetadata {
   engravingDefaults?: Record<string, number>;
   glyphBBoxes?: Record<string, { bBoxNE: SpPoint; bBoxSW: SpPoint }>;
   glyphsWithAnchors?: Record<string, Record<string, SpPoint>>;
+  optionalGlyphs?: Record<string, { codepoint?: string }>;
 }
 
 /**
@@ -299,10 +316,21 @@ export function prepareSmuflFont(raw: unknown, fallback?: PreparedSmuflFont): Pr
     });
   }
 
+  // A7: the face's own parenthesized accidentals, where its metadata names a codepoint and a box for one.
+  const parens = new Map<number, SmuflGlyphMetrics>();
+  for (const [alter, name] of Object.entries(PARENS_GLYPHS)) {
+    const hex = meta.optionalGlyphs?.[name]?.codepoint?.match(/^U\+([0-9A-F]{4,6})$/i)?.[1];
+    const bbox = meta.glyphBBoxes?.[name];
+    if (!hex || !bbox?.bBoxNE || !bbox?.bBoxSW) continue;
+    const codepoint = parseInt(hex, 16);
+    parens.set(Number(alter), { codepoint, char: String.fromCodePoint(codepoint), bBoxNE: bbox.bBoxNE, bBoxSW: bbox.bBoxSW, widthSp: bbox.bBoxNE[0] - bbox.bBoxSW[0], anchors: {} });
+  }
+
   return {
     fontName,
     fontVersion: String(meta.fontVersion ?? ''),
     engravingDefaults: ed,
+    parens: (alter: number) => parens.get(alter),
     glyph: (name: RequiredGlyphName): SmuflGlyphMetrics => {
       const m = cache.get(name);
       if (!m) throw new Error(`smufl: unknown glyph ${name}`);
