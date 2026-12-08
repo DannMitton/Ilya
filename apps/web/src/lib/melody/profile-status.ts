@@ -24,8 +24,8 @@ function countWord(n: number, language: Language): string {
 // Built as an expression so the leading space survives Svelte's
 // block-boundary whitespace trimming (the "setwith" bug, caught by
 // Dann in live testing, 2026-07-12).
-// DESK DEFAULT, Dann's to overrule (lane 113, brief A1 r2 item 7; French the
-// desk's DRAFT, NOT RULED): the count says "recorded" / « capté », the verb the
+// DESK DEFAULT in English, Dann's to overrule (lane 113, brief A1 r2 item 7;
+// French RULED by Dann 2026-12-08): the count says "recorded" / « capté », the verb the
 // VOICE pane uses from five stable core vowels (`calib.pane.*`), since these
 // two strings reach the singer only when the profile is personal. It was
 // "measured" (§B.2), which had replaced "successfully captured": the count

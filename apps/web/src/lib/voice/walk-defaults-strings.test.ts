@@ -1,6 +1,7 @@
 /**
  * Lane 113 (brief A1 r2, items 5 to 9): the walk's text batch, pinned as literals in English and French, so a later edit to any of these
- * strings is a visible choice. Every one is a DESK DEFAULT, Dann's to overrule; every French string is the desk's DRAFT, NOT RULED.
+ * strings is a visible choice. Every French string here is RULED by Dann 2026-12-08. The English is a DESK DEFAULT except `voiceIntake.appear.count`
+ * and `voiceIntake.topics.stem`, whose English Dann also ruled that day.
  */
 import { describe, expect, it } from 'vitest';
 import { t } from '$lib/i18n';
@@ -10,7 +11,7 @@ const ROWS: [string, string, string][] = [
 	[
 		'calib.insights.lede',
 		'These answers shape what INSIGHTS comments on and how it presents each comment. Change them anytime.',
-		'Ces réponses déterminent ce que les APERÇUS commentent et la présentation de chaque commentaire. Modifiez-les à tout moment.'
+		'Ces réponses déterminent ce que les APERÇUS commentent et la façon dont ils présentent chaque commentaire. Modifiez-les à tout moment.'
 	],
 	// Item 6: a full stop, as its five siblings end.
 	['voiceIntake.notSure', 'Not sure.', 'Je ne sais pas.'],
@@ -23,8 +24,10 @@ const ROWS: [string, string, string][] = [
 		'These optional values sharpen MELODY and INSIGHTS. Any field can stay blank; where a value is missing, the analysis stays broad for that dimension.',
 		'Ces valeurs facultatives précisent le CHANT et les APERÇUS. Tout champ peut rester vide. Là où une valeur manque, l’analyse demeure générale pour cette dimension.'
 	],
-	// Item 9: no "should".
-	['voiceIntake.appear.count', 'How many suggestions would you like in each comment?', 'Combien de suggestions aimeriez-vous dans chaque commentaire?']
+	// Item 9: no "should". Dann's wording, both languages: a legend that ends with a full stop.
+	['voiceIntake.appear.count', 'Choose how many suggestions each comment shows.', 'Choisissez combien de suggestions chaque commentaire affiche.'],
+	// Dann reopened it 2026-12-08: the companion legend, in the same form.
+	['voiceIntake.topics.stem', 'Choose what you would like INSIGHTS to comment on.', 'Choisissez ce que vous aimeriez que les APERÇUS commentent.']
 ];
 
 describe('the walk’s text batch (lane 113)', () => {
