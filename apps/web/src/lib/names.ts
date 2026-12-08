@@ -266,11 +266,26 @@ export const CONCEPTS: readonly Concept[] = [
 	{
 		id: 'drawer',
 		nameKey: 'drawer.pull',
-		gender: 'm',
+		// « LES COMMANDES », ruled by Dann 2026-11-18 (`OPEN.md`, "THE NAME OF THE CONTROL SURFACE"), is feminine plural.
+		gender: 'f.pl',
 		identifiers: [{ today: 'Drawer', after: 'Drawer' }],
 		retired: [
 			{ pattern: "The Handle", kind: 'phrase', language: 'en', why: 'The Guide called the pull the drawer\'s "Handle"; the ordinary verb and noun "handle" in lowercase pass.' },
 			{ pattern: 'poignée du Tiroir', kind: 'phrase', language: 'fr', why: "The Guide's old name for the pull; « poignée » alone also means a handful (`GuideContent.svelte`, « une poignée d'échantillons ») and must pass." },
+			{ pattern: '\\bDRAWER\\b', kind: 'bare', language: 'en', why: 'The surface\'s visible name until 2026-11-18, ruled CONTROLS; the pattern is case-sensitive, so lowercase "drawer" and the identifier "Drawer.svelte" pass.' },
+			{ pattern: '\\bTIROIR\\b', kind: 'bare', language: 'fr', why: "The surface's visible name in French until 2026-11-18, ruled « LES COMMANDES »; the pattern is case-sensitive, so the ordinary noun « tiroir » passes." },
+		],
+		retiredIdentifiers: [],
+	},
+	{
+		id: 'ipa',
+		nameKey: 'cosmetic.heading',
+		// « API » is « alphabet phonétique international », masculine; `LearnContent.svelte` writes « l'API vous est familier ».
+		gender: 'm',
+		identifiers: [{ today: 'NotationFields', after: 'NotationFields' }],
+		retired: [
+			{ pattern: '\\bNOTATION\\b', kind: 'bare', language: 'en', why: 'The row\'s name until Dann\'s ruling of 2026-11-25 01:54, ruled IPA; the pattern is case-sensitive, so the ordinary noun "notation" passes.' },
+			{ pattern: '\\bNOTATION\\b', kind: 'bare', language: 'fr', why: "The row's name in French until 2026-11-25, ruled « API »; the pattern is case-sensitive, so the ordinary noun « notation » passes." },
 		],
 		retiredIdentifiers: [],
 	},

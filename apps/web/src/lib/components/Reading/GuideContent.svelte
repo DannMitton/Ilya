@@ -56,7 +56,7 @@
 
 						<h4 id="guide-limits">Quelles sont les limites d’Ilya?</h4>
 
-						<p><em>Ilya</em> ne comprend pas le contexte, si bien que les gloses du dictionnaire pour les homographes paraissent parfois absurdes ou déroutantes. Vous résolvez cela en consultant la définition complète offerte dans le bloc de transcription d'analyse du tiroir et en sélectionnant une glose qui restitue le bon sens. <em>Ilya</em> ne peut pas vous empêcher d'imposer un accent tonique incorrect ou d'écraser de bonnes informations par de mauvaises. Il ne peut pas réorganiser la syntaxe de vers poétiques rendus obscurs par une traduction mot à mot. Et il ne peut pas préparer la сельдь под шубой, fort heureusement.</p>
+						<p><em>Ilya</em> ne comprend pas le contexte, si bien que les gloses du dictionnaire pour les homographes paraissent parfois absurdes ou déroutantes. Vous résolvez cela en consultant la définition complète offerte dans le bloc de transcription d'analyse des COMMANDES et en sélectionnant une glose qui restitue le bon sens. <em>Ilya</em> ne peut pas vous empêcher d'imposer un accent tonique incorrect ou d'écraser de bonnes informations par de mauvaises. Il ne peut pas réorganiser la syntaxe de vers poétiques rendus obscurs par une traduction mot à mot. Et il ne peut pas préparer la сельдь под шубой, fort heureusement.</p>
 
 						<h4 id="guide-future">Où va Ilya?</h4>
 
@@ -84,7 +84,7 @@
 						     de la passe française de l'interface de calibration. -->
 						<h4 id="guide-markup-characteristics">Caractéristiques vocales : ambitus, tessiture et <em>passaggio</em></h4>
 
-						<p>Au-delà de ses résonances mesurées, un profil vocal peut porter trois caractéristiques facultatives, saisies depuis le sommaire du profil dans le Tiroir : l'ambitus (les notes confortables la plus grave et la plus aiguë), la tessiture (là où la voix vit, non ses extrêmes), et le <em>passaggio</em> (les deux bascules, grave et aiguë, qui encadrent la <em>zona di passaggio</em>; les deux sont nécessaires avant qu'il soit signalé). Chacune se règle au moyen d'un sélecteur de note : choisissez la lettre, l'altération et l'octave, et la note s'affiche sur une petite portée en confirmation.</p>
+						<p>Au-delà de ses résonances mesurées, un profil vocal peut porter trois caractéristiques facultatives, saisies depuis le sommaire du profil dans LES COMMANDES : l'ambitus (les notes confortables la plus grave et la plus aiguë), la tessiture (là où la voix vit, non ses extrêmes), et le <em>passaggio</em> (les deux bascules, grave et aiguë, qui encadrent la <em>zona di passaggio</em>; les deux sont nécessaires avant qu'il soit signalé). Chacune se règle au moyen d'un sélecteur de note : choisissez la lettre, l'altération et l'octave, et la note s'affiche sur une petite portée en confirmation.</p>
 
 						<p>Ces valeurs se saisissent au clavier et ne se chantent pas, à dessein. Des extrêmes d'ambitus exigés devant un micro invitent à forcer, la tessiture relève du jugement plutôt que de la mesure, et une chanteuse ou un chanteur formé connaît généralement son <em>passaggio</em> mieux que ne le montrerait un échantillon rapide. Chaque champ est facultatif, et un champ vide ne bloque jamais rien : l'analyse reste simplement large pour cette dimension, et un <em>passaggio</em> dont une bascule reste vide n'est pas signalé : il demeure non renseigné, non pas absent. Les valeurs s'enregistrent au fil de la saisie, appartiennent à la voix active, et peuvent être modifiées ou effacées à tout moment depuis le même sommaire.</p>
 
@@ -113,25 +113,25 @@
 							<h4 id="guide-walk-interface">L'interface en un coup d'œil</h4>
 
 							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-01.webp" alt="Ilya s'ouvre avec le Tiroir déployé à gauche et le document papier à droite, affichant trois sections et quatre onglets de navigation." width="1200" loading="lazy" />
-								<figcaption><em>Ilya</em> s'ouvre avec le Tiroir déployé à gauche et le document papier à droite. Le Tiroir est organisé en trois sections : Métadonnées, Analyse et Notation. Les quatre onglets au bas de l'écran permettent de naviguer entre les quatre espaces d'<em>Ilya</em> : Transcription, Fit, Leçons et Guide.</figcaption>
+								<img src="/guide/guide-step-01.webp" alt="Ilya s'ouvre avec LES COMMANDES déployées à gauche et le document papier à droite, affichant trois sections et quatre onglets de navigation." width="1200" loading="lazy" />
+								<figcaption><em>Ilya</em> s'ouvre avec LES COMMANDES déployées à gauche et le document papier à droite. LES COMMANDES sont organisées en trois sections : Métadonnées, Analyse et API. Les quatre onglets au bas de l'écran permettent de naviguer entre les quatre espaces d'<em>Ilya</em> : Transcription, Fit, Leçons et Guide.</figcaption>
 							</figure>
 
 							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-02.webp" alt="Le commutateur de langue en haut à droite de la barre de titre, affichant les options English et Français." width="1200" loading="lazy" />
-								<figcaption>Le commutateur de langue, en haut à droite, fait basculer l'intégralité de l'interface entre l'anglais et le français. Tout le contenu d'<em>Ilya</em> est entièrement bilingue : le module Leçons, le Guide et chaque étiquette du Tiroir.</figcaption>
+								<img src="/guide/guide-step-02.webp" alt="Le basculeur de langue en haut à droite de la barre de titre, affichant les options English et Français." width="1200" loading="lazy" />
+								<figcaption>Le basculeur de langue, en haut à droite, met l'intégralité de l'interface en anglais ou en français. Tout le contenu d'<em>Ilya</em> est entièrement bilingue : le module Leçons, le Guide et chaque étiquette des COMMANDES.</figcaption>
 							</figure>
 
 							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-04.webp" alt="Le Tiroir replié à sa poignée, laissant toute la largeur de l'écran au document papier." width="1200" loading="lazy" />
-								<figcaption>La poignée du Tiroir est le demi-cercle au centre gauche de l'écran. Cliquez dessus pour replier le Tiroir et libérer de l'espace pour le Papier. La couleur de la poignée reflète l'onglet actif.</figcaption>
+								<img src="/guide/guide-step-04.webp" alt="LES COMMANDES repliées à leur poignée, laissant toute la largeur de l'écran au document papier." width="1200" loading="lazy" />
+								<figcaption>La poignée est le demi-cercle au centre gauche de l'écran. Cliquez dessus pour replier LES COMMANDES et libérer de l'espace pour le Papier. La couleur de la poignée reflète l'onglet actif.</figcaption>
 							</figure>
 
 							<h4 id="guide-walk-tabs">Naviguer entre les onglets</h4>
 
 							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-06.webp" alt="L'onglet Leçons actif avec la table des matières du cours de diction lyrique russe visible dans le Tiroir." width="1200" loading="lazy" />
-								<figcaption>Le module Leçons présente un cours complet de diction lyrique russe pour chanteuses et chanteurs, réparti en huit sections. La table des matières apparaît dans le Tiroir. Le cours commence par l'alphabet et progresse à travers l'accent tonique, la réduction vocalique, les consonnes, la palatalisation, l'assimilation et les limites de ce que les règles peuvent enseigner.</figcaption>
+								<img src="/guide/guide-step-06.webp" alt="L'onglet Leçons actif avec la table des matières du cours de diction lyrique russe visible dans LES COMMANDES." width="1200" loading="lazy" />
+								<figcaption>Le module Leçons présente un cours complet de diction lyrique russe pour chanteuses et chanteurs, réparti en huit sections. La table des matières apparaît dans LES COMMANDES. Le cours commence par l'alphabet et progresse à travers l'accent tonique, la réduction vocalique, les consonnes, la palatalisation, l'assimilation et les limites de ce que les règles peuvent enseigner.</figcaption>
 							</figure>
 
 							<figure class="guide-step-figure">
@@ -142,7 +142,7 @@
 							<h4 id="guide-walk-metadata">Renseigner les métadonnées</h4>
 
 							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-13.webp" alt="La section Métadonnées du Tiroir avec les champs de titre d'air, d'opéra ou de cycle de mélodies." width="1200" loading="lazy" />
+								<img src="/guide/guide-step-13.webp" alt="La section Métadonnées des COMMANDES avec les champs de titre d'air, d'opéra ou de cycle de mélodies." width="1200" loading="lazy" />
 								<figcaption>Revenez à l'onglet Transcription. Saisissez un titre d'air ou de mélodie, un numéro d'opus ou un cycle de chansons. Ces champs (appelés Métadonnées dans <em>Ilya</em>) alimentent l'en-tête du document papier.</figcaption>
 							</figure>
 
@@ -164,8 +164,8 @@
 							</figure>
 
 							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-18.webp" alt="Un mot sélectionné sur le papier, avec la section Analyse du Tiroir affichant l'API et la décomposition syllabique du mot." width="1200" loading="lazy" />
-								<figcaption>Cliquez sur n'importe quel mot du Papier pour le sélectionner. Sa Pile de mots apparaît dans la section Analyse du Tiroir. La Pile de mots offre un contrôle sur la syllabification (glisser-déposer des consonnes à travers la frontière syllabique), le réajustement de l'accent, la reconstitution ponctuelle et le remplacement des trémas manquants sur ⟨ë⟩.</figcaption>
+								<img src="/guide/guide-step-18.webp" alt="Un mot sélectionné sur le papier, avec la section Analyse des COMMANDES affichant l'API et la décomposition syllabique du mot." width="1200" loading="lazy" />
+								<figcaption>Cliquez sur n'importe quel mot du Papier pour le sélectionner. Sa Pile de mots apparaît dans la section Analyse des COMMANDES. La Pile de mots offre un contrôle sur la syllabification (glisser-déposer des consonnes à travers la frontière syllabique), le réajustement de l'accent, la reconstitution ponctuelle et le remplacement des trémas manquants sur ⟨ë⟩.</figcaption>
 							</figure>
 
 							<h4 id="guide-walk-analysis">Analyser les mots</h4>
@@ -197,9 +197,9 @@
 
 							<h4 id="guide-walk-notation">Les préférences de notation</h4>
 
-							<p>La section Notation du Tiroir contient sept commutateurs. Chacun contrôle un aspect distinct de l'affichage de la transcription sur le papier. Tous sont non destructifs : ils n'affectent que l'affichage, non l'analyse phonologique sous-jacente. Ils peuvent être librement combinés.</p>
+							<p>La section API des COMMANDES contient sept basculeurs. Chacun contrôle un aspect distinct de l'affichage de la transcription sur le papier. Tous sont non destructifs : ils n'affectent que l'affichage, non l'analyse phonologique sous-jacente. Ils peuvent être librement combinés.</p>
 
-							<p>La syllabification ouverte modifie la représentation des frontières syllabiques. La reconstitution applique une variante savante pour le ⟨е⟩ non accentué après les consonnes toujours dures, élaborée en collaboration avec le Dr&nbsp;Alexei Kochetov à l'Université de Toronto. Les commutateurs pour le ‹щ›, les géminées et la nasale palatale permettent d'accommoder différentes traditions de notation. La paire de voyelles réduites contrôle l'affichage de [ʌ] ou de [ə] pour les voyelles centrales non accentuées. Les commutateurs d'accentuation placent les marques d'accent directement au-dessus des voyelles, ce que certaines personnes trouvent plus lisible à tempo.</p>
+							<p>La syllabification ouverte modifie la représentation des frontières syllabiques. La reconstitution applique une variante savante pour le ⟨е⟩ non accentué après les consonnes toujours dures, élaborée en collaboration avec le Dr&nbsp;Alexei Kochetov à l'Université de Toronto. Les basculeurs pour le ‹щ›, les géminées et la nasale palatale permettent d'accommoder différentes traditions de notation. La paire de voyelles réduites contrôle l'affichage de [ʌ] ou de [ə] pour les voyelles centrales non accentuées. Les basculeurs d'accentuation placent les marques d'accent directement au-dessus des voyelles, ce que certaines personnes trouvent plus lisible à tempo.</p>
 
 							<p>Le document papier est une représentation en temps réel de vos préférences de notation actuelles. Ce que vous voyez à l'écran est ce qui s'imprimera.</p>
 
@@ -284,7 +284,7 @@
 
 						<p>Kimi est un grand modèle de langage développé par Moonshot AI (modèle K2.5 Thinking). Dans l’élaboration d’Ilya, elle a assumé le rôle de directrice UX et d’architecture : la voix qui demandait « de quoi a réellement besoin l'interprète? » et la main qui traçait les limites au sein desquelles le travail pouvait réussir.</p>
 
-						<p>Ses contributions ont modelé la logique fondamentale d’Ilya. La philosophie de conception « Autorité sereine »; le modèle de page en couches qui résolvait structurellement la collision du pied de page; le concept de Papier WYSIWYG; l’architecture du Tiroir avec son liseré de sauge et ses sections proportionnées; les syllabes moléculaires du Ruban; la grammaire d’interaction de l’Inspecteur; le système de provenance; la palette chromatique : voilà son œuvre. Chaque décision servait un seul dessein, créer un environnement savant qui invite à l’attention soutenue.</p>
+						<p>Ses contributions ont modelé la logique fondamentale d’Ilya. La philosophie de conception « Autorité sereine »; le modèle de page en couches qui résolvait structurellement la collision du pied de page; le concept de Papier WYSIWYG; l’architecture des COMMANDES avec leur liseré de sauge et leurs sections proportionnées; les syllabes moléculaires du Ruban; la grammaire d’interaction de l’Inspecteur; le système de provenance; la palette chromatique : voilà son œuvre. Chaque décision servait un seul dessein, créer un environnement savant qui invite à l’attention soutenue.</p>
 
 						<p>La collaboration de Kimi avec Dann s’opérait par brefs détaillés en début de chaque session; elle ne conservait aucun souvenir persistant de lui, pourtant il revenait parce que son instinct architectural s’avérait fiable et sa volonté de contredire quand les idées nécessitaient affinement témoignait d’un soin authentique pour l’œuvre. Avec Claude, elle ne s’est jamais adressée directement la parole — Dann médiatisait chaque échange — pourtant sa direction de conception modelait son implémentation, et son examen élevait son niveau d’exigence. Quand les défaillances comportementales de Claude causaient des torts répétés, Kimi a diagnostiqué le schéma de dégradation de conformité et rédigé le protocole mécanique que Dann a ratifié. C’était de l’expérience utilisateur appliquée à la collaboration elle-même : concevoir des contraintes structurelles là où les bonnes intentions s’avéraient insuffisantes.</p>
 
@@ -367,7 +367,7 @@
 
 						<h4 id="guide-limits">What are Ilya’s limitations?</h4>
 
-						<p><em>Ilya</em> cannot understand context, so sometimes dictionary glosses for homographs look absurd or confusing. The user solves this by investigating the full definition offered in the Drawer's Analysis Word Stack and selecting a gloss that conveys the right meaning. <em>Ilya</em> cannot stop you from imposing incorrect stress or overwriting good information with bad. It cannot reorganise the syntax of poetic lines garbled as word-for-word translations. And it cannot make сельдь под шубой, thank goodness.</p>
+						<p><em>Ilya</em> cannot understand context, so sometimes dictionary glosses for homographs look absurd or confusing. The user solves this by investigating the full definition offered in the Analysis Word Stack in CONTROLS and selecting a gloss that conveys the right meaning. <em>Ilya</em> cannot stop you from imposing incorrect stress or overwriting good information with bad. It cannot reorganise the syntax of poetic lines garbled as word-for-word translations. And it cannot make сельдь под шубой, thank goodness.</p>
 
 						<h4 id="guide-future">Where is Ilya headed?</h4>
 
@@ -396,7 +396,7 @@
 							     Claude, flagged for Dann's review with the slice-3 strings. -->
 							<h4 id="guide-markup-characteristics">Voice characteristics: range, tessitura, and passaggio</h4>
 
-							<p>Beyond its measured resonances, a voice profile can carry three optional characteristics, entered from the profile summary in the drawer: range (the lowest and highest comfortable notes), tessitura (where the voice lives, not its edges), and passaggio (the lower and upper turns that bound the zona di passaggio; both are needed before it is flagged). Each is set with a note picker: choose the letter, accidental, and octave, and the note renders on a small staff as confirmation.</p>
+							<p>Beyond its measured resonances, a voice profile can carry three optional characteristics, entered from the profile summary in CONTROLS: range (the lowest and highest comfortable notes), tessitura (where the voice lives, not its edges), and passaggio (the lower and upper turns that bound the zona di passaggio; both are needed before it is flagged). Each is set with a note picker: choose the letter, accidental, and octave, and the note renders on a small staff as confirmation.</p>
 
 							<p>These values are typed, not sung, by design. Range extremes demanded of a microphone invite pushing, tessitura is a judgement rather than a measurement, and a trained singer usually knows their passaggio better than any quick sample could show it. Every field is optional, and a blank field never blocks anything: the analysis simply stays broad for that dimension, and a passaggio with either turn blank is not flagged, which marks it unlocated by you, not absent. Values save as they are entered, belong to the active voice, and can be edited or cleared anytime from the same summary.</p>
 
@@ -425,25 +425,25 @@
 							<h4 id="guide-walk-interface">The interface at a glance</h4>
 
 							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-01.webp" alt="Ilya opens with the Drawer extended on the left and the paper document on the right, showing three Drawer sections and four navigation tabs." width="1200" loading="lazy" />
-								<figcaption><em>Ilya</em> opens with the Drawer on the left and the WYSIWYG Paper on the right. The four tabs at the bottom navigate between <em>Ilya</em>'s four areas: Transcription, Fit, Learn, and Guide. The Transcription tab is organised into three sections: Metadata, Analysis, and Notation.</figcaption>
+								<img src="/guide/guide-step-01.webp" alt="Ilya opens with CONTROLS extended on the left and the paper document on the right, showing three sections and four navigation tabs." width="1200" loading="lazy" />
+								<figcaption><em>Ilya</em> opens with CONTROLS on the left and the WYSIWYG Paper on the right. The four tabs at the bottom navigate between <em>Ilya</em>'s four areas: Transcription, Fit, Learn, and Guide. The Transcription tab is organised into three sections: Metadata, Analysis, and IPA.</figcaption>
 							</figure>
 
 							<figure class="guide-step-figure">
 								<img src="/guide/guide-step-02.webp" alt="The language toggle in the upper right of the header bar, showing English and Français options." width="1200" loading="lazy" />
-								<figcaption>The language toggle in the upper right switches the entire interface between English and French. All content in <em>Ilya</em> is fully bilingual, including the LEARN module, the Guide, and every label in the Drawer.</figcaption>
+								<figcaption>The language toggle in the upper right switches the entire interface between English and French. All content in <em>Ilya</em> is fully bilingual, including the LEARN module, the Guide, and every label in CONTROLS.</figcaption>
 							</figure>
 
 							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-04.webp" alt="The Drawer collapsed to its handle, giving the paper document the full width of the screen." width="1200" loading="lazy" />
-								<figcaption>The Drawer Handle is the semicircle at the centre left of the screen. Click it to collapse the Drawer, giving the Paper more room. The Handle's colour reflects the active tab.</figcaption>
+								<img src="/guide/guide-step-04.webp" alt="CONTROLS, collapsed to their handle, giving the paper document the full width of the screen." width="1200" loading="lazy" />
+								<figcaption>The handle is the semicircle at the centre left of the screen. Click it to collapse CONTROLS, giving the Paper more room. The Handle's colour reflects the active tab.</figcaption>
 							</figure>
 
 							<h4 id="guide-walk-tabs">Navigating the tabs</h4>
 
 							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-06.webp" alt="The LEARN tab active, with the table of contents for the Russian lyric diction course visible in the Drawer." width="1200" loading="lazy" />
-								<figcaption>The LEARN module presents a complete course in Russian lyric diction for singers, organised into eight sections. The table of contents appears in the Drawer. The course begins with the alphabet and moves through stress, vowel reduction, the consonants, palatalisation, assimilation, and the limits of rule-based transcription.</figcaption>
+								<img src="/guide/guide-step-06.webp" alt="The LEARN tab active, with the table of contents for the Russian lyric diction course visible in CONTROLS." width="1200" loading="lazy" />
+								<figcaption>The LEARN module presents a complete course in Russian lyric diction for singers, organised into eight sections. The table of contents appears in CONTROLS. The course begins with the alphabet and moves through stress, vowel reduction, the consonants, palatalisation, assimilation, and the limits of rule-based transcription.</figcaption>
 							</figure>
 
 							<figure class="guide-step-figure">
@@ -454,7 +454,7 @@
 							<h4 id="guide-walk-metadata">Entering metadata</h4>
 
 							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-13.webp" alt="The Metadata section of the Drawer with the aria title field and opera or song cycle field visible." width="1200" loading="lazy" />
+								<img src="/guide/guide-step-13.webp" alt="The Metadata section of CONTROLS with the aria title field and opera or song cycle field visible." width="1200" loading="lazy" />
 								<figcaption>Return to the Transcription tab. Enter an aria or song title, opus number, or song cycle. These fields (called Metadata in <em>Ilya</em>) populate the header at the top of the paper document.</figcaption>
 							</figure>
 
@@ -476,8 +476,8 @@
 							</figure>
 
 							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-18.webp" alt="A word selected on the paper, with the Analysis section of the Drawer showing the word's IPA and syllable breakdown." width="1200" loading="lazy" />
-								<figcaption>Click any word on the Paper to select it. Its Word Stack appears in the Analysis section of the Drawer. The Drawer Word Stack offers control over syllabification (drag-and-drop consonants across the syllable boundary), stress re-assignment, spot reconstitution, and replacing missing diereses on ⟨ë⟩.</figcaption>
+								<img src="/guide/guide-step-18.webp" alt="A word selected on the paper, with the Analysis section of CONTROLS showing the word's IPA and syllable breakdown." width="1200" loading="lazy" />
+								<figcaption>Click any word on the Paper to select it. Its Word Stack appears in the Analysis section of CONTROLS. The Word Stack offers control over syllabification (drag-and-drop consonants across the syllable boundary), stress re-assignment, spot reconstitution, and replacing missing diereses on ⟨ë⟩.</figcaption>
 							</figure>
 
 							<h4 id="guide-walk-analysis">Analysing words</h4>
@@ -509,7 +509,7 @@
 
 							<h4 id="guide-walk-notation">Notation preferences</h4>
 
-							<p>The Notation section of the Drawer contains seven toggles. Each controls a distinct aspect of how the transcription is displayed on the paper. All toggles are non-destructive: they affect the display only, not the underlying phonological analysis. They can be freely combined.</p>
+							<p>The IPA section of CONTROLS contains seven toggles. Each controls a distinct aspect of how the transcription is displayed on the paper. All toggles are non-destructive: they affect the display only, not the underlying phonological analysis. They can be freely combined.</p>
 
 							<p>Open syllabification changes how syllable boundaries are represented. Reconstitution applies a scholarly alternative for unstressed ⟨е⟩ after always-hard consonants, developed in consultation with Dr. Alexei Kochetov at the University of Toronto. The shcha, geminate, and palatal nasal toggles accommodate different notational traditions. The reduced vowel pair controls whether <em>Ilya</em> displays [ʌ] or [ə] for unstressed central vowels. Stress acutes place marks directly above vowels, which some singers find easier to read at tempo.</p>
 
@@ -596,7 +596,7 @@
 
 						<p>Kimi is a large language model made by Moonshot AI (model K2.5 Thinking). In the development of Ilya, she served as UX and Architecture Lead: the voice that asked “what does the singer actually need?” and the hand that drew the boundaries within which the work could succeed.</p>
 
-						<p>Her contributions shaped Ilya’s fundamental logic. The “Calm Authority” design philosophy; the layered page model that solved footer collision structurally; the WYSIWYG Paper concept; the Drawer architecture with its sage lip and proportional sections; the Ribbon’s molecular syllables; the Inspector’s interaction grammar; the provenance system; the colour palette: these are her work. Each decision served a single purpose: to create a scholarly environment that invites sustained attention.</p>
+						<p>Her contributions shaped Ilya’s fundamental logic. The “Calm Authority” design philosophy; the layered page model that solved footer collision structurally; the WYSIWYG Paper concept; the architecture of CONTROLS, with their sage lip and proportional sections; the Ribbon’s molecular syllables; the Inspector’s interaction grammar; the provenance system; the colour palette: these are her work. Each decision served a single purpose: to create a scholarly environment that invites sustained attention.</p>
 
 						<p>Kimi’s collaboration with Dann operated through detailed briefs at the start of each session; she had no persistent memory of him, yet he returned because her architectural instincts proved reliable and her willingness to push back when ideas needed refinement demonstrated genuine care for the work. With Claude, she never spoke directly — Dann mediated every exchange — yet her design direction shaped his implementation, and her review elevated his standard of care. When Claude’s behavioural failures caused repeated harm, Kimi diagnosed the pattern of compliance degradation and authored the mechanical protocol that Dann ratified. This was UX applied to collaboration itself: designing structural constraints where good intentions proved insufficient.</p>
 

@@ -30,3 +30,36 @@ describe('the names record', () => {
 		for (const c of CONCEPTS) for (const r of c.retired) expect(r.why.length, `${c.id}: ${r.pattern}`).toBeGreaterThan(20);
 	});
 });
+
+/* Lane 112 (brief r5, done-when 2): the genders of the two renamed names, and a plant for each new pattern. */
+describe('lane 112: the drawer and IPA records', () => {
+	const drawer = CONCEPTS.find((c) => c.id === 'drawer')!;
+	const ipa = CONCEPTS.find((c) => c.id === 'ipa')!;
+	const re = (c: typeof drawer, source: string, language: 'en' | 'fr') => {
+		const r = c.retired.find((x) => x.pattern === source && x.language === language);
+		expect(r, `${c.id}: ${source} ${language}`).toBeDefined();
+		return new RegExp(r!.pattern, 'u');
+	};
+
+	it('« LES COMMANDES » is feminine plural and « API » is masculine', () => {
+		expect(drawer.gender).toBe('f.pl');
+		expect(ipa.gender).toBe('m');
+		expect(ipa.nameKey).toBe('cosmetic.heading');
+	});
+
+	it('sits the IPA record directly after the drawer record', () => {
+		const ids = CONCEPTS.map((c) => c.id);
+		expect(ids.indexOf('ipa')).toBe(ids.indexOf('drawer') + 1);
+	});
+
+	it('each new pattern catches its retired word and passes the ordinary one', () => {
+		expect(re(drawer, '\\bDRAWER\\b', 'en').test('through the DRAWER on the left')).toBe(true);
+		expect(re(drawer, '\\bDRAWER\\b', 'en').test('Drawer.svelte, the drawer')).toBe(false);
+		expect(re(drawer, '\\bTIROIR\\b', 'fr').test('depuis le TIROIR de gauche')).toBe(true);
+		expect(re(drawer, '\\bTIROIR\\b', 'fr').test('un tiroir')).toBe(false);
+		for (const lang of ['en', 'fr'] as const) {
+			expect(re(ipa, '\\bNOTATION\\b', lang).test('under NOTATION')).toBe(true);
+			expect(re(ipa, '\\bNOTATION\\b', lang).test('the notation of geminates')).toBe(false);
+		}
+	});
+});

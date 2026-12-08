@@ -6793,6 +6793,8 @@ unrun gate and the wrong reason.**
 | **Fable brief review** (A9 insights by verse r1, 2026-12-07; SEND WITH AMENDMENTS, 4 blocking, 7 non-blocking; scratch vitest probe) | **176,866** | | 28 | 5.5 | 150k to 200k |
 | **Fable brief review** (CONTROLS and IPA rename r4, 2026-12-07; SEND WITH AMENDMENTS, 4 blocking, 13 non-blocking) | **156,562** | | 28 | 5.2 | 150k to 200k |
 | **Fable brief review** (A1 walk defaults r1, 2026-12-07; SEND WITH AMENDMENTS, 6 blocking, 10 non-blocking) | **217,931** | | 45 | 8.5 | 200k to 250k |
+| **Fable brief review** (licence notice r1, 2026-12-08; SEND WITH AMENDMENTS, 3 blocking, 5 non-blocking) | **127,850** | | 15 | 5.1 | 100k to 150k |
+| **Fable brief review** (microphone step r1, 2026-12-08; SEND WITH AMENDMENTS, 4 blocking, 6 non-blocking) | **162,231** | | 25 | 6.4 | 150k to 200k |
 
 **The delta review came in 1,220 under its floor again**, so the delta floor comes down to 125k. **The as-built read came in at the bottom of its range and in a third of the time**, because its brief named the specs and the controls rather than the projects. **The single-brief review ran with NO citation scout**, deliberately, because the desk had verified every cited line in the hour before; it came in 25k under the two-run range and found two blockers and eleven amendments anyway. **So the scout is not what makes a review cheap; a short brief with verified citations is.**
 

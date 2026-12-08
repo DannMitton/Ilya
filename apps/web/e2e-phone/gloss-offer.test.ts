@@ -19,7 +19,7 @@ async function ready(page: Page) {
 
 test('the field and the offer stay in view with the keyboard up', async ({ page }) => {
 	await ready(page);
-	await page.getByRole('button', { name: /tiroir|drawer/i }).first().tap();
+	await page.getByRole('button', { name: /^(controls|les commandes)$/i }).first().tap();
 	await page.locator('textarea.text-input').fill('мрежа');
 	await page.waitForSelector('[data-word-index="0-0"]', { timeout: 15_000 });
 	await page.locator('.drawer-pull').tap(); // lower the drawer; a word tap raises it again
