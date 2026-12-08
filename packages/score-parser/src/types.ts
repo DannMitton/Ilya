@@ -528,6 +528,7 @@ export interface VocalLineEvent {
 
   /** N.188. Slur ends printed on this note, in document order (MusicXML only; never on a rest). */
   slurs?: SlurEnd[];
+  accidentalDisplay?: { print?: { alter: number; parens: boolean } | 'none'; form?: 'parens' | 'bare' }; // A7 (N.190): `print`, where the MusicXML part prints signs, the sign this note prints ('none': none); `form`, the singer's bracket record. `accidental-carry.ts`, `accidentalDrawn`
 }
 
 // ── Sub-event detail ─────────────────────────────────────────────

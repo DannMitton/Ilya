@@ -11,7 +11,7 @@
  * `meterDeclaredAt` does for the meter, because `sliceScore` keeps only a
  * system's first key.
  */
-import type { ParsedScore, Pitch } from './types';
+import type { ParsedScore, Pitch, VocalLineEvent } from './types';
 import { graceGroupsOf } from './grace-draw';
 
 /**
@@ -105,6 +105,57 @@ export function advanceAccidentalState(
     return 'courtesy';
   }
   return 'none';
+}
+
+/** What a note's accidental draws once the print and the singer have had their say (A7): nothing, the bare sign, or the sign in parentheses. */
+export type AccidentalDrawn = 'none' | 'bare' | 'parens';
+
+/**
+ * A7 (N.190, parts 1 and 2; Dann's rulings of 2026-10-19 and 2026-12-07). What one
+ * note's accidental DRAWS, and the carry advanced. The one decision the draw loop,
+ * `columnInk` (the width twin), and `doubleAccidentalsDrawn` share. The sign is
+ * always the pitch's own; only whether and how it is drawn is decided here.
+ *
+ * THE BAR'S STATE ADVANCES BY THE RULE ALONE (`advanceAccidentalState`), whatever
+ * is printed or bracketed, so `accidentalStateAtEndOf` keeps its bare call.
+ *
+ * THE ORDER:
+ *  1. The guard. A printed sign counts only where its alteration is the pitch's
+ *     (`pitch.alter`); otherwise (a pitch the singer changed, or re-spelled by a
+ *     key mark) the note is read as printing no sign.
+ *  2. The singer's record (`form`): `'parens'` always draws the pitch's sign in
+ *     parentheses; `'bare'` takes them off and adds nothing, so where the note
+ *     would draw nothing without the record it draws nothing.
+ *  3. A printed sign that agrees is drawn as printed, bare or parenthesized.
+ *  4. A note marked as printing no sign draws the rule's required sign and no
+ *     courtesy (ruling 3: the score's own signs replace Ilya's courtesies).
+ *  5. A note with no mark (a scan, a file that prints none, a note she entered,
+ *     a transposed drawing) takes the rule whole: required bare, courtesy in
+ *     parentheses (N.102).
+ */
+export function accidentalDrawn(
+  ev: Pick<VocalLineEvent, 'pitch' | 'accidentalDisplay'> & { pitch: Pitch },
+  fifths: number,
+  measureAcc: Record<string, number>,
+  prevMeasureAcc: Record<string, number>,
+): AccidentalDrawn {
+  const mark = advanceAccidentalState(ev.pitch, fifths, measureAcc, prevMeasureAcc);
+  const print = ev.accidentalDisplay?.print;
+  let drawn: AccidentalDrawn;
+  if (print === undefined) drawn = mark === 'required' ? 'bare' : mark === 'courtesy' ? 'parens' : 'none';
+  else if (print !== 'none' && print.alter === ev.pitch.alter) drawn = print.parens ? 'parens' : 'bare';
+  else drawn = mark === 'required' ? 'bare' : 'none';
+  const form = ev.accidentalDisplay?.form;
+  if (form === 'parens') return 'parens';
+  if (form === 'bare') return drawn === 'none' ? 'none' : 'bare';
+  return drawn;
+}
+
+/** A7: the event with the print's mark dropped and the singer's record kept, for a drawing in another key (step 4). */
+export function withoutPrint<E extends Pick<VocalLineEvent, 'accidentalDisplay'>>(ev: E): E {
+  if (ev.accidentalDisplay?.print === undefined) return ev;
+  const { accidentalDisplay: { form } = {}, ...rest } = ev;
+  return (form ? { ...rest, accidentalDisplay: { form } } : rest) as E;
 }
 
 /**

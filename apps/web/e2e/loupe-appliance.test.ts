@@ -150,12 +150,15 @@ test.describe('step 3: zoom moves the contents and nothing else', () => {
 
 /* A TABLET: 768 x 1024 under a coarse pointer. `isPhone` is `Math.min(innerWidth, innerHeight) < 768` (`routes/+page.svelte:3636`), so this is the DESKTOP branch,
    in the phone's layout (`isMobile`, width under 1400). IT LOSES THE FOOT PAIR (Dann 2026-12-01 18:54, `OPEN.md:5542`, DESK DEFAULT) AND KEEPS THE STRIP'S OWN PAIR. The finger drag that
-   brought the lower ink into view at full zoom went with the engraving's zoom: nothing sits below the window at zoom 0. */
+   brought the lower ink into view at full zoom went with the engraving's zoom: nothing sits below the window at zoom 0.
+   THE WINDOW HEIGHT HOLDS PER SYSTEM SCALE, NOT PER PAGE (lane 111 r3, DESK DEFAULT 2026-12-07). The held height is `cropHeight * unitPx * baseMagnification * fit`, and its key
+   includes `unitPx` (`loupe-hold.ts:332`), the page's scale for the system the bar sits on (`Loupe.svelte:540`), which differs a little from system to system. So the
+   height divided by that scale is what holds; the raw height spreads by the scales' ratio (0.66 % on this page), which the earlier 1 px bound passed by margin only. */
 test.describe('step 3 under a coarse pointer at 768 x 1024', () => {
 	test.setTimeout(240_000);
 	test.use({ viewport: { width: 768, height: 1024 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
 
-	test('the foot pair is absent and the strip\'s own pair draws at 44 x 44; at zoom 0 nothing is clipped; the window height holds across bars', async ({ page }) => {
+	test('the foot pair is absent and the strip\'s own pair draws at 44 x 44; at zoom 0 nothing is clipped; the window height holds per system scale across bars', async ({ page }) => {
 		await raise(page);
 		await page.waitForTimeout(4_000);
 		const pointer = await page.evaluate(() => ({ coarse: matchMedia('(pointer: coarse)').matches, w: innerWidth, h: innerHeight }));
@@ -164,12 +167,19 @@ test.describe('step 3 under a coarse pointer at 768 x 1024', () => {
 		const foot = await footPair(page).count();
 		const stripPair = await page.evaluate(() => [...document.querySelectorAll('.print .row [data-print-zoom]')].map((b) => [b.getAttribute('aria-label'), Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)]));
 		const heights = rows.map((r) => r.win.h);
-		record('step3.coarse', { pointer, footPairCount: foot, stripPair, clippedAtZoom0: clipped, windowHeights: heights });
+		// Each bar's system scale, as `Loupe.svelte:540` reads it: the page's `[data-system]` box width over its SVG width. `data-system` is the system's measure range, 0-based.
+		const scales = await page.evaluate((bars) => bars.map((bar) => {
+			const sys = [...document.querySelectorAll('.score-page [data-system]')].find((el) => { const [a, b] = (el.getAttribute('data-system') ?? '').split('-').map(Number); return bar - 1 >= a && bar - 1 <= b; });
+			return sys ? sys.getBoundingClientRect().width / Number(sys.getAttribute('width')) : NaN;
+		}), rows.map((r) => r.bar));
+		const ratios = heights.map((h, i) => h / scales[i]);
+		record('step3.coarse', { pointer, footPairCount: foot, stripPair, clippedAtZoom0: clipped, windowHeights: heights, systemScales: scales, heightOverScale: ratios });
 		expect(pointer.coarse).toBe(true);
 		expect(foot, 'the foot pair where isPhone is false').toBe(0);
 		expect(stripPair, 'the strip\'s own pair').toEqual([[MINUS, 44, 44], [PLUS, 44, 44]]);
 		expect(clipped, 'bars with a clipped drawing at zoom 0').toEqual([]);
-		expect(Math.max(...heights) - Math.min(...heights), 'the window height holds across bars, to a pixel').toBeLessThanOrEqual(1);
+		expect(scales.every((u) => u > 0), 'every swept bar has a system scale').toBe(true);
+		expect(Math.max(...ratios) - Math.min(...ratios), 'the window height holds per system scale across bars (height over unitPx, loupe-hold.ts:332)').toBeLessThanOrEqual(0.5);
 	});
 });
 

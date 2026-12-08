@@ -43,6 +43,7 @@
 	import { tsUi } from '$lib/score/time-signature-ui.svelte';
 	import GraceCells, { type GraceCellsModel } from '$lib/score/GraceCells.svelte';
 	import MarkCells, { type MarkCellsModel } from '$lib/score/MarkCells.svelte';
+	import ParensCell from '$lib/score/ParensCell.svelte';
 	import {
 		stepCount,
 		stepValue,
@@ -217,10 +218,9 @@
 	/** SMuFL `augmentationDot`, the one duration glyph the renderer draws too. */
 	const DOT_GLYPH = '\uE1E7';
 
-	/* SMuFL's accidentals rather than Unicode's U+266D/E/F, so these cells and
-	   the page's own accidentals are one ink at two sizes. The desktop
-	   `CorrectionControls` keeps the Unicode characters, which is right there:
-	   it sets in the interface face, not in the score's. */
+	/* SMuFL's accidentals rather than Unicode's U+266D/E/F, so these cells and the page's
+	   own accidentals are one ink at two sizes. The desktop `CorrectionControls` keeps the
+	   Unicode characters, rightly: it sets in the interface face, not in the score's. */
 	const ACCIDENTALS: { kind: 'flat' | 'natural' | 'sharp'; glyph: string; key: string }[] = [
 		{ kind: 'flat', glyph: '\uE260', key: 'notation.tool.flat' },
 		{ kind: 'natural', glyph: '\uE261', key: 'notation.tool.natural' },
@@ -646,9 +646,8 @@
 		</div>
 	</section>
 
-	<!-- ACCIDENTAL · ENTRY. The three verbs are CUMULATIVE and capped at
-	     doubles, exactly as shipped, so none of them is ever "on" and none
-	     carries `aria-pressed`. What the note shows is on the readout. -->
+	<!-- ACCIDENTAL · ENTRY. The three verbs are cumulative and capped at doubles, so none is
+	     ever "on"; the fourth, brackets (A7), is a toggle and is. -->
 	<section class="station">
 		<div class="cells">
 			{#each ACCIDENTALS as a (a.kind)}
@@ -662,6 +661,7 @@
 					{@render cell(a.glyph, accidentalCommon, ACCIDENTAL_H, T(a.key))}
 				</button>
 			{/each}
+			<ParensCell cell={marks?.parens} {language} />
 			<!-- REST is lit in a gap, where it enters one, and on an entry, where
 			     it converts both ways. It is the one cell in this station that a
 			     gap does not disable. -->

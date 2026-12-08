@@ -187,9 +187,11 @@ describe('a song with no key change renders as it did before this lane', () => {
 		'./fixtures/n188-markings.musicxml': 'b7369110ea82f72129a694d360f096a0',
 		'./fixtures/row126-song1-bars-9-10.musicxml': 'eed12f3f9c6c60c2a1efb504d7143015',
 		'../../../apps/web/src/lib/omr/fixtures/tch-1.musicxml': '3e523ca9bb240e13b9f3feb5682a793c',
-		'../../../apps/web/src/lib/omr/fixtures/tch-2.musicxml': '09fa63801004d7396d57bd08161d33bf',
+		// A7 (lane 111): tch-2 and sun3-2 each draw one courtesy, now one glyph rather than three; were 09fa6380 and f416ffd7.
+		// `printed-accidentals.test.ts` holds sun3-2's glyph sequence, the same as on the cut but for that one glyph.
+		'../../../apps/web/src/lib/omr/fixtures/tch-2.musicxml': '42ceb9e5877a1cc2674ae7135e69a1b5',
 		'../../../apps/web/src/lib/omr/fixtures/barline-clean-4-4.musicxml': 'cb185997556cb0a3cd58f89cd78e3bef',
-		'../../../apps/web/src/lib/omr/fixtures/sun3-2.musicxml': 'f416ffd70af742d1115703acd1f63844',
+		'../../../apps/web/src/lib/omr/fixtures/sun3-2.musicxml': '6a0c13b15c9aad18af40a505eb7c3f7d',
 	};
 	for (const [path, expected] of Object.entries(BASELINE)) {
 		it(`${path.split('/').pop()} is byte-identical`, async () => {

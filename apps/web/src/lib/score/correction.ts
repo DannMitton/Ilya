@@ -37,6 +37,7 @@ import {
 	type VocalLineEvent
 } from '@ilya/score-parser';
 import { withMarks, type NoteMarks } from './singer-marks';
+import { withForm, type AccidentalForm } from './accidental-brackets';
 
 /**
  * One note's correction. Every field is optional and absent means untouched,
@@ -171,6 +172,10 @@ export interface NoteCorrection {
 	/** A6, ADDITIVE: the four singer's marks, `'on'` added, `'off'` removed from the read, an absent key the read.
 	 *  Never stored empty; written, settled, and applied by `singer-marks.ts`. */
 	noteMarks?: NoteMarks;
+
+	/** A7 (N.190 part 2), ADDITIVE: the singer's brackets on this note's accidental, `'parens'` on or `'bare'` off; absent, as read.
+	 *  Never a sign (the sign is the pitch's own); written and settled by `accidental-brackets.ts`. */
+	accidentalForm?: AccidentalForm;
 }
 
 /** N.187: a correction that makes this (read or entered) note a grace note: it stands out of the line. */
@@ -397,7 +402,8 @@ export function withCorrection(
 		entry.timeSignature === undefined &&
 		entry.grace === undefined &&
 		entry.keySignature === undefined &&
-		entry.noteMarks === undefined
+		entry.noteMarks === undefined &&
+		entry.accidentalForm === undefined
 	) {
 		const { [id]: _dropped, ...rest } = next;
 		return rest;
@@ -546,14 +552,14 @@ export function applyCorrections(
 	const asEvent = (g: GraceNote, host: VocalLineEvent): VocalLineEvent => {
 		const c = map[g.id]!;
 		const base = c.base ?? g.base;
-		return withMarks({
+		return withForm(withMarks({
 			id: g.id,
 			type: 'note',
 			measureIndex: host.measureIndex,
 			rhythmicPosition: { fraction: host.rhythmicPosition.fraction },
 			duration: { base, dots: c.dots ?? 0, fraction: durationFraction(base, c.dots ?? 0) },
 			pitch: c.pitch ?? g.pitch
-		}, c.noteMarks);
+		}, c.noteMarks), c.accidentalForm);
 	};
 	const standsAsGrace = madeGrace;
 	/* An entry the singer made in the gap after a READ grace note hangs on that grace note's id, which is in no line: it
@@ -799,7 +805,7 @@ function amend(ev: VocalLineEvent, c: NoteCorrection): VocalLineEvent {
 	   an absence rather than as a no-op. */
 	if (c.tied === 'start') out.tied = { type: 'start' };
 	else if (c.tied === 'none') delete out.tied;
-	return withMarks(out, c.noteMarks);
+	return withForm(withMarks(out, c.noteMarks), c.accidentalForm);
 }
 
 /** A hand-entered record, built into an event the renderer can draw. */
@@ -828,7 +834,7 @@ function synthesize(
 		anchor && measureIndex === anchorMeasure
 			? addFractions(anchor.rhythmicPosition.fraction, anchor.duration.fraction)
 			: { numerator: 0, denominator: 1 };
-	return withMarks({
+	return withForm(withMarks({
 		id,
 		type,
 		measureIndex,
@@ -836,7 +842,7 @@ function synthesize(
 		duration: { base, dots, ...(c.tuplet ? { tuplet: c.tuplet } : {}), fraction },
 		...(type === 'note' && c.pitch ? { pitch: c.pitch } : {}),
 		...(c.tied === 'start' ? { tied: { type: 'start' as const } } : {})
-	}, c.noteMarks);
+	}, c.noteMarks), c.accidentalForm);
 }
 
 /**

@@ -4141,6 +4141,8 @@ His walk of lanes 59 to 68 on his iPhone, English and French, 23:21 to 00:09, on
 
 ### The text batch owed to him, EN and FR together
 
+**CORRECTION 2026-12-07 evening (Opus desk, from Fable's A1 review).** Two bullets below are wrong. Dann ratified the singular unstable pair by name on 2026-11-18 14:00 (`INBOX.md:883`), English with "Keep it" and French « Cette lecture était instable : [e]. Une reprise pourrait aider. » with « Le garder ». So the pair is not "never ratified by him", and « Le garder » on the unstable note is ratified, not a draft. Neither goes to him again. The open French gender question on « Le garder » is the outside-zone note's alone (`i18n.ts:1373-1374`).
+
 - "recorded" / « capté » in the VOICE pane (`i18n.ts:1435-1440`) against "measured" / « mesurées » on MELODY (`i18n.ts:1502`) for the same count. Both languages carry the split. "measured" still carries its DRAFT-copy marker (`markup/profile-status.ts:27`).
 - "the analysis simply stays broad for that dimension" / « demeure simplement générale », the lede of "Describe your voice" (lane 61 as-built review, FOR DANN'S EYE item 1, open since 2026-11-16). `simply` is a filler by house style.
 - "How many suggestions should each comment show?" set parallel with its sibling "What would you like INSIGHTS to comment on?"; `should` is out of house style.
@@ -5815,6 +5817,8 @@ droite, met l'intégralité de l'interface en anglais ou en français. » It ste
 English "switches ... between" in favour of plainness; the desk offered it on that ground and he
 ruled it in. `:119`'s alt takes the plain swap, as do `:198` and `:200`.
 
+**DESK DEFAULT 2026-12-07 evening, his to overrule (rename brief r5, Fable's F 8).** The English twin of the ratified geminate paragraph reads "in the API section of CONTROLS" above. The English screen says IPA (`cosmetic.heading`, ruled 2026-11-25 01:54), so the lane writes "in the IPA section of CONTROLS" at `LearnContent.svelte:4013`. The French « section API » is untouched.
+
 ## TWO MARKS ON ONE NOTE: THE ORDER AND THE SPACING. Ruled by Dann 2026-12-07 21:47 to 22:02; the desk solves it
 
 **His words, transcribed as written:** 21:47 *"Please consult Gould and consult Finale. I think Finale has an expression for a staccato and an accent? We can follow their praxtice"*; 21:49 *"Consult Fable first"*; 22:02 *"OK I don't really carer about this other than what I've said: we follow Gould, we follow Finale, we follow legibility. Make it work. I'm done with this particular issue. Solve it."* **The details are the desk's to settle under those three tests; do not bring them back to him.**
@@ -5826,6 +5830,9 @@ ruled it in. `:119`'s alt takes the plain swap, as do `:198` and `:200`.
 ## A9, INSIGHTS ON A SONG WITH SEVERAL VERSES: ONE REPORT FOR THE WHOLE SONG AS SUNG. Ruled by Dann 2026-12-07 22:05
 
 **His words, transcribed as written:** *"YUes I agree with your recommendation: one report for the whole song as sung"*. **The look behind it (desk, 22:0x, `strophic-repeat.musicxml` at http://sunless.localhost:5173):** MELODY prints three passes, each with its own verse; INSIGHTS reported "1 min 8 s ... at ♩ = 60", which is two passes (the repeat taken once), and `InsightsPane.svelte:180` builds the resolver for verse 1 only, so both passes are read as verse 1 (code read; the page's totals do not show it on their own). **The ruling:** INSIGHTS counts the song exactly as MELODY prints it, every pass with its own verse's words, in one report; every count, chart, and watch item covers all of it; a flagged moment is named by bar and verse with the ratified tag (`markup.verseTag`, "m. 7 · verse 2"); no block per verse and no verse switch. Row 230 (QUEUE) is the lane; it needs a brief.
+
+
+**DESK DEFAULT 2026-12-07 evening, his to overrule (A9 brief r2, step 3, rows 6 and 7).** Where INSIGHTS counts or lists bars rather than naming a moment, each printed bar counts once, however many verses sing it: "Notes in eleven bars sit near your passaggio" counts printed bars (`insights.ts:799`), and the untrusted-bar list names each printed bar once (`insights.ts:534`). Every flagged moment still carries its verse tag. Reason: a bar sung in three verses is still one bar on the page, and "5, 5, 5" reads as an error.
 
 ## THE LICENCE NOTICE, ONE WORDING FOR THE GUIDE, NOTICES.md, AND THE WELCOME SHEET'S LINK TARGET. English ratified by Dann 2026-12-07 22:06
 

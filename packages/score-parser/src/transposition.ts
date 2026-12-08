@@ -30,8 +30,7 @@
 import { analyzeScore, pitchToMidi, STEP_SEMITONE, type VowelResolver } from './overlay-engine';
 import type { KeySignature, ParsedScore, Pitch, VocalLineEvent } from './types';
 import type { VoiceProfileSnapshot } from './analysis-types';
-import { advanceAccidentalState, carryIntoMeasure, newAccidentalCarry } from './staff-renderer';
-import { keyInForce } from './accidental-carry';
+import { accidentalDrawn, carryIntoMeasure, keyInForce, newAccidentalCarry, withoutPrint } from './accidental-carry';
 
 /** Default search window, in semitones either side (a tritone). JUDGEMENT. */
 const DEFAULT_MAX_SEMITONES = 6;
@@ -221,7 +220,7 @@ export function transposeScore(parsed: ParsedScore, semitones: number): ParsedSc
   return {
     ...parsed,
     vocalLine: parsed.vocalLine.map((e: VocalLineEvent) =>
-      e.pitch ? { ...e, pitch: transposePitch(e.pitch, semitones) } : e,
+      e.pitch ? { ...withoutPrint(e), pitch: transposePitch(e.pitch, semitones) } : e, // A7: a page in another key takes the rule whole
     ),
     ...(parsed.graceNotes ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, pitch: transposePitch(g.pitch, semitones) })) } : {}),
   };
@@ -349,7 +348,7 @@ export function engraveInKey(parsed: ParsedScore, choice: KeyChoice): ParsedScor
     vocalLine: parsed.vocalLine.map((e: VocalLineEvent) => {
       if (!e.pitch) return e;
       const midi = pitchToMidi(e.pitch) + choice.semitones;
-      return { ...e, pitch: fewerAccidentals(carrySpelling(e.pitch, letters, midi)) };
+      return { ...withoutPrint(e), pitch: fewerAccidentals(carrySpelling(e.pitch, letters, midi)) }; // A7: the print's mark is dropped
     }),
     // N.187: a grace note is a sung pitch and moves with the rest.
     ...(parsed.graceNotes
@@ -412,7 +411,7 @@ export interface DoubleAccidentalCount {
  *
  * DRAWN, NOT SPELLED. A note spelled with a double accidental counts only
  * where its accidental prints, so a second B double flat in the same bar does
- * not count twice. The walk is the renderer's own: `advanceAccidentalState`
+ * not count twice. The walk is the renderer's own: `accidentalDrawn`
  * under `carryIntoMeasure`, the calls `accidentalStateAtEndOf` makes, against
  * the key in force at each bar (N.192), as the renderer reads it. A courtesy that restates a
  * double accidental counts, because it draws one. Pure.
@@ -426,8 +425,8 @@ export function doubleAccidentalsDrawn(parsed: ParsedScore): DoubleAccidentalCou
   for (const ev of parsed.vocalLine) {
     carryIntoMeasure(carry, turningAcc, ev.measureIndex);
     if (ev.type !== 'note' || !ev.pitch) continue;
-    const mark = advanceAccidentalState(ev.pitch, carry.fifths, carry.measureAcc, carry.prevMeasureAcc);
-    if (mark === 'none') continue;
+    // A7: what draws, the print and the singer's brackets included (`accidentalDrawn`).
+    if (accidentalDrawn({ ...ev, pitch: ev.pitch }, carry.fifths, carry.measureAcc, carry.prevMeasureAcc) === 'none') continue;
     if (ev.pitch.alter === -2) count.flats++;
     else if (ev.pitch.alter === 2) count.sharps++;
   }

@@ -19,7 +19,7 @@
 
 import { analyzeScore, type VowelResolver } from './overlay-engine';
 import { renderAnalyzedStaff, type StaffRenderOptions } from './staff-renderer';
-import { prepareSmuflFont, REQUIRED_GLYPHS, type PreparedSmuflFont } from './smufl-metadata';
+import { PARENS_GLYPHS, prepareSmuflFont, REQUIRED_GLYPHS, type PreparedSmuflFont } from './smufl-metadata';
 import type { Fraction, NoteBase, ParsedScore, Pitch, TieInfo, TupletInfo, VocalLineEvent } from './types';
 import type { VoiceProfileSnapshot } from './analysis-types';
 
@@ -198,6 +198,13 @@ export function syntheticSmuflFont(fontName = 'TestFont'): PreparedSmuflFont {
     glyphBBoxes[name] = { bBoxNE: [1.18, 0.5], bBoxSW: [0, -0.5] };
     glyphsWithAnchors[name] = { stemUpSE: [1.18, 0.168], stemDownNW: [0, -0.168] };
   }
+  /* A7: the five one-glyph parenthesized accidentals are optional glyphs with no registry codepoint, so the
+     synthetic face takes Finale Maestro 2.7's own (`FinaleMaestro.json`, `optionalGlyphs`), the product face. */
+  const optionalGlyphs: Record<string, { codepoint: string }> = {};
+  for (const [alter, name] of Object.entries(PARENS_GLYPHS)) {
+    glyphBBoxes[name] = { bBoxNE: [2.36, 0.5], bBoxSW: [0, -0.5] };
+    optionalGlyphs[name] = { codepoint: `U+${(MAESTRO_PARENS_FROM + MAESTRO_PARENS_ORDER.indexOf(Number(alter))).toString(16).toUpperCase()}` };
+  }
   return prepareSmuflFont({
     fontName,
     fontVersion: '1.0',
@@ -214,5 +221,10 @@ export function syntheticSmuflFont(fontName = 'TestFont'): PreparedSmuflFont {
     },
     glyphBBoxes,
     glyphsWithAnchors,
+    optionalGlyphs,
   });
 }
+
+/** Finale Maestro 2.7 puts `accidentalFlatParens` at U+F5D5, then natural, sharp, double sharp, double flat. */
+const MAESTRO_PARENS_FROM = 0xf5d5;
+const MAESTRO_PARENS_ORDER = [-1, 0, 1, 2, -2];
