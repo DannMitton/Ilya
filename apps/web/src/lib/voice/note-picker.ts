@@ -21,6 +21,7 @@
 
 import { pitchToMidi, type Pitch } from '@ilya/score-parser';
 import { bucketFor } from './engine/plausibility';
+import type { CharacteristicField } from './seam';
 
 export type Step = Pitch['step'];
 export type PickerClef = 'treble' | 'bass';
@@ -67,6 +68,12 @@ export function clefForVoiceType(voiceType?: string): PickerClef | null {
 }
 
 /**
+ * The three upper fields of "Describe your voice": the higher limit of each group (`DescribeVoice.svelte`, range, comfortable working
+ * zone, and passaggio). Lane 113 (brief A1 r2 item 3).
+ */
+export const UPPER_FIELDS: readonly CharacteristicField[] = ['rangeHigh', 'tessituraHigh', 'passaggioSecondary'];
+
+/**
  * What an EMPTY picker shows before the singer picks anything: the clef of the
  * declared voice type (`clefForVoiceType`), treble where the type asks for
  * none, and the octave the octave control starts at.
@@ -78,16 +85,27 @@ export function clefForVoiceType(voiceType?: string): PickerClef | null {
  * D3); every other type starts at octave 4, as before. The baritone takes the
  * bass clef by the ruling, so the brief treats it as it treats the bass; that
  * octave 3 suits a baritone's first pick as well is NOT ESTABLISHED.
+ *
+ * THE OCTAVE FOLLOWS THE FIELD ON THE BASS CLEF (lane 113, brief A1 r2 item 3,
+ * DESK DEFAULT): a bass-clef type's three upper fields (`UPPER_FIELDS`) open on
+ * octave 4, where a bass's or baritone's high notes lie; the three lower fields,
+ * and a picker that names no field, keep octave 3. THE TREBLE CLEF IS
+ * UNCHANGED, octave 4 for every field: a tenor's upper fields lie in octave 4,
+ * and whether octave 5 suits the upper fields of the other treble types is NOT
+ * ESTABLISHED. An undeclared voice and "Not sure" draw treble and keep octave 4.
  */
-export function emptyPickerStart(voiceType?: string): { clef: PickerClef; octave: number } {
+export function emptyPickerStart(voiceType?: string, field?: CharacteristicField): { clef: PickerClef; octave: number } {
 	const clef = clefForVoiceType(voiceType) ?? 'treble';
-	return { clef, octave: clef === 'bass' ? 3 : 4 };
+	if (clef === 'treble') return { clef, octave: 4 };
+	return { clef, octave: field !== undefined && UPPER_FIELDS.includes(field) ? 4 : 3 };
 }
 
 /**
- * How far from the middle line, in half-line-gap steps, the picker's drawing
- * box shows a note (150 by 136 at an 8 px line gap, middle at y 68). Past this
- * a note would be clipped.
+ * How far from the middle line, in half-line-gap steps, a type's clef still
+ * draws a note: about five ledger lines, a legibility bound. It once described
+ * the picker's fixed drawing box (150 by 136), past which a note was clipped;
+ * since lane 113 the box sizes to what it draws (`previewBox`), so nothing
+ * clips, and the bound stays for reading, not for room.
  */
 const VISIBLE_STEPS = 15;
 
@@ -98,10 +116,10 @@ const VISIBLE_STEPS = 15;
  * below middle C, treble from middle C up, by SOUNDING pitch, so every field
  * (a bass's low D2, a soprano's high C6) renders near its staff.
  *
- * DESK DEFAULT: a type's clef is not used for a note the box could not show
- * (a tenor's C2 on a treble clef would sit 20 steps below the middle line); that
- * one note takes the pitch rule's clef, because a note drawn off the box cannot
- * be read at all.
+ * DESK DEFAULT: a type's clef is not used for a note past `VISIBLE_STEPS` (a
+ * tenor's C2 on a treble clef would sit 20 steps below the middle line, under
+ * nine ledger lines); that one note takes the pitch rule's clef, because a note
+ * that far off its staff cannot be read at a glance.
  */
 export function clefFor(p: Pitch, voiceType?: string): PickerClef {
 	const byPitch: PickerClef = pitchToMidi(p) < 60 ? 'bass' : 'treble';
@@ -116,6 +134,83 @@ export function clefFor(p: Pitch, voiceType?: string): PickerClef {
  */
 export function staffOffset(p: Pitch, clef: PickerClef): number {
 	return diatonicNumber(p) - MIDDLE_LINE[clef];
+}
+
+/** A glyph's vertical extent in staff spaces, from the font's `glyphBBoxes`: `ne` is `bBoxNE[1]` (above the baseline), `sw` is `bBoxSW[1]`. */
+export interface GlyphExtent {
+	ne: number;
+	sw: number;
+}
+
+export interface PreviewBoxInput {
+	/** The line gap, px. */
+	gap: number;
+	/** The middle staff line's y, px. */
+	mid: number;
+	clef: PickerClef;
+	staffLineT: number;
+	ledgerT: number;
+	/** The loaded font's extents for the clef drawn, the whole notehead, and the accidental drawn; `null` for the primitive fallback. */
+	glyphs: { clef: GlyphExtent; head: GlyphExtent; accidental?: GlyphExtent } | null;
+	/** The note drawn, if any: its offset (`staffOffset`), its ledger lines (`ledgerOffsets`), and whether an accidental is drawn. */
+	note?: { offset: number; ledgers: readonly number[]; accidental: boolean };
+}
+
+/**
+ * The primitive fallback's own extents, in px from the shape's anchor, read from the shapes `NotePicker.svelte` draws (an 8 px gap):
+ * the bass clef's path runs from 7 px above the F line (its first control point) to 19 px below it, plus half its 2.2 px stroke; the
+ * treble clef's stem runs from 8 px above the top line to 10 px below the G line; the notehead is an ellipse of 3.6 px half-height
+ * with a 1.6 px stroke; the accidental is 12 px text set 4 px below the note, taken as one em above its baseline and a quarter em
+ * below (JUDGEMENT: no font metrics exist on this path).
+ */
+const PRIMITIVE = {
+	bassClef: { above: 7, below: 19 + 1.1 },
+	trebleClef: { aboveTopLine: 8, belowGLine: 10 },
+	headHalf: 3.6 + 0.8,
+	accidental: { baselineBelowNote: 4, above: 12, below: 3 }
+};
+
+/**
+ * THE PREVIEW'S BOX SIZES TO WHAT IT DRAWS (lane 113, brief A1 r2 item 2, DESK DEFAULT). It was a fixed 150 by 136 for the whole C1
+ * to B6 span, so a note on the stave sat in a tall empty box. Now, in every state, the box is the union of the stave, the clef, and,
+ * when a note is set, the notehead, its ledger lines, and its accidental, plus one staff space above and below. The clef is always in
+ * it: MEASURED from `FinaleMaestro.json` (Fable, review of brief A1 r1, B4), `gClef` reaches 13.4 px above and 14.1 px below the stave
+ * at 8 px a space. Extents come from the loaded font's bounding boxes, or the primitive fallback's own (`PRIMITIVE`).
+ *
+ * Returns the box's top y and its height, in the drawing's own coordinates (the middle line stays at `mid`), so the caller sets the
+ * viewBox's origin to `top` and draws nothing else differently. Rounded outward to whole pixels.
+ */
+export function previewBox(i: PreviewBoxInput): { top: number; height: number } {
+	const g = i.gap;
+	let top = i.mid - 2 * g - i.staffLineT / 2;
+	let bottom = i.mid + 2 * g + i.staffLineT / 2;
+	const take = (a: number, b: number) => {
+		top = Math.min(top, a, b);
+		bottom = Math.max(bottom, a, b);
+	};
+	// The clef: its baseline sits on the F line (bass) or the G line (treble), as the component draws it.
+	const clefBase = i.clef === 'bass' ? i.mid - g : i.mid + g;
+	if (i.glyphs) take(clefBase - i.glyphs.clef.ne * g, clefBase - i.glyphs.clef.sw * g);
+	else if (i.clef === 'bass') take(clefBase - PRIMITIVE.bassClef.above, clefBase + PRIMITIVE.bassClef.below);
+	else take(i.mid - 2 * g - PRIMITIVE.trebleClef.aboveTopLine, clefBase + PRIMITIVE.trebleClef.belowGLine);
+	if (i.note) {
+		const noteY = i.mid - (i.note.offset * g) / 2;
+		if (i.glyphs) take(noteY - i.glyphs.head.ne * g, noteY - i.glyphs.head.sw * g);
+		else take(noteY - PRIMITIVE.headHalf, noteY + PRIMITIVE.headHalf);
+		for (const k of i.note.ledgers) {
+			const y = i.mid - (k * g) / 2;
+			take(y - i.ledgerT / 2, y + i.ledgerT / 2);
+		}
+		if (i.note.accidental) {
+			if (i.glyphs?.accidental) take(noteY - i.glyphs.accidental.ne * g, noteY - i.glyphs.accidental.sw * g);
+			else if (!i.glyphs) {
+				const base = noteY + PRIMITIVE.accidental.baselineBelowNote;
+				take(base - PRIMITIVE.accidental.above, base + PRIMITIVE.accidental.below);
+			}
+		}
+	}
+	const boxTop = Math.floor(top - g);
+	return { top: boxTop, height: Math.ceil(bottom + g) - boxTop };
 }
 
 /**

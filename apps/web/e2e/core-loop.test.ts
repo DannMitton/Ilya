@@ -160,8 +160,8 @@ test.describe('Ilya core loop', () => {
 
 		// REPAIRED: the notation switches only render `{#if expanded}`
 		// (NotationFields.svelte's own StationHeader, label `cosmetic.heading`
-		// = "Notation", i18n.ts:204), and Notation starts collapsed.
-		await expandStation(page, 'Notation');
+		// = "IPA" since lane 112), and IPA starts collapsed.
+		await expandStation(page, 'IPA');
 
 		const firstToggle = page.locator('button[role="switch"]').first();
 		await expect(firstToggle).toHaveAttribute('aria-checked', 'false');
@@ -351,7 +351,7 @@ test.describe('open syllabification', () => {
 
 	test('open syllabification toggle changes IPA spacing on Paper', async ({ page }) => {
 		await transcribe(page, 'москва');
-		await expandStation(page, 'Notation');
+		await expandStation(page, 'IPA');
 
 		const wordStack = page.locator('[data-word-index="0-0"]');
 		const ipaRow = wordStack.locator('.ipa-row');

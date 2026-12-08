@@ -28,11 +28,11 @@ describe('MELODY with no score: what NOTES says, by the voice’s state', () => 
 	});
 	it('complete: the status line, then the provisional sentence, singular or plural as the count requires', () => {
 		const one = flat(melodyNotes({ ...base, provisional: ['e'] }));
-		expect(one[0]).toBe('Your profile is now set with ten vowels measured.');
+		expect(one[0]).toBe('Your profile is now set with ten vowels recorded.');
 		expect(one[1]).toMatch(/ is provisional; set it in VOICE\.$/);
 		const three = flat(melodyNotes({ ...base, provisional: ['e', 'a', 'ɨ'] }));
 		expect(three[1]).toMatch(/^Your \[e\].*, \[a\].*, and \[ɨ\].* are provisional; set them in VOICE\.$/);
-		expect(flat(melodyNotes({ ...base }))).toEqual(['Your profile is now set with ten vowels measured.']);
+		expect(flat(melodyNotes({ ...base }))).toEqual(['Your profile is now set with ten vowels recorded.']);
 	});
 	it('in French the sentence is the ratified one, singular and plural', () => {
 		const one = flat(melodyNotes({ ...base, language: 'fr', provisional: ['e'] }));

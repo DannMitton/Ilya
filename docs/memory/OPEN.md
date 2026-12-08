@@ -3295,6 +3295,24 @@ His words, answering the desk's "Keep both differences, or make the footers iden
 
 DESK DEFAULTS 03:1x: (1) the choices are the line as written, treble with an 8 below, and bass, on every song with a voice line, not only the case row 127 covers; (2) the chip uses existing ratified strings only (`octave.readLower`, `octave.asWrittenState`, `octave.toAsWritten`, `upload.ask.clefTrebleOttava`, `upload.ask.clefBass`, `i18n.ts:1063-1065`, `:1367-1370`); a new string goes to Dann with its French; (3) the drawn clef's hit area meets the 44 px floor under a coarse pointer, so no touch-geometry exemption is created (`CONTRACT.md` §8; `PRODUCT.md`, "Named exemptions"); (4) the chip shows once per song. Build: QUEUE row 144. Condition for departing: none stated yet.
 
+### A SLUR BOWS ONE WAY, TRACES ITS MELODY, AND CLOSES ITS PHRASE. RULED by Dann 2026-12-08 01:11 to 01:38 UTC
+
+On lane 114's bar 5 slur (song 1, the drop excerpt, `m1-0-1`), in this order:
+- 01:08: the right end ran flat to the right, so the slur seemed to carry on to the C sharp after the phrase. He asked for an end pointing below horizontal, "to give the sense of a slur encapsulating its phrase".
+- 01:11: *"The curve should be weighted toward the right-hand half of the slur as opposed to curving perfectly medially."*
+- 01:21, of the 10°, 15°, and 20° drafts: the 20° one is best, because its right end tips down. *"The left terminus should share a concave contour, not the convex one."*
+- 01:22: *"I have seen S-curves for slurs, but usually only when they clarify bimelodic structures or span between staves. The use case you show here doesn't justify them."*
+- 01:37: chose the v2 drawing with the left end 25° up, the right end 20° down, and the peak at 0.74 of the length (`lane-114/right-end/v2-left-25-right-20-*`).
+- 01:38, correcting the desk's "the high point right of centre" for every slur: *"Not every slur will require the high point right of centre. We were indirectly tracing the melody."*
+
+The rule, for every slur Ilya draws:
+- It bows one way, with no S bend. A test on cloud-lane-114 (e152ed55) checks the 29 fixture slurs. Across 224 scores and 883 slurs, none had an S bend on Shane.
+- Its peak sits where the melody under it needs it, over the highest notes and marks it must clear. It is not fixed at the middle or to the right.
+- Both ends turn in toward their notes, so the right end points down and closes the phrase.
+- The 2.0 sp rise cap and the clearances stay.
+
+Lane 114 is building this; bar 5 must match the v2 25° picture. The right end still stops about 3.5 sp above the run's last note, because the 3 sits there (lane's caution, 01:19).
+
 ### A PRINTED SLUR IS A MELISMA ILYA OBSERVES, NOT ONE IT CREATES. RULED by Dann 2026-10-20 03:37
 
 His ask, 03:35: *"Is there a way for Ilya to notice slurs and understand that this indicates a mellisma? That way Ilya can skip subsequent slurred notes and resume assigning syllables to the next note outside that slur."* His ruling, 03:37, on the desk's note that E.46 says Ilya never creates a melisma: *""Ilya never creates a melisma" but Ilya can detect one through slurs and observe it with it seating chocies."* (transcribed as written). E.46 stands: Ilya invents no melisma; a slur printed over the voice's notes is evidence of one, and the seating observes it. **The count gate, RULED by Dann 03:37** (*"Yes to option 1"*): Ilya observes a slur as a melisma when doing so makes the notes and the poem's syllables come out even; where the counts disagree (a phrasing slur over a syllabic passage, as some editions print), it seats one syllable per note as today. The singer can undo any note. Seen in song 2: bar 8's slur is the print's melisma («ка» on E5 and A4, `song2.truth.json`); unread, it set every later syllable one note late. Build: QUEUE row 149. The brief names every site that computes syllable targets (`syllableTargetIds`, `apps/web/src/lib/score/pairings.ts:300`; the clitic seat; the reseat; `score-seat.ts`), per `CONTRACT.md` §4.
@@ -4847,6 +4865,20 @@ He struck: "a decision about the work, not about a page: it is true whether or n
 
 **One artifact, not two.** A QuickStart is titled by the task, because that is what a singer searches for, and storyboarded as the person's journey, because that is what teaches the work. The walks ARE the QuickStarts; they are written once.
 
+### The singer's tasks, as input to the QuickStarts. Accepted by Dann 2026-12-08 01:05 UTC
+
+Dann, transcribed as written: *"Those nine tasks are good and we can use that list to refine our Quick Start tutorials"*. The list is the coordinator's draft, built from reports and memos, not from using the app; it will miss the small tasks a singer does between these. Input to the QuickStarts, not a ruling on their number or titles.
+
+1. Bring a song in: type or paste a text, photograph a poem, or scan or open a score.
+2. Fix what Ilya read wrong, with the Loupe, Syllables, and Corrections.
+3. Read the IPA and MELODY, and print them for a lesson.
+4. Build a resonance profile from your own voice, or start from a voice type.
+5. Read INSIGHTS for a song: where the voice meets its challenges.
+6. Transpose a song to suit your voice.
+7. Teachers: set up a student's voice and read their documents.
+8. Compare a poem with the words printed in a score.
+9. Work in English or French throughout.
+
 ### The five walks
 
 The names and goals of walks 1 to 4 are Dann's, 2026-10-31 14:14 (`OPEN.md:3823`); every other detail there was a desk draft, and the amendments here are the desk's.
@@ -4856,6 +4888,8 @@ The names and goals of walks 1 to 4 are Dann's, 2026-10-31 14:14 (`OPEN.md:3823`
 3. **Marie**, a studio teacher. Desktop, English. **AMENDED:** she creates the student's voice herself from a declared type, rather than importing a profile card, because the card is N.28 and N.29 and sits after the release behind N.27 and behind a question that is Dann's (whether formant values are personal information under Canadian privacy law, `OWED.md:702`). **Road in: a `.musx` or MXL file**, a strophic song, so two texts ride under one music. Reads MELODY and INSIGHTS. **Marie carries the eight declared voice types.** QuickStart title: read MELODY, and read INSIGHTS.
 4. **Maxime**, a doctoral student in musicology. Desktop, **French throughout**. **AMENDED: he carries the two remaining roads in.** He photographs a published poem and reads the words printed under the notes of a scanned score of the same text, then compares Marshak's published poem with Kabalevsky's lyrics. Prints in French. QuickStart title: compare a poem with a score's words.
 5. **NEW, and it is the walk Dann's own position rests on.** A deliberately rough scan, read badly on purpose. The singer finds what Ilya got wrong and brings it back to the page with the Loupe, Syllables, and Corrections. **Rationale, his, 22:49:** accepting that the read is not at 100 per cent is defensible only because the singer has the agency to correct it, and no other walk exercises that agency. Ted, on a phone, so the repair is tested where it is hardest. QuickStart title: fix what Ilya got wrong.
+   **AMENDED by Dann 2026-12-08 01:00 UTC**, transcribed as written: *"For Item 5, let's change Ted to a Franchophone: Lise."* The singer of walk 5 is **Lise, a francophone**, not Ted: French throughout; on a phone, as before. Her voice type and year are open, asked only if the walk's writing needs them. Ted keeps walk 1. Desk note: the coverage frame below is amended to match; French is now walked on a phone as well as on a desktop, a pairing no other walk covers.
+   **PROFILE, Dann 2026-12-08 02:28 UTC**, transcribed as written: *"Lise is a university professor teaching applies vocie who has a studio of fifteen students. She is using Ilya to plan her repertorie assignments for her graduate students."* So Lise is a teacher, not a singer working on her own voice: an applied voice professor planning repertoire for a graduate studio of fifteen. Desk note for writing her walk: her purpose bears on which of the nine singer tasks it exercises. Choosing and judging repertoire for someone else's voice leans on INSIGHTS ("does this piece suit this voice?") and on entering a voice that is not her own, more than on recording her own vowels. Her voice type and year are no longer needed; the students' voice types may be.
 
 **WHAT WALK 5 IS FOR, AND WHAT IT IS NOT FOR. Ruled by Dann 2026-11-24 23:12**, transcribed as written: *"Whether it was hard can be evaluated and reported by the colleagues who try ILya once we are ready for them to see it"*. He is right and it corrects the desk: friction is what outside eyes are for, and it reads better from a colleague than from him, because he cannot un-know his own app. **So walk 5 tests that the repair path COMPLETES, not that it is pleasant.** Can a person finish it, end to end, on a phone. Whether it was hard, slow, or hard to find is the colleagues' to report, and holding the gate for it would be the desk inventing a stopper. The one reason walk 5 still runs before they see it: a path that cannot be finished gives a colleague no data about anything downstream of it, so the review itself would come back thin.
 
@@ -4879,9 +4913,9 @@ Crossing every variable gives thousands of combinations. The frame is to name th
 
 | dimension | values | where each is covered |
 |---|---|---|
-| road in | typed Russian · photographed poem · file · scanned underlay | Ted · Maxime · Marie · Maxime and walk 5 |
-| device | phone · desktop | Ted, James, walk 5 · Marie, Maxime |
-| language | English · French, start to finish | Ted, James, Marie, walk 5 · Maxime |
+| road in | typed Russian · photographed poem · file · scanned underlay | Ted · Maxime · Marie · Maxime and Lise (walk 5) |
+| device | phone · desktop | Ted, James, Lise (walk 5) · Marie, Maxime |
+| language | English · French, start to finish | Ted, James, Marie · Maxime, Lise (walk 5; amended 2026-12-08) |
 | voice | measured from the singer · borrowed, all eight declared types · none | James · Marie · Ted at the start |
 | song shape | one verse · two texts under one music · two settings of one poem · transposed | Ted · Marie · Maxime · Ted |
 | read quality | clean · deliberately rough | walks 1 to 4 · walk 5 |

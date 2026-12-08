@@ -631,3 +631,54 @@ describe('ratified Guide paragraphs (lane 87, resonance)', () => {
 		order(en, 'id="guide-licences"', '<strong>Scholarship.</strong>', 'id="guide-licences-method"', '<strong>Dictionary data.</strong>');
 	});
 });
+
+/* Lane 112 (brief r5, done-when 5): the French Dann ruled for the CONTROLS and IPA rename, 2026-12-03 13:09 to 14:39
+   (`docs/memory/OPEN.md`, "A2's FRENCH, RULED IN ONE SITTING", rulings 1 to 5), and the English twin of the
+   geminate paragraph. Pinned as the files write them: the words are the record's; `<strong>` for `**`, U+2019 for the
+   apostrophe, and `&#160;` before a French colon are the file's. GUIDE rows 3, 5, 7, 8, and 16 of the brief's table are
+   pinned so no lane can write « LES COMMANDES déployé ». The English twin carries one desk default, his to overrule:
+   the record says "the API section of CONTROLS"; English says IPA (brief r5, section 5). */
+describe('lane 112: the ratified CONTROLS and API lines', () => {
+	const split = (path: string) => {
+		const src = readFileSync(new URL(path, import.meta.url), 'utf8');
+		const a = src.indexOf("{#if language === 'fr'}");
+		const b = src.indexOf('{:else}', a);
+		return { fr: src.slice(a, b), en: src.slice(0, a) + src.slice(b) };
+	};
+	const learn = split('../components/Reading/LearnContent.svelte');
+	const guide = split('../components/Reading/GuideContent.svelte');
+
+	it('LEARN, French: the five sites of ruling 1 and ruling 2', () => {
+		for (const line of [
+			'Dans le panneau des COMMANDES, sous API, activez la reconstitution globale',
+			'sous la pile de mots dans LES COMMANDES',
+			'Ouvrez LES COMMANDES et repérez le basculeur de géminées, sous API.',
+			'Les sélecteurs de notation d\'Ilya, dans LES COMMANDES, rendent ces choix visibles et réversibles',
+		]) expect(learn.fr, line).toContain(line);
+	});
+
+	it('LEARN, French: the geminate paragraph of ruling 4, whole', () => {
+		expect(learn.fr).toContain(
+			'<p><strong>Le basculeur de géminées.</strong> La notation par défaut des géminées dans Ilya correspond à la préférence de Grayson pour les symboles API doublés. Le basculeur de géminées, dans la section API des COMMANDES, change la notation des géminées dans tout le texte. Les deux notations portent le même message&#160;: la consonne est longue. Le choix porte sur l’écriture, non sur le son. Là encore, pour savoir si une double graphie se chante longue, rien ne remplace l’oreille d’une répétitrice ou d’un répétiteur natif.</p>',
+		);
+	});
+
+	it('LEARN, English: the twin of ruling 4, with IPA for the record\'s API', () => {
+		expect(learn.en).toContain(
+			'<p><strong>The geminate toggle.</strong> Ilya’s default notation of geminates aligns with Grayson’s preference for doubled IPA symbols. The geminate toggle, in the IPA section of CONTROLS, changes geminate notation throughout the text. Both notations carry the same message: the consonant is long. The choice is how it is written, not what is sung. Again, for whether a doubled spelling is sung long, nothing replaces a native coach’s ear.</p>',
+		);
+	});
+
+	it('GUIDE, French: the language toggle sentence of ruling 5, ratified 14:39', () => {
+		expect(guide.fr).toContain('Le basculeur de langue, en haut à droite, met l\'intégralité de l\'interface en anglais ou en français.');
+	});
+
+	it('GUIDE, French: rows 3, 5, 7, 8, and 16 of the ruled table carry their agreements', () => {
+		expect(guide.fr.split('s\'ouvre avec LES COMMANDES déployées à gauche').length - 1, 'row 3 and row 4').toBe(2);
+		expect(guide.fr).toContain('LES COMMANDES sont organisées en trois sections : Métadonnées, Analyse et API.');
+		expect(guide.fr).toContain('LES COMMANDES repliées à leur poignée, laissant');
+		expect(guide.fr).toContain('La poignée est le demi-cercle');
+		expect(guide.fr).toContain('l’architecture des COMMANDES avec leur liseré de sauge et leurs sections proportionnées');
+		expect(guide.fr).not.toMatch(/LES COMMANDES (déployé|organisé|replié)(?![a-zé])/u);
+	});
+});

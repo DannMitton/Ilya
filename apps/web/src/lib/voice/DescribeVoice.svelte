@@ -65,6 +65,7 @@
 		font={notationFont}
 		{language}
 		{voiceType}
+		{field}
 		onchange={(p) => onnote(field, p)}
 	/>
 {/snippet}

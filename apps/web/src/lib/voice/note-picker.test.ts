@@ -6,6 +6,7 @@ import {
 	emptyPickerStart,
 	staffOffset,
 	ledgerOffsets,
+	previewBox,
 	pitchLabel,
 	spokenPitchLabel
 } from './note-picker';
@@ -100,6 +101,71 @@ describe('the empty picker draws the declared voice type\u2019s clef and starts 
 	it('a bass\u2019s starting octave sits on the middle of the bass staff (D3)', () => {
 		const start = emptyPickerStart('bass');
 		expect(staffOffset(p('D', start.octave), start.clef)).toBe(0);
+	});
+});
+
+/** Lane 113 (brief A1 r2 item 3, DESK DEFAULT): on the bass clef the octave follows the field; the treble clef is unchanged. */
+describe('the empty picker\u2019s octave follows its field on the bass clef (lane 113)', () => {
+	const FIELDS = ['rangeHigh', 'rangeLow', 'tessituraHigh', 'tessituraLow', 'passaggioSecondary', 'passaggioPrimary'] as const;
+	const BASS_OCTAVE: Record<(typeof FIELDS)[number], number> = {
+		rangeHigh: 4,
+		rangeLow: 3,
+		tessituraHigh: 4,
+		tessituraLow: 3,
+		passaggioSecondary: 4,
+		passaggioPrimary: 3
+	};
+	for (const field of FIELDS) {
+		it(`${field}: bass ${BASS_OCTAVE[field]}, baritone ${BASS_OCTAVE[field]}, tenor 4, soprano 4`, () => {
+			expect(emptyPickerStart('bass', field)).toEqual({ clef: 'bass', octave: BASS_OCTAVE[field] });
+			expect(emptyPickerStart('baritone', field)).toEqual({ clef: 'bass', octave: BASS_OCTAVE[field] });
+			expect(emptyPickerStart('tenor', field)).toEqual({ clef: 'treble', octave: 4 });
+			expect(emptyPickerStart('soprano', field)).toEqual({ clef: 'treble', octave: 4 });
+			expect(emptyPickerStart(undefined, field)).toEqual({ clef: 'treble', octave: 4 });
+			expect(emptyPickerStart('not-sure', field)).toEqual({ clef: 'treble', octave: 4 });
+		});
+	}
+	it('with no field, a bass still opens on octave 3 and a tenor on 4', () => {
+		expect(emptyPickerStart('bass')).toEqual({ clef: 'bass', octave: 3 });
+		expect(emptyPickerStart('tenor')).toEqual({ clef: 'treble', octave: 4 });
+	});
+});
+
+/** Lane 113 (brief A1 r2 item 2): the preview's box holds the stave, the clef, and the note, plus one space each side. */
+describe('the preview box sizes to what it draws (lane 113)', () => {
+	// FinaleMaestro.json glyphBBoxes, in staff spaces (bBoxNE[1], bBoxSW[1]).
+	const G_CLEF = { ne: 4.68, sw: -2.76 };
+	const F_CLEF = { ne: 1.0, sw: -2.344 };
+	const HEAD = { ne: 0.536, sw: -0.528 };
+	const base = { gap: 8, mid: 68, staffLineT: 1, ledgerT: 1.4 };
+	it('an empty treble picker holds the whole clef: 13.4 px above and 14.1 px below the stave, plus 8', () => {
+		const b = previewBox({ ...base, clef: 'treble', glyphs: { clef: G_CLEF, head: HEAD } });
+		// Clef top 76 - 4.68 * 8 = 38.56; bottom 76 + 2.76 * 8 = 98.08; plus a space each side.
+		expect(b).toEqual({ top: 30, height: 107 - 30 });
+	});
+	it('a note on the stave keeps the treble clef whole (Fable B4)', () => {
+		const empty = previewBox({ ...base, clef: 'treble', glyphs: { clef: G_CLEF, head: HEAD } });
+		const onStave = previewBox({ ...base, clef: 'treble', glyphs: { clef: G_CLEF, head: HEAD }, note: { offset: 0, ledgers: [], accidental: false } });
+		expect(onStave).toEqual(empty);
+	});
+	it('a bass clef sits inside the stave, so the empty bass box is the stave plus a space', () => {
+		const b = previewBox({ ...base, clef: 'bass', glyphs: { clef: F_CLEF, head: HEAD } });
+		expect(b).toEqual({ top: Math.floor(68 - 16 - 0.5 - 8), height: Math.ceil(68 + 16 + 0.5 + 8) - Math.floor(68 - 16 - 0.5 - 8) });
+	});
+	it('the octave ends grow the box to hold the note and its ledger lines, and nothing clips', () => {
+		for (const [note, clef] of [[p('C', 1), 'bass'], [p('B', 6), 'treble'], [p('C', 2), 'bass'], [p('B', 5), 'treble']] as const) {
+			const offset = staffOffset(note, clef);
+			const ledgers = ledgerOffsets(offset);
+			const b = previewBox({ ...base, clef, glyphs: { clef: clef === 'bass' ? F_CLEF : G_CLEF, head: HEAD }, note: { offset, ledgers, accidental: false } });
+			const noteY = 68 - offset * 4;
+			expect(b.top, JSON.stringify(note)).toBeLessThanOrEqual(noteY - 4 - 8);
+			expect(b.top + b.height, JSON.stringify(note)).toBeGreaterThanOrEqual(noteY + 4 + 8);
+		}
+	});
+	it('the primitive fallback takes its own shapes\u2019 extents', () => {
+		const b = previewBox({ ...base, clef: 'treble', glyphs: null });
+		// The stem runs from 8 above the top line (68 - 16 - 8 = 44) to 10 below the G line (76 + 10 = 86).
+		expect(b).toEqual({ top: 36, height: 94 - 36 });
 	});
 });
 

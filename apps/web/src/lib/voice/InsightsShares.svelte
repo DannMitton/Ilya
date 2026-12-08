@@ -3,8 +3,12 @@
 	 * "WHAT INSIGHTS SHARES, AND HOW" (N.203 lane 61, Step 1): the second half of what was `InsightsIntake.svelte`, one panel (N.172, Dann
 	 * 2026-09-24 23:21), split on Dann's ruling of 2026-11-15 20:20. The topics to comment on, the question on acoustics terms, and how
 	 * comments appear (how many suggestions, imagery). Ratified by Dann 2026-09-25 (English 14:32 to 14:45, French 14:46 to 14:51).
+	 * Its two question legends, `voiceIntake.topics.stem` and `voiceIntake.appear.count`, are instructions ending with a full stop since Dann's
+	 * ruling of 2026-12-08 (lane 113).
 	 *
-	 * No intro: the station's name says what it holds (DESK DEFAULT, brief r3 section 3 Step 1). Every answer is optional and saves on change.
+	 * It opens with a sentence, `calib.insights.lede`, as "Describe your voice" opens with `calib.characteristics.lede` (lane 113, brief A1 r2
+	 * item 5; English a DESK DEFAULT, French RULED by Dann 2026-12-08). It replaces the earlier "no intro" (brief r3 section 3
+	 * Step 1). Every answer is optional and saves on change.
 	 * The component holds no state: the wizard owns the stored voice, and every write is `onchange` with the whole `intake` object
 	 * (`intake-answers.ts`).
 	 */
@@ -25,6 +29,7 @@
 </script>
 
 <div class="intake">
+	<p class="intake-lede">{T('calib.insights.lede')}</p>
 	<fieldset class="intake-question">
 		<legend>{T('voiceIntake.topics.stem')}</legend>
 		{#each TOPICS as topic (topic)}
@@ -64,6 +69,14 @@
 		flex-direction: column;
 		gap: 0.875rem;
 		text-align: left;
+	}
+	/* A copy of `.dv-lede` (`DescribeVoice.svelte`), so the two stations' opening sentences read alike (lane 113). Copied, not `:global`. */
+	.intake-lede {
+		margin: 0;
+		font-family: var(--font-ui, var(--font-sans));
+		font-size: 0.8125rem;
+		color: var(--ink-secondary);
+		line-height: 1.4;
 	}
 	.intake-question {
 		margin: 0;

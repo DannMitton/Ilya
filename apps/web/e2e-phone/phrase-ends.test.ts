@@ -30,7 +30,7 @@ test('Tchaikovsky onto an empty song: 172 seats, and «так» reads [ˈtɑk] i
 		const t = document.querySelector<HTMLTextAreaElement>('textarea.text-input');
 		return t && !t.disabled;
 	}, undefined, { timeout: 60_000 });
-	await page.getByRole('button', { name: /drawer/i }).first().tap();
+	await page.getByRole('button', { name: /^(controls|les commandes)$/i }).first().tap();
 	await page.locator('input.hidden-input').setInputFiles(FIXTURE);
 	await expect.poll(async () => Object.values(await seats(page)).filter((p) => p.kind === 'syllable').length, { timeout: 120_000 }).toBe(172);
 	await page.waitForTimeout(3000);

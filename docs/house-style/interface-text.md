@@ -21,7 +21,7 @@ Everything a singer reads: every interface string (`apps/web/src/lib/i18n.ts`), 
 | analysis document | `tab.insights` | INSIGHTS | APERÇUS | m. pl. | yes |
 | lessons | `tab.learn` | LEARN | LEÇONS | f. pl. | yes |
 | help | `tab.guide` | GUIDE | GUIDE | m. | yes |
-| the panel of controls | `drawer.pull` | DRAWER | TIROIR | m. | yes (Dann 22:12) |
+| the panel of controls | `drawer.pull` | CONTROLS | LES COMMANDES | f. pl. | yes (Dann 22:12; the name ruled 2026-11-18) |
 | piece band | `group.piece` | PIECE | PIÈCE | f. | yes |
 | voice band | `group.scoreMarkup` | VOICE | VOIX | f. | yes |
 | input band | `group.input` | INPUT | ENTRÉE | f. | yes |
@@ -29,25 +29,25 @@ Everything a singer reads: every interface string (`apps/web/src/lib/i18n.ts`), 
 | sung text field | `intake.view.lyrics` | LYRICS | PAROLES | f. pl. | yes |
 | repertoire station | `songs.heading` | REPERTOIRE | RÉPERTOIRE | m. | yes |
 | export station | `binder.heading` | EXPORT AND IMPORT | EXPORTATION ET IMPORTATION | f. | yes |
-| notation station | `cosmetic.heading` | NOTATION | NOTATION | f. | yes |
+| notation station | `cosmetic.heading` | IPA | API | m. | yes |
 | analysis station | `console.placeholder` | ANALYSIS | ANALYSE | f. | yes |
 | dictionary tab | `inspector.dictionary` | DICTIONARY | DICTIONNAIRE | m. | yes |
 | the magnifier over a note | (component) | LOUPE | LOUPE | f. | yes |
 | stations of the LOUPE | `loupe.station.*` | DURATION, PITCH, ACCIDENTAL · ENTRY, UNDERLAY | DURÉE, HAUTEUR, ALTÉRATION · SAISIE, PLACEMENT DES PAROLES | f., except PLACEMENT m. | yes (Dann 22:13) |
 | panels of the LOUPE | `loupe.station.corrections`, `loupe.syllables` | CORRECTIONS, SYLLABLES | CORRECTIONS, SYLLABES | f. pl. | yes |
-| the sheet under the DRAWER | `drawer.paper`, `a11y.paper` | the page | la page | f. | no: an ordinary word (Dann 22:13) |
+| the sheet under CONTROLS | `drawer.paper`, `a11y.paper` | the page | la page | f. | no: an ordinary word (Dann 22:13) |
 | a syllable's place under a note | | placement | placement | m. | no |
 | spot controls | `inspector.spot.reduction`, `inspector.spot.reconstitution` | Spot reduction, Spot reconstitution | Réduction ponctuelle, Reconstitution ponctuelle | f. | no: controls (§4) |
 
-Open for Dann (French, flagged by the audit): the storage messages say "syllable placements" / « Vos syllabes »; `a11y.drawer` names the DRAWER "Controls" / « Commandes ». Each needs one ruling.
+Open for Dann (French, flagged by the audit): the storage messages say "syllable placements" / « Vos syllabes ». It needs one ruling.
 
 ## 3. Named places in capitals
 
-**"Band" is the build's word, never the singer's** (Dann 2026-11-16 01:14, transcribed as written: *"A reminder that what Ilya calls a band. is not german to the user. Users understand panes and windows and fliedls and blanks."*). A singer-facing string names a DRAWER section by its capitals alone; where a classifier is needed, it is "pane" (« volet » in French, ratified by Dann 2026-11-16 01:20).
+**"Band" is the build's word, never the singer's** (Dann 2026-11-16 01:14, transcribed as written: *"A reminder that what Ilya calls a band. is not german to the user. Users understand panes and windows and fliedls and blanks."*). A singer-facing string names a section of CONTROLS by its capitals alone; where a classifier is needed, it is "pane" (« volet » in French, ratified by Dann 2026-11-16 01:20).
 
 **Rule.** A place in Ilya is written in capitals wherever a singer reads it: every row marked "yes" above. French keeps every accent, cedilla, and tréma on capitals (OQLF, Vitrine linguistique, « Accents, trémas et cédilles aux lettres majuscules »). **Reason (Dann 12:19, 13:26):** capitals set the place apart from the ordinary word: open TEXT, but read the text; type in LYRICS, but sing the lyrics.
 
-**What counts as a place:** something on screen, with a visible name, that a singer goes to: a tab, a band, a field, a station, a panel, the DRAWER. A tab, a band, a station, and the DRAWER's pull are places even though a singer taps them: capitals, no chip. Not a control that does something (§4), not a mark on the page, not the page itself.
+**What counts as a place:** something on screen, with a visible name, that a singer goes to: a tab, a band, a field, a station, a panel, CONTROLS. A tab, a band, a station, and the pull of CONTROLS are places even though a singer taps them: capitals, no chip. Not a control that does something (§4), not a mark on the page, not the page itself.
 
 **Where the capitals live.** The value in `i18n.ts` carries them. CSS `text-transform` may remain where it is, but it is never the only source, so the printed page, a test, and the screen show the same word.
 
