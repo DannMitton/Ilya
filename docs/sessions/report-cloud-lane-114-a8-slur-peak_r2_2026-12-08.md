@@ -68,15 +68,14 @@ Peak is given two ways:
 ## Across all 224 tracked scores (883 slurs)
 
 - **Changed:** 42 slurs in 29 files. All are printed slurs above the notes. Derived slurs and through-slurs do not change.
-- **Skews chosen:** +0.06 on 19 slurs, +0.04 on 3, +0.02 on 4, −0.02 on 6, and −0.06 on 10.
+- **Skews chosen:** +0.06 on 20 slurs, +0.04 on 3, +0.02 on 4, −0.02 on 6, and −0.06 on 9.
 - **Largest change:** 1.09 sp, in `sunless3-diagnosis_r1_2026-10-06/reads/join-repro-raw-page2.musicxml` m5-0-1. The ends are unchanged, and skew +0.06 lowers the rise.
 - **Next-largest changes:** 0.58 to 0.63 sp, all the same kind: a lower rise once the peak moves toward the obstacle.
-- **Ends:**
-  - 14 slurs lower one end by 0.25 sp (one lift step);
-  - 5 slurs lower both ends by 0.25 sp;
-  - 1 slur (join-repro-raw-page2 m6-0-1) lowers its left end by 0.25 sp and lifts its right end by 0.25 sp.
-
-  No other end moves.
+- **Ends:** 23 slurs keep both ends where they were. The other 19 move by one lift step (0.25 sp):
+  - 8 lower the left end;
+  - 5 lower the right end;
+  - 5 lower both ends;
+  - 1 (join-repro-raw-page2 m6-0-1) lowers its left end and lifts its right end.
 
 ## Collisions
 
