@@ -31,7 +31,7 @@ async function openDrawer(page: Page) {
 		const t = document.querySelector<HTMLTextAreaElement>('textarea.text-input');
 		return t && !t.disabled;
 	}, undefined, { timeout: 60_000 });
-	await page.getByRole('button', { name: /drawer/i }).first().tap();
+	await page.getByRole('button', { name: /^(controls|les commandes)$/i }).first().tap();
 	await page.locator('#intake-tab-lyrics').waitFor();
 }
 
@@ -138,7 +138,7 @@ test.describe('Input, two views (N.135 stage 3)', () => {
 			const t = document.querySelector<HTMLTextAreaElement>('textarea.text-input');
 			return t && !t.disabled;
 		}, undefined, { timeout: 60_000 });
-		await page.getByRole('button', { name: /drawer/i }).first().tap();
+		await page.getByRole('button', { name: /^(controls|les commandes)$/i }).first().tap();
 		const seated = page.waitForEvent('console', { predicate: (m) => m.text().startsWith('[Ilya] N.160 seats:'), timeout: 90_000 });
 		await page.locator('input.hidden-input').setInputFiles(FIXTURE);
 		await seated;

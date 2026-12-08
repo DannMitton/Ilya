@@ -41,6 +41,32 @@ describe('N.62 accessible names', () => {
 });
 
 /**
+ * Lane 112: the control surface's visible name and the IPA row's name. Copied from Dann's rulings, not read
+ * back out of `i18n.ts`: CONTROLS and « LES COMMANDES », ruled 2026-11-18 23:41 and 23:55 (`docs/memory/OPEN.md`,
+ * "THE NAME OF THE CONTROL SURFACE"), and the row that was NOTATION, IPA and « API », ruled 2026-11-25 01:54
+ * (`OPEN.md`, "THE IPA ROW"). The two aria-labels' French is a desk default, his to overrule (brief r5, section 2).
+ */
+describe('lane 112: CONTROLS, « LES COMMANDES », and the IPA row', () => {
+	it('names the surface, its two aria-labels, and the row as ruled, in both languages', () => {
+		const ruled: Record<string, { en: string; fr: string }> = {
+			'drawer.pull':      { en: 'CONTROLS',          fr: 'LES COMMANDES' },
+			'drawer.collapse':  { en: 'Collapse controls', fr: 'Réduire les commandes' },
+			'drawer.expand':    { en: 'Expand controls',   fr: 'Ouvrir les commandes' },
+			'cosmetic.heading': { en: 'IPA',               fr: 'API' },
+		};
+		for (const [key, expected] of Object.entries(ruled)) {
+			expect(t(key, 'en'), key).toBe(expected.en);
+			expect(t(key, 'fr'), key).toBe(expected.fr);
+		}
+	});
+
+	it('removes the dead duplicate of the row\'s old name, and keeps the landmark name without its article', () => {
+		expect(stringKeys()).not.toContain('notation.heading');
+		expect(t('a11y.drawer', 'fr')).toBe('Commandes');
+	});
+});
+
+/**
  * The loupe's French, ruled by Dann 2026-09-14 and 2026-09-16
  * (`docs/sessions/spec-loupe-french_r1_2026-09-14.md`). The expected values
  * are copied from that spec, not read back out of `i18n.ts`, on the same
