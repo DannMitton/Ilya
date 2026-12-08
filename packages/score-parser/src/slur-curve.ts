@@ -38,7 +38,7 @@ export const SLUR_RISE_PER_H = 0.75;
  * over every span, rising fastest where slurs are short and flattening toward
  * `far` for long ones (Gould p. 109, item 2), and never past the cap.
  *
- * JUDGEMENT, all three. They put a 2.6 to 2.7 sp slur at 0.77 to 0.79 sp (brief:
+ * JUDGEMENT, all three. They put a 2.6 to 2.7 sp slur at 0.77 to 0.78 sp (brief:
  * 0.70 to 0.85), a 9.5 sp slur at 1.35 (brief: 1.15 to 1.5, Dann's eye to judge),
  * and the longest slurs near 1.8, under the 2.0 cap. In stave spaces, so the
  * law draws the same proportion at every `lineGap`.
