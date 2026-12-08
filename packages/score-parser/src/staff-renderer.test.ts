@@ -28,6 +28,7 @@ import type { ParsedScore, Pitch, VocalLineEvent } from './types';
 import { prepareSmuflFont } from './smufl-metadata';
 import { estimateCyrillicWidthPx } from './underlay-widths';
 import { paginateScore, sliceScore, sliceWidth } from './page-layout';
+import { slurInkOf } from './slur-path.test-support';
 import {
   accidentalStateAtEndOf,
   BARLINE_ROOM,
@@ -307,6 +308,11 @@ describe('staff renderer: melisma (build 1: detection and alignment)', () => {
    * `1 - t` on the inner edge at one x.
    */
   const arcInk = (src: string, attr: 'tie' | 'slur', id: string) => {
+    // A8: the slur is a cubic since lane 114; its ink is read through the shared reader. The tie keeps its quadratic.
+    if (attr === 'slur') {
+      const d = src.match(new RegExp(`<path d="([^"]*)" fill="#1a1612" data-slur="${id}"`));
+      return d ? slurInkOf(d[1]) : null;
+    }
     const m = src.match(
       new RegExp(
         `<path d="M(-?[\\d.]+) (-?[\\d.]+) Q (-?[\\d.]+) (-?[\\d.]+) (-?[\\d.]+) (-?[\\d.]+)( L -?[\\d.]+ (?:-?[\\d.]+))? Q (-?[\\d.]+) (-?[\\d.]+) (-?[\\d.]+) (-?[\\d.]+) Z" fill="#1a1612" data-${attr}="${id}"`,

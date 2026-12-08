@@ -1,0 +1,240 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A8 fixture: bars 4 to 6 of song 1 of row 114 (the 1967 Mussorgsky collection), cut by the desk from the proofed truth page (truth/p02.musicxml, md5 d953b8d2), notes, notations, and lyrics unchanged; bar 5 holds a slur over a bracketed triplet. Excerpt only, by Dann's ruling of 2026-12-07 21:32 UTC (the song stays held out). -->
+<score-partwise version="4.0">
+<work><work-title>A8 song 1 bars 4 to 6 (truth)</work-title></work>
+<part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list>
+<part id="P1">
+<measure number="4"><attributes><divisions>96</divisions><key><fifths>3</fifths></key><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+<note>
+<rest/>
+<duration>192</duration>
+<voice>1</voice>
+<type>half</type>
+<notations><fermata type="upright"/></notations>
+</note>
+<note>
+<pitch><step>A</step><octave>4</octave></pitch>
+<duration>96</duration>
+<voice>1</voice>
+<type>quarter</type>
+<lyric number="1"><syllabic>single</syllabic><text>Где</text></lyric>
+</note>
+<note>
+<pitch><step>F</step><alter>1</alter><octave>4</octave></pitch>
+<duration>96</duration>
+<voice>1</voice>
+<type>quarter</type>
+<lyric number="1"><syllabic>single</syllabic><text>ты,</text></lyric>
+</note>
+</measure>
+<measure number="5">
+<note>
+<pitch><step>C</step><alter>1</alter><octave>5</octave></pitch>
+<duration>96</duration>
+<voice>1</voice>
+<type>quarter</type>
+<lyric number="1"><syllabic>begin</syllabic><text>звез</text></lyric>
+</note>
+<note>
+<pitch><step>B</step><octave>4</octave></pitch>
+<duration>24</duration>
+<voice>1</voice>
+<type>16th</type>
+<beam number="1">begin</beam>
+<notations><slur type="start" number="1"/></notations>
+<lyric number="1"><syllabic>single</syllabic><text>доч</text></lyric>
+</note>
+<note>
+<pitch><step>C</step><alter>1</alter><octave>5</octave></pitch>
+<duration>24</duration>
+<voice>1</voice>
+<type>16th</type>
+<beam number="1">continue</beam>
+</note>
+<note>
+<pitch><step>B</step><octave>4</octave></pitch>
+<duration>8</duration>
+<voice>1</voice>
+<type>32nd</type>
+<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>
+<beam number="1">continue</beam>
+<notations><tuplet type="start" bracket="yes" show-number="actual"/></notations>
+</note>
+<note>
+<pitch><step>A</step><octave>4</octave></pitch>
+<duration>8</duration>
+<voice>1</voice>
+<type>32nd</type>
+<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>
+<beam number="1">continue</beam>
+</note>
+<note>
+<pitch><step>B</step><octave>4</octave></pitch>
+<duration>8</duration>
+<voice>1</voice>
+<type>32nd</type>
+<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes></time-modification>
+<beam number="1">continue</beam>
+<notations><tuplet type="stop" bracket="yes" show-number="actual"/></notations>
+</note>
+<note>
+<pitch><step>A</step><octave>4</octave></pitch>
+<duration>12</duration>
+<voice>1</voice>
+<type>32nd</type>
+<beam number="1">continue</beam>
+</note>
+<note>
+<pitch><step>B</step><octave>4</octave></pitch>
+<duration>12</duration>
+<voice>1</voice>
+<type>32nd</type>
+<beam number="1">end</beam>
+<notations><slur type="stop" number="1"/></notations>
+</note>
+<note>
+<pitch><step>C</step><alter>1</alter><octave>5</octave></pitch>
+<duration>48</duration>
+<voice>1</voice>
+<type>eighth</type>
+<lyric number="1"><syllabic>single</syllabic><text>ка?</text></lyric>
+</note>
+<note>
+<pitch><step>F</step><alter>1</alter><octave>4</octave></pitch>
+<duration>48</duration>
+<voice>1</voice>
+<type>eighth</type>
+<lyric number="1"><syllabic>single</syllabic><text>Ах,</text></lyric>
+</note>
+<note>
+<pitch><step>B</step><octave>4</octave></pitch>
+<duration>24</duration>
+<voice>1</voice>
+<type>16th</type>
+<beam number="1">begin</beam>
+<notations><slur type="start" number="1"/></notations>
+<lyric number="1"><syllabic>single</syllabic><text>где</text></lyric>
+</note>
+<note>
+<pitch><step>C</step><alter>1</alter><octave>5</octave></pitch>
+<duration>24</duration>
+<voice>1</voice>
+<type>16th</type>
+<beam number="1">end</beam>
+<notations><slur type="stop" number="1"/></notations>
+</note>
+<note>
+<pitch><step>D</step><octave>5</octave></pitch>
+<duration>24</duration>
+<voice>1</voice>
+<type>16th</type>
+<beam number="1">begin</beam>
+<notations><slur type="start" number="1"/></notations>
+<lyric number="1"><syllabic>single</syllabic><text>ты,</text></lyric>
+</note>
+<note>
+<pitch><step>A</step><octave>4</octave></pitch>
+<duration>24</duration>
+<voice>1</voice>
+<type>16th</type>
+<beam number="1">end</beam>
+<notations><slur type="stop" number="1"/></notations>
+</note>
+</measure>
+<measure number="6">
+<note>
+<pitch><step>F</step><alter>1</alter><octave>5</octave></pitch>
+<duration>48</duration>
+<voice>1</voice>
+<type>eighth</type>
+<beam number="1">begin</beam>
+<notations><slur type="start" number="1"/></notations>
+<lyric number="1"><syllabic>begin</syllabic><text>яс</text></lyric>
+</note>
+<note>
+<pitch><step>E</step><octave>5</octave></pitch>
+<duration>24</duration>
+<voice>1</voice>
+<type>16th</type>
+<beam number="1">continue</beam>
+</note>
+<note>
+<pitch><step>F</step><alter>1</alter><octave>5</octave></pitch>
+<duration>12</duration>
+<voice>1</voice>
+<type>32nd</type>
+<beam number="1">continue</beam>
+</note>
+<note>
+<pitch><step>E</step><octave>5</octave></pitch>
+<duration>12</duration>
+<voice>1</voice>
+<type>32nd</type>
+<beam number="1">end</beam>
+<notations><slur type="stop" number="1"/></notations>
+</note>
+<note>
+<pitch><step>D</step><octave>5</octave></pitch>
+<duration>48</duration>
+<voice>1</voice>
+<type>eighth</type>
+<notations><slur type="start" number="1"/></notations>
+<lyric number="1"><syllabic>begin</syllabic><text>на</text></lyric>
+</note>
+<note>
+<grace/>
+<pitch><step>C</step><alter>1</alter><octave>5</octave></pitch>
+<voice>1</voice>
+<type>16th</type>
+</note>
+<note>
+<grace/>
+<pitch><step>D</step><octave>5</octave></pitch>
+<voice>1</voice>
+<type>16th</type>
+</note>
+<note>
+<pitch><step>C</step><alter>1</alter><octave>5</octave></pitch>
+<duration>24</duration>
+<voice>1</voice>
+<type>16th</type>
+<beam number="1">begin</beam>
+</note>
+<note>
+<pitch><step>B</step><octave>4</octave></pitch>
+<duration>24</duration>
+<voice>1</voice>
+<type>16th</type>
+<beam number="1">end</beam>
+<notations><slur type="stop" number="1"/></notations>
+</note>
+<note>
+<pitch><step>C</step><alter>1</alter><octave>5</octave></pitch>
+<duration>48</duration>
+<voice>1</voice>
+<type>eighth</type>
+<lyric number="1"><syllabic>single</syllabic><text>я?</text></lyric>
+</note>
+<note>
+<rest/>
+<duration>48</duration>
+<voice>1</voice>
+<type>eighth</type>
+</note>
+<note>
+<pitch><step>C</step><alter>1</alter><octave>5</octave></pitch>
+<duration>72</duration>
+<voice>1</voice>
+<type>eighth</type><dot/>
+<lyric number="1"><syllabic>single</syllabic><text>Иль</text></lyric>
+</note>
+<note>
+<pitch><step>D</step><octave>5</octave></pitch>
+<duration>24</duration>
+<voice>1</voice>
+<type>16th</type>
+<lyric number="1"><syllabic>begin</syllabic><text>зат</text></lyric>
+</note>
+</measure>
+</part>
+</score-partwise>

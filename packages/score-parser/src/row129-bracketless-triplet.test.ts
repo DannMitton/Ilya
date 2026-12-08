@@ -11,6 +11,7 @@ import { analyzeScore } from './overlay-engine';
 import { prepareSmuflFont } from './smufl-metadata';
 import { renderAnalyzedStaff } from './staff-renderer';
 import { numeralBox } from './tuplet-bracket';
+import { slurPaths, slurYAt } from './slur-path.test-support';
 
 const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
 const readJson = (p: string): unknown => JSON.parse(readFileSync(new URL(p, fonts), 'utf8'));
@@ -89,12 +90,9 @@ describe('row 129: a beamed triplet has no bracket', () => {
 });
 
 describe('row 129: the slur has only the numeral to clear', () => {
-	const arcs = (svg: string) =>
-		[...svg.matchAll(/<path d="M([\d.-]+) ([\d.-]+) Q ([\d.-]+) ([\d.-]+) ([\d.-]+) ([\d.-]+)[^"]*" fill="#1a1612" data-slur-printed/g)].map((m) => ({ x1: +m[1], y1: +m[2], cx: +m[3], cy: +m[4], x2: +m[5], y2: +m[6] }));
-	const yAt = (a: ReturnType<typeof arcs>[number], x: number): number => {
-		const t = (x - a.x1) / (a.x2 - a.x1);
-		return (1 - t) ** 2 * a.y1 + 2 * t * (1 - t) * a.cy + t * t * a.y2;
-	};
+	// A8: the slur is a cubic; its height at x comes from `slurCurve`, through the shared reader.
+	const arcs = (svg: string) => slurPaths(svg);
+	const yAt = slurYAt;
 	const slurOver = (slur: string | undefined, end: string | undefined) =>
 		doc(
 			note('G', 4, 'eighth', 8, T3, slur ? `<slur type="start" number="1"/>` : '') +

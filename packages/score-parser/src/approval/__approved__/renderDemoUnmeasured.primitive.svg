@@ -120,7 +120,7 @@
 <rect x="1188.2" y="93" width="10" height="6" rx="1.5" fill="#3a352f"/>
 </g>
 <path d="M1100.4 118 Q 1113.2 128.8 1126 118 Q 1113.2 124 1100.4 118 Z" fill="#1a1612" data-tie="n19"/>
-<path d="M1053.2 58.91 Q 1093.2 44.91 1133.2 58.91 Q 1093.2 49.71 1053.2 58.91 Z" fill="#1a1612" data-slur="n18"/>
+<path d="M1053.2 58.91 C 1077.2 40.24 1109.2 40.24 1133.2 58.91 C 1109.2 43.44 1077.2 43.44 1053.2 58.91 Z" fill="#1a1612" data-slur="n18"/>
 <text x="117.2" y="172" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">Ты</text>
 <text data-ipa-of="n1" x="117.2" y="152" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'Lato IPA', sans-serif">tɨ</text>
 <text x="177.2" y="172" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">по</text>

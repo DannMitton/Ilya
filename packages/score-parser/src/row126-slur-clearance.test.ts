@@ -5,9 +5,10 @@
  * notations; hand-typed). Bar 10's first slur is beamed, both stems up; its second
  * crosses a triplet bracket. Bar 9's slur is wholly inside a triplet.
  *
- * Every test reads the slur's own path out of the SVG, `M x1 y1 Q cx cy x2 y2`,
- * the outer edge of the closed outline (`arc-outline.ts`), because a test cannot
- * call `planPrintedSlurs` with the renderer's context. Stave: the shipping 5.5 px,
+ * Every test reads the slur's own path out of the SVG, the outer edge of the
+ * closed outline (`arc-outline.ts`), through `slur-path.test-support.ts`, which
+ * asks `slurCurve` for the height at any x (A8: the curve is a cubic since lane
+ * 114), because a test cannot call `planPrintedSlurs` with the renderer's context. Stave: the shipping 5.5 px,
  * where the clearances are in their real proportions; (d) also runs at 12.
  */
 import { describe, expect, it } from 'vitest';
@@ -18,6 +19,7 @@ import { analyzeScore } from './overlay-engine';
 import { prepareSmuflFont } from './smufl-metadata';
 import { renderAnalyzedStaff } from './staff-renderer';
 import { numeralBox } from './tuplet-bracket';
+import { slurPaths, slurSamples, type SlurPath } from './slur-path.test-support';
 
 const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
 const readJson = (p: string): unknown => JSON.parse(readFileSync(new URL(p, fonts), 'utf8'));
@@ -31,16 +33,8 @@ async function render(xml: string, lineGap = 5.5): Promise<string> {
 }
 const FIXTURE = readFileSync(new URL('./fixtures/row126-song1-bars-9-10.musicxml', import.meta.url), 'utf8');
 
-interface Arc { x1: number; y1: number; cx: number; cy: number; x2: number; y2: number }
-const arcs = (svg: string): Arc[] =>
-	[...svg.matchAll(/<path d="M([\d.-]+) ([\d.-]+) Q ([\d.-]+) ([\d.-]+) ([\d.-]+) ([\d.-]+)[^"]*" fill="#1a1612" data-slur-printed/g)].map((m) => ({ x1: +m[1], y1: +m[2], cx: +m[3], cy: +m[4], x2: +m[5], y2: +m[6] }));
-/** The outer edge of the arc at x, from the quadratic (x is linear in t: the control stands at the middle). */
-const yAt = (a: Arc, x: number): number => {
-	const t = (x - a.x1) / (a.x2 - a.x1);
-	return (1 - t) ** 2 * a.y1 + 2 * t * (1 - t) * a.cy + t * t * a.y2;
-};
-const samples = (a: Arc, from = a.x1, to = a.x2, n = 50): Array<{ x: number; y: number }> =>
-	Array.from({ length: n + 1 }, (_, i) => ({ x: from + ((to - from) * i) / n, y: yAt(a, from + ((to - from) * i) / n) }));
+const arcs = (svg: string): SlurPath[] => slurPaths(svg);
+const samples = slurSamples;
 
 /** The primary beam's line, y at x, from its `data-beam-level="1"` segments. */
 const beams = (svg: string) => [...svg.matchAll(/<line x1="([\d.-]+)" y1="([\d.-]+)" x2="([\d.-]+)" y2="([\d.-]+)" stroke="#1a1612" stroke-width="([\d.]+)" data-beam-level="1"/g)].map((m) => ({ x1: +m[1], y1: +m[2], x2: +m[3], y2: +m[4], w: +m[5] }));
@@ -110,8 +104,10 @@ describe('row 126: a slur wholly inside a triplet goes under the bracket, and th
 	});
 });
 
-describe('row 126: what does not change', () => {
-	// The paths below are what the code before this row drew (`f93b9e5`), same inputs.
+describe('row 126: a slur over beamed down-stems, or over unbeamed up-stems, is pinned (re-taken by A8)', () => {
+	// The paths below were what the code before row 126 drew (`f93b9e5`), same inputs, and row 126 left them alone. A8 (lane 114,
+	// `docs/sessions/report-cloud-lane-114-a8-slur-shape_r1_2026-12-08.md`) re-took them once: the ends are where they were,
+	// and the curve is A8's cubic at A8's law. The old quadratic paths are in that report.
 	const note = (step: string, oct: number, type: string, slur?: string) =>
 		`<note><pitch><step>${step}</step><octave>${oct}</octave></pitch><duration>${type === 'eighth' ? 12 : 24}</duration><type>${type}</type>${slur ? `<notations><slur type="${slur}" number="1"/></notations>` : ''}</note>`;
 	const doc = (notes: string[]) =>
@@ -119,12 +115,12 @@ describe('row 126: what does not change', () => {
 	const beamedDown = doc([note('C', 5, 'eighth', 'start'), note('D', 5, 'eighth', 'stop'), note('E', 5, 'quarter'), note('E', 5, 'quarter'), note('E', 5, 'quarter')]);
 	const unbeamedUp = doc([note('E', 4, 'quarter', 'start'), note('F', 4, 'quarter', 'stop'), note('E', 4, 'quarter'), note('E', 4, 'quarter')]);
 	const BEFORE: Record<string, string> = {
-		'beamedDown@5.5': 'M49.26 53.25 Q 69.26 39.88 89.26 50.5 L 89.26 50.78 Q 69.26 42.35 49.26 53.53 Z',
-		'beamedDown@12': 'M107.47 45.27 Q 127.47 30.27 147.47 39.27 L 147.47 39.87 Q 127.47 35.67 107.47 45.87 Z',
-		'unbeamedUp@5.5': 'M49.26 67 Q 79.26 52.63 109.26 64.25 L 109.26 64.53 Q 79.26 55.1 49.26 67.28 Z',
-		'unbeamedUp@12': 'M107.47 75.27 Q 137.47 59.27 167.47 69.27 L 167.47 69.87 Q 137.47 64.67 107.47 75.87 Z',
+		'beamedDown@5.5': 'M49.26 53.25 C 61.26 43.54 77.26 42.44 89.26 50.5 L 89.26 50.78 C 77.26 44.19 61.26 45.29 49.26 53.53 Z',
+		'beamedDown@12': 'M107.47 45.27 C 119.47 29.74 135.47 27.34 147.47 39.27 L 147.47 39.87 C 135.47 31.14 119.47 33.54 107.47 45.87 Z',
+		'unbeamedUp@5.5': 'M49.26 67 C 67.26 55.78 91.26 54.68 109.26 64.25 L 109.26 64.53 C 91.26 56.42 67.26 57.52 49.26 67.28 Z',
+		'unbeamedUp@12': 'M107.47 75.27 C 125.47 57.02 149.47 54.62 167.47 69.27 L 167.47 69.87 C 149.47 58.42 125.47 60.82 107.47 75.87 Z',
 	};
-	it.each(Object.keys(BEFORE))('d. %s: a slur over beamed down-stems, or over unbeamed up-stems, is the path it was', async (key) => {
+	it.each(Object.keys(BEFORE))('d. %s: a slur over beamed down-stems, or over unbeamed up-stems, is the path A8 draws', async (key) => {
 		const [name, lg] = key.split('@');
 		const svg = await render(name === 'beamedDown' ? beamedDown : unbeamedUp, Number(lg));
 		expect(svg.match(/<path d="([^"]*)" fill="#1a1612" data-slur-printed/)![1]).toBe(BEFORE[key]);

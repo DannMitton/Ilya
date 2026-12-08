@@ -184,8 +184,10 @@ describe('a song with no key change renders as it did before this lane', () => {
 	// md5 of every system of each file, sliced three bars at a time, at natural width and justified, plus
 	// `sliceWidth` of each slice, taken on `b1234cf4` (the cut) with the same script and then on this tree.
 	const BASELINE: Record<string, string> = {
-		'./fixtures/n188-markings.musicxml': 'b7369110ea82f72129a694d360f096a0',
-		'./fixtures/row126-song1-bars-9-10.musicxml': 'eed12f3f9c6c60c2a1efb504d7143015',
+		// A8 (lane 114): both draw printed slurs, re-taken with the cubic and its law; were b7369110 and eed12f3f.
+		// n188 re-taken again for the peak that follows the line (its bar 3 slur skews right); was 1f640f7c.
+		'./fixtures/n188-markings.musicxml': '1a0b909ed5c10040c51f13de0b860761',
+		'./fixtures/row126-song1-bars-9-10.musicxml': 'a4bb06ba02033eb5568936abbb23934b',
 		'../../../apps/web/src/lib/omr/fixtures/tch-1.musicxml': '3e523ca9bb240e13b9f3feb5682a793c',
 		// A7 (lane 111): tch-2 and sun3-2 each draw one courtesy, now one glyph rather than three; were 09fa6380 and f416ffd7.
 		// `printed-accidentals.test.ts` holds sun3-2's glyph sequence, the same as on the cut but for that one glyph.

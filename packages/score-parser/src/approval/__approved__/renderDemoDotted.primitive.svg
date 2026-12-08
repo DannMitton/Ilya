@@ -149,7 +149,7 @@
 <rect x="1239.6" y="93" width="10" height="6" rx="1.5" fill="#3a352f"/>
 </g>
 <path d="M1151.8 118 Q 1164.6 128.8 1177.4 118 Q 1164.6 124 1151.8 118 Z" fill="#1a1612" data-tie="n19"/>
-<path d="M1104.6 46.91 Q 1144.6 32.91 1184.6 46.91 Q 1144.6 37.71 1104.6 46.91 Z" fill="#1a1612" data-slur="n18"/>
+<path d="M1104.6 46.91 C 1128.6 28.24 1160.6 28.24 1184.6 46.91 C 1160.6 31.44 1128.6 31.44 1104.6 46.91 Z" fill="#1a1612" data-slur="n18"/>
 <text x="117.2" y="204" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">Ты</text>
 <text data-ipa-of="n1" x="117.2" y="184" text-anchor="middle" font-size="12" fill="#6a655f" font-family="'Lato IPA', sans-serif">tɨ</text>
 <text x="207.2" y="204" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">по</text>
