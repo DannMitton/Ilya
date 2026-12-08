@@ -36,3 +36,16 @@ A grep of `apps/`, `packages/`, `docs/house-style/`, and `PRODUCT.md`, in both l
 | ratchets | `954 source files checked. ratchets: OK.` | `955 source files checked. ratchets: OK.` |
 
 Gate 4 is up 23: the 22 of r1 and the new `voiceIntake.topics.stem` row. Playwright: `voice-stations` and `voice-pane` (chromium) 33 passed; phone `voice-stations` and `insights-links` 11 passed.
+
+## Addendum, 2026-12-08 02:4x UTC: merged `Shane` `36ef037e` (lane 112)
+
+One conflict, the total at `i18n.ts:19` (1,378 here, 1,376 on `Shane`). Set to the merged tree's real count, **1,377**; the `calib.` line (133) merged without conflict. The i18n parity and index tests pass (23 of 23 with the strings test).
+
+| Gate | Lane after the merge |
+|---|---|
+| 3, check | `svelte-check found 0 errors and 12 warnings in 5 files` |
+| 4, web | `Test Files 390 passed (390)`, `Tests 7326 passed \| 5 skipped (7331)` |
+| 5, score-parser | `Test Files 47 passed (47)`, `Tests 924 passed \| 5 skipped (929)` |
+| ratchets | `955 source files checked.` ... `ratchets: OK.` |
+
+The base `36ef037e` was not measured separately in this round. Playwright: chromium `voice-stations` and `voice-pane` 33 passed; phone `voice-stations` and `insights-links` 11 passed. `e2e-phone/voice-stations.test.ts:62` ("Add your range" lands on the Range pickers, Drawer lowered and raised), `--repeat-each=10`: 20 of 20 passed, no flake seen. That this lane's shorter Describe station (r1, item 2) is why it held is INFERENCE, not measured.
