@@ -203,6 +203,46 @@ describe('on a scan, what is hers is recorded per kind', () => {
 	});
 });
 
+describe('lane 118: her mark beside a printed one', () => {
+	/** Each drawn mark of a kind, with its baseline y and whether it is the glyph drawn above its head. */
+	const drawn = (svg: string, kind: string): Array<{ y: number; above: boolean }> =>
+		[...svg.matchAll(new RegExp(`<text data-marking="${kind}" x="[^"]*" y="([^"]*)"[^>]*>([^<]*)</text>`, 'g'))].map((m) => ({
+			y: Number(m[1]),
+			above: [maestro.glyph('articStaccatoAbove').char, maestro.glyph('articAccentAbove').char, maestro.glyph('articTenutoAbove').char].includes(m[2]),
+		}));
+
+	it('her staccato added to a printed accent draws one glyph of each kind, the dot nearer the head', async () => {
+		for (const [step, octave] of [['D', 5], ['A', 4], ['F', 4]] as const) {
+			const score = await parse(song([N('C'), N(step, octave, '<articulations><accent/></articulations>'), N('E'), N('F')]));
+			const s = station(score);
+			s.take(idAt(score, 1));
+			s.verbs.handleMark('staccato');
+			expect(s.layer.line[1].articulations).toEqual(['accent', 'staccato']);
+			const svg = s.svg();
+			const [dot] = drawn(svg, 'staccato');
+			const [accent] = drawn(svg, 'accent');
+			expect(drawn(svg, 'staccato')).toHaveLength(1);
+			expect(drawn(svg, 'accent')).toHaveLength(1);
+			expect(dot.above).toBe(accent.above);
+			// above the head the dot is the lower of the two; below it, the higher
+			if (dot.above) expect(dot.y).toBeGreaterThan(accent.y);
+			else expect(dot.y).toBeLessThan(accent.y);
+		}
+	});
+
+	it('her staccato beside a printed detached-legato draws one dot, not two', async () => {
+		const score = await parse(song([N('C'), N('D', 5, '<articulations><detached-legato/></articulations>'), N('E'), N('F')]));
+		const s = station(score);
+		expect(s.count('detached-legato')).toBe(2);
+		s.take(idAt(score, 1));
+		s.verbs.handleMark('staccato');
+		expect(s.count('staccato')).toBe(1);
+		expect(s.count('detached-legato')).toBe(1);
+		const all = s.svg().match(/<text data-marking="(?:staccato|detached-legato)"[^>]*>([^<]*)<\/text>/g)!;
+		expect(all.filter((t) => t.endsWith(`>${maestro.glyph('articStaccatoAbove').char}</text>`) || t.endsWith(`>${maestro.glyph('articStaccatoBelow').char}</text>`))).toHaveLength(1);
+	});
+});
+
 describe('a mark pressed twice leaves nothing behind', () => {
 	for (const origin of [undefined, SCAN]) {
 		it(`leaves the map deep-equal and Restore unavailable, every mark, on ${origin ? 'a scan' : 'a MusicXML score'}`, async () => {
