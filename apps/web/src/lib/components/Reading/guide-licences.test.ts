@@ -3,6 +3,7 @@
  * site (RATIFIED by Dann 2026-11-11 23:38). Each sentence is read from the rendered GUIDE, so what a singer reads is what is pinned.
  */
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import GuideContent from './GuideContent.svelte';
 
@@ -40,5 +41,55 @@ describe('GUIDE, Licences: the Texts paragraph names the poem sources', () => {
 		const frParagraph = raw.slice(raw.indexOf('<strong>Textes.</strong>'), raw.indexOf('Les textes d’essai proviennent du'));
 		expect(frParagraph).not.toContain('&nbsp;'); // a literal U+00A0, not an entity
 		expect(frParagraph).toContain('texte\u00a0: Wikisource');
+	});
+});
+
+/* The licence notice (RATIFIED by Dann 2026-12-07 22:06 EN, 22:08 FR; brief-code-licence-notice-in-the-guide_r2, lane 116). The AGPL's Appropriate Legal
+   Notices: the copyright, permission to share, the no-warranty statement, and how to view the licence and the source. Pinned whole, character for character,
+   and followed directly by the paragraph's kept sentence. "version 3" takes a literal U+00A0 in both languages, never an entity. */
+describe('GUIDE, Licences: the licence notice', () => {
+	const NB = ' ';
+	const GNU = 'https://www.gnu.org/licenses/agpl-3.0.html';
+	const SRC = 'https://github.com/DannMitton/Ilya/tree/Shane';
+	const EN = `<em>Ilya</em> is free and open source, © 2026 Dann Mitton. You may share and change it under the GNU Affero General Public License, version${NB}3 (<a href="${GNU}" target="_blank" rel="noopener">full text</a>, <a href="${SRC}" target="_blank" rel="noopener">source code</a>). It comes with no warranty. The name <em>Ilya</em> and its icon are not licensed under it.`;
+	const FR = `<em>Ilya</em> est gratuit et à code ouvert, © 2026 Dann Mitton. Vous pouvez le partager et le modifier selon les termes de la licence publique générale GNU Affero, version${NB}3 (<a href="${GNU}" target="_blank" rel="noopener">texte intégral</a>, <a href="${SRC}" target="_blank" rel="noopener">code source</a>). Il est fourni sans aucune garantie. Le nom <em>Ilya</em> et son icône ne sont pas visés par cette licence.`;
+	const plain = (s: string) => s.replace(/<[^>]+>/g, '');
+	const raw = () => readFileSync(new URL('./GuideContent.svelte', import.meta.url), 'utf8');
+	const count = (hay: string, needle: string) => hay.split(needle).length - 1;
+
+	it('English reads the whole notice, then "It stands on the generosity"', () => {
+		expect(text('en')).toContain(`${plain(EN)} It stands on the generosity`);
+	});
+	it('French reads the whole notice, then « Il repose sur la générosité »', () => {
+		expect(text('fr')).toContain(`${plain(FR)} Il repose sur la générosité`);
+	});
+	it('the source carries each notice exactly once, markup and all, at the head of its paragraph', () => {
+		const src = raw();
+		expect(count(src, `<p>${EN} It stands on the generosity`)).toBe(1);
+		expect(count(src, `<p>${FR} Il repose sur la générosité`)).toBe(1);
+	});
+	it('the old clause has left both languages', () => {
+		const src = raw();
+		for (const s of [src, text('en'), text('fr')]) {
+			expect(s).not.toContain('and released under the GNU Affero');
+			expect(s).not.toContain('et publié selon les termes');
+		}
+	});
+	it('"version 3" takes a literal no-break space, and the paragraph uses no &nbsp;', () => {
+		const src = raw();
+		for (const head of ['<p><em>Ilya</em> is free and open source', '<p><em>Ilya</em> est gratuit et à code ouvert']) {
+			const start = src.indexOf(head);
+			const paragraph = src.slice(start, src.indexOf('</p>', start));
+			expect(paragraph).toContain(`version${NB}3 (<a href=`);
+			expect(paragraph).not.toContain('&nbsp;');
+			expect(paragraph).not.toContain('\\u00a0');
+		}
+	});
+	it('both links carry the exact addresses, in both languages', () => {
+		for (const lang of ['en', 'fr'] as const) {
+			const body = render(GuideContent, { props: { language: lang } }).body;
+			expect(body).toContain(`<a href="${GNU}" target="_blank" rel="noopener">${lang === 'en' ? 'full text' : 'texte intégral'}</a>`);
+			expect(body).toContain(`<a href="${SRC}" target="_blank" rel="noopener">${lang === 'en' ? 'source code' : 'code source'}</a>`);
+		}
 	});
 });
