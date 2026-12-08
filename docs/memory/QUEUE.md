@@ -562,3 +562,5 @@ Found by the rulings audit, 2026-09-30 (`../sessions/audit-rulings_r1_2026-09-30
 Settled 23:21 UTC: the coordinator confirms `claude/project-thread-*` branches are the platform's automatic branch for each cloud thread, one per lane (eight on origin now), not a lane breaking protocol. Harmless; Dann may delete them when he likes.
 
 **UPDATE 2026-12-07 23:41 UTC (Opus desk): lane 111 e2e on `2798aa9e`: 379 passed, 3 failed, 0 flaky, 2 skipped; each failure also fails on `Shane` `2c1fd864` (insights-key-lines :780, insights-page :224, repertoire-recedes :13). READY TO SHIP.** Step 1 put to Dann: commit the desk files. Then the merge of `origin/cloud-lane-111` and the ship.
+
+**UPDATE 2026-12-07 23:58 UTC (Opus desk): lane 111 merged on the Mac as `c7a93cc9` (on the desk commit `b5ebe14b`); N.278.** Gate 4 7,281 to 7,291 passed, 1 skipped; gate 5 916 to 924 passed, 5 skipped; both measured on the merged tree, both moved in `~/Downloads/ilya-ship.sh` with Dann's yes (23:58 UTC); backup `ilya-ship.sh.bak-7281-2026-12-07`. The desk's gate 4 estimate (7,292) was one high. Gates 1 to 3 and 6 to 8 OK.
