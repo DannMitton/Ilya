@@ -21,13 +21,11 @@
  ],
  "mreader": [
   "Music reader",
-  "reads the notes",
-  "optical music recognition"
+  "reads the notes"
  ],
  "treader": [
   "Text reader",
-  "reads the words",
-  "optical character recognition"
+  "reads the words"
  ],
  "transcribe": [
   "Transcription",

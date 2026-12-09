@@ -24,13 +24,11 @@
  ],
  "treader": [
   "Lecteur de texte",
-  "lit les mots",
-  "reconnaissance optique de caractères"
+  "lit les mots"
  ],
  "mreader": [
   "Lecteur de musique",
-  "lit les notes",
-  "reconnaissance optique de la musique"
+  "lit les notes"
  ],
  "treader_badge": [
   "ROC"
