@@ -65,7 +65,7 @@ From `acousticEvents` itself; declared type, placeholder fR1, nothing typed, key
 
 ## Pictures
 
-`pics/`: Tchaikovsky 38/3 in the §13 keys, soprano, mezzo, tenor, and bass, English and French, desktop, one picture per page. The scores were transposed for the pictures by a script (accidentals left to the app); not a fixture.
+Project files, `lane-120/pics-step1/` (not in the repo): Tchaikovsky 38/3 in the §13 keys, soprano, mezzo, tenor, and bass, English and French, desktop, one picture per page. The scores were transposed for the pictures by a script (accidentals left to the app); not a fixture.
 
 ## Every DRAFT and DESK DEFAULT string
 
