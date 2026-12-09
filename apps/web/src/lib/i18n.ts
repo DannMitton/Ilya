@@ -2049,12 +2049,13 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.r2.teacherA.many':   { en: 'Discuss these approaches with your voice teacher.', fr: 'Discutez de ces approches lors de vos cours de chant.' },
 	'insights.r2.teacherC':        { en: 'Review these sources with your voice teacher, who can weigh in on which of them actually apply to your voice.', fr: 'Passez ces sources en revue avec votre professeure ou professeur de chant, qui pourra donner son avis sur celles qui s’appliquent effectivement à votre voix.' },
 	'insights.r2.unlikely.shareHeld': { en: 'In this key, {n} percent of the singing lies above your primo passaggio, {primo}, and bar {bar} holds {a} {pitch} {vowel} for about {s} seconds, above your secondo passaggio, {secondo}.', fr: 'Dans cette tonalité, {n} % du chant se situe au-dessus de votre *primo passaggio*, {primo}, et la mesure {bar} prolonge un {vowel} sur {pitch} pendant environ {s} secondes, au-dessus de votre *secondo passaggio*, {secondo}.' },
-	'insights.r2.unlikely.together': { en: 'Together, these make the song unlikely to sit comfortably in your voice as written.', fr: 'Ensemble, ces éléments font que la pièce, telle qu’écrite, a peu de chances de reposer avec aisance dans votre voix.' },
+	// insights.r2.unlikely.together and .alone: English and French RULED by Dann 2026-12-08 22:15 Toronto (project thread), his redraft.
+	'insights.r2.unlikely.together': { en: 'These features make this song an unlikely fit for your voice as written.', fr: 'Ces éléments font que cette pièce, telle qu’écrite, a peu de chances de convenir à votre voix.' },
 	// The "unlikely" paragraph when only one reason, or a note out of range, exists: the next five, French RATIFIED by Dann 2026-10-12 11:48 (`docs/sessions/draft-french-owed_r1_2026-10-12.md`, section A); primo and secondo passaggio in full, 11:49 (`PRODUCT.md`).
 	'insights.r2.unlikely.share':  { en: 'In this key, {n} percent of the singing lies above your primo passaggio, {primo}.', fr: 'Dans cette tonalité, {n} % du chant se situe au-dessus de votre *primo passaggio*, {primo}.' },
 	'insights.r2.unlikely.held':   { en: 'In this key, bar {bar} holds {a} {pitch} {vowel} for about {s} seconds, above your secondo passaggio, {secondo}.', fr: 'Dans cette tonalité, la mesure {bar} prolonge un {vowel} sur {pitch} pendant environ {s} secondes, au-dessus de votre *secondo passaggio*, {secondo}.' },
 	'insights.r2.unlikely.range':  { en: 'Bar {bar} reaches {a} {pitch}, outside the range you typed, {low} to {high}.', fr: 'La mesure {bar} atteint {pitch}, hors de votre ambitus, {low} à {high}, tel que vous l’avez indiqué.' },
-	'insights.r2.unlikely.alone':  { en: 'This makes the song unlikely to sit comfortably in your voice as written.', fr: 'Cet élément fait que la pièce, telle qu’écrite, a peu de chances de reposer avec aisance dans votre voix.' },
+	'insights.r2.unlikely.alone':  { en: 'This feature makes this song an unlikely fit for your voice as written.', fr: 'Cet élément fait que cette pièce, telle qu’écrite, a peu de chances de convenir à votre voix.' },
 	// RETIRED by N.182 (row 71, 2026-11-01), with their pins, `CONTRACT.md` section 1 item 11a: `insights.r2.noBetterKey`, `.better.tone`, `.better.interval`, `.inKey`, `.inKeyShare`, `.compare`. Each named one key as the better one; the search's words are `insights.key.*`.
 	// Rows 3 and 4.
 	'insights.r2.reason.range':    { en: 'Range',                         fr: 'Ambitus' },
@@ -2420,7 +2421,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'key.band.try': { en: 'Try another key', fr: 'Essayer une autre tonalit\u00e9' },
 	'key.band.transposed': { en: 'Key: {key}, transposed', fr: 'Tonalit\u00e9\u00a0: {key}, apr\u00e8s transposition' },
 	'key.band.backToPrinted': { en: 'As printed', fr: 'Tonalit\u00e9 imprim\u00e9e' },
-	'key.ruler.readoutPick': { en: '{interval} \u00b7 {key} \u00b7 Ilya\u2019s recommendation', fr: '{interval} \u00b7 {key} \u00b7 recommandation d\u2019Ilya' },
+	// key.ruler.readoutPick and key.dock.pick: Dann 2026-12-08 22:18 Toronto rejected "Ilya's recommendation" and "Ilya's pick": the key name alone. Ilya still finds the key with fewer challenges, without saying so.
+	'key.ruler.readoutPick': { en: '{interval} \u00b7 {key}', fr: '{interval} \u00b7 {key}' },
 	'key.ruler.readout': { en: '{interval} \u00b7 {key}', fr: '{interval} \u00b7 {key}' },
 	'key.page.header': { en: 'Transposed {interval} from {key}, at the singer\u2019s choice.', fr: 'Transposition {interval} \u00e0 partir de {key}, au choix de l\u2019interpr\u00e8te.' },
 	// The readout's interval, a standalone phrase (brief §6): in French the
@@ -2444,7 +2446,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'key.ruler.doubleSharpOne': { en: 'Carries 1 double sharp', fr: 'Comporte 1 double di\u00e8se' },
 	'key.ruler.doubleSharpMany': { en: 'Carries {n} double sharps', fr: 'Comporte {n} doubles di\u00e8ses' },
 	'key.dock.asPrinted': { en: 'As printed \u00b7 {tonic}', fr: 'Tonalit\u00e9 imprim\u00e9e \u00b7 {tonic}' },
-	'key.dock.pick': { en: 'Ilya\u2019s pick \u00b7 {tonic}', fr: 'Choix d\u2019Ilya \u00b7 {tonic}' },
+	'key.dock.pick': { en: '{tonic}', fr: '{tonic}' },
 	// N.94, the ribbon as a semitone slider (brief-code-n94-ribbon-slider_r3_2026-11-26).
 	// `orig` is RULED by Dann 2026-11-26 13:36, the same in both languages, and is a
 	// deliberate second term for the printed key beside `key.band.backToPrinted`: do not

@@ -49,10 +49,10 @@ describe('the Transposition ruler, named', () => {
 		expect(stopLabel(C_FLAT_MAJOR, D_MAJOR, 'fr')).toBe('do♭');
 	});
 
-	it('reads out the interval and the key, and the recommendation on its stop only', () => {
-		expect(readout(B_MAJOR, D_MAJOR, B_MAJOR, 'en')).toBe('Down a minor third · B major · Ilya’s recommendation');
+	it('reads out the interval and the key, and no recommendation on any stop (Dann 2026-12-08 22:18)', () => {
+		expect(readout(B_MAJOR, D_MAJOR, B_MAJOR, 'en')).toBe('Down a minor third · B major');
 		expect(readout(C_FLAT_MAJOR, D_MAJOR, B_MAJOR, 'en')).toBe('Down a minor third · C flat major');
-		expect(readout(B_MAJOR, D_MAJOR, B_MAJOR, 'fr')).toBe('Une tierce mineure plus bas · si majeur · recommandation d’Ilya');
+		expect(readout(B_MAJOR, D_MAJOR, B_MAJOR, 'fr')).toBe('Une tierce mineure plus bas · si majeur');
 		expect(readout({ semitones: 5, fifths: 1 }, D_MAJOR, null, 'fr')).toBe('Une quarte juste plus haut · sol majeur');
 		expect(readout({ semitones: 0, fifths: 2 }, D_MAJOR, B_MAJOR, 'en')).toBe('D major');
 	});
