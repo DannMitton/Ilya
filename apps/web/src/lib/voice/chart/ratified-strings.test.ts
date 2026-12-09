@@ -164,7 +164,7 @@ describe('the ratified calibration and sheet strings', () => {
 	});
 });
 
-describe('the DRAFT block (lane 106): English ruled, French drafted', () => {
+describe('the DRAFT block (lane 106): both languages ruled', () => {
 	it('pins all ten, in both languages', () => {
 		expect(DRAFT).toHaveLength(10);
 		for (const [key, en, fr] of DRAFT) {
@@ -234,16 +234,16 @@ describe('the zone note (lane 107): English ratified, French drafted', () => {
 });
 
 /**
- * THE MICROPHONE LINE (lane 117; brief `brief-code-microphone-step_r2_2026-12-08.md` step 2). The English is the desk's DEFAULT, not yet ruled by Dann; the
- * French is the desk's DRAFT, NOT RULED. Pinned in a block of its own, as the zone note is, because it is a `calib.` key and neither half is ratified.
+ * THE MICROPHONE LINE (lane 117; brief `brief-code-microphone-step_r2_2026-12-08.md` step 2). The English is RULED by Dann (2026-12-08 21:24 Toronto, in his
+ * words); the French, the desk's draft, is RULED by Dann (2026-12-08 21:28 Toronto). Pinned in a block of its own, as the zone note is.
  */
 const MIC_BEFORE: [string, string, string] = [
 	'calib.mic.before',
-	'When you tap Start, your browser asks to use your microphone. The sound stays on this device.',
-	'Lorsque vous touchez Commencer, votre navigateur vous demande l’accès à votre microphone. Le son reste sur cet appareil.'
+	'Tap Start, then allow your browser to use your microphone. Ilya listens while you intone your vowels in fry. It keeps only the measurements of that fry, but discards the audio. Your microphone shuts off once you leave the recording. Your voice never leaves this device.',
+	'Touchez Commencer, puis autorisez votre navigateur à utiliser votre microphone. Ilya écoute pendant que vous entonnez vos voyelles en friture vocale. Il ne garde que les mesures de cette friture, mais efface le son. Votre microphone s’éteint dès que vous quittez l’enregistrement. Votre voix ne quitte jamais cet appareil.'
 ];
 
-describe('the microphone line (lane 117): English a desk default, French drafted', () => {
+describe('the microphone line (lane 117): both languages ruled', () => {
 	it('pins both languages, character for character', () => {
 		const [key, en, fr] = MIC_BEFORE;
 		expect(t(key, 'en'), `${key} en`).toBe(en);
@@ -260,7 +260,7 @@ describe('the microphone line (lane 117): English a desk default, French drafted
 	});
 	it('names the button as the screen’s own hint does: "Tap Start" and « Touchez Commencer » (`capture.hint.first`)', () => {
 		const [, en, fr] = MIC_BEFORE;
-		expect(en).toContain('tap Start');
-		expect(fr).toContain('touchez Commencer');
+		expect(en).toContain('Tap Start');
+		expect(fr).toContain('Touchez Commencer');
 	});
 });

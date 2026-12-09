@@ -12,8 +12,8 @@ import MicBefore from './MicBefore.svelte';
 import VowelCapture from './VowelCapture.svelte';
 import { StubCaptureSession } from './engine/stub';
 
-const EN = 'When you tap Start, your browser asks to use your microphone. The sound stays on this device.';
-const FR = 'Lorsque vous touchez Commencer, votre navigateur vous demande l’accès à votre microphone. Le son reste sur cet appareil.';
+const EN = 'Tap Start, then allow your browser to use your microphone. Ilya listens while you intone your vowels in fry. It keeps only the measurements of that fry, but discards the audio. Your microphone shuts off once you leave the recording. Your voice never leaves this device.';
+const FR = 'Touchez Commencer, puis autorisez votre navigateur à utiliser votre microphone. Ilya écoute pendant que vous entonnez vos voyelles en friture vocale. Il ne garde que les mesures de cette friture, mais efface le son. Votre microphone s’éteint dès que vous quittez l’enregistrement. Votre voix ne quitte jamais cet appareil.';
 
 /** A fake `PermissionStatus` whose state a test can change, firing `change` as a browser does. */
 function fakeStatus(state: PermissionState) {
