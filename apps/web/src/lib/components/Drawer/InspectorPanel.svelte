@@ -5,7 +5,7 @@
 	import { applyNotationPreferences } from '@ilya/phonology';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
-	import { resolveFullGloss } from '$lib/gloss-resolve'; import { glossToWrite, type ResolvedGloss } from '$lib/text/gloss-edit'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
+	import { resolveFullGloss } from '$lib/gloss-resolve'; import { glossToWrite, type ResolvedGloss } from '$lib/text/gloss-edit'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
 
 	import { openSyllabify, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils';
 
@@ -42,9 +42,11 @@
 		glossary?: GlossaryStore; offerScope?: string;
 		/** Callback when the user edits the gloss in the Dictionary panel. */
 		onglossoverride?: (gloss: string | null) => void;
+		/** The Report link's song ("Title · Composer"), for its email (`lib/report.ts`). */
+		song?: string;
 	}
 
-	let { word, language, notationPrefs, openSyllabification = false, showStressDiacritics = false, syllableOverride = null, spotReconstituted = false, rhymeSetAside = false, promotedFromClitic = false, yoCharToggles = new Map(), onspotrecontoggle, onrhymetoggle, onstressassign, onstressrevert, onyochartoggle, onsyllableoverride, onsyllableoverrideclear, onreset, gloss, glossary, offerScope = '', onglossoverride }: Props = $props();
+	let { word, language, notationPrefs, openSyllabification = false, showStressDiacritics = false, syllableOverride = null, spotReconstituted = false, rhymeSetAside = false, promotedFromClitic = false, yoCharToggles = new Map(), onspotrecontoggle, onrhymetoggle, onstressassign, onstressrevert, onyochartoggle, onsyllableoverride, onsyllableoverrideclear, onreset, gloss, glossary, offerScope = '', onglossoverride, song = '' }: Props = $props();
 
 	// Whether this word is a proclitic or enclitic (no independent stress).
 	// Declared here, ahead of displayCyrillic below, because it depends only
@@ -474,6 +476,9 @@
 	function getBlurbCitation(entry: DisplayLogEntry): string | null {
 		return entry.blurbData?.citation ?? null;
 	}
+
+	// The Report link's email: the word, its reading, and the open letter's rule and source when one is open (`lib/report.ts`).
+	const reportSubject = $derived({ kind: 'word' as const, song, word: displayCyrillic, reading: headerIpa.replace(/#$/, ''), rule: selectedRibbonEntry?.entry ? { letter: selectedRibbonEntry.char, sound: selectedRibbonEntry.ipa, note: hasBlurb(selectedRibbonEntry.entry) ? getBlurbText(selectedRibbonEntry.entry, language) : '', source: getBlurbCitation(selectedRibbonEntry.entry) } : undefined });
 
 	// ── ё sigil interaction ──────────────────────────────────────
 
@@ -1406,6 +1411,8 @@
 		</div>
 	{/if}
 
+	<p class="report-line"><ReportLink subject={reportSubject} {language} /></p>
+
 	<!-- ═══ 4. Provenance section: REMOVED (Phase A vertical optimization) ═══ -->
 
 	<!-- ═══ 5. Spot reconstitution: RELOCATED to below word card ═══ -->
@@ -2328,6 +2335,8 @@
 		border-top: 0.5px solid var(--stone-300, #d6d3d1);
 		margin: 0.5rem 0;
 	}
+
+	.report-line { margin: 0.5rem 0 0; text-align: right; }
 
 	.blurb-citation {
 		font-family: var(--font-sans);

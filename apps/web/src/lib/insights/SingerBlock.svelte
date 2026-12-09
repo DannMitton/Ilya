@@ -19,6 +19,7 @@
 	import type { InsightsLinks } from '$lib/insights/links';
 	import PitchSeconds from '$lib/insights/PitchSeconds.svelte';
 	import OctaveLine from '$lib/components/OctaveLine.svelte';
+	import ReportLink from '$lib/components/ReportLink.svelte';
 
 	interface Props {
 		block: Block;
@@ -39,10 +40,14 @@
 		/** "N more observations" (`kind: 'more'`) and "Show keys that reach higher" (`kind: 'keyreveal'`): open, and told when the singer opens or closes it. */
 		open?: boolean;
 		ontoggle?: (open: boolean) => void;
+		/** The Report link's song ("Title · Composer"); each observation carries the link when this is given (`lib/report.ts`). */
+		song?: string;
 	}
 
-	let { block, language, width, ontry, onaddrange, links, methodGeneric = false, ondecline, onoctave, ontempo, open = false, ontoggle }: Props = $props();
+	let { block, language, width, ontry, onaddrange, links, methodGeneric = false, ondecline, onoctave, ontempo, open = false, ontoggle, song }: Props = $props();
 	const T = (key: string) => t(key, language);
+	/* The Report link's plain words for an observation: its runs, in order (`lib/report.ts`). */
+	const said = (...lists: Run[][]): string => lists.map((l) => l.map((r) => r.text).join('')).join(' ');
 
 	/* The ring's circumference at r = 32. */
 	const C = 2 * Math.PI * 32;
@@ -72,7 +77,7 @@
 	<!-- QUEUE row 69: a comment resting on a placeholder fR1 is ruled dashed and says so in its own sentence. -->
 	<div class="comment" class:on-placeholder={!!placeholder} data-placeholder={placeholder ? 'true' : undefined}>
 		<p class="tag">{@render prose(tag)}{' · '}<span class="ipa">[{c.comment.vowel}]</span></p>
-		<p class="body">{@render runs(c.frame)}{#if c.consequence.length}{' '}{@render runs(c.consequence)}{/if}{#each c.visible as s (s.id)}{' '}{@render runs(s.runs)}{/each}</p>
+		<p class="body">{@render runs(c.frame)}{#if c.consequence.length}{' '}{@render runs(c.consequence)}{/if}{#each c.visible as s (s.id)}{' '}{@render runs(s.runs)}{/each}{#if song !== undefined}{' '}<ReportLink subject={{ kind: 'claim', song, place: `${tag} \u00b7 [${c.comment.vowel}]`, claim: said(c.frame, c.consequence, ...c.visible.map((v) => v.runs)) }} {language} />{/if}</p>
 		<!-- The other approaches: a plain second paragraph of the same observation, same type, no label (2026-11-03). -->
 		{#if c.hidden.length}<p class="body other-approaches">{@render runs(c.otherApproaches)}{#each c.hidden as s (s.id)}{' '}{@render runs(s.runs)}{/each}</p>{/if}
 		<!-- Lane 120, item 9: the leap's own fact and question, where it arrives on this note. -->
@@ -115,7 +120,7 @@
 		<!-- Lane 120: an acoustic-event note, drawn as a comment's body is (the same type and rule), with no tag: it names its own bars. -->
 		{@render heading(block.heading)}
 		<div class="comment event" class:on-placeholder={!!block.placeholder} data-placeholder={block.placeholder ? 'true' : undefined}>
-			{#each block.paragraphs as para, j (j)}<p class="body">{@render runs(para)}</p>{/each}
+			{#each block.paragraphs as para, j (j)}<p class="body">{@render runs(para)}{#if song !== undefined && j === block.paragraphs.length - 1}{' '}<ReportLink subject={{ kind: 'claim', song, place: '', claim: said(...block.paragraphs) }} {language} />{/if}</p>{/each}
 			{#if block.placeholder}<p class="placeholder-note">{@render prose(block.placeholder)}</p>{/if}
 		</div>
 		{#if block.close}<div class="comment event-close"><p class="body">{@render runs(block.close)}</p></div>{/if}

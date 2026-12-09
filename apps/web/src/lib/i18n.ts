@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,431 keys.
+   This file holds 1,447 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -64,6 +64,7 @@
    provenance.     5  no literal consumer found
    recognize.      4  routes/+page.svelte
    replace.        4  routes/+page.svelte
+   report.        16  the Report link: lib/report.ts, lib/components/ReportLink.svelte
    result.         1  no literal consumer found
    ribbon.         6  lib/components/Drawer/InspectorPanel.svelte
    select.         5  lib/components/Drawer/SearchableSelect.svelte
@@ -2810,6 +2811,24 @@ const strings: Record<string, Record<Language, string>> = {
 	'welcome.credit': { en: 'Made by <a target="_blank" rel="noopener" href="https://dannmitton.com">Dann Mitton</a>, voice teacher and researcher, on the method in Craig Grayson\'s <a target="_blank" rel="noopener" href="https://hdl.handle.net/1773/20548"><em>Russian Lyric Diction</em></a> (Washington, 2012) and his own <a target="_blank" rel="noopener" class="nowrap" href="https://hdl.handle.net/1807/100864"><em>Sung Russian for the Low Male Voice Classical Singer</em></a> (Toronto, 2020).', fr: 'Créé par <a target="_blank" rel="noopener" href="https://dannmitton.com">Dann Mitton</a>, professeur de chant et chercheur, d’après la méthode de Craig Grayson, <a target="_blank" rel="noopener" href="https://hdl.handle.net/1773/20548"><em>Russian Lyric Diction</em></a> (Washington, 2012), et ses propres recherches doctorales, <a target="_blank" rel="noopener" class="nowrap" href="https://hdl.handle.net/1807/100864"><em>Sung Russian for the Low Male Voice Classical Singer</em></a> (Toronto, 2020).' },
 	'welcome.madeIn': { en: 'Made with love in Canada, in English and French.', fr: 'Fait avec cœur au Canada, en anglais et en français.' },
 	'welcome.licenceShort': { en: 'Free and open source under the <a target="_blank" rel="noopener" href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License, version 3</a>.', fr: 'Gratuit et à code ouvert selon les termes de la <a target="_blank" rel="noopener" href="https://www.gnu.org/licenses/agpl-3.0.html">licence publique générale GNU Affero, version\u00a03</a>.' },
+	// THE REPORT LINK (feedback channels, 2026-12-09; `lib/report.ts`, `components/ReportLink.svelte`). A word's card and
+	// each INSIGHTS observation open the singer's own mail app with a filled-in email. DRAFT WORDING, awaiting Dann's ruling.
+	'report.link': { en: 'Report', fr: 'Signaler' },
+	'report.aria.word': { en: 'Report this word’s reading by email', fr: 'Signaler la lecture de ce mot par courriel' },
+	'report.aria.claim': { en: 'Report this observation by email', fr: 'Signaler cette observation par courriel' },
+	'report.subject': { en: 'Ilya report: {about}', fr: 'Signalement Ilya : {about}' },
+	'report.untitled': { en: 'untitled song', fr: 'mélodie sans titre' },
+	'report.body.prompt': { en: 'Write what you see and what you expected, above the details. This email goes only when you press Send.', fr: 'Écrivez ce que vous voyez et ce à quoi vous vous attendiez, au-dessus des détails. Ce courriel part seulement quand vous appuyez sur Envoyer.' },
+	'report.body.details': { en: 'Details from Ilya:', fr: 'Détails fournis par Ilya :' },
+	'report.body.song': { en: 'Song: {v}', fr: 'Mélodie : {v}' },
+	'report.body.word': { en: 'Word: {v}', fr: 'Mot : {v}' },
+	'report.body.reading': { en: 'Ilya’s reading: {v}', fr: 'Lecture d’Ilya : {v}' },
+	'report.body.letter': { en: 'Letter: {letter} [{sound}]', fr: 'Lettre : {letter} [{sound}]' },
+	'report.body.rule': { en: 'Rule: {v}', fr: 'Règle : {v}' },
+	'report.body.source': { en: 'Source: {v}', fr: 'Source : {v}' },
+	'report.body.place': { en: 'Where: {v}', fr: 'Emplacement : {v}' },
+	'report.body.claim': { en: 'Observation: {v}', fr: 'Observation : {v}' },
+	'report.body.version': { en: 'Version: {version} (build {build})', fr: 'Version : {version} (compilation {build})' },
 };
 
 /**

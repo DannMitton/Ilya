@@ -1,0 +1,43 @@
+name: Bug
+description: Something in Ilya works differently from what you expected.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time to help Ilya improve. To report a word's reading or a cited claim, use the **Claim or citation** form instead.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, and what Ilya showed.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to see it again
+      description: Numbered steps from opening Ilya. A screenshot helps.
+      placeholder: |
+        1. Open TEXT.
+        2. Paste the poem.
+        3. Tap the word.
+  - type: input
+    id: version
+    attributes:
+      label: Version and build
+      description: GUIDE names both, for example "2026b, build abc1234".
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device and browser
+      placeholder: "iPhone 15, Safari 18"

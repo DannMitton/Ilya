@@ -4119,7 +4119,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 							onsyllableoverride={(override) => handleSyllableOverride(selectedWord!.lineIndex, selectedWord!.wordIndex, override)}
 							onsyllableoverrideclear={() => handleSyllableOverride(selectedWord!.lineIndex, selectedWord!.wordIndex, null)}
 							onreset={handleReset}
-							gloss={shownGlosses.get(wordKey)} {glossary} offerScope={`${doc.id}|${wordKey}`}
+							gloss={shownGlosses.get(wordKey)} {glossary} offerScope={`${doc.id}|${wordKey}`} song={pieceStateText}
 							onglossoverride={handleGlossOverride}
 						/>
 					{/if}

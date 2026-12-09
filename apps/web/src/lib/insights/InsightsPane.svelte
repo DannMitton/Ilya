@@ -504,6 +504,7 @@
 		ontempo={measuring ? undefined : () => ontempo?.()}
 		open={measuring || openOf(k)}
 		ontoggle={measuring ? undefined : (o) => (blocks[k].block.kind === 'keyreveal' ? (revealOpen = o) : (moreOpen = o))}
+		song={[scoreTitle?.trim(), composer.trim()].filter(Boolean).join(' \u00b7 ')}
 	/>
 	{/if}
 {/snippet}

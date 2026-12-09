@@ -1,0 +1,40 @@
+name: Claim or citation
+description: Report a word's reading, a rule, or an INSIGHTS observation that looks wrong, or a citation that does not match its source.
+title: "Claim: "
+labels: ["claim"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Ilya's readings and observations each rest on a cited source. Quote the source where you can, so the check is quick and exact.
+  - type: input
+    id: song
+    attributes:
+      label: Song
+      placeholder: "Сирень, Rachmaninoff, Op. 21 No. 5"
+  - type: input
+    id: where
+    attributes:
+      label: Word or place
+      description: The word, or the bar and word of an INSIGHTS observation.
+    validations:
+      required: true
+  - type: textarea
+    id: ilya
+    attributes:
+      label: What Ilya shows
+      description: The reading, rule, or observation, and the source Ilya cites.
+    validations:
+      required: true
+  - type: textarea
+    id: correct
+    attributes:
+      label: What you expected, and your source
+      description: Author, year, and page, for example (Grayson 2012, p. 88). Quote the passage if you can.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version and build
+      description: GUIDE names both, for example "2026b, build abc1234".
