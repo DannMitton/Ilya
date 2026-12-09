@@ -749,6 +749,24 @@
 		}
 	}
 
+	/**
+	 * The browser took the gesture (a scroll, a system gesture): drop the drag as a snap back, with no commit, so the ghost glyph
+	 * does not stay on screen until the next tap (audit N204-g-TOUCH-1, 2026-12-09).
+	 */
+	function handleDragPointerCancel(e: PointerEvent) {
+		if (dragRibbonIndex < 0) return;
+		try {
+			(e.currentTarget as HTMLElement).releasePointerCapture(e.pointerId);
+		} catch {
+			// Already released
+		}
+		isDragging = false;
+		dragRibbonIndex = -1;
+		dragGhostVisible = false;
+		hoverDragIndices = new Set();
+		hoverPreview = null;
+	}
+
 	function handleDragPointerUp(e: PointerEvent) {
 		if (dragRibbonIndex < 0) return;
 
@@ -1174,6 +1192,7 @@
 											onpointerdown={isDraggable ? (e) => handleDragPointerDown(e, re.index) : undefined}
 											onpointermove={isDraggable ? handleDragPointerMove : undefined}
 											onpointerup={isDraggable ? handleDragPointerUp : undefined}
+											onpointercancel={isDraggable ? handleDragPointerCancel : undefined}
 										>
 											<span class="atom-char">{re.char}</span>
 											<span class="atom-arrow">↓</span>
@@ -1978,6 +1997,8 @@
 
 	.atom.draggable {
 		cursor: grab;
+		/* N204-g-TOUCH-1: a finger's sideways move is the drag; the browser keeps only the drawer's vertical scroll. */
+		touch-action: pan-y;
 	}
 
 	.atom.drag-highlight {
