@@ -2,6 +2,7 @@
 	"How Ilya works": the schematic in the GUIDE's How Ilya Works chapter, after "What does Ilya do?".
 	The SVG is inlined so it can use the app's own fonts. Its <style> is scoped to .hiw and its ids carry
 	the hiw- prefix, so nothing leaks into the page. Regenerate both SVGs with tools/guide-schematic/gen.py.
+	English approved and French ratified by Dann on 2026-12-09 (14:59 Toronto), labels and legend alike.
 -->
 <script lang="ts">
 	import type { Language } from '$lib/i18n';
