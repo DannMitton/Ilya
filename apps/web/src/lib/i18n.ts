@@ -2812,7 +2812,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'welcome.madeIn': { en: 'Made with love in Canada, in English and French.', fr: 'Fait avec cœur au Canada, en anglais et en français.' },
 	'welcome.licenceShort': { en: 'Free and open source under the <a target="_blank" rel="noopener" href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License, version 3</a>.', fr: 'Gratuit et à code ouvert selon les termes de la <a target="_blank" rel="noopener" href="https://www.gnu.org/licenses/agpl-3.0.html">licence publique générale GNU Affero, version\u00a03</a>.' },
 	// THE REPORT LINK (feedback channels, 2026-12-09; `lib/report.ts`, `components/ReportLink.svelte`). A word's card and
-	// each INSIGHTS observation open the singer's own mail app with a filled-in email. DRAFT WORDING, awaiting Dann's ruling.
+	// each INSIGHTS observation open the singer's own mail app with a filled-in email. Wording ratified by Dann 2026-12-09 18:30 UTC.
 	'report.link': { en: 'Report', fr: 'Signaler' },
 	'report.aria.word': { en: 'Report this word’s reading by email', fr: 'Signaler la lecture de ce mot par courriel' },
 	'report.aria.claim': { en: 'Report this observation by email', fr: 'Signaler cette observation par courriel' },
