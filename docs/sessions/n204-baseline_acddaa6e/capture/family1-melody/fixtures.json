@@ -1,0 +1,2658 @@
+[
+	{
+		"path": "apps/web/src/lib/omr/fixtures/barline-clean-4-4.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 4131,
+		"pages": 1,
+		"bytesOut": 12549,
+		"pageSha256": [
+			"f30181cd97a5c2830d5359827d3299639387505ba2ad8b2ac7f9f6144aa94314"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "apps/web/src/lib/omr/fixtures/barline-fused-rest-dropped.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 4036,
+		"pages": 1,
+		"bytesOut": 12228,
+		"pageSha256": [
+			"966231d57e5630e189e0b13b6f34880669a8bf5d233824924868e778fdd5f1ce"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "apps/web/src/lib/omr/fixtures/barline-fused.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 4103,
+		"pages": 1,
+		"bytesOut": 13317,
+		"pageSha256": [
+			"cd8889d451d76960cff479928508b270f7edecb61c5d45b2630161295a1d4002"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "apps/web/src/lib/omr/fixtures/sun3-2.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 110652,
+		"pages": 1,
+		"bytesOut": 34895,
+		"pageSha256": [
+			"b293fafaab97fffdca5b97930b9139a4cf9c874f03d435b591c5b0e16c2a586b"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "apps/web/src/lib/omr/fixtures/tch-1.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 81109,
+		"pages": 1,
+		"bytesOut": 28302,
+		"pageSha256": [
+			"e47b8553fc3ebe321ab5be38c82193004bbb6f5bcd359aa9c8e77a69ce7980aa"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "apps/web/src/lib/omr/fixtures/tch-2.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 111390,
+		"pages": 1,
+		"bytesOut": 43922,
+		"pageSha256": [
+			"654b60f6b6f79eccc7bcd5abf7f4768f305dd7bae1b0ac359159fd2731ab49be"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "apps/web/src/lib/omr/fixtures/tch-3.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 116199,
+		"pages": 1,
+		"bytesOut": 44291,
+		"pageSha256": [
+			"56411414b3995f81d5c6da4fd93f57ce40c05136b9f05843f441295efee126a2"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "apps/web/src/lib/omr/fixtures/time-signature-barlines-wrong.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 2740,
+		"pages": 1,
+		"bytesOut": 8496,
+		"pageSha256": [
+			"6e0cdfe164538c33445a28228721ae5d7c0b1415a1a0757f3f75001b7478bcf1"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "apps/web/src/lib/omr/fixtures/time-signature-wrong.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 3233,
+		"pages": 1,
+		"bytesOut": 9781,
+		"pageSha256": [
+			"1c21494f87c09ca2df13dbe77bf92c9a5d3eef2dcdff3ee19004826704544e8e"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "apps/web/src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml",
+		"source": "file-source (software tag: musx2mxl 0.2.9)",
+		"bytesIn": 121222,
+		"pages": 2,
+		"bytesOut": 76983,
+		"pageSha256": [
+			"aa6ee4311835146d84a0af5c54b735197a08019b83e2c4716e136f877d47f08e",
+			"47ca2fea9a8becdc793ccc2b8c1250570e8f28c01fff0a00849e86fcf85baf1a"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "apps/web/src/lib/score/ingestion/fixtures/sunless-01-finale-lone-v.musicxml",
+		"source": "file-source (software tag: musx2mxl 0.2.9)",
+		"bytesIn": 122058,
+		"pages": 2,
+		"bytesOut": 78938,
+		"pageSha256": [
+			"4ab9eb4a14f2ece69fc7e0188b31cff85af18864b7d357e4d8b4c3797f00a0e1",
+			"9d32882aa8dccb8b34c093dfe4e9ea1289706f0026d8e1395d0fc21e63a19148"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "apps/web/src/lib/score/ingestion/fixtures/tchaikovsky-op38-3-voice.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 38857,
+		"pages": 3,
+		"bytesOut": 154967,
+		"pageSha256": [
+			"b67805dcb0dc6077dafb9e2974d9ee624e2d593e68735544b52b755e90b66f7d",
+			"1d833b19de72fd660fee73aadc82107b5e128442317c011aaac8524a49404ad9",
+			"4abc3c4ad567b7986f75c00d31a9e5433359c0a7f226240feca310cd59c2576f"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/assembly-a-scan-to-a-seated-song_r1_2026-10-04/tch-op38-3-from-scan_as-printed.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 56407,
+		"pages": 3,
+		"bytesOut": 154679,
+		"pageSha256": [
+			"5d1ffb401c0e94eb6d6a368be77b07d92ac4a05ae6591d7b7e85aac7572e5c51",
+			"3278bfc50a5f3ad9f29381203e7c25bb5e43e9ca98c2add214aaf9dd2b0a07e9",
+			"6abe54fa4faa2bc6d08ed1d2a4bd3eccabe06983dae8f076b7b4773fa4c00014"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/assembly-a-scan-to-a-seated-song_r1_2026-10-04/tch-op38-3-from-scan_modern.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 56361,
+		"pages": 3,
+		"bytesOut": 155087,
+		"pageSha256": [
+			"5e87ea1e9647796f5cc1443cfe3e385575d284df3bc9702652bb87399d7e2bdf",
+			"4ed46fca17a2173773bb859623d62666eebe1198e7ceec94e6ba975825fb1483",
+			"74d39918b898493439164edc3465e028d525801a4a23cd576f1d604f5987ca3f"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/baseline-on-the-singers-path_r1_2026-10-06/joined/sun1.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 33300,
+		"pages": 2,
+		"bytesOut": 55179,
+		"pageSha256": [
+			"7b2e7d2bedad59d35ca06afae61b92f0dbf2d9f2e3cd048167c03260a51fc87b",
+			"cdb2a3069c7a74bd34927c568ee544263280d672aa26eb1ca64663ebd0314a8f"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/baseline-on-the-singers-path_r1_2026-10-06/joined/sun4.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 43226,
+		"pages": 2,
+		"bytesOut": 71476,
+		"pageSha256": [
+			"6d1d2467aa69358ce5d9c4bb6e938a00440e49b18aeb992e5204241da55e1fae",
+			"2505980dae565bdd60c7563d885224964fa61640d63d622c941fac87e2eb4b05"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/baseline-on-the-singers-path_r1_2026-10-06/joined/sun5.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 100746,
+		"pages": 4,
+		"bytesOut": 171392,
+		"pageSha256": [
+			"2dda472bc6aa04c0c342c0af079bcb23e311d864d17b14a41e4b5255949dd266",
+			"9a5cc2d626a481bc778439217f6bd62b9b0c2840d8fabceced0b489d5a9fd647",
+			"03e22e5830bcd3d4f29ddfe833da8d83d692379a02ef2628f85e8a7157e3190e",
+			"6988416a33d7cc168ea41cbcd5e8b91396f95e29a41b1fd7fb998051b0a3a449"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/baseline-on-the-singers-path_r1_2026-10-06/joined/sun6.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 58472,
+		"pages": 3,
+		"bytesOut": 105012,
+		"pageSha256": [
+			"1fff6248f483b60624fc88b9f6a9605091ecbaf53dc6e93c4b7d93af2580a594",
+			"d436124cb43a7016c7fc786b2cacffa7a82bac9744d7edec8ce20dd2d3dd0bcd",
+			"577da2e5848bdcd3b593149d1fdcbcba8dcef5b3d29b11d14a9718b97498484e"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/baseline-on-the-singers-path_r1_2026-10-06/joined/tch.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64744,
+		"pages": 2,
+		"bytesOut": 112586,
+		"pageSha256": [
+			"f0b333bbb14f8175a2e0b61884d86b509942de30d571525e832ddc3b80e7a25f",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-4f-quadruplet_2026-10-12/diag/P.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 52350,
+		"pages": 3,
+		"bytesOut": 88393,
+		"pageSha256": [
+			"94bb33d52c2cea6572961ae7d243907549ef456b6e0ba9fcb0ccac37e37280e8",
+			"1e8419a863fc4519e0538807e6991113795458f980f4a0d6834580d063a5861d",
+			"5aa040fabff92cb8bcc157d2ad45dba04688be98979dcfa442c2bbe7ea891de6"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-checks_r1_2026-10-05/joined/sun1.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 33300,
+		"pages": 2,
+		"bytesOut": 55179,
+		"pageSha256": [
+			"7b2e7d2bedad59d35ca06afae61b92f0dbf2d9f2e3cd048167c03260a51fc87b",
+			"cdb2a3069c7a74bd34927c568ee544263280d672aa26eb1ca64663ebd0314a8f"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-checks_r1_2026-10-05/joined/sun4.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 43225,
+		"pages": 2,
+		"bytesOut": 71476,
+		"pageSha256": [
+			"6d1d2467aa69358ce5d9c4bb6e938a00440e49b18aeb992e5204241da55e1fae",
+			"2505980dae565bdd60c7563d885224964fa61640d63d622c941fac87e2eb4b05"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-checks_r1_2026-10-05/joined/sun5.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 100749,
+		"pages": 4,
+		"bytesOut": 171300,
+		"pageSha256": [
+			"2dda472bc6aa04c0c342c0af079bcb23e311d864d17b14a41e4b5255949dd266",
+			"9a5cc2d626a481bc778439217f6bd62b9b0c2840d8fabceced0b489d5a9fd647",
+			"fdae668bf7624d3fa6f167a38b0e4a58a43e8884fae4956675f35c6bbe824ac6",
+			"6988416a33d7cc168ea41cbcd5e8b91396f95e29a41b1fd7fb998051b0a3a449"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-checks_r1_2026-10-05/joined/sun6.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 58472,
+		"pages": 3,
+		"bytesOut": 105012,
+		"pageSha256": [
+			"1fff6248f483b60624fc88b9f6a9605091ecbaf53dc6e93c4b7d93af2580a594",
+			"d436124cb43a7016c7fc786b2cacffa7a82bac9744d7edec8ce20dd2d3dd0bcd",
+			"577da2e5848bdcd3b593149d1fdcbcba8dcef5b3d29b11d14a9718b97498484e"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-checks_r1_2026-10-05/joined/tch.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 59469,
+		"pages": 2,
+		"bytesOut": 112586,
+		"pageSha256": [
+			"f0b333bbb14f8175a2e0b61884d86b509942de30d571525e832ddc3b80e7a25f",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-final-test-set3_2026-10-11/rehearsal/drops/K.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 49308,
+		"pages": 2,
+		"bytesOut": 82852,
+		"pageSha256": [
+			"12da88a3cdcb620a9b8742a2ef7d7ead5afa54d8ad95b1f1acaa0249a068dec0",
+			"04dd5e3bf4d578401cfbed49a5ed811f449a7b085f50568177908f14e080a0dc"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-final-test-set3_2026-10-11/rehearsal/drops/M.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 21055,
+		"pages": 1,
+		"bytesOut": 33857,
+		"pageSha256": [
+			"02387b71b48c1366858797cc67c5d58c138029f5b7cb4c1fbfbb0e845bd51bea"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-final-test-set3_2026-10-11/ten/drops/Q.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 32189,
+		"pages": 1,
+		"bytesOut": 51985,
+		"pageSha256": [
+			"aaf9e8957b7bcc83034a68b3574413fb4ced19a59086e3cec473340673f5a185"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-final-test-set3_2026-10-11/ten/drops/R.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 72992,
+		"pages": 4,
+		"bytesOut": 121338,
+		"pageSha256": [
+			"9a627decf00586c160623a406197beb81eb94b73e4271165629ad78abb72c287",
+			"fcd7e4622d8125300abb972cef4f4a9bd89a3241fd8d7f243cc896bd68ce0518",
+			"7b65c20d3ca3939d2b6a277789bcecb1e8d6380ad32475401fabed33a372fe21",
+			"5a95ce4eafdfee09c21d2874722461e332f93e7622d058f6eec29590d14d463f"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-final-test-set3_2026-10-11/ten/drops/S.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 62101,
+		"pages": 3,
+		"bytesOut": 97076,
+		"pageSha256": [
+			"34bcba29b59da32b3a3e657c01c62ba45fb3f934956180ff31002f4f645e3bd8",
+			"438ed3ff1638a6212b6d666c5ea2dbade2fbfdc594a0453847fcf9a83fea71de",
+			"919589ff3189f07292ca0ed8914508e52bbcb9d4822dc6b438294d6b22387095"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-final-test-set3_2026-10-11/ten/drops/T.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 70538,
+		"pages": 4,
+		"bytesOut": 122562,
+		"pageSha256": [
+			"e55556cc44f299ef86238d6c4efa6982b73c73e7826985f19c76d5507d7ccf14",
+			"cf23ea1a6a3cf110be37a37ad2c63699b39adde335ca646e8c7d7bd4484ed373",
+			"290173a583710536604183834e2f53a9daabed060f07f75843c2cb9307a4a492",
+			"c823bb7ab167b1e0c656c6a85ab8516c47114fa535d7b20ae1444122c2027e92"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-final-test-set3_2026-10-11/ten/drops/U.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 26117,
+		"pages": 1,
+		"bytesOut": 45608,
+		"pageSha256": [
+			"24a562f4883fcafba586ed2a18340d8331c2dfae3bccfe4701328003dbfbd51b"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-final-test-set3_2026-10-11/ten/drops/V.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 50017,
+		"pages": 2,
+		"bytesOut": 79237,
+		"pageSha256": [
+			"98dfcedd256b93facc5466cc7b823cdcbc54ac08095607ae7ce45d52d6efcc67",
+			"02b9323e5a1e15cd0296d065a6398122f53f20f90fa205292a9e6f211cb401a8"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-final-test-set3_2026-10-11/ten/drops/W.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 32900,
+		"pages": 2,
+		"bytesOut": 54351,
+		"pageSha256": [
+			"413b42fdf916809723bf28e8125e61ae60cc7c1f6ab976d99dcce6e3a57fb5c9",
+			"a467ed639765d69b771b96bcc3165467460265afb3112a6eef9e8154f7ee06d7"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-final-test-set3_2026-10-11/ten/drops/X.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 51525,
+		"pages": 2,
+		"bytesOut": 87714,
+		"pageSha256": [
+			"c217839981cf1d70250f4a946d3e28618109fa134e77bf25015f947b84b19b36",
+			"ec7afcbb849d81375060c9ef7ab2073a8026cbd92a04b99faa581dd896aedb9f"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-final-test-set3_2026-10-11/ten/drops/Y.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 62352,
+		"pages": 3,
+		"bytesOut": 106254,
+		"pageSha256": [
+			"2e3c901f6fc2d6599854e66733fd9bd62b2a99ed3c8dadbca5bb592b9f76e184",
+			"77175db4d47d017a7ee19835e4de7daee86e6ac4d249c15438bc6fe231ef9b23",
+			"3dc09a8ec4ed42f431d9393ccc8b6cfca53f76732b8f36c6816e8d7fa350073e"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-final-test-set3_2026-10-11/ten/drops/Z.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 95101,
+		"pages": 3,
+		"bytesOut": 158544,
+		"pageSha256": [
+			"7194bb13bd5f1f4ee57ae89b3bc842526ea5cddb38576884bfa97873c9a60fa8",
+			"d63f9b64c48753a99c92f14a42f8894e274cdc68aa073b2c7f4bbdbdd4dfa8eb",
+			"51f7ed646b56dd43cadc5e6d9f5d753e0f333989ee9891af937d067cfc8d882d"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/A.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 24300,
+		"pages": 1,
+		"bytesOut": 40120,
+		"pageSha256": [
+			"be98559de633c8825db7f07fb0a58e987b40662945c93854d7f1ad7c3ff2b0d7"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/B.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 25223,
+		"pages": 1,
+		"bytesOut": 41798,
+		"pageSha256": [
+			"d02b8228fc35a04758cccec2016b5678d73ef119c09a79e7cbfbeb40553d716c"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/C.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 49177,
+		"pages": 2,
+		"bytesOut": 73978,
+		"pageSha256": [
+			"62591af99c8388524bed7262fe662aa088e550ed188c03d68fb532dd224a5d38",
+			"688042ebae61bd10b6b4ef968d0b1cf102f42884d8eef6dd5e9215ea017148b5"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/E.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 84520,
+		"pages": 3,
+		"bytesOut": 135697,
+		"pageSha256": [
+			"009590f41a56a635e6e7be542c72ae1b70a0a6e62ef91e7da1b9147d1c7cf484",
+			"292097c4df5876612e33e094450b75fd019fdec4e9ae4dde5219deab3d7856d9",
+			"7a2e8746c713adec871b3d09d2a08a53a7b42dfd929b68b098ed2e43d5eb4bde"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/F.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 29563,
+		"pages": 1,
+		"bytesOut": 50163,
+		"pageSha256": [
+			"285fe0f31ceecdeb5f14916c3eaecefe60f3f026984c243b91cd292e955f5410"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/grech.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 56756,
+		"pages": 2,
+		"bytesOut": 101034,
+		"pageSha256": [
+			"f6b9d6edb300bf6498885698425d6cfa4ba90d53252dadc7f7bb09d54ecfe8ba",
+			"999eced8905466f252f8ba8aa42a673226dc0c76601217410594a19282cdc6fc"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/gur.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 52399,
+		"pages": 2,
+		"bytesOut": 88806,
+		"pageSha256": [
+			"99dc3ba3ced0876262c7d75053cd334e0cf4c56bda154ebf2ec7a6211e3aa335",
+			"a999b2f9a7551995ecd3105cf551884d5ccfb39978c472d7dbef6cacb02fe4a7"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/k01.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 49799,
+		"pages": 3,
+		"bytesOut": 89279,
+		"pageSha256": [
+			"9bd5f70dded76b2e6f7db21c91e0191a542653ba8cd110505bdf50e26f31caba",
+			"d3f21efb9045efce82cb7d39d75509e4db66adee85b4127f73875a343836251d",
+			"aff309673331abe840b18909e237ee1b0d9fe7196aa49265ef7ad53c4624b7d0"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/k02.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 31595,
+		"pages": 1,
+		"bytesOut": 55547,
+		"pageSha256": [
+			"4667495679bc775874ccf2bb1b80e85d6986001ba0afea5a7c38bd034e60b971"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/k03.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 52976,
+		"pages": 2,
+		"bytesOut": 97371,
+		"pageSha256": [
+			"bc46e0653e2b311fe34541d3f1d360ecf159dda8f11fad042d62dee9957196da",
+			"1115e364b94311a896cd841a89d799fddcc00a97b7ea4fce961a87955d053f92"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/k04.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 49305,
+		"pages": 2,
+		"bytesOut": 88819,
+		"pageSha256": [
+			"4c9f0dba189e584193f55ffb6372b7930b3d6999189df7fde6ef69ed0c2243ce",
+			"ad751b153f9616b876525876078b510250d857215a08e17836172c0b7f776e86"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/k06.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 53619,
+		"pages": 2,
+		"bytesOut": 91779,
+		"pageSha256": [
+			"e71052705474e77c2d2e42fca9029cba353ed2d35fe873a29d63030a0f2ba5f8",
+			"2871feb444b3bab4eb1c521c3a4638fe11622c342e6d580208b4ecfd79ca7059"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/k07.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 55082,
+		"pages": 2,
+		"bytesOut": 93208,
+		"pageSha256": [
+			"9e226df3efbf51f6196a1c255fd6a235d9e7149c33d2198c1b1d8d9987ee009d",
+			"9d93bc0ec9c20bc0b34016288f78450110d008ddc86548d810f4a0dfd07c9438"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/k08.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 51156,
+		"pages": 2,
+		"bytesOut": 87171,
+		"pageSha256": [
+			"d1a40c6eba35ee40cc3435bae6553aba16970b600df995ceca4dd581bf4282a4",
+			"470ef06804858d1403567937a44432ad47e78a2eab1794907c53fc09bfa7bc68"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/k09.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 51121,
+		"pages": 2,
+		"bytesOut": 91473,
+		"pageSha256": [
+			"a34887e55e74534adba59883f73cd4142d144446884cc27fabf54e552b4db481",
+			"8518270c0d491608e92c8b6c0a7d930b60577f14d4734dbbf3a44c4b4b2f0178"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/k10.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 53292,
+		"pages": 3,
+		"bytesOut": 97157,
+		"pageSha256": [
+			"ec0ec020b947ca9439a60df72cc366d34e34116a0c74615ecc9d5ab46e13d3f1",
+			"8cb2e35d5ad74f5fae6fc139be8d15fc548e5a717f238de8b06c86977d742e1f",
+			"76e6f775280190f5417731ddfa58ad01a1a85ad0286003b3d3b0f8d875450f25"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/sun1.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 33295,
+		"pages": 2,
+		"bytesOut": 55179,
+		"pageSha256": [
+			"7b2e7d2bedad59d35ca06afae61b92f0dbf2d9f2e3cd048167c03260a51fc87b",
+			"cdb2a3069c7a74bd34927c568ee544263280d672aa26eb1ca64663ebd0314a8f"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/sun4.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 43298,
+		"pages": 2,
+		"bytesOut": 71966,
+		"pageSha256": [
+			"e55620efeb9c5d21dfb364f358e9ff72caceee1b38b28cbe431f3a990ba23ba8",
+			"2505980dae565bdd60c7563d885224964fa61640d63d622c941fac87e2eb4b05"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/sun5.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 94892,
+		"pages": 3,
+		"bytesOut": 161198,
+		"pageSha256": [
+			"b8efcb48bebd11ac8b1cd51a43cd3729072cdf728cd9ffc977db801755e6a862",
+			"97292a8a9c3b10650231acba895fb4f66ea4a99874793cd1fbe7be806c1969c7",
+			"87deca2acb75dc2f7f4b6958b81ac13ca5d15b1fa8fc6afcdc7ab3744809da32"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/sun6.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 58446,
+		"pages": 3,
+		"bytesOut": 105131,
+		"pageSha256": [
+			"1fff6248f483b60624fc88b9f6a9605091ecbaf53dc6e93c4b7d93af2580a594",
+			"3442d3d6b25f29dcfea736fb903b71570399b99d4c368eb957caa4316731c30f",
+			"1b2ec370a464474e2539c15b853b7008b766ea0adf69781dce83b7671c1331be"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/tch.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64765,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/drops/varl.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 24798,
+		"pages": 1,
+		"bytesOut": 41945,
+		"pageSha256": [
+			"86d240db4fad27bab8f87d991d39fc8166b5d3155558557093ac2ca4acc66eee"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-off/stalled/grech.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 56756,
+		"pages": 2,
+		"bytesOut": 101034,
+		"pageSha256": [
+			"f6b9d6edb300bf6498885698425d6cfa4ba90d53252dadc7f7bb09d54ecfe8ba",
+			"999eced8905466f252f8ba8aa42a673226dc0c76601217410594a19282cdc6fc"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/A.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 24300,
+		"pages": 1,
+		"bytesOut": 40120,
+		"pageSha256": [
+			"be98559de633c8825db7f07fb0a58e987b40662945c93854d7f1ad7c3ff2b0d7"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/B.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 25223,
+		"pages": 1,
+		"bytesOut": 41798,
+		"pageSha256": [
+			"d02b8228fc35a04758cccec2016b5678d73ef119c09a79e7cbfbeb40553d716c"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/C.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 49177,
+		"pages": 2,
+		"bytesOut": 73978,
+		"pageSha256": [
+			"62591af99c8388524bed7262fe662aa088e550ed188c03d68fb532dd224a5d38",
+			"688042ebae61bd10b6b4ef968d0b1cf102f42884d8eef6dd5e9215ea017148b5"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/E.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 84520,
+		"pages": 3,
+		"bytesOut": 135697,
+		"pageSha256": [
+			"009590f41a56a635e6e7be542c72ae1b70a0a6e62ef91e7da1b9147d1c7cf484",
+			"292097c4df5876612e33e094450b75fd019fdec4e9ae4dde5219deab3d7856d9",
+			"7a2e8746c713adec871b3d09d2a08a53a7b42dfd929b68b098ed2e43d5eb4bde"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/F.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 29563,
+		"pages": 1,
+		"bytesOut": 50163,
+		"pageSha256": [
+			"285fe0f31ceecdeb5f14916c3eaecefe60f3f026984c243b91cd292e955f5410"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/grech.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 56756,
+		"pages": 2,
+		"bytesOut": 101034,
+		"pageSha256": [
+			"f6b9d6edb300bf6498885698425d6cfa4ba90d53252dadc7f7bb09d54ecfe8ba",
+			"999eced8905466f252f8ba8aa42a673226dc0c76601217410594a19282cdc6fc"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/gur.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 52399,
+		"pages": 2,
+		"bytesOut": 88806,
+		"pageSha256": [
+			"99dc3ba3ced0876262c7d75053cd334e0cf4c56bda154ebf2ec7a6211e3aa335",
+			"a999b2f9a7551995ecd3105cf551884d5ccfb39978c472d7dbef6cacb02fe4a7"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/k01.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 49799,
+		"pages": 3,
+		"bytesOut": 89279,
+		"pageSha256": [
+			"9bd5f70dded76b2e6f7db21c91e0191a542653ba8cd110505bdf50e26f31caba",
+			"d3f21efb9045efce82cb7d39d75509e4db66adee85b4127f73875a343836251d",
+			"aff309673331abe840b18909e237ee1b0d9fe7196aa49265ef7ad53c4624b7d0"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/k02.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 31595,
+		"pages": 1,
+		"bytesOut": 55547,
+		"pageSha256": [
+			"4667495679bc775874ccf2bb1b80e85d6986001ba0afea5a7c38bd034e60b971"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/k03.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 52976,
+		"pages": 2,
+		"bytesOut": 97371,
+		"pageSha256": [
+			"bc46e0653e2b311fe34541d3f1d360ecf159dda8f11fad042d62dee9957196da",
+			"1115e364b94311a896cd841a89d799fddcc00a97b7ea4fce961a87955d053f92"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/k04.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 49305,
+		"pages": 2,
+		"bytesOut": 88819,
+		"pageSha256": [
+			"4c9f0dba189e584193f55ffb6372b7930b3d6999189df7fde6ef69ed0c2243ce",
+			"ad751b153f9616b876525876078b510250d857215a08e17836172c0b7f776e86"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/k06.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 53619,
+		"pages": 2,
+		"bytesOut": 91779,
+		"pageSha256": [
+			"e71052705474e77c2d2e42fca9029cba353ed2d35fe873a29d63030a0f2ba5f8",
+			"2871feb444b3bab4eb1c521c3a4638fe11622c342e6d580208b4ecfd79ca7059"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/k07.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 55082,
+		"pages": 2,
+		"bytesOut": 93208,
+		"pageSha256": [
+			"9e226df3efbf51f6196a1c255fd6a235d9e7149c33d2198c1b1d8d9987ee009d",
+			"9d93bc0ec9c20bc0b34016288f78450110d008ddc86548d810f4a0dfd07c9438"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/k08.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 51156,
+		"pages": 2,
+		"bytesOut": 87171,
+		"pageSha256": [
+			"d1a40c6eba35ee40cc3435bae6553aba16970b600df995ceca4dd581bf4282a4",
+			"470ef06804858d1403567937a44432ad47e78a2eab1794907c53fc09bfa7bc68"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/k09.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 51121,
+		"pages": 2,
+		"bytesOut": 91473,
+		"pageSha256": [
+			"a34887e55e74534adba59883f73cd4142d144446884cc27fabf54e552b4db481",
+			"8518270c0d491608e92c8b6c0a7d930b60577f14d4734dbbf3a44c4b4b2f0178"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/k10.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 53292,
+		"pages": 3,
+		"bytesOut": 97157,
+		"pageSha256": [
+			"ec0ec020b947ca9439a60df72cc366d34e34116a0c74615ecc9d5ab46e13d3f1",
+			"8cb2e35d5ad74f5fae6fc139be8d15fc548e5a717f238de8b06c86977d742e1f",
+			"76e6f775280190f5417731ddfa58ad01a1a85ad0286003b3d3b0f8d875450f25"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/sun1.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 33295,
+		"pages": 2,
+		"bytesOut": 55179,
+		"pageSha256": [
+			"7b2e7d2bedad59d35ca06afae61b92f0dbf2d9f2e3cd048167c03260a51fc87b",
+			"cdb2a3069c7a74bd34927c568ee544263280d672aa26eb1ca64663ebd0314a8f"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/sun4.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 43298,
+		"pages": 2,
+		"bytesOut": 71966,
+		"pageSha256": [
+			"e55620efeb9c5d21dfb364f358e9ff72caceee1b38b28cbe431f3a990ba23ba8",
+			"2505980dae565bdd60c7563d885224964fa61640d63d622c941fac87e2eb4b05"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/sun5.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 94892,
+		"pages": 3,
+		"bytesOut": 161198,
+		"pageSha256": [
+			"b8efcb48bebd11ac8b1cd51a43cd3729072cdf728cd9ffc977db801755e6a862",
+			"97292a8a9c3b10650231acba895fb4f66ea4a99874793cd1fbe7be806c1969c7",
+			"87deca2acb75dc2f7f4b6958b81ac13ca5d15b1fa8fc6afcdc7ab3744809da32"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/sun6.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 58446,
+		"pages": 3,
+		"bytesOut": 105131,
+		"pageSha256": [
+			"1fff6248f483b60624fc88b9f6a9605091ecbaf53dc6e93c4b7d93af2580a594",
+			"3442d3d6b25f29dcfea736fb903b71570399b99d4c368eb957caa4316731c30f",
+			"1b2ec370a464474e2539c15b853b7008b766ea0adf69781dce83b7671c1331be"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/tch.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64765,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/rule-on/drops/varl.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 24798,
+		"pages": 1,
+		"bytesOut": 41945,
+		"pageSha256": [
+			"86d240db4fad27bab8f87d991d39fc8166b5d3155558557093ac2ca4acc66eee"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step1/drops/K.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 49308,
+		"pages": 2,
+		"bytesOut": 82852,
+		"pageSha256": [
+			"12da88a3cdcb620a9b8742a2ef7d7ead5afa54d8ad95b1f1acaa0249a068dec0",
+			"04dd5e3bf4d578401cfbed49a5ed811f449a7b085f50568177908f14e080a0dc"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step1/drops/L.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 36010,
+		"pages": 2,
+		"bytesOut": 60762,
+		"pageSha256": [
+			"2552c8ff186f62fbcc01a38f89543d43d9fc93b3989e606b2b4991f6442b7b09",
+			"53cbd9dc4a6684016454ef857a8b1f46d1f04585a917afcba33bb9545cb85410"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step1/drops/M.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 25295,
+		"pages": 1,
+		"bytesOut": 42505,
+		"pageSha256": [
+			"7b9d0f4a1c7772d37c5f05fc877e0380397d891736a592427eab35b540906b55"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step1/drops/P.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 52350,
+		"pages": 3,
+		"bytesOut": 88393,
+		"pageSha256": [
+			"94bb33d52c2cea6572961ae7d243907549ef456b6e0ba9fcb0ccac37e37280e8",
+			"1e8419a863fc4519e0538807e6991113795458f980f4a0d6834580d063a5861d",
+			"5aa040fabff92cb8bcc157d2ad45dba04688be98979dcfa442c2bbe7ea891de6"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step2/drops/G.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 41600,
+		"pages": 2,
+		"bytesOut": 72780,
+		"pageSha256": [
+			"b48170a2fc6eee85d58164459d6db8035a24a2f3899a5d2e35ea3d871b0583cd",
+			"a42f50a786710ae3a2fe04ce56e88ebe72d5263db3d777717e1bac4785fdc1aa"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step2/drops/H.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 54802,
+		"pages": 2,
+		"bytesOut": 89335,
+		"pageSha256": [
+			"a43c35942c147c60cf632352144a0c7a19e6e9779f74de4229d06b309b10ed0a",
+			"eb2ce0ef9918bb982f4a8ba250e41ac829e3b53e907bbe1db9e90a5401d8cc20"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step2/drops/I.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 44396,
+		"pages": 2,
+		"bytesOut": 110632,
+		"pageSha256": [
+			"d8546a316a8d12b8ae1b0c2a4ec82f5aec30702708cfd04a6a057da080246a71",
+			"cfbe4d6aad1427441e46f14ce0a8193dd530b1a5d05c06a2211201924de302af"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step2/drops/J.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 31305,
+		"pages": 2,
+		"bytesOut": 53756,
+		"pageSha256": [
+			"476004a824ca73a33ac2d3f3722a6b1037fc9012dd8c34167cafc0a52dfb2335",
+			"53271afd9edcaec89874885f60639cb1f29b038f074513f9b59138b99306872b"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step2/drops/N.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 71850,
+		"pages": 3,
+		"bytesOut": 122522,
+		"pageSha256": [
+			"1214d34d67441a74f7c4ce95603cb9796d71e048bab91f59e41131def7846f3f",
+			"6b3873f4000bfa1ba09d0375efc2a66ddec4328390360f8ec9a0bbaa40881b74",
+			"721fefd4b660bc7a3d8fdf076f35a519d65d8679d61e001bdc0acd87b7c79b33"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step2/drops/O.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 57273,
+		"pages": 2,
+		"bytesOut": 95097,
+		"pageSha256": [
+			"1fef610e6be65526921a67829253814faf5794d59152ad9b9fff268d7edf7e99",
+			"9a2834dc63d428d421bc5b37616c469b88243a9395b193bcd27e3ba1acfd6091"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step3on/drops/G.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 41600,
+		"pages": 2,
+		"bytesOut": 72780,
+		"pageSha256": [
+			"b48170a2fc6eee85d58164459d6db8035a24a2f3899a5d2e35ea3d871b0583cd",
+			"a42f50a786710ae3a2fe04ce56e88ebe72d5263db3d777717e1bac4785fdc1aa"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step3on/drops/H.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 54802,
+		"pages": 2,
+		"bytesOut": 89335,
+		"pageSha256": [
+			"a43c35942c147c60cf632352144a0c7a19e6e9779f74de4229d06b309b10ed0a",
+			"eb2ce0ef9918bb982f4a8ba250e41ac829e3b53e907bbe1db9e90a5401d8cc20"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step3on/drops/I.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 43000,
+		"pages": 2,
+		"bytesOut": 72133,
+		"pageSha256": [
+			"6d5550ad9e24316b621f421700868b2316a6e7a5ea67860b707f3c58fc5c93ee",
+			"0929857b8a9795071eac8e87790299c7599df93617f1371d1c10c99c05ad2d69"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step3on/drops/J.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 31305,
+		"pages": 2,
+		"bytesOut": 53756,
+		"pageSha256": [
+			"476004a824ca73a33ac2d3f3722a6b1037fc9012dd8c34167cafc0a52dfb2335",
+			"53271afd9edcaec89874885f60639cb1f29b038f074513f9b59138b99306872b"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step3on/drops/K.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 49308,
+		"pages": 2,
+		"bytesOut": 82852,
+		"pageSha256": [
+			"12da88a3cdcb620a9b8742a2ef7d7ead5afa54d8ad95b1f1acaa0249a068dec0",
+			"04dd5e3bf4d578401cfbed49a5ed811f449a7b085f50568177908f14e080a0dc"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step3on/drops/L.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 36010,
+		"pages": 2,
+		"bytesOut": 60762,
+		"pageSha256": [
+			"2552c8ff186f62fbcc01a38f89543d43d9fc93b3989e606b2b4991f6442b7b09",
+			"53cbd9dc4a6684016454ef857a8b1f46d1f04585a917afcba33bb9545cb85410"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step3on/drops/M.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 21055,
+		"pages": 1,
+		"bytesOut": 33857,
+		"pageSha256": [
+			"02387b71b48c1366858797cc67c5d58c138029f5b7cb4c1fbfbb0e845bd51bea"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step3on/drops/N.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 71850,
+		"pages": 3,
+		"bytesOut": 122522,
+		"pageSha256": [
+			"1214d34d67441a74f7c4ce95603cb9796d71e048bab91f59e41131def7846f3f",
+			"6b3873f4000bfa1ba09d0375efc2a66ddec4328390360f8ec9a0bbaa40881b74",
+			"721fefd4b660bc7a3d8fdf076f35a519d65d8679d61e001bdc0acd87b7c79b33"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step3on/drops/O.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 57273,
+		"pages": 2,
+		"bytesOut": 95097,
+		"pageSha256": [
+			"1fef610e6be65526921a67829253814faf5794d59152ad9b9fff268d7edf7e99",
+			"9a2834dc63d428d421bc5b37616c469b88243a9395b193bcd27e3ba1acfd6091"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-m-p-r74_2026-10-11/step3on/drops/P.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 52350,
+		"pages": 3,
+		"bytesOut": 88393,
+		"pageSha256": [
+			"94bb33d52c2cea6572961ae7d243907549ef456b6e0ba9fcb0ccac37e37280e8",
+			"1e8419a863fc4519e0538807e6991113795458f980f4a0d6834580d063a5861d",
+			"5aa040fabff92cb8bcc157d2ad45dba04688be98979dcfa442c2bbe7ea891de6"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-phase1_r1_2026-10-02/tchaikovsky-op38-3-voice.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 38857,
+		"pages": 3,
+		"bytesOut": 154967,
+		"pageSha256": [
+			"b67805dcb0dc6077dafb9e2974d9ee624e2d593e68735544b52b755e90b66f7d",
+			"1d833b19de72fd660fee73aadc82107b5e128442317c011aaac8524a49404ad9",
+			"4abc3c4ad567b7986f75c00d31a9e5433359c0a7f226240feca310cd59c2576f"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/A.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 24300,
+		"pages": 1,
+		"bytesOut": 40120,
+		"pageSha256": [
+			"be98559de633c8825db7f07fb0a58e987b40662945c93854d7f1ad7c3ff2b0d7"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/B.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 25223,
+		"pages": 1,
+		"bytesOut": 41798,
+		"pageSha256": [
+			"d02b8228fc35a04758cccec2016b5678d73ef119c09a79e7cbfbeb40553d716c"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/C.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 49177,
+		"pages": 2,
+		"bytesOut": 73978,
+		"pageSha256": [
+			"62591af99c8388524bed7262fe662aa088e550ed188c03d68fb532dd224a5d38",
+			"688042ebae61bd10b6b4ef968d0b1cf102f42884d8eef6dd5e9215ea017148b5"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/E.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 84520,
+		"pages": 3,
+		"bytesOut": 135697,
+		"pageSha256": [
+			"009590f41a56a635e6e7be542c72ae1b70a0a6e62ef91e7da1b9147d1c7cf484",
+			"292097c4df5876612e33e094450b75fd019fdec4e9ae4dde5219deab3d7856d9",
+			"7a2e8746c713adec871b3d09d2a08a53a7b42dfd929b68b098ed2e43d5eb4bde"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/F.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 29563,
+		"pages": 1,
+		"bytesOut": 50163,
+		"pageSha256": [
+			"285fe0f31ceecdeb5f14916c3eaecefe60f3f026984c243b91cd292e955f5410"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/G.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 41600,
+		"pages": 2,
+		"bytesOut": 72780,
+		"pageSha256": [
+			"b48170a2fc6eee85d58164459d6db8035a24a2f3899a5d2e35ea3d871b0583cd",
+			"a42f50a786710ae3a2fe04ce56e88ebe72d5263db3d777717e1bac4785fdc1aa"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/H.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 54802,
+		"pages": 2,
+		"bytesOut": 89335,
+		"pageSha256": [
+			"a43c35942c147c60cf632352144a0c7a19e6e9779f74de4229d06b309b10ed0a",
+			"eb2ce0ef9918bb982f4a8ba250e41ac829e3b53e907bbe1db9e90a5401d8cc20"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/I.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 43000,
+		"pages": 2,
+		"bytesOut": 72133,
+		"pageSha256": [
+			"6d5550ad9e24316b621f421700868b2316a6e7a5ea67860b707f3c58fc5c93ee",
+			"0929857b8a9795071eac8e87790299c7599df93617f1371d1c10c99c05ad2d69"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/J.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 31305,
+		"pages": 2,
+		"bytesOut": 53756,
+		"pageSha256": [
+			"476004a824ca73a33ac2d3f3722a6b1037fc9012dd8c34167cafc0a52dfb2335",
+			"53271afd9edcaec89874885f60639cb1f29b038f074513f9b59138b99306872b"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/K.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 49308,
+		"pages": 2,
+		"bytesOut": 82852,
+		"pageSha256": [
+			"12da88a3cdcb620a9b8742a2ef7d7ead5afa54d8ad95b1f1acaa0249a068dec0",
+			"04dd5e3bf4d578401cfbed49a5ed811f449a7b085f50568177908f14e080a0dc"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/L.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 36010,
+		"pages": 2,
+		"bytesOut": 60762,
+		"pageSha256": [
+			"2552c8ff186f62fbcc01a38f89543d43d9fc93b3989e606b2b4991f6442b7b09",
+			"53cbd9dc4a6684016454ef857a8b1f46d1f04585a917afcba33bb9545cb85410"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/M.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 21055,
+		"pages": 1,
+		"bytesOut": 33857,
+		"pageSha256": [
+			"02387b71b48c1366858797cc67c5d58c138029f5b7cb4c1fbfbb0e845bd51bea"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/N.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 71850,
+		"pages": 3,
+		"bytesOut": 122522,
+		"pageSha256": [
+			"1214d34d67441a74f7c4ce95603cb9796d71e048bab91f59e41131def7846f3f",
+			"6b3873f4000bfa1ba09d0375efc2a66ddec4328390360f8ec9a0bbaa40881b74",
+			"721fefd4b660bc7a3d8fdf076f35a519d65d8679d61e001bdc0acd87b7c79b33"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/O.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 57273,
+		"pages": 2,
+		"bytesOut": 95097,
+		"pageSha256": [
+			"1fef610e6be65526921a67829253814faf5794d59152ad9b9fff268d7edf7e99",
+			"9a2834dc63d428d421bc5b37616c469b88243a9395b193bcd27e3ba1acfd6091"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/P.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 52350,
+		"pages": 3,
+		"bytesOut": 88393,
+		"pageSha256": [
+			"94bb33d52c2cea6572961ae7d243907549ef456b6e0ba9fcb0ccac37e37280e8",
+			"1e8419a863fc4519e0538807e6991113795458f980f4a0d6834580d063a5861d",
+			"5aa040fabff92cb8bcc157d2ad45dba04688be98979dcfa442c2bbe7ea891de6"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/Q.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 32189,
+		"pages": 1,
+		"bytesOut": 51985,
+		"pageSha256": [
+			"aaf9e8957b7bcc83034a68b3574413fb4ced19a59086e3cec473340673f5a185"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/R.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 72992,
+		"pages": 4,
+		"bytesOut": 121338,
+		"pageSha256": [
+			"9a627decf00586c160623a406197beb81eb94b73e4271165629ad78abb72c287",
+			"fcd7e4622d8125300abb972cef4f4a9bd89a3241fd8d7f243cc896bd68ce0518",
+			"7b65c20d3ca3939d2b6a277789bcecb1e8d6380ad32475401fabed33a372fe21",
+			"5a95ce4eafdfee09c21d2874722461e332f93e7622d058f6eec29590d14d463f"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/S.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 48711,
+		"pages": 3,
+		"bytesOut": 84642,
+		"pageSha256": [
+			"34bcba29b59da32b3a3e657c01c62ba45fb3f934956180ff31002f4f645e3bd8",
+			"9ccc2bf9937565a0d426c627171688eb4a3f601054f1c8a1fc6b3523aee4e3a2",
+			"e9ddc6246765b9a7c2cecf3ef29cc87ae4b990b548a3934ac24d0d5eb8675e67"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/T.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 70538,
+		"pages": 4,
+		"bytesOut": 122562,
+		"pageSha256": [
+			"e55556cc44f299ef86238d6c4efa6982b73c73e7826985f19c76d5507d7ccf14",
+			"cf23ea1a6a3cf110be37a37ad2c63699b39adde335ca646e8c7d7bd4484ed373",
+			"290173a583710536604183834e2f53a9daabed060f07f75843c2cb9307a4a492",
+			"c823bb7ab167b1e0c656c6a85ab8516c47114fa535d7b20ae1444122c2027e92"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/U.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 26117,
+		"pages": 1,
+		"bytesOut": 45608,
+		"pageSha256": [
+			"24a562f4883fcafba586ed2a18340d8331c2dfae3bccfe4701328003dbfbd51b"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/V.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 50017,
+		"pages": 2,
+		"bytesOut": 79237,
+		"pageSha256": [
+			"98dfcedd256b93facc5466cc7b823cdcbc54ac08095607ae7ce45d52d6efcc67",
+			"02b9323e5a1e15cd0296d065a6398122f53f20f90fa205292a9e6f211cb401a8"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/W.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 32900,
+		"pages": 2,
+		"bytesOut": 54351,
+		"pageSha256": [
+			"413b42fdf916809723bf28e8125e61ae60cc7c1f6ab976d99dcce6e3a57fb5c9",
+			"a467ed639765d69b771b96bcc3165467460265afb3112a6eef9e8154f7ee06d7"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/X.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 49559,
+		"pages": 2,
+		"bytesOut": 84926,
+		"pageSha256": [
+			"9518985b0554bc024e0516596c0cc981cfa58a384e1d3a46ec906c495a0cadbf",
+			"8ba357c238c0221070dd80c1d32f1c43dccee6ac4c82be4e98435b54d78a42dc"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/Y.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 62352,
+		"pages": 3,
+		"bytesOut": 106254,
+		"pageSha256": [
+			"2e3c901f6fc2d6599854e66733fd9bd62b2a99ed3c8dadbca5bb592b9f76e184",
+			"77175db4d47d017a7ee19835e4de7daee86e6ac4d249c15438bc6fe231ef9b23",
+			"3dc09a8ec4ed42f431d9393ccc8b6cfca53f76732b8f36c6816e8d7fa350073e"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/Z.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 95101,
+		"pages": 3,
+		"bytesOut": 158544,
+		"pageSha256": [
+			"7194bb13bd5f1f4ee57ae89b3bc842526ea5cddb38576884bfa97873c9a60fa8",
+			"d63f9b64c48753a99c92f14a42f8894e274cdc68aa073b2c7f4bbdbdd4dfa8eb",
+			"51f7ed646b56dd43cadc5e6d9f5d753e0f333989ee9891af937d067cfc8d882d"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/grech.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 56756,
+		"pages": 2,
+		"bytesOut": 101034,
+		"pageSha256": [
+			"f6b9d6edb300bf6498885698425d6cfa4ba90d53252dadc7f7bb09d54ecfe8ba",
+			"999eced8905466f252f8ba8aa42a673226dc0c76601217410594a19282cdc6fc"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/gur.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 52399,
+		"pages": 2,
+		"bytesOut": 88806,
+		"pageSha256": [
+			"99dc3ba3ced0876262c7d75053cd334e0cf4c56bda154ebf2ec7a6211e3aa335",
+			"a999b2f9a7551995ecd3105cf551884d5ccfb39978c472d7dbef6cacb02fe4a7"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/k01.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 49799,
+		"pages": 3,
+		"bytesOut": 89279,
+		"pageSha256": [
+			"9bd5f70dded76b2e6f7db21c91e0191a542653ba8cd110505bdf50e26f31caba",
+			"d3f21efb9045efce82cb7d39d75509e4db66adee85b4127f73875a343836251d",
+			"aff309673331abe840b18909e237ee1b0d9fe7196aa49265ef7ad53c4624b7d0"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/k02.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 31595,
+		"pages": 1,
+		"bytesOut": 55547,
+		"pageSha256": [
+			"4667495679bc775874ccf2bb1b80e85d6986001ba0afea5a7c38bd034e60b971"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/k03.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 52976,
+		"pages": 2,
+		"bytesOut": 97371,
+		"pageSha256": [
+			"bc46e0653e2b311fe34541d3f1d360ecf159dda8f11fad042d62dee9957196da",
+			"1115e364b94311a896cd841a89d799fddcc00a97b7ea4fce961a87955d053f92"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/k04.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 49305,
+		"pages": 2,
+		"bytesOut": 88819,
+		"pageSha256": [
+			"4c9f0dba189e584193f55ffb6372b7930b3d6999189df7fde6ef69ed0c2243ce",
+			"ad751b153f9616b876525876078b510250d857215a08e17836172c0b7f776e86"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/k06.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 53619,
+		"pages": 2,
+		"bytesOut": 91779,
+		"pageSha256": [
+			"e71052705474e77c2d2e42fca9029cba353ed2d35fe873a29d63030a0f2ba5f8",
+			"2871feb444b3bab4eb1c521c3a4638fe11622c342e6d580208b4ecfd79ca7059"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/k07.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 55082,
+		"pages": 2,
+		"bytesOut": 93208,
+		"pageSha256": [
+			"9e226df3efbf51f6196a1c255fd6a235d9e7149c33d2198c1b1d8d9987ee009d",
+			"9d93bc0ec9c20bc0b34016288f78450110d008ddc86548d810f4a0dfd07c9438"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/k08.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 51156,
+		"pages": 2,
+		"bytesOut": 87171,
+		"pageSha256": [
+			"d1a40c6eba35ee40cc3435bae6553aba16970b600df995ceca4dd581bf4282a4",
+			"470ef06804858d1403567937a44432ad47e78a2eab1794907c53fc09bfa7bc68"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/k09.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 51121,
+		"pages": 2,
+		"bytesOut": 91473,
+		"pageSha256": [
+			"a34887e55e74534adba59883f73cd4142d144446884cc27fabf54e552b4db481",
+			"8518270c0d491608e92c8b6c0a7d930b60577f14d4734dbbf3a44c4b4b2f0178"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/k10.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 53292,
+		"pages": 3,
+		"bytesOut": 97157,
+		"pageSha256": [
+			"ec0ec020b947ca9439a60df72cc366d34e34116a0c74615ecc9d5ab46e13d3f1",
+			"8cb2e35d5ad74f5fae6fc139be8d15fc548e5a717f238de8b06c86977d742e1f",
+			"76e6f775280190f5417731ddfa58ad01a1a85ad0286003b3d3b0f8d875450f25"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/sun1.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 33295,
+		"pages": 2,
+		"bytesOut": 55179,
+		"pageSha256": [
+			"7b2e7d2bedad59d35ca06afae61b92f0dbf2d9f2e3cd048167c03260a51fc87b",
+			"cdb2a3069c7a74bd34927c568ee544263280d672aa26eb1ca64663ebd0314a8f"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/sun4.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 43298,
+		"pages": 2,
+		"bytesOut": 71966,
+		"pageSha256": [
+			"e55620efeb9c5d21dfb364f358e9ff72caceee1b38b28cbe431f3a990ba23ba8",
+			"2505980dae565bdd60c7563d885224964fa61640d63d622c941fac87e2eb4b05"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/sun5.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 94892,
+		"pages": 3,
+		"bytesOut": 161198,
+		"pageSha256": [
+			"b8efcb48bebd11ac8b1cd51a43cd3729072cdf728cd9ffc977db801755e6a862",
+			"97292a8a9c3b10650231acba895fb4f66ea4a99874793cd1fbe7be806c1969c7",
+			"87deca2acb75dc2f7f4b6958b81ac13ca5d15b1fa8fc6afcdc7ab3744809da32"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/sun6.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 58446,
+		"pages": 3,
+		"bytesOut": 105131,
+		"pageSha256": [
+			"1fff6248f483b60624fc88b9f6a9605091ecbaf53dc6e93c4b7d93af2580a594",
+			"3442d3d6b25f29dcfea736fb903b71570399b99d4c368eb957caa4316731c30f",
+			"1b2ec370a464474e2539c15b853b7008b766ea0adf69781dce83b7671c1331be"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/tch.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64765,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/after/drops/varl.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 24798,
+		"pages": 1,
+		"bytesOut": 41945,
+		"pageSha256": [
+			"86d240db4fad27bab8f87d991d39fc8166b5d3155558557093ac2ca4acc66eee"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/before/drops/S.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 62101,
+		"pages": 3,
+		"bytesOut": 97076,
+		"pageSha256": [
+			"34bcba29b59da32b3a3e657c01c62ba45fb3f934956180ff31002f4f645e3bd8",
+			"438ed3ff1638a6212b6d666c5ea2dbade2fbfdc594a0453847fcf9a83fea71de",
+			"919589ff3189f07292ca0ed8914508e52bbcb9d4822dc6b438294d6b22387095"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/before/drops/T.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 70538,
+		"pages": 4,
+		"bytesOut": 122562,
+		"pageSha256": [
+			"e55556cc44f299ef86238d6c4efa6982b73c73e7826985f19c76d5507d7ccf14",
+			"cf23ea1a6a3cf110be37a37ad2c63699b39adde335ca646e8c7d7bd4484ed373",
+			"290173a583710536604183834e2f53a9daabed060f07f75843c2cb9307a4a492",
+			"c823bb7ab167b1e0c656c6a85ab8516c47114fa535d7b20ae1444122c2027e92"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/before/drops/V.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 50017,
+		"pages": 2,
+		"bytesOut": 79237,
+		"pageSha256": [
+			"98dfcedd256b93facc5466cc7b823cdcbc54ac08095607ae7ce45d52d6efcc67",
+			"02b9323e5a1e15cd0296d065a6398122f53f20f90fa205292a9e6f211cb401a8"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/before/drops/X.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 51525,
+		"pages": 2,
+		"bytesOut": 87714,
+		"pageSha256": [
+			"c217839981cf1d70250f4a946d3e28618109fa134e77bf25015f947b84b19b36",
+			"ec7afcbb849d81375060c9ef7ab2073a8026cbd92a04b99faa581dd896aedb9f"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/fixA/drops/X.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 49559,
+		"pages": 2,
+		"bytesOut": 84926,
+		"pageSha256": [
+			"9518985b0554bc024e0516596c0cc981cfa58a384e1d3a46ec906c495a0cadbf",
+			"8ba357c238c0221070dd80c1d32f1c43dccee6ac4c82be4e98435b54d78a42dc"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/superseded/after-first-ilya7/drops/S.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 48711,
+		"pages": 3,
+		"bytesOut": 84642,
+		"pageSha256": [
+			"34bcba29b59da32b3a3e657c01c62ba45fb3f934956180ff31002f4f645e3bd8",
+			"9ccc2bf9937565a0d426c627171688eb4a3f601054f1c8a1fc6b3523aee4e3a2",
+			"e9ddc6246765b9a7c2cecf3ef29cc87ae4b990b548a3934ac24d0d5eb8675e67"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/superseded/after-first-ilya7/drops/T.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 70538,
+		"pages": 4,
+		"bytesOut": 122562,
+		"pageSha256": [
+			"e55556cc44f299ef86238d6c4efa6982b73c73e7826985f19c76d5507d7ccf14",
+			"cf23ea1a6a3cf110be37a37ad2c63699b39adde335ca646e8c7d7bd4484ed373",
+			"290173a583710536604183834e2f53a9daabed060f07f75843c2cb9307a4a492",
+			"c823bb7ab167b1e0c656c6a85ab8516c47114fa535d7b20ae1444122c2027e92"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/superseded/after-first-ilya7/drops/V.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 50017,
+		"pages": 2,
+		"bytesOut": 79237,
+		"pageSha256": [
+			"98dfcedd256b93facc5466cc7b823cdcbc54ac08095607ae7ce45d52d6efcc67",
+			"02b9323e5a1e15cd0296d065a6398122f53f20f90fa205292a9e6f211cb401a8"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/measure-set3-four-below_2026-10-11/superseded/after-first-ilya7/drops/X.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 49559,
+		"pages": 2,
+		"bytesOut": 84926,
+		"pageSha256": [
+			"9518985b0554bc024e0516596c0cc981cfa58a384e1d3a46ec906c495a0cadbf",
+			"8ba357c238c0221070dd80c1d32f1c43dccee6ac4c82be4e98435b54d78a42dc"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/report-cloud-lane-118-mark-order_r1_2026-12-07/pictures-fixture.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 2571,
+		"pages": 1,
+		"bytesOut": 5542,
+		"pageSha256": [
+			"6f187ea0daf2a380947248c8f41148aef558bdad04f0ce54c5d3f7acb03966b3"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/restore-reads-with-homr_r1_2026-10-05/after-drop-reload.kept.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64771,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/restore-reads-with-homr_r1_2026-10-05/after-drop.dropped.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64771,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/restore-reads-with-homr_r1_2026-10-05/after-restore-1-old-state.kept.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64771,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/restore-reads-with-homr_r1_2026-10-05/after-restore-2-kept.kept.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64771,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/restore-reads-with-homr_r1_2026-10-05/after-restore-3-stamp-changed.kept.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64771,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/restore-reads-with-homr_r1_2026-10-05/before-drop.dropped.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64771,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/row93-rekey_2026-10-13/out-a1/a1-redrop.kept.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64765,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/row93-rekey_2026-10-13/out-a1/a1-reopen1.kept.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64765,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/row93-rekey_2026-10-13/out-a1/a1-reopen2.kept.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64765,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/row93-rekey_2026-10-13/out-before-r1/before-reopen2.kept.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64765,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/row93-rekey_2026-10-13/out/after-redrop.kept.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64765,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/row93-rekey_2026-10-13/out/after-reopen1.kept.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64765,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/row93-rekey_2026-10-13/out/after-reopen2.kept.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64765,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/row93-rekey_2026-10-13/out/before-reopen2.kept.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64765,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/step2-on-the-alias_r1_2026-10-06/alias-drop.dropped.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64771,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/step2-on-the-alias_r1_2026-10-06/alias-old-restore-1.kept.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64771,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/step2-on-the-alias_r1_2026-10-06/alias-old-restore-2.kept.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64771,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/step2-on-the-alias_r1_2026-10-06/alias-reload-1.kept.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64771,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/step2-on-the-alias_r1_2026-10-06/alias-reload-2.kept.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64771,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/sunless3-diagnosis_r1_2026-10-06/reads/join-repro-raw-page1.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 56048,
+		"pages": 1,
+		"bytesOut": 45198,
+		"pageSha256": [
+			"6cb157b9332b229d44974fd9875fdff541c62a4daca17906cd3d32ccb7432ed5"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/sunless3-diagnosis_r1_2026-10-06/reads/join-repro-raw-page2.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 88688,
+		"pages": 2,
+		"bytesOut": 67497,
+		"pageSha256": [
+			"1d2883f149e61d52dad7e68fef25a4339e78a066eeec26d9ed44446621f352d4",
+			"aa71bf28352c82ff4bda3a286933860f50bebe04a41fcff8735c483409258bef"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/sunless3-diagnosis_r1_2026-10-06/reads/join-repro-raw-page3.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 80168,
+		"pages": 3,
+		"bytesOut": 100064,
+		"pageSha256": [
+			"30c2f78fda72dd3c66dce1b65f35c484f9e94eb85c17b925cfe455e78f65f6f1",
+			"a2fec9ec07fe4133cdb041a1e260c68cd2f1169a3ba1ff0280478d1f6d142224",
+			"88455bcbdb7e3d4d17ac13905eb2ed2d51fdc3df89eb777cc7e46751c3fb3fcc"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/sunless3-diagnosis_r1_2026-10-06/reads/join-repro-raw-page4.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 102983,
+		"pages": 2,
+		"bytesOut": 123755,
+		"pageSha256": [
+			"240b276b022c2f990cd48056599eadac01d19f9c5ff6d6dc6a1b044d5db51a21",
+			"f8de79beac1d462c2893c7dc6f88451540015a4800226800109048ae583c2479"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/sunless3-diagnosis_r1_2026-10-06/reads/sunless3-wasm-joined.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 77636,
+		"pages": 3,
+		"bytesOut": 120122,
+		"pageSha256": [
+			"2eb02497105f8ccdda9cd00a281d6e7b95f367350cba1eada3fb096beb39454c",
+			"0b0dc1cfbf3f0bfd9e2776bbe36cef67272a8110b796758fd11bcb628b098e6e",
+			"2d65fe57367c2f1f8d0d5a2c94ceb6bd8088bb0bfdd33c95251caf6c7474ec0c"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/sunless3-diagnosis_r1_2026-10-06/reads/sunless3-wasm-page1.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 17848,
+		"pages": 1,
+		"bytesOut": 30359,
+		"pageSha256": [
+			"fac6869c6628bc4b335720be8432070f2729a228989c117c1e00c02806120d80"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/sunless3-diagnosis_r1_2026-10-06/reads/sunless3-wasm-page2.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 22266,
+		"pages": 1,
+		"bytesOut": 34895,
+		"pageSha256": [
+			"b293fafaab97fffdca5b97930b9139a4cf9c874f03d435b591c5b0e16c2a586b"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/sunless3-diagnosis_r1_2026-10-06/reads/sunless3-wasm-page3.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 23293,
+		"pages": 1,
+		"bytesOut": 32012,
+		"pageSha256": [
+			"8e715f96b4bd0ce7d89870d566f21a36ebb3a5d37f23103acd8e12ed2c38f021"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/sunless3-diagnosis_r1_2026-10-06/reads/sunless3-wasm-page4.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 17103,
+		"pages": 1,
+		"bytesOut": 23855,
+		"pageSha256": [
+			"c40ce0201efe95469c89dff36f4076ed2a8266bd60453459256ada30edbd4451"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/sunless3-diagnosis_r1_2026-10-06/reads/sunless3-webgpu-joined.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 77636,
+		"pages": 3,
+		"bytesOut": 120122,
+		"pageSha256": [
+			"2eb02497105f8ccdda9cd00a281d6e7b95f367350cba1eada3fb096beb39454c",
+			"0b0dc1cfbf3f0bfd9e2776bbe36cef67272a8110b796758fd11bcb628b098e6e",
+			"2d65fe57367c2f1f8d0d5a2c94ceb6bd8088bb0bfdd33c95251caf6c7474ec0c"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/sunless3-diagnosis_r1_2026-10-06/reads/sunless3-webgpu-page1.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 17848,
+		"pages": 1,
+		"bytesOut": 30359,
+		"pageSha256": [
+			"fac6869c6628bc4b335720be8432070f2729a228989c117c1e00c02806120d80"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/sunless3-diagnosis_r1_2026-10-06/reads/sunless3-webgpu-page2.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 22266,
+		"pages": 1,
+		"bytesOut": 34895,
+		"pageSha256": [
+			"b293fafaab97fffdca5b97930b9139a4cf9c874f03d435b591c5b0e16c2a586b"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/sunless3-diagnosis_r1_2026-10-06/reads/sunless3-webgpu-page3.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 23293,
+		"pages": 1,
+		"bytesOut": 32012,
+		"pageSha256": [
+			"8e715f96b4bd0ce7d89870d566f21a36ebb3a5d37f23103acd8e12ed2c38f021"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/sunless3-diagnosis_r1_2026-10-06/reads/sunless3-webgpu-page4.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 17103,
+		"pages": 1,
+		"bytesOut": 23855,
+		"pageSha256": [
+			"c40ce0201efe95469c89dff36f4076ed2a8266bd60453459256ada30edbd4451"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/webgpu-against-wasm_r1_2026-10-05/wasm.joined.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64771,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/webgpu-against-wasm_r1_2026-10-05/wasm.page1.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 81269,
+		"pages": 1,
+		"bytesOut": 28302,
+		"pageSha256": [
+			"e47b8553fc3ebe321ab5be38c82193004bbb6f5bcd359aa9c8e77a69ce7980aa"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/webgpu-against-wasm_r1_2026-10-05/wasm.page2.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 111612,
+		"pages": 1,
+		"bytesOut": 43804,
+		"pageSha256": [
+			"f6d5b490ed286f1e43d40c1056a0f1ca5ad738f7caf62b36f9e396441e395e7e"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/webgpu-against-wasm_r1_2026-10-05/wasm.page3.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 116772,
+		"pages": 1,
+		"bytesOut": 44291,
+		"pageSha256": [
+			"56411414b3995f81d5c6da4fd93f57ce40c05136b9f05843f441295efee126a2"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/webgpu-against-wasm_r1_2026-10-05/webgpu.joined.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 64771,
+		"pages": 2,
+		"bytesOut": 112480,
+		"pageSha256": [
+			"e089a3f2a4f08260e312c05a511c816670bba18335e8109a22e0825bf5886425",
+			"2b1884b391c916b4d865e1ede2eed5261e68b57dc3874bd9dcbba4ff9b06df78"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/webgpu-against-wasm_r1_2026-10-05/webgpu.page1.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 81269,
+		"pages": 1,
+		"bytesOut": 28302,
+		"pageSha256": [
+			"e47b8553fc3ebe321ab5be38c82193004bbb6f5bcd359aa9c8e77a69ce7980aa"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/webgpu-against-wasm_r1_2026-10-05/webgpu.page2.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 111611,
+		"pages": 1,
+		"bytesOut": 43804,
+		"pageSha256": [
+			"f6d5b490ed286f1e43d40c1056a0f1ca5ad738f7caf62b36f9e396441e395e7e"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "docs/sessions/webgpu-against-wasm_r1_2026-10-05/webgpu.page3.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 116849,
+		"pages": 1,
+		"bytesOut": 44291,
+		"pageSha256": [
+			"56411414b3995f81d5c6da4fd93f57ce40c05136b9f05843f441295efee126a2"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/a7-printed-accidentals.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 4290,
+		"pages": 1,
+		"bytesOut": 8511,
+		"pageSha256": [
+			"ce67b35af4376be391af8421a5db24e2b36752cdd22002a601b5415cbe2f0909"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/a8-song1-drop-bars-4-6.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 10313,
+		"pages": 1,
+		"bytesOut": 16416,
+		"pageSha256": [
+			"eb923153e0fd550ac3e51438a3fea83b39d37e1b940fcf2822a1a0027e49c45a"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/a8-song1-truth-bars-4-6.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 7149,
+		"pages": 1,
+		"bytesOut": 19024,
+		"pageSha256": [
+			"4e85191015b200d46d573c5b4b6d93c349b1c497b10ab5ae62a198f2d3d04863"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/grace-notes.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 8507,
+		"pages": 1,
+		"bytesOut": 24590,
+		"pageSha256": [
+			"832783264be340aaa8622c1cd5d4b57b61227eb01268bd51598b7e63c9b35050"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/key-and-grace.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 10756,
+		"pages": 1,
+		"bytesOut": 30735,
+		"pageSha256": [
+			"72bb65707a7bf0559a66024490c1f8eed9b1272f83241ff4b51f16ce579ea488"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/key-changes.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 10081,
+		"pages": 1,
+		"bytesOut": 27552,
+		"pageSha256": [
+			"354ec3c4e4f0dd249488c3afdee4616a61825d0f02a178dcaffc1f388e449cf4"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/mark-order.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 12753,
+		"pages": 1,
+		"bytesOut": 30869,
+		"pageSha256": [
+			"e4cd58c20371edf298694c0119413d564fc5a41b8ba4ac002ec7f7b45bdbe815"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/n188-markings.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 7979,
+		"pages": 1,
+		"bytesOut": 17477,
+		"pageSha256": [
+			"13ae7c24ca6ce911e796cb7c9730e4105f4053e879b3e43f9dc5e3a8e13e270f"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/repeat-one-verse.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 4287,
+		"pages": 1,
+		"bytesOut": 10677,
+		"pageSha256": [
+			"64608039587204399918528f9a819b9543102a18b4650df0a5a0571ba609e59b"
+		],
+		"strophicBaseline": "not in the committed baseline"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/row126-song1-bars-9-10.musicxml",
+		"source": "scanned-source (software tag: homr)",
+		"bytesIn": 4586,
+		"pages": 1,
+		"bytesOut": 9027,
+		"pageSha256": [
+			"843f498a37e5c06a0e7a326dae42517cbc3ba21ba1ff718a520464ab068d8da3"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/strophic-repeat-grace.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 10915,
+		"pages": 1,
+		"bytesOut": 67530,
+		"pageSha256": [
+			"e41aa05bd54047c46298c0f9f7af32449f37208328b753731efda2453d634798"
+		],
+		"strophicBaseline": "not in the committed baseline"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/strophic-repeat-key.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 10820,
+		"pages": 1,
+		"bytesOut": 65859,
+		"pageSha256": [
+			"27ff1974ea9606ee06f2c7b5517387592adc6b77310c2fef0773fda05fe96af0"
+		],
+		"strophicBaseline": "not in the committed baseline"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/strophic-repeat-meter.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 10881,
+		"pages": 1,
+		"bytesOut": 66303,
+		"pageSha256": [
+			"954ded5e04c8e0daf07b16307003875329c1c270330bc9da7f8a57194d67297b"
+		],
+		"strophicBaseline": "not in the committed baseline"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/strophic-repeat.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 10547,
+		"pages": 1,
+		"bytesOut": 65110,
+		"pageSha256": [
+			"557aa4745fe76f7ccfed12a1a15833d9b15c851e42699ea199579d2b58fff960"
+		],
+		"strophicBaseline": "not in the committed baseline"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/strophic-stacked.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 8450,
+		"pages": 1,
+		"bytesOut": 44889,
+		"pageSha256": [
+			"27610fb17dd54c08661c64e878baa233b6c581087cd3ee9103238fe407528f2c"
+		],
+		"strophicBaseline": "not in the committed baseline"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/strophic-tacet-boundary.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 5316,
+		"pages": 1,
+		"bytesOut": 16707,
+		"pageSha256": [
+			"1116947921cb39259c131936bc8d35b5f024b4648d2436abe520841b493353d7"
+		],
+		"strophicBaseline": "not in the committed baseline"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/strophic-volta-23.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 8282,
+		"pages": 1,
+		"bytesOut": 40964,
+		"pageSha256": [
+			"afa3150c79e9b4144779b04b0555508d015bc3940ae3fd5f731418fcf9661327"
+		],
+		"strophicBaseline": "not in the committed baseline"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/strophic-volta-from-top.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 7156,
+		"pages": 1,
+		"bytesOut": 26858,
+		"pageSha256": [
+			"cb38e9affe1b27afe2dd00b7b93bbb0ef3d418f7cd064357ed79447ebcdd1a66"
+		],
+		"strophicBaseline": "not in the committed baseline"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/strophic-volta.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 7195,
+		"pages": 1,
+		"bytesOut": 26858,
+		"pageSha256": [
+			"cb38e9affe1b27afe2dd00b7b93bbb0ef3d418f7cd064357ed79447ebcdd1a66"
+		],
+		"strophicBaseline": "not in the committed baseline"
+	},
+	{
+		"path": "packages/score-parser/src/fixtures/underlay-gap.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 2391,
+		"pages": 1,
+		"bytesOut": 5926,
+		"pageSha256": [
+			"67d0990788f47193d3449a5efc1f645cd6451853d7316180e9f1d6088dd305e6"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "tools/e16-harness/b1-ledger-lines/b1-ledger-lines.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 4849,
+		"pages": 1,
+		"bytesOut": 10607,
+		"pageSha256": [
+			"c0ff62769fa55ad8c75b57209c009a37e32d7826ebbe0fb5b4ff670617b5d868"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "tools/e16-harness/b2-tuplets/b2-tuplets.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 13052,
+		"pages": 1,
+		"bytesOut": 19281,
+		"pageSha256": [
+			"6e4a853bafd3e4e2a8606dd1a54c9c6289c6f25718ccb5bcbdffa3204508a808"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "tools/e16-harness/b3-ledger-lines-scale/b3-ledger-lines-scale.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 4849,
+		"pages": 1,
+		"bytesOut": 10607,
+		"pageSha256": [
+			"c0ff62769fa55ad8c75b57209c009a37e32d7826ebbe0fb5b4ff670617b5d868"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "tools/e16-harness/close-fixture/close-fixture.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 6873,
+		"pages": 1,
+		"bytesOut": 13169,
+		"pageSha256": [
+			"a23084bd0b69d5bd4cbeb84605280307a399632c86c74172373db7ac5258f89f"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "tools/e16-harness/irregular-fixtures/a/fixture-a.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 8039,
+		"pages": 1,
+		"bytesOut": 15581,
+		"pageSha256": [
+			"2a3243e69d67576a85722bcbea10261f7edac49b74163db0465d01b7a80928cb"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "tools/e16-harness/irregular-fixtures/b/fixture-b.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 8698,
+		"pages": 1,
+		"bytesOut": 22579,
+		"pageSha256": [
+			"c52565745c977daaa241b5213b374be7f38529b6abb54a8fb33a0daf7d782c32"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	},
+	{
+		"path": "tools/e16-harness/irregular-fixtures/c/fixture-c.musicxml",
+		"source": "file-source (no software tag; provenance not established)",
+		"bytesIn": 4350,
+		"pages": 1,
+		"bytesOut": 10760,
+		"pageSha256": [
+			"d7c1d4020c9d006067410432e2384e1f30991a5e4884c72546c38001971c2bcb"
+		],
+		"strophicBaseline": "agrees with strophic-byte-baseline.json"
+	}
+]

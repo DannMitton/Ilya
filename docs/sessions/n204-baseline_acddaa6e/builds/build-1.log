@@ -1,0 +1,319 @@
+
+> @ilya/web@0.1.0 build /home/user/clone-A/apps/web
+> node scripts/copy-pdfjs-wasm.mjs && node scripts/copy-ort-wasm.mjs && node scripts/copy-heif-wasm.mjs && OMR_MODELS_STRICT=1 OMR_MODELS_FOR_BUILD=1 node scripts/fetch-omr-models.mjs && node scripts/copy-metre-model.mjs && node scripts/copy-underlay-model.mjs && vite build && OMR_MODELS_FOR_BUILD=1 node scripts/fetch-omr-models.mjs --prune-build && node scripts/stamp-sw.mjs
+
+copy-pdfjs-wasm: 13 files, 1545323 bytes -> static/pdfjs-wasm/
+copy-heif-wasm: 2 files, 1507872 bytes -> static/heif/
+fetch-omr-models: all 5 model files are served by https://ilya-models-dannmittons-projects.vercel.app/omr/models/; the build does not carry them.
+vite v6.4.1 building SSR bundle for production...
+transforming...
+6:29:06 PM [vite-plugin-svelte] src/routes/+page.svelte:4283:1 noninteractive element cannot have nonnegative tabIndex value
+https://svelte.dev/e/a11y_no_noninteractive_tabindex
+4281:       {/snippet}
+4282:   </Drawer>
+4283:   <main
+             ^
+4284:     class="main-content tab-{activeTab} {paperBreathClass} {tabTransitionClass}"
+4285:     class:reading-mode={isReadingMode}
+6:29:06 PM [vite-plugin-svelte] src/lib/components/Drawer/IntakePanel.svelte:784:1 Unused CSS selector ".action-btn"
+https://svelte.dev/e/css_unused_selector
+782:      prevent. svelte-check counts all four now (the web-check gate moves
+783:      8 → 12 warnings with this ship; see the N.147 memo). */
+784:   .action-btn {
+                  ^
+785:     padding: 0.45rem 0.5rem;
+786:     font-family: var(--font-sans);
+6:29:06 PM [vite-plugin-svelte] src/lib/components/Drawer/IntakePanel.svelte:795:1 Unused CSS selector ".btn-ghost"
+https://svelte.dev/e/css_unused_selector
+793:   }
+794: 
+795:   .btn-ghost {
+                 ^
+796:     color: var(--stone-500);
+797:     background: transparent;
+6:29:06 PM [vite-plugin-svelte] src/lib/components/Drawer/IntakePanel.svelte:802:1 Unused CSS selector ".btn-primary"
+https://svelte.dev/e/css_unused_selector
+800:   }
+801: 
+802:   .btn-primary {
+                   ^
+803:     color: white;
+804:     background: var(--sage-jewel);
+6:29:06 PM [vite-plugin-svelte] src/lib/components/Drawer/IntakePanel.svelte:807:1 Unused CSS selector ".action-btn:hover:not(:disabled)"
+https://svelte.dev/e/css_unused_selector
+805:   }
+806: 
+807:   .action-btn:hover:not(:disabled) {
+                                       ^
+808:     opacity: 0.85;
+809:   }
+6:29:06 PM [vite-plugin-svelte] src/lib/components/Drawer/IntakePanel.svelte:811:1 Unused CSS selector ".action-btn:disabled"
+https://svelte.dev/e/css_unused_selector
+809:   }
+810: 
+811:   .action-btn:disabled {
+                           ^
+812:     opacity: 0.45;
+813:     cursor: not-allowed;
+6:29:06 PM [vite-plugin-svelte] src/lib/components/Drawer/InspectorPanel.svelte:1494:1 Unused CSS selector ".word-gloss"
+https://svelte.dev/e/css_unused_selector
+1492:   }
+1493: 
+1494:   .word-gloss {
+                   ^
+1495:     font-family: var(--font-serif);
+1496:     font-size: 0.85rem;
+6:29:06 PM [vite-plugin-svelte] src/lib/components/Drawer/InspectorPanel.svelte:1502:1 Unused CSS selector ".word-gloss-missing"
+https://svelte.dev/e/css_unused_selector
+1500:   }
+1501: 
+1502:   .word-gloss-missing {
+                           ^
+1503:     font-family: var(--font-serif);
+1504:     font-size: 0.8rem;
+6:29:07 PM [vite-plugin-svelte] src/lib/components/Reading/LearnContent.svelte:204:6 noninteractive element cannot have nonnegative tabIndex value
+https://svelte.dev/e/a11y_no_noninteractive_tabindex
+202: 
+203:             <div class="gt-legend"><span class="gt-legend-swatch"></span> Forme graphique radicalement différente des lettres latines familières</div>
+204:             <div class="gt-scroll" tabindex="0" role="region" aria-label="Tableau des glyphes cyrilliques">
+                       ^
+205:             <table class="gt-table">
+206:             <thead>
+6:29:07 PM [vite-plugin-svelte] src/lib/components/Reading/LearnContent.svelte:2245:6 noninteractive element cannot have nonnegative tabIndex value
+https://svelte.dev/e/a11y_no_noninteractive_tabindex
+2243: 
+2244:             <div class="gt-legend"><span class="gt-legend-swatch"></span> Letterform departs radically from familiar Latin shapes</div>
+2245:             <div class="gt-scroll" tabindex="0" role="region" aria-label="Cyrillic glyph table">
+                        ^
+2246:             <table class="gt-table">
+2247:             <thead>
+✓ 861 modules transformed.
+rendering chunks...
+[plugin vite:reporter] 
+(!) /home/user/clone-A/apps/web/src/lib/reader/page-image.ts is dynamically imported by /home/user/clone-A/apps/web/src/lib/omr/band-strip.ts but also statically imported by /home/user/clone-A/apps/web/src/lib/omr/scan.ts, /home/user/clone-A/apps/web/src/lib/reader/page-pdf.ts, /home/user/clone-A/apps/web/src/lib/score/ScoreUploader.svelte, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /home/user/clone-A/apps/web/src/lib/reader/staff-detect.ts is dynamically imported by /home/user/clone-A/apps/web/src/lib/score/ingestion/first-staved-page.ts but also statically imported by /home/user/clone-A/apps/web/src/lib/score/ScoreUploader.svelte, dynamic import will not move module into another chunk.
+
+vite v6.4.1 building for production...
+transforming...
+6:29:13 PM [vite-plugin-svelte] src/routes/+page.svelte:4283:1 noninteractive element cannot have nonnegative tabIndex value
+https://svelte.dev/e/a11y_no_noninteractive_tabindex
+4281:       {/snippet}
+4282:   </Drawer>
+4283:   <main
+             ^
+4284:     class="main-content tab-{activeTab} {paperBreathClass} {tabTransitionClass}"
+4285:     class:reading-mode={isReadingMode}
+6:29:13 PM [vite-plugin-svelte] src/lib/components/Drawer/InspectorPanel.svelte:1494:1 Unused CSS selector ".word-gloss"
+https://svelte.dev/e/css_unused_selector
+1492:   }
+1493: 
+1494:   .word-gloss {
+                   ^
+1495:     font-family: var(--font-serif);
+1496:     font-size: 0.85rem;
+6:29:13 PM [vite-plugin-svelte] src/lib/components/Drawer/InspectorPanel.svelte:1502:1 Unused CSS selector ".word-gloss-missing"
+https://svelte.dev/e/css_unused_selector
+1500:   }
+1501: 
+1502:   .word-gloss-missing {
+                           ^
+1503:     font-family: var(--font-serif);
+1504:     font-size: 0.8rem;
+6:29:13 PM [vite-plugin-svelte] src/lib/components/Drawer/IntakePanel.svelte:784:1 Unused CSS selector ".action-btn"
+https://svelte.dev/e/css_unused_selector
+782:      prevent. svelte-check counts all four now (the web-check gate moves
+783:      8 → 12 warnings with this ship; see the N.147 memo). */
+784:   .action-btn {
+                  ^
+785:     padding: 0.45rem 0.5rem;
+786:     font-family: var(--font-sans);
+6:29:13 PM [vite-plugin-svelte] src/lib/components/Drawer/IntakePanel.svelte:795:1 Unused CSS selector ".btn-ghost"
+https://svelte.dev/e/css_unused_selector
+793:   }
+794: 
+795:   .btn-ghost {
+                 ^
+796:     color: var(--stone-500);
+797:     background: transparent;
+6:29:13 PM [vite-plugin-svelte] src/lib/components/Drawer/IntakePanel.svelte:802:1 Unused CSS selector ".btn-primary"
+https://svelte.dev/e/css_unused_selector
+800:   }
+801: 
+802:   .btn-primary {
+                   ^
+803:     color: white;
+804:     background: var(--sage-jewel);
+6:29:13 PM [vite-plugin-svelte] src/lib/components/Drawer/IntakePanel.svelte:807:1 Unused CSS selector ".action-btn:hover:not(:disabled)"
+https://svelte.dev/e/css_unused_selector
+805:   }
+806: 
+807:   .action-btn:hover:not(:disabled) {
+                                       ^
+808:     opacity: 0.85;
+809:   }
+6:29:13 PM [vite-plugin-svelte] src/lib/components/Drawer/IntakePanel.svelte:811:1 Unused CSS selector ".action-btn:disabled"
+https://svelte.dev/e/css_unused_selector
+809:   }
+810: 
+811:   .action-btn:disabled {
+                           ^
+812:     opacity: 0.45;
+813:     cursor: not-allowed;
+6:29:14 PM [vite-plugin-svelte] src/lib/components/Reading/LearnContent.svelte:204:6 noninteractive element cannot have nonnegative tabIndex value
+https://svelte.dev/e/a11y_no_noninteractive_tabindex
+202: 
+203:             <div class="gt-legend"><span class="gt-legend-swatch"></span> Forme graphique radicalement différente des lettres latines familières</div>
+204:             <div class="gt-scroll" tabindex="0" role="region" aria-label="Tableau des glyphes cyrilliques">
+                       ^
+205:             <table class="gt-table">
+206:             <thead>
+6:29:14 PM [vite-plugin-svelte] src/lib/components/Reading/LearnContent.svelte:2245:6 noninteractive element cannot have nonnegative tabIndex value
+https://svelte.dev/e/a11y_no_noninteractive_tabindex
+2243: 
+2244:             <div class="gt-legend"><span class="gt-legend-swatch"></span> Letterform departs radically from familiar Latin shapes</div>
+2245:             <div class="gt-scroll" tabindex="0" role="region" aria-label="Cyrillic glyph table">
+                        ^
+2246:             <table class="gt-table">
+2247:             <thead>
+src/lib/score/scan-banner-state.svelte.ts (28:11): A comment
+
+"/* @__PURE__ */"
+
+in "src/lib/score/scan-banner-state.svelte.ts" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+src/lib/text/poem-join.svelte.ts (130:20): A comment
+
+"/* @__PURE__ */"
+
+in "src/lib/text/poem-join.svelte.ts" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.
+[plugin vite:resolve] Module "fs" has been externalized for browser compatibility, imported by "/home/user/clone-A/node_modules/.pnpm/libheif-js@1.23.5/node_modules/libheif-js/libheif-wasm/libheif.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "path" has been externalized for browser compatibility, imported by "/home/user/clone-A/node_modules/.pnpm/libheif-js@1.23.5/node_modules/libheif-js/libheif-wasm/libheif.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "/home/user/clone-A/node_modules/.pnpm/libheif-js@1.23.5/node_modules/libheif-js/libheif-wasm/libheif.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "fs" has been externalized for browser compatibility, imported by "/home/user/clone-A/node_modules/.pnpm/libheif-js@1.23.5/node_modules/libheif-js/libheif-wasm/libheif.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "path" has been externalized for browser compatibility, imported by "/home/user/clone-A/node_modules/.pnpm/libheif-js@1.23.5/node_modules/libheif-js/libheif-wasm/libheif.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "/home/user/clone-A/node_modules/.pnpm/libheif-js@1.23.5/node_modules/libheif-js/libheif-wasm/libheif.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "fs" has been externalized for browser compatibility, imported by "/home/user/clone-A/node_modules/.pnpm/@techstark+opencv-js@4.12.0-release.1/node_modules/@techstark/opencv-js/dist/opencv.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "path" has been externalized for browser compatibility, imported by "/home/user/clone-A/node_modules/.pnpm/@techstark+opencv-js@4.12.0-release.1/node_modules/@techstark/opencv-js/dist/opencv.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+[plugin vite:resolve] Module "crypto" has been externalized for browser compatibility, imported by "/home/user/clone-A/node_modules/.pnpm/@techstark+opencv-js@4.12.0-release.1/node_modules/@techstark/opencv-js/dist/opencv.js". See https://vite.dev/guide/troubleshooting.html#module-externalized-for-browser-compatibility for more details.
+✓ 849 modules transformed.
+rendering chunks...
+[plugin vite:reporter] 
+(!) /home/user/clone-A/apps/web/src/lib/reader/page-image.ts is dynamically imported by /home/user/clone-A/apps/web/src/lib/omr/band-strip.ts but also statically imported by /home/user/clone-A/apps/web/src/lib/omr/scan.ts, /home/user/clone-A/apps/web/src/lib/reader/page-pdf.ts, /home/user/clone-A/apps/web/src/lib/score/ScoreUploader.svelte, dynamic import will not move module into another chunk.
+
+[plugin vite:reporter] 
+(!) /home/user/clone-A/apps/web/src/lib/reader/staff-detect.ts is dynamically imported by /home/user/clone-A/apps/web/src/lib/score/ingestion/first-staved-page.ts but also statically imported by /home/user/clone-A/apps/web/src/lib/score/ScoreUploader.svelte, dynamic import will not move module into another chunk.
+
+computing gzip size...
+.svelte-kit/output/client/_app/version.json                                            0.02 kB │ gzip:     0.04 kB
+.svelte-kit/output/client/_app/immutable/workers/score-reader.worker-CwjbdsL2.js       1.42 kB
+.svelte-kit/output/client/.vite/manifest.json                                         11.67 kB │ gzip:     1.72 kB
+.svelte-kit/output/client/_app/immutable/workers/underlay.worker-ECdYejt_.js          16.24 kB
+.svelte-kit/output/client/_app/immutable/workers/metre.worker-BrOzcXtC.js             17.17 kB
+.svelte-kit/output/client/_app/immutable/workers/chunks/coansDkg.js                  368.28 kB
+.svelte-kit/output/client/_app/immutable/workers/worker-7aFnp5lO.js                  537.56 kB
+.svelte-kit/output/client/_app/immutable/assets/pdf.worker.CLesOks4.mjs            2,222.99 kB
+.svelte-kit/output/client/_app/immutable/assets/webmscore.lib.7LhJffuZ.data        4,099.97 kB
+.svelte-kit/output/client/_app/immutable/assets/webmscore.lib.mem.CrkPzKUT.wasm    4,152.04 kB │ gzip: 1,687.23 kB
+.svelte-kit/output/client/_app/immutable/assets/webmscore.lib.BrTev-vH.wasm        9,248.39 kB │ gzip: 3,053.07 kB
+.svelte-kit/output/client/_app/immutable/workers/chunks/4S7rass8.js               10,791.02 kB
+.svelte-kit/output/client/_app/immutable/assets/LearnContent.B1SP-hGN.css              0.46 kB │ gzip:     0.30 kB
+.svelte-kit/output/client/_app/immutable/assets/GuideContent.DGtb3F5X.css              0.92 kB │ gzip:     0.42 kB
+.svelte-kit/output/client/_app/immutable/assets/3.f3ijZnn4.css                         1.22 kB │ gzip:     0.51 kB
+.svelte-kit/output/client/_app/immutable/assets/0.DS8oT5AM.css                         4.05 kB │ gzip:     1.65 kB
+.svelte-kit/output/client/_app/immutable/assets/2.B--whZn-.css                       170.53 kB │ gzip:    28.49 kB
+.svelte-kit/output/client/_app/immutable/entry/start.DXyHRbPJ.js                       0.08 kB │ gzip:     0.09 kB
+.svelte-kit/output/client/_app/immutable/nodes/2.OKEW5vL_.js                           0.09 kB │ gzip:     0.10 kB
+.svelte-kit/output/client/_app/immutable/chunks/BHCHxSnF.js                            0.10 kB │ gzip:     0.12 kB
+.svelte-kit/output/client/_app/immutable/chunks/D8Zb0eDV.js                            0.19 kB │ gzip:     0.17 kB
+.svelte-kit/output/client/_app/immutable/chunks/C9LH9eZy.js                            0.20 kB │ gzip:     0.16 kB
+.svelte-kit/output/client/_app/immutable/chunks/CIp-lM8S.js                            0.38 kB │ gzip:     0.28 kB
+.svelte-kit/output/client/_app/immutable/chunks/DtRzoD0q.js                            0.38 kB │ gzip:     0.27 kB
+.svelte-kit/output/client/_app/immutable/nodes/0.K2oGfGON.js                           0.43 kB │ gzip:     0.33 kB
+.svelte-kit/output/client/_app/immutable/chunks/Bx2EM-6T.js                            0.61 kB │ gzip:     0.33 kB
+.svelte-kit/output/client/_app/immutable/chunks/LVs07M0s.js                            0.87 kB │ gzip:     0.59 kB
+.svelte-kit/output/client/_app/immutable/nodes/1.BdjbxvO0.js                           0.93 kB │ gzip:     0.55 kB
+.svelte-kit/output/client/_app/immutable/chunks/DPDlz77U.js                            1.06 kB │ gzip:     0.63 kB
+.svelte-kit/output/client/_app/immutable/chunks/CQWLLmbV.js                            1.08 kB │ gzip:     0.61 kB
+.svelte-kit/output/client/_app/immutable/chunks/CWh3imFh.js                            1.47 kB │ gzip:     0.76 kB
+.svelte-kit/output/client/_app/immutable/chunks/CKPbZ1eh.js                            1.73 kB │ gzip:     0.92 kB
+.svelte-kit/output/client/_app/immutable/chunks/DjIvixAF.js                            2.24 kB │ gzip:     0.99 kB
+.svelte-kit/output/client/_app/immutable/chunks/C6wSLJCf.js                            2.73 kB │ gzip:     1.45 kB
+.svelte-kit/output/client/_app/immutable/chunks/BnEAn4ud.js                            3.16 kB │ gzip:     1.47 kB
+.svelte-kit/output/client/_app/immutable/nodes/3.Djnohs8D.js                           3.43 kB │ gzip:     1.60 kB
+.svelte-kit/output/client/_app/immutable/entry/app.xhuKJPTi.js                         4.97 kB │ gzip:     2.22 kB
+.svelte-kit/output/client/_app/immutable/chunks/yvnQgKIQ.js                            6.59 kB │ gzip:     2.62 kB
+.svelte-kit/output/client/_app/immutable/chunks/DDkyY-GO.js                            8.78 kB │ gzip:     3.68 kB
+.svelte-kit/output/client/_app/immutable/chunks/UNlloY7G.js                           15.89 kB │ gzip:     6.86 kB
+.svelte-kit/output/client/_app/immutable/chunks/EM8qxaHw.js                           21.56 kB │ gzip:     9.16 kB
+.svelte-kit/output/client/_app/immutable/chunks/B9MV6JdF.js                           24.84 kB │ gzip:     9.76 kB
+.svelte-kit/output/client/_app/immutable/chunks/CpgYHu7l.js                           29.69 kB │ gzip:    11.50 kB
+.svelte-kit/output/client/_app/immutable/chunks/KqkYyNJv.js                           89.63 kB │ gzip:    28.10 kB
+.svelte-kit/output/client/_app/immutable/chunks/BVKZwN4m.js                           91.12 kB │ gzip:    35.71 kB
+.svelte-kit/output/client/_app/immutable/chunks/B5tpX_DX.js                          101.61 kB │ gzip:    36.42 kB
+.svelte-kit/output/client/_app/immutable/chunks/C_VlPMmg.js                          185.83 kB │ gzip:    60.17 kB
+.svelte-kit/output/client/_app/immutable/chunks/Dy_xjS4a.js                          299.50 kB │ gzip:    73.94 kB
+.svelte-kit/output/client/_app/immutable/chunks/C99pQpmY.js                          454.28 kB │ gzip:   137.80 kB
+.svelte-kit/output/client/_app/immutable/chunks/C1gUo6dv.js                          479.34 kB │ gzip:   142.68 kB
+.svelte-kit/output/client/_app/immutable/chunks/BPDfzcp2.js                        1,447.95 kB │ gzip:   466.88 kB
+
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 15.32s
+.svelte-kit/output/server/.vite/manifest.json                                       10.30 kB
+.svelte-kit/output/server/_app/immutable/assets/pdf.worker.CLesOks4.mjs          2,222.99 kB
+.svelte-kit/output/server/_app/immutable/assets/webmscore.lib.7LhJffuZ.data      4,099.97 kB
+.svelte-kit/output/server/_app/immutable/assets/webmscore.lib.mem.CrkPzKUT.wasm  4,152.04 kB
+.svelte-kit/output/server/_app/immutable/assets/webmscore.lib.BrTev-vH.wasm      9,248.39 kB
+.svelte-kit/output/server/_app/immutable/assets/LearnContent.B1SP-hGN.css            0.46 kB
+.svelte-kit/output/server/_app/immutable/assets/GuideContent.DGtb3F5X.css            0.92 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.f3ijZnn4.css                   1.22 kB
+.svelte-kit/output/server/_app/immutable/assets/_layout.Cr8omIGx.css                 4.04 kB
+.svelte-kit/output/server/_app/immutable/assets/_page.4Q4Y1MIK.css                 157.41 kB
+.svelte-kit/output/server/entries/pages/_layout.ts.js                                0.07 kB
+.svelte-kit/output/server/chunks/pdf.worker.js                                       0.11 kB
+.svelte-kit/output/server/chunks/html.js                                             0.14 kB
+.svelte-kit/output/server/entries/pages/_page.ts.js                                  0.16 kB
+.svelte-kit/output/server/entries/pages/_layout.svelte.js                            0.23 kB
+.svelte-kit/output/server/entries/pages/_page.svelte.js                              0.25 kB
+.svelte-kit/output/server/internal.js                                                0.33 kB
+.svelte-kit/output/server/chunks/equality.js                                         0.33 kB
+.svelte-kit/output/server/entries/fallbacks/error.svelte.js                          0.55 kB
+.svelte-kit/output/server/chunks/environment.js                                      0.66 kB
+.svelte-kit/output/server/chunks/client.js                                           0.80 kB
+.svelte-kit/output/server/chunks/utils.js                                            1.15 kB
+.svelte-kit/output/server/chunks/heic-decode.js                                      1.30 kB
+.svelte-kit/output/server/chunks/metre-client.js                                     1.44 kB
+.svelte-kit/output/server/chunks/underlay-seams.js                                   1.70 kB
+.svelte-kit/output/server/chunks/underlay-client.js                                  1.86 kB
+.svelte-kit/output/server/chunks/utils2.js                                           2.55 kB
+.svelte-kit/output/server/chunks/context.js                                          2.80 kB
+.svelte-kit/output/server/entries/pages/notation-font-lab/_page.svelte.js            3.33 kB
+.svelte-kit/output/server/chunks/page-pdf.js                                         5.19 kB
+.svelte-kit/output/server/chunks/exports.js                                          6.97 kB
+.svelte-kit/output/server/chunks/tempo-lexicon.js                                    8.58 kB
+.svelte-kit/output/server/remote-entry.js                                           18.94 kB
+.svelte-kit/output/server/chunks/homr-reader.js                                     37.46 kB
+.svelte-kit/output/server/chunks/shared.js                                          39.69 kB
+.svelte-kit/output/server/chunks/index.js                                           41.73 kB
+.svelte-kit/output/server/chunks/internal.js                                        80.35 kB
+.svelte-kit/output/server/chunks/GuideContent.js                                   102.35 kB
+.svelte-kit/output/server/chunks/syllable-utils.js                                 107.18 kB
+.svelte-kit/output/server/index.js                                                 130.02 kB
+.svelte-kit/output/server/chunks/tuplet-digit-templates.js                         299.56 kB
+.svelte-kit/output/server/chunks/webmscore.js                                      389.25 kB
+.svelte-kit/output/server/chunks/LearnContent.js                                   458.57 kB
+.svelte-kit/output/server/chunks/_page.js                                        2,046.28 kB
+✓ built in 22.77s
+
+Run npm run preview to preview your production build locally.
+
+> Using @sveltejs/adapter-static
+Overwriting build/index.html with fallback page. Consider using a different name for the fallback.
+  Wrote site to "build"
+  ✔ done
+fetch-omr-models: the build carries no model files.
+stamp-sw: decoder chunks cached in the background: /_app/immutable/chunks/DPDlz77U.js, /_app/immutable/chunks/KqkYyNJv.js, /_app/immutable/chunks/Bx2EM-6T.js, /_app/immutable/chunks/C6wSLJCf.js, /_app/immutable/chunks/B9MV6JdF.js, /_app/immutable/chunks/DjIvixAF.js
+stamp-sw: CACHE_VERSION is now ilya-acddaa6e

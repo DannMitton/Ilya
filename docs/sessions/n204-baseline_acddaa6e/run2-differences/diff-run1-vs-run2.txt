@@ -1,0 +1,13 @@
+Files capA/MANIFEST.sha256 and capB/MANIFEST.sha256 differ
+Files capA/environment.txt and capB/environment.txt differ
+Files capA/family4-print/insights.en.pdf and capB/family4-print/insights.en.pdf differ
+Files capA/family4-print/insights.fr.pdf and capB/family4-print/insights.fr.pdf differ
+Files capA/family4-print/markup.en.pdf and capB/family4-print/markup.en.pdf differ
+Files capA/family4-print/markup.fr.pdf and capB/family4-print/markup.fr.pdf differ
+Files capA/family4-print/text.en.pdf and capB/family4-print/text.en.pdf differ
+Files capA/family4-print/text.fr.pdf and capB/family4-print/text.fr.pdf differ
+Files capA/family5-binder-voice/binder.en.ilya and capB/family5-binder-voice/binder.en.ilya differ
+Files capA/family5-binder-voice/binder.en.members.txt and capB/family5-binder-voice/binder.en.members.txt differ
+Files capA/family5-binder-voice/binder.fr.ilya and capB/family5-binder-voice/binder.fr.ilya differ
+Files capA/family5-binder-voice/binder.fr.members.txt and capB/family5-binder-voice/binder.fr.members.txt differ
+Files capA/live-capture.log and capB/live-capture.log differ

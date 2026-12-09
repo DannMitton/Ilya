@@ -1,0 +1,154 @@
+INSIGHTS
+
+
+
+
+
+Compass C♯3 to D4
+[Ilya]
+Without Sun, no. 1: Within Four Walls
+MODEST MUSSORGSKY (1839–1881)
+INSIGHTS FOR VOICE 1 · BASS · CALIBRATED 2026-11-01
+
+Ilya’s advice is drawn from the intersection of your voice as you calibrate and describe it, and the demands of the music you are investigating. Citations connect Ilya’s findings to specific voice pedagogy literature. Since a computer program cannot experience your actual singing, discuss anything Ilya suggests with your voice teacher.
+
+How this key sits for you
+
+This key seems like a good fit for you.
+
+Down a tritone · A flat major: nothing sits at or above your primo. Try this key
+
+RANGE
+
+Compass C♯3 to D4 sits inside your range, D2 to F4, typed.
+
+WHAT ANOTHER KEY WOULD CHANGE
+
+40 percent of the singing lies at or above your primo passaggio, A3, and none above your secondo passaggio, E♭4.
+
+Two notes meet a vowel’s first resonance (fR1), in “Where this piece meets your voice.”
+
+Show keys that reach higher
+
+Where this piece meets your voice
+
+In bar 3, the pitch reaches the vowel’s first resonance, and the sound tends to grow rounder (a “hooty” quality) (Bozeman 2010, p. 295). This note also sits near the top of your range. For close vowels such as [i] and [u], this point comes at a lower pitch than for open vowels (Bozeman 2017, p. 5; Henrich, Smith, and Wolfe 2011, pp. 1030 to 1031). What helps the vowel keep its own colour here? (Bozeman 2017, p. 4)
+
+In bar 16, the octave above the sung pitch reaches the vowel’s first resonance, and the vowel tends to shift toward a closer vowel (Bozeman 2010, pp. 292 and 293). What helps the colour change smoothly? (Bozeman 2017, p. 5; Bozeman 2010, p. 295)
+
+Explore these questions in your practice and with your teacher. Mark these notes in your score.
+
+Free and open source, Ilya 2026b operationalizes Craig Grayson’s Russian Lyric Diction (University of Washington, 2012). Stress data and translation glosses via kaikki.org (CC BY-SA 4.0). Made with love in Canada    dannmitton.com
+Page 1 of 3
+MUSSORGSKY | WITHOUT SUN, NO. 1: WITHIN FOUR WALLS
+INSIGHTS
+
+The measures behind these reasons
+
+Your vocal folds contact about 9,500 to 16,000 times as you sing this piece.
+
+0 under your comfortable working zone
+9,500 to 16,000 within your comfortable working zone, G2 to D4, typed
+0 above your comfortable working zone
+
+PHONATION PER PITCH, IN QUAVERS
+
+E♭4
+D4
+C♯4
+C4
+B3
+B♭3
+A3
+A♭3
+G3
+F♯3
+F3
+E3
+D♯3
+D3
+C♯3
+C3
+B2
+A♯2
+A2
+G♯2
+G2
+secondo passaggio E♭4
+primo passaggio A3
+your comfortable working zone, typed
+G2 to D4
+this piece’s tessitura
+1
+your passaggi
+your comfortable working zone, typed
+
+SECONDS OF PHONATION PER VOWEL
+
+against where each vowel turns in your voice
+
+33%
+
+33% of your singing lies past the turn.
+
+before the turn
+past the turn
+[i]
+4 s to 7 s, all past the turn · turns about C♯3
+[e]
+5 s to 8 s, 3 s to 6 s past · turns about G3
+[ɪ]
+5 s to 8 s, 2 s to 3 s past · turns about E3
+[ɨ]
+2 s to 4 s, 2 s to 3 s past · turns about F3
+[ɛ]
+3 s to 5 s · turns about C4
+[a]
+0 s · turns about F4
+[ɑ]
+16 s to 27 s · turns about E4
+[ʌ]
+4 s to 6 s · turns about D4
+[o]
+8 s to 13 s, 3 s to 5 s past · turns about A3
+[u]
+2 s to 4 s, all past the turn · turns about D♯3
+Free and open source, Ilya 2026b operationalizes Craig Grayson’s Russian Lyric Diction (University of Washington, 2012). Stress data and translation glosses via kaikki.org (CC BY-SA 4.0). Made with love in Canada    dannmitton.com
+Page 2 of 3
+MUSSORGSKY | WITHOUT SUN, NO. 1: WITHIN FOUR WALLS
+INSIGHTS
+
+Your phonation takes about 48 s to 1 min 22 s of this piece, at the speed Andante tranquillo usually means. Change the tempo
+
+A vowel turns about an octave under its first resonance in your voice (Bozeman 2010 and 2014; Titze 2007, p. 200; Titze 2012, p. 544). The cycle dose counts vocal-fold cycles (Titze, Švec, and Popolo 2003), set beside your comfortable working zone after Titze 2008.
+
+Notes
+
+1 Tessitura by Pacheco’s method: the span from the lowest to the highest pitch sung for at least half as long as the longest-sung pitch. Alberto José Vieira Pacheco, “Angelica Catalani’s Voice According to a Method of Statistical Analysis,” Journal of Singing 69, no. 5 (2013), p. 559.
+
+Method: computed from your calibration of 2026-11-01, the voice characteristics you typed, and the score as sung, including repeats.
+
+What INSIGHTS shares, and how
+
+Further reading
+
+Review these sources with your voice teacher, who can weigh in on which of them actually apply to your voice.
+
+Bozeman, Kenneth. “Studio Metaphors for Acoustic Pedagogy.” VoicePrints (2017): 4–6.
+
+Bar 3: p. 4, “For men this opening of the closest vowels commences well before reaching the pitch of the first formant in order to avoid whoop timbre.”; p. 5, “close vowels need to be opened earlier (lower), before the sung pitch reaches the first formant to avoid whoop timbre”
+
+Bar 16: p. 5, “As harmonics approach and cross the first formant, there is inevitable passive vowel modification or migration.”
+
+Bozeman, Kenneth W. “The Role of the First Formant in Training the Male Singing Voice.” Journal of Singing 66, no. 3 (2010): 291–297.
+
+Bar 3: p. 295, “This shift might cause the tone to feel and sound as if it is farther back, since H1 is approaching F1, which is a ‘hootier’ resonance”
+
+Bar 16: p. 292, “once the second harmonic approaches the peak frequency of the first formant, a strong acoustic F1/H2 coupling occurs”; p. 293, “Close vowels have lower first formants. Therefore open vowels will seem to have shifted somewhat toward a closer vowel upon turning”; p. 295, “a vowel’s transition is gradual and spreads over an interval of about a major second to a major third”
+
+Henrich, Nathalie, John Smith, and Joe Wolfe. “Vocal Tract Resonances in Singing: Strategies Used by Sopranos, Altos, Tenors, and Baritones.” Journal of the Acoustical Society of America 129, no. 2 (2011): 1024–1035. https://doi.org/10.1121/1.3518766.
+
+Bar 3: pp. 1030 to 1031, “Consequently the lower value of R1 for ‘who’d’ meant that R1:f0 tuning commenced at a lower pitch for this vowel and extended over a greater range.”
+
+Free and open source, Ilya 2026b operationalizes Craig Grayson’s Russian Lyric Diction (University of Washington, 2012). Stress data and translation glosses via kaikki.org (CC BY-SA 4.0). Made with love in Canada    dannmitton.com
+Page 3 of 3
