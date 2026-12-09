@@ -141,12 +141,22 @@ export const ROWS: Record<string, CitedRow> = {
 	'HS-B-069': { id: 'HS-B-069', work: 'howell2025', pages: [206, 206], heading: null, quote: 'Once you sing the pitch of that resonance, the fundamental (1fo) contributes a complementary warm vowel color in most cases.' },
 	'MACA-004': { id: 'MACA-004', work: 'bozeman2010', pages: [292, 292], heading: null, quote: 'once the second harmonic approaches the peak frequency of the first formant, a strong acoustic F1/H2 coupling occurs' },
 	'L120-BOZ10-293': { id: 'L120-BOZ10-293', work: 'bozeman2010', pages: [293, 293], heading: null, quote: 'Close vowels have lower first formants. Therefore open vowels will seem to have shifted somewhat toward a closer vowel upon turning' },
+	// Desk, 2026-12-09: the men's whoop fact, Bozeman 2010, p. 295 (desk's citation file, D).
+	'L120-BOZ10-295-hootier': { id: 'L120-BOZ10-295-hootier', work: 'bozeman2010', pages: [295, 295], heading: null, quote: 'This shift might cause the tone to feel and sound as if it is farther back, since H1 is approaching F1, which is a “hootier” resonance' },
+	// Desk, 2026-12-09: the colour question (citation file, D; csv MACA-007 records p. 290, the sentence is printed on p. 295).
+	'MACA-007': { id: 'MACA-007', work: 'bozeman2010', pages: [295, 295], heading: null, quote: 'a vowel’s transition is gradual and spreads over an interval of about a major second to a major third' },
 	'L120-BOZ10-295-leap': { id: 'L120-BOZ10-295-leap', work: 'bozeman2010', pages: [295, 295], heading: null, quote: 'Exercises that leap above a point of turning and back on the same vowel, attempting initially to maintain tube shape' },
 	'B-01-05': { id: 'B-01-05', work: 'bozeman2022', pages: [184, 184], heading: null, quote: 'They occur at locations that are completely predictable per voice type and vowel, since they occur relative to first formant locations' },
 	'B-01-07': { id: 'B-01-07', work: 'bozeman2022', pages: [185, 185], heading: null, quote: 'The migration of auditory roughness (from buzzy to smooth) is therefore stronger in the treble voice transition in the Eb4 to G4 range.' },
 	'L120-MIL93-042': { id: 'L120-MIL93-042', work: 'miller1993', pages: [42, 42], heading: null, quote: 'In a mounting scale, front close vowels usually modify “downward” toward a neighbor vowel, as indicated by the “more open” arrow in the schematic design of Figure 3.2.' },
-	'L120-MIL93-045': { id: 'L120-MIL93-045', work: 'miller1993', pages: [45, 47], heading: null, quote: 'In every case, though, the vowel will undergo some modification as the mouth opens for ascending pitch.' },
+	'L120-MIL93-045': { id: 'L120-MIL93-045', work: 'miller1993', pages: [45, 45], heading: null, quote: 'The vowel [I] in the second syllable of “amidst” on G4 will be more “open” than if sung an octave lower' },
+	'L120-MIL93-046': { id: 'L120-MIL93-046', work: 'miller1993', pages: [46, 46], heading: null, quote: 'In every case, though, the vowel will undergo some modification as the mouth opens for ascending pitch.' },
+	'L120-MIL93-047': { id: 'L120-MIL93-047', work: 'miller1993', pages: [47, 47], heading: null, quote: 'may modify in the direction of greater “openness” in order to match vocal timbre as the vowel emerges from the middle register' },
 	'RIS-A-035': { id: 'RIS-A-035', work: 'miller2008', pages: [70, 70], heading: null, quote: 'it is not surprising that vowels are difficult to distinguish as pitch rises still further' },
+	// Desk, 2026-12-09: item 5's two rows, read by the desk from the library PDF (Miller_D (2008), PDF p. 44, printed pp. 70 and 71,
+	// text layer checked against the page). They replace the locator "ch. 9" and the caption page, which no row read "yes" for.
+	'L120-MIL08-070-shift': { id: 'L120-MIL08-070-shift', work: 'miller2008', pages: [70, 70], heading: null, quote: 'The trick in this passaggio, however, is to manage the shift from a dominant resonance of F2/H2 to one of F1/H1 while maintaining the illusion of the desired “even scale.”' },
+	'L120-MIL08-071-dominance': { id: 'L120-MIL08-071-dominance', work: 'miller2008', pages: [71, 71], heading: null, quote: 'Dominance shifts to the first formant and H1 at F5 after passing E5-flat, where the two harmonics (and resonances) are balanced.' },
 	'L120-MIL08-ch9': { id: 'L120-MIL08-ch9', work: 'miller2008', pages: null, locator: 'ch. 9', heading: null, quote: null },
 	'L120-MIL08-071': { id: 'L120-MIL08-071', work: 'miller2008', pages: [71, 71], heading: null, quote: null },
 	'RIS-A-045': { id: 'RIS-A-045', work: 'miller2008', pages: [90, 90], heading: null, quote: 'the abrupt change in the vibratory pattern of the vocal folds that occurs between C4 and D4-flat' },
@@ -174,20 +184,37 @@ export function pagesOf(rows: readonly CitedRow[], language: 'en' | 'fr'): strin
 	const span = ([a, b]: [number, number]) => (a === b ? `${a}` : language === 'fr' ? `${a}-${b}` : `${a} to ${b}`);
 	const paged = rows.filter((r): r is CitedRow & { pages: [number, number] } => r.pages !== null);
 	const located = rows.filter((r) => r.pages === null).map((r) => r.locator ?? '');
-	const parts = [...paged].sort((x, y) => x.pages[0] - y.pages[0]).map((r) => span(r.pages));
-	const pages = parts.length === 0 ? '' : parts.length === 1 ? pagesText(paged[0], language) : language === 'fr' ? `p. ${parts.join(' et ')}` : `pp. ${parts.join(' and ')}`;
+	// Adjacent or overlapping pages merge into one span ("45 to 47"); three or more parts take a list
+	// ("pp. 42, 45 to 47, and 50"; « p. 42, 45-47 et 50 »). Fable's as-built review of lane 120, 2026-12-09.
+	// Two single pages that merely touch stay two ("pp. 70 and 71").
+	const merged: Array<[number, number, number]> = [];
+	for (const r of [...paged].sort((x, y) => x.pages[0] - y.pages[0])) {
+		const last = merged[merged.length - 1];
+		if (last && r.pages[0] <= last[1] + 1) {
+			last[1] = Math.max(last[1], r.pages[1]);
+			last[2]++;
+		} else merged.push([r.pages[0], r.pages[1], 1]);
+	}
+	const parts = merged.flatMap(([a, b, n]) => (n > 1 && b === a + 1 ? [`${a}`, `${b}`] : [span([a, b])]));
+	const list = (xs: string[]) =>
+		xs.length < 3 ? xs.join(language === 'fr' ? ' et ' : ' and ') : language === 'fr' ? `${xs.slice(0, -1).join(', ')} et ${xs[xs.length - 1]}` : `${xs.slice(0, -1).join(', ')}, and ${xs[xs.length - 1]}`;
+	const one = parts.length === 1 && merged[0][0] === merged[0][1];
+	const pages = parts.length === 0 ? '' : one ? `p.\u00a0${parts[0]}` : language === 'fr' ? `p. ${list(parts)}` : `pp. ${list(parts)}`;
 	return [pages, ...located].filter(Boolean).join(', ');
 }
 
 /**
- * The short citation, "(Miller, *Solutions for Singers*, 2004, p. 163)". After
+ * The short citation, "(Miller, *Solutions for Singers*, 2004, p. 163)". `minimal` prints "(Miller 2004, p. 163)": the
+ * acoustic-event notes, by Dann, 2026-12-08 23:35 Toronto ("IN-text notes are minimal but identifiable, full citations in
+ * footnoes"); the title and the full reference print in Further reading. After
  * an attributed opener ("Miller suggests"), the author drops (templates §5).
  * Several rows of one work share one citation, their pages joined (r7:
  * "(Bozeman, *Kinesthetic Voice Pedagogy 2*, 2021, pp. 97 and 115)").
  */
-export function shortCitation(rowIds: string | readonly string[], language: 'en' | 'fr', dropAuthor = false): Run[] {
+export function shortCitation(rowIds: string | readonly string[], language: 'en' | 'fr', dropAuthor = false, minimal = false): Run[] {
 	const rows = (typeof rowIds === 'string' ? [rowIds] : rowIds).map((id) => ROWS[id]);
 	const w = WORKS[rows[0].work];
+	if (minimal) return [{ text: `(${w.author} ${w.year}, ${pagesOf(rows, language)})` }];
 	return [
 		{ text: dropAuthor ? '(' : `(${w.author}, ` },
 		{ text: w.shortTitle, title: true },
@@ -209,7 +236,7 @@ export function shortCitations(rowIds: readonly string[], language: 'en' | 'fr')
 	}
 	const out: Run[] = [];
 	[...byWork.values()].forEach((ids, n) => {
-		const one = shortCitation(ids, language);
+		const one = shortCitation(ids, language, false, true);
 		if (n > 0) one[0] = { text: `; ${one[0].text.slice(1)}` };
 		if (n < byWork.size - 1) one[one.length - 1] = { text: one[one.length - 1].text.slice(0, -1) };
 		out.push(...one);

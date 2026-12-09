@@ -49,7 +49,7 @@ describe('the Transposition ruler, named', () => {
 		expect(stopLabel(C_FLAT_MAJOR, D_MAJOR, 'fr')).toBe('do♭');
 	});
 
-	it('reads out the interval and the key, and no recommendation on any stop (Dann 2026-12-08 22:18)', () => {
+	it('reads out the interval and the key, and no recommendation on any stop (Dann, 2026-12-08 22:18)', () => {
 		expect(readout(B_MAJOR, D_MAJOR, B_MAJOR, 'en')).toBe('Down a minor third · B major');
 		expect(readout(C_FLAT_MAJOR, D_MAJOR, B_MAJOR, 'en')).toBe('Down a minor third · C flat major');
 		expect(readout(B_MAJOR, D_MAJOR, B_MAJOR, 'fr')).toBe('Une tierce mineure plus bas · si majeur');

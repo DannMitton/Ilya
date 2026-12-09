@@ -3,8 +3,8 @@
  * is RULED by Dann (2026-12-08 15:23 to 15:40 Toronto) and lives in `i18n.ts` under `insights.event.*`, one key per
  * line, so a later revision touches strings and tests only. The French is the desk's DRAFT, NOT RULED.
  *
- * CONSOLIDATE LIKE PASSAGES (Dann 2026-12-08 15:31): where several places would print the same fact and question,
- * INSIGHTS prints them once and names every place. "HERE" WHEN PLACES ARE GROUPED (Dann 2026-12-08 21:48, "yes"):
+ * CONSOLIDATE LIKE PASSAGES (Dann, 2026-12-08 15:31): where several places would print the same fact and question,
+ * INSIGHTS prints them once and names every place. "HERE" WHEN PLACES ARE GROUPED (Dann, 2026-12-08 21:48, "yes"):
  * the ruled sentence's opening "Here" becomes "In bars 15, 31, 39," naming the places, and the rest stays as ruled.
  * THE POINTER AND THE PENCIL print once per section (ruled 15:40).
  */
@@ -77,11 +77,17 @@ function barsOf(places: readonly Place[], i: EventPageInputs): string[] {
 	return out;
 }
 
+/**
+ * Whether one place label spans bars ("14 to 16", « 14 à 16 »). A verse tag ("12 · verse 2") is one bar, so a space
+ * alone does not make it plural (Fable's as-built review, 2026-12-09).
+ */
+const spansBars = (b: string): boolean => / (to|à) /.test(b);
+
 /** A ruled "Here …" sentence, its opening replaced by the places (Dann 21:48). */
 export function placed(sentenceKey: string, bars: readonly string[], language: Language, vars: Record<string, string> = {}): string {
 	const ruled = fill(t(sentenceKey, language), vars);
 	const rest = ruled.replace(/^(Here |Ici, )/, '');
-	const many = bars.length > 1 || bars.some((b) => b.includes(' '));
+	const many = bars.length > 1 || bars.some(spansBars);
 	return `${fill(t(many ? 'insights.event.lead.many' : 'insights.event.lead.one', language), { bars: joinList(bars, language) })} ${rest}`;
 }
 
@@ -169,7 +175,12 @@ export function eventPage(i: EventPageInputs): EventPage {
 		const pct = language === 'fr' ? `${Math.round(m.share * 100)}\u00a0%` : `${Math.round(m.share * 100)}%`;
 		share.push(line('insights.event.mezzo.share', 'mezzo.fact', null, { share: pct, low: P(m.zone.lowPitch), high: P(m.zone.highPitch) }));
 		share.push(line('insights.event.mezzo.question', 'mezzo.question', null, {}, true));
-		if (m.zone.moved) share.push({ runs: [{ text: fill(T('insights.event.mezzo.moved'), { low: P(MEZZO_ZONE_PITCHES.low), high: P(MEZZO_ZONE_PITCHES.high) }) }], rows: [] });
+		if (m.zone.moved) {
+			// `*…*` marks a term of art in italics (the French *primo passaggio*); event runs carry it as a title run, which
+			// sets in italics, since `prose` does not read the markers (Fable's as-built review of lane 120, 2026-12-09).
+			const moved = fill(T('insights.event.mezzo.moved'), { low: P(MEZZO_ZONE_PITCHES.low), high: P(MEZZO_ZONE_PITCHES.high) });
+			share.push({ runs: moved.split(/\*([^*]+)\*/).map((text, k) => (k % 2 ? { text, title: true } : { text })).filter((r) => r.text), rows: [] });
+		}
 	}
 	const mezzoVowels = [...new Set(byItem('mezzoPlace').map((p) => p.vowels[0]))];
 	mezzoVowels.forEach((v, k) => {
@@ -212,8 +223,9 @@ export function eventPage(i: EventPageInputs): EventPage {
 	if (notes.length > 0) {
 		const close: Run[][] = [];
 		if (questions > 0) close.push([{ text: T('insights.event.pointer') }]);
-		close.push([{ text: T(placesPrinted === 1 ? 'insights.event.pencil.one' : 'insights.event.pencil.many') }]);
-		notes[notes.length - 1].close = space(close);
+		// The pencil only when a note named a place: the share line alone names none (Fable's as-built review, 2026-12-09).
+		if (placesPrinted > 0) close.push([{ text: T(placesPrinted === 1 ? 'insights.event.pencil.one' : 'insights.event.pencil.many') }]);
+		if (close.length) notes[notes.length - 1].close = space(close);
 	}
 
 	const budgetSlots = notes.filter((n) => n.item !== 'whoop').length;
@@ -229,7 +241,7 @@ export function readingTopics(page: EventPage, language: Language): Array<{ key:
 			label:
 				n.bars.length === 0
 					? t('insights.event.readingTopic.song', language)
-					: fill(t(n.bars.length > 1 || n.bars.some((b) => b.includes(' ')) ? 'insights.event.readingTopic.many' : 'insights.event.readingTopic.one', language), { bars: joinList(n.bars, language) }),
+					: fill(t(n.bars.length > 1 || n.bars.some(spansBars) ? 'insights.event.readingTopic.many' : 'insights.event.readingTopic.one', language), { bars: joinList(n.bars, language) }),
 			rows: n.rows,
 		}));
 }

@@ -239,17 +239,17 @@ describe('item 9: the leap across a resonance change', () => {
 
 describe('the words', () => {
 	const ruled: Array<[string, string]> = [
-		['insights.event.whoop.treble.fact', "Here the pitch reaches the vowel's first resonance."],
+		['insights.event.whoop.treble.fact', "Here the pitch reaches the vowel’s first resonance."],
 		['insights.event.whoop.treble.question', 'What helps the vowel open as the pitch rises?'],
-		['insights.event.whoop.men.fact', "Here the pitch reaches the vowel's first resonance, and the sound tends to grow rounder (a “hooty” quality)."],
+		['insights.event.whoop.men.fact', "Here the pitch reaches the vowel’s first resonance, and the sound tends to grow rounder (a “hooty” quality)."],
 		['insights.event.whoop.men.question', 'What helps the vowel keep its own colour here?'],
 		['insights.event.whoop.bass.fact', 'This note also sits near the top of your range.'],
 		['insights.event.whoop.close', 'For close vowels such as [i] and [u], this point comes at a lower pitch than for open vowels.'],
-		['insights.event.handoff.fact', "Here the sustained vowel sits where the strongest part of the tone passes from the vowel's second resonance to its first."],
+		['insights.event.handoff.fact', "Here the sustained vowel sits where the strongest part of the tone passes from the vowel’s second resonance to its first."],
 		['insights.event.handoff.question', 'What helps the tone stay even through the change?'],
 		['insights.event.mezzo.question', 'What helps you move through this zone with ease?'],
-		['insights.event.mezzo.place', "Here a sustained {vowel} sits where your register changes and the pitch reaches the vowel's first resonance."],
-		['insights.event.colour.fact', "Here the octave above the sung pitch reaches the vowel's first resonance, and the vowel's colour tends to darken."],
+		['insights.event.mezzo.place', "Here a sustained {vowel} sits where your register changes and the pitch reaches the vowel’s first resonance."],
+		['insights.event.colour.fact', "Here the octave above the sung pitch reaches the vowel’s first resonance, and the vowel tends to shift toward a closer vowel."],
 		['insights.event.colour.question', 'What helps the colour change smoothly?'],
 		['insights.event.tenorClose.fact', 'Here a close vowel sits above its first resonance, where vowels become harder to tell apart.'],
 		['insights.event.tenorClose.question', 'What helps the word stay clear?'],
@@ -264,8 +264,8 @@ describe('the words', () => {
 	});
 
 	it('places the ruled "Here" sentence (Dann 21:48)', () => {
-		expect(placed('insights.event.whoop.treble.fact', ['15'], 'en')).toBe("In bar 15, the pitch reaches the vowel's first resonance.");
-		expect(placed('insights.event.whoop.treble.fact', ['15', '31', '39'], 'en')).toBe("In bars 15, 31, and 39, the pitch reaches the vowel's first resonance.");
+		expect(placed('insights.event.whoop.treble.fact', ['15'], 'en')).toBe("In bar 15, the pitch reaches the vowel’s first resonance.");
+		expect(placed('insights.event.whoop.treble.fact', ['15', '31', '39'], 'en')).toBe("In bars 15, 31, and 39, the pitch reaches the vowel’s first resonance.");
 		expect(placed('insights.event.whoop.treble.fact', ['15'], 'fr')).toBe('À la mesure 15, la hauteur atteint la première résonance de la voyelle.');
 		expect(placed('insights.event.whoop.treble.fact', ['15', '31'], 'fr')).toBe('Aux mesures 15 et 31, la hauteur atteint la première résonance de la voyelle.');
 	});
@@ -321,7 +321,7 @@ describe('the words', () => {
 		);
 		const p = eventPage({ events: e, language: 'en', barOf: (k) => String(k + 1), commentIds: new Set() });
 		expect(p.notes).toHaveLength(1);
-		expect(p.notes[0].paragraphs.map(runsText)).toEqual([`${cited("In bars 1 and 3, the pitch reaches the vowel's first resonance.", 'whoop.treble.fact')} ${cited('What helps the vowel open as the pitch rises?', 'whoop.treble.question')}`]);
+		expect(p.notes[0].paragraphs.map(runsText)).toEqual([`${cited("In bars 1 and 3, the pitch reaches the vowel’s first resonance.", 'whoop.treble.fact')} ${cited('What helps the vowel open as the pitch rises?', 'whoop.treble.question')}`]);
 		expect(runsText(p.notes[0].close!)).toBe('Explore these questions in your practice and with your teacher. Mark these notes in your score.');
 		expect(p.budgetSlots).toBe(0);
 	});
@@ -357,7 +357,8 @@ describe('the citation slots', () => {
 		const works = (slot: EventLine) => EVENT_CITATIONS[slot].map((id) => ROWS[id].work);
 		expect(works('tenorClose.fact')).toEqual(['miller2008']);
 		expect(EVENT_CITATIONS['tenorClose.fact'].map((id) => ROWS[id].pages)).toEqual([[70, 70]]);
-		expect(works('tenorClose.question')).toEqual(['miller1993', 'miller1993']);
+		expect(works('tenorClose.question')).toEqual(['miller1993', 'miller1993', 'miller1993', 'miller1993']);
+		expect(EVENT_CITATIONS['leap.fact'].map((id) => [ROWS[id].work, ROWS[id].pages])).toEqual([['bozeman2010', [295, 295]]]);
 		expect(EVENT_CITATIONS['tenorClose.question'].flatMap((id) => ROWS[id].pages ?? [])).not.toContain(48);
 		expect(EVENT_CITATIONS['leap.question'].map((id) => [ROWS[id].work, ROWS[id].pages])).toEqual([['bozeman2010', [295, 295]]]);
 	});
@@ -367,9 +368,9 @@ describe('the citation slots', () => {
 		expect(all.filter((id) => ROWS[id].work === 'henrich2011').map((id) => ROWS[id].pages)).toEqual([[1030, 1031]]);
 	});
 	it('prints the short citation after its line', () => {
-		expect(runsText(shortCitations(EVENT_CITATIONS['leap.question'], 'en'))).toBe('(Bozeman, *The Role of the First Formant in Training the Male Singing Voice*, 2010, p.\u00a0295)');
-		expect(runsText(shortCitations(EVENT_CITATIONS['tenorClose.question'], 'en'))).toBe('(Miller, *Training Tenor Voices*, 1993, pp. 42 and 45 to 47)');
-		expect(runsText(shortCitations(EVENT_CITATIONS['handoff.fact'], 'en'))).toBe('(Miller, *Resonance in Singing*, 2008, ch. 9)');
+		expect(runsText(shortCitations(EVENT_CITATIONS['leap.question'], 'en'))).toBe('(Bozeman 2010, p.\u00a0295)');
+		expect(runsText(shortCitations(EVENT_CITATIONS['tenorClose.question'], 'en'))).toBe('(Miller 1993, pp. 42 and 45 to 47)');
+		expect(runsText(shortCitations(EVENT_CITATIONS['handoff.fact'], 'en'))).toBe('(Miller 2008, pp. 70 and 71)');
 	});
 	it('a locator prints in place of pages', () => {
 		const row: CitedRow = { id: 'X', work: Object.values(ROWS)[0].work, pages: null, locator: 'ch. 9, Fig. 9.1', heading: null, quote: null };

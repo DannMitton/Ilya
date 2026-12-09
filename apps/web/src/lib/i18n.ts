@@ -1321,7 +1321,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.readiness.intro': { en: 'First, Ilya listens to the room for a moment. Then it asks you for three seconds of vocal fry, to check that the microphone hears you.', fr: 'D\u2019abord, Ilya écoute la pièce un moment. Puis il vous demande trois secondes de friture vocale, pour vérifier que le microphone vous entend.' },
 	'calib.readiness.start': { en: 'Start', fr: 'Commencer' },
 	// LANE 117 (brief `brief-code-microphone-step_r2_2026-12-08.md` step 2): the line before the browser's microphone prompt, shown by `voice/MicBefore.svelte` on the
-	// readiness screen and the capture screen. English: RULED by Dann 2026-12-08 21:24 Toronto, in his words. French: the desk's draft, RULED by Dann 2026-12-08 21:28 Toronto. Pinned in `voice/chart/ratified-strings.test.ts`.
+	// readiness screen and the capture screen. English: RULED by Dann, 2026-12-08 21:24 Toronto, in his words. French: the desk's draft, RULED by Dann, 2026-12-08 21:28 Toronto. Pinned in `voice/chart/ratified-strings.test.ts`.
 	'calib.mic.before': { en: 'Tap Start, then allow your browser to use your microphone. Ilya listens while you intone your vowels in fry. It keeps only the measurements of that fry, but discards the audio. Your microphone shuts off once you leave the recording. Your voice never leaves this device.', fr: 'Touchez Commencer, puis autorisez votre navigateur à utiliser votre microphone. Ilya écoute pendant que vous entonnez vos voyelles en friture vocale. Il ne garde que les mesures de cette friture, mais efface le son. Votre microphone s\u2019éteint dès que vous quittez l\u2019enregistrement. Votre voix ne quitte jamais cet appareil.' },
 	'calib.readiness.partQuiet': { en: 'Quiet', fr: 'Silence' },
 	'calib.readiness.quiet': { en: 'Stay silent.', fr: 'Restez en silence.' },
@@ -1487,7 +1487,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.pane.door.describe': { en: 'Describe your voice', fr: 'D\u00e9crire votre voix' },
 	'calib.pane.door.insights': { en: 'What INSIGHTS shares, and how', fr: 'Ce que partagent les APER\u00c7US, et comment' },
 	'calib.pane.chooseType': { en: 'Choose a voice type', fr: 'Choisir un type de voix' },
-	// Lane 113 (brief A1 r2 item 5, DESK DEFAULT): the first line of "What INSIGHTS shares, and how", as `calib.characteristics.lede` opens "Describe your voice". Read by `voice/InsightsShares.svelte`. French RULED by Dann 2026-12-08 (his wording, « la façon dont ils présentent »); English a DESK DEFAULT.
+	// Lane 113 (brief A1 r2 item 5, DESK DEFAULT): the first line of "What INSIGHTS shares, and how", as `calib.characteristics.lede` opens "Describe your voice". Read by `voice/InsightsShares.svelte`. French RULED by Dann, 2026-12-08 (his wording, « la façon dont ils présentent »); English a DESK DEFAULT.
 	'calib.insights.lede': { en: 'These answers shape what INSIGHTS comments on and how it presents each comment. Change them anytime.', fr: 'Ces réponses déterminent ce que les APERÇUS commentent et la façon dont ils présentent chaque commentaire. Modifiez-les à tout moment.' },
 	// Sheet line 25, RATIFIED by Dann 2026-11-16 01:13 and 01:20 (English sheet r2, French sheet r1).
 	'calib.summary.backToTen': { en: 'Back to the ten vowels', fr: 'Retour aux dix voyelles' },
@@ -1498,7 +1498,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.summary.startOverButton': { en: 'Start over', fr: 'Tout recommencer' },
 	// UNUSED SINCE N.203 lane 61 Step 2 (the characteristics screen left the takeover; the stations name themselves with `calib.pane.door.*`). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.characteristics.title': { en: 'Voice characteristics', fr: 'Caractéristiques vocales' },
-	// Lane 113 (brief A1 r2 item 8, DESK DEFAULT): "simply" and « simplement » dropped; nothing else changed. French RULED by Dann 2026-12-08; English a DESK DEFAULT.
+	// Lane 113 (brief A1 r2 item 8, DESK DEFAULT): "simply" and « simplement » dropped; nothing else changed. French RULED by Dann, 2026-12-08; English a DESK DEFAULT.
 	'calib.characteristics.lede': { en: 'These optional values sharpen MELODY and INSIGHTS. Any field can stay blank; where a value is missing, the analysis stays broad for that dimension.', fr: 'Ces valeurs facultatives précisent le CHANT et les APERÇUS. Tout champ peut rester vide. Là où une valeur manque, l\u2019analyse demeure générale pour cette dimension.' },
 	'calib.characteristics.rangeHeading': { en: 'Range', fr: 'Ambitus' },
 	'calib.characteristics.rangeLowLabel': { en: 'Lowest comfortable note', fr: 'Note la plus grave confortable' },
@@ -1535,7 +1535,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'profile.count.10': { en: 'Ten', fr: 'Dix' },
 	'profile.statusSetPlain': { en: 'Your profile is now set.', fr: 'Votre profil est maintenant établi.' },
 	// Lane 113 (brief A1 r2 item 7, DESK DEFAULT): MELODY's count takes the VOICE pane's verb from five stable core vowels, "recorded" / « capté »
-	// (`calib.pane.*`); these two reach the singer only when the profile is personal (`melody/profile-status.ts`). Was "measured" / « mesurée ». French RULED by Dann 2026-12-08; English a DESK DEFAULT.
+	// (`calib.pane.*`); these two reach the singer only when the profile is personal (`melody/profile-status.ts`). Was "measured" / « mesurée ». French RULED by Dann, 2026-12-08; English a DESK DEFAULT.
 	'profile.statusSetMeasuredSingular': { en: 'Your profile is now set with {count} vowel recorded.', fr: 'Votre profil est maintenant établi, avec {count} voyelle captée.' },
 	'profile.statusSetMeasuredPlural': { en: 'Your profile is now set with {count} vowels recorded.', fr: 'Votre profil est maintenant établi, avec {count} voyelles captées.' },
 	// RATIFIED by Dann 2026-11-19 09:25 (plural) and 2026-11-20 17:17 (singular): the sentence names VOICE, which is a link on the blank page, and no direction.
@@ -2049,7 +2049,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.r2.teacherA.many':   { en: 'Discuss these approaches with your voice teacher.', fr: 'Discutez de ces approches lors de vos cours de chant.' },
 	'insights.r2.teacherC':        { en: 'Review these sources with your voice teacher, who can weigh in on which of them actually apply to your voice.', fr: 'Passez ces sources en revue avec votre professeure ou professeur de chant, qui pourra donner son avis sur celles qui s’appliquent effectivement à votre voix.' },
 	'insights.r2.unlikely.shareHeld': { en: 'In this key, {n} percent of the singing lies above your primo passaggio, {primo}, and bar {bar} holds {a} {pitch} {vowel} for about {s} seconds, above your secondo passaggio, {secondo}.', fr: 'Dans cette tonalité, {n} % du chant se situe au-dessus de votre *primo passaggio*, {primo}, et la mesure {bar} prolonge un {vowel} sur {pitch} pendant environ {s} secondes, au-dessus de votre *secondo passaggio*, {secondo}.' },
-	// insights.r2.unlikely.together and .alone: English and French RULED by Dann 2026-12-08 22:15 Toronto (project thread), his redraft.
+	// insights.r2.unlikely.together and .alone: English and French RULED by Dann, 2026-12-08 22:15 Toronto (project thread), his redraft.
 	'insights.r2.unlikely.together': { en: 'These features make this song an unlikely fit for your voice as written.', fr: 'Ces éléments font que cette pièce, telle qu’écrite, a peu de chances de convenir à votre voix.' },
 	// The "unlikely" paragraph when only one reason, or a note out of range, exists: the next five, French RATIFIED by Dann 2026-10-12 11:48 (`docs/sessions/draft-french-owed_r1_2026-10-12.md`, section A); primo and secondo passaggio in full, 11:49 (`PRODUCT.md`).
 	'insights.r2.unlikely.share':  { en: 'In this key, {n} percent of the singing lies above your primo passaggio, {primo}.', fr: 'Dans cette tonalité, {n} % du chant se situe au-dessus de votre *primo passaggio*, {primo}.' },
@@ -2135,37 +2135,41 @@ const strings: Record<string, Record<Language, string>> = {
 	// LANE 120, INSIGHTS NAMES THE ACOUSTIC EVENT FOR EACH VOICE TYPE (brief `brief-code-insights-acoustic-events_r3_2026-12-08.md`).
 	// Every English line of the cue register is RULED by Dann, 2026-12-08 15:23 to 15:40 Toronto, one at a time; the time is on each.
 	// Lines marked DESK DRAFT in English are the desk's, not ruled. EVERY FRENCH LINE HERE IS A DRAFT, NOT RULED, for Dann before the ship.
-	// A ruled "Here …" sentence prints with "Here" replaced by its places (Dann 2026-12-08 21:48, "yes"): `insights.event.lead.*`.
-	'insights.event.whoop.treble.fact': { en: 'Here the pitch reaches the vowel\'s first resonance.', fr: 'Ici, la hauteur atteint la première résonance de la voyelle.' }, // RULED 15:23
+	// A ruled "Here …" sentence prints with "Here" replaced by its places (Dann, 2026-12-08 21:48, "yes"): `insights.event.lead.*`.
+	// Lane 120's event notes: every French line below, and the new English (the plural bass line, mezzo.moved, leap.lead.*,
+	// readingTopic.*, placeholder.event.*), RULED by Dann on 2026-12-08 at 23:54 Toronto in project chat ("ok these look good"),
+	// with « une sonorité de type « youhou » » (23:53) and « pièce » for « mélodie » (23:53).
+	'insights.event.whoop.treble.fact': { en: 'Here the pitch reaches the vowel’s first resonance.', fr: 'Ici, la hauteur atteint la première résonance de la voyelle.' }, // RULED 15:23
 	'insights.event.whoop.treble.question': { en: 'What helps the vowel open as the pitch rises?', fr: 'Qu\u2019est-ce qui aide la voyelle à s\u2019ouvrir à mesure que la hauteur monte?' }, // RULED 15:23
-	'insights.event.whoop.men.fact': { en: 'Here the pitch reaches the vowel\'s first resonance, and the sound tends to grow rounder (a \u201chooty\u201d quality).', fr: 'Ici, la hauteur atteint la première résonance de la voyelle, et le son tend à s\u2019arrondir (une sonorité «\u00a0hululante\u00a0»).' }, // RULED 15:24
+	'insights.event.whoop.men.fact': { en: 'Here the pitch reaches the vowel’s first resonance, and the sound tends to grow rounder (a \u201chooty\u201d quality).', fr: 'Ici, la hauteur atteint la première résonance de la voyelle, et le son tend à s\u2019arrondir (une sonorité de type «\u00a0youhou\u00a0»).' }, // RULED 15:24
 	'insights.event.whoop.men.question': { en: 'What helps the vowel keep its own colour here?', fr: 'Qu\u2019est-ce qui aide la voyelle à garder ici sa propre couleur?' }, // RULED 15:24
-	'insights.event.whoop.bass.fact': { en: 'This note also sits near the top of your range.', fr: 'Cette note se situe aussi près du sommet de votre étendue.' }, // RULED 15:25
-	'insights.event.whoop.bass.fact.many': { en: 'These notes also sit near the top of your range.', fr: 'Ces notes se situent aussi près du sommet de votre étendue.' }, // DESK DRAFT: the ruled line for several notes
-	'insights.event.whoop.close': { en: 'For close vowels such as [i] and [u], this point comes at a lower pitch than for open vowels.', fr: 'Pour les voyelles fermées comme [i] et [u], ce point survient à une hauteur plus grave que pour les voyelles ouvertes.' }, // RULED 15:27
-	'insights.event.handoff.fact': { en: 'Here the sustained vowel sits where the strongest part of the tone passes from the vowel\'s second resonance to its first.', fr: 'Ici, la voyelle soutenue se situe là où la partie la plus puissante du son passe de la deuxième résonance de la voyelle à la première.' }, // RULED 15:28
-	'insights.event.handoff.question': { en: 'What helps the tone stay even through the change?', fr: 'Qu\u2019est-ce qui aide le son à rester égal à travers ce changement?' }, // RULED 15:28
-	'insights.event.mezzo.share': { en: 'In this song, about {share} of your sung time falls between {low} and {high}, where your register changes and the colour of your vowels changes too.', fr: 'Dans cette mélodie, environ {share} de votre temps chanté se situe entre {low} et {high}, là où votre registre change et où la couleur de vos voyelles change aussi.' }, // RULED 15:30, with {low} and {high} E♭4 and G4; they follow a typed primo (Dann 21:50)
+	'insights.event.whoop.bass.fact': { en: 'This note also sits near the top of your range.', fr: 'Cette note se situe aussi près du sommet de votre ambitus.' }, // RULED 15:25
+	'insights.event.whoop.bass.fact.many': { en: 'These notes also sit near the top of your range.', fr: 'Ces notes se situent aussi près du sommet de votre ambitus.' }, // DESK DRAFT: the ruled line for several notes
+	'insights.event.whoop.close': { en: 'For close vowels such as [i] and [u], this point comes at a lower pitch than for open vowels.', fr: 'Pour les voyelles fermées comme [i] et [u], ce point se situe à une hauteur plus grave que pour les voyelles ouvertes.' }, // RULED 15:27
+	'insights.event.handoff.fact': { en: 'Here the sustained vowel sits where the strongest part of the tone passes from the vowel’s second resonance to its first.', fr: 'Ici, la voyelle soutenue se situe là où la partie la plus puissante du son passe de la deuxième résonance de la voyelle à la première.' }, // RULED 15:28
+	'insights.event.handoff.question': { en: 'What helps the tone stay even through the change?', fr: 'Qu\u2019est-ce qui aide le son à rester égal pendant ce changement?' }, // RULED 15:28
+	'insights.event.mezzo.share': { en: 'In this song, about {share} of your sung time falls between {low} and {high}, where your register changes and the colour of your vowels changes too.', fr: 'Dans cette pièce, environ {share} de votre temps chanté se situe entre {low} et {high}, là où votre registre change et où la couleur de vos voyelles change aussi.' }, // RULED 15:30, with {low} and {high} E♭4 and G4; they follow a typed primo (Dann 21:50)
 	'insights.event.mezzo.question': { en: 'What helps you move through this zone with ease?', fr: 'Qu\u2019est-ce qui vous aide à traverser cette zone avec aisance?' }, // RULED 15:30
 	'insights.event.mezzo.moved': { en: 'This span starts at your own primo passaggio; the span Bozeman publishes is {low} to {high}.', fr: 'Cette zone part de votre propre *primo passaggio*; la zone que publie Bozeman va de {low} à {high}.' }, // DESK DRAFT (Dann 21:50: "a note comparing it to Bozeman's published values")
-	'insights.event.mezzo.place': { en: 'Here a sustained {vowel} sits where your register changes and the pitch reaches the vowel\'s first resonance.', fr: 'Ici, un {vowel} soutenu se situe là où votre registre change et où la hauteur atteint la première résonance de la voyelle.' }, // RULED 15:35
-	'insights.event.colour.fact': { en: 'Here the octave above the sung pitch reaches the vowel\'s first resonance, and the vowel\'s colour tends to darken.', fr: 'Ici, l\u2019octave au-dessus de la hauteur chantée atteint la première résonance de la voyelle, et la couleur de la voyelle tend à s\u2019assombrir.' }, // RULED 15:36
+	'insights.event.mezzo.place': { en: 'Here a sustained {vowel} sits where your register changes and the pitch reaches the vowel’s first resonance.', fr: 'Ici, un {vowel} soutenu se situe là où votre registre change et où la hauteur atteint la première résonance de la voyelle.' }, // RULED 15:35
+	// insights.event.colour.fact: amended by Dann on 2026-12-08 at 23:35 Toronto to Bozeman's own wording (2010, p. 293); French DRAFT.
+	'insights.event.colour.fact': { en: 'Here the octave above the sung pitch reaches the vowel’s first resonance, and the vowel tends to shift toward a closer vowel.', fr: 'Ici, l\u2019octave au-dessus de la hauteur chantée atteint la première résonance de la voyelle, et la voyelle tend à glisser vers une voyelle plus fermée.' }, // RULED 15:36; amended (see the line above)
 	'insights.event.colour.question': { en: 'What helps the colour change smoothly?', fr: 'Qu\u2019est-ce qui aide la couleur à changer en douceur?' }, // RULED 15:36
 	'insights.event.tenorClose.fact': { en: 'Here a close vowel sits above its first resonance, where vowels become harder to tell apart.', fr: 'Ici, une voyelle fermée se situe au-dessus de sa première résonance, là où les voyelles deviennent plus difficiles à distinguer.' }, // RULED 15:37
 	'insights.event.tenorClose.question': { en: 'What helps the word stay clear?', fr: 'Qu\u2019est-ce qui aide le mot à rester clair?' }, // RULED 15:37
 	'insights.event.leap.fact': { en: 'This leap crosses a resonance change for the vowel.', fr: 'Ce saut franchit un changement de résonance pour la voyelle.' }, // RULED 15:39
-	'insights.event.leap.question': { en: 'What helps the vowel carry across the leap?', fr: 'Qu\u2019est-ce qui aide la voyelle à porter à travers le saut?' }, // RULED 15:39
+	'insights.event.leap.question': { en: 'What helps the vowel carry across the leap?', fr: 'Qu\u2019est-ce qui aide la voyelle à traverser le saut?' }, // RULED 15:39
 	'insights.event.leap.lead.one': { en: 'In bar {bars}, the leap crosses a resonance change for the vowel.', fr: 'À la mesure {bars}, le saut franchit un changement de résonance pour la voyelle.' }, // DESK DRAFT: the ruled line, placed, where no comment carries it
 	'insights.event.leap.lead.many': { en: 'In bars {bars}, each leap crosses a resonance change for its vowel.', fr: 'Aux mesures {bars}, chaque saut franchit un changement de résonance pour sa voyelle.' }, // DESK DRAFT
 	'insights.event.pointer': { en: 'Explore these questions in your practice and with your teacher.', fr: 'Explorez ces questions dans votre travail personnel et avec votre professeure ou professeur.' }, // RULED 15:40
-	'insights.event.pencil.many': { en: 'Mark these notes in your score.', fr: 'Marquez ces notes dans votre partition.' }, // RULED 15:40
-	'insights.event.pencil.one': { en: 'Mark this note in your score.', fr: 'Marquez cette note dans votre partition.' }, // RULED 15:40
+	'insights.event.pencil.many': { en: 'Mark these notes in your score.', fr: 'Marquez ces notes sur votre partition.' }, // RULED 15:40
+	'insights.event.pencil.one': { en: 'Mark this note in your score.', fr: 'Marquez cette note sur votre partition.' }, // RULED 15:40
 	'insights.event.lead.one': { en: 'In bar {bars},', fr: 'À la mesure {bars},' }, // RULED 21:48 ("In bar 15, the pitch reaches …")
 	'insights.event.lead.many': { en: 'In bars {bars},', fr: 'Aux mesures {bars},' }, // RULED 21:48
 	'insights.event.barRange': { en: '{a} to {b}', fr: '{a} à {b}' }, // DESK DRAFT: a place that spans bars
 	'insights.event.readingTopic.one': { en: 'Bar {bars}:', fr: 'Mesure {bars}\u00a0:' }, // DESK DRAFT: an event note's topic in Further reading
 	'insights.event.readingTopic.many': { en: 'Bars {bars}:', fr: 'Mesures {bars}\u00a0:' }, // DESK DRAFT
-	'insights.event.readingTopic.song': { en: 'This song:', fr: 'Cette mélodie\u00a0:' }, // DESK DRAFT: the topic of the mezzo share line when it prints alone
+	'insights.event.readingTopic.song': { en: 'This song:', fr: 'Cette pièce\u00a0:' }, // DESK DRAFT: the topic of the mezzo share line when it prints alone
 	// Rows 22 and 23.
 	'insights.r2.pieceTessitura':  { en: 'this piece’s tessitura',   fr: 'la tessiture de la pièce' },
 	'insights.r2.yourTessitura':   { en: 'your comfortable working zone, typed',         fr: 'votre zone de travail confortable, telle que vous l’avez indiquée' },
@@ -2284,7 +2288,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'voiceIntake.count.8': { en: 'Eight', fr: 'Huit' },
 	'voiceIntake.count.9': { en: 'Nine', fr: 'Neuf' },
 	'voiceIntake.count.10': { en: 'Ten', fr: 'Dix' },
-	// Lane 113 (brief A1 r2 item 6, DESK DEFAULT): a full stop, as its five siblings end. French RULED by Dann 2026-12-08; English a DESK DEFAULT.
+	// Lane 113 (brief A1 r2 item 6, DESK DEFAULT): a full stop, as its five siblings end. French RULED by Dann, 2026-12-08; English a DESK DEFAULT.
 	'voiceIntake.notSure': { en: 'Not sure.', fr: 'Je ne sais pas.' },
 	'voiceIntake.clear': { en: 'Clear answer', fr: 'Effacer la réponse' },
 	'voiceIntake.top.stem': { en: 'How is the top of your voice right now, around and above your secondary passaggio?', fr: 'Où en est le haut de votre voix en ce moment, autour et au-dessus de votre <em>passaggio</em> secondaire?' },
@@ -2325,7 +2329,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'voiceIntake.acoustics.3': { en: 'I know the main ideas: resonance, harmonics, and turning over.', fr: 'J\u2019en connais les idées principales\u00a0: la résonance, les harmoniques, le changement de timbre.' },
 	'voiceIntake.acoustics.4': { en: 'I use them in my teaching or my practice.', fr: 'Je les emploie dans mon enseignement ou ma pratique.' },
 	'voiceIntake.acoustics.5': { en: 'I read and discuss voice acoustics research.', fr: 'Je lis et commente la recherche en acoustique vocale.' },
-	// English and French RULED by Dann 2026-12-08, reopening his ratification of 2026-09-25 (lane 113): a fieldset legend that ends with a full stop, as `voiceIntake.appear.count` does.
+	// English and French RULED by Dann, 2026-12-08, reopening his ratification of 2026-09-25 (lane 113): a fieldset legend that ends with a full stop, as `voiceIntake.appear.count` does.
 	'voiceIntake.topics.stem': { en: 'Choose what you would like INSIGHTS to comment on.', fr: 'Choisissez ce que vous aimeriez que les APERÇUS commentent.' },
 	'voiceIntake.topic.high': { en: 'High notes', fr: 'Les notes aiguës' },
 	'voiceIntake.topic.low': { en: 'Low notes', fr: 'Les notes graves' },
@@ -2334,7 +2338,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'voiceIntake.topic.softHigh': { en: 'Soft singing up high', fr: 'Le chant <em>piano</em> dans l\u2019aigu' },
 	'voiceIntake.topic.other': { en: 'Other things worth noticing', fr: 'Les autres points à remarquer' },
 	'voiceIntake.appear.heading': { en: 'How comments appear', fr: 'Présentation des commentaires' },
-	// Lane 113 (brief A1 r2 item 9): no "should". English and French RULED by Dann 2026-12-08, his wording: a fieldset legend that ends with a full stop, an instruction parallel with `voiceIntake.topics.stem`.
+	// Lane 113 (brief A1 r2 item 9): no "should". English and French RULED by Dann, 2026-12-08, his wording: a fieldset legend that ends with a full stop, an instruction parallel with `voiceIntake.topics.stem`.
 	'voiceIntake.appear.count': { en: 'Choose how many suggestions each comment shows.', fr: 'Choisissez combien de suggestions chaque commentaire affiche.' },
 	'voiceIntake.appear.two': { en: 'Two, with the rest a tap away', fr: 'Deux, les autres affichées sur demande' },
 	'voiceIntake.appear.all': { en: 'All of them', fr: 'Toutes' },
@@ -2458,7 +2462,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'key.band.try': { en: 'Try another key', fr: 'Essayer une autre tonalit\u00e9' },
 	'key.band.transposed': { en: 'Key: {key}, transposed', fr: 'Tonalit\u00e9\u00a0: {key}, apr\u00e8s transposition' },
 	'key.band.backToPrinted': { en: 'As printed', fr: 'Tonalit\u00e9 imprim\u00e9e' },
-	// key.ruler.readoutPick and key.dock.pick: Dann 2026-12-08 22:18 Toronto rejected "Ilya's recommendation" and "Ilya's pick": the key name alone. Ilya still finds the key with fewer challenges, without saying so.
+	// key.ruler.readoutPick and key.dock.pick: Dann, 2026-12-08 22:18 Toronto rejected "Ilya's recommendation" and "Ilya's pick": the key name alone. Ilya still finds the key with fewer challenges, without saying so.
 	'key.ruler.readoutPick': { en: '{interval} \u00b7 {key}', fr: '{interval} \u00b7 {key}' },
 	'key.ruler.readout': { en: '{interval} \u00b7 {key}', fr: '{interval} \u00b7 {key}' },
 	'key.page.header': { en: 'Transposed {interval} from {key}, at the singer\u2019s choice.', fr: 'Transposition {interval} \u00e0 partir de {key}, au choix de l\u2019interpr\u00e8te.' },
