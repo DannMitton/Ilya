@@ -44,23 +44,6 @@ const EXEMPT_KEYS: Record<string, string> = {
 };
 
 /**
- * OWED TO THE ADVICE-LINES LANE, AND THAT LANE DELETES THIS CONSTANT. Lane 112 retires DRAWER / « TIROIR »
- * (Dann 2026-11-18, `OPEN.md`, "THE NAME OF THE CONTROL SURFACE"). These six values still say "the DRAWER on the
- * left" / « le TIROIR de gauche », and `brief-code-advice-lines-name-their-section_r3_2026-12-03.md` rewrites all six
- * to name their section. They are excused from the two new drawer patterns ONLY; every other pattern still reads them.
- */
-const OWED_TO_ADVICE_LANE: readonly string[] = [
-	'placeholder.line.many',
-	'placeholder.line.one',
-	'placeholder.line.markup.many',
-	'placeholder.line.markup.one',
-	'placeholder.line.markup.belowCore',
-	'placeholder.line.markup.belowCoreOne',
-];
-/** The patterns `OWED_TO_ADVICE_LANE` is excused from: the drawer's visible name before 2026-11-18. */
-const OWED_PATTERNS: readonly string[] = ['\\bDRAWER\\b', '\\bTIROIR\\b'];
-
-/**
  * THE GUIDE GUARD OF LANE 112 (brief r5, section 6). Until row 171's successor reads every pattern on the Guide, the
  * Guide is read for the names this lane retires: the drawer's old name in any case, ruling 5's « commutateur »
  * (now « basculeur »), and the row's old name, capitalized "Notation". One heading is excepted by its text: it names
@@ -178,33 +161,13 @@ describe('no retired name is in anything a singer reads', () => {
 		const patterns = PATTERNS.filter((p) => p.language === lang && readsOn(p, 'i18n'));
 		const hits = stringKeys()
 			.filter((k) => !(k in EXEMPT_KEYS))
-			.flatMap((k) => {
-				const read = OWED_TO_ADVICE_LANE.includes(k) ? patterns.filter((p) => !OWED_PATTERNS.includes(p.source)) : patterns;
-				return retiredIn(t(k, lang), read).map((h) => `${k} [${h}]`);
-			});
+			.flatMap((k) => retiredIn(t(k, lang), patterns).map((h) => `${k} [${h}]`));
 		expect(hits).toEqual([]);
 	});
 
 	it('the exempt keys still exist, so the exemption is not vacuous', () => {
 		const keys = stringKeys();
 		for (const k of Object.keys(EXEMPT_KEYS)) expect(keys).toContain(k);
-	});
-
-	it('the keys owed to the advice-lines lane are exactly six, and the two patterns they are excused from are the record\'s', () => {
-		expect(OWED_TO_ADVICE_LANE).toHaveLength(6);
-		expect(new Set(OWED_TO_ADVICE_LANE).size).toBe(6);
-		expect(OWED_PATTERNS).toHaveLength(2);
-		for (const s of OWED_PATTERNS) expect(PATTERNS.some((p) => p.conceptId === 'drawer' && p.source === s), s).toBe(true);
-	});
-
-	it.each(['en', 'fr'] as const)('each owed key still exists and still trips a drawer pattern in %s, so the excuse is not stale', (lang) => {
-		const drawer = PATTERNS.filter((p) => p.language === lang && OWED_PATTERNS.includes(p.source));
-		expect(drawer).toHaveLength(1);
-		const keys = stringKeys();
-		for (const k of OWED_TO_ADVICE_LANE) {
-			expect(keys, k).toContain(k);
-			expect(retiredIn(t(k, lang), drawer), `${k} ${lang}`).toHaveLength(1);
-		}
 	});
 
 	it.each(['en', 'fr'] as const)('LEARN, %s branch, comments aside, says no retired name', (lang) => {
