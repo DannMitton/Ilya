@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,408 keys.
+   This file holds 1,409 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -44,7 +44,7 @@
    group.          3  the drawer's band names: lib/components/Drawer/Drawer.svelte (LEGACY KEY: `group.scoreMarkup`)
    guide.          5  lib/components/Reading/GuideSources.svelte, lib/components/Drawer/Drawer.svelte
    input.          8  lib/components/Drawer/IntakePanel.svelte
-   insights.     224  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/tessituragram-layout.ts (LEGACY KEYS: `insights.fit.*`)
+   insights.     225  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/tessituragram-layout.ts (LEGACY KEYS: `insights.fit.*`)
    inspector.     43  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte
    intake.        54  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           30  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
@@ -2156,7 +2156,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.event.leap.question': { en: 'What helps the vowel carry across the leap?', fr: 'Qu\u2019est-ce qui aide la voyelle à porter à travers le saut?' }, // RULED 15:39
 	'insights.event.leap.lead.one': { en: 'In bar {bars}, the leap crosses a resonance change for the vowel.', fr: 'À la mesure {bars}, le saut franchit un changement de résonance pour la voyelle.' }, // DESK DRAFT: the ruled line, placed, where no comment carries it
 	'insights.event.leap.lead.many': { en: 'In bars {bars}, each leap crosses a resonance change for its vowel.', fr: 'Aux mesures {bars}, chaque saut franchit un changement de résonance pour sa voyelle.' }, // DESK DRAFT
-	'insights.event.pointer': { en: 'Explore these questions in your practice and with your teacher.', fr: 'Explorez ces questions dans votre travail personnel et avec votre professeur.' }, // RULED 15:40
+	'insights.event.pointer': { en: 'Explore these questions in your practice and with your teacher.', fr: 'Explorez ces questions dans votre travail personnel et avec votre professeure ou professeur.' }, // RULED 15:40
 	'insights.event.pencil.many': { en: 'Mark these notes in your score.', fr: 'Marquez ces notes dans votre partition.' }, // RULED 15:40
 	'insights.event.pencil.one': { en: 'Mark this note in your score.', fr: 'Marquez cette note dans votre partition.' }, // RULED 15:40
 	'insights.event.lead.one': { en: 'In bar {bars},', fr: 'À la mesure {bars},' }, // RULED 21:48 ("In bar 15, the pitch reaches …")
@@ -2164,6 +2164,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.event.barRange': { en: '{a} to {b}', fr: '{a} à {b}' }, // DESK DRAFT: a place that spans bars
 	'insights.event.readingTopic.one': { en: 'Bar {bars}:', fr: 'Mesure {bars}\u00a0:' }, // DESK DRAFT: an event note's topic in Further reading
 	'insights.event.readingTopic.many': { en: 'Bars {bars}:', fr: 'Mesures {bars}\u00a0:' }, // DESK DRAFT
+	'insights.event.readingTopic.song': { en: 'This song:', fr: 'Cette mélodie\u00a0:' }, // DESK DRAFT: the topic of the mezzo share line when it prints alone
 	// Rows 22 and 23.
 	'insights.r2.pieceTessitura':  { en: 'this piece’s tessitura',   fr: 'la tessiture de la pièce' },
 	'insights.r2.yourTessitura':   { en: 'your comfortable working zone, typed',         fr: 'votre zone de travail confortable, telle que vous l’avez indiquée' },

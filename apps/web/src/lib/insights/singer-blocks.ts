@@ -240,7 +240,6 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 	const bars = model.passaggioBars;
 	if (bars.length === 1) keyLines.push(fill(T('insights.r2.nearPassaggioOne'), { bars: bars[0] }));
 	else if (bars.length > 1) keyLines.push(fill(T('insights.r2.nearPassaggio'), { count: countWord(bars.length, language), bars: joinList(bars, language) }));
-	if (i.events?.mezzoLine) keyLines.push(i.events.mezzoLine); // lane 120, item 6: the mezzo share line joins C2 (Dann 2026-12-08 11:55)
 	if (keyLines.length > 0) reasons.push({ label: T('insights.r2.reason.key'), lines: keyLines });
 
 	out.push({

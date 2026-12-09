@@ -37,8 +37,6 @@ export interface EventPage {
 	notes: EventNote[];
 	/** Item 9 sentences that join the comment at their arrival note (DESK, answer 5), by event id. */
 	joins: Map<string, Run[]>;
-	/** Item 6's share line for the conclusion's reasons, as page text (`*…*` sets a title in italics). */
-	mezzoLine: string | null;
 	/** Notes a Q6 topic hid. */
 	hidden: number;
 	/** The notes of items 5 to 9 that print on their own: each takes a slot of the comments' budget (DESK, answer 5b). */
@@ -89,10 +87,15 @@ export function placed(sentenceKey: string, bars: readonly string[], language: L
 
 const cite = (line: EventLine, language: Language): Run[] => shortCitations(EVENT_CITATIONS[line], language);
 
-/** A sentence, then its citation where one is owed no longer. */
+/**
+ * A sentence with its citation. A statement takes it before its full stop, as the note comments do ("… thin it
+ * (Bozeman, …, p. 97)."); a question keeps its question mark and takes the citation after it (DESK DEFAULT).
+ */
 function withCite(text: string, line: EventLine | null, language: Language): Run[] {
 	const c = line ? cite(line, language) : [];
-	return c.length ? [{ text: `${text} ` }, ...c] : [{ text }];
+	if (!c.length) return [{ text }];
+	if (text.endsWith('.')) return [{ text: `${text.slice(0, -1)} ` }, ...c, { text: '.' }];
+	return [{ text: `${text} ` }, ...c];
 }
 
 function space(runs: Run[][]): Run[] {
@@ -123,16 +126,18 @@ export function eventPage(i: EventPageInputs): EventPage {
 	let placesPrinted = 0;
 
 	const byItem = (item: EventItem) => events.places.filter((p) => p.item === item);
-	const note = (item: EventItem, places: Place[], sentences: Array<{ runs: Run[]; question?: boolean; rows: readonly string[] }>, bars: string[] = barsOf(places, i)) => {
+	type Sentence = { runs: Run[]; question?: boolean; rows: readonly string[] };
+	const note = (item: EventItem, places: Place[], sentences: Sentence[], bars: string[] = barsOf(places, i), lead: Sentence[] = []) => {
 		if (places.length === 0) return;
 		if (!topicOn(item, i.intake)) {
 			hidden++;
 			return;
 		}
-		questions += sentences.filter((s) => s.question).length;
+		questions += [...lead, ...sentences].filter((s) => s.question).length;
 		placesPrinted += places.reduce((n, p) => n + p.heads.length, 0);
 		const ph = placeholderOf(places, i);
-		notes.push({ item, order: places[0].order, paragraphs: [space(sentences.map((s) => s.runs))], ...(ph ? { placeholder: ph } : {}), rows: sentences.flatMap((s) => [...s.rows]), bars });
+		const paragraphs = [...(lead.length ? [space(lead.map((s) => s.runs))] : []), space(sentences.map((s) => s.runs))];
+		notes.push({ item, order: places[0].order, paragraphs, ...(ph ? { placeholder: ph } : {}), rows: [...lead, ...sentences].flatMap((s) => [...s.rows]), bars });
 	};
 	const line = (key: string, slot: EventLine | null, bars: string[] | null, vars: Record<string, string> = {}, question = false) => ({
 		runs: withCite(bars ? placed(key, bars, language, vars) : fill(T(key), vars), slot, language),
@@ -154,12 +159,30 @@ export function eventPage(i: EventPageInputs): EventPage {
 	// Item 5, the hand-off.
 	const handoff = byItem('handoff');
 	note('handoff', handoff, [line('insights.event.handoff.fact', 'handoff.fact', barsOf(handoff, i)), line('insights.event.handoff.question', 'handoff.question', null, {}, true)]);
-	// Item 6's named places: one note per vowel, since the vowel is in the fact.
-	for (const v of [...new Set(byItem('mezzoPlace').map((p) => p.vowels[0]))]) {
+	// Item 6. THE SHARE LINE sits with the mezzo's places (DESK, answer 2 to Step 1): it leads the first place's note,
+	// as its own paragraph, and carries the question, so no place repeats it (Dann 15:31, consolidate). With no place,
+	// it prints alone, first in the section, since it speaks of the whole song.
+	const m = events.mezzoShare;
+	const share: Sentence[] = [];
+	if (m) {
+		const P = (p: Parameters<typeof pitchName>[0]) => pitchName(p, language);
+		const pct = language === 'fr' ? `${Math.round(m.share * 100)}\u00a0%` : `${Math.round(m.share * 100)}%`;
+		share.push(line('insights.event.mezzo.share', 'mezzo.fact', null, { share: pct, low: P(m.zone.lowPitch), high: P(m.zone.highPitch) }));
+		share.push(line('insights.event.mezzo.question', 'mezzo.question', null, {}, true));
+		if (m.zone.moved) share.push({ runs: [{ text: fill(T('insights.event.mezzo.moved'), { low: P(MEZZO_ZONE_PITCHES.low), high: P(MEZZO_ZONE_PITCHES.high) }) }], rows: [] });
+	}
+	const mezzoVowels = [...new Set(byItem('mezzoPlace').map((p) => p.vowels[0]))];
+	mezzoVowels.forEach((v, k) => {
 		const places = byItem('mezzoPlace').filter((p) => p.vowels[0] === v);
-		// CONSOLIDATE (Dann 15:31): where the share line prints, it carries the question, so the place does not repeat it.
 		const fact = line('insights.event.mezzo.place', 'mezzo.fact', barsOf(places, i), { vowel: `[${v}]` });
-		note('mezzoPlace', places, events.mezzoShare ? [fact] : [fact, line('insights.event.mezzo.question', 'mezzo.question', null, {}, true)]);
+		note('mezzoPlace', places, share.length ? [fact] : [fact, line('insights.event.mezzo.question', 'mezzo.question', null, {}, true)], barsOf(places, i), k === 0 ? share : []);
+	});
+	if (share.length && mezzoVowels.length === 0) {
+		if (!topicOn('mezzoPlace', i.intake)) hidden++;
+		else {
+			questions++;
+			notes.push({ item: 'mezzoPlace', order: -1, paragraphs: [space(share.map((s) => s.runs))], rows: share.flatMap((s) => [...s.rows]), bars: [] });
+		}
 	}
 	// Item 7, the colour change.
 	const colour = byItem('colour');
@@ -193,22 +216,8 @@ export function eventPage(i: EventPageInputs): EventPage {
 		notes[notes.length - 1].close = space(close);
 	}
 
-	// Item 6's share line, for the conclusion.
-	let mezzoLine: string | null = null;
-	const m = events.mezzoShare;
-	if (m) {
-		const P = (p: Parameters<typeof pitchName>[0]) => pitchName(p, language);
-		const share = language === 'fr' ? `${Math.round(m.share * 100)} %` : `${Math.round(m.share * 100)}%`;
-		const parts = [
-			runsText(withCite(fill(T('insights.event.mezzo.share'), { share, low: P(m.zone.lowPitch), high: P(m.zone.highPitch) }), 'mezzo.fact', language)),
-			runsText(withCite(T('insights.event.mezzo.question'), 'mezzo.question', language)),
-		];
-		if (m.zone.moved) parts.push(fill(T('insights.event.mezzo.moved'), { low: P(MEZZO_ZONE_PITCHES.low), high: P(MEZZO_ZONE_PITCHES.high) }));
-		mezzoLine = parts.join(' ');
-	}
-
 	const budgetSlots = notes.filter((n) => n.item !== 'whoop').length;
-	return { notes, joins, mezzoLine, hidden, budgetSlots };
+	return { notes, joins, hidden, budgetSlots };
 }
 
 /** Each note as a Further reading topic, "Bars 15, 31, and 39:" (DESK DRAFT label). */
@@ -217,7 +226,10 @@ export function readingTopics(page: EventPage, language: Language): Array<{ key:
 		.filter((n) => n.rows.length > 0)
 		.map((n, k) => ({
 			key: `event:${n.item}:${k}`,
-			label: fill(t(n.bars.length > 1 || n.bars.some((b) => b.includes(' ')) ? 'insights.event.readingTopic.many' : 'insights.event.readingTopic.one', language), { bars: joinList(n.bars, language) }),
+			label:
+				n.bars.length === 0
+					? t('insights.event.readingTopic.song', language)
+					: fill(t(n.bars.length > 1 || n.bars.some((b) => b.includes(' ')) ? 'insights.event.readingTopic.many' : 'insights.event.readingTopic.one', language), { bars: joinList(n.bars, language) }),
 			rows: n.rows,
 		}));
 }

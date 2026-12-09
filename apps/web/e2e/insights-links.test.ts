@@ -25,7 +25,9 @@ async function toInsights(page: Page) {
 	await page.locator('#tab-insights').click();
 	await expect(page.locator('.insights-container')).toBeVisible({ timeout: 20_000 });
 }
-const shares = (page: Page, language = 'en') => page.locator('.insights-container').getByRole('button', { name: language === 'fr' ? 'Ce que partagent les APERÇUS, et comment' : 'What INSIGHTS shares, and how' });
+/* Lane 120: where the notes block breaks across a page, each page draws the whole block, clipped (`InsightsPane.svelte`, the `part`
+   snippet), so its links are in the page twice. They close the block, so the last copy is the one the reader sees. */
+const shares = (page: Page, language = 'en') => page.locator('.insights-container').getByRole('button', { name: language === 'fr' ? 'Ce que partagent les APERÇUS, et comment' : 'What INSIGHTS shares, and how' }).last();
 const station = (page: Page, name: RegExp) => page.getByRole('button', { name });
 const SHARES = /^what insights shares, and how$/i;
 
@@ -66,8 +68,10 @@ test.describe('L1: What INSIGHTS shares, and how', () => {
 		await toInsights(page);
 		await expect(shares(page)).toBeVisible({ timeout: 20_000 });
 		await page.emulateMedia({ media: 'print' });
-		await expect(page.locator('.insights-container .notes-links')).toHaveCount(1);
-		expect(await page.locator('.insights-container .notes-links').first().evaluate((el) => getComputedStyle(el).display)).toBe('none');
+		// Lane 120: a notes block split across two pages draws its links once per page (see `shares`); none of them prints.
+		const copies = page.locator('.insights-container .notes-links');
+		expect(await copies.count()).toBeGreaterThanOrEqual(1);
+		expect(new Set(await copies.evaluateAll((els) => els.map((el) => getComputedStyle(el).display)))).toEqual(new Set(['none']));
 		await expect(page.locator('.insights-container')).toContainText('Method:');
 	});
 
@@ -93,7 +97,7 @@ test.describe('L4: a link to record vowels, beside L1, where the findings rest o
 		test.setTimeout(90_000);
 		await open(page, { formants: {} });
 		await toInsights(page);
-		const link = page.locator('.insights-container').getByRole('button', { name: 'Record your vowels' });
+		const link = page.locator('.insights-container').getByRole('button', { name: 'Record your vowels' }).last();
 		await expect(link).toBeVisible({ timeout: 20_000 });
 		await expect(shares(page)).toBeVisible();
 		await link.click();
@@ -106,7 +110,7 @@ test.describe('L4: a link to record vowels, beside L1, where the findings rest o
 		test.setTimeout(90_000);
 		await open(page, { formants: {} }, 'fr');
 		await toInsights(page);
-		await expect(page.locator('.insights-container').getByRole('button', { name: 'Capter vos voyelles' })).toBeVisible({ timeout: 20_000 });
+		await expect(page.locator('.insights-container').getByRole('button', { name: 'Capter vos voyelles' }).last()).toBeVisible({ timeout: 20_000 });
 	});
 	test('is not drawn when the singer\'s own profile stands, five of the six core vowels (the Method line then rests on the singer’s samples; lane 67)', async ({ page }) => {
 		test.setTimeout(90_000);
