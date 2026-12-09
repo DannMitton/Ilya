@@ -64,7 +64,7 @@ export type Block =
 	| { kind: 'comment'; heading?: string; tag: string; comment: RenderedComment; teacher?: string; placeholder?: string; extra?: Run[] }
 	| { kind: 'more'; label: string; comments: Array<{ tag: string; comment: RenderedComment; teacher?: string; placeholder?: string; extra?: Run[] }> }
 	/** Lane 120: an acoustic-event note (`acoustic-event-text.ts`), its paragraphs in order. */
-	| { kind: 'event'; heading?: string; paragraphs: Run[][]; placeholder?: string }
+	| { kind: 'event'; heading?: string; paragraphs: Run[][]; placeholder?: string; close?: Run[] }
 	| { kind: 'note'; heading?: string; text: string }
 	| { kind: 'cycles'; heading?: string; sentence: string; bar: { under: number; within: number; above: number } | null; legend: string[] }
 	| { kind: 'pitches'; heading?: string; caption: string; figure: TessituragramModel; typedTessitura: { low: Pitch; high: Pitch } | null }
@@ -264,7 +264,7 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 	// Lane 120: the acoustic-event notes sit among the comments in performance order, each at its first place.
 	const ordered: Array<{ order: number; block: Block }> = [
 		...i.comments.map((c) => ({ order: c.comment.order, block: { kind: 'comment', ...moment(c) } as Block })),
-		...(i.events?.notes ?? []).map((n) => ({ order: n.order, block: { kind: 'event', paragraphs: n.paragraphs, ...(n.placeholder ? { placeholder: n.placeholder } : {}) } as Block })),
+		...(i.events?.notes ?? []).map((n) => ({ order: n.order, block: { kind: 'event', paragraphs: n.paragraphs, ...(n.placeholder ? { placeholder: n.placeholder } : {}), ...(n.close ? { close: n.close } : {}) } as Block })),
 	];
 	const moments: Block[] = ordered.sort((a, b) => a.order - b.order).map((x) => x.block);
 	const hiddenNotes = i.hiddenBySettings + (i.events?.hidden ?? 0);

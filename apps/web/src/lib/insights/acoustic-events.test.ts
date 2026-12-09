@@ -289,6 +289,16 @@ describe('the words', () => {
 		expect(line).toContain('between F4 and A4');
 		expect(line.endsWith(t('insights.event.mezzo.moved', 'en').replace('{low}', 'E♭4').replace('{high}', 'G4'))).toBe(true);
 	});
+	it('a named place does not repeat the question the share line carries', () => {
+		const close = [...ACOUSTIC_CLOSE_VOWELS][0];
+		const e = run([{ midi: MEZZO_ZONE.low, vowel: close, held: true, band: 'close' }], 'mezzo-soprano');
+		const q = t('insights.event.mezzo.question', 'en');
+		const withShare = eventPage({ events: { ...e, mezzoShare: { share: 0.4, zone: mezzoZone({ fR1: FR1 }) } }, language: 'en', barOf: (k) => String(k + 1), commentIds: new Set() });
+		expect(runsText(withShare.notes[0].paragraphs[0])).not.toContain(q);
+		expect(withShare.mezzoLine).toContain(q);
+		const without = eventPage({ events: { ...e, mezzoShare: null }, language: 'en', barOf: (k) => String(k + 1), commentIds: new Set() });
+		expect(runsText(without.notes[0].paragraphs[0])).toContain(q);
+	});
 	it('the share line prints from the threshold', () => {
 		expect(MEZZO_ZONE_SHARE_THRESHOLD).toBeGreaterThan(0);
 		expect(run([{ midi: 40, vowel: 'a' }], 'soprano').mezzoShare).toBeNull();
@@ -305,10 +315,8 @@ describe('the words', () => {
 		);
 		const p = eventPage({ events: e, language: 'en', barOf: (k) => String(k + 1), commentIds: new Set() });
 		expect(p.notes).toHaveLength(1);
-		expect(p.notes[0].paragraphs.map(runsText)).toEqual([
-			"In bars 1 and 3, the pitch reaches the vowel's first resonance. What helps the vowel open as the pitch rises?",
-			'Explore these questions in your practice and with your teacher. Mark these notes in your score.',
-		]);
+		expect(p.notes[0].paragraphs.map(runsText)).toEqual(["In bars 1 and 3, the pitch reaches the vowel's first resonance. What helps the vowel open as the pitch rises?"]);
+		expect(runsText(p.notes[0].close!)).toBe('Explore these questions in your practice and with your teacher. Mark these notes in your score.');
 		expect(p.budgetSlots).toBe(0);
 	});
 	it('item 9 joins the comment at its arrival note, else takes a budget slot', () => {

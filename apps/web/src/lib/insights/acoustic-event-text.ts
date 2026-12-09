@@ -24,6 +24,8 @@ export interface EventNote {
 	paragraphs: Run[][];
 	/** QUEUE row 69: the note rests on a placeholder fR1 and says so in its own sentence. */
 	placeholder?: string;
+	/** The pointer and the pencil, once per section, on the last note: drawn after its placeholder sentence and outside its dashed rule, since they close the section, not the finding. */
+	close?: Run[];
 	/** Every row the note cites, for Further reading. */
 	rows: string[];
 	/** The bars it names, for its Further reading topic. */
@@ -155,7 +157,9 @@ export function eventPage(i: EventPageInputs): EventPage {
 	// Item 6's named places: one note per vowel, since the vowel is in the fact.
 	for (const v of [...new Set(byItem('mezzoPlace').map((p) => p.vowels[0]))]) {
 		const places = byItem('mezzoPlace').filter((p) => p.vowels[0] === v);
-		note('mezzoPlace', places, [line('insights.event.mezzo.place', 'mezzo.fact', barsOf(places, i), { vowel: `[${v}]` }), line('insights.event.mezzo.question', 'mezzo.question', null, {}, true)]);
+		// CONSOLIDATE (Dann 15:31): where the share line prints, it carries the question, so the place does not repeat it.
+		const fact = line('insights.event.mezzo.place', 'mezzo.fact', barsOf(places, i), { vowel: `[${v}]` });
+		note('mezzoPlace', places, events.mezzoShare ? [fact] : [fact, line('insights.event.mezzo.question', 'mezzo.question', null, {}, true)]);
 	}
 	// Item 7, the colour change.
 	const colour = byItem('colour');
@@ -186,7 +190,7 @@ export function eventPage(i: EventPageInputs): EventPage {
 		const close: Run[][] = [];
 		if (questions > 0) close.push([{ text: T('insights.event.pointer') }]);
 		close.push([{ text: T(placesPrinted === 1 ? 'insights.event.pencil.one' : 'insights.event.pencil.many') }]);
-		notes[notes.length - 1].paragraphs.push(space(close));
+		notes[notes.length - 1].close = space(close);
 	}
 
 	// Item 6's share line, for the conclusion.

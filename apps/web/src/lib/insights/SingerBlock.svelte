@@ -118,6 +118,7 @@
 			{#each block.paragraphs as para, j (j)}<p class="body">{@render runs(para)}</p>{/each}
 			{#if block.placeholder}<p class="placeholder-note">{@render prose(block.placeholder)}</p>{/if}
 		</div>
+		{#if block.close}<div class="comment event-close"><p class="body">{@render runs(block.close)}</p></div>{/if}
 	{:else if block.kind === 'keyreveal'}
 		<details class="reveal" {open} ontoggle={(e) => ontoggle?.(e.currentTarget.open)}>
 			<summary>{block.label}</summary>
