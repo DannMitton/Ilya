@@ -33,7 +33,7 @@ import {
 } from './acoustic-events';
 import { eventPage, placed, runsText } from './acoustic-event-text';
 import { EVENT_CITATIONS, OWED_EVENT_CITATIONS, type EventLine } from './acoustic-event-sources';
-import { ROWS, pagesOf, pagesText, type CitedRow } from './comment-sources';
+import { ROWS, WORKS, pagesOf, pagesText, shortCitations, type CitedRow } from './comment-sources';
 
 const ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
 let SCORE: ParsedScore;
@@ -270,34 +270,40 @@ describe('the words', () => {
 		expect(placed('insights.event.whoop.treble.fact', ['15', '31'], 'fr')).toBe('Aux mesures 15 et 31, la hauteur atteint la première résonance de la voyelle.');
 	});
 
-	const page = (share: number, moved: boolean) => {
-		const zone = moved ? mezzoZone({ fR1: FR1, passaggio: { primo: P('F', 4), secondo: P('F', 5) } }) : mezzoZone({ fR1: FR1 });
-		return eventPage({
-			events: { landmarks: landmarksFor('mezzo-soprano', TREBLE), places: [], mezzoShare: { share, zone }, replaces: new Map() },
-			language: 'en',
-			barOf: (k) => String(k + 1),
-			commentIds: new Set(),
-		});
+	/** A line's text with its citation, as `withCite` sets it: before a full stop, after a question mark. */
+	const cited = (text: string, slot: EventLine) => {
+		const c = runsText(shortCitations(EVENT_CITATIONS[slot], 'en'));
+		return text.endsWith('.') ? `${text.slice(0, -1)} ${c}.` : `${text} ${c}`;
 	};
-	it("the mezzo zone sentence with Bozeman's zone is the ruled text", () => {
-		expect(page(0.36, false).mezzoLine).toBe(
-			'In this song, about 36% of your sung time falls between E♭4 and G4, where your register changes and the colour of your vowels changes too. What helps you move through this zone with ease?',
+	const page = (share: number, moved: boolean, rows: N[] = []) => {
+		const zone = moved ? mezzoZone({ fR1: FR1, passaggio: { primo: P('F', 4), secondo: P('F', 5) } }) : mezzoZone({ fR1: FR1 });
+		const e = run(rows, 'mezzo-soprano');
+		return eventPage({ events: { ...e, mezzoShare: { share, zone } }, language: 'en', barOf: (k) => String(k + 1), commentIds: new Set() });
+	};
+	it("the mezzo zone sentence with Bozeman's zone is the ruled text, with its citations", () => {
+		const p = page(0.36, false);
+		expect(p.notes).toHaveLength(1);
+		expect(runsText(p.notes[0].paragraphs[0])).toBe(
+			`${cited('In this song, about 36% of your sung time falls between E♭4 and G4, where your register changes and the colour of your vowels changes too.', 'mezzo.fact')} ${cited('What helps you move through this zone with ease?', 'mezzo.question')}`,
 		);
 	});
 	it('the moved zone carries the comparison note', () => {
-		const line = page(0.4, true).mezzoLine!;
+		const line = runsText(page(0.4, true).notes[0].paragraphs[0]);
 		expect(line).toContain('between F4 and A4');
 		expect(line.endsWith(t('insights.event.mezzo.moved', 'en').replace('{low}', 'E♭4').replace('{high}', 'G4'))).toBe(true);
 	});
-	it('a named place does not repeat the question the share line carries', () => {
+	it('the share line sits in the section, leading the first mezzo place, which does not repeat its question (DESK answer 2)', () => {
 		const close = [...ACOUSTIC_CLOSE_VOWELS][0];
-		const e = run([{ midi: MEZZO_ZONE.low, vowel: close, held: true, band: 'close' }], 'mezzo-soprano');
+		const rows: N[] = [{ midi: MEZZO_ZONE.low, vowel: close, held: true, band: 'close' }];
+		const p = page(0.4, false, rows);
 		const q = t('insights.event.mezzo.question', 'en');
-		const withShare = eventPage({ events: { ...e, mezzoShare: { share: 0.4, zone: mezzoZone({ fR1: FR1 }) } }, language: 'en', barOf: (k) => String(k + 1), commentIds: new Set() });
-		expect(runsText(withShare.notes[0].paragraphs[0])).not.toContain(q);
-		expect(withShare.mezzoLine).toContain(q);
-		const without = eventPage({ events: { ...e, mezzoShare: null }, language: 'en', barOf: (k) => String(k + 1), commentIds: new Set() });
-		expect(runsText(without.notes[0].paragraphs[0])).toContain(q);
+		expect(p.notes).toHaveLength(1);
+		expect(p.notes[0].paragraphs).toHaveLength(2);
+		expect(runsText(p.notes[0].paragraphs[0])).toContain(q);
+		expect(runsText(p.notes[0].paragraphs[1])).not.toContain(q);
+		expect(p.budgetSlots).toBe(1);
+		const alone = eventPage({ events: { ...run(rows, 'mezzo-soprano'), mezzoShare: null }, language: 'en', barOf: (k) => String(k + 1), commentIds: new Set() });
+		expect(runsText(alone.notes[0].paragraphs[0])).toContain(q);
 	});
 	it('the share line prints from the threshold', () => {
 		expect(MEZZO_ZONE_SHARE_THRESHOLD).toBeGreaterThan(0);
@@ -315,7 +321,7 @@ describe('the words', () => {
 		);
 		const p = eventPage({ events: e, language: 'en', barOf: (k) => String(k + 1), commentIds: new Set() });
 		expect(p.notes).toHaveLength(1);
-		expect(p.notes[0].paragraphs.map(runsText)).toEqual(["In bars 1 and 3, the pitch reaches the vowel's first resonance. What helps the vowel open as the pitch rises?"]);
+		expect(p.notes[0].paragraphs.map(runsText)).toEqual([`${cited("In bars 1 and 3, the pitch reaches the vowel's first resonance.", 'whoop.treble.fact')} ${cited('What helps the vowel open as the pitch rises?', 'whoop.treble.question')}`]);
 		expect(runsText(p.notes[0].close!)).toBe('Explore these questions in your practice and with your teacher. Mark these notes in your score.');
 		expect(p.budgetSlots).toBe(0);
 	});
@@ -324,10 +330,10 @@ describe('the words', () => {
 		const e = run([{ midi: 66 - L, vowel: 'a', band: 'open' }, { midi: 66, vowel: 'a', band: 'open', leap: L }], 'soprano');
 		const joined = eventPage({ events: e, language: 'en', barOf: (k) => String(k + 1), commentIds: new Set(['e1']) });
 		expect(joined.notes).toHaveLength(0);
-		expect(runsText(joined.joins.get('e1')!)).toBe('This leap crosses a resonance change for the vowel. What helps the vowel carry across the leap?');
+		expect(runsText(joined.joins.get('e1')!)).toBe(`${cited('This leap crosses a resonance change for the vowel.', 'leap.fact')} ${cited('What helps the vowel carry across the leap?', 'leap.question')}`);
 		const alone = eventPage({ events: e, language: 'en', barOf: (k) => String(k + 1), commentIds: new Set() });
 		expect(alone.budgetSlots).toBe(1);
-		expect(runsText(alone.notes[0].paragraphs[0])).toBe('In bar 2, the leap crosses a resonance change for the vowel. What helps the vowel carry across the leap?');
+		expect(runsText(alone.notes[0].paragraphs[0])).toBe(`${cited('In bar 2, the leap crosses a resonance change for the vowel.', 'leap.fact')} ${cited('What helps the vowel carry across the leap?', 'leap.question')}`);
 	});
 	it('a Q6 topic set to no hides its notes', () => {
 		const e = run([{ midi: HANDOFF_SPAN.low, vowel: 'a', held: true, band: 'open' }], 'soprano');
@@ -338,16 +344,32 @@ describe('the words', () => {
 });
 
 describe('the citation slots', () => {
-	it('each slot is owed, or names rows that exist', () => {
-		const owed: string[] = [];
+	it("each slot is owed, or names rows that exist, and every row's work is registered", () => {
 		for (const [slot, rows] of Object.entries(EVENT_CITATIONS) as Array<[EventLine, readonly string[]]>) {
-			if (rows.length === 0) {
-				expect(OWED_EVENT_CITATIONS[slot]).toBeTruthy();
-				owed.push(slot);
-			} else for (const id of rows) expect(ROWS[id], `${slot}: ${id}`).toBeDefined();
+			if (rows.length === 0) expect(OWED_EVENT_CITATIONS[slot], slot).toBeTruthy();
+			for (const id of rows) {
+				expect(ROWS[id], `${slot}: ${id}`).toBeDefined();
+				expect(WORKS[ROWS[id].work], `${slot}: ${id} -> ${ROWS[id].work}`).toBeDefined();
+			}
 		}
-		expect(Object.keys(OWED_EVENT_CITATIONS).sort()).toEqual(Object.keys(EVENT_CITATIONS).sort());
-		console.info(`lane 120: ${owed.length} citation slots owed`);
+	});
+	it("holds Dann's two citation rulings (2026-12-09)", () => {
+		const works = (slot: EventLine) => EVENT_CITATIONS[slot].map((id) => ROWS[id].work);
+		expect(works('tenorClose.fact')).toEqual(['miller2008']);
+		expect(EVENT_CITATIONS['tenorClose.fact'].map((id) => ROWS[id].pages)).toEqual([[70, 70]]);
+		expect(works('tenorClose.question')).toEqual(['miller1993', 'miller1993']);
+		expect(EVENT_CITATIONS['tenorClose.question'].flatMap((id) => ROWS[id].pages ?? [])).not.toContain(48);
+		expect(EVENT_CITATIONS['leap.question'].map((id) => [ROWS[id].work, ROWS[id].pages])).toEqual([['bozeman2010', [295, 295]]]);
+	});
+	it('cites Garnier p. 3778 nowhere, and Henrich 2011 only on the [u] line', () => {
+		const all = Object.values(EVENT_CITATIONS).flat();
+		expect(all.filter((id) => ROWS[id].work === 'garnier2010' && ROWS[id].pages?.includes(3778))).toEqual([]);
+		expect(all.filter((id) => ROWS[id].work === 'henrich2011').map((id) => ROWS[id].pages)).toEqual([[1030, 1031]]);
+	});
+	it('prints the short citation after its line', () => {
+		expect(runsText(shortCitations(EVENT_CITATIONS['leap.question'], 'en'))).toBe('(Bozeman, *The Role of the First Formant in Training the Male Singing Voice*, 2010, p.\u00a0295)');
+		expect(runsText(shortCitations(EVENT_CITATIONS['tenorClose.question'], 'en'))).toBe('(Miller, *Training Tenor Voices*, 1993, pp. 42 and 45 to 47)');
+		expect(runsText(shortCitations(EVENT_CITATIONS['handoff.fact'], 'en'))).toBe('(Miller, *Resonance in Singing*, 2008, ch. 9)');
 	});
 	it('a locator prints in place of pages', () => {
 		const row: CitedRow = { id: 'X', work: Object.values(ROWS)[0].work, pages: null, locator: 'ch. 9, Fig. 9.1', heading: null, quote: null };

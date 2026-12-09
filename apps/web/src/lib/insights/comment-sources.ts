@@ -131,6 +131,31 @@ export const ROWS: Record<string, CitedRow> = {
 		heading: null,
 		quote: 'the most egregious culprit in upper resonance energy reduction is the final member of the back-vowel series, the vowel /u/.',
 	},
+	// Lane 120 (INSIGHTS acoustic events): the rows of the desk's file, `docs/sessions/citations-lane-120_r1_2026-12-09.md`. Ids are the
+	// library's csv claim ids where the file gives one; `L120-` ids are the lane's, for rows the file reads without one. Quotations verbatim.
+	'L120-MIL86-074': { id: 'L120-MIL86-074', work: 'miller1986', pages: [74, 74], heading: null, quote: 'Opening the mouth for ascending pitch answers the need to match frequencies when the fundamental frequency in singing is higher than the first formant in most spoken vowels.' },
+	'L120-BOZ17-004-women': { id: 'L120-BOZ17-004-women', work: 'bozeman2017', pages: [4, 4], heading: null, quote: 'For women, in order to maintain and track whoop timbre, opening commences from the pitch of the first formant of each vowel.' },
+	'L120-BOZ17-004-men': { id: 'L120-BOZ17-004-men', work: 'bozeman2017', pages: [4, 4], heading: null, quote: 'For men this opening of the closest vowels commences well before reaching the pitch of the first formant in order to avoid whoop timbre.' },
+	'L120-BOZ17-005-close': { id: 'L120-BOZ17-005-close', work: 'bozeman2017', pages: [5, 5], heading: null, quote: 'close vowels need to be opened earlier (lower), before the sung pitch reaches the first formant to avoid whoop timbre' },
+	'L120-BOZ17-005-migration': { id: 'L120-BOZ17-005-migration', work: 'bozeman2017', pages: [5, 5], heading: null, quote: 'As harmonics approach and cross the first formant, there is inevitable passive vowel modification or migration.' },
+	'HS-B-069': { id: 'HS-B-069', work: 'howell2025', pages: [206, 206], heading: null, quote: 'Once you sing the pitch of that resonance, the fundamental (1fo) contributes a complementary warm vowel color in most cases.' },
+	'MACA-004': { id: 'MACA-004', work: 'bozeman2010', pages: [292, 292], heading: null, quote: 'once the second harmonic approaches the peak frequency of the first formant, a strong acoustic F1/H2 coupling occurs' },
+	'L120-BOZ10-293': { id: 'L120-BOZ10-293', work: 'bozeman2010', pages: [293, 293], heading: null, quote: 'Close vowels have lower first formants. Therefore open vowels will seem to have shifted somewhat toward a closer vowel upon turning' },
+	'L120-BOZ10-295-leap': { id: 'L120-BOZ10-295-leap', work: 'bozeman2010', pages: [295, 295], heading: null, quote: 'Exercises that leap above a point of turning and back on the same vowel, attempting initially to maintain tube shape' },
+	'B-01-05': { id: 'B-01-05', work: 'bozeman2022', pages: [184, 184], heading: null, quote: 'They occur at locations that are completely predictable per voice type and vowel, since they occur relative to first formant locations' },
+	'B-01-07': { id: 'B-01-07', work: 'bozeman2022', pages: [185, 185], heading: null, quote: 'The migration of auditory roughness (from buzzy to smooth) is therefore stronger in the treble voice transition in the Eb4 to G4 range.' },
+	'L120-MIL93-042': { id: 'L120-MIL93-042', work: 'miller1993', pages: [42, 42], heading: null, quote: 'In a mounting scale, front close vowels usually modify “downward” toward a neighbor vowel, as indicated by the “more open” arrow in the schematic design of Figure 3.2.' },
+	'L120-MIL93-045': { id: 'L120-MIL93-045', work: 'miller1993', pages: [45, 47], heading: null, quote: 'In every case, though, the vowel will undergo some modification as the mouth opens for ascending pitch.' },
+	'RIS-A-035': { id: 'RIS-A-035', work: 'miller2008', pages: [70, 70], heading: null, quote: 'it is not surprising that vowels are difficult to distinguish as pitch rises still further' },
+	'L120-MIL08-ch9': { id: 'L120-MIL08-ch9', work: 'miller2008', pages: null, locator: 'ch. 9', heading: null, quote: null },
+	'L120-MIL08-071': { id: 'L120-MIL08-071', work: 'miller2008', pages: [71, 71], heading: null, quote: null },
+	'RIS-A-045': { id: 'RIS-A-045', work: 'miller2008', pages: [90, 90], heading: null, quote: 'the abrupt change in the vibratory pattern of the vocal folds that occurs between C4 and D4-flat' },
+	'L120-MIL08-092': { id: 'L120-MIL08-092', work: 'miller2008', pages: [92, 92], heading: null, quote: 'the mezzo’s principal registration change comes between C4 and D4-flat, while the tenor waits until F4-G4 to “turn over.”' },
+	'A-09-05': { id: 'A-09-05', work: 'joliveau2004', pages: [2434, 2434], heading: null, quote: 'when f 0 exceeded the value of R1 observed at low pitch, R1 increased with f 0 so that R1 was approximately equal to f 0' },
+	'A-05-01': { id: 'A-05-01', work: 'garnier2010', pages: [3771, 3771], heading: null, quote: 'Adjustment of R1 near to f 0 (R1 : f 0 tuning) was observed below C6 to D6 (~1000–1200 Hz) for both expert and non-expert singers.' },
+	'A-05-13': { id: 'A-05-13', work: 'garnier2010', pages: [3777, 3777], heading: null, quote: 'Some singers (NE3, AD2, PR4) showed a nearly continuous increase of lip opening area over the whole pitch range in which they tuned R1 to f 0' },
+	'L120-HEN11-1030': { id: 'L120-HEN11-1030', work: 'henrich2011', pages: [1030, 1031], heading: null, quote: 'Consequently the lower value of R1 for “who’d” meant that R1:f0 tuning commenced at a lower pitch for this vowel and extended over a greater range.' },
+	'A-14-05': { id: 'A-14-05', work: 'maxfield2017', pages: [149, 149], heading: null, quote: '85% of fo instabilities aligned with a crossing of one of the first four harmonics with the first three formants' },
 };
 
 export function pagesText(row: CitedRow, language: 'en' | 'fr'): string {
@@ -201,7 +226,8 @@ export function passageText(rowId: string, language: 'en' | 'fr'): string {
 	const row = ROWS[rowId];
 	const parts = [pagesText(row, language)];
 	if (row.heading) parts.push(row.heading);
-	if (row.quote) parts.push(language === 'fr' ? `«\u00a0${row.quote}\u00a0»` : `“${row.quote}”`);
+	// A quotation inside the quotation: single marks in English (lane 120: Henrich 2011's “who’d”); French keeps “ ” inside « ».
+	if (row.quote) parts.push(language === 'fr' ? `«\u00a0${row.quote}\u00a0»` : `“${row.quote.replace(/“/g, '‘').replace(/”/g, '’')}”`);
 	return parts.join(', ');
 }
 
