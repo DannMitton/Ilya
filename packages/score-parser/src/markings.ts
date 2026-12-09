@@ -50,6 +50,76 @@ const SNAP_TOL_SP = 0.05;
  */
 const IN_SPACE: ReadonlySet<Articulation> = new Set<Articulation>(['staccato', 'staccatissimo', 'tenuto']);
 
+/**
+ * TWO MARKS ON ONE NOTE (lane 118, brief `brief-code-mark-order_r3_2026-12-07.md`;
+ * ruled by Dann 2026-12-07, "we follow Gould, we follow Finale, we follow
+ * legibility", `OPEN.md`). Sources are the desk's page notes on *Behind Bars*
+ * pp. 117 to 122 (`gould-pp108-122-slurs-and-articulation_r1_2026-10-19.md`), a
+ * session paraphrase and not the extraction.
+ *
+ * THE ORDER, nearest the head first. Item 16 (p. 121): "The smallest signs go
+ * closest to the notehead." The sort is stable within a rank. It applies to the
+ * print's marks and the singer's alike: a file's order of `<articulations>`
+ * children is not an engraving instruction.
+ */
+const RANK: Partial<Record<Articulation, number>> = {
+  staccato: 0,
+  staccatissimo: 0,
+  tenuto: 1,
+  stress: 2,
+  unstress: 2,
+  accent: 3,
+  'strong-accent': 4,
+};
+
+/**
+ * The marks that centre in a space WHERE THEY LAND ON THE STAVE. Items 13 and
+ * 14 (pp. 119 and 120): "tenuto lines and staccato dots centred in a space"; "A
+ * stave-line never obscures a mark ... > is clearest centred in a space. A
+ * second mark takes the next stave-space out; never two marks in one space."
+ * The accent joins the three `IN_SPACE` kinds here; off the stave it keeps its
+ * unsnapped place.
+ */
+const CENTRES_ON_STAVE: ReadonlySet<Articulation> = new Set<Articulation>(['staccato', 'staccatissimo', 'tenuto', 'accent']);
+
+/**
+ * The clear air between a mark and the next mark out, by pair (nearer, further),
+ * in stave spaces. SOURCED to Finale Maestro's combined glyphs, measured by Fable
+ * from `FinaleMaestro.otf` (`review-fable-combined-marks-critique_r1_2026-12-07.md`,
+ * "The glyphs"): the gap between the parts of `articAccentStaccatoAbove` (0.124),
+ * `articTenutoStaccatoAbove` (0.312), and `articTenutoAccentAbove` (0.208). The
+ * table is Maestro's and is applied under all three fonts (`notation-fonts.ts`);
+ * under Bravura and Leland it is JUDGEMENT. Every other pair keeps
+ * `MARK_STACK_GAP_SP`, JUDGEMENT.
+ */
+function pairGapSp(nearer: Articulation, further: Articulation): number {
+  const dot = nearer === 'staccato' || nearer === 'staccatissimo';
+  if (dot && further === 'accent') return 0.124;
+  if (dot && further === 'tenuto') return 0.312;
+  if (nearer === 'tenuto' && further === 'accent') return 0.208;
+  return MARK_STACK_GAP_SP;
+}
+
+/** One mark to lay: the kind whose glyph and rules it takes, and the kind it is tagged with. */
+interface Beside { art: Articulation; tag: string }
+
+/**
+ * The marks beside a head, in the order they are laid, nearest first. A
+ * printed detached-legato is laid as its two parts, a staccato then a tenuto,
+ * each tagged `detached-legato`; a part the note also carries as a plain,
+ * drawn mark is not drawn twice, and that one glyph keeps the plain kind.
+ */
+export function besideOrder(drawn: readonly Articulation[]): Beside[] {
+  const out: Beside[] = [];
+  for (const a of drawn) {
+    if (a === 'detached-legato') {
+      if (!drawn.includes('staccato')) out.push({ art: 'staccato', tag: 'detached-legato' });
+      if (!drawn.includes('tenuto')) out.push({ art: 'tenuto', tag: 'detached-legato' });
+    } else out.push({ art: a, tag: a });
+  }
+  return out.sort((x, y) => (RANK[x.art] ?? 2) - (RANK[y.art] ?? 2));
+}
+
 /** The Above and Below glyph of each articulation that has a pair. */
 const PAIRS: Partial<Record<Articulation, readonly [RequiredGlyphName, RequiredGlyphName]>> = {
   accent: ['articAccentAbove', 'articAccentBelow'],
@@ -130,15 +200,54 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
     return { name, kind, top, bottom, text: `<text data-marking="${kind}" x="${r2(x)}" y="${r2(baseline)}" font-size="${c.glyphSize}px" font-family="${c.fontFamily}" fill="${INK}" pointer-events="none">${g.char}</text>` };
   };
 
-  /** A stack of marks laid outward from `edge`, first mark nearest. */
-  const stack = (arts: readonly Articulation[], cx: number, edge: number, dir: 'up' | 'down'): Laid[] => {
+  /** The band from the top line's ink to the bottom line's ink. */
+  const lineHalf = sp(c.font.engravingDefaults.staffLineThickness) / 2;
+  const onStave = (l: { top: number; bottom: number }): boolean => l.bottom > staffTop - lineHalf && l.top < staffBottom + lineHalf;
+
+  /** A laid mark moved outward (in `dir`) by `dy` px. */
+  const shift = (l: Laid, dy: number): Laid => {
+    if (dy === 0) return l;
+    const y = Number(/ y="([^"]*)"/.exec(l.text)![1]);
+    return { ...l, top: l.top + dy, bottom: l.bottom + dy, text: l.text.replace(/ y="[^"]*"/, ` y="${r2(y + dy)}"`) };
+  };
+
+  /**
+   * The space centre a mark's ink centres on: the nearest one outward from
+   * where it was laid, as `lay` snaps, never inward; then further out while a
+   * mark already laid stands in that space, so two marks never share one.
+   */
+  const toSpace = (l: Laid, dir: 'up' | 'down', laid: readonly Laid[]): Laid => {
+    const h = l.bottom - l.top;
+    const centre = l.bottom - h / 2;
+    let k = dir === 'up'
+      ? Math.floor((centre + tol - c.staffMidY) / c.lineGap - 0.5)
+      : Math.ceil((centre - tol - c.staffMidY) / c.lineGap - 0.5);
+    const at = (j: number): number => c.staffMidY + (j + 0.5) * c.lineGap;
+    while (laid.some((m) => m.top < at(k) + h / 2 && m.bottom > at(k) - h / 2)) k += dir === 'up' ? -1 : 1;
+    return shift(l, at(k) - centre);
+  };
+
+  /**
+   * A stack of marks laid outward from `edge`, first mark nearest (lane 118).
+   * The first mark keeps `lay`'s placement, snap included; an accent that lands
+   * on the stave then centres in a space. Each further mark stands at its pair
+   * gap from the ink of the mark beneath, unsnapped; if that ink is on the stave
+   * and the kind is one of `CENTRES_ON_STAVE`, it moves outward to the next
+   * space centre that holds no mark. Stress, unstress, and strong accent stay
+   * where the gap puts them.
+   */
+  const stack = (marks: readonly Beside[], cx: number, edge: number, dir: 'up' | 'down'): Laid[] => {
     const laid: Laid[] = [];
     let e = edge;
-    for (const a of arts) {
-      const pair = PAIRS[a]!;
-      const l = lay(pair[dir === 'up' ? 0 : 1], a, cx, e, dir, IN_SPACE.has(a));
+    let prev: Articulation | undefined;
+    for (const { art, tag } of marks) {
+      const pair = PAIRS[art]!;
+      if (prev !== undefined) e += (dir === 'up' ? -1 : 1) * sp(pairGapSp(prev, art));
+      let l = lay(pair[dir === 'up' ? 0 : 1], tag, cx, e, dir, prev === undefined && IN_SPACE.has(art));
+      if (CENTRES_ON_STAVE.has(art) && onStave(l) && (prev !== undefined || !IN_SPACE.has(art))) l = toSpace(l, dir, laid);
       laid.push(l);
-      e = (dir === 'up' ? l.top : l.bottom) + (dir === 'up' ? -1 : 1) * sp(MARK_STACK_GAP_SP);
+      e = dir === 'up' ? l.top : l.bottom;
+      prev = art;
     }
     return laid;
   };
@@ -163,7 +272,7 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
 
     // Articulations beside the notehead, or above the stave when beside it would hang below the stave.
     if (isNote) {
-      const beside = (ev.articulations ?? []).filter((a) => PAIRS[a] && drawsOnEvent(c.parsed, ev, a));
+      const beside = besideOrder((ev.articulations ?? []).filter((a) => PAIRS[a] && drawsOnEvent(c.parsed, ev, a)));
       if (beside.length > 0) {
         const away = stem.up ? 'down' : 'up';
         let laid = stack(beside, x, away === 'up' ? head.top - sp(MARK_HEAD_GAP_SP) : head.bottom + sp(MARK_HEAD_GAP_SP), away);

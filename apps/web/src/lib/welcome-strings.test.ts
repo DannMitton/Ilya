@@ -115,26 +115,17 @@ describe('the welcome sheet strings are the two ratified boards, character for c
 });
 
 describe('the key set', () => {
-	it('holds exactly these seven keys under `welcome.`, and Begin is the calibration wizard\'s existing key', () => {
+	it('holds exactly these six keys under `welcome.`, and Begin is the calibration wizard\'s existing key', () => {
 		expect(stringKeys().filter((k) => k.startsWith('welcome.')).sort()).toEqual(
-			['welcome.caution', 'welcome.credit', 'welcome.licence', 'welcome.licenceShort', 'welcome.lead', 'welcome.madeIn', 'welcome.title'].sort()
+			['welcome.caution', 'welcome.credit', 'welcome.licenceShort', 'welcome.lead', 'welcome.madeIn', 'welcome.title'].sort()
 		);
 		expect(t('calib.welcome.beginButton', 'en')).toBe('Begin');
 		expect(t('calib.welcome.beginButton', 'fr')).toBe('Commencer');
 	});
 
-	it('`welcome.band`, `welcome.method`, `welcome.maker`, and `welcome.body` have left', () => {
+	it('`welcome.band`, `welcome.method`, `welcome.maker`, `welcome.body`, and `welcome.licence` have left', () => {
 		const keys = stringKeys();
-		for (const gone of ['welcome.band', 'welcome.method', 'welcome.maker', 'welcome.body']) expect(keys).not.toContain(gone);
-	});
-
-	it('`welcome.licence` stays as the full notice, with the copyright, though the sheet no longer reads it', () => {
-		for (const lang of ['en', 'fr'] as const) {
-			expect(t('welcome.licence', lang)).toContain('© 2026 Dann Mitton');
-			expect(t('welcome.licence', lang)).toContain('GNU Affero');
-		}
-		const sheet = readFileSync(new URL('./components/Welcome/WelcomeSheet.svelte', import.meta.url), 'utf8');
-		expect(sheet).not.toMatch(/T\('welcome\.licence'\)/);
+		for (const gone of ['welcome.band', 'welcome.method', 'welcome.maker', 'welcome.body', 'welcome.licence']) expect(keys).not.toContain(gone);
 	});
 });
 

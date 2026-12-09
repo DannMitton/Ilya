@@ -48,6 +48,7 @@
 	import SummarySheet from '$lib/voice/chart/SummarySheet.svelte';
 	import { printVowelSheet } from '$lib/voice/chart/print-sheet';
 	import VowelCapture from '$lib/voice/VowelCapture.svelte';
+	import MicBefore from '$lib/voice/MicBefore.svelte';
 	import { addTake, type TakeRecord } from '$lib/voice/takes';
 	import { openRetake, openTour, type Opening } from '$lib/voice/chart/opening';
 	import { landingFor, requestRefused, type CharacteristicField, type VoiceRequest, type VoiceSeam } from '$lib/voice/seam';
@@ -444,10 +445,7 @@
 	}
 
 	function renameActiveVoice(name: string) {
-		const v = store.voices.find((x) => x.id === store.activeId);
-		if (!v) return;
-		v.name = name;
-		persistStore();
+		if (activeVoice) { activeVoice.name = name; persistStore(); }
 	}
 
 	function deleteActiveVoice() {
@@ -814,7 +812,7 @@
 				<h2 id="wizard-title">{T('calib.readiness.title')}</h2>
 				{#if readinessStep === 'before'}
 					<!-- What is coming, before anything runs (sheet lines 9 and 10, RATIFIED by Dann 2026-11-16). Nothing listens until Start. -->
-					<p class="wizard-lede">{T('calib.readiness.intro')}</p>
+					<p class="wizard-lede">{T('calib.readiness.intro')}</p> <MicBefore session={captureSession} {language} place="readiness" />
 					<button type="button" class="wizard-primary" onclick={startFry}>{T('calib.readiness.start')}</button>
 				{:else if fryRunning}
 					<p class="wizard-lede">{fryCue}</p>

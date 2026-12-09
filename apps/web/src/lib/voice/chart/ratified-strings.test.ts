@@ -164,7 +164,7 @@ describe('the ratified calibration and sheet strings', () => {
 	});
 });
 
-describe('the DRAFT block (lane 106): English ruled, French drafted', () => {
+describe('the DRAFT block (lane 106): both languages ruled', () => {
 	it('pins all ten, in both languages', () => {
 		expect(DRAFT).toHaveLength(10);
 		for (const [key, en, fr] of DRAFT) {
@@ -230,5 +230,37 @@ describe('the zone note (lane 107): English ratified, French drafted', () => {
 		}
 		for (const [key, en] of ZONE_NOTE_EN_RATIFIED) expect(en, key).not.toMatch(/neighborhood|\bcolor(ed)?\b|\bcenter\b/);
 		for (const [key, fr] of ZONE_NOTE_FR_DRAFT) expect(fr, key).not.toMatch(/[^ ][:?]|\s;/);
+	});
+});
+
+/**
+ * THE MICROPHONE LINE (lane 117; brief `brief-code-microphone-step_r2_2026-12-08.md` step 2). The English is RULED by Dann (2026-12-08 21:24 Toronto, in his
+ * words); the French, the desk's draft, is RULED by Dann (2026-12-08 21:28 Toronto). Pinned in a block of its own, as the zone note is.
+ */
+const MIC_BEFORE: [string, string, string] = [
+	'calib.mic.before',
+	'Tap Start, then allow your browser to use your microphone. Ilya listens while you intone your vowels in fry. It keeps only the measurements of that fry, but discards the audio. Your microphone shuts off once you leave the recording. Your voice never leaves this device.',
+	'Touchez Commencer, puis autorisez votre navigateur à utiliser votre microphone. Ilya écoute pendant que vous entonnez vos voyelles en friture vocale. Il ne garde que les mesures de cette friture, mais efface le son. Votre microphone s’éteint dès que vous quittez l’enregistrement. Votre voix ne quitte jamais cet appareil.'
+];
+
+describe('the microphone line (lane 117): both languages ruled', () => {
+	it('pins both languages, character for character', () => {
+		const [key, en, fr] = MIC_BEFORE;
+		expect(t(key, 'en'), `${key} en`).toBe(en);
+		expect(t(key, 'fr'), `${key} fr`).toBe(fr);
+	});
+	it('follows the copy rules: no em dash, no "goal", "target", "held", or "hold", Canadian spelling; French with U+2019', () => {
+		const [key, en, fr] = MIC_BEFORE;
+		for (const s of [en, fr]) {
+			expect(s, key).not.toContain('—');
+			expect(s.toLowerCase(), key).not.toMatch(/\bgoals?\b|\btargets?\b|\bheld\b|\bholds?\b/);
+		}
+		expect(fr, key).not.toContain("'");
+		expect(fr, key).not.toMatch(/[^ ][:?]|\s;/);
+	});
+	it('names the button as the screen’s own hint does: "Tap Start" and « Touchez Commencer » (`capture.hint.first`)', () => {
+		const [, en, fr] = MIC_BEFORE;
+		expect(en).toContain('Tap Start');
+		expect(fr).toContain('Touchez Commencer');
 	});
 });

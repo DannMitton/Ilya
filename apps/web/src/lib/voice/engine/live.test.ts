@@ -324,3 +324,91 @@ describe('the visit helper over the live session (Back and return)', () => {
 		visit.destroy();
 	});
 });
+
+/**
+ * THE MICROPHONE STEP (lane 117, brief `brief-code-microphone-step_r2_2026-12-08.md` steps 1 and 3): `prime()` asks for the microphone with no run, the
+ * take that follows inside the visit reuses that stream, a refusal reaches `onError` with the denied code and releases nothing it does not hold, and
+ * `micRequested` is set at the visit's first `getUserMedia` call and cleared when the visit closes.
+ */
+describe('prime() and micRequested', () => {
+	const primeRun = () => {
+		const out = { events: [] as string[] };
+		return { out, handlers: { onReady: () => out.events.push('ready'), onError: (e: CaptureError) => out.events.push('error:' + e.code) } };
+	};
+
+	it('acquires at once with no run, and the take that follows in the visit reuses the stream: one getUserMedia call', async () => {
+		const s = new LiveCaptureSession('shipped');
+		s.openVisit();
+		expect(s.micRequested).toBe(false);
+		const p = primeRun();
+		s.prime(p.handlers);
+		expect(getUserMedia).toHaveBeenCalledTimes(1); // inside the call: the tap's gesture
+		expect(s.micRequested).toBe(true);
+		await vi.advanceTimersByTimeAsync(10);
+		expect(p.out.events).toEqual(['ready']);
+		expect(tracks[0].readyState).toBe('live');
+		const r = run();
+		await take(s, r);
+		expect(getUserMedia).toHaveBeenCalledTimes(1);
+		expect(r.events).toContain('complete');
+	});
+
+	it('reports a refusal as MIC_PERMISSION_DENIED and holds nothing', async () => {
+		getUserMedia.mockImplementationOnce(async () => {
+			throw Object.assign(new Error('denied'), { name: 'NotAllowedError' });
+		});
+		const s = new LiveCaptureSession('shipped');
+		s.openVisit();
+		const p = primeRun();
+		s.prime(p.handlers);
+		await vi.advanceTimersByTimeAsync(10);
+		expect(p.out.events).toEqual(['error:MIC_PERMISSION_DENIED']);
+		expect(FakeCtx.all).toHaveLength(0);
+		expect(s.micRequested).toBe(true); // the visit has asked: the line does not come back to announce a prompt already answered
+	});
+
+	it('a cancel() before the stream opens ends it with CANCELLED, and the late stream is stopped', async () => {
+		let open: (v: unknown) => void = () => {};
+		getUserMedia.mockImplementationOnce(() => new Promise((done) => (open = done)));
+		const s = new LiveCaptureSession('shipped');
+		s.openVisit();
+		const p = primeRun();
+		s.prime(p.handlers);
+		s.cancel();
+		expect(p.out.events).toEqual(['error:CANCELLED']);
+		const t: FakeTrack = { readyState: 'live', label: 'late', stop() { t.readyState = 'ended'; }, getSettings: () => ({}) };
+		open({ getTracks: () => [t], getAudioTracks: () => [t] });
+		await vi.advanceTimersByTimeAsync(10);
+		expect(t.readyState).toBe('ended');
+		expect(p.out.events).toEqual(['error:CANCELLED']);
+	});
+
+	it('outside a visit a prime releases the stream after it opens, as a run would', async () => {
+		const s = new LiveCaptureSession('shipped');
+		const p = primeRun();
+		s.prime(p.handlers);
+		await vi.advanceTimersByTimeAsync(10);
+		expect(p.out.events).toEqual(['ready']);
+		expect(tracks[0].readyState).toBe('ended');
+	});
+
+	it('micRequested is set by a run’s request too, and cleared when the visit closes', async () => {
+		const s = new LiveCaptureSession('shipped');
+		s.openVisit();
+		const r = run();
+		await startAndSettle(s, r);
+		expect(s.micRequested).toBe(true);
+		s.closeVisit();
+		expect(s.micRequested).toBe(false);
+		s.openVisit();
+		expect(s.micRequested).toBe(false);
+	});
+
+	it('a readiness run sets it at its first request', async () => {
+		const s = new LiveCaptureSession('shipped');
+		s.openVisit();
+		s.startReadiness({ onQuiet() {}, onComplete() {}, onError() {} });
+		expect(s.micRequested).toBe(true);
+		s.closeVisit();
+	});
+});

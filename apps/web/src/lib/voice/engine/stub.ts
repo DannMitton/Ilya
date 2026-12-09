@@ -19,7 +19,7 @@
  * file is evidence of anything.
  */
 
-import type { CaptureSession, CaptureHandlers, ReadinessHandlers } from './session';
+import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers } from './session';
 import type { Vowel, VoiceType, CalibratedFormant } from './types';
 import {
 	classifyFryPresence,
@@ -138,8 +138,21 @@ export class StubCaptureSession implements CaptureSession {
 		this.readiness = readiness;
 	}
 
+	/** Mirrors `live.ts`: set by the first run or `prime()` of a visit, cleared when the visit closes. The stub has no microphone; this is bookkeeping. */
+	micRequested = false;
+	/** How many times `prime()` was called, for a test. */
+	primes = 0;
+	/** The microphone step (lane 117): the stub has no microphone, so the stream is "open" at once. */
+	prime(handlers: PrimeHandlers): void {
+		this.primes += 1;
+		this.cancel();
+		this.micRequested = true;
+		handlers.onReady();
+	}
+
 	start(vowel: Vowel, _voiceType: VoiceType | undefined, handlers: CaptureHandlers): void {
 		this.starts += 1;
+		this.micRequested = true;
 		this.cancel(); // clear any prior session cleanly
 		this.active = true;
 
@@ -172,6 +185,7 @@ export class StubCaptureSession implements CaptureSession {
 	 */
 	startReadiness(handlers: ReadinessHandlers): void {
 		this.starts += 1;
+		this.micRequested = true;
 		this.cancel();
 		this.active = true;
 		const outcome = this.readiness;
@@ -205,6 +219,7 @@ export class StubCaptureSession implements CaptureSession {
 	// Must stay silent like the live one: `closeVisit()` ends a run with no callback, no CANCELLED.
 	closeVisit(): void {
 		this.visitOpen = false;
+		this.micRequested = false;
 		this.cancel();
 	}
 

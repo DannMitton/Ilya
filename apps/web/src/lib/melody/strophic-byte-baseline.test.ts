@@ -11,7 +11,9 @@
  * (`docs/sessions/report-cloud-lane-111-accidentals-as-printed_r1_2026-12-07.md`). Lane 114 (A8, 2026-12-08) added its two
  * song 1 excerpts and then re-took 106 keys, every one a score that draws a slur, printed or derived, whose curve and
  * law A8 changed (`docs/sessions/report-cloud-lane-114-a8-slur-shape_r1_2026-12-08.md`), then 19 more whose printed slur
- * now skews its peak toward the notes it clears (Dann, 2026-12-08, `slur-curve.ts` `SLUR_SKEWS`). The committed file is
+ * now skews its peak toward the notes it clears (Dann, 2026-12-08, `slur-curve.ts` `SLUR_SKEWS`). Lane 118 (mark order,
+ * 2026-12-08) added its two fixtures, `mark-order.musicxml` and its report's `pictures-fixture.musicxml`; the desk added
+ * their two keys on the merged tree `ba2ade48`, and no other key moved. The committed file is
  * `strophic-byte-baseline.json`; it was written by running this test with
  * `UPDATE_STROPHIC_BASELINE=1` on the base commit and never again.
  *

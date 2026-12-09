@@ -5,7 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCaptureRitual, errorCueKey, type CaptureRitual } from './capture-ritual.svelte';
-import type { CaptureSession, CaptureHandlers, ReadinessHandlers } from './engine/session';
+import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers } from './engine/session';
 import type { CaptureError } from './engine/errors';
 import type { CalibratedFormant, Vowel } from './engine/types';
 
@@ -24,6 +24,12 @@ class FakeSession implements CaptureSession {
 	startReadiness(_h: ReadinessHandlers) {}
 	openVisit() {}
 	closeVisit() {}
+	/** Lane 117: each `prime()` call, held so a test can answer it. */
+	primes: PrimeHandlers[] = [];
+	micRequested = false;
+	prime(handlers: PrimeHandlers) {
+		this.primes.push(handlers);
+	}
 	cancel() {
 		this.cancels++;
 	}
@@ -41,7 +47,7 @@ interface Rig {
 	previous: Partial<Record<Vowel, CalibratedFormant>>;
 	reduced: { on: boolean };
 }
-function rig(opts: { ticks?: boolean; voiceType?: string } = {}): Rig {
+function rig(opts: { ticks?: boolean; voiceType?: string; primeFirst?: () => boolean } = {}): Rig {
 	const session = new FakeSession();
 	const captured: Rig['captured'] = [];
 	const rolledBack: Rig['rolledBack'] = [];
@@ -54,6 +60,7 @@ function rig(opts: { ticks?: boolean; voiceType?: string } = {}): Rig {
 		previous: (v) => previous[v],
 		reducedMotion: () => reduced.on,
 		ticks: opts.ticks ?? false,
+		primeFirst: opts.primeFirst,
 		onCaptured: (v, f) => captured.push([v, f]),
 		onRolledBack: (v, f) => rolledBack.push([v, f]),
 		onFailed: (v, e) => failed.push([v, e])
@@ -592,5 +599,97 @@ describe('endDwell (N.203 lane 59 Step 2, amendment 8)', () => {
 		r.ritual.begin('i');
 		expect(r.ritual.endDwell()).toBe(false);
 		expect(r.ritual.phase).toBe('breathe');
+	});
+});
+
+/**
+ * THE MICROPHONE STEP (lane 117, brief `brief-code-microphone-step_r2_2026-12-08.md` step 1). When the screen says so (permission not `granted`, and
+ * this visit has not asked), the first Start asks the session for the microphone inside the tap, and the count-in begins only once the stream is open.
+ */
+describe('the microphone step: the first Start of a visit at `prompt`', () => {
+	it('calls prime() inside the tap, before the count-in, and starts nothing else', () => {
+		const r = rig({ primeFirst: () => true });
+		expect(r.ritual.begin('i')).toBe(true);
+		expect(r.session.primes).toHaveLength(1);
+		expect(r.ritual.phase).toBe('asking');
+		expect(r.ritual.take).toBeNull();
+		expect(r.ritual.cancellable).toBe(true);
+		vi.advanceTimersByTime(30_000); // the prompt can stay up as long as the singer likes: nothing moves
+		expect(r.ritual.phase).toBe('asking');
+		expect(r.session.starts).toHaveLength(0);
+		expect(r.ritual.begin('e')).toBe(false); // a second tap while the prompt is up does nothing
+	});
+
+	it('begins the count-in when the stream is open, on the stated intervals from that moment', () => {
+		const r = rig({ primeFirst: () => true });
+		r.ritual.begin('e');
+		vi.advanceTimersByTime(5_000); // the singer reads the prompt
+		r.session.primes[0].onReady();
+		expect([r.ritual.phase, r.ritual.cue]).toEqual(['breathe', { key: 'capture.cue.breathe', vowel: 'e' }]);
+		vi.advanceTimersByTime(FRY_AT - 1);
+		expect(r.session.starts).toHaveLength(0);
+		vi.advanceTimersByTime(1);
+		expect(r.ritual.phase).toBe('listening');
+		expect(r.session.starts).toHaveLength(1);
+	});
+
+	it('ends the take with the denied cue when the singer refuses, as the fry’s refusal always has', () => {
+		const r = rig({ primeFirst: () => true });
+		r.ritual.begin('i');
+		r.session.primes[0].onError({ code: 'MIC_PERMISSION_DENIED', message: 'denied' });
+		expect(r.ritual.phase).toBe('idle');
+		expect(r.ritual.cue).toEqual({ key: 'pacifier.error.micPermission', vowel: 'i' });
+		expect(r.failed.map(([v, e]) => [v, e.code])).toEqual([['i', 'MIC_PERMISSION_DENIED']]);
+		expect(r.session.starts).toHaveLength(0);
+	});
+
+	it('a Stop while the prompt is up cancels the request at the session, and a late answer is dropped', () => {
+		const r = rig({ primeFirst: () => true });
+		r.ritual.begin('i');
+		expect(r.ritual.cancel()).toBe(true);
+		expect(r.session.cancels).toBe(1);
+		expect(r.ritual.cue).toEqual({ key: 'pacifier.cancelled', vowel: 'i' });
+		r.session.primes[0].onReady(); // the grant lands after the cancel
+		r.session.primes[0].onError({ code: 'CANCELLED', message: 'late' });
+		expect(r.ritual.phase).toBe('idle');
+		vi.advanceTimersByTime(FRY_AT);
+		expect(r.session.starts).toHaveLength(0);
+		expect(r.failed.map(([, e]) => e.code)).toEqual(['CANCELLED']);
+	});
+
+	it('asks the screen at each Start: once the visit has asked, the next take runs as it always has', () => {
+		let first = true;
+		const r = rig({ primeFirst: () => first });
+		r.ritual.begin('i');
+		r.session.primes[0].onReady();
+		first = false;
+		vi.advanceTimersByTime(FRY_AT);
+		r.session.last.onError({ code: 'NO_AUDIO_INPUT', message: 'quiet' });
+		expect(r.ritual.begin('e')).toBe(true);
+		expect(r.session.primes).toHaveLength(1);
+		expect(r.ritual.phase).toBe('breathe');
+	});
+
+	it('leaves a granted singer’s take unchanged in timing: no prime(), Breathe at the tap, the fry at 8 s', () => {
+		for (const primeFirst of [undefined, () => false]) {
+			const r = rig({ primeFirst });
+			r.ritual.begin('i');
+			expect(r.session.primes).toHaveLength(0);
+			expect(r.ritual.phase).toBe('breathe');
+			vi.advanceTimersByTime(FRY_AT - 1);
+			expect(r.session.starts).toHaveLength(0);
+			vi.advanceTimersByTime(1);
+			expect(r.session.starts).toHaveLength(1);
+		}
+	});
+
+	it('destroy() while the prompt is up cancels the request and fires no event', () => {
+		const r = rig({ primeFirst: () => true });
+		r.ritual.begin('i');
+		r.ritual.destroy();
+		expect(r.session.cancels).toBe(1);
+		r.session.primes[0].onReady();
+		expect(r.ritual.phase).toBe('idle');
+		expect(r.failed).toHaveLength(0);
 	});
 });
