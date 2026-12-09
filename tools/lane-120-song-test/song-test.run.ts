@@ -46,6 +46,7 @@ import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { buildVoiceProfileSnapshot } from '$lib/analysis/analyze-score-adapter';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
 import { sungReading } from '$lib/insights/sung-reading';
+import { acousticEvents, headsOf, isSustained, type EventItem } from '$lib/insights/acoustic-events';
 import { CLOSE_VOWELS, COMMENT_DEFAULTS, OPEN_VOWELS, isTreble, noteComments, noteFacts, type NoteFacts } from '$lib/insights/comments';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -399,6 +400,82 @@ test('lane 120: the §13 song test, rebuilt', async () => {
 	];
 	writeFileSync(path.join(out, `song-test${tag}.md`), lines.join('\n'));
 	console.log(lines.join('\n'));
+});
+
+// ── Step 1: the built code (`acoustic-events.ts`), as the page runs it ──
+
+const ITEMS: EventItem[] = ['whoop', 'handoff', 'mezzoPlace', 'colour', 'tenorClose', 'leap'];
+
+interface Step1Row {
+	song: string;
+	voice: string;
+	/** Places (notes) per item, after precedence: no note carries two cues. */
+	items: Record<EventItem, { places: number; notes: number }>;
+	sustainedHeads: number;
+	mezzoShare: number | null;
+	/** Notes whose test sits within one cent of its edge, so a sub-cent change of fR1 flips them (DESK answer 8). */
+	knife: { ring: number; turn: number; leap: number };
+}
+
+async function step1One(song: (typeof SONGS)[number], voice: Voice): Promise<Step1Row> {
+	const written = await parse(song.file);
+	const top = Math.max(...written.vocalLine.filter((e) => e.type === 'note' && e.pitch).map((e) => pitchToMidi(e.pitch!)));
+	const reading = transposeScore(written, pitchToMidi(voice.top) - top);
+	const sung = sungReading(reading, { openSyllabification: false });
+	const snapshot = buildVoiceProfileSnapshot({}, undefined, undefined, undefined, voice.id).snapshot;
+	const analyzed = resolveAdvice(analyzeScore(sung.analysisScore, snapshot, sung.vowelResolver));
+	const notes = noteConditions(sung.analysisScore, snapshot, analyzed.events, { vowelForEvent: sung.vowelResolver, barsFrom: sung.score }).notes;
+	const facts = noteFacts(notes, snapshot);
+	const ev = acousticEvents({ facts, profile: snapshot, voiceType: voice.id, score: sung.analysisScore });
+	const items = Object.fromEntries(ITEMS.map((i) => [i, { places: 0, notes: 0 }])) as Step1Row['items'];
+	for (const p of ev.places) {
+		items[p.item].places++;
+		items[p.item].notes += p.heads.length;
+	}
+	const heads = headsOf(facts).filter((h) => h.f.note.vowel !== undefined);
+	const edge = (c: number | undefined) => c !== undefined && Math.abs(Math.abs(c) - ON_TURN_CENTS) < 1;
+	return {
+		song: song.label,
+		voice: voice.id,
+		items,
+		sustainedHeads: heads.filter(isSustained).length,
+		mezzoShare: ev.mezzoShare ? ev.mezzoShare.share : null,
+		knife: {
+			ring: heads.filter((h) => edge(h.f.centsFromFR1)).length,
+			turn: heads.filter((h) => h.f.fR1Hz !== undefined && edge(cents(2 * h.f.foHz, h.f.fR1Hz))).length,
+			leap: heads.filter((h) => {
+				const a = h.f.note.approach;
+				if (!a || a.band !== 'leap-up' || a.semitones < COMMENT_DEFAULTS.leapSemitones || h.f.fR1Hz === undefined) return false;
+				const from = 440 * 2 ** ((h.f.note.midi - a.semitones - 69) / 12);
+				return [h.f.fR1Hz / 2, h.f.fR1Hz].some((b) => Math.abs(cents(from, b)) < 1 || Math.abs(cents(h.f.foHz, b)) < 1);
+			}).length,
+		},
+	};
+}
+
+test('lane 120: Step 1 counts, from the built code', async () => {
+	if (process.env.LANE120_NO_DICTIONARY !== '1') loadDictionary();
+	const rows: Step1Row[] = [];
+	for (const song of SONGS) for (const voice of VOICES) rows.push(await step1One(song, voice));
+	const out = path.join(here, 'out');
+	mkdirSync(out, { recursive: true });
+	const tag = process.env.LANE120_NO_DICTIONARY === '1' ? '-no-dictionary' : '';
+	writeFileSync(path.join(out, `step1-counts${tag}.json`), JSON.stringify(rows, null, '\t') + '\n');
+	const c = (x: { places: number; notes: number }) => `${x.places} (${x.notes})`;
+	const lines = [
+		`# Lane 120 Step 1 counts${tag}, from \`acousticEvents\``,
+		'',
+		'Declared voice type, placeholder fR1, nothing typed or sung, transposed as §13. Each cell is places (notes), after precedence. "Sustained" is the Step 1 rule (DESK answer 3). "Knife" counts notes within one cent of a test edge: ring (fo to fR1), turn (2fo to fR1), leap (start or arrival to fR1/2 or fR1).',
+		'',
+		'| Song | Voice | Sustained heads | Item 4 whoop | Item 5 hand-off | Item 6 place | Item 6 share | Item 7 colour | Item 8 tenor | Item 9 leap | Knife: ring / turn / leap |',
+		'|---|---|---|---|---|---|---|---|---|---|---|',
+		...rows.map(
+			(r) =>
+				`| ${r.song} | ${r.voice} | ${r.sustainedHeads} | ${c(r.items.whoop)} | ${c(r.items.handoff)} | ${c(r.items.mezzoPlace)} | ${r.mezzoShare === null ? 'none' : `${Math.round(r.mezzoShare * 100)}%`} | ${c(r.items.colour)} | ${c(r.items.tenorClose)} | ${c(r.items.leap)} | ${r.knife.ring} / ${r.knife.turn} / ${r.knife.leap} |`,
+		),
+		'',
+	];
+	writeFileSync(path.join(out, `step1-counts${tag}.md`), lines.join('\n'));
 });
 
 // Sets kept visible for the report's comparison with the code's own sets.

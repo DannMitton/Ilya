@@ -45,13 +45,25 @@ const fill = (s: string, vars: Record<string, string>) => Object.entries(vars).r
 
 /** A work's rows in page order, each once; ties by row id so the order is stable. */
 function pageOrder(ids: Iterable<string>): string[] {
-	return [...new Set(ids)].sort((a, b) => ROWS[a].pages[0] - ROWS[b].pages[0] || ROWS[a].pages[1] - ROWS[b].pages[1] || a.localeCompare(b));
+	const first = (id: string) => ROWS[id].pages?.[0] ?? Infinity; // a row with a locator and no page sorts after the paged ones
+	const last = (id: string) => ROWS[id].pages?.[1] ?? Infinity;
+	return [...new Set(ids)].sort((a, b) => first(a) - first(b) || last(a) - last(b) || a.localeCompare(b));
+}
+
+/**
+ * A topic that is not a note comment: an acoustic-event note (lane 120), with its own label and rows. It follows
+ * the comments' topics under each work, in the order given.
+ */
+export interface ExtraTopic {
+	key: string;
+	label: string;
+	rows: readonly string[];
 }
 
 /** A work's topics before they are written as lines: the key, the label, and the rows. */
-function topicsByWork(comments: readonly RenderedComment[], i: ReadingInputs) {
+function topicsByWork(comments: readonly RenderedComment[], i: ReadingInputs, extra: readonly ExtraTopic[] = []) {
 	const { language } = i;
-	return worksCited(comments.flatMap((c) => c.rows)).map((work) => {
+	return worksCited([...comments.flatMap((c) => c.rows), ...extra.flatMap((x) => x.rows)]).map((work) => {
 		const topics = new Map<string, { label: string; rows: string[] }>();
 		for (const c of comments) {
 			const rows = c.rows.filter((id) => ROWS[id]?.work === work);
@@ -64,6 +76,13 @@ function topicsByWork(comments: readonly RenderedComment[], i: ReadingInputs) {
 			if (seen) seen.rows.push(...rows);
 			else topics.set(key, { label: fill(t(pitch ? 'insights.r2.readingTopic' : 'insights.r2.readingTopicNoPitch', language), { vowel, pitch, bar }), rows: [...rows] });
 		}
+		for (const x of extra) {
+			const rows = x.rows.filter((id) => ROWS[id]?.work === work);
+			if (rows.length === 0) continue;
+			const seen = topics.get(x.key);
+			if (seen) seen.rows.push(...rows);
+			else topics.set(x.key, { label: x.label, rows: [...rows] });
+		}
 		return { work, topics };
 	});
 }
@@ -72,8 +91,8 @@ function topicsByWork(comments: readonly RenderedComment[], i: ReadingInputs) {
 const passagesOf = (rows: string[], language: Language) => pageOrder(rows).map((id) => passageText(id, language)).join('; ');
 
 /** Each work with its topic lines, each line carrying its own label: today's form. */
-export function furtherReading(comments: readonly RenderedComment[], i: ReadingInputs): ReadingWork[] {
-	return topicsByWork(comments, i).map(({ work, topics }) => ({
+export function furtherReading(comments: readonly RenderedComment[], i: ReadingInputs, extra: readonly ExtraTopic[] = []): ReadingWork[] {
+	return topicsByWork(comments, i, extra).map(({ work, topics }) => ({
 		reference: fullReference(work, i.language),
 		topics: [...topics.values()].map((x) => [{ text: `${x.label} ${passagesOf(x.rows, i.language)}` }]),
 	}));
@@ -86,10 +105,10 @@ export interface ReadingList {
 	works: ReadingWork[];
 }
 
-export function readingList(comments: readonly RenderedComment[], i: ReadingInputs): ReadingList {
-	const by = topicsByWork(comments, i);
+export function readingList(comments: readonly RenderedComment[], i: ReadingInputs, extra: readonly ExtraTopic[] = []): ReadingList {
+	const by = topicsByWork(comments, i, extra);
 	const keys = new Set(by.flatMap((w) => [...w.topics.keys()]));
-	if (keys.size !== 1) return { sharedTopic: null, works: furtherReading(comments, i) };
+	if (keys.size !== 1) return { sharedTopic: null, works: furtherReading(comments, i, extra) };
 	const label = by[0].topics.values().next().value!.label;
 	return {
 		sharedTopic: label,

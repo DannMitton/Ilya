@@ -16,6 +16,10 @@
  * `insights-blocks-baseline.json`, written on the lane's base commit (`974eee9e`, `Shane`) by running this test
  * with `UPDATE_INSIGHTS_BASELINE=1`. After the acoustic-events build, every (a) hash is unchanged; a (b) hash
  * may move only where the new items print, and the lane lists each one.
+ *
+ * STEP 1 (lane 120, 2026-12-09) retook the file after the build. Every (a) hash held; 24 (b) and 24 (c) hashes
+ * moved, each by added `event` blocks only (no comment left, none moved behind "more"). The Step 1 report lists
+ * them with the added text. `LANE120_DUMP=<dir>` writes each key's blocks as JSON, for such a comparison.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
@@ -31,7 +35,8 @@ import { resolveAdvice } from '$lib/analysis/advice-resolver';
 import { buildVoiceProfileSnapshot } from '$lib/analysis/analyze-score-adapter';
 import { placeholderVowels } from '$lib/analysis/placeholder-line';
 import { pitchName } from '$lib/voice/note-picker';
-import { isTreble, noteComments, noteFacts, registerFor, selectComments } from './comments';
+import { noteFacts, registerFor } from './comments';
+import { commentsWithEvents } from './acoustic-event-page';
 import { renderComments, songSeed, speaks, type RenderedComment } from './comment-text';
 import { sungReading, sungWatchList, verseBars } from './sung-reading';
 import { buildInsights, formatSeconds, formatSecondsFine, formatTempo, printsNoFindingsLine, secondsPerQuaver, verdictLine, type PhonationSection } from './insights';
@@ -122,13 +127,19 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 	}
 
 	const commentNotes = noteConditions(analysisScore, adapted.snapshot, analyzed.events, { vowelForEvent: vowelResolver, barsFrom: sung.score }).notes;
-	const treble = isTreble(adapted.snapshot);
-	const all = noteComments({
-		facts: noteFacts(commentNotes, adapted.snapshot),
-		treble,
-		...(adapted.snapshot.range ? { ceilingMidi: pitchToMidi(adapted.snapshot.range.highest) } : {}),
-	}).filter((c) => !c.treble && speaks(c));
-	const selection = selectComments(all, { phraseCount: new Set(commentNotes.map((n) => n.phrase.index)).size });
+	// Lane 120 Step 1: the pane's own chain (`InsightsPane.svelte`, `commentRun`).
+	const run = commentsWithEvents({
+		notes: commentNotes,
+		profile: adapted.snapshot,
+		voiceType,
+		score: analysisScore,
+		language,
+		barOf: (k) => verses.tag(analysisScore.measures[k]?.number || String(k + 1), k),
+		placeholders,
+		generic: adapted.generic,
+		keep: (c) => !c.treble && speaks(c),
+	});
+	const selection = run.selection;
 	const pitchById = new Map(analysisScore.vocalLine.filter((e) => e.pitch).map((e) => [e.id, e.pitch!]));
 	const page = [...selection.shown, ...selection.more];
 	const rendered = renderComments(page, songSeed(commentNotes.map((n) => `${n.eventId}:${n.midi}`)), {
@@ -185,6 +196,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 			turns: vowelTurns(analysisScore, adapted.snapshot, vowelResolver),
 			placeholders,
 			generic: adapted.generic,
+			events: run.events,
 			voiceTypeLabel: placeholderLabel(adapted.generic, voiceType ? { voiceType: voiceType as never } : undefined, language),
 			method: methodLine,
 			footnote: model.tessitura.measured ? T('insights.footnote.tessitura') : null,
@@ -196,6 +208,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 async function hashOf(rel: string, voice: VoiceKey, language: Language): Promise<string> {
 	const parsed = await parse(rel);
 	const blocks = insightsBlocks(parsed, VOICES[voice], language);
+	if (process.env.LANE120_DUMP) writeFileSync(join(process.env.LANE120_DUMP, createHash('sha1').update(keyOf(rel, voice, language)).digest('hex') + '.json'), JSON.stringify({ key: keyOf(rel, voice, language), blocks }, null, 1));
 	return createHash('sha256').update(JSON.stringify(blocks)).digest('hex');
 }
 
