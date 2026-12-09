@@ -16,7 +16,7 @@ preview build.
 SHA-256, so its bytes never change). homr-web keeps each file in the browser's Cache
 Storage (or OPFS) after the first read, so reading a scan still works offline.
 
-**How it builds.** `apps/web/scripts/fetch-omr-models.mjs` with `OMR_MODELS_DEST`
+**How it builds.** `build.sh` runs `apps/web/scripts/fetch-omr-models.mjs` with `OMR_MODELS_DEST`, which
 downloads the files from the `omr-models-465` release and checks each SHA-256, then
 the homr-web NOTICE and LICENSE are copied beside them.
 

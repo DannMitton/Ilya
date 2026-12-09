@@ -1,15 +1,24 @@
 {
-  "installCommand": "echo 'nothing to install: the build uses Node built-ins only'",
-  "buildCommand": "OMR_MODELS_STRICT=1 OMR_MODELS_DEST=public/omr/models node ../../apps/web/scripts/fetch-omr-models.mjs && cp ../../third_party/homr-web/NOTICE public/omr/models/NOTICE-homr-web.txt && cp ../../third_party/homr-web/LICENSE public/omr/models/LICENSE-homr-web.txt && cp index.html public/index.html",
+  "installCommand": "echo 'nothing to install'",
+  "buildCommand": "sh build.sh",
   "outputDirectory": "public",
   "framework": null,
   "headers": [
     {
       "source": "/omr/models/(.*)",
       "headers": [
-        { "key": "Access-Control-Allow-Origin", "value": "*" },
-        { "key": "Cache-Control", "value": "public, max-age=31536000, immutable" },
-        { "key": "X-Content-Type-Options", "value": "nosniff" }
+        {
+          "key": "Access-Control-Allow-Origin",
+          "value": "*"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=31536000, immutable"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
       ]
     }
   ],
