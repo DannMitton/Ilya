@@ -35,12 +35,19 @@ describe('N.196: security headers on every response', () => {
 	});
 
 	/* Closing polish lane, step 6: the app serves its own fonts (`static/fonts/`) and its own tesseract worker, core, and models
-	   (`/omr/models/underlay/`), so the policy names no outside host. The header is report-only: a host left out is reported, not blocked,
-	   so this pin is the check. */
-	it('names no origin but its own', () => {
+	   (`/omr/models/underlay/`). Lane 121: homr's five models come from the models host (`hosting/models/`), so that one origin,
+	   and only in connect-src, is the policy's only outside host. The header is report-only: a host left out is reported, not
+	   blocked, so this pin is the check. */
+	it('names no origin but its own and the models host, which only connect-src names', () => {
 		const policy = valueOf(all, 'Content-Security-Policy-Report-Only')!;
 		const origins = [...policy.matchAll(/https:\/\/[^\s;]+/g)].map((m) => m[0]).sort();
-		expect(origins).toEqual([]);
+		expect(origins).toEqual(['https://ilya-models-dannmittons-projects.vercel.app']);
+		expect(policy).toMatch(/(^|; )connect-src 'self' https:\/\/ilya-models-dannmittons-projects\.vercel\.app(;|$)/);
+	});
+
+	it('names the same models host that the build reads the models from', () => {
+		const env = readFileSync(fileURLToPath(new URL('../../.env.production', import.meta.url)), 'utf8');
+		expect(env).toMatch(/^PUBLIC_OMR_MODELS_BASE=https:\/\/ilya-models-dannmittons-projects\.vercel\.app\/omr\/models\/$/m);
 	});
 
 	it('leaves isolation to a later row: no Cross-Origin-Opener-Policy or Cross-Origin-Embedder-Policy', () => {

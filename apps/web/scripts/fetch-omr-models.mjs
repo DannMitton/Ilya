@@ -30,11 +30,14 @@
  * Vercel project of its own, runs this script with it to build the one permanent copy.
  *
  * A BUILD THAT DOES NOT CARRY THEM. When `PUBLIC_OMR_MODELS_BASE` names another host
- * (an `https://` address, set by `vercel.json` for the deployed app), this script
+ * (an `https://` address: `apps/web/.env.production`, which `vite build` reads and which
+ * this script reads when `build` runs it with `OMR_MODELS_FOR_BUILD=1`), this script
  * downloads nothing: the app reads the models from there, so the build does not carry
  * them. With `OMR_MODELS_STRICT=1` it instead asks that host for each file and fails
- * unless every one answers 200, with the right size and a CORS header, so a deploy can
- * never point the reader at a host that does not hold its models.
+ * unless every one answers a range request with the right size and a CORS header, so a deploy can
+ * never point the reader at a host that does not hold its models. Run again after
+ * `vite build` with `--prune-build`, it removes any model folder the build copied from
+ * `static/` (where `dev` puts them), so the build carries none.
  *
  * IT NEVER STOPS `dev`. With no network, or a download that fails or does
  * not match, it prints a warning naming the file and exits 0: the rest of
@@ -136,21 +139,47 @@ async function fetchOne(sha, file) {
 	return bytes;
 }
 
-const REMOTE = /^https:\/\//.test(process.env.PUBLIC_OMR_MODELS_BASE ?? '') ? process.env.PUBLIC_OMR_MODELS_BASE : null;
+/**
+ * The models host, if the build names one: `PUBLIC_OMR_MODELS_BASE` from the environment,
+ * or else from `apps/web/.env.production`, the file `vite build` reads it from. Not read
+ * when `OMR_MODELS_DEST` is set: that run IS the host's build.
+ */
+function remoteBase() {
+	if (process.env.OMR_MODELS_DEST) return null;
+	let base = process.env.PUBLIC_OMR_MODELS_BASE;
+	if (base === undefined && process.env.OMR_MODELS_FOR_BUILD === '1') {
+		try {
+			const env = readFileSync(new URL('../.env.production', import.meta.url), 'utf8');
+			base = env.match(/^PUBLIC_OMR_MODELS_BASE=(.*)$/m)?.[1].trim();
+		} catch {}
+	}
+	return /^https:\/\//.test(base ?? '') ? base : null;
+}
+const REMOTE = remoteBase();
 
 /**
  * The remote host's answer for one file: null when it serves the file as this build
- * expects, otherwise what is wrong. A HEAD with an Origin header, so the CORS header
- * the browser needs is asked for too.
+ * expects, otherwise what is wrong. It asks for the first byte only: Vercel sends these
+ * files compressed with no Content-Length, but a range answer names the whole size in
+ * Content-Range. An Origin header asks for the CORS header the browser needs too.
  */
 async function checkRemote(base, sha, file, size) {
 	const url = `${base.endsWith('/') ? base : base + '/'}${sha}/${file}`;
-	const res = await fetch(url, { method: 'HEAD', headers: { Origin: 'https://example.com' } });
-	if (res.status !== 200) return `${url} answered ${res.status}`;
-	const length = Number(res.headers.get('content-length'));
-	if (length !== size) return `${url} is ${length} bytes, wanted ${size}`;
+	const res = await fetch(url, { headers: { Origin: 'https://example.com', Range: 'bytes=0-0' } });
+	await res.arrayBuffer();
+	if (res.status !== 206) return `${url} answered ${res.status} to a range request`;
+	const total = Number(res.headers.get('content-range')?.split('/')[1]);
+	if (total !== size) return `${url} is ${total} bytes, wanted ${size}`;
 	if (!res.headers.get('access-control-allow-origin')) return `${url} sends no Access-Control-Allow-Origin header`;
 	return null;
+}
+
+if (process.argv.includes('--prune-build')) {
+	if (REMOTE) {
+		for (const [sha] of MODELS) rmSync(new URL(`../build/omr/models/${sha}/`, import.meta.url), { recursive: true, force: true });
+		console.log('fetch-omr-models: the build carries no model files.');
+	}
+	process.exit(0);
 }
 
 if (REMOTE) {

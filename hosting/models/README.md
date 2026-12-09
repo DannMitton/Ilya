@@ -2,7 +2,7 @@
 
 A Vercel project of its own (`ilya-models`), built from this folder, that serves the
 five homr model files Ilya reads a scan with. The app's deployed build reads them from
-here (`PUBLIC_OMR_MODELS_BASE` in the repository's `vercel.json`), so the app's builds
+here (`PUBLIC_OMR_MODELS_BASE` in `apps/web/.env.production`), so the app's builds
 no longer carry about 213 MB each.
 
 **Why a project, not Vercel Blob.** On the Hobby plan, Blob includes 10 GB of transfer a
