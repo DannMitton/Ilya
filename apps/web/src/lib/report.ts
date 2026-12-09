@@ -13,11 +13,8 @@
 import { t, type Language } from './i18n';
 import { ILYA_BUILD, ILYA_VERSION } from './version';
 
-/**
- * Where reports go. PLACEHOLDER until Dann gives the real address (a Proton Mail account, 2026-12-09).
- * `.invalid` is a reserved name (RFC 2606), so a report written before the swap can never reach a stranger.
- */
-export const REPORT_ADDRESS = 'ilya-reports@example.invalid';
+/** Where reports go: Ilya's feedback mailbox on Proton Mail (Dann, 2026-12-09 18:23 UTC). */
+export const REPORT_ADDRESS = 'ilya.feedback@proton.me';
 
 /** The longest body, in characters before encoding, that the link carries. */
 export const MAX_BODY = 1500;
