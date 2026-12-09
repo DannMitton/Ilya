@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,376 keys.
+   This file holds 1,377 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -27,7 +27,7 @@
    analysis.       7  lib/analysis/analyze-score-adapter.ts (the broad-analysis note), lib/components/Drawer/bandState.ts (ANALYSIS's closed line)
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
    binder.        10  lib/library/exchange.ts, lib/components/Drawer/RootPanel.svelte
-   calib.        133  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
+   calib.        134  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
    capture.       56  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
    clitic.         3  no literal consumer found (lib/score/clitic-seat.ts does the seating)
    collide.        5  routes/+page.svelte
@@ -1320,6 +1320,9 @@ const strings: Record<string, Record<Language, string>> = {
 	// N.203 lane 60 Step 4: the test fry's words. RATIFIED by Dann 2026-11-16 (English sheet r2 lines 9 to 14, French sheet r1), character for character. `quiet`, `captureLede`, and `noFry` below took lines 12 and 13 (the review's key map, amendment 18). 'Breathe' and 'Fry' on the line are lane 59's `capture.part.breathe` and `.fry`; the cue 'Breathe.' is `capture.cue.breathe`; Try again is `calib.roster.tryAgain`; Continue is `calib.common.continue`.
 	'calib.readiness.intro': { en: 'First, Ilya listens to the room for a moment. Then it asks you for three seconds of vocal fry, to check that the microphone hears you.', fr: 'D\u2019abord, Ilya écoute la pièce un moment. Puis il vous demande trois secondes de friture vocale, pour vérifier que le microphone vous entend.' },
 	'calib.readiness.start': { en: 'Start', fr: 'Commencer' },
+	// LANE 117 (brief `brief-code-microphone-step_r2_2026-12-08.md` step 2): the line before the browser's microphone prompt, shown by `voice/MicBefore.svelte` on the
+	// readiness screen and the capture screen. English: DESK DEFAULT. French: the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts`.
+	'calib.mic.before': { en: 'When you tap Start, your browser asks to use your microphone. The sound stays on this device.', fr: 'Lorsque vous touchez Commencer, votre navigateur vous demande l\u2019accès à votre microphone. Le son reste sur cet appareil.' },
 	'calib.readiness.partQuiet': { en: 'Quiet', fr: 'Silence' },
 	'calib.readiness.quiet': { en: 'Stay silent.', fr: 'Restez en silence.' },
 	// UNUSED SINCE N.203 lane 60 Step 4 (the spoken count and its lede left; the line says Breathe). Kept and marked in place, with its ratified French, the way this file's other retired strings are.

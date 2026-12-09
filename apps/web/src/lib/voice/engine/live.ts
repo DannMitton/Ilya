@@ -84,7 +84,7 @@
 
 import type { Vowel, VoiceType } from './types';
 import type { CaptureError } from './errors';
-import type { CaptureSession, CaptureHandlers, ReadinessHandlers } from './session';
+import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers } from './session';
 import { detect } from './detector';
 import {
 	assessReadiness,
@@ -205,6 +205,11 @@ export class LiveCaptureSession implements CaptureSession {
 	private active = false;
 	/** A visit is open (`openVisit()`): the stream and the context outlive a run. */
 	private visit = false;
+	/** This visit has called `getUserMedia` (session contract, `micRequested`). Cleared by `closeVisit()`. */
+	private asked = false;
+	get micRequested(): boolean {
+		return this.asked;
+	}
 	/** The held graph is whole: its source is connected to its tap. Set only once the graph is built; a cancel during `resume()` or `buildTap()` leaves it false. */
 	private graphReady = false;
 	private recording = false;
@@ -261,6 +266,25 @@ export class LiveCaptureSession implements CaptureSession {
 		void this.runReadiness(this.gen);
 	}
 
+	/**
+	 * The microphone step (lane 117): acquire now, inside the tap, with no run. A failure reaches `handlers.onError` through `fail()`, which
+	 * releases the stream for a microphone failure as a run's would; a `cancel()` reaches it as `CANCELLED`. On success the run ends
+	 * quietly: inside a visit the graph is kept for the take that follows, outside one it is released.
+	 */
+	prime(handlers: PrimeHandlers): void {
+		this.reset();
+		this.active = true;
+		this.handlers = { onStableFry: () => undefined, onComplete: () => undefined, onError: (e) => handlers.onError(e) };
+		const gen = this.gen;
+		void this.acquire(gen).then((ok) => {
+			if (!ok || gen !== this.gen) return;
+			this.active = false;
+			this.handlers = null;
+			this.releaseAudio();
+			handlers.onReady();
+		});
+	}
+
 	openVisit(): void {
 		this.visit = true;
 		// Inside the Start tap (a user gesture): a context the system suspended between takes is resumed here, because start() itself runs later, from a timer.
@@ -269,6 +293,7 @@ export class LiveCaptureSession implements CaptureSession {
 
 	closeVisit(): void {
 		this.visit = false;
+		this.asked = false;
 		this.gen++;
 		this.active = false;
 		this.handlers = null;
@@ -384,6 +409,7 @@ export class LiveCaptureSession implements CaptureSession {
 				});
 				return false;
 			}
+			this.asked = true;
 			stream = await md.getUserMedia({
 				audio: {
 					echoCancellation: false,

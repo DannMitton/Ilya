@@ -122,7 +122,9 @@ describe('leaving the screen (follow-up fix 7)', () => {
 			startReadiness() {},
 			cancel: () => calls.push('session.cancel'),
 			openVisit: () => calls.push('open'),
-			closeVisit: () => calls.push('close')
+			closeVisit: () => calls.push('close'),
+			prime() {},
+			micRequested: false
 		} as CaptureSession;
 		const ritual = createCaptureRitual({ session, voiceType: () => 'bass', previous: () => undefined, reducedMotion: () => false, ticks: false, onFailed: (v, e) => failed.push(`${v}:${e.code}`) });
 		const visit = createVisit({ session, endTake: () => ritual.cancel(), closeTicks: () => ritual.closeTicks(), wanted: () => true, pageVisible: () => true });
