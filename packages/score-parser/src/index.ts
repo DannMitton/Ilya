@@ -31,6 +31,7 @@ export {
   pitchToMidi,
   hzToPitch,
   centsBetween,
+  CROSSING_TOLERANCE_CENTS,
   type VowelResolver,
   type AnalyzeOptions,
 } from './overlay-engine';

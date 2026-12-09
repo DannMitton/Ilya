@@ -1,0 +1,557 @@
+[
+	{
+		"song": "Sunless 1 (engraved)",
+		"voice": "soprano",
+		"items": {
+			"whoop": {
+				"places": 5,
+				"notes": 6
+			},
+			"handoff": {
+				"places": 1,
+				"notes": 1
+			},
+			"mezzoPlace": {
+				"places": 0,
+				"notes": 0
+			},
+			"colour": {
+				"places": 0,
+				"notes": 0
+			},
+			"tenorClose": {
+				"places": 0,
+				"notes": 0
+			},
+			"leap": {
+				"places": 0,
+				"notes": 0
+			}
+		},
+		"sustainedHeads": 15,
+		"mezzoShare": null,
+		"knife": {
+			"ring": 6,
+			"turn": 0,
+			"leap": 0
+		}
+	},
+	{
+		"song": "Sunless 1 (engraved)",
+		"voice": "mezzo-soprano",
+		"items": {
+			"whoop": {
+				"places": 1,
+				"notes": 1
+			},
+			"handoff": {
+				"places": 0,
+				"notes": 0
+			},
+			"mezzoPlace": {
+				"places": 1,
+				"notes": 1
+			},
+			"colour": {
+				"places": 0,
+				"notes": 0
+			},
+			"tenorClose": {
+				"places": 0,
+				"notes": 0
+			},
+			"leap": {
+				"places": 0,
+				"notes": 0
+			}
+		},
+		"sustainedHeads": 15,
+		"mezzoShare": 0.3611111111111111,
+		"knife": {
+			"ring": 5,
+			"turn": 11,
+			"leap": 0
+		}
+	},
+	{
+		"song": "Sunless 1 (engraved)",
+		"voice": "tenor",
+		"items": {
+			"whoop": {
+				"places": 0,
+				"notes": 0
+			},
+			"handoff": {
+				"places": 0,
+				"notes": 0
+			},
+			"mezzoPlace": {
+				"places": 0,
+				"notes": 0
+			},
+			"colour": {
+				"places": 2,
+				"notes": 2
+			},
+			"tenorClose": {
+				"places": 1,
+				"notes": 1
+			},
+			"leap": {
+				"places": 0,
+				"notes": 0
+			}
+		},
+		"sustainedHeads": 15,
+		"mezzoShare": null,
+		"knife": {
+			"ring": 1,
+			"turn": 7,
+			"leap": 0
+		}
+	},
+	{
+		"song": "Sunless 1 (engraved)",
+		"voice": "baritone",
+		"items": {
+			"whoop": {
+				"places": 0,
+				"notes": 0
+			},
+			"handoff": {
+				"places": 0,
+				"notes": 0
+			},
+			"mezzoPlace": {
+				"places": 0,
+				"notes": 0
+			},
+			"colour": {
+				"places": 2,
+				"notes": 2
+			},
+			"tenorClose": {
+				"places": 0,
+				"notes": 0
+			},
+			"leap": {
+				"places": 0,
+				"notes": 0
+			}
+		},
+		"sustainedHeads": 15,
+		"mezzoShare": null,
+		"knife": {
+			"ring": 0,
+			"turn": 8,
+			"leap": 0
+		}
+	},
+	{
+		"song": "Sunless 1 (engraved)",
+		"voice": "bass",
+		"items": {
+			"whoop": {
+				"places": 0,
+				"notes": 0
+			},
+			"handoff": {
+				"places": 0,
+				"notes": 0
+			},
+			"mezzoPlace": {
+				"places": 0,
+				"notes": 0
+			},
+			"colour": {
+				"places": 1,
+				"notes": 1
+			},
+			"tenorClose": {
+				"places": 0,
+				"notes": 0
+			},
+			"leap": {
+				"places": 0,
+				"notes": 0
+			}
+		},
+		"sustainedHeads": 15,
+		"mezzoShare": null,
+		"knife": {
+			"ring": 0,
+			"turn": 1,
+			"leap": 0
+		}
+	},
+	{
+		"song": "Sunless 1 (Finale, lone V)",
+		"voice": "soprano",
+		"items": {
+			"whoop": {
+				"places": 4,
+				"notes": 4
+			},
+			"handoff": {
+				"places": 4,
+				"notes": 4
+			},
+			"mezzoPlace": {
+				"places": 0,
+				"notes": 0
+			},
+			"colour": {
+				"places": 0,
+				"notes": 0
+			},
+			"tenorClose": {
+				"places": 0,
+				"notes": 0
+			},
+			"leap": {
+				"places": 0,
+				"notes": 0
+			}
+		},
+		"sustainedHeads": 15,
+		"mezzoShare": null,
+		"knife": {
+			"ring": 9,
+			"turn": 0,
+			"leap": 0
+		}
+	},
+	{
+		"song": "Sunless 1 (Finale, lone V)",
+		"voice": "mezzo-soprano",
+		"items": {
+			"whoop": {
+				"places": 1,
+				"notes": 1
+			},
+			"handoff": {
+				"places": 0,
+				"notes": 0
+			},
+			"mezzoPlace": {
+				"places": 0,
+				"notes": 0
+			},
+			"colour": {
+				"places": 0,
+				"notes": 0
+			},
+			"tenorClose": {
+				"places": 0,
+				"notes": 0
+			},
+			"leap": {
+				"places": 0,
+				"notes": 0
+			}
+		},
+		"sustainedHeads": 15,
+		"mezzoShare": 0.3817204301075269,
+		"knife": {
+			"ring": 0,
+			"turn": 11,
+			"leap": 0
+		}
+	},
+	{
+		"song": "Sunless 1 (Finale, lone V)",
+		"voice": "tenor",
+		"items": {
+			"whoop": {
+				"places": 0,
+				"notes": 0
+			},
+			"handoff": {
+				"places": 0,
+				"notes": 0
+			},
+			"mezzoPlace": {
+				"places": 0,
+				"notes": 0
+			},
+			"colour": {
+				"places": 2,
+				"notes": 2
+			},
+			"tenorClose": {
+				"places": 2,
+				"notes": 2
+			},
+			"leap": {
+				"places": 0,
+				"notes": 0
+			}
+		},
+		"sustainedHeads": 15,
+		"mezzoShare": null,
+		"knife": {
+			"ring": 1,
+			"turn": 7,
+			"leap": 0
+		}
+	},
+	{
+		"song": "Sunless 1 (Finale, lone V)",
+		"voice": "baritone",
+		"items": {
+			"whoop": {
+				"places": 0,
+				"notes": 0
+			},
+			"handoff": {
+				"places": 0,
+				"notes": 0
+			},
+			"mezzoPlace": {
+				"places": 0,
+				"notes": 0
+			},
+			"colour": {
+				"places": 1,
+				"notes": 1
+			},
+			"tenorClose": {
+				"places": 0,
+				"notes": 0
+			},
+			"leap": {
+				"places": 0,
+				"notes": 0
+			}
+		},
+		"sustainedHeads": 15,
+		"mezzoShare": null,
+		"knife": {
+			"ring": 0,
+			"turn": 9,
+			"leap": 0
+		}
+	},
+	{
+		"song": "Sunless 1 (Finale, lone V)",
+		"voice": "bass",
+		"items": {
+			"whoop": {
+				"places": 0,
+				"notes": 0
+			},
+			"handoff": {
+				"places": 0,
+				"notes": 0
+			},
+			"mezzoPlace": {
+				"places": 0,
+				"notes": 0
+			},
+			"colour": {
+				"places": 0,
+				"notes": 0
+			},
+			"tenorClose": {
+				"places": 0,
+				"notes": 0
+			},
+			"leap": {
+				"places": 0,
+				"notes": 0
+			}
+		},
+		"sustainedHeads": 15,
+		"mezzoShare": null,
+		"knife": {
+			"ring": 0,
+			"turn": 0,
+			"leap": 0
+		}
+	},
+	{
+		"song": "Tchaikovsky 38/3",
+		"voice": "soprano",
+		"items": {
+			"whoop": {
+				"places": 8,
+				"notes": 9
+			},
+			"handoff": {
+				"places": 0,
+				"notes": 0
+			},
+			"mezzoPlace": {
+				"places": 0,
+				"notes": 0
+			},
+			"colour": {
+				"places": 0,
+				"notes": 0
+			},
+			"tenorClose": {
+				"places": 0,
+				"notes": 0
+			},
+			"leap": {
+				"places": 4,
+				"notes": 4
+			}
+		},
+		"sustainedHeads": 6,
+		"mezzoShare": null,
+		"knife": {
+			"ring": 26,
+			"turn": 6,
+			"leap": 0
+		}
+	},
+	{
+		"song": "Tchaikovsky 38/3",
+		"voice": "mezzo-soprano",
+		"items": {
+			"whoop": {
+				"places": 14,
+				"notes": 14
+			},
+			"handoff": {
+				"places": 0,
+				"notes": 0
+			},
+			"mezzoPlace": {
+				"places": 1,
+				"notes": 1
+			},
+			"colour": {
+				"places": 0,
+				"notes": 0
+			},
+			"tenorClose": {
+				"places": 0,
+				"notes": 0
+			},
+			"leap": {
+				"places": 4,
+				"notes": 4
+			}
+		},
+		"sustainedHeads": 6,
+		"mezzoShare": 0.29528535980148884,
+		"knife": {
+			"ring": 18,
+			"turn": 3,
+			"leap": 0
+		}
+	},
+	{
+		"song": "Tchaikovsky 38/3",
+		"voice": "tenor",
+		"items": {
+			"whoop": {
+				"places": 4,
+				"notes": 4
+			},
+			"handoff": {
+				"places": 0,
+				"notes": 0
+			},
+			"mezzoPlace": {
+				"places": 0,
+				"notes": 0
+			},
+			"colour": {
+				"places": 1,
+				"notes": 1
+			},
+			"tenorClose": {
+				"places": 1,
+				"notes": 1
+			},
+			"leap": {
+				"places": 4,
+				"notes": 4
+			}
+		},
+		"sustainedHeads": 6,
+		"mezzoShare": null,
+		"knife": {
+			"ring": 7,
+			"turn": 22,
+			"leap": 0
+		}
+	},
+	{
+		"song": "Tchaikovsky 38/3",
+		"voice": "baritone",
+		"items": {
+			"whoop": {
+				"places": 0,
+				"notes": 0
+			},
+			"handoff": {
+				"places": 0,
+				"notes": 0
+			},
+			"mezzoPlace": {
+				"places": 0,
+				"notes": 0
+			},
+			"colour": {
+				"places": 1,
+				"notes": 1
+			},
+			"tenorClose": {
+				"places": 0,
+				"notes": 0
+			},
+			"leap": {
+				"places": 2,
+				"notes": 2
+			}
+		},
+		"sustainedHeads": 6,
+		"mezzoShare": null,
+		"knife": {
+			"ring": 1,
+			"turn": 18,
+			"leap": 0
+		}
+	},
+	{
+		"song": "Tchaikovsky 38/3",
+		"voice": "bass",
+		"items": {
+			"whoop": {
+				"places": 0,
+				"notes": 0
+			},
+			"handoff": {
+				"places": 0,
+				"notes": 0
+			},
+			"mezzoPlace": {
+				"places": 0,
+				"notes": 0
+			},
+			"colour": {
+				"places": 3,
+				"notes": 3
+			},
+			"tenorClose": {
+				"places": 0,
+				"notes": 0
+			},
+			"leap": {
+				"places": 2,
+				"notes": 2
+			}
+		},
+		"sustainedHeads": 6,
+		"mezzoShare": null,
+		"knife": {
+			"ring": 0,
+			"turn": 10,
+			"leap": 2
+		}
+	}
+]

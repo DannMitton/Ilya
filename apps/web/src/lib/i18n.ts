@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,377 keys.
+   This file holds 1,408 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -44,7 +44,7 @@
    group.          3  the drawer's band names: lib/components/Drawer/Drawer.svelte (LEGACY KEY: `group.scoreMarkup`)
    guide.          5  lib/components/Reading/GuideSources.svelte, lib/components/Drawer/Drawer.svelte
    input.          8  lib/components/Drawer/IntakePanel.svelte
-   insights.     195  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/InsightsPane.svelte, lib/insights/tessituragram-layout.ts (LEGACY KEYS: `insights.fit.*`)
+   insights.     224  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/tessituragram-layout.ts (LEGACY KEYS: `insights.fit.*`)
    inspector.     43  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte
    intake.        54  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           30  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
@@ -58,7 +58,7 @@
    octave.         5  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
    pacifier.      17  lib/voice/capture-ritual.svelte.ts
    paper.          4  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
-   placeholder.   13  lib/analysis/placeholder-line.ts
+   placeholder.   15  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
    portrait.       2  lib/components/ReadingAid.svelte, routes/+page.svelte
    profile.       33  lib/melody/MarkupPane.svelte, lib/melody/profile-status.ts, lib/analysis/placeholder-line.ts
    provenance.     5  no literal consumer found
@@ -2122,6 +2122,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'placeholder.comment': { en: 'This finding rests on a placeholder value for {vowel}. To replace it with your own value, sample {vowel} in vocal fry.', fr: 'Ce constat repose sur une valeur par défaut pour la voyelle {vowel}. Pour obtenir votre propre valeur, échantillonnez {vowel} en friture vocale.' },
 	// Step 8 (Dann's rule of 2026-11-10 12:56, one gentle pointer to personalizing per page): for a voice with only placeholder values the page and the lede already point to sampling, so a finding keeps the line above less its remedy sentence. Text: `placeholder.comment`, character for character, less its last sentence.
 	'placeholder.comment.generic': { en: 'This finding rests on a placeholder value for {vowel}.', fr: 'Ce constat repose sur une valeur par défaut pour la voyelle {vowel}.' },
+	// LANE 120: an acoustic-event note whose places rest on several placeholder vowels. DESK DRAFT, English and French, not ruled.
+	'placeholder.event.many': { en: 'This finding rests on placeholder values for {vowels}. To replace them with your own values, sample these vowels in vocal fry.', fr: 'Ce constat repose sur des valeurs par défaut pour les voyelles {vowels}. Pour obtenir vos propres valeurs, échantillonnez ces voyelles en friture vocale.' },
+	'placeholder.event.many.generic': { en: 'This finding rests on placeholder values for {vowels}.', fr: 'Ce constat repose sur des valeurs par défaut pour les voyelles {vowels}.' },
 	'placeholder.turns.one': { en: 'The turn of {vowels} rests on a placeholder value, so its bar is drawn dashed.', fr: 'Le changement de timbre de la voyelle {vowels} repose sur une valeur par défaut\u00a0: sa barre est tracée en pointillé.' },
 	'placeholder.turns.many': { en: 'The turns of {vowels} rest on placeholder values, so their bars are drawn dashed.', fr: 'Les changements de timbre des voyelles {vowels} reposent sur des valeurs par défaut\u00a0: leurs barres sont tracées en pointillé.' },
 	// Row 21, « plis vocaux » by the ruling of 04:12.
@@ -2129,6 +2132,39 @@ const strings: Record<string, Record<Language, string>> = {
 	// a section headed "Notes" / « Notes » at the end, before the sources box, the method line its last item.
 	'insights.r2.notes':           { en: 'Notes', fr: 'Notes' },
 	'insights.r2.sourcesLine':     { en: 'A vowel turns about an octave under its first resonance in your voice (Bozeman 2010 and 2014; Titze 2007, p. 200; Titze 2012, p. 544). The cycle dose counts vocal-fold cycles (Titze, Švec, and Popolo 2003), set beside your comfortable working zone after Titze 2008.', fr: 'Dans votre voix, une voyelle change de timbre environ une octave sous sa première résonance (Bozeman 2010 et 2014; Titze 2007, p. 200; Titze 2012, p. 544). La dose de cycles compte les cycles des plis vocaux (Titze, Švec et Popolo 2003); elle est placée à côté de votre zone de travail confortable d’après Titze 2008.' },
+	// LANE 120, INSIGHTS NAMES THE ACOUSTIC EVENT FOR EACH VOICE TYPE (brief `brief-code-insights-acoustic-events_r3_2026-12-08.md`).
+	// Every English line of the cue register is RULED by Dann, 2026-12-08 15:23 to 15:40 Toronto, one at a time; the time is on each.
+	// Lines marked DESK DRAFT in English are the desk's, not ruled. EVERY FRENCH LINE HERE IS A DRAFT, NOT RULED, for Dann before the ship.
+	// A ruled "Here …" sentence prints with "Here" replaced by its places (Dann 2026-12-08 21:48, "yes"): `insights.event.lead.*`.
+	'insights.event.whoop.treble.fact': { en: 'Here the pitch reaches the vowel\'s first resonance.', fr: 'Ici, la hauteur atteint la première résonance de la voyelle.' }, // RULED 15:23
+	'insights.event.whoop.treble.question': { en: 'What helps the vowel open as the pitch rises?', fr: 'Qu\u2019est-ce qui aide la voyelle à s\u2019ouvrir à mesure que la hauteur monte?' }, // RULED 15:23
+	'insights.event.whoop.men.fact': { en: 'Here the pitch reaches the vowel\'s first resonance, and the sound tends to grow rounder (a \u201chooty\u201d quality).', fr: 'Ici, la hauteur atteint la première résonance de la voyelle, et le son tend à s\u2019arrondir (une sonorité «\u00a0hululante\u00a0»).' }, // RULED 15:24
+	'insights.event.whoop.men.question': { en: 'What helps the vowel keep its own colour here?', fr: 'Qu\u2019est-ce qui aide la voyelle à garder ici sa propre couleur?' }, // RULED 15:24
+	'insights.event.whoop.bass.fact': { en: 'This note also sits near the top of your range.', fr: 'Cette note se situe aussi près du sommet de votre étendue.' }, // RULED 15:25
+	'insights.event.whoop.bass.fact.many': { en: 'These notes also sit near the top of your range.', fr: 'Ces notes se situent aussi près du sommet de votre étendue.' }, // DESK DRAFT: the ruled line for several notes
+	'insights.event.whoop.close': { en: 'For close vowels such as [i] and [u], this point comes at a lower pitch than for open vowels.', fr: 'Pour les voyelles fermées comme [i] et [u], ce point survient à une hauteur plus grave que pour les voyelles ouvertes.' }, // RULED 15:27
+	'insights.event.handoff.fact': { en: 'Here the sustained vowel sits where the strongest part of the tone passes from the vowel\'s second resonance to its first.', fr: 'Ici, la voyelle soutenue se situe là où la partie la plus puissante du son passe de la deuxième résonance de la voyelle à la première.' }, // RULED 15:28
+	'insights.event.handoff.question': { en: 'What helps the tone stay even through the change?', fr: 'Qu\u2019est-ce qui aide le son à rester égal à travers ce changement?' }, // RULED 15:28
+	'insights.event.mezzo.share': { en: 'In this song, about {share} of your sung time falls between {low} and {high}, where your register changes and the colour of your vowels changes too.', fr: 'Dans cette mélodie, environ {share} de votre temps chanté se situe entre {low} et {high}, là où votre registre change et où la couleur de vos voyelles change aussi.' }, // RULED 15:30, with {low} and {high} E♭4 and G4; they follow a typed primo (Dann 21:50)
+	'insights.event.mezzo.question': { en: 'What helps you move through this zone with ease?', fr: 'Qu\u2019est-ce qui vous aide à traverser cette zone avec aisance?' }, // RULED 15:30
+	'insights.event.mezzo.moved': { en: 'This span starts at your own primo passaggio; the span Bozeman publishes is {low} to {high}.', fr: 'Cette zone part de votre propre *primo passaggio*; la zone que publie Bozeman va de {low} à {high}.' }, // DESK DRAFT (Dann 21:50: "a note comparing it to Bozeman's published values")
+	'insights.event.mezzo.place': { en: 'Here a sustained {vowel} sits where your register changes and the pitch reaches the vowel\'s first resonance.', fr: 'Ici, un {vowel} soutenu se situe là où votre registre change et où la hauteur atteint la première résonance de la voyelle.' }, // RULED 15:35
+	'insights.event.colour.fact': { en: 'Here the octave above the sung pitch reaches the vowel\'s first resonance, and the vowel\'s colour tends to darken.', fr: 'Ici, l\u2019octave au-dessus de la hauteur chantée atteint la première résonance de la voyelle, et la couleur de la voyelle tend à s\u2019assombrir.' }, // RULED 15:36
+	'insights.event.colour.question': { en: 'What helps the colour change smoothly?', fr: 'Qu\u2019est-ce qui aide la couleur à changer en douceur?' }, // RULED 15:36
+	'insights.event.tenorClose.fact': { en: 'Here a close vowel sits above its first resonance, where vowels become harder to tell apart.', fr: 'Ici, une voyelle fermée se situe au-dessus de sa première résonance, là où les voyelles deviennent plus difficiles à distinguer.' }, // RULED 15:37
+	'insights.event.tenorClose.question': { en: 'What helps the word stay clear?', fr: 'Qu\u2019est-ce qui aide le mot à rester clair?' }, // RULED 15:37
+	'insights.event.leap.fact': { en: 'This leap crosses a resonance change for the vowel.', fr: 'Ce saut franchit un changement de résonance pour la voyelle.' }, // RULED 15:39
+	'insights.event.leap.question': { en: 'What helps the vowel carry across the leap?', fr: 'Qu\u2019est-ce qui aide la voyelle à porter à travers le saut?' }, // RULED 15:39
+	'insights.event.leap.lead.one': { en: 'In bar {bars}, the leap crosses a resonance change for the vowel.', fr: 'À la mesure {bars}, le saut franchit un changement de résonance pour la voyelle.' }, // DESK DRAFT: the ruled line, placed, where no comment carries it
+	'insights.event.leap.lead.many': { en: 'In bars {bars}, each leap crosses a resonance change for its vowel.', fr: 'Aux mesures {bars}, chaque saut franchit un changement de résonance pour sa voyelle.' }, // DESK DRAFT
+	'insights.event.pointer': { en: 'Explore these questions in your practice and with your teacher.', fr: 'Explorez ces questions dans votre travail personnel et avec votre professeur.' }, // RULED 15:40
+	'insights.event.pencil.many': { en: 'Mark these notes in your score.', fr: 'Marquez ces notes dans votre partition.' }, // RULED 15:40
+	'insights.event.pencil.one': { en: 'Mark this note in your score.', fr: 'Marquez cette note dans votre partition.' }, // RULED 15:40
+	'insights.event.lead.one': { en: 'In bar {bars},', fr: 'À la mesure {bars},' }, // RULED 21:48 ("In bar 15, the pitch reaches …")
+	'insights.event.lead.many': { en: 'In bars {bars},', fr: 'Aux mesures {bars},' }, // RULED 21:48
+	'insights.event.barRange': { en: '{a} to {b}', fr: '{a} à {b}' }, // DESK DRAFT: a place that spans bars
+	'insights.event.readingTopic.one': { en: 'Bar {bars}:', fr: 'Mesure {bars}\u00a0:' }, // DESK DRAFT: an event note's topic in Further reading
+	'insights.event.readingTopic.many': { en: 'Bars {bars}:', fr: 'Mesures {bars}\u00a0:' }, // DESK DRAFT
 	// Rows 22 and 23.
 	'insights.r2.pieceTessitura':  { en: 'this piece’s tessitura',   fr: 'la tessiture de la pièce' },
 	'insights.r2.yourTessitura':   { en: 'your comfortable working zone, typed',         fr: 'votre zone de travail confortable, telle que vous l’avez indiquée' },

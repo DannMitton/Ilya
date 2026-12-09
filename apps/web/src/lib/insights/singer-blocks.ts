@@ -17,6 +17,7 @@ import { placeholderCommentSentence, placeholderTurnsSentence } from '$lib/analy
 import type { Run } from './comment-sources';
 import type { RenderedComment } from './comment-text';
 import { readingList } from './further-reading';
+import { readingTopics, type EventPage } from './acoustic-event-text';
 import type { InsightsModel, TessituragramModel, VerdictLine } from './insights';
 import { formatCycles, doseValue, type CycleDose, type CycleDoseSplit } from './singing-measures';
 import type { KeyLine, KeyWords } from './key-lines';
@@ -59,8 +60,11 @@ export type Block =
 	  }
 	/** N.182: "Show keys that reach higher", screen only, directly after the conclusion; the pane holds whether it is open. */
 	| { kind: 'keyreveal'; label: string; lines: KeyLine[] }
-	| { kind: 'comment'; heading?: string; tag: string; comment: RenderedComment; teacher?: string; placeholder?: string }
-	| { kind: 'more'; label: string; comments: Array<{ tag: string; comment: RenderedComment; teacher?: string; placeholder?: string }> }
+	/* `extra` (lane 120): item 9's sentence, where its leap arrives on this comment's note. */
+	| { kind: 'comment'; heading?: string; tag: string; comment: RenderedComment; teacher?: string; placeholder?: string; extra?: Run[] }
+	| { kind: 'more'; label: string; comments: Array<{ tag: string; comment: RenderedComment; teacher?: string; placeholder?: string; extra?: Run[] }> }
+	/** Lane 120: an acoustic-event note (`acoustic-event-text.ts`), its paragraphs in order. */
+	| { kind: 'event'; heading?: string; paragraphs: Run[][]; placeholder?: string; close?: Run[] }
 	| { kind: 'note'; heading?: string; text: string }
 	| { kind: 'cycles'; heading?: string; sentence: string; bar: { under: number; within: number; above: number } | null; legend: string[] }
 	| { kind: 'pitches'; heading?: string; caption: string; figure: TessituragramModel; typedTessitura: { low: Pitch; high: Pitch } | null }
@@ -117,6 +121,8 @@ export interface BlockInputs {
 	voiceTypeLabel?: string;
 	/** QUEUE row 79: the method line, and the tessitura footnote where the page prints its marker. */
 	method?: string;
+	/** Lane 120: the acoustic-event notes, item 9's joins, and item 6's share line. Absent prints none. */
+	events?: EventPage | null;
 	footnote?: string | null;
 }
 
@@ -234,6 +240,7 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 	const bars = model.passaggioBars;
 	if (bars.length === 1) keyLines.push(fill(T('insights.r2.nearPassaggioOne'), { bars: bars[0] }));
 	else if (bars.length > 1) keyLines.push(fill(T('insights.r2.nearPassaggio'), { count: countWord(bars.length, language), bars: joinList(bars, language) }));
+	if (i.events?.mezzoLine) keyLines.push(i.events.mezzoLine); // lane 120, item 6: the mezzo share line joins C2 (Dann 2026-12-08 11:55)
 	if (keyLines.length > 0) reasons.push({ label: T('insights.r2.reason.key'), lines: keyLines });
 
 	out.push({
@@ -252,12 +259,19 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 		// Under a second paragraph of other approaches the line is plural (Dann 2026-11-04 09:34); the condition is the one that draws the paragraph.
 		...(suggestsApproach(c) ? { teacher: T(c.hidden.length > 0 ? 'insights.r2.teacherA.many' : 'insights.r2.teacherA') } : {}),
 		...(onPlaceholder(c) ? { placeholder: placeholderCommentSentence(c.comment.vowel, language, i.generic) } : {}),
+		...(i.events?.joins.has(c.comment.eventId) ? { extra: i.events.joins.get(c.comment.eventId)! } : {}),
 	});
-	const moments: Block[] = i.comments.map((c) => ({ kind: 'comment', ...moment(c) }));
-	if (i.hiddenBySettings > 0) {
+	// Lane 120: the acoustic-event notes sit among the comments in performance order, each at its first place.
+	const ordered: Array<{ order: number; block: Block }> = [
+		...i.comments.map((c) => ({ order: c.comment.order, block: { kind: 'comment', ...moment(c) } as Block })),
+		...(i.events?.notes ?? []).map((n) => ({ order: n.order, block: { kind: 'event', paragraphs: n.paragraphs, ...(n.placeholder ? { placeholder: n.placeholder } : {}), ...(n.close ? { close: n.close } : {}) } as Block })),
+	];
+	const moments: Block[] = ordered.sort((a, b) => a.order - b.order).map((x) => x.block);
+	const hiddenNotes = i.hiddenBySettings + (i.events?.hidden ?? 0);
+	if (hiddenNotes > 0) {
 		moments.push({
 			kind: 'note',
-			text: i.hiddenBySettings === 1 ? T('comment.hidden.one') : fill(T('comment.hidden.many'), { n: i.hiddenBySettings }),
+			text: hiddenNotes === 1 ? T('comment.hidden.one') : fill(T('comment.hidden.many'), { n: hiddenNotes }),
 		});
 	}
 	if (moments.length > 0) {
@@ -357,7 +371,7 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 	if (i.method) out.push({ group: 'free', block: notesBlock(i.method, i.footnote ?? null, language) });
 
 	// ── Squircle 3, Further reading: one endnote per work, in `worksCited` order ──
-	const list = readingList(i.comments, { language, pitchOf: i.pitchOf, barOf: i.barOf });
+	const list = readingList(i.comments, { language, pitchOf: i.pitchOf, barOf: i.barOf }, i.events ? readingTopics(i.events, language) : []);
 	const notes: Block[] = list.works.map((w) => ({ kind: 'endnote', ...w }));
 	if (notes.length > 0) {
 		const first = notes[0] as Extract<Block, { kind: 'endnote' }>;

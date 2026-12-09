@@ -68,13 +68,15 @@
 
 {#snippet heading(text: string | undefined)}{#if text}<p class="section-head">{text}</p>{/if}{/snippet}
 
-{#snippet comment(tag: string, c: RenderedComment, teacher: string | undefined, placeholder: string | undefined)}
+{#snippet comment(tag: string, c: RenderedComment, teacher: string | undefined, placeholder: string | undefined, extra: Run[] | undefined)}
 	<!-- QUEUE row 69: a comment resting on a placeholder fR1 is ruled dashed and says so in its own sentence. -->
 	<div class="comment" class:on-placeholder={!!placeholder} data-placeholder={placeholder ? 'true' : undefined}>
 		<p class="tag">{@render prose(tag)}{' · '}<span class="ipa">[{c.comment.vowel}]</span></p>
 		<p class="body">{@render runs(c.frame)}{#if c.consequence.length}{' '}{@render runs(c.consequence)}{/if}{#each c.visible as s (s.id)}{' '}{@render runs(s.runs)}{/each}</p>
 		<!-- The other approaches: a plain second paragraph of the same observation, same type, no label (2026-11-03). -->
 		{#if c.hidden.length}<p class="body other-approaches">{@render runs(c.otherApproaches)}{#each c.hidden as s (s.id)}{' '}{@render runs(s.runs)}{/each}</p>{/if}
+		<!-- Lane 120, item 9: the leap's own fact and question, where it arrives on this note. -->
+		{#if extra}<p class="body event-extra">{@render runs(extra)}</p>{/if}
 		{#if placeholder}<p class="placeholder-note">{@render prose(placeholder)}</p>{/if}
 		{#if teacher}<p class="teacher">{teacher}</p>{/if}
 	</div>
@@ -108,7 +110,15 @@
 		{/if}
 	{:else if block.kind === 'comment'}
 		{@render heading(block.heading)}
-		{@render comment(block.tag, block.comment, block.teacher, block.placeholder)}
+		{@render comment(block.tag, block.comment, block.teacher, block.placeholder, block.extra)}
+	{:else if block.kind === 'event'}
+		<!-- Lane 120: an acoustic-event note, drawn as a comment's body is (the same type and rule), with no tag: it names its own bars. -->
+		{@render heading(block.heading)}
+		<div class="comment event" class:on-placeholder={!!block.placeholder} data-placeholder={block.placeholder ? 'true' : undefined}>
+			{#each block.paragraphs as para, j (j)}<p class="body">{@render runs(para)}</p>{/each}
+			{#if block.placeholder}<p class="placeholder-note">{@render prose(block.placeholder)}</p>{/if}
+		</div>
+		{#if block.close}<div class="comment event-close"><p class="body">{@render runs(block.close)}</p></div>{/if}
 	{:else if block.kind === 'keyreveal'}
 		<details class="reveal" {open} ontoggle={(e) => ontoggle?.(e.currentTarget.open)}>
 			<summary>{block.label}</summary>
@@ -117,7 +127,7 @@
 	{:else if block.kind === 'more'}
 		<details class="more" {open} ontoggle={(e) => ontoggle?.(e.currentTarget.open)}>
 			<summary>{block.label}</summary>
-			{#each block.comments as m (m.comment.comment.eventId)}{@render comment(m.tag, m.comment, m.teacher, m.placeholder)}{/each}
+			{#each block.comments as m (m.comment.comment.eventId)}{@render comment(m.tag, m.comment, m.teacher, m.placeholder, m.extra)}{/each}
 		</details>
 	{:else if block.kind === 'note'}
 		{@render heading(block.heading)}

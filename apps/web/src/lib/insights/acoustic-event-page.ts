@@ -1,0 +1,58 @@
+/**
+ * The note comments and the acoustic-event notes, chosen together (lane 120), so `InsightsPane.svelte` makes one
+ * call. The order of the steps is the rule:
+ *
+ * 1. the comments fire as before (`noteComments`), and the events find their places (`acousticEvents`);
+ * 2. NO PLACE CARRIES TWO CUES (DESK, answer 5c to Step 0): a whoop place drops comment 3 on its note, an item 7
+ *    place drops comment 2 (`withoutReplaced`);
+ * 3. the event notes are worded and consolidated (`eventPage`); item 9 joins a comment at its arrival note;
+ * 4. THE BUDGET (DESK, answer 5b): the whoop note is outside it, as the GUIDE promises every ring a description
+ *    (`GuideContent.svelte:407`); each other event note that prints on its own takes one of the comments' slots.
+ */
+import { pitchToMidi as pitchMidi, type IntakeAnswers, type NoteCondition, type ParsedScore, type VoiceProfileSnapshot } from '@ilya/score-parser';
+import type { Language } from '$lib/i18n';
+import { COMMENT_DEFAULTS, isTreble, noteComments, noteFacts, selectComments, type CommentsSelection, type NoteComment } from './comments';
+import { acousticEvents, withoutReplaced } from './acoustic-events';
+import { eventPage, type EventPage } from './acoustic-event-text';
+
+export interface CommentsWithEventsInput {
+	notes: readonly NoteCondition[];
+	profile: VoiceProfileSnapshot;
+	intake?: IntakeAnswers;
+	/** The declared Tier 1 id, or undefined. */
+	voiceType?: string;
+	/** The performance-order score the notes were read from. */
+	score: ParsedScore;
+	language: Language;
+	/** The printed bar of a measure index. */
+	barOf: (measureIndex: number) => string;
+	placeholders?: readonly string[];
+	generic?: boolean;
+	/** Which comments the page keeps (today: not treble, and spoken). */
+	keep: (c: NoteComment) => boolean;
+}
+
+export function commentsWithEvents(o: CommentsWithEventsInput): { selection: CommentsSelection; events: EventPage } {
+	const facts = noteFacts(o.notes, o.profile);
+	const fired = noteComments({
+		facts,
+		intake: o.intake,
+		treble: isTreble(o.profile),
+		...(o.profile.range ? { ceilingMidi: pitchMidi(o.profile.range.highest) } : {}),
+	});
+	const acoustic = acousticEvents({ facts, profile: o.profile, voiceType: o.voiceType, score: o.score });
+	const pool = withoutReplaced(fired, acoustic.replaces).filter(o.keep);
+	const events = eventPage({
+		events: acoustic,
+		language: o.language,
+		intake: o.intake,
+		barOf: o.barOf,
+		commentIds: new Set(pool.filter((c) => c.kinds.length > 0).map((c) => c.eventId)),
+		placeholders: new Set(o.placeholders ?? []),
+		generic: o.generic,
+	});
+	const budget = Math.max(0, COMMENT_DEFAULTS.budget - events.budgetSlots);
+	const selection = selectComments(pool, { phraseCount: new Set(o.notes.map((n) => n.phrase.index)).size, defaults: { ...COMMENT_DEFAULTS, budget } });
+	return { selection, events };
+}
+

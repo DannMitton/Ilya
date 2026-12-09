@@ -51,7 +51,8 @@
 		type KeyChoice,
 		type Pitch,
 	} from '@ilya/score-parser';
-	import { isTreble, noteComments, noteFacts, registerFor, selectComments } from '$lib/insights/comments';
+	import { noteFacts, registerFor } from '$lib/insights/comments';
+	import { commentsWithEvents } from '$lib/insights/acoustic-event-page';
 	import { renderComments, songSeed, speaks, type RenderedComment } from '$lib/insights/comment-text';
 	import type { PairingMap, DrawnUnderlay } from '$lib/score/pairings';
 	import { resolveAdvice } from '$lib/analysis/advice-resolver';
@@ -215,17 +216,13 @@
 				}).notes
 			: null,
 	);
-	const commentSelection = $derived.by(() => {
-		if (!commentNotes) return null;
-		const treble = isTreble(adapted.snapshot);
-		const all = noteComments({
-			facts: noteFacts(commentNotes, adapted.snapshot),
-			intake,
-			treble,
-			...(adapted.snapshot.range ? { ceilingMidi: pitchToMidi(adapted.snapshot.range.highest) } : {}),
-		}).filter((c) => !c.treble && speaks(c));
-		return selectComments(all, { phraseCount: new Set(commentNotes.map((n) => n.phrase.index)).size });
-	});
+	/* Lane 120: the comments and the acoustic-event notes are chosen together (`acoustic-event-page.ts`): one cue per place, and the event notes share the budget. */
+	const commentRun = $derived(
+		commentNotes && analysisScore
+			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, score: analysisScore, language, barOf: (k) => verses.tag(analysisScore.measures[k]?.number || String(k + 1), k), placeholders, generic: adapted.generic, keep: (c) => !c.treble && speaks(c) })
+			: null,
+	);
+	const commentSelection = $derived(commentRun?.selection ?? null);
 	/* Vowels the singer sang, by the adapter's own test of "sung" (`isSung`); a derived
 	   fR1 is not a measured value for rule 1 of r2 §0. */
 	const measuredVowels = $derived(
@@ -352,7 +349,7 @@
 						: null,
 				cycles: model.figure?.cycles ?? null,
 				turns: vowelResolver ? vowelTurns(analysisScore, adapted.snapshot, vowelResolver) : null,
-				placeholders, generic: adapted.generic, voiceTypeLabel: placeholderLabel(adapted.generic, voiceType, language),
+				placeholders, generic: adapted.generic, voiceTypeLabel: placeholderLabel(adapted.generic, voiceType, language), events: commentRun?.events ?? null,
 				method: methodLine,
 				footnote: model.tessitura.measured ? T('insights.footnote.tessitura') : null,
 			},
@@ -374,7 +371,7 @@
 	let closedHeights = $state<number[]>([]);
 	/* QUEUE row 79, rule 2: where each prose block may break between lines. Figures, the conclusion with its
 	   controls, and the cycles bar never break. */
-	const BREAKS = new Set(['comment', 'prose', 'endnote', 'note', 'notes', 'more', 'keyreveal']);
+	const BREAKS = new Set(['comment', 'event', 'prose', 'endnote', 'note', 'notes', 'more', 'keyreveal']);
 	let breakTops = $state<number[][]>([]);
 	let fontsReady = $state(0);
 	$effect(() => {

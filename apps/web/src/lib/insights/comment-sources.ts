@@ -25,8 +25,13 @@ export interface CitedRow {
 	/** The extraction row. */
 	id: string;
 	work: keyof typeof WORKS;
-	/** First and last page; equal for a single page. */
-	pages: [number, number];
+	/** First and last page; equal for a single page. `null` where the source has no page to cite (a figure in a book read without its folios): `locator` prints instead. */
+	pages: [number, number] | null;
+	/**
+	 * A chapter or figure ("ch. 9, Fig. 9.1"), printed in place of pages when no page exists (lane 120; the desk's
+	 * answer 6 to Step 0, 2026-12-08, for Miller 2008's locators). As read, in English; never supplied.
+	 */
+	locator?: string;
 	/** As printed; `null` where the row records none or "unclear". */
 	heading: string | null;
 	/** Copied from the row's `quote` column; `null` where it is empty. */
@@ -129,6 +134,7 @@ export const ROWS: Record<string, CitedRow> = {
 };
 
 export function pagesText(row: CitedRow, language: 'en' | 'fr'): string {
+	if (!row.pages) return row.locator ?? '';
 	const [a, b] = row.pages;
 	if (a === b) return `p. ${a}`;
 	return language === 'fr' ? `p. ${a}-${b}` : `pp. ${a} to ${b}`;
@@ -141,8 +147,11 @@ export function pagesText(row: CitedRow, language: 'en' | 'fr'): string {
 export function pagesOf(rows: readonly CitedRow[], language: 'en' | 'fr'): string {
 	if (rows.length === 1) return pagesText(rows[0], language);
 	const span = ([a, b]: [number, number]) => (a === b ? `${a}` : language === 'fr' ? `${a}-${b}` : `${a} to ${b}`);
-	const parts = [...rows].sort((x, y) => x.pages[0] - y.pages[0]).map((r) => span(r.pages));
-	return language === 'fr' ? `p. ${parts.join(' et ')}` : `pp. ${parts.join(' and ')}`;
+	const paged = rows.filter((r): r is CitedRow & { pages: [number, number] } => r.pages !== null);
+	const located = rows.filter((r) => r.pages === null).map((r) => r.locator ?? '');
+	const parts = [...paged].sort((x, y) => x.pages[0] - y.pages[0]).map((r) => span(r.pages));
+	const pages = parts.length === 0 ? '' : parts.length === 1 ? pagesText(paged[0], language) : language === 'fr' ? `p. ${parts.join(' et ')}` : `pp. ${parts.join(' and ')}`;
+	return [pages, ...located].filter(Boolean).join(', ');
 }
 
 /**
@@ -159,6 +168,28 @@ export function shortCitation(rowIds: string | readonly string[], language: 'en'
 		{ text: w.shortTitle, title: true },
 		{ text: `, ${w.year}, ${pagesOf(rows, language)})` },
 	];
+}
+
+/**
+ * Several works in one parenthesis, each as `shortCitation` prints it, joined by semicolons:
+ * "(Miller, *The Structure of Singing*, 1986, p. 74; Howell, *Hearing Singing*, 2025, p. 206)". Rows of one work
+ * share its entry. Works in the order first met. Empty where no row is given (lane 120: an owed citation prints nothing).
+ */
+export function shortCitations(rowIds: readonly string[], language: 'en' | 'fr'): Run[] {
+	const byWork = new Map<string, string[]>();
+	for (const id of rowIds) {
+		const row = ROWS[id];
+		if (!row) continue;
+		byWork.set(row.work, [...(byWork.get(row.work) ?? []), id]);
+	}
+	const out: Run[] = [];
+	[...byWork.values()].forEach((ids, n) => {
+		const one = shortCitation(ids, language);
+		if (n > 0) one[0] = { text: `; ${one[0].text.slice(1)}` };
+		if (n < byWork.size - 1) one[one.length - 1] = { text: one[one.length - 1].text.slice(0, -1) };
+		out.push(...one);
+	});
+	return out;
 }
 
 /**
