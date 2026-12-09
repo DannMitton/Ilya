@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,447 keys.
+   This file holds 1,448 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -79,7 +79,7 @@
    tab.            5  lib/components/DeskHead.svelte, lib/components/Paper/RunningHeader.svelte, lib/insights/InsightsPane.svelte (LEGACY KEY: `tab.markedScore`)
    tempo.          3  lib/tempo/TempoControl.svelte, lib/tempo/TempoReceipt.svelte
    text.           2  lib/components/TextSourceLine.svelte
-   toc.           85  the tables of contents: lib/components/Drawer/Drawer.svelte
+   toc.           86  the tables of contents: lib/components/Drawer/Drawer.svelte
    underlay.       1  read only by lib/names.ts, the record of names; no component reads it
    update.         4  routes/+page.svelte
    upload.        51  lib/score/ScoreUploader.svelte, lib/score/format-label.ts, lib/score/ingestion/ingest.ts, lib/omr/scan.ts
@@ -2642,6 +2642,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'toc.guide.aria': { en: 'Guide table of contents', fr: 'Table des matières du Guide' },
 	'toc.guide.how': { en: 'How Ilya Works', fr: 'Comment fonctionne Ilya' },
 	'toc.guide.what': { en: 'What does Ilya do?', fr: 'Que fait Ilya?' },
+	'toc.guide.schematic': { en: 'How the parts fit together', fr: 'Comment les éléments s\u2019articulent' },
 	'toc.guide.paste': { en: 'Pasting a Russian text', fr: 'Saisie d\u2019un texte russe' },
 	'toc.guide.source': { en: 'Why only one source?', fr: 'Pourquoi une seule source?' },
 	'toc.guide.ai': { en: 'Is Ilya an AI tool?', fr: 'Ilya est-il un outil d\u2019IA?' },

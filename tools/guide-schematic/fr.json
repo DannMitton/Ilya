@@ -1,0 +1,105 @@
+{
+ "lang": [
+  "fr"
+ ],
+ "web": [
+  "Le site d’Ilya",
+  "se charge à|l’ouverture d’Ilya"
+ ],
+ "models": [
+  "Hôte des modèles",
+  "modèles du lecteur de musique,|téléchargés à la première numérisation"
+ ],
+ "in_text": [
+  "Texte russe",
+  "saisi ou collé"
+ ],
+ "in_score": [
+  "Une partition",
+  "fichier, PDF ou photo"
+ ],
+ "in_voice": [
+  "Votre voix",
+  "ce que vous chantez"
+ ],
+ "treader": [
+  "Lecteur de texte",
+  "lit les mots",
+  "reconnaissance optique de caractères"
+ ],
+ "mreader": [
+  "Lecteur de musique",
+  "lit les notes",
+  "reconnaissance optique de la musique"
+ ],
+ "treader_badge": [
+  "ROC"
+ ],
+ "mreader_badge": [
+  "ROM"
+ ],
+ "transcribe": [
+  "Transcription",
+  "le moteur API de Grayson"
+ ],
+ "won": [
+  "Mots sur les notes",
+  "une voyelle sur chaque note"
+ ],
+ "profile": [
+  "Profil de résonances",
+  "la carte de votre voix"
+ ],
+ "analysis": [
+  "Analyse",
+  "la voix rencontre la musique"
+ ],
+ "TEXT": [
+  "TEXTE",
+  "API et gloses"
+ ],
+ "card": [
+  "La fiche d’un mot",
+  "pourquoi chaque son"
+ ],
+ "MELODY": [
+  "CHANT",
+  "votre partition annotée"
+ ],
+ "loupe": [
+  "La loupe",
+  "vérifier et corriger"
+ ],
+ "INSIGHTS": [
+  "APERÇUS",
+  "ce que cela signifie pour vous"
+ ],
+ "device": [
+  "Ordinateur ou téléphone",
+  "Le même Ilya, dans votre navigateur."
+ ],
+ "store": [
+  "Vos mélodies, corrections et voix restent sur votre appareil."
+ ],
+ "dict_en": [
+  "Anglais",
+  "Wiktionnaire"
+ ],
+ "dict_fr": [
+  "Français",
+  "Wiktionnaire"
+ ],
+ "a_scanL": [
+  "mots imprimés"
+ ],
+ "a_scanR": [
+  "notes imprimées"
+ ],
+ "a_file": [
+  "un fichier de notation",
+  "(p. ex. .musx)"
+ ],
+ "aria": [
+  "Comment fonctionne Ilya : ce que vous apportez est lu et traité dans votre navigateur, puis affiché dans TEXTE, CHANT et APERÇUS. Vos mélodies et vos voix restent sur votre appareil."
+ ]
+}

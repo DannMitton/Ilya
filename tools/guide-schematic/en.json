@@ -1,0 +1,105 @@
+{
+ "web": [
+  "Ilya's site",
+  "loads when you|open Ilya"
+ ],
+ "models": [
+  "Models host",
+  "music reader models,|downloaded on first scan"
+ ],
+ "in_text": [
+  "Russian text",
+  "typed or pasted"
+ ],
+ "in_score": [
+  "A score",
+  "file, PDF, or photo"
+ ],
+ "in_voice": [
+  "Your voice",
+  "what you sing"
+ ],
+ "mreader": [
+  "Music reader",
+  "reads the notes",
+  "optical music recognition"
+ ],
+ "treader": [
+  "Text reader",
+  "reads the words",
+  "optical character recognition"
+ ],
+ "transcribe": [
+  "Transcription",
+  "Grayson's IPA engine"
+ ],
+ "won": [
+  "Words on notes",
+  "one vowel on each note"
+ ],
+ "profile": [
+  "Voice profile",
+  "your resonances"
+ ],
+ "analysis": [
+  "Analysis",
+  "voice meets music"
+ ],
+ "TEXT": [
+  "TEXT",
+  "IPA and glosses"
+ ],
+ "card": [
+  "A word's card",
+  "why each sound"
+ ],
+ "MELODY": [
+  "MELODY",
+  "your marked score"
+ ],
+ "loupe": [
+  "The loupe",
+  "checks and corrections"
+ ],
+ "INSIGHTS": [
+  "INSIGHTS",
+  "what it means for you"
+ ],
+ "store": [
+  "Your songs, corrections, and voices stay on your device."
+ ],
+ "a_file": [
+  "a notation file",
+  "(e.g. .musx)"
+ ],
+ "aria": [
+  "How Ilya works: what you bring is read and worked out in your browser, then shown in TEXT, MELODY, and INSIGHTS. Your songs and voices stay on your device."
+ ],
+ "device": [
+  "Desktop or phone",
+  "The same Ilya, in your browser."
+ ],
+ "treader_badge": [
+  "OCR"
+ ],
+ "mreader_badge": [
+  "OMR"
+ ],
+ "dict_en": [
+  "English",
+  "Wiktionary"
+ ],
+ "dict_fr": [
+  "French",
+  "Wiktionary"
+ ],
+ "a_scanL": [
+  "printed words"
+ ],
+ "a_scanR": [
+  "printed notes"
+ ],
+ "lang": [
+  "en"
+ ]
+}

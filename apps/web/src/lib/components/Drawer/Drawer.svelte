@@ -279,7 +279,7 @@
 	function getParentIds(id: string | null): string[] {
 		if (!id) return [];
 		if (learnUnitChildren[id]) return [learnUnitChildren[id]];
-		if (['guide-what','guide-paste','guide-source','guide-ai','guide-role','guide-limits','guide-future','guide-version','guide-cite','guide-markup-forecast','guide-markup-characteristics','guide-markup-notation'].includes(id)) return ['guide-how'];
+		if (['guide-what','guide-schematic','guide-paste','guide-source','guide-ai','guide-role','guide-limits','guide-future','guide-version','guide-cite','guide-markup-forecast','guide-markup-characteristics','guide-markup-notation'].includes(id)) return ['guide-how'];
 		if (['guide-walk-interface','guide-walk-tabs','guide-walk-metadata','guide-walk-transcribe','guide-walk-analysis','guide-walk-notation','guide-walk-print'].includes(id)) return ['guide-walkthrough'];
 		if (['guide-grayson','guide-mitton','guide-claude','guide-kimi'].includes(id)) return ['guide-contributors'];
 		if (id === 'guide-grayson-intro') return ['guide-contributors', 'guide-grayson'];
@@ -747,6 +747,7 @@
 								</div>
 								<div class="toc-children" class:expanded={toc.has('guide-how')}><div class="toc-children-inner"><ul class="toc-subsections">
 									<li><button class="toc-link toc-sub" class:active={isActive('guide-what')} data-heading-id="guide-what" onclick={() => handleTocClick('guide-what')}>{t('toc.guide.what', language)}</button></li>
+									<li><button class="toc-link toc-sub" class:active={isActive('guide-schematic')} data-heading-id="guide-schematic" onclick={() => handleTocClick('guide-schematic')}>{t('toc.guide.schematic', language)}</button></li>
 									<li><button class="toc-link toc-sub" class:active={isActive('guide-paste')} data-heading-id="guide-paste" onclick={() => handleTocClick('guide-paste')}>{t('toc.guide.paste', language)}</button></li>
 									<li><button class="toc-link toc-sub" class:active={isActive('guide-source')} data-heading-id="guide-source" onclick={() => handleTocClick('guide-source')}>{t('toc.guide.source', language)}</button></li>
 									<li><button class="toc-link toc-sub" class:active={isActive('guide-ai')} data-heading-id="guide-ai" onclick={() => handleTocClick('guide-ai')}>{t('toc.guide.ai', language)}</button></li>

@@ -3,6 +3,7 @@
 	import type { Language } from '$lib/i18n';
 	import { ILYA_VERSION, ILYA_BUILD, ILYA_VERSION_YEAR } from '$lib/version';
 	import GuideSources from './GuideSources.svelte';
+	import GuideSchematic from './GuideSchematic.svelte';
 
 	interface Props {
 		language: Language;
@@ -31,6 +32,10 @@
 						<p><em>Ilya</em> équipe les chanteuses et chanteurs de transcriptions vérifiables et précises de textes russes chantés, supprimant ainsi la barrière qui défend le répertoire vocal russe classique des artistes non russophones qui souhaiteraient l'interpréter. En automatisant la transcription de textes russes cyrilliques en symboles de l'Alphabet phonétique international (API), selon une méthode conçue par Craig Grayson, <em>Ilya</em> dissipe la mystique et offre un accès pratique et généralisé à la prononciation du russe chanté.</p>
 
 						<p><em>Ilya</em> propose également des leçons claires et vérifiables par des tiers sur son propre fonctionnement. Vous pouvez progresser à travers une série de leçons séquencées qui expliquent en profondeur comment <em>Ilya</em> parvient à ses résultats, qu'ils soient familiers ou inattendus. Le module LEÇONS s'adresse à vous si vous appréciez la commodité d'<em>Ilya</em> tout en recherchant un degré supérieur d'indépendance et d'aisance avec les textes cyrilliques.</p>
+
+						<h4 id="guide-schematic">Comment les éléments s’articulent-ils?</h4>
+
+						<GuideSchematic {language} />
 
 						<h4 id="guide-paste">Que se passe-t-il lorsque je saisis un texte russe?</h4>
 
@@ -342,6 +347,10 @@
 						<p><em>Ilya</em> equips singers with verifiable, accurate IPA transcriptions of sung Russian texts, effectively removing the barrier imposed between classic Russian vocal repertoire and the body of non-native artists who would love to perform it. By automating transcriptions of Russian Cyrillic text into International Phonetic Symbols, following a method devised by Craig Grayson, <em>Ilya</em> obviates a lack of literacy in Cyrillic, and dispels mystique by providing convenient, widespread access to how sung Russian is pronounced.</p>
 
 						<p><em>Ilya</em> also offers straightforward, third-party-verifiable lessons in how it does what it does. Users can progress through a series of sequenced lessons that explain in depth how <em>Ilya</em> arrives at familiar and unfamiliar output. The LEARN module is for users who appreciate the convenience <em>Ilya</em> provides, but who also seek a higher degree of independence and fluency with Cyrillic texts.</p>
+
+						<h4 id="guide-schematic">How do the parts fit together?</h4>
+
+						<GuideSchematic {language} />
 
 						<h4 id="guide-paste">What happens when I paste a Russian text?</h4>
 
