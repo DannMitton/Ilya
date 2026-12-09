@@ -16,7 +16,7 @@
  * those print none. Titles and quotations stay in English in both languages.
  */
 
-import { WORKS, fullReference, type Run } from '$lib/sources';
+import { WORKS, authorIn, fullReference, type Run } from '$lib/sources';
 
 /** The works themselves are in `$lib/sources.ts`, which the Guide's Sources reads too (2026-09-30). */
 export { WORKS, fullReference, type Work, type Run } from '$lib/sources';
@@ -214,9 +214,9 @@ export function pagesOf(rows: readonly CitedRow[], language: 'en' | 'fr'): strin
 export function shortCitation(rowIds: string | readonly string[], language: 'en' | 'fr', dropAuthor = false, minimal = false): Run[] {
 	const rows = (typeof rowIds === 'string' ? [rowIds] : rowIds).map((id) => ROWS[id]);
 	const w = WORKS[rows[0].work];
-	if (minimal) return [{ text: `(${w.author} ${w.year}, ${pagesOf(rows, language)})` }];
+	if (minimal) return [{ text: `(${authorIn(w.author, language)} ${w.year}, ${pagesOf(rows, language)})` }];
 	return [
-		{ text: dropAuthor ? '(' : `(${w.author}, ` },
+		{ text: dropAuthor ? '(' : `(${authorIn(w.author, language)}, ` },
 		{ text: w.shortTitle, title: true },
 		{ text: `, ${w.year}, ${pagesOf(rows, language)})` },
 	];

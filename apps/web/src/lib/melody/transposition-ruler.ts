@@ -40,21 +40,34 @@ import { keyName, keyTonic } from '$lib/analysis/watchlist';
 const fill = (s: string, vars: Record<string, string>) =>
 	s.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? `{${k}}`);
 
-/** A key with a mode, which is the only kind the ruler names. */
-export type NamedKey = { fifths: number; mode: 'major' | 'minor' };
-
 /**
- * The printed key, when the ruler can offer anything for it: the first
- * signature, and only when it declares a mode.
+ * The printed key the ruler moves from: its signature, and its mode when the source declares one.
  *
- * WHY A SOURCE WITH NO MODE GETS NO RULER IN THIS SLICE. The engine gives it
- * stops (`transpositionRulerStops`), but every ruled line names a key, "Key: {key}, as
- * printed" first among them, and naming one there would be a guess (Dann's
- * ruling 2026-07-20). Drawing the ruler for it needs copy Dann has not seen,
- * so it waits for that copy. DESK DEFAULT.
+ * A SOURCE WITH NO MODE TRANSPOSES BY INTERVAL (Dann, 2026-12-09 00:15 Toronto, "by interval"; walk 5 found that a
+ * scan's key carries no mode, so its song had no ruler). The engine moves it by signature and interval alone
+ * (`transpositionRulerStops`, `engraveInKey`); only the words differ. With a mode, every line names the key ("D
+ * major"). Without one, naming a key would be a guess (Dann's ruling 2026-07-20), so the lines name the key
+ * signature instead ("1 sharp"), and the page header names the interval alone.
  */
+export type NamedKey = { fifths: number; mode?: 'major' | 'minor' };
+
+/** The printed key: the first signature, with its mode when it declares one. */
 export function printedKey(signature: KeySignature | undefined): NamedKey | null {
-	return signature && signature.mode ? { fifths: signature.fifths, mode: signature.mode } : null;
+	return signature ? { fifths: signature.fifths, ...(signature.mode ? { mode: signature.mode } : {}) } : null;
+}
+
+/** "D major" with a mode; with none, the signature in words: "1 sharp", « 2 bémols », "no sharps or flats". */
+export function keyWords(key: NamedKey, language: Language): string {
+	if (key.mode) return keyName({ fifths: key.fifths, mode: key.mode }, language);
+	const n = Math.abs(key.fifths);
+	if (n === 0) return t('key.sig.none', language);
+	const kind = key.fifths < 0 ? 'flat' : 'sharp';
+	return fill(t(n === 1 ? `key.sig.${kind}.one` : `key.sig.${kind}.many`, language), { n: String(n) });
+}
+
+/** The signature as a chip prints it with no mode: "1♯", "6♭", and "♮" for none. */
+function signatureGlyph(fifths: number): string {
+	return fifths === 0 ? '\u266e' : `${Math.abs(fifths)}${fifths < 0 ? '\u266d' : '\u266f'}`;
 }
 
 /** Every stop on the ruler for this printed key, in order, lowest first. */
@@ -64,7 +77,7 @@ export function stopsFor(printed: NamedKey): KeyStop[] {
 
 /** The key a stop lands on. */
 export function stopKey(stop: KeyChoice, printed: NamedKey): NamedKey {
-	return { fifths: stop.fifths, mode: printed.mode };
+	return { fifths: stop.fifths, ...(printed.mode ? { mode: printed.mode } : {}) };
 }
 
 /**
@@ -89,7 +102,8 @@ export function isHome(choice: KeyChoice | null, printed: NamedKey): boolean {
 
 /** "B", "C♭", « do♯ »: the tonic on the stop itself. The glyph is the drawing's. */
 export function stopLabel(stop: KeyChoice, printed: NamedKey, language: Language): string {
-	const { letter, shift } = keyTonic(stopKey(stop, printed));
+	if (!printed.mode) return signatureGlyph(stop.fifths);
+	const { letter, shift } = keyTonic({ fifths: stop.fifths, mode: printed.mode });
 	return `${t(`watch.key.letter.${letter}`, language)}${shift < 0 ? '♭' : shift > 0 ? '♯' : ''}`;
 }
 
@@ -107,7 +121,7 @@ export function readoutInterval(semitones: number, language: Language): string {
  * is said anywhere else (ruling 10 and its §5 reading).
  */
 export function readout(stop: KeyChoice, printed: NamedKey, pick: KeyChoice | null, language: Language): string {
-	const key = keyName(stopKey(stop, printed), language);
+	const key = keyWords(stopKey(stop, printed), language);
 	if (stop.semitones === 0) return key;
 	const isPick = !!pick && pick.semitones === stop.semitones && pick.fifths === stop.fifths;
 	return fill(t(isPick ? 'key.ruler.readoutPick' : 'key.ruler.readout', language), {
@@ -123,9 +137,10 @@ export function bandLine(
 	language: Language,
 ): { before: string; key: string; after: string; transposed: boolean } {
 	const transposed = !isHome(choice, printed);
-	const template = t(transposed ? 'key.band.transposed' : 'key.band.asPrinted', language);
+	const sig = printed.mode ? '' : 'Signature';
+	const template = t(transposed ? `key.band.transposed${sig}` : `key.band.asPrinted${sig}`, language);
 	const [before, after = ''] = template.split('{key}');
-	return { before, key: keyName(transposed ? stopKey(choice!, printed) : printed, language), after, transposed };
+	return { before, key: keyWords(transposed ? stopKey(choice!, printed) : printed, language), after, transposed };
 }
 
 /**
@@ -143,7 +158,8 @@ export function pageHeader(choice: KeyChoice | null, printed: NamedKey, language
 					direction: t(choice.semitones < 0 ? 'watch.direction.down' : 'watch.direction.up', language),
 					a: t(`watch.interval.${n}`, language),
 				});
-	return fill(t('key.page.header', language), { interval, key: keyName(printed, language) }).replace(/ {2,}/g, ' ');
+	if (!printed.mode) return fill(t('key.page.headerInterval', language), { interval }).replace(/ {2,}/g, ' ');
+	return fill(t('key.page.header', language), { interval, key: keyWords(printed, language) }).replace(/ {2,}/g, ' ');
 }
 
 /**
@@ -376,7 +392,8 @@ export function shortInterval(semitones: number, language: Language): string {
  */
 export function wordedTonic(stop: KeyChoice, printed: NamedKey, language: Language): string {
 	if (language !== 'fr') return stopLabel(stop, printed, language);
-	const { letter: step, shift } = keyTonic(stopKey(stop, printed));
+	if (!printed.mode) return keyWords(stopKey(stop, printed), language);
+	const { letter: step, shift } = keyTonic({ fifths: stop.fifths, mode: printed.mode });
 	const letter = t(`watch.key.letter.${step}`, language);
 	return shift === 0
 		? letter

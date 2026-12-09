@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,409 keys.
+   This file holds 1,417 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -47,7 +47,7 @@
    insights.     225  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/tessituragram-layout.ts (LEGACY KEYS: `insights.fit.*`)
    inspector.     43  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte
    intake.        54  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
-   key.           30  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
+   key.           38  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         7  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
    loupe.        142  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
    lyrics.         3  lib/components/Drawer/IntakeViews.svelte (the receipt line and the tap note of the join of Poem to a scan's Lyrics)
@@ -1278,7 +1278,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// 2026-08-11: N.22 absorbs them. The switcher's `{name}, options` aria-
 	// label is deliberately NOT keyed: 'options' is already French, so the
 	// literal is correct in both languages. Do not 'fix' it.
-	'calib.switcher.firstLaunchLede': { en: 'Please name your profile so we can map your voice across the ten sung Russian vowels.', fr: 'Veuillez nommer votre profil afin que nous puissions cartographier votre voix sur l\u2019ensemble des dix voyelles chantées du russe.' },
+	// Agentless (walk 5): no "we" or « nous ». Ratified by Dann on 2026-12-09 00:41 Toronto.
+	'calib.switcher.firstLaunchLede': { en: 'Name this profile to map your voice across the ten sung Russian vowels.', fr: 'Nommez ce profil pour cartographier votre voix sur l\u2019ensemble des dix voyelles chantées du russe.' },
 	'calib.switcher.startButton': { en: 'Start', fr: 'Démarrer' },
 	'calib.switcher.deleteConfirm': { en: 'This deletes {name} and its readings from this device. Delete?', fr: 'Ceci supprime {name} et ses lectures de cet appareil. Supprimer?' },
 	'calib.switcher.deleteButton': { en: 'Delete', fr: 'Supprimer' },
@@ -1287,7 +1288,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.switcher.duplicateButton': { en: 'Duplicate', fr: 'Dupliquer' },
 	'calib.switcher.renameButton': { en: 'Rename', fr: 'Renommer' },
 	'calib.switcher.renameLabel': { en: 'Rename this voice', fr: 'Renommer cette voix' },
-	'calib.switcher.nameLabel': { en: 'What shall we call this voice?', fr: 'Comment appellerons-nous cette voix?' },
+	'calib.switcher.nameLabel': { en: 'Name this voice', fr: 'Nom de cette voix' },
 	'calib.switcher.saveButton': { en: 'Save', fr: 'Enregistrer' },
 	'calib.switcher.cancelButton': { en: 'Cancel', fr: 'Annuler' },
 	'calib.roster.reading.captured': { en: 'Captured', fr: 'Captée' },
@@ -1788,7 +1789,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// Every French word below is ADOPTED, not coined: 'chant', 'partition', and
 	// 'placement' are ratified across upload.*, binder.*, and replace.*, and
 	// 'Renommer', 'Supprimer', 'Enregistrer', 'Annuler' and the
-	// "Comment appellerons-nous" pattern are lifted verbatim from
+	// naming-label pattern (« Nom de cette voix », agentless since walk 5) are lifted verbatim from
 	// calib.switcher.*, which shipped for voice profiles. A rename and delete
 	// pattern that a singer has already met should not be re-worded here.
 	/* REPERTOIRE, not Songs. Both words are Dann's, ruled 2026-08-20 on his
@@ -1815,7 +1816,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'songs.untitled': { en: 'Untitled', fr: 'Sans titre' },
 	'songs.rename': { en: 'Rename', fr: 'Renommer' },
 	'songs.delete': { en: 'Delete', fr: 'Supprimer' },
-	'songs.nameLabel': { en: 'What shall we call this song?', fr: 'Comment appellerons-nous ce chant?' },
+	'songs.nameLabel': { en: 'Name this song', fr: 'Nom de ce chant' },
 	'songs.save': { en: 'Save', fr: 'Enregistrer' },
 	'songs.cancel': { en: 'Cancel', fr: 'Annuler' },
 	// %s is the song's name. The row is a button, and its own text is the name,
@@ -2459,6 +2460,16 @@ const strings: Record<string, Record<Language, string>> = {
 	// N.94, the Transposition ruler. RULED by Dann 2026-09-28 19:28 ("Ratified"), the
 	// table in `brief-code-n94-key-ruler_r1_2026-09-28.md` §6, verbatim.
 	'key.band.asPrinted': { en: 'Key: {key}, as printed', fr: 'Tonalit\u00e9\u00a0: {key}, telle qu\u2019imprim\u00e9e' },
+	// A source with no mode (a scan): the lines name the key signature, and the header the interval alone. Walk 5,
+	// "by interval" (Dann on 2026-12-09 00:15 Toronto). Ratified by Dann on 2026-12-09 00:41 Toronto.
+	'key.band.asPrintedSignature': { en: 'Key signature: {key}, as printed', fr: 'Armure\u00a0: {key}, telle qu\u2019imprim\u00e9e' },
+	'key.band.transposedSignature': { en: 'Key signature: {key}, transposed', fr: 'Armure\u00a0: {key}, apr\u00e8s transposition' },
+	'key.page.headerInterval': { en: 'Transposed {interval}, at the singer\u2019s choice.', fr: 'Transposition {interval}, au choix de l\u2019interpr\u00e8te.' },
+	'key.sig.none': { en: 'no sharps or flats', fr: 'sans di\u00e8se ni b\u00e9mol' },
+	'key.sig.sharp.one': { en: '1 sharp', fr: '1 di\u00e8se' },
+	'key.sig.sharp.many': { en: '{n} sharps', fr: '{n} di\u00e8ses' },
+	'key.sig.flat.one': { en: '1 flat', fr: '1 b\u00e9mol' },
+	'key.sig.flat.many': { en: '{n} flats', fr: '{n} b\u00e9mols' },
 	'key.band.try': { en: 'Try another key', fr: 'Essayer une autre tonalit\u00e9' },
 	'key.band.transposed': { en: 'Key: {key}, transposed', fr: 'Tonalit\u00e9\u00a0: {key}, apr\u00e8s transposition' },
 	'key.band.backToPrinted': { en: 'As printed', fr: 'Tonalit\u00e9 imprim\u00e9e' },

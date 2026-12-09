@@ -310,7 +310,8 @@
 		const found = suggestKeys({ score: analysisScore, profile: adapted.snapshot, voiceType: voiceType?.voiceType, facts, vowelForEvent: vowelResolver ?? undefined, intake, verses });
 		const source = analysisScore.keySignatures[0]?.signature;
 		return found && keyWords(found, (semitones) => {
-			const key = source ? keyAfterTransposition(source, semitones) : null;
+			// A source with no mode moves by interval (walk 5): the signature moves alike in either mode, so read it as major for the fifths alone.
+			const key = source ? keyAfterTransposition(source.mode ? source : { ...source, mode: 'major' }, semitones) : null;
 			const stop = key ? (keyRuler?.stopFor({ semitones: [semitones], keys: [key] }) ?? null) : null;
 			return stop ? { stop, keyName: keyRuler?.keyNameFor(stop, language) } : {};
 		}, language, intake);

@@ -17,6 +17,9 @@ import {
 	twinCounts,
 	isHome,
 	isStopOf,
+	homeStop,
+	keyWords,
+	stopKey,
 	openingStops,
 	pageHeader,
 	printedKey,
@@ -80,10 +83,22 @@ describe('the Transposition ruler, named', () => {
 		expect(openingStops(D_MAJOR, [])).toEqual({ pick: null, runnerUp: null });
 	});
 
-	it('names no key for a source with no mode, so offers no ruler', () => {
-		expect(printedKey({ fifths: 2 })).toBeNull();
+	it('offers the ruler for a source with no mode, by interval, naming the signature (walk 5, "by interval")', () => {
+		const sig = printedKey({ fifths: 1 });
+		expect(sig).toEqual({ fifths: 1 });
 		expect(printedKey(undefined)).toBeNull();
 		expect(printedKey({ fifths: 2, mode: 'major' })).toEqual(D_MAJOR);
+		const down3 = { semitones: -3, fifths: 4 };
+		expect(isStopOf(down3, sig!)).toBe(true);
+		expect(keyWords(sig!, 'en')).toBe('1 sharp');
+		expect(keyWords(stopKey(down3, sig!), 'fr')).toBe('4 di\u00e8ses');
+		expect(keyWords({ fifths: 0 }, 'fr')).toBe('sans di\u00e8se ni b\u00e9mol');
+		expect(readout(down3, sig!, null, 'fr')).toBe('Une tierce mineure plus bas \u00b7 4 di\u00e8ses');
+		expect(stopLabel(down3, sig!, 'en')).toBe('4\u266f');
+		expect(stopLabel(homeStop(sig!), sig!, 'en')).toBe('1\u266f');
+		expect(wordedTonic(down3, sig!, 'fr')).toBe('4 di\u00e8ses');
+		expect(bandLine(down3, sig!, 'en')).toEqual({ before: 'Key signature: ', key: '4 sharps', after: ', transposed', transposed: true });
+		expect(pageHeader(down3, sig!, 'en')).toBe('Transposed down a minor third, at the singer\u2019s choice.');
 	});
 
 	it('applies a stored choice only when the printed key offers it', () => {

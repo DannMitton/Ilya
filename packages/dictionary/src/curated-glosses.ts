@@ -208,6 +208,10 @@ export const CURATED_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['красою', { en: 'beauty', fr: 'beauté' }],
   ['вечною', { en: 'eternal', fr: 'éternel(le)' }],
   ['сиять', { en: 'to shine', fr: 'briller' }],
+  // Walk 5 (Ostrovok, 2026-12-09): Wiktionary's first sense was wrong for the song. By form, not lemma, since the
+  // lemmas also carry the other senses (засыпать, "to fill"; плескать, "to clap").
+  ['засыпает', { en: 'to fall asleep', fr: 's’endormir' }],
+  ['плещут', { en: 'to splash, lap', fr: 'clapoter' }],
   // Test words
   ['резчик', { en: 'carver, cutter', fr: 'graveur' }],
   // v6.0.115: Silent cluster demo word

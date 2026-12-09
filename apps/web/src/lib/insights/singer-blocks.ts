@@ -230,12 +230,15 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 				: fill(T('insights.r2.primo.some'), { n: percent(share), m, p: N(primo), s: N(secondo) }),
 		);
 	}
-	const meetings = i.comments.filter((c) => !!c.comment.resonance);
-	if (meetings.length === 1) {
-		const c = meetings[0];
-		keyLines.push(fill(T('insights.r2.fr1.one'), { vowel: `[${c.comment.vowel}]`, bar: i.barOf(c), heading: T('insights.r2.moments') }));
-	} else if (meetings.length > 1) {
-		keyLines.push(fill(T('insights.r2.fr1.many'), { count: capital(countWord(meetings.length, language)), heading: T('insights.r2.moments') }));
+	// The count takes in the whoop note's notes too, so it agrees with the bars named under the heading (walk 5).
+	const ringed = i.events?.ringed;
+	const meetings = i.comments.filter((c) => !!c.comment.resonance && !ringed?.ids.has(c.comment.eventId));
+	const met = meetings.length + (ringed?.ids.size ?? 0);
+	if (met === 1) {
+		const one = meetings.length === 1 ? { vowel: meetings[0].comment.vowel, bar: i.barOf(meetings[0]) } : ringed!.one!;
+		keyLines.push(fill(T('insights.r2.fr1.one'), { vowel: `[${one.vowel}]`, bar: one.bar, heading: T('insights.r2.moments') }));
+	} else if (met > 1) {
+		keyLines.push(fill(T('insights.r2.fr1.many'), { count: capital(countWord(met, language)), heading: T('insights.r2.moments') }));
 	}
 	const bars = model.passaggioBars;
 	if (bars.length === 1) keyLines.push(fill(T('insights.r2.nearPassaggioOne'), { bars: bars[0] }));

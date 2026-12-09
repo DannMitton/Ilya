@@ -33,6 +33,7 @@ import { hasString, t, type Language } from '$lib/i18n';
 import { pitchName } from '$lib/voice/note-picker';
 import { COMMENT_DEFAULTS, STAKES_ORDER, type Challenge, type NoteComment, type Register } from './comments';
 import { ROWS, WORKS, shortCitation, type Run } from './comment-sources';
+import { authorIn } from '$lib/sources';
 
 // ── The suggestions ──────────────────────────────────────────────────
 
@@ -424,7 +425,7 @@ export function suggestionRuns(
 	const pitch = ctx.pitchOf(c.eventId);
 	const vars = { vowel: c.vowel, pitch: pitch ? pitchName(pitch, language) : '' };
 	const action = fill(t(partKey(register, `try.${s.id}.action`, language), language), vars);
-	const author = WORKS[ROWS[s.row].work].author;
+	const author = authorIn(WORKS[ROWS[s.row].work].author, language);
 	const lead = opener === 'own' ? action : fill(t(`comment.opener.${opener}`, language), { action, author, de: de(action) });
 	const closer = withCloser && s.closer ? fill(t(partKey(register, `try.${s.id}.closer`, language), language), vars) : '';
 	if (s.cite === false) return toRuns(`${lead}${closer}.`, language);

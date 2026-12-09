@@ -537,6 +537,14 @@ export function worksIn(group: SourceGroup): string[] {
 }
 
 /**
+ * A work's short author line in the reader's language: "Joliveau, Smith, and Wolfe" reads « Joliveau, Smith et Wolfe »
+ * in French (walk 5, 2026-12-09: the English "and" printed inside French citations).
+ */
+export function authorIn(author: string, language: 'en' | 'fr'): string {
+	return language === 'fr' ? author.replace(/,? and /g, ' et ') : author;
+}
+
+/**
  * Works the app cites by author and year but gives no title for, so no full
  * reference can be printed without supplying one. Each is owed a record.
  * Key: the surname as the text prints it, and the year.

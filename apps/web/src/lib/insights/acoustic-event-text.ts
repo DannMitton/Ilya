@@ -41,6 +41,13 @@ export interface EventPage {
 	hidden: number;
 	/** The notes of items 5 to 9 that print on their own: each takes a slot of the comments' budget (DESK, answer 5b). */
 	budgetSlots: number;
+	/**
+	 * The notes the whoop and colour notes name, when they print (both say the pitch meets the vowel's first resonance):
+	 * the key section's fR1 count adds them, so the count agrees with
+	 * the bars named below it (walk 5, 2026-12-09: « Trois notes » above a note naming ten bars). `one` names the
+	 * vowel and bar when the note names a single note.
+	 */
+	ringed?: { ids: ReadonlySet<string>; one?: { vowel: string; bar: string } };
 }
 
 export interface EventPageInputs {
@@ -130,6 +137,7 @@ export function eventPage(i: EventPageInputs): EventPage {
 	let hidden = 0;
 	let questions = 0;
 	let placesPrinted = 0;
+	const ringedPlaces: Place[] = [];
 
 	const byItem = (item: EventItem) => events.places.filter((p) => p.item === item);
 	type Sentence = { runs: Run[]; question?: boolean; rows: readonly string[] };
@@ -160,7 +168,9 @@ export function eventPage(i: EventPageInputs): EventPage {
 		if (L.bassFact) s.push(line(whoop.length === 1 && whoop[0].heads.length === 1 ? 'insights.event.whoop.bass.fact' : 'insights.event.whoop.bass.fact.many', null, null));
 		if (whoop.some((p) => p.vowels.some((v) => ACOUSTIC_CLOSE_VOWELS.has(v)))) s.push(line('insights.event.whoop.close', 'whoop.close', null));
 		if (L.cue !== 'none') s.push(line(men ? 'insights.event.whoop.men.question' : 'insights.event.whoop.treble.question', men ? 'whoop.men.question' : 'whoop.treble.question', null, {}, true));
+		const before = notes.length;
 		note('whoop', whoop, s);
+		if (notes.length > before) ringedPlaces.push(...whoop);
 	}
 	// Item 5, the hand-off.
 	const handoff = byItem('handoff');
@@ -197,7 +207,10 @@ export function eventPage(i: EventPageInputs): EventPage {
 	}
 	// Item 7, the colour change.
 	const colour = byItem('colour');
+	const beforeColour = notes.length;
 	note('colour', colour, [line('insights.event.colour.fact', 'colour.fact', barsOf(colour, i)), line('insights.event.colour.question', 'colour.question', null, {}, true)]);
+	// Its fact says the pitch reaches the vowel's first resonance, so its notes count with the whoop note's.
+	if (notes.length > beforeColour) ringedPlaces.push(...colour);
 	// Item 8, the tenor's close vowel.
 	const tenor = byItem('tenorClose');
 	note('tenorClose', tenor, [line('insights.event.tenorClose.fact', 'tenorClose.fact', barsOf(tenor, i)), line('insights.event.tenorClose.question', 'tenorClose.question', null, {}, true)]);
@@ -228,8 +241,13 @@ export function eventPage(i: EventPageInputs): EventPage {
 		if (close.length) notes[notes.length - 1].close = space(close);
 	}
 
+	let ringed: EventPage['ringed'];
+	if (ringedPlaces.length) {
+		const ids = new Set(ringedPlaces.flatMap((p) => p.heads.map((h) => h.f.note.eventId)));
+		ringed = { ids, ...(ids.size === 1 ? { one: { vowel: ringedPlaces[0].vowels[0], bar: barsOf(ringedPlaces, i)[0] } } : {}) };
+	}
 	const budgetSlots = notes.filter((n) => n.item !== 'whoop').length;
-	return { notes, joins, hidden, budgetSlots };
+	return { notes, joins, hidden, budgetSlots, ...(ringed ? { ringed } : {}) };
 }
 
 /** Each note as a Further reading topic, "Bars 15, 31, and 39:" (DESK DRAFT label). */

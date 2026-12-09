@@ -30,6 +30,7 @@ import {
 	drawInKey,
 	homeStop,
 	isHome,
+	keyWords,
 	pageHeader,
 	printedKey,
 	readout,
@@ -39,7 +40,6 @@ import {
 	type NamedKey,
 	type RulerOpening,
 } from './transposition-ruler';
-import { keyName } from '$lib/analysis/watchlist';
 
 /**
  * Built during the page shell's initialisation, because the two effects need
@@ -203,7 +203,8 @@ export function transpositionRulerState(
 		},
 		/** The key `stop` lands in, named ("C minor", « do mineur »), or undefined as printed (QUEUE row 66). */
 		keyNameFor(stop: KeyChoice, language: Language): string | undefined {
-			return printed ? keyName(stopKey(stop, printed), language) : undefined;
+			// No mode, no key name: INSIGHTS's key lines then name the interval alone (walk 5, "by interval").
+			return printed?.mode ? keyWords(stopKey(stop, printed), language) : undefined;
 		},
 		/** The page's header line (ruling 13), or undefined as printed. */
 		header(language: Language): string | undefined {
