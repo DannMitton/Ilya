@@ -8,6 +8,8 @@
  *
  * - (a) `none`: no voice type and no samples. The pane then has no measured voice and prints its silence.
  * - (b) `bass`: the bass placeholder profile (declared type, nothing sung, nothing typed).
+ * - (c) `sung`: ten sung vowels (the set `placeholder-profile-pages.test.ts` uses), no voice type, nothing typed.
+ *   Added by the desk's answer to Step 0 (2026-12-08) and hashed on the merged base (`3c58db1c`) before any change.
  *
  * The chain is `InsightsPane.svelte`'s ("The chain, as `MarkupPane` runs it", and "The blocks"), with no
  * intake, no key ruler, no octave or tempo choice, and the shipped dictionary loaded. The committed file is
@@ -39,6 +41,7 @@ import { suggestKeys } from './key-suggest';
 import { keyWords } from './key-lines';
 import { phonationHeadline } from './phonation-headline';
 import { noScoreBlocks, notesBlock, singerBlocks, type PlacedBlock } from './singer-blocks';
+import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
 import { isGenericMethodKey, methodLineKey, placeholderLabel, restsOnSamples } from './identity';
 
 const ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
@@ -58,7 +61,16 @@ const STROPHIC_FIXTURES: readonly string[] = [
 	'packages/score-parser/src/fixtures/strophic-volta.musicxml',
 ];
 
-const VOICES = { none: undefined, bass: 'bass' } as const;
+const FORMANTS: Record<string, [number, number]> = { i: [280, 2250], e: [400, 2100], 'ɪ': [330, 1900], 'ɨ': [350, 1500], 'ɛ': [520, 1800], a: [700, 1300], 'ɑ': [650, 1000], 'ʌ': [600, 1200], o: [450, 900], u: [320, 800] };
+const SUNG_TEN = Object.fromEntries(
+	Object.entries(FORMANTS).map(([v, [f1, f2]]) => [v, { f1, f2, f2Quality: 'clear', confidence: 'high', reading: 'captured', plausibility: 'plausible', source: 'measured-user' }]),
+) as unknown as Partial<Record<Vowel, CalibratedFormant>>;
+
+interface Voice {
+	voiceType?: string;
+	sampled: Partial<Record<Vowel, CalibratedFormant>>;
+}
+const VOICES: Record<'none' | 'bass' | 'sung', Voice> = { none: { sampled: {} }, bass: { voiceType: 'bass', sampled: {} }, sung: { sampled: SUNG_TEN } };
 type VoiceKey = keyof typeof VOICES;
 const LANGUAGES: readonly Language[] = ['en', 'fr'];
 
@@ -79,9 +91,10 @@ async function parse(rel: string): Promise<ParsedScore> {
 const fill = (s: string, vars: Record<string, string | number>) => Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s);
 
 /** `InsightsPane.svelte`'s blocks for one score, one voice, one language. */
-function insightsBlocks(parsed: ParsedScore, voiceType: string | undefined, language: Language): PlacedBlock[] {
+function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): PlacedBlock[] {
 	const T = (key: string) => t(key, language);
-	const adapted = buildVoiceProfileSnapshot({}, undefined, undefined, undefined, voiceType);
+	const voiceType = voice.voiceType;
+	const adapted = buildVoiceProfileSnapshot(voice.sampled, undefined, undefined, undefined, voiceType);
 	const sung = sungReading(parsed, { openSyllabification: false });
 	const analysisScore = sung.analysisScore;
 	const vowelResolver = sung.vowelResolver;
@@ -121,7 +134,7 @@ function insightsBlocks(parsed: ParsedScore, voiceType: string | undefined, lang
 	const rendered = renderComments(page, songSeed(commentNotes.map((n) => `${n.eventId}:${n.midi}`)), {
 		language,
 		register: registerFor(undefined),
-		measuredVowels: new Set<string>(),
+		measuredVowels: new Set(Object.keys(voice.sampled)),
 		imagery: true,
 		all: false,
 		pitchOf: (id) => pitchById.get(id),
