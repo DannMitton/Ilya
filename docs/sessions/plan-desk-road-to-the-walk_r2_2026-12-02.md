@@ -86,6 +86,12 @@ Ordered so that the items which change what the Guide must teach come first.
   release.**
 - Conditional, settled by a measure and not by a date: the tie drawn through a grace notehead,
   before the release only if the desk's run on row 114's real set shows it happening.
+  **SETTLED 2026-12-09 by the measure: it does not happen, so it stays after the release.** Desk script over the voice
+  part of all 74 truth MusicXML files (`~/Downloads/_colleague-pages/truth/`, songs 1 to 5 and p02) and the four kept
+  readings (`run-2026-10-19/run/drops/`): 12 voice grace notes; none sits inside an open tie except three with
+  `print-object="no"`, the truth kit's own device for a tie across a system break (`truth/CHANGES.md:16`; f1-005 b20,
+  f1-008 b8), which the print does not show. Songs 6 to 10 have no MusicXML truth; their index finds no grace notes
+  (`INDEX-f2.md:32`, NOT ESTABLISHED until Dann looks). Not looked at in the app: there is no case to look at.
 
 **Done when:** every item above is `[M]` or struck, and no new item a singer can see is open.
 
@@ -148,6 +154,11 @@ every picture in the project.**
   dannmitton.com/ilya.
 - `[ ]` E3. **The caption check.** Every figure's caption and alt text read against its own
   image, in both languages. **This is the check that did not exist when figure 25 drifted.**
+- `[ ]` E3a. **The GUIDE freeze walk** (Dann, 2026-12-09 17:53 UTC, through the coordinator). On E1's build, walk every
+  QuickStart and How do I… entry against its storyboard or draft: update storyboards 2.1 to 2.3, and storyboard 2.4, 2.5,
+  and the consonant drag. Record helpful differences as pictures and curation notes. It includes **a real-finger phone test
+  of the consonant drag** (audit N204-g-TOUCH-1; the fix shipped after N.291 was checked only with synthetic touch events).
+  The full list is the project library's `guide/outline-guide-redesign_r3_2026-12-09.md`, "The freeze walk".
 - `[ ]` E4. The known-rough list refreshed against the frozen build, and the check that the
   alias carries no Vercel live-feedback toolbar.
 - `[ ]` `[D]` E5. His ratification of the review packet
