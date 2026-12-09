@@ -19,7 +19,7 @@
 			raised: '<strong>Raised:</strong> the screens Ilya makes for you',
 			pale: '<strong>Pale:</strong> what Ilya works out',
 			outlined: '<strong>Outlined:</strong> a supporting part',
-			dashed: '<strong>Dashed:</strong> a reader. It can misread, so you check its work.',
+			dashed: '<strong>Dashed:</strong> a reader. OCR (optical character recognition) reads words, and OMR (optical music recognition) reads notes. Each can misread, so you check its work.',
 			arrow: '<strong>Arrow:</strong> goes into',
 			line: '<strong>Line:</strong> attached to',
 			download: '<strong>Dashed arrow:</strong> a download',
@@ -31,7 +31,7 @@
 			raised: '<strong>En relief :</strong> les écrans qu’Ilya produit pour vous',
 			pale: '<strong>Pâle :</strong> ce qu’Ilya détermine',
 			outlined: '<strong>Contour :</strong> un élément d’appui',
-			dashed: '<strong>Pointillé :</strong> un lecteur. Il peut se tromper, alors vous vérifiez son travail.',
+			dashed: '<strong>Pointillé :</strong> un lecteur. La ROC (reconnaissance optique de caractères) lit les mots, et la ROM (reconnaissance optique de la musique) lit les notes. Chacun peut se tromper, alors vous vérifiez son travail.',
 			arrow: '<strong>Flèche :</strong> va vers',
 			line: '<strong>Trait :</strong> rattaché à',
 			download: '<strong>Flèche pointillée :</strong> un téléchargement',
@@ -68,7 +68,7 @@
 	<li><svg viewBox="0 0 28 28" aria-hidden="true" style="overflow:visible"><path d={full} transform="translate(0 3)" fill="#3A2F25" opacity=".3" /><path d={full} fill={LV} /></svg><span>{@html L.raised}</span></li>
 	<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill="#C4D3C1" /></svg><span>{@html L.pale}</span></li>
 	<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#ECF0EA" stroke={SG} stroke-width="2.2" /></svg><span>{@html L.outlined}</span></li>
-	<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#F1EDF5" stroke={LV} stroke-width="2.2" stroke-dasharray="4 3" /></svg><span>{@html L.dashed}</span></li>
+	<li class="wide"><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#F1EDF5" stroke={LV} stroke-width="2.2" stroke-dasharray="4 3" /></svg><span>{@html L.dashed}</span></li>
 	<li><svg class="wide-mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M3 14 H31" stroke={INK3} stroke-width="2" /><path d="M29 9 L37 14 L29 19 Z" fill={INK3} /></svg><span>{@html L.arrow}</span></li>
 	<li><svg class="wide-mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M3 14 H37" stroke={INK3} stroke-width="2" /></svg><span>{@html L.line}</span></li>
 	<li><svg class="wide-mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M3 14 H31" stroke={INK3} stroke-width="2" stroke-dasharray="4 4" /><path d="M29 9 L37 14 L29 19 Z" fill={INK3} /></svg><span>{@html L.download}</span></li>
