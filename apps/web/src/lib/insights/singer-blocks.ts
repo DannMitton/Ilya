@@ -92,6 +92,8 @@ export interface BlockInputs {
 	verdict: VerdictLine | null;
 	/** "Nothing in this piece is flagged" joins the verdict. */
 	noneFlagged: boolean;
+	/** The singer has moved the song to another key on MELODY; the "unlikely" line then says "in this key", not "as written" (walk 5). */
+	transposed?: boolean;
 	held: (NamedNote & { seconds: number }) | null;
 	outside: (NamedNote & { direction: 'above' | 'below' }) | null;
 	/** N.182: the key lines, the one-line answer, and the reveal, or null with no typed range or no score. */
@@ -190,8 +192,9 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 			);
 		}
 		const reasons = (shareOk ? 1 : 0) + (heldOk ? 1 : 0) + (i.outside ? 1 : 0);
-		if (reasons >= 2) parts.push(T('insights.r2.unlikely.together'));
-		else if (reasons === 1) parts.push(T('insights.r2.unlikely.alone'));
+		const inKey = i.transposed ? '.inKey' : '';
+		if (reasons >= 2) parts.push(T(`insights.r2.unlikely.together${inKey}`));
+		else if (reasons === 1) parts.push(T(`insights.r2.unlikely.alone${inKey}`));
 		else if (i.verdict?.kind === 'verdict') parts.push(T(i.verdict.key));
 		paragraph = parts.join(' ');
 	} else if (i.verdict?.kind === 'verdict') {
@@ -200,9 +203,12 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 		paragraph = T('insights.findings.none');
 	}
 	// N.182: the way forward is the one search's words, whatever the verdict. Where Ilya calls the key unlikely and no key is shown, the teacher line stands under the answer.
-	if (keys && (keys.lines.length > 0 || keys.note)) {
+	// Walk 5 (Dann, 2026-12-09 01:17 Toronto): when nothing is flagged, the "no better key" line goes. Under « Rien … n’est
+	// signalé », its « ces difficultés » named difficulties the page had just said were not there.
+	const note = keys?.kind === 'noneBetter' && i.noneFlagged ? undefined : keys?.note;
+	if (keys && (keys.lines.length > 0 || note)) {
 		const teacher = unlikely && keys.lines.length === 0 && (keys.kind === 'noWorkable' || keys.kind === 'noneBetter');
-		forward = { lines: keys.lines, ...(keys.note ? { note: keys.note } : {}), ...(teacher ? { teacher: T('insights.r2.teacherA') } : {}) };
+		forward = { lines: keys.lines, ...(note ? { note } : {}), ...(teacher ? { teacher: T('insights.r2.teacherA') } : {}) };
 	}
 
 	// ── The reasons ───────────────────────────────────────────────────

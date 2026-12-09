@@ -212,6 +212,16 @@ export const CURATED_GLOSSES: Map<string, BilingualGloss> = new Map([
   // lemmas also carry the other senses (засыпать, "to fill"; плескать, "to clap").
   ['засыпает', { en: 'to fall asleep', fr: 's’endormir' }],
   ['плещут', { en: 'to splash, lap', fr: 'clapoter' }],
+  // Walk 5, second sitting (Ne poy, 2026-12-09), and the Ostrovok words still owed. French Wiktionary gave a
+  // transliteration as the sense (« petchalnyï », « zelionyï », « trav »), a definition cut at twenty characters
+  // (« Géorgie, pays du »), or nothing. By lemma where the lemma has the one sense, by form where it does not.
+  ['печальный', { en: 'sad, sorrowful', fr: 'triste' }],
+  ['грузия', { en: 'Georgia', fr: 'Géorgie' }],
+  ['зелёный', { en: 'green', fr: 'vert' }],
+  ['зеленый', { en: 'green', fr: 'vert' }],
+  ['трава', { en: 'grass', fr: 'herbe' }],
+  ['сплетаются', { en: 'to intertwine', fr: 's’entrelacer' }],
+  ['долетает', { en: 'to reach (in flight)', fr: 'parvenir' }],
   // Test words
   ['резчик', { en: 'carver, cutter', fr: 'graveur' }],
   // v6.0.115: Silent cluster demo word

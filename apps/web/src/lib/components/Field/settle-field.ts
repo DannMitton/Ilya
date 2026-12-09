@@ -29,8 +29,9 @@ type FieldLike = Pick<HTMLInputElement, 'value' | 'blur' | 'addEventListener' | 
 
 /**
  * `use:settle={{ onsettle }}` on a one-line field. Enter blurs it (and is not
- * passed on); blur settles it. A settle whose value equals the last settled
- * one, or the value the field opened with, calls nothing.
+ * passed on); blur settles it, one microtask later. A settle whose value
+ * equals the last settled one, or the value the field opened with, calls
+ * nothing, and neither does a blur that arrives as the field is destroyed.
  */
 export function settle(node: FieldLike, options: SettleOptions) {
 	let opts = options;
@@ -41,10 +42,18 @@ export function settle(node: FieldLike, options: SettleOptions) {
 		k.preventDefault();
 		node.blur();
 	};
+	let gone = false;
 	const onBlur = () => {
 		if (node.value === settledAs) return;
 		settledAs = node.value;
-		opts.onsettle();
+		// The browser also blurs a focused field when the page removes it, as when
+		// the singer leaves the inspector with the caret still in the gloss. That
+		// blur arrives inside Svelte's teardown, where a state write throws
+		// state_unsafe_mutation and stops the page (walk 5, 2026-12-09). Settle
+		// after the current update instead, and not at all once the field is gone.
+		queueMicrotask(() => {
+			if (!gone) opts.onsettle();
+		});
 	};
 	node.addEventListener('keydown', onKey);
 	node.addEventListener('blur', onBlur);
@@ -53,6 +62,7 @@ export function settle(node: FieldLike, options: SettleOptions) {
 			opts = next;
 		},
 		destroy() {
+			gone = true;
 			node.removeEventListener('keydown', onKey);
 			node.removeEventListener('blur', onBlur);
 		},

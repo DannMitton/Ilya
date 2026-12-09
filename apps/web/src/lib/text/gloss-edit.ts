@@ -79,6 +79,17 @@ export function rowsFromEdits(edits: ReadonlyMap<string, GlossEdit>, anchors: Re
 }
 
 /**
+ * Walk 5 (2026-12-09): the keys of every word in `lines` with this word's letters, case aside, so one correction reaches
+ * each place the song sings it (a repeated stanza kept « petchalnyï » after the first was corrected).
+ */
+export function sameWordKeys(lines: ReadonlyArray<{ words?: ReadonlyArray<{ cleanWord: string; lineIndex: number; wordIndex: number }> }>, cleanWord: string): string[] {
+	const want = cleanWord.toLowerCase();
+	const keys: string[] = [];
+	for (const line of lines) for (const w of line.words ?? []) if (w.cleanWord.toLowerCase() === want) keys.push(`${w.lineIndex}-${w.wordIndex}`);
+	return keys;
+}
+
+/**
  * The maps after the singer's edit of one word in one language: `gloss` set, or
  * `null` to take her edit in that language away. The other language's edit is
  * left alone; the key goes (with its anchor) only when neither language holds one.
@@ -180,4 +191,24 @@ export function glossLine(input: {
 	if (input.source === 'glossary') return 'fromGlossary';
 	if (input.songEdit && !input.dictionaryGloss && input.glossaryText === undefined && !input.dismissed) return 'offer';
 	return null;
+}
+
+/**
+ * Walk 5: `withGlossEdit` at every key `sameWordKeys` finds for the word, and at `key` itself, so one correction reaches each
+ * place the song sings the word (the inspector's gloss field, `handleGlossOverride` in `+page.svelte`).
+ */
+export function withGlossEditEverywhere(
+	edits: ReadonlyMap<string, GlossEdit>,
+	anchors: ReadonlyMap<string, string>,
+	lines: Parameters<typeof sameWordKeys>[0],
+	key: string,
+	language: Language,
+	gloss: string | null,
+	anchorWord: string,
+): [Map<string, GlossEdit>, Map<string, string>] {
+	const keys = sameWordKeys(lines, anchorWord);
+	if (!keys.includes(key)) keys.push(key);
+	let next: [Map<string, GlossEdit>, Map<string, string>] = [new Map(edits), new Map(anchors)];
+	for (const k of keys) next = withGlossEdit(next[0], next[1], k, language, gloss, anchorWord);
+	return next;
 }

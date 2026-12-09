@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,417 keys.
+   This file holds 1,431 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -44,8 +44,8 @@
    group.          3  the drawer's band names: lib/components/Drawer/Drawer.svelte (LEGACY KEY: `group.scoreMarkup`)
    guide.          5  lib/components/Reading/GuideSources.svelte, lib/components/Drawer/Drawer.svelte
    input.          8  lib/components/Drawer/IntakePanel.svelte
-   insights.     225  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/tessituragram-layout.ts (LEGACY KEYS: `insights.fit.*`)
-   inspector.     43  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte
+   insights.     227  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/tessituragram-layout.ts (LEGACY KEYS: `insights.fit.*`)
+   inspector.     55  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte
    intake.        54  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           38  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         7  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
@@ -2057,6 +2057,10 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.r2.unlikely.held':   { en: 'In this key, bar {bar} holds {a} {pitch} {vowel} for about {s} seconds, above your secondo passaggio, {secondo}.', fr: 'Dans cette tonalité, la mesure {bar} prolonge un {vowel} sur {pitch} pendant environ {s} secondes, au-dessus de votre *secondo passaggio*, {secondo}.' },
 	'insights.r2.unlikely.range':  { en: 'Bar {bar} reaches {a} {pitch}, outside the range you typed, {low} to {high}.', fr: 'La mesure {bar} atteint {pitch}, hors de votre ambitus, {low} à {high}, tel que vous l’avez indiqué.' },
 	'insights.r2.unlikely.alone':  { en: 'This feature makes this song an unlikely fit for your voice as written.', fr: 'Cet élément fait que cette pièce, telle qu’écrite, a peu de chances de convenir à votre voix.' },
+	// The same two lines after the singer moves the song to another key: « dans cette tonalité » for « telle qu’écrite », RULED by Dann
+	// 2026-12-09 01:17 Toronto (walk 5, project thread). The English follows the French.
+	'insights.r2.unlikely.together.inKey': { en: 'These features make this song an unlikely fit for your voice in this key.', fr: 'Ces éléments font que cette pièce, dans cette tonalité, a peu de chances de convenir à votre voix.' },
+	'insights.r2.unlikely.alone.inKey':  { en: 'This feature makes this song an unlikely fit for your voice in this key.', fr: 'Cet élément fait que cette pièce, dans cette tonalité, a peu de chances de convenir à votre voix.' },
 	// RETIRED by N.182 (row 71, 2026-11-01), with their pins, `CONTRACT.md` section 1 item 11a: `insights.r2.noBetterKey`, `.better.tone`, `.better.interval`, `.inKey`, `.inKeyShare`, `.compare`. Each named one key as the better one; the search's words are `insights.key.*`.
 	// Rows 3 and 4.
 	'insights.r2.reason.range':    { en: 'Range',                         fr: 'Ambitus' },
@@ -2671,6 +2675,20 @@ const strings: Record<string, Record<Language, string>> = {
 	'inspector.rhyme.stage':       { en: 'Stage reading',                fr: 'Prononciation scénique' },
 	'inspector.resetWordAria':     { en: 'Reset word to engine defaults', fr: 'Réinitialiser le mot aux valeurs par défaut' },
 	'inspector.editGlossAria':     { en: 'Edit gloss',                   fr: 'Modifier la glose' },
+	// The dictionary entry's part of speech (walk 5: « adjective » stood in English on the French page). DESK DEFAULT, the
+	// grammar's ordinary French names; owed to Dann before the ship.
+	'inspector.pos.noun': { en: 'noun', fr: 'nom' },
+	'inspector.pos.verb': { en: 'verb', fr: 'verbe' },
+	'inspector.pos.adj': { en: 'adjective', fr: 'adjectif' },
+	'inspector.pos.adv': { en: 'adverb', fr: 'adverbe' },
+	'inspector.pos.prep': { en: 'preposition', fr: 'préposition' },
+	'inspector.pos.conj': { en: 'conjunction', fr: 'conjonction' },
+	'inspector.pos.pron': { en: 'pronoun', fr: 'pronom' },
+	'inspector.pos.part': { en: 'particle', fr: 'particule' },
+	'inspector.pos.intj': { en: 'interjection', fr: 'interjection' },
+	'inspector.pos.num': { en: 'numeral', fr: 'numéral' },
+	'inspector.pos.det': { en: 'determiner', fr: 'déterminant' },
+	'inspector.pos.name': { en: 'proper noun', fr: 'nom propre' },
 	// Row 179, RATIFIED by Dann 2026-11-03 20:21 (brief `brief-code-gloss-language-and-reuse_r3_2026-11-03.md`, "Strings"). Seated exactly.
 	'inspector.glossOffer':        { en: 'Use for this word in your other songs', fr: 'Utiliser pour ce mot dans vos autres chants' },
 	'inspector.glossOfferDismiss': { en: 'Not now',                      fr: 'Pas maintenant' },

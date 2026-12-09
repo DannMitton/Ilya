@@ -4,7 +4,7 @@
  * (`docs/sessions/brief-code-gloss-language-and-reuse_r3_2026-11-03.md`).
  */
 import { describe, it, expect } from 'vitest';
-import { editsFromRows, glossFor, resolvedGlosses, rowsFromEdits, withGlossEdit, type GlossEdit, type GlossaryLookup } from './gloss-edit';
+import { editsFromRows, glossFor, resolvedGlosses, rowsFromEdits, withGlossEdit, type GlossEdit, type GlossaryLookup, sameWordKeys, withGlossEditEverywhere } from './gloss-edit';
 import { resetWord } from '$lib/word-reset';
 import { fieldsFromRecord, recordFromFields, validateRecord } from '$lib/library/library';
 import { emptySongRecord, type GlossRow } from '$lib/library/types';
@@ -119,5 +119,26 @@ describe('Reset (walk item 8)', () => {
 		});
 		expect([...r.glosses!]).toEqual([['0-1', { fr: 'dame' }]]);
 		expect([...r.anchors!]).toEqual([['0-1', 'дама']]);
+	});
+});
+
+describe('sameWordKeys (walk 5)', () => {
+	it('finds every place the song sings the word, case aside, and nothing else', () => {
+		const w = (cleanWord: string, lineIndex: number, wordIndex: number) => ({ cleanWord, lineIndex, wordIndex });
+		const lines = [{ words: [w('Ты', 0, 0), w('печальной', 0, 1)] }, { words: [] }, { words: [w('Печальной', 2, 0), w('печальный', 2, 1)] }];
+		expect(sameWordKeys(lines, 'печальной')).toEqual(['0-1', '2-0']);
+		expect(sameWordKeys(lines, 'грузии')).toEqual([]);
+	});
+});
+
+describe('withGlossEditEverywhere (walk 5)', () => {
+	it('writes the edit at every occurrence of the word, and takes it away from every one', () => {
+		const w = (cleanWord: string, lineIndex: number, wordIndex: number) => ({ cleanWord, lineIndex, wordIndex });
+		const lines = [{ words: [w('печальной', 0, 0)] }, { words: [w('печальной', 1, 0), w('мне', 1, 1)] }];
+		const [edits, anchors] = withGlossEditEverywhere(new Map(), new Map(), lines, '0-0', 'fr', 'triste', 'печальной');
+		expect([...edits]).toEqual([['0-0', { fr: 'triste' }], ['1-0', { fr: 'triste' }]]);
+		expect(anchors.get('1-0')).toBe('печальной');
+		const [after] = withGlossEditEverywhere(edits, anchors, lines, '1-0', 'fr', null, 'печальной');
+		expect(after.size).toBe(0);
 	});
 });

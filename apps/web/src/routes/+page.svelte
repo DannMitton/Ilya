@@ -39,7 +39,7 @@
 	import { sameWords } from '$lib/text/same-words';
 	import { lyricsInPoemLines } from '$lib/text/relining';
 	import { poemOffer } from '$lib/text/poem-offer.svelte'; import { scanBanners } from '$lib/score/scan-banner-state.svelte'; import { LoupeSwipe } from '$lib/score/loupe-swipe.svelte'; import { poemJoin } from '$lib/text/poem-join.svelte'; import { loupePrint } from '$lib/score/loupe-print.svelte'; import { joinDeps, printDeps } from '$lib/score/loupe-print-wiring'; import ScanBanner from '$lib/components/Drawer/ScanBanner.svelte';
-	import { survivingGlosses } from '$lib/text/gloss-survival'; import { resolvedGlosses, withGlossEdit } from '$lib/text/gloss-edit'; import { GlossaryStore } from '$lib/text/glossary.svelte';
+	import { survivingGlosses } from '$lib/text/gloss-survival'; import { resolvedGlosses, withGlossEditEverywhere } from '$lib/text/gloss-edit'; import { GlossaryStore } from '$lib/text/glossary.svelte';
 	import { spotInversions } from '$lib/text/spot-choice';
 	import { carryPoemEdit, lyricsTakesPoem, shownWitness, unsetPoemWords, witnessLines, witnessesDiffer } from '$lib/text/witness-lines';
 	// N.67 step 0: the song document owns the per-song state and is the only
@@ -2275,7 +2275,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		claimDerivedPoem();
 		if (!selectedWord) return;
 		const poem = shown === 'poem'; // ROW 179: the edit is in the language shown (`text/gloss-edit.ts`)
-		const next = withGlossEdit(shownEdits, poem ? doc.publishedGlossAnchors : doc.glossAnchors, selectedKey(), language, gloss, selectedWord.cleanWord);
+		const next = withGlossEditEverywhere(shownEdits, poem ? doc.publishedGlossAnchors : doc.glossAnchors, textLines, selectedKey(), language, gloss, selectedWord.cleanWord); // walk 5
 		if (poem) [doc.publishedGlosses, doc.publishedGlossAnchors] = next;
 		else [doc.glossOverrides, doc.glossAnchors] = next;
 	}

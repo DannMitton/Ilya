@@ -907,14 +907,10 @@
 	}
 
 	/** Format POS label from abbreviated dictionary field to readable label. */
+	/** The part of speech in the page's language (walk 5); a code with no key is shown as it came. */
+	const POS = new Set(['noun', 'verb', 'adj', 'adv', 'prep', 'conj', 'pron', 'part', 'intj', 'num', 'det', 'name']);
 	function formatPos(pos: string): string {
-		const map: Record<string, string> = {
-			'noun': 'noun', 'verb': 'verb', 'adj': 'adjective', 'adv': 'adverb',
-			'prep': 'preposition', 'conj': 'conjunction', 'pron': 'pronoun',
-			'part': 'particle', 'intj': 'interjection', 'num': 'numeral',
-			'det': 'determiner', 'name': 'proper noun',
-		};
-		return map[pos] || pos;
+		return POS.has(pos) ? t(`inspector.pos.${pos}`, language) : pos;
 	}
 
 	/** Build the stress-marked Cyrillic for a dictionary entry's lemma. */

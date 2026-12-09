@@ -23,7 +23,7 @@ function field(value = '') {
 const key = (k: string, isComposing = false) => Object.assign(new Event('keydown', { cancelable: true }), { key: k, isComposing });
 
 describe('settle', () => {
-	it('Enter blurs the field, is not passed on, and settles a changed value', () => {
+	it('Enter blurs the field, is not passed on, and settles a changed value', async () => {
 		const f = field('');
 		const onsettle = vi.fn();
 		settle(f as unknown as HTMLInputElement, { onsettle });
@@ -32,19 +32,22 @@ describe('settle', () => {
 		f.dispatchEvent(e);
 		expect(e.defaultPrevented).toBe(true);
 		expect(f.blurred).toBe(1);
+		await Promise.resolve();
 		expect(onsettle).toHaveBeenCalledTimes(1);
 	});
 
-	it('leaving the field settles it too', () => {
+	it('leaving the field settles it too, after the current update', async () => {
 		const f = field('a');
 		const onsettle = vi.fn();
 		settle(f as unknown as HTMLInputElement, { onsettle });
 		f.value = 'ab';
 		f.dispatchEvent(new Event('blur'));
+		expect(onsettle).not.toHaveBeenCalled();
+		await Promise.resolve();
 		expect(onsettle).toHaveBeenCalledTimes(1);
 	});
 
-	it('an unchanged value does not show: neither the one it opened with nor the one last settled', () => {
+	it('an unchanged value does not show: neither the one it opened with nor the one last settled', async () => {
 		const f = field('Op. 38');
 		const onsettle = vi.fn();
 		settle(f as unknown as HTMLInputElement, { onsettle });
@@ -54,7 +57,19 @@ describe('settle', () => {
 		f.dispatchEvent(new Event('blur'));
 		f.dispatchEvent(new Event('blur'));
 		f.dispatchEvent(key('Enter'));
+		await Promise.resolve();
 		expect(onsettle).toHaveBeenCalledTimes(1);
+	});
+
+	it('a blur that arrives as the field is removed settles nothing (walk 5, 2026-12-09)', async () => {
+		const f = field('petchalnyï');
+		const onsettle = vi.fn();
+		const action = settle(f as unknown as HTMLInputElement, { onsettle });
+		f.value = 'triste';
+		f.dispatchEvent(new Event('blur'));
+		action.destroy();
+		await Promise.resolve();
+		expect(onsettle).not.toHaveBeenCalled();
 	});
 
 	it('other keys, and Enter while composing, do nothing', () => {

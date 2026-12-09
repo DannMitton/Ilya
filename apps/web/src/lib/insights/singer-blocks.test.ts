@@ -169,6 +169,18 @@ describe('the round 2 page, block by block', () => {
 		expect(c.forward).toEqual({ lines: [], note: t('insights.key.noWorkable', 'en'), teacher: t('insights.r2.teacherA', 'en') });
 	});
 
+	it('walk 5: after a transposition the unlikely line says "in this key", never "as written" (EN and FR)', () => {
+		const high = score([P('C', 4), P('D', 4), P('E', 4), P('E', 4), P('E', 4), P('D', 4)]);
+		const held = { eventId: 'n2', measure: '1', pitch: P('E', 4), vowel: 'i', seconds: 4.2 };
+		for (const language of ['en', 'fr'] as const) {
+			const c = singerBlocks(inputs(high, { held, language, transposed: true }), String)[1].block as Extract<Block, { kind: 'conclusion' }>;
+			expect(c.paragraph).toContain(t('insights.r2.unlikely.together.inKey', language));
+			expect(c.paragraph).not.toContain(t('insights.r2.unlikely.together', language));
+		}
+		expect(t('insights.r2.unlikely.together.inKey', 'fr')).toBe('Ces éléments font que cette pièce, dans cette tonalité, a peu de chances de convenir à votre voix.');
+		expect(t('insights.r2.unlikely.alone.inKey', 'fr')).toBe('Cet élément fait que cette pièce, dans cette tonalité, a peu de chances de convenir à votre voix.');
+	});
+
 	it('lists the bars near the passaggio in words and with an Oxford comma', () => {
 		const sc = fitting;
 		const i = inputs(sc);
@@ -268,6 +280,11 @@ describe('the way forward: the key lines (N.182, row 71)', () => {
 	it('says the one-line answer, and no teacher line, for a key that fits', () => {
 		const note = t('insights.key.suits.primo', 'en');
 		expect(conclusion({ keys: keys({ kind: 'suits', lines: [], note }) }).forward).toEqual({ lines: [], note });
+	});
+	it('walk 5: drops "no better key … these challenges" when nothing is flagged, and keeps it when something is', () => {
+		const note = t('insights.key.noneBetter', 'en');
+		expect(conclusion({ keys: keys({ kind: 'noneBetter', lines: [], note }), noneFlagged: true }).forward).toBeNull();
+		expect(conclusion({ keys: keys({ kind: 'noneBetter', lines: [], note }), noneFlagged: false }).forward).toEqual({ lines: [], note });
 	});
 	it('says nothing when there is no search, and prints the verdict as before', () => {
 		expect(conclusion({ keys: null }).forward).toBeNull();

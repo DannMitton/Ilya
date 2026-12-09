@@ -329,6 +329,7 @@
 				profile: adapted.snapshot,
 				verdict,
 				noneFlagged,
+				transposed: !!keyRuler?.header(language),
 				held: longestAboveSecondo(facts, analysisScore, verses.tag),
 				outside: firstOutsideRange(analysisScore, adapted.snapshot, (id) => vowelResolver?.({ id } as never), verses.tag),
 				keys,
@@ -407,7 +408,7 @@
 	let moreOpen = $state(false);
 	/* N.182: "Show keys that reach higher" is the second screen-only disclosure; it opens and closes on its own. */
 	let revealOpen = $state(false);
-	const openOf = (k: number) => (blocks[k].block.kind === 'keyreveal' ? revealOpen : moreOpen);
+	const openOf = (k: number) => (blocks[k]?.block.kind === 'keyreveal' ? revealOpen : moreOpen);
 	$effect(() => {
 		let reopen = false;
 		let reopenReveal = false;
@@ -488,6 +489,8 @@
 {/snippet}
 
 {#snippet blockAt(k: number, width: number, measuring = false)}
+	<!-- Walk 5: the pages still name the old block indices for one update after the blocks change (a voice switch on this page); an index past the end draws nothing until the pages are fitted again, rather than throwing and stopping the page. -->
+	{#if blocks[k]}
 	<SingerBlock
 		block={blocks[k].block}
 		{language}
@@ -502,6 +505,7 @@
 		open={measuring || openOf(k)}
 		ontoggle={measuring ? undefined : (o) => (blocks[k].block.kind === 'keyreveal' ? (revealOpen = o) : (moreOpen = o))}
 	/>
+	{/if}
 {/snippet}
 
 {#snippet segment(s: Segment, column: number, inside: number)}
