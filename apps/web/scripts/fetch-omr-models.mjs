@@ -25,6 +25,17 @@
  * THE MODELS ARE GENERATED, NEVER EDITED, AND NEVER COMMITTED: the folder is
  * git-ignored, and the service worker does not precache it.
  *
+ * WHERE THEY GO. By default, `static/omr/models/`. `OMR_MODELS_DEST` names another
+ * folder (relative to the working directory): the models host, `hosting/models/`, a small
+ * Vercel project of its own, runs this script with it to build the one permanent copy.
+ *
+ * A BUILD THAT DOES NOT CARRY THEM. When `PUBLIC_OMR_MODELS_BASE` names another host
+ * (an `https://` address, set by `vercel.json` for the deployed app), this script
+ * downloads nothing: the app reads the models from there, so the build does not carry
+ * them. With `OMR_MODELS_STRICT=1` it instead asks that host for each file and fails
+ * unless every one answers 200, with the right size and a CORS header, so a deploy can
+ * never point the reader at a host that does not hold its models.
+ *
  * IT NEVER STOPS `dev`. With no network, or a download that fails or does
  * not match, it prints a warning naming the file and exits 0: the rest of
  * the app works, and only reading a scan fails, with homr-web's
@@ -33,11 +44,14 @@
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
+import { resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { inflateRawSync } from 'node:zlib';
 
 const RELEASE = 'https://github.com/DannMitton/Ilya/releases/download/omr-models-465';
-const DEST = new URL('../static/omr/models/', import.meta.url);
+const DEST = process.env.OMR_MODELS_DEST
+	? pathToFileURL(resolve(process.env.OMR_MODELS_DEST) + '/')
+	: new URL('../static/omr/models/', import.meta.url);
 
 const MODELS = [
 	['60f495496cb41473c0521d0811d8f44b9d5cff892d287974a8aebb3eaee2fa83', 'segnet_308-3296ccd40960f90ca6ab9c035cca945675d30a0f_fp16.onnx', 28667207],
@@ -120,6 +134,49 @@ async function fetchOne(sha, file) {
 	const got = sha256(bytes);
 	if (got !== sha) throw new Error(`wrong SHA-256 for ${file}: wanted ${sha}, got ${got}`);
 	return bytes;
+}
+
+const REMOTE = /^https:\/\//.test(process.env.PUBLIC_OMR_MODELS_BASE ?? '') ? process.env.PUBLIC_OMR_MODELS_BASE : null;
+
+/**
+ * The remote host's answer for one file: null when it serves the file as this build
+ * expects, otherwise what is wrong. A HEAD with an Origin header, so the CORS header
+ * the browser needs is asked for too.
+ */
+async function checkRemote(base, sha, file, size) {
+	const url = `${base.endsWith('/') ? base : base + '/'}${sha}/${file}`;
+	const res = await fetch(url, { method: 'HEAD', headers: { Origin: 'https://example.com' } });
+	if (res.status !== 200) return `${url} answered ${res.status}`;
+	const length = Number(res.headers.get('content-length'));
+	if (length !== size) return `${url} is ${length} bytes, wanted ${size}`;
+	if (!res.headers.get('access-control-allow-origin')) return `${url} sends no Access-Control-Allow-Origin header`;
+	return null;
+}
+
+if (REMOTE) {
+	if (!STRICT) {
+		console.log(`fetch-omr-models: the models are read from ${REMOTE}; nothing fetched.`);
+		process.exit(0);
+	}
+	let wrong = 0;
+	for (const [sha, file, size] of MODELS) {
+		let why;
+		try {
+			why = await checkRemote(REMOTE, sha, file, size);
+		} catch (err) {
+			why = `${file}: ${err.message}`;
+		}
+		if (why) {
+			wrong += 1;
+			console.error(`fetch-omr-models: ${why}`);
+		}
+	}
+	if (wrong > 0) {
+		console.error(`fetch-omr-models: ${wrong} of ${MODELS.length} model files are not served by ${REMOTE}; the build stops.`);
+		process.exit(1);
+	}
+	console.log(`fetch-omr-models: all ${MODELS.length} model files are served by ${REMOTE}; the build does not carry them.`);
+	process.exit(0);
 }
 
 let failed = 0;
