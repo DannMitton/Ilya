@@ -21,6 +21,7 @@
 
 import { pitchToMidi, type Pitch } from '@ilya/score-parser';
 import { bucketFor } from './engine/plausibility';
+import { t, type Language } from '$lib/i18n';
 import type { CharacteristicField } from './seam';
 
 export type Step = Pitch['step'];
@@ -238,13 +239,12 @@ const ALTER_GLYPH: Record<number, string> = {
 	2: 'x'
 };
 
-/** Spoken accidental word by alteration (empty for natural). */
-const ALTER_WORD: Record<number, string> = {
-	[-2]: 'double flat',
-	[-1]: 'flat',
-	0: '',
-	1: 'sharp',
-	2: 'double sharp'
+/** The `notePicker.acc.*` key of the spoken accidental word, by alteration (none for natural). */
+const ALTER_KEY: Record<number, string> = {
+	[-2]: 'notePicker.acc.doubleFlat',
+	[-1]: 'notePicker.acc.flat',
+	1: 'notePicker.acc.sharp',
+	2: 'notePicker.acc.doubleSharp'
 };
 
 /** The compact visible name, "F♯4" style (aria-hidden in the markup). */
@@ -269,7 +269,9 @@ export function pitchName(p: Pitch, _language: 'en' | 'fr'): string {
  * The speakable name, §4.6 discipline: accidental glyphs read as noise
  * or nothing, so screen readers get words ("F sharp 4").
  */
-export function spokenPitchLabel(p: Pitch): string {
-	const word = ALTER_WORD[p.alter] ?? '';
+export function spokenPitchLabel(p: Pitch, language: Language = 'en'): string {
+	// Walk 5 (2026-12-09): the word is the page's language, « F dièse 5 » on a French page (the ratified `notePicker.acc.*`).
+	const key = ALTER_KEY[p.alter];
+	const word = key ? t(key, language) : '';
 	return `${p.step}${word ? ` ${word}` : ''} ${p.octave}`;
 }

@@ -169,6 +169,9 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 	let paragraph: string | null = null;
 	let forward: Extract<Block, { kind: 'conclusion' }>['forward'] = null;
 	const keys = i.keys ?? null;
+	// Walk 5 (RULED by Dann 2026-12-09 09:26 Toronto): « Rien … n’est signalé » does not stand beside places named under
+	// « Là où cette pièce rencontre votre voix »; with any comment or acoustic-event note shown, the sentence goes.
+	const noneFlagged = i.noneFlagged && i.comments.length === 0 && i.more.length === 0 && (i.events?.notes.length ?? 0) === 0 && i.hiddenBySettings + (i.events?.hidden ?? 0) === 0;
 
 	if (unlikely) {
 		const shareOk = share !== null && share > 0 && !!primo;
@@ -198,14 +201,14 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 		else if (i.verdict?.kind === 'verdict') parts.push(T(i.verdict.key));
 		paragraph = parts.join(' ');
 	} else if (i.verdict?.kind === 'verdict') {
-		paragraph = T(i.verdict.key) + (i.noneFlagged ? ` ${T('insights.findings.none')}` : '');
-	} else if (i.noneFlagged && i.verdict?.kind !== 'offer') {
+		paragraph = T(i.verdict.key) + (noneFlagged ? ` ${T('insights.findings.none')}` : '');
+	} else if (noneFlagged && i.verdict?.kind !== 'offer') {
 		paragraph = T('insights.findings.none');
 	}
 	// N.182: the way forward is the one search's words, whatever the verdict. Where Ilya calls the key unlikely and no key is shown, the teacher line stands under the answer.
 	// Walk 5 (Dann, 2026-12-09 01:17 Toronto): when nothing is flagged, the "no better key" line goes. Under « Rien … n’est
 	// signalé », its « ces difficultés » named difficulties the page had just said were not there.
-	const note = keys?.kind === 'noneBetter' && i.noneFlagged ? undefined : keys?.note;
+	const note = keys?.kind === 'noneBetter' && noneFlagged ? undefined : keys?.note;
 	if (keys && (keys.lines.length > 0 || note)) {
 		const teacher = unlikely && keys.lines.length === 0 && (keys.kind === 'noWorkable' || keys.kind === 'noneBetter');
 		forward = { lines: keys.lines, ...(note ? { note } : {}), ...(teacher ? { teacher: T('insights.r2.teacherA') } : {}) };

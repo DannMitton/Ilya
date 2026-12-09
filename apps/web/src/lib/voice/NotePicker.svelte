@@ -325,7 +325,7 @@
 				     carries the accidental, and a picker is never blocked on a font.
 				     One line deliberately: a newline inside .np-name is text. -->
 				<span class="np-name" aria-hidden="true">{value.step}{#if prepared && font && value.alter !== 0}<span class="np-acc" style="font-family: {font.family};">{prepared.glyph(ACC_GLYPH[value.alter]).char}</span>{/if}{value.octave}</span>
-				<span class="visually-hidden">{spokenPitchLabel(value)}</span>
+				<span class="visually-hidden">{spokenPitchLabel(value, language)}</span>
 				<button type="button" class="np-clear" onclick={clear}>{T('notePicker.clear')}</button>
 			{:else}
 				<span class="np-name np-name-empty" aria-hidden="true">—</span>

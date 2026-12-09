@@ -3437,7 +3437,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// song on the singer's first keystroke and nothing can ever store it.
 		if (doc.readOnly) return;
 		if (doc.name !== '') return;
-		const named = nameFor(doc.toRecord(), songs);
+		const named = nameFor({ ...doc.toRecord(), source: doc.source }, songs); // walk 5: the live source; toRecord's is the last save's, null on a new song
 		if (named !== '') doc.name = named;
 	}
 

@@ -286,6 +286,12 @@ describe('the way forward: the key lines (N.182, row 71)', () => {
 		expect(conclusion({ keys: keys({ kind: 'noneBetter', lines: [], note }), noneFlagged: true }).forward).toBeNull();
 		expect(conclusion({ keys: keys({ kind: 'noneBetter', lines: [], note }), noneFlagged: false }).forward).toEqual({ lines: [], note });
 	});
+	it('walk 5: drops "Nothing … is flagged" when places are named under "Where this piece meets your voice"', () => {
+		const none = t('insights.findings.none', 'en');
+		const event = { notes: [{ order: 0, item: 'whoop', rows: [], paragraphs: ['A note.'] }], joins: new Map(), hidden: 0 } as unknown as BlockInputs['events'];
+		expect(conclusion({ noneFlagged: true }).paragraph ?? '').toContain(none);
+		expect(conclusion({ noneFlagged: true, events: event }).paragraph ?? '').not.toContain(none);
+	});
 	it('says nothing when there is no search, and prints the verdict as before', () => {
 		expect(conclusion({ keys: null }).forward).toBeNull();
 		expect(conclusion({ keys: keys({ kind: 'keys', lines: [], note: null }) }).forward).toBeNull();

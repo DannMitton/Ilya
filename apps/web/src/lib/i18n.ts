@@ -2675,8 +2675,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'inspector.rhyme.stage':       { en: 'Stage reading',                fr: 'Prononciation scénique' },
 	'inspector.resetWordAria':     { en: 'Reset word to engine defaults', fr: 'Réinitialiser le mot aux valeurs par défaut' },
 	'inspector.editGlossAria':     { en: 'Edit gloss',                   fr: 'Modifier la glose' },
-	// The dictionary entry's part of speech (walk 5: « adjective » stood in English on the French page). DESK DEFAULT, the
-	// grammar's ordinary French names; owed to Dann before the ship.
+	// The dictionary entry's part of speech (walk 5: « adjective » stood in English on the French page). RATIFIED by Dann
+	// 2026-12-09 08:52 Toronto (project chat), the grammar's ordinary French names.
 	'inspector.pos.noun': { en: 'noun', fr: 'nom' },
 	'inspector.pos.verb': { en: 'verb', fr: 'verbe' },
 	'inspector.pos.adj': { en: 'adjective', fr: 'adjectif' },

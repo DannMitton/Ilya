@@ -231,5 +231,8 @@ describe('pitchLabel and spokenPitchLabel', () => {
 		expect(spokenPitchLabel(p('G', 5, 2))).toBe('G double sharp 5');
 		expect(pitchLabel(p('E', 2, -2))).toBe('E♭♭2');
 		expect(spokenPitchLabel(p('E', 2, -2))).toBe('E double flat 2');
+		// Walk 5: a French page speaks the accidental in French.
+		expect(spokenPitchLabel(p('F', 5, 1), 'fr')).toBe('F dièse 5');
+		expect(spokenPitchLabel(p('B', 3, -1), 'fr')).toBe('B bémol 3');
 	});
 });

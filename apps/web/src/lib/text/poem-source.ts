@@ -199,7 +199,9 @@ export function cardLine(line: string): string {
  * случайно»), the same words twice read as a stutter, so the line is left out; a passage always says where it begins (step 8, part 5).
  */
 export function showsLine(title: string, firstLine: string, passage: boolean): boolean {
-	return passage || cardLine(firstLine) !== cardLine(title);
+	// Walk 5: a title that is its first line cut short with an ellipsis («Не пой, красавица, при мне…») is the same words too.
+	const bare = (s: string) => cardLine(s).replace(/(…|\.{3})$/, '').replace(/[,;:\s]+$/, '');
+	return passage || bare(firstLine) !== bare(title);
 }
 
 /* ── The record's transitions (review amendment 6) ─────────────────── */

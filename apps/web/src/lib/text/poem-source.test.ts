@@ -422,6 +422,11 @@ describe('showsLine: the title is not printed twice (step 8, part 5)', () => {
 		expect(showsLine(titled.title, titled.incipit, false)).toBe(false);
 		expect(showsLine(titled.title, titled.incipit, true)).toBe(true);
 	});
+	it('walk 5: a title that is its first line cut short with an ellipsis shows no line', () => {
+		expect(showsLine('Не пой, красавица, при мне…', 'Не пой, красавица, при мне', false)).toBe(false);
+		expect(showsLine('Не пой, красавица, при мне...', 'Не пой, красавица, при мне,', false)).toBe(false);
+		expect(showsLine('Не пой, красавица, при мне…', 'Не пой, красавица, при мне', true)).toBe(true);
+	});
 	it('a poem with a title of its own shows its first line', () => {
 		expect(showsLine(koltsov.title, koltsov.incipit, false)).toBe(true);
 		expect(showsLine(koltsov.title, koltsov.incipit, true)).toBe(true);
