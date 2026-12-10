@@ -334,8 +334,7 @@ export function oldEndingCandidates(token: string): string[] {
 	if (!m) return [];
 	const [, stem, ending, tail] = m;
 	if (!stem) return [];
-	const lowerEnding = ending.toLowerCase();
-	if (lowerEnding !== 'аго' && lowerEnding !== 'яго') return [];
+	const lowerEnding = ending.toLowerCase(); // the pattern above admits only аго and яго, in either case
 	const forms = lowerEnding === 'яго' ? ['его'] : HUSHING_OR_TS.test(stem) ? ['его', 'ого'] : ['ого'];
 	const upper = ending === ending.toUpperCase();
 	return forms.map((f) => stem + (upper ? f.toUpperCase() : f) + tail);
