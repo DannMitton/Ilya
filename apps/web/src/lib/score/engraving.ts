@@ -40,11 +40,3 @@ export const ENGRAVING_DEFAULTS: EngravingValues = {
 	// score's does. Was 76, the first note's x under the backwards head. DESK DEFAULT.
 	leftMargin: 0,
 };
-
-/** The fixed minGap:pxPerWhole ratio the user-facing spacing control keeps. */
-export const MIN_GAP_RATIO = ENGRAVING_DEFAULTS.minGap / ENGRAVING_DEFAULTS.pxPerWhole;
-
-/** Derive the coupled minGap for a given note spacing. */
-export function minGapFor(pxPerWhole: number): number {
-	return Math.min(40, Math.max(10, Math.round(pxPerWhole * MIN_GAP_RATIO)));
-}
