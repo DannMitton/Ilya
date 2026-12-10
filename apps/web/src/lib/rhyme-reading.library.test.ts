@@ -5,9 +5,11 @@
  * test until someone reads the pair and updates the list (Fable's second review, amendment 9: the lane reports each match as
  * the two lines, the poem's title, and both transcriptions).
  *
- * At lane 49 (library of 327 entries, `dictionary.poems.d77d09cd.json`) the list is EMPTY: five line-final velar -ий words,
- * none with a partner in reach. One near miss is declined by rule 4: «Ночь печальна, как мечты мои…», where «широкой» ends one
- * line and «одинокий» the next, and «одинокий» has no stress in the dictionary, so it stays stage until the singer marks it.
+ * At lane 49 (library of 327 entries, `dictionary.poems.d77d09cd.json`) the list was EMPTY: five line-final velar -ий words,
+ * none with a partner in reach, and one near miss declined by rule 4. At N.204 lane 125, step 6, the list holds that one pair:
+ * «Ночь печальна, как мечты мои…» (Bunin), where «широкой» ends line 2 and «одинокий…» line 3. «одинокий» is in the dictionary
+ * (stress index 2); its ellipsis had kept it from the lookup, so it was 'inferred' and stayed stage. With the ellipsis cleaned
+ * before the lookup it is stressed, and the reading takes the pair.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -43,7 +45,7 @@ function poemEntries(): { id: string; title: string; textModern: string }[] {
 }
 
 /** The pins: entry id and line index of every line end the matcher takes, with the partner it names. */
-const PINNED_MATCHES: string[] = [];
+const PINNED_MATCHES: string[] = ['2b82617c1a L2 одинокий ~ широкой'];
 
 describe('the rhyme reading over the poem library', () => {
 	it('matches exactly the pinned list of line ends (read each new pair before updating it)', () => {
@@ -58,13 +60,15 @@ describe('the rhyme reading over the poem library', () => {
 		expect(found).toEqual(PINNED_MATCHES);
 	}, 300_000);
 
-	it('declines the one near miss for want of stress, and does not guess', () => {
+	it('reads the one pair: «одинокий…» before an ellipsis takes its stress and rhymes with «широкой»', () => {
 		const e = poemEntries().find((x) => x.id === '2b82617c1a');
 		expect(e).toBeDefined();
 		const lines = processText(e!.textModern);
 		const trigger = lines[2].words[lines[2].words.length - 1];
 		expect(trigger.cleanWord).toBe('одинокий');
-		expect(trigger.stressSource).toBe('inferred');
-		expect(trigger.ipaContent).toContain('kɨj');
+		expect(trigger.stressSource).toBe('dictionary');
+		expect(trigger.ipaContent).toContain('kʌj');
+		const reading = trigger.result.transcriptionLog.filter((x) => x.features?.exception === 'velar-adjectival-rhyme').pop();
+		expect(reading?.features.word).toBe('широкой');
 	});
 });
