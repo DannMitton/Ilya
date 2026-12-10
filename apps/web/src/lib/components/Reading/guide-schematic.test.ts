@@ -41,7 +41,7 @@ describe('GUIDE, the How Ilya works schematic', () => {
 			const visible = svg(l).replace(/aria-label="[^"]*"/, '').replace(/<tspan font-style="italic">Ilya<\/tspan>/g, '');
 			expect(visible).not.toContain('Ilya');
 			const b = body(l);
-			const legend = b.slice(b.indexOf('class="hiw-key'), b.indexOf('</ul>', b.indexOf('class="hiw-key')));
+			const legend = b.slice(b.indexOf('class="hiw-key'), b.indexOf('</div>', b.indexOf('class="hiw-key')));
 			expect(legend.replace(/<em>Ilya<\/em>/g, '')).not.toContain('Ilya');
 		}
 	});
