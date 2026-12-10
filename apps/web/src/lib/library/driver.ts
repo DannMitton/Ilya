@@ -7,7 +7,7 @@
  * and deletes nothing above it.
  *
  * THE STORE IS INJECTED. `savePairings` / `loadPairings` (both in
- * `pairings.ts`) reach for the global `localStorage` directly, which is correct for
+ * `pairings.ts`, removed in lane 123) reached for the global `localStorage` directly, which is correct for
  * them and untestable in this suite: vitest runs in node, where there is no
  * `localStorage`. So the driver takes its store as an argument, defaulting to
  * the global one, and the tests hand it a plain object. The pairings KEY is
@@ -180,7 +180,7 @@ export const LEGACY_KEYS = {
 } as const;
 
 /**
- * The same detection `savePairings` performs (`pairings.ts`). A quota
+ * The detection `savePairings` once performed (`pairings.ts`, removed in lane 123). A quota
  * failure has its own notice, so it must not be flattened into the generic one.
  */
 function reasonFor(err: unknown): FailureReason {
