@@ -987,7 +987,6 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		const meterSpanUnits = meterPanel?.span ?? 0;
 		const carrySpanUnits = carry ? carry.right - carry.left : 0;
 
-		const totalSpan = headCropUnits + meterSpanUnits + carrySpanUnits + viewSpan + tailSpanUnits;
 		/* N.153 STAGE 3b: THE SCALE IS NO LONGER FITTED. It was
 		   `min(totalSpan * unitPx * magnification, maxWidth - FRAME_SIDES) /
 		   totalSpan`, so a measure wider than the room drew smaller. The loupe
@@ -1000,7 +999,6 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		   size is set once per song and the singer's zoom multiplies it; the search still never shrinks a scale to fit. The strip may now be wider than the window,
 		   which scrolls it (`.loupe-window` in the stylesheet). N.140 owns how
 		   the singer moves what does not fit. */
-		void totalSpan;
 		const scale = unitPx * magnification;
 		/* `viewSpan * scale` WOULD BE THIS PANEL'S OWN NATIVE WIDTH, but the
 		   body panel's actual content width is `bodyContentWidth`, computed

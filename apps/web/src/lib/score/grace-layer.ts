@@ -179,8 +179,6 @@ export function selectionOrder(
 	return out;
 }
 
-export { HEAD as GRACE_HEAD };
-
 const ZERO = { numerator: 0, denominator: 1 };
 
 /** A grace note as a stop the Loupe's cursor can stand on: an entry of no length, in its principal's bar and at its onset. */

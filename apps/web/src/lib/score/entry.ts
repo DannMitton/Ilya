@@ -319,9 +319,6 @@ export interface TupletDefinition {
 	normalType: NoteBase;
 }
 
-/** Counts run 2 through 9, per the schematic. */
-export const TUPLET_COUNTS = [2, 3, 4, 5, 6, 7, 8, 9] as const;
-
 /** The five values, in the fixed order the DURATION station already uses. */
 export const TUPLET_VALUES: NoteBase[] = ['16th', 'eighth', 'quarter', 'half', 'whole'];
 
