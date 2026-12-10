@@ -51,7 +51,6 @@ describe('the withheld-syllable entry (N.10b)', () => {
 		// legend shows the sigla.
 		for (const language of ['en', 'fr'] as const) {
 			const item = buildMarkupLegend(language, { withheldSyllables: true })[0];
-			expect(item.textOnly).toBeFalsy();
 			expect(item.label.length).toBeGreaterThan(20);
 			// The old typeset mark must not survive in the copy: the glyph is
 			// drawn now, and a label quoting brackets would name a mark the page

@@ -228,12 +228,6 @@
 
   .install-btn-primary:hover { background: var(--sage-ink); }
 
-  /* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
-     calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
-     `.wizard-primary` and `.wizard-secondary`, `border-radius: 999px`):
-     "The buttons shown here can form the template. Can we make other
-     buttons share its rounded ends?" Only the corners move; the fill, the
-     border, the type and the padding are untouched. */
   .install-btn-ghost {
     font-family: 'Source Sans 3', sans-serif;
     font-size: 13px;

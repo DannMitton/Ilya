@@ -160,10 +160,6 @@
 					{:else if word.stressSource === 'yo-restored'}
 						<svg viewBox="0 0 16 16" class="prov-svg"><circle cx="5.5" cy="2.5" r="1.3" fill="currentColor"/><circle cx="10.5" cy="2.5" r="1.3" fill="currentColor"/><path d="M4 10h8c0-3-2-4.5-4-4.5S4 7 4 10c0 2.5 1.5 4.5 4 4.5 1.5 0 3-.5 4-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
 					{/if}
-					<!-- Task 4.8 reset sigla (↺): counterclockwise arrow, same visual weight.
-					     SVG for reference, to be placed in InspectorPanel:
-					     <svg viewBox="0 0 16 16" class="prov-svg"><path d="M3.5 6A5 5 0 1 1 4 10.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M1 5l2.5 1 1-2.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-					-->
 				</span>
 			{/if}
 			{#if spotReconstituted}

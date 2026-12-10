@@ -165,12 +165,8 @@
 		padding: 4px 12px;
 		border-radius: 9999px;
 		white-space: nowrap;
-	}
-
-	/* The pill is the family's jewel step, white on it (row 165). Guide alone
-	   keeps its hairline. The five values live in app.css. */
-
-	.lang-pill {
+		/* The pill is the family's jewel step, white on it (row 165). Guide alone
+		   keeps its hairline. The five values live in app.css. */
 		background: var(--tab-jewel);
 	}
 

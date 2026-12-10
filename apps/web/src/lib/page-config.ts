@@ -118,9 +118,6 @@ export const HEADER_HEIGHTS_AT_LETTER = {
  */
 export const FOOTER_FALLBACK = 66;
 
-/** Gap between verse rows (px). Used as baseline for title page. */
-export const ROW_GAP = 20;
-
 /**
  * The `min-height` a row is given (px). It is NOT the height a row draws: a row draws 56.3 px, and Text's pages take the
  * drawn height from a measurement (`page-fit.ts`). Wrapping rows grow beyond it naturally via flex layout.
