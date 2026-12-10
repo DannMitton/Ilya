@@ -28,7 +28,7 @@
  * assessment_2026-08-03.md, 7.2), which asked for one on the colour fallbacks.
  */
 import { readFileSync, readdirSync, statSync } from 'node:fs';
-import { join, posix, relative, sep } from 'node:path';
+import { join, posix, sep } from 'node:path';
 
 const root = process.cwd();
 const config = JSON.parse(readFileSync(join(root, 'scripts/ratchets.json'), 'utf8'));
@@ -95,14 +95,12 @@ function moduleOfSpec(file, spec) {
 	if (spec.startsWith('.')) return moduleOfPath(posix.normalize(posix.join(posix.dirname(file), spec)));
 	return null;
 }
-// Switched on by slice D.2.6 (2026-09-27), which emptied lib/shane/ into lib/score/:
-// any file there now is a breach.
-const SHANE_FOLDER_IS_GONE = true;
+// Slice D.2.6 (2026-09-27) emptied lib/shane/ into lib/score/: any file there is a breach.
 
 // 2, 3 and 4. Imports.
 const IMPORT = /(?:import|export)\s[^'"]*?from\s*['"]([^'"]+)['"]|import\(\s*['"]([^'"]+)['"]\s*\)|new\s+URL\(\s*['"]([^'"]+)['"]\s*,\s*import\.meta\.url\s*\)/g;
 for (const file of files) {
-	if (SHANE_FOLDER_IS_GONE && file.startsWith(`${LIB}shane/`)) {
+	if (file.startsWith(`${LIB}shane/`)) {
 		breaches.push(`MODULE ${file} is under lib/shane/, which no longer exists.`);
 	}
 	const isTest = IS_TEST.test(file);
