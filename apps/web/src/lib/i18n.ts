@@ -1721,8 +1721,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// §8's own line that "the UI copy says backup" (recorded in STATE.md).
 	'binder.export': { en: 'Export this song', fr: 'Exporter ce chant' },
 	// ILYA 2027, Fable's review 2026-12-10: the file Export everything writes
-	// comes back through this button, which claimed to take a song. WORDING FOR
-	// DANN'S RULING; it was 'Import a song' / 'Importer un chant'.
+	// comes back through this button, which claimed to take a song. RULED BY
+	// DANN 2026-12-10; it was 'Import a song' / 'Importer un chant'.
 	'binder.import': { en: 'Import a file', fr: 'Importer un fichier' },
 	// The third choice, added once export existed: before it, the warning below
 	// truthfully said Ilya could not keep the old song. It still cannot. The
@@ -1757,8 +1757,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// second is the file's.
 	// ILYA 2027 (Dann's approval 2026-12-10): this export now carries the
 	// singer's voices, personal glossary, and IPA preferences beside every song
-	// (`library/backup.ts`), so "all songs" undersold it. WORDING FOR DANN'S
-	// RULING; it was 'Export all songs' / 'Exporter tous les chants'.
+	// (`library/backup.ts`), so "all songs" undersold it. RULED BY DANN
+	// 2026-12-10; it was 'Export all songs' / 'Exporter tous les chants'.
 	'binder.exportAll': { en: 'Export everything', fr: 'Tout exporter' },
 	// REVISED for N.67 step 6, walk finding W1, approved by Dann 2026-08-18. The
 	// dialog never named the song it was asking about, so two collisions in a
@@ -1774,7 +1774,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// on this device and differs from it (`library/backup.ts`). Their own keys
 	// because French agrees with « voix », which is feminine: « celle »,
 	// « la mienne », where the song's dialog says « celui », « le mien ». English
-	// is the song dialog's, word for word. WORDING FOR DANN'S RULING.
+	// is the song dialog's, word for word. RULED BY DANN 2026-12-10.
 	'collide.voice.title': { en: 'You already have this voice: %s.', fr: 'Vous avez déjà cette voix\u00a0: %s.' },
 	'collide.voice.body': { en: 'The voice in this file has the same identity as one you already have. Yours was last changed %s. The one in this file was last changed %s. Ilya cannot undo taking the one in this file.', fr: 'La voix de ce fichier a la même identité qu’une voix que vous avez déjà. La vôtre a été modifiée pour la dernière fois le %s. Celle de ce fichier a été modifiée pour la dernière fois le %s. Ilya ne peut pas annuler le remplacement.' },
 	'collide.voice.take': { en: 'Take the one in this file', fr: 'Prendre celle de ce fichier' },
@@ -1786,13 +1786,13 @@ const strings: Record<string, Record<Language, string>> = {
 	'binder.importedOne': { en: 'One song was added.', fr: 'Un chant a été ajouté.' },
 	'binder.importedMany': { en: '%s songs were added.', fr: '%s chants ont été ajoutés.' },
 	// ILYA 2027: the voices an import added, said after the songs' sentence,
-	// on the same two-key pattern. WORDING FOR DANN'S RULING.
+	// on the same two-key pattern. RULED BY DANN 2026-12-10.
 	'binder.importedVoiceOne': { en: 'One voice was added.', fr: 'Une voix a été ajoutée.' },
 	'binder.importedVoiceMany': { en: '%s voices were added.', fr: '%s voix ont été ajoutées.' },
 	// ILYA 2027, Fable's review 2026-12-10: said only when neither sentence
 	// above is and nothing failed, so an import that brought glossary words or
 	// IPA preferences, or replaced a voice, is not answered by silence. It names
-	// nothing new. WORDING FOR DANN'S RULING.
+	// nothing new. RULED BY DANN 2026-12-10.
 	'binder.importedPlain': { en: 'This file was imported.', fr: 'Ce fichier a été importé.' },
 	// The count of placements whose note the new score does not contain. They
 	// are KEPT; this only says how many no longer have a note to sit on. %s is
