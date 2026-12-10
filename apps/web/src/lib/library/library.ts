@@ -84,11 +84,19 @@ export function fieldsFromRecord(record: SongRecord): SongFields {
  * writes is what today writes.
  */
 export function recordFromFields(base: SongRecord, fields: SongFields): SongRecord {
-	const glosses: GlossRow[] = [...fields.glossOverrides].map(([key, gloss]) => [
-		key,
-		gloss,
-		fields.glossAnchors.get(key) ?? '',
-	]);
+	// THE LANGUAGE A NEWER ILYA WROTE ON A GLOSS ROW, KEPT (2026-12-10, the
+	// rollback patch). A newer Ilya stores a fourth element, `'en'` or `'fr'`,
+	// that this build has no use for. A row whose gloss is unchanged keeps it,
+	// so a French gloss is not read as English after a rollback and a return.
+	// A row this build changed is this build's, and carries none.
+	const languageOf = new Map<string, unknown>();
+	for (const row of base.glosses) if (row.length > 3) languageOf.set(row[0], [row[1], (row as unknown[])[3]]);
+	const glosses: GlossRow[] = [...fields.glossOverrides].map(([key, gloss]) => {
+		const row: GlossRow = [key, gloss, fields.glossAnchors.get(key) ?? ''];
+		const kept = languageOf.get(key) as [string, unknown] | undefined;
+		if (kept && kept[0] === gloss) (row as unknown[]).push(kept[1]);
+		return row;
+	});
 	return {
 		...base,
 		poem: fields.inputText,
@@ -208,6 +216,19 @@ export function validateRecord(value: unknown, id: string, now: string): LoadRes
 			};
 		} else malformed();
 	} else if (value.source !== undefined && value.source !== null) malformed();
+
+	// FIELDS A NEWER ILYA WROTE, CARRIED THROUGH UNREAD (2026-12-10, the
+	// rollback patch). A newer Ilya adds fields to a song at the same schema
+	// (a chosen key, a tempo, the poet's text, word marks). This build does not
+	// read them, but it used to drop them, because the record is rebuilt above
+	// from `emptySongRecord` and every save writes that record back. A singer
+	// who opened a song here after a rollback lost the newer Ilya's work on it.
+	// Every key this build does not name is now copied as it was found, so the
+	// next save writes it back untouched and the newer Ilya finds it again.
+	const known = new Set(Object.keys(fallback));
+	for (const key of Object.keys(value)) {
+		if (!known.has(key)) (record as unknown as Record<string, unknown>)[key] = value[key];
+	}
 
 	return reason ? { record, reason, raw: value } : { record };
 }

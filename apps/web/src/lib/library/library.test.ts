@@ -388,3 +388,56 @@ describe('arrivalDecision', () => {
 		expect(arrivalDecision({ storedFingerprint: fp('a'), incomingFingerprint: fp('a'), orphanCount: 12 })).toBe('attach');
 	});
 });
+
+describe('fields a newer Ilya wrote (the rollback patch, 2026-12-10)', () => {
+	const newer = {
+		...emptySongRecord('s1', '2026-12-10T00:00:00.000Z'),
+		poem: 'Я помню чудное мгновенье',
+		glosses: [
+			['0-1', 'je me souviens', 'помню', 'fr'],
+			['0-2', 'wondrous', 'чудное'],
+		],
+		transposition: { semitones: -2, fifths: -2 },
+		tempo: { bpm: 66, beatUnit: 'quarter', beatUnitDots: 0 },
+		publishedPoem: 'Я помню чудное мгновенье:',
+		wordMarks: { lyrics: [['0-2', 'stress', 1, 'чудное']] },
+	};
+
+	it('carries every field it does not name through a load, unchanged', () => {
+		const { record, reason } = validateRecord(structuredClone(newer), 's1', 'now');
+		expect(reason).toBeUndefined();
+		const r = record as unknown as Record<string, unknown>;
+		expect(r.transposition).toEqual(newer.transposition);
+		expect(r.tempo).toEqual(newer.tempo);
+		expect(r.publishedPoem).toBe(newer.publishedPoem);
+		expect(r.wordMarks).toEqual(newer.wordMarks);
+	});
+
+	it('writes them back on a save, with the singer’s edit', () => {
+		const { record } = validateRecord(structuredClone(newer), 's1', 'now');
+		const fields = fieldsFromRecord(record);
+		const saved = recordFromFields(record, { ...fields, inputText: `${fields.inputText}\nПередо мной` }) as unknown as Record<string, unknown>;
+		expect(saved.poem).toBe('Я помню чудное мгновенье\nПередо мной');
+		expect(saved.transposition).toEqual(newer.transposition);
+		expect(saved.wordMarks).toEqual(newer.wordMarks);
+	});
+
+	it('keeps a gloss row’s language while its gloss is unchanged, and drops it once this build changes the gloss', () => {
+		const { record } = validateRecord(structuredClone(newer), 's1', 'now');
+		const fields = fieldsFromRecord(record);
+		expect(recordFromFields(record, fields).glosses).toEqual(newer.glosses);
+		const edited = new Map(fields.glossOverrides);
+		edited.set('0-1', 'I remember');
+		const saved = recordFromFields(record, { ...fields, glossOverrides: edited });
+		expect(saved.glosses).toEqual([
+			['0-1', 'I remember', 'помню'],
+			['0-2', 'wondrous', 'чудное'],
+		]);
+	});
+
+	it('leaves a record from this build exactly as before', () => {
+		const own = { ...emptySongRecord('s2', 'now'), poem: 'вода' };
+		const { record } = validateRecord(structuredClone(own), 's2', 'now');
+		expect(Object.keys(record).sort()).toEqual(Object.keys(own).sort());
+	});
+});
