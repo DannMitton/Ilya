@@ -21,7 +21,7 @@
 			raised: '<strong>Raised:</strong> the output <em>Ilya</em> makes for you',
 			pale: '<strong>Pale:</strong> what <em>Ilya</em> works out',
 			outline: '<strong>Outline:</strong> a supporting part',
-			dashed: '<strong>Dashed line:</strong> a reader. OCR (optical character recognition) reads words, and OMR (optical music recognition) reads notes. Each can misread, so you check its work.'
+			dashed: '<strong>Dashed line:</strong> a reader. OCR (optical character recognition) reads words, and OMR (optical music recognition) reads notes. Each can misread, so you must check its work and apply corrections.'
 		},
 		fr: {
 			text: 'Texte',
@@ -31,7 +31,7 @@
 			raised: '<strong>En relief :</strong> ce qu’<em>Ilya</em> produit pour vous',
 			pale: '<strong>Pâle :</strong> ce qu’<em>Ilya</em> détermine',
 			outline: '<strong>Contour :</strong> un élément d’appui',
-			dashed: '<strong>Pointillé :</strong> un lecteur. La ROC (reconnaissance optique de caractères) lit les mots, et la ROM (reconnaissance optique de la musique) lit les notes. Chacun peut se tromper, alors vous vérifiez son travail.'
+			dashed: '<strong>Pointillé :</strong> un lecteur. La ROC (reconnaissance optique de caractères) lit les mots, et la ROM (reconnaissance optique de la musique) lit les notes. Chacun peut se tromper, alors vous devez vérifier son travail et apporter les corrections.'
 		}
 	} as const;
 	const L = $derived(LEGEND[language === 'fr' ? 'fr' : 'en']);
