@@ -54,7 +54,7 @@ export function lookupFullEntry(word: string): DictionaryEntry | DictionaryEntry
   const clean = word
     .normalize('NFC')
     .replace(/\u0301/g, '')
-    .replace(/[.,!?;:"""''–—«»…()]/g, '')
+    .replace(/[.,!?;:"""''–—«»…()\u201C\u201D\u201E]/g, '').replace(/^[\u2018\u2019]+|[\u2018\u2019]+$/g, '')
     .replace(/[-–—]+$/, '')
     .toLowerCase();
   const entry = _dictionary[clean];

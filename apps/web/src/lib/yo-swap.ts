@@ -7,7 +7,7 @@ export function swapYoAt(cyrillic: string, cleanIndices: readonly number[]): str
 	const chars = Array.from(cyrillic);
 	let cleanIdx = 0;
 	for (let ci = 0; ci < chars.length; ci++) {
-		const isPunct = /[.,!?;:"""''–—\-‐‑«»]/.test(chars[ci]);
+		const isPunct = /[.,!?;:"""''–—\-‐‑«»\u2026()\u201C\u201D\u201E\u2018\u2019]/.test(chars[ci]);
 		if (isPunct) continue;
 		if (cleanIndices.includes(cleanIdx)) {
 			switch (chars[ci]) {

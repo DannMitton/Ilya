@@ -681,7 +681,7 @@ export const GraysonEngine = {
   // Look up stress from dictionary
   // Handles both old format and new kaikki format (including homographs)
   lookupStress(word: string): StressLookupResult | null {
-    const cleanWord = word.normalize('NFC').replace(/\u0301/g, '').replace(/[.,!?;:"""''–—]/g, '').toLowerCase();
+    const cleanWord = word.normalize('NFC').replace(/\u0301/g, '').replace(/[.,!?;:"""''–—\u2026()\u201C\u201D\u201E]/g, '').replace(/^[\u2018\u2019]+|[\u2018\u2019]+$/g, '').toLowerCase();
 
     // Helper to normalize entry format
     const normalizeEntry = (entry: any, source: string = 'dictionary'): StressLookupResult | null => {

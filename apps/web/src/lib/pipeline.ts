@@ -54,8 +54,8 @@ import type { KnownForm, ToClean } from './typed-hyphens';
 
 // ── Constants ────────────────────────────────────────────────────
 
-const PUNCTUATION_REGEX = /[.,!?;:"""''–—…()«»]/g;
-const TRAILING_PUNCT_REGEX = /[.,!?;:"""''\-\u2010\u2011–—]+$/;
+const PUNCTUATION_REGEX = /[.,!?;:"""''–—…()«»\u201C\u201D\u201E]/g; // U+2018 and U+2019 are stripped at a word's ends only, where it is used: inside a word U+2019 is an apostrophe
+const TRAILING_PUNCT_REGEX = /[.,!?;:"""''\-\u2010\u2011–—\u2026()\u201C\u201D\u201E\u2018\u2019]+$/;
 const DASH_REGEX = /[-\u2010\u2011–—]/g;
 
 // ── Intermediate types (internal to pipeline) ────────────────────
@@ -177,7 +177,7 @@ export function splitIntoPreLines(
     .filter((entry) => entry.line.trim())
     .map((entry) => {
       // Row 139: a typed # is peeled off the tokens here, onto the word before it, so no later step counts it as a word.
-      const { words, broken, source } = peelSyntacticBreaks(tokenSpans(entry.line), (word) => word.replace(PUNCTUATION_REGEX, '').length > 0);
+      const { words, broken, source } = peelSyntacticBreaks(tokenSpans(entry.line), (word) => word.replace(PUNCTUATION_REGEX, '').replace(/^[\u2018\u2019]+|[\u2018\u2019]+$/g, '').length > 0);
 
       // Expand hyphenated particles into separate tokens before lookup (unless the whole token is a word).
       // The # ends the last piece of a word that was split in two.
@@ -556,7 +556,7 @@ function readSpelling(rawNormalized: string) {
   // onto a modern word that merely looks contracted.
   let normalizedToForm: string | null = null;
   if (!lookup) {
-    const cleanForNormalize = bareWord.normalize('NFC').replace(/\u0301/g, '').replace(/[.,!?;:"""''–—]/g, '').toLowerCase();
+    const cleanForNormalize = bareWord.normalize('NFC').replace(/\u0301/g, '').replace(/[.,!?;:"""''–—\u2026()\u201C\u201D\u201E]/g, '').replace(/^[\u2018\u2019]+|[\u2018\u2019]+$/g, '').toLowerCase();
 
     for (const candidate of normalizePoetic(cleanForNormalize)) {
       const normalized = GraysonEngine.lookupStress(candidate);
@@ -573,7 +573,7 @@ function readSpelling(rawNormalized: string) {
 /** Is a candidate a word the dictionary holds? N.12 and row 25 apply. A twin reads bare letters, so it cannot vouch for a form still carrying a hyphen. */
 const knownForm: KnownForm = (form) => { const r = readSpelling(form.normalize('NFC').replace(/\u0301/g, '')); return r.direct !== null || (r.lookup !== null && !r.bareWord.includes('-')); };
 /** What `cleanWord` keeps: no punctuation, no dash. */
-const toClean: ToClean = (s) => s.replace(PUNCTUATION_REGEX, '').replace(DASH_REGEX, '');
+const toClean: ToClean = (s) => s.replace(PUNCTUATION_REGEX, '').replace(/^[\u2018\u2019]+|[\u2018\u2019]+$/g, '').replace(DASH_REGEX, '');
 
 // Row 106: the token is RESOLVED FIRST (`typed-hyphens.ts`), so every lookup below reads a word it can find.
 // `cyrillic` is still what was typed (hyphens back in); `typedBreaks` are where the engine's syllables are cut.
@@ -659,7 +659,7 @@ function buildResolvedWord(rawWord: string, suppressYoRestore: boolean = false):
 
   // Clean word for pipeline use (strip punctuation and dashes)
   const cleanWord = toClean(twin?.letters ?? displayWord);
-  const lookupWord = (twin?.letters ?? displayWord).replace(PUNCTUATION_REGEX, '').replace(/[\u2010\u2011–—]/g, '').replace(/-+$/, '');
+  const lookupWord = (twin?.letters ?? displayWord).replace(PUNCTUATION_REGEX, '').replace(/^[\u2018\u2019]+|[\u2018\u2019]+$/g, '').replace(/[\u2010\u2011–—]/g, '').replace(/-+$/, '');
 
   // ── Yo alternation detection ──────────────────────────────────
   // Detect whether this word has a genuine ё ↔ е alternation,
