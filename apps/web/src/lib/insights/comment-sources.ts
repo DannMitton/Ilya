@@ -146,7 +146,6 @@ export const ROWS: Record<string, CitedRow> = {
 	// Desk, 2026-12-09: the colour question (citation file, D; csv MACA-007 records p. 290, the sentence is printed on p. 295).
 	'MACA-007': { id: 'MACA-007', work: 'bozeman2010', pages: [295, 295], heading: null, quote: 'a vowel’s transition is gradual and spreads over an interval of about a major second to a major third' },
 	'L120-BOZ10-295-leap': { id: 'L120-BOZ10-295-leap', work: 'bozeman2010', pages: [295, 295], heading: null, quote: 'Exercises that leap above a point of turning and back on the same vowel, attempting initially to maintain tube shape' },
-	'B-01-05': { id: 'B-01-05', work: 'bozeman2022', pages: [184, 184], heading: null, quote: 'They occur at locations that are completely predictable per voice type and vowel, since they occur relative to first formant locations' },
 	'B-01-07': { id: 'B-01-07', work: 'bozeman2022', pages: [185, 185], heading: null, quote: 'The migration of auditory roughness (from buzzy to smooth) is therefore stronger in the treble voice transition in the Eb4 to G4 range.' },
 	'L120-MIL93-042': { id: 'L120-MIL93-042', work: 'miller1993', pages: [42, 42], heading: null, quote: 'In a mounting scale, front close vowels usually modify “downward” toward a neighbor vowel, as indicated by the “more open” arrow in the schematic design of Figure 3.2.' },
 	'L120-MIL93-045': { id: 'L120-MIL93-045', work: 'miller1993', pages: [45, 45], heading: null, quote: 'The vowel [I] in the second syllable of “amidst” on G4 will be more “open” than if sung an octave lower' },
@@ -157,15 +156,12 @@ export const ROWS: Record<string, CitedRow> = {
 	// text layer checked against the page). They replace the locator "ch. 9" and the caption page, which no row read "yes" for.
 	'L120-MIL08-070-shift': { id: 'L120-MIL08-070-shift', work: 'miller2008', pages: [70, 70], heading: null, quote: 'The trick in this passaggio, however, is to manage the shift from a dominant resonance of F2/H2 to one of F1/H1 while maintaining the illusion of the desired “even scale.”' },
 	'L120-MIL08-071-dominance': { id: 'L120-MIL08-071-dominance', work: 'miller2008', pages: [71, 71], heading: null, quote: 'Dominance shifts to the first formant and H1 at F5 after passing E5-flat, where the two harmonics (and resonances) are balanced.' },
-	'L120-MIL08-ch9': { id: 'L120-MIL08-ch9', work: 'miller2008', pages: null, locator: 'ch. 9', heading: null, quote: null },
-	'L120-MIL08-071': { id: 'L120-MIL08-071', work: 'miller2008', pages: [71, 71], heading: null, quote: null },
 	'RIS-A-045': { id: 'RIS-A-045', work: 'miller2008', pages: [90, 90], heading: null, quote: 'the abrupt change in the vibratory pattern of the vocal folds that occurs between C4 and D4-flat' },
 	'L120-MIL08-092': { id: 'L120-MIL08-092', work: 'miller2008', pages: [92, 92], heading: null, quote: 'the mezzo’s principal registration change comes between C4 and D4-flat, while the tenor waits until F4-G4 to “turn over.”' },
 	'A-09-05': { id: 'A-09-05', work: 'joliveau2004', pages: [2434, 2434], heading: null, quote: 'when f 0 exceeded the value of R1 observed at low pitch, R1 increased with f 0 so that R1 was approximately equal to f 0' },
 	'A-05-01': { id: 'A-05-01', work: 'garnier2010', pages: [3771, 3771], heading: null, quote: 'Adjustment of R1 near to f 0 (R1 : f 0 tuning) was observed below C6 to D6 (~1000–1200 Hz) for both expert and non-expert singers.' },
 	'A-05-13': { id: 'A-05-13', work: 'garnier2010', pages: [3777, 3777], heading: null, quote: 'Some singers (NE3, AD2, PR4) showed a nearly continuous increase of lip opening area over the whole pitch range in which they tuned R1 to f 0' },
 	'L120-HEN11-1030': { id: 'L120-HEN11-1030', work: 'henrich2011', pages: [1030, 1031], heading: null, quote: 'Consequently the lower value of R1 for “who’d” meant that R1:f0 tuning commenced at a lower pitch for this vowel and extended over a greater range.' },
-	'A-14-05': { id: 'A-14-05', work: 'maxfield2017', pages: [149, 149], heading: null, quote: '85% of fo instabilities aligned with a crossing of one of the first four harmonics with the first three formants' },
 };
 
 export function pagesText(row: CitedRow, language: 'en' | 'fr'): string {
