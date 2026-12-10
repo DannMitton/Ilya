@@ -87,12 +87,13 @@ def cloud2(cx,cy,key,side):
     o.append(f'<text x="{x}" y="{cy-6}" class="n" style="text-anchor:{an}">{L[key][0]}</text>')
     for i,t in enumerate(lines): o.append(f'<text x="{x}" y="{cy+13+i*18}" class="s" style="text-anchor:{an}">{t}</text>')
 FT,FB=110,1110
-DX=WID//2; BW=660; BT=FT+22; BH=110
+DX=WID//2; BW=620; BT=FT+22; BH=110  # BW fits the longer (French) device line with even air
 cloud2(DX-170,48,'web','l'); cloud2(DX+170,48,'models','r')
 o.append(f'<rect x="20" y="{FT}" width="{WID-40}" height="{FB-FT}" rx="30" fill="#ECE6D8"/>')
 line([(DX-170,74),(DX-170,BT-3)],dash=True); line([(DX+170,74),(DX+170,BT-3)],dash=True)
 o.append(f'<rect x="{DX-BW//2}" y="{BT}" width="{BW}" height="{BH}" rx="34" fill="#F5F1E8" stroke="#D8D4C8" stroke-width="1.5"/>')
-ix=DX-BW//2+66
+TW=L.get('device_textw',[360])[0]  # widest device line, measured in the browser
+ix=round(DX-(144+TW)/2+44)  # icons span ix-44..ix+66, text starts at ix+100: centre the whole group
 o.append(f'<g transform="translate({ix},{BT+56})" fill="none" stroke="{INK2}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="-36" y="-20" width="50" height="34" rx="3"/><path d="M-44 19 H22"/><path d="M34 -28 V28" stroke-width="2"/><rect x="46" y="-16" width="20" height="36" rx="4"/><path d="M53 15 H59"/></g>')
 o.append(f'<text x="{ix+100}" y="{BT+40}" class="dv">{L["device"][0]}</text><text x="{ix+100}" y="{BT+68}" class="s" style="text-anchor:start;font-size:15px">{L["device"][1]}</text><text x="{ix+100}" y="{BT+88}" class="s" style="text-anchor:start;font-size:15px">{L["store"][0]}</text>')
 tile(A,Y1,SG,'text','in_text'); tile(B,Y1,LV,'score','in_score'); tile(Cc,Y1,RS,'voice','in_voice')
