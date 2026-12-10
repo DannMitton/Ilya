@@ -538,8 +538,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// RATIFIED 02:44 ("ratified"), adopted from the `loupe.lyric.*` and
 	// `loupe.undo.*` families. The brief types the apostrophe straight; the tree
 	// sets it typographic, as `loupe.lyric.toEnd` does.
-	// `loupe.undo.cleared` made plural in lane 132 (grammar agreement), PENDING Dann.
-	'loupe.place.clear':           { en: 'Clear placements',             fr: 'Retirer le placement' },
+	// `loupe.undo.cleared` and `loupe.place.clear` made plural in lane 133, RULED by Dann 2026-12-10 04:03 UTC (« placements retirés », « Retirer les placements »).
+	'loupe.place.clear':           { en: 'Clear placements',             fr: 'Retirer les placements' },
 	'loupe.place.scope.measure':   { en: 'this measure',                 fr: 'cette mesure' },
 	'loupe.place.scope.toEnd':     { en: 'to the end',                   fr: 'jusqu\u2019à la fin' },
 	'loupe.place.scope.all':       { en: 'the whole piece',              fr: 'toute la pièce' },
