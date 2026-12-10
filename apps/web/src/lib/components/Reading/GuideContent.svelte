@@ -1306,9 +1306,12 @@
 		color: var(--ink-primary, #1a1612);
 		margin: 0 0 1.25rem 0;
 	}
-	:global(.reading-inner .guide-entry > h4.run-in) {
+	/* Written with .main-content so it outranks the GUIDE's h4 landmark size in +page.svelte; the title keeps the
+	   GUIDE's heading colour, at the paragraph's size and in its bold. */
+	:global(.main-content .reading-inner .guide-entry > h4.run-in) {
 		display: inline;
 		font-size: inherit;
+		font-weight: 600;
 		line-height: inherit;
 		margin: 0;
 	}
