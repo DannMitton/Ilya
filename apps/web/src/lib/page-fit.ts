@@ -255,8 +255,3 @@ export function slicePages(input: SliceInput): { pages: SlicedPage[]; unmeasured
 	if (page.length > 0) pages.push({ lines: page, rows, capacity: spec.rows, gap: spec.gap });
 	return { pages, unmeasured: [...unmeasured.values()] };
 }
-
-/** The content window's height (px) for a page: the sheet less its header and the footer's reserve. */
-export function windowHeight(pageSize: keyof typeof PAGE_SIZES, top: number, bottom: number): number {
-	return PAGE_SIZES[pageSize].height - top - bottom;
-}

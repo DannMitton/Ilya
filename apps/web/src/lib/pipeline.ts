@@ -888,9 +888,3 @@ function finishLine(transcribedWords: TranscribedWord[]): void {
   mergeCliticDisplay(transcribedWords);
 
 }
-
-// ── Re-export for convenience ────────────────────────────────────
-
-export { applyNotationPreferences } from '@ilya/phonology';
-export type { NotationPreferences, EngineConfig } from '@ilya/phonology';
-export type { GlossLanguage } from '@ilya/dictionary';
