@@ -209,7 +209,11 @@ async function hashOf(rel: string, voice: VoiceKey, language: Language): Promise
 	const parsed = await parse(rel);
 	const blocks = insightsBlocks(parsed, VOICES[voice], language);
 	if (process.env.LANE120_DUMP) writeFileSync(join(process.env.LANE120_DUMP, createHash('sha1').update(keyOf(rel, voice, language)).digest('hex') + '.json'), JSON.stringify({ key: keyOf(rel, voice, language), blocks }, null, 1));
-	return createHash('sha256').update(JSON.stringify(blocks)).digest('hex');
+	// N204-t-F01: Node 22 and Node 24 sum `440 * 2 ** (...)` values to different last digits (28351.698769497674 against ...678), so every non-integer
+	// number is rounded to 10 significant digits before hashing. This gives up: a change below about 5e-11 relative in a raw number no longer fails
+	// this test. Every printed string is still hashed whole.
+	const round = (_k: string, v: unknown) => (typeof v === 'number' && !Number.isInteger(v) ? Number(v.toPrecision(10)) : v);
+	return createHash('sha256').update(JSON.stringify(blocks, round)).digest('hex');
 }
 
 const keyOf = (rel: string, voice: VoiceKey, language: Language) => `${rel} | ${voice} | ${language}`;

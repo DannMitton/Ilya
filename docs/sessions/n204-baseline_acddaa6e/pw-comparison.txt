@@ -1,0 +1,27 @@
+keys old/new1/new2 380 458 458 rows 380 458 458
+--run1 vs run2 differing
+chromium failed passed a short window (1280 x 600) > the arrow keys, Space, and Page Down scroll the dialog, which is the e
+chromium failed passed repertoire-recedes.test.ts > REPERTOIRE opens on arrival at two songs, folds on each of its three ev
+chromium timedOut passed the time signature card > in French the face, the sentence, the fields, and the scopes are the ratif
+--fails in run1 / run2
+R1 chromium failed | R2 passed | old None | welcome-sheet.test.ts:400 a short window (1280 x 600) > the arrow keys, Space, and Page Down scroll the dialog, whic
+R1 chromium failed | R2 failed | old failed | heic-offline.test.ts:43 heic-offline.test.ts > a singer offline who never opened a HEIC can open one
+R1 chromium timedOut | R2 timedOut | old timedOut | insights-page.test.ts:224 insights-page.test.ts > the passaggio names clear the bracket whatever the secondo is, and
+R1 chromium failed | R2 passed | old failed | repertoire-recedes.test.ts:13 repertoire-recedes.test.ts > REPERTOIRE opens on arrival at two songs, folds on each of it
+R1 chromium failed | R2 failed | old None | insights-key-lines.test.ts:780 the Transposition ruler, docked (390 px, touch) > a page scroll leaves the dock open; a ta
+R1 chromium timedOut | R2 passed | old passed | time-signature-card.test.ts:114 the time signature card > in French the face, the sentence, the fields, and the scopes are
+R1 phone failed | R2 failed | old failed | ../e2e-phone/phrase-ends.test.ts:26 ../e2e-phone/phrase-ends.test.ts > Tchaikovsky onto an empty song: 172 seats, and «так» re
+R1 phone failed | R2 failed | old failed | ../e2e-phone/relining.test.ts:95 ../e2e-phone/relining.test.ts > bb. a poem typed key by key lays Lyrics out after the paus
+R1 phone failed | R2 failed | old failed | ../e2e-phone/relining.test.ts:70 ../e2e-phone/relining.test.ts > y. a poem pasted into Poem lays Lyrics out in its lines an
+R1 phone failed | R2 failed | old failed | ../e2e-phone/input-views.test.ts:134 Input, two views (N.135 stage 3) > a poem typed into Poem moves no seat of «Within Four Wa
+--removed/renamed (in old not in new): 16
+--new (not in old): 94 of which failing run1 2
+--old failing:
+chromium failed now failed | heic-offline.test.ts:43 heic-offline.test.ts > a singer offline who never opened a HEIC can open one
+chromium timedOut now timedOut | insights-page.test.ts:224 insights-page.test.ts > the passaggio names clear the bracket whatever the secon
+chromium failed now failed | repertoire-recedes.test.ts:13 repertoire-recedes.test.ts > REPERTOIRE opens on arrival at two songs, folds on 
+chromium failed now passed | loupe-header.test.ts:47 the Loupe header > a drag on the desk moves the card, holds while open, and rese
+phone failed now failed | ../e2e-phone/phrase-ends.test.ts:26 ../e2e-phone/phrase-ends.test.ts > Tchaikovsky onto an empty song: 172 seats, an
+phone failed now failed | ../e2e-phone/relining.test.ts:95 ../e2e-phone/relining.test.ts > bb. a poem typed key by key lays Lyrics out afte
+phone failed now failed | ../e2e-phone/relining.test.ts:70 ../e2e-phone/relining.test.ts > y. a poem pasted into Poem lays Lyrics out in it
+phone failed now failed | ../e2e-phone/input-views.test.ts:134 Input, two views (N.135 stage 3) > a poem typed into Poem moves no seat of «With

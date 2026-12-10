@@ -1,0 +1,142 @@
+kind	key	commits that moved it (git log, class A)
+added	calib.insights.lede	e67ef119 Lane 113: A1 walk defaults and text batch (brief A1 r2)
+added	calib.mic.before	b70443a0 Lane 117: the microphone step
+added	calib.summary.outsideZone	70f19678 Lane 107: the summary names a reading outside its own oval (A5)
+added	calib.summary.outsideZoneOne	70f19678 Lane 107: the summary names a reading outside its own oval (A5)
+added	capture.hint.noZones	e3b99d22 Lane 106: the vowel chart draws only what it can stand behind
+added	correct.breath	6b30eb79 A6 (lane 108): the four singer's marks in Corrections' Length group
+added	correct.fermata	6b30eb79 A6 (lane 108): the four singer's marks in Corrections' Length group
+added	correct.staccato	6b30eb79 A6 (lane 108): the four singer's marks in Corrections' Length group
+added	correct.tenuto	6b30eb79 A6 (lane 108): the four singer's marks in Corrections' Length group
+added	insights.event.barRange	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.colour.fact	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.colour.question	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.handoff.fact	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.handoff.question	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.lead.many	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.lead.one	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.leap.fact	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.leap.lead.many	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.leap.lead.one	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.leap.question	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.mezzo.moved	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.mezzo.place	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.mezzo.question	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.mezzo.share	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.pencil.many	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.pencil.one	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.pointer	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.readingTopic.many	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.readingTopic.one	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.readingTopic.song	585caa0e Lane 120 Step 2: citations, the mezzo share line, and the French pointer
+added	insights.event.tenorClose.fact	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.tenorClose.question	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.whoop.bass.fact	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.whoop.bass.fact.many	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.whoop.close	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.whoop.men.fact	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.whoop.men.question	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.whoop.treble.fact	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.event.whoop.treble.question	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	insights.r2.unlikely.alone.inKey	6a2f86fe N.290: walk 5, second song (two freezes fixed, INSIGHTS wording ruled 2026-12-09,
+added	insights.r2.unlikely.together.inKey	6a2f86fe N.290: walk 5, second song (two freezes fixed, INSIGHTS wording ruled 2026-12-09,
+added	inspector.pos.adj	6a2f86fe N.290: walk 5, second song (two freezes fixed, INSIGHTS wording ruled 2026-12-09,
+added	inspector.pos.adv	6a2f86fe N.290: walk 5, second song (two freezes fixed, INSIGHTS wording ruled 2026-12-09,
+added	inspector.pos.conj	6a2f86fe N.290: walk 5, second song (two freezes fixed, INSIGHTS wording ruled 2026-12-09,
+added	inspector.pos.det	6a2f86fe N.290: walk 5, second song (two freezes fixed, INSIGHTS wording ruled 2026-12-09,
+added	inspector.pos.intj	6a2f86fe N.290: walk 5, second song (two freezes fixed, INSIGHTS wording ruled 2026-12-09,
+added	inspector.pos.name	6a2f86fe N.290: walk 5, second song (two freezes fixed, INSIGHTS wording ruled 2026-12-09,
+added	inspector.pos.noun	6a2f86fe N.290: walk 5, second song (two freezes fixed, INSIGHTS wording ruled 2026-12-09,
+added	inspector.pos.num	6a2f86fe N.290: walk 5, second song (two freezes fixed, INSIGHTS wording ruled 2026-12-09,
+added	inspector.pos.part	6a2f86fe N.290: walk 5, second song (two freezes fixed, INSIGHTS wording ruled 2026-12-09,
+added	inspector.pos.prep	6a2f86fe N.290: walk 5, second song (two freezes fixed, INSIGHTS wording ruled 2026-12-09,
+added	inspector.pos.pron	6a2f86fe N.290: walk 5, second song (two freezes fixed, INSIGHTS wording ruled 2026-12-09,
+added	inspector.pos.verb	6a2f86fe N.290: walk 5, second song (two freezes fixed, INSIGHTS wording ruled 2026-12-09,
+added	key.band.asPrintedSignature	308372f8 N.289: walk 5 fixes (key-line italics, French citations with « et », agentless na
+added	key.band.transposedSignature	308372f8 N.289: walk 5 fixes (key-line italics, French citations with « et », agentless na
+added	key.page.headerInterval	308372f8 N.289: walk 5 fixes (key-line italics, French citations with « et », agentless na
+added	key.ruler.orig	b14d94b3 N.225: the ribbon is a detented semitone slider, with French abbreviations and ro
+added	key.ruler.respell	b14d94b3 N.225: the ribbon is a detented semitone slider, with French abbreviations and ro
+added	key.ruler.short.1	b14d94b3 N.225: the ribbon is a detented semitone slider, with French abbreviations and ro
+added	key.ruler.short.2	b14d94b3 N.225: the ribbon is a detented semitone slider, with French abbreviations and ro
+added	key.ruler.short.3	b14d94b3 N.225: the ribbon is a detented semitone slider, with French abbreviations and ro
+added	key.ruler.short.4	b14d94b3 N.225: the ribbon is a detented semitone slider, with French abbreviations and ro
+added	key.ruler.short.5	b14d94b3 N.225: the ribbon is a detented semitone slider, with French abbreviations and ro
+added	key.ruler.short.6	b14d94b3 N.225: the ribbon is a detented semitone slider, with French abbreviations and ro
+added	key.ruler.undo	b14d94b3 N.225: the ribbon is a detented semitone slider, with French abbreviations and ro
+added	key.sig.flat.many	308372f8 N.289: walk 5 fixes (key-line italics, French citations with « et », agentless na
+added	key.sig.flat.one	308372f8 N.289: walk 5 fixes (key-line italics, French citations with « et », agentless na
+added	key.sig.none	308372f8 N.289: walk 5 fixes (key-line italics, French citations with « et », agentless na
+added	key.sig.sharp.many	308372f8 N.289: walk 5 fixes (key-line italics, French citations with « et », agentless na
+added	key.sig.sharp.one	308372f8 N.289: walk 5 fixes (key-line italics, French citations with « et », agentless na
+added	loupe.apertureResize	46639c27 Loupe aperture, lane A: steps 2 to 7 and the arrows half of step 8
+added	loupe.printUnplaced	46639c27 Loupe aperture, lane A: steps 2 to 7 and the arrows half of step 8
+added	loupe.printZoomIn	4e3ab6ba Loupe appliance step 5 (WIP, not yet verified): the navigation strip
+added	loupe.printZoomOut	4e3ab6ba Loupe appliance step 5 (WIP, not yet verified): the navigation strip
+added	loupe.recentre	46639c27 Loupe aperture, lane A: steps 2 to 7 and the arrows half of step 8
+added	loupe.stepNext	46639c27 Loupe aperture, lane A: steps 2 to 7 and the arrows half of step 8
+added	loupe.stepPrev	46639c27 Loupe aperture, lane A: steps 2 to 7 and the arrows half of step 8
+added	loupe.undo.breathOff	6b30eb79 A6 (lane 108): the four singer's marks in Corrections' Length group
+added	loupe.undo.breathOn	6b30eb79 A6 (lane 108): the four singer's marks in Corrections' Length group
+added	loupe.undo.fermataOff	6b30eb79 A6 (lane 108): the four singer's marks in Corrections' Length group
+added	loupe.undo.fermataOn	6b30eb79 A6 (lane 108): the four singer's marks in Corrections' Length group
+added	loupe.undo.staccatoOff	6b30eb79 A6 (lane 108): the four singer's marks in Corrections' Length group
+added	loupe.undo.staccatoOn	6b30eb79 A6 (lane 108): the four singer's marks in Corrections' Length group
+added	loupe.undo.tenutoOff	6b30eb79 A6 (lane 108): the four singer's marks in Corrections' Length group
+added	loupe.undo.tenutoOn	6b30eb79 A6 (lane 108): the four singer's marks in Corrections' Length group
+added	notation.tool.parens	509318d2 Lane 111 part 2: the bracket cell in Corrections
+added	placeholder.event.many	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	placeholder.event.many.generic	7c84f566 Lane 120 Step 1: INSIGHTS acoustic events (items 4 to 9)
+added	sheet.legend.noZones	e3b99d22 Lane 106: the vowel chart draws only what it can stand behind
+added	upload.banner.slurEvidenceUnchecked	ac54b660 Seat Dann's ratified slur-evidence sentence, English and French, and pin it
+added	welcome.caution	e8fc2f7d Rebuild the welcome sheet to the design ratified 2026-12-03
+added	welcome.credit	e8fc2f7d Rebuild the welcome sheet to the design ratified 2026-12-03
+added	welcome.licenceShort	e8fc2f7d Rebuild the welcome sheet to the design ratified 2026-12-03
+changed	calib.characteristics.lede	e67ef119 Lane 113: A1 walk defaults and text batch (brief A1 r2)
+changed	calib.switcher.firstLaunchLede	308372f8 N.289: walk 5 fixes (key-line italics, French citations with « et », agentless na
+changed	calib.switcher.nameLabel	308372f8 N.289: walk 5 fixes (key-line italics, French citations with « et », agentless na
+changed	calib.welcome.fryAnswer	e3b99d22 Lane 106: the vowel chart draws only what it can stand behind
+changed	capture.firstTime	e3b99d22 Lane 106: the vowel chart draws only what it can stand behind
+changed	cosmetic.heading	61c76848 Lane 112: CONTROLS, « LES COMMANDES », and the IPA row
+changed	drawer.collapse	61c76848 Lane 112: CONTROLS, « LES COMMANDES », and the IPA row
+changed	drawer.expand	61c76848 Lane 112: CONTROLS, « LES COMMANDES », and the IPA row
+changed	drawer.pull	61c76848 Lane 112: CONTROLS, « LES COMMANDES », and the IPA row
+changed	insights.r2.unlikely.alone	40b1899f Rulings 2026-12-08: INSIGHTS unlikely lines and key labels
+changed	insights.r2.unlikely.together	40b1899f Rulings 2026-12-08: INSIGHTS unlikely lines and key labels
+changed	intake.pdf.noText	8bc88b20 Strings row step 1: the scanned sheet is the print (noText, readingPage, two e2e 
+changed	key.dock.pick	40b1899f Rulings 2026-12-08: INSIGHTS unlikely lines and key labels
+changed	key.ruler.readoutPick	40b1899f Rulings 2026-12-08: INSIGHTS unlikely lines and key labels
+changed	pacifier.singFirst	e3b99d22 Lane 106: the vowel chart draws only what it can stand behind
+changed	placeholder.line.belowCore	594de275 Item 3: placeholder.line.belowCore and belowCoreOne say in VOICE and dans VOIX
+changed	placeholder.line.belowCoreOne	594de275 Item 3: placeholder.line.belowCore and belowCoreOne say in VOICE and dans VOIX
+changed	placeholder.line.many	7f9db87e Lane 119 (A2): the advice lines name their section
+changed	placeholder.line.markup.belowCore	7f9db87e Lane 119 (A2): the advice lines name their section
+changed	placeholder.line.markup.belowCoreOne	7f9db87e Lane 119 (A2): the advice lines name their section
+changed	placeholder.line.markup.many	7f9db87e Lane 119 (A2): the advice lines name their section
+changed	placeholder.line.markup.one	7f9db87e Lane 119 (A2): the advice lines name their section
+changed	placeholder.line.one	7f9db87e Lane 119 (A2): the advice lines name their section
+changed	profile.statusSetMeasuredPlural	e67ef119 Lane 113: A1 walk defaults and text batch (brief A1 r2)
+changed	profile.statusSetMeasuredSingular	e67ef119 Lane 113: A1 walk defaults and text batch (brief A1 r2)
+changed	sheet.legend.zones	e3b99d22 Lane 106: the vowel chart draws only what it can stand behind
+changed	sheet.provenance	e3b99d22 Lane 106: the vowel chart draws only what it can stand behind
+changed	songs.nameLabel	308372f8 N.289: walk 5 fixes (key-line italics, French citations with « et », agentless na
+changed	storage.none	0258d69f Strings row step 2: the browser's page is a tab (four strings)
+changed	storage.saveFailed.generic	0258d69f Strings row step 2: the browser's page is a tab (four strings)
+changed	toc.guide.ai	b3fdf9f4 N.248: the print zoom pair, toc.guide.ai, lane A's four ratified, the old arrow p
+changed	upload.err.msczWasmLoadFailed	0258d69f Strings row step 2: the browser's page is a tab (four strings)
+changed	upload.err.wasmLoadFailed	0258d69f Strings row step 2: the browser's page is a tab (four strings)
+changed	upload.status.readingPage	8bc88b20 Strings row step 1: the scanned sheet is the print (noText, readingPage, two e2e 
+changed	voiceIntake.appear.count	22cd407e Lane 113: Dann's French rulings of 2026-12-08 ; e67ef119 Lane 113: A1 walk defaults and text batch (brief A1 r2)
+changed	voiceIntake.notSure	e67ef119 Lane 113: A1 walk defaults and text batch (brief A1 r2)
+changed	voiceIntake.topics.stem	22cd407e Lane 113: Dann's French rulings of 2026-12-08
+changed	welcome.madeIn	e8fc2f7d Rebuild the welcome sheet to the design ratified 2026-12-03
+removed	key.ruler.cancel	b14d94b3 N.225: the ribbon is a detented semitone slider, with French abbreviations and ro
+removed	key.ruler.use	b14d94b3 N.225: the ribbon is a detented semitone slider, with French abbreviations and ro
+removed	loupe.checkNext	b3fdf9f4 N.248: the print zoom pair, toc.guide.ai, lane A's four ratified, the old arrow p
+removed	loupe.checkPrev	b3fdf9f4 N.248: the print zoom pair, toc.guide.ai, lane A's four ratified, the old arrow p
+removed	notation.heading	61c76848 Lane 112: CONTROLS, « LES COMMANDES », and the IPA row
+removed	welcome.band	e8fc2f7d Rebuild the welcome sheet to the design ratified 2026-12-03
+removed	welcome.body	e8fc2f7d Rebuild the welcome sheet to the design ratified 2026-12-03
+removed	welcome.licence	687045c4 Lane 116: the licence notice in the GUIDE
+removed	welcome.maker	e8fc2f7d Rebuild the welcome sheet to the design ratified 2026-12-03
+removed	welcome.method	e8fc2f7d Rebuild the welcome sheet to the design ratified 2026-12-03
