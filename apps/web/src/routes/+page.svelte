@@ -4466,7 +4466,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
      rather than on the first dismissal. -->
 {#snippet loupeCorrections()}
 	<CorrectionSurface
-			variant="panel"
 			open={loupeOpen}
 			{language}
 			readout={readoutLine}

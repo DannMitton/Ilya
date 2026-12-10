@@ -124,6 +124,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'dict.inflections':            { en: 'inflections',                  fr: 'flexions' },
 
 	// ── Drawer ───────────────────────────────────────────────
+	// UNUSED SINCE lane 123 (the loupe's dock variant of the Corrections surface was removed; it named the dock's chevron). Kept and marked in place, with its ratified French.
 	'drawer.collapse':             { en: 'Collapse controls',            fr: 'Réduire les commandes' },
 	'drawer.expand':               { en: 'Expand controls',              fr: 'Ouvrir les commandes' },
 	// N.108 increment 1a. THE PHONE'S PULL CARRIES TWO WORDS, one per state,
