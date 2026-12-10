@@ -76,7 +76,7 @@ const IDENTITY_ONLY_RULES: ReadonlySet<string> = new Set([
 
 /**
  * Replace {var} placeholders in template strings.
- * Available variables: char, ipa, base_ipa, trigger, cluster, profile, and for
+ * Available variables: char, ipa, base_ipa, trigger, cluster, and for
  * the look-alike-root and lexical-exception comments word, look, root.
  */
 export function substituteVars(
@@ -316,7 +316,6 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
         base_ipa: '',
         trigger: '',
         cluster: features?.clusterSource || '',
-        profile: '',
       };
       const blurb: BilingualBlurb = {};
       const allCitations: string[] = [];
@@ -354,7 +353,6 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
     base_ipa: features?.baseIpa || '',
     trigger: features?.trigger || '',
     cluster: features?.clusterSource || '',
-    profile: '',
     word: features?.word || '',
     look: features?.look || '',
     root: features?.root || '',
