@@ -60,3 +60,7 @@ Take a screenshot at steps 5, 6, 7, and 8.
 - A correction's landing is checked in storage, and on screen only if the drawer's notice is found. A positive control (a correction on bar 999) is seeded so that the notice, where shown, must count exactly one.
 - No scan (PDF or photograph) is read: the test container cannot fetch homr's models. See the findings report for what that means for scanned songs.
 - A schema 2 binder (lane 131, Export everything) is not covered until that lane reaches `Shane`.
+
+## The update notice
+
+`toast-check.cjs` keeps a production page open across a deploy for up to 150 seconds. Run 2026-12-10: the notice appeared after 55 seconds, and its Refresh loaded the new Ilya at once.
