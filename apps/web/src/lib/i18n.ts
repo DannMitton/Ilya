@@ -1517,8 +1517,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.characteristics.tessituraInvertedNote': { en: 'The working zone\'s floor is set above its ceiling.', fr: 'Le plancher de la zone de travail est placé au-dessus de son plafond.' },
 	'calib.characteristics.passaggioHeading': { en: 'Passaggio', fr: '*Passaggio*' },
 	'calib.characteristics.passaggioHint': { en: 'The zona lies between two turns, a lower and an upper. Enter both to flag it; with either blank it stays unmarked, which does not mean it is absent.', fr: 'La *zona* se situe entre deux événements vocaux acoustiques, l\u2019un inférieur et l\u2019autre supérieur. Saisissez les deux pour la signaler. Si l\u2019un des deux reste vide, elle demeure non marquée, ce qui ne veut pas dire qu\u2019elle est absente.' },
-	'calib.characteristics.passaggioPrimaryLabel': { en: 'Primary passaggio', fr: '*Passaggio* primaire' },
-	'calib.characteristics.passaggioSecondaryLabel': { en: 'Secondary passaggio', fr: '*Passaggio* secondaire' },
+	'calib.characteristics.passaggioPrimaryLabel': { en: 'Primo passaggio', fr: '*Primo passaggio*' },
+	'calib.characteristics.passaggioSecondaryLabel': { en: 'Secondo passaggio', fr: '*Secondo passaggio*' },
 	// UNUSED SINCE N.203 lane 61 Step 2 (the characteristics screen left the takeover; the stations name themselves with `calib.pane.door.*`). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.characteristics.doneButton': { en: 'Done', fr: 'Terminé' },
 
@@ -2333,7 +2333,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// Lane 113 (brief A1 r2 item 6, DESK DEFAULT): a full stop, as its five siblings end. French RULED by Dann, 2026-12-08; English a DESK DEFAULT.
 	'voiceIntake.notSure': { en: 'Not sure.', fr: 'Je ne sais pas.' },
 	'voiceIntake.clear': { en: 'Clear answer', fr: 'Effacer la réponse' },
-	'voiceIntake.top.stem': { en: 'How is the top of your voice right now, around and above your secondary passaggio?', fr: 'Où en est le haut de votre voix en ce moment, autour et au-dessus de votre <em>passaggio</em> secondaire?' },
+	'voiceIntake.top.stem': { en: 'How is the top of your voice right now, around and above your secondo passaggio?', fr: 'Où en est le haut de votre voix en ce moment, autour et au-dessus de votre <em>secondo passaggio</em>?' },
 	'voiceIntake.top.1': { en: 'I cannot reach it reliably yet.', fr: 'Je ne l\u2019atteins pas encore de façon fiable.' },
 	'voiceIntake.top.2': { en: 'I can reach it, but it feels unpredictable.', fr: 'Je peux l\u2019atteindre, mais c\u2019est imprévisible.' },
 	'voiceIntake.top.3': { en: 'It works in practice when I prepare it.', fr: 'Cela fonctionne à l\u2019étude quand je le prépare.' },

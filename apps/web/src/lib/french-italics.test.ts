@@ -63,7 +63,7 @@ describe('the French in i18n.ts', () => {
 	it('italicises the named strings, and leaves the English alone', () => {
 		const named: Record<string, string> = {
 			'calib.characteristics.passaggioHeading': '*Passaggio*',
-			'calib.characteristics.passaggioPrimaryLabel': '*Passaggio* primaire',
+			'calib.characteristics.passaggioPrimaryLabel': '*Primo passaggio*',
 			'insights.figure.secondo': '*secondo passaggio*', // in full since row 85 (Dann 2026-10-12 11:49)
 			'comment.working.where.secondoAt': 'sur votre *secondo passaggio*',
 			'comment.working.try.decrescendo.action': 'aborder la note avec un léger *decrescendo*',
