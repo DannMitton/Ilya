@@ -623,9 +623,10 @@
 	.vowel-btn.placed {
 		border-style: solid;
 	}
+	/* MID ROSE, DARK TEXT, lane 128 (Dann 2026-12-10 01:44 UTC, chose it over deep rose with white): --rose with --ink-primary is 5.63:1. */
 	.vowel-btn.sung {
-		background: var(--rose-jewel);
-		color: #ffffff;
+		background: var(--rose);
+		color: var(--ink-primary);
 	}
 	.vowel-btn.selected {
 		border: 2.5px solid var(--ink-primary);
@@ -667,11 +668,13 @@
 		white-space: nowrap;
 		padding: 0 0.9rem;
 		border: none;
-		background: var(--rose-jewel);
-		color: #ffffff;
+		background: var(--rose);
+		color: var(--ink-primary);
 	}
+	/* Disabled: a pale wash with quiet text, so it never reads as the mid-rose fill beside it (lane 128; was a lavender-grey literal). */
 	.main:disabled {
-		background: #9a8fa6;
+		background: var(--rose-wash);
+		color: var(--ink-tertiary);
 		cursor: default;
 	}
 	.stop {

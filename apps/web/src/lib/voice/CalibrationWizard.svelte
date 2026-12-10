@@ -1011,9 +1011,10 @@
 	   that opened them. Since row 165 the fill is `--rose-jewel` since lane 127 (white on
 	   it 6.8:1), the family's button step; the hover keeps `opacity: 0.85`,
 	   which is also `RootPanel`'s `.action-btn:hover`. */
+	/* MID ROSE, DARK TEXT, lane 128 (Dann 2026-12-10 01:44 UTC, chose it over deep rose with white): --rose with --ink-primary is 5.63:1. */
 	.wizard-primary {
-		background: var(--rose-jewel);
-		color: #ffffff;
+		background: var(--rose);
+		color: var(--ink-primary);
 		transition: opacity 0.12s;
 	}
 	.wizard-primary:hover {

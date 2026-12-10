@@ -518,8 +518,8 @@
 		padding: 0.375rem 1rem;
 		border-radius: 999px;
 		border: 1px solid transparent;
-		background: var(--rose-jewel);
-		color: #ffffff;
+		background: var(--rose);
+		color: var(--ink-primary);
 		cursor: pointer;
 		transition: opacity 0.12s;
 	}
