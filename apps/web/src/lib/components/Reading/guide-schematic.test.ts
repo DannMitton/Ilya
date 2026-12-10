@@ -36,4 +36,13 @@ describe('GUIDE, the How Ilya works schematic', () => {
 			expect(s).not.toContain('@import');
 		}
 	});
+	it('sets the name Ilya in italics wherever it shows, in the drawing and the legend', () => {
+		for (const l of ['en', 'fr'] as const) {
+			const visible = svg(l).replace(/aria-label="[^"]*"/, '').replace(/<tspan font-style="italic">Ilya<\/tspan>/g, '');
+			expect(visible).not.toContain('Ilya');
+			const b = body(l);
+			const legend = b.slice(b.indexOf('class="hiw-key'), b.indexOf('</ul>', b.indexOf('class="hiw-key')));
+			expect(legend.replace(/<em>Ilya<\/em>/g, '')).not.toContain('Ilya');
+		}
+	});
 });

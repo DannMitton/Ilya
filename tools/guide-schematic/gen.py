@@ -4,7 +4,7 @@ Run from the repo root:
   python3 tools/guide-schematic/gen.py tools/guide-schematic/fr.json apps/web/src/lib/components/Reading/schematic/how-ilya-works.fr.svg
 Labels live in en.json and fr.json. The SVG is inlined in the page (an <img> SVG cannot use the app's fonts),
 so its <style> is scoped to .hiw and its ids carry the hiw- prefix."""
-import math, json, sys
+import math, json, sys, re
 L=json.load(open(sys.argv[1])); T=76; H=T/2
 INK='#1a1612'; INK2='#4a4540'; INK3='#6A655F'; W='#fff'
 C={'in':'#5B6E80','read':'#788DB1','rule':'#3A352F','text':'#45693C','card':'#7D9D76','mel':'#6C4D8C','loupe':'#9F85BC','ins':'#7C4E59'}
@@ -130,4 +130,7 @@ st=f'''<style>.hiw text{{font-family:'Source Sans 3',system-ui,-apple-system,'Se
 .hiw .a{{font-size:13.5px;font-style:italic;fill:{INK2};paint-order:stroke;stroke:#ECE6D8;stroke-width:6px}}
 .hiw .bd{{font-size:12.5px;font-weight:600;text-anchor:middle;letter-spacing:.04em}}.hiw .dv{{font-family:'Source Serif 4',Georgia,serif;font-size:21px;font-weight:600}}</style>'''
 df=f'<defs><marker id="hiw-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="{INK3}"/></marker><filter id="hiw-lift" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter></defs>'
-open(sys.argv[2],'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WID} {HT}" class="hiw" role="img" aria-label="{L["aria"][0]}">{st}{df}'+"".join(x for x in o if x)+'</svg>')
+svg_out=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WID} {HT}" class="hiw" role="img" aria-label="{L["aria"][0]}">{st}{df}'+"".join(x for x in o if x)+'</svg>'
+# House style: the name Ilya is always in italics, in visible text (not the aria-label).
+svg_out=re.sub(r'>([^<]*)<',lambda m:'>'+m.group(1).replace('Ilya','<tspan font-style="italic">Ilya</tspan>')+'<',svg_out)
+open(sys.argv[2],'w').write(svg_out)

@@ -1,6 +1,6 @@
 {
  "web": [
-  "Ilya's site",
+  "Ilya’s site",
   "loads when you|open Ilya"
  ],
  "models": [
@@ -29,7 +29,7 @@
  ],
  "transcribe": [
   "Transcription",
-  "Grayson's IPA engine"
+  "Grayson’s IPA engine"
  ],
  "won": [
   "Words on notes",
@@ -48,7 +48,7 @@
   "IPA and glosses"
  ],
  "card": [
-  "A word's card",
+  "A word’s card",
   "why each sound"
  ],
  "MELODY": [

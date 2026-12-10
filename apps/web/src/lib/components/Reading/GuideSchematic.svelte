@@ -16,8 +16,8 @@
 		en: {
 			colours: '<strong>Sage</strong> for words, <strong>lavender</strong> for music, <strong>rose</strong> for your voice',
 			solid: '<strong>Solid:</strong> what you bring',
-			raised: '<strong>Raised:</strong> the screens Ilya makes for you',
-			pale: '<strong>Pale:</strong> what Ilya works out',
+			raised: '<strong>Raised:</strong> the screens <em>Ilya</em> makes for you',
+			pale: '<strong>Pale:</strong> what <em>Ilya</em> works out',
 			outlined: '<strong>Outlined:</strong> a supporting part',
 			dashed: '<strong>Dashed:</strong> a reader. OCR (optical character recognition) reads words, and OMR (optical music recognition) reads notes. Each can misread, so you check its work.',
 			arrow: '<strong>Arrow:</strong> goes into',
@@ -28,8 +28,8 @@
 		fr: {
 			colours: '<strong>Sauge</strong> pour les mots, <strong>lavande</strong> pour la musique, <strong>rose</strong> pour votre voix',
 			solid: '<strong>Plein :</strong> ce que vous apportez',
-			raised: '<strong>En relief :</strong> les écrans qu’Ilya produit pour vous',
-			pale: '<strong>Pâle :</strong> ce qu’Ilya détermine',
+			raised: '<strong>En relief :</strong> les écrans qu’<em>Ilya</em> produit pour vous',
+			pale: '<strong>Pâle :</strong> ce qu’<em>Ilya</em> détermine',
 			outlined: '<strong>Contour :</strong> un élément d’appui',
 			dashed: '<strong>Pointillé :</strong> un lecteur. La ROC (reconnaissance optique de caractères) lit les mots, et la ROM (reconnaissance optique de la musique) lit les notes. Chacun peut se tromper, alors vous vérifiez son travail.',
 			arrow: '<strong>Flèche :</strong> va vers',
