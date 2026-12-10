@@ -209,7 +209,7 @@
 		margin: 0.15rem 0 0;
 		font-size: 0.875rem;
 		font-weight: 600;
-		color: var(--lavender-ink);
+		color: var(--rose-ink);
 	}
 	.sheet-frame {
 		display: grid;
@@ -284,17 +284,17 @@
 		width: 24px;
 	}
 	.swatch-dot {
-		fill: var(--lavender-jewel);
+		fill: var(--rose-jewel);
 	}
 	.swatch-ghost {
 		fill: var(--paper-light, #f5f1e8);
-		stroke: var(--lavender-jewel);
+		stroke: var(--rose-jewel);
 		stroke-width: 1.5;
 		stroke-dasharray: 2.5 2;
 	}
 	.swatch-hull {
-		fill: color-mix(in srgb, var(--lavender-jewel) 8%, transparent);
-		stroke: var(--lavender-jewel);
+		fill: color-mix(in srgb, var(--rose-jewel) 8%, transparent);
+		stroke: var(--rose-jewel);
 		stroke-width: 1.5;
 		stroke-linejoin: round;
 	}
@@ -323,7 +323,7 @@
 	}
 	.readings thead th {
 		font-weight: 600;
-		border-bottom: 1.5px solid var(--lavender-jewel);
+		border-bottom: 1.5px solid var(--rose-jewel);
 	}
 	.col-unit {
 		font-weight: 400;

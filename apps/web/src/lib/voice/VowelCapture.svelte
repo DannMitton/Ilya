@@ -471,7 +471,7 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: baseline;
-		border-bottom: 2px solid var(--lavender-jewel);
+		border-bottom: 2px solid var(--rose-jewel);
 		padding-bottom: 0.4rem;
 	}
 	.head h2 {
@@ -498,8 +498,8 @@
 		height: min(6rem, 20cqw);
 		box-sizing: border-box;
 		border-radius: 50%;
-		background: var(--lavender-wash);
-		border: 2px solid var(--lavender-jewel);
+		background: var(--rose-wash);
+		border: 2px solid var(--rose-jewel);
 		display: flex;
 		align-items: center;
 		justify-content: center;
@@ -534,7 +534,7 @@
 		box-sizing: border-box;
 		border-radius: 24%;
 		background: #ffffff;
-		border: 2px solid var(--lavender-jewel);
+		border: 2px solid var(--rose-jewel);
 		overflow: hidden;
 	}
 	.squircle-frame {
@@ -618,20 +618,20 @@
 		cursor: pointer;
 		background: transparent;
 		color: var(--ink-primary);
-		border: 1.5px solid var(--lavender-jewel);
+		border: 1.5px solid var(--rose-jewel);
 	}
 	.vowel-btn.placed {
 		border-style: solid;
 	}
 	.vowel-btn.sung {
-		background: var(--lavender-jewel);
+		background: var(--rose-jewel);
 		color: #ffffff;
 	}
 	.vowel-btn.selected {
 		border: 2.5px solid var(--ink-primary);
 	}
 	.vowel-btn.selected:not(.sung) {
-		background: var(--lavender-wash);
+		background: var(--rose-wash);
 	}
 	.vowel-btn:focus-visible,
 	.main:focus-visible,
@@ -667,7 +667,7 @@
 		white-space: nowrap;
 		padding: 0 0.9rem;
 		border: none;
-		background: var(--lavender-jewel);
+		background: var(--rose-jewel);
 		color: #ffffff;
 	}
 	.main:disabled {
@@ -678,9 +678,9 @@
 		flex: 1 0 auto;
 		padding: 0 1rem;
 		white-space: nowrap;
-		border: 1.5px solid var(--lavender-jewel);
+		border: 1.5px solid var(--rose-jewel);
 		background: transparent;
-		color: var(--lavender-ink);
+		color: var(--rose-ink);
 	}
 	.stop:disabled {
 		opacity: 0.5;
@@ -718,8 +718,8 @@
 		width: 0.5rem;
 		height: 0.5rem;
 		margin: 0 0.25rem 0 0.4rem;
-		border-right: 2px solid var(--lavender-ink);
-		border-bottom: 2px solid var(--lavender-ink);
+		border-right: 2px solid var(--rose-ink);
+		border-bottom: 2px solid var(--rose-ink);
 		transform: rotate(-45deg);
 		transition: transform 0.12s ease;
 	}
@@ -751,7 +751,7 @@
 	}
 	.readings thead th {
 		font-weight: 600;
-		border-bottom: 1.5px solid var(--lavender-jewel);
+		border-bottom: 1.5px solid var(--rose-jewel);
 	}
 	.col-unit {
 		font-weight: 400;
@@ -767,11 +767,11 @@
 		margin-right: 0.3rem;
 	}
 	.mark-sung {
-		fill: var(--lavender-jewel);
+		fill: var(--rose-jewel);
 	}
 	.mark-placed {
 		fill: var(--paper-light, #f5f1e8);
-		stroke: var(--lavender-jewel);
+		stroke: var(--rose-jewel);
 		stroke-width: 1.5;
 		stroke-dasharray: 2.5 2;
 	}
@@ -808,7 +808,7 @@
 		width: 20px;
 		height: 20px;
 		margin: 0;
-		accent-color: var(--lavender-jewel);
+		accent-color: var(--rose-jewel);
 	}
 	.finish-caption {
 		margin: 0;
@@ -818,16 +818,16 @@
 	}
 	.see-space {
 		padding: 0 1.1rem;
-		border: 1.5px solid var(--lavender-jewel);
+		border: 1.5px solid var(--rose-jewel);
 		background: transparent;
-		color: var(--lavender-ink);
+		color: var(--rose-ink);
 	}
 	.return {
 		align-self: flex-start;
 		padding: 0 1.1rem;
 		border: none;
 		background: transparent;
-		color: var(--lavender-ink);
+		color: var(--rose-ink);
 		text-decoration: underline;
 		font-weight: 400;
 	}

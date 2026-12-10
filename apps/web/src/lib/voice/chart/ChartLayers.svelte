@@ -5,7 +5,9 @@
 	here judges: the view is handed in (`geometry.ts`), and a zone is a neighbourhood, never a goal (brief section 1).
 
 	Ruled by Dann 2026-11-12, entries 19 to 22: the zones are flat fills with no outline, the grid shows over them, the chart is
-	coded to Voice (lavender) and the symbols are Lato IPA. The overlap is wanted, so zones blend by multiplication.
+	coded to Voice and the symbols are Lato IPA. The overlap is wanted, so zones blend by multiplication.
+	Lane 127 (Dann 2026-12-10): VOICE turned rose, so the hull, its dots, and the guide strokes here are rose; the four personal
+	ovals keep lavender (`--zone-personal`) so they stay apart from the rose [ɑ] zone, pending Dann's ruling.
 -->
 <script lang="ts">
 	import type { Vowel } from '../engine/types';
@@ -165,8 +167,8 @@
 		stroke-width: 1;
 	}
 	.hull {
-		fill: color-mix(in srgb, var(--lavender-jewel) 6%, transparent);
-		stroke: var(--lavender-jewel);
+		fill: color-mix(in srgb, var(--rose-jewel) 6%, transparent);
+		stroke: var(--rose-jewel);
 		stroke-width: 1.5;
 		stroke-linejoin: round;
 	}
@@ -174,18 +176,18 @@
 		stroke-dasharray: 5 4;
 	}
 	.bar {
-		stroke: var(--lavender-jewel);
+		stroke: var(--rose-jewel);
 		stroke-width: 2.5;
 		stroke-linecap: round;
 	}
 	.ghost {
 		fill: var(--paper-light, #f5f1e8);
-		stroke: var(--lavender-jewel);
+		stroke: var(--rose-jewel);
 		stroke-width: 1.5;
 		stroke-dasharray: 2.5 2;
 	}
 	.dot {
-		fill: var(--lavender-jewel);
+		fill: var(--rose-jewel);
 		stroke: var(--paper-light, #f5f1e8);
 		stroke-width: 1.5;
 	}

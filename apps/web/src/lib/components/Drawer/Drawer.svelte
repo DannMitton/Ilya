@@ -1115,18 +1115,22 @@
 		color: var(--sage-ink);
 	}
 
+	/* VOICE IS ROSE, lane 127 (Dann 2026-12-10 01:04 UTC): "Lavender is for
+	   notation. Sage is for text. So we will use rose for voice and
+	   insights." The band, its focus ring, and the takeover below take
+	   INSIGHTS' rose tiers, step for step where lavender's stood. */
 	.group-score .group-band {
-		background: var(--lavender-head);
-		color: var(--lavender-ink);
+		background: var(--rose-head);
+		color: var(--rose-ink);
 	}
 
-	/* THE SCORE MARKUP GROUP'S FOCUS RING IS LAVENDER, not the global sage.
+	/* THE VOICE GROUP'S FOCUS RING IS ROSE (lavender until lane 127), not the global sage.
 	   Dann's arrangement of 2026-07-13, so focusing a score field mirrors the
 	   sage ring in purple. It was `.shane-panel :global(:focus-visible)` in
 	   `+page.svelte` and it came here with the column that carried it; the set
 	   of surfaces is the same set, under a name that says what they are. */
 	.group-score :global(:focus-visible) {
-		outline-color: var(--lavender);
+		outline-color: var(--rose);
 	}
 
 	/* THE BAND IS THE TOGGLE, N.115, ruled 2026-09-10. `.band-link`, METADATA's
@@ -1397,8 +1401,8 @@
 		animation: bodyIn var(--motion) both;
 	}
 
-	/* THE BAND. `.group-band`'s recipe in the Voice group's hue (lavender head,
-	   lavender ink), because this IS that group's Voice station filling the
+	/* THE BAND. `.group-band`'s recipe in the Voice group's hue (rose head,
+	   rose ink, since lane 127), because this IS that group's Voice station filling the
 	   drawer. Dann's ruling of 2026-08-23 is carried, not reversed: the
 	   takeover is the calibration ritual and wears lavender. */
 	.takeover-band {
@@ -1410,8 +1414,8 @@
 		height: 40px;
 		margin: 0;
 		padding: 0 18px;
-		background: var(--lavender-head);
-		color: var(--lavender-ink);
+		background: var(--rose-head);
+		color: var(--rose-ink);
 		font-family: var(--font-sans);
 		font-size: 0.7rem;
 		font-weight: 600;

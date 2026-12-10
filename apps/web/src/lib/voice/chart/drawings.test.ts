@@ -94,7 +94,7 @@ describe('the one drawing built from them', () => {
 		const noMoving = { ...files, [DRAWING_FILE.e]: files[DRAWING_FILE.e].replace('<g id="moving">', '<g id="mov">') };
 		expect(() => buildSagittal(noMoving)).toThrow(/no <g id="moving">/);
 	});
-	it('carries no fill and no colour of its own: the line is currentColor (set to --lavender-ink by the component)', () => {
+	it('carries no fill and no colour of its own: the line is currentColor (set to --rose-ink by the component)', () => {
 		for (const s of [d.fixed, ...Object.values(d.moving)]) {
 			expect(s).not.toMatch(/fill="(?!none)/);
 			expect(s).not.toMatch(/stroke="#|stroke="rgb/);

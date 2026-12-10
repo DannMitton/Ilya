@@ -943,11 +943,11 @@
 	/* Drawer kinship (Dann, 2026-07-12): the wizard adopts Ilya's drawer
 	   vocabulary — the phase heading renders in the section-label recipe
 	   (sans smallcaps, 0.12em tracking, the tab's accent colour: sage on
-	   Ilya, deeper lavender here), and a 2px accent rule fences the
+	   Ilya, deeper rose here since lane 127), and a 2px accent rule fences the
 	   working area from the voice switcher, echoing the transcription
 	   panel's fenced console. Headings stay h2 semantically. */
 	.wizard-phase {
-		border-top: 2px solid var(--lavender);
+		border-top: 2px solid var(--rose);
 		padding-top: 0.875rem;
 	}
 
@@ -958,7 +958,7 @@
 		font-size: 0.7rem;
 		text-transform: uppercase;
 		letter-spacing: 0.12em;
-		color: var(--lavender-ink);
+		color: var(--rose-ink);
 		font-weight: 600;
 		text-align: left;
 	}
@@ -1006,13 +1006,13 @@
 		cursor: pointer;
 		border: 1px solid transparent;
 	}
-	/* LAVENDER, N.73 S3, third repair from Dann's walk of ship one: the ritual's
+	/* ROSE since lane 127 (LAVENDER before), N.73 S3, third repair from Dann's walk of ship one: the ritual's
 	   own actions take the voice family's colour and match the Calibrate button
-	   that opened them. Since row 165 the fill is `--lavender-jewel` (white on
+	   that opened them. Since row 165 the fill is `--rose-jewel` since lane 127 (white on
 	   it 6.8:1), the family's button step; the hover keeps `opacity: 0.85`,
 	   which is also `RootPanel`'s `.action-btn:hover`. */
 	.wizard-primary {
-		background: var(--lavender-jewel);
+		background: var(--rose-jewel);
 		color: #ffffff;
 		transition: opacity 0.12s;
 	}
@@ -1029,11 +1029,11 @@
 		font-family: var(--font-sans);
 		font-size: 0.875rem;
 		font-weight: 600;
-		color: var(--lavender-ink);
+		color: var(--rose-ink);
 	}
 	.wizard-secondary:hover {
-		border-color: var(--lavender);
-		color: var(--lavender-ink);
+		border-color: var(--rose);
+		color: var(--rose-ink);
 	}
 
 	/* THE TOUCH FLOOR, N.114b item 9. MEASURED at 43.5 px: `0.625rem` twice

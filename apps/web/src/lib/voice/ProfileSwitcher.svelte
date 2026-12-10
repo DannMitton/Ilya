@@ -505,7 +505,7 @@
 		outline: 2px solid var(--sage);
 		outline-offset: 1px;
 	}
-	/* LAVENDER, N.73 S3, third repair. This is the `Start` button Dann named
+	/* ROSE since lane 127 (VOICE is rose, Dann 2026-12-10); LAVENDER before, N.73 S3, third repair. This is the `Start` button Dann named
 	   walking ship one, and `Save` beside it. Same reasoning and same token as
 	   `CalibrationWizard.svelte`'s `.wizard-primary`: the S0 slate's ruling 3
 	   keeps lavender to the voice anchor and the calibration surfaces, and
@@ -518,7 +518,7 @@
 		padding: 0.375rem 1rem;
 		border-radius: 999px;
 		border: 1px solid transparent;
-		background: var(--lavender-jewel);
+		background: var(--rose-jewel);
 		color: #ffffff;
 		cursor: pointer;
 		transition: opacity 0.12s;

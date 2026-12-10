@@ -4608,7 +4608,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	.takeover-panel :global(:focus-visible) {
-		outline-color: var(--lavender);
+		outline-color: var(--rose);
 	}
 
 	/* The Q4 provenance line: tertiary, one quiet line beneath the Metadata

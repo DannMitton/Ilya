@@ -1,6 +1,6 @@
 <!--
 	THE SIDE VIEW, ONE <svg> (N.199 Step 6b). The fixed group is drawn once; the ten moving groups are stacked and cross-faded, so the picture changes in
-	place as the selection moves (Dann 2026-11-12, entry 41). The line is `currentColor`, set here to the Voice family's ink (`--lavender-ink`) and widened for
+	place as the selection moves (Dann 2026-11-12, entry 41). The line is `currentColor`, set here to the Voice family's ink (`--rose-ink` since lane 127) and widened for
 	the squircle it sits in: the files carry a stroke of 4 (3 for the dotted line) in a 544-unit box, which renders at 0.68 px (0.51 px dotted) on a
 	phone, so the stroke is 7 and 6 here: 1.19 px and 1.02 px on a phone, 1.45 px and 1.24 px in the Drawer on desktop (measured, Step 6b report). The drawings
 	are read at build time (`import.meta.glob`, `?raw`) and drawn as markup, never fetched, so they are there offline.
@@ -39,7 +39,7 @@
 		display: block;
 		width: 100%;
 		height: 100%;
-		color: var(--lavender-ink);
+		color: var(--rose-ink);
 		overflow: visible;
 	}
 	.sagittal :global(path) {

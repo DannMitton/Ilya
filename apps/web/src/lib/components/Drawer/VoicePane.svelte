@@ -171,8 +171,8 @@
 		cursor: pointer;
 	}
 	.vp-door:hover {
-		border-color: var(--lavender);
-		color: var(--lavender-ink);
+		border-color: var(--rose);
+		color: var(--rose-ink);
 	}
 	.vp-door:focus-visible {
 		outline: 2px solid var(--ink-primary);

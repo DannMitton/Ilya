@@ -70,12 +70,12 @@
 	.track {
 		height: 8px;
 		border-radius: 4px;
-		background: var(--lavender-desk);
+		background: var(--rose-desk);
 		overflow: hidden;
 	}
 	.fill {
 		height: 8px;
-		background: var(--lavender-jewel);
+		background: var(--rose-jewel);
 		transition: width 0.06s linear;
 	}
 	.name {
@@ -104,7 +104,7 @@
 	}
 	.reduced.holding .part.current .fill {
 		animation: none;
-		background: repeating-linear-gradient(135deg, var(--lavender-jewel) 0 4px, var(--lavender-wash) 4px 8px);
+		background: repeating-linear-gradient(135deg, var(--rose-jewel) 0 4px, var(--rose-wash) 4px 8px);
 	}
 	@media (prefers-reduced-motion: reduce) {
 		.fill {
@@ -112,7 +112,7 @@
 		}
 		.holding .part.current .fill {
 			animation: none;
-			background: repeating-linear-gradient(135deg, var(--lavender-jewel) 0 4px, var(--lavender-wash) 4px 8px);
+			background: repeating-linear-gradient(135deg, var(--rose-jewel) 0 4px, var(--rose-wash) 4px 8px);
 		}
 	}
 </style>
