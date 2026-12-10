@@ -22,8 +22,7 @@
 			dashed: '<strong>Dashed:</strong> a reader. OCR (optical character recognition) reads words, and OMR (optical music recognition) reads notes. Each can misread, so you check its work.',
 			arrow: '<strong>Arrow:</strong> goes into',
 			line: '<strong>Line:</strong> attached to',
-			download: '<strong>Dashed arrow:</strong> a download',
-			caption: 'Read from top to bottom.'
+			download: '<strong>Dashed arrow:</strong> a download'
 		},
 		fr: {
 			colours: '<strong>Sauge</strong> pour les mots, <strong>lavande</strong> pour la musique, <strong>rose</strong> pour votre voix',
@@ -34,8 +33,7 @@
 			dashed: '<strong>Pointillé :</strong> un lecteur. La ROC (reconnaissance optique de caractères) lit les mots, et la ROM (reconnaissance optique de la musique) lit les notes. Chacun peut se tromper, alors vous vérifiez son travail.',
 			arrow: '<strong>Flèche :</strong> va vers',
 			line: '<strong>Trait :</strong> rattaché à',
-			download: '<strong>Flèche pointillée :</strong> un téléchargement',
-			caption: 'Lisez de haut en bas.'
+			download: '<strong>Flèche pointillée :</strong> un téléchargement'
 		}
 	} as const;
 	const L = $derived(LEGEND[language === 'fr' ? 'fr' : 'en']);
@@ -54,7 +52,6 @@
 
 <figure class="hiw-figure">
 	{@html language === 'fr' ? fr : en}
-	<figcaption>{L.caption}</figcaption>
 </figure>
 
 <ul class="hiw-key">
@@ -82,11 +79,6 @@
 		display: block;
 		width: 100%;
 		height: auto;
-	}
-	.hiw-figure figcaption {
-		margin-top: 0.5rem;
-		font-size: 0.85rem;
-		color: var(--ink-secondary, #4a4540);
 	}
 	.hiw-key {
 		list-style: none;
