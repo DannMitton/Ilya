@@ -488,9 +488,10 @@ export function planPrintedSlurs(
        its first lift and stops `SLUR_STEM_END_SP` short of the stem's tip (the end-point rule's stem move, kept). An
        end already above its beam, or on a head whose stem points away, lifts into the air above it. */
     const ends = [from, to].map((k, n) => {
+      const free = n === 0 ? freeA : freeB;
+      if (free) return { free, stemSide: false, bound: Infinity, stemX: NaN, moved: false }; // a free end stands at the content edge and reads no pitch: the note beside it may be a rest
       const ev = placed[k].ev;
       const y = yFor(ev.pitch!);
-      const free = n === 0 ? freeA : freeB;
       const atBeam = !free && beamEnd(k) !== null;
       const stemSide = !free && !atBeam && !stemless(ev) && stemUpFor(ev, y) === (dir === 'above');
       const tip = beamStemById.get(ev.id)?.tipY ?? y + s * stemLen;
