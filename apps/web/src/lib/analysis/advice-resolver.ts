@@ -19,8 +19,8 @@
  *
  * The general modification engine (§A.162, score-parser `modificationTarget`)
  * now supersedes the v1 hardcoded `[i]→[ɪ]` case without waste: each case names
- * a source vowel and its SOURCED target, and the resolver reads the engine's
- * computed target from the singer's own measured matrix. The SOURCED target
+ * a source vowel and its SOURCED target, and the resolver uses the SOURCED
+ * target (it no longer calls the engine; lane 133, row 58). The SOURCED target
  * governs what the singer is told (Dann, 2026-07-21): over the curated measured
  * matrix the computed target equals the sourced one, and if a future Jones-full
  * search ever diverges (e.g. computing `[o]→[ɔ]` where Grayson prescribes
@@ -47,7 +47,6 @@
  */
 
 import {
-	modificationTarget,
 	type AnalyzedEvent,
 	type AnalyzedScore
 } from '@ilya/score-parser';
@@ -350,9 +349,9 @@ const ADVICE_CASES: readonly AdviceCase[] = [
  *
  * The general modification engine computes the acoustic target from the singer's
  * own measured matrix (§A.162, `modificationTarget`); the SOURCED target governs
- * what ships (Dann, 2026-07-21). The engine is read and confirmed here, and the
- * sourced target is what fills the copy: over the curated measured matrix they
- * coincide, and a divergent or uncomputable target never overrides the source.
+ * what ships (Dann, 2026-07-21). The engine is NOT called here (lane 133, row 58):
+ * the call's result was checked against the sourced vowel and both arms of that
+ * check gave the sourced vowel, so the computed target never reached the copy.
  */
 export function resolveAdvice(analyzed: AnalyzedScore): AnalyzedScore {
 	const events: Record<string, AnalyzedEvent> = {};
@@ -366,14 +365,9 @@ export function resolveAdvice(analyzed: AnalyzedScore): AnalyzedScore {
 			events[id] = ev;
 			continue;
 		}
-		// The SOURCED target governs (§A.176); the engine's computed target is read
-		// and confirmed for a named-target case but never overrides the source. An
-		// ARTICULATORY case (no `sourcedTarget`) names no vowel to lean toward (H2).
-		let target: string | undefined;
-		if (hit.sourcedTarget !== undefined) {
-			const computed = modificationTarget(ev.vowel, analyzed.calibrationSnapshot);
-			target = computed?.vowel === hit.sourcedTarget ? computed.vowel : hit.sourcedTarget;
-		}
+		// The SOURCED target governs (§A.176). An ARTICULATORY case (no `sourcedTarget`)
+		// names no vowel to lean toward (H2).
+		const target = hit.sourcedTarget;
 		events[id] = {
 			...ev,
 			vowelModification: {
