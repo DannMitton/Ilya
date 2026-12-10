@@ -97,7 +97,9 @@ search, page layout, and `staff-renderer.ts`, which engraves a staff as SVG.
   settles it on Enter or on leaving it, and `SavedNote.svelte` says "Saved".
 - `src/lib/library/` stores songs on the device (IndexedDB) and reads and
   writes `.ilya` binder files. `document.svelte.ts` is the seam between the
-  page and storage.
+  page and storage. A binder of songs alone is schema 1; Export everything
+  writes schema 2, which adds the voices, the personal glossary, and the IPA
+  preferences (`backup.ts`, Ilya 2027).
 - `src/lib/score/` is the score itself. Inside it:
   - `ingestion/` detects a score's format and routes it to a parser, and
     `reconciliation/` holds the textual-witness work.

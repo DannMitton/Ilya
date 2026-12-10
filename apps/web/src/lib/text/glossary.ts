@@ -3,9 +3,11 @@
  *
  * Brief: `docs/sessions/brief-code-gloss-language-and-reuse_r3_2026-11-03.md`.
  * What a singer typed for a word in one song, kept for the same word in her
- * other songs. It lives in this browser's `localStorage` and nowhere else:
- * never in a song record, never in a binder, never on the network (brief,
- * amendment 10). DESK DEFAULT: one glossary per device, not per named voice.
+ * other songs. It lives in this browser's `localStorage`: never in a song
+ * record and never on the network (brief, amendment 10). Since Ilya 2027 it
+ * also travels in Export everything (`library/backup.ts`, approved by Dann
+ * 2026-12-10, the question the brief recorded for him), so a singer moving
+ * devices keeps it. DESK DEFAULT: one glossary per device, not per named voice.
  *
  * KEYED by (lemma, language), with the word form (`glossAnchorForm`) standing
  * in where the dictionary found no lemma. A lemma-keyed entry therefore reads

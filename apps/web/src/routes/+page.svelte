@@ -74,6 +74,9 @@
 		type CollisionAnswer,
 	} from '$lib/library/exchange';
 	import { newId, writeActiveSongId } from '$lib/library';
+	// Ilya 2027: Export everything carries the voices, glossary, and IPA preferences too; the rules are in `backup.ts`.
+	import { collectSettings, restoreSettings, voiceNoticeKey, NOTATION_PREFS_KEY, STRESS_DIACRITICS_KEY, type VoiceCollision } from '$lib/library/backup';
+	import { newVoiceId } from '$lib/voice/profileStore'; import { deviceStorage } from '$lib/text/glossary';
 	// N.67 step 4b, the library door. Every decision it makes is in this plain
 	// TypeScript module, where vitest can reach it; what is left below is wiring.
 	import {
@@ -1543,6 +1546,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	const lyricsSpotInverts = $derived(spotInversions(lyricsMarks.spot, notationPrefs.reconstitution));
 	// Display preferences
 	let showStressDiacritics = $state(false);
+	let voiceEpoch = $state(0); // Ilya 2027: bumped when an import changes the stored voices, which remounts the voice panel
 	// The open-syllabification choice is `doc.openSyllabification`, N.67 step
 	// 0. Its localStorage key is unchanged, and stays the default for new
 	// songs when step 4 makes songs plural (design §2.2).
@@ -2200,15 +2204,26 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	function handleNotationChange(prefs: NotationPreferences) {
 		notationPrefs = prefs;
 		try {
-			localStorage.setItem('ilya:notationPrefs', JSON.stringify(prefs));
+			localStorage.setItem(NOTATION_PREFS_KEY, JSON.stringify(prefs));
 		} catch {
 			// localStorage unavailable (private browsing)
+		}
+	}
+	/** The IPA preferences as this device stores them: read at boot, and again after an import brings them in. */
+	function restoreIpaPrefs() {
+		try {
+			const savedPrefs = localStorage.getItem(NOTATION_PREFS_KEY);
+			if (savedPrefs) notationPrefs = { ...notationPrefs, ...JSON.parse(savedPrefs) };
+			const savedDiacritics = localStorage.getItem(STRESS_DIACRITICS_KEY);
+			if (savedDiacritics) showStressDiacritics = JSON.parse(savedDiacritics);
+		} catch {
+			// localStorage unavailable, or a value it holds is not JSON: the defaults stand
 		}
 	}
 	function handleStressDiacriticsChange(value: boolean) {
 		showStressDiacritics = value;
 		try {
-			localStorage.setItem('ilya:showStressDiacritics', JSON.stringify(value));
+			localStorage.setItem(STRESS_DIACRITICS_KEY, JSON.stringify(value));
 		} catch {
 			// localStorage unavailable
 		}
@@ -2949,7 +2964,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * naming, and the open song coming from the document rather than the vault,
 	 * is `exchange.ts`, where a gate can reach it.
 	 */
-	async function writeBinder(ids: string[]): Promise<void> {
+	async function writeBinder(ids: string[], withSettings = false): Promise<void> {
 		binderError = null;
 		binderNotice = null;
 		const result = await exportBinder({
@@ -2969,6 +2984,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			exportedAt: new Date().toISOString(),
 			today: todayInWords(),
 			untitled: t('songs.untitled', language),
+			settings: withSettings ? collectSettings(deviceStorage()) : undefined,
 		});
 		if (!result.ok) {
 			binderError = t('binder.err.damaged', language);
@@ -2984,7 +3000,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 
 	const handleExport = (songId: string = doc.id): Promise<void> => writeBinder([songId]);
 	/** Every song the list holds, in the order it draws them. */
-	const handleExportAll = (): Promise<void> => writeBinder(songRows.map((row) => row.id));
+	const handleExportAll = (): Promise<void> => writeBinder(songRows.map((row) => row.id), true);
 
 	/**
 	 * Raise design §5's three answers for one colliding song, and wait.
@@ -3014,23 +3030,29 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	function askCollision(collision: Collision): Promise<CollisionAnswer> {
+		// N.67 step 6, walk finding W1. The title names the song being asked
+		// about, so two collisions in a row are two questions rather than one
+		// stubborn dialog. The name comes from `exchange.ts`, which knows the
+		// placeholder rule for a song that was never named.
+		const name = collisionName(collision, t('songs.untitled', language));
+		return askThree('collide', name, collision.mine.updatedAt, collision.incoming.record.updatedAt);
+	}
+	/** Ilya 2027: the same three answers for a voice; its own keys, because French agrees with « voix ». */
+	const askVoiceCollision = (c: VoiceCollision): Promise<CollisionAnswer> =>
+		askThree('collide.voice', c.mine.name, c.mine.updatedAt, c.incoming.updatedAt);
+	function askThree(prefix: string, name: string, mineAt: string, theirsAt: string): Promise<CollisionAnswer> {
 		// ISO, YYYY-MM-DD: it reads the same in both languages and cannot be
 		// misread as a different day (`placeholderName` sets the precedent).
-		const mine = collision.mine.updatedAt.slice(0, 10);
-		const theirs = collision.incoming.record.updatedAt.slice(0, 10);
+		const k = (key: string) => t(key === 'both' ? 'collide.both' : `${prefix}.${key}`, language);
 		return new Promise((resolve) => {
 			collisionResolve = resolve;
 			void askToReplace(
-				// N.67 step 6, walk finding W1. The title names the song being asked
-				// about, so two collisions in a row are two questions rather than one
-				// stubborn dialog. The name comes from `exchange.ts`, which knows the
-				// placeholder rule for a song that was never named.
-				t('collide.title', language).replace('%s', collisionName(collision, t('songs.untitled', language))),
-				t('collide.body', language).replace('%s', mine).replace('%s', theirs),
+				t(`${prefix}.title`, language).replace('%s', name),
+				t(`${prefix}.body`, language).replace('%s', mineAt.slice(0, 10)).replace('%s', theirsAt.slice(0, 10)),
 				[
-					{ label: t('collide.take', language), destructive: true, run: () => settleCollision('take') },
-					{ label: t('collide.both', language), run: () => settleCollision('both') },
-					{ label: t('collide.mine', language), run: () => settleCollision('mine') },
+					{ label: k('take'), destructive: true, run: () => settleCollision('take') },
+					{ label: k('both'), run: () => settleCollision('both') },
+					{ label: k('mine'), run: () => settleCollision('mine') },
 				],
 			).then(() => {
 				// A dialog that never opened must not hang the import forever.
@@ -3076,9 +3098,14 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			newId,
 			openId: doc.id,
 		});
-		if (outcome.failed) binderError = t('songs.err.write', language);
-		const notice = importNoticeKey(outcome);
-		if (notice) binderNotice = t(notice.key, language).replace('%s', String(notice.count));
+		// Ilya 2027: then the voices, glossary, and IPA preferences, by `backup.ts`'s rules (it adds and never quietly overwrites).
+		const kept = await restoreSettings({ settings: read.settings, storage: deviceStorage(), ask: askVoiceCollision, newId: newVoiceId });
+		if (outcome.failed || kept.failed) binderError = t('songs.err.write', language);
+		const said = [importNoticeKey(outcome), voiceNoticeKey(kept)].flatMap((n) => (n ? [t(n.key, language).replace('%s', String(n.count))] : []));
+		binderNotice = said.length > 0 ? said.join(' ') : binderError ? null : t('binder.importedPlain', language);
+		if (kept.glossaryAdded > 0) glossary.reload();
+		if (kept.voicesChanged) voiceEpoch += 1; // the voice panel reads its store once, so it is remounted on the new one
+		if (kept.ipaApplied) restoreIpaPrefs();
 		// THE ONLY CASE THAT RELOADS. The live document was replaced underneath,
 		// and the document's own guarantee is that it is constructed FROM a
 		// record already read, so a reload is the honest way to get that for a
@@ -3641,15 +3668,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			if (savedLang === 'en' || savedLang === 'fr') {
 				language = savedLang;
 			}
-			const savedPrefs = localStorage.getItem('ilya:notationPrefs');
-			if (savedPrefs) {
-				const parsed = JSON.parse(savedPrefs);
-				notationPrefs = { ...notationPrefs, ...parsed };
-			}
-			const savedDiacritics = localStorage.getItem('ilya:showStressDiacritics');
-			if (savedDiacritics) {
-				showStressDiacritics = JSON.parse(savedDiacritics);
-			}
+			restoreIpaPrefs();
 			/* `ilya:drawerCollapsed` IS NOT READ ANY MORE, N.108 increment 1a,
 			   and it is not cleared either. Dann retired the collapsed state,
 			   so the key has nothing left to say; deleting a singer's stored
@@ -3924,7 +3943,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     with the wizard's collapse. The takeover is the ritual's own
 					     surface, so a score rendering on the page behind it has
 					     nothing to ask of it. -->
-					<CalibrationWizard
+					{#key voiceEpoch}<CalibrationWizard
 						{language}
 						takeoverVisible={calibrating}
 						openRequest={calibrationRequest}
@@ -3950,7 +3969,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 							handleTabChange('learn');
 							handleHeadingNavigate('learn-u3-note-o');
 						}}
-					/>
+					/>{/key}
 					</div>
 				{/if}
 			{/snippet}
@@ -3963,6 +3982,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					onexport={() => void handleExport()}
 					onimport={() => importInputEl?.click()}
 					onexportall={() => void handleExportAll()}
+					holdsMore={voiceName !== undefined || glossary.size > 0}
 					{songLibrary}
 					{sections}
 				/>

@@ -57,6 +57,12 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 		onimport: () => void;
 		onexportall: () => void;
 		/**
+		 * Ilya 2027: the device holds a voice or glossary words, which Export
+		 * everything carries and Export this song does not, so the two buttons
+		 * no longer say the same thing above one song.
+		 */
+		holdsMore?: boolean;
+		/**
 		 * N.67 step 4b, the library door. Passed WHOLE rather than as seven
 		 * separate props, so `+page.svelte` gains one line of wiring instead of
 		 * seven and this panel's prop list stays readable.
@@ -89,6 +95,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 		onexport,
 		onimport,
 		onexportall,
+		holdsMore = false,
 		songLibrary,
 		sections,
 	}: Props = $props();
@@ -167,7 +174,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 		     the three strings and the ghost pill are untouched, and `Export all
 		     songs` keeps the `songs.length > 1` guard it has always had, now in
 		     the first cell rather than the third. -->
-		{#if songLibrary.songs.length > 1}
+		{#if songLibrary.songs.length > 1 || holdsMore}
 			<button class="action-btn btn-ghost" onclick={onexportall}>{t('binder.exportAll', language)}</button>
 		{/if}
 		<button class="action-btn btn-ghost" onclick={onexport}>{t('binder.export', language)}</button>
