@@ -49,21 +49,6 @@ export function noteReading(hz: number, language: 'en' | 'fr' = 'en'): NoteReadi
 	return { hz, hzText: String(Math.round(hz)), note, cents, centsText, text: `${note} ${centsText}` };
 }
 
-/** The rows for the stored profile: every sung vowel, in Grayson's inventory order. A reading with no fR2 has no `fR2`. */
-export function readingRows(profile: Partial<Record<Vowel, CalibratedFormant>>, language: 'en' | 'fr' = 'en'): ReadingRow[] {
-	const rows: ReadingRow[] = [];
-	for (const vowel of VOWELS) {
-		const f = profile[vowel];
-		if (!isSung(f)) continue;
-		rows.push({
-			vowel,
-			fR1: noteReading(f.f1, language),
-			...(typeof f.f2 === 'number' && f.f2 > 0 ? { fR2: noteReading(f.f2, language) } : {})
-		});
-	}
-	return rows;
-}
-
 /** One line of the capture screen's readings list: a sung vowel's stored reading, or the placeholder the chart draws for one not yet sung. */
 export interface ListRow {
 	vowel: Vowel;

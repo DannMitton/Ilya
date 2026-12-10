@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { CalibratedFormant, Vowel } from '../engine/types';
-import { noteReading, readingListRows, summaryRows, readingRows, signedCents } from './readings';
+import { noteReading, readingListRows, summaryRows, signedCents } from './readings';
 import { computeZones } from './zones';
 import { VOWELS } from '../engine/types';
 import { TIER1 } from '../voiceTypes';
@@ -41,26 +41,6 @@ describe('a frequency as note and cents', () => {
 	});
 	it('never prints −0', () => {
 		for (const hz of [440, 440.01, 439.99, 261.63, 261.62, 261.64]) expect(noteReading(hz).centsText).not.toBe('−0');
-	});
-});
-
-describe('the rows', () => {
-	it('lists only sung vowels, in Grayson’s order, and leaves out an estimate', () => {
-		const profile: Partial<Record<Vowel, CalibratedFormant>> = {
-			u: f(346, 804),
-			i: f(296, 1705),
-			ɨ: f(404, 1100, { reading: 'estimated' }),
-			ɛ: f(577, 1311, { reading: 'provisional', confidence: 'low' })
-		};
-		expect(readingRows(profile).map((r) => r.vowel)).toEqual(['i', 'ɛ', 'u']);
-	});
-	it('gives a reading with no fR2 no fR2 cell', () => {
-		const [r] = readingRows({ e: f(381) });
-		expect(r.fR1.hzText).toBe('381');
-		expect(r.fR2).toBeUndefined();
-	});
-	it('is empty for an empty profile', () => {
-		expect(readingRows({})).toEqual([]);
 	});
 });
 
@@ -129,10 +109,6 @@ describe('the capture screen’s readings list, as rows (readings brief, Step 1)
 				expect(r.fR2!.hz).toBeGreaterThan(0);
 			}
 		}
-	});
-
-	it('leaves the sheet’s rows as they were: sung vowels only', () => {
-		expect(readingRows(PROFILE).map((r) => r.vowel)).toEqual(['i', 'e', 'u', 'ɑ'].sort((a, b) => VOWELS.indexOf(a as Vowel) - VOWELS.indexOf(b as Vowel)));
 	});
 
 	it('has no row for a vowel with neither a sung reading nor a placeholder: nothing is invented', () => {

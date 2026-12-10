@@ -5,11 +5,6 @@
  */
 import { mixView, type View } from './geometry';
 
-/** The zoom in runs under the first sung beat (1 s, `count-in.ts` `SING_BEAT_MS`). */
-export const ZOOM_IN_MS = 1000;
-/** The move back out when a take ends without a reading (a cancel or an error): quicker than the landing's. */
-export const ZOOM_OUT_QUICK_MS = 400;
-
 export interface Scheduler {
 	now(): number;
 	request(fn: () => void): number;
