@@ -59,25 +59,29 @@
 </figure>
 
 <div class="hiw-key">
-	<ul class="colours">
-		<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={SG} /></svg><span>{L.text}</span></li>
-		<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={LV} /></svg><span>{L.music}</span></li>
-		<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={RS} /></svg><span>{L.voice}</span></li>
-	</ul>
-	<ul>
-		<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={SG} /></svg><span>{@html L.solid}</span></li>
-		<li><svg viewBox="0 0 28 28" aria-hidden="true" style="overflow:visible"><path d={full} transform="translate(0 3)" fill="#3A2F25" opacity=".3" /><path d={full} fill={LV} /></svg><span>{@html L.raised}</span></li>
-		<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill="#DBC8CC" /></svg><span>{@html L.pale}</span></li>
-	</ul>
-	<ul>
-		<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#ECF0EA" stroke={SG} stroke-width="2.2" /></svg><span>{@html L.outline}</span></li>
-		<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#F1EDF5" stroke={LV} stroke-width="2.2" stroke-dasharray="4 3" /></svg><span>{@html L.dashed}</span></li>
-	</ul>
-	<ul>
-		<li><svg class="wide-mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M3 14 H31" stroke={INK3} stroke-width="2" /><path d="M29 9 L37 14 L29 19 Z" fill={INK3} /></svg><span>{@html L.arrow}</span></li>
-		<li><svg class="wide-mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M3 14 H37" stroke={INK3} stroke-width="2" /></svg><span>{@html L.line}</span></li>
-		<li><svg class="wide-mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M3 14 H31" stroke={INK3} stroke-width="2" stroke-dasharray="4 4" /><path d="M29 9 L37 14 L29 19 Z" fill={INK3} /></svg><span>{@html L.download}</span></li>
-	</ul>
+	<div class="hiw-col">
+		<ul class="colours">
+			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={SG} /></svg><span>{L.text}</span></li>
+			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={LV} /></svg><span>{L.music}</span></li>
+			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={RS} /></svg><span>{L.voice}</span></li>
+		</ul>
+		<ul>
+			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={SG} /></svg><span>{@html L.solid}</span></li>
+			<li><svg viewBox="0 0 28 28" aria-hidden="true" style="overflow:visible"><path d={full} transform="translate(0 3)" fill="#3A2F25" opacity=".3" /><path d={full} fill={LV} /></svg><span>{@html L.raised}</span></li>
+			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill="#DBC8CC" /></svg><span>{@html L.pale}</span></li>
+		</ul>
+	</div>
+	<div class="hiw-col">
+		<ul>
+			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#ECF0EA" stroke={SG} stroke-width="2.2" /></svg><span>{@html L.outline}</span></li>
+			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#F1EDF5" stroke={LV} stroke-width="2.2" stroke-dasharray="4 3" /></svg><span>{@html L.dashed}</span></li>
+		</ul>
+		<ul>
+			<li><svg class="wide-mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M3 14 H31" stroke={INK3} stroke-width="2" /><path d="M29 9 L37 14 L29 19 Z" fill={INK3} /></svg><span>{@html L.arrow}</span></li>
+			<li><svg class="wide-mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M3 14 H37" stroke={INK3} stroke-width="2" /></svg><span>{@html L.line}</span></li>
+			<li><svg class="wide-mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M3 14 H31" stroke={INK3} stroke-width="2" stroke-dasharray="4 4" /><path d="M29 9 L37 14 L29 19 Z" fill={INK3} /></svg><span>{@html L.download}</span></li>
+		</ul>
+	</div>
 </div>
 
 <style>
@@ -90,6 +94,9 @@
 		height: auto;
 	}
 	.hiw-key {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+		column-gap: 2rem;
 		margin: 0 0 2rem;
 		font-size: 0.85rem;
 		line-height: 1.4;
