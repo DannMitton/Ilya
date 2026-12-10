@@ -53,10 +53,12 @@
 </figure>
 
 <div class="hiw-key">
-	<ul class="trio">
+	<ul>
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={SG} /></svg><span>{L.text}</span></li>
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={LV} /></svg><span>{L.music}</span></li>
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={RS} /></svg><span>{L.voice}</span></li>
+	</ul>
+	<ul>
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={SG} /></svg><span>{@html L.solid}</span></li>
 			<li><svg viewBox="0 0 28 28" aria-hidden="true" style="overflow:visible"><path d={full} transform="translate(0 3)" fill="#3A2F25" opacity=".3" /><path d={full} fill={LV} /></svg><span>{@html L.raised}</span></li>
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill="#DBC8CC" /></svg><span>{@html L.pale}</span></li>
@@ -76,7 +78,12 @@
 		width: 100%;
 		height: auto;
 	}
+	/* Three columns: colours, fills, outlines. The last takes the most room for the reader line. */
 	.hiw-key {
+		display: grid;
+		grid-template-columns: max-content minmax(10rem, 14rem) minmax(12rem, 1fr);
+		column-gap: 1.75rem;
+		align-items: start;
 		margin: 0 0 2rem;
 		font-size: 0.85rem;
 		line-height: 1.4;
@@ -89,10 +96,10 @@
 		grid-template-columns: 1fr;
 		gap: 0.45rem;
 	}
-	/* Colours on the first row and fills on the second, each fill under its own colour. */
-	.hiw-key ul.trio {
-		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
-		gap: 0.6rem 1.25rem;
+	@media (max-width: 40rem) {
+		.hiw-key {
+			grid-template-columns: 1fr;
+		}
 	}
 	.hiw-key li {
 		display: flex;
