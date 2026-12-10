@@ -6,7 +6,7 @@
  * row 56's report, not here.
  */
 import { describe, expect, it } from 'vitest';
-import { distance, featuresOf, holesOf, readDigit, unpack, upright, type MarkMask, type PackedTemplate } from './tuplet-digits';
+import { distance, featuresOf, loopsOf, readDigit, unpack, upright, type MarkMask, type PackedTemplate } from './tuplet-digits';
 import packed from './tuplet-digit-templates.json';
 
 /** Bravura's tuplet 5 (SMuFL U+E885), rendered by freetype at a staff space of 28 pixels, cut to its ink. */
@@ -203,8 +203,8 @@ const TEMPLATES = unpack(packed as PackedTemplate[]);
 
 describe('the digit reader', () => {
 	it('counts the loops a digit closes', () => {
-		expect(holesOf(maskOf(BRAVURA_5))).toBe(0);
-		expect(holesOf(maskOf(['#####', '#...#', '#####']))).toBe(1);
+		expect(loopsOf(maskOf(BRAVURA_5)).count).toBe(0);
+		expect(loopsOf(maskOf(['#####', '#...#', '#####'])).count).toBe(1);
 	});
 
 	it('takes the slant out of a mark', () => {

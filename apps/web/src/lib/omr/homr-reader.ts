@@ -467,11 +467,6 @@ const reader = makeReader({
 			: undefined,
 });
 
-/** True once a recognizer has been made in this session. */
-export function omrStarted(): boolean {
-	return reader.started();
-}
-
 /**
  * Reads the pages in order, one at a time, with OCR off, because the notes
  * need none. A page homr finds no music on (`not_music`) is left out, so a
