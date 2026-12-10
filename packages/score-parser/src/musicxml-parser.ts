@@ -77,7 +77,7 @@ import type {
 	WorkMetadata,
 } from './types';
 import { adoptPickupMeter } from './pickup';
-import { pairSlurs, readNoteNotations, readPrintedAccidental, unmarkUnprintedPart } from './notations';
+import { isUnprinted, pairSlurs, readNoteNotations, readPrintedAccidental, unmarkUnprintedPart, unprintedNotesWarning } from './notations';
 import { markDoubleBars } from './barline-style';
 import { extendHoldsLine, extenderNotes } from './extender-span';
 import { graceField, keepGrace, type RawGrace } from './grace';
@@ -347,15 +347,15 @@ export class MusicXmlScoreParser implements ScoreParser {
 		//    logic): the distinct verse numbers, in the order they appear.
 		const seenVersesInOrder: number[] = [];
 		for (const note of descendants(vocalPart, 'note')) {
+			if (isUnprinted(note)) continue; // a note the file does not print sings no verse
 			const lyrics = directChildren(note, 'lyric');
 			for (const ly of lyrics) {
 				const n = intAttr(ly, 'number') ?? 1;
 				if (!seenVersesInOrder.includes(n)) seenVersesInOrder.push(n);
 			}
 		}
-		// Canonical verse numbering: MusicXML's `number` attribute is already
-		// 1..N by convention, so we use it directly, remapping to 1-based
-		// appearance order only if the numbers are non-sequential.
+		// Canonical verse numbering: MusicXML's `number` attribute is already 1..N by convention,
+		// so we use it directly, remapping to 1-based appearance order only if the numbers are non-sequential.
 		const orderedVerses = [...seenVersesInOrder].sort((a, b) => a - b);
 		const verseToCanonical = new Map<number, number>();
 		orderedVerses.forEach((v, i) => verseToCanonical.set(v, i + 1));
@@ -364,6 +364,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 		//     BEFORE any event is built, so an id can never be honoured on one
 		//     event and refused on its twin.
 		const supplied = resolveSuppliedIds(vocalPart);
+		warnings.push(...unprintedNotesWarning(descendants(vocalPart, 'note')));
 		if (supplied.refusal) {
 			warnings.push({
 				code: 'duplicate-note-ids',
@@ -704,11 +705,10 @@ export class MusicXmlScoreParser implements ScoreParser {
 	): Fraction {
 		// N.187: a grace note takes no time, so it is kept in its own list (`grace.ts`) and the cursor stays.
 		if (firstChild(note, 'grace')) {
-			keepGrace(note, measureIndex, ctx);
+			if (!isUnprinted(note)) keepGrace(note, measureIndex, ctx); // a hidden or cue grace note is dropped, slur ends and all
 			return cursor;
 		}
-		// A chord tone shares the previous note's position; keep the first,
-		// warn, do not advance.
+		// A chord tone shares the previous note's position; keep the first, warn, do not advance.
 		const isChord = !!firstChild(note, 'chord');
 		if (isChord) {
 			ctx.warnings.push({ code: 'unrecognised-element', message: 'Chord tone in the vocal line ignored (monophonic line expected).', location: { measureIndex } });
@@ -722,9 +722,9 @@ export class MusicXmlScoreParser implements ScoreParser {
 			return cursor;
 		}
 		const soundingFraction = frac(durDivs, divisions * 4);
+		if (isUnprinted(note)) return addFrac(cursor, soundingFraction); // lane 125 step 1: hidden or cue, it takes its time and adds no event
 		const position = frac(cursor.numerator, cursor.denominator);
-		// N.97b: a supplied `<note id>` wins; the cursor id is the fallback, and
-		// is what every source that carries no ids has always produced.
+		// N.97b: a supplied `<note id>` wins; the cursor id is the fallback, as every source without ids has always produced.
 		const cursorId = `m${measureIndex}-${position.numerator}-${position.denominator}`;
 		const suppliedId = ctx.honourSuppliedIds ? note.getAttribute('id') : null;
 		const eventId = suppliedId !== null && suppliedId.length > 0 ? suppliedId : cursorId;
@@ -935,7 +935,7 @@ const CURSOR_ID_SHAPE = /^m\d+-\d+-\d+$/;
 function resolveSuppliedIds(vocalPart: XmlEl): { honour: boolean; refusal?: string } {
 	const seen = new Set<string>();
 	for (const note of descendants(vocalPart, 'note')) {
-		if (firstChild(note, 'grace') || firstChild(note, 'chord')) continue;
+		if (firstChild(note, 'grace') || firstChild(note, 'chord') || isUnprinted(note)) continue;
 		const id = note.getAttribute('id');
 		if (id === null || id.length === 0) continue;
 		if (seen.has(id)) {
