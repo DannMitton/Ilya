@@ -18,7 +18,7 @@
  * N.27's prohibition, kept by construction: every failure comes back as a field
  * on the result, and every caller has something to say about it.
  */
-import { autoName, binderFileName, buildBinder, type BinderFailure, type BinderSong } from './binder';
+import { autoName, binderFileName, buildBinder, type BinderFailure, type BinderSettings, type BinderSong } from './binder';
 import { placeholderName, uniqueName } from './songs';
 import type { SongSummary, SourceBytes } from './driver';
 import type { LoadResult, SongRecord } from './types';
@@ -57,6 +57,12 @@ export interface ExportDeps {
 	today: string;
 	/** The word for a song that has never been named, in the singer's language. */
 	untitled: string;
+	/**
+	 * Schema 2: the voices, glossary, and IPA preferences (`backup.ts`'s
+	 * `collectSettings`). Export everything passes them; exporting one song does
+	 * not, so that binder stays schema 1 and opens in any Ilya.
+	 */
+	settings?: BinderSettings;
 }
 
 export type ExportResult =
@@ -116,16 +122,20 @@ export async function exportBinder(deps: ExportDeps): Promise<ExportResult> {
 				loaded.raw !== undefined ? { record, source, name, raw: loaded.raw } : { record, source, name },
 			);
 		}
-		if (songs.length === 0) return { ok: false };
+		const carriesSettings = deps.settings !== undefined && Object.values(deps.settings).some((v) => v !== undefined);
+		if (songs.length === 0 && !carriesSettings) return { ok: false };
 
 		const bytes = await buildBinder({
 			songs,
 			appVersion: deps.appVersion,
 			...(deps.build !== undefined ? { build: deps.build } : {}),
 			exportedAt: deps.exportedAt,
+			...(carriesSettings ? { settings: deps.settings } : {}),
 		});
+		// A binder that carries settings is a backup of the library, not of one
+		// song, so it wears the library's name even when the library is one song.
 		const fileName =
-			songs.length === 1
+			songs.length === 1 && !carriesSettings
 				? binderFileName(songs[0].name, deps.today)
 				: binderFileName(libraryBinderName(deps.today), deps.today);
 		return { ok: true, bytes, fileName, songs: songs.length };

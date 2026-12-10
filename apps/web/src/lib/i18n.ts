@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,448 keys.
+   This file holds 1,455 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -26,11 +26,11 @@
    aid.            2  lib/components/ReadingAid.svelte
    analysis.       7  lib/analysis/analyze-score-adapter.ts (the broad-analysis note), lib/components/Drawer/bandState.ts (ANALYSIS's closed line)
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
-   binder.        10  lib/library/exchange.ts, lib/components/Drawer/RootPanel.svelte
+   binder.        13  lib/library/exchange.ts, lib/library/backup.ts, lib/components/Drawer/RootPanel.svelte
    calib.        134  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
    capture.       56  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
    clitic.         3  no literal consumer found (lib/score/clitic-seat.ts does the seating)
-   collide.        5  routes/+page.svelte
+   collide.        9  routes/+page.svelte
    comment.       40  the note comments: lib/insights/singer-blocks.ts, lib/insights/comment-text.ts, lib/analysis/watchlist.ts
    console.        2  lib/components/Drawer/AnalysisStation.svelte
    correct.       51  lib/score/CorrectionSurface.svelte, lib/score/correction.ts, lib/score/correction-verbs.svelte.ts, lib/score/MarkCells.svelte
@@ -1720,7 +1720,10 @@ const strings: Record<string, Record<Language, string>> = {
 	// in prose a singer can read, which is Dann's ruling and a DIVERGENCE from
 	// §8's own line that "the UI copy says backup" (recorded in STATE.md).
 	'binder.export': { en: 'Export this song', fr: 'Exporter ce chant' },
-	'binder.import': { en: 'Import a song', fr: 'Importer un chant' },
+	// ILYA 2027, Fable's review 2026-12-10: the file Export everything writes
+	// comes back through this button, which claimed to take a song. RULED BY
+	// DANN 2026-12-10; it was 'Import a song' / 'Importer un chant'.
+	'binder.import': { en: 'Import a file', fr: 'Importer un fichier' },
 	// The third choice, added once export existed: before it, the warning below
 	// truthfully said Ilya could not keep the old song. It still cannot. The
 	// singer now can.
@@ -1752,7 +1755,11 @@ const strings: Record<string, Record<Language, string>> = {
 	// `placeholderName` already sets: it reads the same in both languages and
 	// cannot be misread as a different day. First %s is the singer's own copy,
 	// second is the file's.
-	'binder.exportAll': { en: 'Export all songs', fr: 'Exporter tous les chants' },
+	// ILYA 2027 (Dann's approval 2026-12-10): this export now carries the
+	// singer's voices, personal glossary, and IPA preferences beside every song
+	// (`library/backup.ts`), so "all songs" undersold it. RULED BY DANN
+	// 2026-12-10; it was 'Export all songs' / 'Exporter tous les chants'.
+	'binder.exportAll': { en: 'Export everything', fr: 'Tout exporter' },
 	// REVISED for N.67 step 6, walk finding W1, approved by Dann 2026-08-18. The
 	// dialog never named the song it was asking about, so two collisions in a
 	// row read as one stubborn dialog and, with equal dates, the singer could
@@ -1763,12 +1770,30 @@ const strings: Record<string, Record<Language, string>> = {
 	'collide.take': { en: 'Take the one in this file', fr: 'Prendre celui de ce fichier' },
 	'collide.both': { en: 'Keep both', fr: 'Conserver les deux' },
 	'collide.mine': { en: 'Keep mine', fr: 'Conserver le mien' },
+	// ILYA 2027: the same three answers for a VOICE that shares an id with one
+	// on this device and differs from it (`library/backup.ts`). Their own keys
+	// because French agrees with « voix », which is feminine: « celle »,
+	// « la mienne », where the song's dialog says « celui », « le mien ». English
+	// is the song dialog's, word for word. RULED BY DANN 2026-12-10.
+	'collide.voice.title': { en: 'You already have this voice: %s.', fr: 'Vous avez déjà cette voix\u00a0: %s.' },
+	'collide.voice.body': { en: 'The voice in this file has the same identity as one you already have. Yours was last changed %s. The one in this file was last changed %s. Ilya cannot undo taking the one in this file.', fr: 'La voix de ce fichier a la même identité qu’une voix que vous avez déjà. La vôtre a été modifiée pour la dernière fois le %s. Celle de ce fichier a été modifiée pour la dernière fois le %s. Ilya ne peut pas annuler le remplacement.' },
+	'collide.voice.take': { en: 'Take the one in this file', fr: 'Prendre celle de ce fichier' },
+	'collide.voice.mine': { en: 'Keep mine', fr: 'Conserver la mienne' },
 	// TWO KEYS RATHER THAN A PLURAL SYSTEM. `i18n.ts` has no plural mechanism
 	// and this step does not invent one. Picked on `n === 1`, which is correct
 	// in French and correct in English except at zero, and zero cannot occur:
 	// a binder with no songs is refused as `no-songs` before it gets here.
 	'binder.importedOne': { en: 'One song was added.', fr: 'Un chant a été ajouté.' },
 	'binder.importedMany': { en: '%s songs were added.', fr: '%s chants ont été ajoutés.' },
+	// ILYA 2027: the voices an import added, said after the songs' sentence,
+	// on the same two-key pattern. RULED BY DANN 2026-12-10.
+	'binder.importedVoiceOne': { en: 'One voice was added.', fr: 'Une voix a été ajoutée.' },
+	'binder.importedVoiceMany': { en: '%s voices were added.', fr: '%s voix ont été ajoutées.' },
+	// ILYA 2027, Fable's review 2026-12-10: said only when neither sentence
+	// above is and nothing failed, so an import that brought glossary words or
+	// IPA preferences, or replaced a voice, is not answered by silence. It names
+	// nothing new. RULED BY DANN 2026-12-10.
+	'binder.importedPlain': { en: 'This file was imported.', fr: 'Ce fichier a été importé.' },
 	// The count of placements whose note the new score does not contain. They
 	// are KEPT; this only says how many no longer have a note to sit on. %s is
 	// the number. Twins 'station.textChanged' in restraint: a count, not alarm.

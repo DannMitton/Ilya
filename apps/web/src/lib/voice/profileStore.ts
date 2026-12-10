@@ -73,6 +73,8 @@ export interface ReadinessRecord {
 // them, and renaming a stored key loses them (ARCHITECTURE.md, invariant 10).
 const KEY_V1 = 'shane.profile.v1';
 const KEY = 'shane.profiles.v2';
+/** The stored key, for `library/backup.ts`, which carries the store into an export and back. */
+export const PROFILES_KEY = KEY;
 
 export interface StoredVoice {
 	id: string;
@@ -223,7 +225,7 @@ function emptyStore(): ProfileStore {
 	return { version: 2, activeId: null, voices: [] };
 }
 
-function validVoice(v: unknown): v is StoredVoice {
+export function validVoice(v: unknown): v is StoredVoice {
 	if (!v || typeof v !== 'object') return false;
 	const o = v as StoredVoice;
 	return (

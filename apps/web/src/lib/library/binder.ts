@@ -26,7 +26,20 @@ import type { SourceBytes } from './driver';
 import type { SongRecord } from './types';
 
 export const BINDER_FORMAT = 'ilya-binder';
-export const BINDER_SCHEMA = 1;
+/**
+ * The newest schema this reader takes. Schema 2 (Ilya 2027, Dann's approval
+ * 2026-12-10) adds the optional `settings` section: the singer's voices, the
+ * personal glossary, and the IPA preferences.
+ *
+ * A BINDER THAT CARRIES NO SETTINGS IS STILL WRITTEN AS SCHEMA 1, byte for byte
+ * the shape it always was, so one exported song still opens in an Ilya from
+ * before schema 2. A binder that carries settings is written as schema 2, and
+ * an older Ilya refuses it with `binder.err.newer` rather than taking its songs
+ * and dropping the voices while appearing to succeed.
+ */
+export const BINDER_SCHEMA = 2;
+/** The schema a binder of songs alone is written as. */
+export const BINDER_SONGS_SCHEMA = 1;
 export const BINDER_EXTENSION = '.ilya';
 export const MANIFEST_NAME = 'manifest.json';
 
@@ -38,6 +51,29 @@ export interface BinderManifest {
 	build?: string;
 	exportedAt: string;
 	songs: { id: string; name: string; path: string }[];
+	/** Schema 2: the path of each settings member the binder carries. Absent in a binder of songs alone. */
+	settings?: Partial<Record<SettingsPart, string>>;
+}
+
+/**
+ * Schema 2's settings section, AS JSON VALUES AND NOTHING MORE.
+ *
+ * This file knows the format, not the acts (`exchange.ts`'s header): it writes
+ * each part as the JSON it is handed and reads it back the same way. What a
+ * part must look like, and what an import does with it, is `backup.ts`, which
+ * validates every part before a byte of it reaches storage.
+ */
+export type SettingsPart = 'voices' | 'glossary' | 'ipa';
+export type BinderSettings = Partial<Record<SettingsPart, unknown>>;
+const SETTINGS_PARTS: readonly SettingsPart[] = ['voices', 'glossary', 'ipa'];
+
+function settingsPath(part: SettingsPart): string {
+	return `settings/${part}.json`;
+}
+
+/** The parts actually present, in a fixed order, so an empty section writes nothing. */
+function presentParts(settings: BinderSettings | undefined): SettingsPart[] {
+	return settings ? SETTINGS_PARTS.filter((part) => settings[part] !== undefined) : [];
 }
 
 /* ── Naming (design §2.3 layer 3, landing here at last) ─────────── */
@@ -145,6 +181,8 @@ export interface BuildBinderInput {
 	appVersion: string;
 	build?: string;
 	exportedAt: string;
+	/** Schema 2. Absent, or with no part present, and the binder is written as schema 1. */
+	settings?: BinderSettings;
 }
 
 /**
@@ -156,10 +194,11 @@ export interface BuildBinderInput {
  * for byte the shape it always was.
  */
 export async function buildBinder(input: BuildBinderInput): Promise<Uint8Array> {
-	const { songs, appVersion, build, exportedAt } = input;
+	const { songs, appVersion, build, exportedAt, settings } = input;
+	const parts = presentParts(settings);
 	const manifest: BinderManifest = {
 		format: BINDER_FORMAT,
-		schema: BINDER_SCHEMA,
+		schema: parts.length > 0 ? BINDER_SCHEMA : BINDER_SONGS_SCHEMA,
 		appVersion,
 		...(build !== undefined ? { build } : {}),
 		exportedAt,
@@ -168,6 +207,7 @@ export async function buildBinder(input: BuildBinderInput): Promise<Uint8Array> 
 			name,
 			path: `songs/${record.id}/song.json`,
 		})),
+		...(parts.length > 0 ? { settings: Object.fromEntries(parts.map((part) => [part, settingsPath(part)])) } : {}),
 	};
 
 	const members: ZipMember[] = [
@@ -190,6 +230,9 @@ export async function buildBinder(input: BuildBinderInput): Promise<Uint8Array> 
 			});
 		}
 	}
+	for (const part of parts) {
+		members.push({ name: settingsPath(part), data: utf8(JSON.stringify(settings![part], null, 2)), method: 8 });
+	}
 	return buildZip(members);
 }
 
@@ -203,7 +246,7 @@ export type BinderFailure =
 	| 'malformed';
 
 export type BinderReadResult =
-	| { ok: true; manifest: BinderManifest; songs: BinderSong[] }
+	| { ok: true; manifest: BinderManifest; songs: BinderSong[]; settings?: BinderSettings }
 	| { ok: false; reason: BinderFailure; schema?: number };
 
 /**
@@ -217,8 +260,8 @@ export type BinderReadResult =
  * A NEWER SCHEMA IS REFUSED, NOT GUESSED AT. A future Ilya may add fields this
  * version would silently drop, and silently dropping a singer's work while
  * appearing to succeed is the worst thing this whole item exists to prevent.
- * Older schemas migrate forward; schema 1 is the first, so there is nothing yet
- * to migrate, and the branch is written rather than implied.
+ * Older schemas migrate forward: a schema 1 binder is a schema 2 binder with no
+ * settings section, so it needs no step of its own and reads as it always did.
  */
 export async function readBinder(bytes: Uint8Array, now: string): Promise<BinderReadResult> {
 	let entries;
@@ -239,7 +282,25 @@ export async function readBinder(bytes: Uint8Array, now: string): Promise<Binder
 	if (!manifest || manifest.format !== BINDER_FORMAT) return { ok: false, reason: 'not-a-binder' };
 	if (typeof manifest.schema !== 'number') return { ok: false, reason: 'malformed' };
 	if (manifest.schema > BINDER_SCHEMA) return { ok: false, reason: 'newer-schema', schema: manifest.schema };
-	if (!Array.isArray(manifest.songs) || manifest.songs.length === 0) return { ok: false, reason: 'no-songs' };
+	if (!Array.isArray(manifest.songs)) return { ok: false, reason: 'no-songs' };
+
+	// Schema 2's settings, read before the songs so that a binder of voices
+	// alone is not refused as empty. Schema 1 never carries them, and a schema 1
+	// manifest that names some is read as it always was, songs only.
+	let settings: BinderSettings | undefined;
+	const declared = manifest.schema >= 2 && manifest.settings && typeof manifest.settings === 'object' ? manifest.settings : {};
+	for (const part of SETTINGS_PARTS) {
+		const path = (declared as Record<string, unknown>)[part];
+		if (path === undefined) continue;
+		const listed = typeof path === 'string' ? entries.find((e) => e.name === path) : undefined;
+		if (!listed) return { ok: false, reason: 'malformed' };
+		try {
+			(settings ??= {})[part] = JSON.parse(new TextDecoder().decode(await readEntryData(bytes, listed)));
+		} catch {
+			return { ok: false, reason: 'malformed' };
+		}
+	}
+	if (manifest.songs.length === 0 && !settings) return { ok: false, reason: 'no-songs' };
 
 	const songs: BinderSong[] = [];
 	for (const entry of manifest.songs) {
@@ -302,5 +363,5 @@ export async function readBinder(bytes: Uint8Array, now: string): Promise<Binder
 				: { record: validated.record, source, name: entry.name ?? '' },
 		);
 	}
-	return { ok: true, manifest, songs };
+	return settings ? { ok: true, manifest, songs, settings } : { ok: true, manifest, songs };
 }

@@ -43,6 +43,16 @@ export class GlossaryStore implements GlossaryLookup {
 		return this.commit(next);
 	}
 
+	/** How many words the glossary holds; Export everything is offered above one song when it holds any. */
+	get size(): number {
+		return this.entries.size;
+	}
+
+	/** Read the device again, after an import has added words to it (`library/backup.ts`). */
+	reload(): void {
+		this.entries = readGlossary(this.storage);
+	}
+
 	offerDismissed(scope: string): boolean {
 		return this.dismissed.has(scope);
 	}
