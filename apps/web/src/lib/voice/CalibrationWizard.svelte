@@ -42,7 +42,6 @@
 	 */
 	import { onMount, untrack } from 'svelte';
 	import { spokenName } from '$lib/voice/vowel-names';
-	import FrSym from '$lib/voice/FrSym.svelte';
 	// N.199: the capture screen and the sheet on the summary, for every singer.
 	import { captureSessionFor } from '$lib/voice/chart/stub-switch';
 	import SummarySheet from '$lib/voice/chart/SummarySheet.svelte';
