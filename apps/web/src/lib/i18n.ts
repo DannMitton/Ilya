@@ -1511,7 +1511,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.characteristics.rangeLowLabel': { en: 'Lowest comfortable note', fr: 'Note la plus grave confortable' },
 	'calib.characteristics.rangeHighLabel': { en: 'Highest comfortable note', fr: 'Note la plus aiguë confortable' },
 	'calib.characteristics.rangeInvertedNote': { en: 'The lowest note is set above the highest.', fr: 'La note la plus grave est placée au-dessus de la plus aiguë.' },
-	'calib.characteristics.tessituraHeading': { en: 'Comfortable working zone', fr: 'Zone de travail confortable' },
+	'calib.characteristics.tessituraHeading': { en: 'Tessitura', fr: 'Tessiture' }, // lane 133, PENDING Dann: the GUIDE's term (was 'Comfortable working zone' / « Zone de travail confortable »)
 	'calib.characteristics.tessituraHint': { en: 'Where you live, not your edges.', fr: 'Dans votre zone de confort, et non aux extrémités de votre ambitus.' },
 	'calib.characteristics.tessituraLowLabel': { en: 'Working zone floor', fr: 'Plancher de la zone de travail' },
 	'calib.characteristics.tessituraHighLabel': { en: 'Working zone ceiling', fr: 'Plafond de la zone de travail' },
