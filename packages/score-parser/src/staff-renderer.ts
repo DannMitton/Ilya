@@ -50,7 +50,7 @@ import type { AnalyzedEvent, AnalyzedScore } from './analysis-types';
 import { smuflFontSizePx, type PreparedSmuflFont, type RequiredGlyphName } from './smufl-metadata';
 import { chooseClef, type RenderClef } from './clef-select';
 import { drawMarkings, type MarkingsResult } from './markings';
-import { isReadScan } from './printed-marks';
+import { escAttr, escText, isReadScan } from './printed-marks';
 import { bracketMarkup, bracketSpan, type BracketRec } from './tuplet-bracket';
 import { clipRun } from './tacet-run';
 import { drawDerivedSlurs, drawPrintedSlurs, drawTies, planPrintedSlurs, type ArcCtx } from './ties-and-slurs';
@@ -442,10 +442,6 @@ const MIDDLE_LINE: Record<RenderClef, number> = {
 
 function diatonicNumber(p: Pitch): number {
   return p.octave * 7 + DIATONIC[p.step];
-}
-
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 /** Two decimals, the file's rounding for every coordinate it prints. */
@@ -841,7 +837,7 @@ function analysisMark(markup: string, kind: string): string {
  * left", and that would work until the first chord.
  */
 function partOfEvent(markup: string, id: string): string {
-  return markup.replace(/^<(\w+) /, `<$1 data-of-event="${esc(id)}" `);
+  return markup.replace(/^<(\w+) /, (_m, tag: string) => `<${tag} data-of-event="${escAttr(id)}" `); // a function, so a `$` in an id is literal
 }
 
 /**
@@ -1744,7 +1740,7 @@ export function renderAnalyzedStaff(
   const glyphAt = (name: RequiredGlyphName, x: number, y: number, fill: string, anchorLeft = false, scale = 1): string => {
     const g = smufl!.glyph(name);
     const gx = anchorLeft ? x : x - sp(g.widthSp / 2) * scale;
-    return `<text x="${round2(gx)}" y="${round2(y)}" font-size="${scale === 1 ? glyphSize : round2(glyphSize * scale)}px" font-family="${esc(o.fontFamily)}" fill="${fill}">${g.char}</text>`;
+    return `<text x="${round2(gx)}" y="${round2(y)}" font-size="${scale === 1 ? glyphSize : round2(glyphSize * scale)}px" font-family="${escAttr(o.fontFamily)}" fill="${fill}">${g.char}</text>`;
   };
   const headNameFor = headNameOf;
 
@@ -1765,7 +1761,7 @@ export function renderAnalyzedStaff(
       for (const { name, width } of gs) {
         if (smufl) {
           const g = smufl.glyph(name);
-          out.push(`<text x="${round2(x - sp(g.bBoxSW[0]))}" y="${round2(baseline)}" font-size="${glyphSize}px" font-family="${esc(o.fontFamily)}" fill="#3a352f">${g.char}</text>`);
+          out.push(`<text x="${round2(x - sp(g.bBoxSW[0]))}" y="${round2(baseline)}" font-size="${glyphSize}px" font-family="${escAttr(o.fontFamily)}" fill="#3a352f">${g.char}</text>`);
         } else {
           out.push(`<text x="${round2(x + width / 2)}" y="${round2(baseline + sp(0.8))}" text-anchor="middle" font-size="${round2(sp(2.4))}" font-weight="bold" fill="#3a352f">${name.slice(-1)}</text>`);
         }
@@ -2163,7 +2159,7 @@ export function renderAnalyzedStaff(
   // It always carries the bare number; `shown` is what is drawn, which differs
   // only for the post-rest courtesy number's editorial brackets.
   const barNumber = (x: number, baseline: number, text: string, shown: string = text): string =>
-    `<text data-bar-number="${esc(text)}" x="${round2(x)}" y="${round2(baseline)}" text-anchor="middle" font-size="${BAR_NUMBER.fontSize}" font-style="${BAR_NUMBER.fontStyle}" fill="${BAR_NUMBER.fill}">${esc(shown)}</text>`;
+    `<text data-bar-number="${escAttr(text)}" x="${round2(x)}" y="${round2(baseline)}" text-anchor="middle" font-size="${BAR_NUMBER.fontSize}" font-style="${BAR_NUMBER.fontStyle}" fill="${BAR_NUMBER.fill}">${escText(shown)}</text>`;
   const barNumberBaseline = (above: number): number => above - sp(BAR_NUMBER.clearanceSp);
   if (o.measureOffset > 0) {
     const text = (parsed.measures.find((m) => m.index === 0)?.number ?? '').trim();
@@ -2450,7 +2446,7 @@ export function renderAnalyzedStaff(
             const scaleX = (bodyRight - bodyLeft) / mInk;
             parts.push(
               `<g transform="translate(${round2(bodyLeft)} 0) scale(${round2(scaleX)} 1)">` +
-              `<text x="${round2(-sp(M.bBoxSW[0]))}" y="${round2(o.staffMidY)}" font-size="${glyphSize}px" font-family="${esc(o.fontFamily)}" fill="#3a352f">${M.char}</text>` +
+              `<text x="${round2(-sp(M.bBoxSW[0]))}" y="${round2(o.staffMidY)}" font-size="${glyphSize}px" font-family="${escAttr(o.fontFamily)}" fill="#3a352f">${M.char}</text>` +
               `</g>`,
             );
           }
@@ -2488,7 +2484,7 @@ export function renderAnalyzedStaff(
         for (let i = 0; i < digits.length; i++) {
           const g = metrics[i];
           parts.push(
-            `<text x="${round2(dx - sp(g.bBoxSW[0]) * scale)}" y="${round2(baseline)}" font-size="${round2(glyphSize * scale)}px" font-family="${esc(o.fontFamily)}" fill="#3a352f">${g.char}</text>`,
+            `<text x="${round2(dx - sp(g.bBoxSW[0]) * scale)}" y="${round2(baseline)}" font-size="${round2(glyphSize * scale)}px" font-family="${escAttr(o.fontFamily)}" fill="#3a352f">${g.char}</text>`,
           );
           dx += widths[i];
         }
@@ -2608,7 +2604,7 @@ export function renderAnalyzedStaff(
         const hitR = (nx + (nextXById.get(ev.id) ?? nx + 40)) / 2;
         const hitTop = staffTop - 3.5 * o.lineGap;
         const hitBottom = staffBottom + 3.5 * o.lineGap;
-        parts.push(`<rect data-hit="${esc(ev.id)}" x="${round2(hitL)}" y="${round2(hitTop)}" width="${round2(hitR - hitL)}" height="${round2(hitBottom - hitTop)}" fill="transparent" pointer-events="all" cursor="pointer"/>`);
+        parts.push(`<rect data-hit="${escAttr(ev.id)}" x="${round2(hitL)}" y="${round2(hitTop)}" width="${round2(hitR - hitL)}" height="${round2(hitBottom - hitTop)}" fill="transparent" pointer-events="all" cursor="pointer"/>`);
       }
       if (smufl) {
         const rest = REST_SMUFL[ev.duration.base];
@@ -2716,7 +2712,7 @@ export function renderAnalyzedStaff(
         const w = M.parensW(pitch.alter);
         const gx = Math.max(nx - headHalfW - ACC_GAP_PX - w, newMeasure ? nx - 16 : -Infinity);
         const one = smufl.parens?.(pitch.alter);
-        if (one) parts.push(partOfEvent(`<text x="${round2(gx)}" y="${round2(y)}" font-size="${glyphSize}px" font-family="${esc(o.fontFamily)}" fill="#1a1612">${one.char}</text>`, ev.id));
+        if (one) parts.push(partOfEvent(`<text x="${round2(gx)}" y="${round2(y)}" font-size="${glyphSize}px" font-family="${escAttr(o.fontFamily)}" fill="#1a1612">${one.char}</text>`, ev.id));
         else {
           const wL = sp(smufl.glyph('accidentalParensLeft').widthSp);
           parts.push(partOfEvent(glyphAt('accidentalParensLeft', gx, y, '#1a1612', true), ev.id));
@@ -2816,7 +2812,7 @@ export function renderAnalyzedStaff(
     // rectangle showed a dead vertical stripe straight down the middle. The one
     // place a musician aims was the one place that did nothing, and it stood
     // that way from 2026-08-13 until Dann walked it.
-    parts.push(`<g data-event-id="${esc(ev.id)}" pointer-events="none">`);
+    parts.push(`<g data-event-id="${escAttr(ev.id)}" pointer-events="none">`);
 
     // N.55b, path A (Dann's ruling, 2026-08-13). A transparent hit target,
     // because the inked notehead measures about 7 px across and SVG hit-tests
@@ -2836,7 +2832,7 @@ export function renderAnalyzedStaff(
       const hitR = (nx + (nextXById.get(ev.id) ?? nx + 40)) / 2;
       const hitTop = staffTop - 3.5 * o.lineGap;
       const hitBottom = staffBottom + 3.5 * o.lineGap;
-      parts.push(`<rect data-hit="${esc(ev.id)}" x="${round2(hitL)}" y="${round2(hitTop)}" width="${round2(hitR - hitL)}" height="${round2(hitBottom - hitTop)}" fill="transparent" pointer-events="all" cursor="pointer"/>`);
+      parts.push(`<rect data-hit="${escAttr(ev.id)}" x="${round2(hitL)}" y="${round2(hitTop)}" width="${round2(hitR - hitL)}" height="${round2(hitBottom - hitTop)}" fill="transparent" pointer-events="all" cursor="pointer"/>`);
     }
 
     // Lavender stemless turning-pitch notehead, with its own accidental state
@@ -3104,7 +3100,7 @@ export function renderAnalyzedStaff(
     const drawn = drawMarkings({
       parsed,
       font: smufl,
-      fontFamily: esc(o.fontFamily),
+      fontFamily: escAttr(o.fontFamily),
       glyphSize,
       lineGap: o.lineGap,
       staffMidY: o.staffMidY,
@@ -3164,7 +3160,7 @@ export function renderAnalyzedStaff(
   const ipaY = Math.max(staffBottom + 28, Math.ceil(lowestInk) + 14);
   const cyrY = ipaY + IPA_TO_CYR_BASELINE;
   for (const u of underlay) {
-    if (u.cyr) parts.push(`<text x="${u.x}" y="${cyrY}" text-anchor="${u.align}" font-size="${CYR_FONT_SIZE}" font-family="${CYR_FONT_FAMILY}" fill="#1a1612">${esc(u.cyr)}</text>`);
+    if (u.cyr) parts.push(`<text x="${u.x}" y="${cyrY}" text-anchor="${u.align}" font-size="${CYR_FONT_SIZE}" font-family="${CYR_FONT_FAMILY}" fill="#1a1612">${escText(u.cyr)}</text>`);
     // IPA is ALWAYS upright, in the app's 'Lato IPA' subset (Mitton 2020
     // §§4.6.6–4.6.7 via Grayson): italics flatten double-storey [a] toward
     // single-storey, destroying the bright-a / dark-a contrast that sung
@@ -3174,7 +3170,7 @@ export function renderAnalyzedStaff(
     // note AND its IPA syllable, so it has to find the syllable that belongs to
     // the note; the column's x is not a safe key, because a melisma's syllable
     // is left-anchored rather than centred. Same stamping as `data-withheld`.
-    if (u.ipa) parts.push(`<text data-ipa-of="${esc(u.evId)}" x="${u.x}" y="${ipaY}" text-anchor="${u.align}" font-size="${IPA_FONT_SIZE}" fill="#6a655f" font-family="${IPA_FONT_FAMILY}">${esc(u.ipa)}</text>`);
+    if (u.ipa) parts.push(`<text data-ipa-of="${escAttr(u.evId)}" x="${u.x}" y="${ipaY}" text-anchor="${u.align}" font-size="${IPA_FONT_SIZE}" fill="#6a655f" font-family="${IPA_FONT_FAMILY}">${escText(u.ipa)}</text>`);
     // N.10b: the withheld sigla, standing in the IPA line's slot, sitting on
     // the same baseline as the transcription it replaces. Tagged
     // `data-withheld` with the event id, matching `data-hyphen` and
@@ -3196,13 +3192,13 @@ export function renderAnalyzedStaff(
       // what `WITHHELD_SIGLA_WIDTH_PX` promised the spacing engine.
       const ringR = round2(r - g.ringPx / 2);
       parts.push(
-        `<g data-withheld="${esc(u.evId)}">` +
+        `<g data-withheld="${escAttr(u.evId)}">` +
           `<circle cx="${cx}" cy="${cy}" r="${ringR}" fill="none" stroke="${g.colour}" stroke-width="${g.ringPx}"/>` +
           `<g transform="translate(${tx} ${ty}) scale(${sc.toFixed(5)})" fill="${g.colour}"><path d="${g.path}"/></g>` +
         `</g>`,
       );
     }
-    if (u.brk) parts.push(breakText(u, esc(u.evId), ipaY, IPA_FONT_SIZE, IPA_FONT_FAMILY));
+    if (u.brk) parts.push(breakText(u, escAttr(u.evId), ipaY, IPA_FONT_SIZE, IPA_FONT_FAMILY));
   }
   // Phonation breaks: [#] on the IPA line, in full ink for attention.
   for (const bx of breaks) {
@@ -3244,7 +3240,7 @@ export function renderAnalyzedStaff(
         let hx = from + ((to - from) * k) / (count + 1);
         if (noteXs.some((x2) => Math.abs(x2 - hx) < 7)) hx += 8; // clear of note columns
         hx = clampHyphenX(hx, from, to); // N.11: the nudge above is unbounded
-        parts.push(`<line x1="${round2(hx - HYPHEN_HALF)}" y1="${hyphenY}" x2="${round2(hx + HYPHEN_HALF)}" y2="${hyphenY}" stroke="#1a1612" stroke-width="1" data-hyphen="${esc(a.evId)}"/>`);
+        parts.push(`<line x1="${round2(hx - HYPHEN_HALF)}" y1="${hyphenY}" x2="${round2(hx + HYPHEN_HALF)}" y2="${hyphenY}" stroke="#1a1612" stroke-width="1" data-hyphen="${escAttr(a.evId)}"/>`);
       }
     }
 
@@ -3261,7 +3257,7 @@ export function renderAnalyzedStaff(
     const lastU = [...underlay].reverse().find((u) => u.cyr);
     if (lastU && (lastU.sylType === 'start' || lastU.sylType === 'middle')) {
       const hx = rightEdgeOf(lastU) + LINE_END_HYPHEN_OFFSET_PX;
-      parts.push(`<line x1="${round2(hx - HYPHEN_HALF)}" y1="${hyphenY}" x2="${round2(hx + HYPHEN_HALF)}" y2="${hyphenY}" stroke="#1a1612" stroke-width="1" data-hyphen="${esc(lastU.evId)}"/>`);
+      parts.push(`<line x1="${round2(hx - HYPHEN_HALF)}" y1="${hyphenY}" x2="${round2(hx + HYPHEN_HALF)}" y2="${hyphenY}" stroke="#1a1612" stroke-width="1" data-hyphen="${escAttr(lastU.evId)}"/>`);
     }
 
     // Extenders: word-final syllable (whole|end) opening a melisma.
@@ -3270,7 +3266,7 @@ export function renderAnalyzedStaff(
         const x1 = rightEdgeOf(u) + 3;
         const x2 = melismaEndX.get(u.evId)! + 6;
         if (x2 > x1) {
-          parts.push(`<line x1="${round2(x1)}" y1="${cyrY}" x2="${round2(x2)}" y2="${cyrY}" stroke="#1a1612" stroke-width="${staffLineT}" data-extender="${esc(u.evId)}"/>`);
+          parts.push(`<line x1="${round2(x1)}" y1="${cyrY}" x2="${round2(x2)}" y2="${cyrY}" stroke="#1a1612" stroke-width="${staffLineT}" data-extender="${escAttr(u.evId)}"/>`);
         }
       }
     }
