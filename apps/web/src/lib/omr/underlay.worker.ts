@@ -13,6 +13,7 @@ import { prepareLooks, prepareUnderlay } from './underlay-prepare';
 import type { Look } from './underlay-looks';
 import type { PageLayout, RowLayout } from './underlay-page';
 import type { StaffBoxLike } from './metre-windows';
+import { describeError } from './underlay-reader';
 
 export interface UnderlayRequest {
 	id: number;
@@ -78,6 +79,6 @@ scope.onmessage = async (e) => {
 		const blobs = await Promise.all(rows.map((r) => png(r.data, r.width, r.height)));
 		scope.postMessage({ id, ok: true, layout, rows: blobs, ms: performance.now() - t0 });
 	} catch (err) {
-		scope.postMessage({ id, ok: false, error: String((err as Error)?.message ?? err) });
+		scope.postMessage({ id, ok: false, error: describeError(err) });
 	}
 };

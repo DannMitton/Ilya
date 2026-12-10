@@ -29,17 +29,6 @@ import * as crypto from 'crypto';
 // Types
 // ============================================================
 
-interface DictionaryEntry {
-  stress: number;
-  englishShort: string;
-  frenchShort: string;
-  englishFull?: string;
-  frenchFull?: string;
-  pos: string;
-  lemma: string;
-  provenance: 'kaikki-en' | 'kaikki-fr' | 'lemma-fallback' | 'curated' | 'supplement';
-}
-
 /** Compressed JSON output keys */
 interface CompressedEntry {
   s: number;
@@ -80,7 +69,6 @@ interface LemmaFrench {
 const RUSSIAN_VOWELS = new Set('аеёиоуыэюяАЕЁИОУЫЭЮЯ'.split(''));
 const COMBINING_ACUTE = '\u0301';
 const GLOSS_MAX_LENGTH = 20;
-const PROGRESS_INTERVAL = 50_000; // report every N entries
 
 const CANARY_WORDS = ['дума', 'песнь', 'когда', 'только', 'был', 'отец', 'музыка', 'собака'];
 
@@ -266,26 +254,6 @@ function stripAccentsAndNormalize(accentedForm: string): string {
     .toLowerCase();
 }
 
-/**
- * Check whether a forms-array entry is an actual inflected word form
- * (as opposed to metadata like table-tags, inflection-template, class, or romanization).
- */
-function isInflectedForm(form: any): boolean {
-  const tags: string[] = form.tags || [];
-  // Skip if any tag is a metadata marker
-  for (const tag of tags) {
-    if (INFLECTION_SKIP_TAGS.has(tag)) return false;
-  }
-  // Must have a source of 'declension' or 'conjugation'
-  if (form.source !== 'declension' && form.source !== 'conjugation') return false;
-  // Must have a Cyrillic form string
-  if (!form.form || typeof form.form !== 'string') return false;
-  // Skip multi-word analytical forms like "са́мый те́сный" (superlative)
-  // and forms with parentheses like "(по)тесне́е" (comparative with optional prefix)
-  if (form.form.includes(' ') || form.form.includes('(')) return false;
-  return true;
-}
-
 // ============================================================
 // Gloss Processing
 // ============================================================
@@ -337,12 +305,8 @@ function extractEnglishGlosses(senses: any[]): { short: string; full: string } {
 
   for (const sense of senses) {
     const glosses = sense.glosses || [];
-    // Skip form-of senses that are just grammatical references
-    const tags = sense.tags || [];
-    if (tags.includes('form-of') && glosses.length === 1 && !glosses[0].includes(':')) {
-      // Pure inflection reference like "genitive plural of X" — still include it
-      // as it may be the only gloss
-    }
+    // Form-of senses (a pure inflection reference like "genitive plural of X")
+    // are kept: one may be the only gloss.
     for (const g of glosses) {
       const cleaned = cleanGloss(g);
       if (cleaned) allGlosses.push(cleaned);
@@ -632,7 +596,7 @@ async function pass1(enPath: string): Promise<{
         if (!inflKey || inflKey === wordForm) continue;
 
         // Extract stress from the accented inflected form
-        const { stress: inflStress, method: inflMethod } =
+        const { stress: inflStress } =
           kaikkiStressSource.extract(inflAccented);
 
         if (inflStress !== null) {
@@ -1120,7 +1084,6 @@ async function pass3(
   let withFrenchSupplement = 0;
   let withoutFrench = 0;
   let truncatedCount = 0;
-  let homographCount = 0;
   let fullFieldsStored = 0;
 
   for (const [wordForm, pass1Entry] of wordMap) {
@@ -1307,7 +1270,7 @@ async function main(): Promise<void> {
   const { enPath, frPath, stage7aPath, stage7cPath, outDir } = parseArgs();
 
   // Pass 1: English
-  const { wordMap, lemmaIndex, stats: pass1Stats } = await pass1(enPath);
+  const { wordMap, lemmaIndex } = await pass1(enPath);
 
   // Pass 2: French (if provided)
   let frenchMap = new Map<string, { frenchShort: string; frenchFull: string; provenance: 'kaikki-fr' | 'lemma-fallback' | 'supplement' }>();

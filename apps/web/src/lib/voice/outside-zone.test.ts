@@ -11,7 +11,10 @@ import type { CalibratedFormant, Vowel } from './engine/types';
 import { keepReading } from './engine/plausibility';
 import { computeZones } from './chart/zones';
 import { openRetake } from './chart/opening';
-import { farOffIgh, markUseEstimate, outsideNote, outsideVowels, outsideZoneVowels, zoneExcursions } from './outside';
+import { farOffIgh, markUseEstimate, outsideNote, outsideVowels, zoneExcursions } from './outside';
+
+/** The vowels the zone note names, in `order` (the live `zoneExcursions`, mapped to its vowels). */
+const outsideZoneVowels = (profile: Parameters<typeof zoneExcursions>[0], order: Parameters<typeof zoneExcursions>[1], voiceType?: string) => zoneExcursions(profile, order, voiceType).map((e) => e.vowel);
 import { MEMO } from './chart/memo-readings.fixture';
 import OutsideNote from './OutsideNote.svelte';
 import SummaryNotes from './SummaryNotes.svelte';

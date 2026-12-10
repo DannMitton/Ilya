@@ -482,12 +482,7 @@
 
 	// ── ё sigil interaction ──────────────────────────────────────
 
-	const YO_CHARS = new Set(['е', 'ё', 'Е', 'Ё']);
 	const YO_CANDIDATES = new Set(['е', 'Е']); // Only е can be toggled TO ё
-
-	function isYoChar(char: string): boolean {
-		return YO_CHARS.has(char);
-	}
 
 	/**
 	 * Whether a sigil should appear for this entry.
@@ -1498,22 +1493,6 @@
 		line-height: 1.3;
 	}
 
-	.word-gloss {
-		font-family: var(--font-serif);
-		font-size: 0.85rem;
-		color: var(--sage-ink);
-		font-style: italic;
-		line-height: 1.3;
-	}
-
-	.word-gloss-missing {
-		font-family: var(--font-serif);
-		font-size: 0.8rem;
-		color: var(--ink-tertiary);
-		font-style: italic;
-		line-height: 1.4;
-	}
-
 	/* ═══ Dictionary panel ═══════════════════════════════════════ */
 
 	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
@@ -1777,10 +1756,6 @@
 		align-items: flex-start;
 		gap: 0;
 		flex-shrink: 0;
-	}
-
-	.clitic-column {
-		/* Uniform structure: rubric-spacer + clitic-atom-wrap + ordinal-spacer */
 	}
 
 	/* ── Rubric labels (Grayson positional headers) ───────────── */

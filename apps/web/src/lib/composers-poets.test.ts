@@ -21,7 +21,6 @@ import {
 	formatForPaper,
 	formatEntryForDisplay,
 	formatNameForPaper,
-	formatPersonDisplay,
 	personNameForDisplay,
 	type PersonEntry,
 } from './composers-poets';
@@ -153,17 +152,15 @@ describe('formatNameForPaper with a language', () => {
 	});
 });
 
-describe('personNameForDisplay and formatPersonDisplay', () => {
-	it('give the dropdown row and trigger the French spelling in French', () => {
+describe('personNameForDisplay', () => {
+	it('gives the dropdown row the French spelling in French', () => {
 		const pushkin = byLatin('Pushkin, Alexander');
 		expect(personNameForDisplay(pushkin, 'fr')).toBe('Pouchkine, Alexandre');
-		expect(formatPersonDisplay(pushkin, 'fr')).toBe('Pouchkine, Alexandre (1799–1837)');
 	});
 
-	it('are unchanged with no language', () => {
+	it('is unchanged with no language', () => {
 		for (const e of ALL) {
 			expect(personNameForDisplay(e), e.latin).toBe(e.latin);
-			expect(formatPersonDisplay(e), e.latin).toBe(`${e.latin} (${e.dates})`);
 		}
 	});
 });

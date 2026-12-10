@@ -35,8 +35,6 @@
  */
 export type DenigmaError = { code: 'CONVERSION_FAILED'; message: string };
 
-export type DenigmaErrorCode = DenigmaError['code'];
-
 /**
  * Environment-limit errors, raised on the conversion path by the ScoreReader
  * facade and its Worker.
@@ -53,5 +51,3 @@ export type DenigmaErrorCode = DenigmaError['code'];
 export type ResourceError =
 	| { code: 'SCORE_TOO_LARGE_FOR_DEVICE'; message: string; suggestedAction: string }
 	| { code: 'WASM_LOAD_FAILED'; message: string };
-
-export type ResourceErrorCode = ResourceError['code'];

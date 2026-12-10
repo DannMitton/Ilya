@@ -22,10 +22,6 @@
 
 {#each items as item}
 	<span class="legend-item">
-		<!-- item.textOnly (item 1.6): an entry that is a word on the page
-		     rather than a glyph carries no circle. No builder sets it
-		     since the Markup voice states were removed (2026-09-28).
-		     Absent means "draw it". -->
 		{#if item.stems}
 			<!-- N.176: four notes, their stems pointing the stated way, from the
 			     renderer's own heads, stems, beam and ink (`stemLegendDrawing`). -->
@@ -35,7 +31,7 @@
 			<!-- QUEUE row 78b: the stave's turning head, lavender, filled or hollow, from the renderer's own call. -->
 			{@const d = turningHeadLegendDrawing(item.head, notationFont ? { font: notationFont.prepared, fontFamily: notationFont.family } : {})}
 			<svg class="legend-stems" width={d.width} height={d.height} viewBox="0 0 {d.width} {d.height}" aria-hidden="true" data-head={item.head}>{@html d.inner}</svg>
-		{:else if !item.textOnly}
+		{:else}
 			<span class="legend-circle" aria-hidden="true">
 			{#if item.type === 'user-dictionary'}
 				<!-- Dictionary (open book with spine) -->

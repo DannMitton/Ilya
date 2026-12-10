@@ -636,60 +636,6 @@ export function vacatedNotes(
 	return out;
 }
 
-/* ── Storage (R5) ───────────────────────────────────────────────── */
-
-export type SaveOutcome = { ok: true } | { ok: false; reason: string };
-
-function storage(): Storage | null {
-	try {
-		return typeof localStorage === 'undefined' ? null : localStorage;
-	} catch {
-		return null;
-	}
-}
-
-/**
- * Write the map.
- *
- * THIS SAVE DOES NOT SWALLOW ITS EXCEPTION. N.27 is open precisely because
- * `profileStore.ts:220-224` loses a calibration in silence, and a second
- * silent save site would be the same defect written twice. The caller gets
- * the failure and is responsible for showing it.
- */
-export function savePairings(map: PairingMap): SaveOutcome {
-	const s = storage();
-	if (!s) return { ok: false, reason: 'no-storage' };
-	try {
-		s.setItem(PAIRINGS_KEY, JSON.stringify(map));
-		return { ok: true };
-	} catch (err) {
-		const reason =
-			err instanceof DOMException && (err.name === 'QuotaExceededError' || err.code === 22)
-				? 'quota-exceeded'
-				: 'write-failed';
-		return { ok: false, reason };
-	}
-}
-
-/** Read the map. An unreadable or malformed value yields an empty map, and
- *  that case is reported rather than assumed: `loadPairings` returns the
- *  reason alongside so the drawer can say the pairings did not come back. */
-export function loadPairings(): { map: PairingMap; reason?: string } {
-	const s = storage();
-	if (!s) return { map: {}, reason: 'no-storage' };
-	const raw = s.getItem(PAIRINGS_KEY);
-	if (raw === null) return { map: {} };
-	try {
-		const parsed: unknown = JSON.parse(raw);
-		if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-			return { map: {}, reason: 'malformed' };
-		}
-		return { map: parsed as PairingMap };
-	} catch {
-		return { map: {}, reason: 'unparseable' };
-	}
-}
-
 /* -- The override layer (R7) ------------------------------------- */
 
 /**

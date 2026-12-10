@@ -38,7 +38,6 @@ const TRACKED = execFileSync('git', ['ls-files', '-z'], { cwd: ROOT }).toString(
 const FIXTURES = 'apps/web/src/lib/score/ingestion/fixtures';
 const SUNLESS = `${FIXTURES}/sunless-01-engraved.musicxml`;
 const LONE_V = `${FIXTURES}/sunless-01-finale-lone-v.musicxml`;
-const BACKUP = `${FIXTURES}/sunless-01-engraved.musicxml.bak-before-ja-2026-09-20`;
 const N188 = 'packages/score-parser/src/fixtures/n188-markings.musicxml';
 const TRUTH = `${FIXTURES}/truth-sunless-01-underlay_2026-10-29.json`;
 
@@ -174,11 +173,6 @@ const ALLOWED: Allowed[] = [
 		kind: 'no-vowel',
 		test: 'packages/score-parser/src/n188-markings.test.ts',
 		reason: 'As above: not needed by the test; reported and left unchanged.',
-	},
-	{
-		file: BACKUP,
-		test: null,
-		reason: 'A backup of the fixture before the «я» change of 2026-09-20 (the same lone «в»), kept by name; no test reads it. Reported to the desk with a question whether to keep it.',
 	},
 ];
 

@@ -15,7 +15,3 @@
 export { utf8, buildZip } from '$lib/library/zip-writer';
 export type { ZipMember, ZipMemberOverrides } from '$lib/library/zip-writer';
 
-import type { ZipMember, ZipMemberOverrides } from '$lib/library/zip-writer';
-
-/** What the suites build: an honest member, optionally lying about itself. */
-export type FixtureMember = ZipMember & ZipMemberOverrides;

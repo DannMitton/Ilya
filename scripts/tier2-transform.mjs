@@ -154,7 +154,7 @@ async function main() {
 
       // Accounting probes (before transform)
       if (entry.r !== undefined) rDropped++;
-      for (const [key, counter] of [['f', 'f'], ['F', 'F']]) {
+      for (const key of ['f', 'F']) {
         const g = entry[key];
         if (g && isUpperLetter(g[0])) {
           const fixed = fixFrenchCaps(g, entry.p);

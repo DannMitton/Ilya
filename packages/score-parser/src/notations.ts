@@ -25,6 +25,19 @@ interface XmlEl {
 const kids = (el: XmlEl): XmlEl[] => Array.from(el.children);
 const directChildren = (el: XmlEl, tag: string): XmlEl[] => kids(el).filter((c) => c.tagName === tag);
 
+/**
+ * N.204 lane 125, step 1: a `<note>` the file does not print (`print-object="no"`) or prints as a cue (`<cue/>`).
+ * The parser lets it take its time and adds no event for it. `print-object="no"` on a child (an accidental, a stem,
+ * a lyric) is not this rule.
+ */
+export const isUnprinted = (note: XmlEl): boolean => note.getAttribute('print-object') === 'no' || directChildren(note, 'cue').length > 0;
+
+/** One warning for the whole file, with the count of hidden or cue notes left out (chord tones apart; no new code: `types.ts` is at its limit). */
+export function unprintedNotesWarning(notes: readonly XmlEl[]): ParseWarning[] {
+	const n = notes.filter((note) => isUnprinted(note) && directChildren(note, 'chord').length === 0).length;
+	return n ? [{ code: 'unrecognised-element', message: `${n} note${n === 1 ? '' : 's'} the file does not print (hidden, or cue size) left out of the vocal line.` }] : [];
+}
+
 // ── Articulations (MusicXML uses the same hyphenated names) ─────────
 
 const MARKING_TO_ARTICULATION: Record<string, Articulation> = {

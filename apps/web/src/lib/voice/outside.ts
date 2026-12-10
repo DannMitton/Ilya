@@ -87,11 +87,6 @@ export function zoneExcursions(
 	return out;
 }
 
-/** The vowels the zone note names (`zoneExcursions`), in `order`. */
-export function outsideZoneVowels(profile: Partial<Record<Vowel, CalibratedFormant>>, order: readonly Vowel[], voiceType?: string): Vowel[] {
-	return zoneExcursions(profile, order, voiceType).map((e) => e.vowel);
-}
-
 /** The profile with the singer's choice "Use Ilya's estimate for now" marked on [ɨ]: a new profile; the reading itself stays stored. */
 export function markUseEstimate(profile: Partial<Record<Vowel, CalibratedFormant>>): Partial<Record<Vowel, CalibratedFormant>> {
 	const igh = profile['ɨ'];

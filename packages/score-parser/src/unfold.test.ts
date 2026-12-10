@@ -1,7 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import {
 	unfold,
-	asWrittenOrder,
 	markersFromMeasures,
 	type MeasureRepeatMarkers,
 	type MeasureLike,
@@ -81,15 +80,6 @@ describe('unfold: voltas', () => {
 });
 
 describe('unfold: flags (fall back to as-written, never guess)', () => {
-	it('flags a jump as unsupported in this increment', () => {
-		const r = unfold([plain(), { hasJump: true }]);
-		expect(r.ok).toBe(false);
-		if (!r.ok) {
-			expect(r.flag.code).toBe('jump-unsupported-v1');
-			expect(r.flag.kind).toBe('unsupported');
-			expect(r.flag.at).toBe(1);
-		}
-	});
 	it('flags a nested repeat as unsupported', () => {
 		expect(seq(unfold([start(), start(), end(), end()]))).toBe('FLAG:nested-repeat');
 	});
@@ -136,16 +126,6 @@ describe('markersFromMeasures', () => {
 	});
 });
 
-describe('asWrittenOrder', () => {
-	it('is the honest identity fallback', () => {
-		expect(asWrittenOrder(3)).toEqual([
-			{ source: 0, pass: 1 },
-			{ source: 1, pass: 1 },
-			{ source: 2, pass: 1 }
-		]);
-	});
-});
-
 // ── Increment 2: the jump family ──────────────────────────────────────────────
 // Jump marker builders. Tokens default to 'A' so the single-pair case is terse.
 const dc = (): MeasureRepeatMarkers => ({ daCapo: true });
@@ -185,15 +165,6 @@ describe('unfold: jumps (increment 2)', () => {
 });
 
 describe('unfold: jump flags (fall back to as-written, never guess)', () => {
-	it('flags an unstructured jump as unsupported (legacy hasJump path)', () => {
-		const r = unfold([plain(), { hasJump: true }]);
-		expect(r.ok).toBe(false);
-		if (!r.ok) {
-			expect(r.flag.code).toBe('jump-unsupported-v1');
-			expect(r.flag.kind).toBe('unsupported');
-			expect(r.flag.at).toBe(1);
-		}
-	});
 	it('flags a printed jump mark with no <sound> as ambiguous', () => {
 		const r = unfold([plain(), { jumpMarkWithoutSound: true }]);
 		expect(r.ok).toBe(false);

@@ -57,7 +57,7 @@ import {
 } from '@ilya/score-parser';
 import { buildInsights } from './insights';
 import type { NoteFacts } from './comments';
-import { BETTER_KEY_MIN_DROP, KEY_SEARCH_WINDOW, shareAboveSecondo, shareAtOrAbovePrimo, vowelTurns } from './singer-page';
+import { KEY_SEARCH_WINDOW, shareAboveSecondo, shareAtOrAbovePrimo, vowelTurns } from './singer-page';
 
 /** How far past the typed range a key may reach and still be workable, in semitones (Dann 2026-10-11 13:51). */
 export const RANGE_CHALLENGE_MARGIN = 2;
@@ -169,7 +169,6 @@ export interface KeySearchInput {
 }
 
 const setKey = (s: ChallengeSet) => `${s.range}|${s.primo ?? '-'}|${s.secondo ?? '-'}|${s.sustained ?? '-'}`;
-const sameSet = (a: ChallengeSet, b: ChallengeSet) => setKey(a) === setKey(b);
 
 function barLabel(score: ParsedScore, index: number): string {
 	return score.measures[index]?.number || String(index + 1);
@@ -185,8 +184,6 @@ export function stakesOf(set: ChallengeSet, intake: IntakeAnswers | undefined): 
 	if (set.sustained) s += challengeWeight(intake?.sustained);
 	return s;
 }
-
-const moved = (a: number | null, b: number | null) => a !== null && b !== null && Math.abs(a - b) >= BETTER_KEY_MIN_DROP - 1e-9;
 
 /**
  * How many challenges a key's set holds: one for the range above, one for the range below (`both` is two), one for the
@@ -210,15 +207,10 @@ export function challengeCount(set: ChallengeSet): number {
  * NO for every key: `suggestKeys` answers `noneBetter` (the written key has challenges and nothing within reach has
  * fewer) or `noWorkable`, and the page says so as information for her decision, never as a failure. It replaces the
  * looser test the lane first built (a lost challenge or a share lowered by `BETTER_KEY_MIN_DROP`, which offered
- * swaps); `matters` (the brief's own wording) is kept beside it, unused by the search, so the difference is pinned.
+ * swaps; its `matters` function was removed in lane 123).
  */
 export function improves(k: KeyOption, w: KeyOption): boolean {
 	return challengeCount(k.set) < challengeCount(w.set);
-}
-
-/** True when `k` differs from `w` in a way the 10-point test or a challenge set notices (brief rule 4 as written). Not used by the search since the ruling of 2026-11-05 (`improves` counts challenges); kept so a test pins that the two differ. */
-export function matters(k: KeyOption, w: KeyOption): boolean {
-	return !sameSet(k.set, w.set) || moved(k.primoShare, w.primoShare) || moved(k.secondoShare, w.secondoShare);
 }
 
 /**

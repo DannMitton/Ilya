@@ -76,31 +76,8 @@
 	import type { Snippet } from 'svelte';
 
 	interface Props {
-		/** The label's text. Omit when `children` draws the header itself. */
+		/** The label's text. */
 		label?: string;
-		/**
-		 * The label's colour. SAGE on every station but one, and SHIFT LYRICS
-		 * is the exception: `--lavender`, because lavender marks the
-		 * marked score. It stays a parameter because `NotationFields`
-		 * already took its accent as a prop, twinned on `TitleHeader` and
-		 * `PageFooter`, and this component should not be the one that stops.
-		 */
-		accent?: string;
-		/**
-		 * Nothing follows the header, so it carries no gap. A SHUT STATION IS
-		 * ALWAYS THIS CASE and does not have to say so: the `tight` class is
-		 * applied whenever the header is a control and the section is shut.
-		 * The reason is `NotationFields`'s own and it is unchanged: the gap
-		 * would otherwise read as slack against the anchor's padding.
-		 */
-		tight?: boolean;
-		/**
-		 * A header that draws its own contents rather than taking a string.
-		 * Nothing uses it since ship B moved the disclosure button in here,
-		 * and it is kept because it costs one line and a header with a mark
-		 * in it is a thing this drawer has wanted before.
-		 */
-		children?: Snippet;
 		/**
 		 * Whether the section this header names is open. Read by the chevron's
 		 * rotation and by `aria-expanded`. Ignored without `ontoggle`.
@@ -122,9 +99,6 @@
 
 	let {
 		label = '',
-		accent = 'var(--sage)',
-		tight = false,
-		children = undefined,
 		expanded = false,
 		ontoggle = undefined,
 		controls = undefined,
@@ -132,12 +106,11 @@
 	}: Props = $props();
 
 	/* A shut station never carries the gap, so no caller has to remember to
-	   say so. `tight` stays a prop for the one case that is shut-like without
-	   being shut. */
-	const isTight = $derived(tight || (ontoggle !== undefined && !expanded));
+	   say so. */
+	const isTight = $derived(ontoggle !== undefined && !expanded);
 </script>
 
-<h3 class="station-label" class:tight={isTight} style="--station-accent: {accent}">
+<h3 class="station-label" class:tight={isTight}>
 	{#if ontoggle}
 		<button
 			class="station-disclosure"
@@ -145,23 +118,20 @@
 			aria-controls={expanded ? controls : undefined}
 			onclick={ontoggle}
 		>
-			<span class="station-name" class:beside-status={status !== undefined}>{#if children}{@render children()}{:else}{label}{/if}</span>
+			<span class="station-name" class:beside-status={status !== undefined}>{label}</span>
 			{#if status}<span class="station-status">{@render status()}</span>{/if}
 			<svg class="chevron-icon" class:expanded width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg>
 		</button>
 	{:else}
-		{#if children}{@render children()}{:else}{label}{/if}
+		{label}
 	{/if}
 </h3>
 
 <style>
 	/* N.108 increment 1. The uppercase recipe moved onto the group band; see
 	   the header of this file. What is left here is a row that names a station
-	   in ink, at the size a name is read at.
-
-	   THE `--station-accent` FALLBACK STAYS on the no-button branch, which is
-	   the only branch it ever reached in the new dress: a header with no
-	   `ontoggle` still draws whatever colour its caller asks for. */
+	   in ink, at the size a name is read at. The `accent`, `tight`, and
+	   `children` props, which no caller passed, were removed in lane 123. */
 	.station-label {
 		margin: 0;
 		font-family: var(--font-sans);

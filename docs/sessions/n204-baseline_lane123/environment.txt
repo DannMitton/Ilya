@@ -1,0 +1,10 @@
+commit: acd0a37f1f94c751c688ac4e5eaf834b123211f4
+node: v22.23.5
+pnpm: 10.28.0
+os: Linux 6.18.44-fc-v1478 x86_64 GNU/Linux
+tz: UTC
+playwright: Version 1.58.2
+chromium: Google Chrome for Testing 158.0.8127.88 
+scipy: ModuleNotFoundError: No module named 'scipy'
+started: 2026-12-10T01:37:53Z
+finished: 2026-12-10T01:39:12Z

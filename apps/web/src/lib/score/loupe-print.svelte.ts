@@ -59,7 +59,6 @@ export interface PrintStrip {
 
 export class LoupePrint {
 	#deps: PrintDeps | null = null;
-	#pages = new Map<string, Promise<Blob | null>>();
 	/** A page, rendered, measured and given its address once for the session: every bar of the page shares it. */
 	#drawn = new Map<string, Promise<{ url: string; width: number; height: number } | null>>();
 	#shown = new Set<string>();

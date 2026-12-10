@@ -32,17 +32,16 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	 *
 	 * WHAT `RootPanel` KEPT: Repertoire and the binder, which are Piece's.
 	 *
-	 * THE BUTTON FAMILY IS DECLARED TWICE ON PURPOSE. `.action-btn`,
-	 * `.btn-ghost` and `.btn-primary` are copied from `RootPanel.svelte` value
-	 * for value, because Svelte scopes a rule to the file that writes the
-	 * markup. `SongList.svelte`, `VoiceAnchor.svelte` and `CalibrationWizard`
-	 * each say the same thing in their own headers, so this is the tree's habit
-	 * and not a new one. **Change one and change all four.**
+	 * THE BUTTON FAMILY IS NOT DECLARED HERE. It was copied from
+	 * `RootPanel.svelte` value for value, because Svelte scopes a rule to the
+	 * file that writes the markup, and this file's copy was removed in lane 123
+	 * when no button in it wore the classes any more. `SongList.svelte`,
+	 * `VoiceAnchor.svelte` and `CalibrationWizard` each say the same thing in
+	 * their own headers, so keep the copies those files use in step.
 	 */
 	interface Props {
 		inputText: string;
 		loaderState: LoaderState;
-		canTranscribe: boolean;
 		transcribeError: string;
 		language: Language;
 		/**
@@ -131,7 +130,6 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		onpoemedit,
 		onclearpoem,
 		loaderState,
-		canTranscribe,
 		transcribeError,
 		language,
 		sourceScore,
@@ -760,58 +758,11 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	/* `.intake-transcribe` IS REMOVED, 2026-09-16 (N.145), with the row it
 	   laid out: Transcribe and fit is gone. */
 
-	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
-	   calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
-	   `.wizard-primary` and `.wizard-secondary`, `border-radius: 999px`):
-	   "The buttons shown here can form the template. Can we make other
-	   buttons share its rounded ends?" Only the corners move; the fill, the
-	   border, the type and the padding are untouched.
-
-	   N.147, 2026-09-17: THIS WHOLE FAMILY IS NOW UNUSED IN THIS FILE.
-	   `.btn-primary` already stood unused after N.145 took Transcribe and fit;
-	   N.147 took "Start placement over" (`.syl-start-over`, RULED BY DANN
-	   2026-09-10, N.114b item 3), which was the last `.action-btn`/
-	   `.btn-ghost` in this file, with the syllable row it rode. Every button
-	   left standing here (Clear, Replace, Choose a file) wears `.receipt-btn`.
-
-	   ALL FOUR STAY, UNUSED, RATHER THAN BEING REMOVED: this file's own header
-	   calls `.action-btn`, `.btn-ghost` and `.btn-primary` a twinned
-	   declaration across four files, "change one and change all four," and
-	   deleting a rule from one twin while the other three keep it would be the
-	   smaller, quieter version of exactly the drift that note exists to
-	   prevent. svelte-check counts all four now (the web-check gate moves
-	   8 → 12 warnings with this ship; see the N.147 memo). */
-	.action-btn {
-		padding: 0.45rem 0.5rem;
-		font-family: var(--font-sans);
-		font-size: 0.8rem;
-		font-weight: 600;
-		border: none;
-		border-radius: 999px;
-		cursor: pointer;
-		transition: opacity 0.12s;
-	}
-
-	.btn-ghost {
-		color: var(--stone-500);
-		background: transparent;
-		font-weight: 500;
-		border: 1px solid var(--stone-600, #57534e);
-	}
-
-	.btn-primary {
-		color: white;
-		background: var(--sage-jewel);
-	}
-
-	.action-btn:hover:not(:disabled) {
-		opacity: 0.85;
-	}
-
-	.action-btn:disabled {
-		opacity: 0.45;
-		cursor: not-allowed;
-	}
+	/* THE BUTTON FAMILY (`.action-btn`, `.btn-ghost`, `.btn-primary`) IS NO
+	   LONGER DECLARED HERE. N.147 left every button in this file wearing
+	   `.receipt-btn`, so the three rules stood unused, and lane 123 (N.204)
+	   removed them. `RootPanel.svelte` and the other files named in this
+	   file's header keep their own copies, which are in use. */
 
 	/* A station's contents, as a box the header is NOT inside. That is what
 	   makes the header's own 0.4rem the whole gap to the first entry, which

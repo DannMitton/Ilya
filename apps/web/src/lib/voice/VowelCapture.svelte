@@ -19,7 +19,6 @@
 	import { onMount, untrack } from 'svelte';
 	import { t, tv, type Language } from '$lib/i18n';
 	import type { CaptureSession } from './engine/session';
-	import type { CaptureError } from './engine/errors';
 	import type { CalibratedFormant, Vowel } from './engine/types';
 	import { VOWELS } from './engine/types';
 	import { isPersonal, isSung } from './engine/sung';
@@ -54,8 +53,6 @@
 		startVowel,
 		pass,
 		onCaptured,
-		onRolledBack,
-		onFailed,
 		onTake,
 		onReturn,
 		onClearAll,
@@ -73,8 +70,6 @@
 		/** A list to walk, then return to the summary (a re-take from the summary). Absent: Ilya's order. */
 		pass?: Vowel[];
 		onCaptured: (vowel: Vowel, formant: CalibratedFormant) => void;
-		onRolledBack?: (vowel: Vowel, rejected: CalibratedFormant) => void;
-		onFailed?: (vowel: Vowel, error: CaptureError) => void;
 		/** Every take's record, for the voice's take record (Step 5; written for every singer). */
 		onTake?: (record: TakeRecord) => void;
 		/** Leave for the summary. */
@@ -129,13 +124,11 @@
 		},
 		onRolledBack: (v, f) => {
 			onTake?.(readingTake(takeContext(v), f, true));
-			onRolledBack?.(v, f);
 			keepNotice();
 			advanceFrom(v);
 		},
 		onFailed: (v, e) => {
 			onTake?.(failedTake(takeContext(v), e));
-			onFailed?.(v, e);
 			keepNotice();
 		}
 	});
@@ -619,9 +612,6 @@
 		background: transparent;
 		color: var(--ink-primary);
 		border: 1.5px solid var(--rose-jewel);
-	}
-	.vowel-btn.placed {
-		border-style: solid;
 	}
 	/* MID ROSE, DARK TEXT, lane 128 (Dann 2026-12-10 01:44 UTC, chose it over deep rose with white): --rose with --ink-primary is 5.63:1. */
 	.vowel-btn.sung {

@@ -21,7 +21,7 @@ import type { ReadinessRecord } from './profileStore';
 
 export type FryView =
 	| { kind: 'no-mic'; record: ReadinessRecord }
-	| { kind: 'refused'; why: 'timeout' | 'not-heard'; record: ReadinessRecord }
+	| { kind: 'refused'; record: ReadinessRecord }
 	| { kind: 'accepted'; marginal: boolean; record: ReadinessRecord };
 
 const MIC_CODES = ['MIC_NOT_FOUND', 'MIC_PERMISSION_DENIED', 'NO_AUDIO_INPUT'];
@@ -37,7 +37,7 @@ export function fryView(run: { result?: ReadinessResult; error?: CaptureError },
 	if (error) {
 		if (error.code === 'CANCELLED') return undefined;
 		if (MIC_CODES.includes(error.code)) return { kind: 'no-mic', record: NOT_MEASURED(at) };
-		return { kind: 'refused', why: 'timeout', record: NOT_MEASURED(at) };
+		return { kind: 'refused', record: NOT_MEASURED(at) };
 	}
 	if (!result) return undefined;
 	if (fryAccepted(result)) {
@@ -49,7 +49,6 @@ export function fryView(run: { result?: ReadinessResult; error?: CaptureError },
 	}
 	return {
 		kind: 'refused',
-		why: 'not-heard',
 		record: { measuredAt: at, measured: true, roomSnrDb: result.room.snrDb, roomLively: result.room.lively, fryRateHz: null, fryRange: 'not-measured' }
 	};
 }

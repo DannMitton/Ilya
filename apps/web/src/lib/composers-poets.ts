@@ -184,19 +184,3 @@ export function formatNameForPaper(raw: string, list: PersonEntry[], language?: 
 	return trimmed;
 }
 
-/**
- * Format a PersonEntry for display in the dropdown trigger: "Surname, Given (dates)"
- *
- * Display only. `language` of 'fr' draws the French form where the entry has
- * one; with no `language` the result is unchanged.
- */
-export function formatPersonDisplay(entry: PersonEntry, language?: Language): string {
-	return `${personNameForDisplay(entry, language)} (${entry.dates})`;
-}
-
-/**
- * Extract surname from a PersonEntry's Latin name (everything before the first comma).
- */
-export function extractSurname(entry: PersonEntry): string {
-	return entry.latin.split(',')[0].trim();
-}

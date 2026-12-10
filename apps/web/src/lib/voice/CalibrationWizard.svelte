@@ -42,7 +42,6 @@
 	 */
 	import { onMount, untrack } from 'svelte';
 	import { spokenName } from '$lib/voice/vowel-names';
-	import FrSym from '$lib/voice/FrSym.svelte';
 	// N.199: the capture screen and the sheet on the summary, for every singer.
 	import { captureSessionFor } from '$lib/voice/chart/stub-switch';
 	import SummarySheet from '$lib/voice/chart/SummarySheet.svelte';
@@ -124,8 +123,6 @@
 		 * forced a mocked outcome the gate no longer produces.
 		 */
 		session?: CaptureSession;
-		/** Fires with each guarded reading as it is stored, so a future parent can subscribe. */
-		onVowelCaptured?: (vowel: Vowel, formant: CalibratedFormant) => void;
 		/**
 		 * Fires when the singer taps Finish on the summary, or Done on the characteristics
 		 * screen. The page passes it to close the takeover (N.203 lane 60). It writes
@@ -205,7 +202,6 @@
 		// releases the microphone itself; the capture screen holds one visit open while it shows (`visit.ts`). Construction touches no
 		// browser API; getUserMedia is requested only inside start() and startReadiness().
 		session: captureSession = captureSessionFor(),
-		onVowelCaptured,
 		onComplete,
 		onActiveProfileChange,
 		onOpenLearnNote,
@@ -650,7 +646,6 @@
 		// availability to non-visual users. Speakable name, never the raw glyph
 		// (§4.6 discipline).
 		logAnnounce = `${T('calib.log.addedPrefix')} ${spokenName(vowel, language)}, ${Math.round(effective.f1)} ${T('calib.log.hertz')}, ${readingLabel(effective.reading)}.`;
-		onVowelCaptured?.(vowel, effective);
 		return effective;
 	}
 

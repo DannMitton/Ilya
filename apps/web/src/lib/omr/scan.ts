@@ -17,6 +17,7 @@ import type { KeptReading } from './stamp';
 import { maybeMeasureStrips } from './band-strip';
 import { scanStamp } from './underlay-switch';
 import { readingWait, type WaitHooks } from '$lib/score/reading-wait.svelte';
+import { describeError } from './underlay-reader';
 
 export type { OmrProgress, OmrReadResult };
 /** The app's one wait, re-exported for the component that echoes it in the drawer. */
@@ -38,7 +39,7 @@ export async function readScan(
 			inks = [await toGreyscalePng(file)];
 		}
 	} catch (err) {
-		return { ok: false, error: 'bad_input', log: String((err as Error)?.message ?? err) };
+		return { ok: false, error: 'bad_input', log: describeError(err) };
 	}
 	const { readScanPages } = await import('./homr-reader');
 	return readScanPages(

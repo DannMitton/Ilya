@@ -113,7 +113,7 @@ export type IntakePoint = 1 | 2 | 3 | 4 | 5 | 'not-sure';
  * French 14:46 to 14:51). The question numbers are the ratified ones.
  */
 export interface IntakeAnswers {
-  /** Q1: the top of the voice, around and above the secondary passaggio. */
+  /** Q1: the top of the voice, around and above the secondo passaggio. */
   top?: IntakePoint;
   /** Q2: the bottom of the range. */
   bottom?: IntakePoint;

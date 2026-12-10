@@ -1,0 +1,69 @@
+<svg viewBox="0 0 624 727" xmlns="http://www.w3.org/2000/svg" data-score-page="1">
+<svg x="0" y="0" width="294.45" height="101" viewBox="0 74 294.45 101" data-system="0-1">
+
+<line x1="0" y1="85" x2="294.45" y2="85" stroke="#3a352f" stroke-width="1"/>
+<line x1="0" y1="90.5" x2="294.45" y2="90.5" stroke="#3a352f" stroke-width="1"/>
+<line x1="0" y1="96" x2="294.45" y2="96" stroke="#3a352f" stroke-width="1"/>
+<line x1="0" y1="101.5" x2="294.45" y2="101.5" stroke="#3a352f" stroke-width="1"/>
+<line x1="0" y1="107" x2="294.45" y2="107" stroke="#3a352f" stroke-width="1"/>
+<g data-clef="treble">
+<g transform="translate(-28.5,0)">
+<line x1="46" y1="77" x2="46" y2="111.5" stroke="#3a352f" stroke-width="2.2"/>
+<circle cx="46" cy="101.5" r="4" fill="none" stroke="#3a352f" stroke-width="1.6"/>
+</g>
+</g>
+<g data-meter="4/4"><text x="39.13" y="94.9" text-anchor="middle" font-size="13.2" font-weight="bold" fill="#3a352f">4</text><text x="39.13" y="105.9" text-anchor="middle" font-size="13.2" font-weight="bold" fill="#3a352f">4</text></g>
+<g data-event-id="m0-0-1" pointer-events="none">
+<rect data-hit="m0-0-1" x="40.45" y="65.75" width="33.75" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="60.45" cy="96" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 60.45 96)"/>
+<line x1="54.95" y1="97" x2="54.95" y2="115.25" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<g data-event-id="m0-1-4" pointer-events="none">
+<rect data-hit="m0-1-4" x="74.2" y="65.75" width="27.5" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="87.95" cy="93.25" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 87.95 93.25)"/>
+<line x1="82.45" y1="94.25" x2="82.45" y2="112.5" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<g data-event-id="m0-1-2" pointer-events="none">
+<rect data-hit="m0-1-2" x="101.7" y="65.75" width="27.5" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="115.45" cy="96" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 115.45 96)"/>
+<line x1="109.95" y1="97" x2="109.95" y2="115.25" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<g data-event-id="m0-3-4" pointer-events="none">
+<rect data-hit="m0-3-4" x="129.2" y="65.75" width="34.5" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="142.95" cy="93.25" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 142.95 93.25)"/>
+<line x1="137.45" y1="94.25" x2="137.45" y2="112.5" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<line x1="166.45" y1="85" x2="166.45" y2="107" stroke="#3a352f" stroke-width="1"/>
+<g data-event-id="m1-0-1" pointer-events="none">
+<rect data-hit="m1-0-1" x="163.7" y="65.75" width="34.5" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="184.45" cy="90.5" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 184.45 90.5)"/>
+<line x1="178.95" y1="91.5" x2="178.95" y2="109.75" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<g data-event-id="m1-1-4" pointer-events="none">
+<rect data-hit="m1-1-4" x="198.2" y="65.75" width="27.5" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="211.95" cy="90.5" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 211.95 90.5)"/>
+<line x1="206.45" y1="91.5" x2="206.45" y2="109.75" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<g data-event-id="m1-1-2" pointer-events="none">
+<rect data-hit="m1-1-2" x="225.7" y="65.75" width="27.5" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="239.45" cy="98.75" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 239.45 98.75)"/>
+<line x1="244.95" y1="97.75" x2="244.95" y2="79.5" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<g data-event-id="m1-3-4" pointer-events="none">
+<rect data-hit="m1-3-4" x="253.2" y="65.75" width="33.75" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="266.95" cy="101.5" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 266.95 101.5)"/>
+<line x1="272.45" y1="100.5" x2="272.45" y2="82.25" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<text x="60.45" y="155" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">да</text>
+<text x="87.95" y="155" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">да</text>
+<text x="115.45" y="155" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">да</text>
+<text x="142.95" y="155" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">да</text>
+<text x="184.45" y="155" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">да</text>
+<text x="211.95" y="155" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">да</text>
+<text x="239.45" y="155" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">да</text>
+<text x="266.95" y="155" text-anchor="middle" font-size="12.5" font-family="'Source Serif 4', Georgia, 'Times New Roman', serif" fill="#1a1612">да</text>
+<line x1="290.1" y1="85" x2="290.1" y2="107" stroke="#3a352f" stroke-width="1"/>
+<line x1="293.65" y1="85" x2="293.65" y2="107" stroke="#3a352f" stroke-width="1.6"/>
+
+</svg>
+</svg>

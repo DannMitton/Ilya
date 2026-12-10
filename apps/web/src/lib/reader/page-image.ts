@@ -30,23 +30,6 @@ export class ImageUndecodableError extends Error {
 const stemOf = (file: File): string => file.name.replace(/\.[^.]+$/, '') || 'page';
 
 /**
- * A stable id for one picture: the file name's stem plus a short content hash.
- *
- * Ruling A derives `pieceId` this way, and the retention ruling already records
- * "the original's name and hash", so this is the same fact under one name
- * rather than a second one invented for the reader.
- */
-export async function pieceIdFor(file: File): Promise<string> {
-	const stem = stemOf(file);
-	const digest = await crypto.subtle.digest('SHA-256', await file.arrayBuffer());
-	const hex = [...new Uint8Array(digest)]
-		.slice(0, 4)
-		.map((b) => b.toString(16).padStart(2, '0'))
-		.join('');
-	return `${stem}-${hex}`;
-}
-
-/**
  * Decode a picture and re-encode it as a GREYSCALE PNG.
  *
  * HEIC, named: Chromium and Firefox do not decode it, so `createImageBitmap`

@@ -17,11 +17,10 @@
  *
  * PURE. `syllableTargetIds` is unchanged; these sit beside it.
  */
-import type { ParseWarning, SlurEnd } from '@ilya/score-parser';
-import { mergeOnUpload, syllableTargetIds, type MergeResult, type Pairing, type PairingMap, type Slot, type TieAwareEvent } from './pairings';
+import type { ParseWarning } from '@ilya/score-parser';
+import { mergeOnUpload, syllableTargetIds, type MergeResult, type Pairing, type PairingMap, type Slot } from './pairings';
 import { slurContinuationIds, type SlurAwareEvent } from './sung-notes';
 export { slurContinuationIds, type SlurAwareEvent };
-
 
 export interface ObservedTargets {
 	/** The notes that may begin a syllable: today's, or today's less the slur continuations. */

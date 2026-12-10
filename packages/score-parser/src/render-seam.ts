@@ -19,6 +19,7 @@
  */
 import type { RenderBar } from './render-score';
 import { BAR_NUMBER, CYR_FONT_FAMILY, CYR_FONT_SIZE } from './staff-renderer';
+import { escAttr, escText } from './printed-marks';
 
 export interface SeamResult {
 	/** The system's markup, renamed. */
@@ -58,16 +59,16 @@ export interface SeamText {
 	tag: (bar: string, place: number) => string;
 }
 
-const esc = (t: string): string => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const esc = (t: string): string => escText(t).replace(/"/g, '&quot;'); // the two text sites keep their bytes: they have always escaped `"`
 const round2 = (v: number): number => Math.round(v * 100) / 100;
 /** An upper bound on an italic serif string's width in em per character, so the tag never passes the left edge. JUDGEMENT; e2e measures the real ink. */
 const EM_PER_CHAR = 0.62;
 
 /** The x of the leftmost ink of the group that is `id`'s own, not counting its hit rectangle. Undefined where there is no such group. */
 function groupLeft(svg: string, id: string): number | undefined {
-	const open = svg.search(new RegExp(`<g data-(?:verse-)?event-id="${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
+	const open = svg.search(new RegExp(`<g data-(?:verse-)?event-id="${escAttr(id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
 	// A rest is drawn in an anonymous group (`<g pointer-events="none">`) whose first child is its hit rectangle, so it is found by that.
-	const at = open >= 0 ? open : svg.search(new RegExp(`<rect data-(?:verse-)?hit="${id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
+	const at = open >= 0 ? open : svg.search(new RegExp(`<rect data-(?:verse-)?hit="${escAttr(id).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"`));
 	if (at < 0) return undefined;
 	const body = svg.slice(at, svg.indexOf('</g>', at)).replace(/^<rect data-(?:verse-)?hit="[^>]*>/, '');
 	const xs: number[] = [];

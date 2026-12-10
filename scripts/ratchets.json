@@ -5,21 +5,21 @@
     "apps/web/src/lib/i18n.ts": "The bilingual string table. It is data, and it grows with every ruled string."
   },
   "ceilings": {
-    "apps/web/src/routes/+page.svelte": 5553,
-    "apps/web/src/lib/components/Reading/LearnContent.svelte": 4099,
-    "packages/score-parser/src/staff-renderer.ts": 3332,
-    "apps/web/src/lib/score/Loupe.svelte": 2992,
-    "apps/web/src/lib/components/Drawer/InspectorPanel.svelte": 2432,
-    "packages/phonology/src/engine.ts": 2048,
-    "apps/web/src/lib/voice/CalibrationWizard.svelte": 1121,
-    "apps/web/src/lib/components/Drawer/Drawer.svelte": 1990,
-    "apps/web/src/lib/melody/MarkupPane.svelte": 1231,
-    "apps/web/src/lib/score/pairings.ts": 1422,
-    "apps/web/src/lib/insights/InsightsPane.svelte": 668,
-    "apps/web/src/lib/score/ScoreUploader.svelte": 867,
-    "apps/web/src/lib/score/CorrectionSurface.svelte": 1227,
+    "apps/web/src/routes/+page.svelte": 5524,
+    "apps/web/src/lib/components/Reading/LearnContent.svelte": 4097,
+    "packages/score-parser/src/staff-renderer.ts": 3328,
+    "apps/web/src/lib/score/Loupe.svelte": 2964,
+    "apps/web/src/lib/components/Drawer/InspectorPanel.svelte": 2397,
+    "packages/phonology/src/engine.ts": 2041,
+    "apps/web/src/lib/voice/CalibrationWizard.svelte": 1116,
+    "apps/web/src/lib/components/Drawer/Drawer.svelte": 1989,
+    "apps/web/src/lib/melody/MarkupPane.svelte": 1193,
+    "apps/web/src/lib/score/pairings.ts": 1318,
+    "apps/web/src/lib/insights/InsightsPane.svelte": 650,
+    "apps/web/src/lib/score/ScoreUploader.svelte": 865,
+    "apps/web/src/lib/score/CorrectionSurface.svelte": 1056,
     "packages/score-parser/src/mnx-parser.ts": 1170,
-    "packages/score-parser/src/musicxml-parser.ts": 1167,
-    "apps/web/src/lib/pipeline.ts": 901
+    "packages/score-parser/src/musicxml-parser.ts": 1162,
+    "apps/web/src/lib/pipeline.ts": 890
   }
 }

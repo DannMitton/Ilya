@@ -7,7 +7,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { detectScoreFormat, isHeifImage, ACCEPTED_EXTENSIONS, SNIFF_LENGTH } from './format-detection';
+import { detectScoreFormat, isHeifImage, SNIFF_LENGTH } from './format-detection';
 
 const utf8 = (s: string) => new TextEncoder().encode(s);
 
@@ -246,13 +246,7 @@ describe('detectScoreFormat: extension fallbacks', () => {
 	});
 });
 
-describe('accepted-extensions contract', () => {
-	it('lists exactly the formats dispatch can route (no aspirational entries)', () => {
-		expect(ACCEPTED_EXTENSIONS.split(',').sort()).toEqual(
-			['.json', '.mnx', '.mscz', '.musicxml', '.musx', '.mxl', '.pdf', '.xml', 'image/*'].sort()
-		);
-	});
-
+describe('how much of the file detection reads', () => {
 	it('needs no more than SNIFF_LENGTH bytes', () => {
 		// A MusicXML head padded past the sniff window still detects,
 		// because only the head is examined.
