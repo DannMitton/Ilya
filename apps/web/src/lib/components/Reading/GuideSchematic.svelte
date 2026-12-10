@@ -53,24 +53,18 @@
 </figure>
 
 <div class="hiw-key">
-	<div class="hiw-col">
-		<ul class="colours">
+	<ul class="trio">
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={SG} /></svg><span>{L.text}</span></li>
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={LV} /></svg><span>{L.music}</span></li>
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={RS} /></svg><span>{L.voice}</span></li>
-		</ul>
-		<ul>
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={SG} /></svg><span>{@html L.solid}</span></li>
 			<li><svg viewBox="0 0 28 28" aria-hidden="true" style="overflow:visible"><path d={full} transform="translate(0 3)" fill="#3A2F25" opacity=".3" /><path d={full} fill={LV} /></svg><span>{@html L.raised}</span></li>
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill="#DBC8CC" /></svg><span>{@html L.pale}</span></li>
-		</ul>
-	</div>
-	<div class="hiw-col">
-		<ul>
+	</ul>
+	<ul>
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#ECF0EA" stroke={SG} stroke-width="2.2" /></svg><span>{@html L.outline}</span></li>
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#F1EDF5" stroke={LV} stroke-width="2.2" stroke-dasharray="4 3" /></svg><span>{@html L.dashed}</span></li>
-		</ul>
-	</div>
+	</ul>
 </div>
 
 <style>
@@ -83,9 +77,6 @@
 		height: auto;
 	}
 	.hiw-key {
-		display: grid;
-		grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-		column-gap: 2rem;
 		margin: 0 0 2rem;
 		font-size: 0.85rem;
 		line-height: 1.4;
@@ -98,10 +89,10 @@
 		grid-template-columns: 1fr;
 		gap: 0.45rem;
 	}
-	.hiw-key ul.colours {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.45rem 1.25rem;
+	/* Colours on the first row and fills on the second, each fill under its own colour. */
+	.hiw-key ul.trio {
+		grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+		gap: 0.6rem 1.25rem;
 	}
 	.hiw-key li {
 		display: flex;
@@ -110,11 +101,8 @@
 		margin: 0;
 	}
 	.hiw-key svg {
-		width: 2.2rem;
+		width: 1.6rem;
 		height: 1.5rem;
 		flex: none;
-	}
-	.hiw-key ul.colours svg {
-		width: 1.5rem;
 	}
 </style>
