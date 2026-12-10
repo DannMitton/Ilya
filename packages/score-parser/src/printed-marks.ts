@@ -11,7 +11,6 @@
  */
 import type { Articulation, ParsedScore, SlurEnd, VocalLineEvent } from './types';
 
-/** `ScoreSource.origin` of a score the page reader (homr) read from an image. */
 /**
  * N.204 lane 125, step 3: the one attribute escaper. An attribute value escapes `&`, `<`, `>`, `"`, and `'`, so a
  * crafted measure number or note id can never close its quotes. A text node keeps the three-character escape
@@ -20,6 +19,7 @@ import type { Articulation, ParsedScore, SlurEnd, VocalLineEvent } from './types
 export const escText = (s: string): string => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 export const escAttr = (s: string): string => escText(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
+/** `ScoreSource.origin` of a score the page reader (homr) read from an image. */
 export const READ_SCAN_ORIGIN = 'homr-musicxml-from-image';
 
 /** Every kind of printed mark Markup can draw. */
