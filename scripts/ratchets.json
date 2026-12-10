@@ -7,7 +7,7 @@
   "ceilings": {
     "apps/web/src/routes/+page.svelte": 5553,
     "apps/web/src/lib/components/Reading/LearnContent.svelte": 4099,
-    "apps/web/src/lib/components/Reading/GuideContent.svelte": 1345,
+    "apps/web/src/lib/components/Reading/GuideContent.svelte": 1343,
     "packages/score-parser/src/staff-renderer.ts": 3332,
     "apps/web/src/lib/score/Loupe.svelte": 2992,
     "apps/web/src/lib/components/Drawer/InspectorPanel.svelte": 2432,

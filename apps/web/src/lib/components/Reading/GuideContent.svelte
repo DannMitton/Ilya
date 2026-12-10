@@ -436,7 +436,6 @@
 
 						<div class="chapter-band band-guide">
 							<h2 id="guide-how">Pourquoi <em>Ilya</em> fonctionne ainsi</h2>
-							<div class="band-deck">Ce qui se passe lorsque vous collez un poème, et pourquoi vous pouvez vérifier chaque symbole imprimé.</div>
 						</div>
 
 						<h4 id="guide-what">Que fait Ilya?</h4>
@@ -1063,7 +1062,6 @@
 
 						<div class="chapter-band band-guide">
 							<h2 id="guide-how">Why <em>Ilya</em> works this way</h2>
-							<div class="band-deck">What happens when you paste a poem, and why you can check every symbol it prints.</div>
 						</div>
 
 						<h4 id="guide-what">What does Ilya do?</h4>
