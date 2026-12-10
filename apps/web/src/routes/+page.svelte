@@ -7,14 +7,13 @@
 	import { loadDictionary, poemLibrary, type LoaderState } from '$lib/loader';
 	import { processText, wordGrid } from '$lib/pipeline';
 	import { applyOpenSyllabificationToLines } from '$lib/syllable-utils';
-	import type { LineData, WordStackData, SongMetadata, UserStressOverride, YoToggle, SyllableOverride } from '$lib/types';
+	import type { LineData, WordStackData, SongMetadata, SyllableOverride } from '$lib/types';
 	import { t, tOrEnglish, type Language } from '$lib/i18n';
 	import HeaderBar from '$lib/components/HeaderBar.svelte';
 	import WelcomeSheet from '$lib/components/Welcome/WelcomeSheet.svelte';
 	import Drawer from '$lib/components/Drawer/Drawer.svelte';
 	import {
 		buildSlotQueue,
-		firstPass,
 		syllableTargetIds,
 		refreshPairings,
 		drawPairings,
@@ -87,7 +86,6 @@
 		toRows,
 	} from '$lib/library/songs';
 	import type { SongSummary } from '$lib/library/driver';
-	import type { SongRecord } from '$lib/library/types';
 	import type { SourceBytes } from '$lib/library/driver';
 	import { ILYA_VERSION, ILYA_BUILD } from '$lib/version';
 	import type { OpenedLibrary } from '$lib/library';
@@ -172,7 +170,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		diffWordGrid,
 		emptyDiff,
 		rekeyByWord,
-		rekeyByWordChar,
 		type TextDiff,
 	} from '$lib/text-diff';
 	import { reseatByDiff } from '$lib/score/reseat';
