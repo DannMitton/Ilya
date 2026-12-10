@@ -1,0 +1,39 @@
+{
+  "upload_type": "software",
+  "title": "Ilya",
+  "version": "2026b",
+  "creators": [
+    {
+      "name": "Mitton, Dann"
+    }
+  ],
+  "description": "<p><em>Ilya</em> is a free, open-source, bilingual (English and French) tool for classical singers who sing in Russian. It transcribes Russian text into the International Phonetic Alphabet according to Craig M. Grayson's <em>Russian Lyric Diction</em> (DMA dissertation, University of Washington, 2012), and each transcription traces to a cited rule. Its three documents work together. TEXT gives each word its transcription, its stress-marked Cyrillic, and a gloss. MELODY sets the syllables under the notes of a score. INSIGHTS reads the score beside the singer's measured voice and points to the places where the music meets the singer's resonances and <em>passaggi</em>. <em>Ilya</em> runs in a web browser at https://ilya.dannmitton.com and works offline once installed.</p><p><em>Ilya</em> est un outil gratuit, à code ouvert et bilingue (français et anglais), destiné aux chanteuses et aux chanteurs classiques qui chantent en russe. Il transcrit le texte russe dans l’alphabet phonétique international selon <em>Russian Lyric Diction</em> de Craig M. Grayson (thèse de doctorat en arts musicaux, University of Washington, 2012), et chaque transcription renvoie à une règle citée. Ses trois documents travaillent ensemble. Le TEXTE donne pour chaque mot sa transcription, son cyrillique accentué et une glose. Le CHANT place les syllabes sous les notes d’une partition. Les APERÇUS lisent la partition à côté de la voix mesurée de l’interprète et signalent les endroits où la musique rencontre ses résonances et ses <em>passaggi</em>. <em>Ilya</em> fonctionne dans un navigateur Web à https://ilya.dannmitton.com et, une fois installé, hors ligne.</p>",
+  "notes": "Dann Mitton conceived and directed Ilya and is its scholarly authority and the author of its text. Claude models by Anthropic wrote the code under his direction, and Kimi by Moonshot AI contributed design direction. Every decision about what Ilya says and does is his. The README's section Design and Attribution gives the full account, and NOTICES.md gives every source and third-party licence.",
+  "access_right": "open",
+  "license": "AGPL-3.0-only",
+  "keywords": [
+    "Russian lyric diction",
+    "International Phonetic Alphabet",
+    "IPA transcription",
+    "singing",
+    "voice pedagogy",
+    "art song",
+    "vocal acoustics",
+    "resonance",
+    "passaggio",
+    "optical music recognition",
+    "MusicXML",
+    "diction lyrique russe",
+    "alphabet phonétique international",
+    "chant",
+    "pédagogie vocale",
+    "mélodie"
+  ],
+  "references": [
+    "Grayson, Craig M. 2012. \"Russian Lyric Diction: A Practical Guide with Introduction and Annotations and a Bibliography with Annotations on Selected Sources.\" DMA diss., University of Washington.",
+    "Mitton, Daniel A. 2020. \"Sung Russian for the Low Male Voice Classical Singer: The Latent Pedagogical Value of Sung Russian.\" DMA diss., University of Toronto. https://hdl.handle.net/1807/100864.",
+    "Richter, Laurence R. 2002. Mussorgsky's Complete Song Texts. Geneseo, NY: Leyerle Publications.",
+    "Ylonen, Tatu. 2022. \"Wiktextract: Wiktionary as Machine-Readable Structured Data.\" In Proceedings of the 13th Conference on Language Resources and Evaluation (LREC), 1317–1325. Marseille.",
+    "Liebhardt, Christian. homr: optical music recognition. https://github.com/liebharc/homr."
+  ]
+}
