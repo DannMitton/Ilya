@@ -7,7 +7,7 @@
 	Ruled by Dann 2026-11-12, entries 19 to 22: the zones are flat fills with no outline, the grid shows over them, the chart is
 	coded to Voice and the symbols are Lato IPA. The overlap is wanted, so zones blend by multiplication.
 	Lane 127 (Dann 2026-12-10): VOICE turned rose, so the hull, its dots, and the guide strokes here are rose; the four personal
-	ovals keep lavender (`--zone-personal`) so they stay apart from the rose [ɑ] zone, pending Dann's ruling.
+	ovals keep lavender (`--zone-personal`) so they stay apart from the rose [ɑ] zone (Dann ruled 2026-12-10 01:18 UTC: a data colour, not VOICE's section colour).
 -->
 <script lang="ts">
 	import type { Vowel } from '../engine/types';
