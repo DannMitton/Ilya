@@ -92,11 +92,11 @@ cloud2(DX-170,48,'web','l'); cloud2(DX+170,48,'models','r')
 o.append(f'<rect x="20" y="{FT}" width="{WID-40}" height="{FB-FT}" rx="30" fill="#ECE6D8"/>')
 line([(DX-170,74),(DX-170,BT-3)],dash=True); line([(DX+170,74),(DX+170,BT-3)],dash=True)
 o.append(f'<rect x="{DX-BW//2}" y="{BT}" width="{BW}" height="{BH}" rx="34" fill="#F5F1E8" stroke="#D8D4C8" stroke-width="1.5"/>')
-ix=DX-BW//2+70
-o.append(f'<g transform="translate({ix},{BT+56})" fill="none" stroke="{INK2}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="-30" y="-20" width="50" height="34" rx="3"/><path d="M-38 19 H28"/><rect x="30" y="-16" width="20" height="36" rx="4"/><path d="M37 15 H43"/></g>')
-o.append(f'<text x="{ix+80}" y="{BT+40}" class="dv">{L["device"][0]}</text><text x="{ix+80}" y="{BT+68}" class="s" style="text-anchor:start;font-size:15px">{L["device"][1]}</text><text x="{ix+80}" y="{BT+88}" class="s" style="text-anchor:start;font-size:15px">{L["store"][0]}</text>')
+ix=DX-BW//2+66
+o.append(f'<g transform="translate({ix},{BT+56})" fill="none" stroke="{INK2}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="-36" y="-20" width="50" height="34" rx="3"/><path d="M-44 19 H22"/><path d="M34 -18 V20" stroke-width="2"/><rect x="46" y="-16" width="20" height="36" rx="4"/><path d="M53 15 H59"/></g>')
+o.append(f'<text x="{ix+100}" y="{BT+40}" class="dv">{L["device"][0]}</text><text x="{ix+100}" y="{BT+68}" class="s" style="text-anchor:start;font-size:15px">{L["device"][1]}</text><text x="{ix+100}" y="{BT+88}" class="s" style="text-anchor:start;font-size:15px">{L["store"][0]}</text>')
 tile(A,Y1,SG,'text','in_text'); tile(B,Y1,LV,'score','in_score'); tile(Cc,Y1,RS,'voice','in_voice')
-tile(RL,Y2,LV,'treader','treader','dash'); tile(RR,Y2,LV,'mreader','mreader','dash')
+tile(RL,Y2,SG,'treader','treader','dash'); tile(RR,Y2,LV,'mreader','mreader','dash')  # text work is sage, notation lavender (hue-per-idea rule)
 tile(A,Y3,SG,'ipa','transcribe','mid'); tile(B,Y3,LV,'won','won','mid'); tile(Cc,Y3,RS,'profile','profile','mid')
 tile(AX,Y4,'#3A352F','analysis','analysis','mid')
 [o.append(f'<path d="{sq(x,Y5+9,T)}" fill="#3A2F25" opacity=".45" filter="url(#hiw-lift)"/>') for x in (A,B,Cc)]
