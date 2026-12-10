@@ -550,6 +550,7 @@ export function authorIn(author: string, language: 'en' | 'fr'): string {
  * Key: the surname as the text prints it, and the year.
  */
 export const OWED: Record<string, string> = {
+	'Vennard 1967': 'GUIDE, "The vowel chart and its departure from Vennard" (lane 132; RATIFIED by Dann 2026-12-09 13:58): *Singing: The Mechanism and the Technic*, 1967, p. 137, given in the sentence; its full reference is not yet in Sources',
 	'Challis 1989': 'Learn, the survey of earlier guides (`LearnContent.svelte:2081`, French `:32`): "pioneering Rachmaninoff volume", no title',
 	'Piatak 1991': 'Learn `:2081`; the title *Russian Songs and Arias* is in Grayson\'s introduction as the Guide quotes it (`GuideContent.svelte:488`), with no year',
 	'Richter 1999': 'Learn `:2081`: "six-volume series (1999-2008)", no titles',

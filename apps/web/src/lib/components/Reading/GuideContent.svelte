@@ -4,6 +4,8 @@
 	import { ILYA_VERSION, ILYA_BUILD, ILYA_VERSION_YEAR } from '$lib/version';
 	import GuideSources from './GuideSources.svelte';
 	import GuideSchematic from './GuideSchematic.svelte';
+	import { reportHref } from '$lib/report';
+	import { scrollToAnchor } from '$lib/scroll-to-anchor';
 
 	interface Props {
 		language: Language;
@@ -13,13 +15,427 @@
 	let { language, onready }: Props = $props();
 
 	onMount(() => onready?.());
+
+	/* Lane 132: the privacy statement's two Report links open the pre-filled email of `lib/report.ts`. */
+	const privacyReport = $derived(reportHref({ kind: 'general', place: language === 'fr' ? 'Votre vie privée' : 'Your privacy' }, language));
+
+	/* Lane 132: a link to another part of the GUIDE ("→ Set the reading right", "Go further") scrolls as the
+	   table of contents does, and writes the anchor to the address bar. */
+	function followGuideLink(event: MouseEvent) {
+		const a = (event.target as HTMLElement | null)?.closest('a[href^="#guide-"]');
+		if (!a) return;
+		event.preventDefault();
+		const id = a.getAttribute('href')!.slice(1);
+		history.pushState(null, '', `#${id}`);
+		scrollToAnchor(id);
+	}
 </script>
+
+<svelte:document onclick={followGuideLink} />
 
 						{#if language === 'fr'}
 						<h1>Guide</h1>
 
 						<div class="chapter-band band-guide">
-							<h2 id="guide-how">Comment fonctionne Ilya</h2>
+							<h2 id="guide-start">Commencer ici</h2>
+							<div class="band-deck"><em>Ilya</em> transcrit le russe chanté, le place sous les notes de votre partition et montre comment un chant se situe dans une voix. Cinq étapes vous mènent d’une page blanche à un chant prêt à étudier.</div>
+						</div>
+
+						<ol class="qs-steps">
+							<li><strong><a href="#guide-do-switch-language">Choisissez votre langue</a></strong> en haut de l’écran, pour qu’<em>Ilya</em> s’affiche entièrement en anglais ou en français.</li>
+							<li><strong><a href="#guide-qs-transcribe">Placez un chant</a></strong> dans ENTRÉE : tapez ou collez un poème, glissez-déposez ou ajoutez une partition, une numérisation ou une photographie.</li>
+							<li><strong><a href="#guide-qs-transcribe">Ouvrez TEXTE</a></strong> pour lire la transcription du chant.</li>
+							<li><strong><a href="#guide-qs-profile">Ouvrez VOIX</a></strong> pour présenter votre voix à <em>Ilya</em>. Indiquez votre type de voix générique, et <em>Ilya</em> utilise les valeurs typiques de ce type. Fournissez vos échantillons de voyelles en friture vocale, et <em>Ilya</em> personnalise ce qu’il vous montre.</li>
+							<li><strong><a href="#guide-qs-melody">Ouvrez CHANT et APERÇUS</a></strong> pour repérer où le chant rencontre votre voix.</li>
+						</ol>
+
+						<p>Chaque démarrage rapide vous accompagne dans une tâche, du début à la fin. Les constats d’<em>Ilya</em> gagnent à être lus avec l’oreille d’une professeure ou d’un professeur, que vous soyez cette personne ou que vous les lui montriez.</p>
+
+						<h3 id="guide-start-map">Où trouver quoi</h3>
+						<!-- [PICTURE: one labelled screen]; [CHECK AT FREEZE: every name] -->
+
+						<dl class="guide-map">
+							<dt>LES COMMANDES</dt>
+							<dd>Le volet qui s’ouvre à côté de la page, ou depuis le bas de l’écran d’un téléphone.</dd>
+							<dt>RÉPERTOIRE</dt>
+							<dd>Vos chants, avec leur exportation et leur importation.</dd>
+							<dt>PIÈCE</dt>
+							<dd>Le titre du chant, sa compositrice ou son compositeur, et sa poétesse ou son poète.</dd>
+							<dt>ENTRÉE</dt>
+							<dd>Le poème, les paroles et la partition.</dd>
+							<dt>VOIX</dt>
+							<dd>La voix pour laquelle <em>Ilya</em> lit : son type et ses voyelles enregistrées.</dd>
+							<dt>TEXTE</dt>
+							<dd>La transcription : API, russe et glose, mot par mot.</dd>
+							<dt>CHANT</dt>
+							<dd>La partition, annotée du timbre de chaque voyelle.</dd>
+							<dt>APERÇUS</dt>
+							<dd>Des constats sur la façon dont le chant se situe dans la voix.</dd>
+							<dt>LOUPE</dt>
+							<dd>Une mesure vue de près, où vous corrigez les notes et placez les syllabes.</dd>
+							<dt>LEÇONS</dt>
+							<dd>Un cours de diction lyrique russe.</dd>
+						</dl>
+
+						<div class="chapter-band band-guide">
+							<h2 id="guide-quickstarts">Démarrages rapides</h2>
+						</div>
+
+						<h3 id="guide-qs-transcribe">Transcrire un texte russe</h3>
+
+						<p class="qs-scene"><em>Vous avez un poème russe et vous voulez sa transcription prête pour la prochaine leçon.</em></p>
+
+						<ol class="qs-steps">
+							<li><strong>Ouvrez <em>Ilya</em></strong>, puis choisissez Commencer. Si <em>Ilya</em> propose de s’installer sur votre téléphone, les deux choix conviennent.</li>
+							<li><strong>Ouvrez ENTRÉE</strong> depuis le lien de la page vide de TEXTE. LES COMMANDES montent du bas de l’écran, avec ENTRÉE déjà ouverte.</li>
+							<li><strong>Collez le poème</strong> dans POÈME. <em>Ilya</em> en compte les lignes, pour que vous puissiez confirmer ce qu’il a reçu.</li>
+							<li><strong>Fermez LES COMMANDES</strong> pour revenir à la page. TEXTE présente chaque mot en colonne : l’API en haut, le russe au milieu et une courte glose en bas. Certains mots sont marqués « à vérifier » : le dictionnaire d’<em>Ilya</em> ne donne pas leur accent tonique. ANALYSE les compte pour vous.</li>
+							<li><strong>Sélectionnez un mot marqué</strong>, puis choisissez sa syllabe accentuée. Optez pour Mon choix si l’accent relève de votre propre jugement, ou pour Dictionnaire si vous l’avez trouvé dans un dictionnaire. Toutes les autres voyelles du mot s’ajustent alors à l’accent, car celui-ci détermine la sonorité du mot entier.</li>
+							<li><strong>Traitez chaque mot marqué</strong> de la même façon. Le compte descend à zéro, et la légende de la page nomme chaque marque que vous avez posée, afin que la personne qui vous enseigne ou vous accompagne voie quels choix sont les vôtres.</li>
+							<li><strong>Imprimez la transcription.</strong> Choisissez Imprimer, et <em>Ilya</em> ouvre la fenêtre d’impression de votre appareil. Enregistrez un PDF ou imprimez sur papier.</li>
+						</ol>
+
+						<p class="qs-leave"><strong>Vous repartez avec</strong> une transcription imprimée et la raison de chaque accent.</p>
+						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-word-stack">Lire un mot en colonne</a>, <a href="#guide-do-why-syllable">Comprendre pourquoi une syllabe sonne ainsi</a>, <a href="#guide-do-edit-a-gloss">Modifier une glose</a>.</p>
+
+						<h3 id="guide-qs-profile">Construire votre profil de résonances</h3>
+
+						<p class="qs-scene"><em>Vous voulez voir comment votre propre voix façonne chaque voyelle.</em></p>
+
+						<ol class="qs-steps">
+							<li><strong>Nommez votre profil</strong> dans VOIX. Le profil conserve tout ce qu’<em>Ilya</em> apprend sur cette voix.</li>
+							<li><strong>Choisissez votre type de voix</strong> dans Capter vos voyelles. <em>Ilya</em> établit une valeur par défaut pour chaque voyelle selon votre type de voix : six de ces valeurs sont tirées des publications, quatre sont des estimations propres d’<em>Ilya</em>. Ces valeurs se personnalisent à mesure qu’<em>Ilya</em> apprend à connaître votre voix. Lorsque les publications scientifiques sur la voix ne donnent aucune valeur pour votre type, <em>Ilya</em> le signale au moment de votre choix et nomme le type de voix le plus proche, qui lui sert de point de départ.</li>
+							<li><strong>Lancez la captation</strong> avec Commencer, et autorisez l’accès au microphone. <em>Ilya</em> écoute un instant le bruit ambiant, puis vous demande trois secondes de friture vocale pour s’assurer qu’il vous entend.</li>
+							<li><strong>Produisez chaque voyelle</strong> en friture vocale, une à la fois. Le grésillement dense et grave de la friture permet à <em>Ilya</em> de lire les résonances de votre conduit vocal plus clairement que ne le permet un son chanté. Ouvrez « Qu’est-ce que la friture vocale? » si vous découvrez ce son. <em>Ilya</em> conserve les mesures et efface l’enregistrement.</li>
+							<li><strong>Ouvrez Votre espace vocalique.</strong> La région de chaque voyelle apparaît sous la forme d’un ovale coloré, un repère visuel et non une mesure. Un point plein est une voyelle que vous avez captée. Un point évidé est une voyelle que vous n’avez pas captée : la valeur par défaut d’<em>Ilya</em> pour votre type de voix. Le tableau sous le graphique donne les deux résonances de chaque point en hertz (Hz) et le nom de la note la plus proche.</li>
+							<li><strong>Captez n’importe quelle voyelle</strong>, et captez-la de nouveau quand vous le souhaitez. Une nouvelle prise peut remplir un point évidé. Une reprise remplace votre lecture précédente, mais seulement si la nouvelle est aussi nette.</li>
+						</ol>
+
+						<p class="qs-leave"><strong>Vous repartez avec</strong> un profil de résonances, mesuré à partir de votre propre voix, sur lequel s’appuient CHANT et APERÇUS.</p>
+						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-range">Indiquer l’ambitus, la tessiture et le <em>passaggio</em></a>; Pourquoi <em>Ilya</em> écoute votre friture vocale; <a href="#guide-why-profile">Ce qu’il faut à <em>Ilya</em> pour compléter un profil</a>.</p>
+
+						<h3 id="guide-qs-melody">Lire CHANT</h3>
+
+						<p class="qs-scene"><em>Vous avez la partition d’un chant russe et vous voulez repérer où le timbre de chaque voyelle change pour une voix donnée.</em></p>
+
+						<ol class="qs-steps">
+							<li><strong>Préparez la voix</strong> dans VOIX : créez le profil de la personne pour qui vous lisez et choisissez un type de voix (voir Construire votre profil de résonances).</li>
+							<li><strong>Déposez la partition</strong> dans ENTRÉE : un fichier Finale, un fichier MusicXML, un PDF, une numérisation ou une photographie.</li>
+							<li><strong>Ouvrez CHANT</strong> pour voir le chant avec le russe et son API sous les notes. La hampe de chaque note montre le timbre de sa voyelle à cette hauteur : vers le bas pour le timbre ouvert, la couleur plus claire, plus proche de la parole; vers le haut pour le timbre fermé, la couleur plus ronde et plus sombre. Un contour rouge entoure une note dont la hauteur se situe à moins d’un demi-ton de la première résonance de sa voyelle (fR1). Une tête lavande, expliquée dans la légende, marque la hauteur de changement de timbre de cette voix pour cette voyelle. Un contour en pointillé ou une tête évidée repose sur une valeur par défaut : confirmez cette marque avec la voix de la personne.</li>
+							<li><strong>Sélectionnez une note</strong> pour voir sa mesure de près dans la LOUPE, avec ses syllabes et son API.</li>
+							<li><strong>Touchez une autre tonalité</strong> sur la règle, et les portées se redessinent aussitôt. ORIG. marque la tonalité imprimée : choisissez ORIG. ou Tonalité imprimée pour y revenir à tout moment. Annuler défait votre dernier changement.</li>
+						</ol>
+
+						<p class="qs-leave"><strong>Vous repartez avec</strong> une partition annotée qui montre où change le timbre de chaque voyelle, dans toutes les tonalités que vous essayez.</p>
+						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-qs-insights">Lire APERÇUS</a>; <a href="#guide-markup-notation">La notation de CHANT</a>; <a href="#guide-do-confirm-poem">Choisir le poème qui correspond à votre chant</a>.</p>
+
+						<h3 id="guide-qs-insights">Lire APERÇUS</h3>
+
+						<p class="qs-scene"><em>Vous choisissez des chants russes pour une voix, peut-être la vôtre, et vous voulez des constats à peser, chant par chant.</em></p>
+
+						<ol class="qs-steps">
+							<li><strong>Choisissez le profil</strong> de la personne dans VOIX, puis ajoutez le chant, pour qu’APERÇUS lise ce chant en fonction de cette voix.</li>
+							<li><strong>Ouvrez APERÇUS.</strong> La page nomme la voix pour laquelle elle lit et indique où cette voix repose sur des valeurs par défaut, pour que vous sachiez quels constats confirmer avec la voix de la personne.</li>
+							<li><strong>Faites défiler les constats</strong> dans l’ordre. Chacun renvoie à une mesure précise du chant et dit ce qu’en retiennent les publications scientifiques sur la voix, pour que vous puissiez le confronter à ce que vous entendez dans la voix de la personne.</li>
+							<li><strong>Allez aux notes de fin.</strong> Chaque constat y cite sa source, pour que vous puissiez lire le raisonnement vous-même.</li>
+							<li><strong>Choisissez une tonalité suggérée</strong> lorsqu’APERÇUS en propose une : le bouton Essayer cette tonalité apparaît à côté. Les constats suivent la tonalité, pour que vous voyiez ce qui change. Pour choisir n’importe quelle tonalité, utilisez Essayer une autre tonalité dans PIÈCE, qui ouvre la règle par-dessus CHANT. Lorsque certaines notes sortent de l’ambitus que vous avez indiqué dans VOIX, un trait plein souligne la tonalité qui ramène le plus de notes dans cet ambitus et qui, en cas d’égalité, compte le moins d’endroits où le timbre d’une voyelle change; un trait en pointillé souligne la tonalité qui arrive au deuxième rang.</li>
+							<li><strong>Imprimez les constats.</strong> Choisissez Imprimer, et la page réunit les constats et leurs sources, pour que vous puissiez les apporter à la leçon.</li>
+						</ol>
+
+						<p class="qs-leave"><strong>Vous repartez avec</strong> des constats pour chaque chant, placés aux mesures qu’ils concernent, pour éclairer votre décision.</p>
+						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-citation">Suivre une référence</a>; <a href="#guide-why-teacher"><em>Ilya</em> et l’oreille d’une professeure ou d’un professeur</a>.</p>
+
+						<h3 id="guide-qs-reading">Corriger la lecture</h3>
+
+						<p class="qs-scene"><em>Vous avez photographié ou numérisé une partition imprimée, et vous voulez que la lecture d’<em>Ilya</em> soit fidèle à l’original, mesure par mesure.</em></p>
+
+						<p>Suivez ces étapes avant de lire CHANT ou APERÇUS.</p>
+
+						<ol class="qs-steps">
+							<li><strong>Ajoutez l’image</strong> dans ENTRÉE. Un bandeau vous indique qu’<em>Ilya</em> a tiré cette partition d’une image, pour que vous pensiez à vérifier sa lecture sur votre original.</li>
+							<li><strong>Sélectionnez une note</strong> dans CHANT pour ouvrir la LOUPE sur sa mesure. La mesure imprimée de votre partition s’affiche à côté de la lecture d’<em>Ilya</em>, pour que vous puissiez comparer les deux d’un coup d’œil. Lorsqu’<em>Ilya</em> n’a pas pu lire les paroles de certaines mesures, un autre bandeau nomme ces mesures : choisissez-en une pour ouvrir la LOUPE à cet endroit.</li>
+							<li><strong>Parcourez les mesures</strong> avec Mesure précédente et Mesure suivante. Lorsque les temps d’une mesure ne correspondent pas au chiffrage de mesure, l’étiquette de la LOUPE l’indique, par exemple « mes. 12 · 3 sur 4, incomplète », pour que vous repériez vite une note mal lue.</li>
+							<li><strong>Corrigez la note</strong> dans CORRECTIONS : changez sa durée, sa hauteur ou son altération, ajoutez une petite note, ou changez l’armure à partir de cette mesure, pour que la lecture d’<em>Ilya</em> soit fidèle à l’original.</li>
+							<li><strong>Placez une syllabe</strong> dans SYLLABES : sélectionnez sa note, puis touchez la syllabe, et elle se pose sur cette note, pour que les paroles tombent sous les notes comme dans l’original. Ajoutez une frontière après un mot là où l’original en montre une.</li>
+							<li><strong>Revenez à CHANT</strong>, puis à APERÇUS, une fois que chaque mesure correspond à l’original, pour que tout ce qu’<em>Ilya</em> vous montre repose sur votre partition corrigée.</li>
+						</ol>
+
+						<p class="qs-leave"><strong>Vous repartez avec</strong> une partition fidèle à l’original, prête pour toutes les étapes suivantes.</p>
+						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-fix-scan">Corriger une partition numérisée</a>; <a href="#guide-do-break">Placer une frontière après un mot</a>.</p>
+
+						<div class="chapter-band band-guide">
+							<h2 id="guide-howdo">Comment…</h2>
+						</div>
+
+						<h3 id="guide-do-around">S’y retrouver</h3>
+
+						<div class="guide-entry">
+							<h4 id="guide-do-switch-language" class="run-in">Changer de langue.</h4>
+							<p>Choisissez le bouton de langue en haut à droite de l’écran. Il bascule vers l’autre langue, English sur une page en français et Français sur une page en anglais, pour qu’un seul geste fasse passer tout <em>Ilya</em> dans cette langue. Vos chants, votre voix et vos choix restent tels quels.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-controls" class="run-in">Ouvrir et fermer LES COMMANDES.</h4>
+							<p>Sur un ordinateur, LES COMMANDES se trouvent à gauche de la page et restent ouvertes. Sur un téléphone, touchez LES COMMANDES au bas de l’écran pour les faire monter, puis touchez « la page » pour revenir à votre chant.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-install-ilya" class="run-in">Installer <em>Ilya</em>.</h4>
+							<p>Choisissez Installer lorsqu’<em>Ilya</em> vous le propose, pour qu’il puisse s’ouvrir comme une application sur votre téléphone ou votre ordinateur, sans onglet de navigateur. <em>Ilya</em> fonctionne hors ligne dans les deux cas. Sur un iPhone, touchez Partager, puis « Sur l’écran d’accueil ». Si vous choisissez Plus tard, <em>Ilya</em> vous le propose de nouveau au bout de trente jours.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-songs" class="run-in">Créer, renommer ou supprimer un chant.</h4>
+							<p>Choisissez Nouveau chant dans RÉPERTOIRE pour commencer un chant vide, afin que chaque pièce garde son propre texte et sa propre partition. Sélectionnez un chant pour l’ouvrir. Sur le chant ouvert, Renommer lui donne un nouveau nom, et Supprimer le retire de cet appareil avec son fichier de partition et tous ses placements; <em>Ilya</em> ne peut pas annuler cette action. Supprimer apparaît dès que vous avez plus d’un chant. Avant de supprimer, choisissez Exporter ce chant pour en garder une copie.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [RATIFIED 2026-12-10 03:08-03:09, lane 131 redraft] -->
+							<h4 id="guide-do-keep-safe" class="run-in">Protéger votre travail.</h4>
+							<p>RÉPERTOIRE conserve chaque chant sur lequel vous travaillez dans ce navigateur, sur cet appareil. Exportez votre travail dans RÉPERTOIRE, sous EXPORTATION ET IMPORTATION, pour en garder une copie si le navigateur efface un jour ses données. Exporter ce chant enregistre un seul chant. Tout exporter enregistre tous vos chants, avec vos voix, vos gloses et vos préférences pour l’API. Le fichier reste sur votre appareil. Choisissez Importer un fichier pour ramener votre travail, ici ou sur un autre appareil.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-import-duplicate" class="run-in">Importer un chant que vous avez déjà.</h4>
+							<p>Lorsqu’un fichier que vous importez contient un chant que vous avez déjà, <em>Ilya</em> indique la date de la dernière modification de chacun et vous demande lequel garder, pour que la décision vous revienne. Choisissez Prendre celui de ce fichier pour remplacer le vôtre, Conserver les deux pour garder le vôtre et ajouter l’autre à côté, ou Conserver le mien pour laisser le vôtre tel quel. <em>Ilya</em> ne peut pas annuler le remplacement. Une voix que vous avez déjà soulève la même question.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-read-larger" class="run-in">Lire les mots en plus grand sur un téléphone.</h4>
+							<p>Choisissez Lire, sous la page dans TEXTE, pour ouvrir l’aide à la lecture, afin de lire les mots et leur transcription en API à une taille adaptée à un petit écran. L’aide à la lecture montre la même transcription sans la page autour, et elle ne s’imprime pas. Choisissez La page pour y revenir.</p>
+						</div>
+
+						<h3 id="guide-do-pronounce">Prononcer un texte</h3>
+
+						<div class="guide-entry">
+							<h4 id="guide-do-paste-a-poem" class="run-in">Coller un poème.</h4>
+							<p>→ <a href="#guide-qs-transcribe"><em>Transcrire un texte russe</em></a>, étapes 2 à 4.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-word-stack" class="run-in">Lire un mot en colonne.</h4>
+							<p>Chaque mot s’étage sur trois lignes : l’API en haut, le russe au milieu et une courte glose en bas. Sélectionnez un mot pour ouvrir sa fiche dans ANALYSE, afin de voir comment <em>Ilya</em> est arrivé à sa transcription.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-verify" class="run-in">Traiter un mot « à vérifier ».</h4>
+							<p>→ <a href="#guide-qs-transcribe"><em>Transcrire un texte russe</em></a>, étapes 4 à 6.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-readings" class="run-in">Choisir entre les lectures d’un mot.</h4>
+							<p>Lorsque le dictionnaire contient plus d’une lecture d’un mot, comme за́мок (château) et замо́к (serrure), DICTIONNAIRE présente chacune avec son accent tonique, sa partie du discours et sa glose. Touchez la lecture qui convient au poème, pour que l’accent tonique, les voyelles et la glose la suivent.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-yo" class="run-in">Rétablir un ё manquant.</h4>
+							<p>Bien des textes imprimés remplacent ё par е. Dans la fiche d’un mot, touchez le petit ё à côté d’un е dans la Décomposition par caractère, puis choisissez Dictionnaire, Compositrice ou compositeur, ou Mon choix, pour qu’<em>Ilya</em> transcrive le ё et note sa provenance. Touchez de nouveau le ё pour revenir au е.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-poem-lyrics" class="run-in">Choisir POÈME ou PAROLES.</h4>
+							<p>ENTRÉE contient deux versions du texte d’un chant. POÈME est le poème qui fait autorité, tel que son auteur l’a publié. PAROLES est le texte que le compositeur a mis en musique, avec chaque écart par rapport au poème : reprises, omissions, ajouts et mots modifiés. Tant qu’aucune partition avec paroles n’est arrivée, TEXTE transcrit ce que vous collez, saisissez ou déposez dans ENTRÉE, quel que soit le champ affiché (POÈME ou PAROLES). Dès qu’une partition fournit ses paroles chantées, le champ PAROLES s’en remplit et <em>Ilya</em> place chaque syllabe sous sa note. Le champ PAROLES met en couleur les mots qui diffèrent du poème : le champ POÈME grise les mots que le compositeur a laissés de côté, et le champ PAROLES affiche en sauge les reprises et le texte modifié. Par défaut, TEXTE transcrit le champ PAROLES, car <em>Ilya</em> est avant tout un outil pour le répertoire vocal, et le son d’un mot chanté dépend des mots qui l’entourent. Selon Grayson (p. 248), la ponctuation et la phrase implicite, là où l’on pourrait marquer une pause, sont des frontières que ne franchit aucune assimilation, pas même celle du voisement. <em>Ilya</em> traite un silence dans la ligne vocale comme une telle pause : là où une partition place un silence entre <em>так</em> et <em>засыпаю</em>, <em>так</em> garde son [k]; chanté sans interruption, il prend [ɡ] devant le [z]. Pour consulter à tout moment le poème qui fait autorité, choisissez POÈME dans ENTRÉE : TEXTE transcrit alors le poème entier tel que publié, y compris les mots que le compositeur a laissés de côté, et le signale par une ligne au-dessus de la page. Choisissez PAROLES dans ENTRÉE pour revenir.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-hyphens" class="run-in">Saisir les syllabes vous-même.</h4>
+							<p>Dans le champ PAROLES, vous pouvez diviser un mot en ses syllabes chantées à l’aide de traits d’union, comme votre partition les imprime : ве-ли-кий. <em>Ilya</em> lit tout de même le mot entier pour son accent tonique et son sens, et place chaque syllabe que vous marquez sous sa note. Là où vous ne saisissez aucun trait d’union, <em>Ilya</em> divise le mot lui-même. TEXTE affiche le mot tel que vous l’avez saisi.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-why-syllable" class="run-in">Comprendre pourquoi une syllabe sonne ainsi.</h4>
+							<p>Dans la fiche d’un mot, la Décomposition par caractère place chaque syllabe dans sa propre colonne et nomme sa position par rapport à l’accent tonique, car cette position façonne le son de sa voyelle. Touchez une lettre pour lire la règle qui explique sa sonorité, et la page correspondante dans Grayson. Pour déplacer l’accent tonique, choisissez la syllabe voulue, puis sélectionnez « Dictionnaire », « Compositrice ou compositeur » ou « Mon choix ». LEÇONS enseigne chaque règle en détail.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-move-consonant" class="run-in">Déplacer une consonne d’une syllabe à l’autre.</h4>
+							<p>Dans la fiche d’un mot, faites glisser une consonne située au bord d’une syllabe vers la syllabe voisine, afin que la coupe syllabique corresponde à votre façon de chanter le mot. Les voyelles restent dans leur syllabe, car chaque voyelle en est le noyau. Un signe mou ou dur se déplace avec sa consonne, et les consonnes d’un groupe se déplacent une à la fois. POÈME et PAROLES gardent chacun leur propre coupe. Dans PAROLES, les mots sous la partition suivent votre coupe. Touchez la flèche de réinitialisation, en haut à droite de la fiche, pour annuler toutes vos modifications à ce mot.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-reconstitute" class="run-in">Reconstituer un seul mot.</h4>
+							<p>Cochez Reconstitution ponctuelle dans la fiche d’un mot pour annuler la réduction vocalique de ce seul mot, afin que chaque voyelle non accentuée réduite de ce mot retrouve sa pleine valeur, en tout ou en partie, comme Grayson le permet dans une musique lente et soutenue. Si Reconstitution est activée (dans LES COMMANDES, section API), la case devient Réduction ponctuelle et rend au mot la réduction par défaut. La case n’apparaît que là où les deux transcriptions diffèrent. La section LEÇONS explique la reconstitution et jusqu’où revient chaque voyelle.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-edit-a-gloss" class="run-in">Modifier une glose.</h4>
+							<p>Dans la fiche d’un mot, ouvrez DICTIONNAIRE et saisissez votre glose dans son champ. Elle remplace celle du dictionnaire sur la page et à l’impression. Elle appartient à ce chant, dans la langue où vous l’avez saisie, et elle demeure d’une transcription à l’autre, sauf si le mot qu’elle accompagne change. Choisissez <strong>Utiliser pour ce mot dans vos autres chants</strong> pour qu’elle s’affiche partout où le dictionnaire n’a pas de glose pour ce mot. Choisissez <strong>Ne plus utiliser</strong> pour la retirer.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-ipa" class="run-in">Régler vos préférences pour l’API.</h4>
+							<p>Dans LES COMMANDES, ouvrez la section API et choisissez la façon d’écrire la transcription, pour qu’elle suive les conventions que vous enseignez ou lisez. L’analyse du texte par <em>Ilya</em> reste la même.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-from-the-page" class="run-in">Modifier un élément directement sur la page.</h4>
+							<p>Touchez un mot, une note ou une clé, et <em>Ilya</em> ouvre la commande qui modifie cet élément, avec son réglage actuel. Explorez librement : touchez tout ce que vous voulez changer, et chaque changement a son propre retour en arrière.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-print" class="run-in">Imprimer.</h4>
+							<p>Choisissez Imprimer sous la page, et la fenêtre d’impression de votre appareil s’ouvre, pour que vous puissiez imprimer sur papier ou enregistrer un PDF. Imprimer figure sous la page de TEXTE, de CHANT et d’APERÇUS.</p>
+						</div>
+
+						<h3 id="guide-do-underlay">Placer les paroles sous les notes</h3>
+
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE: MuseScore] -->
+							<h4 id="guide-do-bring-score" class="run-in">Importer une partition.</h4>
+							<p>Déposez un fichier dans ENTRÉE ou choisissez-en un, pour qu’<em>Ilya</em> place votre texte sous les notes de la partition. <em>Ilya</em> lit les fichiers Finale, MusicXML, MuseScore et MNX, ainsi que les PDF, les numérisations et les photographies. Comparez la lecture d’un PDF, d’une numérisation ou d’une photographie avec l’original, car <em>Ilya</em> les lit à partir de l’image de leurs pages.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-score-met-before" class="run-in">Importer une partition qu’<em>Ilya</em> a déjà rencontrée.</h4>
+							<p>Lorsque vous importez une partition dans un nouveau chant et qu’<em>Ilya</em> la reconnaît comme celle d’un chant du RÉPERTOIRE, il affiche ce message : <em>Ilya</em> a déjà rencontré cette musique. Choisissez Ouvrir ce chant pour retrouver le travail qu’il contient déjà, ou Le placer dans ce chant pour commencer celui-ci à partir du fichier.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-replace-music" class="run-in">Remplacer la musique d’un chant.</h4>
+							<p>Lorsque vous importez une autre partition dans un chant et que certains de vos placements de syllabes n’y trouveraient aucune note, <em>Ilya</em> vous consulte avant de changer quoi que ce soit. Le remplacement emporte le chant entier : son titre, son fichier de partition et tous ses placements. <em>Ilya</em> ne peut pas l’annuler. Choisissez Exporter ce chant d’abord pour en garder une copie, afin de pouvoir retrouver votre travail; la question reste ouverte. Choisissez ensuite Remplacer ce chant pour repartir de la nouvelle partition, ou Conserver ce chant pour le laisser tel quel.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-read-a-banner" class="run-in">Lire une bannière.</h4>
+							<p>Une bannière dans ENTRÉE vous indique comment <em>Ilya</em> a lu votre partition et ce qu’il faut vérifier. Pour une partition lue à partir d’une image, elle vous invite à comparer la lecture d’<em>Ilya</em> avec l’original et à la corriger dans CORRECTIONS, dans la LOUPE. Là où <em>Ilya</em> n’a pas pu lire les paroles de certaines mesures, la bannière les indique : choisissez une mesure pour voir l’original à cet endroit et y inscrire les mots manquants. Choisissez Ignorer pour fermer une bannière une fois que vous y avez donné suite.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-confirm-poem" class="run-in">Confirmer le poème trouvé par <em>Ilya</em>.</h4>
+							<p>Quand <em>Ilya</em> trouve le poème de votre chant dans sa bibliothèque, il remplit POÈME et affiche un encadré au-dessus du champ, avec le titre, le poète et la source du poème. Les mots en couleur du champ PAROLES montrent alors où la mise en musique s’écarte du poème. Choisissez Conserver ce poème pour le garder, ou Pas ce poème pour vider POÈME. Annuler rétablit le poème tant que vous restez dans ce chant.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-fix-scan" class="run-in">Corriger une partition numérisée.</h4>
+							<p>→ <a href="#guide-qs-reading"><em>Corriger la lecture</em></a>.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-correct-music" class="run-in">Corriger la musique dans la LOUPE.</h4>
+							<p>Sélectionnez une note, puis ouvrez CORRECTIONS dans la LOUPE, afin que la lecture d’<em>Ilya</em> corresponde à votre partition imprimée. Vous y corrigez la note elle-même : sa hauteur (d’un degré, d’un demi-ton ou d’une octave), sa durée, son point et ses signes (staccato, tenuto, point d’orgue, respiration), ou vous la supprimez. Vous corrigez ce qui l’entoure : petites notes, liaisons de prolongation, silences, nolets et barres de mesure. Vous corrigez enfin la mesure : l’armure ou le chiffrage à partir de cette mesure, ou une mesure qui contient les temps de plusieurs mesures, que vous pouvez diviser. → <a href="#guide-qs-reading"><em>Corriger la lecture</em></a>.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-loupe-undo" class="run-in">Annuler une modification dans la LOUPE.</h4>
+							<p>Choisissez Annuler, en haut à droite de la LOUPE, pour revenir sur votre dernière modification, afin d’essayer une correction en toute liberté. Refaire la rétablit. Les deux apparaissent dès qu’il y a une modification à annuler ou à refaire. Pour effacer toutes les corrections d’une note, choisissez Annuler mes corrections sur cette note dans CORRECTIONS.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-place-syllables" class="run-in">Placer les syllabes sous les notes.</h4>
+							<p>Sélectionnez une note pour ouvrir la LOUPE, puis ouvrez SYLLABES. Touchez une syllabe : elle se pose sur la note sélectionnée, pour que les paroles tombent sous les notes comme dans l’original. Placer à partir d’ici remplit les notes libres dans l’ordre à partir de la note sélectionnée, à raison d’une syllabe par note, et vous laisse les mélismes. Retirer le placement renvoie les syllabes dans la rangée, pour cette mesure, jusqu’à la fin ou pour toute la pièce.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-melisma" class="run-in">Étendre une syllabe sur plusieurs notes.</h4>
+							<p>Dans la LOUPE, ouvrez CORRECTIONS et, sous PLACEMENT DES PAROLES, activez Mélisme pour la note sélectionnée, afin qu’elle prolonge la syllabe précédente au lieu d’en recevoir une nouvelle. Utilisez les flèches à côté de « Les syllabes, jusqu’à la fin du texte » ou de « Les syllabes, jusqu’à la prochaine note libre » pour décaler une suite de syllabes.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-break" class="run-in">Placer une frontière après un mot.</h4>
+							<p>Une frontière syntaxique est un endroit où l’on entend une unité du texte se terminer avant que la suivante commence. À une frontière syntaxique, la voix fait une rupture de phonation : une interruption de la phonation continue. Une frontière syntaxique arrête l’assimilation régressive de voisement. Prenez l’exemple de <em>на вас благодать</em> : sans frontière, le <em>с</em> final de <em>вас</em> [s] devient voisé [z] devant le <em>б</em> de <em>благодать</em>, et une frontière après <em>вас</em> le laisse non voisé (Grayson 2012, p. 255). Le # vient de la linguistique. Il marque une frontière que ni la ponctuation, ni une fin de ligne, ni un silence n’indiquent déjà. Vous pouvez en placer une de deux façons. Cliquez sur une note dans CHANT pour ouvrir la LOUPE, ouvrez SYLLABES, puis appuyez sur Frontière après ce mot. Ou tapez # après le mot dans PAROLES. <em>Ilya</em> applique la frontière à la fin du mot, avec tout mot court qui s’y rattache, et la frontière s’écrit alors # sur la ligne API, après la dernière syllabe de ce mot. Pour retirer une frontière, appuyez sur Retirer la frontière dans SYLLABES, ou supprimez le # dans PAROLES.</p>
+						</div>
+
+						<h3 id="guide-do-voice">Connaître votre voix</h3>
+
+						<div class="guide-entry">
+							<h4 id="guide-do-choose-a-voice-type" class="run-in">Choisir un type de voix.</h4>
+							<p>→ <a href="#guide-qs-profile"><em>Construire votre profil de résonances</em></a>, étape 2.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-record-fry" class="run-in">Capter vos voyelles en friture vocale.</h4>
+							<p>→ <a href="#guide-qs-profile"><em>Construire votre profil de résonances</em></a>, étapes 3 et 4.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-record-again" class="run-in">Capter de nouveau une voyelle.</h4>
+							<p>Ouvrez la porte de captation dans VOIX et captez de nouveau la voyelle, pour qu’une nouvelle prise puisse remplacer la précédente. Cette porte s’intitule Capter vos voyelles, Continuer la captation ou Capter de nouveau une voyelle, selon le nombre de voyelles que vous avez captées. Une nouvelle prise remplace votre lecture précédente lorsqu’elle est au moins aussi nette.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-provisional" class="run-in">Confirmer une voyelle provisoire.</h4>
+							<p>Une voyelle provisoire est une voyelle captée dont la lecture reste à confirmer. VOIX la marque Provisoire dans le tableau sous le graphique, et CHANT la nomme dans la ligne consacrée à votre profil. Captez-la de nouveau dans VOIX, pour qu’une prise nette puisse la confirmer.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-profiles" class="run-in">Garder un profil pour chaque voix.</h4>
+							<p>Touchez le nom de la voix en haut de VOIX pour ouvrir sa liste, et choisissez Créer pour créer un profil pour une autre voix, afin que chaque chanteuse ou chanteur, ou chaque style d’une même voix, garde ses propres lectures. Choisissez une voix dans la liste pour l’utiliser; CHANT et APERÇUS lisent la voix choisie. Dupliquer copie une voix comme point de départ d’une variante, Renommer en change le nom, et Supprimer retire une voix et ses lectures de cet appareil.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-range" class="run-in">Décrire votre ambitus, votre zone de travail confortable et vos <em>passaggi</em>.</h4>
+							<p>Dans VOIX, ouvrez Décrire votre voix et choisissez la lettre, l’altération et l’octave de chaque note, pour que CHANT et APERÇUS cernent votre voix de plus près. La note s’affiche sur une petite portée à mesure que vous choisissez. Chaque champ est facultatif : là où l’un d’eux reste vide, l’analyse reste large pour cette dimension. Les valeurs s’enregistrent au fil de la saisie, et vous pouvez les modifier ou les effacer à tout moment.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-voice-questions" class="run-in">Répondre aux questions sur votre voix.</h4>
+							<p>Dans VOIX, ouvrez Décrire votre voix et répondez aux cinq questions sur l’état actuel de votre voix, pour qu’APERÇUS adapte ses commentaires à votre voix. Elles portent sur son aigu, son grave, les <em>passaggi</em>, les notes soutenues et le chant <em>piano</em> dans l’aigu. Chaque question est facultative, et vous pouvez modifier une réponse quand vous le souhaitez. Pour en laisser une ouverte, passez-la ou choisissez Je ne sais pas.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-insights-shares" class="run-in">Choisir ce que partage APERÇUS.</h4>
+							<p>Dans VOIX, ouvrez Ce que partagent les APERÇUS, et comment, pour que les commentaires portent sur ce qui vous intéresse, dans des termes qui vous conviennent. Choisissez les sujets, et indiquez votre aisance avec les termes d’acoustique vocale; votre réponse règle le niveau technique des formulations. Choisissez ensuite si chaque commentaire propose deux suggestions ou toutes, avec ou sans images et métaphores.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-recording" class="run-in">Savoir ce que devient votre captation.</h4>
+							<p><em>Ilya</em> écoute pendant que vous produisez vos voyelles en friture vocale et n’en garde que les mesures; il efface le son. Votre microphone s’éteint dès que vous quittez la captation, et votre voix ne quitte jamais cet appareil.</p>
+						</div>
+
+						<h3 id="guide-do-suits">Juger si un chant convient à une voix</h3>
+
+						<div class="guide-entry">
+							<h4 id="guide-do-read-insights" class="run-in">Lire APERÇUS.</h4>
+							<p>→ <a href="#guide-qs-insights"><em>Lire APERÇUS</em></a>.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-consideration" class="run-in">Lire la liste À considérer.</h4>
+							<p>Allez aux notes qui terminent CHANT, sur la dernière page ou sur une feuille à part, pour trouver À considérer, afin de voir, mesure par mesure, où ce chant rencontre votre voix. Chaque ligne indique une mesure et ce qui s’y passe : par exemple, une note sort de l’ambitus que vous avez indiqué, une voyelle rencontre votre première résonance ou tombe près de votre <em>passaggio</em>, une voyelle prolongée se trouve au sommet de votre ambitus, ou encore la couleur d’une voyelle change à l’intérieur d’un mot. Bon nombre de lignes proposent une piste à essayer. La liste s’imprime avec CHANT et peut donc vous accompagner à votre leçon.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE: after lane 120] -->
+							<h4 id="guide-do-try-another-key" class="run-in">Essayer une autre tonalité.</h4>
+							<p>Dans PIÈCE, dans LES COMMANDES, choisissez Essayer une autre tonalité : la règle des tonalités s’ouvre par-dessus CHANT, ou au bas de l’écran sur un téléphone. Touchez un repère de la règle : les portées se redessinent aussitôt, et l’affichage indique l’intervalle et la tonalité. Pour revenir à la tonalité imprimée, touchez ORIG., choisissez Annuler, ou choisissez Tonalité imprimée dans PIÈCE. Lorsque certaines notes sortent de l’ambitus que vous avez indiqué dans VOIX, un trait plein souligne la tonalité qui ramène le plus de notes dans cet ambitus et qui, en cas d’égalité, compte le moins d’endroits où le timbre d’une voyelle change; un trait en pointillé souligne la tonalité qui arrive au deuxième rang.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-spell-key" class="run-in">Noter une tonalité autrement.</h4>
+							<p>Là où deux tonalités sonnent de la même façon, comme ré bémol majeur et do dièse majeur, la règle des tonalités affiche les deux notations sous un même repère : en gras, celle qui est utilisée; estompé, l’équivalent enharmonique. Touchez l’équivalent enharmonique pour l’utiliser à la place. La musique sonne de la même façon; seule sa notation change.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-octave" class="run-in">Lire une ligne vocale à votre octave.</h4>
+							<p>Lorsqu’une ligne vocale se situe à une octave de l’ambitus que vous avez indiqué dans VOIX, comme c’est souvent le cas d’une partie en clé de sol pour une voix grave, <em>Ilya</em> la lit dans votre octave, pour que ses constats correspondent à votre voix. Touchez Telle qu’écrite pour lire plutôt la ligne à son octave imprimée, et Lire pour votre ambitus pour revenir à votre octave.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-set-your-tempo" class="run-in">Régler votre tempo.</h4>
+							<p>Touchez Modifier le tempo, sur la ligne TEMPO dans ENTRÉE ou sur la ligne de phonation dans APERÇUS, pour indiquer la vitesse à laquelle vous chanterez, afin que les durées calculées, comme votre temps de phonation, en tiennent compte. Choisissez l’unité de temps, puis réglez le nombre avec − et +, ou saisissez-le. Lorsque vous choisissez une autre unité, le nombre se convertit pour que la vitesse reste la même : une noire pointée à 60 devient une croche à 180. La ligne TEMPO indique d’où vient son chiffre : imprimé, estimé ou votre tempo. Pour revenir au tempo imprimé ou estimé, touchez Utiliser l’estimation d’<em>Ilya</em>.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-citation" class="run-in">Retrouver une source.</h4>
+							<p>Chaque constat cite sa source sous une forme abrégée : auteur, année et page. Lectures complémentaires, à la fin d’APERÇUS, donne la référence complète de chaque ouvrage, avec les sujets qu’il aborde, pour que vous puissiez remonter à la source vous-même et l’examiner avec votre professeure ou professeur de chant.</p>
+						</div>
+
+						<h3 id="guide-do-help">Comprendre <em>Ilya</em> et trouver de l’aide</h3>
+
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-learn" class="run-in">Apprendre les règles de la transcription.</h4>
+							<p>Ouvrez LEÇONS pour suivre un cours de diction lyrique russe qui cite Grayson tout au long, afin de comprendre pourquoi TEXTE transcrit chaque mot comme il le fait. Sept unités mènent des lettres à l’assimilation et aux frontières, et trois sections suivent, dont une nomme ce que les règles n’enseignent pas. La table des matières du cours figure dans LES COMMANDES.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-microphone" class="run-in">Permettre à <em>Ilya</em> de vous entendre.</h4>
+							<p>Autorisez votre navigateur à utiliser le microphone quand <em>Ilya</em> le demande, pour qu’<em>Ilya</em> puisse mesurer votre friture vocale. Si <em>Ilya</em> ne peut pas accéder à votre microphone, autorisez-le dans les paramètres de votre navigateur pour ce site, puis réessayez. Si <em>Ilya</em> a entendu la pièce mais pas de friture vocale, choisissez Réessayer, ou Continuer : chaque voyelle vérifie la friture à son tour.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-score-not-opened" class="run-in">Importer une partition qu’<em>Ilya</em> n’a pas pu ouvrir.</h4>
+							<p><em>Ilya</em> indique ce qui l’a arrêté et ce qu’il faut essayer, pour que vous puissiez importer la partition autrement. Une numérisation à plat ou un PDF donne les meilleurs résultats. Exportez une photo d’iPhone en JPEG, et enregistrez une copie déverrouillée d’un PDF protégé par un mot de passe. Réenregistrez un ancien fichier Finale (.mus) en .musx, ou exportez-le en MusicXML. Pour un fichier MIDI, exportez en MusicXML à partir du programme qui l’a créé. Là où <em>Ilya</em> lit les notes mais aucune parole, saisissez les paroles dans PAROLES et placez-les dans SYLLABES.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-save-your-work" class="run-in">Enregistrer votre travail.</h4>
+							<p>Si le stockage de ce navigateur est plein, <em>Ilya</em> vous le signale, et votre travail reste à l’écran. Exportez aussitôt votre travail pour en garder une copie, puis libérez de l’espace et réessayez. En navigation privée, <em>Ilya</em> ne peut rien enregistrer; exportez donc votre travail avant de fermer l’onglet. Si le dernier chant ouvert ne figure pas dans RÉPERTOIRE et que vous avez un fichier exporté, choisissez Importer un fichier pour retrouver ce qu’il contient. Certains navigateurs peuvent effacer le stockage d’un site que vous n’avez pas visité depuis un certain temps. <em>Ilya</em> vous en avise une seule fois sur chaque appareil; exportez donc votre travail de temps à autre pour en garder une copie.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-update-ilya" class="run-in">Mettre <em>Ilya</em> à jour.</h4>
+							<p>Lorsqu’<em>Ilya</em> vous indique qu’une nouvelle version est prête, choisissez Actualiser pour la charger, afin de travailler avec la version la plus récente. Vos chants, vos voix et vos réglages restent sur cet appareil. Ignorer ferme l’avis, et la nouvelle version s’ouvrira la prochaine fois que vous ouvrirez <em>Ilya</em> après l’avoir fermé. Si la nouvelle version ne se charge pas, vérifiez votre connexion, puis choisissez Actualiser de nouveau.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-report" class="run-in">Signaler un mot ou une observation.</h4>
+							<p>Choisissez Signaler au bas de la fiche d’un mot ou après une observation d’APERÇUS, afin de faire vérifier auprès de sa source une lecture ou une observation qui diffère de ce à quoi vous vous attendiez. Votre application de courriel ouvre un nouveau message qui contient déjà les détails : pour un mot, le chant, le mot et la lecture d’<em>Ilya</em>, avec la règle et sa source si une lettre est ouverte; pour une observation, le chant, l’endroit où elle se situe et l’observation elle-même; et, dans les deux cas, la version d’<em>Ilya</em> que vous utilisez. Écrivez ce que vous voyez et ce à quoi vous vous attendiez au-dessus de ces détails, puis appuyez sur Envoyer. <em>Ilya</em> n’envoie rien : le courriel part de votre propre application de courriel, et seulement quand vous appuyez sur Envoyer. Si vous utilisez GitHub, vous pouvez plutôt y signaler le problème en créant une <em>issue</em> sur github.com/DannMitton/Ilya.</p>
+						</div>
+
+						<div class="chapter-band band-guide">
+							<h2 id="guide-reference">Référence</h2>
+						</div>
+
+						<h4 id="guide-markup-notation">Les conventions de notation utilisées par le CHANT</h4>
+
+						<p>Le CHANT tire ses conventions de notation de Mitton (2020, annexes B et C). La direction des hampes est sémantique : hampe vers le bas, timbre ouvert; hampe vers le haut, timbre fermé. Les têtes de note lavande, sans hampe, marquent la hauteur acoustique de bascule du timbre pour chaque voyelle chantée : pleines lorsque vous l’avez échantillonnée directement en friture vocale, mais creuses lorsqu’<em>Ilya</em> fournit une valeur par défaut en attendant un véritable échantillon de votre part. Un cadre rouge arrondi signale les exigences de coordination notables. Il attire votre attention sur les endroits où cette pièce, telle qu’elle se présente dans votre partition, vous demande une coordination nuancée que la littérature sur la voix met en évidence. Les APERÇUS décrivent chacune de ces exigences. Sous la portée, le texte reprend les mêmes valeurs API, importées du TEXTE, en regard des paroles cyrilliques.</p>
+
+						<p id="guide-markup-stand-ins">Tant qu’<em>Ilya</em> n’a pas entendu votre voix, il part des valeurs de résonance publiées pour votre type de voix. Pour le contralto, le contre-ténor et le baryton-basse, il n’en existe aucune. Dix-neuf sources ont été lues intégralement, et aucune ne les donne. <em>Ilya</em> ne les inventera pas. Il emprunte plutôt à la voix la plus proche qu’il puisse défendre, et le dit sur la page chaque fois : mezzo-soprano pour un contralto, basse pour un baryton-basse, et la portée mezzo et ténor pour un contre-ténor, car la résonance suit la longueur du conduit vocal plutôt que l’étendue chantée. Si vous n’avez indiqué aucun type, <em>Ilya</em> part du milieu de ses cinq portées. Ce sont des concessions de travail, et non des constats. Chaque valeur empruntée est signalée comme valeur par défaut, chacune est remplacée dès que vous échantillonnez vous-même la voyelle, et toutes céderont la place à des valeurs mesurées lorsque des valeurs évaluées par les pairs seront publiées.</p>
+
+						<p id="guide-ref-break">Une rupture de phonation s'écrit <strong>[#]</strong> sur la ligne API, à la jonction des deux notes qu'elle sépare. Les crochets attirent l'attention là où la rupture se produit; le symbole appartient à la ligne de diction, non à la notation musicale, où il se confondrait avec un dièse.</p>
+
+						<h4 id="guide-walk-notation">Les préférences de notation</h4>
+
+							<p>La section API des COMMANDES contient sept basculeurs. Chacun contrôle un aspect distinct de l'affichage de la transcription sur le papier. Tous sont non destructifs : ils n'affectent que l'affichage, non l'analyse phonologique sous-jacente. Ils peuvent être librement combinés.</p>
+
+							<p>La syllabification ouverte modifie la représentation des frontières syllabiques. La reconstitution annule la réduction vocalique : chaque voyelle non accentuée réduite retrouve sa pleine valeur, en tout ou en partie, comme Grayson le permet dans une musique lente et soutenue (Grayson 2012, pp. 128–129). Pour le ⟨е⟩ non accentué après les consonnes toujours dures ж, ш et ц, <em>Ilya</em> va plus loin que Grayson et rétablit /ɛ/, un choix élaboré en consultation avec le Dr Alexei Kochetov, de l’Université de Toronto. Les basculeurs pour le ‹щ›, les géminées et la nasale palatale permettent d'accommoder différentes traditions de notation. La paire de voyelles réduites contrôle l'affichage de [ʌ] ou de [ə] pour les voyelles centrales non accentuées. Les basculeurs d'accentuation placent les marques d'accent directement au-dessus des voyelles, ce que certaines personnes trouvent plus lisible à tempo.</p>
+
+							<p>Le document papier est une représentation en temps réel de vos préférences de notation actuelles. Ce que vous voyez à l'écran est ce qui s'imprimera.</p>
+
+						<div class="chapter-band band-guide">
+							<h2 id="guide-how">Pourquoi <em>Ilya</em> fonctionne ainsi</h2>
 							<div class="band-deck">Ce qui se passe lorsque vous collez un poème, et pourquoi vous pouvez vérifier chaque symbole imprimé.</div>
 						</div>
 
@@ -41,12 +457,6 @@
 
 						<p><em>Ilya</em> fait ce que nous pouvons apprendre à faire manuellement, mais beaucoup plus vite. Il met à jour et normalise automatiquement l'orthographe, recherche l'accent tonique, détermine comment cet accent affecte les voyelles environnantes, applique les règles de voisement et de dévoisement des consonnes, propose une consultation du dictionnaire pour le sens, et produit trois lignes de contenu dans un format familier : ligne supérieure en API, ligne médiane en texte cyrillique source, et ligne inférieure en glose de traduction minimale. Ces transcriptions méritent un examen approfondi tout en restant lisibles d'un coup d'œil. Vous pouvez exporter des PDF comme copies papier ou les conserver pour une étude ultérieure. RÉPERTOIRE conserve chaque chant sur lequel une chanteuse ou un chanteur travaille, dans le navigateur de cet appareil, et peut l’exporter vers un fichier. <em>Ilya</em> est un outil savant actif destiné à la performance classique et à l'enseignement, pas un dépôt de transcriptions ni une maison d'édition.</p>
 
-						<h4 id="guide-witnesses">Pourquoi Ilya conserve-t-il le poème et les paroles?</h4>
-
-						<p>Le champ Entrée contient deux versions du texte d’un chant. Poème est le poème qui fait autorité, tel que son auteur l’a publié. Paroles est le texte que le compositeur a mis en musique, avec chaque écart par rapport au poème : reprises, omissions, ajouts et mots modifiés. Tant qu’aucune partition avec paroles n’est arrivée, Texte transcrit ce que vous collez, saisissez ou déposez dans Entrée, quel que soit le champ affiché (Poème ou Paroles). Dès qu’une partition fournit ses paroles chantées, le champ Paroles s’en remplit et <em>Ilya</em> place chaque syllabe sous sa note. Le champ Paroles met en couleur les mots qui diffèrent du poème : le champ Poème grise les mots que le compositeur a laissés de côté, et le champ Paroles affiche en sauge les reprises et le texte modifié. Par défaut, Texte transcrit le champ Paroles, car <em>Ilya</em> est avant tout un outil pour le répertoire vocal, et le son d’un mot chanté dépend des mots qui l’entourent. Selon Grayson (p. 248), la ponctuation et la phrase implicite, là où l’on pourrait marquer une pause, sont des frontières que ne franchit aucune assimilation, pas même celle du voisement. <em>Ilya</em> traite un silence dans la ligne vocale comme une telle pause : là où une partition place un silence entre <em>так</em> et <em>засыпаю</em>, <em>так</em> garde son [k]; chanté sans interruption, il prend [ɡ] devant le [z]. Pour consulter à tout moment le poème qui fait autorité, choisissez POÈME dans ENTRÉE : TEXTE transcrit alors le poème entier tel que publié, y compris les mots que le compositeur a laissés de côté, et le signale par une ligne au-dessus de la page. Choisissez PAROLES dans ENTRÉE pour revenir.</p>
-
-						<p>Dans le champ Paroles, vous pouvez diviser un mot en ses syllabes chantées à l’aide de traits d’union, comme votre partition les imprime : ве-ли-кий. <em>Ilya</em> lit tout de même le mot entier pour son accent tonique et son sens, et place chaque syllabe que vous marquez sous sa note. Là où vous ne saisissez aucun trait d’union, <em>Ilya</em> divise le mot lui-même. Texte affiche le mot tel que vous l’avez saisi.</p>
-
 						<h4 id="guide-source">Pourquoi Ilya ne suit-il qu’une seule source?</h4>
 
 						<p>Les origines d'<em>Ilya</em> ne sont pas aveugles à l'ensemble plus large des ressources en diction lyrique russe. Après avoir parcouru toute la littérature de diction lyrique russe à ses débuts, celle de Grayson était la seule ressource à centrer de manière satisfaisante l'attribution savante et la vérifiabilité par des tiers. D'autres sources reposent sur leur expérience pratique heuristique ou sur des connaissances reçues et une tradition orale et aurale, mais Grayson conçoit une mécanique finie pour ces transformations. C'est un pont qui donne à l'étudiante ou à l'étudiant la capacité d'aborder n'importe quel texte cyrillique russe. L'ouvrage de Grayson était la seule source suffisamment robuste pour prioriser votre autonomie croissante, plutôt que de préconiser un modèle où vous restez tributaire de la disponibilité de ressources imprimées donnant accès à un sous-ensemble fini du répertoire vocal russe. La méthode de Grayson permet à <em>Ilya</em> de traiter n'importe quel texte, produisant des résultats chantables dans un format que les étudiantes et étudiants en chant d'aujourd'hui sont formés à utiliser et à comprendre.</p>
@@ -66,14 +476,6 @@
 						<h4 id="guide-future">Où va Ilya?</h4>
 
 						<p>Étendre la portée savante d’<em>Ilya</em> pourrait inclure des fonctions d’accessibilité améliorées, ou la rétro-ingénierie de la manière dont d’autres autorités en diction lyrique russe parviennent à leurs transcriptions caractéristiques, afin d’offrir des transcriptions comparatives « à la manière de » grands noms de la diction lyrique russe dont les résultats diffèrent de Grayson. L’objectif n’est pas d’affirmer la supériorité de Grayson sur des modèles plus anciens, mais plutôt d’utiliser la comparaison directe pour mettre en évidence les points de divergence, vous permettant de repérer les enjeux phonologiques les plus significatifs. <em>Ilya</em> pourrait servir de modèle pour une série d’applications de transcription de nouvelle génération centrées sur l’allemand, l’anglais, l’arabe, le coréen, l’espagnol, le finnois, le français, l’italien, le mandarin, le suédois ou le swahili chantés. Parce qu’<em>Ilya</em> est libre et à code ouvert, les améliorations qu’il connaîtra ne sont limitées que par votre intérêt et votre capacité à enrichir <em>Ilya</em> de modernisations significatives au fil du temps.</p>
-
-						<h4 id="guide-version">De quelle version d’Ilya s’agit-il?</h4>
-
-						<p>Vous utilisez <em>Ilya</em> {ILYA_VERSION}. La lettre avance à chaque nouvelle version publique. Le pied de chaque page de TEXTE, de CHANT et d’APERÇUS que vous imprimez porte le même nom : une page peut ainsi être rattachée à la version qui l’a produite. Signaler joint la compilation à chaque signalement : {ILYA_BUILD}.</p>
-
-						<h4 id="guide-cite">Comment citer Ilya?</h4>
-
-						<p>Nommez la version qu’imprime le pied de votre page : MITTON, Dann. <em>Ilya</em> {ILYA_VERSION}, {ILYA_VERSION_YEAR}. https://ilya.dannmitton.com.</p>
 
 						<!-- The forecast philosophy (Dann's copy, 2026-07-12), in French.
 						     Traduction française attentive mais non native, à valider lors
@@ -95,125 +497,50 @@
 
 						<p id="guide-markup-how-ilya-reads"><strong>Comment <em>Ilya</em> lit votre voyelle.</strong> Vous chantez chaque voyelle en friture vocale, en gardant la forme de votre conduit vocal, et <em>Ilya</em> lit les résonances que cette forme produit. À partir de vos prises, <em>Ilya</em> établit votre profil de résonances. <em>Ilya</em> lit chaque prise quinze fois, chaque lecture étant faite pour une longueur de conduit vocal différente, et retient celle dont les résonances restent les plus stables du début à la fin de la note.</p>
 
-						<h4 id="guide-markup-notation">Les conventions de notation utilisées par le CHANT</h4>
+						<div class="guide-entry">
+							<h4 id="guide-why-profile" class="run-in">Ce qu’il faut à <em>Ilya</em> pour compléter un profil.</h4>
+							<p>Les profils de résonances reposent sur six voyelles de base : [i], [e], [ɛ], [ɑ], [o] et [u]. Les personnes qui se sentent en confiance peuvent capter directement n’importe laquelle des quatre voyelles restantes, plus difficiles, ou <em>Ilya</em> peut les estimer ([ɨ], [ɪ], [ʌ] et [a]), en signalant toujours toute valeur estimée partout où elle apparaît.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-why-teacher" class="run-in"><em>Ilya</em> et l’oreille d’une professeure ou d’un professeur.</h4>
+							<p><em>Ilya</em> montre d’où provient chaque constat dans les publications scientifiques sur la voix. Ses mesures indiquent où se situent les résonances d’une voyelle. Une professeure ou un professeur entendra ce que ces chiffres laissent de côté : la manière dont une voyelle est produite, ce à quoi une chanteuse ou un chanteur est prêt et ce qu’un chant peut enseigner. Les constats d’<em>Ilya</em> sont proposés pour alimenter la conversation avec une professeure ou un professeur, ou avec une ou un coach.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-why-vennard" class="run-in">Le graphique des voyelles et ce qui le distingue de celui de Vennard.</h4>
+							<p>Le graphique des voyelles d’<em>Ilya</em> emprunte sa forme à la figure 60 de Vennard (<em>Singing: The Mechanism and the Technic</em>, 1967, p. 137), elle-même fondée sur Peterson et Barney : des ovales qui se chevauchent et qui montrent, selon Vennard, la grande latitude que l’oreille accorde aux fréquences d’une voyelle. Les valeurs, elles, ne sont pas celles de Vennard, et le graphique en nomme les sources. <em>Ilya</em> dispose aussi les axes autrement. Vennard porte le premier formant de gauche à droite et le second de bas en haut; <em>Ilya</em> porte fR2 à l’horizontale, les valeurs élevées à gauche, et fR1 à la verticale, de haut en bas, tous deux sur une échelle musicale, comme chez Vennard. Dans cette disposition, les voyelles sont réorganisées pour refléter la place où les chanteuses et les chanteurs les rencontrent déjà sur le trapèze vocalique de l’API, la langue en avant à gauche et la bouche plus ouverte vers le bas.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-why-rhyme" class="run-in">La prononciation de la rime.</h4>
+							<p>Dans la poésie russe plus ancienne, une terminaison ⟨-ий⟩ inaccentuée après une vélaire rime avec une terminaison ⟨-ой⟩ inaccentuée, et Grayson (2012, p. 302) donne la priorité à la rime. Là où le poème fait cette rime, <em>Ilya</em> utilise la terminaison [ʌj], pour que la rime s’entende. Ailleurs, il garde la prononciation scénique, que Grayson dit plus appropriée à la diction lyrique (2012, pp. 301–303). Une case à cocher sur le mot permet à la chanteuse ou au chanteur de choisir plutôt la prononciation scénique.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-why-muscovite" class="run-in">Les options de l’ancienne prononciation moscovite.</h4>
+							<p>Derwing et Priestly (1980, p. 84) décrivent la palatalisation d’une dentale devant une consonne labiale ou vélaire palatalisée comme facultative dans l’ancienne prononciation moscovite; pour les chanteuses et les chanteurs, Grayson (2012, pp. 210, 310) tranche en faveur de la palatalisation de tout le groupe consonantique, sauf pour les consonnes toujours dures, et <em>Ilya</em> suit Grayson.</p>
+						</div>
 
-						<p>Le CHANT tire ses conventions de notation de Mitton (2020, annexes B et C). La direction des hampes est sémantique : hampe vers le bas, timbre ouvert; hampe vers le haut, timbre fermé. Les têtes de note lavande, sans hampe, marquent la hauteur acoustique de bascule du timbre pour chaque voyelle chantée : pleines lorsque vous l’avez échantillonnée directement en friture vocale, mais creuses lorsqu’<em>Ilya</em> fournit une valeur par défaut en attendant un véritable échantillon de votre part. Un cadre rouge arrondi signale les exigences de coordination notables. Il attire votre attention sur les endroits où cette pièce, telle qu’elle se présente dans votre partition, vous demande une coordination nuancée que la littérature sur la voix met en évidence. Les APERÇUS décrivent chacune de ces exigences. Sous la portée, le texte reprend les mêmes valeurs API, importées du TEXTE, en regard des paroles cyrilliques.</p>
+						<div class="chapter-band band-guide">
+							<h2 id="guide-release">Version et référence bibliographique</h2>
+						</div>
 
-						<p id="guide-markup-stand-ins">Tant qu’<em>Ilya</em> n’a pas entendu votre voix, il part des valeurs de résonance publiées pour votre type de voix. Pour le contralto, le contre-ténor et le baryton-basse, il n’en existe aucune. Dix-neuf sources ont été lues intégralement, et aucune ne les donne. <em>Ilya</em> ne les inventera pas. Il emprunte plutôt à la voix la plus proche qu’il puisse défendre, et le dit sur la page chaque fois : mezzo-soprano pour un contralto, basse pour un baryton-basse, et la portée mezzo et ténor pour un contre-ténor, car la résonance suit la longueur du conduit vocal plutôt que l’étendue chantée. Si vous n’avez indiqué aucun type, <em>Ilya</em> part du milieu de ses cinq portées. Ce sont des concessions de travail, et non des constats. Chaque valeur empruntée est signalée comme valeur par défaut, chacune est remplacée dès que vous échantillonnez vous-même la voyelle, et toutes céderont la place à des valeurs mesurées lorsque des valeurs évaluées par les pairs seront publiées.</p>
+						<h4 id="guide-version">De quelle version d’Ilya s’agit-il?</h4>
 
-						<p>Une rupture de phonation s'écrit <strong>[#]</strong> sur la ligne API, à la jonction des deux notes qu'elle sépare. Les crochets attirent l'attention là où la rupture se produit; le symbole appartient à la ligne de diction, non à la notation musicale, où il se confondrait avec un dièse.</p>
+						<p>Vous utilisez <em>Ilya</em> {ILYA_VERSION}. La lettre avance à chaque nouvelle version publique. Le pied de chaque page de TEXTE, de CHANT et d’APERÇUS que vous imprimez porte le même nom : une page peut ainsi être rattachée à la version qui l’a produite. Signaler joint la compilation à chaque signalement : {ILYA_BUILD}.</p>
 
+						<h4 id="guide-cite">Comment citer Ilya?</h4>
 
-							<!-- ═══ VISITE GUIDÉE ══════════════════════════════════ -->
+						<p>Nommez la version qu’imprime le pied de votre page : MITTON, Dann. <em>Ilya</em> {ILYA_VERSION}, {ILYA_VERSION_YEAR}. https://ilya.dannmitton.com.</p>
 
-							<div class="chapter-band band-guide">
-								<h2 id="guide-walkthrough">Une visite guidée</h2>
-								<div class="band-deck">Une session complète, de l'ouverture de l'outil jusqu'à l'impression d'une transcription achevée.</div>
-							</div>
+						<div class="chapter-band band-guide">
+							<h2 id="guide-privacy">Votre vie privée</h2>
+						</div>
 
-							<p>Cette visite guidée suit une session complète dans <em>Ilya</em>, de l'ouverture de l'outil jusqu'à l'impression d'une transcription achevée. Notre exemple de travail est l'air de Gremine dans <em>Eugène Onéguine</em> de Tchaïkovski — un texte exigeant pour tout moteur de transcription, et une pièce de choix du répertoire de basse russe.</p>
+						<p><em>Ilya</em> garde votre travail sur votre appareil. Vos chants, avec vos corrections, et vos profils de voix se trouvent dans ce navigateur, sur cet appareil, et il n’y a aucun compte à créer. Quand vous captez vos voyelles, <em>Ilya</em> les mesure sur votre appareil et efface le son; votre voix ne quitte jamais cet appareil. Les partitions et les photographies sont lues sur votre appareil, elles aussi. Un navigateur peut effacer son stockage : exportez votre travail pour en garder une copie.</p>
 
-							<p>Nous saisissons les métadonnées, transcrivons le texte, examinons les mots un par un, rédigeons des gloses personnalisées là où le dictionnaire est insuffisant, et réglons les préférences de notation avant d'imprimer. En chemin, nous parcourons chaque composante de l'interface d'<em>Ilya</em>.</p>
+						<p><em>Ilya</em> se connecte à Internet pour aller chercher ses propres fichiers, comme l’application elle-même, son dictionnaire et sa bibliothèque de poèmes, ses modèles de lecture et la vérification d’une version plus récente. Comme pour tout site Web, les serveurs qui envoient ces fichiers voient les renseignements habituels de chaque requête, comme votre adresse réseau. <em>Ilya</em> ne leur transmet rien de votre travail, et il n’utilise aucun outil d’analyse d’audience.</p>
 
-							<h4 id="guide-walk-interface">L'interface en un coup d'œil</h4>
+						<p>Rien d’autre ne quitte votre appareil, à moins que vous ne l’envoyiez. Un fichier que vous exportez va seulement là où vous l’enregistrez. <a class="guide-report" href={privacyReport}>Signaler</a> ouvre un courriel dans votre propre application de messagerie, et il part seulement quand vous appuyez sur Envoyer; nous recevons alors votre adresse courriel et le contenu de votre message.</p>
 
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-01.webp" alt="Ilya s'ouvre avec LES COMMANDES déployées à gauche et le document papier à droite, affichant trois sections et quatre onglets de navigation." width="1200" loading="lazy" />
-								<figcaption><em>Ilya</em> s'ouvre avec LES COMMANDES déployées à gauche et le document papier à droite. LES COMMANDES sont organisées en trois sections : Métadonnées, Analyse et API. Les quatre onglets au bas de l'écran permettent de naviguer entre les quatre espaces d'<em>Ilya</em> : Transcription, Fit, Leçons et Guide.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-02.webp" alt="Le basculeur de langue en haut à droite de la barre de titre, affichant les options English et Français." width="1200" loading="lazy" />
-								<figcaption>Le basculeur de langue, en haut à droite, met l'intégralité de l'interface en anglais ou en français. Tout le contenu d'<em>Ilya</em> est entièrement bilingue : le module Leçons, le Guide et chaque étiquette des COMMANDES.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-04.webp" alt="LES COMMANDES repliées à leur poignée, laissant toute la largeur de l'écran au document papier." width="1200" loading="lazy" />
-								<figcaption>La poignée est le demi-cercle au centre gauche de l'écran. Cliquez dessus pour replier LES COMMANDES et libérer de l'espace pour le Papier. La couleur de la poignée reflète l'onglet actif.</figcaption>
-							</figure>
-
-							<h4 id="guide-walk-tabs">Naviguer entre les onglets</h4>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-06.webp" alt="L'onglet Leçons actif avec la table des matières du cours de diction lyrique russe visible dans LES COMMANDES." width="1200" loading="lazy" />
-								<figcaption>Le module Leçons présente un cours complet de diction lyrique russe pour chanteuses et chanteurs, réparti en huit sections. La table des matières apparaît dans LES COMMANDES. Le cours commence par l'alphabet et progresse à travers l'accent tonique, la réduction vocalique, les consonnes, la palatalisation, l'assimilation et les limites de ce que les règles peuvent enseigner.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-08.webp" alt="L'onglet Guide actif avec la table des matières affichant Comment fonctionne Ilya, Une visite guidée et Collaborateurs." width="1200" loading="lazy" />
-								<figcaption>L'onglet Guide contient les explications sur le fonctionnement d'<em>Ilya</em>, ses possibilités et ses limites, cette visite guidée, ainsi que les profils des collaborateurs. Le Guide combine des passages rédigés directement en français et des passages traduits de l'anglais, certains encore à valider.</figcaption>
-							</figure>
-
-							<h4 id="guide-walk-metadata">Renseigner les métadonnées</h4>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-13.webp" alt="La section Métadonnées des COMMANDES avec les champs de titre d'air, d'opéra ou de cycle de mélodies." width="1200" loading="lazy" />
-								<figcaption>Revenez à l'onglet Transcription. Saisissez un titre d'air ou de mélodie, un numéro d'opus ou un cycle de chansons. Ces champs (appelés Métadonnées dans <em>Ilya</em>) alimentent l'en-tête du document papier.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-14.webp" alt="Le champ Compositeur ouvert avec une liste déroulante de recherche affichant des noms de compositeurs dont Tchaïkovski." width="1200" loading="lazy" />
-								<figcaption>Le champ Compositrice ou compositeur propose une liste de recherche. Au fil de la saisie, <em>Ilya</em> affine les suggestions. Sélectionnez le nom dans la liste; l'en-tête du document papier se met à jour immédiatement.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-16.webp" alt="Le texte russe de l'air de Gremine saisi dans la zone de texte, avec le bouton Transcrire visible." width="1200" loading="lazy" />
-								<figcaption>Métadonnées saisies et texte russe en place, cliquez sur Transcrire. <em>Ilya</em> traite le texte sur la base de son dictionnaire de 943&nbsp;000 entrées et peuple le document papier. L'air en entier prend environ trois secondes.</figcaption>
-							</figure>
-
-							<h4 id="guide-walk-transcribe">Transcrire</h4>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-17.webp" alt="Le document papier peuplé avec la transcription API au-dessus de chaque mot et les gloses de traduction en dessous, avec l'en-tête de métadonnées en haut." width="1200" loading="lazy" />
-								<figcaption>La sortie est organisée en Piles de mots sur le Papier : API en haut, cyrillique source au milieu et glose de dictionnaire en bas.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-18.webp" alt="Un mot sélectionné sur le papier, avec la section Analyse des COMMANDES affichant l'API et la décomposition syllabique du mot." width="1200" loading="lazy" />
-								<figcaption>Cliquez sur n'importe quel mot du Papier pour le sélectionner. Sa Pile de mots apparaît dans la section Analyse des COMMANDES. La Pile de mots offre un contrôle sur la syllabification (glisser-déposer des consonnes à travers la frontière syllabique), le réajustement de l'accent, la reconstitution ponctuelle et le remplacement des trémas manquants sur ⟨ë⟩.</figcaption>
-							</figure>
-
-							<h4 id="guide-walk-analysis">Analyser les mots</h4>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-20.webp" alt="Le Ruban syllabique de l'Inspecteur dans le panneau Analyse montrant les règles phonologiques appliquées syllabe par syllabe, avec une colonne pour chaque position syllabique." width="1200" loading="lazy" />
-								<figcaption>Le Ruban syllabique de l'Inspecteur offre un compte rendu règle par règle de la manière dont le moteur a généré la transcription. Chaque colonne syllabique indique quelles règles ont été appliquées et pourquoi. C'est la couche de vérification : chaque résultat est justifiable par une règle citée de la thèse de Grayson.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-22.webp" alt="L'onglet Dictionnaire affichant la transcription API, une glose de traduction tirée de Wiktionary et des informations grammaticales pour le mot sélectionné." width="1200" loading="lazy" />
-								<figcaption>L'onglet Dictionnaire présente la transcription API, une glose de traduction tirée des données Wiktionary et la forme complète du dictionnaire avec les informations grammaticales. Une case à cocher Reconstitution ponctuelle permet de déroger à la réduction vocalique du moteur pour ce mot uniquement.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-25.webp" alt="Le mot Жестокосердой sélectionné sur la page, avec son champ de glose ouvert dans le panneau Analyse." width="1200" loading="lazy" />
-								<figcaption>Les gloses du dictionnaire sont parfois justes grammaticalement, mais sans vie dramatique. Cliquez sur Dictionnaire pour rendre le champ de glose modifiable. Le champ accepte jusqu’à vingt caractères et paraît sur la page à la place de la glose produite automatiquement. Votre glose paraît alors sous le mot, à la place de l’entrée du dictionnaire. Les gloses personnelles survivent aux nouvelles transcriptions et paraissent à l’impression, sauf si le mot sous la glose change d’une transcription à l’autre, auquel cas la glose est abandonnée.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-32.webp" alt="Un autre mot sélectionné dans le panneau Analyse, affichant l'onglet Dictionnaire avec son API et sa glose." width="1200" loading="lazy" />
-								<figcaption>Si vous préférez voir votre voyelle centrale non accentuée sous la forme d'un schwa traditionnel, <em>Ilya</em> peut vous accommoder.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-35.webp" alt="Un mot signalé comme Entrée complète indisponible dans l'onglet Dictionnaire, avec le bouton Mon choix visible." width="1200" loading="lazy" />
-								<figcaption>Imprimez vers votre appareil ou enregistrez en PDF. <em>Ilya</em> conservera le travail de votre dernière session, mais pas un catalogue de transcriptions complétées : c'est à vous de l'organiser.</figcaption>
-							</figure>
-
-							<h4 id="guide-walk-notation">Les préférences de notation</h4>
-
-							<p>La section API des COMMANDES contient sept basculeurs. Chacun contrôle un aspect distinct de l'affichage de la transcription sur le papier. Tous sont non destructifs : ils n'affectent que l'affichage, non l'analyse phonologique sous-jacente. Ils peuvent être librement combinés.</p>
-
-							<p>La syllabification ouverte modifie la représentation des frontières syllabiques. La reconstitution annule la réduction vocalique : chaque voyelle non accentuée réduite retrouve sa pleine valeur, en tout ou en partie, comme Grayson le permet dans une musique lente et soutenue (Grayson 2012, pp. 128–129). Pour le ⟨е⟩ non accentué après les consonnes toujours dures ж, ш et ц, <em>Ilya</em> va plus loin que Grayson et rétablit /ɛ/, un choix élaboré en consultation avec le Dr Alexei Kochetov, de l’Université de Toronto. Les basculeurs pour le ‹щ›, les géminées et la nasale palatale permettent d'accommoder différentes traditions de notation. La paire de voyelles réduites contrôle l'affichage de [ʌ] ou de [ə] pour les voyelles centrales non accentuées. Les basculeurs d'accentuation placent les marques d'accent directement au-dessus des voyelles, ce que certaines personnes trouvent plus lisible à tempo.</p>
-
-							<p>Le document papier est une représentation en temps réel de vos préférences de notation actuelles. Ce que vous voyez à l'écran est ce qui s'imprimera.</p>
-
-							<h4 id="guide-walk-print">Imprimer et réinitialiser</h4>
-
-							<p>Lorsque le document est complet, cliquez sur Imprimer. <em>Ilya</em> ouvre la boîte de dialogue d'impression du navigateur. Le document s'imprime exactement tel qu'il apparaît à l'écran : API, gloses, en-tête de métadonnées et toutes les préférences de notation appliquées.</p>
-
-							<p>Cliquez sur Réinitialiser pour effacer les champs de métadonnées tout en conservant le texte russe — utile pour transcrire plusieurs pièces avec le même texte mais une attribution différente. Cliquez sur Effacer le texte pour repartir de zéro. Les préférences de notation que vous avez établies restent actives jusqu'à ce que vous les modifiiez.</p>
-
+						<p>Si quoi que ce soit ici se révèle inexact, veuillez nous le dire avec <a class="guide-report" href={privacyReport}>Signaler</a>.</p>
 
 
 						<!-- ═══ COLLABORATEURS ═════════════════════════════════ -->
@@ -334,7 +661,408 @@
 						<h1>Guide</h1>
 
 						<div class="chapter-band band-guide">
-							<h2 id="guide-how">How Ilya Works</h2>
+							<h2 id="guide-start">Start here</h2>
+							<div class="band-deck"><em>Ilya</em> transcribes sung Russian, places it under the notes of your score, and shows how a song sits in a voice. Five steps take you from an empty page to a song you can study.</div>
+						</div>
+
+						<ol class="qs-steps">
+							<li><strong><a href="#guide-do-switch-language">Choose your language</a></strong> at the top of the screen, so that all of <em>Ilya</em> appears in English or French.</li>
+							<li><strong><a href="#guide-qs-transcribe">Bring in a song</a></strong> through INPUT: type or paste a poem, drag-and-drop or add a score, a scan, or a photograph.</li>
+							<li><strong><a href="#guide-qs-transcribe">Open TEXT</a></strong> to read the song’s transcription.</li>
+							<li><strong><a href="#guide-qs-profile">Open VOICE</a></strong> to tell <em>Ilya</em> about your voice. Report your generic voice type, and <em>Ilya</em> uses typical values for it. Offer your vowel samples in vocal fry, and <em>Ilya</em> personalizes what it shows you.</li>
+							<li><strong><a href="#guide-qs-melody">Open MELODY and INSIGHTS</a></strong> to find where the song meets your voice.</li>
+						</ol>
+
+						<p>Each QuickStart takes you through one task, start to finish. <em>Ilya</em>’s findings are best read with a teacher’s ear, whether you are that teacher or you bring them to one.</p>
+
+						<h3 id="guide-start-map">Where things live</h3>
+						<!-- [PICTURE: one labelled screen]; [CHECK AT FREEZE: every name] -->
+
+						<dl class="guide-map">
+							<dt>CONTROLS</dt>
+							<dd>The panel that opens beside the page, or from the foot of a phone’s screen.</dd>
+							<dt>REPERTOIRE</dt>
+							<dd>Your songs, and their export and import.</dd>
+							<dt>PIECE</dt>
+							<dd>The song’s title, composer, and poet.</dd>
+							<dt>INPUT</dt>
+							<dd>The poem, the lyrics, and the score.</dd>
+							<dt>VOICE</dt>
+							<dd>The voice <em>Ilya</em> reads for: its type and its recorded vowels.</dd>
+							<dt>TEXT</dt>
+							<dd>The transcription: IPA, Russian, and gloss, word by word.</dd>
+							<dt>MELODY</dt>
+							<dd>The score, marked with each vowel’s timbre.</dd>
+							<dt>INSIGHTS</dt>
+							<dd>Evidence about how the song sits in the voice.</dd>
+							<dt>LOUPE</dt>
+							<dd>One bar up close, where you correct notes and seat syllables.</dd>
+							<dt>LEARN</dt>
+							<dd>A course in Russian lyric diction.</dd>
+						</dl>
+
+						<div class="chapter-band band-guide">
+							<h2 id="guide-quickstarts">QuickStarts</h2>
+						</div>
+
+						<h3 id="guide-qs-transcribe">Transcribe a Russian text</h3>
+
+						<p class="qs-scene"><em>You have a Russian poem and want its transcription ready for the next lesson.</em></p>
+
+						<ol class="qs-steps">
+							<li><strong>Open <em>Ilya</em></strong>, then choose Begin. If <em>Ilya</em> offers to install itself on your phone, either choice is fine.</li>
+							<li><strong>Open INPUT</strong> from the link on TEXT’s empty page. CONTROLS rises from the foot of the screen with INPUT open.</li>
+							<li><strong>Paste the poem</strong> into POEM. <em>Ilya</em> counts its lines, so that you can confirm what arrived.</li>
+							<li><strong>Close CONTROLS</strong> to return to the page. TEXT draws every word as a stack: the IPA above, the Russian in the middle, and a short gloss below. Some words are marked "verify": these are words whose stress <em>Ilya</em>’s dictionary does not give. ANALYSIS counts them for you.</li>
+							<li><strong>Select a marked word</strong>, then choose its stressed syllable. Choose My assignment for your own judgement, or Dictionary if you found it in one. Every other vowel in the word then shifts to match the stress, because stress sets the sound of the whole word.</li>
+							<li><strong>Settle each marked word</strong> the same way. The count falls to zero, and the page’s legend names each mark you made, so a teacher or coach can see which choices were yours.</li>
+							<li><strong>Print the transcription.</strong> Choose Print, and <em>Ilya</em> opens your device’s print dialogue; save a PDF or print on paper.</li>
+						</ol>
+
+						<p class="qs-leave"><strong>You leave with</strong> a printed transcription and the reason behind each stress.</p>
+						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-word-stack">Read a word stack</a>; <a href="#guide-do-why-syllable">See why a syllable sounds as it does</a>; <a href="#guide-do-edit-a-gloss">Edit a gloss</a>.</p>
+
+						<h3 id="guide-qs-profile">Build your resonance profile</h3>
+
+						<p class="qs-scene"><em>You want to see how your own voice shapes each vowel.</em></p>
+
+						<ol class="qs-steps">
+							<li><strong>Name your profile</strong> in VOICE. The profile keeps everything <em>Ilya</em> learns about this voice.</li> <!-- [PICTURE]; [CHECK AT FREEZE] -->
+							<li><strong>Choose your voice type</strong> in Record your vowels. <em>Ilya</em> establishes placeholders for each vowel according to your voice type: six come from published values and four are <em>Ilya</em>’s own estimates. These values personalize as <em>Ilya</em> learns your voice. Where the voice literature gives no values for your type, <em>Ilya</em> says so as you choose, and names the nearest voice it starts from.</li>
+							<li><strong>Start the recording</strong> with Begin, and allow the microphone. <em>Ilya</em> listens to the room for a moment, then asks for three seconds of fry to confirm that it hears you.</li> <!-- [PICTURE]; [CHECK AT FREEZE: lane 117] -->
+							<li><strong>Sound each vowel</strong> in fry, one at a time. Fry’s dense, low buzz lets <em>Ilya</em> read your vocal tract’s resonances more clearly than a sung tone. Open What is vocal fry? if the sound is new to you. <em>Ilya</em> keeps the measurements and discards the audio.</li> <!-- [CHECK AT FREEZE: align with the ratified fry essay, N.174]; [PICTURE] -->
+							<li><strong>Open Your vowel space.</strong> Each vowel region is shown as a coloured oval, a visual guide rather than a measurement. A filled dot is a vowel you have recorded. A hollow dot is one you haven’t recorded: <em>Ilya</em>’s voice-type placeholder. The table below the chart gives each dot’s two resonances in hertz (Hz) and its corresponding nearest note name.</li>
+							<li><strong>Record any vowel</strong>, and re-record it whenever you like. A new take can fill a hollow dot. A re-take replaces your earlier reading, but only when the new one is as clear.</li>
+						</ol>
+
+						<p class="qs-leave"><strong>You leave with</strong> a resonance profile, measured from your own voice, that MELODY and INSIGHTS read from.</p>
+						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-range">Enter range, tessitura, and passaggio</a>; Why <em>Ilya</em> listens to your fry; <a href="#guide-why-profile">What <em>Ilya</em> needs to complete a profile</a>.</p>
+<!-- [OWED 6] -->
+
+						<h3 id="guide-qs-melody">Read MELODY</h3>
+
+						<p class="qs-scene"><em>You have the score of a Russian song and want to find where each vowel’s timbre turns for a particular voice.</em></p>
+
+						<ol class="qs-steps">
+							<li><strong>Set up the voice</strong> in VOICE: make a profile for the singer you are reading for, and choose a voice type (see Build your resonance profile).</li>
+							<li><strong>Drop in the score</strong> through INPUT: a Finale file, MusicXML, a PDF, a scan, or a photograph.</li>
+							<li><strong>Open MELODY</strong> to see the song with the Russian and its IPA under the notes. Each note’s stem shows its vowel’s timbre at that pitch: down for open timbre, the brighter, more spoken colour; up for close timbre, the rounder, darker colour. A red ring marks a note whose pitch sits within a semitone of its vowel’s first resonance (fR1). A lavender head, explained in the legend, marks the singer’s pitch of turning for that vowel. A dashed ring or a hollow head rests on a placeholder, so confirm it with the singer’s own voice.</li>
+							<li><strong>Select a note</strong> to see its bar up close in the LOUPE, with its syllables and IPA.</li>
+							<li><strong>Tap another key</strong> on the ruler, and the staves redraw at once. ORIG. marks the printed key: tap it, or choose As printed, to return there at any time. Undo takes back your last change.</li>
+						</ol>
+
+						<p class="qs-leave"><strong>You leave with</strong> a marked score that shows where each vowel’s timbre changes, in any key you try.</p>
+						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-qs-insights">Read INSIGHTS</a>; <a href="#guide-markup-notation">The notation used by MELODY</a>; <a href="#guide-do-confirm-poem">Choose the poem that matches your song</a>.</p>
+
+						<h3 id="guide-qs-insights">Read INSIGHTS</h3>
+
+						<p class="qs-scene"><em>You’re choosing Russian songs for a singer, perhaps yourself, and want evidence to weigh song by song.</em></p>
+
+						<ol class="qs-steps">
+							<li><strong>Choose the singer’s profile</strong> in VOICE, and bring in the song, so that INSIGHTS reads the song against that voice.</li>
+							<li><strong>Open INSIGHTS.</strong> It names the voice it is reading for, and says where that voice rests on placeholders, so that you know which findings to confirm with the singer’s own voice.</li>
+							<li><strong>Scroll through the findings</strong> in order. Each points to a place in the song, by bar, and says what the voice literature notes about it, so that you can weigh it against what you hear in the singer’s voice.</li>
+							<li><strong>Turn to the endnotes.</strong> Each finding cites its source there, so that you can read the reasoning for yourself.</li>
+							<li><strong>Choose a suggested key</strong> when INSIGHTS offers one: the Try this key button appears beside it. The findings move with the key, so that you can see what changes. To choose any key, use Try another key in PIECE, which opens the ruler over MELODY. When some notes lie outside the range you entered in VOICE, a solid underline marks the key that brings the most notes within that range and, among equals, has the fewest places where a vowel’s timbre turns, and a dotted underline marks the key that ranks second.</li>
+							<li><strong>Print the findings.</strong> Choose Print, and the page gathers the findings and their sources, so that you can bring them to the lesson.</li>
+						</ol>
+
+						<p class="qs-leave"><strong>You leave with</strong> evidence for each song, placed at the bars it concerns, ready for your decision.</p>
+						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-citation">Follow a citation</a>; <a href="#guide-why-teacher"><em>Ilya</em> and a teacher’s ear</a>.</p>
+
+						<h3 id="guide-qs-reading">Set the reading right</h3>
+
+						<p class="qs-scene"><em>You’ve photographed or scanned a printed score, and you want <em>Ilya</em>’s reading to match the print, bar for bar.</em></p>
+
+						<p>Take these steps before you read MELODY or INSIGHTS.</p>
+
+						<ol class="qs-steps">
+							<li><strong>Bring in the image</strong> through INPUT. A banner tells you that <em>Ilya</em> made this score from an image, so that you know to check its reading against your original.</li>
+							<li><strong>Select a note</strong> on MELODY to open the LOUPE on its bar. The bar as printed in your score sits beside <em>Ilya</em>’s reading, so that you can compare the two at a glance. Where <em>Ilya</em> could not read the words in some bars, another banner names those bars: choose one to open the LOUPE there.</li>
+							<li><strong>Step through the bars</strong> with Previous bar and Next bar. When a bar’s beats differ from the time signature, the LOUPE’s tag says so, for example "m. 12 · 3 of 4, short", so that you can find a misread note quickly.</li>
+							<li><strong>Correct the note</strong> in CORRECTIONS: change its duration, pitch, or accidental, add a grace note, or change the key from this bar, so that <em>Ilya</em>’s reading matches your print.</li>
+							<li><strong>Place a syllable</strong> in SYLLABLES: select its note, then tap the syllable, and it lands on that note, so that the words sit under the notes as they do in your print. Add a break after a word where your print shows one.</li>
+							<li><strong>Return to MELODY</strong>, and then to INSIGHTS, once each bar matches your print, so that everything <em>Ilya</em> shows you builds on your corrected score.</li>
+						</ol>
+
+						<p class="qs-leave"><strong>You leave with</strong> a score that matches your print, ready for every later step.</p>
+						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-fix-scan">Fix a scanned score</a>; <a href="#guide-do-break">Place a break after a word</a>.</p>
+
+						<div class="chapter-band band-guide">
+							<h2 id="guide-howdo">How do I…</h2>
+						</div>
+
+						<h3 id="guide-do-around">Find your way around</h3>
+
+						<div class="guide-entry">
+							<h4 id="guide-do-switch-language" class="run-in">Switch language.</h4>
+							<p>Choose the language button at the top right of the screen. It toggles to the other language, Français on an English page and English on a French page, so that one tap changes all of <em>Ilya</em>. Your songs, your voice, and your choices stay as they are.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-controls" class="run-in">Open and close CONTROLS.</h4>
+							<p>On a computer, CONTROLS sits to the left of the page and stays open. On a phone, tap CONTROLS at the foot of the screen to raise it, and tap "the page" to return to your song.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-install-ilya" class="run-in">Install <em>Ilya</em>.</h4>
+							<p>Choose Install when <em>Ilya</em> offers it, so that <em>Ilya</em> can open like an app on your phone or computer, without a browser tab. <em>Ilya</em> works offline either way. On an iPhone, tap Share, then Add to Home Screen. If you choose Not now, <em>Ilya</em> offers it again after thirty days.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-songs" class="run-in">Start, rename, or delete a song.</h4>
+							<p>Choose New song in REPERTOIRE to start an empty song, so that each piece keeps its own text and score. Select a song to open it. On the song you have open, Rename gives it a new name, and Delete removes it from this device with its score file and every placement; <em>Ilya</em> cannot undo that. Delete appears once you have more than one song. Before you delete, choose Export this song to keep a copy.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [RATIFIED 2026-12-10 03:08-03:09, lane 131 redraft] -->
+							<h4 id="guide-do-keep-safe" class="run-in">Keep your work safe.</h4>
+							<p>REPERTOIRE preserves each song you work on in this browser on this device. Export your work in REPERTOIRE, under EXPORT AND IMPORT, so that you keep a copy if the browser ever clears its storage. Export this song saves one song. Export everything saves every song, with your voices, your glosses, and your IPA preferences. The file stays on your device. Choose Import a file to bring your work back, here or on another device.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-import-duplicate" class="run-in">Import a song you already have.</h4>
+							<p>When a file you import holds a song you already have, <em>Ilya</em> shows when each was last changed and asks which to keep, so that you decide. Choose Take the one in this file to replace yours, Keep both to keep yours and add the other beside it, or Keep mine to leave yours as it is. <em>Ilya</em> cannot undo taking the one in the file. A voice you already have raises the same question.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-read-larger" class="run-in">Read the words larger on a phone.</h4>
+							<p>Choose Read, under the page in TEXT, to open the reading aid, so that you can read the words and their IPA at a size that suits a small screen. The reading aid shows the same transcription without the page around it, and it does not print. Choose The page to return.</p>
+						</div>
+
+						<h3 id="guide-do-pronounce">Pronounce a text</h3>
+
+						<div class="guide-entry">
+							<h4 id="guide-do-paste-a-poem" class="run-in">Paste a poem.</h4>
+							<p>→ <a href="#guide-qs-transcribe"><em>Transcribe a Russian text</em></a>, steps 2 to 4.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-word-stack" class="run-in">Read a word stack.</h4>
+							<p>Each word stands in three rows: the IPA above, the Russian in the middle, and a short gloss below. Select a word to open its card in ANALYSIS, so that you can see how <em>Ilya</em> reached its transcription.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-verify" class="run-in">Settle a "verify" word.</h4>
+							<p>→ <a href="#guide-qs-transcribe"><em>Transcribe a Russian text</em></a>, steps 4 to 6.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-readings" class="run-in">Choose between readings of a word.</h4>
+							<p>When the dictionary holds more than one reading of a word, such as за́мок (castle) and замо́к (lock), DICTIONARY lists each one with its stress, its part of speech, and its gloss. Tap the reading that fits the poem, so that the stress, the vowels, and the gloss follow it.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-yo" class="run-in">Restore a missing ё.</h4>
+							<p>Many printed texts write ё as е. In a word’s card, tap the small ё beside an е in the Character breakdown, then choose Dictionary, Composer, or My assignment, so that <em>Ilya</em> transcribes the ё and records where it came from. Tap the ё again to return to е.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-poem-lyrics" class="run-in">Choose POEM or LYRICS.</h4>
+							<p>INPUT holds two instantiations of song text. POEM is the authoritative poem as its author has published it. LYRICS is the text that the composer set, including every change from the actual poem: repeats, omissions, additions, and altered words. Until a score with words arrives, TEXT transcribes whatever you paste, type, or drop into INPUT, regardless of its view (POEM or LYRICS). Once a score’s sung words are supplied via a score, LYRICS fills with that text, and <em>Ilya</em> places each syllable under its note. LYRICS applies colour to the words that differ from the poem; POEM greys any words the composer left out, and LYRICS renders repeats and altered text in sage. TEXT transcribes LYRICS by default, because <em>Ilya</em> is ultimately about vocal repertoire, and the sound of a sung word depends on the words beside it. Grayson (p. 248) holds that punctuation and the implied phrase, a place where a speaker could pause, are boundaries that no assimilation crosses, not even voicing. <em>Ilya</em> treats a rest in the vocal line as such a pause: where a score sets a rest between <em>так</em> and <em>засыпаю</em>, <em>так</em> keeps its [k]; sung straight on, it takes [ɡ] before the [z]. To review the authoritative poem itself anytime, choose POEM in INPUT: TEXT then transcribes the whole poem as published, including any words the composer has left out, and says so in a line above the page. Choose LYRICS in INPUT to return.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-hyphens" class="run-in">Type the syllables yourself.</h4>
+							<p>In LYRICS, you can divide a word into its sung syllables with hyphens, as your score prints them: ве-ли-кий. <em>Ilya</em> still reads the whole word for its stress and meaning, and places each syllable you mark under its note. Where you type no hyphen, <em>Ilya</em> divides the word itself. TEXT shows the word as you typed it.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-why-syllable" class="run-in">See why a syllable sounds as it does.</h4>
+							<p>In a word’s card, the Character breakdown sets each syllable in its own column and names its place relative to the stress, because that place shapes how its vowel sounds. Tap a letter to read the rule behind its sound, with its page in Grayson. To move the stress, choose its syllable and pick Dictionary, Composer, or My assignment. LEARN teaches each rule in full.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [PICTURE]; [CHECK AT FREEZE: phone drag, N204-g-TOUCH-1] -->
+							<h4 id="guide-do-move-consonant" class="run-in">Move a consonant between syllables.</h4>
+							<p>In a word’s card, drag a consonant at the edge of a syllable into the syllable beside it, so that the division matches how you sing the word. Vowels stay in their syllables, because each vowel is its syllable’s nucleus. A soft or hard sign travels with the consonant before it, and a cluster moves one consonant at a time. POEM and LYRICS each keep their own division. In LYRICS, the words under the score follow your division. Tap the reset arrow at the top right of the card to clear every change you made to that word.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-reconstitute" class="run-in">Reconstitute one word.</h4>
+							<p>Select Spot reconstitution in a word’s card to undo the vowel reduction in that one word, so that every reduced unstressed vowel in it returns toward its full value, as Grayson allows in slow, sustained music. Where Reconstitution is on in the IPA section of CONTROLS, the box reads Spot reduction and returns the word to the default reduction. The box appears only where the two transcriptions differ. LEARN explains reconstitution and how far each vowel returns.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-edit-a-gloss" class="run-in">Edit a gloss.</h4>
+							<p>In a word’s card, open DICTIONARY and type your gloss in its field. Your gloss replaces the dictionary’s on the page and in print. It belongs to this song, in the language you typed it in, and it stays through later transcriptions unless the word beneath it changes. Choose <strong>Use for this word in your other songs</strong> to have your gloss fill in wherever the dictionary has none for that word. Choose <strong>Stop using</strong> to remove it.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-ipa" class="run-in">Set your IPA preferences.</h4>
+							<p>Open the IPA band of CONTROLS and choose how the transcription is written, so that it follows the conventions you teach or read. <em>Ilya</em>’s analysis of the text stays the same.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-from-the-page" class="run-in">Change something straight from the page.</h4>
+							<p>Tap a word, a note, or a clef, and <em>Ilya</em> opens the control that changes it, showing its current setting. Explore freely: tap anything you want to change, and every change has its own way back.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-print" class="run-in">Print.</h4>
+							<p>Choose Print under the page, and your device’s print dialogue opens, so that you can print on paper or save a PDF. Print appears under the page on TEXT, MELODY, and INSIGHTS.</p>
+						</div>
+
+						<h3 id="guide-do-underlay">Put the words under the notes</h3>
+
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE: MuseScore] -->
+							<h4 id="guide-do-bring-score" class="run-in">Bring in a score.</h4>
+							<p>Drop a file into INPUT, or choose one, so that <em>Ilya</em> can place your text under the score’s notes. <em>Ilya</em> reads Finale, MusicXML, MuseScore, and MNX files, as well as PDFs, scans, and photographs. Compare <em>Ilya</em>’s reading of a PDF, scan, or photograph with your original, because <em>Ilya</em> reads these from the image of their pages.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-score-met-before" class="run-in">Bring in a score <em>Ilya</em> has met before.</h4>
+							<p>When you bring a score into a new song and <em>Ilya</em> recognizes it as the score of a song in REPERTOIRE, it shows this message: <em>Ilya</em> has met this music before. Choose Open that song to return to the work already in it, or Put it in this song to start this song from the file.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-replace-music" class="run-in">Replace a song’s music.</h4>
+							<p>When you bring a different score into a song, and some of your syllable placements would have no note in it, <em>Ilya</em> asks before it changes anything. Replacing takes the whole song: its title, its score file, and every placement. <em>Ilya</em> cannot undo that. Choose Export this song first to keep a copy, so that you can return to your work; the question stays open. Then choose Replace this song to start again from the new score, or Keep this song to leave it as it is.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-read-a-banner" class="run-in">Read a banner.</h4>
+							<p>A banner in INPUT tells you how <em>Ilya</em> read your score and what to check. For a score read from an image, it asks you to compare <em>Ilya</em>’s reading with your original and to correct it in the LOUPE’s CORRECTIONS. Where <em>Ilya</em> could not read the words in some bars, the banner names them: choose a bar to see your original there and fill in the missing words. Choose Dismiss to close a banner once you have acted on it.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-confirm-poem" class="run-in">Confirm the poem <em>Ilya</em> found.</h4>
+							<p>When <em>Ilya</em> finds your song’s poem in its library, it fills POEM and shows a card above the field with the poem’s title, poet, and source. Coloured words in LYRICS then show where your song departs from the poem. Choose Keep this poem to keep it, or Not this poem to empty POEM. Undo restores the poem until you leave the song.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-fix-scan" class="run-in">Fix a scanned score.</h4>
+							<p>→ <a href="#guide-qs-reading"><em>Set the reading right</em></a>.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-correct-music" class="run-in">Correct the music in the LOUPE.</h4>
+							<p>Select a note, then open CORRECTIONS in the LOUPE, so that <em>Ilya</em>’s reading matches your print. There you correct the note itself: its pitch (by step, semitone, or octave), length, dot, and markings (staccato, tenuto, fermata, breath), or remove it. You correct what surrounds it: grace notes, ties, rests, tuplets, and barlines. And you correct the bar: the key or time signature from that bar onward, or a bar that holds several bars’ worth of beats, which you can divide. → <a href="#guide-qs-reading"><em>Set the reading right</em></a>.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-loupe-undo" class="run-in">Undo a change in the LOUPE.</h4>
+							<p>Choose Undo, at the top right of the LOUPE, to take back your last change, so that you can try a correction freely. Redo puts it back. Both appear once there is a change to undo or redo. To clear every correction to one note, choose Undo my corrections to this note in CORRECTIONS.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-place-syllables" class="run-in">Place syllables under notes.</h4>
+							<p>Select a note to open the LOUPE, then open SYLLABLES. Tap a syllable, and it lands on the selected note, so that the words sit under the notes as they do in your original. Place from here fills the open notes in order from the selected note, one syllable each, and leaves melismas to you. Clear placements returns syllables to the row, for this measure, to the end, or for the whole piece.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-melisma" class="run-in">Stretch a syllable over several notes.</h4>
+							<p>In the LOUPE, open CORRECTIONS and, under UNDERLAY, switch on Melisma for the selected note, so that it sustains the syllable before it instead of taking a new one. Use the arrows beside "Syllables, to the end of the lyric" or "Syllables, to the next open note" to shift a run of syllables.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-break" class="run-in">Place a break after a word.</h4>
+							<p>A syntactic break is a place where a coach hears one unit of the text end before the next one begins. At a syntactic break the voice makes a phonation break: a lift, an interruption of continuous phonation. A syntactic break stops the regressive assimilation of voicing. Take <em>на вас благодать</em>: without a break, the final <em>с</em> of <em>вас</em> [s] becomes voiced [z] before the <em>б</em> of <em>благодать</em>, and a break after <em>вас</em> keeps it voiceless (Grayson 2012, p. 255). The # comes from linguistics. It marks a break that no punctuation, line end, or rest already marks. You can place one in two ways. Click a note on MELODY to open the LOUPE, open SYLLABLES, and press Break after this word. Or type # after the word in LYRICS. <em>Ilya</em> applies the break at the end of the word, with any short word attached to it, and writes # on the IPA line after that word’s last syllable. To take a break back, press Remove break in SYLLABLES, or delete the # in LYRICS.</p>
+						</div>
+
+						<h3 id="guide-do-voice">Know your voice</h3>
+
+						<div class="guide-entry">
+							<h4 id="guide-do-choose-a-voice-type" class="run-in">Choose a voice type.</h4>
+							<p>→ <a href="#guide-qs-profile"><em>Build your resonance profile</em></a>, step 2.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-record-fry" class="run-in">Record your vowels in fry.</h4>
+							<p>→ <a href="#guide-qs-profile"><em>Build your resonance profile</em></a>, steps 3 and 4.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-record-again" class="run-in">Record a vowel again.</h4>
+							<p>Open the recording door in VOICE and record the vowel again, so that a new take can replace your earlier one. The door reads Record your vowels, Carry on recording, or Record a vowel again, depending on how many vowels you have recorded. A new take replaces your earlier reading when it is at least as clear.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-provisional" class="run-in">Settle a provisional vowel.</h4>
+							<p>A provisional vowel is one you recorded whose reading <em>Ilya</em> left unconfirmed. VOICE marks it Provisional in the table under the chart, and MELODY names it in the line about your profile. Record it again in VOICE, so that a clear take can confirm it.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-profiles" class="run-in">Keep a profile for each voice.</h4>
+							<p>Tap the voice’s name at the top of VOICE to open its list, and choose New to start a profile for another voice, so that each singer, or each style of one voice, keeps its own readings. Choose a voice in the list to switch to it; MELODY and INSIGHTS read the voice you chose. Duplicate copies a voice as the start of a variant, Rename changes its name, and Delete removes a voice and its readings from this device.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-range" class="run-in">Describe your range, comfortable working zone, and passaggi.</h4>
+							<p>Under VOICE, open Describe your voice and choose each note’s letter, accidental, and octave, so that MELODY and INSIGHTS read your voice more closely. The note appears on a small staff as you choose. Every field is optional: where one stays blank, the analysis stays broad for that dimension. Values save as you enter them, and you can change or clear them at any time.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-voice-questions" class="run-in">Answer the voice questions.</h4>
+							<p>In VOICE, open Describe your voice and answer the five questions about your voice right now, so that INSIGHTS can fit its comments to you. They cover its top, its bottom, the passaggi, sustained notes, and soft singing up high. Every question is optional, and you can change an answer whenever you like. To leave one open, skip it or choose Not sure.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-insights-shares" class="run-in">Choose what INSIGHTS shares.</h4>
+							<p>In VOICE, open What INSIGHTS shares, and how, so that its comments cover what you want, in words that suit you. Choose the topics, and say how comfortable you are with voice acoustics terms; your answer sets how technical the wording is. Then choose whether each comment brings two suggestions or all of them, with or without imagery and metaphor cues.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-recording" class="run-in">Know what happens to your recording.</h4>
+							<p><em>Ilya</em> listens while you sound your vowels in fry and keeps only the measurements; it discards the audio. Your microphone shuts off once you leave the recording, and your voice never leaves this device.</p>
+						</div>
+
+						<h3 id="guide-do-suits">Decide whether a song suits a voice</h3>
+
+						<div class="guide-entry">
+							<h4 id="guide-do-read-insights" class="run-in">Read INSIGHTS.</h4>
+							<p>→ <a href="#guide-qs-insights"><em>Read INSIGHTS</em></a>.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-consideration" class="run-in">Read the For your consideration list.</h4>
+							<p>Turn to the notes that close MELODY, on its last page or on a sheet of their own, to find For your consideration, so that you can see, bar by bar, where this song meets your voice. Each line names a bar and what happens there: for example, a note leaves the range you gave, a vowel meets your first resonance or falls near your passaggio, a sustained vowel sits at the top of your range, or a vowel’s colour turns inside a word. Many lines offer a cue to try. The list prints with MELODY, so it can come to a lesson.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE: after lane 120] -->
+							<h4 id="guide-do-try-another-key" class="run-in">Try another key.</h4>
+							<p>In PIECE, in CONTROLS, choose Try another key, and the key ruler opens over MELODY, or at the foot of the screen on a phone. Tap a stop on the ruler: the staves redraw at once, and the readout names the interval and the key. To return to the printed key, tap ORIG., choose Undo, or choose As printed in PIECE. When some notes lie outside the range you entered in VOICE, a solid underline marks the key that brings the most notes within that range and, among equals, has the fewest places where a vowel’s timbre turns, and a dotted underline marks the key that ranks second.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-spell-key" class="run-in">Spell a key the other way.</h4>
+							<p>Where two keys sound the same, such as D flat major and C sharp major, the key ruler prints both spellings under one stop: the spelling in use in bold, the other faded. Tap the faded spelling to use it instead. The music sounds the same; only its spelling changes.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE]; [Dann's edit, 18:09] -->
+							<h4 id="guide-do-octave" class="run-in">Read a voice line at your octave.</h4>
+							<p>When a voice line sits an octave away from the range you entered in VOICE, as a treble part often does for a lower voice, <em>Ilya</em> reads it in your octave, so that its findings match your voice. Tap As written to read the line at its printed octave instead, and Read for your range to return to your octave.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-set-your-tempo" class="run-in">Set your tempo.</h4>
+							<p>Tap Change the tempo, on the TEMPO line in INPUT or on the phonation line in INSIGHTS, to set the speed you will sing, so that timed figures, such as how long you phonate, follow it. Choose the beat unit, then set the number with − and +, or type it. When you choose another beat unit, the number converts so that the speed stays the same: a dotted quarter at 60 becomes an eighth at 180. The TEMPO line says where its figure comes from: printed, estimated, or your tempo. To return to the printed or estimated figure, tap Use <em>Ilya</em>’s estimate.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-citation" class="run-in">Follow a citation.</h4>
+							<p>Each finding cites its source in short form, by author, year, and page. Further reading, at the end of INSIGHTS, gives the full reference for each work, with the topics it speaks to, so that you can go to the source yourself and review it with your voice teacher.</p>
+						</div>
+
+						<h3 id="guide-do-help">Understand <em>Ilya</em> and get help</h3>
+
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE] -->
+							<h4 id="guide-do-learn" class="run-in">Learn the rules behind the transcription.</h4>
+							<p>Open LEARN for a course in Russian lyric diction, which cites Grayson throughout, so that you can see why TEXT transcribes each word as it does. Seven units run from the letters to assimilation and boundaries, and three sections follow, one of which names what the rules do not teach. The course’s table of contents appears in CONTROLS.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-microphone" class="run-in">Let <em>Ilya</em> hear you.</h4>
+							<p>Allow your browser to use the microphone when <em>Ilya</em> asks, so that <em>Ilya</em> can measure your vocal fry. If <em>Ilya</em> cannot reach your microphone, allow it in your browser’s settings for this site and try again. If <em>Ilya</em> heard the room but no fry, choose Try again, or Continue: each vowel listens for fry on its own.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-score-not-opened" class="run-in">Bring in a score <em>Ilya</em> could not open.</h4>
+							<p><em>Ilya</em> names what stopped it and what to try, so that you can bring the score in another way. A flat scan or a PDF reads best. Export an iPhone photo as a JPEG, and save an unlocked copy of a password-protected PDF. Resave an older Finale file (.mus) as .musx, or export MusicXML from it. For a MIDI file, export MusicXML from the program that made it. Where <em>Ilya</em> reads the notes but no words, type the words in LYRICS and place them in SYLLABLES.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-save-your-work" class="run-in">Save your work.</h4>
+							<p>If this browser’s storage fills, <em>Ilya</em> tells you, and your work stays on screen. Export your work right away, so that you keep a copy, then free some space and try again. In a private browsing window, <em>Ilya</em> can save nothing, so export your work before you close the tab. If the song you last opened is missing from REPERTOIRE and you have an exported file, choose Import a file to bring back what the file holds. Some browsers may clear a site’s storage when you have not visited for some time. <em>Ilya</em> tells you this once on each device, so export your work from time to time to keep a copy.</p>
+						</div>
+						<div class="guide-entry">
+							<!-- [CHECK AT FREEZE: the iPhone upgrade check] -->
+							<h4 id="guide-do-update-ilya" class="run-in">Update <em>Ilya</em>.</h4>
+							<p>When <em>Ilya</em> tells you that a new version is ready, choose Refresh to load it, so that you work with the latest version. Your songs, voices, and settings stay on this device. Dismiss closes the notice, and the new version opens the next time you open <em>Ilya</em> after closing it. If the new version cannot load, check your connection, then choose Refresh again.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-do-report" class="run-in">Report a word or an observation.</h4>
+							<p>Choose Report at the foot of a word’s card or after an INSIGHTS observation, so that you can have a reading or an observation that differs from what you expected checked against its source. Your mail app opens a new email that already holds the details. For a word, they are the song, the word, and <em>Ilya</em>’s reading, with the rule and its source when a letter is open. For an observation, they are the song, where the observation occurs, and the observation itself. Both kinds include the version of <em>Ilya</em> you are using. Write what you see and what you expected above those details, then press Send. <em>Ilya</em> itself sends nothing: the email leaves from your own mail app, and only when you press Send. If you use GitHub, you can open an issue at github.com/DannMitton/Ilya instead.</p>
+						</div>
+
+						<div class="chapter-band band-guide">
+							<h2 id="guide-reference">Reference</h2>
+						</div>
+
+						<h4 id="guide-markup-notation">The notation conventions used by MELODY</h4>
+
+							<p>MELODY draws its notation conventions from Mitton (2020, Appendices B and C). Stem direction is semantic: stems down mark open timbre, while stems up mark close timbre. Stemless lavender noteheads mark the acoustic pitch of turning for each sung vowel, solid where you sampled it directly from fry, but hollow where <em>Ilya</em> provides a placeholder value until you offer an actual fry sample. A red rounded box marks notable coordination demands. It draws your attention to places where this piece, as it stands in your score, asks you for a nuanced coordination that the voice literature singles out for attention. INSIGHTS describes each one. The text underlay offers the same IPA values imported from TEXT that correspond with the Cyrillic lyrics.</p>
+
+							<p id="guide-markup-stand-ins">When <em>Ilya</em> has not yet heard your voice, it starts from published resonance values for your voice type. For contralto, countertenor, and bass-baritone there are none. Nineteen sources were read in full, and none gives them. <em>Ilya</em> will not invent them. It borrows instead from the nearest voice it can defend, and says so on the page every time: mezzo-soprano for a contralto, bass for a bass-baritone, and the mezzo and tenor staff for a countertenor, because resonance follows the length of the tract rather than the range sung. If you have not named a type, <em>Ilya</em> starts from the middle of its five staves. These are working concessions, not findings. Every borrowed value is marked as a stand-in, every one is replaced the moment you sample that vowel yourself, and each will give way to measured values when peer-reviewed ones are published.</p>
+
+							<p id="guide-ref-break">A phonation break is written <strong>[#]</strong> on the IPA line, at the junction of the two notes it separates. The brackets command attention wherever a break occurs; the symbol belongs to the diction line, not to the musical notation, where it would masquerade as a sharp.</p>
+
+						<h4 id="guide-walk-notation">Notation preferences</h4>
+
+							<p>The IPA section of CONTROLS contains seven toggles. Each controls a distinct aspect of how the transcription is displayed on the paper. All toggles are non-destructive: they affect the display only, not the underlying phonological analysis. They can be freely combined.</p>
+
+							<p>Open syllabification changes how syllable boundaries are represented. Reconstitution undoes vowel reduction: each reduced unstressed vowel returns toward its full value, as Grayson allows in slow, sustained music (Grayson 2012, pp. 128–129). For unstressed ⟨е⟩ after the always-hard consonants ж, ш, and ц, <em>Ilya</em> goes further than Grayson and restores /ɛ/, a departure developed in consultation with Dr. Alexei Kochetov at the University of Toronto. The shcha, geminate, and palatal nasal toggles accommodate different notational traditions. The reduced vowel pair controls whether <em>Ilya</em> displays [ʌ] or [ə] for unstressed central vowels. Stress acutes place marks directly above vowels, which some singers find easier to read at tempo.</p>
+
+							<p>The paper document is a live representation of your current notation settings. What you see on screen is what will print.</p>
+
+						<div class="chapter-band band-guide">
+							<h2 id="guide-how">Why <em>Ilya</em> works this way</h2>
 							<div class="band-deck">What happens when you paste a poem, and why you can check every symbol it prints.</div>
 						</div>
 
@@ -356,12 +1084,6 @@
 
 						<p><em>Ilya</em> does what we can learn to do manually, but much faster. It automatically updates and normalises spelling, looks up stress, decides how that stress affects surrounding vowels, applies consonant voicing and devoicing rules, offers a dictionary lookup for meaning, and outputs three rows of output formatted in familiar stacks: top line IPA, middle line Cyrillic source text, and bottom line minimal translation gloss. These transcriptions are worthy of inspection, yet still communicative at a glance. Users may export PDFs for use as hardcopies or to preserve for ongoing study. REPERTOIRE preserves each song a singer works on in the browser on that device, and can export it to a file. <em>Ilya</em> is an active scholarly tool designed to assist teachers and performing artists, not a publishing clearinghouse or transcription library.</p>
 
-						<h4 id="guide-witnesses">Why does Ilya keep both the poem and the lyrics?</h4>
-
-						<p>The Input field holds two instantiations of song text. Poem is the authoritative poem as its author has published it. Lyrics is the text that the composer set, including every change from the actual poem: repeats, omissions, additions, and altered words. Until a score with words arrives, Text transcribes whatever you paste, type, or drop into Input, regardless of its view (Poem or Lyrics). Once a score’s sung words are supplied via a score, Lyrics fills with that text, and <em>Ilya</em> places each syllable under its note. Lyrics applies colour to the words that differ from the poem; Poem greys any words the composer left out, and Lyrics renders repeats and altered text in sage. Text transcribes Lyrics by default, because <em>Ilya</em> is ultimately about vocal repertoire, and the sound of a sung word depends on the words beside it. Grayson (p. 248) holds that punctuation and the implied phrase, a place where a speaker could pause, are boundaries that no assimilation crosses, not even voicing. <em>Ilya</em> treats a rest in the vocal line as such a pause: where a score sets a rest between <em>так</em> and <em>засыпаю</em>, <em>так</em> keeps its [k]; sung straight on, it takes [ɡ] before the [z]. To review the authoritative poem itself anytime, choose POEM in INPUT: TEXT then transcribes the whole poem as published, including any words the composer has left out, and says so in a line above the page. Choose LYRICS in INPUT to return.</p>
-
-						<p>In Lyrics, you can divide a word into its sung syllables with hyphens, as your score prints them: ве-ли-кий. <em>Ilya</em> still reads the whole word for its stress and meaning, and places each syllable you mark under its note. Where you type no hyphen, <em>Ilya</em> divides the word itself. Text shows the word as you typed it.</p>
-
 						<h4 id="guide-source">Why does Ilya follow only one source?</h4>
 
 						<p><em>Ilya</em>'s origins are not blind to the greater pool of Russian lyric diction resources. After searching the entire Russian lyric diction literature at its inception, Grayson's was the only resource to satisfactorily centre scholarly attribution and third-party verifiability. Other sources rest on their heuristic work experience or received knowledge and oral/aural tradition, but Grayson devises a finite mechanic for these transformations. It is a bridge that equips the student with the ability to access any Russian Cyrillic text. Grayson's work was the only source robust enough to prioritize the user's growing independence, rather than advocating a model where the user remains limited by the availability of print resources that unlock a finite subset of Russian vocal literature. Grayson's method allows <em>Ilya</em> to process any text at all, yielding singable results in a format that today's institutional voice students are trained to use and understand.</p>
@@ -382,15 +1104,7 @@
 
 						<p>Extending <em>Ilya</em>'s future scholarly reach might include improved accessibility features, or reverse-engineering how other Russian lyric authorities arrive at their signature transcriptions, to offer comparative transcriptions "in the style of" Russian lyric diction greats whose output differs from Grayson. The hope is not to assert Grayson's superiority over older models, but rather to use direct comparison to highlight points of divergence in transcription, allowing users to register the phonological issues that matter most. <em>Ilya</em> could be the model template for a series of robust next-gen transcription apps centring sung Arabic, English, Finnish, French, German, Italian, Korean, Mandarin, Spanish, Swedish, or Swahili. Because <em>Ilya</em> is free and open source, the improvements it will undergo are limited only by the interest of its users and their ability to enhance <em>Ilya</em> with meaningful modernizations over time.</p>
 
-						<h4 id="guide-version">Which Ilya is this?</h4>
-
-						<p>This is <em>Ilya</em> {ILYA_VERSION}. The letter advances with each public release. The footer of every TEXT, MELODY, and INSIGHTS page you print carries the same name, so a page can be traced to the release that made it. Report adds the build to every problem it sends: {ILYA_BUILD}.</p>
-
-						<h4 id="guide-cite">How do I cite Ilya?</h4>
-
-						<p>Name the release that the footer of your page prints: Mitton, Dann. <em>Ilya</em> {ILYA_VERSION}. {ILYA_VERSION_YEAR}. https://ilya.dannmitton.com.</p>
-
-							<!-- The forecast philosophy (Dann's copy, 2026-07-12): the
+						<!-- The forecast philosophy (Dann's copy, 2026-07-12): the
 							     statement of what the Markup page is and is not. Its own findable
 							     heading, per Dann. FR flagged for the deferred calibration-UI
 							     French pass. -->
@@ -411,125 +1125,50 @@
 
 							<p id="guide-markup-how-ilya-reads"><strong>How <em>Ilya</em> reads your vowel.</strong> You sing each vowel in vocal fry, maintaining the shape of your vocal tract, and <em>Ilya</em> reads the resonances that shape makes. From your takes it builds your resonance profile. <em>Ilya</em> reads each take fifteen times over, each one made for a different length of vocal tract, and keeps the reading whose resonances stay steadiest from the beginning of the note to the end.</p>
 
-							<h4 id="guide-markup-notation">The notation conventions used by MELODY</h4>
+						<div class="guide-entry">
+							<h4 id="guide-why-profile" class="run-in">What <em>Ilya</em> needs to complete a profile.</h4>
+							<p>Resonance profiles rest on six core vowels: [i], [e], [ɛ], [ɑ], [o], and [u]. Confident users can directly record any of the remaining four challenging vowels, or <em>Ilya</em> can estimate them ([ɨ], [ɪ], [ʌ], and [a]), always marking an estimated value wherever it appears.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-why-teacher" class="run-in"><em>Ilya</em> and a teacher’s ear.</h4>
+							<p><em>Ilya</em> shows where each finding comes from in the voice literature. Its measurements report where a vowel’s resonances lie. A teacher will hear what these figures leave out: how a vowel is produced, what a singer is ready for, and what a song can teach. <em>Ilya</em>’s findings are offered as stimulus for conversations with a teacher or coach.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-why-vennard" class="run-in">The vowel chart and its departure from Vennard.</h4>
+							<p><em>Ilya</em>’s vowel chart borrows the form of Vennard’s Fig. 60 (<em>Singing: The Mechanism and the Technic</em>, 1967, p. 137), itself based on Peterson and Barney: overlapping ovals that show, in Vennard’s account, the wide latitude of frequencies the ear accepts for a vowel. Its values are not his, and the chart names their sources. <em>Ilya</em> also arranges the axes differently. Vennard runs the first formant from left to right and the second from bottom to top; <em>Ilya</em> runs fR2 across the page, high on the left, and fR1 down it, both on a musical scale as his are. In this arrangement, the vowels are reorganized to reflect where singers already meet them on the IPA vowel chart, with the tongue forward on the left and the mouth more open toward the bottom.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-why-rhyme" class="run-in">The rhyme reading.</h4>
+							<p>In older Russian verse, an unstressed ⟨-ий⟩ after a velar rhymes with an unstressed ⟨-ой⟩, and Grayson (2012, p. 302) gives the rhyme precedence. Where the poem makes that rhyme, <em>Ilya</em> uses the ending [ʌj], so that the rhyme sounds. Elsewhere, it keeps the stage reading, which Grayson calls more appropriate for lyric diction (2012, pp. 301–303). A checkbox on the word lets the singer choose the stage reading instead.</p>
+						</div>
+						<div class="guide-entry">
+							<h4 id="guide-why-muscovite" class="run-in">The Old Muscovite options.</h4>
+							<p>Derwing and Priestly (1980, p. 84) describe the softening of a dental before a soft labial or velar as optional in the Old Muscovite style; for singers, Grayson (2012, pp. 210, 310) resolves the choice toward softening the whole cluster, except the consonants that are always hard, and <em>Ilya</em> follows Grayson.</p>
+						</div>
 
-							<p>MELODY draws its notation conventions from Mitton (2020, Appendices B and C). Stem direction is semantic: stems down mark open timbre, while stems up mark close timbre. Stemless lavender noteheads mark the acoustic pitch of turning for each sung vowel, solid where you sampled it directly from fry, but hollow where <em>Ilya</em> provides a placeholder value until you offer an actual fry sample. A red rounded box marks notable coordination demands. It draws your attention to places where this piece, as it stands in your score, asks you for a nuanced coordination that the voice literature singles out for attention. INSIGHTS describes each one. The text underlay offers the same IPA values imported from TEXT that correspond with the Cyrillic lyrics.</p>
+						<div class="chapter-band band-guide">
+							<h2 id="guide-release">Version and citation</h2>
+						</div>
 
-							<p id="guide-markup-stand-ins">When <em>Ilya</em> has not yet heard your voice, it starts from published resonance values for your voice type. For contralto, countertenor, and bass-baritone there are none. Nineteen sources were read in full, and none gives them. <em>Ilya</em> will not invent them. It borrows instead from the nearest voice it can defend, and says so on the page every time: mezzo-soprano for a contralto, bass for a bass-baritone, and the mezzo and tenor staff for a countertenor, because resonance follows the length of the tract rather than the range sung. If you have not named a type, <em>Ilya</em> starts from the middle of its five staves. These are working concessions, not findings. Every borrowed value is marked as a stand-in, every one is replaced the moment you sample that vowel yourself, and each will give way to measured values when peer-reviewed ones are published.</p>
+						<h4 id="guide-version">Which Ilya is this?</h4>
 
-							<p>A phonation break is written <strong>[#]</strong> on the IPA line, at the junction of the two notes it separates. The brackets command attention wherever a break occurs; the symbol belongs to the diction line, not to the musical notation, where it would masquerade as a sharp.</p>
+						<p>This is <em>Ilya</em> {ILYA_VERSION}. The letter advances with each public release. The footer of every TEXT, MELODY, and INSIGHTS page you print carries the same name, so a page can be traced to the release that made it. Report adds the build to every problem it sends: {ILYA_BUILD}.</p>
 
+						<h4 id="guide-cite">How do I cite Ilya?</h4>
 
-							<!-- ═══ WALKTHROUGH ════════════════════════════════════ -->
+						<p>Name the release that the footer of your page prints: Mitton, Dann. <em>Ilya</em> {ILYA_VERSION}. {ILYA_VERSION_YEAR}. https://ilya.dannmitton.com.</p>
 
-							<div class="chapter-band band-guide">
-								<h2 id="guide-walkthrough">A Walkthrough</h2>
-								<div class="band-deck">One complete session, from an empty page to a printed sheet.</div>
-							</div>
+						<div class="chapter-band band-guide">
+							<h2 id="guide-privacy">Your privacy</h2>
+						</div>
 
-							<p>This walkthrough follows a complete <em>Ilya</em> session, from opening the tool to printing a finished transcription. Our working example is Gremin's Aria from Tchaikovsky's <em>Eugene Onegin</em> — a generous test for any transcription engine, and a worthy piece of Russian bass repertoire.</p>
+						<p><em>Ilya</em> keeps your work on your device. Your songs, with your corrections, and your voice profiles live in this browser, on this device, and there is no account to create. When you record your vowels, <em>Ilya</em> measures them on your device and discards the audio; your voice never leaves this device. Scores and photographs are read on your device too. A browser can clear its storage, so export your work to keep a copy.</p>
 
-							<p>We enter metadata, transcribe the text, examine words one by one, write custom glosses where the dictionary falls short, and set notation preferences before printing. Along the way we touch each part of <em>Ilya</em>'s interface.</p>
+						<p><em>Ilya</em> does reach the internet to fetch its own files, such as the app itself, its dictionary and poem library, its reading models, and a check for a newer version. Like any website, the servers that send those files see the ordinary details of each request, such as your network address. <em>Ilya</em> sends them none of your work, and it has no analytics.</p>
 
-							<h4 id="guide-walk-interface">The interface at a glance</h4>
+						<p>Nothing else leaves your device unless you send it. A file you export goes only where you save it. <a class="guide-report" href={privacyReport}>Report</a> opens an email in your own mail app, and it goes only when you press Send; we then receive your email address and what your message holds.</p>
 
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-01.webp" alt="Ilya opens with CONTROLS extended on the left and the paper document on the right, showing three sections and four navigation tabs." width="1200" loading="lazy" />
-								<figcaption><em>Ilya</em> opens with CONTROLS on the left and the WYSIWYG Paper on the right. The four tabs at the bottom navigate between <em>Ilya</em>'s four areas: Transcription, Fit, Learn, and Guide. The Transcription tab is organised into three sections: Metadata, Analysis, and IPA.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-02.webp" alt="The language toggle in the upper right of the header bar, showing English and Français options." width="1200" loading="lazy" />
-								<figcaption>The language toggle in the upper right switches the entire interface between English and French. All content in <em>Ilya</em> is fully bilingual, including the LEARN module, the Guide, and every label in CONTROLS.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-04.webp" alt="CONTROLS, collapsed to their handle, giving the paper document the full width of the screen." width="1200" loading="lazy" />
-								<figcaption>The handle is the semicircle at the centre left of the screen. Click it to collapse CONTROLS, giving the Paper more room. The Handle's colour reflects the active tab.</figcaption>
-							</figure>
-
-							<h4 id="guide-walk-tabs">Navigating the tabs</h4>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-06.webp" alt="The LEARN tab active, with the table of contents for the Russian lyric diction course visible in CONTROLS." width="1200" loading="lazy" />
-								<figcaption>The LEARN module presents a complete course in Russian lyric diction for singers, organised into eight sections. The table of contents appears in CONTROLS. The course begins with the alphabet and moves through stress, vowel reduction, the consonants, palatalisation, assimilation, and the limits of rule-based transcription.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-08.webp" alt="The GUIDE tab active, with the table of contents showing How Ilya Works, A Walkthrough, and Contributors." width="1200" loading="lazy" />
-								<figcaption>The Guide tab contains explanatory material: how <em>Ilya</em> works, what it can and cannot do, this walkthrough, and the contributor profiles.</figcaption>
-							</figure>
-
-							<h4 id="guide-walk-metadata">Entering metadata</h4>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-13.webp" alt="The Metadata section of CONTROLS with the aria title field and opera or song cycle field visible." width="1200" loading="lazy" />
-								<figcaption>Return to the Transcription tab. Enter an aria or song title, opus number, or song cycle. These fields (called Metadata in <em>Ilya</em>) populate the header at the top of the paper document.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-14.webp" alt="The Composer field with a searchable dropdown listing composer names including Tchaikovsky." width="1200" loading="lazy" />
-								<figcaption>The Composer field offers a searchable list. As you type, <em>Ilya</em> narrows the suggestions. Select the name from the list and the paper header updates immediately to reflect the attribution.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-16.webp" alt="Russian text from Gremin's Aria entered in the text input area, with the Transcribe button visible." width="1200" loading="lazy" />
-								<figcaption>With metadata entered and Russian text in the input area, click Transcribe. <em>Ilya</em> processes the text against its 943,000-entry dictionary and populates the paper document. A complete aria takes about three seconds.</figcaption>
-							</figure>
-
-							<h4 id="guide-walk-transcribe">Transcribing</h4>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-17.webp" alt="The paper document populated with IPA transcription above each word and translation glosses below, with the metadata header at the top." width="1200" loading="lazy" />
-								<figcaption>Output is arranged in Word Stacks on the Paper: IPA above, Cyrillic source text in the middle, and a dictionary gloss below.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-18.webp" alt="A word selected on the paper, with the Analysis section of CONTROLS showing the word's IPA and syllable breakdown." width="1200" loading="lazy" />
-								<figcaption>Click any word on the Paper to select it. Its Word Stack appears in the Analysis section of CONTROLS. The Word Stack offers control over syllabification (drag-and-drop consonants across the syllable boundary), stress re-assignment, spot reconstitution, and replacing missing diereses on ⟨ë⟩.</figcaption>
-							</figure>
-
-							<h4 id="guide-walk-analysis">Analysing words</h4>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-20.webp" alt="The Inspector's syllable-level Ribbon in the Analysis panel showing phonological rules applied syllable by syllable, with a column for each syllable position." width="1200" loading="lazy" />
-								<figcaption>The Inspector's syllable-level Ribbon provides a rule-by-rule account of how the engine generated the transcription. Each syllable column shows which rules were applied and why. This is the verification layer: every output is justifiable through a cited rule from Grayson's dissertation.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-22.webp" alt="The Dictionary tab showing IPA transcription, a Wiktionary-sourced translation gloss, and grammatical information for the selected word." width="1200" loading="lazy" />
-								<figcaption>The Dictionary tab shows the IPA transcription, a translation gloss from Wiktionary data, and the full dictionary form with grammatical information. A Spot reconstitution checkbox allows you to override the engine's default vowel reduction for this word specifically.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-25.webp" alt="The word Жестокосердой selected on the page, with its custom gloss field open in the Analysis panel." width="1200" loading="lazy" />
-								<figcaption>Dictionary glosses are sometimes grammatically accurate but dramatically inert. Click Dictionary to make the gloss field editable. The field accepts up to twenty characters and will appear on the paper in place of the auto-generated gloss. A custom gloss now appears beneath the word on the paper, replacing the dictionary entry. Custom glosses persist through re-transcriptions and will appear in the printed output, unless the specific word beneath a gloss changes between transcriptions, in which case that gloss is dropped.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-32.webp" alt="A second word selected in the Analysis panel, with the Dictionary tab showing its IPA and gloss." width="1200" loading="lazy" />
-								<figcaption>If you prefer to see your unstressed centralized vowel as a traditional schwa, <em>Ilya</em> can accommodate you.</figcaption>
-							</figure>
-
-							<figure class="guide-step-figure">
-								<img src="/guide/guide-step-35.webp" alt="A word flagged as Full entry unavailable in the Dictionary tab, with the My assignment tab visible alongside." width="1200" loading="lazy" />
-								<figcaption>Print to your device or save as a PDF. <em>Ilya</em> will retain your prior session's work, but not a catalogue of completed transcriptions: that is for you to organise on your own.</figcaption>
-							</figure>
-
-							<h4 id="guide-walk-notation">Notation preferences</h4>
-
-							<p>The IPA section of CONTROLS contains seven toggles. Each controls a distinct aspect of how the transcription is displayed on the paper. All toggles are non-destructive: they affect the display only, not the underlying phonological analysis. They can be freely combined.</p>
-
-							<p>Open syllabification changes how syllable boundaries are represented. Reconstitution undoes vowel reduction: each reduced unstressed vowel returns toward its full value, as Grayson allows in slow, sustained music (Grayson 2012, pp. 128–129). For unstressed ⟨е⟩ after the always-hard consonants ж, ш, and ц, <em>Ilya</em> goes further than Grayson and restores /ɛ/, a departure developed in consultation with Dr. Alexei Kochetov at the University of Toronto. The shcha, geminate, and palatal nasal toggles accommodate different notational traditions. The reduced vowel pair controls whether <em>Ilya</em> displays [ʌ] or [ə] for unstressed central vowels. Stress acutes place marks directly above vowels, which some singers find easier to read at tempo.</p>
-
-							<p>The paper document is a live representation of your current notation settings. What you see on screen is what will print.</p>
-
-							<h4 id="guide-walk-print">Printing and resetting</h4>
-
-							<p>When the document is complete, click Print. <em>Ilya</em> opens the browser's print dialogue. The paper prints exactly as it appears on screen: IPA, glosses, metadata header, and all notation preferences applied.</p>
-
-							<p>Click Reset to clear the metadata fields while retaining the Russian text — useful when transcribing several pieces with the same text but different attribution. Click Clear text to start fresh. Any notation settings you have established remain active until you change them.</p>
-
+						<p>If anything here proves inaccurate, please tell us through <a class="guide-report" href={privacyReport}>Report</a>.</p>
 
 
 						<!-- ═══ CONTRIBUTORS ═════════════════════════════════ -->
@@ -612,7 +1251,7 @@
 						<p>What Kimi brought to Ilya was clarity: the ability to see the whole, to name the principle, to build systems that hold their shape. The application bears her mark in its restraint, its coherence, and its respect for the singer’s attention.</p>
 
 						<div class="chapter-band band-guide">
-							<h2 id="guide-licences">Licences and Acknowledgments</h2>
+							<h2 id="guide-licences">Licences and Acknowledgements</h2>
 							<div class="band-deck">Everything Ilya ships with, acknowledged in one place, so that nothing owed is buried.</div>
 						</div>
 
@@ -640,28 +1279,6 @@
 						{/if}
 
 <style>
-	.guide-step-figure {
-		margin: 2rem 0;
-		border: 1px solid var(--border-light, #ddd9d4);
-		border-radius: 6px;
-		overflow: hidden;
-	}
-
-	.guide-step-figure img {
-		display: block;
-		width: 100%;
-		height: auto;
-	}
-
-	.guide-step-figure figcaption {
-		padding: 0.75rem 1rem;
-		font-size: 0.85rem;
-		line-height: 1.55;
-		color: var(--ink-secondary, #4a4540);
-		background: var(--surface-subtle, #f9f7f5);
-		border-top: 1px solid var(--border-light, #ddd9d4);
-	}
-
 	.guide-spacer {
 		height: 6rem;
 	}
@@ -678,5 +1295,48 @@
 
 	.about-website a:hover {
 		text-decoration: underline;
+	}
+
+	/* Lane 132. A How do I… or Why entry is a heading for screen readers and the table of contents, shown run-in:
+	   its bold title, with Dann's ratified closing period, leads straight into its paragraph. */
+	:global(.reading-inner .guide-entry) {
+		font-family: var(--font-serif, 'Source Serif 4', serif);
+		font-size: 1.05rem;
+		line-height: 1.75;
+		color: var(--ink-primary, #1a1612);
+		margin: 0 0 1.25rem 0;
+	}
+	:global(.reading-inner .guide-entry > h4.run-in) {
+		display: inline;
+		font-size: inherit;
+		line-height: inherit;
+		margin: 0;
+	}
+	:global(.reading-inner .guide-entry > h4.run-in + p) {
+		display: inline;
+		margin: 0;
+	}
+	/* A QuickStart's scene sentence is italic; *Ilya* inside it turns roman, as italic inside italic does. */
+	:global(.reading-inner .qs-scene em em) {
+		font-style: normal;
+	}
+	:global(.reading-inner .qs-leave) {
+		margin-bottom: 0.25rem;
+	}
+	/* Start here's map of names: each name beside what lives there. */
+	:global(.reading-inner dl.guide-map) {
+		display: grid;
+		grid-template-columns: max-content 1fr;
+		gap: 0.4rem 1.25rem;
+		font-family: var(--font-serif, 'Source Serif 4', serif);
+		font-size: 1.05rem;
+		line-height: 1.6;
+		margin: 0 0 1.5rem 0;
+	}
+	:global(.reading-inner dl.guide-map dt) {
+		font-weight: 600;
+	}
+	:global(.reading-inner dl.guide-map dd) {
+		margin: 0;
 	}
 </style>

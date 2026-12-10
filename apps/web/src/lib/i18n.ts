@@ -2689,7 +2689,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'toc.guide.walk-print': { en: 'Printing and resetting', fr: 'Imprimer et réinitialiser' },
 	'toc.guide.contributors': { en: 'Contributors', fr: 'Collaborateurs' },
 	'toc.guide.grayson-intro': { en: 'Introduction to Russian Lyric Diction', fr: 'Introduction \u00e0 Russian Lyric Diction' },
-	'toc.guide.licences': { en: 'Licences and Acknowledgments', fr: 'Licences et remerciements' },
+	'toc.guide.licences': { en: 'Licences and Acknowledgements', fr: 'Licences et remerciements' },
 	'toc.guide.mitton-note': { en: "Builder's Note", fr: 'Mot du cr\u00e9ateur' },
 
 	// ── Labels moved out of components (consistency batch 1, step 1) ──

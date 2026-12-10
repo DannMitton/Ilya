@@ -556,10 +556,11 @@ describe('N.202: the Guide says which Ilya this is, and how to cite it', () => {
 			expect(branches[lang]).toContain(text);
 		});
 	}
-	it('seats both entries directly after the future entry and before the forecast, in both languages', () => {
+	// Lane 132: outline r3 moves the two entries to the back matter, "Version and citation", after the Why chapter.
+	it('seats both entries in their own chapter, after the Why chapter and before the privacy statement, in both languages', () => {
 		for (const lang of ['en', 'fr'] as const) {
 			const b = branches[lang];
-			const order = ['id="guide-future"', 'id="guide-version"', 'id="guide-cite"', 'id="guide-markup-forecast"'].map((k) => b.indexOf(k));
+			const order = ['id="guide-future"', 'id="guide-markup-forecast"', 'id="guide-release"', 'id="guide-version"', 'id="guide-cite"', 'id="guide-privacy"'].map((k) => b.indexOf(k));
 			expect(order.every((i) => i > 0), lang).toBe(true);
 			expect([...order].sort((a, c) => a - c), lang).toEqual(order);
 		}
@@ -567,7 +568,7 @@ describe('N.202: the Guide says which Ilya this is, and how to cite it', () => {
 	it('reads the version, the year, and the build from the one module, and types none of them', () => {
 		expect(guideSource).toContain("import { ILYA_VERSION, ILYA_BUILD, ILYA_VERSION_YEAR } from '$lib/version';");
 		for (const lang of ['en', 'fr'] as const) {
-			const entries = branches[lang].slice(branches[lang].indexOf('id="guide-version"'), branches[lang].indexOf('<!-- The forecast philosophy'));
+			const entries = branches[lang].slice(branches[lang].indexOf('id="guide-version"'), branches[lang].indexOf('id="guide-privacy"'));
 			expect(entries, lang).not.toMatch(/(?<![A-Za-z0-9])20\d\d/);
 		}
 	});
@@ -626,8 +627,9 @@ describe('ratified Guide paragraphs (lane 87, resonance)', () => {
 			at.forEach((i, k) => expect(i, marks[k]).toBeGreaterThan(-1));
 			expect([...at].sort((x, y) => x - y)).toEqual(at);
 		};
-		order(fr, 'id="guide-markup-characteristics"', 'Ces valeurs se saisissent au clavier', 'id="guide-markup-how-ilya-reads"', 'id="guide-markup-notation"');
-		order(en, 'id="guide-markup-characteristics"', 'These values are typed, not sung', 'id="guide-markup-how-ilya-reads"', 'id="guide-markup-notation"');
+		// Lane 132: the notation conventions moved to Reference, ahead of the Why chapter; paragraph 1 still closes the characteristics passage.
+		order(fr, 'id="guide-markup-characteristics"', 'Ces valeurs se saisissent au clavier', 'id="guide-markup-how-ilya-reads"', 'id="guide-why-profile"');
+		order(en, 'id="guide-markup-characteristics"', 'These values are typed, not sung', 'id="guide-markup-how-ilya-reads"', 'id="guide-why-profile"');
 		order(fr, 'id="guide-licences"', '<strong>Recherche savante.</strong>', 'id="guide-licences-method"', '<strong>Données de dictionnaire.</strong>');
 		order(en, 'id="guide-licences"', '<strong>Scholarship.</strong>', 'id="guide-licences-method"', '<strong>Dictionary data.</strong>');
 	});
@@ -670,16 +672,17 @@ describe('lane 112: the ratified CONTROLS and API lines', () => {
 		);
 	});
 
-	it('GUIDE, French: the language toggle sentence of ruling 5, ratified 14:39', () => {
-		expect(guide.fr).toContain('Le basculeur de langue, en haut à droite, met l\'intégralité de l\'interface en anglais ou en français.');
+	/* Lane 132 (2026-12-10): the Walkthrough, whose figure captions carried ruling 5 and rows 3 to 8, is retired; Dann's
+	   outline r3 gives its slot to the QuickStarts. The language toggle now lives in « Changer de langue » (RATIFIED
+	   2026-12-09 17:37), and the agreements are kept where LES COMMANDES still appears. */
+	it('GUIDE, French: the language toggle is described by its successor entry', () => {
+		expect(guide.fr).not.toContain('Le basculeur de langue, en haut à droite');
+		expect(guide.fr).toContain('Choisissez le bouton de langue en haut à droite de l’écran. Il bascule vers l’autre langue');
 	});
 
-	it('GUIDE, French: rows 3, 5, 7, 8, and 16 of the ruled table carry their agreements', () => {
-		expect(guide.fr.split('s\'ouvre avec LES COMMANDES déployées à gauche').length - 1, 'row 3 and row 4').toBe(2);
-		expect(guide.fr).toContain('LES COMMANDES sont organisées en trois sections : Métadonnées, Analyse et API.');
-		expect(guide.fr).toContain('LES COMMANDES repliées à leur poignée, laissant');
-		expect(guide.fr).toContain('La poignée est le demi-cercle');
+	it('GUIDE, French: LES COMMANDES keeps its plural agreements (row 16, and the ratified How do I… entries)', () => {
 		expect(guide.fr).toContain('l’architecture des COMMANDES avec leur liseré de sauge et leurs sections proportionnées');
+		expect(guide.fr).toContain('LES COMMANDES se trouvent à gauche de la page et restent ouvertes');
 		expect(guide.fr).not.toMatch(/LES COMMANDES (déployé|organisé|replié)(?![a-zé])/u);
 	});
 });
