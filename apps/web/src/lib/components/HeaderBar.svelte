@@ -46,8 +46,8 @@
 	class:tab-insights={activeTab === 'insights'}
 >
 	<h1 class="sr-only">{language === 'fr' ? 'Ilya — Diction lyrique russe' : 'Ilya — Russian Lyric Diction'}</h1>
-	<div class="sigil" aria-label="Ilya 2026a">
-		<span class="sigil-bracket">[</span><span class="sigil-name">Ilya</span><span class="sigil-bracket">]</span><span class="sigil-version">2026a</span>
+	<div class="sigil" aria-label="Ilya 2026b">
+		<span class="sigil-bracket">[</span><span class="sigil-name">Ilya</span><span class="sigil-bracket">]</span><span class="sigil-version">2026b</span>
 	</div>
 
 	<!-- TWO CHILDREN AGAIN, N.115 increment 3: the sigil at the left and the

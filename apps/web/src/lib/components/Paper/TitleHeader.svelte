@@ -10,7 +10,7 @@
 		language: Language;
 		onheightchange?: (height: number) => void;
 		/**
-		 * Colour of the nestled "2026a" version badge. Transcription pages
+		 * Colour of the nestled "2026b" version badge. Transcription pages
 		 * keep the default sage; Fit/Shane surfaces pass lavender to
 		 * harmonize the mark with their palette (Dann's ruling, 2026-07-12).
 		 */
@@ -74,7 +74,7 @@
 
 <header class="title-header" bind:offsetHeight={measuredHeight}>
 	<div class="logo" style="color: {markAccent}">
-		<span class="logo-bracket">[</span><span class="logo-name">Ilya</span><span class="logo-bracket">]</span><span class="logo-version" style="color: {versionAccent}">2026a</span>
+		<span class="logo-bracket">[</span><span class="logo-name">Ilya</span><span class="logo-bracket">]</span><span class="logo-version" style="color: {versionAccent}">2026b</span>
 	</div>
 
 	<div class="song-title">
