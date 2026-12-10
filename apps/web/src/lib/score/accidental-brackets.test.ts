@@ -82,7 +82,7 @@ function station(score: ParsedScore, initial: CorrectionMap = {}) {
 		},
 		press(id: string) {
 			cursor = { kind: 'entry', id };
-			verbs.handleAccidental('parens');
+			verbs.handleParens();
 		},
 		drawn: () => drawn(layer.score!),
 		get cell() {
