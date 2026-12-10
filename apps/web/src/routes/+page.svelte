@@ -1609,10 +1609,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		isPhone ? 0 : isMobile ? 0 : drawerWidth,
 	);
 
-	const canTranscribe = $derived(
-		doc.inputText.trim().length > 0 && !loaderState.isLoading && loaderState.entryCount > 0
-	);
-
 	const hasResults = $derived(textLines.length > 0);
 	/**
 	 * N.73 S2. ONE Print button, in the Transcription drawer's button row,
@@ -3984,7 +3980,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					onclearpoem={() => { doc.publishedPoem = ''; poemOffer.onClear(); }}
 					poemDerived={derivedPoem !== ''}
 					{loaderState}
-					{canTranscribe}
 					{transcribeError}
 					{language}
 					oninput={handlePoemInput}

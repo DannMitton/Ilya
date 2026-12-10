@@ -105,8 +105,8 @@ export type TranscribeVerdict = 'now' | 'soon' | 'wait' | 'nothing';
  * `oninput` carrying an unchanged value, and a second press of the button all
  * free.
  *
- * WHITESPACE-ONLY IS AN EMPTY FIELD, matching `canTranscribe`, which trims
- * before it measures. A poem of spaces has nothing to transcribe and must not
+ * WHITESPACE-ONLY IS AN EMPTY FIELD, matching the retired `canTranscribe`, which trimmed
+ * before it measured. A poem of spaces has nothing to transcribe and must not
  * hold a timer open.
  */
 export function transcribeVerdict(

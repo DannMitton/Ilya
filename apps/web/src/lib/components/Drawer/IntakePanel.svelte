@@ -42,7 +42,6 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	interface Props {
 		inputText: string;
 		loaderState: LoaderState;
-		canTranscribe: boolean;
 		transcribeError: string;
 		language: Language;
 		/**
@@ -131,7 +130,6 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		onpoemedit,
 		onclearpoem,
 		loaderState,
-		canTranscribe,
 		transcribeError,
 		language,
 		sourceScore,
