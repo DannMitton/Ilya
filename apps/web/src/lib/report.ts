@@ -41,6 +41,12 @@ export type ReportSubject =
 			place: string;
 			/** The observation's words, citations included, as plain text. */
 			claim: string;
+	  }
+	| {
+			/** A report from a page that is about no song: the GUIDE's privacy statement asks for one (lane 132). */
+			kind: 'general';
+			/** Where the singer was, as that page's heading names it ("Your privacy"). */
+			place: string;
 	  };
 
 const CRLF = '\r\n';
@@ -67,7 +73,7 @@ function fill(template: string, values: Record<string, string>): string {
 
 /** The email's subject line. */
 export function reportSubjectLine(s: ReportSubject, language: Language): string {
-	const about = s.kind === 'word' ? s.word : s.place || s.song;
+	const about = s.kind === 'word' ? s.word : s.kind === 'claim' ? s.place || s.song : s.place;
 	return fill(t('report.subject', language), { about: about.trim() || t('report.untitled', language) });
 }
 
@@ -75,8 +81,10 @@ export function reportSubjectLine(s: ReportSubject, language: Language): string 
 export function reportBody(s: ReportSubject, language: Language, build: string = ILYA_BUILD): string {
 	const T = (key: string, values: Record<string, string> = {}) => fill(t(key, language), values);
 	const lines: string[] = [T('report.body.prompt'), '', '', '', T('report.body.details')];
-	if (s.song.trim()) lines.push(T('report.body.song', { v: s.song.trim() }));
-	if (s.kind === 'word') {
+	if (s.kind !== 'general' && s.song.trim()) lines.push(T('report.body.song', { v: s.song.trim() }));
+	if (s.kind === 'general') {
+		if (s.place.trim()) lines.push(T('report.body.place', { v: plainText(s.place) }));
+	} else if (s.kind === 'word') {
 		lines.push(T('report.body.word', { v: s.word }));
 		if (s.reading) lines.push(T('report.body.reading', { v: s.reading }));
 		if (s.rule) {

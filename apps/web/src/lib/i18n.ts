@@ -2676,7 +2676,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'toc.guide.future': { en: 'Where is Ilya headed?', fr: 'O\u00f9 va Ilya?' },
 	'toc.guide.version': { en: 'Which Ilya is this?', fr: 'De quelle version d\u2019Ilya s\u2019agit-il?' },
 	'toc.guide.cite': { en: 'How do I cite Ilya?', fr: 'Comment citer Ilya?' },
-	'toc.guide.markup-forecast': { en: 'Insights forecasts, it does not declare', fr: 'Les Aper\u00e7us pr\u00e9voient, ils ne d\u00e9clarent pas' },
+	'toc.guide.markup-forecast': { en: 'What INSIGHTS forecasts', fr: 'Ce que pr\u00e9voient les APER\u00c7US' },
 	'toc.guide.markup-characteristics': { en: 'Voice characteristics', fr: 'Caract\u00e9ristiques vocales' },
 	'toc.guide.markup-notation': { en: 'The notation conventions used by MELODY', fr: 'Les conventions de notation utilisées par le CHANT' },
 	'toc.guide.walkthrough': { en: 'A Walkthrough', fr: 'Une visite guidée' },

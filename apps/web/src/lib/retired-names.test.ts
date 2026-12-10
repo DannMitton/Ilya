@@ -236,8 +236,8 @@ describe('no retired name is in anything a singer reads', () => {
 			expect(learn[lang], `LEARN ${lang}`).toContain('Grayson');
 			expect(guide[lang].length, `GUIDE ${lang}`).toBeGreaterThan(5000);
 		}
-		expect(guide.en).toContain('Insights');
-		expect(guide.fr).toContain('Aperçus');
+		expect(guide.en).toContain('INSIGHTS');
+		expect(guide.fr).toContain('APERÇUS');
 		for (const file of LEGEND_FILES) {
 			const text = legendLines(file).join('\n');
 			expect(text.length, file).toBeGreaterThan(5000);

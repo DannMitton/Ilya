@@ -345,7 +345,8 @@ describe('ratified banner for a scan read in part (brief r5 step 2)', () => {
 /* ROW 97, moved here by consistency batch 2, step 4 from the retired-name guard (which now reads names.ts
    and keeps its own file for that). The three ratified passages A, B, and C of the Guide and the forecast
    heading are pinned from source, as the rows above pin the other Guide lines. A ratified string changes
-   with its pin (CONTRACT.md section 1 item 11a): row 171 changes the forecast heading and this pin together. */
+   with its pin (CONTRACT.md section 1 item 11a): row 171 changes the forecast heading and this pin together. Lane 132 (2026-12-10) seats
+   Dann's fix 4 (RATIFIED 03:22 UTC): the pane's name in capitals, as the app writes it. */
 const guideSource = readFileSync(new URL('../components/Reading/GuideContent.svelte', import.meta.url), 'utf8');
 const guideFrStart = guideSource.indexOf("{#if language === 'fr'}");
 const guideFrEnd = guideSource.indexOf('{:else}', guideFrStart);
@@ -356,8 +357,8 @@ const branches = {
 
 describe('row 97: the forecast heading', () => {
 	it('the Guide heading for the forecast reads as ruled, in both languages, and keeps its id', () => {
-		expect(branches.en).toContain('<h4 id="guide-markup-forecast">What Insights forecasts</h4>');
-		expect(branches.fr).toContain('<h4 id="guide-markup-forecast">Ce que prévoient les Aperçus</h4>');
+		expect(branches.en).toContain('<h4 id="guide-markup-forecast">What INSIGHTS forecasts</h4>');
+		expect(branches.fr).toContain('<h4 id="guide-markup-forecast">Ce que prévoient les APERÇUS</h4>');
 		expect(guideSource).not.toContain('it does not declare');
 		expect(guideSource).not.toContain('ils ne déclarent pas');
 	});
@@ -368,9 +369,9 @@ describe('row 97: the forecast heading', () => {
    as the Guide writes them: U+2019 apostrophes, U+00A0 before French colons. */
 describe('row 97: the three ratified Guide passages are seated', () => {
 	const pins: Array<[string, 'en' | 'fr', string]> = [
-		['A', 'en', 'From a handful of fry samples on a consumer mic, <em>Ilya</em> measures your resonances, and Insights forecasts how a piece of repertoire is likely to meet your voice'],
+		['A', 'en', 'From a handful of fry samples on a consumer mic, <em>Ilya</em> measures your resonances, and INSIGHTS forecasts how a piece of repertoire is likely to meet your voice'],
 		['A', 'en', 'equipping you with specific challenges to bring to your teacher.</p>'],
-		['A', 'fr', 'À partir d’une poignée d’échantillons en friture vocale sur un micro grand public, <em>Ilya</em> mesure vos résonances, et les Aperçus prévoient comment'],
+		['A', 'fr', 'À partir d’une poignée d’échantillons en friture vocale sur un micro grand public, <em>Ilya</em> mesure vos résonances, et les APERÇUS prévoient comment'],
 		['A', 'fr', 'le rapport de la pièce à votre <em>zona di passaggio</em>'],
 		['A', 'fr', 'des défis précis à aborder avec votre professeure ou professeur.</p>'],
 		['B', 'en', 'MELODY draws its notation conventions from Mitton (2020, Appendices B and C).'],
@@ -534,7 +535,7 @@ describe('ratified strophic verse strings (strophic lane A, 2026-11-12 12:58)', 
 	});
 });
 
-/* N.202 Step 4: the GUIDE's two entries, RATIFIED by Dann 2026-11-15 14:18 in both languages, as drafted
+/* N.202 Step 4: the GUIDE's two entries (the version entry as Dann's fix 3 rewrote it, RATIFIED 2026-12-10 03:22 UTC, lane 132), RATIFIED by Dann 2026-11-15 14:18 in both languages, as drafted
    (`docs/memory/OPEN.md`, N.202, "THE GUIDE'S TWO ENTRIES"). The words are typed here from that entry, not read back
    out of the Guide. The version, the year, and the build are placeholders in the markup and come from `lib/version.ts`;
    no year is typed in the entries. U+2019 apostrophes, U+00A0 before each French colon. */
@@ -542,11 +543,11 @@ describe('N.202: the Guide says which Ilya this is, and how to cite it', () => {
 	const NB = '\u00a0';
 	const pins: Array<['en' | 'fr', string]> = [
 		['en', '<h4 id="guide-version">Which Ilya is this?</h4>'],
-		['en', '<p>This is <em>Ilya</em> {ILYA_VERSION}. The letter advances with each public release. The footer of every page you print carries the same name, so a page can be traced to the release that made it. If you report a problem, include the build as well: {ILYA_BUILD}.</p>'],
+		['en', '<p>This is <em>Ilya</em> {ILYA_VERSION}. The letter advances with each public release. The footer of every TEXT, MELODY, and INSIGHTS page you print carries the same name, so a page can be traced to the release that made it. Report adds the build to every problem it sends: {ILYA_BUILD}.</p>'],
 		['en', '<h4 id="guide-cite">How do I cite Ilya?</h4>'],
 		['en', '<p>Name the release that the footer of your page prints: Mitton, Dann. <em>Ilya</em> {ILYA_VERSION}. {ILYA_VERSION_YEAR}. https://ilya.dannmitton.com.</p>'],
 		['fr', '<h4 id="guide-version">De quelle version d’Ilya s’agit-il?</h4>'],
-		['fr', `<p>Vous utilisez <em>Ilya</em> {ILYA_VERSION}. La lettre avance à chaque nouvelle version publique. Le pied de chaque page que vous imprimez porte le même nom${NB}: une page peut ainsi être rattachée à la version qui l’a produite. Si vous signalez un problème, indiquez aussi la compilation${NB}: {ILYA_BUILD}.</p>`],
+		['fr', `<p>Vous utilisez <em>Ilya</em> {ILYA_VERSION}. La lettre avance à chaque nouvelle version publique. Le pied de chaque page de TEXTE, de CHANT et d’APERÇUS que vous imprimez porte le même nom${NB}: une page peut ainsi être rattachée à la version qui l’a produite. Signaler joint la compilation à chaque signalement${NB}: {ILYA_BUILD}.</p>`],
 		['fr', '<h4 id="guide-cite">Comment citer Ilya?</h4>'],
 		['fr', `<p>Nommez la version qu’imprime le pied de votre page${NB}: MITTON, Dann. <em>Ilya</em> {ILYA_VERSION}, {ILYA_VERSION_YEAR}. https://ilya.dannmitton.com.</p>`],
 	];
@@ -595,7 +596,7 @@ describe('ratified Guide paragraphs (lane 87, resonance)', () => {
 
 	it('paragraph 1, English: how Ilya reads your vowel', () => {
 		expect(seated(en, 'guide-markup-how-ilya-reads')).toBe(
-			'How Ilya reads your vowel. You sing each vowel in vocal fry, holding the shape of your vocal tract steady, and Ilya reads the resonances that shape makes. From your takes it builds your resonance profile. Ilya reads each take fifteen times over, each one made for a different length of vocal tract, and keeps the reading whose resonances hold most steadily from the beginning of the note to the end.',
+			'How Ilya reads your vowel. You sing each vowel in vocal fry, maintaining the shape of your vocal tract, and Ilya reads the resonances that shape makes. From your takes it builds your resonance profile. Ilya reads each take fifteen times over, each one made for a different length of vocal tract, and keeps the reading whose resonances stay steadiest from the beginning of the note to the end.',
 		);
 	});
 	it('paragraph 1, French: the same, in his rewrite', () => {
