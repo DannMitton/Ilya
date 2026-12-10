@@ -116,6 +116,7 @@ export type Language = 'en' | 'fr';
 const strings: Record<string, Record<Language, string>> = {
 
 	// ── App header ───────────────────────────────────────────
+	// UNUSED SINCE lane 124 (no reader). Kept and marked in place, with its ratified French.
 	'app.subtitle':                { en: 'Russian Lyric Diction',        fr: 'Diction lyrique russe' },
 
 	// ── Dictionary status ────────────────────────────────────
