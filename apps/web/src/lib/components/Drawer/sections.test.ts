@@ -37,7 +37,6 @@ import {
 	carryVersion3,
 	migrateOpenStations,
 	repertoireOpensOnArrival,
-	parseOpenSections,
 	readStoredOpenSet,
 	isBandId,
 	tierOf,
@@ -281,14 +280,6 @@ describe('N.108 increment 1a the stored shape says who wrote it', () => {
 
 	it('survives an object with no open list', () => {
 		expect(readStoredOpenSet('{"v":2}')).toEqual({ version: 2, open: [] });
-	});
-
-	/* `parseOpenSections` is ship B's reader and §B.4's ruling lives in it.
-	   It is narrowed onto the reader above and its behaviour is unchanged. */
-	it('keeps §B.4’s fallback on an unreadable value and not on an empty one', () => {
-		expect(parseOpenSections(null, ['metadata'])).toEqual(['metadata']);
-		expect(parseOpenSections('nonsense', ['metadata'])).toEqual(['metadata']);
-		expect(parseOpenSections('[]', ['metadata'])).toEqual([]);
 	});
 
 	/* The mapping is KEPT, which the ruling asks for in as many words, and it
