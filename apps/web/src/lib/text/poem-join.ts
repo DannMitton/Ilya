@@ -46,7 +46,7 @@
  * it stands. Pure.
  */
 import { vowelsPerNote } from '$lib/omr/vowels-per-note';
-import { comparePoem, fold, tokenize, type Comparison } from './poem-compare';
+import { comparePoem, tokenize, type Comparison } from './poem-compare';
 
 /** Who placed a word: the print (a scan's reader), the poem (this join), the singer's hand, or a score file. */
 export type By = 'print' | 'poem' | 'hand' | 'file';
@@ -382,6 +382,3 @@ export function crossCheck(input: JoinInput, result: JoinResult): { text: string
 	const second = planJoin({ ...input, lyrics: applied.text, runs: [], by: (i) => (writtenAt[i] ? 'poem' : by ? by(before[i]) : 'print') });
 	return { text: applied.text, fault: second.proposals.filter((p) => p.kind === 'repair').length };
 }
-
-/** `fold`, re-exported so a caller keys words the way the join does. */
-export { fold };
