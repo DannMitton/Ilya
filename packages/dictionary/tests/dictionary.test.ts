@@ -23,7 +23,6 @@ import {
   setGlossDictionary,
   CURATED_GLOSSES,
   addStressMarkToCyrillic,
-  addAcuteToSyllable,
 } from '../src/index';
 
 // ===================================================================
@@ -893,39 +892,5 @@ describe('addStressMarkToCyrillic', () => {
     ];
     // берёза — ё is the stressed vowel (syllable 2), ё skips acute
     expect(addStressMarkToCyrillic('берёза', syllables)).toBe('берёза');
-  });
-});
-
-// ===================================================================
-// addAcuteToSyllable — Single syllable stress marking
-// ===================================================================
-
-describe('addAcuteToSyllable', () => {
-  it('adds acute to the first vowel in a syllable', () => {
-    expect(addAcuteToSyllable('ло')).toBe('ло\u0301');
-  });
-
-  it('adds acute to vowel in consonant cluster', () => {
-    expect(addAcuteToSyllable('кра')).toBe('кра\u0301');
-  });
-
-  it('adds acute to single vowel', () => {
-    expect(addAcuteToSyllable('о')).toBe('о\u0301');
-  });
-
-  it('does not add acute to ё', () => {
-    expect(addAcuteToSyllable('ёл')).toBe('ёл');
-  });
-
-  it('does not add acute to Ё', () => {
-    expect(addAcuteToSyllable('Ёл')).toBe('Ёл');
-  });
-
-  it('handles consonant-only input (no vowel)', () => {
-    expect(addAcuteToSyllable('ст')).toBe('ст');
-  });
-
-  it('handles empty string', () => {
-    expect(addAcuteToSyllable('')).toBe('');
   });
 });

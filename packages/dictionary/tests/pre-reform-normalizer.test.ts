@@ -14,112 +14,111 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { hasAbolishedLetter, lookupOnlyTwin, modernisePreReform, normalizePreReform, oldEndingCandidates } from '../src/pre-reform-normalizer';
+import { hasAbolishedLetter, lookupOnlyTwin, modernisePreReform, oldEndingCandidates } from '../src/pre-reform-normalizer';
 
-describe('normalizePreReform: the abolished letters', () => {
+describe('modernisePreReform: the abolished letters', () => {
 	it('maps ѣ (yat) → е (дѣти → дети)', () => {
-		expect(normalizePreReform('дѣти')).toEqual(['дети']);
+		expect(modernisePreReform('дѣти')).toBe('дети');
 	});
 
 	it('maps ѳ (fita) → ф and drops the terminal ъ (мараѳонъ → марафон)', () => {
-		expect(normalizePreReform('мараѳонъ')).toEqual(['марафон']);
+		expect(modernisePreReform('мараѳонъ')).toBe('марафон');
 	});
 
 	it('maps і (decimal i) → и and drops the terminal ъ (Іисусъ → Иисус)', () => {
-		expect(normalizePreReform('Іисусъ')).toEqual(['Иисус']);
+		expect(modernisePreReform('Іисусъ')).toBe('Иисус');
 	});
 
 	it('maps ѵ (izhitsa) → и', () => {
 		// мѵро is the stock izhitsa example. It is NOT verified against a source
 		// this session, so this case pins the CHARACTER MAPPING and does not
 		// vouch for the word itself.
-		expect(normalizePreReform('мѵро')).toEqual(['миро']);
+		expect(modernisePreReform('мѵро')).toBe('миро');
 	});
 
 	it('preserves the case of a line-initial capital (Дѣти → Дети)', () => {
-		expect(normalizePreReform('Дѣти')).toEqual(['Дети']);
+		expect(modernisePreReform('Дѣти')).toBe('Дети');
 	});
 });
 
-describe('normalizePreReform: the terminal hard sign', () => {
+describe('modernisePreReform: the terminal hard sign', () => {
 	it('drops a word-final ъ (Рыбинскъ → Рыбинск)', () => {
-		expect(normalizePreReform('Рыбинскъ')).toEqual(['Рыбинск']);
+		expect(modernisePreReform('Рыбинскъ')).toBe('Рыбинск');
 	});
 
 	it('NEVER drops a medial ъ: объять is modern and must be left entirely alone', () => {
 		// A medial hard sign is a live separator in modern Russian and carries
 		// meaning. Grayson: ignore ъ word-finally, "but recognize that it
 		// usually has some significance when used internally."
-		expect(normalizePreReform('объять')).toEqual([]);
+		expect(modernisePreReform('объять')).toBeNull();
 	});
 
 	it('drops only the terminal ъ when a word carries both (объятъ → объят)', () => {
-		expect(normalizePreReform('объятъ')).toEqual(['объят']);
+		expect(modernisePreReform('объятъ')).toBe('объят');
 	});
 
 	it('never reduces a bare ъ to the empty string', () => {
-		expect(normalizePreReform('ъ')).toEqual([]);
+		expect(modernisePreReform('ъ')).toBeNull();
 	});
 
 	it('drops a part-final ъ in a compound (контръ-адмиралъ → контр-адмирал)', () => {
 		// The decree reads "на конце слов и частей сложных слов": the end of words
 		// AND of the parts of compound words. This worked example is the Slavic
 		// Cataloging Manual's. The first version of this module failed it.
-		expect(normalizePreReform('контръ-адмиралъ')).toEqual(['контр-адмирал']);
+		expect(modernisePreReform('контръ-адмиралъ')).toBe('контр-адмирал');
 	});
 
 	it('drops a part-final ъ in both parts of a compound (изъ-подъ → из-под)', () => {
-		expect(normalizePreReform('изъ-подъ')).toEqual(['из-под']);
+		expect(modernisePreReform('изъ-подъ')).toBe('из-под');
 	});
 
 	it('leaves a hyphenated MODERN compound entirely alone (сине-зелёный)', () => {
 		// A control that can fail. If the compound rule ever fires on a hyphen by
 		// itself, rather than on a hard sign before one, this goes first.
-		expect(normalizePreReform('сине-зелёный')).toEqual([]);
+		expect(modernisePreReform('сине-зелёный')).toBeNull();
 	});
 });
 
-describe('normalizePreReform: the soft sign is untouchable', () => {
+describe('modernisePreReform: the soft sign is untouchable', () => {
 	it('leaves a final ь alone (мать stays мать)', () => {
 		// Dann, 2026-07-16: "never touch the soft sign ь (the letter dropped is
 		// the terminal hard sign ъ)". мать and мат are a minimal pair, so
 		// dropping ь here would silently change the word.
-		expect(normalizePreReform('мать')).toEqual([]);
+		expect(modernisePreReform('мать')).toBeNull();
 	});
 
 	it('leaves a medial ь alone', () => {
-		expect(normalizePreReform('пьеса')).toEqual([]);
+		expect(modernisePreReform('пьеса')).toBeNull();
 	});
 });
 
-describe('normalizePreReform: abstention is the common case', () => {
+describe('modernisePreReform: abstention is the common case', () => {
 	it('returns [] for an ordinary modern word, so a modern text pays nothing', () => {
-		expect(normalizePreReform('окно')).toEqual([]);
+		expect(modernisePreReform('окно')).toBeNull();
 	});
 
 	it('returns [] for the empty string', () => {
-		expect(normalizePreReform('')).toEqual([]);
+		expect(modernisePreReform('')).toBeNull();
 	});
 
-	it('returns at most one candidate, because every rule here is deterministic', () => {
-		const out = normalizePreReform('Іисусъ');
-		expect(out).toHaveLength(1);
+	it('returns one form, because every rule here is deterministic', () => {
+		expect(modernisePreReform('Іисусъ')).toBe('Иисус');
 	});
 });
 
-describe('normalizePreReform: the guard that must be able to fail', () => {
+describe('modernisePreReform: the guard that must be able to fail', () => {
 	it('does not treat ё or й as pre-reform letters', () => {
 		// A control with teeth: if anyone widens the map to "unusual-looking
 		// Cyrillic", these two go first, and ё is load-bearing for stress
 		// throughout Ilya.
-		expect(normalizePreReform('ёлка')).toEqual([]);
-		expect(normalizePreReform('май')).toEqual([]);
+		expect(modernisePreReform('ёлка')).toBeNull();
+		expect(modernisePreReform('май')).toBeNull();
 	});
 
 	it('changes nothing about a word it does not recognise as pre-reform', () => {
 		const modern = ['слово', 'песня', 'ночь', 'сердце', 'любовь'];
 		for (const w of modern) {
-			expect(normalizePreReform(w)).toEqual([]);
+			expect(modernisePreReform(w)).toBeNull();
 		}
 	});
 });
@@ -180,12 +179,6 @@ describe('modernisePreReform: the intake entry point', () => {
 		expect(modernisePreReform('съЪесть')).toBeNull();
 	});
 
-	it('agrees with normalizePreReform, which delegates to it', () => {
-		for (const w of ['дѣти', 'окно', 'контръ-адмиралъ', 'ъ', 'объять', 'мараѳонъ,']) {
-			const one = modernisePreReform(w);
-			expect(normalizePreReform(w)).toEqual(one === null ? [] : [one]);
-		}
-	});
 });
 
 describe('hasAbolishedLetter: the abstention predicate', () => {

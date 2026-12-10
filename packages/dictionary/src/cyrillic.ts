@@ -68,27 +68,3 @@ export function addStressMarkToCyrillic(
 
   return result;
 }
-
-/**
- * Add combining acute accent to the vowel in a syllable string
- * (for syllable button display).
- * Exception: ё/Ё already indicates stress via dieresis, so no acute added.
- *
- * @param syllable - A single Cyrillic syllable
- * @returns Syllable with acute on its vowel (or unchanged if ё)
- */
-export function addAcuteToSyllable(syllable: string): string {
-  const chars = Array.from(syllable);
-  let result = '';
-  let acuteAdded = false;
-
-  for (const char of chars) {
-    result += char;
-    if (!acuteAdded && VOWELS.has(char) && char !== 'ё' && char !== 'Ё') {
-      result += '\u0301'; // Combining acute accent
-      acuteAdded = true;
-    }
-  }
-
-  return result;
-}
