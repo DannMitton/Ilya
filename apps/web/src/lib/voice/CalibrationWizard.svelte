@@ -1008,10 +1008,9 @@
 	}
 	/* ROSE since lane 127 (LAVENDER before), N.73 S3, third repair from Dann's walk of ship one: the ritual's
 	   own actions take the voice family's colour and match the Calibrate button
-	   that opened them. Since row 165 the fill is `--rose-jewel` since lane 127 (white on
-	   it 6.8:1), the family's button step; the hover keeps `opacity: 0.85`,
+	   that opened them. MID ROSE, DARK TEXT since lane 128 (Dann 2026-12-10 01:44 UTC, over deep rose
+	   with white): `--rose` with `--ink-primary` is 5.63:1. The hover keeps `opacity: 0.85`,
 	   which is also `RootPanel`'s `.action-btn:hover`. */
-	/* MID ROSE, DARK TEXT, lane 128 (Dann 2026-12-10 01:44 UTC, chose it over deep rose with white): --rose with --ink-primary is 5.63:1. */
 	.wizard-primary {
 		background: var(--rose);
 		color: var(--ink-primary);
