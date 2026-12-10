@@ -11,7 +11,7 @@
 
 	let { language }: { language: Language } = $props();
 
-	const SG = '#45693C', LV = '#6C4D8C', RS = '#7C4E59', INK3 = '#6A655F';
+	const SG = '#45693C', LV = '#6C4D8C', RS = '#7C4E59';
 	const LEGEND = {
 		en: {
 			text: 'Text',
@@ -21,10 +21,7 @@
 			raised: '<strong>Raised:</strong> the screens <em>Ilya</em> makes for you',
 			pale: '<strong>Pale:</strong> what <em>Ilya</em> works out',
 			outline: '<strong>Outline:</strong> a supporting part',
-			dashed: '<strong>Dashed line:</strong> a reader. OCR (optical character recognition) reads words, and OMR (optical music recognition) reads notes. Each can misread, so you check its work.',
-			arrow: '<strong>Arrow:</strong> goes into',
-			line: '<strong>Line:</strong> attached to',
-			download: '<strong>Dashed arrow:</strong> a download'
+			dashed: '<strong>Dashed line:</strong> a reader. OCR (optical character recognition) reads words, and OMR (optical music recognition) reads notes. Each can misread, so you check its work.'
 		},
 		fr: {
 			text: 'Texte',
@@ -34,10 +31,7 @@
 			raised: '<strong>En relief :</strong> les écrans qu’<em>Ilya</em> produit pour vous',
 			pale: '<strong>Pâle :</strong> ce qu’<em>Ilya</em> détermine',
 			outline: '<strong>Contour :</strong> un élément d’appui',
-			dashed: '<strong>Pointillé :</strong> un lecteur. La ROC (reconnaissance optique de caractères) lit les mots, et la ROM (reconnaissance optique de la musique) lit les notes. Chacun peut se tromper, alors vous vérifiez son travail.',
-			arrow: '<strong>Flèche :</strong> va vers',
-			line: '<strong>Trait :</strong> rattaché à',
-			download: '<strong>Flèche pointillée :</strong> un téléchargement'
+			dashed: '<strong>Pointillé :</strong> un lecteur. La ROC (reconnaissance optique de caractères) lit les mots, et la ROM (reconnaissance optique de la musique) lit les notes. Chacun peut se tromper, alors vous vérifiez son travail.'
 		}
 	} as const;
 	const L = $derived(LEGEND[language === 'fr' ? 'fr' : 'en']);
@@ -75,11 +69,6 @@
 		<ul>
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#ECF0EA" stroke={SG} stroke-width="2.2" /></svg><span>{@html L.outline}</span></li>
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#F1EDF5" stroke={LV} stroke-width="2.2" stroke-dasharray="4 3" /></svg><span>{@html L.dashed}</span></li>
-		</ul>
-		<ul>
-			<li><svg class="wide-mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M3 14 H31" stroke={INK3} stroke-width="2" /><path d="M29 9 L37 14 L29 19 Z" fill={INK3} /></svg><span>{@html L.arrow}</span></li>
-			<li><svg class="wide-mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M3 14 H37" stroke={INK3} stroke-width="2" /></svg><span>{@html L.line}</span></li>
-			<li><svg class="wide-mark" viewBox="0 0 40 28" aria-hidden="true"><path d="M3 14 H31" stroke={INK3} stroke-width="2" stroke-dasharray="4 4" /><path d="M29 9 L37 14 L29 19 Z" fill={INK3} /></svg><span>{@html L.download}</span></li>
 		</ul>
 	</div>
 </div>
