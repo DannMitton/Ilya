@@ -10,7 +10,7 @@
  * COMPOSITION, NOT A NEW ENGINE. Every figure comes from a seam that already
  * owns it and is tested there:
  *
- *   - the compass and the crossings read the performance-order vocal line,
+ *   - the compass reads the performance-order vocal line,
  *     the same projection `MarkupPane` hands `analyzeScore`;
  *   - the tessitura is `pachecoTessitura` over `aggregatePhonation`'s
  *     `byPitch`, and `PhonationTrust` decides whether it may print;
@@ -47,7 +47,6 @@ import { bandStableUnderDoubt } from './tessitura-robust';
 import { centreOfGravity, cycleDose, halfMassBand, type CentreOfGravity, type CycleDose, type HalfMassBand } from './singing-measures';
 import type { WatchEntry, WatchKind, WatchList, WatchTransposition } from '$lib/analysis/watchlist';
 import { gateBand, gatedWatchList } from '$lib/analysis/gates';
-import { VOWELS } from '$lib/voice/engine/types';
 import type { Language } from '$lib/i18n';
 
 /**
@@ -87,16 +86,6 @@ export interface RangeRow {
 	reference: PitchSpan | null;
 	/** Null whenever either side is null: nothing was compared. */
 	flag: Containment | null;
-}
-
-export interface CrossingsRow {
-	/**
-	 * Moves across each typed passaggio, counted over consecutive sung pitches.
-	 * Null when the singer did not type both edges, because a count against an
-	 * edge nobody gave is a count against nothing.
-	 */
-	measured: { primo: number; secondo: number } | null;
-	reference: { primo: Pitch; secondo: Pitch } | null;
 }
 
 export interface TessituraRow {
@@ -222,7 +211,7 @@ export interface FigureRow {
 
 /**
  * The tessituragram, N.123's figure joined to N.127 increment 2's compass
- * stave. Pure data: `Tessituragram.svelte` only draws it.
+ * stave. Pure data: `PitchSeconds.svelte` only draws it.
  */
 export interface TessituragramModel {
 	clef: 'treble' | 'bass';
@@ -251,7 +240,6 @@ export interface TessituragramModel {
 
 export interface InsightsModel {
 	range: RangeRow;
-	crossings: CrossingsRow;
 	tessitura: TessituraRow;
 	verdict: Verdict;
 	/** Heaviest first. Empty is a finding: nothing fired. */
@@ -312,23 +300,6 @@ function measureNumber(score: ParsedScore, index: number): string {
 	return m && m.number.trim() ? m.number : String(index + 1);
 }
 
-/**
- * Crossings of one edge. A crossing is a move between two consecutive sung
- * pitches that puts one of them below the edge and the other at or above it.
- *
- * DESK DEFAULT, N.127 increment 1, and the definition is the tree's first: no
- * passaggio-crossing count existed before this file. Rests do not reset the
- * walk, because the voice still turns across a breath. A note ON the edge
- * counts as above it, since the edge is where the turn has happened.
- */
-export function countCrossings(midis: readonly number[], edge: number): number {
-	let n = 0;
-	for (let i = 1; i < midis.length; i++) {
-		if (midis[i - 1] < edge !== midis[i] < edge) n++;
-	}
-	return n;
-}
-
 /** N.187: a grace note is a sung pitch that takes no time, so it widens the compass and nothing time-weighted. */
 function rangeRow(line: Array<VocalLineEvent & { pitch: Pitch }>, profile: VoiceProfileSnapshot, graces: readonly Pitch[] = []): RangeRow {
 	let low: Pitch | null = null;
@@ -348,19 +319,6 @@ function rangeRow(line: Array<VocalLineEvent & { pitch: Pitch }>, profile: Voice
 				)
 			: null;
 	return { measured, reference, flag };
-}
-
-function crossingsRow(line: Array<VocalLineEvent & { pitch: Pitch }>, profile: VoiceProfileSnapshot): CrossingsRow {
-	const p = profile.passaggio;
-	if (!p) return { measured: null, reference: null };
-	const midis = line.map((ev) => pitchToMidi(ev.pitch));
-	return {
-		measured: {
-			primo: countCrossings(midis, pitchToMidi(p.primo)),
-			secondo: countCrossings(midis, pitchToMidi(p.secondo)),
-		},
-		reference: { primo: p.primo, secondo: p.secondo },
-	};
 }
 
 function tessituraRow(
@@ -511,8 +469,7 @@ export function secondsPerQuaver(score: ParsedScore): { tempo: TempoResolution; 
  * ZONE BOUNDARIES, DESK DEFAULT (brief 2026-09-23 §1.2): below means a MIDI
  * number under the primo; above means one over the secondo; between is
  * everything else, both passaggi included. A note ON a passaggio is counted
- * between, which differs from `countCrossings`, where the edge counts as above:
- * a crossing asks whether the voice has turned, a zone asks where it sits.
+ * between, so a zone asks where the voice sits.
  *
  * TRUST, DESK DEFAULT, and deliberately NOT the tessitura row's. An untrusted
  * bar is counted as written and named, never dropped (`PhonationTrust`). The
@@ -682,36 +639,6 @@ export function formatSecondsFine(seconds: number, language: 'en' | 'fr'): strin
 	return `${n}\u00a0s`;
 }
 
-/** One row of the vowel chart: the vowel's time, its bar's width as a share of the longest, and whether it was sung at all. */
-export interface VowelChartRow extends VowelTime {
-	/** 0 to 1, against the longest row. */
-	width: number;
-	/** True for a vowel of `VOWELS` the piece never sings: it prints 0 and draws no bar. */
-	absent: boolean;
-}
-
-/**
- * THE VOWEL CHART'S ROWS. Every vowel of `VOWELS`, in that order, ruled by
- * Dann 2026-09-23 03:13 (`OPEN.md`, N.123). A vowel the piece never sings
- * prints at 0, ruled by Dann 2026-09-24 09:53, so no row reads as an omission.
- * A vowel outside `VOWELS` follows, most time first, so nothing sung is
- * dropped (DESK DEFAULT). No sung vowels at all gives no rows: ten zeros
- * would be false.
- */
-export function vowelChartRows(list: readonly VowelTime[] | null | undefined): VowelChartRow[] {
-	if (!list?.length) return [];
-	const order = VOWELS as readonly string[];
-	// A zero row prints seconds where the chart prints seconds, and a share where it prints shares.
-	const zeroSeconds: SecondsFigure | null = list.some((x) => x.seconds) ? { kind: 'point', seconds: 0 } : null;
-	const known = order.map(
-		(v) => list.find((x) => x.vowel === v) ?? { vowel: v, share: 0, seconds: zeroSeconds, flagged: false },
-	);
-	const rest = list.filter((x) => !order.includes(x.vowel));
-	const rows = [...known, ...rest];
-	const max = Math.max(0, ...rows.map((r) => r.share));
-	return rows.map((r) => ({ ...r, width: max > 0 ? r.share / max : 0, absent: !list.includes(r) }));
-}
-
 /**
  * Whole percentages that sum to 100, by largest remainder, so a bar of three
  * zones never reads 33, 33, 33. Shares that sum to zero give zeros.
@@ -767,7 +694,6 @@ export function formatTempo(tempo: TempoResolution, language: 'en' | 'fr'): stri
 export function buildInsights({ analysisScore, profile, watchList, vowelForEvent, analyzed, readingScore, barTag }: InsightsInputs): InsightsModel {
 	const line = pitched(analysisScore);
 	const range = rangeRow(line, profile, (analysisScore.graceNotes ?? []).map((g) => g.pitch));
-	const crossings = crossingsRow(line, profile);
 	const tessitura = tessituraRow(analysisScore, line, profile);
 	const gated =
 		watchList && analyzed && vowelForEvent
@@ -784,7 +710,6 @@ export function buildInsights({ analysisScore, profile, watchList, vowelForEvent
 
 	return {
 		range,
-		crossings,
 		tessitura,
 		verdict: verdictOf(range, tessitura),
 		findings,
@@ -802,21 +727,6 @@ export function barsNearPassaggio(watchList: WatchList | null): string[] {
 	const n = (b: string) => (Number.isFinite(parseFloat(b)) ? parseFloat(b) : Infinity);
 	return [...bars].sort((a, b) => n(a) - n(b) || a.localeCompare(b));
 }
-
-/**
- * How many findings page one carries before the rest go to the earned page.
- * DESK DEFAULT, N.127 increment 1, and it is set by the worst case rather than
- * the usual one, because page one is fixed at one page (Dann, 2026-09-11).
- *
- * MEASURED on the engraved Sunless no. 1 with a stand-in voice, at letter,
- * with the compass's space reserved: three one-line findings end the
- * squircle at y 835.8 against a foot beginning at y 930.7, 95 px spare. A
- * two-line finding costs about 20 px more, the tessitura's two qualifiers
- * about 36, and the footnote that comes with a printed tessitura about 28, so
- * three findings can reach the foot and two cannot. Design R3 kept the same
- * budget the same way, by demoting whole findings to page 2.
- */
-export const PAGE_ONE_FINDINGS = 2;
 
 /**
  * The i18n key each verdict printed before N.164, unchanged for every verdict

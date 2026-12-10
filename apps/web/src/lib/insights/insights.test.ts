@@ -26,7 +26,6 @@ import {
 import { t } from '$lib/i18n';
 import {
 	buildInsights,
-	countCrossings,
 	formatSeconds,
 	formatSecondsFine,
 	formatTempo,
@@ -36,7 +35,6 @@ import {
 	verdictOf,
 	verdictLine,
 	printsNoFindingsLine,
-	vowelChartRows,
 	type Finding,
 	type RangeRow,
 	type TessituraRow,
@@ -119,10 +117,9 @@ describe('N.187 a grace note is a sung pitch that takes no time', () => {
 		expect(m.range.flag).not.toBe('contained');
 	});
 
-	it('leaves the crossings and the tessitura as they were, to the figure', () => {
+	it('leaves the tessitura as it was, to the figure', () => {
 		const plain = buildInsights({ analysisScore: score(line, 3), profile, watchList: null });
 		const graced = buildInsights({ analysisScore: withGrace(P('A', 4)), profile, watchList: null });
-		expect(graced.crossings).toEqual(plain.crossings);
 		expect(graced.tessitura).toEqual(plain.tessitura);
 	});
 });
@@ -133,17 +130,6 @@ describe('N.127 the fit table', () => {
 		expect(m.range.measured).toEqual({ low: P('A', 2), high: P('E', 4, -1) });
 		expect(m.range.reference).toEqual({ low: P('G', 2), high: P('F', 4) });
 		expect(m.range.flag).toBe('contained');
-	});
-
-	it('counts a crossing on every move across a typed edge, the edge itself counting as above', () => {
-		// The line walks MIDI 45 45 50 50 50 50 53 53 63 50. Primo F3 is 53: the
-		// move from D3 onto F3 crosses it (on the edge counts as above), and the
-		// move from E♭4 down to D3 crosses it again. Two. Secondo D4 is 62: the
-		// move up into E♭4 and the move back down. Two.
-		const m = buildInsights({ analysisScore: score(line, 3), profile, watchList: null });
-		expect(m.crossings.measured).toEqual({ primo: 2, secondo: 2 });
-		expect(countCrossings([57, 56, 57, 58], 57)).toBe(2);
-		expect(countCrossings([56, 56], 57)).toBe(0);
 	});
 
 	it('cuts the tessitura by Pacheco and flags it against the typed tessitura', () => {
@@ -205,7 +191,6 @@ describe('N.127 the fit table', () => {
 		const m = buildInsights({ analysisScore: score(line, 3), profile: bare, watchList: null });
 		expect(m.range.reference).toBeNull();
 		expect(m.range.flag).toBeNull();
-		expect(m.crossings).toEqual({ measured: null, reference: null });
 		expect(m.tessitura.reference).toBeNull();
 		expect(m.tessitura.flag).toBeNull();
 		expect(m.verdict).toBe('cannot-say');
@@ -453,38 +438,6 @@ describe('N.127 the tab name', () => {
 	it('carries the French Dann ruled on 2026-09-12', () => {
 		expect(t('tab.insights', 'en')).toBe('INSIGHTS');
 		expect(t('tab.insights', 'fr')).toBe('APERÇUS');
-	});
-});
-
-describe('the vowel chart prints all ten vowels (ruled by Dann 2026-09-24 09:53)', () => {
-	const sung = [
-		{ vowel: 'a', share: 0.5, seconds: { kind: 'point' as const, seconds: 10 }, flagged: false },
-		{ vowel: 'i', share: 0.3, seconds: { kind: 'point' as const, seconds: 6 }, flagged: true },
-		{ vowel: 'u', share: 0.2, seconds: { kind: 'point' as const, seconds: 4 }, flagged: false },
-	];
-
-	it('a piece with no [ʌ] still yields ten rows, [ʌ] at 0, in VOWELS order', () => {
-		const rows = vowelChartRows(sung);
-		expect(rows.map((r) => r.vowel)).toEqual(['i', 'e', 'ɪ', 'ɨ', 'ɛ', 'a', 'ɑ', 'ʌ', 'o', 'u']);
-		const schwa = rows.find((r) => r.vowel === 'ʌ')!;
-		expect(schwa).toMatchObject({ share: 0, width: 0, absent: true, flagged: false });
-		expect(schwa.seconds).toEqual({ kind: 'point', seconds: 0 });
-		expect(rows.find((r) => r.vowel === 'a')).toMatchObject({ width: 1, absent: false });
-		expect(rows.find((r) => r.vowel === 'u')!.width).toBeCloseTo(0.4);
-	});
-
-	it('a zero row carries no seconds where the chart prints shares, and nothing sung gives no chart', () => {
-		const rows = vowelChartRows(sung.map((v) => ({ ...v, seconds: null })));
-		expect(rows).toHaveLength(10);
-		expect(rows.find((r) => r.vowel === 'o')).toMatchObject({ seconds: null, absent: true });
-		expect(vowelChartRows(null)).toEqual([]);
-		expect(vowelChartRows([])).toEqual([]);
-	});
-
-	it('a vowel outside VOWELS still follows the ten', () => {
-		const rows = vowelChartRows([...sung, { vowel: 'æ', share: 0.1, seconds: null, flagged: false }]);
-		expect(rows).toHaveLength(11);
-		expect(rows[10]).toMatchObject({ vowel: 'æ', absent: false });
 	});
 });
 
