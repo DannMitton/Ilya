@@ -173,7 +173,7 @@ describe('nameTail, exported from proposeName (step 2)', () => {
 });
 
 describe('the tab title and the vowel-space hold (done-when 6, 7)', () => {
-	const STATIC = 'Ilya — Russian Lyric Diction';
+	const STATIC = 'Ilya: sung Russian made easier';
 	afterEach(() => vi.unstubAllGlobals());
 
 	async function fresh() {

@@ -2704,7 +2704,7 @@ const strings: Record<string, Record<Language, string>> = {
 
 	// ── Labels moved out of components (consistency batch 1, step 1) ──
 	//    Each was a language ternary typed into the component. Words verbatim.
-	'app.title':                   { en: 'Ilya — Russian Lyric Diction', fr: 'Ilya — Diction lyrique russe' },
+	'app.title':                   { en: 'Ilya: sung Russian made easier', fr: 'Ilya\u00a0: le russe chanté, simplifié' },
 	'console.selectWord':          { en: 'Select a word on the page to analyse it here.', fr: 'Sélectionnez un mot sur la page pour l’analyser ici.' },
 	'inspector.spot.reduction':    { en: 'Spot reduction',               fr: 'Réduction ponctuelle' },
 	'inspector.spot.reconstitution': { en: 'Spot reconstitution',        fr: 'Reconstitution ponctuelle' },
