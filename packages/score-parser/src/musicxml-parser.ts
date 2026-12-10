@@ -344,13 +344,10 @@ export class MusicXmlScoreParser implements ScoreParser {
 		const partName = resolvePartName(scorePartwise, partId) ?? partId;
 
 		// 3. Verse detection over the vocal part (mirrors the MNX two-stage
-		//    logic): the maximum count of distinct verse numbers on any one
-		//    note decides whether this is a verse structure at all.
+		//    logic): the distinct verse numbers, in the order they appear.
 		const seenVersesInOrder: number[] = [];
-		let maxVersesPerNote = 0;
 		for (const note of descendants(vocalPart, 'note')) {
 			const lyrics = directChildren(note, 'lyric');
-			if (lyrics.length > maxVersesPerNote) maxVersesPerNote = lyrics.length;
 			for (const ly of lyrics) {
 				const n = intAttr(ly, 'number') ?? 1;
 				if (!seenVersesInOrder.includes(n)) seenVersesInOrder.push(n);

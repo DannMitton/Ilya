@@ -77,8 +77,6 @@ export interface MeasureRepeatMarkers {
 	 * unfolder flags it rather than guessing (the memo's most likely failure mode).
 	 */
 	jumpMarkWithoutSound?: boolean;
-	/** Any jump control the parser recognised but could not structure. Flags as unsupported. */
-	hasJump?: boolean;
 }
 
 /** One sung measure in performance order. */
@@ -96,13 +94,10 @@ export interface UnfoldedMeasure {
  *     not the score's fault.
  *   - 'ambiguous': a malformed or genuinely ambiguous structure a human could fix
  *     by editing the score (a missing jump target, a mark with no playback data).
- *   - 'format-ceiling': reserved for the parser layer, where the source format itself
- *     cannot express the instruction (for example MNX and a coda jump). The unfolder
- *     never emits this; it is here so one result type serves both layers.
  */
 export interface UnfoldFlag {
-	kind: 'unsupported' | 'ambiguous' | 'format-ceiling';
-	/** Machine tag, e.g. 'jump-unsupported-v1', 'nested-repeat', 'volta-with-jump'. */
+	kind: 'unsupported' | 'ambiguous';
+	/** Machine tag, e.g. 'nested-repeat', 'volta-with-jump'. */
 	code: string;
 	/** Human, singer-facing sentence. */
 	message: string;
@@ -113,13 +108,6 @@ export interface UnfoldFlag {
 export type UnfoldResult =
 	| { ok: true; order: UnfoldedMeasure[] }
 	| { ok: false; flag: UnfoldFlag };
-
-/** The honest fallback: play every source measure once, in written order. */
-export function asWrittenOrder(measureCount: number): UnfoldedMeasure[] {
-	const order: UnfoldedMeasure[] = [];
-	for (let i = 0; i < measureCount; i++) order.push({ source: i, pass: 1 });
-	return order;
-}
 
 function flag(kind: UnfoldFlag['kind'], code: string, message: string, at?: number): UnfoldResult {
 	return { ok: false, flag: { kind, code, message, at } };
@@ -136,8 +124,7 @@ function hasAnyJumpMarker(m: MeasureRepeatMarkers): boolean {
 		m.fine === true ||
 		m.afterJump === true ||
 		m.timeOnly === true ||
-		m.jumpMarkWithoutSound === true ||
-		m.hasJump === true
+		m.jumpMarkWithoutSound === true
 	);
 }
 
@@ -145,7 +132,7 @@ function hasAnyJumpMarker(m: MeasureRepeatMarkers): boolean {
  * Compute performance order. Routes to the jump-aware simulation only when a jump
  * marker is present; otherwise runs the increment-1 repeats-and-voltas engine
  * unchanged. Returns a flag (not a guess) for anything outside scope; the caller
- * then uses `asWrittenOrder`.
+ * then falls back to the written order.
  */
 export function unfold(measures: MeasureRepeatMarkers[]): UnfoldResult {
 	const n = measures.length;
@@ -280,18 +267,6 @@ interface JumpFacts {
 	fineIndex?: number;
 }
 
-/** True when a measure carries a jump the unfolder knows how to reason about. */
-function structuredJump(m: MeasureRepeatMarkers): boolean {
-	return (
-		m.daCapo === true ||
-		m.dalSegno !== undefined ||
-		m.toCoda !== undefined ||
-		m.coda !== undefined ||
-		m.segno !== undefined ||
-		m.fine === true
-	);
-}
-
 /**
  * Validate that a jump-bearing score falls inside increment 2's supported scope, and
  * resolve the single jump's facts. Returns a flag for anything outside scope (never a
@@ -314,17 +289,6 @@ function validateJumpScope(
 	for (let i = 0; i < n; i++) {
 		const m = measures[i];
 
-		// An unstructured jump the parser flagged but could not resolve.
-		if (m.hasJump && !structuredJump(m)) {
-			return {
-				flag: {
-					kind: 'unsupported',
-					code: 'jump-unsupported-v1',
-					message: 'This score uses a jump (D.C., D.S., or coda) that is not yet unfolded.',
-					at: i,
-				},
-			};
-		}
 		// A printed jump mark with no playback data: honest ambiguity, not a guess.
 		if (m.jumpMarkWithoutSound) {
 			return {
@@ -669,8 +633,6 @@ export interface MeasureLike {
 		timeOnly?: boolean;
 		markWithoutSound?: boolean;
 	};
-	/** Legacy escape hatch for an unstructured jump signal. */
-	hasJump?: boolean;
 }
 
 /** Bridge a parsed measure list to the unfolder's markers (naming differs by layer). */
@@ -693,7 +655,6 @@ export function markersFromMeasures(measures: MeasureLike[]): MeasureRepeatMarke
 			if (j.timeOnly) marker.timeOnly = true;
 			if (j.markWithoutSound) marker.jumpMarkWithoutSound = true;
 		}
-		if (m.hasJump) marker.hasJump = true;
 		return marker;
 	});
 }
