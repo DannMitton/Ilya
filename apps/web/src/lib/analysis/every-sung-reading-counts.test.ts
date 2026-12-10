@@ -14,7 +14,9 @@ import { checkPlausibility, keepReading } from '$lib/voice/engine/plausibility';
 import { computeZones } from '$lib/voice/chart/zones';
 import { finishEarlyState } from '$lib/voice/chart/finish-early';
 import { summaryRows } from '$lib/voice/chart/readings';
-import { outsideVowels, outsideZoneVowels } from '$lib/voice/outside';
+import { outsideVowels, zoneExcursions } from '$lib/voice/outside';
+
+const outsideZoneVowels = (profile: Parameters<typeof zoneExcursions>[0], order: Parameters<typeof zoneExcursions>[1], voiceType?: string) => zoneExcursions(profile, order, voiceType).map((e) => e.vowel);
 import { usableReadingCount } from '$lib/voice/profileStore';
 import { isSung } from '$lib/voice/engine/sung';
 import { buildVoiceProfileSnapshot } from './analyze-score-adapter';
