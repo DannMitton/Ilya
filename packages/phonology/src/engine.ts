@@ -593,10 +593,6 @@ export const GraysonEngine = {
   // Check for vowel override in exception words
   getVowelOverride(word: string, charIndex: number): string | null {
     const cleanWord = word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase();
-    const exception = this.exceptionWords[cleanWord];
-    if (exception?.vowelOverrides?.[charIndex] !== undefined) {
-      return exception.vowelOverrides[charIndex];
-    }
     return lexicalExceptionVowelIndex(cleanWord) === charIndex ? 'ɑ' : null;
   },
 
@@ -834,8 +830,8 @@ export const GraysonEngine = {
   // Format: { cyrillic: 'suffix', placeholder: '◊' }
   // The placeholder replaces consonants, keeping the vowel visible for syllable counting
   protectedSuffixes: [
-    { suffix: 'ться', consonants: 'ться', placeholder: '◊', vowelKept: 'я' }, // купаться
-    { suffix: 'тся', consonants: 'тс', placeholder: '◊', vowelKept: 'я' },   // боится
+    { suffix: 'ться', placeholder: '◊', vowelKept: 'я' }, // купаться
+    { suffix: 'тся', placeholder: '◊', vowelKept: 'я' },   // боится
   ],
 
   // Main syllabification entry point
@@ -1112,9 +1108,6 @@ export const GraysonEngine = {
 
   // Voiced obstruents (can trigger voicing of preceding consonants)
   voicedObstruents: new Set(['b', 'bʲ', 'd', 'dʲ', 'ɡ', 'z', 'zʲ', 'ʒ']),
-
-  // Voiceless obstruents (can trigger devoicing of preceding consonants)
-  voicelessObstruents: new Set(['p', 'pʲ', 't', 'tʲ', 'k', 's', 'sʲ', 'ʃ', 'x', 'ts', 'tʲsʲ', 'tʃ', 'ʃtʃ']),
 
   // /v/ phonemes: "has no assimilative voicing influence of its own,
   // but is influenced by most other consonants" (Grayson p. 214)
