@@ -16,7 +16,6 @@ import {
 	challengeCount,
 	challengeWeight,
 	improves,
-	matters,
 	measureKey,
 	primoApplies,
 	stakesOf,
@@ -311,11 +310,6 @@ describe('the keys to show (rules 1 to 9)', () => {
 describe('what matters, as the brief words it', () => {
 	const k = (set: KeyOption['set'], primoShare: number | null = null): KeyOption =>
 		({ semitones: -1, workable: true, set, above: null, below: null, primoShare, secondoShare: null, sustained: null, pastTurn: null, stakes: 0 });
-	it('notices a challenge gained or lost, or a share moved by ten points', () => {
-		expect(matters(k({ range: 'inside', secondo: false }), k({ range: 'inside', secondo: true }))).toBe(true);
-		expect(matters(k({ range: 'inside', primo: true }, 0.5), k({ range: 'inside', primo: true }, 0.65))).toBe(true);
-		expect(matters(k({ range: 'inside', primo: true }, 0.5), k({ range: 'inside', primo: true }, 0.55))).toBe(false);
-	});
 	/* ROW 71, RULED BY DANN 2026-11-05 11:49: "Recommend keys that reduce the challenges." The test counts the challenges in
 	   the set and nothing else. It pins that a swap of one challenge for another, a share that only falls, and a key that only
 	   adds challenges are never offered; if it offered a swap, a singer would be shown a key that trades one hurdle for another. */

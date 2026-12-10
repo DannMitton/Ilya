@@ -33,7 +33,6 @@ import {
 	keyWords,
 	pageHeader,
 	printedKey,
-	readout,
 	sameKey,
 	stopForSuggestion,
 	stopKey,
@@ -196,10 +195,6 @@ export function transpositionRulerState(
 		/** The score the page draws, from the printed reading (`drawInKey`). */
 		draw(reading: ParsedScore): ParsedScore {
 			return drawInKey(reading, printed, drawn);
-		},
-		/** The ruler's readout for `stop` as Ilya's pick ("Down a whole tone · C minor · Ilya's recommendation"), or undefined as printed (QUEUE row 66). */
-		readoutFor(stop: KeyChoice, language: Language): string | undefined {
-			return printed ? readout(stop, printed, stop, language) : undefined;
 		},
 		/** The key `stop` lands in, named ("C minor", « do mineur »), or undefined as printed (QUEUE row 66). */
 		keyNameFor(stop: KeyChoice, language: Language): string | undefined {
