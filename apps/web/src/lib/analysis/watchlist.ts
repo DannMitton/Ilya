@@ -308,22 +308,6 @@ export function isRare(kind: WatchKind, counts: Record<WatchKind, number>): bool
 }
 
 /**
- * Whether a markup-visible mark is worth a watch line under §A.149 clause 2.
- * RULED ADDITIVE (Dann's ruling B, 2026-07-21): a crossing and a timbre turn
- * are STRUCTURALLY advice-bearing, i.e. worth a line when rare, whether or not
- * the advice resolver (`advice-resolver.ts`) found a sourced fix for them. The
- * resolved `[i]→[ɪ]` advice is APPENDED to the crossing line at render
- * (`watchEntryLine`), never used to GATE inclusion here: a rare crossing the analysis can
- * describe (the whoop) but not yet advise still earns its line, so the dial
- * never silently hides an honest forecast. Kept as a structural predicate (not
- * inlined) so the deferred hazard clause (§A.149 clause 3) can later branch on
- * the resolved register without reworking the inclusion rule.
- */
-function isAdviceBearing(_kind: WatchKind): boolean {
-	return true;
-}
-
-/**
  * The §A.149 adaptive inclusion rule. A note (by its detected kinds) earns a
  * line when ANY of the clauses hold. Clause 3 (a hazard, regardless of
  * frequency) is now WIRED (§A.185, RULED Option A): the `[o]→[ɑ]` cover, the
@@ -337,8 +321,15 @@ function isIncluded(kinds: WatchKind[], counts: Record<WatchKind, number>): bool
 	if (kinds.some((k) => ALWAYS_KINDS.has(k))) return true;
 	// Clause 4 — stacking: two or more flagged kinds on one note.
 	if (kinds.length >= 2) return true;
-	// Clause 2 — a rare, advice-bearing markup-visible mark.
-	return kinds.some((k) => MARKUP_VISIBLE.has(k) && isRare(k, counts) && isAdviceBearing(k));
+	// Clause 2 — a rare markup-visible mark. Whether it is worth a watch line is §A.149 clause 2.
+	// RULED ADDITIVE (Dann's ruling B, 2026-07-21): a crossing and a timbre turn
+	// are STRUCTURALLY advice-bearing, i.e. worth a line when rare, whether or not
+	// the advice resolver (`advice-resolver.ts`) found a sourced fix for them. The
+	// resolved `[i]→[ɪ]` advice is APPENDED to the crossing line at render
+	// (`watchEntryLine`), never used to GATE inclusion here: a rare crossing the analysis can
+	// describe (the whoop) but not yet advise still earns its line, so the dial
+	// never silently hides an honest forecast.
+	return kinds.some((k) => MARKUP_VISIBLE.has(k) && isRare(k, counts));
 }
 
 // ── The generator ───────────────────────────────────────────────────
