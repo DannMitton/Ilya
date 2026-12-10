@@ -422,10 +422,6 @@ export class Library {
 		this.#requestPersistence = requestPersistence;
 	}
 
-	get driverKind(): string {
-		return this.#driver.kind;
-	}
-
 	/**
 	 * The plural half of the driver, or undefined where there is none.
 	 *

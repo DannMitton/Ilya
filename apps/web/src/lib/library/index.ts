@@ -17,10 +17,9 @@ import {
 	writeMigrationFlag,
 	type KeyValueStore,
 	type SourceBytes,
-	type StorageDriver,
 } from './driver';
 import { Library } from './library';
-import { migrateFromLocalStorage, type MigrationOutcome } from './migration';
+import { migrateFromLocalStorage } from './migration';
 import { readStorageEstimate, type StorageReading } from './quota';
 import { LEGACY_SONG_ID } from './document.svelte';
 import { listSongs, nameFor } from './songs';
@@ -49,8 +48,6 @@ export interface OpenedLibrary {
 	songId: string;
 	loaded: LoadResult;
 	source: SourceBytes | null;
-	driverKind: StorageDriver['kind'];
-	migration: MigrationOutcome;
 	storage: StorageReading;
 	/** Set when the vault could not be opened and the app fell back. */
 	vaultError: string | null;
@@ -130,8 +127,6 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 			songId: LEGACY_SONG_ID,
 			loaded,
 			source: null,
-			driverKind: 'legacy',
-			migration: { kind: 'not-needed' },
 			storage: await readStorageEstimate(),
 			vaultError,
 			// The legacy driver holds exactly one song under a constant id, so
@@ -197,8 +192,6 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 		songId,
 		loaded,
 		source,
-		driverKind: 'indexeddb',
-		migration,
 		storage: await readStorageEstimate(),
 		vaultError: null,
 		pointer: {
