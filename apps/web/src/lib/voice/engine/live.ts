@@ -779,7 +779,11 @@ export class LiveCaptureSession implements CaptureSession {
 				message: 'The sample did not read as vocal fry.',
 				cause: { reason: outcome.reason, failed: outcome.failed }
 			});
-		else handlers?.onError(outcome.error as CaptureError);
+		else {
+			// D7 (N.204 lane 125, step 5b): a dead input found at analysis time is a microphone failure, so it releases even inside a visit.
+			if (MIC_FAILURES.includes(outcome.error.code)) this.releaseAudio(true);
+			handlers?.onError(outcome.error as CaptureError);
+		}
 	}
 
 	/**
