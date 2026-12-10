@@ -1115,10 +1115,8 @@
 		color: var(--sage-ink);
 	}
 
-	/* VOICE IS ROSE, lane 127 (Dann 2026-12-10 01:04 UTC): "Lavender is for
-	   notation. Sage is for text. So we will use rose for voice and
-	   insights." The band, its focus ring, and the takeover below take
-	   INSIGHTS' rose tiers, step for step where lavender's stood. */
+	/* VOICE IS ROSE, lane 127 (Dann 2026-12-10 01:04 UTC): "Lavender is for notation. Sage is for text. So we will use
+	   rose for voice and insights." The band, its focus ring, and the takeover below take INSIGHTS' rose tiers. */
 	.group-score .group-band {
 		background: var(--rose-head);
 		color: var(--rose-ink);
@@ -1126,7 +1124,7 @@
 
 	/* THE VOICE GROUP'S FOCUS RING IS ROSE (lavender until lane 127), not the global sage.
 	   Dann's arrangement of 2026-07-13, so focusing a score field mirrors the
-	   sage ring in purple. It was `.shane-panel :global(:focus-visible)` in
+	   sage ring in rose. It was `.shane-panel :global(:focus-visible)` in
 	   `+page.svelte` and it came here with the column that carried it; the set
 	   of surfaces is the same set, under a name that says what they are. */
 	.group-score :global(:focus-visible) {
@@ -1404,7 +1402,7 @@
 	/* THE BAND. `.group-band`'s recipe in the Voice group's hue (rose head,
 	   rose ink, since lane 127), because this IS that group's Voice station filling the
 	   drawer. Dann's ruling of 2026-08-23 is carried, not reversed: the
-	   takeover is the calibration ritual and wears lavender. */
+	   takeover is the calibration ritual and wears the Voice group's hue. */
 	.takeover-band {
 		display: flex;
 		align-items: center;
