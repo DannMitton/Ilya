@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,455 keys.
+   This file holds 1,456 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -77,7 +77,7 @@
    storage.        8  lib/library/notices.ts, lib/library/library.ts
    stress.         9  `stressSourceLabel`, at the foot of this file
    tab.            5  lib/components/DeskHead.svelte, lib/components/Paper/RunningHeader.svelte, lib/insights/InsightsPane.svelte (LEGACY KEY: `tab.markedScore`)
-   tempo.          3  lib/tempo/TempoControl.svelte, lib/tempo/TempoReceipt.svelte
+   tempo.          4  lib/tempo/TempoControl.svelte, lib/tempo/TempoReceipt.svelte
    text.           2  lib/components/TextSourceLine.svelte
    toc.           86  the tables of contents: lib/components/Drawer/Drawer.svelte
    underlay.       1  read only by lib/names.ts, the record of names; no component reads it
@@ -538,12 +538,13 @@ const strings: Record<string, Record<Language, string>> = {
 	// RATIFIED 02:44 ("ratified"), adopted from the `loupe.lyric.*` and
 	// `loupe.undo.*` families. The brief types the apostrophe straight; the tree
 	// sets it typographic, as `loupe.lyric.toEnd` does.
+	// `loupe.undo.cleared` made plural in lane 132 (grammar agreement), PENDING Dann.
 	'loupe.place.clear':           { en: 'Clear placements',             fr: 'Retirer le placement' },
 	'loupe.place.scope.measure':   { en: 'this measure',                 fr: 'cette mesure' },
 	'loupe.place.scope.toEnd':     { en: 'to the end',                   fr: 'jusqu\u2019à la fin' },
 	'loupe.place.scope.all':       { en: 'the whole piece',              fr: 'toute la pièce' },
 	'loupe.place.fromHere':        { en: 'Place from here',              fr: 'Placer à partir d\u2019ici' },
-	'loupe.undo.cleared':          { en: 'placements cleared',           fr: 'placement retiré' },
+	'loupe.undo.cleared':          { en: 'placements cleared',           fr: 'placements retirés' },
 	'loupe.undo.placedFromHere':   { en: 'syllables placed from here',   fr: 'syllabes placées à partir d\u2019ici' },
 	// N.194 (QUEUE row 152), the Loupe's break button. The pill's labels RULED by Dann 2026-10-21 13:42 and the
 	// undo sentences RATIFIED 20:30 ("yes"); « frontière » is the ratified Guide paragraph's term, « placée » is
@@ -2016,6 +2017,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.phonation.headlineYours': { en: 'You phonate for about {phonation} of this {length} piece, at {tempo}, your tempo.', fr: 'Votre phonation occupe environ {phonation} des {length} de la pi\u00e8ce, \u00e0 {tempo}, votre tempo.' },
 	'tempo.change': { en: 'Change the tempo', fr: 'Modifier le tempo' },
 	'tempo.hint': { en: 'Your tempo. Every figure follows.', fr: 'Votre tempo. Tous les r\u00e9sultats en tiennent compte.' },
+	'tempo.usePrinted': { en: 'Use the printed tempo', fr: 'Utiliser le tempo imprim\u00e9' },
 	'tempo.useEstimate': { en: 'Use Ilya\'s estimate', fr: 'Utiliser l\u2019estimation d\u2019Ilya' },
 	'intake.tempo.label': { en: 'TEMPO', fr: 'TEMPO' },
 	'intake.tempo.estimated': { en: 'estimated', fr: 'estim\u00e9' },
@@ -2620,16 +2622,16 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.key.terse.below': { en: 'below your range in {where}', fr: 'sous votre ambitus dans {where}' },
 	'insights.key.why.range': { en: 'beyond the range you gave', fr: 'au-delà de l’ambitus que vous avez indiqué' },
 	'insights.key.why.passaggio': { en: 'where the voice turns', fr: 'au changement de timbre de la voix' },
-	'insights.key.why.sustained': { en: 'a long note in the upper passaggio', fr: 'une note longue dans le *passaggio* supérieur' },
+	'insights.key.why.sustained': { en: 'a long note in the secondo passaggio', fr: 'une note longue dans le *secondo passaggio*' },
 	'insights.key.fraction.quarter': { en: 'about a quarter', fr: 'environ un quart' },
 	'insights.key.fraction.third': { en: 'about a third', fr: 'environ un tiers' },
 	'insights.key.fraction.nearHalf': { en: 'nearly half', fr: 'près de la moitié' },
 	'insights.key.fraction.half': { en: 'about half', fr: 'environ la moitié' },
 	'insights.key.fraction.most': { en: 'more than half', fr: 'plus de la moitié' },
-	'insights.key.noun.primo.plain': { en: 'your first passaggio', fr: 'votre premier *passaggio*' },
+	'insights.key.noun.primo.plain': { en: 'your primo passaggio', fr: 'votre *primo passaggio*' },
 	'insights.key.noun.primo.working': { en: 'your primo', fr: 'votre *primo*' },
 	'insights.key.noun.primo.technical': { en: 'your primo passaggio', fr: 'votre *primo passaggio*' },
-	'insights.key.noun.secondo.plain': { en: 'your second passaggio', fr: 'votre second *passaggio*' },
+	'insights.key.noun.secondo.plain': { en: 'your secondo passaggio', fr: 'votre *secondo passaggio*' },
 	'insights.key.noun.secondo.working': { en: 'your secondo', fr: 'votre *secondo*' },
 	'insights.key.noun.secondo.technical': { en: 'your secondo passaggio', fr: 'votre *secondo passaggio*' },
 	'insights.key.reveal.higher': { en: 'Show keys that reach higher', fr: 'Afficher les tonalités plus aiguës' },

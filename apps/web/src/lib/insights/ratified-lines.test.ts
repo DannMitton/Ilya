@@ -260,6 +260,13 @@ describe('ratified blurb line for мягк-, лёгк- (step 11c)', () => {
    (`brief-code-n194-loupe-break-button_r5_2026-10-25.md`), not read back out of `i18n.ts`: the pill's labels,
    ruled by Dann 2026-10-21 13:42; the undo sentences, ratified 2026-10-21 20:30; the reason under an off pill,
    ruled 2026-10-26 14:56 and ratified 14:57. */
+describe('the plural of the Loupe undo sentence (lane 132, grammar agreement)', () => {
+	it('placements cleared, English and French', () => {
+		expect(t('loupe.undo.cleared', 'en')).toBe('placements cleared');
+		expect(t('loupe.undo.cleared', 'fr')).toBe('placements retirés');
+	});
+});
+
 describe('ratified break-button lines (N.194)', () => {
 	it('the pill, English and French', () => {
 		expect(t('loupe.place.breakAfter', 'en')).toBe('Break after this word');

@@ -81,7 +81,7 @@ describe('the singer’s answers choose the words, in each challenge’s own que
 		const none = key({ set: { range: 'inside', primo: true }, primoShare: 0.9 });
 		expect(parts(some, none, intake({ passaggi: 1, acoustics: 5 }))).toEqual(['about a third of the singing sits at or above your primo passaggio, where the voice turns']);
 		expect(parts(some, none, intake({ passaggi: 3, acoustics: 3 }))).toEqual(['about a third of the singing sits at or above your primo']);
-		expect(parts(some, none, intake({ passaggi: 4, acoustics: 1 }))).toEqual(['about a third of the singing sits at or above your first passaggio']);
+		expect(parts(some, none, intake({ passaggi: 4, acoustics: 1 }))).toEqual(['about a third of the singing sits at or above your primo passaggio']);
 	});
 	it('does not change which keys are shown', () => {
 		const sc = tenorScore();
@@ -131,7 +131,7 @@ describe('the lines, the one-line answers, and the reveal', () => {
 		const easy = tenorScoreLow();
 		const suits = suggestKeys({ score: easy, profile: TENOR, voiceType: 'tenor', facts: null })!;
 		expect(keyWords(suits, nameKey, 'en', intake()).note).toBe('No alternate key suggested: as it stands, the song stays inside your range and below your primo.');
-		expect(keyWords(suits, nameKey, 'en', intake({ acoustics: 1 })).note).toBe('No alternate key suggested: as it stands, the song stays inside your range and below your first passaggio.');
+		expect(keyWords(suits, nameKey, 'en', intake({ acoustics: 1 })).note).toBe('No alternate key suggested: as it stands, the song stays inside your range and below your primo passaggio.');
 		const soprano = suggestKeys({ score: easy, profile: { ...TENOR, range: { lowest: P('C', 3), highest: P('C', 6) } }, voiceType: 'soprano', facts: null })!;
 		expect(keyWords(soprano, nameKey, 'en', intake()).note).toContain('below your secondo.');
 		const rangeOnly = suggestKeys({ score: easy, profile: { fR1: { a: 650 }, range: TENOR.range }, voiceType: 'tenor', facts: null })!;

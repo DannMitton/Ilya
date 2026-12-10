@@ -35,6 +35,15 @@ export function tempoSource(r: Pick<TempoResolution, 'provenance'>): TempoSource
 	return r.provenance === 'user' ? 'yours' : r.provenance === 'estimated' ? 'estimated' : 'printed';
 }
 
+/**
+ * The label of the reset button: it names what `tempoUi.choose(null)` restores. `r` is the resolution
+ * with no singer's choice (`tempoUi.withoutChoice`): the printed tempo when the score prints one, else
+ * Ilya's estimate.
+ */
+export function resetLabelKey(r: Pick<TempoResolution, 'provenance'> | null): 'tempo.usePrinted' | 'tempo.useEstimate' {
+	return r && tempoSource(r) === 'printed' ? 'tempo.usePrinted' : 'tempo.useEstimate';
+}
+
 export interface Beat {
 	unit: NoteBase;
 	dots: number;

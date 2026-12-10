@@ -4,8 +4,8 @@
 	 * a small floating panel that never prints, where the singer sets their own
 	 * tempo for the song. The beat unit is a row of note CHIPS, glyphs from the
 	 * notation face with the note-value names as their accessible labels; beside
-	 * them a number with − and + and a typed value; and "Use Ilya's estimate"
-	 * to go back.
+	 * them a number with − and + and a typed value; and "Use the printed tempo"
+	 * or "Use Ilya's estimate" (whichever the reset restores) to go back.
 	 *
 	 * FLEXIBILITY IS THE POINT (Dann, 01:44: "3/8 is not always felt in one, but
 	 * it often is. Sometimes it can feel like a sprightly 3/4"). A tap on the
@@ -19,14 +19,14 @@
 	 * Escape and a press outside the panel close it. There is no close button,
 	 * because a button needs a name and no string for one is ratified: owed to
 	 * Dann if he wants one. The words are the ratified `tempo.hint` and
-	 * `tempo.useEstimate`; the − and + are the characters themselves.
+	 * `tempo.useEstimate` and `tempo.usePrinted`; the − and + are the characters themselves.
 	 */
 	import { untrack } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import { centredViewBox, commonInkBox, type InkBox } from '$lib/score/loupe';
 	import { MEASURE_PX, measureGlyphInkInBrowser } from '$lib/score/loupe-ink';
 	import { beatGlyph, beatName } from './beat-glyph';
-	import { beatChips, BPM_MAX, BPM_MIN, clampBpm, convertBpm, type Beat } from './singer-tempo';
+	import { beatChips, BPM_MAX, BPM_MIN, clampBpm, convertBpm, resetLabelKey, type Beat } from './singer-tempo';
 	import { tempoUi } from './tempo-ui.svelte';
 
 	let { language }: { language: Language } = $props();
@@ -162,7 +162,7 @@
 			</div>
 		</div>
 		{#if tempoUi.choice}
-			<button type="button" class="use-estimate" onclick={() => tempoUi.choose(null)}>{T('tempo.useEstimate')}</button>
+			<button type="button" class="use-estimate" onclick={() => tempoUi.choose(null)}>{T(resetLabelKey(tempoUi.withoutChoice))}</button>
 		{/if}
 	</div>
 {/if}

@@ -1317,7 +1317,7 @@
 				<div class="yo-chooser-wrapper">
 					<div class="yo-chooser">
 						<span class="yo-chooser-label">
-							{t('inspector.yoToggle', language)}:
+							{t('inspector.yoToggle', language)}{language === 'fr' ? '\u00a0:' : ':'}
 						</span>
 						<button class="provenance-choice" onclick={() => confirmYoToggle('user-dictionary')}>
 							{t('inspector.stressAssign.dictionary', language)}
