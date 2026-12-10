@@ -116,6 +116,7 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 		{ id: 'guide-future', key: 'toc.guide.future' },
 		{ id: 'guide-markup-forecast', key: 'toc.guide.markup-forecast' },
 		{ id: 'guide-markup-characteristics', key: 'toc.guide.markup-characteristics' },
+		{ id: 'guide-why-fry', en: 'Why Ilya listens to your fry', fr: 'Pourquoi Ilya écoute votre friture vocale' },
 		{ id: 'guide-why-profile', en: 'What Ilya needs to complete a profile', fr: 'Ce qu’il faut à Ilya pour compléter un profil' },
 		{ id: 'guide-why-teacher', en: 'Ilya and a teacher’s ear', fr: 'Ilya et l’oreille d’une professeure ou d’un professeur' },
 		{ id: 'guide-why-vennard', en: 'The vowel chart and its departure from Vennard', fr: 'Le graphique des voyelles et ce qui le distingue de celui de Vennard' },

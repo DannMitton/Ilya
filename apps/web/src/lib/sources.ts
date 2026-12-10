@@ -388,6 +388,27 @@ export const WORKS: Record<string, Work> = {
 		group: 'voice',
 		record: 'Library, A-C/Bozeman_K (2010), JOS 066_03.pdf, p. 291 footer: "Journal of Singing, January/February 2010, Volume 66, No. 3, pp. 291-297"',
 	},
+	// Herbst 2020: cited by the ratified Guide essay "Why Ilya listens to your fry" (lane 132). Every value is from that essay's reference list
+	// (`docs/sessions/draft-guide-fry-essay_r1_2026-09-30.md`, Sources; its page check: "Herbst p. 178: PDF page 4 of an article starting p. 175. Checked 2026-09-30").
+	// The library PDF was not opened in this session (the desk to confirm).
+	herbst2020: {
+		key: 'herbst2020',
+		author: 'Herbst',
+		authorFull: 'Herbst, Christian T.',
+		shortTitle: 'Registers',
+		fullTitle: 'Registers: The Snake Pit of Voice Pedagogy, Part 1: Proprioception, Perception, and Laryngeal Mechanisms',
+		year: 2020,
+		edition: null,
+		place: null,
+		publisher: null,
+		printing: null,
+		isbn: null,
+		degree: null,
+		container: { title: 'Journal of Singing', volume: '77, no. 2', pages: '175\u2013190' },
+		url: null,
+		group: 'voice',
+		record: '`docs/sessions/draft-guide-fry-essay_r1_2026-09-30.md`, Sources and Page checks (article read 2026-09-30)',
+	},
 	bozeman2022: {
 		key: 'bozeman2022',
 		author: 'Bozeman',

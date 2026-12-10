@@ -164,7 +164,7 @@ describe('French spacing follows the OQLF table', () => {
 	   markup writes its no-break spaces as `&#160;`. A colon inside an English
 	   title keeps its source's punctuation (row 68's rule for a quotation). */
 	it('the French branch of Learn and the Guide follows the table', () => {
-		const ENGLISH_TITLES = ['Russian Lyric Diction: A', 'Classical Singer: The', 'Singing: The Mechanism'];
+		const ENGLISH_TITLES = ['Russian Lyric Diction: A', 'Classical Singer: The', 'Singing: The Mechanism', 'Registers: The Snake Pit']; // Herbst 2020, cited in the fry essay (lane 132)
 		for (const [file, open] of [['./components/Reading/LearnContent.svelte', "{#if language === 'fr'}"], ['./components/Reading/GuideContent.svelte', "{#if language === 'fr'}"]] as const) {
 			const src = readFileSync(new URL(file, import.meta.url), 'utf8');
 			const start = src.indexOf(open);
