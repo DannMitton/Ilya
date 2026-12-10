@@ -11,6 +11,7 @@
 import type { MetreRequest, MetreResponse } from './metre.worker';
 import type { StaffBoxLike } from './metre-windows';
 import type { MetreSeen } from './metre-witness';
+import { describeError } from './underlay-reader';
 
 /** One page's windows, read; or null where they could not be. */
 export type ReadMetres = (image: Blob, musicXml: string, staves: readonly StaffBoxLike[]) => Promise<MetreSeen[] | null>;
@@ -53,7 +54,7 @@ export const readMetresInWorker: ReadMetres = (image, musicXml, staves) =>
 			const req: MetreRequest = { id, image, musicXml, staves: staves.map((s) => ({ ...s })) };
 			worker.postMessage(req);
 		} catch (err) {
-			console.warn(`[omr] metre: the reader's Worker did not start (${String((err as Error)?.message ?? err)})`);
+			console.warn(`[omr] metre: the reader's Worker did not start (${describeError(err)})`);
 			resolve(null);
 		}
 	});

@@ -19,6 +19,8 @@
  * every branch is a unit test.
  */
 
+import { describeError } from './underlay-reader';
+
 /** The values of homr-web's `prefer` that this app uses. */
 export type PreferredBackend = 'webgpu' | 'wasm-threads';
 
@@ -58,7 +60,7 @@ export async function probeAdapter(gpu: GpuLike | undefined | null): Promise<Ada
 	try {
 		return { hasGpu: true, adapter: (await gpu.requestAdapter()) ?? null };
 	} catch (err) {
-		return { hasGpu: true, adapter: null, error: String((err as Error)?.message ?? err) };
+		return { hasGpu: true, adapter: null, error: describeError(err) };
 	}
 }
 
