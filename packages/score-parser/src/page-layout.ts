@@ -86,12 +86,6 @@ export const MAX_SYSTEM_GAP_FACTOR = 2;
 // when they do (N.6b-1; widened from two shared constants to the whole walk at
 // N.104, when a system gained a second kind of column). N.139 does the same for
 // the head: `systemHead` says where the first column stands, and both call it.
-/**
- * Nothing past the closing barline: the renderer's `width` is exactly its
- * `contentRight` and the barline's stroke sits inside it (N.6b-2).
- */
-const RIGHT_PAD = 0;
-
 /** Vertical justification produces fractional offsets; keep the SVG tidy. */
 const round2 = (v: number): number => Math.round(v * 100) / 100;
 
@@ -183,8 +177,9 @@ export function sliceWidth(
     first?.keySignature.fifths ?? parsed.keySignatures[0]?.signature.fifths ?? 0,
     headMeterSignature(first?.timeSignature, parsed.measures[from - 1]?.timeSignature, from === 0),
   );
+  // Nothing past the closing barline: the renderer's `width` is exactly its `contentRight` and the barline's stroke sits inside it (N.6b-2).
   // N.192: a change of key at the break closes this system with a courtesy signature, which is part of its width.
-  return head.contentLeft + columns.reduce((total, c) => total + c.advance, 0) + trailing + RIGHT_PAD + keyCourtesyRoom(parsed, toMeasure, options);
+  return head.contentLeft + columns.reduce((total, c) => total + c.advance, 0) + trailing + keyCourtesyRoom(parsed, toMeasure, options);
 }
 
 function viewBoxOf(svg: string): { minY: number; width: number; height: number } {
