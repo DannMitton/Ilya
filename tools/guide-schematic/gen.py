@@ -112,7 +112,7 @@ LB=H+50
 line([(A,Y1+LB),(A,Y3-E)]); line([(A,Y3+LB),(A,Y5-E)])
 line([(A+E,Y3),(B-E,Y3)])
 fy=Y1+LB
-line([(B,fy),(B,Y3-E)]); lab(B+8,fy+18,L['a_file'][0],'start'); lab(B+8,fy+35,L['a_file'][1],'start')
+line([(B,fy),(B,Y3-E)])
 line([(B-E,Y1),(RL,Y1),(RL,Y2-E)]); line([(B+E,Y1),(RR,Y1),(RR,Y2-E)]); lab((B-E+RL)/2,Y1-9,L['a_scanL'][0]); lab((B+E+RR)/2,Y1-9,L['a_scanR'][0])
 line([(RL+E,Y2),(B-18,Y2),(B-18,Y3-E)]); line([(RR-E,Y2),(B+18,Y2),(B+18,Y3-E)])
 line([(Cc,Y1+LB),(Cc,Y3-E)])
