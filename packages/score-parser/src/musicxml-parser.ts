@@ -652,7 +652,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 
 		// 7. Provenance and work metadata (§A.6/§A.16).
 		const software = readSoftware(scorePartwise);
-		const { origin, fidelity } = resolveOrigin(xmlInput.sourcePath, software);
+		const { origin, fidelity } = resolveOrigin(software);
 		const workMetadata = readWorkMetadata(scorePartwise);
 		const cyrillic = vocalLine.some((e) => e.syllable && e.syllable.verseNumber === 1 && /[Ѐ-ӿ]/.test(e.syllable.text));
 
@@ -1092,13 +1092,11 @@ function readWorkMetadata(scorePartwise: XmlEl): WorkMetadata | undefined {
 }
 
 function resolveOrigin(
-	sourcePath: string | undefined,
 	software: string,
 ): { origin: ParsedScore['source']['origin']; fidelity: ParsedScore['source']['fidelity'] } {
 	if (software.includes('homr')) return { origin: 'homr-musicxml-from-image', fidelity: 'medium' };
 	if (software.includes('pdftomusic')) return { origin: 'pdftomusic-pro-musicxml-from-vector-pdf', fidelity: 'high' };
 	if (software.includes('musescore')) return { origin: 'musescore-cli-musicxml-from-mscz', fidelity: 'high' };
-	void sourcePath;
 	return { origin: 'musicxml-direct', fidelity: 'native' };
 }
 
@@ -1149,7 +1147,7 @@ function assignWordContexts(vocalLine: VocalLineEvent[], warnings: ParseWarning[
 }
 
 function emptyScore(input: MusicXmlScoreInput): ParsedScore {
-	const { origin, fidelity } = resolveOrigin(input.sourcePath, '');
+	const { origin, fidelity } = resolveOrigin('');
 	return {
 		source: { format: 'musicxml', fidelity, origin, sourceWarnings: [] },
 		vocalPart: { partId: '', partName: '' },
