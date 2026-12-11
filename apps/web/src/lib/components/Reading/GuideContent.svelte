@@ -19,7 +19,7 @@
 	/* Lane 132: the privacy statement's two Report links open the pre-filled email of `lib/report.ts`. */
 	const privacyReport = $derived(reportHref({ kind: 'general', place: language === 'fr' ? 'Votre vie privée' : 'Your privacy' }, language));
 
-	/* Lane 132: a link to another part of the GUIDE ("→ Set the reading right", "Go further") scrolls as the
+	/* Lane 132: a link to another part of the GUIDE ("→ Correct Ilya’s reading", "Go further") scrolls as the
 	   table of contents does, and writes the anchor to the address bar. */
 	function followGuideLink(event: MouseEvent) {
 		const a = (event.target as HTMLElement | null)?.closest('a[href^="#guide-"]');
@@ -116,6 +116,24 @@
 						<p class="qs-leave"><strong>Vous repartez avec</strong> un profil de résonances, mesuré à partir de votre propre voix, sur lequel s’appuient CHANT et APERÇUS.</p>
 						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-range">Décrire votre ambitus, votre zone de travail confortable et vos <em>passaggi</em></a>; <a href="#guide-why-fry">Pourquoi <em>Ilya</em> écoute votre friture vocale</a>; <a href="#guide-why-profile">Ce qu’il faut à <em>Ilya</em> pour compléter un profil</a>.</p>
 
+						<h3 id="guide-qs-reading">Corriger la lecture</h3>
+
+						<p class="qs-scene"><em>Vous avez photographié ou numérisé une partition imprimée, et vous voulez que la lecture d’<em>Ilya</em> soit fidèle à l’original, mesure par mesure.</em></p>
+
+						<p>Suivez ces étapes avant de lire CHANT ou APERÇUS.</p>
+
+						<ol class="qs-steps">
+							<li><strong>Ajoutez l’image</strong> dans ENTRÉE. Un bandeau vous indique qu’<em>Ilya</em> a tiré cette partition d’une image, pour que vous pensiez à vérifier sa lecture sur votre original.</li>
+							<li><strong>Sélectionnez une note</strong> dans CHANT pour ouvrir la LOUPE sur sa mesure. La mesure imprimée de votre partition s’affiche à côté de la lecture d’<em>Ilya</em>, pour que vous puissiez comparer les deux d’un coup d’œil. Lorsqu’<em>Ilya</em> n’a pas pu lire les paroles de certaines mesures, un autre bandeau nomme ces mesures : choisissez-en une pour ouvrir la LOUPE à cet endroit.</li>
+							<li><strong>Parcourez les mesures</strong> avec Mesure précédente et Mesure suivante. Lorsque les temps d’une mesure ne correspondent pas au chiffrage de mesure, l’étiquette de la LOUPE l’indique, par exemple « mes. 12 · 3 sur 4, incomplète », pour que vous repériez vite une note mal lue.</li>
+							<li><strong>Corrigez la note</strong> dans CORRECTIONS : changez sa durée, sa hauteur ou son altération, ajoutez une petite note, ou changez l’armure à partir de cette mesure, pour que la lecture d’<em>Ilya</em> soit fidèle à l’original.</li>
+							<li><strong>Placez une syllabe</strong> dans SYLLABES : sélectionnez sa note, puis touchez la syllabe, et elle se pose sur cette note, pour que les paroles tombent sous les notes comme dans l’original. Ajoutez une frontière après un mot là où l’original en montre une.</li>
+							<li><strong>Revenez à CHANT</strong>, puis à APERÇUS, une fois que chaque mesure correspond à l’original, pour que tout ce qu’<em>Ilya</em> vous montre repose sur votre partition corrigée.</li>
+						</ol>
+
+						<p class="qs-leave"><strong>Vous repartez avec</strong> une partition fidèle à l’original, prête pour toutes les étapes suivantes.</p>
+						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-fix-scan">Corriger une partition numérisée</a>; <a href="#guide-do-break">Placer une frontière après un mot</a>.</p>
+
 						<h3 id="guide-qs-melody">Lire CHANT</h3>
 
 						<p class="qs-scene"><em>Vous avez la partition d’un chant russe et vous voulez repérer où le timbre de chaque voyelle change pour une voix donnée.</em></p>
@@ -146,24 +164,6 @@
 
 						<p class="qs-leave"><strong>Vous repartez avec</strong> des constats pour chaque chant, placés aux mesures qu’ils concernent, pour éclairer votre décision.</p>
 						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-citation">Suivre une référence</a>; <a href="#guide-why-teacher"><em>Ilya</em> et l’oreille d’une professeure ou d’un professeur</a>.</p>
-
-						<h3 id="guide-qs-reading">Corriger la lecture</h3>
-
-						<p class="qs-scene"><em>Vous avez photographié ou numérisé une partition imprimée, et vous voulez que la lecture d’<em>Ilya</em> soit fidèle à l’original, mesure par mesure.</em></p>
-
-						<p>Suivez ces étapes avant de lire CHANT ou APERÇUS.</p>
-
-						<ol class="qs-steps">
-							<li><strong>Ajoutez l’image</strong> dans ENTRÉE. Un bandeau vous indique qu’<em>Ilya</em> a tiré cette partition d’une image, pour que vous pensiez à vérifier sa lecture sur votre original.</li>
-							<li><strong>Sélectionnez une note</strong> dans CHANT pour ouvrir la LOUPE sur sa mesure. La mesure imprimée de votre partition s’affiche à côté de la lecture d’<em>Ilya</em>, pour que vous puissiez comparer les deux d’un coup d’œil. Lorsqu’<em>Ilya</em> n’a pas pu lire les paroles de certaines mesures, un autre bandeau nomme ces mesures : choisissez-en une pour ouvrir la LOUPE à cet endroit.</li>
-							<li><strong>Parcourez les mesures</strong> avec Mesure précédente et Mesure suivante. Lorsque les temps d’une mesure ne correspondent pas au chiffrage de mesure, l’étiquette de la LOUPE l’indique, par exemple « mes. 12 · 3 sur 4, incomplète », pour que vous repériez vite une note mal lue.</li>
-							<li><strong>Corrigez la note</strong> dans CORRECTIONS : changez sa durée, sa hauteur ou son altération, ajoutez une petite note, ou changez l’armure à partir de cette mesure, pour que la lecture d’<em>Ilya</em> soit fidèle à l’original.</li>
-							<li><strong>Placez une syllabe</strong> dans SYLLABES : sélectionnez sa note, puis touchez la syllabe, et elle se pose sur cette note, pour que les paroles tombent sous les notes comme dans l’original. Ajoutez une frontière après un mot là où l’original en montre une.</li>
-							<li><strong>Revenez à CHANT</strong>, puis à APERÇUS, une fois que chaque mesure correspond à l’original, pour que tout ce qu’<em>Ilya</em> vous montre repose sur votre partition corrigée.</li>
-						</ol>
-
-						<p class="qs-leave"><strong>Vous repartez avec</strong> une partition fidèle à l’original, prête pour toutes les étapes suivantes.</p>
-						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-fix-scan">Corriger une partition numérisée</a>; <a href="#guide-do-break">Placer une frontière après un mot</a>.</p>
 
 						<div class="chapter-band band-guide">
 							<h2 id="guide-howdo">Comment…</h2>
@@ -749,6 +749,24 @@
 						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-range">Describe your range, comfortable working zone, and passaggi</a>; <a href="#guide-why-fry">Why <em>Ilya</em> listens to your fry</a>; <a href="#guide-why-profile">What <em>Ilya</em> needs to complete a profile</a>.</p>
 <!-- [OWED 6] -->
 
+						<h3 id="guide-qs-reading">Correct <em>Ilya</em>’s reading</h3>
+
+						<p class="qs-scene"><em>You’ve photographed or scanned a printed score, and you want <em>Ilya</em>’s reading to match the print, bar for bar.</em></p>
+
+						<p>Take these steps before you read MELODY or INSIGHTS.</p>
+
+						<ol class="qs-steps">
+							<li><strong>Bring in the image</strong> through INPUT. A banner tells you that <em>Ilya</em> made this score from an image, so that you know to check its reading against your original.</li>
+							<li><strong>Select a note</strong> on MELODY to open the LOUPE on its bar. The bar as printed in your score sits beside <em>Ilya</em>’s reading, so that you can compare the two at a glance. Where <em>Ilya</em> could not read the words in some bars, another banner names those bars: choose one to open the LOUPE there.</li>
+							<li><strong>Step through the bars</strong> with Previous bar and Next bar. When a bar’s beats differ from the time signature, the LOUPE’s tag says so, for example "m. 12 · 3 of 4, short", so that you can find a misread note quickly.</li>
+							<li><strong>Correct the note</strong> in CORRECTIONS: change its duration, pitch, or accidental, add a grace note, or change the key from this bar, so that <em>Ilya</em>’s reading matches your print.</li>
+							<li><strong>Place a syllable</strong> in SYLLABLES: select its note, then tap the syllable, and it lands on that note, so that the words sit under the notes as they do in your print. Add a break after a word where your print shows one.</li>
+							<li><strong>Return to MELODY</strong>, and then to INSIGHTS, once each bar matches your print, so that everything <em>Ilya</em> shows you builds on your corrected score.</li>
+						</ol>
+
+						<p class="qs-leave"><strong>You leave with</strong> a score that matches your print, ready for every later step.</p>
+						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-fix-scan">Fix a scanned score</a>; <a href="#guide-do-break">Place a break after a word</a>.</p>
+
 						<h3 id="guide-qs-melody">Read MELODY</h3>
 
 						<p class="qs-scene"><em>You have the score of a Russian song and want to find where each vowel’s timbre turns for a particular voice.</em></p>
@@ -779,24 +797,6 @@
 
 						<p class="qs-leave"><strong>You leave with</strong> evidence for each song, placed at the bars it concerns, ready for your decision.</p>
 						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-citation">Follow a citation</a>; <a href="#guide-why-teacher"><em>Ilya</em> and a teacher’s ear</a>.</p>
-
-						<h3 id="guide-qs-reading">Set the reading right</h3>
-
-						<p class="qs-scene"><em>You’ve photographed or scanned a printed score, and you want <em>Ilya</em>’s reading to match the print, bar for bar.</em></p>
-
-						<p>Take these steps before you read MELODY or INSIGHTS.</p>
-
-						<ol class="qs-steps">
-							<li><strong>Bring in the image</strong> through INPUT. A banner tells you that <em>Ilya</em> made this score from an image, so that you know to check its reading against your original.</li>
-							<li><strong>Select a note</strong> on MELODY to open the LOUPE on its bar. The bar as printed in your score sits beside <em>Ilya</em>’s reading, so that you can compare the two at a glance. Where <em>Ilya</em> could not read the words in some bars, another banner names those bars: choose one to open the LOUPE there.</li>
-							<li><strong>Step through the bars</strong> with Previous bar and Next bar. When a bar’s beats differ from the time signature, the LOUPE’s tag says so, for example "m. 12 · 3 of 4, short", so that you can find a misread note quickly.</li>
-							<li><strong>Correct the note</strong> in CORRECTIONS: change its duration, pitch, or accidental, add a grace note, or change the key from this bar, so that <em>Ilya</em>’s reading matches your print.</li>
-							<li><strong>Place a syllable</strong> in SYLLABLES: select its note, then tap the syllable, and it lands on that note, so that the words sit under the notes as they do in your print. Add a break after a word where your print shows one.</li>
-							<li><strong>Return to MELODY</strong>, and then to INSIGHTS, once each bar matches your print, so that everything <em>Ilya</em> shows you builds on your corrected score.</li>
-						</ol>
-
-						<p class="qs-leave"><strong>You leave with</strong> a score that matches your print, ready for every later step.</p>
-						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-fix-scan">Fix a scanned score</a>; <a href="#guide-do-break">Place a break after a word</a>.</p>
 
 						<div class="chapter-band band-guide">
 							<h2 id="guide-howdo">How do I…</h2>
@@ -921,7 +921,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-fix-scan" class="run-in">Fix a scanned score.</h4>
-							<p>→ <a href="#guide-qs-reading"><em>Set the reading right</em></a>.</p>
+							<p>→ <a href="#guide-qs-reading"><em>Correct <em>Ilya</em>’s reading</em></a>.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-correct-music" class="run-in">Correct the music in the LOUPE.</h4>
@@ -1335,8 +1335,8 @@
 		display: inline;
 		margin: 0;
 	}
-	/* A QuickStart's scene sentence is italic; *Ilya* inside it turns roman, as italic inside italic does. */
-	:global(.reading-inner .qs-scene em em) {
+	/* Italic inside italic turns roman: *Ilya* in a QuickStart's scene sentence, or in an italic QuickStart title such as a "→" pointer's. */
+	:global(.reading-inner em em) {
 		font-style: normal;
 	}
 	:global(.reading-inner .qs-leave) {
