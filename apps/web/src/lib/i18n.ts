@@ -2714,7 +2714,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'toc.guide.future': { en: 'Where is Ilya headed?', fr: 'O\u00f9 va Ilya?' },
 	'toc.guide.version': { en: 'Which Ilya is this?', fr: 'De quelle version d\u2019Ilya s\u2019agit-il?' },
 	'toc.guide.cite': { en: 'How do I cite Ilya?', fr: 'Comment citer Ilya?' },
-	'toc.guide.markup-forecast': { en: 'Insights forecasts, it does not declare', fr: 'Les Aper\u00e7us pr\u00e9voient, ils ne d\u00e9clarent pas' },
+	'toc.guide.markup-forecast': { en: 'What INSIGHTS forecasts', fr: 'Ce que pr\u00e9voient les APER\u00c7US' },
 	'toc.guide.markup-characteristics': { en: 'Voice characteristics', fr: 'Caract\u00e9ristiques vocales' },
 	'toc.guide.markup-notation': { en: 'The notation conventions used by MELODY', fr: 'Les conventions de notation utilisées par le CHANT' },
 	'toc.guide.walkthrough': { en: 'A Walkthrough', fr: 'Une visite guidée' },
@@ -2727,7 +2727,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'toc.guide.walk-print': { en: 'Printing and resetting', fr: 'Imprimer et réinitialiser' },
 	'toc.guide.contributors': { en: 'Contributors', fr: 'Collaborateurs' },
 	'toc.guide.grayson-intro': { en: 'Introduction to Russian Lyric Diction', fr: 'Introduction \u00e0 Russian Lyric Diction' },
-	'toc.guide.licences': { en: 'Licences and Acknowledgments', fr: 'Licences et remerciements' },
+	'toc.guide.licences': { en: 'Licences and Acknowledgements', fr: 'Licences et remerciements' },
 	'toc.guide.mitton-note': { en: "Builder's Note", fr: 'Mot du cr\u00e9ateur' },
 
 	// ── Labels moved out of components (consistency batch 1, step 1) ──

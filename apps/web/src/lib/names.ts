@@ -119,7 +119,7 @@ export const CONCEPTS: readonly Concept[] = [
 				store: 'anchor',
 				today: 'guide-markup-*',
 				after: 'guide-melody-*',
-				migration: '`guide-anchors.ts` (`RENAMED`, three entries) migrates `guide-fit-*` to `guide-markup-*`; batch 3 adds the second step to `guide-melody-*`.',
+				migration: '`guide-anchors.ts` (`RENAMED`: three `guide-fit-*` entries, plus the walkthrough anchors lane 132 retired) migrates `guide-fit-*` to `guide-markup-*`; batch 3 adds the second step to `guide-melody-*`.',
 			},
 			{
 				store: 'i18nKey',

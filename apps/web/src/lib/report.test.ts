@@ -54,4 +54,13 @@ describe('the Report link (lib/report.ts)', () => {
 	it('reads a rule note as plain text', () => {
 		expect(plainText('a&nbsp;<em>b</em>  &amp; c')).toBe('a b & c');
 	});
+	it('carries a general report (the GUIDE’s privacy statement) with its place and version, and no song or claim line', () => {
+		const general: ReportSubject = { kind: 'general', place: 'Your privacy' };
+		expect(reportSubjectLine(general, 'en')).toBe('Ilya report: Your privacy');
+		const body = reportBody(general, 'en', 'abc1234');
+		expect(body).toContain('Where: Your privacy');
+		expect(body).toContain(`Version: ${ILYA_VERSION} (build abc1234)`);
+		expect(body).not.toMatch(/Song:|Observation:|Word:/);
+		expect(reportHref(general, 'fr').startsWith(`mailto:${REPORT_ADDRESS}?subject=`)).toBe(true);
+	});
 });

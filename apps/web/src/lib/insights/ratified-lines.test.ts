@@ -352,7 +352,8 @@ describe('ratified banner for a scan read in part (brief r5 step 2)', () => {
 /* ROW 97, moved here by consistency batch 2, step 4 from the retired-name guard (which now reads names.ts
    and keeps its own file for that). The three ratified passages A, B, and C of the Guide and the forecast
    heading are pinned from source, as the rows above pin the other Guide lines. A ratified string changes
-   with its pin (CONTRACT.md section 1 item 11a): row 171 changes the forecast heading and this pin together. */
+   with its pin (CONTRACT.md section 1 item 11a): row 171 changes the forecast heading and this pin together. Lane 132 (2026-12-10) seats
+   Dann's fix 4 (RATIFIED 03:22 UTC): the pane's name in capitals, as the app writes it. */
 const guideSource = readFileSync(new URL('../components/Reading/GuideContent.svelte', import.meta.url), 'utf8');
 const guideFrStart = guideSource.indexOf("{#if language === 'fr'}");
 const guideFrEnd = guideSource.indexOf('{:else}', guideFrStart);
@@ -363,8 +364,8 @@ const branches = {
 
 describe('row 97: the forecast heading', () => {
 	it('the Guide heading for the forecast reads as ruled, in both languages, and keeps its id', () => {
-		expect(branches.en).toContain('<h4 id="guide-markup-forecast">What Insights forecasts</h4>');
-		expect(branches.fr).toContain('<h4 id="guide-markup-forecast">Ce que prévoient les Aperçus</h4>');
+		expect(branches.en).toContain('<h4 id="guide-markup-forecast">What INSIGHTS forecasts</h4>');
+		expect(branches.fr).toContain('<h4 id="guide-markup-forecast">Ce que prévoient les APERÇUS</h4>');
 		expect(guideSource).not.toContain('it does not declare');
 		expect(guideSource).not.toContain('ils ne déclarent pas');
 	});
@@ -375,9 +376,9 @@ describe('row 97: the forecast heading', () => {
    as the Guide writes them: U+2019 apostrophes, U+00A0 before French colons. */
 describe('row 97: the three ratified Guide passages are seated', () => {
 	const pins: Array<[string, 'en' | 'fr', string]> = [
-		['A', 'en', 'From a handful of fry samples on a consumer mic, <em>Ilya</em> measures your resonances, and Insights forecasts how a piece of repertoire is likely to meet your voice'],
+		['A', 'en', 'From a handful of fry samples on a consumer mic, <em>Ilya</em> measures your resonances, and INSIGHTS forecasts how a piece of repertoire is likely to meet your voice'],
 		['A', 'en', 'equipping you with specific challenges to bring to your teacher.</p>'],
-		['A', 'fr', 'À partir d’une poignée d’échantillons en friture vocale sur un micro grand public, <em>Ilya</em> mesure vos résonances, et les Aperçus prévoient comment'],
+		['A', 'fr', 'À partir d’une poignée d’échantillons en friture vocale sur un micro grand public, <em>Ilya</em> mesure vos résonances, et les APERÇUS prévoient comment'],
 		['A', 'fr', 'le rapport de la pièce à votre <em>zona di passaggio</em>'],
 		['A', 'fr', 'des défis précis à aborder avec votre professeure ou professeur.</p>'],
 		['B', 'en', 'MELODY draws its notation conventions from Mitton (2020, Appendices B and C).'],
@@ -541,7 +542,7 @@ describe('ratified strophic verse strings (strophic lane A, 2026-11-12 12:58)', 
 	});
 });
 
-/* N.202 Step 4: the GUIDE's two entries, RATIFIED by Dann 2026-11-15 14:18 in both languages, as drafted
+/* N.202 Step 4: the GUIDE's two entries (the version entry as Dann's fix 3 rewrote it, RATIFIED 2026-12-10 03:22 UTC, lane 132), RATIFIED by Dann 2026-11-15 14:18 in both languages, as drafted
    (`docs/memory/OPEN.md`, N.202, "THE GUIDE'S TWO ENTRIES"). The words are typed here from that entry, not read back
    out of the Guide. The version, the year, and the build are placeholders in the markup and come from `lib/version.ts`;
    no year is typed in the entries. U+2019 apostrophes, U+00A0 before each French colon.
@@ -551,11 +552,11 @@ describe('N.202: the Guide says which Ilya this is, and how to cite it', () => {
 	const NB = '\u00a0';
 	const pins: Array<['en' | 'fr', string]> = [
 		['en', '<h4 id="guide-version">Which Ilya is this?</h4>'],
-		['en', '<p>This is <em>Ilya</em> {ILYA_VERSION}. The letter advances with each public release. The footer of every page you print carries the same name, so a page can be traced to the release that made it. If you report a problem, include the build as well: {ILYA_BUILD}.</p>'],
+		['en', '<p>This is <em>Ilya</em> {ILYA_VERSION}. The letter advances with each public release. The footer of every TEXT, MELODY, and INSIGHTS page you print carries the same name, so a page can be traced to the release that made it. Report adds the build to every problem it sends: {ILYA_BUILD}.</p>'],
 		['en', '<h4 id="guide-cite">How do I cite Ilya?</h4>'],
 		['en', '<p>Name the release that the footer of your page prints: Mitton, Dann. {ILYA_VERSION_YEAR}. <em>Ilya</em> {ILYA_VERSION}. https://ilya.dannmitton.com.</p>'],
 		['fr', '<h4 id="guide-version">De quelle version d’Ilya s’agit-il?</h4>'],
-		['fr', `<p>Vous utilisez <em>Ilya</em> {ILYA_VERSION}. La lettre avance à chaque nouvelle version publique. Le pied de chaque page que vous imprimez porte le même nom${NB}: une page peut ainsi être rattachée à la version qui l’a produite. Si vous signalez un problème, indiquez aussi la compilation${NB}: {ILYA_BUILD}.</p>`],
+		['fr', `<p>Vous utilisez <em>Ilya</em> {ILYA_VERSION}. La lettre avance à chaque nouvelle version publique. Le pied de chaque page de TEXTE, de CHANT et d’APERÇUS que vous imprimez porte le même nom${NB}: une page peut ainsi être rattachée à la version qui l’a produite. Signaler joint la compilation à chaque signalement${NB}: {ILYA_BUILD}.</p>`],
 		['fr', '<h4 id="guide-cite">Comment citer Ilya?</h4>'],
 		['fr', `<p>Nommez la version qu’imprime le pied de votre page${NB}: MITTON, Dann. {ILYA_VERSION_YEAR}. <em>Ilya</em> {ILYA_VERSION}. https://ilya.dannmitton.com.</p>`],
 	];
@@ -564,10 +565,11 @@ describe('N.202: the Guide says which Ilya this is, and how to cite it', () => {
 			expect(branches[lang]).toContain(text);
 		});
 	}
-	it('seats both entries directly after the future entry and before the forecast, in both languages', () => {
+	// Lane 132: outline r3 moves the two entries to the back matter, "Version and citation", after the Why chapter.
+	it('seats both entries in their own chapter, after the Why chapter and before the privacy statement, in both languages', () => {
 		for (const lang of ['en', 'fr'] as const) {
 			const b = branches[lang];
-			const order = ['id="guide-future"', 'id="guide-version"', 'id="guide-cite"', 'id="guide-markup-forecast"'].map((k) => b.indexOf(k));
+			const order = ['id="guide-future"', 'id="guide-markup-forecast"', 'id="guide-release"', 'id="guide-version"', 'id="guide-cite"', 'id="guide-privacy"'].map((k) => b.indexOf(k));
 			expect(order.every((i) => i > 0), lang).toBe(true);
 			expect([...order].sort((a, c) => a - c), lang).toEqual(order);
 		}
@@ -575,7 +577,7 @@ describe('N.202: the Guide says which Ilya this is, and how to cite it', () => {
 	it('reads the version, the year, and the build from the one module, and types none of them', () => {
 		expect(guideSource).toContain("import { ILYA_VERSION, ILYA_BUILD, ILYA_VERSION_YEAR } from '$lib/version';");
 		for (const lang of ['en', 'fr'] as const) {
-			const entries = branches[lang].slice(branches[lang].indexOf('id="guide-version"'), branches[lang].indexOf('<!-- The forecast philosophy'));
+			const entries = branches[lang].slice(branches[lang].indexOf('id="guide-version"'), branches[lang].indexOf('id="guide-privacy"'));
 			expect(entries, lang).not.toMatch(/(?<![A-Za-z0-9])20\d\d/);
 		}
 	});
@@ -604,7 +606,7 @@ describe('ratified Guide paragraphs (lane 87, resonance)', () => {
 
 	it('paragraph 1, English: how Ilya reads your vowel', () => {
 		expect(seated(en, 'guide-markup-how-ilya-reads')).toBe(
-			'How Ilya reads your vowel. You sing each vowel in vocal fry, holding the shape of your vocal tract steady, and Ilya reads the resonances that shape makes. From your takes it builds your resonance profile. Ilya reads each take fifteen times over, each one made for a different length of vocal tract, and keeps the reading whose resonances hold most steadily from the beginning of the note to the end.',
+			'How Ilya reads your vowel. You sing each vowel in vocal fry, maintaining the shape of your vocal tract, and Ilya reads the resonances that shape makes. From your takes it builds your resonance profile. Ilya reads each take fifteen times over, each one made for a different length of vocal tract, and keeps the reading whose resonances stay steadiest from the beginning of the note to the end.',
 		);
 	});
 	it('paragraph 1, French: the same, in his rewrite', () => {
@@ -634,8 +636,9 @@ describe('ratified Guide paragraphs (lane 87, resonance)', () => {
 			at.forEach((i, k) => expect(i, marks[k]).toBeGreaterThan(-1));
 			expect([...at].sort((x, y) => x - y)).toEqual(at);
 		};
-		order(fr, 'id="guide-markup-characteristics"', 'Ces valeurs se saisissent au clavier', 'id="guide-markup-how-ilya-reads"', 'id="guide-markup-notation"');
-		order(en, 'id="guide-markup-characteristics"', 'These values are typed, not sung', 'id="guide-markup-how-ilya-reads"', 'id="guide-markup-notation"');
+		// Lane 132: the notation conventions moved to Reference, ahead of the Why chapter; paragraph 1 still closes the characteristics passage.
+		order(fr, 'id="guide-markup-characteristics"', 'Ces valeurs se saisissent au clavier', 'id="guide-markup-how-ilya-reads"', 'id="guide-why-profile"');
+		order(en, 'id="guide-markup-characteristics"', 'These values are typed, not sung', 'id="guide-markup-how-ilya-reads"', 'id="guide-why-profile"');
 		order(fr, 'id="guide-licences"', '<strong>Recherche savante.</strong>', 'id="guide-licences-method"', '<strong>Données de dictionnaire.</strong>');
 		order(en, 'id="guide-licences"', '<strong>Scholarship.</strong>', 'id="guide-licences-method"', '<strong>Dictionary data.</strong>');
 	});
@@ -678,16 +681,17 @@ describe('lane 112: the ratified CONTROLS and API lines', () => {
 		);
 	});
 
-	it('GUIDE, French: the language toggle sentence of ruling 5, ratified 14:39', () => {
-		expect(guide.fr).toContain('Le basculeur de langue, en haut à droite, met l\'intégralité de l\'interface en anglais ou en français.');
+	/* Lane 132 (2026-12-10): the Walkthrough, whose figure captions carried ruling 5 and rows 3 to 8, is retired; Dann's
+	   outline r3 gives its slot to the QuickStarts. The language toggle now lives in « Changer de langue » (RATIFIED
+	   2026-12-09 17:37), and the agreements are kept where LES COMMANDES still appears. */
+	it('GUIDE, French: the language toggle is described by its successor entry', () => {
+		expect(guide.fr).not.toContain('Le basculeur de langue, en haut à droite');
+		expect(guide.fr).toContain('Choisissez le bouton de langue en haut à droite de l’écran. Il bascule vers l’autre langue');
 	});
 
-	it('GUIDE, French: rows 3, 5, 7, 8, and 16 of the ruled table carry their agreements', () => {
-		expect(guide.fr.split('s\'ouvre avec LES COMMANDES déployées à gauche').length - 1, 'row 3 and row 4').toBe(2);
-		expect(guide.fr).toContain('LES COMMANDES sont organisées en trois sections : Métadonnées, Analyse et API.');
-		expect(guide.fr).toContain('LES COMMANDES repliées à leur poignée, laissant');
-		expect(guide.fr).toContain('La poignée est le demi-cercle');
+	it('GUIDE, French: LES COMMANDES keeps its plural agreements (row 16, and the ratified How do I… entries)', () => {
 		expect(guide.fr).toContain('l’architecture des COMMANDES avec leur liseré de sauge et leurs sections proportionnées');
+		expect(guide.fr).toContain('LES COMMANDES se trouvent à gauche de la page et restent ouvertes');
 		expect(guide.fr).not.toMatch(/LES COMMANDES (déployé|organisé|replié)(?![a-zé])/u);
 	});
 });

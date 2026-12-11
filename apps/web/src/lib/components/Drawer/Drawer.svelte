@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
+	import { GUIDE_OUTLINE, GUIDE_COLLAPSIBLE, guideLabel, guideParents, type GuideNode } from '$lib/guide-outline';
 	import { tick, untrack } from 'svelte';
 	import { SectionSet, BAND_IDS } from './sections.svelte';
 	import { revealScrollTop, revealYieldsRestore } from './reveal-scroll';
@@ -279,17 +280,14 @@
 	function getParentIds(id: string | null): string[] {
 		if (!id) return [];
 		if (learnUnitChildren[id]) return [learnUnitChildren[id]];
-		if (['guide-what','guide-schematic','guide-paste','guide-source','guide-ai','guide-role','guide-limits','guide-future','guide-version','guide-cite','guide-markup-forecast','guide-markup-characteristics','guide-markup-notation'].includes(id)) return ['guide-how'];
-		if (['guide-walk-interface','guide-walk-tabs','guide-walk-metadata','guide-walk-transcribe','guide-walk-analysis','guide-walk-notation','guide-walk-print'].includes(id)) return ['guide-walkthrough'];
-		if (['guide-grayson','guide-mitton','guide-claude','guide-kimi'].includes(id)) return ['guide-contributors'];
-		if (id === 'guide-grayson-intro') return ['guide-contributors', 'guide-grayson'];
-		if (id === 'guide-mitton-note') return ['guide-contributors', 'guide-mitton'];
+		// The GUIDE's parents come from its one outline (lane 132).
+		if (id.startsWith('guide-')) return guideParents(id);
 		return [];
 	}
 
 	const collapsibleIds = new Set([
 		'learn-unit-1','learn-unit-2','learn-unit-3','learn-unit-4','learn-unit-5','learn-unit-6','learn-unit-7',
-		'guide-how','guide-walkthrough','guide-contributors','guide-grayson','guide-mitton'
+		...GUIDE_COLLAPSIBLE
 	]);
 
 	/* ── Interactions ──────────────────────────────────────── */
@@ -735,91 +733,30 @@
 				{:else if destination === 'guide'}
 					<nav class="learn-toc guide-toc" aria-label={t('toc.guide.aria', language)}>
 						<h2 class="toc-heading toc-heading-guide">{t('tab.guide', language)}</h2>
+						<!-- Lane 132: drawn from lib/guide-outline.ts, the GUIDE's one outline. Depth 0 is a chapter,
+						     depth 1 a section, depth 2 an entry, in the classes the hand-wired list used. -->
+						{#snippet guideItem(node: GuideNode, depth: number)}
+							{@const linkClass = depth === 0 ? (node.children?.length ? 'toc-link toc-title' : 'toc-link') : depth === 1 ? 'toc-link toc-sub' : 'toc-link toc-deep'}
+							<li>
+								{#if node.children?.length}
+									<div class="toc-parent" class:toc-parent-nested={depth > 0}>
+										<button class="toc-chevron" class:toc-chevron-nested={depth > 0} class:expanded={toc.has(node.id)} class:contains-active={sectionContainsActive(node.id)} onclick={() => toc.toggle(node.id)} aria-label={t('a11y.tocToggle', language)}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
+										<button class={linkClass} class:active={isActive(node.id)} data-heading-id={node.id} onclick={() => handleTocClick(node.id)}>{guideLabel(node, language)}</button>
+									</div>
+									<div class="toc-children" class:expanded={toc.has(node.id)}><div class="toc-children-inner"><ul class="toc-subsections">
+										{#each node.children as child (child.id)}
+											{@render guideItem(child, depth + 1)}
+										{/each}
+									</ul></div></div>
+								{:else}
+									<button class={linkClass} class:active={isActive(node.id)} data-heading-id={node.id} onclick={() => handleTocClick(node.id)}>{guideLabel(node, language)}</button>
+								{/if}
+							</li>
+						{/snippet}
 						<ul class="toc-list">
-
-							<!-- ── How Ilya Works ── -->
-							<li>
-								<div class="toc-parent">
-									<button class="toc-chevron" class:expanded={toc.has('guide-how')} class:contains-active={sectionContainsActive('guide-how')} onclick={() => toc.toggle('guide-how')} aria-label={t('a11y.tocToggle', language)}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
-									<button class="toc-link toc-title" class:active={isActive('guide-how')} data-heading-id="guide-how" onclick={() => handleTocClick('guide-how')}>
-										{t('toc.guide.how', language)}
-									</button>
-								</div>
-								<div class="toc-children" class:expanded={toc.has('guide-how')}><div class="toc-children-inner"><ul class="toc-subsections">
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-what')} data-heading-id="guide-what" onclick={() => handleTocClick('guide-what')}>{t('toc.guide.what', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-schematic')} data-heading-id="guide-schematic" onclick={() => handleTocClick('guide-schematic')}>{t('toc.guide.schematic', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-paste')} data-heading-id="guide-paste" onclick={() => handleTocClick('guide-paste')}>{t('toc.guide.paste', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-source')} data-heading-id="guide-source" onclick={() => handleTocClick('guide-source')}>{t('toc.guide.source', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-ai')} data-heading-id="guide-ai" onclick={() => handleTocClick('guide-ai')}>{t('toc.guide.ai', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-role')} data-heading-id="guide-role" onclick={() => handleTocClick('guide-role')}>{t('toc.guide.role', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-limits')} data-heading-id="guide-limits" onclick={() => handleTocClick('guide-limits')}>{t('toc.guide.limits', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-future')} data-heading-id="guide-future" onclick={() => handleTocClick('guide-future')}>{t('toc.guide.future', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-version')} data-heading-id="guide-version" onclick={() => handleTocClick('guide-version')}>{t('toc.guide.version', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-cite')} data-heading-id="guide-cite" onclick={() => handleTocClick('guide-cite')}>{t('toc.guide.cite', language)}</button></li>
-								<li><button class="toc-link toc-sub" class:active={isActive('guide-markup-forecast')} data-heading-id="guide-markup-forecast" onclick={() => handleTocClick('guide-markup-forecast')}>{t('toc.guide.markup-forecast', language)}</button></li>
-								<li><button class="toc-link toc-sub" class:active={isActive('guide-markup-characteristics')} data-heading-id="guide-markup-characteristics" onclick={() => handleTocClick('guide-markup-characteristics')}>{t('toc.guide.markup-characteristics', language)}</button></li>
-								<li><button class="toc-link toc-sub" class:active={isActive('guide-markup-notation')} data-heading-id="guide-markup-notation" onclick={() => handleTocClick('guide-markup-notation')}>{t('toc.guide.markup-notation', language)}</button></li>
-								</ul></div></div>
-							</li>
-
-							<!-- ── Walkthrough ── -->
-							<li>
-								<div class="toc-parent">
-									<button class="toc-chevron" class:expanded={toc.has('guide-walkthrough')} class:contains-active={sectionContainsActive('guide-walkthrough')} onclick={() => toc.toggle('guide-walkthrough')} aria-label={t('a11y.tocToggle', language)}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
-									<button class="toc-link toc-title" class:active={isActive('guide-walkthrough')} data-heading-id="guide-walkthrough" onclick={() => handleTocClick('guide-walkthrough')}>
-										{t('toc.guide.walkthrough', language)}
-									</button>
-								</div>
-								<div class="toc-children" class:expanded={toc.has('guide-walkthrough')}><div class="toc-children-inner"><ul class="toc-subsections">
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-walk-interface')} data-heading-id="guide-walk-interface" onclick={() => handleTocClick('guide-walk-interface')}>{t('toc.guide.walk-interface', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-walk-tabs')} data-heading-id="guide-walk-tabs" onclick={() => handleTocClick('guide-walk-tabs')}>{t('toc.guide.walk-tabs', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-walk-metadata')} data-heading-id="guide-walk-metadata" onclick={() => handleTocClick('guide-walk-metadata')}>{t('toc.guide.walk-metadata', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-walk-transcribe')} data-heading-id="guide-walk-transcribe" onclick={() => handleTocClick('guide-walk-transcribe')}>{t('toc.guide.walk-transcribe', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-walk-analysis')} data-heading-id="guide-walk-analysis" onclick={() => handleTocClick('guide-walk-analysis')}>{t('toc.guide.walk-analysis', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-walk-notation')} data-heading-id="guide-walk-notation" onclick={() => handleTocClick('guide-walk-notation')}>{t('toc.guide.walk-notation', language)}</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-walk-print')} data-heading-id="guide-walk-print" onclick={() => handleTocClick('guide-walk-print')}>{t('toc.guide.walk-print', language)}</button></li>
-								</ul></div></div>
-							</li>
-
-							<!-- ── Contributors ── -->
-							<li>
-								<div class="toc-parent">
-									<button class="toc-chevron" class:expanded={toc.has('guide-contributors')} class:contains-active={sectionContainsActive('guide-contributors')} onclick={() => toc.toggle('guide-contributors')} aria-label={t('a11y.tocToggle', language)}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
-									<button class="toc-link toc-title" class:active={isActive('guide-contributors')} data-heading-id="guide-contributors" onclick={() => handleTocClick('guide-contributors')}>
-										{t('toc.guide.contributors', language)}
-									</button>
-								</div>
-								<div class="toc-children" class:expanded={toc.has('guide-contributors')}><div class="toc-children-inner"><ul class="toc-subsections">
-
-									<!-- Craig Grayson -->
-									<li>
-										<div class="toc-parent toc-parent-nested">
-											<button class="toc-chevron toc-chevron-nested" class:expanded={toc.has('guide-grayson')} class:contains-active={sectionContainsActive('guide-grayson')} onclick={() => toc.toggle('guide-grayson')} aria-label={t('a11y.tocToggle', language)}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
-											<button class="toc-link toc-sub" class:active={isActive('guide-grayson')} data-heading-id="guide-grayson" onclick={() => handleTocClick('guide-grayson')}>Craig Grayson</button>
-										</div>
-										<div class="toc-children" class:expanded={toc.has('guide-grayson')}><div class="toc-children-inner"><ul class="toc-subsections">
-											<li><button class="toc-link toc-deep" class:active={isActive('guide-grayson-intro')} data-heading-id="guide-grayson-intro" onclick={() => handleTocClick('guide-grayson-intro')}>{t('toc.guide.grayson-intro', language)}</button></li>
-										</ul></div></div>
-									</li>
-
-									<!-- Dann Mitton -->
-									<li>
-										<div class="toc-parent toc-parent-nested">
-											<button class="toc-chevron toc-chevron-nested" class:expanded={toc.has('guide-mitton')} class:contains-active={sectionContainsActive('guide-mitton')} onclick={() => toc.toggle('guide-mitton')} aria-label={t('a11y.tocToggle', language)}><svg class="chevron-icon" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg></button>
-											<button class="toc-link toc-sub" class:active={isActive('guide-mitton')} data-heading-id="guide-mitton" onclick={() => handleTocClick('guide-mitton')}>Dann Mitton</button>
-										</div>
-										<div class="toc-children" class:expanded={toc.has('guide-mitton')}><div class="toc-children-inner"><ul class="toc-subsections">
-											<li><button class="toc-link toc-deep" class:active={isActive('guide-mitton-note')} data-heading-id="guide-mitton-note" onclick={() => handleTocClick('guide-mitton-note')}>{t('toc.guide.mitton-note', language)}</button></li>
-										</ul></div></div>
-									</li>
-
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-claude')} data-heading-id="guide-claude" onclick={() => handleTocClick('guide-claude')}>Claude</button></li>
-									<li><button class="toc-link toc-sub" class:active={isActive('guide-kimi')} data-heading-id="guide-kimi" onclick={() => handleTocClick('guide-kimi')}>Kimi</button></li>
-								</ul></div></div>
-							</li>
-
-							<li><button class="toc-link" class:active={isActive('guide-licences')} data-heading-id="guide-licences" onclick={() => handleTocClick('guide-licences')}>{t('toc.guide.licences', language)}</button></li>
-							<li><button class="toc-link" class:active={isActive('guide-sources')} data-heading-id="guide-sources" onclick={() => handleTocClick('guide-sources')}>{t('guide.sources.heading', language)}</button></li>
+							{#each GUIDE_OUTLINE as node (node.id)}
+								{@render guideItem(node, 0)}
+							{/each}
 						</ul>
 					</nav>
 				{/if}

@@ -7,6 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { t } from '$lib/i18n';
+import { GUIDE_OUTLINE, guideParents } from '$lib/guide-outline';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const guide = read('./Reading/GuideContent.svelte');
@@ -22,14 +23,16 @@ const ENTRIES = [
 
 describe('the two version entries', () => {
 	for (const e of ENTRIES) {
-		it(`${e.id}: one h4 in each half of the GUIDE, in the Drawer's list, and among guide-how's children`, () => {
+		// Lane 132: the Drawer draws the GUIDE's contents from lib/guide-outline.ts, and outline r3 seats both entries in
+		// the back matter's "Version and citation" chapter.
+		it(`${e.id}: one h4 in each half of the GUIDE, in the outline the Drawer draws, under guide-release`, () => {
 			for (const lang of ['en', 'fr'] as const) {
 				expect(halves[lang].split(`<h4 id="${e.id}">`).length - 1, lang).toBe(1);
 			}
-			expect(drawer).toContain(`data-heading-id="${e.id}"`);
-			expect(drawer).toContain(`handleTocClick('${e.id}')`);
-			expect(drawer).toContain(`'${e.id}'`);
-			expect(drawer).toMatch(new RegExp(`\\['guide-what'[^\\]]*'${e.id}'[^\\]]*\\]\\.includes\\(id\\)\\) return \\['guide-how'\\]`));
+			expect(drawer).toContain('{#each GUIDE_OUTLINE as node (node.id)}');
+			expect(guideParents(e.id)).toEqual(['guide-release']);
+			const release = GUIDE_OUTLINE.find((n) => n.id === 'guide-release');
+			expect(release?.children?.find((c) => c.id === e.id)?.key).toBe(e.key);
 		});
 		it(`${e.id}: the contents label is the heading, word for word, in both languages`, () => {
 			expect(t(e.key, 'en')).toBe(e.en);
