@@ -12,7 +12,7 @@ Branch `cloud-lane-133` (also the auto branch `claude/project-thread-ua1r7w`). S
 | `tempo.usePrinted` (new) | Use the printed tempo | Utiliser le tempo imprimé | RULED |
 | `loupe.undo.cleared` | placements cleared (unchanged) | placements retirés | RULED 2026-12-10 04:03 UTC |
 | `loupe.place.clear` | Clear placements (unchanged) | Retirer les placements | RULED 2026-12-10 04:03 UTC |
-| `calib.characteristics.tessituraHeading` | Tessitura (was Comfortable working zone) | Tessiture (was Zone de travail confortable) | PENDING Dann. Built as the coordinator asked. |
+| `calib.characteristics.tessituraHeading` | Comfortable working zone (unchanged) | Zone de travail confortable (unchanged) | I built Tessitura / Tessiture at the coordinator's request; Dann ruled against it on 2026-12-11 and it was reverted in `1bb060c0`. |
 
 Voice panel notes for the desk:
 - The "Primary/Secondary passaggio" labels are not in this tree. `DescribeVoice.svelte` reads `calib.characteristics.passaggioPrimaryLabel` and `passaggioSecondaryLabel`, whose text is already "Primo passaggio" / "Secondo passaggio" (EN) and « *Primo passaggio* » / « *Secondo passaggio* » (FR). The GUIDE lane may have read an older build or a keyname. I changed nothing there.
@@ -71,7 +71,7 @@ No key deleted or marked unused. Tests removed: 7 (`addAcuteToSyllable`), 1 ("ag
 ## 6. The proof (head `9141b57c`)
 
 - Families 1, 2, 3: byte-identical to the base capture. Family 4: page counts and PDF byte sizes equal; PDF hashes differ (dates); the sheets HTML equal. Family 5: voice stores identical; binder members equal apart from the random song id (the French download is 8,341 against 8,339 bytes: compression of a different random id).
-- Family 6: seven lines differ from the base: the three B1 keys, `loupe.undo.cleared`, `tempo.usePrinted` (added), and, after the brief, `loupe.place.clear` and `calib.characteristics.tessituraHeading`. Key count +1.
+- Family 6: six lines differ from the base: the three B1 keys, `loupe.undo.cleared`, `tempo.usePrinted` (added), and, after the brief, `loupe.place.clear`. (The Tessitura heading change was reverted afterwards; the family 6 capture in the reference folder was taken before the revert and still shows it as a seventh line.) Key count +1.
 - Families 7 to 9: 213 files before and after; 266,438,261 to 266,436,853 bytes (−1,408). Non-hashed paths: same set; only `index.html` and `notation-font-lab.html` changed (they name chunks). Worker chunks unchanged to the byte. Precache list identical. Two hashed chunks changed size: 91,191 to 91,246 and 1,455,732 to 1,454,269.
 - Gates: `pnpm test` exit 0; svelte-check 0 errors and 3 warnings; ratchets OK; the build succeeds.
 - Family 10: 9 chromium spec files (`tempo`, `voice-pane`, `voice-stations`, `calibrate-new`, `insights-key-lines`, `insights-page`, `loupe-header`, `loupe-appliance`, `strophic-melody`): 144 passed, 2 failed, which are `insights-key-lines.test.ts:780` and `insights-page.test.ts:224`, both named in the brief as failing on lane 122's run. I did not re-run them at the base. Phone `text-witness`: 11 passed. This ran before the last two i18n commits; those change one heading and one label read by no spec.
