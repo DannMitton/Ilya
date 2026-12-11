@@ -29,9 +29,9 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 	{ id: 'guide-quickstarts', en: 'QuickStarts', fr: 'Démarrages rapides', children: [
 		{ id: 'guide-qs-transcribe', en: 'Transcribe a Russian text', fr: 'Transcrire un texte russe' },
 		{ id: 'guide-qs-profile', en: 'Build your resonance profile', fr: 'Construire votre profil de résonances' },
+		{ id: 'guide-qs-reading', en: 'Correct Ilya’s reading', fr: 'Corriger la lecture' },
 		{ id: 'guide-qs-melody', en: 'Read MELODY', fr: 'Lire CHANT' },
 		{ id: 'guide-qs-insights', en: 'Read INSIGHTS', fr: 'Lire APERÇUS' },
-		{ id: 'guide-qs-reading', en: 'Set the reading right', fr: 'Corriger la lecture' },
 	] },
 	{ id: 'guide-howdo', en: 'How do I…', fr: 'Comment…', children: [
 		{ id: 'guide-do-around', en: 'Find your way around', fr: 'S’y retrouver', children: [

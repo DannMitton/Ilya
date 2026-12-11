@@ -19,7 +19,7 @@
 	/* Lane 132: the privacy statement's two Report links open the pre-filled email of `lib/report.ts`. */
 	const privacyReport = $derived(reportHref({ kind: 'general', place: language === 'fr' ? 'Votre vie privée' : 'Your privacy' }, language));
 
-	/* Lane 132: a link to another part of the GUIDE ("→ Set the reading right", "Go further") scrolls as the
+	/* Lane 132: a link to another part of the GUIDE ("→ Correct Ilya’s reading", "Go further") scrolls as the
 	   table of contents does, and writes the anchor to the address bar. */
 	function followGuideLink(event: MouseEvent) {
 		const a = (event.target as HTMLElement | null)?.closest('a[href^="#guide-"]');
@@ -55,25 +55,27 @@
 						<!-- [PICTURE: one labelled screen]; [CHECK AT FREEZE: every name] -->
 
 						<dl class="guide-map">
-							<dt>LES COMMANDES</dt>
+							<dt><span class="map-num" aria-hidden="true">1</span>LES COMMANDES</dt>
 							<dd>Le volet qui s’ouvre à côté de la page, ou depuis le bas de l’écran d’un téléphone.</dd>
-							<dt>RÉPERTOIRE</dt>
+							<dt><span class="map-num" aria-hidden="true">2</span>RÉPERTOIRE</dt>
 							<dd>Vos chants, avec leur exportation et leur importation.</dd>
-							<dt>PIÈCE</dt>
+							<dt><span class="map-num" aria-hidden="true">3</span>PIÈCE</dt>
 							<dd>Le titre du chant, sa compositrice ou son compositeur, et sa poétesse ou son poète.</dd>
-							<dt>ENTRÉE</dt>
+							<dt><span class="map-num" aria-hidden="true">4</span>ENTRÉE</dt>
 							<dd>Le poème, les paroles et la partition.</dd>
-							<dt>VOIX</dt>
+							<dt><span class="map-num" aria-hidden="true">5</span>ANALYSE</dt>
+							<dd>La façon d’écrire l’API, et la fiche du mot que vous sélectionnez.</dd>
+							<dt><span class="map-num" aria-hidden="true">6</span>VOIX</dt>
 							<dd>La voix pour laquelle <em>Ilya</em> lit : son type et ses voyelles enregistrées.</dd>
-							<dt>TEXTE</dt>
+							<dt><span class="map-num" aria-hidden="true">7</span>TEXTE</dt>
 							<dd>La transcription : API, russe et glose, mot par mot.</dd>
-							<dt>CHANT</dt>
+							<dt><span class="map-num" aria-hidden="true">8</span>CHANT</dt>
 							<dd>La partition, annotée du timbre de chaque voyelle.</dd>
-							<dt>APERÇUS</dt>
+							<dt><span class="map-num" aria-hidden="true">9</span>APERÇUS</dt>
 							<dd>Des constats sur la façon dont le chant se situe dans la voix.</dd>
-							<dt>LOUPE</dt>
+							<dt><span class="map-num" aria-hidden="true">10</span>LOUPE</dt>
 							<dd>Une mesure vue de près, où vous corrigez les notes et placez les syllabes.</dd>
-							<dt>LEÇONS</dt>
+							<dt><span class="map-num" aria-hidden="true">11</span>LEÇONS</dt>
 							<dd>Un cours de diction lyrique russe.</dd>
 						</dl>
 
@@ -105,14 +107,32 @@
 						<ol class="qs-steps">
 							<li><strong>Nommez votre profil</strong> dans VOIX. Le profil conserve tout ce qu’<em>Ilya</em> apprend sur cette voix.</li>
 							<li><strong>Choisissez votre type de voix</strong> dans Capter vos voyelles. <em>Ilya</em> établit une valeur par défaut pour chaque voyelle selon votre type de voix : six de ces valeurs sont tirées des publications, quatre sont des estimations propres d’<em>Ilya</em>. Ces valeurs se personnalisent à mesure qu’<em>Ilya</em> apprend à connaître votre voix. Lorsque les publications scientifiques sur la voix ne donnent aucune valeur pour votre type, <em>Ilya</em> le signale au moment de votre choix et nomme le type de voix le plus proche, qui lui sert de point de départ.</li>
-							<li><strong>Lancez la captation</strong> avec Commencer, et autorisez l’accès au microphone. <em>Ilya</em> écoute un instant le bruit ambiant, puis vous demande trois secondes de friture vocale pour s’assurer qu’il vous entend.</li>
-							<li><strong>Produisez chaque voyelle</strong> en friture vocale, une à la fois. Le grésillement dense et grave de la friture permet à <em>Ilya</em> de lire les résonances de votre conduit vocal plus clairement que ne le permet un son chanté. Ouvrez « Qu’est-ce que la friture vocale? » si vous découvrez ce son. <em>Ilya</em> conserve les mesures et efface l’enregistrement.</li>
+							<li><strong>Lancez la captation</strong> avec Commencer. À l’écran Préparation, choisissez de nouveau Commencer et autorisez l’accès au microphone. <em>Ilya</em> écoute la pièce un instant pendant que vous restez en silence, vous laisse le temps d’une respiration, puis vous demande trois secondes de friture vocale pour s’assurer qu’il vous entend.</li>
+							<li><strong>Produisez chaque voyelle</strong>, une à la fois, avec son bouton Commencer. Après une respiration, chantez la voyelle comme d’habitude, sur une note confortable, grave ou médiane. Puis arrêtez, gardez la forme de la voyelle en silence et recommencez en friture vocale. <em>Ilya</em> ne mesure que la friture, dont le grésillement dense et grave révèle vos résonances plus clairement qu’un son chanté. Ouvrez « Qu’est-ce que la friture vocale? » si vous découvrez ce son. <em>Ilya</em> conserve les mesures et efface l’enregistrement.</li>
 							<li><strong>Ouvrez Votre espace vocalique.</strong> La région de chaque voyelle apparaît sous la forme d’un ovale coloré, un repère visuel et non une mesure. Un point plein est une voyelle que vous avez captée. Un point évidé est une voyelle que vous n’avez pas captée : la valeur par défaut d’<em>Ilya</em> pour votre type de voix. Le tableau sous le graphique donne les deux résonances de chaque point en hertz (Hz) et le nom de la note la plus proche.</li>
 							<li><strong>Captez n’importe quelle voyelle</strong>, et captez-la de nouveau quand vous le souhaitez. Une nouvelle prise peut remplir un point évidé. Une reprise remplace votre lecture précédente, mais seulement si la nouvelle est aussi nette.</li>
 						</ol>
 
 						<p class="qs-leave"><strong>Vous repartez avec</strong> un profil de résonances, mesuré à partir de votre propre voix, sur lequel s’appuient CHANT et APERÇUS.</p>
 						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-range">Décrire votre ambitus, votre zone de travail confortable et vos <em>passaggi</em></a>; <a href="#guide-why-fry">Pourquoi <em>Ilya</em> écoute votre friture vocale</a>; <a href="#guide-why-profile">Ce qu’il faut à <em>Ilya</em> pour compléter un profil</a>.</p>
+
+						<h3 id="guide-qs-reading">Corriger la lecture</h3>
+
+						<p class="qs-scene"><em>Vous avez photographié ou numérisé une partition imprimée, et vous voulez que la lecture d’<em>Ilya</em> soit fidèle à l’original, mesure par mesure.</em></p>
+
+						<p>Suivez ces étapes avant de lire CHANT ou APERÇUS.</p>
+
+						<ol class="qs-steps">
+							<li><strong>Ajoutez l’image</strong> dans ENTRÉE. Un bandeau vous indique qu’<em>Ilya</em> a tiré cette partition d’une image, pour que vous pensiez à vérifier sa lecture sur votre original.</li>
+							<li><strong>Sélectionnez une note</strong> dans CHANT pour ouvrir la LOUPE sur sa mesure. La mesure imprimée de votre partition s’affiche à côté de la lecture d’<em>Ilya</em>, pour que vous puissiez comparer les deux d’un coup d’œil. Lorsqu’<em>Ilya</em> n’a pas pu lire les paroles de certaines mesures, un autre bandeau nomme ces mesures : choisissez-en une pour ouvrir la LOUPE à cet endroit.</li>
+							<li><strong>Parcourez les mesures</strong> avec Mesure précédente et Mesure suivante. Lorsque les temps d’une mesure ne correspondent pas au chiffrage de mesure, l’étiquette de la LOUPE l’indique, par exemple « mes. 12 · 3 sur 4, incomplète », pour que vous repériez vite une note mal lue.</li>
+							<li><strong>Corrigez la note</strong> dans CORRECTIONS : changez sa durée, sa hauteur ou son altération, ajoutez une petite note, ou changez l’armure à partir de cette mesure, pour que la lecture d’<em>Ilya</em> soit fidèle à l’original.</li>
+							<li><strong>Placez une syllabe</strong> dans SYLLABES : sélectionnez sa note, puis touchez la syllabe, et elle se pose sur cette note, pour que les paroles tombent sous les notes comme dans l’original. Ajoutez une frontière après un mot là où l’original en montre une.</li>
+							<li><strong>Revenez à CHANT</strong>, puis à APERÇUS, une fois que chaque mesure correspond à l’original, pour que tout ce qu’<em>Ilya</em> vous montre repose sur votre partition corrigée.</li>
+						</ol>
+
+						<p class="qs-leave"><strong>Vous repartez avec</strong> une partition fidèle à l’original, prête pour toutes les étapes suivantes.</p>
+						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-fix-scan">Corriger une partition numérisée</a>; <a href="#guide-do-break">Placer une frontière après un mot</a>.</p>
 
 						<h3 id="guide-qs-melody">Lire CHANT</h3>
 
@@ -144,24 +164,6 @@
 
 						<p class="qs-leave"><strong>Vous repartez avec</strong> des constats pour chaque chant, placés aux mesures qu’ils concernent, pour éclairer votre décision.</p>
 						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-citation">Suivre une référence</a>; <a href="#guide-why-teacher"><em>Ilya</em> et l’oreille d’une professeure ou d’un professeur</a>.</p>
-
-						<h3 id="guide-qs-reading">Corriger la lecture</h3>
-
-						<p class="qs-scene"><em>Vous avez photographié ou numérisé une partition imprimée, et vous voulez que la lecture d’<em>Ilya</em> soit fidèle à l’original, mesure par mesure.</em></p>
-
-						<p>Suivez ces étapes avant de lire CHANT ou APERÇUS.</p>
-
-						<ol class="qs-steps">
-							<li><strong>Ajoutez l’image</strong> dans ENTRÉE. Un bandeau vous indique qu’<em>Ilya</em> a tiré cette partition d’une image, pour que vous pensiez à vérifier sa lecture sur votre original.</li>
-							<li><strong>Sélectionnez une note</strong> dans CHANT pour ouvrir la LOUPE sur sa mesure. La mesure imprimée de votre partition s’affiche à côté de la lecture d’<em>Ilya</em>, pour que vous puissiez comparer les deux d’un coup d’œil. Lorsqu’<em>Ilya</em> n’a pas pu lire les paroles de certaines mesures, un autre bandeau nomme ces mesures : choisissez-en une pour ouvrir la LOUPE à cet endroit.</li>
-							<li><strong>Parcourez les mesures</strong> avec Mesure précédente et Mesure suivante. Lorsque les temps d’une mesure ne correspondent pas au chiffrage de mesure, l’étiquette de la LOUPE l’indique, par exemple « mes. 12 · 3 sur 4, incomplète », pour que vous repériez vite une note mal lue.</li>
-							<li><strong>Corrigez la note</strong> dans CORRECTIONS : changez sa durée, sa hauteur ou son altération, ajoutez une petite note, ou changez l’armure à partir de cette mesure, pour que la lecture d’<em>Ilya</em> soit fidèle à l’original.</li>
-							<li><strong>Placez une syllabe</strong> dans SYLLABES : sélectionnez sa note, puis touchez la syllabe, et elle se pose sur cette note, pour que les paroles tombent sous les notes comme dans l’original. Ajoutez une frontière après un mot là où l’original en montre une.</li>
-							<li><strong>Revenez à CHANT</strong>, puis à APERÇUS, une fois que chaque mesure correspond à l’original, pour que tout ce qu’<em>Ilya</em> vous montre repose sur votre partition corrigée.</li>
-						</ol>
-
-						<p class="qs-leave"><strong>Vous repartez avec</strong> une partition fidèle à l’original, prête pour toutes les étapes suivantes.</p>
-						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-fix-scan">Corriger une partition numérisée</a>; <a href="#guide-do-break">Placer une frontière après un mot</a>.</p>
 
 						<div class="chapter-band band-guide">
 							<h2 id="guide-howdo">Comment…</h2>
@@ -221,7 +223,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-yo" class="run-in">Rétablir un ё manquant.</h4>
-							<p>Bien des textes imprimés remplacent ё par е. Dans la fiche d’un mot, touchez le petit ё à côté d’un е dans la Décomposition par caractère, puis choisissez Dictionnaire, Compositrice ou compositeur, ou Mon choix, pour qu’<em>Ilya</em> transcrive le ё et note sa provenance. Touchez de nouveau le ё pour revenir au е.</p>
+							<p>Bien des textes imprimés remplacent ё par е. Dans la fiche d’un mot, touchez le petit ё à côté d’un е dans la rangée de lettres sous le mot, puis choisissez Dictionnaire, Compositrice ou compositeur, ou Mon choix, pour qu’<em>Ilya</em> transcrive le ё et note sa provenance. Touchez de nouveau le ё pour revenir au е.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-poem-lyrics" class="run-in">Choisir POÈME ou PAROLES.</h4>
@@ -233,7 +235,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-why-syllable" class="run-in">Comprendre pourquoi une syllabe sonne ainsi.</h4>
-							<p>Dans la fiche d’un mot, la Décomposition par caractère place chaque syllabe dans sa propre colonne et nomme sa position par rapport à l’accent tonique, car cette position façonne le son de sa voyelle. Touchez une lettre pour lire la règle qui explique sa sonorité, et la page correspondante dans Grayson. Pour déplacer l’accent tonique, choisissez la syllabe voulue, puis sélectionnez « Dictionnaire », « Compositrice ou compositeur » ou « Mon choix ». LEÇONS enseigne chaque règle en détail.</p>
+							<p>Dans la fiche d’un mot, la rangée de lettres sous le mot réunit chaque syllabe dans son propre cadre, surmonté de sa position par rapport à l’accent tonique, par exemple tonique ou posttonique immédiate, car cette position façonne le son de sa voyelle. Touchez une lettre pour lire la règle qui explique sa sonorité, et la page correspondante dans Grayson. Pour déplacer l’accent tonique, choisissez la syllabe voulue, puis sélectionnez « Dictionnaire », « Compositrice ou compositeur » ou « Mon choix ». LEÇONS enseigne chaque règle en détail.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-move-consonant" class="run-in">Déplacer une consonne d’une syllabe à l’autre.</h4>
@@ -685,25 +687,27 @@
 						<!-- [PICTURE: one labelled screen]; [CHECK AT FREEZE: every name] -->
 
 						<dl class="guide-map">
-							<dt>CONTROLS</dt>
+							<dt><span class="map-num" aria-hidden="true">1</span>CONTROLS</dt>
 							<dd>The panel that opens beside the page, or from the foot of a phone’s screen.</dd>
-							<dt>REPERTOIRE</dt>
+							<dt><span class="map-num" aria-hidden="true">2</span>REPERTOIRE</dt>
 							<dd>Your songs, and their export and import.</dd>
-							<dt>PIECE</dt>
+							<dt><span class="map-num" aria-hidden="true">3</span>PIECE</dt>
 							<dd>The song’s title, composer, and poet.</dd>
-							<dt>INPUT</dt>
+							<dt><span class="map-num" aria-hidden="true">4</span>INPUT</dt>
 							<dd>The poem, the lyrics, and the score.</dd>
-							<dt>VOICE</dt>
+							<dt><span class="map-num" aria-hidden="true">5</span>ANALYSIS</dt>
+							<dd>How the IPA is written, and the card of the word you select.</dd>
+							<dt><span class="map-num" aria-hidden="true">6</span>VOICE</dt>
 							<dd>The voice <em>Ilya</em> reads for: its type and its recorded vowels.</dd>
-							<dt>TEXT</dt>
+							<dt><span class="map-num" aria-hidden="true">7</span>TEXT</dt>
 							<dd>The transcription: IPA, Russian, and gloss, word by word.</dd>
-							<dt>MELODY</dt>
+							<dt><span class="map-num" aria-hidden="true">8</span>MELODY</dt>
 							<dd>The score, marked with each vowel’s timbre.</dd>
-							<dt>INSIGHTS</dt>
+							<dt><span class="map-num" aria-hidden="true">9</span>INSIGHTS</dt>
 							<dd>Evidence about how the song sits in the voice.</dd>
-							<dt>LOUPE</dt>
+							<dt><span class="map-num" aria-hidden="true">10</span>LOUPE</dt>
 							<dd>One bar up close, where you correct notes and seat syllables.</dd>
-							<dt>LEARN</dt>
+							<dt><span class="map-num" aria-hidden="true">11</span>LEARN</dt>
 							<dd>A course in Russian lyric diction.</dd>
 						</dl>
 
@@ -735,8 +739,8 @@
 						<ol class="qs-steps">
 							<li><strong>Name your profile</strong> in VOICE. The profile keeps everything <em>Ilya</em> learns about this voice.</li> <!-- [PICTURE]; [CHECK AT FREEZE] -->
 							<li><strong>Choose your voice type</strong> in Record your vowels. <em>Ilya</em> establishes placeholders for each vowel according to your voice type: six come from published values and four are <em>Ilya</em>’s own estimates. These values personalize as <em>Ilya</em> learns your voice. Where the voice literature gives no values for your type, <em>Ilya</em> says so as you choose, and names the nearest voice it starts from.</li>
-							<li><strong>Start the recording</strong> with Begin, and allow the microphone. <em>Ilya</em> listens to the room for a moment, then asks for three seconds of fry to confirm that it hears you.</li> <!-- [PICTURE]; [CHECK AT FREEZE: lane 117] -->
-							<li><strong>Sound each vowel</strong> in fry, one at a time. Fry’s dense, low buzz lets <em>Ilya</em> read your vocal tract’s resonances more clearly than a sung tone. Open What is vocal fry? if the sound is new to you. <em>Ilya</em> keeps the measurements and discards the audio.</li> <!-- [CHECK AT FREEZE: align with the ratified fry essay, N.174]; [PICTURE] -->
+							<li><strong>Start the recording</strong> with Begin. On the Getting ready screen, choose Start and allow the microphone. <em>Ilya</em> listens to the room for a moment while you stay silent, gives you a breath, then asks for three seconds of fry to confirm that it hears you.</li> <!-- [PICTURE]; [CHECK AT FREEZE: lane 117] -->
+							<li><strong>Sound each vowel</strong>, one at a time, with its Start button. After a breath, sing the vowel as you usually do, on a comfortable low or middle note. Then stop, maintain the vowel’s shape in silence, and begin again in fry. <em>Ilya</em> measures only the fry, whose dense, low buzz shows your resonances more clearly than a sung tone. Open What is vocal fry? if the sound is new to you. <em>Ilya</em> keeps the measurements and discards the audio.</li> <!-- [CHECK AT FREEZE: align with the ratified fry essay, N.174]; [PICTURE] -->
 							<li><strong>Open Your vowel space.</strong> Each vowel region is shown as a coloured oval, a visual guide rather than a measurement. A filled dot is a vowel you have recorded. A hollow dot is one you haven’t recorded: <em>Ilya</em>’s voice-type placeholder. The table below the chart gives each dot’s two resonances in hertz (Hz) and its corresponding nearest note name.</li>
 							<li><strong>Record any vowel</strong>, and re-record it whenever you like. A new take can fill a hollow dot. A re-take replaces your earlier reading, but only when the new one is as clear.</li>
 						</ol>
@@ -744,6 +748,24 @@
 						<p class="qs-leave"><strong>You leave with</strong> a resonance profile, measured from your own voice, that MELODY and INSIGHTS read from.</p>
 						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-range">Describe your range, comfortable working zone, and passaggi</a>; <a href="#guide-why-fry">Why <em>Ilya</em> listens to your fry</a>; <a href="#guide-why-profile">What <em>Ilya</em> needs to complete a profile</a>.</p>
 <!-- [OWED 6] -->
+
+						<h3 id="guide-qs-reading">Correct <em>Ilya</em>’s reading</h3>
+
+						<p class="qs-scene"><em>You’ve photographed or scanned a printed score, and you want <em>Ilya</em>’s reading to match the print, bar for bar.</em></p>
+
+						<p>Take these steps before you read MELODY or INSIGHTS.</p>
+
+						<ol class="qs-steps">
+							<li><strong>Bring in the image</strong> through INPUT. A banner tells you that <em>Ilya</em> made this score from an image, so that you know to check its reading against your original.</li>
+							<li><strong>Select a note</strong> on MELODY to open the LOUPE on its bar. The bar as printed in your score sits beside <em>Ilya</em>’s reading, so that you can compare the two at a glance. Where <em>Ilya</em> could not read the words in some bars, another banner names those bars: choose one to open the LOUPE there.</li>
+							<li><strong>Step through the bars</strong> with Previous bar and Next bar. When a bar’s beats differ from the time signature, the LOUPE’s tag says so, for example "m. 12 · 3 of 4, short", so that you can find a misread note quickly.</li>
+							<li><strong>Correct the note</strong> in CORRECTIONS: change its duration, pitch, or accidental, add a grace note, or change the key from this bar, so that <em>Ilya</em>’s reading matches your print.</li>
+							<li><strong>Place a syllable</strong> in SYLLABLES: select its note, then tap the syllable, and it lands on that note, so that the words sit under the notes as they do in your print. Add a break after a word where your print shows one.</li>
+							<li><strong>Return to MELODY</strong>, and then to INSIGHTS, once each bar matches your print, so that everything <em>Ilya</em> shows you builds on your corrected score.</li>
+						</ol>
+
+						<p class="qs-leave"><strong>You leave with</strong> a score that matches your print, ready for every later step.</p>
+						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-fix-scan">Fix a scanned score</a>; <a href="#guide-do-break">Place a break after a word</a>.</p>
 
 						<h3 id="guide-qs-melody">Read MELODY</h3>
 
@@ -775,24 +797,6 @@
 
 						<p class="qs-leave"><strong>You leave with</strong> evidence for each song, placed at the bars it concerns, ready for your decision.</p>
 						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-citation">Follow a citation</a>; <a href="#guide-why-teacher"><em>Ilya</em> and a teacher’s ear</a>.</p>
-
-						<h3 id="guide-qs-reading">Set the reading right</h3>
-
-						<p class="qs-scene"><em>You’ve photographed or scanned a printed score, and you want <em>Ilya</em>’s reading to match the print, bar for bar.</em></p>
-
-						<p>Take these steps before you read MELODY or INSIGHTS.</p>
-
-						<ol class="qs-steps">
-							<li><strong>Bring in the image</strong> through INPUT. A banner tells you that <em>Ilya</em> made this score from an image, so that you know to check its reading against your original.</li>
-							<li><strong>Select a note</strong> on MELODY to open the LOUPE on its bar. The bar as printed in your score sits beside <em>Ilya</em>’s reading, so that you can compare the two at a glance. Where <em>Ilya</em> could not read the words in some bars, another banner names those bars: choose one to open the LOUPE there.</li>
-							<li><strong>Step through the bars</strong> with Previous bar and Next bar. When a bar’s beats differ from the time signature, the LOUPE’s tag says so, for example "m. 12 · 3 of 4, short", so that you can find a misread note quickly.</li>
-							<li><strong>Correct the note</strong> in CORRECTIONS: change its duration, pitch, or accidental, add a grace note, or change the key from this bar, so that <em>Ilya</em>’s reading matches your print.</li>
-							<li><strong>Place a syllable</strong> in SYLLABLES: select its note, then tap the syllable, and it lands on that note, so that the words sit under the notes as they do in your print. Add a break after a word where your print shows one.</li>
-							<li><strong>Return to MELODY</strong>, and then to INSIGHTS, once each bar matches your print, so that everything <em>Ilya</em> shows you builds on your corrected score.</li>
-						</ol>
-
-						<p class="qs-leave"><strong>You leave with</strong> a score that matches your print, ready for every later step.</p>
-						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-fix-scan">Fix a scanned score</a>; <a href="#guide-do-break">Place a break after a word</a>.</p>
 
 						<div class="chapter-band band-guide">
 							<h2 id="guide-howdo">How do I…</h2>
@@ -852,7 +856,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-yo" class="run-in">Restore a missing ё.</h4>
-							<p>Many printed texts write ё as е. In a word’s card, tap the small ё beside an е in the Character breakdown, then choose Dictionary, Composer, or My assignment, so that <em>Ilya</em> transcribes the ё and records where it came from. Tap the ё again to return to е.</p>
+							<p>Many printed texts write ё as е. In a word’s card, tap the small ё beside an е in the row of letters below the word, then choose Dictionary, Composer, or My assignment, so that <em>Ilya</em> transcribes the ё and records where it came from. Tap the ё again to return to е.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-poem-lyrics" class="run-in">Choose POEM or LYRICS.</h4>
@@ -864,7 +868,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-why-syllable" class="run-in">See why a syllable sounds as it does.</h4>
-							<p>In a word’s card, the Character breakdown sets each syllable in its own column and names its place relative to the stress, because that place shapes how its vowel sounds. Tap a letter to read the rule behind its sound, with its page in Grayson. To move the stress, choose its syllable and pick Dictionary, Composer, or My assignment. LEARN teaches each rule in full.</p>
+							<p>In a word’s card, the row of letters below the word groups each syllable in its own box, labelled with its place relative to the stress, such as stressed or immediate post-stress, because that place shapes how its vowel sounds. Tap a letter to read the rule behind its sound, with its page in Grayson. To move the stress, choose its syllable and pick Dictionary, Composer, or My assignment. LEARN teaches each rule in full.</p>
 						</div>
 						<div class="guide-entry">
 							<!-- [PICTURE]; [CHECK AT FREEZE: phone drag, N204-g-TOUCH-1] -->
@@ -917,7 +921,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-fix-scan" class="run-in">Fix a scanned score.</h4>
-							<p>→ <a href="#guide-qs-reading"><em>Set the reading right</em></a>.</p>
+							<p>→ <a href="#guide-qs-reading"><em>Correct <em>Ilya</em>’s reading</em></a>.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-correct-music" class="run-in">Correct the music in the LOUPE.</h4>
@@ -1331,8 +1335,8 @@
 		display: inline;
 		margin: 0;
 	}
-	/* A QuickStart's scene sentence is italic; *Ilya* inside it turns roman, as italic inside italic does. */
-	:global(.reading-inner .qs-scene em em) {
+	/* Italic inside italic turns roman: *Ilya* in a QuickStart's scene sentence, or in an italic QuickStart title such as a "→" pointer's. */
+	:global(.reading-inner em em) {
 		font-style: normal;
 	}
 	:global(.reading-inner .qs-leave) {
@@ -1350,6 +1354,11 @@
 	}
 	:global(.reading-inner dl.guide-map dt) {
 		font-weight: 600;
+	}
+	/* Lane 134: each number matches a marker on the "Where things live" picture (Dann's ruling, lane 134). */
+	:global(.reading-inner dl.guide-map .map-num) {
+		display: inline-block; min-width: 1.4em; height: 1.4em; margin-right: 0.5em; border-radius: 50%; text-align: center; vertical-align: 0.1em;
+		background: var(--ink-primary); color: var(--paper-light); font: 700 0.75em/1.4em var(--font-sans, 'Source Sans 3', sans-serif);
 	}
 	:global(.reading-inner dl.guide-map dd) {
 		margin: 0;

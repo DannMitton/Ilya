@@ -95,7 +95,7 @@ describe('the cue', () => {
 		expect(cueText({ key: 'capture.cue.ready', vowel: 'i' }, 'en').eye).toBe('Ready for [i].');
 		expect(cueText({ key: 'capture.cue.ready', vowel: 'i' }, 'en').ear).toBe('Ready for the cardinal-i vowel.');
 		expect(cueText({ key: 'capture.cue.breathe', vowel: 'i' }, 'en')).toEqual({ eye: 'Breathe.', ear: 'Breathe.' });
-		expect(cueText({ key: 'pacifier.pause', vowel: 'i' }, 'en').eye).toBe('Stop. Hold that shape, silently.');
+		expect(cueText({ key: 'pacifier.pause', vowel: 'i' }, 'en').eye).toBe('Stop. Maintain that shape, silently.');
 		expect(cueText({ key: 'pacifier.nowSustain', vowel: 'i' }, 'en').eye).toBe('Now sustain. Ilya is measuring.');
 		expect(cueText({ key: '', vowel: null }, 'en')).toEqual({ eye: '', ear: '' });
 	});
