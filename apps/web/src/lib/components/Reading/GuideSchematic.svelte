@@ -108,9 +108,10 @@
 			margin: 0 2.3077% 2rem;
 		}
 	}
+	/* Swatches sit level with each entry's first line, so a long entry reads top-justified. */
 	.hiw-key li {
 		display: flex;
-		align-items: center;
+		align-items: flex-start;
 		gap: 0.5rem;
 		margin: 0;
 	}
