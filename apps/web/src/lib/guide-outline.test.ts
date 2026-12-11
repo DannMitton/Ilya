@@ -6,7 +6,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { GUIDE_OUTLINE, GUIDE_COLLAPSIBLE, guideLabel, guideNodes, guideParents } from './guide-outline';
+import { GUIDE_OUTLINE, GUIDE_TOC, GUIDE_COLLAPSIBLE, guideLabel, guideNodes, guideParents } from './guide-outline';
 import { RENAMED_GUIDE_ANCHORS, currentGuideAnchor } from './guide-anchors';
 
 const source = readFileSync(new URL('./components/Reading/GuideContent.svelte', import.meta.url), 'utf8');
@@ -49,7 +49,10 @@ describe('the GUIDE outline and the GUIDE page', () => {
 	it.each(['en', 'fr'] as const)('%s: a label written in the outline is its heading’s own words', (lang) => {
 		for (const n of inPage.filter((x) => !x.key)) {
 			const h = headingText(branches[lang], n.id)!.replace(/\.$/, '');
-			expect(h, n.id).toBe(lang === 'en' ? n.en : n.fr);
+			const label = (lang === 'en' ? n.en : n.fr)!;
+			// Lane 136: the opening's QUICKSTARTS label is typed in capitals (no text-transform, so it pastes as it
+			// reads); it is still the label's own words.
+			expect(h === label ? h : h === label.toLocaleUpperCase(lang) ? label : h, n.id).toBe(label);
 		}
 	});
 
@@ -92,6 +95,9 @@ describe('the GUIDE outline and the GUIDE page', () => {
 		expect(guideParents('guide-how')).toEqual([]);
 		expect(GUIDE_COLLAPSIBLE.has('guide-howdo')).toBe(true);
 		expect(GUIDE_COLLAPSIBLE.has('guide-privacy')).toBe(false);
+		// Lane 136: Start here's map is the first entry of Find your way around, and the opening leaves the menu.
+		expect(guideParents('guide-start-map')).toEqual(['guide-howdo', 'guide-do-around']);
+		expect(GUIDE_TOC.map((n) => n.id)).not.toContain('guide-start');
 		expect(GUIDE_OUTLINE.map((n) => n.id)).toEqual([
 			'guide-start', 'guide-quickstarts', 'guide-howdo', 'guide-reference', 'guide-how', 'guide-release',
 			'guide-privacy', 'guide-contributors', 'guide-licences', 'guide-sources',

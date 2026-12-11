@@ -1,0 +1,331 @@
+/*
+ * GUIDE AND LEARN, THE SCREENS' OWN PARTS (lane 136, 2026-12-11). Ratified by Dann on 2026-12-11 at 20:35 UTC
+ * (round 5); brief `/mnt/project-files/guide/style/brief-guide-learn-style-build_r2_2026-12-11.md`.
+ *
+ * Global, and imported once by ReadingPaper.svelte, which holds the shared system (the sheet that is no longer a
+ * sheet, the squircle headers, the eyebrows, the numerals' paste rule, forced colours, and print). This file holds
+ * the parts each reference draws: the GUIDE's opening rows, QuickStart steps, and How do I… entries, and LEARN's
+ * eight section cards. Every selector starts at `.reading-inner`, so nothing here reaches TEXT, MELODY, or INSIGHTS.
+ * No raw colours: tokens from app.css only.
+ */
+
+/* ── The GUIDE ───────────────────────────────────────────── */
+
+
+/* The opening: one deep block, then the numbered QuickStart rows on cream, divided by hairlines. */
+.reading-paper .reading-inner .screen-home h2.home-label {
+	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-size: 0.8rem;
+	font-weight: 700;
+	letter-spacing: 0.16em;
+	line-height: 1.4;
+	color: var(--ink-secondary);
+	margin: 2.5rem 0 0.75rem 0;
+}
+.reading-paper .reading-inner ol.home-rows,
+.reading-paper .reading-inner ul.screen-rows {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	border-top: 1px solid var(--hairline);
+}
+.reading-paper .reading-inner ol.home-rows > li,
+.reading-paper .reading-inner ul.screen-rows > li {
+	margin: 0;
+	border-bottom: 1px solid var(--hairline);
+}
+.reading-paper .reading-inner a.home-row {
+	display: grid;
+	grid-template-columns: 84px 1fr 32px;
+	align-items: center;
+	padding: 20px 0;
+	color: var(--ink-primary);
+	text-decoration: none;
+}
+.reading-paper .reading-inner .row-num,
+.reading-paper .reading-inner .step-num {
+	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-weight: 600;
+	line-height: 1;
+	color: var(--cobalt-jewel);
+	font-variant-numeric: lining-nums tabular-nums;
+}
+.reading-paper .reading-inner .row-num {
+	font-size: 48px;
+}
+.reading-paper .reading-inner .row-title {
+	display: block;
+	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-size: 1.5rem;
+	font-weight: 700;
+	line-height: 1.25;
+}
+.reading-paper .reading-inner .row-scene {
+	display: block;
+	font-family: var(--font-serif, 'Source Serif 4', serif);
+	font-size: 1.05rem;
+	line-height: 1.45;
+	color: var(--ink-secondary);
+	margin-top: 0.15rem;
+}
+.reading-paper .reading-inner .row-arrow {
+	justify-self: end;
+	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-size: 1.5rem;
+	color: var(--cobalt-jewel);
+}
+.reading-paper .reading-inner a.home-row:hover .row-title {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.reading-paper .reading-inner a.home-row:focus-visible {
+	outline-offset: 2px;
+	border-radius: 12px;
+}
+/* How do I…'s groups as plain rows: on the phone's opening, and on the How do I… screen. */
+.reading-paper .reading-inner ul.screen-rows a {
+	display: block;
+	padding: 0.7rem 0;
+	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-size: 1.15rem;
+	font-weight: 700;
+	color: var(--ink-primary);
+	text-decoration: none;
+}
+.reading-paper .reading-inner ul.screen-rows a:hover {
+	text-decoration: underline;
+}
+.reading-paper .reading-inner ul.screen-rows .arrow {
+	color: var(--cobalt-jewel);
+}
+/* The How do I… label and list on the opening, and the Find slot (lane 2), are for phones only. */
+.reading-paper .reading-inner .screen-home .home-howdo,
+.reading-paper .reading-inner .screen-home ul.screen-rows,
+.reading-paper .reading-inner .find-slot {
+	display: none;
+}
+@media (max-width: 767px) {
+	.reading-paper .reading-inner .screen-home .home-howdo,
+	.reading-paper .reading-inner .screen-home ul.screen-rows {
+		display: block;
+	}
+	.reading-paper .reading-inner a.home-row {
+		grid-template-columns: 52px 1fr 28px;
+		padding: 18px 0;
+	}
+	.reading-paper .reading-inner .row-num {
+		font-size: 36px;
+	}
+	.reading-paper .reading-inner .row-title {
+		font-size: 1.2rem;
+	}
+}
+
+/* A QuickStart's steps, each led by an oversized numeral that hangs in the left margin of the step. */
+.reading-paper .reading-inner ol.qs-steps {
+	list-style: none;
+	padding: 0;
+	margin: 0 0 2rem 0;
+}
+.reading-paper .reading-inner ol.qs-steps > li {
+	position: relative;
+	padding-left: 76px;
+	margin: 0 0 1.5rem 0;
+	min-height: 56px;
+}
+.reading-paper .reading-inner ol.qs-steps > li > .step-num {
+	position: absolute;
+	left: 0;
+	top: 0.15rem;
+	font-size: 56px;
+}
+.reading-paper .reading-inner ol.qs-steps > li > strong:first-of-type {
+	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-size: 1.15rem;
+	font-weight: 700;
+}
+.reading-paper .reading-inner .screen-qs .qs-leave,
+.reading-paper .reading-inner .screen-qs .qs-further {
+	margin-left: 76px;
+}
+.reading-paper .reading-inner .screen-qs .qs-leave {
+	background: var(--cobalt-pale);
+	border-radius: 12px;
+	padding: 1.25rem 1.5rem;
+	margin-bottom: 1.25rem;
+}
+.reading-paper .reading-inner .screen-qs .qs-leave > strong:first-child,
+.reading-paper .reading-inner .screen-qs .qs-further > strong:first-child {
+	display: block;
+	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-size: 0.85rem;
+	font-weight: 700;
+	letter-spacing: 0.1em;
+	margin-bottom: 0.25rem;
+}
+@media (max-width: 767px) {
+	.reading-paper .reading-inner ol.qs-steps > li {
+		padding-left: 44px;
+		min-height: 40px;
+	}
+	.reading-paper .reading-inner ol.qs-steps > li > .step-num {
+		font-size: 40px;
+	}
+	.reading-paper .reading-inner .screen-qs .qs-leave,
+	.reading-paper .reading-inner .screen-qs .qs-further {
+		margin-left: 0;
+	}
+}
+
+/* A How do I… group: the question on the left in sans bold, the answer on the right in serif; stacked on phones,
+   where an index of the group's entries comes first. */
+.reading-paper .reading-inner .screen-howdo .guide-entry {
+	display: grid;
+	grid-template-columns: minmax(9rem, 13.5rem) 1fr;
+	column-gap: 2rem;
+	border-top: 1px solid var(--hairline);
+	padding: 1.25rem 0;
+	margin: 0;
+}
+.main-content .reading-inner .screen-howdo .guide-entry > h4.run-in {
+	display: block;
+	grid-column: 1;
+	grid-row: 1 / span 99;
+	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-size: 1.1rem;
+	font-weight: 700;
+	line-height: 1.35;
+}
+.reading-paper .reading-inner .screen-howdo .guide-entry > :not(h4) {
+	grid-column: 2;
+}
+.reading-paper .reading-inner .screen-howdo .guide-entry > h4.run-in + p {
+	display: block;
+}
+.reading-paper .reading-inner .screen-howdo .guide-entry > p {
+	margin: 0 0 0.75rem 0;
+}
+.reading-paper .reading-inner .screen-howdo .guide-entry > p:last-child {
+	margin-bottom: 0;
+}
+.reading-paper .reading-inner ul.screen-index {
+	display: none;
+}
+@media (max-width: 767px) {
+	.reading-paper .reading-inner .screen-howdo .guide-entry {
+		grid-template-columns: 1fr;
+	}
+	.main-content .reading-inner .screen-howdo .guide-entry > h4.run-in {
+		grid-row: auto;
+		margin-bottom: 0.4rem;
+	}
+	.reading-paper .reading-inner .screen-howdo .guide-entry > :not(h4) {
+		grid-column: 1;
+	}
+	.reading-paper .reading-inner ul.screen-index {
+		display: block;
+		list-style: none;
+		padding: 0;
+		margin: 0 0 1.5rem 0;
+	}
+	.reading-paper .reading-inner dl.guide-map {
+		grid-template-columns: 1fr;
+		row-gap: 0.1rem;
+	}
+	.reading-paper .reading-inner dl.guide-map dd {
+		margin-bottom: 0.6rem;
+	}
+	.reading-paper .reading-inner ul.screen-index li {
+		margin: 0;
+	}
+	.reading-paper .reading-inner ul.screen-index a {
+		display: block;
+		padding: 0.3rem 0;
+		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-size: 1rem;
+	}
+}
+
+/* ── LEARN ───────────────────────────────────────────────── */
+
+/* ── Lane 136: LEARN's opening. Eight section cards, squircles 8px apart, deepening from the first slate step to
+   the eighth, each with its oversized numeral; the order is real, so the numbers carry it. ────────────── */
+.reading-paper .reading-inner ol.learn-cards {
+	list-style: none;
+	padding: 0;
+	margin: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+.reading-paper .reading-inner ol.learn-cards > li {
+	margin: 0;
+}
+.reading-paper .reading-inner ol.learn-cards a.learn-card {
+	display: grid;
+	grid-template-columns: 108px 1fr;
+	align-items: center;
+	padding: 20px 28px 20px 24px;
+	border-radius: 12px;
+	background: var(--slate-step-1);
+	color: var(--ink-primary);
+	text-decoration: none;
+}
+.reading-paper .reading-inner a.learn-card.step-2 { background: var(--slate-step-2); }
+.reading-paper .reading-inner a.learn-card.step-3 { background: var(--slate-step-3); }
+.reading-paper .reading-inner a.learn-card.step-4 { background: var(--slate-step-4); }
+.reading-paper .reading-inner a.learn-card.step-5 { background: var(--slate-step-5); }
+.reading-paper .reading-inner a.learn-card.step-6 { background: var(--slate-step-6); }
+.reading-paper .reading-inner a.learn-card.step-7 { background: var(--slate-step-7); }
+.reading-paper .reading-inner a.learn-card.step-8 { background: var(--slate-step-8); }
+.reading-paper .reading-inner .card-num {
+	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-size: 56px;
+	font-weight: 600;
+	line-height: 1;
+	color: var(--slate-jewel);
+	font-variant-numeric: lining-nums tabular-nums;
+}
+.reading-paper .reading-inner .card-title {
+	display: block;
+	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-size: 1.5rem;
+	font-weight: 700;
+	line-height: 1.25;
+}
+.reading-paper .reading-inner .card-deck {
+	display: block;
+	font-family: var(--font-serif, 'Source Serif 4', serif);
+	font-size: 1.02rem;
+	line-height: 1.45;
+	margin-top: 0.2rem;
+}
+.reading-paper .reading-inner a.learn-card:hover .card-title {
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+.reading-paper .reading-inner a.learn-card:focus-visible {
+	outline: 3px solid var(--slate-jewel);
+	outline-offset: 3px;
+	border-radius: 12px;
+}
+.reading-paper .reading-inner .learn-colophon {
+	margin-top: 3rem;
+}
+@media (max-width: 767px) {
+	.reading-paper .reading-inner ol.learn-cards a.learn-card {
+		grid-template-columns: 48px 1fr;
+		padding: 16px 16px 16px 14px;
+	}
+	.reading-paper .reading-inner .card-num {
+		font-size: 40px;
+	}
+	.reading-paper .reading-inner .card-title {
+		font-size: 1.2rem;
+	}
+}
+@media (forced-colors: active) {
+	.reading-paper .reading-inner ol.learn-cards a.learn-card {
+		border: 1px solid CanvasText;
+	}
+}

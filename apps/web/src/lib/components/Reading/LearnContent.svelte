@@ -2,6 +2,8 @@
 	import { onMount } from 'svelte';
 	import type { Language } from '$lib/i18n';
 	import CursiveGlyph from './CursiveGlyph.svelte';
+	import { scrollToAnchor } from '$lib/scroll-to-anchor';
+	import { screenHidden, onReadingPopstate } from '$lib/reading-screens.svelte';
 
 	interface Props {
 		language: Language;
@@ -10,15 +12,51 @@
 
 	let { language, onready }: Props = $props();
 
-	onMount(() => onready?.());
+	/* Lane 136: each section is one screen. A card or a back link opens its screen as the table of contents does, and
+	   writes the anchor to the address bar, so the browser's Back and Forward move between screens. */
+	onMount(() => {
+		onready?.();
+		return onReadingPopstate('learn', (id) => scrollToAnchor(id));
+	});
+
+	function followLearnLink(event: MouseEvent) {
+		const a = (event.target as HTMLElement | null)?.closest('a[href^="#learn-"]');
+		if (!a) return;
+		event.preventDefault();
+		const id = a.getAttribute('href')!.slice(1);
+		history.pushState(null, '', `#${id}`);
+		scrollToAnchor(id);
+	}
 </script>
 
-						{#if language === 'fr'}
-						<h1>LEÇONS</h1>
+<svelte:document onclick={followLearnLink} />
 
-						<div class="chapter-band band-learn">
-							<h2 id="learn-title">La diction lyrique russe pour chanteuses et chanteurs</h2>
+						{#if language === 'fr'}
+						<h1 class="visually-hidden">LEÇONS</h1>
+
+						<section class="screen screen-home" data-screen="learn-title" hidden={screenHidden('learn-title')}>
+						<div class="find-slot"></div>
+						<div class="chapter-band band-learn band-open" tabindex="-1">
+							<h2 id="learn-title" class="visually-hidden">La diction lyrique russe pour chanteuses et chanteurs</h2>
 							<div class="band-deck">Les règles de Grayson pour la diction lyrique russe, enseignées pour que vous puissiez aborder par vous-même le répertoire vocal russe.</div>
+						</div>
+
+						<ol class="learn-cards">
+							<li><a class="learn-card step-1" href="#learn-unit-1"><span class="card-num">1<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Les lettres</span> <span class="card-deck">Trente-trois lettres. À la fin de cette section, vous aurez fait connaissance avec chacune d'elles.</span></span></a></li>
+							<li><a class="learn-card step-2" href="#learn-unit-2"><span class="card-num">2<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">L'accent tonique</span> <span class="card-deck">Ici, c'est l'accent qui gouverne chaque son.</span></span></a></li>
+							<li><a class="learn-card step-3" href="#learn-unit-3"><span class="card-num">3<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Les voyelles accentuées</span> <span class="card-deck">Ce sont les voyelles accentuées qui constituent les cibles.</span></span></a></li>
+							<li><a class="learn-card step-4" href="#learn-unit-4"><span class="card-num">4<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">La réduction vocalique</span> <span class="card-deck">Lorsqu’une voyelle perd l’accent, elle se transforme.</span></span></a></li>
+							<li><a class="learn-card step-5" href="#learn-unit-5"><span class="card-num">5<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Les consonnes</span> <span class="card-deck">La majorité de ces consonnes, vous les connaissez déjà. Seule une poignée est véritablement nouvelle.</span></span></a></li>
+							<li><a class="learn-card step-6" href="#learn-unit-6"><span class="card-num">6<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">La palatalisation</span> <span class="card-deck">Deux gestes simultanés&#160;: la consonne, et le dos de la langue qui monte vers le palais.</span></span></a></li>
+							<li><a class="learn-card step-7" href="#learn-unit-7"><span class="card-num">7<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Assimilation et frontières</span> <span class="card-deck">La palatalisation pose une question à laquelle répond la langue. Le voisement en pose une à laquelle répond le larynx.</span></span></a></li>
+							<li><a class="learn-card step-8" href="#learn-coda"><span class="card-num">8<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Les inclassables</span> <span class="card-deck">Certaines prononciations résistent entièrement à la déduction. Il faut simplement les connaître.</span></span></a></li>
+						</ol>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="learn-about" hidden={screenHidden('learn-about')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						<div class="chapter-band band-learn">
+							<h2 id="learn-about">À propos de ce module</h2>
 						</div>
 
 						<p>Les sons du russe chanté ne sont pas aussi éloignés de ce que vous connaissez déjà qu'il n'y paraît au premier abord&#160;: nombre de consonnes se comportent exactement comme leurs équivalents dans les langues que vous avez étudiées, et le système vocalique, bien qu'il obéisse à des règles différentes, est plus restreint et plus ordonné que celui de l'anglais. Ce que le russe vous demande n'est pas un saut dans l'inconnu, mais une extension de compétences que vous possédez déjà, guidée par un cadre phonologique rigoureux et bien documenté.</p>
@@ -31,21 +69,30 @@
 
 						<p><strong>Les règles décrivent ce que fait le russe.</strong> Tout au long de LEÇONS, nous présentons les règles non comme des lois capricieuses à mémoriser, mais comme des descriptions synthétisées du comportement du russe&#160;: comment les mots subissent certaines transformations dans certains contextes. Nous nommons et décrivons ces transformations, nous vous offrons des exemples, et nous vous dirigeons vers <em>Ilya</em> pour que vous puissiez les observer en temps réel avec du vrai texte. Les règles sont des motifs à reconnaître, non des lois arbitraires à appliquer.</p>
 
-						<h2 id="learn-about">À propos de ce module</h2>
-
 						<p>LEÇONS présente les principes fondamentaux de la diction lyrique russe tels qu'établis par Craig Grayson dans sa thèse de doctorat de 2012, <em>Russian Lyric Diction: A practical guide with introduction and annotations and a bibliography with annotations on selected sources</em> (Université de Washington). Ce qui suit est une réorganisation pédagogique du travail de Grayson, conçue pour le chant plutôt que pour la linguistique, et structurée pour construire progressivement à partir de vos acquis.</p>
 
 						<p>Grayson n'est pas le premier à couvrir ce terrain. Depuis le volume pionnier de Natalia Challis sur Rachmaninov (1989), en passant par les transcriptions de Piatak et Avrashov (1991), les six volumes de Richter (1999-2008), les libretti de Belov (2004), et les contributions d'Olin (2012), de McMaster (dans le livre de Sheil, 2012) et de Thomas (dans le livre de Karna, 2010), les chanteuses et chanteurs ont disposé de ressources de valeur et d'ampleur croissantes. Ce que Grayson apporte est une synthèse&#160;: un guide de diction adossé à l'API orthodoxe, informé par la phonologie russe, et suffisamment rigoureux pour vous permettre de produire des transcriptions originales avec un réel degré d'autonomie. Dans la taxinomie utile de Sarah Dailey, les ressources antérieures servaient principalement de « guides accélérés » fournissant des transcriptions prêtes à l'emploi, tandis que Grayson propose un « guide d'étude autonome » qui enseigne le système sous-jacent.</p>
 
 						<p>Trois limites protègent notre propos. Ceci n'est pas un cours de langue russe&#160;: nous enseignons la prononciation, non la grammaire, sauf lorsque la conscience grammaticale affecte directement la prononciation d'un mot. Ceci n'est pas un substitut à la thèse de Grayson&#160;: l'appareil savant complet demeure dans la source, et nous l'honorons en nous y appuyant plutôt qu'en le reproduisant. Et ceci n'est pas un guide d'utilisation d'Ilya; l'onglet GUIDE enseigne l'outil. LEÇONS enseigne la diction.</p>
 
-						<h2 id="learn-arc">L'arc d'apprentissage</h2>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="learn-arc" hidden={screenHidden('learn-arc')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						<div class="chapter-band band-learn">
+							<h2 id="learn-arc">L'arc d'apprentissage</h2>
+						</div>
 
 						<p>Le module est organisé en sept unités qui suivent un principe directeur unique&#160;: découvrir les sons d'abord, puis apprendre ce qui leur arrive.</p>
 
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						</section>
 
-						<div class="chapter-band band-learn">
-							<div class="band-kicker">Section 1</div>
+						<section class="screen screen-unit" data-screen="learn-unit-1" hidden={screenHidden('learn-unit-1')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						<div class="chapter-band band-learn band-step-1">
+							<div class="band-kicker">SECTION 1</div>
 							<h3 id="learn-unit-1">Les lettres</h3>
 							<div class="band-deck">Trente-trois lettres. À la fin de cette section, vous aurez fait connaissance avec chacune d'elles.</div>
 						</div>
@@ -683,8 +730,13 @@
 
 						<p><em>Sources&#160;:</em> Craig M. Grayson, «&nbsp;Russian Lyric Diction&nbsp;» (thèse de doctorat, University of Washington, 2012), ch. 2, annexes B et D. Ken Griffiths, Russian Alphabet Song, arr. Dann Mitton (2017). Irena Yanushevskaya et Daniel Bunčić, «&nbsp;Russian,&nbsp;» <em>Journal of the International Phonetic Association</em> 45/2 (2015).</p>
 
-						<div class="chapter-band band-learn">
-							<div class="band-kicker">Section 2</div>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						</section>
+
+						<section class="screen screen-unit" data-screen="learn-unit-2" hidden={screenHidden('learn-unit-2')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						<div class="chapter-band band-learn band-step-2">
+							<div class="band-kicker">SECTION 2</div>
 							<h3 id="learn-unit-2">L'accent tonique</h3>
 							<div class="band-deck">Ici, c'est l'accent qui gouverne chaque son.</div>
 						</div>
@@ -768,9 +820,13 @@
 
 						<p><em>Source Grayson&#160;: ch. 7 (Syllabic Stress, pp. 263–273), ch. 2 (pp. 65–66), ch. 8 §1 (pp. 274–278). Baytukalov cité dans Grayson p. 273.</em></p>
 
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						</section>
 
-						<div class="chapter-band band-learn">
-							<div class="band-kicker">Section 3</div>
+						<section class="screen screen-unit" data-screen="learn-unit-3" hidden={screenHidden('learn-unit-3')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						<div class="chapter-band band-learn band-step-3">
+							<div class="band-kicker">SECTION 3</div>
 							<h3 id="learn-unit-3">Les voyelles accentuées</h3>
 							<div class="band-deck" id="learn-u3-inventory">Ce sont les voyelles accentuées qui constituent les cibles.</div>
 						</div>
@@ -896,8 +952,13 @@
 
 						<p>Transcrivez <strong>шесть</strong> et <strong>шест</strong>. Les deux commencent par ⟨ш⟩ + ⟨е⟩, mais шесть est suivi d'un cluster mou (⟨сть⟩ → /sʲtʲ/) et produit [e]. шест est suivi d'un cluster dur (⟨ст⟩ → /st/) et reste à /ɛ/. Le chemin de la consonne toujours dure vers [e] à l'œuvre — même lettre, voisin différent, couleur différente.</p>
 
-						<div class="chapter-band band-learn">
-							<div class="band-kicker">Section 4</div>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						</section>
+
+						<section class="screen screen-unit" data-screen="learn-unit-4" hidden={screenHidden('learn-unit-4')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						<div class="chapter-band band-learn band-step-4">
+							<div class="band-kicker">SECTION 4</div>
 							<h3 id="learn-unit-4">La réduction vocalique</h3>
 							<div class="band-deck">Lorsqu’une voyelle perd l’accent, elle se transforme.</div>
 						</div>
@@ -998,8 +1059,13 @@
 
 						<p><em>Source Grayson&#160;: ch. 3 §§3, 5, 7–8 (pp. 97–129), ch. 7 §1 (pp. 263–267). Tableau de reconstitution&#160;: p. 128, note p. 129. Différenciation auditive des formes casuelles&#160;: p. 266, n. 306. Cadre accentuel&#160;: Mitton (thèse, §4.5). Note de Kochetov&#160;: communication personnelle, soutenance de récital DMA, Université de Toronto.</em></p>
 
-						<div class="chapter-band band-learn">
-							<div class="band-kicker">Section 5</div>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						</section>
+
+						<section class="screen screen-unit" data-screen="learn-unit-5" hidden={screenHidden('learn-unit-5')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						<div class="chapter-band band-learn band-step-5">
+							<div class="band-kicker">SECTION 5</div>
 							<h3 id="learn-unit-5">Les consonnes</h3>
 							<div class="band-deck">La majorité de ces consonnes, vous les connaissez déjà. Seule une poignée est véritablement nouvelle.</div>
 						</div>
@@ -1199,8 +1265,13 @@
 
 						<p><em>Source Grayson&#160;: ch. 4 (toutes les sections), ch. 5 §1</em></p>
 
-						<div class="chapter-band band-learn">
-							<div class="band-kicker">Section 6</div>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						</section>
+
+						<section class="screen screen-unit" data-screen="learn-unit-6" hidden={screenHidden('learn-unit-6')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						<div class="chapter-band band-learn band-step-6">
+							<div class="band-kicker">SECTION 6</div>
 							<h3 id="learn-unit-6">La palatalisation</h3>
 							<div class="band-deck">Deux gestes simultanés&#160;: la consonne, et le dos de la langue qui monte vers le palais.</div>
 						</div>
@@ -1782,8 +1853,13 @@
 						articulatoire de la consonne.</p>
 						<p><strong>Quand le poème rime.</strong> Par défaut, <em>Ilya</em> prononce la terminaison inaccentuée ⟨-кий⟩ (de même ⟨-гий⟩ et ⟨-хий⟩) [kɨj]&#160;: c’est la prononciation scénique, à vélaire dure. La poésie russe ancienne fait souvent rimer cette terminaison avec un ⟨-ой⟩ inaccentué, et Grayson donne la priorité à la rime&#160;: lorsque le poème réunit les deux, chantez ⟨-ий⟩ [ʌj], la voyelle réduite de la section 4 (Grayson 2012, p. 302). Dans «&#160;Ночь печальна, как мечты мои…&#160;» de Bounine, широкой termine le deuxième vers et одинокий le troisième; <em>Ilya</em> prononce donc одинокий avec [kʌj], pour que la rime sonne. <em>Ilya</em> cherche une telle paire à la fin des vers d’une même strophe, à trois vers d’écart au plus. La fiche du mot nomme alors le mot qui rime, et cocher «&#160;Prononciation scénique&#160;» ramène la terminaison à [kɨj].</p>
 
-						<div class="chapter-band band-learn">
-							<div class="band-kicker">Section 7</div>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						</section>
+
+						<section class="screen screen-unit" data-screen="learn-unit-7" hidden={screenHidden('learn-unit-7')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						<div class="chapter-band band-learn band-step-7">
+							<div class="band-kicker">SECTION 7</div>
 							<h3 id="learn-unit-7">Assimilation et frontières</h3>
 							<div class="band-deck">La palatalisation pose une question à laquelle répond la langue. Le voisement en pose une à laquelle répond le larynx.</div>
 						</div>
@@ -2022,8 +2098,13 @@
 
 						<p><em>Grayson source&#160;: Ch. 5 §§2–5 (pp. 150–262), Ch. 7 §2 (pp. 247–258). Appendix F (pp. 312–313).</em></p>
 
-						<div class="chapter-band band-learn">
-							<div class="band-kicker">Section 8</div>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						</section>
+
+						<section class="screen screen-unit" data-screen="learn-coda" hidden={screenHidden('learn-coda')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						<div class="chapter-band band-learn band-step-8">
+							<div class="band-kicker">SECTION 8</div>
 							<h2 id="learn-coda">Les inclassables</h2>
 							<div class="band-deck">Certaines prononciations résistent entièrement à la déduction. Il faut simplement les connaître.</div>
 						</div>
@@ -2042,24 +2123,63 @@
 
 						<p>Ce qu’Ilya ne pourra jamais faire, c’est remplacer le savoir qui vit dans le corps, dans la tradition et dans le studio. Ilya vous prépare à ces conversations, mais ne saurait s’y substituer. Nous sommes convaincus que cette forme de transmission exigera toujours une expertise humaine, et nous y voyons une richesse de l’art vocal, non une limite.</p>
 
-						<h2 id="learn-try">Essayez</h2>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="learn-try" hidden={screenHidden('learn-try')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						<div class="chapter-band band-learn">
+							<h2 id="learn-try">Essayez</h2>
+						</div>
 
 						<p>Tout au long de LEÇONS, vous trouverez des invitations à coller un mot ou une phrase dans le champ ENTRÉE. LEÇONS énonce le principe; Ilya le démontre en direct. L'outil devient le laboratoire du module. Lorsque nous discutons de l'accent et des homographes, par exemple, vous pourriez transcrire <em>мука</em> avec l'accent sur la première syllabe, puis sur la seconde, et observer la transcription entière se transformer sous vos yeux. Lorsque nous abordons la réduction vocalique, <em>хорошо</em> offre trois ⟨о⟩ identiques à l'écrit, prononcés de trois manières différentes.</p>
 
-						<h2 id="learn-notation">Note sur la notation</h2>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="learn-notation" hidden={screenHidden('learn-notation')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						<div class="chapter-band band-learn">
+							<h2 id="learn-notation">Note sur la notation</h2>
+						</div>
 
 						<p>La notation phonétique est paradigmatique, non absolue. Une comparaison de dix ressources imprimées de diction lyrique russe révèle dix approches différentes de la notation de la palatalisation seule, et des inventaires vocaliques allant de sept à dix symboles. Les choix API de Grayson représentent un ensemble cohérent et bien raisonné parmi plusieurs. Là où les autorités divergent (sur la transcription de ⟨щ⟩, sur la représentation des nasales palatalisées, sur les symboles de voyelles réduites), les différences reflètent des positions réfléchies, non des erreurs. Les sélecteurs de notation d'Ilya, dans LES COMMANDES, rendent ces choix visibles et réversibles&#160;: vous pouvez lire à leur sujet ici, puis les voir en action là-bas. Il ne s'agit pas de tribalisme; il s'agit de comprendre les principes sous-jacents aux symboles, afin de prendre des décisions éclairées dans votre propre pratique.</p>
 
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
+						</section>
+
+						<div class="learn-colophon">
 						<hr />
 
 						<p><em>LEÇONS est une réorganisation pédagogique du travail doctoral de Craig Grayson, préparée avec son consentement. Le contenu est rédigé par Dann Mitton et s'appuie sur sa thèse de doctorat en musique (Université de Toronto) et vingt-cinq ans de pratique et d'enseignement du répertoire de basse d'opéra.</em></p>
+						</div>
 
 						{:else}
-						<h1>LEARN</h1>
+						<h1 class="visually-hidden">LEARN</h1>
 
-						<div class="chapter-band band-learn">
-							<h2 id="learn-title">Russian Lyric Diction for Singers</h2>
+						<section class="screen screen-home" data-screen="learn-title" hidden={screenHidden('learn-title')}>
+						<div class="find-slot"></div>
+						<div class="chapter-band band-learn band-open" tabindex="-1">
+							<h2 id="learn-title" class="visually-hidden">Russian Lyric Diction for Singers</h2>
 							<div class="band-deck">Grayson's rules for Russian lyric diction, taught so you can access Russian vocal literature on your own.</div>
+						</div>
+
+						<ol class="learn-cards">
+							<li><a class="learn-card step-1" href="#learn-unit-1"><span class="card-num">1<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">The Letters</span> <span class="card-deck">Thirty-three letters. By the end of this section you will have met every one.</span></span></a></li>
+							<li><a class="learn-card step-2" href="#learn-unit-2"><span class="card-num">2<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Stress</span> <span class="card-deck">Every sound in this module depends on where the stress falls.</span></span></a></li>
+							<li><a class="learn-card step-3" href="#learn-unit-3"><span class="card-num">3<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Stressed Vowels</span> <span class="card-deck">Stressed vowels are the targets.</span></span></a></li>
+							<li><a class="learn-card step-4" href="#learn-unit-4"><span class="card-num">4<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Vowel Reduction</span> <span class="card-deck">When a vowel loses stress, it changes.</span></span></a></li>
+							<li><a class="learn-card step-5" href="#learn-unit-5"><span class="card-num">5<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">The Consonants</span> <span class="card-deck">Most of these you already know. Five need your attention.</span></span></a></li>
+							<li><a class="learn-card step-6" href="#learn-unit-6"><span class="card-num">6<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Palatalization</span> <span class="card-deck">Two gestures at once: the consonant, and the tongue arching toward the palate.</span></span></a></li>
+							<li><a class="learn-card step-7" href="#learn-unit-7"><span class="card-num">7<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Assimilation and Boundaries</span> <span class="card-deck">Palatalization is a question the tongue answers. Voicing is a question the larynx answers.</span></span></a></li>
+							<li><a class="learn-card step-8" href="#learn-coda"><span class="card-num">8<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">What These Rules Do Not Teach</span> <span class="card-deck">Some pronunciations cannot be derived. They must simply be known.</span></span></a></li>
+						</ol>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="learn-about" hidden={screenHidden('learn-about')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						<div class="chapter-band band-learn">
+							<h2 id="learn-about">About This Module</h2>
 						</div>
 
 						<p>The sounds of sung Russian are not as distant from what you already know as they may first appear: many of the consonants behave exactly as their counterparts do in the languages you have studied, and the vowel system, while it operates under different rules, is smaller and more orderly than English. What Russian asks of you is not a leap into the unknown but an extension of skills you already possess, guided by a clear and well-documented phonological framework.</p>
@@ -2072,21 +2192,30 @@
 
 						<p><strong>Rules describe what Russian does.</strong> Throughout LEARN, we present rules not as laws to memorise but as synthesised descriptions of how Russian behaves. Russian words undergo certain transformations in certain contexts. We name and describe those transformations, offer you examples, and point you to <em>Ilya</em> so you can see them happen in real time with real text. The rules are patterns for you to recognise, not arbitrary statutes to enforce.</p>
 
-						<h2 id="learn-about">About This Module</h2>
-
 						<p>LEARN presents the core principles of Russian lyric diction as established by Craig Grayson in his 2012 doctoral dissertation, <em>Russian Lyric Diction: A practical guide with introduction and annotations and a bibliography with annotations on selected sources</em> (University of Washington). What follows is a pedagogical resequencing of Grayson's work, designed for singers rather than linguists, and structured to build incrementally from what you already know.</p>
 
 						<p>Grayson is not the first to cover this ground. From Natalia Challis' pioneering Rachmaninoff volume (1989) through the transcriptions of Piatak and Avrashov (1991), Richter's six-volume series (1999-2008), Belov's libretti (2004), and the contributions of Olin (2012), McMaster (in Sheil, 2012), and Thomas (in Karna, 2010), singers have had resources of increasing value and scope. What Grayson provides is a consolidation: a diction guide grounded in orthodox IPA, informed by Russian phonology, and rigorous enough that the motivated reader can produce original transcriptions with a workable level of independence. In Sarah Dailey's useful taxonomy, the earlier resources serve primarily as "fast-track guides" offering ready-made transcriptions, while Grayson proposes an "independent study guide" that teaches the underlying system.</p>
 
 						<p>Three boundaries protect our focus. This is not a Russian language course: we teach pronunciation, not grammar, except where grammatical awareness directly affects how a word sounds. This is not a substitute for Grayson's dissertation: the full scholarly apparatus lives in the source, and we honour it by building on it rather than replicating it. And this is not a guide to using Ilya; the GUIDE tab teaches the tool. LEARN teaches the diction.</p>
 
-						<h2 id="learn-arc">The Learning Arc</h2>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="learn-arc" hidden={screenHidden('learn-arc')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						<div class="chapter-band band-learn">
+							<h2 id="learn-arc">The Learning Arc</h2>
+						</div>
 
 						<p>The module is organised into seven units that follow a single governing principle: meet the sounds first, then learn what happens to them.</p>
 
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						</section>
 
-						<div class="chapter-band band-learn">
-							<div class="band-kicker">Section 1</div>
+						<section class="screen screen-unit" data-screen="learn-unit-1" hidden={screenHidden('learn-unit-1')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						<div class="chapter-band band-learn band-step-1">
+							<div class="band-kicker">SECTION 1</div>
 							<h3 id="learn-unit-1">The Letters</h3>
 							<div class="band-deck">Thirty-three letters. By the end of this section you will have met every one.</div>
 						</div>
@@ -2724,8 +2853,13 @@
 
 						<p><em>Sources:</em> Craig M. Grayson, "Russian Lyric Diction" (D.M.A. dissertation, University of Washington, 2012), Ch. 2, Appendices B and D. Ken Griffiths, Russian Alphabet Song, arr. Dann Mitton (2017). Irena Yanushevskaya and Daniel Bunčić, "Russian," <em>Journal of the International Phonetic Association</em> 45/2 (2015).</p>
 
-						<div class="chapter-band band-learn">
-							<div class="band-kicker">Section 2</div>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						</section>
+
+						<section class="screen screen-unit" data-screen="learn-unit-2" hidden={screenHidden('learn-unit-2')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						<div class="chapter-band band-learn band-step-2">
+							<div class="band-kicker">SECTION 2</div>
 							<h3 id="learn-unit-2">Stress</h3>
 							<div class="band-deck">Every sound in this module depends on where the stress falls.</div>
 						</div>
@@ -2809,9 +2943,13 @@
 
 						<p><em>Grayson source: Ch. 7 (Syllabic Stress, pp. 263–273), Ch. 2 (pp. 65–66), Ch. 8 §1 (pp. 274–278). Baytukalov cited in Grayson p. 273.</em></p>
 
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						</section>
 
-						<div class="chapter-band band-learn">
-							<div class="band-kicker">Section 3</div>
+						<section class="screen screen-unit" data-screen="learn-unit-3" hidden={screenHidden('learn-unit-3')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						<div class="chapter-band band-learn band-step-3">
+							<div class="band-kicker">SECTION 3</div>
 							<h3 id="learn-unit-3">Stressed Vowels</h3>
 							<div class="band-deck" id="learn-u3-inventory">Stressed vowels are the targets.</div>
 						</div>
@@ -2937,8 +3075,13 @@
 
 						<p>Transcribe <strong>шесть</strong> and <strong>шест</strong>. Both begin with ⟨ш⟩ + ⟨е⟩, but шесть has a soft cluster following (⟨сть⟩ → /sʲtʲ/) and produces [e]. шест has a hard cluster (⟨ст⟩ → /st/) and stays at /ɛ/. The always-hard road to [e] at work — same letter, different neighbour, different colour.</p>
 
-						<div class="chapter-band band-learn">
-							<div class="band-kicker">Section 4</div>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						</section>
+
+						<section class="screen screen-unit" data-screen="learn-unit-4" hidden={screenHidden('learn-unit-4')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						<div class="chapter-band band-learn band-step-4">
+							<div class="band-kicker">SECTION 4</div>
 							<h3 id="learn-unit-4">Vowel Reduction</h3>
 							<div class="band-deck">When a vowel loses stress, it changes.</div>
 						</div>
@@ -3039,8 +3182,13 @@
 
 						<p><em>Grayson source: Ch. 3 §§3, 5, 7–8 (pp. 97–129), Ch. 7 §1 (pp. 263–267). Reconstitution chart: p. 128, note p. 129. Aural differentiation of case forms: p. 266, fn. 306. Stress-timing framework: Mitton (dissertation, §4.5). Kochetov correction: personal communication, DMA recital adjudication, University of Toronto.</em></p>
 
-						<div class="chapter-band band-learn">
-							<div class="band-kicker">Section 5</div>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						</section>
+
+						<section class="screen screen-unit" data-screen="learn-unit-5" hidden={screenHidden('learn-unit-5')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						<div class="chapter-band band-learn band-step-5">
+							<div class="band-kicker">SECTION 5</div>
 							<h3 id="learn-unit-5">The Consonants</h3>
 							<div class="band-deck">Most of these you already know. Five need your attention.</div>
 						</div>
@@ -3238,8 +3386,13 @@
 
 						<p><em>Grayson source: Ch. 4 (all sections), Ch. 5 §1</em></p>
 
-						<div class="chapter-band band-learn">
-							<div class="band-kicker">Section 6</div>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						</section>
+
+						<section class="screen screen-unit" data-screen="learn-unit-6" hidden={screenHidden('learn-unit-6')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						<div class="chapter-band band-learn band-step-6">
+							<div class="band-kicker">SECTION 6</div>
 							<h3 id="learn-unit-6">Palatalization</h3>
 							<div class="band-deck">Two gestures at once: the consonant, and the tongue arching toward the palate.</div>
 						</div>
@@ -3792,8 +3945,13 @@
 						consonant’s articulatory reality.</p>
 						<p><strong>When the poem rhymes.</strong> By default, <em>Ilya</em> reads the unstressed ending ⟨-кий⟩ (likewise ⟨-гий⟩ and ⟨-хий⟩) as [kɨj]: the stage reading, with a hard velar. Older Russian verse often rhymes this ending with an unstressed ⟨-ой⟩, and Grayson gives the rhyme precedence: where the poem pairs the two, sing ⟨-ий⟩ as [ʌj], the reduced vowel of Section 4 (Grayson 2012, p. 302). In Bunin’s «Ночь печальна, как мечты мои…», широкой ends the second line and одинокий the third, so <em>Ilya</em> reads одинокий with [kʌj] to match. <em>Ilya</em> looks for such a pair at the ends of lines in the same stanza, up to three lines apart. The word’s card then names the rhyming word, and ticking Stage reading brings the ending back to [kɨj].</p>
 
-						<div class="chapter-band band-learn">
-							<div class="band-kicker">Section 7</div>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						</section>
+
+						<section class="screen screen-unit" data-screen="learn-unit-7" hidden={screenHidden('learn-unit-7')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						<div class="chapter-band band-learn band-step-7">
+							<div class="band-kicker">SECTION 7</div>
 							<h3 id="learn-unit-7">Assimilation and Boundaries</h3>
 							<div class="band-deck">Palatalization is a question the tongue answers. Voicing is a question the larynx answers.</div>
 						</div>
@@ -4032,8 +4190,13 @@
 
 						<p><em>Grayson source: Ch. 5 §§2–5 (pp. 150–262), Ch. 7 §2 (pp. 247–258). Appendix F (pp. 312–313).</em></p>
 
-						<div class="chapter-band band-learn">
-							<div class="band-kicker">Section 8</div>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						</section>
+
+						<section class="screen screen-unit" data-screen="learn-coda" hidden={screenHidden('learn-coda')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						<div class="chapter-band band-learn band-step-8">
+							<div class="band-kicker">SECTION 8</div>
 							<h2 id="learn-coda">What These Rules Do Not Teach</h2>
 							<div class="band-deck">Some pronunciations cannot be derived. They must simply be known.</div>
 						</div>
@@ -4052,17 +4215,36 @@
 
 						<p>What Ilya can never do is replace the knowledge that lives in the body, the tradition, and the studio. Ilya prepares the singer for these conversations, but it cannot replace them. We are persuaded that this kind of tutoring will always require human expertise, and we consider that a feature of the art form, not a limitation.</p>
 
-						<h2 id="learn-try">Try This</h2>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="learn-try" hidden={screenHidden('learn-try')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						<div class="chapter-band band-learn">
+							<h2 id="learn-try">Try This</h2>
+						</div>
 
 						<p>Throughout LEARN, you will find prompts inviting you to paste a curated word or phrase into the INPUT field. LEARN names the principle; Ilya demonstrates it live. The tool becomes the laboratory for the module. When we discuss stress and homographs, for example, you might transcribe <em>мука</em> with stress on the first syllable, then the second, and watch the entire transcription change beneath your hands. When we address vowel reduction, <em>хорошо</em> offers three identically spelled ⟨о⟩ vowels pronounced three different ways.</p>
 
-						<h2 id="learn-notation">A Note on Notation</h2>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="learn-notation" hidden={screenHidden('learn-notation')}>
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						<div class="chapter-band band-learn">
+							<h2 id="learn-notation">A Note on Notation</h2>
+						</div>
 
 						<p>Phonetic notation is paradigmatic, not absolute. A comparison of ten Russian lyric diction print resources reveals ten different approaches to the notation of palatalization alone, and vowel inventories ranging from seven to ten symbols. Grayson's IPA choices are one well-reasoned set among several. Where authorities differ (on the transcription of ⟨щ⟩, on the representation of palatalized nasals, on reduced vowel symbols), the differences reflect considered positions, not errors. Ilya's notation toggles, in CONTROLS, make these choices visible and reversible: you can read about them here, then see them in action there. This is not tribalism; it is understanding the principles beneath the symbols, so that you can make informed decisions in your own practice.</p>
 
+						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
+						</section>
+
+						<div class="learn-colophon">
 						<hr />
 
 						<p><em>LEARN is a pedagogical resequencing of Craig Grayson's doctoral work, prepared with his consent. The content is authored by Dann Mitton and draws on his Doctor of Musical Arts dissertation (University of Toronto) and twenty-five years of performance and teaching in operatic bass repertoire.</em></p>
+						</div>
 
 						{/if}
 

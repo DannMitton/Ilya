@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
-	import { GUIDE_OUTLINE, GUIDE_COLLAPSIBLE, guideLabel, guideParents, type GuideNode } from '$lib/guide-outline';
+	import { GUIDE_TOC, GUIDE_COLLAPSIBLE, guideLabel, guideParents, type GuideNode } from '$lib/guide-outline';
 	import { tick, untrack } from 'svelte';
 	import { SectionSet, BAND_IDS } from './sections.svelte';
 	import { revealScrollTop, revealYieldsRestore } from './reveal-scroll';
@@ -754,7 +754,7 @@
 							</li>
 						{/snippet}
 						<ul class="toc-list">
-							{#each GUIDE_OUTLINE as node (node.id)}
+							{#each GUIDE_TOC as node (node.id)}
 								{@render guideItem(node, 0)}
 							{/each}
 						</ul>

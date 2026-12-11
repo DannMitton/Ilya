@@ -7,7 +7,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { t } from '$lib/i18n';
-import { GUIDE_OUTLINE, guideParents } from '$lib/guide-outline';
+import { GUIDE_OUTLINE, GUIDE_TOC, guideParents } from '$lib/guide-outline';
 
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), 'utf8');
 const guide = read('./Reading/GuideContent.svelte');
@@ -29,7 +29,9 @@ describe('the two version entries', () => {
 			for (const lang of ['en', 'fr'] as const) {
 				expect(halves[lang].split(`<h4 id="${e.id}">`).length - 1, lang).toBe(1);
 			}
-			expect(drawer).toContain('{#each GUIDE_OUTLINE as node (node.id)}');
+			// Lane 136: the Drawer draws GUIDE_TOC, the outline less the opening (which QuickStarts reaches).
+			expect(drawer).toContain('{#each GUIDE_TOC as node (node.id)}');
+			expect(GUIDE_TOC.map((n) => n.id)).toContain('guide-release');
 			expect(guideParents(e.id)).toEqual(['guide-release']);
 			const release = GUIDE_OUTLINE.find((n) => n.id === 'guide-release');
 			expect(release?.children?.find((c) => c.id === e.id)?.key).toBe(e.key);

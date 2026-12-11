@@ -6,6 +6,9 @@
 	import GuideSchematic from './GuideSchematic.svelte';
 	import { reportHref } from '$lib/report';
 	import { scrollToAnchor } from '$lib/scroll-to-anchor';
+	import { screenHidden, onReadingPopstate } from '$lib/reading-screens.svelte';
+	import { currentGuideAnchor } from '$lib/guide-anchors';
+	import GuideScreenLinks from './GuideScreenLinks.svelte';
 
 	interface Props {
 		language: Language;
@@ -14,7 +17,11 @@
 
 	let { language, onready }: Props = $props();
 
-	onMount(() => onready?.());
+	/* Lane 136: one screen at a time; the browser's Back and Forward move between screens. */
+	onMount(() => {
+		onready?.();
+		return onReadingPopstate('guide', (id) => scrollToAnchor(currentGuideAnchor(id)));
+	});
 
 	/* Lane 132: the privacy statement's two Report links open the pre-filled email of `lib/report.ts`. */
 	const privacyReport = $derived(reportHref({ kind: 'general', place: language === 'fr' ? 'Votre vie privée' : 'Your privacy' }, language));
@@ -34,142 +41,190 @@
 <svelte:document onclick={followGuideLink} />
 
 						{#if language === 'fr'}
-						<h1>Guide</h1>
+						<h1 class="visually-hidden">Guide</h1>
 
-						<div class="chapter-band band-guide">
-							<h2 id="guide-start">Commencer ici</h2>
-							<div class="band-deck"><em>Ilya</em> transcrit le russe chanté, le place sous les notes de votre partition et montre comment un chant se situe dans une voix. Cinq étapes vous mènent d’une page blanche à un chant prêt à étudier.</div>
+						<section class="screen screen-home" data-screen="guide-start" hidden={screenHidden('guide-start')}>
+						<div class="find-slot"></div>
+						<div class="chapter-band band-guide band-jewel" tabindex="-1">
+							<h2 id="guide-start" class="visually-hidden">Commencer ici</h2>
+							<div class="band-deck"><em>Ilya</em> transcrit le russe chanté, le place sous les notes de votre partition et montre comment un chant se situe dans une voix.</div>
 						</div>
 
-						<ol class="qs-steps">
-							<li><strong><a href="#guide-do-switch-language">Choisissez votre langue</a></strong> en haut de l’écran, pour qu’<em>Ilya</em> s’affiche entièrement en anglais ou en français.</li>
-							<li><strong><a href="#guide-qs-transcribe">Placez un chant</a></strong> dans ENTRÉE : tapez ou collez un poème, glissez-déposez ou ajoutez une partition, une numérisation ou une photographie.</li>
-							<li><strong><a href="#guide-qs-transcribe">Ouvrez TEXTE</a></strong> pour lire la transcription du chant.</li>
-							<li><strong><a href="#guide-qs-profile">Ouvrez VOIX</a></strong> pour présenter votre voix à <em>Ilya</em>. Indiquez votre type de voix générique, et <em>Ilya</em> utilise les valeurs typiques de ce type. Fournissez vos échantillons de voyelles en friture vocale, et <em>Ilya</em> personnalise ce qu’il vous montre.</li>
-							<li><strong><a href="#guide-qs-melody">Ouvrez CHANT et APERÇUS</a></strong> pour repérer où le chant rencontre votre voix.</li>
+						<h2 id="guide-quickstarts" class="home-label" data-screen-top>DÉMARRAGES RAPIDES</h2>
+						<ol class="home-rows">
+							<li><a class="home-row" href="#guide-qs-transcribe"><span class="row-num">1<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Transcrire un texte russe</span> <span class="row-scene">Vous avez un poème russe et vous voulez sa transcription prête pour la prochaine leçon.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-profile"><span class="row-num">2<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Construire votre profil de résonances</span> <span class="row-scene">Vous voulez voir comment votre propre voix façonne chaque voyelle.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-reading"><span class="row-num">3<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Corriger la lecture</span> <span class="row-scene">Vous avez photographié ou numérisé une partition imprimée, et vous voulez que la lecture d’<em>Ilya</em> soit fidèle à l’original, mesure par mesure.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-melody"><span class="row-num">4<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Lire CHANT</span> <span class="row-scene">Vous avez la partition d’un chant russe et vous voulez repérer où le timbre de chaque voyelle change pour une voix donnée.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-insights"><span class="row-num">5<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Lire APERÇUS</span> <span class="row-scene">Vous choisissez des chants russes pour une voix, peut-être la vôtre, et vous voulez des constats à peser, chant par chant.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
 						</ol>
 
-						<p>Chaque démarrage rapide vous accompagne dans une tâche, du début à la fin. Les constats d’<em>Ilya</em> gagnent à être lus avec l’oreille d’une professeure ou d’un professeur, que vous soyez cette personne ou que vous les lui montriez.</p>
+						<h2 class="home-label home-howdo">COMMENT…</h2>
+						<GuideScreenLinks parent="guide-howdo" {language} variant="rows" />
+						</section>
 
-						<h3 id="guide-start-map">Où trouver quoi</h3>
-						<!-- [PICTURE: one labelled screen]; [CHECK AT FREEZE: every name] -->
-
-						<dl class="guide-map">
-							<dt><span class="map-num" aria-hidden="true">1</span>LES COMMANDES</dt>
-							<dd>Le volet qui s’ouvre à côté de la page, ou depuis le bas de l’écran d’un téléphone.</dd>
-							<dt><span class="map-num" aria-hidden="true">2</span>RÉPERTOIRE</dt>
-							<dd>Vos chants, avec leur exportation et leur importation.</dd>
-							<dt><span class="map-num" aria-hidden="true">3</span>PIÈCE</dt>
-							<dd>Le titre du chant, sa compositrice ou son compositeur, et sa poétesse ou son poète.</dd>
-							<dt><span class="map-num" aria-hidden="true">4</span>ENTRÉE</dt>
-							<dd>Le poème, les paroles et la partition.</dd>
-							<dt><span class="map-num" aria-hidden="true">5</span>ANALYSE</dt>
-							<dd>La façon d’écrire l’API, et la fiche du mot que vous sélectionnez.</dd>
-							<dt><span class="map-num" aria-hidden="true">6</span>VOIX</dt>
-							<dd>La voix pour laquelle <em>Ilya</em> lit : son type et ses voyelles enregistrées.</dd>
-							<dt><span class="map-num" aria-hidden="true">7</span>TEXTE</dt>
-							<dd>La transcription : API, russe et glose, mot par mot.</dd>
-							<dt><span class="map-num" aria-hidden="true">8</span>CHANT</dt>
-							<dd>La partition, annotée du timbre de chaque voyelle.</dd>
-							<dt><span class="map-num" aria-hidden="true">9</span>APERÇUS</dt>
-							<dd>Des constats sur la façon dont le chant se situe dans la voix.</dd>
-							<dt><span class="map-num" aria-hidden="true">10</span>LOUPE</dt>
-							<dd>Une mesure vue de près, où vous corrigez les notes et placez les syllabes.</dd>
-							<dt><span class="map-num" aria-hidden="true">11</span>LEÇONS</dt>
-							<dd>Un cours de diction lyrique russe.</dd>
-						</dl>
-
-						<div class="chapter-band band-guide">
-							<h2 id="guide-quickstarts">Démarrages rapides</h2>
+						<section class="screen screen-qs" data-screen="guide-qs-transcribe" hidden={screenHidden('guide-qs-transcribe')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">DÉMARRAGE RAPIDE · 7 ÉTAPES</p>
+							<h3 id="guide-qs-transcribe">Transcrire un texte russe</h3>
+							<p class="qs-scene"><em>Vous avez un poème russe et vous voulez sa transcription prête pour la prochaine leçon.</em></p>
 						</div>
 
-						<h3 id="guide-qs-transcribe">Transcrire un texte russe</h3>
-
-						<p class="qs-scene"><em>Vous avez un poème russe et vous voulez sa transcription prête pour la prochaine leçon.</em></p>
-
 						<ol class="qs-steps">
-							<li><strong>Ouvrez <em>Ilya</em></strong>, puis choisissez Commencer. Si <em>Ilya</em> propose de s’installer sur votre téléphone, les deux choix conviennent.</li>
-							<li><strong>Ouvrez ENTRÉE</strong> depuis le lien de la page vide de TEXTE. LES COMMANDES montent du bas de l’écran, avec ENTRÉE déjà ouverte.</li>
-							<li><strong>Collez le poème</strong> dans POÈME. <em>Ilya</em> en compte les lignes, pour que vous puissiez confirmer ce qu’il a reçu.</li>
-							<li><strong>Fermez LES COMMANDES</strong> pour revenir à la page. TEXTE présente chaque mot en colonne : l’API en haut, le russe au milieu et une courte glose en bas. Certains mots sont marqués « à vérifier » : le dictionnaire d’<em>Ilya</em> ne donne pas leur accent tonique. ANALYSE les compte pour vous.</li>
-							<li><strong>Sélectionnez un mot marqué</strong>, puis choisissez sa syllabe accentuée. Optez pour Mon choix si l’accent relève de votre propre jugement, ou pour Dictionnaire si vous l’avez trouvé dans un dictionnaire. Toutes les autres voyelles du mot s’ajustent alors à l’accent, car celui-ci détermine la sonorité du mot entier.</li>
-							<li><strong>Traitez chaque mot marqué</strong> de la même façon. Le compte descend à zéro, et la légende de la page nomme chaque marque que vous avez posée, afin que la personne qui vous enseigne ou vous accompagne voie quels choix sont les vôtres.</li>
-							<li><strong>Imprimez la transcription.</strong> Choisissez Imprimer, et <em>Ilya</em> ouvre la fenêtre d’impression de votre appareil. Enregistrez un PDF ou imprimez sur papier.</li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Ouvrez <em>Ilya</em></strong>, puis choisissez Commencer. Si <em>Ilya</em> propose de s’installer sur votre téléphone, les deux choix conviennent.</li>
+							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Ouvrez ENTRÉE</strong> depuis le lien de la page vide de TEXTE. LES COMMANDES montent du bas de l’écran, avec ENTRÉE déjà ouverte.</li>
+							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Collez le poème</strong> dans POÈME. <em>Ilya</em> en compte les lignes, pour que vous puissiez confirmer ce qu’il a reçu.</li>
+							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Fermez LES COMMANDES</strong> pour revenir à la page. TEXTE présente chaque mot en colonne : l’API en haut, le russe au milieu et une courte glose en bas. Certains mots sont marqués « à vérifier » : le dictionnaire d’<em>Ilya</em> ne donne pas leur accent tonique. ANALYSE les compte pour vous.</li>
+							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Sélectionnez un mot marqué</strong>, puis choisissez sa syllabe accentuée. Optez pour Mon choix si l’accent relève de votre propre jugement, ou pour Dictionnaire si vous l’avez trouvé dans un dictionnaire. Toutes les autres voyelles du mot s’ajustent alors à l’accent, car celui-ci détermine la sonorité du mot entier.</li>
+							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Traitez chaque mot marqué</strong> de la même façon. Le compte descend à zéro, et la légende de la page nomme chaque marque que vous avez posée, afin que la personne qui vous enseigne ou vous accompagne voie quels choix sont les vôtres.</li>
+							<li><span class="step-num">7<span class="num-sep">{'. '}</span></span><strong>Imprimez la transcription.</strong> Choisissez Imprimer, et <em>Ilya</em> ouvre la fenêtre d’impression de votre appareil. Enregistrez un PDF ou imprimez sur papier.</li>
 						</ol>
 
 						<p class="qs-leave"><strong>Vous repartez avec</strong> une transcription imprimée et la raison de chaque accent.</p>
 						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-word-stack">Lire un mot en colonne</a>, <a href="#guide-do-why-syllable">Comprendre pourquoi une syllabe sonne ainsi</a>, <a href="#guide-do-edit-a-gloss">Modifier une glose</a>.</p>
 
-						<h3 id="guide-qs-profile">Construire votre profil de résonances</h3>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
+						</section>
 
-						<p class="qs-scene"><em>Vous voulez voir comment votre propre voix façonne chaque voyelle.</em></p>
+						<section class="screen screen-qs" data-screen="guide-qs-profile" hidden={screenHidden('guide-qs-profile')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">DÉMARRAGE RAPIDE · 6 ÉTAPES</p>
+							<h3 id="guide-qs-profile">Construire votre profil de résonances</h3>
+							<p class="qs-scene"><em>Vous voulez voir comment votre propre voix façonne chaque voyelle.</em></p>
+						</div>
 
 						<ol class="qs-steps">
-							<li><strong>Nommez votre profil</strong> dans VOIX. Le profil conserve tout ce qu’<em>Ilya</em> apprend sur cette voix.</li>
-							<li><strong>Choisissez votre type de voix</strong> dans Capter vos voyelles. <em>Ilya</em> établit une valeur par défaut pour chaque voyelle selon votre type de voix : six de ces valeurs sont tirées des publications, quatre sont des estimations propres d’<em>Ilya</em>. Ces valeurs se personnalisent à mesure qu’<em>Ilya</em> apprend à connaître votre voix. Lorsque les publications scientifiques sur la voix ne donnent aucune valeur pour votre type, <em>Ilya</em> le signale au moment de votre choix et nomme le type de voix le plus proche, qui lui sert de point de départ.</li>
-							<li><strong>Lancez la captation</strong> avec Commencer. À l’écran Préparation, choisissez de nouveau Commencer et autorisez l’accès au microphone. <em>Ilya</em> écoute la pièce un instant pendant que vous restez en silence, vous laisse le temps d’une respiration, puis vous demande trois secondes de friture vocale pour s’assurer qu’il vous entend.</li>
-							<li><strong>Produisez chaque voyelle</strong>, une à la fois, avec son bouton Commencer. Après une respiration, chantez la voyelle comme d’habitude, sur une note confortable, grave ou médiane. Puis arrêtez, gardez la forme de la voyelle en silence et recommencez en friture vocale. <em>Ilya</em> ne mesure que la friture, dont le grésillement dense et grave révèle vos résonances plus clairement qu’un son chanté. Ouvrez « Qu’est-ce que la friture vocale? » si vous découvrez ce son. <em>Ilya</em> conserve les mesures et efface l’enregistrement.</li>
-							<li><strong>Ouvrez Votre espace vocalique.</strong> La région de chaque voyelle apparaît sous la forme d’un ovale coloré, un repère visuel et non une mesure. Un point plein est une voyelle que vous avez captée. Un point évidé est une voyelle que vous n’avez pas captée : la valeur par défaut d’<em>Ilya</em> pour votre type de voix. Le tableau sous le graphique donne les deux résonances de chaque point en hertz (Hz) et le nom de la note la plus proche.</li>
-							<li><strong>Captez n’importe quelle voyelle</strong>, et captez-la de nouveau quand vous le souhaitez. Une nouvelle prise peut remplir un point évidé. Une reprise remplace votre lecture précédente, mais seulement si la nouvelle est aussi nette.</li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Nommez votre profil</strong> dans VOIX. Le profil conserve tout ce qu’<em>Ilya</em> apprend sur cette voix.</li>
+							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Choisissez votre type de voix</strong> dans Capter vos voyelles. <em>Ilya</em> établit une valeur par défaut pour chaque voyelle selon votre type de voix : six de ces valeurs sont tirées des publications, quatre sont des estimations propres d’<em>Ilya</em>. Ces valeurs se personnalisent à mesure qu’<em>Ilya</em> apprend à connaître votre voix. Lorsque les publications scientifiques sur la voix ne donnent aucune valeur pour votre type, <em>Ilya</em> le signale au moment de votre choix et nomme le type de voix le plus proche, qui lui sert de point de départ.</li>
+							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Lancez la captation</strong> avec Commencer. À l’écran Préparation, choisissez de nouveau Commencer et autorisez l’accès au microphone. <em>Ilya</em> écoute la pièce un instant pendant que vous restez en silence, vous laisse le temps d’une respiration, puis vous demande trois secondes de friture vocale pour s’assurer qu’il vous entend.</li>
+							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Produisez chaque voyelle</strong>, une à la fois, avec son bouton Commencer. Après une respiration, chantez la voyelle comme d’habitude, sur une note confortable, grave ou médiane. Puis arrêtez, gardez la forme de la voyelle en silence et recommencez en friture vocale. <em>Ilya</em> ne mesure que la friture, dont le grésillement dense et grave révèle vos résonances plus clairement qu’un son chanté. Ouvrez « Qu’est-ce que la friture vocale? » si vous découvrez ce son. <em>Ilya</em> conserve les mesures et efface l’enregistrement.</li>
+							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Ouvrez Votre espace vocalique.</strong> La région de chaque voyelle apparaît sous la forme d’un ovale coloré, un repère visuel et non une mesure. Un point plein est une voyelle que vous avez captée. Un point évidé est une voyelle que vous n’avez pas captée : la valeur par défaut d’<em>Ilya</em> pour votre type de voix. Le tableau sous le graphique donne les deux résonances de chaque point en hertz (Hz) et le nom de la note la plus proche.</li>
+							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Captez n’importe quelle voyelle</strong>, et captez-la de nouveau quand vous le souhaitez. Une nouvelle prise peut remplir un point évidé. Une reprise remplace votre lecture précédente, mais seulement si la nouvelle est aussi nette.</li>
 						</ol>
 
 						<p class="qs-leave"><strong>Vous repartez avec</strong> un profil de résonances, mesuré à partir de votre propre voix, sur lequel s’appuient CHANT et APERÇUS.</p>
 						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-range">Décrire votre ambitus, votre zone de travail confortable et vos <em>passaggi</em></a>; <a href="#guide-why-fry">Pourquoi <em>Ilya</em> écoute votre friture vocale</a>; <a href="#guide-why-profile">Ce qu’il faut à <em>Ilya</em> pour compléter un profil</a>.</p>
 
-						<h3 id="guide-qs-reading">Corriger la lecture</h3>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
+						</section>
 
-						<p class="qs-scene"><em>Vous avez photographié ou numérisé une partition imprimée, et vous voulez que la lecture d’<em>Ilya</em> soit fidèle à l’original, mesure par mesure.</em></p>
+						<section class="screen screen-qs" data-screen="guide-qs-reading" hidden={screenHidden('guide-qs-reading')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">DÉMARRAGE RAPIDE · 6 ÉTAPES</p>
+							<h3 id="guide-qs-reading">Corriger la lecture</h3>
+							<p class="qs-scene"><em>Vous avez photographié ou numérisé une partition imprimée, et vous voulez que la lecture d’<em>Ilya</em> soit fidèle à l’original, mesure par mesure.</em></p>
+						</div>
 
 						<p>Suivez ces étapes avant de lire CHANT ou APERÇUS.</p>
 
 						<ol class="qs-steps">
-							<li><strong>Ajoutez l’image</strong> dans ENTRÉE. Un bandeau vous indique qu’<em>Ilya</em> a tiré cette partition d’une image, pour que vous pensiez à vérifier sa lecture sur votre original.</li>
-							<li><strong>Sélectionnez une note</strong> dans CHANT pour ouvrir la LOUPE sur sa mesure. La mesure imprimée de votre partition s’affiche à côté de la lecture d’<em>Ilya</em>, pour que vous puissiez comparer les deux d’un coup d’œil. Lorsqu’<em>Ilya</em> n’a pas pu lire les paroles de certaines mesures, un autre bandeau nomme ces mesures : choisissez-en une pour ouvrir la LOUPE à cet endroit.</li>
-							<li><strong>Parcourez les mesures</strong> avec Mesure précédente et Mesure suivante. Lorsque les temps d’une mesure ne correspondent pas au chiffrage de mesure, l’étiquette de la LOUPE l’indique, par exemple « mes. 12 · 3 sur 4, incomplète », pour que vous repériez vite une note mal lue.</li>
-							<li><strong>Corrigez la note</strong> dans CORRECTIONS : changez sa durée, sa hauteur ou son altération, ajoutez une petite note, ou changez l’armure à partir de cette mesure, pour que la lecture d’<em>Ilya</em> soit fidèle à l’original.</li>
-							<li><strong>Placez une syllabe</strong> dans SYLLABES : sélectionnez sa note, puis touchez la syllabe, et elle se pose sur cette note, pour que les paroles tombent sous les notes comme dans l’original. Ajoutez une frontière après un mot là où l’original en montre une.</li>
-							<li><strong>Revenez à CHANT</strong>, puis à APERÇUS, une fois que chaque mesure correspond à l’original, pour que tout ce qu’<em>Ilya</em> vous montre repose sur votre partition corrigée.</li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Ajoutez l’image</strong> dans ENTRÉE. Un bandeau vous indique qu’<em>Ilya</em> a tiré cette partition d’une image, pour que vous pensiez à vérifier sa lecture sur votre original.</li>
+							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Sélectionnez une note</strong> dans CHANT pour ouvrir la LOUPE sur sa mesure. La mesure imprimée de votre partition s’affiche à côté de la lecture d’<em>Ilya</em>, pour que vous puissiez comparer les deux d’un coup d’œil. Lorsqu’<em>Ilya</em> n’a pas pu lire les paroles de certaines mesures, un autre bandeau nomme ces mesures : choisissez-en une pour ouvrir la LOUPE à cet endroit.</li>
+							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Parcourez les mesures</strong> avec Mesure précédente et Mesure suivante. Lorsque les temps d’une mesure ne correspondent pas au chiffrage de mesure, l’étiquette de la LOUPE l’indique, par exemple « mes. 12 · 3 sur 4, incomplète », pour que vous repériez vite une note mal lue.</li>
+							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Corrigez la note</strong> dans CORRECTIONS : changez sa durée, sa hauteur ou son altération, ajoutez une petite note, ou changez l’armure à partir de cette mesure, pour que la lecture d’<em>Ilya</em> soit fidèle à l’original.</li>
+							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Placez une syllabe</strong> dans SYLLABES : sélectionnez sa note, puis touchez la syllabe, et elle se pose sur cette note, pour que les paroles tombent sous les notes comme dans l’original. Ajoutez une frontière après un mot là où l’original en montre une.</li>
+							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Revenez à CHANT</strong>, puis à APERÇUS, une fois que chaque mesure correspond à l’original, pour que tout ce qu’<em>Ilya</em> vous montre repose sur votre partition corrigée.</li>
 						</ol>
 
 						<p class="qs-leave"><strong>Vous repartez avec</strong> une partition fidèle à l’original, prête pour toutes les étapes suivantes.</p>
 						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-fix-scan">Corriger une partition numérisée</a>; <a href="#guide-do-break">Placer une frontière après un mot</a>.</p>
 
-						<h3 id="guide-qs-melody">Lire CHANT</h3>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
+						</section>
 
-						<p class="qs-scene"><em>Vous avez la partition d’un chant russe et vous voulez repérer où le timbre de chaque voyelle change pour une voix donnée.</em></p>
+						<section class="screen screen-qs" data-screen="guide-qs-melody" hidden={screenHidden('guide-qs-melody')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">DÉMARRAGE RAPIDE · 5 ÉTAPES</p>
+							<h3 id="guide-qs-melody">Lire CHANT</h3>
+							<p class="qs-scene"><em>Vous avez la partition d’un chant russe et vous voulez repérer où le timbre de chaque voyelle change pour une voix donnée.</em></p>
+						</div>
 
 						<ol class="qs-steps">
-							<li><strong>Préparez la voix</strong> dans VOIX : créez le profil de la personne pour qui vous lisez et choisissez un type de voix (voir Construire votre profil de résonances).</li>
-							<li><strong>Déposez la partition</strong> dans ENTRÉE : un fichier Finale, un fichier MusicXML, un PDF, une numérisation ou une photographie.</li>
-							<li><strong>Ouvrez CHANT</strong> pour voir le chant avec le russe et son API sous les notes. La hampe de chaque note montre le timbre de sa voyelle à cette hauteur : vers le bas pour le timbre ouvert, la couleur plus claire, plus proche de la parole; vers le haut pour le timbre fermé, la couleur plus ronde et plus sombre. Un contour rouge entoure une note dont la hauteur se situe à moins d’un demi-ton de la première résonance de sa voyelle (fR1). Une tête lavande, expliquée dans la légende, marque la hauteur de changement de timbre de cette voix pour cette voyelle. Un contour en pointillé ou une tête évidée repose sur une valeur par défaut : confirmez cette marque avec la voix de la personne.</li>
-							<li><strong>Sélectionnez une note</strong> pour voir sa mesure de près dans la LOUPE, avec ses syllabes et son API.</li>
-							<li><strong>Touchez une autre tonalité</strong> sur la règle, et les portées se redessinent aussitôt. ORIG. marque la tonalité imprimée : choisissez ORIG. ou Tonalité imprimée pour y revenir à tout moment. Annuler défait votre dernier changement.</li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Préparez la voix</strong> dans VOIX : créez le profil de la personne pour qui vous lisez et choisissez un type de voix (voir Construire votre profil de résonances).</li>
+							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Déposez la partition</strong> dans ENTRÉE : un fichier Finale, un fichier MusicXML, un PDF, une numérisation ou une photographie.</li>
+							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Ouvrez CHANT</strong> pour voir le chant avec le russe et son API sous les notes. La hampe de chaque note montre le timbre de sa voyelle à cette hauteur : vers le bas pour le timbre ouvert, la couleur plus claire, plus proche de la parole; vers le haut pour le timbre fermé, la couleur plus ronde et plus sombre. Un contour rouge entoure une note dont la hauteur se situe à moins d’un demi-ton de la première résonance de sa voyelle (fR1). Une tête lavande, expliquée dans la légende, marque la hauteur de changement de timbre de cette voix pour cette voyelle. Un contour en pointillé ou une tête évidée repose sur une valeur par défaut : confirmez cette marque avec la voix de la personne.</li>
+							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Sélectionnez une note</strong> pour voir sa mesure de près dans la LOUPE, avec ses syllabes et son API.</li>
+							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Touchez une autre tonalité</strong> sur la règle, et les portées se redessinent aussitôt. ORIG. marque la tonalité imprimée : choisissez ORIG. ou Tonalité imprimée pour y revenir à tout moment. Annuler défait votre dernier changement.</li>
 						</ol>
 
 						<p class="qs-leave"><strong>Vous repartez avec</strong> une partition annotée qui montre où change le timbre de chaque voyelle, dans toutes les tonalités que vous essayez.</p>
 						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-qs-insights">Lire APERÇUS</a>; <a href="#guide-markup-notation">La notation de CHANT</a>; <a href="#guide-do-confirm-poem">Choisir le poème qui correspond à votre chant</a>.</p>
 
-						<h3 id="guide-qs-insights">Lire APERÇUS</h3>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
+						</section>
 
-						<p class="qs-scene"><em>Vous choisissez des chants russes pour une voix, peut-être la vôtre, et vous voulez des constats à peser, chant par chant.</em></p>
+						<section class="screen screen-qs" data-screen="guide-qs-insights" hidden={screenHidden('guide-qs-insights')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">DÉMARRAGE RAPIDE · 6 ÉTAPES</p>
+							<h3 id="guide-qs-insights">Lire APERÇUS</h3>
+							<p class="qs-scene"><em>Vous choisissez des chants russes pour une voix, peut-être la vôtre, et vous voulez des constats à peser, chant par chant.</em></p>
+						</div>
 
 						<ol class="qs-steps">
-							<li><strong>Choisissez le profil</strong> de la personne dans VOIX, puis ajoutez le chant, pour qu’APERÇUS lise ce chant en fonction de cette voix.</li>
-							<li><strong>Ouvrez APERÇUS.</strong> La page nomme la voix pour laquelle elle lit et indique où cette voix repose sur des valeurs par défaut, pour que vous sachiez quels constats confirmer avec la voix de la personne.</li>
-							<li><strong>Faites défiler les constats</strong> dans l’ordre. Chacun renvoie à une mesure précise du chant et dit ce qu’en retiennent les publications scientifiques sur la voix, pour que vous puissiez le confronter à ce que vous entendez dans la voix de la personne.</li>
-							<li><strong>Allez aux notes de fin.</strong> Chaque constat y cite sa source, pour que vous puissiez lire le raisonnement vous-même.</li>
-							<li><strong>Choisissez une tonalité suggérée</strong> lorsqu’APERÇUS en propose une : le bouton Essayer cette tonalité apparaît à côté. Les constats suivent la tonalité, pour que vous voyiez ce qui change. Pour choisir n’importe quelle tonalité, utilisez Essayer une autre tonalité dans PIÈCE, qui ouvre la règle par-dessus CHANT. Lorsque certaines notes sortent de l’ambitus que vous avez indiqué dans VOIX, un trait plein souligne la tonalité qui ramène le plus de notes dans cet ambitus et qui, en cas d’égalité, compte le moins d’endroits où le timbre d’une voyelle change; un trait en pointillé souligne la tonalité qui arrive au deuxième rang.</li>
-							<li><strong>Imprimez les constats.</strong> Choisissez Imprimer, et la page réunit les constats et leurs sources, pour que vous puissiez les apporter à la leçon.</li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choisissez le profil</strong> de la personne dans VOIX, puis ajoutez le chant, pour qu’APERÇUS lise ce chant en fonction de cette voix.</li>
+							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Ouvrez APERÇUS.</strong> La page nomme la voix pour laquelle elle lit et indique où cette voix repose sur des valeurs par défaut, pour que vous sachiez quels constats confirmer avec la voix de la personne.</li>
+							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Faites défiler les constats</strong> dans l’ordre. Chacun renvoie à une mesure précise du chant et dit ce qu’en retiennent les publications scientifiques sur la voix, pour que vous puissiez le confronter à ce que vous entendez dans la voix de la personne.</li>
+							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Allez aux notes de fin.</strong> Chaque constat y cite sa source, pour que vous puissiez lire le raisonnement vous-même.</li>
+							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Choisissez une tonalité suggérée</strong> lorsqu’APERÇUS en propose une : le bouton Essayer cette tonalité apparaît à côté. Les constats suivent la tonalité, pour que vous voyiez ce qui change. Pour choisir n’importe quelle tonalité, utilisez Essayer une autre tonalité dans PIÈCE, qui ouvre la règle par-dessus CHANT. Lorsque certaines notes sortent de l’ambitus que vous avez indiqué dans VOIX, un trait plein souligne la tonalité qui ramène le plus de notes dans cet ambitus et qui, en cas d’égalité, compte le moins d’endroits où le timbre d’une voyelle change; un trait en pointillé souligne la tonalité qui arrive au deuxième rang.</li>
+							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Imprimez les constats.</strong> Choisissez Imprimer, et la page réunit les constats et leurs sources, pour que vous puissiez les apporter à la leçon.</li>
 						</ol>
 
 						<p class="qs-leave"><strong>Vous repartez avec</strong> des constats pour chaque chant, placés aux mesures qu’ils concernent, pour éclairer votre décision.</p>
 						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-citation">Suivre une référence</a>; <a href="#guide-why-teacher"><em>Ilya</em> et l’oreille d’une professeure ou d’un professeur</a>.</p>
 
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
+						</section>
+
+						<section class="screen screen-howdo-index" data-screen="guide-howdo" hidden={screenHidden('guide-howdo')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
 						<div class="chapter-band band-guide">
 							<h2 id="guide-howdo">Comment…</h2>
 						</div>
+						<GuideScreenLinks parent="guide-howdo" {language} variant="rows" />
+						</section>
 
-						<h3 id="guide-do-around">S’y retrouver</h3>
+						<section class="screen screen-howdo" data-screen="guide-do-around" hidden={screenHidden('guide-do-around')}>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">COMMENT…</p>
+							<h3 id="guide-do-around">S’y retrouver</h3>
+						</div>
+						<GuideScreenLinks parent="guide-do-around" {language} variant="index" />
+
+						<div class="guide-entry">
+							<h4 id="guide-start-map" class="run-in">Où trouver quoi.</h4>
+							<!-- [PICTURE: one labelled screen]; [CHECK AT FREEZE: every name] -->
+
+							<dl class="guide-map">
+								<dt><span class="map-num" aria-hidden="true">1</span>LES COMMANDES</dt>
+								<dd>Le volet qui s’ouvre à côté de la page, ou depuis le bas de l’écran d’un téléphone.</dd>
+								<dt><span class="map-num" aria-hidden="true">2</span>RÉPERTOIRE</dt>
+								<dd>Vos chants, avec leur exportation et leur importation.</dd>
+								<dt><span class="map-num" aria-hidden="true">3</span>PIÈCE</dt>
+								<dd>Le titre du chant, sa compositrice ou son compositeur, et sa poétesse ou son poète.</dd>
+								<dt><span class="map-num" aria-hidden="true">4</span>ENTRÉE</dt>
+								<dd>Le poème, les paroles et la partition.</dd>
+								<dt><span class="map-num" aria-hidden="true">5</span>ANALYSE</dt>
+								<dd>La façon d’écrire l’API, et la fiche du mot que vous sélectionnez.</dd>
+								<dt><span class="map-num" aria-hidden="true">6</span>VOIX</dt>
+								<dd>La voix pour laquelle <em>Ilya</em> lit : son type et ses voyelles enregistrées.</dd>
+								<dt><span class="map-num" aria-hidden="true">7</span>TEXTE</dt>
+								<dd>La transcription : API, russe et glose, mot par mot.</dd>
+								<dt><span class="map-num" aria-hidden="true">8</span>CHANT</dt>
+								<dd>La partition, annotée du timbre de chaque voyelle.</dd>
+								<dt><span class="map-num" aria-hidden="true">9</span>APERÇUS</dt>
+								<dd>Des constats sur la façon dont le chant se situe dans la voix.</dd>
+								<dt><span class="map-num" aria-hidden="true">10</span>LOUPE</dt>
+								<dd>Une mesure vue de près, où vous corrigez les notes et placez les syllabes.</dd>
+								<dt><span class="map-num" aria-hidden="true">11</span>LEÇONS</dt>
+								<dd>Un cours de diction lyrique russe.</dd>
+							</dl>
+						</div>
 
 						<div class="guide-entry">
 							<h4 id="guide-do-switch-language" class="run-in">Changer de langue.</h4>
@@ -203,7 +258,17 @@
 							<p>Choisissez Lire, sous la page dans TEXTE, pour ouvrir l’aide à la lecture, afin de lire les mots et leur transcription en API à une taille adaptée à un petit écran. L’aide à la lecture montre la même transcription sans la page autour, et elle ne s’imprime pas. Choisissez La page pour y revenir.</p>
 						</div>
 
-						<h3 id="guide-do-pronounce">Prononcer un texte</h3>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
+						</section>
+
+						<section class="screen screen-howdo" data-screen="guide-do-pronounce" hidden={screenHidden('guide-do-pronounce')}>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">COMMENT…</p>
+							<h3 id="guide-do-pronounce">Prononcer un texte</h3>
+						</div>
+						<GuideScreenLinks parent="guide-do-pronounce" {language} variant="index" />
+
 
 						<div class="guide-entry">
 							<h4 id="guide-do-paste-a-poem" class="run-in">Coller un poème.</h4>
@@ -262,7 +327,17 @@
 							<p>Choisissez Imprimer sous la page, et la fenêtre d’impression de votre appareil s’ouvre, pour que vous puissiez imprimer sur papier ou enregistrer un PDF. Imprimer figure sous la page de TEXTE, de CHANT et d’APERÇUS.</p>
 						</div>
 
-						<h3 id="guide-do-underlay">Placer les paroles sous les notes</h3>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
+						</section>
+
+						<section class="screen screen-howdo" data-screen="guide-do-underlay" hidden={screenHidden('guide-do-underlay')}>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">COMMENT…</p>
+							<h3 id="guide-do-underlay">Placer les paroles sous les notes</h3>
+						</div>
+						<GuideScreenLinks parent="guide-do-underlay" {language} variant="index" />
+
 
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE: MuseScore] -->
@@ -311,7 +386,17 @@
 							<p>Une frontière syntaxique est un endroit où l’on entend une unité du texte se terminer avant que la suivante commence. À une frontière syntaxique, la voix fait une rupture de phonation : une interruption de la phonation continue. Une frontière syntaxique arrête l’assimilation régressive de voisement. Prenez l’exemple de <em>на вас благодать</em> : sans frontière, le <em>с</em> final de <em>вас</em> [s] devient voisé [z] devant le <em>б</em> de <em>благодать</em>, et une frontière après <em>вас</em> le laisse non voisé (Grayson 2012, p. 255). Le # vient de la linguistique. Il marque une frontière que ni la ponctuation, ni une fin de ligne, ni un silence n’indiquent déjà. Vous pouvez en placer une de deux façons. Cliquez sur une note dans CHANT pour ouvrir la LOUPE, ouvrez SYLLABES, puis appuyez sur Frontière après ce mot. Ou tapez # après le mot dans PAROLES. <em>Ilya</em> applique la frontière à la fin du mot, avec tout mot court qui s’y rattache, et la frontière s’écrit alors # sur la ligne API, après la dernière syllabe de ce mot. Pour retirer une frontière, appuyez sur Retirer la frontière dans SYLLABES, ou supprimez le # dans PAROLES.</p>
 						</div>
 
-						<h3 id="guide-do-voice">Connaître votre voix</h3>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
+						</section>
+
+						<section class="screen screen-howdo" data-screen="guide-do-voice" hidden={screenHidden('guide-do-voice')}>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">COMMENT…</p>
+							<h3 id="guide-do-voice">Connaître votre voix</h3>
+						</div>
+						<GuideScreenLinks parent="guide-do-voice" {language} variant="index" />
+
 
 						<div class="guide-entry">
 							<h4 id="guide-do-choose-a-voice-type" class="run-in">Choisir un type de voix.</h4>
@@ -353,7 +438,17 @@
 							<p><em>Ilya</em> écoute pendant que vous produisez vos voyelles en friture vocale et n’en garde que les mesures; il efface le son. Votre microphone s’éteint dès que vous quittez la captation, et votre voix ne quitte jamais cet appareil.</p>
 						</div>
 
-						<h3 id="guide-do-suits">Juger si un chant convient à une voix</h3>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
+						</section>
+
+						<section class="screen screen-howdo" data-screen="guide-do-suits" hidden={screenHidden('guide-do-suits')}>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">COMMENT…</p>
+							<h3 id="guide-do-suits">Juger si un chant convient à une voix</h3>
+						</div>
+						<GuideScreenLinks parent="guide-do-suits" {language} variant="index" />
+
 
 						<div class="guide-entry">
 							<h4 id="guide-do-read-insights" class="run-in">Lire APERÇUS.</h4>
@@ -388,7 +483,17 @@
 							<p>Chaque constat cite sa source sous une forme abrégée : auteur, année et page. Lectures complémentaires, à la fin d’APERÇUS, donne la référence complète de chaque ouvrage, avec les sujets qu’il aborde, pour que vous puissiez remonter à la source vous-même et l’examiner avec votre professeure ou professeur de chant.</p>
 						</div>
 
-						<h3 id="guide-do-help">Comprendre <em>Ilya</em> et trouver de l’aide</h3>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
+						</section>
+
+						<section class="screen screen-howdo" data-screen="guide-do-help" hidden={screenHidden('guide-do-help')}>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">COMMENT…</p>
+							<h3 id="guide-do-help">Comprendre <em>Ilya</em> et trouver de l’aide</h3>
+						</div>
+						<GuideScreenLinks parent="guide-do-help" {language} variant="index" />
+
 
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
@@ -416,6 +521,11 @@
 							<p>Choisissez Signaler au bas de la fiche d’un mot ou après une observation d’APERÇUS, afin de faire vérifier auprès de sa source une lecture ou une observation qui diffère de ce à quoi vous vous attendiez. Votre application de courriel ouvre un nouveau message qui contient déjà les détails : pour un mot, le chant, le mot et la lecture d’<em>Ilya</em>, avec la règle et sa source si une lettre est ouverte; pour une observation, le chant, l’endroit où elle se situe et l’observation elle-même; et, dans les deux cas, la version d’<em>Ilya</em> que vous utilisez. Écrivez ce que vous voyez et ce à quoi vous vous attendiez au-dessus de ces détails, puis appuyez sur Envoyer. <em>Ilya</em> n’envoie rien : le courriel part de votre propre application de courriel, et seulement quand vous appuyez sur Envoyer. Si vous utilisez GitHub, vous pouvez plutôt y signaler le problème en créant une <em>issue</em> sur github.com/DannMitton/Ilya.</p>
 						</div>
 
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="guide-reference" hidden={screenHidden('guide-reference')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
 						<div class="chapter-band band-guide">
 							<h2 id="guide-reference">Référence</h2>
 						</div>
@@ -436,6 +546,11 @@
 
 							<p>Le document papier est une représentation en temps réel de vos préférences de notation actuelles. Ce que vous voyez à l'écran est ce qui s'imprimera.</p>
 
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="guide-how" hidden={screenHidden('guide-how')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
 						<div class="chapter-band band-guide">
 							<h2 id="guide-how">Pourquoi <em>Ilya</em> fonctionne ainsi</h2>
 						</div>
@@ -526,6 +641,11 @@
 							<p>Derwing et Priestly (1980, p. 84) décrivent la palatalisation d’une dentale devant une consonne labiale ou vélaire palatalisée comme facultative dans l’ancienne prononciation moscovite; pour les chanteuses et les chanteurs, Grayson (2012, pp. 210, 310) tranche en faveur de la palatalisation de tout le groupe consonantique, sauf pour les consonnes toujours dures, et <em>Ilya</em> suit Grayson.</p>
 						</div>
 
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="guide-release" hidden={screenHidden('guide-release')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
 						<div class="chapter-band band-guide">
 							<h2 id="guide-release">Version et référence bibliographique</h2>
 						</div>
@@ -538,6 +658,11 @@
 
 						<p>Nommez la version qu’imprime le pied de votre page : MITTON, Dann. {ILYA_VERSION_YEAR}. <em>Ilya</em> {ILYA_VERSION}. https://ilya.dannmitton.com.</p>
 
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="guide-privacy" hidden={screenHidden('guide-privacy')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
 						<div class="chapter-band band-guide">
 							<h2 id="guide-privacy">Votre vie privée</h2>
 						</div>
@@ -550,9 +675,11 @@
 
 						<p>Si quoi que ce soit ici se révèle inexact, veuillez nous le dire avec <a class="guide-report" href={privacyReport}>Signaler</a>.</p>
 
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
+						</section>
 
-						<!-- ═══ COLLABORATEURS ═════════════════════════════════ -->
-
+						<section class="screen screen-chapter" data-screen="guide-contributors" hidden={screenHidden('guide-contributors')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
 						<div class="chapter-band band-guide">
 							<h2 id="guide-contributors">Collaborateurs</h2>
 							<div class="band-deck">Celles et ceux sur qui Ilya repose.</div>
@@ -630,6 +757,11 @@
 
 						<p>Ce que Kimi a apporté à Ilya, c’est la clarté : la capacité à saisir l’ensemble, à nommer le principe, à bâtir des systèmes qui conservent leur forme. L’application porte son empreinte dans sa retenue, sa cohérence, et son respect de l’attention de qui chante.</p>
 
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="guide-licences" hidden={screenHidden('guide-licences')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
 						<div class="chapter-band band-guide">
 							<h2 id="guide-licences">Licences et remerciements</h2>
 							<div class="band-deck">Chaque composante distribuée avec Ilya, reconnue en un seul endroit, afin qu'aucune reconnaissance due ne soit enfouie.</div>
@@ -661,148 +793,204 @@
 						<p><strong>Logiciels.</strong> La conversion des partitions Finale s’appuie sur le convertisseur denigma de Robert Patterson (project-attacca, licence MIT). La reconnaissance optique de caractères est assurée par tesseract.js (licence Apache 2.0). La lecture d’une partition numérisée est assurée par homr, le moteur de reconnaissance optique de la musique de Christian Liebhardt, dans son portage pour navigateur homr-web; tous deux sont publiés sous la licence publique générale GNU Affero, version 3. <em>Ilya</em> utilise une copie de homr-web modifiée pour lire avec le modèle plus récent de homr; ces modifications, ainsi que le code source de la copie modifiée, sont publiées avec le code source d’<em>Ilya</em>. homr s’appuie sur oemer et sur Polyphonic-TrOMR. Ses modèles s’exécutent avec onnxruntime-web (licence MIT) et OpenCV.js (licence Apache 2.0). Une photographie au format HEIC d’Apple est ouverte par libheif (© 2017–2020 struktur AG; © 2017–2025 Dirk Farin), avec le décodeur HEVC libde265 (© 2013–2014 struktur AG, Dirk Farin, et les contributrices et contributeurs d’openHEVC), dans la compilation libheif-js de Kiril Vatev; tous sont publiés sous la licence publique générale limitée GNU, version 3. Le HEVC, la compression contenue dans une photographie HEIC, est couvert par des brevets que leurs titulaires concèdent sous licence par l’intermédiaire de groupements de brevets, dont le groupement HEVC Advance d’Access Advance; <em>Ilya</em> n’utilise le HEVC que pour décoder une photographie choisie par la chanteuse ou le chanteur, et ne détient aucune licence de ces groupements. L’interface est construite avec Svelte et SvelteKit (licence MIT).</p>
 						<p><strong>Exportation.</strong> Exporter un chant écrit un fichier de sauvegarde sur votre propre appareil, afin que votre travail survive à un téléphone perdu ou à un navigateur vidé. Ilya ne l’envoie nulle part et n’a aucun moyen de le partager. Ce que vous en faites ensuite vous appartient.</p>
 
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="guide-sources" hidden={screenHidden('guide-sources')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
 						<GuideSources {language} />
+
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
+						</section>
 
 						<div class="guide-spacer"></div>
 
 						{:else}
-						<h1>Guide</h1>
+						<h1 class="visually-hidden">Guide</h1>
 
-						<div class="chapter-band band-guide">
-							<h2 id="guide-start">Start here</h2>
-							<div class="band-deck"><em>Ilya</em> transcribes sung Russian, places it under the notes of your score, and shows how a song sits in a voice. Five steps take you from an empty page to a song you can study.</div>
+						<section class="screen screen-home" data-screen="guide-start" hidden={screenHidden('guide-start')}>
+						<div class="find-slot"></div>
+						<div class="chapter-band band-guide band-jewel" tabindex="-1">
+							<h2 id="guide-start" class="visually-hidden">Start here</h2>
+							<div class="band-deck"><em>Ilya</em> transcribes sung Russian, places it under the notes of your score, and shows how a song sits in a voice.</div>
 						</div>
 
-						<ol class="qs-steps">
-							<li><strong><a href="#guide-do-switch-language">Choose your language</a></strong> at the top of the screen, so that all of <em>Ilya</em> appears in English or French.</li>
-							<li><strong><a href="#guide-qs-transcribe">Bring in a song</a></strong> through INPUT: type or paste a poem, drag-and-drop or add a score, a scan, or a photograph.</li>
-							<li><strong><a href="#guide-qs-transcribe">Open TEXT</a></strong> to read the song’s transcription.</li>
-							<li><strong><a href="#guide-qs-profile">Open VOICE</a></strong> to tell <em>Ilya</em> about your voice. Report your generic voice type, and <em>Ilya</em> uses typical values for it. Offer your vowel samples in vocal fry, and <em>Ilya</em> personalizes what it shows you.</li>
-							<li><strong><a href="#guide-qs-melody">Open MELODY and INSIGHTS</a></strong> to find where the song meets your voice.</li>
+						<h2 id="guide-quickstarts" class="home-label" data-screen-top>QUICKSTARTS</h2>
+						<ol class="home-rows">
+							<li><a class="home-row" href="#guide-qs-transcribe"><span class="row-num">1<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Transcribe a Russian text</span> <span class="row-scene">You have a Russian poem and want its transcription ready for the next lesson.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-profile"><span class="row-num">2<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Build your resonance profile</span> <span class="row-scene">You want to see how your own voice shapes each vowel.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-reading"><span class="row-num">3<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Correct <em>Ilya</em>’s reading</span> <span class="row-scene">You’ve photographed or scanned a printed score, and you want <em>Ilya</em>’s reading to match the print, bar for bar.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-melody"><span class="row-num">4<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Read MELODY</span> <span class="row-scene">You have the score of a Russian song and want to find where each vowel’s timbre turns for a particular voice.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-insights"><span class="row-num">5<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Read INSIGHTS</span> <span class="row-scene">You’re choosing Russian songs for a singer, perhaps yourself, and want evidence to weigh song by song.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
 						</ol>
 
-						<p>Each QuickStart takes you through one task, start to finish. <em>Ilya</em>’s findings are best read with a teacher’s ear, whether you are that teacher or you bring them to one.</p>
+						<h2 class="home-label home-howdo">HOW DO I…</h2>
+						<GuideScreenLinks parent="guide-howdo" {language} variant="rows" />
+						</section>
 
-						<h3 id="guide-start-map">Where things live</h3>
-						<!-- [PICTURE: one labelled screen]; [CHECK AT FREEZE: every name] -->
-
-						<dl class="guide-map">
-							<dt><span class="map-num" aria-hidden="true">1</span>CONTROLS</dt>
-							<dd>The panel that opens beside the page, or from the foot of a phone’s screen.</dd>
-							<dt><span class="map-num" aria-hidden="true">2</span>REPERTOIRE</dt>
-							<dd>Your songs, and their export and import.</dd>
-							<dt><span class="map-num" aria-hidden="true">3</span>PIECE</dt>
-							<dd>The song’s title, composer, and poet.</dd>
-							<dt><span class="map-num" aria-hidden="true">4</span>INPUT</dt>
-							<dd>The poem, the lyrics, and the score.</dd>
-							<dt><span class="map-num" aria-hidden="true">5</span>ANALYSIS</dt>
-							<dd>How the IPA is written, and the card of the word you select.</dd>
-							<dt><span class="map-num" aria-hidden="true">6</span>VOICE</dt>
-							<dd>The voice <em>Ilya</em> reads for: its type and its recorded vowels.</dd>
-							<dt><span class="map-num" aria-hidden="true">7</span>TEXT</dt>
-							<dd>The transcription: IPA, Russian, and gloss, word by word.</dd>
-							<dt><span class="map-num" aria-hidden="true">8</span>MELODY</dt>
-							<dd>The score, marked with each vowel’s timbre.</dd>
-							<dt><span class="map-num" aria-hidden="true">9</span>INSIGHTS</dt>
-							<dd>Evidence about how the song sits in the voice.</dd>
-							<dt><span class="map-num" aria-hidden="true">10</span>LOUPE</dt>
-							<dd>One bar up close, where you correct notes and seat syllables.</dd>
-							<dt><span class="map-num" aria-hidden="true">11</span>LEARN</dt>
-							<dd>A course in Russian lyric diction.</dd>
-						</dl>
-
-						<div class="chapter-band band-guide">
-							<h2 id="guide-quickstarts">QuickStarts</h2>
+						<section class="screen screen-qs" data-screen="guide-qs-transcribe" hidden={screenHidden('guide-qs-transcribe')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">QUICKSTART · 7 STEPS</p>
+							<h3 id="guide-qs-transcribe">Transcribe a Russian text</h3>
+							<p class="qs-scene"><em>You have a Russian poem and want its transcription ready for the next lesson.</em></p>
 						</div>
 
-						<h3 id="guide-qs-transcribe">Transcribe a Russian text</h3>
-
-						<p class="qs-scene"><em>You have a Russian poem and want its transcription ready for the next lesson.</em></p>
-
 						<ol class="qs-steps">
-							<li><strong>Open <em>Ilya</em></strong>, then choose Begin. If <em>Ilya</em> offers to install itself on your phone, either choice is fine.</li>
-							<li><strong>Open INPUT</strong> from the link on TEXT’s empty page. CONTROLS rises from the foot of the screen with INPUT open.</li>
-							<li><strong>Paste the poem</strong> into POEM. <em>Ilya</em> counts its lines, so that you can confirm what arrived.</li>
-							<li><strong>Close CONTROLS</strong> to return to the page. TEXT draws every word as a stack: the IPA above, the Russian in the middle, and a short gloss below. Some words are marked "verify": these are words whose stress <em>Ilya</em>’s dictionary does not give. ANALYSIS counts them for you.</li>
-							<li><strong>Select a marked word</strong>, then choose its stressed syllable. Choose My assignment for your own judgement, or Dictionary if you found it in one. Every other vowel in the word then shifts to match the stress, because stress sets the sound of the whole word.</li>
-							<li><strong>Settle each marked word</strong> the same way. The count falls to zero, and the page’s legend names each mark you made, so a teacher or coach can see which choices were yours.</li>
-							<li><strong>Print the transcription.</strong> Choose Print, and <em>Ilya</em> opens your device’s print dialogue; save a PDF or print on paper.</li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Open <em>Ilya</em></strong>, then choose Begin. If <em>Ilya</em> offers to install itself on your phone, either choice is fine.</li>
+							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Open INPUT</strong> from the link on TEXT’s empty page. CONTROLS rises from the foot of the screen with INPUT open.</li>
+							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Paste the poem</strong> into POEM. <em>Ilya</em> counts its lines, so that you can confirm what arrived.</li>
+							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Close CONTROLS</strong> to return to the page. TEXT draws every word as a stack: the IPA above, the Russian in the middle, and a short gloss below. Some words are marked "verify": these are words whose stress <em>Ilya</em>’s dictionary does not give. ANALYSIS counts them for you.</li>
+							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Select a marked word</strong>, then choose its stressed syllable. Choose My assignment for your own judgement, or Dictionary if you found it in one. Every other vowel in the word then shifts to match the stress, because stress sets the sound of the whole word.</li>
+							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Settle each marked word</strong> the same way. The count falls to zero, and the page’s legend names each mark you made, so a teacher or coach can see which choices were yours.</li>
+							<li><span class="step-num">7<span class="num-sep">{'. '}</span></span><strong>Print the transcription.</strong> Choose Print, and <em>Ilya</em> opens your device’s print dialogue; save a PDF or print on paper.</li>
 						</ol>
 
 						<p class="qs-leave"><strong>You leave with</strong> a printed transcription and the reason behind each stress.</p>
 						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-word-stack">Read a word stack</a>; <a href="#guide-do-why-syllable">See why a syllable sounds as it does</a>; <a href="#guide-do-edit-a-gloss">Edit a gloss</a>.</p>
 
-						<h3 id="guide-qs-profile">Build your resonance profile</h3>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
+						</section>
 
-						<p class="qs-scene"><em>You want to see how your own voice shapes each vowel.</em></p>
+						<section class="screen screen-qs" data-screen="guide-qs-profile" hidden={screenHidden('guide-qs-profile')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">QUICKSTART · 6 STEPS</p>
+							<h3 id="guide-qs-profile">Build your resonance profile</h3>
+							<p class="qs-scene"><em>You want to see how your own voice shapes each vowel.</em></p>
+						</div>
 
 						<ol class="qs-steps">
-							<li><strong>Name your profile</strong> in VOICE. The profile keeps everything <em>Ilya</em> learns about this voice.</li> <!-- [PICTURE]; [CHECK AT FREEZE] -->
-							<li><strong>Choose your voice type</strong> in Record your vowels. <em>Ilya</em> establishes placeholders for each vowel according to your voice type: six come from published values and four are <em>Ilya</em>’s own estimates. These values personalize as <em>Ilya</em> learns your voice. Where the voice literature gives no values for your type, <em>Ilya</em> says so as you choose, and names the nearest voice it starts from.</li>
-							<li><strong>Start the recording</strong> with Begin. On the Getting ready screen, choose Start and allow the microphone. <em>Ilya</em> listens to the room for a moment while you stay silent, gives you a breath, then asks for three seconds of fry to confirm that it hears you.</li> <!-- [PICTURE]; [CHECK AT FREEZE: lane 117] -->
-							<li><strong>Sound each vowel</strong>, one at a time, with its Start button. After a breath, sing the vowel as you usually do, on a comfortable low or middle note. Then stop, maintain the vowel’s shape in silence, and begin again in fry. <em>Ilya</em> measures only the fry, whose dense, low buzz shows your resonances more clearly than a sung tone. Open What is vocal fry? if the sound is new to you. <em>Ilya</em> keeps the measurements and discards the audio.</li> <!-- [CHECK AT FREEZE: align with the ratified fry essay, N.174]; [PICTURE] -->
-							<li><strong>Open Your vowel space.</strong> Each vowel region is shown as a coloured oval, a visual guide rather than a measurement. A filled dot is a vowel you have recorded. A hollow dot is one you haven’t recorded: <em>Ilya</em>’s voice-type placeholder. The table below the chart gives each dot’s two resonances in hertz (Hz) and its corresponding nearest note name.</li>
-							<li><strong>Record any vowel</strong>, and re-record it whenever you like. A new take can fill a hollow dot. A re-take replaces your earlier reading, but only when the new one is as clear.</li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Name your profile</strong> in VOICE. The profile keeps everything <em>Ilya</em> learns about this voice.</li> <!-- [PICTURE]; [CHECK AT FREEZE] -->
+							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Choose your voice type</strong> in Record your vowels. <em>Ilya</em> establishes placeholders for each vowel according to your voice type: six come from published values and four are <em>Ilya</em>’s own estimates. These values personalize as <em>Ilya</em> learns your voice. Where the voice literature gives no values for your type, <em>Ilya</em> says so as you choose, and names the nearest voice it starts from.</li>
+							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Start the recording</strong> with Begin. On the Getting ready screen, choose Start and allow the microphone. <em>Ilya</em> listens to the room for a moment while you stay silent, gives you a breath, then asks for three seconds of fry to confirm that it hears you.</li> <!-- [PICTURE]; [CHECK AT FREEZE: lane 117] -->
+							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Sound each vowel</strong>, one at a time, with its Start button. After a breath, sing the vowel as you usually do, on a comfortable low or middle note. Then stop, maintain the vowel’s shape in silence, and begin again in fry. <em>Ilya</em> measures only the fry, whose dense, low buzz shows your resonances more clearly than a sung tone. Open What is vocal fry? if the sound is new to you. <em>Ilya</em> keeps the measurements and discards the audio.</li> <!-- [CHECK AT FREEZE: align with the ratified fry essay, N.174]; [PICTURE] -->
+							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Open Your vowel space.</strong> Each vowel region is shown as a coloured oval, a visual guide rather than a measurement. A filled dot is a vowel you have recorded. A hollow dot is one you haven’t recorded: <em>Ilya</em>’s voice-type placeholder. The table below the chart gives each dot’s two resonances in hertz (Hz) and its corresponding nearest note name.</li>
+							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Record any vowel</strong>, and re-record it whenever you like. A new take can fill a hollow dot. A re-take replaces your earlier reading, but only when the new one is as clear.</li>
 						</ol>
 
 						<p class="qs-leave"><strong>You leave with</strong> a resonance profile, measured from your own voice, that MELODY and INSIGHTS read from.</p>
 						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-range">Describe your range, comfortable working zone, and passaggi</a>; <a href="#guide-why-fry">Why <em>Ilya</em> listens to your fry</a>; <a href="#guide-why-profile">What <em>Ilya</em> needs to complete a profile</a>.</p>
 <!-- [OWED 6] -->
 
-						<h3 id="guide-qs-reading">Correct <em>Ilya</em>’s reading</h3>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
+						</section>
 
-						<p class="qs-scene"><em>You’ve photographed or scanned a printed score, and you want <em>Ilya</em>’s reading to match the print, bar for bar.</em></p>
+						<section class="screen screen-qs" data-screen="guide-qs-reading" hidden={screenHidden('guide-qs-reading')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">QUICKSTART · 6 STEPS</p>
+							<h3 id="guide-qs-reading">Correct <em>Ilya</em>’s reading</h3>
+							<p class="qs-scene"><em>You’ve photographed or scanned a printed score, and you want <em>Ilya</em>’s reading to match the print, bar for bar.</em></p>
+						</div>
 
 						<p>Take these steps before you read MELODY or INSIGHTS.</p>
 
 						<ol class="qs-steps">
-							<li><strong>Bring in the image</strong> through INPUT. A banner tells you that <em>Ilya</em> made this score from an image, so that you know to check its reading against your original.</li>
-							<li><strong>Select a note</strong> on MELODY to open the LOUPE on its bar. The bar as printed in your score sits beside <em>Ilya</em>’s reading, so that you can compare the two at a glance. Where <em>Ilya</em> could not read the words in some bars, another banner names those bars: choose one to open the LOUPE there.</li>
-							<li><strong>Step through the bars</strong> with Previous bar and Next bar. When a bar’s beats differ from the time signature, the LOUPE’s tag says so, for example "m. 12 · 3 of 4, short", so that you can find a misread note quickly.</li>
-							<li><strong>Correct the note</strong> in CORRECTIONS: change its duration, pitch, or accidental, add a grace note, or change the key from this bar, so that <em>Ilya</em>’s reading matches your print.</li>
-							<li><strong>Place a syllable</strong> in SYLLABLES: select its note, then tap the syllable, and it lands on that note, so that the words sit under the notes as they do in your print. Add a break after a word where your print shows one.</li>
-							<li><strong>Return to MELODY</strong>, and then to INSIGHTS, once each bar matches your print, so that everything <em>Ilya</em> shows you builds on your corrected score.</li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Bring in the image</strong> through INPUT. A banner tells you that <em>Ilya</em> made this score from an image, so that you know to check its reading against your original.</li>
+							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Select a note</strong> on MELODY to open the LOUPE on its bar. The bar as printed in your score sits beside <em>Ilya</em>’s reading, so that you can compare the two at a glance. Where <em>Ilya</em> could not read the words in some bars, another banner names those bars: choose one to open the LOUPE there.</li>
+							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Step through the bars</strong> with Previous bar and Next bar. When a bar’s beats differ from the time signature, the LOUPE’s tag says so, for example "m. 12 · 3 of 4, short", so that you can find a misread note quickly.</li>
+							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Correct the note</strong> in CORRECTIONS: change its duration, pitch, or accidental, add a grace note, or change the key from this bar, so that <em>Ilya</em>’s reading matches your print.</li>
+							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Place a syllable</strong> in SYLLABLES: select its note, then tap the syllable, and it lands on that note, so that the words sit under the notes as they do in your print. Add a break after a word where your print shows one.</li>
+							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Return to MELODY</strong>, and then to INSIGHTS, once each bar matches your print, so that everything <em>Ilya</em> shows you builds on your corrected score.</li>
 						</ol>
 
 						<p class="qs-leave"><strong>You leave with</strong> a score that matches your print, ready for every later step.</p>
 						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-fix-scan">Fix a scanned score</a>; <a href="#guide-do-break">Place a break after a word</a>.</p>
 
-						<h3 id="guide-qs-melody">Read MELODY</h3>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
+						</section>
 
-						<p class="qs-scene"><em>You have the score of a Russian song and want to find where each vowel’s timbre turns for a particular voice.</em></p>
+						<section class="screen screen-qs" data-screen="guide-qs-melody" hidden={screenHidden('guide-qs-melody')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">QUICKSTART · 5 STEPS</p>
+							<h3 id="guide-qs-melody">Read MELODY</h3>
+							<p class="qs-scene"><em>You have the score of a Russian song and want to find where each vowel’s timbre turns for a particular voice.</em></p>
+						</div>
 
 						<ol class="qs-steps">
-							<li><strong>Set up the voice</strong> in VOICE: make a profile for the singer you are reading for, and choose a voice type (see Build your resonance profile).</li>
-							<li><strong>Drop in the score</strong> through INPUT: a Finale file, MusicXML, a PDF, a scan, or a photograph.</li>
-							<li><strong>Open MELODY</strong> to see the song with the Russian and its IPA under the notes. Each note’s stem shows its vowel’s timbre at that pitch: down for open timbre, the brighter, more spoken colour; up for close timbre, the rounder, darker colour. A red ring marks a note whose pitch sits within a semitone of its vowel’s first resonance (fR1). A lavender head, explained in the legend, marks the singer’s pitch of turning for that vowel. A dashed ring or a hollow head rests on a placeholder, so confirm it with the singer’s own voice.</li>
-							<li><strong>Select a note</strong> to see its bar up close in the LOUPE, with its syllables and IPA.</li>
-							<li><strong>Tap another key</strong> on the ruler, and the staves redraw at once. ORIG. marks the printed key: tap it, or choose As printed, to return there at any time. Undo takes back your last change.</li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Set up the voice</strong> in VOICE: make a profile for the singer you are reading for, and choose a voice type (see Build your resonance profile).</li>
+							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Drop in the score</strong> through INPUT: a Finale file, MusicXML, a PDF, a scan, or a photograph.</li>
+							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Open MELODY</strong> to see the song with the Russian and its IPA under the notes. Each note’s stem shows its vowel’s timbre at that pitch: down for open timbre, the brighter, more spoken colour; up for close timbre, the rounder, darker colour. A red ring marks a note whose pitch sits within a semitone of its vowel’s first resonance (fR1). A lavender head, explained in the legend, marks the singer’s pitch of turning for that vowel. A dashed ring or a hollow head rests on a placeholder, so confirm it with the singer’s own voice.</li>
+							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Select a note</strong> to see its bar up close in the LOUPE, with its syllables and IPA.</li>
+							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Tap another key</strong> on the ruler, and the staves redraw at once. ORIG. marks the printed key: tap it, or choose As printed, to return there at any time. Undo takes back your last change.</li>
 						</ol>
 
 						<p class="qs-leave"><strong>You leave with</strong> a marked score that shows where each vowel’s timbre changes, in any key you try.</p>
 						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-qs-insights">Read INSIGHTS</a>; <a href="#guide-markup-notation">The notation used by MELODY</a>; <a href="#guide-do-confirm-poem">Choose the poem that matches your song</a>.</p>
 
-						<h3 id="guide-qs-insights">Read INSIGHTS</h3>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
+						</section>
 
-						<p class="qs-scene"><em>You’re choosing Russian songs for a singer, perhaps yourself, and want evidence to weigh song by song.</em></p>
+						<section class="screen screen-qs" data-screen="guide-qs-insights" hidden={screenHidden('guide-qs-insights')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">QUICKSTART · 6 STEPS</p>
+							<h3 id="guide-qs-insights">Read INSIGHTS</h3>
+							<p class="qs-scene"><em>You’re choosing Russian songs for a singer, perhaps yourself, and want evidence to weigh song by song.</em></p>
+						</div>
 
 						<ol class="qs-steps">
-							<li><strong>Choose the singer’s profile</strong> in VOICE, and bring in the song, so that INSIGHTS reads the song against that voice.</li>
-							<li><strong>Open INSIGHTS.</strong> It names the voice it is reading for, and says where that voice rests on placeholders, so that you know which findings to confirm with the singer’s own voice.</li>
-							<li><strong>Scroll through the findings</strong> in order. Each points to a place in the song, by bar, and says what the voice literature notes about it, so that you can weigh it against what you hear in the singer’s voice.</li>
-							<li><strong>Turn to the endnotes.</strong> Each finding cites its source there, so that you can read the reasoning for yourself.</li>
-							<li><strong>Choose a suggested key</strong> when INSIGHTS offers one: the Try this key button appears beside it. The findings move with the key, so that you can see what changes. To choose any key, use Try another key in PIECE, which opens the ruler over MELODY. When some notes lie outside the range you entered in VOICE, a solid underline marks the key that brings the most notes within that range and, among equals, has the fewest places where a vowel’s timbre turns, and a dotted underline marks the key that ranks second.</li>
-							<li><strong>Print the findings.</strong> Choose Print, and the page gathers the findings and their sources, so that you can bring them to the lesson.</li>
+							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Choose the singer’s profile</strong> in VOICE, and bring in the song, so that INSIGHTS reads the song against that voice.</li>
+							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Open INSIGHTS.</strong> It names the voice it is reading for, and says where that voice rests on placeholders, so that you know which findings to confirm with the singer’s own voice.</li>
+							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Scroll through the findings</strong> in order. Each points to a place in the song, by bar, and says what the voice literature notes about it, so that you can weigh it against what you hear in the singer’s voice.</li>
+							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Turn to the endnotes.</strong> Each finding cites its source there, so that you can read the reasoning for yourself.</li>
+							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Choose a suggested key</strong> when INSIGHTS offers one: the Try this key button appears beside it. The findings move with the key, so that you can see what changes. To choose any key, use Try another key in PIECE, which opens the ruler over MELODY. When some notes lie outside the range you entered in VOICE, a solid underline marks the key that brings the most notes within that range and, among equals, has the fewest places where a vowel’s timbre turns, and a dotted underline marks the key that ranks second.</li>
+							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Print the findings.</strong> Choose Print, and the page gathers the findings and their sources, so that you can bring them to the lesson.</li>
 						</ol>
 
 						<p class="qs-leave"><strong>You leave with</strong> evidence for each song, placed at the bars it concerns, ready for your decision.</p>
 						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-citation">Follow a citation</a>; <a href="#guide-why-teacher"><em>Ilya</em> and a teacher’s ear</a>.</p>
 
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
+						</section>
+
+						<section class="screen screen-howdo-index" data-screen="guide-howdo" hidden={screenHidden('guide-howdo')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
 						<div class="chapter-band band-guide">
 							<h2 id="guide-howdo">How do I…</h2>
 						</div>
+						<GuideScreenLinks parent="guide-howdo" {language} variant="rows" />
+						</section>
 
-						<h3 id="guide-do-around">Find your way around</h3>
+						<section class="screen screen-howdo" data-screen="guide-do-around" hidden={screenHidden('guide-do-around')}>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">HOW DO I…</p>
+							<h3 id="guide-do-around">Find your way around</h3>
+						</div>
+						<GuideScreenLinks parent="guide-do-around" {language} variant="index" />
+
+						<div class="guide-entry">
+							<h4 id="guide-start-map" class="run-in">Where things live.</h4>
+							<!-- [PICTURE: one labelled screen]; [CHECK AT FREEZE: every name] -->
+
+							<dl class="guide-map">
+								<dt><span class="map-num" aria-hidden="true">1</span>CONTROLS</dt>
+								<dd>The panel that opens beside the page, or from the foot of a phone’s screen.</dd>
+								<dt><span class="map-num" aria-hidden="true">2</span>REPERTOIRE</dt>
+								<dd>Your songs, and their export and import.</dd>
+								<dt><span class="map-num" aria-hidden="true">3</span>PIECE</dt>
+								<dd>The song’s title, composer, and poet.</dd>
+								<dt><span class="map-num" aria-hidden="true">4</span>INPUT</dt>
+								<dd>The poem, the lyrics, and the score.</dd>
+								<dt><span class="map-num" aria-hidden="true">5</span>ANALYSIS</dt>
+								<dd>How the IPA is written, and the card of the word you select.</dd>
+								<dt><span class="map-num" aria-hidden="true">6</span>VOICE</dt>
+								<dd>The voice <em>Ilya</em> reads for: its type and its recorded vowels.</dd>
+								<dt><span class="map-num" aria-hidden="true">7</span>TEXT</dt>
+								<dd>The transcription: IPA, Russian, and gloss, word by word.</dd>
+								<dt><span class="map-num" aria-hidden="true">8</span>MELODY</dt>
+								<dd>The score, marked with each vowel’s timbre.</dd>
+								<dt><span class="map-num" aria-hidden="true">9</span>INSIGHTS</dt>
+								<dd>Evidence about how the song sits in the voice.</dd>
+								<dt><span class="map-num" aria-hidden="true">10</span>LOUPE</dt>
+								<dd>One bar up close, where you correct notes and seat syllables.</dd>
+								<dt><span class="map-num" aria-hidden="true">11</span>LEARN</dt>
+								<dd>A course in Russian lyric diction.</dd>
+							</dl>
+						</div>
 
 						<div class="guide-entry">
 							<h4 id="guide-do-switch-language" class="run-in">Switch language.</h4>
@@ -836,7 +1024,17 @@
 							<p>Choose Read, under the page in TEXT, to open the reading aid, so that you can read the words and their IPA at a size that suits a small screen. The reading aid shows the same transcription without the page around it, and it does not print. Choose The page to return.</p>
 						</div>
 
-						<h3 id="guide-do-pronounce">Pronounce a text</h3>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
+						</section>
+
+						<section class="screen screen-howdo" data-screen="guide-do-pronounce" hidden={screenHidden('guide-do-pronounce')}>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">HOW DO I…</p>
+							<h3 id="guide-do-pronounce">Pronounce a text</h3>
+						</div>
+						<GuideScreenLinks parent="guide-do-pronounce" {language} variant="index" />
+
 
 						<div class="guide-entry">
 							<h4 id="guide-do-paste-a-poem" class="run-in">Paste a poem.</h4>
@@ -896,7 +1094,17 @@
 							<p>Choose Print under the page, and your device’s print dialogue opens, so that you can print on paper or save a PDF. Print appears under the page on TEXT, MELODY, and INSIGHTS.</p>
 						</div>
 
-						<h3 id="guide-do-underlay">Put the words under the notes</h3>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
+						</section>
+
+						<section class="screen screen-howdo" data-screen="guide-do-underlay" hidden={screenHidden('guide-do-underlay')}>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">HOW DO I…</p>
+							<h3 id="guide-do-underlay">Put the words under the notes</h3>
+						</div>
+						<GuideScreenLinks parent="guide-do-underlay" {language} variant="index" />
+
 
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE: MuseScore] -->
@@ -945,7 +1153,17 @@
 							<p>A syntactic break is a place where a coach hears one unit of the text end before the next one begins. At a syntactic break the voice makes a phonation break: a lift, an interruption of continuous phonation. A syntactic break stops the regressive assimilation of voicing. Take <em>на вас благодать</em>: without a break, the final <em>с</em> of <em>вас</em> [s] becomes voiced [z] before the <em>б</em> of <em>благодать</em>, and a break after <em>вас</em> keeps it voiceless (Grayson 2012, p. 255). The # comes from linguistics. It marks a break that no punctuation, line end, or rest already marks. You can place one in two ways. Click a note on MELODY to open the LOUPE, open SYLLABLES, and press Break after this word. Or type # after the word in LYRICS. <em>Ilya</em> applies the break at the end of the word, with any short word attached to it, and writes # on the IPA line after that word’s last syllable. To take a break back, press Remove break in SYLLABLES, or delete the # in LYRICS.</p>
 						</div>
 
-						<h3 id="guide-do-voice">Know your voice</h3>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
+						</section>
+
+						<section class="screen screen-howdo" data-screen="guide-do-voice" hidden={screenHidden('guide-do-voice')}>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">HOW DO I…</p>
+							<h3 id="guide-do-voice">Know your voice</h3>
+						</div>
+						<GuideScreenLinks parent="guide-do-voice" {language} variant="index" />
+
 
 						<div class="guide-entry">
 							<h4 id="guide-do-choose-a-voice-type" class="run-in">Choose a voice type.</h4>
@@ -987,7 +1205,17 @@
 							<p><em>Ilya</em> listens while you sound your vowels in fry and keeps only the measurements; it discards the audio. Your microphone shuts off once you leave the recording, and your voice never leaves this device.</p>
 						</div>
 
-						<h3 id="guide-do-suits">Decide whether a song suits a voice</h3>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
+						</section>
+
+						<section class="screen screen-howdo" data-screen="guide-do-suits" hidden={screenHidden('guide-do-suits')}>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">HOW DO I…</p>
+							<h3 id="guide-do-suits">Decide whether a song suits a voice</h3>
+						</div>
+						<GuideScreenLinks parent="guide-do-suits" {language} variant="index" />
+
 
 						<div class="guide-entry">
 							<h4 id="guide-do-read-insights" class="run-in">Read INSIGHTS.</h4>
@@ -1022,7 +1250,17 @@
 							<p>Each finding cites its source in short form, by author, year, and page. Further reading, at the end of INSIGHTS, gives the full reference for each work, with the topics it speaks to, so that you can go to the source yourself and review it with your voice teacher.</p>
 						</div>
 
-						<h3 id="guide-do-help">Understand <em>Ilya</em> and get help</h3>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
+						</section>
+
+						<section class="screen screen-howdo" data-screen="guide-do-help" hidden={screenHidden('guide-do-help')}>
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
+						<div class="chapter-band band-guide screen-head">
+							<p class="band-eyebrow">HOW DO I…</p>
+							<h3 id="guide-do-help">Understand <em>Ilya</em> and get help</h3>
+						</div>
+						<GuideScreenLinks parent="guide-do-help" {language} variant="index" />
+
 
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
@@ -1051,6 +1289,11 @@
 							<p>Choose Report at the foot of a word’s card or after an INSIGHTS observation, so that you can have a reading or an observation that differs from what you expected checked against its source. Your mail app opens a new email that already holds the details. For a word, they are the song, the word, and <em>Ilya</em>’s reading, with the rule and its source when a letter is open. For an observation, they are the song, where the observation occurs, and the observation itself. Both kinds include the version of <em>Ilya</em> you are using. Write what you see and what you expected above those details, then press Send. <em>Ilya</em> itself sends nothing: the email leaves from your own mail app, and only when you press Send. If you use GitHub, you can open an issue at github.com/DannMitton/Ilya instead.</p>
 						</div>
 
+						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="guide-reference" hidden={screenHidden('guide-reference')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
 						<div class="chapter-band band-guide">
 							<h2 id="guide-reference">Reference</h2>
 						</div>
@@ -1071,6 +1314,11 @@
 
 							<p>The paper document is a live representation of your current notation settings. What you see on screen is what will print.</p>
 
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="guide-how" hidden={screenHidden('guide-how')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
 						<div class="chapter-band band-guide">
 							<h2 id="guide-how">Why <em>Ilya</em> works this way</h2>
 						</div>
@@ -1162,6 +1410,11 @@
 							<p>Derwing and Priestly (1980, p. 84) describe the softening of a dental before a soft labial or velar as optional in the Old Muscovite style; for singers, Grayson (2012, pp. 210, 310) resolves the choice toward softening the whole cluster, except the consonants that are always hard, and <em>Ilya</em> follows Grayson.</p>
 						</div>
 
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="guide-release" hidden={screenHidden('guide-release')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
 						<div class="chapter-band band-guide">
 							<h2 id="guide-release">Version and citation</h2>
 						</div>
@@ -1174,6 +1427,11 @@
 
 						<p>Name the release that the footer of your page prints: Mitton, Dann. {ILYA_VERSION_YEAR}. <em>Ilya</em> {ILYA_VERSION}. https://ilya.dannmitton.com.</p>
 
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="guide-privacy" hidden={screenHidden('guide-privacy')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
 						<div class="chapter-band band-guide">
 							<h2 id="guide-privacy">Your privacy</h2>
 						</div>
@@ -1186,9 +1444,11 @@
 
 						<p>If anything here proves inaccurate, please tell us through <a class="guide-report" href={privacyReport}>Report</a>.</p>
 
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
+						</section>
 
-						<!-- ═══ CONTRIBUTORS ═════════════════════════════════ -->
-
+						<section class="screen screen-chapter" data-screen="guide-contributors" hidden={screenHidden('guide-contributors')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
 						<div class="chapter-band band-guide">
 							<h2 id="guide-contributors">Contributors</h2>
 							<div class="band-deck">The people whose scholarship Ilya is built on.</div>
@@ -1266,6 +1526,11 @@
 
 						<p>What Kimi brought to Ilya was clarity: the ability to see the whole, to name the principle, to build systems that hold their shape. The application bears her mark in its restraint, its coherence, and its respect for the singer’s attention.</p>
 
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="guide-licences" hidden={screenHidden('guide-licences')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
 						<div class="chapter-band band-guide">
 							<h2 id="guide-licences">Licences and Acknowledgements</h2>
 							<div class="band-deck">Everything Ilya ships with, acknowledged in one place, so that nothing owed is buried.</div>
@@ -1288,7 +1553,15 @@
 						<p><strong>Software.</strong> Score conversion from Finale files relies on Robert Patterson’s denigma converter (project-attacca, MIT License). Optical character recognition is provided by tesseract.js (Apache License 2.0). A scanned score is read by homr, the optical music recognition engine by Christian Liebhardt, in its browser port homr-web; both are released under the GNU Affero General Public License, version 3. <em>Ilya</em> uses a copy of homr-web changed to read with homr’s newer model; the changes, and the source of the changed copy, are published with <em>Ilya</em>’s own source. homr builds on oemer and Polyphonic-TrOMR. Its models run on onnxruntime-web (MIT License) and OpenCV.js (Apache License 2.0). A photograph in Apple’s HEIC format is opened by libheif (© 2017–2020 struktur AG; © 2017–2025 Dirk Farin), with the libde265 HEVC decoder (© 2013–2014 struktur AG, Dirk Farin, and the openHEVC contributors), in Kiril Vatev’s libheif-js build; all are released under the GNU Lesser General Public License, version 3. HEVC, the compression inside a HEIC photograph, is covered by patents that their holders license through patent pools, among them Access Advance’s HEVC Advance pool; <em>Ilya</em> uses HEVC only to decode a photograph the singer chooses, and holds no licence from these pools. The interface is built with Svelte and SvelteKit (MIT License).</p>
 						<p><strong>Exporting.</strong> Exporting a song writes a backup file to your own device, so your work survives a lost phone or a cleared browser. Ilya never sends it anywhere and has no way to share it: what you do with the file afterwards is yours.</p>
 
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
+						</section>
+
+						<section class="screen screen-chapter" data-screen="guide-sources" hidden={screenHidden('guide-sources')}>
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
 						<GuideSources {language} />
+
+						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
+						</section>
 
 						<div class="guide-spacer"></div>
 

@@ -69,6 +69,19 @@
 	--slate-wash: #E6E9EC;
 	--slate-jewel: #27425A;
 	--slate-ink: #254057;
+	/* GUIDE and LEARN's tonal vocabulary (lane 136, Dann 2026-12-11: one hue per reference, told apart by lightness
+	   steps, numbers, and type). Cream type on the cobalt jewel block; the palest cobalt for a screen's header; eight
+	   slate steps that deepen with LEARN's eight sections. Ink reads at 9:1 or more on every one. */
+	--cream-on-jewel: #FDFBF6;
+	--cobalt-pale: #E3EAF7;
+	--slate-step-1: #E0E4E8;
+	--slate-step-2: #D9DEE3;
+	--slate-step-3: #D2D8DD;
+	--slate-step-4: #CBD1D7;
+	--slate-step-5: #C4CBD2;
+	--slate-step-6: #BDC5CC;
+	--slate-step-7: #B6BFC7;
+	--slate-step-8: #AFB9C2;
 
 	/* ── Stone palette (UI chrome) ────────────────────────── */
 	--stone-300: #d6d3d1;
