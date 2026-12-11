@@ -112,7 +112,7 @@
 						</ol>
 
 						<p class="qs-leave"><strong>Vous repartez avec</strong> un profil de résonances, mesuré à partir de votre propre voix, sur lequel s’appuient CHANT et APERÇUS.</p>
-						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-range">Indiquer l’ambitus, la tessiture et le <em>passaggio</em></a>; <a href="#guide-why-fry">Pourquoi <em>Ilya</em> écoute votre friture vocale</a>; <a href="#guide-why-profile">Ce qu’il faut à <em>Ilya</em> pour compléter un profil</a>.</p>
+						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-range">Décrire votre ambitus, votre zone de travail confortable et vos <em>passaggi</em></a>; <a href="#guide-why-fry">Pourquoi <em>Ilya</em> écoute votre friture vocale</a>; <a href="#guide-why-profile">Ce qu’il faut à <em>Ilya</em> pour compléter un profil</a>.</p>
 
 						<h3 id="guide-qs-melody">Lire CHANT</h3>
 
@@ -488,11 +488,11 @@
 						<!-- Caractéristiques vocales (E.5 tranche 3, 2026-07-13).
 						     Traduction française attentive mais non native, à valider lors
 						     de la passe française de l'interface de calibration. -->
-						<h4 id="guide-markup-characteristics">Caractéristiques vocales : ambitus, tessiture et <em>passaggio</em></h4>
+						<h4 id="guide-markup-characteristics">Caractéristiques vocales : ambitus, zone de travail confortable et <em>passaggio</em></h4>
 
-						<p>Au-delà de ses résonances mesurées, un profil vocal peut porter trois caractéristiques facultatives, saisies dans VOIX, sous Décrire votre voix : l’ambitus (les notes confortables la plus grave et la plus aiguë), la tessiture (là où la voix vit, non ses extrêmes), et le <em>passaggio</em> (les deux bascules, grave et aiguë, qui encadrent la <em>zona di passaggio</em>; les deux sont nécessaires avant qu’il soit signalé). Chacune se règle au moyen d’un sélecteur de note : choisissez la lettre, l’altération et l’octave, et la note s’affiche sur une petite portée en confirmation.</p>
+						<p>Au-delà de ses résonances mesurées, un profil vocal peut porter trois caractéristiques facultatives, saisies dans VOIX, sous Décrire votre voix : l’ambitus (les notes confortables la plus grave et la plus aiguë), la zone de travail confortable (là où la voix vit, non ses extrêmes), et le <em>passaggio</em> (les deux bascules, grave et aiguë, qui encadrent la <em>zona di passaggio</em>; les deux sont nécessaires avant qu’il soit signalé). Chacune se règle au moyen d’un sélecteur de note : choisissez la lettre, l’altération et l’octave, et la note s’affiche sur une petite portée en confirmation.</p>
 
-						<p>Ces valeurs se saisissent au clavier et ne se chantent pas, à dessein. Des extrêmes d’ambitus exigés devant un micro invitent à forcer, la tessiture relève du jugement plutôt que de la mesure, et une chanteuse ou un chanteur formé connaît généralement son <em>passaggio</em> mieux que ne le montrerait un échantillon rapide. Chaque champ est facultatif, et un champ vide ne bloque jamais rien : l’analyse reste simplement large pour cette dimension, et un <em>passaggio</em> dont une bascule reste vide n’est pas signalé : il demeure non renseigné, non pas absent. Les valeurs s’enregistrent au fil de la saisie, appartiennent à la voix active, et peuvent être modifiées ou effacées à tout moment sous Décrire votre voix.</p>
+						<p>Ces valeurs se saisissent au clavier et ne se chantent pas, à dessein. Des extrêmes d’ambitus exigés devant un micro invitent à forcer, la zone de travail confortable relève du jugement plutôt que de la mesure, et une chanteuse ou un chanteur formé connaît généralement son <em>passaggio</em> mieux que ne le montrerait un échantillon rapide. Chaque champ est facultatif, et un champ vide ne bloque jamais rien : l’analyse reste simplement large pour cette dimension, et un <em>passaggio</em> dont une bascule reste vide n’est pas signalé : il demeure non renseigné, non pas absent. Les valeurs s’enregistrent au fil de la saisie, appartiennent à la voix active, et peuvent être modifiées ou effacées à tout moment sous Décrire votre voix.</p>
 
 						<p id="guide-markup-how-ilya-reads"><strong>Comment <em>Ilya</em> lit votre voyelle.</strong> Vous chantez chaque voyelle en friture vocale, en gardant la forme de votre conduit vocal, et <em>Ilya</em> lit les résonances que cette forme produit. À partir de vos prises, <em>Ilya</em> établit votre profil de résonances. <em>Ilya</em> lit chaque prise quinze fois, chaque lecture étant faite pour une longueur de conduit vocal différente, et retient celle dont les résonances restent les plus stables du début à la fin de la note.</p>
 
@@ -742,7 +742,7 @@
 						</ol>
 
 						<p class="qs-leave"><strong>You leave with</strong> a resonance profile, measured from your own voice, that MELODY and INSIGHTS read from.</p>
-						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-range">Enter range, tessitura, and passaggio</a>; <a href="#guide-why-fry">Why <em>Ilya</em> listens to your fry</a>; <a href="#guide-why-profile">What <em>Ilya</em> needs to complete a profile</a>.</p>
+						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-range">Describe your range, comfortable working zone, and passaggi</a>; <a href="#guide-why-fry">Why <em>Ilya</em> listens to your fry</a>; <a href="#guide-why-profile">What <em>Ilya</em> needs to complete a profile</a>.</p>
 <!-- [OWED 6] -->
 
 						<h3 id="guide-qs-melody">Read MELODY</h3>
@@ -1122,11 +1122,11 @@
 							     paraphrase of the wizard phase, same-commit with the phase
 							     itself so the guide never leads the app. Copy drafted by
 							     Claude, flagged for Dann's review with the slice-3 strings. -->
-							<h4 id="guide-markup-characteristics">Voice characteristics: range, tessitura, and passaggio</h4>
+							<h4 id="guide-markup-characteristics">Voice characteristics: range, comfortable working zone, and passaggio</h4>
 
-							<p>Beyond its measured resonances, a voice profile can carry three optional characteristics, entered in VOICE, under Describe your voice: range (the lowest and highest comfortable notes), tessitura (where the voice lives, not its edges), and passaggio (the lower and upper turns that bound the zona di passaggio; both are needed before it is flagged). Each is set with a note picker: choose the letter, accidental, and octave, and the note renders on a small staff as confirmation.</p>
+							<p>Beyond its measured resonances, a voice profile can carry three optional characteristics, entered in VOICE, under Describe your voice: range (the lowest and highest comfortable notes), comfortable working zone (where the voice lives, not its edges), and passaggio (the lower and upper turns that bound the zona di passaggio; both are needed before it is flagged). Each is set with a note picker: choose the letter, accidental, and octave, and the note renders on a small staff as confirmation.</p>
 
-							<p>These values are typed, not sung, by design. Range extremes demanded of a microphone invite pushing, tessitura is a judgement rather than a measurement, and a trained singer usually knows their passaggio better than any quick sample could show it. Every field is optional, and a blank field never blocks anything: the analysis simply stays broad for that dimension, and a passaggio with either turn blank is not flagged, which marks it unlocated by you, not absent. Values save as they are entered, belong to the active voice, and can be edited or cleared anytime under Describe your voice.</p>
+							<p>These values are typed, not sung, by design. Range extremes demanded of a microphone invite pushing, the comfortable working zone is a judgement rather than a measurement, and a trained singer usually knows their passaggio better than any quick sample could show it. Every field is optional, and a blank field never blocks anything: the analysis simply stays broad for that dimension, and a passaggio with either turn blank is not flagged, which marks it unlocated by you, not absent. Values save as they are entered, belong to the active voice, and can be edited or cleared anytime under Describe your voice.</p>
 
 							<p id="guide-markup-how-ilya-reads"><strong>How <em>Ilya</em> reads your vowel.</strong> You sing each vowel in vocal fry, maintaining the shape of your vocal tract, and <em>Ilya</em> reads the resonances that shape makes. From your takes it builds your resonance profile. <em>Ilya</em> reads each take fifteen times over, each one made for a different length of vocal tract, and keeps the reading whose resonances stay steadiest from the beginning of the note to the end.</p>
 
