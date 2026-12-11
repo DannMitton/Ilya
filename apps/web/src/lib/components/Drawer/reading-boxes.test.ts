@@ -26,4 +26,14 @@ describe('the Stage reading box', () => {
 		expect(slot).toContain('{box.id}-checkbox');
 		expect(read('../../../../e2e/word-marks-saved.test.ts')).toContain(".spot-checkbox");
 	});
+
+	it('carries a line under it naming the rhyming word, in force or set aside (lane 135, ruled 2026-12-11)', () => {
+		expect(t('inspector.rhyme.inForce', 'en')).toBe('Sung to rhyme with «{word}» (Grayson 2012, p. 302).');
+		expect(t('inspector.rhyme.setAside', 'en')).toBe('Stage reading, in place of the rhyme with «{word}».');
+		expect(t('inspector.rhyme.inForce', 'fr')).toBe('Se chante de façon à rimer avec «\u00a0{word}\u00a0» (Grayson 2012, p. 302).');
+		expect(t('inspector.rhyme.setAside', 'fr')).toBe('Prononciation scénique, plutôt que la rime avec «\u00a0{word}\u00a0».');
+		const src = read('./InspectorPanel.svelte');
+		expect(src).toContain("note: t(rhymeSetAside ? 'inspector.rhyme.setAside' : 'inspector.rhyme.inForce', language).replace('{word}', word.rhymePartner)");
+		expect(read('./ReadingBoxes.svelte')).toContain('{#if box.note}<p class="reading-box-note {box.id}-note">{box.note}</p>{/if}');
+	});
 });

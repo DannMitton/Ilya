@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,456 keys.
+   This file holds 1,458 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -45,7 +45,7 @@
    guide.          5  lib/components/Reading/GuideSources.svelte, lib/components/Drawer/Drawer.svelte
    input.          8  lib/components/Drawer/IntakePanel.svelte
    insights.     227  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
-   inspector.     55  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte
+   inspector.     57  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte
    intake.        54  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           38  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         7  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
@@ -2738,6 +2738,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'inspector.spot.reconstitution': { en: 'Spot reconstitution',        fr: 'Reconstitution ponctuelle' },
 	// Rhyme lane 49, ruled 2026-11-11 23:05: the checkbox that sets an -кий rhyme reading aside; ticked, the word takes the stage reading.
 	'inspector.rhyme.stage':       { en: 'Stage reading',                fr: 'Prononciation scénique' },
+	// Rhyme lane 135, ruled by Dann 2026-12-11 15:00 Toronto: the line under the Stage reading box, naming the rhyming word (no IPA: the vowel follows the singer's notation).
+	'inspector.rhyme.inForce':     { en: 'Sung to rhyme with «{word}» (Grayson 2012, p. 302).', fr: 'Se chante de façon à rimer avec «\u00a0{word}\u00a0» (Grayson 2012, p. 302).' },
+	'inspector.rhyme.setAside':    { en: 'Stage reading, in place of the rhyme with «{word}».', fr: 'Prononciation scénique, plutôt que la rime avec «\u00a0{word}\u00a0».' },
 	'inspector.resetWordAria':     { en: 'Reset word to engine defaults', fr: 'Réinitialiser le mot aux valeurs par défaut' },
 	'inspector.editGlossAria':     { en: 'Edit gloss',                   fr: 'Modifier la glose' },
 	// The dictionary entry's part of speech (walk 5: « adjective » stood in English on the French page). RATIFIED by Dann

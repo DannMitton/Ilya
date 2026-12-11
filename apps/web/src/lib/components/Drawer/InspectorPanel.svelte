@@ -77,7 +77,7 @@
 	// word the singer set aside still draws it, ticked (rhyme lane 49, Fable amendment 4).
 	const readingBoxes = $derived<ReadingBox[]>([
 		...(canSpotToggle ? [{ id: 'spot' as const, label: spotCheckboxLabel, checked: spotReconstituted, onchange: () => onspotrecontoggle?.() }] : []),
-		...(word.rhymePartner !== undefined ? [{ id: 'rhyme' as const, label: t('inspector.rhyme.stage', language), checked: rhymeSetAside, onchange: () => onrhymetoggle?.() }] : []),
+		...(word.rhymePartner !== undefined ? [{ id: 'rhyme' as const, label: t('inspector.rhyme.stage', language), note: t(rhymeSetAside ? 'inspector.rhyme.setAside' : 'inspector.rhyme.inForce', language).replace('{word}', word.rhymePartner), checked: rhymeSetAside, onchange: () => onrhymetoggle?.() }] : []),
 	]);
 
 	// Per-entry reconstituted IPA map (index → reconstituted IPA for entries that differ)

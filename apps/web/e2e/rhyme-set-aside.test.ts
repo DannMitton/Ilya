@@ -35,6 +35,8 @@ test('a rhymed -кий reads [kʌj], explains itself, and its Stage reading box 
 	// Spot first, then Stage reading: a matched word reads [ʌ], which Reconstitution turns to [ɑ]
 	await expect(page.locator('.reading-box-label').nth(0).locator('.spot-checkbox')).toBeVisible();
 	await expect(page.locator('.reading-box-label').nth(1).locator('.rhyme-checkbox')).toBeVisible();
+	// The line under the box says why, naming the partner (lane 135, ruled 2026-12-11)
+	await expect(page.locator('.rhyme-note')).toHaveText('Sung to rhyme with «глубокой» (Grayson 2012, p. 302).');
 
 	// The ⟨и⟩ of the ending explains the reading and names the partner
 	await page.locator('.ribbon-body .atom', { has: page.locator('.atom-char', { hasText: /^и$/ }) }).last().click();
@@ -48,6 +50,8 @@ test('a rhymed -кий reads [kʌj], explains itself, and its Stage reading box 
 	await expect(word.locator('.ipa-row')).not.toContainText('kʌj');
 	await expect(stage).toBeVisible();
 	await expect(stage).toBeChecked();
+	await expect(page.locator('.rhyme-note')).toHaveText('Stage reading, in place of the rhyme with «глубокой».');
+	if (capture) await page.screenshot({ path: `${capture}/inspector-desktop-en-set-aside.png`, fullPage: false });
 
 	await stage.uncheck();
 	await expect(word.locator('.ipa-row')).toContainText('kʌj');
