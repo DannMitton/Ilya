@@ -1432,7 +1432,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:23; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting.
 	'pacifier.singFirst': { en: 'Sing {v} as you usually do, comfortably on a low or middle note.', fr: 'Chantez {v} comme d’habitude, confortablement, sur une note grave ou médiane.' },
 	// N.199 Step 7: the pause line, new English (Dann 2026-11-13 01:05) and French (10:30); it replaces "Stop, and keep the shape." (ratified 2026-09-30 21:00).
-	'pacifier.pause': { en: 'Stop. Hold that shape, silently.', fr: 'Arrêtez. Gardez cette forme, en silence.' },
+	// Lane 134: "Hold" became "Maintain" (Dann's rule, lane 134: singer-facing copy never says "hold"). The French « Gardez » stands.
+	'pacifier.pause': { en: 'Stop. Maintain that shape, silently.', fr: 'Arrêtez. Gardez cette forme, en silence.' },
 	'pacifier.beginPhonating': { en: 'Now {v} in vocal fry.', fr: 'Maintenant, {v} en friture vocale.' },
 	// N.203 words supplement item 8 (RATIFIED 2026-11-16 01:38), overriding sheet line 16's last cue.
 	'pacifier.nowSustain': { en: 'Now sustain. Ilya is measuring.', fr: 'Soutenez maintenant. Ilya mesure.' },
