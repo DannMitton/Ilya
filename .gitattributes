@@ -2,3 +2,45 @@
 # Suppress text diffs for them: they are generated data, not source.
 data/dictionary.*.json -diff linguist-generated=true
 data/*.json linguist-generated=true
+
+# Release archives (GitHub's source zip, which Zenodo keeps permanently) carry the software, not the working records.
+# The records stay in the repository. Ruled by Dann: see the Zenodo thread.
+docs/memory/** export-ignore
+docs/sessions/** export-ignore
+# Test fixtures that live among the records stay in the archive, so its tests run.
+# Each folder on the way to a fixture is unset too, or git leaves the whole folder out.
+docs/sessions/measure-final-test-set3_2026-10-11 -export-ignore
+docs/sessions/measure-final-test-set3_2026-10-11/ten -export-ignore
+docs/sessions/measure-final-test-set3_2026-10-11/ten/drops -export-ignore
+docs/sessions/measure-m-p-r74_2026-10-11 -export-ignore
+docs/sessions/measure-m-p-r74_2026-10-11/step1 -export-ignore
+docs/sessions/measure-m-p-r74_2026-10-11/step1/drops -export-ignore
+docs/sessions/measure-m-p-r74_2026-10-11/step2 -export-ignore
+docs/sessions/measure-m-p-r74_2026-10-11/step2/drops -export-ignore
+docs/sessions/measure-m-p-r74_2026-10-11/step3on -export-ignore
+docs/sessions/measure-m-p-r74_2026-10-11/step3on/drops -export-ignore
+docs/sessions/measure-phase1_r1_2026-10-02 -export-ignore
+docs/sessions/measure-set3-four-below_2026-10-11 -export-ignore
+docs/sessions/measure-set3-four-below_2026-10-11/after -export-ignore
+docs/sessions/measure-set3-four-below_2026-10-11/after/drops -export-ignore
+docs/sessions/measure-set3-four-below_2026-10-11/before -export-ignore
+docs/sessions/measure-set3-four-below_2026-10-11/before/drops -export-ignore
+docs/sessions/measure-set3-four-below_2026-10-11/superseded -export-ignore
+docs/sessions/measure-set3-four-below_2026-10-11/superseded/after-first-ilya7 -export-ignore
+docs/sessions/measure-set3-four-below_2026-10-11/superseded/after-first-ilya7/drops -export-ignore
+docs/sessions/n199-calibrate -export-ignore
+docs/sessions/n199-calibrate/drawings-r4 -export-ignore
+docs/sessions/welcome-sheet -export-ignore
+docs/sessions/welcome-sheet/ilya-welcome-2026-12-03-en.html -export-ignore
+docs/sessions/welcome-sheet/ilya-welcome-2026-12-03-fr.html -export-ignore
+docs/sessions/welcome-sheet/ilya-welcome-draft-17.html -export-ignore
+docs/sessions/n199-calibrate/drawings-r4/** -export-ignore
+docs/sessions/measure-phase1_r1_2026-10-02/tchaikovsky-op38-3-voice.musicxml -export-ignore
+docs/sessions/measure-final-test-set3_2026-10-11/ten/drops/S.musicxml -export-ignore
+docs/sessions/measure-m-p-r74_2026-10-11/step1/drops/L.musicxml -export-ignore
+docs/sessions/measure-m-p-r74_2026-10-11/step2/drops/I.musicxml -export-ignore
+docs/sessions/measure-m-p-r74_2026-10-11/step3on/drops/L.musicxml -export-ignore
+docs/sessions/measure-set3-four-below_2026-10-11/after/drops/L.musicxml -export-ignore
+docs/sessions/measure-set3-four-below_2026-10-11/after/drops/S.musicxml -export-ignore
+docs/sessions/measure-set3-four-below_2026-10-11/before/drops/S.musicxml -export-ignore
+docs/sessions/measure-set3-four-below_2026-10-11/superseded/after-first-ilya7/drops/S.musicxml -export-ignore

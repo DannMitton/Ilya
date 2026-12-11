@@ -73,7 +73,7 @@
 
 						<h4 id="guide-cite">Comment citer Ilya?</h4>
 
-						<p>Nommez la version qu’imprime le pied de votre page : MITTON, Dann. <em>Ilya</em> {ILYA_VERSION}, {ILYA_VERSION_YEAR}. https://ilya.dannmitton.com.</p>
+						<p>Nommez la version qu’imprime le pied de votre page : MITTON, Dann. {ILYA_VERSION_YEAR}. <em>Ilya</em> {ILYA_VERSION}. https://ilya.dannmitton.com.</p>
 
 						<!-- The forecast philosophy (Dann's copy, 2026-07-12), in French.
 						     Traduction française attentive mais non native, à valider lors
@@ -388,7 +388,7 @@
 
 						<h4 id="guide-cite">How do I cite Ilya?</h4>
 
-						<p>Name the release that the footer of your page prints: Mitton, Dann. <em>Ilya</em> {ILYA_VERSION}. {ILYA_VERSION_YEAR}. https://ilya.dannmitton.com.</p>
+						<p>Name the release that the footer of your page prints: Mitton, Dann. {ILYA_VERSION_YEAR}. <em>Ilya</em> {ILYA_VERSION}. https://ilya.dannmitton.com.</p>
 
 							<!-- The forecast philosophy (Dann's copy, 2026-07-12): the
 							     statement of what the Markup page is and is not. Its own findable
