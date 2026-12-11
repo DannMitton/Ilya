@@ -170,6 +170,8 @@ every picture in the project.**
 
 ## Group F: release day. His
 
+**The runsheet for this group is `plan-release-day-ilya-2027_r2_2026-12-10.md`**, in this folder, with Fable's review of r1 beside it (`review-fable-plan-release-day_r1_2026-12-10.md`). It expands F1 to F3 into steps and changes nothing above. Linked by the desk 2026-12-10.
+
 - `[ ]` `[D]` F1. `main` moves to the new Ilya; version 2026b with a git tag and a GitHub
   release; `CITATION.cff` dated.
 - `[ ]` `[D]` F2. The announcement, ratified by him, saying once that Ilya is now under the
