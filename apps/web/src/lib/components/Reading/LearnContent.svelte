@@ -1780,7 +1780,7 @@
 						consonnes toujours dures. Il est la conséquence acoustique de toute
 						consonne dure rencontrant ⟨и⟩&#160;: la voyelle se plie à la réalité
 						articulatoire de la consonne.</p>
-
+						<p><strong>Quand le poème rime.</strong> Par défaut, <em>Ilya</em> prononce la terminaison inaccentuée ⟨-кий⟩ (de même ⟨-гий⟩ et ⟨-хий⟩) [kɨj]&#160;: c’est la prononciation scénique, à vélaire dure. La poésie russe ancienne fait souvent rimer cette terminaison avec un ⟨-ой⟩ inaccentué, et Grayson donne la priorité à la rime&#160;: lorsque le poème réunit les deux, chantez ⟨-ий⟩ [ʌj], la voyelle réduite de la section 4 (Grayson 2012, p. 302). Dans «&#160;Ночь печальна, как мечты мои…&#160;» de Bounine, широкой termine le deuxième vers et одинокий le troisième; <em>Ilya</em> prononce donc одинокий avec [kʌj], pour que la rime sonne. <em>Ilya</em> cherche une telle paire à la fin des vers d’une même strophe, à trois vers d’écart au plus. La fiche du mot nomme alors le mot qui rime, et cocher «&#160;Prononciation scénique&#160;» ramène la terminaison à [kɨj].</p>
 
 						<div class="chapter-band band-learn">
 							<div class="band-kicker">Section 7</div>
@@ -3790,7 +3790,7 @@
 						then, is not confined to always-hard consonants. It is the acoustic
 						consequence of any hard consonant meeting ⟨и⟩: the vowel yields to the
 						consonant’s articulatory reality.</p>
-
+						<p><strong>When the poem rhymes.</strong> By default, <em>Ilya</em> reads the unstressed ending ⟨-кий⟩ (likewise ⟨-гий⟩ and ⟨-хий⟩) as [kɨj]: the stage reading, with a hard velar. Older Russian verse often rhymes this ending with an unstressed ⟨-ой⟩, and Grayson gives the rhyme precedence: where the poem pairs the two, sing ⟨-ий⟩ as [ʌj], the reduced vowel of Section 4 (Grayson 2012, p. 302). In Bunin’s «Ночь печальна, как мечты мои…», широкой ends the second line and одинокий the third, so <em>Ilya</em> reads одинокий with [kʌj] to match. <em>Ilya</em> looks for such a pair at the ends of lines in the same stanza, up to three lines apart. The word’s card then names the rhyming word, and ticking Stage reading brings the ending back to [kɨj].</p>
 
 						<div class="chapter-band band-learn">
 							<div class="band-kicker">Section 7</div>

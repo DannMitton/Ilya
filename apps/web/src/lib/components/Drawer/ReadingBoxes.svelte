@@ -3,6 +3,8 @@
 	export interface ReadingBox {
 		id: 'spot' | 'rhyme';
 		label: string;
+		/** A line under the box saying why the word reads as it does (the rhyme box names its partner, lane 135). */
+		note?: string;
 		checked: boolean;
 		onchange: () => void;
 	}
@@ -24,6 +26,7 @@
 			<span class="reading-box-text">{box.label}</span>
 			<input type="checkbox" class="reading-checkbox {box.id}-checkbox" checked={box.checked} onchange={box.onchange} />
 		</label>
+		{#if box.note}<p class="reading-box-note {box.id}-note">{box.note}</p>{/if}
 	{/each}
 </div>
 
@@ -52,6 +55,16 @@
 		cursor: pointer;
 		margin: 0;
 		flex-shrink: 0;
+	}
+
+	.reading-box-note {
+		margin: 0;
+		max-width: 16rem;
+		text-align: right;
+		font-family: var(--font-sans);
+		font-size: 0.7rem;
+		line-height: 1.35;
+		color: var(--ink-secondary);
 	}
 
 	.reading-box-text {
