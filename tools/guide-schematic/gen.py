@@ -57,9 +57,12 @@ def tile(cx,cy,col,icon,key,mode='fill',size=T,side='below'):
         o.append(f'<path d="{sq(cx,cy,size)}" fill="{col}"/>'); o.append(ic('#fff'))
     n,s_=L[key][0],L[key][1]
     if side=='right':  # label beside the tile, so arrows can leave from its bottom
-        o.append(f'<text x="{cx+h+14}" y="{cy-2}" class="n" style="text-anchor:start">{n}</text>'); o.append(f'<text x="{cx+h+14}" y="{cy+17}" class="s" style="text-anchor:start">{s_}</text>')
+        sl=s_.split('|'); y0=cy-2-(len(sl)-1)*8
+        o.append(f'<text x="{cx+h+14}" y="{y0}" class="n" style="text-anchor:start">{n}</text>')
+        for i,t in enumerate(sl): o.append(f'<text x="{cx+h+14}" y="{y0+19+i*17}" class="s" style="text-anchor:start">{t}</text>')
     else:
-        o.append(f'<text x="{cx}" y="{cy+h+23}" class="n">{n}</text>'); o.append(f'<text x="{cx}" y="{cy+h+42}" class="s">{s_}</text>')
+        o.append(f'<text x="{cx}" y="{cy+h+23}" class="n">{n}</text>')
+        for i,t in enumerate(s_.split('|')): o.append(f'<text x="{cx}" y="{cy+h+42+i*17}" class="s">{t}</text>')
     if len(L[key])>2: o.append(f'<text x="{cx}" y="{cy+h+59}" class="s" style="font-style:italic">{L[key][2]}</text>')
     if key+'_badge' in L:
         bt=L[key+'_badge'][0]; bw=len(bt)*9+14

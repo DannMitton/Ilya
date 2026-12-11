@@ -98,5 +98,24 @@
  ],
  "device_textw": [
   345
+ ],
+ "store_m": [
+  "Your songs, corrections, and voices|stay on your device."
+ ],
+ "models_m": [
+  "Models host",
+  "music reader models,|downloaded on first scan"
+ ],
+ "in_score_m": [
+  "A score",
+  "PDF, notation file,|or photo"
+ ],
+ "won_m": [
+  "Words on notes",
+  "one vowel|on each note"
+ ],
+ "analysis_m": [
+  "Analysis",
+  "voice meets|music"
  ]
 }

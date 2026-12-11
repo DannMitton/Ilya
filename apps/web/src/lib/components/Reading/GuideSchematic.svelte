@@ -8,6 +8,8 @@
 	import type { Language } from '$lib/i18n';
 	import en from './schematic/how-ilya-works.en.svg?raw';
 	import fr from './schematic/how-ilya-works.fr.svg?raw';
+	import enPhone from './schematic/how-ilya-works.en.phone.svg?raw';
+	import frPhone from './schematic/how-ilya-works.fr.phone.svg?raw';
 
 	let { language }: { language: Language } = $props();
 
@@ -49,7 +51,8 @@
 </script>
 
 <figure class="hiw-figure">
-	{@html language === 'fr' ? fr : en}
+	<div class="hiw-wide">{@html language === 'fr' ? fr : en}</div>
+	<div class="hiw-narrow">{@html language === 'fr' ? frPhone : enPhone}</div>
 </figure>
 
 <div class="hiw-key">
@@ -73,6 +76,18 @@
 	.hiw-figure {
 		margin: 1.5rem 0 1rem;
 	}
+	/* A phone gets its own, narrower drawing of the same parts. */
+	.hiw-narrow {
+		display: none;
+	}
+	@media (max-width: 40rem) {
+		.hiw-wide {
+			display: none;
+		}
+		.hiw-narrow {
+			display: block;
+		}
+	}
 	.hiw-figure :global(svg.hiw) {
 		display: block;
 		width: 100%;
@@ -84,7 +99,8 @@
 		grid-template-columns: max-content minmax(10rem, 14rem) minmax(12rem, 1fr);
 		column-gap: 1.75rem;
 		align-items: start;
-		margin: 0 0 2rem;
+		/* lines up with the drawing's beige panel, which sits 20/960 in from each side */
+		margin: 0 2.0833% 2rem;
 		font-size: 0.85rem;
 		line-height: 1.4;
 	}
@@ -99,6 +115,8 @@
 	@media (max-width: 40rem) {
 		.hiw-key {
 			grid-template-columns: 1fr;
+			/* the phone drawing's panel sits 12/520 in */
+			margin: 0 2.3077% 2rem;
 		}
 	}
 	.hiw-key li {

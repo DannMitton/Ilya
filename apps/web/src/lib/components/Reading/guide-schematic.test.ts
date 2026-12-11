@@ -8,7 +8,7 @@ import { render } from 'svelte/server';
 import GuideContent from './GuideContent.svelte';
 
 const body = (language: 'en' | 'fr') => render(GuideContent, { props: { language } }).body;
-const svg = (l: 'en' | 'fr') => readFileSync(new URL(`./schematic/how-ilya-works.${l}.svg`, import.meta.url), 'utf8');
+const svg = (l: 'en' | 'fr' | 'en.phone' | 'fr.phone') => readFileSync(new URL(`./schematic/how-ilya-works.${l}.svg`, import.meta.url), 'utf8');
 
 describe('GUIDE, the How Ilya works schematic', () => {
 	it('sits after "What does Ilya do?" and before the paste question, in both languages', () => {
@@ -28,7 +28,7 @@ describe('GUIDE, the How Ilya works schematic', () => {
 		expect(svg('fr')).toContain('>ROC<');
 	});
 	it('keeps its styles and ids to itself', () => {
-		for (const l of ['en', 'fr'] as const) {
+		for (const l of ['en', 'fr', 'en.phone', 'fr.phone'] as const) {
 			const s = svg(l);
 			const css = s.match(/<style>([\s\S]*?)<\/style>/)![1];
 			for (const rule of css.split('}').map((r) => r.trim()).filter(Boolean)) expect(rule.startsWith('.hiw ')).toBe(true);

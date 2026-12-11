@@ -98,5 +98,36 @@
  ],
  "device_textw": [
   367
+ ],
+ "store_m": [
+  "Vos mélodies, corrections et voix|restent sur votre appareil."
+ ],
+ "models_m": [
+  "Hôte des modèles",
+  "modèles du lecteur de musique,|téléchargés à la première|numérisation"
+ ],
+ "in_score_m": [
+  "Une partition",
+  "PDF, fichier de notation|ou photo"
+ ],
+ "won_m": [
+  "Mots sur les notes",
+  "une voyelle|sur chaque note"
+ ],
+ "profile_m": [
+  "Profil de résonances",
+  "la carte|de votre voix"
+ ],
+ "analysis_m": [
+  "Analyse",
+  "la voix rencontre|la musique"
+ ],
+ "INSIGHTS_m": [
+  "APERÇUS",
+  "ce que cela signifie|pour vous"
+ ],
+ "transcribe_m": [
+  "Transcription",
+  "le moteur API|de Grayson"
  ]
 }
