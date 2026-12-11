@@ -19,9 +19,6 @@
 			text: 'Text',
 			music: 'Music',
 			voice: 'Voice',
-			solid: '<strong>Solid:</strong> what you bring',
-			raised: '<strong>Raised:</strong> the output <em>Ilya</em> makes for you',
-			pale: '<strong>Pale:</strong> what <em>Ilya</em> works out',
 			outline: '<strong>Outline:</strong> a supporting part',
 			dashed: '<strong>Dashed line:</strong> a reader. OCR (optical character recognition) reads words, and OMR (optical music recognition) reads notes. Each can misread, so you must check its work and apply corrections.'
 		},
@@ -29,9 +26,6 @@
 			text: 'Texte',
 			music: 'Musique',
 			voice: 'Voix',
-			solid: '<strong>Plein :</strong> ce que vous apportez',
-			raised: '<strong>En relief :</strong> ce qu’<em>Ilya</em> produit pour vous',
-			pale: '<strong>Pâle :</strong> ce qu’<em>Ilya</em> détermine',
 			outline: '<strong>Contour :</strong> un élément d’appui',
 			dashed: '<strong>Pointillé :</strong> un lecteur. La ROC (reconnaissance optique de caractères) lit les mots, et la ROM (reconnaissance optique de la musique) lit les notes. Chacun peut se tromper, alors vous devez vérifier son travail et apporter les corrections.'
 		}
@@ -62,11 +56,6 @@
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={RS} /></svg><span>{L.voice}</span></li>
 	</ul>
 	<ul>
-			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill={SG} /></svg><span>{@html L.solid}</span></li>
-			<li><svg viewBox="0 0 28 28" aria-hidden="true" style="overflow:visible"><path d={full} transform="translate(0 3)" fill="#3A2F25" opacity=".3" /><path d={full} fill={LV} /></svg><span>{@html L.raised}</span></li>
-			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill="#DBC8CC" /></svg><span>{@html L.pale}</span></li>
-	</ul>
-	<ul>
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#ECF0EA" stroke="#7D9D76" stroke-width="2.2" /></svg><span>{@html L.outline}</span></li>
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#F1EDF5" stroke="#9F85BC" stroke-width="2.2" stroke-dasharray="4 3" /></svg><span>{@html L.dashed}</span></li>
 	</ul>
@@ -93,10 +82,10 @@
 		width: 100%;
 		height: auto;
 	}
-	/* Three columns: colours, fills, outlines. The last takes the most room for the reader line. */
+	/* Two columns: colours, then outlines. Fills need no key (Dann, 2026-12-11). */
 	.hiw-key {
 		display: grid;
-		grid-template-columns: max-content minmax(10rem, 14rem) minmax(12rem, 1fr);
+		grid-template-columns: max-content minmax(12rem, 1fr);
 		column-gap: 1.75rem;
 		align-items: start;
 		/* lines up with the drawing's beige panel, which sits 20/960 in from each side */
