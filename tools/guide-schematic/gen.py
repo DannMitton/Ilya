@@ -4,7 +4,7 @@ Run from the repo root:
   python3 tools/guide-schematic/gen.py tools/guide-schematic/fr.json apps/web/src/lib/components/Reading/schematic/how-ilya-works.fr.svg
 Labels live in en.json and fr.json. The SVG is inlined in the page (an <img> SVG cannot use the app's fonts),
 so its <style> is scoped to .hiw and its ids carry the hiw- prefix."""
-import math, json, sys
+import math, json, sys, re
 L=json.load(open(sys.argv[1])); T=76; H=T/2
 INK='#1a1612'; INK2='#4a4540'; INK3='#6A655F'; W='#fff'
 C={'in':'#5B6E80','read':'#788DB1','rule':'#3A352F','text':'#45693C','card':'#7D9D76','mel':'#6C4D8C','loupe':'#9F85BC','ins':'#7C4E59'}
@@ -44,17 +44,25 @@ SGm,LVm='#7D9D76','#9F85BC'
 WASH={SG:'#ECF0EA',LV:'#F1EDF5'}
 HEAD={SG:'#C4D3C1',LV:'#D4C8E1',RS:'#DBC8CC'}
 WASH={SG:'#ECF0EA',LV:'#F1EDF5',RS:'#F3EDEE'}
-def tile(cx,cy,col,icon,key,mode='fill',size=T):
+MIDC={SG:'#7D9D76',LV:'#9F85BC',RS:'#A57F88'}  # one tier less saturated than the jewel colour
+def tile(cx,cy,col,icon,key,mode='fill',size=T,side='below'):
     h=size/2; k=size/T
     def ic(c): return f'<g transform="translate({cx},{cy}) scale({k:.3f})" fill="none" stroke="{c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">{I[icon]}</g>'.replace('#fff',c)
     if mode in ('wash','dash'):
         d=' stroke-dasharray="7 5"' if mode=='dash' else ''
-        o.append(f'<path d="{sq(cx,cy,size-3)}" fill="{WASH[col]}" stroke="{col}" stroke-width="2.6"{d}/>'); o.append(ic(col))
+        o.append(f'<path d="{sq(cx,cy,size-3)}" fill="{WASH[col]}" stroke="{MIDC[col]}" stroke-width="2.6"{d}/>'); o.append(ic(col))  # supporting parts: a lighter perimeter, so only the top and bottom rows are fully saturated
     elif mode=='mid':
         o.append(f'<path d="{sq(cx,cy,size)}" fill="{HEAD.get(col,"#CFC7B6")}"/>'); o.append(ic(col))
     else:
         o.append(f'<path d="{sq(cx,cy,size)}" fill="{col}"/>'); o.append(ic('#fff'))
-    n,s_=L[key][0],L[key][1]; o.append(f'<text x="{cx}" y="{cy+h+23}" class="n">{n}</text>'); o.append(f'<text x="{cx}" y="{cy+h+42}" class="s">{s_}</text>')
+    n,s_=L[key][0],L[key][1]
+    if side=='right':  # label beside the tile, so arrows can leave from its bottom
+        sl=s_.split('|'); y0=cy-2-(len(sl)-1)*8
+        o.append(f'<text x="{cx+h+14}" y="{y0}" class="n" style="text-anchor:start">{n}</text>')
+        for i,t in enumerate(sl): o.append(f'<text x="{cx+h+14}" y="{y0+19+i*17}" class="s" style="text-anchor:start">{t}</text>')
+    else:
+        o.append(f'<text x="{cx}" y="{cy+h+23}" class="n">{n}</text>')
+        for i,t in enumerate(s_.split('|')): o.append(f'<text x="{cx}" y="{cy+h+42+i*17}" class="s">{t}</text>')
     if len(L[key])>2: o.append(f'<text x="{cx}" y="{cy+h+59}" class="s" style="font-style:italic">{L[key][2]}</text>')
     if key+'_badge' in L:
         bt=L[key+'_badge'][0]; bw=len(bt)*9+14
@@ -87,18 +95,19 @@ def cloud2(cx,cy,key,side):
     o.append(f'<text x="{x}" y="{cy-6}" class="n" style="text-anchor:{an}">{L[key][0]}</text>')
     for i,t in enumerate(lines): o.append(f'<text x="{x}" y="{cy+13+i*18}" class="s" style="text-anchor:{an}">{t}</text>')
 FT,FB=110,1110
-DX=WID//2; BW=660; BT=FT+22; BH=110
+DX=WID//2; BW=620; BT=FT+22; BH=110  # BW fits the longer (French) device line with even air
 cloud2(DX-170,48,'web','l'); cloud2(DX+170,48,'models','r')
 o.append(f'<rect x="20" y="{FT}" width="{WID-40}" height="{FB-FT}" rx="30" fill="#ECE6D8"/>')
 line([(DX-170,74),(DX-170,BT-3)],dash=True); line([(DX+170,74),(DX+170,BT-3)],dash=True)
 o.append(f'<rect x="{DX-BW//2}" y="{BT}" width="{BW}" height="{BH}" rx="34" fill="#F5F1E8" stroke="#D8D4C8" stroke-width="1.5"/>')
-ix=DX-BW//2+70
-o.append(f'<g transform="translate({ix},{BT+56})" fill="none" stroke="{INK2}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="-30" y="-20" width="50" height="34" rx="3"/><path d="M-38 19 H28"/><rect x="30" y="-16" width="20" height="36" rx="4"/><path d="M37 15 H43"/></g>')
-o.append(f'<text x="{ix+80}" y="{BT+40}" class="dv">{L["device"][0]}</text><text x="{ix+80}" y="{BT+68}" class="s" style="text-anchor:start;font-size:15px">{L["device"][1]}</text><text x="{ix+80}" y="{BT+88}" class="s" style="text-anchor:start;font-size:15px">{L["store"][0]}</text>')
+TW=L.get('device_textw',[360])[0]  # widest device line, measured in the browser
+ix=round(DX-(144+TW)/2+44)  # icons span ix-44..ix+66, text starts at ix+100: centre the whole group
+o.append(f'<g transform="translate({ix},{BT+56})" fill="none" stroke="{INK2}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="-36" y="-20" width="50" height="34" rx="3"/><path d="M-44 19 H22"/><path d="M34 -28 V28" stroke-width="2"/><rect x="46" y="-16" width="20" height="36" rx="4"/><path d="M53 15 H59"/></g>')
+o.append(f'<text x="{ix+100}" y="{BT+40}" class="dv">{L["device"][0]}</text><text x="{ix+100}" y="{BT+68}" class="s" style="text-anchor:start;font-size:15px">{L["device"][1]}</text><text x="{ix+100}" y="{BT+88}" class="s" style="text-anchor:start;font-size:15px">{L["store"][0]}</text>')
 tile(A,Y1,SG,'text','in_text'); tile(B,Y1,LV,'score','in_score'); tile(Cc,Y1,RS,'voice','in_voice')
-tile(RL,Y2,LV,'treader','treader','dash'); tile(RR,Y2,LV,'mreader','mreader','dash')
+tile(RL,Y2,SG,'treader','treader','dash'); tile(RR,Y2,LV,'mreader','mreader','dash')  # text work is sage, notation lavender (hue-per-idea rule)
 tile(A,Y3,SG,'ipa','transcribe','mid'); tile(B,Y3,LV,'won','won','mid'); tile(Cc,Y3,RS,'profile','profile','mid')
-tile(AX,Y4,'#3A352F','analysis','analysis','mid')
+tile(AX,Y4,'#3A352F','analysis','analysis','mid',side='right')
 [o.append(f'<path d="{sq(x,Y5+9,T)}" fill="#3A2F25" opacity=".45" filter="url(#hiw-lift)"/>') for x in (A,B,Cc)]
 tile(A,Y5,SG,'pageText','TEXT'); tile(B,Y5,LV,'staff','MELODY'); tile(Cc,Y5,RS,'bars','INSIGHTS')
 SX=150
@@ -111,13 +120,13 @@ LB=H+50
 line([(A,Y1+LB),(A,Y3-E)]); line([(A,Y3+LB),(A,Y5-E)])
 line([(A+E,Y3),(B-E,Y3)])
 fy=Y1+LB
-line([(B,fy),(B,Y3-E)]); lab(B+8,fy+18,L['a_file'][0],'start'); lab(B+8,fy+35,L['a_file'][1],'start')
+line([(B,fy),(B,Y3-E)])
 line([(B-E,Y1),(RL,Y1),(RL,Y2-E)]); line([(B+E,Y1),(RR,Y1),(RR,Y2-E)]); lab((B-E+RL)/2,Y1-9,L['a_scanL'][0]); lab((B+E+RR)/2,Y1-9,L['a_scanR'][0])
 line([(RL+E,Y2),(B-18,Y2),(B-18,Y3-E)]); line([(RR-E,Y2),(B+18,Y2),(B+18,Y3-E)])
 line([(Cc,Y1+LB),(Cc,Y3-E)])
 line([(B+E,Y3),(AX-16,Y3),(AX-16,Y4-E)]); line([(Cc-E,Y3),(AX+16,Y3),(AX+16,Y4-E)])
-line([(AX-E,Y4),(B,Y4),(B,Y5-E)]); line([(AX+E,Y4),(Cc,Y4),(Cc,Y5-E)])
-o.append(f'<path d="M{B+E},{Y5} L{Cc-E},{Y5}" fill="none" stroke="{INK3}" stroke-width="1.9" marker-start="url(#hiw-ah)" marker-end="url(#hiw-ah)"/>')
+# Analysis feeds both screens: two arrows leave its bottom and turn, left to MELODY and right to INSIGHTS
+line([(AX-12,Y4+E),(AX-12,Y5),(B+E,Y5)]); line([(AX+12,Y4+E),(AX+12,Y5),(Cc-E,Y5)])
 # satellites
 sh=ST/2+3
 line([(A-H-1,Y5),(A-SX+ST/2,Y5)],arrow=False)
@@ -130,4 +139,7 @@ st=f'''<style>.hiw text{{font-family:'Source Sans 3',system-ui,-apple-system,'Se
 .hiw .a{{font-size:13.5px;font-style:italic;fill:{INK2};paint-order:stroke;stroke:#ECE6D8;stroke-width:6px}}
 .hiw .bd{{font-size:12.5px;font-weight:600;text-anchor:middle;letter-spacing:.04em}}.hiw .dv{{font-family:'Source Serif 4',Georgia,serif;font-size:21px;font-weight:600}}</style>'''
 df=f'<defs><marker id="hiw-ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="{INK3}"/></marker><filter id="hiw-lift" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="6"/></filter></defs>'
-open(sys.argv[2],'w').write(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WID} {HT}" class="hiw" role="img" aria-label="{L["aria"][0]}">{st}{df}'+"".join(x for x in o if x)+'</svg>')
+svg_out=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {WID} {HT}" class="hiw" role="img" aria-label="{L["aria"][0]}">{st}{df}'+"".join(x for x in o if x)+'</svg>'
+# House style: the name Ilya is always in italics, in visible text (not the aria-label).
+svg_out=re.sub(r'>([^<]*)<',lambda m:'>'+m.group(1).replace('Ilya','<tspan font-style="italic">Ilya</tspan>')+'<',svg_out)
+open(sys.argv[2],'w').write(svg_out)

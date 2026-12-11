@@ -8,7 +8,7 @@ import { render } from 'svelte/server';
 import GuideContent from './GuideContent.svelte';
 
 const body = (language: 'en' | 'fr') => render(GuideContent, { props: { language } }).body;
-const svg = (l: 'en' | 'fr') => readFileSync(new URL(`./schematic/how-ilya-works.${l}.svg`, import.meta.url), 'utf8');
+const svg = (l: 'en' | 'fr' | 'en.phone' | 'fr.phone') => readFileSync(new URL(`./schematic/how-ilya-works.${l}.svg`, import.meta.url), 'utf8');
 
 describe('GUIDE, the How Ilya works schematic', () => {
 	it('sits after "What does Ilya do?" and before the paste question, in both languages', () => {
@@ -28,12 +28,21 @@ describe('GUIDE, the How Ilya works schematic', () => {
 		expect(svg('fr')).toContain('>ROC<');
 	});
 	it('keeps its styles and ids to itself', () => {
-		for (const l of ['en', 'fr'] as const) {
+		for (const l of ['en', 'fr', 'en.phone', 'fr.phone'] as const) {
 			const s = svg(l);
 			const css = s.match(/<style>([\s\S]*?)<\/style>/)![1];
 			for (const rule of css.split('}').map((r) => r.trim()).filter(Boolean)) expect(rule.startsWith('.hiw ')).toBe(true);
 			for (const id of s.matchAll(/ id="([^"]+)"/g)) expect(id[1].startsWith('hiw-')).toBe(true);
 			expect(s).not.toContain('@import');
+		}
+	});
+	it('sets the name Ilya in italics wherever it shows, in the drawing and the legend', () => {
+		for (const l of ['en', 'fr'] as const) {
+			const visible = svg(l).replace(/aria-label="[^"]*"/, '').replace(/<tspan font-style="italic">Ilya<\/tspan>/g, '');
+			expect(visible).not.toContain('Ilya');
+			const b = body(l);
+			const legend = b.slice(b.indexOf('class="hiw-key'), b.indexOf('id="guide-paste"'));
+			expect(legend.replace(/<em>Ilya<\/em>/g, '')).not.toContain('Ilya');
 		}
 	});
 });
