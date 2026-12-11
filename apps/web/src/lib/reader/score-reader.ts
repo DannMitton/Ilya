@@ -28,15 +28,6 @@
 import type { DenigmaError, ResourceError } from './errors';
 import type { ScoreReaderRequest, ScoreReaderResponse } from './score-reader.worker';
 
-/**
- * Whether the score reader has loaded successfully at least once this page
- * session. Module-level, so it survives facade teardown: when the user leaves
- * the Markup page and returns, a new facade and Worker are created, but the
- * first-load copy ("Preparing the score reader. This will only happen once.")
- * is suppressed, because it did already happen once.
- */
-let hasLoadedBefore = false;
-
 /** Diagnostic-only generic lines used by the onerror backstop below. */
 const FAILURE_MESSAGE = 'The score reader could not read this file.';
 const LOAD_FAILURE_MESSAGE = 'The score reader could not be loaded.';
@@ -63,11 +54,6 @@ type PendingConversion = {
 };
 
 export class WorkerScoreReader implements ScoreReader {
-	/** True once the reader has loaded successfully at least once this session. */
-	static get hasLoadedBefore(): boolean {
-		return hasLoadedBefore;
-	}
-
 	private worker: Worker | null = null;
 	private ready: Promise<void> | null = null;
 	private readyResolve: (() => void) | null = null;
@@ -145,7 +131,6 @@ export class WorkerScoreReader implements ScoreReader {
 		switch (message.type) {
 			case 'ready':
 				this.currentWorkerReady = true;
-				hasLoadedBefore = true;
 				this.readyResolve?.();
 				return;
 			case 'load-error':
@@ -162,9 +147,7 @@ export class WorkerScoreReader implements ScoreReader {
 				this.pending.delete(message.id);
 				entry?.reject(message.error);
 				// The aborted instance is unrecoverable, so swap in a fresh warm
-				// Worker before the next conversion. hasLoadedBefore is already
-				// true, so the UI suppresses the first-load copy and the respawn
-				// is invisible.
+				// Worker before the next conversion.
 				this.restart();
 				return;
 			}

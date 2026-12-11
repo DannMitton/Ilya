@@ -9,7 +9,7 @@ import { waitForDictionary } from './helpers';
  */
 
 const FIXTURE = path.resolve(process.cwd(), 'src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml');
-const STATIC = 'Ilya — Russian Lyric Diction';
+const STATIC = 'Ilya: sung Russian made easier';
 const SONG = 'Without Sun, no. 1 Within Four Walls';
 
 const title = (page: Page) => page.evaluate(() => document.title);

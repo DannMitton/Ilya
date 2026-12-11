@@ -129,7 +129,7 @@ export function resolvesToWord(token: string, known: KnownForm, toClean: ToClean
  * and enclitic treatment. Lowercase; matching is case-insensitive.
  */
 const HYPHENATED_PARTICLES = new Set(['ли', 'ль', 'бы', 'б', 'же', 'ж']);
-const TRAILING_PUNCT = /[.,!?;:"""''\-‐‑–—]+$/;
+const TRAILING_PUNCT = /[.,!?;:"""''\-‐‑–—\u2026()\u201C\u201D\u201E\u2018\u2019]+$/;
 
 /**
  * Expand hyphenated particles into separate tokens, but only where the whole

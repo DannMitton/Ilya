@@ -65,11 +65,10 @@ export function slurLawSp(spanSp: number): number {
  * and the right one to `SLUR_CURVE_F - skew`, both still `h` from the chord, so the outer edge stays a single bow:
  * the control polygon stays convex and the curve can never take an S bend. A positive skew moves the peak right,
  * to `0.5 + 0.75 * skew` of the span, and steepens the right end; a negative one does the same on the left. The
- * v2 picture Dann chose measures about 0.06.
+ * v2 picture Dann chose measures about 0.06 (the largest skew below).
+ *
+ * The skews the planner tries, zero first, so an even line keeps a centred peak.
  */
-export const SLUR_SKEW_MAX = 0.06;
-
-/** The skews the planner tries, zero first, so an even line keeps a centred peak. */
 export const SLUR_SKEWS: readonly number[] = [0, 0.02, -0.02, 0.04, -0.04, 0.06, -0.06];
 
 /** The curve's x along its chord, as a fraction of the span, at parameter `u`, for control insets `f1` and `f2`. Monotonic for insets up to 0.5. */

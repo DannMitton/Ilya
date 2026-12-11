@@ -42,10 +42,6 @@ const SOURCES: readonly string[] = ['user-dictionary', 'user-composer', 'user-ov
 const WORD_KEY = /^\d+-\d+$/;
 const CHAR_KEY = /^\d+-\d+-\d+$/;
 
-export function emptyMarkMaps(): MarkMaps {
-	return { stress: new Map(), yo: new Map(), syllables: new Map(), spot: new Map(), rhyme: new Map() };
-}
-
 export function markMapsEmpty(maps: MarkMaps): boolean {
 	return maps.stress.size + maps.yo.size + maps.syllables.size + maps.spot.size + maps.rhyme.size === 0;
 }

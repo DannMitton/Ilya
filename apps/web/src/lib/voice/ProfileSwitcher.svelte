@@ -19,8 +19,6 @@
 	 *   ("every voice needs a name" without a dead end).
 	 * - First launch asks immediately: with no voices saved, this component
 	 *   renders the naming field itself and the wizard waits behind it.
-	 * - The whole control is inert during an active capture (the `disabled`
-	 *   prop, driven by the wizard's phase): preventive, not punitive.
 	 * - "Voice", not "User" or "Singer": Ilya measures the instrument, not
 	 *   the identity, and the default scales cleanly to variants and guests.
 	 *   French mode ("Voix N") arrived with N.22 (E.40, 2026-08-11). The
@@ -37,8 +35,6 @@
 	interface Props {
 		voices: VoiceMeta[];
 		activeId: string | null;
-		/** Inert during an active capture; the wizard drives this. */
-		disabled?: boolean;
 		/** N.22: active display language, threaded to the i18n dictionary. */
 		language: Language;
 		/** The prefilled sequential default for New/Duplicate/first launch. */
@@ -55,7 +51,6 @@
 	let {
 		voices,
 		activeId,
-		disabled = false,
 		language,
 		nextDefaultName,
 		onSelect,
@@ -120,14 +115,6 @@
 		closeAll();
 		onDelete();
 	}
-
-	// Inert means inert (Kimi's review, 2026-07-11): if the panel was open
-	// when a capture began, close it, so its inner verbs cannot switch or
-	// delete the active voice mid-capture. The header's disabled state
-	// alone only guarded the door, not the room.
-	$effect(() => {
-		if (disabled && mode !== 'closed') closeAll();
-	});
 
 	// Prefill the first-launch field once, at construction; the singer's
 	// typing is never fought by reactivity.
@@ -262,7 +249,6 @@
 			class="ps-header"
 			aria-label={`${active?.name ?? nextDefaultName}, options`}
 			aria-expanded={mode !== 'closed'}
-			{disabled}
 			onclick={toggle}
 		>
 			<span class="ps-name">{active?.name}</span>
@@ -380,12 +366,8 @@
 		color: var(--ink-secondary);
 		border-radius: 0.5rem;
 	}
-	.ps-header:hover:not(:disabled) {
+	.ps-header:hover {
 		background: var(--drawer-bg);
-	}
-	.ps-header:disabled {
-		cursor: default;
-		opacity: 0.6;
 	}
 	.ps-name {
 		font-size: 0.875rem;

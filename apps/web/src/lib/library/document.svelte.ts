@@ -49,7 +49,6 @@ import {
 	type MarkRow,
 	type OctaveReading,
 	type TempoChoice,
-	type Outcome,
 	type PoemSource,
 	type SongRecord,
 	type SongSource,
@@ -585,6 +584,3 @@ export class SongDocument {
 		return recordFromFields(this.#base, this.#snapshot());
 	}
 }
-
-/** Unused by the page; exported so the outcome type has one import site. */
-export type { Outcome };

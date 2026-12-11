@@ -15,14 +15,10 @@
 import type { AnalyzedScore } from './analysis-types';
 import { arcOutline, slurArcOutline } from './arc-outline';
 import { slurCurve, slurInsets, slurLawSp, slurShapeAt, SLUR_RISE_CAP_SP, SLUR_RISE_PER_H, SLUR_SKEWS } from './slur-curve';
-import { slurEndKey } from './printed-marks';
+import { escAttr, slurEndKey } from './printed-marks';
 import { numeralBox, type BracketRec } from './tuplet-bracket';
 import type { PreparedSmuflFont, RequiredGlyphName } from './smufl-metadata';
 import type { NoteBase, Pitch, SlurEnd, VocalLineEvent } from './types';
-
-function esc(s: string): string {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}
 
 /**
  * How far a syllabic slur's terminal sits from its notehead's centre, in stave
@@ -199,7 +195,7 @@ export function drawTies(c: ArcCtx, slurredIdx: ReadonlySet<number>, slurredBelo
        `textTie`, which is the lyric elision character. SMuFL has none either,
        so ties stay drawn geometry and there was never a second option. */
     parts.push(
-      `<path d="${arcOutline(x1, x2, ey, depth, arcInk.tieMid, arcInk.tieEnd)}" fill="#1a1612" data-tie${nxt ? '' : '-runon'}="${esc(e.id)}"/>`,
+      `<path d="${arcOutline(x1, x2, ey, depth, arcInk.tieMid, arcInk.tieEnd)}" fill="#1a1612" data-tie${nxt ? '' : '-runon'}="${escAttr(e.id)}"/>`,
     );
     lowestInk = Math.max(lowestInk, ey + Math.max(0, depth));
     highestInk = Math.min(highestInk, ey + Math.min(0, depth));
@@ -268,7 +264,7 @@ export function drawDerivedSlurs(c: ArcCtx, melismaSpans: readonly ArcMelismaSpa
          `last.x` at `sy`. `data-slur` stays: N.141 and N.142 both read this
          attribute to tell a slur from a tie. */
       parts.push(
-        `<path d="${slurArcOutline(first.x, sy, last.x, sy, -rise / SLUR_RISE_PER_H, arcInk.slurMid, arcInk.slurEnd)}" fill="#1a1612" data-slur="${esc(s.id)}"/>`,
+        `<path d="${slurArcOutline(first.x, sy, last.x, sy, -rise / SLUR_RISE_PER_H, arcInk.slurMid, arcInk.slurEnd)}" fill="#1a1612" data-slur="${escAttr(s.id)}"/>`,
       );
     }
   }
@@ -299,6 +295,209 @@ export interface PrintedSlurPlan {
   /** The placed indices the slur spans. */
   from: number;
   to: number;
+}
+
+/** What `slurGeometryAt` reads from `planPrintedSlurs`: the arc context, the marks edges, and the clearances in px. */
+interface SlurGeometryCtx {
+  c: ArcCtx;
+  marks: { top: ReadonlyMap<string, number>; bottom: ReadonlyMap<string, number> };
+  accClear: number;
+  anchor: number;
+  clear: number;
+  markClear: number;
+  numeralClear: number;
+}
+
+const stemless = (ev: VocalLineEvent): boolean => ev.duration.base === 'whole' || ev.duration.base === 'breve';
+
+/** One slur's geometry in one direction and skew: the clearing order, lifted out of `planPrintedSlurs` with its behaviour unchanged. */
+function slurGeometryAt(
+  g: SlurGeometryCtx,
+  dir: 'above' | 'below',
+  from: number,
+  to: number,
+  half: 'out' | 'in' | 'through' | undefined,
+  clearBrackets: readonly BracketRec[],
+  skew: number,
+): Omit<PrintedSlurPlan, 'id' | 'from' | 'to' | 'half'> {
+  const { c, marks, accClear, anchor, clear, markClear, numeralClear } = g;
+  const { placed, sp, yFor, analyzed, stemUpFor, beamStemById, stemLen } = c;
+  const s = dir === 'above' ? -1 : 1;
+  const [f1, f2] = slurInsets(skew);
+  const shapeAt = (t: number): number => slurShapeAt(t, f1, f2);
+  /** The outermost of two levels: the one further from the notes in the slur's direction. */
+  const outer = (a: number, b: number): number => (dir === 'above' ? Math.min(a, b) : Math.max(a, b));
+  const markEdge = (id: string): number | undefined => (dir === 'above' ? marks.top.get(id) : marks.bottom.get(id));
+  /** Where a slur has to be at event k to leave its head and any marking beside it clear. */
+  const levelAt = (k: number): number => {
+    const ev = placed[k].ev;
+    const y = yFor(ev.pitch!);
+    let lvl = y + s * anchor;
+    const m = markEdge(ev.id);
+    if (m !== undefined) lvl = outer(lvl, m + s * markClear);
+    return lvl;
+  };
+  /** Everything an inner note adds that the slur must also miss: turning layer, stem tip or beam. */
+  const clearAt = (k: number): number => {
+    const ev = placed[k].ev;
+    const y = yFor(ev.pitch!);
+    let lvl = levelAt(k);
+    const a = analyzed.events[ev.id];
+    if (a) lvl = outer(lvl, yFor(a.turningPitch) + s * (accClear + clear));
+    if (!stemless(ev) && stemUpFor(ev, y) === (dir === 'above')) {
+      lvl = outer(lvl, (beamStemById.get(ev.id)?.tipY ?? y + s * stemLen) + s * clear);
+    }
+    return lvl;
+  };
+
+  // The two ends. A half has one real end and one free end at the content edge.
+  let xA = placed[from].x;
+  let xB = placed[to].x;
+  const freeA = half === 'in' || half === 'through';
+  const freeB = half === 'out' || half === 'through';
+  let yA = freeA ? NaN : levelAt(from);
+  let yB = freeB ? NaN : levelAt(to);
+  // The brackets this slur must pass over: only above, and only those it overlaps in x.
+  const overlaps = (a: number, b: number): BracketRec[] => (dir === 'above' ? clearBrackets.filter((br) => br.xb >= a && br.xa <= b) : []);
+  const bracketLevel = (br: BracketRec): number => (br.bare ? numeralBox(br).top : br.yBr) + s * numeralClear;
+  if (freeB) xB = c.contentRight + (c.o.runOnTieSp && c.o.runOnTieSp > 0 ? sp(c.o.runOnTieSp) : 0);
+  if (freeA) xA = c.contentLeft;
+  const over = overlaps(xA, xB);
+  // An end that stands within a bracket's span clears the bracket's line.
+  for (const br of over) {
+    if (!freeA && xA >= br.xa && xA <= br.xb) yA = outer(yA, bracketLevel(br));
+    if (!freeB && xB >= br.xa && xB <= br.xb) yB = outer(yB, bracketLevel(br));
+  }
+  /* A beamed up-stem end of a slur above sits at its stem's x, above the beam: `outer` of the
+     head's level and the beam's y at that stem less one clearance, so a mark above still counts. */
+  const beamEnd = (k: number): { x: number; y: number } | null => {
+    const ev = placed[k].ev;
+    const bs = beamStemById.get(ev.id);
+    if (dir !== 'above' || !bs || stemless(ev) || !stemUpFor(ev, yFor(ev.pitch!))) return null;
+    return { x: bs.sx, y: bs.tipY + s * clear };
+  };
+  if (!freeA) {
+    const be = beamEnd(from);
+    if (be) { yA = outer(yA, be.y); xA = be.x; }
+  }
+  if (!freeB) {
+    const be = beamEnd(to);
+    if (be) { yB = outer(yB, be.y); xB = be.x; }
+  }
+  const inner: number[] = [];
+  for (let k = freeA ? from : from + 1; k <= (freeB ? to : to - 1); k++) {
+    if (placed[k].ev.type === 'note' && placed[k].ev.pitch) inner.push(k);
+  }
+  // A free end rides at the outermost level its half has to clear, so the half hangs level.
+  const floor = over.reduce((v, br) => outer(v, bracketLevel(br)), inner.reduce((v, k) => outer(v, clearAt(k)), dir === 'above' ? Infinity : -Infinity));
+  if (freeB && !freeA) yB = outer(yA, floor);
+  else if (freeA && !freeB) yA = outer(yB, floor);
+  else if (freeA && freeB) yA = yB = Number.isFinite(floor) ? floor : c.o.staffMidY + s * 2 * c.o.lineGap;
+
+  /* THE CLEARING ORDER (A8, brief r3 step 3; Dann's ruling of 2026-12-07 20:52 to 20:59, `OPEN.md` row 145).
+     Every height here is the outer edge's, in px. An end's LIFT is its distance from where it stands now (its
+     default position), away from the notehead, at the same x. A constraint is MET when the curve's outer edge at
+     its x is at or beyond its level. The steps run in order and stop at the first that meets every constraint:
+     1, the law; 2, flatten (raise the rise, up to the cap); 3, hold the rise at the cap and lift the end nearer
+     the worst unmet constraint, both ends where it stands in the middle fifth, up to `SLUR_END_LIFT_SP`; 4, the
+     same up to `SLUR_END_LIFT_MAX_SP`, Dann's exception; 5, past the cap. Then the rise is lowered to the least
+     value, not under the law's, that meets every constraint with the lifts as they stand. */
+  const y0 = [yA, yB];
+  const lifts = [0, 0];
+  const yEnd = (n: number): number => y0[n] + s * lifts[n];
+  const lawRise = (): number => sp(slurLawSp((xB - xA) / c.o.lineGap));
+  const cap = sp(SLUR_RISE_CAP_SP);
+  /** Everything the curve must stand at or beyond: inner notes, and a bracket's ends and its numeral's two upper corners. */
+  const constraints = (): Array<{ x: number; lvl: number }> => {
+    const out = inner.map((k) => ({ x: placed[k].x, lvl: clearAt(k) }));
+    for (const br of over) {
+      const box = numeralBox(br);
+      out.push({ x: Math.max(br.xa, xA), lvl: bracketLevel(br) }, { x: Math.min(br.xb, xB), lvl: bracketLevel(br) });
+      out.push({ x: box.left, lvl: box.top + s * numeralClear }, { x: box.right, lvl: box.top + s * numeralClear });
+    }
+    return out.filter((q) => q.x >= xA && q.x <= xB && xB > xA);
+  };
+  const tOf = (x: number): number => (x - xA) / (xB - xA);
+  const chordAt = (t: number): number => yEnd(0) + (yEnd(1) - yEnd(0)) * t;
+  /** How far the curve falls short of a constraint at this rise; 0 or less is met. */
+  const shortfall = (q: { x: number; lvl: number }, rise: number): number => {
+    const t = tOf(q.x);
+    return s * (q.lvl - (chordAt(t) + s * (rise / SLUR_RISE_PER_H) * shapeAt(t)));
+  };
+  /** The least rise that meets a constraint with the ends where they stand; Infinity at an end it misses. */
+  const needs = (q: { x: number; lvl: number }): number => {
+    const t = tOf(q.x);
+    const gap = s * (q.lvl - chordAt(t));
+    const shape = shapeAt(t);
+    if (gap <= EPS) return 0;
+    return shape < 1e-9 ? Infinity : (SLUR_RISE_PER_H * gap) / shape;
+  };
+  const leastRise = (): number => constraints().reduce((r, q) => Math.max(r, needs(q)), lawRise());
+  const worstUnmet = (rise: number): { x: number; lvl: number } | undefined => {
+    let worst: { x: number; lvl: number } | undefined;
+    let most = EPS;
+    for (const q of constraints()) {
+      const f = shortfall(q, rise);
+      if (f > most) { most = f; worst = q; }
+    }
+    return worst;
+  };
+  /* The ends. A free end never lifts. An end on its head whose stem points the slur's way takes the stem's x on
+     its first lift and stops `SLUR_STEM_END_SP` short of the stem's tip (the end-point rule's stem move, kept). An
+     end already above its beam, or on a head whose stem points away, lifts into the air above it. */
+  const ends = [from, to].map((k, n) => {
+    const free = n === 0 ? freeA : freeB;
+    if (free) return { free, stemSide: false, bound: Infinity, stemX: NaN, moved: false }; // a free end stands at the content edge and reads no pitch: the note beside it may be a rest
+    const ev = placed[k].ev;
+    const y = yFor(ev.pitch!);
+    const atBeam = !free && beamEnd(k) !== null;
+    const stemSide = !free && !atBeam && !stemless(ev) && stemUpFor(ev, y) === (dir === 'above');
+    const tip = beamStemById.get(ev.id)?.tipY ?? y + s * stemLen;
+    const bound = stemSide ? s * (tip - s * sp(SLUR_STEM_END_SP) - y0[n]) : Infinity;
+    const stemX = stemUpFor(ev, y) ? placed[k].x + c.stemHalfUp : placed[k].x + c.stemHalfDown; // `stemHalfDown` is negative: the stem stands left of the head
+    return { free, stemSide, bound, stemX, moved: false };
+  });
+  const lift = (n: number, limit: number): boolean => {
+    const e = ends[n];
+    const most = Math.min(limit, e.bound);
+    if (e.free || lifts[n] >= most - EPS) return false;
+    lifts[n] = Math.min(lifts[n] + sp(SLUR_END_STEP_SP), most);
+    if (e.stemSide && !e.moved) {
+      e.moved = true;
+      if (n === 0) xA = e.stemX;
+      else xB = e.stemX;
+    }
+    return true;
+  };
+  let rule: 1 | 2 | 3 | 4 | 5 = 1;
+  if (half !== 'through' && worstUnmet(lawRise())) {
+    rule = 2;
+    if (leastRise() > cap + EPS) {
+      for (const [r, limit] of [[3, sp(SLUR_END_LIFT_SP)], [4, sp(SLUR_END_LIFT_MAX_SP)]] as const) {
+        rule = r;
+        for (let guard = 0; guard < 400; guard++) {
+          const q = worstUnmet(cap);
+          if (!q) break;
+          const t = tOf(q.x);
+          const which = t >= SLUR_MIDDLE_FROM && t <= 1 - SLUR_MIDDLE_FROM ? [0, 1] : [t < 0.5 ? 0 : 1];
+          let moved = false;
+          for (const n of which) moved = lift(n, limit) || moved;
+          if (!moved) break;
+        }
+        if (!worstUnmet(cap)) break;
+      }
+      if (worstUnmet(cap)) {
+        // 5. Past the cap: an end near its constraint goes on lifting, then the rise takes what is left.
+        rule = 5;
+        for (let guard = 0; guard < 400; guard++) {
+          const near = constraints().filter((p) => shortfall(p, cap) > EPS && shapeAt(tOf(p.x)) < SLUR_SHAPE_NEAR_END);
+          if (!near.some((p) => lift(tOf(p.x) < 0.5 ? 0 : 1, Infinity))) break;
+        }
+      }
+    }
+  }
+  const rise = half === 'through' ? lawRise() : leastRise();
+  return { dir, x1: xA, y1: yEnd(0), x2: xB, y2: yEnd(1), depth: (s * rise) / SLUR_RISE_PER_H, skew, lifts: [lifts[0] / c.o.lineGap, lifts[1] / c.o.lineGap], rule };
 }
 
 /**
@@ -340,7 +539,7 @@ export function planPrintedSlurs(
   slurredAbove: Set<number>,
   slurredBelow: Set<number>,
 ): PrintedSlurPlan[] {
-  const { placed, smufl, sp, yFor, analyzed, stemUpFor, beamStemById, stemLen } = c;
+  const { placed, smufl, sp } = c;
   const plans: PrintedSlurPlan[] = [];
   const indexOf = new Map(placed.map((p, i) => [p.ev.id, i] as const));
   const accClear = smufl ? Math.max(6, sp(smufl.glyph('accidentalSharp').bBoxNE[1])) : 12;
@@ -348,7 +547,6 @@ export function planPrintedSlurs(
   const clear = sp(SLUR_CLEAR_SP);
   const markClear = sp(MARK_SLUR_CLEAR_SP);
   const numeralClear = sp(SLUR_NUMERAL_CLEAR_SP);
-  const stemless = (ev: VocalLineEvent): boolean => ev.duration.base === 'whole' || ev.duration.base === 'breve';
 
   const placementOf = (ev: VocalLineEvent, end: SlurEnd): 'above' | 'below' | undefined => {
     if (end.placement) return end.placement;
@@ -356,190 +554,9 @@ export function planPrintedSlurs(
     return partner?.slurs?.find((e) => e.partnerEventId === ev.id && e.type !== end.type)?.placement;
   };
 
-  const geometryAt = (
-    dir: 'above' | 'below',
-    from: number,
-    to: number,
-    half: 'out' | 'in' | 'through' | undefined,
-    clearBrackets: readonly BracketRec[],
-    skew: number,
-  ): Omit<PrintedSlurPlan, 'id' | 'from' | 'to' | 'half'> => {
-    const s = dir === 'above' ? -1 : 1;
-    const [f1, f2] = slurInsets(skew);
-    const shapeAt = (t: number): number => slurShapeAt(t, f1, f2);
-    /** The outermost of two levels: the one further from the notes in the slur's direction. */
-    const outer = (a: number, b: number): number => (dir === 'above' ? Math.min(a, b) : Math.max(a, b));
-    const markEdge = (id: string): number | undefined => (dir === 'above' ? marks.top.get(id) : marks.bottom.get(id));
-    /** Where a slur has to be at event k to leave its head and any marking beside it clear. */
-    const levelAt = (k: number): number => {
-      const ev = placed[k].ev;
-      const y = yFor(ev.pitch!);
-      let lvl = y + s * anchor;
-      const m = markEdge(ev.id);
-      if (m !== undefined) lvl = outer(lvl, m + s * markClear);
-      return lvl;
-    };
-    /** Everything an inner note adds that the slur must also miss: turning layer, stem tip or beam. */
-    const clearAt = (k: number): number => {
-      const ev = placed[k].ev;
-      const y = yFor(ev.pitch!);
-      let lvl = levelAt(k);
-      const a = analyzed.events[ev.id];
-      if (a) lvl = outer(lvl, yFor(a.turningPitch) + s * (accClear + clear));
-      if (!stemless(ev) && stemUpFor(ev, y) === (dir === 'above')) {
-        lvl = outer(lvl, (beamStemById.get(ev.id)?.tipY ?? y + s * stemLen) + s * clear);
-      }
-      return lvl;
-    };
-
-    // The two ends. A half has one real end and one free end at the content edge.
-    let xA = placed[from].x;
-    let xB = placed[to].x;
-    const freeA = half === 'in' || half === 'through';
-    const freeB = half === 'out' || half === 'through';
-    let yA = freeA ? NaN : levelAt(from);
-    let yB = freeB ? NaN : levelAt(to);
-    // The brackets this slur must pass over: only above, and only those it overlaps in x.
-    const overlaps = (a: number, b: number): BracketRec[] => (dir === 'above' ? clearBrackets.filter((br) => br.xb >= a && br.xa <= b) : []);
-    const bracketLevel = (br: BracketRec): number => (br.bare ? numeralBox(br).top : br.yBr) + s * numeralClear;
-    if (freeB) xB = c.contentRight + (c.o.runOnTieSp && c.o.runOnTieSp > 0 ? sp(c.o.runOnTieSp) : 0);
-    if (freeA) xA = c.contentLeft;
-    const over = overlaps(xA, xB);
-    // An end that stands within a bracket's span clears the bracket's line.
-    for (const br of over) {
-      if (!freeA && xA >= br.xa && xA <= br.xb) yA = outer(yA, bracketLevel(br));
-      if (!freeB && xB >= br.xa && xB <= br.xb) yB = outer(yB, bracketLevel(br));
-    }
-    /* A beamed up-stem end of a slur above sits at its stem's x, above the beam: `outer` of the
-       head's level and the beam's y at that stem less one clearance, so a mark above still counts. */
-    const beamEnd = (k: number): { x: number; y: number } | null => {
-      const ev = placed[k].ev;
-      const bs = beamStemById.get(ev.id);
-      if (dir !== 'above' || !bs || stemless(ev) || !stemUpFor(ev, yFor(ev.pitch!))) return null;
-      return { x: bs.sx, y: bs.tipY + s * clear };
-    };
-    if (!freeA) {
-      const be = beamEnd(from);
-      if (be) { yA = outer(yA, be.y); xA = be.x; }
-    }
-    if (!freeB) {
-      const be = beamEnd(to);
-      if (be) { yB = outer(yB, be.y); xB = be.x; }
-    }
-    const inner: number[] = [];
-    for (let k = freeA ? from : from + 1; k <= (freeB ? to : to - 1); k++) {
-      if (placed[k].ev.type === 'note' && placed[k].ev.pitch) inner.push(k);
-    }
-    // A free end rides at the outermost level its half has to clear, so the half hangs level.
-    const floor = over.reduce((v, br) => outer(v, bracketLevel(br)), inner.reduce((v, k) => outer(v, clearAt(k)), dir === 'above' ? Infinity : -Infinity));
-    if (freeB && !freeA) yB = outer(yA, floor);
-    else if (freeA && !freeB) yA = outer(yB, floor);
-    else if (freeA && freeB) yA = yB = Number.isFinite(floor) ? floor : c.o.staffMidY + s * 2 * c.o.lineGap;
-
-    /* THE CLEARING ORDER (A8, brief r3 step 3; Dann's ruling of 2026-12-07 20:52 to 20:59, `OPEN.md` row 145).
-       Every height here is the outer edge's, in px. An end's LIFT is its distance from where it stands now (its
-       default position), away from the notehead, at the same x. A constraint is MET when the curve's outer edge at
-       its x is at or beyond its level. The steps run in order and stop at the first that meets every constraint:
-       1, the law; 2, flatten (raise the rise, up to the cap); 3, hold the rise at the cap and lift the end nearer
-       the worst unmet constraint, both ends where it stands in the middle fifth, up to `SLUR_END_LIFT_SP`; 4, the
-       same up to `SLUR_END_LIFT_MAX_SP`, Dann's exception; 5, past the cap. Then the rise is lowered to the least
-       value, not under the law's, that meets every constraint with the lifts as they stand. */
-    const y0 = [yA, yB];
-    const lifts = [0, 0];
-    const yEnd = (n: number): number => y0[n] + s * lifts[n];
-    const lawRise = (): number => sp(slurLawSp((xB - xA) / c.o.lineGap));
-    const cap = sp(SLUR_RISE_CAP_SP);
-    /** Everything the curve must stand at or beyond: inner notes, and a bracket's ends and its numeral's two upper corners. */
-    const constraints = (): Array<{ x: number; lvl: number }> => {
-      const out = inner.map((k) => ({ x: placed[k].x, lvl: clearAt(k) }));
-      for (const br of over) {
-        const box = numeralBox(br);
-        out.push({ x: Math.max(br.xa, xA), lvl: bracketLevel(br) }, { x: Math.min(br.xb, xB), lvl: bracketLevel(br) });
-        out.push({ x: box.left, lvl: box.top + s * numeralClear }, { x: box.right, lvl: box.top + s * numeralClear });
-      }
-      return out.filter((q) => q.x >= xA && q.x <= xB && xB > xA);
-    };
-    const tOf = (x: number): number => (x - xA) / (xB - xA);
-    const chordAt = (t: number): number => yEnd(0) + (yEnd(1) - yEnd(0)) * t;
-    /** How far the curve falls short of a constraint at this rise; 0 or less is met. */
-    const shortfall = (q: { x: number; lvl: number }, rise: number): number => {
-      const t = tOf(q.x);
-      return s * (q.lvl - (chordAt(t) + s * (rise / SLUR_RISE_PER_H) * shapeAt(t)));
-    };
-    /** The least rise that meets a constraint with the ends where they stand; Infinity at an end it misses. */
-    const needs = (q: { x: number; lvl: number }): number => {
-      const t = tOf(q.x);
-      const gap = s * (q.lvl - chordAt(t));
-      const shape = shapeAt(t);
-      if (gap <= EPS) return 0;
-      return shape < 1e-9 ? Infinity : (SLUR_RISE_PER_H * gap) / shape;
-    };
-    const leastRise = (): number => constraints().reduce((r, q) => Math.max(r, needs(q)), lawRise());
-    const worstUnmet = (rise: number): { x: number; lvl: number } | undefined => {
-      let worst: { x: number; lvl: number } | undefined;
-      let most = EPS;
-      for (const q of constraints()) {
-        const f = shortfall(q, rise);
-        if (f > most) { most = f; worst = q; }
-      }
-      return worst;
-    };
-    /* The ends. A free end never lifts. An end on its head whose stem points the slur's way takes the stem's x on
-       its first lift and stops `SLUR_STEM_END_SP` short of the stem's tip (the end-point rule's stem move, kept). An
-       end already above its beam, or on a head whose stem points away, lifts into the air above it. */
-    const ends = [from, to].map((k, n) => {
-      const ev = placed[k].ev;
-      const y = yFor(ev.pitch!);
-      const free = n === 0 ? freeA : freeB;
-      const atBeam = !free && beamEnd(k) !== null;
-      const stemSide = !free && !atBeam && !stemless(ev) && stemUpFor(ev, y) === (dir === 'above');
-      const tip = beamStemById.get(ev.id)?.tipY ?? y + s * stemLen;
-      const bound = stemSide ? s * (tip - s * sp(SLUR_STEM_END_SP) - y0[n]) : Infinity;
-      const stemX = stemUpFor(ev, y) ? placed[k].x + c.stemHalfUp : placed[k].x + c.stemHalfDown; // `stemHalfDown` is negative: the stem stands left of the head
-      return { free, stemSide, bound, stemX, moved: false };
-    });
-    const lift = (n: number, limit: number): boolean => {
-      const e = ends[n];
-      const most = Math.min(limit, e.bound);
-      if (e.free || lifts[n] >= most - EPS) return false;
-      lifts[n] = Math.min(lifts[n] + sp(SLUR_END_STEP_SP), most);
-      if (e.stemSide && !e.moved) {
-        e.moved = true;
-        if (n === 0) xA = e.stemX;
-        else xB = e.stemX;
-      }
-      return true;
-    };
-    let rule: 1 | 2 | 3 | 4 | 5 = 1;
-    if (half !== 'through' && worstUnmet(lawRise())) {
-      rule = 2;
-      if (leastRise() > cap + EPS) {
-        for (const [r, limit] of [[3, sp(SLUR_END_LIFT_SP)], [4, sp(SLUR_END_LIFT_MAX_SP)]] as const) {
-          rule = r;
-          for (let guard = 0; guard < 400; guard++) {
-            const q = worstUnmet(cap);
-            if (!q) break;
-            const t = tOf(q.x);
-            const which = t >= SLUR_MIDDLE_FROM && t <= 1 - SLUR_MIDDLE_FROM ? [0, 1] : [t < 0.5 ? 0 : 1];
-            let moved = false;
-            for (const n of which) moved = lift(n, limit) || moved;
-            if (!moved) break;
-          }
-          if (!worstUnmet(cap)) break;
-        }
-        if (worstUnmet(cap)) {
-          // 5. Past the cap: an end near its constraint goes on lifting, then the rise takes what is left.
-          rule = 5;
-          for (let guard = 0; guard < 400; guard++) {
-            const near = constraints().filter((p) => shortfall(p, cap) > EPS && shapeAt(tOf(p.x)) < SLUR_SHAPE_NEAR_END);
-            if (!near.some((p) => lift(tOf(p.x) < 0.5 ? 0 : 1, Infinity))) break;
-          }
-        }
-      }
-    }
-    const rise = half === 'through' ? lawRise() : leastRise();
-    return { dir, x1: xA, y1: yEnd(0), x2: xB, y2: yEnd(1), depth: (s * rise) / SLUR_RISE_PER_H, skew, lifts: [lifts[0] / c.o.lineGap, lifts[1] / c.o.lineGap], rule };
-  };
+  const geometryCtx: SlurGeometryCtx = { c, marks, accClear, anchor, clear, markClear, numeralClear };
+  const geometryAt = (dir: 'above' | 'below', from: number, to: number, half: 'out' | 'in' | 'through' | undefined, clearBrackets: readonly BracketRec[], skew: number) =>
+    slurGeometryAt(geometryCtx, dir, from, to, half, clearBrackets, skew);
 
   /* THE PEAK FOLLOWS THE LINE (Dann, 2026-12-08). Each skew in `SLUR_SKEWS` runs the whole clearing order; the
      best plan meets its constraints at the earliest step, then with the least lift, then with a rise lower by more
@@ -632,7 +649,7 @@ export function drawPrintedSlurs(c: ArcCtx, plans: readonly PrintedSlurPlan[]): 
   let highestInk = c.highestInk;
   const loupe = !!c.o.runOnTieSp && c.o.runOnTieSp > 0;
   for (const p of plans) {
-    const handle = `data-slur-printed="${esc(p.id)}"${p.half ? ` data-slur-half="${p.half}"` : ''}${(p.half === 'out' || p.half === 'through') && loupe ? ` data-slur-runon="${esc(p.id)}"` : ''}`;
+    const handle = `data-slur-printed="${escAttr(p.id)}"${p.half ? ` data-slur-half="${p.half}"` : ''}${(p.half === 'out' || p.half === 'through') && loupe ? ` data-slur-runon="${escAttr(p.id)}"` : ''}`;
     parts.push(`<path d="${slurArcOutline(p.x1, p.y1, p.x2, p.y2, p.depth, c.arcInk.slurMid, c.arcInk.slurEnd, p.skew)}" fill="#1a1612" ${handle}/>`);
     // The curve's own outermost point and both ends (A8 step 4), not a control point.
     const apex = slurCurve({ x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, h: p.depth, skew: p.skew }).apex;

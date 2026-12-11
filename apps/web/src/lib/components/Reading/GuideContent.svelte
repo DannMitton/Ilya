@@ -299,7 +299,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-place-syllables" class="run-in">Placer les syllabes sous les notes.</h4>
-							<p>Sélectionnez une note pour ouvrir la LOUPE, puis ouvrez SYLLABES. Touchez une syllabe : elle se pose sur la note sélectionnée, pour que les paroles tombent sous les notes comme dans l’original. Placer à partir d’ici remplit les notes libres dans l’ordre à partir de la note sélectionnée, à raison d’une syllabe par note, et vous laisse les mélismes. Retirer le placement renvoie les syllabes dans la rangée, pour cette mesure, jusqu’à la fin ou pour toute la pièce.</p>
+							<p>Sélectionnez une note pour ouvrir la LOUPE, puis ouvrez SYLLABES. Touchez une syllabe : elle se pose sur la note sélectionnée, pour que les paroles tombent sous les notes comme dans l’original. Placer à partir d’ici remplit les notes libres dans l’ordre à partir de la note sélectionnée, à raison d’une syllabe par note, et vous laisse les mélismes. Retirer les placements renvoie les syllabes dans la rangée, pour cette mesure, jusqu’à la fin ou pour toute la pièce.</p>
 						</div>
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
@@ -536,7 +536,7 @@
 
 						<h4 id="guide-cite">Comment citer Ilya?</h4>
 
-						<p>Nommez la version qu’imprime le pied de votre page : MITTON, Dann. <em>Ilya</em> {ILYA_VERSION}, {ILYA_VERSION_YEAR}. https://ilya.dannmitton.com.</p>
+						<p>Nommez la version qu’imprime le pied de votre page : MITTON, Dann. {ILYA_VERSION_YEAR}. <em>Ilya</em> {ILYA_VERSION}. https://ilya.dannmitton.com.</p>
 
 						<div class="chapter-band band-guide">
 							<h2 id="guide-privacy">Votre vie privée</h2>
@@ -1172,7 +1172,7 @@
 
 						<h4 id="guide-cite">How do I cite Ilya?</h4>
 
-						<p>Name the release that the footer of your page prints: Mitton, Dann. <em>Ilya</em> {ILYA_VERSION}. {ILYA_VERSION_YEAR}. https://ilya.dannmitton.com.</p>
+						<p>Name the release that the footer of your page prints: Mitton, Dann. {ILYA_VERSION_YEAR}. <em>Ilya</em> {ILYA_VERSION}. https://ilya.dannmitton.com.</p>
 
 						<div class="chapter-band band-guide">
 							<h2 id="guide-privacy">Your privacy</h2>

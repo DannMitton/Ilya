@@ -45,12 +45,7 @@ export const GRID_H = 9;
 export const CROSS_ROWS = 9;
 export const CROSS_COLS = 5;
 
-/** The loops a mark closes: background regions that do not reach its box's edge, at least 2 percent of it. */
-export function holesOf(m: MarkMask): number {
-	return loopsOf(m).count;
-}
-
-/** The loops a mark closes, and the mean height of their pixels (0 top, 1 bottom; -1 with none). */
+/** The loops a mark closes (background regions that do not reach its box's edge, at least 2 percent of it), and the mean height of their pixels (0 top, 1 bottom; -1 with none). */
 export function loopsOf(m: MarkMask): { count: number; at: number } {
 	const { width: w, height: h, mask } = m;
 	const seen = new Uint8Array(w * h);

@@ -178,7 +178,7 @@ export type RequiredGlyphName = keyof typeof SMUFL_CODEPOINTS;
 export const REQUIRED_GLYPHS = Object.keys(SMUFL_CODEPOINTS) as RequiredGlyphName[];
 
 /** Glyphs whose stem anchors the layout genuinely needs. */
-const STEM_ANCHOR_GLYPHS: RequiredGlyphName[] = ['noteheadWhole', 'noteheadHalf', 'noteheadBlack'];
+const STEM_ANCHOR_GLYPHS: RequiredGlyphName[] = ['noteheadHalf', 'noteheadBlack'];
 
 // ── Engraving defaults ─────────────────────────────────────────────
 
@@ -290,7 +290,7 @@ export function prepareSmuflFont(raw: unknown, fallback?: PreparedSmuflFont): Pr
     }
 
     const mergedAnchors: Record<string, SpPoint> = { ...anchors };
-    if (STEM_ANCHOR_GLYPHS.includes(name) && name !== 'noteheadWhole') {
+    if (STEM_ANCHOR_GLYPHS.includes(name)) {
       for (const anchor of ['stemUpSE', 'stemDownNW'] as const) {
         if (!mergedAnchors[anchor]) {
           const fb = fallback?.glyph(name).anchors[anchor];

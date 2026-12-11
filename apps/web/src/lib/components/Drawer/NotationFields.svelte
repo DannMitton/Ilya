@@ -114,7 +114,6 @@
 	     keeps. -->
 	<StationHeader
 		label={t('cosmetic.heading', language)}
-		accent={accent}
 		expanded={expanded}
 		ontoggle={() => onexpandedchange(!expanded)}
 		controls="notation-toggles"

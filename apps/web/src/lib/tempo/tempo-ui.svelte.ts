@@ -48,7 +48,7 @@ export class TempoUi {
 		return s ? (resolveTempo(s) ?? null) : null;
 	}
 
-	/** Sets the singer's tempo, or clears it with null ("Use Ilya's estimate"). */
+	/** Sets the singer's tempo, or clears it with null ("Use the printed tempo" or "Use Ilya's estimate", by `resetLabelKey`). */
 	choose = (next: TempoChoice | null): void => {
 		this.#song().tempo = next ? { ...next } : null;
 	};

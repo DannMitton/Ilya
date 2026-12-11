@@ -180,6 +180,16 @@ export function recordFromFields(base: SongRecord, fields: SongFields): SongReco
 	};
 }
 
+/**
+ * The optional song fields `validateRecord` checks one by one. A key named here
+ * is never carried through raw; any other unnamed key is (the rollback patch).
+ * A new optional field must be added here as well as to `validateRecord`.
+ */
+const VALIDATED_OPTIONAL_FIELDS = [
+	'seatedText', 'transposition', 'octaveReading', 'clefChipShown', 'tempo', 'publishedPoem',
+	'publishedGlosses', 'poemSource', 'barAnswers', 'wordMarks',
+] as const;
+
 /* ── Validation ─────────────────────────────────────────────────── */
 
 /** The beat units `resolveTempo` knows (`feltBeatInWholes`), which a stored tempo may name. */
@@ -374,6 +384,21 @@ export function validateRecord(value: unknown, id: string, now: string): LoadRes
 		} else malformed();
 	} else if (value.source !== undefined && value.source !== null) malformed();
 
+	// FIELDS A NEWER ILYA WROTE, CARRIED THROUGH UNREAD (2026-12-10, the
+	// rollback patch). A newer Ilya adds fields to a song at the same schema
+	// (a chosen key, a tempo, the poet's text, word marks). This build does not
+	// read them, but it used to drop them, because the record is rebuilt above
+	// from `emptySongRecord` and every save writes that record back. A singer
+	// who opened a song here after a rollback lost the newer Ilya's work on it.
+	// Every key this build does not name is now copied as it was found, so the
+	// next save writes it back untouched and the newer Ilya finds it again.
+	// On this branch the fields above that `emptySongRecord` leaves absent are
+	// named too, so their validated copies are never replaced by the raw value.
+	const known = new Set([...Object.keys(fallback), ...VALIDATED_OPTIONAL_FIELDS]);
+	for (const key of Object.keys(value)) {
+		if (!known.has(key)) (record as unknown as Record<string, unknown>)[key] = value[key];
+	}
+
 	return reason ? { record, reason, raw: value } : { record };
 }
 
@@ -420,10 +445,6 @@ export class Library {
 		this.#driver = driver;
 		this.#now = now;
 		this.#requestPersistence = requestPersistence;
-	}
-
-	get driverKind(): string {
-		return this.#driver.kind;
 	}
 
 	/**

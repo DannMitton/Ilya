@@ -20,21 +20,6 @@ export interface LegendItem {
 	/** Bilingual label for the legend. */
 	label: string;
 	/**
-	 * Render the label with no icon circle beside it.
-	 *
-	 * Added for the Markup legend (item 1.6, `lib/melody/legend.ts`), whose
-	 * states appear in that page's prose as WORDS rather than as glyphs. An
-	 * icon circle there would introduce a mark that is nowhere else on the
-	 * page, which is a legend explaining itself. Optional and additive, so
-	 * every Transcribe item is unaffected: absent means "draw the circle", the
-	 * behaviour every existing caller already has.
-	 *
-	 * NO CALLER SETS IT since 2026-09-28, when Dann removed the Markup voice
-	 * states ("Remove the four"). The withheld-syllable entry that remains is a
-	 * glyph, so it draws its circle.
-	 */
-	textOnly?: boolean;
-	/**
 	 * The entry is a stems key (N.176): instead of the circle it draws four
 	 * notes with their stems pointing this way, from the renderer's own glyphs
 	 * (`stemLegendDrawing`).

@@ -51,10 +51,6 @@
 		flex-shrink: 0;
 	}
 
-	.reading-inner {
-		/* Typography system for long-form reading */
-	}
-
 	/* ── Heading hierarchy ────────────────────────────────── */
 
 	.reading-inner :global(h1) {

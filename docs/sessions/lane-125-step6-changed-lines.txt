@@ -1,0 +1,738 @@
+Changed IPA lines: 180, in 61 poems (of 7349 lines).
+  holds ellipsis: 178
+  holds parenthesis: 1
+  holds curly quote: 1
+  holds none: 0
+Lines that lose a stress mark: 0
+
+## holds ellipsis
+
+── 2ba9040d8c | В четырёх стенах | Арсений Аркадьевич Голенищев-Кутузов ──
+Много сомнения, много терпения…
+  before: ˈmno ɡʌ sɑm ˈɲe ɲi jɪ ˈmno ɡʌ tʲɛr pʲe ɲi jɑ
+  after:  ˈmno ɡʌ sɑm ˈɲe ɲi jɪ ˈmno ɡʌ tʲirʲ ˈpʲe ɲi jɪ
+── 419e40dd3c | С чужой стороны | Генрих Гейне ──
+Стоит и цветет одинока…
+  before: stɑ ˈit ˈi tʲsʲvʲi ˈtʲot o dʲi no kɑ
+  after:  stɑ ˈit ˈi tʲsʲvʲi ˈtʲot ʌ dʲi ˈno kɑ
+── 56eb0aac20 | Песня пахаря | Алексей Васильевич Кольцов ──
+Молочу и вею…
+  before: mʌ ɫɑ ˈtʃʲu ˈi vʲe ju
+  after:  mʌ ɫɑ ˈtʃʲu ˈi ˈvʲe ju
+── 87376c1710 | Русская песня | Алексей Васильевич Кольцов ──
+Сам с собою грущу…
+  before: ˈsɑm → ssɑ ˈbo ju ɡru ʃʲʃʲu
+  after:  ˈsɑm → ssɑ ˈbo ju ɡru ˈʃʲʃʲu
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Я молод, молод… Знал ли ты
+  before: ˈjɑ ˈmo ɫʌt mo ɫod ˈznɑɫ lʲi ← ˈtɨ
+  after:  ˈjɑ ˈmo ɫʌt ˈmo ɫʌt ˈznɑɫ lʲi ← ˈtɨ
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Прошедшее ясней, ясней…
+  before: prɑ ˈʃɛtʃ ɨj ɪ jisʲ ˈɲej jasʲ ɲej
+  after:  prɑ ˈʃɛtʃ ɨj ɪ jisʲ ˈɲej jisʲ ˈɲej
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Кинжалов длинных… и как сон
+  before: kʲin ˈʒɑ ɫʌf dʲlʲin nɨx ˈi ˈkɑk ˈson
+  after:  kʲin ˈʒɑ ɫʌf ˈdʲlʲin nɨx ˈi ˈkɑk ˈson
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Над колыбелию моей…
+  before: → nʌt ko ɫɨ bʲe lʲi ju mo jej
+  after:  → nʌt ko ɫɨ bʲe lʲi ju mɑ ˈjej
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Рукою молнию ловил…
+  before: ru ˈko ju ˈmoɫ ɲi ju ɫo vʲiɫ
+  after:  ru ˈko ju ˈmoɫ ɲi ju ɫɑ ˈvʲiɫ
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Я поднял голову мою…
+  before: ˈjɑ ˈpod ɲɑɫ ˈɡo ɫʌ vu mo ju
+  after:  ˈjɑ ˈpod ɲɑɫ ˈɡo ɫʌ vu mɑ ˈju
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Вдруг — голос — лёгкий шум шагов…
+  before: ˈvdruɡ ˈɡo ɫʌs ˈlʲox kɨj ˈʃum ʃɑ ɡof
+  after:  ˈvdruɡ ˈɡo ɫʌs ˈlʲox kɨj ˈʃum ʃɑ ˈɡof
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+И шорох… больше ничего.
+  before: ˈi ʃo roɣ ˈbolʲ ʃɨ ɲi tʃʲɪ ˈvo
+  after:  ˈi ˈʃo rʌx ˈbolʲ ʃɨ ɲi tʃʲɪ ˈvo
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+В неё горючею росой…
+  before: → vɲi ˈjo ɡɑ ˈrʲu tʃʲi ju ro soj
+  after:  → vɲi ˈjo ɡɑ ˈrʲu tʃʲi ju rɑ ˈsoj
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Я не желал… Я был чужой
+  before: ˈjɑ → ɲɪ ʒɛ ɫɑɫ ˈjɑ ˈbɨɫ tʃʲu ˈʒoj
+  after:  ˈjɑ → ɲɪ ʒɨ ˈɫɑɫ ˈjɑ ˈbɨɫ tʃʲu ˈʒoj
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Промчались искры… и потом
+  before: prɑm ˈtʃʲa lʲisʲ isk rɨ ˈi pɑ ˈtom
+  after:  prɑm ˈtʃʲa lʲisʲ ˈisk rɨ ˈi pɑ ˈtom
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+И крови… да, рука судьбы
+  before: ˈi kro vʲi ˈdɑ ru ˈkɑ sudʲ ˈbɨ
+  after:  ˈi ˈkro vʲi ˈdɑ ru ˈkɑ sudʲ ˈbɨ
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Мне страшной смертию грозил…
+  before: ˈmɲɛ ˈstrɑʃ nʌj sʲmʲɛr tʲi ju ɡro zʲiɫ
+  after:  ˈmɲɛ ˈstrɑʃ nʌj sʲmʲɛr tʲi ju ɡrɑ ˈzʲiɫ
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Широкий лоб его рассек…
+  before: ʃɨ ˈro kɨj ˈɫop jɪ ˈvo rɑsʲ sʲɛk
+  after:  ʃɨ ˈro kɨj ˈɫop jɪ ˈvo rɑsʲ ˈsʲɛk
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Моё оружье… Он завыл,
+  before: mɑ ˈjo o ru ʒjɛ ˈon zɑ ˈvɨɫ
+  after:  mɑ ˈjo ɑ ˈru ʒjɪ ˈon zɑ ˈvɨɫ
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+К иному звуку не привык…
+  before: → ki ˈno mu ˈzvu ku → ɲɪ prʲi vɨk
+  after:  → ki ˈno mu ˈzvu ku → ɲɪ prʲi ˈvɨk
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Побрёл я в глубине лесной…
+  before: pɑb ˈrʲoɫ ˈjɑ → vɡɫu bʲi ˈɲɛ lʲɛs noj
+  after:  pɑb ˈrʲoɫ ˈjɑ → vɡɫu bʲi ˈɲɛ lʲɪs ˈnoj
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+В долине с ветром пробежал…
+  before: → vdɑ ˈlʲi ɲɪ → ˈsvʲɛt rʌm pro bʲɛ ʒɑɫ
+  after:  → vdɑ ˈlʲi ɲɪ → ˈsvʲɛt rʌm prʌ bʲɪ ˈʒɑɫ
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Оставила… Таков цветок
+  before: os tɑ vʲi ɫɑ tɑ ˈkof tʲsʲvʲɪ ˈtok
+  after:  ɑs ˈtɑ vʲi ɫʌ tɑ ˈkof tʲsʲvʲɪ ˈtok
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Дышала сладость бытия…
+  before: dɨ ˈʃɑ ɫɑ ˈsɫɑ dʌsʲdʲ bɨ tʲi jɑ
+  after:  dɨ ˈʃɑ ɫɑ ˈsɫɑ dʌsʲdʲ bɨ tʲi ˈjɑ
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+В тюрьме воспитанный цветок…
+  before: → ftʲurʲ ˈmʲɛ vɑsʲ ˈpʲi tɑn nɨj tʲsʲvʲɛ tok
+  after:  → ftʲurʲ ˈmʲɛ vɑsʲ ˈpʲi tɑn nɨj tʲsʲvʲɪ ˈtok
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Ребячий лепет… Лишь змея,
+  before: rʲi ˈbʲa tʃʲij lʲe pʲɛt ˈlʲiʒ zʲmʲi ˈjɑ
+  after:  rʲi ˈbʲa tʃʲij ˈlʲe pʲɪt ˈlʲiʒ zʲmʲi ˈjɑ
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+И в дальних пряталась кустах…
+  before: ˈi → ˈvdɑlʲ ɲix ˈprʲɑ tɑ ɫʌsʲ kus tɑx
+  after:  ˈi → ˈvdɑlʲ ɲix ˈprʲɑ tɑ ɫʌsʲ kus ˈtɑx
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Бежали дружно и легко…
+  before: bʲɪ ˈʒɑ lʲi ˈdruʒ nʌ ˈi lʲɛx ko
+  after:  bʲɪ ˈʒɑ lʲi ˈdruʒ nʌ ˈi lʲɪx ˈko
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Сияло сладостней луны…
+  before: sʲi ˈjɑ ɫʌ sɫɑ dosʲtʲ ɲej ɫu nɨ
+  after:  sʲi ˈjɑ ɫʌ sɫɑ dosʲtʲ ɲej ˈɫu nɨ
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Был грустно нежен и глубок…
+  before: ˈbɨɫ ˈɡrusn ʌ ˈɲɛ ʒɨn ˈi ɡɫu bok
+  after:  ˈbɨɫ ˈɡrusn ʌ ˈɲɛ ʒɨn ˈi ɡɫu ˈbok
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Люблю как жизнь мою…»
+  before: lʲub ˈlʲu ˈkɑɡ ˈʒɨzʲɲ mo ju
+  after:  lʲub ˈlʲu ˈkɑɡ ˈʒɨzʲɲ mɑ ˈju
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Бессилью тела уступил…
+  before: bʲisʲ ˈsʲi lʲju tʲɪ ˈɫɑ us tu pʲiɫ
+  after:  bʲisʲ ˈsʲi lʲju tʲɪ ˈɫɑ us tu ˈpʲiɫ
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Прощай, отец… дай руку мне:
+  before: prɑ ˈʃʲʃʲaj o tʲɛdz ˈdɑj ˈru ku ˈmɲɛ
+  after:  prɑ ˈʃʲʃʲaj ɑ ˈtʲɛts ˈdɑj ˈru ku ˈmɲɛ
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Ты чувствуешь, моя в огне…
+  before: ˈtɨ ˈtʃʲufst vu jɪʃ mɑ ˈjɑ → voɡ ɲɛ
+  after:  ˈtɨ ˈtʃʲufst vu jɪʃ mɑ ˈjɑ → vɑɡ ˈɲɛ
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Даёт страданье и покой…
+  before: dɑ ˈjot strɑ ˈdɑ ɲjɪ ˈi po koj
+  after:  dɑ ˈjot strɑ ˈdɑ ɲjɪ ˈi pɑ ˈkoj
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Мой дух найдёт себе приют…
+  before: ˈmoj ˈdux nɑj ˈdʲot sʲi ˈbʲɛ prʲi jut
+  after:  ˈmoj ˈdux nɑj ˈdʲot sʲi ˈbʲɛ prʲi ˈjut
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Я б рай и вечность променял…
+  before: ˈjɑb ← ˈrɑj ˈi ˈvʲetʃʲ nʌsʲtʲ pro mʲe ɲɑɫ
+  after:  ˈjɑb ← ˈrɑj ˈi ˈvʲetʃʲ nʌsʲtʲ prʌ mʲi ˈɲɑɫ
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Акаций белых два куста…
+  before: ɑ ˈkɑ tsɨj ˈbʲɛ ɫɨɣ ˈdvɑ kus tɑ
+  after:  ɑ ˈkɑ tsɨj ˈbʲɛ ɫɨɣ ˈdvɑ kus ˈtɑ
+── c1964bc3bd | Мцыри | Михаил Юрьевич Лермонтов ──
+Пришлёт с прохладным ветерком…
+  before: prʲiʃ ˈlʲot → sprɑx ˈɫɑd nɨm vʲe tʲɛr kom
+  after:  prʲiʃ ˈlʲot → sprɑx ˈɫɑd nɨm vʲi tʲɪr ˈkom
+── 191389aea5 | Арион | Александр Сергеевич Пушкин ──
+Измял с налёту вихорь шумный…
+  before: izʲ ˈmʲɑɫ → snɑ ˈlʲo tu vʲi xorʲ ʃum nɨj
+  after:  izʲ ˈmʲɑɫ → snɑ ˈlʲo tu vʲi xorʲ ˈʃum nɨj
+── fc92eca074 | Заклинание | Александр Сергеевич Пушкин ──
+Сомненьем мучусь… но, тоскуя,
+  before: sɑm ˈɲe ɲjɪm mu tʃʲusʲ ˈno tɑs ˈku jɑ
+  after:  sɑm ˈɲe ɲjɪm ˈmu tʃʲusʲ ˈno tɑs ˈku jɑ
+── c452b249c9 | На холмах Грузии лежит ночная мгла… | Александр Сергеевич Пушкин ──
+Тобой, одной тобой… Унынья моего
+  before: tɑ ˈboj ɑd ˈnoj to boj u ˈnɨ ɲjɑ mʌ jɪ ˈvo
+  after:  tɑ ˈboj ɑd ˈnoj tɑ ˈboj u ˈnɨ ɲjɑ mʌ jɪ ˈvo
+── 7a89ecf87f | Ненастный день потух… | Александр Сергеевич Пушкин ──
+Луна туманная взошла…
+  before: ɫu ˈnɑ tu ˈmɑn nɑ jɑ vzoʃ ɫɑ
+  after:  ɫu ˈnɑ tu ˈmɑn nɑ jɑ vzɑʃ ˈɫɑ
+── 7a89ecf87f | Ненастный день потух… | Александр Сергеевич Пушкин ──
+Под голубыми небесами…
+  before: → pʌd ɡʌ ɫu ˈbɨ mʲi ɲe bʲɛ sɑ mʲi
+  after:  → pʌd ɡʌ ɫu ˈbɨ mʲi ɲi bʲɪ ˈsɑ mʲi
+── 7a89ecf87f | Ненастный день потух… | Александр Сергеевич Пушкин ──
+Теперь она сидит печальна и одна…
+  before: tʲi ˈpʲerʲ ɑ ˈnɑ sʲi ˈdʲit pʲi ˈtʃʲalʲ nɑ ˈi od nɑ
+  after:  tʲi ˈpʲerʲ ɑ ˈnɑ sʲi ˈdʲit pʲi ˈtʃʲalʲ nɑ ˈi ɑd ˈnɑ
+── 7a89ecf87f | Ненастный день потух… | Александр Сергеевич Пушкин ──
+Одна… никто пред ней не плачет, не тоскует;
+  before: od nɑ ɲik ˈto ˈprʲɛt ˈɲej → ɲɪ ˈpɫɑ tʃʲɪt → ɲɪ tɑs ˈku jɪt
+  after:  ɑd ˈnɑ ɲik ˈto ˈprʲɛt ˈɲej → ɲɪ ˈpɫɑ tʃʲɪt → ɲɪ tɑs ˈku jɪt
+── 7a89ecf87f | Ненастный день потух… | Александр Сергеевич Пушкин ──
+Одна… ничьим устам она не предаёт
+  before: od nɑ ɲi ˈtʃʲim us ˈtɑm ɑ ˈnɑ → ɲɪ prʲɪ dɑ ˈjot
+  after:  ɑd ˈnɑ ɲi ˈtʃʲim us ˈtɑm ɑ ˈnɑ → ɲɪ prʲɪ dɑ ˈjot
+── 7a89ecf87f | Ненастный день потух… | Александр Сергеевич Пушкин ──
+Не правда ль: ты одна… ты плачешь… я спокоен;
+  before: → ɲɪ ˈprɑv dɑlʲ ← ˈtɨ od nɑ ˈtɨ pɫɑ tʃʲɛʃ ˈjɑ spɑ ˈko jɪn
+  after:  → ɲɪ ˈprɑv dɑlʲ ← ˈtɨ ɑd ˈnɑ ˈtɨ ˈpɫɑ tʃʲɪʃ ˈjɑ spɑ ˈko jɪn
+── 84051472bf | Признание | Александр Сергеевич Пушкин ──
+Мне не к лицу и не по летам…
+  before: ˈmɲɛ → → ɲɪ klʲi ˈtsu ˈi → → ɲɪ pʌ lʲɛ tɑm
+  after:  ˈmɲɛ → → ɲɪ klʲi ˈtsu ˈi → → ɲɪ pʌ lʲɪ ˈtɑm
+── 08230b430a | Фонтану Бахчисарайского дворца | Александр Сергеевич Пушкин ──
+Но о Марии ты молчал…
+  before: ˈno → ʌ mɑ ˈrʲi ji ˈtɨ moɫ tʃʲɑɫ
+  after:  ˈno → ʌ mɑ ˈrʲi ji ˈtɨ mɑɫ ˈtʃʲɑɫ
+── 480bed9ad0 | «Не ветер, вея с высоты…» | Алексей Константинович Толстой ──
+Как майской ночи дуновенье…
+  before: ˈkɑk ˈmɑjs kʌj ˈno tʃʲi du no vʲe ɲjɛ
+  after:  ˈkɑk ˈmɑjs kʌj ˈno tʃʲi du nɑ ˈvʲe ɲjɪ
+── 680e02dcaa | Колышется море; волна за волной… | Алексей Константинович Толстой ──
+Бегут и шумят торопливо…
+  before: bʲɪ ˈɡut ˈi ʃu ˈmʲɑt to rop lʲi vo
+  after:  bʲɪ ˈɡut ˈi ʃu ˈmʲɑt tʌ rɑp ˈlʲi vʌ
+── 502ee68660 | Рассевается, расступается… | Алексей Константинович Толстой ──
+Бесталанная, горемычная…
+  before: bʲɛs tɑ ɫɑn nɑ jɑ ɡo rʲɛ mɨtʃʲ nɑ jɑ
+  after:  bʲɛs tɑ ɫɑn nɑ jɑ ɡʌ rʲɪ ˈmɨtʃʲ nɑ jɑ
+── a3a34ac4bb | Вечером синим, вечером лунным… | Сергей Александрович Есенин ──
+Все пролетело… далече… мимо…
+  before: ˈfsʲɛ pro lʲe tʲɛ ɫo dɑ lʲe tʃʲɛ mʲi mo
+  after:  ˈfsʲɛ prʌ lʲi ˈtʲɛ ɫʌ dɑ ˈlʲe tʃʲɪ ˈmʲi mʌ
+── a3a34ac4bb | Вечером синим, вечером лунным… | Сергей Александрович Есенин ──
+Сердце остыло, и выцвели очи…
+  before: ˈsʲɛrts ɨ ɑs ˈtɨ ɫʌ ˈi ˈvɨtʲsʲ vʲi lʲi o tʃʲi
+  after:  ˈsʲɛrts ɨ ɑs ˈtɨ ɫʌ ˈi ˈvɨtʲsʲ vʲi lʲi ˈo tʃʲi
+── eb47bf3a30 | «Я тебе ничего не скажу…» | Афанасий Афанасьевич Фет ──
+Веет влагой ночной… я дрожу,
+  before: ˈvʲe jɪt ˈvɫɑ ɡʌj notʃʲ noj ˈjɑ drɑ ˈʒu
+  after:  ˈvʲe jɪt ˈvɫɑ ɡʌj nɑtʃʲ ˈnoj ˈjɑ drɑ ˈʒu
+── e5ad61764d | Вечерние огни. Вып. 5. XXVI. «Давно в любви отрады мало» | Афанасий Афанасьевич Фет ──
+И все еще больна ты мною…
+  before: ˈi ˈfsʲɛ je ʃʲʃʲɛ bɑlʲ ˈnɑ ˈtɨ mno ju
+  after:  ˈi ˈfsʲɛ je ʃʲʃʲɛ bɑlʲ ˈnɑ ˈtɨ ˈmno ju
+── 47d0ff1724 | Люди спят; мой друг, пойдём в тенистый сад… | Афанасий Афанасьевич Фет ──
+И не слышат — слышит только соловей…
+  before: ˈi → ɲɪ ˈsɫɨ ʃɑt ˈsɫɨ ʃɨt ˈtolʲ kʌ so ɫo vʲej
+  after:  ˈi → ɲɪ ˈsɫɨ ʃɑt ˈsɫɨ ʃɨt ˈtolʲ kʌ sʌ ɫɑ ˈvʲej
+── 47d0ff1724 | Люди спят; мой друг, пойдём в тенистый сад… | Афанасий Афанасьевич Фет ──
+Что к плечу невольно клонится плечо…
+  before: ˈʃto → kplʲi ˈtʃʲu ɲɪ ˈvolʲ nʌ ˈkɫo ɲi tːsʌ plʲe tʃʲo
+  after:  ˈʃto → kplʲi ˈtʃʲu ɲɪ ˈvolʲ nʌ ˈkɫo ɲi tːsʌ plʲi ˈtʃʲo
+── a563c6db13 | На заре ты её не буди… | Афанасий Афанасьевич Фет ──
+Не буди ж ты её, не буди…
+  before: → ɲɪ ˈbu dʲiʃ ← ˈtɨ ji ˈjo → ɲɪ bu dʲi
+  after:  → ɲɪ ˈbu dʲiʃ ← ˈtɨ ji ˈjo → ɲɪ ˈbu dʲi
+── 9a14add58d | Не отходи от меня | Афанасий Афанасьевич Фет ──
+Мне так отрадно с тобой…
+  before: ˈmɲɛ ˈtɑk ɑt ˈrɑd nʌ → sto boj
+  after:  ˈmɲɛ ˈtɑk ɑt ˈrɑd nʌ → stɑ ˈboj
+── 8c11277286 | И скучно и грустно | Михаил Юрьевич Лермонтов ──
+В минуту душевной невзгоды…
+  before: → vmʲi ˈnu tu du ˈʃɛv nʌj ɲɛvz ɡo dɨ
+  after:  → vmʲi ˈnu tu du ˈʃɛv nʌj ɲɪvz ˈɡo dɨ
+── 8c11277286 | И скучно и грустно | Михаил Юрьевич Лермонтов ──
+Любить… но кого же?.. на время — не стоит труда,
+  before: lʲu bʲitʲ ˈno kɑ ˈvo ʒɨ ← → nɑ ˈvrʲe mʲɑ → ɲɪ stɑ ˈit tru ˈdɑ
+  after:  lʲu ˈbʲitʲ ˈno kɑ ˈvo ʒɨ ← → nɑ ˈvrʲe mʲɑ → ɲɪ stɑ ˈit tru ˈdɑ
+── 8c11277286 | И скучно и грустно | Михаил Юрьевич Лермонтов ──
+И радость, и муки, и всё там ничтожно…
+  before: ˈi ˈrɑ dʌsʲtʲ ˈi mu ˈkʲi ˈi ˈfsʲo ˈtɑm ɲitʃʲ toʒ no
+  after:  ˈi ˈrɑ dʌsʲtʲ ˈi mu ˈkʲi ˈi ˈfsʲo ˈtɑm ɲitʃʲ ˈtoʒ nʌ
+── 8c11277286 | И скучно и грустно | Михаил Юрьевич Лермонтов ──
+Такая пустая и глупая шутка…
+  before: tɑ ˈkɑ jɑ pus ˈtɑ jɑ ˈi ˈɡɫu pɑ jɑ ʃut kɑ
+  after:  tɑ ˈkɑ jɑ pus ˈtɑ jɑ ˈi ˈɡɫu pɑ jɑ ˈʃut kɑ
+── 23989ebac2 | (Кольцо) | Алексей Васильевич Кольцов ──
+Нет надежды в душе…
+  before: ˈɲɛt nɑ ˈdʲɛʒ dɨ → vdu ʃɛ
+  after:  ˈɲɛt nɑ ˈdʲɛʒ dɨ → ˈvdu ʃɨ
+── 69cc8ee2d1 | Два прощания | Алексей Васильевич Кольцов ──
+Горючими…
+  before: ɡo rʲu tʃʲi mʲi
+  after:  ɡɑ ˈrʲu tʃʲi mʲi
+── aa8f4e3f0e | По-над Доном сад цветёт… | Алексей Васильевич Кольцов ──
+Сидя, из окошка…
+  before: ˈsʲi dʲɑ → iz o koʃ kɑ
+  after:  ˈsʲi dʲɑ → iz ɑ ˈkoʃ kɑ
+── aa8f4e3f0e | По-над Доном сад цветёт… | Алексей Васильевич Кольцов ──
+Я люблю… любим ли я,
+  before: ˈjɑ lʲub lʲu ˈlʲu bʲim lʲi ← ˈjɑ
+  after:  ˈjɑ lʲub ˈlʲu ˈlʲu bʲim lʲi ← ˈjɑ
+── aa8f4e3f0e | По-над Доном сад цветёт… | Алексей Васильевич Кольцов ──
+Воду проливала…
+  before: ˈvo du pro lʲi vɑ ɫɑ
+  after:  ˈvo du prʌ lʲi ˈvɑ ɫɑ
+── aa8f4e3f0e | По-над Доном сад цветёт… | Алексей Васильевич Кольцов ──
+С Доном я прощаюсь…
+  before: → ˈzdo nʌm ˈjɑ pro ʃʲʃʲa jusʲ
+  after:  → ˈzdo nʌm ˈjɑ prɑ ˈʃʲʃʲa jusʲ
+── 1845ee9953 | Последний поцелуй | Алексей Васильевич Кольцов ──
+Мне не нужно тоски…
+  before: ˈmɲɛ → ɲɪ ˈnuʒ nʌ tosʲ kʲi
+  after:  ˈmɲɛ → ɲɪ ˈnuʒ nʌ tɑsʲ ˈkʲi
+── 18dcbccddf | Приди ко мне | Алексей Васильевич Кольцов ──
+Со всею страстию прижаться…
+  before: → sɑ ˈfsʲe ju strɑsʲ tʲi ju prʲi ʒɑ tːsɑ
+  after:  → sɑ ˈfsʲe ju strɑsʲ tʲi ju prʲi ˈʒɑ tːsʌ
+── febe9487e9 | Разлука | Алексей Васильевич Кольцов ──
+Но когда-нибудь увидимся…»
+  before: ˈno kɑɡ ˈdɑ ɲi butʲ u vʲi dʲim sɑ
+  after:  ˈno kɑɡ ˈdɑ ɲi butʲ u ˈvʲi dʲim sʌ
+── febe9487e9 | Разлука | Алексей Васильевич Кольцов ──
+На тебя, на ясна сокола…»
+  before: → nʌ tʲi ˈbʲɑ → nʌ jɪs ˈnɑ so ko ɫɑ
+  after:  → nʌ tʲi ˈbʲɑ → nʌ jɪs ˈnɑ ˈso kʌ ɫʌ
+── febe9487e9 | Разлука | Алексей Васильевич Кольцов ──
+Занялся дух — слово замерло…
+  before: zʌ ɲɪɫ ˈsɑ ˈdux ˈsɫo vʌ zɑ mʲɛr ɫo
+  after:  zʌ ɲɪɫ ˈsɑ ˈdux ˈsɫo vʌ ˈzɑ mʲɪr ɫʌ
+── 443f5c8c8e | «Город спит, окутан мглою…» | Александр Александрович Блок ──
+Чуть мерцают фонари…
+  before: ˈtʃʲutʲ mʲɪr ˈtsɑ jut fo nɑ rʲi
+  after:  ˈtʃʲutʲ mʲɪr ˈtsɑ jut fʌ nɑ ˈrʲi
+── 443f5c8c8e | «Город спит, окутан мглою…» | Александр Александрович Блок ──
+Дней тоскливых для меня…
+  before: ˈdʲɲej tɑsk ˈlʲi vɨɣ → dʲlʲɪ mʲe ɲɑ
+  after:  ˈdʲɲej tɑsk ˈlʲi vɨɣ → dʲlʲɪ mʲi ˈɲɑ
+── de5b1d0c5c | «Мы были вместе, помню я…» | Александр Александрович Блок ──
+Ночь волновалась, скрипка пела…
+  before: ˈnotʃʲ vʌɫ nɑ ˈvɑ ɫɑsʲ ˈskrʲip kɑ pʲɛ ɫɑ
+  after:  ˈnotʃʲ vʌɫ nɑ ˈvɑ ɫɑsʲ ˈskrʲip kɑ ˈpʲɛ ɫɑ
+── de5b1d0c5c | «Мы были вместе, помню я…» | Александр Александрович Блок ──
+Ты с каждым часом хорошела…
+  before: ˈtɨ → ˈskɑʒ dɨm ˈtʃʲɑ sʌm xo ro ʃɛ ɫɑ
+  after:  ˈtɨ → ˈskɑʒ dɨm ˈtʃʲɑ sʌm xʌ rɑ ˈʃɛ ɫɑ
+── de5b1d0c5c | «Мы были вместе, помню я…» | Александр Александрович Блок ──
+Просились в сердце звуки скрипки…
+  before: prɑ ˈsʲi lʲisʲ → ˈfsʲɛrts ɨ ˈzvu kʲi skrʲip kʲi
+  after:  prɑ ˈsʲi lʲisʲ → ˈfsʲɛrts ɨ ˈzvu kʲi ˈskrʲip kʲi
+── ea33a99506 | Арфы и скрипки / «За горами, за лесами…» | Александр Александрович Блок ──
+Под другими цветёшь небесами…
+  before: → pʌd dru ˈɡʲi mʲi tʲsʲvʲi ˈtʲoʃ ɲe bʲɛ sɑ mʲi
+  after:  → pʌd dru ˈɡʲi mʲi tʲsʲvʲi ˈtʲoʃ ɲi bʲɪ ˈsɑ mʲi
+── ea33a99506 | Арфы и скрипки / «За горами, за лесами…» | Александр Александрович Блок ──
+Всё былое моё, как вчера…
+  before: ˈfsʲo bɨ ˈɫo jɪ mɑ ˈjo ˈkɑk ftʃʲɛ rɑ
+  after:  ˈfsʲo bɨ ˈɫo jɪ mɑ ˈjo ˈkɑk ftʃʲɪ ˈrɑ
+── d7639feff3 | Гамаюн, птица вещая | Александр Александрович Блок ──
+Злодеев силу, гибель правых…
+  before: zɫɑ ˈdʲe jɪf ˈsʲi ɫu ˈɡʲi bʲilʲ prɑ vɨx
+  after:  zɫɑ ˈdʲe jɪf ˈsʲi ɫu ˈɡʲi bʲilʲ ˈprɑ vɨx
+── 4e3f4f144b | Песня Офелии | Александр Александрович Блок ──
+Берега твои во мгле…
+  before: bʲi rʲɪ ˈɡɑ tvɑ ˈi → vʌ ˈmɡlʲɛ
+  after:  bʲi rʲɪ ˈɡɑ tvɑ ˈi → vɑ ˈmɡlʲɛ
+── 4e3f4f144b | Песня Офелии | Александр Александрович Блок ──
+Моет слезы на скале…
+  before: ˈmo jɪt sʲlʲɪ ˈzɨ → nʌ skɑ lʲɛ
+  after:  ˈmo jɪt sʲlʲɪ ˈzɨ → nʌ skɑ ˈlʲɛ
+── 4e3f4f144b | Песня Офелии | Александр Александрович Блок ──
+Весь одетый в серебро…
+  before: ˈvʲesʲ ɑ ˈdʲɛ tɨj → fsʲe rʲɛb ro
+  after:  ˈvʲesʲ ɑ ˈdʲɛ tɨj → fsʲi rʲɪb ˈro
+── 4e3f4f144b | Песня Офелии | Александр Александрович Блок ──
+Бант и черное перо…
+  before: ˈbɑnt ˈi ˈtʃʲor nʌ jɪ pʲɛ ro
+  after:  ˈbɑnt ˈi ˈtʃʲor nʌ jɪ pʲɪ ˈro
+── 3b5d734a8e | «Моё сердце — родник, моя песня — волна…» | Яков Петрович Полонский ──
+Пропадая вдали, — разливается…
+  before: prʌ pɑ ˈdɑ jɑ vdɑ ˈlʲi rɑzʲ lʲi vɑ jɛ tːsɑ
+  after:  prʌ pɑ ˈdɑ jɑ vdɑ ˈlʲi rʌzʲ lʲi ˈvɑ jɪ tːsʌ
+── 7ecff6c7bb | Диссонанс | Яков Петрович Полонский ──
+За прудом, где-то в роще, урчит соловей…
+  before: → zʌ pru ˈdom ˈɡdʲɛ tʌ → ˈvro ʃʲʃʲɪ ur ˈtʃʲit so ɫo vʲej
+  after:  → zʌ pru ˈdom ˈɡdʲɛ tʌ → ˈvro ʃʲʃʲɪ ur ˈtʃʲit sʌ ɫɑ ˈvʲej
+── 7ecff6c7bb | Диссонанс | Яков Петрович Полонский ──
+Я из мрака в таинственный сумрак гляжу…—
+  before: ˈjɑ → iz ˈmrɑ kɑ → ftɑ ˈiɲsʲtʲ vʲɪn nɨj ˈsum rɑɡ ɡlʲɑ ʒu
+  after:  ˈjɑ → iz ˈmrɑ kɑ → ftɑ ˈiɲsʲtʲ vʲɪn nɨj ˈsum rɑɡ ɡlʲɪ ˈʒu
+── 7ecff6c7bb | Диссонанс | Яков Петрович Полонский ──
+Холодит мои члены то страсть, то испуг…—
+  before: xʌ ɫɑ ˈdʲit mɑ ˈi ˈtʃʲlʲɛ nɨ tʌ ← ˈstrɑsʲtʲ ˈto is puk
+  after:  xʌ ɫɑ ˈdʲit mɑ ˈi ˈtʃʲlʲɛ nɨ tʌ ← ˈstrɑsʲtʲ ˈto is ˈpuk
+── 7ecff6c7bb | Диссонанс | Яков Петрович Полонский ──
+Где впервые подслушал ты душу мою…
+  before: ˈɡdʲɛ fʲpʲɪr ˈvɨ jɪ pɑtsɫ ˈuʃ ɑɫ ˈtɨ ˈdu ʃu mo ju
+  after:  ˈɡdʲɛ fʲpʲɪr ˈvɨ jɪ pɑtsɫ ˈuʃ ɑɫ ˈtɨ ˈdu ʃu mɑ ˈju
+── e4829cf807 | Музыка | Яков Петрович Полонский ──
+Захватила меня их волна…
+  before: zʌx vɑ ˈtʲi ɫɑ mʲi ˈɲɑ ˈix voɫ nɑ
+  after:  zʌx vɑ ˈtʲi ɫɑ mʲi ˈɲɑ ˈix vɑɫ ˈnɑ
+── e4829cf807 | Музыка | Яков Петрович Полонский ──
+И блаженства полна…
+  before: ˈi bɫɑ ˈʒɛnst vɑ poɫ nɑ
+  after:  ˈi bɫɑ ˈʒɛnst vɑ pɑɫ ˈnɑ
+── e4829cf807 | Музыка | Яков Петрович Полонский ──
+Не то улыбнулся…
+  before: → ɲɪ tʌ u ɫɨb nuɫ sɑ
+  after:  → ɲɪ tʌ u ɫɨb ˈnuɫ sʌ
+── e4829cf807 | Музыка | Яков Петрович Полонский ──
+Не то прослезился…
+  before: → ɲɪ tʌ prosʲ lʲe zʲiɫ sɑ
+  after:  → ɲɪ tʌ prʌsʲ lʲi ˈzʲiɫ sʌ
+── 3dce6475b1 | Песня цыганки | Яков Петрович Полонский ──
+Искры гаснут на лету…
+  before: ˈisk rɨ ˈɡɑs nut → nʌ lʲɛ tu
+  after:  ˈisk rɨ ˈɡɑs nut → nɑ ˈlʲɛ tu
+── 3dce6475b1 | Песня цыганки | Яков Петрович Полонский ──
+Искры гаснут на лету…
+  before: ˈisk rɨ ˈɡɑs nut → nʌ lʲɛ tu
+  after:  ˈisk rɨ ˈɡɑs nut → nɑ ˈlʲɛ tu
+── e07e423df5 | Весна | Алексей Николаевич Плещеев ──
+В окно повеяло весною…
+  before: → vɑk ˈno pɑ ˈvʲe jɑ ɫʌ vʲɛs no ju
+  after:  → vɑk ˈno pɑ ˈvʲe jɑ ɫʌ vʲɪs ˈno ju
+── 7f571e4227 | Странник | Алексей Николаевич Плещеев ──
+Ты отдохнешь любовию согрет…
+  before: ˈtɨ ʌd dɑx ˈɲoʃ lʲu bo vʲi ju soɡ rʲɛt
+  after:  ˈtɨ ʌd dɑx ˈɲoʃ lʲu bo vʲi ju sɑɡ ˈrʲɛt
+── 01e4f47f4f | «Дитя! как цветок ты прекрасна…» | Генрих Гейне ──
+Смотрю на тебя… и любуюсь, —
+  before: smɑtʲ ˈrʲu → nʌ tʲe bʲɑ ˈi lʲu ˈbu jusʲ
+  after:  smɑtʲ ˈrʲu → nʌ tʲi ˈbʲɑ ˈi lʲu ˈbu jusʲ
+── 01e4f47f4f | «Дитя! как цветок ты прекрасна…» | Генрих Гейне ──
+И снова душа ожила…
+  before: ˈi ˈsno vɑ du ˈʃɑ o ʒɨ ɫɑ
+  after:  ˈi ˈsno vɑ du ˈʃɑ ʌ ʒɨ ˈɫɑ
+── 95fc870bcb | «Речная лилея, головку…» | Генрих Гейне ──
+Уныло её серебрит…
+  before: u ˈnɨ ɫʌ ji ˈjo sʲe rʲɛb rʲit
+  after:  u ˈnɨ ɫʌ ji ˈjo sʲi rʲɪb ˈrʲit
+── 67be546bed | Дума | Тарас Григорьевич Шевченко ──
+Знать не дано мне никакой…
+  before: ˈznɑtʲ → ɲɪ dɑ ˈno ˈmɲɛ ɲi kɑ koj
+  after:  ˈznɑtʲ → ɲɪ dɑ ˈno ˈmɲɛ ɲi kɑ ˈkoj
+── 67be546bed | Дума | Тарас Григорьевич Шевченко ──
+Блуждать… остынуть сердцем мне.
+  before: bɫuʒ dɑtʲ ɑs ˈtɨ nutʲ ˈsʲɛrts ɨm ˈmɲɛ
+  after:  bɫuʒ ˈdɑtʲ ɑs ˈtɨ nutʲ ˈsʲɛrts ɨm ˈmɲɛ
+── 96fe49c621 | Полюбила я… | Тарас Григорьевич Шевченко ──
+Сдали в рекруты…
+  before: ˈzdɑ lʲi → vrʲɛk ru tɨ
+  after:  ˈzdɑ lʲi → ˈvrʲɛk ru tɨ
+── 2d4b200df3 | «Пощады я молю! Не мучь меня, Весна…» | Дмитрий Сергеевич Мережковский ──
+Оставь же их душе, страданьем утомленной…
+  before: ɑs ˈtɑvʲ ʒɨ ← ˈiɣ ˈdu ʃɨ strɑ ˈdɑ ɲjɪm u tom lʲɛn noj
+  after:  ɑs ˈtɑvʲ ʒɨ ← ˈiɣ ˈdu ʃɨ strɑ ˈdɑ ɲjɪm u tɑm ˈlʲon nʌj
+── 1ad9771646 | Отрывок («Что так усиленно сердце больное…») | Альфред де Мюссе ──
+Гаснущей лампы блеснули лучи…
+  before: ˈɡɑs nu ʃʲʃʲij ˈɫɑm pɨ blʲɪs ˈnu lʲi ɫu tʃʲi
+  after:  ˈɡɑs nu ʃʲʃʲij ˈɫɑm pɨ blʲɪs ˈnu lʲi ɫu ˈtʃʲi
+── 1ad9771646 | Отрывок («Что так усиленно сердце больное…») | Альфред де Мюссе ──
+Кто-то зовет меня, шепчет уныло…
+  before: ˈkto tʌ zo vʲɛt mʲi ˈɲɑ ˈʃɛp tʃʲɪt u nɨ ɫo
+  after:  ˈkto tʌ zo vʲɛt mʲi ˈɲɑ ˈʃɛp tʃʲɪt u ˈnɨ ɫʌ
+── 1ad9771646 | Отрывок («Что так усиленно сердце больное…») | Альфред де Мюссе ──
+Кто-то вошел… Моя келья пуста,
+  before: ˈkto tʌ vo ʃɛɫ mɑ ˈjɑ ˈkʲe lʲjɑ pus ˈtɑ
+  after:  ˈkto tʌ vɑ ˈʃoɫ mɑ ˈjɑ ˈkʲe lʲjɑ pus ˈtɑ
+── 1ad9771646 | Отрывок («Что так усиленно сердце больное…») | Альфред де Мюссе ──
+Нет никого, это полночь пробила…
+  before: ˈɲɛt ɲi kɑ ˈvo ˈɛ tʌ ˈpoɫ nʌtʃʲ pro bʲi ɫɑ
+  after:  ˈɲɛt ɲi kɑ ˈvo ˈɛ tʌ ˈpoɫ nʌtʃʲ prɑ ˈbʲi ɫɑ
+── 19f90ad629 | «Я в гроте ждал тебя в урочный час…» | Аполлон Николаевич Майков ──
+Ты не являлась…
+  before: ˈtɨ → ɲɪ jɑv lʲɑ ɫɑsʲ
+  after:  ˈtɨ → ɲɪ jɪv ˈlʲɑ ɫɑsʲ
+── c30a428378 | Октава («Гармонии стиха божественные тайны…») | Аполлон Николаевич Майков ──
+Прочувствуй и пойми… В созвучии стихов
+  before: prɑ ˈtʃʲufst vuj ˈi poj mʲi → fsɑz ˈvu tʃʲi ji sʲtʲi ˈxof
+  after:  prɑ ˈtʃʲufst vuj ˈi pɑj ˈmʲi → fsɑz ˈvu tʃʲi ji sʲtʲi ˈxof
+── 43ce5bb096 | Сон в летнюю ночь | Аполлон Николаевич Майков ──
+Ароматом цветов опьяняла…
+  before: ʌ rɑ ˈmɑ tʌm tʲsʲvʲɪ ˈtof o pʲja ɲɑ ɫɑ
+  after:  ʌ rɑ ˈmɑ tʌm tʲsʲvʲɪ ˈtof ʌ pʲji ˈɲɑ ɫɑ
+── 43ce5bb096 | Сон в летнюю ночь | Аполлон Николаевич Майков ──
+В алебастровых вазах светились…
+  before: → vʌ lʲɪ ˈbɑst rʌ vɨx ˈvɑ zɑx sʲvʲe tʲi lʲisʲ
+  after:  → vʌ lʲɪ ˈbɑst rʌ vɨx ˈvɑ zɑx sʲvʲi ˈtʲi lʲisʲ
+── 43ce5bb096 | Сон в летнюю ночь | Аполлон Николаевич Майков ──
+Тайный друг я застенчивой девы…
+  before: ˈtɑj nɨj ˈdruk ˈjɑ zɑsʲ ˈtʲeɲ tʃʲi vʌj dʲɛ vɨ
+  after:  ˈtɑj nɨj ˈdruk ˈjɑ zɑsʲ ˈtʲeɲ tʃʲi vʌj ˈdʲɛ vɨ
+── 43ce5bb096 | Сон в летнюю ночь | Аполлон Николаевич Майков ──
+Для тебя, для моей королевы»…
+  before: → dʲlʲɪ tʲi ˈbʲɑ → dʲlʲɪ mɑ ˈjej ko ro lʲɛ vɨ
+  after:  → dʲlʲɪ tʲi ˈbʲɑ → dʲlʲɪ mɑ ˈjej kʌ rɑ ˈlʲɛ vɨ
+── 43ce5bb096 | Сон в летнюю ночь | Аполлон Николаевич Майков ──
+И искал моих уст он устами…
+  before: ˈi is ˈkɑɫ mɑ ˈix ˈust ˈon us tɑ mʲi
+  after:  ˈi is ˈkɑɫ mɑ ˈix ˈust ˈon us ˈtɑ mʲi
+── 43ce5bb096 | Сон в летнюю ночь | Аполлон Николаевич Майков ──
+На груди разомкнулися руки…
+  before: → nɑ ˈɡru dʲi rɑ zomk nu lʲi sʲɑ ru kʲi
+  after:  → nɑ ˈɡru dʲi rɑ zomk nu lʲi sʲɑ ˈru kʲi
+── 43ce5bb096 | Сон в летнюю ночь | Аполлон Николаевич Майков ──
+Точно арфы далекие звуки…
+  before: ˈtotʃʲ nʌ ˈɑr fɨ dɑ ˈlʲo kʲi jɪ zvu kʲi
+  after:  ˈtotʃʲ nʌ ˈɑr fɨ dɑ ˈlʲo kʲi jɪ ˈzvu kʲi
+── 43ce5bb096 | Сон в летнюю ночь | Аполлон Николаевич Майков ──
+Протекали часы… я открыла глаза…
+  before: prʌ tʲɪ ˈkɑ lʲi tʃʲɑ sɨ ˈjɑ ɑtk ˈrɨ ɫɑ ɡɫɑ zɑ
+  after:  prʌ tʲɪ ˈkɑ lʲi tʃʲɑ ˈsɨ ˈjɑ ɑtk ˈrɨ ɫɑ ɡɫɑ ˈzɑ
+── 43ce5bb096 | Сон в летнюю ночь | Аполлон Николаевич Майков ──
+Мой покой ужь был облит зарею…
+  before: ˈmoj pɑ ˈkoj ˈuʒ ˈbɨɫ ˈob lʲid zɑ rʲe ju
+  after:  ˈmoj pɑ ˈkoj ˈuʒ ˈbɨɫ ˈob lʲid zɑ ˈrʲo ju
+── 43ce5bb096 | Сон в летнюю ночь | Аполлон Николаевич Майков ──
+Я одна… вся дрожу… распустилась коса…
+  before: ˈjɑ od nɑ ˈfsʲɑ dro ʒu rʌs pusʲ ˈtʲi ɫɑsʲ ko sɑ
+  after:  ˈjɑ ɑd ˈnɑ ˈfsʲɑ drɑ ˈʒu rʌs pusʲ ˈtʲi ɫɑsʲ kɑ ˈsɑ
+── 43ce5bb096 | Сон в летнюю ночь | Аполлон Николаевич Майков ──
+Я не знаю, что было со мною…
+  before: ˈjɑ → ɲɪ ˈznɑ ju ˈʃto ˈbɨ ɫʌ → sʌ mno ju
+  after:  ˈjɑ → ɲɪ ˈznɑ ju ˈʃto ˈbɨ ɫʌ → sɑ ˈmno ju
+── 923ee098f6 | «Глазки весны голубые…» | Генрих Гейне ──
+Рву я цветы и мечтаю…
+  before: ˈrvu ˈjɑ tʲsʲvʲɪ ˈtɨ ˈi mʲetʃʲ tɑ ju
+  after:  ˈrvu ˈjɑ tʲsʲvʲɪ ˈtɨ ˈi mʲitʃʲ ˈtɑ ju
+── 923ee098f6 | «Глазки весны голубые…» | Генрих Гейне ──
+В роще поют соловьи…
+  before: → ˈvro ʃʲʃʲɪ pɑ ˈjut so ɫo vʲi
+  after:  → ˈvro ʃʲʃʲɪ pɑ ˈjut sʌ ɫɑ ˈvʲi
+── 923ee098f6 | «Глазки весны голубые…» | Генрих Гейне ──
+Всё, что я в сердце таю…
+  before: ˈfsʲo ˈʃto ˈjɑ → ˈfsʲɛrts ɨ tɑ ju
+  after:  ˈfsʲo ˈʃto ˈjɑ → ˈfsʲɛrts ɨ ˈtɑ ju
+── dc9d542592 | Он так меня любил | Дельфина де Жирарден ──
+То вся краснела я, боялася чего-то…
+  before: ˈto ˈfsʲɑ krɑsʲ ˈɲɛ ɫɑ ˈjɑ bo jɑ ɫɑ sʲɑ tʃʲɛ ɡo to
+  after:  ˈto ˈfsʲɑ krɑsʲ ˈɲɛ ɫɑ ˈjɑ bo jɑ ɫɑ sʲɑ tʃʲɪ ˈɡo tʌ
+── dc9d542592 | Он так меня любил | Дельфина де Жирарден ──
+С ним говорила я, его ловила взгляды…
+  before: → ˈsɲim ɡʌ vɑ ˈrʲi ɫɑ ˈjɑ jɪ ˈvo ɫɑ ˈvʲi ɫɑ vzɡlʲɑ dɨ
+  after:  → ˈsɲim ɡʌ vɑ ˈrʲi ɫɑ ˈjɑ jɪ ˈvo ɫɑ ˈvʲi ɫɑ ˈvzɡlʲɑ dɨ
+── dc9d542592 | Он так меня любил | Дельфина де Жирарден ──
+Придешь ли?» — «Да, приду…» Но не хватило сил;
+  before: prʲi ˈdʲoʃ lʲi ← ˈdɑ prʲi du ˈno → ɲɪ xvɑ ˈtʲi ɫʌ ˈsʲiɫ
+  after:  prʲi ˈdʲoʃ lʲi ← ˈdɑ prʲi ˈdu ˈno → ɲɪ xvɑ ˈtʲi ɫʌ ˈsʲiɫ
+── dc9d542592 | Он так меня любил | Дельфина де Жирарден ──
+Я в рощу не пошла, — он ждал меня напрасно…
+  before: ˈjɑ → ˈvro ʃʲʃʲu → ɲɪ pɑʃ ˈɫɑ ˈon ˈʒdɑɫ mʲi ˈɲɑ nɑp rɑs no
+  after:  ˈjɑ → ˈvro ʃʲʃʲu → ɲɪ pɑʃ ˈɫɑ ˈon ˈʒdɑɫ mʲi ˈɲɑ nɑp ˈrɑs nʌ
+── dc9d542592 | Он так меня любил | Дельфина де Жирарден ──
+Я не увижусь с ним, мне тяжело, я плачу…
+  before: ˈjɑ → ɲɪ u ˈvʲi ʒusʲ → ˈsɲim ˈmɲɛ tʲɪ ʒɨ ˈɫo ˈjɑ pɫɑ tʃʲu
+  after:  ˈjɑ → ɲɪ u ˈvʲi ʒusʲ → ˈsɲim ˈmɲɛ tʲɪ ʒɨ ˈɫo ˈjɑ ˈpɫɑ tʃʲu
+── 91a716b953 | «Нет, только тот, кто знал…» | Иоганн Вольфганг фон Гёте ──
+Тускнеет око…
+  before: tusk ˈɲe jɪt o ko
+  after:  tusk ˈɲe jɪt ˈo kʌ
+── 0e245b801f | Как яблочко румян | Пьер Жан Беранже ──
+Ей-ей, умру…
+  before: jej ej um ru
+  after:  jej ej um ˈru
+── 0e245b801f | Как яблочко румян | Пьер Жан Беранже ──
+Ей-ей, умру…
+  before: jej ej um ru
+  after:  jej ej um ˈru
+── 0e245b801f | Как яблочко румян | Пьер Жан Беранже ──
+А он-то всё хохочет…
+  before: ˈɑ on to ˈfsʲo xo xo tʃʲɛt
+  after:  ˈɑ on to ˈfsʲo xɑ ˈxo tʃʲɪt
+── 0e245b801f | Как яблочко румян | Пьер Жан Беранже ──
+Ей-ей, умру…
+  before: jej ej um ru
+  after:  jej ej um ˈru
+── 0e245b801f | Как яблочко румян | Пьер Жан Беранже ──
+Ей-ей, умру…
+  before: jej ej um ru
+  after:  jej ej um ˈru
+── 0e245b801f | Как яблочко румян | Пьер Жан Беранже ──
+Ей-ей, умру…
+  before: jej ej um ru
+  after:  jej ej um ˈru
+── 0e245b801f | Как яблочко румян | Пьер Жан Беранже ──
+Ей-ей, умру…
+  before: jej ej um ru
+  after:  jej ej um ˈru
+── 0e245b801f | Как яблочко румян | Пьер Жан Беранже ──
+От сплетен нет отбою…
+  before: → ɑt ˈsplʲe tʲɪn ˈɲɛt od bo ju
+  after:  → ɑt ˈsplʲe tʲɪn ˈɲɛt ɑd ˈbo ju
+── 0e245b801f | Как яблочко румян | Пьер Жан Беранже ──
+А он — махнул рукою…
+  before: ˈɑ ˈon mɑx ˈnuɫ ru ko ju
+  after:  ˈɑ ˈon mɑx ˈnuɫ ru ˈko ju
+── 0e245b801f | Как яблочко румян | Пьер Жан Беранже ──
+Ей-ей, умру…
+  before: jej ej um ru
+  after:  jej ej um ˈru
+── 0e245b801f | Как яблочко румян | Пьер Жан Беранже ──
+Ей-ей, умру…
+  before: jej ej um ru
+  after:  jej ej um ˈru
+── 0e245b801f | Как яблочко румян | Пьер Жан Беранже ──
+Чертей и ад кромешный…
+  before: tʃʲirʲ ˈtʲej ˈi ˈɑt kro mʲɛʃ nɨj
+  after:  tʃʲirʲ ˈtʲej ˈi ˈɑt krɑ ˈmʲɛʃ nɨj
+── 0e245b801f | Как яблочко румян | Пьер Жан Беранже ──
+Ей-ей, умру…
+  before: jej ej um ru
+  after:  jej ej um ˈru
+── 0e245b801f | Как яблочко румян | Пьер Жан Беранже ──
+Ей-ей, умру…
+  before: jej ej um ru
+  after:  jej ej um ˈru
+── 053ba6daac | Старый капрал | Пьер Жан Беранже ──
+Трубка со мной… проводите
+  before: ˈtrup kɑ → sʌ ˈmnoj prɑ ˈvo dʲi tʲɪ
+  after:  ˈtrup kɑ → sɑ ˈmnoj prɑ ˈvo dʲi tʲɪ
+── 053ba6daac | Старый капрал | Пьер Жан Беранже ──
+Я был отцом вам, ребята…
+  before: ˈjɑ ˈbɨɫ ɑt ˈtsom ˈvɑm rʲe bʲɑ tɑ
+  after:  ˈjɑ ˈbɨɫ ɑt ˈtsom ˈvɑm rʲi ˈbʲɑ tɑ
+── 053ba6daac | Старый капрал | Пьер Жан Беранже ──
+Вся в сединах голова…
+  before: ˈfsʲɑ → fsʲi ˈdʲi nɑɣ ɡo ɫo vɑ
+  after:  ˈfsʲɑ → fsʲi ˈdʲi nɑɣ ɡʌ ɫɑ ˈvɑ
+── 053ba6daac | Старый капрал | Пьер Жан Беранже ──
+Выпил я… Кровь заиграла…
+  before: ˈvɨ pʲiɫ ˈjɑ ˈkrofʲ zɑ iɡ rɑ ɫɑ
+  after:  ˈvɨ pʲiɫ ˈjɑ ˈkrofʲ zʌ iɡ ˈrɑ ɫɑ
+── 053ba6daac | Старый капрал | Пьер Жан Беранже ──
+Тень императора встала…
+  before: ˈtʲeɲ imʲ pʲɪ ˈrɑ tʌ rʌ fstɑ ɫɑ
+  after:  ˈtʲeɲ imʲ pʲɪ ˈrɑ tʌ rʌ ˈfstɑ ɫɑ
+── 053ba6daac | Старый капрал | Пьер Жан Беранже ──
+Эх! наша слава пропала…
+  before: ˈɛx ˈnɑ ʃɑ ˈsɫɑ vɑ pro pɑ ɫɑ
+  after:  ˈɛx ˈnɑ ʃɑ ˈsɫɑ vɑ prɑ ˈpɑ ɫɑ
+── 053ba6daac | Старый капрал | Пьер Жан Беранже ──
+Сказкой казарменной стала…
+  before: ˈskɑs kʌj kɑ ˈzɑr mʲɪn nʌj stɑ ɫɑ
+  after:  ˈskɑs kʌj kɑ ˈzɑr mʲɪn nʌj ˈstɑ ɫɑ
+── 053ba6daac | Старый капрал | Пьер Жан Беранже ──
+Легче дышать… Поклонись
+  before: ˈlʲɛk tʃʲɪ dɨ ʃɑtʲ pʌk ɫɑ ˈɲisʲ
+  after:  ˈlʲɛk tʃʲɪ dɨ ˈʃɑtʲ pʌk ɫɑ ˈɲisʲ
+── 053ba6daac | Старый капрал | Пьер Жан Беранже ──
+Храмам селенья родного…
+  before: ˈxrɑ mɑm sʲi ˈlʲe ɲjɑ rod no vo
+  after:  ˈxrɑ mɑm sʲi ˈlʲe ɲjɑ rɑd ˈno vʌ
+── 053ba6daac | Старый капрал | Пьер Жан Беранже ──
+Не говори ей ни слова…
+  before: → ɲɪ ɡʌ vɑ ˈrʲi ˈjej → ɲi sɫo vɑ
+  after:  → ɲɪ ɡʌ vɑ ˈrʲi ˈjej → ɲi sɫɑ ˈvɑ
+── 053ba6daac | Старый капрал | Пьер Жан Беранже ──
+А! я её узнаю…
+  before: ˈɑ ˈjɑ ji ˈjo uz nɑ ju
+  after:  ˈɑ ˈjɑ ji ˈjo uz ˈnɑ ju
+── 053ba6daac | Старый капрал | Пьер Жан Беранже ──
+Русский поход вспоминает…
+  before: ˈrus kʲij pɑ ˈxot fspo mʲi nɑ jɛt
+  after:  ˈrus kʲij pɑ ˈxot fspʌ mʲi ˈnɑ jɪt
+── 053ba6daac | Старый капрал | Пьер Жан Беранже ──
+Да, отогрел всю семью…
+  before: ˈdɑ o toɡ rʲɛɫ ˈfsʲu sʲe mʲju
+  after:  ˈdɑ o toɡ rʲɛɫ ˈfsʲu sʲi ˈmʲju
+── 053ba6daac | Старый капрал | Пьер Жан Беранже ──
+Нёс её сына… Вдова
+  before: ˈɲos ji ˈjo sɨ nɑ vdɑ ˈvɑ
+  after:  ˈɲos ji ˈjo ˈsɨ nɑ vdɑ ˈvɑ
+── 053ba6daac | Старый капрал | Пьер Жан Беранже ──
+Вымолит мир мне у бога…
+  before: ˈvɨ mʌ lʲit ˈmʲir ˈmɲɛ → u bo ɡɑ
+  after:  ˈvɨ mʌ lʲit ˈmʲir ˈmɲɛ → u ˈbo ɡɑ
+── 2b82617c1a | «Ночь печальна, как мечты мои…» | Иван Алексеевич Бунин ──
+Огонёк мерцает одинокий…
+  before: ʌ ɡɑ ˈɲok mʲɪr ˈtsɑ jɪt o dʲi no kɨj
+  after:  ʌ ɡɑ ˈɲok mʲɪr ˈtsɑ jɪt ʌ dʲi ˈno kɨj
+── d68ebddd84 | Ах! когда б я прежде знала… | Иван Иванович Дмитриев ──
+Я неверного любила…
+  before: ˈjɑ ɲi ˈvʲɛr nʌ vʌ lʲu bʲi ɫɑ
+  after:  ˈjɑ ɲi ˈvʲɛr nʌ vʌ lʲu ˈbʲi ɫɑ
+── 808adbaceb | В тёмной чаще замолк соловей… | Иван Саввич Никитин ──
+Кто-то свистнул… вот замер и свист.
+  before: ˈkto tʌ sʲvʲist nuɫ ˈvod ˈzɑ mʲɪr ˈi ˈsʲvʲist
+  after:  ˈkto tʌ ˈsʲvʲist nuɫ ˈvod ˈzɑ mʲɪr ˈi ˈsʲvʲist
+── d235281ba6 | Жаворонок | Нестор Васильевич Кукольник ──
+Песнь надежды сладкой…
+  before: ˈpʲesʲɲ nɑ ˈdʲɛʒ dɨ sɫɑt koj
+  after:  ˈpʲesʲɲ nɑ ˈdʲɛʒ dɨ ˈsɫɑt kʌj
+── de6aca3259 | Нищая | Пьер Жан Беранже ──
+Старушка нищая стоит…
+  before: stɑ ˈruʃ kɑ ˈɲi ʃʲʃʲɑ jɑ sto it
+  after:  stɑ ˈruʃ kɑ ˈɲi ʃʲʃʲɑ jɑ stɑ ˈit
+── de6aca3259 | Нищая | Пьер Жан Беранже ──
+И летом, и зимой, слепая…
+  before: ˈi ˈlʲɛ tʌm ˈi zʲi ˈmoj sʲlʲɛ pɑ jɑ
+  after:  ˈi ˈlʲɛ tʌm ˈi zʲi ˈmoj sʲlʲɪ ˈpɑ jɑ
+── de6aca3259 | Нищая | Пьер Жан Беранже ──
+Она соперниц не имела…
+  before: ɑ ˈnɑ sɑ ˈpʲerʲ ɲits → ɲɪ i mʲɛ ɫɑ
+  after:  ɑ ˈnɑ sɑ ˈpʲerʲ ɲits → ɲɪ i ˈmʲɛ ɫɑ
+── de6aca3259 | Нищая | Пьер Жан Беранже ──
+При горе нету тех друзей…
+  before: → prʲi ɡɑ ˈrʲɛ ˈɲɛ tu ˈtʲɛɣ dru zʲej
+  after:  → prʲi ɡɑ ˈrʲɛ ˈɲɛ tu ˈtʲɛɣ dru ˈzʲej
+── de6aca3259 | Нищая | Пьер Жан Беранже ──
+Святая воля провиденья…
+  before: sʲvʲɪ ˈtɑ jɑ ˈvo lʲɑ pro vʲi dʲe ɲjɑ
+  after:  sʲvʲɪ ˈtɑ jɑ ˈvo lʲɑ prɑ ˈvʲi dʲi ɲjɪ
+── de6aca3259 | Нищая | Пьер Жан Беранже ──
+Она ж у вас просить стыдится…
+  before: ɑ ˈnɑʒ ← → u ˈvɑs prɑ ˈsʲitʲ stɨ dʲi tːsɑ
+  after:  ɑ ˈnɑʒ ← → u ˈvɑs prɑ ˈsʲitʲ stɨ ˈdʲi tːsʌ
+── 47ea0b7031 | Молчание («Ни слова, о друг мой, ни вздоха…») | Мориц Гартман ──
+Ни слова, о друг мой, ни вздоха…
+  before: → ɲi sɫɑ ˈvɑ → ɑ ˈdruk ˈmoj → ɲi vzdo xɑ
+  after:  → ɲi sɫɑ ˈvɑ → ɑ ˈdruk ˈmoj → ɲi ˈvzdo xɑ
+── 47ea0b7031 | Молчание («Ни слова, о друг мой, ни вздоха…») | Мориц Гартман ──
+Мы будем с тобой молчаливы…
+  before: ˈmɨ ˈbu dʲɪm → stɑ ˈboj moɫ tʃʲa lʲi vɨ
+  after:  ˈmɨ ˈbu dʲɪm → stɑ ˈboj mʌɫ tʃʲɑ ˈlʲi vɨ
+── 47ea0b7031 | Молчание («Ни слова, о друг мой, ни вздоха…») | Мориц Гартман ──
+Склоняются грустные ивы…
+  before: skɫɑ ˈɲa ju tːsʌ ˈɡrusn ɨ jɪ i vɨ
+  after:  skɫɑ ˈɲa ju tːsʌ ˈɡrusn ɨ jɪ ˈi vɨ
+── 13527f2e92 | Уж гасли в комнатах огни… | К. Р. ──
+Уж гасли в комнатах огни…
+  before: ˈuʒ ˈɡɑsʲ lʲi → ˈfkom nɑ tʌx oɡ ɲi
+  after:  ˈuʒ ˈɡɑsʲ lʲi → ˈfkom nɑ tʌx ɑɡ ˈɲi
+── 13527f2e92 | Уж гасли в комнатах огни… | К. Р. ──
+Благоухали розы…
+  before: bɫʌ ɡʌ u ˈxɑ lʲi ro zɨ
+  after:  bɫʌ ɡʌ u ˈxɑ lʲi ˈro zɨ
+
+## holds parenthesis
+
+── fd726e9c9f | Баллада. Из Байрона («Берегись! берегись! Над бургосским путём…») | Джордж Гордон Байрон ──
+И не мне бы о том говорить),
+  before: ˈi → ɲɪ ˈmɲɛ bɨ ← → ɑ ˈtom ɡo vo rʲitʲ
+  after:  ˈi → ɲɪ ˈmɲɛ bɨ ← → ɑ ˈtom ɡʌ vɑ ˈrʲitʲ
+
+## holds curly quote
+
+── 931e8bd2f6 | Эхо | Франсуа Коппе ──
+Мне эхо вторило: „один!“
+  before: ˈmɲɛ ˈɛ xʌ ˈfto rʲi ɫʌ o dʲin
+  after:  ˈmɲɛ ˈɛ xʌ ˈfto rʲi ɫʌ ɑ ˈdʲin
+
+## holds none
+

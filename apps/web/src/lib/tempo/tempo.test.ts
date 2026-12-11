@@ -17,7 +17,7 @@ import { phonationHeadline, type HeadlineDeps } from '$lib/insights/phonation-he
 import { richParts } from '$lib/insights/text-parts';
 import { buildProvenanceLegend, TEMPO_ESTIMATED } from '$lib/provenance';
 import { beatGlyph, beatName, DOT } from './beat-glyph';
-import { beatChips, clampBpm, convertBpm, tempoSource, withSingerTempo } from './singer-tempo';
+import { beatChips, clampBpm, convertBpm, resetLabelKey, tempoSource, withSingerTempo } from './singer-tempo';
 import { TempoUi } from './tempo-ui.svelte';
 
 async function load(name: string): Promise<ParsedScore> {
@@ -111,6 +111,20 @@ describe('a song with no printed tempo (Tchaikovsky, 3/8)', async () => {
 		expect(ui.withoutChoice!.provenance).toBe('estimated');
 		ui.choose(null);
 		expect(tempoSource(ui.current!)).toBe('estimated');
+	});
+
+	it('the reset label names what choose(null) restores: the printed tempo, or the estimate', () => {
+		const ui = (s: ParsedScore) => {
+			let tempo: { bpm: number; beatUnit: 'quarter' | 'eighth'; beatUnitDots: number } | null = null;
+			const u = new TempoUi();
+			u.bind(() => ({ get tempo() { return tempo; }, set tempo(v) { tempo = v; } }) as never, () => s);
+			u.choose({ bpm: 60, beatUnit: 'quarter', beatUnitDots: 1 });
+			return u;
+		};
+		const printed = { ...score, tempoMarkings: [{ measureIndex: 0, rhythmicPosition: { fraction: { numerator: 0, denominator: 1 } }, bpm: 80, beatUnit: 'quarter', beatUnitDots: 0 }] } as unknown as ParsedScore;
+		expect(resetLabelKey(ui(printed).withoutChoice)).toBe('tempo.usePrinted');
+		expect(resetLabelKey(ui(score).withoutChoice)).toBe('tempo.useEstimate');
+		expect(resetLabelKey(null)).toBe('tempo.useEstimate');
 	});
 
 	it('the chips for 3/8 are the dotted quarter and the eighth, and a tap keeps the speed', () => {
@@ -214,6 +228,8 @@ describe('the pieces the sentence and the receipt are made of', () => {
 		expect(t('insights.phonation.headlineYours', 'en')).toBe('You phonate for about {phonation} of this {length} piece, at {tempo}, your tempo.');
 		expect(t('tempo.hint', 'en')).toBe('Your tempo. Every figure follows.');
 		expect(t('tempo.useEstimate', 'en')).toBe("Use Ilya's estimate");
+		expect(t('tempo.usePrinted', 'en')).toBe('Use the printed tempo');
+		expect(t('tempo.usePrinted', 'fr')).toBe('Utiliser le tempo imprimé');
 		expect(['intake.tempo.label', 'intake.tempo.estimated', 'intake.tempo.printed', 'intake.tempo.yours'].map((k) => t(k, 'en'))).toEqual(['TEMPO', 'estimated', 'printed', 'your tempo']);
 		expect(['intake.tempo.estimated', 'intake.tempo.printed', 'intake.tempo.yours'].map((k) => t(k, 'fr'))).toEqual(['estimé', 'imprimé', 'votre tempo']);
 	});

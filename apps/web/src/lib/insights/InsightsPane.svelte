@@ -29,7 +29,6 @@
 	import TitleHeader from '$lib/components/Paper/TitleHeader.svelte';
 	import RunningHeader from '$lib/components/Paper/RunningHeader.svelte';
 	import PageFooter from '$lib/components/Paper/PageFooter.svelte';
-	import Italics from '$lib/components/Italics.svelte';
 	import CompassStave from '$lib/insights/CompassStave.svelte';
 	import SingerBlock from '$lib/insights/SingerBlock.svelte';
 	import PageFit from '$lib/components/Paper/PageFit.svelte';
@@ -246,9 +245,6 @@
 		});
 		return { shown: rendered.slice(0, commentSelection.shown.length), more: rendered.slice(commentSelection.shown.length) };
 	});
-	const hasComments = $derived(
-		renderedComments.shown.length > 0 || (commentSelection?.hiddenBySettings ?? 0) > 0,
-	);
 
 	function commentTag(r: RenderedComment): string {
 		return [T('loupe.measureTagShort').replace('%m', commentBar(r)), commentPitch(r)].filter(Boolean).join(' · ');

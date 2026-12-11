@@ -362,8 +362,7 @@ export class CorrectionVerbs {
 	/* The accidental verbs. Cumulative, capped at doubles, and the policy is
 	   NOT consulted: a spelling the singer chose by hand is the answer, and
 	   nothing re-spells it afterwards. */
-	handleAccidental = (kind: 'flat' | 'natural' | 'sharp' | 'parens'): void => {
-		if (kind === 'parens') return this.handleParens();
+	handleAccidental = (kind: 'flat' | 'natural' | 'sharp'): void => {
 		const ev = this.selectedEvent;
 		const p = ev && currentPitch(ev, this.#d.corrections());
 		if (!p) return;

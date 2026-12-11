@@ -48,12 +48,6 @@ export type DetectionResult =
 	| { ok: false; failure: DetectionFailure };
 
 /**
- * The `accept` attribute for the uploader's file input: exactly the formats
- * dispatch can route, nothing aspirational.
- */
-export const ACCEPTED_EXTENSIONS = '.mnx,.json,.xml,.musicxml,.mxl,.mscz,.musx,.pdf,image/*';
-
-/**
  * How many leading bytes detection sniffs. Enough for every verdict except
  * refusing JSON: that one parses the whole file first (`hasTopLevelMnx`).
  */

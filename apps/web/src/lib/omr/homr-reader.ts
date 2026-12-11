@@ -47,6 +47,7 @@ import { markExtenders } from './extend-convention';
 import { markCarriedWords, type SongCarried } from './carried-words';
 import type { KeptSystem } from './kept-bands';
 import { choosePathFor, type GpuLike, type PathChoice, type PreferredBackend } from './path-choice';
+import { describeError } from './underlay-reader';
 
 /**
  * Where the models are served. Same origin by default. A deployment that
@@ -276,7 +277,7 @@ function readWords(read: ReadUnderlay | undefined, image: Blob, musicXml: string
 	return Promise.resolve()
 		.then(() => read(image, musicXml, staves))
 		.catch((err) => {
-			console.info(`[omr] underlay: the page was not read (${String((err as Error)?.message ?? err)})`);
+			console.info(`[omr] underlay: the page was not read (${describeError(err)})`);
 			return null;
 		});
 }
@@ -354,7 +355,7 @@ export function makeReader(deps: ReaderDeps): Reader {
 
 	async function read(images: readonly Blob[], onProgress?: (p: OmrProgress) => void): Promise<OmrReadResult> {
 		const t0 = performance.now();
-		const message = (err: unknown) => String((err as Error)?.message ?? err);
+		const message = (err: unknown) => describeError(err);
 		let mine = await acquireFirst();
 		let note: string | undefined = mine.reason ?? undefined;
 		let rec: Recognizer | null = null;
@@ -465,11 +466,6 @@ const reader = makeReader({
 			? (image, xml, staves) => import('./underlay-client').then(({ readUnderlayInWorker }) => readUnderlayInWorker(image, xml, staves))
 			: undefined,
 });
-
-/** True once a recognizer has been made in this session. */
-export function omrStarted(): boolean {
-	return reader.started();
-}
 
 /**
  * Reads the pages in order, one at a time, with OCR off, because the notes

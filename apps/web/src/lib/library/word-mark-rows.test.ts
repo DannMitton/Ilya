@@ -6,9 +6,10 @@
 import { describe, expect, it } from 'vitest';
 import { fieldsFromRecord, recordFromFields, validateRecord } from './library';
 import { emptySongRecord, type MarkRow, type SongRecord } from './types';
-import { emptyMarkMaps, mapsFromRows, rowsFromMaps, validRow, validateWordMarks, type MarkMaps } from './word-mark-rows';
+import { mapsFromRows, rowsFromMaps, validRow, validateWordMarks, type MarkMaps } from './word-mark-rows';
 import { wordGrid } from '$lib/pipeline';
 
+const emptyMarkMaps = (): MarkMaps => ({ stress: new Map(), yo: new Map(), syllables: new Map(), spot: new Map(), rhyme: new Map() });
 const NOW = '2026-11-10T00:00:00.000Z';
 
 const lyricsRows: MarkRow[] = [

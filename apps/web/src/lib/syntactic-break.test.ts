@@ -6,7 +6,8 @@
  * against the words with nothing between them.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { applyNotationPreferences, processText, wordGrid } from '$lib/pipeline';
+import { applyNotationPreferences } from '@ilya/phonology';
+import { processText, wordGrid } from '$lib/pipeline';
 import { applyOpenSyllabificationToLines } from '$lib/syllable-utils';
 import { peelSyntacticBreaks, splitBreakMark } from './syntactic-break';
 import { ipaOf, loadRealData, wordsOf } from './syntactic-break.support';

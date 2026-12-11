@@ -99,7 +99,6 @@
 	import NotesColumn from './NotesColumn.svelte';
 	import ScoreControls from '$lib/score/ScoreControls.svelte';
 	import { planNotes, type NotesMeasure } from './notes-pages';
-	import { scoreMetrics } from '$lib/analysis/score-metrics';
 
 	interface Props {
 		/** The active voice's stored readings (direct samples only). */
@@ -744,43 +743,6 @@
 					analysisScore,
 					profile: adapted.snapshot,
 					resolver: vowelResolver
-				})
-			: null,
-	);
-
-	// ── The measurement layer (E.20 built, E.21 wired) ───────────────────
-	// Phonation time per pitch and per vowel, Pacheco's tessitura, the tempo
-	// seam, seconds, and the nominal fold-cycle count, from one call.
-	//
-	// Read from `analysisScore`, the PERFORMANCE-ORDER projection, for the same
-	// reason `analyzed` is: the question Markup answers is what the singer actually
-	// sings, repeats taken and jumps followed, not what the page shows.
-	//
-	// The resolver is passed only when there is one. Its absence makes the
-	// per-vowel totals ABSENT rather than empty, which is the seam's own
-	// discipline: no vowel was ever asked for, so no claim is made about any.
-	// THE SINGER'S TEMPO RIDES ON THE SCORE (row 48, 2026-10-15): `parsed` above
-	// carries `singerTempo`, every copy derived from it spreads it, and the seam
-	// reads it as the override that tops every other tempo, so no option is passed
-	// here. Where the score states no tempo and the singer set none, the seam
-	// returns Ilya's labelled estimate (a band) instead of abstaining.
-	//
-	// NOT RENDERED HERE, and deliberately so. The same treatment as
-	// `analysisNotices` above: the data path lands, the pixels wait on Dann's
-	// copy and Kimi's component, because a figure about a singer's voice should
-	// not reach them in wording nobody signed off. Two things must surface when
-	// it is drawn (Fable A.2 and A.3, binding): `tessitura.basis`, and
-	// `tessitura.marginal`, since a knife-edge band presented as robust is a
-	// wrong answer wearing confidence.
-	//
-	// One caveat travels with `phonation.byVowel` until the diction-mark fold
-	// lands: `#` still occupies a syllable slot, so the per-vowel split is
-	// provisional. `byPitch`, `total`, `tessitura`, `seconds`, and `foldCycles`
-	// never consult a syllable and are unaffected.
-	const metrics = $derived(
-		analysisScore
-			? scoreMetrics(analysisScore, {
-					...(vowelResolver ? { vowelForEvent: vowelResolver } : {})
 				})
 			: null,
 	);

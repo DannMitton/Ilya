@@ -33,7 +33,7 @@
   const strings: Record<'en' | 'fr', Strings> = {
     en: {
       heading: 'Make <em>Ilya</em> yours',
-      body: 'Install <em>Ilya</em> on this device for your own persistent workspace — it works offline too.',
+      body: 'Install <em>Ilya</em> on this device for your own persistent workspace. It works offline too.',
       install: 'Install',
       dismiss: 'Not now',
       ios_heading: 'Add <em>Ilya</em> to your Home Screen',
@@ -43,7 +43,7 @@
     },
     fr: {
       heading: "Faites d'<em>Ilya</em> le vôtre",
-      body: "Installez <em>Ilya</em> sur cet appareil pour disposer de votre propre espace de travail persistant — fonctionne aussi hors ligne.",
+      body: "Installez <em>Ilya</em> sur cet appareil pour disposer de votre propre espace de travail persistant. <em>Ilya</em> fonctionne aussi hors ligne.",
       install: 'Installer',
       dismiss: 'Plus tard',
       ios_heading: 'Ajoutez <em>Ilya</em> à votre écran d’accueil',
@@ -228,12 +228,6 @@
 
   .install-btn-primary:hover { background: var(--sage-ink); }
 
-  /* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
-     calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
-     `.wizard-primary` and `.wizard-secondary`, `border-radius: 999px`):
-     "The buttons shown here can form the template. Can we make other
-     buttons share its rounded ends?" Only the corners move; the fill, the
-     border, the type and the padding are untouched. */
   .install-btn-ghost {
     font-family: 'Source Sans 3', sans-serif;
     font-size: 13px;

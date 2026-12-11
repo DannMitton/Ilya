@@ -6,10 +6,12 @@ import { describe, expect, it } from 'vitest';
 import type { LineData } from '$lib/types';
 import type { Pairing, PairingMap } from '$lib/score/pairings';
 import { processText } from '$lib/pipeline';
-import { buildRuns, byFromScan, describeFailure, tokenMapOf, tokenMapReport, tokensIn, type RunEvent } from './poem-join-wire';
+import { buildRuns, byFromScan, describeFailure, tokenMapReport, tokensIn, type RunEvent } from './poem-join-wire';
 
 const lines = (...texts: string[][]): LineData[] => texts.map((words, i) => ({ lineNumber: i + 1, words: words.map((cleanWord) => ({ cleanWord, lineIndex: i })) })) as unknown as LineData[];
 const syl = (lineIndex: number, wordIndex: number): Pairing => ({ kind: 'syllable', cyrillic: 'x', ipa: 'x', vowel: undefined, origin: { lineIndex, wordIndex, slotIndex: 0, word: 'x' } });
+/** `tokenMapReport`'s map, or null where the transcription and Lyrics do not line up (the removed `tokenMapOf`'s one line, now the test's own). */
+const tokenMapOf = (ls: readonly LineData[], lyrics: string): Map<string, number> | null => tokenMapReport(ls, lyrics).map;
 const note = (id: string, measureIndex = 0, extra: Partial<RunEvent> = {}): RunEvent => ({ id, type: 'note', measureIndex, ...extra }) as RunEvent;
 
 describe('tokenMapOf', () => {

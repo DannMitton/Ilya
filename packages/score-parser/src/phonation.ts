@@ -467,7 +467,6 @@ export function secondsFor(
 	// again, and 6/8 songs state it that way. Ignoring `beatUnitDots` would
 	// make every seconds figure in compound metre wrong by 1.5x.
 	const beatBase = BASE_IN_WHOLES[tempo.beatUnit] ?? BASE_IN_WHOLES.quarter;
-	if (!beatBase) return undefined;
 	const beatUnitInWholes = soundingFromNotation({
 		base: tempo.beatUnit,
 		dots: tempo.beatUnitDots ?? 0,
@@ -556,17 +555,17 @@ export function totalFoldCycles(
 	const whole = secondsFor(totals.total, parsed, options);
 	if (!whole) return undefined;
 
-	const cyclesAt = (bpmScale: number): number => {
+	const cyclesAtTempo = (): number => {
 		let sum = 0;
 		for (const [midi, q] of totals.byPitch) {
 			const s = secondsFor(q, parsed, options);
 			if (!s) continue;
-			sum += hzOf(midi) * s.seconds * bpmScale;
+			sum += hzOf(midi) * s.seconds;
 		}
 		return sum;
 	};
 
-	const cycles = cyclesAt(1);
+	const cycles = cyclesAtTempo();
 	const band = whole.tempo.range;
 	return {
 		cycles,

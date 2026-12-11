@@ -306,19 +306,6 @@ export function modernisePreReform(token: string): string | null {
 	return changed ? dropped.normalize('NFC') : null;
 }
 
-/**
- * The candidate-list form of `modernisePreReform`, kept for callers that loop
- * over `normalizePoetic`'s contract. There is one implementation and this
- * delegates to it, so the two can never drift apart.
- *
- * @param token - as `modernisePreReform`.
- * @returns At most one candidate modern form; empty if nothing pre-reform was found.
- */
-export function normalizePreReform(token: string): string[] {
-	const modern = modernisePreReform(token);
-	return modern === null ? [] : [modern];
-}
-
 // ── N.12 increment 2, the old endings (QUEUE row 25) ──────────────────
 
 const HUSHING_OR_TS = /[жцчшщЖЦЧШЩ]$/;
@@ -347,8 +334,7 @@ export function oldEndingCandidates(token: string): string[] {
 	if (!m) return [];
 	const [, stem, ending, tail] = m;
 	if (!stem) return [];
-	const lowerEnding = ending.toLowerCase();
-	if (lowerEnding !== 'аго' && lowerEnding !== 'яго') return [];
+	const lowerEnding = ending.toLowerCase(); // the pattern above admits only аго and яго, in either case
 	const forms = lowerEnding === 'яго' ? ['его'] : HUSHING_OR_TS.test(stem) ? ['его', 'ого'] : ['ого'];
 	const upper = ending === ending.toUpperCase();
 	return forms.map((f) => stem + (upper ? f.toUpperCase() : f) + tail);

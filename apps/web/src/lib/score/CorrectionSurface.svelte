@@ -5,20 +5,10 @@
 	   durations as the broken channel, 0 of 28 confident before re-derivation,
 	   and pitch as nearly fine.
 
-	   ONE COMPONENT, TWO CONTAINERS, which is slice 4's whole point. `variant`
-	   decides only WHERE the surface sits: `dock` is the phone's fixed shell,
-	   anchored to an edge; `panel` is the desktop drawer's scrolling tenant.
-	   Everything above that line, every station, every label, every verb and
-	   every string, is one implementation. A singer who learned the phone has
-	   learned the desktop because there is only one thing to learn, and two
-	   copies could not stay that way for a week.
-
-	   THE DOCK IS A SIBLING OF THE DRAWER, NOT THE DRAWER RE-ANCHORED. The
-	   drawer is a side-entering object whose anchors are ruled in E.36 §1.4,
-	   and re-anchoring it to the bottom edge in portrait would move those
-	   anchors and make geometry answer width. The dock keeps the drawer's
-	   grammar: one bare pull pointing the way it moves, the same station
-	   labels, the same 180 ms.
+	   ONE SURFACE, THE DRAWER'S SCROLLING TENANT. The phone's fixed dock
+	   variant, which this component once drew from the same implementation,
+	   was removed in lane 123 (N.204): nothing mounted it. Every station,
+	   every label, every verb and every string stays one implementation.
 
 	   THE VERBS ARE THE SHIPPED VERBS RE-HOMED. Nothing here is new function.
 	   Every one of them calls `+page.svelte`'s own handler, the same handler
@@ -53,13 +43,6 @@
 
 	interface Props {
 		language: Language;
-		/**
-		 * Where this surface sits. `dock` is the phone's fixed shell; `panel` is
-		 * the desktop drawer's tenant. Nothing else about the surface changes.
-		 */
-		variant?: 'dock' | 'panel';
-		/** Portrait anchors the dock to the bottom edge; landscape to the left. */
-		portrait?: boolean;
 		/**
 		 * The syllabified text, first under the LYRIC label. Dann's N.65 ship B
 		 * arrangement, kept: the boxed text, then the shift rows. Passed only by
@@ -138,14 +121,10 @@
 		onshift: (scope: 'end' | 'nextOpen', direction: ShiftDirection) => void;
 		/** N.113. Press Melisma on the taken note. */
 		onmelisma: () => void;
-		/** The measured height, so the loupe can sit clear of the dock. */
-		onheight?: (height: number) => void;
 	}
 
 	let {
 		language,
-		variant = 'dock',
-		portrait = true,
 		syllables = undefined,
 		readout,
 		selectedBase,
@@ -164,7 +143,6 @@
 		ondelete,
 		onshift,
 		onmelisma,
-		onheight = undefined,
 		open = true,
 		inGap,
 		armedBase,
@@ -323,14 +301,6 @@
 		};
 	}
 
-	let height = $state(0);
-	$effect(() => {
-		onheight?.(height);
-	});
-
-	/** The dock's own tightening, which the drawer's column does not want. */
-	const tight = $derived(variant === 'dock' && !portrait);
-
 	/* THE ARRIVAL, which is what the contextual line says in a gap: the question
 	   the singer is about to ask, answered before they ask it. The two strings
 	   are the ratified ones, unchanged; only where they are drawn has moved. */
@@ -392,19 +362,10 @@
 	</button>
 {/snippet}
 
-<!-- ONE ROOT, TWO SKINS. The panel carries NO accessible name of its own: the
-     drawer's `<aside>` already says `Controls` / « Commandes » (N.62, ratified
-     2026-08-23), and a nested region repeating it would be one landmark
-     announced twice. The dock is not inside that aside, so it takes the name
-     itself, which is the ruling of 2026-08-26 that both containers share one. -->
-<section
-	class="surface {variant}"
-	class:portrait={variant === 'dock' && portrait}
-	class:tight
-	class:disclosed={tupletOpen}
-	aria-label={variant === 'dock' ? T('a11y.drawer') : undefined}
-	bind:offsetHeight={height}
->
+<!-- The surface carries NO accessible name of its own: the drawer's `<aside>`
+     already says `Controls` / « Commandes » (N.62, ratified 2026-08-23), and a
+     nested region repeating it would be one landmark announced twice. -->
+<section class="surface panel">
 	<!-- ONE HEADER OVER THE WHOLE SURFACE, ruled by Dann 2026-08-27. DURATION,
 	     PITCH and ACCIDENTAL · ENTRY had a label each and the three of them said
 	     less together than one word does: they named the ROWS, which a singer
@@ -415,18 +376,11 @@
 	     shape: two lines of prose and four arrows look like prose and arrows.
 	     It rides inside Corrections as a labelled row, which is the ruling.
 
-	     N.108 INCREMENT 1: THE DOCK DRAWS IT, THE PANEL NO LONGER DOES. In the
-	     drawer, Corrections is a station in the Score markup group and the
-	     drawer's own `StationHeader` says its name, with the retraction chevron
-	     the three-frame map gives every station. Two headers reading
-	     CORRECTIONS, one above the other, is what gating this avoids; the
-	     ruling that this surface has ONE header over the whole of it is not
-	     touched, and the dock, which sits outside the drawer and has no station
-	     header above it, keeps drawing that header itself. -->
-	{#if variant === 'dock'}
-		<h3 class="surface-header">{T('loupe.station.corrections')}</h3>
-	{/if}
-
+	     N.108 INCREMENT 1: THIS SURFACE DRAWS NO HEADER. In the drawer,
+	     Corrections is a station in the Score markup group and the drawer's own
+	     `StationHeader` says its name, with the retraction chevron the
+	     three-frame map gives every station. Two headers reading CORRECTIONS,
+	     one above the other, is what this avoids. -->
 	<!-- THE CONTEXTUAL LINE, one sentence, and only one shows at a time.
 
 	     WHAT IT SAYS AND WHY THAT ONE. The three state sentences this surface
@@ -478,11 +432,9 @@
 			onpointerdown={onhold(() => onwalk(1))}
 			onclick={() => onwalk(1)}>&#x2192;</button
 		>
-		<!-- THE PUT-AWAY MARK. On the dock it sends the whole surface away, so it
-		     speaks the drawer's own collapse name; in the panel the surface stays
-		     and only the loupe goes, so it speaks `Done`, which is the word the
-		     palette this re-cut replaces already used for exactly that. No new
-		     string either way.
+		<!-- THE PUT-AWAY MARK. The surface stays and only the loupe goes, so it
+		     speaks `Done`, which is the word the palette this re-cut replaces
+		     already used for exactly that.
 
 		     IT IS ABSENT IN THE PANEL WHEN THERE IS NO LOUPE TO PUT AWAY, and
 		     that is the defect Dann walked: the panel stands in the drawer at
@@ -492,15 +444,13 @@
 		     The rule is the Undo pill's own, applied to the second control on
 		     this surface that can be idle: a control that cannot act earns no
 		     ink, and its 44 px stays reserved so the row does not move.
-
-		     THE DOCK KEEPS ITS CHEVRON ALWAYS, because the dock only exists
-		     while the loupe does. -->
-		{#if variant === 'dock' || open}
+		     -->
+		{#if open}
 			<button
 				type="button"
 				class="mark chevron"
-				aria-label={variant === 'dock' ? T('drawer.collapse') : T('correct.deselect')}
-				onclick={ondismiss}>{portrait ? '⌄' : '‹'}</button
+				aria-label={T('correct.deselect')}
+				onclick={ondismiss}>⌄</button
 			>
 		{:else}
 			<span class="mark" aria-hidden="true"></span>
@@ -780,25 +730,7 @@
 </section>
 
 <style>
-	/* ANCHORED TO AN EDGE, NEVER LIFTED. The loupe is the one ruled exception
-	   to "nothing floats over the paper", and this is not it: the dock sits on
-	   an edge the way the drawer sits on its own.
-
-	   ROTATION IS THE MODE SWITCH, so the anchor answers rotation rather than
-	   width. Bottom in portrait, because the thumbs are there; left in
-	   landscape, which is the drawer's own ruled anchor. Only the anchor
-	   moves, and it moves once, on rotation.
-
-	   THE Z-INDEX CLEARS THE INSTALL PROMPT, and that is measured rather than
-	   chosen. `InstallPrompt.svelte:157` sits at 9000 and raises itself six
-	   seconds into an iOS Safari session that carries no fresh decline
-	   (N.105), and at any lower value it lands on top of the LYRIC station
-	   and the singer cannot reach it. The mobile
-	   drawer takes 60 (`Drawer.svelte:1531`) and the update toast 200. The
-	   loupe is ruled nearest the user, the dock is its other half, and a
-	   working surface a thumb cannot reach is not a surface. The prompt is
-	   untouched and returns the moment the loupe goes away. */
-	/* THE SHARED COLUMN, which both containers get and neither owns. */
+	/* THE COLUMN. */
 	.surface {
 		box-sizing: border-box;
 		display: flex;
@@ -820,86 +752,6 @@
 	.surface.panel {
 		border-top: 2px solid var(--lavender);
 		padding-top: 6px;
-	}
-
-	.dock {
-		position: fixed;
-		z-index: 9100;
-		/* THE SWIPE IS OURS, the same reason the loupe takes it: a downward
-		   drag on a scrollable box is a scroll as far as the browser is
-		   concerned, and it answers with `pointercancel` rather than the
-		   `pointerup` the dismissal listens for. The stations are sized to fit
-		   without scrolling, so this costs nothing; `overflow-y` below stays as
-		   the safety it always was, and a pointer that is not a finger still
-		   reaches it. */
-		touch-action: none;
-		padding: 10px 12px 14px;
-		background: var(--drawer-bg, #faf8f5);
-		/* THE 180 MS, opacity and transform only. The loupe carries the same
-		   duration, which is what teaches the singer they are one object. */
-		animation: dock-arrive 180ms ease-out;
-		overflow-y: auto;
-		overscroll-behavior: contain;
-	}
-
-	/* LANDSCAPE: THE LEFT EDGE, 380 PX. The schematic's figure, with its own
-	   reasoning: 356 px of content is the narrowest column that holds every
-	   station's row at 44 px per cell without wrapping, and a narrower dock
-	   would wrap two stations and push the total past 430 px of height.
-
-	   THE THREE TIGHTENED VALUES ARE MEASURED. At 932 by 430 this dock stood
-	   478 px tall against a 430 px screen and scrolled by 48, and the 48 is
-	   exactly the Undo pill's row: with no pill it measured 428 and fitted.
-	   The schematic's 380 assumes a single-row LYRIC station, and this one
-	   carries two rows, because the shipped shift verbs are a label with two
-	   arrows rather than a cell. Closing the column gap, the label margins,
-	   and the foot buys the row back and the dock measures 430. Portrait is
-	   untouched: it has the height to spare. */
-	.dock.tight {
-		gap: 4px;
-		padding: 8px 12px 6px;
-		left: 0;
-		top: 0;
-		bottom: 0;
-		width: 380px;
-		border-right: 1px solid var(--stone-300, #d6d3d1);
-		box-shadow: 2px 0 10px rgba(46, 42, 38, 0.08);
-	}
-
-	.dock.portrait {
-		left: 0;
-		right: 0;
-		bottom: 0;
-		max-height: 62vh;
-		border-top: 1px solid var(--stone-300, #d6d3d1);
-		box-shadow: 0 -2px 10px rgba(46, 42, 38, 0.08);
-	}
-
-	/* WHILE THE DEFINITION ROW IS DISCLOSED THE DOCK MAY SCROLL, so the finger
-	   gets the vertical drag back and the bottom station stays reachable. The
-	   Nolet station is 88 px where the DURATION row is 44, and in landscape
-	   that is 30 px more than 430 holds. The swipe-to-dismiss is unavailable
-	   for as long as the row is open, and the chevron is not: one gesture out
-	   of three, in one state, in exchange for a station a thumb can reach. */
-	.dock.disclosed {
-		touch-action: pan-y;
-	}
-
-	@keyframes dock-arrive {
-		from {
-			opacity: 0;
-			transform: translateY(8px);
-		}
-		to {
-			opacity: 1;
-			transform: none;
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.dock {
-			animation: none;
-		}
 	}
 
 	.dock-row {
@@ -942,18 +794,6 @@
 
 	.chevron {
 		font-size: 1.375rem;
-	}
-
-	/* The one header, in the register every drawer station label uses. */
-	.surface-header {
-		margin: 0;
-		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 0.6875rem;
-		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
-		/* Lavender: a music station. See `.surface.panel`. */
-		color: var(--lavender-ink);
 	}
 
 	/* THE CONTEXTUAL LINE. Its row is reserved whether it speaks or not, so the
@@ -1081,10 +921,6 @@
 		overflow: visible;
 	}
 
-
-	.surface.tight .station-label {
-		margin: 2px 0 3px;
-	}
 
 	.lyric-row {
 		display: flex;
@@ -1217,11 +1053,4 @@
 		font-size: 1rem;
 	}
 
-	/* THE DOCK NEVER PRINTS. The drawer manipulates; the page displays and
-	   prints. */
-	@media print {
-		.dock {
-			display: none !important;
-		}
-	}
 </style>

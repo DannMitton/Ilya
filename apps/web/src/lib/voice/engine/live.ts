@@ -295,35 +295,15 @@ export class LiveCaptureSession implements CaptureSession {
 		this.visit = false;
 		this.asked = false;
 		this.gen++;
-		this.active = false;
-		this.handlers = null;
-		this.readinessHandlers = null;
-		this.chunks = [];
-		this.chunkSamples = 0;
-		this.recording = false;
-		this.quietBuf = null;
-		this.quietPower = null;
-		this.fryBuf = null;
-		this.fryRank = 0;
-		this.releaseAudio(true);
+		this.endRun(true);
 	}
 
 	/** Common pre-run teardown: supersede silently and clear every buffer. */
 	private reset(): void {
 		this.gen++;
-		this.active = false;
-		this.handlers = null;
-		this.readinessHandlers = null;
-		this.chunks = [];
-		this.chunkSamples = 0;
-		this.recording = false;
 		this.lastFailed = [];
 		this.loggedFirstChunk = false;
-		this.quietBuf = null;
-		this.quietPower = null;
-		this.fryBuf = null;
-		this.fryRank = 0;
-		this.releaseAudio();
+		this.endRun();
 	}
 
 	/**
@@ -336,17 +316,7 @@ export class LiveCaptureSession implements CaptureSession {
 		const wasActive = this.active;
 		const handlers = this.handlers;
 		const readinessHandlers = this.readinessHandlers;
-		this.active = false;
-		this.recording = false;
-		this.handlers = null;
-		this.readinessHandlers = null;
-		this.chunks = [];
-		this.chunkSamples = 0;
-		this.quietBuf = null;
-		this.quietPower = null;
-		this.fryBuf = null;
-		this.fryRank = 0;
-		this.releaseAudio();
+		this.endRun();
 		if (wasActive) {
 			const cancelled: CaptureError = { code: 'CANCELLED', message: 'Capture cancelled.' };
 			handlers?.onError(cancelled);
@@ -364,17 +334,7 @@ export class LiveCaptureSession implements CaptureSession {
 		dbg('fail:', error.code, '—', error.message, 'cause' in error ? JSON.stringify(error.cause) : '');
 		const handlers = this.handlers;
 		const readinessHandlers = this.readinessHandlers;
-		this.active = false;
-		this.recording = false;
-		this.handlers = null;
-		this.readinessHandlers = null;
-		this.chunks = [];
-		this.chunkSamples = 0;
-		this.quietBuf = null;
-		this.quietPower = null;
-		this.fryBuf = null;
-		this.fryRank = 0;
-		this.releaseAudio(force || MIC_FAILURES.includes(error.code));
+		this.endRun(force || MIC_FAILURES.includes(error.code));
 		handlers?.onError(error);
 		readinessHandlers?.onError(error);
 	}
@@ -692,17 +652,7 @@ export class LiveCaptureSession implements CaptureSession {
 		const failed = this.lastFailed;
 		// Terminal before any callback, so a cancel() issued from inside a
 		// callback is a no-op rather than a spurious CANCELLED.
-		this.active = false;
-		this.recording = false;
-		this.handlers = null;
-		this.readinessHandlers = null;
-		this.chunks = [];
-		this.chunkSamples = 0;
-		this.quietBuf = null;
-		this.quietPower = null;
-		this.fryBuf = null;
-		this.fryRank = 0;
-		this.releaseAudio();
+		this.endRun();
 
 		if (!quiet || !fry) {
 			// No inter-pulse rate was ever recovered. There is nothing to give
@@ -729,12 +679,7 @@ export class LiveCaptureSession implements CaptureSession {
 		const total = this.chunkSamples;
 		// Terminal before any callback, so a cancel() issued from inside a
 		// callback is a no-op rather than a spurious CANCELLED.
-		this.active = false;
-		this.recording = false;
-		this.handlers = null;
-		this.chunks = [];
-		this.chunkSamples = 0;
-		this.releaseAudio();
+		this.endRun();
 
 		dbg('sweep complete; analysing', total, 'samples at', sr, 'Hz');
 		const full = new Float64Array(total);
@@ -779,7 +724,31 @@ export class LiveCaptureSession implements CaptureSession {
 				message: 'The sample did not read as vocal fry.',
 				cause: { reason: outcome.reason, failed: outcome.failed }
 			});
-		else handlers?.onError(outcome.error as CaptureError);
+		else {
+			// D7 (N.204 lane 125, step 5b): a dead input found at analysis time is a microphone failure, so it releases even inside a visit.
+			if (MIC_FAILURES.includes(outcome.error.code)) this.releaseAudio(true);
+			handlers?.onError(outcome.error as CaptureError);
+		}
+	}
+
+	/**
+	 * The end of a run, at every site that ends one (lane 133, C2): the run is no longer active and holds no handlers, chunks, or
+	 * readiness buffers; then the timers stop and the graph is released as `releaseAudio(force)` says. The sweep's `finish` never wrote
+	 * the readiness fields (only a readiness run does, and every start resets them), so clearing them there changes nothing.
+	 * `gen`, `visit`, `asked`, `lastFailed`, and `loggedFirstChunk` stay at their own sites.
+	 */
+	private endRun(force = false): void {
+		this.active = false;
+		this.recording = false;
+		this.handlers = null;
+		this.readinessHandlers = null;
+		this.chunks = [];
+		this.chunkSamples = 0;
+		this.quietBuf = null;
+		this.quietPower = null;
+		this.fryBuf = null;
+		this.fryRank = 0;
+		this.releaseAudio(force);
 	}
 
 	/**

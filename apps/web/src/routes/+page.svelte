@@ -2,19 +2,17 @@
 	import { onMount, tick, untrack } from 'svelte';
 	import { updated } from '$app/state';
 	import { startUpdateChecks, refreshToNewVersion } from '$lib/update-check';
-	import { transcribeWord } from '@ilya/phonology';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { loadDictionary, poemLibrary, type LoaderState } from '$lib/loader';
 	import { processText, wordGrid } from '$lib/pipeline';
 	import { applyOpenSyllabificationToLines } from '$lib/syllable-utils';
-	import type { LineData, WordStackData, SongMetadata, UserStressOverride, YoToggle, SyllableOverride } from '$lib/types';
+	import type { LineData, WordStackData, SongMetadata, SyllableOverride } from '$lib/types';
 	import { t, tOrEnglish, type Language } from '$lib/i18n';
 	import HeaderBar from '$lib/components/HeaderBar.svelte';
 	import WelcomeSheet from '$lib/components/Welcome/WelcomeSheet.svelte';
 	import Drawer from '$lib/components/Drawer/Drawer.svelte';
 	import {
 		buildSlotQueue,
-		firstPass,
 		syllableTargetIds,
 		refreshPairings,
 		drawPairings,
@@ -90,7 +88,6 @@
 		toRows,
 	} from '$lib/library/songs';
 	import type { SongSummary } from '$lib/library/driver';
-	import type { SongRecord } from '$lib/library/types';
 	import type { SourceBytes } from '$lib/library/driver';
 	import { ILYA_VERSION, ILYA_BUILD } from '$lib/version';
 	import type { OpenedLibrary } from '$lib/library';
@@ -175,7 +172,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		diffWordGrid,
 		emptyDiff,
 		rekeyByWord,
-		rekeyByWordChar,
 		type TextDiff,
 	} from '$lib/text-diff';
 	import { reseatByDiff } from '$lib/score/reseat';
@@ -227,8 +223,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { isReadScan, type IntakeAnswers } from '@ilya/score-parser';
 	import { lineWithGraceStops } from '$lib/score/grace-layer';
 	import { heldMeasureReads } from '$lib/score/held-measure';
-	// Engine connectivity check
-	const engineReady = typeof transcribeWord === 'function';
 	// Dictionary loading state
 	let loaderState = $state<LoaderState>({
 		isLoading: true,
@@ -281,7 +275,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// Pipeline state
 	let lines = $state<LineData[]>([]);
 	let transcribeError = $state('');
-	let transcribeMs = $state(0);
 	let selectedWord = $state<WordStackData | null>(null);
 	let revealRequest = $state(0);
 	let lastFocusedWord = $state<{ line: number; word: number } | null>(null);
@@ -1559,14 +1552,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// is still at that position; otherwise it falls away rather than
 	// re-attaching to whatever moved into the slot.
 	// Breath animation state
-	// paperBreathClass: animates Paper content only (transcription trigger)
 	// viewBreathClass: animates entire app content (language toggle)
-	let paperBreathClass = $state('');
 	let viewBreathClass = $state('');
-	function triggerPaperBreathIn() {
-		paperBreathClass = 'breath-in';
-		setTimeout(() => { paperBreathClass = ''; }, 300);
-	}
 	function triggerViewBreathCycle(callback: () => void) {
 		viewBreathClass = 'breath-out';
 		setTimeout(() => {
@@ -1614,10 +1601,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   ruled 380 in landscape. */
 	const loupeInset = $derived(
 		isPhone ? 0 : isMobile ? 0 : drawerWidth,
-	);
-
-	const canTranscribe = $derived(
-		doc.inputText.trim().length > 0 && !loaderState.isLoading && loaderState.entryCount > 0
 	);
 
 	const hasResults = $derived(textLines.length > 0);
@@ -1839,7 +1822,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	function runPipeline() {
 		transcribeError = '';
 		try {
-			const start = performance.now();
 			const result = processText(doc.inputText, {
 				language,
 				userStressOverrides: lyricsMarks.stress.size > 0 ? lyricsMarks.stress : undefined,
@@ -1847,7 +1829,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				rhymeSetAside: lyricsMarks.rhyme,
 				phraseEnds,
 			});
-			transcribeMs = Math.round(performance.now() - start);
 			lines = result;
 			// Update selected word to reflect new pipeline results
 			if (selectedWord) {
@@ -2106,7 +2087,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	function handleClear() {
 		doc.inputText = '';
 		lines = [];
-		transcribeMs = 0;
 		/* N.108-5. THE JOIN IS TOLD, or a cleared field would still be
 		   remembered as transcribed and a pending pause would fire over a poem
 		   that is gone. */
@@ -3199,7 +3179,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			resetSessionState();
 			ingestedScore = null;
 			lines = [];
-			transcribeMs = 0;
 			/* N.108-5. The outgoing song's transcription is forgotten with its
 			   lines, or the incoming song's identical first line would read as
 			   already transcribed. A pending pause goes too: it belongs to a
@@ -4007,7 +3986,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					onclearpoem={() => { doc.publishedPoem = ''; poemOffer.onClear(); }}
 					poemDerived={derivedPoem !== ''}
 					{loaderState}
-					{canTranscribe}
 					{transcribeError}
 					{language}
 					oninput={handlePoemInput}
@@ -4301,7 +4279,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			{/snippet}
 	</Drawer>
 	<main
-		class="main-content tab-{activeTab} {paperBreathClass} {tabTransitionClass}"
+		class="main-content tab-{activeTab} {tabTransitionClass}"
 		class:reading-mode={isReadingMode}
 		class:loupe-up={loupeOpen}
 		bind:this={mainContentEl}
@@ -4486,7 +4464,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
      rather than on the first dismissal. -->
 {#snippet loupeCorrections()}
 	<CorrectionSurface
-			variant="panel"
 			open={loupeOpen}
 			{language}
 			readout={readoutLine}
@@ -5277,12 +5254,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	:global(.learn-callout[data-label="context"])::before {
 		content: "CONTEXT";
 	}
-	/* ── Placeholder content within ReadingPaper ──────────── */
-	.placeholder-content {
-		text-align: center;
-		padding: 4rem 0;
-	}
-
 	/* ── Guide question headers: welcoming landmarks ───────── */
 	.main-content.tab-guide :global(.reading-inner h4) {
 		font-family: var(--font-serif, 'Source Serif 4', serif);

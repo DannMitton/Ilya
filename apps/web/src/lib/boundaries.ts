@@ -43,7 +43,7 @@ export interface CliticSets {
 	enclitics: { has(word: string): boolean };
 }
 
-const PUNCTUATION_AT_END = /[.,!?;:"""''–—«»]$/;
+const PUNCTUATION_AT_END = /[.,!?;:"""''–—«»\u2026()\u201C\u201D\u201E\u2018\u2019]$/;
 
 /**
  * A typed # takes effect at the end of the unit that holds the word it belongs to (N.194 step 2, Dann

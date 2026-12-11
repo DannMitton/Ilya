@@ -26,7 +26,7 @@
  * reason and its header says so: this repository's vitest runs in the `node`
  * environment, where a `.svelte.ts` module compiles in server mode, `$state`
  * is a plain assignment and `$effect` compiles to nothing. Anything with a
- * decision in it belongs in plain TypeScript, which is why `parseOpenSections`
+ * decision in it belongs in plain TypeScript, which is why `readStoredOpenSet`
  * below is a free function and this class holds fields and writes.
  */
 
@@ -331,18 +331,6 @@ export function readStoredOpenSet(raw: string | null): StoredOpenSet {
 		return { version, open };
 	}
 	return { version: 0, open: [] };
-}
-
-/**
- * `parseOpenSections`, KEPT AND NARROWED. It was ship B's whole reader; it is
- * now the array half of `readStoredOpenSet` above, and it survives because the
- * fallback behaviour it documents is a ruling (§B.4) and because a caller that
- * only wants ids should not have to know about versions. Nothing in the tree
- * calls it but the tests that pin that ruling.
- */
-export function parseOpenSections(raw: string | null, fallback: readonly string[]): string[] {
-	const stored = readStoredOpenSet(raw);
-	return stored.version === 0 ? [...fallback] : stored.open;
 }
 
 /** What the class needs to know to be either instance. */

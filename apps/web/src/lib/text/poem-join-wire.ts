@@ -3,7 +3,7 @@
  * which call the engine and the dictionary).
  *
  * `poem-join.ts` reads text and counts; it knows no note. This file turns the song into its inputs:
- * - `tokenMapOf`: which LYRICS token (as `comparePoem` numbers them) each transcribed word is, checked word by word against
+ * - `tokenMapReport` (its `map`): which LYRICS token (as `comparePoem` numbers them) each transcribed word is, checked word by word against
  *   the folded forms, or null where the two do not line up (the join then does nothing and says so; it never guesses);
  * - `buildRuns`: the maximal runs of sung notes with no word, each with the words either side of it;
  * - `byFromScan`: who placed each LYRICS word, DERIVED from the score's own words rather than stored (a departure from the
@@ -101,11 +101,6 @@ export function tokenMapReport(lines: readonly LineData[], lyrics: string): Toke
 	}
 	if (read !== '' || next !== lettered.length) return fail(null, null, null, read, lettered[next]);
 	return { map: out };
-}
-
-/** `tokenMapReport`'s map, or null where the transcription and Lyrics do not line up. */
-export function tokenMapOf(lines: readonly LineData[], lyrics: string): Map<string, number> | null {
-	return tokenMapReport(lines, lyrics).map;
 }
 
 /** One line for the console naming the first disagreement. */

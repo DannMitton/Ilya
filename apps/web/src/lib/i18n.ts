@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,455 keys.
+   This file holds 1,456 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -44,7 +44,7 @@
    group.          3  the drawer's band names: lib/components/Drawer/Drawer.svelte (LEGACY KEY: `group.scoreMarkup`)
    guide.          5  lib/components/Reading/GuideSources.svelte, lib/components/Drawer/Drawer.svelte
    input.          8  lib/components/Drawer/IntakePanel.svelte
-   insights.     227  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/tessituragram-layout.ts (LEGACY KEYS: `insights.fit.*`)
+   insights.     227  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
    inspector.     55  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte
    intake.        54  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           38  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
@@ -77,7 +77,7 @@
    storage.        8  lib/library/notices.ts, lib/library/library.ts
    stress.         9  `stressSourceLabel`, at the foot of this file
    tab.            5  lib/components/DeskHead.svelte, lib/components/Paper/RunningHeader.svelte, lib/insights/InsightsPane.svelte (LEGACY KEY: `tab.markedScore`)
-   tempo.          3  lib/tempo/TempoControl.svelte, lib/tempo/TempoReceipt.svelte
+   tempo.          4  lib/tempo/TempoControl.svelte, lib/tempo/TempoReceipt.svelte
    text.           2  lib/components/TextSourceLine.svelte
    toc.           86  the tables of contents: lib/components/Drawer/Drawer.svelte
    underlay.       1  read only by lib/names.ts, the record of names; no component reads it
@@ -103,10 +103,12 @@
      stay, because both are cited by name"). Consistency batch 3 renames it
      `tab.melody`.
    - `insights.fit.*` is the INSIGHTS page's measurement table, from when the
-     document was shown as Fit. It is read by `lib/insights/FitTable.svelte`,
-     which nothing imports; consistency batch 4 decides whether the table and
-     its keys stay. A comment above `insights.fit.heading` says why they kept the
-     name; the one below it records the wording rulings.
+     document was shown as Fit. `lib/insights/FitTable.svelte`, which nothing
+     imported, was removed in lane 123; its keys are kept and marked in place
+     ("UNUSED SINCE lane 123"). `insights.fit.compass` and `insights.fit.span`
+     are still read (`compass-stave.ts`, `singer-blocks.ts`). A comment above
+     `insights.fit.heading` says why they kept the name; the one below it
+     records the wording rulings.
    ═══════════════════════════════════════════════════════════ */
 
 export type Language = 'en' | 'fr';
@@ -114,6 +116,7 @@ export type Language = 'en' | 'fr';
 const strings: Record<string, Record<Language, string>> = {
 
 	// ── App header ───────────────────────────────────────────
+	// UNUSED SINCE lane 124 (no reader). Kept and marked in place, with its ratified French.
 	'app.subtitle':                { en: 'Russian Lyric Diction',        fr: 'Diction lyrique russe' },
 
 	// ── Dictionary status ────────────────────────────────────
@@ -122,6 +125,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'dict.inflections':            { en: 'inflections',                  fr: 'flexions' },
 
 	// ── Drawer ───────────────────────────────────────────────
+	// UNUSED SINCE lane 123 (the loupe's dock variant of the Corrections surface was removed; it named the dock's chevron). Kept and marked in place, with its ratified French.
 	'drawer.collapse':             { en: 'Collapse controls',            fr: 'Réduire les commandes' },
 	'drawer.expand':               { en: 'Expand controls',              fr: 'Ouvrir les commandes' },
 	// N.108 increment 1a. THE PHONE'S PULL CARRIES TWO WORDS, one per state,
@@ -534,12 +538,13 @@ const strings: Record<string, Record<Language, string>> = {
 	// RATIFIED 02:44 ("ratified"), adopted from the `loupe.lyric.*` and
 	// `loupe.undo.*` families. The brief types the apostrophe straight; the tree
 	// sets it typographic, as `loupe.lyric.toEnd` does.
-	'loupe.place.clear':           { en: 'Clear placements',             fr: 'Retirer le placement' },
+	// `loupe.undo.cleared` and `loupe.place.clear` made plural in lane 133, RULED by Dann 2026-12-10 04:03 UTC (« placements retirés », « Retirer les placements »).
+	'loupe.place.clear':           { en: 'Clear placements',             fr: 'Retirer les placements' },
 	'loupe.place.scope.measure':   { en: 'this measure',                 fr: 'cette mesure' },
 	'loupe.place.scope.toEnd':     { en: 'to the end',                   fr: 'jusqu\u2019à la fin' },
 	'loupe.place.scope.all':       { en: 'the whole piece',              fr: 'toute la pièce' },
 	'loupe.place.fromHere':        { en: 'Place from here',              fr: 'Placer à partir d\u2019ici' },
-	'loupe.undo.cleared':          { en: 'placements cleared',           fr: 'placement retiré' },
+	'loupe.undo.cleared':          { en: 'placements cleared',           fr: 'placements retirés' },
 	'loupe.undo.placedFromHere':   { en: 'syllables placed from here',   fr: 'syllabes placées à partir d\u2019ici' },
 	// N.194 (QUEUE row 152), the Loupe's break button. The pill's labels RULED by Dann 2026-10-21 13:42 and the
 	// undo sentences RATIFIED 20:30 ("yes"); « frontière » is the ratified Guide paragraph's term, « placée » is
@@ -1514,8 +1519,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.characteristics.tessituraInvertedNote': { en: 'The working zone\'s floor is set above its ceiling.', fr: 'Le plancher de la zone de travail est placé au-dessus de son plafond.' },
 	'calib.characteristics.passaggioHeading': { en: 'Passaggio', fr: '*Passaggio*' },
 	'calib.characteristics.passaggioHint': { en: 'The zona lies between two turns, a lower and an upper. Enter both to flag it; with either blank it stays unmarked, which does not mean it is absent.', fr: 'La *zona* se situe entre deux événements vocaux acoustiques, l\u2019un inférieur et l\u2019autre supérieur. Saisissez les deux pour la signaler. Si l\u2019un des deux reste vide, elle demeure non marquée, ce qui ne veut pas dire qu\u2019elle est absente.' },
-	'calib.characteristics.passaggioPrimaryLabel': { en: 'Primary passaggio', fr: '*Passaggio* primaire' },
-	'calib.characteristics.passaggioSecondaryLabel': { en: 'Secondary passaggio', fr: '*Passaggio* secondaire' },
+	'calib.characteristics.passaggioPrimaryLabel': { en: 'Primo passaggio', fr: '*Primo passaggio*' },
+	'calib.characteristics.passaggioSecondaryLabel': { en: 'Secondo passaggio', fr: '*Secondo passaggio*' },
 	// UNUSED SINCE N.203 lane 61 Step 2 (the characteristics screen left the takeover; the stations name themselves with `calib.pane.door.*`). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.characteristics.doneButton': { en: 'Done', fr: 'Terminé' },
 
@@ -1897,31 +1902,54 @@ const strings: Record<string, Record<Language, string>> = {
 	// item 2), French drafted by the desk and RATIFIED by Dann 2026-09-30 21:30.
 	// « relevés », not « mesures », which also means a bar. It replaces "The
 	// fit, in its terms" / « La correspondance, terme par terme ».
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.heading':        { en: 'Ilya reads your compatibility from these three measurements.', fr: 'Ilya évalue votre compatibilité à partir de ces trois relevés.' },
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.colTerm':        { en: 'Term',                         fr: 'Terme' },
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.colMeasured':    { en: 'Measured in this piece',       fr: 'Mesuré dans cette pièce' },
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.colReference':   { en: 'Your references',              fr: 'Vos repères' },
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.colFlag':        { en: 'Flag',                         fr: 'Signalement' },
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.range':          { en: 'Range containment',            fr: 'Inclusion de l\u2019ambitus' },
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.crossings':      { en: 'Passaggio crossings',          fr: 'Croisements de *passaggio*' },
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.tessitura':      { en: 'Tessitura containment',        fr: 'Inclusion de la tessiture' },
 	'insights.fit.compass':        { en: 'Compass {low} to {high}',      fr: 'Ambitus {low} à {high}' },
 	'insights.fit.span':           { en: '{low} to {high}',              fr: '{low} à {high}' },
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.spanTyped':      { en: '{low} to {high}, typed',       fr: '{low} à {high}, indiqué' },
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.notTyped':       { en: 'Not typed',                    fr: 'Non indiqué' },
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.noPitches':      { en: 'No sung pitch',                fr: 'Aucune hauteur chantée' },
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.crossingsCount': { en: '{primo} of the primo passaggio, {secondo} of the secondo passaggio', fr: '{primo} du *primo passaggio*, {secondo} du *secondo passaggio*' },
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.crossingsUncounted': { en: 'Not counted without both passaggi', fr: 'Non comptés sans les deux *passaggi*' },
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.passaggiTyped':  { en: 'Primo passaggio {primo}, secondo passaggio {secondo}, typed', fr: '*Primo passaggio* {primo}, *secondo passaggio* {secondo}, indiqués' },
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.tessituraFallback': { en: 'cut at half the second-longest pitch, because the published rule gave one note', fr: 'coupure à la moitié de la deuxième hauteur la plus longue, car la règle publiée n\u2019en donnait qu\u2019une' },
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.tessituraMarginal': { en: 'a pitch sits within half a quaver of the cut, so the band could move', fr: 'une hauteur se situe à moins d\u2019une demi-croche de la coupure, de sorte que la bande pourrait se déplacer' },
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.withheldOne':    { en: 'Not printed: measure {measures} does not add up to its time signature', fr: 'Non imprimé\u00a0: la mesure {measures} ne correspond pas à son chiffrage de mesure' },
+	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.withheldMany':   { en: 'Not printed: measures {measures} do not add up to their time signatures', fr: 'Non imprimé\u00a0: les mesures {measures} ne correspondent pas à leur chiffrage de mesure' },
 	'insights.fit.nothingSung':    { en: 'Nothing sung to measure',      fr: 'Rien de chanté à mesurer' },
+	// UNUSED SINCE lane 123 (the Fit table's flag column, read through the built key `insights.flag.${flag}`, was removed). Kept and marked in place, with its ratified French.
 	'insights.flag.contained':     { en: 'Contained',                    fr: 'Inclus' },
+	// UNUSED SINCE lane 123 (the Fit table's flag column, read through the built key `insights.flag.${flag}`, was removed). Kept and marked in place, with its ratified French.
 	'insights.flag.above':         { en: 'Above',                        fr: 'Au-dessus' },
+	// UNUSED SINCE lane 123 (the Fit table's flag column, read through the built key `insights.flag.${flag}`, was removed). Kept and marked in place, with its ratified French.
 	'insights.flag.below':         { en: 'Below',                        fr: 'En dessous' },
+	// UNUSED SINCE lane 123 (the Fit table's flag column, read through the built key `insights.flag.${flag}`, was removed). Kept and marked in place, with its ratified French.
 	'insights.flag.wider':         { en: 'Wider',                        fr: 'Plus large' },
+	// UNUSED SINCE lane 123 (the Fit table's flag column, read through the built key `insights.flag.${flag}`, was removed). Kept and marked in place, with its ratified French.
 	'insights.flag.noThreshold':   { en: 'No threshold',                 fr: 'Aucun seuil' },
 	// The closing verdict's heading. "Your compatibility, in short" (ratified 2026-10-09 01:47) was replaced the same morning
 	// for a warmer register: Dann chose option A of three, English and French, 2026-10-09 (`docs/memory/OPEN.md`, "THE INSIGHTS PAGE, REARRANGED").
@@ -1990,6 +2018,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.phonation.headlineYours': { en: 'You phonate for about {phonation} of this {length} piece, at {tempo}, your tempo.', fr: 'Votre phonation occupe environ {phonation} des {length} de la pi\u00e8ce, \u00e0 {tempo}, votre tempo.' },
 	'tempo.change': { en: 'Change the tempo', fr: 'Modifier le tempo' },
 	'tempo.hint': { en: 'Your tempo. Every figure follows.', fr: 'Votre tempo. Tous les r\u00e9sultats en tiennent compte.' },
+	'tempo.usePrinted': { en: 'Use the printed tempo', fr: 'Utiliser le tempo imprim\u00e9' },
 	'tempo.useEstimate': { en: 'Use Ilya\'s estimate', fr: 'Utiliser l\u2019estimation d\u2019Ilya' },
 	'intake.tempo.label': { en: 'TEMPO', fr: 'TEMPO' },
 	'intake.tempo.estimated': { en: 'estimated', fr: 'estim\u00e9' },
@@ -2028,13 +2057,17 @@ const strings: Record<string, Record<Language, string>> = {
 	// (`docs/sessions/brief-code-tessituragram_r1_2026-09-23.md` §5).
 	// Unrendered since r2 (the range field is gone), kept as ratified.
 	'insights.figure.rangeLabel':  { en: 'your range, {low} to {high}',  fr: 'votre ambitus, {low} à {high}' },
+	// UNUSED SINCE lane 123 (the tessituragram was removed; `PitchSeconds.svelte` draws the figure now). Kept and marked in place, with its ratified French.
 	'insights.figure.tessitura':   { en: 'tessitura',                    fr: 'tessiture' },
 	'insights.figure.lowest':      { en: '{pitch} lowest',               fr: '{pitch} la plus grave' },
 	'insights.figure.highest':     { en: '{pitch} highest',              fr: '{pitch} la plus aiguë' },
 	'insights.figure.primo':       { en: 'primo passaggio',                        fr: '*primo passaggio*' },
 	'insights.figure.secondo':     { en: 'secondo passaggio',                      fr: '*secondo passaggio*' },
+	// UNUSED SINCE lane 123 (the tessituragram was removed; `PitchSeconds.svelte` draws the figure now). Kept and marked in place, with its ratified French.
 	'insights.figure.zoneAbove':   { en: 'above · {share}',              fr: 'au-dessus · {share}' },
+	// UNUSED SINCE lane 123 (the tessituragram was removed; `PitchSeconds.svelte` draws the figure now). Kept and marked in place, with its ratified French.
 	'insights.figure.zoneBetween': { en: 'between · {share}',            fr: 'entre · {share}' },
+	// UNUSED SINCE lane 123 (the tessituragram was removed; `PitchSeconds.svelte` draws the figure now). Kept and marked in place, with its ratified French.
 	'insights.figure.zoneBelow':   { en: 'below · {share}',              fr: 'au-dessous · {share}' },
 	'insights.figure.caption':     { en: 'Seconds of phonation per pitch', fr: 'Secondes de phonation par hauteur' },
 	// N.123 part 2 (brief-code-n123-part2_r1_2026-09-30.md), design approved by
@@ -2047,14 +2080,19 @@ const strings: Record<string, Record<Language, string>> = {
 	// parenthetical is Dann's, the French the desk's; caveat struck 22:04).
 	// The French term changed by Dann's ruling of 2026-10-11 04:12: « plis
 	// vocaux » replaces « cordes vocales » (QUEUE row 65).
+	// UNUSED SINCE lane 123 (the tessituragram was removed; `PitchSeconds.svelte` draws the figure now). Kept and marked in place, with its ratified French.
 	'insights.figure.halfMass':    { en: 'half the singing',             fr: 'la moitié du temps chanté' },
+	// UNUSED SINCE lane 123 (the tessituragram was removed; `PitchSeconds.svelte` draws the figure now). Kept and marked in place, with its ratified French.
 	'insights.figure.centre':      { en: 'centre',                       fr: 'centre' },
+	// UNUSED SINCE lane 123 (the tessituragram was removed; `PitchSeconds.svelte` draws the figure now). Kept and marked in place, with its ratified French.
 	'insights.figure.cycleDose':   { en: 'Cycle dose: about {cycles} (number of fold collisions in this piece)', fr: 'Dose de cycles\u00a0: environ {cycles} (nombre de collisions des plis vocaux dans cette pièce)' },
 	// The key under the tessituragram (QUEUE row 42), RATIFIED in both languages
 	// by Dann 2026-10-07 22:48. Each names a mark the figure draws; none prints
 	// when the figure does not draw its mark.
+	// UNUSED SINCE lane 123 (the tessituragram was removed; `PitchSeconds.svelte` draws the figure now). Kept and marked in place, with its ratified French.
 	'insights.figure.key.tessitura': { en: 'tessitura',                 fr: 'tessiture' },
 	'insights.figure.key.passaggi':  { en: 'your passaggi',             fr: 'vos *passaggi*' },
+	// UNUSED SINCE lane 123 (the tessituragram was removed; `PitchSeconds.svelte` draws the figure now). Kept and marked in place, with its ratified French.
 	'insights.figure.key.ledger':    { en: 'ledger line',               fr: 'ligne supplémentaire' },
 	'insights.figure.captionQuavers': { en: 'Phonation per pitch, in quavers', fr: 'Phonation par hauteur, en croches' },
 	// Unrendered since r2 (the focus segment is gone), kept as ratified.
@@ -2323,7 +2361,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// Lane 113 (brief A1 r2 item 6, DESK DEFAULT): a full stop, as its five siblings end. French RULED by Dann, 2026-12-08; English a DESK DEFAULT.
 	'voiceIntake.notSure': { en: 'Not sure.', fr: 'Je ne sais pas.' },
 	'voiceIntake.clear': { en: 'Clear answer', fr: 'Effacer la réponse' },
-	'voiceIntake.top.stem': { en: 'How is the top of your voice right now, around and above your secondary passaggio?', fr: 'Où en est le haut de votre voix en ce moment, autour et au-dessus de votre <em>passaggio</em> secondaire?' },
+	'voiceIntake.top.stem': { en: 'How is the top of your voice right now, around and above your secondo passaggio?', fr: 'Où en est le haut de votre voix en ce moment, autour et au-dessus de votre <em>secondo passaggio</em>?' },
 	'voiceIntake.top.1': { en: 'I cannot reach it reliably yet.', fr: 'Je ne l\u2019atteins pas encore de façon fiable.' },
 	'voiceIntake.top.2': { en: 'I can reach it, but it feels unpredictable.', fr: 'Je peux l\u2019atteindre, mais c\u2019est imprévisible.' },
 	'voiceIntake.top.3': { en: 'It works in practice when I prepare it.', fr: 'Cela fonctionne à l\u2019étude quand je le prépare.' },
@@ -2585,16 +2623,16 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.key.terse.below': { en: 'below your range in {where}', fr: 'sous votre ambitus dans {where}' },
 	'insights.key.why.range': { en: 'beyond the range you gave', fr: 'au-delà de l’ambitus que vous avez indiqué' },
 	'insights.key.why.passaggio': { en: 'where the voice turns', fr: 'au changement de timbre de la voix' },
-	'insights.key.why.sustained': { en: 'a long note in the upper passaggio', fr: 'une note longue dans le *passaggio* supérieur' },
+	'insights.key.why.sustained': { en: 'a long note in the secondo passaggio', fr: 'une note longue dans le *secondo passaggio*' },
 	'insights.key.fraction.quarter': { en: 'about a quarter', fr: 'environ un quart' },
 	'insights.key.fraction.third': { en: 'about a third', fr: 'environ un tiers' },
 	'insights.key.fraction.nearHalf': { en: 'nearly half', fr: 'près de la moitié' },
 	'insights.key.fraction.half': { en: 'about half', fr: 'environ la moitié' },
 	'insights.key.fraction.most': { en: 'more than half', fr: 'plus de la moitié' },
-	'insights.key.noun.primo.plain': { en: 'your first passaggio', fr: 'votre premier *passaggio*' },
+	'insights.key.noun.primo.plain': { en: 'your primo passaggio', fr: 'votre *primo passaggio*' },
 	'insights.key.noun.primo.working': { en: 'your primo', fr: 'votre *primo*' },
 	'insights.key.noun.primo.technical': { en: 'your primo passaggio', fr: 'votre *primo passaggio*' },
-	'insights.key.noun.secondo.plain': { en: 'your second passaggio', fr: 'votre second *passaggio*' },
+	'insights.key.noun.secondo.plain': { en: 'your secondo passaggio', fr: 'votre *secondo passaggio*' },
 	'insights.key.noun.secondo.working': { en: 'your secondo', fr: 'votre *secondo*' },
 	'insights.key.noun.secondo.technical': { en: 'your secondo passaggio', fr: 'votre *secondo passaggio*' },
 	'insights.key.reveal.higher': { en: 'Show keys that reach higher', fr: 'Afficher les tonalités plus aiguës' },
@@ -2695,7 +2733,7 @@ const strings: Record<string, Record<Language, string>> = {
 
 	// ── Labels moved out of components (consistency batch 1, step 1) ──
 	//    Each was a language ternary typed into the component. Words verbatim.
-	'app.title':                   { en: 'Ilya — Russian Lyric Diction', fr: 'Ilya — Diction lyrique russe' },
+	'app.title':                   { en: 'Ilya: sung Russian made easier', fr: 'Ilya\u00a0: le russe chanté, simplifié' },
 	'console.selectWord':          { en: 'Select a word on the page to analyse it here.', fr: 'Sélectionnez un mot sur la page pour l’analyser ici.' },
 	'inspector.spot.reduction':    { en: 'Spot reduction',               fr: 'Réduction ponctuelle' },
 	'inspector.spot.reconstitution': { en: 'Spot reconstitution',        fr: 'Reconstitution ponctuelle' },

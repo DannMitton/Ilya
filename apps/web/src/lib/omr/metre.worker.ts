@@ -11,6 +11,7 @@
 import { loadMetreNet, readPageMetres } from './metre-model';
 import { linesBeyond, type StaffBoxLike } from './metre-windows';
 import type { MetreSeen } from './metre-witness';
+import { describeError } from './underlay-reader';
 
 export interface MetreRequest {
 	id: number;
@@ -55,6 +56,6 @@ scope.onmessage = async (e) => {
 		});
 		scope.postMessage({ id, ok: true, seen, unfound, small, ms: performance.now() - t0 });
 	} catch (err) {
-		scope.postMessage({ id, ok: false, error: String((err as Error)?.message ?? err) });
+		scope.postMessage({ id, ok: false, error: describeError(err) });
 	}
 };

@@ -1,0 +1,114 @@
+<svg viewBox="0 0 624 727" xmlns="http://www.w3.org/2000/svg" data-score-page="1">
+<svg x="0" y="0" width="624" height="101" viewBox="0 74 624 101" data-system="0-3">
+
+<line x1="0" y1="85" x2="624" y2="85" stroke="#3a352f" stroke-width="1"/>
+<line x1="0" y1="90.5" x2="624" y2="90.5" stroke="#3a352f" stroke-width="1"/>
+<line x1="0" y1="96" x2="624" y2="96" stroke="#3a352f" stroke-width="1"/>
+<line x1="0" y1="101.5" x2="624" y2="101.5" stroke="#3a352f" stroke-width="1"/>
+<line x1="0" y1="107" x2="624" y2="107" stroke="#3a352f" stroke-width="1"/>
+<g data-clef="treble">
+<g transform="translate(-28.5,0)">
+<line x1="46" y1="77" x2="46" y2="111.5" stroke="#3a352f" stroke-width="2.2"/>
+<circle cx="46" cy="101.5" r="4" fill="none" stroke="#3a352f" stroke-width="1.6"/>
+</g>
+</g>
+<g data-meter="4/4"><text x="39.13" y="94.9" text-anchor="middle" font-size="13.2" font-weight="bold" fill="#3a352f">4</text><text x="39.13" y="105.9" text-anchor="middle" font-size="13.2" font-weight="bold" fill="#3a352f">4</text></g>
+<text data-of-event="m0-0-1" x="40.45" y="100" font-size="15" fill="#1a1612">♭</text>
+<g data-event-id="m0-0-1" pointer-events="none">
+<rect data-hit="m0-0-1" x="40.45" y="65.75" width="35.46" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="60.45" cy="96" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 60.45 96)"/>
+<line x1="54.95" y1="97" x2="54.95" y2="115.25" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<text data-of-event="m0-1-4" x="71.36" y="100" font-size="15" fill="#1a1612">♭</text>
+<g data-event-id="m0-1-4" pointer-events="none">
+<rect data-hit="m0-1-4" x="75.91" y="65.75" width="30.91" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="91.36" cy="96" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 91.36 96)"/>
+<line x1="85.86" y1="97" x2="85.86" y2="115.25" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<text data-of-event="m0-1-2" x="102.28" y="111" font-size="15" fill="#1a1612">𝄫</text>
+<g data-event-id="m0-1-2" pointer-events="none">
+<rect data-hit="m0-1-2" x="106.82" y="65.75" width="30.94" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="122.28" cy="107" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 122.28 107)"/>
+<line x1="127.78" y1="106" x2="127.78" y2="87.75" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<text data-of-event="m0-3-4" x="133.24" y="111" font-size="15" fill="#1a1612">𝄫</text>
+<g data-event-id="m0-3-4" pointer-events="none">
+<rect data-hit="m0-3-4" x="137.76" y="65.75" width="38.44" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="153.24" cy="107" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 153.24 107)"/>
+<line x1="158.74" y1="106" x2="158.74" y2="87.75" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<line x1="181.16" y1="85" x2="181.16" y2="107" stroke="#3a352f" stroke-width="1"/>
+<text data-of-event="m1-0-1" x="186.16" y="100" font-size="15" fill="#1a1612">♮</text>
+<g data-event-id="m1-0-1" pointer-events="none">
+<rect data-hit="m1-0-1" x="176.2" y="65.75" width="41.09" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="199.16" cy="96" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 199.16 96)"/>
+<line x1="193.66" y1="97" x2="193.66" y2="115.25" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<text data-of-event="m1-1-4" x="210.41" y="105.5" font-size="15" fill="#1a1612">(♮)</text>
+<g data-event-id="m1-1-4" pointer-events="none">
+<rect data-hit="m1-1-4" x="217.29" y="65.75" width="33.61" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="235.41" cy="101.5" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 235.41 101.5)"/>
+<line x1="240.91" y1="100.5" x2="240.91" y2="82.25" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<text data-of-event="m1-1-2" x="246.38" y="108.25" font-size="15" fill="#1a1612">♯</text>
+<g data-event-id="m1-1-2" pointer-events="none">
+<rect data-hit="m1-1-2" x="250.9" y="65.75" width="30.17" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="266.38" cy="104.25" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 266.38 104.25)"/>
+<line x1="271.88" y1="103.25" x2="271.88" y2="85" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<g data-event-id="m1-3-4" pointer-events="none">
+<rect data-hit="m1-3-4" x="281.07" y="65.75" width="36.84" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="295.75" cy="98.75" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 295.75 98.75)"/>
+<line x1="301.25" y1="97.75" x2="301.25" y2="79.5" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<line x1="322.06" y1="85" x2="322.06" y2="107" stroke="#3a352f" stroke-width="1"/>
+<g data-event-id="m2-0-1" pointer-events="none">
+<rect data-hit="m2-0-1" x="317.9" y="65.75" width="37.62" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="340.06" cy="90.5" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 340.06 90.5)"/>
+<line x1="334.56" y1="91.5" x2="334.56" y2="109.75" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<text data-of-event="m2-1-8" x="350.98" y="94.5" font-size="15" fill="#1a1612">♮</text>
+<g data-event-id="m2-1-8" pointer-events="none">
+<rect data-hit="m2-1-8" x="355.52" y="65.75" width="30.92" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="370.98" cy="90.5" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 370.98 90.5)"/>
+<line x1="365.48" y1="91.5" x2="365.48" y2="109.75" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<text data-of-event="m2-1-4" x="381.89" y="108.25" font-size="15" fill="#1a1612">♯</text>
+<g data-event-id="m2-1-4" pointer-events="none">
+<rect data-hit="m2-1-4" x="386.44" y="65.75" width="30.94" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="401.89" cy="104.25" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 401.89 104.25)"/>
+<line x1="407.39" y1="103.25" x2="407.39" y2="85" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<text data-of-event="m2-1-2" x="412.86" y="97.25" font-size="15" fill="#1a1612">♯</text>
+<g data-event-id="m2-1-2" pointer-events="none">
+<rect data-hit="m2-1-2" x="417.38" y="65.75" width="30.17" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="432.86" cy="93.25" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 432.86 93.25)"/>
+<line x1="427.36" y1="94.25" x2="427.36" y2="112.5" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<g data-event-id="m2-3-4" pointer-events="none">
+<rect data-hit="m2-3-4" x="447.54" y="65.75" width="36.84" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="462.22" cy="93.25" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 462.22 93.25)"/>
+<line x1="456.72" y1="94.25" x2="456.72" y2="112.5" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<line x1="488.54" y1="85" x2="488.54" y2="107" stroke="#3a352f" stroke-width="1"/>
+<g data-event-id="m3-0-1" pointer-events="none">
+<rect data-hit="m3-0-1" x="484.38" y="65.75" width="36.84" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="506.54" cy="93.25" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 506.54 93.25)"/>
+<line x1="501.04" y1="94.25" x2="501.04" y2="112.5" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<g data-event-id="m3-1-4" pointer-events="none">
+<rect data-hit="m3-1-4" x="521.22" y="65.75" width="29.37" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="535.9" cy="98.75" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 535.9 98.75)"/>
+<line x1="541.4" y1="97.75" x2="541.4" y2="79.5" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<g data-event-id="m3-1-2" pointer-events="none">
+<rect data-hit="m3-1-2" x="550.59" y="65.75" width="34.68" height="60.5" fill="transparent" pointer-events="all" cursor="pointer"/>
+<ellipse cx="565.27" cy="98.75" rx="6.2" ry="4.6" fill="none" stroke="#1a1612" stroke-width="1.6" transform="rotate(-18 565.27 98.75)"/>
+<line x1="570.77" y1="97.75" x2="570.77" y2="79.5" stroke="#1a1612" stroke-width="1.5"/>
+</g>
+<line x1="334.56" y1="109.75" x2="365.48" y2="109.75" stroke="#1a1612" stroke-width="4" data-beam-level="1"/>
+<line x1="619.65" y1="85" x2="619.65" y2="107" stroke="#3a352f" stroke-width="1"/>
+<line x1="623.2" y1="85" x2="623.2" y2="107" stroke="#3a352f" stroke-width="1.6"/>
+
+</svg>
+</svg>

@@ -25,14 +25,12 @@ export {
 } from './poetic-normalizer';
 
 // Pre-1918 orthography normalisation (N.12)
-// `modernisePreReform` is the intake entry point and returns one form or null;
-// `normalizePreReform` is the candidate-list form and delegates to it.
+// `modernisePreReform` is the intake entry point and returns one form or null.
 export {
   hasAbolishedLetter,
   modernisePreReform,
   oldEndingCandidates,
   lookupOnlyTwin,
-  normalizePreReform,
 } from './pre-reform-normalizer';
 
 // Curated glosses
@@ -41,7 +39,6 @@ export { CURATED_GLOSSES } from './curated-glosses';
 // Cyrillic display helpers
 export {
   addStressMarkToCyrillic,
-  addAcuteToSyllable,
 } from './cyrillic';
 
 // Types

@@ -482,12 +482,7 @@
 
 	// ── ё sigil interaction ──────────────────────────────────────
 
-	const YO_CHARS = new Set(['е', 'ё', 'Е', 'Ё']);
 	const YO_CANDIDATES = new Set(['е', 'Е']); // Only е can be toggled TO ё
-
-	function isYoChar(char: string): boolean {
-		return YO_CHARS.has(char);
-	}
 
 	/**
 	 * Whether a sigil should appear for this entry.
@@ -1322,7 +1317,7 @@
 				<div class="yo-chooser-wrapper">
 					<div class="yo-chooser">
 						<span class="yo-chooser-label">
-							{t('inspector.yoToggle', language)}:
+							{t('inspector.yoToggle', language)}{language === 'fr' ? '\u00a0:' : ':'}
 						</span>
 						<button class="provenance-choice" onclick={() => confirmYoToggle('user-dictionary')}>
 							{t('inspector.stressAssign.dictionary', language)}
@@ -1496,22 +1491,6 @@
 		color: var(--ink-secondary);
 		margin-bottom: 0.15rem;
 		line-height: 1.3;
-	}
-
-	.word-gloss {
-		font-family: var(--font-serif);
-		font-size: 0.85rem;
-		color: var(--sage-ink);
-		font-style: italic;
-		line-height: 1.3;
-	}
-
-	.word-gloss-missing {
-		font-family: var(--font-serif);
-		font-size: 0.8rem;
-		color: var(--ink-tertiary);
-		font-style: italic;
-		line-height: 1.4;
 	}
 
 	/* ═══ Dictionary panel ═══════════════════════════════════════ */
@@ -1777,10 +1756,6 @@
 		align-items: flex-start;
 		gap: 0;
 		flex-shrink: 0;
-	}
-
-	.clitic-column {
-		/* Uniform structure: rubric-spacer + clitic-atom-wrap + ordinal-spacer */
 	}
 
 	/* ── Rubric labels (Grayson positional headers) ───────────── */
