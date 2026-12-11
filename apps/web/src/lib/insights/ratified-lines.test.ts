@@ -544,18 +544,20 @@ describe('ratified strophic verse strings (strophic lane A, 2026-11-12 12:58)', 
 /* N.202 Step 4: the GUIDE's two entries, RATIFIED by Dann 2026-11-15 14:18 in both languages, as drafted
    (`docs/memory/OPEN.md`, N.202, "THE GUIDE'S TWO ENTRIES"). The words are typed here from that entry, not read back
    out of the Guide. The version, the year, and the build are placeholders in the markup and come from `lib/version.ts`;
-   no year is typed in the entries. U+2019 apostrophes, U+00A0 before each French colon. */
+   no year is typed in the entries. U+2019 apostrophes, U+00A0 before each French colon.
+   The citation line's order (year after the name, Chicago author-date, in both languages) RATIFIED by Dann 2026-12-10
+   02:59 UTC on Fable's recommendation, in the Zenodo thread. */
 describe('N.202: the Guide says which Ilya this is, and how to cite it', () => {
 	const NB = '\u00a0';
 	const pins: Array<['en' | 'fr', string]> = [
 		['en', '<h4 id="guide-version">Which Ilya is this?</h4>'],
 		['en', '<p>This is <em>Ilya</em> {ILYA_VERSION}. The letter advances with each public release. The footer of every page you print carries the same name, so a page can be traced to the release that made it. If you report a problem, include the build as well: {ILYA_BUILD}.</p>'],
 		['en', '<h4 id="guide-cite">How do I cite Ilya?</h4>'],
-		['en', '<p>Name the release that the footer of your page prints: Mitton, Dann. <em>Ilya</em> {ILYA_VERSION}. {ILYA_VERSION_YEAR}. https://ilya.dannmitton.com.</p>'],
+		['en', '<p>Name the release that the footer of your page prints: Mitton, Dann. {ILYA_VERSION_YEAR}. <em>Ilya</em> {ILYA_VERSION}. https://ilya.dannmitton.com.</p>'],
 		['fr', '<h4 id="guide-version">De quelle version d’Ilya s’agit-il?</h4>'],
 		['fr', `<p>Vous utilisez <em>Ilya</em> {ILYA_VERSION}. La lettre avance à chaque nouvelle version publique. Le pied de chaque page que vous imprimez porte le même nom${NB}: une page peut ainsi être rattachée à la version qui l’a produite. Si vous signalez un problème, indiquez aussi la compilation${NB}: {ILYA_BUILD}.</p>`],
 		['fr', '<h4 id="guide-cite">Comment citer Ilya?</h4>'],
-		['fr', `<p>Nommez la version qu’imprime le pied de votre page${NB}: MITTON, Dann. <em>Ilya</em> {ILYA_VERSION}, {ILYA_VERSION_YEAR}. https://ilya.dannmitton.com.</p>`],
+		['fr', `<p>Nommez la version qu’imprime le pied de votre page${NB}: MITTON, Dann. {ILYA_VERSION_YEAR}. <em>Ilya</em> {ILYA_VERSION}. https://ilya.dannmitton.com.</p>`],
 	];
 	for (const [lang, text] of pins) {
 		it(`${lang}: ${text.slice(0, 48)}…`, () => {
