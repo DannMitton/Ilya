@@ -734,3 +734,32 @@ describe('arrivalDecision', () => {
 		expect(arrivalDecision({ storedFingerprint: fp('a'), incomingFingerprint: fp('a'), orphanCount: 12 })).toBe('attach');
 	});
 });
+
+describe('fields a newer Ilya wrote (the rollback patch, 2026-12-10, merged from main)', () => {
+	const later = {
+		...emptySongRecord('s1', '2026-12-10T00:00:00.000Z'),
+		poem: 'Я помню чудное мгновенье',
+		futureField: { kept: true },
+		transposition: { semitones: 99, fifths: 0 },
+	};
+
+	it('carries a field this build does not name through a load and a save', () => {
+		const { record } = validateRecord(structuredClone(later), 's1', 'now');
+		expect((record as unknown as Record<string, unknown>).futureField).toEqual({ kept: true });
+		const fields = fieldsFromRecord(record);
+		const saved = recordFromFields(record, { ...fields, inputText: `${fields.inputText}\nПередо мной` }) as unknown as Record<string, unknown>;
+		expect(saved.futureField).toEqual({ kept: true });
+	});
+
+	it('never carries a field it validates raw: a key the ruler could not offer is still dropped', () => {
+		const { record, reason } = validateRecord(structuredClone(later), 's1', 'now');
+		expect(reason).toBe('malformed');
+		expect(record.transposition).toBeUndefined();
+	});
+
+	it('leaves a record from this build exactly as before', () => {
+		const own = { ...emptySongRecord('s2', 'now'), poem: 'вода' };
+		const { record } = validateRecord(structuredClone(own), 's2', 'now');
+		expect(Object.keys(record).sort()).toEqual(Object.keys(own).sort());
+	});
+});
