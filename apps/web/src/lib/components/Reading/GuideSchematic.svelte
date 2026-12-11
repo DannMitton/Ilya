@@ -64,8 +64,8 @@
 			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={full} fill="#DBC8CC" /></svg><span>{@html L.pale}</span></li>
 	</ul>
 	<ul>
-			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#ECF0EA" stroke={SG} stroke-width="2.2" /></svg><span>{@html L.outline}</span></li>
-			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#F1EDF5" stroke={LV} stroke-width="2.2" stroke-dasharray="4 3" /></svg><span>{@html L.dashed}</span></li>
+			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#ECF0EA" stroke="#7D9D76" stroke-width="2.2" /></svg><span>{@html L.outline}</span></li>
+			<li><svg viewBox="0 0 28 28" aria-hidden="true"><path d={thin} fill="#F1EDF5" stroke="#9F85BC" stroke-width="2.2" stroke-dasharray="4 3" /></svg><span>{@html L.dashed}</span></li>
 	</ul>
 </div>
 

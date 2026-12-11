@@ -44,17 +44,22 @@ SGm,LVm='#7D9D76','#9F85BC'
 WASH={SG:'#ECF0EA',LV:'#F1EDF5'}
 HEAD={SG:'#C4D3C1',LV:'#D4C8E1',RS:'#DBC8CC'}
 WASH={SG:'#ECF0EA',LV:'#F1EDF5',RS:'#F3EDEE'}
-def tile(cx,cy,col,icon,key,mode='fill',size=T):
+MIDC={SG:'#7D9D76',LV:'#9F85BC',RS:'#A57F88'}  # one tier less saturated than the jewel colour
+def tile(cx,cy,col,icon,key,mode='fill',size=T,side='below'):
     h=size/2; k=size/T
     def ic(c): return f'<g transform="translate({cx},{cy}) scale({k:.3f})" fill="none" stroke="{c}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">{I[icon]}</g>'.replace('#fff',c)
     if mode in ('wash','dash'):
         d=' stroke-dasharray="7 5"' if mode=='dash' else ''
-        o.append(f'<path d="{sq(cx,cy,size-3)}" fill="{WASH[col]}" stroke="{col}" stroke-width="2.6"{d}/>'); o.append(ic(col))
+        o.append(f'<path d="{sq(cx,cy,size-3)}" fill="{WASH[col]}" stroke="{MIDC[col]}" stroke-width="2.6"{d}/>'); o.append(ic(col))  # supporting parts: a lighter perimeter, so only the top and bottom rows are fully saturated
     elif mode=='mid':
         o.append(f'<path d="{sq(cx,cy,size)}" fill="{HEAD.get(col,"#CFC7B6")}"/>'); o.append(ic(col))
     else:
         o.append(f'<path d="{sq(cx,cy,size)}" fill="{col}"/>'); o.append(ic('#fff'))
-    n,s_=L[key][0],L[key][1]; o.append(f'<text x="{cx}" y="{cy+h+23}" class="n">{n}</text>'); o.append(f'<text x="{cx}" y="{cy+h+42}" class="s">{s_}</text>')
+    n,s_=L[key][0],L[key][1]
+    if side=='right':  # label beside the tile, so arrows can leave from its bottom
+        o.append(f'<text x="{cx+h+14}" y="{cy-2}" class="n" style="text-anchor:start">{n}</text>'); o.append(f'<text x="{cx+h+14}" y="{cy+17}" class="s" style="text-anchor:start">{s_}</text>')
+    else:
+        o.append(f'<text x="{cx}" y="{cy+h+23}" class="n">{n}</text>'); o.append(f'<text x="{cx}" y="{cy+h+42}" class="s">{s_}</text>')
     if len(L[key])>2: o.append(f'<text x="{cx}" y="{cy+h+59}" class="s" style="font-style:italic">{L[key][2]}</text>')
     if key+'_badge' in L:
         bt=L[key+'_badge'][0]; bw=len(bt)*9+14
@@ -99,7 +104,7 @@ o.append(f'<text x="{ix+100}" y="{BT+40}" class="dv">{L["device"][0]}</text><tex
 tile(A,Y1,SG,'text','in_text'); tile(B,Y1,LV,'score','in_score'); tile(Cc,Y1,RS,'voice','in_voice')
 tile(RL,Y2,SG,'treader','treader','dash'); tile(RR,Y2,LV,'mreader','mreader','dash')  # text work is sage, notation lavender (hue-per-idea rule)
 tile(A,Y3,SG,'ipa','transcribe','mid'); tile(B,Y3,LV,'won','won','mid'); tile(Cc,Y3,RS,'profile','profile','mid')
-tile(AX,Y4,'#3A352F','analysis','analysis','mid')
+tile(AX,Y4,'#3A352F','analysis','analysis','mid',side='right')
 [o.append(f'<path d="{sq(x,Y5+9,T)}" fill="#3A2F25" opacity=".45" filter="url(#hiw-lift)"/>') for x in (A,B,Cc)]
 tile(A,Y5,SG,'pageText','TEXT'); tile(B,Y5,LV,'staff','MELODY'); tile(Cc,Y5,RS,'bars','INSIGHTS')
 SX=150
@@ -117,8 +122,8 @@ line([(B-E,Y1),(RL,Y1),(RL,Y2-E)]); line([(B+E,Y1),(RR,Y1),(RR,Y2-E)]); lab((B-E
 line([(RL+E,Y2),(B-18,Y2),(B-18,Y3-E)]); line([(RR-E,Y2),(B+18,Y2),(B+18,Y3-E)])
 line([(Cc,Y1+LB),(Cc,Y3-E)])
 line([(B+E,Y3),(AX-16,Y3),(AX-16,Y4-E)]); line([(Cc-E,Y3),(AX+16,Y3),(AX+16,Y4-E)])
-line([(AX-E,Y4),(B,Y4),(B,Y5-E)]); line([(AX+E,Y4),(Cc,Y4),(Cc,Y5-E)])
-o.append(f'<path d="M{B+E},{Y5} L{Cc-E},{Y5}" fill="none" stroke="{INK3}" stroke-width="1.9" marker-start="url(#hiw-ah)" marker-end="url(#hiw-ah)"/>')
+# Analysis feeds both screens: two arrows leave its bottom and turn, left to MELODY and right to INSIGHTS
+line([(AX-12,Y4+E),(AX-12,Y5),(B+E,Y5)]); line([(AX+12,Y4+E),(AX+12,Y5),(Cc-E,Y5)])
 # satellites
 sh=ST/2+3
 line([(A-H-1,Y5),(A-SX+ST/2,Y5)],arrow=False)
