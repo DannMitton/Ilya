@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,458 keys.
+   This file holds 1,450 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -79,7 +79,7 @@
    tab.            5  lib/components/DeskHead.svelte, lib/components/Paper/RunningHeader.svelte, lib/insights/InsightsPane.svelte (LEGACY KEY: `tab.markedScore`)
    tempo.          4  lib/tempo/TempoControl.svelte, lib/tempo/TempoReceipt.svelte
    text.           2  lib/components/TextSourceLine.svelte
-   toc.           86  the tables of contents: lib/components/Drawer/Drawer.svelte
+   toc.           78  the tables of contents: lib/components/Drawer/Drawer.svelte
    underlay.       1  read only by lib/names.ts, the record of names; no component reads it
    update.         4  routes/+page.svelte
    upload.        51  lib/score/ScoreUploader.svelte, lib/score/format-label.ts, lib/score/ingestion/ingest.ts, lib/omr/scan.ts
@@ -2704,7 +2704,6 @@ const strings: Record<string, Record<Language, string>> = {
 	'toc.learn.try': { en: 'Try This', fr: 'Essayez' },
 	'toc.learn.notation': { en: 'A Note on Notation', fr: 'Note sur la notation' },
 	'toc.guide.aria': { en: 'Guide table of contents', fr: 'Table des matières du Guide' },
-	'toc.guide.how': { en: 'How Ilya Works', fr: 'Comment fonctionne Ilya' },
 	'toc.guide.what': { en: 'What does Ilya do?', fr: 'Que fait Ilya?' },
 	'toc.guide.schematic': { en: 'How the parts fit together', fr: 'Comment les éléments s\u2019articulent' },
 	'toc.guide.paste': { en: 'Pasting a Russian text', fr: 'Saisie d\u2019un texte russe' },
@@ -2718,14 +2717,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'toc.guide.markup-forecast': { en: 'What INSIGHTS forecasts', fr: 'Ce que pr\u00e9voient les APER\u00c7US' },
 	'toc.guide.markup-characteristics': { en: 'Voice characteristics', fr: 'Caract\u00e9ristiques vocales' },
 	'toc.guide.markup-notation': { en: 'The notation conventions used by MELODY', fr: 'Les conventions de notation utilisées par le CHANT' },
-	'toc.guide.walkthrough': { en: 'A Walkthrough', fr: 'Une visite guidée' },
-	'toc.guide.walk-interface': { en: 'The interface at a glance', fr: 'L’interface en un coup d’œil' },
-	'toc.guide.walk-tabs': { en: 'Navigating the tabs', fr: 'Naviguer entre les onglets' },
-	'toc.guide.walk-metadata': { en: 'Entering metadata', fr: 'Renseigner les métadonnées' },
-	'toc.guide.walk-transcribe': { en: 'Transcribing', fr: 'Transcrire' },
-	'toc.guide.walk-analysis': { en: 'Analysing words', fr: 'Analyser les mots' },
 	'toc.guide.walk-notation': { en: 'Notation preferences', fr: 'Les préférences de notation' },
-	'toc.guide.walk-print': { en: 'Printing and resetting', fr: 'Imprimer et réinitialiser' },
 	'toc.guide.contributors': { en: 'Contributors', fr: 'Collaborateurs' },
 	'toc.guide.grayson-intro': { en: 'Introduction to Russian Lyric Diction', fr: 'Introduction \u00e0 Russian Lyric Diction' },
 	'toc.guide.licences': { en: 'Licences and Acknowledgements', fr: 'Licences et remerciements' },
