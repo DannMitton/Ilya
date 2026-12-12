@@ -1133,7 +1133,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-correct-music" class="run-in">Correct the music in the LOUPE.</h4>
-							<p>Select a note, then open CORRECTIONS in the LOUPE, so that <em>Ilya</em>’s reading matches your print. There you correct the note itself: its pitch (by step, semitone, or octave), length, dot, and markings (staccato, tenuto, fermata, breath), or remove it. You correct what surrounds it: grace notes, ties, rests, tuplets, and barlines. And you correct the bar: the key or time signature from that bar onward, or a bar that holds several bars’ worth of beats, which you can divide. → <a href="#guide-qs-reading"><em>Set the reading right</em></a>.</p>
+							<p>Select a note, then open CORRECTIONS in the LOUPE, so that <em>Ilya</em>’s reading matches your print. There you correct the note itself: its pitch (by step, semitone, or octave), length, dot, and markings (staccato, tenuto, fermata, breath), or remove it. You correct what surrounds it: grace notes, ties, rests, tuplets, and barlines. And you correct the bar: the key or time signature from that bar onward, or a bar that holds several bars’ worth of beats, which you can divide. → <a href="#guide-qs-reading"><em>Correct <em>Ilya</em>’s reading</em></a>.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-loupe-undo" class="run-in">Undo a change in the LOUPE.</h4>
