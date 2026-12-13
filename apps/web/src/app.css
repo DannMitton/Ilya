@@ -35,10 +35,10 @@
 	   desk: the page background. head: a drawer section header, one step deeper
 	   than the desk, its label in ink. wash: the lightest fill. jewel: buttons,
 	   pills, active states, with white text. ink: all coloured text on paper.
-	   A hue names one idea: sage the words (TEXT, INPUT), lavender the melody
-	   (MELODY, VOICE, the Loupe, the turning noteheads), rose your voice
-	   (INSIGHTS), cobalt information (GUIDE, and PIECE's drawer header), ochre
-	   the book (LEARN). */
+	   A hue names one idea: sage the words (TEXT, INPUT, ANALYSIS), lavender the
+	   music (MELODY, the Loupe, the turning noteheads, REPERTOIRE, PIECE), rose
+	   your voice (VOICE, INSIGHTS), cobalt the GUIDE, ochre the book (LEARN).
+	   The main screen speaks only sage, lavender, and rose (Dann, 2026-12-13). */
 	--sage: #7D9D76;
 	--sage-desk: #D8E2D6;
 	--sage-head: #C4D3C1;

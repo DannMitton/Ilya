@@ -503,7 +503,7 @@
 					     whenever Piece is open now, and collapsing Piece is the
 					     collapse. `.band-link` and `metadataOpen` went with it. -->
 					<!-- N.201, THE ORDER: REPERTOIRE, PIECE, INPUT, ANALYSIS, VOICE.
-					     REPERTOIRE left Piece for the first band (cobalt, as Piece),
+					     REPERTOIRE left Piece for the first band (cobalt, as Piece; both lavender since lane 137),
 					     and ANALYSIS left Input for its own band (sage). The band head
 					     replaces the station header the two bodies used to draw, so
 					     no name is drawn twice. -->
@@ -1035,10 +1035,20 @@
 		text-overflow: ellipsis;
 	}
 
+	/* REPERTOIRE AND PIECE ARE LAVENDER, lane 137 (Dann, 2026-12-13): the main screen speaks only the three tab hues,
+	   and a song and its score are music, so they take MELODY's lavender. This supersedes "Piece stays cobalt"
+	   (2026-09-13): cobalt now belongs to the GUIDE alone, ochre to LEARN. Lavender's head and ink are
+	   luminance-matched to sage's and rose's, so the bands read as one set. */
 	.group-repertoire .group-band,
 	.group-piece .group-band {
-		background: var(--cobalt-head);
-		color: var(--cobalt-ink);
+		background: var(--lavender-head);
+		color: var(--lavender-ink);
+	}
+
+	/* Their focus ring follows the band, as VOICE's does in rose below. */
+	.group-repertoire :global(:focus-visible),
+	.group-piece :global(:focus-visible) {
+		outline-color: var(--lavender);
 	}
 
 	/* INPUT TAKES TEXT'S TOKEN, N.108-5, and that is Dann's ruling rather
