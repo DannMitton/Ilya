@@ -23,7 +23,7 @@
 
 	   Ratified by Dann on 2026-12-11 at 20:35 UTC (round 5, "that's the nudge we needed"); the build brief is
 	   `/mnt/project-files/guide/style/brief-guide-learn-style-build_r2_2026-12-11.md`. The rulings it rests on:
-	   one style system, cobalt for the GUIDE and slate for LEARN; no borrowed hues (sage, rose, and lavender are
+	   one style system, cobalt for the GUIDE and ochre for LEARN; no borrowed hues (sage, rose, and lavender are
 	   earmarked elsewhere); within one hue, things are told apart by lightness steps, numbers, and type; oversized
 	   Arabic numerals only where order is real; squircles (12 px, as InsightsPane and BlankState) on every block,
 	   because Ilya speaks through GUIDE and LEARN.
@@ -137,7 +137,7 @@
 	/* ── The blocks: one field, one ink ──────────────────────
 
 	   `.chapter-band` keeps its name and its ids, because the table of contents and the tests find chapters by it,
-	   but it is no longer a full-bleed band. It is a squircle header: the palest cobalt in the GUIDE, a slate step
+	   but it is no longer a full-bleed band. It is a squircle header: the palest cobalt in the GUIDE, an ochre step
 	   in LEARN, with ink on it. The GUIDE's opening block is the one deep block (`.band-jewel`), with cream on it.
 	   LEARN's opening (`.band-open`) has no field at all: its deck is the first line on the page. */
 	.reading-paper .reading-inner :global(.chapter-band) {
@@ -149,16 +149,16 @@
 	}
 
 	.reading-paper .reading-inner :global(.chapter-band.band-learn) {
-		background: var(--slate-step-1);
+		background: var(--ochre-step-1);
 	}
 
-	.reading-paper .reading-inner :global(.chapter-band.band-learn.band-step-2) { background: var(--slate-step-2); }
-	.reading-paper .reading-inner :global(.chapter-band.band-learn.band-step-3) { background: var(--slate-step-3); }
-	.reading-paper .reading-inner :global(.chapter-band.band-learn.band-step-4) { background: var(--slate-step-4); }
-	.reading-paper .reading-inner :global(.chapter-band.band-learn.band-step-5) { background: var(--slate-step-5); }
-	.reading-paper .reading-inner :global(.chapter-band.band-learn.band-step-6) { background: var(--slate-step-6); }
-	.reading-paper .reading-inner :global(.chapter-band.band-learn.band-step-7) { background: var(--slate-step-7); }
-	.reading-paper .reading-inner :global(.chapter-band.band-learn.band-step-8) { background: var(--slate-step-8); }
+	.reading-paper .reading-inner :global(.chapter-band.band-learn.band-step-2) { background: var(--ochre-step-2); }
+	.reading-paper .reading-inner :global(.chapter-band.band-learn.band-step-3) { background: var(--ochre-step-3); }
+	.reading-paper .reading-inner :global(.chapter-band.band-learn.band-step-4) { background: var(--ochre-step-4); }
+	.reading-paper .reading-inner :global(.chapter-band.band-learn.band-step-5) { background: var(--ochre-step-5); }
+	.reading-paper .reading-inner :global(.chapter-band.band-learn.band-step-6) { background: var(--ochre-step-6); }
+	.reading-paper .reading-inner :global(.chapter-band.band-learn.band-step-7) { background: var(--ochre-step-7); }
+	.reading-paper .reading-inner :global(.chapter-band.band-learn.band-step-8) { background: var(--ochre-step-8); }
 
 	.reading-paper .reading-inner :global(.chapter-band h2),
 	.reading-paper .reading-inner :global(.chapter-band h3) {
@@ -188,7 +188,7 @@
 	}
 
 	.reading-paper .reading-inner :global(.band-learn .band-kicker) {
-		color: var(--slate-ink);
+		color: var(--ochre-ink);
 	}
 
 	.reading-paper .reading-inner :global(.chapter-band .band-deck),
@@ -267,7 +267,7 @@
 	}
 
 	:global(.tab-learn) .reading-inner :global(a:focus-visible) {
-		outline-color: var(--slate-jewel);
+		outline-color: var(--ochre-jewel);
 	}
 
 	/* ── Body text ────────────────────────────────────────── */
@@ -304,8 +304,8 @@
 	.reading-inner :global(blockquote) {
 		margin: 1.5rem 0;
 		padding: 1rem 1.25rem;
-		border-left: 3px solid var(--slate);
-		background: color-mix(in srgb, var(--slate) 6%, transparent);
+		border-left: 3px solid var(--ochre);
+		background: color-mix(in srgb, var(--ochre) 6%, transparent);
 		border-radius: 0 12px 12px 0;
 	}
 
@@ -336,7 +336,7 @@
 
 	/* ── Links ─────────────────────────────────────────────── */
 
-	/* Lane 136: no borrowed hues. Links take the reference's own ink, cobalt in the GUIDE, slate in LEARN. */
+	/* Lane 136: no borrowed hues. Links take the reference's own ink, cobalt in the GUIDE, ochre in LEARN. */
 	.reading-inner :global(a) {
 		color: var(--cobalt-ink);
 		text-decoration: underline;
@@ -346,7 +346,7 @@
 	}
 
 	:global(.tab-learn) .reading-inner :global(a) {
-		color: var(--slate-ink);
+		color: var(--ochre-ink);
 	}
 
 	.reading-inner :global(a:hover) {
@@ -446,8 +446,8 @@
 	}
 
 	:global(.app-content.tab-learn .learn-toc .toc-link.active) {
-		border-left-color: var(--slate-jewel);
-		background: var(--slate-step-1);
+		border-left-color: var(--ochre-jewel);
+		background: var(--ochre-step-1);
 	}
 
 	:global(.app-content.tab-guide .learn-toc .toc-link:focus-visible),
@@ -457,7 +457,7 @@
 
 	:global(.app-content.tab-learn .learn-toc .toc-link:focus-visible),
 	:global(.app-content.tab-learn .learn-toc .toc-chevron:focus-visible) {
-		outline: 3px solid var(--slate-jewel);
+		outline: 3px solid var(--ochre-jewel);
 	}
 
 	/* ── Responsive ────────────────────────────────────────── */

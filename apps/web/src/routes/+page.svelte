@@ -4830,7 +4830,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		font-weight: 700;
 		letter-spacing: 0.12em;
 		line-height: 48px;
-		color: var(--slate-ink);
+		color: var(--ochre-ink);
 	}
 
 	:global(.gt-hi) {
@@ -5218,7 +5218,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 	/* ── Editorial mark callout (scholarly departure/note) ──── */
 	:global(.learn-callout) {
-		border-left: 4px solid var(--slate);
+		border-left: 4px solid var(--ochre);
 		border-top: none;
 		border-right: none;
 		border-bottom: none;
@@ -5235,7 +5235,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		font-variant: small-caps;
 		font-weight: 600;
 		letter-spacing: 0.05em;
-		color: var(--slate-ink);
+		color: var(--ochre-ink);
 		margin-bottom: 0.5rem;
 		margin-left: -4px;
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);

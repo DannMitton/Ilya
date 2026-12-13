@@ -248,7 +248,7 @@
 
 /* ── LEARN ───────────────────────────────────────────────── */
 
-/* ── Lane 136: LEARN's opening. Eight section cards, squircles 8px apart, deepening from the first slate step to
+/* ── Lane 136: LEARN's opening. Eight section cards, squircles 8px apart, deepening from the first ochre step to
    the eighth, each with its oversized numeral; the order is real, so the numbers carry it. ────────────── */
 .reading-paper .reading-inner ol.learn-cards {
 	list-style: none;
@@ -267,23 +267,23 @@
 	align-items: center;
 	padding: 20px 28px 20px 24px;
 	border-radius: 12px;
-	background: var(--slate-step-1);
+	background: var(--ochre-step-1);
 	color: var(--ink-primary);
 	text-decoration: none;
 }
-.reading-paper .reading-inner a.learn-card.step-2 { background: var(--slate-step-2); }
-.reading-paper .reading-inner a.learn-card.step-3 { background: var(--slate-step-3); }
-.reading-paper .reading-inner a.learn-card.step-4 { background: var(--slate-step-4); }
-.reading-paper .reading-inner a.learn-card.step-5 { background: var(--slate-step-5); }
-.reading-paper .reading-inner a.learn-card.step-6 { background: var(--slate-step-6); }
-.reading-paper .reading-inner a.learn-card.step-7 { background: var(--slate-step-7); }
-.reading-paper .reading-inner a.learn-card.step-8 { background: var(--slate-step-8); }
+.reading-paper .reading-inner a.learn-card.step-2 { background: var(--ochre-step-2); }
+.reading-paper .reading-inner a.learn-card.step-3 { background: var(--ochre-step-3); }
+.reading-paper .reading-inner a.learn-card.step-4 { background: var(--ochre-step-4); }
+.reading-paper .reading-inner a.learn-card.step-5 { background: var(--ochre-step-5); }
+.reading-paper .reading-inner a.learn-card.step-6 { background: var(--ochre-step-6); }
+.reading-paper .reading-inner a.learn-card.step-7 { background: var(--ochre-step-7); }
+.reading-paper .reading-inner a.learn-card.step-8 { background: var(--ochre-step-8); }
 .reading-paper .reading-inner .card-num {
 	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
 	font-size: 56px;
 	font-weight: 600;
 	line-height: 1;
-	color: var(--slate-jewel);
+	color: var(--ochre-jewel);
 	font-variant-numeric: lining-nums tabular-nums;
 }
 .reading-paper .reading-inner .card-title {
@@ -305,7 +305,7 @@
 	text-underline-offset: 3px;
 }
 .reading-paper .reading-inner a.learn-card:focus-visible {
-	outline: 3px solid var(--slate-jewel);
+	outline: 3px solid var(--ochre-jewel);
 	outline-offset: 3px;
 	border-radius: 12px;
 }
