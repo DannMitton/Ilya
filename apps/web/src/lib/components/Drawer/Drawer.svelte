@@ -1045,10 +1045,12 @@
 		color: var(--lavender-ink);
 	}
 
-	/* Their focus ring follows the band, as VOICE's does in rose below. */
+	/* Their focus ring follows the band's hue, as VOICE's does in rose below, in the ink tier: --lavender itself
+	   reads 2.99:1 on the band body, under the 3:1 a focus ring needs; the ink reads well above it. The band
+	   toggle keeps its own currentColor ring (`.band-toggle:focus-visible`, later in this sheet). */
 	.group-repertoire :global(:focus-visible),
 	.group-piece :global(:focus-visible) {
-		outline-color: var(--lavender);
+		outline-color: var(--lavender-ink);
 	}
 
 	/* INPUT TAKES TEXT'S TOKEN, N.108-5, and that is Dann's ruling rather
