@@ -1,6 +1,6 @@
 {
  "web": [
-  "Ilya's site",
+  "Ilya’s site",
   "loads when you|open Ilya"
  ],
  "models": [
@@ -25,11 +25,11 @@
  ],
  "treader": [
   "Text reader",
-  "reads the words"
+  "reads the lyrics"
  ],
  "transcribe": [
   "Transcription",
-  "Grayson's IPA engine"
+  "Grayson’s IPA engine"
  ],
  "won": [
   "Words on notes",
@@ -48,7 +48,7 @@
   "IPA and glosses"
  ],
  "card": [
-  "A word's card",
+  "A word’s card",
   "why each sound"
  ],
  "MELODY": [
@@ -65,10 +65,6 @@
  ],
  "store": [
   "Your songs, corrections, and voices stay on your device."
- ],
- "a_file": [
-  "a notation file",
-  "(e.g. .musx)"
  ],
  "aria": [
   "How Ilya works: what you bring is read and worked out in your browser, then shown in TEXT, MELODY, and INSIGHTS. Your songs and voices stay on your device."
@@ -99,5 +95,27 @@
  ],
  "lang": [
   "en"
+ ],
+ "device_textw": [
+  345
+ ],
+ "store_m": [
+  "Your songs, corrections, and voices|stay on your device."
+ ],
+ "models_m": [
+  "Models host",
+  "music reader models,|downloaded on first scan"
+ ],
+ "in_score_m": [
+  "A score",
+  "PDF, notation file,|or photo"
+ ],
+ "won_m": [
+  "Words on notes",
+  "one vowel|on each note"
+ ],
+ "analysis_m": [
+  "Analysis",
+  "voice meets|music"
  ]
 }
