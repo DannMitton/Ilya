@@ -13,7 +13,7 @@
 export const BREATHE_MS = 2000;
 /** The sung vowel. Four soft ticks sound at the start of each of its seconds. */
 export const SING_MS = 4000;
-/** The silent moment between the sung vowel and the fry (was 3 s; the pause line is shorter now, "Stop. Hold that shape, silently."). */
+/** The silent moment between the sung vowel and the fry (was 3 s; the pause line is shorter now, "Stop. Maintain that shape, silently."). */
 export const SHAPE_MS = 2000;
 /** One tick a second through Sing. */
 export const TICK_MS = 1000;

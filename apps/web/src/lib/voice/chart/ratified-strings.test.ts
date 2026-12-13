@@ -129,8 +129,8 @@ describe('the ratified calibration and sheet strings', () => {
 		expect(t('calib.voiceTypeFirst.hint', 'fr')).toBe('Ilya peut utiliser des valeurs par défaut selon vos indications, jusqu\u2019à ce que vous captiez vos propres voyelles. Cela ne change pas ce qu\u2019Ilya mesure. «\u00a0Je ne sais pas\u00a0» est une réponse valable.');
 	});
 
-	it('pins the pause line (EN 2026-11-13 01:05, FR 10:30)', () => {
-		expect(t('pacifier.pause', 'en')).toBe('Stop. Hold that shape, silently.');
+	it('pins the pause line (EN 2026-11-13 01:05, Hold to Maintain 2026-12-11; FR 10:30)', () => {
+		expect(t('pacifier.pause', 'en')).toBe('Stop. Maintain that shape, silently.');
 		expect(t('pacifier.pause', 'fr')).toBe('Arrêtez. Gardez cette forme, en silence.');
 		// N.203 sheet line 16 and the words supplement's item 8, RATIFIED 2026-11-16. The keys are `pacifier.`, so they are pinned here, not in the list.
 		// `pacifier.singFirst` moved to the DRAFT block (lane 106).
