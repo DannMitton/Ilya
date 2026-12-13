@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
-	import { GUIDE_OUTLINE, GUIDE_COLLAPSIBLE, guideLabel, guideParents, type GuideNode } from '$lib/guide-outline';
+	import { GUIDE_TOC, GUIDE_COLLAPSIBLE, guideLabel, guideParents, type GuideNode } from '$lib/guide-outline';
 	import { tick, untrack } from 'svelte';
 	import { SectionSet, BAND_IDS } from './sections.svelte';
 	import { revealScrollTop, revealYieldsRestore } from './reveal-scroll';
@@ -754,7 +754,7 @@
 							</li>
 						{/snippet}
 						<ul class="toc-list">
-							{#each GUIDE_OUTLINE as node (node.id)}
+							{#each GUIDE_TOC as node (node.id)}
 								{@render guideItem(node, 0)}
 							{/each}
 						</ul>
@@ -1571,7 +1571,7 @@
 	}
 
 	.toc-heading-learn {
-		color: var(--slate-ink);
+		color: var(--ochre-ink);
 	}
 
 	.toc-heading-guide {
@@ -1612,8 +1612,8 @@
 	}
 
 	.toc-link:hover {
-		border-left-color: color-mix(in srgb, var(--slate) 40%, transparent);
-		background: color-mix(in srgb, var(--slate) 6%, transparent);
+		border-left-color: color-mix(in srgb, var(--ochre) 40%, transparent);
+		background: color-mix(in srgb, var(--ochre) 6%, transparent);
 		color: var(--ink-primary, #1a1612);
 	}
 
@@ -1626,16 +1626,16 @@
 	/* ── Active heading indicator ─────────────────────────── */
 
 	.toc-link.active {
-		border-left-color: var(--slate);
+		border-left-color: var(--ochre);
 		border-left-width: 4px;
 		color: var(--ink-primary, #1a1612);
-		background: color-mix(in srgb, var(--slate) 8%, transparent);
+		background: color-mix(in srgb, var(--ochre) 8%, transparent);
 		font-weight: 500;
 		padding-left: calc(0.75rem - 1px);
 	}
 
 	.toc-link.active:hover {
-		border-left-color: var(--slate);
+		border-left-color: var(--ochre);
 		color: var(--ink-primary, #1a1612);
 	}
 
@@ -1722,7 +1722,7 @@
 	}
 
 	.toc-chevron.contains-active {
-		color: var(--slate-ink);
+		color: var(--ochre-ink);
 	}
 
 	.toc-chevron-spacer {

@@ -20,12 +20,14 @@ export interface GuideNode {
 	en?: string;
 	fr?: string;
 	children?: GuideNode[];
+	/** false: a section the table of contents leaves out (lane 136: the opening, which QuickStarts reaches). */
+	toc?: false;
 }
 
 export const GUIDE_OUTLINE: readonly GuideNode[] = [
-	{ id: 'guide-start', en: 'Start here', fr: 'Commencer ici', children: [
-		{ id: 'guide-start-map', en: 'Where things live', fr: 'Où trouver quoi' },
-	] },
+	// Lane 136: the opening. Its heading is visually hidden and the table of contents leaves it out, because
+	// QuickStarts lands on the same screen (Dann, 2026-12-11: the QuickStarts are the front door).
+	{ id: 'guide-start', en: 'Start here', fr: 'Commencer ici', toc: false },
 	{ id: 'guide-quickstarts', en: 'QuickStarts', fr: 'Démarrages rapides', children: [
 		{ id: 'guide-qs-transcribe', en: 'Transcribe a Russian text', fr: 'Transcrire un texte russe' },
 		{ id: 'guide-qs-profile', en: 'Build your resonance profile', fr: 'Construire votre profil de résonances' },
@@ -35,6 +37,8 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 	] },
 	{ id: 'guide-howdo', en: 'How do I…', fr: 'Comment…', children: [
 		{ id: 'guide-do-around', en: 'Find your way around', fr: 'S’y retrouver', children: [
+			// Lane 136: Start here's map moved here, first, keeping its id (guide-anchors.ts lands two old anchors on it).
+			{ id: 'guide-start-map', en: 'Where things live', fr: 'Où trouver quoi' },
 			{ id: 'guide-do-switch-language', en: 'Switch language', fr: 'Changer de langue' },
 			{ id: 'guide-do-controls', en: 'Open and close CONTROLS', fr: 'Ouvrir et fermer LES COMMANDES' },
 			{ id: 'guide-do-install-ilya', en: 'Install Ilya', fr: 'Installer Ilya' },
@@ -141,6 +145,9 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 	{ id: 'guide-licences', key: 'toc.guide.licences' },
 	{ id: 'guide-sources', key: 'guide.sources.heading' },
 ];
+
+/** The top-level sections the table of contents lists. */
+export const GUIDE_TOC: readonly GuideNode[] = GUIDE_OUTLINE.filter((n) => n.toc !== false);
 
 /** The label the table of contents shows for a node. */
 export function guideLabel(node: GuideNode, language: Language): string {

@@ -80,8 +80,8 @@
 	}
 
 	.header-bar.tab-learn {
-		background: var(--slate);
-		--tab-jewel: var(--slate-jewel);
+		background: var(--ochre);
+		--tab-jewel: var(--ochre-jewel);
 	}
 
 	.header-bar.tab-guide {
@@ -103,7 +103,7 @@
 
 	/* N.127 increment 1. Insights' governing colour is dusty rose, ruled by
 	   Dann 2026-09-11, so the bar takes rose. Learn carried rose too until
-	   stage 4 of the colour story moved it to slate (then umber), 2026-09-14; Insights
+	   stage 4 of the colour story moved it to slate (then umber), 2026-09-14, and lane 136 to ochre, 2026-12-13; Insights
 	   keeps rose, and its language chip below keeps rose's values. */
 	.header-bar.tab-insights {
 		background: var(--rose);

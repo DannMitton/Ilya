@@ -6,6 +6,8 @@
  * (`handleHeadingNavigate`) and to the deep link in `routes/+page.svelte`, its two callers.
  */
 
+import { revealScreenOf } from './reading-screens.svelte';
+
 /**
  * Scroll a lazily-rendered anchor to the top of the reading pane,
  * robust against post-scroll reflow. LearnContent/GuideContent fire
@@ -19,14 +21,19 @@
  */
 export function scrollToAnchor(id: string, smoothFirst = true) {
 	let attempts = 0;
-	const snap = (behavior: ScrollBehavior) =>
-		document.getElementById(id)?.scrollIntoView({ behavior, block: 'start' });
+	// Lane 136: GUIDE and LEARN show one screen at a time. The screen that holds the anchor opens first, and it says
+	// what to scroll to (the screen's top, or the row that leads back), so `target` replaces the bare id.
+	let target: HTMLElement | null = null;
+	const snap = (behavior: ScrollBehavior) => target?.scrollIntoView({ behavior, block: 'start' });
 	const find = () => {
-		if (!document.getElementById(id)) {
+		const el = document.getElementById(id);
+		if (!el) {
 			if (attempts++ < 90) requestAnimationFrame(find);
 			return;
 		}
-		snap(smoothFirst ? 'smooth' : 'auto');
+		const shown = revealScreenOf(el);
+		target = shown.target;
+		snap(smoothFirst && !shown.switched ? 'smooth' : 'auto');
 		// Corrective re-snaps: font swap and late layout shift the
 		// target after the first scroll. Instant, so they only close
 		// the residual gap rather than re-animating.

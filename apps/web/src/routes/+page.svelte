@@ -4830,7 +4830,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		font-weight: 700;
 		letter-spacing: 0.12em;
 		line-height: 48px;
-		color: var(--slate-ink);
+		color: var(--ochre-ink);
 	}
 
 	:global(.gt-hi) {
@@ -5024,11 +5024,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	.app-content.tab-learn {
-		--desk-fill: var(--slate-desk);
+		--desk-fill: var(--paper-cream); /* Lane 136: GUIDE and LEARN sit on cream, with no sheet. */
 	}
 
 	.app-content.tab-guide {
-		--desk-fill: var(--cobalt-desk);
+		--desk-fill: var(--paper-cream);
 	}
 
 	/* N.127: Insights' desk, rose, ruled by Dann 2026-09-11 as the document's
@@ -5218,7 +5218,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 	/* ── Editorial mark callout (scholarly departure/note) ──── */
 	:global(.learn-callout) {
-		border-left: 4px solid var(--slate);
+		border-left: 4px solid var(--ochre);
 		border-top: none;
 		border-right: none;
 		border-bottom: none;
@@ -5235,7 +5235,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		font-variant: small-caps;
 		font-weight: 600;
 		letter-spacing: 0.05em;
-		color: var(--slate-ink);
+		color: var(--ochre-ink);
 		margin-bottom: 0.5rem;
 		margin-left: -4px;
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
@@ -5271,18 +5271,18 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	.main-content.tab-learn :global(.reading-inner h2),
 	.main-content.tab-learn :global(.reading-inner h3),
 	.main-content.tab-learn :global(.reading-inner h4) {
-		color: var(--slate-ink);
+		color: var(--ink-primary); /* Lane 136: plain ink; the hue lives in the fields, eyebrows, and numerals. */
 	}
 
 	.main-content.tab-guide :global(.reading-inner h1),
 	.main-content.tab-guide :global(.reading-inner h2),
 	.main-content.tab-guide :global(.reading-inner h3),
 	.main-content.tab-guide :global(.reading-inner h4) {
-		color: var(--cobalt-ink);
+		color: var(--ink-primary);
 	}
 
 	.main-content.tab-guide :global(.reading-inner h3) {
-		border-top-color: var(--cobalt);
+		border-top-color: var(--hairline);
 	}
 
 	/* ── Text input field: the sage border (item 6) ────────

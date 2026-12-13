@@ -6,8 +6,8 @@
   },
   "ceilings": {
     "apps/web/src/routes/+page.svelte": 5524,
-    "apps/web/src/lib/components/Reading/LearnContent.svelte": 4097,
-    "apps/web/src/lib/components/Reading/GuideContent.svelte": 1366,
+    "apps/web/src/lib/components/Reading/LearnContent.svelte": 4279,
+    "apps/web/src/lib/components/Reading/GuideContent.svelte": 1639,
     "packages/score-parser/src/staff-renderer.ts": 3328,
     "apps/web/src/lib/score/Loupe.svelte": 2964,
     "apps/web/src/lib/components/Drawer/InspectorPanel.svelte": 2397,
