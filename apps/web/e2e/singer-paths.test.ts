@@ -177,6 +177,19 @@ test.describe('Learn and Guide', () => {
 		await page.getByRole('button', { name: 'LEÇONS', exact: true }).click();
 		await expect(page.locator('#learn-title')).toHaveText('La diction lyrique russe pour chanteuses et chanteurs');
 	});
+
+	test('the contents list marks the screen a card or row opens, and the opening on the way back', async ({ page }) => {
+		await page.goto('/');
+		const lit = (id: string) => page.locator(`.toc-link.active[data-heading-id="${id}"]`);
+		await page.locator('#tab-guide').click();
+		await page.locator('a.home-row[href="#guide-qs-reading"]').click();
+		await expect(lit('guide-qs-reading')).toBeVisible();
+		await page.locator('a.screen-back:visible').first().click();
+		await expect(lit('guide-quickstarts')).toBeVisible();
+		await page.locator('#tab-learn').click();
+		await page.locator('a.learn-card[href="#learn-coda"]').click();
+		await expect(lit('learn-coda')).toBeVisible();
+	});
 });
 
 test.describe('Markup with no calibration', () => {

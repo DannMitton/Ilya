@@ -75,13 +75,16 @@ let holds = 0;
 
 /** The title the page was served with, captured once before anything here writes it. `document` is guarded as
  * `print-sheet.ts` guards it, since `routes/+layout.ts` sets `prerender = true`. */
+/** The held sheet's name, or null where the static title stands. */
+let heldName: string | null = null;
+
 function captured(): string {
 	if (staticTitle === null) staticTitle = document.title;
 	return staticTitle;
 }
 
 function write(): void {
-	document.title = holds > 0 || studioName === null ? captured() : studioName;
+	document.title = holds > 0 ? (heldName ?? captured()) : (studioName ?? captured());
 }
 
 /** The page's name on the studio, or null off it, where the static title stands. */
@@ -125,14 +128,21 @@ export function syncPageTitle(
 	);
 }
 
+/** The vowel-space sheet's file name: the app, then the sheet's own heading. Her voice's name is no part of it (struck 2026-12-03 00:40). */
+export function sheetName(language: Language): string {
+	return safeFileName(`Ilya - ${t('sheet.title', language)}`);
+}
+
 /**
- * The vowel-space sheet is about her voice and not about a song, so while it prints the title is the static one.
+ * The vowel-space sheet is about her voice and not about a song, so while it prints the title is the sheet's own (`sheetName`),
+ * or the static one when no name is given. Chrome saves the static title's colon as an underscore (Dann's save window, 2026-12-13).
  * Counted, not flagged: a second press before the first dialogue closes must not read the static title as the
  * song's, and must not release the first press's hold.
  */
-export function holdStaticTitle(): void {
+export function holdStaticTitle(name: string | null = null): void {
 	if (typeof document === 'undefined') return;
 	captured();
+	heldName = name;
 	holds += 1;
 	write();
 }
@@ -141,5 +151,6 @@ export function holdStaticTitle(): void {
 export function releaseStaticTitle(): void {
 	if (typeof document === 'undefined') return;
 	holds = Math.max(0, holds - 1);
+	if (holds === 0) heldName = null;
 	write();
 }

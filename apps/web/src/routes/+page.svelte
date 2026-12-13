@@ -167,7 +167,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import Loupe from '$lib/score/Loupe.svelte';
 	import CorrectionSurface from '$lib/score/CorrectionSurface.svelte';
 	import { QUIET_MS, emptyTextNotice, poemWaitsForPause, transcribeVerdict, type TextArrival } from '$lib/one-action';
-	import { scrollToAnchor } from '$lib/scroll-to-anchor';
+	import { scrollToAnchor, readingArrival } from '$lib/scroll-to-anchor';
 	import {
 		diffWordGrid,
 		emptyDiff,
@@ -3552,12 +3552,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		document.documentElement.lang = language;
 	});
 
+	$effect(() => { if (readingArrival.id) activeHeadingId = readingArrival.id; }); // a screen opened by a link or Back
 	/* ── IntersectionObserver for scroll-based active heading ─ */
 
 	$effect(() => {
 		void readingContentEpoch; // re-run when lazy reading content mounts
-		if (destination === 'studio') return;
-		if (!mainContentEl) return;
+		if (destination === 'studio' || !mainContentEl) return;
 
 		// Collect all heading elements with ids inside main-content
 		const headings = mainContentEl.querySelectorAll('[id^="learn-"], [id^="guide-"]');

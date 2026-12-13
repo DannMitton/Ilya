@@ -8,6 +8,8 @@
 
 import { revealScreenOf } from './reading-screens.svelte';
 
+export { readingArrival } from './reading-screens.svelte';
+
 /**
  * Scroll a lazily-rendered anchor to the top of the reading pane,
  * robust against post-scroll reflow. LearnContent/GuideContent fire
