@@ -22,6 +22,13 @@ export type ReadingDoc = keyof typeof OPENING;
 /** The screen each document shows now. Survives a trip to another tab, as the address's anchor does. */
 export const readingScreens = $state<Record<ReadingDoc, string>>({ ...OPENING });
 
+/**
+ * Where the reader last arrived, for the table of contents to mark (2026-12-13). The page's scroll-spy reads a band a
+ * quarter of the way down, which a screen opened from its row or card, or by Back, can leave empty, so the mark stayed
+ * on the part just left. The GUIDE's opening is marked as QuickStarts, the entry that lands on it.
+ */
+export const readingArrival = $state<{ id: string | null }>({ id: null });
+
 const docOf = (screen: string): ReadingDoc => (screen.startsWith('learn') ? 'learn' : 'guide');
 
 /** Focus without scrolling: the scroll is `scrollToAnchor`'s job. A heading takes focus only by script. */
@@ -44,6 +51,7 @@ export function revealScreenOf(el: HTMLElement): { target: HTMLElement; switched
 	const section = el.closest<HTMLElement>('[data-screen]');
 	if (!section) return { target: el, switched: false };
 	const next = section.dataset.screen!;
+	readingArrival.id = el.id === OPENING.guide ? 'guide-quickstarts' : el.id;
 	const doc = docOf(next);
 	const previous = readingScreens[doc];
 	const switched = previous !== next;

@@ -212,6 +212,17 @@ describe('the tab title and the vowel-space hold (done-when 6, 7)', () => {
 		expect(doc.title).toBe('Mussorgsky - Sunless 1 - MELODY');
 	});
 
+	it('the sheet proposes its own heading, with nothing a browser replaces, and the song name comes back', async () => {
+		const { doc, mod } = await fresh();
+		mod.applyPageTitle('Mussorgsky - Sunless 1 - MELODY');
+		mod.holdStaticTitle(mod.sheetName('en'));
+		expect(doc.title).toBe('Ilya - Your vowel space');
+		mod.releaseStaticTitle();
+		expect(doc.title).toBe('Mussorgsky - Sunless 1 - MELODY');
+		mod.holdStaticTitle(mod.sheetName('fr'));
+		expect(doc.title).toBe('Ilya - Votre espace vocalique');
+	});
+
 	it('a name that changes while the sheet is held shows after the release, not during', async () => {
 		const { doc, mod } = await fresh();
 		mod.applyPageTitle('A - TEXT');
