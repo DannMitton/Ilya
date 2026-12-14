@@ -52,11 +52,11 @@
 
 						<h2 id="guide-quickstarts" class="home-label" data-screen-top>DÉMARRAGES RAPIDES</h2>
 						<ol class="home-rows">
-							<li><a class="home-row" href="#guide-qs-transcribe"><span class="row-num">1<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Transcrire un texte russe</span> <span class="row-scene">Vous avez un poème russe et vous voulez sa transcription prête pour la prochaine leçon.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
-							<li><a class="home-row" href="#guide-qs-profile"><span class="row-num">2<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Construire votre profil de résonances</span> <span class="row-scene">Vous voulez voir comment votre propre voix façonne chaque voyelle.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
-							<li><a class="home-row" href="#guide-qs-reading"><span class="row-num">3<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Corriger la lecture</span> <span class="row-scene">Vous avez photographié ou numérisé une partition imprimée, et vous voulez que la lecture d’<em>Ilya</em> soit fidèle à l’original, mesure par mesure.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
-							<li><a class="home-row" href="#guide-qs-melody"><span class="row-num">4<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Lire CHANT</span> <span class="row-scene">Vous avez la partition d’un chant russe et vous voulez repérer où le timbre de chaque voyelle change pour une voix donnée.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
-							<li><a class="home-row" href="#guide-qs-insights"><span class="row-num">5<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Lire APERÇUS</span> <span class="row-scene">Vous choisissez des chants russes pour une voix, peut-être la vôtre, et vous voulez des constats à peser, chant par chant.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-transcribe"><span class="row-num">1<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Transcrire un texte russe</span> <span class="row-scene">J’ai besoin d’une transcription de mon poème russe prête pour ma prochaine leçon.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-profile"><span class="row-num">2<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Construire votre profil de résonances</span> <span class="row-scene">J’ai besoin de savoir comment ma voix façonne chaque voyelle.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-reading"><span class="row-num">3<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Corriger la lecture</span> <span class="row-scene">Ma partition numérisée doit être fidèle à la source imprimée, mesure par mesure.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-melody"><span class="row-num">4<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Lire CHANT</span> <span class="row-scene">Où le timbre de chaque voyelle change-t-il dans ce chant, pour ma voix?</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-insights"><span class="row-num">5<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Lire APERÇUS</span> <span class="row-scene">Je choisis du répertoire russe pour ma voix et je veux les faits, chant par chant.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
 						</ol>
 
 						<h2 class="home-label home-howdo">COMMENT…</h2>
@@ -68,20 +68,20 @@
 						<div class="chapter-band band-guide screen-head">
 							<p class="band-eyebrow">DÉMARRAGE RAPIDE · 7 ÉTAPES</p>
 							<h3 id="guide-qs-transcribe">Transcrire un texte russe</h3>
-							<p class="qs-scene"><em>Vous avez un poème russe et vous voulez sa transcription prête pour la prochaine leçon.</em></p>
+							<p class="qs-scene"><em>J’ai besoin d’une transcription de mon poème russe prête pour ma prochaine leçon.</em></p>
 						</div>
 
 						<ol class="qs-steps">
 							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Ouvrez <em>Ilya</em></strong>, puis choisissez Commencer. Si <em>Ilya</em> propose de s’installer sur votre téléphone, les deux choix conviennent.</li>
-							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Ouvrez ENTRÉE</strong> depuis le lien de la page vide de TEXTE. LES COMMANDES montent du bas de l’écran, avec ENTRÉE déjà ouverte.</li>
-							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Collez le poème</strong> dans POÈME. <em>Ilya</em> en compte les lignes, pour que vous puissiez confirmer ce qu’il a reçu.</li>
-							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Fermez LES COMMANDES</strong> pour revenir à la page. TEXTE présente chaque mot en colonne : l’API en haut, le russe au milieu et une courte glose en bas. Certains mots sont marqués « à vérifier » : le dictionnaire d’<em>Ilya</em> ne donne pas leur accent tonique. ANALYSE les compte pour vous.</li>
-							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Sélectionnez un mot marqué</strong>, puis choisissez sa syllabe accentuée. Optez pour Mon choix si l’accent relève de votre propre jugement, ou pour Dictionnaire si vous l’avez trouvé dans un dictionnaire. Toutes les autres voyelles du mot s’ajustent alors à l’accent, car celui-ci détermine la sonorité du mot entier.</li>
-							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Traitez chaque mot marqué</strong> de la même façon. Le compte descend à zéro, et la légende de la page nomme chaque marque que vous avez posée, afin que la personne qui vous enseigne ou vous accompagne voie quels choix sont les vôtres.</li>
-							<li><span class="step-num">7<span class="num-sep">{'. '}</span></span><strong>Imprimez la transcription.</strong> Choisissez Imprimer, et <em>Ilya</em> ouvre la fenêtre d’impression de votre appareil. Enregistrez un PDF ou imprimez sur papier.</li>
+							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Ouvrez ENTRÉE</strong> dans LES COMMANDES. Sur un téléphone, touchez d’abord LES COMMANDES au bas de l’écran.</li>
+							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Collez le poème</strong> dans POÈME. <em>Ilya</em> en compte les lignes, pour que vous puissiez vous assurer que tout est arrivé intact.</li>
+							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Revenez à TEXTE</strong>, où chaque mot s’affiche en colonne, avec l’API en haut, le russe au milieu et une courte glose du dictionnaire en dessous. Pour les mots marqués « À VÉRIFIER », c’est à vous de placer l’accent tonique sur la bonne syllabe.</li>
+							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Sélectionnez un mot marqué</strong> « À VÉRIFIER », puis placez l’accent tonique sur la bonne syllabe et indiquez à <em>Ilya</em> d’où il vient : Dictionnaire si vous l’avez trouvé dans un dictionnaire, Compositrice ou compositeur si la mise en musique le fixe, ou Mon choix s’il relève de votre jugement. Vous remarquerez peut-être que d’autres voyelles changent en réponse à l’accent que vous placez, et ce comportement est attendu.</li>
+							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Traitez chaque mot marqué.</strong> À mesure que le compte descend à zéro, remarquez que la légende de la page explique chaque marque que vous avez posée, afin que la personne qui vous enseigne ou vous accompagne voie quels choix sont les vôtres.</li>
+							<li><span class="step-num">7<span class="num-sep">{'. '}</span></span><strong>Imprimez la transcription.</strong> Choisissez Imprimer, puis enregistrez un PDF ou imprimez sur papier.</li>
 						</ol>
 
-						<p class="qs-leave"><strong>Vous repartez avec</strong> une transcription imprimée et la raison de chaque accent.</p>
+						<p class="qs-leave"><strong>Vous terminez avec</strong> une transcription imprimée et la raison de chaque accent.</p>
 						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-word-stack">Lire un mot en colonne</a>, <a href="#guide-do-why-syllable">Comprendre pourquoi une syllabe sonne ainsi</a>, <a href="#guide-do-edit-a-gloss">Modifier une glose</a>.</p>
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
@@ -92,7 +92,7 @@
 						<div class="chapter-band band-guide screen-head">
 							<p class="band-eyebrow">DÉMARRAGE RAPIDE · 6 ÉTAPES</p>
 							<h3 id="guide-qs-profile">Construire votre profil de résonances</h3>
-							<p class="qs-scene"><em>Vous voulez voir comment votre propre voix façonne chaque voyelle.</em></p>
+							<p class="qs-scene"><em>J’ai besoin de savoir comment ma voix façonne chaque voyelle.</em></p>
 						</div>
 
 						<ol class="qs-steps">
@@ -104,7 +104,7 @@
 							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Captez n’importe quelle voyelle</strong>, et captez-la de nouveau quand vous le souhaitez. Une nouvelle prise peut remplir un point évidé. Une reprise remplace votre lecture précédente, mais seulement si la nouvelle est aussi nette.</li>
 						</ol>
 
-						<p class="qs-leave"><strong>Vous repartez avec</strong> un profil de résonances, mesuré à partir de votre propre voix, sur lequel s’appuient CHANT et APERÇUS.</p>
+						<p class="qs-leave"><strong>Vous terminez avec</strong> un profil de résonances, mesuré à partir de votre propre voix, sur lequel s’appuient CHANT et APERÇUS.</p>
 						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-range">Décrire votre ambitus, votre zone de travail confortable et vos <em>passaggi</em></a>; <a href="#guide-why-fry">Pourquoi <em>Ilya</em> écoute votre friture vocale</a>; <a href="#guide-why-profile">Ce qu’il faut à <em>Ilya</em> pour compléter un profil</a>.</p>
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
@@ -115,7 +115,7 @@
 						<div class="chapter-band band-guide screen-head">
 							<p class="band-eyebrow">DÉMARRAGE RAPIDE · 6 ÉTAPES</p>
 							<h3 id="guide-qs-reading">Corriger la lecture</h3>
-							<p class="qs-scene"><em>Vous avez photographié ou numérisé une partition imprimée, et vous voulez que la lecture d’<em>Ilya</em> soit fidèle à l’original, mesure par mesure.</em></p>
+							<p class="qs-scene"><em>Ma partition numérisée doit être fidèle à la source imprimée, mesure par mesure.</em></p>
 						</div>
 
 						<p>Suivez ces étapes avant de lire CHANT ou APERÇUS.</p>
@@ -129,7 +129,7 @@
 							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Revenez à CHANT</strong>, puis à APERÇUS, une fois que chaque mesure correspond à l’original, pour que tout ce qu’<em>Ilya</em> vous montre repose sur votre partition corrigée.</li>
 						</ol>
 
-						<p class="qs-leave"><strong>Vous repartez avec</strong> une partition fidèle à l’original, prête pour toutes les étapes suivantes.</p>
+						<p class="qs-leave"><strong>Vous terminez avec</strong> une partition fidèle à l’original, prête pour toutes les étapes suivantes.</p>
 						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-fix-scan">Corriger une partition numérisée</a>; <a href="#guide-do-break">Placer une frontière après un mot</a>.</p>
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
@@ -140,7 +140,7 @@
 						<div class="chapter-band band-guide screen-head">
 							<p class="band-eyebrow">DÉMARRAGE RAPIDE · 5 ÉTAPES</p>
 							<h3 id="guide-qs-melody">Lire CHANT</h3>
-							<p class="qs-scene"><em>Vous avez la partition d’un chant russe et vous voulez repérer où le timbre de chaque voyelle change pour une voix donnée.</em></p>
+							<p class="qs-scene"><em>Où le timbre de chaque voyelle change-t-il dans ce chant, pour ma voix?</em></p>
 						</div>
 
 						<ol class="qs-steps">
@@ -151,7 +151,7 @@
 							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Touchez une autre tonalité</strong> sur la règle, et les portées se redessinent aussitôt. ORIG. marque la tonalité imprimée : choisissez ORIG. ou Tonalité imprimée pour y revenir à tout moment. Annuler défait votre dernier changement.</li>
 						</ol>
 
-						<p class="qs-leave"><strong>Vous repartez avec</strong> une partition annotée qui montre où change le timbre de chaque voyelle, dans toutes les tonalités que vous essayez.</p>
+						<p class="qs-leave"><strong>Vous terminez avec</strong> une partition annotée qui montre où change le timbre de chaque voyelle, dans toutes les tonalités que vous essayez.</p>
 						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-qs-insights">Lire APERÇUS</a>; <a href="#guide-markup-notation">La notation de CHANT</a>; <a href="#guide-do-confirm-poem">Choisir le poème qui correspond à votre chant</a>.</p>
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
@@ -162,7 +162,7 @@
 						<div class="chapter-band band-guide screen-head">
 							<p class="band-eyebrow">DÉMARRAGE RAPIDE · 6 ÉTAPES</p>
 							<h3 id="guide-qs-insights">Lire APERÇUS</h3>
-							<p class="qs-scene"><em>Vous choisissez des chants russes pour une voix, peut-être la vôtre, et vous voulez des constats à peser, chant par chant.</em></p>
+							<p class="qs-scene"><em>Je choisis du répertoire russe pour ma voix et je veux les faits, chant par chant.</em></p>
 						</div>
 
 						<ol class="qs-steps">
@@ -174,7 +174,7 @@
 							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Imprimez les constats.</strong> Choisissez Imprimer, et la page réunit les constats et leurs sources, pour que vous puissiez les apporter à la leçon.</li>
 						</ol>
 
-						<p class="qs-leave"><strong>Vous repartez avec</strong> des constats pour chaque chant, placés aux mesures qu’ils concernent, pour éclairer votre décision.</p>
+						<p class="qs-leave"><strong>Vous terminez avec</strong> des constats pour chaque chant, placés aux mesures qu’ils concernent, pour éclairer votre décision.</p>
 						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-citation">Suivre une référence</a>; <a href="#guide-why-teacher"><em>Ilya</em> et l’oreille d’une professeure ou d’un professeur</a>.</p>
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
@@ -255,7 +255,7 @@
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
 							<h4 id="guide-do-read-larger" class="run-in">Lire les mots en plus grand sur un téléphone.</h4>
-							<p>Choisissez Lire, sous la page dans TEXTE, pour ouvrir l’aide à la lecture, afin de lire les mots et leur transcription en API à une taille adaptée à un petit écran. L’aide à la lecture montre la même transcription sans la page autour, et elle ne s’imprime pas. Choisissez La page pour y revenir.</p>
+							<p>TEXTE s’ouvre dans la vue de lecture quand vous tenez votre téléphone à la verticale, pour que vous puissiez lire les mots et leur transcription en API à une taille adaptée à un petit écran. La vue de lecture montre la même transcription sans la page autour. Choisissez La page pour voir la page, et Lire pour revenir.</p>
 						</div>
 
 						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
@@ -462,7 +462,8 @@
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE: after lane 120] -->
 							<h4 id="guide-do-try-another-key" class="run-in">Transposer un chant dans une autre tonalité.</h4>
-							<p>Dans PIÈCE, dans LES COMMANDES, choisissez Essayer une autre tonalité : la règle des tonalités s’ouvre par-dessus CHANT, ou au bas de l’écran sur un téléphone. Touchez un repère de la règle : les portées se redessinent aussitôt, et l’affichage indique l’intervalle et la tonalité. Pour revenir à la tonalité imprimée, touchez ORIG., choisissez Annuler, ou choisissez Tonalité imprimée dans PIÈCE. Lorsque certaines notes sortent de l’ambitus que vous avez indiqué dans VOIX, un trait plein souligne la tonalité qui ramène le plus de notes dans cet ambitus et qui, en cas d’égalité, compte le moins d’endroits où le timbre d’une voyelle change; un trait en pointillé souligne la tonalité qui arrive au deuxième rang.</p>
+							<p>Dans LES COMMANDES, sous PIÈCE, choisissez Essayer une autre tonalité. La règle des tonalités s’ouvre. Touchez n’importe quel repère de la règle, et les portées se redessinent dans cette tonalité. Pour rétablir la tonalité imprimée, vous pouvez toucher ORIG., choisir Annuler, ou choisir Tonalité imprimée dans PIÈCE.</p>
+							<p>Lorsque certaines notes sortent de l’ambitus que vous avez indiqué dans VOIX, deux tonalités sont soulignées. Un trait plein marque celle qui ramène le plus de notes dans votre ambitus; en cas d’égalité, celle qui compte le moins d’endroits où le timbre d’une voyelle change. Un trait en pointillé marque la suivante.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-spell-key" class="run-in">Noter une tonalité autrement.</h4>
@@ -817,11 +818,11 @@
 
 						<h2 id="guide-quickstarts" class="home-label" data-screen-top>QUICKSTARTS</h2>
 						<ol class="home-rows">
-							<li><a class="home-row" href="#guide-qs-transcribe"><span class="row-num">1<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Transcribe a Russian text</span> <span class="row-scene">You have a Russian poem and want its transcription ready for the next lesson.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
-							<li><a class="home-row" href="#guide-qs-profile"><span class="row-num">2<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Build your resonance profile</span> <span class="row-scene">You want to see how your own voice shapes each vowel.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
-							<li><a class="home-row" href="#guide-qs-reading"><span class="row-num">3<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Correct <em>Ilya</em>’s reading</span> <span class="row-scene">You’ve photographed or scanned a printed score, and you want <em>Ilya</em>’s reading to match the print, bar for bar.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
-							<li><a class="home-row" href="#guide-qs-melody"><span class="row-num">4<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Read MELODY</span> <span class="row-scene">You have the score of a Russian song and want to find where each vowel’s timbre turns for a particular voice.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
-							<li><a class="home-row" href="#guide-qs-insights"><span class="row-num">5<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Read INSIGHTS</span> <span class="row-scene">You’re choosing Russian songs for a singer, perhaps yourself, and want evidence to weigh song by song.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-transcribe"><span class="row-num">1<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Transcribe a Russian text</span> <span class="row-scene">I need a transcription for my Russian poem ready for my next lesson.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-profile"><span class="row-num">2<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Build your resonance profile</span> <span class="row-scene">I need to know how my voice shapes each vowel.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-reading"><span class="row-num">3<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Correct <em>Ilya</em>’s reading</span> <span class="row-scene">My scanned score needs to match the printed source, bar for bar.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-melody"><span class="row-num">4<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Read MELODY</span> <span class="row-scene">Where does each vowel’s timbre turn in this song, for my voice?</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
+							<li><a class="home-row" href="#guide-qs-insights"><span class="row-num">5<span class="num-sep">{'. '}</span></span><span class="row-body"><span class="row-title">Read INSIGHTS</span> <span class="row-scene">I’m choosing Russian repertoire for my voice and I want the facts, song by song.</span></span><span class="row-arrow" aria-hidden="true">→</span></a></li>
 						</ol>
 
 						<h2 class="home-label home-howdo">HOW DO I…</h2>
@@ -833,20 +834,20 @@
 						<div class="chapter-band band-guide screen-head">
 							<p class="band-eyebrow">QUICKSTART · 7 STEPS</p>
 							<h3 id="guide-qs-transcribe">Transcribe a Russian text</h3>
-							<p class="qs-scene"><em>You have a Russian poem and want its transcription ready for the next lesson.</em></p>
+							<p class="qs-scene"><em>I need a transcription for my Russian poem ready for my next lesson.</em></p>
 						</div>
 
 						<ol class="qs-steps">
 							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Open <em>Ilya</em></strong>, then choose Begin. If <em>Ilya</em> offers to install itself on your phone, either choice is fine.</li>
-							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Open INPUT</strong> from the link on TEXT’s empty page. CONTROLS rises from the foot of the screen with INPUT open.</li>
-							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Paste the poem</strong> into POEM. <em>Ilya</em> counts its lines, so that you can confirm what arrived.</li>
-							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Close CONTROLS</strong> to return to the page. TEXT draws every word as a stack: the IPA above, the Russian in the middle, and a short gloss below. Some words are marked "verify": these are words whose stress <em>Ilya</em>’s dictionary does not give. ANALYSIS counts them for you.</li>
-							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Select a marked word</strong>, then choose its stressed syllable. Choose My assignment for your own judgement, or Dictionary if you found it in one. Every other vowel in the word then shifts to match the stress, because stress sets the sound of the whole word.</li>
-							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Settle each marked word</strong> the same way. The count falls to zero, and the page’s legend names each mark you made, so a teacher or coach can see which choices were yours.</li>
-							<li><span class="step-num">7<span class="num-sep">{'. '}</span></span><strong>Print the transcription.</strong> Choose Print, and <em>Ilya</em> opens your device’s print dialogue; save a PDF or print on paper.</li>
+							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Open INPUT</strong> in CONTROLS. On a phone, tap CONTROLS at the bottom of the screen first.</li>
+							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Paste the poem</strong> into POEM. <em>Ilya</em> counts its lines, so you can make sure that everything arrived intact.</li>
+							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Return to TEXT</strong>, where each word appears in a stack with the IPA on top, the Russian in the middle, and a short dictionary gloss underneath. Words marked "VERIFY" need you to assign stress to the right syllable.</li>
+							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Select a word marked "VERIFY,"</strong> then assign stress to the right syllable and tell <em>Ilya</em> where it came from: Dictionary if you found it in one, Composer if the composer’s setting decides it, or My assignment if it’s your own judgement. You may notice other vowels shifting in response to the stress you assign, and this behaviour is expected.</li>
+							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Settle each marked word.</strong> As the count falls to zero, notice that the page’s legend explains each mark you made, so that a teacher or coach can see which choices are yours.</li>
+							<li><span class="step-num">7<span class="num-sep">{'. '}</span></span><strong>Print the transcription.</strong> Choose Print, then save a PDF or print on paper.</li>
 						</ol>
 
-						<p class="qs-leave"><strong>You leave with</strong> a printed transcription and the reason behind each stress.</p>
+						<p class="qs-leave"><strong>You finish with</strong> a printed transcription and the reason behind each stress.</p>
 						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-word-stack">Read a word stack</a>; <a href="#guide-do-why-syllable">See why a syllable sounds as it does</a>; <a href="#guide-do-edit-a-gloss">Edit a gloss</a>.</p>
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
@@ -857,7 +858,7 @@
 						<div class="chapter-band band-guide screen-head">
 							<p class="band-eyebrow">QUICKSTART · 6 STEPS</p>
 							<h3 id="guide-qs-profile">Build your resonance profile</h3>
-							<p class="qs-scene"><em>You want to see how your own voice shapes each vowel.</em></p>
+							<p class="qs-scene"><em>I need to know how my voice shapes each vowel.</em></p>
 						</div>
 
 						<ol class="qs-steps">
@@ -869,7 +870,7 @@
 							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Record any vowel</strong>, and re-record it whenever you like. A new take can fill a hollow dot. A re-take replaces your earlier reading, but only when the new one is as clear.</li>
 						</ol>
 
-						<p class="qs-leave"><strong>You leave with</strong> a resonance profile, measured from your own voice, that MELODY and INSIGHTS read from.</p>
+						<p class="qs-leave"><strong>You finish with</strong> a resonance profile, measured from your own voice, that MELODY and INSIGHTS read from.</p>
 						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-range">Describe your range, comfortable working zone, and passaggi</a>; <a href="#guide-why-fry">Why <em>Ilya</em> listens to your fry</a>; <a href="#guide-why-profile">What <em>Ilya</em> needs to complete a profile</a>.</p>
 <!-- [OWED 6] -->
 
@@ -881,7 +882,7 @@
 						<div class="chapter-band band-guide screen-head">
 							<p class="band-eyebrow">QUICKSTART · 6 STEPS</p>
 							<h3 id="guide-qs-reading">Correct <em>Ilya</em>’s reading</h3>
-							<p class="qs-scene"><em>You’ve photographed or scanned a printed score, and you want <em>Ilya</em>’s reading to match the print, bar for bar.</em></p>
+							<p class="qs-scene"><em>My scanned score needs to match the printed source, bar for bar.</em></p>
 						</div>
 
 						<p>Take these steps before you read MELODY or INSIGHTS.</p>
@@ -895,7 +896,7 @@
 							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Return to MELODY</strong>, and then to INSIGHTS, once each bar matches your print, so that everything <em>Ilya</em> shows you builds on your corrected score.</li>
 						</ol>
 
-						<p class="qs-leave"><strong>You leave with</strong> a score that matches your print, ready for every later step.</p>
+						<p class="qs-leave"><strong>You finish with</strong> a score that matches your print, ready for every later step.</p>
 						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-fix-scan">Fix a scanned score</a>; <a href="#guide-do-break">Place a break after a word</a>.</p>
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
@@ -906,7 +907,7 @@
 						<div class="chapter-band band-guide screen-head">
 							<p class="band-eyebrow">QUICKSTART · 5 STEPS</p>
 							<h3 id="guide-qs-melody">Read MELODY</h3>
-							<p class="qs-scene"><em>You have the score of a Russian song and want to find where each vowel’s timbre turns for a particular voice.</em></p>
+							<p class="qs-scene"><em>Where does each vowel’s timbre turn in this song, for my voice?</em></p>
 						</div>
 
 						<ol class="qs-steps">
@@ -917,7 +918,7 @@
 							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Tap another key</strong> on the ruler, and the staves redraw at once. ORIG. marks the printed key: tap it, or choose As printed, to return there at any time. Undo takes back your last change.</li>
 						</ol>
 
-						<p class="qs-leave"><strong>You leave with</strong> a marked score that shows where each vowel’s timbre changes, in any key you try.</p>
+						<p class="qs-leave"><strong>You finish with</strong> a marked score that shows where each vowel’s timbre changes, in any key you try.</p>
 						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-qs-insights">Read INSIGHTS</a>; <a href="#guide-markup-notation">The notation used by MELODY</a>; <a href="#guide-do-confirm-poem">Choose the poem that matches your song</a>.</p>
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
@@ -928,7 +929,7 @@
 						<div class="chapter-band band-guide screen-head">
 							<p class="band-eyebrow">QUICKSTART · 6 STEPS</p>
 							<h3 id="guide-qs-insights">Read INSIGHTS</h3>
-							<p class="qs-scene"><em>You’re choosing Russian songs for a singer, perhaps yourself, and want evidence to weigh song by song.</em></p>
+							<p class="qs-scene"><em>I’m choosing Russian repertoire for my voice and I want the facts, song by song.</em></p>
 						</div>
 
 						<ol class="qs-steps">
@@ -940,7 +941,7 @@
 							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Print the findings.</strong> Choose Print, and the page gathers the findings and their sources, so that you can bring them to the lesson.</li>
 						</ol>
 
-						<p class="qs-leave"><strong>You leave with</strong> evidence for each song, placed at the bars it concerns, ready for your decision.</p>
+						<p class="qs-leave"><strong>You finish with</strong> evidence for each song, placed at the bars it concerns, ready for your decision.</p>
 						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-citation">Follow a citation</a>; <a href="#guide-why-teacher"><em>Ilya</em> and a teacher’s ear</a>.</p>
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
@@ -1021,7 +1022,7 @@
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
 							<h4 id="guide-do-read-larger" class="run-in">Read the words larger on a phone.</h4>
-							<p>Choose Read, under the page in TEXT, to open the reading aid, so that you can read the words and their IPA at a size that suits a small screen. The reading aid shows the same transcription without the page around it, and it does not print. Choose The page to return.</p>
+							<p>TEXT opens in the reading view when you hold your phone upright, so that you can read the words and their IPA at a size that suits a small screen. The reading view shows the same transcription without the page around it. Choose The page to see the page, and Read to return.</p>
 						</div>
 
 						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
@@ -1229,7 +1230,8 @@
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE: after lane 120] -->
 							<h4 id="guide-do-try-another-key" class="run-in">Transpose a song into another key.</h4>
-							<p>In PIECE, in CONTROLS, choose Try another key, and the key ruler opens over MELODY, or at the foot of the screen on a phone. Tap a stop on the ruler: the staves redraw at once, and the readout names the interval and the key. To return to the printed key, tap ORIG., choose Undo, or choose As printed in PIECE. When some notes lie outside the range you entered in VOICE, a solid underline marks the key that brings the most notes within that range and, among equals, has the fewest places where a vowel’s timbre turns, and a dotted underline marks the key that ranks second.</p>
+							<p>In CONTROLS, under PIECE, choose Try another key. The key ruler opens. Tap any stop on the ruler and the staves redraw in that key. To restore the printed key, you can tap ORIG., choose Undo, or choose As printed in PIECE.</p>
+							<p>When some notes lie outside the range you entered in VOICE, two keys are underlined. A solid underline marks the key that brings the most notes into your range; where keys tie, it marks the one with the fewest places where a vowel’s timbre turns. A dotted underline marks the runner-up.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-spell-key" class="run-in">Spell a key the other way.</h4>

@@ -1123,7 +1123,7 @@
 						</tbody>
 						</table>
 
-						<p>Dans le russe chanté, quatre consonnes existent en dehors du système d’appariement. Les sonantes (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code>) sont toujours voisées et ne se dévoisent jamais, même à la fin d’un mot. En plus, ces quatre sonantes sont exemptées de l’assimilation de voisement&#160;: elles ne la provoquent pas et n’en sont pas affectées. Le glide <code>/j/</code> ⟨й⟩, que les Russes considèrent comme une consonne palatalisée, est similairement exempt.</p>
+						<p>Dans le russe chanté, quatre consonnes existent en dehors du système d’appariement. Les sonantes (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code>) sont toujours voisées et ne se dévoisent jamais, même à la fin d’un mot. L’air y passe assez librement pour qu’on puisse y soutenir une hauteur, comme dans un fredonnement. En plus, ces quatre sonantes sont exemptées de l’assimilation de voisement&#160;: elles ne la provoquent pas et n’en sont pas affectées. Le glide <code>/j/</code> ⟨й⟩, que les Russes considèrent comme une consonne palatalisée, est similairement exempt.</p>
 
 						<p>L’affriquée <code>/ts/</code> (⟨ц⟩) et l’affriquée palatalisée <code>/tʃʲ/</code> (⟨ч⟩) partagent deux traits uniques&#160;: ni l’une ni l’autre n’est notée ici avec son propre symbole API dédié. L’une s’écrit comme un digraphe indivisible, l’autre comme un trigraphe. Toutes deux possèdent des contreparties voisées qui n’apparaissent que par assimilation à la frontière du mot, mais jamais au travers d’un glyphe orthographique qui leur est propre. Contrairement à ces deux sons, la fricative <code>/ʃʲʃʲ/</code> se voit attribuer sa propre lettre, ⟨щ⟩. Les formes voisées allophoniques de ces lettres sont traitées à la Section 7.</p>
 
@@ -1874,6 +1874,8 @@
 
 						<p>Le voisement pose une question à laquelle le larynx répond. Les plis vocaux vibrent-ils, ou non? Posez les doigts contre votre gorge et maintenez un <code>[z]</code>; vous sentirez la vibration des plis. Maintenez ensuite un <code>[s]</code> avec le même effort de hauteur; la vibration disparait. La bouche et la langue font la même chose dans les deux cas. Ce qui change, c’est l’état des plis vocaux&#160;: ouverts ou fermés. Voilà l’opposition binaire du voisement.</p>
 
+						<p>Les obstruantes sont les consonnes qui prennent part à l’assimilation de voisement&#160;: elles bloquent ou resserrent le passage de l’air. Les occlusives, comme <code>[p]</code> ou <code>[b]</code>; les fricatives, comme <code>[s]</code> ou <code>[z]</code>; et les affriquées, comme <code>[ts]</code>, sont toutes des obstruantes. La section 7.2 les range par paires sourdes et voisées.</p>
+
 						<table>
 						<thead><tr><th></th><th>Assimilation de voisement</th><th>Palatalisation</th></tr></thead>
 						<tbody>
@@ -1937,11 +1939,11 @@
 
 						<h4 id="learn-u7-stops">Qu’est-ce qui arrête la propagation du voisement?</h4>
 
-						<p>Nous connaissons le mécanisme&#160;: la dernière obstruante du groupe transmet son état de voisement de droite à gauche jusqu’à ce que l’ensemble du groupe partage un voisement uniforme. Mais à quoi sert un mécanisme sans limites? Nous apprenons maintenant ce qui le contraint. Quatre conditions limitent la propagation du voisement en diction lyrique russe, et elles définissent ensemble les frontières de ce système.</p>
+						<p>En russe, le voisement se propage de façon régressive à l’intérieur des groupes consonantiques (deux consonnes adjacentes ou plus), de droite à gauche. La dernière obstruante du groupe détermine s’il est voisé ou sourd, tandis que les obstruantes qui la précèdent adoptent ce voisement. Quatre conditions limitent l’assimilation régressive du voisement en diction lyrique russe.</p>
 
 						<p><strong>Seules les obstruantes déclenchent l’assimilation de voisement.</strong> L’assimilation de voisement est un processus d’obstruante à obstruante. Trois catégories de sons, bien qu’intrinsèquement voisés, ne la déclenchent pas. Les voyelles sont voisées&#160;: les plis vocaux vibrent tout au long de leur production. Mais une voyelle n’est pas une obstruante. Une voyelle placée après une consonne sourde ne voise pas cette consonne. Les sonantes ne déclenchent pas non plus le processus. Nous l’avons vu à la section 7.2 avec le mnémonique «&#160;normal&#160;»&#160;: les consonnes <code>/l/</code>, <code>/m/</code>, <code>/n/</code> et <code>/r/</code> (ainsi que leurs homologues palatalisées) ne subissent pas l’assimilation de voisement et ne la transmettent pas. Le glide <code>/j/</code> se comporte de la même manière. Le principe est simple&#160;: si le son à droite n’est pas une obstruante, la chaine de voisement ne démarre pas.</p>
 
-						<p><strong>Les sonantes bloquent la transmission.</strong> Une sonante n’est pas simplement un son que la chaine traverserait sans effet; c’est un mur auquel la chaine s’arrête. Dans un groupe de la forme obstruante + sonante + obstruante, le voisement de l’obstruante la plus à droite ne traverse pas la sonante pour atteindre l’obstruante la plus à gauche. La chaine prend fin à la frontière de la sonante.</p>
+						<p><strong>Les sonantes bloquent la transmission.</strong> Les sonantes (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code> et leurs formes palatalisées) forment une autre classe de consonnes. L’air y passe assez librement pour qu’on puisse y soutenir une hauteur, comme dans un fredonnement. Dans le russe chanté, les sonantes sont toujours voisées et, fait important, elles bloquent aussi l’assimilation régressive du voisement. Dans un groupe de la forme [obstruante + sonante + obstruante], la sonante arrête la chaine&#160;: le voisement de la dernière obstruante ne peut la traverser pour atteindre la première.</p>
 
 						<p><strong>L’exception du ⟨в⟩.</strong> Nous avons traité ce point en détail dans l’encadré de la section 7.2 et le mentionnons ici pour compléter le tableau. La lettre ⟨в⟩ subit l’assimilation (elle s’assourdit en <code>/f/</code> devant une consonne sourde) mais ne la déclenche pas. Vous avez déjà intégré le contraste&#160;: le ⟨б⟩ de сбор voise le ⟨с⟩ précédent, produisant <code>/zbor/</code>, tandis que le ⟨в⟩ de свобода ne le fait pas, et le mot commence par <code>/sv/</code>.</p>
 
@@ -1956,8 +1958,6 @@
 						<tr><td>La ponctuation est absolue</td><td>Aucune assimilation ne franchit la ponctuation</td><td>7.3</td></tr>
 						</tbody>
 						</table>
-
-						<p>Nous tenons à présent l’assimilation de voisement comme un système délimité&#160;: ce qu’elle fait (la dernière obstruante l’emporte), qui y participe (les obstruantes seulement), et ce qui l’arrête (les sonantes, le ⟨в⟩, les sons non obstruants, la ponctuation). Une question reste ouverte. Si le chant est une phonation continue, un flux ininterrompu de son voisé, pourquoi l’assimilation de voisement s’arrêterait-elle à une frontière de mot là où il n’y a ni ponctuation ni souffle? Telle est la question de la section 7.4.</p>
 
 						<h4 id="learn-u7-boundary">Les mêmes règles s’appliquent-elles d’un mot à l’autre?</h4>
 
@@ -3246,7 +3246,7 @@
 						</tbody>
 						</table>
 
-						<p>In sung Russian, four consonants exist outside the pairing system. The sonorants (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code>) are always voiced and never devoice, even at the end of a word. These four sonorants are exempt from voicing assimilation: they neither trigger it nor are affected by it. The glide <code>/j/</code> ⟨й⟩, which Russians consider a palatalized consonant, is similarly exempt.</p>
+						<p>In sung Russian, four consonants exist outside the pairing system. The sonorants (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code>) are always voiced and never devoice, even at the end of a word. Air flows through them freely enough to sustain pitch, as in a hum. These four sonorants are exempt from voicing assimilation: they neither trigger it nor are affected by it. The glide <code>/j/</code> ⟨й⟩, which Russians consider a palatalized consonant, is similarly exempt.</p>
 
 						<p>The affricate <code>/ts/</code> (⟨ц⟩) and the palatalized affricate <code>/tʃʲ/</code> (⟨ч⟩) share two unique traits: neither is notated here with its own dedicated IPA symbol. One is written as an indivisible digraph, the other as a trigraph. Both have voiced counterparts that appear only through assimilation at the word boundary, but never through an orthographic glyph of their own. Unlike these two sounds, the fricative <code>/ʃʲʃʲ/</code> is assigned its own letter, ⟨щ⟩. The voiced allophonic forms of these letters are treated in Section 7.</p>
 
@@ -3966,6 +3966,8 @@
 
 						<p>Voicing is a question that the larynx answers. Are the vocal folds vibrating, or are they not? Place your fingers against your throat and sustain <code>[z]</code>; you will feel the buzz of the folds in vibration. Now sustain <code>[s]</code> at the same pitch effort; the buzz disappears. The mouth and tongue are doing the same thing in both cases. What changes is whether the folds are open or closed. That is the voicing binary.</p>
 
+						<p>Obstruents are consonants that take part in voicing assimilation: they either block or narrow airflow. Stops, such as <code>[p]</code> or <code>[b]</code>; fricatives, such as <code>[s]</code> or <code>[z]</code>; and affricates, such as <code>[ts]</code>, are all obstruents. Section 7.2 sorts them into voiceless and voiced pairs.</p>
+
 						<table>
 						<thead><tr><th></th><th>Voicing assimilation</th><th>Palatalization</th></tr></thead>
 						<tbody>
@@ -4029,11 +4031,11 @@
 
 						<h4 id="learn-u7-stops">What Stops the Spread of Voicing?</h4>
 
-						<p>We know the mechanism now: the rightmost obstruent in a cluster transmits its voicing state right-to-left until the entire cluster shares uniform voicing. But what is a mechanism without limits? We now learn what constrains it. Four conditions limit the spread of voicing in Russian lyric diction, and together they define the boundaries of this system.</p>
+						<p>In Russian, voicing spreads regressively inside clusters (groups of two or more adjacent consonants), from right to left. The rightmost obstruent in a cluster determines voiced or voiceless, while the obstruents before it adopt that voicing. Four conditions limit the regressive assimilation of voicing in Russian lyric diction.</p>
 
 						<p><strong>Only obstruents trigger voicing assimilation.</strong> Voicing assimilation is an obstruent-to-obstruent process. Three categories of sounds, despite being voiced themselves, do not trigger it. Vowels are voiced: the vocal folds vibrate throughout their production. But a vowel is not an obstruent. A vowel following a voiceless consonant does not voice that consonant. Sonorants likewise do not trigger the process. We met this in Section 7.2 with the mnemonic “lemoner” (<code>[l]</code>, <code>[m]</code>, <code>[n]</code>, and <code>[r]</code>, along with their palatalized forms): these consonants neither undergo voicing assimilation nor transmit it. The j-glide <code>/j/</code> behaves the same way. The principle is simple: if the sound to the right is not an obstruent, the voicing chain never starts.</p>
 
-						<p><strong>Sonorants block transmission.</strong> A sonorant is not merely a sound that the chain passes through without effect; it is a wall at which the chain stops entirely. If the singer encounters a cluster in the shape obstruent + sonorant + obstruent, the rightmost obstruent’s voicing does not reach through the sonorant to affect the leftmost. The chain terminates at the sonorant boundary.</p>
+						<p><strong>Sonorants block transmission.</strong> The sonorants (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code>, and their palatalized forms) are another class of consonants. Air flows through them freely enough to sustain pitch, as in a hum. In sung Russian the sonorants are always voiced, and significantly, they also block the regressive assimilation of voicing. In a cluster shaped [obstruent + sonorant + obstruent], the sonorant will stop the chain: the rightmost obstruent’s voicing cannot pass through it to the leftmost.</p>
 
 						<p><strong>The ⟨в⟩ exception.</strong> We treated this at length in Section 7.2’s callout box and list it here to complete the picture. The letter ⟨в⟩ undergoes assimilation (it devoices to <code>/f/</code> before a voiceless consonant) but does not trigger it. The singer has already internalised the contrast: ⟨б⟩ in сбор voices the preceding ⟨с⟩, producing <code>/zbor/</code>, while ⟨в⟩ in свобода does not, and the word begins <code>/sv/</code>.</p>
 
@@ -4048,8 +4050,6 @@
 						<tr><td>Punctuation is absolute</td><td>No assimilation of any kind crosses punctuation</td><td>7.3</td></tr>
 						</tbody>
 						</table>
-
-						<p>We now hold voicing assimilation as a bounded system: what it does (the rightmost obstruent wins), who participates (obstruents only), and what stops it (sonorants, ⟨в⟩, non-obstruent sounds, punctuation). One question remains open. If singing is connected phonation, a continuous stream of voiced sound, why would voicing assimilation stop at a word boundary where there is no punctuation and no breath? That question is the subject of Section 7.4.</p>
 
 						<h4 id="learn-u7-boundary">Do the Same Voicing Rules Apply between Words?</h4>
 
