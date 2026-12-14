@@ -6,7 +6,7 @@
   },
   "ceilings": {
     "apps/web/src/routes/+page.svelte": 5519,
-    "apps/web/src/lib/components/Reading/LearnContent.svelte": 4260,
+    "apps/web/src/lib/components/Reading/LearnContent.svelte": 4256,
     "apps/web/src/lib/components/Reading/GuideContent.svelte": 1639,
     "packages/score-parser/src/staff-renderer.ts": 3328,
     "apps/web/src/lib/score/Loupe.svelte": 2964,

@@ -21,7 +21,7 @@ const opening = (h: string) =>
 
 describe('Learn opens as Guide does', () => {
 	it.each([
-		['en', 'LEARN', 'Russian Lyric Diction for Singers', "Grayson's rules for Russian lyric diction, taught so you can access Russian vocal literature on your own."],
+		['en', 'LEARN', 'Russian Lyric Diction for Singers', "Grayson’s rules for Russian lyric diction, taught so you can access Russian vocal literature on your own."],
 		['fr', 'LEÇONS', 'La diction lyrique russe pour chanteuses et chanteurs', 'Les règles de Grayson pour la diction lyrique russe, enseignées pour que vous puissiez aborder par vous-même le répertoire vocal russe.'],
 	] as const)('%s: a hidden <h1>, then the opening screen, whose band holds h2#learn-title and the ratified deck', (language, h1, title, deck) => {
 		const m = opening(html(LearnContent, language));
