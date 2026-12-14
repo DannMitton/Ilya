@@ -59,7 +59,7 @@
 							<h2 id="learn-about">À propos de ce module</h2>
 						</div>
 
-						<p>Les sons du russe chanté sont plus proches de ce que vous connaissez déjà qu’il n’y parait au premier abord. Nombre de consonnes se comportent exactement comme leurs équivalents dans les langues que vous avez étudiées, et le système vocalique, bien qu’il obéisse à des règles différentes, est plus restreint et plus ordonné que celui de l’anglais. Vous élargirez des compétences que vous possédez déjà, en vous appuyant sur un cadre phonologique clair et bien documenté.</p>
+						<p>Les sons du russe chanté sont plus proches de ce que vous connaissez déjà qu’il n’y parait au premier abord. Nombre de consonnes se comportent exactement comme leurs équivalents dans les langues que vous avez étudiées, et le système vocalique, bien qu’il obéisse à des règles différentes, est plus restreint et plus ordonné que celui du français. Vous élargirez des compétences que vous possédez déjà, en vous appuyant sur un cadre phonologique clair et bien documenté.</p>
 
 						<p><strong>Vous lisez déjà l'API.</strong> <em>Ilya</em> part du principe que vous avez travaillé avec l'Alphabet phonétique international dans au moins une autre langue chantée. Si vous savez déjà lire une transcription de diction lyrique italienne, française ou allemande, vous possédez la plupart des outils nécessaires. Le russe n'ajoute qu'un petit nombre de symboles qui vous seront nouveaux. Nous les explorons sous peu.</p>
 
@@ -1085,20 +1085,20 @@
 						<tr><td>⟨д⟩</td><td>дэ</td><td><code>/d/</code></td><td><code>/d/</code> italien dans <em>donna</em> («&#160;femme&#160;»)</td><td>Dentale, sans relâchement fort</td></tr>
 						<tr><td>⟨ж⟩</td><td>жэ</td><td><code>/ʒ/</code></td><td><code>/ʒ/</code> français dans <em>je</em></td><td>Timbre sombre; langue en louche. Toujours dure</td></tr>
 						<tr><td>⟨з⟩</td><td>зэ</td><td><code>/z/</code></td><td><code>/z/</code> allemand voisé dans <em>See</em> («&#160;lac&#160;»)</td><td>Timbre riche et bourdonnant</td></tr>
-						<tr><td>⟨й⟩</td><td>и краткое</td><td><code>/j/</code></td><td><code>/j/</code> anglais dans <em>yes</em> («&#160;oui&#160;»)</td><td>Voisé, non soutenu</td></tr>
+						<tr><td>⟨й⟩</td><td>и краткое</td><td><code>/j/</code></td><td><code>/j/</code> français dans <em>yeux</em></td><td>Voisé, non soutenu</td></tr>
 						<tr><td>⟨к⟩</td><td>ка</td><td><code>/k/</code></td><td><code>/k/</code> italien dans <em>casa</em> («&#160;maison&#160;»)</td><td>Sans souffle aspiré</td></tr>
 						<tr><td>⟨л⟩</td><td>эль</td><td><code>/ɫ/</code> ou <code>/lʲ/</code></td><td>Voir «&#160;Les deux sons du ⟨л⟩ russe&#160;» ci-dessous</td><td>Deux réalisations fondamentalement différentes</td></tr>
 						<tr><td>⟨м⟩</td><td>эм</td><td><code>/m/</code></td><td>Identique dans les langues européennes</td><td>Nasale, voisée</td></tr>
 						<tr><td>⟨н⟩</td><td>эн</td><td><code>/n/</code></td><td><code>/n/</code> dental italien</td><td>Placement dental</td></tr>
 						<tr><td>⟨п⟩</td><td>пэ</td><td><code>/p/</code></td><td><code>/p/</code> italien dans <em>padre</em> («&#160;père&#160;»)</td><td>Occlusive sans relâchement, sans souffle</td></tr>
 						<tr><td>⟨р⟩</td><td>эр</td><td><code>/r/</code></td><td><code>/r/</code> roulé italien</td><td>Toujours légèrement roulé en chant; un roulement italien excessif sonnera comme une caricature en russe</td></tr>
-						<tr><td>⟨с⟩</td><td>эс</td><td><code>/s/</code></td><td><code>/s/</code> dans <em>see</em> («&#160;voir&#160;»)</td><td>Milieu de langue bas; timbre plus sombre qu’en anglais</td></tr>
+						<tr><td>⟨с⟩</td><td>эс</td><td><code>/s/</code></td><td><code>/s/</code> français dans <em>si</em></td><td>Milieu de langue bas; timbre plus sombre qu’en français</td></tr>
 						<tr><td>⟨т⟩</td><td>тэ</td><td><code>/t/</code></td><td><code>/t/</code> italien dans <em>terra</em> («&#160;terre&#160;»)</td><td>Dentale, sans relâchement fort</td></tr>
 						<tr><td>⟨ф⟩</td><td>эф</td><td><code>/f/</code></td><td>Identique dans les langues européennes</td><td>Rare dans les mots russes natifs</td></tr>
 						<tr><td>⟨х⟩</td><td>ха</td><td><code>/x/</code></td><td><em>achlaut</em> allemand («&#160;uvulaire&#160;») dans <em>Bach</em></td><td>Fricative vélaire. Pas un <code>/k/</code></td></tr>
 						<tr><td>⟨ц⟩</td><td>цэ</td><td><code>/ts/</code></td><td><code>/ts/</code> allemand dans <em>Katze</em> («&#160;chat&#160;»)</td><td>Un phonème unique. Toujours dure</td></tr>
 						<tr><td>⟨ч⟩</td><td>чэ</td><td><code>/tʃʲ/</code></td><td><code>/tʃ/</code> italien dans <em>ciao</em> («&#160;salut&#160;»), palatalisé</td><td>Un phonème unique. Toujours molle</td></tr>
-						<tr><td>⟨ш⟩</td><td>ша</td><td><code>/ʃ/</code></td><td><code>/ʃ/</code> anglais dans <em>she</em> («&#160;elle&#160;»)</td><td>Plus sombre qu’en anglais. Toujours dure</td></tr>
+						<tr><td>⟨ш⟩</td><td>ша</td><td><code>/ʃ/</code></td><td><code>/ʃ/</code> français dans <em>chat</em></td><td>Plus sombre qu’en français. Toujours dure</td></tr>
 						<tr><td>⟨щ⟩</td><td>ща</td><td><code>/ʃʲʃʲ/</code></td><td>Pas d’équivalent proche</td><td>Double longueur palatalisée. Toujours molle</td></tr>
 						</tbody>
 						</table>
@@ -1156,7 +1156,7 @@
 
 						<h5 id="learn-u5-hushers">Les chuintantes&#160;: ⟨ж⟩, ⟨ш⟩ et ⟨щ⟩</h5>
 
-						<p>⟨ж⟩ et ⟨ш⟩ forment une paire voisée-non voisée. Toutes deux se produisent avec une langue caractéristiquement en forme de louche&#160;: la pointe se recourbe légèrement et l’air passe en dessous, produisant un timbre sombre et large, bien différent du «&#160;ch&#160;» français ou du <em>sh</em> anglais («&#160;ch&#160;»). Les francophones reconnaitront ⟨ж⟩ de <em>je</em>, <em>jour</em>, <em>rouge</em>.</p>
+						<p>⟨ж⟩ et ⟨ш⟩ forment une paire voisée-non voisée. Toutes deux se produisent avec une langue caractéristiquement en forme de louche&#160;: la pointe se recourbe légèrement et l’air passe en dessous, produisant un timbre sombre et large, bien différent du «&#160;ch&#160;» français. Les francophones reconnaitront ⟨ж⟩ de <em>je</em>, <em>jour</em>, <em>rouge</em>.</p>
 
 						<p>⟨щ⟩ se distingue. Là où ⟨ш⟩ est une fricative courte unique, ⟨щ⟩ est une fricative palatalisée de double longueur&#160;: <code>/ʃʲʃʲ/</code>. Grayson préfère la notation <code>/ʃʲʃʲ/</code> à <code>/ʃʲː/</code> parce que les russophones tendent à réarticuler ce son plutôt qu’à simplement le soutenir. La prononciation moscovite <code>/ʃʲʃʲ/</code> est la norme en diction lyrique; une variante pétersbourgeoise plus ancienne <code>/ʃʲtʃʲ/</code> peut se rencontrer dans certaines références, mais n’est pas ce qu’<em>Ilya</em> produit. Les apprenants non natifs peuvent se concentrer sur une différence de hauteur pour distinguer les deux&#160;: ⟨ш⟩ <code>[ʃ]</code> est un son grave et chaud, tandis que ⟨щ⟩ <code>/ʃʲʃʲ/</code> sonne plus aigu et d’une certaine façon plus rapide. La cause en est la forme de la langue. Pour ⟨ш⟩ <code>[ʃ]</code> la langue est plate ou en forme de louche, tandis que pour ⟨щ⟩ <code>/ʃʲʃʲ/</code> la langue prend la forme de la voyelle <code>[i]</code>, forçant l’air sortant à traverser une ouverture plus étroite, élevant la perception de la hauteur. Davantage sur les voyelles palatalisées plus loin.</p>
 
