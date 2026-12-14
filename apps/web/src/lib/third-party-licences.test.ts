@@ -7,7 +7,6 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-// @ts-expect-error: a plain .mjs build script, no types
 import { OUT, SHIPPED, render } from '../../scripts/third-party-licences.mjs';
 
 describe('the third-party licence file', () => {

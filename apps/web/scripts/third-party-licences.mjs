@@ -1,3 +1,4 @@
+// @ts-nocheck: a plain build script; src/lib/third-party-licences.test.ts imports it, which brings it into svelte-check.
 /**
  * third-party-licences.mjs: write the licence notices of the code Ilya ships, in one file
  * a singer can open (C6, the release licence sweep, 2026-12-14).
