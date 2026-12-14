@@ -46,18 +46,21 @@
  *
  * Core sections: KEY_BLOCKS, KEY_BYTES, COL_S (i8 stress), COL_E, COL_F,
  * COL_P, COL_L (indexes into each field's own string table, values in
- * first-use order), COL_T (u8 flag, 0 = absent), the four string tables,
+ * first-use order), COL_T (u8 flag `t`, 0 = absent), the four string tables,
  * HOMO_INDEX (sorted entry indexes of homograph headwords) and the homograph
  * table (each array as its JSON text, key order kept).
  *
  * Gloss sections: GLOSS_E, GLOSS_F (string index + 1 per entry, 0 = absent),
- * GLOSS_T (u8 flag, 0 = absent), and one string table.
+ * GLOSS_T (u8 flag `T`, 0 = absent), and one string table.
  *
- * The flag `T` (machine-translated French gloss, "T":1, planned by the French
- * gloss fill lanes) is carried in both tiers without a format change: an
- * optional last field on a core entry, and an optional field on a gloss line,
- * each a whole number 1..255. Today's data has none: both columns are zero,
- * and the reader adds `T` only where it is set.
+ * The machine-translation flags of the French gloss fill lanes (lane 149,
+ * brief r4 §1) are carried without a format change: `t` (1..255), an optional
+ * field after `l` on a core entry, whose `f` is machine-translated; and `T`
+ * (1..255), an optional field on a gloss line, whose `F` is. The reader puts
+ * `t` before `g`, and `T` after `E` and `F`, as the loader's assignments do.
+ * homograph arrays keep whatever fields they carry, verbatim. Today's data
+ * has neither flag: both columns are zero, and the reader adds a flag only
+ * where it is set.
  */
 
 import type { DictionaryEntry } from './types';
@@ -106,7 +109,9 @@ const STRING_FIELDS = [
 	['p', SEC.COL_P, SEC.P_LENS, SEC.P_BYTES],
 	['l', SEC.COL_L, SEC.L_LENS, SEC.L_BYTES]
 ] as const;
-const FLAG = 'T';
+/** Machine-translation flags of the French gloss fill: `t` on a core entry (its `f`), `T` on a gloss line (its `F`). */
+const CORE_FLAG = 't';
+const GLOSS_FLAG = 'T';
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder('utf-8', { fatal: true });
@@ -346,11 +351,11 @@ export function compileCompactDictionary(src: CompactSources): CompactBuild {
 		const bytes = checkKey(word);
 		if (core.has(word)) fail(`the key "${word}" appears twice in the core shards`);
 		const keys = Object.keys(entry);
-		const hasFlag = keys.length === CORE_FIELDS.length + 1 && keys[CORE_FIELDS.length] === FLAG;
+		const hasFlag = keys.length === CORE_FIELDS.length + 1 && keys[CORE_FIELDS.length] === CORE_FLAG;
 		if ((keys.length !== CORE_FIELDS.length && !hasFlag) || CORE_FIELDS.some((k, i) => keys[i] !== k)) {
-			fail(`the entry for "${word}" has fields ${keys.join(',')}; the format stores ${CORE_FIELDS.join(',')} and an optional ${FLAG}`);
+			fail(`the entry for "${word}" has fields ${keys.join(',')}; the format stores ${CORE_FIELDS.join(',')} and an optional ${CORE_FLAG}`);
 		}
-		if (hasFlag && !isFlag(entry[FLAG])) fail(`the entry for "${word}" has a ${FLAG} that is not a whole number 1..255`);
+		if (hasFlag && !isFlag(entry[CORE_FLAG])) fail(`the entry for "${word}" has a ${CORE_FLAG} that is not a whole number 1..255`);
 		const s = entry.s;
 		if (typeof s !== 'number' || !Number.isInteger(s) || s < -128 || s > 127 || Object.is(s, -0)) {
 			fail(`the entry for "${word}" has a stress value outside -128..127: ${String(s)}`);
@@ -374,7 +379,7 @@ export function compileCompactDictionary(src: CompactSources): CompactBuild {
 	for (let i = 0; i < n; i++) {
 		const entry = sorted[i][1].entry;
 		colS[i] = entry.s as number;
-		if (entry[FLAG] !== undefined) colT[i] = entry[FLAG] as number;
+		if (entry[CORE_FLAG] !== undefined) colT[i] = entry[CORE_FLAG] as number;
 		for (let f = 0; f < STRING_FIELDS.length; f++) cols[f][i] = tables[f].id(entry[STRING_FIELDS[f][0]] as string);
 	}
 
@@ -387,8 +392,8 @@ export function compileCompactDictionary(src: CompactSources): CompactBuild {
 		if (!line.trim()) continue;
 		const [word, gloss] = parseLine(line, 'gloss');
 		for (const k of Object.keys(gloss)) {
-			if (k === FLAG) {
-				if (!isFlag(gloss[k])) fail(`the gloss for "${word}" has a ${FLAG} that is not a whole number 1..255`);
+			if (k === GLOSS_FLAG) {
+				if (!isFlag(gloss[k])) fail(`the gloss for "${word}" has a ${GLOSS_FLAG} that is not a whole number 1..255`);
 			} else if (k !== 'E' && k !== 'F') {
 				fail(`the gloss for "${word}" has an unknown field "${k}"`);
 			} else if (typeof gloss[k] !== 'string') {
@@ -402,7 +407,7 @@ export function compileCompactDictionary(src: CompactSources): CompactBuild {
 		}
 		if (gloss.E !== undefined) glossE.set(i, gloss.E as string);
 		if (gloss.F !== undefined) glossF.set(i, gloss.F as string);
-		if (gloss[FLAG] !== undefined) glossT.set(i, gloss[FLAG] as number);
+		if (gloss[GLOSS_FLAG] !== undefined) glossT.set(i, gloss[GLOSS_FLAG] as number);
 	}
 
 	// --- homographs: emulate installHomographEntries' skips ------------------
@@ -420,7 +425,7 @@ export function compileCompactDictionary(src: CompactSources): CompactBuild {
 		// value, today's app gives different results depending on which tier
 		// lands first; refuse rather than pick one.
 		const first = entries[0] as Record<string, unknown>;
-		for (const [k, tier] of [['E', glossE], ['F', glossF], [FLAG, glossT]] as const) {
+		for (const [k, tier] of [['E', glossE], ['F', glossF], [GLOSS_FLAG, glossT]] as const) {
 			if (first[k] !== undefined && tier.has(i) && tier.get(i) !== first[k]) {
 				fail(`homograph "${word}" element 0 has its own ${k}, which differs from the gloss tier's`);
 			}
@@ -484,7 +489,7 @@ export function compileCompactDictionary(src: CompactSources): CompactBuild {
 export const COMPACT_DICTIONARY_BRAND: unique symbol = Symbol.for('ilya.compactDictionary.v1');
 
 type Column = Uint8Array | Uint16Array | Uint32Array;
-type Entry = DictionaryEntry & { T?: number };
+type Entry = DictionaryEntry & { t?: number; T?: number };
 type Lookup = Entry | Entry[];
 
 interface Parsed {
@@ -747,9 +752,9 @@ export class CompactDictionary {
 			return entries;
 		}
 		const [e, f, p, l] = this.tables.map((t, c) => t.at(this.cols[c][i]));
-		// Key order as the shards and mapSingleEntry() give it: s, e, f, p, l, [T], g.
+		// Key order as the shards and mapSingleEntry() give it: s, e, f, p, l, [t], g.
 		const entry: Entry = { s: this.colS[i], e, f, p, l };
-		if (this.colT[i] !== 0) entry.T = this.colT[i];
+		if (this.colT[i] !== 0) entry.t = this.colT[i];
 		entry.g = { en: e || '', fr: f || '' };
 		this.addGloss(entry, i);
 		return entry;

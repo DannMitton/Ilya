@@ -65,6 +65,8 @@ function installHomographEntries(dictionary: Record<string, any>, payload: Recor
 		for (const entry of entries) mapSingleEntry(entry);
 		if (existing.E !== undefined && entries[0].E === undefined) entries[0].E = existing.E;
 		if (existing.F !== undefined && entries[0].F === undefined) entries[0].F = existing.F;
+		// Planned by the French gloss fill (lane 149): the gloss tier's flag travels like E and F.
+		if (existing.T !== undefined && entries[0].T === undefined) entries[0].T = existing.T;
 		dictionary[word] = entries;
 		installed++;
 	}
@@ -82,7 +84,7 @@ function mergeGlossTier(lines: string[], dictionary: Record<string, any>): void 
 				if (target) {
 					if (gloss.E !== undefined) target.E = gloss.E;
 					if (gloss.F !== undefined) target.F = gloss.F;
-					// Planned by the French gloss fill (brief §5): the machine-translation flag.
+					// Planned by the French gloss fill (lane 149): the machine-translation flag on F.
 					if (gloss.T !== undefined) target.T = gloss.T;
 				}
 			}
@@ -244,10 +246,10 @@ describe('compact dictionary: format rules on small sources', () => {
 				line('a b', entry(-1, 'latin')),
 				line('200', entry(-1, '')),
 				line('замок', entry(0, 'castle', 'château')),
-				line('флаг', { ...entry(0, 'flag'), T: 1 })
+				line('флаг', { ...entry(0, 'flag'), t: 1 })
 			],
 			glossLines: [line('ель', { F: 'épicéa', E: 'spruce tree' }), line('замок', { E: 'castle; lock' }), line('нет', { E: 'skipped' }), line('ёлка', { F: 'sapin', T: 1 })],
-			homographs: { замок: [entry(0, 'castle', 'château'), { s: 1, e: 'lock', E: 'lock', p: 'noun', l: 'замок' }], ель: [entry(0, 'spruce')], нет: [entry(0, 'a'), entry(1, 'b')] }
+			homographs: { замок: [entry(0, 'castle', 'château'), { s: 1, e: 'lock', E: 'lock', p: 'noun', l: 'замок', f: 'serrure', t: 1, F: 'serrure', T: 1 }], ель: [entry(0, 'spruce')], нет: [entry(0, 'a'), entry(1, 'b')] }
 		});
 
 	it('keeps key order, empty strings, and absent fields as the loader does', () => {
@@ -255,7 +257,7 @@ describe('compact dictionary: format rules on small sources', () => {
 		expect(b.stats.glossSkipped).toBe(1);
 		const r = CompactDictionary.open(b.core);
 		expect(JSON.stringify(r.get('200'))).toBe('{"s":-1,"e":"","f":"","p":"noun","l":"x","g":{"en":"","fr":""}}');
-		expect(JSON.stringify(r.get('флаг'))).toBe('{"s":0,"e":"flag","f":"","p":"noun","l":"x","T":1,"g":{"en":"flag","fr":""}}');
+		expect(JSON.stringify(r.get('флаг'))).toBe('{"s":0,"e":"flag","f":"","p":"noun","l":"x","t":1,"g":{"en":"flag","fr":""}}');
 		r.attachGloss(b.gloss);
 		// E before F whatever order the gloss line gives them, as mergeGlossTier assigns them.
 		expect(Object.keys(r.get('ель') as object)).toEqual(['s', 'e', 'f', 'p', 'l', 'g', 'E', 'F']);
@@ -274,7 +276,7 @@ describe('compact dictionary: format rules on small sources', () => {
 		r.attachGloss(b.gloss);
 		expect(r.get('замок')).toBe(before);
 		expect(before[0].E).toBe('castle; lock');
-		expect(Object.keys(before[1])).toEqual(['s', 'e', 'E', 'p', 'l', 'g']);
+		expect(Object.keys(before[1])).toEqual(['s', 'e', 'E', 'p', 'l', 'f', 't', 'F', 'T', 'g']);
 	});
 
 	it('is deterministic and refuses a gloss file from another core', () => {
@@ -300,6 +302,9 @@ describe('compact dictionary: format rules on small sources', () => {
 		expect(compile([line('a', entry(0.5, ''))])).toThrow(/stress/);
 		expect(compile(['not json'])).toThrow(/not JSON/);
 		expect(compile([line('a', entry(0, ''))], [line('a', { X: 'y' })])).toThrow(/unknown field/);
+		expect(compile([line('a', { ...entry(0, ''), T: 1 })])).toThrow(/fields/);
+		expect(compile([line('a', { ...entry(0, ''), t: 2.5 })])).toThrow(/whole number/);
+		expect(compile([line('a', entry(0, ''))], [line('a', { t: 1 })])).toThrow(/unknown field/);
 		expect(compile([line('a', entry(0, ''))], [line('a', { E: 'one' })], { a: [{ ...entry(0, ''), E: 'two' }, entry(1, '')] })).toThrow(/element 0/);
 	});
 });
