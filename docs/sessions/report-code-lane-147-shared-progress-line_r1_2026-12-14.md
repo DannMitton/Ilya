@@ -49,7 +49,7 @@ One progressbar exposed: the drawer's copy. The Paper's copy is decorative becau
 - apps/web unit: base 7548 passed, 5 skipped; head 7569 passed, 5 skipped (+21 new).
 - Packages unchanged: score-parser 1004 + 5, phonology 471, dictionary 240, blurb 180.
 - ratchets: OK.
-- Playwright chromium: see below.
+- Playwright chromium, in two runs (the first was cut off at 172 tests by a container restart; the second ran the 34 spec files left plus the two re-checked): every spec ran. Failures: repertoire-recedes:13 and welcome-sheet:400, both failing on base before this lane (lane 136's record). The two HEIC reader-path tests failed in run one because they waited for the old sentence ("off your page"); they now wait for the ruled one ("from your page") and pass. calibrate-new: all green.
 
 ## Screenshots
 
