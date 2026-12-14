@@ -13,14 +13,15 @@ const W = path.join(ROOT, 'scripts/mt-gloss/work');
 const C = path.join(ROOT, 'scripts/french-gloss-fill/candidates');
 const readN = (f) => fs.readFileSync(f, 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
 import { loadPayload } from './load.mjs';
+import { isGrammatical } from '../french-gloss-fill-transform.mjs';
 // Only words the current payload leaves something to fill (no short f, or no full F):
 // the transform is gap-fill only, and lane A's A1/A2 already reached the rest.
 const { core, gloss } = loadPayload(path.join(ROOT, 'data'));
 const open = (w) => !core.get(w)?.f || !gloss.get(w)?.F;
 const filled = [];
 const taken = new Set();
-for (const n of fs.readdirSync(C).filter((n) => n.endsWith('.ndjson') && !n.startsWith('b1-') && !n.startsWith('b2-'))) for (const r of readN(path.join(C, n))) taken.add(r.word);
-for (const n of fs.readdirSync(C).filter((n) => n.startsWith('b1-') || n.startsWith('b2-'))) fs.unlinkSync(path.join(C, n));
+for (const n of fs.readdirSync(C).filter((n) => n.endsWith('.ndjson') && !/^b[123]-/.test(n))) for (const r of readN(path.join(C, n))) taken.add(r.word);
+for (const n of fs.readdirSync(C).filter((n) => n.startsWith('b1-') || n.startsWith('b2-') || n.startsWith('b3-'))) fs.unlinkSync(path.join(C, n));
 let skipped = 0;
 const keep = (r) => {
   if (taken.has(r.w)) { skipped++; return false; }
@@ -37,5 +38,25 @@ for (const r of readN(path.join(W, 'mt-candidates.ndjson'))) {
 }
 let mt = 0;
 for (const [b, rows] of byBatch) { mt += rows.length; fs.writeFileSync(path.join(C, `b2-mt-${b}.ndjson`), rows.map((r) => JSON.stringify(r)).join('\n') + '\n'); }
+// Entries whose English equals that of the entry their l names copy that entry's
+// French as it stands after this export (its own data, or its candidate here),
+// carrying its machine flag. Written as b3-inherit.ndjson.
+const cand = new Map();
+for (const r of readN(path.join(W, 'wikdict-candidates.ndjson'))) cand.set(r.w, { f: r.f, F: r.F, machine: false });
+for (const r of readN(path.join(W, 'mt-candidates.ndjson'))) cand.set(r.w, { f: r.f, F: r.F, machine: true });
+const inh = [];
+let inhNone = 0;
+for (const { w, from } of readN(path.join(W, 'inherit-from-target.ndjson'))) {
+  if (taken.has(w) || !open(w)) continue;
+  const c = core.get(from), g = gloss.get(from);
+  let src = null;
+  if (c?.f && g?.F) src = { f: c.f, F: g.F, machine: !!(c.t || g.T) };
+  else if (cand.has(from)) src = cand.get(from);
+  const lexical = (x) => x && !isGrammatical(x.split(';')[0].trim());
+  if (!src || !lexical(src.f) || !lexical(src.F)) { inhNone++; continue; }
+  inh.push({ word: w, f: src.f, F: src.F, from, ...(src.machine ? { batch: 'b3-inherit' } : { src: 'inherit-human' }) });
+}
+fs.writeFileSync(path.join(C, 'b3-inherit.ndjson'), inh.map((r) => JSON.stringify(r)).join('\n') + '\n');
+console.log({ inherit: inh.length, inheritNoSource: inhNone });
 fs.writeFileSync(path.join(W, 'already-filled-by-lane-a.tsv'), 'word\tf\tF\n' + filled.map((r) => r.join('\t')).join('\n') + '\n');
 console.log({ alreadyFilled: filled.length, wikdict: wd.length, mt, skippedLaneA: skipped, files: byBatch.size + 1 });

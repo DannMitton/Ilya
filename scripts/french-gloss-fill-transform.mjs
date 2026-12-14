@@ -299,7 +299,7 @@ export function resolvePointer(word, core, gloss, lookup) {
 export function mergeMachine(core, gloss, cand) {
   // Lane 150: WikDict rows (src "wikdict") are human-sourced Wiktionary text,
   // merged by the same gap-fill rule but never flagged.
-  const machine = cand.src !== 'wikdict';
+  const machine = cand.src !== 'wikdict' && cand.src !== 'inherit-human';
   let wroteShort = false;
   let wroteFull = false;
   const nextCore = { ...core };
@@ -407,7 +407,7 @@ function main() {
     const r = mergeMachine(c, g, cand);
     if (!r.wroteShort && !r.wroteFull) {
       // A run after the first finds its own earlier output: that is not staleness.
-      const human = cand.src === 'wikdict';
+      const human = cand.src === 'wikdict' || cand.src === 'inherit-human';
       const applied = ((c.t || human) && c.f === cand.f) || ((g?.T || human) && g?.F === cand.F);
       if (!applied) fail(`Candidate ${w} has nothing to fill (stale candidates).`);
       count.machineAlreadyApplied++;

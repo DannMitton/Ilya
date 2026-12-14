@@ -18,7 +18,7 @@ const FIXTURES = join(__dirname, 'ingestion/fixtures');
 /** Loads the shipped dictionary the way `old-spelling.test.ts` does. Call from `beforeAll`. */
 export function loadRealDictionary(): void {
 	const dictionary: Record<string, any> = {};
-	for (const f of ['dictionary.4c7bb7d8-a.json', 'dictionary.4c7bb7d8-b.json'])
+	for (const f of ['dictionary.a41d1487-a.json', 'dictionary.a41d1487-b.json'])
 		for (const line of readFileSync(join(DATA, f), 'utf8').split(/\r?\n/)) {
 			if (!line.trim()) continue;
 			try {

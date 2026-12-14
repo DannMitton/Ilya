@@ -1,0 +1,246 @@
+{"word":"определяющее слово","f":"déterminant","F":"déterminant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"детерминатив","f":"déterminant","F":"déterminant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"вопросительное местоимение","f":"pronom interrogatif","F":"pronom interrogatif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"таец","f":"Thaïlandais","F":"Thaïlandais","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"малайзиец","f":"Malaisien","F":"Malaisien","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"джаз-банд","f":"orchestre de jazz","F":"orchestre de jazz","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"транспортное средство","f":"moyen de transport","F":"moyen de transport; véhicule","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"пересечение","f":"intersection","F":"intersection; chevauchement; croisement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"отчётливо","f":"distinctement","F":"distinctement, clairement, de façon audible, lisiblement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"стартер","f":"démarreur","F":"démarreur; starter (sport)","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"стартёр","f":"starter","F":"starter (sport); démarreur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"проникание","f":"pénétration","F":"pénétration","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"проникновение","f":"pénétration","F":"pénétration, infiltration; perspicacité; sincérité, ferveur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"головной убор","f":"couvre-chef","F":"couvre-chef, coiffe","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"за твоё здоровье","f":"à ta santé !","F":"à ta santé !","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"будем здоровы","f":"à notre santé !","F":"à notre santé !","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"ваше здоровье","f":"à votre santé !","F":"à votre santé !","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"пей до дна","f":"cul sec !","F":"cul sec !, à la vôtre !","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"за здоровье","f":"à votre santé","F":"à votre santé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"аллативный падеж","f":"cas allatif","F":"cas allatif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"день всех святых","f":"Toussaint","F":"Toussaint","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"все наверх","f":"tous sur le pont !","F":"tout le monde sur le pont !","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"все права защищены","f":"tous droits réservés","F":"tous droits réservés","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"все права сохранены","f":"tous droits réservés","F":"tous droits réservés","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"тем более","f":"surtout","F":"surtout; à plus forte raison","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"тем паче","f":"à plus forte raison","F":"à plus forte raison","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"санитарная машина","f":"ambulance","F":"ambulance","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"ангел смерти","f":"ange de la mort","F":"ange de la mort","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"грудная жаба","f":"angine de poitrine","F":"angine de poitrine","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"угловая скобка","f":"chevron","F":"chevron","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"угол атаки","f":"angle d’attaque","F":"angle d’attaque","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"угловое ускорение","f":"accélération","F":"accélération angulaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"малярийный комар","f":"anophèle","F":"anophèle","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"диаметрально противоположный","f":"antipodal","F":"antipodal, diamétralement opposé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"анальное отверстие","f":"anus","F":"anus, orifice anal","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"так или иначе","f":"de toute façon","F":"d’une manière ou d’une autre, tant bien que mal, de toute façon","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"мухи отдельно, котлеты отдельно","f":"chacun à sa place","F":"ne pas mélanger les torchons et les serviettes; séparer le bon grain de l’ivraie","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"результативная передача","f":"passe décisive","F":"passe décisive","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"посодействовать","f":"encourager","F":"encourager; aider, promouvoir, faciliter","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"поспособствовать","f":"favoriser","F":"promouvoir, favoriser, contribuer à; aider","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"лицо, ищущее убежище","f":"demandeur d’asile","F":"demandeur d’asile","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"соискатель убежища","f":"demandeur d’asile","F":"demandeur d’asile","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"как вы знаете","f":"comme vous le savez","F":"comme vous le savez","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"на первый взгляд","f":"à première vue","F":"à première vue, au premier coup d’œil; en apparence","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"с первого взгляда","f":"au premier regard","F":"au premier regard, d’un coup d’œil, à première vue; prima facie","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"любой ценой","f":"à tout prix","F":"à tout prix, coûte que coûte","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"атаял","f":"Atayal","F":"Atayal","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"атаяльский","f":"atayal","F":"atayal","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"атэдзи","f":"ateji","F":"ateji","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"атеофобия","f":"athéophobie","F":"athéophobie","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"атерома","f":"athérome","F":"athérome","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"наперевес","f":"prêt à tirer","F":"porté devant soi, prêt à tirer, en position de tir","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"томкод атлантический","f":"poulamon atlantique","F":"poulamon atlantique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"тресочка канадская","f":"poulamon atlantique","F":"poulamon atlantique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"пушонка","f":"chaux éteinte","F":"chaux, chaux éteinte","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"парусное судно","f":"voilier","F":"voilier","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"водяной кресс","f":"cresson de fontaine","F":"cresson de fontaine","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"сравнивание","f":"comparaison","F":"comparaison","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"военный корабль","f":"navire de guerre","F":"navire de guerre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"сослуживец","f":"collègue","F":"collègue","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"высшая школа","f":"école supérieure","F":"établissement d’enseignement supérieur, école supérieure","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"корреспонденция","f":"correspondance","F":"correspondance, courrier; correspondance (de presse)","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"военно-морские силы","f":"marine","F":"marine de guerre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"вспыхивать","f":"étinceler","F":"étinceler, jaillir; s’embraser, éclater, flamber; rougir, s’empourprer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"тяпка","f":"binette","F":"binette","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"мотыжить","f":"biner","F":"biner","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"разрыхлять","f":"ameublir","F":"ameublir; alléger, biner","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"показатель степени","f":"exposant","F":"exposant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"родимое пятно","f":"tache de naissance","F":"tache de naissance, grain de beauté","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"наплыв","f":"afflux","F":"afflux, flot, ruée; excroissance, loupe; fondu enchaîné, flou de mouvement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"чайный пакетик","f":"sachet de thé","F":"sachet de thé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"свёртывать","f":"enrouler","F":"déplacer, enlever; rouler, enrouler; restreindre, réduire, diminuer; clore, terminer; coaguler","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"скатывать","f":"enrouler","F":"enrouler; copier, pomper; faire descendre en roulant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"завёртывать","f":"envelopper","F":"envelopper, enrouler; visser à fond, serrer; retrousser, relever","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"раскатывать","f":"rouler","F":"rouler, étaler au rouleau; rendre glissant; défaire, démonter; rouler, se promener","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"ролик","f":"rouleau","F":"rouleau, galet; boule; poulie, moufle; réa; roulette; roulette pivotante; rollers; clip vidéo","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"свёрток","f":"paquet","F":"paquet, ballot, colis; rouleau; caillot","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"рулон","f":"rouleau","F":"rouleau; bobine; pièce de tissu; bande","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"ведомость","f":"relevé","F":"liste, registre, rôle, relevé; gazette, bulletin","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"реестр","f":"registre","F":"registre; rôle","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"раскат","f":"roulement","F":"roulement, grondement, fracas; rugissement; grognement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"барабанный бой","f":"roulement de tambour","F":"roulement de tambour, battement, rataplan; signal de tambour servant à transmettre l’ordre d’un officier à toute une unité","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"кафетерий","f":"cafétéria","F":"café; cafétéria","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"совковая лопата","f":"pelle","F":"pelle","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"урчание","f":"grondement","F":"grondement; grognement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"рычать","f":"grogner","F":"grogner, gronder, montrer les dents","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"урчать","f":"gronder","F":"gronder, gargouiller","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"объединять","f":"unir","F":"unir, combiner, joindre, fusionner, consolider","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"конструктивно","f":"constructivement","F":"structurellement, sur le plan de la construction; de manière constructive","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"сплетничать","f":"potiner","F":"potiner, cancaner; médire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"полчище","f":"horde","F":"horde","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"дата рождения","f":"date de naissance","F":"date de naissance","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"бива","f":"biwa","F":"biwa","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"фен","f":"sèche-cheveux","F":"sèche-cheveux; amphétamine","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"собезьянничать","f":"singer","F":"singer; faire le singe","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"проассистировать","f":"assister","F":"assister","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"отшлифовать","f":"polir","F":"meuler, polir, limer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"дотрагиваться","f":"toucher","F":"toucher","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"разделительный падеж","f":"partitif","F":"partitif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"гринда","f":"globicéphale","F":"globicéphale","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"директива","f":"directive","F":"directive","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"абстрактная алгебра","f":"algèbre abstraite","F":"algèbre abstraite","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"эстивация","f":"estivation","F":"estivation","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"данакильский","f":"afar","F":"afar","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"боестолкновение","f":"accrochage","F":"accrochage, affrontement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"альпийский","f":"alpin","F":"alpin","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"червеобразный отросток","f":"appendice","F":"appendice","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"треска ледовая","f":"morue arctique","F":"morue arctique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"полярная лисица","f":"renard polaire","F":"renard polaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"арифметическая прогрессия","f":"suite arithmétique","F":"suite arithmétique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"число операндов","f":"arité","F":"arité","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"число аргументов","f":"arité","F":"arité","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"оружейная палата","f":"armurerie","F":"armurerie","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"круглые сутки","f":"jour et nuit","F":"24 heures sur 24, toute la journée","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"ордер на арест","f":"mandat d’arrêt","F":"mandat d’arrêt","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"картинная галерея","f":"galerie d’art","F":"galerie d’art","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"линия сборки","f":"chaîne de montage","F":"chaîne de montage","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"голевой пас","f":"passe décisive","F":"passe décisive","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"принятие на себя","f":"prise en charge","F":"prise en charge","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"асура","f":"asura","F":"asura","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"всё ещё","f":"encore","F":"encore, toujours, jusqu’à présent","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"к настоящему моменту","f":"à ce jour","F":"à ce jour, jusqu’ici","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"на данный момент","f":"actuellement","F":"actuellement, en ce moment, pour l’instant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"пока что","f":"pour le moment","F":"pour le moment, en attendant, jusqu’ici","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"психиатрическая больница","f":"asile","F":"hôpital psychiatrique, asile","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"таял","f":"Atayal","F":"Atayal","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"эпидермофития стопы","f":"pied d’athlète","F":"pied d’athlète","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"грибок стопы","f":"pied d’athlète","F":"pied d’athlète","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"хотя бы","f":"même si","F":"bien que, même si; si seulement; au moins","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"в ссоре","f":"brouillé","F":"brouillé, en désaccord; opposé; en litige","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"несогласный","f":"en désaccord","F":"discordant, en désaccord, brouillé; opposé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"как кошка с собакой","f":"comme chien et chat","F":"comme chien et chat","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"атомная энергия","f":"énergie atomique","F":"énergie atomique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"самое большее","f":"tout au plus","F":"tout au plus, au maximum","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"атомная масса","f":"masse atomique","F":"masse atomique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"атомоксетин","f":"atomoxétine","F":"atomoxétine","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"искупление","f":"expiation","F":"expiation, rachat, rédemption","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"расплата","f":"règlement","F":"paiement, paye; règlement de comptes; rétribution; châtiment; satisfaction; expiation","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"тут же","f":"aussitôt","F":"sous la main, à portée, aussitôt, immédiatement, instantanément, à l’instant même, en un rien de temps, sur-le-champ","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"атрий","f":"atrium","F":"atrium","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"прикрепление","f":"fixation","F":"fixation; insertion","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"внимательность","f":"attention","F":"prévenance, attention","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"во всё горло","f":"à pleins poumons","F":"à pleins poumons","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"аттракцион","f":"attraction","F":"attraction (de fête foraine)","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"притягательный","f":"attirant","F":"attirant, engageant, magnétique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"определительный","f":"attributif","F":"attributif; épithète","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"атрибутивный","f":"attributif","F":"attributif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"атрибутив","f":"attribut","F":"attribut","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"апокопа","f":"apocope","F":"apocope","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"сгусток","f":"caillot","F":"caillot","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"рассуждение","f":"raisonnement","F":"raisonnement; jugement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"в случае","f":"en cas","F":"en cas de","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"на случай","f":"au cas où","F":"au cas où","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"в эти дни","f":"ces jours-ci","F":"ces jours-ci","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"онлайн","f":"en ligne","F":"en ligne","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"очистка","f":"nettoyage","F":"nettoyage, purification, dégagement, raffinage; épluchage; ratissage; déblaiement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"боливарианский","f":"bolivarien","F":"bolivarien","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"расторжение брака","f":"divorce","F":"divorce","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"аннотирование","f":"annotation","F":"annotation","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"белый клевер","f":"trèfle blanc","F":"trèfle blanc","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"бельчонок","f":"petit écureuil","F":"petit écureuil, jeune écureuil","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"оплодотворение","f":"fécondation","F":"insémination, fécondation","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"предпринимать","f":"entreprendre","F":"entreprendre, s’efforcer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"фигурный","f":"façonné","F":"façonné, de forme particulière","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"окрестности","f":"environs","F":"environs","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"втихаря","f":"en douce","F":"en douce","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"нелегально","f":"illégalement","F":"illégalement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"днём и ночью","f":"jour et nuit","F":"jour et nuit","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"наихудший","f":"pire","F":"pire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"отворачивать","f":"détourner","F":"détourner, tourner; rabattre, replier; dévisser, desserrer; tourner","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"полугодие","f":"semestre","F":"semestre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"нехорошо","f":"mal","F":"mal; souffrant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"удивлённо","f":"avec étonnement","F":"avec étonnement, d’un air surpris","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"нехороший","f":"mauvais","F":"mauvais","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"фантастика","f":"fantastique","F":"imaginaire, caractère fabuleux; fantastique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"неразговорчивый","f":"taciturne","F":"taciturne","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"дошлый","f":"rusé","F":"rusé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"слизистый","f":"muqueux","F":"muqueux; visqueux, gluant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"фактически","f":"en fait","F":"en fait","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"правописание","f":"orthographe","F":"orthographe","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"размышление","f":"réflexion","F":"réflexion, pensée, méditation","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"солидный","f":"solide","F":"solide; fiable, respectable; considérable; d’âge mûr; massif, corpulent","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"специализация","f":"spécialisation","F":"spécialisation","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"предписание","f":"injonction","F":"règlement, injonction; prescription","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"судебное постановление","f":"injonction","F":"injonction judiciaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"спеллинг","f":"orthographe","F":"orthographe","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"аудирование","f":"écoute","F":"écoute, compréhension orale, audition","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"предсердие","f":"oreillette","F":"auricule, oreillette","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"киевский","f":"de Kiev","F":"de Kyiv, de Kiev; kyïvien, kiévien","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"сталинский","f":"stalinien","F":"de Staline; de l’ère stalinienne, stalinien; de Stalino, de Stalinsk","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"интеллигентный","f":"cultivé","F":"cultivé, civilisé, raffiné, instruit","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"неплохой","f":"pas mal","F":"bon, pas mal","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"взаймы","f":"en prêt","F":"en prêt, à crédit","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"с богом","f":"Dieu vous garde !","F":"que Dieu soit avec vous !, Dieu vous garde !, bon vent !; que Dieu vous aide !, bonne chance !, allons-y !","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"человекообразная обезьяна","f":"grand singe","F":"grand singe","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"антилопа-гну","f":"gnou","F":"gnou","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"интимность","f":"intimité","F":"intimité","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"ложный друг","f":"faux ami","F":"faux ami","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"с помощью","f":"via","F":"via, à force de; à l’aide de","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"верховный суд","f":"cour suprême","F":"cour suprême","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"лэптоп","f":"ordinateur portable","F":"ordinateur portable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"контрольный список","f":"liste de contrôle","F":"liste de contrôle","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"контрольный перечень","f":"liste de contrôle","F":"liste de contrôle","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"контрольная работа","f":"contrôle","F":"contrôle, interrogation écrite","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"мать-одиночка","f":"mère célibataire","F":"mère célibataire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"милорд","f":"milord","F":"milord","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"миледи","f":"milady","F":"milady","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"безболезненно","f":"sans douleur","F":"sans douleur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"гуманоид","f":"humanoïde","F":"humanoïde","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"русская палка","f":"barre russe","F":"(au sens propre) bâton russe; barre russe","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"искупать","f":"baigner","F":"baigner, donner un bain","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"компенсировать","f":"compenser","F":"compenser; expier; rembourser, récupérer; indemniser, dédommager; équilibrer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"прикрепить","f":"fixer","F":"fixer, attacher; inscrire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"попытаться","f":"essayer","F":"tenter, essayer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"ослаблять","f":"affaiblir","F":"affaiblir; relâcher, détendre, desserrer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"задерживать","f":"retenir","F":"retenir, arrêter; retarder, freiner; arrêter, détenir; ralentir, retarder, entraver","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"тёмнофиолетовый","f":"violet foncé","F":"aubergine, violet foncé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"баклажановый","f":"aubergine","F":"d’aubergine; aubergine (couleur)","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"красно-коричневый","f":"brun-roux","F":"brun-roux, auburn; communo-fasciste, communo-nationaliste","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"тёмно-рыжий","f":"roux foncé","F":"auburn, roux foncé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"предсказывать","f":"prédire","F":"prédire, pronostiquer, prévoir, prophétiser","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"дополнять","f":"compléter","F":"compléter, ajouter, amplifier, fournir, agrandir, étendre, achever, remplir","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"аура","f":"aura","F":"aura","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"австрал","f":"Australien","F":"Australien (familier)","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"оззи","f":"Australien","F":"Australien (familier)","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"ози","f":"Australien","F":"Australien (familier)","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"метафорически","f":"au figuré","F":"au figuré, métaphoriquement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"образно","f":"au figuré","F":"au figuré","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"фигурально","f":"au figuré","F":"au figuré","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"рабочая станция","f":"poste de travail","F":"poste de travail","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"рисование","f":"dessin","F":"dessin","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"наёмный","f":"salarié","F":"salarié, loué","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"задом наперёд","f":"à l’envers","F":"à l’envers; en arrière","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"гибернация","f":"hibernation","F":"hibernation","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"пэр","f":"pair","F":"pair","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"незрячий","f":"aveugle","F":"aveugle, privé de la vue","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"сенешаль","f":"sénéchal","F":"sénéchal","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"алгонкин","f":"Algonquin","F":"Algonquin","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"функционер","f":"apparatchik","F":"apparatchik","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"чинуша","f":"bureaucrate","F":"apparatchik, bureaucrate, fonctionnaire; gratte-papier","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"уполномочить","f":"mandater","F":"autoriser, mandater","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"автомагический","f":"automagique","F":"automagique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"птичник","f":"volière","F":"volière; aviculteur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"виллан","f":"vilain","F":"vilain","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"наискосок","f":"en diagonale","F":"en diagonale, de biais","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}
+{"word":"наискось","f":"en diagonale","F":"en diagonale, de biais","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-017","date":"2026-12-14"}

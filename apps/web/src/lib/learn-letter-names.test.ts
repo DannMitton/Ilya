@@ -24,7 +24,7 @@ import { processText } from '$lib/pipeline';
 const DATA_DIR = join(__dirname, '../../static/data');
 beforeAll(() => {
 	const dictionary: Record<string, any> = {};
-	for (const file of ['dictionary.4c7bb7d8-a.json', 'dictionary.4c7bb7d8-b.json']) {
+	for (const file of ['dictionary.a41d1487-a.json', 'dictionary.a41d1487-b.json']) {
 		for (const line of readFileSync(join(DATA_DIR, file), 'utf8').split(/\r?\n/)) {
 			if (!line.trim()) continue;
 			try {

@@ -19,10 +19,15 @@ const pMain = hash('prompt-ru-fr.md'), pRetry = hash('retry-note.md');
 // Accepted after review: validator false positives (French "are"; game titles kept as names).
 const ACCEPT = new Set(['сотка', 'ваха', 'хойка', 'хойщик']);
 const input = readN(path.join(W, 'translate-b2.ndjson'));
+for (const f of fs.readdirSync(path.join(W, 'run2')).filter((f) => f.startsWith('batch-')).sort()) input.push(...readN(path.join(W, 'run2', f)));
 const got = new Map();
 for (const f of fs.readdirSync(path.join(W, 'run')).filter((f) => f.startsWith('out-')).sort()) {
   const batch = f.slice(4, 7);
   for (const o of readN(path.join(W, 'run', f))) got.set(o.id, { ...o, batch, prompt: pMain });
+}
+for (const f of fs.readdirSync(path.join(W, 'run2')).filter((f) => f.startsWith('out-')).sort()) {
+  const batch = `L${f.slice(4, 7)}`;
+  for (const o of readN(path.join(W, 'run2', f))) got.set(o.id, { ...o, batch, prompt: pMain });
 }
 for (const o of readN(path.join(W, 'retry/out-r1.ndjson'))) got.set(o.id, { ...o, batch: 'r1', prompt: `${pMain}+${pRetry}` });
 const out = [], bad = [];

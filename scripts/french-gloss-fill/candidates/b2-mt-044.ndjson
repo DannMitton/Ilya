@@ -1,0 +1,237 @@
+{"word":"всесторонний","f":"exhaustif","F":"exhaustif, approfondi, global, détaillé, complet, holistique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"десятилетний","f":"de dix ans","F":"de dix ans; décennal; âgé de dix ans","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"малолетний","f":"mineur","F":"juvénile, mineur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"полковой","f":"de régiment","F":"de régiment; régimentaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"паровой","f":"à vapeur","F":"à vapeur; en jachère","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"штабной","f":"d’état-major","F":"d’état-major","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"заказной","f":"sur commande","F":"fait sur commande; fait sur mesure; recommandé; protégé, réservé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"выпускной","f":"d’échappement","F":"d’échappement; de fin d’études","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"договорной","f":"contractuel","F":"de traité, de contrat; contractuel","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"навязчивый","f":"importun","F":"importun, agaçant; obsessionnel; obsédant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"фазовый","f":"de phase","F":"de phase, phasique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"полиэтиленовый","f":"en polyéthylène","F":"en polyéthylène, de polyéthylène","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"матовый","f":"mat","F":"mat, terne, sans éclat; opaque, dépoli","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"непримиримый","f":"irréconciliable","F":"irréconciliable, implacable; incompatible, inconciliable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"инициативный","f":"entreprenant","F":"d’initiative, qui prend l’initiative, plein d’initiative","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"неэффективный","f":"inefficace","F":"peu performant; inefficace","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"архивный","f":"d’archives","F":"d’archives, archivistique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"нуклеотидный","f":"nucléotidique","F":"nucléotidique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"арендный","f":"locatif","F":"de location, de bail; locatif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"рекордный","f":"record","F":"record, sans précédent","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"изрядный","f":"considérable","F":"considérable, appréciable, joli; bon","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"оружейный","f":"d’armes","F":"d’armes; d’armes à feu","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"привилегированный","f":"privilégié","F":"privilégié","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"взаимосвязанный","f":"interdépendant","F":"interconnecté, interdépendant, relatif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"техногенный","f":"technogène","F":"technogène; d’origine humaine, anthropique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"немногочисленный","f":"peu nombreux","F":"peu nombreux, rare","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"пожизненный","f":"à vie","F":"à vie, viager, de toute une vie","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"незамеченный","f":"inaperçu","F":"inaperçu, invisible","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"диковинный","f":"étrange","F":"bizarre, étrange, singulier, insolite, peu commun","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"квалификационный","f":"de qualification","F":"de qualification, qualificatif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"координационный","f":"de coordination","F":"de coordination, coordinateur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"сенсационный","f":"sensationnel","F":"sensationnel","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"реакционный","f":"réactionnaire","F":"réactionnaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"дистанционный","f":"télécommandé","F":"télécommandé; à distance","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"трёхмерный","f":"tridimensionnel","F":"tridimensionnel, en trois dimensions","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"квартирный","f":"d’appartement","F":"d’appartement, de logement; de cantonnement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"офисный","f":"de bureau","F":"de bureau","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"двухкомнатный","f":"de deux pièces","F":"de deux pièces, deux-pièces","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"сюжетный","f":"narratif","F":"narratif; de scène; d’intrigue; à intrigue forte","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"курортный","f":"de villégiature","F":"de station balnéaire, de villégiature","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"тарифный","f":"tarifaire","F":"tarifaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"тренировочный","f":"d’entraînement","F":"d’entraînement, d’exercice","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"полномочный","f":"plénipotentiaire","F":"plénipotentiaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"номинальный","f":"nominal","F":"nominal; nominal, titulaire, de pure forme; assigné","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"общенациональный","f":"national","F":"national, à l’échelle nationale","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"знаменательный","f":"mémorable","F":"significatif, remarquable, notable, lourd de sens, mémorable; catégorématique, significatif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"оборонительный","f":"défensif","F":"défensif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"накопительный","f":"cumulatif","F":"cumulatif, d’accumulation","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"антимонопольный","f":"antitrust","F":"antitrust, antimonopole","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"оренбургский","f":"d’Orenbourg","F":"d’Orenbourg","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"филологический","f":"philologique","F":"philologique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"геофизический","f":"géophysique","F":"géophysique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"кратковременный","f":"bref","F":"bref, de courte durée, momentané, transitoire, éphémère","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"излюбленный","f":"favori","F":"favori, préféré","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"трофейный","f":"pris à l’ennemi","F":"de trophée, pris à l’ennemi","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"многоэтажный","f":"à plusieurs étages","F":"à plusieurs étages","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"невыгодный","f":"non rentable","F":"non rentable, peu lucratif, mal rémunéré, qui ne rapporte pas; désavantageux, défavorable; peu attrayant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"неладный","f":"qui cloche","F":"qui ne va pas, qui cloche, mauvais","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"кооперативный","f":"coopératif","F":"coopératif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"клубный","f":"de club","F":"de club","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"конкурентоспособный","f":"compétitif","F":"compétitif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"объяснимый","f":"explicable","F":"explicable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"поправимый","f":"réparable","F":"réparable, remédiable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"невесёлый","f":"sans joie","F":"morne, sans joie, sans gaieté","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"корявый","f":"noueux","F":"noueux; maladroit; grêlé; tordu","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"культовый","f":"religieux","F":"religieux, cultuel; culte","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"бензиновый","f":"à essence","F":"à essence, d’essence","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"спутниковый","f":"satellite","F":"satellite, par satellite","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"нефтегазовый","f":"pétrolier et gazier","F":"pétrolier et gazier, des hydrocarbures","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"милостивый","f":"miséricordieux","F":"miséricordieux, clément, bienveillant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"затяжной","f":"prolongé","F":"prolongé, interminable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"выездной","f":"de sortie","F":"de sortie; d’équitation; autorisé à voyager à l’étranger; itinérant; à l’extérieur; d’excursion","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"отставной","f":"retraité","F":"retraité, en retraite","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"питьевой","f":"potable","F":"de boisson, à boire; potable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"бродячий","f":"errant","F":"vagabond, itinérant, nomade; errant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"тёмно-синий","f":"bleu foncé","F":"bleu foncé, bleu marine","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"ставропольский","f":"de Stavropol","F":"de Stavropol","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"кандидатский","f":"de candidat","F":"de candidat","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"прокурорский","f":"du procureur","F":"du procureur, du ministère public","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"рыцарский","f":"chevaleresque","F":"de chevalier, des chevaliers; chevaleresque","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"кубанский","f":"du Kouban","F":"du Kouban","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"западноевропейский","f":"ouest-européen","F":"d’Europe occidentale, ouest-européen","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"судейский","f":"judiciaire","F":"judiciaire; d’arbitre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"иудейский","f":"juif","F":"juif, judaïque","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"мифический","f":"mythique","F":"mythique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"реалистический","f":"réaliste","F":"réaliste","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"военно-политический","f":"politico-militaire","F":"politico-militaire, de politique militaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"общественно-политический","f":"sociopolitique","F":"sociopolitique, de politique publique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"канонический","f":"canonique","F":"canonique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"воздушно-космический","f":"aérospatial","F":"aérospatial","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"керамический","f":"en céramique","F":"céramique, en céramique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"омский","f":"d’Omsk","F":"d’Omsk","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"кошмарный","f":"cauchemardesque","F":"cauchemardesque; épouvantable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"стихотворный","f":"en vers","F":"en vers; écrit en vers; poétique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"аппаратный","f":"matériel","F":"d’appareil, matériel; de l’appareil administratif, du personnel; à commande matérielle","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"пулемётный","f":"de mitrailleuse","F":"de mitrailleuse","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"визитный","f":"de visite","F":"de visite","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"паспортный","f":"de passeport","F":"de passeport","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"общеизвестный","f":"notoire","F":"connu de tous, notoire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"извечный","f":"éternel","F":"éternel, perpétuel","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"справочный","f":"de renseignements","F":"de renseignements; de référence; étalon","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"посадочный","f":"de plantation","F":"de plantation; d’embarquement; d’atterrissage, de débarquement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"выборочный","f":"sélectif","F":"sélectif, par sondage","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"карточный","f":"de cartes","F":"de cartes","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"мемориальный","f":"commémoratif","F":"commémoratif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"институциональный","f":"institutionnel","F":"institutionnel","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"неподдельный","f":"authentique","F":"véritable, réel, authentique; sincère, non feint","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"общеобразовательный","f":"général","F":"d’enseignement général, non spécialisé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"мыслительный","f":"de la pensée","F":"de la pensée, intellectuel","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"постельный","f":"de lit","F":"de lit; de chambre à coucher","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"извилистый","f":"sinueux","F":"sinueux, tortueux, en lacets; complexe, alambiqué","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"нетронутый","f":"intact","F":"intact; frais, immaculé, virginal","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"несостоявшийся","f":"annulé","F":"abandonné, annulé; avorté, raté; inaccompli","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"умолить","f":"fléchir","F":"fléchir, fléchir par des prières","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"подделать","f":"contrefaire","F":"contrefaire, falsifier, truquer, forger, fabriquer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"подделывать","f":"contrefaire","F":"contrefaire, falsifier, truquer, forger, fabriquer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"хрущёвский","f":"de Khrouchtchev","F":"de Khrouchtchev","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"тамбовский","f":"de Tambov","F":"de Tambov","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"петроградский","f":"de Pétrograd","F":"de Pétrograd","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"веский","f":"de poids","F":"pesant, lourd; substantiel, important, sérieux; convaincant, persuasif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"прозаический","f":"en prose","F":"en prose; prosaïque, terre à terre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"военно-технический","f":"militaro-technique","F":"de technologie militaire, militaro-technique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"кинематографический","f":"cinématographique","F":"de cinéma, de film; cinématographique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"сурожский","f":"de Souroge","F":"de Souroge","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"томский","f":"de Tomsk","F":"de Tomsk; de la Tom","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"брянский","f":"de Briansk","F":"de Briansk","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"министерский","f":"ministériel","F":"ministériel","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"двадцатилетний","f":"de vingt ans","F":"de vingt ans; âgé de vingt ans","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"патриарший","f":"du patriarche","F":"du patriarche","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"болевой","f":"de douleur","F":"de douleur; douloureux","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"рулевой","f":"de direction","F":"de direction, de gouvernail","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"ходовой","f":"de marche","F":"de marche, de roulement; vendable, demandé, qui se vend bien, très recherché; courant, d’usage courant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"кормовой","f":"de poupe","F":"de poupe, arrière","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"призывной","f":"de conscription","F":"de recrutement, de conscription","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"тормозной","f":"de freinage","F":"de frein, de freinage","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"рублёвый","f":"en roubles","F":"en roubles; d’un rouble","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"белковый","f":"protéique","F":"de blanc d’œuf, d’albumen; albumineux; protéique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"махровый","f":"en tissu éponge","F":"en tissu éponge; double; invétéré, fieffé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"гипсовый","f":"en plâtre","F":"de gypse; gypseux; en plâtre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"продуктовый","f":"alimentaire","F":"alimentaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"костлявый","f":"osseux","F":"osseux, décharné; plein d’arêtes","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"позапрошлый","f":"avant-dernier","F":"avant-dernier","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"недосягаемый","f":"inaccessible","F":"inaccessible, inatteignable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"вообразимый","f":"imaginable","F":"imaginable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"невообразимый","f":"inimaginable","F":"inimaginable, inconcevable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"различимый","f":"perceptible","F":"perceptible, discernable, distinguable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"разрешимый","f":"soluble","F":"soluble, résoluble","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"неразрешимый","f":"insoluble","F":"insoluble, insolvable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"вязаный","f":"tricoté","F":"tricoté, au crochet","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"детективный","f":"policier","F":"policier, de détective","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"расходный","f":"de dépenses","F":"de dépenses; consommable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"нагрудный","f":"de poitrine","F":"de poitrine; pectoral","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"тёмно-зелёный","f":"vert foncé","F":"vert foncé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"плетёный","f":"en osier","F":"en osier; clayonné","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"многообразный","f":"varié","F":"divers, varié, multiforme","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"несерьёзный","f":"pas sérieux","F":"peu sérieux, pas sérieux, écervelé, frivole; sans fondement; sans importance, insignifiant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"нелинейный","f":"non linéaire","F":"non linéaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"полутёмный","f":"à demi obscur","F":"à demi obscur, sombre, mal éclairé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"ресторанный","f":"de restaurant","F":"de restaurant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"долговременный","f":"durable","F":"à long terme, de longue durée, durable; permanent","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"нетрадиционный","f":"non conventionnel","F":"non traditionnel, non conventionnel","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"неимоверный","f":"incroyable","F":"incroyable; énorme","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"внебюджетный","f":"extrabudgétaire","F":"hors budget, extrabudgétaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"учётный","f":"d’enregistrement","F":"d’enregistrement, de comptabilisation; d’escompte","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"конфликтный","f":"conflictuel","F":"de conflit; conflictuel, querelleur, chicaneur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"редкостный","f":"rare","F":"rare, unique, peu commun","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"маловероятный","f":"improbable","F":"peu probable, improbable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"неоднозначный","f":"ambigu","F":"ambigu, multivoque; ambigu; varié, divers, contrasté","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"взрачный","f":"beau","F":"beau","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"невзрачный","f":"quelconque","F":"simple, ordinaire, quelconque, sans prétention, modeste, banal, moyen","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"трагичный","f":"tragique","F":"tragique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"высокотехнологичный","f":"de haute technologie","F":"de haute technologie","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"очный","f":"en présentiel","F":"en face à face, en personne; en présentiel","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"вокзальный","f":"de gare","F":"de gare","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"пропорциональный","f":"proportionnel","F":"proportionnel, proportionné; bien proportionné","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"монументальный","f":"monumental","F":"monumental","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"необязательный","f":"facultatif","F":"non obligatoire, facultatif; peu serviable, peu fiable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"карательный","f":"punitif","F":"punitif, répressif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"проницательный","f":"perspicace","F":"perspicace, pénétrant, fin, sagace","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"самодеятельный","f":"amateur","F":"amateur; actif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"текстильный","f":"textile","F":"textile","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"голубоватый","f":"bleuâtre","F":"bleuâtre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"бревенчатый","f":"en rondins","F":"en rondins, en bois","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"морщинистый","f":"ridé","F":"ridé, plissé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"отрисовка","f":"rendu","F":"rendu, enveloppement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"радиотехнический","f":"radiotechnique","F":"radiotechnique, de radioélectricité","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"лимфатический","f":"lymphatique","F":"lymphatique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"социально-политический","f":"sociopolitique","F":"sociopolitique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"стилистический","f":"stylistique","F":"stylistique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"дубненский","f":"de Doubna","F":"de Doubna","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"мариинский","f":"de Marie","F":"de Marie; Mariinski","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"фермерский","f":"de fermier","F":"de fermier, de fermiers","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"партнёрский","f":"de partenaire","F":"de partenaire, affilié, de partenariat","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"интеллигентский","f":"d’intellectuel","F":"intellectuel, de l’intelligentsia; intellectualiste","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"туристский","f":"touristique","F":"de touristes, de voyageur; touristique, de voyage","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"зрительский","f":"du public","F":"du public, de spectateur, de spectateurs","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"норильский","f":"de Norilsk","F":"de Norilsk","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"бараний","f":"de mouton","F":"de mouton, de bélier; en peau de mouton; de viande de mouton","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"тридцатилетний","f":"de trente ans","F":"de trente ans; âgé de trente ans","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"плавучий","f":"flottant","F":"flottant; qui flotte, à flot","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"нормативно-правовой","f":"réglementaire","F":"réglementaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"пусковой","f":"de démarrage","F":"de démarrage, de lancement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"спусковой","f":"de détente","F":"de détente, de déclenchement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"оперативно-разыскной","f":"d’enquête","F":"d’enquête opérationnelle","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"сварной","f":"soudé","F":"soudé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"полупустой","f":"à moitié vide","F":"à moitié vide","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"плюшевый","f":"en peluche","F":"en peluche","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"внешнеторговый","f":"d’import-export","F":"du commerce extérieur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"грунтовый","f":"de terre","F":"de sol, de terre, du terrain","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"низкорослый","f":"de petite taille","F":"de petite taille, courtaud, nain","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"необитаемый","f":"inhabité","F":"inhabité, désert","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"одержимый","f":"possédé","F":"possédé, obsédé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"оспоримый","f":"contestable","F":"contestable, réfutable, discutable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"неоспоримый","f":"indéniable","F":"indéniable, incontestable, indiscutable, irréfutable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"искомый","f":"recherché","F":"voulu, cherché, recherché","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"невесомый","f":"impondérable","F":"impondérable, sans poids; négligeable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"ломаный","f":"cassé","F":"cassé, brisé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"непригодный","f":"inapte","F":"inapte, impropre, inéligible, inutilisable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"литейный","f":"de fonderie","F":"de fonte, de fonderie","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"дипломный","f":"de diplôme","F":"de diplôme, de fin d’études","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"высококвалифицированный","f":"hautement qualifié","F":"hautement qualifié","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"природоохранный","f":"de conservation","F":"de conservation, de protection de la nature","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"неестественный","f":"contre nature","F":"non naturel, contre nature; affecté; inhabituel, peu commun","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"преимущественный","f":"principal","F":"principal; préférentiel","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"несущественный","f":"non essentiel","F":"non essentiel, accessoire, sans importance","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"подведомственный","f":"subordonné","F":"relevant de, subordonné à, dépendant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"межведомственный","f":"interministériel","F":"interservices, interministériel","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"обменный","f":"d’échange","F":"d’échange","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"вахтенный","f":"de quart","F":"de quart","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"лицензионный","f":"de licence","F":"de licence; sous licence","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"телекоммуникационный","f":"de télécommunication","F":"de télécommunications","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"неординарный","f":"hors du commun","F":"extraordinaire, insolite, hors du commun","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"мизерный","f":"dérisoire","F":"dérisoire, maigre; misérable, piteux","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"переговорный","f":"de négociation","F":"de négociation, de négociations","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"ажурный","f":"ajouré","F":"ajouré; délicat, finement ouvragé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"скульптурный","f":"sculptural","F":"sculptural; sculpté; statuesque","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"трёхкомнатный","f":"de trois pièces","F":"de trois pièces, trois-pièces","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
