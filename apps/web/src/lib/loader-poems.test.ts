@@ -105,9 +105,10 @@ describe('the poem library through loadDictionary', () => {
 
 	it('does not fetch the poem file before the app is interactive: the dictionary state is final first', async () => {
 		serve();
-		const { state } = await start();
+		const { loader, state } = await start();
 		expect(state.error).toBeNull();
 		expect(fetched.some((p) => p.endsWith(POEM_FILE))).toBe(false);
+		await loader.poemLibrary; // let this test's own fetch land here, not in the next test's list
 	});
 
 	it('resolves the library after the tier loads, and keeps it under poems-<poemHash>', async () => {
