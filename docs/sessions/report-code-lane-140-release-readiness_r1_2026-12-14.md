@@ -70,9 +70,9 @@ For each:
 7. **Print.** MELODY, INSIGHTS, and the vowel sheet, in English and French.
 8. **The licence file.** GUIDE, Licences, "third-party licences" opens.
 
-## Wording for Dann (EN and FR), built as a DRAFT on the branch
+## Wording, RATIFIED by Dann (EN and FR)
 
-To be put to Dann one at a time before the ship. Pinned in `guide-licences.test.ts`.
+Item 1 ruled yes 2026-12-14 02:11 UTC. Items 2 to 4 ruled yes 02:21 UTC, with one change to the last French sentence: masculine « composants », so « Le texte de la licence de chacun de ces composants est réuni dans un seul fichier : licences des composants tiers. » Pinned in `guide-licences.test.ts`. Note for a later sitting: the ratified opening of the same section says « Chaque composante distribuée avec *Ilya* » (feminine), so the section now uses both forms.
 
 1. Fonts: "Lato, © 2010–2014 tyPoland Łukasz Dziedzic" becomes "IPA Vowel Sans, a renamed subset of Lato, © 2011–2015 tyPoland Łukasz Dziedzic" / « IPA Vowel Sans, un sous-ensemble renommé de Lato, © 2011–2015 tyPoland Łukasz Dziedzic ». The years are the font's own (its name table); the old text file said 2010–2014.
 2. Software, after denigma: "A PDF score is opened by Mozilla’s pdf.js (Apache License 2.0), and a MuseScore file by webmscore, the LibreScore project’s build of MuseScore (GNU General Public License, version 3)." / « Une partition PDF est ouverte par pdf.js de Mozilla (licence Apache 2.0), et un fichier MuseScore par webmscore, la compilation de MuseScore du projet LibreScore (licence publique générale GNU, version 3). »
@@ -81,4 +81,14 @@ To be put to Dann one at a time before the ship. Pinned in `guide-licences.test.
 
 ## Commits
 
-`35560927` C5 tools; `209d006c` IPA Vowel Sans; `76f03e3c` licence file; `8d7a1a02` NOTICES.md; `6274df05` GUIDE draft; then this report and the gate run.
+`35560927` C5 tools; `209d006c` IPA Vowel Sans; `76f03e3c` licence file; `8d7a1a02` NOTICES.md; `6274df05` GUIDE draft; `ac9c164c` the ruled wording.
+
+## Gates on the lane (Node 24, Linux)
+
+- Unit: web 7529 passed, 5 skipped (base 7524 + 5 new: 2 licence-file tests, 3 Software-paragraph pins); score-parser 1004 + 5, phonology 462, dictionary 240, blurb 178, integration 159, all as base.
+- svelte-check: 0 errors, 3 warnings, as base. Ratchets OK. `vite build` OK.
+- Playwright `--project=chromium`: 379 passed, 4 failed, 2 skipped (1.2 h). The four failures are the four that fail on base (lane 136's record): insights-key-lines:780, insights-page:224, repertoire-recedes:13, welcome-sheet:400.
+
+## For the desk
+
+Merge `cloud-lane-140` into `Shane`; it is cut from `f0301215` and touches no file the Find lane (138) is known to change except `GuideContent.svelte`, where the edits are in the Licences section only. Gate 4 on the Mac should read base + 5. The lockfile changed (development tools only): run `pnpm install` before the gates. Then paste section 1 of the readiness items (C5 to C8) into the road plan as DONE with this report's path, and the QUEUE rows as closed.
