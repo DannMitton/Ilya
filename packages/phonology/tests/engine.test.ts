@@ -258,12 +258,9 @@ describe('GraysonEngine extraction', () => {
 
   describe('special clusters', () => {
 
-    it('finds word-specific cluster in сердце', () => {
-      const clusters = GraysonEngine.findSpecialClusters('сердце');
-      expect(clusters.length).toBeGreaterThan(0);
-      const rdts = clusters.find(c => c.cluster === 'рдц');
-      expect(rdts).toBeDefined();
-      expect(rdts!.ipa).toBe('rts');
+    it('leaves сердце to the deletion rule, not a word-specific cluster (lane 156, consonant-deletion.ts)', () => {
+      expect(GraysonEngine.findSpecialClusters('сердце').find(c => c.cluster === 'рдц')).toBeUndefined();
+      expect(GraysonEngine.transcribe('сердце', 0).ipa).toBe('ˈsʲɛrtsɨ');
     });
 
     it('finds reflexive suffix -ться', () => {

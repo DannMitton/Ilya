@@ -424,6 +424,10 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
  * Always returns BilingualBlurb (never bare string) for consumer consistency.
  */
 export function lookupBlurb(entry: TranscriptionLogEntry): BlurbResult {
+  // русский's second ⟨с⟩, not read (Grayson p. 233): the engine logs it as its own silent entry, with the сс note.
+  if (entry.features?.silent && entry.features?.geminateSimplified) {
+    return lookupClusterCharBlurb({ char: entry.char, ipa: entry.ipa, features: entry.features }, entry.features.clusterSource ?? 'сс');
+  }
   const composed = composeBlurb(entry);
   if (composed) return composed;
 

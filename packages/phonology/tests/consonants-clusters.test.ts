@@ -338,9 +338,10 @@ describe('Task 7b: Consonants and Clusters', () => {
     });
 
     it('drops \u0434 in prazdnik (\u0437\u0434\u043D -> zn)', () => {
-      // праздник -> ˈprɑznik
+      // праздник -> ˈprɑzʲɲik. CHANGED PIN (lane 156): was ˈprɑznik, from the old word list's fixed 'zn'. Read as if spelled празник,
+      // the н is soft before и and the з softens before it, as Grayson prints поздний /ˈpo zʲɲij/ (p. 243).
       const result = transcribeWord('\u043F\u0440\u0430\u0437\u0434\u043D\u0438\u043A');
-      expect(result.ipa).toBe('\u02C8pr\u0251znik');
+      expect(result.ipa).toBe('\u02C8pr\u0251z\u02B2\u0272ik');
     });
 
     it('drops \u0442 in izvestnyj (\u0441\u0442\u043D -> sn)', () => {
@@ -564,9 +565,9 @@ describe('Task 7b: Consonants and Clusters', () => {
   describe('cluster resolution: geminate simplification', () => {
 
     it('simplifies \u0441\u0441 to s in russkij', () => {
-      // русский -> ˈruskʲij
+      // русский -> ˈrusʲkʲij. CHANGED PIN (lane 156): was ˈruskʲij. Grayson p. 233 (and p. 288): /ˈru sʲkʲij/, one soft /s/.
       const result = transcribeWord('\u0440\u0443\u0441\u0441\u043A\u0438\u0439');
-      expect(result.ipa).toBe('\u02C8rusk\u02B2ij');
+      expect(result.ipa).toBe('\u02C8rus\u02B2k\u02B2ij');
     });
 
   });
