@@ -57,10 +57,13 @@ output are in `scripts/french-gloss-fill/` (the prompt's hash, the model, the ba
 date are recorded on every line). Later batches, with their own prompt, are in `scripts/mt-gloss/`, with
 the same record on every line.
 
-Some French glosses without the mark come from WikDict's Russian–French dictionary
-(Karl Bartel, https://www.wikdict.com), whose data is extracted from Wiktionary by the DBnary
-project and licensed under the Creative Commons Attribution-ShareAlike License. Only its
-highest-scored translations were used, and only where the French Wiktionnaire gave none.
+Some French glosses without the mark come from WikDict's Russian–French dictionary, by Karl Bartel
+(https://www.wikdict.com). WikDict's data is extracted from Wiktionary by the DBnary project
+(https://kaiko.getalp.org/about-dbnary/) and is licensed under the Creative Commons
+Attribution-ShareAlike 4.0 International License (https://creativecommons.org/licenses/by-sa/4.0/).
+*Ilya* changed it as follows: it used only WikDict's highest-scored translations, and only where
+the French Wiktionnaire gave none; it removed WikDict's stress markup; and it left out 14 rows that
+gave a proper name as the meaning of a common word. These glosses are released under the same licence.
 
 Kaikki.org requests the following citation for use of its data:
 
