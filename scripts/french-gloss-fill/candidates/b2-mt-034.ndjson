@@ -39,6 +39,7 @@
 {"word":"вопросный","f":"de questions","F":"de question, interrogatif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-034","date":"2026-12-14"}
 {"word":"смазывание","f":"graissage","F":"enduction, graissage, huilage, lubrification; escamotage des mots","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-034","date":"2026-12-14"}
 {"word":"бандеровец","f":"banderiste","F":"partisan de Bandera; nationaliste ukrainien","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-034","date":"2026-12-14"}
+{"word":"-сь","stub":1,"f":"suffixe réfléchi","F":"forme contractée de -sia (suffixe réfléchi)","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-034","date":"2026-12-14"}
 {"word":"отодвинуть","f":"écarter","F":"écarter, déplacer; reporter","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-034","date":"2026-12-14"}
 {"word":"залеплять","f":"boucher","F":"boucher, colmater; coller, recouvrir en collant; flanquer, administrer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-034","date":"2026-12-14"}
 {"word":"металлургический","f":"métallurgique","F":"métallurgique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-034","date":"2026-12-14"}
@@ -217,6 +218,7 @@
 {"word":"палочный","f":"à coups de bâton","F":"extrêmement strict, au point d’imposer les coups de bâton","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-034","date":"2026-12-14"}
 {"word":"знакомить","f":"présenter","F":"présenter, faire connaître, familiariser","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-034","date":"2026-12-14"}
 {"word":"познакомить","f":"présenter","F":"présenter, faire connaître, familiariser","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-034","date":"2026-12-14"}
+{"word":"тепловой","stub":1,"f":"thermique","F":"de chaleur; thermique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-034","date":"2026-12-14"}
 {"word":"зачем-то","f":"on ne sait pourquoi","F":"pour une raison quelconque","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-034","date":"2026-12-14"}
 {"word":"стюард","f":"steward","F":"steward; agent de bord","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-034","date":"2026-12-14"}
 {"word":"налеплять","f":"coller","F":"coller","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-034","date":"2026-12-14"}

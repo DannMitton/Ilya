@@ -27,7 +27,7 @@ const FIXTURES = join(__dirname, 'score/ingestion/fixtures');
 
 beforeAll(() => {
 	const dictionary: Record<string, any> = {};
-	for (const f of ['dictionary.a41d1487-a.json', 'dictionary.a41d1487-b.json'])
+	for (const f of ['dictionary.bf8a106f-a.json', 'dictionary.bf8a106f-b.json'])
 		for (const line of readFileSync(join(DATA, f), 'utf8').split(/\r?\n/)) {
 			if (!line.trim()) continue;
 			try {

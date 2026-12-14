@@ -304,12 +304,17 @@ export function mergeMachine(core, gloss, cand) {
   let wroteFull = false;
   const nextCore = { ...core };
   let nextGloss = gloss ? { ...gloss } : null;
-  if (!core.f && cand.f) {
+  // Lane 150: a candidate marked stub:1 replaces a French value that is only a
+  // grammatical pointer at another word (белена "génitif singulier de Белен"),
+  // which the page cannot print. A declared overwrite; the build report lists it.
+  const stubF = cand.stub && core.f && core.f !== cand.f && isGrammatical(core.f);
+  const stubFull = cand.stub && gloss?.F && gloss.F !== cand.F && isGrammatical(gloss.F.split(';')[0].trim());
+  if ((!core.f || stubF) && cand.f) {
     nextCore.f = cand.f;
     if (machine) nextCore.t = 1;
     wroteShort = true;
   }
-  if (!(gloss && gloss.F) && cand.F) {
+  if ((!(gloss && gloss.F) || stubFull) && cand.F) {
     const g = {};
     if (gloss?.E !== undefined) g.E = gloss.E;
     g.F = cand.F;
@@ -420,7 +425,7 @@ function main() {
       count.machineFull++;
       if (!g) count.machineFullCreated++;
     }
-    report.machine.push({ word: w, src: cand.src ?? 'mt', f: r.wroteShort ? r.core.f : null, F: r.wroteFull ? r.gloss.F : null, model: cand.model, prompt: cand.prompt, batch: cand.batch, date: cand.date });
+    report.machine.push({ word: w, src: cand.src ?? 'mt', ...(cand.stub ? { replaced: { f: c.f, F: g?.F ?? null } } : {}), f: r.wroteShort ? r.core.f : null, F: r.wroteFull ? r.gloss.F : null, model: cand.model, prompt: cand.prompt, batch: cand.batch, date: cand.date });
   }
 
   // 4. A1: broken pointers, last.

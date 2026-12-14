@@ -118,6 +118,7 @@
 {"word":"сачковать","f":"tirer au flanc","F":"tirer au flanc, glander","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-012","date":"2026-12-14"}
 {"word":"аэронавигационный","f":"de navigation","F":"de navigation aérienne, de navigation","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-012","date":"2026-12-14"}
 {"word":"воздерживаться","f":"s’abstenir","F":"s’abstenir, se retenir, se garder; décliner, renoncer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-012","date":"2026-12-14"}
+{"word":"носовой","stub":1,"f":"nasal","F":"du nez; nasal; de proue; avant, antérieur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-012","date":"2026-12-14"}
 {"word":"стенать","f":"gémir","F":"gémir, geindre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-012","date":"2026-12-14"}
 {"word":"сольфеджио","f":"solfège","F":"solfège","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-012","date":"2026-12-14"}
 {"word":"напиться","f":"se désaltérer","F":"se désaltérer; s’enivrer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-012","date":"2026-12-14"}

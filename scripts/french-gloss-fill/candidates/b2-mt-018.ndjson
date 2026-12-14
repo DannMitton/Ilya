@@ -218,8 +218,11 @@
 {"word":"клёш","f":"pattes d’éléphant","F":"pantalon pattes d’éléphant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-018","date":"2026-12-14"}
 {"word":"юбка клёш","f":"jupe évasée","F":"jupe évasée, jupe à godets","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-018","date":"2026-12-14"}
 {"word":"коньячок","f":"cognac","F":"brandy, cognac","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-018","date":"2026-12-14"}
+{"word":"-ев","stub":1,"f":"possessif","F":"marque du possessif; suffixe patronymique, fils de; de","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-018","date":"2026-12-14"}
+{"word":"-евой","stub":1,"f":"forme des adjectifs","F":"sert à former des adjectifs à partir de noms, souvent relationnels","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-018","date":"2026-12-14"}
 {"word":"камергер","f":"chambellan","F":"chambellan","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-018","date":"2026-12-14"}
 {"word":"пигидиум","f":"pygidium","F":"pygidium","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-018","date":"2026-12-14"}
+{"word":"снеговой","stub":1,"f":"de neige","F":"de neige; neigeux","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-018","date":"2026-12-14"}
 {"word":"канкан","f":"cancan","F":"cancan","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-018","date":"2026-12-14"}
 {"word":"дроп","f":"mule financière","F":"mule financière, mule à colis","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-018","date":"2026-12-14"}
 {"word":"придумывать","f":"inventer","F":"inventer, imaginer, concevoir, combiner","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-018","date":"2026-12-14"}

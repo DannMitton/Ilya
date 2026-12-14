@@ -79,6 +79,7 @@
 {"word":"бицкий","f":"Bitski","F":"nom de famille, Bitski","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L001","date":"2026-12-14"}
 {"word":"благовещенск","f":"Blagovechtchensk","F":"Blagovechtchensk","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L001","date":"2026-12-14"}
 {"word":"благоевград","f":"Blagoevgrad","F":"Blagoevgrad","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L001","date":"2026-12-14"}
+{"word":"близнецы","stub":1,"f":"Gémeaux","F":"Gémeaux; Gémeaux","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L001","date":"2026-12-14"}
 {"word":"блокада ленинграда","f":"siège de Léningrad","F":"siège de Léningrad par les troupes allemandes, finlandaises et espagnoles, avec la participation de volontaires d’Afrique du Nord et d’Europe et des forces navales italiennes, pendant la Seconde Guerre mondiale, du 8 septembre 1941 au 27 janvier 1944","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L001","date":"2026-12-14"}
 {"word":"блохин","f":"Blokhine","F":"nom de famille, Blokhine","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L001","date":"2026-12-14"}
 {"word":"блумфонтейн","f":"Bloemfontein","F":"Bloemfontein","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L001","date":"2026-12-14"}

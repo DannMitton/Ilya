@@ -230,6 +230,7 @@
 {"word":"тюфяк","f":"matelas","F":"matelas; sac rempli de matière molle servant de matelas; mauviette, chiffe molle, poule mouillée, lâche; matelas; bécasseau","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-054","date":"2026-12-14"}
 {"word":"голубая сорока","f":"pie bleue","F":"pie bleue à calotte noire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-054","date":"2026-12-14"}
 {"word":"всеоружие","f":"armure complète","F":"armure complète","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-054","date":"2026-12-14"}
+{"word":"пырнуть","stub":1,"f":"poignarder","F":"poignarder, piquer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-054","date":"2026-12-14"}
 {"word":"девичество","f":"vie de jeune fille","F":"vie de jeune fille, état de jeune fille","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-054","date":"2026-12-14"}
 {"word":"добытчик","f":"extracteur","F":"personne qui extrait des ressources; soutien de famille, pourvoyeur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-054","date":"2026-12-14"}
 {"word":"завершённость","f":"complétude","F":"complétude, achèvement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-054","date":"2026-12-14"}

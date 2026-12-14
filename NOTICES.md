@@ -54,7 +54,13 @@ Attribution-ShareAlike 4.0 International License; the change made is translation
 A short gloss copied from the word it points to (for example, an alternative spelling taking
 its base word's gloss) carries that word's mark. The method, the prompt, and each batch's
 output are in `scripts/french-gloss-fill/` (the prompt's hash, the model, the batch, and the
-date are recorded on every line).
+date are recorded on every line). Later batches, with their own prompt, are in `scripts/mt-gloss/`, with
+the same record on every line.
+
+Some French glosses without the mark come from WikDict's Russian–French dictionary
+(Karl Bartel, https://www.wikdict.com), whose data is extracted from Wiktionary by the DBnary
+project and licensed under the Creative Commons Attribution-ShareAlike License. Only its
+highest-scored translations were used, and only where the French Wiktionnaire gave none.
 
 Kaikki.org requests the following citation for use of its data:
 

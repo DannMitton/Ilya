@@ -83,6 +83,7 @@
 {"word":"саламкаться","f":"se saluer","F":"se saluer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-091","date":"2026-12-14"}
 {"word":"посаламкаться","f":"se saluer","F":"se saluer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-091","date":"2026-12-14"}
 {"word":"столбовая дорога","f":"grand-route","F":"grand-route","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-091","date":"2026-12-14"}
+{"word":"столбовой","stub":1,"f":"de poteau","F":"de poteau, de pilier, de colonne","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-091","date":"2026-12-14"}
 {"word":"вестимо","f":"bien sûr","F":"bien sûr","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-091","date":"2026-12-14"}
 {"word":"тупоносый","f":"camus","F":"camus, à bout arrondi","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-091","date":"2026-12-14"}
 {"word":"резиновая утка","f":"canard en caoutchouc","F":"canard en caoutchouc, canard de bain","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-091","date":"2026-12-14"}

@@ -83,6 +83,7 @@
 {"word":"двуглавый","f":"bicéphale","F":"bicéphale, à deux têtes","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-030","date":"2026-12-14"}
 {"word":"осанна","f":"hosanna","F":"hosanna","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-030","date":"2026-12-14"}
 {"word":"принципиально","f":"en principe","F":"en principe, essentiellement; fondamentalement; par principe, délibérément","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-030","date":"2026-12-14"}
+{"word":"силовой","stub":1,"f":"de force","F":"de force physique; de force; de puissance; par la force, recourant aux troupes","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-030","date":"2026-12-14"}
 {"word":"уточнить","f":"préciser","F":"préciser, rendre plus exact; s’informer, éclaircir en se renseignant, tirer au clair","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-030","date":"2026-12-14"}
 {"word":"уточнять","f":"préciser","F":"préciser, rendre plus exact; s’informer, éclaircir en se renseignant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-030","date":"2026-12-14"}
 {"word":"момордика","f":"Momordica","F":"Momordica","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-030","date":"2026-12-14"}

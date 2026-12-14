@@ -84,6 +84,7 @@
 {"word":"числительное","f":"numéral","F":"numéral, adjectif numéral","src":"wikdict","score":138}
 {"word":"утрирование","f":"exagération","F":"exagération","src":"wikdict","score":102}
 {"word":"собачий","f":"canin","F":"canin","src":"wikdict","score":101}
+{"word":"форма","stub":1,"f":"forme","F":"forme, uniforme, tenue vestimentaire","src":"wikdict","score":112}
 {"word":"когда-либо","f":"jamais","F":"jamais, un jour, un jour ou l'autre","src":"wikdict","score":111}
 {"word":"дерьмо","f":"merde","F":"merde","src":"wikdict","score":100}
 {"word":"синдром","f":"syndrome","F":"syndrome","src":"wikdict","score":135}
@@ -210,6 +211,7 @@
 {"word":"сустав","f":"articulation","F":"articulation, jointure","src":"wikdict","score":155}
 {"word":"стык","f":"jonction","F":"jonction","src":"wikdict","score":100}
 {"word":"лексема","f":"lexème","F":"lexème","src":"wikdict","score":125}
+{"word":"бит","stub":1,"f":"bit","F":"bit","src":"wikdict","score":122}
 {"word":"шторм","f":"tempête","F":"tempête, coup de vent","src":"wikdict","score":112.5}
 {"word":"применение","f":"application","F":"application, usage, emploi","src":"wikdict","score":122}
 {"word":"означать","f":"signifier","F":"signifier, dénoter, vouloir dire","src":"wikdict","score":105}
@@ -598,6 +600,7 @@
 {"word":"вулканолог","f":"volcanologue","F":"volcanologue","src":"wikdict","score":101}
 {"word":"инкуб","f":"incube","F":"incube","src":"wikdict","score":110}
 {"word":"рогоносец","f":"cocu","F":"cocu, cornard","src":"wikdict","score":123}
+{"word":"шорты","stub":1,"f":"short","F":"short","src":"wikdict","score":113}
 {"word":"пеночка-теньковка","f":"pouillot véloce","F":"pouillot véloce","src":"wikdict","score":111}
 {"word":"шредер","f":"broyeur de végétaux","F":"destructeur de documents, broyeur de végétaux","src":"wikdict","score":101}
 {"word":"командировка","f":"mission","F":"mission, voyage d'affaire","src":"wikdict","score":100}
@@ -653,6 +656,7 @@
 {"word":"альфа","f":"alpha","F":"alpha","src":"wikdict","score":123}
 {"word":"крест-накрест","f":"en croix","F":"en croix, en sautoir","src":"wikdict","score":100}
 {"word":"пагубный","f":"nuisible","F":"nuisible, néfaste, négatif, pernicieux","src":"wikdict","score":100}
+{"word":"босой","stub":1,"f":"nu-pieds","F":"nu-pieds, pieds nus","src":"wikdict","score":110}
 {"word":"редактировать","f":"revoir","F":"revoir, corriger, réviser","src":"wikdict","score":101}
 {"word":"мачо","f":"macho","F":"macho","src":"wikdict","score":100}
 {"word":"разъединять","f":"déclencher","F":"déclencher","src":"wikdict","score":100}
@@ -1042,6 +1046,7 @@
 {"word":"головоногий","f":"céphalopode","F":"céphalopode","src":"wikdict","score":100}
 {"word":"терние","f":"ronce","F":"ronce","src":"wikdict","score":100}
 {"word":"тотем","f":"totem","F":"totem","src":"wikdict","score":101}
+{"word":"белена","stub":1,"f":"jusquiame","F":"jusquiame","src":"wikdict","score":130}
 {"word":"планктон","f":"plancton","F":"plancton","src":"wikdict","score":161}
 {"word":"сантали","f":"santâlî","F":"santâlî","src":"wikdict","score":100}
 {"word":"апологет","f":"apologiste","F":"apologiste","src":"wikdict","score":100}
@@ -1056,6 +1061,7 @@
 {"word":"сампан","f":"sampan","F":"sampan","src":"wikdict","score":100}
 {"word":"загорать","f":"se dorer la pilule","F":"prendre un bain de soleil, rester sans rien faire, se dorer la pilule, se faire bronzer, se prélasser, être en chômage technique","src":"wikdict","score":100}
 {"word":"венетский","f":"vénitien","F":"vénitien","src":"wikdict","score":100}
+{"word":"солянка","stub":1,"f":"salsola","F":"salsola, solianka","src":"wikdict","score":100}
 {"word":"модернизация","f":"modernisation","F":"modernisation","src":"wikdict","score":133}
 {"word":"истовый","f":"fervent","F":"fervent, vrai, véritable","src":"wikdict","score":100}
 {"word":"ковы","f":"intrigues","F":"intrigues, machinations","src":"wikdict","score":100}
@@ -1747,6 +1753,7 @@
 {"word":"увеличение","f":"accroissement","F":"accroissement, agrandissement, augmentation, extension, grossissement","src":"wikdict","score":100}
 {"word":"колониальный","f":"colonial","F":"colonial","src":"wikdict","score":100}
 {"word":"плантация","f":"plantation","F":"plantation","src":"wikdict","score":100}
+{"word":"набережная","stub":1,"f":"quai","F":"quai","src":"wikdict","score":122}
 {"word":"самоуважение","f":"dignité","F":"dignité, estime de soi, respect de soi","src":"wikdict","score":100}
 {"word":"самооценка","f":"auto-évaluation","F":"auto-évaluation","src":"wikdict","score":101}
 {"word":"резиновый","f":"de caoutchouc","F":"de caoutchouc, en caoutchouc","src":"wikdict","score":100}
@@ -2534,6 +2541,7 @@
 {"word":"русскость","f":"russité","F":"russité","src":"wikdict","score":110}
 {"word":"унция","f":"once","F":"once","src":"wikdict","score":101}
 {"word":"карт-бланш","f":"carte blanche","F":"carte blanche","src":"wikdict","score":110}
+{"word":"страховой","stub":1,"f":"d'assurance","F":"d'assurance","src":"wikdict","score":101}
 {"word":"всхлипывать","f":"sangloter","F":"sangloter, pousser des sanglots","src":"wikdict","score":103.5}
 {"word":"морозилка","f":"congélateur","F":"congélateur, freezer","src":"wikdict","score":100}
 {"word":"фундаментализм","f":"fondamentalisme","F":"fondamentalisme","src":"wikdict","score":134}
@@ -2656,6 +2664,7 @@
 {"word":"оповестить","f":"aviser","F":"aviser, faire savoir, informer, notifier","src":"wikdict","score":100}
 {"word":"присущий","f":"inhérent","F":"inhérent, caractéristique, intrisèque, propre, typique","src":"wikdict","score":102}
 {"word":"изготовить","f":"fabriquer","F":"fabriquer, manufacturer, confectionner","src":"wikdict","score":104}
+{"word":"сторожевой","stub":1,"f":"garde","F":"garde","src":"wikdict","score":100}
 {"word":"зубило","f":"ciseau","F":"ciseau, burin, tranche","src":"wikdict","score":110}
 {"word":"стамеска","f":"ciseau de menuisier","F":"ciseau de menuisier","src":"wikdict","score":100}
 {"word":"кыш","f":"dégage !","F":"dégage !, dégagez !, ouste !","src":"wikdict","score":100}
@@ -2985,6 +2994,7 @@
 {"word":"подзатыльник","f":"taloche","F":"taloche","src":"wikdict","score":100}
 {"word":"одуматься","f":"changer d'avis","F":"changer d'avis, reprendre ses esprits, revenir à la raison, réfléchir, se raviser","src":"wikdict","score":100}
 {"word":"ногтевой","f":"unguéal","F":"unguéal, unguineux","src":"wikdict","score":111}
+{"word":"локтевой","stub":1,"f":"cubital","F":"cubital, de coude","src":"wikdict","score":100}
 {"word":"кропотливый","f":"minutieux","F":"minutieux, méticuleux","src":"wikdict","score":100}
 {"word":"песочница","f":"sablier","F":"sablier","src":"wikdict","score":100}
 {"word":"гамбит","f":"gambit","F":"gambit","src":"wikdict","score":141}
@@ -3043,6 +3053,7 @@
 {"word":"широкоплечий","f":"aux larges épaules","F":"aux larges épaules, d'une belle carrure","src":"wikdict","score":100}
 {"word":"натыкаться","f":"buter","F":"buter, heurter, rencontrer, s'accrocher, se cogner, se heurter","src":"wikdict","score":100}
 {"word":"остудить","f":"calmer","F":"calmer, laisser refroidir, refroidir","src":"wikdict","score":100}
+{"word":"урина","stub":1,"f":"urine","F":"urine, pissat, pisse","src":"wikdict","score":103.5}
 {"word":"прибежать","f":"accourir","F":"accourir","src":"wikdict","score":100}
 {"word":"варан","f":"varan","F":"varan","src":"wikdict","score":121}
 {"word":"повторяемость","f":"répétabilité","F":"répétabilité","src":"wikdict","score":100}
@@ -3114,6 +3125,7 @@
 {"word":"двурушник","f":"faux jeton","F":"faux jeton, fourbe, hypocrite, judas","src":"wikdict","score":100}
 {"word":"меховой","f":"de fourrures","F":"de fourrures, fourré","src":"wikdict","score":100}
 {"word":"фосфорный","f":"phosphorique","F":"phosphorique","src":"wikdict","score":102}
+{"word":"горловой","stub":1,"f":"guttural","F":"guttural","src":"wikdict","score":104}
 {"word":"скрипица","f":"violon","F":"violon","src":"wikdict","score":102}
 {"word":"возобновлять","f":"recommencer","F":"recommencer, renouveler, reprendre, restaurer","src":"wikdict","score":100}
 {"word":"подмётка","f":"ressemelage","F":"ressemelage, semelle","src":"wikdict","score":100}
@@ -3688,6 +3700,7 @@
 {"word":"пригородный","f":"banlieusard","F":"banlieusard, suburbain","src":"wikdict","score":100}
 {"word":"непоправимый","f":"irréparable","F":"irréparable, irrémédiable","src":"wikdict","score":102}
 {"word":"неминуемый","f":"immanquable","F":"immanquable, imminent, inéluctable, inévitable","src":"wikdict","score":100}
+{"word":"лобовой","stub":1,"f":"avant","F":"avant, de tête, devant, frontal","src":"wikdict","score":100}
 {"word":"речевой","f":"discursif","F":"discursif","src":"wikdict","score":100}
 {"word":"картографический","f":"cartographique","F":"cartographique","src":"wikdict","score":110}
 {"word":"сатирический","f":"satirique","F":"satirique","src":"wikdict","score":115.5}
@@ -3789,6 +3802,7 @@
 {"word":"термический","f":"thermique","F":"thermique","src":"wikdict","score":104}
 {"word":"малюсенький","f":"minuscule","F":"minuscule, mignon, tout menu, tout petit","src":"wikdict","score":102}
 {"word":"ползучий","f":"rampant","F":"rampant","src":"wikdict","score":100}
+{"word":"черновой","stub":1,"f":"au brouillon","F":"au brouillon, brut","src":"wikdict","score":100}
 {"word":"кодовый","f":"de code","F":"de code","src":"wikdict","score":100}
 {"word":"цинковый","f":"au zinc","F":"au zinc, de zinc, en zinc","src":"wikdict","score":100}
 {"word":"полукруглый","f":"demi-circulaire","F":"demi-circulaire","src":"wikdict","score":101}
@@ -3847,6 +3861,7 @@
 {"word":"материалистический","f":"matérialiste","F":"matérialiste","src":"wikdict","score":112}
 {"word":"среднеазиатский","f":"d'Asie Centrale","F":"d'Asie Centrale","src":"wikdict","score":100}
 {"word":"шестилетний","f":"sexennal","F":"sexennal","src":"wikdict","score":100}
+{"word":"шаровой","stub":1,"f":"sphérique","F":"sphérique","src":"wikdict","score":111}
 {"word":"связной","f":"agent de liaison","F":"agent de liaison","src":"wikdict","score":100}
 {"word":"строптивый","f":"rebelle","F":"rebelle, indocile, rétif, insubordonné, récalcitrant","src":"wikdict","score":102}
 {"word":"неисчерпаемый","f":"exhaustif","F":"exhaustif, inépuisable, éternel","src":"wikdict","score":100}
@@ -4476,6 +4491,7 @@
 {"word":"самолюбование","f":"narcissisme","F":"narcissisme","src":"wikdict","score":100}
 {"word":"сурикат","f":"suricate","F":"suricate","src":"wikdict","score":102}
 {"word":"гниение","f":"putréfaction","F":"putréfaction, pourriture, corruption","src":"wikdict","score":122}
+{"word":"кочевой","stub":1,"f":"nomade","F":"nomade","src":"wikdict","score":110}
 {"word":"инкрустировать","f":"incruster","F":"incruster","src":"wikdict","score":102}
 {"word":"инкрустация","f":"incrustation","F":"incrustation, encroûtment","src":"wikdict","score":101}
 {"word":"инкубация","f":"incubation","F":"incubation","src":"wikdict","score":100}

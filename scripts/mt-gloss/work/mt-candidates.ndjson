@@ -27103,3 +27103,87 @@
 {"w":"ёбург","f":"Iekaterinbourg","F":"Iekaterinbourg","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"L014","date":"2026-12-14"}
 {"w":"ёсида","f":"Yoshida","F":"nom de famille d’origine japonaise","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"L014","date":"2026-12-14"}
 {"w":"ꚉ","f":"symbole phonétique","F":"symbole phonétique d’un son","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"L014","date":"2026-12-14"}
+{"w":"масленица","f":"Maslenitsa","F":"Maslenitsa, carnaval, semaine des crêpes; festin, grande vie; baratte","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"со","f":"avec","F":"avec, de, depuis, etc.","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"примкамера","f":"chambre d’arbitrage","F":"chambre d’arbitrage industriel","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"б.г.","f":"de l’année prochaine","F":"de l’année prochaine","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"б/г","f":"de l’année prochaine","F":"de l’année prochaine","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"б.м.","f":"du mois prochain","F":"du mois prochain, proximo","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"б/м","f":"du mois prochain","F":"du mois prochain, proximo","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"бн/о","f":"sans engagement","F":"sans engagement de notre part, sans notre responsabilité","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"т.г.","f":"de l’année en cours","F":"de l’année en cours","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"т/г","f":"de l’année en cours","F":"de l’année en cours","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"т.м.","f":"du mois en cours","F":"du mois en cours, courant","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"т/м","f":"du mois en cours","F":"du mois en cours, courant","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"т.е.","f":"c’est-à-dire","F":"c.-à-d., c’est-à-dire","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"м. г.","f":"l’année dernière","F":"l’année dernière","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"м.г.","f":"l’année dernière","F":"l’année dernière","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"н. э.","f":"apr. J.-C.","F":"apr. J.-C., de notre ère","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"н.э.","f":"apr. J.-C.","F":"apr. J.-C., de notre ère","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"до н. э.","f":"av. J.-C.","F":"av. J.-C., avant notre ère","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"до н.э.","f":"av. J.-C.","F":"av. J.-C., avant notre ère","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"сл. обр.","f":"comme suit","F":"comme suit","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"т. е.","f":"c’est-à-dire","F":"c.-à-d., c’est-à-dire","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"л.с.","f":"cheval-vapeur","F":"ch, cheval-vapeur","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"л. с.","f":"cheval-vapeur","F":"ch, cheval-vapeur","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"универсам","f":"supermarché","F":"supermarché","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"с.ш.","f":"école secondaire","F":"école secondaire","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"и.о.","f":"par intérim","F":"par intérim, intérimaire","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"т. г.","f":"de l’année en cours","F":"de l’année en cours","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"у. е.","f":"unité de compte","F":"unité conventionnelle","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"химчистка","f":"nettoyage à sec","F":"nettoyage à sec, pressing","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"пушта","f":"pasque","F":"pasque, pcq","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"сберкнижка","f":"livret d’épargne","F":"livret d’épargne","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"премьер","f":"Premier ministre","F":"Premier ministre","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"-ын","f":"possessif","F":"suffixe possessif","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"семиструнка","f":"guitare russe","F":"guitare à sept cordes","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"шестиструнка","f":"guitare à six cordes","F":"guitare à six cordes","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"салам алейкум","f":"repose en paix","F":"repose en paix, fichu, adieu","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"дз","f":"devoirs","F":"devoirs, devoirs à la maison","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"детдом","f":"orphelinat","F":"foyer pour enfants, orphelinat","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"без доп.","f":"sans complément","F":"sans objet ni complément","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"людишки","f":"petites gens","F":"petites gens, gens","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"народишко","f":"petites gens","F":"gens de peu, petites gens","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"т. м.","f":"du mois en cours","F":"du mois en cours, courant","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"б. г.","f":"de l’année prochaine","F":"de l’année prochaine","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"б. м.","f":"du mois prochain","F":"du mois prochain, proximo","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"собачонка","f":"roquet","F":"sale petit chien, chien errant","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"-енька","f":"diminutif","F":"suffixe formant des noms diminutifs, souvent affectueux, à partir d’autres noms et d’adjectifs","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"детсад","f":"jardin d’enfants","F":"jardin d’enfants","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"старикашка","f":"vieux schnock","F":"vieux schnock","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"одежонка","f":"nippes","F":"nippes, méchants habits","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"работёнка","f":"sale boulot","F":"sale travail, sale boulot","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"кимр.","f":"gallois","F":"gallois","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"-шество","f":"-ité","F":"-té, -esse, -ité","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"-∅","f":"suffixe déverbal","F":"suffixe déverbal","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"газетёнка","f":"feuille de chou","F":"journal à scandale, feuille de chou","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"-енье","f":"nom d’action","F":"forme des noms d’action en -tion, -ence, -ance, -ité, etc., à partir de verbes en -it et de certaines autres terminaisons, mais pas en -at","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"зернистость","f":"granulosité","F":"grain, granulosité","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"первый блин всегда комом","f":"premier essai raté","F":"il faut rater avant de réussir; c’est en forgeant qu’on devient forgeron","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"какого хрена","f":"pourquoi bordel","F":"pourquoi bordel; c’est quoi ce bordel","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"какого фига","f":"pourquoi diable","F":"pourquoi diable; que diable","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"какого хера","f":"pourquoi bordel","F":"pourquoi bordel; c’est quoi ce bordel","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"дотошность","f":"minutie","F":"minutie","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"барахлишко","f":"fourbi","F":"fourbi, affaires","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"деньжонки","f":"petits sous","F":"petits sous, argent","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"человечишко","f":"petit bonhomme","F":"petit bonhomme","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"макдак","f":"McDo","F":"McDo, MacDo","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"вневременный","f":"intemporel","F":"intemporel","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"картишки","f":"cartes","F":"cartes, partie de cartes","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"оперативка","f":"mémoire vive","F":"mémoire vive; brève réunion opérationnelle sur les affaires en cours ou le travail; message opérationnel écrit; voiture des agents opérationnels du ministère de l’Intérieur russe","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"чего греха таить","f":"à vrai dire","F":"à vrai dire, autant l’avouer","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"нечего греха таить","f":"à vrai dire","F":"à vrai dire, autant l’avouer","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"никчёмность","f":"inutilité","F":"nullité, inutilité","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"оабр","f":"brigade d’artillerie","F":"brigade d’artillerie indépendante","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"омбр","f":"brigade mécanisée","F":"brigade mécanisée indépendante","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"электроотрицательность","f":"électronégativité","F":"électronégativité","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"агась","f":"ouais","F":"ouais, mouais","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"аюшки","f":"hein","F":"hein ? quoi ?","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"с тех пор, как","f":"depuis que","F":"depuis que","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"шансон","f":"chanson de la pègre","F":"chanson de la pègre russe; chanson","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"пушто","f":"pasque","F":"pasque, pcq","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"всмысле","f":"comment ça","F":"comment ça, c’est-à-dire","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"картавый","f":"mal prononcé","F":"mal prononcé, grasseyé","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"внешторг","f":"commerce extérieur","F":"commerce extérieur","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"профдеформация","f":"déformation","F":"déformation professionnelle","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}
+{"w":"профориентация","f":"orientation","F":"orientation professionnelle","T":1,"model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"P000","date":"2026-12-14"}

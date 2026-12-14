@@ -91,7 +91,9 @@
 {"word":"доопытный","f":"a priori","F":"a priori, préexpérientiel","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-015","date":"2026-12-14"}
 {"word":"предположительный","f":"présumé","F":"conjectural, présumable, hypothétique, estimé; a priori, fondé sur une hypothèse plutôt que sur l’expérience","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-015","date":"2026-12-14"}
 {"word":"одобрительно","f":"avec approbation","F":"avec approbation","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-015","date":"2026-12-14"}
+{"word":"будни","stub":1,"f":"jours ouvrables","F":"jours de semaine, jours ouvrables; quotidien monotone, existence terne","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-015","date":"2026-12-14"}
 {"word":"языковой барьер","f":"barrière de langue","F":"barrière linguistique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-015","date":"2026-12-14"}
+{"word":"языковой","stub":1,"f":"linguistique","F":"de la langue (organe); de langue; linguistique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-015","date":"2026-12-14"}
 {"word":"языковая семья","f":"famille de langues","F":"famille de langues","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-015","date":"2026-12-14"}
 {"word":"побочный продукт","f":"sous-produit","F":"sous-produit, produit dérivé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-015","date":"2026-12-14"}
 {"word":"извините за выражение","f":"sauf votre respect","F":"passez-moi l’expression; si vous me permettez l’expression","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-015","date":"2026-12-14"}

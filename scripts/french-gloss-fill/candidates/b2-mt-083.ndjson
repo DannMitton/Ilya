@@ -88,6 +88,7 @@
 {"word":"сержантский","f":"de sergent","F":"de sergent","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-083","date":"2026-12-14"}
 {"word":"фаререц","f":"Féroïen","F":"Féroïen, habitant des îles Féroé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-083","date":"2026-12-14"}
 {"word":"тарасмент","f":"trollage","F":"trollage visant les internautes ukrainiens, notamment pour soutenir l’invasion russe de l’Ukraine en 2022","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-083","date":"2026-12-14"}
+{"word":"ноздревой","stub":1,"f":"de narine","F":"de narine","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-083","date":"2026-12-14"}
 {"word":"бессарабский","f":"bessarabien","F":"bessarabien","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-083","date":"2026-12-14"}
 {"word":"калбит","f":"Banou Kalb","F":"membre de la tribu arabe des Banou Kalb en Mésopotamie; personne d’Asie centrale","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-083","date":"2026-12-14"}
 {"word":"сособственник","f":"copropriétaire","F":"copropriétaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-083","date":"2026-12-14"}
@@ -214,6 +215,7 @@
 {"word":"побирушка","f":"mendiant","F":"mendiant, pique-assiette","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-083","date":"2026-12-14"}
 {"word":"безобмолотный","f":"sans battage","F":"sans battage","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-083","date":"2026-12-14"}
 {"word":"обмолот","f":"battage","F":"battage; grain battu; grain restant après le battage","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-083","date":"2026-12-14"}
+{"word":"грязевой","stub":1,"f":"de boue","F":"de boue, de saleté","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-083","date":"2026-12-14"}
 {"word":"беспаспортный","f":"sans passeport","F":"sans passeport","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-083","date":"2026-12-14"}
 {"word":"невъебенный","f":"génial","F":"magnifique, génial (vulgaire)","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-083","date":"2026-12-14"}
 {"word":"подколка","f":"vanne","F":"blague, vanne","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-083","date":"2026-12-14"}

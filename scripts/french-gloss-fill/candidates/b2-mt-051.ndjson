@@ -147,6 +147,7 @@
 {"word":"фуфайка","f":"chandail","F":"sweat-shirt, chandail, maillot; veste matelassée, foufaïka, vatnik","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-051","date":"2026-12-14"}
 {"word":"солидность","f":"solidité","F":"solidité, fiabilité; prestance; corpulence","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-051","date":"2026-12-14"}
 {"word":"пепелище","f":"cendres","F":"cendres, ruines fumantes; foyer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-051","date":"2026-12-14"}
+{"word":"пожитки","stub":1,"f":"effets personnels","F":"effets personnels; affaires","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-051","date":"2026-12-14"}
 {"word":"запретный плод сладок","f":"fruit défendu","F":"le fruit défendu est le plus doux","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-051","date":"2026-12-14"}
 {"word":"консервный нож","f":"ouvre-boîte","F":"ouvre-boîte","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-051","date":"2026-12-14"}
 {"word":"открывашка","f":"ouvre-boîte","F":"ouvre-tout; ouvre-boîte; décapsuleur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-051","date":"2026-12-14"}

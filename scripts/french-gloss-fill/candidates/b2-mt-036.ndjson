@@ -132,6 +132,7 @@
 {"word":"сгрузка","f":"déchargement","F":"déchargement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
 {"word":"раздумать","f":"changer d’avis","F":"changer d’avis, renoncer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
 {"word":"дыхальце","f":"spiracle","F":"spiracle; stigmate","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
+{"word":"пальцевой","stub":1,"f":"digital","F":"de doigt, d’orteil; digital","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
 {"word":"медонос","f":"plante mellifère","F":"plante mellifère","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
 {"word":"ботинкометатель","f":"lanceur de chaussure","F":"lanceur de chaussures","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
 {"word":"биомаркер","f":"biomarqueur","F":"biomarqueur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
@@ -194,6 +195,7 @@
 {"word":"виснуть","f":"pendre","F":"pendre, retomber, pendiller; se pendre à, s’accrocher; se figer, planter","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
 {"word":"повисать","f":"pendre","F":"pendre, être suspendu; s’accrocher","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
 {"word":"нависать","f":"surplomber","F":"surplomber","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
+{"word":"накидывать","stub":1,"f":"jeter sur soi","F":"jeter sur, mettre sur les épaules; ajouter","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
 {"word":"выкрикнуть","f":"crier","F":"crier, hurler; appeler à voix haute","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
 {"word":"выкрикивать","f":"crier","F":"crier, hurler; appeler à voix haute","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
 {"word":"плесневелый","f":"moisi","F":"moisi, chanci","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
@@ -214,6 +216,8 @@
 {"word":"перекрывать","f":"dépasser","F":"dépasser; boucher, bloquer; couper; chevaucher; recouvrir à nouveau; couper à l’atout, surcouper","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
 {"word":"посулить","f":"promettre","F":"promettre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
 {"word":"зацеплять","f":"accrocher","F":"accrocher, agripper, attacher; accrocher","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
+{"word":"-евый","stub":1,"f":"suffixe adjectival","F":"suffixe servant à former des adjectifs à partir de noms, souvent de relation","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
+{"word":"-ёвый","stub":1,"f":"suffixe adjectival","F":"suffixe servant à former des adjectifs à partir de noms, souvent de relation","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
 {"word":"пухлый","f":"potelé","F":"potelé, dodu; enflé, bouffi","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
 {"word":"продолжительный","f":"prolongé","F":"long; prolongé, étendu; interminable","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}
 {"word":"-тельный","f":"suffixe adjectival","F":"suffixe servant à former des adjectifs à partir de verbes; qui accomplit une action ou peut l’accomplir; sujet; sujet; sujet; sujet; sujet; destiné à","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-036","date":"2026-12-14"}

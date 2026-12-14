@@ -37,6 +37,7 @@
 {"word":"сорокалетний","f":"de quarante ans","F":"de quarante ans; âgé de quarante ans","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-045","date":"2026-12-14"}
 {"word":"тысячелетний","f":"millénaire","F":"millénaire; vieux de mille ans","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-045","date":"2026-12-14"}
 {"word":"двухлетний","f":"de deux ans","F":"de deux ans; âgé de deux ans; bisannuel","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-045","date":"2026-12-14"}
+{"word":"судовой","stub":1,"f":"de navire","F":"de navire; du navire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-045","date":"2026-12-14"}
 {"word":"призовой","f":"de prix","F":"de prix","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-045","date":"2026-12-14"}
 {"word":"весовой","f":"de poids","F":"de poids; au poids","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-045","date":"2026-12-14"}
 {"word":"курсовой","f":"de cours","F":"de cours","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-045","date":"2026-12-14"}
@@ -106,6 +107,7 @@
 {"word":"нечёткий","f":"flou","F":"indistinct, flou, brouillé; illisible, difficile à lire; vague, imprécis, incertain, indéfini; mal organisé, mal coordonné, peu efficace, inefficace","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-045","date":"2026-12-14"}
 {"word":"тягучий","f":"visqueux","F":"visqueux, sirupeux, malléable, ductile; lent, traînant, nonchalant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-045","date":"2026-12-14"}
 {"word":"ненадлежащий","f":"inapproprié","F":"inapproprié, indu","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-045","date":"2026-12-14"}
+{"word":"пороховой","stub":1,"f":"de poudre","F":"de poudre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-045","date":"2026-12-14"}
 {"word":"семенной","f":"de semence","F":"de semence; séminal, spermatique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-045","date":"2026-12-14"}
 {"word":"подвесной","f":"suspendu","F":"suspendu, pendant, pendulaire, de suspension","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-045","date":"2026-12-14"}
 {"word":"рейтинговый","f":"de classement","F":"de classement, d’audience, de notation","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-045","date":"2026-12-14"}

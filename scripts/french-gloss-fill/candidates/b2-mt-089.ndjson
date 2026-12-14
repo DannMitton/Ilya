@@ -12,6 +12,7 @@
 {"word":"фуксия","f":"fuchsia","F":"fuchsia","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-089","date":"2026-12-14"}
 {"word":"рёвушка","f":"pleurnicheur","F":"pleurnicheur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-089","date":"2026-12-14"}
 {"word":"смирнская ягода","f":"figue","F":"figue","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-089","date":"2026-12-14"}
+{"word":"шумовой","stub":1,"f":"de bruit","F":"de bruit","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-089","date":"2026-12-14"}
 {"word":"дать кругаля","f":"faire un détour","F":"faire un circuit, faire un long détour autour de quelque chose","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-089","date":"2026-12-14"}
 {"word":"выписывать кругаля","f":"tournoyer","F":"tournoyer, décrire des cercles","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-089","date":"2026-12-14"}
 {"word":"что не делается всё к лучшему","f":"c’est pour le mieux","F":"tout ce qui arrive, même de mauvais, finit par mener à un mieux; le mal déjà survenu est nécessaire à un avenir meilleur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-089","date":"2026-12-14"}

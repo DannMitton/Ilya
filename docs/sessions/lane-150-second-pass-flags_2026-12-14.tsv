@@ -1,0 +1,69 @@
+verdict	word	pos	English	machine translation	reviewer own gloss	why
+minor	-тян	suffix	appended to one's name or nickname to indicate cuteness and affection	s’ajoute au prénom ou au surnom pour marquer la mignonnerie et l’affection	suffixe affectueux	'mignonnerie' is awkward; 'tendresse' or 'affection' reads naturally
+minor	атомоходный	adj	atomic-powered vessel	de navire à propulsion nucléaire	à propulsion nucléaire	calque of awkward ref; 'à propulsion nucléaire' suffices
+minor	безвозвратный	adj	irretrievable, unrecoverable; irrevocable, permanent, non-repayable	irrécupérable, irrémédiable; irrévocable, définitif, non remboursable	irrécupérable, définitif	'irrémédiable' means irreparable, slightly off from irretrievable
+minor	вертун	noun	a restless, fidgety person, fidget; peavy; cant hook; pivot	personne remuante, agitée, bougeotte; crochet de flottage; tourne-bille; pivot	personne remuante; pivot	'bougeotte' names the restlessness, not the fidgety person
+minor	взаимодействие	noun	interaction, interplay; cooperation, coordination	interaction, interdépendance; coopération, coordination	interaction, coopération	'interdépendance' is not interplay; 'jeu réciproque' fits better
+minor	вплоть	prep	up to, right up to, down to	jusqu’à, jusque, y compris	jusqu'à	'y compris' adds a sense not in the source
+minor	вредительство	noun	sabotage, wrecking; act of sabotage	sabotage, destruction; acte de sabotage	sabotage	'destruction' is too broad for 'wrecking' (deliberate sabotage)
+minor	высосать	verb	to suck out	sucer, aspirer	aspirer, vider en suçant	bare 'sucer' loses the 'out' sense; 'aspirer, vider en suçant'
+minor	гуливать	verb	to stroll, to take a walk ; iterative of гуля́ть; to have fun ; iterative of гуля́ть	se promener, flâner; itératif; s’amuser; itératif	se promener (souvent)	bare 'itératif' given as a sense; should be a usage note
+minor	двуединый	adj	biune	biun	à la fois double et un	'biun' barely attested in French; a paraphrase reads better
+minor	завешивать	verb	to close by hanging something over it	couvrir d’une tenture	couvrir, voiler (en suspendant)	'tenture' is too narrow; any hung cover
+minor	заклеивать	verb	to glue up, to stick up, to tape; to plaster with	coller, recoller, scotcher; placarder, couvrir de	fermer en collant, coller	'recoller' means glue back; sense is to seal or tape over
+minor	заколебать	verb	to begin to shake, to begin to rock/sway	commencer à secouer, commencer à balancer	exaspérer; se mettre à balancer	misses main colloquial sense 'exaspérer, saouler'; 'secouer' a bit off
+minor	закусывать	verb	to bite; to have a snack, to get a bite, to eat; to take	mordre; casser la croûte, manger un morceau, manger; prendre en accompagnement	manger un morceau	'prendre en accompagnement' awkward for eating something after a drink
+minor	копёр	noun	pile driver; headframe	sonnette de battage, batteuse de pieux; chevalement	sonnette de battage; chevalement	'batteuse de pieux' is not the term; French says 'batteur de pieux'
+minor	мало ли	adv	not little, not few; who knows, you never know	pas peu, pas qu’un peu; qui sait, on ne sait jamais	qui sait, on ne sait jamais	'pas qu'un peu' is an odd, unnatural rendering
+minor	молодчик	noun	a young man	jeune homme	jeune voyou, sbire	neutral 'jeune homme' misses the usual pejorative sense (thug, henchman)
+minor	муторный	adj	ghastly, unpleasant	affreux, désagréable	pénible, écœurant	'affreux' is too strong; муторный is tedious, dreary, nauseating
+minor	мыльная опера	noun	soap opera	feuilleton à l’eau de rose	feuilleton télévisé, soap	'à l'eau de rose' adds sentimental nuance; plain 'feuilleton' or 'soap'
+minor	на короткой ноге	phrase	on good terms	en bons termes	à tu et à toi	'en bons termes' too weak; idiom means on intimate, familiar terms
+minor	наглядный	adj	clear; visual, graphic	clair; visuel, illustré	clair, démonstratif, visuel	'illustré' is off for 'graphic'; 'graphique' or 'démonstratif' fits
+minor	наименее	adv	the least, least of all	le moins, moins que tout	le moins	'moins que tout' is a calque; natural: 'moins que quiconque', 'le moins de tous'
+minor	налысо	adv	to the skin, closely	à ras, de près	à zéro, à ras	idiomatic French for shaving the head is 'à zéro'; 'de près' is loose
+minor	нечистопородный	adj	not purebred	pas de race pure	de race impure	'pas de race pure' clumsy; 'qui n'est pas de race pure' or 'bâtard'
+minor	новая метла по-новому метёт	proverb	a new broom sweeps clean	un balai neuf balaie bien	tout nouveau, tout beau	literal calque of the English proverb, not an established French saying
+minor	новобрачный	adj	newlywed	jeune marié	de jeunes mariés	adjective rendered as noun 'jeune marié'
+minor	обливание	noun	spilling , pouring , dousing , affusion	renversement, versement, aspersion, affusion	arrosage, aspersion	'versement' reads chiefly as payment; 'déversement' or 'arrosage' is clearer
+minor	обмереть	verb	to faint, to lose consciousness; to go numb, to freeze; to skip a beat	s’évanouir, perdre connaissance; s’engourdir, se figer; manquer un battement	défaillir, se figer	'manquer un battement' is a calque; say 'le cœur cesse de battre'
+minor	окутать	verb	to wrap; to cloak , to shroud	envelopper; draper, voiler	envelopper, voiler	'draper' is off for cloak/shroud; 'recouvrir, voiler' is better
+minor	оркский	adj	orkish	orque	des orques	'orque' is a noun; adjectival use awkward, 'des orques' more natural
+minor	оставить в покое	verb	to leave alone, to leave in peace, to let be	laisser tranquille, laisser en paix, laisser faire	laisser tranquille	'laisser faire' means let things happen, not leave someone be
+minor	откусить	verb	to bite off, to take a bite; to snap off, to nip off	arracher d’un coup de dents, croquer un morceau; couper net, pincer	arracher d'un coup de dents	'pincer' is pinch; nip off is 'sectionner'
+minor	партийность	noun	party affiliation; party spirit, partisanship; occurrence of party principles	appartenance à un parti; esprit de parti, partialité; application des principes du parti	appartenance à un parti	'partialité' is bias; partisanship here is 'esprit partisan'
+minor	перевязывать	verb	to tie up, to cord; to tie up again, to cord again; to bandage; to knit again, to have knitted again	ficeler, lier; ficeler de nouveau, relier; panser, bander; retricoter, faire retricoter	ficeler; panser	'relier' means connect/bind, not tie again
+minor	перекладывать	verb	to shift, to move, to put/place elsewhere; to shift; to interlay; to set up/put in again; to arrange, to transpose; to put too much; to trim	déplacer, mettre ailleurs; transférer; intercaler; remettre en place; arranger, transposer; mettre en trop; tailler	déplacer, mettre ailleurs	'mettre en trop' unnatural; 'trop mettre'; 'remettre en place' loose
+minor	пиздючество	noun	Young age, a period when a person is considered to be youth	jeune âge, période où l’on est considéré comme jeune	jeunesse (vulgaire)	neutral French loses the strongly vulgar register of the Russian
+minor	писклявый	adj	squeaky	criard, aigu	piaillard, fluet	'criard' is shrill/loud rather than squeaky
+minor	подрифтить	verb	to have a drift, to go for a drift, to drift for a while	faire un drift, aller drifter, drifter un moment	faire du drift un moment	'faire un drift' is unnatural; French says 'faire du drift'
+minor	подъёбщик	noun	joker	blagueur	chambreur	'blagueur' loses the vulgar, mocking sense; 'chambreur' or 'charrieur' closer
+minor	полжизни	noun	half a lifetime	moitié de la vie	la moitié d’une vie	natural French is 'la moitié d’une vie'
+minor	попросту	adv	simply, merely, just; simply; simply. quite simply, plainly	simplement, seulement, juste; simplement; tout simplement, franchement	simplement, sans façon	'franchement' means frankly; 'plainly' here is 'sans façon, tout bonnement'
+minor	посолить	verb	to salt; to pickle, to corn	saler; mariner, saumurer	saler	'mariner' implies vinegar marinade; salt-curing is 'saler, saumurer'
+minor	постылеть	verb	to bother, to annoy, to disgust	lasser, excéder, dégoûter	devenir odieux, lasser	verb is intransitive 'become hateful'; transitive glosses shift the construction
+minor	поутихнуть	verb	To calm down; to quiet down, to die down [with к ]; To sucede, to subside	se calmer; s’apaiser, retomber (avec la préposition k); décroître, s’atténuer	se calmer, s’apaiser	carries over the garbled source note '(avec la préposition k)'
+minor	причмокнуть	verb	to smack one's lips once	faire claquer ses lèvres une fois	claquer des lèvres	literal calque; natural French is 'claquer des lèvres', drop 'une fois'
+minor	разгрузка	noun	unloading; relief	déchargement; soulagement	déchargement	relief here is load reduction: 'allègement' fits better than 'soulagement'
+minor	раскатистый	adj	rolling, resounding	roulant, retentissant	roulant, grondant, retentissant	'roulant' for sound is awkward; 'grondant' or 'qui roule' better
+minor	семенодоля	noun	seed lobe, cotyledon	lobe séminal, cotylédon	cotylédon	'lobe séminal' is a calque, not a French botanical term
+minor	сердцевинный	adj	core, kernel	de cœur, du noyau	de la moelle, du cœur (bois)	'de cœur' ambiguous (heart, love); 'de la moelle' or 'central' clearer
+minor	сойлешник	noun	Kazakh individual, who calls to speak and learn the Kazakh language	Kazakh qui appelle à parler et à apprendre la langue kazakhe	militant de la langue kazakhe	literal calque of odd English; 'appelle à parler' is awkward
+minor	сунуть нос	verb	to stick one's nose in	fourrer son nez partout	fourrer son nez dans	'partout' adds a generality; 'fourrer son nez dans' is the match
+minor	сыроварческий	adj	cheesemaker	de fromager	fromager	'de fromager' is of a cheesemaker; adjective 'fromager' (cheesemaking) is better
+minor	телевизионщик	noun	TV worker, member of a TV crew, broadcaster	employé de la télévision, membre d’une équipe de télévision, présentateur	homme de télévision	'présentateur' narrows broadcaster; 'professionnel de la télévision' fits
+minor	тягучий	adj	viscous, viscid, syrupy, malleable, ductile; slow, leisured, leisurely	visqueux, sirupeux, malléable, ductile; lent, traînant, nonchalant	visqueux; traînant, lent	'nonchalant' is about attitude; 'leisurely' here is slow, drawn-out
+minor	узнавание	noun	cognizance, recognition	connaissance, reconnaissance	reconnaissance	'connaissance' is knowledge, not recognition/cognizance
+minor	уйма	noun	lots, heaps, a tremendous lot, masses	masse, tas, énormément, foule	masse, tas	'énormément' is an adverb; the headword is a noun
+minor	уплотнять	verb	to compact, consolidate; to gasket, pack, seal; to make give up a part of their accommodation, to make share their dwelling with another family	compacter, consolider; rendre étanche, garnir, sceller; contraindre à céder une partie de son logement, à partager son logement avec une autre famille	tasser, compacter; étancher	'sceller' is off for sealing a joint; 'étancher' or 'jointoyer' fits
+minor	упросить	verb	to entreat, to beg, to beseech, to prevail	supplier, implorer, conjurer, fléchir par ses prières	obtenir à force de prières	perfective: obtain by begging; 'supplier, implorer' render only the attempt
+minor	утерять	verb	to lose, to forfeit	perdre, être privé	perdre	'être privé' lacks 'de' and reads incomplete for 'forfeit'
+minor	чистюля	noun	an excessive lover of cleanliness	maniaque excessif de la propreté	maniaque de la propreté	'excessif' is redundant after 'maniaque'
+minor	эпигея	noun	epigaea	épigée	Epigaea (plante)	plant genus; 'épigée' reads as the botany adjective, better 'Epigaea'
+wrong	гимназический	adj	gymnasium	de lycée, du gymnase	de lycée	'gymnase' in French is a sports hall: false friend for gymnasium school
+wrong	лёгкая походка	noun	amble	amble, pas léger	démarche légère	French 'amble' is a horse's pacing gait, false friend of English amble
+wrong	отсортировать	verb	to sort out, reject, cull	trier, rebuter, écarter	trier, mettre au rebut	'rebuter' means to repel or discourage; reject here is 'mettre au rebut'
+wrong	отхуячить	verb	to fuck	baiser	tabasser, trancher (vulg.)	'baiser' is sexual; word means beat up or chop off (vulgar)
+wrong	расплавить	verb	to melt , to found, to fuse	fondre, faire fondre, fusionner	faire fondre	'fusionner' means merge; 'fuse' here is melt (fondre)
+wrong	теплить	verb	to soften, to warm, to make kinder	attendrir, réchauffer, rendre plus bienveillant	entretenir (flamme, espoir)	теплить means keep alight (lamp, hope), not 'attendrir'
+wrong	трахнуть	verb	to bang, to boom; to crash, to bang; to lay, to bang, to screw	cogner, faire boum; s’écraser, cogner; baiser, sauter, se taper (vulgaire)	cogner, retentir; baiser	's'écraser' is a vehicle crash; here 'crash' is a loud bang (retentir)

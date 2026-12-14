@@ -29,6 +29,8 @@ for (const f of fs.readdirSync(path.join(W, 'run2')).filter((f) => f.startsWith(
   const batch = `L${f.slice(4, 7)}`;
   for (const o of readN(path.join(W, 'run2', f))) got.set(o.id, { ...o, batch, prompt: pMain });
 }
+input.push(...readN(path.join(W, 'run3', 'batch-000.ndjson')));
+for (const o of readN(path.join(W, 'run3', 'out-000.ndjson'))) got.set(o.id, { ...o, batch: 'P000', prompt: pMain });
 for (const o of readN(path.join(W, 'retry/out-r1.ndjson'))) got.set(o.id, { ...o, batch: 'r1', prompt: `${pMain}+${pRetry}` });
 const out = [], bad = [];
 for (const r of input) {

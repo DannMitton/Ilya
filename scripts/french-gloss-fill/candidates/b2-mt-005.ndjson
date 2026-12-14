@@ -219,6 +219,7 @@
 {"word":"сию минуту","f":"tout de suite","F":"immédiatement, à la minute même, instantanément, tout de suite; un instant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-005","date":"2026-12-14"}
 {"word":"сию секунду","f":"tout de suite","F":"immédiatement, à la seconde même, instantanément, tout de suite","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-005","date":"2026-12-14"}
 {"word":"горизонт событий","f":"horizon","F":"horizon des événements","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-005","date":"2026-12-14"}
+{"word":"гуру","stub":1,"f":"gourou","F":"gourou","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-005","date":"2026-12-14"}
 {"word":"чир","f":"corégone","F":"corégone","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-005","date":"2026-12-14"}
 {"word":"и краткое","f":"i bref","F":"nom de la lettre i bref de l’alphabet cyrillique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-005","date":"2026-12-14"}
 {"word":"ховеркрафт","f":"aéroglisseur","F":"aéroglisseur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-005","date":"2026-12-14"}

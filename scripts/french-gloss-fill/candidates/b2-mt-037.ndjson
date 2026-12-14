@@ -68,6 +68,7 @@
 {"word":"исковой","f":"de procès","F":"d’action en justice, de procès","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-037","date":"2026-12-14"}
 {"word":"начисто","f":"au propre","F":"au propre; carrément, catégoriquement, franchement, net","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-037","date":"2026-12-14"}
 {"word":"подпольный","f":"clandestin","F":"clandestin","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-037","date":"2026-12-14"}
+{"word":"смысловой","stub":1,"f":"sémantique","F":"sémantique; de sens","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-037","date":"2026-12-14"}
 {"word":"матросский","f":"de marin","F":"de marin; des marins","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-037","date":"2026-12-14"}
 {"word":"долгожданный","f":"tant attendu","F":"tant attendu","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-037","date":"2026-12-14"}
 {"word":"одесский","f":"d’Odessa","F":"d’Odessa; odessite","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-037","date":"2026-12-14"}
@@ -190,6 +191,7 @@
 {"word":"пуэр","f":"pu-erh","F":"pu-erh","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-037","date":"2026-12-14"}
 {"word":"северо-западный","f":"du nord-ouest","F":"nord-ouest, du nord-ouest","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-037","date":"2026-12-14"}
 {"word":"одиночный","f":"isolé","F":"isolé, individuel, seul","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-037","date":"2026-12-14"}
+{"word":"цветовой","stub":1,"f":"de couleur","F":"de couleur, chromatique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-037","date":"2026-12-14"}
 {"word":"эстрадный","f":"de variétés","F":"de variétés, de music-hall","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-037","date":"2026-12-14"}
 {"word":"генеральский","f":"de général","F":"de général","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-037","date":"2026-12-14"}
 {"word":"кубический","f":"cubique","F":"cubique; cube","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-037","date":"2026-12-14"}

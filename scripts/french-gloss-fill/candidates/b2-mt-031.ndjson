@@ -1,6 +1,7 @@
 {"word":"качок","f":"gros bras","F":"personne à la musculature excessive; homme musclé; culturiste","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
 {"word":"погрузочный","f":"de chargement","F":"de chargement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
 {"word":"сухой закон","f":"prohibition","F":"loi sèche, prohibition","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
+{"word":"огневой","stub":1,"f":"de feu","F":"de feu; ardent, passionné; fervent, fougueux, turbulent, vif, plein d’entrain","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
 {"word":"кочан","f":"pomme de chou","F":"pomme de chou; tête, caboche","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
 {"word":"тучнеть","f":"engraisser","F":"engraisser, prendre de l’embonpoint; devenir fertile","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
 {"word":"грозовой","f":"orageux","F":"orageux","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
@@ -16,6 +17,7 @@
 {"word":"пословный","f":"mot à mot","F":"mot à mot, mot par mot","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
 {"word":"сотворить","f":"créer","F":"créer; faire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
 {"word":"пустословный","f":"vide de sens","F":"vide de sens, absurde","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
+{"word":"световой","stub":1,"f":"lumineux","F":"de lumière; lumineux","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
 {"word":"подчинить","f":"subordonner","F":"subordonner, placer, placer sous le commandement; soumettre; consacrer; subordonner","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
 {"word":"тупизна","f":"bêtise","F":"bêtise","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
 {"word":"вязальщик","f":"tricoteur","F":"tricoteur; lieur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}

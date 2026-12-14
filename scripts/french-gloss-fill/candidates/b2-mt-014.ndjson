@@ -136,6 +136,7 @@
 {"word":"воздаяние","f":"rétribution","F":"rétribution, récompense, châtiment, revanche, vengeance","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-014","date":"2026-12-14"}
 {"word":"компенсация","f":"compensation","F":"compensation, indemnisation","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-014","date":"2026-12-14"}
 {"word":"проппант","f":"agent de soutènement","F":"agent de soutènement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-014","date":"2026-12-14"}
+{"word":"видовой","stub":1,"f":"aspectuel","F":"aspectuel; spécifique, d’espèce; de paysage","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-014","date":"2026-12-14"}
 {"word":"спешиваться","f":"mettre pied à terre","F":"mettre pied à terre, descendre de cheval","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-014","date":"2026-12-14"}
 {"word":"выравнивать","f":"égaliser","F":"égaliser, aplanir, niveler; aplatir; lisser; aligner, mettre en ligne; égaliser; justifier","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-014","date":"2026-12-14"}
 {"word":"выровнять","f":"égaliser","F":"égaliser, aplanir, niveler; aplatir; lisser; aligner, mettre en ligne; égaliser; justifier","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-014","date":"2026-12-14"}

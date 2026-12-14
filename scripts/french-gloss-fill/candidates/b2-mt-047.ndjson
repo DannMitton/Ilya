@@ -196,6 +196,7 @@
 {"word":"взаимопомощь","f":"entraide","F":"entraide, assistance mutuelle","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-047","date":"2026-12-14"}
 {"word":"гидростанция","f":"centrale hydraulique","F":"centrale hydraulique, centrale hydroélectrique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-047","date":"2026-12-14"}
 {"word":"гидроэлектростанция","f":"centrale hydraulique","F":"centrale hydroélectrique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-047","date":"2026-12-14"}
+{"word":"курятина","stub":1,"f":"poulet","F":"viande de poulet, poulet","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-047","date":"2026-12-14"}
 {"word":"повалять","f":"rouler un moment","F":"rouler un moment; traîner","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-047","date":"2026-12-14"}
 {"word":"кривляться","f":"grimacer","F":"grimacer, faire des grimaces; prendre des airs, minauder","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-047","date":"2026-12-14"}
 {"word":"вцепляться","f":"s’agripper","F":"saisir, empoigner, s’agripper, se cramponner","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-047","date":"2026-12-14"}

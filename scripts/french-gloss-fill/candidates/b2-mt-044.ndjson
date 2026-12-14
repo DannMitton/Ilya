@@ -1,8 +1,10 @@
 {"word":"всесторонний","f":"exhaustif","F":"exhaustif, approfondi, global, détaillé, complet, holistique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"десятилетний","f":"de dix ans","F":"de dix ans; décennal; âgé de dix ans","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"малолетний","f":"mineur","F":"juvénile, mineur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"строевой","stub":1,"f":"d’exercice","F":"d’exercice, d’ordre serré; de première ligne; de construction","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"полковой","f":"de régiment","F":"de régiment; régimentaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"паровой","f":"à vapeur","F":"à vapeur; en jachère","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"воровской","stub":1,"f":"de voleurs","F":"de voleurs; chapardeur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"штабной","f":"d’état-major","F":"d’état-major","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"заказной","f":"sur commande","F":"fait sur commande; fait sur mesure; recommandé; protégé, réservé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"выпускной","f":"d’échappement","F":"d’échappement; de fin d’études","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
@@ -130,7 +132,9 @@
 {"word":"болевой","f":"de douleur","F":"de douleur; douloureux","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"рулевой","f":"de direction","F":"de direction, de gouvernail","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"ходовой","f":"de marche","F":"de marche, de roulement; vendable, demandé, qui se vend bien, très recherché; courant, d’usage courant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"зерновой","stub":1,"f":"céréalier","F":"de grain, céréalier","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"кормовой","f":"de poupe","F":"de poupe, arrière","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"буровой","stub":1,"f":"de forage","F":"de sondage, de forage","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"призывной","f":"de conscription","F":"de recrutement, de conscription","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"тормозной","f":"de freinage","F":"de frein, de freinage","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"рублёвый","f":"en roubles","F":"en roubles; d’un rouble","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
@@ -199,6 +203,7 @@
 {"word":"тридцатилетний","f":"de trente ans","F":"de trente ans; âgé de trente ans","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"плавучий","f":"flottant","F":"flottant; qui flotte, à flot","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"нормативно-правовой","f":"réglementaire","F":"réglementaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
+{"word":"долговой","stub":1,"f":"de dette","F":"de dette, d’endettement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"пусковой","f":"de démarrage","F":"de démarrage, de lancement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"спусковой","f":"de détente","F":"de détente, de déclenchement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}
 {"word":"оперативно-разыскной","f":"d’enquête","F":"d’enquête opérationnelle","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-044","date":"2026-12-14"}

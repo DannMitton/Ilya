@@ -28,13 +28,18 @@ const keep = (r) => {
   if (!open(r.w)) { filled.push([r.w, core.get(r.w).f, (gloss.get(r.w)?.F || '').slice(0, 80)]); return false; }
   return true;
 };
-const wd = readN(path.join(W, 'wikdict-candidates.ndjson')).filter(keep);
-fs.writeFileSync(path.join(C, 'b1-wikdict.ndjson'), wd.map((r) => JSON.stringify({ word: r.w, f: r.f, F: r.F, src: 'wikdict', score: r.score })).join('\n') + '\n');
+// Stub replacements (select-stubs.mjs): P2 rows and every run3 (P1) word.
+const stub = new Set(readN(path.join(W, 'stub-overwrite.ndjson')).map((r) => r.w));
+for (const r of readN(path.join(W, 'run3', 'batch-000.ndjson'))) stub.add(r.w);
+const keep0 = keep;
+const keepS = (r) => (stub.has(r.w) && !taken.has(r.w) ? true : keep0(r));
+const wd = readN(path.join(W, 'wikdict-candidates.ndjson')).filter(keepS);
+fs.writeFileSync(path.join(C, 'b1-wikdict.ndjson'), wd.map((r) => JSON.stringify({ word: r.w, ...(stub.has(r.w) ? { stub: 1 } : {}), f: r.f, F: r.F, src: 'wikdict', score: r.score })).join('\n') + '\n');
 const byBatch = new Map();
 for (const r of readN(path.join(W, 'mt-candidates.ndjson'))) {
-  if (!keep(r)) continue;
+  if (!keepS(r)) continue;
   if (!byBatch.has(r.batch)) byBatch.set(r.batch, []);
-  byBatch.get(r.batch).push({ word: r.w, f: r.f, F: r.F, model: r.model, prompt: r.prompt, batch: `b2-${r.batch}`, date: r.date });
+  byBatch.get(r.batch).push({ word: r.w, ...(stub.has(r.w) ? { stub: 1 } : {}), f: r.f, F: r.F, model: r.model, prompt: r.prompt, batch: `b2-${r.batch}`, date: r.date });
 }
 let mt = 0;
 for (const [b, rows] of byBatch) { mt += rows.length; fs.writeFileSync(path.join(C, `b2-mt-${b}.ndjson`), rows.map((r) => JSON.stringify(r)).join('\n') + '\n'); }

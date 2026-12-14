@@ -160,6 +160,7 @@
 {"word":"плетью обуха не перешибёшь","f":"inutile de lutter","F":"c’est le pot de terre contre le pot de fer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-057","date":"2026-12-14"}
 {"word":"тупой как валенок","f":"bête comme ses pieds","F":"bête comme ses pieds","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-057","date":"2026-12-14"}
 {"word":"полошить","f":"alarmer","F":"inquiéter, effrayer, alarmer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-057","date":"2026-12-14"}
+{"word":"аттик","stub":1,"f":"attique","F":"attique; type de mur décoratif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-057","date":"2026-12-14"}
 {"word":"неустоечный","f":"de pénalité","F":"de pénalité, de dédommagement contractuel","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-057","date":"2026-12-14"}
 {"word":"нервно-паралитический газ","f":"gaz neurotoxique","F":"gaz neurotoxique, agent neurotoxique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-057","date":"2026-12-14"}
 {"word":"евстахиева труба","f":"trompe d’Eustache","F":"trompe d’Eustache","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-057","date":"2026-12-14"}

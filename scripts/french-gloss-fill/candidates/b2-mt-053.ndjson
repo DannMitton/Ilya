@@ -29,6 +29,7 @@
 {"word":"кокосовый","f":"de coco","F":"de coco","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-053","date":"2026-12-14"}
 {"word":"андаманский","f":"andamanais","F":"andamanais","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-053","date":"2026-12-14"}
 {"word":"десертный","f":"de dessert","F":"de dessert","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-053","date":"2026-12-14"}
+{"word":"голевой","stub":1,"f":"de but","F":"de but","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-053","date":"2026-12-14"}
 {"word":"подпиливать","f":"raccourcir à la scie","F":"raccourcir à la scie; scier à la base","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-053","date":"2026-12-14"}
 {"word":"доминиканский","f":"dominicain","F":"dominicain","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-053","date":"2026-12-14"}
 {"word":"зарядовый","f":"de charge","F":"de charge","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-053","date":"2026-12-14"}

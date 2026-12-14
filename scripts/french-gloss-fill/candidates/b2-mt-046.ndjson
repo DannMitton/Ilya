@@ -127,8 +127,11 @@
 {"word":"горнодобывающий","f":"minier","F":"minier, d’extraction minière","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
 {"word":"длиннющий","f":"très long","F":"très long","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
 {"word":"связующий","f":"de liaison","F":"de liaison, liant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
+{"word":"гостевой","stub":1,"f":"d’invité","F":"d’invité, pour les invités","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
 {"word":"вещевой","f":"d’objets","F":"de choses, d’objets, de marchandises","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
 {"word":"клещевой","f":"de tique","F":"de tique, d’acarien","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
+{"word":"дымовой","stub":1,"f":"de fumée","F":"de fumée","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
+{"word":"ветровой","stub":1,"f":"du vent","F":"du vent, éolien","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
 {"word":"ржаной","f":"de seigle","F":"de seigle","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
 {"word":"расчётливый","f":"calculateur","F":"prudent, calculateur; intéressé, calculateur; économe, regardant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
 {"word":"незадачливый","f":"malchanceux","F":"malchanceux","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
@@ -224,6 +227,8 @@
 {"word":"просветительский","f":"éducatif","F":"éducatif, éclairant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
 {"word":"давешний","f":"récent","F":"récent","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
 {"word":"беговой","f":"de course","F":"de course à pied; de course, de courses; de fond","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
+{"word":"узловой","stub":1,"f":"de jonction","F":"de jonction, de correspondance; nodal, nodulaire; capital, clé, principal, central","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
+{"word":"смотровой","stub":1,"f":"d’inspection","F":"d’inspection; d’observation, de guet","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
 {"word":"подставной","f":"placé dessous","F":"placé dessous; placé à côté; factice, faux","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
 {"word":"незатейливый","f":"simple","F":"simple, sans prétention","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
 {"word":"парковый","f":"de parc","F":"de parc","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}

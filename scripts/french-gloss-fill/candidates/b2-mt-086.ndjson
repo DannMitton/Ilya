@@ -240,6 +240,7 @@
 {"word":"лаловый","f":"de rubis","F":"de rubis","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-086","date":"2026-12-14"}
 {"word":"смарагдовый","f":"d’émeraude","F":"d’émeraude","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-086","date":"2026-12-14"}
 {"word":"ясен пень","f":"bien sûr","F":"bien sûr, évidemment","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-086","date":"2026-12-14"}
+{"word":"распекать","stub":1,"f":"sermonner","F":"gronder, sermonner","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-086","date":"2026-12-14"}
 {"word":"по-начальнически","f":"avec autorité","F":"avec autorité, sur un ton de commandement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-086","date":"2026-12-14"}
 {"word":"беттер","f":"batteur","F":"batteur (baseball, cricket)","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-086","date":"2026-12-14"}
 {"word":"бяша","f":"appel aux moutons","F":"interjection pour appeler un mouton ou une chèvre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-086","date":"2026-12-14"}

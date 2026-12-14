@@ -8,14 +8,7 @@ import { loadRealDictionary, measureRepertoire, type RepertoireMeasure } from '.
 
 /** Page blanks that stay, each with its reason (desk to review with Dann). */
 const PAGE_EXCEPTIONS: Record<string, string> = {
-	синеве: 'French Wiktionnaire’s only entry for the spelling is a form of the surname Синев',
-	синевой: 'French Wiktionnaire’s only entry for the spelling is a form of the surname Синев',
-	боевой: 'French Wiktionnaire’s only entry for the spelling is a form of the surname Боев',
-	кочевой: 'French Wiktionnaire’s only entry for the spelling is a form of the surname Кочев',
-	снеговой: 'French Wiktionnaire’s only entry for the spelling is a form of the surname Снегов',
-	передней: 'French Wiktionnaire’s only entry for the spelling is a form of the adjective Передний (capitalised, as a name)',
 	громовая: 'English Wiktionary points громовый and громовой at each other; neither holds a meaning',
-	откликнуться: 'French Wiktionnaire points at откликаться, which has no French; lane B translates it',
 	б: 'the letter бэ; the page’s English “would” is the particle бы’s clitic reading',
 };
 

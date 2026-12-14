@@ -84,6 +84,7 @@
 {"word":"полдесятого","f":"neuf heures et demie","F":"neuf heures et demie, neuf heures trente","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-032","date":"2026-12-14"}
 {"word":"пол-одиннадцатого","f":"dix heures et demie","F":"dix heures et demie, dix heures trente","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-032","date":"2026-12-14"}
 {"word":"полдвенадцатого","f":"onze heures et demie","F":"onze heures et demie, onze heures trente","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-032","date":"2026-12-14"}
+{"word":"магараджа","stub":1,"f":"maharadja","F":"maharadja","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-032","date":"2026-12-14"}
 {"word":"шабер","f":"grattoir","F":"grattoir à main","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-032","date":"2026-12-14"}
 {"word":"шабёр","f":"voisin","F":"voisin","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-032","date":"2026-12-14"}
 {"word":"груббер","f":"extirpateur","F":"extirpateur, cultivateur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-032","date":"2026-12-14"}

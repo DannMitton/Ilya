@@ -135,6 +135,7 @@
 {"word":"читательский","f":"de lecteur","F":"de lecteur, des lecteurs","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-038","date":"2026-12-14"}
 {"word":"тульский","f":"de Toula","F":"de Toula; originaire de Toula","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-038","date":"2026-12-14"}
 {"word":"основополагающий","f":"fondamental","F":"de base, fondamental","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-038","date":"2026-12-14"}
+{"word":"корневой","stub":1,"f":"de racine","F":"de racine, radical","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-038","date":"2026-12-14"}
 {"word":"войсковой","f":"militaire","F":"de l’armée, militaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-038","date":"2026-12-14"}
 {"word":"лизинговый","f":"de crédit-bail","F":"de crédit-bail, de leasing","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-038","date":"2026-12-14"}
 {"word":"маркетинговый","f":"de marketing","F":"de marketing, mercatique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-038","date":"2026-12-14"}

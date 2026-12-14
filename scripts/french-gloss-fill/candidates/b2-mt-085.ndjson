@@ -222,6 +222,7 @@
 {"word":"выпростать","f":"dégager","F":"sortir, dégager","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-085","date":"2026-12-14"}
 {"word":"стянуться","f":"se resserrer","F":"se serrer, se resserrer; se concentrer, se rassembler, se réunir","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-085","date":"2026-12-14"}
 {"word":"стягиваться","f":"se resserrer","F":"se serrer, se resserrer; se concentrer, se rassembler, se réunir","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-085","date":"2026-12-14"}
+{"word":"трутневой","stub":1,"f":"de faux-bourdon","F":"de faux-bourdon, d’abeille mâle","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-085","date":"2026-12-14"}
 {"word":"неуступчивый","f":"intransigeant","F":"intransigeant, inflexible","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-085","date":"2026-12-14"}
 {"word":"окладистый","f":"fourni","F":"(d’une barbe) fourni et épais","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-085","date":"2026-12-14"}
 {"word":"игольный","f":"d’aiguille","F":"d’aiguille","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-085","date":"2026-12-14"}

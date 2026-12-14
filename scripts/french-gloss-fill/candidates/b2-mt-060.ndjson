@@ -115,6 +115,7 @@
 {"word":"казацкий","f":"cosaque","F":"cosaque","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-060","date":"2026-12-14"}
 {"word":"соловецкий","f":"des Solovki","F":"des Solovki, des îles Solovetski; du district de Solovetski; du monastère des Solovki; Solovetski, Solovetskaïa, Solovetskoïe","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-060","date":"2026-12-14"}
 {"word":"организационно-правовой","f":"organisationnel","F":"organisationnel et juridique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-060","date":"2026-12-14"}
+{"word":"пластовой","stub":1,"f":"de couche","F":"de couche, de strate; stratifié, en couches","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-060","date":"2026-12-14"}
 {"word":"отправной","f":"de départ","F":"initial, de départ","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-060","date":"2026-12-14"}
 {"word":"островной","f":"insulaire","F":"d’île; insulaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-060","date":"2026-12-14"}
 {"word":"подписной","f":"d’abonnement","F":"d’abonnement; par souscription; signé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-060","date":"2026-12-14"}

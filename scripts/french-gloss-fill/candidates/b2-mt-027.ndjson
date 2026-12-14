@@ -176,6 +176,7 @@
 {"word":"никстамализация","f":"nixtamalisation","F":"nixtamalisation","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-027","date":"2026-12-14"}
 {"word":"разрыхлитель","f":"aérateur","F":"aérateur-ameublisseur; détergent; levure chimique","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-027","date":"2026-12-14"}
 {"word":"кича","f":"taule","F":"taule, cabane, prison","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-027","date":"2026-12-14"}
+{"word":"валовой","stub":1,"f":"brut","F":"brut","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-027","date":"2026-12-14"}
 {"word":"долготерпение","f":"longanimité","F":"longanimité, patience infinie","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-027","date":"2026-12-14"}
 {"word":"аренби","f":"R&B contemporain","F":"R&B contemporain","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-027","date":"2026-12-14"}
 {"word":"сельдерейный","f":"de céleri","F":"de céleri","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-027","date":"2026-12-14"}
