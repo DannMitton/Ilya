@@ -1,0 +1,250 @@
+{"id": 7251, "w": "пино-нуар", "f": "pinot noir", "F": "pinot noir"}
+{"id": 7252, "w": "хвоепад", "f": "chute des aiguilles", "F": "chute des aiguilles des conifères"}
+{"id": 7253, "w": "моавитянин", "f": "Moabite", "F": "Moabite"}
+{"id": 7254, "w": "аравитянин", "f": "Arabe", "F": "Arabe"}
+{"id": 7255, "w": "ржевитянин", "f": "habitant de Rjev", "F": "habitant de Rjev"}
+{"id": 7256, "w": "москвитянин", "f": "Moscovite", "F": "Moscovite"}
+{"id": 7257, "w": "псковитянин", "f": "habitant de Pskov", "F": "habitant de Pskov"}
+{"id": 7258, "w": "пскович", "f": "habitant de Pskov", "F": "habitant de Pskov"}
+{"id": 7259, "w": "островитянин", "f": "insulaire", "F": "insulaire"}
+{"id": 7260, "w": "тверитянин", "f": "habitant de Tver", "F": "habitant de Tver"}
+{"id": 7261, "w": "критянин", "f": "Crétois", "F": "Crétois"}
+{"id": 7262, "w": "лаотянин", "f": "Laotien", "F": "Laotien"}
+{"id": 7263, "w": "иркутянин", "f": "habitant d’Irkoutsk", "F": "habitant d’Irkoutsk"}
+{"id": 7264, "w": "шуянин", "f": "habitant de Chouïa", "F": "habitant de Chouïa"}
+{"id": 7265, "w": "коринфянин", "f": "Corinthien", "F": "Corinthien"}
+{"id": 7266, "w": "прокиснуть", "f": "s’aigrir", "F": "s’aigrir, tourner"}
+{"id": 7267, "w": "кариньян", "f": "carignan", "F": "carignan"}
+{"id": 7268, "w": "зерновоз", "f": "céréalier", "F": "navire céréalier"}
+{"id": 7269, "w": "зерновозка", "f": "charrette à grain", "F": "charrette à grain; camion céréalier"}
+{"id": 7270, "w": "караульня", "f": "corps de garde", "F": "corps de garde"}
+{"id": 7271, "w": "кельня", "f": "truelle", "F": "truelle"}
+{"id": 7272, "w": "купальня", "f": "bains", "F": "établissement de bains"}
+{"id": 7273, "w": "льнопрядильня", "f": "filature de lin", "F": "filature de lin"}
+{"id": 7274, "w": "маслобойня", "f": "beurrerie", "F": "beurrerie, laiterie"}
+{"id": 7275, "w": "маслодельня", "f": "beurrerie", "F": "beurrerie, laiterie"}
+{"id": 7276, "w": "мукомольня", "f": "moulin à farine", "F": "minoterie, moulin à farine"}
+{"id": 7277, "w": "мясохладобойня", "f": "abattoir", "F": "abattoir frigorifique"}
+{"id": 7278, "w": "овчарня", "f": "bergerie", "F": "bergerie"}
+{"id": 7279, "w": "ожидальня", "f": "salle d’attente", "F": "salle d’attente"}
+{"id": 7280, "w": "опочивальня", "f": "chambre à coucher", "F": "chambre à coucher"}
+{"id": 7281, "w": "парильня", "f": "étuve", "F": "étuve, salle de sudation"}
+{"id": 7282, "w": "печатня", "f": "imprimerie", "F": "imprimerie"}
+{"id": 7283, "w": "пешня", "f": "pic à glace", "F": "pic à glace"}
+{"id": 7284, "w": "плавильня", "f": "fonderie", "F": "fonderie"}
+{"id": 7285, "w": "поварня", "f": "cuisine", "F": "cuisine"}
+{"id": 7286, "w": "пожня", "f": "chaume", "F": "chaume; pré"}
+{"id": 7287, "w": "почивальня", "f": "chambre à coucher", "F": "chambre à coucher"}
+{"id": 7288, "w": "псарня", "f": "chenil", "F": "chenil"}
+{"id": 7289, "w": "раздевальня", "f": "vestiaire", "F": "vestiaire"}
+{"id": 7290, "w": "сральня", "f": "chiottes", "F": "toilettes, chiottes"}
+{"id": 7291, "w": "ни рыба ни мясо", "f": "ni chair ni poisson", "F": "ni chair ni poisson"}
+{"id": 7292, "w": "салотопня", "f": "fonderie de suif", "F": "fonderie de suif"}
+{"id": 7293, "w": "салотопка", "f": "fonderie de suif", "F": "fonderie de suif"}
+{"id": 7294, "w": "пендельтюр", "f": "porte battante", "F": "porte battante, porte va-et-vient"}
+{"id": 7295, "w": "свинарня", "f": "porcherie", "F": "porcherie"}
+{"id": 7296, "w": "скворечня", "f": "nichoir", "F": "nichoir"}
+{"id": 7297, "w": "слесарня", "f": "serrurerie", "F": "atelier de métallurgie, serrurerie"}
+{"id": 7298, "w": "словолитня", "f": "fonderie", "F": "fonderie de caractères"}
+{"id": 7299, "w": "смоловарня", "f": "goudronnerie", "F": "goudronnerie"}
+{"id": 7300, "w": "смолокурня", "f": "goudronnerie", "F": "goudronnerie"}
+{"id": 7301, "w": "солеварница", "f": "saline", "F": "saline, marais salant"}
+{"id": 7302, "w": "солильня", "f": "saloir", "F": "saloir"}
+{"id": 7303, "w": "солодовня", "f": "malterie", "F": "malterie"}
+{"id": 7304, "w": "солодильня", "f": "malterie", "F": "malterie"}
+{"id": 7305, "w": "судомойня", "f": "plonge", "F": "local de plonge; arrière-cuisine"}
+{"id": 7306, "w": "сукновальня", "f": "foulerie", "F": "foulerie, moulin à foulon"}
+{"id": 7307, "w": "сушильня", "f": "séchoir", "F": "séchoir, étuve"}
+{"id": 7308, "w": "токарня", "f": "atelier de tournage", "F": "atelier de tournage"}
+{"id": 7309, "w": "точильня", "f": "aiguiserie", "F": "atelier d’affûtage, aiguiserie"}
+{"id": 7310, "w": "умывальня", "f": "salle d’eau", "F": "lavabos, salle d’eau"}
+{"id": 7311, "w": "утреня", "f": "matines", "F": "matines"}
+{"id": 7312, "w": "хладобойня", "f": "abattoir", "F": "abattoir frigorifique"}
+{"id": 7313, "w": "хлебопекарня", "f": "boulangerie", "F": "boulangerie"}
+{"id": 7314, "w": "цирюльня", "f": "boutique de barbier", "F": "boutique de barbier"}
+{"id": 7315, "w": "шерстобойня", "f": "lainerie", "F": "lainerie, filature de laine"}
+{"id": 7316, "w": "шорня", "f": "sellerie", "F": "sellerie"}
+{"id": 7317, "w": "мусарня", "f": "commissariat", "F": "commissariat (argot)"}
+{"id": 7318, "w": "шёлкопрядильня", "f": "filature de soie", "F": "filature de soie"}
+{"id": 7319, "w": "велоконюшня", "f": "équipe cycliste", "F": "équipe cycliste"}
+{"id": 7320, "w": "сходня", "f": "passerelle", "F": "passerelle, planche de débarquement"}
+{"id": 7321, "w": "злыдня", "f": "méchante femme", "F": "méchante femme; mégère"}
+{"id": 7322, "w": "делать погоду", "f": "donner le ton", "F": "donner le ton"}
+{"id": 7323, "w": "мотня", "f": "poche du filet", "F": "poche du filet, cul de chalut"}
+{"id": 7324, "w": "фигня", "f": "truc", "F": "truc; bêtises; foutaises; bagatelle"}
+{"id": 7325, "w": "матросня", "f": "matelots", "F": "matelots (péjoratif)"}
+{"id": 7326, "w": "пачкотня", "f": "barbouillage", "F": "barbouillage, gribouillage; bousillage"}
+{"id": 7327, "w": "руготня", "f": "injures", "F": "injures; jurons"}
+{"id": 7328, "w": "солдатня", "f": "soldatesque", "F": "soldatesque"}
+{"id": 7329, "w": "стряпня", "f": "cuisine", "F": "cuisine; plat; mixture, tambouille"}
+{"id": 7330, "w": "трескотня", "f": "crépitement", "F": "craquement, crépitement; bavardage, jacasserie"}
+{"id": 7331, "w": "шепотня", "f": "chuchotements", "F": "chuchotements"}
+{"id": 7332, "w": "херня", "f": "connerie", "F": "chose répugnante ou sans valeur; merde, conneries, truc"}
+{"id": 7333, "w": "офицерня", "f": "officiers", "F": "officiers (péjoratif)"}
+{"id": 7334, "w": "размазня", "f": "bouillie", "F": "bouillie"}
+{"id": 7335, "w": "волосня", "f": "tignasse", "F": "chevelure épaisse ou en désordre"}
+{"id": 7336, "w": "алкашня", "f": "poivrots", "F": "poivrots"}
+{"id": 7337, "w": "мельтешня", "f": "papillotement", "F": "papillotement, va-et-vient"}
+{"id": 7338, "w": "полупетля", "f": "demi-boucle", "F": "demi-boucle; immelmann"}
+{"id": 7339, "w": "ха-ха", "f": "ha ha", "F": "ha ha"}
+{"id": 7340, "w": "эмигрантский", "f": "d’émigré", "F": "d’émigrant, d’émigré"}
+{"id": 7341, "w": "объёмность", "f": "volume", "F": "volume, capacité; ampleur"}
+{"id": 7342, "w": "оттачивание", "f": "affûtage", "F": "affûtage, aiguisage; perfectionnement"}
+{"id": 7343, "w": "растекаться", "f": "se répandre", "F": "se répandre, couler; s’étaler"}
+{"id": 7344, "w": "мессенджер", "f": "messagerie", "F": "messager; messagerie instantanée"}
+{"id": 7345, "w": "отпереть", "f": "déverrouiller", "F": "déverrouiller"}
+{"id": 7346, "w": "телебогословие", "f": "téléthéologie", "F": "téléthéologie"}
+{"id": 7347, "w": "ток-шоу", "f": "talk-show", "F": "talk-show"}
+{"id": 7348, "w": "вместе с тем", "f": "en même temps", "F": "en même temps; de plus"}
+{"id": 7349, "w": "здравомыслие", "f": "bon sens", "F": "bon sens"}
+{"id": 7350, "w": "накаливать", "f": "chauffer à blanc", "F": "chauffer à très haute température; échauffer, attiser, faire monter la tension"}
+{"id": 7351, "w": "раскинуть", "f": "étendre", "F": "étendre, déployer; disposer, distribuer; dresser, monter"}
+{"id": 7352, "w": "обвивать", "f": "entourer", "F": "entourer, enlacer; s’enrouler autour"}
+{"id": 7353, "w": "пресс-секретарь", "f": "attaché de presse", "F": "attaché de presse, porte-parole"}
+{"id": 7354, "w": "штрафануть", "f": "mettre une amende", "F": "mettre une amende (familier)"}
+{"id": 7355, "w": "навивка", "f": "enroulement", "F": "enroulement, bobinage"}
+{"id": 7356, "w": "мультивалютный", "f": "multidevise", "F": "multidevise"}
+{"id": 7357, "w": "в свою очередь", "f": "à son tour", "F": "à son tour"}
+{"id": 7358, "w": "хватка", "f": "prise", "F": "prise, poigne; mordant, ténacité"}
+{"id": 7359, "w": "налаживать", "f": "régler", "F": "régler, réparer, remettre en état; organiser, arranger, établir; normaliser, aplanir; accorder; chasser"}
+{"id": 7360, "w": "брифинг", "f": "point de presse", "F": "briefing, point de presse"}
+{"id": 7361, "w": "ужесточить", "f": "durcir", "F": "durcir, rendre plus sévère"}
+{"id": 7362, "w": "сантименты", "f": "sentimentalité", "F": "sentimentalité, sentimentalisme"}
+{"id": 7363, "w": "пейзанин", "f": "paysan", "F": "paysan"}
+{"id": 7364, "w": "кампанейщина", "f": "efforts sporadiques", "F": "efforts sporadiques"}
+{"id": 7365, "w": "самоедство", "f": "autodénigrement", "F": "autocritique excessive, autodénigrement, tourment de soi"}
+{"id": 7366, "w": "барбершоп", "f": "salon de barbier", "F": "salon de barbier; barbershop (style musical)"}
+{"id": 7367, "w": "зампред", "f": "vice-président", "F": "vice-président"}
+{"id": 7368, "w": "разлагать", "f": "décomposer", "F": "décomposer, factoriser, résoudre; démoraliser, corrompre"}
+{"id": 7369, "w": "пиар", "f": "relations publiques", "F": "relations publiques; promotion, pub, battage"}
+{"id": 7370, "w": "общепринятый", "f": "communément admis", "F": "communément admis, conventionnel"}
+{"id": 7371, "w": "дефолт", "f": "défaut de paiement", "F": "défaut de paiement; valeur par défaut; défaut"}
+{"id": 7372, "w": "делать честь", "f": "faire honneur", "F": "faire honneur, rendre hommage"}
+{"id": 7373, "w": "бюджетник", "f": "fonctionnaire", "F": "employé du secteur public"}
+{"id": 7374, "w": "беспредел", "f": "anarchie", "F": "anarchie, scandale, arbitraire"}
+{"id": 7375, "w": "нефтепродукт", "f": "produit pétrolier", "F": "huile minérale, produit pétrolier"}
+{"id": 7376, "w": "отвердение", "f": "durcissement", "F": "durcissement; induration; callosité"}
+{"id": 7377, "w": "отвердеть", "f": "durcir", "F": "durcir, se raffermir"}
+{"id": 7378, "w": "гаситель", "f": "amortisseur", "F": "amortisseur, suppresseur, absorbeur de chocs; extincteur, agent d’extinction, inhibiteur de luminescence"}
+{"id": 7379, "w": "участливый", "f": "compatissant", "F": "bienveillant, compatissant"}
+{"id": 7380, "w": "госкомпания", "f": "entreprise d’État", "F": "entreprise publique, société d’État"}
+{"id": 7381, "w": "гопкомпания", "f": "réunion sans façon", "F": "réunion sans façon; bande de voyous"}
+{"id": 7382, "w": "росток", "f": "germe", "F": "germe; pousse"}
+{"id": 7383, "w": "подкормка", "f": "fertilisation", "F": "fertilisation complémentaire"}
+{"id": 7384, "w": "опилки", "f": "sciure", "F": "sciure, limaille"}
+{"id": 7385, "w": "гаишник", "f": "flic de la route", "F": "agent de la circulation (familier)"}
+{"id": 7386, "w": "гибэдэдэшник", "f": "flic de la route", "F": "agent de la circulation (familier)"}
+{"id": 7387, "w": "бедолага", "f": "pauvre diable", "F": "pauvre diable"}
+{"id": 7388, "w": "расценка", "f": "tarif", "F": "prix, tarification, taux, tarif"}
+{"id": 7389, "w": "купля-продажа", "f": "achat-vente", "F": "achat-vente au sens du Code civil russe"}
+{"id": 7390, "w": "обрезание", "f": "rognage", "F": "coupe, rognage, taille, ébarbage; circoncision"}
+{"id": 7391, "w": "растворять", "f": "ouvrir", "F": "ouvrir"}
+{"id": 7392, "w": "пустое множество", "f": "ensemble vide", "F": "ensemble vide"}
+{"id": 7393, "w": "порочный круг", "f": "cercle vicieux", "F": "définition circulaire; pétition de principe, raisonnement circulaire, petitio principii; cercle vicieux, situation inextricable, problème qui s’entretient"}
+{"id": 7394, "w": "прошептать", "f": "chuchoter", "F": "chuchoter, murmurer"}
+{"id": 7395, "w": "прослойка", "f": "couche", "F": "couche; strate"}
+{"id": 7396, "w": "наработка", "f": "base de travail", "F": "travaux préparatoires, acquis; durée de fonctionnement, durée de vie"}
+{"id": 7397, "w": "ужесточение", "f": "durcissement", "F": "durcissement"}
+{"id": 7398, "w": "перебрасывать", "f": "jeter par-dessus", "F": "jeter par-dessus, lancer de l’autre côté; transférer, redéployer; déplacer"}
+{"id": 7399, "w": "автопокрышка", "f": "pneu", "F": "pneu de voiture"}
+{"id": 7400, "w": "азотосодержащий", "f": "azoté", "F": "contenant de l’azote, azoté"}
+{"id": 7401, "w": "сирийский", "f": "syrien", "F": "syrien"}
+{"id": 7402, "w": "перевалить", "f": "déplacer", "F": "déplacer, faire basculer; franchir, atteindre le sommet; dépasser; passer"}
+{"id": 7403, "w": "столоначальник", "f": "chef de bureau", "F": "chef de bureau, chef de service"}
+{"id": 7404, "w": "водоёмкий", "f": "rétenteur d’eau", "F": "qui retient l’eau"}
+{"id": 7405, "w": "пролесье", "f": "terrain mi-boisé", "F": "terrain où des parcelles boisées alternent avec des champs et des prés"}
+{"id": 7406, "w": "огневица", "f": "fièvre", "F": "fièvre"}
+{"id": 7407, "w": "устилка", "f": "litière", "F": "litière de paille dans une étable, etc"}
+{"id": 7408, "w": "социально-экономический", "f": "socio-économique", "F": "socio-économique"}
+{"id": 7409, "w": "зафиксировать", "f": "fixer", "F": "fixer, établir, arrêter, constater; enregistrer; fixer"}
+{"id": 7410, "w": "ампер-час", "f": "ampère-heure", "F": "ampère-heure"}
+{"id": 7411, "w": "антинародный", "f": "antipopulaire", "F": "antinational, antipopulaire"}
+{"id": 7412, "w": "дематериализация", "f": "dématérialisation", "F": "dématérialisation"}
+{"id": 7413, "w": "аннигиляция", "f": "annihilation", "F": "annihilation"}
+{"id": 7414, "w": "переваливать", "f": "déplacer", "F": "déplacer, faire basculer; franchir, atteindre le sommet"}
+{"id": 7415, "w": "безвкусие", "f": "mauvais goût", "F": "fadeur, manque de goût, mauvais goût"}
+{"id": 7416, "w": "безволие", "f": "manque de volonté", "F": "faiblesse de caractère, manque de volonté, mollesse"}
+{"id": 7417, "w": "бездейственный", "f": "inactif", "F": "inactif, oisif"}
+{"id": 7418, "w": "вязовый", "f": "d’orme", "F": "d’orme"}
+{"id": 7419, "w": "посильный", "f": "à sa portée", "F": "à la mesure de ses forces, de ses capacités, de ses moyens"}
+{"id": 7420, "w": "водосточный", "f": "de gouttière", "F": "de gouttière"}
+{"id": 7421, "w": "рыбопромышленник", "f": "pêcheur industriel", "F": "personne qui pêche ou transforme le poisson à l’échelle industrielle"}
+{"id": 7422, "w": "заправочный", "f": "de ravitaillement", "F": "de remplissage, de ravitaillement"}
+{"id": 7423, "w": "неправота", "f": "tort", "F": "fait d’avoir tort, d’être injuste ou malhonnête"}
+{"id": 7424, "w": "благодарственный", "f": "de remerciement", "F": "de remerciement; reconnaissant"}
+{"id": 7425, "w": "самооговор", "f": "auto-incrimination", "F": "auto-incrimination; faux témoignage contre soi"}
+{"id": 7426, "w": "бикамерализм", "f": "bicamérisme", "F": "bicamérisme"}
+{"id": 7427, "w": "бездеятельность", "f": "inactivité", "F": "inactivité, inertie, passivité, léthargie"}
+{"id": 7428, "w": "бездоказательный", "f": "sans fondement", "F": "non étayé, sans fondement, non prouvé"}
+{"id": 7429, "w": "беззубка", "f": "moule d’eau douce", "F": "anodonte, moule d’eau douce"}
+{"id": 7430, "w": "говнище", "f": "merde", "F": "merde, excréments, surtout liquides et en grande quantité; chose de très mauvaise qualité; très mauvaise personne"}
+{"id": 7431, "w": "первозданность", "f": "état sauvage", "F": "état sauvage"}
+{"id": 7432, "w": "безыдейный", "f": "sans idées", "F": "dénué d’idées; sans idéal"}
+{"id": 7433, "w": "белокровие", "f": "leucémie", "F": "leucémie"}
+{"id": 7434, "w": "алейкемия", "f": "leucémie", "F": "leucémie"}
+{"id": 7435, "w": "лейкоз", "f": "leucémie", "F": "leucémie"}
+{"id": 7436, "w": "ход конём", "f": "coup astucieux", "F": "action rusée et inattendue de quelqu’un en situation difficile"}
+{"id": 7437, "w": "бастард", "f": "bâtard", "F": "bâtard; enfant illégitime"}
+{"id": 7438, "w": "палеография", "f": "paléographie", "F": "paléographie"}
+{"id": 7439, "w": "антропонимика", "f": "anthroponymie", "F": "anthroponymie"}
+{"id": 7440, "w": "этнонимика", "f": "ethnonymie", "F": "ethnonymie"}
+{"id": 7441, "w": "этнонимия", "f": "ethnonymie", "F": "ethnonymie"}
+{"id": 7442, "w": "этноним", "f": "ethnonyme", "F": "ethnonyme"}
+{"id": 7443, "w": "сигиллография", "f": "sigillographie", "F": "sigillographie"}
+{"id": 7444, "w": "нумизмат", "f": "numismate", "F": "numismate"}
+{"id": 7445, "w": "нумизматический", "f": "numismatique", "F": "numismatique"}
+{"id": 7446, "w": "цюрихский", "f": "zurichois", "F": "zurichois"}
+{"id": 7447, "w": "натуральное хозяйство", "f": "autosubsistance", "F": "économie de subsistance"}
+{"id": 7448, "w": "усобица", "f": "guerre intestine", "F": "guerre intestine; querelle"}
+{"id": 7449, "w": "междоусобие", "f": "guerre intestine", "F": "guerre intestine; querelle"}
+{"id": 7450, "w": "междоусобица", "f": "guerre intestine", "F": "guerre intestine; querelle"}
+{"id": 7451, "w": "перекидывать", "f": "jeter par-dessus", "F": "jeter par-dessus, lancer de l’autre côté; jeter"}
+{"id": 7452, "w": "междукняжеский", "f": "entre princes", "F": "entre princes, entre ducs; interprincier"}
+{"id": 7453, "w": "феодальная раздробленность", "f": "morcellement féodal", "F": "morcellement féodal"}
+{"id": 7454, "w": "рассудительный", "f": "pondéré", "F": "pondéré, rationnel, raisonnable"}
+{"id": 7455, "w": "перегруз", "f": "surcharge", "F": "surcharge"}
+{"id": 7456, "w": "скань", "f": "filigrane", "F": "filigrane"}
+{"id": 7457, "w": "смальта", "f": "smalt", "F": "smalt"}
+{"id": 7458, "w": "апокриф", "f": "apocryphe", "F": "écrit apocryphe; apocryphes"}
+{"id": 7459, "w": "швейка", "f": "couturière", "F": "couturière"}
+{"id": 7460, "w": "нойон", "f": "noyan", "F": "noyan"}
+{"id": 7461, "w": "багатур", "f": "baghatur", "F": "baghatur"}
+{"id": 7462, "w": "нукер", "f": "garde du khan", "F": "garde, guerrier d’un khan mongol"}
+{"id": 7463, "w": "отравлять", "f": "empoisonner", "F": "empoisonner, envenimer; gâcher"}
+{"id": 7464, "w": "курултай", "f": "kouriltaï", "F": "kouriltaï"}
+{"id": 7465, "w": "смешить", "f": "faire rire", "F": "faire rire; faire mauvaise impression"}
+{"id": 7466, "w": "приставочный", "f": "préfixal", "F": "préfixal"}
+{"id": 7467, "w": "смайлик", "f": "smiley", "F": "smiley, émoticône"}
+{"id": 7468, "w": "лузер", "f": "perdant", "F": "raté, perdant"}
+{"id": 7469, "w": "семпл", "f": "échantillon", "F": "échantillon"}
+{"id": 7470, "w": "семплер", "f": "échantillonneur", "F": "échantillonneur"}
+{"id": 7471, "w": "семплерный", "f": "d’échantillonnage", "F": "d’échantillonneur, d’échantillonnage"}
+{"id": 7472, "w": "семплинг", "f": "échantillonnage", "F": "échantillonnage"}
+{"id": 7473, "w": "семплировать", "f": "échantillonner", "F": "échantillonner"}
+{"id": 7474, "w": "стригольник", "f": "strigolnik", "F": "strigolnik"}
+{"id": 7475, "w": "нестяжатель", "f": "non-possesseur", "F": "non-possesseur"}
+{"id": 7476, "w": "парейдолия", "f": "paréidolie", "F": "paréidolie"}
+{"id": 7477, "w": "бесклассовый", "f": "sans classes", "F": "sans classes"}
+{"id": 7478, "w": "беспартийный", "f": "sans parti", "F": "sans parti, n’appartenant à aucun parti"}
+{"id": 7479, "w": "бесподобный", "f": "incomparable", "F": "sans pareil, incomparable, inégalable"}
+{"id": 7480, "w": "биотоксичность", "f": "biotoxicité", "F": "biotoxicité"}
+{"id": 7481, "w": "обезвоживаемость", "f": "déshydratabilité", "F": "aptitude à la déshydratation"}
+{"id": 7482, "w": "бессодержательный", "f": "vide", "F": "vide; insipide"}
+{"id": 7483, "w": "беспринципный", "f": "sans principes", "F": "sans principes, sans scrupules"}
+{"id": 7484, "w": "бессистемный", "f": "non systématique", "F": "non systématique"}
+{"id": 7485, "w": "винодельческий", "f": "vinicole", "F": "vinicole, viticole"}
+{"id": 7486, "w": "кривить", "f": "courber", "F": "courber, déformer"}
+{"id": 7487, "w": "преподнести", "f": "offrir", "F": "présenter, offrir; annoncer"}
+{"id": 7488, "w": "смайл", "f": "smiley", "F": "smiley"}
+{"id": 7489, "w": "бессоюзие", "f": "asyndète", "F": "asyndète"}
+{"id": 7490, "w": "полисиндетон", "f": "polysyndète", "F": "polysyndète"}
+{"id": 7491, "w": "многосоюзие", "f": "polysyndète", "F": "polysyndète"}
+{"id": 7492, "w": "регент", "f": "régent", "F": "régent; chef de chœur"}
+{"id": 7493, "w": "рукавичный", "f": "de gant", "F": "de gant, de moufle"}
+{"id": 7494, "w": "участковый", "f": "de secteur", "F": "de secteur, de district"}
+{"id": 7495, "w": "участнический", "f": "des participants", "F": "relatif aux participants"}
+{"id": 7496, "w": "бесстебельный", "f": "acaule", "F": "sans tige, acaule"}
+{"id": 7497, "w": "камео", "f": "caméo", "F": "caméo"}
+{"id": 7498, "w": "бесхарактерный", "f": "sans caractère", "F": "faible, sans caractère"}
+{"id": 7499, "w": "бесхарактерность", "f": "manque de caractère", "F": "manque de caractère"}
+{"id": 7500, "w": "приквел", "f": "préquelle", "F": "préquelle"}

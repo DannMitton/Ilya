@@ -18,14 +18,15 @@ export function checkOne(inp, out) {
   const { f = '', F = '' } = out;
   if (!f || !F) why.push('empty');
   if (/[а-яё]/i.test(f + F)) why.push('cyrillic');
-  const eS = inp.E.split(';').length, fS = F.split(';').length;
+  const nS = (x) => x.split(';').filter((t) => t.trim()).length;
+  const eS = nS(inp.E), fS = nS(F);
   if (eS !== fS) why.push(`senses ${eS}/${fS}`);
   if ([...f].length > 20 || f.trim().split(/\s+/).length > 5) why.push('short-length');
   if (/…|\.\.\.|\(|\)/.test(f)) why.push('short-form');
   if (/\s(se|de|à|au|aux|en|y|le|la|les|d’|l’)$/i.test(f) || /[dl]’$/i.test(f)) why.push('short-dangling');
   const enHit = (F.replace(/\([^)]*\)/g, '').match(EN) || []);
   if (enHit.length) why.push(`english:${enHit[0]}`);
-  if (inp.p === 'verb' && /^to\s/i.test(inp.E.trim()) && !INF.test(f.trim())) why.push('verb-not-infinitive');
+  if (inp.p === 'verb' && /^to\s/i.test(inp.E.trim()) && !f.trim().split(/\s+/).some((t) => INF.test(t.replace(/^[a-z]’/i, '')))) why.push('verb-not-infinitive');
   return why;
 }
 

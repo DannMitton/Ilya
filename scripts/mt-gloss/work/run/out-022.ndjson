@@ -1,0 +1,250 @@
+{"id":5501,"w":"дозор","f":"patrouille","F":"patrouille, ronde"}
+{"id":5502,"w":"докладчик","f":"conférencier","F":"conférencier; orateur, intervenant; rapporteur"}
+{"id":5503,"w":"доминирование","f":"domination","F":"domination, dominance; prédominance"}
+{"id":5504,"w":"домохозяйство","f":"ménage","F":"ménage, foyer"}
+{"id":5505,"w":"домочадец","f":"membre du foyer","F":"membre du foyer"}
+{"id":5506,"w":"домработница","f":"femme de ménage","F":"femme de ménage, gouvernante"}
+{"id":5507,"w":"доплата","f":"supplément","F":"paiement supplémentaire, supplément, surtaxe"}
+{"id":5508,"w":"допущение","f":"admission","F":"admission; hypothèse, supposition; permission, autorisation"}
+{"id":5509,"w":"доработка","f":"remaniement","F":"modification, remaniement, travail supplémentaire, reprise"}
+{"id":5510,"w":"достояние","f":"patrimoine","F":"propriété, biens; atout, patrimoine, trésor"}
+{"id":5511,"w":"дошкольник","f":"enfant de maternelle","F":"enfant d’âge préscolaire"}
+{"id":5512,"w":"драматизм","f":"effet dramatique","F":"effet dramatique, intensité dramatique; tension"}
+{"id":5513,"w":"древостой","f":"peuplement forestier","F":"bois sur pied, peuplement forestier"}
+{"id":5514,"w":"дробилка","f":"broyeur","F":"broyeur, concasseur, hachoir"}
+{"id":5515,"w":"дробление","f":"broyage","F":"broyage, concassage, division; fragmentation, subdivision"}
+{"id":5516,"w":"дружище","f":"mon vieux","F":"mon vieux, mon brave, vieille branche"}
+{"id":5517,"w":"единомышленник","f":"sympathisant","F":"personne partageant les mêmes idées; associé; complice, adepte"}
+{"id":5518,"w":"ельник","f":"sapinière","F":"sapinière, plantation de sapins, forêt de sapins ou d’épicéas"}
+{"id":5519,"w":"естествознание","f":"sciences naturelles","F":"sciences naturelles; histoire naturelle"}
+{"id":5520,"w":"жертвоприношение","f":"sacrifice","F":"offrande, sacrifice, oblation"}
+{"id":5521,"w":"жетон","f":"jeton","F":"jeton; pièce, jeton de jeu"}
+{"id":5522,"w":"животноводство","f":"élevage","F":"élevage du bétail, zootechnie, élevage"}
+{"id":5523,"w":"жизнедеятельность","f":"activité vitale","F":"activité vitale; activité biologique"}
+{"id":5524,"w":"заёмщик","f":"emprunteur","F":"emprunteur, débiteur"}
+{"id":5525,"w":"заболеваемость","f":"morbidité","F":"morbidité, incidence; taux de morbidité"}
+{"id":5526,"w":"завиток","f":"boucle","F":"boucle; volute; spirale; cartouche; hélice"}
+{"id":5527,"w":"завоевание","f":"conquête","F":"conquête; obtention"}
+{"id":5528,"w":"завуч","f":"directeur des études","F":"directeur des études, responsable pédagogique"}
+{"id":5529,"w":"завхоз","f":"intendant","F":"responsable logistique, intendant, économe"}
+{"id":5530,"w":"задвижка","f":"verrou","F":"verrou; verrou de porte; loqueteau de fenêtre; registre; vanne à glissière"}
+{"id":5531,"w":"задворки","f":"arrière-cour","F":"arrière-cour; trou perdu"}
+{"id":5532,"w":"заезд","f":"visite","F":"visite, passage; tour, manche, série"}
+{"id":5533,"w":"зажигание","f":"allumage","F":"allumage, mise à feu, inflammation; allumage"}
+{"id":5534,"w":"зажим","f":"pince","F":"pince, serre-joint, attache, borne; répression, étouffement"}
+{"id":5535,"w":"заинтересованность","f":"intérêt","F":"intérêt, engagement; motivations"}
+{"id":5536,"w":"закалка","f":"trempe","F":"trempe, durcissement; endurcissement"}
+{"id":5537,"w":"заклинание","f":"incantation","F":"incantation, sortilège"}
+{"id":5538,"w":"законность","f":"légalité","F":"légalité, légitimité; État de droit"}
+{"id":5539,"w":"закрепление","f":"fixation","F":"fixation, attache; renforcement; sécurisation; fixation"}
+{"id":5540,"w":"зам","f":"adjoint","F":"adjoint, assistant"}
+{"id":5541,"w":"замедление","f":"ralentissement","F":"ralentissement, décélération; retard"}
+{"id":5542,"w":"замкнутость","f":"insociabilité","F":"insociabilité; réserve; repli sur soi; complétude"}
+{"id":5543,"w":"замполит","f":"adjoint politique","F":"commandant adjoint chargé des affaires politiques"}
+{"id":5544,"w":"замыкание","f":"fermeture","F":"verrouillage, fermeture; clôture"}
+{"id":5545,"w":"заполнение","f":"remplissage","F":"remplissage"}
+{"id":5546,"w":"запрещение","f":"interdiction","F":"interdiction, prohibition"}
+{"id":5547,"w":"запустение","f":"désolation","F":"désolation; abandon; délabrement"}
+{"id":5548,"w":"запчасти","f":"pièces détachées","F":"pièces détachées, pièces de rechange"}
+{"id":5549,"w":"заседатель","f":"assesseur","F":"assesseur"}
+{"id":5550,"w":"застенок","f":"arrière-salle","F":"arrière-salle; chambre de torture; geôle"}
+{"id":5551,"w":"застройщик","f":"promoteur","F":"constructeur, promoteur"}
+{"id":5552,"w":"затяжка","f":"bouffée","F":"bouffée, inhalation; serrage, resserrement; tirant, poutre, entrait, longeron"}
+{"id":5553,"w":"зачисление","f":"inscription","F":"inscription, admission"}
+{"id":5554,"w":"зимовка","f":"hivernage","F":"hivernage, passage de l’hiver; hibernation"}
+{"id":5555,"w":"злодейство","f":"méfait","F":"méfait, scélératesse, mauvaise action"}
+{"id":5556,"w":"идиотизм","f":"idiotie","F":"idiotie, imbécillité"}
+{"id":5557,"w":"иерарх","f":"hiérarque","F":"hiérarque"}
+{"id":5558,"w":"избежание","f":"évitement","F":"évitement"}
+{"id":5559,"w":"извилина","f":"méandre","F":"coude, détour, circonvolution, courbe; gyrus"}
+{"id":5560,"w":"извращение","f":"perversion","F":"perversion, perversité; déformation"}
+{"id":5561,"w":"измельчение","f":"broyage","F":"attrition; bris; cassage; éclatement; hachage; broyage; affinage; réduction"}
+{"id":5562,"w":"изменчивость","f":"variabilité","F":"inconstance, mutabilité; variabilité"}
+{"id":5563,"w":"изнеможение","f":"épuisement","F":"épuisement, lassitude"}
+{"id":5564,"w":"изобретательность","f":"ingéniosité","F":"inventivité, ingéniosité, débrouillardise"}
+{"id":5565,"w":"изыск","f":"extravagance","F":"extravagance, bizarrerie"}
+{"id":5566,"w":"именинник","f":"héros du jour","F":"garçon ou homme dont c’est l’anniversaire; garçon ou homme dont c’est la fête"}
+{"id":5567,"w":"иммунизация","f":"immunisation","F":"immunisation"}
+{"id":5568,"w":"импортёр","f":"importateur","F":"importateur"}
+{"id":5569,"w":"импотент","f":"impuissant","F":"impuissant"}
+{"id":5570,"w":"инвалидность","f":"invalidité","F":"invalidité, handicap"}
+{"id":5571,"w":"инвентаризация","f":"inventaire","F":"inventaire, recensement des stocks; établissement de l’inventaire, gestion des stocks"}
+{"id":5572,"w":"инвентарь","f":"matériel","F":"inventaire, matériel"}
+{"id":5573,"w":"индексация","f":"indexation","F":"indexation"}
+{"id":5574,"w":"индивид","f":"individu","F":"individu"}
+{"id":5575,"w":"индукция","f":"induction","F":"induction, inductance"}
+{"id":5576,"w":"индустриализация","f":"industrialisation","F":"industrialisation"}
+{"id":5577,"w":"инструктаж","f":"consignes","F":"consignes, instruction; formation"}
+{"id":5578,"w":"инструментарий","f":"instruments","F":"instruments, outils, instrumentation, outillage, boîte à outils"}
+{"id":5579,"w":"инсценировка","f":"mise en scène","F":"mise en scène; réalisation; adaptation théâtrale; représentation; simulacre"}
+{"id":5580,"w":"интеллигентность","f":"raffinement","F":"raffinement intellectuel, intellectualité"}
+{"id":5581,"w":"интерпретация","f":"interprétation","F":"interprétation, compréhension"}
+{"id":5582,"w":"исключительность","f":"exceptionnalité","F":"caractère exceptionnel; exclusivité; singularité"}
+{"id":5583,"w":"истинность","f":"véracité","F":"fait, vérité, véracité, validité"}
+{"id":5584,"w":"истолкование","f":"interprétation","F":"interprétation; explication; éclaircissement"}
+{"id":5585,"w":"исцеление","f":"guérison","F":"cure; guérison; rétablissement"}
+{"id":5586,"w":"казачество","f":"Cosaques","F":"les Cosaques"}
+{"id":5587,"w":"каморка","f":"cagibi","F":"cagibi, petite pièce"}
+{"id":5588,"w":"капитализация","f":"capitalisation","F":"capitalisation"}
+{"id":5589,"w":"картотека","f":"fichier","F":"classeur, armoire à documents, fichier"}
+{"id":5590,"w":"картофелина","f":"pomme de terre","F":"une pomme de terre"}
+{"id":5591,"w":"квартплата","f":"loyer","F":"loyer"}
+{"id":5592,"w":"кинематография","f":"cinéma","F":"cinéma, cinématographie, réalisation de films"}
+{"id":5593,"w":"кинетика","f":"cinétique","F":"cinétique"}
+{"id":5594,"w":"кинозвезда","f":"star de cinéma","F":"star de cinéma"}
+{"id":5595,"w":"кинорежиссёр","f":"réalisateur","F":"réalisateur, cinéaste"}
+{"id":5596,"w":"киностудия","f":"studio de cinéma","F":"studio de cinéma"}
+{"id":5597,"w":"кинофестиваль","f":"festival de cinéma","F":"festival de cinéma"}
+{"id":5598,"w":"кипа","f":"pile","F":"pile, tas; balle, ballot"}
+{"id":5599,"w":"кипяток","f":"eau bouillante","F":"eau bouillante; eau chaude servie comme boisson chaude; eau bouillie puis refroidie à température ambiante, par exemple pour rendre potable l’eau du robinet; personne au sang chaud"}
+{"id":5600,"w":"кладка","f":"pose","F":"pose, mise en place; maçonnerie, briquetage, muraille; ponte, couvée"}
+{"id":5601,"w":"клиентура","f":"clientèle","F":"clientèle"}
+{"id":5602,"w":"клич","f":"appel","F":"cri; appel"}
+{"id":5603,"w":"комдив","f":"chef de division","F":"commandant de division"}
+{"id":5604,"w":"композиция","f":"composition","F":"composition; agencement, disposition"}
+{"id":5605,"w":"комфорт","f":"confort","F":"confort"}
+{"id":5606,"w":"конверсия","f":"conversion","F":"conversion"}
+{"id":5607,"w":"конкурентоспособность","f":"compétitivité","F":"compétitivité"}
+{"id":5608,"w":"консерватизм","f":"conservatisme","F":"conservatisme"}
+{"id":5609,"w":"консолидация","f":"consolidation","F":"consolidation, union"}
+{"id":5610,"w":"конспирация","f":"clandestinité","F":"conspiration, clandestinité"}
+{"id":5611,"w":"конструирование","f":"conception","F":"construction, conception"}
+{"id":5612,"w":"конфискация","f":"confiscation","F":"confiscation, mise sous séquestre"}
+{"id":5613,"w":"конфуз","f":"embarras","F":"déconfiture; situation embarrassante"}
+{"id":5614,"w":"конъюнктура","f":"conjoncture","F":"conjoncture, état des choses"}
+{"id":5615,"w":"кооператив","f":"coopérative","F":"coopérative, coop"}
+{"id":5616,"w":"координация","f":"coordination","F":"coordination, régulation, gestion"}
+{"id":5617,"w":"кормилец","f":"soutien de famille","F":"soutien de famille, soutien"}
+{"id":5618,"w":"корректив","f":"correctif","F":"correction, amendement"}
+{"id":5619,"w":"корректировка","f":"correction","F":"correction, rectification"}
+{"id":5620,"w":"корточки","f":"position accroupie","F":"position accroupie"}
+{"id":5621,"w":"костяшка","f":"jointure","F":"jointure du doigt; boule de boulier; petit objet en ivoire, en os ou en plastique, pion de jeu"}
+{"id":5622,"w":"котировка","f":"cotation","F":"cotation; inscription à la cote"}
+{"id":5623,"w":"крайность","f":"extrémité","F":"extrémité, mesure extrême"}
+{"id":5624,"w":"краткость","f":"brièveté","F":"brièveté, concision"}
+{"id":5625,"w":"кредитование","f":"octroi de crédit","F":"octroi de crédit, prêts bancaires"}
+{"id":5626,"w":"кромка","f":"bord","F":"bord, arête"}
+{"id":5627,"w":"крупинка","f":"grain","F":"grain"}
+{"id":5628,"w":"крутизна","f":"raideur","F":"raideur; dureté, côté branché, caractère génial"}
+{"id":5629,"w":"кубометр","f":"mètre cube","F":"mètre cube"}
+{"id":5630,"w":"культивирование","f":"culture","F":"culture, cultivation; mise en culture"}
+{"id":5631,"w":"куплет","f":"couplet","F":"couplet, strophe; chansons satiriques"}
+{"id":5632,"w":"кьянти","f":"chianti","F":"chianti"}
+{"id":5633,"w":"лайнер","f":"paquebot","F":"paquebot, avion de ligne"}
+{"id":5634,"w":"лауреат","f":"lauréat","F":"lauréat"}
+{"id":5635,"w":"ленинградец","f":"Léningradois","F":"habitant de Léningrad"}
+{"id":5636,"w":"ликвидность","f":"liquidité","F":"liquidité"}
+{"id":5637,"w":"ликование","f":"jubilation","F":"exultation, jubilation; triomphe"}
+{"id":5638,"w":"лилипут","f":"Lilliputien","F":"Lilliputien; nain; personne insignifiante"}
+{"id":5639,"w":"лимузин","f":"limousine","F":"limousine"}
+{"id":5640,"w":"литературовед","f":"critique littéraire","F":"critique littéraire, spécialiste des études littéraires"}
+{"id":5641,"w":"лицензирование","f":"octroi de licences","F":"octroi de licences"}
+{"id":5642,"w":"локатор","f":"radar","F":"localisateur, radar"}
+{"id":5643,"w":"лояльность","f":"loyauté","F":"loyauté, allégeance; bienveillance, bonnes intentions; accommodement; indulgence, laxisme, complaisance, permissivité"}
+{"id":5644,"w":"любезность","f":"amabilité","F":"courtoisie, politesse, civilité; gentillesse; faveur"}
+{"id":5645,"w":"малость","f":"petitesse","F":"petitesse, bagatelle; tout petit peu, un petit peu; quelque peu"}
+{"id":5646,"w":"маневр","f":"manœuvre","F":"manœuvre"}
+{"id":5647,"w":"манжета","f":"manchette","F":"manchette, poignet; bracelet"}
+{"id":5648,"w":"манипуляция","f":"manipulation","F":"manipulation"}
+{"id":5649,"w":"маразм","f":"marasme","F":"marasme; sénilité; idiotie, ineptie"}
+{"id":5650,"w":"марево","f":"brume de chaleur","F":"brume de chaleur, mirage"}
+{"id":5651,"w":"маркетинг","f":"marketing","F":"marketing, mercatique"}
+{"id":5652,"w":"массовка","f":"rassemblement","F":"meeting, rassemblement; scène de foule"}
+{"id":5653,"w":"медик","f":"médecin","F":"médecin"}
+{"id":5654,"w":"медпункт","f":"poste de secours","F":"poste de premiers secours, poste de secours; infirmerie"}
+{"id":5655,"w":"мемориал","f":"mémorial","F":"mémorial"}
+{"id":5656,"w":"метание","f":"lancer","F":"lancer; jet; lancement; inconstance, valse-hésitation"}
+{"id":5657,"w":"мечтание","f":"rêverie","F":"rêve, rêverie"}
+{"id":5658,"w":"минимизация","f":"minimisation","F":"minimisation"}
+{"id":5659,"w":"мироощущение","f":"état d’esprit","F":"attitude, état d’esprit"}
+{"id":5660,"w":"миротворец","f":"artisan de paix","F":"artisan de paix, pacificateur"}
+{"id":5661,"w":"мирянин","f":"laïc","F":"laïc"}
+{"id":5662,"w":"младенчество","f":"petite enfance","F":"petite enfance, première enfance"}
+{"id":5663,"w":"множественность","f":"multiplicité","F":"multiplicité; pluralité"}
+{"id":5664,"w":"мобильность","f":"mobilité","F":"mobilité"}
+{"id":5665,"w":"моделирование","f":"modélisation","F":"modélisation, simulation"}
+{"id":5666,"w":"модельер","f":"styliste","F":"modéliste, styliste"}
+{"id":5667,"w":"молебен","f":"office religieux","F":"prière publique, office religieux"}
+{"id":5668,"w":"молодняк","f":"jeunes animaux","F":"jeunes animaux, petits; sous-bois, jeunes plants; progéniture, jeunes, jeune génération"}
+{"id":5669,"w":"монашество","f":"monachisme","F":"état de moine; monachisme"}
+{"id":5670,"w":"монополист","f":"monopoliste","F":"monopoliste"}
+{"id":5671,"w":"мутация","f":"mutation","F":"mutation"}
+{"id":5672,"w":"муть","f":"lie","F":"lie, boue, flou; sédiment vaseux; sornettes, écume, mousse"}
+{"id":5673,"w":"мэтр","f":"maître","F":"maître"}
+{"id":5674,"w":"мякоть","f":"chair","F":"chair; pulpe"}
+{"id":5675,"w":"наблюдательность","f":"observation","F":"observation, sens de l’observation, acuité d’observation"}
+{"id":5676,"w":"наваждение","f":"illusion","F":"illusion, hallucination; obsession"}
+{"id":5677,"w":"наведение","f":"induction","F":"induction; pointage, visée, autoguidage, guidage; établissement, mise en place"}
+{"id":5678,"w":"наводчик","f":"pointeur","F":"pointeur; indicateur; repéreur de lieux à cambrioler, guetteur"}
+{"id":5679,"w":"наглядность","f":"clarté","F":"clarté, évidence; recours aux méthodes visuelles, emploi de supports visuels"}
+{"id":5680,"w":"награждение","f":"récompense","F":"récompense; décoration"}
+{"id":5681,"w":"надёжность","f":"fiabilité","F":"fiabilité; loyauté; sûreté; sécurité"}
+{"id":5682,"w":"надрыв","f":"déchirure","F":"légère déchirure, accroc; effondrement, angoisse"}
+{"id":5683,"w":"наезд","f":"visite éclair","F":"visite éclair; incursion, raid, irruption; accident par renversement; zoom avant, travelling avant; racket, pression, intimidation, méthodes de voyou"}
+{"id":5684,"w":"нажатие","f":"pression","F":"pression, appui"}
+{"id":5685,"w":"нажим","f":"pression","F":"pression, poussée; insistance; trait épais"}
+{"id":5686,"w":"наивность","f":"naïveté","F":"naïveté"}
+{"id":5687,"w":"накал","f":"incandescence","F":"incandescence; tension, ardeur"}
+{"id":5688,"w":"накладка","f":"couvre-joint","F":"plaque de recouvrement, couvre-joint, pièce de recouvrement; postiche, faux cheveux; bévue, gaffe, raté, erreur"}
+{"id":5689,"w":"наклонность","f":"penchant","F":"inclination, penchant, propension"}
+{"id":5690,"w":"наколка","f":"coiffe","F":"coiffe; tatouage; ruse, astuce, farce"}
+{"id":5691,"w":"накопление","f":"accumulation","F":"accumulation; cumul; fonds accumulés, épargne"}
+{"id":5692,"w":"налаживание","f":"mise en place","F":"organisation, établissement; réglage, mise au point"}
+{"id":5693,"w":"налогообложение","f":"imposition","F":"imposition, taxation, assujettissement à l’impôt"}
+{"id":5694,"w":"нанесение","f":"application","F":"application, fait d’infliger"}
+{"id":5695,"w":"написание","f":"écriture","F":"écriture, manière d’écrire, orthographe"}
+{"id":5696,"w":"наполнение","f":"remplissage","F":"remplissage"}
+{"id":5697,"w":"направленность","f":"orientation","F":"direction, orientation; tendance"}
+{"id":5698,"w":"нарастание","f":"accroissement","F":"croissance, augmentation, montée"}
+{"id":5699,"w":"нарком","f":"commissaire","F":"commissaire du peuple"}
+{"id":5700,"w":"наркомат","f":"commissariat","F":"commissariat du peuple"}
+{"id":5701,"w":"наручник","f":"menotte","F":"manille, entrave; menotte"}
+{"id":5702,"w":"наследственность","f":"hérédité","F":"hérédité"}
+{"id":5703,"w":"наставление","f":"instructions","F":"directives, instructions; admonestation, précepte, exhortation; manuel"}
+{"id":5704,"w":"настой","f":"infusion","F":"infusion"}
+{"id":5705,"w":"настороженность","f":"vigilance","F":"vigilance, attention, alerte"}
+{"id":5706,"w":"настояние","f":"insistance","F":"insistance"}
+{"id":5707,"w":"натуга","f":"effort","F":"effort, tension"}
+{"id":5708,"w":"натяжка","f":"étirement","F":"étirement, traction; interprétation forcée"}
+{"id":5709,"w":"нахождение","f":"découverte","F":"découverte; présence"}
+{"id":5710,"w":"начисление","f":"imputation","F":"imputation, somme supplémentaire"}
+{"id":5711,"w":"невозможность","f":"impossibilité","F":"impossibilité"}
+{"id":5712,"w":"невыполнение","f":"inexécution","F":"inexécution; défaut d’exécution; non-exécution"}
+{"id":5713,"w":"недействительность","f":"invalidité","F":"invalidité, inefficacité"}
+{"id":5714,"w":"недоброжелатель","f":"malveillant","F":"personne malveillante, malveillant"}
+{"id":5715,"w":"недостаточность","f":"insuffisance","F":"insuffisance, pénurie, manque, inadéquation; insuffisance"}
+{"id":5716,"w":"нежелание","f":"réticence","F":"mauvaise volonté, réticence, répugnance"}
+{"id":5717,"w":"незнание","f":"ignorance","F":"ignorance, méconnaissance"}
+{"id":5718,"w":"неизвестность","f":"incertitude","F":"incertitude; obscurité"}
+{"id":5719,"w":"неимение","f":"absence","F":"absence, manque, défaut"}
+{"id":5720,"w":"неисполнение","f":"inexécution","F":"inexécution; défaut d’exécution"}
+{"id":5721,"w":"нейтрализация","f":"neutralisation","F":"neutralisation"}
+{"id":5722,"w":"неловкость","f":"maladresse","F":"maladresse; gaucherie; gêne"}
+{"id":5723,"w":"нелюбовь","f":"aversion","F":"aversion"}
+{"id":5724,"w":"неоднородность","f":"hétérogénéité","F":"hétérogénéité, dissemblance"}
+{"id":5725,"w":"неосторожность","f":"négligence","F":"négligence; imprudence"}
+{"id":5726,"w":"неподвижность","f":"immobilité","F":"immobilité"}
+{"id":5727,"w":"неполноценность","f":"infériorité","F":"défectuosité, déficience, infériorité"}
+{"id":5728,"w":"непонимание","f":"incompréhension","F":"incompréhension; malentendu"}
+{"id":5729,"w":"непрерывность","f":"continuité","F":"continuité"}
+{"id":5730,"w":"непривычка","f":"manque d’habitude","F":"manque d’habitude"}
+{"id":5731,"w":"неравенство","f":"inégalité","F":"inégalité"}
+{"id":5732,"w":"неровность","f":"irrégularité","F":"irrégularité, rugosité; inégalité"}
+{"id":5733,"w":"несвобода","f":"servitude","F":"absence de liberté, esclavage, captivité"}
+{"id":5734,"w":"несение","f":"exercice","F":"exercice, accomplissement, exécution; acquittement"}
+{"id":5735,"w":"несовместимость","f":"incompatibilité","F":"incompatibilité"}
+{"id":5736,"w":"несогласие","f":"désaccord","F":"désaccord"}
+{"id":5737,"w":"несоответствие","f":"écart","F":"écart, disparité, non-concordance"}
+{"id":5738,"w":"несостоятельность","f":"insolvabilité","F":"insolvabilité, faillite; modestes moyens; manque de fondement, inconsistance, fragilité, faiblesse"}
+{"id":5739,"w":"неспособность","f":"incapacité","F":"incapacité, incompétence"}
+{"id":5740,"w":"нестабильность","f":"instabilité","F":"instabilité"}
+{"id":5741,"w":"нетерпимость","f":"intolérance","F":"intolérance"}
+{"id":5742,"w":"неуважение","f":"irrespect","F":"irrespect, manque de respect"}
+{"id":5743,"w":"неудачник","f":"malchanceux","F":"malchanceux; raté"}
+{"id":5744,"w":"неудобство","f":"inconvénient","F":"inconvénient; inconfort"}
+{"id":5745,"w":"неудовлетворённость","f":"insatisfaction","F":"insatisfaction, mécontentement"}
+{"id":5746,"w":"неудовольствие","f":"mécontentement","F":"mécontentement"}
+{"id":5747,"w":"неурядица","f":"désordre","F":"confusion, désordre, pagaille; querelles, disputes"}
+{"id":5748,"w":"неустойчивость","f":"instabilité","F":"instabilité, précarité"}
+{"id":5749,"w":"новатор","f":"innovateur","F":"innovateur"}
+{"id":5750,"w":"новация","f":"innovation","F":"nouveauté, innovation; novation"}

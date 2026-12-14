@@ -1,0 +1,250 @@
+{"id": 6001, "w": "работоспособность", "f": "capacité de travail", "F": "capacité de travail, efficacité; fonctionnalité, opérabilité"}
+{"id": 6002, "w": "радиосвязь", "f": "radiocommunication", "F": "radiocommunication, liaison radio"}
+{"id": 6003, "w": "разборка", "f": "tri", "F": "tri, mise en ordre; démontage, désassemblage; règlement de comptes"}
+{"id": 6004, "w": "разведение", "f": "élevage", "F": "élevage, culture; écartement, ouverture"}
+{"id": 6005, "w": "развязка", "f": "dénouement", "F": "dénouement d’une intrigue; issue, aboutissement, résultat; échangeur, carrefour; dispositif d’isolement, découplage, désaccoupleur"}
+{"id": 6006, "w": "разгар", "f": "apogée", "F": "apogée, point culminant; érosion, usure"}
+{"id": 6007, "w": "разграничение", "f": "délimitation", "F": "délimitation, démarcation; différenciation, distinction"}
+{"id": 6008, "w": "разгрузка", "f": "déchargement", "F": "déchargement; soulagement"}
+{"id": 6009, "w": "раздражитель", "f": "irritant", "F": "irritant, excitant"}
+{"id": 6010, "w": "различение", "f": "discernement", "F": "différenciation, discernement"}
+{"id": 6011, "w": "разминка", "f": "échauffement", "F": "échauffement, assouplissement"}
+{"id": 6012, "w": "разность", "f": "différence", "F": "différence; reste, résultat d’une soustraction"}
+{"id": 6013, "w": "разруха", "f": "ruine", "F": "ruine, dévastation"}
+{"id": 6014, "w": "разрядка", "f": "décharge", "F": "décharge; décharge, déchargement; relâchement; détente; détente (politique); espacement"}
+{"id": 6015, "w": "разумение", "f": "entendement", "F": "entendement, compréhension"}
+{"id": 6016, "w": "районирование", "f": "découpage régional", "F": "découpage en districts"}
+{"id": 6017, "w": "райцентр", "f": "chef-lieu", "F": "chef-lieu de district, centre de région"}
+{"id": 6018, "w": "ранение", "f": "blessure", "F": "blessure"}
+{"id": 6019, "w": "раскопки", "f": "fouilles", "F": "fouilles"}
+{"id": 6020, "w": "раскрытие", "f": "ouverture", "F": "ouverture; révélation; élucidation, mise au jour; divulgation; découverte"}
+{"id": 6021, "w": "распознавание", "f": "reconnaissance", "F": "reconnaissance, discernement"}
+{"id": 6022, "w": "рассада", "f": "plants", "F": "plants, semis"}
+{"id": 6023, "w": "расселение", "f": "peuplement", "F": "établissement, peuplement; relogement séparé, dispersion"}
+{"id": 6024, "w": "расслабление", "f": "relâchement", "F": "affaiblissement; relâchement, détente"}
+{"id": 6025, "w": "расслоение", "f": "stratification", "F": "exfoliation, stratification"}
+{"id": 6026, "w": "рассрочка", "f": "paiement échelonné", "F": "paiement échelonné, crédit"}
+{"id": 6027, "w": "растворение", "f": "dissolution", "F": "dissolution"}
+{"id": 6028, "w": "расходование", "f": "dépense", "F": "dépense; consommation"}
+{"id": 6029, "w": "расщепление", "f": "fendage", "F": "fendage, éclatement; décomposition, scission; fission"}
+{"id": 6030, "w": "раунд", "f": "round", "F": "round, manche"}
+{"id": 6031, "w": "рафик", "f": "minibus", "F": "minibus, fourgonnette"}
+{"id": 6032, "w": "реализм", "f": "réalisme", "F": "réalisme"}
+{"id": 6033, "w": "реалия", "f": "réalité", "F": "réalité, realia"}
+{"id": 6034, "w": "регистр", "f": "registre", "F": "registre; registre officiel; casse"}
+{"id": 6035, "w": "регулятор", "f": "régulateur", "F": "régulateur, commande"}
+{"id": 6036, "w": "регуляция", "f": "régulation", "F": "régulation, contrôle"}
+{"id": 6037, "w": "редактирование", "f": "révision", "F": "édition, révision"}
+{"id": 6038, "w": "редкость", "f": "rareté", "F": "rareté, chose rare; rareté, pénurie; curiosité"}
+{"id": 6039, "w": "режиссура", "f": "mise en scène", "F": "mise en scène, réalisation; art de la mise en scène; metteurs en scène"}
+{"id": 6040, "w": "резервуар", "f": "réservoir", "F": "réservoir, cuve, citerne; bassin"}
+{"id": 6041, "w": "резиденция", "f": "résidence", "F": "résidence"}
+{"id": 6042, "w": "рейх", "f": "Reich", "F": "Reich, empire allemand; en particulier le Troisième Reich; pays dont la politique est perçue comme fasciste ou oppressive; dystopie"}
+{"id": 6043, "w": "реквием", "f": "requiem", "F": "requiem"}
+{"id": 6044, "w": "рекомендация", "f": "recommandation", "F": "recommandation, référence; conseil"}
+{"id": 6045, "w": "религиозность", "f": "religiosité", "F": "religiosité; piété, dévotion"}
+{"id": 6046, "w": "репетитор", "f": "répétiteur", "F": "répétiteur, précepteur"}
+{"id": 6047, "w": "репрессия", "f": "répression", "F": "répression, représailles"}
+{"id": 6048, "w": "репродуктор", "f": "haut-parleur", "F": "haut-parleur"}
+{"id": 6049, "w": "реструктуризация", "f": "restructuration", "F": "restructuration"}
+{"id": 6050, "w": "референт", "f": "rapporteur", "F": "lecteur, rapporteur; référent"}
+{"id": 6051, "w": "рефлексия", "f": "réflexion", "F": "réflexion, méditation"}
+{"id": 6052, "w": "реформирование", "f": "réforme", "F": "réforme"}
+{"id": 6053, "w": "рецептура", "f": "recette", "F": "formule, recette"}
+{"id": 6054, "w": "рецидив", "f": "rechute", "F": "rechute; récidive; réapparition"}
+{"id": 6055, "w": "решимость", "f": "détermination", "F": "résolution, détermination"}
+{"id": 6056, "w": "роддом", "f": "maternité", "F": "maternité"}
+{"id": 6057, "w": "родич", "f": "parent", "F": "parent, proche, parenté"}
+{"id": 6058, "w": "рознь", "f": "discorde", "F": "discorde, désaccord"}
+{"id": 6059, "w": "роспись", "f": "peintures", "F": "peintures; peinture murale; signature"}
+{"id": 6060, "w": "россыпь", "f": "placer", "F": "placer, gisement alluvionnaire; dispersion, éparpillement; vrac"}
+{"id": 6061, "w": "рыдание", "f": "sanglots", "F": "sanglots, pleurs"}
+{"id": 6062, "w": "рык", "f": "rugissement", "F": "rugissement"}
+{"id": 6063, "w": "самодеятельность", "f": "activité amateur", "F": "activité culturelle amateur; initiative, action spontanée; activité non autorisée"}
+{"id": 6064, "w": "самоопределение", "f": "autodétermination", "F": "autodétermination"}
+{"id": 6065, "w": "самоорганизация", "f": "auto-organisation", "F": "auto-organisation"}
+{"id": 6066, "w": "самосохранение", "f": "autoconservation", "F": "autoconservation, instinct de conservation"}
+{"id": 6067, "w": "самоуправление", "f": "autonomie", "F": "autonomie, autogestion, autogouvernement"}
+{"id": 6068, "w": "самоутверждение", "f": "affirmation de soi", "F": "affirmation de soi"}
+{"id": 6069, "w": "самоходка", "f": "canon automoteur", "F": "canon automoteur; châssis automoteur"}
+{"id": 6070, "w": "сближение", "f": "rapprochement", "F": "rapprochement, convergence"}
+{"id": 6071, "w": "сбой", "f": "défaillance", "F": "défaillance, panne, erreur; perte du pas, rupture de cadence"}
+{"id": 6072, "w": "сборка", "f": "assemblage", "F": "assemblage; fronce"}
+{"id": 6073, "w": "сварка", "f": "soudage", "F": "soudage, soudure"}
+{"id": 6074, "w": "свечение", "f": "lueur", "F": "lueur, luminescence, fluorescence"}
+{"id": 6075, "w": "своеобразие", "f": "originalité", "F": "originalité, particularité, singularité"}
+{"id": 6076, "w": "связист", "f": "transmetteur", "F": "signaleur, transmetteur; employé des postes et télécommunications"}
+{"id": 6077, "w": "связывание", "f": "attache", "F": "attache, ligature; liaison, connexion; reliure; combinaison, fixation"}
+{"id": 6078, "w": "святейшество", "f": "Sainteté", "F": "Sainteté"}
+{"id": 6079, "w": "святитель", "f": "prélat", "F": "prélat; saint ayant été archevêque avant sa canonisation"}
+{"id": 6080, "w": "сдвиг", "f": "déplacement", "F": "déplacement, décalage; changement favorable, progrès, amélioration; déplacement, dislocation; cisaillement"}
+{"id": 6081, "w": "себестоимость", "f": "prix de revient", "F": "prix de revient, coût de revient, coût net"}
+{"id": 6082, "w": "секретность", "f": "secret", "F": "secret, confidentialité"}
+{"id": 6083, "w": "сепаратист", "f": "séparatiste", "F": "séparatiste"}
+{"id": 6084, "w": "серьёзность", "f": "sérieux", "F": "sérieux; gravité, sévérité"}
+{"id": 6085, "w": "сеянец", "f": "plant", "F": "plant, semis"}
+{"id": 6086, "w": "символика", "f": "symbolique", "F": "symbolique, symbolisme"}
+{"id": 6087, "w": "синева", "f": "azur", "F": "couleur bleue, bleu, azur; ciel serein"}
+{"id": 6088, "w": "скитание", "f": "errance", "F": "errance, vagabondage"}
+{"id": 6089, "w": "скольжение", "f": "glissement", "F": "glissement, glissade, dérapage"}
+{"id": 6090, "w": "скрежет", "f": "grincement", "F": "grincement, crissement"}
+{"id": 6091, "w": "смазка", "f": "graissage", "F": "graissage, huilage, lubrification; lubrifiant"}
+{"id": 6092, "w": "снисхождение", "f": "indulgence", "F": "indulgence, clémence; condescendance"}
+{"id": 6093, "w": "снятие", "f": "enlèvement", "F": "enlèvement, retrait; retrait, suppression; récolte, cueillette; fin, levée; dans des expressions; dépassement dialectique"}
+{"id": 6094, "w": "собственник", "f": "propriétaire", "F": "propriétaire, possesseur; personne possessive, qui cherche à tout contrôler"}
+{"id": 6095, "w": "совместительство", "f": "cumul d’emplois", "F": "cumul d’emplois, travail pour plusieurs employeurs"}
+{"id": 6096, "w": "совмещение", "f": "combinaison", "F": "combinaison, cumul; superposition"}
+{"id": 6097, "w": "согражданин", "f": "concitoyen", "F": "concitoyen"}
+{"id": 6098, "w": "созревание", "f": "mûrissement", "F": "mûrissement; maturation"}
+{"id": 6099, "w": "созыв", "f": "convocation", "F": "convocation, réunion"}
+{"id": 6100, "w": "солярка", "f": "gazole", "F": "gazole, gasoil"}
+{"id": 6101, "w": "сопоставление", "f": "comparaison", "F": "comparaison, confrontation; juxtaposition; collationnement, rapprochement"}
+{"id": 6102, "w": "соприкосновение", "f": "contact", "F": "contiguïté; contact; toucher; contiguïté"}
+{"id": 6103, "w": "сословие", "f": "ordre social", "F": "ordre, état social; classe sociale, rang social"}
+{"id": 6104, "w": "составитель", "f": "compilateur", "F": "compilateur, rédacteur, auteur"}
+{"id": 6105, "w": "сотворение", "f": "création", "F": "création"}
+{"id": 6106, "w": "сотка", "f": "are", "F": "are, cent mètres carrés"}
+{"id": 6107, "w": "сотрясение", "f": "commotion", "F": "commotion, secousse; ébranlement; percussion, tremblement, choc"}
+{"id": 6108, "w": "социум", "f": "société", "F": "société, couche sociale"}
+{"id": 6109, "w": "спекулянт", "f": "spéculateur", "F": "spéculateur, profiteur, revendeur; revendeur à la sauvette"}
+{"id": 6110, "w": "спекуляция", "f": "spéculation", "F": "spéculation; revente au noir, mercantilisme, prix abusifs"}
+{"id": 6111, "w": "спец", "f": "spécialiste", "F": "spécialiste, expert, connaisseur"}
+{"id": 6112, "w": "специфика", "f": "spécificité", "F": "caractère spécifique, particularité, spécificité"}
+{"id": 6113, "w": "специфичность", "f": "spécificité", "F": "spécificité, particularité"}
+{"id": 6114, "w": "сплетение", "f": "entrelacement", "F": "entrelacement, enchevêtrement; plexus"}
+{"id": 6115, "w": "сподвижник", "f": "compagnon d’armes", "F": "associé, compagnon d’armes, champion"}
+{"id": 6116, "w": "спортзал", "f": "gymnase", "F": "gymnase, salle de sport"}
+{"id": 6117, "w": "средоточие", "f": "foyer", "F": "foyer, centre"}
+{"id": 6118, "w": "сруб", "f": "abattage", "F": "abattage; murs de rondins encadrant une pièce ou une construction; carcasse en rondins; coffrage; cabane en rondins ou autre construction en rondins"}
+{"id": 6119, "w": "стабилизация", "f": "stabilisation", "F": "stabilisation"}
+{"id": 6120, "w": "стажировка", "f": "stage", "F": "stage, période d’essai"}
+{"id": 6121, "w": "старожил", "f": "ancien", "F": "ancien; vieil habitant"}
+{"id": 6122, "w": "старпом", "f": "second capitaine", "F": "second capitaine"}
+{"id": 6123, "w": "старшеклассник", "f": "lycéen", "F": "élève des grandes classes, lycéen"}
+{"id": 6124, "w": "стационар", "f": "hôpital", "F": "hôpital; établissement permanent"}
+{"id": 6125, "w": "стенд", "f": "stand", "F": "stand, panneau d’information; banc d’essai"}
+{"id": 6126, "w": "стерлинг", "f": "sterling", "F": "sterling"}
+{"id": 6127, "w": "стимулирование", "f": "stimulation", "F": "incitation, inspiration, motivation, encouragement, stimulation"}
+{"id": 6128, "w": "стипендия", "f": "bourse", "F": "bourse d’études, bourse"}
+{"id": 6129, "w": "столешница", "f": "plateau de table", "F": "plateau de table"}
+{"id": 6130, "w": "стопка", "f": "pile", "F": "pile, tas; rame, rouleau"}
+{"id": 6131, "w": "стражник", "f": "garde", "F": "garde; agent de police"}
+{"id": 6132, "w": "страхователь", "f": "assuré", "F": "assuré, souscripteur"}
+{"id": 6133, "w": "стройматериал", "f": "matériau", "F": "matériau de construction"}
+{"id": 6134, "w": "стукач", "f": "mouchard", "F": "mouchard, indic, balance"}
+{"id": 6135, "w": "судопроизводство", "f": "procédure judiciaire", "F": "procédure judiciaire"}
+{"id": 6136, "w": "сход", "f": "rassemblement", "F": "rassemblement, assemblée; descente"}
+{"id": 6137, "w": "твёрдость", "f": "solidité", "F": "solidité; dureté; fermeté, constance"}
+{"id": 6138, "w": "телезритель", "f": "téléspectateur", "F": "téléspectateur"}
+{"id": 6139, "w": "телекамера", "f": "caméra", "F": "caméra de télévision"}
+{"id": 6140, "w": "телекомпания", "f": "chaîne de télévision", "F": "chaîne de télévision, société de radiodiffusion"}
+{"id": 6141, "w": "телепередача", "f": "émission", "F": "émission de télévision"}
+{"id": 6142, "w": "телеэкран", "f": "écran de télé", "F": "écran de télévision"}
+{"id": 6143, "w": "телогрейка", "f": "gilet chaud", "F": "pull traditionnel russe pour femmes, généralement sans manches; veste matelassée, veste ouatinée"}
+{"id": 6144, "w": "тельняшка", "f": "maillot de marin", "F": "maillot rayé de marin; telniachka"}
+{"id": 6145, "w": "теплоснабжение", "f": "chauffage", "F": "approvisionnement en chaleur, chauffage"}
+{"id": 6146, "w": "теплоход", "f": "navire à moteur", "F": "navire à moteur, motonavire"}
+{"id": 6147, "w": "терминал", "f": "terminal", "F": "terminal"}
+{"id": 6148, "w": "технолог", "f": "technologue", "F": "technologue, ingénieur produit, ingénieur procédés"}
+{"id": 6149, "w": "тишь", "f": "silence", "F": "calme, silence; accalmie"}
+{"id": 6150, "w": "товарооборот", "f": "chiffre d’affaires", "F": "chiffre d’affaires, rotation des marchandises"}
+{"id": 6151, "w": "толчея", "f": "cohue", "F": "cohue, bousculade, confusion, désordre; pilon, bocard; eaux agitées"}
+{"id": 6152, "w": "томление", "f": "langueur", "F": "langueur"}
+{"id": 6153, "w": "тонкость", "f": "finesse", "F": "minceur, finesse; sveltesse; délicatesse, finesse; subtilité, finesse; détail subtil, nuance, subtilité"}
+{"id": 6154, "w": "топик", "f": "sujet", "F": "sujet, thème"}
+{"id": 6155, "w": "торжественность", "f": "solennité", "F": "grandeur, majesté, solennité"}
+{"id": 6156, "w": "торможение", "f": "freinage", "F": "freinage"}
+{"id": 6157, "w": "травля", "f": "chasse", "F": "chasse; combat d’animaux excités par des chiens; persécution, harcèlement"}
+{"id": 6158, "w": "тревожность", "f": "anxiété", "F": "anxiété, inquiétude"}
+{"id": 6159, "w": "трест", "f": "trust", "F": "trust"}
+{"id": 6160, "w": "трудоёмкость", "f": "pénibilité", "F": "intensité de main-d’œuvre, pénibilité"}
+{"id": 6161, "w": "трудолюбие", "f": "ardeur au travail", "F": "assiduité, ardeur au travail"}
+{"id": 6162, "w": "трудоустройство", "f": "placement", "F": "placement, emploi, aide à l’emploi"}
+{"id": 6163, "w": "труженик", "f": "travailleur", "F": "travailleur, ouvrier"}
+{"id": 6164, "w": "тушёнка", "f": "viande en conserve", "F": "viande braisée en conserve"}
+{"id": 6165, "w": "тушение", "f": "extinction", "F": "extinction; cuisson à l’étouffée, braisage"}
+{"id": 6166, "w": "тщательность", "f": "minutie", "F": "minutie, rigueur, soin"}
+{"id": 6167, "w": "тюк", "f": "ballot", "F": "colis, ballot"}
+{"id": 6168, "w": "уведомление", "f": "avis", "F": "avis, notification; accusé de réception d’un envoi recommandé"}
+{"id": 6169, "w": "углубление", "f": "approfondissement", "F": "approfondissement; creux, dépression; tirant d’eau; intensification"}
+{"id": 6170, "w": "угощение", "f": "régal", "F": "régal, nourriture, chère, réception"}
+{"id": 6171, "w": "удержание", "f": "maintien", "F": "maintien, rétention; retenue, prélèvement"}
+{"id": 6172, "w": "узнавание", "f": "reconnaissance", "F": "connaissance, reconnaissance"}
+{"id": 6173, "w": "уйма", "f": "foule", "F": "masse, tas, énormément, foule"}
+{"id": 6174, "w": "укол", "f": "piqûre", "F": "piqûre; touche; injection, piqûre; pique, remarque provocante"}
+{"id": 6175, "w": "умывальник", "f": "lavabo", "F": "évier; table de toilette; lavabo; réservoir d’eau pour se laver"}
+{"id": 6176, "w": "универсальность", "f": "universalité", "F": "universalité"}
+{"id": 6177, "w": "уплата", "f": "paiement", "F": "paiement"}
+{"id": 6178, "w": "уплотнение", "f": "compactage", "F": "compactage, consolidation; étanchéité, garniture; joint, garniture d’étanchéité; infiltration, induration"}
+{"id": 6179, "w": "упоминание", "f": "mention", "F": "mention; allusion; référence"}
+{"id": 6180, "w": "упорядочение", "f": "mise en ordre", "F": "rationalisation, ordre; mise en ordre, tri; ajustement"}
+{"id": 6181, "w": "управляемость", "f": "maniabilité", "F": "maniabilité, contrôlabilité, manœuvrabilité, dirigeabilité"}
+{"id": 6182, "w": "упрямство", "f": "obstination", "F": "obstination, entêtement"}
+{"id": 6183, "w": "уродство", "f": "difformité", "F": "difformité, anomalie; handicap; laideur"}
+{"id": 6184, "w": "урожайность", "f": "rendement", "F": "rendement, productivité des cultures"}
+{"id": 6185, "w": "усмотрение", "f": "appréciation", "F": "discrétion, jugement, appréciation"}
+{"id": 6186, "w": "усовершенствование", "f": "amélioration", "F": "amélioration, perfectionnement; perfection"}
+{"id": 6187, "w": "успешность", "f": "réussite", "F": "succès, réussite"}
+{"id": 6188, "w": "установление", "f": "établissement", "F": "établissement; constatation"}
+{"id": 6189, "w": "устранение", "f": "élimination", "F": "élimination, suppression, évacuation; éviction"}
+{"id": 6190, "w": "устремление", "f": "aspiration", "F": "aspiration; élan"}
+{"id": 6191, "w": "устроитель", "f": "organisateur", "F": "organisateur"}
+{"id": 6192, "w": "филармония", "f": "philharmonie", "F": "société philharmonique; orchestre philharmonique"}
+{"id": 6193, "w": "фильтрация", "f": "filtration", "F": "filtration"}
+{"id": 6194, "w": "фонограмма", "f": "enregistrement", "F": "phonogramme, enregistrement sonore, bande sonore"}
+{"id": 6195, "w": "формализм", "f": "formalisme", "F": "formalisme"}
+{"id": 6196, "w": "формация", "f": "formation", "F": "formation, structure; formation"}
+{"id": 6197, "w": "форпост", "f": "avant-poste", "F": "poste avancé, avant-poste"}
+{"id": 6198, "w": "фрау", "f": "madame", "F": "madame; Mme; Frau"}
+{"id": 6199, "w": "фронтовик", "f": "combattant du front", "F": "combattant du front"}
+{"id": 6200, "w": "функционирование", "f": "fonctionnement", "F": "fonctionnement"}
+{"id": 6201, "w": "харя", "f": "gueule", "F": "gueule, museau, trogne"}
+{"id": 6202, "w": "хит", "f": "tube", "F": "tube, succès"}
+{"id": 6203, "w": "хищение", "f": "détournement", "F": "détournement, vol; malversation"}
+{"id": 6204, "w": "целостность", "f": "intégrité", "F": "intégrité"}
+{"id": 6205, "w": "цельность", "f": "intégrité", "F": "intégrité, totalité; état intact"}
+{"id": 6206, "w": "ценообразование", "f": "tarification", "F": "formation des prix, tarification"}
+{"id": 6207, "w": "четвереньки", "f": "quatre pattes", "F": "quatre pattes, mains et genoux, mains et pieds"}
+{"id": 6208, "w": "шелуха", "f": "cosse", "F": "cosse, balle, pelure, écaille"}
+{"id": 6209, "w": "шифровка", "f": "chiffrement", "F": "chiffrement, cryptage; message chiffré"}
+{"id": 6210, "w": "шлёпанец", "f": "pantoufle", "F": "pantoufle, savate"}
+{"id": 6211, "w": "шлак", "f": "scorie", "F": "scorie, laitier, mâchefer; toxines accumulées dans l’organisme; chose inutile ou superflue"}
+{"id": 6212, "w": "штабель", "f": "pile", "F": "pile, empilement"}
+{"id": 6213, "w": "шуршание", "f": "bruissement", "F": "bruissement, froissement, frôlement"}
+{"id": 6214, "w": "щупальце", "f": "tentacule", "F": "tentacule"}
+{"id": 6215, "w": "эквивалент", "f": "équivalent", "F": "équivalent"}
+{"id": 6216, "w": "экспедитор", "f": "transitaire", "F": "transitaire, expéditeur, répartiteur, commissionnaire de transport"}
+{"id": 6217, "w": "экспертиза", "f": "expertise", "F": "expertise; avis d’expert, expertise"}
+{"id": 6218, "w": "экспрессия", "f": "expression", "F": "expression"}
+{"id": 6219, "w": "электричка", "f": "train de banlieue", "F": "train électrique, train de banlieue"}
+{"id": 6220, "w": "электроэнергетика", "f": "industrie électrique", "F": "industrie électrique"}
+{"id": 6221, "w": "электроэнергия", "f": "électricité", "F": "énergie électrique, électricité"}
+{"id": 6222, "w": "эмиссия", "f": "émission", "F": "émission"}
+{"id": 6223, "w": "энергоресурс", "f": "source d’énergie", "F": "ressource énergétique, approvisionnement énergétique"}
+{"id": 6224, "w": "энтузиаст", "f": "passionné", "F": "enthousiaste, passionné"}
+{"id": 6225, "w": "энцефалит", "f": "encéphalite", "F": "encéphalite"}
+{"id": 6226, "w": "эсэсовец", "f": "SS", "F": "SS, membre de la SS"}
+{"id": 6227, "w": "юрисдикция", "f": "juridiction", "F": "compétence judiciaire, compétence, juridiction"}
+{"id": 6228, "w": "финалист", "f": "finaliste", "F": "finaliste"}
+{"id": 6229, "w": "фото-", "f": "photo-", "F": "photo-"}
+{"id": 6230, "w": "электропоезд", "f": "train électrique", "F": "train électrique"}
+{"id": 6231, "w": "почтовый индекс", "f": "code postal", "F": "code postal"}
+{"id": 6232, "w": "вахтер", "f": "gardien", "F": "magasinier; gardien, concierge d’un établissement"}
+{"id": 6233, "w": "снегоуборочный", "f": "de déneigement", "F": "de déneigement"}
+{"id": 6234, "w": "подсластитель", "f": "édulcorant", "F": "édulcorant"}
+{"id": 6235, "w": "оппозиционер", "f": "opposant", "F": "opposant"}
+{"id": 6236, "w": "укр", "f": "Ukrainien", "F": "Ukrainien"}
+{"id": 6237, "w": "политинформация", "f": "exposé politique", "F": "exposé politique sur l’actualité nationale et internationale"}
+{"id": 6238, "w": "трефный", "f": "non casher", "F": "taref, non casher"}
+{"id": 6239, "w": "ночной клуб", "f": "boîte de nuit", "F": "boîte de nuit"}
+{"id": 6240, "w": "утихать", "f": "se calmer", "F": "se calmer, s’apaiser"}
+{"id": 6241, "w": "утихнуть", "f": "se calmer", "F": "se calmer, s’apaiser"}
+{"id": 6242, "w": "странствовать", "f": "errer", "F": "errer, voyager; mener une vie d’errance"}
+{"id": 6243, "w": "монополька", "f": "débit d’alcool", "F": "débit d’alcool d’État; vodka"}
+{"id": 6244, "w": "скородить", "f": "herser", "F": "herser"}
+{"id": 6245, "w": "деспотия", "f": "despotisme", "F": "despotisme"}
+{"id": 6246, "w": "притча во языцех", "f": "fable de la ville", "F": "objet de toutes les conversations, fable de la ville"}
+{"id": 6247, "w": "хеджирование", "f": "couverture", "F": "couverture (financière)"}
+{"id": 6248, "w": "клонирование", "f": "clonage", "F": "clonage"}
+{"id": 6249, "w": "скальпирование", "f": "scalpage", "F": "scalpage"}
+{"id": 6250, "w": "делегирование", "f": "délégation", "F": "délégation"}
