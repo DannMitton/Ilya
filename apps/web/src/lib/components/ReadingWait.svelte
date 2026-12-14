@@ -1,6 +1,7 @@
 <!--
 	ReadingWait: the wait for the reader, drawn on the Paper
-	(`brief-code-wait-on-the-paper_r1_2026-10-07.md`, QUEUE row 41).
+	(`brief-code-wait-on-the-paper_r1_2026-10-07.md`, QUEUE row 41). Since lane 147
+	its bar is the shared progress line (`WaitBar.svelte`), not a staff.
 
 	A squircle that floats above the sheet on Text, Markup, and Insights,
 	centred on the visible part of the desk's scroll region. It is a layer like
@@ -19,7 +20,8 @@
 	import { onMount, untrack } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import type { TabId } from '$lib/destinations';
-	import { waitColours, waitLine } from '$lib/omr/wait';
+	import { waitColours, waitLine, waitTone } from '$lib/omr/wait';
+	import WaitBar from './WaitBar.svelte';
 	import { readingWait } from '$lib/score/reading-wait.svelte';
 
 	interface Props {
@@ -86,8 +88,6 @@
 	const style = $derived(
 		`${pos} max-width:${Math.max(0, rect.width - 32)}px; --wait-fill:${colours?.fill}; --wait-ink:${colours?.ink};`,
 	);
-	const clip = $derived(`inset(0 ${(1 - readingWait.state.fill) * 100}% 0 0)`);
-	const STAFF_Y = [1, 4, 7, 10, 13];
 </script>
 
 <span bind:this={host} class="wait-host" aria-hidden="true"></span>
@@ -108,14 +108,8 @@
 		data-tab={activeTab}
 	>
 		<span class="wait-line">{line}</span>
-		<svg class="wait-staff" viewBox="0 0 100 14" preserveAspectRatio="none" aria-hidden="true">
-			<g class="rest">
-				{#each STAFF_Y as y}<line x1="0" x2="100" y1={y} y2={y} />{/each}
-			</g>
-			<g class="done" style:clip-path={clip}>
-				{#each STAFF_Y as y}<line x1="0" x2="100" y1={y} y2={y} />{/each}
-			</g>
-		</svg>
+		<!-- Lane 147: the shared progress line replaces the staff (Dann 2026-12-14). Decorative here; the drawer's copy is the exposed progressbar. -->
+		<WaitBar {language} tone={waitTone(activeTab)} decorative />
 		<span class="wait-once">{t('wait.once', language)}</span>
 	</svelte:element>
 {/if}
@@ -175,22 +169,6 @@
 	.reading-wait.tucked .wait-once {
 		display: none;
 	}
-	.wait-staff {
-		width: 70%;
-		height: 1.2rem;
-		overflow: visible;
-	}
-	.wait-staff line {
-		stroke: var(--wait-ink);
-		stroke-width: 1;
-		vector-effect: non-scaling-stroke;
-	}
-	.wait-staff .rest {
-		opacity: 0.25;
-	}
-	.wait-staff .done {
-		transition: clip-path 400ms linear;
-	}
 	@keyframes wait-in {
 		from {
 			opacity: 0;
@@ -200,8 +178,7 @@
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		.reading-wait,
-		.wait-staff .done {
+		.reading-wait {
 			transition: none;
 			animation: none;
 		}

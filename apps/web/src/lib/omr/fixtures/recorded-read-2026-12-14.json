@@ -1,0 +1,473 @@
+{
+"source": "2-page scanned PDF (tools/e16-harness/scans/sunless-01-v-chetyryokh-stenakh_lamm-scan.pdf), fresh browser profile, local build of Shane f0301215, headless Chromium, desktop CPU, 2026-12-14. homr-web progress messages captured from the worker; Ilya [omr] log lines; models events thinned to one per 5 MB.",
+"events": [
+{
+"t": 6.52,
+"stage": "models",
+"done": 5034472,
+"total": 189231827
+},
+{
+"t": 6.6,
+"stage": "models",
+"done": 10056378,
+"total": 189231827
+},
+{
+"t": 6.68,
+"stage": "models",
+"done": 15109387,
+"total": 189231827
+},
+{
+"t": 6.73,
+"stage": "models",
+"done": 20462917,
+"total": 189231827
+},
+{
+"t": 6.8,
+"stage": "models",
+"done": 25494346,
+"total": 189231827
+},
+{
+"t": 6.86,
+"stage": "models",
+"done": 30521084,
+"total": 189231827
+},
+{
+"t": 6.92,
+"stage": "models",
+"done": 35533285,
+"total": 189231827
+},
+{
+"t": 6.97,
+"stage": "models",
+"done": 40546172,
+"total": 189231827
+},
+{
+"t": 7.03,
+"stage": "models",
+"done": 45565716,
+"total": 189231827
+},
+{
+"t": 7.1,
+"stage": "models",
+"done": 50729039,
+"total": 189231827
+},
+{
+"t": 7.15,
+"stage": "models",
+"done": 55737254,
+"total": 189231827
+},
+{
+"t": 13.66,
+"stage": "segment",
+"done": 8,
+"total": 48
+},
+{
+"t": 18.28,
+"stage": "segment",
+"done": 16,
+"total": 48
+},
+{
+"t": 23.47,
+"stage": "segment",
+"done": 24,
+"total": 48
+},
+{
+"t": 28.72,
+"stage": "segment",
+"done": 32,
+"total": 48
+},
+{
+"t": 33.53,
+"stage": "segment",
+"done": 40,
+"total": 48
+},
+{
+"t": 38.25,
+"stage": "segment",
+"done": 48,
+"total": 48
+},
+{
+"t": 38.35,
+"stage": "detect",
+"done": 0,
+"total": 1
+},
+{
+"t": 39.12,
+"stage": "detect",
+"done": 1,
+"total": 1
+},
+{
+"t": 39.67,
+"stage": "models",
+"done": 60769790,
+"total": 189231827
+},
+{
+"t": 39.72,
+"stage": "models",
+"done": 65803453,
+"total": 189231827
+},
+{
+"t": 39.77,
+"stage": "models",
+"done": 70819007,
+"total": 189231827
+},
+{
+"t": 39.82,
+"stage": "models",
+"done": 76083426,
+"total": 189231827
+},
+{
+"t": 39.87,
+"stage": "models",
+"done": 81201647,
+"total": 189231827
+},
+{
+"t": 39.92,
+"stage": "models",
+"done": 86228297,
+"total": 189231827
+},
+{
+"t": 39.97,
+"stage": "models",
+"done": 91244203,
+"total": 189231827
+},
+{
+"t": 40.02,
+"stage": "models",
+"done": 96315499,
+"total": 189231827
+},
+{
+"t": 40.07,
+"stage": "models",
+"done": 101331756,
+"total": 189231827
+},
+{
+"t": 40.11,
+"stage": "models",
+"done": 106367120,
+"total": 189231827
+},
+{
+"t": 40.94,
+"stage": "models",
+"done": 111495321,
+"total": 189231827
+},
+{
+"t": 40.99,
+"stage": "models",
+"done": 116504240,
+"total": 189231827
+},
+{
+"t": 41.05,
+"stage": "models",
+"done": 121523560,
+"total": 189231827
+},
+{
+"t": 41.11,
+"stage": "models",
+"done": 126913328,
+"total": 189231827
+},
+{
+"t": 41.15,
+"stage": "models",
+"done": 132460092,
+"total": 189231827
+},
+{
+"t": 41.19,
+"stage": "models",
+"done": 137664834,
+"total": 189231827
+},
+{
+"t": 41.24,
+"stage": "models",
+"done": 142729896,
+"total": 189231827
+},
+{
+"t": 41.28,
+"stage": "models",
+"done": 147782474,
+"total": 189231827
+},
+{
+"t": 41.36,
+"stage": "models",
+"done": 152860690,
+"total": 189231827
+},
+{
+"t": 42.13,
+"stage": "dewarp",
+"done": 1,
+"total": 6
+},
+{
+"t": 47.09,
+"stage": "staff",
+"done": 1,
+"total": 6
+},
+{
+"t": 47.13,
+"stage": "dewarp",
+"done": 2,
+"total": 6
+},
+{
+"t": 51.66,
+"stage": "staff",
+"done": 2,
+"total": 6
+},
+{
+"t": 51.69,
+"stage": "dewarp",
+"done": 3,
+"total": 6
+},
+{
+"t": 56.38,
+"stage": "staff",
+"done": 3,
+"total": 6
+},
+{
+"t": 56.42,
+"stage": "dewarp",
+"done": 4,
+"total": 6
+},
+{
+"t": 63.78,
+"stage": "staff",
+"done": 4,
+"total": 6
+},
+{
+"t": 63.8,
+"stage": "dewarp",
+"done": 5,
+"total": 6
+},
+{
+"t": 70.47,
+"stage": "staff",
+"done": 5,
+"total": 6
+},
+{
+"t": 70.51,
+"stage": "dewarp",
+"done": 6,
+"total": 6
+},
+{
+"t": 78.66,
+"stage": "staff",
+"done": 6,
+"total": 6
+},
+{
+"t": 78.66,
+"stage": "xml",
+"done": 0,
+"total": 1
+},
+{
+"t": 78.67,
+"stage": "xml",
+"done": 1,
+"total": 1
+},
+{
+"t": 81.56,
+"log": "[omr] underlay: page read in 2.9 s (worker 1011 ms, reader 1814 ms, seating 37 ms): 9 rows"
+},
+{
+"t": 86.16,
+"stage": "segment",
+"done": 8,
+"total": 48
+},
+{
+"t": 87.66,
+"log": "[omr] metre: page read in 9.0 s, 10 windows, 1 stating a signature"
+},
+{
+"t": 91.08,
+"stage": "segment",
+"done": 16,
+"total": 48
+},
+{
+"t": 96.08,
+"stage": "segment",
+"done": 24,
+"total": 48
+},
+{
+"t": 101.02,
+"stage": "segment",
+"done": 32,
+"total": 48
+},
+{
+"t": 105.82,
+"stage": "segment",
+"done": 40,
+"total": 48
+},
+{
+"t": 110.67,
+"stage": "segment",
+"done": 48,
+"total": 48
+},
+{
+"t": 110.79,
+"stage": "detect",
+"done": 0,
+"total": 1
+},
+{
+"t": 111.69,
+"stage": "detect",
+"done": 1,
+"total": 1
+},
+{
+"t": 112.03,
+"stage": "dewarp",
+"done": 1,
+"total": 6
+},
+{
+"t": 116.8,
+"stage": "staff",
+"done": 1,
+"total": 6
+},
+{
+"t": 116.83,
+"stage": "dewarp",
+"done": 2,
+"total": 6
+},
+{
+"t": 121.64,
+"stage": "staff",
+"done": 2,
+"total": 6
+},
+{
+"t": 121.69,
+"stage": "dewarp",
+"done": 3,
+"total": 6
+},
+{
+"t": 126.36,
+"stage": "staff",
+"done": 3,
+"total": 6
+},
+{
+"t": 126.41,
+"stage": "dewarp",
+"done": 4,
+"total": 6
+},
+{
+"t": 136.1,
+"stage": "staff",
+"done": 4,
+"total": 6
+},
+{
+"t": 136.13,
+"stage": "dewarp",
+"done": 5,
+"total": 6
+},
+{
+"t": 144.84,
+"stage": "staff",
+"done": 5,
+"total": 6
+},
+{
+"t": 144.88,
+"stage": "dewarp",
+"done": 6,
+"total": 6
+},
+{
+"t": 151.21,
+"stage": "staff",
+"done": 6,
+"total": 6
+},
+{
+"t": 151.21,
+"stage": "xml",
+"done": 0,
+"total": 1
+},
+{
+"t": 151.21,
+"stage": "xml",
+"done": 1,
+"total": 1
+},
+{
+"t": 153.94,
+"log": "[omr] underlay: page read in 2.7 s (worker 1075 ms, reader 1640 ms, seating 12 ms): 9 rows"
+},
+{
+"t": 160.03,
+"log": "[omr] metre: page read in 8.8 s, 11 windows, 0 stating a signature"
+},
+{
+"t": 160.25,
+"log": "[omr] homr read 2 of 2 pages of sunless-01-v-chetyryokh-stenakh_lamm-scan.pdf in 156461 ms"
+},
+{
+"t": 161.07,
+"done": true
+}
+]
+}

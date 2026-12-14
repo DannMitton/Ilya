@@ -1,0 +1,93 @@
+<!--
+	WaitBar (lane 147): the score reader's wait as the shared progress line (`ProgressLine.svelte`), with the step under way named beneath it.
+	Drawn twice from the one `readingWait` state: on the Paper's squircle (`ReadingWait.svelte`, decorative there, because the squircle is a
+	button on Text and hidden elsewhere) and in the CONTROLS drawer (`ScoreUploader.svelte`, the one exposed progressbar, with the reading line
+	above it). Words come from numbers at render, so a language switch mid-wait changes them (N.167).
+-->
+<script lang="ts">
+	import type { Language } from '$lib/i18n';
+	import ProgressLine from './ProgressLine.svelte';
+	import { placeFill } from './progress-line';
+	import { stepLine, waitLine, waitParts } from '$lib/omr/wait';
+	import { readingWait } from '$lib/score/reading-wait.svelte';
+
+	let {
+		language,
+		tone = 'sage',
+		decorative = false,
+		withLine = false
+	}: { language: Language; tone?: 'sage' | 'lavender' | 'rose'; decorative?: boolean; withLine?: boolean } = $props();
+
+	const s = $derived(readingWait.state);
+	const shape = $derived(waitParts(s, language));
+	const placed = $derived(placeFill(shape.parts, s.fill));
+	const line = $derived(waitLine(s, language));
+	const step = $derived(stepLine(s, language));
+</script>
+
+<div class="wait-bar" data-tone={tone}>
+	{#if withLine}<span class="wait-title">{line}</span>{/if}
+	<ProgressLine
+		parts={shape.parts}
+		current={placed.current}
+		within={placed.within}
+		ticks={shape.ticks}
+		pulse={s.pulse}
+		label={line}
+		valueText={step ?? line}
+		{tone}
+		columns="shrink"
+		{decorative}
+	/>
+	<span class="wait-step" class:pulse={s.pulse} aria-hidden="true">{#if step}<span class="dot"></span>{step}{/if}</span>
+</div>
+
+<style>
+	.wait-bar {
+		display: flex;
+		flex-direction: column;
+		gap: 0.35rem;
+		width: 100%;
+		text-align: left;
+	}
+	.wait-title {
+		font-size: 0.85rem;
+		line-height: 1.3;
+		color: var(--ink-primary);
+	}
+	.wait-step {
+		display: flex;
+		align-items: center;
+		gap: 0.4rem;
+		min-height: 1.2em;
+		font-size: 0.85rem;
+		line-height: 1.3;
+		color: var(--ink-secondary, var(--ink-primary));
+	}
+	.dot {
+		flex: none;
+		width: 6px;
+		height: 6px;
+		border-radius: 50%;
+		background: var(--sage-desk);
+	}
+	[data-tone='lavender'] .dot {
+		background: var(--lavender-desk);
+	}
+	[data-tone='rose'] .dot {
+		background: var(--rose-desk);
+	}
+	.pulse .dot {
+		animation: dot 1.6s ease-in-out infinite;
+	}
+	@keyframes dot {
+		50% {
+			opacity: 0.35;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		.pulse .dot {
+			animation: none;
+		}
+	}
+</style>
