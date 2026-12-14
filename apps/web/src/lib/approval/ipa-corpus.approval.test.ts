@@ -64,13 +64,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { setStressDictionary, setSingerSupplement, softnessOfReason } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
+import { setGlossDictionary, CompactDictionary, compactDictionaryRecord } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
 
 const DATA_DIR = join(__dirname, '../../../static/data');
 const DICTIONARY_FILES = ['dictionary.86d83340-a.json', 'dictionary.86d83340-b.json'];
 
 let entryCount = 0;
+let plainDictionary: Record<string, any> = {};
 
 beforeAll(() => {
 	const dictionary: Record<string, any> = {};
@@ -91,6 +92,7 @@ beforeAll(() => {
 		}
 	}
 	entryCount = Object.keys(dictionary).length;
+	plainDictionary = dictionary;
 	setStressDictionary(dictionary);
 	setGlossDictionary(dictionary);
 
@@ -210,6 +212,26 @@ describe('processText approval: 40-line public-domain art-song corpus', () => {
 	it('produces the approved IPA for every line', async () => {
 		await expect(renderCorpus()).toMatchFileSnapshot('./__approved__/ipa-corpus.txt');
 	});
+
+	// Lane 146b (brief r2 §3.10, Fable B2): the app reads the compact binary, not this plain object. The same corpus through the
+	// reader the app injects (core plus full glosses, homographs included) must give the same bytes, entry count included.
+	it('produces the same approved IPA through the compact dictionary the app loads', async () => {
+		const manifest = JSON.parse(readFileSync(join(DATA_DIR, 'dictionary-manifest.json'), 'utf8'));
+		const reader = CompactDictionary.open(readFileSync(join(DATA_DIR, manifest.compact.core.file)));
+		reader.attachGloss(readFileSync(join(DATA_DIR, manifest.compact.gloss.file)));
+		const record = compactDictionaryRecord(reader);
+		const plainCount = entryCount;
+		try {
+			setStressDictionary(record);
+			setGlossDictionary(record);
+			entryCount = reader.size;
+			await expect(renderCorpus()).toMatchFileSnapshot('./__approved__/ipa-corpus.txt');
+		} finally {
+			entryCount = plainCount;
+			setStressDictionary(plainDictionary);
+			setGlossDictionary(plainDictionary);
+		}
+	}, 30_000);
 
 	// Row 175 step 2, the agreement gate (brief r2): for every consonant of the corpus, the softness in the
 	// IPA agrees with the softness its reason implies. The glide ⟨й⟩ is exempt: always soft by reason, and its
