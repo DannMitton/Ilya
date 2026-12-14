@@ -129,7 +129,7 @@
 							{@const s = snippet(r)}
 							<li>
 								<a href="#{r.unit.id}" onclick={(e) => go(e, results.indexOf(r))}>
-									<span class="find-where">{r.unit.screen}{#if r.unit.heading && r.unit.heading !== r.unit.screen}<span aria-hidden="true"> › </span><span class="find-sr">, </span>{r.unit.heading}{/if}</span>
+									<span class="find-where">{r.unit.screen}{#if r.unit.heading && r.unit.heading !== r.unit.screen}<span aria-hidden="true">{' › '}</span><span class="find-sr">{', '}</span>{r.unit.heading}{/if}</span>
 									<span class="find-line">{s.before}<mark>{s.match}</mark>{s.after}</span>
 								</a>
 							</li>
