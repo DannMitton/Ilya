@@ -61,6 +61,26 @@ function joinList(items: readonly string[], language: Language): string {
 	return `${items.slice(0, -1).join(', ')}${language === 'fr' ? ' et ' : ', and '}${items[items.length - 1]}`;
 }
 
+/** The word that names a bar, and the bar: "bar {bar}", « mesure {bar} ». */
+const BAR_REF = /\S+\s\{bar\}/;
+
+/**
+ * Lane 151: the pointer sentence as three runs, its middle one the tappable "bar 11" / « mesure 11 », which jumps to
+ * the full entry (`observation-jump.ts`). Split at `{bar}` before filling, so a verse tag (« 11 · couplet 2 ») stays
+ * whole inside the link. Joined, the runs are the ruled sentence, byte for byte; print draws them as plain text.
+ */
+export function pointBackRuns(template: string, vars: Record<string, string>, target: string): Run[] {
+	const m = BAR_REF.exec(template);
+	if (!m) return [{ text: fill(template, vars) }];
+	const runs: Run[] = [];
+	const before = template.slice(0, m.index);
+	const after = template.slice(m.index + m[0].length);
+	if (before) runs.push({ text: fill(before, vars) });
+	runs.push({ text: fill(m[0], vars), jump: target });
+	if (after) runs.push({ text: fill(after, vars) });
+	return runs;
+}
+
 /** A frame's text without the one-time "(fR1)" gloss. */
 const frameText = (r: RenderedComment) => runsText(r.frame).replace(' (fR1)', '');
 
@@ -125,7 +145,7 @@ export function explainOnce(shown: readonly RenderedComment[], more: readonly Re
 		}
 		const fullBar = o.barOf(d.full);
 		const pitched = (barCount.get(fullBar) ?? 0) > 1 && o.pitchOf(d.full) !== '';
-		const text = fill(t(pitched ? 'insights.r2.pointBack.pitched' : 'insights.r2.pointBack', o.language), { bar: fullBar, pitch: o.pitchOf(d.full) });
+		const pointBack = pointBackRuns(t(pitched ? 'insights.r2.pointBack.pitched' : 'insights.r2.pointBack', o.language), { bar: fullBar, pitch: o.pitchOf(d.full) }, d.full.comment.eventId);
 		// Only the kept suggestions' rows: everything else is cited at the full entry.
 		const rows: string[] = [];
 		const printedRows: string[] = [];
@@ -143,7 +163,7 @@ export function explainOnce(shown: readonly RenderedComment[], more: readonly Re
 			otherApproaches: [],
 			rows,
 			printedRows,
-			pointBack: [{ text }],
+			pointBack,
 		};
 		return later;
 	});

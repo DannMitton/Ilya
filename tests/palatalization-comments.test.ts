@@ -22,7 +22,7 @@ const EN: Record<string, string> = {
   "agent-vowel": "⟨{char}⟩ softens to [{ipa}] before ⟨{trigger}⟩, a palatalizing vowel letter.",
   "agent-soft-sign": "⟨{char}⟩ softens to [{ipa}] before the soft sign ⟨ь⟩.",
   "regressive-dental": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}]: a dental consonant like [{base_ipa}] is softened by any soft consonant that follows.",
-  "regressive-dental-dp-differs": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}]: a dental consonant like [{base_ipa}] is softened by any soft consonant that follows. In everyday speech it often stays hard here.",
+  "regressive-dental-dp-differs": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}]: a dental consonant like [{base_ipa}] is softened by any soft consonant that follows. Lyric diction for singing keeps the older Moscow reading here; in the contemporary standard for spoken Russian the dental stays hard, and this is the cluster the sources dispute most.",
   "regressive-homorganic": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}]: a labial (or velar) like [{base_ipa}] is softened only by another soft labial (or velar).",
   "regressive-n": "⟨н⟩ softens to [{ipa}] before the soft [{trigger}]: [n] is softened only by another soft [n] or a soft dental.",
   geminate: "⟨{char}⟩ softens to [{ipa}] before a second soft ⟨{char}⟩: doubled, the pair is softened together.",
@@ -43,7 +43,7 @@ const FR: Record<string, string> = {
   "agent-vowel": "⟨{char}⟩ se palatalise en [{ipa}] devant ⟨{trigger}⟩, une lettre voyelle palatalisatrice.",
   "agent-soft-sign": "⟨{char}⟩ se palatalise en [{ipa}] devant le signe mou ⟨ь⟩.",
   "regressive-dental": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé\u00A0: une consonne dentale comme [{base_ipa}] est palatalisée par toute consonne palatalisée qui la suit.",
-  "regressive-dental-dp-differs": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé\u00A0: une consonne dentale comme [{base_ipa}] est palatalisée par toute consonne palatalisée qui la suit. Dans la langue parlée courante, il reste souvent dur ici.",
+  "regressive-dental-dp-differs": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé\u00A0: une consonne dentale comme [{base_ipa}] est palatalisée par toute consonne palatalisée qui la suit. La diction lyrique, celle du chant, conserve ici l’ancienne norme moscovite, alors que dans le russe parlé d’aujourd’hui la dentale reste dure, et c’est le groupe sur lequel les sources divergent le plus.",
   "regressive-homorganic": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé\u00A0: une labiale (ou vélaire) comme [{base_ipa}] n'est palatalisée que par une autre labiale (ou vélaire) palatalisée.",
   "regressive-n": "⟨н⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé\u00A0: [n] n'est palatalisé que par un autre [n] palatalisé ou par une dentale palatalisée.",
   geminate: "⟨{char}⟩ se palatalise en [{ipa}] devant un second ⟨{char}⟩ palatalisé\u00A0: redoublées, les deux lettres se palatalisent ensemble.",
@@ -190,7 +190,7 @@ describe('the engine composes each comment, with its placeholders filled', () =>
   it('a dental before рь: the D&P sentence follows, and the citation names D&P', () => {
     const out = composeBlurb(entryFor('три', 'т', 1) as never)!;
     expect((out.blurb as { en: string }).en).toBe(
-      '⟨т⟩ softens to [tʲ] before the soft [rʲ]: a dental consonant like [t] is softened by any soft consonant that follows. In everyday speech it often stays hard here.',
+      '⟨т⟩ softens to [tʲ] before the soft [rʲ]: a dental consonant like [t] is softened by any soft consonant that follows. Lyric diction for singing keeps the older Moscow reading here; in the contemporary standard for spoken Russian the dental stays hard, and this is the cluster the sources dispute most.',
     );
     expect(out.citation).toBe('(Grayson 2012, pp. 209–210; D&P 1980, p. 79)');
   });
