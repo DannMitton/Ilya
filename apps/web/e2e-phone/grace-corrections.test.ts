@@ -44,6 +44,19 @@ test('a grace note before the first note of a system can be tapped, and the clef
 	const g = page.locator('.score-page [data-hit="m0-0-1~g1"]').first();
 	await g.scrollIntoViewIfNeeded();
 	const b = (await g.boundingBox())!;
+	/* LANE 154: the clef's button is placed from the clef's rect. Read mid-slide (the MELODY tab slides in), it stayed 2 to 11 px right of the
+	   clef, over this grace note, in some loads. It must sit on the clef, and nothing fixed may stand over the grace note's centre. */
+	const drift = await page.evaluate(() => {
+		const c = document.querySelector('.markup-paper-container .score-page [data-clef]')!.getBoundingClientRect();
+		const h = document.querySelector('[data-clef-hit]')!.getBoundingClientRect();
+		return Math.abs(c.left + c.width / 2 - (h.left + h.width / 2));
+	});
+	expect(drift).toBeLessThan(1);
+	const over = await page.evaluate(([x, y]) => {
+		const el = document.elementFromPoint(x, y);
+		return el?.closest('[data-clef-hit], [data-ts-hit]') ? (el.getAttribute('data-ts-hit') !== null ? 'time signature' : 'clef') : null;
+	}, [b.x + b.width / 2, b.y + b.height / 2]);
+	expect(over).toBeNull();
 	await page.touchscreen.tap(b.x + b.width / 2, b.y + b.height / 2);
 	await page.locator('.loupe .loupe-body').waitFor();
 	await expect(page.locator('[data-clef-menu]')).toHaveCount(0);

@@ -5,6 +5,7 @@
  * would have read [ˈtɑɡ]. Run: `playwright test --project=phone phrase-ends`.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { declineLibraryPoem } from './phone-view';
 
 const FIXTURE = 'src/lib/score/ingestion/fixtures/tchaikovsky-op38-3-voice.musicxml';
 
@@ -34,6 +35,9 @@ test('Tchaikovsky onto an empty song: 172 seats, and «так» reads [ˈtɑk] i
 	await page.locator('input.hidden-input').setInputFiles(FIXTURE);
 	await expect.poll(async () => Object.values(await seats(page)).filter((p) => p.kind === 'syllable').length, { timeout: 120_000 }).toBe(172);
 	await page.waitForTimeout(3000);
+	// The song's poem is in the poem library: the drop fills POEM and lays LYRICS out in the poem's lines, which renumbers Text's words.
+	// « Not this poem » puts back the drop's one line, where these indices were counted (lane 154).
+	await declineLibraryPoem(page);
 	// Text and the reading aid both draw the word; the first is Text's
 	await expect(page.locator('[data-word-index="0-77"]').first()).toHaveAttribute('aria-label', 'так: ˈtɑk');
 	// The phrase-end re-run refreshes the stored seats (follow-up 2026-10-19): IndexedDB carries what Text shows.

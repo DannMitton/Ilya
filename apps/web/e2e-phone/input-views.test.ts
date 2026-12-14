@@ -22,6 +22,7 @@
  * `lib/text/input-views.test.ts`.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { declineLibraryPoem } from './phone-view';
 
 const FIXTURE = 'src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml';
 
@@ -143,7 +144,11 @@ test.describe('Input, two views (N.135 stage 3)', () => {
 		await page.locator('input.hidden-input').setInputFiles(FIXTURE);
 		await seated;
 		await page.waitForTimeout(2500);
-		await expect(page.locator('.views-line').first()).toContainText('Your score\'s sung words are in Lyrics');
+		// Row 163 step 7 replaced the line this read (« Your score's sung words are in Lyrics ») with LYRICS' own line; the poem library
+		// then fills POEM from the drop, so « Not this poem » empties it first (lane 154).
+		await declineLibraryPoem(page);
+		await page.locator('#intake-tab-lyrics').tap();
+		await expect(page.locator('.views-line').first()).toContainText('The words as sung, as the score sets them.');
 		const before = await seats(page);
 		expect(Object.keys(before).length).toBeGreaterThan(0);
 		const words = (await page.locator('textarea.text-input').inputValue()).trim().split(/\s+/);

@@ -27,6 +27,8 @@ export class LoupeSwipe {
 	#from: { x: number; y: number } | null = null;
 	#down = new Set<number>();
 	#pinch = false;
+	/** Where the last touch was lifted, before the browser's touch adjustment moved it (lane 154, see `tapPoint`). */
+	#lift: { x: number; y: number; at: number } | null = null;
 	#deps: SwipeDeps;
 
 	constructor(deps: SwipeDeps) {
@@ -57,11 +59,26 @@ export class LoupeSwipe {
 		this.#down.delete(e.pointerId);
 		if (this.#down.size === 0) this.#pinch = false;
 		this.#from = null;
+		this.#lift = e.pointerType === 'touch' && !pinched ? { x: e.clientX, y: e.clientY, at: e.timeStamp } : null;
 		if (!pinched && this.#deps.phone() && from && this.#deps.open() && isDismissSwipe(e.clientX - from.x, e.clientY - from.y)) this.#deps.dismiss();
 		/* Cleared on the NEXT frame, not here. The click that a tap synthesizes arrives after `pointerup`, and the flag has to still be standing when it does. */
 		requestAnimationFrame(() => {
 			if (this.#down.size === 0) this.onSurface = false;
 		});
+	}
+
+	/**
+	 * WHERE A TAP REALLY LANDED (lane 154). On a touch screen Chromium's touch adjustment moves the `click` a tap synthesizes to the centre of
+	 * the clickable element it judges the finger meant. MEASURED at 390 px (phone project): a tap at the centre of a grace note's 4.5 px hit
+	 * reached the page as a click at its principal's centre, 7 px right, so the Loupe opened on the principal and a grace note could not be
+	 * taken by touch. The page already resolves a tap itself, nearest centre within a band in stave-spaces (`nearestTarget`, `loupe.ts`); it
+	 * reads the point the finger was lifted at, which the browser does not move, and falls back to the click's own point for a mouse, a pen,
+	 * a keyboard, or a click that is not the tap's.
+	 */
+	tapPoint(e: MouseEvent): [number, number] {
+		const lift = this.#lift;
+		this.#lift = null;
+		return lift && e.timeStamp - lift.at < 500 ? [lift.x, lift.y] : [e.clientX, e.clientY];
 	}
 
 	/** A gesture the browser takes away, most often to scroll something: it ends without a `pointerup`, so the flag would swallow one page tap. */

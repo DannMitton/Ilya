@@ -1371,7 +1371,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   loupe. This asks the document what is actually topmost, and it
 		   re-queries live, so it cannot be detached out from under itself
 		   either. */
-		const sheet = document.elementFromPoint(e.clientX, e.clientY)?.closest('.score-page');
+		const [x, y] = swipe.tapPoint(e), sheet = document.elementFromPoint(x, y)?.closest('.score-page'); // the finger's point, not the touch-adjusted click's (lane 154)
 		if (!sheet) return;
 		/* THE BAND IS THE POINTER'S, and it is read once per tap rather than
 		   stored, so a trackpad plugged into a tablet is answered as it is
@@ -1391,7 +1391,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   moved, no dismissal of what is already up. It is the same silence a
 		   stray tap beside the loupe already keeps, and for the same reason —
 		   no Undo restores a lost place. */
-		const id = nearestTarget(targets, e.clientX, e.clientY);
+		const id = nearestTarget(targets, x, y);
 		if (!id) return;
 		setCursor({ kind: 'entry', id });
 		loupeOpen = true;
