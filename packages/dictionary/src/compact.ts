@@ -774,3 +774,19 @@ export class CompactDictionary {
 export function isCompactDictionary(value: unknown): value is CompactDictionary {
 	return typeof value === 'object' && value !== null && (value as Record<symbol, unknown>)[COMPACT_DICTIONARY_BRAND] === true;
 }
+
+/**
+ * Lane 146b. The reader as the plain record that `setStressDictionary` and
+ * `setGlossDictionary` hold, so the six lookup lines (`engine.ts` three,
+ * `gloss.ts` three) read it unchanged: `record[word]` is `reader.get(word)`.
+ * Only string keys answer; `constructor` and `__proto__` answer `undefined`
+ * (the null prototype), the one intended difference named above. Nothing
+ * enumerates the dictionary, so the record lists no keys: take the size from
+ * the reader.
+ */
+export function compactDictionaryRecord(reader: CompactDictionary): Record<string, any> {
+	return new Proxy(Object.create(null) as Record<string, any>, {
+		get: (_target, prop) => (typeof prop === 'string' ? reader.get(prop) : undefined),
+		has: (_target, prop) => typeof prop === 'string' && reader.has(prop)
+	});
+}

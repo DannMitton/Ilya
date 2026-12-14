@@ -39,6 +39,7 @@ export {
 export {
   CompactDictionary,
   isCompactDictionary,
+  compactDictionaryRecord,
   COMPACT_FORMAT_VERSION,
 } from './compact';
 
