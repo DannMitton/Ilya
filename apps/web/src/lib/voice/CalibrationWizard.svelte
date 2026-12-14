@@ -918,7 +918,7 @@
 	   and gate 3's baseline is 7. */
 
 	.ipa-tag {
-		font-family: 'Lato IPA', sans-serif;
+		font-family: 'IPA Vowel Sans', sans-serif;
 		opacity: 0.7;
 		margin-right: 0.3em;
 	}

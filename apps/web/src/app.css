@@ -4,18 +4,20 @@
    Palette: Kimi Round 2 — Calm Authority
    ═══════════════════════════════════════════════════════════ */
 
-/* ── Pacifier font: self-hosted Lato IPA subset ───────────────
+/* ── Pacifier font: IPA Vowel Sans, a renamed subset of Lato ───
    Google Fonts' served Lato omits the five IPA Extensions vowels
-   the pacifier needs, so the app self-hosts a verified subset under
-   the distinct family 'Lato IPA' (spec §5, §5a). The woff2 sits at
-   static/fonts/lato-ipa.woff2, served at /fonts/lato-ipa.woff2.
+   the pacifier needs, so the app self-hosts a verified subset of
+   Lato 2.015. A subset is a Modified Version under the SIL Open Font
+   License, and Lato's name is reserved, so the subset carries its own
+   name, 'IPA Vowel Sans' (C6, 2026-12-14). Licence and log beside it:
+   static/fonts/ipa-vowel-sans/OFL.txt and FONTLOG.txt.
    ───────────────────────────────────────────────────────────── */
 @font-face {
-	font-family: 'Lato IPA';
+	font-family: 'IPA Vowel Sans';
 	font-style: normal;
 	font-weight: 400;
 	font-display: swap;
-	src: url('/fonts/lato-ipa.woff2') format('woff2');
+	src: url('/fonts/ipa-vowel-sans/IPAVowelSans-Regular.woff2') format('woff2');
 }
 
 :root {

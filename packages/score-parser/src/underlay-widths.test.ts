@@ -73,7 +73,7 @@ describe("estimateIpaWidthPx", () => {
 
   it("returns a known single character's table value scaled, computed independently of the module", () => {
     // U+02B2 (ʲ, MODIFIER LETTER SMALL J) measures 157 per-1000-em in
-    // Lato IPA (fonttools hmtx: advance 314 / unitsPerEm 2000 * 1000 =
+    // IPA Vowel Sans (fonttools hmtx: advance 314 / unitsPerEm 2000 * 1000 =
     // 157). At 20px that is 157 / 1000 * 20 = 3.14px, computed here by
     // hand rather than pulled from the module's internal table.
     const expectedPx = (157 / 1000) * 20;

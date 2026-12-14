@@ -11,15 +11,15 @@
  *
  * WARNING: these are per-glyph ADVANCE WIDTHS with no kerning applied.
  * Real text is very slightly narrower than the sum of advances once
- * kerning pairs are involved. Lato IPA and Source Serif 4 do not lean
+ * kerning pairs are involved. IPA Vowel Sans and Source Serif 4 do not lean
  * on kerning for the character sets used here, so the error this
  * introduces is small, but it is not zero. Do not treat these numbers
  * as pixel-perfect; treat them as "close enough to size a column".
  *
  * Measured from:
  *
- *   - Lato IPA (subset), the IPA underlay face, rendered at 12px.
- *     File: apps/web/static/fonts/lato-ipa.woff2 (bundled with the app).
+ *   - IPA Vowel Sans (subset), the IPA underlay face, rendered at 12px.
+ *     File: apps/web/static/fonts/ipa-vowel-sans/IPAVowelSans-Regular.woff2 (bundled with the app).
  *     unitsPerEm = 2000. cmap contains 607 usable code points
  *     (Basic Latin, Latin-1 Supplement, Latin Extended-A, IPA
  *     Extensions, Spacing Modifier Letters, Combining Diacritical
@@ -76,7 +76,7 @@
  * estimated or guessed.
  */
 
-/** Per-1000-em advance widths for the Lato IPA subset (measured at 12px). */
+/** Per-1000-em advance widths for the IPA Vowel Sans subset (measured at 12px). */
 const LATO_IPA_WIDTHS: Readonly<Record<number, number>> = {
   0x0020: 256, // SPACE SPACE
   0x0021: 269, // ! EXCLAMATION MARK

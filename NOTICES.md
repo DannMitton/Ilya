@@ -42,6 +42,11 @@ Wiktionary: the [Creative Commons Attribution-ShareAlike 4.0 International
 License](https://creativecommons.org/licenses/by-sa/4.0/) and the
 [GNU Free Documentation License](https://www.gnu.org/licenses/fdl-1.3.html).
 
+Ilya's dictionary files (`data/dictionary.*.json`, served from `/data/`) adapt that data,
+so, as the ShareAlike condition requires, they are released under the Creative Commons
+Attribution-ShareAlike 4.0 International License, not under the AGPL. Ilya's own code
+that reads them stays under the AGPL.
+
 Kaikki.org requests the following citation for use of its data:
 
 Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable Structured Data,"
@@ -50,7 +55,46 @@ Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable Structured Data,"
 
 ## Dependencies
 
-Third-party dependency licences are listed here as they are added.
+Every component that reaches a singer's browser and that Ilya did not write is listed
+below. This list was completed by a full sweep on 2026-12-14 (road plan C6): the packages
+named in a production build's source maps (`tools/licence-sweep/shipped-packages.mjs`),
+and every file Ilya serves from `apps/web/static/`. Development tools that never reach the
+browser (Vite's dev server, vitest, Playwright, svelte-check, TypeScript) are not listed.
+
+The build's minifier drops most licence comments, so Ilya serves each component's licence
+text in one file, `/licences/third-party.txt`, written by
+`apps/web/scripts/third-party-licences.mjs` and kept current by
+`apps/web/src/lib/third-party-licences.test.ts`. Texts that npm does not carry are in
+`third_party/licences/`.
+
+### The interface
+
+- **Svelte** 5 and **SvelteKit** 2, <https://svelte.dev>. MIT License. With them ship
+  **clsx** and **esm-env** (MIT), and a small loader that **Vite** writes into each page
+  (MIT).
+
+### Opening a score file
+
+- **pdf.js** (`pdfjs-dist` 6.2.108), Mozilla, <https://github.com/mozilla/pdf.js>.
+  Apache License 2.0. Opens a PDF score. Its WebAssembly decoders (OpenJPEG, JBIG2,
+  qcms, QuickJS) are copied unchanged to `/pdfjs-wasm/` with their own licence files
+  (`scripts/copy-pdfjs-wasm.mjs`).
+- **webmscore** 1.2.1, the LibreScore project's WebAssembly build of MuseScore,
+  <https://github.com/LibreScore/webmscore>. GNU General Public License version 3
+  (the npm package's licence field says only "GPL"; the project's `LICENSE.GPL` names
+  version 3). Its runtime data carries MuseScore's fonts, used only inside the
+  converter: FreeSerif and FreeSans (GPL with MuseScore's font exception) and Edwin,
+  Leland, Bravura, and Gootville (SIL Open Font License). Opens a MuseScore file (`.mscz`). Section 13 of the
+  AGPL and section 13 of the GPL, version 3, allow the two to be combined. Ilya vendors
+  a patched copy of its loader (`apps/web/src/lib/reader/vendor/webmscore.js`; the
+  header there says what changed) and serves its runtime files from its own site.
+- **denigma**, Robert G. Patterson and Chris Roode,
+  <https://github.com/rpatters1/denigma>. MIT License. Converts a Finale file to MNX
+  (`/denigma_wasm_mnx.js` and `.wasm`). Linked into it: **musxdom** and **mnxdom**
+  (Robert G. Patterson), **pugixml** (Arseny Kapoulkine), **JSON for Modern C++**
+  (Niels Lohmann), and the **Modern C++ JSON schema validator** (Patrick Boettcher),
+  all MIT. It also carries the W3C Music Notation Community Group's MNX schema, whose
+  licence terms are NOT ESTABLISHED by this sweep.
 
 ### The score reader for a scan
 
@@ -100,7 +144,26 @@ is not part of this repository.
   text is served beside it as `LICENSE-tesseract.js-core.txt`.
 - **@tesseract.js-data/rus** 1.0.0, <https://github.com/naptha/tessdata>, the
   Russian language data tesseract.js reads (`4.0.0_best_int/rus.traineddata.gz`),
-  used by the photograph reader. The package's `license` field says MIT; it
-  ships no licence file and names no copyright holder, so none is served beside
-  the model. The licence of the Tesseract language data behind it is not stated
-  by the package. Ilya serves the file unchanged from its own site.
+  used by the photograph reader. The package's `license` field says MIT and it
+  ships no licence file; the data comes from naptha/tessdata, which is released
+  under the Apache License 2.0, whose text Ilya serves in `/licences/third-party.txt`.
+  Ilya serves the file unchanged from its own site.
+
+### Ilya's own models
+
+- **The underlay model** (`omr-underlay/rus_prereform_r2_29000.traineddata`), which
+  reads the words under the notes, was fine-tuned by the Ilya project from
+  `Cyrillic.traineddata` in Tesseract's tessdata_best,
+  <https://github.com/tesseract-ocr/tessdata_best>, Apache License 2.0, and changed to
+  read pre-reform Russian. The changed model is released with Ilya.
+- **The time-signature network** (`omr-metre/`) was trained by the Ilya project and is
+  released with Ilya.
+
+### Fonts
+
+Each font is released under the SIL Open Font License, Version 1.1, and its licence text
+is served beside it in `apps/web/static/fonts/`: Bravura (Steinberg), Leland (MuseScore),
+Finale Maestro (MakeMusic), Source Sans 3 (Adobe), Source Serif 4, Noto Sans, and Noto
+Serif. **IPA Vowel Sans** is a subset of Lato 2.015 (tyPoland Łukasz Dziedzic). Under the
+OFL a subset is a Modified Version and may not carry the Reserved Font Name "Lato", so
+it has its own name; `fonts/ipa-vowel-sans/FONTLOG.txt` says what changed.

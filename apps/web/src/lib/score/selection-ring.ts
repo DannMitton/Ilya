@@ -196,7 +196,7 @@ function ipaBaselineOf(sys: Element): number | null {
 		if (t.hasAttribute('data-analysis') || t.hasAttribute('data-bar-number') || t.hasAttribute('data-verse-label')) continue;
 		const y = Number(t.getAttribute('y'));
 		if (!Number.isFinite(y)) continue;
-		if ((t.getAttribute('font-family') ?? '').includes('Lato IPA')) ipa = Math.max(ipa, y);
+		if ((t.getAttribute('font-family') ?? '').includes('IPA Vowel Sans')) ipa = Math.max(ipa, y);
 		else if (Number(t.getAttribute('font-size')) === CYR_FONT_SIZE) cyr = Math.max(cyr, y);
 	}
 	if (Number.isFinite(ipa)) return ipa;
