@@ -491,7 +491,8 @@ export function compileCompactDictionary(src: CompactSources): CompactBuild {
 export const COMPACT_DICTIONARY_BRAND: unique symbol = Symbol.for('ilya.compactDictionary.v1');
 
 type Column = Uint8Array | Uint16Array | Uint32Array;
-type Entry = DictionaryEntry & { t?: number; T?: number };
+// The format stores each flag as a u8 (1..255); lane 149's types narrow it to 1.
+type Entry = Omit<DictionaryEntry, 't' | 'T'> & { t?: number; T?: number };
 type Lookup = Entry | Entry[];
 
 interface Parsed {
