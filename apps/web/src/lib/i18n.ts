@@ -2326,9 +2326,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.r2.otherApproaches.one.b': { en: 'You can also come at it differently.', fr: 'On peut aussi s’y prendre autrement.' },
 	'insights.r2.otherApproaches.many.a': { en: 'There are other ways in.', fr: 'Il existe d’autres approches.' },
 	'insights.r2.otherApproaches.many.b': { en: 'You can also come at it differently.', fr: 'On peut aussi s’y prendre autrement.' },
-	// QUEUE row 130 (Dann 2026-10-14, explain once, then point back; built 2026-12-14, lane 142). DRAFT, EN and FR, for Dann's ruling;
-	// wording after Fable's review of the brief. `explain-once.ts`.
-	// alsoAt RULED by Dann 2026-12-14 05:10 UTC (option 1 of three). pointBack still DRAFT.
+	// QUEUE row 130 (Dann 2026-10-14, explain once, then point back; built 2026-12-14, lane 142). EN and FR;
+	// `explain-once.ts`.
+	// RULED by Dann 2026-12-14: alsoAt 05:10 UTC (option 1 of three), pointBack 05:11 UTC (as drafted).
 	'insights.r2.alsoAt.one': { en: 'The same approach serves you again in bar {bars}.', fr: 'La même approche vous sert encore à la mesure {bars}.' },
 	'insights.r2.alsoAt.many': { en: 'The same approach serves you again in bars {bars}.', fr: 'La même approche vous sert encore aux mesures {bars}.' },
 	'insights.r2.pointBack': { en: 'The observation at bar {bar} explains what happens here and offers approaches, with their sources.', fr: 'L’observation de la mesure {bar} explique ce qui se passe ici et propose des approches, sources à l’appui.' },
