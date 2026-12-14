@@ -1884,11 +1884,9 @@
 						</tbody>
 						</table>
 
-						<p>Répétons&#160;: les deux processus sont régressifs parce qu’ils sont tous deux anticipatoires. Le système articulatoire se prépare à ce qu’il sait venir, et cette préparation remonte en amont dans ce qui précède. Ce fonctionnement, qui n’est pas propre au russe, relève de l’efficacité articulatoire et non de l’arbitraire&#160;: vous réalisez déjà des ajustements anticipatoires de voisement en allemand, et une nasalisation anticipatoire en français parlé, sans y penser. La direction est partagée parce que le principe l’est; les mécanismes de la palatalisation (l’arc de la langue) et du voisement (l’opposition binaire des plis vocaux) ne le sont pas.</p>
+						<p>Vous faites déjà ce genre d’ajustement sans y penser&#160;: en français, le ⟨b⟩ d’<em>absent</em> se prononce <code>[p]</code> devant <code>[s]</code>.</p>
 
-						<p>Cette indépendance permet à une consonne d’être simultanément dévoisée (les plis cessent de vibrer) et palatalisée (la langue s’arque). Les deux oppositions binaires coexistent sur la même consonne sans interférer l’une avec l’autre. Lorsque la consonne suivante dans un groupe est à la fois molle et sourde, la consonne qui la précède peut subir les deux processus à la fois&#160;: la langue s’arque et le voisement s’éteint. Il ne s’agit pas de transformations alternatives, mais de transformations concurrentes, superposées sur le même son.</p>
-
-						<p>Cette distinction en main, passons à l’assimilation de voisement considérée pour elle-même.</p>
+						<p>La langue et les plis vocaux travaillent indépendamment&#160;: une même consonne peut donc être à la fois dévoisée et palatalisée. Lorsque la consonne suivante dans un groupe est molle et sourde, celle qui la précède s’assourdit, et peut aussi se palataliser (6.5).</p>
 
 						<h4 id="learn-u7-voiced">Que se passe-t-il lorsqu’une voisée rencontre une sourde?</h4>
 
@@ -3974,11 +3972,9 @@
 						</tbody>
 						</table>
 
-						<p>To repeat, both processes are regressive because both are anticipatory. The articulatory system prepares for what it knows is coming, and that preparation reaches backward into what precedes it. This is efficient, not arbitrary, and it is not unique to Russian: you already perform anticipatory voicing adjustments in German, and anticipatory nasalization in spoken French, without thinking about it. The direction is shared because the principle is shared; but the mechanisms behind palatalization (tongue arch) and voicing (vocal fold binary) are not.</p>
+						<p>You already make this kind of adjustment without thinking about it: in French, the ⟨b⟩ of <em>absent</em> is pronounced <code>[p]</code> before <code>[s]</code>.</p>
 
-						<p>Accordingly, this independence allows for a consonant to be simultaneously devoiced (the folds stop vibrating) and palatalized (the tongue arches). The two binaries coexist on the same consonant without competing. When you encounter a cluster where the following consonant is both soft and voiceless, the preceding consonant may undergo both processes at once: its tongue arches and its voicing switches off. These are not alternative transformations; they are concurrent ones, layered onto the same sound.</p>
-
-						<p>With that distinction in hand, we turn to voicing assimilation on its own terms.</p>
+						<p>The tongue and the vocal folds work independently, so one consonant can be both devoiced and palatalized. When the next consonant in a cluster is soft and voiceless, the consonant before it devoices, and may also soften (6.5).</p>
 
 						<h4 id="learn-u7-voiced">What Happens When Voiced Meets Voiceless?</h4>
 
