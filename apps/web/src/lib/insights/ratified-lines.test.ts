@@ -669,15 +669,17 @@ describe('lane 112: the ratified CONTROLS and API lines', () => {
 		]) expect(learn.fr, line).toContain(line);
 	});
 
+	/* Re-ruled by Dann 2026-12-14 (voice sweep 31): p. 226 calls the notations interchangeable, so the old
+	   "preference" line was false; the toggle's ⟨щ⟩ cascade is now stated. */
 	it('LEARN, French: the geminate paragraph of ruling 4, whole', () => {
 		expect(learn.fr).toContain(
-			'<p><strong>Le basculeur de géminées.</strong> La notation par défaut des géminées dans <em>Ilya</em> correspond à la préférence de Grayson pour les symboles API doublés. Le basculeur de géminées, dans la section API des COMMANDES, change la notation des géminées dans tout le texte. Les deux notations portent le même message&#160;: la consonne est longue. Le choix porte sur l’écriture, non sur le son. Là encore, pour savoir si une double graphie se chante longue, rien ne remplace l’oreille d’une répétitrice ou d’un répétiteur natif.</p>',
+			'<p><strong>Le basculeur de géminées.</strong> Grayson tient les deux notations, symboles doublés <code>[tt]</code> et marque de durée <code>[tː]</code>, pour interchangeables (Grayson 2012, p. 226). <em>Ilya</em> écrit par défaut des symboles doublés. Le basculeur de géminées, sous API dans LES COMMANDES, change l’écriture des géminées dans tout le texte; ce qui se chante ne change pas. Il règle aussi le basculeur du ⟨щ⟩ placé juste en dessous, de Notation chtcha <code>[ʃʲʃʲ]</code> à Marqueur de durée <code>[ʃʲː]</code>, et inversement. Savoir si une double graphie se chante longue relève de l’oreille d’une ou d’un coach de langue maternelle russe.</p>',
 		);
 	});
 
 	it('LEARN, English: the twin of ruling 4, with IPA for the record\'s API', () => {
 		expect(learn.en).toContain(
-			'<p><strong>The geminate toggle.</strong> <em>Ilya</em>’s default notation of geminates aligns with Grayson’s preference for doubled IPA symbols. The geminate toggle, in the IPA section of CONTROLS, changes geminate notation throughout the text. Both notations carry the same message: the consonant is long. The choice is how it is written, not what is sung. Again, for whether a doubled spelling is sung long, nothing replaces a native coach’s ear.</p>',
+			'<p><strong>The geminate toggle.</strong> Grayson treats the two notations, doubled symbols <code>[tt]</code> and a length marker <code>[tː]</code>, as interchangeable (Grayson 2012, p. 226). <em>Ilya</em> writes doubled symbols by default. The geminate toggle, under IPA in CONTROLS, switches the notation throughout the text; what is sung stays the same. It also sets the ⟨щ⟩ toggle below it, from Shcha notation <code>[ʃʲʃʲ]</code> to Length marker <code>[ʃʲː]</code> and back. Whether a doubled spelling is sung long is for a native coach’s ear.</p>',
 		);
 	});
 
