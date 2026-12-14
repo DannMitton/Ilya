@@ -221,6 +221,7 @@
 {"word":"русская земля","f":"Rus’","F":"Rus’; Russie","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L010","date":"2026-12-14"}
 {"word":"русская православная церковь","f":"Église orthodoxe","F":"Église orthodoxe russe","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L010","date":"2026-12-14"}
 {"word":"руфь","f":"Ruth","F":"Ruth; prénom féminin, Rouf, équivalent du français Ruth","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L010","date":"2026-12-14"}
+{"word":"рыбачка","f":"pêcheuse","F":"pêcheuse","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L010","date":"2026-12-14"}
 {"word":"рыковцев","f":"Rykovtsev","F":"nom de famille russe, Rykovtsev","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L010","date":"2026-12-14"}
 {"word":"рюкю","f":"Ryukyu","F":"Ryukyu","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L010","date":"2026-12-14"}
 {"word":"рюрик","f":"Riourik","F":"prénom masculin, Riourik, équivalent du français Rurik","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L010","date":"2026-12-14"}

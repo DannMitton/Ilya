@@ -48,6 +48,7 @@
 {"word":"крематорий","f":"crématorium","F":"crématorium","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-011","date":"2026-12-14"}
 {"word":"вряд","f":"guère","F":"guère, à peine","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-011","date":"2026-12-14"}
 {"word":"видеокассета","f":"vidéocassette","F":"vidéocassette","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-011","date":"2026-12-14"}
+{"word":"кабина","f":"cabine","F":"cabine, box, guichet; cabine d’ascenseur; cabine de conduite; cockpit, poste de pilotage; tête, visage","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-011","date":"2026-12-14"}
 {"word":"будёновка","f":"boudionovka","F":"boudionovka","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-011","date":"2026-12-14"}
 {"word":"догонять","f":"rattraper","F":"rattraper, dépasser; mener jusqu’à, conduire jusqu’à","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-011","date":"2026-12-14"}
 {"word":"звание","f":"titre","F":"titre, rang, statut; grade","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-011","date":"2026-12-14"}

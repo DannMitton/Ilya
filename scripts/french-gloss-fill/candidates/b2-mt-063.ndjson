@@ -173,6 +173,7 @@
 {"word":"осрамить","f":"couvrir de honte","F":"faire honte à, déshonorer, couvrir de honte","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-063","date":"2026-12-14"}
 {"word":"посрамить","f":"couvrir de honte","F":"faire honte à, déshonorer, couvrir de honte; démasquer, réfuter","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-063","date":"2026-12-14"}
 {"word":"посрамлять","f":"couvrir de honte","F":"faire honte à, déshonorer, couvrir de honte; démasquer, réfuter","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-063","date":"2026-12-14"}
+{"word":"решетина","f":"latte","F":"latte; barreau d’une grille, d’un treillis, etc.","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-063","date":"2026-12-14"}
 {"word":"изрешетить","f":"cribler","F":"cribler de trous, percer en de nombreux endroits, cribler","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-063","date":"2026-12-14"}
 {"word":"изрешечивать","f":"cribler","F":"cribler de trous, percer en de nombreux endroits, cribler","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-063","date":"2026-12-14"}
 {"word":"обрешетить","f":"treillager","F":"garnir d’un treillis, munir d’un treillis; renforcer en y clouant des lattes","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-063","date":"2026-12-14"}

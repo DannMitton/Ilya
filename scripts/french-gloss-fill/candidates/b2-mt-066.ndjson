@@ -123,6 +123,7 @@
 {"word":"пашто","f":"pachto","F":"pachto; une des langues officielles de l’Afghanistan","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-066","date":"2026-12-14"}
 {"word":"малороссийский","f":"petit-russien","F":"de Petite-Russie, petit-russien","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-066","date":"2026-12-14"}
 {"word":"чепок","f":"foyer du soldat","F":"cafétéria située dans une unité militaire, où les soldats peuvent acheter de la nourriture, des en-cas ou du café","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-066","date":"2026-12-14"}
+{"word":"соломина","f":"brin de paille","F":"brin de paille","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-066","date":"2026-12-14"}
 {"word":"аусвайс","f":"ausweis","F":"ausweis, pièce d’identité délivrée par les autorités allemandes, notamment pendant l’occupation d’une grande partie de l’Union soviétique durant la Seconde Guerre mondiale; tout passeport; toute pièce d’identité","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-066","date":"2026-12-14"}
 {"word":"ликвидатор","f":"liquidateur","F":"liquidateur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-066","date":"2026-12-14"}
 {"word":"одурелый","f":"hébété","F":"hébété, abruti, dans les vapes, défoncé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-066","date":"2026-12-14"}
@@ -178,6 +179,7 @@
 {"word":"хвалёный","f":"tant vanté","F":"tant vanté; célèbre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-066","date":"2026-12-14"}
 {"word":"хлопчатобумажный","f":"en coton","F":"en coton, de coton","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-066","date":"2026-12-14"}
 {"word":"читинский","f":"de Tchita","F":"de Tchita","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-066","date":"2026-12-14"}
+{"word":"щербина","f":"ébréchure","F":"entaille; ébréchure; brèche; marque de petite vérole","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-066","date":"2026-12-14"}
 {"word":"крылатка","f":"samare","F":"samare; manteau ample d’homme à pèlerine; rascasse volante","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-066","date":"2026-12-14"}
 {"word":"сердцевинный","f":"de cœur","F":"de cœur, du noyau","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-066","date":"2026-12-14"}
 {"word":"выборгский","f":"de Vyborg","F":"de Vyborg","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-066","date":"2026-12-14"}

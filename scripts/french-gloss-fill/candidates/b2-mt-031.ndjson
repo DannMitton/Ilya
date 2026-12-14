@@ -148,6 +148,7 @@
 {"word":"заполнитель","f":"remplissage","F":"matériau de remplissage, agrégat, espace réservé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
 {"word":"аллюр","f":"allure","F":"allure, train","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
 {"word":"напорный","f":"de pression","F":"de pression; pressurisé, sous pression","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
+{"word":"оленина","f":"venaison","F":"venaison, viande de cerf","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
 {"word":"ожесточить","f":"endurcir","F":"endurcir, aigrir","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
 {"word":"шляться","f":"vadrouiller","F":"traîner, vadrouiller","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}
 {"word":"окатыш","f":"boulette","F":"boulette de minerai, briquette roulée","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-031","date":"2026-12-14"}

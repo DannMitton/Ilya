@@ -4472,6 +4472,7 @@
 {"word":"корёжимый","f":"tordre","F":"tordre, gauchir; se tordre, se convulser; indigner, irriter","from":"корёжить","batch":"b3-inherit"}
 {"word":"косившийся","f":"faucher","F":"faucher; Faucher, tuer en grand nombre","from":"коситься","src":"inherit-human"}
 {"word":"коснувшийся","f":"toucher","F":"toucher; concerner, avoir trait à; affecter","from":"коснуться","batch":"b3-inherit"}
+{"word":"косой","f":"faux","F":"faux; Tresse, queue de cheval, coiffure","from":"коса","src":"inherit-human"}
 {"word":"косящийся","f":"faucher","F":"faucher; Faucher, tuer en grand nombre","from":"коситься","src":"inherit-human"}
 {"word":"котировавший","f":"coter","F":"coter","from":"котировать","src":"inherit-human"}
 {"word":"котировавшийся","f":"être coté","F":"être coté; être coté en bourse, être inscrit à la cote; être apprécié, être très estimé; passif de kotirovat","from":"котироваться","batch":"b3-inherit"}
@@ -8056,7 +8057,6 @@
 {"word":"паясничавший","f":"faire le bouffon","F":"faire le bouffon","from":"паясничать","src":"inherit-human"}
 {"word":"паясничающий","f":"faire le bouffon","F":"faire le bouffon","from":"паясничать","src":"inherit-human"}
 {"word":"пейзан","f":"paysan","F":"paysan","from":"пейзанин","batch":"b3-inherit"}
-{"word":"пекущийся","f":"four","F":"Fourneau (constellation)","from":"печься","src":"inherit-human"}
 {"word":"пенившийся","f":"mousser","F":"mousser","from":"пениться","batch":"b3-inherit"}
 {"word":"пенявший","f":"reprocher","F":"reprocher, blâmer","from":"пенять","batch":"b3-inherit"}
 {"word":"пеняющий","f":"reprocher","F":"reprocher, blâmer","from":"пенять","batch":"b3-inherit"}
@@ -12031,7 +12031,6 @@
 {"word":"пятнающий","f":"tacher","F":"toucher (au jeu du chat); déshonorer, diffamer, salir","from":"пятнать","batch":"b3-inherit"}
 {"word":"пятящийся","f":"revenir sur ses…","F":"revenir sur ses pas, rétrograder; Saillir, être protubérant","from":"пятиться","src":"inherit-human"}
 {"word":"пѐйл-эль","f":"bière blonde","F":"pale ale, bière blonde","from":"пейл-эль","batch":"b3-inherit"}
-{"word":"пёкшийся","f":"four","F":"Fourneau (constellation)","from":"печься","src":"inherit-human"}
 {"word":"пёрнувший","f":"péter","F":"péter","from":"пёрнуть","batch":"b3-inherit"}
 {"word":"пёршийся","f":"transporter, mouvoir","F":"transporter, mouvoir; Transporter, élever","from":"переться","src":"inherit-human"}
 {"word":"радировавший","f":"envoyer par radio","F":"envoyer par radio","from":"радировать","batch":"b3-inherit"}

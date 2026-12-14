@@ -200,6 +200,7 @@
 {"word":"поваляться","f":"se vautrer","F":"se rouler un moment, se vautrer; paresser un moment, traîner au lit; passif de rouler","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L008","date":"2026-12-14"}
 {"word":"повелительница","f":"souveraine","F":"dame, souveraine","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L008","date":"2026-12-14"}
 {"word":"повенчаться","f":"se marier","F":"se marier à l’église, se marier; passif de marier","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L008","date":"2026-12-14"}
+{"word":"поверенная","f":"confidente","F":"confidente","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L008","date":"2026-12-14"}
 {"word":"повеселиться","f":"s’amuser","F":"commencer à s’amuser; passif d’égayer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L008","date":"2026-12-14"}
 {"word":"повидаться","f":"se voir","F":"voir, rencontrer, se voir; passif de voir","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L008","date":"2026-12-14"}
 {"word":"повоженный","f":"promener","F":"promener, emmener; conduire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-L008","date":"2026-12-14"}

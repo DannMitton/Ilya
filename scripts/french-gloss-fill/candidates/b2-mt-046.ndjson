@@ -45,6 +45,7 @@
 {"word":"буль-буль","f":"glouglou","F":"glouglou; bruit des bulles au-dessus d’un objet qui a coulé et disparu sous l’eau","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
 {"word":"заведомый","f":"notoire","F":"évident, notoire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
 {"word":"наголо","f":"à ras","F":"à ras, rasé de près","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
+{"word":"рыбина","f":"gros poisson","F":"gros poisson; lisse, diagonale; latte","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
 {"word":"впопад","f":"à propos","F":"à propos, pertinemment, au bon moment, opportunément","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
 {"word":"невпопад","f":"mal à propos","F":"mal à propos, hors de propos, à contretemps, inopportunément","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}
 {"word":"природопользование","f":"gestion du milieu","F":"gestion de l’environnement, gestion de la faune, exploitation des ressources naturelles","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-046","date":"2026-12-14"}

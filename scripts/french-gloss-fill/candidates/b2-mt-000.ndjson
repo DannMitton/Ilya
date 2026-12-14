@@ -112,7 +112,6 @@
 {"word":"лесоинженерный","f":"du génie forestier","F":"du génie forestier","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-000","date":"2026-12-14"}
 {"word":"лесопосадки","f":"plantations","F":"plantations forestières","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-000","date":"2026-12-14"}
 {"word":"богемный","f":"bohème","F":"bohème","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-000","date":"2026-12-14"}
-{"word":"бойцовый","f":"musclé","F":"à la carrure solide et musclée","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-000","date":"2026-12-14"}
 {"word":"лесовозвращение","f":"reboisement","F":"reboisement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-000","date":"2026-12-14"}
 {"word":"лесовозобновление","f":"reboisement","F":"reboisement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-000","date":"2026-12-14"}
 {"word":"лесокатка","f":"rouleur de grumes","F":"rouleur de grumes","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-000","date":"2026-12-14"}
@@ -210,7 +209,6 @@
 {"word":"в горошек","f":"à pois","F":"à pois","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-000","date":"2026-12-14"}
 {"word":"коридорный","f":"de couloir","F":"de couloir","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-000","date":"2026-12-14"}
 {"word":"лоджия","f":"loggia","F":"balcon en retrait; loggia","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-000","date":"2026-12-14"}
-{"word":"передняя","stub":1,"f":"vestibule","F":"vestibule, entrée","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-000","date":"2026-12-14"}
 {"word":"батенька","f":"papa","F":"papa; terme d’adresse familier et affectueux","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-000","date":"2026-12-14"}
 {"word":"завивание","f":"frisure","F":"frisure, ondulation; torsion, enroulement, convolution, pliage","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-000","date":"2026-12-14"}
 {"word":"испански","f":"en espagnol","F":"seulement dans po-ispanski, en espagnol","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-000","date":"2026-12-14"}

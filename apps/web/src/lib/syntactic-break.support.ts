@@ -13,7 +13,7 @@ const DATA = join(__dirname, '../../static/data');
 
 export function loadRealData(): void {
 	const dictionary: Record<string, any> = {};
-	for (const f of ['dictionary.bf8a106f-a.json', 'dictionary.bf8a106f-b.json'])
+	for (const f of ['dictionary.5fce3b9e-a.json', 'dictionary.5fce3b9e-b.json'])
 		for (const line of readFileSync(join(DATA, f), 'utf8').split(/\r?\n/)) {
 			if (!line.trim()) continue;
 			try {

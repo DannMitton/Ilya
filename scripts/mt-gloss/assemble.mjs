@@ -31,6 +31,12 @@ for (const f of fs.readdirSync(path.join(W, 'run2')).filter((f) => f.startsWith(
 }
 input.push(...readN(path.join(W, 'run3', 'batch-000.ndjson')));
 for (const o of readN(path.join(W, 'run3', 'out-000.ndjson'))) got.set(o.id, { ...o, batch: 'P000', prompt: pMain });
+// run4: headwords lane A's name-sense strip (A0n) newly blanked, plus WikDict rows refused as names
+for (const f of fs.readdirSync(path.join(W, 'run4')).filter((f) => f.startsWith('batch-')).sort()) input.push(...readN(path.join(W, 'run4', f)));
+for (const f of fs.readdirSync(path.join(W, 'run4')).filter((f) => f.startsWith('out-')).sort()) {
+  const batch = `N${f.slice(4, 7)}`;
+  for (const o of readN(path.join(W, 'run4', f))) got.set(o.id, { ...o, batch, prompt: pMain });
+}
 for (const o of readN(path.join(W, 'retry/out-r1.ndjson'))) got.set(o.id, { ...o, batch: 'r1', prompt: `${pMain}+${pRetry}` });
 const out = [], bad = [];
 for (const r of input) {

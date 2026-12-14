@@ -83,7 +83,6 @@
 {"word":"серьёзность","f":"sérieux","F":"sérieux; gravité, sévérité","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-024","date":"2026-12-14"}
 {"word":"сеянец","f":"plant","F":"plant, semis","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-024","date":"2026-12-14"}
 {"word":"символика","f":"symbolique","F":"symbolique, symbolisme","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-024","date":"2026-12-14"}
-{"word":"синева","stub":1,"f":"azur","F":"couleur bleue, bleu, azur; ciel serein","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-024","date":"2026-12-14"}
 {"word":"скольжение","f":"glissement","F":"glissement, glissade, dérapage","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-024","date":"2026-12-14"}
 {"word":"скрежет","f":"grincement","F":"grincement, crissement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-024","date":"2026-12-14"}
 {"word":"смазка","f":"graissage","F":"graissage, huilage, lubrification; lubrifiant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-024","date":"2026-12-14"}

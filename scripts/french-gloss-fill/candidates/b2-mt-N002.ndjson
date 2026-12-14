@@ -1,0 +1,141 @@
+{"word":"пролетающий","f":"passer en volant","F":"voler; survoler, dépasser; parcourir, passer rapidement; passer en volant; être passé sous silence, manquer le but, rater le coche","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"взирающий","f":"contempler","F":"regarder, contempler","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"угадывающийся","f":"être perceptible","F":"être perceptible","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"издающийся","f":"être publié","F":"être publié, être imprimé; être édité; être émis, être promulgué, être adopté; être proféré, être émis, être exhalé","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"отталкиваемый","f":"repousser","F":"repousser, écarter; aliéner, se mettre à dos","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"отбивающийся","f":"se défendre","F":"repousser, parer, se défendre; se détacher, tomber; s’écarter du groupe, se perdre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"прилетающий","f":"arriver en volant","F":"atterrir; se poser; descendre au sol; arriver en volant, arriver brusquement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"провозглашающий","f":"proclamer","F":"proclamer, promulguer, déclarer, énoncer; acclamer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"провозглашаемый","f":"proclamer","F":"proclamer, promulguer, déclarer, énoncer; acclamer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"проверяющийся","f":"se faire examiner","F":"passer un examen médical; vérifier des informations sur soi","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"записывающийся","f":"s’inscrire","F":"s’inscrire; s’immatriculer; adhérer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"населяющий","f":"peupler","F":"habiter; résider quelque part; peupler","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"населяемый","f":"peupler","F":"habiter; résider quelque part; peupler","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"переписывающийся","f":"correspondre","F":"correspondre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"подслушивающий","f":"épier","F":"épier, surprendre, mettre sur écoute, intercepter","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"подслушиваемый","f":"épier","F":"épier, surprendre, mettre sur écoute, intercepter","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"подписывающийся","f":"signer","F":"signer, apposer son nom; s’abonner, prendre un abonnement; suivre sur les réseaux sociaux","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"разъезжающий","f":"circuler","F":"circuler, se promener en voiture, voyager çà et là","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"зарождающийся","f":"naître","F":"être conçu; naître, apparaître","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"раздражающийся","f":"s’irriter","F":"s’irriter; s’énerver, s’agacer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"сбывающийся","f":"se réaliser","F":"se réaliser, s’accomplir","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"помышляющий","f":"songer","F":"songer, rêver","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"ухудшающийся","f":"empirer","F":"empirer, se détériorer, s’aggraver","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"отделяющийся","f":"se détacher","F":"se séparer, se détacher; s’installer à son compte","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"разделяющийся","f":"se diviser","F":"se diviser; se séparer, se partager; se diviser","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"склоняющий","f":"incliner","F":"courber, incliner, pencher; persuader quelqu’un de faire quelque chose; décliner un nom ou un adjectif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"склоняемый","f":"incliner","F":"courber, incliner, pencher; persuader quelqu’un de faire quelque chose; décliner un nom ou un adjectif","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"исчисляющийся","f":"se chiffrer","F":"se chiffrer, s’élever","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"зажигающийся","f":"s’allumer","F":"prendre feu; s’allumer, s’éclairer; s’illuminer, s’enflammer; être saisi, être envahi; s’enthousiasmer, s’emballer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"сгибающийся","f":"se courber","F":"se courber; se pencher, s’incliner, se voûter; plier, être flexible","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"разъезжающийся","f":"se disperser","F":"partir, s’en aller; se disperser; se croiser; se manquer, ne pas se rencontrer; se séparer, rompre; se défaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"впивающийся","f":"s’enfoncer","F":"s’enfoncer, percer, mordre, planter son dard, planter ses crocs; fixer du regard, dévisager, river les yeux, coller les yeux","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"изгибающийся","f":"se courber","F":"se courber, s’incurver","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"оживляющий","f":"ranimer","F":"ramener à la vie; ranimer, faire revivre; insuffler de l’énergie physique ou émotionnelle; améliorer l’apparence","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"оживляемый","f":"ranimer","F":"ramener à la vie; ranimer, faire revivre; insuffler de l’énergie physique ou émotionnelle; améliorer l’apparence","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"пекущийся","f":"cuire","F":"cuire; griller; se soucier, prendre soin","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"пёкшийся","f":"cuire","F":"cuire; griller; se soucier, prendre soin","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"удовлетворяющийся","f":"se contenter","F":"se contenter","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"ужасающийся","f":"être terrifié","F":"être terrifié, être horrifié","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"возмущающий","f":"indigner","F":"indigner, irriter, révolter, troubler; inciter à l’insurrection","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"возмущаемый","f":"indigner","F":"indigner, irriter, révolter, troubler; inciter à l’insurrection","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"облагающийся","f":"être assujetti","F":"être assujetti","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"поправляющийся","f":"se rétablir","F":"guérir, se rétablir, aller mieux; grossir, prendre du poids; se corriger; s’améliorer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"обретающийся","f":"séjourner","F":"séjourner, passer son temps","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"разлагающийся","f":"se décomposer","F":"se décomposer, être factorisé; se décomposer, pourrir, se putréfier; se corrompre, se démoraliser","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"авторизовывающий","f":"autoriser","F":"autoriser","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"авторизовываемый","f":"autoriser","F":"autoriser","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"вонзающийся","f":"s’enfoncer","F":"s’enfoncer, percer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"выливающийся","f":"se déverser","F":"s’écouler, couler, se déverser; déborder, se transformer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"доверяющийся","f":"se confier","F":"se fier, se confier","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"набивающийся","f":"s’entasser","F":"se presser, s’entasser; être bourré, être plein à craquer; s’imposer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"накидывающий","f":"jeter","F":"jeter sur soi, jeter par-dessus; ajouter","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"накидываемый","f":"jeter","F":"jeter sur soi, jeter par-dessus; ajouter","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"обогащающийся","f":"s’enrichir","F":"s’enrichir","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"омрачающий","f":"assombrir","F":"assombrir, obscurcir; assombrir, voiler, éclipser","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"омрачаемый","f":"assombrir","F":"assombrir, obscurcir; assombrir, voiler, éclipser","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"отворяющийся","f":"s’ouvrir","F":"s’ouvrir","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"откидывающийся","f":"se renverser","F":"se renverser en arrière, se carrer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"отклоняющий","f":"dévier","F":"dévier; décliner, refuser","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"отклоняемый","f":"dévier","F":"dévier; décliner, refuser","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"очищающийся","f":"se purifier","F":"se disculper; se dégager; devenir plus pur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"перенимающий","f":"adopter","F":"adopter, imiter","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"перенимаемый","f":"adopter","F":"adopter, imiter","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"печалящий","f":"attrister","F":"attrister, affliger","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"печалимый","f":"attrister","F":"attrister, affliger","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"поливающийся","f":"s’arroser","F":"s’arroser","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"почивающий","f":"reposer","F":"dormir, reposer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"приручающийся","f":"s’apprivoiser","F":"s’apprivoiser, devenir docile","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"разоряющийся","f":"se ruiner","F":"se ruiner, courir à la ruine; dépenser de l’argent, débourser; crier, vociférer, faire du vacarme, radoter, rabâcher, harceler, ronchonner","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"разумеющий","f":"comprendre","F":"comprendre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"разумеемый","f":"comprendre","F":"comprendre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"расчёсывающий","f":"peigner","F":"peigner; carder; gratter jusqu’au sang, irriter en grattant; battre, vaincre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"расчёсываемый","f":"peigner","F":"peigner; carder; gratter jusqu’au sang, irriter en grattant; battre, vaincre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"свивающийся","f":"s’enrouler","F":"s’enrouler, se pelotonner","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"ударяющийся","f":"se heurter","F":"se heurter, frapper; se lancer, se plonger","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"унимающий","f":"apaiser","F":"apaiser, calmer, tranquilliser, faire cesser les cris, les pleurs ou la violence, arrêter","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"унимаемый","f":"apaiser","F":"apaiser, calmer, tranquilliser, faire cesser les cris, les pleurs ou la violence, arrêter","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"уязвляющий","f":"blesser","F":"piquer, blesser","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"уязвляемый","f":"blesser","F":"piquer, blesser","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"горбач","f":"bossu","F":"bossu; baleine à bosse","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"мурин","f":"Maure","F":"personne noire; Maure","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"одиссея","f":"odyssée","F":"odyssée","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"нафталин","f":"naphtaline","F":"naphtalène; naphtaline","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"затыкающийся","f":"se taire","F":"être bouché, être fermé; se taire, la fermer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"затворяющийся","f":"se fermer","F":"se fermer; s’enfermer, se cloîtrer; faire retraite, se retirer dans la solitude","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"состязающийся","f":"rivaliser","F":"rivaliser, concourir, lutter","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"ангелочек","f":"petit ange","F":"cher petit ange; petit ange, petit chéri","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"-чатый","f":"commencer","F":"élément de composition formant des verbes perfectifs au sens approximatif de « commencer »","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"скакун","f":"coursier","F":"cheval de course","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"супермен","f":"surhomme","F":"surhomme","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"каравай","f":"korovaï","F":"korovaï","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"геркулес","f":"hercule","F":"hercule; flocons d’avoine","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"наполеон","f":"napoléon","F":"napoléon; napoléon; napoléon","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"каган","f":"khagan","F":"khagan","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"сникерс","f":"basket","F":"basket","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"сверхурочные","f":"heures sup","F":"heures supplémentaires","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"ванночка","f":"petite baignoire","F":"petite baignoire; cuvette","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"пжив","f":"Parti des escrocs","F":"Parti des escrocs et des voleurs","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"сатин","f":"satin","F":"satinette, satin","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"цветков","f":"fleur","F":"fleur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"эрос","f":"éros","F":"éros","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"концевой","f":"terminal","F":"terminal, dernier, final","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"отрешённый","f":"démettre","F":"démettre de ses fonctions; déconnecter, isoler; détacher; libérer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"дедушкин","f":"du grand-père","F":"du grand-père","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"сухонький","f":"un peu sec","F":"un peu sec","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"влачащий","f":"traîner","F":"traîner, tirer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"влачимый","f":"traîner","F":"traîner, tirer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"нарождающийся","f":"naître","F":"naître; naître en nombre; apparaître, surgir","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"обувающийся","f":"se chausser","F":"se chausser","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"кошель","f":"bourse","F":"bourse, sac, porte-monnaie","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"роговой","f":"de corne","F":"de corne; corné","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"рб","f":"Bachkortostan","F":"République du Bachkortostan; République de Biélorussie; République de Bulgarie; République de Bouriatie","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"стряпчий","f":"avoué","F":"avoué; avocat","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"молостов","f":"pot à beurre","F":"pot enveloppé d’écorce de bouleau pour baratter le beurre","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"восхваляющий","f":"louer","F":"louer, faire l’éloge","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"восхваляемый","f":"louer","F":"louer, faire l’éloge","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"выветривающийся","f":"se dissiper","F":"se dissiper; s’éroder, s’altérer; disparaître, tomber dans l’oubli","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"замечающийся","f":"se manifester","F":"se manifester, apparaître","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"лицемерящий","f":"être hypocrite","F":"être hypocrite, se donner des airs","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"наряжающийся","f":"se parer","F":"s’endimancher; s’accoutrer; se déguiser, s’habiller à l’imitation de quelqu’un","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"поручающийся","f":"se porter garant","F":"se porter garant","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"стремящий","f":"diriger","F":"diriger, fixer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"стремимый","f":"diriger","F":"diriger, fixer","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"тасс","f":"TASS","F":"TASS","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"риа","f":"agence de presse","F":"Agence russe d’information","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"рсмд","f":"missile balistique","F":"missile balistique à portée intermédiaire","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"гурия","f":"houri","F":"houri","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"свистун","f":"siffleur","F":"siffleur","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"пискун","f":"piailleur","F":"piailleur; oisillon","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"экг","f":"électrocardiogramme","F":"électrocardiogramme","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"щербатый","f":"ébréché","F":"ébréché; grêlé; édenté","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"графский","f":"de comte","F":"comtal; de comte","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"богомаз","f":"peintre d’icônes","F":"peintre d’icônes","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"белоус","f":"nard raide","F":"nard raide","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"гончаров","f":"potier","F":"potier","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"пирогов","f":"tourte","F":"tourte; pirog; sexe féminin; vagin ou vulve","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"утёсов","f":"rocher","F":"rocher, falaise, escarpement","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"ястребов","f":"épervier","F":"épervier; faucon, va-t-en-guerre; Iastreb","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"орлов","f":"aigle","F":"aigle; face (d’une pièce); homme courageux","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"лобан","f":"mulet","F":"mulet à grosse tête","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}
+{"word":"муравьёв","f":"fourmi","F":"fourmi; scooter utilitaire à trois roues avec plateau de chargement arrière, fabriqué en URSS à Toula de 1959 à 1995, officiellement nommé Mouraveï, certains modèles portant d’autres noms (Tourist, Toulitsa), le premier modèle s’appelant Toula","model":"claude-opus-5-5","prompt":"e5452526c25a","batch":"b2-N002","date":"2026-12-14"}

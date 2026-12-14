@@ -17,6 +17,7 @@
 {"word":"безобразие","f":"laideur","F":"laideur, désordre, difformité, excès, hideur","src":"wikdict","score":111}
 {"word":"блузка","f":"chemisette","F":"chemisette, blouse","src":"wikdict","score":100}
 {"word":"босяк","f":"va-nu-pieds","F":"va-nu-pieds","src":"wikdict","score":100}
+{"word":"ванна","f":"bain","F":"bain, baignoire","src":"wikdict","score":110}
 {"word":"суицид","f":"suicide","F":"suicide","src":"wikdict","score":110}
 {"word":"лесостепь","f":"forêt-steppe","F":"forêt-steppe, steppe boisée","src":"wikdict","score":100}
 {"word":"смоква","f":"figue","F":"figue","src":"wikdict","score":100}
@@ -134,7 +135,6 @@
 {"word":"интерпретатор","f":"interpréteur","F":"interpréteur, interprète","src":"wikdict","score":110}
 {"word":"фронтон","f":"fronton","F":"fronton","src":"wikdict","score":121}
 {"word":"танк","f":"tank","F":"tank, char, char de combat","src":"wikdict","score":182}
-{"word":"пиндос","f":"Yankee","F":"Yankee, cow-boy","src":"wikdict","score":100}
 {"word":"кофемолка","f":"moulin à café","F":"moulin à café","src":"wikdict","score":132}
 {"word":"бром","f":"brome","F":"brome","src":"wikdict","score":186}
 {"word":"криптон","f":"krypton","F":"krypton","src":"wikdict","score":167}
@@ -148,6 +148,7 @@
 {"word":"унунбий","f":"ununbium","F":"ununbium","src":"wikdict","score":110}
 {"word":"хангыль","f":"hangeul","F":"hangeul, hangûl","src":"wikdict","score":100}
 {"word":"спонсор","f":"sponsor","F":"sponsor","src":"wikdict","score":101}
+{"word":"калина","f":"obier","F":"obier, viorne","src":"wikdict","score":120}
 {"word":"обтекатель","f":"capot","F":"capot, carénage, déflecteur, enveloppe aérodynamique, tube Tissot","src":"wikdict","score":100}
 {"word":"заместитель","f":"adjoint","F":"adjoint, remplaçant, suppléant","src":"wikdict","score":100}
 {"word":"интервью","f":"interview","F":"interview","src":"wikdict","score":111}
@@ -201,6 +202,7 @@
 {"word":"анестезиолог","f":"anesthésiste","F":"anesthésiste, anesthésiologiste","src":"wikdict","score":120}
 {"word":"замах","f":"geste","F":"geste, ambition, moulinet, prétention, swing, visée","src":"wikdict","score":101}
 {"word":"флигель","f":"aile","F":"aile","src":"wikdict","score":100}
+{"word":"корзина","f":"panier","F":"panier, corbeille","src":"wikdict","score":121}
 {"word":"полёвка","f":"campagnol","F":"campagnol, mulot","src":"wikdict","score":130}
 {"word":"ковкий","f":"ductile","F":"ductile, malléable","src":"wikdict","score":100}
 {"word":"комплекс","f":"complexe","F":"complexe, ensemble","src":"wikdict","score":111}
@@ -237,6 +239,7 @@
 {"word":"коллегия","f":"collège","F":"collège, syndicat","src":"wikdict","score":110}
 {"word":"парадигма","f":"paradigme","F":"paradigme","src":"wikdict","score":163}
 {"word":"сумма","f":"somme","F":"somme, montant, total","src":"wikdict","score":123}
+{"word":"середина","f":"milieu","F":"milieu, centre, mitan","src":"wikdict","score":151}
 {"word":"удивление","f":"surprise","F":"surprise, étonnement","src":"wikdict","score":110}
 {"word":"оглушить","f":"abasourdir","F":"abasourdir, assommer, assourdir, rendre sourd, stupéfier, étourdir","src":"wikdict","score":110}
 {"word":"лигатура","f":"ligature","F":"ligature","src":"wikdict","score":100}
@@ -282,7 +285,6 @@
 {"word":"строфа","f":"strophe","F":"strophe, stance","src":"wikdict","score":125}
 {"word":"привозить","f":"amener","F":"amener, apporter","src":"wikdict","score":110}
 {"word":"выковать","f":"forger","F":"forger","src":"wikdict","score":100}
-{"word":"словио","f":"Slovio","F":"Slovio","src":"wikdict","score":100}
 {"word":"лейбл","f":"étiquette","F":"étiquette, label","src":"wikdict","score":100.4}
 {"word":"скачать","f":"télécharger","F":"télécharger","src":"wikdict","score":110}
 {"word":"сиреневый","f":"lilas","F":"lilas, de lilas, violacé","src":"wikdict","score":101}
@@ -315,7 +317,6 @@
 {"word":"сатанист","f":"sataniste","F":"sataniste","src":"wikdict","score":120}
 {"word":"выситься","f":"dominer","F":"dominer, s'élever, se dresser","src":"wikdict","score":100}
 {"word":"шланг","f":"tuyau","F":"tuyau, flemmard, idiot, imbécile, tire-au-flanc","src":"wikdict","score":110}
-{"word":"пиньинь","f":"Hanyu pinyin","F":"Hanyu pinyin","src":"wikdict","score":100}
 {"word":"главнокомандующий","f":"commandant en chef","F":"commandant en chef","src":"wikdict","score":112.5}
 {"word":"бронетранспортёр","f":"véhicule blindé","F":"véhicule blindé","src":"wikdict","score":100}
 {"word":"совать","f":"fourrer","F":"fourrer, glisser, mettre","src":"wikdict","score":110}
@@ -363,11 +364,9 @@
 {"word":"потир","f":"calice","F":"calice","src":"wikdict","score":111}
 {"word":"бод","f":"baud","F":"baud","src":"wikdict","score":121}
 {"word":"твид","f":"tweed","F":"tweed","src":"wikdict","score":120}
-{"word":"пепси","f":"Pepsi","F":"Pepsi","src":"wikdict","score":100}
 {"word":"бербер","f":"Berbère","F":"Berbère","src":"wikdict","score":121}
 {"word":"прокладка","f":"construction","F":"construction, joint, pose, serviette  hygiénique, tampon, tracé","src":"wikdict","score":100}
 {"word":"дерби","f":"Derby","F":"Derby","src":"wikdict","score":100}
-{"word":"целина","f":"Céline","F":"Céline","src":"wikdict","score":101}
 {"word":"инкассатор","f":"encaisseur","F":"encaisseur, convoyeur de fonds","src":"wikdict","score":101}
 {"word":"культурист","f":"culturiste","F":"culturiste","src":"wikdict","score":111}
 {"word":"дальномер","f":"télémètre","F":"télémètre, distancemètre, mesureur de distance","src":"wikdict","score":121}
@@ -477,6 +476,7 @@
 {"word":"ублюдок","f":"avorton","F":"avorton, bâtard, dégénéré, nabot","src":"wikdict","score":110}
 {"word":"приближение","f":"approche","F":"approche, approximation, rapprochement","src":"wikdict","score":100}
 {"word":"программист","f":"programmeur","F":"programmeur","src":"wikdict","score":142.5}
+{"word":"говядина","f":"viande de boeuf","F":"viande de boeuf, bœuf","src":"wikdict","score":100}
 {"word":"насладиться","f":"goûter","F":"goûter, jouir de qc, profiter de qc, savourer","src":"wikdict","score":100}
 {"word":"микроорганизм","f":"micro-organisme","F":"micro-organisme, microrganisme","src":"wikdict","score":153.5}
 {"word":"извращенец","f":"perverti","F":"perverti","src":"wikdict","score":100}
@@ -542,7 +542,7 @@
 {"word":"микроскопический","f":"microscopique","F":"microscopique","src":"wikdict","score":143}
 {"word":"батат","f":"patate douce","F":"patate douce","src":"wikdict","score":100}
 {"word":"сленг","f":"argot","F":"argot","src":"wikdict","score":122.4}
-{"word":"троллейбус","f":"trolleyb<u>u</u>s","F":"trolleyb<u>u</u>s, trolleybus","src":"wikdict","score":100}
+{"word":"троллейбус","f":"trolleybus","F":"trolleybus, trolleybus","src":"wikdict","score":100}
 {"word":"засуха","f":"sécheresse","F":"sécheresse","src":"wikdict","score":102.5}
 {"word":"афелий","f":"aphélie","F":"aphélie","src":"wikdict","score":134}
 {"word":"фекалии","f":"fèces","F":"fèces","src":"wikdict","score":110}
@@ -628,7 +628,6 @@
 {"word":"форинт","f":"forint","F":"forint","src":"wikdict","score":103}
 {"word":"галоген","f":"halogène","F":"halogène","src":"wikdict","score":123}
 {"word":"антитело","f":"anticorps","F":"anticorps","src":"wikdict","score":157.5}
-{"word":"сенокосец","f":"Pholcidae","F":"Pholcidae","src":"wikdict","score":100}
 {"word":"оцелот","f":"ocelot","F":"ocelot","src":"wikdict","score":131}
 {"word":"упрекать","f":"reprocher","F":"reprocher","src":"wikdict","score":101}
 {"word":"афористичный","f":"aphoristique","F":"aphoristique","src":"wikdict","score":102.5}
@@ -794,6 +793,7 @@
 {"word":"накопить","f":"accumuler","F":"accumuler, amasser","src":"wikdict","score":110}
 {"word":"адекватно","f":"adéquatement","F":"adéquatement","src":"wikdict","score":102}
 {"word":"юзер","f":"utilisateur","F":"utilisateur","src":"wikdict","score":100}
+{"word":"лучина","f":"copeau","F":"copeau, petite torche","src":"wikdict","score":100}
 {"word":"пижама","f":"pyjama","F":"pyjama","src":"wikdict","score":153}
 {"word":"сальто","f":"salto-mortale","F":"salto-mortale, saut périlleŭ","src":"wikdict","score":100}
 {"word":"очевидец","f":"témoin oculaire","F":"témoin oculaire","src":"wikdict","score":121}
@@ -1277,7 +1277,6 @@
 {"word":"понт","f":"frime","F":"frime, ponte, poseur","src":"wikdict","score":100}
 {"word":"конкордат","f":"concordat","F":"concordat","src":"wikdict","score":111}
 {"word":"разрушать","f":"détruire","F":"détruire","src":"wikdict","score":130.6}
-{"word":"гипермаркет","f":"Hypermarché","F":"Hypermarché","src":"wikdict","score":100}
 {"word":"нанотехнология","f":"nanotechnologie","F":"nanotechnologie","src":"wikdict","score":124}
 {"word":"подвергнуть","f":"soumettre","F":"soumettre, exposer, faire subir","src":"wikdict","score":101}
 {"word":"загореть","f":"bronzer","F":"bronzer","src":"wikdict","score":101}
@@ -1317,7 +1316,6 @@
 {"word":"бородавочник","f":"phacochère","F":"phacochère","src":"wikdict","score":100}
 {"word":"гаджет","f":"gadget","F":"gadget","src":"wikdict","score":100}
 {"word":"лимфоцит","f":"lymphocyte","F":"lymphocyte","src":"wikdict","score":115}
-{"word":"паска","f":"Pâques","F":"Pâques, Pasca, Pâque","src":"wikdict","score":106}
 {"word":"состязание","f":"concours","F":"concours, compétition, tournoi","src":"wikdict","score":110}
 {"word":"гомосексуал","f":"homosexuel","F":"homosexuel","src":"wikdict","score":112.1}
 {"word":"каскадёр","f":"cascadeur","F":"cascadeur","src":"wikdict","score":112.5}
@@ -1794,7 +1792,7 @@
 {"word":"поспать","f":"dormir","F":"dormir","src":"wikdict","score":100}
 {"word":"мигалка","f":"gyrophare","F":"gyrophare","src":"wikdict","score":101}
 {"word":"ввысь","f":"en haut","F":"en haut, dans les airs, en hauteur, en l'air, vers le haut","src":"wikdict","score":102.5}
-{"word":"кастаньета","f":"castagn<u>e</u>tte","F":"castagn<u>e</u>tte","src":"wikdict","score":100}
+{"word":"кастаньета","f":"castagnette","F":"castagnette","src":"wikdict","score":100}
 {"word":"помеха","f":"brouillage","F":"brouillage, empêchement, entrave, gêne, interférences, obstacle","src":"wikdict","score":100}
 {"word":"опрометчиво","f":"inconsidérément","F":"inconsidérément, imprudemment, sans réfléchir","src":"wikdict","score":110}
 {"word":"рывок","f":"saccade","F":"saccade, secousse","src":"wikdict","score":100}
@@ -1875,7 +1873,6 @@
 {"word":"врождённый","f":"inné","F":"inné, congénital, natif","src":"wikdict","score":104.5}
 {"word":"узурпировать","f":"usurper","F":"usurper","src":"wikdict","score":113}
 {"word":"звездолёт","f":"vaisseau spatial","F":"vaisseau interstellaire, vaisseau spatial","src":"wikdict","score":111}
-{"word":"кент","f":"Kent","F":"Kent","src":"wikdict","score":110}
 {"word":"изнурить","f":"épuiser","F":"épuiser, efflanquer, exténuer, éreinter","src":"wikdict","score":101}
 {"word":"конденсат","f":"condensat","F":"condensat, buée","src":"wikdict","score":110}
 {"word":"упрямо","f":"obstinément","F":"obstinément, opiniâtrement","src":"wikdict","score":102}
@@ -1995,7 +1992,6 @@
 {"word":"микроавтобус","f":"minibus","F":"minibus, microbus, véhicule utilitaire","src":"wikdict","score":112}
 {"word":"аккредитив","f":"accréditif","F":"accréditif, lettre de crédit","src":"wikdict","score":101}
 {"word":"амплуа","f":"emploi","F":"emploi","src":"wikdict","score":100}
-{"word":"античность","f":"Antiquité","F":"Antiquité","src":"wikdict","score":100}
 {"word":"ассортимент","f":"assortiment","F":"assortiment, gamme","src":"wikdict","score":120}
 {"word":"аттестация","f":"attestation","F":"attestation","src":"wikdict","score":100}
 {"word":"безысходность","f":"désespoir","F":"désespoir, fatalité","src":"wikdict","score":100}
@@ -2341,7 +2337,7 @@
 {"word":"профессионализм","f":"professionnalisme","F":"professionnalisme, professionalisme","src":"wikdict","score":110}
 {"word":"профилактика","f":"prophylaxie","F":"prophylaxie","src":"wikdict","score":120}
 {"word":"прохождение","f":"transit","F":"transit, passage","src":"wikdict","score":110}
-{"word":"публицист","f":"public<u>i</u>ste","F":"public<u>i</u>ste, publiciste","src":"wikdict","score":100}
+{"word":"публицист","f":"publiciste","F":"publiciste, publiciste","src":"wikdict","score":100}
 {"word":"пульт","f":"télécommande","F":"télécommande, console, panneau","src":"wikdict","score":110.6}
 {"word":"пыльца","f":"pollen","F":"pollen, squamule","src":"wikdict","score":110}
 {"word":"разбег","f":"élan","F":"élan","src":"wikdict","score":103}
@@ -2452,7 +2448,6 @@
 {"word":"трубопровод","f":"tuyauterie","F":"tuyauterie, canalisation","src":"wikdict","score":112}
 {"word":"трюк","f":"acrobatie","F":"acrobatie, cascade, tour de magie, trucage","src":"wikdict","score":110}
 {"word":"трясина","f":"bourbier","F":"bourbier, marais, marasme, marécage, tourbière","src":"wikdict","score":110}
-{"word":"турне","f":"Tournai","F":"Tournai","src":"wikdict","score":102}
 {"word":"тюбик","f":"tube","F":"tube","src":"wikdict","score":104}
 {"word":"убыль","f":"baisse","F":"baisse, diminution, décroissance, perte","src":"wikdict","score":100}
 {"word":"угон","f":"détournement","F":"détournement, vol","src":"wikdict","score":100}
@@ -2897,7 +2892,7 @@
 {"word":"загорелый","f":"basané","F":"basané, bruni, hâlé, tanné, bronzé","src":"wikdict","score":101}
 {"word":"подчинять","f":"soumettre","F":"soumettre, subordonner","src":"wikdict","score":112}
 {"word":"игорный","f":"de jeu","F":"de jeu","src":"wikdict","score":100}
-{"word":"баварский","f":"-e","F":"-e, bavar<u>oi</u>s","src":"wikdict","score":100}
+{"word":"баварский","f":"-e","F":"-e, bavarois","src":"wikdict","score":100}
 {"word":"расстёгивать","f":"déboutonner","F":"déboutonner, dégrafer","src":"wikdict","score":102.5}
 {"word":"пристегнуть","f":"attacher","F":"attacher, boucler","src":"wikdict","score":100}
 {"word":"шевелить","f":"bouger","F":"bouger, déplacer, remuer, secouer","src":"wikdict","score":110}
@@ -3486,7 +3481,6 @@
 {"word":"утопать","f":"se noyer","F":"se noyer","src":"wikdict","score":100}
 {"word":"скупать","f":"accaparer","F":"accaparer, acheter","src":"wikdict","score":110}
 {"word":"скупить","f":"accaparer","F":"accaparer, acheter, dévaliser, rafler","src":"wikdict","score":102}
-{"word":"бабай","f":"Croque-mitaine","F":"Croque-mitaine","src":"wikdict","score":100}
 {"word":"предвкушать","f":"savourer à l'avance","F":"attendre avec impatience, savourer à l'avance","src":"wikdict","score":100}
 {"word":"предвкусить","f":"savourer à l'avance","F":"attendre avec impatience, savourer à l'avance","src":"wikdict","score":100}
 {"word":"завладеть","f":"captiver","F":"captiver, gagner, prendre possession de, se rendre maître de","src":"wikdict","score":100}
@@ -4491,7 +4485,6 @@
 {"word":"самолюбование","f":"narcissisme","F":"narcissisme","src":"wikdict","score":100}
 {"word":"сурикат","f":"suricate","F":"suricate","src":"wikdict","score":102}
 {"word":"гниение","f":"putréfaction","F":"putréfaction, pourriture, corruption","src":"wikdict","score":122}
-{"word":"кочевой","stub":1,"f":"nomade","F":"nomade","src":"wikdict","score":110}
 {"word":"инкрустировать","f":"incruster","F":"incruster","src":"wikdict","score":102}
 {"word":"инкрустация","f":"incrustation","F":"incrustation, encroûtment","src":"wikdict","score":101}
 {"word":"инкубация","f":"incubation","F":"incubation","src":"wikdict","score":100}
@@ -5067,7 +5060,6 @@
 {"word":"коммивояжёр","f":"démarcheur","F":"démarcheur, commis voyageur","src":"wikdict","score":101}
 {"word":"хань","f":"Han","F":"Han","src":"wikdict","score":100}
 {"word":"махновщина","f":"Makhnovchtchina","F":"Makhnovchtchina","src":"wikdict","score":100}
-{"word":"гурия","f":"Gourie","F":"Gourie","src":"wikdict","score":110}
 {"word":"гендерный","f":"de genre","F":"de genre","src":"wikdict","score":100}
 {"word":"барбакан","f":"barbacane","F":"barbacane","src":"wikdict","score":102}
 {"word":"оподельдок","f":"baume opodeldoch","F":"baume opodeldoch, opodeldoch","src":"wikdict","score":100}

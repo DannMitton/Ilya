@@ -13,7 +13,7 @@ const W = path.join(ROOT, 'scripts/mt-gloss/work');
 const C = path.join(ROOT, 'scripts/french-gloss-fill/candidates');
 const readN = (f) => fs.readFileSync(f, 'utf8').split('\n').filter((l) => l.trim()).map((l) => JSON.parse(l));
 import { loadPayload } from './load.mjs';
-import { isGrammatical } from '../french-gloss-fill-transform.mjs';
+import { isGrammatical, isNameEntry, isNameSense } from '../french-gloss-fill-transform.mjs';
 // Only words the current payload leaves something to fill (no short f, or no full F):
 // the transform is gap-fill only, and lane A's A1/A2 already reached the rest.
 const { core, gloss } = loadPayload(path.join(ROOT, 'data'));
@@ -33,7 +33,20 @@ const stub = new Set(readN(path.join(W, 'stub-overwrite.ndjson')).map((r) => r.w
 for (const r of readN(path.join(W, 'run3', 'batch-000.ndjson'))) stub.add(r.w);
 const keep0 = keep;
 const keepS = (r) => (stub.has(r.w) && !taken.has(r.w) ? true : keep0(r));
-const wd = readN(path.join(W, 'wikdict-candidates.ndjson')).filter(keepS);
+// WikDict rows: strip its markup (<u>oi</u> marks a stressed vowel), and refuse a
+// row whose first French item is a name on a common word (целина "Céline", турне
+// "Tournai"): lane A's A0n rule. Refused words go to machine translation (run4).
+const wdRefused = [];
+const stripTags = (x) => x.replace(/<[^>]+>/g, '');
+const wd = readN(path.join(W, 'wikdict-candidates.ndjson'))
+  .map((r) => ({ ...r, f: stripTags(r.f), F: stripTags(r.F) }))
+  .filter((r) => {
+    const c = core.get(r.w);
+    if (c && !isNameEntry(c, gloss.get(r.w)) && isNameSense(r.F.split(',')[0], c.l)) { wdRefused.push(r.w); return false; }
+    return true;
+  })
+  .filter(keepS);
+fs.writeFileSync(path.join(W, 'wikdict-refused-names.txt'), wdRefused.join('\n') + '\n');
 fs.writeFileSync(path.join(C, 'b1-wikdict.ndjson'), wd.map((r) => JSON.stringify({ word: r.w, ...(stub.has(r.w) ? { stub: 1 } : {}), f: r.f, F: r.F, src: 'wikdict', score: r.score })).join('\n') + '\n');
 const byBatch = new Map();
 for (const r of readN(path.join(W, 'mt-candidates.ndjson'))) {
@@ -47,12 +60,14 @@ for (const [b, rows] of byBatch) { mt += rows.length; fs.writeFileSync(path.join
 // French as it stands after this export (its own data, or its candidate here),
 // carrying its machine flag. Written as b3-inherit.ndjson.
 const cand = new Map();
-for (const r of readN(path.join(W, 'wikdict-candidates.ndjson'))) cand.set(r.w, { f: r.f, F: r.F, machine: false });
+for (const r of wd) cand.set(r.w, { f: r.f, F: r.F, machine: false });
 for (const r of readN(path.join(W, 'mt-candidates.ndjson'))) cand.set(r.w, { f: r.f, F: r.F, machine: true });
+const written = new Set([...wd.map((r) => r.w), ...[...byBatch.values()].flat().map((r) => r.word)]);
 const inh = [];
 let inhNone = 0;
 for (const { w, from } of readN(path.join(W, 'inherit-from-target.ndjson'))) {
-  if (taken.has(w) || !open(w)) continue;
+  // A word written above as its own candidate (run4 translates some) keeps that row.
+  if (taken.has(w) || !open(w) || written.has(w)) continue;
   const c = core.get(from), g = gloss.get(from);
   let src = null;
   if (c?.f && g?.F) src = { f: c.f, F: g.F, machine: !!(c.t || g.T) };
@@ -64,4 +79,4 @@ for (const { w, from } of readN(path.join(W, 'inherit-from-target.ndjson'))) {
 fs.writeFileSync(path.join(C, 'b3-inherit.ndjson'), inh.map((r) => JSON.stringify(r)).join('\n') + '\n');
 console.log({ inherit: inh.length, inheritNoSource: inhNone });
 fs.writeFileSync(path.join(W, 'already-filled-by-lane-a.tsv'), 'word\tf\tF\n' + filled.map((r) => r.join('\t')).join('\n') + '\n');
-console.log({ alreadyFilled: filled.length, wikdict: wd.length, mt, skippedLaneA: skipped, files: byBatch.size + 1 });
+console.log({ wikdictRefusedNames: wdRefused.length, alreadyFilled: filled.length, wikdict: wd.length, mt, skippedLaneA: skipped, files: byBatch.size + 1 });

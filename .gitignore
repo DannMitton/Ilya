@@ -10,10 +10,10 @@ build/
 # Dictionary payload (committed as plain files, no LFS)
 # Ignore all dictionary builds except the current generation
 data/dictionary.*.json
-!data/dictionary.bf8a106f-a.json
-!data/dictionary.bf8a106f-b.json
-!data/dictionary.bf8a106f-gloss-a.json
-!data/dictionary.bf8a106f-gloss-b.json
+!data/dictionary.5fce3b9e-a.json
+!data/dictionary.5fce3b9e-b.json
+!data/dictionary.5fce3b9e-gloss-a.json
+!data/dictionary.5fce3b9e-gloss-b.json
 # Stale build and gap analysis (not needed in repo)
 data/dictionary.0982ad81.json
 
