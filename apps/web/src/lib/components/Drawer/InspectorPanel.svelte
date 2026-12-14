@@ -1525,7 +1525,7 @@
 	}
 
 	.dict-button:focus-visible {
-		outline: 2px solid var(--sage);
+		outline: 2px solid var(--sage-jewel);
 		outline-offset: 2px;
 	}
 
@@ -1661,7 +1661,7 @@
 	}
 
 	.dict-entry-option:focus-visible {
-		outline: 2px solid var(--sage);
+		outline: 2px solid var(--sage-jewel);
 		outline-offset: 1px;
 	}
 
@@ -1828,7 +1828,7 @@
 	}
 
 	.yo-sigla:focus-visible {
-		outline: 2px solid var(--sage);
+		outline: 2px solid var(--sage-jewel);
 		outline-offset: 1px;
 		opacity: 1;
 	}
@@ -1939,7 +1939,7 @@
 	}
 
 	.atom:focus-visible {
-		outline: 2px solid var(--sage);
+		outline: 2px solid var(--sage-jewel);
 		outline-offset: -2px;
 		z-index: 1;
 	}
@@ -2386,7 +2386,7 @@
 	}
 
 	.reset-button:focus-visible {
-		outline: 2px solid var(--sage);
+		outline: 2px solid var(--sage-jewel);
 		outline-offset: 2px;
 	}
 

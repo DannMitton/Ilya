@@ -95,6 +95,8 @@
 	import { entryGroup, RING_RADIUS, ringBox } from '$lib/score/selection-ring';
 	import { ENGRAVING_DEFAULTS, type EngravingValues } from '$lib/score/engraving';
 	import { melodyWatch, sungSearchScore } from '$lib/analysis/sung-reading';
+	import { createNoteKeys, seatNotes } from './note-keys';
+	import { spokenPitchLabel } from '$lib/voice/note-picker';
 	import { gateBand, gatedLines } from '$lib/analysis/gates';
 	import NotesColumn from './NotesColumn.svelte';
 	import ScoreControls from '$lib/score/ScoreControls.svelte';
@@ -250,7 +252,7 @@
 		 */
 		blankUnderlay?: ReadonlySet<string>;
 		/** N.55b R4: a click resolving to a note, by event id. */
-		onnotepick?: (eventId: string) => void;
+		onnotepick?: (eventId: string, open?: boolean) => void;
 		/**
 		 * Portrait on a phone (N.73 C2). Mirrors Paper.svelte's prop of the
 		 * same name and is a WIDTH test, which on a phone is also the
@@ -318,6 +320,11 @@
 		document.addEventListener('click', handler);
 		return () => document.removeEventListener('click', handler);
 	});
+	// Must-fix 6 (2026-12-14): the notes from the keyboard, focus into the Loupe and back to the note (`note-keys.ts`).
+	let scoreEl: HTMLElement | null = $state(null), noteKeys: ReturnType<typeof createNoteKeys> | null = null;
+	const noteLabel = (id: string) => { const score = watch?.sung.score ?? readingScore, ev = score?.vocalLine.find((e) => e.id === id), k = /~v(\d+)/.exec(id); if (!score || !ev) return null; const m = T('loupe.measureTagShort').replace('%m', score.measures[ev.measureIndex]?.number ?? String(ev.measureIndex + 1)); return `${k ? T('markup.verseTag').replace('%m', m).replace('%v', k[1]) : m}, ${ev.pitch ? spokenPitchLabel(ev.pitch, language) : T('loupe.rest')}`; };
+	$effect(() => { const pick = onnotepick; if (!scoreEl || !pick) return; const keys = (noteKeys = createNoteKeys(scoreEl, { label: noteLabel, pick: (id, open) => pick(id.replace(/~v\d+/, ''), open) })); return () => keys.destroy(); });
+	$effect(() => { void scorePages; const id = selectedEventId; if (scoreEl) seatNotes(scoreEl, id, noteLabel); if (id) noteKeys?.follow(id); else noteKeys?.back(); });
 
 	// N.92, the selection state. Applied to the INJECTED SVG from here rather
 	// than emitted by the renderer, for two reasons. The renderer is a package
@@ -901,7 +908,7 @@
 	     not user copy) for a later notice UI to read; absent when the sung order
 	     was computed cleanly. No visible surface is built here (§M0.3). -->
 	<div
-		class="markup-paper-container"
+		class="markup-paper-container" bind:this={scoreEl}
 		role="region"
 		aria-label={T('profile.scoreRegionAria')}
 		data-analysis-notices={analysisNotices.length
@@ -1179,4 +1186,6 @@
 			background: white;
 		}
 	}
+	/* Must-fix 6: a note focused from the keyboard draws the app's ring as a stroke (Safari draws no outline on SVG). */
+	.markup-paper-container :global([data-hit]:focus-visible) { stroke: var(--sage-jewel); stroke-width: 2px; outline: none; }
 </style>

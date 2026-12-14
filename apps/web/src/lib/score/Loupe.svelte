@@ -2226,7 +2226,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	     chrome measures. The rise animation carries the same -50%, or the
 	     frame would drop half its height as the animation ended. -->
 	<div
-		class="loupe"
+		class="loupe" tabindex="-1" role="group" aria-label={T('loupe.title')}
 		class:eased={frame.eased}
 		class:dragging={place.active}
 		class:up={place.edge === 'bottom' && syllablesOpen}
@@ -2236,7 +2236,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		<LoupeHeader {language} {isPhone} {undoLabel} {redoLabel} {onundo} {onredo} {onclose} {place} />
 		<LoupePrintStrip bar={measureLabel === null ? null : Number.parseInt(loupePrint.readingLabelOf(measureLabel) ?? measureLabel, 10)} tag={loupePrint.tagFor(measureLabel, language) ?? tag} {language} {isPhone} />
 		<p class="loupe-tag"><LoupeBarLine text={loupePrint.tagFor(measureLabel, language) ?? tag} scan={measureLabel !== null && loupePrint.hasScan()} title={T('loupe.recentre')} /></p>
-		<p class="loupe-note">{noteLine || '\u00a0'}</p>
+		<p class="loupe-note" aria-live="polite">{noteLine || '\u00a0'}</p>
 		<div class="loupe-window" class:phone={isPhone} bind:this={windowEl} style="height: {frame.windowHeight}px;">
 			<!-- ARIA-HIDDEN for the reason the accidental glyphs already carry:
 			     this is the page said louder, not a second thing to hear. The
