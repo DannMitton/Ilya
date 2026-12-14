@@ -94,7 +94,7 @@
 	import { drawCrossingRings, selectionAnchor } from '$lib/score/crossing-ring';
 	import { entryGroup, RING_RADIUS, ringBox } from '$lib/score/selection-ring';
 	import { ENGRAVING_DEFAULTS, type EngravingValues } from '$lib/score/engraving';
-	import { buildWatchList } from '$lib/analysis/watchlist';
+	import { melodyWatch, sungSearchScore } from '$lib/analysis/sung-reading';
 	import { gateBand, gatedLines } from '$lib/analysis/gates';
 	import NotesColumn from './NotesColumn.svelte';
 	import ScoreControls from '$lib/score/ScoreControls.svelte';
@@ -714,38 +714,27 @@
 	});
 
 	// N.94: where the ruler opens, against the printed key's sung order.
-	$effect(() => keyRuler?.prepare((p, want) => printedReading && rulerOpening(printedReading, p, adapted.snapshot, vowelResolver, want)));
+	// Must-fix 5 (2026-12-14): it searches every verse, as INSIGHTS does, through the sung reading's resolver.
+	$effect(() => keyRuler?.prepare((p, want) => printedReading && rulerOpening(printedReading, p, adapted.snapshot, watch?.sung.vowelResolver ?? vowelResolver, want, sungSearchScore(printedReading))));
 
 	// The advice resolver (§A.158 RULED A) is a PURE POST-PASS wrapped here, at the
 	// analysed seam, so `analyzed` carries the resolved `vowelModification` BEFORE
-	// `buildWatchList` reads it below. It leaves the pure engine content-free and
+	// `melodyWatch` reads it below. It leaves the pure engine content-free and
 	// only adds the sourced advice (v1: the [i]→[ɪ] crossing, §A.161/§A.169).
 	const analyzed = $derived(
 		analysisScore && vowelResolver
 			? resolveAdvice(analyzeScore(analysisScore, adapted.snapshot, vowelResolver))
 			: null,
 	);
+	// ── The "For your consideration" list (design C) ─────────────────────
+	// The song as sung, every verse, INSIGHTS' own list (must-fix 5, 2026-12-14; `analysis/sung-reading.ts`,
+	// `melodyWatch`); a later pass names its bar by its verse. Silent on zero challenge (§7.3). Rendered AFTER
+	// the score (Dann's placement ruling, 2026-07-18). The transposition inputs (ruling A, 2026-07-20) run over
+	// the same sung order, so its forecast crossings match the marks on the page.
+	const watch = $derived(readingScore && analyzed ? melodyWatch(readingScore, analyzed, { openSyllabification, pairings, drawnUnderlay, ...(transcribedLines ? { transcribedLines } : {}) }, adapted.snapshot, language) : null);
 	// QUEUE row 69: the vowels this page rests on that the singer never sampled, named under the title;
 	// Markup's line ends "drawn hollow or dashed" (row 78a, Dann 2026-10-11 20:06).
-	const placeholderNote = $derived(placeholderLine(placeholderVowels(analyzed), language, 'markup', { formants, analysed: !!analyzed }));
-
-	// ── The "For your consideration" list (design C) ─────────────────────
-	// Built purely from the marks the overlay already computed (watchlist.ts);
-	// verse 1 today. Silent on zero challenge (§7.3). Rendered AFTER the score
-	// (Dann's placement ruling, 2026-07-18), so it never displaces the markup.
-	// The transposition inputs (Dann's ruling A, 2026-07-20): the watch list
-	// computes the one song-level suggestion itself, run over the SAME
-	// performance-order score the analysis used, so its forecast crossings match
-	// the marks on the page.
-	const watchList = $derived(
-		readingScore && analyzed && analysisScore && vowelResolver
-			? buildWatchList(readingScore, analyzed, 1, {
-					analysisScore,
-					profile: adapted.snapshot,
-					resolver: vowelResolver
-				})
-			: null,
-	);
+	const placeholderNote = $derived(placeholderLine(placeholderVowels(watch?.analyzed ?? analyzed), language, 'markup', { formants, analysed: !!analyzed }));
 
 	// Page-1 score window: the measured header sets contentTop; the score fills
 	// the window below it, undisplaced by the watch list.
@@ -826,8 +815,8 @@
 	// The commentary (octave notice, watch list, withheld statement) follows the score (Dann 2026-07-18)
 	// and, since row 142, starts below the last system when it fits (`notes-pages.ts` says how).
 	// N.173: the box says only what passes the gates (`gates.ts`).
-	const watchBox = $derived(watchList && analysisScore && analyzed && vowelResolver ? gateBand({ watchList, analysisScore, ...(readingScore ? { readingScore } : {}), analyzed, profile: adapted.snapshot, vowelForEvent: vowelResolver }) : null);
-	const bandLines = $derived(watchBox ? gatedLines(watchBox.shown, language, (id) => !!analyzed?.events[id]?.placeholder, adapted.generic) : []);
+	const watchBox = $derived(watch ? gateBand({ watchList: watch.watchList, analysisScore: watch.sung.analysisScore, readingScore: watch.sung.score, analyzed: watch.analyzed, profile: adapted.snapshot, vowelForEvent: watch.sung.vowelResolver }) : null);
+	const bandLines = $derived(watchBox ? gatedLines(watchBox.shown, language, (id) => !!watch?.analyzed.events[id]?.placeholder, adapted.generic) : []);
 	const hasCommentaryPage = $derived(octaveLine !== null || bandLines.length > 0 || showWithheld);
 	let notesMeasure: NotesMeasure | null = $state(null);
 	const lastWindowTop = $derived(paginated?.lastPage?.index === 0 ? contentTop : subsequentTop);
