@@ -40,9 +40,10 @@ test('desk: GUIDE from the studio, then Back, returns to the tab left', async ({
 
 test.describe('tablet', () => {
 	test.use({ viewport: { width: 820, height: 1180 }, hasTouch: true, isMobile: true });
-	test('TEXT opens on the page, the reading view carries no phone line, and the banner names no phone', async ({ page }) => {
+	test('a paste closes CONTROLS, TEXT opens on the page, and the reading view carries no phone line', async ({ page }) => {
 		test.setTimeout(120_000);
 		await open(page);
+		await page.locator('.drawer-pull').click();
 		await paste(page);
 		await expect(page.locator('.drawer-pull')).toHaveAttribute('aria-expanded', 'false');
 		await expect(page.locator('.stage-aid')).toHaveAttribute('inert', '', { timeout: 45_000 });

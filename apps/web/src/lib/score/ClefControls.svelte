@@ -100,6 +100,9 @@
 		};
 	});
 
+	// The chip sits in the page flow (lane 148 fix 9), so its coming and going moves the pages: read the clefs again after it.
+	$effect(() => { void clefUi.chipOpen; schedule(); });
+
 	// The pages were redrawn, or the voice line arrived: read the clefs again, then raise the chip once.
 	$effect(() => {
 		void pages;

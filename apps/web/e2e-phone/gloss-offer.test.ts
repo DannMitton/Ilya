@@ -7,6 +7,7 @@
  * of 844 px stays visible in portrait on iOS and Android). The report says so.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { choosePage } from './phone-view'; // lane 148: fixes 1 and 2
 
 async function ready(page: Page) {
 	await page.addInitScript(() => localStorage.setItem('ilya:language', 'fr'));
@@ -23,6 +24,7 @@ test('the field and the offer stay in view with the keyboard up', async ({ page 
 	await page.locator('textarea.text-input').fill('мрежа');
 	await page.waitForSelector('[data-word-index="0-0"]', { timeout: 15_000 });
 	await page.locator('.drawer-pull').tap(); // lower the drawer; a word tap raises it again
+	await choosePage(page);
 	await page.locator('.paper-container [data-word-index="0-0"]').first().tap();
 	const station = page.getByRole('button', { name: /^(Analysis|Analyse)$/i });
 	if ((await station.getAttribute('aria-expanded')) !== 'true') await station.tap();

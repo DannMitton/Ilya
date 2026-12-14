@@ -9,7 +9,7 @@
  * - The drawer (where the pull exists): raising it pushes `{ drawer: true }` onto the current state, with no hash, so
  *   GUIDE anchors and QuickStart hashes keep their meaning. Any close consumes that entry with `history.back()`, and the
  *   popstate that back causes is ignored. Back while it is up closes it. A stale drawer entry (after a reload) does nothing.
- * - Tabs inside the studio stay out of history (2027b).
+ * - Tabs inside the studio stay out of history (next version).
  */
 import type { Destination, TabId } from './destinations';
 

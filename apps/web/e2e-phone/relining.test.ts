@@ -9,6 +9,7 @@
  * cc: five letters typed into Lyrics on a seated song rebuild Text once.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { raiseControls } from './phone-view'; // lane 148: fixes 1 and 2
 
 // Seen in the browser (step 10): Lyrics here splits into 39 tokens on ' ', so 7,7,7,7,7,4, where the unit tests' `oneLine` (the same score) has 38 (7,7,7,7,7,3):
 // the browser's fill does not keep the no-break space of «в\u00A0бьющемся». Why is NOT ESTABLISHED.
@@ -42,6 +43,7 @@ async function dropScore(page: Page) {
 	await page.locator('input.hidden-input').setInputFiles(FIXTURE);
 	await expect.poll(async () => Object.values(await seats(page)).filter((p) => p.kind === 'syllable').length, { timeout: 120_000 }).toBeGreaterThanOrEqual(96);
 	await page.waitForTimeout(2500);
+	await raiseControls(page);
 	await page.locator('#intake-tab-lyrics').tap();
 }
 

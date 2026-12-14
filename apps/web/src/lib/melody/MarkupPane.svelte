@@ -1122,7 +1122,7 @@
 	   anchors to the top of the window. */
 	.score-window {
 		position: absolute;
-		overflow: hidden; margin: -4px 0; padding: 4px 0; /* 4 px of room for a focus ring past the frame; the content stays where it was */
+		overflow: hidden;
 	}
 
 	/* THE PAGE'S SVG ONLY, never the systems inside it (QUEUE row 72). A bare
@@ -1188,6 +1188,6 @@
 	}
 	/* Must-fix 6: a note focused from the keyboard draws the app's ring as a stroke (Safari draws no outline on SVG). */
 	.markup-paper-container :global([data-hit]:focus-visible) { stroke: var(--sage-jewel); stroke-width: 2px; outline: none; }
-	/* A note's hit box can rise past its system's and its page's SVG frames, which clipped the ring's top edge (desk, 2026-12-14): the SVGs holding the focused note stop clipping. */
-	.markup-paper-container :global(svg:focus-within) { overflow: visible; }
+	/* A note's hit box can rise past its system's and its page's SVG frames, which clipped the ring's top edge (desk, 2026-12-14): the SVGs and the window holding the focused note stop clipping while it has focus. */
+	.markup-paper-container :global(svg:focus-within), .score-window:focus-within { overflow: visible; }
 </style>

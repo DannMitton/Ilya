@@ -80,7 +80,7 @@
 	import type { OctaveReading, TempoChoice } from '$lib/library/types';
 	import { readingClef } from '$lib/score/clef-choice';
 	import { noScoreBlocks, notesBlock, singerBlocks, type PlacedBlock } from '$lib/insights/singer-blocks';
-	import type { InsightsLinks } from '$lib/insights/links';
+	import type { InsightsLinks } from '$lib/insights/links'; import { partFocus } from './part-focus'; // a cut block's clipped copies take no Tab stop (lane 148)
 	import { breakOffsets, lineBoxes } from '$lib/insights/line-breaks';
 	import { chargeRiders, ridingSegment } from '$lib/insights/insights-geometry';
 	import { paginate, type Segment } from '$lib/insights/paginate';
@@ -514,7 +514,7 @@
      the part begins, so the lines are the measured lines and nothing reflows. -->
 {#snippet part(s: Segment, k: number, width: number)}
 	{#if s.cuts?.[k]}
-		<div class="part" class:screen-only={blocks[k].screenOnly} style="height: {s.cuts[k][1] - s.cuts[k][0]}px;">
+		<div class="part" class:screen-only={blocks[k].screenOnly} style="height: {s.cuts[k][1] - s.cuts[k][0]}px;" use:partFocus={s.cuts[k]}>
 			<div style="margin-top: {-s.cuts[k][0]}px;">{@render blockAt(k, width)}</div>
 		</div>
 	{:else}
