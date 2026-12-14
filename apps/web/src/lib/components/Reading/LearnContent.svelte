@@ -2111,7 +2111,7 @@
 
 						<p>Pour des mots comme скучно et конечно, <em>Ilya</em> porte une note sur le mot, avec une référence qui permet de pousser plus loin. <em>Ilya</em> ne présente pas ces cas comme des règles que vous auriez manquées, car aucune règle n’existait à manquer.</p>
 
-						<p>Ce qu’<em>Ilya</em> ne pourra jamais faire, c’est remplacer le savoir qui vit dans le corps, dans la tradition et dans le studio. <em>Ilya</em> vous prépare à ces conversations, mais ne saurait s’y substituer. Nous sommes convaincus que cette forme de transmission exigera toujours une expertise humaine, et nous y voyons une richesse de l’art vocal, non une limite.</p>
+						<p><em>Ilya</em> ne peut pas remplacer le savoir qui vit dans le corps, dans la tradition et dans le studio. <em>Ilya</em> vous prépare aux leçons et aux séances de travail, où ce savoir d’expérience se transmet d’une personne à l’autre. Cette transmission exigera toujours une expertise humaine, et c’est là une vertu de l’art vocal.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
 						</section>
@@ -4194,7 +4194,7 @@
 
 						<p>For words such as скучно and конечно, <em>Ilya</em> carries a note on the word, with citation for easy follow-up. <em>Ilya</em> does not frame these cases as rules the singer missed, because no rule was there to miss.</p>
 
-						<p>What <em>Ilya</em> can never do is replace the knowledge that lives in the body, the tradition, and the studio. <em>Ilya</em> prepares the singer for these conversations, but it cannot replace them. We are persuaded that this kind of tutoring will always require human expertise, and we consider that a feature of the art form, not a limitation.</p>
+						<p><em>Ilya</em> cannot replace the knowledge that lives in the body, the tradition, and the studio. <em>Ilya</em> prepares the singer for lessons and coachings, where this experiential knowledge passes from one person to the next. This transmission will always require human expertise, and this is a virtue of the art form.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
 						</section>
