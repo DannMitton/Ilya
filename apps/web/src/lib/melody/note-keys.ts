@@ -1,5 +1,5 @@
 /**
- * note-keys.ts: MELODY's notes from the keyboard (scope review 2027a, must-fix 6, 2026-12-14; WCAG pass of
+ * note-keys.ts: MELODY's notes from the keyboard (freeze scope review, must-fix 6, 2026-12-14; WCAG pass of
  * 2026-11-22, barriers 1 and 2, `docs/sessions/report-sonnet-wcag-pass_r1_2026-11-22.md`).
  *
  * The notes are `data-hit` rectangles inside an SVG the pane injects as a string, so they answered a mouse

@@ -124,7 +124,7 @@ export function verseBars(render: RenderScore | null | undefined, language: Lang
 }
 
 /**
- * MELODY's watch list over the song as sung (scope review 2027a, must-fix 5, 2026-12-14). MELODY's list
+ * MELODY's watch list over the song as sung (freeze scope review, must-fix 5, 2026-12-14). MELODY's list
  * and box read verse 1 while INSIGHTS read every verse, and a singer reads that difference as a
  * contradiction. The list is now INSIGHTS' own (`sungWatchList`), and each entry in a later pass names
  * its bar by its verse, as INSIGHTS names it (`verseBars`, `markup.verseTag`).

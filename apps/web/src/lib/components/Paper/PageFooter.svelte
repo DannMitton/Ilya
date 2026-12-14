@@ -58,7 +58,7 @@
 
 	/**
 	 * The version sits in its own span that opts out of the credit's small capitals: `all-small-caps` sets the
-	 * release letter as a capital, so the footer printed "2027A" for the version "2027a" (QUEUE row 209). A
+	 * release letter as a capital, so the footer printed the release letter as a capital (QUEUE row 209). A
 	 * lower-case letter's x-height matches the small capitals around it.
 	 */
 	const versionLabel = `<span class="version-label">${ILYA_VERSION}</span>`;
@@ -184,7 +184,7 @@
 		font-weight: 400;
 	}
 
-	/* The version keeps its own case (row 209): "2027a", never "2027A". */
+	/* The version keeps its own case (row 209): the release letter in lower case. */
 	.attribution-text :global(.version-label) {
 		font-variant-caps: normal;
 		letter-spacing: 0.5px;
