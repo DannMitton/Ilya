@@ -44,7 +44,7 @@ Dictionary entries loaded: 943106
 Что ищет он в стране далекой?
   ˈʃto ˈi ʃʲʃʲɪt ˈon → fstrɑ ˈɲɛ dɑ ˈlʲo kʌj
 Что кинул он в краю родном?..
-  ˈʃto ˈkʲi nuɫ ˈon → ˈfkrɑ ju rɑd ˈnom
+  ˈʃto ˈkʲi nuɫ ˈon → fkrɑ ˈju rɑd ˈnom
 Играют волны, ветер свищет,
   iɡ ˈrɑ jut ˈvoɫ nɨ ˈvʲe tʲɪr ˈsʲvʲi ʃʲʃʲɪt
 И мачта гнется и скрыпит...

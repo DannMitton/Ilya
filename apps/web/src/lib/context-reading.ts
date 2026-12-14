@@ -17,6 +17,11 @@
  * through `lookup`, because `pipeline.ts` is the one file that imports the engine.
  */
 
+import SECOND_LOCATIVE_DATA from './second-locative.json';
+
+/** form -> [the stressed syllable, the lemma] (`second-locative.json`). */
+const SECOND_LOCATIVE = SECOND_LOCATIVE_DATA as unknown as Record<string, [number, string]>;
+
 /** What this reads and writes of a pipeline word. */
 export interface ContextReadingWord {
 	cleanWord: string;
@@ -37,9 +42,39 @@ export const CONTEXT_READINGS: Record<string, { after: string[]; s: number; l: s
 	горе: { after: ['по', 'к', 'ко'], s: 1, l: 'гора' },
 };
 
+/**
+ * THE SECOND LOCATIVE. After в, во, or на, a word in `second-locative.json` is the
+ * locative, stressed on its ending: в саду́, на берегу́, в лесу́, в тени́. Its
+ * dative or genitive spelling is the same word stressed elsewhere (к са́ду), which
+ * is what the dictionary keeps. The table is every end-stressed singular form that
+ * English Wiktionary's declension tables tag locative (via kaikki.org, CC BY-SA 4.0,
+ * read 2026-12-14 from the maintainer's English dump): 172 forms. Left out: pre-reform
+ * spellings, forms stressed elsewhere, and связи (в свя́зи с is the prepositional).
+ * One word may stand between: an adjective or pronoun in the prepositional, ending in
+ * -ом, -ем, -ём, -ой, -ей (в тёмном лесу́). The lemma and gloss stay.
+ * WHEN IT FAILS: «в саду» prints са́ду; «к саду» prints саду́.
+ */
+const LOCATIVE_PREPOSITIONS = new Set(['в', 'во', 'на']);
+const PREPOSITIONAL_MODIFIER = /(ом|ем|ём|ой|ей)$/;
+
+function afterLocativePreposition(line: ContextReadingWord[], i: number): boolean {
+	const prev = line[i - 1]?.cleanWord.toLowerCase();
+	if (prev === undefined) return false;
+	if (LOCATIVE_PREPOSITIONS.has(prev)) return true;
+	const before = line[i - 2]?.cleanWord.toLowerCase();
+	return before !== undefined && LOCATIVE_PREPOSITIONS.has(before) && PREPOSITIONAL_MODIFIER.test(prev);
+}
+
 /** Applies the rules to one line, in place. */
 export function applyContextReadings(line: ContextReadingWord[], lookup: HomographLookup): void {
 	line.forEach((word, i) => {
+		const locative = SECOND_LOCATIVE[word.cleanWord.toLowerCase()];
+		if (locative && word.stressSource === 'dictionary' && afterLocativePreposition(line, i)) {
+			word.stress = locative[0];
+			word.originalStress = locative[0];
+			word.originalStressSource = word.stressSource;
+			return;
+		}
 		const rule = CONTEXT_READINGS[word.cleanWord.toLowerCase()];
 		const prev = line[i - 1];
 		if (!rule || !prev || !rule.after.includes(prev.cleanWord.toLowerCase())) return;

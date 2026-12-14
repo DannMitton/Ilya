@@ -32,3 +32,32 @@ describe('context reading: горе', () => {
 		expect(w.gloss).toBe('grief, sorrow');
 	});
 });
+
+/** Lane 157: the second locative, stressed on its ending after в, во, на (English Wiktionary's declension tables, via kaikki.org). */
+describe('context reading: the second locative', () => {
+	const at = (text: string, target: string) => processText(text)[0].words.find((w) => w.cleanWord.toLowerCase() === target)!;
+
+	it('after в, во, or на, the locative is stressed on its ending', () => {
+		expect(at('в саду', 'саду').stressedCyrillic).toBe('саду́');
+		expect(at('во саду', 'саду').stressedCyrillic).toBe('саду́');
+		expect(at('на берегу', 'берегу').stressedCyrillic).toBe('берегу́');
+		expect(at('в тени', 'тени').stressedCyrillic).toBe('тени́');
+		expect(at('в саду', 'саду').ipaDisplay).toContain('ˈdu');
+	});
+
+	it('one adjective or pronoun in the prepositional may stand between', () => {
+		expect(at('в зелёном саду', 'саду').stressedCyrillic).toBe('саду́');
+		expect(at('на крутом берегу', 'берегу').stressedCyrillic).toBe('берегу́');
+	});
+
+	it('elsewhere the dictionary reading stands: к са́ду is the dative', () => {
+		expect(at('к саду', 'саду').stressedCyrillic).toBe('са́ду');
+		expect(at('саду', 'саду').stressedCyrillic).toBe('са́ду');
+		expect(at('в зелёный саду', 'саду').stressedCyrillic).toBe('са́ду');
+	});
+
+	it('the singer\'s own stress outranks it', () => {
+		const w = processText('в саду', { userStressOverrides: new Map([['0-1', { stressIndex: 0, stressSource: 'user-override' }]]) })[0].words[1];
+		expect(w.stressedCyrillic).toBe('са́ду');
+	});
+});
