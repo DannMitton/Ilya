@@ -32,6 +32,15 @@ describe('scrollDelta', () => {
 	it('an entry already in full view does not scroll', () => {
 		expect(scrollDelta(rect(100, 50), rect(0, 800))).toBe(0);
 	});
+	it('lane 151b: an entry under the desk head is not in view; it comes clear of the head', () => {
+		expect(scrollDelta(rect(20, 100), rect(0, 800), 70)).toBe(20 + 50 - (70 + 365));
+		const d = scrollDelta(rect(1000, 100), rect(0, 800), 70);
+		expect(1000 + 100 - d).toBeLessThanOrEqual(800);
+		expect(1000 - d).toBeGreaterThanOrEqual(70);
+	});
+	it('lane 151b: an entry taller than the clear space starts just below the head', () => {
+		expect(scrollDelta(rect(1000, 900), rect(0, 800), 70)).toBe(930);
+	});
 	it('otherwise the entry is centred', () => {
 		expect(scrollDelta(rect(1000, 100), rect(0, 800))).toBe(650);
 		expect(scrollDelta(rect(-500, 100), rect(0, 800))).toBe(-850);

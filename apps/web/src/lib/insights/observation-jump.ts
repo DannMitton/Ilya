@@ -39,10 +39,30 @@ export function landingCopy(copies: readonly HTMLElement[]): HTMLElement | null 
 	return copies[0] ?? null;
 }
 
-/** The vertical scroll that centres `target` in `scroller`, or 0 when the whole of it is already in view. */
-export function scrollDelta(target: DOMRect, scroller: DOMRect): number {
-	if (target.top >= scroller.top && target.bottom <= scroller.bottom) return 0;
-	return target.top + target.height / 2 - (scroller.top + scroller.height / 2);
+/** Clear space kept between the desk head's lower edge and the entry's tag, in px. */
+export const HEAD_GAP = 12;
+
+/**
+ * The vertical scroll that brings `target` into the part of `scroller` that nothing covers, or 0 when the whole of it is
+ * already there. `topInset` is the height the sticky desk head (TEXT, MELODY, INSIGHTS) covers at the scroller's top
+ * (lane 151b: in French at 1440 px the head covered the entry's "mes. 42"). An entry that fits is centred in the clear
+ * part; a taller one starts just below the head, so its tag is what the singer sees first.
+ */
+export function scrollDelta(target: DOMRect, scroller: DOMRect, topInset = 0): number {
+	const top = scroller.top + topInset;
+	if (target.top >= top && target.bottom <= scroller.bottom) return 0;
+	const room = scroller.bottom - top;
+	if (target.height > room) return target.top - top;
+	return target.top + target.height / 2 - (top + room / 2);
+}
+
+/** How far the sticky desk head reaches into the scroller from its top, plus `HEAD_GAP`; 0 with no head. Measured, so a taller row is met. */
+export function headInset(scroller: Element, scrollerTop: number): number {
+	const head = scroller.querySelector<HTMLElement>('.desk-head');
+	if (!head) return 0;
+	const box = head.getBoundingClientRect();
+	if (box.height === 0) return 0;
+	return Math.max(0, box.bottom - scrollerTop) + HEAD_GAP;
 }
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -67,7 +87,8 @@ export function jumpToObservation(from: Element, id: string): HTMLElement | null
 		setTimeout(() => copies.forEach((el) => el.removeAttribute('data-jump-flash')), FLASH_MS);
 	};
 	const scroller = target.closest<HTMLElement>('.main-content') ?? (document.scrollingElement as HTMLElement | null);
-	const delta = scroller ? scrollDelta(target.getBoundingClientRect(), scroller === document.scrollingElement ? new DOMRect(0, 0, window.innerWidth, window.innerHeight) : scroller.getBoundingClientRect()) : 0;
+	const view = scroller && (scroller === document.scrollingElement ? new DOMRect(0, 0, window.innerWidth, window.innerHeight) : scroller.getBoundingClientRect());
+	const delta = scroller && view ? scrollDelta(target.getBoundingClientRect(), view, headInset(scroller, view.top)) : 0;
 	if (!scroller || delta === 0) {
 		flash();
 		return target;
