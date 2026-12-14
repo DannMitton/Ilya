@@ -59,7 +59,7 @@
 							<h2 id="learn-about">À propos de ce module</h2>
 						</div>
 
-						<p>Les sons du russe chanté ne sont pas aussi éloignés de ce que vous connaissez déjà qu'il n'y paraît au premier abord&#160;: nombre de consonnes se comportent exactement comme leurs équivalents dans les langues que vous avez étudiées, et le système vocalique, bien qu'il obéisse à des règles différentes, est plus restreint et plus ordonné que celui de l'anglais. Ce que le russe vous demande n'est pas un saut dans l'inconnu, mais une extension de compétences que vous possédez déjà, guidée par un cadre phonologique rigoureux et bien documenté.</p>
+						<p>Les sons du russe chanté ne sont pas aussi éloignés de ce que vous connaissez déjà qu'il n'y parait au premier abord&#160;: nombre de consonnes se comportent exactement comme leurs équivalents dans les langues que vous avez étudiées, et le système vocalique, bien qu'il obéisse à des règles différentes, est plus restreint et plus ordonné que celui de l'anglais. Ce que le russe vous demande n'est pas un saut dans l'inconnu, mais une extension de compétences que vous possédez déjà, guidée par un cadre phonologique rigoureux et bien documenté.</p>
 
 						<p>Quelques éléments utiles avant d'entrer dans le vif du sujet.</p>
 
@@ -67,7 +67,7 @@
 
 						<p><strong>La diction lyrique est un registre stylisé.</strong> Le public russe attend un certain degré d'artifice dans le chant et la déclamation poétique. Tout comme chanter «&nbsp;dew&nbsp;» en <code>[djuː]</code> ne correspond pas à la prononciation courante chez la plupart des anglophones, ou que prononcer chaque e caduc en conversation courante sonnerait affecté en français, le russe chanté impose certaines prononciations stylisées. Le russe chanté n'est pas le russe conversationnel. La diction lyrique russe occupe un registre élevé&#160;: plus précis que la parole, façonné par les exigences de la production vocale soutenue et non amplifiée, et ancré dans la tradition de prononciation littéraire et scénique. La thèse de doctorat du Dr. Craig Grayson, <em>Russian Lyric Diction</em> (2012), décrit ce registre d'une manière systématique, et <em>Ilya</em> met en œuvre son travail pour vous. Lorsque vous voyez un symbole API dans <em>Ilya</em>, il reflète le style de notation de Grayson. Lorsque vous le rencontrez dans sa thèse, il signifie la même chose. Voilà notre promesse.</p>
 
-						<p><strong>Les règles décrivent ce que fait le russe.</strong> Tout au long de LEÇONS, nous présentons les règles non comme des lois capricieuses à mémoriser, mais comme des descriptions synthétisées du comportement du russe&#160;: comment les mots subissent certaines transformations dans certains contextes. Nous nommons et décrivons ces transformations, nous vous offrons des exemples, et nous vous dirigeons vers <em>Ilya</em> pour que vous puissiez les observer en temps réel avec du vrai texte. Les règles sont des motifs à reconnaître, non des lois arbitraires à appliquer.</p>
+						<p><strong>Les règles décrivent ce que fait le russe.</strong> Tout au long de LEÇONS, nous présentons les règles non comme des lois capricieuses à mémoriser, mais comme des descriptions synthétisées du comportement du russe&#160;: comment les mots subissent certaines transformations dans certains contextes. Nous nommons et décrivons ces transformations, nous vous offrons des exemples, et nous vous dirigeons vers <em>Ilya</em> pour que vous puissiez les observer en temps réel avec du vrai texte. Les règles sont des motifs à reconnaitre, non des lois arbitraires à appliquer.</p>
 
 						<p>LEÇONS présente les principes fondamentaux de la diction lyrique russe tels qu'établis par Craig Grayson dans sa thèse de doctorat de 2012, <em>Russian Lyric Diction: A practical guide with introduction and annotations and a bibliography with annotations on selected sources</em> (Université de Washington). Ce qui suit est une réorganisation pédagogique du travail de Grayson, conçue pour le chant plutôt que pour la linguistique, et structurée pour construire progressivement à partir de vos acquis.</p>
 
@@ -134,7 +134,7 @@
 						<tr><td>13</td><td><strong>Л л</strong></td><td>эл <code>[ɛɫ]</code></td><td>consonne</td><td><code>[l]</code> / <code>[ɫ]</code></td><td>Deux formes&#160;: soit palatalisé <code>[lʲ]</code>, soit vélarisé <code>[ɫ]</code>. Le contexte détermine laquelle.</td></tr>
 						<tr><td>14</td><td><strong>М м</strong></td><td>эм <code>[ɛm]</code></td><td>consonne</td><td><code>[m]</code></td><td>Nasale bilabiale.</td></tr>
 						<tr><td>15</td><td><strong>Н н</strong></td><td>эн <code>[ɛn]</code></td><td>consonne</td><td><code>[n]</code></td><td>Nasale dentale. Ressemble au H latin; se prononce comme N.</td></tr>
-						<tr><td>16</td><td><strong>О о</strong></td><td>о <code>[o]</code></td><td>voyelle</td><td><code>[o]</code></td><td>Voyelle mi-fermée postérieure arrondie. N'apparaît comme <code>[o]</code> que sous l'accent. Seul ou en fin de mot, le <code>[o]</code> russe est <code>[oːʌ̯]</code>.</td></tr>
+						<tr><td>16</td><td><strong>О о</strong></td><td>о <code>[o]</code></td><td>voyelle</td><td><code>[o]</code></td><td>Voyelle mi-fermée postérieure arrondie. N'apparait comme <code>[o]</code> que sous l'accent. Seul ou en fin de mot, le <code>[o]</code> russe est <code>[oːʌ̯]</code>.</td></tr>
 						<tr><td>17</td><td><strong>П п</strong></td><td>пэ <code>[pɛ]</code></td><td>consonne</td><td><code>[p]</code></td><td>Occlusive bilabiale sourde.</td></tr>
 						<tr><td>18</td><td><strong>Р р</strong></td><td>эр <code>[ɛr]</code></td><td>consonne</td><td><code>[r]</code></td><td>Roulée dentale. Ressemble au P latin; se prononce comme un R roulé.</td></tr>
 						<tr><td>19</td><td><strong>С с</strong></td><td>эс <code>[ɛs]</code></td><td>consonne</td><td><code>[s]</code></td><td>Fricative dentale sourde. Ressemble au C latin; se prononce comme S.</td></tr>
@@ -172,7 +172,7 @@
 						<table>
 						<thead><tr><th>Cyrillique</th><th>Équivalent latin</th><th>API</th><th>Ce que vous connaissez déjà</th></tr></thead>
 						<tbody>
-						<tr><td><strong>А а</strong></td><td>A a</td><td><code>[ɑ]</code></td><td>Le <code>[ɑ]</code> italien, comme dans «&nbsp;pâte&nbsp;». Le russe utilise par défaut le <code>[ɑ]</code> ouvert postérieur; le <code>[a]</code> plus clair (pizza!) n'apparaît que dans certains environnements palataux spécifiques (Section 3).</td></tr>
+						<tr><td><strong>А а</strong></td><td>A a</td><td><code>[ɑ]</code></td><td>Le <code>[ɑ]</code> italien, comme dans «&nbsp;pâte&nbsp;». Le russe utilise par défaut le <code>[ɑ]</code> ouvert postérieur; le <code>[a]</code> plus clair (pizza!) n'apparait que dans certains environnements palataux spécifiques (Section 3).</td></tr>
 						<tr><td><strong>Е е</strong></td><td>E e</td><td><code>[jɛ]</code></td><td>La forme est familière; le son inclut une glissante que le ⟨e⟩ français ne comporte pas. Si vous lisez <code>[ɛ]</code> du français ou de l'italien, vous êtes déjà presque à destination.</td></tr>
 						<tr><td><strong>К к</strong></td><td>K k</td><td><code>[k]</code></td><td>Identique.</td></tr>
 						<tr><td><strong>М м</strong></td><td>M m</td><td><code>[m]</code></td><td>Identique.</td></tr>
@@ -197,7 +197,7 @@
 						</tbody>
 						</table>
 
-						<p>Qui déchiffre le cyrillique pour la première fois commettra presque certainement une erreur de lecture sur au moins l'une de ces lettres. C'est normal. Les connaître, c'est déjà s'en protéger.</p>
+						<p>Qui déchiffre le cyrillique pour la première fois commettra presque certainement une erreur de lecture sur au moins l'une de ces lettres. C'est normal. Les connaitre, c'est déjà s'en protéger.</p>
 
 						<p><strong>Formes nouvelles</strong></p>
 
@@ -237,9 +237,9 @@
 
 						<p><strong>⟨Ь⟩ (мягкий знак, le signe mou)</strong> palatalise («&nbsp;adoucit&nbsp;») la consonne qui le précède. Lorsque vous voyez ⟨Ь⟩ après une consonne, celle-ci acquiert une articulation secondaire&#160;: la lame de la langue s'élève vers le palais dur exactement comme si nous allions chanter la voyelle <code>[i]</code>. C'est le marqueur fonctionnel le plus important de l'orthographe russe. La Section 6 développe le processus physique de la palatalisation et ses conséquences plus larges.</p>
 
-						<p><strong>⟨Ъ⟩ (твёрдый знак, le signe dur)</strong> apparaît entre un préfixe et une voyelle iotée (⟨е⟩, ⟨ё⟩, ⟨ю⟩, ⟨я⟩). Il marquait autrefois chaque mot se terminant par un son consonantique «&nbsp;dur&nbsp;», mais la réforme orthographique de 1918 a éliminé cet usage; vous rencontrerez toutefois des textes d'avant 1917 dominés par des signes durs terminaux, et c'est ce qui explique leur présence. Le signe dur empêche les voyelles iotées de palataliser la consonne précédente, préservant ainsi une frontière. Vous rencontrerez ⟨Ъ⟩ bien moins souvent que ⟨Ь⟩.</p>
+						<p><strong>⟨Ъ⟩ (твёрдый знак, le signe dur)</strong> apparait entre un préfixe et une voyelle iotée (⟨е⟩, ⟨ё⟩, ⟨ю⟩, ⟨я⟩). Il marquait autrefois chaque mot se terminant par un son consonantique «&nbsp;dur&nbsp;», mais la réforme orthographique de 1918 a éliminé cet usage; vous rencontrerez toutefois des textes d'avant 1917 dominés par des signes durs terminaux, et c'est ce qui explique leur présence. Le signe dur empêche les voyelles iotées de palataliser la consonne précédente, préservant ainsi une frontière. Vous rencontrerez ⟨Ъ⟩ bien moins souvent que ⟨Ь⟩.</p>
 
-						<p>Aucun des deux signes n'apparaît dans les transcriptions API comme son indépendant. Ces signes silencieux sont des marqueurs orthographiques importants qui influencent les sons qui les entourent.</p>
+						<p>Aucun des deux signes n'apparait dans les transcriptions API comme son indépendant. Ces signes silencieux sont des marqueurs orthographiques importants qui influencent les sons qui les entourent.</p>
 
 						<h4 id="learn-u1-yo">Note sur ⟨Ё⟩</h4>
 
@@ -718,13 +718,13 @@
 
 
 
-						<p>La raison de présenter chaque lettre sous plusieurs formes est de garantir que, peu importe où vous rencontreriez une lettre, vous pourriez la reconnaître. On rencontre le cyrillique dans les partitions imprimées (souvent en sérif), dans les éditions contemporaines (souvent en sans sérif), dans les ressources savantes (souvent en italique), et occasionnellement dans des annotations manuscrites ou des manuscrits historiques (cursive). Remarquez à quel point certaines formes de lettres changent radicalement entre les versions régulière, italique et cursive.</p>
+						<p>La raison de présenter chaque lettre sous plusieurs formes est de garantir que, peu importe où vous rencontreriez une lettre, vous pourriez la reconnaitre. On rencontre le cyrillique dans les partitions imprimées (souvent en sérif), dans les éditions contemporaines (souvent en sans sérif), dans les ressources savantes (souvent en italique), et occasionnellement dans des annotations manuscrites ou des manuscrits historiques (cursive). Remarquez à quel point certaines formes de lettres changent radicalement entre les versions régulière, italique et cursive.</p>
 
 						<h4 id="learn-u1-try">Essayez</h4>
 
 						<p>Collez votre texte russe dans le champ ENTRÉE. Vous pourriez essayer l'ouverture de «&nbsp;Где ты, звёздочка?&nbsp;» de Moussorgski ou quelques vers de n'importe quelle mélodie de votre répertoire.</p>
 
-						<p>Observez les trois lignes qu'<em>Ilya</em> produit&#160;: API, cyrillique et glose de traduction. Vous pouvez déjà commencer à faire correspondre ce que vous voyez dans la ligne API aux ancrages que vous venez d'apprendre ici. Certaines lettres se seront transformées&#160;: un ⟨О⟩ non accentué peut apparaître comme <code>[ʌ]</code> plutôt que le <code>[o]</code> que vous avez rencontré dans le tableau ci-dessus. Une consonne devant ⟨Е⟩ peut porter un marqueur de palatalisation, <code>[ʲ]</code>, qui n'était pas encore démontré dans l'ancrage.</p>
+						<p>Observez les trois lignes qu'<em>Ilya</em> produit&#160;: API, cyrillique et glose de traduction. Vous pouvez déjà commencer à faire correspondre ce que vous voyez dans la ligne API aux ancrages que vous venez d'apprendre ici. Certaines lettres se seront transformées&#160;: un ⟨О⟩ non accentué peut apparaitre comme <code>[ʌ]</code> plutôt que le <code>[o]</code> que vous avez rencontré dans le tableau ci-dessus. Une consonne devant ⟨Е⟩ peut porter un marqueur de palatalisation, <code>[ʲ]</code>, qui n'était pas encore démontré dans l'ancrage.</p>
 
 						<p>Ces transformations font l'objet des Sections 2 à 7. Pour l'instant, remarquez tout simplement que l'alphabet cyrillique russe est fini, et pourtant l'API vous est familier. <em>Ilya</em> peut vous montrer exactement ce qu'il fait à chaque lettre. Le reste de LEÇONS vous enseigne pourquoi.</p>
 
@@ -765,7 +765,7 @@
 						<tbody>
 						<tr><td>⟨мука⟩</td><td>му́ка (première syllabe)</td><td><code>/ˈmu kɑ/</code></td><td>farine</td></tr>
 						<tr><td>⟨мука⟩</td><td>мука́ (deuxième syllabe)</td><td><code>/mu ˈkɑ/</code></td><td>tourment</td></tr>
-						<tr><td>⟨стоит⟩</td><td>сто́ит (première syllabe)</td><td><code>/ˈsto it/</code></td><td>coûte</td></tr>
+						<tr><td>⟨стоит⟩</td><td>сто́ит (première syllabe)</td><td><code>/ˈsto it/</code></td><td>coute</td></tr>
 						<tr><td>⟨стоит⟩</td><td>стои́т (deuxième syllabe)</td><td><code>/stɑ ˈit/</code></td><td>se tient debout</td></tr>
 						<tr><td>⟨уже⟩</td><td>у́же (première syllabe)</td><td><code>/ˈu ʒɨ/</code></td><td>plus étroit</td></tr>
 						<tr><td>⟨уже⟩</td><td>уже́ (deuxième syllabe)</td><td><code>/u ˈʒɛ/</code></td><td>déjà</td></tr>
@@ -787,7 +787,7 @@
 						</tbody>
 						</table>
 
-						<p>La voyelle ⟨о⟩ de la première syllabe sonne de manière tout à fait différente selon la forme rencontrée&#160;: <code>/ʌ/</code> lorsqu'elle est inaccentuée, <code>/o/</code> lorsqu'elle porte l'accent. Grayson identifie sept schémas d'accentuation distincts pour les seuls substantifs russes, auxquels s'ajoutent des schémas supplémentaires pour les verbes et leurs dérivés. Vous n'avez pas besoin de maîtriser cette grammaire. Il a besoin de savoir qu'elle existe, de sorte que lorsque l'accent d'un mot paraît inhabituel dans un cas oblique ou une forme conjuguée, le réflexe soit de vérifier plutôt que de deviner.</p>
+						<p>La voyelle ⟨о⟩ de la première syllabe sonne de manière tout à fait différente selon la forme rencontrée&#160;: <code>/ʌ/</code> lorsqu'elle est inaccentuée, <code>/o/</code> lorsqu'elle porte l'accent. Grayson identifie sept schémas d'accentuation distincts pour les seuls substantifs russes, auxquels s'ajoutent des schémas supplémentaires pour les verbes et leurs dérivés. Vous n'avez pas besoin de maitriser cette grammaire. Il a besoin de savoir qu'elle existe, de sorte que lorsque l'accent d'un mot parait inhabituel dans un cas oblique ou une forme conjuguée, le réflexe soit de vérifier plutôt que de deviner.</p>
 
 						<h4 id="learn-u2-dictionary">L'accent est un problème de dictionnaire.</h4>
 
@@ -854,7 +854,7 @@
 							</tbody>
 						</table>
 
-						<p>Cinq de ces six sons sont de vieilles connaissances. Le sixième, [ɨ], mérite qu'on s'y attarde. C'est une version vélarisée de /i/, appelée <em>i vélaire</em> (<em>velar-i</em>)&#160;: l'avant de la langue maintient la position du /i/ tandis que l'arrière de la langue monte vers le vélum. Les lèvres restent non arrondies. Ce n'est <em>pas</em> pharyngal — le point de contact se situe à la transition entre le palais dur et le palais mou, pas plus en arrière vers la luette. Grayson note la parenté étroite du vélaire-i avec le ⟨л⟩ sombre (lui aussi étant vélaire) ([ɫ]), qui occupe le même espace vélarisé. Une seule règle gouverne [ɨ]&#160;: il n'apparaît qu'après une consonne non palatalisée (dure). Après une consonne palatalisée, la même lettre ⟨и⟩ produit le /i/ attendu.</p>
+						<p>Cinq de ces six sons sont de vieilles connaissances. Le sixième, [ɨ], mérite qu'on s'y attarde. C'est une version vélarisée de /i/, appelée <em>i vélaire</em> (<em>velar-i</em>)&#160;: l'avant de la langue maintient la position du /i/ tandis que l'arrière de la langue monte vers le vélum. Les lèvres restent non arrondies. Ce n'est <em>pas</em> pharyngal — le point de contact se situe à la transition entre le palais dur et le palais mou, pas plus en arrière vers la luette. Grayson note la parenté étroite du vélaire-i avec le ⟨л⟩ sombre (lui aussi étant vélaire) ([ɫ]), qui occupe le même espace vélarisé. Une seule règle gouverne [ɨ]&#160;: il n'apparait qu'après une consonne non palatalisée (dure). Après une consonne palatalisée, la même lettre ⟨и⟩ produit le /i/ attendu.</p>
 
 						<!-- La note sur le /o/, élargie (copie de Dann approuvée le
 						     2026-07-11; décision Kimi : enrichir la note existante, sans
@@ -870,7 +870,7 @@
 
 						<h4 id="learn-u3-interpalatal">Deux voyelles changent de couleur au voisinage des consonnes molles.</h4>
 
-						<p>Sous certaines conditions, la langue avance et une voyelle accentuée change de couleur. Grayson décrit ce déplacement comme une antériorisation; voici notre cadre pour reconnaître quand elle se produit.</p>
+						<p>Sous certaines conditions, la langue avance et une voyelle accentuée change de couleur. Grayson décrit ce déplacement comme une antériorisation; voici notre cadre pour reconnaitre quand elle se produit.</p>
 
 						<p><strong>Trois chemins vers [e]</strong></p>
 
@@ -936,7 +936,7 @@
 							</tbody>
 						</table>
 
-						<p>Le glide en [j] est le son du <em>y</em> anglais dans <em>yellow</em>, ou du <em>y</em> français dans <em>yeux</em>&#160;: voisé, bref, non soutenu. À noter&#160;: les Russes considèrent /j/ comme une consonne palatalisée, et non une semi-voyelle comme en français. Après le glide, la voyelle est exactement celle qui apparaît dans le tableau d'inventaire ci-dessus — aucun son nouveau, juste un préfixe consonantique.</p>
+						<p>Le glide en [j] est le son du <em>y</em> anglais dans <em>yellow</em>, ou du <em>y</em> français dans <em>yeux</em>&#160;: voisé, bref, non soutenu. À noter&#160;: les Russes considèrent /j/ comme une consonne palatalisée, et non une semi-voyelle comme en français. Après le glide, la voyelle est exactement celle qui apparait dans le tableau d'inventaire ci-dessus — aucun son nouveau, juste un préfixe consonantique.</p>
 
 						<p>Lorsque ces mêmes lettres apparaissent après une consonne (et non après une voyelle, un signe, ou en début de mot), elles ne produisent pas de glide en [j]. Elles signalent plutôt que la consonne précédente est palatalisée, et ne contribuent que la voyelle. C'est le système que Grayson appelle <em>indicator letters</em> (lettres indicatrices, ou bien <em>agents de palatalisation</em>)&#160;: ⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩ indiquent «&#160;quelque chose de palatalisé précède la voyelle.&#160;»</p>
 
@@ -944,7 +944,7 @@
 
 						<h4 id="learn-u3-yo">⟨ё⟩ est toujours accentué.</h4>
 
-						<p>De toutes les voyelles russes, ⟨ё⟩ est la seule dont l'accent est absolument garanti. Lorsque ⟨ё⟩ apparaît dans un mot, cette syllabe porte toujours l'accent sans faute. Le son est toujours /o/ (après une consonne palatalisée) ou /jo/ (en début de mot, après une voyelle, ou après un signe). Grayson exclut explicitement /ɔ/ comme option de notation pour le /o/ chanté en russe — ⟨ё⟩ produit /o/, pas /ɔ/.</p>
+						<p>De toutes les voyelles russes, ⟨ё⟩ est la seule dont l'accent est absolument garanti. Lorsque ⟨ё⟩ apparait dans un mot, cette syllabe porte toujours l'accent sans faute. Le son est toujours /o/ (après une consonne palatalisée) ou /jo/ (en début de mot, après une voyelle, ou après un signe). Grayson exclut explicitement /ɔ/ comme option de notation pour le /o/ chanté en russe — ⟨ё⟩ produit /o/, pas /ɔ/.</p>
 
 						<p>Parce que les imprimeurs russes omettent couramment le tréma, imprimant ⟨е⟩ là où ⟨ё⟩ devrait figurer, <em>Ilya</em> la restaure automatiquement à partir de son dictionnaire, et signale la restauration avec le sigle ⟨ё⟩. Lorsque vous voyez ce sigle, <em>Ilya</em> a identifié un mot où le ⟨е⟩ imprimé est en réalité un ⟨ё⟩ — et la qualité vocalique est lue comme /o/ au lieu de /ɛ/.</p>
 
@@ -973,8 +973,8 @@
 						<thead><tr><th>API</th><th>Source</th><th>Ce que cela sonne</th></tr></thead>
 						<tbody>
 						<tr><td><code>/ɑ/</code></td><td>⟨а⟩ ou ⟨о⟩ inaccentué en position privilégiée</td><td>La même voyelle ouverte postérieure de la Section 3, mais sans l’engagement articulatoire de l’accent.</td></tr>
-						<tr><td><code>[ʌ]</code></td><td>⟨а⟩ ou ⟨о⟩ inaccentué en position éloignée</td><td>Une voyelle centralisée, détendue; c’est le schwa du russe chanté&#160;: plus postérieur que le <code>[ə]</code> français, sans arrondissement labial. Grayson note ce son <code>[ʌ]</code> plutôt que <code>[ə]</code> précisément pour éviter que les chanteuses et chanteurs formés en diction française n’arrondissent les lèvres. <code>[ʌ]</code> n’apparaît jamais en position accentuée&#160;: il signale toujours une réduction.</td></tr>
-						<tr><td><code>[ɪ]</code></td><td>⟨е⟩ ou ⟨я⟩ inaccentué après une consonne palatalisée</td><td>Une version relaxée et centralisée de /i/. La seule voyelle de l’inventaire de Grayson sans référence cardinale sur le quadrilatère vocalique de Jones. <code>[ɪ]</code> n’apparaît jamais en position accentuée&#160;: il signale toujours une réduction.</td></tr>
+						<tr><td><code>[ʌ]</code></td><td>⟨а⟩ ou ⟨о⟩ inaccentué en position éloignée</td><td>Une voyelle centralisée, détendue; c’est le schwa du russe chanté&#160;: plus postérieur que le <code>[ə]</code> français, sans arrondissement labial. Grayson note ce son <code>[ʌ]</code> plutôt que <code>[ə]</code> précisément pour éviter que les chanteuses et chanteurs formés en diction française n’arrondissent les lèvres. <code>[ʌ]</code> n’apparait jamais en position accentuée&#160;: il signale toujours une réduction.</td></tr>
+						<tr><td><code>[ɪ]</code></td><td>⟨е⟩ ou ⟨я⟩ inaccentué après une consonne palatalisée</td><td>Une version relaxée et centralisée de /i/. La seule voyelle de l’inventaire de Grayson sans référence cardinale sur le quadrilatère vocalique de Jones. <code>[ɪ]</code> n’apparait jamais en position accentuée&#160;: il signale toujours une réduction.</td></tr>
 						<tr><td><code>/i/</code></td><td>⟨е⟩ ou ⟨я⟩ inaccentué en environnement interpalatal</td><td>Le /i/ complet de la Section 3, antériorisé par les consonnes palatalisées environnantes.</td></tr>
 						<tr><td><code>[ɨ]</code></td><td>⟨е⟩ inaccentué après une consonne toujours dure (⟨ж⟩, ⟨ш⟩, ⟨ц⟩)</td><td>Le même i vélaire de la Section 3. Ces consonnes rejettent la palatalisation; la voyelle se vélarise au lieu de se réduire à <code>[ɪ]</code>.</td></tr>
 						</tbody>
@@ -1002,7 +1002,7 @@
 
 						<p>Voici une exception qui prévaut sur tout. Chaque fois que ⟨а⟩ ou ⟨о⟩ inaccentué est la première lettre du mot, la voyelle se lit <code>/ɑ/</code> quelle que soit sa distance par rapport à l’accent. Le mot ⟨огонь⟩ <code>/ɑ ˈɡoɲ/</code> (feu) le démontre : le ⟨о⟩ initial se trouve à deux syllabes de l’accent, une position qui produirait normalement <code>[ʌ]</code>, et pourtant il tient à <code>/ɑ/</code> parce qu’il est en début de mot.</p>
 
-						<p>Le mot ⟨хорошо⟩ (bien) illustre la chaîne complète de l’akanié en un seul mot. Trois ⟨о⟩ identiques, trois prononciations différentes&#160;: <code>/xʌ rɑ ˈʃo/</code>. Le premier ⟨о⟩, éloigné, se réduit à <code>[ʌ]</code>. Le ⟨о⟩ immédiatement pré-accentuel tient à <code>/ɑ/</code>. Le ⟨о⟩ final accentué sonne <code>/o/</code>.</p>
+						<p>Le mot ⟨хорошо⟩ (bien) illustre la chaine complète de l’akanié en un seul mot. Trois ⟨о⟩ identiques, trois prononciations différentes&#160;: <code>/xʌ rɑ ˈʃo/</code>. Le premier ⟨о⟩, éloigné, se réduit à <code>[ʌ]</code>. Le ⟨о⟩ immédiatement pré-accentuel tient à <code>/ɑ/</code>. Le ⟨о⟩ final accentué sonne <code>/o/</code>.</p>
 
 						<h4 id="learn-u4-ikanye">⟨е⟩ et ⟨я⟩ se réduisent vers [ɪ].</h4>
 
@@ -1024,7 +1024,7 @@
 
 						<p>La reconstitution est la décision d’annuler la réduction complète, ou de ramener une voyelle réduite vers sa valeur non réduite. En chant, où les valeurs de note peuvent soutenir une voyelle bien au-delà de sa durée parlée, un son pleinement réduit peut sembler trop informel pour être chanté comme valeur vocalique soutenue dans la livraison d’un texte poétique. La reconstitution vous offre une option raisonnée pour restaurer la formalité et la distinction vocalique sans abandonner le système phonologique de Grayson.</p>
 
-						<p>Le processus inverse la chaîne de réduction entièrement pour la plupart des voyelles, mais seulement partiellement pour ⟨о⟩&#160;:</p>
+						<p>Le processus inverse la chaine de réduction entièrement pour la plupart des voyelles, mais seulement partiellement pour ⟨о⟩&#160;:</p>
 
 						<table>
 						<thead><tr><th>Son réduit</th><th>Se reconstitue en</th><th>Ne se reconstitue pas en</th></tr></thead>
@@ -1046,16 +1046,16 @@
 						<p>La première affirmation est juste. Lorsque ⟨и⟩ suit une consonne dure, le [ɨ] qui en résulte n’est pas une réduction&#160;: c’est l’identité de la voyelle dans cet environnement. Les russophones savent et comprennent que dans ce cas ⟨и⟩ se prononce [ɨ], ou peut-être pouvons-nous comprendre que [ɨ] s’écrit ⟨и⟩ dans ce cas; cela revient au même. Il n’y a pas de voyelle source vers laquelle reconstituer, c’est simplement la voyelle traditionnelle qui s’exécute dans cette circonstance, reconnaissant que [ɨ] doit suivre une consonne non palatalisée, jamais [i]. La consonne dure impose l’expression du i vélaire. Je suis d’accord avec Grayson ici; la reconstitution ne s’applique pas.</p>
 						<p>Je crois que sa seconde affirmation mérite qu’on en réfléchisse. Lorsque ⟨е⟩ inaccentué suit l’une des consonnes toujours dures (⟨ж⟩, ⟨ш⟩, ⟨ц⟩) pour produire [ɨ], la voyelle sous-jacente est /ɛ/. /ɛ/ se réduit pour devenir [ɨ] dans ce cas, et par conséquent la logique de la reconstitution devrait rester disponible. J’affirme que sur des notes tenues ou dans des tempi plus lents, on peut reconstituer vers [ɛ]. D’après mon expérience, les locutrices et locuteurs natifs russes et les coachs préconisent systématiquement ce choix. Le Dʳ Alexei Kochetov, locuteur natif russe et phonéticien à l’Université de Toronto, a offert précisément cette note sur mon exécution de l’Op. 52, nº 2 de Kabalevsky&#160;: «&#160;[toj ʒɨ] should probably be [toj ʒɛ] (with no reduction)&#160;» («&#160;[toj ʒɨ] devrait probablement être [toj ʒɛ] (sans réduction)&#160;»).</p>
 						<p>Un point de vue articulatoire peut-il soutenir la reconstitution dans ce cas? Les postures linguales de [ɛ] et des consonnes toujours dures [ʃ], [ʒ] et [ts] occupent le même voisinage médian; [ɛ] n’est pas assez antériorisé pour imposer un conflit. Ce n’est pas analogue à la tentative de produire /i/ après une consonne dure, où l’antériorisation contredit véritablement l’environnement consonantique.</p>
-						<p>C’est le seul point sur lequel <em>Ilya</em> s’écarte des règles de reconstitution de Grayson. Lorsque le basculeur de reconstitution est actif, ⟨е⟩ inaccentué après une consonne toujours dure se reconstitue en [ɛ]. Néanmoins, si vous n’êtes pas d’accord avec moi et souhaitez observer l’engagement de Grayson envers l’inviolabilité de [ɨ] dans ce cas, vous pouvez cliquer sur la case <strong>Réduction ponctuelle</strong> sous la pile de mots dans le panneau, et votre [ɨ] réapparaîtra dûment.</p>
+						<p>C’est le seul point sur lequel <em>Ilya</em> s’écarte des règles de reconstitution de Grayson. Lorsque le basculeur de reconstitution est actif, ⟨е⟩ inaccentué après une consonne toujours dure se reconstitue en [ɛ]. Néanmoins, si vous n’êtes pas d’accord avec moi et souhaitez observer l’engagement de Grayson envers l’inviolabilité de [ɨ] dans ce cas, vous pouvez cliquer sur la case <strong>Réduction ponctuelle</strong> sous la pile de mots dans le panneau, et votre [ɨ] réapparaitra dument.</p>
 						</blockquote>
 
-						<p>Le moment de reconstituer est une question de contexte et de goût. Une note brève sur un temps faible dans un tempo vif peut accueillir la réduction complète. Une note tenue sur un temps fort dans un tempo lent peut appeler la reconstitution. Les Russes semblent attendre moins de réduction dans la déclamation de textes poétiques, comme un moyen de distinguer l’art du discours quotidien. La meilleure confirmation vient d’une ou d’un coach de langue maternelle russe; <em>Ilya</em> offre les deux options par le biais du basculeur de reconstitution, afin que vous puissiez comparer les deux lectures et faire un choix éclairé.</p>
+						<p>Le moment de reconstituer est une question de contexte et de gout. Une note brève sur un temps faible dans un tempo vif peut accueillir la réduction complète. Une note tenue sur un temps fort dans un tempo lent peut appeler la reconstitution. Les Russes semblent attendre moins de réduction dans la déclamation de textes poétiques, comme un moyen de distinguer l’art du discours quotidien. La meilleure confirmation vient d’une ou d’un coach de langue maternelle russe; <em>Ilya</em> offre les deux options par le biais du basculeur de reconstitution, afin que vous puissiez comparer les deux lectures et faire un choix éclairé.</p>
 
 						<h4 id="learn-u4-try">Essayez dans <em>Ilya</em>.</h4>
 
 						<p>Transcrivez ⟨хорошо⟩. Trois ⟨о⟩ identiques produisent trois sons différents&#160;: <code>[ʌ]</code>, <code>/ɑ/</code>, <code>/o/</code>. Activez ensuite la reconstitution&#160;: le <code>[ʌ]</code> éloigné revient à <code>/ɑ/</code>, mais aucune voyelle inaccentuée ne revient à <code>/o/</code>. La porte à sens unique à l’œuvre.</p>
 
-						<p>Essayez ensuite ⟨жена⟩ (une épouse). Sans reconstitution, le ⟨е⟩ inaccentué après le ⟨ж⟩ toujours dur apparaît comme <code>[ɨ]</code>. Dans le panneau des COMMANDES, sous API, activez la reconstitution globale, et <em>Ilya</em> le restaure en <code>[ɛ]</code> — l’écart par rapport à Grayson décrit ci-dessus. Quels que soient vos paramètres globaux, si vous préférez la règle originale de Grayson, vous pouvez cliquer sur <strong>Réduction ponctuelle</strong> ou <strong>Reconstitution ponctuelle</strong> sous la pile de mots dans LES COMMANDES (ces intitulés répondent contextuellement à vos paramètres globaux), et votre <code>[ɨ]</code> réapparaîtra dûment.</p>
+						<p>Essayez ensuite ⟨жена⟩ (une épouse). Sans reconstitution, le ⟨е⟩ inaccentué après le ⟨ж⟩ toujours dur apparait comme <code>[ɨ]</code>. Dans le panneau des COMMANDES, sous API, activez la reconstitution globale, et <em>Ilya</em> le restaure en <code>[ɛ]</code> — l’écart par rapport à Grayson décrit ci-dessus. Quels que soient vos paramètres globaux, si vous préférez la règle originale de Grayson, vous pouvez cliquer sur <strong>Réduction ponctuelle</strong> ou <strong>Reconstitution ponctuelle</strong> sous la pile de mots dans LES COMMANDES (ces intitulés répondent contextuellement à vos paramètres globaux), et votre <code>[ɨ]</code> réapparaitra dument.</p>
 
 						<p><em>Source Grayson&#160;: ch. 3 §§3, 5, 7–8 (pp. 97–129), ch. 7 §1 (pp. 263–267). Tableau de reconstitution&#160;: p. 128, note p. 129. Différenciation auditive des formes casuelles&#160;: p. 266, n. 306. Cadre accentuel&#160;: Mitton (thèse, §4.5). Note de Kochetov&#160;: communication personnelle, soutenance de récital DMA, Université de Toronto.</em></p>
 
@@ -1150,7 +1150,7 @@
 
 						<h5 id="learn-u5-x">⟨х⟩&#160;: la fricative vélaire</h5>
 
-						<p>Les chanteuses et chanteurs formés en diction allemande savent produire <code>/χ/</code> pour l’<em>achlaut</em> («&#160;uvulaire&#160;»). Le <code>/x/</code> russe s’en approche, bien que Grayson note qu’il est «&#160;articulated on the front of the velum&#160;» («&#160;articulé sur l’avant du voile du palais&#160;») plutôt que plus en arrière. Les consonnes vélaires <code>[k]</code> et <code>[ɡ]</code> se forment toutes deux par contact entre la base de la langue et le palais mou; de même, <code>[x]</code> et sa partenaire voisée <code>[ɣ]</code> se forment au même endroit. Au fur et à mesure que vous alternez entre occlusion et friction au palais mou, variez le voisement et le dévoisement pour maîtriser ces quatre consonnes spécifiquement localisées, et pour affiner la capacité à distinguer votre <code>[x]</code> de votre <code>[χ]</code>.</p>
+						<p>Les chanteuses et chanteurs formés en diction allemande savent produire <code>/χ/</code> pour l’<em>achlaut</em> («&#160;uvulaire&#160;»). Le <code>/x/</code> russe s’en approche, bien que Grayson note qu’il est «&#160;articulated on the front of the velum&#160;» («&#160;articulé sur l’avant du voile du palais&#160;») plutôt que plus en arrière. Les consonnes vélaires <code>[k]</code> et <code>[ɡ]</code> se forment toutes deux par contact entre la base de la langue et le palais mou; de même, <code>[x]</code> et sa partenaire voisée <code>[ɣ]</code> se forment au même endroit. Au fur et à mesure que vous alternez entre occlusion et friction au palais mou, variez le voisement et le dévoisement pour maitriser ces quatre consonnes spécifiquement localisées, et pour affiner la capacité à distinguer votre <code>[x]</code> de votre <code>[χ]</code>.</p>
 
 						<h5 id="learn-u5-r">⟨р⟩&#160;: le roulement</h5>
 
@@ -1158,7 +1158,7 @@
 
 						<h5 id="learn-u5-hushers">Les chuintantes&#160;: ⟨ж⟩, ⟨ш⟩ et ⟨щ⟩</h5>
 
-						<p>⟨ж⟩ et ⟨ш⟩ forment une paire voisée-non voisée. Toutes deux se produisent avec une langue caractéristiquement en forme de louche&#160;: la pointe se recourbe légèrement et l’air passe en dessous, produisant un timbre sombre et large, bien différent du «&#160;ch&#160;» français ou du <em>sh</em> anglais («&#160;ch&#160;»). Les francophones reconnaîtront ⟨ж⟩ de <em>je</em>, <em>jour</em>, <em>rouge</em>.</p>
+						<p>⟨ж⟩ et ⟨ш⟩ forment une paire voisée-non voisée. Toutes deux se produisent avec une langue caractéristiquement en forme de louche&#160;: la pointe se recourbe légèrement et l’air passe en dessous, produisant un timbre sombre et large, bien différent du «&#160;ch&#160;» français ou du <em>sh</em> anglais («&#160;ch&#160;»). Les francophones reconnaitront ⟨ж⟩ de <em>je</em>, <em>jour</em>, <em>rouge</em>.</p>
 
 						<p>⟨щ⟩ se distingue. Là où ⟨ш⟩ est une fricative courte unique, ⟨щ⟩ est une fricative palatalisée de double longueur&#160;: <code>/ʃʲʃʲ/</code>. Grayson préfère la notation <code>/ʃʲʃʲ/</code> à <code>/ʃʲː/</code> parce que les russophones tendent à réarticuler ce son plutôt qu’à simplement le soutenir. La prononciation moscovite <code>/ʃʲʃʲ/</code> est la norme en diction lyrique; une variante pétersbourgeoise plus ancienne <code>/ʃʲtʃʲ/</code> peut se rencontrer dans certaines références, mais n’est pas ce qu’<em>Ilya</em> produit. Les apprenants non natifs peuvent se concentrer sur une différence de hauteur pour distinguer les deux&#160;: ⟨ш⟩ <code>[ʃ]</code> est un son grave et chaud, tandis que ⟨щ⟩ <code>/ʃʲʃʲ/</code> sonne plus aigu et d’une certaine façon plus rapide. La cause en est la forme de la langue. Pour ⟨ш⟩ <code>[ʃ]</code> la langue est plate ou en forme de louche, tandis que pour ⟨щ⟩ <code>/ʃʲʃʲ/</code> la langue prend la forme de la voyelle <code>[i]</code>, forçant l’air sortant à traverser une ouverture plus étroite, élevant la perception de la hauteur. Davantage sur les voyelles palatalisées plus loin.</p>
 
@@ -1195,7 +1195,7 @@
 						</tbody>
 						</table>
 
-						<p>Point important&#160;: ces cinq consonnes fixes servent de frontières au processus de palatalisation. Une chaîne régressive de palatalisation s’arrête lorsqu’elle rencontre ⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩. (Les consonnes toujours-molles ⟨ч⟩ et ⟨щ⟩ n’arrêtent pas la chaîne; elles sont elles-mêmes des agents palatalisants.) Ces interactions sont traitées à la Section 6.</p>
+						<p>Point important&#160;: ces cinq consonnes fixes servent de frontières au processus de palatalisation. Une chaine régressive de palatalisation s’arrête lorsqu’elle rencontre ⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩. (Les consonnes toujours-molles ⟨ч⟩ et ⟨щ⟩ n’arrêtent pas la chaine; elles sont elles-mêmes des agents palatalisants.) Ces interactions sont traitées à la Section 6.</p>
 
 						<p>Les consonnes toujours-dures affectent également les voyelles qui les suivent. Comme nous l’avons vu, le ⟨е⟩ inaccentué après ⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩ se réduit à <code>/ɨ/</code> parce que l’environnement consonantique dur bloque l’antériorisation qui autrement permettrait <code>[ɪ]</code>. Ceci a été noté à la Section 4 (Réduction vocalique); ici nous en nommons la cause.</p>
 
@@ -1216,20 +1216,20 @@
 						</tbody>
 						</table>
 
-						<p>Lorsque ⟨ь⟩ se trouve entre une consonne précédente et une voyelle iotée suivante (⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩), il palatalise dûment la consonne précédente mais force également l’insertion d’un glide <code>/j/</code> audible entre le signe mou et la voyelle qui suit. Cette dynamique implique aussi une aspiration notable, particulièrement pour les occlusives ou sibilantes qui précèdent le signe mou. Le mot дьявол («&#160;diable&#160;»), par exemple, se prononce <code>/ˈdʲjɑ vʌɫ/</code>&#160;: le ⟨ь⟩ palatalise le ⟨д⟩ et introduit le glide <code>/j/</code> avant ⟨я⟩.</p>
+						<p>Lorsque ⟨ь⟩ se trouve entre une consonne précédente et une voyelle iotée suivante (⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩), il palatalise dument la consonne précédente mais force également l’insertion d’un glide <code>/j/</code> audible entre le signe mou et la voyelle qui suit. Cette dynamique implique aussi une aspiration notable, particulièrement pour les occlusives ou sibilantes qui précèdent le signe mou. Le mot дьявол («&#160;diable&#160;»), par exemple, se prononce <code>/ˈdʲjɑ vʌɫ/</code>&#160;: le ⟨ь⟩ palatalise le ⟨д⟩ et introduit le glide <code>/j/</code> avant ⟨я⟩.</p>
 
 						<p>Le mécanisme de la palatalisation elle-même fait l’objet de la Section 6. Ici, nous nommons simplement le rôle du signe mou&#160;: d’habitude il indique que la consonne précédente est molle.</p>
 
 						<h5 id="learn-u5-hard">⟨ъ⟩ (твёрдый знак)&#160;: le signe dur</h5>
 
-						<p>Le signe dur est bien moins fréquent que le signe mou, mais quand il apparaît, il porte un sens.</p>
+						<p>Le signe dur est bien moins fréquent que le signe mou, mais quand il apparait, il porte un sens.</p>
 
-						<p>⟨ъ⟩ (твёрдый знак <code>/ˈtvʲordɨj znɑk/</code>) dominait autrefois les pages cyrilliques comme lettre indicatrice terminale pour chaque mot se terminant par une consonne dure. Cette pratique a été abolie avec la réforme orthographique de 1918. Aujourd’hui, le signe dur apparaît parfois entre un préfixe et une racine qui commence par une voyelle iotée. Il crée une frontière&#160;: la consonne avant ⟨ъ⟩ reste dure, et la voyelle iotée après ⟨ъ⟩ insère un glide <code>/j/</code> initial entre elle et le signe dur. Sans le signe dur, la voyelle iotée palataliserait la consonne précédente au lieu de produire un glide. C’est une nuance clé qui doit être saisie et maîtrisée.</p>
+						<p>⟨ъ⟩ (твёрдый знак <code>/ˈtvʲordɨj znɑk/</code>) dominait autrefois les pages cyrilliques comme lettre indicatrice terminale pour chaque mot se terminant par une consonne dure. Cette pratique a été abolie avec la réforme orthographique de 1918. Aujourd’hui, le signe dur apparait parfois entre un préfixe et une racine qui commence par une voyelle iotée. Il crée une frontière&#160;: la consonne avant ⟨ъ⟩ reste dure, et la voyelle iotée après ⟨ъ⟩ insère un glide <code>/j/</code> initial entre elle et le signe dur. Sans le signe dur, la voyelle iotée palataliserait la consonne précédente au lieu de produire un glide. C’est une nuance clé qui doit être saisie et maitrisée.</p>
 
 						<table>
 						<thead><tr><th>Avec ⟨ъ⟩</th><th>API</th><th>Sens</th><th>Sans ⟨ъ⟩</th><th>API</th><th>Sens</th></tr></thead>
 						<tbody>
-						<tr><td>объедать</td><td><code>/ɑb jɪ ˈdɑtʲ/</code></td><td>manger autour</td><td>обедать</td><td><code>/ɑ ˈbʲɛ dɑtʲ/</code></td><td>dîner</td></tr>
+						<tr><td>объедать</td><td><code>/ɑb jɪ ˈdɑtʲ/</code></td><td>manger autour</td><td>обедать</td><td><code>/ɑ ˈbʲɛ dɑtʲ/</code></td><td>diner</td></tr>
 						<tr><td>съесть</td><td><code>/sʲjesʲtʲ/</code></td><td>manger (compl.)</td><td>сесть</td><td><code>/sʲesʲtʲ/</code></td><td>s’asseoir</td></tr>
 						</tbody>
 						</table>
@@ -1261,7 +1261,7 @@
 
 						<p>Transcrivez un mot contenant ⟨л⟩ dans différentes positions. Dans мал («&#160;petit&#160;», forme courte masculine), <em>Ilya</em> produit <code>/ɫ/</code> pour la consonne finale&#160;: sombre, vélarisé. Dans мальчик («&#160;garçon&#160;»), le signe mou palatalise la même lettre en <code>/lʲ/</code>&#160;: clair, dental. Même lettre, contexte différent, son différent.</p>
 
-						<p>Transcrivez maintenant друг («&#160;ami&#160;»). Remarquez que le ⟨г⟩ final apparaît comme <code>/k/</code> dans la ligne API&#160;: dévoisé, exactement comme il le serait en allemand. La lettre cyrillique qui signale habituellement une consonne voisée n’est pas le son que vous chantez. Les consonnes finales se dévoisent en russe chanté.</p>
+						<p>Transcrivez maintenant друг («&#160;ami&#160;»). Remarquez que le ⟨г⟩ final apparait comme <code>/k/</code> dans la ligne API&#160;: dévoisé, exactement comme il le serait en allemand. La lettre cyrillique qui signale habituellement une consonne voisée n’est pas le son que vous chantez. Les consonnes finales se dévoisent en russe chanté.</p>
 
 						<p><em>Source Grayson&#160;: ch. 4 (toutes les sections), ch. 5 §1</em></p>
 
@@ -1317,9 +1317,9 @@
 						<p>Le modèle pratique de Grayson pour ce contrôle est « arch, pronounce,
 						peel » « arquer, prononcer, décoller » (Grayson 2012, p. 205). Nous
 						pourrions reformuler cela en Préparer, Prononcer, Décoller, où
-						« Préparer » désigne l’anticipation de la voûte linguale qui prévient la
+						« Préparer » désigne l’anticipation de la voute linguale qui prévient la
 						séquence [C]+[j] contre laquelle Grayson nous met en garde. Le dos de la
-						langue s’arque vers la voûte du palais dur; la consonne est prononcée
+						langue s’arque vers la voute du palais dur; la consonne est prononcée
 						tandis que la langue maintient cette position arquée; le dorsum se
 						décolle rapidement à mesure que la voyelle suivante se déploie. On gagne
 						à anticiper la posture [i] nécessaire pendant l’exécution de la consonne
@@ -1925,7 +1925,7 @@
 						<p>⟨гк⟩ → <code>/xk/</code>&#160;: мягко <code>/ˈmʲɑxkʌ/</code>, легко <code>/lʲɪxˈko/</code><br/>
 						⟨гч⟩ → <code>/xtʃʲ/</code>&#160;: легче <code>/ˈlʲɛxtʃʲɪ/</code>, мягче <code>/ˈmʲɑxtʃʲɪ/</code></p>
 
-						<p>Grayson nomme ces cas la règle de мягко [ˈmʲɑxkʌ] (<em>doucement</em>) et la règle de легче [ˈlʲɛxtʃʲɪ] (<em>plus légèrement</em>) (Grayson 2012, pp. 240–241). Ce sont des cas particuliers, propres à ces radicaux et à leurs dérivés, et qui ne s’appliquent qu’à l’intérieur du mot, jamais au-delà d’une frontière de mot.</p>
+						<p>Grayson nomme ces cas la règle de мягко [ˈmʲɑxkʌ] (<em>doucement</em>) et la règle de легче [ˈlʲɛxtʃʲɪ] (<em>plus léger; plus facile</em>) (Grayson 2012, pp. 240–241). Ce sont des cas particuliers, propres à ces radicaux et à leurs dérivés, et qui ne s’appliquent qu’à l’intérieur du mot, jamais au-delà d’une frontière de mot.</p>
 
 						<p>La section 5 a présenté l’assourdissement final (comme en allemand)&#160;: une obstruante voisée perd son voisement à la fin d’un mot. Lorsque le mot suivant s’enchaine sans rupture, elle peut le conserver; la section 7.4 précise dans quels cas.</p>
 
@@ -1962,10 +1962,10 @@
 						<table>
 						<thead><tr><th>Type</th><th>Cyrillique</th><th>API</th><th>Glose</th></tr></thead>
 						<tbody>
-						<tr><td>Proclitique</td><td>в саду</td><td><code>/fsʌˈdu/</code></td><td>dans le jardin</td></tr>
+						<tr><td>Proclitique</td><td>в саду</td><td><code>/fsɑˈdu/</code></td><td>dans le jardin</td></tr>
 						<tr><td>Proclitique</td><td>к Дмитрию</td><td><code>/ɡ ˈdʲmʲitʲrʲiju/</code></td><td>vers Dmitri</td></tr>
 						<tr><td>Enclitique</td><td>кот бы</td><td><code>/ˈkod bɨ/</code></td><td>un matou pourrait</td></tr>
-						<tr><td>Enclitique</td><td>если б мог</td><td><code>/ˈjeslʲi b mok/</code></td><td>si l’on pouvait</td></tr>
+						<tr><td>Enclitique</td><td>если б мог</td><td><code>/ˈjesʲlʲi b mok/</code></td><td>si l’on pouvait</td></tr>
 						</tbody>
 						</table>
 
@@ -1997,7 +1997,7 @@
 						<tr><td>⟨здн⟩</td><td><code>/zn/</code> ou <code>/zʲɲ/</code></td><td><code>/d/</code></td><td>поздно <code>/ˈpo znʌ/</code></td></tr>
 						<tr><td>⟨стл⟩</td><td><code>/sʲlʲ/</code></td><td><code>/t/</code></td><td>счастливо <code>/ʃʲʃʲɑ ˈsʲlʲi vʌ/</code></td></tr>
 						<tr><td>⟨стц⟩, ⟨здц⟩</td><td><code>/sts/</code></td><td><code>/t/</code> ou <code>/d/</code></td><td>истца <code>/is ˈtsɑ/</code></td></tr>
-						<tr><td>ндц [нтц]</td><td><code>/nts/</code></td><td><code>/d/</code></td><td>голландцы <code>/ɡɑ ˈɫɑn tsɨ/</code></td></tr>
+						<tr><td>⟨ндц⟩, ⟨нтц⟩</td><td><code>/nts/</code></td><td><code>/d/</code> ou <code>/t/</code></td><td>голландцы <code>/ɡɑ ˈɫɑn tsɨ/</code></td></tr>
 						<tr><td>⟨рдц⟩</td><td><code>/rts/</code></td><td><code>/d/</code></td><td>сердце <code>/ˈsʲɛr tsɨ/</code></td></tr>
 						<tr><td>⟨стск⟩</td><td><code>/sʲːkʲ/</code></td><td><code>/t/</code></td><td>марксистский <code>/mʌrk ˈsʲi sʲːkʲij/</code></td></tr>
 						<tr><td>⟨ндск⟩, ⟨нтск⟩</td><td><code>/ɲsʲkʲ/</code></td><td><code>/d/</code> ou <code>/t/</code></td><td>голландский <code>/ɡɑ ˈɫɑɲ sʲkʲij/</code></td></tr>
@@ -2029,7 +2029,7 @@
 						<tr><td>⟨сч⟩, ⟨зч⟩, ⟨жч⟩, ⟨стч⟩, ⟨здч⟩, ⟨ссч⟩</td><td><code>/ʃʲʃʲ/</code></td><td>мужчина <code>/mu ˈʃʲʃʲi nɑ/</code> (homme)</td></tr>
 						<tr><td>⟨тш⟩, ⟨дш⟩, ⟨чш⟩</td><td><code>/tʃː/</code></td><td>младший <code>/ˈmɫɑ tʃːɨj/</code> (cadet)</td></tr>
 						<tr><td>⟨дж⟩, ⟨тж⟩</td><td><code>/dʒː/</code></td><td>поджёг <code>/pɑ ˈdʒːok/</code> (il a mis le feu)</td></tr>
-						<tr><td>⟨тч⟩, ⟨дч⟩</td><td><code>/tʲːʃʲː/</code></td><td>вотчина <code>/ˈvo tʲːʃʲːi nʌ/</code> (domaine)</td></tr>
+						<tr><td>⟨тч⟩, ⟨дч⟩</td><td><code>/tʲːʃʲ/</code></td><td>вотчина <code>/ˈvo tʲːʃʲi nʌ/</code> (domaine)</td></tr>
 						</tbody>
 						</table>
 
@@ -2053,7 +2053,7 @@
 
 						<h4 id="learn-u7-geminates">Deux fois plutôt qu’une&#160;: les géminées</h4>
 
-						<p>Une géminée (du latin <em>geminus</em>, «&#160;jumeau&#160;») est un seul son consonantique chanté assez longtemps pour compter double. La gémination, ou redoublement consonantique, peut naître là où deux mots se rencontrent, ou d’une lettre doublée dans la graphie, bien que toute lettre doublée ne se chante pas double. Signal d’attention pour les chanteuses et chanteurs formés à la diction italienne&#160;: recalibrez vos repères pour le russe. Là où une géminée se chante vraiment, elle doit rester discrète par rapport à son équivalent italien. Les géminées russes ne sont qu’à peine plus longues que les consonnes simples. Grayson donne ce conseil&#160;: «&#160;think of speaking the single consonant twice without any break in between&#160;», c’est-à-dire prononcer la consonne simple deux fois, sans aucune coupure entre les deux. La seconde occurrence ne reçoit aucune pulsation (Grayson 2012, pp. 225–226).</p>
+						<p>Une géminée (du latin <em>geminus</em>, «&#160;jumeau&#160;») est un seul son consonantique chanté assez longtemps pour compter double. La gémination, ou redoublement consonantique, peut naitre là où deux mots se rencontrent, ou d’une lettre doublée dans la graphie, bien que toute lettre doublée ne se chante pas double. Signal d’attention pour les chanteuses et chanteurs formés à la diction italienne&#160;: recalibrez vos repères pour le russe. Là où une géminée se chante vraiment, elle doit rester discrète par rapport à son équivalent italien. Les géminées russes ne sont qu’à peine plus longues que les consonnes simples. Grayson donne ce conseil&#160;: «&#160;think of speaking the single consonant twice without any break in between&#160;», c’est-à-dire prononcer la consonne simple deux fois, sans aucune coupure entre les deux. La seconde occurrence ne reçoit aucune pulsation (Grayson 2012, pp. 225–226).</p>
 
 						<p>À l’intérieur d’un mot, la plupart des lettres doublées se chantent comme une seule consonne&#160;: русский s’écrit avec deux ⟨с⟩ mais se chante avec un seul <code>/s/</code>, <code>/ˈru sʲkʲij/</code> (Grayson 2012, p. 233). À une frontière de mots, une consonne doublée se chante généralement double.</p>
 
@@ -4008,7 +4008,7 @@
 						<p>⟨гк⟩ → <code>/xk/</code>: мягко <code>/ˈmʲɑxkʌ/</code>, легко <code>/lʲɪxˈko/</code><br/>
 						⟨гч⟩ → <code>/xtʃʲ/</code>: легче <code>/ˈlʲɛxtʃʲɪ/</code>, мягче <code>/ˈmʲɑxtʃʲɪ/</code></p>
 
-						<p>Grayson names these the мягко [ˈmʲɑxkʌ] (<em>softly</em>) rule and the легче [ˈlʲɛxtʃʲɪ] (<em>more gently</em>) rule (Grayson 2012, pp. 240–241). They are rules-of-one, specific to these root words and their derivatives, and they apply only within the word, not across word boundaries.</p>
+						<p>Grayson names these the мягко [ˈmʲɑxkʌ] (<em>softly</em>) rule and the легче [ˈlʲɛxtʃʲɪ] (<em>lighter; easier</em>) rule (Grayson 2012, pp. 240–241). They are rules-of-one, specific to these root words and their derivatives, and they apply only within the word, not across word boundaries.</p>
 
 						<p>Section 5 introduced final devoicing (as in German): a voiced obstruent loses its voicing at the end of a word. When the next word follows without a break, it can keep its voicing; Section 7.4 gives the cases.</p>
 
@@ -4045,10 +4045,10 @@
 						<table>
 						<thead><tr><th>Type</th><th>Cyrillic</th><th>IPA</th><th>Gloss</th></tr></thead>
 						<tbody>
-						<tr><td>Proclitic</td><td>в саду</td><td><code>/fsʌˈdu/</code></td><td>in the garden</td></tr>
+						<tr><td>Proclitic</td><td>в саду</td><td><code>/fsɑˈdu/</code></td><td>in the garden</td></tr>
 						<tr><td>Proclitic</td><td>к Дмитрию</td><td><code>/ɡ ˈdʲmʲitʲrʲiju/</code></td><td>to Dmitri</td></tr>
 						<tr><td>Enclitic</td><td>кот бы</td><td><code>/ˈkod bɨ/</code></td><td>a tomcat could</td></tr>
-						<tr><td>Enclitic</td><td>если б мог</td><td><code>/ˈjeslʲi b mok/</code></td><td>if one could</td></tr>
+						<tr><td>Enclitic</td><td>если б мог</td><td><code>/ˈjesʲlʲi b mok/</code></td><td>if one could</td></tr>
 						</tbody>
 						</table>
 
@@ -4080,7 +4080,7 @@
 						<tr><td>⟨здн⟩</td><td><code>/zn/</code> or <code>/zʲɲ/</code></td><td><code>/d/</code></td><td>поздно <code>/ˈpo znʌ/</code></td></tr>
 						<tr><td>⟨стл⟩</td><td><code>/sʲlʲ/</code></td><td><code>/t/</code></td><td>счастливо <code>/ʃʲʃʲɑ ˈsʲlʲi vʌ/</code></td></tr>
 						<tr><td>⟨стц⟩, ⟨здц⟩</td><td><code>/sts/</code></td><td><code>/t/</code> or <code>/d/</code></td><td>истца <code>/is ˈtsɑ/</code></td></tr>
-						<tr><td>ндц [нтц]</td><td><code>/nts/</code></td><td><code>/d/</code></td><td>голландцы <code>/ɡɑ ˈɫɑn tsɨ/</code></td></tr>
+						<tr><td>⟨ндц⟩, ⟨нтц⟩</td><td><code>/nts/</code></td><td><code>/d/</code> or <code>/t/</code></td><td>голландцы <code>/ɡɑ ˈɫɑn tsɨ/</code></td></tr>
 						<tr><td>⟨рдц⟩</td><td><code>/rts/</code></td><td><code>/d/</code></td><td>сердце <code>/ˈsʲɛr tsɨ/</code></td></tr>
 						<tr><td>⟨стск⟩</td><td><code>/sʲːkʲ/</code></td><td><code>/t/</code></td><td>марксистский <code>/mʌrk ˈsʲi sʲːkʲij/</code></td></tr>
 						<tr><td>⟨ндск⟩, ⟨нтск⟩</td><td><code>/ɲsʲkʲ/</code></td><td><code>/d/</code> or <code>/t/</code></td><td>голландский <code>/ɡɑ ˈɫɑɲ sʲkʲij/</code></td></tr>
@@ -4112,7 +4112,7 @@
 						<tr><td>⟨сч⟩, ⟨зч⟩, ⟨жч⟩, ⟨стч⟩, ⟨здч⟩, ⟨ссч⟩</td><td><code>/ʃʲʃʲ/</code></td><td>мужчина <code>/mu ˈʃʲʃʲi nɑ/</code> (man)</td></tr>
 						<tr><td>⟨тш⟩, ⟨дш⟩, ⟨чш⟩</td><td><code>/tʃː/</code></td><td>младший <code>/ˈmɫɑ tʃːɨj/</code> (younger)</td></tr>
 						<tr><td>⟨дж⟩, ⟨тж⟩</td><td><code>/dʒː/</code></td><td>поджёг <code>/pɑ ˈdʒːok/</code> (he set fire to)</td></tr>
-						<tr><td>⟨тч⟩, ⟨дч⟩</td><td><code>/tʲːʃʲː/</code></td><td>вотчина <code>/ˈvo tʲːʃʲːi nʌ/</code> (estate)</td></tr>
+						<tr><td>⟨тч⟩, ⟨дч⟩</td><td><code>/tʲːʃʲ/</code></td><td>вотчина <code>/ˈvo tʲːʃʲi nʌ/</code> (estate)</td></tr>
 						</tbody>
 						</table>
 
