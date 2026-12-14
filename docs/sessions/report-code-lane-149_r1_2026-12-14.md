@@ -63,7 +63,7 @@ All on Node 24.22.1, this tree:
 - Byte baselines: the IPA corpus approval and the INSIGHTS blocks pass unchanged (the transform aborts if `s`, `p`, or `l` moves on any form).
 - Playwright: new `e2e/french-gloss-sigil.test.ts`, 2 passed (French T, card line, hand-off to the torso and back; English torso and "Manual entry"). `gloss-reuse` relies on мрежа having no French; it still has none. The full chromium suite was not run in this lane; the desk should run it at merge (French page fit moves: wider gloss rows, a longer legend).
 
-Payload (JSON, gzip -9): core 5.63 to 5.82 MB, gloss tier 5.08 to 5.12 MB, about +0.23 MB. Hash 86d83340 becomes 4c7bb7d8; 15 test and script files re-pinned (history in `docs/` left alone).
+Payload (JSON, gzip -9): core 5.63 to 5.82 MB, gloss tier 5.08 to 5.12 MB, about +0.23 MB. Hash 86d83340 became 4c7bb7d8 at r1 and b790ef84 after section 8; 15 test and script files re-pinned (history in `docs/` left alone).
 
 ## 6. Open for Dann (via the coordinator, one at a time)
 
@@ -74,3 +74,17 @@ Payload (JSON, gzip -9): core 5.63 to 5.82 MB, gloss tier 5.08 to 5.12 MB, about
 ## 7. How to regenerate
 
 `node scripts/french-gloss-fill-transform.mjs` from the repository root (add `--dry` to see the accounting only). It reads the manifest's current files and the candidates folder, and writes under the new hash; the build report goes to `scripts/french-gloss-fill-report.json` (gitignored). Then re-pin the hash in the files that name it.
+
+## 8. Addendum, 2026-12-14 afternoon: French captured from names
+
+Lane B (cloud-lane-150) found ванна printing « vannes ». Cause: French Wiktionnaire rows are keyed by spelling, so a common word can carry the French of a name spelled the same way. ванна's only French row is « génitif singulier de Ванн » (the town of Vannes), and ванн's is « Vannes (ville française) »; A1 followed that pointer. The same capture was already in the base data, before this lane, on thousands of forms: тонкий « tonkiï », осенний « osenniï », кучер « koutcher », вена's card « Vienne, capitale de l’Autriche ».
+
+**Fix (new transform step A0n, before A2):** on an entry that is not a name (part of speech not "name"; English first sense starts in lower case and names no surname, given name, or place), the leading French senses about a name are dropped: a sense that starts with a capital letter (acronyms and grammatical labels excepted), or a pointer to a capitalised word that is not the form's own lemma. A short French gloss taken from a dropped sense is blanked, so later steps refill it from a real sense, a target, or a lemma. Machine values are never touched. A1 also ignores a French pointer to a capitalised non-lemma word on such entries.
+
+**Counts:** 4,275 forms stripped; 2,004 gloss-tier lines emptied and removed; 3,682 short glosses blanked. Two new machine batches (a3-7, a3-8: 162 headwords, same prompt 1d58149589f4) translate the repertoire words this left blank. Totals now: 1,026 short and 1,372 full machine glosses (275 new gloss lines).
+
+**Repertoire gate:** page gaps 3 words (б, откликнуться, and none else listed; the six surname exceptions from section 5 are now translated), card gaps 0. Idempotent (dry rerun keeps b790ef84). Full `pnpm test` green: dictionary 259, blurb 180, score-parser 1004 + 5 skipped, phonology 471, web 7579 + 5 skipped, integration 182. Payload gzip -9: core 5.80 MB, gloss 5.08 MB.
+
+**Known cost:** the capital-letter test also drops a few correct loanword glosses that French Wiktionnaire capitalised (« Océan » on океан, « Naïade »). In the repertoire these are now machine glosses; elsewhere they fall back to the lemma or to English until lane B fills them. A wrong name under a word costs a singer more than a blank. ванна itself is outside the poem library, so it prints blank until lane B translates it.
+
+**Hash:** 4c7bb7d8 becomes b790ef84; the same 15 files re-pinned.

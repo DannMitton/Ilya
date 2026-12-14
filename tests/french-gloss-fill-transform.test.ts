@@ -103,3 +103,34 @@ describe('the frozen copies equal gloss.ts', () => {
 		for (const [w, g] of CURATED_GLOSSES) expect(c.get(w), w).toEqual({ en: g.en, fr: g.fr });
 	});
 });
+
+describe('A0n, French senses captured from a name spelled the same way', () => {
+	it('drops a surname gloss on a common adjective and blanks the short gloss taken from it (тонкий)', () => {
+		const core = { e: 'thin', f: 'tonkiï', p: 'adj', l: 'тонкий' };
+		const r = T.stripNameSenses(core, { E: 'thin; slim', F: 'Tonkiï (nom de famille russe)' });
+		expect(r).toEqual({ F: '', dropped: ['Tonkiï (nom de famille russe)'] });
+		expect(T.shortFromDropped(core.f, r.dropped)).toBe(true);
+	});
+	it('drops a pointer to a capitalised word that is not the lemma (ванна → Ванн, the town of Vannes)', () => {
+		const core = { e: 'bath, bathtub', f: 'génitif singulier…', p: 'noun', l: 'ванна' };
+		const r = T.stripNameSenses(core, { E: 'bath, bathtub', F: 'génitif singulier de Ванн' });
+		expect(r?.dropped).toEqual(['génitif singulier de Ванн']);
+		expect(T.shortFromDropped(core.f, r.dropped)).toBe(true);
+		expect(T.pointerTargets('ванна', core, { F: 'génitif singulier de Ванн' })).not.toContain('ванн');
+	});
+	it('keeps a pointer to the capitalised lemma itself (жеребёнку → Жеребёнок)', () => {
+		expect(T.stripNameSenses({ e: 'foal, colt', f: 'datif singulier de…', p: 'noun', l: 'жеребёнок' }, { F: 'datif singulier de Жеребёнок' })).toBeNull();
+	});
+	it('keeps the French of a name, an acronym, lower-case French, and machine French', () => {
+		expect(T.stripNameSenses({ e: 'a female given…', p: 'name', l: 'Алина' }, { E: 'a female given name, Alina', F: 'Aline' })).toBeNull();
+		expect(T.stripNameSenses({ e: 'tramp', p: 'noun', l: 'бомж' }, { E: 'tramp, bum', F: 'SDF, personne sans-abri' })).toBeNull();
+		expect(T.stripNameSenses({ e: 'vein', p: 'noun', l: 'вена' }, { E: 'vein', F: 'veine' })).toBeNull();
+		expect(T.stripNameSenses({ e: 'thin', p: 'adj', l: 'тонкий' }, { E: 'thin', F: 'Mince', T: 1 })).toBeNull();
+	});
+	it('keeps later senses once the name senses are dropped', () => {
+		expect(T.stripNameSenses({ e: 'vein', p: 'noun', l: 'вена' }, { E: 'vein', F: 'Vienne, capitale de l’Autriche; veine' })).toEqual({ F: 'veine', dropped: ['Vienne, capitale de l’Autriche'] });
+	});
+	it('a short gloss not taken from a dropped sense stays', () => {
+		expect(T.shortFromDropped('veine', ['Vienne, capitale de l’Autriche'])).toBe(false);
+	});
+});

@@ -14,6 +14,18 @@
  * a gitignored build report (scripts/french-gloss-fill-report.json).
  *
  * STEPS, in order (every run applies all of them; each is idempotent):
+ *   A0n Proper-noun captures. Wiktionnaire's French rows are keyed by spelling,
+ *       so a common word can carry the French of a name spelled the same way
+ *       (ванна "génitif singulier de Ванн", the town of Vannes; тонкий "Tonkiï
+ *       (nom de famille russe)"; вена "Vienne"). Where the entry is not a name
+ *       (part of speech is not "name" and its English first sense starts in
+ *       lower case and names no surname, given name, or place), the leading
+ *       French senses that are about a name are dropped: a sense that starts with
+ *       a capital letter (not an acronym, not a grammatical label), or a pointer
+ *       to a capitalised word that is not the form's own lemma. A short f taken from a dropped sense (a
+ *       case-blind prefix of it, three letters or more) is blanked, so the later
+ *       steps refill it from a real sense, a target, or a lemma. Machine values
+ *       (t, T) are never touched.
  *   A2  A form with a full French gloss F and no short f gets an f derived from
  *       the first lexical sense of F (no ellipsis; cut at a sense, comma, or word
  *       boundary within 20 characters; no dangling particle).
@@ -182,7 +194,13 @@ export function ownMeaning(full) {
 export function pointerTargets(word, core, gloss) {
   const out = [];
   const shortTarget = (x) => (x && isGrammatical(extractCleanGloss(x)) ? extractLemmaFromGloss(x) : null);
-  for (const t of [isPointer(gloss?.E) ? extractLemmaFromGloss(firstSense(gloss.E)) : null, isPointer(gloss?.F) ? extractLemmaFromGloss(firstSense(gloss.F)) : null, shortTarget(core.e), shortTarget(core.f), (core.l ?? '').toLowerCase()]) {
+  const l = (core.l ?? '').toLowerCase();
+  // A French pointer to a capitalised word that is not this form's lemma points at
+  // a name spelled like it (ванна "génitif singulier de Ванн", the town of Vannes).
+  const fPointer = isPointer(gloss?.F) ? firstSense(gloss.F) : '';
+  const fTarget = fPointer ? extractLemmaFromGloss(fPointer) : null;
+  const fToName = fTarget && fTarget !== l && !isNameEntry(core, gloss) && /(?:\bde|\bdu|d[’'])\s*[А-ЯЁ]/u.test(fPointer);
+  for (const t of [isPointer(gloss?.E) ? extractLemmaFromGloss(firstSense(gloss.E)) : null, fToName ? null : fTarget, shortTarget(core.e), shortTarget(core.f), l]) {
     if (t && t !== word && !out.includes(t)) out.push(t);
   }
   return out;
@@ -325,6 +343,62 @@ export function orderCore(core) {
   return out;
 }
 
+// ── A0n: proper-noun captures ───────────────────────────────────────
+
+const NAME_EN = /\b(?:surname|given name|patronymic|placename|place name|city|town|river|country|capital|village|region|island|lake)\b/i;
+
+/** Is this entry a name in its own right (so a capitalised French gloss is right)? */
+export function isNameEntry(core, gloss) {
+  if (core.p === 'name') return true;
+  const e = firstSense(gloss?.E || core.e || '');
+  if (!e) return false; // no English yet (A1 fills it later): the part of speech decides
+  if (!/^\p{Ll}/u.test(e)) return true;
+  return NAME_EN.test(e);
+}
+
+/**
+ * Is this French sense about a proper noun, not the common word? A sense that
+ * starts with a capital letter, unless it is an acronym or a grammatical label.
+ * A pointer to a capitalised Russian word is one only when that word is not the
+ * form's own lemma: Wiktionnaire capitalises many ordinary targets ("datif
+ * singulier de Жеребёнок" on жеребёнку), but ванна "génitif singulier de Ванн"
+ * points at the town of Vannes.
+ */
+export function isNameSense(sense, lemma = '') {
+  const s = (sense ?? '').trim();
+  if (!s) return false;
+  if (/[а-яёА-ЯЁ]/.test(s)) {
+    if (!isGrammatical(extractCleanGloss(s)) || !/(?:\bde|\bdu|d[’'])\s*[А-ЯЁ]/u.test(s)) return false;
+    const t = extractLemmaFromGloss(s);
+    return !!t && t !== (lemma ?? '').toLowerCase();
+  }
+  if (isGrammatical(extractCleanGloss(s)) || /^note d[’']usage/i.test(s)) return false;
+  if (!/^\p{Lu}/u.test(s)) return false;
+  const head = s.split(/[\s,(]/)[0];
+  if (/^\p{Lu}{2,}$/u.test(head)) return false; // an acronym: SDF, LSD
+  return true;
+}
+
+/**
+ * Drop the leading name senses of a French full gloss on a common word.
+ * Returns null when nothing changes, else { F, dropped } (F '' when no sense is left).
+ */
+export function stripNameSenses(core, gloss) {
+  if (!gloss?.F || gloss.T || isNameEntry(core, gloss)) return null;
+  const senses = gloss.F.split(';').map((x) => x.trim());
+  let i = 0;
+  while (i < senses.length && isNameSense(senses[i], core.l)) i++;
+  if (!i) return null;
+  return { F: senses.slice(i).filter(Boolean).join('; '), dropped: senses.slice(0, i) };
+}
+
+/** Was this short f taken from one of the dropped senses? */
+export function shortFromDropped(f, dropped) {
+  const bare = (f ?? '').replace(/\s*(?:\.{2,}|…)\s*$/, '').trim().toLowerCase();
+  if (bare.length < 3) return false;
+  return dropped.some((d) => d.toLowerCase().startsWith(bare) || shortFrom(d).toLowerCase() === bare);
+}
+
 // ── IO helpers ──────────────────────────────────────────────────────
 
 function readNDJSON(file, onEntry) {
@@ -379,7 +453,32 @@ function main() {
   const candidates = readCandidates(path.join(root, 'scripts', 'french-gloss-fill', 'candidates'));
 
   const report = { generated: new Date().toISOString(), previousHash: oldManifest.hash, a2: [], machine: [], a1: [], a1Listed: [] };
-  const count = { a2Written: 0, a2NoLexicalSense: 0, machineShort: 0, machineAlreadyApplied: 0, machineFull: 0, machineFullCreated: 0, a1Forms: 0, a1En: 0, a1Fr: 0, a1Listed: 0, a1ByRule: {}, a1ByPass: {}, a1ByLabel: {} };
+  const count = { nameFormsStripped: 0, nameGlossLinesRemoved: 0, nameShortBlanked: 0, a2Written: 0, a2NoLexicalSense: 0, machineShort: 0, machineAlreadyApplied: 0, machineFull: 0, machineFullCreated: 0, a1Forms: 0, a1En: 0, a1Fr: 0, a1Listed: 0, a1ByRule: {}, a1ByPass: {}, a1ByLabel: {} };
+
+  // 1b. A0n: French senses captured from a name spelled the same way.
+  report.names = [];
+  for (const w of order) {
+    const g = glosses.get(w);
+    const c = cores.get(w);
+    const r = stripNameSenses(c, g);
+    if (!r) continue;
+    count.nameFormsStripped++;
+    const ng = { ...g };
+    if (r.F) ng.F = r.F;
+    else delete ng.F;
+    if (Object.keys(ng).length) glosses.set(w, ng);
+    else {
+      glosses.delete(w);
+      count.nameGlossLinesRemoved++;
+    }
+    let blanked = '';
+    if (c.f && !c.t && shortFromDropped(c.f, r.dropped)) {
+      blanked = c.f;
+      cores.set(w, { ...c, f: '' });
+      count.nameShortBlanked++;
+    }
+    report.names.push([w, r.dropped.join('; '), blanked]);
+  }
 
   // 2. A2: June's French that never reached the page.
   for (const w of order) {
@@ -481,7 +580,8 @@ function main() {
   // 5. Gates.
   for (const [w, c] of cores) if (JSON.stringify([c.s, c.p, c.l]) !== before.get(w)) fail(`s, p, or l moved on ${w}.`);
   if (cores.size !== order.length) fail(`Core count mismatch: ${order.length} in, ${cores.size} out.`);
-  if (glosses.size !== glossLinesIn + count.machineFullCreated) fail(`Gloss count mismatch: expected ${glossLinesIn + count.machineFullCreated}, got ${glosses.size}.`);
+  const glossExpected = glossLinesIn + count.machineFullCreated - count.nameGlossLinesRemoved;
+  if (glosses.size !== glossExpected) fail(`Gloss count mismatch: expected ${glossExpected}, got ${glosses.size}.`);
   for (const [w, g] of glosses) if (g.T && !candidates.has(w)) fail(`T on ${w}, which has no candidate.`);
 
   // 6. Homographs: element 0 equals the shard entry (core fields); alternates untouched.

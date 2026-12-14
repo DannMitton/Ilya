@@ -60,8 +60,8 @@ const EN_PATH = arg('--en');
 const FR_PATH = arg('--fr');
 const OUT_PATH = arg('--out', 'data/homographs.json');
 const SHARDS = [
-  arg('--shard-a', 'data/dictionary.4c7bb7d8-a.json'),
-  arg('--shard-b', 'data/dictionary.4c7bb7d8-b.json'),
+  arg('--shard-a', 'data/dictionary.b790ef84-a.json'),
+  arg('--shard-b', 'data/dictionary.b790ef84-b.json'),
 ];
 
 if (!EN_PATH) {
