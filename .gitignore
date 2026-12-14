@@ -60,3 +60,14 @@ Claude outputs/
 docs/sessions/measure-*/*.files/
 docs/sessions/measure-*/sel/
 docs/sessions/measure-*/mask/
+
+# Compact dictionary binaries: written by scripts/build-compact-dictionary.mjs. Do not edit by hand.
+data/dictionary.core.*.bin
+data/dictionary.core.*.bin.gz
+data/dictionary.gloss.*.bin
+data/dictionary.gloss.*.bin.gz
+!data/dictionary.core.81acd100.bin
+!data/dictionary.core.81acd100.bin.gz
+!data/dictionary.gloss.0e77f3fc.bin
+!data/dictionary.gloss.0e77f3fc.bin.gz
+# End compact dictionary binaries
