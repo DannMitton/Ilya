@@ -314,7 +314,7 @@
 	});
 	const blocks = $derived.by((): PlacedBlock[] => {
 		if (!analysisScore) return noScoreBlocks(methodLine, language);
-		if (!model) return [{ group: 'totals', block: { kind: 'silence', heading: T('profile.withheld.heading'), lines: [T('insights.silence.unmeasured')], withheld: [T('profile.withheld.item3'), T('insights.silence.findings')] } }, { group: 'free', block: notesBlock(methodLine, null, language) }];
+		if (!model) return [{ group: 'totals', block: { kind: 'silence', lines: [T('insights.silence.begins')], action: links?.voice ? { label: T('insights.silence.openVoice'), run: links.voice } : undefined } }, { group: 'free', block: notesBlock(methodLine, null, language) }];
 		const pricing = secondsPerQuaver(analysisScore);
 		const typed = adapted.snapshot.tessitura;
 		const untrusted = model.phonation.untrustedMeasures;

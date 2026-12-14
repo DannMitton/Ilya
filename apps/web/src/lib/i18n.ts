@@ -16,14 +16,14 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,457 keys.
+   This file holds 1,458 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
    for a key that is live: search for its prefix.
 
    a11y.           4  accessible names: lib/components/Drawer/Drawer.svelte, lib/score/Loupe.svelte, lib/score/CorrectionSurface.svelte, lib/components/Paper/Paper.svelte
-   aid.            2  lib/components/ReadingAid.svelte
+   aid.            3  lib/components/ReadingAid.svelte
    analysis.       7  lib/analysis/analyze-score-adapter.ts (the broad-analysis note), lib/components/Drawer/bandState.ts (ANALYSIS's closed line)
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
    binder.        13  lib/library/exchange.ts, lib/library/backup.ts, lib/components/Drawer/RootPanel.svelte
@@ -1147,7 +1147,9 @@ const strings: Record<string, Record<Language, string>> = {
 	//    whole by Dann 2026-08-19; the key names are Code's, the words are not.
 	'portrait.read':               { en: 'Read',                         fr: 'Lire' },
 	'portrait.thePage':            { en: 'The page',                     fr: 'La page' },
-	'aid.label':                   { en: 'Reading aid, not the page',    fr: 'Aide à la lecture, non la page' },
+	// Lane 148 fix 2 (Dann 2026-12-14): the label is READING VIEW (CSS sets the capitals); the notice line shows on a phone held upright only.
+	'aid.label':                   { en: 'Reading view',                 fr: 'Vue de lecture' },
+	'aid.phoneNotice':             { en: 'Resized for your phone. PRINT shows the formatted page layout.', fr: 'Adapté à votre téléphone. IMPRIMER affiche la mise en page complète.' },
 	//    %s is the verse number. The ratified line reads "· end of verse 1 ·";
 	//    only the numeral is substituted, and no other word moves.
 	'aid.endOfVerse':              { en: '\u00b7 end of verse %s \u00b7', fr: '\u00b7 fin du couplet %s \u00b7' },
@@ -2004,8 +2006,9 @@ const strings: Record<string, Record<Language, string>> = {
 	// RATIFIED by Dann 2026-11-10 (row 166): the method line for those findings, which names no calibration and no date.
 	'insights.method.generic.typed':   { en: 'Method: computed from placeholder values, the voice characteristics you typed, and the score as sung, including repeats.', fr: 'Méthode\u00a0: calculé à partir de valeurs par défaut, des caractéristiques vocales que vous avez indiquées et de la partition telle que chantée, reprises comprises.' },
 	'insights.method.generic.untyped': { en: 'Method: computed from placeholder values and the score as sung, including repeats.', fr: 'Méthode\u00a0: calculé à partir de valeurs par défaut et de la partition telle que chantée, reprises comprises.' },
-	'insights.silence.unmeasured': { en: 'No voice has been measured, so this page does not compare this piece with your voice. Withheld until one is:', fr: 'Aucune voix n\u2019a été mesurée, donc cette page ne compare pas cette pièce avec votre voix. Retenu jusqu\u2019à ce qu\u2019une voix le soit\u00a0:' },
-	'insights.silence.findings':   { en: 'Any finding about where this piece may challenge your voice.', fr: 'Toute observation sur les endroits où cette pièce pourrait solliciter votre voix.' },
+	// Lane 148 fix 4 (Dann 2026-12-14): the page with a score and no measured voice. They replace `insights.silence.unmeasured` and `.findings`.
+	'insights.silence.begins':     { en: 'INSIGHTS begins with your voice. Set it up in VOICE, and this page shows how the piece sits in it.', fr: 'APERÇUS commence par votre voix. Configurez-la dans VOIX, et cette page montre comment la pièce s\u2019y place.' },
+	'insights.silence.openVoice':  { en: 'Open VOICE', fr: 'Ouvrir VOIX' },
 	// The blank-state ask, three forms, RATIFIED by Dann 2026-11-19 09:13 to 09:25 (`ratified-blank-state-blurbs_2026-11-19.md`, sections 3 and 4): the voice comes before the score. `noScore` was N.203's line 27 (RATIFIED 2026-11-16) and is reworded: the blurb that stood in its first sentence is now the page's own (`insights.blank`, `profile.blank`), and "the INPUT pane" loses its direction word. `noVoice` is ratified and read by nothing yet: a page with a score and no voice is not blank (lane 78, brief section 4, step 2).
 	'insights.silence.noScore':    { en: 'Add a score in INPUT to begin.', fr: 'Ajoutez une partition dans ENTRÉE pour commencer.' },
 	'insights.silence.noVoice':    { en: 'Set up your voice in VOICE to begin.', fr: 'Établissez votre voix dans VOIX pour commencer.' },

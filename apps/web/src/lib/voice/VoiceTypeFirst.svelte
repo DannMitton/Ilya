@@ -11,6 +11,8 @@
 	 */
 	import { t, type Language } from '$lib/i18n';
 	import { TIER1, voiceTypeBorrowingNote, type Tier1Id } from './voiceTypes';
+	import Italics from '$lib/components/Italics.svelte';
+	import { ilyaItalic } from '$lib/italics';
 
 	interface Props {
 		value: string | undefined;
@@ -30,7 +32,7 @@
 
 <fieldset class="vt-first">
 	<legend class="vt-legend">{T('calib.voiceTypeFirst.heading')}</legend>
-	<p class="vt-hint">{T('calib.voiceTypeFirst.hint')}</p>
+	<p class="vt-hint"><Italics text={ilyaItalic(T('calib.voiceTypeFirst.hint'))} /></p>
 	<div class="vt-choices">
 		{#each TIER1 as id (id)}
 			<label class="vt-option">
@@ -79,15 +81,7 @@
 	.vt-note:empty {
 		margin-top: -0.3rem;
 	}
-	/* BEGIN STAYS IN REACH ON A SHORT PHONE (lane 75, item 3; QUEUE row 167). The welcome screen's Begin follows this picker in the page, and with a note shown it sits 97 to 228 px
-	   past the fold at 390 by 667, 375 by 667, and 360 by 640 (English and French). On a short touch screen the picker is laid after Begin instead: `order` on this fieldset, a
-	   flex item of the wizard's `.wizard-phase`, so nothing is covered. The source order is not moved, so a keyboard still reaches the picker first; the rule is touch only for that reason.
-	   880 is measured: the tallest case (French, 360 wide, note shown) puts Begin's bottom at 812, and the drawer's bottom bar takes the last 56 px of the window, so it needs 868. From 600 px wide upward the French screen with the note ends at 685.6 px and needs a window of 742; under 600 px wide it needs up to 868 (360 wide, French). */
-	@media (pointer: coarse) and (max-height: 741px), (pointer: coarse) and (max-height: 880px) and (max-width: 599px) {
-		.vt-first {
-			order: 1;
-		}
-	}
+	/* The choice comes first, then Begin, on every screen (lane 148 fix 10, Dann 2026-12-14). Lane 75's touch-only `order` rule, which laid the picker after Begin on a short phone, is withdrawn. */
 	.vt-choices {
 		display: grid;
 		grid-template-columns: repeat(2, minmax(0, 1fr));

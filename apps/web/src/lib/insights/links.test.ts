@@ -88,7 +88,7 @@ describe('L6, INPUT and VOICE in the blank page\u2019s squircle (lane 78)', () =
 		expect(html('en', 'insights.silence.noScore')).not.toContain('<button');
 	});
 	it('SingerBlock no longer reaches for the link: a silence line is plain text', () => {
-		const other = { kind: 'silence', lines: [t('insights.silence.unmeasured', 'en')] } as never;
+		const other = { kind: 'silence', lines: [t('insights.silence.begins', 'en')] } as never;
 		expect(render(SingerBlock, { props: { block: other, language: 'en', width: 600, links: { input: () => {} } } as never }).body).not.toContain('<button');
 		expect(readFileSync('src/lib/insights/SingerBlock.svelte', 'utf8')).not.toContain('withInput');
 	});

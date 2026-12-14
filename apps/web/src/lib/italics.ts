@@ -23,3 +23,6 @@ export function italicRuns(text: string): Run[] {
 
 /** The same string with the marks removed, for an attribute or a width that cannot be italic. */
 export const withoutItalics = (text: string): string => italicRuns(text).map((r) => r.text).join('');
+
+/** The app's name set in italics (house convention), for a ratified string that names it in plain text: every whole word "Ilya" becomes `*Ilya*`. */
+export const ilyaItalic = (text: string): string => text.replace(/(?<![\p{L}*])Ilya(?![\p{L}*])/gu, '*Ilya*');

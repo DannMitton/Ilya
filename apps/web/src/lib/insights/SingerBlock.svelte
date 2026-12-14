@@ -94,6 +94,7 @@
 		{@render heading(block.heading)}
 		{#each block.lines as line, j (j)}<p class="prose">{@render rich(line)}</p>{/each}
 		{#if block.withheld}<ul class="withheld">{#each block.withheld as w, j (j)}<li>{@render rich(w)}</li>{/each}</ul>{/if}
+		{#if block.action}<p><button type="button" class="voice-door" onclick={block.action.run}>{block.action.label}</button></p>{/if}
 	{:else if block.kind === 'conclusion'}
 		{@render heading(block.heading)}
 		{#if block.offer}
@@ -602,6 +603,27 @@
 		text-decoration: underline;
 	}
 
+	/* Lane 148 fix 4: the empty page's way to VOICE. It opens the VOICE band (`links.voice`), never the takeover, and does not print. */
+	.voice-door {
+		font: 600 0.85rem var(--font-sans);
+		color: var(--ink-primary);
+		background: var(--rose);
+		border: none;
+		border-radius: 999px;
+		padding: 0.45rem 1.1rem;
+		cursor: pointer;
+		position: relative;
+	}
+	/* A 44 px hit area on screen, whatever the page's fit scale (`PageFit` sets `--fit-scale` on a phone). */
+	.voice-door::after {
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: max(100%, calc(44px / var(--fit-scale, 1)));
+		height: max(100%, calc(44px / var(--fit-scale, 1)));
+		transform: translate(-50%, -50%);
+	}
 	.offer-decline {
 		border: none;
 		padding: 0;
@@ -626,6 +648,7 @@
 
 	@media print {
 		.try-key,
+		.voice-door,
 		.notes-links,
 		.offer-decline,
 		.tempo-link,

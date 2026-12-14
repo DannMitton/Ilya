@@ -43,7 +43,7 @@ export interface Reason {
 
 export type Block =
 	| { kind: 'frame'; text: string }
-	| { kind: 'silence'; heading?: string; lines: string[]; withheld?: string[] }
+	| { kind: 'silence'; heading?: string; lines: string[]; withheld?: string[]; action?: { label: string; run: () => void } }
 	| {
 			kind: 'conclusion';
 			heading: string;

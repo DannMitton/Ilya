@@ -171,7 +171,8 @@ describe('no blank state prints, and the withheld list still does', () => {
 		const printCss = block.slice(block.lastIndexOf('@media print'));
 		expect(printCss).not.toMatch(/withheld|silence/);
 		// And the pane still hands it to the score pages: lane 78 did not touch what a score-present page shows.
-		expect(read('src/lib/insights/InsightsPane.svelte')).toContain("withheld: [T('profile.withheld.item3'), T('insights.silence.findings')]");
+		// Lane 148 fix 4 (Dann 2026-12-14) replaced INSIGHTS' withheld list with one positive line and a way to VOICE; MELODY keeps its list.
+		expect(read('src/lib/insights/InsightsPane.svelte')).toContain("lines: [T('insights.silence.begins')], action: links?.voice ? { label: T('insights.silence.openVoice'), run: links.voice } : undefined");
 		expect(read('src/lib/melody/MarkupPane.svelte')).toContain('withheld={showWithheld ? withheld : null}');
 	});
 });

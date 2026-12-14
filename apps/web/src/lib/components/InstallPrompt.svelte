@@ -4,11 +4,17 @@
   import { DEAD_IOS_KEY, DECLINE_KEY, declineIsFresh } from '$lib/install-decline';
   import { installPlatform } from '$lib/install-platform';
 
+  import { plainLabel } from '$lib/first-success';
+
   interface Props {
     language?: Language;
+    /** Lane 148 fix 3: the singer has seen Ilya work once (`first-success.ts`); the banner waits until then. */
+    ready?: boolean;
+    /** A phone held upright: the reason line names the phone, so it shows there only. */
+    phone?: boolean;
   }
 
-  let { language = 'en' }: Props = $props();
+  let { language = 'en', ready = false, phone = false }: Props = $props();
 
   // The 'beforeinstallprompt' event is a de facto web standard, implemented
   // by Chromium browsers, but is not part of TypeScript's DOM lib, so the
@@ -28,6 +34,8 @@
     /** Ratified by Dann 2026-11-09 23:14. The banner stays down for Chrome on iOS wherever this is not a string. */
     ios_chrome_body: string | null;
     ios_dismiss: string;
+    /** Lane 148 fix 3 (Dann 2026-12-14): why installing helps, shown on a phone only. */
+    phone_reason: string;
   }
 
   const strings: Record<'en' | 'fr', Strings> = {
@@ -39,7 +47,8 @@
       ios_heading: 'Add <em>Ilya</em> to your Home Screen',
       ios_body: 'Tap the <strong>Share</strong> button below, then choose <strong>Add to Home Screen</strong>.',
       ios_chrome_body: 'In Chrome, tap the <strong>Share</strong> button at the right inside the address bar, tap <strong>View More</strong>, then choose <strong>Add to Home Screen</strong>.',
-      ios_dismiss: 'Got it'
+      ios_dismiss: 'Got it',
+      phone_reason: 'It helps keep your songs and your voice profile on this phone.'
     },
     fr: {
       heading: "Faites d'<em>Ilya</em> le vôtre",
@@ -49,7 +58,8 @@
       ios_heading: 'Ajoutez <em>Ilya</em> à votre écran d’accueil',
       ios_body: 'Appuyez sur le bouton <strong>Partager</strong> en bas, puis choisissez <strong>Sur l’écran d’accueil</strong>.',
       ios_chrome_body: 'Dans Chrome, appuyez sur le bouton <strong>Partager</strong>, à droite dans la barre d’adresse, puis sur <strong>Afficher plus</strong>, et choisissez <strong>Sur l’écran d’accueil</strong>.',
-      ios_dismiss: 'Compris'
+      ios_dismiss: 'Compris',
+      phone_reason: 'Cela aide à garder vos chants et votre profil vocal sur ce téléphone.'
     }
   };
 
@@ -57,6 +67,15 @@
   let visible = $state(false);
   let isIos = $state(false);
   let isChrome = $state(false);
+  /** The delay this platform waits once the banner may rise (iOS 6 s, others 8 s), or null while it may not. */
+  let delay = $state<number | null>(null);
+  /* The delay starts at the first success, not at the page's open: a banner over the first song is in the way of the first song. */
+  $effect(() => {
+    if (!ready || delay === null) return;
+    const wait = delay;
+    const timer = setTimeout(() => { if (mayAsk()) visible = true; }, wait);
+    return () => clearTimeout(timer);
+  });
 
   // N.105. Every storage call here is wrapped, because a private-mode Safari
   // throws on write and a thrown decline must not take the banner's own logic
@@ -102,7 +121,7 @@
       isChrome = platform === 'ios-chrome';
       // Chrome on iOS is held down until its instruction line is a ratified string.
       if (mayAsk() && (!isChrome || typeof t.ios_chrome_body === 'string')) {
-        setTimeout(() => { visible = true; }, 6000);
+        delay = 6000;
       }
       return;
     }
@@ -115,7 +134,7 @@
       e.preventDefault();
       deferredPrompt = e as BeforeInstallPromptEvent;
       if (!mayAsk()) return;
-      setTimeout(() => { visible = true; }, 8000);
+      delay = 8000;
     });
   });
 
@@ -147,10 +166,11 @@
 </script>
 
 {#if visible}
-  <div class="install-prompt" role="region" aria-label={isIos ? t.ios_heading : t.heading}>
+  <div class="install-prompt" role="region" aria-label={plainLabel(isIos ? t.ios_heading : t.heading)}>
     <div class="install-prompt-inner">
       <p class="install-heading">{@html isIos ? t.ios_heading : t.heading}</p>
       <p class="install-body">{@html isIos ? withGlyph(isChrome ? (t.ios_chrome_body ?? '') : t.ios_body) : t.body}</p>
+      {#if phone}<p class="install-body">{t.phone_reason}</p>{/if}
       <div class="install-actions">
         {#if !isIos}
           <button class="install-btn-primary" onclick={install}>{t.install}</button>
@@ -180,6 +200,25 @@
     padding: 20px 24px;
     z-index: 9000;
     animation: slide-up 0.3s ease;
+  }
+
+  /* CLEAR OF THE PULL AND PRINT (lane 148 fix 3). Wherever the CONTROLS pull exists (under 1400 wide, `layout.ts`), the banner stands in the
+     middle of the screen, over the song's words only: the pull holds the bottom edge, PRINT and Read sit under the page, and the reading view's
+     way back to the page and the tabs hold the top. Measured at 390 by 844 and 820 by 1180, EN and FR. The desk keeps the bottom. */
+  @media (max-width: 1399.98px) {
+    .install-prompt {
+      bottom: auto;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      padding: 14px 18px;
+      animation-name: rise-in;
+    }
+    .install-prompt-inner { gap: 6px; }
+  }
+
+  @keyframes rise-in {
+    from { opacity: 0; transform: translate(-50%, calc(-50% + 12px)); }
+    to   { opacity: 1; transform: translate(-50%, -50%); }
   }
 
   @keyframes slide-up {

@@ -70,8 +70,8 @@
 			const clip = first - 2 - left < width ? width - Math.max(first - 2 - left, 16) : 0;
 			return { left, top: r.top + r.height / 2 - height / 2, width, height, clip };
 		});
-		// The chip recedes when page 1's first clef has scrolled wholly out of view.
-		if (clefUi.chipOpen && anchors[0] && (anchors[0].top + anchors[0].height < 0 || anchors[0].top > viewportH())) clefUi.dismissChip();
+		/* The chip no longer recedes on scroll (lane 148 fix 9): it sits in the page flow above the score and covers nothing, and taking it
+		   away mid-scroll would move the page under the singer. A choice or Escape still puts it away. */
 	}
 
 	function schedule(): void {
@@ -167,13 +167,6 @@
 	const label = (c: ClefChoice) => t(CLEF_CHOICE_KEY[c], language);
 	const buttonName = $derived(`${t('upload.ask.clef', language)}: ${label(clefUi.menu.current)}`);
 	const visible = (a: Anchor) => a.top + a.height > 0 && a.top < viewportH();
-	/** The chip stands above the first clef where there is room, else below it. */
-	const chipStyle = $derived.by(() => {
-		const a = anchors[0];
-		if (!a) return '';
-		const left = Math.max(8, Math.min(a.left, (typeof window === 'undefined' ? 800 : window.innerWidth) - 308));
-		return a.top > 120 ? `left:${left}px;bottom:${viewportH() - a.top + 6}px` : `left:${left}px;top:${a.top + a.height + 6}px`;
-	});
 	const menuStyle = $derived.by(() => {
 		const a = anchors[menuAnchor];
 		if (!a || coarse) return '';
@@ -199,6 +192,13 @@
 	</div>
 {/snippet}
 
+<!-- THE CHIP IN THE PAGE FLOW (lane 148 fix 9, Dann 2026-12-14): under the tabs, above page 1, not floating over them. `MarkupPane` mounts
+     these controls before its pages; the hit areas, the menu, and the sheet stay in the overlay. -->
+{#if clefUi.shown && anchors.length > 0 && clefUi.chipOpen}
+	<div class="chip" data-clef-chip data-clef-surface role="group" aria-label={t('upload.ask.clef', language)}>
+		{@render choices('chip')}
+	</div>
+{/if}
 {#if clefUi.shown && anchors.length > 0}
 	<div class="clef-overlay" data-clef-overlay use:portal>
 		{#each anchors as a, i (i)}
@@ -217,11 +217,6 @@
 			{/if}
 		{/each}
 
-		{#if clefUi.chipOpen}
-			<div class="chip" data-clef-chip data-clef-surface role="group" aria-label={t('upload.ask.clef', language)} style={chipStyle}>
-				{@render choices('chip')}
-			</div>
-		{/if}
 
 		{#if clefUi.menuOpen}
 			<div
@@ -263,7 +258,6 @@
 		outline-offset: 2px;
 	}
 
-	.chip,
 	.menu,
 	.sheet {
 		position: fixed;
@@ -277,10 +271,18 @@
 		font-family: var(--font-sans);
 	}
 
+	/* In flow: centred over the page it belongs to, with the page's own gap beneath it. No shadow: it is not lifted over anything. */
 	.chip {
+		box-sizing: border-box;
+		align-self: center;
 		width: min(300px, calc(100vw - 16px));
+		margin: 0 auto 16px;
 		padding: 0.6rem 0.7rem 0.7rem;
 		border-radius: 12px;
+		background: var(--paper-cream, #f6f1e6);
+		color: var(--ink-primary, #1a1612);
+		border: 1px solid var(--lavender);
+		font-family: var(--font-sans);
 	}
 
 	.menu {
@@ -344,7 +346,8 @@
 
 	/* It never prints (`CONTRACT.md` §8). */
 	@media print {
-		.clef-overlay {
+		.clef-overlay,
+		.chip {
 			display: none;
 		}
 	}

@@ -100,3 +100,12 @@ describe('groupIntoVerses', () => {
 		expect(verses.map((v) => v.length)).toEqual([2, 2, 2]);
 	});
 });
+
+import { readingViewDefault } from './reading-aid';
+describe('readingViewDefault (lane 148 fix 2)', () => {
+	it('a phone held upright opens in the reading view once there is text; everything else opens on the page', () => {
+		expect(readingViewDefault(true, true)).toBe('aid');
+		expect(readingViewDefault(true, false)).toBe('page');
+		expect(readingViewDefault(false, true)).toBe('page');
+	});
+});
