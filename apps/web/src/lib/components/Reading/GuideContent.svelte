@@ -288,7 +288,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-yo" class="run-in">Rétablir un ⟨ё⟩ manquant.</h4>
-							<p>Bien des textes imprimés remplacent ⟨ё⟩ par ⟨е⟩. Dans la fiche d’un mot, touchez le petit ⟨ё⟩ à côté d’un ⟨е⟩ dans la rangée de lettres sous le mot, puis choisissez Dictionnaire, Compositrice ou compositeur, ou Mon choix, pour qu’<em>Ilya</em> transcrive le ⟨ё⟩ et note sa provenance. Touchez de nouveau le ё pour revenir au ⟨е⟩.</p>
+							<p>Bien des textes imprimés remplacent ⟨ё⟩ par ⟨е⟩. Dans la fiche d’un mot, touchez le petit ⟨ё⟩ à côté d’un ⟨е⟩ dans la rangée de lettres sous le mot, puis choisissez Dictionnaire, Compositrice ou compositeur, ou Mon choix, pour qu’<em>Ilya</em> transcrive le ⟨ё⟩ et note sa provenance. Touchez de nouveau le ⟨ё⟩ pour revenir au ⟨е⟩.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-poem-lyrics" class="run-in">Choisir POÈME ou PAROLES.</h4>
