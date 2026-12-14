@@ -56,7 +56,13 @@
 		element = $bindable(null),
 	}: Props = $props();
 
-	const attribution = $derived(tv('footer.attribution', language, { version: ILYA_VERSION }));
+	/**
+	 * The version sits in its own span that opts out of the credit's small capitals: `all-small-caps` sets the
+	 * release letter as a capital, so the footer printed the release letter as a capital (QUEUE row 209). A
+	 * lower-case letter's x-height matches the small capitals around it.
+	 */
+	const versionLabel = `<span class="version-label">${ILYA_VERSION}</span>`;
+	const attribution = $derived(tv('footer.attribution', language, { version: versionLabel }));
 	const richterLine = $derived(richterCredit ? t('footer.richter', language) : '');
 
 	/** Measured height of this footer: legend, broad note, hairline and colophon. */
@@ -176,6 +182,12 @@
 		font-variant-caps: all-small-caps;
 		letter-spacing: 1px;
 		font-weight: 400;
+	}
+
+	/* The version keeps its own case (row 209): the release letter in lower case. */
+	.attribution-text :global(.version-label) {
+		font-variant-caps: normal;
+		letter-spacing: 0.5px;
 	}
 
 	/* Italic styling for book title */

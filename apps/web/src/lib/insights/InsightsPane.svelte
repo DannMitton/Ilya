@@ -57,7 +57,7 @@
 	import type { PairingMap, DrawnUnderlay } from '$lib/score/pairings';
 	import { resolveAdvice } from '$lib/analysis/advice-resolver';
 	import { buildVoiceProfileSnapshot } from '$lib/analysis/analyze-score-adapter';
-	import { sungReading, sungWatchList, verseBars } from '$lib/insights/sung-reading';
+	import { sungReading, sungWatchList, verseBars } from '$lib/analysis/sung-reading';
 	import { borrowingLine, placeholderLine, placeholderVowels } from '$lib/analysis/placeholder-line';
 	import { pitchName } from '$lib/voice/note-picker';
 	import {

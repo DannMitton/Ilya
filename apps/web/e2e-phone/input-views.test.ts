@@ -117,7 +117,7 @@ test.describe('Input, two views (N.135 stage 3)', () => {
 		await page.locator('#intake-tab-poem').tap();
 		const greyed = await page.evaluate(() => [...(CSS.highlights.get('intake-omitted') ?? [])].map((r) => r.toString()));
 		expect(greyed).toEqual(['мирской', 'увидел.']);
-		await expect(page.locator('.views-line').nth(1)).toContainText('Greyed words are those left out');
+		await expect(page.locator('.views-line').nth(1)).toContainText('Greyed words are in the poem but not in LYRICS.');
 		expect(await layerAgainstTextarea(page), 'the Poem view, greys on').toBe(0);
 	});
 

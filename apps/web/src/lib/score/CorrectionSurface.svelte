@@ -424,7 +424,7 @@
 			onpointerdown={onhold(() => onwalk(-1))}
 			onclick={() => onwalk(-1)}>&#x2190;</button
 		>
-		<p class="readout">{readout}</p>
+		<p class="readout" aria-live="polite">{readout}</p>
 		<button
 			type="button"
 			class="mark"
