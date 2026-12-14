@@ -2086,7 +2086,7 @@
 						<p><strong>Les géminées.</strong> Transcrivez русский (russe). La graphie montre deux ⟨сс⟩, mais la ligne API affiche un seul <code>/s/</code>. Ouvrez LES COMMANDES et repérez le basculeur de géminées, sous API.</p>
 
 
-						<p><em>Source Grayson&#160;: ch. 5 §§2–5 (pp. 150–262), ch. 7 §2 (pp. 247–258). Annexe F (pp. 312–313).</em></p>
+						<p><em>Source Grayson&#160;: ch. 6 §§1–3 (pp. 213–257). Annexe F (pp. 344–353).</em></p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
 						</section>
@@ -4169,7 +4169,7 @@
 						<p><strong>Geminates.</strong> Transcribe русский (Russian). The spelling shows two ⟨сс⟩, but the IPA line shows a single <code>/s/</code>. Open CONTROLS and look for the geminate toggle, under IPA.</p>
 
 
-						<p><em>Grayson source: Ch. 5 §§2–5 (pp. 150–262), Ch. 7 §2 (pp. 247–258). Appendix F (pp. 312–313).</em></p>
+						<p><em>Grayson source: Ch. 6 §§1–3 (pp. 213–257). Appendix F (pp. 344–353).</em></p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
 						</section>
