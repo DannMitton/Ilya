@@ -37,3 +37,12 @@ export function groupIntoVerses(lines: LineData[]): LineData[][] {
 
 	return verses;
 }
+
+/**
+ * Which view TEXT opens in on the non-desk layout (lane 148 fix 2; Dann 2026-12-14). A phone held upright opens in the
+ * reading view once there is text; with no text it stays on the page, whose empty state says what to do (the reading
+ * view is not drawn then). Every other layout opens on the page, as before.
+ */
+export function readingViewDefault(phonePortrait: boolean, hasText: boolean): 'page' | 'aid' {
+	return phonePortrait && hasText ? 'aid' : 'page';
+}

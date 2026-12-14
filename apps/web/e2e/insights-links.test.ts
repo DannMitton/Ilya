@@ -58,7 +58,8 @@ test.describe('L1: What INSIGHTS shares, and how', () => {
 		test.setTimeout(90_000);
 		await open(page, null);
 		await toInsights(page);
-		await expect(page.locator('.insights-container')).toContainText('Nothing is claimed about your voice', { timeout: 20_000 });
+		// Lane 148 (brief r2 §4, ruled 2026-12-14): the no-voice page now opens with "INSIGHTS begins with your voice" in place of the withheld heading.
+		await expect(page.locator('.insights-container')).toContainText('INSIGHTS begins with your voice', { timeout: 20_000 });
 		await expect(shares(page)).toHaveCount(0);
 	});
 

@@ -6,6 +6,7 @@
  *     PW_CHROMIUM_PATH=... pnpm --filter @ilya/web exec playwright test --project=phone word-tap
  */
 import { test, expect } from '@playwright/test';
+import { choosePage } from './phone-view'; // lane 148: fixes 1 and 2
 
 const POEM = 'Средь шумного бала\nслучайно блорфа тайна';
 
@@ -18,6 +19,7 @@ test('a word tap opens ANALYSIS in view and folds INPUT on a phone', async ({ pa
 	await ta.fill(POEM);
 	await page.locator('.paper-container [data-word-index="1-1"]').waitFor({ state: 'attached' });
 	await page.locator('.drawer-pull').click();
+	await choosePage(page);
 	const band = (name: string) => page.getByRole('button', { name: new RegExp(`^${name}$`, 'i') });
 	await page.locator('.paper-container [data-word-index="0-1"]').click();
 	await expect(band('Analysis')).toHaveAttribute('aria-expanded', 'true');

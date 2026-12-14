@@ -120,3 +120,15 @@ export function restoreSurface(stored: string | null): Surface {
 			return DEFAULT_SURFACE;
 	}
 }
+
+/**
+ * Each tab's shown name (`i18n.ts`, ratified in both languages). Lane 148 fix 2: the raised drawer's pull names the
+ * tab it returns to, with these existing words, so it no longer shares "the page" with the reading view's own button.
+ */
+export const TAB_NAME_KEY: Record<TabId, string> = {
+	text: 'tab.text',
+	markup: 'tab.markedScore',
+	insights: 'tab.insights',
+	guide: 'tab.guide',
+	learn: 'tab.learn',
+};

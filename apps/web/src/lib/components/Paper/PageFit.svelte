@@ -68,7 +68,7 @@
 		class:fitting
 		bind:clientHeight={naturalHeight}
 		style={fitting
-			? `width: ${pageWidth}px; transform: translateX(${offset}px) scale(${scale});`
+			? `width: ${pageWidth}px; transform: translateX(${offset}px) scale(${scale}); --fit-scale: ${scale};`
 			: ''}
 	>
 		{@render content()}

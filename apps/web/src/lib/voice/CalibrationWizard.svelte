@@ -56,7 +56,7 @@
 	import { createVisit } from '$lib/voice/visit';
 	import { fryView } from '$lib/voice/readiness-view';
 	import { t, type Language } from '$lib/i18n';
-	import VoiceTypeFirst from '$lib/voice/VoiceTypeFirst.svelte';
+	import VoiceTypeFirst from '$lib/voice/VoiceTypeFirst.svelte'; import Italics from '$lib/components/Italics.svelte'; import { ilyaItalic } from '$lib/italics';
 	import SummaryNotes from '$lib/voice/SummaryNotes.svelte';
 	import { markUseEstimate } from '$lib/voice/outside';
 	import type { CaptureSession } from '$lib/voice/engine/session';
@@ -788,7 +788,7 @@
 				<!-- Phase 0 onboarding copy, Dann's draft (2026-07-01), closing the
 				     placeholder flagged in wizard spec v1 §5 / pacifier spec v11 §15. -->
 				<p class="wizard-lede">
-					{T('calib.welcome.lede')}
+					<Italics text={ilyaItalic(T('calib.welcome.lede'))} />
 				</p>
 				<details class="wizard-expander">
 					<summary>{T('calib.welcome.fryQuestion')}</summary>
@@ -796,7 +796,7 @@
 					     (wizard spec v1 §5; pacifier spec v11 §17). Ground in Titze
 					     1988 and Roubeau et al. 2009 when drafted. -->
 					<p>
-						{T('calib.welcome.fryAnswer')}
+						<Italics text={ilyaItalic(T('calib.welcome.fryAnswer'))} />
 					</p>
 				</details>
 				{#if askTypeFirst}<VoiceTypeFirst value={voiceType} {language} onchange={(id) => setOwn({ voiceType: id })} />{/if}
