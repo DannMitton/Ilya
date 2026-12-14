@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,450 keys.
+   This file holds 1,457 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -40,6 +40,7 @@
    drawer.         4  lib/components/Drawer/Drawer.svelte, lib/score/CorrectionSurface.svelte
    engraving.      5  no literal consumer found
    field.          1  the quiet "Saved": lib/components/Field/SavedNote.svelte
+   find.           7  the GUIDE and LEARN Find field (lane 138): lib/components/Reading/ReadingFind.svelte
    footer.         4  lib/components/Paper/PageFooter.svelte
    group.          3  the drawer's band names: lib/components/Drawer/Drawer.svelte (LEGACY KEY: `group.scoreMarkup`)
    guide.          5  lib/components/Reading/GuideSources.svelte, lib/components/Drawer/Drawer.svelte
@@ -1073,6 +1074,14 @@ const strings: Record<string, Record<Language, string>> = {
 	// ── Paper footer ─────────────────────────────────────────
 	// These strings contain <em> tags for italic rendering.
 	// PageFooter.svelte uses {@html} to render them.
+	// Lane 138 (Dann, 2026-12-14 01:02 UTC, RATIFIED): the Find field that searches the GUIDE and LEARN together.
+	'find.label':                  { en: 'Find in GUIDE and LEARN', fr: 'Chercher dans le GUIDE et les LEÇONS' },
+	'find.hint':                   { en: 'Type a word, a Russian letter, or an IPA symbol.', fr: 'Tapez un mot, une lettre russe ou un symbole API.' },
+	'find.count.one':              { en: '1 result', fr: '1 résultat' },
+	'find.count.many':             { en: '{n} results', fr: '{n} résultats' },
+	'find.cap':                    { en: 'Showing the first 40 of {n} results. Add a word to narrow the list.', fr: 'Voici les 40 premiers résultats sur {n}. Ajoutez un mot pour préciser la recherche.' },
+	'find.none':                   { en: 'No results for “{q}” in GUIDE or LEARN. Try part of the word, or a button’s name.', fr: 'Aucun résultat pour «\u00a0{q}\u00a0» dans le GUIDE ni dans les LEÇONS. Essayez une partie du mot ou le nom d’un bouton.' },
+	'find.clear':                  { en: 'Clear the Find field', fr: 'Effacer la recherche' },
 	'footer.attribution':          {
 		en: 'Free and open source, <em>Ilya</em>\u00a0{version} operationalizes Craig Grayson\u2019s <em>Russian Lyric Diction</em> (University of Washington, 2012). Stress data and translation glosses via <a href="https://kaikki.org" target="_blank" rel="noopener">kaikki.org</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en" target="_blank" rel="noopener">CC\u00a0BY-SA\u00a04.0</a>). Made with love in Canada\u00a0<svg viewBox="0 0 9600 4800" aria-label="Canada" role="img" style="display:inline-block;width:14px;height:7px;vertical-align:baseline;position:relative;top:0.5px"><path fill="#f00" d="m0 0h2400l99 99h4602l99-99h2400v4800h-2400l-99-99h-4602l-99 99H0z"/><path fill="#fff" d="m2400 0h4800v4800h-4800zm2490 4430-45-863a95 95 0 0 1 111-98l859 151-116-320a65 65 0 0 1 20-73l941-762-212-99a65 65 0 0 1-34-79l186-572-542 115a65 65 0 0 1-73-38l-105-247-423 454a65 65 0 0 1-111-57l204-1052-327 189a65 65 0 0 1-91-27l-332-652-332 652a65 65 0 0 1-91 27l-327-189 204 1052a65 65 0 0 1-111 57l-423-454-105 247a65 65 0 0 1-73 38l-542-115 186 572a65 65 0 0 1-34 79l-212 99 941 762a65 65 0 0 1 20 73l-116 320 859-151a95 95 0 0 1 111 98l-45 863z"/></svg>',
 		fr: 'Gratuit et à code ouvert, <em>Ilya</em>\u00a0{version} met en \u0153uvre <em>Russian Lyric Diction</em> de Craig Grayson (University of Washington, 2012). Données d\u2019accentuation et glossaires de traduction via <a href="https://kaikki.org" target="_blank" rel="noopener">kaikki.org</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC\u00a0BY-SA\u00a04.0</a>). Fait avec c\u0153ur au Canada\u00a0<svg viewBox="0 0 9600 4800" aria-label="Canada" role="img" style="display:inline-block;width:14px;height:7px;vertical-align:baseline;position:relative;top:0.5px"><path fill="#f00" d="m0 0h2400l99 99h4602l99-99h2400v4800h-2400l-99-99h-4602l-99 99H0z"/><path fill="#fff" d="m2400 0h4800v4800h-4800zm2490 4430-45-863a95 95 0 0 1 111-98l859 151-116-320a65 65 0 0 1 20-73l941-762-212-99a65 65 0 0 1-34-79l186-572-542 115a65 65 0 0 1-73-38l-105-247-423 454a65 65 0 0 1-111-57l204-1052-327 189a65 65 0 0 1-91-27l-332-652-332 652a65 65 0 0 1-91 27l-327-189 204 1052a65 65 0 0 1-111 57l-423-454-105 247a65 65 0 0 1-73 38l-542-115 186 572a65 65 0 0 1-34 79l-212 99 941 762a65 65 0 0 1 20 73l-116 320 859-151a95 95 0 0 1 111 98l-45 863z"/></svg>'

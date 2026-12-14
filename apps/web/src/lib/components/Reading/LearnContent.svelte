@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Language } from '$lib/i18n';
-	import CursiveGlyph from './CursiveGlyph.svelte';
+	import CursiveGlyph from './CursiveGlyph.svelte'; import ReadingFind from './ReadingFind.svelte';
 	import { scrollToAnchor } from '$lib/scroll-to-anchor';
 	import { screenHidden, onReadingPopstate } from '$lib/reading-screens.svelte';
 
@@ -35,7 +35,7 @@
 						<h1 class="visually-hidden">LEÇONS</h1>
 
 						<section class="screen screen-home" data-screen="learn-title" hidden={screenHidden('learn-title')}>
-						<div class="find-slot"></div>
+						<div class="find-slot"><ReadingFind {language} doc="learn" /></div>
 						<div class="chapter-band band-learn band-open" tabindex="-1">
 							<h2 id="learn-title" class="visually-hidden">La diction lyrique russe pour chanteuses et chanteurs</h2>
 							<div class="band-deck">Les règles de Grayson pour la diction lyrique russe, enseignées pour que vous puissiez aborder par vous-même le répertoire vocal russe.</div>
@@ -2158,7 +2158,7 @@
 						<h1 class="visually-hidden">LEARN</h1>
 
 						<section class="screen screen-home" data-screen="learn-title" hidden={screenHidden('learn-title')}>
-						<div class="find-slot"></div>
+						<div class="find-slot"><ReadingFind {language} doc="learn" /></div>
 						<div class="chapter-band band-learn band-open" tabindex="-1">
 							<h2 id="learn-title" class="visually-hidden">Russian Lyric Diction for Singers</h2>
 							<div class="band-deck">Grayson's rules for Russian lyric diction, taught so you can access Russian vocal literature on your own.</div>
