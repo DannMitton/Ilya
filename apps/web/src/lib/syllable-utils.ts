@@ -71,17 +71,24 @@ export function openSyllabify(syllables: SyllableData[], typedBreaks?: readonly 
 		if (cyVowelPos < 0) continue;              // No vowel (shouldn't happen)
 		if (cyVowelPos === left.cyrillic.length - 1) continue; // Already ends with vowel
 
-		// Cyrillic: move everything after the last vowel
-		const cyTail = left.cyrillic.slice(cyVowelPos + 1);
-		left.cyrillic = left.cyrillic.slice(0, cyVowelPos + 1);
+		// Cyrillic: move everything after the last vowel, except a ⟨й⟩ right after it while a consonant still follows:
+		// Grayson's open syllable ends "in a vowel or /j/" (2012, p. 207), so здравствуйте divides здра|ствуй|те.
+		// A ⟨й⟩ with only a vowel after it still moves on, as the next syllable's onset.
+		const nextIsVowel = CY_VOWELS.has(right.cyrillic[0]);
+		const keepsJ = left.cyrillic[cyVowelPos + 1] === 'й' && (cyVowelPos + 2 < left.cyrillic.length || !nextIsVowel);
+		const cyCut = cyVowelPos + 1 + (keepsJ ? 1 : 0);
+		if (cyCut === left.cyrillic.length) continue; // only the ⟨й⟩ followed the vowel: nothing moves
+		const cyTail = left.cyrillic.slice(cyCut);
+		left.cyrillic = left.cyrillic.slice(0, cyCut);
 		right.cyrillic = cyTail + right.cyrillic;
 
-		// IPA: find the corresponding split point (after the last IPA vowel)
+		// IPA: find the corresponding split point (after the last IPA vowel, and its /j/ where the ⟨й⟩ stayed)
 		if (left.ipa) {
 			const ipaVowelPos = lastVowelIndex(left.ipa, ch => IPA_VOWELS.has(ch));
 			if (ipaVowelPos >= 0) {
-				const ipaTail = left.ipa.slice(ipaVowelPos + 1);
-				left.ipa = left.ipa.slice(0, ipaVowelPos + 1);
+				const ipaCut = ipaVowelPos + 1 + (keepsJ && left.ipa[ipaVowelPos + 1] === 'j' ? 1 : 0);
+				const ipaTail = left.ipa.slice(ipaCut);
+				left.ipa = left.ipa.slice(0, ipaCut);
 				right.ipa = ipaTail + (right.ipa ?? '');
 			}
 		}
