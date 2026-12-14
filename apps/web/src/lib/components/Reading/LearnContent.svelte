@@ -2055,29 +2055,27 @@
 
 						<p>Une géminée (du latin <em>geminus</em>, «&#160;jumeau&#160;») est un seul son consonantique chanté assez longtemps pour compter double. La gémination, ou redoublement consonantique, peut naître là où deux mots se rencontrent, ou d’une lettre doublée dans la graphie, bien que toute lettre doublée ne se chante pas double. Signal d’attention pour les chanteuses et chanteurs formés à la diction italienne&#160;: recalibrez vos repères pour le russe. Là où une géminée se chante vraiment, elle doit rester discrète par rapport à son équivalent italien. Les géminées russes ne sont qu’à peine plus longues que les consonnes simples. Grayson donne ce conseil&#160;: «&#160;think of speaking the single consonant twice without any break in between&#160;», c’est-à-dire prononcer la consonne simple deux fois, sans aucune coupure entre les deux. La seconde occurrence ne reçoit aucune pulsation (Grayson 2012, pp. 225–226).</p>
 
-						<p>La plupart des consonnes doublées à l’écrit, au sein d’un mot russe, se prononcent comme une consonne simple. Un exemple récurrent est le mot русский, qui s’écrit avec deux ⟨сс⟩ mais se prononce avec un seul <code>/s/</code>&#160;: <code>/ˈru sʲkʲij/</code>. Les doublements aux frontières de mots sont en revanche généralement prononcés comme des consonnes doublées.</p>
+						<p>À l’intérieur d’un mot, la plupart des lettres doublées se chantent comme une seule consonne&#160;: русский s’écrit avec deux ⟨с⟩ mais se chante avec un seul <code>/s/</code>, <code>/ˈru sʲkʲij/</code> (Grayson 2012, p. 233). À une frontière de mots, une consonne doublée se chante généralement double.</p>
 
 						<table>
 						<thead><tr><th>Comportement</th><th>Groupes</th><th>Exemples</th></tr></thead>
 						<tbody>
-						<tr><td>Toujours doublé</td><td>гг, дд/тд, жж/зж, зз/сз</td><td>отдать, жужжать</td></tr>
-						<tr><td>Le plus souvent doublé</td><td>вв, бб</td><td>ввоз doublé; раввин simple</td></tr>
-						<tr><td>Simple dans le mot, doublé aux frontières</td><td>рр</td><td>терраса simple; актёр рад doublé</td></tr>
-						<tr><td>Généralement simple</td><td>кк, лл, мм, пп, фф/вф</td><td>аккорд simple; мокко doublé</td></tr>
-						<tr><td>Variable selon le contexte</td><td>нн, сс, тт/дт</td><td>ванна, касса, гетто</td></tr>
-						<tr><td>Très rare, emprunts</td><td>цц, чч</td><td>палаццо, пиццикато</td></tr>
+						<tr><td>Toujours doublé</td><td>⟨гг⟩, ⟨дд⟩/⟨тд⟩, ⟨жж⟩/⟨зж⟩, ⟨зз⟩/⟨сз⟩</td><td>отдать, жужжать</td></tr>
+						<tr><td>Le plus souvent doublé</td><td>⟨вв⟩, ⟨бб⟩</td><td>ввоз doublé; раввин simple</td></tr>
+						<tr><td>Simple dans le mot, doublé aux frontières</td><td>⟨рр⟩</td><td>терраса simple; актёр рад doublé</td></tr>
+						<tr><td>Généralement simple</td><td>⟨кк⟩, ⟨лл⟩, ⟨мм⟩, ⟨пп⟩, ⟨фф⟩/⟨вф⟩</td><td>аккорд simple; мокко doublé</td></tr>
+						<tr><td>Variable selon le contexte</td><td>⟨нн⟩, ⟨сс⟩, ⟨тт⟩/⟨дт⟩</td><td>ванна, касса, гетто</td></tr>
+						<tr><td>Très rare, emprunts</td><td>⟨цц⟩, ⟨чч⟩</td><td>палаццо, пиццикато</td></tr>
 						</tbody>
 						</table>
 
-						<p><strong>Le basculeur de géminées.</strong> La notation par défaut des géminées dans <em>Ilya</em> correspond à la préférence de Grayson pour les symboles API doublés. Le basculeur de géminées, dans la section API des COMMANDES, change la notation des géminées dans tout le texte. Les deux notations portent le même message&#160;: la consonne est longue. Le choix porte sur l’écriture, non sur le son. Là encore, pour savoir si une double graphie se chante longue, rien ne remplace l’oreille d’une répétitrice ou d’un répétiteur natif.</p>
+						<p><strong>Le basculeur de géminées.</strong> Grayson tient les deux notations, symboles doublés <code>[tt]</code> et marque de durée <code>[tː]</code>, pour interchangeables (Grayson 2012, p. 226). <em>Ilya</em> écrit par défaut des symboles doublés. Le basculeur de géminées, sous API dans LES COMMANDES, change l’écriture des géminées dans tout le texte; ce qui se chante ne change pas. Il règle aussi le basculeur du ⟨щ⟩ placé juste en dessous, de Notation chtcha <code>[ʃʲʃʲ]</code> à Marqueur de durée <code>[ʃʲː]</code>, et inversement. Savoir si une double graphie se chante longue relève de l’oreille d’une ou d’un coach de langue maternelle russe.</p>
 
 						<h4 id="learn-u7-tryit">&Agrave; vous de jouer dans <em>Ilya</em></h4>
 
-						<p>Nous tenons à présent le système complet&#160;: l’assimilation de voisement et les conditions qui la contraignent, l’effacement, la fusion, les cas particuliers, et les géminées. Ce qui suit n’est pas de la matière nouvelle. C’est un exercice guidé qui permet de voir les principes des sections 7.1 à 7.8 à l’œuvre dans <em>Ilya</em>.</p>
+						<p><strong>L’assimilation de voisement.</strong> Transcrivez сбор (collecte). Le ⟨с⟩ s’est voisé en <code>/z/</code> devant le ⟨б⟩ voisé. Transcrivez maintenant свобода (liberté). Le ⟨с⟩ reste <code>/s/</code>, car le ⟨в⟩ ne déclenche pas l’assimilation de voisement. Transcrivez мягко (doucement). Le ⟨г⟩ s’assourdit en <code>/x/</code> plutôt qu’en <code>/k/</code>, ce qui donne <code>/xk/</code>.</p>
 
-						<p><strong>L’assimilation de voisement.</strong> Transcrivez сбор (collecte). Le ⟨с⟩ s’est voisé en <code>/z/</code> devant le ⟨б⟩ voisé&#160;: la dernière obstruante l’emporte. Transcrivez maintenant свобода (liberté). Le ⟨с⟩ reste <code>/s/</code>, car le ⟨в⟩ ne déclenche pas l’assimilation de voisement. Transcrivez мягко (doucement). Le ⟨г⟩ ne s’assourdit pas en son partenaire habituel <code>/k/</code>; il emprunte la fricative vélaire <code>/x/</code>, produisant <code>/xk/</code>.</p>
-
-						<p><strong>Par-delà la frontière.</strong> Transcrivez в саду (dans le jardin). Le proclitique ⟨в⟩ s’est assourdi en <code>/f/</code> devant le <code>/s/</code> sourd de son mot hôte. Transcrivez maintenant к Дмитрию (vers Dmitri). Le proclitique ⟨к⟩ s’est voisé en <code>/ɡ/</code> devant le <code>/d/</code> voisé.</p>
+						<p><strong>Par-delà la frontière.</strong> Transcrivez в саду (dans le jardin). Le proclitique ⟨в⟩ s’est assourdi en <code>/f/</code> devant le <code>/s/</code> sourd de son mot hôte. Transcrivez maintenant к Дмитрию (vers Dmitri). Le proclitique ⟨к⟩ s’est voisé en <code>/ɡ/</code> devant le ⟨д⟩ voisé.</p>
 
 						<p><strong>L’effacement.</strong> Transcrivez сердце [ˈsʲɛrtsɨ] (<em>cœur</em>), солнце [ˈsontsɨ] (<em>soleil</em>) et поздно [ˈpoznʌ] (<em>tard</em>). Dans chaque mot, comptez les consonnes dans la ligne cyrillique, puis comptez-les dans la ligne API. Une consonne que la graphie conserve a été silencieusement effacée.</p>
 
@@ -4141,29 +4139,27 @@
 
 						<p>A geminate (from Latin <em>geminus</em>, ‘twin’) is a single consonant sound sung long enough to count twice. Gemination, or consonant doubling, can arise where two words meet, or from a doubled letter in the spelling, though not every doubled letter is sung double. A yellow flag for singers coming from Italian diction: recalibrate for Russian. Where a geminate is actually sung, it must be understated by comparison to its Italian analogue. Russian geminates are only slightly longer than their single counterparts. Grayson advises the singer to “think of speaking the single consonant twice without any break in between.” The second iteration carries no pulse (Grayson 2012, pp. 225–226).</p>
 
-						<p>Most doubled spellings within Russian words are pronounced as single consonants. A recurring example is the word русский, spelled with two ⟨сс⟩ yet pronounced as a single <code>/s/</code>: <code>/ˈru sʲkʲij/</code>. Cross-boundary doubles are usually pronounced as doubled consonants, preserving the phoneme from both adjacent words.</p>
+						<p>Inside a word, most doubled letters are sung as one consonant: русский is spelled with two ⟨с⟩ but is sung with only one <code>/s/</code>, <code>/ˈru sʲkʲij/</code> (Grayson 2012, p. 233). Across a word boundary, a doubled consonant is usually sung double.</p>
 
 						<table>
 						<thead><tr><th>Behaviour</th><th>Clusters</th><th>Examples</th></tr></thead>
 						<tbody>
-						<tr><td>Always doubled</td><td>гг, дд/тд, жж/зж, зз/сз</td><td>отдать, жужжать</td></tr>
-						<tr><td>Mostly doubled, some exceptions</td><td>вв, бб</td><td>ввоз doubles; раввин single</td></tr>
-						<tr><td>Always single within a word, doubled only across boundaries</td><td>рр</td><td>терраса single; актёр рад doubles</td></tr>
-						<tr><td>Usually single, with exceptions</td><td>кк, лл, мм, пп, фф/вф</td><td>аккорд single; мокко doubles</td></tr>
-						<tr><td>Varied, context-dependent</td><td>нн, сс, тт/дт</td><td>ванна, касса, гетто</td></tr>
-						<tr><td>Extremely rare, borrowed</td><td>цц, чч</td><td>палаццо, пиццикато</td></tr>
+						<tr><td>Always doubled</td><td>⟨гг⟩, ⟨дд⟩/⟨тд⟩, ⟨жж⟩/⟨зж⟩, ⟨зз⟩/⟨сз⟩</td><td>отдать, жужжать</td></tr>
+						<tr><td>Mostly doubled, some exceptions</td><td>⟨вв⟩, ⟨бб⟩</td><td>ввоз doubles; раввин single</td></tr>
+						<tr><td>Always single within a word, doubled only across boundaries</td><td>⟨рр⟩</td><td>терраса single; актёр рад doubles</td></tr>
+						<tr><td>Usually single, with exceptions</td><td>⟨кк⟩, ⟨лл⟩, ⟨мм⟩, ⟨пп⟩, ⟨фф⟩/⟨вф⟩</td><td>аккорд single; мокко doubles</td></tr>
+						<tr><td>Varied, context-dependent</td><td>⟨нн⟩, ⟨сс⟩, ⟨тт⟩/⟨дт⟩</td><td>ванна, касса, гетто</td></tr>
+						<tr><td>Extremely rare, borrowed</td><td>⟨цц⟩, ⟨чч⟩</td><td>палаццо, пиццикато</td></tr>
 						</tbody>
 						</table>
 
-						<p><strong>The geminate toggle.</strong> <em>Ilya</em>’s default notation of geminates aligns with Grayson’s preference for doubled IPA symbols. The geminate toggle, in the IPA section of CONTROLS, changes geminate notation throughout the text. Both notations carry the same message: the consonant is long. The choice is how it is written, not what is sung. Again, for whether a doubled spelling is sung long, nothing replaces a native coach’s ear.</p>
+						<p><strong>The geminate toggle.</strong> Grayson treats the two notations, doubled symbols <code>[tt]</code> and a length marker <code>[tː]</code>, as interchangeable (Grayson 2012, p. 226). <em>Ilya</em> writes doubled symbols by default. The geminate toggle, under IPA in CONTROLS, switches the notation throughout the text; what is sung stays the same. It also sets the ⟨щ⟩ toggle below it, from Shcha notation <code>[ʃʲʃʲ]</code> to Length marker <code>[ʃʲː]</code> and back. Whether a doubled spelling is sung long is for a native coach’s ear.</p>
 
 						<h4 id="learn-u7-tryit">Try This in <em>Ilya</em></h4>
 
-						<p>We now hold the complete system: voicing assimilation and the conditions that constrain it, deletion, merger, the rules-of-one, and geminates. What follows is not new material. It is a guided exercise in seeing the principles from Sections 7.1 through 7.8 at work inside <em>Ilya</em>.</p>
+						<p><strong>Voicing assimilation.</strong> Transcribe сбор (collection). The ⟨с⟩ has voiced to <code>/z/</code> before the voiced ⟨б⟩. Now transcribe свобода (freedom). The ⟨с⟩ stays <code>/s/</code>, because ⟨в⟩ does not trigger voicing assimilation. Transcribe мягко (softly). The ⟨г⟩ devoices to <code>/x/</code> rather than <code>/k/</code>, producing <code>/xk/</code>.</p>
 
-						<p><strong>Voicing assimilation.</strong> Transcribe сбор (collection). The ⟨с⟩ has voiced to <code>/z/</code> before the voiced ⟨б⟩: the rightmost obstruent wins. Now transcribe свобода (freedom). The ⟨с⟩ stays <code>/s/</code>, because ⟨в⟩ does not trigger voicing assimilation. Transcribe мягко (softly). The ⟨г⟩ does not devoice to its usual partner <code>/k/</code>; it routes through the velar fricative <code>/x/</code>, producing <code>/xk/</code>.</p>
-
-						<p><strong>Across the boundary.</strong> Transcribe в саду (in the garden). The proclitic ⟨в⟩ has devoiced to <code>/f/</code> before the voiceless <code>/s/</code> of its host word. Now transcribe к Дмитрию (to Dmitri). The proclitic ⟨к⟩ has voiced to <code>/ɡ/</code> before the voiced <code>/d/</code>.</p>
+						<p><strong>Across the boundary.</strong> Transcribe в саду (in the garden). The proclitic ⟨в⟩ has devoiced to <code>/f/</code> before the voiceless <code>/s/</code> of its host word. Now transcribe к Дмитрию (to Dmitri). The proclitic ⟨к⟩ has voiced to <code>/ɡ/</code> before the voiced ⟨д⟩.</p>
 
 						<p><strong>Deletion.</strong> Transcribe сердце [ˈsʲɛrtsɨ] (<em>heart</em>), солнце [ˈsontsɨ] (<em>sun</em>), and поздно [ˈpoznʌ] (<em>late</em>). In each word, count the consonants in the Cyrillic line, then count them in the IPA line. A consonant that the spelling preserves has been silently dropped.</p>
 
