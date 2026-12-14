@@ -59,7 +59,7 @@
 							<h2 id="learn-about">À propos de ce module</h2>
 						</div>
 
-						<p>Les sons du russe chanté ne sont pas aussi éloignés de ce que vous connaissez déjà qu'il n'y parait au premier abord&#160;: nombre de consonnes se comportent exactement comme leurs équivalents dans les langues que vous avez étudiées, et le système vocalique, bien qu'il obéisse à des règles différentes, est plus restreint et plus ordonné que celui de l'anglais. Ce que le russe vous demande n'est pas un saut dans l'inconnu, mais une extension de compétences que vous possédez déjà, guidée par un cadre phonologique rigoureux et bien documenté.</p>
+						<p>Les sons du russe chanté sont plus proches de ce que vous connaissez déjà qu’il n’y parait au premier abord. Nombre de consonnes se comportent exactement comme leurs équivalents dans les langues que vous avez étudiées, et le système vocalique, bien qu’il obéisse à des règles différentes, est plus restreint et plus ordonné que celui de l’anglais. Vous élargirez des compétences que vous possédez déjà, en vous appuyant sur un cadre phonologique clair et bien documenté.</p>
 
 						<p>Quelques éléments utiles avant d'entrer dans le vif du sujet.</p>
 
@@ -2172,7 +2172,7 @@
 							<h2 id="learn-about">About This Module</h2>
 						</div>
 
-						<p>The sounds of sung Russian are not as distant from what you already know as they may first appear: many of the consonants behave exactly as their counterparts do in the languages you have studied, and the vowel system, while it operates under different rules, is smaller and more orderly than English. What Russian asks of you is not a leap into the unknown but an extension of skills you already possess, guided by a clear and well-documented phonological framework.</p>
+						<p>The sounds of sung Russian are closer to what you already know than they may first appear. Many of the consonants behave exactly as their counterparts do in the languages you have studied, and the vowel system, while it operates under different rules, is smaller and more orderly than that of English. You will extend skills you already possess, guided by a clear and well-documented phonological framework.</p>
 
 						<p>A few things worth knowing as we start.</p>
 
