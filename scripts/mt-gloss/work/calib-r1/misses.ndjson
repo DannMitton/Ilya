@@ -1,0 +1,44 @@
+{"id":18,"w":"дрек","p":"noun","ref":"petite ancre","cand":"camelote, merde, saloperie","note":"cand: 'camelote' (junk); ref: 'petite ancre' (small anchor)"}
+{"id":59,"w":"мамин","p":"adj","ref":"Mamine (nom de famille russe)","cand":"de maman, de la mère","note":"ref: surname Mamine; cand: 'de maman' (mother's)"}
+{"id":68,"w":"спешно","p":"adv","ref":"urgent","cand":"à la hâte, rapidement","note":"cand: 'à la hâte' (hastily); ref: 'urgent'"}
+{"id":70,"w":"стаж","p":"noun","ref":"stage","cand":"expérience, ancienneté, service, durée de service, longévité, rang","note":"ref: 'stage' (internship); cand: 'ancienneté' (seniority)"}
+{"id":121,"w":"покамест","p":"adv","ref":"cependant, pendant ce temps","cand":"jusqu’à ce que, tant que","note":"cand: 'jusqu'à ce que' (until); ref: 'pendant ce temps' (meanwhile)"}
+{"id":138,"w":"вена","p":"noun","ref":"Vienne, capitale de l’Autriche; Vienne, rivière autrichienne","cand":"veine","note":"cand: 'veine' (vein); ref: 'Vienne' (city, river)"}
+{"id":154,"w":"кучер","p":"noun","ref":"Koutcher","cand":"cocher","note":"ref: proper name Koutcher; cand: 'cocher' (coachman)"}
+{"id":157,"w":"абаза","p":"noun","ref":"Abaza, ville de la république de Khakassie, en Russie","cand":"infidèle stupide; race de cheval du Caucase","note":"ref: town Abaza; cand: stupid infidel, horse breed"}
+{"id":181,"w":"индеец","p":"noun","ref":"Indien (constellation)","cand":"Indien, Amérindien","note":"ref: Indien (constellation); cand: Native American person"}
+{"id":225,"w":"квас","p":"noun","ref":"Kvas (nom de famille)","cand":"kvas","note":"ref: surname Kvas; cand: kvas (drink)"}
+{"id":230,"w":"козырь","p":"noun","ref":"Kozyr (nom de famille russe)","cand":"atout; argument décisif, utilisé au bon moment pour prendre l’avantage; avantage caché ou non révélé","note":"ref: surname Kozyr; cand: 'atout' (trump)"}
+{"id":235,"w":"мясницкий","p":"adj","ref":"Miasnitskiï","cand":"boucher; de boucher","note":"ref: proper name Miasnitskiï; cand: 'de boucher' (butcher's)"}
+{"id":283,"w":"житься","p":"verb","ref":"vivre","cand":"aller, se passer","note":"cand: 'aller, se passer' (go, happen); ref: 'vivre' (live)"}
+{"id":302,"w":"навыкнуть","p":"verb","ref":"s’habituer","cand":"prendre le coup de main","note":"cand: 'prendre le coup de main' (get the knack); ref: 's'habituer' (get used to)"}
+{"id":310,"w":"шестерня","p":"noun","ref":"pignon","cand":"attelage à six, six chevaux attelés ensemble","note":"cand: six-horse team; ref: 'pignon' (gear pinion)"}
+{"id":334,"w":"корж","p":"noun","ref":"Korj (nom de famille russe)","cand":"grande galette sans levain; fond de gâteau, génoise; fond de tarte","note":"cand: flatbread, cake layer; ref: a Russian surname"}
+{"id":338,"w":"пас","p":"noun","ref":"trace de pas, piste; Une des sangles épaisses sur lesquelles est accrochée la carrosserie du chariot","cand":"passe haute; passe; passe","note":"cand: 'passe' (sports pass); ref: track, trail; carriage strap"}
+{"id":362,"w":"бур","p":"noun","ref":"foret","cand":"Boer","note":"cand: 'Boer'; ref: 'foret' (drill bit)"}
+{"id":401,"w":"рыбник","p":"noun","ref":"rybnik, affluent du Stryï qui coule en Ukraine","cand":"tourte au poisson, tourte traditionnelle au poisson, rybnik","note":"cand: fish pie; ref: Rybnik, a river in Ukraine"}
+{"id":418,"w":"волынский","p":"adj","ref":"Volynskiï (nom de famille russe)","cand":"de Volhynie","note":"cand: 'de Volhynie' (Volhynian); ref: a Russian surname"}
+{"id":485,"w":"качка","p":"noun","ref":"canard","cand":"roulis, tangage","note":"cand: 'roulis, tangage' (rolling, pitching); ref: 'canard' (duck)"}
+{"id":487,"w":"ять","p":"noun","ref":"prendre, saisir","cand":"lettre archaïque iat","note":"cand: the archaic letter yat; ref: 'prendre, saisir' (take, seize)"}
+{"id":496,"w":"прокси","p":"noun","ref":"serveur proxy","cand":"mandataire, représentant","note":"cand: 'mandataire' (legal agent); ref: 'serveur proxy' (network server)"}
+{"id":523,"w":"вылущить","p":"verb","ref":"écorcer","cand":"écosser","note":"cand: 'écosser' (shell pods); ref: 'écorcer' (bark/peel)"}
+{"id":524,"w":"декадентство","p":"noun","ref":"décadentisme","cand":"décadence","note":"cand: 'décadence' (decline); ref: 'décadentisme' (art movement)"}
+{"id":531,"w":"кола","p":"noun","ref":"kola, fleuve côtier de Russie qui coule dans l’oblast de Mourmansk; Kola, ville de l'oblast de Mourmansk, en Russie située dans la péninsule de Kola; Péninsule de Kola","cand":"Coca-Cola; cola","note":"cand: cola drink; ref: Kola river, town, peninsula"}
+{"id":585,"w":"дедушкин","p":"adj","ref":"Dedouchkine (nom de famille russe)","cand":"du grand-père","note":"cand: 'du grand-père'; ref: surname Dedouchkine"}
+{"id":588,"w":"первомайский","p":"adj","ref":"Nom de plusieurs localités de Russie","cand":"du Premier Mai","note":"cand: 'du Premier Mai'; ref: name of Russian localities"}
+{"id":611,"w":"скандализировать","p":"verb","ref":"scandaliser","cand":"nuire à la réputation de quelqu’un par un scandale","note":"cand: harm reputation by scandal; ref: 'scandaliser' (shock, outrage)"}
+{"id":616,"w":"ноздреватый","p":"adj","ref":"Nozdrevatyï (nom de famille russe)","cand":"poreux","note":"cand: 'poreux'; ref: surname Nozdrevatyi"}
+{"id":618,"w":"рождественский","p":"adj","ref":"Rojdestvenskiï (nom de famille russe)","cand":"de Noël","note":"cand: 'de Noël'; ref: surname Rojdestvenski"}
+{"id":644,"w":"перть","p":"noun","ref":"chemin de transhumance des moutons","cand":"maison carélienne","note":"cand: Karelian house; ref: sheep transhumance path"}
+{"id":678,"w":"мурин","p":"noun","ref":"Mourine (nom de famille russe)","cand":"personne noire; Maure","note":"cand: black person, Moor; ref: surname Mourine"}
+{"id":691,"w":"пирог","p":"noun","ref":"Pirog (nom de famille russe)","cand":"tourte; pirog; sexe féminin; vagin ou vulve","note":"cand: pie, vulva; ref: surname Pirog"}
+{"id":724,"w":"юродивый","p":"adj","ref":"fol-en-Christ","cand":"excentrique, fou, toqué, cinglé, dérangé; fou, aliéné, dément","note":"cand: crazy, eccentric; ref: 'fol-en-Christ' (holy fool)"}
+{"id":748,"w":"брак","p":"noun","ref":"défaut, dégât, préjudice, vice","cand":"mariage","note":"cand: 'mariage'; ref: defect, damage"}
+{"id":786,"w":"рудный","p":"adj","ref":"Roudnyï (nom de famille russe)","cand":"de minerai, minier","note":"cand: 'de minerai' (ore); ref: surname Roudnyi only"}
+{"id":796,"w":"кесарев","p":"adj","ref":"Kesarev (nom de famille russe)","cand":"césarien, de César","note":"cand: 'césarien' (Caesarean); ref: surname Kesarev only"}
+{"id":812,"w":"донской","p":"adj","ref":"Donskoï, ville de l'oblast de Toula, en Russie","cand":"du Don","note":"cand: 'du Don' (of the Don); ref: town Donskoi"}
+{"id":822,"w":"ямской","p":"adj","ref":"Village dans la région d’Orel, en Russie; Village dans la région de Riazan, en Russie","cand":"de la poste aux chevaux, de relais","note":"cand: 'de la poste aux chevaux' (coaching); ref: village names"}
+{"id":896,"w":"атласный","p":"adj","ref":"relatif aux atlas géographiques","cand":"de satin, satiné","note":"cand: 'de satin' (satin); ref: relating to atlases"}
+{"id":935,"w":"ключник","p":"noun","ref":"Klioutchnik (nom de famille russe)","cand":"intendant","note":"cand: 'intendant' (steward); ref: surname Klioutchnik"}
+{"id":937,"w":"цех","p":"noun","ref":"corporation d'artisans","cand":"atelier, section","note":"cand: 'atelier' (workshop); ref: 'corporation d artisans' (guild)"}
+{"id":989,"w":"замахать","p":"verb","ref":"faire tournoyer","cand":"se mettre à agiter, battre","note":"cand: 'agiter, battre' (wave, flap); ref: 'faire tournoyer' (whirl)"}

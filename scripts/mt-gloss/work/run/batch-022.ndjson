@@ -1,0 +1,250 @@
+{"id":5501,"w":"дозор","p":"noun","E":"patrol, round"}
+{"id":5502,"w":"докладчик","p":"noun","E":"lecturer; speaker, reporter; rapporteur"}
+{"id":5503,"w":"доминирование","p":"noun","E":"domination, dominance; prevalence"}
+{"id":5504,"w":"домохозяйство","p":"noun","E":"household"}
+{"id":5505,"w":"домочадец","p":"noun","E":"member of household"}
+{"id":5506,"w":"домработница","p":"noun","E":"housekeeper"}
+{"id":5507,"w":"доплата","p":"noun","E":"additional payment, extra charge, surcharge"}
+{"id":5508,"w":"допущение","p":"noun","E":"admission; assumption; permission, allowance"}
+{"id":5509,"w":"доработка","p":"noun","E":"modification, rework, additional work, reworking"}
+{"id":5510,"w":"достояние","p":"noun","E":"property, possessions; asset, heritage, treasure"}
+{"id":5511,"w":"дошкольник","p":"noun","E":"preschool child"}
+{"id":5512,"w":"драматизм","p":"noun","E":"dramatic effect; tension"}
+{"id":5513,"w":"древостой","p":"noun","E":"standing timber, stand of trees"}
+{"id":5514,"w":"дробилка","p":"noun","E":"crusher, grinder, breaker, mincer"}
+{"id":5515,"w":"дробление","p":"noun","E":"crushing, breaking up, splitting; fragmentation, subdivision"}
+{"id":5516,"w":"дружище","p":"noun","E":"old chap, old boy, old fellow"}
+{"id":5517,"w":"единомышленник","p":"noun","E":"like-minded person; associate; accomplice, adherent"}
+{"id":5518,"w":"ельник","p":"noun","E":"fir-grove, fir-plantation, fir / spruce forest"}
+{"id":5519,"w":"естествознание","p":"noun","E":"natural science; natural history"}
+{"id":5520,"w":"жертвоприношение","p":"noun","E":"offering, sacrifice, oblation"}
+{"id":5521,"w":"жетон","p":"noun","E":"token; coin , chip"}
+{"id":5522,"w":"животноводство","p":"noun","E":"cattle breeding, animal husbandry, stock-raising"}
+{"id":5523,"w":"жизнедеятельность","p":"noun","E":"vital activity; life activity"}
+{"id":5524,"w":"заёмщик","p":"noun","E":"borrower, debtor"}
+{"id":5525,"w":"заболеваемость","p":"noun","E":"morbidity, incidence ; sickness rate"}
+{"id":5526,"w":"завиток","p":"noun","E":"curl; swirl; spiral; cartouche; helix"}
+{"id":5527,"w":"завоевание","p":"noun","E":"conquest; winning"}
+{"id":5528,"w":"завуч","p":"noun","E":"director / head of studies"}
+{"id":5529,"w":"завхоз","p":"noun","E":"logistics manager, superintendent, steward"}
+{"id":5530,"w":"задвижка","p":"noun","E":"bolt; door bolt; window catch; damper; slide valve"}
+{"id":5531,"w":"задворки","p":"noun","E":"backyard; boondocks"}
+{"id":5532,"w":"заезд","p":"noun","E":"visit, call; lap, round, heat"}
+{"id":5533,"w":"зажигание","p":"noun","E":"lighting up, firing, igniting; ignition"}
+{"id":5534,"w":"зажим","p":"noun","E":"clamp, clutch, clip, terminal; clampdown, suppression"}
+{"id":5535,"w":"заинтересованность","p":"noun","E":"concernment, interest, commitment; motives"}
+{"id":5536,"w":"закалка","p":"noun","E":"tempering, hardening; training"}
+{"id":5537,"w":"заклинание","p":"noun","E":"incantation, spell"}
+{"id":5538,"w":"законность","p":"noun","E":"legality, lawfulness, legitimacy; rule of law"}
+{"id":5539,"w":"закрепление","p":"noun","E":"fastening, attaching; strengthening; securing; fixing"}
+{"id":5540,"w":"зам","p":"noun","E":"deputy, assistant"}
+{"id":5541,"w":"замедление","p":"noun","E":"slowing down, deceleration; delay"}
+{"id":5542,"w":"замкнутость","p":"noun","E":"unsociability; reticence; insularity; completeness"}
+{"id":5543,"w":"замполит","p":"noun","E":"deputy commander for political affairs"}
+{"id":5544,"w":"замыкание","p":"noun","E":"locking, closing; closure"}
+{"id":5545,"w":"заполнение","p":"noun","E":"filling, filling up, filling in"}
+{"id":5546,"w":"запрещение","p":"noun","E":"ban, banning, prohibition"}
+{"id":5547,"w":"запустение","p":"noun","E":"desolation; neglect; state of disrepair"}
+{"id":5548,"w":"запчасти","p":"noun","E":"spare parts, spares"}
+{"id":5549,"w":"заседатель","p":"noun","E":"assessor"}
+{"id":5550,"w":"застенок","p":"noun","E":"back room; torture chamber; confines"}
+{"id":5551,"w":"застройщик","p":"noun","E":"builder, developer"}
+{"id":5552,"w":"затяжка","p":"noun","E":"puff, inhalation; drawing tight, tightening; tie-bar, baulk, straining beam, string piece"}
+{"id":5553,"w":"зачисление","p":"noun","E":"enrolment, admission"}
+{"id":5554,"w":"зимовка","p":"noun","E":"wintering, spending the winter; hibernation"}
+{"id":5555,"w":"злодейство","p":"noun","E":"misdeed, villainy, evil deed"}
+{"id":5556,"w":"идиотизм","p":"noun","E":"idiocy, imbecility"}
+{"id":5557,"w":"иерарх","p":"noun","E":"hierarch"}
+{"id":5558,"w":"избежание","p":"noun","E":"avoidance"}
+{"id":5559,"w":"извилина","p":"noun","E":"bend, twist, convolution, curve; gyrus"}
+{"id":5560,"w":"извращение","p":"noun","E":"perversion, perversity; distortion"}
+{"id":5561,"w":"измельчение","p":"noun","E":"attrition; breakage; breaking; chipping; chopping; crush; fining; reducing"}
+{"id":5562,"w":"изменчивость","p":"noun","E":"changeableness, mutability; changeability"}
+{"id":5563,"w":"изнеможение","p":"noun","E":"exhaustion, weariness"}
+{"id":5564,"w":"изобретательность","p":"noun","E":"inventiveness, ingenuity, resourcefulness"}
+{"id":5565,"w":"изыск","p":"noun","E":"extravagance, outlandishness"}
+{"id":5566,"w":"именинник","p":"noun","E":"birthday boy/man; name-day boy/man"}
+{"id":5567,"w":"иммунизация","p":"noun","E":"immunization"}
+{"id":5568,"w":"импортёр","p":"noun","E":"importer"}
+{"id":5569,"w":"импотент","p":"noun","E":"impotent"}
+{"id":5570,"w":"инвалидность","p":"noun","E":"disability, invalidism"}
+{"id":5571,"w":"инвентаризация","p":"noun","E":"inventory, stocktaking; inventory taking, inventory control"}
+{"id":5572,"w":"инвентарь","p":"noun","E":"inventory, stock"}
+{"id":5573,"w":"индексация","p":"noun","E":"indexation"}
+{"id":5574,"w":"индивид","p":"noun","E":"individual"}
+{"id":5575,"w":"индукция","p":"noun","E":"induction, inductance"}
+{"id":5576,"w":"индустриализация","p":"noun","E":"industrialization"}
+{"id":5577,"w":"инструктаж","p":"noun","E":"briefing, instruction, instructing; training"}
+{"id":5578,"w":"инструментарий","p":"noun","E":"instruments, tools , instrumentarium, tooling, toolkit, toolset"}
+{"id":5579,"w":"инсценировка","p":"noun","E":"staging; direction; dramatization; performance; pretence"}
+{"id":5580,"w":"интеллигентность","p":"noun","E":"intelligence, intellectuality"}
+{"id":5581,"w":"интерпретация","p":"noun","E":"interpretation, understanding"}
+{"id":5582,"w":"исключительность","p":"noun","E":"exceptionality; exclusiveness; singleness"}
+{"id":5583,"w":"истинность","p":"noun","E":"fact, sooth, truth, verity, validity"}
+{"id":5584,"w":"истолкование","p":"noun","E":"interpretation; construing; illumination"}
+{"id":5585,"w":"исцеление","p":"noun","E":"cure; healing; recovery"}
+{"id":5586,"w":"казачество","p":"noun","E":"the Cossacks"}
+{"id":5587,"w":"каморка","p":"noun","E":"closet, a small room"}
+{"id":5588,"w":"капитализация","p":"noun","E":"capitalization"}
+{"id":5589,"w":"картотека","p":"noun","E":"file cabinet, document cabinet, card index"}
+{"id":5590,"w":"картофелина","p":"noun","E":"an individual potato"}
+{"id":5591,"w":"квартплата","p":"noun","E":"rent"}
+{"id":5592,"w":"кинематография","p":"noun","E":"cinema, cinematography, filmmaking"}
+{"id":5593,"w":"кинетика","p":"noun","E":"kinetics"}
+{"id":5594,"w":"кинозвезда","p":"noun","E":"movie star"}
+{"id":5595,"w":"кинорежиссёр","p":"noun","E":"film director"}
+{"id":5596,"w":"киностудия","p":"noun","E":"film studio"}
+{"id":5597,"w":"кинофестиваль","p":"noun","E":"film festival"}
+{"id":5598,"w":"кипа","p":"noun","E":"pile, stack; bale, pack"}
+{"id":5599,"w":"кипяток","p":"noun","E":"boiling water; hot water served as a hot beverage; water that was boiled and then cooled to room temperature, as for example to make nonpotable tapwater be potable; a hot-tempered person"}
+{"id":5600,"w":"кладка","p":"noun","E":"laying , placing; masonry, brickwork, walling; laying , hatch, clutch"}
+{"id":5601,"w":"клиентура","p":"noun","E":"clientele"}
+{"id":5602,"w":"клич","p":"noun","E":"call; appeal"}
+{"id":5603,"w":"комдив","p":"noun","E":"divisional commander"}
+{"id":5604,"w":"композиция","p":"noun","E":"composition; arrangement, layout"}
+{"id":5605,"w":"комфорт","p":"noun","E":"comfort"}
+{"id":5606,"w":"конверсия","p":"noun","E":"conversion"}
+{"id":5607,"w":"конкурентоспособность","p":"noun","E":"competitiveness"}
+{"id":5608,"w":"консерватизм","p":"noun","E":"conservatism"}
+{"id":5609,"w":"консолидация","p":"noun","E":"consolidation, union"}
+{"id":5610,"w":"конспирация","p":"noun","E":"conspiracy, secrecy"}
+{"id":5611,"w":"конструирование","p":"noun","E":"constructing, designing"}
+{"id":5612,"w":"конфискация","p":"noun","E":"confiscation, sequestration"}
+{"id":5613,"w":"конфуз","p":"noun","E":"discomfiture; embarrassing situation"}
+{"id":5614,"w":"конъюнктура","p":"noun","E":"conjuncture, state of affairs"}
+{"id":5615,"w":"кооператив","p":"noun","E":"cooperative, co-op"}
+{"id":5616,"w":"координация","p":"noun","E":"coordination, dispatching, managing"}
+{"id":5617,"w":"кормилец","p":"noun","E":"breadwinner, supporter"}
+{"id":5618,"w":"корректив","p":"noun","E":"correction, amendment"}
+{"id":5619,"w":"корректировка","p":"noun","E":"correction, correcting"}
+{"id":5620,"w":"корточки","p":"noun","E":"haunches"}
+{"id":5621,"w":"костяшка","p":"noun","E":"knuckle; abacus bead; a small ivory, bone, or plastic object, boardgame piece"}
+{"id":5622,"w":"котировка","p":"noun","E":"quotation; listing"}
+{"id":5623,"w":"крайность","p":"noun","E":"extremity, extreme measure"}
+{"id":5624,"w":"краткость","p":"noun","E":"brevity, conciseness, shortness"}
+{"id":5625,"w":"кредитование","p":"noun","E":"crediting, bank loans"}
+{"id":5626,"w":"кромка","p":"noun","E":"edge, ridge"}
+{"id":5627,"w":"крупинка","p":"noun","E":"grain"}
+{"id":5628,"w":"крутизна","p":"noun","E":"steepness; toughness, coolness, awesomeness"}
+{"id":5629,"w":"кубометр","p":"noun","E":"cubic metre"}
+{"id":5630,"w":"культивирование","p":"noun","E":"cultivation, cultivating; culturing"}
+{"id":5631,"w":"куплет","p":"noun","E":"verse, couplet, stanza; satirical songs"}
+{"id":5632,"w":"кьянти","p":"noun","E":"Chianti"}
+{"id":5633,"w":"лайнер","p":"noun","E":"liner"}
+{"id":5634,"w":"лауреат","p":"noun","E":"laureate, prizewinner"}
+{"id":5635,"w":"ленинградец","p":"noun","E":"resident of Leningrad"}
+{"id":5636,"w":"ликвидность","p":"noun","E":"liquidity"}
+{"id":5637,"w":"ликование","p":"noun","E":"exultation, jubilation; triumph"}
+{"id":5638,"w":"лилипут","p":"noun","E":"Lilliputian; dwarf; someone insignificant"}
+{"id":5639,"w":"лимузин","p":"noun","E":"limousine"}
+{"id":5640,"w":"литературовед","p":"noun","E":"literary critic, specialist in study of literature"}
+{"id":5641,"w":"лицензирование","p":"noun","E":"licensing/licencing"}
+{"id":5642,"w":"локатор","p":"noun","E":"locator, radar set"}
+{"id":5643,"w":"лояльность","p":"noun","E":"loyalty, allegiance; benevolence, good intentions; accommodativeness; lenience, laxity, indulgence, permissiveness"}
+{"id":5644,"w":"любезность","p":"noun","E":"courtesy, politeness, civility; kindness; favour/favor"}
+{"id":5645,"w":"малость","p":"noun","E":"smallness, trifle; tiny bit, a little bit; somewhat"}
+{"id":5646,"w":"маневр","p":"noun","E":"maneuver"}
+{"id":5647,"w":"манжета","p":"noun","E":"cuff, manchette; wristband"}
+{"id":5648,"w":"манипуляция","p":"noun","E":"manipulation"}
+{"id":5649,"w":"маразм","p":"noun","E":"marasmus; senility; idiocy, asininity"}
+{"id":5650,"w":"марево","p":"noun","E":"haze, mirage"}
+{"id":5651,"w":"маркетинг","p":"noun","E":"marketing"}
+{"id":5652,"w":"массовка","p":"noun","E":"mass meeting, rally; crowd scene"}
+{"id":5653,"w":"медик","p":"noun","E":"medic"}
+{"id":5654,"w":"медпункт","p":"noun","E":"first-aid post, aid station; infirmary"}
+{"id":5655,"w":"мемориал","p":"noun","E":"memorial"}
+{"id":5656,"w":"метание","p":"noun","E":"throwing; casting; tossing; inconstancy, blowing hot and cold"}
+{"id":5657,"w":"мечтание","p":"noun","E":"dreaming, daydreaming"}
+{"id":5658,"w":"минимизация","p":"noun","E":"minimization"}
+{"id":5659,"w":"мироощущение","p":"noun","E":"attitude, disposition"}
+{"id":5660,"w":"миротворец","p":"noun","E":"peacemaker"}
+{"id":5661,"w":"мирянин","p":"noun","E":"layman"}
+{"id":5662,"w":"младенчество","p":"noun","E":"infancy, babyhood"}
+{"id":5663,"w":"множественность","p":"noun","E":"multiplicity; plurality"}
+{"id":5664,"w":"мобильность","p":"noun","E":"mobility"}
+{"id":5665,"w":"моделирование","p":"noun","E":"modelling/modeling, simulation"}
+{"id":5666,"w":"модельер","p":"noun","E":"modeller, fashion designer"}
+{"id":5667,"w":"молебен","p":"noun","E":"public prayer, church service"}
+{"id":5668,"w":"молодняк","p":"noun","E":"young animals, cubs; underwood, saplings; offspring, youngsters, young generation"}
+{"id":5669,"w":"монашество","p":"noun","E":"monkhood; monasticism"}
+{"id":5670,"w":"монополист","p":"noun","E":"monopolist"}
+{"id":5671,"w":"мутация","p":"noun","E":"mutation"}
+{"id":5672,"w":"муть","p":"noun","E":"dregs, mud, blur; slime sediment; nonsense, froth, foam"}
+{"id":5673,"w":"мэтр","p":"noun","E":"master, maître"}
+{"id":5674,"w":"мякоть","p":"noun","E":"flesh ; pulp"}
+{"id":5675,"w":"наблюдательность","p":"noun","E":"observation , power / keenness of observation"}
+{"id":5676,"w":"наваждение","p":"noun","E":"delusion, hallucination; obsession"}
+{"id":5677,"w":"наведение","p":"noun","E":"induction; aiming, pointing, homing, guidance; establishing, putting"}
+{"id":5678,"w":"наводчик","p":"noun","E":"gunlayer; tipper-off; person who finds a likely place for robbery, marker"}
+{"id":5679,"w":"наглядность","p":"noun","E":"clearness, obviousness; use of visual methods, use of visual aids"}
+{"id":5680,"w":"награждение","p":"noun","E":"rewarding; decorating"}
+{"id":5681,"w":"надёжность","p":"noun","E":"reliability; trustworthiness; dependability; security"}
+{"id":5682,"w":"надрыв","p":"noun","E":"slight tear, rent; breakdown, anguish"}
+{"id":5683,"w":"наезд","p":"noun","E":"flying visit; inroad, raid, incursion; running-down accident; zoom-in, dollying in; shakedown, armtwisting, bullying, bullyboy tactics"}
+{"id":5684,"w":"нажатие","p":"noun","E":"pressing"}
+{"id":5685,"w":"нажим","p":"noun","E":"pressure, push; emphasis; thick line"}
+{"id":5686,"w":"наивность","p":"noun","E":"naïveté, naivety"}
+{"id":5687,"w":"накал","p":"noun","E":"incandescence; tension, heat"}
+{"id":5688,"w":"накладка","p":"noun","E":"cover plate, cover strap, cover piece; hairpiece, false hair; slip, blunder, mess-up, error"}
+{"id":5689,"w":"наклонность","p":"noun","E":"inclination, leaning, propensity"}
+{"id":5690,"w":"наколка","p":"noun","E":"headdress; tattoo; trick, ruse, practical joke"}
+{"id":5691,"w":"накопление","p":"noun","E":"accumulation; cumulation; accumulated funds, savings"}
+{"id":5692,"w":"налаживание","p":"noun","E":"arrangement, establishment; adjustment, tuning"}
+{"id":5693,"w":"налогообложение","p":"noun","E":"taxation, taxing, imposition of tax"}
+{"id":5694,"w":"нанесение","p":"noun","E":"putting, inflicting"}
+{"id":5695,"w":"написание","p":"noun","E":"writing, way of writing, spelling"}
+{"id":5696,"w":"наполнение","p":"noun","E":"filling"}
+{"id":5697,"w":"направленность","p":"noun","E":"direction, orientation; trend"}
+{"id":5698,"w":"нарастание","p":"noun","E":"growth, augmenting, rising"}
+{"id":5699,"w":"нарком","p":"noun","E":"people's commissar"}
+{"id":5700,"w":"наркомат","p":"noun","E":"people's commissariat"}
+{"id":5701,"w":"наручник","p":"noun","E":"manacle, shackle; handcuff"}
+{"id":5702,"w":"наследственность","p":"noun","E":"heredity"}
+{"id":5703,"w":"наставление","p":"noun","E":"directions, instructions; admonition, precept, exhortation; manual"}
+{"id":5704,"w":"настой","p":"noun","E":"infusion"}
+{"id":5705,"w":"настороженность","p":"noun","E":"vigilance, watchfulness, alertness"}
+{"id":5706,"w":"настояние","p":"noun","E":"insistence, insisting"}
+{"id":5707,"w":"натуга","p":"noun","E":"effort, strain"}
+{"id":5708,"w":"натяжка","p":"noun","E":"stretching, pulling; stretch, strained interpretation"}
+{"id":5709,"w":"нахождение","p":"noun","E":"finding; being"}
+{"id":5710,"w":"начисление","p":"noun","E":"charging, extra sum"}
+{"id":5711,"w":"невозможность","p":"noun","E":"impossibility"}
+{"id":5712,"w":"невыполнение","p":"noun","E":"nonfulfilment; failure to carry out; failure to execute"}
+{"id":5713,"w":"недействительность","p":"noun","E":"invalidity, inefficiency, ineffectiveness"}
+{"id":5714,"w":"недоброжелатель","p":"noun","E":"evil wisher, illwisher"}
+{"id":5715,"w":"недостаточность","p":"noun","E":"insufficiency, shortage, lack, inadequacy; insufficiency"}
+{"id":5716,"w":"нежелание","p":"noun","E":"unwillingness, reluctance, disinclination"}
+{"id":5717,"w":"незнание","p":"noun","E":"ignorance, lack of knowledge"}
+{"id":5718,"w":"неизвестность","p":"noun","E":"uncertainty; obscurity"}
+{"id":5719,"w":"неимение","p":"noun","E":"absence, lack, want"}
+{"id":5720,"w":"неисполнение","p":"noun","E":"nonfulfilment; failure to execute"}
+{"id":5721,"w":"нейтрализация","p":"noun","E":"neutralization"}
+{"id":5722,"w":"неловкость","p":"noun","E":"awkwardness; clumsiness; discomfort"}
+{"id":5723,"w":"нелюбовь","p":"noun","E":"dislike"}
+{"id":5724,"w":"неоднородность","p":"noun","E":"heterogeneity, dissimilarity"}
+{"id":5725,"w":"неосторожность","p":"noun","E":"carelessness; imprudence"}
+{"id":5726,"w":"неподвижность","p":"noun","E":"immobility"}
+{"id":5727,"w":"неполноценность","p":"noun","E":"badness, deficiency, inferiority"}
+{"id":5728,"w":"непонимание","p":"noun","E":"incomprehension, lack of understanding; misunderstanding"}
+{"id":5729,"w":"непрерывность","p":"noun","E":"continuity"}
+{"id":5730,"w":"непривычка","p":"noun","E":"lack of habit"}
+{"id":5731,"w":"неравенство","p":"noun","E":"inequality"}
+{"id":5732,"w":"неровность","p":"noun","E":"unevenness, roughness; unequality"}
+{"id":5733,"w":"несвобода","p":"noun","E":"unfreedom, slavery, captivity"}
+{"id":5734,"w":"несение","p":"noun","E":"carrying out, performance, execution; fulfilment"}
+{"id":5735,"w":"несовместимость","p":"noun","E":"incompatibility"}
+{"id":5736,"w":"несогласие","p":"noun","E":"disagreement"}
+{"id":5737,"w":"несоответствие","p":"noun","E":"discrepancy, disparity, lack of correspondence"}
+{"id":5738,"w":"несостоятельность","p":"noun","E":"insolvency, failure; modest means; unfoundedness, groundlessness, flimsiness, unsoundness"}
+{"id":5739,"w":"неспособность","p":"noun","E":"inability, incompetence, incapacity"}
+{"id":5740,"w":"нестабильность","p":"noun","E":"instability"}
+{"id":5741,"w":"нетерпимость","p":"noun","E":"intolerance"}
+{"id":5742,"w":"неуважение","p":"noun","E":"disrespect, lack of respect"}
+{"id":5743,"w":"неудачник","p":"noun","E":"unlucky fellow / person; loser"}
+{"id":5744,"w":"неудобство","p":"noun","E":"inconvenience; discomfort"}
+{"id":5745,"w":"неудовлетворённость","p":"noun","E":"dissatisfaction, discontent"}
+{"id":5746,"w":"неудовольствие","p":"noun","E":"displeasure"}
+{"id":5747,"w":"неурядица","p":"noun","E":"confusion, disorder, mess; squabbling, arguing"}
+{"id":5748,"w":"неустойчивость","p":"noun","E":"instability, unsteadiness"}
+{"id":5749,"w":"новатор","p":"noun","E":"innovator"}
+{"id":5750,"w":"новация","p":"noun","E":"novelty, innovation; novation"}

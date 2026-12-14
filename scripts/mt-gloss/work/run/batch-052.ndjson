@@ -1,0 +1,250 @@
+{"id":13001,"w":"накат","p":"noun","E":"groundswell; follow; rolling"}
+{"id":13002,"w":"обрамление","p":"noun","E":"frame, framing, setting"}
+{"id":13003,"w":"оглашение","p":"noun","E":"announcement, publication, proclaiming"}
+{"id":13004,"w":"одержимость","p":"noun","E":"obsession, diabolism, possession"}
+{"id":13005,"w":"сокурсник","p":"noun","E":"fellow student, classmate"}
+{"id":13006,"w":"студенчество","p":"noun","E":"time when one is a student; students"}
+{"id":13007,"w":"твердь","p":"noun","E":"dry land, earth; firmament"}
+{"id":13008,"w":"всеуслышание","p":"noun","E":"only used in the expression"}
+{"id":13009,"w":"дублирование","p":"noun","E":"doubling, duplication; dubbing"}
+{"id":13010,"w":"прятки","p":"noun","E":"hide and seek"}
+{"id":13011,"w":"наводнять","p":"verb","E":"to flood"}
+{"id":13012,"w":"маслить","p":"verb","E":"to butter; to oil"}
+{"id":13013,"w":"заманивание","p":"noun","E":"enticement"}
+{"id":13014,"w":"сманивать","p":"verb","E":"to entice, to lure"}
+{"id":13015,"w":"холодать","p":"verb","E":"to grow cold; to get cold, suffer from cold"}
+{"id":13016,"w":"брудершафт","p":"noun","E":"usually only in the expression"}
+{"id":13017,"w":"бизнес-план","p":"noun","E":"business plan"}
+{"id":13018,"w":"выправка","p":"noun","E":"straightening, correcting; deportment, bearing"}
+{"id":13019,"w":"выразитель","p":"noun","E":"exponent, spokesman, mouthpiece"}
+{"id":13020,"w":"неопытность","p":"noun","E":"inexperience"}
+{"id":13021,"w":"происшедшее","p":"noun","E":"what has happened, incident"}
+{"id":13022,"w":"двадцатка","p":"noun","E":"twenty; twenty roubles, dollars, etc; number twenty"}
+{"id":13023,"w":"оскал","p":"noun","E":"grin, bared teeth"}
+{"id":13024,"w":"подвижка","p":"noun","E":"shift, movement; progress, advancement"}
+{"id":13025,"w":"предгорье","p":"noun","E":"foothill"}
+{"id":13026,"w":"автозапчасти","p":"noun","E":"spare parts for cars"}
+{"id":13027,"w":"отложительный","p":"adj","E":"ablative"}
+{"id":13028,"w":"самоустраняться","p":"verb","E":"to keep oneself aloof, to get out of, to distance oneself from, to dodge"}
+{"id":13029,"w":"всё же","p":"adv","E":"nevertheless, still, yet, however, that said"}
+{"id":13030,"w":"ненормальность","p":"noun","E":"abnormality, irregularity; insanity"}
+{"id":13031,"w":"неправильность","p":"noun","E":"incorrectness; abnormality, irregularity"}
+{"id":13032,"w":"акселерометр","p":"noun","E":"accelerometer"}
+{"id":13033,"w":"приемлемость","p":"noun","E":"acceptability, admissability"}
+{"id":13034,"w":"допустимость","p":"noun","E":"admissibility, permissibility"}
+{"id":13035,"w":"акцессия","p":"noun","E":"accession"}
+{"id":13036,"w":"акколада","p":"noun","E":"accolade"}
+{"id":13037,"w":"приспешник","p":"noun","E":"accomplice, stooge, henchman"}
+{"id":13038,"w":"подельник","p":"noun","E":"accomplice, stooge"}
+{"id":13039,"w":"аудиоплёнка","p":"noun","E":"audiotape"}
+{"id":13040,"w":"вверх дном","p":"adv","E":"upside down, topsy-turvy; at sixes and sevens"}
+{"id":13041,"w":"не в ладах","p":"adv","E":"at odds"}
+{"id":13042,"w":"сентиментальность","p":"noun","E":"sentimentality"}
+{"id":13043,"w":"серьёз","p":"noun","E":"seriousness"}
+{"id":13044,"w":"телекоммуникация","p":"noun","E":"telecommunication"}
+{"id":13045,"w":"удалённость","p":"noun","E":"remoteness"}
+{"id":13046,"w":"блюститель","p":"noun","E":"guardian, keeper, warden"}
+{"id":13047,"w":"интенсификация","p":"noun","E":"intensification"}
+{"id":13048,"w":"таймер","p":"noun","E":"timer"}
+{"id":13049,"w":"конкретность","p":"noun","E":"concreteness"}
+{"id":13050,"w":"ментальность","p":"noun","E":"mentality"}
+{"id":13051,"w":"психотерапевт","p":"noun","E":"psychotherapist"}
+{"id":13052,"w":"ротация","p":"noun","E":"rotation; rotary press"}
+{"id":13053,"w":"эмоциональность","p":"noun","E":"emotionality"}
+{"id":13054,"w":"госбюджет","p":"noun","E":"national budget, state budget"}
+{"id":13055,"w":"госзаказ","p":"noun","E":"national order, state order"}
+{"id":13056,"w":"стагнация","p":"noun","E":"stagnation"}
+{"id":13057,"w":"кресло-коляска","p":"noun","E":"wheelchair"}
+{"id":13058,"w":"наглец","p":"noun","E":"an impudent, insolent person"}
+{"id":13059,"w":"отшиб","p":"noun","E":"remoteness, apartness, usually in combination with на"}
+{"id":13060,"w":"-ыч","p":"suffix","E":"A masculine patronymic suffix added to a given name ending in a hard consonant: son of"}
+{"id":13061,"w":"пасюк","p":"noun","E":"rat"}
+{"id":13062,"w":"веда","p":"noun","E":"Veda"}
+{"id":13063,"w":"пона-","p":"prefix","E":"a quantity of, a lot of; to indicate pointless action"}
+{"id":13064,"w":"биение","p":"noun","E":"beating, beat, throb, pulse"}
+{"id":13065,"w":"биотехнология","p":"noun","E":"biotechnology"}
+{"id":13066,"w":"добывание","p":"noun","E":"getting, procuring; extraction, mining"}
+{"id":13067,"w":"неблагополучие","p":"noun","E":"trouble, bad luck"}
+{"id":13068,"w":"обеспокоенность","p":"noun","E":"concern, worry, anxiety"}
+{"id":13069,"w":"оснащённость","p":"noun","E":"being equipped, equipment"}
+{"id":13070,"w":"айфон","p":"noun","E":"iPhone"}
+{"id":13071,"w":"примыкание","p":"noun","E":"junction"}
+{"id":13072,"w":"рёшти","p":"noun","E":"rösti"}
+{"id":13073,"w":"если бы, да кабы, да во рту росли грибы, тогда бы был не рот, а целый огород","p":"phrase","E":"to indicate that the speaker would be successful if they ignored all ifs, ands, or buts; compare ifs and ans; to indicate wishful thinking of the other person"}
+{"id":13074,"w":"драник","p":"noun","E":"thick potato pancake"}
+{"id":13075,"w":"издирать","p":"verb","E":"to rend, to tear; to scratch all over"}
+{"id":13076,"w":"погнуть","p":"verb","E":"to bend"}
+{"id":13077,"w":"невзвидеть","p":"verb","E":"to have headache due to various emotions"}
+{"id":13078,"w":"двоично-пятеричный","p":"adj","E":"biquinary"}
+{"id":13079,"w":"вспахивать","p":"verb","E":"to till; to turn up, to plow up, to loosen , leaving marks on the surface"}
+{"id":13080,"w":"гнусавить","p":"verb","E":"to speak with changed timbre"}
+{"id":13081,"w":"фетишизм","p":"noun","E":"fetishism"}
+{"id":13082,"w":"перекусывать","p":"verb","E":"to cut/bite through, to bite off; to have a bite, to have a snack, to snatch a mouthful"}
+{"id":13083,"w":"нервировать","p":"verb","E":"to make nervous, to unnerve; to irritate; to fidget; to get on someone's nerves"}
+{"id":13084,"w":"птичий язык","p":"noun","E":"language of the birds; Greek"}
+{"id":13085,"w":"мужское достоинство","p":"noun","E":"male honor; manhood"}
+{"id":13086,"w":"с лишком","p":"adv","E":"a little over"}
+{"id":13087,"w":"лишок","p":"noun","E":"surplus, excess"}
+{"id":13088,"w":"многоголосие","p":"noun","E":"polyphony"}
+{"id":13089,"w":"руфер","p":"noun","E":"roofer"}
+{"id":13090,"w":"собачник","p":"noun","E":"dog hunter"}
+{"id":13091,"w":"догхантер","p":"noun","E":"dog hunter"}
+{"id":13092,"w":"руфинг","p":"noun","E":"roofing"}
+{"id":13093,"w":"руферство","p":"noun","E":"roofing"}
+{"id":13094,"w":"эконометрика","p":"noun","E":"econometrics"}
+{"id":13095,"w":"эконометрия","p":"noun","E":"econometrics"}
+{"id":13096,"w":"эконометрический","p":"adj","E":"econometric"}
+{"id":13097,"w":"питахайя","p":"noun","E":"dragon fruit, pitaya/pitahaya"}
+{"id":13098,"w":"джекфрут","p":"noun","E":"jackfruit"}
+{"id":13099,"w":"золотник","p":"noun","E":"zolotnik; a scruple, an ounce; prospector; piston, slide; piston valve"}
+{"id":13100,"w":"пивнушка","p":"noun","E":"bar, pub"}
+{"id":13101,"w":"раз в году и палка стреляет","p":"phrase","E":"to indicate that even improbable events sometimes occur"}
+{"id":13102,"w":"дивчина","p":"noun","E":"girl contexts)"}
+{"id":13103,"w":"простодушие","p":"noun","E":"simpleness, naïveté, innocence, simple-heartedness, open-heartedness"}
+{"id":13104,"w":"радийный","p":"adj","E":"radio; radio-equipped"}
+{"id":13105,"w":"контрабандный","p":"adj","E":"contraband"}
+{"id":13106,"w":"разглашение","p":"noun","E":"disclosure, divulgation"}
+{"id":13107,"w":"госкомитет","p":"noun","E":"government committee, state committee"}
+{"id":13108,"w":"дисбаланс","p":"noun","E":"disbalance, imbalance"}
+{"id":13109,"w":"со скрипом","p":"adv","E":"with difficulty; reluctantly"}
+{"id":13110,"w":"опережение","p":"noun","E":"advance, lead, outrunning"}
+{"id":13111,"w":"платёжеспособность","p":"noun","E":"solvency, ability to pay, paying capacity"}
+{"id":13112,"w":"гулянка","p":"noun","E":"outing, party"}
+{"id":13113,"w":"тут как тут","p":"adv","E":"already there; there he is, they they are, etc."}
+{"id":13114,"w":"госаппарат","p":"noun","E":"state machinery"}
+{"id":13115,"w":"недоработка","p":"noun","E":"imperfection, shortcoming"}
+{"id":13116,"w":"нотация","p":"noun","E":"homily, lecture, reprimand; notation"}
+{"id":13117,"w":"объезд","p":"noun","E":"detour, diversion, deviation, circuit"}
+{"id":13118,"w":"гурукула","p":"noun","E":"gurukula"}
+{"id":13119,"w":"кладовщик","p":"noun","E":"storekeeper, warehouseman, stockman, storeman"}
+{"id":13120,"w":"дворецкий","p":"noun","E":"butler"}
+{"id":13121,"w":"фрактал","p":"noun","E":"fractal"}
+{"id":13122,"w":"разведданные","p":"noun","E":"intelligence"}
+{"id":13123,"w":"конъюнктивит","p":"noun","E":"conjunctivitis"}
+{"id":13124,"w":"дом терпимости","p":"noun","E":"brothel"}
+{"id":13125,"w":"саманный","p":"adj","E":"adobe"}
+{"id":13126,"w":"подтупить","p":"verb","E":"to blunt slightly"}
+{"id":13127,"w":"сидячий","p":"adj","E":"sedentary, sitting, sit-down, with seats"}
+{"id":13128,"w":"качание","p":"noun","E":"rocking, swinging, oscillation, swaying, swing; pumping"}
+{"id":13129,"w":"литературоведение","p":"noun","E":"literary science"}
+{"id":13130,"w":"жупел","p":"noun","E":"brimstone; bogeyman, bête noire"}
+{"id":13131,"w":"метать бисер перед свиньями","p":"verb","E":"to cast pearls before swine"}
+{"id":13132,"w":"прибабах","p":"noun","E":"calling card"}
+{"id":13133,"w":"подпитка","p":"noun","E":"supplementation, recharge, replenishment; feed"}
+{"id":13134,"w":"психоанализ","p":"noun","E":"psychoanalysis"}
+{"id":13135,"w":"одну минуточку","p":"intj","E":"wait a minute, one moment, please"}
+{"id":13136,"w":"секундочку","p":"intj","E":"wait a moment; stop!; right"}
+{"id":13137,"w":"институт благородных девиц","p":"noun","E":"finishing school for daughters of nobility; high society, a place for delicate and refined people"}
+{"id":13138,"w":"многая лета","p":"phrase","E":"wish for longevity, many years"}
+{"id":13139,"w":"многолетие","p":"noun","E":"the proclamation of the words мно́гая ле́та during solemn worship, weddings, etc"}
+{"id":13140,"w":"внутриполовой","p":"adj","E":"intrasexual"}
+{"id":13141,"w":"коряга","p":"noun","E":"snag"}
+{"id":13142,"w":"скоп","p":"noun","E":"group, accumulation; stock, savings"}
+{"id":13143,"w":"сумятица","p":"noun","E":"bustle, commotion, turmoil"}
+{"id":13144,"w":"шаманить","p":"verb","E":"to conjure; to practise witchcraft; to tinker, to fix something; to work; to bring"}
+{"id":13145,"w":"кудахтать","p":"verb","E":"to cackle, to cluck"}
+{"id":13146,"w":"проще говоря","p":"adv","E":"in layman's terms; phrased simply, without jargon"}
+{"id":13147,"w":"в меру своего понимания","p":"adv","E":"according to one's understanding; as far as one can understand with the data and knowledge available at the moment"}
+{"id":13148,"w":"в основном","p":"adv","E":"for the most part, by and large"}
+{"id":13149,"w":"как мне сказали","p":"adv","E":"so they say"}
+{"id":13150,"w":"кьят","p":"noun","E":"kyat"}
+{"id":13151,"w":"-сочить","p":"combining_form","E":"Combining form used to form prefixed perfective verbs meaning approximately \"to emit, to ooze, to juice\""}
+{"id":13152,"w":"перпендикулярный","p":"adj","E":"perpendicular"}
+{"id":13153,"w":"выплакивать","p":"verb","E":"to obtain by weeping, to get by dint of one's tears; to sob out"}
+{"id":13154,"w":"нефтесборщик","p":"noun","E":"oil spill boat, pollution control ship"}
+{"id":13155,"w":"створять","p":"verb","E":"to arrange to be in a straight line; to close the flap of"}
+{"id":13156,"w":"нафталинный","p":"adj","E":"naphthalene"}
+{"id":13157,"w":"нафталиновый","p":"adj","E":"naphthalene"}
+{"id":13158,"w":"кантонист","p":"noun","E":"cantonist"}
+{"id":13159,"w":"по сути","p":"adv","E":"in an essential manner; in essence"}
+{"id":13160,"w":"смоляной","p":"adj","E":"tar, pitch; tarry; tarred; jet-black, pitch-black, glossy black"}
+{"id":13161,"w":"доброго времени суток","p":"intj","E":"good time of day, good morning/afternoon/evening"}
+{"id":13162,"w":"заточник","p":"noun","E":"tool grinder, sharpener, tool dresser, grinderman"}
+{"id":13163,"w":"прожидь","p":"noun","E":"admixture of Jewish blood"}
+{"id":13164,"w":"ужастик","p":"noun","E":"horror movie"}
+{"id":13165,"w":"хибара","p":"noun","E":"hovel, shack; flop, shanty"}
+{"id":13166,"w":"тюркский","p":"adj","E":"Turkic"}
+{"id":13167,"w":"мойва","p":"noun","E":"capelin"}
+{"id":13168,"w":"закипятить","p":"verb","E":"to boil"}
+{"id":13169,"w":"золотая молодёжь","p":"noun","E":"jeunesse dorée, bright young things"}
+{"id":13170,"w":"на улице","p":"adv","E":"Used other than figuratively or idiomatically: see на , у́лице; outside, outdoors"}
+{"id":13171,"w":"тупарь","p":"noun","E":"a stupid, dumb man"}
+{"id":13172,"w":"неуважительный","p":"adj","E":"flippant, disrespectful, irreverent"}
+{"id":13173,"w":"заставка","p":"noun","E":"headpiece, headband; signature tune, theme song; opening sequence, intro; splash screen"}
+{"id":13174,"w":"забухать","p":"verb","E":"to start drinking alcohol, to take up booze"}
+{"id":13175,"w":"покладать","p":"verb","E":"almost exclusively in expressions"}
+{"id":13176,"w":"волосинка","p":"noun","E":"hair"}
+{"id":13177,"w":"кастинг","p":"noun","E":"casting"}
+{"id":13178,"w":"тарт","p":"noun","E":"tart"}
+{"id":13179,"w":"возбранить","p":"verb","E":"to prohibit, to forbid"}
+{"id":13180,"w":"вчувствоваться","p":"verb","E":"to empathize"}
+{"id":13181,"w":"почесушки","p":"noun","E":"scratch"}
+{"id":13182,"w":"потягушки","p":"noun","E":"stretching"}
+{"id":13183,"w":"будьте добры","p":"intj","E":"please, would you be so kind"}
+{"id":13184,"w":"гопнический","p":"adj","E":"gopnik"}
+{"id":13185,"w":"потомучка","p":"noun","E":"a person who answers questions"}
+{"id":13186,"w":"скоординировать","p":"verb","E":"to coordinate"}
+{"id":13187,"w":"одурь","p":"noun","E":"stupor, torpor"}
+{"id":13188,"w":"выплакать","p":"verb","E":"to obtain by weeping, to get by dint of one's tears; to sob out"}
+{"id":13189,"w":"пылевлагонепроницаемость","p":"noun","E":"resistance to dust and moisture"}
+{"id":13190,"w":"символ веры","p":"noun","E":"creed"}
+{"id":13191,"w":"присед","p":"noun","E":"squat"}
+{"id":13192,"w":"ложная тревога","p":"noun","E":"false alarm"}
+{"id":13193,"w":"шитый белыми нитками","p":"verb","E":"blatantly obvious, poorly concealed"}
+{"id":13194,"w":"экс-","p":"prefix","E":"ex-; extra-"}
+{"id":13195,"w":"через-","p":"prefix","E":"Adjectival and nominal prefix, used in specialized terminology, slightly productive: trans-, cross-; Adjectival and nominal prefix, used in specialized terminology, slightly productive: alternating"}
+{"id":13196,"w":"беззлобно","p":"adv","E":"goodnaturedly"}
+{"id":13197,"w":"безотносительный","p":"adj","E":"irrelative, irrespective, unconditional"}
+{"id":13198,"w":"освежительный","p":"adj","E":"refreshing"}
+{"id":13199,"w":"оправдательный","p":"adj","E":"exculpatory, exonerative; justificatory"}
+{"id":13200,"w":"доказательный","p":"adj","E":"demonstrative, evidentiary, evidential, evincive, probative, conclusive"}
+{"id":13201,"w":"полушерстяной","p":"adj","E":"half-woollen"}
+{"id":13202,"w":"полуосвещённый","p":"adj","E":"half-lit"}
+{"id":13203,"w":"затусить","p":"verb","E":"to hang out"}
+{"id":13204,"w":"морф","p":"noun","E":"morph, morpheme"}
+{"id":13205,"w":"флексийный","p":"adj","E":"inflectional"}
+{"id":13206,"w":"художественность","p":"noun","E":"artistic skills, artistry"}
+{"id":13207,"w":"татуха","p":"noun","E":"tattoo"}
+{"id":13208,"w":"склочность","p":"noun","E":"squabblesomeness, quarrelsomeness"}
+{"id":13209,"w":"поебень","p":"noun","E":"thing, object"}
+{"id":13210,"w":"поебать","p":"verb","E":"to fuck for a while"}
+{"id":13211,"w":"препинание","p":"noun","E":"punctuation"}
+{"id":13212,"w":"так и не","p":"adv","E":"never"}
+{"id":13213,"w":"подарочный","p":"adj","E":"gift, present"}
+{"id":13214,"w":"приноровиться","p":"verb","E":"to get used to, to get accustomed to; to learn how to do something, to get the hang of it"}
+{"id":13215,"w":"взаимозаменяемость","p":"noun","E":"interchangeability"}
+{"id":13216,"w":"колорад","p":"noun","E":"Colorado beetle; Pro-Russian separatist in Donetsk/Luhansk in Eastern Ukraine; a Russian ultranationalist"}
+{"id":13217,"w":"айтишник","p":"noun","E":"IT guy"}
+{"id":13218,"w":"закадровый","p":"adj","E":"offscreen"}
+{"id":13219,"w":"катодолюминесценция","p":"noun","E":"cathodoluminescence"}
+{"id":13220,"w":"действенность","p":"noun","E":"efficacy, efficiency"}
+{"id":13221,"w":"неизменность","p":"noun","E":"invariability, immutability"}
+{"id":13222,"w":"парторганизация","p":"noun","E":"party organization"}
+{"id":13223,"w":"пересуды","p":"noun","E":"gossip, chitchat"}
+{"id":13224,"w":"прагматизм","p":"noun","E":"pragmatism"}
+{"id":13225,"w":"схожесть","p":"noun","E":"similarity, congeniality"}
+{"id":13226,"w":"ширпотреб","p":"noun","E":"consumer goods"}
+{"id":13227,"w":"любознательность","p":"noun","E":"inquisitiveness, curiosity"}
+{"id":13228,"w":"пилильщик","p":"noun","E":"sawfly; sawyer"}
+{"id":13229,"w":"пильщик","p":"noun","E":"sawyer"}
+{"id":13230,"w":"оскомина","p":"noun","E":"drawing/soreness of the mouth"}
+{"id":13231,"w":"подзаголовок","p":"noun","E":"subheading, subhead; subheadline; subtitle"}
+{"id":13232,"w":"преференция","p":"noun","E":"preference"}
+{"id":13233,"w":"подавальщик","p":"noun","E":"waiter; supplier"}
+{"id":13234,"w":"перепуг","p":"noun","E":"fright"}
+{"id":13235,"w":"прегрешение","p":"noun","E":"sin, transgression"}
+{"id":13236,"w":"делание","p":"noun","E":"doing, making"}
+{"id":13237,"w":"диктовка","p":"noun","E":"dictation, dictating"}
+{"id":13238,"w":"дурость","p":"noun","E":"stupidity, folly"}
+{"id":13239,"w":"посыл","p":"noun","E":"drive forward; premise; message"}
+{"id":13240,"w":"запинка","p":"noun","E":"stumbling"}
+{"id":13241,"w":"контрагент","p":"noun","E":"a contract party"}
+{"id":13242,"w":"отладка","p":"noun","E":"debugging"}
+{"id":13243,"w":"зловредный","p":"adj","E":"harmful, pernicious"}
+{"id":13244,"w":"-льщик","p":"suffix","E":"-er"}
+{"id":13245,"w":"срабатывание","p":"noun","E":"beginning of operation, starting to function, going off, firing"}
+{"id":13246,"w":"троллинг","p":"noun","E":"trolling; trolling"}
+{"id":13247,"w":"напилить","p":"verb","E":"to saw"}
+{"id":13248,"w":"стрейт","p":"noun","E":"straight; straight person"}
+{"id":13249,"w":"покерный","p":"adj","E":"poker"}
+{"id":13250,"w":"фулл-хаус","p":"noun","E":"full house"}

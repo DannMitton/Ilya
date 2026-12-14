@@ -1,0 +1,2003 @@
+{"id":1,"w":"уст.","p":"adj","E":"abbreviation of устаре́вший"}
+{"id":2,"w":"братыня","p":"noun","E":"obsolete form of бра́тина"}
+{"id":3,"w":"масленица","p":"noun","E":"alternative letter-case form of Ма́сленица ; Maslenitsa, Shrovetide, Butter Week, Crepe Week; feast, high life; butter churn"}
+{"id":4,"w":"веденіе","p":"noun","E":"Pre-1918 spelling of веде́ние"}
+{"id":5,"w":"со","p":"prep","E":"alternative form of с : with, off, from, etc"}
+{"id":6,"w":"мати","p":"noun","E":"obsolete form of мать"}
+{"id":7,"w":"вѣдѣніе","p":"noun","E":"Pre-1918 spelling of ве́дение"}
+{"id":8,"w":"пес","p":"noun","E":"alternative spelling of пёс"}
+{"id":9,"w":"г.","p":"noun","E":"abbreviation of год"}
+{"id":10,"w":"б.","p":"adj","E":"abbreviation of большо́й; abbreviation of бы́вший"}
+{"id":11,"w":"в.","p":"noun","E":"abbreviation of век; abbreviation of вольт; abbreviation of восто́к; abbreviation of верста́"}
+{"id":12,"w":"еж","p":"noun","E":"alternative spelling of ёж"}
+{"id":13,"w":"се","p":"pron","E":"alternative spelling of сё"}
+{"id":14,"w":"беларус","p":"noun","E":"nonstandard spelling of белору́с : Belarusian"}
+{"id":15,"w":"бес-","p":"prefix","E":"alternative form of без-"}
+{"id":16,"w":"во-","p":"prefix","E":"alternative form of в-"}
+{"id":17,"w":"взо-","p":"prefix","E":"alternative form of вз-"}
+{"id":18,"w":"изо-","p":"prefix","E":"alternative form of из-"}
+{"id":19,"w":"надо-","p":"prefix","E":"alternative form of над-"}
+{"id":20,"w":"об-","p":"prefix","E":"alternative form of о-"}
+{"id":21,"w":"обо-","p":"prefix","E":"alternative form of об-"}
+{"id":22,"w":"ото-","p":"prefix","E":"alternative form of от-"}
+{"id":23,"w":"вертолет","p":"noun","E":"alternative spelling of вертолёт"}
+{"id":24,"w":"елка","p":"noun","E":"alternative spelling of ёлка"}
+{"id":25,"w":"актер","p":"noun","E":"alternative spelling of актёр"}
+{"id":26,"w":"позер","p":"noun","E":"alternative spelling of позёр"}
+{"id":27,"w":"пгт","p":"noun","E":"initialism of посёлок городско́го ти́па : townlet, urban-type settlement"}
+{"id":28,"w":"лесовой","p":"adj","E":"alternative form of лесно́й ”)"}
+{"id":29,"w":"ребенок","p":"noun","E":"alternative spelling of ребёнок"}
+{"id":30,"w":"дубъ","p":"noun","E":"Pre-1918 spelling of дуб"}
+{"id":31,"w":"воспитанье","p":"noun","E":"alternative spelling of воспита́ние"}
+{"id":32,"w":"што","p":"conj","E":"misspelling of что"}
+{"id":33,"w":"отчаянье","p":"noun","E":"alternative form of отча́яние"}
+{"id":34,"w":"примкамера","p":"noun","E":"syllabic abbreviation of примири́тельная ка́мера : industrial arbitration board"}
+{"id":35,"w":"тама","p":"adv","E":"alternative form of там"}
+{"id":36,"w":"крокозябра","p":"noun","E":"alternative spelling of кракозябра"}
+{"id":37,"w":"лед","p":"noun","E":"alternative spelling of лёд"}
+{"id":38,"w":"дательный падеж","p":"noun","E":"dative case"}
+{"id":39,"w":"именительный падеж","p":"noun","E":"nominative case"}
+{"id":40,"w":"родительный падеж","p":"noun","E":"genitive case"}
+{"id":41,"w":"винительный падеж","p":"noun","E":"accusative case"}
+{"id":42,"w":"творительный падеж","p":"noun","E":"instrumental case"}
+{"id":43,"w":"предложный падеж","p":"noun","E":"prepositional case"}
+{"id":44,"w":"мед","p":"noun","E":"alternative spelling of мёд"}
+{"id":45,"w":"своем","p":"pron","E":"alternative spelling of своём"}
+{"id":46,"w":"еще","p":"adv","E":"alternative spelling of ещё"}
+{"id":47,"w":"взбзднуть","p":"verb","E":"semelfactive of бздеть ; to fart silently; to get scared, to panic; to say something stupid or off-topic"}
+{"id":48,"w":"ндрав","p":"noun","E":"misspelling of нрав"}
+{"id":49,"w":"б.г.","p":"adv","E":"initialism of бу́дущего го́да : of next year"}
+{"id":50,"w":"б/г","p":"adv","E":"initialism of бу́дущего го́да : of next year"}
+{"id":51,"w":"б.м.","p":"adv","E":"initialism of бу́дущего ме́сяца : of next month, prox"}
+{"id":52,"w":"б/м","p":"adv","E":"initialism of бу́дущего ме́сяца : of next month, prox"}
+{"id":53,"w":"бн/о","p":"adv","E":"initialism of без на́шей отве́тственности : without our responsibility"}
+{"id":54,"w":"вм.","p":"prep","E":"abbreviation of вме́сто"}
+{"id":55,"w":"гл.","p":"noun","E":"abbreviation of глава́"}
+{"id":56,"w":"д.","p":"noun","E":"abbreviation of дом"}
+{"id":57,"w":"ж. д.","p":"noun","E":"abbreviation of желе́зная доро́га"}
+{"id":58,"w":"и пр.","p":"adv","E":"abbreviation of и про́чее; abbreviation of и про́чие"}
+{"id":59,"w":"к.","p":"noun","E":"abbreviation of копе́йка : kopek, copeck, kopeck"}
+{"id":60,"w":"коп.","p":"noun","E":"abbreviation of копе́йка : kopek, copeck, kopeck"}
+{"id":61,"w":"м.б.","p":"adv","E":"initialism of мо́жет быть"}
+{"id":62,"w":"п.г.","p":"adv","E":"initialism of про́шлого го́да"}
+{"id":63,"w":"п/г","p":"adv","E":"initialism of про́шлого го́да"}
+{"id":64,"w":"п. м.","p":"adv","E":"initialism of про́шлого ме́сяца"}
+{"id":65,"w":"п/м","p":"adv","E":"initialism of про́шлого ме́сяца"}
+{"id":66,"w":"п/пр.","p":"adv","E":"initialism of по предъявле́нию"}
+{"id":67,"w":"п.т.ч.","p":"conj","E":"initialism of потому́ что"}
+{"id":68,"w":"с.","p":"noun","E":"abbreviation of страни́ца"}
+{"id":69,"w":"с.г.","p":"adv","E":"initialism of сего́ го́да"}
+{"id":70,"w":"с/г","p":"adv","E":"initialism of сего́ го́да"}
+{"id":71,"w":"с. м.","p":"adv","E":"initialism of сего́ ме́сяца"}
+{"id":72,"w":"с/м","p":"adv","E":"initialism of сего́ ме́сяца"}
+{"id":73,"w":"ст.","p":"noun","E":"abbreviation of ста́нция; abbreviation of статья́"}
+{"id":74,"w":"стр.","p":"noun","E":"abbreviation of строе́ние"}
+{"id":75,"w":"с. ч.","p":"adv","E":"initialism of сего́ числа́"}
+{"id":76,"w":"с/ч","p":"adv","E":"initialism of сего́ числа́"}
+{"id":77,"w":"т.г.","p":"adv","E":"initialism of теку́щего го́да : of the current year"}
+{"id":78,"w":"т/г","p":"adv","E":"initialism of теку́щего го́да : of the current year"}
+{"id":79,"w":"т.м.","p":"adv","E":"initialism of теку́щего ме́сяца : of the current month, inst"}
+{"id":80,"w":"т/м","p":"adv","E":"initialism of теку́щего ме́сяца : of the current month, inst"}
+{"id":81,"w":"т.е.","p":"adv","E":"initialism of то́ есть : i.e., that is"}
+{"id":82,"w":"т.к.","p":"adv","E":"initialism of та́к как : since, inasmuch as"}
+{"id":83,"w":"т.н.","p":"adj","E":"initialism of так называ́емый"}
+{"id":84,"w":"м.","p":"adj","E":"abbreviation of ма́лый"}
+{"id":85,"w":"наб.","p":"noun","E":"abbreviation of на́бережная"}
+{"id":86,"w":"ж.","p":"noun","E":"abbreviation of же́нский род"}
+{"id":87,"w":"зав.","p":"noun","E":"abbreviation of заве́дующий"}
+{"id":88,"w":"зам.","p":"noun","E":"abbreviation of замести́тель"}
+{"id":89,"w":"м. б.","p":"adv","E":"initialism of мо́жет быть"}
+{"id":90,"w":"м. г.","p":"adv","E":"initialism of мину́вшего го́да : last year"}
+{"id":91,"w":"м.г.","p":"adv","E":"initialism of мину́вшего го́да : last year"}
+{"id":92,"w":"н. э.","p":"adv","E":"abbreviation of на́шей э́ры : AD , CE"}
+{"id":93,"w":"н.э.","p":"adv","E":"abbreviation of на́шей э́ры : AD , CE"}
+{"id":94,"w":"до н. э.","p":"adv","E":"abbreviation of до на́шей э́ры : B.C., BCE"}
+{"id":95,"w":"до н.э.","p":"adv","E":"abbreviation of до на́шей э́ры : B.C., BCE"}
+{"id":96,"w":"с. г.","p":"adv","E":"initialism of сего́ го́да"}
+{"id":97,"w":"сл. обр.","p":"adv","E":"abbreviation of сле́дующим о́бразом : as follows"}
+{"id":98,"w":"т. обр.","p":"adv","E":"abbreviation of таки́м о́бразом : thus, in this way"}
+{"id":99,"w":"т. е.","p":"adv","E":"initialism of то́ есть : i.e., that is"}
+{"id":100,"w":"т. к.","p":"adv","E":"initialism of та́к как : since, inasmuch as"}
+{"id":101,"w":"т. наз.","p":"adj","E":"abbreviation of так называ́емый"}
+{"id":102,"w":"пп","p":"noun","E":"abbreviation of пара́графы"}
+{"id":103,"w":"тетя","p":"noun","E":"alternative spelling of тётя"}
+{"id":104,"w":"яйца задницу не учат","p":"proverb","E":"synonym of я́йца ку́рицу не у́чат"}
+{"id":105,"w":"тетка","p":"noun","E":"alternative spelling of тётка"}
+{"id":106,"w":"теща","p":"noun","E":"alternative spelling of тёща"}
+{"id":107,"w":"умиленье","p":"noun","E":"alternative form of умиле́ние"}
+{"id":108,"w":"свиданье","p":"noun","E":"dated form of свида́ние"}
+{"id":109,"w":"нью-йоркец","p":"noun","E":"alternative spelling of ньюйо́ркец"}
+{"id":110,"w":"зеленый","p":"adj","E":"alternative spelling of зелёный"}
+{"id":111,"w":"настоящее время","p":"noun","E":"present tense"}
+{"id":112,"w":"действительное причастие настоящего времени","p":"noun","E":"present participle active"}
+{"id":113,"w":"деепричастие настоящего времени","p":"noun","E":"present adverbial participle, present gerund"}
+{"id":114,"w":"краткая форма","p":"noun","E":"short form"}
+{"id":115,"w":"чорт","p":"noun","E":"Pre-1956 spelling of чёрт"}
+{"id":116,"w":"сандвич","p":"noun","E":"alternative form of сэ́ндвич"}
+{"id":117,"w":"подо","p":"prep","E":"alternative form of под : under, towards, near, etc"}
+{"id":118,"w":"блато","p":"noun","E":"synonym of боло́то"}
+{"id":119,"w":"внучатный","p":"adj","E":"alternative form of внуча́тый"}
+{"id":120,"w":"прием","p":"noun","E":"alternative spelling of приём"}
+{"id":121,"w":"нее","p":"pron","E":"alternative spelling of неё"}
+{"id":122,"w":"нею","p":"pron","E":"alternative form of не́й ; instrumental of она́"}
+{"id":123,"w":"л.с.","p":"noun","E":"abbreviation of лошади́ная си́ла : HP, horsepower"}
+{"id":124,"w":"м-м-да","p":"intj","E":"alternative form of м-да́"}
+{"id":125,"w":"л. с.","p":"noun","E":"abbreviation of лошади́ная си́ла : HP, horsepower"}
+{"id":126,"w":"м. пр.","p":"adv","E":"abbreviation of ме́жду про́чим"}
+{"id":127,"w":"бнопня","p":"noun","E":"alternative spelling of бНОПНЯ́"}
+{"id":128,"w":"домъ","p":"noun","E":"Pre-1918 spelling of дом"}
+{"id":129,"w":"издалёка","p":"adv","E":"alternative form of издалека́ from afar, afar off"}
+{"id":130,"w":"ликер","p":"noun","E":"alternative spelling of ликёр"}
+{"id":131,"w":"психозотерапия","p":"noun","E":"\"psychosotherapy\" . This is a pseudoscientific medical discipline allegedly created by supporters of неврозотерапия that purports to replace medically incurable neuroses with more easily treatable psychoses. The concept is discredited"}
+{"id":132,"w":"одинъ","p":"num","E":"Pre-1918 spelling of оди́н"}
+{"id":133,"w":"облоко","p":"noun","E":"misspelling of о́блако"}
+{"id":134,"w":"боксер","p":"noun","E":"alternative spelling of боксёр"}
+{"id":135,"w":"твердый","p":"adj","E":"alternative spelling of твёрдый"}
+{"id":136,"w":"овес","p":"noun","E":"alternative spelling of овёс"}
+{"id":137,"w":"югъ","p":"noun","E":"Pre-1918 spelling of юг"}
+{"id":138,"w":"наем","p":"noun","E":"alternative spelling of наём"}
+{"id":139,"w":"деготь","p":"noun","E":"alternative spelling of дёготь"}
+{"id":140,"w":"причастие настоящего времени","p":"noun","E":"present participle"}
+{"id":141,"w":"т.","p":"noun","E":"abbreviation of това́рищ"}
+{"id":142,"w":"жевачка","p":"noun","E":"alternative spelling of жва́чка"}
+{"id":143,"w":"мненье","p":"noun","E":"alternative spelling of мне́ние"}
+{"id":144,"w":"приемник","p":"noun","E":"alternative spelling of приёмник"}
+{"id":145,"w":"шопотом","p":"adv","E":"Pre-1956 spelling of шёпотом"}
+{"id":146,"w":"поскорее","p":"adv","E":"alternative form of скоре́е"}
+{"id":147,"w":"десятиричное","p":"adj","E":"misspelling of десятери́чное"}
+{"id":148,"w":"теплый","p":"adj","E":"alternative spelling of тёплый"}
+{"id":149,"w":"припека","p":"noun","E":"alternative spelling of припёка"}
+{"id":150,"w":"признанье","p":"noun","E":"alternative form of призна́ние"}
+{"id":151,"w":"принужденье","p":"noun","E":"alternative form of принужде́ние"}
+{"id":152,"w":"ото","p":"prep","E":"alternative form of от : from, since"}
+{"id":153,"w":"свое","p":"pron","E":"alternative spelling of своё"}
+{"id":154,"w":"береза","p":"noun","E":"alternative spelling of берёза"}
+{"id":155,"w":"лѣто","p":"noun","E":"Pre-1918 spelling of ле́то"}
+{"id":156,"w":"вѣра","p":"noun","E":"Pre-1918 spelling of ве́ра"}
+{"id":157,"w":"дѣло","p":"noun","E":"Pre-1918 spelling of де́ло"}
+{"id":158,"w":"мѣсто","p":"noun","E":"Pre-1918 spelling of ме́сто"}
+{"id":159,"w":"законъ","p":"noun","E":"Pre-1918 spelling of зако́н"}
+{"id":160,"w":"богъ","p":"noun","E":"Pre-1918 spelling of бог"}
+{"id":161,"w":"пророкъ","p":"noun","E":"Pre-1918 spelling of проро́к"}
+{"id":162,"w":"рѣка","p":"noun","E":"Pre-1918 spelling of река́"}
+{"id":163,"w":"народъ","p":"noun","E":"Pre-1918 spelling of наро́д"}
+{"id":164,"w":"дѣдъ","p":"noun","E":"Pre-1918 spelling of дед"}
+{"id":165,"w":"тѣло","p":"noun","E":"Pre-1918 spelling of те́ло"}
+{"id":166,"w":"вѣкъ","p":"noun","E":"Pre-1918 spelling of век"}
+{"id":167,"w":"глаголъ","p":"noun","E":"Pre-1918 spelling of глаго́л"}
+{"id":168,"w":"заповѣдь","p":"noun","E":"Pre-1918 spelling of за́поведь"}
+{"id":169,"w":"рабъ","p":"noun","E":"Pre-1918 spelling of раб"}
+{"id":170,"w":"рѣчь","p":"noun","E":"Pre-1918 spelling of ре́чь"}
+{"id":171,"w":"свѣтъ","p":"noun","E":"Pre-1918 spelling of свет"}
+{"id":172,"w":"столъ","p":"noun","E":"Pre-1918 spelling of стол"}
+{"id":173,"w":"философъ","p":"noun","E":"Pre-1918 spelling of фило́соф"}
+{"id":174,"w":"съ","p":"prep","E":"Pre-1918 spelling of с"}
+{"id":175,"w":"самъ","p":"pron","E":"Pre-1918 spelling of сам"}
+{"id":176,"w":"подъ","p":"prep","E":"Pre-1918 spelling of под"}
+{"id":177,"w":"даръ","p":"noun","E":"Pre-1918 spelling of дар"}
+{"id":178,"w":"годъ","p":"noun","E":"Pre-1918 spelling of год"}
+{"id":179,"w":"часъ","p":"noun","E":"Pre-1918 spelling of час"}
+{"id":180,"w":"господинъ","p":"noun","E":"Pre-1918 spelling of господи́н"}
+{"id":181,"w":"говоръ","p":"noun","E":"Pre-1918 spelling of го́вор"}
+{"id":182,"w":"квасъ","p":"noun","E":"Pre-1918 spelling of квас"}
+{"id":183,"w":"цвѣтъ","p":"noun","E":"Pre-1918 spelling of цвет"}
+{"id":184,"w":"къ","p":"prep","E":"Pre-1918 spelling of к"}
+{"id":185,"w":"бѣда","p":"noun","E":"Pre-1918 spelling of беда́"}
+{"id":186,"w":"дѣва","p":"noun","E":"Pre-1918 spelling of де́ва"}
+{"id":187,"w":"листъ","p":"noun","E":"Pre-1918 spelling of лист"}
+{"id":188,"w":"стрѣла","p":"noun","E":"Pre-1918 spelling of стрела́"}
+{"id":189,"w":"слѣдъ","p":"noun","E":"Pre-1918 spelling of след"}
+{"id":190,"w":"желѣзо","p":"noun","E":"Pre-1918 spelling of желе́зо"}
+{"id":191,"w":"колѣно","p":"noun","E":"Pre-1918 spelling of коле́но"}
+{"id":192,"w":"огнь","p":"noun","E":"alternative form of ого́нь"}
+{"id":193,"w":"сѣчь","p":"verb","E":"Pre-1918 spelling of сечь"}
+{"id":194,"w":"щитъ","p":"noun","E":"Pre-1918 spelling of щит"}
+{"id":195,"w":"сокъ","p":"noun","E":"Pre-1918 spelling of сок"}
+{"id":196,"w":"сѣверъ","p":"noun","E":"Pre-1918 spelling of се́вер"}
+{"id":197,"w":"мѣхъ","p":"noun","E":"Pre-1918 spelling of мех"}
+{"id":198,"w":"моръ","p":"noun","E":"Pre-1918 spelling of мор"}
+{"id":199,"w":"возъ","p":"noun","E":"Pre-1918 spelling of воз"}
+{"id":200,"w":"бѣсъ","p":"noun","E":"Pre-1918 spelling of бес"}
+{"id":201,"w":"грѣхъ","p":"noun","E":"Pre-1918 spelling of грех"}
+{"id":202,"w":"женихъ","p":"noun","E":"Pre-1918 spelling of жени́х"}
+{"id":203,"w":"смѣхъ","p":"noun","E":"Pre-1918 spelling of сме́х"}
+{"id":204,"w":"жиръ","p":"noun","E":"Pre-1918 spelling of жир"}
+{"id":205,"w":"пиръ","p":"noun","E":"Pre-1918 spelling of пир"}
+{"id":206,"w":"сѣно","p":"noun","E":"Pre-1918 spelling of се́но"}
+{"id":207,"w":"цѣна","p":"noun","E":"Pre-1918 spelling of цена́"}
+{"id":208,"w":"побѣда","p":"noun","E":"Pre-1918 spelling of побе́да"}
+{"id":209,"w":"въ","p":"prep","E":"Pre-1918 spelling of в"}
+{"id":210,"w":"лѣсъ","p":"noun","E":"Pre-1918 spelling of лес"}
+{"id":211,"w":"рогъ","p":"noun","E":"Pre-1918 spelling of рог"}
+{"id":212,"w":"пѣна","p":"noun","E":"Pre-1918 spelling of пе́на"}
+{"id":213,"w":"родительный","p":"adj","E":"genitive"}
+{"id":214,"w":"снижающийся","p":"verb","E":"present active imperfective participle of снижа́ться :; declining, falling, descending, going down, coming down; present active imperfective participle of снижа́ться :; landing, descending, going down; present active imperfective participle of снижа́ться :; being reduced, sinking, falling, abating"}
+{"id":215,"w":"отходя","p":"verb","E":"present adverbial imperfective participle of отходи́ть :; while walking away, while leaving; present adverbial imperfective participle of отходи́ть :; while deviating, while turning away, while turning aside; present adverbial imperfective participle of отходи́ть :; while thawing; present adverbial imperfective participle of отходи́ть :; while recovering; present adverbial imperfective participle of отходи́ть :; while expiring; present adverbial imperfective participle of отходи́ть :; while withdrawing"}
+{"id":216,"w":"сѣнь","p":"noun","E":"Pre-1918 spelling of сень"}
+{"id":217,"w":"исповѣдь","p":"noun","E":"Pre-1918 spelling of и́споведь"}
+{"id":218,"w":"сѣть","p":"noun","E":"Pre-1918 spelling of се́ть"}
+{"id":219,"w":"волъ","p":"noun","E":"Pre-1918 spelling of вол"}
+{"id":220,"w":"завѣтъ","p":"noun","E":"Pre-1918 spelling of заве́т"}
+{"id":221,"w":"храмъ","p":"noun","E":"Pre-1918 spelling of храм"}
+{"id":222,"w":"обѣтъ","p":"noun","E":"Pre-1918 spelling of обе́т"}
+{"id":223,"w":"привѣтъ","p":"intj","E":"Pre-1918 spelling of приве́т"}
+{"id":224,"w":"обѣдъ","p":"noun","E":"Pre-1918 spelling of обе́д"}
+{"id":225,"w":"мѣлъ","p":"noun","E":"Pre-1918 spelling of мел"}
+{"id":226,"w":"мостъ","p":"noun","E":"Pre-1918 spelling of мост . bridge"}
+{"id":227,"w":"ровъ","p":"noun","E":"Pre-1918 spelling of ров"}
+{"id":228,"w":"позоръ","p":"noun","E":"Pre-1918 spelling of позо́р"}
+{"id":229,"w":"хлѣвъ","p":"noun","E":"Pre-1918 spelling of хле́в"}
+{"id":230,"w":"китъ","p":"noun","E":"Pre-1918 spelling of кит"}
+{"id":231,"w":"стихъ","p":"noun","E":"Pre-1918 spelling of стих"}
+{"id":232,"w":"надъ","p":"prep","E":"Pre-1918 spelling of над"}
+{"id":233,"w":"объ","p":"prep","E":"Pre-1918 spelling of об"}
+{"id":234,"w":"отъ","p":"prep","E":"Pre-1918 spelling of от"}
+{"id":235,"w":"носъ","p":"noun","E":"Pre-1918 spelling of нос"}
+{"id":236,"w":"пролет","p":"noun","E":"alternative spelling of пролёт"}
+{"id":237,"w":"мѣрило","p":"noun","E":"Pre-1918 spelling of мери́ло"}
+{"id":238,"w":"трѣба","p":"noun","E":"Pre-1918 spelling of тре́ба"}
+{"id":239,"w":"стѣна","p":"noun","E":"Pre-1918 spelling of стена́"}
+{"id":240,"w":"котенок","p":"noun","E":"alternative spelling of котёнок"}
+{"id":241,"w":"универсам","p":"noun","E":"syllabic abbreviation of универса́льный магази́н самообслу́живания : supermarket"}
+{"id":242,"w":"летчик","p":"noun","E":"alternative spelling of лётчик"}
+{"id":243,"w":"аблативный","p":"adj","E":"alternative form of абляти́вный"}
+{"id":244,"w":"стеб","p":"noun","E":"alternative spelling of стёб"}
+{"id":245,"w":"надежный","p":"adj","E":"alternative spelling of надёжный"}
+{"id":246,"w":"костер","p":"noun","E":"alternative spelling of костёр"}
+{"id":247,"w":"пон","p":"adv","E":"clipping of поня́тно"}
+{"id":248,"w":"полевка","p":"noun","E":"alternative spelling of полёвка"}
+{"id":249,"w":"т. о.","p":"adv","E":"initialism of таки́м о́бразом : thus, in this way"}
+{"id":250,"w":"летняя","p":"adj","E":"feminine nominative of ле́тний"}
+{"id":251,"w":"многоженство","p":"noun","E":"alternative spelling of многожёнство"}
+{"id":252,"w":"мин.","p":"noun","E":"alternative spelling of мин"}
+{"id":253,"w":"сщас","p":"adv","E":"clipping of сейча́с"}
+{"id":254,"w":"котел","p":"noun","E":"alternative spelling of котёл"}
+{"id":255,"w":"предубежденье","p":"noun","E":"alternative spelling of предубежде́ние"}
+{"id":256,"w":"газ.","p":"noun","E":"abbreviation of газе́та"}
+{"id":257,"w":"еслибы","p":"conj","E":"a nonstandard or dated spelling of е́сли бы"}
+{"id":258,"w":"лор","p":"noun","E":"abbreviation of ларингооторино́лог"}
+{"id":259,"w":"бронетранспортер","p":"noun","E":"alternative spelling of бронетранспортёр"}
+{"id":260,"w":"ковер","p":"noun","E":"alternative spelling of ковёр"}
+{"id":261,"w":"репортер","p":"noun","E":"alternative spelling of репортёр"}
+{"id":262,"w":"присходит","p":"verb","E":"misspelling of происходит"}
+{"id":263,"w":"зек","p":"noun","E":"alternative spelling of зэк"}
+{"id":264,"w":"обшикать","p":"verb","E":"alternative form of оши́кать"}
+{"id":265,"w":"сутенер","p":"noun","E":"alternative spelling of сутенёр"}
+{"id":266,"w":"поблагозвучней","p":"adv","E":"alternative form of благозву́чней"}
+{"id":267,"w":"пятерка","p":"noun","E":"alternative spelling of пятёрка"}
+{"id":268,"w":"колач","p":"noun","E":"Pre-1956 spelling of кала́ч"}
+{"id":269,"w":"табах","p":"noun","E":"alternative form of таба́к"}
+{"id":270,"w":"чил","p":"noun","E":"alternative form of чилл"}
+{"id":271,"w":"5 баллов","p":"intj","E":"alternative spelling of пять ба́ллов"}
+{"id":272,"w":"кога","p":"noun","E":"alternative form of коза́"}
+{"id":273,"w":"др","p":"noun","E":"abbreviation of день рождения"}
+{"id":274,"w":"мотоциклет","p":"noun","E":"alternative form of мотоци́кл"}
+{"id":275,"w":"номинатив","p":"noun","E":"nominative case"}
+{"id":276,"w":"деминутив","p":"noun","E":"alternative form of диминути́в"}
+{"id":277,"w":"добит","p":"verb","E":"past passive participle masculine short of добить"}
+{"id":278,"w":"плес","p":"noun","E":"alternative spelling of плёс"}
+{"id":279,"w":"тя","p":"pron","E":"contraction of тебя́"}
+{"id":280,"w":"не'а","p":"intj","E":"alternative spelling of не́-а"}
+{"id":281,"w":"намет","p":"noun","E":"alternative spelling of намёт"}
+{"id":282,"w":"симпотичный","p":"adj","E":"misspelling of симпати́чный"}
+{"id":283,"w":"анон","p":"noun","E":"clipping of анони́м : anon"}
+{"id":284,"w":"итти","p":"verb","E":"alternative form of идти́"}
+{"id":285,"w":"сравнительный","p":"adj","E":"comparative"}
+{"id":286,"w":"п. г. т.","p":"noun","E":"initialism of посёлок городско́го ти́па : townlet, urban-type settlement"}
+{"id":287,"w":"алё","p":"intj","E":"alternative form of алло́; used to confirm that the person being addressed is paying attention"}
+{"id":288,"w":"костел","p":"noun","E":"alternative spelling of костёл"}
+{"id":289,"w":"эт","p":"det","E":"clipping of э́то"}
+{"id":290,"w":"г-н","p":"noun","E":"abbreviation of господи́н : Mr., Mister, sir"}
+{"id":291,"w":"г-жа","p":"noun","E":"abbreviation of госпожа́ : Mrs., Mistress, Madam"}
+{"id":292,"w":"с.ш.","p":"noun","E":"initialism of сре́дняя шко́ла : secondary school; initialism of се́верной широты"}
+{"id":293,"w":"в/ч","p":"noun","E":"abbreviation of во́инская часть"}
+{"id":294,"w":"в.ч.","p":"noun","E":"abbreviation of во́инская часть"}
+{"id":295,"w":"излет","p":"noun","E":"alternative spelling of излёт"}
+{"id":296,"w":"б/у","p":"adj","E":"abbreviation of бы́вший в употребле́нии"}
+{"id":297,"w":"б.у.","p":"adj","E":"initialism of бы́вший в употребле́нии"}
+{"id":298,"w":"и.о.","p":"adj","E":"initialism of исполня́ющий обя́занности : acting"}
+{"id":299,"w":"т. г.","p":"adv","E":"initialism of теку́щего го́да : of the current year"}
+{"id":300,"w":"партнер","p":"noun","E":"alternative spelling of партнёр"}
+{"id":301,"w":"исчо","p":"adv","E":"misspelling of ещё"}
+{"id":302,"w":"тиранн","p":"noun","E":"alternative spelling of тира́н"}
+{"id":303,"w":"у. е.","p":"noun","E":"initialism of усло́вная едини́ца : conventional unit"}
+{"id":304,"w":"решетка","p":"noun","E":"alternative spelling of решётка"}
+{"id":305,"w":"ерзать","p":"verb","E":"alternative spelling of ёрзать"}
+{"id":306,"w":"шепот","p":"noun","E":"alternative spelling of шёпот"}
+{"id":307,"w":"синій","p":"adj","E":"Pre-1918 spelling of си́ний"}
+{"id":308,"w":"партнерство","p":"noun","E":"alternative spelling of партнёрство"}
+{"id":309,"w":"роно","p":"noun","E":"alternative spelling of РОНО́"}
+{"id":310,"w":"прикащикъ","p":"noun","E":"Pre-1918 spelling of прика́щик"}
+{"id":311,"w":"прикащик","p":"noun","E":"archaic spelling of прика́зчик"}
+{"id":312,"w":"тервер","p":"noun","E":"syllabic abbreviation of тео́рия вероя́тностей"}
+{"id":313,"w":"живей","p":"adv","E":"alternative form of живе́е"}
+{"id":314,"w":"берем","p":"verb","E":"alternative spelling of берём"}
+{"id":315,"w":"сравнительная степень","p":"noun","E":"comparative degree, comparative"}
+{"id":316,"w":"компаратив","p":"noun","E":"comparative degree, comparative"}
+{"id":317,"w":"химчистка","p":"noun","E":"syllabic abbreviation of хими́ческая чи́стка : dry cleaning"}
+{"id":318,"w":"гунфу","p":"noun","E":"alternative form of кунг-фу́"}
+{"id":319,"w":"превосходная степень","p":"noun","E":"superlative degree, superlative"}
+{"id":320,"w":"суперлятив","p":"noun","E":"superlative degree, superlative"}
+{"id":321,"w":"лествица","p":"noun","E":"synonym of ле́стница"}
+{"id":322,"w":"церемонія","p":"noun","E":"Pre-1918 spelling of церемо́ния"}
+{"id":323,"w":"путем","p":"adv","E":"alternative spelling of путём"}
+{"id":324,"w":"акація","p":"noun","E":"Pre-1918 spelling of ака́ция"}
+{"id":325,"w":"зовем","p":"verb","E":"alternative spelling of зовём"}
+{"id":326,"w":"зовете","p":"verb","E":"alternative spelling of зовёте"}
+{"id":327,"w":"сожитіе","p":"noun","E":"Pre-1918 spelling of сожи́тие"}
+{"id":328,"w":"шаверма","p":"noun","E":"alternative form of шаурма́"}
+{"id":329,"w":"острогон","p":"noun","E":"alternative form of эстраго́н"}
+{"id":330,"w":"здравіе","p":"noun","E":"Pre-1918 spelling of здра́вие"}
+{"id":331,"w":"братія","p":"noun","E":"Pre-1918 spelling of бра́тия"}
+{"id":332,"w":"братия","p":"noun","E":"alternative form of бра́тья; community of monks; fraternity, brotherhood, society"}
+{"id":333,"w":"челобитие","p":"noun","E":"alternative form of челоби́тье"}
+{"id":334,"w":"либеральничанье","p":"noun","E":"alternative form of либера́льничание"}
+{"id":335,"w":"звездный","p":"adj","E":"alternative spelling of звёздный"}
+{"id":336,"w":"гувернер","p":"noun","E":"alternative spelling of гувернёр"}
+{"id":337,"w":"ебаный","p":"adj","E":"alternative form of ёбаный"}
+{"id":338,"w":"хто","p":"pron","E":"nonstandard form of кто"}
+{"id":339,"w":"таковой","p":"det","E":"More formal synonym of тако́й in the main determiner and pronoun senses. Mainly used in certain collocations"}
+{"id":340,"w":"с.м.","p":"adv","E":"initialism of сего́ ме́сяца"}
+{"id":341,"w":"фарёрский","p":"adj","E":"alternative form of фаре́рский"}
+{"id":342,"w":"кашкет","p":"noun","E":"alternative form of каске́т"}
+{"id":343,"w":"веселый","p":"adj","E":"alternative spelling of весёлый"}
+{"id":344,"w":"пиздёнка","p":"noun","E":"pussy, cunt, twat diminutive of пизда́"}
+{"id":345,"w":"идем","p":"verb","E":"alternative spelling of идём"}
+{"id":346,"w":"извазюкавшийся","p":"verb","E":"alternative spelling of извозюка́вшийся"}
+{"id":347,"w":"орѳографія","p":"noun","E":"Pre-1918 spelling of орфогра́фия"}
+{"id":348,"w":"эѳира","p":"noun","E":"Pre-1918 spelling of эфира : genitive singular of эѳи́ръ"}
+{"id":349,"w":"счет","p":"noun","E":"alternative spelling of счёт"}
+{"id":350,"w":"придтись","p":"verb","E":"alternative form of прийти́сь"}
+{"id":351,"w":"отчет","p":"noun","E":"alternative spelling of отчёт"}
+{"id":352,"w":"насчет","p":"prep","E":"alternative spelling of насчёт"}
+{"id":353,"w":"далее","p":"adv","E":"alternative form of да́льше : farther, further; furthermore; then, next, afterwards"}
+{"id":354,"w":"серьезно","p":"adv","E":"alternative spelling of серьёзно"}
+{"id":355,"w":"твердо","p":"adv","E":"alternative spelling of твёрдо"}
+{"id":356,"w":"биткойн","p":"noun","E":"alternative spelling of биткоин"}
+{"id":357,"w":"э-э-э","p":"intj","E":"alternative spelling of э"}
+{"id":358,"w":"мережа","p":"noun","E":"alternative spelling of мерёжа"}
+{"id":359,"w":"ё моё","p":"intj","E":"alternative spelling of ё-моё"}
+{"id":360,"w":"поет","p":"verb","E":"alternative spelling of поёт"}
+{"id":361,"w":"нал","p":"noun","E":"clipping of нали́чные : cash, money; cash under the table, off the record"}
+{"id":362,"w":"согласіе","p":"noun","E":"Pre-1918 spelling of согла́сие"}
+{"id":363,"w":"иль","p":"conj","E":"a shortened version of и́ли : or, or else, either"}
+{"id":364,"w":"пушта","p":"conj","E":"pronunciation spelling of пу́што ; cuz, coz"}
+{"id":365,"w":"йотун","p":"noun","E":"alternative spelling of ётун"}
+{"id":366,"w":"аламанн","p":"noun","E":"alternative form of алема́нн"}
+{"id":367,"w":"батуд","p":"noun","E":"alternative form of бату́т"}
+{"id":368,"w":"путанка","p":"noun","E":"alternative form of пута́на"}
+{"id":369,"w":"шоппинг","p":"noun","E":"alternative form of шо́пинг"}
+{"id":370,"w":"жэ","p":"noun","E":"alternative form of же"}
+{"id":371,"w":"раіонъ","p":"noun","E":"Pre-1918 spelling of райо́н"}
+{"id":372,"w":"іодъ","p":"noun","E":"Pre-1918 spelling of йод"}
+{"id":373,"w":"русскій","p":"adj","E":"Pre-1918 spelling of ру́сский"}
+{"id":374,"w":"англійскій","p":"adj","E":"Pre-1918 spelling of англи́йский"}
+{"id":375,"w":"ѣсть","p":"verb","E":"Pre-1918 spelling of есть : to eat"}
+{"id":376,"w":"мѵро","p":"noun","E":"Pre-1918 spelling of ми́ро"}
+{"id":377,"w":"сѵнодъ","p":"noun","E":"Pre-1918 spelling of сино́д"}
+{"id":378,"w":"бѣлый","p":"adj","E":"Pre-1918 spelling of бе́лый"}
+{"id":379,"w":"чортъ","p":"noun","E":"Pre-1918 spelling of чёрт"}
+{"id":380,"w":"щас","p":"adv","E":"contraction of сейча́с"}
+{"id":381,"w":"изъ","p":"prep","E":"Pre-1918 spelling of из"}
+{"id":382,"w":"черезъ","p":"prep","E":"Pre-1918 spelling of че́рез"}
+{"id":383,"w":"передъ","p":"prep","E":"Pre-1918 spelling of пе́ред"}
+{"id":384,"w":"безъ","p":"prep","E":"Pre-1918 spelling of без"}
+{"id":385,"w":"съиграть","p":"verb","E":"Pre-1918 spelling of сыгра́ть"}
+{"id":386,"w":"подскользнуться","p":"verb","E":"alternative form of поскользну́ться"}
+{"id":387,"w":"ни пуха","p":"phrase","E":"ellipsis of ни пу́ха ни пера́!"}
+{"id":388,"w":"шовъ","p":"noun","E":"Pre-1918 spelling of шо́в"}
+{"id":389,"w":"тыща","p":"noun","E":"alternative form of ты́сяча"}
+{"id":390,"w":"языкъ","p":"noun","E":"Pre-1918 spelling of язы́к"}
+{"id":391,"w":"еврейскій","p":"adj","E":"Pre-1918 spelling of евре́йский"}
+{"id":392,"w":"биг-мак","p":"noun","E":"alternative form of биг-мэ́к"}
+{"id":393,"w":"0-ой","p":"adj","E":"abbreviation of нулево́й : 0th"}
+{"id":394,"w":"пискарь","p":"noun","E":"alternative form of песка́рь"}
+{"id":395,"w":"обвинительный","p":"adj","E":"accusative"}
+{"id":396,"w":"сберкнижка","p":"noun","E":"syllabic abbreviation of сберега́тельная кни́жка : passbook"}
+{"id":397,"w":"афро-американец","p":"noun","E":"archaic spelling of афроамерика́нец"}
+{"id":398,"w":"пропант","p":"noun","E":"alternative form of проппа́нт"}
+{"id":399,"w":"риэлтор","p":"noun","E":"alternative form of рие́лтор"}
+{"id":400,"w":"риелтер","p":"noun","E":"alternative form of рие́лтор"}
+{"id":401,"w":"риэлтер","p":"noun","E":"alternative form of рие́лтор"}
+{"id":402,"w":"аплет","p":"noun","E":"misspelling of аппле́т"}
+{"id":403,"w":"обмерять","p":"verb","E":"alternative form of обме́рить"}
+{"id":404,"w":"налет","p":"noun","E":"alternative spelling of налёт"}
+{"id":405,"w":"коэффициент сжатия","p":"noun","E":"aspect ratio"}
+{"id":406,"w":"коэффициент пропорциональности","p":"noun","E":"aspect ratio"}
+{"id":407,"w":"о-пер","p":"noun","E":"alternative form of о-пэ́р"}
+{"id":408,"w":"отчетливо","p":"adv","E":"alternative spelling of отчётливо"}
+{"id":409,"w":"удивленно","p":"adv","E":"alternative spelling of удивлённо"}
+{"id":410,"w":"молодчина","p":"noun","E":"synonym of молоде́ц"}
+{"id":411,"w":"аудио-книга","p":"noun","E":"misspelling of аудиокни́га"}
+{"id":412,"w":"сеньёр","p":"noun","E":"alternative form of сеньо́р"}
+{"id":413,"w":"бэбиситтер","p":"noun","E":"alternative form of бебиси́ттер : babysitter"}
+{"id":414,"w":"недоумённо","p":"adv","E":"alternative form of недоуме́нно"}
+{"id":415,"w":"неужель","p":"particle","E":"alternative form of неуже́ли"}
+{"id":416,"w":"примерять","p":"verb","E":"alternative form of приме́рить"}
+{"id":417,"w":"премьер","p":"noun","E":"ellipsis of премье́р-мини́стр : prime minister"}
+{"id":418,"w":"далекий","p":"adj","E":"alternative spelling of далёкий"}
+{"id":419,"w":"легкий","p":"adj","E":"alternative spelling of лёгкий"}
+{"id":420,"w":"серьезный","p":"adj","E":"alternative spelling of серьёзный"}
+{"id":421,"w":"учет","p":"noun","E":"alternative spelling of учёт"}
+{"id":422,"w":"жесткий","p":"adj","E":"alternative spelling of жёсткий"}
+{"id":423,"w":"молодежь","p":"noun","E":"alternative spelling of молодёжь"}
+{"id":424,"w":"четко","p":"adv","E":"alternative spelling of чётко"}
+{"id":425,"w":"выспренный","p":"adj","E":"alternative form of вы́спренний : high-flown, grandiloquent"}
+{"id":426,"w":"тмутаракань","p":"noun","E":"alternative form of тьмутарака́нь"}
+{"id":427,"w":"эѳиръ","p":"noun","E":"Pre-1918 spelling of эфи́р"}
+{"id":428,"w":"-онок","p":"suffix","E":"alternative form of -ёнок"}
+{"id":429,"w":"гармошка","p":"noun","E":"garmon, diminutive of гармо́нь; anything that resembles a bellows, e.g., some types of sliding doors; bendy bus"}
+{"id":430,"w":"-ын","p":"suffix","E":"alternative form of -ин : 's"}
+{"id":431,"w":"недоумённый","p":"adj","E":"alternative form of недоуме́нный"}
+{"id":432,"w":"абба","p":"noun","E":"alternative spelling of аба́"}
+{"id":433,"w":"вооруженный","p":"adj","E":"alternative spelling of вооружённый"}
+{"id":434,"w":"мое","p":"pron","E":"alternative spelling of моё"}
+{"id":435,"w":"твое","p":"pron","E":"alternative spelling of твоё"}
+{"id":436,"w":"волосъ","p":"noun","E":"Pre-1918 spelling of во́лос"}
+{"id":437,"w":"до свиданья","p":"intj","E":"alternative spelling of до свида́ния"}
+{"id":438,"w":"транспортер","p":"noun","E":"alternative spelling of транспортёр \"conveyer, carrier\""}
+{"id":439,"w":"желтогрудая куница","p":"noun","E":"synonym of харза́"}
+{"id":440,"w":"чорный","p":"adj","E":"Pre-1918 spelling of чёрный"}
+{"id":441,"w":"революція","p":"noun","E":"Pre-1918 spelling of револю́ция"}
+{"id":442,"w":"партія","p":"noun","E":"Pre-1918 spelling of па́ртия"}
+{"id":443,"w":"вѣтка","p":"noun","E":"Pre-1918 spelling of ве́тка"}
+{"id":444,"w":"цѣпь","p":"noun","E":"Pre-1918 spelling of цепь"}
+{"id":445,"w":"сѣмя","p":"noun","E":"Pre-1918 spelling of се́мя"}
+{"id":446,"w":"примѣръ","p":"noun","E":"Pre-1918 spelling of приме́р"}
+{"id":447,"w":"хушуур","p":"noun","E":"alternative spelling of хушу́р"}
+{"id":448,"w":"хуушуур","p":"noun","E":"alternative form of хушу́р"}
+{"id":449,"w":"здрасте","p":"intj","E":"hi, hello, howdy, abbreviated form of здра́вствуйте; Excuse you!"}
+{"id":450,"w":"подымать","p":"verb","E":"alternative form of поднима́ть"}
+{"id":451,"w":"нѣмой","p":"adj","E":"Pre-1918 spelling of немо́й"}
+{"id":452,"w":"камушек","p":"noun","E":"alternative form of ка́мешек"}
+{"id":453,"w":"семиструнка","p":"noun","E":"synonym of семистру́нная гита́ра : seven-string guitar"}
+{"id":454,"w":"шестиструнка","p":"noun","E":"synonym of шестистру́нная гита́ра : six-string guitar"}
+{"id":455,"w":"рыбій","p":"adj","E":"Pre-1918 spelling of ры́бий"}
+{"id":456,"w":"хорошій","p":"adj","E":"Pre-1918 spelling of хоро́ший"}
+{"id":457,"w":"горькій","p":"adj","E":"Pre-1918 spelling of го́рький"}
+{"id":458,"w":"божій","p":"adj","E":"Pre-1918 spelling of бо́жий"}
+{"id":459,"w":"змѣйка","p":"noun","E":"Pre-1918 spelling of зме́йка"}
+{"id":460,"w":"человѣкъ","p":"noun","E":"Pre-1918 spelling of челове́к"}
+{"id":461,"w":"отецъ","p":"noun","E":"Pre-1918 spelling of оте́ц"}
+{"id":462,"w":"змѣя","p":"noun","E":"Pre-1918 spelling of змея́"}
+{"id":463,"w":"поѣздъ","p":"noun","E":"Pre-1918 spelling of по́езд"}
+{"id":464,"w":"стулъ","p":"noun","E":"Pre-1918 spelling of стул"}
+{"id":465,"w":"старикъ","p":"noun","E":"Pre-1918 spelling of стари́к"}
+{"id":466,"w":"недѣля","p":"noun","E":"Pre-1918 spelling of неде́ля"}
+{"id":467,"w":"более-менее","p":"adv","E":"alternative form of бо́лее и́ли ме́нее"}
+{"id":468,"w":"боль не менее","p":"adv","E":"alternative form of бо́лее и́ли ме́нее"}
+{"id":469,"w":"слышь","p":"verb","E":"contraction of слы́шишь"}
+{"id":470,"w":"брильянт","p":"noun","E":"alternative form of бриллиа́нт"}
+{"id":471,"w":"ся","p":"pron","E":"contraction of себя́"}
+{"id":472,"w":"салам алейкум","p":"intj","E":"alternative form of саля́м але́йкум; RIP, done for, goodbye"}
+{"id":473,"w":"сѣдло","p":"noun","E":"Pre-1918 spelling of седло́"}
+{"id":474,"w":"балбѣсъ","p":"noun","E":"Pre-1918 spelling of балбе́с"}
+{"id":475,"w":"цѣль","p":"noun","E":"Pre-1918 spelling of цель"}
+{"id":476,"w":"нѣмецъ","p":"noun","E":"Pre-1918 spelling of не́мец"}
+{"id":477,"w":"съемка","p":"noun","E":"alternative spelling of съёмка"}
+{"id":478,"w":"абаш","p":"noun","E":"alternative form of абаша́"}
+{"id":479,"w":"демократія","p":"noun","E":"Pre-1918 spelling of демокра́тия"}
+{"id":480,"w":"армія","p":"noun","E":"Pre-1918 spelling of а́рмия"}
+{"id":481,"w":"трепка","p":"noun","E":"alternative spelling of трёпка"}
+{"id":482,"w":"фамилія","p":"noun","E":"Pre-1918 spelling of фами́лия"}
+{"id":483,"w":"ворогъ","p":"noun","E":"Pre-1918 spelling of во́рог"}
+{"id":484,"w":"греч.","p":"adj","E":"abbreviation of гре́ческий"}
+{"id":485,"w":"лат.","p":"adj","E":"abbreviation of лати́нский : Lat., Latin"}
+{"id":486,"w":"герм.","p":"adj","E":"abbreviation of герма́нский : Germ., German, Germanic"}
+{"id":487,"w":"нем.","p":"adj","E":"abbreviation of неме́цкий : Germ., German"}
+{"id":488,"w":"д.-в.-н.","p":"adj","E":"initialism of древневерхненеме́цкий"}
+{"id":489,"w":"д.-в.-нем.","p":"adj","E":"initialism of древневерхненеме́цкий"}
+{"id":490,"w":"наметка","p":"noun","E":"alternative spelling of намётка"}
+{"id":491,"w":"грабеж","p":"noun","E":"alternative spelling of грабёж"}
+{"id":492,"w":"слышьте","p":"verb","E":"contraction of слы́шите"}
+{"id":493,"w":"сынъ","p":"noun","E":"Pre-1918 spelling of сын"}
+{"id":494,"w":"сосем","p":"verb","E":"alternative spelling of сосём"}
+{"id":495,"w":"подскальзываться","p":"verb","E":"alternative form of поска́льзываться"}
+{"id":496,"w":"водросль","p":"noun","E":"alternative form of во́доросль"}
+{"id":497,"w":"двоюрный","p":"adj","E":"alternative form of двою́родный"}
+{"id":498,"w":"некторый","p":"adj","E":"alternative form of не́который"}
+{"id":499,"w":"проволка","p":"noun","E":"alternative form of про́волока"}
+{"id":500,"w":"кверх","p":"adv","E":"alternative form of вверх; alternative form of кве́рху"}
+{"id":501,"w":"водоросель","p":"noun","E":"alternative form of во́доросль"}
+{"id":502,"w":"нечайно","p":"adv","E":"alternative form of неча́янно"}
+{"id":503,"w":"дз","p":"noun","E":"initialism of дома́шнее зада́ние ; hw, homework"}
+{"id":504,"w":"шлеп","p":"intj","E":"alternative spelling of шлёп"}
+{"id":505,"w":"цѣлый","p":"adj","E":"Pre-1918 spelling of це́лый"}
+{"id":506,"w":"блѣдный","p":"adj","E":"Pre-1918 spelling of бле́дный"}
+{"id":507,"w":"бѣдный","p":"adj","E":"Pre-1918 spelling of бе́дный"}
+{"id":508,"w":"лѣшій","p":"noun","E":"Pre-1918 spelling of ле́ший"}
+{"id":509,"w":"птичій","p":"adj","E":"Pre-1918 spelling of пти́чий"}
+{"id":510,"w":"смѣяться","p":"verb","E":"Pre-1918 spelling of смея́ться"}
+{"id":511,"w":"разъиграть","p":"verb","E":"Pre-1918 spelling of разыгра́ть"}
+{"id":512,"w":"разъигрывать","p":"verb","E":"Pre-1918 spelling of разы́грывать"}
+{"id":513,"w":"нашъ","p":"det","E":"Pre-1918 spelling of наш"}
+{"id":514,"w":"вашъ","p":"det","E":"Pre-1918 spelling of ваш"}
+{"id":515,"w":"рѣдька","p":"noun","E":"Pre-1918 spelling of ре́дька"}
+{"id":516,"w":"лѣвый","p":"adj","E":"Pre-1918 spelling of ле́вый"}
+{"id":517,"w":"нѣкій","p":"adj","E":"Pre-1918 spelling of не́кий"}
+{"id":518,"w":"прѣсный","p":"adj","E":"Pre-1918 spelling of пре́сный"}
+{"id":519,"w":"крѣпкій","p":"adj","E":"Pre-1918 spelling of кре́пкий"}
+{"id":520,"w":"хрѣнъ","p":"noun","E":"Pre-1918 spelling of хре́н"}
+{"id":521,"w":"вѣтеръ","p":"noun","E":"Pre-1918 spelling of ве́тер"}
+{"id":522,"w":"увѣчный","p":"adj","E":"Pre-1918 spelling of уве́чный"}
+{"id":523,"w":"издѣваться","p":"verb","E":"Pre-1918 spelling of издева́ться"}
+{"id":524,"w":"убѣдить","p":"verb","E":"Pre-1918 spelling of убеди́ть"}
+{"id":525,"w":"убѣждать","p":"verb","E":"Pre-1918 spelling of убежда́ть"}
+{"id":526,"w":"свирѣпѣть","p":"verb","E":"Pre-1918 spelling of свирепе́ть"}
+{"id":527,"w":"свирѣпый","p":"adj","E":"Pre-1918 spelling of свире́пый"}
+{"id":528,"w":"пообѣдать","p":"verb","E":"Pre-1918 spelling of пообе́дать"}
+{"id":529,"w":"обѣдать","p":"verb","E":"Pre-1918 spelling of обе́дать"}
+{"id":530,"w":"бѣгать","p":"verb","E":"Pre-1918 spelling of бе́гать"}
+{"id":531,"w":"побѣгать","p":"verb","E":"Pre-1918 spelling of побе́гать"}
+{"id":532,"w":"убѣжать","p":"verb","E":"Pre-1918 spelling of убежа́ть"}
+{"id":533,"w":"убѣгать","p":"verb","E":"Pre-1918 spelling of убега́ть"}
+{"id":534,"w":"бѣжать","p":"verb","E":"Pre-1918 spelling of бежа́ть"}
+{"id":535,"w":"побѣжать","p":"verb","E":"Pre-1918 spelling of побежа́ть"}
+{"id":536,"w":"рѣзать","p":"verb","E":"Pre-1918 spelling of ре́зать"}
+{"id":537,"w":"болѣть","p":"verb","E":"Pre-1918 spelling of боле́ть"}
+{"id":538,"w":"рѣсница","p":"noun","E":"Pre-1918 spelling of ресни́ца"}
+{"id":539,"w":"рѣдко","p":"adv","E":"Pre-1918 spelling of ре́дко"}
+{"id":540,"w":"извѣстно","p":"adv","E":"Pre-1918 spelling of изве́стно"}
+{"id":541,"w":"посѣщать","p":"verb","E":"Pre-1918 spelling of посеща́ть"}
+{"id":542,"w":"посѣтить","p":"verb","E":"Pre-1918 spelling of посети́ть"}
+{"id":543,"w":"сосѣдство","p":"noun","E":"Pre-1918 spelling of сосе́дство"}
+{"id":544,"w":"посѣвъ","p":"noun","E":"Pre-1918 spelling of посе́в"}
+{"id":545,"w":"тѣсный","p":"adj","E":"Pre-1918 spelling of те́сный"}
+{"id":546,"w":"смѣть","p":"verb","E":"Pre-1918 spelling of сметь"}
+{"id":547,"w":"цвѣсти","p":"verb","E":"Pre-1918 spelling of цвести́"}
+{"id":548,"w":"іудаизмъ","p":"noun","E":"Pre-1918 spelling of иудаи́зм"}
+{"id":549,"w":"общій","p":"adj","E":"Pre-1918 spelling of о́бщий"}
+{"id":550,"w":"мѣстечко","p":"noun","E":"Pre-1918 spelling of месте́чко"}
+{"id":551,"w":"бобер","p":"noun","E":"alternative spelling of бобёр"}
+{"id":552,"w":"шестопер","p":"noun","E":"alternative spelling of шестопёр"}
+{"id":553,"w":"платеж","p":"noun","E":"alternative spelling of платёж"}
+{"id":554,"w":"намек","p":"noun","E":"alternative spelling of намёк"}
+{"id":555,"w":"легкость","p":"noun","E":"alternative spelling of лёгкость"}
+{"id":556,"w":"емкость","p":"noun","E":"alternative spelling of ёмкость"}
+{"id":557,"w":"щетка","p":"noun","E":"alternative spelling of щётка"}
+{"id":558,"w":"клен","p":"noun","E":"alternative spelling of клён"}
+{"id":559,"w":"наемник","p":"noun","E":"alternative spelling of наёмник"}
+{"id":560,"w":"влюбленность","p":"noun","E":"alternative spelling of влюблённость"}
+{"id":561,"w":"новорожденный","p":"adj","E":"nonstandard form of новорождённый"}
+{"id":562,"w":"детдом","p":"noun","E":"syllabic abbreviation of де́тский дом : children's home, orphanage"}
+{"id":563,"w":"нарта","p":"noun","E":"alternative form of на́рты"}
+{"id":564,"w":"полушубок","p":"noun","E":"short sheepskin coat, sheepskin jacket"}
+{"id":565,"w":"уголек","p":"noun","E":"alternative spelling of уголёк"}
+{"id":566,"w":"заемщик","p":"noun","E":"alternative spelling of заёмщик"}
+{"id":567,"w":"ночевка","p":"noun","E":"alternative spelling of ночёвка"}
+{"id":568,"w":"сережка","p":"noun","E":"alternative spelling of серёжка"}
+{"id":569,"w":"трешка","p":"noun","E":"alternative spelling of трёшка"}
+{"id":570,"w":"отек","p":"noun","E":"alternative spelling of отёк"}
+{"id":571,"w":"черед","p":"noun","E":"alternative spelling of черёд"}
+{"id":572,"w":"только лишь","p":"conj","E":"alternative form of лишь то́лько"}
+{"id":573,"w":"словно бы","p":"conj","E":"alternative form of сло́вно"}
+{"id":574,"w":"зубная щетка","p":"noun","E":"alternative spelling of зубна́я щётка"}
+{"id":575,"w":"звезд","p":"noun","E":"alternative spelling of звёзд"}
+{"id":576,"w":"пёрднуть","p":"verb","E":"alternative form of пёрнуть"}
+{"id":577,"w":"звездам","p":"noun","E":"alternative spelling of звёздам"}
+{"id":578,"w":"звездами","p":"noun","E":"alternative spelling of звёздами"}
+{"id":579,"w":"звездах","p":"noun","E":"alternative spelling of звёздах"}
+{"id":580,"w":"без доп.","p":"adv","E":"abbreviation of без дополне́ния : without any object or complement"}
+{"id":581,"w":"подчеркивать","p":"verb","E":"alternative spelling of подчёркивать"}
+{"id":582,"w":"щелкнуть","p":"verb","E":"alternative spelling of щёлкнуть"}
+{"id":583,"w":"щелкать","p":"verb","E":"alternative spelling of щёлкать"}
+{"id":584,"w":"скл.","p":"noun","E":"abbreviation of склоне́ние"}
+{"id":585,"w":"прил.","p":"noun","E":"abbreviation of прилага́тельное"}
+{"id":586,"w":"людишки","p":"noun","E":"pejorative of лю́ди : people"}
+{"id":587,"w":"сестер","p":"noun","E":"alternative spelling of сестёр"}
+{"id":588,"w":"дернуть","p":"verb","E":"alternative spelling of дёрнуть"}
+{"id":589,"w":"дергать","p":"verb","E":"alternative spelling of дёргать"}
+{"id":590,"w":"сестрам","p":"noun","E":"alternative spelling of сёстрам"}
+{"id":591,"w":"сестрами","p":"noun","E":"alternative spelling of сёстрами"}
+{"id":592,"w":"сестрах","p":"noun","E":"alternative spelling of сёстрах"}
+{"id":593,"w":"землей","p":"noun","E":"alternative spelling of землёй"}
+{"id":594,"w":"землею","p":"noun","E":"alternative spelling of землёю"}
+{"id":595,"w":"вводн.","p":"noun","E":"abbreviation of вво́дное сло́во; abbreviation of вво́дное словосочета́ние"}
+{"id":596,"w":"берешь","p":"verb","E":"alternative spelling of берёшь"}
+{"id":597,"w":"возьмешь","p":"verb","E":"alternative spelling of возьмёшь"}
+{"id":598,"w":"возьмет","p":"verb","E":"alternative spelling of возьмёт"}
+{"id":599,"w":"возьмем","p":"verb","E":"alternative spelling of возьмём"}
+{"id":600,"w":"возьмете","p":"verb","E":"alternative spelling of возьмёте"}
+{"id":601,"w":"посвященный","p":"verb","E":"alternative spelling of посвящённый"}
+{"id":602,"w":"бережешь","p":"verb","E":"alternative spelling of бережёшь"}
+{"id":603,"w":"бережет","p":"verb","E":"alternative spelling of бережёт"}
+{"id":604,"w":"бережем","p":"verb","E":"alternative spelling of бережём"}
+{"id":605,"w":"даешь","p":"verb","E":"alternative spelling of даёшь"}
+{"id":606,"w":"дает","p":"verb","E":"alternative spelling of даёт"}
+{"id":607,"w":"даем","p":"verb","E":"alternative spelling of даём"}
+{"id":608,"w":"даете","p":"verb","E":"alternative spelling of даёте"}
+{"id":609,"w":"бьешь","p":"verb","E":"alternative spelling of бьёшь"}
+{"id":610,"w":"бьет","p":"verb","E":"alternative spelling of бьёт"}
+{"id":611,"w":"бьем","p":"verb","E":"alternative spelling of бьём"}
+{"id":612,"w":"бьете","p":"verb","E":"alternative spelling of бьёте"}
+{"id":613,"w":"бьешься","p":"verb","E":"alternative spelling of бьёшься"}
+{"id":614,"w":"бьется","p":"verb","E":"alternative spelling of бьётся"}
+{"id":615,"w":"бьемся","p":"verb","E":"alternative spelling of бьёмся"}
+{"id":616,"w":"колес","p":"noun","E":"alternative spelling of колёс"}
+{"id":617,"w":"днем","p":"adv","E":"alternative spelling of днём"}
+{"id":618,"w":"колесам","p":"noun","E":"alternative spelling of колёсам"}
+{"id":619,"w":"побьешь","p":"verb","E":"alternative spelling of побьёшь"}
+{"id":620,"w":"бережете","p":"verb","E":"alternative spelling of бережёте"}
+{"id":621,"w":"актера","p":"noun","E":"alternative spelling of актёра"}
+{"id":622,"w":"актеру","p":"noun","E":"alternative spelling of актёру"}
+{"id":623,"w":"актере","p":"noun","E":"alternative spelling of актёре"}
+{"id":624,"w":"побьет","p":"verb","E":"alternative spelling of побьёт"}
+{"id":625,"w":"колесами","p":"noun","E":"alternative spelling of колёсами"}
+{"id":626,"w":"бьетесь","p":"verb","E":"alternative spelling of бьётесь"}
+{"id":627,"w":"чо","p":"pron","E":"what, alternative form of что , alternative form of чё"}
+{"id":628,"w":"актером","p":"noun","E":"alternative spelling of актёром"}
+{"id":629,"w":"елки","p":"noun","E":"alternative spelling of ёлки"}
+{"id":630,"w":"елке","p":"noun","E":"alternative spelling of ёлке"}
+{"id":631,"w":"елку","p":"noun","E":"alternative spelling of ёлку"}
+{"id":632,"w":"колесах","p":"noun","E":"alternative spelling of колёсах"}
+{"id":633,"w":"побьем","p":"verb","E":"alternative spelling of побьём"}
+{"id":634,"w":"взметнешь","p":"verb","E":"alternative spelling of взметнёшь"}
+{"id":635,"w":"побьете","p":"verb","E":"alternative spelling of побьёте"}
+{"id":636,"w":"актерам","p":"noun","E":"alternative spelling of актёрам"}
+{"id":637,"w":"актерами","p":"noun","E":"alternative spelling of актёрами"}
+{"id":638,"w":"взметнет","p":"verb","E":"alternative spelling of взметнёт"}
+{"id":639,"w":"актеры","p":"noun","E":"alternative spelling of актёры"}
+{"id":640,"w":"взметнем","p":"verb","E":"alternative spelling of взметнём"}
+{"id":641,"w":"взметнете","p":"verb","E":"alternative spelling of взметнёте"}
+{"id":642,"w":"идешь","p":"verb","E":"alternative spelling of идёшь"}
+{"id":643,"w":"идет","p":"verb","E":"alternative spelling of идёт"}
+{"id":644,"w":"идете","p":"verb","E":"alternative spelling of идёте"}
+{"id":645,"w":"актеров","p":"noun","E":"alternative spelling of актёров"}
+{"id":646,"w":"сосешь","p":"verb","E":"alternative spelling of сосёшь"}
+{"id":647,"w":"сосет","p":"verb","E":"alternative spelling of сосёт"}
+{"id":648,"w":"сосете","p":"verb","E":"alternative spelling of сосёте"}
+{"id":649,"w":"клюешь","p":"verb","E":"alternative spelling of клюёшь"}
+{"id":650,"w":"клюет","p":"verb","E":"alternative spelling of клюёт"}
+{"id":651,"w":"зовешь","p":"verb","E":"alternative spelling of зовёшь"}
+{"id":652,"w":"зовет","p":"verb","E":"alternative spelling of зовёт"}
+{"id":653,"w":"клюем","p":"verb","E":"alternative spelling of клюём"}
+{"id":654,"w":"клюете","p":"verb","E":"alternative spelling of клюёте"}
+{"id":655,"w":"выдаешься","p":"verb","E":"alternative spelling of выдаёшься"}
+{"id":656,"w":"выдается","p":"verb","E":"alternative spelling of выдаётся"}
+{"id":657,"w":"выдаемся","p":"verb","E":"alternative spelling of выдаёмся"}
+{"id":658,"w":"выдаетесь","p":"verb","E":"alternative spelling of выдаётесь"}
+{"id":659,"w":"елок","p":"noun","E":"alternative spelling of ёлок"}
+{"id":660,"w":"остаешься","p":"verb","E":"alternative spelling of остаёшься"}
+{"id":661,"w":"остается","p":"verb","E":"alternative spelling of остаётся"}
+{"id":662,"w":"остаемся","p":"verb","E":"alternative spelling of остаёмся"}
+{"id":663,"w":"остаетесь","p":"verb","E":"alternative spelling of остаётесь"}
+{"id":664,"w":"елкам","p":"noun","E":"alternative spelling of ёлкам"}
+{"id":665,"w":"жжешь","p":"verb","E":"alternative spelling of жжёшь"}
+{"id":666,"w":"жжет","p":"verb","E":"alternative spelling of жжёт"}
+{"id":667,"w":"жжем","p":"verb","E":"alternative spelling of жжём"}
+{"id":668,"w":"жжете","p":"verb","E":"alternative spelling of жжёте"}
+{"id":669,"w":"сожжешь","p":"verb","E":"alternative spelling of сожжёшь"}
+{"id":670,"w":"сожжет","p":"verb","E":"alternative spelling of сожжёт"}
+{"id":671,"w":"сожжем","p":"verb","E":"alternative spelling of сожжём"}
+{"id":672,"w":"сожжете","p":"verb","E":"alternative spelling of сожжёте"}
+{"id":673,"w":"сжег","p":"verb","E":"alternative spelling of сжёг"}
+{"id":674,"w":"втроем","p":"adv","E":"alternative spelling of втроём"}
+{"id":675,"w":"волонтер","p":"noun","E":"alternative spelling of волонтёр"}
+{"id":676,"w":"семьей","p":"noun","E":"alternative spelling of семьёй"}
+{"id":677,"w":"приема","p":"noun","E":"alternative spelling of приёма"}
+{"id":678,"w":"приему","p":"noun","E":"alternative spelling of приёму"}
+{"id":679,"w":"встаешь","p":"verb","E":"alternative spelling of встаёшь"}
+{"id":680,"w":"встает","p":"verb","E":"alternative spelling of встаёт"}
+{"id":681,"w":"актерах","p":"noun","E":"alternative spelling of актёрах"}
+{"id":682,"w":"стрижешь","p":"verb","E":"alternative spelling of стрижёшь"}
+{"id":683,"w":"стрижете","p":"verb","E":"alternative spelling of стрижёте"}
+{"id":684,"w":"стрижет","p":"verb","E":"alternative spelling of стрижёт"}
+{"id":685,"w":"стрижем","p":"verb","E":"alternative spelling of стрижём"}
+{"id":686,"w":"мѣлкій","p":"adj","E":"Pre-1918 spelling of ме́лкий"}
+{"id":687,"w":"прощанье","p":"noun","E":"alternative form of проща́ние"}
+{"id":688,"w":"мгновенье","p":"noun","E":"alternative form of мгнове́ние"}
+{"id":689,"w":"междуусобица","p":"noun","E":"alternative form of междоусо́бица"}
+{"id":690,"w":"убечь","p":"verb","E":"alternative form of убежа́ть"}
+{"id":691,"w":"бечь","p":"verb","E":"alternative form of бежа́ть"}
+{"id":692,"w":"целлулоза","p":"noun","E":"obsolete form of целлюло́за"}
+{"id":693,"w":"тактный","p":"adj","E":"alternative form of та́ктовый"}
+{"id":694,"w":"времен","p":"noun","E":"alternative spelling of времён"}
+{"id":695,"w":"селам","p":"noun","E":"alternative spelling of сёлам"}
+{"id":696,"w":"селами","p":"noun","E":"alternative spelling of сёлами"}
+{"id":697,"w":"селах","p":"noun","E":"alternative spelling of сёлах"}
+{"id":698,"w":"коль","p":"conj","E":"alternative form of ко́ли"}
+{"id":699,"w":"совѣсть","p":"noun","E":"Pre-1918 spelling of со́весть"}
+{"id":700,"w":"сапогъ","p":"noun","E":"Pre-1918 spelling of сапо́г"}
+{"id":701,"w":"э-э","p":"intj","E":"alternative spelling of э"}
+{"id":702,"w":"свечевой","p":"adj","E":"alternative form of свечно́й ”)"}
+{"id":703,"w":"народишко","p":"noun","E":"pejorative of наро́д : worthless or little people"}
+{"id":704,"w":"мерять","p":"verb","E":"alternative form of ме́рить"}
+{"id":705,"w":"убежденный","p":"adj","E":"alternative spelling of убеждённый"}
+{"id":706,"w":"расстегивать","p":"verb","E":"alternative spelling of расстёгивать"}
+{"id":707,"w":"застегивать","p":"verb","E":"alternative spelling of застёгивать"}
+{"id":708,"w":"отстегивать","p":"verb","E":"alternative spelling of отстёгивать"}
+{"id":709,"w":"судия","p":"noun","E":"alternative form of судья́"}
+{"id":710,"w":"чертяка","p":"noun","E":"synonym of чёрт"}
+{"id":711,"w":"полымя","p":"noun","E":"synonym of пла́мя"}
+{"id":712,"w":"сѣра","p":"noun","E":"Pre-1918 spelling of се́ра"}
+{"id":713,"w":"преходить","p":"verb","E":"alternative form of переходи́ть"}
+{"id":714,"w":"прич.","p":"noun","E":"abbreviation of прича́стие"}
+{"id":715,"w":"полуимя","p":"noun","E":"short name, pet name"}
+{"id":716,"w":"городовой","p":"adj","E":"alternative form of городско́й , urban”)"}
+{"id":717,"w":"чертяга","p":"noun","E":"synonym of чёрт"}
+{"id":718,"w":"поди","p":"verb","E":"contraction of пойди́"}
+{"id":719,"w":"цѣрковь","p":"noun","E":"Pre-1918 spelling of це́рковь"}
+{"id":720,"w":"макъ","p":"noun","E":"Pre-1918 spelling of мак"}
+{"id":721,"w":"застынуть","p":"verb","E":"alternative form of засты́ть"}
+{"id":722,"w":"замерзнуть","p":"verb","E":"alternative spelling of замёрзнуть"}
+{"id":723,"w":"остынуть","p":"verb","E":"alternative form of осты́ть"}
+{"id":724,"w":"транслит","p":"noun","E":"clipping of транслитера́ция ; transliteration"}
+{"id":725,"w":"кит.","p":"adj","E":"abbreviation of кита́йский"}
+{"id":726,"w":"с.ч.","p":"adv","E":"initialism of сего́ числа́"}
+{"id":727,"w":"т. м.","p":"adv","E":"initialism of теку́щего ме́сяца : of the current month, inst"}
+{"id":728,"w":"б. г.","p":"adv","E":"initialism of бу́дущего го́да : of next year"}
+{"id":729,"w":"б. м.","p":"adv","E":"initialism of бу́дущего ме́сяца : of next month, prox"}
+{"id":730,"w":"емейл","p":"noun","E":"alternative form of име́йл"}
+{"id":731,"w":"нелегкий","p":"adj","E":"alternative spelling of нелёгкий"}
+{"id":732,"w":"поблекнуть","p":"verb","E":"alternative spelling of поблёкнуть"}
+{"id":733,"w":"объятье","p":"noun","E":"alternative form of объя́тие"}
+{"id":734,"w":"ларва","p":"noun","E":"alternative form of ля́рва ; a spirit of the underworld, an evil ghost; larva"}
+{"id":735,"w":"нафига","p":"adv","E":"alternative form of на фига́"}
+{"id":736,"w":"проклятье","p":"noun","E":"alternative form of прокля́тие"}
+{"id":737,"w":"стрит","p":"noun","E":"alternative form of стрейт"}
+{"id":738,"w":"стрит-флеш","p":"noun","E":"alternative form of стре́йт-фле́ш"}
+{"id":739,"w":"фул-хаус","p":"noun","E":"alternative form of фулл-ха́ус"}
+{"id":740,"w":"ветр","p":"noun","E":"alternative form of ве́тер"}
+{"id":741,"w":"чирва","p":"noun","E":"alternative form of че́рва"}
+{"id":742,"w":"самоваришко","p":"noun","E":"pejorative of самова́р"}
+{"id":743,"w":"-езжать","p":"combining_form","E":"Combining form used to form prefixed imperfective derivatives of е́здить"}
+{"id":744,"w":"населенный","p":"verb","E":"alternative spelling of населённый"}
+{"id":745,"w":"трехколесный","p":"adj","E":"alternative spelling of трёхколё́сный"}
+{"id":746,"w":"нитяной","p":"adj","E":"alternative form of ни́тяный ”)"}
+{"id":747,"w":"уставный","p":"adj","E":"alternative form of уставно́й"}
+{"id":748,"w":"отмерять","p":"verb","E":"alternative form of отме́рить"}
+{"id":749,"w":"приближивать","p":"verb","E":"alternative form of приближа́ть"}
+{"id":750,"w":"напряженно","p":"adv","E":"alternative spelling of напряжённо"}
+{"id":751,"w":"надежно","p":"adv","E":"alternative spelling of надёжно"}
+{"id":752,"w":"простынуть","p":"verb","E":"alternative form of просты́ть"}
+{"id":753,"w":"объемный","p":"adj","E":"alternative spelling of объёмный"}
+{"id":754,"w":"удлиненный","p":"adj","E":"alternative spelling of удлинённый"}
+{"id":755,"w":"расчетный","p":"adj","E":"alternative spelling of расчётный"}
+{"id":756,"w":"затрогивать","p":"verb","E":"alternative form of затра́гивать"}
+{"id":757,"w":"ножонка","p":"noun","E":"pejorative of нога́"}
+{"id":758,"w":"приспособлять","p":"verb","E":"alternative form of приспоса́бливать"}
+{"id":759,"w":"прославливать","p":"verb","E":"alternative form of прославля́ть"}
+{"id":760,"w":"переворачивать","p":"verb","E":"alternative form of перевёртывать"}
+{"id":761,"w":"переворотить","p":"verb","E":"alternative form of переверну́ть"}
+{"id":762,"w":"вывертывать","p":"verb","E":"alternative spelling of вывёртывать"}
+{"id":763,"w":"выдергивать","p":"verb","E":"alternative spelling of выдёргивать"}
+{"id":764,"w":"перевертываться","p":"verb","E":"alternative spelling of перевёртываться"}
+{"id":765,"w":"дергаться","p":"verb","E":"alternative spelling of дёргаться"}
+{"id":766,"w":"дернуться","p":"verb","E":"alternative spelling of дёрнуться"}
+{"id":767,"w":"вишневый","p":"adj","E":"alternative form of вишнёвый"}
+{"id":768,"w":"поблескивать","p":"verb","E":"alternative spelling of поблёскивать"}
+{"id":769,"w":"раздраженно","p":"adv","E":"alternative spelling of раздражённо"}
+{"id":770,"w":"недалекий","p":"adj","E":"alternative spelling of недалёкий"}
+{"id":771,"w":"-аной","p":"suffix","E":"alternative form of -яно́й and ц)"}
+{"id":772,"w":"-кладывать","p":"combining_form","E":"Combining form used to form imperfectives of derived perfectives of ложи́ть"}
+{"id":773,"w":"-лагать","p":"combining_form","E":"Combining form used to form imperfectives of derived perfectives of ложи́ть"}
+{"id":774,"w":"-рывать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of рвать"}
+{"id":775,"w":"-бирать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of брать"}
+{"id":776,"w":"-сылать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of слать"}
+{"id":777,"w":"одаренный","p":"adj","E":"alternative spelling of одарённый"}
+{"id":778,"w":"счетный","p":"adj","E":"alternative spelling of счётный"}
+{"id":779,"w":"обобщенный","p":"verb","E":"alternative spelling of обобщённый"}
+{"id":780,"w":"упрощенный","p":"verb","E":"alternative spelling of упрощённый"}
+{"id":781,"w":"удивленный","p":"adj","E":"alternative spelling of удивлённый"}
+{"id":782,"w":"насмерть","p":"adv","E":"alternative spelling of на́ смерть"}
+{"id":783,"w":"каковой","p":"det","E":"synonym of како́й in the main determiner and pronoun senses; synonym of кото́рый in the interrogative and relative pronoun senses"}
+{"id":784,"w":"черно-белый","p":"adj","E":"alternative spelling of чёрно-бе́лый"}
+{"id":785,"w":"отчетный","p":"adj","E":"alternative spelling of отчётный"}
+{"id":786,"w":"постанавливать","p":"verb","E":"alternative form of постановля́ть"}
+{"id":787,"w":"-тирать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of тере́ть"}
+{"id":788,"w":"вытравливать","p":"verb","E":"alternative form of вытравля́ть"}
+{"id":789,"w":"замучать","p":"verb","E":"alternative form of заму́чить"}
+{"id":790,"w":"измучать","p":"verb","E":"alternative form of изму́чить"}
+{"id":791,"w":"настичь","p":"verb","E":"alternative form of насти́гнуть"}
+{"id":792,"w":"мерзнуть","p":"verb","E":"alternative spelling of мёрзнуть"}
+{"id":793,"w":"-зывать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of звать"}
+{"id":794,"w":"-совывать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of су́нуть"}
+{"id":795,"w":"-зирать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of зреть"}
+{"id":796,"w":"заслужённый","p":"adj","E":"alternative form of заслу́женный"}
+{"id":797,"w":"одноименный","p":"adj","E":"alternative spelling of одноимённый"}
+{"id":798,"w":"изощренный","p":"adj","E":"alternative spelling of изощрённый"}
+{"id":799,"w":"белесный","p":"adj","E":"alternative form of белёсый"}
+{"id":800,"w":"удовлетворенный","p":"adj","E":"alternative spelling of удовлетворённый"}
+{"id":801,"w":"удовлетворенно","p":"adv","E":"alternative spelling of удовлетворённо"}
+{"id":802,"w":"а-а-а","p":"intj","E":"alternative form of а́-а"}
+{"id":803,"w":"перерезывать","p":"verb","E":"alternative form of перереза́ть"}
+{"id":804,"w":"шлепать","p":"verb","E":"alternative spelling of шлёпать"}
+{"id":805,"w":"белесый","p":"adj","E":"alternative spelling of белёсый"}
+{"id":806,"w":"захлебываться","p":"verb","E":"alternative spelling of захлёбываться"}
+{"id":807,"w":"чёркать","p":"verb","E":"alternative form of черка́ть"}
+{"id":808,"w":"вв.","p":"noun","E":"abbreviation of ве́ка; abbreviation of веко́в"}
+{"id":809,"w":"собачонка","p":"noun","E":"pejorative of соба́ка : nasty little dog, stray dog"}
+{"id":810,"w":"передернуть","p":"verb","E":"alternative spelling of передёрнуть"}
+{"id":811,"w":"передергивать","p":"verb","E":"alternative spelling of передёргивать"}
+{"id":812,"w":"свертываться","p":"verb","E":"alternative spelling of свёртываться"}
+{"id":813,"w":"измеряться","p":"verb","E":"alternative form of изме́риться"}
+{"id":814,"w":"завоевывать","p":"verb","E":"alternative spelling of завоёвывать"}
+{"id":815,"w":"сужать","p":"verb","E":"alternative form of су́живать"}
+{"id":816,"w":"условливаться","p":"verb","E":"alternative form of усла́вливаться"}
+{"id":817,"w":"огрызть","p":"verb","E":"alternative form of обгры́зть"}
+{"id":818,"w":"огрызать","p":"verb","E":"alternative form of обгрыза́ть"}
+{"id":819,"w":"поочередно","p":"adv","E":"alternative spelling of поочерёдно"}
+{"id":820,"w":"причесывать","p":"verb","E":"alternative spelling of причёсывать"}
+{"id":821,"w":"сметывать","p":"verb","E":"alternative spelling of смётывать"}
+{"id":822,"w":"обымать","p":"verb","E":"alternative form of обнима́ть"}
+{"id":823,"w":"узаконять","p":"verb","E":"alternative form of узако́нивать"}
+{"id":824,"w":"-сыхать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of со́хнуть , to wither”)"}
+{"id":825,"w":"прорезывать","p":"verb","E":"alternative form of прореза́ть"}
+{"id":826,"w":"трэш","p":"noun","E":"alternative form of треш"}
+{"id":827,"w":"обертивать","p":"verb","E":"alternative spelling of обёртывать"}
+{"id":828,"w":"одернуть","p":"verb","E":"alternative spelling of одёрнуть"}
+{"id":829,"w":"сдернуть","p":"verb","E":"alternative spelling of сдёрнуть"}
+{"id":830,"w":"одергивать","p":"verb","E":"alternative spelling of одёргивать"}
+{"id":831,"w":"сдергивать","p":"verb","E":"alternative spelling of сдёргивать"}
+{"id":832,"w":"выплескивать","p":"verb","E":"alternative spelling of выплёскивать"}
+{"id":833,"w":"-дирать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of драть"}
+{"id":834,"w":"-жимать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of жать"}
+{"id":835,"w":"-жинать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of жать"}
+{"id":836,"w":"-мирать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of мере́ть"}
+{"id":837,"w":"-пирать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of пере́ть"}
+{"id":838,"w":"-минать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of мять"}
+{"id":839,"w":"поежиться","p":"verb","E":"alternative spelling of поёжиться"}
+{"id":840,"w":"брэнд","p":"noun","E":"alternative form of бренд"}
+{"id":841,"w":"подбадривать","p":"verb","E":"alternative form of подбодря́ть"}
+{"id":842,"w":"подрезывать","p":"verb","E":"alternative form of подреза́ть"}
+{"id":843,"w":"отхлебывать","p":"verb","E":"alternative spelling of отхлёбывать"}
+{"id":844,"w":"шлепнуть","p":"verb","E":"alternative spelling of шлёпнуть"}
+{"id":845,"w":"отожествлять","p":"verb","E":"alternative form of отождествля́ть"}
+{"id":846,"w":"отожествить","p":"verb","E":"alternative form of отождестви́ть"}
+{"id":847,"w":"-сыпать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of спать"}
+{"id":848,"w":"-жигать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of жечь"}
+{"id":849,"w":"-легать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of лечь"}
+{"id":850,"w":"уготовать","p":"verb","E":"alternative form of угото́вить"}
+{"id":851,"w":"зачеркивать","p":"verb","E":"alternative spelling of зачёркивать"}
+{"id":852,"w":"перечеркивать","p":"verb","E":"alternative spelling of перечёркивать"}
+{"id":853,"w":"отдернуть","p":"verb","E":"alternative spelling of отдёрнуть"}
+{"id":854,"w":"отдергивать","p":"verb","E":"alternative spelling of отдёргивать"}
+{"id":855,"w":"выплевывать","p":"verb","E":"alternative spelling of выплёвывать"}
+{"id":856,"w":"кувырнуться","p":"verb","E":"alternative form of кувыркну́ться"}
+{"id":857,"w":"съежиться","p":"verb","E":"alternative spelling of съёжиться"}
+{"id":858,"w":"съеживаться","p":"verb","E":"alternative spelling of съёживаться"}
+{"id":859,"w":"низо-","p":"prefix","E":"alternative form of низ-"}
+{"id":860,"w":"задернуть","p":"verb","E":"alternative spelling of задёрнуть"}
+{"id":861,"w":"задергивать","p":"verb","E":"alternative spelling of задёргивать"}
+{"id":862,"w":"прихлебывать","p":"verb","E":"alternative spelling of прихлёбывать"}
+{"id":863,"w":"облетывать","p":"verb","E":"alternative spelling of облётывать"}
+{"id":864,"w":"вздернуть","p":"verb","E":"alternative spelling of вздёрнуть"}
+{"id":865,"w":"вздергивать","p":"verb","E":"alternative spelling of вздёргивать"}
+{"id":866,"w":"развертываться","p":"verb","E":"alternative spelling of развёртываться"}
+{"id":867,"w":"шлепнуться","p":"verb","E":"alternative spelling of шлёпнуться"}
+{"id":868,"w":"трехлетний","p":"adj","E":"alternative spelling of трёхле́тний"}
+{"id":869,"w":"округленный","p":"verb","E":"alternative spelling of округлённый"}
+{"id":870,"w":"трехмерный","p":"adj","E":"alternative spelling of трёхме́рный"}
+{"id":871,"w":"мимолетный","p":"adj","E":"alternative spelling of мимолётный"}
+{"id":872,"w":"инструментальный","p":"adj","E":"instrumental; tool, toolmaking; tool"}
+{"id":873,"w":"темно-синий","p":"adj","E":"alternative spelling of тёмно-си́ний"}
+{"id":874,"w":"невеселый","p":"adj","E":"alternative spelling of невесёлый"}
+{"id":875,"w":"таежный","p":"adj","E":"alternative spelling of таёжный"}
+{"id":876,"w":"заостренный","p":"verb","E":"alternative spelling of заострённый"}
+{"id":877,"w":"просвещенный","p":"verb","E":"alternative spelling of просвещённый"}
+{"id":878,"w":"пулеметный","p":"adj","E":"alternative spelling of пулемётный"}
+{"id":879,"w":"трудоемкий","p":"adj","E":"alternative spelling of трудоёмкий"}
+{"id":880,"w":"хрущевский","p":"adj","E":"alternative spelling of хрущёвский"}
+{"id":881,"w":"рублевый","p":"adj","E":"alternative spelling of рублёвый"}
+{"id":882,"w":"темно-зеленый","p":"adj","E":"alternative spelling of тё̀мно-зелё́ный"}
+{"id":883,"w":"плетеный","p":"adj","E":"alternative spelling of плетёный"}
+{"id":884,"w":"копченый","p":"adj","E":"alternative spelling of копчёный"}
+{"id":885,"w":"ненадежный","p":"adj","E":"alternative spelling of ненадёжный"}
+{"id":886,"w":"платежный","p":"adj","E":"alternative spelling of платёжный"}
+{"id":887,"w":"несерьезный","p":"adj","E":"alternative spelling of несерьёзный"}
+{"id":888,"w":"полутемный","p":"adj","E":"alternative spelling of полутёмный"}
+{"id":889,"w":"колесный","p":"adj","E":"alternative spelling of колёсный"}
+{"id":890,"w":"учетный","p":"adj","E":"alternative spelling of учётный"}
+{"id":891,"w":"розыскной","p":"adj","E":"alternative form of разыскно́й"}
+{"id":892,"w":"партнерский","p":"adj","E":"alternative spelling of партнёрский"}
+{"id":893,"w":"золоченый","p":"adj","E":"alternative spelling of золочёный"}
+{"id":894,"w":"сушеный","p":"adj","E":"alternative spelling of сушёный"}
+{"id":895,"w":"разветвленный","p":"verb","E":"alternative spelling of разветвлённый"}
+{"id":896,"w":"изумленный","p":"verb","E":"alternative spelling of изумлённый"}
+{"id":897,"w":"отвлеченный","p":"verb","E":"alternative spelling of отвлечённый"}
+{"id":898,"w":"утонченный","p":"verb","E":"alternative spelling of утончённый"}
+{"id":899,"w":"почем","p":"adv","E":"alternative spelling of почём"}
+{"id":900,"w":"развернутый","p":"verb","E":"alternative spelling of развёрнутый"}
+{"id":901,"w":"хлесткий","p":"adj","E":"alternative spelling of хлёсткий"}
+{"id":902,"w":"темно-коричневый","p":"adj","E":"alternative spelling of тёмно-кори́чневый"}
+{"id":903,"w":"мерзлый","p":"adj","E":"alternative spelling of мёрзлый"}
+{"id":904,"w":"граненый","p":"adj","E":"alternative spelling of гранёный"}
+{"id":905,"w":"никчемный","p":"adj","E":"alternative spelling of никчёмный"}
+{"id":906,"w":"подъемный","p":"adj","E":"alternative spelling of подъёмный"}
+{"id":907,"w":"удаленный","p":"verb","E":"alternative spelling of удалённый"}
+{"id":908,"w":"распределенный","p":"verb","E":"alternative spelling of распределённый"}
+{"id":909,"w":"нечеткий","p":"adj","E":"alternative spelling of нечёткий"}
+{"id":910,"w":"трехэтажный","p":"adj","E":"alternative spelling of трёхэта́жный"}
+{"id":911,"w":"неуемный","p":"adj","E":"alternative spelling of неуёмный"}
+{"id":912,"w":"потаенный","p":"verb","E":"alternative spelling of потаённый"}
+{"id":913,"w":"утомленный","p":"verb","E":"alternative spelling of утомлённый"}
+{"id":914,"w":"озерный","p":"adj","E":"alternative spelling of озёрный"}
+{"id":915,"w":"вертолетный","p":"adj","E":"alternative spelling of вертолётный"}
+{"id":916,"w":"перекрестный","p":"adj","E":"alternative spelling of перекрёстный"}
+{"id":917,"w":"кузнецкий","p":"adj","E":"alternative form of кузне́чный"}
+{"id":918,"w":"блеклый","p":"adj","E":"alternative form of блёклый"}
+{"id":919,"w":"наперед","p":"adv","E":"alternative spelling of наперёд"}
+{"id":920,"w":"эдак","p":"adv","E":"alternative form of э́так"}
+{"id":921,"w":"возмущенный","p":"verb","E":"alternative spelling of возмущённый"}
+{"id":922,"w":"возмущенно","p":"adv","E":"alternative spelling of возмущённо"}
+{"id":923,"w":"дак","p":"particle","E":"alternative form of так"}
+{"id":924,"w":"дешево","p":"adv","E":"alternative spelling of дёшево"}
+{"id":925,"w":"возбужденно","p":"adv","E":"alternative spelling of возбуждённо"}
+{"id":926,"w":"оживленно","p":"adv","E":"alternative spelling of оживлённо"}
+{"id":927,"w":"изумленно","p":"adv","E":"alternative spelling of изумлённо"}
+{"id":928,"w":"вич-инфекция","p":"noun","E":"alternative form of ВИЧ-инфе́кция"}
+{"id":929,"w":"убежденно","p":"adv","E":"alternative spelling of убеждённо"}
+{"id":930,"w":"сокрушенный","p":"verb","E":"alternative spelling of сокрушённый"}
+{"id":931,"w":"сокрушенно","p":"adv","E":"alternative spelling of сокрушённо"}
+{"id":932,"w":"восхищенно","p":"adv","E":"alternative spelling of восхищённо"}
+{"id":933,"w":"живьем","p":"adv","E":"alternative spelling of живьём"}
+{"id":934,"w":"принужденный","p":"verb","E":"alternative spelling of принуждённый"}
+{"id":935,"w":"непринужденно","p":"adv","E":"alternative spelling of непринуждённо"}
+{"id":936,"w":"увлеченно","p":"adv","E":"alternative spelling of увлечённо"}
+{"id":937,"w":"мушкетер","p":"noun","E":"alternative spelling of мушкетёр"}
+{"id":938,"w":"счас","p":"adv","E":"alternative form of сейча́с"}
+{"id":939,"w":"посредине","p":"adv","E":"alternative form of посереди́не"}
+{"id":940,"w":"отдаленно","p":"adv","E":"alternative spelling of отдалённо"}
+{"id":941,"w":"обреченно","p":"adv","E":"alternative spelling of обречённо"}
+{"id":942,"w":"напролет","p":"adv","E":"alternative spelling of напролёт"}
+{"id":943,"w":"потертый","p":"verb","E":"alternative spelling of потёртый"}
+{"id":944,"w":"подчеркиваться","p":"verb","E":"alternative spelling of подчёркиваться"}
+{"id":945,"w":"трехкомнатный","p":"adj","E":"alternative spelling of трёхкомнатный"}
+{"id":946,"w":"в-четвертых","p":"adv","E":"alternative spelling of в-четвёртых"}
+{"id":947,"w":"затаенный","p":"verb","E":"alternative spelling of затаённый"}
+{"id":948,"w":"прирожденный","p":"adj","E":"alternative spelling of прирождённый"}
+{"id":949,"w":"нерешенный","p":"adj","E":"alternative spelling of нерешённый"}
+{"id":950,"w":"взлетный","p":"adj","E":"alternative spelling of взлётный"}
+{"id":951,"w":"наукоемкий","p":"adj","E":"alternative spelling of наукоёмкий"}
+{"id":952,"w":"четырехлетний","p":"adj","E":"alternative spelling of четырёхле́тний"}
+{"id":953,"w":"расчетливый","p":"adj","E":"alternative spelling of расчётливый"}
+{"id":954,"w":"точеный","p":"adj","E":"alternative spelling of точёный"}
+{"id":955,"w":"потрепанный","p":"verb","E":"alternative spelling of потрёпанный"}
+{"id":956,"w":"угнетенный","p":"verb","E":"alternative spelling of угнетённый"}
+{"id":957,"w":"новоиспеченный","p":"adj","E":"alternative spelling of новоиспечённый"}
+{"id":958,"w":"испеченный","p":"verb","E":"alternative spelling of испечённый"}
+{"id":959,"w":"завершенный","p":"verb","E":"alternative spelling of завершённый"}
+{"id":960,"w":"незавершенный","p":"adj","E":"alternative spelling of незавершённый"}
+{"id":961,"w":"вич-инфицированный","p":"adj","E":"alternative form of ВИЧ-инфици́рованный"}
+{"id":962,"w":"темно-серый","p":"adj","E":"alternative spelling of тёмно-се́рый"}
+{"id":963,"w":"решетчатый","p":"adj","E":"alternative form of решётчатый"}
+{"id":964,"w":"черненький","p":"adj","E":"alternative spelling of чёрненький"}
+{"id":965,"w":"мудреный","p":"adj","E":"alternative spelling of мудрёный"}
+{"id":966,"w":"съемный","p":"adj","E":"alternative spelling of съёмный"}
+{"id":967,"w":"просветленный","p":"verb","E":"alternative spelling of просветлённый"}
+{"id":968,"w":"обостренный","p":"verb","E":"alternative spelling of обострённый"}
+{"id":969,"w":"огорченный","p":"verb","E":"alternative spelling of огорчённый"}
+{"id":970,"w":"приглушенный","p":"verb","E":"alternative spelling of приглушённый"}
+{"id":971,"w":"четвертая","p":"noun","E":"alternative spelling of четвёртая"}
+{"id":972,"w":"взад-вперед","p":"adv","E":"alternative spelling of взад-вперёд"}
+{"id":973,"w":"дитё","p":"noun","E":"alternative form of дитя́"}
+{"id":974,"w":"взахлеб","p":"adv","E":"alternative spelling of взахлёб"}
+{"id":975,"w":"дистрибьютер","p":"noun","E":"alternative form of дистрибью́тор"}
+{"id":976,"w":"самолетный","p":"adj","E":"alternative spelling of самолётный"}
+{"id":977,"w":"объемистый","p":"adj","E":"alternative spelling of объёмистый"}
+{"id":978,"w":"мадмуазель","p":"noun","E":"alternative form of мадемуазе́ль"}
+{"id":979,"w":"придти","p":"verb","E":"Pre-1956 spelling of прийти́"}
+{"id":980,"w":"посвистать","p":"verb","E":"alternative form of посвисте́ть"}
+{"id":981,"w":"рыбачий","p":"adj","E":"alternative form of рыба́цкий"}
+{"id":982,"w":"побольше","p":"adv","E":"alternative form of бо́льше"}
+{"id":983,"w":"подальше","p":"adv","E":"alternative form of да́льше"}
+{"id":984,"w":"поменьше","p":"adv","E":"alternative form of ме́ньше"}
+{"id":985,"w":"получше","p":"adv","E":"alternative form of лу́чше"}
+{"id":986,"w":"скоплять","p":"verb","E":"alternative form of ска́пливать"}
+{"id":987,"w":"подножье","p":"noun","E":"alternative form of подно́жие"}
+{"id":988,"w":"купанье","p":"noun","E":"alternative form of купа́ние"}
+{"id":989,"w":"сплевывать","p":"verb","E":"alternative spelling of сплёвывать"}
+{"id":990,"w":"проказить","p":"verb","E":"alternative form of прока́зничать"}
+{"id":991,"w":"промерзнуть","p":"verb","E":"alternative spelling of промёрзнуть"}
+{"id":992,"w":"задергать","p":"verb","E":"alternative spelling of задёргать"}
+{"id":993,"w":"задергаться","p":"verb","E":"alternative spelling of задёргаться"}
+{"id":994,"w":"всучать","p":"verb","E":"alternative form of всу́чивать"}
+{"id":995,"w":"обнадеживать","p":"verb","E":"alternative spelling of обнадёживать"}
+{"id":996,"w":"обнадежить","p":"verb","E":"alternative spelling of обнадёжить"}
+{"id":997,"w":"подергать","p":"verb","E":"alternative spelling of подёргать"}
+{"id":998,"w":"полазать","p":"verb","E":"alternative form of пола́зить"}
+{"id":999,"w":"смерять","p":"verb","E":"alternative form of сме́рить"}
+{"id":1000,"w":"окатывать","p":"verb","E":"alternative form of ока́чивать"}
+{"id":1001,"w":"поеживаться","p":"verb","E":"alternative spelling of поёживаться"}
+{"id":1002,"w":"шнырить","p":"verb","E":"alternative form of шныря́ть"}
+{"id":1003,"w":"ежиться","p":"verb","E":"alternative spelling of ёжиться"}
+{"id":1004,"w":"серьезнеть","p":"verb","E":"alternative spelling of серьёзнеть"}
+{"id":1005,"w":"посерьезнеть","p":"verb","E":"alternative spelling of посерьёзнеть"}
+{"id":1006,"w":"екнуть","p":"verb","E":"alternative spelling of ёкнуть"}
+{"id":1007,"w":"подернуть","p":"verb","E":"alternative spelling of подёрнуть"}
+{"id":1008,"w":"отучивать","p":"verb","E":"alternative form of отуча́ть"}
+{"id":1009,"w":"почесывать","p":"verb","E":"alternative spelling of почёсывать"}
+{"id":1010,"w":"зачесывать","p":"verb","E":"alternative spelling of зачёсывать"}
+{"id":1011,"w":"защелкать","p":"verb","E":"alternative spelling of защёлкать"}
+{"id":1012,"w":"пощелкать","p":"verb","E":"alternative spelling of пощёлкать"}
+{"id":1013,"w":"долбать","p":"verb","E":"alternative form of долби́ть"}
+{"id":1014,"w":"заплевывать","p":"verb","E":"alternative spelling of заплёвывать"}
+{"id":1015,"w":"выломить","p":"verb","E":"alternative form of вы́ломать"}
+{"id":1016,"w":"гдѣ","p":"adv","E":"Pre-1918 spelling of где"}
+{"id":1017,"w":"здѣсь","p":"adv","E":"Pre-1918 spelling of здесь"}
+{"id":1018,"w":"тутъ","p":"adv","E":"Pre-1918 spelling of тут"}
+{"id":1019,"w":"тамъ","p":"adv","E":"Pre-1918 spelling of там"}
+{"id":1020,"w":"послѣ","p":"prep","E":"Pre-1918 spelling of после"}
+{"id":1021,"w":"опоражнивать","p":"verb","E":"alternative form of опорожня́ть"}
+{"id":1022,"w":"расчесывать","p":"verb","E":"alternative spelling of расчёсывать"}
+{"id":1023,"w":"заерзать","p":"verb","E":"alternative spelling of заёрзать"}
+{"id":1024,"w":"медвѣдь","p":"noun","E":"Pre-1918 spelling of медве́дь"}
+{"id":1025,"w":"слѣпой","p":"adj","E":"Pre-1918 spelling of слепо́й"}
+{"id":1026,"w":"гражданскій шрифтъ","p":"name","E":"Pre-1918 spelling of гражда́нский шрифт"}
+{"id":1027,"w":"бѣлорусскій","p":"adj","E":"Pre-1918 spelling of белору́сский"}
+{"id":1028,"w":"отдѣлъ","p":"noun","E":"Pre-1918 spelling of отде́л"}
+{"id":1029,"w":"россійскій","p":"adj","E":"Pre-1918 spelling of росси́йский"}
+{"id":1030,"w":"французскій","p":"adj","E":"Pre-1918 spelling of францу́зский"}
+{"id":1031,"w":"нѣмецкій","p":"adj","E":"Pre-1918 spelling of неме́цкий"}
+{"id":1032,"w":"греческій","p":"adj","E":"Pre-1918 spelling of гре́ческий"}
+{"id":1033,"w":"грецкій","p":"adj","E":"Pre-1918 spelling of гре́цкий"}
+{"id":1034,"w":"пѣсня","p":"noun","E":"Pre-1918 spelling of пе́сня"}
+{"id":1035,"w":"великій князь","p":"noun","E":"Pre-1918 spelling of вели́кий князь"}
+{"id":1036,"w":"царевичъ","p":"noun","E":"Pre-1918 spelling of царе́вич"}
+{"id":1037,"w":"великій","p":"adj","E":"Pre-1918 spelling of вели́кий"}
+{"id":1038,"w":"дворянинъ","p":"noun","E":"Pre-1918 spelling of дворяни́н"}
+{"id":1039,"w":"этотъ","p":"det","E":"Pre-1918 spelling of э́тот"}
+{"id":1040,"w":"тотъ","p":"det","E":"Pre-1918 spelling of тот"}
+{"id":1041,"w":"дѣйствіе","p":"noun","E":"Pre-1918 spelling of де́йствие"}
+{"id":1042,"w":"расчесть","p":"verb","E":"alternative form of рассчита́ть"}
+{"id":1043,"w":"зрѣть","p":"verb","E":"Pre-1918 spelling of зреть"}
+{"id":1044,"w":"зрѣлый","p":"adj","E":"Pre-1918 spelling of зре́лый"}
+{"id":1045,"w":"людоѣдъ","p":"noun","E":"Pre-1918 spelling of людое́д"}
+{"id":1046,"w":"подъѣздъ","p":"noun","E":"Pre-1918 spelling of подъе́зд"}
+{"id":1047,"w":"невѣстка","p":"noun","E":"Pre-1918 spelling of неве́стка"}
+{"id":1048,"w":"дѣдушка","p":"noun","E":"Pre-1918 spelling of де́душка"}
+{"id":1049,"w":"желѣзная дорога","p":"noun","E":"Pre-1918 spelling of желе́зная доро́га"}
+{"id":1050,"w":"желѣзный","p":"adj","E":"Pre-1918 spelling of желе́зный"}
+{"id":1051,"w":"желѣзнодорожный","p":"adj","E":"Pre-1918 spelling of железнодоро́жный"}
+{"id":1052,"w":"матеріалъ","p":"noun","E":"Pre-1918 spelling of материа́л"}
+{"id":1053,"w":"матерія","p":"noun","E":"Pre-1918 spelling of мате́рия"}
+{"id":1054,"w":"дятелъ","p":"noun","E":"Pre-1918 spelling of дя́тел"}
+{"id":1055,"w":"митрополитъ","p":"noun","E":"Pre-1918 spelling of митрополи́т"}
+{"id":1056,"w":"братъ","p":"noun","E":"Pre-1918 spelling of брат"}
+{"id":1057,"w":"кинжалъ","p":"noun","E":"Pre-1918 spelling of кинжа́л"}
+{"id":1058,"w":"городъ","p":"noun","E":"Pre-1918 spelling of го́род"}
+{"id":1059,"w":"вѣчный","p":"adj","E":"Pre-1918 spelling of ве́чный"}
+{"id":1060,"w":"бытіе","p":"noun","E":"Pre-1918 spelling of бытие́"}
+{"id":1061,"w":"имѣть","p":"verb","E":"Pre-1918 spelling of име́ть"}
+{"id":1062,"w":"пѣть","p":"verb","E":"Pre-1918 spelling of петь"}
+{"id":1063,"w":"лѣзть","p":"verb","E":"Pre-1918 spelling of лезть"}
+{"id":1064,"w":"сѣсть","p":"verb","E":"Pre-1918 spelling of сесть"}
+{"id":1065,"w":"сидѣть","p":"verb","E":"Pre-1918 spelling of сиде́ть"}
+{"id":1066,"w":"хотѣть","p":"verb","E":"Pre-1918 spelling of хоте́ть"}
+{"id":1067,"w":"послѣдній","p":"adj","E":"Pre-1918 spelling of после́дний"}
+{"id":1068,"w":"видѣть","p":"verb","E":"Pre-1918 spelling of ви́деть"}
+{"id":1069,"w":"смотрѣть","p":"verb","E":"Pre-1918 spelling of смотре́ть"}
+{"id":1070,"w":"тѣсто","p":"noun","E":"Pre-1918 spelling of те́сто"}
+{"id":1071,"w":"тѣмъ временемъ","p":"adv","E":"Pre-1918 spelling of те́м вре́менем"}
+{"id":1072,"w":"одинъ и тотъ же","p":"det","E":"Pre-1918 spelling of оди́н и то́т же"}
+{"id":1073,"w":"кормъ","p":"noun","E":"Pre-1918 spelling of корм"}
+{"id":1074,"w":"руссизм","p":"noun","E":"alternative form of руси́зм"}
+{"id":1075,"w":"флешмоб","p":"noun","E":"alternative form of флэшмо́б"}
+{"id":1076,"w":"станція","p":"noun","E":"Pre-1918 spelling of ста́нция"}
+{"id":1077,"w":"ед. ч.","p":"noun","E":"abbreviation of еди́нственное число́"}
+{"id":1078,"w":"мн. ч.","p":"noun","E":"abbreviation of мно́жественное число́"}
+{"id":1079,"w":"ед.ч.","p":"noun","E":"abbreviation of еди́нственное число́"}
+{"id":1080,"w":"мн.ч.","p":"noun","E":"abbreviation of мно́жественное число́"}
+{"id":1081,"w":"фэн","p":"noun","E":"alternative form of фан"}
+{"id":1082,"w":"эффенди","p":"noun","E":"alternative form of эфе́нди"}
+{"id":1083,"w":"свёкр","p":"noun","E":"alternative form of свёкор"}
+{"id":1084,"w":"шинелишка","p":"noun","E":"pejorative of шине́ль"}
+{"id":1085,"w":"дележ","p":"noun","E":"alternative spelling of делёж"}
+{"id":1086,"w":"зернышко","p":"noun","E":"alternative spelling of зёрнышко"}
+{"id":1087,"w":"курьез","p":"noun","E":"alternative spelling of курьёз"}
+{"id":1088,"w":"дрема","p":"noun","E":"alternative spelling of дрёма"}
+{"id":1089,"w":"стеклышко","p":"noun","E":"alternative spelling of стёклышко"}
+{"id":1090,"w":"ничё","p":"pron","E":"contraction of ничего́"}
+{"id":1091,"w":"ниче","p":"adv","E":"alternative spelling of ничё"}
+{"id":1092,"w":"чертик","p":"noun","E":"alternative spelling of чёртик"}
+{"id":1093,"w":"веселость","p":"noun","E":"alternative spelling of весёлость"}
+{"id":1094,"w":"треп","p":"noun","E":"alternative spelling of трёп"}
+{"id":1095,"w":"ресепшн","p":"noun","E":"alternative form of ресе́пшен"}
+{"id":1096,"w":"щелка","p":"noun","E":"alternative spelling of щёлка"}
+{"id":1097,"w":"самотек","p":"noun","E":"alternative spelling of самотёк"}
+{"id":1098,"w":"непосвященный","p":"noun","E":"alternative spelling of непосвящённый"}
+{"id":1099,"w":"открывалка","p":"noun","E":"alternative form of открыва́шка"}
+{"id":1100,"w":"слет","p":"noun","E":"alternative spelling of слёт"}
+{"id":1101,"w":"кинопленка","p":"noun","E":"alternative spelling of киноплёнка"}
+{"id":1102,"w":"видеопленка","p":"noun","E":"alternative spelling of видеоплёнка"}
+{"id":1103,"w":"фантазер","p":"noun","E":"alternative spelling of фантазёр"}
+{"id":1104,"w":"жернов","p":"noun","E":"alternative spelling of жёрнов"}
+{"id":1105,"w":"отвертка","p":"noun","E":"alternative spelling of отвёртка"}
+{"id":1106,"w":"прилет","p":"noun","E":"alternative spelling of прилёт"}
+{"id":1107,"w":"отчужденность","p":"noun","E":"alternative spelling of отчуждённость"}
+{"id":1108,"w":"железяка","p":"noun","E":"pejorative of желе́зка , a piece of iron or another metal"}
+{"id":1109,"w":"целеустремленность","p":"noun","E":"alternative spelling of целеустремлённость"}
+{"id":1110,"w":"подметка","p":"noun","E":"alternative spelling of подмётка"}
+{"id":1111,"w":"щелочка","p":"noun","E":"alternative spelling of щёлочка"}
+{"id":1112,"w":"аудиопленка","p":"noun","E":"alternative spelling of аудиоплёнка"}
+{"id":1113,"w":"клепка","p":"noun","E":"alternative spelling of клёпка"}
+{"id":1114,"w":"серьез","p":"noun","E":"alternative spelling of серьёз"}
+{"id":1115,"w":"удаленность","p":"noun","E":"alternative spelling of удалённость"}
+{"id":1116,"w":"-енька","p":"suffix","E":"alternative form of -онька : suffix forming diminutive, often endearing, nouns from other nouns and adjectives"}
+{"id":1117,"w":"оснащенность","p":"noun","E":"alternative spelling of оснащённость"}
+{"id":1118,"w":"питайя","p":"noun","E":"alternative form of питаха́йя"}
+{"id":1119,"w":"мангостан","p":"noun","E":"alternative form of мангуста́н"}
+{"id":1120,"w":"платежеспособность","p":"noun","E":"alternative spelling of платёжеспосо́бность"}
+{"id":1121,"w":"четырехугольник","p":"noun","E":"alternative spelling of четырёхуго́льник"}
+{"id":1122,"w":"старьевщик","p":"noun","E":"alternative form of старьёвщик"}
+{"id":1123,"w":"ухажер","p":"noun","E":"alternative spelling of ухажёр"}
+{"id":1124,"w":"альпага","p":"noun","E":"alternative form of альпа́ка"}
+{"id":1125,"w":"рыбешка","p":"noun","E":"alternative spelling of рыбёшка"}
+{"id":1126,"w":"мн.","p":"noun","E":"abbreviation of мно́жественное число́"}
+{"id":1127,"w":"водалей","p":"noun","E":"misspelling of водоле́й"}
+{"id":1128,"w":"притягать","p":"verb","E":"alternative form of притя́гивать"}
+{"id":1129,"w":"окончать","p":"verb","E":"alternative form of ока́нчивать"}
+{"id":1130,"w":"детсад","p":"noun","E":"syllabic abbreviation of де́тский сад : kindergarten"}
+{"id":1131,"w":"похлебка","p":"noun","E":"alternative spelling of похлёбка"}
+{"id":1132,"w":"гребенка","p":"noun","E":"alternative spelling of гребёнка"}
+{"id":1133,"w":"мшоный","p":"verb","E":"nonstandard spelling of мшённый"}
+{"id":1134,"w":"немшоный","p":"adj","E":"nonstandard spelling of немшённый"}
+{"id":1135,"w":"кофеек","p":"noun","E":"alternative spelling of кофеёк"}
+{"id":1136,"w":"щёлочный","p":"adj","E":"alternative form of щелочно́й"}
+{"id":1137,"w":"каптерка","p":"noun","E":"alternative spelling of каптёрка"}
+{"id":1138,"w":"раздроблённость","p":"noun","E":"alternative form of раздро́бленность"}
+{"id":1139,"w":"-гибать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of гнуть"}
+{"id":1140,"w":"свертывание","p":"noun","E":"alternative spelling of свёртывание"}
+{"id":1141,"w":"черная","p":"adj","E":"alternative spelling of чёрная"}
+{"id":1142,"w":"отрешенность","p":"noun","E":"alternative spelling of отрешённость"}
+{"id":1143,"w":"силенка","p":"noun","E":"alternative spelling of силёнка"}
+{"id":1144,"w":"-е-","p":"interfix","E":"alternative form of -о-"}
+{"id":1145,"w":"встрѣча","p":"noun","E":"Pre-1918 spelling of встре́ча"}
+{"id":1146,"w":"распространенность","p":"noun","E":"alternative spelling of распространённость"}
+{"id":1147,"w":"сегун","p":"noun","E":"alternative spelling of сёгун"}
+{"id":1148,"w":"дублер","p":"noun","E":"alternative spelling of дублёр"}
+{"id":1149,"w":"кормежка","p":"noun","E":"alternative spelling of кормёжка"}
+{"id":1150,"w":"кошелка","p":"noun","E":"alternative spelling of кошёлка"}
+{"id":1151,"w":"тесемка","p":"noun","E":"alternative spelling of тесёмка"}
+{"id":1152,"w":"увлеченность","p":"noun","E":"alternative spelling of увлечённость"}
+{"id":1153,"w":"бабенка","p":"noun","E":"alternative spelling of бабёнка"}
+{"id":1154,"w":"рожденье","p":"noun","E":"alternative form of рожде́ние"}
+{"id":1155,"w":"верстка","p":"noun","E":"alternative spelling of вёрстка"}
+{"id":1156,"w":"гололед","p":"noun","E":"alternative spelling of гололёд"}
+{"id":1157,"w":"киноактер","p":"noun","E":"alternative spelling of киноактёр"}
+{"id":1158,"w":"маневренность","p":"noun","E":"alternative form of манёвренность"}
+{"id":1159,"w":"маневренный","p":"adj","E":"alternative form of манёвренный"}
+{"id":1160,"w":"ошметок","p":"noun","E":"alternative spelling of ошмёток"}
+{"id":1161,"w":"подчиненность","p":"noun","E":"alternative spelling of подчинённость"}
+{"id":1162,"w":"потек","p":"noun","E":"alternative spelling of потёк"}
+{"id":1163,"w":"пулеметчик","p":"noun","E":"alternative spelling of пулемётчик"}
+{"id":1164,"w":"ученость","p":"noun","E":"alternative spelling of учёность"}
+{"id":1165,"w":"гармонизовать","p":"verb","E":"alternative form of гармонизи́ровать"}
+{"id":1166,"w":"зеленка","p":"noun","E":"alternative spelling of зелёнка"}
+{"id":1167,"w":"мародер","p":"noun","E":"alternative spelling of мародёр"}
+{"id":1168,"w":"неплатеж","p":"noun","E":"alternative spelling of неплатёж"}
+{"id":1169,"w":"освещенность","p":"noun","E":"alternative spelling of освещённость"}
+{"id":1170,"w":"полушепот","p":"noun","E":"alternative spelling of полушёпот"}
+{"id":1171,"w":"разобщенность","p":"noun","E":"alternative spelling of разобщённость"}
+{"id":1172,"w":"солнцепек","p":"noun","E":"alternative spelling of солнцепёк"}
+{"id":1173,"w":"сплоченность","p":"noun","E":"alternative spelling of сплочённость"}
+{"id":1174,"w":"устремленность","p":"noun","E":"alternative spelling of устремлённость"}
+{"id":1175,"w":"-илище","p":"suffix","E":"alternative form of -́лище"}
+{"id":1176,"w":"галерка","p":"noun","E":"alternative spelling of галёрка"}
+{"id":1177,"w":"метелка","p":"noun","E":"alternative spelling of метёлка"}
+{"id":1178,"w":"отчетливость","p":"noun","E":"alternative spelling of отчётливость"}
+{"id":1179,"w":"жигуленок","p":"noun","E":"alternative spelling of жигулёнок"}
+{"id":1180,"w":"лежка","p":"noun","E":"alternative spelling of лёжка"}
+{"id":1181,"w":"хрущевка","p":"noun","E":"alternative spelling of хрущёвка"}
+{"id":1182,"w":"счет-фактура","p":"noun","E":"alternative spelling of счёт-фактура"}
+{"id":1183,"w":"малек","p":"noun","E":"alternative spelling of малёк"}
+{"id":1184,"w":"желоб","p":"noun","E":"alternative spelling of жёлоб"}
+{"id":1185,"w":"старикашка","p":"noun","E":"pejorative of стари́к : geezer"}
+{"id":1186,"w":"мужичонка","p":"noun","E":"pejorative of мужи́к; pejorative of мужичо́к"}
+{"id":1187,"w":"завершенность","p":"noun","E":"alternative spelling of завершённость"}
+{"id":1188,"w":"загружённость","p":"noun","E":"alternative form of загру́женность"}
+{"id":1189,"w":"монтер","p":"noun","E":"alternative spelling of монтёр"}
+{"id":1190,"w":"страшилка","p":"noun","E":"short children's horror story; information meant to scare or disturb"}
+{"id":1191,"w":"дерн","p":"noun","E":"alternative spelling of дёрн"}
+{"id":1192,"w":"комнатенка","p":"noun","E":"alternative spelling of комнатёнка"}
+{"id":1193,"w":"комнатёнка","p":"noun","E":"pejorative of ко́мната"}
+{"id":1194,"w":"незащищенность","p":"noun","E":"alternative spelling of незащищённость"}
+{"id":1195,"w":"непринужденность","p":"noun","E":"alternative spelling of непринуждённость"}
+{"id":1196,"w":"перерасчет","p":"noun","E":"alternative spelling of перерасчёт"}
+{"id":1197,"w":"стебелек","p":"noun","E":"alternative spelling of стебелёк"}
+{"id":1198,"w":"шестеренка","p":"noun","E":"alternative spelling of шестерёнка"}
+{"id":1199,"w":"незащищенный","p":"adj","E":"alternative spelling of незащищённый"}
+{"id":1200,"w":"гастролер","p":"noun","E":"alternative spelling of гастролёр"}
+{"id":1201,"w":"гнездышко","p":"noun","E":"alternative spelling of гнёздышко"}
+{"id":1202,"w":"кровоподтек","p":"noun","E":"alternative spelling of кровоподтёк"}
+{"id":1203,"w":"подтек","p":"noun","E":"alternative spelling of подтёк"}
+{"id":1204,"w":"номерация","p":"noun","E":"alternative form of нумера́ция"}
+{"id":1205,"w":"номеровать","p":"verb","E":"alternative form of нумерова́ть"}
+{"id":1206,"w":"сосёнка","p":"noun","E":"alternative form of со́сенка"}
+{"id":1207,"w":"ученье","p":"noun","E":"alternative form of уче́ние"}
+{"id":1208,"w":"поллитра","p":"noun","E":"alternative form of пол-ли́тра"}
+{"id":1209,"w":"защелка","p":"noun","E":"alternative spelling of защёлка"}
+{"id":1210,"w":"известка","p":"noun","E":"alternative spelling of извёстка"}
+{"id":1211,"w":"новосел","p":"noun","E":"alternative spelling of новосёл"}
+{"id":1212,"w":"муженек","p":"noun","E":"alternative spelling of муженёк"}
+{"id":1213,"w":"налетчик","p":"noun","E":"alternative spelling of налётчик"}
+{"id":1214,"w":"нервотрепка","p":"noun","E":"alternative spelling of нервотрёпка"}
+{"id":1215,"w":"поземка","p":"noun","E":"alternative spelling of позёмка"}
+{"id":1216,"w":"щеточка","p":"noun","E":"alternative spelling of щёточка"}
+{"id":1217,"w":"перелетный","p":"adj","E":"alternative spelling of перелётный"}
+{"id":1218,"w":"одежонка","p":"noun","E":"pejorative of одёжа or оде́жда : nasty clothing"}
+{"id":1219,"w":"отдаленность","p":"noun","E":"alternative spelling of отдалённость"}
+{"id":1220,"w":"работенка","p":"noun","E":"alternative spelling of работёнка"}
+{"id":1221,"w":"работёнка","p":"noun","E":"pejorative of рабо́та : nasty work, nasty job"}
+{"id":1222,"w":"самолетик","p":"noun","E":"alternative spelling of самолётик"}
+{"id":1223,"w":"стажер","p":"noun","E":"alternative spelling of стажёр"}
+{"id":1224,"w":"межзвездный","p":"adj","E":"alternative spelling of межзвёздный"}
+{"id":1225,"w":"неизбѣжный","p":"adj","E":"Pre-1918 spelling of неизбе́жный"}
+{"id":1226,"w":"глазенки","p":"noun","E":"alternative spelling of глазёнки"}
+{"id":1227,"w":"дыханье","p":"noun","E":"alternative form of дыха́ние"}
+{"id":1228,"w":"изощренность","p":"noun","E":"alternative spelling of изощрённость"}
+{"id":1229,"w":"недочет","p":"noun","E":"alternative spelling of недочёт"}
+{"id":1230,"w":"терка","p":"noun","E":"alternative spelling of тёрка"}
+{"id":1231,"w":"недотепа","p":"noun","E":"alternative spelling of недотёпа"}
+{"id":1232,"w":"наперсток","p":"noun","E":"alternative spelling of напёрсток"}
+{"id":1233,"w":"разсказъ","p":"noun","E":"Pre-1918 spelling of расска́з"}
+{"id":1234,"w":"речевка","p":"noun","E":"alternative spelling of речёвка"}
+{"id":1235,"w":"вечнозеленый","p":"adj","E":"alternative spelling of вечнозелёный"}
+{"id":1236,"w":"черствость","p":"noun","E":"alternative spelling of чёрствость"}
+{"id":1237,"w":"загляденье","p":"noun","E":"alternative form of загляде́ние"}
+{"id":1238,"w":"плаванье","p":"noun","E":"alternative form of пла́вание"}
+{"id":1239,"w":"суденышко","p":"noun","E":"alternative spelling of судёнышко"}
+{"id":1240,"w":"йи","p":"noun","E":"alternative form of и"}
+{"id":1241,"w":"кунфу","p":"noun","E":"alternative form of кунг-фу́"}
+{"id":1242,"w":"кун-фу","p":"noun","E":"alternative form of кунг-фу́"}
+{"id":1243,"w":"клекот","p":"noun","E":"alternative spelling of клёкот"}
+{"id":1244,"w":"вертолетик","p":"noun","E":"alternative spelling of вертолётик"}
+{"id":1245,"w":"говенный","p":"adj","E":"alternative spelling of говённый"}
+{"id":1246,"w":"цидуля","p":"noun","E":"alternative form of циду́ла"}
+{"id":1247,"w":"нагинать","p":"verb","E":"alternative form of нагиба́ть"}
+{"id":1248,"w":"це","p":"noun","E":"alternative spelling of цэ"}
+{"id":1249,"w":"помедленнее","p":"adv","E":"alternative form of ме́дленнее a little slower"}
+{"id":1250,"w":"бадяга","p":"noun","E":"alternative form of бодя́га"}
+{"id":1251,"w":"середка","p":"noun","E":"alternative spelling of серёдка"}
+{"id":1252,"w":"киносъемка","p":"noun","E":"alternative spelling of киносъёмка"}
+{"id":1253,"w":"шерстка","p":"noun","E":"alternative spelling of шёрстка"}
+{"id":1254,"w":"гример","p":"noun","E":"alternative spelling of гримёр"}
+{"id":1255,"w":"осетр","p":"noun","E":"alternative spelling of осётр"}
+{"id":1256,"w":"незавершенность","p":"noun","E":"alternative spelling of незавершённость"}
+{"id":1257,"w":"-аль","p":"suffix","E":"alternative form of -ель"}
+{"id":1258,"w":"околёсица","p":"noun","E":"alternative form of околе́сица"}
+{"id":1259,"w":"цслав.","p":"adj","E":"abbreviation of церковнославя́нский : CS, Church Slavonic"}
+{"id":1260,"w":"гот.","p":"adj","E":"abbreviation of го́тский : Goth., Gothic"}
+{"id":1261,"w":"ирл.","p":"adj","E":"abbreviation of ирла́ндский : Ir., Irish"}
+{"id":1262,"w":"кимр.","p":"adj","E":"abbreviation of ки́мрский : Welsh"}
+{"id":1263,"w":"ст.-слав.","p":"adj","E":"abbreviation of старославя́нский : OCS, Old Church Slavonic"}
+{"id":1264,"w":"чечетка","p":"noun","E":"alternative spelling of чечётка"}
+{"id":1265,"w":"песик","p":"noun","E":"alternative spelling of пёсик"}
+{"id":1266,"w":"хозрасчет","p":"noun","E":"alternative spelling of хозрасчёт"}
+{"id":1267,"w":"мѣль","p":"noun","E":"Pre-1918 spelling of мель"}
+{"id":1268,"w":"-евина","p":"suffix","E":"alternative form of -овина and ц)"}
+{"id":1269,"w":"-евик","p":"suffix","E":"alternative form of -овик"}
+{"id":1270,"w":"нахуя","p":"adv","E":"alternative form of на хуя́"}
+{"id":1271,"w":"дохуя","p":"adv","E":"alternative form of до хуя́"}
+{"id":1272,"w":"нахуй","p":"adv","E":"alternative form of на́ хуй"}
+{"id":1273,"w":"нихуя","p":"adv","E":"alternative form of ни хуя́"}
+{"id":1274,"w":"дележка","p":"noun","E":"alternative spelling of делёжка"}
+{"id":1275,"w":"фотопленка","p":"noun","E":"alternative spelling of фотоплёнка"}
+{"id":1276,"w":"маховый","p":"adj","E":"alternative form of махово́й"}
+{"id":1277,"w":"обличие","p":"noun","E":"alternative form of обли́чье"}
+{"id":1278,"w":"прощенье","p":"noun","E":"alternative form of проще́ние"}
+{"id":1279,"w":"прокаженный","p":"verb","E":"alternative spelling of прокажённый"}
+{"id":1280,"w":"отстраненность","p":"noun","E":"alternative spelling of отстранённость"}
+{"id":1281,"w":"рублевка","p":"noun","E":"alternative spelling of рублёвка"}
+{"id":1282,"w":"побывка","p":"noun","E":"short stay; short home leave"}
+{"id":1283,"w":"бороденка","p":"noun","E":"alternative spelling of бородёнка"}
+{"id":1284,"w":"бородёнка","p":"noun","E":"pejorative of борода́"}
+{"id":1285,"w":"съемщик","p":"noun","E":"alternative spelling of съёмщик"}
+{"id":1286,"w":"квартиросъемщик","p":"noun","E":"alternative spelling of квартиросъёмщик"}
+{"id":1287,"w":"орленок","p":"noun","E":"alternative spelling of орлёнок"}
+{"id":1288,"w":"ерш","p":"noun","E":"alternative spelling of ёрш"}
+{"id":1289,"w":"удовлетворенность","p":"noun","E":"alternative spelling of удовлетворённость"}
+{"id":1290,"w":"нашептывать","p":"verb","E":"alternative spelling of нашёптывать"}
+{"id":1291,"w":"соленье","p":"noun","E":"alternative form of соле́ние"}
+{"id":1292,"w":"расхлебывать","p":"verb","E":"alternative spelling of расхлёбывать"}
+{"id":1293,"w":"похлестче","p":"adv","E":"alternative form of хле́стче"}
+{"id":1294,"w":"суматошливый","p":"adj","E":"alternative form of сумато́шный"}
+{"id":1295,"w":"мущина","p":"noun","E":"misspelling of мужчи́на"}
+{"id":1296,"w":"твоем","p":"pron","E":"alternative spelling of твоём"}
+{"id":1297,"w":"буденовка","p":"noun","E":"alternative spelling of будёновка"}
+{"id":1298,"w":"жигулевский","p":"adj","E":"alternative spelling of жигулёвский"}
+{"id":1299,"w":"непутевый","p":"adj","E":"alternative spelling of непутёвый"}
+{"id":1300,"w":"путевый","p":"adj","E":"alternative spelling of путёвый"}
+{"id":1301,"w":"трехдневный","p":"adj","E":"alternative spelling of трёхдне́вный"}
+{"id":1302,"w":"заемный","p":"adj","E":"alternative spelling of заёмный"}
+{"id":1303,"w":"уединенный","p":"verb","E":"alternative spelling of уединённый"}
+{"id":1304,"w":"отрешенный","p":"verb","E":"alternative spelling of отрешённый"}
+{"id":1305,"w":"искушенный","p":"verb","E":"alternative spelling of искушённый"}
+{"id":1306,"w":"саперный","p":"adj","E":"alternative spelling of сапёрный"}
+{"id":1307,"w":"тенето","p":"noun","E":"alternative form of тенёто"}
+{"id":1308,"w":"туса","p":"noun","E":"abbreviation of тусо́вка"}
+{"id":1309,"w":"галдеж","p":"noun","E":"alternative spelling of галдёж"}
+{"id":1310,"w":"балдеж","p":"noun","E":"alternative spelling of балдёж"}
+{"id":1311,"w":"кутеж","p":"noun","E":"alternative spelling of кутёж"}
+{"id":1312,"w":"междугородний","p":"adj","E":"alternative form of междугоро́дный"}
+{"id":1313,"w":"платежеспособный","p":"adj","E":"alternative spelling of платёжеспосо́бный"}
+{"id":1314,"w":"протяженный","p":"adj","E":"alternative spelling of протяжённый"}
+{"id":1315,"w":"неудовлетворенный","p":"adj","E":"alternative spelling of неудовлетворённый"}
+{"id":1316,"w":"облегченный","p":"verb","E":"alternative spelling of облегчённый"}
+{"id":1317,"w":"тертый","p":"verb","E":"alternative spelling of тёртый"}
+{"id":1318,"w":"стертый","p":"verb","E":"alternative spelling of стёртый"}
+{"id":1319,"w":"совестный","p":"adj","E":"alternative form of со́вестливый"}
+{"id":1320,"w":"скрупулезно","p":"adv","E":"alternative spelling of скрупулёзно"}
+{"id":1321,"w":"престать","p":"verb","E":"alternative form of переста́ть"}
+{"id":1322,"w":"преставать","p":"verb","E":"alternative form of перестава́ть"}
+{"id":1323,"w":"веселенький","p":"adj","E":"alternative spelling of весёленький"}
+{"id":1324,"w":"воплощенный","p":"verb","E":"alternative spelling of воплощённый"}
+{"id":1325,"w":"громовый","p":"adj","E":"alternative form of громово́й"}
+{"id":1326,"w":"неподъемный","p":"adj","E":"alternative spelling of неподъёмный"}
+{"id":1327,"w":"тренажерный","p":"adj","E":"alternative spelling of тренажёрный"}
+{"id":1328,"w":"трехлитровый","p":"adj","E":"alternative spelling of трёхлитро́вый"}
+{"id":1329,"w":"предубежденный","p":"adj","E":"alternative spelling of предубеждённый"}
+{"id":1330,"w":"непредубежденный","p":"adj","E":"alternative spelling of непредубеждённый"}
+{"id":1331,"w":"шахтерский","p":"adj","E":"alternative spelling of шахтёрский"}
+{"id":1332,"w":"слезный","p":"adj","E":"alternative spelling of слёзный"}
+{"id":1333,"w":"растрепанный","p":"verb","E":"alternative spelling of растрёпанный"}
+{"id":1334,"w":"воспаленный","p":"verb","E":"alternative spelling of воспалённый"}
+{"id":1335,"w":"веревочный","p":"adj","E":"alternative spelling of верёвочный"}
+{"id":1336,"w":"трехмесячный","p":"adj","E":"alternative spelling of трёхме́сячный"}
+{"id":1337,"w":"-цкий","p":"suffix","E":"alternative form of -ский"}
+{"id":1338,"w":"закаленный","p":"verb","E":"alternative spelling of закалённый"}
+{"id":1339,"w":"извращенный","p":"verb","E":"alternative spelling of извращённый"}
+{"id":1340,"w":"кипяченый","p":"adj","E":"alternative spelling of кипячёный"}
+{"id":1341,"w":"отраженный","p":"verb","E":"alternative spelling of отражённый"}
+{"id":1342,"w":"проселочный","p":"adj","E":"alternative spelling of просёлочный"}
+{"id":1343,"w":"сплоченный","p":"verb","E":"alternative spelling of сплочённый"}
+{"id":1344,"w":"трехсторонний","p":"adj","E":"alternative spelling of трёхсторо́нний"}
+{"id":1345,"w":"сорочица","p":"noun","E":"shirt, alternative form of соро́чка"}
+{"id":1346,"w":"захлестывать","p":"verb","E":"alternative spelling of захлёстывать"}
+{"id":1347,"w":"вычеркивать","p":"verb","E":"alternative spelling of вычёркивать"}
+{"id":1348,"w":"-шество","p":"suffix","E":"alternative form of -ство : -hood, -ness, -ity"}
+{"id":1349,"w":"выкорчевывать","p":"verb","E":"alternative spelling of выкорчёвывать"}
+{"id":1350,"w":"нелегкая","p":"noun","E":"alternative spelling of нелёгкая"}
+{"id":1351,"w":"надежа","p":"noun","E":"alternative spelling of надёжа"}
+{"id":1352,"w":"корежить","p":"verb","E":"alternative spelling of корёжить"}
+{"id":1353,"w":"свербяга","p":"noun","E":"alternative form of сверби́га"}
+{"id":1354,"w":"агенство","p":"noun","E":"misspelling of аге́нтство"}
+{"id":1355,"w":"большевицкій","p":"adj","E":"Pre-1918 spelling of большеви́цкий"}
+{"id":1356,"w":"фрондер","p":"noun","E":"alternative spelling of фрондёр"}
+{"id":1357,"w":"слэш","p":"noun","E":"alternative form of слеш"}
+{"id":1358,"w":"искорежить","p":"verb","E":"alternative spelling of искорёжить"}
+{"id":1359,"w":"хотенье","p":"noun","E":"alternative form of хоте́ние"}
+{"id":1360,"w":"легочный","p":"adj","E":"alternative spelling of лёгочный"}
+{"id":1361,"w":"печеный","p":"adj","E":"alternative spelling of печёный"}
+{"id":1362,"w":"урожденный","p":"adj","E":"alternative spelling of урождённый"}
+{"id":1363,"w":"причитывать","p":"verb","E":"alternative form of причита́ть : to lament , to bewail, to keen"}
+{"id":1364,"w":"вздернутый","p":"verb","E":"alternative spelling of вздёрнутый"}
+{"id":1365,"w":"вольнонаемный","p":"adj","E":"alternative spelling of вольнонаёмный"}
+{"id":1366,"w":"двухмерный","p":"adj","E":"alternative form of двуме́рный"}
+{"id":1367,"w":"клеенчатый","p":"adj","E":"alternative spelling of клеёнчатый"}
+{"id":1368,"w":"серьезнейший","p":"adj","E":"alternative spelling of серьёзнейший"}
+{"id":1369,"w":"туберкулезный","p":"adj","E":"alternative spelling of туберкулёзный"}
+{"id":1370,"w":"переночевка","p":"noun","E":"alternative spelling of переночёвка"}
+{"id":1371,"w":"переночеванье","p":"noun","E":"alternative form of переночева́ние"}
+{"id":1372,"w":"пенье","p":"noun","E":"alternative form of пе́ние"}
+{"id":1373,"w":"-∅","p":"suffix","E":"Indicates the genitive plural of first-declension and neuter second-declension nouns; Deverbal suffix:"}
+{"id":1374,"w":"навесный","p":"adj","E":"alternative form of навесно́й; awning, canopy; having a steep, arcing trajectory"}
+{"id":1375,"w":"ножовый","p":"adj","E":"alternative form of ножево́й"}
+{"id":1376,"w":"опустошенный","p":"verb","E":"alternative spelling of опустошённый"}
+{"id":1377,"w":"плюсовый","p":"adj","E":"alternative form of плюсово́й"}
+{"id":1378,"w":"подчеркнутый","p":"verb","E":"alternative spelling of подчёркнутый"}
+{"id":1379,"w":"седовласый","p":"adj","E":"alternative form of седоволо́сый"}
+{"id":1380,"w":"стеганый","p":"adj","E":"alternative spelling of стёганый"}
+{"id":1381,"w":"постынуть","p":"verb","E":"alternative form of посты́ть"}
+{"id":1382,"w":"-жидать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of ждать"}
+{"id":1383,"w":"восприимать","p":"verb","E":"alternative form of воспринима́ть"}
+{"id":1384,"w":"предприимать","p":"verb","E":"alternative form of предпринима́ть"}
+{"id":1385,"w":"-читать","p":"combining_form","E":"Combining form used to form imperfective counterparts of prefixed derivatives of честь"}
+{"id":1386,"w":"очепъ","p":"noun","E":"Pre-1918 spelling of о́чеп"}
+{"id":1387,"w":"-юшка","p":"suffix","E":"alternative form of -ушка"}
+{"id":1388,"w":"пѣтухъ","p":"noun","E":"Pre-1918 spelling of пету́х"}
+{"id":1389,"w":"град.","p":"noun","E":"abbreviation of гра́дус : deg., degree"}
+{"id":1390,"w":"бытіё","p":"noun","E":"Pre-1918 spelling of бытиё"}
+{"id":1391,"w":"объимать","p":"verb","E":"Pre-1918 spelling of обыма́ть"}
+{"id":1392,"w":"ушкан","p":"noun","E":"synonym of за́яц : hare"}
+{"id":1393,"w":"берно","p":"noun","E":"obsolete form of бревно́"}
+{"id":1394,"w":"бервно","p":"noun","E":"archaic form of бревно́"}
+{"id":1395,"w":"кондей","p":"noun","E":"synonym of кондиционе́р"}
+{"id":1396,"w":"-ествовать","p":"suffix","E":"alternative form of -ствовать"}
+{"id":1397,"w":"вычеркать","p":"verb","E":"alternative form of вы́черкнуть"}
+{"id":1398,"w":"искореживать","p":"verb","E":"alternative spelling of искорёживать"}
+{"id":1399,"w":"вылазить","p":"verb","E":"alternative form of вылеза́ть"}
+{"id":1400,"w":"примеривать","p":"verb","E":"alternative form of примеря́ть"}
+{"id":1401,"w":"накалять","p":"verb","E":"alternative form of нака́ливать"}
+{"id":1402,"w":"всплескивать","p":"verb","E":"alternative spelling of всплёскивать"}
+{"id":1403,"w":"похвастать","p":"verb","E":"alternative form of похва́статься"}
+{"id":1404,"w":"газетёнка","p":"noun","E":"pejorative of газе́та : tabloid"}
+{"id":1405,"w":"причесываться","p":"verb","E":"alternative spelling of причёсываться"}
+{"id":1406,"w":"союзъ","p":"noun","E":"Pre-1918 spelling of сою́з"}
+{"id":1407,"w":"междометіе","p":"noun","E":"Pre-1918 spelling of междоме́тие"}
+{"id":1408,"w":"мѣстоименіе","p":"noun","E":"Pre-1918 spelling of местоиме́ние"}
+{"id":1409,"w":"нарѣчіе","p":"noun","E":"Pre-1918 spelling of наре́чие"}
+{"id":1410,"w":"-енье","p":"suffix","E":"alternative form of -ение : -tion, -ence, -ance, -ity, etc. , -ить , and certain other endings, but not -ать )"}
+{"id":1411,"w":"обстричь","p":"verb","E":"alternative form of остри́чь"}
+{"id":1412,"w":"обстригать","p":"verb","E":"alternative form of острига́ть"}
+{"id":1413,"w":"подстегивать","p":"verb","E":"alternative spelling of подстёгивать"}
+{"id":1414,"w":"профстандарт","p":"noun","E":"syllabic abbreviation of профессиона́льный станда́рт"}
+{"id":1415,"w":"расплескивать","p":"verb","E":"alternative spelling of расплёскивать"}
+{"id":1416,"w":"запружать","p":"verb","E":"alternative form of запру́живать"}
+{"id":1417,"w":"выплескиваться","p":"verb","E":"alternative spelling of выплёскиваться"}
+{"id":1418,"w":"изголодать","p":"verb","E":"alternative form of изголода́ться"}
+{"id":1419,"w":"тлѣть","p":"verb","E":"Pre-1918 spelling of тлеть"}
+{"id":1420,"w":"астрологія","p":"noun","E":"Pre-1918 spelling of астроло́гия"}
+{"id":1421,"w":"не ровен час","p":"adv","E":"alternative spelling of не ровён ча́с"}
+{"id":1422,"w":"черт ногу сломит","p":"phrase","E":"alternative spelling of чёрт но́гу сло́мит"}
+{"id":1423,"w":"фев","p":"noun","E":"abbreviation of февра́ль"}
+{"id":1424,"w":"-овня","p":"suffix","E":"alternative form of -ня"}
+{"id":1425,"w":"ядреный","p":"adj","E":"alternative spelling of ядрёный"}
+{"id":1426,"w":"-отня","p":"suffix","E":"alternative form of -ня"}
+{"id":1427,"w":"поведовать","p":"verb","E":"alternative form of пове́дывать; alternative form of пове́дать"}
+{"id":1428,"w":"-евня","p":"suffix","E":"alternative form of -о́вня / -овня́"}
+{"id":1429,"w":"-ечка","p":"suffix","E":"alternative form of -очка"}
+{"id":1430,"w":"трлн","p":"num","E":"abbreviation of триллио́н ”)"}
+{"id":1431,"w":"легинсы","p":"noun","E":"alternative form of ле́ггинсы"}
+{"id":1432,"w":"коммивояжер","p":"noun","E":"alternative spelling of коммивояжёр"}
+{"id":1433,"w":"въебывать","p":"verb","E":"alternative spelling of въёбывать"}
+{"id":1434,"w":"выебываться","p":"verb","E":"alternative spelling of выёбываться"}
+{"id":1435,"w":"съебываться","p":"verb","E":"alternative spelling of съёбываться"}
+{"id":1436,"w":"ариѳметика","p":"noun","E":"Pre-1918 spelling of арифме́тика"}
+{"id":1437,"w":"миѳъ","p":"noun","E":"Pre-1918 spelling of миф"}
+{"id":1438,"w":"мараѳонъ","p":"noun","E":"Pre-1918 spelling of марафо́н"}
+{"id":1439,"w":"ожиданье","p":"noun","E":"alternative form of ожида́ние"}
+{"id":1440,"w":"уебище","p":"noun","E":"alternative spelling of уёбище"}
+{"id":1441,"w":"хуевина","p":"noun","E":"alternative spelling of хуёвина"}
+{"id":1442,"w":"сэнсэй","p":"noun","E":"alternative form of сенсе́й"}
+{"id":1443,"w":"кулечек","p":"noun","E":"alternative spelling of кулёчек"}
+{"id":1444,"w":"кыргыз","p":"noun","E":"alternative form of кирги́з : Kyrgyz"}
+{"id":1445,"w":"кыргызка","p":"noun","E":"alternative form of кирги́зка : female equivalent of кыргы́з : female Kyrgyz"}
+{"id":1446,"w":"кыргызский","p":"adj","E":"alternative form of кирги́зский : Kyrgyz"}
+{"id":1447,"w":"селедочница","p":"noun","E":"alternative spelling of селёдочница"}
+{"id":1448,"w":"бобренок","p":"noun","E":"alternative spelling of бобрёнок"}
+{"id":1449,"w":"чипок","p":"noun","E":"alternative form of чепок"}
+{"id":1450,"w":"каскадер","p":"noun","E":"alternative spelling of каскадёр"}
+{"id":1451,"w":"разношерстный","p":"adj","E":"alternative spelling of разношёрстный"}
+{"id":1452,"w":"в тот же час","p":"adv","E":"alternative form of то́т же ча́с"}
+{"id":1453,"w":"хваленый","p":"adj","E":"alternative spelling of хвалёный"}
+{"id":1454,"w":"боксерский","p":"adj","E":"alternative spelling of боксёрский"}
+{"id":1455,"w":"одолѣнь","p":"noun","E":"Pre-1918 spelling of одоле́нь"}
+{"id":1456,"w":"одолѣй","p":"verb","E":"Pre-1918 spelling of одоле́й"}
+{"id":1457,"w":"запотребно","p":"adv","E":"alternative form of потре́бно"}
+{"id":1458,"w":"оманъ","p":"noun","E":"Pre-1918 spelling of оман"}
+{"id":1459,"w":"рулежная дорожка","p":"noun","E":"alternative spelling of рулёжная доро́жка"}
+{"id":1460,"w":"хахарь","p":"noun","E":"alternative form of ха́халь"}
+{"id":1461,"w":"восприять","p":"verb","E":"alternative form of восприня́ть"}
+{"id":1462,"w":"провождать","p":"verb","E":"alternative form of провожа́ть"}
+{"id":1463,"w":"ваще","p":"adv","E":"pronunciation spelling of вообще́"}
+{"id":1464,"w":"пором","p":"noun","E":"Pre-1956 spelling of паро́м"}
+{"id":1465,"w":"дымъ","p":"noun","E":"Pre-1918 spelling of дым"}
+{"id":1466,"w":"загрязненный","p":"verb","E":"alternative spelling of загрязнённый"}
+{"id":1467,"w":"смрадить","p":"verb","E":"alternative form of смерде́ть"}
+{"id":1468,"w":"зернистость","p":"noun","E":"abstract noun of зерни́стый; grain, grit"}
+{"id":1469,"w":"царскіе часы","p":"noun","E":"Pre-1918 spelling of ца́рские часы́"}
+{"id":1470,"w":"царскій","p":"adj","E":"Pre-1918 spelling of ца́рский"}
+{"id":1471,"w":"хафизский","p":"adj","E":"synonym of хафизовский"}
+{"id":1472,"w":"ппц","p":"noun","E":"censored spelling of пипе́ц"}
+{"id":1473,"w":"могорыч","p":"noun","E":"alternative form of магары́ч"}
+{"id":1474,"w":"левантійскій","p":"adj","E":"Pre-1918 spelling of леванти́йский"}
+{"id":1475,"w":"сирійскій","p":"adj","E":"Pre-1918 spelling of сири́йский"}
+{"id":1476,"w":"пальмирскій","p":"adj","E":"Pre-1918 spelling of пальми́рский"}
+{"id":1477,"w":"бакинскій","p":"adj","E":"Pre-1918 spelling of баки́нский"}
+{"id":1478,"w":"сиріецъ","p":"noun","E":"Pre-1918 spelling of сири́ец"}
+{"id":1479,"w":"ѳессаліецъ","p":"noun","E":"Pre-1918 spelling of фессали́ец"}
+{"id":1480,"w":"алеппскій","p":"adj","E":"Pre-1918 spelling of але́ппский"}
+{"id":1481,"w":"антіохійскій","p":"adj","E":"Pre-1918 spelling of антиохи́йский"}
+{"id":1482,"w":"скиѳъ","p":"noun","E":"Pre-1918 spelling of скиф"}
+{"id":1483,"w":"скиѳскій","p":"adj","E":"Pre-1918 spelling of ски́фский"}
+{"id":1484,"w":"оронтскій","p":"adj","E":"Pre-1918 spelling of оро́нтский"}
+{"id":1485,"w":"прусак","p":"noun","E":"alternative form of прусса́к; cockroach, especially red one"}
+{"id":1486,"w":"перешептываться","p":"verb","E":"alternative spelling of перешёптываться"}
+{"id":1487,"w":"подергиваться","p":"verb","E":"alternative spelling of подёргиваться"}
+{"id":1488,"w":"исступленный","p":"adj","E":"alternative spelling of исступлённый"}
+{"id":1489,"w":"истощенный","p":"verb","E":"alternative spelling of истощённый"}
+{"id":1490,"w":"курьезный","p":"adj","E":"alternative spelling of курьёзный"}
+{"id":1491,"w":"сѵрійскій","p":"adj","E":"Pre-1918 spelling of сирийский"}
+{"id":1492,"w":"илъ","p":"noun","E":"Pre-1918 spelling of ил"}
+{"id":1493,"w":"щербет","p":"noun","E":"alternative form of шербе́т"}
+{"id":1494,"w":"раздается","p":"verb","E":"alternative spelling of раздаётся"}
+{"id":1495,"w":"твердого","p":"adj","E":"alternative spelling of твёрдого"}
+{"id":1496,"w":"служенье","p":"noun","E":"alternative form of служе́ние"}
+{"id":1497,"w":"сраженье","p":"noun","E":"alternative form of сраже́ние"}
+{"id":1498,"w":"мужъ","p":"noun","E":"Pre-1918 spelling of муж .: husband"}
+{"id":1499,"w":"безмѣнъ","p":"noun","E":"Pre-1918 spelling of безме́н"}
+{"id":1500,"w":"калабас","p":"noun","E":"alternative form of калеба́с"}
+{"id":1501,"w":"калабаш","p":"noun","E":"alternative form of калеба́с"}
+{"id":1502,"w":"радіо","p":"noun","E":"Pre-1918 spelling of ра́дио"}
+{"id":1503,"w":"рева","p":"noun","E":"alternative spelling of рёва"}
+{"id":1504,"w":"очёчник","p":"noun","E":"alternative form of оче́чник"}
+{"id":1505,"w":"притолка","p":"noun","E":"alternative form of притолока"}
+{"id":1506,"w":"пендос","p":"noun","E":"Alternative spelling of пиндос , a Pontic Greek”)"}
+{"id":1507,"w":"гнѣ̈здышко","p":"noun","E":"Pre-1918 spelling of гнёздышко"}
+{"id":1508,"w":"медвѣдка","p":"noun","E":"Pre-1918 spelling of медве́дка"}
+{"id":1509,"w":"середний","p":"adj","E":"alternative form of сре́дний"}
+{"id":1510,"w":"совѣтъ","p":"noun","E":"Pre-1918 spelling of сове́т"}
+{"id":1511,"w":"пидар","p":"noun","E":"alternative form of пидор"}
+{"id":1512,"w":"нѣтъ","p":"adv","E":"Pre-1918 spelling of нет"}
+{"id":1513,"w":"судъ","p":"noun","E":"Pre-1918 spelling of суд"}
+{"id":1514,"w":"гражданинъ","p":"noun","E":"Pre-1918 spelling of граждани́н"}
+{"id":1515,"w":"маклок","p":"noun","E":"alternative form of мокло́к"}
+{"id":1516,"w":"моклак","p":"noun","E":"alternative form of мокло́к"}
+{"id":1517,"w":"развѣ","p":"adv","E":"Pre-1918 spelling of разве"}
+{"id":1518,"w":"тож","p":"adv","E":"clipping of то́же"}
+{"id":1519,"w":"московскій","p":"adj","E":"Pre-1918 spelling of моско́вский"}
+{"id":1520,"w":"удаленка","p":"noun","E":"alternative spelling of удалёнка"}
+{"id":1521,"w":"сгущенка","p":"noun","E":"alternative spelling of сгущёнка"}
+{"id":1522,"w":"петиція","p":"noun","E":"Pre-1918 spelling of пети́ция"}
+{"id":1523,"w":"патрет","p":"noun","E":"alternative form of портре́т"}
+{"id":1524,"w":"первый блин всегда комом","p":"proverb","E":"alternative form of пе́рвый блин — ко́мом ; you must spoil before you spin; practice makes perfect"}
+{"id":1525,"w":"камса","p":"noun","E":"dated form of хамса́"}
+{"id":1526,"w":"валерьяна","p":"noun","E":"alternative form of валериа́на; valerian root extract"}
+{"id":1527,"w":"ёбаный в рот","p":"intj","E":"alternative form of ёбанный в рот"}
+{"id":1528,"w":"типъ","p":"noun","E":"Pre-1918 spelling of тип"}
+{"id":1529,"w":"отстраненный","p":"adj","E":"alternative spelling of отстранённый"}
+{"id":1530,"w":"сооруженный","p":"verb","E":"alternative spelling of сооружённый"}
+{"id":1531,"w":"украдешь","p":"verb","E":"alternative spelling of украдёшь"}
+{"id":1532,"w":"украдет","p":"verb","E":"alternative spelling of украдёт"}
+{"id":1533,"w":"украдем","p":"verb","E":"alternative spelling of украдём"}
+{"id":1534,"w":"украдете","p":"verb","E":"alternative spelling of украдёте"}
+{"id":1535,"w":"задаешься","p":"verb","E":"alternative spelling of задаёшься"}
+{"id":1536,"w":"задается","p":"verb","E":"alternative spelling of задаётся"}
+{"id":1537,"w":"задаемся","p":"verb","E":"alternative spelling of задаёмся"}
+{"id":1538,"w":"задаетесь","p":"verb","E":"alternative spelling of задаётесь"}
+{"id":1539,"w":"задаете","p":"verb","E":"alternative spelling of задаёте"}
+{"id":1540,"w":"задаем","p":"verb","E":"alternative spelling of задаём"}
+{"id":1541,"w":"задаешь","p":"verb","E":"alternative spelling of задаёшь"}
+{"id":1542,"w":"задает","p":"verb","E":"alternative spelling of задаёт"}
+{"id":1543,"w":"тульей","p":"noun","E":"alternative spelling of тульёй"}
+{"id":1544,"w":"тульею","p":"noun","E":"alternative spelling of тульёю"}
+{"id":1545,"w":"превознести до небес","p":"verb","E":"alternative form of вознести́ до небе́с"}
+{"id":1546,"w":"превозносить до небес","p":"verb","E":"alternative form of возноси́ть до небе́с"}
+{"id":1547,"w":"хапануть","p":"verb","E":"alternative form of ха́пнуть"}
+{"id":1548,"w":"швырануть","p":"verb","E":"alternative form of швырну́ть"}
+{"id":1549,"w":"нах","p":"adv","E":"clipping of на хуй"}
+{"id":1550,"w":"феминатив","p":"noun","E":"alternative form of феминити́в"}
+{"id":1551,"w":"новолуніе","p":"noun","E":"Pre-1918 spelling of новолу́ние"}
+{"id":1552,"w":"пораженіе","p":"noun","E":"Pre-1918 spelling of пораже́ние"}
+{"id":1553,"w":"книжонка","p":"noun","E":"pejorative of кни́га; pejorative of кни́жка"}
+{"id":1554,"w":"пасибо","p":"intj","E":"pronunciation spelling of спаси́бо ; sank you, thank ya, thanksh"}
+{"id":1555,"w":"конвенція","p":"noun","E":"Pre-1918 spelling of конве́нция"}
+{"id":1556,"w":"конотопъ","p":"noun","E":"Pre-1918 spelling of коното́п"}
+{"id":1557,"w":"пудовик","p":"noun","E":"synonym of пудо́вка"}
+{"id":1558,"w":"минометный","p":"adj","E":"alternative spelling of миномётный"}
+{"id":1559,"w":"какого хрена","p":"phrase","E":"euphemistic form of како́го ху́я; why the frick; euphemistic form of како́го ху́я; what the frick"}
+{"id":1560,"w":"какого фига","p":"phrase","E":"euphemistic form of како́го ху́я; why the frick; euphemistic form of како́го ху́я; what the frick"}
+{"id":1561,"w":"какого хера","p":"phrase","E":"euphemistic form of како́го ху́я; why the frick; euphemistic form of како́го ху́я; what the frick"}
+{"id":1562,"w":"хуй ли","p":"phrase","E":"alternative form of ху́ли"}
+{"id":1563,"w":"хуль","p":"particle","E":"alternative form of ху́ли"}
+{"id":1564,"w":"съёбывать","p":"verb","E":"to fuck off, alternative form of съёбываться"}
+{"id":1565,"w":"охуй","p":"noun","E":"alternative form of а́хуй"}
+{"id":1566,"w":"чье-то","p":"pron","E":"alternative spelling of чьё-то"}
+{"id":1567,"w":"-чанин","p":"suffix","E":"alternative form of -а́нин"}
+{"id":1568,"w":"напримѣръ","p":"adv","E":"Pre-1918 spelling of наприме́р"}
+{"id":1569,"w":"энергоемкость","p":"noun","E":"alternative spelling of энергоёмкость"}
+{"id":1570,"w":"дотошность","p":"noun","E":"abstract noun of дото́шный : meticulousness"}
+{"id":1571,"w":"бревнышко","p":"noun","E":"alternative spelling of брёвнышко"}
+{"id":1572,"w":"золотишко","p":"noun","E":"pejorative of зо́лото"}
+{"id":1573,"w":"бельишко","p":"noun","E":"pejorative of бельё"}
+{"id":1574,"w":"умишко","p":"noun","E":"pejorative of ум"}
+{"id":1575,"w":"душонка","p":"noun","E":"pejorative of душа́"}
+{"id":1576,"w":"барахлишко","p":"noun","E":"pejorative of барахло́ : junk, belongings"}
+{"id":1577,"w":"деньжонки","p":"noun","E":"pejorative of де́ньги : money"}
+{"id":1578,"w":"человечишко","p":"noun","E":"pejorative of челове́к : little person"}
+{"id":1579,"w":"зокор","p":"noun","E":"Siberia form of цо́кор"}
+{"id":1580,"w":"джерид","p":"noun","E":"alternative form of джири́д"}
+{"id":1581,"w":"джигда","p":"noun","E":"alternative form of джида́"}
+{"id":1582,"w":"апатія","p":"noun","E":"Pre-1918 spelling of апа́тия"}
+{"id":1583,"w":"выканье","p":"noun","E":"alternative form of вы́кание"}
+{"id":1584,"w":"тыканье","p":"noun","E":"alternative form of ты́кание"}
+{"id":1585,"w":"желѣзница","p":"noun","E":"Pre-1918 spelling of желе́зница"}
+{"id":1586,"w":"морозъ","p":"noun","E":"Pre-1918 spelling of моро́з"}
+{"id":1587,"w":"балабол","p":"noun","E":"alternative form of балабо́лка"}
+{"id":1588,"w":"пиздабол","p":"noun","E":"misspelling of пиздобо́л"}
+{"id":1589,"w":"день добрый","p":"intj","E":"alternative form of до́брый день"}
+{"id":1590,"w":"поосторожнее","p":"adv","E":"alternative form of осторо́жнее"}
+{"id":1591,"w":"диверсія","p":"noun","E":"Pre-1918 spelling of диве́рсия"}
+{"id":1592,"w":"брыкаться","p":"verb","E":"alternative form of брыка́ть"}
+{"id":1593,"w":"гаргулья","p":"noun","E":"alternative form of горгу́лья"}
+{"id":1594,"w":"макдак","p":"noun","E":"abbreviation of Макдо́налдс ; Maccy D's, Macca's"}
+{"id":1595,"w":"волкъ","p":"noun","E":"Pre-1918 spelling of волк"}
+{"id":1596,"w":"ёпть","p":"intj","E":"abbreviation of ёб твою́ мать"}
+{"id":1597,"w":"епт","p":"intj","E":"alternative spelling of ёпт"}
+{"id":1598,"w":"полустолетие","p":"noun","E":"alternative form of полстоле́тия"}
+{"id":1599,"w":"знаменоносец","p":"noun","E":"dated form of знамено́сец"}
+{"id":1600,"w":"п. п.","p":"noun","E":"abbreviation of проце́нтный пункт"}
+{"id":1601,"w":"п.п.","p":"noun","E":"abbreviation of проце́нтный пункт"}
+{"id":1602,"w":"аристократія","p":"noun","E":"Pre-1918 spelling of аристокра́тия"}
+{"id":1603,"w":"вневременный","p":"adj","E":"alternative form of вневременно́й ; timeless"}
+{"id":1604,"w":"быть может","p":"adv","E":"alternative form of мо́жет быть"}
+{"id":1605,"w":"евовый","p":"adj","E":"alternative form of еговый"}
+{"id":1606,"w":"евоный","p":"adj","E":"alternative form of егоный"}
+{"id":1607,"w":"евойный","p":"adj","E":"alternative form of егойный"}
+{"id":1608,"w":"деревяный","p":"adj","E":"alternative form of деревя́нный"}
+{"id":1609,"w":"быкъ","p":"noun","E":"Pre-1918 spelling of бык"}
+{"id":1610,"w":"изд.","p":"noun","E":"abbreviation of издание; abbreviation of издательство"}
+{"id":1611,"w":"зрдн","p":"noun","E":"abbreviation of зенитный ракетный дивизион"}
+{"id":1612,"w":"пр-к","p":"noun","E":"abbreviation of пра́порщик ensign”)"}
+{"id":1613,"w":"прпрщ","p":"noun","E":"abbreviation of пра́порщик ensign”)"}
+{"id":1614,"w":"продливать","p":"verb","E":"alternative form of продлева́ть"}
+{"id":1615,"w":"продлѣти","p":"verb","E":"alternative form of продлить"}
+{"id":1616,"w":"хошь","p":"verb","E":"pronunciation spelling of хо́чешь"}
+{"id":1617,"w":"шарашка","p":"noun","E":"alternative form of шара́жка"}
+{"id":1618,"w":"угум","p":"intj","E":"alternative form of угу́ ; mhm"}
+{"id":1619,"w":"разумѣть","p":"verb","E":"Pre-1918 spelling of разуме́ть"}
+{"id":1620,"w":"шатёръ","p":"name","E":"Pre-1918 spelling of шатёр"}
+{"id":1621,"w":"гля","p":"intj","E":"clipping of гляди́ ; look"}
+{"id":1622,"w":"хло","p":"noun","E":"censored spelling of хуйло"}
+{"id":1623,"w":"картишки","p":"noun","E":"pejorative of ка́рты : cards, card game"}
+{"id":1624,"w":"чилить","p":"verb","E":"alternative form of чи́ллить ; to chill"}
+{"id":1625,"w":"мяхо","p":"noun","E":"synonym of мя́со"}
+{"id":1626,"w":"денюжки","p":"noun","E":"alternative form of де́нежки ”): money"}
+{"id":1627,"w":"денюшки","p":"noun","E":"alternative form of де́нежки ”): money"}
+{"id":1628,"w":"оперативка","p":"noun","E":"ellipsis of операти́вная па́мять ; RAM; brief operational meeting on current affairs or work; written operational message; car for operational officers of the Russian Ministry of Internal Affairs"}
+{"id":1629,"w":"табакъ","p":"noun","E":"Pre-1918 spelling of табак"}
+{"id":1630,"w":"-иня","p":"suffix","E":"alternative form of -ыня"}
+{"id":1631,"w":"атласъ","p":"noun","E":"Pre-1918 spelling of а́тлас"}
+{"id":1632,"w":"п/п-к","p":"noun","E":"abbreviation of подполко́вник lieutenant colonel”)"}
+{"id":1633,"w":"кр-ц","p":"noun","E":"abbreviation of красноарме́ец Red Army man”)"}
+{"id":1634,"w":"ефр","p":"noun","E":"abbreviation of ефре́йтор lance corporal”)"}
+{"id":1635,"w":"автографъ","p":"noun","E":"Pre-1918 spelling of авто́граф"}
+{"id":1636,"w":"чертёжъ","p":"noun","E":"Pre-1918 spelling of чертёж"}
+{"id":1637,"w":"агатъ","p":"noun","E":"Pre-1918 spelling of ага́т"}
+{"id":1638,"w":"абрисъ","p":"noun","E":"Pre-1918 spelling of а́брис"}
+{"id":1639,"w":"снѣжинка","p":"noun","E":"Pre-1918 spelling of снежи́нка"}
+{"id":1640,"w":"куплетъ","p":"noun","E":"Pre-1918 spelling of купле́т"}
+{"id":1641,"w":"сонетъ","p":"noun","E":"Pre-1918 spelling of соне́т"}
+{"id":1642,"w":"терцетъ","p":"noun","E":"Pre-1918 spelling of терце́т"}
+{"id":1643,"w":"ямбъ","p":"noun","E":"Pre-1918 spelling of ямб"}
+{"id":1644,"w":"ёпрст","p":"intj","E":"Expresses disappointment or surprise. euphemistic form of ёб твою́ мать"}
+{"id":1645,"w":"ёклмн","p":"intj","E":"Expresses disappointment or surprise. euphemistic form of ёб твою́ мать"}
+{"id":1646,"w":"ладанъ","p":"noun","E":"Pre-1918 spelling of ла́дан"}
+{"id":1647,"w":"цирконъ","p":"noun","E":"Pre-1918 spelling of цирко́н"}
+{"id":1648,"w":"кварцъ","p":"noun","E":"Pre-1918 spelling of кварц"}
+{"id":1649,"w":"мя","p":"pron","E":"contraction of меня́"}
+{"id":1650,"w":"чего греха таить","p":"phrase","E":"alternative form of что греха́ таи́ть ; truth be told, might as well admit"}
+{"id":1651,"w":"нечего греха таить","p":"phrase","E":"alternative form of что греха́ таи́ть ; truth be told, might as well admit"}
+{"id":1652,"w":"экваторъ","p":"noun","E":"Pre-1918 spelling of эква́тор"}
+{"id":1653,"w":"шевронъ","p":"noun","E":"Pre-1918 spelling of шевро́н"}
+{"id":1654,"w":"тёрнъ","p":"noun","E":"Pre-1918 spelling of тёрн"}
+{"id":1655,"w":"тюльпанъ","p":"noun","E":"Pre-1918 spelling of тюльпа́н"}
+{"id":1656,"w":"недооцененный","p":"verb","E":"alternative spelling of недооценённый"}
+{"id":1657,"w":"пажъ","p":"noun","E":"Pre-1918 spelling of паж"}
+{"id":1658,"w":"парадъ","p":"noun","E":"Pre-1918 spelling of пара́д"}
+{"id":1659,"w":"моя хата с краю","p":"phrase","E":"abbreviation of моя́ ха́та с кра́ю, я ничего́ не зна́ю"}
+{"id":1660,"w":"походъ","p":"noun","E":"Pre-1918 spelling of похо́д"}
+{"id":1661,"w":"фритюръ","p":"noun","E":"Pre-1918 spelling of фритю́р"}
+{"id":1662,"w":"дуреха","p":"noun","E":"alternative spelling of дурёха"}
+{"id":1663,"w":"никчёмность","p":"noun","E":"abstract noun of никчёмный : worthlessness, uselessness"}
+{"id":1664,"w":"никчемность","p":"noun","E":"alternative spelling of никчёмность"}
+{"id":1665,"w":"характеръ","p":"noun","E":"Pre-1918 spelling of хара́ктер"}
+{"id":1666,"w":"пёсъ","p":"noun","E":"Pre-1918 spelling of пёс"}
+{"id":1667,"w":"теогонія","p":"noun","E":"Pre-1918 spelling of теого́ния"}
+{"id":1668,"w":"кларнетъ","p":"noun","E":"Pre-1918 spelling of кларне́т"}
+{"id":1669,"w":"разумъ","p":"noun","E":"Pre-1918 spelling of ра́зум"}
+{"id":1670,"w":"верстакъ","p":"noun","E":"Pre-1918 spelling of верста́к"}
+{"id":1671,"w":"коммерсантъ","p":"noun","E":"Pre-1918 spelling of коммерса́нт"}
+{"id":1672,"w":"шумъ","p":"noun","E":"Pre-1918 spelling of шум"}
+{"id":1673,"w":"гомонъ","p":"noun","E":"Pre-1918 spelling of го́мон"}
+{"id":1674,"w":"гарсонъ","p":"noun","E":"Pre-1918 spelling of гарсо́н"}
+{"id":1675,"w":"фаянсъ","p":"noun","E":"Pre-1918 spelling of фая́нс"}
+{"id":1676,"w":"малахитъ","p":"noun","E":"Pre-1918 spelling of малахи́т"}
+{"id":1677,"w":"коробъ","p":"noun","E":"Pre-1918 spelling of ко́роб"}
+{"id":1678,"w":"успѣшность","p":"noun","E":"Pre-1918 spelling of успе́шность"}
+{"id":1679,"w":"чеканъ","p":"noun","E":"Pre-1918 spelling of чека́н"}
+{"id":1680,"w":"черепъ","p":"noun","E":"Pre-1918 spelling of че́реп"}
+{"id":1681,"w":"чихъ","p":"noun","E":"Pre-1918 spelling of чих"}
+{"id":1682,"w":"узусъ","p":"noun","E":"Pre-1918 spelling of у́зус"}
+{"id":1683,"w":"фениксъ","p":"noun","E":"Pre-1918 spelling of фе́никс"}
+{"id":1684,"w":"фараонъ","p":"noun","E":"Pre-1918 spelling of фарао́н"}
+{"id":1685,"w":"хересъ","p":"noun","E":"Pre-1918 spelling of хе́рес"}
+{"id":1686,"w":"зябликъ","p":"noun","E":"Pre-1918 spelling of зя́блик"}
+{"id":1687,"w":"грачъ","p":"noun","E":"Pre-1918 spelling of грач"}
+{"id":1688,"w":"цѣпъ","p":"noun","E":"Pre-1918 spelling of цеп"}
+{"id":1689,"w":"обрядъ","p":"noun","E":"Pre-1918 spelling of обря́д"}
+{"id":1690,"w":"утёсъ","p":"noun","E":"Pre-1918 spelling of утёс"}
+{"id":1691,"w":"что ж","p":"intj","E":"alternative form of ну что ж"}
+{"id":1692,"w":"если бы да кабы","p":"intj","E":"clipping of е́сли бы, да кабы́, да во рту́ росли́ грибы́, тогда́ бы был не ро́т, а це́лый огоро́д"}
+{"id":1693,"w":"оабр","p":"noun","E":"initialism of отде́льная артиллери́йская брига́да ; separate artillery brigade"}
+{"id":1694,"w":"омбр","p":"noun","E":"initialism of отде́льная механизи́рованная брига́да ; separate mechanized brigade"}
+{"id":1695,"w":"триптихъ","p":"noun","E":"Pre-1918 spelling of три́птих"}
+{"id":1696,"w":"граммофонъ","p":"noun","E":"Pre-1918 spelling of граммофо́н"}
+{"id":1697,"w":"употребленіе","p":"noun","E":"Pre-1918 spelling of употребле́ние"}
+{"id":1698,"w":"комфора","p":"noun","E":"archaic form of конфо́рка"}
+{"id":1699,"w":"канфора","p":"noun","E":"archaic form of конфо́рка"}
+{"id":1700,"w":"камфорка","p":"noun","E":"archaic form of конфо́рка"}
+{"id":1701,"w":"конфора","p":"noun","E":"archaic form of конфо́рка"}
+{"id":1702,"w":"камхора","p":"noun","E":"alternative spelling of ка́мвхора"}
+{"id":1703,"w":"камхорить","p":"verb","E":"alternative spelling of ка́мвхорить"}
+{"id":1704,"w":"с'езд","p":"noun","E":"alternative spelling of съезд"}
+{"id":1705,"w":"совѣт","p":"noun","E":"Pre-1918 spelling of сове́т"}
+{"id":1706,"w":"бахматъ","p":"noun","E":"Pre-1918 spelling of бахма́т"}
+{"id":1707,"w":"фаготъ","p":"noun","E":"Pre-1918 spelling of фаго́т"}
+{"id":1708,"w":"нипочем","p":"adv","E":"alternative spelling of нипочём"}
+{"id":1709,"w":"сокращенно","p":"adv","E":"alternative spelling of сокращённо"}
+{"id":1710,"w":"впервой","p":"adv","E":"for the first time, alternative form of впервы́е"}
+{"id":1711,"w":"авиаот","p":"noun","E":"syllabic abbreviation of авиацио́нный отря́д"}
+{"id":1712,"w":"авиахим","p":"noun","E":"abbreviation of общество друзей авиационной и химической обороны и промышленности"}
+{"id":1713,"w":"губ.","p":"noun","E":"abbreviation of губерния"}
+{"id":1714,"w":"ёбырь","p":"noun","E":"alternative form of ёбарь"}
+{"id":1715,"w":"дарова","p":"intj","E":"alternative form of здаро́ва"}
+{"id":1716,"w":"кремблядь","p":"noun","E":"alternative form of кре́млядь"}
+{"id":1717,"w":"западно-европейский","p":"adj","E":"alternative spelling of западноевропе́йский"}
+{"id":1718,"w":"электроотрицательность","p":"noun","E":"abstract noun of электроотрица́тельный : electronegativity"}
+{"id":1719,"w":"макулатурность","p":"noun","E":"abstract noun of макулату́рный"}
+{"id":1720,"w":"промоушн","p":"noun","E":"alternative form of промо́ушен"}
+{"id":1721,"w":"теоцентричный","p":"adj","E":"synonym of теоцентри́ческий"}
+{"id":1722,"w":"кста","p":"adv","E":"clipping of кста́ти ; btw"}
+{"id":1723,"w":"целевая группа","p":"noun","E":"synonym of целева́я аудито́рия"}
+{"id":1724,"w":"джизия","p":"noun","E":"alternative form of джи́зья"}
+{"id":1725,"w":"е5","p":"intj","E":"censored spelling of ебать"}
+{"id":1726,"w":"борщъ","p":"noun","E":"Pre-1918 spelling of борщ"}
+{"id":1727,"w":"смска","p":"noun","E":"alternative form of эсэмэ́ска"}
+{"id":1728,"w":"ѵпсилонъ","p":"noun","E":"Pre-1918 spelling of и́псилон"}
+{"id":1729,"w":"діаконъ","p":"noun","E":"Pre-1918 spelling of диа́кон"}
+{"id":1730,"w":"ипсилонъ","p":"noun","E":"Pre-1918 spelling of и́псилон"}
+{"id":1731,"w":"теософія","p":"noun","E":"Pre-1918 spelling of теосо́фия"}
+{"id":1732,"w":"ѳеософія","p":"noun","E":"Pre-1918 spelling of теосо́фия"}
+{"id":1733,"w":"адыгский","p":"adj","E":"alternative form of адыге́йский"}
+{"id":1734,"w":"небный","p":"adj","E":"alternative spelling of нёбный"}
+{"id":1735,"w":"старпёр","p":"noun","E":"contraction of старый пердун"}
+{"id":1736,"w":"безбрадый","p":"adj","E":"synonym of безборо́дый"}
+{"id":1737,"w":"к/ф","p":"noun","E":"abbreviation of кинофильм"}
+{"id":1738,"w":"трехногий","p":"adj","E":"alternative spelling of трёхно́гий"}
+{"id":1739,"w":"пологій","p":"adj","E":"Pre-1918 spelling of поло́гий"}
+{"id":1740,"w":"иссопъ","p":"noun","E":"Pre-1918 spelling of иссо́п"}
+{"id":1741,"w":"ѵссопъ","p":"noun","E":"Pre-1918 spelling of иссо́п"}
+{"id":1742,"w":"иподіаконъ","p":"noun","E":"Pre-1918 spelling of иподиа́кон"}
+{"id":1743,"w":"ѵподіаконъ","p":"noun","E":"Pre-1918 spelling of иподиа́кон"}
+{"id":1744,"w":"телек","p":"noun","E":"misspelling of те́лик ; television"}
+{"id":1745,"w":"ѵпархъ","p":"noun","E":"Pre-1918 spelling of ипа́рх"}
+{"id":1746,"w":"апокалипсисъ","p":"noun","E":"Pre-1918 spelling of апока́липсис"}
+{"id":1747,"w":"апокалѵпсисъ","p":"noun","E":"Pre-1918 spelling of апока́липсис"}
+{"id":1748,"w":"символъ","p":"noun","E":"Pre-1918 spelling of си́мвол"}
+{"id":1749,"w":"сѵмволъ","p":"noun","E":"Pre-1918 spelling of си́мвол"}
+{"id":1750,"w":"пѵгмей","p":"noun","E":"Pre-1918 spelling of пигме́й"}
+{"id":1751,"w":"вёшка","p":"noun","E":"alternative form of ве́шка"}
+{"id":1752,"w":"пріобрѣсти","p":"verb","E":"Pre-1918 spelling of приобрести́"}
+{"id":1753,"w":"гнѣздышко","p":"noun","E":"alternative spelling of гнѣ̈здышко"}
+{"id":1754,"w":"звѣздочка","p":"noun","E":"alternative spelling of звѣ̈здочка"}
+{"id":1755,"w":"врѣмя","p":"noun","E":"Pre-1918 spelling of вре́мя"}
+{"id":1756,"w":"наутек","p":"adv","E":"alternative spelling of наутёк"}
+{"id":1757,"w":"вай-фай","p":"noun","E":"alternative form of вайфа́й"}
+{"id":1758,"w":"вообщем","p":"adv","E":"misspelling of в общем"}
+{"id":1759,"w":"синонимія","p":"noun","E":"Pre-1918 spelling of синоними́я"}
+{"id":1760,"w":"гносис","p":"noun","E":"alternative form of гнозис"}
+{"id":1761,"w":"репродукція","p":"noun","E":"Pre-1918 spelling of репроду́кция"}
+{"id":1762,"w":"нея̈","p":"pron","E":"Pre-1918 spelling of неё ; genitive of она́"}
+{"id":1763,"w":"копѣйка","p":"noun","E":"Pre-1918 spelling of копе́йка"}
+{"id":1764,"w":"нойдъ","p":"noun","E":"Pre-1918 spelling of нойд"}
+{"id":1765,"w":"экспрессо","p":"name","E":"misspelling of эспре́ссо"}
+{"id":1766,"w":"немъ","p":"pron","E":"alternative spelling of нёмъ"}
+{"id":1767,"w":"падик","p":"noun","E":"synonym of подъе́зд"}
+{"id":1768,"w":"тубзик","p":"noun","E":"synonym of туале́т"}
+{"id":1769,"w":"сигъ","p":"noun","E":"Pre-1918 spelling of сиг"}
+{"id":1770,"w":"маняга","p":"noun","E":"alternative form of мана́га"}
+{"id":1771,"w":"афёра","p":"noun","E":"nonstandard form of афе́ра"}
+{"id":1772,"w":"морозота","p":"noun","E":"misconstruction of мразо́та"}
+{"id":1773,"w":"кольпопластика","p":"noun","E":"synonym of вагинопла́стика"}
+{"id":1774,"w":"сентенція","p":"noun","E":"Pre-1918 spelling of сенте́нция"}
+{"id":1775,"w":"блд","p":"intj","E":"abbreviation of блядь ”)"}
+{"id":1776,"w":"русопёт","p":"noun","E":"alternative form of русопя́т"}
+{"id":1777,"w":"акаѳистъ","p":"name","E":"Pre-1918 spelling of ака́фист"}
+{"id":1778,"w":"ѵпатъ","p":"noun","E":"Pre-1918 spelling of ипа́т"}
+{"id":1779,"w":"синклитъ","p":"noun","E":"Pre-1918 spelling of синкли́т"}
+{"id":1780,"w":"сигклит","p":"noun","E":"archaic form of синкли́т"}
+{"id":1781,"w":"сѵгклитъ","p":"noun","E":"Pre-1918 spelling of сигкли́т"}
+{"id":1782,"w":"ѵпакои","p":"noun","E":"Pre-1918 spelling of ипакои́"}
+{"id":1783,"w":"феатр","p":"noun","E":"archaic form of теа́тр"}
+{"id":1784,"w":"театръ","p":"noun","E":"Pre-1918 spelling of теа́тр"}
+{"id":1785,"w":"ѳеатръ","p":"noun","E":"Pre-1918 spelling of феа́тр"}
+{"id":1786,"w":"рыгнуть","p":"verb","E":"semelfactive of рыга́ть ; to burp or throw up once"}
+{"id":1787,"w":"клацнуть","p":"verb","E":"semelfactive of клаца́ть ; to clack, clatter, click or tap once"}
+{"id":1788,"w":"гелентваген","p":"noun","E":"pronunciation spelling of гелендва́ген"}
+{"id":1789,"w":"вывалить язык","p":"verb","E":"clipping of вы́валить языќ на плечо́ ; to be extremely tired"}
+{"id":1790,"w":"вываливать язык","p":"verb","E":"clipping of выва́ливать языќ на плечо́ ; to be extremely tired"}
+{"id":1791,"w":"агась","p":"intj","E":"alternative form of ага́ ; uh-huh"}
+{"id":1792,"w":"угумс","p":"intj","E":"alternative form of угу́м ; mhm"}
+{"id":1793,"w":"аюшки","p":"intj","E":"alternative form of а ; huh? eh?"}
+{"id":1794,"w":"по честноку","p":"adv","E":"misspelling of по чесноку́"}
+{"id":1795,"w":"пацык","p":"noun","E":"pronunciation spelling of па́цик"}
+{"id":1796,"w":"пр","p":"intj","E":"abbreviation of приве́т ; hi"}
+{"id":1797,"w":"внатуре","p":"adv","E":"alternative form of в нату́ре , in the sense \"really\", \"indeed\""}
+{"id":1798,"w":"простой, как пять копеек","p":"adj","E":"alternative form of просто́й, как три копе́йки"}
+{"id":1799,"w":"простой, как три рубля","p":"adj","E":"alternative form of просто́й, как три копе́йки"}
+{"id":1800,"w":"с тех пор, как","p":"conj","E":"alternative form of с тех по́р как ; since"}
+{"id":1801,"w":"шансон","p":"noun","E":"clipping of ру́сский шансо́н ; Russian criminal song; chanson"}
+{"id":1802,"w":"тусовать","p":"verb","E":"synonym of тусова́ться ; to have fun together, to hang out; to maintain informal communication with a business partner at the company's expense"}
+{"id":1803,"w":"пж","p":"intj","E":"abbreviation of пожалуйста"}
+{"id":1804,"w":"пушто","p":"conj","E":"contraction of потому́ что ; cuz, coz"}
+{"id":1805,"w":"сюнну","p":"noun","E":"synonym of ху́нну or хунну́"}
+{"id":1806,"w":"прив","p":"intj","E":"clipping of приве́т ; hi"}
+{"id":1807,"w":"поч","p":"adv","E":"clipping of почему́ ; y"}
+{"id":1808,"w":"акк","p":"noun","E":"clipping of акка́унт ; account"}
+{"id":1809,"w":"всмысле","p":"intj","E":"alternative form of в смы́сле ; what do you mean"}
+{"id":1810,"w":"спасибо на хлеб не намажешь","p":"phrase","E":"alternative form of спаси́бо в карма́н не поло́жишь"}
+{"id":1811,"w":"картавый","p":"adj","E":"incorrectly pronouncing the sound of р or, less commonly, л; incorrectly pronounced"}
+{"id":1812,"w":"бляха муха","p":"intj","E":"alternative form of бля́ха-му́ха"}
+{"id":1813,"w":"бзднуть","p":"verb","E":"semelfactive of бздеть ; to fart silently; to get scared, to panic"}
+{"id":1814,"w":"тыбрить","p":"verb","E":"alternative form of ти́брить ; to steal"}
+{"id":1815,"w":"стыбрить","p":"verb","E":"alternative form of сти́брить ; to steal"}
+{"id":1816,"w":"угарать","p":"verb","E":"pronunciation spelling of угора́ть ; to die"}
+{"id":1817,"w":"брызгануть","p":"verb","E":"alternative form of бры́знуть"}
+{"id":1818,"w":"бессеребреник","p":"noun","E":"alternative form of бессре́бреник"}
+{"id":1819,"w":"бессеребренник","p":"noun","E":"alternative form of бессре́бреник"}
+{"id":1820,"w":"бессребренник","p":"noun","E":"alternative form of бессре́бреник"}
+{"id":1821,"w":"кратковременность","p":"noun","E":"short duration, brevity, shortness, short-term nature"}
+{"id":1822,"w":"придуряться","p":"verb","E":"alternative form of приду́риваться"}
+{"id":1823,"w":"идти на попятный","p":"verb","E":"alternative form of идти́ на попя́тную"}
+{"id":1824,"w":"пойти на попятный","p":"verb","E":"alternative form of пойти́ на попя́тную"}
+{"id":1825,"w":"тудою","p":"adv","E":"alternative form of тудо́й"}
+{"id":1826,"w":"терь","p":"adv","E":"contraction of тепе́рь ; now"}
+{"id":1827,"w":"заяцъ","p":"noun","E":"Pre-1918 spelling of заяц"}
+{"id":1828,"w":"с какого перепуга","p":"phrase","E":"alternative form of с како́го перепу́гу in genitive rather than partitive case)"}
+{"id":1829,"w":"чирий","p":"noun","E":"alternative spelling of чи́рей"}
+{"id":1830,"w":"чирій","p":"noun","E":"Pre-1918 spelling of чи́рий"}
+{"id":1831,"w":"молл","p":"noun","E":"synonym of торго́вый центр"}
+{"id":1832,"w":"кот-дивуарский","p":"adj","E":"alternative form of ко̀т-д’ивуа́рский"}
+{"id":1833,"w":"хантейский","p":"adj","E":"alternative form of хантыйский"}
+{"id":1834,"w":"меф","p":"noun","E":"meph, clipping of мефедро́н"}
+{"id":1835,"w":"кст","p":"adv","E":"clipping of кста́ти ; btw"}
+{"id":1836,"w":"оффиціальный","p":"noun","E":"Pre-1918 spelling of официа́льный"}
+{"id":1837,"w":"хахоньки","p":"noun","E":"alternative form of ха́ханьки"}
+{"id":1838,"w":"нюйшу","p":"noun","E":"alternative form of ню̀й-шу́"}
+{"id":1839,"w":"внешторг","p":"noun","E":"syllabic abbreviation of вне́шняя торго́вля : foreign trade"}
+{"id":1840,"w":"мизерикорд","p":"noun","E":"alternative form of мизерико́рдия"}
+{"id":1841,"w":"сундукъ","p":"noun","E":"Pre-1918 spelling of сунду́к"}
+{"id":1842,"w":"атомоград","p":"noun","E":"alternative form of атомгра́д"}
+{"id":1843,"w":"чмобик","p":"noun","E":"synonym of мо́бик"}
+{"id":1844,"w":"мед.","p":"noun","E":"abbreviation of медици́на"}
+{"id":1845,"w":"перен.","p":"adj","E":"abbreviation of перено́сный or переносно́й"}
+{"id":1846,"w":"сюдою","p":"adv","E":"alternative form of сюдо́й"}
+{"id":1847,"w":"серафимъ","p":"noun","E":"Pre-1918 spelling of серафим"}
+{"id":1848,"w":"устар.","p":"adj","E":"abbreviation of устаре́вшее"}
+{"id":1849,"w":"фуникулер","p":"noun","E":"alternative spelling of фуникулёр"}
+{"id":1850,"w":"кринжовать","p":"verb","E":"misspelling of кринжевать"}
+{"id":1851,"w":"рубоб","p":"noun","E":"alternative spelling of реба́б"}
+{"id":1852,"w":"мѣрный","p":"adj","E":"Pre-1918 spelling of мерный"}
+{"id":1853,"w":"бенто","p":"noun","E":"alternative form of бэнто́"}
+{"id":1854,"w":"сигклитъ","p":"noun","E":"Pre-1918 spelling of сигкли́т"}
+{"id":1855,"w":"эс-цет","p":"noun","E":"alternative form of эсце́т"}
+{"id":1856,"w":"нитакой","p":"noun","E":"deliberate misspelling of не такой"}
+{"id":1857,"w":"нитакой как фсе","p":"phrase","E":"deliberate misspelling of не тако́й как все"}
+{"id":1858,"w":"не такой как все","p":"phrase","E":"misspelling of не тако́й, как все; one who claims to be not like the others or described in such manner"}
+{"id":1859,"w":"рюзге","p":"noun","E":"deliberate misspelling of русский"}
+{"id":1860,"w":"навожденіе","p":"noun","E":"Pre-1918 spelling of наваждение"}
+{"id":1861,"w":"интель","p":"noun","E":"abbreviation of интеллиге́нт ; an intelligent person; an intellectual"}
+{"id":1862,"w":"вып.","p":"noun","E":"abbreviation of вы́пуск"}
+{"id":1863,"w":"отд.","p":"noun","E":"abbreviation of отде́л m inan; abbreviation of отделе́ние n inan"}
+{"id":1864,"w":"ездеть","p":"verb","E":"nonstandard form of е́здить"}
+{"id":1865,"w":"е.в.","p":"noun","E":"initialism of его величество; initialism of её величество"}
+{"id":1866,"w":"мульт","p":"noun","E":"clipping of мультфи́льм; million; clipping of мультиакка́унт"}
+{"id":1867,"w":"кэшбэк","p":"noun","E":"alternative form of кешбэк"}
+{"id":1868,"w":"у. г.","p":"noun","E":"abbreviation of уе́здный го́род"}
+{"id":1869,"w":"нервишки","p":"noun","E":"pejorative of не́рвы"}
+{"id":1870,"w":"целёхонький","p":"adj","E":"emphatic of целый : intact, without a scratch"}
+{"id":1871,"w":"скуфидон","p":"noun","E":"alternative form of скуф"}
+{"id":1872,"w":"серебрянный","p":"adj","E":"misspelling of серебряный"}
+{"id":1873,"w":"мужескій","p":"adj","E":"Pre-1918 spelling of му́жеский"}
+{"id":1874,"w":"товаръ","p":"noun","E":"Pre-1918 spelling of товар"}
+{"id":1875,"w":"соматологія","p":"noun","E":"Pre-1918 spelling of соматоло́гия"}
+{"id":1876,"w":"двадцатичетырехугольник","p":"noun","E":"alternative spelling of двадцатичетырёхуго́льник"}
+{"id":1877,"w":"х*й","p":"noun","E":"censored spelling of хуй"}
+{"id":1878,"w":"с*кс","p":"noun","E":"censored spelling of секс"}
+{"id":1879,"w":"пи*да","p":"noun","E":"censored spelling of пизда"}
+{"id":1880,"w":"п*зда","p":"noun","E":"censored spelling of пизда"}
+{"id":1881,"w":"е*ать","p":"verb","E":"censored spelling of ебать"}
+{"id":1882,"w":"еб*ть","p":"verb","E":"censored spelling of ебать"}
+{"id":1883,"w":"с*ська","p":"noun","E":"censored spelling of сиська"}
+{"id":1884,"w":"пи*дец","p":"noun","E":"censored spelling of пиздец"}
+{"id":1885,"w":"пох*й","p":"adv","E":"censored spelling of похуй"}
+{"id":1886,"w":"х*йло","p":"noun","E":"censored spelling of хуйло"}
+{"id":1887,"w":"х**ло","p":"noun","E":"censored spelling of хуйло"}
+{"id":1888,"w":"с*ка","p":"noun","E":"censored spelling of сука"}
+{"id":1889,"w":"врятли","p":"particle","E":"misspelling of вряд ли"}
+{"id":1890,"w":"выйграть","p":"verb","E":"misspelling of выиграть"}
+{"id":1891,"w":"п****ц","p":"noun","E":"censored spelling of пиздец"}
+{"id":1892,"w":"нах*й","p":"adv","E":"censored spelling of нахуй"}
+{"id":1893,"w":"бл*дь","p":"noun","E":"censored spelling of блядь"}
+{"id":1894,"w":"х*есос","p":"noun","E":"censored spelling of хуесос"}
+{"id":1895,"w":"расп*здяйство","p":"noun","E":"censored spelling of распиздяйство"}
+{"id":1896,"w":"в*йна","p":"noun","E":"censored spelling of война́"}
+{"id":1897,"w":"с*ицид","p":"noun","E":"censored spelling of суици́д; filter-avoidance spelling of суици́д"}
+{"id":1898,"w":"каверна","p":"noun","E":"synonym of по́лость"}
+{"id":1899,"w":"хвет","p":"noun","E":"synonym of свет"}
+{"id":1900,"w":"пихьмо","p":"noun","E":"synonym of письмо́"}
+{"id":1901,"w":"университетъ","p":"noun","E":"Pre-1918 spelling of университе́т"}
+{"id":1902,"w":"типографія","p":"noun","E":"Pre-1918 spelling of типогра́фия"}
+{"id":1903,"w":"описаніе","p":"noun","E":"Pre-1918 spelling of описа́ние"}
+{"id":1904,"w":"земледѣліе","p":"noun","E":"Pre-1918 spelling of земледе́лие"}
+{"id":1905,"w":"уѣздъ","p":"noun","E":"Pre-1918 spelling of уе́зд"}
+{"id":1906,"w":"купянскій","p":"adj","E":"Pre-1918 spelling of ку́пянский"}
+{"id":1907,"w":"поясный","p":"adj","E":"alternative spelling of поясной"}
+{"id":1908,"w":"энциклопедическій","p":"adj","E":"Pre-1918 spelling of энциклопеди́ческий"}
+{"id":1909,"w":"правленіе","p":"noun","E":"Pre-1918 spelling of правле́ние"}
+{"id":1910,"w":"волостное правленіе","p":"noun","E":"Pre-1918 spelling of волостно́е правле́ние"}
+{"id":1911,"w":"в. пр.","p":"noun","E":"abbreviation of волостно́е правле́ние"}
+{"id":1912,"w":"в. првл.","p":"noun","E":"abbreviation of волостно́е правле́ние"}
+{"id":1913,"w":"намѣстничество","p":"noun","E":"Pre-1918 spelling of наме́стничество"}
+{"id":1914,"w":"музфак","p":"noun","E":"clipping of музыкальный факультет ”)"}
+{"id":1915,"w":"н-н-да","p":"intj","E":"alternative form of м-да́"}
+{"id":1916,"w":"нда","p":"intj","E":"alternative form of м-да́"}
+{"id":1917,"w":"сонъ","p":"noun","E":"Pre-1918 spelling of сон"}
+{"id":1918,"w":"магаз","p":"noun","E":"clipping of магази́н"}
+{"id":1919,"w":"драмкружок","p":"noun","E":"clipping of драматический кружок"}
+{"id":1920,"w":"гг.","p":"noun","E":"abbreviation of го́ды"}
+{"id":1921,"w":"во все мире","p":"adv","E":"alternative form of во всем мире"}
+{"id":1922,"w":"цвѣтень","p":"noun","E":"Pre-1918 spelling of цве́тень"}
+{"id":1923,"w":"первыйнах","p":"phrase","E":"alternative form of пе́рвый нах"}
+{"id":1924,"w":"здрасьте","p":"intj","E":"alternative form of здра́сте"}
+{"id":1925,"w":"13-ый","p":"adj","E":"abbreviation of трина́дцатый : 13th"}
+{"id":1926,"w":"14-ый","p":"adj","E":"abbreviation of четырнадца́тый : 14th"}
+{"id":1927,"w":"пульк","p":"noun","E":"synonym of болок"}
+{"id":1928,"w":"что бы ни случилось, всё к лучшему","p":"phrase","E":"synonym of что ни делается, всё к лучшему"}
+{"id":1929,"w":"владѣльческій","p":"adj","E":"Pre-1918 spelling of владе́льческий"}
+{"id":1930,"w":"владѣльч.","p":"adj","E":"abbreviation of владѣ́льческій"}
+{"id":1931,"w":"казён.","p":"adj","E":"abbreviation of казённый"}
+{"id":1932,"w":"дер.","p":"noun","E":"abbreviation of дере́вня"}
+{"id":1933,"w":"хуторъ","p":"noun","E":"Pre-1918 spelling of ху́тор"}
+{"id":1934,"w":"слб.","p":"noun","E":"abbreviation of слобода́"}
+{"id":1935,"w":"полтавскій","p":"adj","E":"Pre-1918 spelling of полта́вский"}
+{"id":1936,"w":"влад.","p":"adj","E":"abbreviation of владе́льческий"}
+{"id":1937,"w":"дееприч.","p":"adj","E":"abbreviation of дееприча́стие"}
+{"id":1938,"w":"перемоха","p":"noun","E":"synonym of перемо́га"}
+{"id":1939,"w":"выеть","p":"verb","E":"alternative form of вы́ести"}
+{"id":1940,"w":"поеть","p":"verb","E":"alternative form of поести́"}
+{"id":1941,"w":"еться","p":"verb","E":"alternative form of ести́сь"}
+{"id":1942,"w":"сюдой","p":"adv","E":"alternative form of сюда́ ; here, hither"}
+{"id":1943,"w":"дедух","p":"noun","E":"alternative form of диду́х"}
+{"id":1944,"w":"продакшн","p":"noun","E":"alternative form of прода́кшен"}
+{"id":1945,"w":"геотермальному","p":"adj","E":"dative masculine/neuter sj of гѐотерма́льный"}
+{"id":1946,"w":"каѳизма","p":"noun","E":"Pre-1918 spelling of кафи́зма"}
+{"id":1947,"w":"волынскій","p":"adj","E":"Pre-1918 spelling of волы́нский"}
+{"id":1948,"w":"губернскій","p":"adj","E":"Pre-1918 spelling of губе́рнский"}
+{"id":1949,"w":"статистическій","p":"adj","E":"Pre-1918 spelling of статисти́ческий"}
+{"id":1950,"w":"ур.","p":"noun","E":"abbreviation of уро́чище"}
+{"id":1951,"w":"кафисма","p":"noun","E":"archaic form of кафи́зма"}
+{"id":1952,"w":"катисма","p":"noun","E":"archaic form of кати́зма , a rare form of кафи́зма"}
+{"id":1953,"w":"каѳисма","p":"noun","E":"Pre-1918 spelling of кафи́сма , an archaic form of кафи́зма"}
+{"id":1954,"w":"пэйл-эль","p":"noun","E":"uncommon spelling of пѐйл-э́ль"}
+{"id":1955,"w":"чендуский","p":"adj","E":"alternative form of чэнду́ский"}
+{"id":1956,"w":"трёхугольник","p":"noun","E":"nonstandard form of треуго́льник"}
+{"id":1957,"w":"трёхуголка","p":"noun","E":"nonstandard form of треуго́лка"}
+{"id":1958,"w":"фиордовый","p":"adj","E":"alternative form of фьо́рдовый"}
+{"id":1959,"w":"посл.","p":"noun","E":"abbreviation of посло́вица"}
+{"id":1960,"w":"уменшительный","p":"adj","E":"Pre-1918 spelling of уменьши́тельный"}
+{"id":1961,"w":"ум.","p":"adj","E":"abbreviation of уменьши́тельный"}
+{"id":1962,"w":"расположённый","p":"adj","E":"alternative form of располо́женный"}
+{"id":1963,"w":"шугар дэдди","p":"noun","E":"alternative form of шу́га дэ́дди"}
+{"id":1964,"w":"у семи нянек дитя без глазу","p":"proverb","E":"alternative form of у семи́ ня́нек дитя́ без гла́за"}
+{"id":1965,"w":"бути-денс","p":"noun","E":"alternative form of бу̀ти-дэ́нс"}
+{"id":1966,"w":"удѣльный","p":"adj","E":"Pre-1918 spelling of уде́льный"}
+{"id":1967,"w":"удѣлъ","p":"noun","E":"Pre-1918 spelling of уде́л"}
+{"id":1968,"w":"междудомье","p":"noun","E":"alternative form of междудо́мие"}
+{"id":1969,"w":"рр.","p":"noun","E":"abbreviation of ре́ки"}
+{"id":1970,"w":"синизеза","p":"noun","E":"alternative form of синизе́са"}
+{"id":1971,"w":"синидзеса","p":"noun","E":"alternative form of синизе́са"}
+{"id":1972,"w":"стрёмность","p":"noun","E":"abstract noun of стрёмный"}
+{"id":1973,"w":"полупальто","p":"noun","E":"short coat"}
+{"id":1974,"w":"кол-во","p":"noun","E":"abbreviation of количество"}
+{"id":1975,"w":"иодный","p":"adj","E":"dated form of йо́дный"}
+{"id":1976,"w":"зарегать","p":"verb","E":"synonym of зарегистри́ровать"}
+{"id":1977,"w":"15-ый","p":"adj","E":"abbreviation of пятна́дцатый : 15th"}
+{"id":1978,"w":"ебсти","p":"verb","E":"alternative form of ести́"}
+{"id":1979,"w":"уебсти","p":"verb","E":"alternative form of уести́"}
+{"id":1980,"w":"ебстись","p":"verb","E":"alternative form of ести́сь"}
+{"id":1981,"w":"николаевскій","p":"adj","E":"Pre-1918 spelling of никола́евский"}
+{"id":1982,"w":"профдеформация","p":"noun","E":"syllabic abbreviation of профессиона́льная деформа́ция : professional deformation"}
+{"id":1983,"w":"профориентация","p":"noun","E":"syllabic abbreviation of профессиона́льная ориента́ция : career guidance"}
+{"id":1984,"w":"фигасе","p":"intj","E":"short for ни фига́ себе́"}
+{"id":1985,"w":"блясть","p":"verb","E":"alternative form of блясти́"}
+{"id":1986,"w":"чтой-то","p":"adv","E":"alternative form of чего-то; synonym of что это"}
+{"id":1987,"w":"ѳеодосійскій","p":"adj","E":"Pre-1918 spelling of феодоси́йский"}
+{"id":1988,"w":"щовел","p":"noun","E":"synonym of щаве́ль"}
+{"id":1989,"w":"страд.","p":"adj","E":"clipping of страдательный"}
+{"id":1990,"w":"жиртрес","p":"noun","E":"alternative form of жиртре́ст"}
+{"id":1991,"w":"мечъ","p":"noun","E":"Pre-1918 spelling of меч"}
+{"id":1992,"w":"циркъ","p":"noun","E":"Pre-1918 spelling of цирк"}
+{"id":1993,"w":"мар.","p":"noun","E":"abbreviation of март"}
+{"id":1994,"w":"сент.","p":"noun","E":"abbreviation of сентя́брь"}
+{"id":1995,"w":"авг.","p":"noun","E":"abbreviation of а́вгуст"}
+{"id":1996,"w":"дек.","p":"noun","E":"abbreviation of дека́брь"}
+{"id":1997,"w":"янв.","p":"noun","E":"abbreviation of янва́рь"}
+{"id":1998,"w":"окт.","p":"noun","E":"abbreviation of октя́брь"}
+{"id":1999,"w":"нояб.","p":"noun","E":"abbreviation of ноя́брь"}
+{"id":2000,"w":"февр.","p":"noun","E":"abbreviation of февра́ль"}
+{"id":2001,"w":"апр.","p":"noun","E":"abbreviation of апре́ль"}
+{"id":2002,"w":"июн.","p":"noun","E":"abbreviation of ию́нь"}
+{"id":2003,"w":"июл.","p":"noun","E":"abbreviation of ию́ль"}

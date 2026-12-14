@@ -1,0 +1,250 @@
+{"id":751,"w":"по-человечески","p":"adv","E":"humanly"}
+{"id":752,"w":"по-здешнему","p":"adv","E":"according to local custom"}
+{"id":753,"w":"по-летнему","p":"adv","E":"as in summer"}
+{"id":754,"w":"по-зимнему","p":"adv","E":"as in winter"}
+{"id":755,"w":"по-новому","p":"adv","E":"in a new way/fashion; anew; in the modern fashion"}
+{"id":756,"w":"по-военному","p":"adv","E":"in military fashion"}
+{"id":757,"w":"по-вашему","p":"adv","E":"in your opinion, according to your way of thinking"}
+{"id":758,"w":"по-моему","p":"adv","E":"in my opinion; methinks; my way, the way I want it"}
+{"id":759,"w":"по-своему","p":"adv","E":"in one’s own way; according to one’s way of thinking; according to one’s way of doing"}
+{"id":760,"w":"врознь","p":"adv","E":"asunder, apart; separately, apart"}
+{"id":761,"w":"врозь","p":"adv","E":"asunder, apart; separately, apart"}
+{"id":762,"w":"сидение","p":"noun","E":"sitting; seat"}
+{"id":763,"w":"октябрёнок","p":"noun","E":"\"Little Octobrist\""}
+{"id":764,"w":"хм","p":"intj","E":"hmm, hum"}
+{"id":765,"w":"босиком","p":"adv","E":"barefoot"}
+{"id":766,"w":"обозначение","p":"noun","E":"designation"}
+{"id":767,"w":"как-никак","p":"adv","E":"nevertheless, after all, for all that"}
+{"id":768,"w":"вчерне","p":"adv","E":"in the rough, rough draft"}
+{"id":769,"w":"вдвойне","p":"adv","E":"doubly, twice as much"}
+{"id":770,"w":"исподлобья","p":"adv","E":"frowningly"}
+{"id":771,"w":"почитай","p":"adv","E":"almost, nearly, nigh on; it seems, seemingly, apparently"}
+{"id":772,"w":"восвояси","p":"adv","E":"back ; homewards, homeward, home"}
+{"id":773,"w":"третьего дня","p":"adv","E":"day before yesterday, two days previously"}
+{"id":774,"w":"наскоро","p":"adv","E":"hurriedly, hastily"}
+{"id":775,"w":"на долго","p":"adv","E":"for a long time"}
+{"id":776,"w":"долго ли","p":"adv","E":"how long"}
+{"id":777,"w":"долго ль","p":"adv","E":"how long"}
+{"id":778,"w":"я не понимаю","p":"phrase","E":"I don't understand"}
+{"id":779,"w":"удачи","p":"intj","E":"good luck!"}
+{"id":780,"w":"плакса","p":"noun","E":"crybaby, sniveler"}
+{"id":781,"w":"прислуга","p":"noun","E":"female servant, maidservant; servants, domestics, household servants m or f; crew, gunners, gun detachment"}
+{"id":782,"w":"самоучка","p":"noun","E":"self-taught person, autodidact, automath"}
+{"id":783,"w":"идиш","p":"name","E":"Yiddish"}
+{"id":784,"w":"который час","p":"phrase","E":"what time is it?"}
+{"id":785,"w":"аварийная посадка","p":"noun","E":"crash landing, emergency landing"}
+{"id":786,"w":"авиадивизия","p":"noun","E":"air division"}
+{"id":787,"w":"авиазвено","p":"noun","E":"flight, squadron"}
+{"id":788,"w":"авиакорпус","p":"noun","E":"air command"}
+{"id":789,"w":"авиаотряд","p":"noun","E":"air force detachment, air detachment"}
+{"id":790,"w":"авиаполк","p":"noun","E":"air regiment"}
+{"id":791,"w":"авиация дальнего действия","p":"noun","E":"strategic aviation, long-range aviation; long haul aircraft"}
+{"id":792,"w":"авиаэскадрилья","p":"noun","E":"air squadron"}
+{"id":793,"w":"эскадрилья","p":"noun","E":"squadron"}
+{"id":794,"w":"не сули журавля в небе, дай синицу в руки","p":"proverb","E":"a bird in the hand is worth two in the bush"}
+{"id":795,"w":"командирская башенка","p":"noun","E":"commander’s cupola"}
+{"id":796,"w":"опорные катки","p":"noun","E":"road wheels"}
+{"id":797,"w":"стояночный тормоз","p":"noun","E":"parking brake"}
+{"id":798,"w":"метео","p":"noun","E":"weather report"}
+{"id":799,"w":"тягач","p":"noun","E":"prime mover, tractor , semi"}
+{"id":800,"w":"я так думаю","p":"phrase","E":"I think so"}
+{"id":801,"w":"я так не думаю","p":"phrase","E":"I don't think so"}
+{"id":802,"w":"как тебя зовут","p":"phrase","E":"what is your name?"}
+{"id":803,"w":"как вас зовут","p":"phrase","E":"what is your name?"}
+{"id":804,"w":"какой у тебя телефон","p":"phrase","E":"what's your phone number?"}
+{"id":805,"w":"какой у вас телефон","p":"phrase","E":"what's your phone number?"}
+{"id":806,"w":"какая сейчас погода","p":"phrase","E":"how's the weather?"}
+{"id":807,"w":"откуда ты родом","p":"phrase","E":"where are you from?"}
+{"id":808,"w":"откуда вы родом","p":"phrase","E":"where are you from?"}
+{"id":809,"w":"меня зовут","p":"phrase","E":"my name is.."}
+{"id":810,"w":"самоходно-артиллерийская установка","p":"noun","E":"self-propelled artillery, self-propelled artillery mount"}
+{"id":811,"w":"пушка-гаубица","p":"noun","E":"gun-howitzer"}
+{"id":812,"w":"гаубица-пушка","p":"noun","E":"gun-howitzer"}
+{"id":813,"w":"ракетное реактивное оружие","p":"noun","E":"rocket weapon"}
+{"id":814,"w":"реактивная установка","p":"noun","E":"rocket launcher"}
+{"id":815,"w":"боевой комплект","p":"noun","E":"unit of fire; ammunition allowance, ammunition load"}
+{"id":816,"w":"боеприпасы","p":"noun","E":"ammunition; explosive ordnance, weapon, shell"}
+{"id":817,"w":"безоткатное орудие","p":"noun","E":"recoilless gun, recoilless rifle"}
+{"id":818,"w":"самоходная артиллерия","p":"noun","E":"self-propelled artillery"}
+{"id":819,"w":"десятеричный","p":"adj","E":"tenfold; consisting of ten of anything; denary"}
+{"id":820,"w":"замораживание","p":"noun","E":"freezing, icing, gelation, frost"}
+{"id":821,"w":"боекомплект","p":"noun","E":"unit of fire; ammunition allowance, ammunition load"}
+{"id":822,"w":"реактивная артиллерия","p":"noun","E":"rocket artillery"}
+{"id":823,"w":"полевая артиллерия","p":"noun","E":"field artillery"}
+{"id":824,"w":"войсковая артиллерия","p":"noun","E":"organic artillery"}
+{"id":825,"w":"замораживать","p":"verb","E":"to freeze; to freeze"}
+{"id":826,"w":"подразделение","p":"noun","E":"subdivision, sub-unit; division, subdivision, unit, department"}
+{"id":827,"w":"то же, что","p":"pron","E":"the same as, the same thing as"}
+{"id":828,"w":"родовспоможение","p":"noun","E":"midwifery, obstetrics; organization that deals with the care of women during pregnancy, childbirth, and the recuperative period following delivery"}
+{"id":829,"w":"трёхэтажный","p":"adj","E":"three-storeyed, having three storeys; with swearwords"}
+{"id":830,"w":"трёхэтажное слово","p":"noun","E":"four-letter word"}
+{"id":831,"w":"дай мне свой телефон","p":"phrase","E":"what's your phone number?"}
+{"id":832,"w":"дайте мне свой телефон","p":"phrase","E":"what's your phone number?"}
+{"id":833,"w":"эротичный","p":"adj","E":"erotic"}
+{"id":834,"w":"боепитание","p":"noun","E":"ammunition supply"}
+{"id":835,"w":"парижский насморк","p":"noun","E":"gonorrhea"}
+{"id":836,"w":"нулёвый","p":"adj","E":"brand new"}
+{"id":837,"w":"кубрик","p":"noun","E":"sleeping quarters, sleeping compartment; berth deck; barracks room, cubicle; room"}
+{"id":838,"w":"кеды","p":"noun","E":"KDE"}
+{"id":839,"w":"кед","p":"noun","E":"plimsoll, sneaker, Chuck"}
+{"id":840,"w":"десять заповедей","p":"noun","E":"Ten Commandments"}
+{"id":841,"w":"культурность","p":"noun","E":"culture, standard of culture"}
+{"id":842,"w":"словесность","p":"noun","E":"literature; lore, folklore; philology"}
+{"id":843,"w":"стёб","p":"noun","E":"banter, teasing, fun, sneer, ridicule"}
+{"id":844,"w":"стебаться","p":"verb","E":"to make fun of someone , to ridicule, to mock, to tease; to joke, to kid, to josh, to banter"}
+{"id":845,"w":"вис","p":"noun","E":"hang"}
+{"id":846,"w":"задыхаться","p":"verb","E":"to choke, to strangle, to suffocate; to gasp; to pant"}
+{"id":847,"w":"стандарт","p":"noun","E":"standard"}
+{"id":848,"w":"в это время","p":"adv","E":"at the time, at that time; meanwhile, in the meantime"}
+{"id":849,"w":"кварк","p":"noun","E":"quark"}
+{"id":850,"w":"гранатомёт","p":"noun","E":"grenade launcher; portable rocket launcher, portable missile launcher, bazooka"}
+{"id":851,"w":"гидроплан","p":"noun","E":"seaplane, hydroplane"}
+{"id":852,"w":"гвардейский миномёт","p":"noun","E":"multiple rocket launcher"}
+{"id":853,"w":"бензобак","p":"noun","E":"gas tank, petrol tank, fuel tank"}
+{"id":854,"w":"вираж","p":"noun","E":"bend, curve; banking, turn, horizontal turn; toning solution"}
+{"id":855,"w":"вылет","p":"noun","E":"takeoff; flight departure; sortie; crash"}
+{"id":856,"w":"артиллерийская подготовка","p":"noun","E":"artillery preparation"}
+{"id":857,"w":"артиллерийский огонь","p":"noun","E":"artillery fire"}
+{"id":858,"w":"батальон","p":"noun","E":"battalion"}
+{"id":859,"w":"пру","p":"intj","E":"whoa"}
+{"id":860,"w":"нейробионический","p":"adj","E":"neurobionic"}
+{"id":861,"w":"свистулька","p":"noun","E":"tin whistle, pennywhistle, Irish whistle"}
+{"id":862,"w":"сэндвич","p":"noun","E":"sandwich"}
+{"id":863,"w":"танкодром","p":"noun","E":"tank range, tank park"}
+{"id":864,"w":"управляемый снаряд","p":"noun","E":"guided missile"}
+{"id":865,"w":"холодный фронт","p":"noun","E":"cold front"}
+{"id":866,"w":"мудра","p":"noun","E":"mudra"}
+{"id":867,"w":"спинной мозг","p":"noun","E":"spinal cord"}
+{"id":868,"w":"читальня","p":"noun","E":"reading room"}
+{"id":869,"w":"после того как","p":"conj","E":"after"}
+{"id":870,"w":"мозговой ствол","p":"noun","E":"brain stem"}
+{"id":871,"w":"средний мозг","p":"noun","E":"midbrain"}
+{"id":872,"w":"пришла беда — отворяй ворота","p":"proverb","E":"when it rains, it pours"}
+{"id":873,"w":"часовой пояс","p":"noun","E":"time zone"}
+{"id":874,"w":"бронестекло","p":"noun","E":"bulletproof glass, bullet-resistant glass"}
+{"id":875,"w":"честное слово","p":"noun","E":"word of honor"}
+{"id":876,"w":"сколь","p":"adv","E":"how much"}
+{"id":877,"w":"поспешишь — людей насмешишь","p":"proverb","E":"haste makes waste"}
+{"id":878,"w":"унбиуний","p":"noun","E":"unbiunium"}
+{"id":879,"w":"унбибий","p":"noun","E":"unbibium"}
+{"id":880,"w":"да-а","p":"intj","E":"hey"}
+{"id":881,"w":"ст","p":"intj","E":"shhh!, silence!; be still!"}
+{"id":882,"w":"лакросс","p":"noun","E":"lacrosse"}
+{"id":883,"w":"шоурум","p":"noun","E":"showroom"}
+{"id":884,"w":"задний мозг","p":"noun","E":"hindbrain; rhombencephalon"}
+{"id":885,"w":"ипсилон","p":"noun","E":"upsilon; Y, y"}
+{"id":886,"w":"кобь","p":"noun","E":"augury, specifically through the flight of birds, ornithomancy"}
+{"id":887,"w":"пещь","p":"noun","E":"oven, furnace"}
+{"id":888,"w":"сласть","p":"noun","E":"sweetness; pleasure, enjoyment, candies; sweets"}
+{"id":889,"w":"брада","p":"noun","E":"beard"}
+{"id":890,"w":"тина","p":"noun","E":"scum, slime"}
+{"id":891,"w":"ланита","p":"noun","E":"cheek"}
+{"id":892,"w":"абитуриентский","p":"adj","E":"school-leaver, university entrant; graduation"}
+{"id":893,"w":"рентгеноэлектрокардиографический","p":"adj","E":"X-ray electrocardiographic"}
+{"id":894,"w":"нетактичный","p":"adj","E":"tactless"}
+{"id":895,"w":"девяносто восемь","p":"num","E":"ninety-eight (98)"}
+{"id":896,"w":"девяносто два","p":"num","E":"ninety-two (92)"}
+{"id":897,"w":"девяносто пять","p":"num","E":"ninety-five (95)"}
+{"id":898,"w":"девяносто семь","p":"num","E":"ninety-seven (97)"}
+{"id":899,"w":"девяносто три","p":"num","E":"ninety-three (93)"}
+{"id":900,"w":"девяносто четыре","p":"num","E":"ninety-four (94)"}
+{"id":901,"w":"девяносто шесть","p":"num","E":"ninety-six (96)"}
+{"id":902,"w":"пробка на дороге","p":"noun","E":"traffic jam"}
+{"id":903,"w":"встречный","p":"adj","E":"oncoming; counter-, head...; on one’s way"}
+{"id":904,"w":"апельсиновое дерево","p":"noun","E":"orange"}
+{"id":905,"w":"консервная банка","p":"noun","E":"can, tin"}
+{"id":906,"w":"кислотный","p":"adj","E":"acid, acidic"}
+{"id":907,"w":"кислятина","p":"noun","E":"sour fruit; sour fruit drink, citric drink"}
+{"id":908,"w":"тот самый","p":"det","E":"the very"}
+{"id":909,"w":"ноты","p":"noun","E":"music, sheet music"}
+{"id":910,"w":"возрастать","p":"verb","E":"to grow up; to increase, to rise"}
+{"id":911,"w":"толстая кишка","p":"noun","E":"large intestine, colon"}
+{"id":912,"w":"провал","p":"noun","E":"collapse; hole, depression; failure, flop"}
+{"id":913,"w":"фиаско","p":"noun","E":"fiasco, flop"}
+{"id":914,"w":"злоупотребление","p":"noun","E":"abuse, misuse; excessive usage"}
+{"id":915,"w":"злоупотреблять","p":"verb","E":"to abuse, to misuse; to make excessive use"}
+{"id":916,"w":"придаток","p":"noun","E":"appendage, addition, supplement; appendix; hypophysis"}
+{"id":917,"w":"вооружённые силы","p":"noun","E":"armed forces, army"}
+{"id":918,"w":"аргентум","p":"noun","E":"silver"}
+{"id":919,"w":"серебреник","p":"noun","E":"silver coin"}
+{"id":920,"w":"умора","p":"noun","E":"extreme exhaustion, extreme fatigue; side-splitting, awfully funny, a scream"}
+{"id":921,"w":"маскулинный","p":"adj","E":"masculine"}
+{"id":922,"w":"неприготовленный","p":"adj","E":"unprepared, untrained"}
+{"id":923,"w":"станнум","p":"noun","E":"tin"}
+{"id":924,"w":"жестянка","p":"noun","E":"tin, can"}
+{"id":925,"w":"непривязанный","p":"adj","E":"unattached, unfastened, untethered, unbound, loose"}
+{"id":926,"w":"неприкреплённый","p":"adj","E":"unfastened, unattached, loose"}
+{"id":927,"w":"неупакованный","p":"adj","E":"unpacked, loose"}
+{"id":928,"w":"без поводка","p":"adv","E":"loose, not leashed, off leash"}
+{"id":929,"w":"рыхлый","p":"adj","E":"friable, crumbly, loose; flabby, podgy"}
+{"id":930,"w":"неутрамбованный","p":"adj","E":"loose"}
+{"id":931,"w":"неосторожный","p":"adj","E":"careless, imprudent, ill-advised, unwary, indiscreet, incautious"}
+{"id":932,"w":"несдержанный","p":"adj","E":"unfulfilled; unrestrained, violent; impetuous, lacking self control"}
+{"id":933,"w":"баск","p":"noun","E":"Basque"}
+{"id":934,"w":"басконский","p":"adj","E":"Basque"}
+{"id":935,"w":"сладкозвучный","p":"adj","E":"mellifluent, mellifluous, sweet"}
+{"id":936,"w":"мелодичный","p":"adj","E":"melodious"}
+{"id":937,"w":"автогол","p":"noun","E":"own goal"}
+{"id":938,"w":"клас","p":"noun","E":"ear of corn"}
+{"id":939,"w":"хренотень","p":"noun","E":"thingy, dealy, trifle"}
+{"id":940,"w":"личинка","p":"noun","E":"larva, grub, maggot"}
+{"id":941,"w":"отпад","p":"noun","E":"a falling away or falling off; dead plant matter still attached to the plant"}
+{"id":942,"w":"фальчион","p":"noun","E":"falchion"}
+{"id":943,"w":"шишковидная железа","p":"noun","E":"pineal gland"}
+{"id":944,"w":"эпифиз","p":"noun","E":"epiphysis; pineal gland"}
+{"id":945,"w":"градина","p":"noun","E":"hailstone"}
+{"id":946,"w":"паук-волк","p":"noun","E":"wolf spider"}
+{"id":947,"w":"тестостерон","p":"noun","E":"testosterone"}
+{"id":948,"w":"абдест","p":"noun","E":"abdest, wudu"}
+{"id":949,"w":"фосфорилирование","p":"noun","E":"phosphorylation"}
+{"id":950,"w":"◌́","p":"character","E":"stressed-syllable indicator"}
+{"id":951,"w":"ариец","p":"noun","E":"Aryan"}
+{"id":952,"w":"масть","p":"noun","E":"color; suit"}
+{"id":953,"w":"напасть","p":"noun","E":"misfortune, bad luck, trouble"}
+{"id":954,"w":"кана","p":"noun","E":"kana"}
+{"id":955,"w":"агрохимик","p":"noun","E":"agrochemist"}
+{"id":956,"w":"благость","p":"noun","E":"gentleness, kindness"}
+{"id":957,"w":"начало координат","p":"noun","E":"origin"}
+{"id":958,"w":"агробиолог","p":"noun","E":"agrobiologist"}
+{"id":959,"w":"-есть","p":"suffix","E":"-ness, -ity"}
+{"id":960,"w":"скрижаль","p":"noun","E":"table, tablet; the tables; pectoral"}
+{"id":961,"w":"не знаю","p":"phrase","E":"I don't know"}
+{"id":962,"w":"сонет","p":"noun","E":"sonnet"}
+{"id":963,"w":"хорда","p":"noun","E":"chord, span; spinal column, notochord"}
+{"id":964,"w":"понеже","p":"conj","E":"inasmuch as, as, since, because"}
+{"id":965,"w":"германский","p":"adj","E":"German; Germanic"}
+{"id":966,"w":"монисто","p":"noun","E":"a type of traditional necklace made of coins, beads, colored stones etc"}
+{"id":967,"w":"немногий","p":"adj","E":"few, several"}
+{"id":968,"w":"сраный","p":"adj","E":"shitty; fucking, goddamn"}
+{"id":969,"w":"вики","p":"noun","E":"wiki"}
+{"id":970,"w":"мина","p":"noun","E":"mine; mortar round; torpedo; mine"}
+{"id":971,"w":"медяк","p":"noun","E":"copper"}
+{"id":972,"w":"обдумывать","p":"verb","E":"to consider, to think over, to weigh"}
+{"id":973,"w":"внешность","p":"noun","E":"appearance, look; exterior, outside"}
+{"id":974,"w":"видеодисплей","p":"noun","E":"video display, visual display unit"}
+{"id":975,"w":"остановка","p":"noun","E":"stop, pause; break, pause; bus stop, stopping place"}
+{"id":976,"w":"вопросительный знак","p":"noun","E":"question mark"}
+{"id":977,"w":"засранец","p":"noun","E":"scallywag, rascal"}
+{"id":978,"w":"комплексное число","p":"noun","E":"complex number"}
+{"id":979,"w":"абразия","p":"noun","E":"abrasion"}
+{"id":980,"w":"троюродный дядя","p":"noun","E":"second cousin once removed"}
+{"id":981,"w":"благородный газ","p":"noun","E":"noble gas, inert gas"}
+{"id":982,"w":"невзрывающийся","p":"adj","E":"nonexplosive"}
+{"id":983,"w":"сделка","p":"noun","E":"deal, bargain; transaction"}
+{"id":984,"w":"публика","p":"noun","E":"audience"}
+{"id":985,"w":"акне","p":"noun","E":"acne, comedone"}
+{"id":986,"w":"процедура","p":"noun","E":"procedure"}
+{"id":987,"w":"отглагольная форма","p":"noun","E":"verb form"}
+{"id":988,"w":"орало","p":"noun","E":"ard, wooden plough"}
+{"id":989,"w":"точило","p":"noun","E":"whetstone, grindstone"}
+{"id":990,"w":"капище","p":"noun","E":"pagan temple"}
+{"id":991,"w":"позорище","p":"noun","E":"shame, disgrace; sight, show, spectacle; theater"}
+{"id":992,"w":"бдение","p":"noun","E":"vigil, wakefulness"}
+{"id":993,"w":"правота","p":"noun","E":"right, rightfulness, correctness"}
+{"id":994,"w":"пугало","p":"noun","E":"scarecrow; bugaboo, bugbear; fright"}
+{"id":995,"w":"засека","p":"noun","E":"abatis, barricade of felled trees"}
+{"id":996,"w":"тол","p":"noun","E":"TNT, trinitrotoluene"}
+{"id":997,"w":"галисийский","p":"adj","E":"Galician"}
+{"id":998,"w":"булев","p":"adj","E":"Boolean"}
+{"id":999,"w":"токарный станок","p":"noun","E":"lathe"}
+{"id":1000,"w":"задержка","p":"noun","E":"detention, stoppage; delay, retardation"}
