@@ -250,9 +250,10 @@
 			opacity var(--leave-sheet) ease-out,
 			transform var(--leave-sheet) ease-out;
 	}
-	/* The app's own focus ring, drawn on the dialog at open (DESK DEFAULT, new: see the component comment). */
+	/* The app's own focus ring, drawn on the dialog at open (DESK DEFAULT, new: see the component comment). Sage jewel,
+	   the sheet's own button colour, since lane 137 (Dann, 2026-12-13: cobalt belongs to the GUIDE alone); 5.9:1 on the sheet. */
 	.sheet:focus-visible {
-		outline: 2px solid var(--cobalt-jewel);
+		outline: 2px solid var(--sage-jewel);
 		outline-offset: 2px;
 	}
 	.leaving.scrim {
@@ -396,7 +397,7 @@
 	.go:focus-visible,
 	.pill:focus-visible,
 	.sheet :global(a):focus-visible {
-		outline: 2px solid var(--cobalt-jewel);
+		outline: 2px solid var(--sage-jewel);
 		outline-offset: 2px;
 	}
 

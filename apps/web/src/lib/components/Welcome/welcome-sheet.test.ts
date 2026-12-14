@@ -50,7 +50,7 @@ describe('the sheet is unboxed, a scroll container of its own, and described by 
 		expect(sheet).toContain('aria-describedby="welcome-caution"');
 		expect(sheet).toContain('<h1 id="welcome-title">');
 		expect(sheet).toContain('id="welcome-caution"');
-		expect(sheet).toMatch(/\.sheet:focus-visible \{[^}]*outline: 2px solid var\(--cobalt-jewel\)/);
+		expect(sheet).toMatch(/\.sheet:focus-visible \{[^}]*outline: 2px solid var\(--sage-jewel\)/);
 	});
 	it('keeps the existing `{#snippet flag()}` and sets it after the first Canada sentence', () => {
 		expect(sheet).toContain('{#snippet flag()}');
