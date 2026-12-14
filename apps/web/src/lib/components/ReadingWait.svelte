@@ -109,7 +109,7 @@
 	>
 		<span class="wait-line">{line}</span>
 		<!-- Lane 147: the shared progress line replaces the staff (Dann 2026-12-14). Decorative here; the drawer's copy is the exposed progressbar. -->
-		<WaitBar {language} tone={waitTone(activeTab)} decorative />
+		<WaitBar {language} tone={waitTone(activeTab)} decorative centred />
 		<span class="wait-once">{t('wait.once', language)}</span>
 	</svelte:element>
 {/if}

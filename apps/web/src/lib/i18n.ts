@@ -122,7 +122,8 @@ const strings: Record<string, Record<Language, string>> = {
 
 	// ── Dictionary status ────────────────────────────────────
 	'dict.loading':                { en: 'Loading dictionary\u2026',     fr: 'Chargement du dictionnaire\u2026' },
-	'dict.bytes':                  { en: '{done} of {total}\u00a0MB', fr: '{done}\u00a0Mo sur {total}\u00a0Mo' }, // lane 147, RATIFIED by Dann 2026-12-14 05:53 UTC
+	// Lane 147, RATIFIED by Dann 2026-12-14 05:53 UTC.
+	'dict.bytes':                  { en: '{done} of {total}\u00a0MB', fr: '{done}\u00a0Mo sur {total}\u00a0Mo' },
 	'dict.words':                  { en: 'words',                        fr: 'mots' },
 	'dict.inflections':            { en: 'inflections',                  fr: 'flexions' },
 

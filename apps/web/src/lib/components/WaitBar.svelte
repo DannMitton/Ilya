@@ -15,8 +15,9 @@
 		language,
 		tone = 'sage',
 		decorative = false,
-		withLine = false
-	}: { language: Language; tone?: 'sage' | 'lavender' | 'rose'; decorative?: boolean; withLine?: boolean } = $props();
+		withLine = false,
+		centred = false
+	}: { language: Language; tone?: 'sage' | 'lavender' | 'rose'; decorative?: boolean; withLine?: boolean; centred?: boolean } = $props();
 
 	const s = $derived(readingWait.state);
 	const shape = $derived(waitParts(s, language));
@@ -25,7 +26,7 @@
 	const step = $derived(stepLine(s, language));
 </script>
 
-<div class="wait-bar" data-tone={tone}>
+<div class="wait-bar" class:centred data-tone={tone}>
 	{#if withLine}<span class="wait-title">{line}</span>{/if}
 	<ProgressLine
 		parts={shape.parts}
@@ -57,7 +58,6 @@
 	}
 	.wait-step {
 		display: flex;
-		align-items: center;
 		gap: 0.4rem;
 		min-height: 1.2em;
 		font-size: 0.85rem;
@@ -69,13 +69,19 @@
 		width: 6px;
 		height: 6px;
 		border-radius: 50%;
-		background: var(--sage-desk);
+		margin-top: 0.45em;
+		align-self: flex-start;
+		background: var(--sage-jewel);
 	}
 	[data-tone='lavender'] .dot {
-		background: var(--lavender-desk);
+		background: var(--lavender-jewel);
 	}
 	[data-tone='rose'] .dot {
-		background: var(--rose-desk);
+		background: var(--rose-jewel);
+	}
+	.centred .wait-step {
+		justify-content: center;
+		text-align: left;
 	}
 	.pulse .dot {
 		animation: dot 1.6s ease-in-out infinite;
