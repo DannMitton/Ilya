@@ -16,7 +16,7 @@ import { annotatePalatalization, computePalatalization, softAt } from './palatal
 import { SHCHA_CLUSTERS } from './shcha-clusters';
 import { lexicalExceptionVowelIndex } from './lexical-exception'; import { lexicalGk } from './lexical-gk';
 import { reflexiveParticleAt } from './reflexive';
-import { silentLetters } from './consonant-deletion'; import { adjustLongClusters, LONG_CLUSTERS } from './long-clusters'; import { agaAspirate, CHTO_DERIVATIVES, commonExceptionHard, commonExceptionSilent, commonExceptionSoft, commonExceptionVowel, commonExceptionVowelName } from './common-exceptions';
+import { silentLetters } from './consonant-deletion'; import { adjustLongClusters, LONG_CLUSTERS } from './long-clusters'; import { appendixFHard, appendixFNoGlide, appendixFSilent, appendixFVowel } from './appendix-f'; import { agaAspirate, CHTO_DERIVATIVES, commonExceptionHard, commonExceptionSilent, commonExceptionSoft, commonExceptionVowel, commonExceptionVowelName } from './common-exceptions';
 import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2';
 
 // ─────────────────────────────────────────────────────────────────────
@@ -411,9 +411,9 @@ export const GraysonEngine = {
   },
 
   // Check for vowel override in exception words
-  getVowelOverride(word: string, charIndex: number): string | null {
+  getVowelOverride(word: string, charIndex: number, lookup: Parameters<typeof appendixFVowel>[2] = null): string | null {
     const cleanWord = word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase();
-    return lexicalExceptionVowelIndex(cleanWord) === charIndex ? 'ɑ' : commonExceptionVowel(cleanWord, charIndex); // сейчас, танцевать (common-exceptions.ts)
+    return lexicalExceptionVowelIndex(cleanWord) === charIndex ? 'ɑ' : commonExceptionVowel(cleanWord, charIndex) ?? appendixFVowel(cleanWord, charIndex, lookup); // сейчас, танцевать (common-exceptions.ts); loanwords (appendix-f.ts)
   },
 
   // Check for -ая/-яя suffix exception (Grayson p. 124)
@@ -686,12 +686,12 @@ export const GraysonEngine = {
       syllables,
       palatalize(
         compute: typeof computePalatalization,
-        input: { stressIndex: number; lexicalSoft: Set<number>; lexicalHard: Set<number>; wordHard: Set<number>; velarAdjectivalHard: Set<number> },
+        input: { stressIndex: number; lexicalSoft: Set<number>; lexicalHard: Set<number>; wordHard: Set<number>; loanHard: Set<number>; velarAdjectivalHard: Set<number> },
       ): ReturnType<typeof computePalatalization> {
         if (silent.size === 0) return compute({ word, syllables, ...input });
         const readMap = compute({
           word: readWord, syllables: readSyllables, stressIndex: input.stressIndex,
-          lexicalSoft: onRead(input.lexicalSoft), lexicalHard: onRead(input.lexicalHard), wordHard: onRead(input.wordHard),
+          lexicalSoft: onRead(input.lexicalSoft), lexicalHard: onRead(input.lexicalHard), wordHard: onRead(input.wordHard), loanHard: onRead(input.loanHard),
           velarAdjectivalHard: onRead(input.velarAdjectivalHard),
         });
         const map: ReturnType<typeof computePalatalization> = new Map();
@@ -1052,7 +1052,7 @@ export const GraysonEngine = {
       if (ipa.slice(i, i + 3) === 'ʃtʃ') {
         segments.push('ʃtʃ');
         i += 3;
-      } else if (ipa.startsWith('tʃ', i) || ipa.startsWith('dʒ', i)) { // with the length of тш, дш, чш, дж, тж (p. 237) kept on: tʃː, dʒː
+      } else if (ipa.startsWith('tʃ', i) || ipa.startsWith('dʒː', i)) { // with the length of тш, дш, чш, дж, тж (p. 237) kept on: tʃː, dʒː
         const n = ipa[i + 2] === 'ː' ? 3 : 2; segments.push(ipa.slice(i, i + n));
         i += n;
       } else if ((ipa.startsWith('ts', i) && ipa[i + 2] !== 'ʲ') || ipa.startsWith('tʲsʲ', i)) { // t+sʲ (отсюда, p. 238) is two sounds; tʲsʲ: lexical ц (Grayson pp. 163, 168, 283-284)
@@ -1192,7 +1192,7 @@ export const GraysonEngine = {
 
     // Letters written but not read (Grayson pp. 233, 242-246, consonant-deletion.ts). The syllables and the palatalization map are
     // taken from the letters that ARE read, so поздний divides and softens as позний would (its з soft before the soft н).
-    const silent = commonExceptionSilent(cleanWord, silentLetters(cleanWord)); // plus сейчас's й (common-exceptions.ts; Grayson p. 288)
+    const silent = appendixFSilent(cleanWord, this.lookupStress(cleanWord), commonExceptionSilent(cleanWord, silentLetters(cleanWord)), () => ({ cluster: 'loanword', page: 'p. 344', geminateSimplified: true })); // сейчас's й (p. 288); loanword pairs (appendix-f.ts)
     const read = this.readingOf(cleanWord, silent);
     const syllables = read.syllables;
     const vowelCount = this.countVowels(cleanWord);
@@ -1227,7 +1227,7 @@ export const GraysonEngine = {
     const palMap = read.palatalize(computePalatalization, {
       stressIndex: effectiveStress,
       lexicalSoft: new Set([...lexicalSoft, ...lexicalSoftRIndices(cleanWord, lookup), ...commonExceptionSoft(cleanWord)]),
-      lexicalHard: new Set(reflexiveS >= 0 ? [reflexiveS] : []), wordHard: new Set(commonExceptionHard(cleanWord)), // сейчас's с (p. 288)
+      lexicalHard: new Set(reflexiveS >= 0 ? [reflexiveS] : []), wordHard: new Set(commonExceptionHard(cleanWord)), loanHard: new Set(appendixFHard(cleanWord, lookup)), // сейчас's с (p. 288); loanwords (appendix-f.ts)
       velarAdjectivalHard: velarAdjHard,
     });
 
@@ -1328,7 +1328,7 @@ export const GraysonEngine = {
 
           // Standard j-glide: iotated vowels at word-initial or after vowel/ъ/ь
           let needsGlide = ['е', 'ё', 'ю', 'я'].includes(char) &&
-                           (globalIndex === 0 || this.isVowel(prevCharInWord) || prevCharInWord === 'ь' || prevCharInWord === 'ъ');
+                           (globalIndex === 0 || this.isVowel(prevCharInWord) || prevCharInWord === 'ь' || prevCharInWord === 'ъ') && !appendixFNoGlide(cleanWord, globalIndex, lookup); // поэтесса, ателье (p. 346)
 
           // EXCEPTION: -ии suffix (Grayson p. 89, 120)
           // The suffix -ии is pronounced /i ji/ for singing clarity.
@@ -1382,10 +1382,10 @@ export const GraysonEngine = {
           };
 
           // Check for exception word vowel override
-          const vowelOverride = this.getVowelOverride(cleanWord, globalIndex);
+          const vowelOverride = this.getVowelOverride(cleanWord, globalIndex, lookup);
           if (vowelOverride !== null) {
             vowelIpa = vowelOverride;
-            vowelFeatures.exception = lexicalExceptionVowelIndex(cleanWord) === globalIndex ? 'lexical-exception' : commonExceptionVowelName(cleanWord);
+            vowelFeatures.exception = lexicalExceptionVowelIndex(cleanWord) === globalIndex ? 'lexical-exception' : commonExceptionVowel(cleanWord, globalIndex) !== null ? commonExceptionVowelName(cleanWord) : 'loanword';
             vowelFeatures.word = cleanWord;
           }
 

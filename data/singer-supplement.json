@@ -2590,5 +2590,412 @@
       "fr": "ah, aha"
     },
     "source": "supplement"
+  },
+  "абсентеист": {
+    "stress": 3,
+    "gloss": {
+      "en": "absinthe drinker",
+      "fr": "buveur d’absinthe"
+    },
+    "lemma": "абсентеист",
+    "source": "supplement"
+  },
+  "анданте": {
+    "stress": 1,
+    "gloss": {
+      "en": "andante",
+      "fr": "andante"
+    },
+    "lemma": "анданте",
+    "source": "supplement"
+  },
+  "антре": {
+    "stress": 1,
+    "gloss": {
+      "en": "entrée",
+      "fr": "entrée"
+    },
+    "lemma": "антре",
+    "source": "supplement"
+  },
+  "ариетта": {
+    "stress": 2,
+    "gloss": {
+      "en": "arietta",
+      "fr": "ariette"
+    },
+    "lemma": "ариетта",
+    "source": "supplement"
+  },
+  "багатель": {
+    "stress": 2,
+    "gloss": {
+      "en": "bagatelle",
+      "fr": "bagatelle"
+    },
+    "lemma": "багатель",
+    "source": "supplement"
+  },
+  "бельведер": {
+    "stress": 2,
+    "gloss": {
+      "en": "belvedere; gazebo",
+      "fr": "belvédère"
+    },
+    "lemma": "бельведер",
+    "source": "supplement"
+  },
+  "бельканто": {
+    "stress": 1,
+    "gloss": {
+      "en": "bel canto",
+      "fr": "bel canto"
+    },
+    "lemma": "бельканто",
+    "source": "supplement"
+  },
+  "вендетта": {
+    "stress": 1,
+    "gloss": {
+      "en": "vendetta",
+      "fr": "vendetta"
+    },
+    "lemma": "вендетта",
+    "source": "supplement"
+  },
+  "вольтер": {
+    "stress": 1,
+    "gloss": {
+      "en": "Voltaire",
+      "fr": "Voltaire"
+    },
+    "lemma": "вольтер",
+    "source": "supplement",
+    "pos": "name"
+  },
+  "геликоптер": {
+    "stress": 3,
+    "gloss": {
+      "en": "helicopter",
+      "fr": "hélicoptère"
+    },
+    "lemma": "геликоптер",
+    "source": "supplement"
+  },
+  "гульден": {
+    "stress": 0,
+    "gloss": {
+      "en": "guilder",
+      "fr": "florin"
+    },
+    "lemma": "гульден",
+    "source": "supplement"
+  },
+  "додекафония": {
+    "stress": 3,
+    "gloss": {
+      "en": "dodecaphony",
+      "fr": "dodécaphonisme"
+    },
+    "lemma": "додекафония",
+    "source": "supplement"
+  },
+  "дрифтер": {
+    "stress": 0,
+    "gloss": {
+      "en": "drifter (fishing boat)",
+      "fr": "drifter (bateau de pêche)"
+    },
+    "lemma": "дрифтер",
+    "source": "supplement"
+  },
+  "дульцинея": {
+    "stress": 2,
+    "gloss": {
+      "en": "Dulcinea",
+      "fr": "Dulcinée"
+    },
+    "lemma": "дульцинея",
+    "source": "supplement",
+    "pos": "name"
+  },
+  "инженю": {
+    "stress": 2,
+    "gloss": {
+      "en": "ingénue",
+      "fr": "ingénue"
+    },
+    "lemma": "инженю",
+    "source": "supplement"
+  },
+  "интерлюдия": {
+    "stress": 2,
+    "gloss": {
+      "en": "interlude",
+      "fr": "interlude"
+    },
+    "lemma": "интерлюдия",
+    "source": "supplement"
+  },
+  "интермеццо": {
+    "stress": 2,
+    "gloss": {
+      "en": "intermezzo",
+      "fr": "intermezzo"
+    },
+    "lemma": "интермеццо",
+    "source": "supplement"
+  },
+  "мейстерзингер": {
+    "stress": 2,
+    "gloss": {
+      "en": "Meistersinger",
+      "fr": "maître chanteur"
+    },
+    "lemma": "мейстерзингер",
+    "source": "supplement"
+  },
+  "мизерере": {
+    "stress": 2,
+    "gloss": {
+      "en": "Miserere",
+      "fr": "miserere"
+    },
+    "lemma": "мизерере",
+    "source": "supplement"
+  },
+  "миннезингер": {
+    "stress": 2,
+    "gloss": {
+      "en": "Minnesinger",
+      "fr": "minnesinger"
+    },
+    "lemma": "миннезингер",
+    "source": "supplement"
+  },
+  "одеон": {
+    "stress": 2,
+    "gloss": {
+      "en": "odeon",
+      "fr": "odéon"
+    },
+    "lemma": "одеон",
+    "source": "supplement"
+  },
+  "падре": {
+    "stress": 0,
+    "gloss": {
+      "en": "padre; priest",
+      "fr": "padre"
+    },
+    "lemma": "падре",
+    "source": "supplement"
+  },
+  "ритурнель": {
+    "stress": 2,
+    "gloss": {
+      "en": "ritornello",
+      "fr": "ritournelle"
+    },
+    "lemma": "ритурнель",
+    "source": "supplement"
+  },
+  "состенуто": {
+    "stress": 2,
+    "gloss": {
+      "en": "sostenuto",
+      "fr": "sostenuto"
+    },
+    "lemma": "состенуто",
+    "source": "supplement"
+  },
+  "тарантелла": {
+    "stress": 2,
+    "gloss": {
+      "en": "tarantella",
+      "fr": "tarentelle"
+    },
+    "lemma": "тарантелла",
+    "source": "supplement"
+  },
+  "терракота": {
+    "stress": 2,
+    "gloss": {
+      "en": "terracotta",
+      "fr": "terre cuite"
+    },
+    "lemma": "терракота",
+    "source": "supplement"
+  },
+  "терция": {
+    "stress": 0,
+    "gloss": {
+      "en": "third (interval)",
+      "fr": "tierce"
+    },
+    "lemma": "терция",
+    "source": "supplement"
+  },
+  "теситура": {
+    "stress": 2,
+    "gloss": {
+      "en": "tessitura",
+      "fr": "tessiture"
+    },
+    "lemma": "теситура",
+    "source": "supplement"
+  },
+  "тет-а-тет": {
+    "stress": 2,
+    "gloss": {
+      "en": "tête-à-tête",
+      "fr": "tête-à-tête"
+    },
+    "lemma": "тет-а-тет",
+    "source": "supplement"
+  },
+  "тетатет": {
+    "stress": 2,
+    "gloss": {
+      "en": "tête-à-tête",
+      "fr": "tête-à-tête"
+    },
+    "lemma": "тет-а-тет",
+    "source": "supplement"
+  },
+  "тремоло": {
+    "stress": 0,
+    "gloss": {
+      "en": "tremolo",
+      "fr": "trémolo"
+    },
+    "lemma": "тремоло",
+    "source": "supplement"
+  },
+  "филодендрон": {
+    "stress": 2,
+    "gloss": {
+      "en": "philodendron",
+      "fr": "philodendron"
+    },
+    "lemma": "филодендрон",
+    "source": "supplement"
+  },
+  "фламенко": {
+    "stress": 1,
+    "gloss": {
+      "en": "flamenco",
+      "fr": "flamenco"
+    },
+    "lemma": "фламенко",
+    "source": "supplement"
+  },
+  "хабанера": {
+    "stress": 2,
+    "gloss": {
+      "en": "habanera",
+      "fr": "habanera"
+    },
+    "lemma": "хабанера",
+    "source": "supplement"
+  },
+  "эдем": {
+    "stress": 1,
+    "gloss": {
+      "en": "Eden",
+      "fr": "Éden"
+    },
+    "lemma": "эдем",
+    "source": "supplement"
+  },
+  "арпеджо": {
+    "stress": 1,
+    "gloss": {
+      "en": "arpeggio",
+      "fr": "arpège"
+    },
+    "lemma": "арпеджо",
+    "source": "supplement"
+  },
+  "бонвиван": {
+    "stress": 2,
+    "gloss": {
+      "en": "bon vivant",
+      "fr": "bon vivant"
+    },
+    "lemma": "бонвиван",
+    "source": "supplement"
+  },
+  "бонтон": {
+    "stress": 1,
+    "gloss": {
+      "en": "bon ton; high society",
+      "fr": "bon ton"
+    },
+    "lemma": "бонтон",
+    "source": "supplement"
+  },
+  "каприччио": {
+    "stress": 1,
+    "gloss": {
+      "en": "capriccio",
+      "fr": "capriccio"
+    },
+    "lemma": "каприччио",
+    "source": "supplement"
+  },
+  "каприччо": {
+    "stress": 1,
+    "gloss": {
+      "en": "capriccio",
+      "fr": "capriccio"
+    },
+    "lemma": "каприччо",
+    "source": "supplement"
+  },
+  "мажордом": {
+    "stress": 2,
+    "gloss": {
+      "en": "majordomo",
+      "fr": "majordome"
+    },
+    "lemma": "мажордом",
+    "source": "supplement"
+  },
+  "патио": {
+    "stress": 0,
+    "gloss": {
+      "en": "patio",
+      "fr": "patio"
+    },
+    "lemma": "патио",
+    "source": "supplement"
+  },
+  "сольфеджо": {
+    "stress": 1,
+    "gloss": {
+      "en": "solfeggio",
+      "fr": "solfège"
+    },
+    "lemma": "сольфеджо",
+    "source": "supplement"
+  },
+  "фолио": {
+    "stress": 0,
+    "gloss": {
+      "en": "folio",
+      "fr": "in-folio"
+    },
+    "lemma": "фолио",
+    "source": "supplement"
+  },
+  "фортиссимо": {
+    "stress": 1,
+    "gloss": {
+      "en": "fortissimo",
+      "fr": "fortissimo"
+    },
+    "lemma": "фортиссимо",
+    "source": "supplement"
   }
 }

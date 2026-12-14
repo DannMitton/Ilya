@@ -16,12 +16,15 @@
  *   отцветать /ɑ tʲːsʲvʲɪ ˈtɑtʲ/. Every тц or дц before the root цвет reads /tʲːsʲ/ here (отцвёл): DESK INFERENCE from his one
  *   example. Before this module the engine printed two segments, [t] then [ts] (ɑt ˈtsɑ), and [ttʲsʲ] in отцветать.
  *   ТС, ДС (отсюда, подсказка) stay two sounds, /t-s/ (p. 238); the reflexive -тся, -ться are engine.ts's reflexiveSuffixes.
+ *   p. 238's table prints отсюда /ɑtʲ ˈsʲu/ and подсевать with [tʲ]; pp. 249-250 say palatalization does not cross a prefix
+ *   boundary, so the engine keeps a hard [t] there. RULED (Dann, 2026-12-14): keep Grayson's stated prefix rule.
  *
  * NOT HERE: ТЧ, ДЧ /tʲːʃʲ/ (вотчина, подчас). The engine already prints [tʲtʃʲ], a soft stop before the soft affricate, which is the
  * same double-stopped sound: Grayson treats a doubled symbol and a length mark as interchangeable (p. 226).
  *
- * A word that BEGINS with ⟨дж⟩ (джаз, джунгли) is a loanword with one affricate, not a junction of two consonants, so the cluster is
- * not read there: every example Grayson gives is a junction inside the word or across a preposition. DESK INFERENCE from his examples.
+ * ⟨дж⟩ and ⟨тж⟩ read long only where a prefix ending in ⟨д⟩ or ⟨т⟩ meets a root in ⟨ж⟩ (под-, над-, пред-, перед-, от-): every
+ * example Grayson gives is such a junction, inside the word or across a preposition. Elsewhere ⟨дж⟩ is a loanword's one affricate
+ * (джаз; арпеджио /ɑr ˈpʲɛ dʒi o/, p. 351). DESK INFERENCE from his examples.
  *
  * WHEN IT FAILS: one of the words above prints [tʃ] or [dʒ] without the length, or a soft [tʃʲ] in лучший; a word that begins with
  * дж prints [dʒː]; отца prints [t ts]. `tests/long-clusters.test.ts` pins Grayson's examples.
@@ -41,13 +44,20 @@ export const LONG_CLUSTERS: Readonly<Record<string, string>> = {
 };
 
 /**
- * The word's special clusters, adjusted: a ⟨дж⟩ that begins the word is dropped (a loanword's single affricate); a long cluster whose
+ * A prefix ending in ⟨д⟩ or ⟨т⟩ (под-, над-, пред-, перед-, от-): Grayson's [dʒː] examples are all such junctions (поджёг, отжил, p. 237).
+ * Elsewhere ⟨дж⟩ is a loanword's one affricate: джаз, арпеджио /ɑr ˈpʲɛ dʒi o/, сольфеджио (p. 352). DESK INFERENCE from his examples.
+ */
+const PREFIX_BEFORE_ZH = /^(под|над|пред|перед|от)$/;
+
+/**
+ * The word's special clusters, adjusted: a ⟨дж⟩ or ⟨тж⟩ is long only at a prefix junction; a long cluster whose
  * first letter is silent is dropped (сердце, рдц: the д is not read, p. 242, so ц is read alone); ⟨тц⟩, ⟨дц⟩ before the root цвет read
  * soft, /tʲːsʲ/ (отцветать, p. 238).
  */
 export function adjustLongClusters<T extends Pick<SpecialClusterInfo, 'startIndex' | 'endIndex' | 'cluster' | 'ipa'>>(clusters: T[], word: string): T[] {
   const silent = silentLetters(word);
   return clusters
-    .filter((c) => !(c.startIndex === 0 && c.cluster === 'дж') && !(c.cluster in LONG_CLUSTERS && silent.has(c.startIndex)))
+    .filter((c) => !((c.cluster === 'дж' || c.cluster === 'тж') && !PREFIX_BEFORE_ZH.test(word.slice(0, c.startIndex + 1))))
+    .filter((c) => !(c.cluster in LONG_CLUSTERS && silent.has(c.startIndex)))
     .map((c) => ((c.cluster === 'тц' || c.cluster === 'дц') && /^цвет/.test(word.slice(c.endIndex)) ? { ...c, ipa: 'tʲːsʲ' } : c));
 }

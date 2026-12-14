@@ -1305,6 +1305,39 @@
       },
       "standalone": true
     },
+    "loanword-hard": {
+      "en": {
+        "template": "In this loanword, sing ⟨{char}⟩ hard, [{ipa}], before ⟨е⟩.",
+        "citation": "p. 344"
+      },
+      "fr": {
+        "template": "Dans ce mot d’emprunt, chantez ⟨{char}⟩ dur, [{ipa}], devant ⟨е⟩.",
+        "citation": "p. 344"
+      },
+      "standalone": true
+    },
+    "loanword": {
+      "en": {
+        "template": "In this loanword, sing ⟨{char}⟩ as [{ipa}], a full vowel.",
+        "citation": "p. 344"
+      },
+      "fr": {
+        "template": "Dans ce mot d’emprunt, chantez ⟨{char}⟩ comme un [{ipa}], une voyelle pleine.",
+        "citation": "p. 344"
+      },
+      "standalone": true
+    },
+    "geminate-single:loanword": {
+      "en": {
+        "template": "In this loanword, sing the doubled consonant as one.",
+        "citation": "p. 344"
+      },
+      "fr": {
+        "template": "Dans ce mot d’emprunt, chantez la consonne double comme une seule.",
+        "citation": "p. 344"
+      },
+      "standalone": true
+    },
     "bog-exception:г": {
       "en": {
         "template": "In the word бог, ⟨{char}⟩ is exceptionally pronounced as [{ipa}].",

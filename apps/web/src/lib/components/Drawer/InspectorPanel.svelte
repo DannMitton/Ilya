@@ -1030,7 +1030,7 @@
 				{/if}
 			</div>
 
-			<ReadingBoxes boxes={readingBoxes} />
+			<ReadingBoxes boxes={readingBoxes} {word} {language} />
 		</div>
 	</div>
 

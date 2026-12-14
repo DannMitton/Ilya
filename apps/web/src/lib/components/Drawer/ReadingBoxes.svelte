@@ -11,13 +11,24 @@
 </script>
 
 <script lang="ts">
+	import { t, type Language } from '$lib/i18n';
+	import type { WordStackData } from '$lib/types';
+
 	/**
 	 * The slot beside the word stack, tethered to its right edge: one checkbox for each way the singer may set the word's
 	 * reading aside, in the order given (spot reconstitution first, then the Stage reading of an -кий rhyme). Moved out of
 	 * `InspectorPanel.svelte`, which is at its ceiling, when the second box arrived (rhyme lane 49). The slot keeps its
 	 * height when empty, so the stack does not jump as the singer taps from word to word.
 	 */
-	let { boxes }: { boxes: ReadingBox[] } = $props();
+	let { boxes, word, language = 'en' }: { boxes: ReadingBox[]; word?: WordStackData; language?: Language } = $props();
+
+	/**
+	 * A loanword read by Grayson's Appendix F (pp. 344-353; `packages/phonology/src/appendix-f.ts`): a consonant kept hard before
+	 * ⟨е⟩, a full vowel, or a doubled pair read as one. The line under the boxes says the reading is the sung one (lane 157 part 5).
+	 */
+	const loanword = $derived(
+		word?.result?.transcriptionLog.some(({ features: f }) => f.palReason === 'loanword-hard' || f.exception === 'loanword' || f.clusterSource === 'loanword') ?? false,
+	);
 </script>
 
 <div class="reading-boxes">
@@ -28,6 +39,7 @@
 		</label>
 		{#if box.note}<p class="reading-box-note {box.id}-note">{box.note}</p>{/if}
 	{/each}
+	{#if loanword}<p class="reading-box-note loanword-note">{t('inspector.loanword', language)}</p>{/if}
 </div>
 
 <style>

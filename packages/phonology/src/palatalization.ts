@@ -71,6 +71,7 @@ export type PalReason =
   | 'lexical-soft'
   | 'reflexive-hard'
   | 'lexical-hard'
+  | 'loanword-hard'
   | 'adjectival-stage-hard'
   | 'cluster';
 
@@ -84,7 +85,7 @@ export const SOFT_REASONS: ReadonlySet<PalReason> = new Set<PalReason>([
 /** Reasons that mean the consonant is hard. */
 export const HARD_REASONS: ReadonlySet<PalReason> = new Set<PalReason>([
   'blocked-class', 'blocked-n', 'blocked-r', 'blocked-l', 'boundary-hard-sign', 'boundary-prefix',
-  'no-soft-follower', 'always-hard', 'reflexive-hard', 'lexical-hard', 'adjectival-stage-hard',
+  'no-soft-follower', 'always-hard', 'reflexive-hard', 'lexical-hard', 'loanword-hard', 'adjectival-stage-hard',
 ]);
 
 /** The softness a reason implies; null for a reason that implies none (`cluster`). */
@@ -118,6 +119,8 @@ export interface PalInput {
   lexicalHard?: ReadonlySet<number>;
   /** Consonants a word keeps hard against the rules (`common-exceptions.ts`: сейчас's с, Grayson p. 288). */
   wordHard?: ReadonlySet<number>;
+  /** Consonants a loanword keeps hard before ⟨е⟩ (`appendix-f.ts`, Grayson pp. 346-351). */
+  loanHard?: ReadonlySet<number>;
   /** Velars the stage profile keeps hard in -кий/-гий/-хий. */
   velarAdjectivalHard?: ReadonlySet<number>;
 }
@@ -147,6 +150,7 @@ export function computePalatalization(input: PalInput): PalMap {
   const lexicalSoft = input.lexicalSoft ?? new Set<number>();
   const lexicalHard = input.lexicalHard ?? new Set<number>();
   const wordHard = input.wordHard ?? new Set<number>();
+  const loanHard = input.loanHard ?? new Set<number>();
   const velarHard = input.velarAdjectivalHard ?? new Set<number>();
   const syllables = input.syllables ?? [input.word];
   const stress = input.stressIndex ?? -1;
@@ -180,6 +184,7 @@ export function computePalatalization(input: PalInput): PalMap {
     const nx = chars[i + 1];
     if (lexicalHard.has(i)) put(i, false, 'reflexive-hard');
     else if (wordHard.has(i)) put(i, false, 'lexical-hard');
+    else if (loanHard.has(i)) put(i, false, 'loanword-hard');
     else if (velarHard.has(i)) put(i, false, 'adjectival-stage-hard');
     else if (lexicalSoft.has(i)) put(i, true, 'lexical-soft');
     else if (ALWAYS_SOFT.has(c)) put(i, true, 'always-soft');
