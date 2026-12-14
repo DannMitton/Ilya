@@ -7,9 +7,9 @@
  * pairings, no blanks, no transcribed lines: those belong to verse 1 (strophic
  * lane B). The analysis is not shared: MELODY runs one per later verse
  * (`melody-pages.ts`, `laterVerse`), INSIGHTS runs one over the whole sung
- * score (`insights/sung-reading.ts`).
+ * score (`analysis/sung-reading.ts`).
  *
- * Agrees with: `melody/melody-pages.ts` and `insights/sung-reading.ts`, its
+ * Agrees with: `melody/melody-pages.ts` and `analysis/sung-reading.ts`, its
  * two callers.
  */
 import { verseView, type ParsedScore } from '@ilya/score-parser';

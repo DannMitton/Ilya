@@ -748,8 +748,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * line that went is `if (isPhone) return`, and putting it back restores the
 	 * desk's old behaviour exactly.
 	 */
-	function handleNotePick(eventId: string): void {
-		setCursor({ kind: 'entry', id: eventId });
+	function handleNotePick(eventId: string, open = false): void {
+		setCursor({ kind: 'entry', id: eventId }); if (open && loupeAvailable) loupeOpen = true; // Enter on a note opens the Loupe (must-fix 6, `melody/note-keys.ts`)
 	}
 
 	/**
@@ -3799,7 +3799,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	type="file"
 	accept={isPhone ? undefined : '.ilya'}
 	bind:this={importInputEl}
-	class="binder-input"
+	class="binder-input" tabindex="-1" aria-hidden="true"
 	onchange={(e) => {
 		const input = e.currentTarget;
 		const file = input.files?.[0];

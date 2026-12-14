@@ -217,7 +217,7 @@
 	}
 
 	.word-stack:focus-visible {
-		outline: 2px solid var(--sage);
+		outline: 2px solid var(--sage-jewel);
 		outline-offset: 2px;
 	}
 
@@ -259,7 +259,7 @@
 
 	/* Override focus ring for inferred words: sage ring outside the dashed box */
 	.is-inferred:focus-visible {
-		outline: 2px solid var(--sage);
+		outline: 2px solid var(--sage-jewel);
 		outline-offset: 5px;
 	}
 	.is-inferred:focus-visible::before {

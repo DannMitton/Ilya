@@ -127,7 +127,7 @@
 
 	.gloss-offer:focus-visible,
 	.gloss-quiet:focus-visible {
-		outline: 2px solid var(--sage);
+		outline: 2px solid var(--sage-jewel);
 		outline-offset: 2px;
 	}
 

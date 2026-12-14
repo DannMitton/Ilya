@@ -321,9 +321,11 @@ export function rulerOpening(
 	profile: VoiceProfileSnapshot,
 	resolver: VowelResolver | null,
 	requested: KeyChoice | null = null,
+	/** The score the search runs over; MELODY passes the song as sung, every verse (must-fix 5). Absent, the performance order. */
+	searchScore: ParsedScore = scoreInPerformanceOrder(printedReading).score,
 ): RulerOpening {
 	const found = resolver
-		? suggestTranspositions(scoreInPerformanceOrder(printedReading).score, profile, resolver).suggestions
+		? suggestTranspositions(searchScore, profile, resolver).suggestions
 		: [];
 	const counts = twinCounts(printedReading, printed);
 	const dimmed = dimmedStops(printed, counts);

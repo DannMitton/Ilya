@@ -38,7 +38,7 @@ import { pitchName } from '$lib/voice/note-picker';
 import { noteFacts, registerFor } from './comments';
 import { commentsWithEvents } from './acoustic-event-page';
 import { renderComments, songSeed, speaks, type RenderedComment } from './comment-text';
-import { sungReading, sungWatchList, verseBars } from './sung-reading';
+import { sungReading, sungWatchList, verseBars } from '$lib/analysis/sung-reading';
 import { buildInsights, formatSeconds, formatSecondsFine, formatTempo, printsNoFindingsLine, secondsPerQuaver, verdictLine, type PhonationSection } from './insights';
 import { cycleDoseSplit } from './singing-measures';
 import { firstOutsideRange, longestAboveSecondo, vowelTurns } from './singer-page';

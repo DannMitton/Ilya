@@ -239,6 +239,9 @@ const ALTER_GLYPH: Record<number, string> = {
 	2: 'x'
 };
 
+/** The French spoken name of each letter, fixed-do solfège. */
+const SOLFEGE: Record<Pitch['step'], string> = { C: 'do', D: 'ré', E: 'mi', F: 'fa', G: 'sol', A: 'la', B: 'si' };
+
 /** The `notePicker.acc.*` key of the spoken accidental word, by alteration (none for natural). */
 const ALTER_KEY: Record<number, string> = {
 	[-2]: 'notePicker.acc.doubleFlat',
@@ -270,8 +273,10 @@ export function pitchName(p: Pitch, _language: 'en' | 'fr'): string {
  * or nothing, so screen readers get words ("F sharp 4").
  */
 export function spokenPitchLabel(p: Pitch, language: Language = 'en'): string {
-	// Walk 5 (2026-12-09): the word is the page's language, « F dièse 5 » on a French page (the ratified `notePicker.acc.*`).
+	// Walk 5 (2026-12-09): the word is the page's language (the ratified `notePicker.acc.*`). Read aloud, a French
+	// page names the note in solfège, « sol dièse 4 » (Dann, 2026-12-14 05:09 UTC); the printed name stays G♯4 (`pitchName`).
 	const key = ALTER_KEY[p.alter];
 	const word = key ? t(key, language) : '';
-	return `${p.step}${word ? ` ${word}` : ''} ${p.octave}`;
+	const name = language === 'fr' ? SOLFEGE[p.step] : p.step;
+	return `${name}${word ? ` ${word}` : ''} ${p.octave}`;
 }

@@ -25,6 +25,7 @@
  * routing), `InsightsPane.svelte` (its one caller).
  */
 import {
+	analyzeScore,
 	renderScoreOf,
 	scoreInPerformanceOrder,
 	type AnalyzedScore,
@@ -35,8 +36,9 @@ import {
 } from '@ilya/score-parser';
 import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
 import { withPairedVowel, type DrawnUnderlay, type PairingMap } from '$lib/score/pairings';
-import { verseResolvers } from '$lib/analysis/verse-resolvers';
-import { buildWatchList, type WatchList } from '$lib/analysis/watchlist';
+import { verseResolvers } from './verse-resolvers';
+import { resolveAdvice } from './advice-resolver';
+import { buildWatchList, type WatchList } from './watchlist';
 import { t, type Language } from '$lib/i18n';
 import type { LineData } from '$lib/types';
 
@@ -119,4 +121,45 @@ export function verseBars(render: RenderScore | null | undefined, language: Lang
 			return k > 1 ? template.replace('%m', bar).replace('%v', String(k)) : bar;
 		},
 	};
+}
+
+/**
+ * MELODY's watch list over the song as sung (freeze scope review, must-fix 5, 2026-12-14). MELODY's list
+ * and box read verse 1 while INSIGHTS read every verse, and a singer reads that difference as a
+ * contradiction. The list is now INSIGHTS' own (`sungWatchList`), and each entry in a later pass names
+ * its bar by its verse, as INSIGHTS names it (`verseBars`, `markup.verseTag`).
+ *
+ * `verse1` is the analysis MELODY's pages draw from. A one-verse song's sung reading is the notated score
+ * (`sungReading`, the `'notated'` path), so its analysis is `verse1` itself: no second pass, and the page
+ * is byte for byte what it was.
+ */
+export interface MelodyWatch {
+	sung: SungReading;
+	analyzed: AnalyzedScore;
+	watchList: WatchList;
+}
+
+export function melodyWatch(
+	readingScore: ParsedScore,
+	verse1: AnalyzedScore,
+	o: SungReadingOptions,
+	profile: VoiceProfileSnapshot,
+	language: Language,
+): MelodyWatch {
+	const sung = sungReading(readingScore, o);
+	const analyzed = sung.render.path === 'notated' ? verse1 : resolveAdvice(analyzeScore(sung.analysisScore, profile, sung.vowelResolver));
+	const list = sungWatchList(sung, analyzed, profile);
+	if (sung.render.path === 'notated') return { sung, analyzed, watchList: list };
+	const { tag } = verseBars(sung.render, language);
+	const measureOf = new Map(sung.score.vocalLine.map((ev) => [ev.id, ev.measureIndex]));
+	const entries = list.entries.map((e) => {
+		const k = measureOf.get(e.eventId);
+		return k === undefined ? e : { ...e, bar: tag(e.bar, k) };
+	});
+	return { sung, analyzed, watchList: { ...list, entries } };
+}
+
+/** The key ruler's search score: the printed key's song as sung, every verse (must-fix 5). A one-verse song's is its performance order, as before. */
+export function sungSearchScore(printedReading: ParsedScore): ParsedScore {
+	return scoreInPerformanceOrder(renderScoreOf(printedReading).score).score;
 }

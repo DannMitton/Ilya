@@ -27,7 +27,8 @@ describe('the footer credit', () => {
 			expect(t('footer.attribution', lang).split('{version}').length - 1, lang).toBe(1);
 		}
 		const src = read('./Paper/PageFooter.svelte');
-		expect(src).toContain("tv('footer.attribution', language, { version: ILYA_VERSION })");
+		expect(src).toContain("tv('footer.attribution', language, { version: versionLabel })");
+		expect(src).toContain('<span class="version-label">${ILYA_VERSION}</span>');
 		expect(src).toContain("from '$lib/version'");
 	});
 
@@ -36,6 +37,12 @@ describe('the footer credit', () => {
 		const lead = (lang: 'en' | 'fr') => tv('footer.attribution', lang, { version: ILYA_VERSION }).split(' Stress data')[0].split(' Données')[0];
 		expect(lead('en')).toBe(`Free and open source, <em>Ilya</em>${NB}2026b operationalizes Craig Grayson\u2019s <em>Russian Lyric Diction</em> (University of Washington, 2012).`);
 		expect(lead('fr')).toBe(`Gratuit et à code ouvert, <em>Ilya</em>${NB}2026b met en \u0153uvre <em>Russian Lyric Diction</em> de Craig Grayson (University of Washington, 2012).`);
+	});
+
+	it('keeps the version out of the small capitals, so the release letter prints in lower case (row 209)', () => {
+		const src = read('./Paper/PageFooter.svelte');
+		expect(src).toContain('font-variant-caps: all-small-caps');
+		expect(src).toMatch(/:global\(\.version-label\)\s*\{\s*font-variant-caps: normal;/);
 	});
 
 	it('is passed to no footer as an override: every PageFooter prints the string as it is', () => {

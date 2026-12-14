@@ -30,7 +30,7 @@ import { buildWatchList, type WatchList } from '$lib/analysis/watchlist';
 import { barsNearPassaggio, groupFindings, phonationSection } from './insights';
 import { firstOutsideRange } from './singer-page';
 import { measureKey } from './key-suggest';
-import { sungReading, sungWatchList, verseBars } from './sung-reading';
+import { sungReading, sungWatchList, verseBars } from '$lib/analysis/sung-reading';
 
 const FIX = fileURLToPath(new URL('../../../../../packages/score-parser/src/fixtures/', import.meta.url));
 async function load(name: string): Promise<ParsedScore> {
