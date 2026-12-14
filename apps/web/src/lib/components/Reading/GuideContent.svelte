@@ -461,7 +461,7 @@
 						</div>
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE: after lane 120] -->
-							<h4 id="guide-do-try-another-key" class="run-in">Essayer une autre tonalité.</h4>
+							<h4 id="guide-do-try-another-key" class="run-in">Transposer un chant dans une autre tonalité.</h4>
 							<p>Dans PIÈCE, dans LES COMMANDES, choisissez Essayer une autre tonalité : la règle des tonalités s’ouvre par-dessus CHANT, ou au bas de l’écran sur un téléphone. Touchez un repère de la règle : les portées se redessinent aussitôt, et l’affichage indique l’intervalle et la tonalité. Pour revenir à la tonalité imprimée, touchez ORIG., choisissez Annuler, ou choisissez Tonalité imprimée dans PIÈCE. Lorsque certaines notes sortent de l’ambitus que vous avez indiqué dans VOIX, un trait plein souligne la tonalité qui ramène le plus de notes dans cet ambitus et qui, en cas d’égalité, compte le moins d’endroits où le timbre d’une voyelle change; un trait en pointillé souligne la tonalité qui arrive au deuxième rang.</p>
 						</div>
 						<div class="guide-entry">
@@ -1228,7 +1228,7 @@
 						</div>
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE: after lane 120] -->
-							<h4 id="guide-do-try-another-key" class="run-in">Try another key.</h4>
+							<h4 id="guide-do-try-another-key" class="run-in">Transpose a song into another key.</h4>
 							<p>In PIECE, in CONTROLS, choose Try another key, and the key ruler opens over MELODY, or at the foot of the screen on a phone. Tap a stop on the ruler: the staves redraw at once, and the readout names the interval and the key. To return to the printed key, tap ORIG., choose Undo, or choose As printed in PIECE. When some notes lie outside the range you entered in VOICE, a solid underline marks the key that brings the most notes within that range and, among equals, has the fewest places where a vowel’s timbre turns, and a dotted underline marks the key that ranks second.</p>
 						</div>
 						<div class="guide-entry">

@@ -90,7 +90,7 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 		{ id: 'guide-do-suits', en: 'Decide whether a song suits a voice', fr: 'Juger si un chant convient à une voix', children: [
 			{ id: 'guide-do-read-insights', en: 'Read INSIGHTS', fr: 'Lire APERÇUS' },
 			{ id: 'guide-do-consideration', en: 'Read the For your consideration list', fr: 'Lire la liste À considérer' },
-			{ id: 'guide-do-try-another-key', en: 'Try another key', fr: 'Essayer une autre tonalité' },
+			{ id: 'guide-do-try-another-key', en: 'Transpose a song into another key', fr: 'Transposer un chant dans une autre tonalité' },
 			{ id: 'guide-do-spell-key', en: 'Spell a key the other way', fr: 'Noter une tonalité autrement' },
 			{ id: 'guide-do-octave', en: 'Read a voice line at your octave', fr: 'Lire une ligne vocale à votre octave' },
 			{ id: 'guide-do-set-your-tempo', en: 'Set your tempo', fr: 'Régler votre tempo' },
