@@ -3,7 +3,7 @@
  * `insights/row-130/brief-code-insights-explain-once_r2_2026-12-14.md` in the project files.
  */
 import { describe, expect, it } from 'vitest';
-import { demandKey, explainOnce } from './explain-once';
+import { demandKey, explainOnce, pointBackRuns } from './explain-once';
 import { runsText, type RenderedComment } from './comment-text';
 import { COMMENT_DEFAULTS, selectComments, type NoteComment } from './comments';
 import { t } from '$lib/i18n';
@@ -103,6 +103,24 @@ describe('explain once, then point back', () => {
 		const r = explainOnce([a, other], [], { ...opts, language: 'fr' });
 		expect(runsText(r.shown[0].alsoAt!)).toBe('La même approche vous sert encore à la mesure 73.');
 		expect(runsText(r.shown[1].pointBack!)).toBe('L’observation de la mesure 11 explique ce qui se passe ici et propose des approches, sources à l’appui.');
+	});
+
+	it('lane 151: "bar 11" is its own run, a link to the full entry; joined, the runs are the ruled sentence', () => {
+		const r = explainOnce([a, other], [], opts);
+		expect(r.shown[1].pointBack!.filter((x) => x.jump)).toEqual([{ text: 'bar 11', jump: 'e10' }]);
+		const fr = explainOnce([a, other], [], { ...opts, language: 'fr' });
+		expect(fr.shown[1].pointBack!.filter((x) => x.jump)).toEqual([{ text: 'mesure 11', jump: 'e10' }]);
+		expect(fr.shown[0].alsoAt!.some((x) => x.jump)).toBe(false);
+	});
+
+	it('lane 151: every pointer template, in both languages, names the bar as one word before {bar}', () => {
+		for (const k of ['insights.r2.pointBack', 'insights.r2.pointBack.pitched'])
+			for (const l of ['en', 'fr'] as const) {
+				const template = t(k, l);
+				const runs = pointBackRuns(template, { bar: '11 · couplet 2', pitch: 'D5' }, 'x');
+				expect(runs.filter((x) => x.jump).map((x) => x.text)).toEqual([l === 'en' ? 'bar 11 · couplet 2' : 'mesure 11 · couplet 2']);
+				expect(runsText(runs)).toBe(template.replace('{bar}', '11 · couplet 2').replace('{pitch}', 'D5'));
+			}
 	});
 
 	it('the new strings are drafts in both languages, with no em dash', () => {
