@@ -53,6 +53,8 @@ export interface SilentLetter {
   page: string;
   /** True for русский's doubled ⟨сс⟩ read as one /s/ (p. 233), false for a deletion cluster. */
   geminateSimplified: boolean;
+  /** True for a letter a word leaves unread by tradition, not by a cluster rule: сейчас's ⟨й⟩ (Grayson p. 288, common-exceptions.ts). */
+  byTradition?: boolean;
 }
 
 interface DeletionRule {

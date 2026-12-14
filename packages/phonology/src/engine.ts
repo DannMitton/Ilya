@@ -16,7 +16,7 @@ import { annotatePalatalization, computePalatalization, softAt } from './palatal
 import { SHCHA_CLUSTERS } from './shcha-clusters';
 import { lexicalExceptionVowelIndex } from './lexical-exception'; import { lexicalGk } from './lexical-gk';
 import { reflexiveParticleAt } from './reflexive';
-import { silentLetters } from './consonant-deletion';
+import { silentLetters } from './consonant-deletion'; import { agaAspirate, CHTO_DERIVATIVES, commonExceptionHard, commonExceptionSilent, commonExceptionSoft, commonExceptionVowel, commonExceptionVowelName } from './common-exceptions';
 import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2';
 
 // ─────────────────────────────────────────────────────────────────────
@@ -327,7 +327,7 @@ export const GraysonEngine = {
     'что': { 'чт': 'ʃt' },
     'чтоб': { 'чт': 'ʃt' },
     'чтобы': { 'чт': 'ʃt' },
-    'ничто': { 'чт': 'ʃt' },
+    'ничто': { 'чт': 'ʃt' }, ...CHTO_DERIVATIVES, // что-то, что-нибудь, что-либо, кое-что (common-exceptions.ts; Grayson p. 240)
     // Consonant deletion (стн, здн, рдц, лнц, вств, and the rest) and русский's single /s/ are rules, not word entries here:
     // consonant-deletion.ts (Grayson pp. 233, 242-246).
   } as Record<string, Record<string, string>>,
@@ -413,7 +413,7 @@ export const GraysonEngine = {
   // Check for vowel override in exception words
   getVowelOverride(word: string, charIndex: number): string | null {
     const cleanWord = word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase();
-    return lexicalExceptionVowelIndex(cleanWord) === charIndex ? 'ɑ' : null;
+    return lexicalExceptionVowelIndex(cleanWord) === charIndex ? 'ɑ' : commonExceptionVowel(cleanWord, charIndex); // сейчас, танцевать (common-exceptions.ts)
   },
 
   // Check for -ая/-яя suffix exception (Grayson p. 124)
@@ -686,12 +686,12 @@ export const GraysonEngine = {
       syllables,
       palatalize(
         compute: typeof computePalatalization,
-        input: { stressIndex: number; lexicalSoft: Set<number>; lexicalHard: Set<number>; velarAdjectivalHard: Set<number> },
+        input: { stressIndex: number; lexicalSoft: Set<number>; lexicalHard: Set<number>; wordHard: Set<number>; velarAdjectivalHard: Set<number> },
       ): ReturnType<typeof computePalatalization> {
         if (silent.size === 0) return compute({ word, syllables, ...input });
         const readMap = compute({
           word: readWord, syllables: readSyllables, stressIndex: input.stressIndex,
-          lexicalSoft: onRead(input.lexicalSoft), lexicalHard: onRead(input.lexicalHard),
+          lexicalSoft: onRead(input.lexicalSoft), lexicalHard: onRead(input.lexicalHard), wordHard: onRead(input.wordHard),
           velarAdjectivalHard: onRead(input.velarAdjectivalHard),
         });
         const map: ReturnType<typeof computePalatalization> = new Map();
@@ -1192,7 +1192,7 @@ export const GraysonEngine = {
 
     // Letters written but not read (Grayson pp. 233, 242-246, consonant-deletion.ts). The syllables and the palatalization map are
     // taken from the letters that ARE read, so поздний divides and softens as позний would (its з soft before the soft н).
-    const silent = silentLetters(cleanWord);
+    const silent = commonExceptionSilent(cleanWord, silentLetters(cleanWord)); // plus сейчас's й (common-exceptions.ts; Grayson p. 288)
     const read = this.readingOf(cleanWord, silent);
     const syllables = read.syllables;
     const vowelCount = this.countVowels(cleanWord);
@@ -1226,8 +1226,8 @@ export const GraysonEngine = {
     }
     const palMap = read.palatalize(computePalatalization, {
       stressIndex: effectiveStress,
-      lexicalSoft: new Set([...lexicalSoft, ...lexicalSoftRIndices(cleanWord, lookup)]),
-      lexicalHard: new Set(reflexiveS >= 0 ? [reflexiveS] : []),
+      lexicalSoft: new Set([...lexicalSoft, ...lexicalSoftRIndices(cleanWord, lookup), ...commonExceptionSoft(cleanWord)]),
+      lexicalHard: new Set(reflexiveS >= 0 ? [reflexiveS] : []), wordHard: new Set(commonExceptionHard(cleanWord)), // сейчас's с (p. 288)
       velarAdjectivalHard: velarAdjHard,
     });
 
@@ -1288,7 +1288,7 @@ export const GraysonEngine = {
               soft: false,
               palReason: 'cluster',
               silent: true,
-              ...(silentInfo.geminateSimplified ? { geminateSimplified: true } : { deletionCluster: true }),
+              ...(silentInfo.byTradition ? { silentByTradition: true } : silentInfo.geminateSimplified ? { geminateSimplified: true } : { deletionCluster: true }),
               clusterSource: silentInfo.cluster,
             },
             syllableIndex: sylIdx,
@@ -1385,7 +1385,7 @@ export const GraysonEngine = {
           const vowelOverride = this.getVowelOverride(cleanWord, globalIndex);
           if (vowelOverride !== null) {
             vowelIpa = vowelOverride;
-            vowelFeatures.exception = 'lexical-exception';
+            vowelFeatures.exception = lexicalExceptionVowelIndex(cleanWord) === globalIndex ? 'lexical-exception' : commonExceptionVowelName(cleanWord);
             vowelFeatures.word = cleanWord;
           }
 
@@ -1544,7 +1544,7 @@ export const GraysonEngine = {
     });
 
     // Step 2 (Grayson p. 247): Apply regressive voicing assimilation
-    ipa = lexicalGk(cleanWord, this.applyRegressiveVoicing(ipa), transcriptionLog); // мягк-, лёгк-: г before к is [x] (lexical-gk.ts)
+    ipa = agaAspirate(cleanWord, lexicalGk(cleanWord, this.applyRegressiveVoicing(ipa), transcriptionLog), transcriptionLog); // мягк-, лёгк-: г before к is [x] (lexical-gk.ts); ага: г is [h] (common-exceptions.ts)
 
     // Sync syllable IPAs with word-level assimilation (v5.10.20)
     // Cross-syllable clusters (e.g., кз in вок-зал) are only caught at word level

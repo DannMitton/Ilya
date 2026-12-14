@@ -103,6 +103,8 @@ const TEST_BLURB_DATA: BlurbData = {
     },
   },
   processes: {
+    'cluster-assimilation:чн': { en: { template: 'Sung ⟨чн⟩ [ʃn].', citation: 'p. 239' }, fr: { template: 'Chanté ⟨чн⟩ [ʃn].', citation: 'p. 239' } },
+    'cluster-assimilation:чт': { en: { template: 'Sung ⟨чт⟩ [ʃt].', citation: 'p. 240' }, fr: { template: 'Chanté ⟨чт⟩ [ʃt].', citation: 'p. 240' } },
     // Vowel processes
     'pretonic:о': {
       en: { template: 'In pretonic position, it reduces to [{ipa}].', citation: 'p. 104' },
@@ -1051,8 +1053,8 @@ describe('@ilya/blurb', () => {
         'чн'
       );
       expect(result.notable).toBe(true);
-      expect(result.blurb as string).toContain('⟨чн⟩');
-      expect(result.blurb as string).toContain('/ʃn/');
+      expect((result.blurb as { en: string }).en).toContain('⟨чн⟩');
+      expect((result.blurb as { en: string }).en).toContain('[ʃn]');
     });
 
     it('returns чт assimilation blurb', () => {
@@ -1061,8 +1063,8 @@ describe('@ilya/blurb', () => {
         'чт'
       );
       expect(result.notable).toBe(true);
-      expect(result.blurb as string).toContain('⟨чт⟩');
-      expect(result.blurb as string).toContain('/ʃt/');
+      expect((result.blurb as { en: string }).en).toContain('⟨чт⟩');
+      expect((result.blurb as { en: string }).en).toContain('[ʃt]');
     });
 
     // --- Default fallthrough ---

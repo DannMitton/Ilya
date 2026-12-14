@@ -32,7 +32,9 @@ describe('the word explanations in French', () => {
 		// (soft:* and hard:л) = 181. Row 157 adds 12: retained-voicing for б, в, г, д, ж, з, a process and an implication each.
 		// Step 10 adds 1: lexical-gk:г, a process (the г of мягк-, лёгк-, легк- is [x]).
 		// Rhyme lane 49, step 4 adds 2: velar-adjectival:и and velar-adjectival-rhyme:и, a process each.
-		expect(all.length).toBe(197);
+		// Lane 157 adds 8: the notes for Grayson's common exceptions (p. 288: ангел's н, ага's г, сейчас's с, е, and й, танцевать's е)
+		// and the чн and чт notes moved out of composer.ts (pp. 239, 240), a process each.
+		expect(all.length).toBe(205);
 	});
 
 	it('gives every template a French version', () => {

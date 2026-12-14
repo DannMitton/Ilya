@@ -1118,6 +1118,94 @@
         "citation": "p. 241"
       }
     },
+    "lexical-soft:н": {
+      "en": {
+        "template": "In ангел and its derivatives, ⟨н⟩ is sung soft, [ɲ], before the soft [ɡʲ]. A soft velar does not usually soften the consonant before it.",
+        "citation": "p. 288"
+      },
+      "fr": {
+        "template": "Dans ангел et ses dérivés, ⟨н⟩ se chante palatalisé, [ɲ], devant le [ɡʲ] palatalisé. D’ordinaire, une vélaire palatalisée ne palatalise pas la consonne qui la précède.",
+        "citation": "p. 288"
+      },
+      "standalone": true
+    },
+    "aga-aspirate:г": {
+      "en": {
+        "template": "In the interjection ага, ⟨г⟩ is sung [h]: a very old reading kept in this one word.",
+        "citation": "p. 288"
+      },
+      "fr": {
+        "template": "Dans l’interjection ага, ⟨г⟩ se chante [h]\u00a0: une prononciation très ancienne, conservée dans ce seul mot.",
+        "citation": "p. 288"
+      },
+      "standalone": true
+    },
+    "lexical-hard:с": {
+      "en": {
+        "template": "In сейчас, ⟨с⟩ is sung hard, [s], by a strong tradition, though the rules would soften it.",
+        "citation": "p. 288"
+      },
+      "fr": {
+        "template": "Dans сейчас, ⟨с⟩ se chante dur, [s], selon une tradition bien établie, alors que les règles le palataliseraient.",
+        "citation": "p. 288"
+      },
+      "standalone": true
+    },
+    "seychas:е": {
+      "en": {
+        "template": "In сейчас, ⟨е⟩ is sung [i]. Grayson also gives [e]: [se ˈtʃʲɑs].",
+        "citation": "p. 288"
+      },
+      "fr": {
+        "template": "Dans сейчас, ⟨е⟩ se chante [i]. Grayson donne aussi [e]\u00a0: [se ˈtʃʲɑs].",
+        "citation": "p. 288"
+      },
+      "standalone": true
+    },
+    "silent-tradition:й": {
+      "en": {
+        "template": "In сейчас, sing straight from [i] to [tʃʲ]: ⟨й⟩ is written but not sung.",
+        "citation": "p. 288"
+      },
+      "fr": {
+        "template": "Dans сейчас, passez directement de [i] à [tʃʲ]\u00a0: ⟨й⟩ s’écrit mais ne se chante pas.",
+        "citation": "p. 288"
+      },
+      "standalone": true
+    },
+    "tantsevat:е": {
+      "en": {
+        "template": "In танцевать and its derivatives, the unstressed ⟨е⟩ after ⟨ц⟩ is sung [ɑ], an Old Muscovite tradition, where the rules give [ɨ].",
+        "citation": "p. 288"
+      },
+      "fr": {
+        "template": "Dans танцевать et ses dérivés, le ⟨е⟩ inaccentué après ⟨ц⟩ se chante [ɑ], selon une tradition du vieux parler moscovite, là où les règles donnent [ɨ].",
+        "citation": "p. 288"
+      },
+      "standalone": true
+    },
+    "cluster-assimilation:чн": {
+      "en": {
+        "template": "In a few common words, such as конечно, скучно, and скучный, ⟨чн⟩ is sung [ʃn]. Others keep [tʃʲn], as конечный does.",
+        "citation": "p. 239"
+      },
+      "fr": {
+        "template": "Dans quelques mots courants, comme конечно, скучно et скучный, ⟨чн⟩ se chante [ʃn]. D’autres gardent [tʃʲn], comme конечный.",
+        "citation": "p. 239"
+      },
+      "standalone": true
+    },
+    "cluster-assimilation:чт": {
+      "en": {
+        "template": "In что and its derivatives, such as чтобы, ничто, and что-то, ⟨чт⟩ is sung [ʃt]. нечто keeps [tʃʲt].",
+        "citation": "p. 240"
+      },
+      "fr": {
+        "template": "Dans что et ses dérivés, comme чтобы, ничто et что-то, ⟨чт⟩ se chante [ʃt]. нечто garde [tʃʲt].",
+        "citation": "p. 240"
+      },
+      "standalone": true
+    },
     "bog-exception:г": {
       "en": {
         "template": "In the word бог, ⟨{char}⟩ is exceptionally pronounced as [{ipa}].",

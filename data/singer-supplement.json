@@ -2581,5 +2581,14 @@
     },
     "lemma": "каденционный",
     "source": "supplement"
+  },
+  "ага": {
+    "stress": 1,
+    "pos": "intj.",
+    "gloss": {
+      "en": "aha",
+      "fr": "ah, aha"
+    },
+    "source": "supplement"
   }
 }
