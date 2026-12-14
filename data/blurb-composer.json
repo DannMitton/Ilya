@@ -1414,11 +1414,11 @@
     },
     "regressive-dental-dp-differs": {
       "en": {
-        "template": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}]: a dental consonant like [{base_ipa}] is softened by any soft consonant that follows. In everyday speech it often stays hard here.",
+        "template": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}]: a dental consonant like [{base_ipa}] is softened by any soft consonant that follows. Lyric diction for singing keeps the older Moscow reading here; in the contemporary standard for spoken Russian the dental stays hard, and this is the cluster the sources dispute most.",
         "citation": "pp. 209–210 + D&P 1980, p. 79"
       },
       "fr": {
-        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé : une consonne dentale comme [{base_ipa}] est palatalisée par toute consonne palatalisée qui la suit. Dans la langue parlée courante, il reste souvent dur ici.",
+        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé : une consonne dentale comme [{base_ipa}] est palatalisée par toute consonne palatalisée qui la suit. La diction lyrique, celle du chant, conserve ici l’ancienne norme moscovite, alors que dans le russe parlé d’aujourd’hui la dentale reste dure, et c’est le groupe sur lequel les sources divergent le plus.",
         "citation": "pp. 209–210 + D&P 1980, p. 79"
       },
       "standalone": true
@@ -1701,7 +1701,7 @@
     },
     "stressed-interpalatal:е": {
       "en": {
-        "template": "[{ipa}] is a brighter, more forward variant of /ɛ/; think of the French /e/.",
+        "template": "[{ipa}] is a brighter, more forward variant of /ɛ/; think of the French ⟨é⟩ in «été».",
         "citation": "p. 106"
       },
       "fr": {
@@ -1711,7 +1711,7 @@
     },
     "stressed-interpalatal:э": {
       "en": {
-        "template": "[{ipa}] is a brighter, more forward variant of /ɛ/; think of the French /e/.",
+        "template": "[{ipa}] is a brighter, more forward variant of /ɛ/; think of the French ⟨é⟩ in «été».",
         "citation": "p. 106"
       },
       "fr": {
