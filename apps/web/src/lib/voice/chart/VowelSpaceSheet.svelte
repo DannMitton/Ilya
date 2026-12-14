@@ -413,7 +413,7 @@
 	.row-sym {
 		display: inline-block;
 		min-width: 1.4em;
-		font-family: 'Lato IPA', 'Source Sans 3', sans-serif;
+		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
 		font-size: 1.05em;
 	}
 	.row-name {

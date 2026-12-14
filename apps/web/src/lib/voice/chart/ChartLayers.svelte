@@ -5,7 +5,7 @@
 	here judges: the view is handed in (`geometry.ts`), and a zone is a neighbourhood, never a goal (brief section 1).
 
 	Ruled by Dann 2026-11-12, entries 19 to 22: the zones are flat fills with no outline, the grid shows over them, the chart is
-	coded to Voice and the symbols are Lato IPA. The overlap is wanted, so zones blend by multiplication.
+	coded to Voice and the symbols are IPA Vowel Sans. The overlap is wanted, so zones blend by multiplication.
 	Lane 127 (Dann 2026-12-10): VOICE turned rose, so the hull, its dots, and the guide strokes here are rose; the four personal
 	ovals keep lavender (`--zone-personal`) so they stay apart from the rose [ɑ] zone (Dann ruled 2026-12-10 01:18 UTC: a data colour, not VOICE's section colour).
 -->
@@ -192,7 +192,7 @@
 		stroke-width: 1.5;
 	}
 	.sym {
-		font-family: 'Lato IPA', 'Source Sans 3', sans-serif;
+		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
 		line-height: 1;
 	}
 	.ghost-sym {

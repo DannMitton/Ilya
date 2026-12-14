@@ -153,13 +153,13 @@ describe('staff renderer: layout', () => {
     expect((svg.match(/q8 3 7 12/g) ?? []).length).toBe(1);
   });
 
-  it('sets IPA upright in Lato IPA, preserving the bright-a/dark-a contrast', () => {
+  it('sets IPA upright in IPA Vowel Sans, preserving the bright-a/dark-a contrast', () => {
     // Both allophones present: dark [ɑ] (тьма) and interpalatal bright [a]
     // (пять, §4.6.6). The IPA line must never be italic: italics flatten
     // double-storey [a] and merge the two.
     expect(svg.includes('>tʲmɑ<')).toBe(true);
     expect(svg.includes('>pʲatʲ<')).toBe(true);
-    expect(svg.includes(`fill="#6a655f" font-family="'Lato IPA', sans-serif"`)).toBe(true);
+    expect(svg.includes(`fill="#6a655f" font-family="'IPA Vowel Sans', sans-serif"`)).toBe(true);
     expect(svg.includes('font-style="italic" fill="#6a655f"')).toBe(false);
   });
 
@@ -1110,8 +1110,8 @@ describe('staff renderer: SMuFL glyph mode (increment 4)', () => {
     // The selection squircle holds the note's IPA syllable, so it finds the
     // syllable by this handle. Every IPA text carries one, and each names an
     // event the system actually draws.
-    const ipa = [...svg.matchAll(/<text data-ipa-of="([^"]+)"[^>]*font-family="'Lato IPA', sans-serif">/g)];
-    const allIpa = svg.match(/font-family="'Lato IPA', sans-serif"/g) ?? [];
+    const ipa = [...svg.matchAll(/<text data-ipa-of="([^"]+)"[^>]*font-family="'IPA Vowel Sans', sans-serif">/g)];
+    const allIpa = svg.match(/font-family="'IPA Vowel Sans', sans-serif"/g) ?? [];
     const phonationBreaks = svg.match(/data-analysis="phonation-break"/g) ?? [];
     expect(ipa.length).toBeGreaterThan(0);
     expect(ipa.length).toBe(allIpa.length - phonationBreaks.length);

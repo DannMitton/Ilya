@@ -496,7 +496,7 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		font-family: 'Lato IPA', 'Source Sans 3', sans-serif;
+		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
 		font-size: min(3.25rem, 11cqw);
 		line-height: 1;
 	}
@@ -606,7 +606,7 @@
 		padding: 0;
 		border-radius: 22px;
 		box-sizing: border-box;
-		font-family: 'Lato IPA', 'Source Sans 3', sans-serif;
+		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
 		font-size: 1.125rem;
 		cursor: pointer;
 		background: transparent;
@@ -771,7 +771,7 @@
 	.row-sym {
 		display: inline-block;
 		min-width: 1.1em;
-		font-family: 'Lato IPA', 'Source Sans 3', sans-serif;
+		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
 		font-size: 1.05rem;
 	}
 	.num {
