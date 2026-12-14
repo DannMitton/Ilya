@@ -215,6 +215,16 @@ describe('placeholders (QUEUE row 69)', () => {
 		expect(mixed).toMatch(/sample \[u\] in vocal fry\./);
 	});
 
+	/* QUEUE row 130: a placeholder sentence prints once per vowel on the page; every finding on a placeholder keeps its dashed rule. */
+	it('a second finding on the same placeholder vowel keeps its dashed rule and drops the repeated sentence; a new vowel prints its own', () => {
+		const n2 = { ...comment('n2', true), comment: { ...comment('n2', true).comment, eventId: 'n2' } } as RenderedComment;
+		const i = { ...comment('n3', true), comment: { ...comment('n3', true).comment, eventId: 'n3', vowel: 'i' } } as RenderedComment;
+		const cs = commentsOf(singerBlocks(inputs(sc, { comments: [comment('n1', true), n2, i], placeholders: ['u', 'i'] }), String));
+		expect(cs.map((c) => !!c.dashed)).toEqual([true, true, true]);
+		expect(cs.map((c) => !!c.placeholder)).toEqual([true, false, true]);
+		expect(cs[2].placeholder).toMatch(/\[i\]/);
+	});
+
 	it('says nothing when the vowel was sampled, or when the comment reads no resonance', () => {
 		expect(commentsOf(singerBlocks(inputs(sc, { comments: [comment('n1', true)], placeholders: ['a'] }), String))[0].placeholder).toBeUndefined();
 		expect(commentsOf(singerBlocks(inputs(sc, { comments: [comment('n1', false)], placeholders: ['u'] }), String))[0].placeholder).toBeUndefined();

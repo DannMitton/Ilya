@@ -16,7 +16,7 @@
     "apps/web/src/lib/components/Drawer/Drawer.svelte": 1924,
     "apps/web/src/lib/melody/MarkupPane.svelte": 1193,
     "apps/web/src/lib/score/pairings.ts": 1318,
-    "apps/web/src/lib/insights/InsightsPane.svelte": 650,
+    "apps/web/src/lib/insights/InsightsPane.svelte": 645,
     "apps/web/src/lib/score/ScoreUploader.svelte": 865,
     "apps/web/src/lib/score/CorrectionSurface.svelte": 1056,
     "packages/score-parser/src/mnx-parser.ts": 1170,

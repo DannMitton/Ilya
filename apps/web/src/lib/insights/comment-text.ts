@@ -307,7 +307,7 @@ function toRuns(text: string, language: Language, cited: string[] = []): Run[] {
 		else if (part.startsWith('{cite:')) {
 			const rows = part.slice(6, -1).split('+');
 			cited.push(...rows);
-			out.push(...shortCitation(rows, language));
+			out.push(...shortCitation(rows, language, false, true)); // short author-date (lane 142)
 		} else if (part.startsWith('*') && part.endsWith('*') && part.length > 2) out.push({ text: part.slice(1, -1), title: true });
 		else out.push({ text: part });
 	}
@@ -346,6 +346,10 @@ export interface RenderedComment {
 	printedRows: string[];
 	/** Whether the frame printed "(fR1)", so the page prints it once. */
 	namedFR1: boolean;
+	/** QUEUE row 130, on a full entry: the line naming the later bars of the same demand (`explain-once.ts`). */
+	alsoAt?: Run[];
+	/** QUEUE row 130, on a later entry: the sentence pointing back to the full entry by bar, in place of the consequence. */
+	pointBack?: Run[];
 }
 
 /** Where the note sits against the secondo, for the closed [u] (r7: "just above your secondo passaggio"). COMPOSED past "just above". */
@@ -429,7 +433,7 @@ export function suggestionRuns(
 	const lead = opener === 'own' ? action : fill(t(`comment.opener.${opener}`, language), { action, author, de: de(action) });
 	const closer = withCloser && s.closer ? fill(t(partKey(register, `try.${s.id}.closer`, language), language), vars) : '';
 	if (s.cite === false) return toRuns(`${lead}${closer}.`, language);
-	return [...toRuns(`${lead}${closer} `, language), ...shortCitation(s.row, language, opener === 7), { text: '.' }];
+	return [...toRuns(`${lead}${closer} `, language), ...shortCitation(s.row, language, false, true), { text: '.' }];
 }
 
 export function renderComment(

@@ -61,10 +61,11 @@ export type Block =
 	/** N.182: "Show keys that reach higher", screen only, directly after the conclusion; the pane holds whether it is open. */
 	| { kind: 'keyreveal'; label: string; lines: KeyLine[] }
 	/* `extra` (lane 120): item 9's sentence, where its leap arrives on this comment's note. */
-	| { kind: 'comment'; heading?: string; tag: string; comment: RenderedComment; teacher?: string; placeholder?: string; extra?: Run[] }
-	| { kind: 'more'; label: string; comments: Array<{ tag: string; comment: RenderedComment; teacher?: string; placeholder?: string; extra?: Run[] }> }
+	/* `dashed` (QUEUE row 130): the finding rests on a placeholder fR1 and is ruled dashed (row 69); its `placeholder` sentence prints only where it names a vowel no earlier finding's sentence named. */
+	| { kind: 'comment'; heading?: string; tag: string; comment: RenderedComment; teacher?: string; placeholder?: string; dashed?: true; extra?: Run[] }
+	| { kind: 'more'; label: string; comments: Array<{ tag: string; comment: RenderedComment; teacher?: string; placeholder?: string; dashed?: true; extra?: Run[] }> }
 	/** Lane 120: an acoustic-event note (`acoustic-event-text.ts`), its paragraphs in order. */
-	| { kind: 'event'; heading?: string; paragraphs: Run[][]; placeholder?: string; close?: Run[] }
+	| { kind: 'event'; heading?: string; paragraphs: Run[][]; placeholder?: string; dashed?: true; close?: Run[] }
 	| { kind: 'note'; heading?: string; text: string }
 	| { kind: 'cycles'; heading?: string; sentence: string; bar: { under: number; within: number; above: number } | null; legend: string[] }
 	| { kind: 'pitches'; heading?: string; caption: string; figure: TessituragramModel; typedTessitura: { low: Pitch; high: Pitch } | null }
@@ -100,6 +101,8 @@ export interface BlockInputs {
 	keys?: KeyWords | null;
 	comments: RenderedComment[];
 	more: RenderedComment[];
+	/** QUEUE row 130: later notes of a demand that print no entry of their own (`explainOnce`); named in their full entry's bars, and counted here. */
+	folded?: RenderedComment[];
 	hiddenBySettings: number;
 	tagOf: (r: RenderedComment) => string;
 	/** The printed bar a comment sits in. */
@@ -241,7 +244,7 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 	}
 	// The count takes in the whoop note's notes too, so it agrees with the bars named under the heading (walk 5).
 	const ringed = i.events?.ringed;
-	const meetings = i.comments.filter((c) => !!c.comment.resonance && !ringed?.ids.has(c.comment.eventId));
+	const meetings = [...i.comments, ...(i.folded ?? [])].filter((c) => !!c.comment.resonance && !ringed?.ids.has(c.comment.eventId));
 	const met = meetings.length + (ringed?.ids.size ?? 0);
 	if (met === 1) {
 		const one = meetings.length === 1 ? { vowel: meetings[0].comment.vowel, bar: i.barOf(meetings[0]) } : ringed!.one!;
@@ -264,20 +267,47 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 	// QUEUE row 69: a comment whose firing reads a placeholder fR1 says so in its own sentence.
 	const onPlaceholder = (c: RenderedComment) =>
 		placeholders.has(c.comment.vowel) && (!!c.comment.resonance || !!c.comment.turn || (c.comment.challenges ?? []).some((ch) => ch === 'resonance' || ch === 'turn' || ch === 'closedU'));
-	const moment = (c: RenderedComment) => ({
-		tag: i.tagOf(c),
-		comment: c,
-		// Under a second paragraph of other approaches the line is plural (Dann 2026-11-04 09:34); the condition is the one that draws the paragraph.
-		...(suggestsApproach(c) ? { teacher: T(c.hidden.length > 0 ? 'insights.r2.teacherA.many' : 'insights.r2.teacherA') } : {}),
-		...(onPlaceholder(c) ? { placeholder: placeholderCommentSentence(c.comment.vowel, language, i.generic) } : {}),
-		...(i.events?.joins.has(c.comment.eventId) ? { extra: i.events.joins.get(c.comment.eventId)! } : {}),
-	});
+	// QUEUE row 130: the vowels each finding's placeholder sentence names, so the page prints each sentence once (below).
+	const phVowels = new Map<object, readonly string[]>();
+	const moment = (c: RenderedComment) => {
+		const m = {
+			tag: i.tagOf(c),
+			comment: c,
+			// Under a second paragraph of other approaches the line is plural (Dann 2026-11-04 09:34); the condition is the one that draws the paragraph.
+			// A later entry (row 130) keeps only the suggestions its full entry did not print, with no second paragraph: plural by their count.
+			...(suggestsApproach(c) ? { teacher: T((c.pointBack ? c.visible.length > 1 : c.hidden.length > 0) ? 'insights.r2.teacherA.many' : 'insights.r2.teacherA') } : {}),
+			...(onPlaceholder(c) ? { placeholder: placeholderCommentSentence(c.comment.vowel, language, i.generic), dashed: true as const } : {}),
+			...(i.events?.joins.has(c.comment.eventId) ? { extra: i.events.joins.get(c.comment.eventId)! } : {}),
+		};
+		if (m.placeholder) phVowels.set(m, [c.comment.vowel]);
+		return m;
+	};
 	// Lane 120: the acoustic-event notes sit among the comments in performance order, each at its first place.
 	const ordered: Array<{ order: number; block: Block }> = [
-		...i.comments.map((c) => ({ order: c.comment.order, block: { kind: 'comment', ...moment(c) } as Block })),
-		...(i.events?.notes ?? []).map((n) => ({ order: n.order, block: { kind: 'event', paragraphs: n.paragraphs, ...(n.placeholder ? { placeholder: n.placeholder } : {}), ...(n.close ? { close: n.close } : {}) } as Block })),
+		...i.comments.map((c) => {
+			const m = moment(c);
+			const block = { kind: 'comment', ...m } as Block;
+			if (phVowels.has(m)) phVowels.set(block, phVowels.get(m)!);
+			return { order: c.comment.order, block };
+		}),
+		...(i.events?.notes ?? []).map((n) => {
+			const block = { kind: 'event', paragraphs: n.paragraphs, ...(n.placeholder ? { placeholder: n.placeholder, dashed: true } : {}), ...(n.close ? { close: n.close } : {}) } as Block;
+			if (n.placeholder) phVowels.set(block, n.placeholderVowels ?? []);
+			return { order: n.order, block };
+		}),
 	];
 	const moments: Block[] = ordered.sort((a, b) => a.order - b.order).map((x) => x.block);
+	const moreMoments = i.more.map(moment);
+	// QUEUE row 130, A PLACEHOLDER SENTENCE ONCE: walking the page in order (the moments, then "more"), a finding's
+	// sentence prints only where it names a vowel no earlier sentence named; every such finding keeps its dashed rule.
+	// The page top's `placeholder.line.*` already explains the placeholders and the dashes (Fable's review, amendment 8).
+	const named = new Set<string>();
+	for (const b of [...moments, ...moreMoments] as object[]) {
+		const vowels = phVowels.get(b);
+		if (!vowels) continue;
+		if (vowels.length > 0 && vowels.every((v) => named.has(v))) delete (b as { placeholder?: string }).placeholder;
+		else vowels.forEach((v) => named.add(v));
+	}
 	const hiddenNotes = i.hiddenBySettings + (i.events?.hidden ?? 0);
 	if (hiddenNotes > 0) {
 		moments.push({
@@ -296,7 +326,7 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 			block: {
 				kind: 'more',
 				label: i.more.length === 1 ? T('comment.more.one') : fill(T('comment.more.many'), { n: i.more.length }),
-				comments: i.more.map(moment),
+				comments: moreMoments,
 			},
 		});
 	}

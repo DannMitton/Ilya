@@ -73,11 +73,13 @@
 
 {#snippet heading(text: string | undefined)}{#if text}<p class="section-head">{text}</p>{/if}{/snippet}
 
-{#snippet comment(tag: string, c: RenderedComment, teacher: string | undefined, placeholder: string | undefined, extra: Run[] | undefined)}
-	<!-- QUEUE row 69: a comment resting on a placeholder fR1 is ruled dashed and says so in its own sentence. -->
-	<div class="comment" class:on-placeholder={!!placeholder} data-placeholder={placeholder ? 'true' : undefined}>
+{#snippet comment(tag: string, c: RenderedComment, teacher: string | undefined, placeholder: string | undefined, extra: Run[] | undefined, dashed: boolean | undefined)}
+	<!-- QUEUE row 69: a comment resting on a placeholder fR1 is ruled dashed. Row 130: its sentence prints once per vowel on the page, so the rule reads its own flag. -->
+	<div class="comment" class:on-placeholder={!!dashed} data-placeholder={dashed ? 'true' : undefined}>
 		<p class="tag">{@render prose(tag)}{' · '}<span class="ipa">[{c.comment.vowel}]</span></p>
-		<p class="body">{@render runs(c.frame)}{#if c.consequence.length}{' '}{@render runs(c.consequence)}{/if}{#each c.visible as s (s.id)}{' '}{@render runs(s.runs)}{/each}{#if song !== undefined}{' '}<ReportLink subject={{ kind: 'claim', song, place: `${tag} \u00b7 [${c.comment.vowel}]`, claim: said(c.frame, c.consequence, ...c.visible.map((v) => v.runs)) }} {language} />{/if}</p>
+		<p class="body">{@render runs(c.frame)}{#if c.consequence.length}{' '}{@render runs(c.consequence)}{/if}{#if c.pointBack}{' '}{@render runs(c.pointBack)}{/if}{#each c.visible as s (s.id)}{' '}{@render runs(s.runs)}{/each}{#if song !== undefined}{' '}<ReportLink subject={{ kind: 'claim', song, place: `${tag} \u00b7 [${c.comment.vowel}]`, claim: said(c.frame, c.consequence, ...(c.pointBack ? [c.pointBack] : []), ...c.visible.map((v) => v.runs)) }} {language} />{/if}</p>
+		<!-- QUEUE row 130: a full entry names the later bars of the same demand, directly after its first paragraph. -->
+		{#if c.alsoAt}<p class="body also-at">{@render runs(c.alsoAt)}</p>{/if}
 		<!-- The other approaches: a plain second paragraph of the same observation, same type, no label (2026-11-03). -->
 		{#if c.hidden.length}<p class="body other-approaches">{@render runs(c.otherApproaches)}{#each c.hidden as s (s.id)}{' '}{@render runs(s.runs)}{/each}</p>{/if}
 		<!-- Lane 120, item 9: the leap's own fact and question, where it arrives on this note. -->
@@ -116,11 +118,11 @@
 		{/if}
 	{:else if block.kind === 'comment'}
 		{@render heading(block.heading)}
-		{@render comment(block.tag, block.comment, block.teacher, block.placeholder, block.extra)}
+		{@render comment(block.tag, block.comment, block.teacher, block.placeholder, block.extra, block.dashed)}
 	{:else if block.kind === 'event'}
 		<!-- Lane 120: an acoustic-event note, drawn as a comment's body is (the same type and rule), with no tag: it names its own bars. -->
 		{@render heading(block.heading)}
-		<div class="comment event" class:on-placeholder={!!block.placeholder} data-placeholder={block.placeholder ? 'true' : undefined}>
+		<div class="comment event" class:on-placeholder={!!block.dashed} data-placeholder={block.dashed ? 'true' : undefined}>
 			{#each block.paragraphs as para, j (j)}<p class="body">{@render runs(para)}{#if song !== undefined && j === block.paragraphs.length - 1}{' '}<ReportLink subject={{ kind: 'claim', song, place: '', claim: said(...block.paragraphs) }} {language} />{/if}</p>{/each}
 			{#if block.placeholder}<p class="placeholder-note">{@render prose(block.placeholder)}</p>{/if}
 		</div>
@@ -133,7 +135,7 @@
 	{:else if block.kind === 'more'}
 		<details class="more" {open} ontoggle={(e) => ontoggle?.(e.currentTarget.open)}>
 			<summary>{block.label}</summary>
-			{#each block.comments as m (m.comment.comment.eventId)}{@render comment(m.tag, m.comment, m.teacher, m.placeholder, m.extra)}{/each}
+			{#each block.comments as m (m.comment.comment.eventId)}{@render comment(m.tag, m.comment, m.teacher, m.placeholder, m.extra, m.dashed)}{/each}
 		</details>
 	{:else if block.kind === 'note'}
 		{@render heading(block.heading)}
