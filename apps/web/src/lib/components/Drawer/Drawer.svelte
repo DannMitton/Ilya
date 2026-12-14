@@ -493,9 +493,7 @@
 					{/snippet}
 					<!-- ═══ PIECE. N.108, Dann's ruling of 2026-09-02: the first
 					     group is named Piece, "not every piece will be a song:
-					     some will be arias." It borrows Guide's cobalt on
-					     purpose, which overrides "hue names place" for Guide,
-					     also on purpose and also his ruling.
+					     some will be arias." Lavender since lane 137.
 
 					     THE METADATA LABEL IS STRUCK, N.115, ruled 2026-09-10.
 					     The band carried the word METADATA at its right end where
@@ -503,7 +501,7 @@
 					     whenever Piece is open now, and collapsing Piece is the
 					     collapse. `.band-link` and `metadataOpen` went with it. -->
 					<!-- N.201, THE ORDER: REPERTOIRE, PIECE, INPUT, ANALYSIS, VOICE.
-					     REPERTOIRE left Piece for the first band (cobalt, as Piece; both lavender since lane 137),
+					     REPERTOIRE left Piece for the first band (lavender, as Piece),
 					     and ANALYSIS left Input for its own band (sage). The band head
 					     replaces the station header the two bodies used to draw, so
 					     no name is drawn twice. -->
@@ -1036,28 +1034,22 @@
 	}
 
 	/* REPERTOIRE AND PIECE ARE LAVENDER, lane 137 (Dann, 2026-12-13): the main screen speaks only the three tab hues,
-	   and a song and its score are music, so they take MELODY's lavender. This supersedes "Piece stays cobalt"
-	   (2026-09-13): cobalt now belongs to the GUIDE alone, ochre to LEARN. Lavender's head and ink are
-	   luminance-matched to sage's and rose's, so the bands read as one set. */
+	   and a song and its score are music. It supersedes "Piece stays cobalt" (2026-09-13): cobalt is the GUIDE's alone. */
 	.group-repertoire .group-band,
 	.group-piece .group-band {
 		background: var(--lavender-head);
 		color: var(--lavender-ink);
 	}
 
-	/* Their focus ring follows the band's hue, as VOICE's does in rose below, in the ink tier: --lavender itself
-	   reads 2.99:1 on the band body, under the 3:1 a focus ring needs; the ink reads well above it. The band
-	   toggle keeps its own currentColor ring (`.band-toggle:focus-visible`, later in this sheet). */
+	/* Their focus ring, in the ink tier: --lavender reads 2.99:1 on the band body, under the 3:1 a focus ring needs.
+	   The band toggle keeps its own currentColor ring (`.band-toggle:focus-visible`). */
 	.group-repertoire :global(:focus-visible),
 	.group-piece :global(:focus-visible) {
 		outline-color: var(--lavender-ink);
 	}
 
-	/* INPUT TAKES TEXT'S TOKEN, N.108-5, and that is Dann's ruling rather
-	   than an economy: "painted sage like Text (hue names place: it is
-	   text)". The intake takes text in, so it is the text hue. `.group-text`
-	   and its rule are gone with the band, N.115 increment 2; Text is a fold
-	   inside this band now. */
+	/* INPUT TAKES TEXT'S TOKEN, N.108-5, Dann's ruling: "painted sage like Text (hue names place: it is text)".
+	   The intake takes text in, so it is the text hue; Text is a fold inside this band (N.115 increment 2). */
 	.group-input .group-band,
 	.group-analysis .group-band {
 		background: var(--sage-head);
@@ -1071,11 +1063,8 @@
 		color: var(--rose-ink);
 	}
 
-	/* THE VOICE GROUP'S FOCUS RING IS ROSE (lavender until lane 127), not the global sage.
-	   Dann's arrangement of 2026-07-13, so focusing a score field mirrors the
-	   sage ring in rose. It was `.shane-panel :global(:focus-visible)` in
-	   `+page.svelte` and it came here with the column that carried it; the set
-	   of surfaces is the same set, under a name that says what they are. */
+	/* THE VOICE GROUP'S FOCUS RING IS ROSE (lavender until lane 127), not the global sage: Dann's arrangement of
+	   2026-07-13, so focusing a score field mirrors the sage ring in rose. */
 	.group-score :global(:focus-visible) {
 		outline-color: var(--rose);
 	}
@@ -1085,10 +1074,7 @@
 	   a control BESIDE the band's name but the band itself, all 40 px of it,
 	   with the name at one end and a bare chevron at the other.
 
-	   THE BUTTON INHERITS EVERYTHING AND ADDS NOTHING. It takes the band's own
-	   type, colour and 40 px height and spends the band's padding, so the
-	   label ends exactly where it ended when the band was an `<h2>` with a
-	   span in it. `.group-band`'s own `padding` moves onto this element for
+	   THE BUTTON INHERITS EVERYTHING AND ADDS NOTHING: the band's own type, colour, 40 px height, and padding. `.group-band`'s own `padding` moves onto this element for
 	   that reason: a button inset inside a padded heading would have put the
 	   focus ring 18 px in from the band's edge. */
 	.band-toggle {
