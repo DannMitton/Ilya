@@ -31,6 +31,15 @@ async function open(page: Page, language: 'en' | 'fr') {
 const link = (page: Page) => page.locator('.insights-container .jump-link').first();
 const focusedObservation = (page: Page) => page.evaluate(() => document.activeElement?.getAttribute('data-observation') ?? null);
 
+/* Lane 151b: the entry's tag ("m. 42", « mes. 42 ») lands clear of the sticky desk head (TEXT, MELODY, INSIGHTS), measured as drawn. */
+async function clearOfHead(page: Page, target: ReturnType<Page['locator']>) {
+	await expect.poll(async () => {
+		const head = await page.locator('.desk-head').first().boundingBox();
+		const tag = await target.locator('.tag').boundingBox();
+		return head && tag ? tag.y - (head.y + head.height) : -999;
+	}, { timeout: 3_000 }).toBeGreaterThanOrEqual(0);
+}
+
 for (const language of ['en', 'fr'] as const) {
 	test(`${language}: a click brings bar 42's observation into view, focused and lit, and leaves the URL alone`, async ({ page }) => {
 		test.setTimeout(120_000);
@@ -45,6 +54,7 @@ for (const language of ['en', 'fr'] as const) {
 		const target = page.locator(`.insights-container .comment[data-observation="${id}"]`).first();
 		await expect(target).toBeInViewport();
 		await expect(target.locator('.tag')).toContainText('42');
+		await clearOfHead(page, target);
 		await expect(page.locator('.insights-container .comment[data-jump-flash]').first()).toBeAttached();
 		await expect(page.locator('.insights-container .comment[data-jump-flash]')).toHaveCount(0, { timeout: 4_000 });
 		expect(page.url()).toBe(url);
@@ -62,6 +72,7 @@ test('Enter on the focused link jumps from anywhere on the page; the entry gives
 	expect(id).not.toBeNull();
 	const target = page.locator(`.insights-container .comment[data-observation="${id}"]`).first();
 	await expect(target).toBeInViewport();
+	await clearOfHead(page, target);
 	expect(await target.evaluate((e) => e.matches(':focus-visible'))).toBe(true);
 	await page.keyboard.press('Tab');
 	await expect(page.locator(`.insights-container .comment[data-observation="${id}"][tabindex]`)).toHaveCount(0);
