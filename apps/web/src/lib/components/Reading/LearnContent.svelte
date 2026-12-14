@@ -1890,13 +1890,11 @@
 
 						<h4 id="learn-u7-voiced">Que se passe-t-il lorsqu’une voisée rencontre une sourde?</h4>
 
-						<p>Le russe ne tolère pas la tension qualitative entre deux consonnes adjacentes dont l’une est voisée et l’autre sourde. La consonne la plus à droite dans le groupe transmet son état de voisement (voisé ou sourd) à la consonne qui la précède, et ce transfert se communique à rebours au travers du groupe entier jusqu’à ce que quelque chose l’arrête.</p>
+						<p>Dans un groupe de deux obstruantes, la seconde fixe le voisement de la première. Grayson le formule ainsi&#160;: «&#160;the voicing of the entire cluster is that of the final member&#160;» («&#160;le voisement du groupe entier est celui de son dernier élément&#160;») (Grayson 2012, p. 214). Dans un groupe plus long, la dernière obstruante décide encore, et toute la chaine prend son voisement. Ainsi, -тг- se lit <code>/dɡ/</code>, et -дк-, <code>/tk/</code>. Avec quatre consonnes, -кбсд- se lit <code>/ɡbzd/</code>, et -кбст-, <code>/kpst/</code>.</p>
 
-						<p>Ce principe s’étend. Dans un groupe de deux consonnes, la seconde détermine le voisement de la première. Dans un groupe de trois ou quatre, c’est toujours le dernier élément qui gouverne&#160;: son voisement se propage vers la gauche et le groupe entier émerge avec un voisement uniforme. Grayson formule le principe sans détour&#160;: «&#160;the voicing of the entire cluster is that of the final member&#160;». Considérons -тг-, où le <code>/ɡ/</code> voisé l’emporte et le groupe se lit <code>/dɡ/</code>; ou -дк-, où le <code>/k/</code> sourd l’emporte et le groupe se lit <code>/tk/</code>. &Eacute;tendons à quatre consonnes&#160;: -кбсд- se lit <code>/ɡbzd/</code> (le <code>/d/</code> final est voisé, donc tout se voise), tandis que -кбст- se lit <code>/kpst/</code> (le <code>/t/</code> final est sourd, donc tout s’assourdit).</p>
+						<p>Dans водка <code>/ˈvot kɑ/</code> (vodka), le <code>/k/</code> sourd assourdit le ⟨д⟩ précédent de <code>/d/</code> à <code>/t/</code>. Dans вокзал <code>/vɑɡ ˈzɑɫ/</code> (gare), le <code>/z/</code> voisé voise le ⟨к⟩ précédent de <code>/k/</code> à <code>/ɡ/</code>. Dans ложка <code>/ˈɫoʃ kɑ/</code> (cuillère), le <code>/k/</code> sourd assourdit le ⟨ж⟩ précédent de <code>/ʒ/</code> à <code>/ʃ/</code>.</p>
 
-						<p>Trois mots courants illustrent ce phénomène concrètement. Dans водка <code>/ˈvot kɑ/</code> (vodka), le <code>/k/</code> sourd assourdit le ⟨д⟩ précédent de <code>/d/</code> à <code>/t/</code>. Dans вокзал <code>/vɑɡ ˈzɑɫ/</code> (gare), le <code>/z/</code> voisé voise le ⟨к⟩ précédent de <code>/k/</code> à <code>/ɡ/</code>. Dans ложка <code>/ˈɫoʃ kɑ/</code> (cuillère), le <code>/k/</code> sourd assourdit le ⟨ж⟩ précédent de <code>/ʒ/</code> à <code>/ʃ/</code>. Chaque mot contient une seule paire de voisement; la dernière obstruante l’emporte chaque fois.</p>
-
-						<p>Toutes les consonnes ne participent toutefois pas à ce processus. Les linguistes identifient la classe de consonnes capables d’alterner entre forme voisée et forme sourde sous le nom d’<em>obstruantes</em>. Ce sont les consonnes pour lesquelles l’opposition binaire du voisement est active. Or toutes les consonnes ne sont pas des obstruantes, comme le montre le tableau ci-dessous&#160;:</p>
+						<p>Les obstruantes se répartissent en paires comme suit.</p>
 
 						<table>
 						<thead><tr><th>Sourde</th><th>Voisée</th><th>Lettres cyrilliques</th></tr></thead>
@@ -1913,25 +1911,24 @@
 						</tbody>
 						</table>
 
-						<p>Vous reconnaitrez les six premières paires dans l’inventaire consonantique de la section 5. Les trois dernières méritent qu’on s’y arrête. Les formes voisées <code>[dz]</code>, <code>[dʒʲ]</code> et <code>[ʒʲʒʲ]</code> ne possèdent aucune lettre cyrillique qui leur soit propre; elles n’apparaissent que comme produits de l’assimilation de voisement, le plus souvent aux frontières de mots, mais suffisamment fréquentes ailleurs pour justifier un œil attentif. Nous avons aperçu ces formes dans la discussion des affriquées à la section 5&#160;: ce sont les contreparties allophoniques voisées qui ne naissent que du processus, jamais de la graphie. Rares au sein d’un mot, elles existent pourtant, car <em>Ilya</em> les produira lorsque les conditions les exigeront.</p>
+						<p>Les six premières paires figurent dans l’inventaire consonantique de la section 5. Les formes voisées <code>[dz]</code>, <code>[dʒʲ]</code> et <code>[ʒʲʒʲ]</code> n’ont pas de lettre cyrillique propre. <em>Ilya</em> écrit <code>[dz]</code> et <code>[dʒʲ]</code> lorsque ⟨ц⟩ ou ⟨ч⟩ termine un mot et qu’une obstruante voisée commence le suivant (section 7.4).</p>
 
-						<p>Par contraste, une classe de consonnes appelées <em>sonantes</em> ne participe pas au processus. Les consonnes du mnémonique «&#160;normal&#160;» (<code>/l/</code>, <code>/m/</code>, <code>/n/</code> et <code>/r/</code>, ainsi que leurs homologues palatalisées) ne déclenchent pas l’assimilation de voisement et ne la subissent pas non plus. Les sonantes sont imperméables au voisement régressif&#160;: elles ne le transmettent ni ne le reçoivent. La chaine de voisement s’arrête à la sonante. En diction lyrique russe, les sonantes ne sont jamais dévoisées, bien que nos collègues linguistes puissent attester qu’elles le sont dans le russe parlé (par ex. <code>[l̥ m̥ n̥ r̥ l̥ʲ m̥ʲ ɲ̥ r̥ʲ]</code>); ces suprasegmentaux de voisement propres à la parole n’apparaitront jamais dans la sortie d’<em>Ilya</em>.</p>
+						<p>Les sonantes n’y prennent aucune part. Le mnémonique «&#160;normal&#160;» les nomme&#160;: <code>[l]</code>, <code>[m]</code>, <code>[n]</code> et <code>[r]</code>, avec leurs formes palatalisées. Elles ne déclenchent pas l’assimilation de voisement, ne la subissent pas, et la chaine s’arrête à la sonante. Le russe parlé les dévoise parfois (<code>[l̥ m̥ n̥ r̥ l̥ʲ m̥ʲ ɲ̥ r̥ʲ]</code>); la diction lyrique russe ne le fait jamais, et <em>Ilya</em> ne les écrit donc jamais dévoisées.</p>
 
 						<div class="learn-callout">
 						<p><strong>L’exception du ⟨в⟩</strong></p>
-						<p>Sous la graphie ⟨в⟩, le phonème <code>/v/</code> est phonémiquement faible en russe. Il ne déclenche pas l’assimilation de voisement. La lettre ⟨в⟩ est influencée par les consonnes adjacentes (elle subit l’assimilation et se dévoise en <code>/f/</code> devant une consonne sourde), mais elle n’exerce aucune force assimilatrice propre. Lorsque le son <code>/v/</code> est produit en tant que variante voisée de ⟨ф⟩, cette restriction ne s’applique évidemment pas.</p>
-						<p>Ce comportement n’est pas intuitif quand on aborde la diction lyrique russe. On sait que <code>/v/</code> est voisé, et on s’attend à ce qu’il voise ce qui le précède, à l’instar de <code>/b/</code> ou <code>/d/</code>. Il n’en fait rien. Le contraste est parlant&#160;: dans сбор, le ⟨б⟩ voise le ⟨с⟩ qui le précède, produisant <code>/zbor/</code>. Dans свобода, le ⟨в⟩ ne voise pas le ⟨с⟩, et le mot commence par <code>/sv/</code>, non <code>/zv/</code>. Le contexte est identique (une consonne voisée suit le ⟨с⟩), mais le résultat diffère parce que ⟨в⟩ est phonémiquement faible&#160;: il se soumet à ses voisins sans jamais leur imposer quoi que ce soit.</p>
-						<p>Cette exception s’applique de façon constante et fréquente. Chaque fois que la lettre ⟨в⟩ précède une autre consonne, le voisement de la consonne précédente n’est pas modifié par le ⟨в⟩. C’est l’une des règles les plus utiles de cette section, et l’une des plus faciles à sous-estimer.</p>
+						<p>Sous la graphie ⟨в⟩, le phonème <code>/v/</code> est phonémiquement faible en russe. Il ne déclenche pas l’assimilation de voisement. La lettre ⟨в⟩ est influencée par les consonnes adjacentes (elle subit l’assimilation et s’assourdit en <code>/f/</code> devant une consonne sourde), mais elle n’exerce aucune force assimilatrice propre.</p>
+						<p>On sait que <code>/v/</code> est voisé, et on s’attend à ce qu’il voise ce qui le précède, comme le feraient <code>/b/</code> ou <code>/d/</code>. Il n’en fait rien. Dans сбор, le ⟨б⟩ voise le ⟨с⟩ qui le précède, ce qui donne <code>/zbor/</code>. Dans свобода, le ⟨в⟩ ne le voise pas, et le mot commence par <code>/sv/</code>.</p>
 						</div>
 
-						<p>Une dernière exception mérite d’être signalée ici. Il s’agit d’une relation particulière entre les trois vélaires (<code>/k ɡ x/</code>) dans le russe chanté. La lettre ⟨г⟩, lorsqu’elle est suivie de ⟨к⟩ ou de ⟨ч⟩ à l’intérieur d’un mot, ne suit pas sa paire sourde habituelle. Au lieu de s’assourdir en <code>/k/</code> (son partenaire normal), elle emprunte exceptionnellement la fricative vélaire <code>/x/</code>&#160;:</p>
+						<p>Dans les radicaux мягк- et лёгк- et leurs dérivés, ⟨г⟩ devant ⟨к⟩ ou ⟨ч⟩ s’assourdit en <code>/x/</code> (<code>/xʲ/</code> devant un ⟨к⟩ mou) plutôt qu’en <code>/k/</code>, son partenaire habituel&#160;:</p>
 
 						<p>⟨гк⟩ → <code>/xk/</code>&#160;: мягко <code>/ˈmʲɑxkʌ/</code>, легко <code>/lʲɪxˈko/</code><br/>
 						⟨гч⟩ → <code>/xtʃʲ/</code>&#160;: легче <code>/ˈlʲɛxtʃʲɪ/</code>, мягче <code>/ˈmʲɑxtʃʲɪ/</code></p>
 
-						<p>Grayson nomme ces cas la règle de мягко [ˈmʲɑxkʌ] (<em>doucement</em>) et la règle de легче [ˈlʲɛxtʃʲɪ] (<em>plus légèrement</em>). Ce sont des cas particuliers, propres à ces radicaux et à leurs dérivés, et qui ne s’appliquent qu’à l’intérieur du mot, jamais au-delà d’une frontière de mot.</p>
+						<p>Grayson nomme ces cas la règle de мягко [ˈmʲɑxkʌ] (<em>doucement</em>) et la règle de легче [ˈlʲɛxtʃʲɪ] (<em>plus légèrement</em>) (Grayson 2012, pp. 240–241). Ce sont des cas particuliers, propres à ces radicaux et à leurs dérivés, et qui ne s’appliquent qu’à l’intérieur du mot, jamais au-delà d’une frontière de mot.</p>
 
-						<p>Un mot sur l’assourdissement en finale. Nous avons rencontré l’assourdissement en position finale (analogue à l’allemand) à la section 5, en tant que propriété de l’inventaire consonantique&#160;: les consonnes voisées perdent leur voisement à la fin d’un mot. Sous une condition fréquente, elles peuvent toutefois se revoisir. La façon dont l’assourdissement final interagit avec les frontières de mots et les clitiques fait l’objet de la section 7.4.</p>
+						<p>La section 5 a présenté l’assourdissement final (comme en allemand)&#160;: une obstruante voisée perd son voisement à la fin d’un mot. Lorsque le mot suivant s’enchaine sans rupture, elle peut le conserver; la section 7.4 précise dans quels cas.</p>
 
 						<h4 id="learn-u7-stops">Qu’est-ce qui arrête la propagation du voisement?</h4>
 
@@ -3978,13 +3975,11 @@
 
 						<h4 id="learn-u7-voiced">What Happens When Voiced Meets Voiceless?</h4>
 
-						<p>Russian does not tolerate the qualitative tension between two adjacent consonants when one is voiced while the other is not. The consonant furthest to the right in the cluster transmits its voicing state (voiced or devoiced) to the consonant to its left, and this is communicated backward through the cluster until something stops it.</p>
+						<p>In a cluster of two obstruents, the second sets the voicing of the first. In Grayson’s words, “the voicing of the entire cluster is that of the final member” (Grayson 2012, p. 214). In a longer cluster, the rightmost obstruent still decides, and the whole chain takes on its voicing. So -тг- reads as <code>/dɡ/</code>, and -дк- as <code>/tk/</code>. With four consonants, -кбсд- reads as <code>/ɡbzd/</code>, and -кбст- as <code>/kpst/</code>.</p>
 
-						<p>This principle scales. In a two-consonant cluster, the second determines the voicing of the first. In a cluster of three or four, the rightmost member still governs: its voicing propagates leftward through the entire chain, so that the cluster emerges with uniform voicing. Grayson’s formulation is direct: “the voicing of the entire cluster is that of the final member.” Consider -тг-, where the voiced <code>/ɡ/</code> wins and the cluster reads as <code>/dɡ/</code>; or -дк-, where the voiceless <code>/k/</code> wins and the cluster reads as <code>/tk/</code>. Now extend this to four consonants: -кбсд- reads as <code>/ɡbzd/</code> (the final <code>/d/</code> is voiced, so everything voices), while -кбст- reads as <code>/kpst/</code> (the final <code>/t/</code> is voiceless, so everything devoices).</p>
+						<p>In водка <code>/ˈvot kɑ/</code> (vodka), the voiceless <code>/k/</code> devoices the preceding ⟨д⟩ from <code>/d/</code> to <code>/t/</code>. In вокзал <code>/vɑɡ ˈzɑɫ/</code> (station), the voiced <code>/z/</code> voices the preceding ⟨к⟩ from <code>/k/</code> to <code>/ɡ/</code>. In ложка <code>/ˈɫoʃ kɑ/</code> (spoon), the voiceless <code>/k/</code> devoices the preceding ⟨ж⟩ from <code>/ʒ/</code> to <code>/ʃ/</code>.</p>
 
-						<p>Three common words demonstrate this in practice. In водка <code>/ˈvot kɑ/</code> (vodka), the voiceless <code>/k/</code> devoices the preceding ⟨д⟩ from <code>/d/</code> to <code>/t/</code>. In вокзал <code>/vɑɡ ˈzɑɫ/</code> (station), the voiced <code>/z/</code> voices the preceding ⟨к⟩ from <code>/k/</code> to <code>/ɡ/</code>. In ложка <code>/ˈɫoʃ kɑ/</code> (spoon), the voiceless <code>/k/</code> devoices the preceding ⟨ж⟩ from <code>/ʒ/</code> to <code>/ʃ/</code>. Each word contains a single voicing pair; the rightmost obstruent wins every time.</p>
-
-						<p>But not all consonants participate in this process. Linguists identify the class of consonants that can switch between voiced and voiceless forms as <em>obstruents</em>. These are the consonants for which the voicing binary is active. Not all consonants are obstruents, as the table below shows us:</p>
+						<p>The obstruents pair off as follows.</p>
 
 						<table>
 						<thead><tr><th>Voiceless</th><th>Voiced</th><th>Cyrillic letters</th></tr></thead>
@@ -4001,31 +3996,30 @@
 						</tbody>
 						</table>
 
-						<p>The singer will recognise the first six pairs from Section 5’s consonant inventory. The last three are worth pausing over. The voiced forms <code>[dz]</code>, <code>[dʒʲ]</code>, and <code>[ʒʲʒʲ]</code> have no default, dedicated Cyrillic letter of their own; they appear only as products of voicing assimilation, typically at word boundaries but common enough elsewhere to merit a keen eye. We previewed this in Section 5’s discussion of affricates: these are the voiced allophonic counterparts that emerge only through process, never through spelling. They are rare within words, but the singer should know they exist, because <em>Ilya</em> will produce them when the conditions requiring their appearance are met.</p>
+						<p>The first six pairs appear in Section 5’s consonant inventory. The voiced forms <code>[dz]</code>, <code>[dʒʲ]</code>, and <code>[ʒʲʒʲ]</code> have no Cyrillic letter of their own. <em>Ilya</em> writes <code>[dz]</code> and <code>[dʒʲ]</code> where ⟨ц⟩ or ⟨ч⟩ ends a word and a voiced obstruent begins the next (Section 7.4).</p>
 
-						<p>Contrastively, a class of consonants called <em>sonorants</em> do not participate. The consonants in the mnemonic “lemoner” (<code>[l]</code>, <code>[m]</code>, <code>[n]</code>, and <code>[r]</code>, along with their palatalized forms) neither trigger voicing assimilation nor undergo it. Sonorants are effectively impervious to regressive voicing: they neither undergo it nor transmit it. The backward voicing chain stops at the sonorant. Sonorants are never devoiced in Russian lyric diction, although our linguistics colleagues can attest that they can be in spoken Russian, e.g. <code>[l̥ m̥ n̥ r̥ l̥ʲ m̥ʲ ɲ̥ r̥ʲ]</code>, but you will never see these speech-based voicing suprasegmentals in <em>Ilya</em>’s output.</p>
+						<p>Sonorants take no part. The mnemonic “normal” names them: <code>[l]</code>, <code>[m]</code>, <code>[n]</code>, and <code>[r]</code>, with their palatalized forms. They neither trigger voicing assimilation nor undergo it, and the chain stops at a sonorant. Spoken Russian sometimes devoices them (<code>[l̥ m̥ n̥ r̥ l̥ʲ m̥ʲ ɲ̥ r̥ʲ]</code>); Russian lyric diction never does, so <em>Ilya</em> never writes them devoiced.</p>
 
 						<div class="learn-callout">
 						<p><strong>The ⟨в⟩ exception</strong></p>
-						<p>When spelled as ⟨в⟩, the phoneme <code>/v/</code> is phonemically weak in Russian. It does not trigger voicing assimilation. The letter ⟨в⟩ is influenced by adjacent consonants (it undergoes assimilation, devoicing to <code>/f/</code> before a voiceless consonant), but it exerts no assimilative power of its own. In cases where the sound <code>/v/</code> is produced as the voiced alternative to ⟨ф⟩, this prohibition obviously does not apply.</p>
-						<p>This is not intuitive for newcomers to Russian lyric diction. The singer knows that <code>/v/</code> is voiced, and expects it to voice what precedes it, just as <code>/b/</code> or <code>/d/</code> would. It does not. The contrast is vivid: in сбор, the ⟨б⟩ voices the preceding ⟨с⟩, producing <code>/zbor/</code>. In свобода, the ⟨в⟩ does not voice the preceding ⟨с⟩, and the word begins <code>/sv/</code>, not <code>/zv/</code>. The mechanism is identical in both cases (a voiced consonant follows ⟨с⟩), but the outcome differs because ⟨в⟩ is phonemically weak: it submits to its neighbours but does not impose on them.</p>
-						<p>This exception applies commonly and consistently. Any time the singer encounters the letter ⟨в⟩ before another consonant, the preceding consonant’s voicing is unaffected by the ⟨в⟩. It is one of the most practical rules in this section, and one of the easiest to underestimate.</p>
+						<p>When spelled as ⟨в⟩, the phoneme <code>/v/</code> is phonemically weak in Russian. It does not trigger voicing assimilation. The letter ⟨в⟩ is influenced by adjacent consonants (it undergoes assimilation, devoicing to <code>/f/</code> before a voiceless consonant), but it exerts no assimilative power of its own.</p>
+						<p>The singer knows that <code>/v/</code> is voiced, and expects it to voice what precedes it, as <code>/b/</code> or <code>/d/</code> would. It does not. In сбор, the ⟨б⟩ voices the preceding ⟨с⟩, producing <code>/zbor/</code>. In свобода, the ⟨в⟩ does not, and the word begins <code>/sv/</code>.</p>
 						</div>
 
-						<p>One further exception deserves mention here, concerning a nuanced relationship between the three velars (<code>/k ɡ x/</code>) in sung Russian. The letter ⟨г⟩, when followed by ⟨к⟩ or ⟨ч⟩ inside a word, does not follow its standard voiceless pair. Instead of devoicing to <code>/k/</code> (its usual partner), it exceptionally routes through the velar fricative <code>/x/</code>:</p>
+						<p>In the roots мягк- and лёгк- and their derivatives, ⟨г⟩ before ⟨к⟩ or ⟨ч⟩ devoices to <code>/x/</code> (<code>/xʲ/</code> before a soft ⟨к⟩) rather than to its usual partner <code>/k/</code>:</p>
 
 						<p>⟨гк⟩ → <code>/xk/</code>: мягко <code>/ˈmʲɑxkʌ/</code>, легко <code>/lʲɪxˈko/</code><br/>
 						⟨гч⟩ → <code>/xtʃʲ/</code>: легче <code>/ˈlʲɛxtʃʲɪ/</code>, мягче <code>/ˈmʲɑxtʃʲɪ/</code></p>
 
-						<p>Grayson names these the мягко [ˈmʲɑxkʌ] (<em>softly</em>) rule and the легче [ˈlʲɛxtʃʲɪ] (<em>more gently</em>) rule. They are rules-of-one, specific to these root words and their derivatives, and they apply only within the word, not across word boundaries.</p>
+						<p>Grayson names these the мягко [ˈmʲɑxkʌ] (<em>softly</em>) rule and the легче [ˈlʲɛxtʃʲɪ] (<em>more gently</em>) rule (Grayson 2012, pp. 240–241). They are rules-of-one, specific to these root words and their derivatives, and they apply only within the word, not across word boundaries.</p>
 
-						<p>A note on final devoicing. We met final devoicing (akin to German) in Section 5 as a property of the consonant inventory: voiced consonants lose their voicing at the end of a word. But under a common condition, they can re-voice. How final devoicing interacts with word boundaries and clitics is the subject of Section 7.4.</p>
+						<p>Section 5 introduced final devoicing (as in German): a voiced obstruent loses its voicing at the end of a word. When the next word follows without a break, it can keep its voicing; Section 7.4 gives the cases.</p>
 
 						<h4 id="learn-u7-stops">What Stops the Spread of Voicing?</h4>
 
 						<p>In Russian, voicing spreads regressively inside clusters (groups of two or more adjacent consonants), from right to left. The rightmost obstruent in a cluster determines voiced or voiceless, while the obstruents before it adopt that voicing. Four conditions limit the regressive assimilation of voicing in Russian lyric diction.</p>
 
-						<p><strong>Only obstruents trigger voicing assimilation.</strong> Vowels, sonorants (the “lemoner” consonants of Section 7.2), and the glide <code>/j/</code> are all voiced, yet none of them voices the consonant before it. The voicing chain starts only when the sound to the right is an obstruent.</p>
+						<p><strong>Only obstruents trigger voicing assimilation.</strong> Vowels, sonorants (the “normal” consonants of Section 7.2), and the glide <code>/j/</code> are all voiced, yet none of them voices the consonant before it. The voicing chain starts only when the sound to the right is an obstruent.</p>
 
 						<p><strong>Sonorants block transmission.</strong> The sonorants (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code>, and their palatalized forms) are another class of consonants. Air flows through them freely enough to sustain pitch, as in a hum. In sung Russian the sonorants are always voiced, and significantly, they also block the regressive assimilation of voicing. In a cluster shaped [obstruent + sonorant + obstruent], the sonorant will stop the chain: the rightmost obstruent’s voicing cannot pass through it to the leftmost.</p>
 
@@ -4037,7 +4031,7 @@
 						<thead><tr><th>Condition</th><th>What it means</th><th>Where introduced</th></tr></thead>
 						<tbody>
 						<tr><td>Only obstruents trigger</td><td>Vowels, sonorants, and <code>/j/</code> do not start the chain</td><td>7.2 (implicit); 7.3 (explicit)</td></tr>
-						<tr><td>Sonorants block transmission</td><td>The chain stops at “lemoner”: <code>[l]</code>, <code>[m]</code>, <code>[n]</code>, <code>[r]</code> and their palatalized forms</td><td>7.2</td></tr>
+						<tr><td>Sonorants block transmission</td><td>The chain stops at “normal”: <code>[l]</code>, <code>[m]</code>, <code>[n]</code>, <code>[r]</code> and their palatalized forms</td><td>7.2</td></tr>
 						<tr><td>⟨в⟩ does not trigger</td><td>⟨в⟩ undergoes assimilation but does not impose it</td><td>7.2</td></tr>
 						<tr><td>Punctuation is absolute</td><td>No assimilation of any kind crosses punctuation</td><td>7.3</td></tr>
 						</tbody>
