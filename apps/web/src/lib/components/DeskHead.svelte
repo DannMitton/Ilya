@@ -36,6 +36,38 @@
 
 	const T = (key: string) => t(key, language);
 
+	/* LANE 153, THE QUIET BAND (ruled by Dann 2026-12-14 16:17 UTC, option 1
+	   of `docs/sessions/proposal-view-switch-overprint_r1_2026-12-14.md`).
+	   The hairline under the band shows only while something on the page is
+	   beneath it. At rest the band and the desk are one colour, so a line
+	   there would draw a box that is not there. "Beneath" is measured, not
+	   guessed from scrollTop: the head's next sibling has risen above the
+	   head's bottom edge. */
+	let headEl: HTMLDivElement | undefined = $state();
+	let covering = $state(false);
+
+	$effect(() => {
+		void activeTab; // a new destination brings a new page under the band: measure again
+		const head = headEl;
+		const scroller = head?.parentElement;
+		if (!head || !scroller) return;
+		let frame = 0;
+		const measure = () => {
+			frame = 0;
+			const next = head.nextElementSibling;
+			covering = !!next && scroller.scrollTop > 0 && next.getBoundingClientRect().top < head.getBoundingClientRect().bottom - 0.5;
+		};
+		const onScroll = () => {
+			if (!frame) frame = requestAnimationFrame(measure);
+		};
+		measure();
+		scroller.addEventListener('scroll', onScroll, { passive: true });
+		return () => {
+			scroller.removeEventListener('scroll', onScroll);
+			if (frame) cancelAnimationFrame(frame);
+		};
+	});
+
 	/* THE WALL. A pair whose second member compiles out is not a pair (E.44
 	   §CONTRADICTIONS 6), so a wall-closed build draws no track and no
 	   divider: one document, named where the pair would have been, still
@@ -97,7 +129,7 @@
 	}
 </script>
 
-<div class="desk-head">
+<div class="desk-head" class:covering bind:this={headEl}>
 	<ReadingWait {activeTab} {language} />
 	<!-- aria-label carried over verbatim from TabBar's tablist rather than
 	     written fresh: the ratified table has no string for this, and an
@@ -139,8 +171,19 @@
 	/* Flush left with the SHEET's left edge, not the desk's: --sheet-width is
 	   set per destination in +page.svelte, because the transcription sheet and
 	   the reading sheet are different widths. Sticky, so a scrolled desk keeps
-	   its destinations: that is the whole of finding F4's cure. The background
-	   is inherited so it takes whichever desk tint is under it. */
+	   its destinations: that is the whole of finding F4's cure.
+
+	   THE FILL IS THE DESK'S TOKEN, NOT `inherit` (lane 153). It said
+	   `background-color: inherit` until N.108 moved the desk fill up to
+	   `.app-content` and made `.main-content` transparent, so the head
+	   inherited nothing and every page scrolled visibly through the switch
+	   (measured: computed rgba(0, 0, 0, 0) on all five destinations).
+	   `--desk-fill` is the one desk value `.app-content` declares, and custom
+	   properties inherit, so the band is always the desk under it. The
+	   box-shadow spread carries the fill to both edges of the page area and
+	   the clip-path keeps it to the head's own height (plus headroom for the
+	   tap boxes), so the sheet's shadow cannot slide past the band's ends. `e2e/desk-head-band.test.ts` checks
+	   the fill is opaque, so a refactor cannot quietly undo this again. */
 	.desk-head {
 		position: sticky;
 		/* MEASURED, not assumed: a sticky child of a padded scroll container
@@ -160,17 +203,56 @@
 		justify-content: space-between;
 		gap: 1rem;
 		padding: 0.35rem 0 0.6rem;
-		background-color: inherit;
+		background-color: var(--desk-fill, var(--desk-surface, #D8D4C8));
+		box-shadow: 0 0 0 100vmax var(--desk-fill, var(--desk-surface, #D8D4C8));
+		/* 24 px of headroom above the band, so lane 148's 44 px tap boxes around the
+		   tabs and links (they reach 3 px above the band) are not clipped away. That
+		   strip only ever paints the desk's own colour over the desk. */
+		clip-path: inset(-24px -100vmax 0 -100vmax);
+	}
+
+	/* The hairline, full width, only while page content is beneath the band.
+	   A line, not a shadow (Fable's review): the band is part of the desk,
+	   not a layer floating over it. Ink at the 24 percent the mocks used. */
+	/* The line is one 300 px tile, repeated edge to edge by box-shadows from
+	   1200 px left of the head to 2700 px right of it, never one wider box: a
+	   box past the page area's edge widened `.main-content`'s scroll area
+	   (measured 2308 px wide at 1440, 1210 px at 390), so a sideways swipe
+	   panned the page. Shadows paint without adding scroll area, and the tiles
+	   do not overlap, so the line keeps one tone (overlapping copies darkened
+	   where they met). The page area's own edge clips what is left over. */
+	.desk-head::after {
+		--line: rgba(26, 22, 18, 0.24);
+		content: '';
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		width: 300px;
+		height: 1px;
+		background: var(--line);
+		box-shadow:
+			-1200px 0 var(--line), -900px 0 var(--line), -600px 0 var(--line), -300px 0 var(--line),
+			300px 0 var(--line), 600px 0 var(--line), 900px 0 var(--line), 1200px 0 var(--line),
+			1500px 0 var(--line), 1800px 0 var(--line), 2100px 0 var(--line), 2400px 0 var(--line);
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.desk-head.covering::after {
+		opacity: 1;
 	}
 
 	/* N.73 C2, ruled by Dann 2026-08-19: the desk above the page is the same
 	   negative space as the desk beside it, so it takes the same token. This
-	   head already owns the space beneath itself, so the gutter is its bottom
-	   padding rather than a margin on the page, and nothing needs to know
-	   this head's own measurements to sit the ruled distance below it. */
+	   head still owns the space beneath itself, and the page still sits the
+	   ruled gutter below the switch. LANE 153 SPLITS THAT GUTTER: the band
+	   keeps the desktop's 0.6 rem under the switch, and the rest is margin,
+	   so the stuck band is 42 px tall rather than 56 px and the phone gets
+	   14 px of reading back. The page's position at rest does not move. */
 	@media (max-width: 767px) {
 		.desk-head {
-			padding-bottom: var(--portrait-gutter, 24px);
+			padding-bottom: 0.6rem;
+			margin-bottom: calc(var(--portrait-gutter, 24px) - 0.6rem);
 		}
 	}
 
