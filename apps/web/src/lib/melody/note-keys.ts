@@ -6,7 +6,7 @@
  * click only, and a keyboard user could never open the Loupe. This module makes them one composite widget
  * with a roving tabindex, the pattern the app's tablists already use:
  *
- * - Tab reaches the score once, on the taken note or else the first note, and leaves it on the next Tab.
+ * - Tab reaches the score once, on the first note or the note last moved to, and leaves it on the next Tab.
  * - ArrowRight and ArrowLeft move between notes, Home and End to the first and last. Each note is a
  *   `role="button"` named by its bar and its pitch, in ratified words (`loupe.measureTagShort`,
  *   `spokenPitchLabel`, `loupe.rest`).
@@ -17,16 +17,18 @@
  * and they must keep doing that wherever focus stands. ArrowLeft and ArrowRight on a focused note stop
  * here, so they move focus and not the Loupe's cursor.
  *
- * Plain DOM, no state of its own beyond the note to return to, so `MarkupPane.svelte` and the page stay
+ * Strings and plain DOM, no state of its own beyond the note to return to, so `MarkupPane.svelte` and the page stay
  * under their line ceilings (`scripts/ratchets.json`).
  */
+
+import type { ParsedScore } from '@ilya/score-parser';
+import { t, type Language } from '$lib/i18n';
+import { spokenPitchLabel } from '$lib/voice/note-picker';
 
 /** The selector for a note's rectangle on a MELODY page. A later pass's copy (`data-verse-hit`) picks its source note, so it is left to the pointer. */
 export const NOTE_HIT = '.score-page [data-hit]';
 
 export interface NoteKeysDeps {
-	/** The note's accessible name, or null to leave the rectangle as it is drawn. */
-	label: (id: string) => string | null;
 	/** Takes the note; `open` asks the page to raise the Loupe on it. */
 	pick: (id: string, open: boolean) => void;
 }
@@ -34,19 +36,37 @@ export interface NoteKeysDeps {
 const idOf = (el: Element) => el.getAttribute('data-hit') ?? '';
 
 /**
- * Gives every note on the pages under `root` its role, its name, and its place in the roving order. Run
- * again after every render: `{@html}` replaces the SVG, and its rectangles with it.
+ * Each note's accessible name, by id: its bar, in a later pass its verse, and its pitch, or Rest. `score` is
+ * the score MELODY draws, so a later pass's derived ids (`~v2`) are found too.
  */
-export function seatNotes(root: ParentNode, selected: string | null, label: NoteKeysDeps['label']): void {
-	const hits = [...root.querySelectorAll(NOTE_HIT)];
-	const current = (selected && hits.find((el) => idOf(el) === selected)) || hits.find((el) => el.getAttribute('tabindex') === '0') || hits[0];
-	for (const el of hits) {
-		const name = label(idOf(el));
-		if (!name) continue;
-		el.setAttribute('role', 'button');
-		el.setAttribute('aria-label', name);
-		el.setAttribute('tabindex', el === current ? '0' : '-1');
+export function noteNames(score: ParsedScore | null, language: Language): Map<string, string> {
+	const names = new Map<string, string>();
+	for (const ev of score?.vocalLine ?? []) {
+		const bar = t('loupe.measureTagShort', language).replace('%m', score!.measures[ev.measureIndex]?.number ?? String(ev.measureIndex + 1));
+		const verse = /~v(\d+)/.exec(ev.id);
+		const where = verse ? t('markup.verseTag', language).replace('%m', bar).replace('%v', verse[1]) : bar;
+		names.set(ev.id, `${where}, ${ev.pitch ? spokenPitchLabel(ev.pitch, language) : t('loupe.rest', language)}`);
 	}
+	return names;
+}
+
+const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+
+/**
+ * Seats the notes in a page's SVG string, before `{@html}` draws it: each note's rectangle becomes a named
+ * button out of the Tab order, and the first note of the first page is the score's one Tab stop. Written
+ * into the string, not set on the drawn page afterwards, so a redraw is one change to the page and a page
+ * drawn twice from one score is the same page (`e2e/insights-key-lines.test.ts`).
+ */
+export function seatNotes(svg: string, names: ReadonlyMap<string, string>, firstPage: boolean): string {
+	let first = firstPage;
+	return svg.replace(/<rect data-hit="([^"]+)"/g, (whole, id: string) => {
+		const name = names.get(id.replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
+		if (!name) return whole;
+		const stop = first ? '0' : '-1';
+		first = false;
+		return `${whole} role="button" aria-label="${attr(name)}" tabindex="${stop}"`;
+	});
 }
 
 /** Moves the roving stop to `to` and focuses it. */

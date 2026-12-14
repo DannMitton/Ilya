@@ -60,6 +60,7 @@
 	import {
 		analyzeScore,
 		shiftVocalOctave,
+		renderScoreOf,
 		scoreInPerformanceOrder,
 		chooseClef,
 	} from '@ilya/score-parser';
@@ -95,8 +96,7 @@
 	import { entryGroup, RING_RADIUS, ringBox } from '$lib/score/selection-ring';
 	import { ENGRAVING_DEFAULTS, type EngravingValues } from '$lib/score/engraving';
 	import { melodyWatch, sungSearchScore } from '$lib/analysis/sung-reading';
-	import { createNoteKeys, seatNotes } from './note-keys';
-	import { spokenPitchLabel } from '$lib/voice/note-picker';
+	import { createNoteKeys, noteNames, seatNotes } from './note-keys';
 	import { gateBand, gatedLines } from '$lib/analysis/gates';
 	import NotesColumn from './NotesColumn.svelte';
 	import ScoreControls from '$lib/score/ScoreControls.svelte';
@@ -322,9 +322,8 @@
 	});
 	// Must-fix 6 (2026-12-14): the notes from the keyboard, focus into the Loupe and back to the note (`note-keys.ts`).
 	let scoreEl: HTMLElement | null = $state(null), noteKeys: ReturnType<typeof createNoteKeys> | null = null;
-	const noteLabel = (id: string) => { const score = watch?.sung.score ?? readingScore, ev = score?.vocalLine.find((e) => e.id === id), k = /~v(\d+)/.exec(id); if (!score || !ev) return null; const m = T('loupe.measureTagShort').replace('%m', score.measures[ev.measureIndex]?.number ?? String(ev.measureIndex + 1)); return `${k ? T('markup.verseTag').replace('%m', m).replace('%v', k[1]) : m}, ${ev.pitch ? spokenPitchLabel(ev.pitch, language) : T('loupe.rest')}`; };
-	$effect(() => { const pick = onnotepick; if (!scoreEl || !pick) return; const keys = (noteKeys = createNoteKeys(scoreEl, { label: noteLabel, pick: (id, open) => pick(id.replace(/~v\d+/, ''), open) })); return () => keys.destroy(); });
-	$effect(() => { void scorePages; const id = selectedEventId; if (scoreEl) seatNotes(scoreEl, id, noteLabel); if (id) noteKeys?.follow(id); else noteKeys?.back(); });
+	$effect(() => { const pick = onnotepick; if (!scoreEl || !pick) return; const keys = (noteKeys = createNoteKeys(scoreEl, { pick: (id, open) => pick(id.replace(/~v\d+/, ''), open) })); return () => keys.destroy(); });
+	$effect(() => { const id = selectedEventId; if (id) noteKeys?.follow(id); else noteKeys?.back(); });
 
 	// N.92, the selection state. Applied to the INJECTED SVG from here rather
 	// than emitted by the renderer, for two reasons. The renderer is a package
@@ -739,6 +738,7 @@
 	// the score (Dann's placement ruling, 2026-07-18). The transposition inputs (ruling A, 2026-07-20) run over
 	// the same sung order, so its forecast crossings match the marks on the page.
 	const watch = $derived(readingScore && analyzed ? melodyWatch(readingScore, analyzed, { openSyllabification, pairings, drawnUnderlay, ...(transcribedLines ? { transcribedLines } : {}) }, adapted.snapshot, language) : null);
+	const noteNameMap = $derived(noteNames(watch?.sung.score ?? (readingScore ? renderScoreOf(readingScore).score : null), language)); // the notes' names (must-fix 6)
 	// QUEUE row 69: the vowels this page rests on that the singer never sampled, named under the title;
 	// Markup's line ends "drawn hollow or dashed" (row 78a, Dann 2026-10-11 20:06).
 	const placeholderNote = $derived(placeholderLine(placeholderVowels(watch?.analyzed ?? analyzed), language, 'markup', { formants, analysed: !!analyzed }));
@@ -942,12 +942,12 @@
 					/>
 					<div class="score-window" style="top: {contentTop}px; bottom: {contentBottom}px; left: {firstFrame.left}px; right: {firstFrame.right}px;">
 						<!-- eslint-disable-next-line svelte/no-at-html-tags -- our own renderer's SVG -->
-						{@html page}
+						{@html seatNotes(page, noteNameMap, true)}
 					</div>
 				{:else}
 					<RunningHeader headerText={runningHeader} {tabName} accent="var(--lavender)" onheightchange={(h) => (runningHeight = h)} />
 					<div class="score-window" style="top: {subsequentTop}px; bottom: {contentBottom}px; left: {laterFrame.left}px; right: {laterFrame.right}px;">
-						{@html page}
+						{@html seatNotes(page, noteNameMap, false)}
 					</div>
 				{/if}
 				{#if i === scorePages.length - 1 && notesPlan.onLast && lastNotesTop !== null}
