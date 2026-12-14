@@ -15,6 +15,7 @@ export {
   truncateGloss,
   formatGlossForDisplay,
   formatGlossWithSource,
+  isLetterNameGloss,
   setGlossDictionary,
   lookupFullEntry,
 } from './gloss';
@@ -46,6 +47,7 @@ export {
 
 // Curated glosses
 export { CURATED_GLOSSES } from './curated-glosses';
+export { CURATED_FORM_GLOSSES } from './curated-form-glosses';
 
 // Cyrillic display helpers
 export {

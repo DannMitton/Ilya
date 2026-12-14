@@ -45,7 +45,7 @@ import { markLatinWords } from './latin';
 import { adoptOldEnding, lookupOnlyTwinFor, stripForLookup } from './old-spelling';
 
 import type { WordStackData, LineData, ProcessTextOptions, UserStressOverride, YoToggle } from './types';
-import { joinAfterNe } from './ne-join';
+import { joinAfterNe } from './ne-join'; import { applyContextReadings } from './context-reading';
 import { swapYoAt } from './yo-swap';
 import { rhymeReading, stampRhymePartner } from './rhyme-reading';
 import { autoDetectBoundaries } from './boundaries';
@@ -305,8 +305,8 @@ export function processText(
 
   // ── Step 2: Auto-detect boundaries per line ───────────────────
 
-  // «не» + a word the dictionary lacks borrows the joined word's stress (`ne-join.ts`), after every override.
-  preLines.forEach((line, lineIdx) => { joinAfterNe(line, (w) => GraysonEngine.lookupStress(w)); autoDetectBoundaries(line, GraysonEngine, phraseEnds, lineIdx); });
+  // «не» + a word the dictionary lacks borrows the joined word's stress (`ne-join.ts`); «по горе» reads горе́ (`context-reading.ts`). After every override.
+  preLines.forEach((line, lineIdx) => { joinAfterNe(line, (w) => GraysonEngine.lookupStress(w)); applyContextReadings(line, (w) => GraysonEngine.lookupStress(w) as any); autoDetectBoundaries(line, GraysonEngine, phraseEnds, lineIdx); });
 
   // An unstressed -кий that rhymes with an unstressed -кой reads [ʌj] (`rhyme-reading.ts`, Grayson p. 302); the probe is one engine call.
   const rhyme = rhymeReading(preLines.map((words, i) => ({ words, endsStanza: endsStanza[i] })), (w, adjectival) => GraysonEngine.transcribe(w.cleanWord, w.stress, false, null, { ...engineConfig, adjectival }).ipa);
@@ -404,7 +404,7 @@ export function processText(
           !tw.isProclitic &&
           !tw.isEnclitic
         ) {
-          ({ text: gloss, machine: glossMachine } = formatGlossWithSource((matchedEntry as any).g ?? (matchedEntry as any).gloss, matchedEntry.p ?? '', matchedEntry.l ?? '', tw.cleanWord, language));
+          ({ text: gloss, machine: glossMachine } = formatGlossWithSource((matchedEntry as any).g ?? (matchedEntry as any).gloss, matchedEntry.p ?? '', matchedEntry.l ?? '', tw.cleanWord, language, false));
         }
 
         return {

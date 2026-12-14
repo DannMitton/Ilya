@@ -1,0 +1,846 @@
+occurrences 32549 distinct words 9880
+
+## EN grammar label: 10 occurrences, 7 distinct
+     2 муженёк | endearing form of | mari
+     2 письмо | letter | lettre, missive
+     2 умолку | dative/partitive | datif/partitif
+     1 муженьку | endearing form of | mari
+     1 громовая | alternative form | tonnant
+     1 г | The fourth letter | gramme
+     1 детишек | endearing form of | enfant
+
+## EN letter name: 3 occurrences, 2 distinct
+     2 письмо | letter | lettre, missive
+     1 г | The fourth letter | gramme
+
+## EN transliteration: 396 occurrences, 195 distinct
+    19 ним | him | lui
+    16 ангел | angel | ange
+    15 сын | son | fils
+    14 царь | tsar | tsar
+    12 русь | Rus | Russie dans un
+     6 бояр | boyar | boyard
+     6 гой | Goy, gentile | goy
+     6 боле | bola | bola
+     6 степь | steppe, veldt | steppe
+     6 поэта | poet | poète
+     6 грозный | Grozny | Redoutable
+     6 былое | bygone, former | révolu, ancien
+     6 руси | Rus | Russie dans un
+     5 ангела | angel | ange
+     5 монах | monk | moine
+     5 минуту | minute | minute
+     5 пламень | flame | flamme
+     5 днепр | Dnieper | Dniepr, fleuve
+     5 царевич | tsarevich | tsarévitch
+     5 милей | mile | mile, unité de
+     5 лазури | azure | azur, bleu
+     4 степи | steppe, veldt | steppe
+     4 перун | Perun | Péroun, dieu de la
+     4 фонтан | fountain | fontaine
+     4 гитара | guitar | guitare
+     3 гарема | harem | harem
+     3 царевна | tsarevna, daughter | tsarevna
+     3 гитарой | guitar | guitare
+     3 царицей | tsarina, tsaritsa | tsarine
+     3 гитары | guitar | guitare
+     3 сына | son | fils
+     3 поэт | poet | poète
+     3 эхо | echo | écho, nymphe de la
+     2 матерь | mother | mère
+     2 монастырь | monastery, convent | monastère
+     2 аул | aul | village du
+     2 чадры | chador, veil, niqab | tchador
+     2 минут | minute | minute
+     2 степей | steppe, veldt | steppe
+     2 странные | strange, odd, weird | étrange
+     2 балконе | balcony | balcon
+     2 царей | tsar, Russian | tsar
+     2 магнатов | magnate, tycoon | magnat
+     2 грот | grotto | grotte
+     2 мама | mama | maman
+     2 новегороде | Novgorod | Novgorod
+     2 индии | India | Inde
+     2 лилии | lily | lis
+     2 саблей | saber, cutlass | sabre
+     2 баянов | bayan, button | bayan, accordéon
+     2 боярин | boyar | boyard
+     2 царица | tsarina, tsaritsa | tsarine, impératrice
+     2 царя | tsar, Russian | tsar
+     2 ангелов | angel | ange
+     2 гусли | gusli | gousli, rebec
+     2 доном | Don | Don, fleuve russe
+     2 шаль | shawl | châle
+     2 кибитки | kibitka | kibitka
+     2 маски | mask | masque
+     2 дан | Dane | dan
+     2 маму | mama, mummy | maman
+     2 платформу | platform | quai
+     2 шаткая | shaky, unsteady | branlant
+     1 бала | ball, dance | bal
+     1 леших | leshy | sylvain, esprit
+     1 богатырь | bogatyr | héros des contes
+     1 десятиной | dessiatina | dixième, dixième
+     1 соху | sokha, Russian ard | araire, charrue
+     1 генерал | general | général
+     1 тифлису | Tiflis | Tiflis
+     1 алтари | altar | autel
+     1 караван | caravan, convoy | caravane
+     1 алтаре | altar | autel
+     1 миллионом | million | million
+     1 хоровод | khorovod | ronde, danse en rond
+     1 пар | pair, couple | vapeur d’eau
+     1 лилий | lily | lis
+     1 окой | Oka | oka
+     1 океану | ocean | océan
+     1 царю | tsar, Russian | tsar
+     1 урной | urn | urne
+     1 лампаду | lampad | lampe d’église
+     1 лампада | lampad | lampe d’église
+     1 галуны | galloon, braid, lace | galon, marque du
+     1 новгороде | Novgorod | Novgorod
+     1 воевода | voivode, governor | duc, voïvode
+     1 даны | Dane | dan
+     1 гренада | Grenada | Île de Grenade
+     1 гареме | harem | harem
+     1 былом | bygone, former | révolu, ancien
+     1 гарем | harem | harem
+     1 шляхту | szlachta | noblesse polonaise
+     1 царицу | tsarina, tsaritsa | tsarine
+     1 пастыря | pastor, shepherd | pâtre
+     1 аркадии | Arcadia | Arcadie
+     1 минуты | minute | minute
+     1 финн | Finn | finlandais, Finnois
+     1 булата | bulat, wootz | acier trempé
+     1 минута | minute | minute
+     1 кораллы | coral | corail
+     1 ангелом | angel | ange
+     1 новгородские | Novgorod | novgorodskiï
+     1 новгорода | Novgorod | Novgorod
+     1 скоморохи | skomorokh | saltimbanque
+     1 носы | nose | nez
+     1 украине | Ukraine | Ukraine, pays
+     1 греков | Greek | grekov
+     1 поморян | Pomeranian | Poméranien
+     1 патриарха | patriarch | patriarche
+     1 троне | throne | trône, siège de
+     1 боярина | boyar | boyard
+     1 борзых | borzoi, Russian | lévrier, barzoï
+     1 лавой | lava | planche de bois
+     1 царевне | tsarevna, daughter | tsarevna
+     1 грозного | Grozny | Redoutable
+     1 царевича | tsarevich | tsarévitch
+     1 царевну | tsarevna, daughter | tsarevna
+     1 трона | throne | trône, siège de
+     1 монахи | monk | moine
+     1 казани | Kazan | Kazan
+     1 сыновья | son | fils
+     1 бояре | boyar | boyard
+     1 балкон | balcony | balcon
+     1 мантилью | mantilla | mantille
+     1 тигр | Tigris | Tigre
+     1 гармония | harmony | harmonie
+     1 вампиром | vampire | vampire
+     1 минутные | minute | minute
+     1 идеал | ideal | idéal
+     1 урну | urn | urne
+     1 урны | urn | urne
+     1 бору | boron | pinède, forêt de
+     1 боярину | boyar | boyard
+     1 воеводе | voivode, governor | duc, voïvode
+     1 аршин | arshin | archine, unité de
+     1 сажень | sazhen, old | sagène
+     1 тальянку | talyanka | talianka
+     1 христу | Christ | Christ
+     1 степное | steppe | de steppe, steppique
+     1 океан | ocean | océan
+     1 булат | bulat, wootz | acier trempé
+     1 лампады | lampad | lampe d’église
+     1 степях | steppe, veldt | steppe
+     1 дона | Don | Don, fleuve russe
+     1 белу | bel | bel
+     1 волгой | Volga | Volga
+     1 берет | beret | béret
+     1 невою | Neva | Néva
+     1 кремля | kremlin | kremlin
+     1 аллей | alley, path | allée
+     1 домино | dominoes | domino
+     1 кибиткой | kibitka | kibitka
+     1 рекруты | recruit, draftee | recrue
+     1 избе | izba, log hut | isba
+     1 камелий | camellia | camélia – arbre ou
+     1 алтарями | altar | autel
+     1 эй | hey! | hé
+     1 копейку | kopek, kopeck | kopeck
+     1 момент | moment | moment
+     1 корсет | corset | corset
+     1 министра | minister | ministre
+     1 кентавра | centaur | centaure
+     1 идиот | idiot | idiot
+     1 лампы | lamp | lampe
+     1 гроте | grotto | grotte
+     1 перлов | pearl | perle de nacre
+     1 гармонии | harmony | harmonie
+     1 октавы | octave | octave
+     1 ароматом | aroma, fragrance | arôme
+     1 колоннады | colonnade | colonnade
+     1 пирамидах | pyramid | pyramide
+     1 императора | emperor | empereur
+     1 плуг | plough, plow and | charrue
+     1 ароматные | aromatic, fragrant | aromatique
+     1 лилия | lily | lis
+     1 авроры | Aurora | Aurora
+     1 мая | May | maïa, prénom féminin
+     1 париж | Paris | Paris, capitale de
+     1 браво | bravo! | bravo
+     1 талант | talent, gift | talent
+     1 амур | Amur | Amour, grand
+     1 леший | leshy | sylvain, esprit
+     1 русалка | rusalka | roussalka
+     1 лире | lyre | lyre
+     1 дана | Dane | dan
+     1 сир | sire | sire
+     1 линией | line | ligne
+     1 гусар | hussar | hussard
+     1 аромат | aroma, fragrance | arôme
+     1 купол | cupola, dome | coupole
+     1 миллионы | million | million
+     1 анемоны | anemone | anémone
+     1 статуи | statue | statue
+     1 ангельские | angelic | angélique
+     1 патриарх | patriarch | patriarche
+
+## FR blank, EN printed: 3 occurrences, 2 distinct
+     2 слободке | Slobodka	Slobodka	T	Slobodka;" a… | 
+     1 б | would | 
+
+## FR grammar label: 7 occurrences, 5 distinct
+     2 умолку | dative/partitive | datif/partitif
+     2 собранья | meeting, gathering | variante
+     1 уединенья | solitude | variante
+     1 искажена | to distort | participe passé
+     1 положён | to put, to lay | participe passé
+
+## FR letter name: 2 occurrences, 1 distinct
+     2 письмо | letter | lettre, missive
+
+## FR transliteration: 230 occurrences, 117 distinct
+    15 соловей | nightingale | soloveï
+    10 славный | famous, renowned | slavnyï
+     9 тихий | quiet, still | tikhiï
+     8 золотой | gold | zolotoï
+     8 певца | singer | pevets
+     7 роскошный | luxurious | roskochnyï
+     6 боле | bola | bola
+     6 ясный | clear | yasnyï
+     5 певец | singer | pevets
+     4 золотые | gold | zolotoï
+     4 тихой | quiet, still | tikhiï
+     4 лихих | evil, hard, sinister | likhoï
+     4 тихие | quiet, still | tikhiï
+     4 соловьи | nightingale | soloveï
+     3 отрадный | pleasing | otradnyï
+     3 галя | a diminutive | Galia
+     3 райские | paradisiacal | raïskiï
+     3 булатный | bulat | boulat
+     3 ясна | clear | yasnyï
+     3 соловья | nightingale | soloveï
+     2 горные | mountain | gornyï
+     2 вольная | free | volnyï
+     2 вольный | free | volnyï
+     2 таня | a diminutive | Tania
+     2 певцу | singer | pevets
+     2 отрадной | pleasing | otradnyï
+     2 тих | quiet, still | tikhiï
+     2 баянов | bayan, button | bayan, accordéon
+     2 волен | free | volnyï
+     2 райской | paradisiacal | raïskiï
+     2 великий | large, big | velikiï
+     2 тиха | quiet, still | tikhiï
+     2 тихое | quiet, still | tikhiï
+     2 серебряная | silver | serebrianyï
+     2 гусли | gusli | gousli, rebec
+     2 отрадно | pleasing | otradnyï
+     2 ясного | clear | yasnyï
+     2 тихую | quiet, still | tikhiï
+     2 золотая | gold | zolotoï
+     2 соловейко | nightingale | soloveï
+     2 золотое | gold | zolotoï
+     1 тихая | quiet, still | tikhiï
+     1 тихою | quiet, still | tikhiï
+     1 тифлису | Tiflis | Tiflis
+     1 вольны | free | volnyï
+     1 горных | mountain | gornyï
+     1 рогатый | horned | rogatyï
+     1 вольную | free | volnyï
+     1 ясном | clear | yasnyï
+     1 вольной | free | volnyï
+     1 соболями | sable | sobol
+     1 славного | famous, renowned | slavnyï
+     1 славному | famous, renowned | slavnyï
+     1 серебряной | silver | serebrianyï
+     1 урной | urn | urne
+     1 великих | large, big | velikiï
+     1 любезного | amiable, affable | lioubeznyï
+     1 ярою | ardent | yaryï
+     1 роскошная | luxurious | roskochnyï
+     1 славен | famous, renowned | slavnyï
+     1 ивановскую | Ivanovo | ivanovskiï
+     1 панов | Polish landowner | panov
+     1 ясная | clear | yasnyï
+     1 годунова | a Russian surname | Godounov, Godunov
+     1 москалей | a Muscovite | moskal
+     1 москали | a Muscovite | moskal
+     1 великую | large, big | velikiï
+     1 лих | evil, hard, sinister | likhoï
+     1 великой | large, big | velikiï
+     1 любезный | amiable, affable | lioubeznyï
+     1 рыбаков | fisherman | rybak
+     1 новгородские | Novgorod | novgorodskiï
+     1 дал | to give | daL
+     1 великим | large, big | velikiï
+     1 греков | Greek | grekov
+     1 русланов | a male given name | Rouslanov
+     1 лихой | evil, hard, sinister | likhoï
+     1 лихим | evil, hard, sinister | likhoï
+     1 татарам | Tatar person | tatarine
+     1 славны | famous, renowned | slavnyï
+     1 ярового | spring | yarovoï
+     1 роскошной | luxurious | roskochnyï
+     1 суровых | severe, strict | sourovyï
+     1 тверской | Tver | tverskoï
+     1 урну | urn | urne
+     1 урны | urn | urne
+     1 лихого | evil, hard, sinister | likhoï
+     1 ясное | clear | yasnyï
+     1 тальянку | talyanka | talianka
+     1 рыжая | red, sorrel | ryjiï
+     1 лихую | evil, hard, sinister | likhoï
+     1 полевое | field | polevoï
+     1 белая | white | belaïa, affluent
+     1 золотою | gold | zolotoï
+     1 райских | paradisiacal | raïskiï
+     1 великом | large, big | velikiï
+     1 краснова | a surname, Krasnov | Krasnov
+     1 невою | Neva | Néva
+     1 татар | Tatar person | tatarine
+     1 настоящую | present | nastoiachtchiï
+     1 ржавых | rusty | rjavyï
+     1 дворник | janitor | dvornik
+     1 портного | tailor, clothier | portnoï
+     1 любы | a diminutive | Liouba
+     1 роскошна | luxurious | roskochnyï
+     1 авроры | Aurora | Aurora
+     1 соловью | nightingale | soloveï
+     1 золотого | gold | zolotoï
+     1 золотых | gold | zolotoï
+     1 мая | May | maïa, prénom féminin
+     1 ани | a diminutive of | Ania, diminutif du
+     1 русалка | rusalka | roussalka
+     1 царёв | a Russian surname | Tsariov
+     1 царёва | a Russian surname | Tsariov
+     1 ясны | clear | yasnyï
+     1 суровой | severe, strict | sourovyï
+     1 железная | iron | jeleznyï
+
+## both blank: 1077 occurrences, 810 distinct
+    46  |  | 
+    15 лель |  | 
+    15 ейей |  | 
+    10 ужель |  | 
+     8 баюбай |  | 
+     8 наины |  | 
+     7 ужели |  | 
+     7 веденец |  | 
+     6 садко |  | 
+     6 наина |  | 
+     5 тащися |  | 
+     5 истомилась |  | 
+     5 поскорей |  | 
+     5 долюшка |  | 
+     5 горюшко |  | 
+     5 аскольде |  | 
+     4 баюбаю |  | 
+     4 внучоночек |  | 
+     4 спиусни |  | 
+     4 дальный |  | 
+     4 ратмир |  | 
+     4 сказатьпрости |  | 
+     4 мнишек |  | 
+     4 димитрий |  | 
+     4 вихорь |  | 
+     3 божия |  | 
+     3 нежней |  | 
+     3 зацелует |  | 
+     3 томлюся |  | 
+     3 панна |  | 
+     3 младёшенька |  | 
+     3 лёлилёли |  | 
+     3 дальной |  | 
+     3 ноченьку |  | 
+     3 пригожницы |  | 
+     3 струит |  | 
+     3 гвадалквивир |  | 
+     3 всечасно |  | 
+     3 поосеннему |  | 
+     3 счастия |  | 
+     3 прощалася |  | 
+     2 счастием |  | 
+     2 сопутников |  | 
+     2 незлобному |  | 
+     2 смертию |  | 
+     2 немолчный |  | 
+     2 полдневный |  | 
+     2 страшней |  | 
+     2 иссохший |  | 
+     2 арагва |  | 
+     2 сладостней |  | 
+     2 поколь |  | 
+     2 примолвя |  | 
+     2 путивле |  | 
+     2 онегин |  | 
+     2 скрылося |  | 
+     2 позасмотрится |  | 
+     2 оклик |  | 
+     2 лелем |  | 
+     2 ладо |  | 
+     2 жилося |  | 
+     2 ванюшу |  | 
+     2 исстрадалась |  | 
+     2 инезилья |  | 
+     2 севилья |  | 
+     2 панне |  | 
+     2 моленья |  | 
+     2 вкруг |  | 
+     2 моленье |  | 
+     2 приютномирный |  | 
+     2 цвесть |  | 
+     2 быстротечный |  | 
+     2 счастие |  | 
+     2 продень |  | 
+     2 промчалася |  | 
+     2 мазепа |  | 
+     2 клянуся |  | 
+     2 дивчино |  | 
+     2 лыкову |  | 
+     2 состражду |  | 
+     2 отжили |  | 
+     2 заране |  | 
+     2 схима |  | 
+     2 татарове |  | 
+     2 зажигальщиков |  | 
+     2 адель |  | 
+     2 склонясь |  | 
+     2 кормщик |  | 
+     2 дальная |  | 
+     2 светлицы |  | 
+     2 жизнию |  | 
+     2 завалине |  | 
+     2 целу |  | 
+     2 божией |  | 
+     2 соловушки |  | 
+     2 услыша |  | 
+     2 больней |  | 
+     2 смеялася |  | 
+     2 страстию |  | 
+     2 многолюдстве |  | 
+     2 ли |  | 
+     2 масличная |  | 
+     2 облокотясь |  | 
+     2 онто |  | 
+     2 девчаты |  | 
+     2 черноброва |  | 
+     2 загрустилась |  | 
+     1 разгульно |  | 
+     1 1830 |  | 
+     1 инистой |  | 
+     1 что̀ |  | 
+     1 выбелим |  | 
+     1 самдруг |  | 
+     1 пашенку |  | 
+     1 сготовим |  | 
+     1 вспоит |  | 
+     1 матьземля |  | 
+     1 рядиться |  | 
+     1 уроди |  | 
+     1 1837 |  | 
+     1 чуются |  | 
+     1 ласкательнонежные |  | 
+     1 чарующей |  | 
+     1 8 |  | 
+     1 1840 |  | 
+     1 сливаяся |  | 
+     1 арагвы |  | 
+     1 полуживой |  | 
+     1 опасаяся |  | 
+     1 хранительных |  | 
+     1 чернец |  | 
+     1 изгрызла |  | 
+     1 разгульной |  | 
+     1 билося |  | 
+     1 сойтиться |  | 
+     1 курилися |  | 
+     1 залетных |  | 
+     1 колыбелию |  | 
+     1 касалися |  | 
+     1 пышней |  | 
+     1 печальней |  | 
+     1 столпясь |  | 
+     1 ущелии |  | 
+     1 подобился |  | 
+     1 озолотился |  | 
+     1 низверженный |  | 
+     1 грозды |  | 
+     1 хваленья |  | 
+     1 безыскусственно |  | 
+     1 затворилася |  | 
+     1 кралася |  | 
+     1 отливалась |  | 
+     1 зажглося |  | 
+     1 медленней |  | 
+     1 недвижных |  | 
+     1 заживит |  | 
+     1 напутственных |  | 
+     1 унесть |  | 
+     1 темничный |  | 
+     1 терновым |  | 
+     1 браздя |  | 
+     1 нежася |  | 
+     1 свивалася |  | 
+     1 вливалася |  | 
+     1 теснилася |  | 
+     1 приветливей |  | 
+     1 надивиться |  | 
+     1 таяся |  | 
+     1 перенесть |  | 
+     1 прозрачнозолотист |  | 
+     1 упьюся |  | 
+     1 каялу |  | 
+     1 ковыльтраве |  | 
+     1 насады |  | 
+     1 кобякова |  | 
+     1 потайный |  | 
+     1 мудреней |  | 
+     1 вышнем |  | 
+     1 сновиденьях |  | 
+     1 запылала |  | 
+     1 единим |  | 
+     1 перерви |  | 
+     1 волгуматушку |  | 
+     1 засмотришься |  | 
+     1 же |  | 
+     1 ширьпростор |  | 
+     1 доприж |  | 
+     1 правежами |  | 
+     1 приноравливать |  | 
+     1 работушкой |  | 
+     1 немилой |  | 
+     1 непокладною |  | 
+     1 злоюстрадною |  | 
+     1 минется |  | 
+     1 мостумосточку |  | 
+     1 досочкам |  | 
+     1 салтана |  | 
+     1 салтану |  | 
+     1 гвидон |  | 
+     1 болотинке |  | 
+     1 цветик |  | 
+     1 хранительной |  | 
+     1 мечтаньях |  | 
+     1 отрезвят |  | 
+     1 заутра |  | 
+     1 гименей |  | 
+     1 суетность |  | 
+     1 игорькнязь |  | 
+     1 сести |  | 
+     1 тужить |  | 
+     1 румяней |  | 
+     1 понатешился |  | 
+     1 управил |  | 
+     1 покняжить |  | 
+     1 волнуяся |  | 
+     1 мореокиан |  | 
+     1 привязчивых |  | 
+     1 богомольных |  | 
+     1 жестокосердой |  | 
+     1 суженый |  | 
+     1 возговорит |  | 
+     1 молодецкой |  | 
+     1 засветлеет |  | 
+     1 ряженая |  | 
+     1 затая |  | 
+     1 тяжеле |  | 
+     1 долядолюшка |  | 
+     1 долюшке |  | 
+     1 паоло |  | 
+     1 расславить |  | 
+     1 вдосталь |  | 
+     1 надарил |  | 
+     1 положку |  | 
+     1 тростничок |  | 
+     1 положок |  | 
+     1 волхова |  | 
+     1 жёлтыим |  | 
+     1 рядком |  | 
+     1 сумеречки |  | 
+     1 наигрыш |  | 
+     1 леля |  | 
+     1 скорёхонько |  | 
+     1 резвилися |  | 
+     1 цветиков |  | 
+     1 веселилися |  | 
+     1 забавлялися |  | 
+     1 улыбаючись |  | 
+     1 утешаючись |  | 
+     1 златы |  | 
+     1 деревато |  | 
+     1 дивовалися |  | 
+     1 лыков |  | 
+     1 нарвский |  | 
+     1 наплакалась |  | 
+     1 сергеич |  | 
+     1 задохлась |  | 
+     1 петровна |  | 
+     1 яблонька |  | 
+     1 злат |  | 
+     1 щебетанье |  | 
+     1 почудились |  | 
+     1 тоскойкручиной |  | 
+     1 горекручину |  | 
+     1 воздыханья |  | 
+     1 ранёхонько |  | 
+     1 исчезнул |  | 
+     1 венталу |  | 
+     1 сокроет |  | 
+     1 привесь |  | 
+     1 брошеном |  | 
+     1 хазарии |  | 
+     1 царевичамалютку |  | 
+     1 опою |  | 
+     1 зацелую |  | 
+     1 златотканной |  | 
+     1 заблистаю |  | 
+     1 тупоумных |  | 
+     1 тупоумные |  | 
+     1 великия |  | 
+     1 отбывшия |  | 
+     1 утопшия |  | 
+     1 погибшия |  | 
+     1 познавшия |  | 
+     1 князюбоярину |  | 
+     1 сокрытую |  | 
+     1 поднебесьи |  | 
+     1 сомкнулися |  | 
+     1 указуют |  | 
+     1 отнимется |  | 
+     1 знатность |  | 
+     1 истоптала |  | 
+     1 исколола |  | 
+     1 рыскаючи |  | 
+     1 имаючи |  | 
+     1 бряк |  | 
+     1 божился |  | 
+     1 промаялась |  | 
+     1 услаждаючись |  | 
+     1 затеплимся |  | 
+     1 дымуогне |  | 
+     1 младёшеньку |  | 
+     1 волюшке |  | 
+     1 опостылую |  | 
+     1 раскольницу |  | 
+     1 запропал |  | 
+     1 отзвонили |  | 
+     1 чужи |  | 
+     1 гусельки |  | 
+     1 милнадёжа |  | 
+     1 зорею |  | 
+     1 сверкучею |  | 
+     1 вспрыснем |  | 
+     1 цветики |  | 
+     1 ельничку |  | 
+     1 аукалися |  | 
+     1 всето |  | 
+     1 расплакалися |  | 
+     1 чужчуженин |  | 
+     1 чуженинушка |  | 
+     1 сбрели |  | 
+     1 аукаться |  | 
+     1 морфей |  | 
+     1 закрался |  | 
+     1 пажитях |  | 
+     1 вышнее |  | 
+     1 плясовой |  | 
+     1 умолкнул |  | 
+     1 беспутье |  | 
+     1 беспутью |  | 
+     1 докончим |  | 
+     1 оскорбитель |  | 
+     1 черномор |  | 
+     1 багрились |  | 
+     1 кровию |  | 
+     1 сбылися |  | 
+     1 упоённый |  | 
+     1 волшебствами |  | 
+     1 мыслию |  | 
+     1 трясучей |  | 
+     1 измненили |  | 
+     1 сбылося |  | 
+     1 личко |  | 
+     1 свиткой |  | 
+     1 пригрезится |  | 
+     1 дружинушка |  | 
+     1 повыкупил |  | 
+     1 понагруживал |  | 
+     1 варяжское |  | 
+     1 ильменьозеру |  | 
+     1 скатна |  | 
+     1 самоцветных |  | 
+     1 бессчётну |  | 
+     1 божиих |  | 
+     1 повызолотил |  | 
+     1 маковицы |  | 
+     1 самоцветными |  | 
+     1 пронеслася |  | 
+     1 поклонилися |  | 
+     1 росящемся |  | 
+     1 боялсято |  | 
+     1 отлегло |  | 
+     1 херувимской |  | 
+     1 истомилось |  | 
+     1 усладилась |  | 
+     1 жданный |  | 
+     1 песнюдумку |  | 
+     1 печенегской |  | 
+     1 косогов |  | 
+     1 ниспошлёт |  | 
+     1 стрелецкое |  | 
+     1 немчин |  | 
+     1 поживы |  | 
+     1 поклонься |  | 
+     1 болезных |  | 
+     1 яремом |  | 
+     1 спокоила |  | 
+     1 печальница |  | 
+     1 ведый |  | 
+     1 ниспошли |  | 
+     1 страдалицу |  | 
+     1 вземляй |  | 
+     1 услыши |  | 
+     1 преклонясь |  | 
+     1 лепетаньем |  | 
+     1 алеко |  | 
+     1 чарующие |  | 
+     1 середь |  | 
+     1 соезжаются |  | 
+     1 синиим |  | 
+     1 чернокудрых |  | 
+     1 нейдёт |  | 
+     1 забытьто |  | 
+     1 ивашке |  | 
+     1 бомелий |  | 
+     1 нужнее |  | 
+     1 бесхладной |  | 
+     1 надзвездные |  | 
+     1 полуночной |  | 
+     1 benedicite |  | 
+     1 amen |  | 
+     1 кипучей |  | 
+     1 беспримерной |  | 
+     1 утешителем |  | 
+     1 сучочком |  | 
+     1 счастливей |  | 
+     1 вспенено |  | 
+     1 закралась |  | 
+     1 зачумлённый |  | 
+     1 окравовленное |  | 
+     1 схиму |  | 
+     1 первородный |  | 
+     1 вверяйся |  | 
+     1 сношеньями |  | 
+     1 феодор |  | 
+     1 горней |  | 
+     1 предвечного |  | 
+     1 замолю |  | 
+     1 немудрый |  | 
+     1 зелием |  | 
+     1 нашептаньем |  | 
+     1 угличград |  | 
+     1 татарей |  | 
+     1 казаньгородок |  | 
+     1 казанкуреку |  | 
+     1 татарето |  | 
+     1 похаживают |  | 
+     1 иванато |  | 
+     1 царьот |  | 
+     1 закручинился |  | 
+     1 сзывать |  | 
+     1 задымилася |  | 
+     1 пушкарьот |  | 
+     1 бочечке |  | 
+     1 порохомто |  | 
+     1 закружилася |  | 
+     1 покатилася |  | 
+     1 заливалися |  | 
+     1 татаровей |  | 
+     1 тьматьмущая |  | 
+     1 кровьруда |  | 
+     1 булатны |  | 
+     1 забылася |  | 
+     1 полегче |  | 
+     1 страдалица |  | 
+     1 снето |  | 
+     1 бертран |  | 
+     1 принесть |  | 
+     1 двигнется |  | 
+     1 светлицу |  | 
+     1 оперлася |  | 
+     1 перилы |  | 
+     1 хариты |  | 
+     1 растопясь |  | 
+     1 нейдет |  | 
+     1 послушливые |  | 
+     1 вёслы |  | 
+     1 полн |  | 
+     1 прекрасней |  | 
+     1 леилы |  | 
+     1 приумолкла |  | 
+     1 томленьях |  | 
+     1 встретясь |  | 
+     1 богомольно |  | 
+     1 семиствольную |  | 
+     1 цевницу |  | 
+     1 фригийских |  | 
+     1 поздное |  | 
+     1 ижоры |  | 
+     1 воспомнил |  | 
+     1 спокойность |  | 
+     1 прежню |  | 
+     1 собралися |  | 
+     1 опустя |  | 
+     1 собираетеся |  | 
+     1 опочку |  | 
+     1 влачился |  | 
+     1 перепутье |  | 
+     1 отверзлись |  | 
+     1 горний |  | 
+     1 дольней |  | 
+     1 празднословный |  | 
+     1 отверстую |  | 
+     1 водвинул |  | 
+     1 виждь |  | 
+     1 вервием |  | 
+     1 воспоминать |  | 
+     1 осеребрил |  | 
+     1 тополы |  | 
+     1 виясь |  | 
+     1 молением |  | 
+     1 утратя |  | 
+     1 свернулися |  | 
+     1 стрекотунья |  | 
+     1 белобока |  | 
+     1 обмолвясь |  | 
+     1 забвенно |  | 
+     1 безуханный |  | 
+     1 волненьях |  | 
+     1 лия |  | 
+     1 разрытые |  | 

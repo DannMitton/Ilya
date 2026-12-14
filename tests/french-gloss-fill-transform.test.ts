@@ -134,3 +134,32 @@ describe('A0n, French senses captured from a name spelled the same way', () => {
 		expect(T.shortFromDropped('veine', ['Vienne, capitale de l’Autriche'])).toBe(false);
 	});
 });
+
+// Lane 155: A0t, lowercase name captures and transliterations.
+describe('A0t: lowercase names and transliterations on common words (lane 155)', () => {
+	const cap = (w: string, c: any, g: any = null, le = '') => T.lowerNameCapture(w, c, g, le);
+	it('blanks a transliteration (тихий « tikhiï », соловей « soloveï »)', () => {
+		expect(cap('тихий', { e: 'quiet, still', f: 'tikhiï', p: 'adj', l: 'тихий' })?.blankShort).toBe(true);
+		expect(cap('соловей', { e: 'nightingale', f: 'soloveï', p: 'noun', l: 'соловей' }, { F: 'rossignol' })?.blankShort).toBe(true);
+	});
+	it('drops a river or name sense on a common word (луга « louga, fleuve… », мая « maïa, prénom féminin »)', () => {
+		const r = cap('луга', { e: 'meadow', f: 'louga, fleuve…', p: 'noun', l: 'луг' }, { F: 'louga, fleuve russe; Louga, ville' });
+		expect(r?.blankShort).toBe(true);
+		expect(r?.dropped[0]).toMatch(/^louga, fleuve/);
+		expect(cap('мая', { e: 'May', f: 'maïa, prénom féminin', p: 'noun', l: 'май' })?.blankShort).toBe(true);
+	});
+	it('blanks an inflected form spelled out under a capitalised meaning (греков « grekov »), not the lemma', () => {
+		expect(cap('греков', { e: 'Greek', f: 'grekov', p: 'noun', l: 'грек' })?.blankShort).toBe(true);
+	});
+	it('spares French words, cognates, accents, and names', () => {
+		expect(cap('гениальный', { e: 'brilliant', f: 'génial', p: 'adj', l: 'гениальный' })).toBeNull();
+		expect(cap('урну', { e: 'urn', f: 'urne', p: 'noun', l: 'урна' })).toBeNull();
+		expect(cap('царь', { e: 'tsar', f: 'tsar', p: 'noun', l: 'царь' })).toBeNull();
+		expect(cap('бетонное', { e: 'concrete', f: 'bétonné, en béton', p: 'adj', l: 'бетонный' })).toBeNull();
+		expect(cap('иван', { e: 'a male given name', f: 'Ivan', p: 'name', l: 'иван' })).toBeNull();
+		expect(cap('-логии', { e: '-logy', f: '-logie', p: 'suffix', l: '-логия' })).toBeNull();
+	});
+	it('leaves machine French alone', () => {
+		expect(cap('ясный', { e: 'clear', f: 'clair', p: 'adj', l: 'ясный', t: 1 }, { F: 'clair', T: 1 })).toBeNull();
+	});
+});

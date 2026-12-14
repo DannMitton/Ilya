@@ -1,0 +1,102 @@
+{"word": "обрушенных", "verdict": "fix", "en": "collapsed", "fr": "écroulé", "why": "Verb gloss; participle means collapsed"}
+{"word": "мольбой", "verdict": "keep", "en": "plea, request", "fr": "prière, requête", "why": ""}
+{"word": "привстал", "verdict": "keep", "en": "to half-rise", "fr": "se lever à moitié", "why": ""}
+{"word": "пылающую", "verdict": "fix", "en": "blazing", "fr": "brûlant", "why": "Verb gloss; participle means blazing"}
+{"word": "бегущих", "verdict": "fix", "en": "running", "fr": "courant", "why": "EN truncated; participle means running"}
+{"word": "измученную", "verdict": "fix", "en": "exhausted", "fr": "épuisé", "why": "Verb gloss; participle means exhausted"}
+{"word": "устав", "verdict": "fix", "en": "to get tired", "fr": "se fatiguer", "why": "FR: law code; poem means tiring"}
+{"word": "шевельнул", "verdict": "keep", "en": "to move, to stir", "fr": "remuer", "why": ""}
+{"word": "вились", "verdict": "keep", "en": "to wave, to curl", "fr": "onduler, boucler", "why": ""}
+{"word": "сливались", "verdict": "keep", "en": "to flow together", "fr": "confluer", "why": ""}
+{"word": "спускаться", "verdict": "fix", "en": "to descend", "fr": "descendre", "why": "EN truncated; FR means to lower"}
+{"word": "катился", "verdict": "keep", "en": "to roll", "fr": "rouler", "why": ""}
+{"word": "смутились", "verdict": "keep", "en": "to be confused", "fr": "se troubler", "why": ""}
+{"word": "сомкнул", "verdict": "fix", "en": "to close", "fr": "fermer", "why": "Eyes closed, not linked"}
+{"word": "гас", "verdict": "fix", "en": "to go out", "fr": "s’éteindre", "why": "FR: bully; poem means went out"}
+{"word": "пустился", "verdict": "fix", "en": "to set out", "fr": "partir", "why": "FR truncated: se mettre"}
+{"word": "потекли", "verdict": "fix", "en": "to begin to flow", "fr": "se mettre à couler", "why": "FR: grammatical label"}
+{"word": "мелькнула", "verdict": "keep", "en": "to flash, to gleam", "fr": "briller, luire", "why": ""}
+{"word": "пар", "verdict": "fix", "en": "steam", "fr": "vapeur", "why": "EN: pair; poem means steam"}
+{"word": "кура", "verdict": "fix", "en": "Kura River", "fr": "Koura (fleuve)", "why": "Means the Kura river, not hen"}
+{"word": "развеселим", "verdict": "keep", "en": "to cheer up", "fr": "réjouir", "why": ""}
+{"word": "раздастся", "verdict": "keep", "en": "to sound, to ring", "fr": "sonner, retentir", "why": ""}
+{"word": "верится", "verdict": "keep", "en": "to be believed", "fr": "être cru", "why": ""}
+{"word": "ложись", "verdict": "keep", "en": "to lie down", "fr": "se coucher", "why": ""}
+{"word": "приникнув", "verdict": "fix", "en": "to nestle close", "fr": "se blottir", "why": "EN trailing space; nestling sense"}
+{"word": "ширь", "verdict": "fix", "en": "expanse", "fr": "vaste étendue", "why": "EN: to widen; noun means expanse"}
+{"word": "угасал", "verdict": "fix", "en": "to die away", "fr": "s’éteindre", "why": "FR: to go out of a room"}
+{"word": "раздутых", "verdict": "fix", "en": "swollen", "fr": "gonflé", "why": "Verb gloss; sails are swollen"}
+{"word": "господа", "verdict": "fix", "en": "gentlemen", "fr": "messieurs", "why": "Plural address: gentlemen"}
+{"word": "определённый", "verdict": "fix", "en": "definite", "fr": "défini", "why": "EN verb; form is adjectival participle"}
+{"word": "лада", "verdict": "fix", "en": "beloved", "fr": "bien-aimée", "why": "Folk word for beloved, not harmony"}
+{"word": "грешно", "verdict": "fix", "en": "it’s a sin", "fr": "c’est un péché", "why": "Predicative: it is sinful"}
+{"word": "неслись", "verdict": "keep", "en": "to hurtle", "fr": "se précipiter", "why": ""}
+{"word": "мелькнут", "verdict": "keep", "en": "to flash, to gleam", "fr": "briller, luire", "why": ""}
+{"word": "вздумалось", "verdict": "fix", "en": "to come to mind", "fr": "venir à l’esprit", "why": "Both glosses truncated"}
+{"word": "вьются", "verdict": "keep", "en": "to wave, to curl", "fr": "onduler, boucler", "why": ""}
+{"word": "замрите", "verdict": "fix", "en": "to fall still", "fr": "se figer", "why": "Means freeze, not stand"}
+{"word": "окошку", "verdict": "keep", "en": "window", "fr": "fenêtre", "why": ""}
+{"word": "зажглась", "verdict": "keep", "en": "to catch fire", "fr": "prendre feu", "why": ""}
+{"word": "носятся", "verdict": "fix", "en": "to rush about", "fr": "se ruer", "why": "EN repeated word"}
+{"word": "стар", "verdict": "keep", "en": "old", "fr": "vieux", "why": ""}
+{"word": "светлых", "verdict": "keep", "en": "bright", "fr": "clairs", "why": ""}
+{"word": "сбылись", "verdict": "keep", "en": "to come true", "fr": "se réaliser", "why": ""}
+{"word": "рея", "verdict": "fix", "en": "to soar, to fly", "fr": "planer", "why": "FR: rhea; means soaring"}
+{"word": "ножки", "verdict": "keep", "en": "small leg", "fr": "petite jambe", "why": ""}
+{"word": "ручку", "verdict": "keep", "en": "small hand", "fr": "petite main", "why": ""}
+{"word": "мольбу", "verdict": "keep", "en": "plea, request", "fr": "prière, requête", "why": ""}
+{"word": "даром", "verdict": "fix", "en": "for free", "fr": "gratuitement", "why": "EN: gift; poem means for free"}
+{"word": "болящих", "verdict": "fix", "en": "ailing", "fr": "souffrant", "why": "Verb gloss; participle means ailing"}
+{"word": "измученных", "verdict": "fix", "en": "exhausted", "fr": "épuisé", "why": "Verb gloss; participle means exhausted"}
+{"word": "плещется", "verdict": "keep", "en": "to lap, to swash", "fr": "clapoter", "why": ""}
+{"word": "несутся", "verdict": "fix", "en": "to resound", "fr": "retentir", "why": "Songs resound, not hurtle"}
+{"word": "любящим", "verdict": "fix", "en": "loving", "fr": "aimant", "why": "Verb gloss; participle means loving"}
+{"word": "дружка", "verdict": "fix", "en": "sweetheart", "fr": "bien-aimé", "why": "FR: best man; means sweetheart"}
+{"word": "высшей", "verdict": "fix", "en": "highest", "fr": "suprême", "why": "EN: tall; superlative means highest"}
+{"word": "стой", "verdict": "fix", "en": "stand!", "fr": "reste !", "why": "Stop wrong here; means stand guard"}
+{"word": "нещадно", "verdict": "fix", "en": "mercilessly", "fr": "impitoyablement", "why": "Adjective given for adverb"}
+{"word": "велик", "verdict": "fix", "en": "great", "fr": "grand", "why": "FR: bicycle; means great"}
+{"word": "ножку", "verdict": "keep", "en": "small leg", "fr": "petite jambe", "why": ""}
+{"word": "набежит", "verdict": "fix", "en": "to run, to dash", "fr": "courir, foncer", "why": "EN stray space before comma"}
+{"word": "ослабел", "verdict": "fix", "en": "to weaken", "fr": "s’affaiblir", "why": "FR transitive; needs reflexive"}
+{"word": "напрягали", "verdict": "fix", "en": "to strain", "fr": "tendre", "why": "Sails strained, not flexed"}
+{"word": "упирали", "verdict": "fix", "en": "to brace", "fr": "s’arc-bouter", "why": "Oarsmen braced; EN malformed"}
+{"word": "бился", "verdict": "fix", "en": "to beat", "fr": "se débattre", "why": "Wind beat, not fought"}
+{"word": "искажена", "verdict": "fix", "en": "distorted", "fr": "déformé", "why": "Verb gloss; FR grammatical label"}
+{"word": "мучусь", "verdict": "fix", "en": "to be tormented", "fr": "se tourmenter", "why": "FR agoniser means to be dying"}
+{"word": "тянулись", "verdict": "fix", "en": "to drag on", "fr": "s’écouler lentement", "why": "Days dragged on, not stretched"}
+{"word": "поспешал", "verdict": "keep", "en": "to hurry, to hasten", "fr": "se dépêcher", "why": ""}
+{"word": "смыкая", "verdict": "fix", "en": "to close", "fr": "fermer", "why": "Eyes closing, not linking"}
+{"word": "любовницы", "verdict": "keep", "en": "mistress, lover", "fr": "maîtresse", "why": ""}
+{"word": "стелется", "verdict": "fix", "en": "to spread", "fr": "s’étendre", "why": "FR transitive; needs reflexive"}
+{"word": "потопленным", "verdict": "fix", "en": "flooded", "fr": "submergé", "why": "EN: to heat; means flooded"}
+{"word": "ничьим", "verdict": "fix", "en": "nobody's", "fr": "de personne", "why": "EN stray bracket; FR: draw"}
+{"word": "персей", "verdict": "fix", "en": "breasts", "fr": "seins", "why": "FR: Perseus; means breasts"}
+{"word": "ложа", "verdict": "fix", "en": "bed, couch", "fr": "lit, couche", "why": "FR: theatre box; means bed"}
+{"word": "сливаясь", "verdict": "keep", "en": "to flow together", "fr": "confluer", "why": ""}
+{"word": "поминутно", "verdict": "fix", "en": "every minute", "fr": "à chaque instant", "why": "Both truncated; adverb"}
+{"word": "подъезжая", "verdict": "keep", "en": "to drive up", "fr": "arriver", "why": ""}
+{"word": "мольбами", "verdict": "keep", "en": "plea, request", "fr": "prière, requête", "why": ""}
+{"word": "влюблюсь", "verdict": "keep", "en": "to fall in love", "fr": "tomber amoureux", "why": ""}
+{"word": "умней", "verdict": "fix", "en": "wiser", "fr": "plus sage", "why": "Comparative wiser, not verb"}
+{"word": "одиночку", "verdict": "fix", "en": "alone", "fr": "seul", "why": "Idiom в одиночку means alone"}
+{"word": "зениц", "verdict": "fix", "en": "eyes", "fr": "yeux", "why": "FR: student; means eyes"}
+{"word": "зеницы", "verdict": "fix", "en": "eyes", "fr": "yeux", "why": "FR: student; means eyes"}
+{"word": "приник", "verdict": "fix", "en": "to press close", "fr": "se presser", "why": "EN trailing space"}
+{"word": "замершие", "verdict": "fix", "en": "frozen", "fr": "figé", "why": "Verb gloss; participle means frozen"}
+{"word": "исполнись", "verdict": "fix", "en": "to be filled", "fr": "s’emplir", "why": "Means be filled, not come true"}
+{"word": "редеет", "verdict": "fix", "en": "to thin out", "fr": "s’éclaircir", "why": "EN repeated; FR means slim down"}
+{"word": "вознеслись", "verdict": "keep", "en": "to rise, to tower", "fr": "s'élever", "why": ""}
+{"word": "вспыхнули", "verdict": "fix", "en": "to flare up", "fr": "s’embraser", "why": "Means flared up, not shone"}
+{"word": "перстня", "verdict": "keep", "en": "ring", "fr": "anneau", "why": ""}
+{"word": "свершилось", "verdict": "keep", "en": "to happen, to occur", "fr": "arriver, survenir", "why": ""}
+{"word": "стеснилась", "verdict": "fix", "en": "to tighten", "fr": "se serrer", "why": "Breast tightened, not crowded"}
+{"word": "вопрошал", "verdict": "fix", "en": "to question", "fr": "interroger", "why": "EN trailing space"}
+{"word": "черепок", "verdict": "fix", "en": "potsherd", "fr": "tesson", "why": "EN truncated"}
+{"word": "изливаясь", "verdict": "keep", "en": "to spill out", "fr": "se déverser", "why": ""}
+{"word": "засохший", "verdict": "fix", "en": "withered", "fr": "fané", "why": "EN verb for participle"}
+{"word": "положён", "verdict": "fix", "en": "placed", "fr": "posé", "why": "FR grammatical label; participle"}
+{"word": "гулянья", "verdict": "keep", "en": "walk, walking", "fr": "marche", "why": ""}
+{"word": "листке", "verdict": "fix", "en": "sheet", "fr": "feuillet", "why": "EN truncated; means paper sheet"}
+{"word": "вздымаются", "verdict": "keep", "en": "to rise, to heave", "fr": "se soulever", "why": ""}
+{"word": "возносятся", "verdict": "keep", "en": "to rise, to tower", "fr": "s'élever", "why": ""}

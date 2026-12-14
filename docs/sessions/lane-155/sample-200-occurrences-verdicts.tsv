@@ -1,0 +1,201 @@
+n	word	lemma	enPage	frPage	frT	EN verdict	FR verdict
+1	и	и	and	et		ok	ok
+2	льются	литься	to flow, to pour	couler, verser		ok	ok
+3	другой	другой	other, another	autre		ok	ok
+4	а	а	and/but	et/mais		ok	ok
+5	моего	мой	my	mon		ok	ok
+6	в	В	in/into	dans/en		ok	ok
+7	потом	потом	afterwards	après		ok	ok
+8	к	к	to/toward	vers/à		ok	ok
+9	завертел	завертеть	to begin to	faire tournoyer	T	awkward	ok
+10	посетило	посетить	to visit, to call on	visiter, rendre		ok	awkward
+11	детишек	детишки	endearing form of	enfant		awkward	ok
+12	хватило	хватить	to snatch and devour	saisir		wrong	wrong
+13	и	и	and	et		ok	ok
+14	когда	когда	when	quand		ok	ok
+15	ангела	ангел	angel	ange		ok	ok
+16	цвете	цвет	color	couleur, teinte		ok	ok
+17	страну	страна	country	pays		ok	ok
+18	я	Я	I	je		ok	ok
+19	при	при	at/near	près de/en présence de		ok	ok
+20	ангела	ангел	angel	ange		ok	ok
+21	месяц	месяц	month	mois		ok	ok
+22	винит	винить	to accuse, to blame	accuser		ok	ok
+23	цветы	цветок	flower	fleur		ok	ok
+24	долго	долго	a long time	longtemps		ok	ok
+25	ясна	ясный	clear	yasnyï		ok	wrong
+26	месяц	месяц	month	mois		ok	ok
+27	глядели	глядеть	to look	regarder		ok	ok
+28	ваши	ваш	your (pl.)	votre		ok	ok
+29	под	под	under	sous		ok	ok
+30	пастушья	пастуший	shepherd's	de berger	T	ok	ok
+31	прятал	прятать	to conceal, to hide	cacher		ok	ok
+32	мое	мое	my	mon		ok	ok
+33	и	и	and	et		ok	ok
+34	вагонов	вагон	railway car	wagon		ok	ok
+35	поспеши	поспешить	to hurry	se dépêcher	T	ok	ok
+36	как	как	how	comment		ok	ok
+37	ратного	ратный	military, combat	militaire	T	ok	ok
+38	объемлющий	обнимать	to hug, to embrace	embrasser, prendre		ok	ok
+39	читал	читать	to read	lire		ok	ok
+40	пустыне	пустыня	desert, wilderness	désert		ok	ok
+41	на	на	on/onto	sur		ok	ok
+42	на	на	on/onto	sur		ok	ok
+43	на	на	on/onto	sur		ok	ok
+44	грудь	грудь	chest/breast	poitrine		ok	ok
+45	ты	я	you	tu		ok	ok
+46	присесть	присесть	to sit down	s’asseoir		ok	ok
+47	долюшка					ok	ok
+48	а	а	and/but	et/mais		ok	ok
+49	забыться	забыть	to doze, to drop off	oublier		ok	ok
+50	гитарой	гитара	guitar	guitare		ok	ok
+51	тёмного	тёмный	dark	sombre		ok	ok
+52	усталые	усталый	weary, tired	fatigué		ok	ok
+53	схожи	схожий	similar	semblable	T	ok	ok
+54	наполняя	наполнять	to fill, to fill up	remplir	T	ok	ok
+55	тучах	туча	rain cloud	nuage de pluie		ok	ok
+56	допустит	допустить	to admit	admettre		ok	ok
+57	он	я	he	il		ok	ok
+58	девки	девка	wench, broad	fille, donzelle		ok	ok
+59	мной	я	by me	par moi		ok	ok
+60	ключевой	ключевой	key, crucial	clef, crucial		ok	ok
+61	не	не	not	ne… pas		ok	ok
+62	и	и	and	et		ok	ok
+63	седлай	седлать	to saddle, to put	seller	T	ok	ok
+64	ночью	ночь	night	nuit		ok	ok
+65	брат	брат	brother	frère		ok	ok
+66	мрачной	мрачный	dark	sombre		ok	ok
+67	просто	просто	simply, plainly	simplement		ok	ok
+68	ты	я	you	tu		ok	ok
+69	молитву	молитва	prayer	prière		ok	ok
+70	ты	я	you	tu		ok	ok
+71	вечно	вечно	always, forever	éternellement		ok	ok
+72	забав	забава	fun, amusement	amusement		ok	ok
+73	за	за	behind/for	derrière/pour		ok	ok
+74	пусть	пусть	let	que		ok	ok
+75	во	во	in/into	dans/en		ok	ok
+76	ласка	ласка	caress, endearment	belette		ok	wrong
+77	прощалася					ok	ok
+78	новой	новый	new	nouveau		ok	ok
+79	милым	милый	dear, sweet	gentil, agréable		ok	ok
+80	неё	я	her	elle		ok	ok
+81	в	В	in/into	dans/en		ok	ok
+82	что	что	what/that	quoi/que		ok	ok
+83	жаль	жалить	to sting	tant pis		wrong	ok
+84	ударило	ударить	to strike	atteindre		ok	awkward
+85	под	под	under	sous		ok	ok
+86	я	Я	I	je		ok	ok
+87	меня	я	me	me		ok	ok
+88	сердце	сердце	heart	cœur		ok	ok
+89	ли	ли	(question)	(question)		ok	ok
+90	пойте	петь	to sing	chanter		ok	ok
+91	метель	метель	blizzard, snowstorm	tempête de neige		ok	ok
+92	напою	напеть	to hum	chanter, chantonner		ok	ok
+93	ныне	ныне	now, nowadays	actuellement		ok	ok
+94	родных	родной	native	natals		ok	awkward
+95	ночной	ночной	night, nighttime	nuit		ok	ok
+96	было	быть	was	était		ok	ok
+97	так	так	so/thus	ainsi		ok	ok
+98	скалы	скала	rock, cliff, crag	roc, rocher		ok	ok
+99	сам	сам	oneself	soi-même		ok	ok
+100	забыть	забыть	to forget	oublier		ok	ok
+101	над	над	above	au-dessus de		ok	ok
+102	вокруг	вокруг	round, around, about	autour		ok	ok
+103	всё	весь	everything	tout		ok	ok
+104	и	и	and	et		ok	ok
+105	вестью	весть	news, piece of	faire-part		awkward	wrong
+106	замолкли	замолкнуть	to become / fall	devenir		awkward	wrong
+107	минутный	минутный	minute	minute		awkward	ok
+108	тёмной	тёмный	dark	sombre		ok	ok
+109	и	и	and	et		ok	ok
+110	севилья					ok	ok
+111	так	так	so/thus	ainsi		ok	ok
+112	сводом	свод	vault, arch	voûte, arche		ok	ok
+113	сказать	сказать	to say, to tell	dire		ok	ok
+114	ночей	ночь	nights	de nuits		ok	ok
+115	вдвойне	вдвойне	doubly, twice as	doublement	T	ok	ok
+116	невинную	невинный	innocent, guiltless	innocent		ok	ok
+117	раб	раба	female slave	esclave, serf		wrong	ok
+118	как	как	how	comment		ok	ok
+119	свободу	свобода	freedom, liberty	liberté		ok	ok
+120	увидел	увидеть	to see, to catch	voir		ok	ok
+121	я	Я	I	je		ok	ok
+122	жгут	жечь	to burn	brûler		ok	ok
+123	степях	степь	steppe, veldt	steppe		ok	ok
+124	повиноваться	повиноваться	to obey	obéir		ok	ok
+125	разумным	разумный	rational	raisonnable, sensé		ok	ok
+126	метён	метённый	to sweep	balayer		ok	ok
+127	бояр	боярин	boyar	boyard		ok	ok
+128	тогда	тогда	then	alors, en ce		ok	awkward
+129	прежде	прежде	previously	précédemment		ok	ok
+130	поет	поет	to sing	chanter		ok	ok
+131	прошёл	пройти	to pass, to go	passer , traverser		ok	awkward
+132	на	на	on/onto	sur		ok	ok
+133	взгляда	взгляд	glance, look	aspect, regard		ok	awkward
+134	слез	слезть	to come down	descendre	T	ok	ok
+135	послушайте	послушать	to listen	écouter		ok	ok
+136	так	так	so/thus	ainsi		ok	ok
+137	от	от	from	de		ok	ok
+138	на	на	on/onto	sur		ok	ok
+139	же	же	(emphasis)	(emphase)		ok	ok
+140	греков	грек	Greek	grekov		ok	wrong
+141	громкие	громкий	loud	tonitruant, haut		ok	ok
+142	на	на	on/onto	sur		ok	ok
+143	и	и	and	et		ok	ok
+144	милым	милый	dear, sweet	gentil, agréable		ok	ok
+145	статуи	статуя	statue	statue		ok	ok
+146	когда	когда	when	quand		ok	ok
+147	восприять	восприять	to perceive	discerner		ok	ok
+148	мимо	мимо	past, by	passé		ok	wrong
+149	дай	дать	give!	donne !		ok	ok
+150	даль	даль	distance	lointain, loin		ok	ok
+151	на	на	on/onto	sur		ok	ok
+152	но	но	but	mais		ok	ok
+153	волнуйся	волноваться	to worry, to be	s'inquiéter		ok	ok
+154	завистливый	завистливый	envious	envieux		ok	ok
+155	ненастный	ненастный	rainy, inclement	pluvieux		ok	ok
+156	поет	поет	to sing	chanter		ok	ok
+157	сиянии	сияние	radiance, twinkle	éclat		ok	ok
+158	и	и	and	et		ok	ok
+159	беззвучен	беззвучный	silent, without	silencieux		awkward	ok
+160	над	над	above	au-dessus de		ok	ok
+161	все	весь	everyone	tous		ok	ok
+162	юности	юность	youth	adolescence		ok	ok
+163	заготовил	заготовить	to store up	préparer		ok	ok
+164	всё	весь	everything	tout		ok	ok
+165	дышалось	дышаться	to breathe	respirer		ok	ok
+166	должна	должен	Used to express	obligé de, censé		awkward	ok
+167	в	В	in/into	dans/en		ok	ok
+168	муки	мука	flour, fine meal	farine		wrong	wrong
+169	если	если	if, in case	si, à condition que		ok	ok
+170	мире	мир	peace	paix		ok	ok
+171	вот	вот	here is	voici		ok	ok
+172	ах	ах	ah!, oh!	ah		ok	ok
+173	лист	лист	leaf	feuille		ok	ok
+174	от	от	from	de		ok	ok
+175	здесь	здесь	here	ici		ok	ok
+176	раздроблены	раздробленный	to crush	écraser		ok	ok
+177	моей	мой	my	ma		ok	ok
+178	что	что	what/that	quoi/que		ok	ok
+179	помогала	помогать	to help	aider. Note		ok	awkward
+180	волшебным	волшебный	magic, magical	magique		ok	ok
+181	весны	весна	spring	printemps		ok	ok
+182	ну	ну	well	eh bien		ok	ok
+183	так	так	so/thus	ainsi		ok	ok
+184	милый	милый	dear, sweet	gentil, agréable		ok	ok
+185	грудь	грудь	chest/breast	poitrine		ok	ok
+186	цветок	цветок	flower	fleur		ok	ok
+187	шальных	шальной	crazy, mad	fou		ok	ok
+188	ответ	ответ	answer, reply	réponse		ok	ok
+189	но	но	but	mais		ok	ok
+190	свет	свет	light	lumière		ok	ok
+191	нас	я	us	nous		ok	ok
+192	жар	жар	heat	braise		ok	awkward
+193	младую	младой	young, youthful, new	jeune, nouveau		ok	ok
+194	я	Я	I	je		ok	ok
+195	дивно	дивный	marvelous	merveilleux		ok	ok
+196	он	я	he	il		ok	ok
+197	его	я	him/his	lui/son		ok	ok
+198	русая	русый	fair , blond 	châtain clair		ok	ok
+199	и	и	and	et		ok	ok
+200	загубленной	загубленный	to ruin	ruiner	T	ok	ok
