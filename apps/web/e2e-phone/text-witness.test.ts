@@ -5,6 +5,7 @@
  *     PW_CHROMIUM_PATH=/opt/pw-browsers/chromium pnpm --filter @ilya/web exec playwright test --project=phone text-witness
  */
 import { test, expect, type Page } from '@playwright/test';
+import { raiseControls } from './phone-view'; // lane 148: fixes 1 and 2
 
 const note = (step: string, type: string, duration: number) =>
 	`<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>${duration}</duration><type>${type}</type></note>`;
@@ -63,6 +64,7 @@ test.describe('Text shows the witness there is (rows 109 and 110)', () => {
 		await open(page);
 		await page.locator('textarea.text-input').fill(POEM);
 		await page.locator('input.hidden-input').setInputFiles(FILE);
+		await raiseControls(page);
 		await expect.poll(async () => (await song(page)).seats, { timeout: 30_000 }).toBe(5);
 		const s = await song(page);
 		expect(s.lyrics).toBe(POEM);
@@ -73,6 +75,7 @@ test.describe('Text shows the witness there is (rows 109 and 110)', () => {
 		test.setTimeout(120_000);
 		await open(page);
 		await page.locator('input.hidden-input').setInputFiles(FILE);
+		await raiseControls(page);
 		await page.waitForTimeout(2000);
 		await page.locator('#intake-tab-poem').tap();
 		await page.evaluate((text) => navigator.clipboard.writeText(text), POEM);
@@ -90,6 +93,7 @@ test.describe('Text shows the witness there is (rows 109 and 110)', () => {
 		await page.locator('#intake-tab-poem').tap();
 		await page.locator('textarea.text-input').fill(POEM);
 		await page.locator('input.hidden-input').setInputFiles(FILE);
+		await raiseControls(page);
 		await page.waitForTimeout(3000);
 		expect((await song(page)).lyrics).toBe('Мои собственные слова');
 	});
@@ -99,6 +103,7 @@ test.describe('Text shows the witness there is (rows 109 and 110)', () => {
 		await open(page);
 		await page.locator('textarea.text-input').fill(POEM);
 		await page.locator('input.hidden-input').setInputFiles(FILE);
+		await raiseControls(page);
 		await expect.poll(async () => (await song(page)).seats, { timeout: 30_000 }).toBe(5);
 		await page.locator('#intake-tab-lyrics').tap();
 		await page.locator('.receipt-poem').getByRole('button', { name: 'Clear' }).tap();
@@ -133,6 +138,7 @@ test('a score with words dropped on a new song shows Lyrics with no tap, and a t
 	await expect(page.locator('#intake-tab-poem')).toHaveAttribute('aria-selected', 'true');
 	const seated = page.waitForEvent('console', { predicate: (m) => m.text().startsWith('[Ilya] N.160 seats:'), timeout: 90_000 });
 	await page.locator('input.hidden-input').setInputFiles('src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml');
+	await raiseControls(page);
 	await seated;
 	await expect(page.locator('#intake-tab-lyrics')).toHaveAttribute('aria-selected', 'true');
 	await expect(page.locator('textarea.text-input')).not.toHaveValue('');
@@ -144,6 +150,7 @@ test('a Poem the singer tapped stays when a score with words arrives', async ({ 
 	await page.locator('#intake-tab-poem').tap();
 	const seated = page.waitForEvent('console', { predicate: (m) => m.text().startsWith('[Ilya] N.160 seats:'), timeout: 90_000 });
 	await page.locator('input.hidden-input').setInputFiles('src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml');
+	await raiseControls(page);
 	await seated;
 	await page.waitForTimeout(1500);
 	await expect(page.locator('#intake-tab-poem')).toHaveAttribute('aria-selected', 'true');
@@ -160,6 +167,7 @@ test.describe('INPUT\'s pill decides what Text shows (rows 110 and 172)', () => 
 		await page.getByRole('button', { name: /^(controls|les commandes)$/i }).first().tap();
 		const seated = page.waitForEvent('console', { predicate: (m) => m.text().startsWith('[Ilya] N.160 seats:'), timeout: 90_000 });
 		await page.locator('input.hidden-input').setInputFiles(FIXTURE);
+		await raiseControls(page);
 		await seated;
 		await page.waitForTimeout(2500);
 		await page.locator('#intake-tab-lyrics').tap();

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { noteInput } from '$lib/arrival-close.svelte';
 	import type { Snippet } from 'svelte';
 	import { t, tIfPresent, type Language } from '$lib/i18n';
 	import type { TextArrival } from '$lib/one-action';
@@ -222,6 +223,7 @@
 	function onInput(e: Event): void {
 		const value = (e.target as HTMLTextAreaElement).value;
 		inputViews.edited();
+		noteInput(e, text, value); // lane 148 fix 1: a real paste closes CONTROLS on a phone
 		if (view === 'poem') onpoemedit(value, arrivalOf(e));
 		else oninput(value, arrivalOf(e));
 	}

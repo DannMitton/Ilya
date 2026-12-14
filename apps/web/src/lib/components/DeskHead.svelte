@@ -176,12 +176,16 @@
 
 	/* ── The pair ────────────────────────────────────────── */
 
+	/* Not `overflow: hidden` any more (lane 148 fix 6): the members' hit areas reach past the track. The end members round their own
+	   corners instead, at the track's inner radius (4 px less the 1 px border), so the card fills the same pixels it did. */
 	.pair {
 		display: inline-flex;
 		border: 1px solid var(--ink-primary, #1a1612);
 		border-radius: 4px;
-		overflow: hidden;
 	}
+	.pair-member:first-child { border-radius: 3px 0 0 3px; }
+	.pair-member:last-child { border-radius: 0 3px 3px 0; }
+	.pair-member:only-child { border-radius: 3px; }
 
 	/* Wall closed: no track, no divider, no pair. */
 	.pair.single {
@@ -205,6 +209,21 @@
 		cursor: pointer;
 	}
 
+	/* HIT AREAS OF 44 BY 44 (lane 148 fix 6; WCAG 2.5.5): an invisible box centred on each control, so a finger finds it and nothing
+	   on screen moves. The tab row and the header row above it are far enough apart that the boxes never overlap (measured, 390 by 844). */
+	.pair-member,
+	.link {
+		position: relative;
+	}
+	.pair-member::after,
+	.link::after {
+		content: '';
+		position: absolute;
+		top: calc(50% - 22px);
+		bottom: calc(50% - 22px);
+		left: min(0px, calc(50% - 22px));
+		right: min(0px, calc(50% - 22px));
+	}
 	/* The divider, at the track's weight and full ink. */
 	.pair-member + .pair-member {
 		border-left: 1px solid var(--ink-primary, #1a1612);

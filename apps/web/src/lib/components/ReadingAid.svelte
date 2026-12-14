@@ -30,6 +30,8 @@
 		glossOverrides?: Map<string, ResolvedGloss>;
 		/** Return to the page. */
 		onreturn: () => void;
+		/** A phone held upright (lane 148 fix 2): the notice under the label names the phone, so it shows there only. */
+		phone?: boolean;
 	}
 
 	let {
@@ -40,6 +42,7 @@
 		spotReconstitution,
 		glossOverrides,
 		onreturn,
+		phone = false,
 	}: Props = $props();
 
 	/**
@@ -60,6 +63,7 @@
 	</button>
 
 	<p class="aid-label">{t('aid.label', language)}</p>
+	{#if phone}<p class="aid-notice">{t('aid.phoneNotice', language)}</p>{/if}
 
 	<div class="aid-scroll">
 		{#each verses as verse, verseIndex}
@@ -139,6 +143,17 @@
 		text-align: center;
 		margin: 0;
 		padding: 0.75rem 1rem 0.25rem;
+	}
+
+	/* The phone's notice under the label (lane 148 fix 2): a quiet sentence, in sentence case. */
+	.aid-notice {
+		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-size: 0.8rem;
+		line-height: 1.4;
+		color: var(--ink-secondary, #4a4540);
+		text-align: center;
+		margin: 0;
+		padding: 0.25rem 1.5rem 0.5rem;
 	}
 
 	/* ── The stacks ────────────────────────────────────────── */

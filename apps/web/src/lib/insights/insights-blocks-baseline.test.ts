@@ -17,6 +17,8 @@
  * with `UPDATE_INSIGHTS_BASELINE=1`. After the acoustic-events build, every (a) hash is unchanged; a (b) hash
  * may move only where the new items print, and the lane lists each one.
  *
+ * LANE 148 (2026-12-14) retook the file for fix 4 (Dann's ruled line for a page with no measured voice): exactly the 426 `none`
+ * hashes moved, and every other hash held.
  * STEP 1 (lane 120, 2026-12-09) retook the file after the build. Every (a) hash held; 24 (b) and 24 (c) hashes
  * moved, each by added `event` blocks only (no comment left, none moved behind "more"). The Step 1 report lists
  * them with the added text. `LANE120_DUMP=<dir>` writes each key's blocks as JSON, for such a comparison.
@@ -128,7 +130,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 
 	if (!model) {
 		return [
-			{ group: 'totals', block: { kind: 'silence', heading: T('profile.withheld.heading'), lines: [T('insights.silence.unmeasured')], withheld: [T('profile.withheld.item3'), T('insights.silence.findings')] } },
+			{ group: 'totals', block: { kind: 'silence', lines: [T('insights.silence.begins')] } },
 			{ group: 'free', block: notesBlock(methodLine, null, language) },
 		];
 	}
