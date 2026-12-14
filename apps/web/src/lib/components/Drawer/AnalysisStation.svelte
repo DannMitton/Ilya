@@ -8,7 +8,9 @@
 	 */
 	import type { Snippet } from 'svelte';
 	import type { LoaderState } from '$lib/loader';
-	import { t, type Language } from '$lib/i18n';
+	import { t, tv, type Language } from '$lib/i18n';
+	import ProgressLine from '$lib/components/ProgressLine.svelte';
+	import { megabytes } from '$lib/omr/wait';
 
 	interface Props {
 		loaderState: LoaderState;
@@ -25,6 +27,21 @@
 		showInspector,
 		consoleContent,
 	}: Props = $props();
+
+	/* Lane 147: the dictionary's first load is the shared progress line, one part, in sage. It never falls: today's loader runs 0 to 1 once per
+	   file, so a phase that restarts holds the line where it was. Pulse only while the size is unknown (progress -1). Lane 146b adds
+	   `receivedBytes` and `totalBytes`; until it merges they are read behind a check, and the bytes line stays away. */
+	let held = $state(0);
+	$effect(() => {
+		if (!loaderState.isLoading) held = 0;
+		else if (loaderState.progress >= 0) held = Math.max(held, loaderState.progress);
+	});
+	const sizes = $derived(loaderState as LoaderState & { receivedBytes?: number | null; totalBytes?: number | null });
+	const bytesLine = $derived(
+		typeof sizes.receivedBytes === 'number' && typeof sizes.totalBytes === 'number' && sizes.totalBytes > 0
+			? tv('dict.bytes', language, { done: megabytes(sizes.receivedBytes, language), total: megabytes(sizes.totalBytes, language) })
+			: null
+	);
 </script>
 
 <!-- N.201: THE BAND HEAD REPLACES THE STATION HEADER, and "171ms" LEAVES
@@ -40,16 +57,17 @@
 				{#if loaderState.isLoading}
 					<div class="dict-progress">
 						<span class="dict-progress-text">{t('dict.loading', language)}</span>
-						<div class="dict-progress-track">
-							{#if loaderState.progress >= 0}
-								<div
-									class="dict-progress-fill"
-									style="width: {Math.round(loaderState.progress * 100)}%"
-								></div>
-							{:else}
-								<div class="dict-progress-fill indeterminate"></div>
-							{/if}
-						</div>
+						<ProgressLine
+							parts={[{ id: 'dict', label: '', weight: 1 }]}
+							current="dict"
+							within={held}
+							pulse={loaderState.progress < 0}
+							label={t('dict.loading', language)}
+							valueText={bytesLine ?? undefined}
+							tone="sage"
+							columns="shrink"
+						/>
+						{#if bytesLine}<span class="dict-progress-text">{bytesLine}</span>{/if}
 					</div>
 				{:else}
 					<p class="placeholder-hint">
@@ -95,9 +113,8 @@
 		color: var(--ink-tertiary);
 	}
 
-	/* ── Dictionary progress bar (Kimi spec) ───────────────── */
-	/* Copied with the markup. `RootPanel` keeps no copy: the progress bar is
-	   drawn here and nowhere else. */
+	/* ── Dictionary progress (lane 147: the shared progress line) ── */
+	/* `RootPanel` keeps no copy: the progress line is drawn here and nowhere else. */
 
 	.dict-progress {
 		display: flex;
@@ -113,28 +130,4 @@
 		font-family: var(--font-sans);
 	}
 
-	.dict-progress-track {
-		width: 100%;
-		height: 4px;
-		background: var(--stone-300);
-		border-radius: 2px;
-		overflow: hidden;
-	}
-
-	.dict-progress-fill {
-		height: 100%;
-		background: var(--sage);
-		border-radius: 2px;
-		transition: width 200ms ease;
-	}
-
-	.dict-progress-fill.indeterminate {
-		width: 30%;
-		animation: indeterminate 1.5s ease-in-out infinite;
-	}
-
-	@keyframes indeterminate {
-		0% { transform: translateX(-100%); }
-		100% { transform: translateX(433%); }
-	}
 </style>

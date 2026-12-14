@@ -68,6 +68,7 @@
 	import { routePdf, type PdfRoute } from '$lib/score/ingestion/first-staved-page';
 	import { photoWorkerArgs, readScanAsScore, readingWait } from '$lib/omr/scan';
 	import { restoreStoredScan, type KeptReading } from '$lib/omr/restore';
+	import WaitBar from '$lib/components/WaitBar.svelte'; // lane 147: the reader's wait in the drawer, the one exposed progressbar
 	import { formatLabelKey } from './format-label';
 	import {
 		ingestScoreFile,
@@ -628,10 +629,11 @@
 	     SO THIS COMPONENT RENDERS NOTHING UNTIL A FILE ARRIVES, and everything
 	     it renders after that is an answer about that file: the clef and key
 	     question (N.146: the only question left), the wait, the read report,
-	     the refusals. It
-	     is mounted inside the intake, so every one of them appears where the
-	     file landed. -->
-	{#if ui.kind === 'busy'}
+	     the refusals. It is mounted inside the intake, so every one of them
+	     appears where the file landed. -->
+	{#if ui.kind === 'busy' && ui.key && readingWait.visible}
+		<div class="status"><WaitBar {language} withLine /></div>
+	{:else if ui.kind === 'busy'}
 		<div class="status">
 			<span class="spinner"></span>
 			<span class="status-label">{ui.key ? (readingWait.line(language) ?? T(ui.key)) : ui.label}</span>
@@ -640,10 +642,8 @@
 		<!-- N.145, 2026-09-16. THE SCORE HAS ALREADY ARRIVED: `announceArrival`
 		     (or, for a restore, `onMount`) has already called `oningested`.
 		     Nothing below is a question; it is what stays on screen about the
-		     file that just landed, until the singer dismisses it or drops
-		     another. Try another file and Continue to analysis are gone: the
-		     receipt's Clear and Replace already do the first job, and there is
-		     nothing left to continue to. -->
+		     file that just landed, until the singer dismisses it or drops another. Try another file and Continue to analysis
+		     are gone: the receipt's Clear and Replace already do the first job, and there is nothing left to continue to. -->
 		<div class="result">
 			<p class="format-label">{T(formatLabelKey(ui.ingested.provenance, ui.ingested.result.score.source.origin, ui.scanKind))}</p>
 			{#if showBanner}

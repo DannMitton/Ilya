@@ -60,8 +60,12 @@ describe('ReadingWait', () => {
 		const w = new ReadingWait();
 		w.begin();
 		w.progress(prog(3, 4));
+		// Lane 147: a page's staffs are 0.55 of its span and the last page keeps a closing span, so all staffs of page 3 are not the whole
+		// read any more; the restart still holds the fill where it was.
+		const held = w.state.fill;
+		expect(held).toBeGreaterThan(0.66);
 		w.progress(prog(1, 1));
-		expect(w.state.fill).toBe(1);
+		expect(w.state.fill).toBe(held);
 		expect(w.line('en')).toBe('Reading your score · page 3 of 3');
 		expect(w.line('fr')).toBe('Lecture de votre partition · page 3 sur 3');
 	});

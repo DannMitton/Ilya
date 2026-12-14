@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,459 keys.
+   This file holds 1,466 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -35,7 +35,7 @@
    console.        2  lib/components/Drawer/AnalysisStation.svelte
    correct.       51  lib/score/CorrectionSurface.svelte, lib/score/correction.ts, lib/score/correction-verbs.svelte.ts, lib/score/MarkCells.svelte
    cosmetic.      15  lib/components/Drawer/NotationFields.svelte
-   dict.           3  lib/components/Paper/TitlePage.svelte, lib/components/Drawer/AnalysisStation.svelte, lib/one-action.ts
+   dict.           4  lib/components/Paper/TitlePage.svelte, lib/components/Drawer/AnalysisStation.svelte, lib/one-action.ts
    display.        5  no literal consumer found
    drawer.         4  lib/components/Drawer/Drawer.svelte, lib/score/CorrectionSurface.svelte
    engraving.      5  no literal consumer found
@@ -89,7 +89,7 @@
    voiceIntake.   60  lib/voice/DescribeVoice.svelte, lib/voice/InsightsShares.svelte, lib/voice/IntakeScale.svelte, lib/voice/VoiceTypeIntake.svelte
    voiceType.     46  lib/voice/VoiceTypeIntake.svelte, lib/voice/voiceTypes.ts, lib/voice/VoiceTypeFirst.svelte, lib/voice/OutsideNote.svelte
    vowel.         11  lib/voice/vowel-names.ts, lib/melody/legend.ts
-   wait.           2  lib/components/ReadingWait.svelte, lib/omr/wait.ts, lib/score/ScoreUploader.svelte
+   wait.           8  lib/components/ReadingWait.svelte, lib/components/WaitBar.svelte, lib/omr/wait.ts, lib/score/ScoreUploader.svelte
    watch.         46  the watch list: lib/analysis/watchlist.ts, lib/analysis/gates.ts, lib/melody/transposition-ruler.ts
    welcome.        6  the welcome sheet: lib/components/Welcome/WelcomeSheet.svelte (its Begin is `calib.welcome.beginButton`)
    witness.        8  no literal consumer found (its component was removed)
@@ -122,6 +122,8 @@ const strings: Record<string, Record<Language, string>> = {
 
 	// ── Dictionary status ────────────────────────────────────
 	'dict.loading':                { en: 'Loading dictionary\u2026',     fr: 'Chargement du dictionnaire\u2026' },
+	// Lane 147, RATIFIED by Dann 2026-12-14 05:53 UTC.
+	'dict.bytes':                  { en: '{done} of {total}\u00a0MB', fr: '{done}\u00a0Mo sur {total}\u00a0Mo' },
 	'dict.words':                  { en: 'words',                        fr: 'mots' },
 	'dict.inflections':            { en: 'inflections',                  fr: 'flexions' },
 
@@ -1196,10 +1198,17 @@ const strings: Record<string, Record<Language, string>> = {
 	// tier. Every French term here is adopted, ordinary musical French:
 	// clé, armure, dièse, bémol, portée, interligne, silence. Nothing coined.
 	'upload.status.readingPage':   { en: 'Reading the print…', fr: 'Lecture de l’imprimé…' },
-	'upload.status.preparingReader': { en: 'Ilya is reading the notes off your page. Starting the reader might take about one minute, then a few seconds for each page of music after that.', fr: 'Ilya lit les notes sur votre page. Le démarrage du lecteur peut prendre environ une minute, et après quelques secondes par page de partition.' },
+	'upload.status.preparingReader': { en: 'Ilya is reading the notes from your page. The first time you read a score on this device, Ilya downloads its score reader first.', fr: 'Ilya lit les notes sur votre page. La première fois que vous lisez une partition sur cet appareil, Ilya télécharge d’abord son lecteur de partitions.' },
 	// The wait for the reader, shown on the Paper (`brief-code-wait-on-the-paper_r1_2026-10-07.md`). RATIFIED by Dann 2026-10-07 20:24. {page} and {pages} are filled at render, so the line follows the language.
 	'wait.reading': { en: 'Reading your score · page {page} of {pages}', fr: 'Lecture de votre partition · page {page} sur {pages}' },
 	'wait.once': { en: 'Ilya reads each score once and keeps the reading.', fr: 'Ilya ne lit chaque partition qu’une fois et en garde la lecture.' },
+	// Lane 147, the shared progress line: the step under way, and a page's part. RATIFIED by Dann 2026-12-14 05:53 UTC ("all yes").
+	'wait.step.download': { en: 'Downloading the score reader · {done} of {total}\u00a0MB', fr: 'Téléchargement du lecteur de partitions · {done}\u00a0Mo sur {total}\u00a0Mo' },
+	'wait.step.staves': { en: 'Finding the staves', fr: 'Repérage des portées' },
+	'wait.step.staff': { en: 'Reading staff {k} of {n}', fr: 'Lecture de la portée {k} sur {n}' },
+	'wait.step.words': { en: 'Placing the words', fr: 'Mise en place des paroles' },
+	'wait.step.metre': { en: 'Reading the time signatures', fr: 'Lecture des chiffrages de mesure' },
+	'wait.part.page': { en: 'Page {n}', fr: 'Page {n}' },
 	'upload.format.imageReader':   { en: 'Format: photograph → MusicXML', fr: 'Format\u00a0: photographie → MusicXML' },
 	'upload.format.pdfReader':     { en: 'Format: PDF → MusicXML', fr: 'Format\u00a0: PDF → MusicXML' },
 	'upload.banner.reader':        { en: 'This score is Ilya’s synthesis from an image (scan or photograph). The optical recognition of musical notes and printed text is imperfect, so you should check Ilya’s reading against your original source. You may rectify any errors through the Loupe’s CORRECTIONS pane.', fr: 'Cette partition est la synthèse qu’Ilya a faite à partir d’une image (numérisation ou photographie). La reconnaissance optique des notes de musique et du texte imprimé est imparfaite; vérifiez donc la lecture d’Ilya sur votre source originale. Vous pouvez corriger toute erreur dans le volet CORRECTIONS de la loupe.' },
