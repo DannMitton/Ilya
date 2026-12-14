@@ -181,8 +181,8 @@
 	   `--desk-fill` is the one desk value `.app-content` declares, and custom
 	   properties inherit, so the band is always the desk under it. The
 	   box-shadow spread carries the fill to both edges of the page area and
-	   the clip-path keeps it to the head's own height, so the sheet's shadow
-	   cannot slide past the band's ends. `e2e/desk-head-band.test.ts` checks
+	   the clip-path keeps it to the head's own height (plus headroom for the
+	   tap boxes), so the sheet's shadow cannot slide past the band's ends. `e2e/desk-head-band.test.ts` checks
 	   the fill is opaque, so a refactor cannot quietly undo this again. */
 	.desk-head {
 		position: sticky;
@@ -205,20 +205,35 @@
 		padding: 0.35rem 0 0.6rem;
 		background-color: var(--desk-fill, var(--desk-surface, #D8D4C8));
 		box-shadow: 0 0 0 100vmax var(--desk-fill, var(--desk-surface, #D8D4C8));
-		clip-path: inset(0 -100vmax 0 -100vmax);
+		/* 24 px of headroom above the band, so lane 148's 44 px tap boxes around the
+		   tabs and links (they reach 3 px above the band) are not clipped away. That
+		   strip only ever paints the desk's own colour over the desk. */
+		clip-path: inset(-24px -100vmax 0 -100vmax);
 	}
 
 	/* The hairline, full width, only while page content is beneath the band.
 	   A line, not a shadow (Fable's review): the band is part of the desk,
 	   not a layer floating over it. Ink at the 24 percent the mocks used. */
+	/* The line is one 300 px tile, repeated edge to edge by box-shadows from
+	   1200 px left of the head to 2700 px right of it, never one wider box: a
+	   box past the page area's edge widened `.main-content`'s scroll area
+	   (measured 2308 px wide at 1440, 1210 px at 390), so a sideways swipe
+	   panned the page. Shadows paint without adding scroll area, and the tiles
+	   do not overlap, so the line keeps one tone (overlapping copies darkened
+	   where they met). The page area's own edge clips what is left over. */
 	.desk-head::after {
+		--line: rgba(26, 22, 18, 0.24);
 		content: '';
 		position: absolute;
-		left: -100vmax;
-		right: -100vmax;
+		left: 0;
 		bottom: 0;
+		width: 300px;
 		height: 1px;
-		background: rgba(26, 22, 18, 0.24);
+		background: var(--line);
+		box-shadow:
+			-1200px 0 var(--line), -900px 0 var(--line), -600px 0 var(--line), -300px 0 var(--line),
+			300px 0 var(--line), 600px 0 var(--line), 900px 0 var(--line), 1200px 0 var(--line),
+			1500px 0 var(--line), 1800px 0 var(--line), 2100px 0 var(--line), 2400px 0 var(--line);
 		opacity: 0;
 		pointer-events: none;
 	}

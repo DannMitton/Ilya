@@ -29,10 +29,27 @@ test('desk: LEARN text scrolls under the band, not through it, and the hairline 
 	await page.locator('#tab-learn').click();
 	await page.locator('.main-content .reading-inner a').first().click();
 	const head = page.locator('.desk-head');
-	await page.evaluate(() => { document.querySelector('.main-content')!.scrollTop = 0; });
-	await expect(head).not.toHaveClass(/covering/);
-	await page.evaluate(() => { document.querySelector('.main-content')!.scrollTop = 1200; });
-	await expect(head).toHaveClass(/covering/);
+	// The LEARN link scrolls the page a little after the click; let that settle (two reads 300 ms apart agree) before going to the top.
+	await expect
+		.poll(async () => {
+			const a = await page.evaluate(() => document.querySelector('.main-content')!.scrollTop);
+			await page.waitForTimeout(300);
+			return a === (await page.evaluate(() => document.querySelector('.main-content')!.scrollTop));
+		})
+		.toBe(true);
+	await expect
+		.poll(async () => {
+			await page.evaluate(() => { document.querySelector('.main-content')!.scrollTop = 0; });
+			return (await head.getAttribute('class')) ?? '';
+		})
+		.not.toMatch(/covering/);
+	// Scroll inside the poll: on a cold first load the LEARN screen can still be settling (and resetting its scroll) after the click.
+	await expect
+		.poll(async () => {
+			await page.evaluate(() => { document.querySelector('.main-content')!.scrollTop = 1200; });
+			return (await head.getAttribute('class')) ?? '';
+		})
+		.toMatch(/covering/);
 	// The space between the pair and the links belongs to the band: a tap there reaches the band, not the text beneath it.
 	const hit = await page.evaluate(() => {
 		const pair = document.querySelector('.desk-head .pair')!.getBoundingClientRect();
@@ -41,6 +58,12 @@ test('desk: LEARN text scrolls under the band, not through it, and the hairline 
 		return !!el.closest('.desk-head');
 	});
 	expect(hit).toBe(true);
-	await page.evaluate(() => { document.querySelector('.main-content')!.scrollTop = 0; });
-	await expect(head).not.toHaveClass(/covering/);
+	// The band and its line reach the page area's edges without widening it: no sideways scroll.
+	expect(await page.evaluate(() => { const m = document.querySelector('.main-content')!; return m.scrollWidth - m.clientWidth; })).toBe(0);
+	await expect
+		.poll(async () => {
+			await page.evaluate(() => { document.querySelector('.main-content')!.scrollTop = 0; });
+			return (await head.getAttribute('class')) ?? '';
+		})
+		.not.toMatch(/covering/);
 });
