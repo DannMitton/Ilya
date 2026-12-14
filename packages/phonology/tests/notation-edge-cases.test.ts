@@ -241,13 +241,13 @@ describe('Task 7c: Notation and Edge Cases', () => {
   describe('j-glide: after ъ (hard sign)', () => {
 
     it('adds j-glide after ъ in объявить', () => {
-      // объявить (stress=2): ʌbjiˈvʲitʲ
+      // объявить (stress=2): ɑbjiˈvʲitʲ. The word-initial о is [ɑ] however far from the stress (Grayson 2012, p. 97; lane 157)
       // Note: pretonic я after j-glide (from ъ) and before soft в:
       // transcribeVowel sees isPrecededByPal=true, isFollowedByPal=true
       // → interpalatal internally → pretonic я → i
       // But the LOG feature flags interpalatal=false (ъ blocks the feature flag)
       const result = transcribeWord('объявить');
-      expect(result.ipa).toBe('ʌbjiˈvʲitʲ');
+      expect(result.ipa).toBe('ɑbjiˈvʲitʲ');
     });
 
     it('adds j-glide after ъ in объём', () => {

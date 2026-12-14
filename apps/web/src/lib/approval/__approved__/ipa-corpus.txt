@@ -38,7 +38,7 @@ Dictionary entries loaded: 943106
 
 ── Парус (Lermontov) ──
 Белеет парус одинокий
-  bʲi ˈlʲe jɪt ˈpɑ rus ʌ dʲi ˈno kɨj
+  bʲi ˈlʲe jɪt ˈpɑ rus ɑ dʲi ˈno kɨj
 В тумане моря голубом!..
   → ftu ˈmɑ ɲɪ mɑ ˈrʲɑ ɡʌ ɫu ˈbom
 Что ищет он в стране далекой?
@@ -52,7 +52,7 @@ Dictionary entries loaded: 943106
 Увы, он счастия не ищет
   u ˈvɨ ˈon ʃʲʃʲɑsʲ tʲi jɑ → ɲɪ ˈi ʃʲʃʲɪt
 И не от счастия бежит!
-  ˈi → → ɲɪ ʌt ʃʲʃʲɑsʲ tʲi jɑ bʲɪ ˈʒɨt
+  ˈi → → ɲɪ ɑt ʃʲʃʲɑsʲ tʲi jɑ bʲɪ ˈʒɨt
 Под ним струя светлей лазури,
   → pɑd ˈɲim stru ˈjɑ sʲvʲitʲ ˈlʲej ɫɑ ˈzu rʲi
 Над ним луч солнца золотой...
