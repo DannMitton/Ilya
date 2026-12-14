@@ -291,3 +291,43 @@ describe('joining while looking at the pages', () => {
 		expect(out.musicXml).toBe(joinPages([xml]));
 	});
 });
+
+describe('what the reader tells the wait (lane 147)', () => {
+	/** A recognizer that reports a `models` event on homr-web's every-model total, then answers music with one staff box. */
+	function reporting(backend: string, answer: Answer) {
+		return {
+			backend,
+			backendReason: 'stand-in',
+			recognizePage: async (_: Blob, o: { onProgress?: (p: { stage: string; done: number; total: number }) => void }) => {
+				o.onProgress?.({ stage: 'models', done: 500, total: 189_231_827 });
+				o.onProgress?.({ stage: 'xml', done: 1, total: 1 });
+				return answer.ok ? { ...answer, staves: [{ x: 0, y: 0, w: 0.8, h: 0.1 }] } : answer;
+			},
+			dispose: async () => undefined,
+		} as unknown as Recognizer;
+	}
+
+	it('gives the bytes a read fetches as the models total, and starts and settles each page\'s words and metre', async () => {
+		const seen: string[] = [];
+		const { d } = deps(NO_F16, async () => reporting('wasm', MUSIC));
+		d.metres = async () => null;
+		d.underlay = async () => null;
+		await makeReader(d).read(pages(2), (p) => seen.push(`${p.page}/${p.pages} ${p.stage} ${p.done}/${p.total}`));
+		expect(seen[0]).toBe('1/2 models 500/157482318');
+		for (const page of [1, 2]) {
+			for (const tail of ['metre', 'words']) {
+				expect(seen).toContain(`${page}/2 ${tail} 0/1`);
+				expect(seen).toContain(`${page}/2 ${tail} 1/1`);
+			}
+		}
+	});
+
+	it('marks the second pass on WebAssembly with a retry', async () => {
+		const seen: string[] = [];
+		const g = reporting('webgpu', NOT_MUSIC);
+		const w = reporting('wasm', MUSIC);
+		const { d } = deps(WEBGPU, async (prefer) => (prefer === 'webgpu' ? g : w));
+		await makeReader(d).read(pages(1), (p) => seen.push(`${p.stage} ${p.total}`));
+		expect(seen).toEqual(['models 102443298', 'xml 1', 'retry 0', 'models 157482318', 'xml 1']);
+	});
+});

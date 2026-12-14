@@ -48,6 +48,7 @@ import { markCarriedWords, type SongCarried } from './carried-words';
 import type { KeptSystem } from './kept-bands';
 import { choosePathFor, type GpuLike, type PathChoice, type PreferredBackend } from './path-choice';
 import { describeError } from './underlay-reader';
+import { readBytesFor } from './model-bytes';
 
 /**
  * Where the models are served. Same origin by default. A deployment that
@@ -60,12 +61,16 @@ export const OMR_MODELS_BASE: string =
 /** Where onnxruntime-web's `.wasm` and `.mjs` files are served. */
 export const ORT_WASM_BASE = '/omr/ort/';
 
-/** Progress of a read of several pages: which page, and homr-web's own stage. */
+/**
+ * Progress of a read of several pages: which page, and homr-web's own stage, or one of Ilya's own (lane 147): `words` and `metre` start
+ * (0 of 1) when a page's notes are written and settle (1 of 1) when that page's underlay or time-signature read ends; `retry` marks the
+ * second pass on WebAssembly. A `models` event's total is the bytes this read fetches (`model-bytes.ts`), not homr-web's every model.
+ */
 export interface OmrProgress {
 	/** 1-based. */
 	page: number;
 	pages: number;
-	stage: Progress['stage'];
+	stage: Progress['stage'] | 'words' | 'metre' | 'retry';
 	done: number;
 	total: number;
 }
@@ -282,6 +287,16 @@ function readWords(read: ReadUnderlay | undefined, image: Blob, musicXml: string
 		});
 }
 
+/**
+ * A page's words or metre read, reported as it starts (0 of 1) and as it settles (1 of 1), for the wait's closing span (lane 147). No read: the
+ * page answers null at once and reports nothing.
+ */
+function settles<T>(read: Promise<T | null> | null, report: (done: number, total: number) => void): Promise<T | null> {
+	if (!read) return Promise.resolve(null);
+	report(0, 1);
+	return read.finally(() => report(1, 1));
+}
+
 /** Makes the reader. One per app; tests make their own with fakes. */
 export function makeReader(deps: ReaderDeps): Reader {
 	let held: Held | null = null;
@@ -329,17 +344,19 @@ export function makeReader(deps: ReaderDeps): Reader {
 		const image: number[] = [];
 		const metres: Promise<MetreSeen[] | null>[] = [];
 		const underlay: Promise<UnderlayPage | null>[] = [];
+		const fetched = readBytesFor(rec.backend);
 		for (let i = 0; i < images.length; i++) {
+			const at = (stage: OmrProgress['stage'], done: number, total: number) => onProgress?.({ page: i + 1, pages: images.length, stage, done, total });
 			const result = await rec.recognizePage(images[i], {
 				ocr: false,
-				onProgress: (p) => onProgress?.({ page: i + 1, pages: images.length, stage: p.stage, done: p.done, total: p.total }),
+				onProgress: (p) => (p.stage === 'models' ? at('models', Math.min(p.done, fetched), fetched) : at(p.stage, p.done, p.total)),
 			});
 			if (result.ok) {
 				xmls.push(result.musicXml);
 				staves.push(wideStaves(result.staves));
 				image.push(i);
-				metres.push(deps.metres && Array.isArray(result.staves) ? deps.metres(images[i], result.musicXml, result.staves) : Promise.resolve(null));
-				underlay.push(readWords(deps.underlay, images[i], result.musicXml, result.staves));
+				metres.push(settles(deps.metres && Array.isArray(result.staves) ? deps.metres(images[i], result.musicXml, result.staves) : null, (d, n) => at('metre', d, n)));
+				underlay.push(settles(deps.underlay && Array.isArray(result.staves) ? readWords(deps.underlay, images[i], result.musicXml, result.staves) : null, (d, n) => at('words', d, n)));
 				continue;
 			}
 			if (result.error === 'not_music') continue;
@@ -384,6 +401,7 @@ export function makeReader(deps: ReaderDeps): Reader {
 			const ended = found.failure ? `error ${found.failure.error}` : 'every page answered not_music';
 			note = `the WebGPU read ended with ${ended}, so the pages were read again on WebAssembly`;
 			await dispose(mine, rec);
+			onProgress?.({ page: 0, pages: images.length, stage: 'retry', done: 0, total: 0 });
 			mine = acquire(WASM, note);
 			try {
 				rec = await mine.recognizer;
