@@ -83,7 +83,7 @@ Lane B (cloud-lane-150) found ванна printing « vannes ». Cause: French Wi
 
 **Counts:** 4,275 forms stripped; 2,004 gloss-tier lines emptied and removed; 3,682 short glosses blanked. Two new machine batches (a3-7, a3-8: 162 headwords, same prompt 1d58149589f4) translate the repertoire words this left blank. Totals now: 1,026 short and 1,372 full machine glosses (275 new gloss lines).
 
-**Repertoire gate:** page gaps 3 words (б, откликнуться, and none else listed; the six surname exceptions from section 5 are now translated), card gaps 0. Idempotent (dry rerun keeps b790ef84). Full `pnpm test` green: dictionary 259, blurb 180, score-parser 1004 + 5 skipped, phonology 471, web 7579 + 5 skipped, integration 182. Payload gzip -9: core 5.80 MB, gloss 5.08 MB.
+**Repertoire gate:** page gaps 2 words (б and откликнуться, both listed; the six surname exceptions from section 5 are now translated), card gaps 0. Idempotent (dry rerun keeps b790ef84). Full `pnpm test` green: dictionary 259, blurb 180, score-parser 1004 + 5 skipped, phonology 471, web 7579 + 5 skipped, integration 182. Payload gzip -9: core 5.80 MB, gloss 5.08 MB.
 
 **Known cost:** the capital-letter test also drops a few correct loanword glosses that French Wiktionnaire capitalised (« Océan » on океан, « Naïade »). In the repertoire these are now machine glosses; elsewhere they fall back to the lemma or to English until lane B fills them. A wrong name under a word costs a singer more than a blank. ванна itself is outside the poem library, so it prints blank until lane B translates it.
 
