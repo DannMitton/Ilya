@@ -2109,7 +2109,7 @@
 
 						<p>Ces cas occupent deux paliers distincts au-delà des règles phonologiques. Dans l’un, la cause est connue mais son application est imprévisible. Dans l’autre, le mécanisme est descriptible mais son occurrence est gouvernée par le lexique. Dans les deux, le fil conducteur tient à l’étymologie et à la tradition. On peut nommer la cause après coup. On ne peut engendrer la règle d’avance.</p>
 
-						<p><em>Ilya</em> rend compte de ces cas par des annotations ciblées&#160;: propres à chaque mot, référencées, et délibérément non généralisantes. <em>Ilya</em> ne présente pas ces cas comme des règles que vous auriez manquées, car aucune règle n’existait à manquer.</p>
+						<p>Pour des mots comme скучно et конечно, <em>Ilya</em> porte une note sur le mot, avec une référence qui permet de pousser plus loin. <em>Ilya</em> ne présente pas ces cas comme des règles que vous auriez manquées, car aucune règle n’existait à manquer.</p>
 
 						<p>Ce qu’<em>Ilya</em> ne pourra jamais faire, c’est remplacer le savoir qui vit dans le corps, dans la tradition et dans le studio. <em>Ilya</em> vous prépare à ces conversations, mais ne saurait s’y substituer. Nous sommes convaincus que cette forme de transmission exigera toujours une expertise humaine, et nous y voyons une richesse de l’art vocal, non une limite.</p>
 
@@ -4192,7 +4192,7 @@
 
 						<p>These cases occupy two distinct tiers beyond the phonological rules. In one, the cause is known but its application is unpredictable. In the other, the mechanism is describable but its occurrence is lexically governed. In both, the through-line is etymology and tradition. We can name the cause after the fact. We cannot generate the rule before the fact.</p>
 
-						<p><em>Ilya</em> accounts for these cases through targeted annotations: word-specific, cited, and deliberately non-generalizing. <em>Ilya</em> does not frame these cases as rules the singer missed, because no rule was there to miss.</p>
+						<p>For words such as скучно and конечно, <em>Ilya</em> carries a note on the word, with citation for easy follow-up. <em>Ilya</em> does not frame these cases as rules the singer missed, because no rule was there to miss.</p>
 
 						<p>What <em>Ilya</em> can never do is replace the knowledge that lives in the body, the tradition, and the studio. <em>Ilya</em> prepares the singer for these conversations, but it cannot replace them. We are persuaded that this kind of tutoring will always require human expertise, and we consider that a feature of the art form, not a limitation.</p>
 
