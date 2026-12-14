@@ -9,8 +9,15 @@
  * the other's coverage on equal terms; neither is a default.
  *
  * The marker signals language substitution only. Machine-translation origin
- * (the future T siglum) is a separate fact carried by a separate mark.
+ * is a separate fact carried by a separate mark: the circled T (lane 149),
+ * from the entry's `T` flag, shown before the senses.
+ *
+ * Lane 149 (French gloss fill): before falling back to the other language, the
+ * card takes the LEMMA's full gloss in the interface language, so a form shows
+ * its headword's French rather than its own English. The gloss fill translates
+ * headwords only, and forms inherit this way.
  */
+import { extractCleanGloss, extractLemmaFromGloss, isGrammatical, lookupFullEntry } from '@ilya/dictionary';
 
 export type GlossLanguage = 'en' | 'fr';
 
@@ -21,7 +28,13 @@ export interface ResolvedFullGloss {
 	source: GlossLanguage;
 	/** True when source differs from the interface language. */
 	fallback: boolean;
+	/** Lane 149: the text is a machine translation (the supplying entry's `T`). */
+	machine?: boolean;
+	/** Lane 149: the text is the lemma's, not the form's own. */
+	fromLemma?: boolean;
 }
+
+type FullGlossEntry = { E?: string; F?: string; T?: 1; l?: string };
 
 /**
  * Resolve the full gloss for an entry in the given interface language.
@@ -31,16 +44,47 @@ export interface ResolvedFullGloss {
  * Pure function; exported for tests.
  */
 export function resolveFullGloss(
-	entry: { E?: string; F?: string },
-	lang: GlossLanguage
+	entry: FullGlossEntry,
+	lang: GlossLanguage,
+	lemmaEntry?: FullGlossEntry | null
 ): ResolvedFullGloss | null {
 	const own = lang === 'fr' ? entry.F : entry.E;
 	const other = lang === 'fr' ? entry.E : entry.F;
 	if (own) {
-		return { text: own, source: lang, fallback: false };
+		return { text: own, source: lang, fallback: false, ...(lang === 'fr' && entry.T === 1 ? { machine: true } : {}) };
+	}
+	const lemmaOwn = lemmaEntry ? (lang === 'fr' ? lemmaEntry.F : lemmaEntry.E) : undefined;
+	if (lemmaOwn) {
+		return { text: lemmaOwn, source: lang, fallback: false, fromLemma: true, ...(lang === 'fr' && lemmaEntry!.T === 1 ? { machine: true } : {}) };
 	}
 	if (other) {
 		return { text: other, source: lang === 'fr' ? 'en' : 'fr', fallback: true };
 	}
 	return null;
+}
+
+/**
+ * The card's full gloss for one dictionary entry: `resolveFullGloss` with the
+ * entry's lemma looked up in the live dictionary (element 0 of a homograph),
+ * where the lemma is another word, or else the word its full gloss points at.
+ */
+export function resolveCardGloss(entry: FullGlossEntry, word: string, lang: GlossLanguage): ResolvedFullGloss | null {
+	// The lemma where it is another word; then, where a full gloss only points at another word
+	// ("a shortened version of и́ли : …", "dated form of свида́ние"), that word: at most two steps.
+	const own = lang === 'fr' ? 'F' : 'E';
+	const seen = new Set([word.toLowerCase()]);
+	let from: FullGlossEntry = entry;
+	let lemma: FullGlossEntry | null = null;
+	for (let step = 0; step < 2 && !lemma?.[own]; step++) {
+		let l = (from.l ?? '').toLowerCase();
+		if ((!l || seen.has(l)) && from.E && isGrammatical(extractCleanGloss(from.E))) l = extractLemmaFromGloss(from.E.split(';')[0]) ?? '';
+		if (!l || seen.has(l)) break;
+		seen.add(l);
+		const hit = lookupFullEntry(l) as FullGlossEntry | FullGlossEntry[] | null;
+		const next = Array.isArray(hit) ? (hit[0] ?? null) : hit;
+		if (!next) break;
+		lemma = next;
+		from = next;
+	}
+	return resolveFullGloss(entry, lang, lemma);
 }

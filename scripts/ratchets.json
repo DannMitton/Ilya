@@ -10,7 +10,7 @@
     "apps/web/src/lib/components/Reading/GuideContent.svelte": 1639,
     "packages/score-parser/src/staff-renderer.ts": 3328,
     "apps/web/src/lib/score/Loupe.svelte": 2964,
-    "apps/web/src/lib/components/Drawer/InspectorPanel.svelte": 2397,
+    "apps/web/src/lib/components/Drawer/InspectorPanel.svelte": 2396,
     "packages/phonology/src/engine.ts": 2041,
     "apps/web/src/lib/voice/CalibrationWizard.svelte": 1116,
     "apps/web/src/lib/components/Drawer/Drawer.svelte": 1924,
@@ -21,6 +21,6 @@
     "apps/web/src/lib/score/CorrectionSurface.svelte": 1056,
     "packages/score-parser/src/mnx-parser.ts": 1170,
     "packages/score-parser/src/musicxml-parser.ts": 1162,
-    "apps/web/src/lib/pipeline.ts": 890
+    "apps/web/src/lib/pipeline.ts": 875
   }
 }

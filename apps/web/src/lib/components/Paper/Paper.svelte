@@ -100,7 +100,7 @@
 	const totalPages = $derived(pages.length);
 
 	/** The footer reserve is measured over the whole document's legend and credit, so it holds for every page. */
-	const wholeLegend = $derived(buildProvenanceLegend(lines, language, spotReconstitution));
+	const wholeLegend = $derived(buildProvenanceLegend(lines, language, spotReconstitution, false, glossOverrides));
 	const wholeCredit = $derived(showsRichterIpa(lines));
 
 	/** What the measurement depends on besides `lines`: anything that can change a word's width. */
@@ -173,7 +173,7 @@
 		     so a page carrying an `R` carries its legend entry and a page
 		     without one does not. Dann's ruling of 2026-08-21: "When a sigil
 		     prints to the page it must be decoded with a legend." -->
-		{@const legendItems = buildProvenanceLegend(pageLines, language, spotReconstitution)}
+		{@const legendItems = buildProvenanceLegend(pageLines, language, spotReconstitution, false, glossOverrides)}
 		{#if i === 0}
 			<TitlePage
 				lines={pageLines}

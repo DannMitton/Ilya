@@ -222,6 +222,9 @@ export const CURATED_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['трава', { en: 'grass', fr: 'herbe' }],
   ['сплетаются', { en: 'to intertwine', fr: 's’entrelacer' }],
   ['долетает', { en: 'to reach (in flight)', fr: 'parvenir' }],
+  // Lane 149 (A4, phone critique 2026-12-14): the English Wiktionary lists the military sense
+  // ("to report for duty") first, so явилась printed "to report" beside « apparaître ». By lemma.
+  ['явиться', { en: 'to appear', fr: 'apparaître' }],
   // Test words
   ['резчик', { en: 'carver, cutter', fr: 'graveur' }],
   // v6.0.115: Silent cluster demo word

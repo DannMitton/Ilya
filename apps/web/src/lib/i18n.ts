@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,459 keys.
+   This file holds 1,461 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -46,10 +46,10 @@
    guide.          5  lib/components/Reading/GuideSources.svelte, lib/components/Drawer/Drawer.svelte
    input.          8  lib/components/Drawer/IntakePanel.svelte
    insights.     229  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
-   inspector.     57  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte
+   inspector.     58  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte
    intake.        54  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           38  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
-   legend.         7  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
+   legend.         8  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
    loupe.        142  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
    lyrics.         3  lib/components/Drawer/IntakeViews.svelte (the receipt line and the tap note of the join of Poem to a scan's Lyrics)
    markup.         2  lib/melody/melody-pages.ts
@@ -1067,7 +1067,10 @@ const strings: Record<string, Record<Language, string>> = {
 	// ── Per-page provenance legend ───────────────────────────
 	'legend.user-dictionary':      { en: 'Verified in dictionary',       fr: 'Vérifié dans le dictionnaire' },
 	'legend.user-composer':        { en: 'Composer setting',             fr: 'Réglage de la partition' },
-	'legend.user-override':        { en: 'User override',                fr: 'Correction manuelle' },
+	// Lane 149, ruled by Dann 2026-12-14 06:00 UTC: the torso now marks a typed gloss as well as a set stress.
+	'legend.user-override':        { en: 'Manual entry',                 fr: 'Saisie manuelle' },
+	// Lane 149, ruled by Dann 2026-12-14 06:01 UTC: the circled T after a machine-translated French gloss.
+	'legend.machine-translation':  { en: 'Machine translation: check it, edit it', fr: 'Traduction automatique\u00a0: vérifiez-la, modifiez-la' },
 	'legend.yo':                   { en: 'ё stress',                     fr: 'Accent de ё' },
 	'legend.inferred':             { en: 'Verify stress',                fr: 'Vérifier l\u2019accent' },
 	'legend.spot-reconstitution':  { en: 'Spot reconstitution',          fr: 'Reconstitution ponctuelle' },
@@ -2751,6 +2754,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'inspector.rhyme.setAside':    { en: 'Stage reading, in place of the rhyme with «{word}».', fr: 'Prononciation scénique, plutôt que la rime avec «\u00a0{word}\u00a0».' },
 	'inspector.resetWordAria':     { en: 'Reset word to engine defaults', fr: 'Réinitialiser le mot aux valeurs par défaut' },
 	'inspector.editGlossAria':     { en: 'Edit gloss',                   fr: 'Modifier la glose' },
+	// Lane 149, ruled by Dann 2026-12-14 06:01 UTC: the word card's line beside the circled T, above the gloss field.
+	'inspector.machineGlossLine':  { en: 'Machine translation. Check it, and type your own below if you prefer.', fr: 'Traduction automatique. Vérifiez-la, et saisissez la vôtre ci-dessous si vous préférez.' },
 	// The dictionary entry's part of speech (walk 5: « adjective » stood in English on the French page). RATIFIED by Dann
 	// 2026-12-09 08:52 Toronto (project chat), the grammar's ordinary French names.
 	'inspector.pos.noun': { en: 'noun', fr: 'nom' },

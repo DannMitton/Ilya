@@ -55,3 +55,21 @@ describe('Full-gloss resolution — bilateral cross-language fallback (decision 
 		expect(resolveFullGloss({ E: '', F: '' }, 'fr')).toBeNull();
 	});
 });
+
+describe('lane 149: the card takes the lemma’s gloss in the interface language, and the T', () => {
+	const lemma = { E: 'fleeting, passing', F: 'fugace, passager', T: 1 as const };
+	it('a form with only English takes its lemma’s French, marked machine', () => {
+		expect(resolveFullGloss({ E: 'fleeting' }, 'fr', lemma)).toEqual({ text: 'fugace, passager', source: 'fr', fallback: false, fromLemma: true, machine: true });
+	});
+	it('the form’s own French wins, and carries its own T', () => {
+		expect(resolveFullGloss({ F: 'éphémère', T: 1 }, 'fr', lemma)).toEqual({ text: 'éphémère', source: 'fr', fallback: false, machine: true });
+		expect(resolveFullGloss({ F: 'éphémère' }, 'fr', lemma)).toEqual({ text: 'éphémère', source: 'fr', fallback: false });
+	});
+	it('English is never marked', () => {
+		expect(resolveFullGloss({ E: 'fleeting' }, 'en', lemma)).toEqual({ text: 'fleeting', source: 'en', fallback: false });
+	});
+	it('with no lemma French, the EN chip as before', () => {
+		expect(resolveFullGloss({ E: 'fleeting' }, 'fr', { E: 'x' })).toEqual({ text: 'fleeting', source: 'en', fallback: true });
+	});
+});
+

@@ -5,7 +5,7 @@
 	import { applyNotationPreferences } from '@ilya/phonology';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
-	import { resolveFullGloss } from '$lib/gloss-resolve'; import { glossToWrite, type ResolvedGloss } from '$lib/text/gloss-edit'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
+	import { resolveCardGloss } from '$lib/gloss-resolve'; import { glossToWrite, type ResolvedGloss } from '$lib/text/gloss-edit'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
 
 	import { openSyllabify, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils';
 
@@ -877,11 +877,12 @@
 	}
 
 	const glossaryText = $derived(glossary?.get(word.lemma, word.cleanWord, language));
+	const cardSigil = $derived(glossSigilFor(word, language, gloss)); // Lane 149: T for a machine translation, torso for her own gloss.
 	function handleGlossInput(e: Event) {
 		const input = e.target as HTMLInputElement;
 		const value = input.value.slice(0, 20);
 		dictGlossInput = value;
-		onglossoverride?.(glossToWrite(value, word.gloss ?? '', glossaryText)); // ROW 179: null reverts to the dictionary; '' is her "no gloss here"
+		onglossoverride?.(glossToWrite(value, word.gloss ?? '', glossaryText, word.glossMachine === true)); // ROW 179: null reverts to the dictionary; '' is her "no gloss here"
 	}
 
 	// Click-outside dismissal for dictionary panel
@@ -1044,14 +1045,15 @@
 				<div class="dict-panel">
 					<!-- Editable gloss cell -->
 					<div class="dict-edit-cell">
-						<input
+						{#if cardSigil === 'machine'}<MachineGlossLine id="dict-machine-line" {language} />{/if}
+						<div class="dict-gloss-field"><input
 							class="dict-gloss-input"
 							type="text"
 							maxlength="20"
 							value={dictGlossInput}
 							oninput={handleGlossInput} use:settle={{ onsettle: glossFlag.show }}
-							aria-label={t('inspector.editGlossAria', language)}
-						/>
+							aria-label={t('inspector.editGlossAria', language)} aria-describedby={cardSigil === 'machine' ? 'dict-machine-line' : undefined}
+						/>{#if cardSigil === 'own'}<GlossSigil kind="own" size={13} />{/if}</div>
 						<p class="dict-capacity">{t('inspector.dictCapacity', language)}<SavedNote shown={glossSaved} {language} /></p>
 						{#if glossary}<GlossOffer {language} {word} {gloss} {glossaryText} {glossary} scope={offerScope} />{/if}
 					</div>
@@ -1067,17 +1069,12 @@
 							     chooses it. onstressassign re-runs the pipeline, so the vowels
 							     reduce to the new stress and the gloss follows it (pipeline.ts:270). -->
 							{#snippet dictEntryBody(entry: DictionaryEntry)}
-								{@const fullGloss = resolveFullGloss(entry, language)}
+								{@const fullGloss = resolveCardGloss(entry, word.cleanWord, language)}
 								<span class="dict-lemma">{getStressedLemma(entry)}</span>
 								<span class="dict-pos">{formatPos(entry.p || '')}</span>
 								{#if fullGloss}
 									<span class="dict-senses">
-										{#if fullGloss.fallback}
-											<span
-												class="gloss-lang-chip"
-												aria-label={t(fullGloss.source === 'en' ? 'inspector.glossFallbackEN' : 'inspector.glossFallbackFR', language)}
-											>{fullGloss.source === 'en' ? 'EN' : 'FR'}</span>
-										{/if}{fullGloss.text}
+										{#if fullGloss.fallback}<span class="gloss-lang-chip" aria-label={t(fullGloss.source === 'en' ? 'inspector.glossFallbackEN' : 'inspector.glossFallbackFR', language)}>{fullGloss.source === 'en' ? 'EN' : 'FR'}</span>{/if}{#if fullGloss.machine}<span class="dict-machine-sigil"><GlossSigil kind="machine" size={11} /></span>{/if}{fullGloss.text}
 									</span>
 								{:else}
 									<span class="dict-entry-missing">{t('inspector.dictEntryMissing', language)}</span>
@@ -1594,6 +1591,8 @@
 		background: #fff;
 	}
 
+	.dict-gloss-field { display: flex; align-items: center; gap: 4px; color: #78716c; }
+	.dict-machine-sigil { margin-right: 0.35em; }
 	.dict-gloss-input {
 		width: 100%;
 		font-family: var(--font-serif);

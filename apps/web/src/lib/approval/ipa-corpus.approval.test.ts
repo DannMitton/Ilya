@@ -68,7 +68,7 @@ import { setGlossDictionary } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
 
 const DATA_DIR = join(__dirname, '../../../static/data');
-const DICTIONARY_FILES = ['dictionary.86d83340-a.json', 'dictionary.86d83340-b.json'];
+const DICTIONARY_FILES = ['dictionary.4c7bb7d8-a.json', 'dictionary.4c7bb7d8-b.json'];
 
 let entryCount = 0;
 

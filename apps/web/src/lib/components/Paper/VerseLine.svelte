@@ -48,6 +48,7 @@
 			spotReconstituted={spotReconstitution?.has(wordKey) ?? false}
 			adjacentCliticReconstituted={adjacentCliticReconFlags[i] ?? false}
 			glossOverride={glossOverrides?.get(wordKey)?.text}
+			glossSource={glossOverrides?.get(wordKey)?.source}
 			muted={mutedWords?.has(wordKey) ?? false}
 			{onwordclick}
 			selected={selectedKey === wordKey}

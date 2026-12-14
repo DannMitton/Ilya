@@ -24,7 +24,7 @@ import type {
 } from '@ilya/phonology';
 
 import {
-  formatGlossForDisplay,
+  formatGlossWithSource,
   extractGloss,
   addStressMarkToCyrillic,
   lookupFullEntry,
@@ -328,21 +328,12 @@ export function processText(
       (tw, wordIdx) => {
         const displayLog = buildDisplayLog(tw.transcriptionLog);
 
-        // Gloss: clitics use their canonical gloss; regular words use the pipeline
-        let gloss: string;
+        // Gloss: clitics use their canonical gloss; regular words use the pipeline (lane 149: with its machine flag)
+        let gloss: string, glossMachine = false;
         if (tw.isProclitic || tw.isEnclitic) {
-          const cliticEntry = GraysonEngine.cliticData.get(
-            tw.cleanWord.toLowerCase(),
-          );
-          gloss = extractGloss(cliticEntry?.gloss ?? null, language);
+          gloss = extractGloss(GraysonEngine.cliticData.get(tw.cleanWord.toLowerCase())?.gloss ?? null, language);
         } else {
-          gloss = formatGlossForDisplay(
-            tw.wordData.gloss,
-            tw.wordData.pos,
-            tw.wordData.lemma,
-            tw.cleanWord,
-            language,
-          );
+          ({ text: gloss, machine: glossMachine } = formatGlossWithSource(tw.wordData.gloss, tw.wordData.pos, tw.wordData.lemma, tw.cleanWord, language));
         }
 
         const stressedCyrillic = addStressMarkToCyrillic(
@@ -413,13 +404,7 @@ export function processText(
           !tw.isProclitic &&
           !tw.isEnclitic
         ) {
-          gloss = formatGlossForDisplay(
-            (matchedEntry as any).g ?? (matchedEntry as any).gloss,
-            matchedEntry.p ?? '',
-            matchedEntry.l ?? '',
-            tw.cleanWord,
-            language,
-          );
+          ({ text: gloss, machine: glossMachine } = formatGlossWithSource((matchedEntry as any).g ?? (matchedEntry as any).gloss, matchedEntry.p ?? '', matchedEntry.l ?? '', tw.cleanWord, language));
         }
 
         return {
@@ -442,7 +427,7 @@ export function processText(
           ipaOwnReconstituted: tw.ipaOwnReconstituted ?? tw.ipaContent ?? '',
           displayLog,
           syllables: tw.syllables,
-          gloss,
+          gloss, ...(glossMachine ? { glossMachine } : {}),
           isProclitic: tw.isProclitic,
           isEnclitic: tw.isEnclitic,
           ...(tw.syntacticBreak ? { syntacticBreak: true } : {}),

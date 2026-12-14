@@ -10,16 +10,17 @@ build/
 # Dictionary payload (committed as plain files, no LFS)
 # Ignore all dictionary builds except the current generation
 data/dictionary.*.json
-!data/dictionary.86d83340-a.json
-!data/dictionary.86d83340-b.json
-!data/dictionary.86d83340-gloss-a.json
-!data/dictionary.86d83340-gloss-b.json
+!data/dictionary.4c7bb7d8-a.json
+!data/dictionary.4c7bb7d8-b.json
+!data/dictionary.4c7bb7d8-gloss-a.json
+!data/dictionary.4c7bb7d8-gloss-b.json
 # Stale build and gap analysis (not needed in repo)
 data/dictionary.0982ad81.json
 
 # Build artifacts
 scripts/flagged-glosses.json
 scripts/frwikt-enrichment-report.json
+scripts/french-gloss-fill-report.json
 
 # A generated copy of the old page reader, written by copy-reader.mjs at every
 # dev and build until 2026-10-27, which may remain on any machine that built
