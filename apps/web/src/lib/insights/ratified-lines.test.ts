@@ -107,8 +107,8 @@ describe('ratified Input view lines (N.135 stage 3)', () => {
 			'Les paroles telles que chantées, comme la partition les place. Les mots en couleur diffèrent du poème : une reprise, un changement ou un ajout.',
 		],
 		'intake.view.omittedLine': [
-			'Greyed words are those left out of the song by the composer.',
-			'Les mots grisés sont ceux que le compositeur a laissés de côté dans ce chant.',
+			'Greyed words are in the poem but not in LYRICS.',
+			'Les mots grisés figurent dans le poème, mais pas dans le champ PAROLES.',
 		],
 		'intake.view.landedLyrics': [
 			'Your score supplied the words in LYRICS. Add the whole published poem here to see where the song departs from it.',
