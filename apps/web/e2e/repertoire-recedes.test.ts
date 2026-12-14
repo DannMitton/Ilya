@@ -8,7 +8,9 @@
 import { test, expect, type Page } from '@playwright/test';
 import { waitForDictionary, transcribe } from './helpers';
 
-const band = (page: Page, name: string) => page.getByRole('button', { name: new RegExp(`^${name}$`, 'i') });
+// The band toggles live in CONTROLS. Lane 146b: scoped there, because the blank TEXT page also draws an INPUT link (`BlankState`), and once
+// the dictionary opened in a second rather than ten, that page was on screen when the INPUT band was read (strict-mode violation; app unchanged).
+const band = (page: Page, name: string) => page.getByLabel('Controls').getByRole('button', { name: new RegExp(`^${name}$`, 'i') });
 
 test('REPERTOIRE opens on arrival at two songs, folds on each of its three events', async ({ page }) => {
 	await page.goto('/');

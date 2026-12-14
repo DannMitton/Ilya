@@ -135,7 +135,15 @@ Integration note: the first run had one failure. `tests/build-poem-library.test.
 
 ## 5. Playwright chromium
 
-PLAYWRIGHT_RESULT
+Full run, `--project=chromium`, one worker, `pnpm dev` (`playwright.config.ts`): **384 passed, 3 failed, 1 skipped (59 min).** Each of the 3 was then run on its own, on this branch and on base `4a2fd5db` (a separate worktree):
+
+| Spec | Lane 146b | Base | Verdict |
+|---|---|---|---|
+| `heic-offline:43` | fails | fails | A known base failure (memory, since `68900f8e`). |
+| `repertoire-recedes:13` | failed twice, then **passes 3 of 3 after a test fix** | passes | **A test fault that the faster load exposed.** After New song, the blank TEXT page draws its own INPUT link (`BlankState`, `data-link="input"`). The test's `getByRole('button', { name: /^Input$/ })` then matched 2 elements (strict mode). On base, the page was still busy parsing, so the assertion ran before the blank page drew. A probe on both builds counted the same two buttons one second after New song. The app is unchanged. The fix scopes the band locator to CONTROLS (`page.getByLabel('Controls')`), with a comment in the spec. |
+| `time-signature-card` | 2 of 4 runs had one test time out at 3.0 min (`:37` in the full run, `:192` twice) | 1 of 2 runs had two tests time out at 3.0 min (`:98`, `:114`) | Flaky on both. This is the CI-only flake on record (first note click opens no Loupe). No regression. |
+
+Net: the base failure set, plus one spec repaired.
 
 ## 6. For the desk
 
