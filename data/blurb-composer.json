@@ -2042,14 +2042,14 @@
   },
   "citation_style": {
     "en": {
-      "template": "(Grayson, {pages})",
+      "template": "(Grayson 2012, {pages})",
       "separator": ", ",
       "range_marker": "–",
       "singular": "p.",
       "plural": "pp."
     },
     "fr": {
-      "template": "(Grayson, {pages})",
+      "template": "(Grayson 2012, {pages})",
       "separator": ", ",
       "range_marker": "–",
       "singular": "p.",

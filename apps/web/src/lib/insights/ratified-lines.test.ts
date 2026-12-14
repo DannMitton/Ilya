@@ -665,19 +665,19 @@ describe('lane 112: the ratified CONTROLS and API lines', () => {
 			'Dans le panneau des COMMANDES, sous API, activez la reconstitution globale',
 			'sous la pile de mots dans LES COMMANDES',
 			'Ouvrez LES COMMANDES et repérez le basculeur de géminées, sous API.',
-			'Les sélecteurs de notation d\'Ilya, dans LES COMMANDES, rendent ces choix visibles et réversibles',
+			'Les sélecteurs de notation d’<em>Ilya</em>, dans LES COMMANDES, rendent ces choix visibles et réversibles',
 		]) expect(learn.fr, line).toContain(line);
 	});
 
 	it('LEARN, French: the geminate paragraph of ruling 4, whole', () => {
 		expect(learn.fr).toContain(
-			'<p><strong>Le basculeur de géminées.</strong> La notation par défaut des géminées dans Ilya correspond à la préférence de Grayson pour les symboles API doublés. Le basculeur de géminées, dans la section API des COMMANDES, change la notation des géminées dans tout le texte. Les deux notations portent le même message&#160;: la consonne est longue. Le choix porte sur l’écriture, non sur le son. Là encore, pour savoir si une double graphie se chante longue, rien ne remplace l’oreille d’une répétitrice ou d’un répétiteur natif.</p>',
+			'<p><strong>Le basculeur de géminées.</strong> La notation par défaut des géminées dans <em>Ilya</em> correspond à la préférence de Grayson pour les symboles API doublés. Le basculeur de géminées, dans la section API des COMMANDES, change la notation des géminées dans tout le texte. Les deux notations portent le même message&#160;: la consonne est longue. Le choix porte sur l’écriture, non sur le son. Là encore, pour savoir si une double graphie se chante longue, rien ne remplace l’oreille d’une répétitrice ou d’un répétiteur natif.</p>',
 		);
 	});
 
 	it('LEARN, English: the twin of ruling 4, with IPA for the record\'s API', () => {
 		expect(learn.en).toContain(
-			'<p><strong>The geminate toggle.</strong> Ilya’s default notation of geminates aligns with Grayson’s preference for doubled IPA symbols. The geminate toggle, in the IPA section of CONTROLS, changes geminate notation throughout the text. Both notations carry the same message: the consonant is long. The choice is how it is written, not what is sung. Again, for whether a doubled spelling is sung long, nothing replaces a native coach’s ear.</p>',
+			'<p><strong>The geminate toggle.</strong> <em>Ilya</em>’s default notation of geminates aligns with Grayson’s preference for doubled IPA symbols. The geminate toggle, in the IPA section of CONTROLS, changes geminate notation throughout the text. Both notations carry the same message: the consonant is long. The choice is how it is written, not what is sung. Again, for whether a doubled spelling is sung long, nothing replaces a native coach’s ear.</p>',
 		);
 	});
 

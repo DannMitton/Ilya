@@ -61,12 +61,12 @@ describe('retained-voicing in the composer', () => {
 
 	// The citation is the identity's pages first (`composer.ts` pushes the identity first), then pp. 251–252.
 	it.each([
-		['ж', 'ʒ', '(Grayson, pp. 165, 174, 251–252)'],
-		['з', 'z', '(Grayson, pp. 143, 251–252)'],
-		['б', 'b', '(Grayson, pp. 144, 251–252)'],
-		['д', 'd', '(Grayson, pp. 146, 251–252)'],
-		['г', 'ɡ', '(Grayson, pp. 145, 251–252)'],
-		['в', 'v', '(Grayson, pp. 152, 251–252)'],
+		['ж', 'ʒ', '(Grayson 2012, pp. 165, 174, 251–252)'],
+		['з', 'z', '(Grayson 2012, pp. 143, 251–252)'],
+		['б', 'b', '(Grayson 2012, pp. 144, 251–252)'],
+		['д', 'd', '(Grayson 2012, pp. 146, 251–252)'],
+		['г', 'ɡ', '(Grayson 2012, pp. 145, 251–252)'],
+		['в', 'v', '(Grayson 2012, pp. 152, 251–252)'],
 	])('composes ⟨%s⟩ → [%s] as identity, process, implication, with the citation %s', (L, ipa, citation) => {
 		const out = composeBlurb(entry(L, ipa))!;
 		expect(out.citation).toBe(citation);

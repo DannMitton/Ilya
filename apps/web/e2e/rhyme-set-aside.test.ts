@@ -41,7 +41,7 @@ test('a rhymed -кий reads [kʌj], explains itself, and its Stage reading box 
 	// The ⟨и⟩ of the ending explains the reading and names the partner
 	await page.locator('.ribbon-body .atom', { has: page.locator('.atom-char', { hasText: /^и$/ }) }).last().click();
 	await expect(page.locator('.blurb-text')).toContainText('rhymes with «глубокой»');
-	await expect(page.locator('.blurb-citation')).toContainText('Grayson, p. 302');
+	await expect(page.locator('.blurb-citation')).toContainText('Grayson 2012, p. 302');
 
 	if (capture) await page.screenshot({ path: `${capture}/inspector-desktop-en.png`, fullPage: false });
 

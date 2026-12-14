@@ -39,7 +39,7 @@ describe('the stage note on ⟨и⟩ of -кий (process velar-adjectival)', () 
 		expect((b.blurb as { fr: string }).fr).toBe(STAGE_FR);
 	});
 	it('prints both sources: Grayson pp. 301–303 and Avanesov 1989, p. 660', () => {
-		expect(composeBlurb(i('ɨ', 'velar-adjectival'))!.citation).toBe('(Grayson, pp. 301–303; Avanesov 1989, p. 660)');
+		expect(composeBlurb(i('ɨ', 'velar-adjectival'))!.citation).toBe('(Grayson 2012, pp. 301–303; Avanesov 1989, p. 660)');
 	});
 	it('holds U+00A0 before the French colon, and no plain space there', () => {
 		expect(STAGE_FR).toContain('dure :');
@@ -65,8 +65,8 @@ describe('the rhyme note on ⟨и⟩ of -кий (process velar-adjectival-rhyme)
 		expect((b.blurb as { en: string }).en).toBe(R1_EN);
 		expect((b.blurb as { fr: string }).fr).toBe(R1_FR);
 	});
-	it('prints one source: (Grayson, p. 302)', () => {
-		expect(composeBlurb(i('ʌ', 'velar-adjectival-rhyme', 'глубокой'))!.citation).toBe('(Grayson, p. 302)');
+	it('prints one source: (Grayson 2012, p. 302)', () => {
+		expect(composeBlurb(i('ʌ', 'velar-adjectival-rhyme', 'глубокой'))!.citation).toBe('(Grayson 2012, p. 302)');
 	});
 	it('is standalone: it does not open with the identity of ⟨и⟩', () => {
 		const b = composeBlurb(i('ʌ', 'velar-adjectival-rhyme', 'глубокой'))!.blurb as { en: string; fr: string };

@@ -329,3 +329,28 @@
 		border: 1px solid CanvasText;
 	}
 }
+
+/* Lane 138: Find. On phones the field fills the opening's slot; the drawer carries it on wider screens. A result's
+   match is marked on arrival (the Custom Highlight API, or a ring where a browser lacks it). */
+@media (max-width: 767px) {
+	.reading-paper .reading-inner .find-slot {
+		display: block;
+		margin: 0 0 18px;
+	}
+}
+::highlight(find-arrival-guide) {
+	background-color: var(--cobalt-head);
+	color: inherit;
+}
+::highlight(find-arrival-learn) {
+	background-color: var(--ochre-head);
+	color: inherit;
+}
+.find-arrived {
+	outline: 2px solid var(--cobalt-jewel);
+	outline-offset: 4px;
+	border-radius: 4px;
+}
+.find-arrived-learn {
+	outline-color: var(--ochre-jewel);
+}

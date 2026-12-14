@@ -176,7 +176,7 @@ describe('the engine composes each comment, with its placeholders filled', () =>
       en: '⟨д⟩ softens to [dʲ] before the soft [vʲ]. «подвиг» looks as if it begins with the prefix «под-», but ⟨д⟩ belongs to the root «двиг-», so the softening reaches it.',
       fr: "⟨д⟩ se palatalise en [dʲ] devant le [vʲ] palatalisé. «подвиг» semble commencer par le préfixe «под-», mais ⟨д⟩ appartient à la racine «двиг-»\u00A0: la palatalisation l'atteint donc.",
     });
-    expect(out.citation).toBe('(Grayson, p. 249)');
+    expect(out.citation).toBe('(Grayson 2012, p. 249)');
   });
 
   it('неподвижный д is plain regressive-dental, not look-alike-root: the existing reason stands', () => {
@@ -192,7 +192,7 @@ describe('the engine composes each comment, with its placeholders filled', () =>
     expect((out.blurb as { en: string }).en).toBe(
       '⟨т⟩ softens to [tʲ] before the soft [rʲ]: a dental consonant like [t] is softened by any soft consonant that follows. In everyday speech it often stays hard here.',
     );
-    expect(out.citation).toBe('(Grayson, pp. 209–210; D&P 1980, p. 79)');
+    expect(out.citation).toBe('(Grayson 2012, pp. 209–210; D&P 1980, p. 79)');
   });
 
   it('lexical-exception: «счастье» ⟨а⟩, with the ratified string and Grayson p. 287', () => {
@@ -201,7 +201,7 @@ describe('the engine composes each comment, with its placeholders filled', () =>
     const out = composeBlurb(e as never)!;
     expect((out.blurb as { en: string; fr: string }).en).toBe(EN['lexical-exception']);
     expect((out.blurb as { en: string; fr: string }).fr).toBe(FR['lexical-exception']);
-    expect(out.citation).toBe('(Grayson, p. 287)');
+    expect(out.citation).toBe('(Grayson 2012, p. 287)');
   });
 });
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
-	import { GUIDE_TOC, GUIDE_COLLAPSIBLE, guideLabel, guideParents, type GuideNode } from '$lib/guide-outline';
+	import { GUIDE_TOC, GUIDE_COLLAPSIBLE, guideLabel, guideParents, type GuideNode } from '$lib/guide-outline'; import ReadingFind from '$lib/components/Reading/ReadingFind.svelte';
 	import { tick, untrack } from 'svelte';
 	import { SectionSet, BAND_IDS } from './sections.svelte';
 	import { revealScrollTop, revealYieldsRestore } from './reveal-scroll';
@@ -558,7 +558,7 @@
 							<div class="band-body" id="band-scoreMarkup">{@render scoreGroup?.()}</div>
 						{/if}
 					</section>
-				{:else if destination === 'learn'}
+				{:else if destination === 'learn'}<ReadingFind {language} doc="learn" navigate={(d, id) => { if (d !== destination) ontabchange(d); handleTocClick(id); }} />
 					<nav class="learn-toc" aria-label={t('toc.learn.aria', language)}>
 						<h2 class="toc-heading toc-heading-learn">{t('tab.learn', language)}</h2>
 						<ul class="toc-list">
@@ -728,7 +728,7 @@
 							</li>
 						</ul>
 					</nav>
-				{:else if destination === 'guide'}
+				{:else if destination === 'guide'}<ReadingFind {language} doc="guide" navigate={(d, id) => { if (d !== destination) ontabchange(d); handleTocClick(id); }} />
 					<nav class="learn-toc guide-toc" aria-label={t('toc.guide.aria', language)}>
 						<h2 class="toc-heading toc-heading-guide">{t('tab.guide', language)}</h2>
 						<!-- Lane 132: drawn from lib/guide-outline.ts, the GUIDE's one outline. Depth 0 is a chapter,

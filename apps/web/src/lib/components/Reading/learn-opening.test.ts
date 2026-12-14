@@ -17,7 +17,7 @@ import GuideContent from './GuideContent.svelte';
 
 const html = (C: typeof LearnContent | typeof GuideContent, language: 'en' | 'fr') => render(C, { props: { language } }).body.replace(/<!--.*?-->/gs, '');
 const opening = (h: string) =>
-	/^\s*(<h1[^>]*>.*?<\/h1>)\s*<section class="screen screen-home" data-screen="([^"]+)">\s*<div class="find-slot"><\/div>\s*(<div class="chapter-band[^"]*"[^>]*>.*?<\/div>\s*<\/div>)/s.exec(h);
+	/^\s*(<h1[^>]*>.*?<\/h1>)\s*<section class="screen screen-home" data-screen="([^"]+)">\s*<div class="find-slot"><div class="reading-find[\s\S]*?<\/div><\/div><\/div>\s*(<div class="chapter-band[^"]*"[^>]*>.*?<\/div>\s*<\/div>)/s.exec(h);
 
 describe('Learn opens as Guide does', () => {
 	it.each([

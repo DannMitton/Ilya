@@ -8,7 +8,7 @@
 	import { scrollToAnchor } from '$lib/scroll-to-anchor';
 	import { screenHidden, onReadingPopstate } from '$lib/reading-screens.svelte';
 	import { currentGuideAnchor } from '$lib/guide-anchors';
-	import GuideScreenLinks from './GuideScreenLinks.svelte';
+	import GuideScreenLinks from './GuideScreenLinks.svelte'; import ReadingFind from './ReadingFind.svelte';
 
 	interface Props {
 		language: Language;
@@ -44,7 +44,7 @@
 						<h1 class="visually-hidden">Guide</h1>
 
 						<section class="screen screen-home" data-screen="guide-start" hidden={screenHidden('guide-start')}>
-						<div class="find-slot"></div>
+						<div class="find-slot"><ReadingFind {language} doc="guide" /></div>
 						<div class="chapter-band band-guide band-jewel" tabindex="-1">
 							<h2 id="guide-start" class="visually-hidden">Commencer ici</h2>
 							<div class="band-deck"><em>Ilya</em> transcrit le russe chanté, le place sous les notes de votre partition et montre comment un chant se situe dans une voix.</div>
@@ -809,7 +809,7 @@
 						<h1 class="visually-hidden">Guide</h1>
 
 						<section class="screen screen-home" data-screen="guide-start" hidden={screenHidden('guide-start')}>
-						<div class="find-slot"></div>
+						<div class="find-slot"><ReadingFind {language} doc="guide" /></div>
 						<div class="chapter-band band-guide band-jewel" tabindex="-1">
 							<h2 id="guide-start" class="visually-hidden">Start here</h2>
 							<div class="band-deck"><em>Ilya</em> transcribes sung Russian, places it under the notes of your score, and shows how a song sits in a voice.</div>

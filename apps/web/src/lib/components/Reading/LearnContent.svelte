@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Language } from '$lib/i18n';
-	import CursiveGlyph from './CursiveGlyph.svelte';
+	import CursiveGlyph from './CursiveGlyph.svelte'; import ReadingFind from './ReadingFind.svelte';
 	import { scrollToAnchor } from '$lib/scroll-to-anchor';
 	import { screenHidden, onReadingPopstate } from '$lib/reading-screens.svelte';
 
@@ -35,7 +35,7 @@
 						<h1 class="visually-hidden">LEÇONS</h1>
 
 						<section class="screen screen-home" data-screen="learn-title" hidden={screenHidden('learn-title')}>
-						<div class="find-slot"></div>
+						<div class="find-slot"><ReadingFind {language} doc="learn" /></div>
 						<div class="chapter-band band-learn band-open" tabindex="-1">
 							<h2 id="learn-title" class="visually-hidden">La diction lyrique russe pour chanteuses et chanteurs</h2>
 							<div class="band-deck">Les règles de Grayson pour la diction lyrique russe, enseignées pour que vous puissiez aborder par vous-même le répertoire vocal russe.</div>
@@ -73,7 +73,7 @@
 
 						<p>Grayson n'est pas le premier à couvrir ce terrain. Depuis le volume pionnier de Natalia Challis sur Rachmaninov (1989), en passant par les transcriptions de Piatak et Avrashov (1991), les six volumes de Richter (1999-2008), les libretti de Belov (2004), et les contributions d'Olin (2012), de McMaster (dans le livre de Sheil, 2012) et de Thomas (dans le livre de Karna, 2010), les chanteuses et chanteurs ont disposé de ressources de valeur et d'ampleur croissantes. Ce que Grayson apporte est une synthèse&#160;: un guide de diction adossé à l'API orthodoxe, informé par la phonologie russe, et suffisamment rigoureux pour vous permettre de produire des transcriptions originales avec un réel degré d'autonomie. Dans la taxinomie utile de Sarah Dailey, les ressources antérieures servaient principalement de « guides accélérés » fournissant des transcriptions prêtes à l'emploi, tandis que Grayson propose un « guide d'étude autonome » qui enseigne le système sous-jacent.</p>
 
-						<p>Trois limites protègent notre propos. Ceci n'est pas un cours de langue russe&#160;: nous enseignons la prononciation, non la grammaire, sauf lorsque la conscience grammaticale affecte directement la prononciation d'un mot. Ceci n'est pas un substitut à la thèse de Grayson&#160;: l'appareil savant complet demeure dans la source, et nous l'honorons en nous y appuyant plutôt qu'en le reproduisant. Et ceci n'est pas un guide d'utilisation d'Ilya; l'onglet GUIDE enseigne l'outil. LEÇONS enseigne la diction.</p>
+						<p>Trois limites protègent notre propos. Ceci n'est pas un cours de langue russe&#160;: nous enseignons la prononciation, non la grammaire, sauf lorsque la conscience grammaticale affecte directement la prononciation d'un mot. Ceci n'est pas un substitut à la thèse de Grayson&#160;: l'appareil savant complet demeure dans la source, et nous l'honorons en nous y appuyant plutôt qu'en le reproduisant. Et ceci n'est pas un guide d'utilisation d’<em>Ilya</em>; l'onglet GUIDE enseigne l'outil. LEÇONS enseigne la diction.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
 						</section>
@@ -791,7 +791,7 @@
 
 						<h4 id="learn-u2-dictionary">L'accent est un problème de dictionnaire.</h4>
 
-						<p>Des schémas existent, certes, mais les exceptions sont si nombreuses qu'une attribution fiable de l'accent exige bel et bien la consultation d'un dictionnaire. C'est le conseil pratique de Grayson, et il valide la conception <em>d'Ilya</em>&#160;: le moteur résout l'accent par un dictionnaire de 943 096 entrées, et non par des règles de dérivation. Comme l'observe Baytukalov&#160;: «&nbsp;Believe me, it's a lot of rules&nbsp;» («&nbsp;Croyez-moi, les règles sont nombreuses&nbsp;»). Votre responsabilité est de vérifier l'accent auprès d'une source fiable, et non nécessairement de mémoriser les règles qui le gouvernent.</p>
+						<p>Des schémas existent, certes, mais les exceptions sont si nombreuses qu'une attribution fiable de l'accent exige bel et bien la consultation d'un dictionnaire. C'est le conseil pratique de Grayson, et il valide la conception d’<em>Ilya</em>&#160;: le moteur résout l'accent par un dictionnaire de 943 096 entrées, et non par des règles de dérivation. Comme l'observe Baytukalov&#160;: «&nbsp;Believe me, it's a lot of rules&nbsp;» («&nbsp;Croyez-moi, les règles sont nombreuses&nbsp;»). Votre responsabilité est de vérifier l'accent auprès d'une source fiable, et non nécessairement de mémoriser les règles qui le gouvernent.</p>
 
 						<p>Lorsqu'<em>Ilya</em> rencontre un homographe, il sélectionne la première de plusieurs possibilités, qu'elle soit juste ou non. Vous devez choisir le bon homographe à l'aide d'indices contextuels ou d'une consultation externe. Lorsqu'<em>Ilya</em> rencontre un mot absent de son dictionnaire, il le signale pour attribution manuelle par un encadré À VÉRIFIER en pointillés. Dans les deux cas, le principe est le même&#160;: l'accent est trop déterminant pour être laissé à l'inférence.</p>
 
@@ -799,7 +799,7 @@
 
 						<p>En chant, nous communiquons l'accent par l'intensité et l'engagement articulatoire, et non par la durée, qui nous est prescrite. La partition fixe un rythme; on ne peut prolonger une syllabe accentuée au-delà de ce que la valeur de note permet. Mais même dans les passages <em>legato</em> où toutes les syllabes reçoivent un son soutenu, la syllabe accentuée porte un investissement physique plus grand&#160;: une voyelle plus engagée, une cible articulatoire plus nette, un noyau sonore plus brillant, et peut-être un peu plus d'intensité par comparaison avec les notes voisines. En russe chanté, les syllabes inaccentuées servent l'accent.</p>
 
-						<h4 id="learn-u2-try">Essayez dans Ilya.</h4>
+						<h4 id="learn-u2-try">Essayez dans <em>Ilya</em>.</h4>
 
 						<p>Collez ⟨стоит⟩ dans le champ ENTRÉE. Assignez l'accent à la première syllabe, puis à la deuxième. Observez le changement dans la ligne API. Les voyelles se transforment&#160;: non pas parce que les lettres ont changé, mais parce que l'accent seul s'est déplacé. Cette transformation est le sujet des Sections 3 et 4.</p>
 
@@ -948,7 +948,7 @@
 
 						<p>Parce que les imprimeurs russes omettent couramment le tréma, imprimant ⟨е⟩ là où ⟨ё⟩ devrait figurer, <em>Ilya</em> la restaure automatiquement à partir de son dictionnaire, et signale la restauration avec le sigle ё. Lorsque vous voyez ce sigle, <em>Ilya</em> a identifié un mot où le ⟨е⟩ imprimé est en réalité un ⟨ё⟩ — et la qualité vocalique est lue comme /o/ au lieu de /ɛ/.</p>
 
-						<h4 id="learn-u3-try">Essayez dans Ilya.</h4>
+						<h4 id="learn-u3-try">Essayez dans <em>Ilya</em>.</h4>
 
 						<p>Transcrivez <strong>шесть</strong> et <strong>шест</strong>. Les deux commencent par ⟨ш⟩ + ⟨е⟩, mais шесть est suivi d'un cluster mou (⟨сть⟩ → /sʲtʲ/) et produit [e]. шест est suivi d'un cluster dur (⟨ст⟩ → /st/) et reste à /ɛ/. Le chemin de la consonne toujours dure vers [e] à l'œuvre — même lettre, voisin différent, couleur différente.</p>
 
@@ -1049,9 +1049,9 @@
 						<p>C’est le seul point sur lequel <em>Ilya</em> s’écarte des règles de reconstitution de Grayson. Lorsque le basculeur de reconstitution est actif, ⟨е⟩ inaccentué après une consonne toujours dure se reconstitue en [ɛ]. Néanmoins, si vous n’êtes pas d’accord avec moi et souhaitez observer l’engagement de Grayson envers l’inviolabilité de [ɨ] dans ce cas, vous pouvez cliquer sur la case <strong>Réduction ponctuelle</strong> sous la pile de mots dans le panneau, et votre [ɨ] réapparaîtra dûment.</p>
 						</blockquote>
 
-						<p>Le moment de reconstituer est une question de contexte et de goût. Une note brève sur un temps faible dans un tempo vif peut accueillir la réduction complète. Une note tenue sur un temps fort dans un tempo lent peut appeler la reconstitution. Les Russes semblent attendre moins de réduction dans la déclamation de textes poétiques, comme un moyen de distinguer l’art du discours quotidien. La meilleure confirmation vient d’une ou d’un coach de langue maternelle russe; Ilya offre les deux options par le biais du basculeur de reconstitution, afin que vous puissiez comparer les deux lectures et faire un choix éclairé.</p>
+						<p>Le moment de reconstituer est une question de contexte et de goût. Une note brève sur un temps faible dans un tempo vif peut accueillir la réduction complète. Une note tenue sur un temps fort dans un tempo lent peut appeler la reconstitution. Les Russes semblent attendre moins de réduction dans la déclamation de textes poétiques, comme un moyen de distinguer l’art du discours quotidien. La meilleure confirmation vient d’une ou d’un coach de langue maternelle russe; <em>Ilya</em> offre les deux options par le biais du basculeur de reconstitution, afin que vous puissiez comparer les deux lectures et faire un choix éclairé.</p>
 
-						<h4 id="learn-u4-try">Essayez dans Ilya.</h4>
+						<h4 id="learn-u4-try">Essayez dans <em>Ilya</em>.</h4>
 
 						<p>Transcrivez ⟨хорошо⟩. Trois ⟨о⟩ identiques produisent trois sons différents&#160;: <code>[ʌ]</code>, <code>/ɑ/</code>, <code>/o/</code>. Activez ensuite la reconstitution&#160;: le <code>[ʌ]</code> éloigné revient à <code>/ɑ/</code>, mais aucune voyelle inaccentuée ne revient à <code>/o/</code>. La porte à sens unique à l’œuvre.</p>
 
@@ -1160,7 +1160,7 @@
 
 						<p>⟨ж⟩ et ⟨ш⟩ forment une paire voisée-non voisée. Toutes deux se produisent avec une langue caractéristiquement en forme de louche&#160;: la pointe se recourbe légèrement et l’air passe en dessous, produisant un timbre sombre et large, bien différent du «&#160;ch&#160;» français ou du <em>sh</em> anglais («&#160;ch&#160;»). Les francophones reconnaîtront ⟨ж⟩ de <em>je</em>, <em>jour</em>, <em>rouge</em>.</p>
 
-						<p>⟨щ⟩ se distingue. Là où ⟨ш⟩ est une fricative courte unique, ⟨щ⟩ est une fricative palatalisée de double longueur&#160;: <code>/ʃʲʃʲ/</code>. Grayson préfère la notation <code>/ʃʲʃʲ/</code> à <code>/ʃʲː/</code> parce que les russophones tendent à réarticuler ce son plutôt qu’à simplement le soutenir. La prononciation moscovite <code>/ʃʲʃʲ/</code> est la norme en diction lyrique; une variante pétersbourgeoise plus ancienne <code>/ʃʲtʃʲ/</code> peut se rencontrer dans certaines références, mais n’est pas ce qu’Ilya produit. Les apprenants non natifs peuvent se concentrer sur une différence de hauteur pour distinguer les deux&#160;: ⟨ш⟩ <code>[ʃ]</code> est un son grave et chaud, tandis que ⟨щ⟩ <code>/ʃʲʃʲ/</code> sonne plus aigu et d’une certaine façon plus rapide. La cause en est la forme de la langue. Pour ⟨ш⟩ <code>[ʃ]</code> la langue est plate ou en forme de louche, tandis que pour ⟨щ⟩ <code>/ʃʲʃʲ/</code> la langue prend la forme de la voyelle <code>[i]</code>, forçant l’air sortant à traverser une ouverture plus étroite, élevant la perception de la hauteur. Davantage sur les voyelles palatalisées plus loin.</p>
+						<p>⟨щ⟩ se distingue. Là où ⟨ш⟩ est une fricative courte unique, ⟨щ⟩ est une fricative palatalisée de double longueur&#160;: <code>/ʃʲʃʲ/</code>. Grayson préfère la notation <code>/ʃʲʃʲ/</code> à <code>/ʃʲː/</code> parce que les russophones tendent à réarticuler ce son plutôt qu’à simplement le soutenir. La prononciation moscovite <code>/ʃʲʃʲ/</code> est la norme en diction lyrique; une variante pétersbourgeoise plus ancienne <code>/ʃʲtʃʲ/</code> peut se rencontrer dans certaines références, mais n’est pas ce qu’<em>Ilya</em> produit. Les apprenants non natifs peuvent se concentrer sur une différence de hauteur pour distinguer les deux&#160;: ⟨ш⟩ <code>[ʃ]</code> est un son grave et chaud, tandis que ⟨щ⟩ <code>/ʃʲʃʲ/</code> sonne plus aigu et d’une certaine façon plus rapide. La cause en est la forme de la langue. Pour ⟨ш⟩ <code>[ʃ]</code> la langue est plate ou en forme de louche, tandis que pour ⟨щ⟩ <code>/ʃʲʃʲ/</code> la langue prend la forme de la voyelle <code>[i]</code>, forçant l’air sortant à traverser une ouverture plus étroite, élevant la perception de la hauteur. Davantage sur les voyelles palatalisées plus loin.</p>
 
 						<h5 id="learn-u5-affricates">Les affriquées&#160;: ⟨ц⟩ et ⟨ч⟩</h5>
 
@@ -1257,9 +1257,9 @@
 
 						<p>Le dévoisement final est le premier de plusieurs processus d’assimilation qui sont expliqués à la Section 7. Dans cette section, nous avons nommé le dévoisement comme une propriété de l’inventaire consonantique; à la Section 7, nous explorerons comment le dévoisement interagit avec les frontières de mots, les clitiques et les consonnes adjacentes.</p>
 
-						<h4 id="learn-u5-try">Essayez dans Ilya</h4>
+						<h4 id="learn-u5-try">Essayez dans <em>Ilya</em></h4>
 
-						<p>Transcrivez un mot contenant ⟨л⟩ dans différentes positions. Dans мал («&#160;petit&#160;», forme courte masculine), Ilya produit <code>/ɫ/</code> pour la consonne finale&#160;: sombre, vélarisé. Dans мальчик («&#160;garçon&#160;»), le signe mou palatalise la même lettre en <code>/lʲ/</code>&#160;: clair, dental. Même lettre, contexte différent, son différent.</p>
+						<p>Transcrivez un mot contenant ⟨л⟩ dans différentes positions. Dans мал («&#160;petit&#160;», forme courte masculine), <em>Ilya</em> produit <code>/ɫ/</code> pour la consonne finale&#160;: sombre, vélarisé. Dans мальчик («&#160;garçon&#160;»), le signe mou palatalise la même lettre en <code>/lʲ/</code>&#160;: clair, dental. Même lettre, contexte différent, son différent.</p>
 
 						<p>Transcrivez maintenant друг («&#160;ami&#160;»). Remarquez que le ⟨г⟩ final apparaît comme <code>/k/</code> dans la ligne API&#160;: dévoisé, exactement comme il le serait en allemand. La lettre cyrillique qui signale habituellement une consonne voisée n’est pas le son que vous chantez. Les consonnes finales se dévoisent en russe chanté.</p>
 
@@ -1285,7 +1285,7 @@
 						s’effectuent simultanément, et non successivement&#160;: c’est pourquoi on
 						parle de coarticulation. Grayson est précis&#160;: la consonne est articulée
 						dans une « integrally palatalized tongue position » « position linguale
-						intégralement palatalisée » (Grayson 2012, 169). Un [tʲ] palatalisé est
+						intégralement palatalisée » (Grayson 2012, p. 169). Un [tʲ] palatalisé est
 						un évènement unique, et non un [t] suivi d’un [j]. Le mot тюк se
 						transcrit /tʲuk/&#160;: trois phonèmes. Si ce que vous produisez ressemble à
 						/tjuk/, la langue arrive en retard. Prolongeant ce principe, Grayson
@@ -1315,7 +1315,7 @@
 						un geste inconscient que nous possédons déjà, et puis de l’appliquer
 						systématiquement partout où le russe l’exige.</p>
 						<p>Le modèle pratique de Grayson pour ce contrôle est « arch, pronounce,
-						peel » « arquer, prononcer, décoller » (Grayson 2012, 205). Nous
+						peel » « arquer, prononcer, décoller » (Grayson 2012, p. 205). Nous
 						pourrions reformuler cela en Préparer, Prononcer, Décoller, où
 						« Préparer » désigne l’anticipation de la voûte linguale qui prévient la
 						séquence [C]+[j] contre laquelle Grayson nous met en garde. Le dos de la
@@ -1420,11 +1420,11 @@
 						antérieure de la langue libère l’espace pharyngé, augmentant le volume
 						du résonateur pharyngien et facilitant une production « à gorge
 						ouverte »&#160;: ce que la pédagogie italienne appelle <em>la gola aperta</em>
-						(Mitton 2020, 20, 38; Bolla 1981, 8). Les mesures acoustiques du russe
+						(Mitton 2020, pp. 20, 38; Bolla 1981, p. 8). Les mesures acoustiques du russe
 						chanté confirment que les effets sur les résonances du conduit vocal
 						sont présents mais subtils&#160;: <em>f</em><sub>R2</sub> s’élève tandis que
 						<em>f</em><sub>R1</sub> s’abaisse, reproduisant le profil acoustique de
-						la voyelle [i] qu’elle simule (Mitton 2020, 131–132). Bien palataliser optimise simultanément le conduit vocal pour une
+						la voyelle [i] qu’elle simule (Mitton 2020, pp. 131–132). Bien palataliser optimise simultanément le conduit vocal pour une
 						résonance efficace.</p>
 						<h4 id="learn-u6-signals">Comment repérer la palatalisation à l’écrit?</h4>
 						<p>Les voyelles ne peuvent pas être palatalisées. La palatalisation ne
@@ -1479,7 +1479,7 @@
 						exposant qui suit la consonne. Grayson adopte cette notation à la suite
 						de la convention de Kiel (1989) de l’Association phonétique
 						internationale, qui a abandonné un ensemble de symboles plus anciens au
-						profit de cet exposant uniforme (Grayson 2012, 61–62). Dans la sortie d’Ilya, [ʲ] apparait partout où une consonne est
+						profit de cet exposant uniforme (Grayson 2012, pp. 61–62). Dans la sortie d’<em>Ilya</em>, [ʲ] apparait partout où une consonne est
 						palatalisée&#160;: /tʲ/, /dʲ/, /sʲ/, /mʲ/, et ainsi de suite. La seule
 						exception est [ɲ], traitée en 6.1.</p>
 						<p>Les symboles abandonnés méritent une brève mention, car vous les rencontrerez dans d’autres ressources. Avant 1989, l’API marquait la
@@ -1524,7 +1524,7 @@
 						marqueurs de palatalisation API modernes adoptés lors de la convention
 						de Kiel de 1989. Les divergences entre les autres systèmes sont légion&#160;:
 						crochets palataux anciens, usage incohérent de l’exposant, et choix de
-						notation qui obscurcissent la distinction même qu’il faut voir. Ilya met en œuvre les conventions de notation de Grayson d’un
+						notation qui obscurcissent la distinction même qu’il faut voir. <em>Ilya</em> met en œuvre les conventions de notation de Grayson d’un
 						bout à l’autre, avec la souplesse nécessaire pour les modifier. Dans d’autres ressources, les symboles peuvent différer&#160;: il faut s’y adapter.</p>
 						<h4 id="learn-u6-stops">Qu’est-ce qui arrête la propagation?</h4>
 						<p>La palatalisation régressive se propage en arrière au sein d’un
@@ -1593,7 +1593,7 @@
 						<tr class="even">
 						<td>La ponctuation</td>
 						<td>Absolue. Aucune assimilation, de quelque
-						nature que ce soit, ne franchit la ponctuation (Grayson 2012, 206).
+						nature que ce soit, ne franchit la ponctuation (Grayson 2012, p. 206).
 						C’est la seule frontière qui n’admet aucune exception.</td>
 						<td>Traitement complet en section 7.</td>
 						</tr>
@@ -1626,7 +1626,7 @@
 						bien que « only [ja], [a], [je], and [e] are formally recognized in
 						Russian lyric diction as secondary allophones » « seuls [ja], [a], [je]
 						et [e] soient formellement reconnus en diction lyrique russe comme
-						allophones secondaires » (Grayson 2012, 208).</p>
+						allophones secondaires » (Grayson 2012, p. 208).</p>
 						<h4 id="learn-u6-paired">Consonnes appariées et non appariées</h4>
 						<p>Vous savez désormais ce qu’est la palatalisation (6.1), ce qui
 						la déclenche (6.2) et ce qui l’arrête (6.3). La question suivante
@@ -1685,11 +1685,11 @@
 						<p>Les consonnes ne participent pas toutes à parts égales à la
 						palatalisation régressive. La diction lyrique russe suit la tradition
 						vieux-moscovite, qui palatalise plus généreusement au sein des groupes
-						consonantiques que le russe parlé contemporain (Grayson 2012, 209). Les
-						cinq règles ci-dessous, dérivées de Derwing et Priestly (1980, 76–87),
+						consonantiques que le russe parlé contemporain (Grayson 2012, p. 209). Les
+						cinq règles ci-dessous, dérivées de Derwing et Priestly (1980, pp. 76–87),
 						décrivent les contraintes qui régissent cette générosité. Lorsqu’un mot
 						spécifique s’écarte de ces règles selon les conventions de la
-						prononciation scénique, Ilya le traite comme une entrée individuelle
+						prononciation scénique, <em>Ilya</em> le traite comme une entrée individuelle
 						dans son dictionnaire, avec citation.</p>
 						<table>
 						<colgroup>
@@ -1760,7 +1760,7 @@
 						C’est une règle modeste, mais elle est structurellement unique.</p>
 						<h4 id="learn-u6-practice">Mise en pratique</h4>
 						<p>Les exemples détaillés qui suivent, adaptés de Grayson (2012,
-						210–211), appliquent les principes exposés de 6.1 à 6.5, par ordre
+						pp. 210–211), appliquent les principes exposés de 6.1 à 6.5, par ordre
 						croissant de complexité. Chaque mot introduit une complication
 						nouvelle.</p>
 						<p><strong>стол → /stoɫ/.</strong> Aucun indicateur, aucun agent
@@ -1793,8 +1793,8 @@
 						<p><strong>симметрический → /sʲi mʲmʲi ˈtʲrʲi tʃʲɪ skɨj/.</strong>
 						Palatalisation complète des groupes consonantiques sur plusieurs
 						syllabes, selon la tradition scénique vieux-moscovite. La terminaison
-						⟨-ский⟩ se résout en /skɨj/ par convention de diction lyrique (voir
-						section 5), et non en /sʲkʲij/&#160;: le i vélaire [ɨ] apparait ici parce que
+						⟨-ский⟩ se résout en /skɨj/, et non en /sʲkʲij/, par convention de diction lyrique (Grayson 2012, pp. 301–303; voir
+						«&#160;Le i vélaire [ɨ]&#160;» ci-dessous)&#160;: le i vélaire [ɨ] apparait ici parce que
 						la palatalisation ne s’applique pas à cette terminaison morphologique
 						particulière.</p>
 						<p>Chaque exemple s’appuie sur le précédent. Si vous pouvez expliquer pourquoi мять [matʲ] (<em>froisser</em>) contient [a] là où мать [mɑtʲ] (<em>mère</em>) contient [ɑ], et
@@ -1831,8 +1831,8 @@
 						⟨и⟩ à se rétracter vers [ɨ], mais le ⟨ь⟩ palatalise le ⟨т⟩. Ou цирк
 						/tsɨrk/ (« cirque »)&#160;: le ⟨ц⟩ toujours dur rétracte de nouveau la
 						voyelle. Dans les deux cas, la lettre cyrillique est ⟨и⟩, mais le son
-						est [ɨ]. Ilya marque cela automatiquement.</p>
-						<p><strong>Essayez dans Ilya.</strong> Comparez нет /ɲɛt/ (<em>non</em>) avec нот /not/ (<em>note</em>). Dans нет, le ⟨е⟩ palatalise le ⟨н⟩ en [ɲ]&#160;: un geste unique, et
+						est [ɨ]. <em>Ilya</em> marque cela automatiquement.</p>
+						<p><strong>Essayez dans <em>Ilya</em>.</strong> Comparez нет /ɲɛt/ (<em>non</em>) avec нот /not/ (<em>note</em>). Dans нет, le ⟨е⟩ palatalise le ⟨н⟩ en [ɲ]&#160;: un geste unique, et
 						non [nj]. Dans нот, rien ne se palatalise&#160;: le ⟨н⟩ est dur, la voyelle
 						est [o], et le ⟨т⟩ est dur. Deux mots courts, de longueur identique, aux
 						profils consonantiques entièrement différents. Si la palatalisation dans
@@ -1915,9 +1915,9 @@
 						</tbody>
 						</table>
 
-						<p>Vous reconnaitrez les six premières paires dans l’inventaire consonantique de la section 5. Les trois dernières méritent qu’on s’y arrête. Les formes voisées <code>[dz]</code>, <code>[dʒʲ]</code> et <code>[ʒʲʒʲ]</code> ne possèdent aucune lettre cyrillique qui leur soit propre; elles n’apparaissent que comme produits de l’assimilation de voisement, le plus souvent aux frontières de mots, mais suffisamment fréquentes ailleurs pour justifier un œil attentif. Nous avons aperçu ces formes dans la discussion des affriquées à la section 5&#160;: ce sont les contreparties allophoniques voisées qui ne naissent que du processus, jamais de la graphie. Rares au sein d’un mot, elles existent pourtant, car Ilya les produira lorsque les conditions les exigeront.</p>
+						<p>Vous reconnaitrez les six premières paires dans l’inventaire consonantique de la section 5. Les trois dernières méritent qu’on s’y arrête. Les formes voisées <code>[dz]</code>, <code>[dʒʲ]</code> et <code>[ʒʲʒʲ]</code> ne possèdent aucune lettre cyrillique qui leur soit propre; elles n’apparaissent que comme produits de l’assimilation de voisement, le plus souvent aux frontières de mots, mais suffisamment fréquentes ailleurs pour justifier un œil attentif. Nous avons aperçu ces formes dans la discussion des affriquées à la section 5&#160;: ce sont les contreparties allophoniques voisées qui ne naissent que du processus, jamais de la graphie. Rares au sein d’un mot, elles existent pourtant, car <em>Ilya</em> les produira lorsque les conditions les exigeront.</p>
 
-						<p>Par contraste, une classe de consonnes appelées <em>sonantes</em> ne participe pas au processus. Les consonnes du mnémonique «&#160;normal&#160;» (<code>/l/</code>, <code>/m/</code>, <code>/n/</code> et <code>/r/</code>, ainsi que leurs homologues palatalisées) ne déclenchent pas l’assimilation de voisement et ne la subissent pas non plus. Les sonantes sont imperméables au voisement régressif&#160;: elles ne le transmettent ni ne le reçoivent. La chaine de voisement s’arrête à la sonante. En diction lyrique russe, les sonantes ne sont jamais dévoisées, bien que nos collègues linguistes puissent attester qu’elles le sont dans le russe parlé (par ex. <code>[l̥ m̥ n̥ r̥ l̥ʲ m̥ʲ ɲ̥ r̥ʲ]</code>); ces suprasegmentaux de voisement propres à la parole n’apparaitront jamais dans la sortie d’Ilya.</p>
+						<p>Par contraste, une classe de consonnes appelées <em>sonantes</em> ne participe pas au processus. Les consonnes du mnémonique «&#160;normal&#160;» (<code>/l/</code>, <code>/m/</code>, <code>/n/</code> et <code>/r/</code>, ainsi que leurs homologues palatalisées) ne déclenchent pas l’assimilation de voisement et ne la subissent pas non plus. Les sonantes sont imperméables au voisement régressif&#160;: elles ne le transmettent ni ne le reçoivent. La chaine de voisement s’arrête à la sonante. En diction lyrique russe, les sonantes ne sont jamais dévoisées, bien que nos collègues linguistes puissent attester qu’elles le sont dans le russe parlé (par ex. <code>[l̥ m̥ n̥ r̥ l̥ʲ m̥ʲ ɲ̥ r̥ʲ]</code>); ces suprasegmentaux de voisement propres à la parole n’apparaitront jamais dans la sortie d’<em>Ilya</em>.</p>
 
 						<div class="learn-callout">
 						<p><strong>L’exception du ⟨в⟩</strong></p>
@@ -1977,9 +1977,9 @@
 						</tbody>
 						</table>
 
-						<p>C’est ici que l’assimilation transfrontalière devient visible dans Ilya. La notation fléchée (→) relie un clitique à son hôte, et Ilya traite l’ensemble comme un domaine phonologique unique.</p>
+						<p>C’est ici que l’assimilation transfrontalière devient visible dans <em>Ilya</em>. La notation fléchée (→) relie un clitique à son hôte, et <em>Ilya</em> traite l’ensemble comme un domaine phonologique unique.</p>
 
-						<p><strong>Trois sons qui n’existent que par ce processus.</strong> Trois consonnes voisées n’apparaissent que comme produits de l’assimilation de voisement transfrontalière&#160;: <code>[dz]</code>, <code>[dʒʲ]</code> et <code>[ɣ]</code>. Ces sons ne possèdent pas de graphie propre; ils émergent lorsqu’une obstruante sourde se voise par-delà une frontière devant une obstruante voisée dans le mot suivant. Peu fréquents mais non rares, ils existent, car Ilya les produira lorsque les conditions les exigeront.</p>
+						<p><strong>Trois sons qui n’existent que par ce processus.</strong> Trois consonnes voisées n’apparaissent que comme produits de l’assimilation de voisement transfrontalière&#160;: <code>[dz]</code>, <code>[dʒʲ]</code> et <code>[ɣ]</code>. Ces sons ne possèdent pas de graphie propre; ils émergent lorsqu’une obstruante sourde se voise par-delà une frontière devant une obstruante voisée dans le mot suivant. Peu fréquents mais non rares, ils existent, car <em>Ilya</em> les produira lorsque les conditions les exigeront.</p>
 
 						<table>
 						<thead><tr><th>Syntagme</th><th>API</th><th>Allophone produit</th></tr></thead>
@@ -1991,11 +1991,11 @@
 
 						<p><strong>Quand les frontières interviennent.</strong> La continuité est l’état par défaut, mais l’interprète ou la partition choisit quand la rompre. La ponctuation, comme nous l’avons établi à la section 7.3, constitue la frontière absolue&#160;: aucune assimilation ne la franchit. Un souffle interrompt la phonation continue qui rend possible l’assimilation transfrontalière. Une pause, même sans souffle, réinitialise le conduit vocal. Ces interruptions servent le sens poétique; elles ne sont pas des défaillances de continuité.</p>
 
-						<p><strong>Le traitement d’Ilya.</strong> Ilya traite les clitiques de manière explicite&#160;: proclitiques et enclitiques sont joints à leurs mots hôtes et traités comme des unités phonologiques uniques. Les flèches dans la ligne API indiquent l’endroit où le clitique s’est rattaché. Ilya ne peut toutefois pas modéliser toutes les dimensions de la phonation liée. L’outil opérationnalise une compréhension de la façon dont les frontières de mots fonctionnent dans le russe chanté, dérivée des règles de Grayson. Votre oreille, votre répétitrice ou répétiteur et votre instinct interprétatif demeurent indispensables là où le modèle d’Ilya atteint ses limites.</p>
+						<p><strong>Le traitement d’<em>Ilya</em>.</strong> <em>Ilya</em> traite les clitiques de manière explicite&#160;: proclitiques et enclitiques sont joints à leurs mots hôtes et traités comme des unités phonologiques uniques. Les flèches dans la ligne API indiquent l’endroit où le clitique s’est rattaché. <em>Ilya</em> ne peut toutefois pas modéliser toutes les dimensions de la phonation liée. L’outil opérationnalise une compréhension de la façon dont les frontières de mots fonctionnent dans le russe chanté, dérivée des règles de Grayson. Votre oreille, votre répétitrice ou répétiteur et votre instinct interprétatif demeurent indispensables là où le modèle d’<em>Ilya</em> atteint ses limites.</p>
 
 						<h4 id="learn-u7-deletion">Où est passé le L? L’effacement consonantique</h4>
 
-						<p>L’<em>effacement</em> dans un groupe consonantique se produit lorsque la prononciation se simplifie par l’omission d’un ou de plusieurs phonèmes attendus. La graphie conserve une lettre vestigiale, mais la langue parlée et chantée ne la réalise pas. Vous connaissez déjà ce phénomène par le français&#160;: le ⟨p⟩ de «&#160;sculpture&#160;» ne se prononce pas, pas plus que le ⟨p⟩ de «&#160;baptême&#160;» ou le ⟨g⟩ de «&#160;doigt&#160;». Le russe possède son propre ensemble de groupes où l’effacement se produit, et ceux-ci sont finis, précis et mémorisables. Ilya les traite tous automatiquement.</p>
+						<p>L’<em>effacement</em> dans un groupe consonantique se produit lorsque la prononciation se simplifie par l’omission d’un ou de plusieurs phonèmes attendus. La graphie conserve une lettre vestigiale, mais la langue parlée et chantée ne la réalise pas. Vous connaissez déjà ce phénomène par le français&#160;: le ⟨p⟩ de «&#160;sculpture&#160;» ne se prononce pas, pas plus que le ⟨p⟩ de «&#160;baptême&#160;» ou le ⟨g⟩ de «&#160;doigt&#160;». Le russe possède son propre ensemble de groupes où l’effacement se produit, et ceux-ci sont finis, précis et mémorisables. <em>Ilya</em> les traite tous automatiquement.</p>
 
 						<table>
 						<thead><tr><th>Groupe</th><th>Lecture</th><th>Effacé</th><th>Exemple</th></tr></thead>
@@ -2020,7 +2020,7 @@
 
 						<h4 id="learn-u7-mergers">Fusions et absorptions</h4>
 
-						<p>Transcrivez сжигать (bruler) dans Ilya. La graphie montre ⟨сж⟩, deux consonnes, l’une sourde et l’autre voisée. La ligne API affiche <code>/ʒː/</code>, une seule fricative voisée, allongée. Ni le <code>/s/</code> ni le <code>/ʒ/</code> n’ont survécu individuellement; quelque chose de nouveau a pris leur place. C’est la <em>fusion consonantique</em>&#160;: deux lettres entrent dans un groupe, et le groupe acquiert un son qui remplace ce que l’une ou l’autre des consonnes d’origine aurait produit seule.</p>
+						<p>Transcrivez сжигать (bruler) dans <em>Ilya</em>. La graphie montre ⟨сж⟩, deux consonnes, l’une sourde et l’autre voisée. La ligne API affiche <code>/ʒː/</code>, une seule fricative voisée, allongée. Ni le <code>/s/</code> ni le <code>/ʒ/</code> n’ont survécu individuellement; quelque chose de nouveau a pris leur place. C’est la <em>fusion consonantique</em>&#160;: deux lettres entrent dans un groupe, et le groupe acquiert un son qui remplace ce que l’une ou l’autre des consonnes d’origine aurait produit seule.</p>
 
 						<table>
 						<thead><tr><th>Groupe</th><th>Lecture</th><th>Exemple</th></tr></thead>
@@ -2076,11 +2076,11 @@
 						</tbody>
 						</table>
 
-						<p><strong>Le basculeur de géminées.</strong> La notation par défaut des géminées dans Ilya correspond à la préférence de Grayson pour les symboles API doublés. Le basculeur de géminées, dans la section API des COMMANDES, change la notation des géminées dans tout le texte. Les deux notations portent le même message&#160;: la consonne est longue. Le choix porte sur l’écriture, non sur le son. Là encore, pour savoir si une double graphie se chante longue, rien ne remplace l’oreille d’une répétitrice ou d’un répétiteur natif.</p>
+						<p><strong>Le basculeur de géminées.</strong> La notation par défaut des géminées dans <em>Ilya</em> correspond à la préférence de Grayson pour les symboles API doublés. Le basculeur de géminées, dans la section API des COMMANDES, change la notation des géminées dans tout le texte. Les deux notations portent le même message&#160;: la consonne est longue. Le choix porte sur l’écriture, non sur le son. Là encore, pour savoir si une double graphie se chante longue, rien ne remplace l’oreille d’une répétitrice ou d’un répétiteur natif.</p>
 
-						<h4 id="learn-u7-tryit">&Agrave; vous de jouer dans Ilya</h4>
+						<h4 id="learn-u7-tryit">&Agrave; vous de jouer dans <em>Ilya</em></h4>
 
-						<p>Nous tenons à présent le système complet&#160;: l’assimilation de voisement et les conditions qui la contraignent, l’effacement, la fusion, les cas particuliers, et les géminées. Ce qui suit n’est pas de la matière nouvelle. C’est un exercice guidé qui permet de voir les principes des sections 7.1 à 7.8 à l’œuvre dans Ilya.</p>
+						<p>Nous tenons à présent le système complet&#160;: l’assimilation de voisement et les conditions qui la contraignent, l’effacement, la fusion, les cas particuliers, et les géminées. Ce qui suit n’est pas de la matière nouvelle. C’est un exercice guidé qui permet de voir les principes des sections 7.1 à 7.8 à l’œuvre dans <em>Ilya</em>.</p>
 
 						<p><strong>L’assimilation de voisement.</strong> Transcrivez сбор (collecte). Le ⟨с⟩ s’est voisé en <code>/z/</code> devant le ⟨б⟩ voisé&#160;: la dernière obstruante l’emporte. Transcrivez maintenant свобода (liberté). Le ⟨с⟩ reste <code>/s/</code>, car le ⟨в⟩ ne déclenche pas l’assimilation de voisement. Transcrivez мягко (doucement). Le ⟨г⟩ ne s’assourdit pas en son partenaire habituel <code>/k/</code>; il emprunte la fricative vélaire <code>/x/</code>, produisant <code>/xk/</code>.</p>
 
@@ -2094,7 +2094,7 @@
 
 						<p><strong>Les géminées.</strong> Transcrivez русский (russe). La graphie montre deux ⟨сс⟩, mais la ligne API affiche un seul <code>/s/</code>. Ouvrez LES COMMANDES et repérez le basculeur de géminées, sous API.</p>
 
-						<p>La couche d’enseignement du module LEÇONS est complète. Chaque règle dont vous avez besoin pour lire un texte russe à l’aide d’Ilya a été présentée, de l’alphabet jusqu’à l’assimilation. Pour le comportement complet de chaque lettre, la Couche de référence est alphabétisée, reliée par hyperliens et encyclopédique. Et pour ce qu’aucune règle ni aucun outil ne saurait entièrement saisir, il y a l’oreille d’une répétitrice ou d’un répétiteur natif.</p>
+						<p>La couche d’enseignement du module LEÇONS est complète. Chaque règle dont vous avez besoin pour lire un texte russe à l’aide d’<em>Ilya</em> a été présentée, de l’alphabet jusqu’à l’assimilation. Pour le comportement complet de chaque lettre, la Couche de référence est alphabétisée, reliée par hyperliens et encyclopédique. Et pour ce qu’aucune règle ni aucun outil ne saurait entièrement saisir, il y a l’oreille d’une répétitrice ou d’un répétiteur natif.</p>
 
 						<p><em>Grayson source&#160;: Ch. 5 §§2–5 (pp. 150–262), Ch. 7 §2 (pp. 247–258). Appendix F (pp. 312–313).</em></p>
 
@@ -2111,7 +2111,7 @@
 
 						<p><em>Avons-nous tout couvert? Est-ce possible? Qui comble les vides?</em></p>
 
-						<p>Les sections précédentes enseignent un système&#160;: les règles phonologiques de la diction lyrique russe telles que les formule Craig Grayson. Ce système est puissant. Qui en maîtrise les principes peut aborder un texte russe inconnu et, en appliquant les règles de Grayson, parvenir à une transcription défendable la plupart du temps. Ilya vit ici, dans ce premier palier de savoir phonologique&#160;: celui où les règles prédisent les résultats et où vous pouvez les appliquer à des mots jamais rencontrés.</p>
+						<p>Les sections précédentes enseignent un système&#160;: les règles phonologiques de la diction lyrique russe telles que les formule Craig Grayson. Ce système est puissant. Qui en maîtrise les principes peut aborder un texte russe inconnu et, en appliquant les règles de Grayson, parvenir à une transcription défendable la plupart du temps. <em>Ilya</em> vit ici, dans ce premier palier de savoir phonologique&#160;: celui où les règles prédisent les résultats et où vous pouvez les appliquer à des mots jamais rencontrés.</p>
 
 						<p>Or, toute prononciation correcte en diction lyrique russe n’est pas déductible des règles de cette manière. Certaines prononciations établies résistent entièrement à la déduction&#160;: des pratiques observées qui échappent à la systématisation.</p>
 
@@ -2119,9 +2119,9 @@
 
 						<p>Ces cas occupent deux paliers distincts au-delà des règles phonologiques. Dans l’un, la cause est connue mais son application est imprévisible. Dans l’autre, le mécanisme est descriptible mais sa survenance est gouvernée par le lexique. Le fil conducteur des deux paliers est étymologique et traditionnel, non phonologique. On peut nommer la cause après coup. On ne peut engendrer la règle d’avance.</p>
 
-						<p>Ilya rend compte de ces cas par des annotations ciblées&#160;: propres à chaque mot, référencées, et délibérément non généralisantes. Ilya ne présente pas ces cas comme des règles que vous auriez manquées, car aucune règle n’existait à manquer.</p>
+						<p><em>Ilya</em> rend compte de ces cas par des annotations ciblées&#160;: propres à chaque mot, référencées, et délibérément non généralisantes. <em>Ilya</em> ne présente pas ces cas comme des règles que vous auriez manquées, car aucune règle n’existait à manquer.</p>
 
-						<p>Ce qu’Ilya ne pourra jamais faire, c’est remplacer le savoir qui vit dans le corps, dans la tradition et dans le studio. Ilya vous prépare à ces conversations, mais ne saurait s’y substituer. Nous sommes convaincus que cette forme de transmission exigera toujours une expertise humaine, et nous y voyons une richesse de l’art vocal, non une limite.</p>
+						<p>Ce qu’<em>Ilya</em> ne pourra jamais faire, c’est remplacer le savoir qui vit dans le corps, dans la tradition et dans le studio. <em>Ilya</em> vous prépare à ces conversations, mais ne saurait s’y substituer. Nous sommes convaincus que cette forme de transmission exigera toujours une expertise humaine, et nous y voyons une richesse de l’art vocal, non une limite.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
 						</section>
@@ -2132,7 +2132,7 @@
 							<h2 id="learn-try">Essayez</h2>
 						</div>
 
-						<p>Tout au long de LEÇONS, vous trouverez des invitations à coller un mot ou une phrase dans le champ ENTRÉE. LEÇONS énonce le principe; Ilya le démontre en direct. L'outil devient le laboratoire du module. Lorsque nous discutons de l'accent et des homographes, par exemple, vous pourriez transcrire <em>мука</em> avec l'accent sur la première syllabe, puis sur la seconde, et observer la transcription entière se transformer sous vos yeux. Lorsque nous abordons la réduction vocalique, <em>хорошо</em> offre trois ⟨о⟩ identiques à l'écrit, prononcés de trois manières différentes.</p>
+						<p>Tout au long de LEÇONS, vous trouverez des invitations à coller un mot ou une phrase dans le champ ENTRÉE. LEÇONS énonce le principe; <em>Ilya</em> le démontre en direct. L'outil devient le laboratoire du module. Lorsque nous discutons de l'accent et des homographes, par exemple, vous pourriez transcrire <em>мука</em> avec l'accent sur la première syllabe, puis sur la seconde, et observer la transcription entière se transformer sous vos yeux. Lorsque nous abordons la réduction vocalique, <em>хорошо</em> offre trois ⟨о⟩ identiques à l'écrit, prononcés de trois manières différentes.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
 						</section>
@@ -2143,7 +2143,7 @@
 							<h2 id="learn-notation">Note sur la notation</h2>
 						</div>
 
-						<p>La notation phonétique est paradigmatique, non absolue. Une comparaison de dix ressources imprimées de diction lyrique russe révèle dix approches différentes de la notation de la palatalisation seule, et des inventaires vocaliques allant de sept à dix symboles. Les choix API de Grayson représentent un ensemble cohérent et bien raisonné parmi plusieurs. Là où les autorités divergent (sur la transcription de ⟨щ⟩, sur la représentation des nasales palatalisées, sur les symboles de voyelles réduites), les différences reflètent des positions réfléchies, non des erreurs. Les sélecteurs de notation d'Ilya, dans LES COMMANDES, rendent ces choix visibles et réversibles&#160;: vous pouvez lire à leur sujet ici, puis les voir en action là-bas. Il ne s'agit pas de tribalisme; il s'agit de comprendre les principes sous-jacents aux symboles, afin de prendre des décisions éclairées dans votre propre pratique.</p>
+						<p>La notation phonétique est paradigmatique, non absolue. Une comparaison de dix ressources imprimées de diction lyrique russe révèle dix approches différentes de la notation de la palatalisation seule, et des inventaires vocaliques allant de sept à dix symboles. Les choix API de Grayson représentent un ensemble cohérent et bien raisonné parmi plusieurs. Là où les autorités divergent (sur la transcription de ⟨щ⟩, sur la représentation des nasales palatalisées, sur les symboles de voyelles réduites), les différences reflètent des positions réfléchies, non des erreurs. Les sélecteurs de notation d’<em>Ilya</em>, dans LES COMMANDES, rendent ces choix visibles et réversibles&#160;: vous pouvez lire à leur sujet ici, puis les voir en action là-bas. Il ne s'agit pas de tribalisme; il s'agit de comprendre les principes sous-jacents aux symboles, afin de prendre des décisions éclairées dans votre propre pratique.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
 						</section>
@@ -2158,7 +2158,7 @@
 						<h1 class="visually-hidden">LEARN</h1>
 
 						<section class="screen screen-home" data-screen="learn-title" hidden={screenHidden('learn-title')}>
-						<div class="find-slot"></div>
+						<div class="find-slot"><ReadingFind {language} doc="learn" /></div>
 						<div class="chapter-band band-learn band-open" tabindex="-1">
 							<h2 id="learn-title" class="visually-hidden">Russian Lyric Diction for Singers</h2>
 							<div class="band-deck">Grayson's rules for Russian lyric diction, taught so you can access Russian vocal literature on your own.</div>
@@ -2196,7 +2196,7 @@
 
 						<p>Grayson is not the first to cover this ground. From Natalia Challis' pioneering Rachmaninoff volume (1989) through the transcriptions of Piatak and Avrashov (1991), Richter's six-volume series (1999-2008), Belov's libretti (2004), and the contributions of Olin (2012), McMaster (in Sheil, 2012), and Thomas (in Karna, 2010), singers have had resources of increasing value and scope. What Grayson provides is a consolidation: a diction guide grounded in orthodox IPA, informed by Russian phonology, and rigorous enough that the motivated reader can produce original transcriptions with a workable level of independence. In Sarah Dailey's useful taxonomy, the earlier resources serve primarily as "fast-track guides" offering ready-made transcriptions, while Grayson proposes an "independent study guide" that teaches the underlying system.</p>
 
-						<p>Three boundaries protect our focus. This is not a Russian language course: we teach pronunciation, not grammar, except where grammatical awareness directly affects how a word sounds. This is not a substitute for Grayson's dissertation: the full scholarly apparatus lives in the source, and we honour it by building on it rather than replicating it. And this is not a guide to using Ilya; the GUIDE tab teaches the tool. LEARN teaches the diction.</p>
+						<p>Three boundaries protect our focus. This is not a Russian language course: we teach pronunciation, not grammar, except where grammatical awareness directly affects how a word sounds. This is not a substitute for Grayson's dissertation: the full scholarly apparatus lives in the source, and we honour it by building on it rather than replicating it. And this is not a guide to using <em>Ilya</em>; the GUIDE tab teaches the tool. LEARN teaches the diction.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
 						</section>
@@ -2922,7 +2922,7 @@
 
 						<p>In singing, we communicate stress through intensity and articulatory commitment, not through duration, which is prescribed. The composer writes a rhythm; the singer cannot lengthen a stressed syllable beyond what the note value permits. But even in <em>legato</em> passages where all syllables receive sustained tone, the stressed syllable carries greater physical investment: a more committed vowel, a clearer articulatory target, a brighter core to the sound, and perhaps a little more intensity by comparison to adjacent notes. In sung Russian, the unstressed syllables serve the stress.</p>
 
-						<h4 id="learn-u2-try">Try this in Ilya.</h4>
+						<h4 id="learn-u2-try">Try this in <em>Ilya</em>.</h4>
 
 						<p>Paste ⟨стоит⟩ into the INPUT field. Assign stress to the first syllable, then to the second. Watch the IPA line change. The vowels transform: not because the letters changed, but because the stress moved. That transformation is the subject of Sections 3 and 4.</p>
 
@@ -3069,9 +3069,9 @@
 
 						<p>Of all Russian vowels, ⟨ё⟩ is the only one whose stress is guaranteed. When ⟨ё⟩ appears in a word, that syllable always carries the stress. The sound is always /o/ (after a palatalized consonant) or /jo/ (initial, after a vowel, or after a sign). Grayson explicitly excludes /ɔ/ as a notation option for sung Russian /o/ — ⟨ё⟩ produces /o/, not /ɔ/.</p>
 
-						<p>Because Russian printers routinely omit the diaeresis, printing ⟨е⟩ where ⟨ё⟩ belongs, Ilya automatically restores ⟨ё⟩ from its dictionary and signals the restoration with the ё sigla. When you see that sigla, Ilya has identified a word where the printed ⟨е⟩ is actually ⟨ё⟩ — and the vowel quality updates from /ɛ/ to /o/.</p>
+						<p>Because Russian printers routinely omit the diaeresis, printing ⟨е⟩ where ⟨ё⟩ belongs, <em>Ilya</em> automatically restores ⟨ё⟩ from its dictionary and signals the restoration with the ё sigla. When you see that sigla, <em>Ilya</em> has identified a word where the printed ⟨е⟩ is actually ⟨ё⟩ — and the vowel quality updates from /ɛ/ to /o/.</p>
 
-						<h4 id="learn-u3-try">Try this in Ilya.</h4>
+						<h4 id="learn-u3-try">Try this in <em>Ilya</em>.</h4>
 
 						<p>Transcribe <strong>шесть</strong> and <strong>шест</strong>. Both begin with ⟨ш⟩ + ⟨е⟩, but шесть has a soft cluster following (⟨сть⟩ → /sʲtʲ/) and produces [e]. шест has a hard cluster (⟨ст⟩ → /st/) and stays at /ɛ/. The always-hard road to [e] at work — same letter, different neighbour, different colour.</p>
 
@@ -3172,9 +3172,9 @@
 						<p>This is the single point on which <em>Ilya</em> departs from Grayson’s reconstitution rules. When the reconstitution toggle is active, unstressed ⟨е⟩ after an always-hard consonant reconstitutes to [ɛ]. Nevertheless, if you disagree with me and wish to observe Grayson’s commitment to the inviolability of [ɨ] in this case, you can click the <strong>Spot reduction</strong> checkbox under the Word Stack in CONTROLS and your [ɨ] will dutifully reappear.</p>
 						</blockquote>
 
-						<p>When to reconstitute is a matter of context and taste. A short note on a weak beat in a brisk tempo may welcome full reduction. A sustained note on a strong beat in a slow tempo may call for reconstitution. Russians seem to expect less reduction in the delivery of poetic texts, perhaps as a means of setting art apart from quotidian speech. The singer’s best confirmation comes from a native Russian coach; Ilya offers both options through the reconstitution toggle, so the singer can compare the two readings and make an informed choice.</p>
+						<p>When to reconstitute is a matter of context and taste. A short note on a weak beat in a brisk tempo may welcome full reduction. A sustained note on a strong beat in a slow tempo may call for reconstitution. Russians seem to expect less reduction in the delivery of poetic texts, perhaps as a means of setting art apart from quotidian speech. The singer’s best confirmation comes from a native Russian coach; <em>Ilya</em> offers both options through the reconstitution toggle, so the singer can compare the two readings and make an informed choice.</p>
 
-						<h4 id="learn-u4-try">Try this in Ilya.</h4>
+						<h4 id="learn-u4-try">Try this in <em>Ilya</em>.</h4>
 
 						<p>Transcribe ⟨хорошо⟩. Three identical ⟨о⟩ letters produce three different sounds: <code>[ʌ]</code>, <code>/ɑ/</code>, <code>/o/</code>. Then toggle reconstitution on: the remote <code>[ʌ]</code> returns to <code>/ɑ/</code>, but neither unstressed vowel returns to <code>/o/</code>. The one-way door at work.</p>
 
@@ -3281,7 +3281,7 @@
 
 						<p>⟨ж⟩ and ⟨ш⟩ form a voiced-voiceless pair. Both are produced with a characteristically ladle-shaped tongue: the tip curls slightly and air passes underneath, producing a dark, broad timbre quite different from English <em>sh</em> or French <em>ch</em>. Francophone singers will recognise ⟨ж⟩ from <em>je</em>, <em>jour</em>, <em>rouge</em>.</p>
 
-						<p>⟨щ⟩ is different. Where ⟨ш⟩ is a single short fricative, ⟨щ⟩ is a double-length palatalized fricative: <code>/ʃʲʃʲ/</code>. Grayson prefers the notation <code>/ʃʲʃʲ/</code> over <code>/ʃʲː/</code> because Russian speakers tend to rearticulate this sound rather than simply sustain it. The Moscow pronunciation <code>/ʃʲʃʲ/</code> is the norm in lyric diction; an older St. Petersburg variant <code>/ʃʲtʃʲ/</code> may be encountered in some references, but is not what Ilya produces. Non-native learners can focus on a pitch difference to distinguish the two: ⟨ш⟩ <code>[ʃ]</code> is a low, warm sound, while ⟨щ⟩ <code>/ʃʲʃʲ/</code> sounds higher-pitched and somehow quicker. The cause is tongue shape. For ⟨ш⟩ <code>[ʃ]</code> the tongue is flat or ladle-shaped, while for ⟨щ⟩ <code>/ʃʲʃʲ/</code> the tongue assumes the shape of the vowel <code>[i]</code>, forcing the exiting air through a narrower opening, raising the perception of pitch. More on palatalized vowels later.</p>
+						<p>⟨щ⟩ is different. Where ⟨ш⟩ is a single short fricative, ⟨щ⟩ is a double-length palatalized fricative: <code>/ʃʲʃʲ/</code>. Grayson prefers the notation <code>/ʃʲʃʲ/</code> over <code>/ʃʲː/</code> because Russian speakers tend to rearticulate this sound rather than simply sustain it. The Moscow pronunciation <code>/ʃʲʃʲ/</code> is the norm in lyric diction; an older St. Petersburg variant <code>/ʃʲtʃʲ/</code> may be encountered in some references, but is not what <em>Ilya</em> produces. Non-native learners can focus on a pitch difference to distinguish the two: ⟨ш⟩ <code>[ʃ]</code> is a low, warm sound, while ⟨щ⟩ <code>/ʃʲʃʲ/</code> sounds higher-pitched and somehow quicker. The cause is tongue shape. For ⟨ш⟩ <code>[ʃ]</code> the tongue is flat or ladle-shaped, while for ⟨щ⟩ <code>/ʃʲʃʲ/</code> the tongue assumes the shape of the vowel <code>[i]</code>, forcing the exiting air through a narrower opening, raising the perception of pitch. More on palatalized vowels later.</p>
 
 						<h5 id="learn-u5-affricates">The affricates: ⟨ц⟩ and ⟨ч⟩</h5>
 
@@ -3378,9 +3378,9 @@
 
 						<p>Final devoicing is the first of several assimilation processes that are explained in Section 7. In this section, we have named devoicing as a property of the consonant inventory; in Section 7, we will explore how devoicing interacts with word boundaries, clitics, and adjacent consonants.</p>
 
-						<h4 id="learn-u5-try">Try this in Ilya</h4>
+						<h4 id="learn-u5-try">Try this in <em>Ilya</em></h4>
 
-						<p>Transcribe a word containing ⟨л⟩ in different positions. In мал (“small,” masculine short form), Ilya produces <code>/ɫ/</code> for the final consonant: dark, velarised. In мальчик (“boy”), the soft sign palatalizes the same letter to <code>/lʲ/</code>: clear, dental. Same letter, different context, different sound.</p>
+						<p>Transcribe a word containing ⟨л⟩ in different positions. In мал (“small,” masculine short form), <em>Ilya</em> produces <code>/ɫ/</code> for the final consonant: dark, velarised. In мальчик (“boy”), the soft sign palatalizes the same letter to <code>/lʲ/</code>: clear, dental. Same letter, different context, different sound.</p>
 
 						<p>Now transcribe друг (“friend”). Notice that the final ⟨г⟩ appears as <code>/k/</code> in the IPA line: devoiced, exactly as it would be in German. The Cyrillic letter that signals a voiced consonant is not the sound you sing. Final consonants devoice in sung Russian.</p>
 
@@ -3405,7 +3405,7 @@
 						of production. These two gestures occur simultaneously, not
 						sequentially, which is why it is termed a coarticulation. Grayson is
 						precise: the consonant is articulated with an “integrally palatalized
-						tongue position” (Grayson 2012, 169). A palatalized [tʲ] is a single
+						tongue position” (Grayson 2012, p. 169). A palatalized [tʲ] is a single
 						event, not [t] followed by [j]. The word тюк is /tʲuk/: three phonemes.
 						If what you produce sounds like /tjuk/, the tongue is arriving late.
 						Extending this principle, Grayson uses [ɲ] in place of the technically
@@ -3430,7 +3430,7 @@
 						control over a gesture we already possess, and to apply it consistently
 						wherever Russian requires it.</p>
 						<p>Grayson’s practical model for this control is “arch, pronounce, peel”
-						(Grayson 2012, 205). We might reframe this as Prepare, Pronounce, Peel,
+						(Grayson 2012, p. 205). We might reframe this as Prepare, Pronounce, Peel,
 						where “Prepare” names the anticipatory arch that prevents the [C]+[j]
 						sequence Grayson warns us against. The tongue body arches toward the
 						dome of the hard palate; the consonant is pronounced with the tongue
@@ -3531,11 +3531,11 @@
 						with several goals of classical vocal technique. The forward tongue
 						position vacates the pharyngeal space, increasing the volume of the
 						pharyngeal resonator and facilitating “open-throated” production: what
-						Italian pedagogy calls <em>la gola aperta</em> (Mitton 2020, 20, 38;
-						Bolla 1981, 8). Acoustic measurements of sung Russian confirm that the
+						Italian pedagogy calls <em>la gola aperta</em> (Mitton 2020, pp. 20, 38;
+						Bolla 1981, p. 8). Acoustic measurements of sung Russian confirm that the
 						effects on vocal tract resonances are present but subtle: <em>f</em><sub>R2</sub> raises
 						while <em>f</em><sub>R1</sub> drops, mimicking the acoustic profile of the [i] vowel it
-						simulates (Mitton 2020, 131–32). The singer who palatalizes well is
+						simulates (Mitton 2020, pp. 131–132). The singer who palatalizes well is
 						simultaneously optimising the vocal tract for efficient resonance.</p>
 						<h4 id="learn-u6-signals">What Signals Palatalization on the Page? What Do I Look for?</h4>
 						<p>Vowels cannot become palatalized. Palatalization only happens to
@@ -3585,7 +3585,7 @@
 						[ʲ] following the consonant. Grayson adopts this notation from the 1989
 						Kiel Convention of the International Phonetic Association, which
 						deprecated an older set of symbols in favour of this uniform superscript
-						(Grayson 2012, 61–62). The singer looking at Ilya’s output sees [ʲ]
+						(Grayson 2012, pp. 61–62). The singer looking at <em>Ilya</em>’s output sees [ʲ]
 						wherever a consonant is palatalized: /tʲ/, /dʲ/, /sʲ/, /mʲ/, and so on.
 						The single exception is [ɲ], discussed in 6.1.</p>
 						<p>The deprecated symbols deserve brief mention because the singer will
@@ -3630,7 +3630,7 @@
 						adopted at the 1989 Kiel Convention. The divergences across other
 						systems are legion: older palatal hook diacritics, inconsistent
 						superscript usage, and notational choices that obscure the very
-						distinction the singer needs to see. Ilya implements Grayson’s notation
+						distinction the singer needs to see. <em>Ilya</em> implements Grayson’s notation
 						conventions throughout, with the flexibility to change any of them. A
 						singer consulting other resources should be aware that symbols may
 						differ, and respond with flexibility.</p>
@@ -3700,7 +3700,7 @@
 						<tr class="even">
 						<td>Punctuation</td>
 						<td>Absolute. No assimilation of any kind
-						crosses punctuation (Grayson 2012, 206). This is the one boundary with
+						crosses punctuation (Grayson 2012, p. 206). This is the one boundary with
 						no exceptions.</td>
 						<td>Full treatment in Section 7.</td>
 						</tr>
@@ -3728,7 +3728,7 @@
 						[ɛ] to [e]. Grayson reminds us that “all vowels preceding palatalized
 						consonants are fronted, even more so when interpalatal,” though “only
 						[ja], [a], [je], and [e] are formally recognized in Russian lyric
-						diction as secondary allophones” (Grayson 2012, 208).</p>
+						diction as secondary allophones” (Grayson 2012, p. 208).</p>
 						<h4 id="learn-u6-paired">Paired versus Unpaired</h4>
 						<p>The singer now knows what palatalization is (6.1), what triggers it
 						(6.2), and what stops it (6.3). The natural next question: which
@@ -3786,10 +3786,10 @@
 						<p>Not all consonants participate equally in regressive palatalization.
 						Russian lyric diction follows the Old Muscovite tradition, which
 						palatalizes more generously within consonant clusters than contemporary
-						spoken Russian does (Grayson 2012, 209). The five rules below, derived
-						from Derwing and Priestly (1980, 76–87), describe the constraints that
+						spoken Russian does (Grayson 2012, p. 209). The five rules below, derived
+						from Derwing and Priestly (1980, pp. 76–87), describe the constraints that
 						govern this generosity. Where a specific word departs from these rules
-						under Stage pronunciation conventions, Ilya handles it as an individual
+						under Stage pronunciation conventions, <em>Ilya</em> handles it as an individual
 						dictionary entry, with citation.</p>
 						<table>
 						<colgroup>
@@ -3861,7 +3861,7 @@
 						stressed syllable, front vowel, immediately preceding the trill. It is a
 						small rule, but it is structurally unique.</p>
 						<h4 id="learn-u6-practice">Putting It Together</h4>
-						<p>The following worked examples, adapted from Grayson (2012, 210–211),
+						<p>The following worked examples, adapted from Grayson (2012, pp. 210–211),
 						apply the principles from 6.1 through 6.5 in order of increasing
 						complexity. Each word introduces one new complication.</p>
 						<p><strong>стол → /stoɫ/.</strong> No indicators, no palatalizing
@@ -3890,8 +3890,8 @@
 						agent.</p>
 						<p><strong>симметрический → /sʲi mʲmʲi ˈtʲrʲi tʃʲɪ skɨj/.</strong> Full
 						cluster palatalization across multiple syllables, following the Old
-						Muscovite stage tradition. The ending ⟨-ский⟩ routes to /skɨj/ by lyric
-						diction convention (see Section 5), not /sʲkʲij/: the velar-i [ɨ]
+						Muscovite stage tradition. The ending ⟨-ский⟩ routes to /skɨj/, not /sʲkʲij/, by
+						lyric diction convention (Grayson 2012, pp. 301–303; see “Velar-i [ɨ]” below): the velar-i [ɨ]
 						appears here because palatalization does not apply to this particular
 						morphological ending.</p>
 						<p>Each example builds on the last. The singer who can explain why мять [matʲ] (<em>to crumple</em>) has [a] where мать [mɑtʲ] (<em>mother</em>) has [ɑ], and why большой’s ⟨ш⟩ blocks what сестрёнка’s
@@ -3923,7 +3923,7 @@
 						<p>Consider жить /ʒɨtʲ/ (“to live”): the always-hard ⟨ж⟩ forces the ⟨и⟩
 						to retract to [ɨ], but the ⟨ь⟩ palatalizes the т. Or цирк /tsɨrk/
 						(“circus”): the always-hard ⟨ц⟩ again retracts the vowel. In both cases,
-						the Cyrillic letter is ⟨и⟩, but the sound is [ɨ]. Ilya marks this
+						the Cyrillic letter is ⟨и⟩, but the sound is [ɨ]. <em>Ilya</em> marks this
 						automatically.</p>
 						<p><strong>Try this.</strong> Compare нет /ɲɛt/ (<em>no</em>) with нот /not/ (<em>note</em>). In нет,
 						the ⟨е⟩ palatalizes the н to [ɲ]: a single gesture, not [nj]. In нот,
@@ -4007,9 +4007,9 @@
 						</tbody>
 						</table>
 
-						<p>The singer will recognise the first six pairs from Section 5’s consonant inventory. The last three are worth pausing over. The voiced forms <code>[dz]</code>, <code>[dʒʲ]</code>, and <code>[ʒʲʒʲ]</code> have no default, dedicated Cyrillic letter of their own; they appear only as products of voicing assimilation, typically at word boundaries but common enough elsewhere to merit a keen eye. We previewed this in Section 5’s discussion of affricates: these are the voiced allophonic counterparts that emerge only through process, never through spelling. They are rare within words, but the singer should know they exist, because Ilya will produce them when the conditions requiring their appearance are met.</p>
+						<p>The singer will recognise the first six pairs from Section 5’s consonant inventory. The last three are worth pausing over. The voiced forms <code>[dz]</code>, <code>[dʒʲ]</code>, and <code>[ʒʲʒʲ]</code> have no default, dedicated Cyrillic letter of their own; they appear only as products of voicing assimilation, typically at word boundaries but common enough elsewhere to merit a keen eye. We previewed this in Section 5’s discussion of affricates: these are the voiced allophonic counterparts that emerge only through process, never through spelling. They are rare within words, but the singer should know they exist, because <em>Ilya</em> will produce them when the conditions requiring their appearance are met.</p>
 
-						<p>Contrastively, a class of consonants called <em>sonorants</em> do not participate. The consonants in the mnemonic “lemoner” (<code>[l]</code>, <code>[m]</code>, <code>[n]</code>, and <code>[r]</code>, along with their palatalized forms) neither trigger voicing assimilation nor undergo it. Sonorants are effectively impervious to regressive voicing: they neither undergo it nor transmit it. The backward voicing chain stops at the sonorant. Sonorants are never devoiced in Russian lyric diction, although our linguistics colleagues can attest that they can be in spoken Russian, e.g. <code>[l̥ m̥ n̥ r̥ l̥ʲ m̥ʲ ɲ̥ r̥ʲ]</code>, but you will never see these speech-based voicing suprasegmentals in Ilya’s output.</p>
+						<p>Contrastively, a class of consonants called <em>sonorants</em> do not participate. The consonants in the mnemonic “lemoner” (<code>[l]</code>, <code>[m]</code>, <code>[n]</code>, and <code>[r]</code>, along with their palatalized forms) neither trigger voicing assimilation nor undergo it. Sonorants are effectively impervious to regressive voicing: they neither undergo it nor transmit it. The backward voicing chain stops at the sonorant. Sonorants are never devoiced in Russian lyric diction, although our linguistics colleagues can attest that they can be in spoken Russian, e.g. <code>[l̥ m̥ n̥ r̥ l̥ʲ m̥ʲ ɲ̥ r̥ʲ]</code>, but you will never see these speech-based voicing suprasegmentals in <em>Ilya</em>’s output.</p>
 
 						<div class="learn-callout">
 						<p><strong>The ⟨в⟩ exception</strong></p>
@@ -4069,9 +4069,9 @@
 						</tbody>
 						</table>
 
-						<p>This is where the singer sees cross-boundary assimilation made visible in Ilya. The arrow notation (→) joins a clitic to its host, and Ilya processes the resulting unit as a single phonological domain.</p>
+						<p>This is where the singer sees cross-boundary assimilation made visible in <em>Ilya</em>. The arrow notation (→) joins a clitic to its host, and <em>Ilya</em> processes the resulting unit as a single phonological domain.</p>
 
-						<p><strong>Three sounds that exist only through this process.</strong> Three voiced consonants appear only as products of cross-boundary voicing assimilation: <code>[dz]</code>, <code>[dʒʲ]</code>, and <code>[ɣ]</code>. These sounds have no default spelling of their own; they emerge when a voiceless obstruent voices across a boundary before a voiced obstruent in the next word. They are uncommon but not rare, and the singer should know they exist because Ilya will produce them when the conditions requiring their appearance are met.</p>
+						<p><strong>Three sounds that exist only through this process.</strong> Three voiced consonants appear only as products of cross-boundary voicing assimilation: <code>[dz]</code>, <code>[dʒʲ]</code>, and <code>[ɣ]</code>. These sounds have no default spelling of their own; they emerge when a voiceless obstruent voices across a boundary before a voiced obstruent in the next word. They are uncommon but not rare, and the singer should know they exist because <em>Ilya</em> will produce them when the conditions requiring their appearance are met.</p>
 
 						<table>
 						<thead><tr><th>Phrase</th><th>IPA</th><th>Allophone produced</th></tr></thead>
@@ -4083,11 +4083,11 @@
 
 						<p><strong>When boundaries do interrupt.</strong> Continuity is the default, but the singer and/or the composer chooses when to break it. Punctuation, as established in Section 7.3, is the absolute boundary: no assimilation of any kind crosses it. A breath interrupts the continuous phonation that enables cross-boundary assimilation. A pause, even without a breath, resets the vocal tract. These interruptions serve poetic meaning; they are not failures of continuity.</p>
 
-						<p><strong>How Ilya handles this.</strong> Ilya handles clitics explicitly: proclitics and enclitics are joined to their host words and processed as single phonological units. Arrows in the IPA line show you where the clitic attached. But Ilya cannot model every dimension of connected phonation. It operationalises one understanding of how word boundaries function in sung Russian, derived from Grayson’s rules. The singer’s ear, their coach, and their interpretive instincts remain essential where Ilya’s model ends. This is the nature of any rule-based transcription system: it is a careful map, but it is not the territory.</p>
+						<p><strong>How <em>Ilya</em> handles this.</strong> <em>Ilya</em> handles clitics explicitly: proclitics and enclitics are joined to their host words and processed as single phonological units. Arrows in the IPA line show you where the clitic attached. But <em>Ilya</em> cannot model every dimension of connected phonation. It operationalises one understanding of how word boundaries function in sung Russian, derived from Grayson’s rules. The singer’s ear, their coach, and their interpretive instincts remain essential where <em>Ilya</em>’s model ends. This is the nature of any rule-based transcription system: it is a careful map, but it is not the territory.</p>
 
 						<h4 id="learn-u7-deletion">Where Did the L Go? Consonant Deletion</h4>
 
-						<p><em>Deletion</em> (also <em>syncope</em> or <em>elision</em>) in a consonant cluster happens when a pronunciation is simplified by the omission of one or more expected phonemes. The spelling preserves a vestigial letter, but the spoken and sung language does not. The singer already knows this phenomenon from English. “Listen” has no audible <code>/t/</code>. “Castle” has no audible <code>/t/</code>. Russian has its own set of clusters where deletion occurs, and they are finite, specific, and learnable. Ilya handles them all automatically.</p>
+						<p><em>Deletion</em> (also <em>syncope</em> or <em>elision</em>) in a consonant cluster happens when a pronunciation is simplified by the omission of one or more expected phonemes. The spelling preserves a vestigial letter, but the spoken and sung language does not. The singer already knows this phenomenon from English. “Listen” has no audible <code>/t/</code>. “Castle” has no audible <code>/t/</code>. Russian has its own set of clusters where deletion occurs, and they are finite, specific, and learnable. <em>Ilya</em> handles them all automatically.</p>
 
 						<table>
 						<thead><tr><th>Cluster</th><th>Reading</th><th>Deleted</th><th>Example</th></tr></thead>
@@ -4112,7 +4112,7 @@
 
 						<h4 id="learn-u7-mergers">Mergers and Acquisitions</h4>
 
-						<p>Transcribe сжигать (to burn) in Ilya. The spelling shows ⟨сж⟩, two consonants, one voiceless and one voiced. The IPA line shows <code>/ʒː/</code>, a single voiced fricative, lengthened. Neither the <code>/s/</code> nor the <code>/ʒ/</code> survived individually; something new took their place. This is consonant merger: two letters enter a cluster, and the cluster acquires a new sound that overwrites whatever sound either original consonant should make alone.</p>
+						<p>Transcribe сжигать (to burn) in <em>Ilya</em>. The spelling shows ⟨сж⟩, two consonants, one voiceless and one voiced. The IPA line shows <code>/ʒː/</code>, a single voiced fricative, lengthened. Neither the <code>/s/</code> nor the <code>/ʒ/</code> survived individually; something new took their place. This is consonant merger: two letters enter a cluster, and the cluster acquires a new sound that overwrites whatever sound either original consonant should make alone.</p>
 
 						<table>
 						<thead><tr><th>Cluster</th><th>Reading</th><th>Example</th></tr></thead>
@@ -4168,11 +4168,11 @@
 						</tbody>
 						</table>
 
-						<p><strong>The geminate toggle.</strong> Ilya’s default notation of geminates aligns with Grayson’s preference for doubled IPA symbols. The geminate toggle, in the IPA section of CONTROLS, changes geminate notation throughout the text. Both notations carry the same message: the consonant is long. The choice is how it is written, not what is sung. Again, for whether a doubled spelling is sung long, nothing replaces a native coach’s ear.</p>
+						<p><strong>The geminate toggle.</strong> <em>Ilya</em>’s default notation of geminates aligns with Grayson’s preference for doubled IPA symbols. The geminate toggle, in the IPA section of CONTROLS, changes geminate notation throughout the text. Both notations carry the same message: the consonant is long. The choice is how it is written, not what is sung. Again, for whether a doubled spelling is sung long, nothing replaces a native coach’s ear.</p>
 
-						<h4 id="learn-u7-tryit">Try This in Ilya</h4>
+						<h4 id="learn-u7-tryit">Try This in <em>Ilya</em></h4>
 
-						<p>We now hold the complete system: voicing assimilation and the conditions that constrain it, deletion, merger, the rules-of-one, and geminates. What follows is not new material. It is a guided exercise in seeing the principles from Sections 7.1 through 7.8 at work inside Ilya.</p>
+						<p>We now hold the complete system: voicing assimilation and the conditions that constrain it, deletion, merger, the rules-of-one, and geminates. What follows is not new material. It is a guided exercise in seeing the principles from Sections 7.1 through 7.8 at work inside <em>Ilya</em>.</p>
 
 						<p><strong>Voicing assimilation.</strong> Transcribe сбор (collection). The ⟨с⟩ has voiced to <code>/z/</code> before the voiced ⟨б⟩: the rightmost obstruent wins. Now transcribe свобода (freedom). The ⟨с⟩ stays <code>/s/</code>, because ⟨в⟩ does not trigger voicing assimilation. Transcribe мягко (softly). The ⟨г⟩ does not devoice to its usual partner <code>/k/</code>; it routes through the velar fricative <code>/x/</code>, producing <code>/xk/</code>.</p>
 
@@ -4186,7 +4186,7 @@
 
 						<p><strong>Geminates.</strong> Transcribe русский (Russian). The spelling shows two ⟨сс⟩, but the IPA line shows a single <code>/s/</code>. Open CONTROLS and look for the geminate toggle, under IPA.</p>
 
-						<p>The Teaching Layer of LEARN is complete. Every rule the singer needs to read a Russian text with Ilya’s help has been introduced, from the alphabet through assimilation. For any letter’s complete behaviour, the Reference Layer is alphabetised, hyperlinked, and encyclopedic. And for what no rule or tool can fully capture, there is a native coach’s ear.</p>
+						<p>The Teaching Layer of LEARN is complete. Every rule the singer needs to read a Russian text with <em>Ilya</em>’s help has been introduced, from the alphabet through assimilation. For any letter’s complete behaviour, the Reference Layer is alphabetised, hyperlinked, and encyclopedic. And for what no rule or tool can fully capture, there is a native coach’s ear.</p>
 
 						<p><em>Grayson source: Ch. 5 §§2–5 (pp. 150–262), Ch. 7 §2 (pp. 247–258). Appendix F (pp. 312–313).</em></p>
 
@@ -4203,7 +4203,7 @@
 
 						<p><em>Did we cover everything? Can we? Who fills the gap(s)?</em></p>
 
-						<p>The sections preceding this one teach a system: the phonological rules of Russian lyric diction as articulated by Craig Grayson. That system is powerful. A singer equipped with this knowledge can approach an unfamiliar Russian text and, applying Grayson’s rules, arrive at a defensible transcription most of the time. Ilya lives here, in this tier of phonological knowledge: the tier where rules predict outcomes and the singer can apply them to words never encountered before.</p>
+						<p>The sections preceding this one teach a system: the phonological rules of Russian lyric diction as articulated by Craig Grayson. That system is powerful. A singer equipped with this knowledge can approach an unfamiliar Russian text and, applying Grayson’s rules, arrive at a defensible transcription most of the time. <em>Ilya</em> lives here, in this tier of phonological knowledge: the tier where rules predict outcomes and the singer can apply them to words never encountered before.</p>
 
 						<p>But not every correct pronunciation in Russian lyric diction is derivable from rules this way. Certain established pronunciations resist derivation entirely: observed practice that resists systematization.</p>
 
@@ -4211,9 +4211,9 @@
 
 						<p>These cases occupy two distinct tiers beyond the phonological rules. In one, the cause is known but its application is unpredictable. In the other, the mechanism is describable but its occurrence is lexically governed. The through-line for both tiers is etymological and traditional, not phonological. We can name the cause after the fact. We cannot generate the rule before the fact.</p>
 
-						<p>Ilya accounts for these cases through targeted annotations: word-specific, cited, and deliberately non-generalizing. Ilya does not frame these cases as rules the singer missed, because no rule was there to miss.</p>
+						<p><em>Ilya</em> accounts for these cases through targeted annotations: word-specific, cited, and deliberately non-generalizing. <em>Ilya</em> does not frame these cases as rules the singer missed, because no rule was there to miss.</p>
 
-						<p>What Ilya can never do is replace the knowledge that lives in the body, the tradition, and the studio. Ilya prepares the singer for these conversations, but it cannot replace them. We are persuaded that this kind of tutoring will always require human expertise, and we consider that a feature of the art form, not a limitation.</p>
+						<p>What <em>Ilya</em> can never do is replace the knowledge that lives in the body, the tradition, and the studio. <em>Ilya</em> prepares the singer for these conversations, but it cannot replace them. We are persuaded that this kind of tutoring will always require human expertise, and we consider that a feature of the art form, not a limitation.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
 						</section>
@@ -4224,7 +4224,7 @@
 							<h2 id="learn-try">Try This</h2>
 						</div>
 
-						<p>Throughout LEARN, you will find prompts inviting you to paste a curated word or phrase into the INPUT field. LEARN names the principle; Ilya demonstrates it live. The tool becomes the laboratory for the module. When we discuss stress and homographs, for example, you might transcribe <em>мука</em> with stress on the first syllable, then the second, and watch the entire transcription change beneath your hands. When we address vowel reduction, <em>хорошо</em> offers three identically spelled ⟨о⟩ vowels pronounced three different ways.</p>
+						<p>Throughout LEARN, you will find prompts inviting you to paste a curated word or phrase into the INPUT field. LEARN names the principle; <em>Ilya</em> demonstrates it live. The tool becomes the laboratory for the module. When we discuss stress and homographs, for example, you might transcribe <em>мука</em> with stress on the first syllable, then the second, and watch the entire transcription change beneath your hands. When we address vowel reduction, <em>хорошо</em> offers three identically spelled ⟨о⟩ vowels pronounced three different ways.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
 						</section>
@@ -4235,7 +4235,7 @@
 							<h2 id="learn-notation">A Note on Notation</h2>
 						</div>
 
-						<p>Phonetic notation is paradigmatic, not absolute. A comparison of ten Russian lyric diction print resources reveals ten different approaches to the notation of palatalization alone, and vowel inventories ranging from seven to ten symbols. Grayson's IPA choices are one well-reasoned set among several. Where authorities differ (on the transcription of ⟨щ⟩, on the representation of palatalized nasals, on reduced vowel symbols), the differences reflect considered positions, not errors. Ilya's notation toggles, in CONTROLS, make these choices visible and reversible: you can read about them here, then see them in action there. This is not tribalism; it is understanding the principles beneath the symbols, so that you can make informed decisions in your own practice.</p>
+						<p>Phonetic notation is paradigmatic, not absolute. A comparison of ten Russian lyric diction print resources reveals ten different approaches to the notation of palatalization alone, and vowel inventories ranging from seven to ten symbols. Grayson's IPA choices are one well-reasoned set among several. Where authorities differ (on the transcription of ⟨щ⟩, on the representation of palatalized nasals, on reduced vowel symbols), the differences reflect considered positions, not errors. <em>Ilya</em>’s notation toggles, in CONTROLS, make these choices visible and reversible: you can read about them here, then see them in action there. This is not tribalism; it is understanding the principles beneath the symbols, so that you can make informed decisions in your own practice.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
 						</section>
