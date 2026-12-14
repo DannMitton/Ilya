@@ -26,8 +26,8 @@ it.runIf(!!process.env.DUMP_OUT)('dump every repertoire word, EN and FR page glo
 			const lk = w.lookupWord ?? key;
 			const raw = dict[key] ?? dict[key.replace(/ё/g, 'е')];
 			const one = Array.isArray(raw) ? raw[0] : raw;
-			rows.push([poem.id, key, w.lemma ?? '', w.pos ?? (one?.p ?? ''), w.gloss ?? '', f.gloss ?? '', f.glossMachine ? 'T' : '', one ? (one.e ?? '') : '', one ? (one.f ?? '') : '', one ? (one.l ?? '') : '', one?.t ? 't' : '', one ? 'dict' : 'nodict'].map((x) => String(x).replace(/[\t\n]/g, ' ')).join('\t'));
+			rows.push([poem.id, key, w.lemma ?? '', w.pos ?? (one?.p ?? ''), w.gloss ?? '', f.gloss ?? '', f.glossMachine ? 'T' : '', one ? (one.e ?? '') : '', one ? (one.f ?? '') : '', one ? (one.l ?? '') : '', one?.t ? 't' : '', one ? 'dict' : 'nodict', w.stressedCyrillic ?? '', w.stressSource ?? ''].map((x) => String(x).replace(/[\t\n]/g, ' ')).join('\t'));
 		}));
 	}
-	writeFileSync(process.env.DUMP_OUT ?? '/tmp/gloss-dump.tsv', 'poem\tword\tlemma\tpos\tenPage\tfrPage\tfrT\te\tf\tl\tt\tindict\n' + rows.join('\n'));
+	writeFileSync(process.env.DUMP_OUT ?? '/tmp/gloss-dump.tsv', 'poem\tword\tlemma\tpos\tenPage\tfrPage\tfrT\te\tf\tl\tt\tindict\tstressed\tstressSource\n' + rows.join('\n'));
 }, 300_000);

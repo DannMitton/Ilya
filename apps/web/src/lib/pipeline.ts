@@ -404,7 +404,7 @@ export function processText(
           !tw.isProclitic &&
           !tw.isEnclitic
         ) {
-          ({ text: gloss, machine: glossMachine } = formatGlossWithSource((matchedEntry as any).g ?? (matchedEntry as any).gloss, matchedEntry.p ?? '', matchedEntry.l ?? '', tw.cleanWord, language));
+          ({ text: gloss, machine: glossMachine } = formatGlossWithSource((matchedEntry as any).g ?? (matchedEntry as any).gloss, matchedEntry.p ?? '', matchedEntry.l ?? '', tw.cleanWord, language, false));
         }
 
         return {

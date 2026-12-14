@@ -82,3 +82,33 @@ Coordinator's go-ahead (19:00 UTC): both mechanical fixes, and a name filter a l
 Dictionary hash 5fce3b9e to d2d58582; compact core a2128d39, gloss 02adf64b. Screenshots of Dann's text, EN and FR: `lane-155/lane155-en.png`, `lane155-fr.png`.
 
 **Gates:** apps/web 7,640 passed, 6 skipped; dictionary 294; phonology 471; score-parser 1,004 + 5 skipped; blurb 180; integration 182; svelte-check 0 errors, 3 warnings; ratchets OK; `dict:compact:check` current; Playwright french-gloss-sigil and gloss-reuse 5 of 5. Full Playwright not run.
+
+## 5. Step 2 built: shared spellings and wrong senses (r1 addendum, same day)
+
+Two rulings from Dann, both by decision card on 2026-12-14:
+- 19:38 UTC: when one spelling is two common words, the page prints ONE gloss, the reading poems most likely mean; the word card lists the other.
+- 19:50 UTC: where that reading has another stress, the stress and the gloss switch together.
+
+**Review.** The step 1 dump flagged 374 forms (EN and FR naming different words, a part of speech that does not match the form, a truncated or partitive gloss); 306 remained after the words already curated. Three fresh-context batches drafted verdicts with the prompt in `scripts/gloss-quality/step2/prompt.md`; I read every line, checked context lines in the poems for doubtful ones, and corrected several (бился, даром, замер, чудной). 15 context-specific single-occurrence fixes were skipped, and рву was dropped (the repertoire uses it once as "I pick" and once as "ditch").
+
+**Form glosses.** `packages/dictionary/src/curated-form-glosses.ts` (new, 187 forms, EN and FR, each line commented with the fault it fixes). Unlike `CURATED_GLOSSES`, a key matches only its own form, never other forms through their lemma, so пал cannot spill onto палить. When the singer picks a homograph's stress, the pipeline passes `formCurated = false` and the gloss follows the reading they chose. Tests: `packages/dictionary/tests/curated-form-glosses.test.ts`.
+
+**Homograph defaults.** `scripts/homograph-defaults.mjs` (new) moves the likelier reading to element 0 of `homographs.json` for 7 words, and rewrites their shard and gloss-tier lines from it. The French was already the likelier reading's (the French row is keyed by spelling); the English and the stress were the rare reading's. The demoted reading keeps its full English and gains a reviewed French short gloss, so the card shows it in both languages. Idempotent; run it after the transform whenever the transform is rerun.
+
+| Word | Before | After | Places |
+|---|---|---|---|
+| горе | горе́ mountain | го́ре grief, sorrow / peine, chagrin | 30 |
+| дорогой | доро́гой road | дорого́й dear, precious / cher, précieux | 6 (2 of them mean "by road": the singer taps to choose) |
+| мало | мало́ little, small | ма́ло little, few / peu | 4 |
+| кружка | кружка́ circle | кру́жка mug, tankard / chope, tasse | 2 |
+| сорока | сорока́ forty | соро́ка magpie / pie | 2 |
+| ворон | воро́н crow | во́рон raven / corbeau | 2 |
+| село | се́ло sat down | село́ village / village, bourg | 1 |
+
+**Measured on the 327 poems, through the app's path** (every change listed in `lane-155/step2-changes_2026-12-14.tsv`): 434 occurrences of 220 word-and-stress pairs now print a different gloss; 47 of them also print a different stress (the table above). Examples: поле "field" (was "floor", 25 places), лет « ans » (was « d'années », 20), вина « vin » (was « culpabilité »), леса « forêt, bois » (was « ligne de pêche »), жаль "sorry, pity" (was "to sting").
+
+Dictionary hash d2d58582 to 20ff943c; compact core 70cf5a44, gloss c14fe032; hash re-pinned in the same 16 files. `rhyme-reading.test.ts` line 115 now states the stress the singer sets (доро́гой), since the default is no longer that reading.
+
+**Gates:** apps/web 7,639 passed + 1 failed, 6 skipped; the failure was the rhyme fixture above, re-run alone after the fix: 25 of 25. Dictionary 299; phonology 471; score-parser 1,004 + 5 skipped; blurb 180; integration 187; svelte-check 0 errors, 3 warnings; ratchets OK; `dict:compact:check` current; Playwright french-gloss-sigil and gloss-reuse 5 of 5. Full Playwright not run. Nothing merged; not verified on the iMac.
+
+**Merge recipe addition:** after rerunning `french-gloss-fill-transform.mjs` on a rebase, run `node scripts/homograph-defaults.mjs`, then `pnpm dict:compact`, the `.gitignore` whitelist, and the hash pins.

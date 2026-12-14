@@ -1,0 +1,102 @@
+{"word":"горе","verdict":"fix","en":"grief, sorrow","fr":"peine, chagrin","why":"EN: mountain; poems mean grief"}
+{"word":"тихо","verdict":"keep","en":"quietly","fr":"doucement","why":""}
+{"word":"поле","verdict":"fix","en":"field","fr":"champ","why":"EN: floor; poems mean field"}
+{"word":"лет","verdict":"fix","en":"years","fr":"ans","why":"FR: partitive d’; plain noun ans"}
+{"word":"весело","verdict":"fix","en":"merrily","fr":"gaiement","why":"EN: adjective; adverb needed"}
+{"word":"очей","verdict":"fix","en":"eyes","fr":"yeux","why":"FR: partitive d’; plain noun"}
+{"word":"легко","verdict":"fix","en":"lightly","fr":"légèrement","why":"EN: adjective; adverb needed"}
+{"word":"красавица","verdict":"keep","en":"beauty","fr":"beauté","why":""}
+{"word":"слов","verdict":"fix","en":"words","fr":"mots","why":"FR: partitive de; plain noun"}
+{"word":"иди","verdict":"keep","en":"go!","fr":"va !","why":""}
+{"word":"жаль","verdict":"fix","en":"sorry, pity","fr":"dommage, regret","why":"EN: to sting; poems mean pity, regret"}
+{"word":"небес","verdict":"fix","en":"heavens","fr":"cieux","why":"FR: partitive de; plain noun"}
+{"word":"мил","verdict":"keep","en":"dear/sweet","fr":"cher/doux","why":""}
+{"word":"спи","verdict":"keep","en":"sleep!","fr":"dors !","why":""}
+{"word":"бывало","verdict":"fix","en":"once, formerly","fr":"autrefois, jadis","why":"EN: to be; poems mean used to"}
+{"word":"тиши","verdict":"keep","en":"quiet, silence","fr":"calme, silence","why":""}
+{"word":"вина","verdict":"fix","en":"wine","fr":"vin","why":"FR: guilt; poems mean wine"}
+{"word":"жила","verdict":"fix","en":"to live","fr":"vivre","why":"FR: vein; poems mean lived"}
+{"word":"дорогой","verdict":"fix","en":"dear, precious","fr":"cher, précieux","why":"EN: road; poems mean dear"}
+{"word":"подруга","verdict":"keep","en":"female friend","fr":"amie","why":""}
+{"word":"сказал","verdict":"keep","en":"said/told","fr":"dit","why":""}
+{"word":"милых","verdict":"keep","en":"dear","fr":"chers","why":""}
+{"word":"ближе","verdict":"keep","en":"closer","fr":"plus près","why":""}
+{"word":"мчится","verdict":"fix","en":"to rush, to race","fr":"se précipiter","why":"EN: scurry; FR truncated; poems mean race"}
+{"word":"дна","verdict":"fix","en":"bottom","fr":"fond","why":"FR: womb; poems mean bottom"}
+{"word":"леса","verdict":"fix","en":"forest, woods","fr":"forêt, bois","why":"FR: fishing line; poems mean forest"}
+{"word":"ворот","verdict":"fix","en":"gate","fr":"porte, portail","why":"FR: collar; poems mean gate"}
+{"word":"мало","verdict":"fix","en":"little, few","fr":"peu","why":"EN: small is adjective; adverb little"}
+{"word":"родных","verdict":"fix","en":"relatives, kin","fr":"proches, parents","why":"Poems mean relatives, not native"}
+{"word":"раздался","verdict":"keep","en":"to sound, to ring","fr":"sonner, retentir","why":""}
+{"word":"ног","verdict":"fix","en":"feet","fr":"pieds","why":"FR: partitive de; plain noun"}
+{"word":"светло","verdict":"fix","en":"brightly","fr":"lumineusement","why":"FR: clearly; poems mean brightly"}
+{"word":"ярко","verdict":"keep","en":"bright, brilliant","fr":"vivement, avec éclat","why":""}
+{"word":"светило","verdict":"fix","en":"luminary, star","fr":"astre","why":"EN verb; FR truncated; poems mean luminary"}
+{"word":"добро","verdict":"keep","en":"good","fr":"bien","why":""}
+{"word":"близко","verdict":"keep","en":"near","fr":"près","why":""}
+{"word":"старушка","verdict":"fix","en":"old woman","fr":"petite vieille","why":"Truncated label; poems mean old woman"}
+{"word":"божья","verdict":"fix","en":"God's, divine","fr":"de Dieu, divin","why":"FR: illness; means God's"}
+{"word":"тянулся","verdict":"fix","en":"to stretch","fr":"s’étirer, s’étendre","why":"FR: étendre lacks reflexive"}
+{"word":"тише","verdict":"keep","en":"quieter","fr":"plus doucement","why":""}
+{"word":"струился","verdict":"fix","en":"to stream, to flow","fr":"couler, ruisseler","why":"Spout wrong; poems mean flowed gently"}
+{"word":"знай","verdict":"keep","en":"know!","fr":"sache !","why":""}
+{"word":"прав","verdict":"keep","en":"right/correct","fr":"juste","why":""}
+{"word":"измученной","verdict":"fix","en":"tormented, weary","fr":"épuisé","why":"Verb labels; form is participle adjective"}
+{"word":"жив","verdict":"keep","en":"alive","fr":"vivant","why":""}
+{"word":"рядом","verdict":"fix","en":"beside, nearby","fr":"près, à côté","why":"EN: row; poems mostly mean beside"}
+{"word":"чужих","verdict":"keep","en":"foreign","fr":"étrangers","why":""}
+{"word":"поникла","verdict":"keep","en":"to droop, to wilt","fr":"se faner, flétrir","why":""}
+{"word":"возможно","verdict":"fix","en":"possible","fr":"possible","why":"FR: perhaps; poems mean possible"}
+{"word":"веселей","verdict":"fix","en":"merrier","fr":"plus gai","why":"Verb label; form is comparative merrier"}
+{"word":"пал","verdict":"fix","en":"to fall","fr":"tomber","why":"FR: fire; poems mean fell"}
+{"word":"возвратился","verdict":"fix","en":"to return","fr":"revenir","why":"EN truncated"}
+{"word":"бейся","verdict":"fix","en":"to fight","fr":"se battre","why":"FR: to hit; poem means fight"}
+{"word":"твердыни","verdict":"keep","en":"stronghold","fr":"forteresse","why":""}
+{"word":"ярче","verdict":"keep","en":"brighter","fr":"plus brillant","why":""}
+{"word":"громче","verdict":"keep","en":"louder","fr":"plus fort","why":""}
+{"word":"поэтесса","verdict":"fix","en":"female poet","fr":"poétesse","why":"FR truncated"}
+{"word":"заступнице","verdict":"fix","en":"intercessor","fr":"protectrice","why":"Poems mean the Virgin as intercessor"}
+{"word":"упования","verdict":"keep","en":"hope","fr":"espoir","why":""}
+{"word":"лучшего","verdict":"keep","en":"best","fr":"meilleur","why":""}
+{"word":"заблестит","verdict":"fix","en":"to begin to shine","fr":"se mettre à briller","why":"Both truncated"}
+{"word":"красных","verdict":"fix","en":"fair, beautiful","fr":"beaux","why":"EN: red; folk sense fair, beautiful"}
+{"word":"шептались","verdict":"fix","en":"to whisper","fr":"chuchoter","why":"EN truncated"}
+{"word":"томиться","verdict":"fix","en":"to pine, to languish","fr":"languir","why":"EN trailing space"}
+{"word":"сук","verdict":"fix","en":"bough, branch","fr":"branche","why":"EN: bitch; poems mean bough"}
+{"word":"снов","verdict":"fix","en":"dreams","fr":"rêves","why":"FR: partitive de; plain noun"}
+{"word":"тронулась","verdict":"fix","en":"to set off","fr":"se mettre en route","why":"Both truncated"}
+{"word":"качаясь","verdict":"fix","en":"to rock, to swing","fr":"se balancer","why":"FR transitive; needs reflexive"}
+{"word":"хозяйка","verdict":"fix","en":"mistress, hostess","fr":"maîtresse, hôtesse","why":"EN: owner; poems mean mistress of house"}
+{"word":"мелькнул","verdict":"keep","en":"to flash, to gleam","fr":"briller, luire","why":""}
+{"word":"замираю","verdict":"fix","en":"to freeze, to swoon","fr":"se figer, défaillir","why":"Stand wrong; poems mean freeze with fear"}
+{"word":"озарит","verdict":"keep","en":"to light up","fr":"illuminer","why":""}
+{"word":"верно","verdict":"fix","en":"surely, certainly","fr":"certainement, certes","why":"EN: adjective; poems mean surely"}
+{"word":"вьётся","verdict":"keep","en":"to wave, to curl","fr":"onduler, boucler","why":""}
+{"word":"бай","verdict":"fix","en":"hushaby","fr":"dodo","why":"Lullaby word, not verb; FR truncated"}
+{"word":"воротится","verdict":"keep","en":"to return","fr":"retourner, revenir","why":""}
+{"word":"несётся","verdict":"keep","en":"to hurtle","fr":"se précipiter","why":""}
+{"word":"иоанной","verdict":"fix","en":"Joanna","fr":"Jeanne","why":"EN truncated; FR male names"}
+{"word":"умолкла","verdict":"fix","en":"to fall silent","fr":"se taire","why":"Both truncated"}
+{"word":"катится","verdict":"keep","en":"to roll","fr":"rouler","why":""}
+{"word":"окошко","verdict":"fix","en":"little window","fr":"fenêtre","why":"FR: ticket window; poems mean window"}
+{"word":"богиня","verdict":"keep","en":"goddess","fr":"déesse","why":""}
+{"word":"сладкое","verdict":"fix","en":"sweet","fr":"doux","why":"FR: dessert; poems mean sweet"}
+{"word":"аль","verdict":"fix","en":"or, perhaps","fr":"ou bien","why":"EN: name diminutive; poems mean or"}
+{"word":"безумных","verdict":"keep","en":"mad","fr":"fous","why":""}
+{"word":"раб","verdict":"fix","en":"slave","fr":"esclave","why":"EN: female slave; form is masculine"}
+{"word":"кружка","verdict":"fix","en":"mug, cup","fr":"chope, tasse","why":"EN: circle; poem means mug"}
+{"word":"довольно","verdict":"fix","en":"enough","fr":"assez","why":"EN: content; poems mean enough"}
+{"word":"чудится","verdict":"fix","en":"to seem, to appear","fr":"sembler, paraître","why":"EN stray space"}
+{"word":"сорока","verdict":"fix","en":"magpie","fr":"pie","why":"EN: forty; poem means magpie"}
+{"word":"алой","verdict":"fix","en":"crimson, scarlet","fr":"vermeil, écarlate","why":"FR: aloe; poems mean scarlet"}
+{"word":"колышется","verdict":"fix","en":"to heave, to sway","fr":"onduler, frémir","why":"FR: to lift; truncated"}
+{"word":"умолку","verdict":"fix","en":"letup","fr":"relâche","why":"Grammatical label; phrase means without letup"}
+{"word":"мчатся","verdict":"fix","en":"to rush, to race","fr":"se précipiter","why":"EN: scurry; FR truncated; poems mean race"}
+{"word":"носились","verdict":"fix","en":"to whirl, to dash","fr":"tournoyer","why":"Truncated; poems mean whirled around ballroom"}
+{"word":"ворон","verdict":"fix","en":"raven","fr":"corbeau","why":"EN: crow; ворон is raven"}
+{"word":"лучшие","verdict":"keep","en":"best","fr":"meilleur","why":""}
+{"word":"злых","verdict":"keep","en":"evil","fr":"méchants","why":""}
+{"word":"простимся","verdict":"fix","en":"to say goodbye","fr":"dire adieu","why":"EN trailing space"}
+{"word":"рву","verdict":"fix","en":"ditch","fr":"fossé","why":"FR: I tear; EN ditch reading kept"}
+{"word":"хохочет","verdict":"keep","en":"to laugh loudly","fr":"rire aux éclats","why":""}
+{"word":"нуте","verdict":"keep","en":"come now","fr":"allons","why":""}

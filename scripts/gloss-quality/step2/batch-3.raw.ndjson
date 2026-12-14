@@ -1,0 +1,102 @@
+{"word":"заглушает","verdict":"keep","en":"to muffle","fr":"étouffer","why":""}
+{"word":"вея","verdict":"fix","en":"to blow gently","fr":"souffler doucement","why":"FR: branch; line means blowing"}
+{"word":"пух","verdict":"fix","en":"down, fluff","fr":"duvet","why":"EN: to swell; poems mean down"}
+{"word":"носился","verdict":"fix","en":"to float, to hover","fr":"flotter","why":"EN duplicated; line means hovered before me"}
+{"word":"сквозила","verdict":"fix","en":"to show through","fr":"transparaître","why":"EN truncated with brackets; FR wrong sense"}
+{"word":"маху","verdict":"fix","en":"stroke, swing","fr":"coup, élan","why":"EN and FR truncated"}
+{"word":"широко","verdict":"fix","en":"widely","fr":"largement","why":"FR: generally; adverb means widely"}
+{"word":"сливается","verdict":"fix","en":"to merge, to blend","fr":"se fondre","why":"Light blends, not rivers flowing together"}
+{"word":"гнёт","verdict":"fix","en":"oppression, burden","fr":"oppression, joug","why":"EN: to bend; noun means oppression"}
+{"word":"вопрошали","verdict":"fix","en":"to question","fr":"interroger","why":"EN trailing space; FR straight apostrophe"}
+{"word":"дробится","verdict":"fix","en":"to break up","fr":"se briser","why":"EN truncated: break up into"}
+{"word":"почуяло","verdict":"fix","en":"to sense","fr":"sentir","why":"EN: smell; heart senses"}
+{"word":"натянутые","verdict":"fix","en":"taut, stretched","fr":"tendu","why":"Participle means taut; FR bander wrong"}
+{"word":"затянули","verdict":"fix","en":"to cover, to overcast","fr":"couvrir","why":"Clouds covered the sky, not tightened"}
+{"word":"прутикам","verdict":"fix","en":"twig","fr":"brindille","why":"EN truncated switch; poems mean twig"}
+{"word":"листикам","verdict":"keep","en":"leaf, leaflet","fr":"feuille","why":""}
+{"word":"налетало","verdict":"fix","en":"to swoop down","fr":"s’abattre","why":"EN truncated; FR accourir wrong sense"}
+{"word":"дубы","verdict":"fix","en":"oak","fr":"chêne","why":"FR: orthographe label, not a gloss"}
+{"word":"засветится","verdict":"keep","en":"to light up","fr":"s'illuminer","why":""}
+{"word":"бегущая","verdict":"fix","en":"running","fr":"courant","why":"EN truncated: to run, to be"}
+{"word":"пестреет","verdict":"fix","en":"to be colourful","fr":"chatoyer","why":"EN truncated: show/appear multicolored"}
+{"word":"утешься","verdict":"fix","en":"to take comfort","fr":"se consoler","why":"FR truncated; line means take comfort"}
+{"word":"расступается","verdict":"fix","en":"to part, to open","fr":"s’ouvrir","why":"Wrong sense: give way; means parts"}
+{"word":"пробивается","verdict":"fix","en":"to break through","fr":"percer","why":"EN: to; FR: verbe; both empty"}
+{"word":"расступится","verdict":"fix","en":"to part, to open","fr":"s’ouvrir","why":"Wrong sense: give way; means parts"}
+{"word":"рассеется","verdict":"fix","en":"to dissipate","fr":"se dissiper","why":"FR transitive; night dissipates itself"}
+{"word":"озарила","verdict":"keep","en":"to light up","fr":"illuminer","why":""}
+{"word":"сольёмся","verdict":"fix","en":"to merge","fr":"se fondre","why":"We merge in love, not rivers"}
+{"word":"добрей","verdict":"fix","en":"kinder","fr":"meilleur","why":"Comparative of kind, not to become kind"}
+{"word":"затеряться","verdict":"keep","en":"to disappear","fr":"se perdre","why":""}
+{"word":"ржёт","verdict":"fix","en":"to neigh","fr":"hennir","why":"FR: mdr is slang, not neigh"}
+{"word":"бьётся","verdict":"fix","en":"to thrash about","fr":"se débattre","why":"EN: fight; horse thrashes about"}
+{"word":"бойко","verdict":"fix","en":"briskly","fr":"vivement","why":"EN adjective clever; FR transliteration"}
+{"word":"опустилась","verdict":"fix","en":"to alight","fr":"se poser","why":"Landed on a flower, not went down"}
+{"word":"горд","verdict":"fix","en":"proud","fr":"fier","why":"FR: viburnum; means proud"}
+{"word":"рассеялись","verdict":"fix","en":"to dissipate","fr":"se dissiper","why":"FR transitive; dreams dissipated"}
+{"word":"ямках","verdict":"fix","en":"dimple","fr":"fossette","why":"Line means dimples of cheeks, not pits"}
+{"word":"билось","verdict":"fix","en":"to beat","fr":"battre","why":"EN: fight; heart beats"}
+{"word":"опьянении","verdict":"keep","en":"inebriation","fr":"ébriété","why":""}
+{"word":"встрепенулся","verdict":"keep","en":"to rouse oneself","fr":"se réveiller","why":""}
+{"word":"помчался","verdict":"fix","en":"to race, to rush","fr":"s’élancer","why":"EN scurry wrong register; means race"}
+{"word":"смахнул","verdict":"fix","en":"to brush off","fr":"balayer","why":"EN truncated; FR agiter wrong sense"}
+{"word":"мольбы","verdict":"keep","en":"plea, request","fr":"prière, requête","why":""}
+{"word":"морей","verdict":"fix","en":"seas","fr":"mers","why":"FR: grammatical label de mers"}
+{"word":"пылит","verdict":"fix","en":"to raise dust","fr":"poudroyer","why":"FR truncated: soulever la"}
+{"word":"задрожит","verdict":"fix","en":"to tremble","fr":"trembler","why":"EN and FR truncated: begin to"}
+{"word":"гнётся","verdict":"fix","en":"to bend","fr":"ployer","why":"EN truncated: to be bent, to be"}
+{"word":"задумался","verdict":"keep","en":"to think","fr":"penser","why":""}
+{"word":"белу","verdict":"fix","en":"white","fr":"blanc","why":"EN and FR: bel; means white"}
+{"word":"окошка","verdict":"keep","en":"window","fr":"fenêtre","why":""}
+{"word":"село","verdict":"fix","en":"village","fr":"village","why":"EN: sit down; line means village"}
+{"word":"колышет","verdict":"fix","en":"to sway","fr":"balancer","why":"EN truncated; FR cadencer wrong"}
+{"word":"занялся","verdict":"fix","en":"to catch","fr":"se couper","why":"Breath caught, not study or borrow"}
+{"word":"замерло","verdict":"fix","en":"to die away","fr":"s’éteindre","why":"Word died away, not stood"}
+{"word":"сокрушаться","verdict":"keep","en":"to be distressed","fr":"se désoler","why":""}
+{"word":"вспыхнут","verdict":"keep","en":"to flash","fr":"briller","why":""}
+{"word":"запущенный","verdict":"fix","en":"neglected","fr":"négligé","why":"EN: to launch; garden is neglected"}
+{"word":"урчит","verdict":"fix","en":"to warble","fr":"gazouiller","why":"Nightingale warbles, not grumbles"}
+{"word":"поднялась","verdict":"fix","en":"to rise","fr":"se lever","why":"FR monter; she rose up"}
+{"word":"влюблённый","verdict":"fix","en":"in love","fr":"amoureux","why":"EN truncated: to cause to fall"}
+{"word":"серебрит","verdict":"fix","en":"to silver","fr":"argenter","why":"EN and FR truncated: coat with"}
+{"word":"струится","verdict":"fix","en":"to stream, to flow","fr":"couler","why":"Water flows in canals, not spouts"}
+{"word":"дуба","verdict":"fix","en":"oak","fr":"chêne","why":"FR: orthographe label, not a gloss"}
+{"word":"возненавидел","verdict":"fix","en":"to come to hate","fr":"prendre en haine","why":"EN truncated: to start"}
+{"word":"блестящем","verdict":"fix","en":"brilliant","fr":"éclatant","why":"Participle adjective, not to shine"}
+{"word":"оков","verdict":"fix","en":"shackles","fr":"fers","why":"FR truncated: old volume unit"}
+{"word":"чудной","verdict":"fix","en":"marvelous, wonderful","fr":"merveilleux","why":"FR: strange; poem means wondrous"}
+{"word":"вонзились","verdict":"keep","en":"to pierce","fr":"percer","why":""}
+{"word":"впился","verdict":"fix","en":"to dig in","fr":"s’enfoncer","why":"EN truncated; FR coller wrong sense"}
+{"word":"полумраке","verdict":"fix","en":"half-light","fr":"pénombre","why":"Twilight implies evening; means dimness"}
+{"word":"облит","verdict":"fix","en":"bathed","fr":"baigné","why":"Participle: bathed in dawn, not to pour"}
+{"word":"шатаясь","verdict":"fix","en":"to roam, to wander","fr":"errer","why":"Wandering at night, not swaying"}
+{"word":"устремлены","verdict":"fix","en":"fixed","fr":"fixé","why":"Eyes fixed on them, not to rush"}
+{"word":"старых","verdict":"keep","en":"old","fr":"vieux","why":""}
+{"word":"вернуться","verdict":"fix","en":"to return","fr":"revenir","why":"EN truncated: to come"}
+{"word":"простился","verdict":"keep","en":"to say goodbye ","fr":"dire adieu","why":""}
+{"word":"занимается","verdict":"fix","en":"to be busy","fr":"s’affairer","why":"Hostess busies herself, not studies"}
+{"word":"задумавшись","verdict":"keep","en":"to think","fr":"penser","why":""}
+{"word":"блистающей","verdict":"fix","en":"shining, gleaming","fr":"resplendissant","why":"Participle adjective, not to shine"}
+{"word":"замолкли","verdict":"fix","en":"to fall silent","fr":"se taire","why":"EN and FR truncated"}
+{"word":"скончал","verdict":"keep","en":"to end, to finish","fr":"finir, terminer","why":""}
+{"word":"яра","verdict":"fix","en":"virgin","fr":"vierge","why":"Yary wax is pure beeswax; FR: spring"}
+{"word":"замолк","verdict":"fix","en":"to fall silent","fr":"se taire","why":"EN and FR truncated"}
+{"word":"замер","verdict":"fix","en":"to die away","fr":"s’éteindre","why":"Whistle died away, not stood"}
+{"word":"рабы","verdict":"fix","en":"slave","fr":"esclave","why":"EN female only; FR orthographe label"}
+{"word":"рвётся","verdict":"fix","en":"to strain","fr":"s’emballer","why":"Heart strains eagerly, not breaks"}
+{"word":"пиры","verdict":"fix","en":"feast, banquet","fr":"festin","why":"FR: orthographe label, not a gloss"}
+{"word":"гладь","verdict":"fix","en":"smooth surface","fr":"surface lisse","why":"EN: to iron; noun means lake surface"}
+{"word":"ярка","verdict":"fix","en":"bright","fr":"éclatant","why":"FR: ewe lamb; means bright"}
+{"word":"уймись","verdict":"keep","en":"to grow quiet","fr":"se calmer","why":""}
+{"word":"сторонкой","verdict":"fix","en":"aside","fr":"à l’écart","why":"Adverb aside; FR truncated label"}
+{"word":"барки","verdict":"fix","en":"barge","fr":"barque","why":"EN kind of; FR sorte de, awkward"}
+{"word":"вздымалась","verdict":"keep","en":"to rise, to heave","fr":"se soulever","why":""}
+{"word":"замирает","verdict":"fix","en":"to die away","fr":"s’éteindre","why":"Voice dies away, not stands"}
+{"word":"помчусь","verdict":"fix","en":"to race, to rush","fr":"s’élancer","why":"EN scurry wrong register; means race"}
+{"word":"развился","verdict":"fix","en":"to develop","fr":"se développer","why":"FR transitive; flame developed itself"}
+{"word":"мучась","verdict":"fix","en":"to suffer","fr":"souffrir","why":"Agonize/agoniser means dying; means suffer"}
+{"word":"просиял","verdict":"fix","en":"to shine forth","fr":"resplendir","why":"EN: come out; means shine"}
+{"word":"заливается","verdict":"fix","en":"to trill","fr":"s’égosiller","why":"Nightingale trills, not sinks underwater"}
+{"word":"встрепенётся","verdict":"keep","en":"to rouse oneself","fr":"se réveiller","why":""}
+{"word":"зазвенели","verdict":"fix","en":"to ring out","fr":"résonner","why":"EN and FR truncated: begin to"}
+{"word":"довелось","verdict":"keep","en":"to have occasion","fr":"avoir l'occasion","why":""}

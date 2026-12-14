@@ -17,7 +17,7 @@ const DATA = join(__dirname, '../../static/data');
 
 beforeAll(() => {
 	const dictionary: Record<string, any> = {};
-	for (const f of ['dictionary.d2d58582-a.json', 'dictionary.d2d58582-b.json'])
+	for (const f of ['dictionary.20ff943c-a.json', 'dictionary.20ff943c-b.json'])
 		for (const line of readFileSync(join(DATA, f), 'utf8').split(/\r?\n/)) {
 			if (!line.trim()) continue;
 			try {

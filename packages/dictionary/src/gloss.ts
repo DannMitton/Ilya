@@ -20,6 +20,7 @@
 
 import type { BilingualGloss, GlossLanguage, StressDictionary, DictionaryEntry } from './types';
 import { CURATED_GLOSSES } from './curated-glosses';
+import { CURATED_FORM_GLOSSES } from './curated-form-glosses';
 import { normalizePoetic } from './poetic-normalizer';
 
 // ---------------------------------------------------------------------------
@@ -465,12 +466,19 @@ export function formatGlossWithSource(
   pos: string | null | undefined,
   lemma: string | null | undefined,
   word: string | null | undefined,
-  language: GlossLanguage = 'en'
+  language: GlossLanguage = 'en',
+  formCurated = true
 ): DisplayedGloss {
   const plain = (text: string): DisplayedGloss => ({ text, machine: false });
   // Curated glosses are hand-written and always clean — return as-is
   if (word && CURATED_GLOSSES.has(word.toLowerCase())) {
     return plain(extractGloss(CURATED_GLOSSES.get(word.toLowerCase())!, language));
+  }
+  // Lane 155: exact-form corrections, never reached through a lemma. The caller
+  // passes formCurated false when the singer chose a homograph's stress, so the
+  // gloss follows the reading they picked rather than the likelier one.
+  if (formCurated && word && CURATED_FORM_GLOSSES.has(word.toLowerCase())) {
+    return plain(extractGloss(CURATED_FORM_GLOSSES.get(word.toLowerCase())!, language));
   }
   if (lemma && CURATED_GLOSSES.has(lemma.toLowerCase())) {
     return plain(extractGloss(CURATED_GLOSSES.get(lemma.toLowerCase())!, language));
