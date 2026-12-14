@@ -170,12 +170,12 @@
 							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Ouvrez APERÇUS.</strong> La page nomme la voix pour laquelle elle lit et indique où cette voix repose sur des valeurs par défaut, pour que vous sachiez quels constats confirmer avec la voix de la personne.</li>
 							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Faites défiler les constats</strong> dans l’ordre. Chacun renvoie à une mesure précise du chant et dit ce qu’en retiennent les publications scientifiques sur la voix, pour que vous puissiez le confronter à ce que vous entendez dans la voix de la personne.</li>
 							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Allez aux notes de fin.</strong> Chaque constat y cite sa source, pour que vous puissiez lire le raisonnement vous-même.</li>
-							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Choisissez une tonalité suggérée</strong> lorsqu’APERÇUS en propose une : le bouton Essayer cette tonalité apparaît à côté. Les constats suivent la tonalité, pour que vous voyiez ce qui change. Pour choisir n’importe quelle tonalité, utilisez Essayer une autre tonalité dans PIÈCE, qui ouvre la règle par-dessus CHANT. Lorsque certaines notes sortent de l’ambitus que vous avez indiqué dans VOIX, un trait plein souligne la tonalité qui ramène le plus de notes dans cet ambitus et qui, en cas d’égalité, compte le moins d’endroits où le timbre d’une voyelle change; un trait en pointillé souligne la tonalité qui arrive au deuxième rang.</li>
+							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Choisissez une tonalité suggérée</strong> lorsqu’APERÇUS en propose une : le bouton Essayer cette tonalité apparaît à côté. Les constats suivent la tonalité, pour que vous voyiez ce qui change. Pour choisir n’importe quelle tonalité, utilisez Essayer une autre tonalité dans PIÈCE, qui ouvre la règle des tonalités.</li>
 							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Imprimez les constats.</strong> Choisissez Imprimer, et la page réunit les constats et leurs sources, pour que vous puissiez les apporter à la leçon.</li>
 						</ol>
 
 						<p class="qs-leave"><strong>Vous terminez avec</strong> des constats pour chaque chant, placés aux mesures qu’ils concernent, pour éclairer votre décision.</p>
-						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-citation">Suivre une référence</a>; <a href="#guide-why-teacher"><em>Ilya</em> et l’oreille d’une professeure ou d’un professeur</a>.</p>
+						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-citation">Suivre une référence</a>; <a href="#guide-why-teacher"><em>Ilya</em> et l’oreille d’une professeure ou d’un professeur</a>; <a href="#guide-do-try-another-key">Transposer un chant dans une autre tonalité</a>.</p>
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
 						</section>
@@ -936,12 +936,12 @@
 							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Open INSIGHTS.</strong> It names the voice it is reading for, and says where that voice rests on placeholders, so that you know which findings to confirm with the singer’s own voice.</li>
 							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Scroll through the findings</strong> in order. Each points to a place in the song, by bar, and says what the voice literature notes about it, so that you can weigh it against what you hear in the singer’s voice.</li>
 							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Turn to the endnotes.</strong> Each finding cites its source there, so that you can read the reasoning for yourself.</li>
-							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Choose a suggested key</strong> when INSIGHTS offers one: the Try this key button appears beside it. The findings move with the key, so that you can see what changes. To choose any key, use Try another key in PIECE, which opens the ruler over MELODY. When some notes lie outside the range you entered in VOICE, a solid underline marks the key that brings the most notes within that range and, among equals, has the fewest places where a vowel’s timbre turns, and a dotted underline marks the key that ranks second.</li>
+							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Choose a suggested key</strong> when INSIGHTS offers one: the Try this key button appears beside it. The findings move with the key, so that you can see what changes. To choose any key, use Try another key in PIECE, which opens the key ruler.</li>
 							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Print the findings.</strong> Choose Print, and the page gathers the findings and their sources, so that you can bring them to the lesson.</li>
 						</ol>
 
 						<p class="qs-leave"><strong>You finish with</strong> evidence for each song, placed at the bars it concerns, ready for your decision.</p>
-						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-citation">Follow a citation</a>; <a href="#guide-why-teacher"><em>Ilya</em> and a teacher’s ear</a>.</p>
+						<p class="qs-further"><strong>Go further:</strong> <a href="#guide-do-citation">Follow a citation</a>; <a href="#guide-why-teacher"><em>Ilya</em> and a teacher’s ear</a>; <a href="#guide-do-try-another-key">Transpose a song into another key</a>.</p>
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
 						</section>
@@ -968,7 +968,7 @@
 
 							<dl class="guide-map">
 								<dt><span class="map-num" aria-hidden="true">1</span>CONTROLS</dt>
-								<dd>The panel that opens beside the page, or from the foot of a phone’s screen.</dd>
+								<dd>The panel that opens beside the page, or from the bottom of a phone’s screen.</dd>
 								<dt><span class="map-num" aria-hidden="true">2</span>REPERTOIRE</dt>
 								<dd>Your songs, and their export and import.</dd>
 								<dt><span class="map-num" aria-hidden="true">3</span>PIECE</dt>
@@ -998,7 +998,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-controls" class="run-in">Open and close CONTROLS.</h4>
-							<p>On a computer, CONTROLS sits to the left of the page and stays open. On a phone, tap CONTROLS at the foot of the screen to raise it, and tap "the page" to return to your song.</p>
+							<p>On a computer, CONTROLS sits to the left of the page and stays open. On a phone, tap CONTROLS at the bottom of the screen to raise it, and tap "the page" to return to your song.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-install-ilya" class="run-in">Install <em>Ilya</em>.</h4>
@@ -1286,7 +1286,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-report" class="run-in">Report a word or an observation.</h4>
-							<p>Choose Report at the foot of a word’s card or after an INSIGHTS observation, so that you can have a reading or an observation that differs from what you expected checked against its source. Your mail app opens a new email that already holds the details. For a word, they are the song, the word, and <em>Ilya</em>’s reading, with the rule and its source when a letter is open. For an observation, they are the song, where the observation occurs, and the observation itself. Both kinds include the version of <em>Ilya</em> you are using. Write what you see and what you expected above those details, then press Send. <em>Ilya</em> itself sends nothing: the email leaves from your own mail app, and only when you press Send. If you use GitHub, you can open an issue at github.com/DannMitton/Ilya instead.</p>
+							<p>Choose Report at the bottom of a word’s card or after an INSIGHTS observation, so that you can have a reading or an observation that differs from what you expected checked against its source. Your mail app opens a new email that already holds the details. For a word, they are the song, the word, and <em>Ilya</em>’s reading, with the rule and its source when a letter is open. For an observation, they are the song, where the observation occurs, and the observation itself. Both kinds include the version of <em>Ilya</em> you are using. Write what you see and what you expected above those details, then press Send. <em>Ilya</em> itself sends nothing: the email leaves from your own mail app, and only when you press Send. If you use GitHub, you can open an issue at github.com/DannMitton/Ilya instead.</p>
 						</div>
 
 						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
