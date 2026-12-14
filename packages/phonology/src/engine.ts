@@ -1303,8 +1303,8 @@ export const GraysonEngine = {
         );
 
         if (clusterInfo) {
-          // First char of cluster outputs the IPA and logs the cluster
-          if (globalIndex === clusterInfo.startIndex) {
+          // One long sound is output at the last letter, so it opens the next syllable (отца /ɑ ˈtːsɑ/, p. 238); ничто's [ʃ t] splits
+          if (globalIndex === (/ː|ʃʲʃʲ/.test(clusterInfo.ipa) ? clusterInfo.endIndex : clusterInfo.startIndex)) {
             sylIpa += clusterInfo.ipa;
 
             transcriptionLog.push({
@@ -1315,7 +1315,7 @@ export const GraysonEngine = {
                 clusterChars: clusterInfo.cluster.length
               },
               syllableIndex: sylIdx,
-              position: globalIndex
+              position: clusterInfo.startIndex
             });
           }
           continue;

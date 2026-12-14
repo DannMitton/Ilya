@@ -2997,5 +2997,395 @@
     },
     "lemma": "фортиссимо",
     "source": "supplement"
+  },
+  "кое-где": {
+    "stress": 2,
+    "gloss": {
+      "en": "somewhere, here…",
+      "fr": "quelque part…"
+    },
+    "lemma": "кое-где",
+    "source": "supplement",
+    "pos": "adv"
+  },
+  "кое-как": {
+    "stress": 2,
+    "gloss": {
+      "en": "anyhow, somehow,…",
+      "fr": "clopin-clopant"
+    },
+    "lemma": "кое-как",
+    "source": "supplement",
+    "pos": "adv"
+  },
+  "кое-какая": {
+    "stress": 3,
+    "gloss": {
+      "en": "some, any",
+      "fr": ""
+    },
+    "lemma": "кое-какой",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-какие": {
+    "stress": 3,
+    "gloss": {
+      "en": "some, any",
+      "fr": ""
+    },
+    "lemma": "кое-какой",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-каким": {
+    "stress": 3,
+    "gloss": {
+      "en": "some, any",
+      "fr": ""
+    },
+    "lemma": "кое-какой",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-какими": {
+    "stress": 3,
+    "gloss": {
+      "en": "some, any",
+      "fr": ""
+    },
+    "lemma": "кое-какой",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-каких": {
+    "stress": 3,
+    "gloss": {
+      "en": "some, any",
+      "fr": ""
+    },
+    "lemma": "кое-какой",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-какого": {
+    "stress": 3,
+    "gloss": {
+      "en": "some, any",
+      "fr": ""
+    },
+    "lemma": "кое-какой",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-какое": {
+    "stress": 3,
+    "gloss": {
+      "en": "some, any",
+      "fr": ""
+    },
+    "lemma": "кое-какой",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-какой": {
+    "stress": 3,
+    "gloss": {
+      "en": "some, any",
+      "fr": "quelque"
+    },
+    "lemma": "кое-какой",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-каком": {
+    "stress": 3,
+    "gloss": {
+      "en": "some, any",
+      "fr": ""
+    },
+    "lemma": "кое-какой",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-какому": {
+    "stress": 3,
+    "gloss": {
+      "en": "some, any",
+      "fr": ""
+    },
+    "lemma": "кое-какой",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-какою": {
+    "stress": 3,
+    "gloss": {
+      "en": "some, any",
+      "fr": ""
+    },
+    "lemma": "кое-какой",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-какую": {
+    "stress": 3,
+    "gloss": {
+      "en": "some, any",
+      "fr": ""
+    },
+    "lemma": "кое-какой",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-кем": {
+    "stress": 2,
+    "gloss": {
+      "en": "a certain someone",
+      "fr": "quelqu'un"
+    },
+    "lemma": "кое-кто",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-когда": {
+    "stress": 3,
+    "gloss": {
+      "en": "off and on, now…",
+      "fr": "parfois"
+    },
+    "lemma": "кое-когда",
+    "source": "supplement",
+    "pos": "adv"
+  },
+  "кое-кого": {
+    "stress": 3,
+    "gloss": {
+      "en": "a certain someone",
+      "fr": "quelqu'un"
+    },
+    "lemma": "кое-кто",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-ком": {
+    "stress": 2,
+    "gloss": {
+      "en": "a certain someone",
+      "fr": "quelqu'un"
+    },
+    "lemma": "кое-кто",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-кому": {
+    "stress": 3,
+    "gloss": {
+      "en": "a certain someone",
+      "fr": "quelqu'un"
+    },
+    "lemma": "кое-кто",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-кто": {
+    "stress": 2,
+    "gloss": {
+      "en": "a certain someone",
+      "fr": "quelqu'un"
+    },
+    "lemma": "кое-кто",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-куда": {
+    "stress": 3,
+    "gloss": {
+      "en": "here and there, to…",
+      "fr": "quelque part"
+    },
+    "lemma": "кое-куда",
+    "source": "supplement",
+    "pos": "adv"
+  },
+  "кое-откуда": {
+    "stress": 3,
+    "gloss": {
+      "en": "from somewhere",
+      "fr": "de quelque part"
+    },
+    "lemma": "кое-откуда",
+    "source": "supplement",
+    "pos": "adv"
+  },
+  "кое-чего": {
+    "stress": 3,
+    "gloss": {
+      "en": "a certain something",
+      "fr": "quelque chose"
+    },
+    "lemma": "кое-что",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-чей": {
+    "stress": 2,
+    "gloss": {
+      "en": "somebody's,…",
+      "fr": "de quelqu’un"
+    },
+    "lemma": "кое-чей",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-чем": {
+    "stress": 2,
+    "gloss": {
+      "en": "a certain something",
+      "fr": "quelque chose"
+    },
+    "lemma": "кое-что",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-чему": {
+    "stress": 3,
+    "gloss": {
+      "en": "a certain something",
+      "fr": "quelque chose"
+    },
+    "lemma": "кое-что",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-что": {
+    "stress": 2,
+    "gloss": {
+      "en": "a certain something",
+      "fr": "quelque chose"
+    },
+    "lemma": "кое-что",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-чьего": {
+    "stress": 3,
+    "gloss": {
+      "en": "somebody's,…",
+      "fr": ""
+    },
+    "lemma": "кое-чей",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-чьей": {
+    "stress": 2,
+    "gloss": {
+      "en": "somebody's,…",
+      "fr": ""
+    },
+    "lemma": "кое-чей",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-чьему": {
+    "stress": 3,
+    "gloss": {
+      "en": "somebody's,…",
+      "fr": ""
+    },
+    "lemma": "кое-чей",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-чьею": {
+    "stress": 2,
+    "gloss": {
+      "en": "somebody's,…",
+      "fr": ""
+    },
+    "lemma": "кое-чей",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-чьи": {
+    "stress": 2,
+    "gloss": {
+      "en": "somebody's,…",
+      "fr": ""
+    },
+    "lemma": "кое-чей",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-чьим": {
+    "stress": 2,
+    "gloss": {
+      "en": "somebody's,…",
+      "fr": ""
+    },
+    "lemma": "кое-чей",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-чьими": {
+    "stress": 2,
+    "gloss": {
+      "en": "somebody's,…",
+      "fr": ""
+    },
+    "lemma": "кое-чей",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-чьих": {
+    "stress": 2,
+    "gloss": {
+      "en": "somebody's,…",
+      "fr": ""
+    },
+    "lemma": "кое-чей",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-чью": {
+    "stress": 2,
+    "gloss": {
+      "en": "somebody's,…",
+      "fr": ""
+    },
+    "lemma": "кое-чей",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-чья": {
+    "stress": 2,
+    "gloss": {
+      "en": "somebody's,…",
+      "fr": ""
+    },
+    "lemma": "кое-чей",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-чьё": {
+    "stress": 2,
+    "gloss": {
+      "en": "somebody's,…",
+      "fr": ""
+    },
+    "lemma": "кое-чей",
+    "source": "supplement",
+    "pos": "pron"
+  },
+  "кое-чьём": {
+    "stress": 2,
+    "gloss": {
+      "en": "somebody's,…",
+      "fr": ""
+    },
+    "lemma": "кое-чей",
+    "source": "supplement",
+    "pos": "pron"
   }
 }

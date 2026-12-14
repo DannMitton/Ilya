@@ -51,24 +51,36 @@ export const CONTEXT_READINGS: Record<string, { after: string[]; s: number; l: s
  * read 2026-12-14 from the maintainer's English dump): 172 forms. Left out: pre-reform
  * spellings, forms stressed elsewhere, and связи (в свя́зи с is the prepositional).
  * One word may stand between: an adjective or pronoun in the prepositional, ending in
- * -ом, -ем, -ём, -ой, -ей (в тёмном лесу́). The lemma and gloss stay.
- * WHEN IT FAILS: «в саду» prints са́ду; «к саду» prints саду́.
+ * -ом, -ем, -ём, -ой, -ей (в тёмном лесу́), but never the pronouns нём, ней, ком, чём,
+ * which close the phrase (в нём кро́ви нет). The lemma and gloss stay.
+ * Not read here (`NOT_LOCATIVE`): a form that after в or на is as likely another word,
+ * found by the desk on the iMac (2026-12-14). The accusative plural of a noun in -ь
+ * (в две́ри, в се́ти, в це́пи, в се́ни, на бро́ви, в ко́сти, в ще́ли), and the accusative
+ * of a noun in -а (в по́лу шинели, of пола; одет в па́ру; на по́лку). в тени́, в груди́,
+ * в крови́, в ночи́, в дали́, на лету́ stay: there the locative is the usual reading, and the
+ * library's poems use it so («в туманной дали», «искры гаснут на лету»).
+ * WHEN IT FAILS: «в саду» prints са́ду; «к саду» prints саду́; «в двери» prints двери́.
  */
 const LOCATIVE_PREPOSITIONS = new Set(['в', 'во', 'на']);
 const PREPOSITIONAL_MODIFIER = /(ом|ем|ём|ой|ей)$/;
+const PRONOUNS = new Set(['нём', 'нем', 'ней', 'ком', 'чём', 'чем']);
+const NOT_LOCATIVE = new Set([
+	'двери', 'сети', 'соцсети', 'электросети', 'цепи', 'сени', 'брови', 'кости', 'щели', 'полуоси',
+	'полу', 'пару', 'полку',
+]);
 
 function afterLocativePreposition(line: ContextReadingWord[], i: number): boolean {
 	const prev = line[i - 1]?.cleanWord.toLowerCase();
 	if (prev === undefined) return false;
 	if (LOCATIVE_PREPOSITIONS.has(prev)) return true;
 	const before = line[i - 2]?.cleanWord.toLowerCase();
-	return before !== undefined && LOCATIVE_PREPOSITIONS.has(before) && PREPOSITIONAL_MODIFIER.test(prev);
+	return before !== undefined && LOCATIVE_PREPOSITIONS.has(before) && PREPOSITIONAL_MODIFIER.test(prev) && !PRONOUNS.has(prev);
 }
 
 /** Applies the rules to one line, in place. */
 export function applyContextReadings(line: ContextReadingWord[], lookup: HomographLookup): void {
 	line.forEach((word, i) => {
-		const locative = SECOND_LOCATIVE[word.cleanWord.toLowerCase()];
+		const locative = NOT_LOCATIVE.has(word.cleanWord.toLowerCase()) ? undefined : SECOND_LOCATIVE[word.cleanWord.toLowerCase()];
 		if (locative && word.stressSource === 'dictionary' && afterLocativePreposition(line, i)) {
 			word.stress = locative[0];
 			word.originalStress = locative[0];

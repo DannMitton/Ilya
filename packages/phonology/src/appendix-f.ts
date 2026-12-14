@@ -294,10 +294,11 @@ export function readRow(word: string, ipa: string): Reading {
 }
 
 /**
- * Rows another page of Grayson transcribes differently. None now: каденция is /kɑ ˈdʲeɲ tʲsʲi jɪ/ on p. 284 (the -ция section) but
- * /kɑ ˈdɛn tsɨ jɪ/ on p. 348; RULED (Dann, 2026-12-14): Appendix F stands, for it and the other -ция rows (lexical-palatalization.ts).
+ * Rows the engine does not read. каденция used to wait here (p. 284 against p. 348); RULED (Dann, 2026-12-14): Appendix F stands
+ * for it and the other -ция rows (lexical-palatalization.ts). метр: Grayson glosses it "poetic meter" only (p. 348), hard [mɛtr];
+ * the far commoner метр, the unit (сто метров), is soft [mʲetr], and the spelling cannot tell the two apart. The soft reading stays.
  */
-const DEFERS_TO_OTHER_PAGE: ReadonlySet<string> = new Set([]);
+const DEFERS_TO_OTHER_PAGE: ReadonlySet<string> = new Set(['метр']);
 
 let table: Map<string, Reading> | null = null;
 function readings(): Map<string, Reading> {

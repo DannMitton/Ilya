@@ -26,6 +26,10 @@ beforeAll(() => {
     'адвокат': { s: 2, l: 'адвокат' },
     'оборона': { s: 2, l: 'оборона' },
     'отстоять': { s: 2, l: 'отстоять' },
+    'отцом': { s: 1, l: 'отец' },
+    'огород': { s: 2, l: 'огород' },
+    'мужчина': { s: 1, l: 'мужчина' },
+    'арпеджио': { s: 1, l: 'арпеджио' },
   });
 });
 
@@ -81,5 +85,28 @@ describe('word-initial а, о read [ɑ] however far from the stress (p. 97)', ()
     ['отстоять', /^ɑtstɑ/],
   ])('%s begins with [ɑ], not [ʌ]', (w, expected) => {
     expect(ipa(w)).toMatch(expected);
+  });
+});
+
+/** The IPA syllables, spaced, with a stress mark before the stressed one. */
+const syllables = (w: string) => transcribeWord(w).syllables.map((x) => (x.isStressed ? 'ˈ' : '') + x.ipa).join(' ');
+
+describe('a long cluster opens the syllable of the vowel after it (desk, 2026-12-14)', () => {
+  it.each([
+    ['отца', 'ɑ ˈtːsɑ'], ['отцом', 'ɑ ˈtːsom'], ['молодцы', 'mʌ ɫɑ ˈtːsɨ'], ['поджёг', 'pɑ ˈdʒːo'], ['младший', 'ˈmɫɑ tʃː'],
+    ['лучший', 'ˈɫu tʃː'], ['мужчина', 'mu ˈʃʲʃʲi'], ['бесшумно', 'bʲɪ ˈʃːum'],
+  ])('%s prints %s', (w, expected) => {
+    expect(syllables(w)).toContain(expected);
+  });
+
+  it('арпеджио keeps one short [dʒ]: no prefix before the ж (p. 351)', () => {
+    expect(ipa('арпеджио')).not.toContain('dʒː');
+  });
+});
+
+describe('word-initial о two syllables before the stress (p. 97)', () => {
+  it('огород prints ɑ ɡɑ ˈrot', () => {
+    expect(transcribeWord('огород').ipa.replace(/ˈ/g, '')).toBe('ɑɡɑrot');
+    expect(syllables('огород')).toBe('ɑ ɡɑ ˈrod');
   });
 });

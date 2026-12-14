@@ -26,7 +26,7 @@ function stressOf(word: string, ipa: string): number {
   return k < 0 ? 0 : k + count - marks.length;
 }
 
-const rows = APPENDIX_F.filter(([w]) => !w.endsWith('-')).map(([w, ipa, page]) => [w.replace(/-/g, ''), ipa, page] as const);
+const rows = APPENDIX_F.filter(([w]) => !w.endsWith('-') && w !== 'метр').map(([w, ipa, page]) => [w.replace(/-/g, ''), ipa, page] as const);
 beforeAll(() => setStressDictionary(Object.fromEntries(rows.map(([w, ipa]) => [w, { s: stressOf(w, ipa), l: w }]))));
 
 const flat = (s: string) => s.normalize('NFC').replace(/[ˈˌ ‿]/g, '').replace(/ɡ/g, 'g');
@@ -61,6 +61,10 @@ describe('Appendix F rows read as Grayson prints them (pp. 346-352)', () => {
 });
 
 describe('what the table sets', () => {
+  it('leaves метр soft: the unit (сто метров) is the common sense; Grayson glosses only "poetic meter" (p. 348)', () => {
+    expect(isAppendixFWord('метр', null)).toBe(false);
+  });
+
   it('keeps the consonant before ⟨е⟩ hard, and leaves words outside the list alone', () => {
     expect(readRow('кафе', 'kɑ ˈfɛ').hard.has(2)).toBe(true);
     expect(isAppendixFWord('кафе', null)).toBe(true);
