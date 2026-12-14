@@ -159,7 +159,9 @@ export function shortFromFullFrench(F) {
   for (const raw of (F ?? '').split(';')) {
     const sense = raw.trim().replace(/\.\s*$/, '');
     if (!sense || /[а-яёА-ЯЁ]/.test(sense) || isGrammatical(sense) || /^note d[’']usage/i.test(sense)) continue;
-    const short = shortFrom(sense);
+    // Lane 155: a whole sense a few letters over the limit is kept whole («relatif à la montagne»), not cut to a dangling «relatif à la».
+    const whole = shortFrom(sense, SHORT_MAX + 4);
+    const short = whole && !/\s(?:à|de|du|des|la|le|les|un|une|en|au|aux|et|ou)$/i.test(shortFrom(sense)) ? shortFrom(sense) : whole;
     if (short) return short;
   }
   return '';
@@ -407,6 +409,122 @@ export function shortFromDropped(f, dropped) {
   return dropped.some((d) => d.toLowerCase().startsWith(bare) || shortFrom(d).toLowerCase() === bare);
 }
 
+// ── A0t: lowercase name captures (lane 155) ─────────────────────────
+// A0n finds a name by its capital letter. June's capitalisation fix (46a220e0)
+// lowercased most of them on common words, so «tikhiï» (the surname Тихий) sat
+// under тихий, « soloveï » under соловей, « louga, fleuve » under луга. A0t finds
+// them by their letters instead: a French sense whose first item is one Latin
+// word spelled like the Russian word or its lemma transliterated (French or
+// English scheme), or a sense that opens by naming a surname or given name.
+// A cognate is spared: where the English first word is spelled like the
+// Russian too (урна "urn" « urne », царь "tsar"), the French is a real word.
+
+const TR_FR = { а: 'a', б: 'b', в: 'v', г: 'g', д: 'd', е: 'e', ё: 'io', ж: 'j', з: 'z', и: 'i', й: 'i', к: 'k', л: 'l', м: 'm', н: 'n', о: 'o', п: 'p', р: 'r', с: 's', т: 't', у: 'ou', ф: 'f', х: 'kh', ц: 'ts', ч: 'tch', ш: 'ch', щ: 'chtch', ъ: '', ы: 'y', ь: '', э: 'e', ю: 'iou', я: 'ia', ѣ: 'e', і: 'i', ѳ: 'f', ѵ: 'i' };
+const TR_EN = { ...TR_FR, ё: 'yo', ж: 'zh', й: 'y', у: 'u', х: 'kh', ч: 'ch', ш: 'sh', щ: 'shch', ю: 'yu', я: 'ya' };
+const translitOf = (w, m) => [...(w ?? '').toLowerCase()].map((c) => m[c] ?? c).join('');
+const latinOnly = (x) => (x ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+function editDistance(a, b) {
+  let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur.push(Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+const near = (x, y) => !!x && !!y && editDistance(x, y) / Math.max(x.length, y.length) <= 0.34;
+const NAME_OPENING = /^(?:nom de famille|prénom(?:\s+(?:masculin|féminin))?|patronyme)\b/i;
+// A name sense on a common word that WikDict does know as a French word (луга
+// « louga, fleuve… », чёрная « tchernaïa, fleuve… »): its second item says so.
+const NAME_SECOND = /^[^,;(]+[,(]\s*(?:affluent|nom de famille|prénom)\b/i;
+const PLACE_SECOND = /^[^,;(]+[,(]\s*(?:fleuve|rivière|ville|village|lac|île)\b/i;
+/** The sense names a river, town, or person, and its first item is the Russian word spelled out (луга « louga, fleuve… »). */
+function namesAPlace(text, word, lemma) {
+  if (NAME_SECOND.test(text)) return true;
+  if (!PLACE_SECOND.test(text)) return false;
+  const h = latinOnly(text.split(/[,(]/)[0]);
+  return [word, lemma].filter(Boolean).some((w) => [TR_FR, TR_EN].some((m) => editDistance(h, latinOnly(translitOf(w, m))) <= 2));
+}
+let FR_VOCAB = null;
+/** Add the words of machine French (lanes 149, 150) to the known French words: the prompt never transliterates a common word. */
+export function addKnownFrench(text) {
+  for (const t of (text ?? '').toLowerCase().split(/[\s,;()'’:.!?«»"]+/)) if (t) frVocab().add(t);
+}
+/** French words known to WikDict (scripts/french-gloss-fill/fr-vocab-wikdict.txt): a real French word is not a transliteration. */
+function frVocab() {
+  if (!FR_VOCAB) {
+    const file = new URL('./french-gloss-fill/fr-vocab-wikdict.txt', import.meta.url);
+    FR_VOCAB = new Set(fs.readFileSync(file, 'utf8').split('\n').filter((l) => l && !l.startsWith('#')));
+  }
+  return FR_VOCAB;
+}
+
+/** Does this French text open with the Russian word (or its lemma) transliterated, rather than translated? */
+export function isTransliteration(text, word, lemma, en) {
+  const head = (text ?? '').split(/[,;(:]/)[0].trim().replace(/\s*(?:\.{2,}|…)\s*$/, '');
+  if (!head || /\s/.test(head) || /[а-яёА-ЯЁ]/.test(head) || /^-|-$/.test(head)) return false;
+  if (/[éèêëàâçôûùœæî]/i.test(head)) return false; // French spelling (bétonné): a romanisation uses no such accent
+  const h = latinOnly(head);
+  if (h.length < 3) return false;
+  const sources = [word, lemma].filter(Boolean).flatMap((w) => [latinOnly(translitOf(w, TR_FR)), latinOnly(translitOf(w, TR_EN))]);
+  if (!sources.some((t) => near(h, t))) return false;
+  if (!namesAPlace(text, word, lemma)) {
+    if (frVocab().has(head.toLowerCase())) return false; // a French word (génial, chantage, tremplin)
+    // A romanisation, not a loanword respelt in French: it ends in ï (-ый, -ий, -ой) or is the transliteration to one letter.
+    if (!/[iyo]?ï$/i.test(head) && !sources.some((t) => editDistance(h, t) <= 1)) return false;
+  }
+  // A cognate or loanword (урна "urn" « urne », царь "tsar" « tsar »): the French is at least as close to the English as to the transliteration.
+  const enHead = latinOnly(firstSense(en).split(/[,(]/)[0].replace(/^(?:to|a|an|the)\s+/i, '').split(/\s+/)[0]);
+  if (enHead.length >= 3 && editDistance(h, enHead) <= 1 + Math.min(...sources.map((t) => editDistance(h, t)))) return false;
+  return true;
+}
+
+/** A0t: is this French sense a name or a transliteration standing on a common word? */
+export function isLowerNameSense(sense, word, lemma, en, capitalised = false) {
+  const s = (sense ?? '').trim();
+  if (!s || /[а-яёА-ЯЁ]/.test(s) || isGrammatical(extractCleanGloss(s))) return false;
+  if (NAME_OPENING.test(s) || namesAPlace(s, word, lemma)) return true;
+  // An entry whose English is capitalised (May, Greek) may be a name in its own right: only an
+  // inflected form spelled out letter for letter is a capture there (греков « grekov », a surname).
+  if (capitalised) return isFormSpelledOut(s, word, lemma);
+  return isTransliteration(s, word, lemma, en);
+}
+
+/** The French is this inflected form transliterated (to one letter), not its lemma: a surname built on the form. */
+function isFormSpelledOut(text, word, lemma) {
+  if (!word || !lemma || word === (lemma ?? '').toLowerCase()) return false;
+  const head = (text ?? '').split(/[,;(:]/)[0].trim();
+  const h = latinOnly(head);
+  if (h.length < 3 || /\s|^-|-$/.test(head) || /[éèêëàâçôûùœæî]/i.test(head) || frVocab().has(head.toLowerCase())) return false;
+  const form = [TR_FR, TR_EN].map((m) => latinOnly(translitOf(word, m)));
+  const lem = [TR_FR, TR_EN].map((m) => latinOnly(translitOf(lemma, m)));
+  return form.some((t) => editDistance(h, t) <= 1) && !lem.some((t) => editDistance(h, t) <= 1);
+}
+
+/** A0t on one form: the leading lowercase-name senses of F to drop, and whether the short f is one. */
+export function lowerNameCapture(word, core, gloss, lemmaEnglish = '') {
+  if (gloss?.T && core.t) return null;
+  const own = gloss?.E || core.e || '';
+  // A form whose English is a pointer ("accusative singular of у́рна") is judged by its lemma's English.
+  const pointer = isGrammatical(extractCleanGloss(firstSense(own))) || /^(?:pre-1918|obsolete|archaic|dated|nonstandard|misspelling|synonym)\b/i.test(firstSense(own));
+  const en = pointer && lemmaEnglish ? lemmaEnglish : own;
+  if (core.p === 'name' || NAME_EN.test(firstSense(en))) return null; // a name: its French is a name too
+  // A capitalised English meaning (May, Greek): the entry may be a name in its own right.
+  const capitalised = /^\p{Lu}/u.test(firstSense(en)) && !/^(?:pre-1918|obsolete|archaic|alternative|dated)\b/i.test(firstSense(en));
+  const out = { F: null, dropped: [], blankShort: false };
+  if (gloss?.F && !gloss.T) {
+    const senses = gloss.F.split(';').map((x) => x.trim());
+    let i = 0;
+    while (i < senses.length && isLowerNameSense(senses[i], word, core.l, en, capitalised)) i++;
+    if (i) {
+      out.F = senses.slice(i).filter(Boolean).join('; ');
+      out.dropped = senses.slice(0, i);
+    }
+  }
+  if (core.f && !core.t && (isLowerNameSense(core.f, word, core.l, en, capitalised) || (out.dropped.length && shortFromDropped(core.f, out.dropped)))) out.blankShort = true;
+  return out.F === null && !out.blankShort ? null : out;
+}
+
 // ── IO helpers ──────────────────────────────────────────────────────
 
 function readNDJSON(file, onEntry) {
@@ -463,127 +581,175 @@ function main() {
   const report = { generated: new Date().toISOString(), previousHash: oldManifest.hash, a2: [], machine: [], a1: [], a1Listed: [] };
   const count = { nameFormsStripped: 0, nameGlossLinesRemoved: 0, nameShortBlanked: 0, a2Written: 0, a2NoLexicalSense: 0, machineShort: 0, machineAlreadyApplied: 0, machineFull: 0, machineFullCreated: 0, a1Forms: 0, a1En: 0, a1Fr: 0, a1Listed: 0, a1ByRule: {}, a1ByPass: {}, a1ByLabel: {} };
 
-  // 1b. A0n: French senses captured from a name spelled the same way.
+  // Lane 155: the steps repeat until the payload stops changing (at most four rounds), so one run
+  // is idempotent. A0t can uncover a capitalised name sense for A0n, and A1 can copy a
+  // transliteration from a target that A0t only judges once its form's English is a pointer.
   report.names = [];
-  for (const w of order) {
-    const g = glosses.get(w);
-    const c = cores.get(w);
-    const r = stripNameSenses(c, g);
-    if (!r) continue;
-    count.nameFormsStripped++;
-    const ng = { ...g };
-    if (r.F) ng.F = r.F;
-    else delete ng.F;
-    if (Object.keys(ng).length) glosses.set(w, ng);
-    else {
-      glosses.delete(w);
-      count.nameGlossLinesRemoved++;
-    }
-    let blanked = '';
-    if (c.f && !c.t && shortFromDropped(c.f, r.dropped)) {
-      blanked = c.f;
-      cores.set(w, { ...c, f: '' });
-      count.nameShortBlanked++;
-    }
-    report.names.push([w, r.dropped.join('; '), blanked]);
-  }
-
-  // 2. A2: June's French that never reached the page.
-  for (const w of order) {
-    const c = cores.get(w);
-    const g = glosses.get(w);
-    if (!g?.F || c.f) continue;
-    const f = shortFromFullFrench(g.F);
-    if (!f) {
-      count.a2NoLexicalSense++;
-      continue;
-    }
-    cores.set(w, orderCore({ ...c, f }));
-    count.a2Written++;
-    report.a2.push([w, f]);
-  }
-
-  // 3. Machine-translated candidates, gap-fill only.
-  for (const [w, cand] of candidates) {
-    const c = cores.get(w);
-    if (!c) fail(`Candidate ${w} is not a dictionary form.`);
-    const g = glosses.get(w) ?? null;
-    const r = mergeMachine(c, g, cand);
-    if (!r.wroteShort && !r.wroteFull) {
-      // A run after the first finds its own earlier output: that is not staleness.
-      const human = cand.src === 'wikdict' || cand.src === 'inherit-human';
-      const applied = ((c.t || human) && c.f === cand.f) || ((g?.T || human) && g?.F === cand.F);
-      if (!applied) fail(`Candidate ${w} has nothing to fill (stale candidates).`);
-      count.machineAlreadyApplied++;
-      continue;
-    }
-    cores.set(w, r.core);
-    if (r.gloss) glosses.set(w, r.gloss);
-    if (r.wroteShort) count.machineShort++;
-    if (r.wroteFull) {
-      count.machineFull++;
-      if (!g) count.machineFullCreated++;
-    }
-    report.machine.push({ word: w, src: cand.src ?? 'mt', ...(cand.stub ? { replaced: { f: c.f, F: g?.F ?? null } } : {}), f: r.wroteShort ? r.core.f : null, F: r.wroteFull ? r.gloss.F : null, model: cand.model, prompt: cand.prompt, batch: cand.batch, date: cand.date });
-  }
-
-  // 4. A1: broken pointers, last.
-  const curated = readCurated(path.join(root, 'packages', 'dictionary', 'src', 'curated-glosses.ts'));
-  const hits = new Map();
-  const lookup = (t) => {
-    if (hits.has(t)) return hits.get(t);
-    const c = cores.get(t);
-    const hit = c ? { core: c, gloss: glosses.get(t) ?? null, curated: curated.get(t) ?? null } : null;
-    hits.set(t, hit);
-    return hit;
+  report.lowerNames = [];
+  count.lowerNameFormsStripped = 0;
+  count.lowerNameShortBlanked = 0;
+  for (const g of glosses.values()) if (g.T) addKnownFrench(g.F);
+  const signature = () => {
+    const h = crypto.createHash('md5');
+    for (const w of order) h.update(JSON.stringify([w, cores.get(w), glosses.get(w) ?? null]));
+    return h.digest('hex');
   };
-  // A1 runs to a fixed point: a pass reads targets as they stand, so where a target
-  // was itself repaired in an earlier pass, its form follows in the next. Without
-  // this a second run of the transform would change more forms, and the transform
-  // must be idempotent. Each change records the pass that made it (its hop count).
-  const counted = new Set();
-  const listedNow = new Map();
-  let pass = 0;
+  count.rounds = 0;
   for (;;) {
-    pass++;
-    if (pass > 8) fail('A1 did not reach a fixed point in 8 passes.');
-    hits.clear();
-    const a1 = [];
-    listedNow.clear();
+    count.rounds++;
+    if (count.rounds > 4) fail('The steps did not reach a fixed point in 4 rounds.');
+    const roundStart = signature();
+    // 1b. A0n: French senses captured from a name spelled the same way.
     for (const w of order) {
-      const r = resolvePointer(w, cores.get(w), glosses.get(w) ?? null, lookup);
-      if (r.changes.length) a1.push([w, r.changes]);
-      if (r.listed.length) listedNow.set(w, r.listed);
-    }
-    if (!a1.length) break;
-    for (const [w, changes] of a1) {
-      const c = { ...cores.get(w) };
-      if (!counted.has(w)) {
-        counted.add(w);
-        const label = firstSense(glosses.get(w)?.E || glosses.get(w)?.F).replace(/\s+(of|de)\s.*$/i, '').slice(0, 40);
-        count.a1Forms++;
-        count.a1ByLabel[label] = (count.a1ByLabel[label] ?? 0) + 1;
+      const g = glosses.get(w);
+      const c = cores.get(w);
+      const r = stripNameSenses(c, g);
+      if (!r) continue;
+      count.nameFormsStripped++;
+      const ng = { ...g };
+      if (r.F) ng.F = r.F;
+      else delete ng.F;
+      if (Object.keys(ng).length) glosses.set(w, ng);
+      else {
+        glosses.delete(w);
+        count.nameGlossLinesRemoved++;
       }
-      for (const ch of changes) {
-        if (ch.lang === 'en') {
-          c.e = ch.to;
-          count.a1En++;
-        } else {
-          c.f = ch.to;
-          if (ch.machine) c.t = 1;
-          else delete c.t;
-          count.a1Fr++;
+      let blanked = '';
+      if (c.f && !c.t && shortFromDropped(c.f, r.dropped)) {
+        blanked = c.f;
+        cores.set(w, { ...c, f: '' });
+        count.nameShortBlanked++;
+      }
+      report.names.push([w, r.dropped.join('; '), blanked]);
+    }
+
+    // 1c. A0t (lane 155): lowercase names and transliterations on common words.
+    const lemmaEnglish = (c) => {
+      const l = (c.l ?? '').toLowerCase();
+      return l ? glosses.get(l)?.E || cores.get(l)?.e || '' : '';
+    };
+    for (const w of order) {
+      const c = cores.get(w);
+      const g = glosses.get(w);
+      const r = lowerNameCapture(w, c, g, lemmaEnglish(c));
+      if (!r) continue;
+      if (r.F !== null) {
+        count.lowerNameFormsStripped++;
+        const ng = { ...g };
+        if (r.F) ng.F = r.F;
+        else delete ng.F;
+        if (Object.keys(ng).length) glosses.set(w, ng);
+        else {
+          glosses.delete(w);
+          count.nameGlossLinesRemoved++;
         }
-        count.a1ByRule[ch.rule] = (count.a1ByRule[ch.rule] ?? 0) + 1;
-        count.a1ByPass[pass] = (count.a1ByPass[pass] ?? 0) + 1;
-        report.a1.push([w, ch.lang, ch.from, ch.to, ch.rule, ch.target, pass]);
       }
-      cores.set(w, orderCore(c));
+      if (r.blankShort) {
+        cores.set(w, { ...c, f: '' });
+        count.lowerNameShortBlanked++;
+      }
+      report.lowerNames.push([w, r.dropped.join('; '), r.blankShort ? c.f : '']);
     }
-  }
-  for (const [w, list] of listedNow) for (const l of list) {
-    count.a1Listed++;
-    report.a1Listed.push([w, l.lang, l.reason, l.target]);
+
+    // 2. A2: June's French that never reached the page.
+    for (const w of order) {
+      const c = cores.get(w);
+      const g = glosses.get(w);
+      if (!g?.F || c.f) continue;
+      const f = shortFromFullFrench(g.F);
+      if (!f) {
+        count.a2NoLexicalSense++;
+        continue;
+      }
+      // Lane 155: a short taken from a machine F is machine French too, and shows the Ⓣ.
+      cores.set(w, orderCore(g.T ? { ...c, f, t: 1 } : { ...c, f }));
+      count.a2Written++;
+      report.a2.push([w, f]);
+    }
+
+    // 3. Machine-translated candidates, gap-fill only.
+    for (const [w, cand] of candidates) {
+      const c = cores.get(w);
+      if (!c) fail(`Candidate ${w} is not a dictionary form.`);
+      const g = glosses.get(w) ?? null;
+      const r = mergeMachine(c, g, cand);
+      if (!r.wroteShort && !r.wroteFull) {
+        // A run after the first finds its own earlier output: that is not staleness.
+        const human = cand.src === 'wikdict' || cand.src === 'inherit-human';
+        const applied = ((c.t || human) && c.f === cand.f) || ((g?.T || human) && g?.F === cand.F);
+        if (!applied) fail(`Candidate ${w} has nothing to fill (stale candidates).`);
+        count.machineAlreadyApplied++;
+        continue;
+      }
+      cores.set(w, r.core);
+      if (r.gloss) glosses.set(w, r.gloss);
+      if (r.wroteShort) count.machineShort++;
+      if (r.wroteFull) {
+        count.machineFull++;
+        if (!g) count.machineFullCreated++;
+      }
+      report.machine.push({ word: w, src: cand.src ?? 'mt', ...(cand.stub ? { replaced: { f: c.f, F: g?.F ?? null } } : {}), f: r.wroteShort ? r.core.f : null, F: r.wroteFull ? r.gloss.F : null, model: cand.model, prompt: cand.prompt, batch: cand.batch, date: cand.date });
+    }
+
+    // 4. A1: broken pointers, last.
+    const curated = readCurated(path.join(root, 'packages', 'dictionary', 'src', 'curated-glosses.ts'));
+    const hits = new Map();
+    const lookup = (t) => {
+      if (hits.has(t)) return hits.get(t);
+      const c = cores.get(t);
+      const hit = c ? { core: c, gloss: glosses.get(t) ?? null, curated: curated.get(t) ?? null } : null;
+      hits.set(t, hit);
+      return hit;
+    };
+    // A1 runs to a fixed point: a pass reads targets as they stand, so where a target
+    // was itself repaired in an earlier pass, its form follows in the next. Without
+    // this a second run of the transform would change more forms, and the transform
+    // must be idempotent. Each change records the pass that made it (its hop count).
+    const counted = new Set();
+    const listedNow = new Map();
+    let pass = 0;
+    for (;;) {
+      pass++;
+      if (pass > 8) fail('A1 did not reach a fixed point in 8 passes.');
+      hits.clear();
+      const a1 = [];
+      listedNow.clear();
+      for (const w of order) {
+        const r = resolvePointer(w, cores.get(w), glosses.get(w) ?? null, lookup);
+        if (r.changes.length) a1.push([w, r.changes]);
+        if (r.listed.length) listedNow.set(w, r.listed);
+      }
+      if (!a1.length) break;
+      for (const [w, changes] of a1) {
+        const c = { ...cores.get(w) };
+        if (!counted.has(w)) {
+          counted.add(w);
+          const label = firstSense(glosses.get(w)?.E || glosses.get(w)?.F).replace(/\s+(of|de)\s.*$/i, '').slice(0, 40);
+          count.a1Forms++;
+          count.a1ByLabel[label] = (count.a1ByLabel[label] ?? 0) + 1;
+        }
+        for (const ch of changes) {
+          if (ch.lang === 'en') {
+            c.e = ch.to;
+            count.a1En++;
+          } else {
+            c.f = ch.to;
+            if (ch.machine) c.t = 1;
+            else delete c.t;
+            count.a1Fr++;
+          }
+          count.a1ByRule[ch.rule] = (count.a1ByRule[ch.rule] ?? 0) + 1;
+          count.a1ByPass[pass] = (count.a1ByPass[pass] ?? 0) + 1;
+          report.a1.push([w, ch.lang, ch.from, ch.to, ch.rule, ch.target, pass]);
+        }
+        cores.set(w, orderCore(c));
+      }
+    }
+    for (const [w, list] of listedNow) for (const l of list) {
+      count.a1Listed++;
+      report.a1Listed.push([w, l.lang, l.reason, l.target]);
+    }
+    if (signature() === roundStart) break;
   }
 
   // 5. Gates.

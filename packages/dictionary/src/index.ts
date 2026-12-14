@@ -15,6 +15,7 @@ export {
   truncateGloss,
   formatGlossForDisplay,
   formatGlossWithSource,
+  isLetterNameGloss,
   setGlossDictionary,
   lookupFullEntry,
 } from './gloss';

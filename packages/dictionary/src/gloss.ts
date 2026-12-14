@@ -421,6 +421,30 @@ export function formatGlossForDisplay(
   return formatGlossWithSource(gloss, pos, lemma, word, language).text;
 }
 
+/**
+ * Lane 155: is this English gloss the name of a letter rather than a meaning?
+ * "The tenth letter", "The Cyrillic letter Х", "The name of the Latin letter",
+ * "Name of the letter", "A letter of the", "T, t". Not "letter" (письмо), "love
+ * letter", or "letter of credit": a meaning that happens to contain the word.
+ */
+export function isLetterNameGloss(en: string | null | undefined): boolean {
+  const e = (en ?? '').replace(/\s*(?:\.{2,}|…)\s*$/, '').trim();
+  if (!e) return false;
+  if (/^[A-Z], [a-z]$/.test(e)) return true;
+  if (/^(?:the\s+)?name\s+of\s+the(?:\s+(?:\w+\s+)?letter\b|\s+(?:cyrillic|latin|roman|greek)\b|$)/i.test(e)) return true;
+  if (/^a\s+letter\s+of\s+the\b/i.test(e)) return true;
+  if (/^the\s+(?:archaic|cyrillic|roman|latin|greek|german|english)\b/i.test(e)) return true;
+  return /^the\s+\w+(?:-\w+)?\s+letter\b/i.test(e);
+}
+
+/** The full English gloss (E) of a word's first entry, where the gloss tier has loaded; else ''. */
+function fullEnglishOf(word: string | null | undefined): string {
+  if (!word) return '';
+  const hit = lookupFullEntry(word);
+  const one = Array.isArray(hit) ? hit[0] : hit;
+  return ((one as any)?.E as string) || '';
+}
+
 /** A displayed gloss, and whether its French is a machine translation (lane 149). */
 export interface DisplayedGloss {
   text: string;
@@ -458,6 +482,13 @@ export function formatGlossWithSource(
     gloss && typeof gloss === 'object'
       ? ((gloss as BilingualGloss).en || '')
       : ((gloss as string) || '');
+
+  // Lane 155: an entry that names a letter of an alphabet (ти "T, t", ха "The
+  // Cyrillic letter Х") is never the meaning of a word in a sung text. On the
+  // page such a hit is almost always half a word whose syllables arrived apart
+  // («ти ха» for тиха), so print nothing in either language: a blank invites the
+  // singer to look, where "The Cyrillic" or « lettre kha » misleads.
+  if (isLetterNameGloss(rawEnglishGloss) && isLetterNameGloss(fullEnglishOf(word) || rawEnglishGloss)) return plain('');
 
   // Route ALL glosses through extractGloss for proper language resolution.
   // Plain English strings return '' for French users (blank for pencil users).

@@ -58,3 +58,27 @@ Tags: **Checked** means measured or read by me. **Estimate** means a hand-judged
 | E | Fold into D: the same pass cuts dangling truncations. | in D | Mechanic. |
 
 Recommended order: B and the A mechanic first (mechanical, fast, measured before and after), then C and D as one bilingual pass with a sample for Dann. Whole-dictionary C and D are out of reach by hand; the repertoire comes first.
+
+## 4. Step 1 built (r1 addendum, same day)
+
+Coordinator's go-ahead (19:00 UTC): both mechanical fixes, and a name filter a lowercased name cannot slip past.
+
+**Fix A, letter names.** `isLetterNameGloss` (`packages/dictionary/src/gloss.ts`): where the English names a letter ("T, t", "The Cyrillic letter Х", "The tenth letter", "Name of the letter"), the page prints nothing in either language. A truncated "the name of the…" is judged by the full gloss, so Эривань keeps « Erevan ». 195 dictionary forms are affected. The word card still shows the dictionary entry. Tests: `packages/dictionary/tests/letter-name-gloss.test.ts`.
+
+**Fix B, step A0t** in `scripts/french-gloss-fill-transform.mjs`. A French sense or short gloss is a capture when its first item is the Russian word spelled out (French or English scheme), it is not a French word (WikDict's French vocabulary, committed as `scripts/french-gloss-fill/fr-vocab-wikdict.txt`, plus the machine French already in the data), it carries no French accent, and it ends in ï or matches the transliteration to one letter; or when the sense says it names a person or place (« prénom », « affluent », « louga, fleuve »). A cognate is spared when the French is as close to the English as to the transliteration (urne, tsar). An entry whose English is capitalised (May, Greek) is judged only by the stricter test: an inflected form spelled out (греков « grekov »). Names in their own right are never touched.
+- 912 forms of 256 lemmas changed: 400 French full glosses lost their leading capture senses, 894 short glosses were blanked. A2 then refilled the short gloss from the remaining French where there was one (rossignol, doré, libre, chanteur). An A2 short taken from machine French now carries the machine flag (ясный « clair Ⓣ »). A2 keeps a whole sense up to 24 letters rather than cutting it to a dangling « relatif à la ».
+- The 67 headwords left with no French were machine-translated with the committed prompt (`1d58149589f4`) in one fresh-context batch, `candidates/c1-lane155-batch-1.*`, every line read by me. They carry Ⓣ.
+- The transform now repeats its steps until the payload stops changing (at most four rounds). One run from Shane's data reaches the fixed point; a second run writes nothing. Checked.
+- Known cost: about ten real French loanwords were caught and are now machine French with Ⓣ (allô, pianino, kaput, scotch, barine, khalat).
+
+**Measured on the 327 poems, through the app's path:**
+
+| | Before | After |
+|---|---|---|
+| FR transliteration flags | 230 occurrences, 117 words | 39 occurrences, 27 words (mostly names, which are right; about 5 junk left: боле « bola », новгородские, тверской, москали) |
+| FR blank where EN prints | 3 | 3 (unchanged: слободке, б) |
+| Letter-name glosses on the page | ти « T », ха « lettre kha » (Dann's text); г « gramme » | none |
+
+Dictionary hash 5fce3b9e to d2d58582; compact core a2128d39, gloss 02adf64b. Screenshots of Dann's text, EN and FR: `lane-155/lane155-en.png`, `lane155-fr.png`.
+
+**Gates:** apps/web 7,640 passed, 6 skipped; dictionary 294; phonology 471; score-parser 1,004 + 5 skipped; blurb 180; integration 182; svelte-check 0 errors, 3 warnings; ratchets OK; `dict:compact:check` current; Playwright french-gloss-sigil and gloss-reuse 5 of 5. Full Playwright not run.
