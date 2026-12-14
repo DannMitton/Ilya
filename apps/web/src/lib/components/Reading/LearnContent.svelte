@@ -46,7 +46,7 @@
 							<li><a class="learn-card step-2" href="#learn-unit-2"><span class="card-num">2<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">L'accent tonique</span> <span class="card-deck">Ici, c'est l'accent qui gouverne chaque son.</span></span></a></li>
 							<li><a class="learn-card step-3" href="#learn-unit-3"><span class="card-num">3<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Les voyelles accentuées</span> <span class="card-deck">Ce sont les voyelles accentuées qui constituent les cibles.</span></span></a></li>
 							<li><a class="learn-card step-4" href="#learn-unit-4"><span class="card-num">4<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">La réduction vocalique</span> <span class="card-deck">Lorsqu’une voyelle perd l’accent, elle se transforme.</span></span></a></li>
-							<li><a class="learn-card step-5" href="#learn-unit-5"><span class="card-num">5<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Les consonnes</span> <span class="card-deck">La majorité de ces consonnes, vous les connaissez déjà. Seule une poignée est véritablement nouvelle.</span></span></a></li>
+							<li><a class="learn-card step-5" href="#learn-unit-5"><span class="card-num">5<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Les consonnes</span> <span class="card-deck">La majorité de ces consonnes, vous les connaissez déjà. Cinq exigent votre attention.</span></span></a></li>
 							<li><a class="learn-card step-6" href="#learn-unit-6"><span class="card-num">6<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">La palatalisation</span> <span class="card-deck">Deux gestes simultanés&#160;: la consonne, et le dos de la langue qui monte vers le palais.</span></span></a></li>
 							<li><a class="learn-card step-7" href="#learn-unit-7"><span class="card-num">7<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Assimilation et frontières</span> <span class="card-deck">Une consonne prend le voisement de celle qui la suit, dans le mot et d’un mot à l’autre.</span></span></a></li>
 							<li><a class="learn-card step-8" href="#learn-coda"><span class="card-num">8<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Les inclassables</span> <span class="card-deck">Certaines prononciations résistent entièrement à la déduction. Il faut les connaitre.</span></span></a></li>
@@ -1067,7 +1067,7 @@
 						<div class="chapter-band band-learn band-step-5">
 							<div class="band-kicker">SECTION 5</div>
 							<h3 id="learn-unit-5">Les consonnes</h3>
-							<div class="band-deck">La majorité de ces consonnes, vous les connaissez déjà. Seule une poignée est véritablement nouvelle.</div>
+							<div class="band-deck">La majorité de ces consonnes, vous les connaissez déjà. Cinq exigent votre attention.</div>
 						</div>
 
 						<p>Le russe compte vingt-et-une lettres consonantiques. Bonne nouvelle&#160;: la majorité de ces consonnes produisent des sons que vous connaissez déjà de l’anglais, de l’italien, de l’allemand ou du français. Quelques-unes exigent un ajustement, et seule une poignée est véritablement nouvelle. Nous commençons par le familier, puis concentrons notre attention sur ce qui ne l’est pas.</p>
