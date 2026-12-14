@@ -297,6 +297,8 @@
 		background: color-mix(in srgb, var(--ink-primary) 6%, transparent);
 		padding: 0.1em 0.35em;
 		border-radius: 3px;
+		/* A transcription stays on one line: never broken after its opening slash. */
+		white-space: nowrap;
 	}
 
 	/* ── Block quotations (Grayson citations) ─────────────── */
