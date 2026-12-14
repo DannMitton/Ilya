@@ -92,7 +92,7 @@ describe('the rule is by cluster, so words outside the old list delete too', () 
   ])('%s loses its %s', (word, letter) => {
     expect(silentOf(word)).toBe(letter);
   });
-  it.each(['весна', 'детский', 'комендант', 'вдовство', 'бездной', 'стлал', 'костлявая', 'пустой'])('%s keeps every letter', (word) => {
+  it.each(['весна', 'детский', 'комендант', 'вдовство', 'бездной', 'стлал', 'костлявая', 'пустой', 'выстлать', 'застланный'])('%s keeps every letter', (word) => {
     expect(silentOf(word)).toBe('');
   });
 });
@@ -122,5 +122,18 @@ describe('the silent letter in the log and the syllables', () => {
   });
   it('leaves the public syllabify (used for hyphens under notes) as it was', () => {
     expect(GraysonEngine.syllabify('поздно')).toEqual(['позд', 'но']);
+  });
+});
+
+describe('стл across the prefix ис- or рас- keeps its т (inference from p. 244, desk ruling 2026-12-14)', () => {
+  it.each(['истлевать', 'истлеть', 'истлевший', 'неистлевший', 'растление', 'растлить', 'растлённый'])('%s keeps every letter', (word) => {
+    expect(silentOf(word)).toBe('');
+  });
+  it('reads the т in истлевать', () => {
+    expect(ipaOf('истлевать', 2)).toContain('tʲ');
+    expect(ipaOf('истлевать', 2).replace(/ˈ/g, '')).toMatch(/^is.?t/);
+  });
+  it.each([['завистливый', 'т'], ['счастливый', 'т'], ['завистлив', 'т']])('%s, where ис is not a prefix, still loses its %s', (word, letter) => {
+    expect(silentOf(word)).toBe(letter);
   });
 });

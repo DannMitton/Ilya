@@ -24,6 +24,7 @@
  *   здн, p. 244: all three letters are read where без-, мез- or воз- meets the root дн- (дно, деньги): бездна /ˈbʲɛz dnɑ/,
  *     безмездный, безвозмездный, при бездне /prʲi ˈbʲɛzʲ dʲɲɪ/. Matched here as ⟨бездн⟩, ⟨мездн⟩, ⟨воздн⟩.
  *   стл, p. 245: all three letters are read in the roots стла- and костля-: стлать /stɫɑtʲ/, стлаться, постлать, костлявый.
+ *   стл across a prefix (истлевать, растление): kept by inference from p. 244, not named by Grayson; see PREFIX_THEN_TL_ROOT.
  *   нтск, p. 245: /ɲsʲkʲ/ "is an exception that applies only to the words given in the example" (гигантский, парламентский);
  *     "in all other cases" it reads /ntsk/ (комендантский). So нтск deletes only in the stems гигантск- and парламентск-.
  *   лнц, p. 246: солнце "is a unique word"; a singer "will not come across the internal cluster of -лнц- in any other Russian word".
@@ -74,6 +75,17 @@ const outside = (stems: readonly string[], cluster: string) => {
   return (word: string, at: number) => !inside(word, at);
 };
 
+/**
+ * стл keeps its т where the ⟨с⟩ ends the prefix ис- or рас- and тл- begins the root тле-/тли- (тлеть, тлить): истлевать,
+ * истлевший, растление, растлить, with не- before them too. INFERENCE, not Grayson's words: he names no such word. It is the
+ * reasoning he gives for бездна on p. 244 (the cluster's letters sit on both sides of a prefix boundary, so all three are read),
+ * applied to стл; the desk ruled it 2026-12-14 (the live build already read the т). No pronouncing dictionary was checked.
+ * Anchored at the start of the word, so завистливый (за-вист-лив-) still loses its т. Searched across the dictionary's
+ * 943,106 words: no other prefix ending in ⟨с⟩ (бес-, вос-, нис-, черес-) meets a root in тл- or тн-.
+ */
+const PREFIX_THEN_TL_ROOT = /^(?:не)?(?:ис|рас)$/;
+const notAcrossPrefix = (word: string, at: number) => !PREFIX_THEN_TL_ROOT.test(word.slice(0, at + 1));
+
 /** нтск deletes only in гигантск- and парламентск- (p. 245). */
 const NTSK_STEMS = ['гигантск', 'парламентск'] as const;
 /** лнц deletes only in солнц- (p. 246). */
@@ -93,7 +105,7 @@ const RULES: readonly DeletionRule[] = [
   { cluster: 'вств', silent: 0, page: 'p. 246', applies: inStems(VSTV_STEMS, 'вств') },
   { cluster: 'стн', silent: 1, page: 'p. 243' },
   { cluster: 'здн', silent: 1, page: 'pp. 243, 244', applies: outside(ZDN_KEPT, 'здн') },
-  { cluster: 'стл', silent: 1, page: 'pp. 243, 245', applies: outside(STL_KEPT, 'стл') },
+  { cluster: 'стл', silent: 1, page: 'pp. 243, 245', applies: (w, at) => outside(STL_KEPT, 'стл')(w, at) && notAcrossPrefix(w, at) },
   { cluster: 'стц', silent: 1, page: 'p. 243' },
   { cluster: 'здц', silent: 1, page: 'p. 243' },
   { cluster: 'ндц', silent: 1, page: 'p. 243' },
