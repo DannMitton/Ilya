@@ -36,13 +36,10 @@ const flat = (s: string) => s.normalize('NFC').replace(/[ˈˌ ‿]/g, '').replac
  * engine applies, or a printing this lane does not adopt.
  */
 const FINAL_A = 'a final unstressed vowel: the engine sings it [ɑ] in every word (роза [zɑ]), Grayson prints [ʌ] or [ɪ]';
-const TSIA = '-ция: p. 284 gives the soft [tʲsʲ] the engine keeps; Appendix F prints [tsɨ] (ruling owed)';
 const I_REDUCTION = 'unstressed ⟨и⟩, ⟨е⟩ after a soft consonant: the engine prints [i] where Grayson prints [ɪ], in every word';
 const HUSHING = 'after ⟨ж⟩, ⟨ч⟩: the engine prints [ɨ] after ж and [tʃʲ] with its ʲ, in every word';
 const KNOWN: Record<string, string> = {
   'анестезия': FINAL_A, 'дульцинея': FINAL_A, 'мадера': FINAL_A, 'хабанера': FINAL_A,
-  'аудиенция': TSIA, 'деградация': TSIA, 'деформация': TSIA, 'сентенция': TSIA, 'тенденция': TSIA,
-  'каденция': 'p. 284 transcribes it /kɑ ˈdʲeɲ tʲsʲi jɪ/, p. 348 /kɑ ˈdɛn tsɨ jɪ/; p. 284 stands (ruling owed)',
   'бельведер': I_REDUCTION, 'бижутерия': I_REDUCTION, 'геликоптер': I_REDUCTION, 'претенциозный': I_REDUCTION,
   'аутентичный': HUSHING, 'арпеджио': HUSHING, 'сольфеджио': HUSHING, 'каприччио': HUSHING, 'каприччо': HUSHING,
   'интермеццо': 'Grayson prints /mjɛ/ and one [ts]; the row does not pair letter for letter, so only its vowels apply',

@@ -294,10 +294,10 @@ export function readRow(word: string, ipa: string): Reading {
 }
 
 /**
- * Rows another page of Grayson transcribes differently, where that page stands until Dann rules: каденция is
- * /kɑ ˈdʲeɲ tʲsʲi jɪ/ on p. 284 (the -ция section) but /kɑ ˈdɛn tsɨ jɪ/ on p. 348.
+ * Rows another page of Grayson transcribes differently. None now: каденция is /kɑ ˈdʲeɲ tʲsʲi jɪ/ on p. 284 (the -ция section) but
+ * /kɑ ˈdɛn tsɨ jɪ/ on p. 348; RULED (Dann, 2026-12-14): Appendix F stands, for it and the other -ция rows (lexical-palatalization.ts).
  */
-const DEFERS_TO_OTHER_PAGE: ReadonlySet<string> = new Set(['каденция']);
+const DEFERS_TO_OTHER_PAGE: ReadonlySet<string> = new Set([]);
 
 let table: Map<string, Reading> | null = null;
 function readings(): Map<string, Reading> {
