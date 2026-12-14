@@ -12,5 +12,19 @@
   "poemFiles": [
     "dictionary.poems.83fa37e8.json"
   ],
-  "poemHash": "83fa37e8"
+  "poemHash": "83fa37e8",
+  "compact": {
+    "format": 1,
+    "entries": 943106,
+    "core": {
+      "file": "dictionary.core.81acd100.bin",
+      "bytes": 19869896,
+      "gzBytes": 3095463
+    },
+    "gloss": {
+      "file": "dictionary.gloss.0e77f3fc.bin",
+      "bytes": 14762284,
+      "gzBytes": 1980427
+    }
+  }
 }

@@ -180,6 +180,19 @@
 	   the band and the underline would vanish. So the underline stays and
 	   takes the text's own white, which is one declaration for all four and
 	   already measured against every chip. */
+	/* Lane 148 fix 6: a 44 px tall hit area, invisible, inside the header's own height. */
+	.lang-pill {
+		position: relative;
+	}
+	.lang-pill::after {
+		content: '';
+		position: absolute;
+		top: calc(50% - 22px);
+		bottom: calc(50% - 22px);
+		left: min(0px, calc(50% - 22px));
+		right: min(0px, calc(50% - 22px));
+	}
+
 	.lang-pill:hover {
 		text-decoration: underline;
 		text-decoration-thickness: 2px;

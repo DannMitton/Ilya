@@ -8,9 +8,10 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { IDBFactory } from 'fake-indexeddb';
 import type { PoemEntry, PoemLibrary } from './text/poem-library';
+import { binaryResponse, compactFixture } from './compact-fixture.test-support';
 
-const NDJSON = (...words: string[]) => words.map((w) => JSON.stringify([w, { s: 1, e: 'x', f: 'y', p: 'noun', l: w }])).join('\n');
 const HASH = 'abc12345';
+const DICT = compactFixture(HASH, ['гора', 'горе']);
 const POEM_HASH = 'deadbeef';
 const POEM_FILE = `dictionary.poems.${POEM_HASH}.json`;
 
@@ -31,7 +32,7 @@ const entry: PoemEntry = {
 const poems: PoemLibrary = { version: 1, entries: [entry] };
 
 type Manifest = Record<string, unknown>;
-const manifestWithPoems = (): Manifest => ({ version: 't', hash: HASH, files: [`d1.${HASH}.json`], glossFiles: [`g.${HASH}.json`], poemFiles: [POEM_FILE], poemHash: POEM_HASH });
+const manifestWithPoems = (): Manifest => ({ version: 't', hash: HASH, files: [`d1.${HASH}.json`], glossFiles: [`g.${HASH}.json`], compact: DICT.compact, poemFiles: [POEM_FILE], poemHash: POEM_HASH });
 
 describe('the poem library through loadDictionary', () => {
 	let fetched: string[];
@@ -50,7 +51,8 @@ describe('the poem library through loadDictionary', () => {
 			}
 			if (path.endsWith('singer-supplement.json') || path.endsWith('blurb-composer.json') || path.endsWith('homographs.json')) return json({});
 			if (path.endsWith(POEM_FILE)) return poemResponse();
-			return new Response(NDJSON('гора', 'горе'), { status: 200 });
+			const bytes = DICT.files.get(path.slice('/data/'.length));
+			return bytes ? binaryResponse(bytes) : new Response('', { status: 404 });
 		});
 	}
 
@@ -103,9 +105,10 @@ describe('the poem library through loadDictionary', () => {
 
 	it('does not fetch the poem file before the app is interactive: the dictionary state is final first', async () => {
 		serve();
-		const { state } = await start();
+		const { loader, state } = await start();
 		expect(state.error).toBeNull();
 		expect(fetched.some((p) => p.endsWith(POEM_FILE))).toBe(false);
+		await loader.poemLibrary; // let this test's own fetch land here, not in the next test's list
 	});
 
 	it('resolves the library after the tier loads, and keeps it under poems-<poemHash>', async () => {
@@ -137,7 +140,7 @@ describe('the poem library through loadDictionary', () => {
 	});
 
 	it('resolves null when the manifest names no library', async () => {
-		manifest = { version: 't', hash: HASH, files: [`d1.${HASH}.json`] };
+		manifest = { version: 't', hash: HASH, files: [`d1.${HASH}.json`], compact: DICT.compact };
 		serve();
 		const { loader, state } = await start();
 		expect(state.error).toBeNull();
@@ -157,7 +160,7 @@ describe('the poem library through loadDictionary', () => {
 		await put('poems-0ldhash1', poems);
 		await put('poems-0ldhash2', poems);
 		await put(`poems-${POEM_HASH}`, poems);
-		await put('dict-keepme', 1); // a key outside the poem prefix is not this sweep's to judge
+		await put('data-keepme', 1); // a key outside the poem prefix is not this sweep's to judge
 		serve();
 		const { loader } = await start();
 		await loader.poemLibrary;
@@ -171,7 +174,7 @@ describe('the poem library through loadDictionary', () => {
 
 	it('sweeps every poem key when the manifest names no library', async () => {
 		await put('poems-0ldhash1', poems);
-		manifest = { version: 't', hash: HASH, files: [`d1.${HASH}.json`] };
+		manifest = { version: 't', hash: HASH, files: [`d1.${HASH}.json`], compact: DICT.compact };
 		serve();
 		const { loader } = await start();
 		await loader.poemLibrary;

@@ -28,7 +28,9 @@ describe('the footer credit', () => {
 		}
 		const src = read('./Paper/PageFooter.svelte');
 		expect(src).toContain("tv('footer.attribution', language, { version: versionLabel })");
-		expect(src).toContain('<span class="version-label">${ILYA_VERSION}</span>');
+		// Lane 148 fix 11: the figures sit in their own span, in the credit's small capitals; the letter stays in the version label, lower case.
+		expect(src).toContain('<span class="version-label"><span class="version-figures">${figures}</span><span class="version-letter">${letter}</span></span>');
+		expect(src).toContain('/^(\\d*)(.*)$/.exec(ILYA_VERSION)');
 		expect(src).toContain("from '$lib/version'");
 	});
 

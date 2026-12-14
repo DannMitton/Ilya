@@ -14,6 +14,9 @@
  * scroll, opens the screen that holds it, moves focus, and says what to scroll to.
  */
 import { flushSync } from 'svelte';
+import { pushState, replaceState } from '$app/navigation';
+import type { Destination, TabId } from './destinations';
+import { headingWrite, onPop, readState, tabWrite, type AppState } from './app-history';
 
 /** The opening screen of each document: the id of its first section. */
 export const OPENING = { guide: 'guide-start', learn: 'learn-title' } as const;
@@ -78,16 +81,95 @@ export function revealScreenOf(el: HTMLElement): { target: HTMLElement; switched
 }
 
 /**
- * The browser's Back and Forward. Each screen change pushes a history entry (the table of contents and the in-page
- * links already do), so a popstate is a screen change: an empty address returns to the opening.
+ * The browser's Back and Forward, ONE listener for the whole app (lane 148 fix 5 extended it; it was GUIDE and LEARN's
+ * alone). Each screen change pushes a history entry (the table of contents and the in-page links already do), so a
+ * popstate inside GUIDE or LEARN is a screen change: an empty address returns to the opening. The page attaches the
+ * rest with `attachAppHistory`: Back to the studio entry returns to the tab the singer left, and Back with the drawer
+ * up lowers it (`app-history.ts` holds the rules).
  */
+/* Every write goes through SvelteKit's shallow routing (`$app/navigation`), which keeps its own index in each entry; Ilya's
+   part sits under `sveltekit:states`, where `readState` looks for it. */
+const readers: Partial<Record<ReadingDoc, (id: string) => void>> = {};
+export interface AppHistoryDeps {
+	destination: () => Destination;
+	drawerRaised: () => boolean;
+	lowerDrawer: () => void;
+	showTab: (tab: TabId) => void;
+}
+let app: AppHistoryDeps | null = null;
+/** The popstate our own `history.back()` causes when a close consumes the drawer's entry: it is ours, so it is ignored. */
+let ownBack = false;
+let listening = false;
+
+function onPopstate() {
+	if (ownBack) {
+		ownBack = false;
+		return;
+	}
+	const hash = decodeURIComponent(window.location.hash.slice(1));
+	if (!app) {
+		for (const doc of Object.keys(readers) as ReadingDoc[]) readers[doc]?.(hash || OPENING[doc]);
+		return;
+	}
+	const act = onPop(readState(history.state), { destination: app.destination(), drawerRaised: app.drawerRaised() });
+	if (act.lowerDrawer) app.lowerDrawer();
+	if (act.showTab) app.showTab(act.showTab);
+	const doc = app.destination();
+	if (act.followHash && doc !== 'studio') readers[doc]?.(hash || OPENING[doc]);
+}
+function listen() {
+	if (listening) return;
+	listening = true;
+	window.addEventListener('popstate', onPopstate);
+}
+
 export function onReadingPopstate(doc: ReadingDoc, go: (id: string) => void): () => void {
-	const handler = () => {
-		const hash = decodeURIComponent(window.location.hash.slice(1));
-		go(hash || OPENING[doc]);
+	readers[doc] = go;
+	listen();
+	return () => {
+		if (readers[doc] === go) delete readers[doc];
 	};
-	window.addEventListener('popstate', handler);
-	return () => window.removeEventListener('popstate', handler);
+}
+
+/** The page's half of the one listener. Returns a detach for the page's own teardown. */
+export function attachAppHistory(deps: AppHistoryDeps): () => void {
+	app = deps;
+	listen();
+	return () => {
+		app = null;
+	};
+}
+
+/** A tab change: GUIDE or LEARN opened from the studio pushes one entry (`tabWrite`). */
+export function writeTab(from: { destination: Destination; tab: TabId }, to: Destination): void {
+	const w = tabWrite(from, to, readState(history.state));
+	if (w.kind === 'replace') replaceState('', w.state);
+	else if (w.kind === 'push') {
+		replaceState('', w.mark);
+		pushState('', w.state);
+	}
+}
+
+/** A heading link in GUIDE or LEARN: the entry carries the destination, and replaces a drawer entry rather than burying it. */
+export function writeHeading(destination: Destination, id: string): void {
+	const current = readState(history.state);
+	const state: AppState = { destination };
+	if (headingWrite(current) === 'replace') replaceState(`#${id}`, state);
+	else pushState(`#${id}`, state);
+}
+
+/** The drawer rose: one entry, no hash, never a duplicate. */
+export function pushDrawerEntry(): void {
+	const current = readState(history.state);
+	if (current.drawer) return;
+	pushState('', { ...current, drawer: true });
+}
+
+/** The drawer closed by any means but Back: consume its entry, if the current one is it. */
+export function consumeDrawerEntry(): void {
+	if (!readState(history.state).drawer) return;
+	ownBack = true;
+	history.back();
 }
 
 /** Is this screen hidden now? Read in the two content components' markup. */

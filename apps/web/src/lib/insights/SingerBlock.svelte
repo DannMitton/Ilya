@@ -20,6 +20,7 @@
 	import PitchSeconds from '$lib/insights/PitchSeconds.svelte';
 	import OctaveLine from '$lib/components/OctaveLine.svelte';
 	import ReportLink from '$lib/components/ReportLink.svelte';
+	import { jumpToObservation } from '$lib/insights/observation-jump';
 
 	interface Props {
 		block: Block;
@@ -67,7 +68,9 @@
 
 {#snippet prose(text: string)}{#each textParts(text) as part, j (j)}{#if part.ipa}<span class="ipa">{part.text}</span>{:else if part.acc}<span class="acc">{part.text}</span>{:else}{part.text}{/if}{/each}{/snippet}
 
-{#snippet runs(list: Run[])}{#each list as r, j (j)}{#if r.title}<em>{r.text}</em>{:else if r.sub}<sub>{r.text}</sub>{:else}{@render prose(r.text)}{/if}{/each}{/snippet}
+<!-- Lane 151: a run with `jump` is "bar 11", a link to the observation it names (`observation-jump.ts`). A span with the link role, not an
+     <a href>: no URL can name the entry (the pane draws it more than once), and print must gain no link. It prints as plain text. -->
+{#snippet runs(list: Run[])}{#each list as r, j (j)}{#if r.jump}<span class="jump-link" role="link" tabindex="0" onclick={(e) => jumpToObservation(e.currentTarget, r.jump!)} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); jumpToObservation(e.currentTarget, r.jump!); } }}>{@render prose(r.text)}</span>{:else if r.title}<em>{r.text}</em>{:else if r.sub}<sub>{r.text}</sub>{:else}{@render prose(r.text)}{/if}{/each}{/snippet}
 
 {#snippet keyLine(l: { text: string; stop?: KeyChoice })}<p class="forward">{@render rich(l.text)}{#if l.stop && ontry}{' '}<button type="button" class="try-key" onclick={() => ontry?.(l.stop!)}>{T('insights.tryKey')}</button>{/if}</p>{/snippet}
 
@@ -75,7 +78,7 @@
 
 {#snippet comment(tag: string, c: RenderedComment, teacher: string | undefined, placeholder: string | undefined, extra: Run[] | undefined, dashed: boolean | undefined)}
 	<!-- QUEUE row 69: a comment resting on a placeholder fR1 is ruled dashed. Row 130: its sentence prints once per vowel on the page, so the rule reads its own flag. -->
-	<div class="comment" class:on-placeholder={!!dashed} data-placeholder={dashed ? 'true' : undefined}>
+	<div class="comment" class:on-placeholder={!!dashed} data-placeholder={dashed ? 'true' : undefined} data-observation={c.comment.eventId}>
 		<p class="tag">{@render prose(tag)}{' · '}<span class="ipa">[{c.comment.vowel}]</span></p>
 		<p class="body">{@render runs(c.frame)}{#if c.consequence.length}{' '}{@render runs(c.consequence)}{/if}{#if c.pointBack}{' '}{@render runs(c.pointBack)}{/if}{#each c.visible as s (s.id)}{' '}{@render runs(s.runs)}{/each}{#if song !== undefined}{' '}<ReportLink subject={{ kind: 'claim', song, place: `${tag} \u00b7 [${c.comment.vowel}]`, claim: said(c.frame, c.consequence, ...(c.pointBack ? [c.pointBack] : []), ...c.visible.map((v) => v.runs)) }} {language} />{/if}</p>
 		<!-- QUEUE row 130: a full entry names the later bars of the same demand, directly after its first paragraph. -->
@@ -96,6 +99,7 @@
 		{@render heading(block.heading)}
 		{#each block.lines as line, j (j)}<p class="prose">{@render rich(line)}</p>{/each}
 		{#if block.withheld}<ul class="withheld">{#each block.withheld as w, j (j)}<li>{@render rich(w)}</li>{/each}</ul>{/if}
+		{#if block.action}<p><button type="button" class="voice-door" onclick={block.action.run}>{block.action.label}</button></p>{/if}
 	{:else if block.kind === 'conclusion'}
 		{@render heading(block.heading)}
 		{#if block.offer}
@@ -596,6 +600,47 @@
 		font: inherit;
 		cursor: pointer;
 	}
+	/* Lane 151: "bar 11", the pointer's link. No padding or border, so the measured lines and the pages are the same. */
+	.jump-link {
+		color: var(--rose-ink);
+		text-decoration: underline;
+		cursor: pointer;
+	}
+	.jump-link:focus-visible {
+		outline: 2px solid var(--rose-ink);
+		outline-offset: 2px;
+		border-radius: 3px;
+	}
+	/* The entry it lands on: lit once it arrives, then gone (`FLASH_MS`); a static tint under reduced motion. Layout-neutral: a
+	   background only, no spread, which a cut entry's part would clip. Set from script, so the selector is global. */
+	:global(.insights-container .comment[data-jump-flash]) {
+		background: color-mix(in srgb, var(--rose) 24%, transparent);
+		border-radius: 4px;
+		animation: jump-fade 1.6s ease-in forwards;
+	}
+	:global(.insights-container .comment:focus) {
+		outline: none;
+	}
+	:global(.insights-container .comment:focus-visible) {
+		outline: 2px solid var(--rose-ink);
+		outline-offset: 3px;
+		border-radius: 4px;
+	}
+	@keyframes jump-fade {
+		0%,
+		55% {
+			background-color: color-mix(in srgb, var(--rose) 24%, transparent);
+		}
+		100% {
+			background-color: transparent;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		:global(.insights-container .comment[data-jump-flash]) {
+			animation: none;
+		}
+	}
+
 	.offer-link {
 		border: none;
 		padding: 0;
@@ -604,6 +649,27 @@
 		text-decoration: underline;
 	}
 
+	/* Lane 148 fix 4: the empty page's way to VOICE. It opens the VOICE band (`links.voice`), never the takeover, and does not print. */
+	.voice-door {
+		font: 600 0.85rem var(--font-sans);
+		color: var(--ink-primary);
+		background: var(--rose);
+		border: none;
+		border-radius: 999px;
+		padding: 0.45rem 1.1rem;
+		cursor: pointer;
+		position: relative;
+	}
+	/* A 44 px hit area on screen, whatever the page's fit scale (`PageFit` sets `--fit-scale` on a phone). */
+	.voice-door::after {
+		content: '';
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		width: max(100%, calc(44px / var(--fit-scale, 1)));
+		height: max(100%, calc(44px / var(--fit-scale, 1)));
+		transform: translate(-50%, -50%);
+	}
 	.offer-decline {
 		border: none;
 		padding: 0;
@@ -628,6 +694,7 @@
 
 	@media print {
 		.try-key,
+		.voice-door,
 		.notes-links,
 		.offer-decline,
 		.tempo-link,
@@ -636,9 +703,17 @@
 			display: none;
 		}
 
-		.offer-link {
+		.offer-link,
+		.jump-link {
 			text-decoration: none;
 			color: inherit;
+		}
+
+		:global(.insights-container .comment[data-jump-flash]),
+		:global(.insights-container .comment:focus-visible) {
+			background: none;
+			animation: none;
+			outline: none;
 		}
 	}
 </style>

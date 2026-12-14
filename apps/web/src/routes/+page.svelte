@@ -97,6 +97,7 @@
 	import Paper from '$lib/components/Paper/Paper.svelte';
 	import ReadingAid from '$lib/components/ReadingAid.svelte';
 import InstallPrompt from '$lib/components/InstallPrompt.svelte';
+	import { firstLanguage } from '$lib/first-language'; import { FIRST_SUCCESS_KEY, pastFirstSuccess, recordFirstSuccess } from '$lib/first-success'; import { arrivals, closesDrawer } from '$lib/arrival-close.svelte'; import { attachAppHistory, writeTab, writeHeading, pushDrawerEntry, consumeDrawerEntry } from '$lib/reading-screens.svelte'; import { readingViewDefault } from '$lib/reading-aid';
 import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import ReadingPaper from '$lib/components/Paper/ReadingPaper.svelte';
 	import DeskHead from '$lib/components/DeskHead.svelte';
@@ -229,7 +230,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		error: null,
 		entryCount: 0,
 		durationMs: 0,
-		progress: 0,
+		progress: 0, receivedBytes: 0, totalBytes: null, // lane 146b: the core's compressed bytes, for the progress line
 		homographsReady: false
 	});
 	// Language
@@ -1521,10 +1522,22 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	/* Leaving portrait, or leaving Transcription, returns to the page. The aid
 	   is a portrait reading of the transcription and has no meaning anywhere
 	   else, and a singer who rotates back should meet the artefact. */
+	/* Lane 148 fix 2: on a phone held upright TEXT opens in the reading view once there is text (`readingViewDefault`); the singer's own
+	   choice of view holds until they leave TEXT. */
+	let viewChosen = false;
 	$effect(() => {
-		if (!isMobile || destination !== 'studio' || studioDocument !== 'text')
-			portraitView = 'page';
+		if (!isMobile || destination !== 'studio' || studioDocument !== 'text') { portraitView = 'page'; viewChosen = false; }
+		else if (effectiveLines.length === 0 || !viewChosen) portraitView = readingViewDefault(isPhone && phonePortrait, effectiveLines.length > 0);
 	});
+	/* Lane 148 fixes 1 and 3: a real paste closes CONTROLS (`arrival-close.svelte.ts`); the first success lets the install banner rise. */
+	let firstSuccess = $state(false), seenPastes = 0;
+	function stepAside() { if (closesDrawer(isMobile, drawerRaised)) { drawerRaised = false; void tick().then(() => mainContentEl?.focus({ preventScroll: true })); } }
+	function succeeded() { if (!firstSuccess) { recordFirstSuccess(localStorage, new Date()); firstSuccess = true; } }
+	$effect(() => { if (arrivals.pastes !== seenPastes) { seenPastes = arrivals.pastes; untrack(stepAside); } });
+	$effect(() => { if (effectiveLines.length > 0) untrack(succeeded); });
+	/* Lane 148 fix 5: the raised drawer is one history entry, so Back lowers it; every other close consumes it (`reading-screens.svelte.ts`). */
+	let drawerEntry = false;
+	$effect(() => { const up = drawerRaised && isMobile; if (up !== drawerEntry) { drawerEntry = up; untrack(up ? pushDrawerEntry : consumeDrawerEntry); } });
 	// Song metadata: `doc.metadata`, N.67 step 0.
 	// Notation preferences -- persisted to localStorage
 	let notationPrefs = $state<NotationPreferences>({
@@ -3496,7 +3509,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	function handlePullToggle() {
 		drawerRaised = !drawerRaised;
 	}
-	function handleTabChange(tab: TabId) {
+	function handleTabChange(tab: TabId, fromHistory = false) {
+		if (!fromHistory) writeTab({ destination, tab: activeTab }, surfaceFor(tab).destination);
 		const oldIndex = TAB_ORDER.indexOf(activeTab);
 		const newIndex = TAB_ORDER.indexOf(tab);
 		// Compute direction: moving right in tab order → content enters from right
@@ -3522,7 +3536,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 
 	function handleHeadingNavigate(id: string) {
 		activeHeadingId = id;
-		history.pushState(null, '', `#${id}`);
+		writeHeading(destination, id);
 		scrollToAnchor(id);
 	}
 
@@ -3643,17 +3657,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		}
 		checkMobile();
 		try {
-			const savedLang = localStorage.getItem('ilya:language');
-			if (savedLang === 'en' || savedLang === 'fr') {
-				language = savedLang;
-			}
+			language = firstLanguage(localStorage.getItem('ilya:language'), navigator.languages); // lane 148 fix 7: a French browser opens in French; never saved
+			firstSuccess = pastFirstSuccess(localStorage.getItem(FIRST_SUCCESS_KEY), opened?.pointer.songCount ?? 0);
 			restoreIpaPrefs();
-			/* `ilya:drawerCollapsed` IS NOT READ ANY MORE, N.108 increment 1a,
-			   and it is not cleared either. Dann retired the collapsed state,
-			   so the key has nothing left to say; deleting a singer's stored
-			   value would be a write on their device to remove a preference
-			   they can no longer express, which is worth less than the byte it
-			   frees. It is left where it is, unread. */
+			/* `ilya:drawerCollapsed` is retired (N.108 increment 1a): not read, and not cleared from the singer's device. */
 			/* N.73 S3 ship two, THE STORED-TAB MIGRATION. Every stored value is
 			   named in `restoreSurface`, including the two that mean Studio and
 			   the ones that mean nothing, so a value this build does not know
@@ -3691,23 +3698,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		} catch {
 			// localStorage unavailable
 		}
-		/* N.57's note, SUPERSEDED BY N.108-5. It said `keepSurvivingGlosses()`
-		   is never called at boot, because the pipeline has not run, `lines` is
-		   empty, and the guard would drop every gloss. IT IS CALLED AT BOOT NOW,
-		   and the reason the guard is safe is the order: `transcribeText()`
-		   runs `runPipeline()` FIRST, so the guard sees the same words that
-		   made the glosses rather than an empty list. */
-		/* N.108-5, RULED BY DANN 2026-09-07: "at boot, if the field holds text,
-		   transcribe once the dictionary is ready, score or no score."
-
-		   THE DICTIONARY IS NOT LOADED ON THIS LINE, and it is not awaited
-		   either: `loadDictionary` below is asynchronous and a boot that waited
-		   on it would hold the whole mount. So this almost always returns
-		   `wait`, and the effect on `loaderState` spends it a second or two
-		   later. Calling it here rather than only in the effect is deliberate:
-		   a browser that has the dictionary in IndexedDB can be ready inside
-		   this tick, and the boot should not then wait for a state change that
-		   has already happened. */
+		/* N.108-5 (Dann 2026-09-07): at boot, text in the field is transcribed once the dictionary is ready. `loadDictionary` is not awaited, so this
+		   usually returns `wait` and the effect on `loaderState` spends it; a dictionary already in IndexedDB can be ready inside this tick. */
 		joinText('boot');
 		loadDictionary({
 			onStateChange(state) {
@@ -3715,12 +3707,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			}
 		});
 		window.addEventListener('resize', checkMobile);
-		/* THE PHONE'S DEFAULT IS DECLARED, NOT RESTORED. `drawerRaised` is
-		   `false` where it is declared, which is the paper, and there is no
-		   stored preference to consult. N.108 increment 1a. */
+		const detachHistory = attachAppHistory({ destination: () => destination, drawerRaised: () => drawerRaised, lowerDrawer: () => { drawerEntry = false; drawerRaised = false; }, showTab: (tab) => handleTabChange(tab, true) });
+		// The phone's drawer default is declared (`drawerRaised = false`), not restored. N.108 increment 1a.
 		handleHashNavigation();
 		return () => {
 			window.removeEventListener('resize', checkMobile);
+			detachHistory();
 			/* N.108-5. A pending quiet pause does not outlive the page. */
 			cancelQuietTimer();
 		};
@@ -3849,7 +3841,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	{/if}
 </dialog>
 
-<InstallPrompt {language} />
+<InstallPrompt {language} ready={firstSuccess} phone={isPhone && phonePortrait} />
 </div>
 <!-- ONE PAINTED DESK, UNDER THE DRAWER AND THE PAPER BOTH (N.108 increment
      1a). It carries the tab class now, which `.main-content` below used to
@@ -4034,8 +4026,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 									bind:this={uploaderEl}
 									{language}
 									restore={restoreSource}
-									oningested={(ingested, file, origin, page, scan) =>
-										void handleArrival(ingested, file, origin, page, scan)}
+									oningested={(ingested, file, origin, page, scan) => {
+										void handleArrival(ingested, file, origin, page, scan);
+										if (origin === 'upload') { succeeded(); stepAside(); } // lane 148 fixes 1 and 3: a read that succeeded
+									}}
 									onreading={(reading) => restoreSource && doc.keepReading(storedWithReading(doc.id, restoreSource, doc.source, reading), reading)}
 									onpoem={handlePoemPage}
 									{loaderState}
@@ -4306,7 +4300,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				     and a display:none element measures 0, which would
 				     re-paginate the document on every tap. -->
 				<div class="portrait-stage">
-					<div class="stage-page" class:offstage={portraitView === 'aid'}>
+					<div class="stage-page" class:offstage={portraitView === 'aid'} inert={portraitView === 'aid'}>
 						{@render transcriptionPaper()}
 						{#if effectiveLines.length > 0}
 							<!-- ONE labelled action, UNDER the page and never on it.
@@ -4317,7 +4311,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 							<button
 								class="portrait-action"
 								type="button"
-								onclick={() => void showPortraitView('aid')}
+								onclick={() => { viewChosen = true; void showPortraitView('aid'); }}
 							>
 								{t('portrait.read', language)}
 								<span class="portrait-action-chevron" aria-hidden="true">&rsaquo;</span>
@@ -4325,7 +4319,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 						{/if}
 					</div>
 					{#if effectiveLines.length > 0}
-						<div class="stage-aid" class:offstage={portraitView === 'page'}>
+						<div class="stage-aid" class:offstage={portraitView === 'page'} inert={portraitView === 'page'}>
 							<ReadingAid
 								lines={effectiveLines}
 								{notationPrefs}
@@ -4333,7 +4327,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 								{showStressDiacritics}
 								spotReconstitution={spotInverts}
 								glossOverrides={shownGlosses}
-								onreturn={() => void showPortraitView('page')}
+								onreturn={() => { viewChosen = true; void showPortraitView('page'); }}
+								phone={isPhone && phonePortrait}
 							/>
 						</div>
 					{/if}

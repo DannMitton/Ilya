@@ -61,7 +61,9 @@
 	 * release letter as a capital, so the footer printed the release letter as a capital (QUEUE row 209). A
 	 * lower-case letter's x-height matches the small capitals around it.
 	 */
-	const versionLabel = `<span class="version-label">${ILYA_VERSION}</span>`;
+	const [, figures, letter] = /^(\d*)(.*)$/.exec(ILYA_VERSION)!;
+	/* Lane 148 fix 11 (Dann 2026-12-14): the figures printed at full size, larger than the small capitals around them; they take the credit's small-cap figures, and the release letter stays lower case, scaled to their height. */
+	const versionLabel = `<span class="version-label"><span class="version-figures">${figures}</span><span class="version-letter">${letter}</span></span>`;
 	const attribution = $derived(tv('footer.attribution', language, { version: versionLabel }));
 	const richterLine = $derived(richterCredit ? t('footer.richter', language) : '');
 
@@ -188,6 +190,14 @@
 	.attribution-text :global(.version-label) {
 		font-variant-caps: normal;
 		letter-spacing: 0.5px;
+	}
+	.attribution-text :global(.version-figures) {
+		font-variant-caps: all-small-caps;
+		letter-spacing: 1px;
+	}
+	/* The letter's ascender rises to the small capitals' height, measured on screen and in print (0.78 em of Source Sans 3). */
+	.attribution-text :global(.version-letter) {
+		font-size: 0.78em;
 	}
 
 	/* Italic styling for book title */

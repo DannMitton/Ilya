@@ -6,7 +6,7 @@
 	import { SectionSet, BAND_IDS } from './sections.svelte';
 	import { revealScrollTop, revealYieldsRestore } from './reveal-scroll';
 	import { readSwipe } from './gesture';
-	import type { Destination, TabId } from '$lib/destinations';
+	import { TAB_NAME_KEY, type Destination, type TabId } from '$lib/destinations';
 
 	interface Props {
 		width: number;
@@ -841,7 +841,7 @@
 		<svg class="pull-chevron" class:up={!raised} aria-hidden="true" width="14" height="9" viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
 			<polyline points="2,2 7,7 12,2" />
 		</svg>
-		<span class="pull-label">{raised ? t('drawer.paper', language) : t('drawer.pull', language)}</span>
+		<span class="pull-label">{raised ? t(TAB_NAME_KEY[activeTab] ?? 'drawer.paper', language) : t('drawer.pull', language)}</span>
 	</button>
 {/if}
 

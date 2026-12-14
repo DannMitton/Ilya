@@ -342,7 +342,8 @@ test.describe('INSIGHTS "Add your range" and the seam', () => {
 	test('with no voice saved INSIGHTS offers no range link, and the takeover never opens onto an empty wizard (the no-voice branch of openVoice is not reachable from this link)', async ({ page }) => {
 		await open(page, null);
 		await loadScoreAndInsights(page);
-		await expect(page.locator('.insights-container')).toContainText('Nothing is claimed about your voice', { timeout: 20_000 });
+		// Lane 148 (brief r2 §4, ruled 2026-12-14): the no-voice page now opens with "INSIGHTS begins with your voice" in place of the withheld heading.
+		await expect(page.locator('.insights-container')).toContainText('INSIGHTS begins with your voice', { timeout: 20_000 });
 		await expect(offer(page)).toHaveCount(0);
 		await expect(page.locator('.takeover-back')).toBeHidden(); // the takeover stays stowed
 	});

@@ -33,6 +33,16 @@ export {
   lookupOnlyTwin,
 } from './pre-reform-normalizer';
 
+// Compact dictionary reader (lane 146a). The compiler, compileCompactDictionary,
+// is for scripts/build-compact-dictionary.mjs and tests: import it from
+// '@ilya/dictionary/src/compact' there, not from here.
+export {
+  CompactDictionary,
+  isCompactDictionary,
+  compactDictionaryRecord,
+  COMPACT_FORMAT_VERSION,
+} from './compact';
+
 // Curated glosses
 export { CURATED_GLOSSES } from './curated-glosses';
 

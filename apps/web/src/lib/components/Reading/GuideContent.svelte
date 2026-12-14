@@ -324,7 +324,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-print" class="run-in">Imprimer.</h4>
-							<p>Choisissez Imprimer sous la page, et la fenêtre d’impression de votre appareil s’ouvre, pour que vous puissiez imprimer sur papier ou enregistrer un PDF. Imprimer figure sous la page de TEXTE, de CHANT et d’APERÇUS.</p>
+							<p>Choisissez Imprimer sous la page, et la fenêtre d’impression de votre appareil s’ouvre, pour que vous puissiez imprimer sur papier ou enregistrer un PDF. Imprimer figure sous la page de TEXTE, de CHANT et d’APERÇUS. Pour garder un PDF sur votre téléphone, touchez IMPRIMER. Sur iPhone, touchez le bouton de partage dans les options d’impression, puis Enregistrer dans Fichiers. Sur Android, choisissez Enregistrer au format PDF comme imprimante.</p>
 						</div>
 
 						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
@@ -461,7 +461,7 @@
 						</div>
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE: after lane 120] -->
-							<h4 id="guide-do-try-another-key" class="run-in">Essayer une autre tonalité.</h4>
+							<h4 id="guide-do-try-another-key" class="run-in">Transposer un chant dans une autre tonalité.</h4>
 							<p>Dans PIÈCE, dans LES COMMANDES, choisissez Essayer une autre tonalité : la règle des tonalités s’ouvre par-dessus CHANT, ou au bas de l’écran sur un téléphone. Touchez un repère de la règle : les portées se redessinent aussitôt, et l’affichage indique l’intervalle et la tonalité. Pour revenir à la tonalité imprimée, touchez ORIG., choisissez Annuler, ou choisissez Tonalité imprimée dans PIÈCE. Lorsque certaines notes sortent de l’ambitus que vous avez indiqué dans VOIX, un trait plein souligne la tonalité qui ramène le plus de notes dans cet ambitus et qui, en cas d’égalité, compte le moins d’endroits où le timbre d’une voyelle change; un trait en pointillé souligne la tonalité qui arrive au deuxième rang.</p>
 						</div>
 						<div class="guide-entry">
@@ -1091,7 +1091,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-print" class="run-in">Print.</h4>
-							<p>Choose Print under the page, and your device’s print dialogue opens, so that you can print on paper or save a PDF. Print appears under the page on TEXT, MELODY, and INSIGHTS.</p>
+							<p>Choose Print under the page, and your device’s print dialogue opens, so that you can print on paper or save a PDF. Print appears under the page on TEXT, MELODY, and INSIGHTS. To keep a PDF on your phone, tap PRINT. On iPhone, tap the share button in the print options, then Save to Files. On Android, choose Save as PDF as the printer.</p>
 						</div>
 
 						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
@@ -1228,7 +1228,7 @@
 						</div>
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE: after lane 120] -->
-							<h4 id="guide-do-try-another-key" class="run-in">Try another key.</h4>
+							<h4 id="guide-do-try-another-key" class="run-in">Transpose a song into another key.</h4>
 							<p>In PIECE, in CONTROLS, choose Try another key, and the key ruler opens over MELODY, or at the foot of the screen on a phone. Tap a stop on the ruler: the staves redraw at once, and the readout names the interval and the key. To return to the printed key, tap ORIG., choose Undo, or choose As printed in PIECE. When some notes lie outside the range you entered in VOICE, a solid underline marks the key that brings the most notes within that range and, among equals, has the fewest places where a vowel’s timbre turns, and a dotted underline marks the key that ranks second.</p>
 						</div>
 						<div class="guide-entry">
