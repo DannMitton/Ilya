@@ -28,6 +28,7 @@
 	import { t, type Language } from '$lib/i18n';
 	import { CLEF_CHOICE_KEY, clefUi } from './clef-ui.svelte';
 	import type { ClefChoice } from './clef-choice';
+	import { watchLayout } from './layout-watch';
 
 	let { language, pages }: { language: Language; pages: readonly string[] | null } = $props();
 
@@ -90,12 +91,10 @@
 		};
 		sync();
 		query.addEventListener('change', sync);
-		window.addEventListener('resize', schedule);
-		document.addEventListener('scroll', schedule, true);
+		const unwatch = watchLayout(schedule); // a scroll, a resize, or the end of a slide or a fade (lane 154)
 		return () => {
 			query.removeEventListener('change', sync);
-			window.removeEventListener('resize', schedule);
-			document.removeEventListener('scroll', schedule, true);
+			unwatch();
 			if (frame) cancelAnimationFrame(frame);
 		};
 	});

@@ -17,6 +17,7 @@
 	import { t, type Language } from '$lib/i18n';
 	import { tsUi } from './time-signature-ui.svelte';
 	import { COMMON_SIGNATURES } from './time-signature';
+	import { watchLayout } from './layout-watch';
 
 	let { language, pages }: { language: Language; pages: readonly string[] | null } = $props();
 
@@ -65,11 +66,9 @@
 	}
 
 	$effect(() => {
-		window.addEventListener('resize', schedule);
-		document.addEventListener('scroll', schedule, true);
+		const unwatch = watchLayout(schedule); // a scroll, a resize, or the end of a slide or a fade (lane 154)
 		return () => {
-			window.removeEventListener('resize', schedule);
-			document.removeEventListener('scroll', schedule, true);
+			unwatch();
 			if (frame) cancelAnimationFrame(frame);
 		};
 	});

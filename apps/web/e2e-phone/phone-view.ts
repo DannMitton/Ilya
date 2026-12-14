@@ -21,3 +21,16 @@ export async function choosePage(page: Page): Promise<void> {
 	await back.tap();
 	if (raised) await pull.tap();
 }
+
+/**
+ * Lane 154: a drop of a score whose poem is in Ilya's poem library fills POEM and lays LYRICS out in the poem's lines (poem library build 1,
+ * `text/poem-offer.svelte.ts`). A spec written before the library, that starts from the drop's one line of LYRICS and an empty POEM, taps
+ * « Not this poem », which empties POEM and puts LYRICS back exactly as the drop left it. CONTROLS is raised to reach the card.
+ */
+export async function declineLibraryPoem(page: Page): Promise<void> {
+	await raiseControls(page);
+	const notThis = page.getByTestId('poem-library-card').getByRole('button', { name: /^(Not this poem|Pas ce poème)$/ });
+	await notThis.waitFor({ timeout: 30_000 });
+	await notThis.tap();
+	await expect(page.getByTestId('poem-library-removed')).toBeVisible();
+}
