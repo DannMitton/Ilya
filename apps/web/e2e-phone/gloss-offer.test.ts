@@ -21,7 +21,9 @@ async function ready(page: Page) {
 test('the field and the offer stay in view with the keyboard up', async ({ page }) => {
 	await ready(page);
 	await page.getByRole('button', { name: /^(controls|les commandes)$/i }).first().tap();
-	await page.locator('textarea.text-input').fill('мрежа');
+	// Lane 150: мрежа now has French (« filet », machine-translated), so typing it
+	// offers nothing. катерка still has none, as in e2e/gloss-reuse.test.ts.
+	await page.locator('textarea.text-input').fill('катерка');
 	await page.waitForSelector('[data-word-index="0-0"]', { timeout: 15_000 });
 	await page.locator('.drawer-pull').tap(); // lower the drawer; a word tap raises it again
 	await choosePage(page);
@@ -32,7 +34,7 @@ test('the field and the offer stay in view with the keyboard up', async ({ page 
 	const field = page.locator('.dict-gloss-input');
 	await field.tap();
 	await page.setViewportSize({ width: 390, height: 420 }); // the keyboard takes the rest
-	await field.fill('filet');
+	await field.fill('vedette');
 	const offer = page.getByRole('button', { name: 'Utiliser pour ce mot dans vos autres chants' });
 	await expect(offer).toBeVisible();
 	await offer.scrollIntoViewIfNeeded();
