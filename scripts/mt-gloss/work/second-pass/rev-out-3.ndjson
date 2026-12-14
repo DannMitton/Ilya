@@ -1,0 +1,125 @@
+{"id":376,"own":"souligner","verdict":"ok"}
+{"id":377,"own":"de carnaval","verdict":"ok"}
+{"id":378,"own":"distribuer, livrer","verdict":"ok"}
+{"id":379,"own":"déchargement","verdict":"minor","why":"relief here is load reduction: 'allègement' fits better than 'soulagement'"}
+{"id":380,"own":"sismique","verdict":"ok"}
+{"id":381,"own":"dérouler","verdict":"ok"}
+{"id":382,"own":"absorbeur","verdict":"ok"}
+{"id":383,"own":"de Krasnoïarsk","verdict":"ok"}
+{"id":384,"own":"acheter","verdict":"ok"}
+{"id":385,"own":"orchis tacheté","verdict":"ok"}
+{"id":386,"own":"plaque de couche","verdict":"ok"}
+{"id":387,"own":"détente, relâchement","verdict":"ok"}
+{"id":388,"own":"-eur","verdict":"ok"}
+{"id":389,"own":"se calmer","verdict":"ok"}
+{"id":390,"own":"sortir, retirer","verdict":"ok"}
+{"id":391,"own":"de dix-neuf ans","verdict":"ok"}
+{"id":392,"own":"remuer le couteau dans la plaie","verdict":"ok"}
+{"id":393,"own":"alinéa","verdict":"ok"}
+{"id":394,"own":"agent du KGB/FSB","verdict":"ok"}
+{"id":395,"own":"à boutons, à touches","verdict":"ok"}
+{"id":396,"own":"œuf au plat","verdict":"ok"}
+{"id":397,"own":"titanesque; de titane","verdict":"ok"}
+{"id":398,"own":"généalogique","verdict":"ok"}
+{"id":399,"own":"lojban","verdict":"ok"}
+{"id":400,"own":"renuméroter","verdict":"ok"}
+{"id":401,"own":"plantations forestières","verdict":"ok"}
+{"id":402,"own":"buccal","verdict":"ok"}
+{"id":403,"own":"terminal","verdict":"ok"}
+{"id":404,"own":"lance-flammes","verdict":"ok"}
+{"id":405,"own":"jeter; abandonner","verdict":"ok"}
+{"id":406,"own":"évitement","verdict":"ok"}
+{"id":407,"own":"apocope","verdict":"ok"}
+{"id":408,"own":"jeunesse (vulgaire)","verdict":"minor","why":"neutral French loses the strongly vulgar register of the Russian"}
+{"id":409,"own":"capacité de combat","verdict":"ok"}
+{"id":410,"own":"calculable; dénombrable","verdict":"ok"}
+{"id":411,"own":"lettre par pigeon voyageur","verdict":"ok"}
+{"id":412,"own":"parce que","verdict":"ok"}
+{"id":413,"own":"pour l'instant","verdict":"ok"}
+{"id":414,"own":"sac de paquetage","verdict":"ok"}
+{"id":415,"own":"défaillir, se figer","verdict":"minor","why":"'manquer un battement' is a calque; say 'le cœur cesse de battre'"}
+{"id":416,"own":"génial, super","verdict":"ok"}
+{"id":417,"own":"crémation","verdict":"ok"}
+{"id":418,"own":"érudit","verdict":"ok"}
+{"id":419,"own":"biomarqueur","verdict":"ok"}
+{"id":420,"own":"pépéromia","verdict":"ok"}
+{"id":421,"own":"faiblesse, maladie","verdict":"ok"}
+{"id":422,"own":"nazi","verdict":"ok"}
+{"id":423,"own":"cotylédon","verdict":"minor","why":"'lobe séminal' is a calque, not a French botanical term"}
+{"id":424,"own":"chambreur","verdict":"minor","why":"'blagueur' loses the vulgar, mocking sense; 'chambreur' or 'charrieur' closer"}
+{"id":425,"own":"en sueur","verdict":"ok"}
+{"id":426,"own":"manger un morceau","verdict":"minor","why":"'prendre en accompagnement' awkward for eating something after a drink"}
+{"id":427,"own":"twerk","verdict":"ok"}
+{"id":428,"own":"herpès","verdict":"ok"}
+{"id":429,"own":"conjoncture","verdict":"ok"}
+{"id":430,"own":"questionneur","verdict":"ok"}
+{"id":431,"own":"d'outre-mer","verdict":"ok"}
+{"id":432,"own":"laisser tranquille","verdict":"minor","why":"'laisser faire' means let things happen, not leave someone be"}
+{"id":433,"own":"très courageux","verdict":"ok"}
+{"id":434,"own":"en aérosol","verdict":"ok"}
+{"id":435,"own":"initiative","verdict":"ok"}
+{"id":436,"own":"correction","verdict":"ok"}
+{"id":437,"own":"valeur absolue","verdict":"ok"}
+{"id":438,"own":"étranger","verdict":"ok"}
+{"id":439,"own":"irrécupérable, définitif","verdict":"minor","why":"'irrémédiable' means irreparable, slightly off from irretrievable"}
+{"id":440,"own":"parole d'honneur","verdict":"ok"}
+{"id":441,"own":"tabasser, trancher (vulg.)","verdict":"wrong","why":"'baiser' is sexual; word means beat up or chop off (vulgar)"}
+{"id":442,"own":"esquisser, décrire","verdict":"ok"}
+{"id":443,"own":"la carotte et le bâton","verdict":"ok"}
+{"id":444,"own":"prononcer","verdict":"ok"}
+{"id":445,"own":"zugzwang","verdict":"ok"}
+{"id":446,"own":"de Tokyo","verdict":"ok"}
+{"id":447,"own":"pratiquer; effectuer","verdict":"ok"}
+{"id":448,"own":"bouillon; e-liquide","verdict":"ok"}
+{"id":449,"own":"de palladium","verdict":"ok"}
+{"id":450,"own":"fourrer son nez dans","verdict":"minor","why":"'partout' adds a generality; 'fourrer son nez dans' is the match"}
+{"id":451,"own":"l'emporter sur","verdict":"ok"}
+{"id":452,"own":"de ligne; minuscule","verdict":"ok"}
+{"id":453,"own":"agité; vain","verdict":"ok"}
+{"id":454,"own":"coliving","verdict":"ok"}
+{"id":455,"own":"de jambon","verdict":"ok"}
+{"id":456,"own":"ptoléméen","verdict":"ok"}
+{"id":457,"own":"se répandre","verdict":"ok"}
+{"id":458,"own":"interpartis","verdict":"ok"}
+{"id":459,"own":"autosatisfaction","verdict":"ok"}
+{"id":460,"own":"se surmener","verdict":"ok"}
+{"id":461,"own":"télémètre radar","verdict":"ok"}
+{"id":462,"own":"appli","verdict":"ok"}
+{"id":463,"own":"demi-plan","verdict":"ok"}
+{"id":464,"own":"nahuatl","verdict":"ok"}
+{"id":465,"own":"réfléchir, méditer","verdict":"ok"}
+{"id":466,"own":"rompre","verdict":"ok"}
+{"id":467,"own":"habitant d'Olonets","verdict":"ok"}
+{"id":468,"own":"à plusieurs reprises","verdict":"ok"}
+{"id":469,"own":"entretenir (flamme, espoir)","verdict":"wrong","why":"теплить means keep alight (lamp, hope), not 'attendrir'"}
+{"id":470,"own":"faire ressort","verdict":"ok"}
+{"id":471,"own":"réduire un peu","verdict":"ok"}
+{"id":472,"own":"rajouter, remplir","verdict":"ok"}
+{"id":473,"own":"tacot, épave","verdict":"ok"}
+{"id":474,"own":"à bientôt","verdict":"ok"}
+{"id":475,"own":"en tsigane","verdict":"ok"}
+{"id":476,"own":"prouver","verdict":"ok"}
+{"id":477,"own":"accusateur; procureur","verdict":"ok"}
+{"id":478,"own":"égarer","verdict":"ok"}
+{"id":479,"own":"suffixe patronymique féminin","verdict":"ok"}
+{"id":480,"own":"chanter faux","verdict":"ok"}
+{"id":481,"own":"camion-citerne","verdict":"ok"}
+{"id":482,"own":"faux, bidon","verdict":"ok"}
+{"id":483,"own":"disposer, étaler","verdict":"ok"}
+{"id":484,"own":"se soûler","verdict":"ok"}
+{"id":485,"own":"la moitié de la ville","verdict":"ok"}
+{"id":486,"own":"de chanvre mâle","verdict":"ok"}
+{"id":487,"own":"rétro-","verdict":"ok"}
+{"id":488,"own":"en caoutchouc","verdict":"ok"}
+{"id":489,"own":"donner, conférer","verdict":"ok"}
+{"id":490,"own":"traction; resserrement","verdict":"ok"}
+{"id":491,"own":"susdit","verdict":"ok"}
+{"id":492,"own":"G","verdict":"ok"}
+{"id":493,"own":"exaspérer; se mettre à balancer","verdict":"minor","why":"misses main colloquial sense 'exaspérer, saouler'; 'secouer' a bit off"}
+{"id":494,"own":"non linéaire","verdict":"ok"}
+{"id":495,"own":"billet de cent roubles","verdict":"ok"}
+{"id":496,"own":"pornographe","verdict":"ok"}
+{"id":497,"own":"très tranquillement","verdict":"ok"}
+{"id":498,"own":"utopiste","verdict":"ok"}
+{"id":499,"own":"saupoudrer","verdict":"ok"}
+{"id":500,"own":"multi-","verdict":"ok"}

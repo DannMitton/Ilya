@@ -284,7 +284,7 @@ export function resolvePointer(word, core, gloss, lookup) {
         machine = false;
         if (to) rule = 'own-french';
       }
-      if (to !== (short ?? '') || machine !== !!core.t) changes.push({ lang, from: short ?? '', to, rule, target: target.word, machine });
+      if (to !== (short ?? '') || (lang === 'fr' && machine !== !!core.t)) changes.push({ lang, from: short ?? '', to, rule, target: target.word, machine });
       continue;
     }
     if (short) listed.push({ lang, reason: targets.length ? 'no target of the same part of speech that prints a meaning' : 'no target', target: targets.join(',') });
@@ -297,20 +297,23 @@ export function resolvePointer(word, core, gloss, lookup) {
  * Returns { core, gloss, wroteShort, wroteFull }.
  */
 export function mergeMachine(core, gloss, cand) {
+  // Lane 150: WikDict rows (src "wikdict") are human-sourced Wiktionary text,
+  // merged by the same gap-fill rule but never flagged.
+  const machine = cand.src !== 'wikdict';
   let wroteShort = false;
   let wroteFull = false;
   const nextCore = { ...core };
   let nextGloss = gloss ? { ...gloss } : null;
   if (!core.f && cand.f) {
     nextCore.f = cand.f;
-    nextCore.t = 1;
+    if (machine) nextCore.t = 1;
     wroteShort = true;
   }
   if (!(gloss && gloss.F) && cand.F) {
     const g = {};
     if (gloss?.E !== undefined) g.E = gloss.E;
     g.F = cand.F;
-    g.T = 1;
+    if (machine) g.T = 1;
     nextGloss = g;
     wroteFull = true;
   }
@@ -404,7 +407,8 @@ function main() {
     const r = mergeMachine(c, g, cand);
     if (!r.wroteShort && !r.wroteFull) {
       // A run after the first finds its own earlier output: that is not staleness.
-      const applied = (c.t && c.f === cand.f) || (g?.T && g.F === cand.F);
+      const human = cand.src === 'wikdict';
+      const applied = ((c.t || human) && c.f === cand.f) || ((g?.T || human) && g?.F === cand.F);
       if (!applied) fail(`Candidate ${w} has nothing to fill (stale candidates).`);
       count.machineAlreadyApplied++;
       continue;
@@ -416,7 +420,7 @@ function main() {
       count.machineFull++;
       if (!g) count.machineFullCreated++;
     }
-    report.machine.push({ word: w, f: r.wroteShort ? r.core.f : null, F: r.wroteFull ? r.gloss.F : null, model: cand.model, prompt: cand.prompt, batch: cand.batch, date: cand.date });
+    report.machine.push({ word: w, src: cand.src ?? 'mt', f: r.wroteShort ? r.core.f : null, F: r.wroteFull ? r.gloss.F : null, model: cand.model, prompt: cand.prompt, batch: cand.batch, date: cand.date });
   }
 
   // 4. A1: broken pointers, last.
