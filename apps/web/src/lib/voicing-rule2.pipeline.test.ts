@@ -225,11 +225,11 @@ describe('row 157: the Inspector blurb for a kept voicing, through the pipeline 
 	const en = (b: { blurb: string | { en?: string } } | null) => (b && typeof b.blurb !== 'string' ? (b.blurb.en ?? '') : '');
 
 	it.each([
-		['меж нас', 0, 'ж', 'ʒ', '(Grayson, pp. 165, 174, 251–252)'],
-		['без Анны', 0, 'з', 'z', '(Grayson, pp. 143, 251–252)'],
-		['если б мог', 1, 'б', 'b', '(Grayson, pp. 144, 251–252)'],
-		['сквозь нас', 0, 'з', 'zʲ', '(Grayson, pp. 143, 251–252)'],
-		['вокруг нас', 0, 'г', 'ɡ', '(Grayson, pp. 145, 251–252)'],
+		['меж нас', 0, 'ж', 'ʒ', '(Grayson 2012, pp. 165, 174, 251–252)'],
+		['без Анны', 0, 'з', 'z', '(Grayson 2012, pp. 143, 251–252)'],
+		['если б мог', 1, 'б', 'b', '(Grayson 2012, pp. 144, 251–252)'],
+		['сквозь нас', 0, 'з', 'zʲ', '(Grayson 2012, pp. 143, 251–252)'],
+		['вокруг нас', 0, 'г', 'ɡ', '(Grayson 2012, pp. 145, 251–252)'],
 	])('%s (word %i): the ⟨%s⟩ entry is marked, and the blurb says it keeps its voicing as [%s], citing %s', (text, idx, char, ipa, citation) => {
 		const { entry, blurb } = ribbon(text, idx);
 		expect(entry.char).toBe(char);
