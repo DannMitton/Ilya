@@ -222,6 +222,8 @@ test('no label of the pitch chart touches another label, a bar, or a line, in ei
 });
 
 test('the passaggio names clear the bracket whatever the secondo is, and the bracket lies inside the rows, in both languages', async ({ browser }) => {
+	// Eleven page loads (a probe, then five voices in each language), each about 6 s here and slower on CI: the default minute ran out on the fifth.
+	test.setTimeout(5 * 60_000);
 	// The widest name is found on the page itself, then seeded as the voice's secondo (at an octave a voice can have, the digits being as wide as one another).
 	const probeCtx = await browser.newContext({ viewport: { width: 1440, height: 1300 } });
 	const probePage = await probeCtx.newPage();

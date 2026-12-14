@@ -986,7 +986,7 @@ export const LINE_END_HYPHEN_OFFSET_PX = HYPHEN_PAD + HYPHEN_HALF;
 
 /** The IPA row's size, in page units, and its face. */
 export const IPA_FONT_SIZE = 12;
-export const IPA_FONT_FAMILY = "'Lato IPA', sans-serif";
+export const IPA_FONT_FAMILY = "'IPA Vowel Sans', sans-serif";
 /**
  * The Cyrillic row's size, in page units. It is the size the row is drawn at
  * AND the size `underlay-widths.ts` measured its table at, so it is one number.
@@ -1014,7 +1014,7 @@ export const CYR_FONT_FAMILY = "'Source Serif 4', Georgia, 'Times New Roman', se
  * taken from the FACE's metrics (`docs/memory/OPEN.md` §N.141).
  *
  * MEASURED 2026-09-15 in Chrome, as `fontBoundingBox` on the page's own faces:
- * Lato IPA at 12 descends 3 below its baseline, Source Sans 3 at 12.5 rises 13
+ * IPA Vowel Sans at 12 descends 3 below its baseline, Source Sans 3 at 12.5 rises 13
  * above its own. The browser returns both as whole numbers, so each carries
  * about half a unit of rounding and the sum about one. At 16 the IPA row's
  * descent and the Cyrillic row's ascent met exactly: no room for the box's
@@ -3161,7 +3161,7 @@ export function renderAnalyzedStaff(
   const cyrY = ipaY + IPA_TO_CYR_BASELINE;
   for (const u of underlay) {
     if (u.cyr) parts.push(`<text x="${u.x}" y="${cyrY}" text-anchor="${u.align}" font-size="${CYR_FONT_SIZE}" font-family="${CYR_FONT_FAMILY}" fill="#1a1612">${escText(u.cyr)}</text>`);
-    // IPA is ALWAYS upright, in the app's 'Lato IPA' subset (Mitton 2020
+    // IPA is ALWAYS upright, in the app's 'IPA Vowel Sans' subset (Mitton 2020
     // §§4.6.6–4.6.7 via Grayson): italics flatten double-storey [a] toward
     // single-storey, destroying the bright-a / dark-a contrast that sung
     // Russian depends on (dark [ɑ] default, bright [a] interpalatal only).
@@ -3202,7 +3202,7 @@ export function renderAnalyzedStaff(
   }
   // Phonation breaks: [#] on the IPA line, in full ink for attention.
   for (const bx of breaks) {
-    parts.push(`<text data-analysis="phonation-break" x="${bx}" y="${ipaY}" text-anchor="middle" font-size="12" fill="#1a1612" font-family="'Lato IPA', sans-serif">[#]</text>`);
+    parts.push(`<text data-analysis="phonation-break" x="${bx}" y="${ipaY}" text-anchor="middle" font-size="12" fill="#1a1612" font-family="'IPA Vowel Sans', sans-serif">[#]</text>`);
   }
 
   // ── Hyphens and extenders (melisma build 2; Dann's Gould extraction,

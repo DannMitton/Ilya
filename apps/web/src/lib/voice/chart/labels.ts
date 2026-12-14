@@ -4,7 +4,7 @@
  * its dot, upper right (the old one), lower right, upper left, lower left, and takes the first that is clear of every dot, every label already placed, and
  * the frame. If none is clear it takes the one that hides least and says so (`clear: false`), so a test, or a later fix, can see it.
  *
- * Pure: pixels in, pixels out. The box of a symbol is a rectangle of `0.7 * size` by `size`, a little more than a Lato IPA vowel needs.
+ * Pure: pixels in, pixels out. The box of a symbol is a rectangle of `0.7 * size` by `size`, a little more than a IPA Vowel Sans vowel needs.
  */
 export interface LabelAnchor {
 	id: string;

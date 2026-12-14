@@ -783,8 +783,16 @@ test.describe('the Transposition ruler, docked (390 px, touch)', () => {
 		await page.waitForTimeout(800);
 		const scrolled = () => page.evaluate(() => [...document.querySelectorAll('*')].reduce((sum, e) => sum + e.scrollTop, 0));
 		const was = await scrolled();
+		// A finger's swipe up the page, above the dock, as raw touch events. Chromium 145 headless no longer scrolls for
+		// `Input.synthesizeScrollGesture` with a touch source (a bare scrolling div does not move either), so the swipe is
+		// spelled out: down at y 420, ten moves to y 160, up.
 		const cdp = await page.context().newCDPSession(page);
-		await cdp.send('Input.synthesizeScrollGesture', { x: 195, y: 420, yDistance: -260, gestureSourceType: 'touch', speed: 800 });
+		await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 195, y: 420 }] });
+		for (let i = 1; i <= 10; i++) {
+			await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 195, y: 420 - 26 * i }] });
+			await page.waitForTimeout(16);
+		}
+		await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
 		await page.waitForTimeout(600);
 		expect(await scrolled()).toBeGreaterThan(was);
 		await expect(ruler(page)).toBeVisible();

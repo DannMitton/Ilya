@@ -41,7 +41,7 @@ export function printVowelSheet(input: PrintSheetInput): void {
 		releaseStaticTitle();
 	};
 	window.addEventListener('afterprint', cleanUp);
-	// Two frames, so the sheet and the Lato IPA subset have laid out before the dialogue takes its picture.
+	// Two frames, so the sheet and the IPA Vowel Sans subset have laid out before the dialogue takes its picture.
 	const fontsReady = document.fonts?.ready ?? Promise.resolve();
 	void fontsReady.then(() =>
 		requestAnimationFrame(() =>

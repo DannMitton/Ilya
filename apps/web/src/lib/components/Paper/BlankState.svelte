@@ -129,7 +129,7 @@
 
 	/* The IPA glyphs keep the calibration surfaces' IPA face, with the wizard's 0.3em breath between glyph and informal name. */
 	.ipa {
-		font-family: 'Lato IPA', sans-serif;
+		font-family: 'IPA Vowel Sans', sans-serif;
 		margin-right: 0.3em;
 	}
 

@@ -1,0 +1,38 @@
+FONTLOG for IPA Vowel Sans
+==========================
+
+What this is
+------------
+IPA Vowel Sans is a subset of Lato Regular, version 2.015 (2015-08-06), by
+tyPoland Lukasz Dziedzic. Ilya uses it to set the IPA symbols in its vowel
+chart, its voice recording screens, and the IPA line under the notes. Lato's
+Regular face as Google Fonts serves it lacks five of the IPA Extensions
+vowels that Ilya needs; Lato 2.015 has them.
+
+Why it has its own name
+-----------------------
+A subset is a Modified Version under the SIL Open Font License, Version 1.1,
+and "Lato" is a Reserved Font Name. A Modified Version may not use a Reserved
+Font Name without the Copyright Holder's written permission, so the subset
+carries a name of its own. SIL's own guidance treats a pre-made subset for a
+website this way (openfontlicense.org, "Webfonts and Reserved Font Names").
+
+Changes from Lato 2.015 Regular
+-------------------------------
+- It keeps Lato's Latin and IPA characters (608 characters, 926 glyphs);
+  Lato 2.015's Cyrillic and Greek are not in it. The outlines, metrics, and
+  character map of what remains are Lato's, unchanged.
+- The name table was changed: family "IPA Vowel Sans", full name
+  "IPA Vowel Sans Regular", PostScript name "IPAVowelSans-Regular", version
+  1.000, and the licence description and URL (name IDs 13 and 14) added.
+  Lato's copyright string (name ID 0) is kept as it was.
+- Packaged as WOFF2.
+
+Change log
+----------
+2026-12-14  Renamed from the subset Ilya had served as "Lato" (C6, the
+            release licence sweep). Glyphs, outlines, and metrics unchanged.
+
+Licence
+-------
+SIL Open Font License, Version 1.1: OFL.txt, beside this file.

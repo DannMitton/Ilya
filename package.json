@@ -13,10 +13,10 @@
     "test:e2e": "pnpm --filter @ilya/web exec playwright test --project=chromium"
   },
   "devDependencies": {
-    "@ilya/phonology": "workspace:*",
-    "@ilya/dictionary": "workspace:*",
     "@ilya/blurb": "workspace:*",
-    "vitest": "^3.2.4"
+    "@ilya/dictionary": "workspace:*",
+    "@ilya/phonology": "workspace:*",
+    "vitest": "^4.1.12"
   },
   "engines": {
     "node": "24.x"
