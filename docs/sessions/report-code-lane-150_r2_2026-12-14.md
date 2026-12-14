@@ -87,3 +87,14 @@ Lane A's 4d53d14b adds step A0n: French Wiktionnaire rows keyed by spelling had 
 - **Export fix:** an inherited copy no longer duplicates a word that has its own candidate (пекущийся), and copies use the cleaned WikDict rows.
 - **What still prints blank:** 4,052 forms. Among them, 44 headwords (345 forms) whose French is only a grammatical pointer (козлы « nominatif pluriel de козёл ») that the page cannot follow. Not a name-strip effect; left as r1 left them.
 - Calibration (95.6%) and the second pass were not rerun: the prompt, model, and pass mark are unchanged, and run4 is 2% of the run.
+
+## 12. Merged with Shane N.310 to N.312 (compact dictionary, phone fixes, INSIGHTS jumps)
+
+This branch carries lane A, so it ships alone. Shane was merged in three times (N.310 74e1d92d, N.311 3349006c, N.312 452f92d9); no history rewritten.
+
+- **loader.ts / loader.test.ts:** 146b removed the JSON gloss merge that lane A had taught to carry `T`. The conflict takes 146b's version. `mapSingleEntry` keeps lane A's `t` on `g`, for tools that still build a plain dictionary.
+- **A dropped flag, found and fixed.** The compact reader built `g` as `{ en, fr }` without `t`, while the page's circled T reads `g.t` (`gloss.ts`, `isMachine`). With N.310's reader the sigil spec failed (no T under the word); with the fix it passes. `compact.ts` now puts `t: 1` on `g` exactly as `mapSingleEntry` does, in both the plain and the homograph path. The two compact oracles (`compact-dictionary.test.ts`, `compact-dictionary-parity.test.ts`) carry the same rule, so parity still proves the reader key for key. Full-gloss `T` (word card) was already carried.
+- **Type:** lane A types `t` and `T` as `1`; the compact reader stores a u8. Its `Entry` type now omits them from `DictionaryEntry` (svelte-check had 2 errors).
+- **i18n header:** counted, 1,469 keys.
+- **`pnpm dict:compact`:** core `dictionary.core.40c99248.bin` (gzip 3.32 MB), gloss `dictionary.gloss.bfd1a4c6.bin` (gzip 2.57 MB); dictionary hash 5fce3b9e unchanged; `dict:compact:check` current.
+- **Gates at the merge of N.312:** web 7,638 passed, 5 skipped; dictionary 269; phonology 471; blurb 180; score-parser 1,004 + 5 skipped; integration 182; 943k parity 4 passed; ratchets OK; check 0 errors, 3 warnings. Playwright: see the thread reply.
