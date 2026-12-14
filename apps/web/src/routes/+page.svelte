@@ -229,9 +229,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		error: null,
 		entryCount: 0,
 		durationMs: 0,
-		progress: 0,
-		receivedBytes: 0,
-		totalBytes: null,
+		progress: 0, receivedBytes: 0, totalBytes: null, // lane 146b: the core's compressed bytes, for the progress line
 		homographsReady: false
 	});
 	// Language

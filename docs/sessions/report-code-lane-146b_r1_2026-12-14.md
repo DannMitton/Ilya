@@ -128,7 +128,7 @@ Integration note: the first run had one failure. `tests/build-poem-library.test.
 ### 4.2 Other gates
 
 - `svelte-check`: 0 errors, 3 warnings (base: 0 and 3). The only new type need was the two fields in `+page.svelte`'s initial state.
-- `pnpm ratchets`: OK (`engine.ts` 2041, `pipeline.ts` 890, both unchanged).
+- `pnpm ratchets`: OK (`engine.ts` 2041, `pipeline.ts` 890, `+page.svelte` 5524, all unchanged). r1 claimed OK from a run taken before the `+page.svelte` edit, which had pushed that file to 5526; the desk caught it. The two new fields now share the `progress` line.
 - `pnpm dict:compact:check`: current.
 - **Byte baselines:** IPA corpus approval unchanged (plain and reader). The INSIGHTS blocks baseline, the strophic MELODY hashes, and `strophic-byte-baseline` are all in the apps/web run above, green.
 - **Playwright chromium:** see section 5.
@@ -148,6 +148,6 @@ Net: the base failure set, plus one spec repaired.
 ## 6. For the desk
 
 - Merge `cloud-lane-146a` and then `cloud-lane-146b` in one ship. 146b is a fast-forward of 146a.
-- **Lane 147 meets 146b in `+page.svelte`.** 147 rewrites the progress block. 146b adds two lines to the initial `loaderState` object (around line 227). If git flags a conflict there, keep both sides. 147's `sizes` type check then sees real numbers.
+- **Lane 147 meets 146b in `+page.svelte`.** 147 rewrites the progress block. 146b adds two fields to the `progress` line of the initial `loaderState` object (around line 232), adding no line. If git flags a conflict there, keep both sides. 147's `sizes` type check then sees real numbers.
 - After the ship, run `curl -I https://<deploy>/data/dictionary.core.81acd100.bin.gz` and the same for `.bin`. Expect `application/gzip`, about 3.1 MB, and no `Content-Encoding` on the `.gz`.
 - The French gloss fill lanes, after this ship, run `pnpm dict:compact` and commit the regenerated binaries and manifest. `dict:compact:check` and the parity test both fail on a stale binary.
