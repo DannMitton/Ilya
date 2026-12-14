@@ -1,0 +1,250 @@
+{"id":11001,"w":"всесторонний","f":"exhaustif","F":"exhaustif, approfondi, global, détaillé, complet, holistique"}
+{"id":11002,"w":"десятилетний","f":"de dix ans","F":"de dix ans; décennal; âgé de dix ans"}
+{"id":11003,"w":"малолетний","f":"mineur","F":"juvénile, mineur"}
+{"id":11004,"w":"строевой","f":"d’exercice","F":"d’exercice, d’ordre serré; de première ligne; de construction"}
+{"id":11005,"w":"полковой","f":"de régiment","F":"de régiment; régimentaire"}
+{"id":11006,"w":"паровой","f":"à vapeur","F":"à vapeur; en jachère"}
+{"id":11007,"w":"воровской","f":"de voleurs","F":"de voleurs; chapardeur"}
+{"id":11008,"w":"штабной","f":"d’état-major","F":"d’état-major"}
+{"id":11009,"w":"заказной","f":"sur commande","F":"fait sur commande; fait sur mesure; recommandé; protégé, réservé"}
+{"id":11010,"w":"выпускной","f":"d’échappement","F":"d’échappement; de fin d’études"}
+{"id":11011,"w":"договорной","f":"contractuel","F":"de traité, de contrat; contractuel"}
+{"id":11012,"w":"навязчивый","f":"importun","F":"importun, agaçant; obsessionnel; obsédant"}
+{"id":11013,"w":"фазовый","f":"de phase","F":"de phase, phasique"}
+{"id":11014,"w":"полиэтиленовый","f":"en polyéthylène","F":"en polyéthylène, de polyéthylène"}
+{"id":11015,"w":"матовый","f":"mat","F":"mat, terne, sans éclat; opaque, dépoli"}
+{"id":11016,"w":"непримиримый","f":"irréconciliable","F":"irréconciliable, implacable; incompatible, inconciliable"}
+{"id":11017,"w":"инициативный","f":"entreprenant","F":"d’initiative, qui prend l’initiative, plein d’initiative"}
+{"id":11018,"w":"неэффективный","f":"inefficace","F":"peu performant; inefficace"}
+{"id":11019,"w":"архивный","f":"d’archives","F":"d’archives, archivistique"}
+{"id":11020,"w":"нуклеотидный","f":"nucléotidique","F":"nucléotidique"}
+{"id":11021,"w":"арендный","f":"locatif","F":"de location, de bail; locatif"}
+{"id":11022,"w":"рекордный","f":"record","F":"record, sans précédent"}
+{"id":11023,"w":"изрядный","f":"considérable","F":"considérable, appréciable, joli; bon"}
+{"id":11024,"w":"оружейный","f":"d’armes","F":"d’armes; d’armes à feu"}
+{"id":11025,"w":"привилегированный","f":"privilégié","F":"privilégié"}
+{"id":11026,"w":"взаимосвязанный","f":"interdépendant","F":"interconnecté, interdépendant, relatif"}
+{"id":11027,"w":"техногенный","f":"technogène","F":"technogène; d’origine humaine, anthropique"}
+{"id":11028,"w":"немногочисленный","f":"peu nombreux","F":"peu nombreux, rare"}
+{"id":11029,"w":"пожизненный","f":"à vie","F":"à vie, viager, de toute une vie"}
+{"id":11030,"w":"незамеченный","f":"inaperçu","F":"inaperçu, invisible"}
+{"id":11031,"w":"диковинный","f":"étrange","F":"bizarre, étrange, singulier, insolite, peu commun"}
+{"id":11032,"w":"квалификационный","f":"de qualification","F":"de qualification, qualificatif"}
+{"id":11033,"w":"координационный","f":"de coordination","F":"de coordination, coordinateur"}
+{"id":11034,"w":"сенсационный","f":"sensationnel","F":"sensationnel"}
+{"id":11035,"w":"реакционный","f":"réactionnaire","F":"réactionnaire"}
+{"id":11036,"w":"дистанционный","f":"télécommandé","F":"télécommandé; à distance"}
+{"id":11037,"w":"трёхмерный","f":"tridimensionnel","F":"tridimensionnel, en trois dimensions"}
+{"id":11038,"w":"квартирный","f":"d’appartement","F":"d’appartement, de logement; de cantonnement"}
+{"id":11039,"w":"офисный","f":"de bureau","F":"de bureau"}
+{"id":11040,"w":"двухкомнатный","f":"de deux pièces","F":"de deux pièces, deux-pièces"}
+{"id":11041,"w":"сюжетный","f":"narratif","F":"narratif; de scène; d’intrigue; à intrigue forte"}
+{"id":11042,"w":"мимолётный","f":"fugace","F":"fugace, passager, éphémère"}
+{"id":11043,"w":"курортный","f":"de villégiature","F":"de station balnéaire, de villégiature"}
+{"id":11044,"w":"тарифный","f":"tarifaire","F":"tarifaire"}
+{"id":11045,"w":"тренировочный","f":"d’entraînement","F":"d’entraînement, d’exercice"}
+{"id":11046,"w":"полномочный","f":"plénipotentiaire","F":"plénipotentiaire"}
+{"id":11047,"w":"номинальный","f":"nominal","F":"nominal; nominal, titulaire, de pure forme; assigné"}
+{"id":11048,"w":"общенациональный","f":"national","F":"national, à l’échelle nationale"}
+{"id":11049,"w":"знаменательный","f":"mémorable","F":"significatif, remarquable, notable, lourd de sens, mémorable; catégorématique, significatif"}
+{"id":11050,"w":"оборонительный","f":"défensif","F":"défensif"}
+{"id":11051,"w":"накопительный","f":"cumulatif","F":"cumulatif, d’accumulation"}
+{"id":11052,"w":"антимонопольный","f":"antitrust","F":"antitrust, antimonopole"}
+{"id":11053,"w":"оренбургский","f":"d’Orenbourg","F":"d’Orenbourg"}
+{"id":11054,"w":"филологический","f":"philologique","F":"philologique"}
+{"id":11055,"w":"геофизический","f":"géophysique","F":"géophysique"}
+{"id":11056,"w":"кратковременный","f":"bref","F":"bref, de courte durée, momentané, transitoire, éphémère"}
+{"id":11057,"w":"излюбленный","f":"favori","F":"favori, préféré"}
+{"id":11058,"w":"трофейный","f":"pris à l’ennemi","F":"de trophée, pris à l’ennemi"}
+{"id":11059,"w":"многоэтажный","f":"à plusieurs étages","F":"à plusieurs étages"}
+{"id":11060,"w":"невыгодный","f":"non rentable","F":"non rentable, peu lucratif, mal rémunéré, qui ne rapporte pas; désavantageux, défavorable; peu attrayant"}
+{"id":11061,"w":"неладный","f":"qui cloche","F":"qui ne va pas, qui cloche, mauvais"}
+{"id":11062,"w":"кооперативный","f":"coopératif","F":"coopératif"}
+{"id":11063,"w":"клубный","f":"de club","F":"de club"}
+{"id":11064,"w":"конкурентоспособный","f":"compétitif","F":"compétitif"}
+{"id":11065,"w":"объяснимый","f":"explicable","F":"explicable"}
+{"id":11066,"w":"поправимый","f":"réparable","F":"réparable, remédiable"}
+{"id":11067,"w":"невесёлый","f":"sans joie","F":"morne, sans joie, sans gaieté"}
+{"id":11068,"w":"корявый","f":"noueux","F":"noueux; maladroit; grêlé; tordu"}
+{"id":11069,"w":"культовый","f":"religieux","F":"religieux, cultuel; culte"}
+{"id":11070,"w":"бензиновый","f":"à essence","F":"à essence, d’essence"}
+{"id":11071,"w":"спутниковый","f":"satellite","F":"satellite, par satellite"}
+{"id":11072,"w":"нефтегазовый","f":"pétrolier et gazier","F":"pétrolier et gazier, des hydrocarbures"}
+{"id":11073,"w":"милостивый","f":"miséricordieux","F":"miséricordieux, clément, bienveillant"}
+{"id":11074,"w":"затяжной","f":"prolongé","F":"prolongé, interminable"}
+{"id":11075,"w":"выездной","f":"de sortie","F":"de sortie; d’équitation; autorisé à voyager à l’étranger; itinérant; à l’extérieur; d’excursion"}
+{"id":11076,"w":"отставной","f":"retraité","F":"retraité, en retraite"}
+{"id":11077,"w":"питьевой","f":"potable","F":"de boisson, à boire; potable"}
+{"id":11078,"w":"бродячий","f":"errant","F":"vagabond, itinérant, nomade; errant"}
+{"id":11079,"w":"тёмно-синий","f":"bleu foncé","F":"bleu foncé, bleu marine"}
+{"id":11080,"w":"ставропольский","f":"de Stavropol","F":"de Stavropol"}
+{"id":11081,"w":"кандидатский","f":"de candidat","F":"de candidat"}
+{"id":11082,"w":"прокурорский","f":"du procureur","F":"du procureur, du ministère public"}
+{"id":11083,"w":"заморский","f":"d’outre-mer","F":"d’outre-mer, étranger"}
+{"id":11084,"w":"рыцарский","f":"chevaleresque","F":"de chevalier, des chevaliers; chevaleresque"}
+{"id":11085,"w":"кубанский","f":"du Kouban","F":"du Kouban"}
+{"id":11086,"w":"западноевропейский","f":"ouest-européen","F":"d’Europe occidentale, ouest-européen"}
+{"id":11087,"w":"судейский","f":"judiciaire","F":"judiciaire; d’arbitre"}
+{"id":11088,"w":"иудейский","f":"juif","F":"juif, judaïque"}
+{"id":11089,"w":"мифический","f":"mythique","F":"mythique"}
+{"id":11090,"w":"реалистический","f":"réaliste","F":"réaliste"}
+{"id":11091,"w":"военно-политический","f":"politico-militaire","F":"politico-militaire, de politique militaire"}
+{"id":11092,"w":"общественно-политический","f":"sociopolitique","F":"sociopolitique, de politique publique"}
+{"id":11093,"w":"канонический","f":"canonique","F":"canonique"}
+{"id":11094,"w":"воздушно-космический","f":"aérospatial","F":"aérospatial"}
+{"id":11095,"w":"керамический","f":"en céramique","F":"céramique, en céramique"}
+{"id":11096,"w":"омский","f":"d’Omsk","F":"d’Omsk"}
+{"id":11097,"w":"кошмарный","f":"cauchemardesque","F":"cauchemardesque; épouvantable"}
+{"id":11098,"w":"стихотворный","f":"en vers","F":"en vers; écrit en vers; poétique"}
+{"id":11099,"w":"аппаратный","f":"matériel","F":"d’appareil, matériel; de l’appareil administratif, du personnel; à commande matérielle"}
+{"id":11100,"w":"пулемётный","f":"de mitrailleuse","F":"de mitrailleuse"}
+{"id":11101,"w":"визитный","f":"de visite","F":"de visite"}
+{"id":11102,"w":"предсмертный","f":"d’avant la mort","F":"d’avant la mort; d’agonisant"}
+{"id":11103,"w":"паспортный","f":"de passeport","F":"de passeport"}
+{"id":11104,"w":"общеизвестный","f":"notoire","F":"connu de tous, notoire"}
+{"id":11105,"w":"извечный","f":"éternel","F":"éternel, perpétuel"}
+{"id":11106,"w":"справочный","f":"de renseignements","F":"de renseignements; de référence; étalon"}
+{"id":11107,"w":"посадочный","f":"de plantation","F":"de plantation; d’embarquement; d’atterrissage, de débarquement"}
+{"id":11108,"w":"выборочный","f":"sélectif","F":"sélectif, par sondage"}
+{"id":11109,"w":"карточный","f":"de cartes","F":"de cartes"}
+{"id":11110,"w":"простодушный","f":"candide","F":"ingénu, candide, naïf, sans artifice, simple"}
+{"id":11111,"w":"мемориальный","f":"commémoratif","F":"commémoratif"}
+{"id":11112,"w":"институциональный","f":"institutionnel","F":"institutionnel"}
+{"id":11113,"w":"неподдельный","f":"authentique","F":"véritable, réel, authentique; sincère, non feint"}
+{"id":11114,"w":"общеобразовательный","f":"général","F":"d’enseignement général, non spécialisé"}
+{"id":11115,"w":"мыслительный","f":"de la pensée","F":"de la pensée, intellectuel"}
+{"id":11116,"w":"постельный","f":"de lit","F":"de lit; de chambre à coucher"}
+{"id":11117,"w":"извилистый","f":"sinueux","F":"sinueux, tortueux, en lacets; complexe, alambiqué"}
+{"id":11118,"w":"нетронутый","f":"intact","F":"intact; frais, immaculé, virginal"}
+{"id":11119,"w":"несостоявшийся","f":"annulé","F":"abandonné, annulé; avorté, raté; inaccompli"}
+{"id":11120,"w":"умолить","f":"fléchir","F":"fléchir, fléchir par des prières"}
+{"id":11121,"w":"подделать","f":"contrefaire","F":"contrefaire, falsifier, truquer, forger, fabriquer"}
+{"id":11122,"w":"подделывать","f":"contrefaire","F":"contrefaire, falsifier, truquer, forger, fabriquer"}
+{"id":11123,"w":"неглубокий","f":"peu profond","F":"peu profond, pas très profond; superficiel, léger"}
+{"id":11124,"w":"хрущёвский","f":"de Khrouchtchev","F":"de Khrouchtchev"}
+{"id":11125,"w":"тамбовский","f":"de Tambov","F":"de Tambov"}
+{"id":11126,"w":"петроградский","f":"de Pétrograd","F":"de Pétrograd"}
+{"id":11127,"w":"веский","f":"de poids","F":"pesant, lourd; substantiel, important, sérieux; convaincant, persuasif"}
+{"id":11128,"w":"прозаический","f":"en prose","F":"en prose; prosaïque, terre à terre"}
+{"id":11129,"w":"военно-технический","f":"militaro-technique","F":"de technologie militaire, militaro-technique"}
+{"id":11130,"w":"кинематографический","f":"cinématographique","F":"de cinéma, de film; cinématographique"}
+{"id":11131,"w":"сурожский","f":"de Souroge","F":"de Souroge"}
+{"id":11132,"w":"томский","f":"de Tomsk","F":"de Tomsk; de la Tom"}
+{"id":11133,"w":"брянский","f":"de Briansk","F":"de Briansk"}
+{"id":11134,"w":"министерский","f":"ministériel","F":"ministériel"}
+{"id":11135,"w":"двадцатилетний","f":"de vingt ans","F":"de vingt ans; âgé de vingt ans"}
+{"id":11136,"w":"патриарший","f":"du patriarche","F":"du patriarche"}
+{"id":11137,"w":"болевой","f":"de douleur","F":"de douleur; douloureux"}
+{"id":11138,"w":"рулевой","f":"de direction","F":"de direction, de gouvernail"}
+{"id":11139,"w":"ходовой","f":"de marche","F":"de marche, de roulement; vendable, demandé, qui se vend bien, très recherché; courant, d’usage courant"}
+{"id":11140,"w":"зерновой","f":"céréalier","F":"de grain, céréalier"}
+{"id":11141,"w":"кормовой","f":"de poupe","F":"de poupe, arrière"}
+{"id":11142,"w":"буровой","f":"de forage","F":"de sondage, de forage"}
+{"id":11143,"w":"призывной","f":"de conscription","F":"de recrutement, de conscription"}
+{"id":11144,"w":"тормозной","f":"de freinage","F":"de frein, de freinage"}
+{"id":11145,"w":"рублёвый","f":"en roubles","F":"en roubles; d’un rouble"}
+{"id":11146,"w":"белковый","f":"protéique","F":"de blanc d’œuf, d’albumen; albumineux; protéique"}
+{"id":11147,"w":"махровый","f":"en tissu éponge","F":"en tissu éponge; double; invétéré, fieffé"}
+{"id":11148,"w":"гипсовый","f":"en plâtre","F":"de gypse; gypseux; en plâtre"}
+{"id":11149,"w":"продуктовый","f":"alimentaire","F":"alimentaire"}
+{"id":11150,"w":"костлявый","f":"osseux","F":"osseux, décharné; plein d’arêtes"}
+{"id":11151,"w":"позапрошлый","f":"avant-dernier","F":"avant-dernier"}
+{"id":11152,"w":"недосягаемый","f":"inaccessible","F":"inaccessible, inatteignable"}
+{"id":11153,"w":"вообразимый","f":"imaginable","F":"imaginable"}
+{"id":11154,"w":"невообразимый","f":"inimaginable","F":"inimaginable, inconcevable"}
+{"id":11155,"w":"различимый","f":"perceptible","F":"perceptible, discernable, distinguable"}
+{"id":11156,"w":"разрешимый","f":"soluble","F":"soluble, résoluble"}
+{"id":11157,"w":"неразрешимый","f":"insoluble","F":"insoluble, insolvable"}
+{"id":11158,"w":"вязаный","f":"tricoté","F":"tricoté, au crochet"}
+{"id":11159,"w":"детективный","f":"policier","F":"policier, de détective"}
+{"id":11160,"w":"расходный","f":"de dépenses","F":"de dépenses; consommable"}
+{"id":11161,"w":"нагрудный","f":"de poitrine","F":"de poitrine; pectoral"}
+{"id":11162,"w":"тёмно-зелёный","f":"vert foncé","F":"vert foncé"}
+{"id":11163,"w":"плетёный","f":"en osier","F":"en osier; clayonné"}
+{"id":11164,"w":"ненадёжный","f":"peu fiable","F":"peu fiable, précaire; peu sûr, indigne de confiance"}
+{"id":11165,"w":"многообразный","f":"varié","F":"divers, varié, multiforme"}
+{"id":11166,"w":"несерьёзный","f":"pas sérieux","F":"peu sérieux, pas sérieux, écervelé, frivole; sans fondement; sans importance, insignifiant"}
+{"id":11167,"w":"нелинейный","f":"non linéaire","F":"non linéaire"}
+{"id":11168,"w":"полутёмный","f":"à demi obscur","F":"à demi obscur, sombre, mal éclairé"}
+{"id":11169,"w":"ресторанный","f":"de restaurant","F":"de restaurant"}
+{"id":11170,"w":"долговременный","f":"durable","F":"à long terme, de longue durée, durable; permanent"}
+{"id":11171,"w":"нетрадиционный","f":"non conventionnel","F":"non traditionnel, non conventionnel"}
+{"id":11172,"w":"неблагодарный","f":"ingrat","F":"ingrat, peu reconnaissant; ingrat, sans gloire"}
+{"id":11173,"w":"неимоверный","f":"incroyable","F":"incroyable; énorme"}
+{"id":11174,"w":"внебюджетный","f":"extrabudgétaire","F":"hors budget, extrabudgétaire"}
+{"id":11175,"w":"учётный","f":"d’enregistrement","F":"d’enregistrement, de comptabilisation; d’escompte"}
+{"id":11176,"w":"конфликтный","f":"conflictuel","F":"de conflit; conflictuel, querelleur, chicaneur"}
+{"id":11177,"w":"горестный","f":"affligé","F":"affligé, triste, éploré; pitoyable"}
+{"id":11178,"w":"редкостный","f":"rare","F":"rare, unique, peu commun"}
+{"id":11179,"w":"маловероятный","f":"improbable","F":"peu probable, improbable"}
+{"id":11180,"w":"неоднозначный","f":"ambigu","F":"ambigu, multivoque; ambigu; varié, divers, contrasté"}
+{"id":11181,"w":"взрачный","f":"beau","F":"beau"}
+{"id":11182,"w":"невзрачный","f":"quelconque","F":"simple, ordinaire, quelconque, sans prétention, modeste, banal, moyen"}
+{"id":11183,"w":"трагичный","f":"tragique","F":"tragique"}
+{"id":11184,"w":"высокотехнологичный","f":"de haute technologie","F":"de haute technologie"}
+{"id":11185,"w":"очный","f":"en présentiel","F":"en face à face, en personne; en présentiel"}
+{"id":11186,"w":"вокзальный","f":"de gare","F":"de gare"}
+{"id":11187,"w":"пропорциональный","f":"proportionnel","F":"proportionnel, proportionné; bien proportionné"}
+{"id":11188,"w":"монументальный","f":"monumental","F":"monumental"}
+{"id":11189,"w":"необязательный","f":"facultatif","F":"non obligatoire, facultatif; peu serviable, peu fiable"}
+{"id":11190,"w":"карательный","f":"punitif","F":"punitif, répressif"}
+{"id":11191,"w":"проницательный","f":"perspicace","F":"perspicace, pénétrant, fin, sagace"}
+{"id":11192,"w":"самодеятельный","f":"amateur","F":"amateur; actif"}
+{"id":11193,"w":"текстильный","f":"textile","F":"textile"}
+{"id":11194,"w":"голубоватый","f":"bleuâtre","F":"bleuâtre"}
+{"id":11195,"w":"бревенчатый","f":"en rondins","F":"en rondins, en bois"}
+{"id":11196,"w":"морщинистый","f":"ridé","F":"ridé, plissé"}
+{"id":11197,"w":"отрисовка","f":"rendu","F":"rendu, enveloppement"}
+{"id":11198,"w":"радиотехнический","f":"radiotechnique","F":"radiotechnique, de radioélectricité"}
+{"id":11199,"w":"лимфатический","f":"lymphatique","F":"lymphatique"}
+{"id":11200,"w":"социально-политический","f":"sociopolitique","F":"sociopolitique"}
+{"id":11201,"w":"стилистический","f":"stylistique","F":"stylistique"}
+{"id":11202,"w":"дубненский","f":"de Doubna","F":"de Doubna"}
+{"id":11203,"w":"мариинский","f":"de Marie","F":"de Marie; Mariinski"}
+{"id":11204,"w":"фермерский","f":"de fermier","F":"de fermier, de fermiers"}
+{"id":11205,"w":"партнёрский","f":"de partenaire","F":"de partenaire, affilié, de partenariat"}
+{"id":11206,"w":"интеллигентский","f":"d’intellectuel","F":"intellectuel, de l’intelligentsia; intellectualiste"}
+{"id":11207,"w":"туристский","f":"touristique","F":"de touristes, de voyageur; touristique, de voyage"}
+{"id":11208,"w":"зрительский","f":"du public","F":"du public, de spectateur, de spectateurs"}
+{"id":11209,"w":"норильский","f":"de Norilsk","F":"de Norilsk"}
+{"id":11210,"w":"бараний","f":"de mouton","F":"de mouton, de bélier; en peau de mouton; de viande de mouton"}
+{"id":11211,"w":"тридцатилетний","f":"de trente ans","F":"de trente ans; âgé de trente ans"}
+{"id":11212,"w":"плавучий","f":"flottant","F":"flottant; qui flotte, à flot"}
+{"id":11213,"w":"нормативно-правовой","f":"réglementaire","F":"réglementaire"}
+{"id":11214,"w":"долговой","f":"de dette","F":"de dette, d’endettement"}
+{"id":11215,"w":"пусковой","f":"de démarrage","F":"de démarrage, de lancement"}
+{"id":11216,"w":"спусковой","f":"de détente","F":"de détente, de déclenchement"}
+{"id":11217,"w":"оперативно-разыскной","f":"d’enquête","F":"d’enquête opérationnelle"}
+{"id":11218,"w":"сварной","f":"soudé","F":"soudé"}
+{"id":11219,"w":"полупустой","f":"à moitié vide","F":"à moitié vide"}
+{"id":11220,"w":"плюшевый","f":"en peluche","F":"en peluche"}
+{"id":11221,"w":"внешнеторговый","f":"d’import-export","F":"du commerce extérieur"}
+{"id":11222,"w":"грунтовый","f":"de terre","F":"de sol, de terre, du terrain"}
+{"id":11223,"w":"низкорослый","f":"de petite taille","F":"de petite taille, courtaud, nain"}
+{"id":11224,"w":"необитаемый","f":"inhabité","F":"inhabité, désert"}
+{"id":11225,"w":"одержимый","f":"possédé","F":"possédé, obsédé"}
+{"id":11226,"w":"оспоримый","f":"contestable","F":"contestable, réfutable, discutable"}
+{"id":11227,"w":"неоспоримый","f":"indéniable","F":"indéniable, incontestable, indiscutable, irréfutable"}
+{"id":11228,"w":"искомый","f":"recherché","F":"voulu, cherché, recherché"}
+{"id":11229,"w":"невесомый","f":"impondérable","F":"impondérable, sans poids; négligeable"}
+{"id":11230,"w":"ломаный","f":"cassé","F":"cassé, brisé"}
+{"id":11231,"w":"непригодный","f":"inapte","F":"inapte, impropre, inéligible, inutilisable"}
+{"id":11232,"w":"литейный","f":"de fonderie","F":"de fonte, de fonderie"}
+{"id":11233,"w":"дипломный","f":"de diplôme","F":"de diplôme, de fin d’études"}
+{"id":11234,"w":"высококвалифицированный","f":"hautement qualifié","F":"hautement qualifié"}
+{"id":11235,"w":"природоохранный","f":"de conservation","F":"de conservation, de protection de la nature"}
+{"id":11236,"w":"неестественный","f":"contre nature","F":"non naturel, contre nature; affecté; inhabituel, peu commun"}
+{"id":11237,"w":"преимущественный","f":"principal","F":"principal; préférentiel"}
+{"id":11238,"w":"несущественный","f":"non essentiel","F":"non essentiel, accessoire, sans importance"}
+{"id":11239,"w":"подведомственный","f":"subordonné","F":"relevant de, subordonné à, dépendant"}
+{"id":11240,"w":"межведомственный","f":"interministériel","F":"interservices, interministériel"}
+{"id":11241,"w":"обменный","f":"d’échange","F":"d’échange"}
+{"id":11242,"w":"вахтенный","f":"de quart","F":"de quart"}
+{"id":11243,"w":"лицензионный","f":"de licence","F":"de licence; sous licence"}
+{"id":11244,"w":"телекоммуникационный","f":"de télécommunication","F":"de télécommunications"}
+{"id":11245,"w":"неординарный","f":"hors du commun","F":"extraordinaire, insolite, hors du commun"}
+{"id":11246,"w":"мизерный","f":"dérisoire","F":"dérisoire, maigre; misérable, piteux"}
+{"id":11247,"w":"переговорный","f":"de négociation","F":"de négociation, de négociations"}
+{"id":11248,"w":"ажурный","f":"ajouré","F":"ajouré; délicat, finement ouvragé"}
+{"id":11249,"w":"скульптурный","f":"sculptural","F":"sculptural; sculpté; statuesque"}
+{"id":11250,"w":"трёхкомнатный","f":"de trois pièces","F":"de trois pièces, trois-pièces"}
