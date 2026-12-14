@@ -104,6 +104,7 @@ const TEST_BLURB_DATA: BlurbData = {
   },
   processes: {
     'cluster-assimilation:чн': { en: { template: 'Sung ⟨чн⟩ [ʃn].', citation: 'p. 239' }, fr: { template: 'Chanté ⟨чн⟩ [ʃn].', citation: 'p. 239' } },
+    'geminate-single:сс': { en: { template: 'In русский, sing ⟨сс⟩ as one consonant.', citation: 'p. 233' }, fr: { template: 'Dans русский, chantez ⟨сс⟩ comme une seule consonne.', citation: 'p. 233' } },
     'cluster-assimilation:чт': { en: { template: 'Sung ⟨чт⟩ [ʃt].', citation: 'p. 240' }, fr: { template: 'Chanté ⟨чт⟩ [ʃt].', citation: 'p. 240' } },
     // Vowel processes
     'pretonic:о': {
@@ -978,7 +979,8 @@ describe('@ilya/blurb', () => {
       );
       expect(result.notable).toBe(true);
       expect(result.citation).toBe('p. 233');
-      expect(result.blurb as string).toContain('русский');
+      expect((result.blurb as { en: string }).en).toContain('русский');
+      expect((result.blurb as { fr: string }).fr).toContain('русский');
     });
 
     // --- Cluster assimilation: сч ---

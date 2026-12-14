@@ -33,8 +33,9 @@ describe('the word explanations in French', () => {
 		// Step 10 adds 1: lexical-gk:г, a process (the г of мягк-, лёгк-, легк- is [x]).
 		// Rhyme lane 49, step 4 adds 2: velar-adjectival:и and velar-adjectival-rhyme:и, a process each.
 		// Lane 157 adds 8: the notes for Grayson's common exceptions (p. 288: ангел's н, ага's г, сейчас's с, е, and й, танцевать's е)
-		// and the чн and чт notes moved out of composer.ts (pp. 239, 240), a process each.
-		expect(all.length).toBe(205);
+		// and the чн and чт notes moved out of composer.ts (pp. 239, 240), a process each. Lane 157 part 3 adds 9: a doubled letter read as
+		// one consonant (geminate-single: русский's сс moved out of composer.ts, p. 233; рр, вв, бб, кк, лл, мм, пп, фф, pp. 228-231).
+		expect(all.length).toBe(214);
 	});
 
 	it('gives every template a French version', () => {

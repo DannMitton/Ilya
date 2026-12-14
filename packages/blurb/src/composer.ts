@@ -463,13 +463,11 @@ export function lookupClusterCharBlurb(
     return lookupBlurb({ char, ipa, features });
   }
 
-  // Geminate simplified
+  // A doubled letter read as one consonant: русский's ⟨сс⟩ (p. 233) and рр, вв, бб, кк, лл, мм, пп, фф (pp. 228-231): bilingual notes in blurb-composer.json
   if (features.silent && features.geminateSimplified) {
-    return {
-      blurb: `In ⟨русский⟩ and its declensions, the doubled ⟨сс⟩ is pronounced as a single /s/, not as a geminate. This is an exception to the normal geminate rule.`,
-      citation: 'p. 233',
-      notable: true,
-    };
+    const note = _data.processes[`geminate-single:${clusterSource}`];
+    if (note?.en && note.fr) return { blurb: { en: note.en.template, fr: note.fr.template }, citation: note.en.citation ?? null, notable: true };
+    return { blurb: { en: `⟨${clusterSource}⟩`, fr: `⟨${clusterSource}⟩` }, citation: null, notable: false }; // no note loaded: never back to lookupBlurb, which routes here
   }
 
   // Cluster assimilation (сч, зч → щ sound)

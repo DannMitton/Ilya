@@ -1206,6 +1206,105 @@
       },
       "standalone": true
     },
+    "geminate-single:сс": {
+      "en": {
+        "template": "In русский and every form of it, sing ⟨сс⟩ as one consonant.",
+        "citation": "p. 233"
+      },
+      "fr": {
+        "template": "Dans русский et toutes ses formes, chantez ⟨сс⟩ comme une seule consonne.",
+        "citation": "p. 233"
+      },
+      "standalone": true
+    },
+    "geminate-single:рр": {
+      "en": {
+        "template": "Sing ⟨рр⟩ as one [r]: inside a word, this pair is always a single consonant.",
+        "citation": "p. 228"
+      },
+      "fr": {
+        "template": "Chantez ⟨рр⟩ comme un seul [r]\u00a0: à l’intérieur d’un mot, cette paire est toujours une seule consonne.",
+        "citation": "p. 228"
+      },
+      "standalone": true
+    },
+    "geminate-single:вв": {
+      "en": {
+        "template": "Sing ⟨вв⟩ as one consonant here: inside a word, this pair is single. At the start of a word, as in ввоз, it doubles.",
+        "citation": "p. 228"
+      },
+      "fr": {
+        "template": "Chantez ici ⟨вв⟩ comme une seule consonne\u00a0: à l’intérieur d’un mot, cette paire est simple. En début de mot, comme dans ввоз, elle se double.",
+        "citation": "p. 228"
+      },
+      "standalone": true
+    },
+    "geminate-single:бб": {
+      "en": {
+        "template": "Sing ⟨бб⟩ as one soft [bʲ]: before ⟨и⟩ or ⟨е⟩, this pair is a single consonant.",
+        "citation": "p. 228"
+      },
+      "fr": {
+        "template": "Chantez ⟨бб⟩ comme un seul [bʲ] palatalisé\u00a0: devant ⟨и⟩ ou ⟨е⟩, cette paire est une seule consonne.",
+        "citation": "p. 228"
+      },
+      "standalone": true
+    },
+    "geminate-single:кк": {
+      "en": {
+        "template": "Sing ⟨кк⟩ as one consonant: in most words, this pair is single.",
+        "citation": "p. 229"
+      },
+      "fr": {
+        "template": "Chantez ⟨кк⟩ comme une seule consonne\u00a0: dans la plupart des mots, cette paire est simple.",
+        "citation": "p. 229"
+      },
+      "standalone": true
+    },
+    "geminate-single:лл": {
+      "en": {
+        "template": "Sing ⟨лл⟩ as one consonant: in most words, this pair is single.",
+        "citation": "p. 229"
+      },
+      "fr": {
+        "template": "Chantez ⟨лл⟩ comme une seule consonne\u00a0: dans la plupart des mots, cette paire est simple.",
+        "citation": "p. 229"
+      },
+      "standalone": true
+    },
+    "geminate-single:мм": {
+      "en": {
+        "template": "Sing ⟨мм⟩ as one consonant: in most words, this pair is single.",
+        "citation": "p. 230"
+      },
+      "fr": {
+        "template": "Chantez ⟨мм⟩ comme une seule consonne\u00a0: dans la plupart des mots, cette paire est simple.",
+        "citation": "p. 230"
+      },
+      "standalone": true
+    },
+    "geminate-single:пп": {
+      "en": {
+        "template": "Sing ⟨пп⟩ as one consonant. After a stressed vowel, a slightly longer [pː] is a stylistic option.",
+        "citation": "p. 230"
+      },
+      "fr": {
+        "template": "Chantez ⟨пп⟩ comme une seule consonne. Après une voyelle accentuée, un [pː] un peu plus long est une option de style.",
+        "citation": "p. 230"
+      },
+      "standalone": true
+    },
+    "geminate-single:фф": {
+      "en": {
+        "template": "Sing ⟨фф⟩ as one consonant: in most words, this pair is single.",
+        "citation": "p. 231"
+      },
+      "fr": {
+        "template": "Chantez ⟨фф⟩ comme une seule consonne\u00a0: dans la plupart des mots, cette paire est simple.",
+        "citation": "p. 231"
+      },
+      "standalone": true
+    },
     "bog-exception:г": {
       "en": {
         "template": "In the word бог, ⟨{char}⟩ is exceptionally pronounced as [{ipa}].",
