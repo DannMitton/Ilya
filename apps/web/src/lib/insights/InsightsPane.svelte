@@ -52,7 +52,8 @@
 	} from '@ilya/score-parser';
 	import { noteFacts, registerFor } from '$lib/insights/comments';
 	import { commentsWithEvents } from '$lib/insights/acoustic-event-page';
-	import { renderComments, songSeed, speaks, type RenderedComment } from '$lib/insights/comment-text';
+	import { songSeed, speaks, type RenderedComment } from '$lib/insights/comment-text';
+	import { renderExplained, type ExplainedComments } from '$lib/insights/explain-once';
 	import type { PairingMap, DrawnUnderlay } from '$lib/score/pairings';
 	import { resolveAdvice } from '$lib/analysis/advice-resolver';
 	import { buildVoiceProfileSnapshot } from '$lib/analysis/analyze-score-adapter';
@@ -231,19 +232,13 @@
 				.map(([v]) => v),
 		),
 	);
-	const renderedComments = $derived.by((): { shown: RenderedComment[]; more: RenderedComment[] } => {
-		if (!commentSelection || !commentNotes || !analysisScore) return { shown: [], more: [] };
+	// QUEUE row 130: each demand explained once, in full; its later notes point back to it by bar (`explain-once.ts`).
+	const renderedComments = $derived.by((): ExplainedComments => {
+		if (!commentSelection || !commentNotes || !analysisScore) return { shown: [], more: [], folded: [] };
 		const pitchById = new Map(analysisScore.vocalLine.filter((e) => e.pitch).map((e) => [e.id, e.pitch!]));
-		const page = [...commentSelection.shown, ...commentSelection.more];
-		const rendered = renderComments(page, songSeed(commentNotes.map((n) => `${n.eventId}:${n.midi}`)), {
-			language,
-			register: registerFor(intake),
-			measuredVowels,
-			imagery: intake?.imagery !== false,
-			all: intake?.suggestions === 'all',
-			pitchOf: (id) => pitchById.get(id),
-		});
-		return { shown: rendered.slice(0, commentSelection.shown.length), more: rendered.slice(commentSelection.shown.length) };
+		const render = { language, register: registerFor(intake), measuredVowels, imagery: intake?.imagery !== false, all: intake?.suggestions === 'all', pitchOf: (id: string) => pitchById.get(id) };
+		const keep = new Set(commentRun?.events.joins.keys() ?? []);
+		return renderExplained(commentSelection.shown, commentSelection.more, songSeed(commentNotes.map((n) => `${n.eventId}:${n.midi}`)), render, { language, barOf: commentBar, pitchOf: commentPitch, keep });
 	});
 
 	function commentTag(r: RenderedComment): string {
@@ -330,7 +325,7 @@
 				outside: firstOutsideRange(analysisScore, adapted.snapshot, (id) => vowelResolver?.({ id } as never), verses.tag),
 				keys,
 				comments: renderedComments.shown,
-				more: renderedComments.more,
+				more: renderedComments.more, folded: renderedComments.folded,
 				hiddenBySettings: commentSelection?.hiddenBySettings ?? 0,
 				tagOf: commentTag,
 				barOf: commentBar,

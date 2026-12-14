@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,450 keys.
+   This file holds 1,452 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -44,7 +44,7 @@
    group.          3  the drawer's band names: lib/components/Drawer/Drawer.svelte (LEGACY KEY: `group.scoreMarkup`)
    guide.          5  lib/components/Reading/GuideSources.svelte, lib/components/Drawer/Drawer.svelte
    input.          8  lib/components/Drawer/IntakePanel.svelte
-   insights.     227  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
+   insights.     229  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
    inspector.     57  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte
    intake.        54  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           38  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
@@ -1968,8 +1968,6 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.offer.decline':     { en: 'No thanks', fr: 'Non merci' },
 	'insights.findings.heading':   { en: 'What is flagged, by how much time you spend singing it', fr: 'Ce qui est signalé, selon le temps de chant que vous y consacrez' },
 	'insights.findings.none':      { en: 'Nothing in this piece is flagged for your voice.', fr: 'Rien dans cette pièce n\u2019est signalé pour votre voix.' },
-	'insights.findings.furtherOne': { en: 'One further instance, in the score.', fr: 'Une autre occurrence, dans la partition.' },
-	'insights.findings.furtherMany': { en: '{n} further instances, in the score.', fr: '{n} autres occurrences, dans la partition.' },
 	'insights.findings.remainderOne': { en: 'One further finding prints in full on page 2.', fr: 'Une autre observation est imprimée en entier à la page 2.' },
 	'insights.findings.remainderMany': { en: '{n} further findings print in full on page 2.', fr: '{n} autres observations sont imprimées en entier à la page 2.' },
 	'insights.findings.deferredHeading': { en: 'The findings page one deferred', fr: 'Les observations reportées par la page 1' },
@@ -2328,6 +2326,12 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.r2.otherApproaches.one.b': { en: 'You can also come at it differently.', fr: 'On peut aussi s’y prendre autrement.' },
 	'insights.r2.otherApproaches.many.a': { en: 'There are other ways in.', fr: 'Il existe d’autres approches.' },
 	'insights.r2.otherApproaches.many.b': { en: 'You can also come at it differently.', fr: 'On peut aussi s’y prendre autrement.' },
+	// QUEUE row 130 (Dann 2026-10-14, explain once, then point back; built 2026-12-14, lane 142). DRAFT, EN and FR, for Dann's ruling;
+	// wording after Fable's review of the brief. `explain-once.ts`.
+	'insights.r2.alsoAt.one': { en: 'You meet the same demand again in bar {bars}.', fr: 'Vous retrouvez la même exigence à la mesure {bars}.' },
+	'insights.r2.alsoAt.many': { en: 'You meet the same demand again in bars {bars}.', fr: 'Vous retrouvez la même exigence aux mesures {bars}.' },
+	'insights.r2.pointBack': { en: 'The observation at bar {bar} explains what happens here and offers approaches, with their sources.', fr: 'L’observation de la mesure {bar} explique ce qui se passe ici et propose des approches, sources à l’appui.' },
+	'insights.r2.pointBack.pitched': { en: 'The observation at bar {bar}, on {pitch}, explains what happens here and offers approaches, with their sources.', fr: 'L’observation de la mesure {bar}, sur {pitch}, explique ce qui se passe ici et propose des approches, sources à l’appui.' },
 	// DRAFTS, not ratified (desk, 2026-11-03, same brief): the topic a Further reading passage is cited for, in words, where the
 	// tag «m. 6 · A3 · [u]» encoded it. « mesure {bar} » is adopted from `insights.r2.unlikely.range`. The second line stands in
 	// when the sung note has no pitch to name; the brief gave one string, so this one is the build's addition (flagged in the report).

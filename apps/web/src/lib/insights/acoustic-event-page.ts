@@ -14,6 +14,7 @@ import type { Language } from '$lib/i18n';
 import { COMMENT_DEFAULTS, isTreble, noteComments, noteFacts, selectComments, type CommentsSelection, type NoteComment } from './comments';
 import { acousticEvents, withoutReplaced } from './acoustic-events';
 import { eventPage, type EventPage } from './acoustic-event-text';
+import { demandKey } from './explain-once';
 
 export interface CommentsWithEventsInput {
 	notes: readonly NoteCondition[];
@@ -52,7 +53,7 @@ export function commentsWithEvents(o: CommentsWithEventsInput): { selection: Com
 		generic: o.generic,
 	});
 	const budget = Math.max(0, COMMENT_DEFAULTS.budget - events.budgetSlots);
-	const selection = selectComments(pool, { phraseCount: new Set(o.notes.map((n) => n.phrase.index)).size, defaults: { ...COMMENT_DEFAULTS, budget } });
+	const selection = selectComments(pool, { phraseCount: new Set(o.notes.map((n) => n.phrase.index)).size, defaults: { ...COMMENT_DEFAULTS, budget }, groupBy: demandKey });
 	return { selection, events };
 }
 

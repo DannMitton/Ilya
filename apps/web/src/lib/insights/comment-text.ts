@@ -346,6 +346,10 @@ export interface RenderedComment {
 	printedRows: string[];
 	/** Whether the frame printed "(fR1)", so the page prints it once. */
 	namedFR1: boolean;
+	/** QUEUE row 130, on a full entry: the line naming the later bars of the same demand (`explain-once.ts`). */
+	alsoAt?: Run[];
+	/** QUEUE row 130, on a later entry: the sentence pointing back to the full entry by bar, in place of the consequence. */
+	pointBack?: Run[];
 }
 
 /** Where the note sits against the secondo, for the closed [u] (r7: "just above your secondo passaggio"). COMPOSED past "just above". */

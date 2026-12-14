@@ -20,6 +20,12 @@
  * STEP 1 (lane 120, 2026-12-09) retook the file after the build. Every (a) hash held; 24 (b) and 24 (c) hashes
  * moved, each by added `event` blocks only (no comment left, none moved behind "more"). The Step 1 report lists
  * them with the added text. `LANE120_DUMP=<dir>` writes each key's blocks as JSON, for such a comparison.
+ *
+ * QUEUE ROW 130 (lane 142, 2026-12-14) retook the file. Every (a) hash held; 24 (b) and 10 (c) hashes moved, all in
+ * acoustic-event notes: a question whose citation repeats the sentence before it prints it once (item D), each such
+ * note carries `dashed`, and two (b) notes drop a placeholder sentence an earlier note had printed for the same
+ * vowels. None of these voices types passaggi, so no note comment fires here: the explain-once change to the
+ * comments themselves is shown by the lane's own probe (`insights/row-130/` in the project files).
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
@@ -38,6 +44,7 @@ import { pitchName } from '$lib/voice/note-picker';
 import { noteFacts, registerFor } from './comments';
 import { commentsWithEvents } from './acoustic-event-page';
 import { renderComments, songSeed, speaks, type RenderedComment } from './comment-text';
+import { explainOnce } from './explain-once';
 import { sungReading, sungWatchList, verseBars } from './sung-reading';
 import { buildInsights, formatSeconds, formatSecondsFine, formatTempo, printsNoFindingsLine, secondsPerQuaver, verdictLine, type PhonationSection } from './insights';
 import { cycleDoseSplit } from './singing-measures';
@@ -150,14 +157,19 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 		all: false,
 		pitchOf: (id) => pitchById.get(id),
 	});
-	const shown = rendered.slice(0, selection.shown.length);
-	const more = rendered.slice(selection.shown.length);
 	const P = (p: NonNullable<ParsedScore['vocalLine'][number]['pitch']>) => pitchName(p, language);
 	const commentBar = (r: RenderedComment) => verses.tag(analysisScore.measures[r.comment.measureIndex]?.number || String(r.comment.measureIndex + 1), r.comment.measureIndex);
 	const commentPitch = (r: RenderedComment) => {
 		const p = analysisScore.vocalLine.find((e) => e.id === r.comment.eventId)?.pitch;
 		return p ? P(p) : '';
 	};
+	// QUEUE row 130: the pane's `explainOnce` step.
+	const { shown, more, folded } = explainOnce(rendered.slice(0, selection.shown.length), rendered.slice(selection.shown.length), {
+		language,
+		barOf: commentBar,
+		pitchOf: commentPitch,
+		keep: new Set(run.events.joins.keys()),
+	});
 	const commentTag = (r: RenderedComment) => [T('loupe.measureTagShort').replace('%m', commentBar(r)), commentPitch(r)].filter(Boolean).join(' · ');
 
 	const verdict = verdictLine(model, false);
@@ -183,6 +195,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 			keys,
 			comments: shown,
 			more,
+			folded,
 			hiddenBySettings: selection.hiddenBySettings,
 			tagOf: commentTag,
 			barOf: commentBar,
