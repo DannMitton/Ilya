@@ -47,6 +47,15 @@ so, as the ShareAlike condition requires, they are released under the Creative C
 Attribution-ShareAlike 4.0 International License, not under the AGPL. Ilya's own code
 that reads them stays under the AGPL.
 
+French glosses marked with the circled T were translated from the English Wiktionary glosses
+by claude-opus-5-5 (Anthropic), December 2026, and checked by sample. They are a derivative
+of the English Wiktionary glosses, released under the same Creative Commons
+Attribution-ShareAlike 4.0 International License; the change made is translation into French.
+A short gloss copied from the word it points to (for example, an alternative spelling taking
+its base word's gloss) carries that word's mark. The method, the prompt, and each batch's
+output are in `scripts/french-gloss-fill/` (the prompt's hash, the model, the batch, and the
+date are recorded on every line).
+
 Kaikki.org requests the following citation for use of its data:
 
 Tatu Ylonen, "Wiktextract: Wiktionary as Machine-Readable Structured Data,"

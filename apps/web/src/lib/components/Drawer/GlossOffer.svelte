@@ -26,7 +26,7 @@
 
 	interface Props {
 		language: Language;
-		word: { cleanWord: string; lemma: string; gloss?: string };
+		word: { cleanWord: string; lemma: string; gloss?: string; glossMachine?: boolean };
 		/** What the song's edit or the glossary decides for this word, in `language`. */
 		gloss?: ResolvedGloss;
 		glossaryText?: string;
@@ -41,7 +41,7 @@
 	let failed = $state(false);
 
 	const edit = $derived(gloss?.source === 'song' ? gloss.text : undefined);
-	const line = $derived(glossLine({ source: gloss?.source, songEdit: edit, dictionaryGloss: word.gloss ?? '', glossaryText, dismissed: glossary.offerDismissed(scope) }));
+	const line = $derived(glossLine({ source: gloss?.source, songEdit: edit, dictionaryGloss: word.gloss ?? '', dictionaryMachine: word.glossMachine === true, glossaryText, dismissed: glossary.offerDismissed(scope) }));
 
 	$effect(() => {
 		void language;

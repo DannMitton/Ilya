@@ -9,6 +9,7 @@
 import type { LineData } from './types';
 import type { Language } from './i18n';
 import { t } from './i18n';
+import { glossSigilFor } from './components/Paper/gloss-sigil';
 
 // ── Legend item ───────────────────────────────────────────────────
 
@@ -106,7 +107,15 @@ const SPOT_RECONSTITUTION = 'spot-reconstitution';
  */
 export const TEMPO_ESTIMATED = 'tempo-estimated';
 
-const LEGEND_DISPLAY_ORDER: string[] = [...LEGEND_ORDER, SPOT_RECONSTITUTION, TEMPO_ESTIMATED];
+/**
+ * Lane 149: the circled T after a French gloss that Ilya machine-translated
+ * (`gloss-sigil.ts`). Not a stress source, so not in `LEGEND_ORDER`; read from
+ * each word's `glossMachine` and the page's resolved glosses. The singer's own
+ * gloss carries the torso, so it adds the existing `user-override` entry.
+ */
+export const MACHINE_TRANSLATION = 'machine-translation';
+
+const LEGEND_DISPLAY_ORDER: string[] = [...LEGEND_ORDER, SPOT_RECONSTITUTION, TEMPO_ESTIMATED, MACHINE_TRANSLATION];
 
 // ── Icon mapping ─────────────────────────────────────────────────
 
@@ -124,6 +133,8 @@ const PROVENANCE_ICONS: Record<string, string> = {
 	[SPOT_RECONSTITUTION]: 'R',
 	/* A text character like `ё`, not a drawing (row 48). */
 	[TEMPO_ESTIMATED]: '\u2248',
+	/* Drawn, ring and T together, by `GlossSigil.svelte` (lane 149). */
+	[MACHINE_TRANSLATION]: 'T',
 };
 
 // ── Legend i18n key mapping ───────────────────────────────────────
@@ -138,6 +149,7 @@ const LEGEND_KEYS: Record<string, string> = {
 	'user-override': 'legend.user-override',
 	[SPOT_RECONSTITUTION]: 'legend.spot-reconstitution',
 	[TEMPO_ESTIMATED]: 'legend.tempo-estimated',
+	[MACHINE_TRANSLATION]: 'legend.machine-translation',
 };
 
 // ── Legend builder ────────────────────────────────────────────────
@@ -161,7 +173,13 @@ export function buildProvenanceLegend(
 	language: Language,
 	spotReconstitution?: Map<string, boolean>,
 	/** Row 48: the page prints the ≈ sigil beside a tempo Ilya estimated. Absent prints none. */
-	tempoEstimated = false
+	tempoEstimated = false,
+	/**
+	 * Lane 149: the page's resolved glosses (`resolvedGlosses`, keyed `lineIndex-wordIndex`), so the
+	 * gloss-end sigils the page prints (the circled T, the torso) are decoded. Absent: the
+	 * dictionary's glosses alone, so only the T can be seen.
+	 */
+	glossOverrides?: ReadonlyMap<string, { text: string; source: string }>
 ): LegendItem[] {
 	// Collect unique provenance types on this page
 	const seen = new Set<string>();
@@ -203,6 +221,20 @@ export function buildProvenanceLegend(
 					break outer;
 				}
 			}
+		}
+	}
+
+	/* THE GLOSS SCAN (lane 149). Like the spot scan it sits outside the clitic and
+	   stressIndex skip, since `WordStack` prints the gloss-end sigil for any word it
+	   renders, and it keeps `VerseLine`'s Cyrillic test. The predicate is the one
+	   `WordStack` draws with (`glossSigilFor`), so the legend cannot decode a mark the
+	   page never drew. An empty song edit prints no gloss and no sigil. */
+	for (const line of lines) {
+		for (const word of line.words) {
+			if (!/[А-Яа-яЁё]/.test(word.cyrillic || '')) continue;
+			const kind = glossSigilFor(word, language, glossOverrides?.get(`${word.lineIndex}-${word.wordIndex}`));
+			if (kind === 'machine') seen.add(MACHINE_TRANSLATION);
+			else if (kind === 'own') seen.add('user-override');
 		}
 	}
 

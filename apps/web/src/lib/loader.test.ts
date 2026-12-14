@@ -111,6 +111,15 @@ describe('mergeGlossTier across an array-valued entry (N.14)', () => {
 		expect(dict.гора.E).toBe('a mountain');
 	});
 
+	it('carries the machine-translation flag T with F (lane 149), onto element 0 too', async () => {
+		const dict: Record<string, any> = { гора: { s: 1, e: 'mountain', p: 'noun', l: 'гора' }, горе: shippedGore() };
+		await mergeGlossTier([JSON.stringify(['гора', { E: 'a mountain', F: 'une montagne', T: 1 }]), JSON.stringify(['горе', { F: 'chagrin', T: 1 }])], dict);
+		expect(dict.гора.T).toBe(1);
+		installHomographEntries(dict, payloadGore());
+		expect(dict.горе[0].T).toBe(1);
+		expect(dict.горе[0].F).toBe('chagrin');
+	});
+
 	it('survives the gloss tier arriving first', async () => {
 		const dict: Record<string, any> = { горе: shippedGore() };
 		await mergeGlossTier([line('горе', 'arrived first')], dict);

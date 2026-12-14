@@ -446,7 +446,9 @@ function mapSingleEntry(entry: any): void {
 	if (entry.e !== undefined || entry.f !== undefined) {
 		entry.g = {
 			en: entry.e || '',
-			fr: entry.f || ''
+			fr: entry.f || '',
+			// Lane 149: the short French is a machine translation (the circled T).
+			...(entry.t === 1 ? { t: 1 } : {})
 		};
 	}
 
@@ -503,7 +505,7 @@ async function mergeNDJSON(
 
 /**
  * Merge gloss-tier NDJSON lines into the live dictionary in place.
- * Each line is: ["word", { E?, F? }]
+ * Each line is: ["word", { E?, F?, T? }] (T: lane 149, the full French is machine-translated)
  *
  * Entries are mutated directly. Both @ilya/phonology and @ilya/dictionary
  * hold the same dictionary object by reference, so merged full glosses
@@ -534,6 +536,7 @@ export async function mergeGlossTier(
 				if (target) {
 					if (gloss.E !== undefined) target.E = gloss.E;
 					if (gloss.F !== undefined) target.F = gloss.F;
+					if (gloss.T !== undefined) target.T = gloss.T;
 				}
 			}
 		} catch {
@@ -636,6 +639,7 @@ export function installHomographEntries(
 
 		if (existing.E !== undefined && entries[0].E === undefined) entries[0].E = existing.E;
 		if (existing.F !== undefined && entries[0].F === undefined) entries[0].F = existing.F;
+		if (existing.T !== undefined && entries[0].T === undefined) entries[0].T = existing.T;
 
 		dictionary[word] = entries;
 		installed++;

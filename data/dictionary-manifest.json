@@ -1,13 +1,13 @@
 {
-  "version": "2026-06-12",
-  "hash": "86d83340",
+  "version": "2026-12-14",
+  "hash": "4c7bb7d8",
   "files": [
-    "dictionary.86d83340-a.json",
-    "dictionary.86d83340-b.json"
+    "dictionary.4c7bb7d8-a.json",
+    "dictionary.4c7bb7d8-b.json"
   ],
   "glossFiles": [
-    "dictionary.86d83340-gloss-a.json",
-    "dictionary.86d83340-gloss-b.json"
+    "dictionary.4c7bb7d8-gloss-a.json",
+    "dictionary.4c7bb7d8-gloss-b.json"
   ],
   "poemFiles": [
     "dictionary.poems.83fa37e8.json"

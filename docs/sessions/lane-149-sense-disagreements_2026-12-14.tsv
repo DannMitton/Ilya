@@ -1,0 +1,440 @@
+# Lane 149, A4: repertoire headwords whose first English sense and first French (Wiktionnaire) sense may disagree.
+# Drafted by two fresh-context passes (claude-opus-5-5) over 3,359 headwords of the 327 poems; for the desk and Dann to decide which join CURATED_GLOSSES. Not applied.
+word	first English sense	first French sense	better for a singer	reason
+мгновенье	alternative form of мгновение	instant	FR	EN gives only a cross-reference, no meaning
+до	before	à, jusqu'à	FR	Main sense is "until, up to"; "before" is secondary
+на	[with accusative]	sur	FR	EN gives only a grammatical label
+тревога	alarm, alert	anxiété, inquiétude	FR	EN gives the military alarm sense; poems mean anxiety
+суета	bustle, fuss, razzle-dazzle	vanité	EN	FR gives the religious "vanity" sense, not bustle
+черта	devil, demon	trait, ligne	FR	EN gives a form of чёрт; черта means line, trait
+печальный	sad, grieved, sorrowful	Petchalnyï	EN	FR gives a surname
+отдалённый	to hold away, to move away	lointain, éloigné	FR	EN glosses the verb, not the adjective "distant"
+вал	billow, roller, large wave	rouleau	EN	FR reads as a cylinder roller, not a wave
+тонкий	thin	Tonkiï (nom de famille russe)	EN	FR gives a surname
+вид	look, looks, appearance, air	vue	EN	Different senses: appearance vs view
+мати	obsolete form of мать	mère	FR	EN gives only a cross-reference
+за	[with accusative]	derrière, à l'arrière de quelque chose	FR	EN gives only a grammatical label
+безродный	without relatives	Bezrodnyï (nom de famille russe)	EN	FR gives a surname
+тёплый	warm	Tioplyï (nom de famille russe)	EN	FR gives a surname
+холодный	cold	Kholodny	EN	FR gives a surname
+покойный	calm, tranquil	défunt, décédé	EN	Different senses: calm vs deceased; poetic usage is mostly calm
+восприять	alternative form of воспринять	discerner,…	FR	EN gives only a cross-reference
+бьющийся	to fight, to struggle	battre, frapper	FR	Different senses: fighting vs beating (as a heart)
+осенний	autumn	Osenniï (nom de famille russe)	EN	FR gives a surname
+глухой	deaf	Gloukhoï	EN	FR gives a surname
+скоро	soon	rapidement, vite	EN	Different senses: soon vs quickly
+север	north	Sever (nom de famille)	EN	FR gives a surname
+скала	rock, cliff, crag	gamme de sons	EN	FR gives a musical scale (confuses шкала)
+сладкий	sweet	Sladkiï (nom de famille russe)	EN	FR gives a surname
+десятина	dessiatina	dixième, dixième partie de quelque chose	EN	Different senses: land measure vs tenth/tithe; corpus context is farming
+пол	floor	sexe	EN	Different senses: floor vs sex
+колос	ear	Kolos (nom de famille)	EN	FR gives a surname
+стать	to stand	se mettre à, commencer à	FR	EN gives a rare sense; common sense is begin/become
+спеть	to ripen	chanter	EN	Homographs: ripen vs sing; corpus context (колос) is ripening
+коса	braid, plait, tress	faux	EN	Different senses: braid vs scythe
+мое	alternative spelling of моё	mon	FR	EN gives only a cross-reference
+плескать	to splash	applaudir	EN	Different senses: splash vs applaud
+нежить	to pamper	mort-vivant, esprit malfaisant	EN	FR gives the noun "evil spirit", not the verb
+убежать	to run away, to make off, to flee	imperfectif de убегать	EN	FR gives only a (wrong) aspect label
+зовет	alternative spelling of зовёт	appeler	FR	EN gives only a cross-reference
+кинуться	to throw oneself, to fling oneself	perfectif de кидать	EN	FR gives only a grammatical label
+поле	floor	champ	FR	EN is wrong; поле means field
+знакомый	familiar	connaissance (personne connue)	EN	Different senses: adjective familiar vs noun acquaintance
+боярин	boyar	Mont des Gorgany, massif des Carpates orientales	EN	FR gives a mountain name
+мех	fur	soufflet	EN	Different senses: fur vs bellows
+красный	red	beau	EN	Different senses: red vs archaic "beautiful"
+москва	Moscow	Moskova, rivière de Russie	EN	FR gives the river, not the city
+уж	already	couleuvre	EN	FR gives the grass snake homonym
+пенье	alternative form of пение	chant, chanson	FR	EN gives only a cross-reference
+старик	old man	guillemot à cou blanc	EN	FR gives a bird name
+седой	grey, grey-haired	Sedoï	EN	FR gives a surname
+могильный	grave, burial	Moguilnyï (nom de famille russe)	EN	FR gives a surname
+плита	stove	dalle	FR	Different senses: stove vs slab; poems mean gravestone slab
+венец	Viennese	couronne, couronne de fleurs	FR	EN gives "Viennese"; венец means crown
+царь	tsar, Russian emperor	Tsar (nom de famille russe)	EN	FR gives a surname
+по	Po	Selon, d'après la version de	FR	EN gives the river Po; по is a preposition
+окрещённый	to baptize, to christen	perfectif de крестить	EN	FR gives only a grammatical label
+уже	already	comparatif de узко : plus étroitement	EN	FR gives the rare "narrower" homograph
+отвечать	to answer, to reply	imperfectif de ответить	EN	FR gives only a grammatical label
+спас	rescue, salvation	sauveur	FR	Different senses: rescue vs the Saviour (Christ)
+чтоб	alternative form of чтобы	afin que, pour que	FR	EN gives only a cross-reference
+дом	house, building	déciohm (10⁻¹ Ω)	EN	FR gives a unit symbol
+произнести	to pronounce, to articulate	perfectif de произносить	EN	FR gives only a grammatical label
+раб	female slave	esclave, serf	FR	EN wrong gender; раб is a male slave
+или	or	Ili, rivière endoréique du Kazakhstan	EN	FR gives a river name
+живей	alternative form of живее	vivant, en vie	neither	EN is only a cross-reference; FR wrong (живей means livelier, quicker)
+голубь	dove, pigeon	rivière de Russie	EN	FR gives a river name
+разделять	to divide	imperfectif de разделить	EN	FR gives only a grammatical label
+покинуть	to leave, to quit, to forsake	perfectif de покидать	EN	FR gives only a grammatical label
+бегущий	to run, to be running	participe présent actif de бежать	EN	FR gives only a grammatical label
+боевой	combat, battle, fighting	génitif féminin singulier de Боев	EN	FR gives a surname form
+рад	glad	symbole du radian	EN	FR gives a unit symbol
+гладкий	smooth	Gladkiï (nom de famille russe)	EN	FR gives a surname
+сжать	to press, to squeeze	moissonner	EN	Homographs: squeeze vs reap
+ветер	wind	Veter (nom de famille)	EN	FR gives a surname
+дохнуть	to croak	respirer	FR	EN gives the slang "die" sense; poetic sense is breathe
+дорогой	road	cher, coûteux	FR	EN glosses a form of дорога; common sense is dear
+сливаться	to flow together, to interflow	déverser, vider en versant	EN	FR gives transitive pour out (сливать), not merge
+тут	here	mûre (fruit du mûrier)	EN	FR gives the mulberry homonym
+раздаться	to sound, to ring out	distribuer, répartir	EN	FR glosses раздать (distribute), not "ring out"
+синева	blue colour, blue	accusatif masculin singulier de Синев	EN	FR gives a surname form
+крутой	steep	cruel, draconien	EN	FR gives a figurative sense; common sense is steep
+жадный	greedy	Jadnyï (nom de famille russe)	EN	FR gives a surname
+узкий	narrow	Ouzkiï (nom de famille russe)	EN	FR gives a surname
+он	I	il	FR	EN is wrong; он means he
+дружный	friendly, amicable	Nom de plusieurs localités de Russie	EN	FR gives a place name
+снеговой	snow	génitif féminin singulier de Снегов	EN	FR gives a surname form
+пуститься	to start, to set out	laisser, autoriser, permettre, libérer	EN	FR glosses пустить (let go), not set out
+сбивать	to knock down, to shake down	battre en neige	EN	FR gives the culinary "whip egg whites" sense
+гуща	sediment, grounds, lees	fourré, buisson	FR	Different senses: sediment vs thicket; poem context is forest
+чёрный	black	noir (personne de couleur noire)	EN	FR gives "black person", not the colour
+крик	cry, outcry, scream	petite rivière dont le flux varie	EN	FR gives English "creek"
+изменить	to change, to alter	perfectif de изменять	EN	FR gives only a grammatical label
+клясться	to vow, to swear	maudire, jurer	EN	FR leads with "curse"
+путем	alternative spelling of путём	chemin, route	FR	EN gives only a cross-reference
+уверенный	past passive perfective participle of уверить	sûr, assuré	FR	EN gives only a grammatical label
+верный	true, faithful, loyal	exact, juste, vrai	EN	Different senses: faithful vs correct
+широкий	wide, broad	Chirokiï (nom de famille russe)	EN	FR gives a surname
+бой	beating, breakage	combat, bataille	FR	EN gives a rare sense; common sense is battle
+пробежать	to run past, to run through	perfectif de пробегать	EN	FR gives only a grammatical label
+ветерок	wind, breeze	Veter (nom de famille)	EN	FR gives a surname
+кинуть	to throw, to cast, to fling	perfectif de кидать	EN	FR gives only a grammatical label
+погруженный	to load	couler, immerger, plonger	FR	Different senses: load vs immerse; poetic sense is immersed
+ударять	to hit, to strike	imperfectif de ударить	EN	FR gives only a grammatical label
+жар	heat	braise	EN	Different senses: heat vs embers
+печать	printing, print	cachet, sceau	FR	Different senses: printing vs seal
+добрый	good	Dobryï	EN	FR gives a surname
+роза	rose	Rosa, prénom féminin	EN	FR gives a given name
+свиваться	to coil, to roll up	imperfectif de свить	EN	FR gives only a grammatical label
+крикнуть	to cry out, to shout	perfectif de кричать	EN	FR gives only a grammatical label
+метаться	to rush about	jeter, lancer	EN	FR glosses метать (throw), not rush about
+зелёный	green	Zelionyï	EN	FR gives a surname
+забыться	to doze, to drop off	oublier	EN	FR glosses забыть (forget), not doze off
+мука	flour, fine meal	supplice	FR	Stress homographs; poems mean torment
+несколько	somewhat, slightly	plusieurs, quelques	FR	Different senses; common sense is several
+хладный	cold	Kholodny	EN	FR gives a surname
+качаться	to rock, to swing	forme pronominale ou passive de качать	EN	FR gives only a grammatical label
+гой	Goy, gentile, non-Jew	exprime un vœu de prospérité	FR	EN gives the Yiddish loan; folk poetry uses the greeting (гой еси)
+пробить	to punch out	battre, faire résonner, sonner	neither	Different senses: punch out vs strike (an hour); context decides
+воротить	to bring back	tourner, retourner, détourner	EN	Different senses: bring back vs turn away
+ясный	clear	Iasny, ville de l'oblast d'Orenbourg	EN	FR gives a town name
+горе	mountain	peine, chagrin	FR	EN glosses a form of гора; горе means grief
+лебедь	swan	Constellation du Cygne	EN	FR gives the constellation
+воротиться	to return	tourner, retourner, détourner	EN	FR gives turn away, not return
+нега	luxury, comfort, prosperity	Nega, petit affluent du Don	EN	FR gives a river name
+должен	Used to express indebtedness... "to owe"	obligé de, censé, devoir	FR	Different senses: owe vs must; must is the common sense
+честь	honor	compter	EN	FR glosses the archaic verb "to count"
+ока	eye	Oka	EN	FR gives the river Oka
+ласка	caress, endearment	belette	EN	FR gives the weasel homonym
+измениться	to change	perfectif de изменять	EN	FR gives only a (wrong) grammatical label
+жемчужный	pearl	Jemtchoujnyï (nom de famille russe)	EN	FR gives a surname
+ольга	a female given name, Olga	Val, partie basse d'une vallée	EN	FR gives a different word
+осуждённый	past passive perfective participle of осудить	condamné	FR	EN gives only a grammatical label
+переживать	to experience, to go through	survivre	EN	Different senses: experience vs outlive
+голубок	young pigeon, dove	rivière de Russie	EN	FR gives a river name
+твоем	alternative spelling of твоём	ton	FR	EN gives only a cross-reference
+днем	alternative spelling of днём	jour	FR	EN gives only a cross-reference
+тяжкий	hard, grave	Tiajkiï (nom de famille russe)	EN	FR gives a surname
+нее	alternative spelling of неё	elle	FR	EN gives only a cross-reference
+влюблённый	past passive perfective participle of влюбить	amoureux	FR	EN gives only a grammatical label
+грешен	short masculine singular of грешный	pécheur, qui pèche	FR	EN gives only a grammatical label
+зажить	to heal, to close up	vivre pleinement	EN	Different senses: heal vs start living fully
+пиръ	Pre-1918 spelling of пир	festin, banquet	FR	EN gives only a cross-reference
+рядить	to dress up	ordonner	EN	Different senses: dress up vs order
+уважить	to consider	perfectif de уважать	neither	EN is off (means honour, humour someone); FR is only a label
+ведать	to know	commander, manager	EN	Different senses: know vs manage; poetic sense is know
+нестись	to hurtle, to dash, to race	porter	EN	FR glosses нести (carry), not rush
+ее	alternative spelling of её	pronom possessif féminin singulier	FR	EN gives only a cross-reference
+балованный	to indulge, to spoil, to pamper	participe passé passif de баловать	EN	FR gives only a grammatical label
+грозный	Grozny	Redoutable	FR	EN gives the city; word means formidable, menacing
+роскошный	luxurious	Village du district de Belgorod	EN	FR gives a village name
+брошенный	to throw	participe passé passif de бросить	EN	FR gives only a grammatical label
+красивый	beautiful, handsome	Krasivyï (nom de famille russe)	EN	FR gives a surname
+муж	husband	homme	EN	Different senses: husband vs man
+шелковый	alternative form of шёлковый	Chelkovyï	neither	EN only a cross-reference; FR a surname; means silken
+ау	huh?	hé !	FR	EN gives "huh?"; ау is a halloo call, FR closer
+подружка	diminutive of подруга	amie, petite amie	FR	EN gives only a grammatical label
+вон	there	dehors	EN	Different senses: over there vs out
+ага	cane toad	ah, aha	FR	EN gives the animal homonym
+сорвать	to pick, to pluck	déchirer complètement	EN	Different senses: pluck (a flower) vs tear apart
+ивановский	Ivanovo	Ivanovskiï (nom de famille russe)	neither	EN gives a city, FR a surname; means Ivan's / of St John's day
+дан	Dane	décanewton (10¹ N)	neither	Both wrong; in poems дан is the short form of данный, "given"
+бор	boron	pinède, forêt de pins	FR	EN gives the chemical element
+хор	chorus, choir	Horus	EN	FR gives the Egyptian god
+жертва	sacrifice	victime	neither	Different senses: sacrifice vs victim; context decides
+подальше	alternative form of дальше	lointain, éloigné	FR	EN gives only a cross-reference
+окошко	diminutive of окно	guichet	EN	FR gives ticket window; EN at least points to window
+граф	count, earl	graphe	EN	FR gives the mathematical graph
+кар	power barrow, dummy car	châtiment, punition	FR	EN gives a technical sense; кар is a form of кара, punishment
+в	abbreviation of восток	vé : troisième lettre	neither	Both wrong; в is the preposition "in"
+москаль	a Muscovite, someone from Moscow or the surrounding region	Moskal	EN	FR only transliterates the word and gives no meaning
+открываться	to open	imperfectif de открыть	EN	FR is only an aspect label, no meaning
+сказаться	to affect	dire	EN	FR gives a marginal sense; main sense is to tell on, to affect
+решить	to solve, to settle	décider	FR	Different senses; to decide is the commoner sense in lyrics
+лихой	evil, hard, sinister	audacieux	neither	Different senses (evil vs dashing); context decides which applies
+носиться	to rush, to rush around, to run/drive around	porter	EN	FR gives the sense of носить, not носиться
+деваться	to disappear, to get	imperfectif de деть	EN	FR is only an aspect label, and деть is not the base sense of деваться
+богатырский	bogatyr	héroïque, herculéen	FR	EN only transliterates; FR gives the meaning heroic, mighty
+лада	harmony, concord	lada, divinité slave de l’amour, de la beauté et du mariage	neither	Different senses; in songs лада usually means beloved, sweetheart
+показаться	to appear, to come into view, to come in sight	sembler	neither	Different senses (appear vs seem); both are common
+вслед	after, right after, behind, following	ensuite, après	EN	FR ensuite means then/next in time; вслед means after someone, following
+ягодка	diminutive of я́года	baie, fruit des bois	FR	EN is only a diminutive label
+прибыль	rise, increase, growth, increment	profit, gain, bénéfice	FR	Different senses; profit is the common sense
+откликнуться	to respond, to answer	perfectif de откликаться	EN	FR is only an aspect label
+заплатить	to pay	perfectif de платить	EN	FR is only an aspect label
+согласный	ready	harmonieux	neither	Different senses; main sense is agreeing, in accord (harmonious in poetry); ready is marginal
+иоанна	a female given name, Ioanna, of old usage, equivalent to English Joanna or Johanna	Jean, Johan	EN	FR gives the male name
+питомец	alumnus, former student	pupille, enfant que l’on nourrit et élève	FR	Different senses; foster child, nursling is the basic sense
+грот	grotto	flèche, lance, javelot, arme de jet	EN	FR is wrong for the word (grotto)
+достаться	to fall to someone's share	atteindre	EN	FR to reach is wrong for the word
+колес	alternative spelling of колёс	roue	FR	EN is only a spelling label
+коль	alternative form of ко́ли	si	FR	EN is only a form label
+бессмертный	immortal	Bessmertny	EN	FR gives a surname
+село	to sit down	village, bourg	EN	Homograph; headword tagged as verb (past of сесть), FR gives the noun village
+пастух	herder, herdsman	Pastoukh	EN	FR gives a surname
+куща	foliage, thicket	tente	EN	FR gives the biblical tent sense; in poetry кущи are leafy bowers
+вызвать	to call, to send for	évoquer	EN	Different senses; summon/call is the main sense
+сбыться	to come true, to be fulfilled	vendre	EN	FR gives the sense of сбыть, wrong for сбыться
+старичок	diminutive of стари́к little old man	guillemot à cou blanc	EN	FR gives a bird name
+ужаснуться	to be terrified/horrified	effrayer, terrifier, horrifier	EN	FR gives the transitive sense (to terrify), reversing who feels the horror
+страшиться	to be afraid of, to dread, to fear	effrayer, faire peur	EN	FR reverses the meaning: to frighten instead of to fear
+вера	belief, faith	Vera, Véra	EN	FR gives the given name
+потеряться	to get lost, to disappear	perdre	EN	FR gives to lose (transitive), not to get lost
+ноженька	diminutive of нога́	jambe	FR	EN is only a diminutive label
+свое	alternative spelling of своё	mon, ton, son. Il…	FR	EN is only a spelling label
+ручка	small hand	stylo	EN	Different senses; little hand is the lyric sense, pen is modern
+волок	to drag, to haul, to draw	halage, portage des navires	EN	Headword tagged verb (past of волочь); FR gives the noun portage
+яхонт	ruby	Yakhont (nom de famille)	EN	FR gives a surname
+феникс	phoenix	Phénix (constellation)	EN	FR gives a constellation
+закрывать	to cover	imperfectif de закрыть	EN	FR is only an aspect label
+сук	bitch	branche	FR	EN is wrong: сук is a bough; bitch is сука
+источник	spring	provenance	EN	Different senses; spring of water is the poetic sense
+торг	haggling, bargaining	marché, place du marché	FR	Different senses; marketplace fits the old-Russian song contexts
+внук	grandson	Vnouk (nom de famille russe)	EN	FR gives a surname
+понести	to carry	perfectif de нести	EN	FR is only an aspect label
+щит	shield	Écu de Sobieski (constellation)	EN	FR gives a constellation
+раздробленный	past passive perfective participle of раздроби́ть	écraser	FR	EN is only a participle label
+любимый	to love, to like, to be fond of, to grow fond of )	Lioubimyï (nom de famille russe)	neither	EN gives the verb, FR a surname; the word means beloved
+боярский	boyar	Boiarskiï	EN	FR gives a surname
+царский	czarist, imperial, of the czar	Tsarskiï (nom de famille russe)	EN	FR gives a surname
+судьбина	destiny, fate, doom, fortune, predestination	accusatif masculin singulier de Судьбин	EN	FR is a grammatical form of a surname
+болящий	to hurt, to ache	participe présent actif de болеть	EN	FR is only a participle label
+вознести	to raise high, to uplift	perfectif de возносить	EN	FR is only an aspect label
+оковы	shackles, manacles, gyves, fetters, irons	fer forgé, objet en fer forgé	EN	FR wrought iron is wrong for the word
+слепой	blind	Slepoï (nom de famille russe)	EN	FR gives a surname
+проводить	to spend , to pass	mener, conduire	neither	Different senses (spend time vs lead); also to see off; context decides
+задумчивость	thoughtfulness	prévenance, attention	EN	FR gives considerateness; the word means pensiveness
+плескаться	to lap, to swash	applaudir	EN	FR to applaud is wrong for the word
+ненавистный	hated, odious	haineux	EN	FR haineux means hateful (full of hate), reversing the meaning
+лава	lava	planche de bois, en particulier posée à terre pour traverser un lieu humide	EN	FR gives a rare dialect sense
+наверно	probably, most likely	certainement	EN	FR certainly overstates; the word means probably
+чопорный	prim, prudish	sobre, primitif	EN	FR primitive is wrong for the word
+бездушный	soulless, heartless	Bezdouchnyï (nom de famille russe)	EN	FR gives a surname
+мера	a dry measure approximately equal to one pood of seeds, usually equated with the chetverik, standardized in 1902 as 26.239 liters	mesure	FR	EN gives a rare technical unit; measure is the common sense
+угода	in expressions only	plaisir	FR	EN gives no meaning
+терзаться	to be tormented, to suffer	déchirer	EN	FR gives the transitive sense, not to be tormented
+любящий	to love, to like, to be fond of, to grow fond of )	participe présent actif de люби́ть	EN	FR is only a participle label
+тысяча	thousand (1000)	billet de 1000 roubles	EN	FR gives a slang sense (banknote)
+сгибаться	to bend	imperfectif de согнуть	EN	FR is only an aspect label, and of the wrong verb
+вникать	to penetrate, to delve into, to consider carefully	imperfectif de вникнуть	EN	FR is only an aspect label
+охота	wish, inclination, desire	chasse	neither	Different senses (desire vs hunt); both common, context decides
+заводить	to take, to bring, to lead	imperfectif de завести	EN	FR is only an aspect label
+уловить	to detect, to catch, to perceive	chasser, attraper du gibier	EN	FR gives hunting game; the word means to catch, perceive
+ощущать	to feel, to sense, to perceive, to appreciate	imperfectif de ощутить	EN	FR is only an aspect label
+женихъ	Pre-1918 spelling of жени́х	fiancé	FR	EN is only a spelling label
+замок	castle	serrure	neither	Stress homograph (зáмок castle, замóк lock); context decides
+высший	superlative degree of высо́кий	superlatif de высокий : dominant, suprême, supérieur, surplombant	FR	EN is only a grammatical label
+судия	alternative form of судья́	juge	FR	EN is only a form label
+вина	wine	culpabilité, faute	FR	EN is wrong: вина is guilt; wine is вино
+площадь	square	square	EN	French square means a small public garden; the word means a public square (place)
+борец	fighter, champion	militaire, soldat	EN	FR soldier is a different sense; the word means fighter, champion
+крепость	strength, stoutness	fort, forteresse	neither	Different senses (strength vs fortress); context decides
+чад	smoke, fumes	Tchad (pays d’Afrique)	EN	FR gives a country name
+дедушка	diminutive of дед	grand-père, aïeul	FR	EN is only a diminutive label
+политься	to pour on/upon oneself	verser, arroser, irriguer	neither	In songs the word means to start flowing; EN is rare, FR is transitive
+подходить	to fit	approcher	FR	Different senses; to approach is the common sense
+пушкарь	cannoneer	Pouchkar (nom de famille russe)	EN	FR gives a surname
+хлопнуть	to flap, to clap	perfectif de хлопать	EN	FR is only an aspect label
+благой	good	Blagoï	EN	FR gives a surname
+мат	checkmate, mate	(Collectivement) gros mots, langage injurieux, grossier	neither	Different senses (checkmate vs swearing); context decides
+серый	grey, gray	Seryï (nom de famille russe)	EN	FR gives a surname
+черный	alternative spelling of чёрный	noir (personne de couleur noire)	neither	EN is a spelling label; FR gives black person, not the colour black
+шалаш	a simple wooden hut, hovel	chalach	EN	FR only transliterates
+раба	Pre-1918 spelling of раб	esclave, serf	FR	EN is a label (and a wrong one); FR gives the meaning
+мучиться	to agonize, to suffer	torturer, tourmenter, supplicier	EN	FR reverses the meaning: to torture instead of to suffer
+воскреснуть	to revive, to resurrect, to rise from the dead	perfectif de воскресать	EN	FR is only an aspect label
+стыдливый	bashful, shy	honteux	EN	FR ashamed is a different sense from bashful, modest
+оживлённый	past passive perfective participle of оживи́ть	ressusciter, faire revivre	FR	EN is only a participle label
+дыханье	alternative form of дыха́ние	respiration, souffle	FR	EN is only a form label
+пелена	shroud	tenture, tapisserie d’autel	EN	FR gives a narrow church sense (altar cloth)
+ворот	gate	col	FR	EN is wrong: ворот is a collar; gate is ворота
+очарованный	past passive perfective participle of очарова́ть	enchanter, charmer	FR	EN is only a participle label
+тверской	Tver	Tverskoï	EN	FR gives a surname
+хмель	hop	Khmel (nom de famille russe)	EN	FR gives a surname
+легкий	alternative spelling of лёгкий	léger	FR	EN is only a spelling label
+утомленный	alternative spelling of утомлённый	fatigué	FR	EN is only a spelling label
+твое	alternative spelling of твоё	ton	FR	EN is only a spelling label
+заменить	to replace, to substitute	perfectif de заменять	EN	FR is only an aspect label
+примета	omen, sign, token	signe distinctif, caractéristique	neither	Different senses (omen vs distinguishing mark); context decides
+фортепьяно	alternative form of фортепиа́но	piano	FR	EN is only a form label
+алина	a female given name, Alina	accusatif masculin singulier de Алин	EN	FR is a grammatical form of a surname
+притвориться	to shut, to close	prétendre, simuler	FR	EN gives a rare sense; to pretend is the common sense
+угль	archaic form of у́голь	charbon (roche)	FR	EN is only a form label
+восстать	to revolt, to rise, to rebel	se lever	FR	Different senses; in poetry the word usually means to arise
+исполниться	to come true, to be fulfilled	remplir une tâche, une fonction	EN	FR gives the sense of исполнить, not the reflexive
+залив	gulf	versement, épanchement	EN	FR pouring is wrong for the noun gulf, bay
+вознестись	to rise, to tower	perfectif de возносить	EN	FR is only an aspect label of the wrong verb
+приимать	alternative form of принима́ть	prendre	FR	EN is only a form label
+теряться	to get lost, to disappear	perdre	EN	FR gives to lose (transitive), not to get lost
+скакать	to ride a horse	gambader	neither	Different senses (gallop vs skip, frolic); context decides
+об	[with prepositional]	aube	neither	EN gives no meaning; FR aube is wrong; the word means about
+праздный	empty	oisif	FR	Different senses; idle is the main sense
+разбитый	to break, to crash, to crush, to smash, to shatter	participe passé passif de разби́ть	EN	FR is only a participle label
+сорванный	to pick, to pluck	déchirer complètement	EN	FR to tear apart is a different sense from plucked
+листок	small leaf, small sheet	de лист	EN	FR is only a derivation note
+средина	middle	accusatif masculin singulier de Средин	EN	FR is a grammatical form of a surname
+взлетать	to fly up, to soar, to take off, to take wing	imperfectif de взлететь	EN	FR is only an aspect label
+нива	cornfield	Niva	EN	FR gives a proper name
+обратный	back, return, reverse	réversible	EN	FR reversible is a different meaning
+двинуть	to move, to set going	perfectif de двигать	EN	FR is only an aspect label
+гладь	to iron, to press	surface lisse	FR	In poetry гладь is a smooth surface; EN gives the imperative of гладить
+вырастать	to grow, to increase	imperfectif de вырасти	EN	FR is only an aspect label
+грядущий	present active imperfective participle of грясти́	aller, avancer	neither	EN is a label; FR gives the base verb; the word means coming, future
+звездами	alternative spelling of звёздами	étoile	FR	EN is only a spelling label
+воскресший	to revive, to resurrect, to rise from the dead	perfectif de воскресать	EN	FR is only an aspect label
+окошечко	diminutive of око́шко , diminutive of окно́ window	guichet	EN	FR ticket window is a narrow modern sense; the word means little window
+набегать	to cover a total	courir sur	FR	EN gives a rare sense; to run up, to roll in (of waves) is the common one
+околица	village fence, village gate	alentours	EN	FR surroundings is a different sense
+умолк	to fall/become silent, to lapse into silence	tomber/devenir…	EN	FR is truncated and gives no meaning
+листик	leaf, leaflet	de лист	EN	FR is only a derivation note
+дубъ	Pre-1918 spelling of дуб	chêne	FR	EN is only a spelling label
+утешиться	to stop crying, to calm down	consoler, réconforter	EN	FR gives the transitive sense (to console someone)
+слиться	to flow together, to interflow	déverser, vider en versant	EN	FR gives the sense of слить, not слиться
+скрытый	past passive perfective participle of скрыть	caché	FR	EN is only a participle label
+идет	alternative spelling of идёт	aller , marcher	FR	EN is only a spelling label
+клен	alternative spelling of клён	érable	FR	EN is only a spelling label
+поет	alternative spelling of поёт	chanter	FR	EN is only a spelling label
+петух	rooster, cock	Petoukh (nom de famille russe)	EN	FR gives a surname
+частый	dense	fréquent	neither	Different senses (dense vs frequent); both common, context decides
+чесать	to comb	gratter	EN	Different senses; to comb fits the mane context
+петься	passive of петь	chanter	FR	EN is only a grammatical label
+осина	aspen	accusatif masculin singulier de Осин	EN	FR is a grammatical form of a surname
+звезд	alternative spelling of звёзд	étoile	FR	EN is only a spelling label
+ветр	alternative form of ве́тер	vent	FR	EN is only a form label
+закрыть	to cover, to hide	fermer	FR	Different senses; to close is the main sense
+шепот	alternative spelling of шёпот	murmure	FR	EN is only a spelling label
+нескромный	immodest	Neskromnyï (nom de famille russe)	EN	FR gives a surname
+десна	gum	Desna, affluent du Dniepr, traversant une partie de la Russie et de l’Ukraine	EN	FR gives a river name
+беречься	to be careful, to guard oneself, to protect oneself	garder, défendre, protéger	EN	FR gives the transitive sense, not to take care of oneself
+зреть	to ripen, to mature	voir, regarder	neither	Homograph (ripen vs archaic to see); context decides
+пробуждённый	to engender	éveiller	FR	EN to engender is wrong; the word means awakened
+землею	alternative spelling of землёю	Terre	FR	EN is only a spelling label
+бедняк	poor man, pauper	clochard	EN	FR tramp is a narrower, different sense
+гнуться	to be bent, to be curved, to bend	forme pronominale ou passive de гнуть	EN	FR is only a grammatical label
+милов	angular mil	Milov (nom de famille russe)	neither	EN gives a technical unit, FR a surname; neither fits the poem
+весточка	diminutive of весть	faire-part, renseignement	FR	EN is only a diminutive label
+косец	mower	Kosets (nom de famille russe)	EN	FR gives a surname
+лишиться	to be deprived of, to lose	priver, déposséder	EN	FR reverses the meaning: to deprive instead of to be deprived
+прощаться	to say goodbye, to bid farewell	pardonner, excuser	EN	FR gives to forgive (прощать); the word means to say goodbye
+убор	attire, dress	nettoyage	EN	FR cleaning is wrong for the word
+нарядить	to dress up, to dress out, to apparel	arranger, équiper	EN	FR misses the dressing-up sense
+убраться	to clean up, to tidy up	reprendre, déplacer, ôter	EN	FR gives the transitive sense of убрать
+заняться	to study, to learn	forme pronominale de занять : s’occuper à	FR	EN is a narrow sense; to take up, to occupy oneself is the main one
+огнь	alternative form of ого́нь	feu, flamme ,…	FR	EN is only a form label
+жжет	alternative spelling of жжёт	brûler	FR	EN is only a spelling label
+пожар	fire, conflagration	Pojar (nom de famille)	EN	FR gives a surname
+фонарь	lantern, streetlight, streetlamp	cocard	EN	FR gives a slang sense (black eye)
+вещать	to broadcast	prédire, prophétiser	FR	EN gives a modern sense; in poetry the word means to prophesy, proclaim
+родник	spring	origine, source	EN	Different senses; spring of water is the main sense
+член	limb	membre d’une association, élément d’un corps social	EN	Different senses; limb fits poetry, FR gives member of a group
+звёздочка	small star	pignon	EN	FR sprocket is a technical sense
+костёр	campfire, bonfire, wood fire	brome	EN	FR gives a grass name (homonym)
+проститься	to say goodbye , to take leave , to bid adieu, to bid farewell	excuser, pardonner	EN	FR gives to forgive; the word means to say farewell
+кочевой	nomadic	génitif féminin singulier de Кочев	EN	FR is a grammatical form of a surname
+шел	alternative spelling of шёл	allait (masculin, sans ё)	FR	EN is only a spelling label
+запор	latch, lock	blocage	EN	FR blockage is a different sense
+чаша	bowl	Coupe (constellation)	EN	FR gives a constellation
+кутать	to muffle up , to wrap up	border les coins du lit	EN	FR tucking in a bed is a narrow, different sense
+королева	queen	accusatif masculin singulier de Королев	EN	FR is a grammatical form of a surname
+трубка	tube, small pipe	pipe	neither	Different senses (tube vs smoking pipe); context decides
+болезненный	sickly, ailing, unhealthy	pénible, douloureux	neither	Different senses (sickly vs painful); context decides
+блестящий	to shine, to glitter, to sparkle, to flash	participe présent actif de блесте́ть	EN	FR is only a participle label
+проклятье	alternative form of прокля́тие	malédiction	FR	EN is only a form label
+муха	fly	Mouche (constellation)	EN	FR gives a constellation
+венчик	diminutive of вене́ц	couronne, couronne de fleurs	FR	EN is only a diminutive label
+эй	hey!	translittération de la lettre anglaise A, a (\ˈeɪ\)	EN	FR gives a letter name
+четвертак	twenty-five-copeck coin	Tchetvertak (nom de famille russe)	EN	FR gives a surname
+выбрать	to choose, to select, to pick out	voter, élire	EN	FR to vote, elect is a narrow sense
+описывать	to describe, to depict, to portray	imperfectif de описать	EN	FR is only an aspect label
+скрываться	to disappear	cacher, dissimuler	EN	FR gives the transitive to hide something, not to hide oneself, vanish
+оправиться	to recover, to pick up	ajuster, redresser, remettre droit	EN	FR gives the sense of оправить; the word means to recover
+передняя	vestibule, hall	nominatif féminin singulier de Передний	EN	FR is a grammatical form of a surname
+растерянный	past passive perfective participle of растеря́ть	perplexe, décontenancé	FR	EN is only a participle label
+клеть	the log walls framing and enclosing a room	cagibi, garde-manger	FR	FR storeroom is the usual sense; EN is a narrow construction sense
+стенка	diminutive of стена́	mur	FR	EN is only a diminutive label
+стукнуть	to knock	perfectif de стучать	EN	FR is only an aspect label
+распуститься	to open, to blossom out	dissoudre, annuler	EN	FR gives the sense of распустить; the word means to blossom
+сделать	to make, to do	perfectif de делать	EN	FR is only an aspect label
+ровъ	Pre-1918 spelling of ров	douve, fossé	FR	EN is only a spelling label
+хватить	to snatch and devour	perfectif de хватать	neither	EN is a rare sense, FR only a label; the main sense is to be enough
+яблоко	apple	Iabloko	EN	FR gives a proper name
+обойтись	to cost	traiter	neither	Different senses; the main sense is to manage, to do without
+хохотать	to laugh loudly, to laugh heartily, to roar with laughter, to guffaw	cacarder	EN	FR cacarder is a goose's cackle
+забиться	to get clogged or blocked with	se mettre d’accord	neither	Both give marginal senses; in songs it usually means to begin to beat (heart) or to hide away
+податься	to move	donner, transmettre	EN	FR gives the sense of подать, not податься
+поскорее	alternative form of скоре́е	rapide	FR	EN is only a form label
+целиться	to aim	guérir	EN	FR to heal is wrong for the word
+встает	alternative spelling of встаёт	se lever	FR	EN is only a spelling label
+дает	alternative spelling of даёт	donner	FR	EN is only a spelling label
+побывать	to be at, to visit, to stay with	avoir lieu, arriver	EN	FR to take place is wrong for the word
+заниматься	to study, to learn	forme pronominale de занимать : s’occuper	FR	EN is a narrow sense; to be occupied with is the main one
+наряжаться	to dress smartly	imperfectif de нарядить	EN	FR is only an aspect label
+свернуться	to curl up, to roll up, to coil up	tourner	EN	FR to turn gives the sense of свернуть
+поблёкший	to fade, to wither	perfectif de блёкнуть	EN	FR is only an aspect label
+блистающий	to shine, to glitter, to sparkle	participe présent actif de блиста́ть	EN	FR is only a participle label
+сем	seven (archaic/poetic)	Sem	neither	EN and FR both miss it; in poems сем is the prepositional of сей (this)
+чиж	siskin	Tchij (nom de famille russe)	EN	FR gives a surname
+отдаваться	to give oneself up	rendre, donner en retour	EN	FR gives the sense of отдавать
+аврора	Aurora	L'Aurore (bateau-musée russe)	EN	FR gives a ship name
+пастушка	female shepherd, shepherdess	Pastoukh	EN	FR gives a surname
+прокатиться	to go for a ride	faire rouler, rouler en avant	EN	FR gives a transitive sense, not to go for a ride
+сетка	net, netting	Réticule (constellation)	EN	FR gives a constellation
+рабъ	Pre-1918 spelling of раб	esclave, serf	FR	EN is only a spelling label
+сломать	to break, to fracture	perfectif de ломать	EN	FR is only an aspect label
+валить	to knock down, to kill	rouler, faire rouler	EN	FR to roll is a different sense
+молодежь	alternative spelling of молодёжь	jeunesse	FR	EN is only a spelling label
+сделаться	to become, to get, to grow, to turn	perfectif de делать	EN	FR is a wrong aspect label; the word means to become
+отколе	since when	depuis	neither	Both give since; the word means whence, from where
+голубчик	my dear , my friend	Goloubtchik (nom de famille russe)	EN	FR gives a surname
+покинутый	to leave, to quit, to forsake	perfectif de покидать	EN	FR is only an aspect label
+лира	lyre	Constellation de la Lyre	EN	FR gives a constellation
+хошь	pronunciation spelling of хо́чешь	vouloir	FR	EN is only a spelling label
+гнет	alternative spelling of гнёт	pression	FR	EN is only a spelling label
+гладить	to iron, to press	caresser	FR	Different senses; to stroke, caress fits songs
+звездах	alternative spelling of звёздах	étoile	FR	EN is only a spelling label
+твориться	to go on, to happen	créer, faire	EN	FR gives the sense of творить
+насыпь	to strew, to pour	terre-plein	neither	Homograph (imperative strew vs embankment); context decides
+скользнуть	to slide, to slip	perfectif de скользить	EN	FR is only an aspect label
+кинутый	to throw, to cast, to fling	perfectif de кидать	EN	FR is only an aspect label
+колесами	alternative spelling of колёсами	roue	FR	EN is only a spelling label
+есть	to be	manger	neither	Homograph (to be vs to eat); context decides
+пронестись	to rush by/past/through, to fly	transporter	EN	FR to transport is the sense of пронести
+сторонка	diminutive of сторона́	côté	FR	EN is only a diminutive label
+мокнуть	to get wet	perfectif de мочить (« mouiller, tremper »)	EN	FR is a wrong label giving the transitive to wet
+серенький	diminutive of се́рый	Seryï (nom de famille russe)	neither	EN is a label, FR a surname; the word means greyish, little grey
+пощадить	to spare, to have mercy	perfectif de щадить	EN	FR is only an aspect label
+украшать	to adorn, to embellish, to beautify, to decorate, to ornament	imperfectif de украсить	EN	FR is only an aspect label
+ея	alternative spelling of ея̈	pronom possessif féminin singulier	FR	EN is only a spelling label
+богомолка	female pilgrim	mante	EN	FR praying mantis is wrong for the word
+напролет	alternative spelling of напролёт	tout droit…	neither	EN is a label, FR is wrong; the word means through, on end (all night long)
+ангельский	angelic	Anguelskiï (nom de famille russe)	EN	FR gives a surname
+донестись	to get / be worn out	porter jusqu’à destination, livrer	neither	Both miss it; the word means to reach (of a sound), to be carried to
+довестись	to have occasion, to have a chance	mener vers, amener, accompagner	EN	FR gives the sense of довести
+уединенный	alternative spelling of уединённый	solitaire	FR	EN is only a spelling label
+провождать	alternative form of провожа́ть	accompagner	FR	EN is only a form label
+влас	hair	Blaise	EN	FR gives a given name
+прощанье	alternative form of проща́ние	séparation…	FR	EN is only a form label
+бьется	alternative spelling of бьётся	combattre…	FR	EN is only a spelling label
+раздается	alternative spelling of раздаётся	sonner, retentir…	FR	EN is only a spelling label
+своем	alternative spelling of своём	mon, ton, son. Il…	FR	EN is only a spelling label
+услыхать	to manage to hear	parvenir à…	EN	FR is truncated and gives no meaning

@@ -188,6 +188,13 @@ export function extractCleanGloss(gloss: string): string {
 export function isGrammatical(gloss: string): boolean {
   if (!gloss) return false;
 
+  // Lane 149 (A0): the stored short gloss is cut to 20 characters with a
+  // trailing "…" ("instrumental…", "accusatif…"), which defeated the
+  // `(?:\s|$)` anchors below. Test the text without it.
+  const cut = /(?:\.{2,}|…)\s*$/.test(gloss);
+  gloss = gloss.replace(/\s*(?:\.{2,}|…)\s*$/, '');
+  if (!gloss) return false;
+
   // English grammatical patterns (English Wiktionary via kaikki.org)
   if (
     /^(short|inflection of|nominative|genitive|dative|accusative|instrumental|prepositional|comparative|superlative|alternative (spelling|form) of)(?:\s|$)/i.test(
@@ -205,9 +212,12 @@ export function isGrammatical(gloss: string): boolean {
       gloss
     ) ||
     // Verb tense, mood, and aspect patterns
-    /^(pass[ée]|pr[ée]sent|futur|imparfait|conditionnel|imp[ée]ratif|subjonctif|perfectif|imperfectif|infinitif|aspect)(?:\s|$)/i.test(
-      gloss
-    ) ||
+    // A bare "passé" or "présent" is a meaning (прошлый, "past"); it is a tense label only
+    // when more follows, or when the 20-character cut removed what followed (lane 149).
+    (cut
+      ? /^(pass[ée]|pr[ée]sent|futur|imparfait|conditionnel|imp[ée]ratif|subjonctif|perfectif|imperfectif|infinitif|aspect)(?:\s|$)/i
+      : /^(pass[ée]|pr[ée]sent|futur|imparfait|conditionnel|imp[ée]ratif|subjonctif|perfectif|imperfectif|infinitif|aspect)\s/i
+    ).test(gloss) ||
     // Person patterns (première/deuxième/troisième personne du...)
     /^(premi[èe]re|deuxi[èe]me|troisi[èe]me) personne/i.test(gloss) ||
     // Gender-form descriptions (Masculin singulier de..., Féminin pluriel de...)
@@ -368,7 +378,10 @@ export function truncateGloss(
   // Remove dangling particles after comma/semicolon
   // English: "to wander, to" -> "to wander"
   // French: "errer, de" -> "errer"
-  cleaned = cleaned.replace(/[,;]\s+(to|a|the|of|in|on|for|and|or|de|du|des|le|la|les|un|une|et|ou)$/i, '');
+  // French reflexive and contracted particles too (lane 149, A4): "se souvenir, se" -> "se souvenir".
+  cleaned = cleaned.replace(/[,;]\s+(to|a|the|of|in|on|for|and|or|de|du|des|le|la|les|un|une|et|ou|se|s’|s'|à|au|aux|en|y)$/i, '');
+  // A trailing elided word, "errer, d’un" -> "errer" (lane 149, A4).
+  cleaned = cleaned.replace(/[,;]\s+(?:[cdjlmnst]|qu|jusqu|lorsqu|puisqu)[’'][^\s,;]*$/i, '');
 
   // Remove trailing punctuation for cleaner appearance
   cleaned = cleaned.replace(/[,;:]+$/, '');
@@ -405,12 +418,38 @@ export function formatGlossForDisplay(
   word: string | null | undefined,
   language: GlossLanguage = 'en'
 ): string {
+  return formatGlossWithSource(gloss, pos, lemma, word, language).text;
+}
+
+/** A displayed gloss, and whether its French is a machine translation (lane 149). */
+export interface DisplayedGloss {
+  text: string;
+  /**
+   * True when the printed text is French that the gloss fill machine-translated
+   * from the English Wiktionary gloss: set from whichever entry supplied it, the
+   * form's own (`g.t`) or its lemma's. Curated and clitic glosses never are.
+   */
+  machine: boolean;
+}
+
+/**
+ * `formatGlossForDisplay`, with the machine-translation flag of the entry that
+ * supplied the text (brief r4, section 9, amendment 1). The text is identical.
+ */
+export function formatGlossWithSource(
+  gloss: string | BilingualGloss | null | undefined,
+  pos: string | null | undefined,
+  lemma: string | null | undefined,
+  word: string | null | undefined,
+  language: GlossLanguage = 'en'
+): DisplayedGloss {
+  const plain = (text: string): DisplayedGloss => ({ text, machine: false });
   // Curated glosses are hand-written and always clean — return as-is
   if (word && CURATED_GLOSSES.has(word.toLowerCase())) {
-    return extractGloss(CURATED_GLOSSES.get(word.toLowerCase())!, language);
+    return plain(extractGloss(CURATED_GLOSSES.get(word.toLowerCase())!, language));
   }
   if (lemma && CURATED_GLOSSES.has(lemma.toLowerCase())) {
-    return extractGloss(CURATED_GLOSSES.get(lemma.toLowerCase())!, language);
+    return plain(extractGloss(CURATED_GLOSSES.get(lemma.toLowerCase())!, language));
   }
 
   // Keep raw English gloss for lemma extraction (grammatical patterns
@@ -451,17 +490,22 @@ export function formatGlossForDisplay(
           // e.g., сделать's French gloss is "Perfectif de делать")
           const cleanedResolved = extractCleanGloss(resolved);
           if (!isGrammatical(cleanedResolved)) {
-            return truncateGloss(cleanedResolved, 5);
+            return { text: truncateGloss(cleanedResolved, 5), machine: isMachine(semanticGloss, language) };
           }
         }
       }
     }
     // Grammatical description with no semantic fallback: blank for pencil users
-    return '';
+    return plain('');
   }
 
   // Clean, semantic gloss — truncate to 5 words max for PDF display
-  return truncateGloss(cleanedGloss, 5);
+  return { text: truncateGloss(cleanedGloss, 5), machine: isMachine(gloss, language) };
+}
+
+/** The French of this gloss object is machine-translated (its entry carries `t`). */
+function isMachine(gloss: string | BilingualGloss | null | undefined, language: GlossLanguage): boolean {
+  return language === 'fr' && !!gloss && typeof gloss === 'object' && gloss.t === 1;
 }
 
 // ---------------------------------------------------------------------------
@@ -484,7 +528,7 @@ function attemptLemmaFallback(
   rawEnglishGloss: string,
   lemma: string | null | undefined,
   language: GlossLanguage
-): string {
+): DisplayedGloss {
   // Determine the lemma: explicit field first, then extract from English gloss
   const effectiveLemma =
     lemma || extractLemmaFromGloss(rawEnglishGloss);
@@ -496,7 +540,7 @@ function attemptLemmaFallback(
         CURATED_GLOSSES.get(effectiveLemma.toLowerCase())!,
         language
       );
-      if (curated) return curated;
+      if (curated) return { text: curated, machine: false };
     }
 
     // Look up lemma's semantic gloss in the dictionary
@@ -507,12 +551,12 @@ function attemptLemmaFallback(
         // Guard: the lemma's own gloss may also be grammatical (circular reference)
         const cleanedResolved = extractCleanGloss(resolved);
         if (!isGrammatical(cleanedResolved)) {
-          return truncateGloss(cleanedResolved, 5);
+          return { text: truncateGloss(cleanedResolved, 5), machine: isMachine(semanticGloss, language) };
         }
       }
     }
   }
 
   // No fallback available — blank for pencil users
-  return '';
+  return { text: '', machine: false };
 }

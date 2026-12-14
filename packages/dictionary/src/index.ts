@@ -14,6 +14,7 @@ export {
   getLemmaGloss,
   truncateGloss,
   formatGlossForDisplay,
+  formatGlossWithSource,
   setGlossDictionary,
   lookupFullEntry,
 } from './gloss';
@@ -42,6 +43,7 @@ export {
 } from './cyrillic';
 
 // Types
+export type { DisplayedGloss } from './gloss';
 export type {
   BilingualGloss,
   GlossLanguage,

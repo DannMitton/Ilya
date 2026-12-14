@@ -8,7 +8,7 @@
 	import { scrollToAnchor } from '$lib/scroll-to-anchor';
 	import { screenHidden, onReadingPopstate } from '$lib/reading-screens.svelte';
 	import { currentGuideAnchor } from '$lib/guide-anchors';
-	import GuideScreenLinks from './GuideScreenLinks.svelte'; import ReadingFind from './ReadingFind.svelte';
+	import GuideScreenLinks from './GuideScreenLinks.svelte'; import ReadingFind from './ReadingFind.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte';
 
 	interface Props {
 		language: Language;
@@ -312,7 +312,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-edit-a-gloss" class="run-in">Modifier une glose.</h4>
-							<p>Dans la fiche d’un mot, ouvrez DICTIONNAIRE et saisissez votre glose dans son champ. Elle remplace celle du dictionnaire sur la page et à l’impression. Elle appartient à ce chant, dans la langue où vous l’avez saisie, et elle demeure d’une transcription à l’autre, sauf si le mot qu’elle accompagne change. Choisissez <strong>Utiliser pour ce mot dans vos autres chants</strong> pour qu’elle s’affiche partout où le dictionnaire n’a pas de glose pour ce mot. Choisissez <strong>Ne plus utiliser</strong> pour la retirer.</p>
+							<p>Dans la fiche d’un mot, ouvrez DICTIONNAIRE et saisissez votre glose dans son champ. Elle remplace celle du dictionnaire sur la page et à l’impression. Elle appartient à ce chant, dans la langue où vous l’avez saisie, et elle demeure d’une transcription à l’autre, sauf si le mot qu’elle accompagne change. Choisissez <strong>Utiliser pour ce mot dans vos autres chants</strong> pour qu’elle s’affiche partout où le dictionnaire n’a pas de glose pour ce mot, ou seulement une traduction automatique. Choisissez <strong>Ne plus utiliser</strong> pour la retirer. Une glose marquée <GlossSigil kind="machine" size={11} /> est une traduction automatique. Vérifiez-la avec votre oreille de francophone et, quand vous le souhaitez, saisissez la vôtre dans le champ de glose de la fiche du mot. C’est alors la vôtre qui s’imprime, marquée comme la vôtre.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-ipa" class="run-in">Régler vos préférences pour l’API.</h4>
@@ -1079,7 +1079,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-edit-a-gloss" class="run-in">Edit a gloss.</h4>
-							<p>In a word’s card, open DICTIONARY and type your gloss in its field. Your gloss replaces the dictionary’s on the page and in print. It belongs to this song, in the language you typed it in, and it stays through later transcriptions unless the word beneath it changes. Choose <strong>Use for this word in your other songs</strong> to have your gloss fill in wherever the dictionary has none for that word. Choose <strong>Stop using</strong> to remove it.</p>
+							<p>In a word’s card, open DICTIONARY and type your gloss in its field. Your gloss replaces the dictionary’s on the page and in print. It belongs to this song, in the language you typed it in, and it stays through later transcriptions unless the word beneath it changes. Choose <strong>Use for this word in your other songs</strong> to have your gloss fill in wherever the dictionary has none for that word, or only a machine translation. Choose <strong>Stop using</strong> to remove it. A gloss marked <GlossSigil kind="machine" size={11} /> is a machine translation. Check it with your ear for French, and type your own in the gloss field on the word’s card whenever you like. Yours then prints in its place, marked as yours.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-ipa" class="run-in">Set your IPA preferences.</h4>

@@ -48,6 +48,8 @@ export interface GlossWord {
 	cleanWord: string;
 	gloss?: string;
 	lemma?: string;
+	/** Lane 149: the dictionary's gloss is a machine translation (`WordStackData.glossMachine`). */
+	glossMachine?: boolean;
 }
 
 const LANGUAGES: readonly Language[] = ['en', 'fr'];
@@ -127,9 +129,11 @@ export function withGlossEdit(
 export function glossFor(word: GlossWord, language: Language, songEdit: GlossEdit | undefined, glossary: GlossaryLookup | null | undefined): ResolvedGloss {
 	const own = songEdit?.[language];
 	if (own !== undefined) return { text: own, source: 'song' };
-	if (word.gloss) return { text: word.gloss, source: 'dictionary' };
+	if (word.gloss && !word.glossMachine) return { text: word.gloss, source: 'dictionary' };
+	// Lane 149, ruled by Dann 2026-12-14 06:07 UTC: the singer's glossary outranks a machine-translated gloss.
 	const kept = glossary?.get(word.lemma ?? '', word.cleanWord, language);
 	if (kept) return { text: kept, source: 'glossary' };
+	if (word.gloss) return { text: word.gloss, source: 'dictionary' };
 	return { text: '', source: 'none' };
 }
 
@@ -168,8 +172,8 @@ export function resolvedGlosses(
  * glossary's text is still hers: the song keeps it, so "Stop using" leaves the
  * song alone.
  */
-export function glossToWrite(typed: string, dictionaryGloss: string, glossaryText: string | undefined): string | null {
-	if (typed === '') return !dictionaryGloss && glossaryText ? '' : null;
+export function glossToWrite(typed: string, dictionaryGloss: string, glossaryText: string | undefined, dictionaryMachine = false): string | null {
+	if (typed === '') return (!dictionaryGloss || dictionaryMachine) && glossaryText ? '' : null;
 	return typed === dictionaryGloss ? null : typed;
 }
 
@@ -177,7 +181,7 @@ export function glossToWrite(typed: string, dictionaryGloss: string, glossaryTex
  * WHICH LINE STANDS UNDER THE INSPECTOR'S FIELD (row 179, step 3). The offer is a
  * STATE OF THE FIELD, not an event (brief, Fable r2 amendment 1): it stands
  * whenever she has typed an edit of her own in this language, the dictionary's
- * gloss in this language is empty, the glossary has no entry for the word, and
+ * gloss in this language is empty or a machine translation (lane 149), the glossary has no entry for the word, and
  * she has not said "Not now" for this word in this song. The line "From your
  * other songs" stands where the field shows the glossary's fill.
  */
@@ -185,11 +189,13 @@ export function glossLine(input: {
 	source: GlossSource | undefined;
 	songEdit: string | undefined;
 	dictionaryGloss: string;
+	/** Lane 149: the dictionary's gloss is a machine translation, so a correction typed over it is offered for keeping too. */
+	dictionaryMachine?: boolean;
 	glossaryText: string | undefined;
 	dismissed: boolean;
 }): 'offer' | 'fromGlossary' | null {
 	if (input.source === 'glossary') return 'fromGlossary';
-	if (input.songEdit && !input.dictionaryGloss && input.glossaryText === undefined && !input.dismissed) return 'offer';
+	if (input.songEdit && (!input.dictionaryGloss || input.dictionaryMachine) && input.glossaryText === undefined && !input.dismissed) return 'offer';
 	return null;
 }
 

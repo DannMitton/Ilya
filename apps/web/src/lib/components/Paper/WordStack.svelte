@@ -6,6 +6,8 @@
 	import { splitBreakMark } from '$lib/syntactic-break';
 	import { shownIpa, reconActiveFor } from './shown-ipa';
 	import { isCliticWord, isVerifyWord } from './verify-words';
+	import GlossSigil from './GlossSigil.svelte';
+	import { glossSigilFor } from './gloss-sigil';
 
 	interface Props {
 		word: WordStackData;
@@ -15,6 +17,8 @@
 		spotReconstituted?: boolean;
 		adjacentCliticReconstituted?: boolean;
 		glossOverride?: string;
+		/** Lane 149: where `glossOverride` came from (`ResolvedGloss.source`), so the gloss-end sigil knows whose it is. */
+		glossSource?: string;
 		/** Rows 109 and 110: a poem word the song does not set, drawn grey as Input's Poem view draws it. */
 		muted?: boolean;
 		onwordclick?: (word: WordStackData) => void;
@@ -30,7 +34,7 @@
 		probe?: boolean;
 	}
 
-	let { word, notationPrefs, showStressDiacritics = false, language = 'en', spotReconstituted = false, adjacentCliticReconstituted = false, glossOverride, muted = false, onwordclick, selected = false, probe = false }: Props = $props();
+	let { word, notationPrefs, showStressDiacritics = false, language = 'en', spotReconstituted = false, adjacentCliticReconstituted = false, glossOverride, glossSource, muted = false, onwordclick, selected = false, probe = false }: Props = $props();
 
 	// Bidirectional XOR: spot always inverts the global setting for this word.
 	// Global OFF + spot ON → reconstituted. Global ON + spot ON → reduced.
@@ -96,6 +100,9 @@
 	});
 
 	const isClitic = $derived(isCliticWord(word));
+
+	// Lane 149: the gloss-end sigil, a circled T for a machine translation (French), the torso for the singer's own gloss.
+	const glossSigil = $derived(glossSigilFor(word, language, glossOverride !== undefined ? { text: glossOverride, source: glossSource ?? 'song' } : undefined));
 
 	// Show provenance icon only for non-standard sources (not dictionary, supplement, clitic)
 	const showProvenance = $derived(
@@ -187,7 +194,7 @@
 	     Empty glosses produce a blank row at the same height,
 	     keeping Cyrillic baseline consistent across all stacks. -->
 	<span class="gloss-row" class:clitic-gloss={isClitic && displayGloss}>
-		{displayGloss || '\u00A0'}
+		{displayGloss || '\u00A0'}{#if glossSigil && displayGloss}<GlossSigil kind={glossSigil} />{/if}
 	</span>
 
 	<!-- VERIFY label for inferred stress: sits on the bottom border, interrupting it -->
@@ -297,6 +304,11 @@
 		color: var(--sage-ink);
 		white-space: nowrap;
 		min-height: 1.04rem;
+	}
+
+	/* Lane 149: the gloss-end sigil sits 2px after the gloss, in flow, so the page-fit probe measures it. */
+	.gloss-row :global(.gloss-sigil) {
+		margin-left: 2px;
 	}
 
 	/* Clitic: IPA shows arrow, gloss shows role */
