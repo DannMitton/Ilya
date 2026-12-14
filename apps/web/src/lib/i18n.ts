@@ -2764,8 +2764,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// Rhyme lane 135, ruled by Dann 2026-12-11 15:00 Toronto: the line under the Stage reading box, naming the rhyming word (no IPA: the vowel follows the singer's notation).
 	'inspector.rhyme.inForce':     { en: 'Sung to rhyme with «{word}» (Grayson 2012, p. 302).', fr: 'Se chante de façon à rimer avec «\u00a0{word}\u00a0» (Grayson 2012, p. 302).' },
 	'inspector.rhyme.setAside':    { en: 'Stage reading, in place of the rhyme with «{word}».', fr: 'Prononciation scénique, plutôt que la rime avec «\u00a0{word}\u00a0».' },
-	// Lane 157 part 5: the word card's line for a loanword read by Grayson's Appendix F (pp. 344-353). DRAFT, wording owed to Dann.
-	'inspector.loanword':          { en: 'Sung as a loanword (Grayson 2012, p. 344). In everyday speech, it may follow the ordinary rules.', fr: 'Se chante comme un mot d’emprunt (Grayson 2012, p. 344). Dans la langue courante, il peut suivre les règles habituelles.' },
+	// Lane 157 part 5: the word card's line for a loanword read by Grayson's Appendix F (pp. 344-353). Wording delegated by Dann, final 2026-12-14.
+	'inspector.loanword':          { en: 'A loanword. This reading follows lyric diction, which can differ from everyday speech (Grayson 2012, p. 344).', fr: 'Mot d’emprunt. Cette lecture suit la diction lyrique, qui peut différer de la prononciation parlée (Grayson 2012, p. 344).' },
 	'inspector.resetWordAria':     { en: 'Reset word to engine defaults', fr: 'Réinitialiser le mot aux valeurs par défaut' },
 	'inspector.editGlossAria':     { en: 'Edit gloss',                   fr: 'Modifier la glose' },
 	// Lane 149, ruled by Dann 2026-12-14 06:01 UTC: the word card's line beside the circled T, above the gloss field.

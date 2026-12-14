@@ -2594,8 +2594,8 @@
   "абсентеист": {
     "stress": 3,
     "gloss": {
-      "en": "absinthe drinker",
-      "fr": "buveur d’absinthe"
+      "en": "absentee; non-voter",
+      "fr": "absentéiste, abstentionniste"
     },
     "lemma": "абсентеист",
     "source": "supplement"
@@ -2612,8 +2612,8 @@
   "антре": {
     "stress": 1,
     "gloss": {
-      "en": "entrée",
-      "fr": "entrée"
+      "en": "entrance (on stage)",
+      "fr": "entrée (en scène)"
     },
     "lemma": "антре",
     "source": "supplement"
@@ -2639,7 +2639,7 @@
   "бельведер": {
     "stress": 2,
     "gloss": {
-      "en": "belvedere; gazebo",
+      "en": "belvedere",
       "fr": "belvédère"
     },
     "lemma": "бельведер",
@@ -2712,8 +2712,8 @@
   "дульцинея": {
     "stress": 2,
     "gloss": {
-      "en": "Dulcinea",
-      "fr": "Dulcinée"
+      "en": "Dulcinea; sweetheart",
+      "fr": "Dulcinée, dulcinée"
     },
     "lemma": "дульцинея",
     "source": "supplement",
@@ -2750,7 +2750,7 @@
     "stress": 2,
     "gloss": {
       "en": "Meistersinger",
-      "fr": "maître chanteur"
+      "fr": "maître chanteur (Meistersinger)"
     },
     "lemma": "мейстерзингер",
     "source": "supplement"
@@ -2768,7 +2768,7 @@
     "stress": 2,
     "gloss": {
       "en": "Minnesinger",
-      "fr": "minnesinger"
+      "fr": "minnesänger"
     },
     "lemma": "миннезингер",
     "source": "supplement"

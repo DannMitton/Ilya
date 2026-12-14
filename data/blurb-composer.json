@@ -1120,51 +1120,51 @@
     },
     "lexical-soft:н": {
       "en": {
-        "template": "In ангел and its derivatives, ⟨н⟩ is sung soft, [ɲ], before the soft [ɡʲ]. A soft velar does not usually soften the consonant before it.",
+        "template": "In ангел and the words built on it, sing ⟨н⟩ soft, [ɲ], before the soft [ɡʲ]. Elsewhere, a consonant before a soft velar usually stays hard.",
         "citation": "p. 288"
       },
       "fr": {
-        "template": "Dans ангел et ses dérivés, ⟨н⟩ se chante palatalisé, [ɲ], devant le [ɡʲ] palatalisé. D’ordinaire, une vélaire palatalisée ne palatalise pas la consonne qui la précède.",
+        "template": "Dans ангел et les mots qui en dérivent, chantez ⟨н⟩ palatalisé, [ɲ], devant le [ɡʲ] palatalisé. Ailleurs, une consonne devant une vélaire palatalisée reste d’ordinaire dure.",
         "citation": "p. 288"
       },
       "standalone": true
     },
     "aga-aspirate:г": {
       "en": {
-        "template": "In the interjection ага, ⟨г⟩ is sung [h]: a very old reading kept in this one word.",
+        "template": "In the interjection ага, sing ⟨г⟩ as [h], an old pronunciation kept in this word.",
         "citation": "p. 288"
       },
       "fr": {
-        "template": "Dans l’interjection ага, ⟨г⟩ se chante [h]\u00a0: une prononciation très ancienne, conservée dans ce seul mot.",
+        "template": "Dans l’interjection ага, chantez ⟨г⟩ comme [h], une prononciation ancienne conservée dans ce mot.",
         "citation": "p. 288"
       },
       "standalone": true
     },
     "lexical-hard:с": {
       "en": {
-        "template": "In сейчас, ⟨с⟩ is sung hard, [s], by a strong tradition, though the rules would soften it.",
+        "template": "In сейчас, sing ⟨с⟩ hard, [s]. Tradition keeps it hard, though the rules would soften it.",
         "citation": "p. 288"
       },
       "fr": {
-        "template": "Dans сейчас, ⟨с⟩ se chante dur, [s], selon une tradition bien établie, alors que les règles le palataliseraient.",
+        "template": "Dans сейчас, chantez ⟨с⟩ dur, [s]. La tradition le garde dur, alors que les règles le palataliseraient.",
         "citation": "p. 288"
       },
       "standalone": true
     },
     "seychas:е": {
       "en": {
-        "template": "In сейчас, ⟨е⟩ is sung [i]. Grayson also gives [e]: [se ˈtʃʲɑs].",
+        "template": "In сейчас, sing ⟨е⟩ as [i]. Grayson also gives [e]: [se ˈtʃʲɑs].",
         "citation": "p. 288"
       },
       "fr": {
-        "template": "Dans сейчас, ⟨е⟩ se chante [i]. Grayson donne aussi [e]\u00a0: [se ˈtʃʲɑs].",
+        "template": "Dans сейчас, chantez ⟨е⟩ comme [i]. Grayson donne aussi [e]\u00a0: [se ˈtʃʲɑs].",
         "citation": "p. 288"
       },
       "standalone": true
     },
     "silent-tradition:й": {
       "en": {
-        "template": "In сейчас, sing straight from [i] to [tʃʲ]: ⟨й⟩ is written but not sung.",
+        "template": "In сейчас, move straight from [i] to [tʃʲ]: ⟨й⟩ is written but not sung.",
         "citation": "p. 288"
       },
       "fr": {
@@ -1175,33 +1175,33 @@
     },
     "tantsevat:е": {
       "en": {
-        "template": "In танцевать and its derivatives, the unstressed ⟨е⟩ after ⟨ц⟩ is sung [ɑ], an Old Muscovite tradition, where the rules give [ɨ].",
+        "template": "In танцевать and the words built on it, sing the unstressed ⟨е⟩ after ⟨ц⟩ as [ɑ], an Old Muscovite tradition. The usual rule gives [ɨ].",
         "citation": "p. 288"
       },
       "fr": {
-        "template": "Dans танцевать et ses dérivés, le ⟨е⟩ inaccentué après ⟨ц⟩ se chante [ɑ], selon une tradition du vieux parler moscovite, là où les règles donnent [ɨ].",
+        "template": "Dans танцевать et les mots qui en dérivent, chantez [ɑ] pour le ⟨е⟩ atone après ⟨ц⟩, selon l’ancienne tradition moscovite. La règle habituelle donne [ɨ].",
         "citation": "p. 288"
       },
       "standalone": true
     },
     "cluster-assimilation:чн": {
       "en": {
-        "template": "In a few common words, such as конечно, скучно, and скучный, ⟨чн⟩ is sung [ʃn]. Others keep [tʃʲn], as конечный does.",
+        "template": "In a few common words, such as конечно, скучно, and скучный, sing ⟨чн⟩ as [ʃn]. Other words keep [tʃʲn], as конечный does.",
         "citation": "p. 239"
       },
       "fr": {
-        "template": "Dans quelques mots courants, comme конечно, скучно et скучный, ⟨чн⟩ se chante [ʃn]. D’autres gardent [tʃʲn], comme конечный.",
+        "template": "Dans quelques mots courants, comme конечно, скучно et скучный, chantez ⟨чн⟩ comme [ʃn]. Les autres gardent [tʃʲn], comme конечный.",
         "citation": "p. 239"
       },
       "standalone": true
     },
     "cluster-assimilation:чт": {
       "en": {
-        "template": "In что and its derivatives, such as чтобы, ничто, and что-то, ⟨чт⟩ is sung [ʃt]. нечто keeps [tʃʲt].",
+        "template": "In что and the words built on it, such as чтобы, ничто, and что-то, sing ⟨чт⟩ as [ʃt]. The word нечто keeps [tʃʲt].",
         "citation": "p. 240"
       },
       "fr": {
-        "template": "Dans что et ses dérivés, comme чтобы, ничто et что-то, ⟨чт⟩ se chante [ʃt]. нечто garde [tʃʲt].",
+        "template": "Dans что et les mots qui en dérivent, comme чтобы, ничто et что-то, chantez ⟨чт⟩ comme [ʃt]. Le mot нечто garde [tʃʲt].",
         "citation": "p. 240"
       },
       "standalone": true
@@ -1219,33 +1219,33 @@
     },
     "geminate-single:рр": {
       "en": {
-        "template": "Sing ⟨рр⟩ as one [r]: inside a word, this pair is always a single consonant.",
+        "template": "Sing ⟨рр⟩ as one [r]: inside a word, this pair is always single.",
         "citation": "p. 228"
       },
       "fr": {
-        "template": "Chantez ⟨рр⟩ comme un seul [r]\u00a0: à l’intérieur d’un mot, cette paire est toujours une seule consonne.",
+        "template": "Chantez ⟨рр⟩ comme un seul [r]\u00a0: à l’intérieur d’un mot, cette paire est toujours simple.",
         "citation": "p. 228"
       },
       "standalone": true
     },
     "geminate-single:вв": {
       "en": {
-        "template": "Sing ⟨вв⟩ as one consonant here: inside a word, this pair is single. At the start of a word, as in ввоз, it doubles.",
+        "template": "Sing ⟨вв⟩ as one consonant: inside a word, this pair is single. At the start of a word, as in ввоз, sing both.",
         "citation": "p. 228"
       },
       "fr": {
-        "template": "Chantez ici ⟨вв⟩ comme une seule consonne\u00a0: à l’intérieur d’un mot, cette paire est simple. En début de mot, comme dans ввоз, elle se double.",
+        "template": "Chantez ⟨вв⟩ comme une seule consonne\u00a0: à l’intérieur d’un mot, cette paire est simple. En début de mot, comme dans ввоз, chantez les deux.",
         "citation": "p. 228"
       },
       "standalone": true
     },
     "geminate-single:бб": {
       "en": {
-        "template": "Sing ⟨бб⟩ as one soft [bʲ]: before ⟨и⟩ or ⟨е⟩, this pair is a single consonant.",
+        "template": "Sing ⟨бб⟩ as one soft [bʲ]: before ⟨и⟩ or ⟨е⟩, this pair is single.",
         "citation": "p. 228"
       },
       "fr": {
-        "template": "Chantez ⟨бб⟩ comme un seul [bʲ] palatalisé\u00a0: devant ⟨и⟩ ou ⟨е⟩, cette paire est une seule consonne.",
+        "template": "Chantez ⟨бб⟩ comme un seul [bʲ] palatalisé\u00a0: devant ⟨и⟩ ou ⟨е⟩, cette paire est simple.",
         "citation": "p. 228"
       },
       "standalone": true
@@ -1285,11 +1285,11 @@
     },
     "geminate-single:пп": {
       "en": {
-        "template": "Sing ⟨пп⟩ as one consonant. After a stressed vowel, a slightly longer [pː] is a stylistic option.",
+        "template": "Sing ⟨пп⟩ as one consonant. After a stressed vowel, you may lengthen it slightly, [pː], for style.",
         "citation": "p. 230"
       },
       "fr": {
-        "template": "Chantez ⟨пп⟩ comme une seule consonne. Après une voyelle accentuée, un [pː] un peu plus long est une option de style.",
+        "template": "Chantez ⟨пп⟩ comme une seule consonne. Après une voyelle accentuée, vous pouvez l’allonger un peu, [pː], si le style s’y prête.",
         "citation": "p. 230"
       },
       "standalone": true
@@ -1318,11 +1318,11 @@
     },
     "loanword": {
       "en": {
-        "template": "In this loanword, sing ⟨{char}⟩ as [{ipa}], a full vowel.",
+        "template": "In this loanword, sing ⟨{char}⟩ as [{ipa}].",
         "citation": "p. 344"
       },
       "fr": {
-        "template": "Dans ce mot d’emprunt, chantez ⟨{char}⟩ comme un [{ipa}], une voyelle pleine.",
+        "template": "Dans ce mot d’emprunt, chantez ⟨{char}⟩ comme [{ipa}].",
         "citation": "p. 344"
       },
       "standalone": true
