@@ -325,15 +325,16 @@ describe('the words', () => {
 		expect(runsText(p.notes[0].close!)).toBe('Explore these questions in your practice and with your teacher. Mark these notes in your score.');
 		expect(p.budgetSlots).toBe(0);
 	});
+	// QUEUE row 130, item D: the question's citation is the fact's, word for word, so it prints once.
 	it('item 9 joins the comment at its arrival note, else takes a budget slot', () => {
 		const L = COMMENT_DEFAULTS.leapSemitones;
 		const e = run([{ midi: 66 - L, vowel: 'a', band: 'open' }, { midi: 66, vowel: 'a', band: 'open', leap: L }], 'soprano');
 		const joined = eventPage({ events: e, language: 'en', barOf: (k) => String(k + 1), commentIds: new Set(['e1']) });
 		expect(joined.notes).toHaveLength(0);
-		expect(runsText(joined.joins.get('e1')!)).toBe(`${cited('This leap crosses a resonance change for the vowel.', 'leap.fact')} ${cited('What helps the vowel carry across the leap?', 'leap.question')}`);
+		expect(runsText(joined.joins.get('e1')!)).toBe(`${cited('This leap crosses a resonance change for the vowel.', 'leap.fact')} What helps the vowel carry across the leap?`);
 		const alone = eventPage({ events: e, language: 'en', barOf: (k) => String(k + 1), commentIds: new Set() });
 		expect(alone.budgetSlots).toBe(1);
-		expect(runsText(alone.notes[0].paragraphs[0])).toBe(`${cited('In bar 2, the leap crosses a resonance change for the vowel.', 'leap.fact')} ${cited('What helps the vowel carry across the leap?', 'leap.question')}`);
+		expect(runsText(alone.notes[0].paragraphs[0])).toBe(`${cited('In bar 2, the leap crosses a resonance change for the vowel.', 'leap.fact')} What helps the vowel carry across the leap?`);
 	});
 	it('a Q6 topic set to no hides its notes', () => {
 		const e = run([{ midi: HANDOFF_SPAN.low, vowel: 'a', held: true, band: 'open' }], 'soprano');

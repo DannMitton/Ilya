@@ -447,7 +447,16 @@ export interface CommentsSelection {
 
 export function selectComments(
 	all: readonly NoteComment[],
-	options: { phraseCount: number; defaults?: CommentDefaults } = { phraseCount: 0 },
+	options: {
+		phraseCount: number;
+		defaults?: CommentDefaults;
+		/**
+		 * QUEUE row 130 (Dann 2026-10-14, explain once, then point back): the budget counts demands, not notes. Comments
+		 * with the same key form one group; groups rank by their strongest member (`byStakes`), and a group is never split
+		 * between the page and "more". Absent: every comment is its own group, as before.
+		 */
+		groupBy?: (c: NoteComment) => string | null;
+	} = { phraseCount: 0 },
 ): CommentsSelection {
 	const d = options.defaults ?? COMMENT_DEFAULTS;
 	const hiddenBySettings = all.filter((c) => c.kinds.length === 0).length;
@@ -462,9 +471,14 @@ export function selectComments(
 	}
 	const ranked = [...live].sort(byStakes);
 	const performance = (a: NoteComment, b: NoteComment) => a.order - b.order;
+	const keyOf = (c: NoteComment) => options.groupBy?.(c) ?? `\u0000${c.eventId}`;
+	// The groups in rank order: a group ranks where its strongest member does.
+	const groups: string[] = [];
+	for (const c of ranked) if (!groups.includes(keyOf(c))) groups.push(keyOf(c));
+	const onPage = new Set(groups.slice(0, d.budget));
 	return {
-		shown: ranked.slice(0, d.budget).sort(performance),
-		more: ranked.slice(d.budget).sort(performance),
+		shown: ranked.filter((c) => onPage.has(keyOf(c))).sort(performance),
+		more: ranked.filter((c) => !onPage.has(keyOf(c))).sort(performance),
 		hiddenBySettings,
 		rarityDeferred,
 		heavy,

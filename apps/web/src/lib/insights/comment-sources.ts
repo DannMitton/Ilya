@@ -210,6 +210,8 @@ export function pagesOf(rows: readonly CitedRow[], language: 'en' | 'fr'): strin
 export function shortCitation(rowIds: string | readonly string[], language: 'en' | 'fr', dropAuthor = false, minimal = false): Run[] {
 	const rows = (typeof rowIds === 'string' ? [rowIds] : rowIds).map((id) => ROWS[id]);
 	const w = WORKS[rows[0].work];
+	// Chicago author-date (Dann 2026-12-08, INSIGHTS citations short in text, full in Further reading): "(Miller 1986, p. 158)";
+	// the author stays even where the sentence names it ("Bozeman suggests …"), since a sentence can come between. Lane 142 moved the observations onto it.
 	if (minimal) return [{ text: `(${authorIn(w.author, language)} ${w.year}, ${pagesOf(rows, language)})` }];
 	return [
 		{ text: dropAuthor ? '(' : `(${authorIn(w.author, language)}, ` },

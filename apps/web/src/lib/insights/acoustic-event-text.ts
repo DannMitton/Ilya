@@ -24,6 +24,8 @@ export interface EventNote {
 	paragraphs: Run[][];
 	/** QUEUE row 69: the note rests on a placeholder fR1 and says so in its own sentence. */
 	placeholder?: string;
+	/** QUEUE row 130: the placeholder vowels the note rests on, so the page can print each sentence once and keep every dashed rule. */
+	placeholderVowels?: string[];
 	/** The pointer and the pencil, once per section, on the last note: drawn after its placeholder sentence and outside its dashed rule, since they close the section, not the finding. */
 	close?: Run[];
 	/** Every row the note cites, for Further reading. */
@@ -115,13 +117,29 @@ function space(runs: Run[][]): Run[] {
 	return runs.flatMap((r, n) => (n === 0 ? r : [{ text: ' ' }, ...r]));
 }
 
+/**
+ * A CITATION PRINTED TWICE IN A ROW PRINTS ONCE (QUEUE row 130, item D; Fable's review of the brief, 2026-12-14). A
+ * question whose short citation is word for word the one just before it prints bare; its rows still reach Further
+ * reading through the note's `rows`.
+ */
+function onceCited(sentences: ReadonlyArray<{ runs: Run[]; question?: boolean; bare?: Run[]; citeText?: string }>): Run[][] {
+	return sentences.map((s, k) => {
+		const prev = sentences[k - 1];
+		return s.question && s.bare && s.citeText && prev?.citeText === s.citeText ? s.bare : s.runs;
+	});
+}
+
 function topicOn(item: EventItem, intake: IntakeAnswers | undefined): boolean {
 	const topic = EVENT_TOPIC[item];
 	return topic === null || intake?.topics?.[topic] !== false;
 }
 
+function placeholderVowelsOf(places: readonly Place[], i: EventPageInputs): string[] {
+	return [...new Set(places.flatMap((p) => p.vowels))].filter((v) => i.placeholders?.has(v));
+}
+
 function placeholderOf(places: readonly Place[], i: EventPageInputs): string | undefined {
-	const vowels = [...new Set(places.flatMap((p) => p.vowels))].filter((v) => i.placeholders?.has(v));
+	const vowels = placeholderVowelsOf(places, i);
 	if (vowels.length === 0) return undefined;
 	if (vowels.length === 1) return fill(t(i.generic ? 'placeholder.comment.generic' : 'placeholder.comment', i.language), { vowel: `[${vowels[0]}]` });
 	return fill(t(i.generic ? 'placeholder.event.many.generic' : 'placeholder.event.many', i.language), { vowels: vowelList(vowels, i.language) });
@@ -140,7 +158,8 @@ export function eventPage(i: EventPageInputs): EventPage {
 	const ringedPlaces: Place[] = [];
 
 	const byItem = (item: EventItem) => events.places.filter((p) => p.item === item);
-	type Sentence = { runs: Run[]; question?: boolean; rows: readonly string[] };
+	/* `bare` and `citeText` (QUEUE row 130, item D): a question whose citation repeats the one just before it prints it once (`onceCited`). */
+	type Sentence = { runs: Run[]; question?: boolean; rows: readonly string[]; bare?: Run[]; citeText?: string };
 	const note = (item: EventItem, places: Place[], sentences: Sentence[], bars: string[] = barsOf(places, i), lead: Sentence[] = []) => {
 		if (places.length === 0) return;
 		if (!topicOn(item, i.intake)) {
@@ -150,14 +169,13 @@ export function eventPage(i: EventPageInputs): EventPage {
 		questions += [...lead, ...sentences].filter((s) => s.question).length;
 		placesPrinted += places.reduce((n, p) => n + p.heads.length, 0);
 		const ph = placeholderOf(places, i);
-		const paragraphs = [...(lead.length ? [space(lead.map((s) => s.runs))] : []), space(sentences.map((s) => s.runs))];
-		notes.push({ item, order: places[0].order, paragraphs, ...(ph ? { placeholder: ph } : {}), rows: [...lead, ...sentences].flatMap((s) => [...s.rows]), bars });
+		const paragraphs = [...(lead.length ? [space(onceCited(lead))] : []), space(onceCited(sentences))];
+		notes.push({ item, order: places[0].order, paragraphs, ...(ph ? { placeholder: ph, placeholderVowels: placeholderVowelsOf(places, i) } : {}), rows: [...lead, ...sentences].flatMap((s) => [...s.rows]), bars });
 	};
-	const line = (key: string, slot: EventLine | null, bars: string[] | null, vars: Record<string, string> = {}, question = false) => ({
-		runs: withCite(bars ? placed(key, bars, language, vars) : fill(T(key), vars), slot, language),
-		question,
-		rows: slot ? EVENT_CITATIONS[slot] : [],
-	});
+	const line = (key: string, slot: EventLine | null, bars: string[] | null, vars: Record<string, string> = {}, question = false): Sentence => {
+		const text = bars ? placed(key, bars, language, vars) : fill(T(key), vars);
+		return { runs: withCite(text, slot, language), question, rows: slot ? EVENT_CITATIONS[slot] : [], bare: [{ text }], citeText: slot ? runsText(cite(slot, language)) : '' };
+	};
 
 	// Item 4, the whoop note: one note for every ringed place.
 	const whoop = byItem('whoop');
@@ -202,7 +220,7 @@ export function eventPage(i: EventPageInputs): EventPage {
 		if (!topicOn('mezzoPlace', i.intake)) hidden++;
 		else {
 			questions++;
-			notes.push({ item: 'mezzoPlace', order: -1, paragraphs: [space(share.map((s) => s.runs))], rows: share.flatMap((s) => [...s.rows]), bars: [] });
+			notes.push({ item: 'mezzoPlace', order: -1, paragraphs: [space(onceCited(share))], rows: share.flatMap((s) => [...s.rows]), bars: [] });
 		}
 	}
 	// Item 7, the colour change.
@@ -219,15 +237,16 @@ export function eventPage(i: EventPageInputs): EventPage {
 	const alone: Place[] = [];
 	for (const p of leaps) {
 		if (i.commentIds.has(p.eventId) && topicOn('leap', i.intake)) {
-			joins.set(p.eventId, space([withCite(T('insights.event.leap.fact'), 'leap.fact', language), withCite(T('insights.event.leap.question'), 'leap.question', language)]));
+			joins.set(p.eventId, space(onceCited([line('insights.event.leap.fact', 'leap.fact', null), line('insights.event.leap.question', 'leap.question', null, {}, true)])));
 			questions++;
 		} else alone.push(p);
 	}
 	if (alone.length) {
 		const bars = barsOf(alone, i);
 		const many = bars.length > 1;
+		const leadText = fill(T(many ? 'insights.event.leap.lead.many' : 'insights.event.leap.lead.one'), { bars: joinList(bars, language) });
 		note('leap', alone, [
-			{ runs: withCite(fill(T(many ? 'insights.event.leap.lead.many' : 'insights.event.leap.lead.one'), { bars: joinList(bars, language) }), 'leap.fact', language), rows: EVENT_CITATIONS['leap.fact'] },
+			{ runs: withCite(leadText, 'leap.fact', language), rows: EVENT_CITATIONS['leap.fact'], bare: [{ text: leadText }], citeText: runsText(cite('leap.fact', language)) },
 			line('insights.event.leap.question', 'leap.question', null, {}, true),
 		]);
 	}

@@ -146,11 +146,11 @@ const at = (cs: NoteComment[], id: string) => cs.find((c) => c.eventId === id);
  * octave index, as in English, so E4 is « E4 » (QUEUE row 68, superseding row 66's solfège).
  */
 const FR_E4 =
-	"Ce [i] sur E4 se prolonge environ 4 secondes, au-dessus de la première résonance (fR1) de votre [i]. Ici, le [i] tend de lui-même vers un timbre youhou; mais le resserrer au lieu d'ouvrir la bouche tend à l'amincir (Bozeman, Kinesthetic Voice Pedagogy 2, 2021, p. 97 et 115). Vous pourriez laisser la mâchoire descendre avec la hauteur, la pointe de la langue vers l'avant, et observer si le [i] garde sa couleur (Miller, Solutions for Singers, 2004, p. 163).";
+	"Ce [i] sur E4 se prolonge environ 4 secondes, au-dessus de la première résonance (fR1) de votre [i]. Ici, le [i] tend de lui-même vers un timbre youhou; mais le resserrer au lieu d'ouvrir la bouche tend à l'amincir (Bozeman 2021, p. 97 et 115). Vous pourriez laisser la mâchoire descendre avec la hauteur, la pointe de la langue vers l'avant, et observer si le [i] garde sa couleur (Miller 2004, p. 163).";
 const FR_EB4 =
-	"Ce [ɛ] sur E♭4 se prolonge environ 3 secondes, juste après la hauteur où votre [ɛ] change de timbre (autour de D4). La couleur tend ici à se fermer d'elle-même; mais la garder ouverte peut la pousser vers un cri (Bozeman, Practical Vocal Acoustics, 2025, p. 45 et 65). Bozeman propose de garder une posture vocalique assez fermée tout au long du changement de timbre, et un peu au-delà. Observez si la couleur se ferme plus facilement (Kinesthetic Voice Pedagogy 2, 2021, p. 18-19).";
+	"Ce [ɛ] sur E♭4 se prolonge environ 3 secondes, juste après la hauteur où votre [ɛ] change de timbre (autour de D4). La couleur tend ici à se fermer d'elle-même; mais la garder ouverte peut la pousser vers un cri (Bozeman 2025, p. 45 et 65). Bozeman propose de garder une posture vocalique assez fermée tout au long du changement de timbre, et un peu au-delà. Observez si la couleur se ferme plus facilement (Bozeman 2021, p. 18-19).";
 const FR_D4 =
-	"Ce [u] sur D4 se situe juste au-dessus de votre secondo passaggio et un peu en dessous de la première résonance de votre [u]. Ici, le [u] tend à s'ouvrir un peu de lui-même (Miller, The Structure of Singing, 1986, p. 158); mais le garder fermé tend vers un timbre youhou (Bozeman, Practical Vocal Acoustics, 2025, p. 94). Si cela convient à votre voix, laissez-le pencher vers [ʊ], et observez si le [u] garde sa couleur.";
+	"Ce [u] sur D4 se situe juste au-dessus de votre secondo passaggio et un peu en dessous de la première résonance de votre [u]. Ici, le [u] tend à s'ouvrir un peu de lui-même (Miller 1986, p. 158); mais le garder fermé tend vers un timbre youhou (Bozeman 2025, p. 94). Si cela convient à votre voix, laissez-le pencher vers [ʊ], et observez si le [u] garde sa couleur.";
 const POINTS: (IntakePoint | undefined)[] = [1, 2, 3, 4, 5, 'not-sure', undefined];
 
 describe('the intake answers', () => {
@@ -361,7 +361,7 @@ describe("the three rendered comments reproduce Dann's ratified r7 text", () => 
 	it('E4 [i], English and French', () => {
 		const en = forced(at(t01, 'e4')!, T01, 'en');
 		expect(en.text).toBe(
-			'This [i] on E4 is sustained for about 4 seconds, above the first resonance (fR1) of your [i]. Here the [i] tends toward whoop timbre on its own; but narrowing it instead of opening the mouth tends to thin it (Bozeman, Kinesthetic Voice Pedagogy 2, 2021, pp. 97 and 115). You might let the jaw drop with the pitch, tongue tip forward, and notice whether the [i] keeps its colour (Miller, Solutions for Singers, 2004, p. 163).',
+			'This [i] on E4 is sustained for about 4 seconds, above the first resonance (fR1) of your [i]. Here the [i] tends toward whoop timbre on its own; but narrowing it instead of opening the mouth tends to thin it (Bozeman 2021, pp. 97 and 115). You might let the jaw drop with the pitch, tongue tip forward, and notice whether the [i] keeps its colour (Miller 2004, p. 163).',
 		);
 		expect(en.r.hidden).toHaveLength(1);
 		expect(forced(at(t01, 'e4')!, T01, 'fr').text).toBe(FR_E4);
@@ -369,7 +369,7 @@ describe("the three rendered comments reproduce Dann's ratified r7 text", () => 
 	it('E♭4 [ɛ], English and French', () => {
 		const en = forced(t02[0], T02, 'en', false);
 		expect(en.text).toBe(
-			'This [ɛ] on E♭4 is sustained for about 3 seconds, just past where your [ɛ] turns (about D4). The colour tends to close here on its own; but keeping it open can nudge it toward a yell (Bozeman, Practical Vocal Acoustics, 2025, pp. 45 and 65). Bozeman suggests keeping a fairly close vowel posture through the turn and a little beyond it. Notice whether the colour closes more easily (Kinesthetic Voice Pedagogy 2, 2021, pp. 18 to 19).',
+			'This [ɛ] on E♭4 is sustained for about 3 seconds, just past where your [ɛ] turns (about D4). The colour tends to close here on its own; but keeping it open can nudge it toward a yell (Bozeman 2025, pp. 45 and 65). Bozeman suggests keeping a fairly close vowel posture through the turn and a little beyond it. Notice whether the colour closes more easily (Bozeman 2021, pp. 18 to 19).',
 		);
 		expect(en.r.hidden).toHaveLength(2);
 		expect(forced(t02[0], T02, 'fr', false).text).toBe(FR_EB4);
@@ -377,16 +377,17 @@ describe("the three rendered comments reproduce Dann's ratified r7 text", () => 
 	it('D4 [u], English and French', () => {
 		const en = forced(at(t01, 'e11')!, T01, 'en', false);
 		expect(en.text).toBe(
-			'This [u] on D4 sits just above your secondo passaggio and a little under the first resonance of your [u]. Here the [u] tends to open a little on its own (Miller, The Structure of Singing, 1986, p. 158); but keeping it closed tends toward whoop timbre (Bozeman, Practical Vocal Acoustics, 2025, p. 94). If it suits your voice, let it lean toward [ʊ], and notice whether the [u] keeps its colour.',
+			'This [u] on D4 sits just above your secondo passaggio and a little under the first resonance of your [u]. Here the [u] tends to open a little on its own (Miller 1986, p. 158); but keeping it closed tends toward whoop timbre (Bozeman 2025, p. 94). If it suits your voice, let it lean toward [ʊ], and notice whether the [u] keeps its colour.',
 		);
 		expect(en.r.hidden).toHaveLength(3);
 		expect(forced(at(t01, 'e11')!, T01, 'fr', false).text).toBe(FR_D4);
 	});
-	it('sets fR1 as Titze prints it, and the terms of art and titles in italics', () => {
+	// Lane 142: in-text citations are short author-date (Dann 2026-12-08), so titles italicize only in Further reading.
+	it('sets fR1 as Titze prints it, and the terms of art in italics', () => {
 		const { r } = forced(at(t01, 'e4')!, T01, 'en');
 		const i = r.frame.findIndex((x) => x.text === 'f' && x.title);
 		expect(r.frame[i + 1]).toEqual({ text: 'R1', sub: true });
-		expect(r.consequence.filter((x) => x.title).map((x) => x.text)).toEqual(['whoop', 'Kinesthetic Voice Pedagogy 2']);
+		expect(r.consequence.filter((x) => x.title).map((x) => x.text)).toEqual(['whoop']);
 	});
 	it('cites the consequence rows on the printed page, and every row in the tap', () => {
 		const { r } = forced(at(t01, 'e11')!, T01, 'en', false);
