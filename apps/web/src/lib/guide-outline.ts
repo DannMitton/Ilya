@@ -52,7 +52,7 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 			{ id: 'guide-do-word-stack', en: 'Read a word stack', fr: 'Lire un mot en colonne' },
 			{ id: 'guide-do-verify', en: 'Settle a "verify" word', fr: 'Traiter un mot « à vérifier »' },
 			{ id: 'guide-do-readings', en: 'Choose between readings of a word', fr: 'Choisir entre les lectures d’un mot' },
-			{ id: 'guide-do-yo', en: 'Restore a missing ё', fr: 'Rétablir un ё manquant' },
+			{ id: 'guide-do-yo', en: 'Restore a missing ⟨ё⟩', fr: 'Rétablir un ⟨ё⟩ manquant' },
 			{ id: 'guide-do-poem-lyrics', en: 'Choose POEM or LYRICS', fr: 'Choisir POÈME ou PAROLES' },
 			{ id: 'guide-do-hyphens', en: 'Type the syllables yourself', fr: 'Saisir les syllabes vous-même' },
 			{ id: 'guide-do-why-syllable', en: 'See why a syllable sounds as it does', fr: 'Comprendre pourquoi une syllabe sonne ainsi' },

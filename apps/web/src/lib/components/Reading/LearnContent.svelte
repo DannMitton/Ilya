@@ -805,7 +805,7 @@
 
 						<h4 id="learn-u2-yo">Repérer le ⟨ё⟩ manquant.</h4>
 
-						<p>Les imprimeurs russes omettent couramment le tréma de ⟨ё⟩, l'imprimant comme ⟨е⟩. Puisque ⟨ё⟩ porte toujours l'accent et produit toujours <code>/o/</code>, un tréma manquant peut silencieusement déplacer l'accent et modifier la qualité vocalique d'un mot. Grayson identifie ceci comme la source d'erreur de prononciation la plus fréquente chez les chanteuses et chanteurs non natifs. <em>Ilya</em> restaure automatiquement ⟨ё⟩ à partir de son dictionnaire et signale la restauration par le sigle ё, mais vous gagnez à savoir reconnaitre les suffixes courants où ⟨ё⟩ se dissimule&#160;:</p>
+						<p>Les imprimeurs russes omettent couramment le tréma de ⟨ё⟩, l'imprimant comme ⟨е⟩. Puisque ⟨ё⟩ porte toujours l'accent et produit toujours <code>/o/</code>, un tréma manquant peut silencieusement déplacer l'accent et modifier la qualité vocalique d'un mot. Grayson identifie ceci comme la source d'erreur de prononciation la plus fréquente chez les chanteuses et chanteurs non natifs. <em>Ilya</em> restaure automatiquement ⟨ё⟩ à partir de son dictionnaire et signale la restauration par le sigle ⟨ё⟩, mais vous gagnez à savoir reconnaitre les suffixes courants où ⟨ё⟩ se dissimule&#160;:</p>
 
 						<table>
 						<thead><tr><th>Suffixe</th><th>Exemple</th><th>Sens</th></tr></thead>
@@ -816,7 +816,7 @@
 						</tbody>
 						</table>
 
-						<p>La paire d'homographes la plus fréquente dans la mélodie est <strong>всё</strong> <code>/fsʲo/</code> (tout) face à <strong>все</strong> <code>/fsʲɛ/</code> (tous). Le tréma seul distingue le sens et la qualité vocalique. En cas de doute, consultez le dictionnaire; lorsqu'<em>Ilya</em> affiche le sigle ё, faites-lui confiance.</p>
+						<p>La paire d'homographes la plus fréquente dans la mélodie est <strong>всё</strong> <code>/fsʲo/</code> (tout) face à <strong>все</strong> <code>/fsʲɛ/</code> (tous). Le tréma seul distingue le sens et la qualité vocalique. En cas de doute, consultez le dictionnaire; lorsqu'<em>Ilya</em> affiche le sigle ⟨ё⟩, faites-lui confiance.</p>
 
 						<p><em>Source Grayson&#160;: ch. 7 (Syllabic Stress, pp. 263–273), ch. 2 (pp. 65–66), ch. 8 §1 (pp. 274–278). Baytukalov cité dans Grayson p. 273.</em></p>
 
@@ -946,7 +946,7 @@
 
 						<p>De toutes les voyelles russes, ⟨ё⟩ est la seule dont l'accent est absolument garanti. Lorsque ⟨ё⟩ apparaît dans un mot, cette syllabe porte toujours l'accent sans faute. Le son est toujours /o/ (après une consonne palatalisée) ou /jo/ (en début de mot, après une voyelle, ou après un signe). Grayson exclut explicitement /ɔ/ comme option de notation pour le /o/ chanté en russe — ⟨ё⟩ produit /o/, pas /ɔ/.</p>
 
-						<p>Parce que les imprimeurs russes omettent couramment le tréma, imprimant ⟨е⟩ là où ⟨ё⟩ devrait figurer, <em>Ilya</em> la restaure automatiquement à partir de son dictionnaire, et signale la restauration avec le sigle ё. Lorsque vous voyez ce sigle, <em>Ilya</em> a identifié un mot où le ⟨е⟩ imprimé est en réalité un ⟨ё⟩ — et la qualité vocalique est lue comme /o/ au lieu de /ɛ/.</p>
+						<p>Parce que les imprimeurs russes omettent couramment le tréma, imprimant ⟨е⟩ là où ⟨ё⟩ devrait figurer, <em>Ilya</em> la restaure automatiquement à partir de son dictionnaire, et signale la restauration avec le sigle ⟨ё⟩. Lorsque vous voyez ce sigle, <em>Ilya</em> a identifié un mot où le ⟨е⟩ imprimé est en réalité un ⟨ё⟩ — et la qualité vocalique est lue comme /o/ au lieu de /ɛ/.</p>
 
 						<h4 id="learn-u3-try">Essayez dans <em>Ilya</em>.</h4>
 
@@ -1437,8 +1437,7 @@
 						palatalisants ». Ils comprennent&#160;:</p>
 						<ul>
 						<li>le signe mou ⟨ь⟩</li>
-						<li>toute voyelle de la « série molle »&#160;: ⟨я /jɑ/, е /jɛ/, и /i/, ё
-						/jo/, ю /ju/⟩</li>
+						<li>toute voyelle de la « série molle »&#160;: ⟨я⟩ <code>/jɑ/</code>, ⟨е⟩ <code>/jɛ/</code>, ⟨и⟩ <code>/i/</code>, ⟨ё⟩ <code>/jo/</code>, ⟨ю⟩ <code>/ju/</code></li>
 						<li>l’une ou l’autre des deux consonnes toujours molles (⟨ч⟩ [tʃʲ] ou
 						⟨щ⟩ [ʃʲʃʲ])</li>
 						<li>une autre consonne palatalisée valide (traitée en 6.5)</li>
@@ -1841,7 +1840,7 @@
 						<p>Ce principe se prolonge au-delà de la frontière de mot. Considérons
 						la locution к Игорю (« chez Igor »)&#160;: la préposition к est une consonne
 						incapable de palatalisation par elle-même. La frontière de mot l’empêche
-						de se palataliser régressivement (6.3, frontière 5). Le к demeure dur.
+						de se palataliser régressivement (6.3, frontière 5). Le ⟨к⟩ demeure dur.
 						Pourtant, la parole est linéaire&#160;: le conduit vocal doit passer de ce
 						[k] dur directement à la voyelle qui ouvre Игорю. La langue ne peut pas
 						bondir instantanément d’une position vélaire dure vers un [i] pleinement
@@ -1890,7 +1889,7 @@
 
 						<h4 id="learn-u7-voiced">Que se passe-t-il lorsqu’une voisée rencontre une sourde?</h4>
 
-						<p>Dans un groupe de deux obstruantes, la seconde fixe le voisement de la première. Grayson le formule ainsi&#160;: «&#160;the voicing of the entire cluster is that of the final member&#160;» («&#160;le voisement du groupe entier est celui de son dernier élément&#160;») (Grayson 2012, p. 214). Dans un groupe plus long, la dernière obstruante décide encore, et toute la chaine prend son voisement. Ainsi, -тг- se lit <code>/dɡ/</code>, et -дк-, <code>/tk/</code>. Avec quatre consonnes, -кбсд- se lit <code>/ɡbzd/</code>, et -кбст-, <code>/kpst/</code>.</p>
+						<p>Dans un groupe de deux obstruantes, la seconde fixe le voisement de la première. Grayson le formule ainsi&#160;: «&#160;the voicing of the entire cluster is that of the final member&#160;» («&#160;le voisement du groupe entier est celui de son dernier élément&#160;») (Grayson 2012, p. 214). Dans un groupe plus long, la dernière obstruante décide encore, et toute la chaine prend son voisement. Ainsi, ⟨тг⟩ se lit <code>/dɡ/</code>, et ⟨дк⟩, <code>/tk/</code>. Avec quatre consonnes, ⟨кбсд⟩ se lit <code>/ɡbzd/</code>, et ⟨кбст⟩, <code>/kpst/</code>.</p>
 
 						<p>Dans водка <code>/ˈvot kɑ/</code> (vodka), le <code>/k/</code> sourd assourdit le ⟨д⟩ précédent de <code>/d/</code> à <code>/t/</code>. Dans вокзал <code>/vɑɡ ˈzɑɫ/</code> (gare), le <code>/z/</code> voisé voise le ⟨к⟩ précédent de <code>/k/</code> à <code>/ɡ/</code>. Dans ложка <code>/ˈɫoʃ kɑ/</code> (cuillère), le <code>/k/</code> sourd assourdit le ⟨ж⟩ précédent de <code>/ʒ/</code> à <code>/ʃ/</code>.</p>
 
@@ -1921,7 +1920,7 @@
 						<p>On sait que <code>/v/</code> est voisé, et on s’attend à ce qu’il voise ce qui le précède, comme le feraient <code>/b/</code> ou <code>/d/</code>. Il n’en fait rien. Dans сбор, le ⟨б⟩ voise le ⟨с⟩ qui le précède, ce qui donne <code>/zbor/</code>. Dans свобода, le ⟨в⟩ ne le voise pas, et le mot commence par <code>/sv/</code>.</p>
 						</div>
 
-						<p>Dans les radicaux мягк- et лёгк- et leurs dérivés, ⟨г⟩ devant ⟨к⟩ ou ⟨ч⟩ s’assourdit en <code>/x/</code> (<code>/xʲ/</code> devant un ⟨к⟩ mou) plutôt qu’en <code>/k/</code>, son partenaire habituel&#160;:</p>
+						<p>Dans les radicaux ⟨мягк-⟩ et ⟨лёгк-⟩ et leurs dérivés, ⟨г⟩ devant ⟨к⟩ ou ⟨ч⟩ s’assourdit en <code>/x/</code> (<code>/xʲ/</code> devant un ⟨к⟩ mou) plutôt qu’en <code>/k/</code>, son partenaire habituel&#160;:</p>
 
 						<p>⟨гк⟩ → <code>/xk/</code>&#160;: мягко <code>/ˈmʲɑxkʌ/</code>, легко <code>/lʲɪxˈko/</code><br/>
 						⟨гч⟩ → <code>/xtʃʲ/</code>&#160;: легче <code>/ˈlʲɛxtʃʲɪ/</code>, мягче <code>/ˈmʲɑxtʃʲɪ/</code></p>
@@ -1954,11 +1953,11 @@
 
 						<h4 id="learn-u7-boundary">Les mêmes règles s’appliquent-elles d’un mot à l’autre?</h4>
 
-						<p>Oui. Lorsque des mots adjacents entretiennent un lien syntaxique étroit, sans ponctuation, pause ni souffle entre eux, l’assimilation de voisement s’applique au-delà de la frontière de mot, exactement comme elle le fait à l’intérieur du mot. La frontière de mot ne l’arrête pas. La dernière obstruante l’emporte toujours. Les quatre conditions de la section 7.3 continuent de la contraindre.</p>
+						<p>Oui. Lorsque des mots adjacents sont étroitement liés, sans ponctuation, pause ni respiration entre eux, l’assimilation de voisement opère d’un mot à l’autre comme à l’intérieur d’un mot, et les quatre conditions de la section 7.3 s’appliquent toujours.</p>
 
-						<p>Grayson identifie quatre règles pour l’assimilation de voisement aux frontières de mots (pp. 250–251). La seule disposition nouvelle se trouve dans la deuxième règle&#160;: les sonantes et les voyelles qui commencent le mot suivant permettent à la consonne finale voisée d’une préposition de conserver son voisement.</p>
+						<p>Grayson énonce quatre règles pour l’assimilation de voisement aux frontières de mots (Grayson 2012, p. 251). Seule la deuxième est nouvelle&#160;: devant une voyelle ou une sonante, une consonne finale voisée conserve son voisement lorsqu’elle termine une préposition, une particule contractée, comme ⟨б⟩ pour бы ou ⟨ж⟩ pour же (Grayson 2012, p. 293), ou un préfixe ou une racine à l’intérieur d’un mot. Un mot ordinaire s’y assourdit&#160;: сад наш se termine par <code>/t/</code> (Grayson 2012, p. 252).</p>
 
-						<p><strong>Les clitiques&#160;: là où la frontière se dissout.</strong> Un clitique est un petit mot qui ne peut pas fonctionner seul sur le plan phonologique; il se rattache à un mot hôte. Les <em>proclitiques</em> fonctionnent comme des préfixes et sont le plus souvent des prépositions&#160;: ⟨в⟩, ⟨к⟩, ⟨с⟩, ⟨из⟩. Les <em>enclitiques</em> sont des particules qui se rattachent à la fin de leur mot hôte&#160;: ⟨бы⟩, ⟨ли⟩, ⟨же⟩. Qu’il soit proclitique ou enclitique, le clitique et son hôte forment une seule unité phonologique&#160;: un seul domaine pour l’accent, la réduction et le voisement. La frontière de mot entre в et саду n’est, phonologiquement, pas une frontière du tout&#160;: c’est un artéfact de la graphie.</p>
+						<p><strong>Les clitiques&#160;: là où la frontière se dissout.</strong> Un clitique est un petit mot qui ne peut pas fonctionner seul sur le plan phonologique; il se rattache à un mot hôte. Les <em>proclitiques</em> fonctionnent comme des préfixes et sont le plus souvent des prépositions&#160;: ⟨в⟩, ⟨к⟩, ⟨с⟩, ⟨из⟩. Les <em>enclitiques</em> sont des particules qui se rattachent à la fin de leur mot hôte&#160;: ⟨бы⟩, ⟨ли⟩, ⟨же⟩. Qu’il soit proclitique ou enclitique, le clitique et son hôte forment une seule unité phonologique&#160;: un seul domaine pour l’accent, la réduction et le voisement. Dans в саду, l’espace entre les mots relève de la seule graphie&#160;: les deux se chantent comme un seul mot.</p>
 
 						<table>
 						<thead><tr><th>Type</th><th>Cyrillique</th><th>API</th><th>Glose</th></tr></thead>
@@ -1970,7 +1969,7 @@
 						</tbody>
 						</table>
 
-						<p>C’est ici que l’assimilation transfrontalière devient visible dans <em>Ilya</em>. La notation fléchée (→) relie un clitique à son hôte, et <em>Ilya</em> traite l’ensemble comme un domaine phonologique unique.</p>
+						<p>Dans la ligne API d’<em>Ilya</em>, une flèche tient la place de chaque clitique et pointe vers son hôte&#160;: → pour un proclitique, ← pour un enclitique. L’API de l’hôte comprend celui du clitique.</p>
 
 						<p><strong>Trois sons qui n’existent que par ce processus.</strong> Trois consonnes voisées n’apparaissent que comme produits de l’assimilation de voisement transfrontalière&#160;: <code>[dz]</code>, <code>[dʒʲ]</code> et <code>[ɣ]</code>. Ces sons ne possèdent pas de graphie propre; ils émergent lorsqu’une obstruante sourde se voise par-delà une frontière devant une obstruante voisée dans le mot suivant. Peu fréquents mais non rares, ils existent, car <em>Ilya</em> les produira lorsque les conditions les exigeront.</p>
 
@@ -2033,7 +2032,7 @@
 						</tbody>
 						</table>
 
-						<p><strong>Les groupes -тс-, -дс- et -тьс-.</strong> Voici le seul cas, dans cette sous-section, où le contexte détermine le résultat. <strong>Aux frontières de préfixe ou de mot,</strong> les consonnes restent séparées&#160;: <code>/t–s/</code>. отстоять <code>/ɑt stɑ ˈjɑtʲ/</code> (tenir bon). <strong>Dans les terminaisons de verbes réfléchis</strong> (-тся, -ться) <strong>et dans les groupes</strong> -тц-, -дц-, l’occlusive s’allonge légèrement avant la sibilante&#160;: <code>/tːs/</code>. боится <code>/bɑ ˈi tːsʌ/</code> (a peur), купаться <code>/ku ˈpɑ tːsʌ/</code> (se baigner), отца <code>/ɑ ˈtːsɑ/</code> (du père). <strong>L’exception de цвет&#160;:</strong> les dérivés de цвет (couleur) palatalisent le groupe&#160;: отцветать <code>/ɑ tʲːsʲvʲɪ ˈtɑtʲ/</code> (se faner).</p>
+						<p><strong>Les groupes ⟨тс⟩, ⟨дс⟩ et ⟨тьс⟩.</strong> Voici le seul cas, dans cette sous-section, où le contexte détermine le résultat. <strong>Aux frontières de préfixe ou de mot,</strong> les consonnes restent séparées&#160;: <code>/t–s/</code>. отстоять <code>/ɑt stɑ ˈjɑtʲ/</code> (tenir bon). <strong>Dans les terminaisons de verbes réfléchis</strong> (⟨-тся⟩, ⟨-ться⟩) <strong>et dans les groupes</strong> ⟨тц⟩, ⟨дц⟩, l’occlusive s’allonge légèrement avant la sibilante&#160;: <code>/tːs/</code>. боится <code>/bɑ ˈi tːsʌ/</code> (a peur), купаться <code>/ku ˈpɑ tːsʌ/</code> (se baigner), отца <code>/ɑ ˈtːsɑ/</code> (du père). <strong>L’exception de цвет&#160;:</strong> les dérivés de цвет (couleur) palatalisent le groupe&#160;: отцветать <code>/ɑ tʲːsʲvʲɪ ˈtɑtʲ/</code> (se faner).</p>
 
 						<h4 id="learn-u7-unusual">Deux cas particuliers&#160;: скучно et что</h4>
 
@@ -2081,7 +2080,7 @@
 
 						<p><strong>L’effacement.</strong> Transcrivez сердце [ˈsʲɛrtsɨ] (<em>cœur</em>), солнце [ˈsontsɨ] (<em>soleil</em>) et поздно [ˈpoznʌ] (<em>tard</em>). Dans chaque mot, comptez les consonnes dans la ligne cyrillique, puis comptez-les dans la ligne API. Une consonne que la graphie conserve a été silencieusement effacée.</p>
 
-						<p><strong>La fusion.</strong> Transcrivez сжигать (bruler). Deux consonnes, ⟨сж⟩, ont fusionné en un <code>/ʒː/</code> allongé unique. Transcrivez мужчина (homme). Le groupe ⟨жч⟩ se lit <code>/ʃʲʃʲ/</code>. Transcrivez боится (a peur). La terminaison réfléchie -тся se lit <code>/tːsʌ/</code>.</p>
+						<p><strong>La fusion.</strong> Transcrivez сжигать (bruler). Deux consonnes, ⟨сж⟩, ont fusionné en un <code>/ʒː/</code> allongé unique. Transcrivez мужчина (homme). Le groupe ⟨жч⟩ se lit <code>/ʃʲʃʲ/</code>. Transcrivez боится (a peur). La terminaison réfléchie ⟨-тся⟩ se lit <code>/tːsʌ/</code>.</p>
 
 						<p><strong>Les cas particuliers.</strong> Transcrivez конечно (bien sûr) et что (quoi). Dans les deux mots, ⟨ч⟩ a perdu sa composante occlusive et s’est réduit à <code>/ʃ/</code>.</p>
 
@@ -2921,7 +2920,7 @@
 
 						<h4 id="learn-u2-yo">Spotting the missing ⟨ё⟩.</h4>
 
-						<p>Russian printers routinely omit the diaeresis on ⟨ё⟩, printing it as ⟨е⟩. Because ⟨ё⟩ is always stressed and always produces <code>/o/</code>, a missing diaeresis can silently shift both the stress and the vowel quality of a word. Grayson identifies this as the single most common source of pronunciation error for non-native singers. <em>Ilya</em> restores ⟨ё⟩ automatically from its dictionary and flags the restoration with the ё sigla, but the singer benefits from learning to recognise common suffix patterns where ⟨ё⟩ hides:</p>
+						<p>Russian printers routinely omit the diaeresis on ⟨ё⟩, printing it as ⟨е⟩. Because ⟨ё⟩ is always stressed and always produces <code>/o/</code>, a missing diaeresis can silently shift both the stress and the vowel quality of a word. Grayson identifies this as the single most common source of pronunciation error for non-native singers. <em>Ilya</em> restores ⟨ё⟩ automatically from its dictionary and flags the restoration with the ⟨ё⟩ sigla, but the singer benefits from learning to recognise common suffix patterns where ⟨ё⟩ hides:</p>
 
 						<table>
 						<thead><tr><th>Suffix</th><th>Example</th><th>Meaning</th></tr></thead>
@@ -2932,7 +2931,7 @@
 						</tbody>
 						</table>
 
-						<p>The highest-frequency homograph pair in art song is <strong>всё</strong> <code>/fsʲo/</code> (everything) versus <strong>все</strong> <code>/fsʲɛ/</code> (everyone). The diaeresis alone distinguishes meaning and vowel quality. When in doubt, check the dictionary; when <em>Ilya</em> shows the ё sigla, trust it.</p>
+						<p>The highest-frequency homograph pair in art song is <strong>всё</strong> <code>/fsʲo/</code> (everything) versus <strong>все</strong> <code>/fsʲɛ/</code> (everyone). The diaeresis alone distinguishes meaning and vowel quality. When in doubt, check the dictionary; when <em>Ilya</em> shows the ⟨ё⟩ sigla, trust it.</p>
 
 						<p><em>Grayson source: Ch. 7 (Syllabic Stress, pp. 263–273), Ch. 2 (pp. 65–66), Ch. 8 §1 (pp. 274–278). Baytukalov cited in Grayson p. 273.</em></p>
 
@@ -3062,7 +3061,7 @@
 
 						<p>Of all Russian vowels, ⟨ё⟩ is the only one whose stress is guaranteed. When ⟨ё⟩ appears in a word, that syllable always carries the stress. The sound is always /o/ (after a palatalized consonant) or /jo/ (initial, after a vowel, or after a sign). Grayson explicitly excludes /ɔ/ as a notation option for sung Russian /o/ — ⟨ё⟩ produces /o/, not /ɔ/.</p>
 
-						<p>Because Russian printers routinely omit the diaeresis, printing ⟨е⟩ where ⟨ё⟩ belongs, <em>Ilya</em> automatically restores ⟨ё⟩ from its dictionary and signals the restoration with the ё sigla. When you see that sigla, <em>Ilya</em> has identified a word where the printed ⟨е⟩ is actually ⟨ё⟩ — and the vowel quality updates from /ɛ/ to /o/.</p>
+						<p>Because Russian printers routinely omit the diaeresis, printing ⟨е⟩ where ⟨ё⟩ belongs, <em>Ilya</em> automatically restores ⟨ё⟩ from its dictionary and signals the restoration with the ⟨ё⟩ sigla. When you see that sigla, <em>Ilya</em> has identified a word where the printed ⟨е⟩ is actually ⟨ё⟩ — and the vowel quality updates from /ɛ/ to /o/.</p>
 
 						<h4 id="learn-u3-try">Try this in <em>Ilya</em>.</h4>
 
@@ -3563,8 +3562,8 @@
 						its palatalization backward, to the consonant immediately to its left,
 						with certain limits. This regressive palatalization proceeds backwards,
 						neighbour to neighbour, right-to-left until something stops it.</p>
-						<p>Consider гость [ɡosʲtʲ] (<em>guest</em>): the ь palatalizes the т, and the now-palatalized т
-						palatalizes the с before it. Always to the left. In practice, this
+						<p>Consider гость [ɡosʲtʲ] (<em>guest</em>): the ⟨ь⟩ palatalizes the ⟨т⟩, and the now-palatalized ⟨т⟩
+						palatalizes the ⟨с⟩ before it. Always to the left. In practice, this
 						signals an anticipation of putting the tongue in that fronted [i]
 						posture well before the causal palatalized consonant is even sounded.
 						Two Russian consonants, ⟨ч⟩ /tʃʲ/ and ⟨щ⟩ /ʃʲʃʲ/, are inherently
@@ -3653,7 +3652,7 @@
 						block the spread of regressive palatalization entirely. The chain stops
 						here.</td>
 						<td>большой /bɑlʲ ˈʃoj/: the ь palatalizes л,
-						but ш is always-hard and absorbs nothing.</td>
+						but ⟨ш⟩ is always-hard and absorbs nothing.</td>
 						</tr>
 						<tr class="even">
 						<td>A vowel</td>
@@ -3669,7 +3668,7 @@
 						palatalization from reaching the consonant to its left. Exception: ⟨в⟩,
 						⟨с⟩, and ⟨з⟩ do palatalize before ⟨ъ⟩.</td>
 						<td>подъезд /pɑdˈjest/: the ъ prevents ё from
-						palatalizing д. Compare съезд /sʲjest/: the с palatalizes because it is
+						palatalizing ⟨д⟩. Compare съезд /sʲjest/: the ⟨с⟩ palatalizes because it is
 						one of the three exception consonants.</td>
 						</tr>
 						<tr class="even">
@@ -3678,8 +3677,8 @@
 						indicator letter or soft sign appears, it establishes a new, independent
 						point of regressive influence.</td>
 						<td>сестрёнка /sʲi ˈsʲtʲrʲon kɑ/: the ё
-						palatalizes the cluster стр; the е is a separate agent that palatalizes
-						the initial с independently.</td>
+						palatalizes the cluster стр; the ⟨е⟩ is a separate agent that palatalizes
+						the initial ⟨с⟩ independently.</td>
 						</tr>
 						<tr class="odd">
 						<td>Word boundary</td>
@@ -3847,7 +3846,7 @@
 						(forward, left to right) when it is preceded by a stressed front vowel:
 						⟨и⟩, ⟨е⟩, or ⟨э⟩. In this configuration, the vowel’s tongue position
 						influences the consonant that follows it. Consider первый /ˈpʲerʲ vɨj/
-						(“first”): the stressed ⟨е⟩ palatalizes the р to its right, despite no
+						(“first”): the stressed ⟨е⟩ palatalizes the ⟨р⟩ to its right, despite no
 						palatalizing agent appearing after it. The same holds in верность
 						/ˈvʲerʲ nʌsʲtʲ/ (“faithfulness”). Grayson’s own examples for this rule include смерть /sʲmʲerʲtʲ/ (“death”) and терпеть /tʲirʲ ˈpʲetʲ/ (“to endure”), where in each case the stressed front vowel palatalizes the /r/ to its right. This is the only consonant in Russian
 						that palatalizes in this direction, and only under these conditions:
@@ -3858,27 +3857,27 @@
 						apply the principles from 6.1 through 6.5 in order of increasing
 						complexity. Each word introduces one new complication.</p>
 						<p><strong>стол → /stoɫ/.</strong> No indicators, no palatalizing
-						agents. Every consonant is hard. The л is dark [ɫ].</p>
+						agents. Every consonant is hard. The ⟨л⟩ is dark [ɫ].</p>
 						<p><strong>столь → /stolʲ/.</strong> The soft sign ⟨ь⟩ palatalizes the
-						л: dark [ɫ] becomes [lʲ]. The vowel ⟨о⟩ is a boundary; palatalization
+						⟨л⟩: dark [ɫ] becomes [lʲ]. The vowel ⟨о⟩ is a boundary; palatalization
 						does not spread leftward past it.</p>
-						<p><strong>мать → /mɑtʲ/.</strong> The soft sign palatalizes the т. The
+						<p><strong>мать → /mɑtʲ/.</strong> The soft sign palatalizes the ⟨т⟩. The
 						vowel ⟨а⟩ is again a boundary, and since it is not interpalatal (no
 						palatalizing agent precedes it), it remains [ɑ].</p>
 						<p><strong>мять → /matʲ/.</strong> Two palatalizing agents now: ⟨я⟩
-						palatalizes the м, and ⟨ь⟩ palatalizes the т. The ⟨а⟩ vowel is
+						palatalizes the ⟨м⟩, and ⟨ь⟩ palatalizes the ⟨т⟩. The ⟨а⟩ vowel is
 						interpalatal (palatalized consonant on both sides) and stressed, so it
 						fronts from [ɑ] to [a]. Compare мать: same skeletal structure, different
 						vowel quality, because palatalization now surrounds the vowel.</p>
 						<p><strong>большой → /bɑlʲ ˈʃoj/.</strong> The soft sign palatalizes the
-						л. Palatalization cannot spread further left because the vowel ⟨о⟩ is a
+						⟨л⟩. Palatalization cannot spread further left because the vowel ⟨о⟩ is a
 						boundary. It cannot spread right because ⟨ш⟩ is always hard: impervious,
 						functioning as a wall (6.3).</p>
 						<p><strong>сестрёнка → /sʲi ˈsʲtʲrʲon kɑ/.</strong> The ⟨ё⟩ palatalizes
-						the cluster to its left: р, then т, then с. Each palatalized consonant
+						the cluster to its left: ⟨р⟩, then ⟨т⟩, then ⟨с⟩. Each palatalized consonant
 						becomes an agent for the next, spreading regressively until the vowel
 						boundary. The unstressed ⟨е⟩ in the first syllable is also preceded by a
-						palatalized с, making it interpalatal; it reduces to /i/. The к does not
+						palatalized ⟨с⟩, making it interpalatal; it reduces to /i/. The ⟨к⟩ does not
 						palatalize because the ⟨а⟩ that follows it is not a palatalizing
 						agent.</p>
 						<p><strong>симметрический → /sʲi mʲmʲi ˈtʲrʲi tʃʲɪ skɨj/.</strong> Full
@@ -3914,20 +3913,20 @@
 						softness of the preceding consonant. The singer does not choose between
 						them. The consonant chooses.</p>
 						<p>Consider жить /ʒɨtʲ/ (“to live”): the always-hard ⟨ж⟩ forces the ⟨и⟩
-						to retract to [ɨ], but the ⟨ь⟩ palatalizes the т. Or цирк /tsɨrk/
+						to retract to [ɨ], but the ⟨ь⟩ palatalizes the ⟨т⟩. Or цирк /tsɨrk/
 						(“circus”): the always-hard ⟨ц⟩ again retracts the vowel. In both cases,
 						the Cyrillic letter is ⟨и⟩, but the sound is [ɨ]. <em>Ilya</em> marks this
 						automatically.</p>
 						<p><strong>Try this.</strong> Compare нет /ɲɛt/ (<em>no</em>) with нот /not/ (<em>note</em>). In нет,
-						the ⟨е⟩ palatalizes the н to [ɲ]: a single gesture, not [nj]. In нот,
-						nothing palatalizes: the н is hard, the vowel is [o], and the т is hard.
+						the ⟨е⟩ palatalizes the ⟨н⟩ to [ɲ]: a single gesture, not [nj]. In нот,
+						nothing palatalizes: the ⟨н⟩ is hard, the vowel is [o], and the ⟨т⟩ is hard.
 						Two short words, identical in length, with entirely different consonant
-						profiles. If the palatalization in нет is audible and the н in нот is
+						profiles. If the palatalization in нет is audible and the ⟨н⟩ in нот is
 						clearly unpalatalized, the system is working.</p>
 						<p>This principle extends across word boundaries. Consider the phrase к
 						Игорю (“to Igor’s place”): the preposition к is a consonant incapable of
 						palatalization on its own. The word boundary prevents it from
-						regressively palatalizing (6.3, boundary 5). The к remains hard. Yet
+						regressively palatalizing (6.3, boundary 5). The ⟨к⟩ remains hard. Yet
 						speech is linear: the vocal tract must move from that hard [k] directly
 						into the vowel that begins Игорю. The tongue cannot leap instantaneously
 						from a hard velar position into a fully fronted [i]. Instead, the vowel
@@ -3975,7 +3974,7 @@
 
 						<h4 id="learn-u7-voiced">What Happens When Voiced Meets Voiceless?</h4>
 
-						<p>In a cluster of two obstruents, the second sets the voicing of the first. In Grayson’s words, “the voicing of the entire cluster is that of the final member” (Grayson 2012, p. 214). In a longer cluster, the rightmost obstruent still decides, and the whole chain takes on its voicing. So -тг- reads as <code>/dɡ/</code>, and -дк- as <code>/tk/</code>. With four consonants, -кбсд- reads as <code>/ɡbzd/</code>, and -кбст- as <code>/kpst/</code>.</p>
+						<p>In a cluster of two obstruents, the second sets the voicing of the first. In Grayson’s words, “the voicing of the entire cluster is that of the final member” (Grayson 2012, p. 214). In a longer cluster, the rightmost obstruent still decides, and the whole chain takes on its voicing. So ⟨тг⟩ reads as <code>/dɡ/</code>, and ⟨дк⟩ as <code>/tk/</code>. With four consonants, ⟨кбсд⟩ reads as <code>/ɡbzd/</code>, and ⟨кбст⟩ as <code>/kpst/</code>.</p>
 
 						<p>In водка <code>/ˈvot kɑ/</code> (vodka), the voiceless <code>/k/</code> devoices the preceding ⟨д⟩ from <code>/d/</code> to <code>/t/</code>. In вокзал <code>/vɑɡ ˈzɑɫ/</code> (station), the voiced <code>/z/</code> voices the preceding ⟨к⟩ from <code>/k/</code> to <code>/ɡ/</code>. In ложка <code>/ˈɫoʃ kɑ/</code> (spoon), the voiceless <code>/k/</code> devoices the preceding ⟨ж⟩ from <code>/ʒ/</code> to <code>/ʃ/</code>.</p>
 
@@ -4006,7 +4005,7 @@
 						<p>The singer knows that <code>/v/</code> is voiced, and expects it to voice what precedes it, as <code>/b/</code> or <code>/d/</code> would. It does not. In сбор, the ⟨б⟩ voices the preceding ⟨с⟩, producing <code>/zbor/</code>. In свобода, the ⟨в⟩ does not, and the word begins <code>/sv/</code>.</p>
 						</div>
 
-						<p>In the roots мягк- and лёгк- and their derivatives, ⟨г⟩ before ⟨к⟩ or ⟨ч⟩ devoices to <code>/x/</code> (<code>/xʲ/</code> before a soft ⟨к⟩) rather than to its usual partner <code>/k/</code>:</p>
+						<p>In the roots ⟨мягк-⟩ and ⟨лёгк-⟩ and their derivatives, ⟨г⟩ before ⟨к⟩ or ⟨ч⟩ devoices to <code>/x/</code> (<code>/xʲ/</code> before a soft ⟨к⟩) rather than to its usual partner <code>/k/</code>:</p>
 
 						<p>⟨гк⟩ → <code>/xk/</code>: мягко <code>/ˈmʲɑxkʌ/</code>, легко <code>/lʲɪxˈko/</code><br/>
 						⟨гч⟩ → <code>/xtʃʲ/</code>: легче <code>/ˈlʲɛxtʃʲɪ/</code>, мягче <code>/ˈmʲɑxtʃʲɪ/</code></p>
@@ -4039,11 +4038,11 @@
 
 						<h4 id="learn-u7-boundary">Do the Same Voicing Rules Apply between Words?</h4>
 
-						<p>They do. When adjacent words sit in close syntactic connection without intervening punctuation, pause, or breath, voicing assimilation applies across the word boundary, exactly as it does within the word. The word boundary does not stop it. The rightmost obstruent still wins. The same four conditions from Section 7.3 still constrain it.</p>
+						<p>They do. When adjacent words are closely connected, with no punctuation, pause, or breath between them, voicing assimilation works across the word boundary as it does inside a word, and the four conditions of Section 7.3 still apply.</p>
 
-						<p>Grayson identifies four rules for assimilation of voicing across word boundaries (pp. 250–251). The one new provision is in Rule 2: sonorants and vowels beginning the next word allow a preceding preposition’s final voiced consonant to keep its voicing.</p>
+						<p>Grayson gives four rules for voicing assimilation across word boundaries (Grayson 2012, p. 251). Only Rule 2 is new: before a vowel or a sonorant, a final voiced consonant keeps its voicing when it ends a preposition, a particle contraction, such as ⟨б⟩ for бы or ⟨ж⟩ for же (Grayson 2012, p. 293), or a prefix or root inside a word. An ordinary word devoices there: сад наш ends in <code>/t/</code> (Grayson 2012, p. 252).</p>
 
-						<p><strong>Clitics: where the boundary dissolves entirely.</strong> A clitic is a small word that cannot stand on its own phonologically, so it joins with a host word. <em>Proclitics</em> work like prefixes and are typically prepositions: ⟨в⟩, ⟨к⟩, ⟨с⟩, ⟨из⟩. <em>Enclitics</em> are particles that connect to the end of their host word: ⟨бы⟩, ⟨ли⟩, ⟨же⟩. Whether proclitic or enclitic, the clitic and its host word form a single phonological unit: one domain for stress, reduction, and voicing. The word boundary between в and саду is, phonologically, not a boundary at all, just an artifact of spelling.</p>
+						<p><strong>Clitics: where the boundary dissolves entirely.</strong> A clitic is a small word that cannot stand on its own phonologically, so it joins with a host word. <em>Proclitics</em> work like prefixes and are typically prepositions: ⟨в⟩, ⟨к⟩, ⟨с⟩, ⟨из⟩. <em>Enclitics</em> are particles that connect to the end of their host word: ⟨бы⟩, ⟨ли⟩, ⟨же⟩. Whether proclitic or enclitic, the clitic and its host word form a single phonological unit: one domain for stress, reduction, and voicing. In в саду, the space between the words belongs to spelling only: the two are sung as one word.</p>
 
 						<table>
 						<thead><tr><th>Type</th><th>Cyrillic</th><th>IPA</th><th>Gloss</th></tr></thead>
@@ -4055,7 +4054,7 @@
 						</tbody>
 						</table>
 
-						<p>This is where the singer sees cross-boundary assimilation made visible in <em>Ilya</em>. The arrow notation (→) joins a clitic to its host, and <em>Ilya</em> processes the resulting unit as a single phonological domain.</p>
+						<p>In <em>Ilya</em>’s IPA line, an arrow stands in place of each clitic and points to its host: → for a proclitic, ← for an enclitic. The host’s IPA includes the clitic’s.</p>
 
 						<p><strong>Three sounds that exist only through this process.</strong> Three voiced consonants appear only as products of cross-boundary voicing assimilation: <code>[dz]</code>, <code>[dʒʲ]</code>, and <code>[ɣ]</code>. These sounds have no default spelling of their own; they emerge when a voiceless obstruent voices across a boundary before a voiced obstruent in the next word. They are uncommon but not rare, and the singer should know they exist because <em>Ilya</em> will produce them when the conditions requiring their appearance are met.</p>
 
@@ -4118,7 +4117,7 @@
 						</tbody>
 						</table>
 
-						<p><strong>The -тс-, -дс-, and -тьс- clusters.</strong> These are the one case in this subsection where context determines the outcome. <strong>At a prefix or word boundary,</strong> the consonants remain separate: <code>/t–s/</code>. отстоять <code>/ɑt stɑ ˈjɑtʲ/</code> (to stand one’s ground). <strong>In reflexive verb endings</strong> (-тся, -ться) <strong>and in the clusters</strong> -тц-, -дц-, the stop lengthens slightly before the sibilant: <code>/tːs/</code>. боится <code>/bɑ ˈi tːsʌ/</code> (is afraid), купаться <code>/ku ˈpɑ tːsʌ/</code> (to swim), отца <code>/ɑ ˈtːsɑ/</code> (of a father). <strong>The цвет exception:</strong> derivatives of цвет (colour) palatalize the cluster: отцветать <code>/ɑ tʲːsʲvʲɪ ˈtɑtʲ/</code> (to fade, to finish blooming).</p>
+						<p><strong>The ⟨тс⟩, ⟨дс⟩, and ⟨тьс⟩ clusters.</strong> These are the one case in this subsection where context determines the outcome. <strong>At a prefix or word boundary,</strong> the consonants remain separate: <code>/t–s/</code>. отстоять <code>/ɑt stɑ ˈjɑtʲ/</code> (to stand one’s ground). <strong>In reflexive verb endings</strong> (⟨-тся⟩, ⟨-ться⟩) <strong>and in the clusters</strong> ⟨тц⟩, ⟨дц⟩, the stop lengthens slightly before the sibilant: <code>/tːs/</code>. боится <code>/bɑ ˈi tːsʌ/</code> (is afraid), купаться <code>/ku ˈpɑ tːsʌ/</code> (to swim), отца <code>/ɑ ˈtːsɑ/</code> (of a father). <strong>The цвет exception:</strong> derivatives of цвет (colour) palatalize the cluster: отцветать <code>/ɑ tʲːsʲvʲɪ ˈtɑtʲ/</code> (to fade, to finish blooming).</p>
 
 						<h4 id="learn-u7-unusual">Two Rules-of-One: скучно and что</h4>
 
@@ -4166,7 +4165,7 @@
 
 						<p><strong>Deletion.</strong> Transcribe сердце [ˈsʲɛrtsɨ] (<em>heart</em>), солнце [ˈsontsɨ] (<em>sun</em>), and поздно [ˈpoznʌ] (<em>late</em>). In each word, count the consonants in the Cyrillic line, then count them in the IPA line. A consonant that the spelling preserves has been silently dropped.</p>
 
-						<p><strong>Merger.</strong> Transcribe сжигать (to burn). Two consonants, ⟨сж⟩, have merged into a single lengthened <code>/ʒː/</code>. Now transcribe мужчина (man). The cluster ⟨жч⟩ reads as <code>/ʃʲʃʲ/</code>. Transcribe боится (is afraid). The reflexive ending -тся reads as <code>/tːsʌ/</code>.</p>
+						<p><strong>Merger.</strong> Transcribe сжигать (to burn). Two consonants, ⟨сж⟩, have merged into a single lengthened <code>/ʒː/</code>. Now transcribe мужчина (man). The cluster ⟨жч⟩ reads as <code>/ʃʲʃʲ/</code>. Transcribe боится (is afraid). The reflexive ending ⟨-тся⟩ reads as <code>/tːsʌ/</code>.</p>
 
 						<p><strong>Rules-of-one.</strong> Transcribe конечно (of course) and что (what). In both words, ⟨ч⟩ has lost its stop component and reduced to <code>/ʃ/</code>.</p>
 
