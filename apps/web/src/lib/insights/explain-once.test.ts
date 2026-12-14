@@ -54,8 +54,8 @@ describe('explain once, then point back', () => {
 		const { shown } = explainOnce([a, other], [], opts);
 		expect(shown[0].consequence).toEqual(a.consequence);
 		expect(shown[0].hidden).toEqual(a.hidden);
-		expect(runsText(shown[0].alsoAt!)).toBe('You meet the same demand again in bar 73.');
-		expect(runsText(explainOnce([a, same, other], [], { ...opts, foldIdentical: false }).shown[0].alsoAt!)).toBe('You meet the same demand again in bars 48 and 73.');
+		expect(runsText(shown[0].alsoAt!)).toBe('The same approach serves you again in bar 73.');
+		expect(runsText(explainOnce([a, same, other], [], { ...opts, foldIdentical: false }).shown[0].alsoAt!)).toBe('The same approach serves you again in bars 48 and 73.');
 	});
 
 	it('a later entry keeps its frame, points back by bar, and cites nothing', () => {
@@ -74,7 +74,7 @@ describe('explain once, then point back', () => {
 		const r = explainOnce([a, same, other], [], opts);
 		expect(r.shown.map((x) => x.comment.eventId)).toEqual(['e10', 'e72']);
 		expect(r.folded.map((x) => x.comment.eventId)).toEqual(['e47']);
-		expect(runsText(r.shown[0].alsoAt!)).toBe('You meet the same demand again in bars 48 and 73.');
+		expect(runsText(r.shown[0].alsoAt!)).toBe('The same approach serves you again in bars 48 and 73.');
 	});
 
 	it('a note that carries an item 9 join keeps an entry of its own', () => {
@@ -101,7 +101,7 @@ describe('explain once, then point back', () => {
 
 	it('in French', () => {
 		const r = explainOnce([a, other], [], { ...opts, language: 'fr' });
-		expect(runsText(r.shown[0].alsoAt!)).toBe('Vous retrouvez la même exigence à la mesure 73.');
+		expect(runsText(r.shown[0].alsoAt!)).toBe('La même approche vous sert encore à la mesure 73.');
 		expect(runsText(r.shown[1].pointBack!)).toBe('L’observation de la mesure 11 explique ce qui se passe ici et propose des approches, sources à l’appui.');
 	});
 

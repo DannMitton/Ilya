@@ -5,8 +5,8 @@
  *
  * WHAT. Two note comments make the same demand when they print the same consequence and the same suggestions: the
  * same spoken challenge, and for the resonance and the closed [u] the same vowel (`demandKey`). The first in
- * performance order is the FULL ENTRY: it prints as before, and adds one line naming the later bars ("You meet the
- * same demand again in bars 48, 52, and 86."). Each LATER ENTRY keeps its place, its tag, and its frame sentence
+ * performance order is the FULL ENTRY: it prints as before, and adds one line naming the later bars ("The same approach
+ * serves you again in bars 48, 52, and 86."). Each LATER ENTRY keeps its place, its tag, and its frame sentence
  * (the note's own evidence), and replaces the consequence and the suggestions with one sentence pointing back to the
  * full entry by bar. It cites nothing of its own, so Further reading lists each passage once.
  *
