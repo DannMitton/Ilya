@@ -462,8 +462,7 @@
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE: after lane 120] -->
 							<h4 id="guide-do-try-another-key" class="run-in">Transposer un chant dans une autre tonalité.</h4>
-							<p>Dans LES COMMANDES, sous PIÈCE, choisissez Essayer une autre tonalité. La règle des tonalités s’ouvre. Touchez n’importe quel repère de la règle, et les portées se redessinent dans cette tonalité. Pour rétablir la tonalité imprimée, vous pouvez toucher ORIG., choisir Annuler, ou choisir Tonalité imprimée dans PIÈCE.</p>
-							<p>Lorsque certaines notes sortent de l’ambitus que vous avez indiqué dans VOIX, deux tonalités sont soulignées. Un trait plein marque celle qui ramène le plus de notes dans votre ambitus; en cas d’égalité, celle qui compte le moins d’endroits où le timbre d’une voyelle change. Un trait en pointillé marque la suivante.</p>
+							<p>Dans LES COMMANDES, sous PIÈCE, choisissez Essayer une autre tonalité. La règle des tonalités s’ouvre. Touchez n’importe quel repère de la règle, et les portées se redessinent dans cette tonalité. Pour rétablir la tonalité imprimée, vous pouvez toucher ORIG., choisir Annuler, ou choisir Tonalité imprimée dans PIÈCE.</p> <p>Lorsque certaines notes sortent de l’ambitus que vous avez indiqué dans VOIX, deux tonalités sont soulignées. Un trait plein marque celle qui ramène le plus de notes dans votre ambitus; en cas d’égalité, celle qui compte le moins d’endroits où le timbre d’une voyelle change. Un trait en pointillé marque la suivante.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-spell-key" class="run-in">Noter une tonalité autrement.</h4>
@@ -841,8 +840,8 @@
 							<li><span class="step-num">1<span class="num-sep">{'. '}</span></span><strong>Open <em>Ilya</em></strong>, then choose Begin. If <em>Ilya</em> offers to install itself on your phone, either choice is fine.</li>
 							<li><span class="step-num">2<span class="num-sep">{'. '}</span></span><strong>Open INPUT</strong> in CONTROLS. On a phone, tap CONTROLS at the bottom of the screen first.</li>
 							<li><span class="step-num">3<span class="num-sep">{'. '}</span></span><strong>Paste the poem</strong> into POEM. <em>Ilya</em> counts its lines, so you can make sure that everything arrived intact.</li>
-							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Return to TEXT</strong>, where each word appears in a stack with the IPA on top, the Russian in the middle, and a short dictionary gloss underneath. Words marked "VERIFY" need you to assign stress to the right syllable.</li>
-							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Select a word marked "VERIFY,"</strong> then assign stress to the right syllable and tell <em>Ilya</em> where it came from: Dictionary if you found it in one, Composer if the composer’s setting decides it, or My assignment if it’s your own judgement. You may notice other vowels shifting in response to the stress you assign, and this behaviour is expected.</li>
+							<li><span class="step-num">4<span class="num-sep">{'. '}</span></span><strong>Return to TEXT</strong>, where each word appears in a stack with the IPA on top, the Russian in the middle, and a short dictionary gloss underneath. Words marked “VERIFY” need you to assign stress to the right syllable.</li>
+							<li><span class="step-num">5<span class="num-sep">{'. '}</span></span><strong>Select a word marked “VERIFY,”</strong> then assign stress to the right syllable and tell <em>Ilya</em> where it came from: Dictionary if you found it in one, Composer if the composer’s setting decides it, or My assignment if it’s your own judgement. You may notice other vowels shifting in response to the stress you assign, and this behaviour is expected.</li>
 							<li><span class="step-num">6<span class="num-sep">{'. '}</span></span><strong>Settle each marked word.</strong> As the count falls to zero, notice that the page’s legend explains each mark you made, so that a teacher or coach can see which choices are yours.</li>
 							<li><span class="step-num">7<span class="num-sep">{'. '}</span></span><strong>Print the transcription.</strong> Choose Print, then save a PDF or print on paper.</li>
 						</ol>
@@ -1230,8 +1229,7 @@
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE: after lane 120] -->
 							<h4 id="guide-do-try-another-key" class="run-in">Transpose a song into another key.</h4>
-							<p>In CONTROLS, under PIECE, choose Try another key. The key ruler opens. Tap any stop on the ruler and the staves redraw in that key. To restore the printed key, you can tap ORIG., choose Undo, or choose As printed in PIECE.</p>
-							<p>When some notes lie outside the range you entered in VOICE, two keys are underlined. A solid underline marks the key that brings the most notes into your range; where keys tie, it marks the one with the fewest places where a vowel’s timbre turns. A dotted underline marks the runner-up.</p>
+							<p>In CONTROLS, under PIECE, choose Try another key. The key ruler opens. Tap any stop on the ruler and the staves redraw in that key. To restore the printed key, you can tap ORIG., choose Undo, or choose As printed in PIECE.</p> <p>When some notes lie outside the range you entered in VOICE, two keys are underlined. A solid underline marks the key that brings the most notes into your range; where keys tie, it marks the one with the fewest places where a vowel’s timbre turns. A dotted underline marks the runner-up.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-spell-key" class="run-in">Spell a key the other way.</h4>
