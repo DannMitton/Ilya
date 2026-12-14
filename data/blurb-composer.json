@@ -1108,6 +1108,16 @@
         "citation": "p. 240"
       }
     },
+    "lexical-gch:г": {
+      "en": {
+        "template": "Within a word, ⟨г⟩ before ⟨ч⟩ is read [x], and the [x] stays hard before the soft [tʃʲ]: Grayson’s легче rule, found in легче and мягче and their derivatives.",
+        "citation": "p. 241"
+      },
+      "fr": {
+        "template": "À l’intérieur d’un mot, ⟨г⟩ devant ⟨ч⟩ se prononce [x], et ce [x] reste dur devant le [tʃʲ] palatalisé\u00A0: c’est la règle легче de Grayson, propre à легче et мягче et à leurs dérivés.",
+        "citation": "p. 241"
+      }
+    },
     "bog-exception:г": {
       "en": {
         "template": "In the word бог, ⟨{char}⟩ is exceptionally pronounced as [{ipa}].",
