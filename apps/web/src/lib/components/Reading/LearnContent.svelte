@@ -1971,19 +1971,20 @@
 
 						<p>Dans la ligne API d’<em>Ilya</em>, une flèche tient la place de chaque clitique et pointe vers son hôte&#160;: → pour un proclitique, ← pour un enclitique. L’API de l’hôte comprend celui du clitique.</p>
 
-						<p><strong>Trois sons qui n’existent que par ce processus.</strong> Trois consonnes voisées n’apparaissent que comme produits de l’assimilation de voisement transfrontalière&#160;: <code>[dz]</code>, <code>[dʒʲ]</code> et <code>[ɣ]</code>. Ces sons ne possèdent pas de graphie propre; ils émergent lorsqu’une obstruante sourde se voise par-delà une frontière devant une obstruante voisée dans le mot suivant. Peu fréquents mais non rares, ils existent, car <em>Ilya</em> les produira lorsque les conditions les exigeront.</p>
+						<p><strong>Trois sons qui n’apparaissent qu’à une frontière.</strong> <code>[dz]</code>, <code>[dʒʲ]</code> et <code>[ɣ]</code> n’ont pas de lettre cyrillique propre. Ils apparaissent lorsqu’un mot se termine par ⟨ц⟩, ⟨ч⟩ ou ⟨х⟩ et que le mot suivant commence par une obstruante voisée.</p>
 
 						<table>
 						<thead><tr><th>Syntagme</th><th>API</th><th>Allophone produit</th></tr></thead>
 						<tbody>
 						<tr><td>отец бы <em>(le père aurait)</em></td><td><code>/ɑ ˈtʲedz bɨ/</code></td><td><code>[dz]</code> de ⟨ц⟩ devant ⟨б⟩ voisé</td></tr>
+						<tr><td>дочь бы <em>(la fille aurait)</em></td><td><code>/ˈdodʒʲ bɨ/</code></td><td><code>[dʒʲ]</code> de ⟨ч⟩ devant ⟨б⟩ voisé</td></tr>
 						<tr><td>горох же <em>(les pois, donc)</em></td><td><code>/ɡɑ ˈroɣ ʒɨ/</code></td><td><code>[ɣ]</code> de ⟨х⟩ devant ⟨ж⟩ voisé</td></tr>
 						</tbody>
 						</table>
 
-						<p><strong>Quand les frontières interviennent.</strong> La continuité est l’état par défaut, mais l’interprète ou la partition choisit quand la rompre. La ponctuation, comme nous l’avons établi à la section 7.3, constitue la frontière absolue&#160;: aucune assimilation ne la franchit. Un souffle interrompt la phonation continue qui rend possible l’assimilation transfrontalière. Une pause, même sans souffle, réinitialise le conduit vocal. Ces interruptions servent le sens poétique; elles ne sont pas des défaillances de continuité.</p>
+						<p><strong>Quand les frontières interviennent.</strong> La continuité est l’état par défaut; la partition ou l’interprète décide où la rompre. La ponctuation arrête toute assimilation (section 7.3). Une respiration interrompt la phonation continue qui porte l’assimilation par-delà une frontière, et une pause, même sans respiration, réinitialise le conduit vocal.</p>
 
-						<p><strong>Le traitement d’<em>Ilya</em>.</strong> <em>Ilya</em> traite les clitiques de manière explicite&#160;: proclitiques et enclitiques sont joints à leurs mots hôtes et traités comme des unités phonologiques uniques. Les flèches dans la ligne API indiquent l’endroit où le clitique s’est rattaché. <em>Ilya</em> ne peut toutefois pas modéliser toutes les dimensions de la phonation liée. L’outil opérationnalise une compréhension de la façon dont les frontières de mots fonctionnent dans le russe chanté, dérivée des règles de Grayson. Votre oreille, votre répétitrice ou répétiteur et votre instinct interprétatif demeurent indispensables là où le modèle d’<em>Ilya</em> atteint ses limites.</p>
+						<p><strong>Le traitement d’<em>Ilya</em>.</strong> <em>Ilya</em> rattache chaque clitique à son hôte et transcrit l’ensemble comme un seul mot. Entre les autres mots, il applique les règles de Grayson, et s’arrête à la ponctuation et à la fin de chaque phrase musicale (ou de chaque vers, pour un poème sans musique). Il ne peut pas savoir où vous respirez ni où vous marquez une pause. Tapez # après un mot dans PAROLES pour y placer une frontière (GUIDE, «&#160;Placer une frontière après un mot&#160;»); votre oreille et votre répétitrice ou répétiteur vous diront où.</p>
 
 						<h4 id="learn-u7-deletion">Où est passé le L? L’effacement consonantique</h4>
 
@@ -4056,19 +4057,20 @@
 
 						<p>In <em>Ilya</em>’s IPA line, an arrow stands in place of each clitic and points to its host: → for a proclitic, ← for an enclitic. The host’s IPA includes the clitic’s.</p>
 
-						<p><strong>Three sounds that exist only through this process.</strong> Three voiced consonants appear only as products of cross-boundary voicing assimilation: <code>[dz]</code>, <code>[dʒʲ]</code>, and <code>[ɣ]</code>. These sounds have no default spelling of their own; they emerge when a voiceless obstruent voices across a boundary before a voiced obstruent in the next word. They are uncommon but not rare, and the singer should know they exist because <em>Ilya</em> will produce them when the conditions requiring their appearance are met.</p>
+						<p><strong>Three sounds that appear only across a boundary.</strong> <code>[dz]</code>, <code>[dʒʲ]</code>, and <code>[ɣ]</code> have no Cyrillic letter of their own. They appear when a word ends in ⟨ц⟩, ⟨ч⟩, or ⟨х⟩ and the next word begins with a voiced obstruent.</p>
 
 						<table>
 						<thead><tr><th>Phrase</th><th>IPA</th><th>Allophone produced</th></tr></thead>
 						<tbody>
 						<tr><td>отец бы <em>(father would)</em></td><td><code>/ɑ ˈtʲedz bɨ/</code></td><td><code>[dz]</code> from ⟨ц⟩ before voiced ⟨б⟩</td></tr>
+						<tr><td>дочь бы <em>(a daughter would)</em></td><td><code>/ˈdodʒʲ bɨ/</code></td><td><code>[dʒʲ]</code> from ⟨ч⟩ before voiced ⟨б⟩</td></tr>
 						<tr><td>горох же <em>(the peas, then)</em></td><td><code>/ɡɑ ˈroɣ ʒɨ/</code></td><td><code>[ɣ]</code> from ⟨х⟩ before voiced ⟨ж⟩</td></tr>
 						</tbody>
 						</table>
 
-						<p><strong>When boundaries do interrupt.</strong> Continuity is the default, but the singer and/or the composer chooses when to break it. Punctuation, as established in Section 7.3, is the absolute boundary: no assimilation of any kind crosses it. A breath interrupts the continuous phonation that enables cross-boundary assimilation. A pause, even without a breath, resets the vocal tract. These interruptions serve poetic meaning; they are not failures of continuity.</p>
+						<p><strong>When boundaries do interrupt.</strong> Continuity is the default; the composer or the singer decides where to break it. Punctuation stops all assimilation (Section 7.3). A breath interrupts the continuous phonation that carries assimilation across a boundary, and a pause, even without a breath, resets the vocal tract.</p>
 
-						<p><strong>How <em>Ilya</em> handles this.</strong> <em>Ilya</em> handles clitics explicitly: proclitics and enclitics are joined to their host words and processed as single phonological units. Arrows in the IPA line show you where the clitic attached. But <em>Ilya</em> cannot model every dimension of connected phonation. It operationalises one understanding of how word boundaries function in sung Russian, derived from Grayson’s rules. The singer’s ear, their coach, and their interpretive instincts remain essential where <em>Ilya</em>’s model ends. This is the nature of any rule-based transcription system: it is a careful map, but it is not the territory.</p>
+						<p><strong>How <em>Ilya</em> handles this.</strong> <em>Ilya</em> joins each clitic to its host and transcribes the pair as one word. Between other words it applies Grayson’s rules, and it stops at punctuation and at the end of each musical phrase (or each line, for a poem without music). It cannot know where you breathe or pause. Type # after a word in LYRICS to place a break there (GUIDE, “Place a break after a word”); your ear and your coach tell you where.</p>
 
 						<h4 id="learn-u7-deletion">Where Did the L Go? Consonant Deletion</h4>
 
