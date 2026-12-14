@@ -888,13 +888,13 @@
 							<tbody>
 								<tr><td>Interpalatal</td><td>Consonne palatalisée</td><td>Consonne palatalisée</td><td>дверь /dʲvʲ<strong>e</strong>rʲ/</td></tr>
 								<tr><td>Toujours dure</td><td>⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩</td><td>Consonne palatalisée</td><td>шесть /ʃ<strong>e</strong>sʲtʲ/</td></tr>
-								<tr><td>⟨э⟩ initial</td><td>∅ (début de mot)</td><td>Consonne palatalisée</td><td>эти /<strong>e</strong>tʲi/</td></tr>
+								<tr><td>⟨э⟩ initial</td><td>∅ (début de mot)</td><td>Consonne palatalisée</td><td>эти /ˈ<strong>e</strong>tʲi/</td></tr>
 							</tbody>
 						</table>
 
 						<p>La logique&#160;: ⟨е⟩ est une lettre indicatrice (sois-dit un agent palatalisateur) — elle palatalise toute consonne régulière qui la précède. Les seules consonnes qui peuvent précéder ⟨е⟩ en restant dures sont ⟨ж⟩, ⟨ш⟩ et ⟨ц⟩, parce que ces trois consonnes rejettent inhéremment la palatalisation. L'espace complet des environnements précédents pour ⟨е⟩ se réduit donc à exactement deux&#160;: palatalisé, ou l'un des trois consonnes toujours dures. La lettre ⟨э⟩ ne palatalise pas la consonne qui la précède. Son seul chemin vers [e] est en début de mot, sans rien devant. Un phonème ([e]), deux lettres (⟨е⟩ ou ⟨э⟩), trois conditions précédentes (consonne palatalisée, consonne toujours dure, ou rien), une seule condition de fermeture commune (une consonne palatalisée).</p>
 
-						<p>Les contre-exemples confirment la règle. Lorsque la consonne suivante est dure, la voyelle reste ouverte&#160;: шест /ʃɛst/ (/st/ dur suit), дверка /dʲvʲɛr kɑ/ (/k/ dur suit).</p>
+						<p>Les contre-exemples confirment la règle. Lorsque la consonne suivante est dure, la voyelle reste ouverte&#160;: шест /ʃɛst/ (/st/ dur suit), дверка /ˈdʲvʲɛr kɑ/ (/k/ dur suit).</p>
 
 						<p><strong>Un seul chemin vers [a]</strong></p>
 
@@ -1931,7 +1931,7 @@
 						<p>⟨гк⟩ → <code>/xk/</code>&#160;: мягко <code>/ˈmʲɑxkʌ/</code>, легко <code>/lʲɪxˈko/</code><br/>
 						⟨гч⟩ → <code>/xtʃʲ/</code>&#160;: легче <code>/ˈlʲɛxtʃʲɪ/</code>, мягче <code>/ˈmʲɑxtʃʲɪ/</code></p>
 
-						<p>Grayson nomme ces cas la règle de мягко [mʲɑxkʌ] (<em>doucement</em>) et la règle de легче [lʲɛxtʃʲɪ] (<em>plus légèrement</em>). Ce sont des cas particuliers, propres à ces radicaux et à leurs dérivés, et qui ne s’appliquent qu’à l’intérieur du mot, jamais au-delà d’une frontière de mot.</p>
+						<p>Grayson nomme ces cas la règle de мягко [ˈmʲɑxkʌ] (<em>doucement</em>) et la règle de легче [ˈlʲɛxtʃʲɪ] (<em>plus légèrement</em>). Ce sont des cas particuliers, propres à ces radicaux et à leurs dérivés, et qui ne s’appliquent qu’à l’intérieur du mot, jamais au-delà d’une frontière de mot.</p>
 
 						<p>Un mot sur l’assourdissement en finale. Nous avons rencontré l’assourdissement en position finale (analogue à l’allemand) à la section 5, en tant que propriété de l’inventaire consonantique&#160;: les consonnes voisées perdent leur voisement à la fin d’un mot. Sous une condition fréquente, elles peuvent toutefois se revoisir. La façon dont l’assourdissement final interagit avec les frontières de mots et les clitiques fait l’objet de la section 7.4.</p>
 
@@ -1972,7 +1972,7 @@
 						<tbody>
 						<tr><td>Proclitique</td><td>в саду</td><td><code>/fsʌˈdu/</code></td><td>dans le jardin</td></tr>
 						<tr><td>Proclitique</td><td>к Дмитрию</td><td><code>/ɡ ˈdʲmʲitʲrʲiju/</code></td><td>vers Dmitri</td></tr>
-						<tr><td>Enclitique</td><td>кот бы</td><td><code>/kod bɨ/</code></td><td>un matou pourrait</td></tr>
+						<tr><td>Enclitique</td><td>кот бы</td><td><code>/ˈkod bɨ/</code></td><td>un matou pourrait</td></tr>
 						<tr><td>Enclitique</td><td>если б мог</td><td><code>/ˈjeslʲi b mok/</code></td><td>si l’on pouvait</td></tr>
 						</tbody>
 						</table>
@@ -2013,10 +2013,10 @@
 						</tbody>
 						</table>
 
-						<p><strong>сердце</strong> [sʲɛrtsɨ] (<em>cœur</em>)&#160;: le ⟨д⟩ est muet. Parmi les mots les plus fréquents de la littérature vocale russe.</p>
-						<p><strong>поздно</strong> [poznʌ] (<em>tard</em>)&#160;: le ⟨д⟩ est muet. Fréquent dans la mélodie et l’opéra.</p>
-						<p><strong>солнце</strong> [sontsɨ] (<em>soleil</em>)&#160;: le ⟨л⟩ est muet. C’est lui qui a inspiré le titre de cette sous-section.</p>
-						<p><strong>здравствуйте</strong> [zdrɑstvujtʲɪ] (<em>bonjour</em>)&#160;: le premier ⟨в⟩ est muet. Quiconque chante en russe connait cette salutation.</p>
+						<p><strong>сердце</strong> [ˈsʲɛrtsɨ] (<em>cœur</em>)&#160;: le ⟨д⟩ est muet. Parmi les mots les plus fréquents de la littérature vocale russe.</p>
+						<p><strong>поздно</strong> [ˈpoznʌ] (<em>tard</em>)&#160;: le ⟨д⟩ est muet. Fréquent dans la mélodie et l’opéra.</p>
+						<p><strong>солнце</strong> [ˈsontsɨ] (<em>soleil</em>)&#160;: le ⟨л⟩ est muet. C’est lui qui a inspiré le titre de cette sous-section.</p>
+						<p><strong>здравствуйте</strong> [ˈzdrɑstvujtʲɪ] (<em>bonjour</em>)&#160;: le premier ⟨в⟩ est muet. Quiconque chante en russe connait cette salutation.</p>
 
 						<h4 id="learn-u7-mergers">Fusions et absorptions</h4>
 
@@ -2086,7 +2086,7 @@
 
 						<p><strong>Par-delà la frontière.</strong> Transcrivez в саду (dans le jardin). Le proclitique ⟨в⟩ s’est assourdi en <code>/f/</code> devant le <code>/s/</code> sourd de son mot hôte. Transcrivez maintenant к Дмитрию (vers Dmitri). Le proclitique ⟨к⟩ s’est voisé en <code>/ɡ/</code> devant le <code>/d/</code> voisé.</p>
 
-						<p><strong>L’effacement.</strong> Transcrivez сердце [sʲɛrtsɨ] (<em>cœur</em>), солнце [sontsɨ] (<em>soleil</em>) et поздно [poznʌ] (<em>tard</em>). Dans chaque mot, comptez les consonnes dans la ligne cyrillique, puis comptez-les dans la ligne API. Une consonne que la graphie conserve a été silencieusement effacée.</p>
+						<p><strong>L’effacement.</strong> Transcrivez сердце [ˈsʲɛrtsɨ] (<em>cœur</em>), солнце [ˈsontsɨ] (<em>soleil</em>) et поздно [ˈpoznʌ] (<em>tard</em>). Dans chaque mot, comptez les consonnes dans la ligne cyrillique, puis comptez-les dans la ligne API. Une consonne que la graphie conserve a été silencieusement effacée.</p>
 
 						<p><strong>La fusion.</strong> Transcrivez сжигать (bruler). Deux consonnes, ⟨сж⟩, ont fusionné en un <code>/ʒː/</code> allongé unique. Transcrivez мужчина (homme). Le groupe ⟨жч⟩ se lit <code>/ʃʲʃʲ/</code>. Transcrivez боится (a peur). La terminaison réfléchie -тся se lit <code>/tːsʌ/</code>.</p>
 
@@ -3011,13 +3011,13 @@
 							<tbody>
 								<tr><td>Interpalatal</td><td>Palatalized consonant</td><td>Palatalized consonant</td><td>дверь /dʲvʲ<strong>e</strong>rʲ/</td></tr>
 								<tr><td>Always-hard</td><td>⟨ж⟩, ⟨ш⟩, or ⟨ц⟩</td><td>Palatalized consonant</td><td>шесть /ʃ<strong>e</strong>sʲtʲ/</td></tr>
-								<tr><td>Initial ⟨э⟩</td><td>∅ (word-initial)</td><td>Palatalized consonant</td><td>эти /<strong>e</strong>tʲi/</td></tr>
+								<tr><td>Initial ⟨э⟩</td><td>∅ (word-initial)</td><td>Palatalized consonant</td><td>эти /ˈ<strong>e</strong>tʲi/</td></tr>
 							</tbody>
 						</table>
 
 						<p>The logic: ⟨е⟩ is an indicator letter (a.k.a. a palatalising agent) — it palatalizes any regular consonant before it. The only consonants that can precede ⟨е⟩ and remain hard are ⟨ж⟩, ⟨ш⟩, and ⟨ц⟩, because these three consonants inherently reject palatalization. So, the full space of preceding environments for ⟨е⟩ is exactly two: palatalized, or the set of three always-hard consonants. The letter ⟨э⟩ does not palatalize a preceding consonant. Its only path to [e] is at the start of a word, with nothing before it. One phoneme ([e]), two letters (⟨е⟩ or ⟨э⟩), three preceding conditions (palatalized consonant, always-hard consonant, or nothing), one shared closing condition (a palatalised consonant).</p>
 
-						<p>Counter-examples confirm the rule. When the following consonant is hard, the vowel stays open: шест /ʃɛst/ (hard /st/ follows), дверка /dʲvʲɛr kɑ/ (hard /k/ follows).</p>
+						<p>Counter-examples confirm the rule. When the following consonant is hard, the vowel stays open: шест /ʃɛst/ (hard /st/ follows), дверка /ˈdʲvʲɛr kɑ/ (hard /k/ follows).</p>
 
 						<p><strong>One road to [a]</strong></p>
 
@@ -4023,7 +4023,7 @@
 						<p>⟨гк⟩ → <code>/xk/</code>: мягко <code>/ˈmʲɑxkʌ/</code>, легко <code>/lʲɪxˈko/</code><br/>
 						⟨гч⟩ → <code>/xtʃʲ/</code>: легче <code>/ˈlʲɛxtʃʲɪ/</code>, мягче <code>/ˈmʲɑxtʃʲɪ/</code></p>
 
-						<p>Grayson names these the мягко [mʲɑxkʌ] (<em>softly</em>) rule and the легче [lʲɛxtʃʲɪ] (<em>more gently</em>) rule. They are rules-of-one, specific to these root words and their derivatives, and they apply only within the word, not across word boundaries.</p>
+						<p>Grayson names these the мягко [ˈmʲɑxkʌ] (<em>softly</em>) rule and the легче [ˈlʲɛxtʃʲɪ] (<em>more gently</em>) rule. They are rules-of-one, specific to these root words and their derivatives, and they apply only within the word, not across word boundaries.</p>
 
 						<p>A note on final devoicing. We met final devoicing (akin to German) in Section 5 as a property of the consonant inventory: voiced consonants lose their voicing at the end of a word. But under a common condition, they can re-voice. How final devoicing interacts with word boundaries and clitics is the subject of Section 7.4.</p>
 
@@ -4064,7 +4064,7 @@
 						<tbody>
 						<tr><td>Proclitic</td><td>в саду</td><td><code>/fsʌˈdu/</code></td><td>in the garden</td></tr>
 						<tr><td>Proclitic</td><td>к Дмитрию</td><td><code>/ɡ ˈdʲmʲitʲrʲiju/</code></td><td>to Dmitri</td></tr>
-						<tr><td>Enclitic</td><td>кот бы</td><td><code>/kod bɨ/</code></td><td>a tomcat could</td></tr>
+						<tr><td>Enclitic</td><td>кот бы</td><td><code>/ˈkod bɨ/</code></td><td>a tomcat could</td></tr>
 						<tr><td>Enclitic</td><td>если б мог</td><td><code>/ˈjeslʲi b mok/</code></td><td>if one could</td></tr>
 						</tbody>
 						</table>
@@ -4105,10 +4105,10 @@
 						</tbody>
 						</table>
 
-						<p><strong>сердце</strong> [sʲɛrtsɨ] (<em>heart</em>): the ⟨д⟩ is silent. Among the most common words in Russian vocal literature.</p>
-						<p><strong>поздно</strong> [poznʌ] (<em>late</em>): the ⟨д⟩ is silent. Frequent in art song and opera.</p>
-						<p><strong>солнце</strong> [sontsɨ] (<em>sun</em>): the ⟨л⟩ is silent. The inspiration for this subsection’s title.</p>
-						<p><strong>здравствуйте</strong> [zdrɑstvujtʲɪ] (<em>hello</em>): the first ⟨в⟩ is silent. Every singer of Russian knows this greeting.</p>
+						<p><strong>сердце</strong> [ˈsʲɛrtsɨ] (<em>heart</em>): the ⟨д⟩ is silent. Among the most common words in Russian vocal literature.</p>
+						<p><strong>поздно</strong> [ˈpoznʌ] (<em>late</em>): the ⟨д⟩ is silent. Frequent in art song and opera.</p>
+						<p><strong>солнце</strong> [ˈsontsɨ] (<em>sun</em>): the ⟨л⟩ is silent. The inspiration for this subsection’s title.</p>
+						<p><strong>здравствуйте</strong> [ˈzdrɑstvujtʲɪ] (<em>hello</em>): the first ⟨в⟩ is silent. Every singer of Russian knows this greeting.</p>
 
 						<h4 id="learn-u7-mergers">Mergers and Acquisitions</h4>
 
@@ -4178,7 +4178,7 @@
 
 						<p><strong>Across the boundary.</strong> Transcribe в саду (in the garden). The proclitic ⟨в⟩ has devoiced to <code>/f/</code> before the voiceless <code>/s/</code> of its host word. Now transcribe к Дмитрию (to Dmitri). The proclitic ⟨к⟩ has voiced to <code>/ɡ/</code> before the voiced <code>/d/</code>.</p>
 
-						<p><strong>Deletion.</strong> Transcribe сердце [sʲɛrtsɨ] (<em>heart</em>), солнце [sontsɨ] (<em>sun</em>), and поздно [poznʌ] (<em>late</em>). In each word, count the consonants in the Cyrillic line, then count them in the IPA line. A consonant that the spelling preserves has been silently dropped.</p>
+						<p><strong>Deletion.</strong> Transcribe сердце [ˈsʲɛrtsɨ] (<em>heart</em>), солнце [ˈsontsɨ] (<em>sun</em>), and поздно [ˈpoznʌ] (<em>late</em>). In each word, count the consonants in the Cyrillic line, then count them in the IPA line. A consonant that the spelling preserves has been silently dropped.</p>
 
 						<p><strong>Merger.</strong> Transcribe сжигать (to burn). Two consonants, ⟨сж⟩, have merged into a single lengthened <code>/ʒː/</code>. Now transcribe мужчина (man). The cluster ⟨жч⟩ reads as <code>/ʃʲʃʲ/</code>. Transcribe боится (is afraid). The reflexive ending -тся reads as <code>/tːsʌ/</code>.</p>
 

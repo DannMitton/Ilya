@@ -11,7 +11,7 @@
  *
  * RESTRICTED to the two roots on purpose: it is NOT every ⟨гк⟩. A ⟨гк⟩ across a prefix boundary or in any other word keeps the
  * ordinary devoicing, [k]. It reads the letters of the word, so a derivative that keeps the root (нелегко, слегка, легковой) is
- * covered, and «смягчить» (мягч-, no ⟨гк⟩) is out of scope. The root is matched on the folded spelling, ⟨ё⟩ as ⟨е⟩.
+ * covered. «смягчить» (мягч-, no ⟨гк⟩) falls under the related легче rule below. The root is matched on the folded spelling, ⟨ё⟩ as ⟨е⟩.
  *
  * WHEN IT FAILS: a word with the root shows [k] where the rule gives [x], a soft к is preceded by [x] where Grayson gives [xʲ], or a
  * word outside the roots shows [x]. It relates to `engine.ts` (`applyRegressiveVoicing`, which it follows) and to LEARN's
@@ -32,20 +32,44 @@ export function lexicalGkIndex(word: string): number {
   return -1;
 }
 
+/** The roots whose ⟨гч⟩ is [x]: the comparatives легче, мягче and their derivatives (облегчать, смягчать); ⟨ё⟩ is folded to ⟨е⟩. */
+export const LEXICAL_GCH_ROOTS: readonly string[] = ['мягч', 'легч'];
+
+/**
+ * The index in the word of the ⟨г⟩ of a root's ⟨гч⟩, or -1 where the word has none of the roots.
+ *
+ * THE RULE (Grayson 2012, p. 241): ⟨гч⟩ is read /xtʃʲ/ within a word, in легче, мягче, облегчать, смягчать, the same roots as the
+ * мягко rule; he calls it the легче rule. The [x] stays hard before the soft [tʃʲ], an exception to regressive palatalization. It holds
+ * only within a word (Олег читает keeps [k]). His one listed exception, тягчайший, lies outside the roots, so it keeps [k].
+ */
+export function lexicalGchIndex(word: string): number {
+  const w = word.toLowerCase().replace(/ё/g, 'е');
+  for (const root of LEXICAL_GCH_ROOTS) {
+    const i = w.indexOf(root);
+    if (i >= 0) return i + root.indexOf('г');
+  }
+  return -1;
+}
+
 /**
  * The word's IPA after regressive devoicing, with the root's [k] of ⟨г⟩ made [x]: the first [k], [kʲ], [ɡ] or [ɡʲ] that is followed (through an
- * optional stress mark) by [k] (made [x]) or [kʲ] (made [xʲ]). The log's ⟨г⟩ entry follows, flagged `lexicalGk`.
+ * optional stress mark) by [k] (made [x]) or [kʲ] (made [xʲ]). The log's ⟨г⟩ entry follows, flagged `lexicalGk`. In the легче roots, the
+ * first such velar before [tʃʲ] is made a hard [x], flagged `lexicalGch` (Grayson p. 241).
  */
 export function lexicalGk(word: string, ipa: string, log: TranscriptionLogEntry[]): string {
-  const at = lexicalGkIndex(word);
-  if (at < 0) return ipa;
+  if (lexicalGchIndex(word) >= 0) return mark(ipa.replace(/[kɡ]ʲ?(?=ˈ?tʃ)/, 'x'), ipa, log, 'lexicalGch');
+  if (lexicalGkIndex(word) < 0) return ipa;
   // The г is [kʲ] or [ɡʲ] before a soft к (мягкие) and [k] or [ɡ] before a hard one: Grayson's /xʲ/ and /x/ (p. 240), by the к that follows.
-  const out = ipa.replace(/[kɡ]ʲ?(?=ˈ?k(ʲ?))/, (_m, soft: string) => (soft ? 'xʲ' : 'x'));
+  return mark(ipa.replace(/[kɡ]ʲ?(?=ˈ?k(ʲ?))/, (_m, soft: string) => (soft ? 'xʲ' : 'x')), ipa, log, 'lexicalGk');
+}
+
+/** The rewritten IPA, with the log's ⟨г⟩ entry made [x] and flagged, or the IPA untouched where nothing was rewritten. */
+function mark(out: string, ipa: string, log: TranscriptionLogEntry[], flag: 'lexicalGk' | 'lexicalGch'): string {
   if (out === ipa) return ipa;
   const entry = log.find((e) => e.char === 'г');
   if (entry) {
     entry.ipa = 'x';
-    entry.features.lexicalGk = true;
+    entry.features[flag] = true;
   }
   return out;
 }

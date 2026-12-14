@@ -7,7 +7,7 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { setStressDictionary, transcribeWord } from '../src/index';
-import { lexicalGkIndex } from '../src/lexical-gk';
+import { lexicalGchIndex, lexicalGkIndex } from '../src/lexical-gk';
 
 beforeAll(() => {
   setStressDictionary({
@@ -27,6 +27,10 @@ beforeAll(() => {
     'лёгких': { s: 0, l: 'лёгкий' },
     'легки': { s: 1, l: 'лёгкий' },
     'смягчить': { s: 3, l: 'смягчить' },
+    'легче': { s: 0, l: 'лёгкий' },
+    'мягче': { s: 0, l: 'мягкий' },
+    'облегчать': { s: 3, l: 'облегчать' },
+    'тягчайший': { s: 2, l: 'тяжкий' },
     'дагка': { s: 0, l: 'дагка' },
     'подгонка': { s: 0, l: 'подгонка' },
   });
@@ -59,7 +63,7 @@ describe('г before к is [x] in мягк- and лёгк-/легк-', () => {
 });
 
 describe('it does not reach other words', () => {
-  it('leaves «смягчить» (мягч-, out of scope) alone', () => {
+  it('leaves «смягчить» (мягч-) to the легче rule, with no [xk]', () => {
     expect(lexicalGkIndex('смягчить')).toBe(-1);
     expect(ipa('смягчить')).not.toMatch(/x[ʲ]?k/);
   });
@@ -72,5 +76,36 @@ describe('it does not reach other words', () => {
     expect(lexicalGkIndex('мягкий')).toBe(2);
     expect(lexicalGkIndex('лёгкий')).toBe(2);
     expect(lexicalGkIndex('нелегко')).toBe(4);
+  });
+});
+
+describe('г before ч is a hard [x] in легч- and мягч- (Grayson 2012, p. 241, the легче rule)', () => {
+  it.each(['легче', 'мягче', 'облегчать', 'смягчить'])('%s: hard [x] before [tʃʲ], no [k], [ɡ] or [xʲ]', (w) => {
+    const s = ipa(w);
+    expect(s, w).toMatch(/xtʃʲ/);
+    expect(s, w).not.toMatch(/ktʃ|xʲ|ɡ/);
+  });
+  it('gives «легче» and «мягче» as Grayson prints them', () => {
+    expect(ipa('легче')).toBe('lʲɛxtʃʲɪ');
+    expect(ipa('мягче')).toBe('mʲɑxtʃʲɪ');
+  });
+  it('flags the г in the log as the легче rule, not the мягко rule', () => {
+    const e = transcribeWord('легче').transcriptionLog.find((x) => x.char === 'г');
+    expect(e?.ipa).toBe('x');
+    expect(e?.features.lexicalGch).toBe(true);
+    expect(e?.features.lexicalGk).toBeUndefined();
+  });
+  it('keeps the syllables in step with the word', () => {
+    expect(transcribeWord('легче').syllables.map((s) => s.ipa).join('')).toBe(ipa('легче'));
+  });
+  it('leaves Grayson\'s exception «тягчайший», outside the roots, with [k]', () => {
+    expect(lexicalGchIndex('тягчайший')).toBe(-1);
+    expect(ipa('тягчайший')).not.toContain('x');
+  });
+  it('finds the г of each root', () => {
+    expect(lexicalGchIndex('легче')).toBe(2);
+    expect(lexicalGchIndex('мягче')).toBe(2);
+    expect(lexicalGchIndex('облегчать')).toBe(4);
+    expect(lexicalGchIndex('мягкий')).toBe(-1);
   });
 });

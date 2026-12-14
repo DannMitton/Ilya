@@ -40,3 +40,21 @@ describe('lexical-gk', () => {
 		expect(deriveRule(entry({}))).not.toBe('lexical-gk');
 	});
 });
+
+/**
+ * Lane 144: the г of легч-, мягч- before ч (`lexicalGch`, Grayson 2012 p. 241, the легче rule). Its two sentences are the lane's draft,
+ * brought to Dann for ruling with the lane. WHEN IT FAILS: the Inspector's line for легче or мягче differs from the data file's, or the
+ * rule falls back to devoicing.
+ */
+describe('lexical-gch', () => {
+	it('is its own rule, ahead of devoicing and softening', () => {
+		expect(deriveRule(entry({ lexicalGch: true }))).toBe('lexical-gch');
+		expect(deriveRule(entry({ lexicalGch: true, voicingAssimilation: true, devoiced: true }))).toBe('lexical-gch');
+	});
+	it('names the легче rule in both languages, citing p. 241', () => {
+		const b = composeBlurb(entry({ lexicalGch: true }))!;
+		expect(b.blurb.en).toContain('Within a word, ⟨г⟩ before ⟨ч⟩ is read [x], and the [x] stays hard before the soft [tʃʲ]: Grayson’s легче rule, found in легче and мягче and their derivatives.');
+		expect(b.blurb.fr).toContain('À l’intérieur d’un mot, ⟨г⟩ devant ⟨ч⟩ se prononce [x], et ce [x] reste dur devant le [tʃʲ] palatalisé : c’est la règle легче de Grayson, propre à легче et мягче et à leurs dérivés.');
+		expect(b.citation).toContain('241');
+	});
+});
