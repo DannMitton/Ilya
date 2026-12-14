@@ -1,0 +1,250 @@
+{"id":1,"w":"200","f":"soldat tué","F":"mort au combat, soldat tué au combat"}
+{"id":2,"w":"баской","f":"joli","F":"joli; bien habillé; bon"}
+{"id":3,"w":"бортник","f":"apiculteur forestier","F":"apiculteur travaillant en forêt avec des abeilles sauvages"}
+{"id":4,"w":"браный","f":"ouvragé","F":"ouvragé, orné d’un motif ou d’un dessin"}
+{"id":5,"w":"бредник","f":"senne","F":"drague, senne"}
+{"id":6,"w":"буява","f":"cimetière","F":"cimetière à ciel ouvert sur une hauteur"}
+{"id":7,"w":"буево","f":"cimetière","F":"cimetière à ciel ouvert sur une hauteur"}
+{"id":8,"w":"быличка","f":"bylitchka","F":"genre de la prose folklorique russe, bref récit de la rencontre prétendument réelle d’une personne avec des esprits malfaisants ou des êtres aux pouvoirs démoniaques"}
+{"id":9,"w":"адсорбент","f":"adsorbant","F":"adsorbant"}
+{"id":10,"w":"запястье руки","f":"poignet","F":"poignet"}
+{"id":11,"w":"×","f":"multiplication","F":"signe de multiplication, généralement lu multiplié par"}
+{"id":12,"w":"гербицид","f":"herbicide","F":"herbicide"}
+{"id":13,"w":"отпочковываться","f":"bourgeonner","F":"bourgeonner, se reproduire par gemmation"}
+{"id":14,"w":"штуф","f":"bloc de minerai","F":"gros échantillon de minerai; bloc de minerai à haute teneur"}
+{"id":15,"w":"сшиватель","f":"agrafeuse","F":"agrafeuse"}
+{"id":16,"w":"степлер","f":"agrafeuse","F":"agrafeuse"}
+{"id":17,"w":"ля мажор","f":"la majeur","F":"la majeur"}
+{"id":18,"w":"ля-бемоль мажор","f":"la bémol majeur","F":"la bémol majeur"}
+{"id":19,"w":"си-бемоль мажор","f":"si bémol majeur","F":"si bémol majeur"}
+{"id":20,"w":"ми-бемоль мажор","f":"mi bémol majeur","F":"mi bémol majeur"}
+{"id":21,"w":"си мажор","f":"si majeur","F":"si majeur"}
+{"id":22,"w":"москит","f":"phlébotome","F":"phlébotome; moustique, moucheron; P-270 Moskit"}
+{"id":23,"w":"мошка","f":"moucheron","F":"moucheron"}
+{"id":24,"w":"жук-носорог","f":"scarabée rhinocéros","F":"scarabée rhinocéros"}
+{"id":25,"w":"жук-олень","f":"lucane cerf-volant","F":"lucane cerf-volant, Lucanus cervus"}
+{"id":26,"w":"медоносная пчела","f":"abeille domestique","F":"abeille domestique"}
+{"id":27,"w":"бесёнок","f":"diablotin","F":"diablotin"}
+{"id":28,"w":"@","f":"@","F":"@"}
+{"id":29,"w":"мыльная пена","f":"mousse de savon","F":"mousse de savon; eau savonneuse"}
+{"id":30,"w":"заглавная страница","f":"page de titre","F":"page de titre; page principale; page d’accueil"}
+{"id":31,"w":"там же","f":"au même endroit","F":"au même endroit; ibidem"}
+{"id":32,"w":"деревенение","f":"lignification","F":"lignification"}
+{"id":33,"w":"деревянка","f":"tormentille","F":"tormentille"}
+{"id":34,"w":"деревянность","f":"caractère ligneux","F":"caractère ligneux"}
+{"id":35,"w":"деревяшка","f":"morceau de bois","F":"morceau de bois; moignon, jambe de bois"}
+{"id":36,"w":"древесный","f":"de bois","F":"de bois; ligneux; fibreux; d’arbre; arboricole; de pâte de bois"}
+{"id":37,"w":"деревенеть","f":"se raidir","F":"se raidir; s’engourdir; se lignifier, devenir bois"}
+{"id":38,"w":"деревообрабатывающий","f":"du travail du bois","F":"du travail du bois"}
+{"id":39,"w":"леснина","f":"pomme sauvage","F":"pomme sauvage"}
+{"id":40,"w":"лесничество","f":"sylviculture","F":"sylviculture; district forestier"}
+{"id":41,"w":"лесхоз","f":"foresterie","F":"foresterie; exploitation forestière"}
+{"id":42,"w":"лесовод","f":"forestier","F":"forestier, cultivateur de forêts; sylviculteur"}
+{"id":43,"w":"лесоводственный","f":"forestier","F":"forestier; sylvicole"}
+{"id":44,"w":"лесоводческий","f":"forestier","F":"forestier"}
+{"id":45,"w":"лесовоз","f":"grumier","F":"grumier, transporteur de bois"}
+{"id":46,"w":"лесонасаждение","f":"boisement","F":"boisement, plantation forestière; massif boisé, bois"}
+{"id":47,"w":"лесопильня","f":"scierie","F":"scierie"}
+{"id":48,"w":"лесозавод","f":"scierie","F":"usine de bois d’œuvre, scierie"}
+{"id":49,"w":"лесопильный","f":"de sciage","F":"de scie, de sciage"}
+{"id":50,"w":"лесоруб","f":"bûcheron","F":"bûcheron, abatteur, coupeur de bois"}
+{"id":51,"w":")","f":"sourire","F":"-), exprime la joie ou l’amusement"}
+{"id":52,"w":"лесоустройство","f":"foresterie","F":"foresterie; aménagement forestier, gestion forestière"}
+{"id":53,"w":"лесохимия","f":"chimie du bois","F":"chimie du bois; chimie du bois d’œuvre"}
+{"id":54,"w":"лесоэкспорт","f":"exportation de bois","F":"exportation de bois"}
+{"id":55,"w":"лесотундровый","f":"de toundra boisée","F":"de toundra boisée"}
+{"id":56,"w":"тундровый","f":"de toundra","F":"de toundra"}
+{"id":57,"w":"одеревенеть","f":"se raidir","F":"se raidir; s’engourdir; se lignifier, devenir bois"}
+{"id":58,"w":"сделать","f":"faire","F":"faire"}
+{"id":59,"w":"несовершенный вид","f":"aspect imperfectif","F":"aspect imperfectif"}
+{"id":60,"w":"однократный вид","f":"aspect sémelfactif","F":"aspect sémelfactif"}
+{"id":61,"w":"совершенный вид","f":"aspect perfectif","F":"aspect perfectif"}
+{"id":62,"w":"многократный вид","f":"aspect itératif","F":"aspect itératif, aspect fréquentatif"}
+{"id":63,"w":"лесохимический","f":"de chimie du bois","F":"de chimie du bois"}
+{"id":64,"w":"укропный","f":"d’aneth","F":"d’aneth; de fenouil"}
+{"id":65,"w":"мастодонт","f":"mastodonte","F":"mastodonte; géant"}
+{"id":66,"w":"кагебешник","f":"agent du KGB","F":"employé du KGB, agent du KGB"}
+{"id":67,"w":"лесотехнический","f":"technique forestière","F":"de technologie forestière"}
+{"id":68,"w":"мошкара","f":"moucherons","F":"moucherons, nuées de moucherons"}
+{"id":69,"w":"гусиная кожа","f":"chair de poule","F":"chair de poule"}
+{"id":70,"w":"проливать свет","f":"éclairer","F":"faire la lumière sur, éclairer"}
+{"id":71,"w":"на славу","f":"excellent","F":"de premier ordre, excellent; à merveille"}
+{"id":72,"w":"дурная слава","f":"mauvaise réputation","F":"triste célébrité; mauvaise réputation, discrédit"}
+{"id":73,"w":"-ун-","f":"-un-","F":"-un-"}
+{"id":74,"w":"лесотаска","f":"débardeur","F":"débardeur de grumes; convoyeur de grumes"}
+{"id":75,"w":"мальчик для битья","f":"souffre-douleur","F":"souffre-douleur; bouc émissaire"}
+{"id":76,"w":"лазерная указка","f":"pointeur laser","F":"pointeur laser"}
+{"id":77,"w":"утечка мозгов","f":"fuite des cerveaux","F":"fuite des cerveaux"}
+{"id":78,"w":"цимбал","f":"cymbale","F":"cymbale"}
+{"id":79,"w":"тимпан","f":"tambourin","F":"tambourin; tympan; tympan, oreille moyenne; membrane du tympan"}
+{"id":80,"w":"девочка-подросток","f":"adolescente","F":"fille, adolescente"}
+{"id":81,"w":"январский","f":"de janvier","F":"de janvier"}
+{"id":82,"w":"февральский","f":"de février","F":"de février"}
+{"id":83,"w":"речник","f":"batelier","F":"travailleur du transport fluvial"}
+{"id":84,"w":"телецунами","f":"télétsunami","F":"télétsunami"}
+{"id":85,"w":"мегацунами","f":"mégatsunami","F":"mégatsunami"}
+{"id":86,"w":"техасский","f":"texan","F":"du Texas; texan"}
+{"id":87,"w":"шри-ланкийский","f":"sri-lankais","F":"sri-lankais"}
+{"id":88,"w":"белая кость","f":"sang bleu","F":"sang bleu"}
+{"id":89,"w":"слоновая бумага","f":"papier ivoire","F":"papier ivoire"}
+{"id":90,"w":"слоновая болезнь","f":"éléphantiasis","F":"éléphantiasis"}
+{"id":91,"w":"морской ёж","f":"oursin","F":"oursin"}
+{"id":92,"w":"гидраргирум","f":"mercure","F":"mercure, Hg, hydrargyrum"}
+{"id":93,"w":"сербскохорватский","f":"serbo-croate","F":"serbo-croate"}
+{"id":94,"w":"дзельква граболистная","f":"zelkova du Caucase","F":"zelkova du Caucase, Zelkova carpinifolia"}
+{"id":95,"w":"дзельква пильчатая","f":"zelkova du Japon","F":"keyaki, zelkova du Japon, Zelkova serrata"}
+{"id":96,"w":"туш","f":"fanfare","F":"fanfare"}
+{"id":97,"w":"многоразовый транспортный космический корабль","f":"navette spatiale","F":"Space Transportation System; navette spatiale, navette"}
+{"id":98,"w":"престо","f":"presto","F":"presto"}
+{"id":99,"w":"безнравственность","f":"immoralité","F":"immoralité; débauche"}
+{"id":100,"w":"стреха","f":"avant-toit","F":"avant-toit; toit de chaume"}
+{"id":101,"w":"лытдыбр","f":"billet de blog","F":"billet de blog sur sa vie quotidienne"}
+{"id":102,"w":"лесоматериал","f":"bois d’œuvre","F":"bois d’œuvre; bois de construction"}
+{"id":103,"w":"лесосушилка","f":"séchoir à bois","F":"séchoir à bois; installation de séchage du bois, séchoir à bois"}
+{"id":104,"w":"лесоспуск","f":"glissoir","F":"glissoir à bois, couloir à bois"}
+{"id":105,"w":"лесосека","f":"coupe forestière","F":"coupe; bois à abattre; zone d’abattage, coupe"}
+{"id":106,"w":"лесостепной","f":"de forêt-steppe","F":"de forêt-steppe"}
+{"id":107,"w":"лесоразработка","f":"exploitation","F":"zone d’exploitation forestière; zone d’exploitation du bois"}
+{"id":108,"w":"лесопромышленник","f":"marchand de bois","F":"exploitant forestier, négociant en bois, marchand de bois"}
+{"id":109,"w":"лесопитомник","f":"pépinière","F":"pépinière forestière; pépinière; arboretum"}
+{"id":110,"w":"клавир","f":"instrument à clavier","F":"instrument à clavier; réduction pour piano d’un opéra"}
+{"id":111,"w":"треш","f":"horreur","F":"horreur, truc nul; exprime des émotions fortes ou intenses; exprime une attitude négative envers une personne ou une situation; thrash metal"}
+{"id":112,"w":"посёлок городского типа","f":"localité urbaine","F":"agglomération de type urbain; cité ouvrière; cité d’usine"}
+{"id":113,"w":"лесопарк","f":"parc forestier","F":"parc forestier"}
+{"id":114,"w":"лесоинженерный","f":"du génie forestier","F":"du génie forestier"}
+{"id":115,"w":"лесопосадки","f":"plantations","F":"plantations forestières"}
+{"id":116,"w":"богемный","f":"bohème","F":"bohème"}
+{"id":117,"w":"бойцовый","f":"musclé","F":"à la carrure solide et musclée"}
+{"id":118,"w":"лесовозвращение","f":"reboisement","F":"reboisement"}
+{"id":119,"w":"лесовозобновление","f":"reboisement","F":"reboisement"}
+{"id":120,"w":"лесокатка","f":"rouleur de grumes","F":"rouleur de grumes"}
+{"id":121,"w":"лесоохранение","f":"protection","F":"protection des forêts"}
+{"id":122,"w":"вертухай","f":"maton","F":"maton, geôlier, gardien de prison; milicien, policier; agent de l’Inspection nationale des véhicules ou de la Patrouille d’État"}
+{"id":123,"w":"лесопосадочный","f":"de reboisement","F":"de plantation forestière"}
+{"id":124,"w":"воссоздать","f":"recréer","F":"recréer; reconstituer, reconstruire, renouveler; évoquer, se remémorer"}
+{"id":125,"w":"лесообрабатывающий","f":"de travail du bois","F":"de transformation du bois"}
+{"id":126,"w":"чернушный","f":"basané","F":"au teint mat et foncé, aux yeux brun foncé et aux cheveux noirs; plante ou fleur de nigelle, aussi appelée cumin noir, coriandre romaine, carvi noir, graine noire, fleur de muscade ou cheveux de Vénus"}
+{"id":127,"w":"сыч","f":"chevêche","F":"chouette du genre Athene ou Aegolius; chouette; solitaire"}
+{"id":128,"w":"фашистообразный","f":"fascisant","F":"fasciste, fascisant"}
+{"id":129,"w":"киви","f":"kiwi","F":"kiwi"}
+{"id":130,"w":"штудия","f":"étude","F":"recherche scientifique, travail scientifique, étude scientifique"}
+{"id":131,"w":"лесомелиорация","f":"amélioration","F":"amélioration forestière"}
+{"id":132,"w":"левантинец","f":"Levantin","F":"Levantin"}
+{"id":133,"w":"лесомелиоративный","f":"d’amélioration","F":"d’amélioration forestière"}
+{"id":134,"w":"лесозаготовка","f":"abattage du bois","F":"exploitation forestière, abattage du bois, coupe du bois"}
+{"id":135,"w":"лесозаготовительный","f":"d’abattage","F":"d’exploitation forestière, d’abattage, de coupe du bois"}
+{"id":136,"w":"лесозащита","f":"protection","F":"protection des forêts"}
+{"id":137,"w":"лесозащитный","f":"de protection","F":"de protection des forêts"}
+{"id":138,"w":"гальбик","f":"galbik","F":"galbik, jeu de hasard, probablement de cartes, peut-être de dés"}
+{"id":139,"w":"врата","f":"portes","F":"porte, portes"}
+{"id":140,"w":"сека","f":"seka","F":"seka"}
+{"id":141,"w":"забавить","f":"amuser","F":"amuser"}
+{"id":142,"w":"измлада","f":"dès l’enfance","F":"dès l’enfance, depuis l’enfance, depuis la jeunesse"}
+{"id":143,"w":"мокшанский","f":"mokcha","F":"mokcha"}
+{"id":144,"w":"издавать","f":"publier","F":"publier, imprimer; éditer; promulguer, édicter; émettre, pousser, exhaler"}
+{"id":145,"w":"конъюнктурный","f":"conjoncturel","F":"conjoncturel, cyclique; opportuniste, intéressé, mercenaire, carriériste"}
+{"id":146,"w":"копал","f":"copal","F":"copal; vernis au copal"}
+{"id":147,"w":"философский камень","f":"pierre philosophale","F":"pierre philosophale"}
+{"id":148,"w":"копула","f":"copule","F":"copule, verbe copule; connecteur, copule"}
+{"id":149,"w":"голосовые связки","f":"cordes vocales","F":"cordes vocales"}
+{"id":150,"w":"манхэттен","f":"Manhattan","F":"Manhattan; manhattan (cocktail)"}
+{"id":151,"w":"шт.","f":"État","F":"État; personnel"}
+{"id":152,"w":"субконтинент","f":"sous-continent","F":"sous-continent"}
+{"id":153,"w":"кон","f":"cagnotte","F":"cagnotte, mise; partie, manche"}
+{"id":154,"w":"лепота","f":"beauté","F":"beauté"}
+{"id":155,"w":"комета","f":"comète","F":"comète"}
+{"id":156,"w":"орфограмма","f":"orthogramme","F":"graphie conforme aux règles orthographiques, généralement étymologique ou historique plutôt que phonétique; manière constante de représenter par écrit des traits phonomorphologiques d’une langue, comme -ogo pour le génitif masculin singulier des adjectifs russes au lieu de la graphie phonétique -ava"}
+{"id":157,"w":"омуль","f":"omoul","F":"Coregonus autumnalis, corégone"}
+{"id":158,"w":"пеллагра","f":"pellagre","F":"pellagre"}
+{"id":159,"w":"пчелояд","f":"guêpier","F":"guêpier"}
+{"id":160,"w":"рибонуклеиновая кислота","f":"acide ribonucléique","F":"acide ribonucléique, ARN"}
+{"id":161,"w":"периодическая система","f":"tableau périodique","F":"tableau périodique"}
+{"id":162,"w":"формула","f":"formule","F":"formule"}
+{"id":163,"w":"рабоче-крестьянский","f":"ouvrier et paysan","F":"ouvrier et paysan"}
+{"id":164,"w":"витрина","f":"vitrine","F":"vitrine; présentoir, vitrine"}
+{"id":165,"w":"культуризм","f":"culturisme","F":"culturisme"}
+{"id":166,"w":"деревообделочник","f":"menuisier","F":"menuisier, travailleur du bois"}
+{"id":167,"w":"деревообделочный","f":"de menuiserie","F":"de menuiserie, du travail du bois"}
+{"id":168,"w":"дереворубка","f":"abatteuse","F":"abatteuse, machine d’abattage"}
+{"id":169,"w":"деревянеть","f":"se lignifier","F":"se lignifier, devenir bois"}
+{"id":170,"w":"древесница","f":"rainette","F":"rainette; zeuzère"}
+{"id":171,"w":"древеснослоистый","f":"en bois lamellé","F":"en bois lamellé"}
+{"id":172,"w":"древесность","f":"caractère ligneux","F":"caractère ligneux"}
+{"id":173,"w":"древесноугольный","f":"de charbon de bois","F":"de charbon de bois"}
+{"id":174,"w":"древесноуксусный","f":"pyroligneux","F":"pyroligneux"}
+{"id":175,"w":"древесноуксуснокислый","f":"pyroligneux","F":"d’acide pyroligneux; de pyrolignite"}
+{"id":176,"w":"древовал","f":"abatteuse","F":"abatteuse, machine d’abattage; dessoucheuse"}
+{"id":177,"w":"древовидность","f":"caractère ligneux","F":"caractère ligneux"}
+{"id":178,"w":"древовидный","f":"arborescent","F":"arborescent"}
+{"id":179,"w":"древоподобный","f":"arborescent","F":"arborescent"}
+{"id":180,"w":"дровяной","f":"de bois de chauffage","F":"de bois, de bois de chauffage"}
+{"id":181,"w":"дровокол","f":"fendeur de bois","F":"fendeur de bois; fendeuse de bûches"}
+{"id":182,"w":"дровокольный","f":"de fendage","F":"de fendage du bois, de coupe du bois"}
+{"id":183,"w":"дровозаготовка","f":"coupe de bois","F":"coupe de bois de chauffage, coupe de bois"}
+{"id":184,"w":"древотёрка","f":"défibreur","F":"défibreur"}
+{"id":185,"w":"древоточец","f":"xylophage","F":"xylophage; insecte foreur; perceur"}
+{"id":186,"w":"древпластики","f":"bois-plastique","F":"composites bois-plastique"}
+{"id":187,"w":"древонасаждение","f":"plantation d’arbres","F":"plantation d’arbres; plantation forestière"}
+{"id":188,"w":"насаждение","f":"plantation","F":"plantation; peuplement; plantation, mise en terre; propagation, diffusion"}
+{"id":189,"w":"древоизмерение","f":"dendrométrie","F":"dendrométrie"}
+{"id":190,"w":"древодел","f":"menuisier","F":"menuisier, ébéniste"}
+{"id":191,"w":"древоеды","f":"Xylophaga","F":"Xylophaga"}
+{"id":192,"w":"воспрещается курить","f":"défense de fumer","F":"défense de fumer"}
+{"id":193,"w":"мульча","f":"paillis","F":"paillis"}
+{"id":194,"w":"мульчировать","f":"pailler","F":"pailler"}
+{"id":195,"w":"облокачиваться","f":"s’accouder","F":"s’accouder"}
+{"id":196,"w":"пиписька","f":"zizi","F":"zizi, organes génitaux masculins ou féminins"}
+{"id":197,"w":"ореол","f":"auréole","F":"halo, auréole; aura"}
+{"id":198,"w":"мопед","f":"cyclomoteur","F":"cyclomoteur"}
+{"id":199,"w":"буквенный","f":"alphabétique","F":"alphabétique, littéral"}
+{"id":200,"w":"зазря","f":"en vain","F":"en vain, pour rien"}
+{"id":201,"w":"свес","f":"surplomb","F":"partie saillante ou pendante; surplomb"}
+{"id":202,"w":"урюк","f":"abricots secs","F":"abricots secs entiers"}
+{"id":203,"w":"истребление","f":"destruction","F":"destruction; extermination"}
+{"id":204,"w":"против часовой стрелки","f":"sens antihoraire","F":"dans le sens inverse des aiguilles d’une montre, dans le sens antihoraire"}
+{"id":205,"w":"по часовой стрелке","f":"dans le sens horaire","F":"dans le sens des aiguilles d’une montre"}
+{"id":206,"w":"в ёлочку","f":"en chevrons","F":"en chevrons"}
+{"id":207,"w":"дикуша","f":"tétras de Sibérie","F":"tétras de Sibérie, Falcipennis falcipennis"}
+{"id":208,"w":"гравий","f":"gravier","F":"gravier"}
+{"id":209,"w":"постеля","f":"lit","F":"variante de postel, lit"}
+{"id":210,"w":"дословный","f":"littéral","F":"littéral; textuel"}
+{"id":211,"w":"заварка","f":"infusion","F":"infusion; thé; thé infusé; soudage"}
+{"id":212,"w":"набздеть","f":"péter","F":"péter"}
+{"id":213,"w":"слизняк","f":"limace","F":"limace; personnage visqueux; chiffe molle, bon à rien"}
+{"id":214,"w":"стенгазета","f":"journal mural","F":"journal mural, manuscrit ou imprimé, publié par une institution publique ou le personnel d’une organisation"}
+{"id":215,"w":"в горошек","f":"à pois","F":"à pois"}
+{"id":216,"w":"коридорный","f":"de couloir","F":"de couloir"}
+{"id":217,"w":"лоджия","f":"loggia","F":"balcon en retrait; loggia"}
+{"id":218,"w":"передняя","f":"vestibule","F":"vestibule, entrée"}
+{"id":219,"w":"батенька","f":"papa","F":"papa; terme d’adresse familier et affectueux"}
+{"id":220,"w":"завивание","f":"frisure","F":"frisure, ondulation; torsion, enroulement, convolution, pliage"}
+{"id":221,"w":"испански","f":"en espagnol","F":"seulement dans po-ispanski, en espagnol"}
+{"id":222,"w":"велярный","f":"vélaire","F":"vélaire"}
+{"id":223,"w":"веб","f":"web","F":"web"}
+{"id":224,"w":"хуёвый","f":"merdique","F":"minable, misérable, nul, pourri, merdique"}
+{"id":225,"w":"стеклянная гармоника","f":"harmonica de verre","F":"harmonica de verre"}
+{"id":226,"w":"антиквариат","f":"antiquités","F":"antiquités de valeur, telles que cartes et livres anciens; commerce d’antiquités"}
+{"id":227,"w":"сканер","f":"scanner","F":"scanner"}
+{"id":228,"w":"курва","f":"putain","F":"putain, prostituée; salope, garce; salaud"}
+{"id":229,"w":"местный падеж","f":"locatif","F":"cas locatif"}
+{"id":230,"w":"і","f":"i à point","F":"lettre i à point, remplacée par le i cyrillique lors de la réforme orthographique de 1917"}
+{"id":231,"w":"млеко","f":"lait","F":"lait"}
+{"id":232,"w":"делать большие глаза","f":"écarquiller les yeux","F":"ouvrir de grands yeux, avoir l’air surpris ou perplexe"}
+{"id":233,"w":"электронный словарь","f":"dictionnaire","F":"dictionnaire électronique"}
+{"id":234,"w":"сухой лёд","f":"glace carbonique","F":"glace carbonique"}
+{"id":235,"w":"мрежа","f":"filet","F":"filet"}
+{"id":236,"w":"версификация","f":"versification","F":"versification"}
+{"id":237,"w":"выковырнуть","f":"extraire","F":"extraire, arracher"}
+{"id":238,"w":"дуатлон","f":"duathlon","F":"duathlon"}
+{"id":239,"w":"курам на смех","f":"risible","F":"c’est risible, chose ridicule, absurde ou tout à fait insatisfaisante"}
+{"id":240,"w":"волкулак","f":"loup-garou","F":"loup-garou"}
+{"id":241,"w":"через мой труп","f":"sur mon cadavre","F":"sur mon cadavre"}
+{"id":242,"w":"теория великого объединения","f":"grande unification","F":"théorie de la grande unification"}
+{"id":243,"w":"д-р","f":"docteur","F":"Dr, docteur"}
+{"id":244,"w":"неопознанный летающий объект","f":"OVNI","F":"objet volant non identifié"}
+{"id":245,"w":"тойтерьер","f":"toy-terrier","F":"toy-terrier"}
+{"id":246,"w":"пойнтер","f":"pointer","F":"pointer, chien d’arrêt; pointeur"}
+{"id":247,"w":"кисмет","f":"destin","F":"kismet, destin, destinée"}
+{"id":248,"w":"домашний очаг","f":"foyer","F":"foyer"}
+{"id":249,"w":"семейный очаг","f":"foyer","F":"foyer"}
+{"id":250,"w":"если бы только","f":"si seulement","F":"si seulement"}

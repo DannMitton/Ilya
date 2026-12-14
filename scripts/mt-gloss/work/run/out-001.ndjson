@@ -1,0 +1,250 @@
+{"id":251,"w":"племяш","f":"neveu","F":"neveu"}
+{"id":252,"w":"племяшка","f":"nièce","F":"neveu ou nièce"}
+{"id":253,"w":"косвенный падеж","f":"cas oblique","F":"cas oblique"}
+{"id":254,"w":"абсолютный нуль","f":"zéro absolu","F":"zéro absolu"}
+{"id":255,"w":"и т.д.","f":"etc.","F":"etc., et ainsi de suite"}
+{"id":256,"w":"и др.","f":"et autres","F":"et alii, etc."}
+{"id":257,"w":"и т. п.","f":"etc.","F":"etc., et ainsi de suite"}
+{"id":258,"w":"и т.п.","f":"etc.","F":"etc., et ainsi de suite"}
+{"id":259,"w":"кв.","f":"appartement","F":"appartement, logement"}
+{"id":260,"w":"о.","f":"ordre","F":"ordre"}
+{"id":261,"w":"о/`period`","f":"ordre","F":"ordre"}
+{"id":262,"w":"по дов.","f":"par procuration","F":"p.p., par procuration"}
+{"id":263,"w":"р.","f":"rivière","F":"rivière"}
+{"id":264,"w":"руб.","f":"rouble","F":"rouble"}
+{"id":265,"w":"см.","f":"voir","F":"cf., voir, se reporter à, comparer avec"}
+{"id":266,"w":"ср.","f":"comparer","F":"comparer, cf."}
+{"id":267,"w":"ул.","f":"rue","F":"r., rue"}
+{"id":268,"w":"пер.","f":"ruelle","F":"ruelle, petite rue"}
+{"id":269,"w":"пл.","f":"place","F":"place, esplanade"}
+{"id":270,"w":"вкл.","f":"allumé","F":"allumé, allumer; inclusion"}
+{"id":271,"w":"в т. ч.","f":"y compris","F":"y compris"}
+{"id":272,"w":"гл. обр.","f":"surtout","F":"surtout, principalement"}
+{"id":273,"w":"им.","f":"nommé d’après","F":"nommé d’après, du nom de"}
+{"id":274,"w":"ок.","f":"environ","F":"près de, environ"}
+{"id":275,"w":"приб.","f":"environ","F":"env., approximativement"}
+{"id":276,"w":"место жительства","f":"domicile","F":"domicile, résidence"}
+{"id":277,"w":"ред.","f":"rédaction","F":"rédaction"}
+{"id":278,"w":"тов.","f":"camarade","F":"camarade"}
+{"id":279,"w":"вв","f":"siècles","F":"siècles"}
+{"id":280,"w":"коричное дерево","f":"cannelier","F":"cannelier"}
+{"id":281,"w":"химикалии","f":"produits chimiques","F":"produits chimiques"}
+{"id":282,"w":"мк-","f":"micro-","F":"micro- (0,000001)"}
+{"id":283,"w":"гвтч","f":"hectowattheure","F":"hWh, hectowattheure"}
+{"id":284,"w":"гвт/ч","f":"hectowattheure","F":"hWh, hectowattheure"}
+{"id":285,"w":"гвт-ч","f":"hectowattheure","F":"hWh, hectowattheure"}
+{"id":286,"w":"сек","f":"seconde","F":"s, seconde"}
+{"id":287,"w":"см/сек","f":"cm/s","F":"cm/s, centimètres par seconde"}
+{"id":288,"w":"кв","f":"kilovolt","F":"kV, kilovolt"}
+{"id":289,"w":"км/час","f":"km/h","F":"km/h, kilomètres à l’heure"}
+{"id":290,"w":"притяжательный падеж","f":"cas possessif","F":"cas possessif"}
+{"id":291,"w":"и-го-го","f":"hiii","F":"hiii, hennissement"}
+{"id":292,"w":"хрю","f":"groin groin","F":"groin groin"}
+{"id":293,"w":"гав-гав","f":"ouaf ouaf","F":"ouaf ouaf, wouf"}
+{"id":294,"w":"тяв-тяв","f":"ouah ouah","F":"ouah ouah, wouf, kaï kaï"}
+{"id":295,"w":"мур","f":"ronron","F":"ronron"}
+{"id":296,"w":"куд-куд-кудах","f":"cot cot","F":"cot cot"}
+{"id":297,"w":"кудах-кудах","f":"cot cot","F":"cot cot"}
+{"id":298,"w":"чик-чирик","f":"cui-cui","F":"cui-cui"}
+{"id":299,"w":"квак","f":"coâ coâ","F":"coâ, croâ : onomatopée imitant le cri de la grenouille"}
+{"id":300,"w":"внучатый племянник","f":"petit-neveu","F":"petit-neveu, arrière-neveu"}
+{"id":301,"w":"двоюродный племянник","f":"petit-cousin","F":"petit-cousin, enfant d’un cousin germain"}
+{"id":302,"w":"троюродный племянник","f":"cousin éloigné","F":"enfant d’un cousin issu de germain"}
+{"id":303,"w":"двоюродный правнук","f":"arrière-petit-neveu","F":"arrière-petit-neveu"}
+{"id":304,"w":"троюродный правнук","f":"cousin éloigné","F":"arrière-petit-fils d’un cousin germain"}
+{"id":305,"w":"четвероюродный правнук","f":"cousin éloigné","F":"arrière-petit-fils d’un cousin issu de germain"}
+{"id":306,"w":"четвероюродный внук","f":"cousin éloigné","F":"petit-fils d’un cousin issu de germain"}
+{"id":307,"w":"троюродный внук","f":"cousin éloigné","F":"petit-fils d’un cousin germain"}
+{"id":308,"w":"троюродный брат","f":"petit-cousin","F":"cousin issu de germain"}
+{"id":309,"w":"двоюродный дядя","f":"cousin d’un parent","F":"oncle à la mode de Bretagne, cousin germain d’un parent"}
+{"id":310,"w":"двоюродный внук","f":"petit-neveu","F":"petit-neveu, arrière-neveu"}
+{"id":311,"w":"общеславянский","f":"slave commun","F":"slave commun"}
+{"id":312,"w":"губнушка","f":"rouge à lèvres","F":"rouge à lèvres"}
+{"id":313,"w":"вход воспрещён","f":"entrée interdite","F":"entrée interdite"}
+{"id":314,"w":"посторонним вход воспрещён","f":"entrée interdite","F":"entrée interdite; réservé au personnel autorisé"}
+{"id":315,"w":"широкая публика","f":"grand public","F":"grand public"}
+{"id":316,"w":"недремлющий","f":"vigilant","F":"vigilant"}
+{"id":317,"w":"сапун","f":"reniflard","F":"reniflard, soupape de ventilation du carter"}
+{"id":318,"w":"яйца курицу не учат","f":"ne fais pas la leçon","F":"on n’apprend pas à un vieux singe à faire des grimaces"}
+{"id":319,"w":"держать за яйца","f":"tenir à sa merci","F":"tenir par les couilles"}
+{"id":320,"w":"не учи учёного","f":"ne fais pas la leçon","F":"on n’apprend pas à un vieux singe à faire des grimaces"}
+{"id":321,"w":"учёного учить — только портить","f":"ne fais pas la leçon","F":"on n’apprend pas à un vieux singe à faire des grimaces"}
+{"id":322,"w":"не учи плавать щуку, щука знает свою науку","f":"ne fais pas la leçon","F":"on n’apprend pas à un vieux singe à faire des grimaces"}
+{"id":323,"w":"лающая собака не кусает","f":"aboyer sans mordre","F":"chien qui aboie ne mord pas"}
+{"id":324,"w":"расскажи это своей бабушке","f":"à d’autres","F":"à d’autres, mon œil"}
+{"id":325,"w":"ври больше","f":"à d’autres","F":"à d’autres; mon œil"}
+{"id":326,"w":"расскажи это кому-нибудь другому","f":"à d’autres","F":"à d’autres; mon œil"}
+{"id":327,"w":"блокадный","f":"assiégé","F":"assiégé, de blocus; de blocus; de blocage; bloquant; d’obstruction"}
+{"id":328,"w":"шантрапа","f":"vaurien","F":"vaurien, canaille, crapule"}
+{"id":329,"w":"озарять","f":"illuminer","F":"illuminer; éclairer; égayer, éclaircir; (d’une pensée, d’une idée) frapper, venir à l’esprit"}
+{"id":330,"w":"замёт","f":"jet du filet","F":"jet du filet; tas de choses balayées ensemble; capote de cuir repliable"}
+{"id":331,"w":"клёвый","f":"génial","F":"génial, excellent, super"}
+{"id":332,"w":"нашей эры","f":"de notre ère","F":"après Jésus-Christ, de notre ère, apr. J.-C."}
+{"id":333,"w":"горе луковое","f":"empoté","F":"pauvre diable, catastrophe ambulante, maladroit, empoté"}
+{"id":334,"w":"ауйяма","f":"ahuyama","F":"ahuyama, courge d’hiver des Antilles semblable à la courge musquée ou à la courge Hubbard"}
+{"id":335,"w":"бухма","f":"rutabaga","F":"voir rutabaga"}
+{"id":336,"w":"бушма","f":"rutabaga","F":"rutabaga; grosse femme"}
+{"id":337,"w":"бушня","f":"rutabaga","F":"rutabaga"}
+{"id":338,"w":"крем под пудру","f":"base de maquillage","F":"base de maquillage"}
+{"id":339,"w":"питательный крем","f":"crème hydratante","F":"crème hydratante"}
+{"id":340,"w":"крем для бритья","f":"crème à raser","F":"crème à raser"}
+{"id":341,"w":"крем для рук","f":"crème pour les mains","F":"lotion pour les mains, crème pour les mains"}
+{"id":342,"w":"крем от загара","f":"crème solaire","F":"crème solaire"}
+{"id":343,"w":"защитный крем","f":"crème protectrice","F":"crème protectrice"}
+{"id":344,"w":"крем от веснушек","f":"crème anti-taches","F":"crème contre les taches de rousseur"}
+{"id":345,"w":"возлюбить","f":"se mettre à aimer","F":"se mettre à aimer, tomber amoureux"}
+{"id":346,"w":"пудреница","f":"poudrier","F":"poudrier"}
+{"id":347,"w":"карандаш для бровей","f":"crayon à sourcils","F":"crayon à sourcils"}
+{"id":348,"w":"щипчики","f":"pince à épiler","F":"pince à épiler"}
+{"id":349,"w":"лосьон","f":"lotion","F":"démaquillant; lotion; après-rasage, lotion après-rasage"}
+{"id":350,"w":"щётка для ресниц","f":"brosse à cils","F":"brosse à cils"}
+{"id":351,"w":"восславить","f":"glorifier","F":"louer, glorifier"}
+{"id":352,"w":"восславлять","f":"glorifier","F":"louer, glorifier"}
+{"id":353,"w":"шаттл","f":"navette","F":"navette, navette spatiale; STS"}
+{"id":354,"w":"кто-либо","f":"quelqu’un","F":"n’importe qui, quiconque, quelqu’un"}
+{"id":355,"w":"газовая колонка","f":"chauffe-eau à gaz","F":"chauffe-eau à gaz"}
+{"id":356,"w":"бензиновая колонка","f":"pompe à essence","F":"pompe à essence"}
+{"id":357,"w":"бензозаправочная колонка","f":"pompe à essence","F":"pompe à essence; station-service"}
+{"id":358,"w":"бензозаправочная станция","f":"station-service","F":"station-service"}
+{"id":359,"w":"выковыривать","f":"extraire","F":"extraire, arracher, retirer, sortir en creusant ou en fouillant"}
+{"id":360,"w":"сшить","f":"coudre","F":"coudre; faire confectionner"}
+{"id":361,"w":"сикомор","f":"sycomore","F":"sycomore"}
+{"id":362,"w":"сикамора","f":"sycomore","F":"sycomore; orme aquatique"}
+{"id":363,"w":"тусовщик","f":"fêtard","F":"fêtard, habitué des lieux de rencontre, surtout ceux des adolescents; membre d’un cercle"}
+{"id":364,"w":"супер","f":"super","F":"génial, super, extra"}
+{"id":365,"w":"сексапилочка","f":"bombe","F":"bombe, nana sexy"}
+{"id":366,"w":"хлебное вино","f":"vodka","F":"vodka"}
+{"id":367,"w":"ньюйоркец","f":"New-Yorkais","F":"New-Yorkais, habitant de New York"}
+{"id":368,"w":"где туалет","f":"où sont les WC ?","F":"où sont les toilettes ?"}
+{"id":369,"w":"я вас люблю","f":"je vous aime","F":"je vous aime"}
+{"id":370,"w":"я тебя люблю","f":"je t’aime","F":"je t’aime"}
+{"id":371,"w":"четвероюродный","f":"au quatrième degré","F":"désigne un parent de la même génération que le nom qualifié, mais séparé par trois degrés de plus"}
+{"id":372,"w":"снохач","f":"beau-père incestueux","F":"homme (beau-père) qui abuse sexuellement de sa belle-fille"}
+{"id":373,"w":"до бемоль","f":"do bémol","F":"do bémol"}
+{"id":374,"w":"си минор","f":"si mineur","F":"si mineur"}
+{"id":375,"w":"поздравляю с днём рождения","f":"joyeux anniversaire","F":"joyeux anniversaire"}
+{"id":376,"w":"завибрировать","f":"se mettre à vibrer","F":"se mettre à vibrer"}
+{"id":377,"w":"каждому своё","f":"à chacun son dû","F":"à chacun son dû"}
+{"id":378,"w":"генеалогическое дерево","f":"arbre généalogique","F":"arbre généalogique"}
+{"id":379,"w":"крем для лица","f":"crème pour le visage","F":"crème pour le visage"}
+{"id":380,"w":"крем для обуви","f":"cirage","F":"cirage"}
+{"id":381,"w":"баг","f":"bogue","F":"bogue"}
+{"id":382,"w":"курд","f":"Kurde","F":"Kurde"}
+{"id":383,"w":"семь чудес света","f":"sept merveilles","F":"sept merveilles du monde"}
+{"id":384,"w":"сутра","f":"soutra","F":"soutra"}
+{"id":385,"w":"ежовщина","f":"Iejovchtchina","F":"Iejovchtchina, ère Iejov; Grande Purge"}
+{"id":386,"w":"отпущение","f":"libération","F":"libération, élargissement; rémission"}
+{"id":387,"w":"сталкер","f":"harceleur","F":"harceleur; stalker (guide de la Zone); personne dont l’occupation ou l’activité ressemble dangereusement à celles des personnages de « Pique-nique au bord du chemin »"}
+{"id":388,"w":"уэльский","f":"gallois","F":"gallois"}
+{"id":389,"w":"фтопку","f":"au feu","F":"au feu, à la poubelle"}
+{"id":390,"w":"правозащитник","f":"militant","F":"militant des droits de l’homme, militant"}
+{"id":391,"w":"соседняя очередь всегда движется быстрее","f":"c’est mieux ailleurs","F":"l’herbe est toujours plus verte ailleurs"}
+{"id":392,"w":"за двумя зайцами погонишься, ни одного не поймаешь","f":"courir deux lièvres","F":"un tiens vaut mieux que deux tu l’auras; qui trop embrasse mal étreint"}
+{"id":393,"w":"едкое кали","f":"potasse caustique","F":"potasse caustique, hydroxyde de potassium, potasse"}
+{"id":394,"w":"хуева туча","f":"une chiée","F":"une putain de quantité; une foule, une chiée, une sacrée tripotée"}
+{"id":395,"w":"монотеизм","f":"monothéisme","F":"monothéisme"}
+{"id":396,"w":"политеизм","f":"polythéisme","F":"polythéisme"}
+{"id":397,"w":"застреха","f":"avant-toit","F":"avant-toit; gouttière"}
+{"id":398,"w":"штурмовик","f":"soldat d’assaut","F":"soldat d’assaut, membre des troupes d’assaut; avion d’attaque, avion d’attaque au sol; pilote d’un tel avion; grimpeur, alpiniste"}
+{"id":399,"w":"тот же самый","f":"le même","F":"le même"}
+{"id":400,"w":"старейшина","f":"ancien","F":"ancien d’une communauté, chef de communauté, aîné; ancien"}
+{"id":401,"w":"страдательное причастие настоящего времени","f":"participe passif","F":"participe présent passif"}
+{"id":402,"w":"страдательное причастие прошедшего времени","f":"participe passé","F":"participe passé passif"}
+{"id":403,"w":"действительное причастие прошедшего времени","f":"participe actif","F":"participe passé actif"}
+{"id":404,"w":"будущее время","f":"futur","F":"futur"}
+{"id":405,"w":"прошедшее время","f":"passé","F":"passé"}
+{"id":406,"w":"повелительное наклонение","f":"impératif","F":"mode impératif"}
+{"id":407,"w":"деепричастие прошедшего времени","f":"gérondif passé","F":"participe adverbial passé, gérondif passé"}
+{"id":408,"w":"первое лицо","f":"première personne","F":"première personne; plus haut responsable d’une organisation ou d’un gouvernement"}
+{"id":409,"w":"второе лицо","f":"deuxième personne","F":"deuxième personne; adjoint du plus haut responsable d’une organisation ou d’un gouvernement; Premier ministre"}
+{"id":410,"w":"третье лицо","f":"troisième personne","F":"troisième personne; tiers"}
+{"id":411,"w":"бетономешалка","f":"bétonnière","F":"bétonnière"}
+{"id":412,"w":"отглагольное существительное","f":"nom verbal","F":"nom verbal"}
+{"id":413,"w":"зодиак","f":"zodiaque","F":"zodiaque"}
+{"id":414,"w":"неопределённая форма","f":"infinitif","F":"infinitif"}
+{"id":415,"w":"острая респираторная вирусная инфекция","f":"rhume","F":"rhume; infection des voies respiratoires supérieures"}
+{"id":416,"w":"возвратный глагол","f":"verbe pronominal","F":"verbe pronominal"}
+{"id":417,"w":"количественное числительное","f":"numéral cardinal","F":"numéral cardinal"}
+{"id":418,"w":"бесхозяйственность","f":"mauvaise gestion","F":"mauvaise gestion, gabegie, imprévoyance; négligence"}
+{"id":419,"w":"фил","f":"éléphant","F":"éléphant"}
+{"id":420,"w":"общий род","f":"genre commun","F":"genre commun"}
+{"id":421,"w":"падонки","f":"padonki","F":"padonki"}
+{"id":422,"w":"падонак","f":"padonki","F":"padonki"}
+{"id":423,"w":"курение","f":"action de fumer","F":"action de fumer, tabagisme; encens"}
+{"id":424,"w":"синдром приобретённого иммунодефицита","f":"sida","F":"syndrome d’immunodéficience acquise, sida"}
+{"id":425,"w":"неприкасаемый","f":"intouchable","F":"intouchable; paria"}
+{"id":426,"w":"неприкосновенный","f":"inviolable","F":"intouchable, inviolable, immunisé, sacro-saint; de réserve"}
+{"id":427,"w":"электротехника","f":"électrotechnique","F":"électrotechnique"}
+{"id":428,"w":"красное смещение","f":"décalage spectral","F":"décalage vers le rouge"}
+{"id":429,"w":"сводный брат","f":"demi-frère","F":"demi-frère"}
+{"id":430,"w":"номенклатура","f":"nomenclature","F":"nomenclature; nomenklatura"}
+{"id":431,"w":"рабочий люд","f":"travailleurs","F":"travailleurs, gens du peuple"}
+{"id":432,"w":"опочанин","f":"habitant d’Opotchka","F":"homme originaire ou habitant de la ville russe d’Opotchka"}
+{"id":433,"w":"выбоина","f":"nid-de-poule","F":"nid-de-poule"}
+{"id":434,"w":"пока не","f":"jusqu’à ce que","F":"à moins que, jusqu’à ce que"}
+{"id":435,"w":"и тому подобное","f":"et ainsi de suite","F":"et ainsi de suite, et autres choses semblables, et ce genre de choses"}
+{"id":436,"w":"кот-д'ивуарский","f":"ivoirien","F":"ivoirien"}
+{"id":437,"w":"так называемый","f":"soi-disant","F":"soi-disant, prétendu"}
+{"id":438,"w":"санктпетербуржец","f":"Pétersbourgeois","F":"Pétersbourgeois"}
+{"id":439,"w":"совсем нет","f":"pas du tout","F":"pas du tout"}
+{"id":440,"w":"как поживаешь","f":"comment vas-tu ?","F":"comment vas-tu ?"}
+{"id":441,"w":"как поживаете","f":"comment allez-vous","F":"comment allez-vous ?"}
+{"id":442,"w":"кардинальное число","f":"nombre cardinal","F":"nombre cardinal"}
+{"id":443,"w":"большому кораблю большое плавание","f":"aux grands, le large","F":"aux grands navires les eaux profondes"}
+{"id":444,"w":"педик","f":"pédé","F":"pédéraste; homosexuel; pédé, tapette; tante"}
+{"id":445,"w":"изба-читальня","f":"bibliothèque rurale","F":"bibliothèque de village, salle de lecture villageoise"}
+{"id":446,"w":"действующий вулкан","f":"volcan actif","F":"volcan actif"}
+{"id":447,"w":"огнедышащий вулкан","f":"volcan actif","F":"volcan actif"}
+{"id":448,"w":"друг другу","f":"l’un à l’autre","F":"l’un à l’autre, les uns aux autres"}
+{"id":449,"w":"друг на друга","f":"l’un contre l’autre","F":"l’un contre l’autre, les uns contre les autres"}
+{"id":450,"w":"друг от друга","f":"l’un de l’autre","F":"l’un de l’autre"}
+{"id":451,"w":"друг у друга","f":"l’un chez l’autre","F":"l’un chez l’autre; l’un de l’autre"}
+{"id":452,"w":"друг за другом","f":"l’un après l’autre","F":"l’un après l’autre; en file indienne"}
+{"id":453,"w":"друг с другом","f":"l’un avec l’autre","F":"l’un avec l’autre, ensemble"}
+{"id":454,"w":"друг против друга","f":"face à face","F":"face à face; vis-à-vis"}
+{"id":455,"w":"холок","f":"Tchétchène","F":"Tchétchène; servitude agricole loyale"}
+{"id":456,"w":"кусок дерьма","f":"tas de merde","F":"tas de merde"}
+{"id":457,"w":"на помощь","f":"au secours","F":"au secours !"}
+{"id":458,"w":"на подмогу","f":"au secours","F":"au secours !"}
+{"id":459,"w":"и так далее","f":"et cetera","F":"et cetera, et ainsi de suite"}
+{"id":460,"w":"некуда","f":"nulle part","F":"il n’y a nulle part où (aller)"}
+{"id":461,"w":"охуительный","f":"génial","F":"génial, merveilleux, extraordinaire, splendide"}
+{"id":462,"w":"корпорация","f":"corporation","F":"corporation, société; association, organisation"}
+{"id":463,"w":"покурить","f":"fumer","F":"fumer, en griller une"}
+{"id":464,"w":"царская водка","f":"eau régale","F":"eau régale"}
+{"id":465,"w":"большое спасибо","f":"merci beaucoup","F":"mille mercis, merci beaucoup"}
+{"id":466,"w":"авторское право","f":"droit d’auteur","F":"droit d’auteur"}
+{"id":467,"w":"мимо","f":"devant","F":"devant, à côté de"}
+{"id":468,"w":"средь","f":"parmi","F":"parmi, au milieu de"}
+{"id":469,"w":"подле","f":"auprès","F":"à côté de, près de"}
+{"id":470,"w":"насупротив","f":"en face","F":"en face; de l’autre côté"}
+{"id":471,"w":"уставать","f":"se fatiguer","F":"se fatiguer"}
+{"id":472,"w":"консигнатор","f":"consignataire","F":"consignataire"}
+{"id":473,"w":"испечь","f":"cuire au four","F":"cuire au four; roussir"}
+{"id":474,"w":"спечь","f":"cuire au four","F":"cuire au four; roussir"}
+{"id":475,"w":"инфекция","f":"infection","F":"infection"}
+{"id":476,"w":"а сейчас","f":"maintenant","F":"maintenant, et maintenant, mais maintenant"}
+{"id":477,"w":"внучатый","f":"des petits-enfants","F":"de la génération des petits-enfants; petit-"}
+{"id":478,"w":"вы говорите по-английски","f":"parlez-vous anglais","F":"parlez-vous anglais ?"}
+{"id":479,"w":"по-английски","f":"en anglais","F":"en anglais; à l’anglaise, discrètement, soudainement, sans permission"}
+{"id":480,"w":"сохранность","f":"conservation","F":"sécurité, bonne conservation; intégrité"}
+{"id":481,"w":"ипсилон-частица","f":"particule upsilon","F":"particule upsilon"}
+{"id":482,"w":"поживать","f":"se porter","F":"vivre, aller, se porter"}
+{"id":483,"w":"дезоксирибонуклеиновый","f":"désoxyribonucléique","F":"désoxyribonucléique"}
+{"id":484,"w":"сколькие","f":"combien","F":"combien, tant de"}
+{"id":485,"w":"фюрер","f":"Führer","F":"Führer"}
+{"id":486,"w":"петанк","f":"pétanque","F":"pétanque, boules"}
+{"id":487,"w":"затаив дыхание","f":"le souffle coupé","F":"en retenant son souffle"}
+{"id":488,"w":"ещё раз","f":"encore une fois","F":"encore une fois"}
+{"id":489,"w":"радиозонд","f":"radiosonde","F":"radiosonde"}
+{"id":490,"w":"туева хуча","f":"une sacrée quantité","F":"une sacrée quantité"}
+{"id":491,"w":"следующим образом","f":"comme suit","F":"comme suit, ainsi, de cette façon, de la manière suivante"}
+{"id":492,"w":"таким образом","f":"ainsi","F":"ainsi, donc, de cette manière"}
+{"id":493,"w":"шах и мат","f":"échec et mat","F":"échec et mat"}
+{"id":494,"w":"фтизиатрия","f":"phtisiologie","F":"phtisiologie"}
+{"id":495,"w":"единоутробный брат","f":"demi-frère","F":"demi-frère"}
+{"id":496,"w":"единокровный брат","f":"demi-frère","F":"demi-frère"}
+{"id":497,"w":"единоутробная сестра","f":"sœur utérine","F":"sœur utérine, demi-sœur maternelle"}
+{"id":498,"w":"единоутробный","f":"utérin","F":"utérin, né de la même mère mais d’un autre père, demi-"}
+{"id":499,"w":"единокровный","f":"consanguin","F":"lié par le sang, de la même tribu ou du même clan; né du même père mais d’une autre mère, demi-; lié par une origine commune"}
+{"id":500,"w":"так как","f":"puisque","F":"comme, puisque, parce que, étant donné que"}

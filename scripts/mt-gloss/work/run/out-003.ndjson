@@ -1,0 +1,250 @@
+{"id":751,"w":"по-человечески","f":"humainement","F":"humainement"}
+{"id":752,"w":"по-здешнему","f":"selon l’usage local","F":"selon l’usage local"}
+{"id":753,"w":"по-летнему","f":"comme en été","F":"comme en été"}
+{"id":754,"w":"по-зимнему","f":"comme en hiver","F":"comme en hiver"}
+{"id":755,"w":"по-новому","f":"d’une façon nouvelle","F":"d’une façon nouvelle, d’une manière nouvelle; de nouveau; à la moderne"}
+{"id":756,"w":"по-военному","f":"à la militaire","F":"à la militaire"}
+{"id":757,"w":"по-вашему","f":"à votre avis","F":"à votre avis, selon votre façon de penser"}
+{"id":758,"w":"по-моему","f":"à mon avis","F":"à mon avis; m’est avis; à ma façon, comme je l’entends"}
+{"id":759,"w":"по-своему","f":"à sa façon","F":"à sa façon; selon sa façon de penser; selon sa façon de faire"}
+{"id":760,"w":"врознь","f":"séparément","F":"à part, l’un loin de l’autre; séparément, à part"}
+{"id":761,"w":"врозь","f":"séparément","F":"à part, l’un loin de l’autre; séparément, à part"}
+{"id":762,"w":"сидение","f":"station assise","F":"station assise; siège"}
+{"id":763,"w":"октябрёнок","f":"petit octobriste","F":"petit octobriste"}
+{"id":764,"w":"хм","f":"hum","F":"hum, hmm"}
+{"id":765,"w":"босиком","f":"pieds nus","F":"pieds nus"}
+{"id":766,"w":"обозначение","f":"désignation","F":"désignation"}
+{"id":767,"w":"как-никак","f":"après tout","F":"néanmoins, après tout, malgré tout"}
+{"id":768,"w":"вчерне","f":"au brouillon","F":"au brouillon, à l’état d’ébauche"}
+{"id":769,"w":"вдвойне","f":"doublement","F":"doublement, deux fois plus"}
+{"id":770,"w":"исподлобья","f":"les sourcils froncés","F":"en fronçant les sourcils, par en dessous"}
+{"id":771,"w":"почитай","f":"presque","F":"presque, quasiment, à peu près; semble-t-il, apparemment"}
+{"id":772,"w":"восвояси","f":"chez soi","F":"de retour; vers chez soi, chez soi"}
+{"id":773,"w":"третьего дня","f":"avant-hier","F":"avant-hier, deux jours auparavant"}
+{"id":774,"w":"наскоро","f":"à la hâte","F":"à la hâte, précipitamment"}
+{"id":775,"w":"на долго","f":"pour longtemps","F":"pour longtemps"}
+{"id":776,"w":"долго ли","f":"combien de temps","F":"combien de temps"}
+{"id":777,"w":"долго ль","f":"combien de temps","F":"combien de temps"}
+{"id":778,"w":"я не понимаю","f":"je ne comprends pas","F":"je ne comprends pas"}
+{"id":779,"w":"удачи","f":"bonne chance","F":"bonne chance !"}
+{"id":780,"w":"плакса","f":"pleurnicheur","F":"pleurnicheur, chialeur"}
+{"id":781,"w":"прислуга","f":"servante","F":"servante, bonne; domestiques, gens de maison (m. ou f.); servants, artilleurs, équipe de pièce"}
+{"id":782,"w":"самоучка","f":"autodidacte","F":"autodidacte"}
+{"id":783,"w":"идиш","f":"yiddish","F":"yiddish"}
+{"id":784,"w":"который час","f":"quelle heure est-il","F":"quelle heure est-il ?"}
+{"id":785,"w":"аварийная посадка","f":"atterrissage forcé","F":"atterrissage forcé, atterrissage d’urgence"}
+{"id":786,"w":"авиадивизия","f":"division aérienne","F":"division aérienne"}
+{"id":787,"w":"авиазвено","f":"patrouille","F":"patrouille, escadrille"}
+{"id":788,"w":"авиакорпус","f":"commandement aérien","F":"commandement aérien"}
+{"id":789,"w":"авиаотряд","f":"détachement aérien","F":"détachement de l’armée de l’air, détachement aérien"}
+{"id":790,"w":"авиаполк","f":"régiment aérien","F":"régiment aérien"}
+{"id":791,"w":"авиация дальнего действия","f":"aviation stratégique","F":"aviation stratégique, aviation à long rayon d’action; avions long-courriers"}
+{"id":792,"w":"авиаэскадрилья","f":"escadrille","F":"escadrille aérienne"}
+{"id":793,"w":"эскадрилья","f":"escadrille","F":"escadrille"}
+{"id":794,"w":"не сули журавля в небе, дай синицу в руки","f":"mieux vaut un tiens","F":"un tiens vaut mieux que deux tu l’auras"}
+{"id":795,"w":"командирская башенка","f":"tourelle de chef","F":"tourelle du chef de char"}
+{"id":796,"w":"опорные катки","f":"galets de roulement","F":"galets de roulement"}
+{"id":797,"w":"стояночный тормоз","f":"frein à main","F":"frein de stationnement"}
+{"id":798,"w":"метео","f":"météo","F":"bulletin météo"}
+{"id":799,"w":"тягач","f":"tracteur","F":"engin moteur, tracteur, semi-remorque"}
+{"id":800,"w":"я так думаю","f":"je pense que oui","F":"je pense que oui"}
+{"id":801,"w":"я так не думаю","f":"je ne pense pas","F":"je ne pense pas"}
+{"id":802,"w":"как тебя зовут","f":"quel est ton nom","F":"comment t’appelles-tu ?"}
+{"id":803,"w":"как вас зовут","f":"quel est votre nom","F":"comment vous appelez-vous ?"}
+{"id":804,"w":"какой у тебя телефон","f":"ton numéro","F":"quel est ton numéro de téléphone ?"}
+{"id":805,"w":"какой у вас телефон","f":"votre numéro","F":"quel est votre numéro de téléphone ?"}
+{"id":806,"w":"какая сейчас погода","f":"quel temps fait-il","F":"quel temps fait-il ?"}
+{"id":807,"w":"откуда ты родом","f":"d’où viens-tu","F":"d’où viens-tu ?"}
+{"id":808,"w":"откуда вы родом","f":"d’où venez-vous","F":"d’où venez-vous ?"}
+{"id":809,"w":"меня зовут","f":"je m’appelle","F":"je m’appelle…"}
+{"id":810,"w":"самоходно-артиллерийская установка","f":"canon automoteur","F":"artillerie automotrice, affût d’artillerie automoteur"}
+{"id":811,"w":"пушка-гаубица","f":"canon-obusier","F":"canon-obusier"}
+{"id":812,"w":"гаубица-пушка","f":"canon-obusier","F":"canon-obusier"}
+{"id":813,"w":"ракетное реактивное оружие","f":"arme à roquettes","F":"arme à roquettes"}
+{"id":814,"w":"реактивная установка","f":"lance-roquettes","F":"lance-roquettes"}
+{"id":815,"w":"боевой комплект","f":"unité de feu","F":"unité de feu; dotation en munitions, charge de munitions"}
+{"id":816,"w":"боеприпасы","f":"munitions","F":"munitions; munitions explosives, arme, obus"}
+{"id":817,"w":"безоткатное орудие","f":"canon sans recul","F":"canon sans recul, fusil sans recul"}
+{"id":818,"w":"самоходная артиллерия","f":"artillerie","F":"artillerie automotrice"}
+{"id":819,"w":"десятеричный","f":"décuple","F":"décuple; composé de dix éléments; décimal"}
+{"id":820,"w":"замораживание","f":"congélation","F":"congélation, givrage, gélification, gel"}
+{"id":821,"w":"боекомплект","f":"unité de feu","F":"unité de feu; dotation en munitions, charge de munitions"}
+{"id":822,"w":"реактивная артиллерия","f":"artillerie","F":"artillerie à roquettes"}
+{"id":823,"w":"полевая артиллерия","f":"artillerie","F":"artillerie de campagne"}
+{"id":824,"w":"войсковая артиллерия","f":"artillerie organique","F":"artillerie organique"}
+{"id":825,"w":"замораживать","f":"congeler","F":"congeler; geler"}
+{"id":826,"w":"подразделение","f":"subdivision","F":"subdivision, sous-unité; division, subdivision, unité, service"}
+{"id":827,"w":"то же, что","f":"le même que","F":"le même que, la même chose que"}
+{"id":828,"w":"родовспоможение","f":"obstétrique","F":"obstétrique, art des accouchements; organisme chargé du suivi des femmes pendant la grossesse, l’accouchement et les suites de couches"}
+{"id":829,"w":"трёхэтажный","f":"à trois étages","F":"à trois étages; truffé de jurons"}
+{"id":830,"w":"трёхэтажное слово","f":"gros mot","F":"gros mot"}
+{"id":831,"w":"дай мне свой телефон","f":"ton numéro","F":"quel est ton numéro de téléphone ?"}
+{"id":832,"w":"дайте мне свой телефон","f":"votre numéro","F":"quel est votre numéro de téléphone ?"}
+{"id":833,"w":"эротичный","f":"érotique","F":"érotique"}
+{"id":834,"w":"боепитание","f":"ravitaillement","F":"ravitaillement en munitions"}
+{"id":835,"w":"парижский насморк","f":"gonorrhée","F":"gonorrhée"}
+{"id":836,"w":"нулёвый","f":"flambant neuf","F":"flambant neuf"}
+{"id":837,"w":"кубрик","f":"poste d’équipage","F":"poste de couchage, compartiment-couchettes; pont de couchage; chambrée, box; chambre"}
+{"id":838,"w":"кеды","f":"KDE","F":"KDE"}
+{"id":839,"w":"кед","f":"basket","F":"chaussure de toile, basket, Converse"}
+{"id":840,"w":"десять заповедей","f":"Dix Commandements","F":"Dix Commandements"}
+{"id":841,"w":"культурность","f":"culture","F":"culture, niveau de culture"}
+{"id":842,"w":"словесность","f":"littérature","F":"littérature; savoir, folklore; philologie"}
+{"id":843,"w":"стёб","f":"raillerie","F":"raillerie, taquinerie, plaisanterie, ricanement, dérision"}
+{"id":844,"w":"стебаться","f":"se moquer","F":"se moquer de quelqu’un, ridiculiser, railler, taquiner; plaisanter, blaguer, chambrer, badiner"}
+{"id":845,"w":"вис","f":"suspension","F":"suspension"}
+{"id":846,"w":"задыхаться","f":"suffoquer","F":"s’étrangler, étouffer, suffoquer; chercher son souffle; haleter"}
+{"id":847,"w":"стандарт","f":"standard","F":"standard, norme"}
+{"id":848,"w":"в это время","f":"à ce moment-là","F":"à ce moment-là, à cette époque; pendant ce temps, entre-temps"}
+{"id":849,"w":"кварк","f":"quark","F":"quark"}
+{"id":850,"w":"гранатомёт","f":"lance-grenades","F":"lance-grenades; lance-roquettes portatif, lance-missiles portatif, bazooka"}
+{"id":851,"w":"гидроплан","f":"hydravion","F":"hydravion"}
+{"id":852,"w":"гвардейский миномёт","f":"lance-roquettes","F":"lance-roquettes multiple"}
+{"id":853,"w":"бензобак","f":"réservoir d’essence","F":"réservoir d’essence, réservoir de carburant"}
+{"id":854,"w":"вираж","f":"virage","F":"virage, courbe; inclinaison, virage, virage à plat; bain de virage"}
+{"id":855,"w":"вылет","f":"décollage","F":"décollage; départ d’un vol; sortie; plantage"}
+{"id":856,"w":"артиллерийская подготовка","f":"préparation","F":"préparation d’artillerie"}
+{"id":857,"w":"артиллерийский огонь","f":"tir d’artillerie","F":"tir d’artillerie"}
+{"id":858,"w":"батальон","f":"bataillon","F":"bataillon"}
+{"id":859,"w":"пру","f":"ho","F":"ho !"}
+{"id":860,"w":"нейробионический","f":"neurobionique","F":"neurobionique"}
+{"id":861,"w":"свистулька","f":"sifflet","F":"sifflet en fer-blanc, flûtiau, flûte irlandaise"}
+{"id":862,"w":"сэндвич","f":"sandwich","F":"sandwich"}
+{"id":863,"w":"танкодром","f":"terrain pour chars","F":"terrain d’entraînement pour chars, parc de chars"}
+{"id":864,"w":"управляемый снаряд","f":"missile guidé","F":"missile guidé"}
+{"id":865,"w":"холодный фронт","f":"front froid","F":"front froid"}
+{"id":866,"w":"мудра","f":"mudra","F":"mudra"}
+{"id":867,"w":"спинной мозг","f":"moelle épinière","F":"moelle épinière"}
+{"id":868,"w":"читальня","f":"salle de lecture","F":"salle de lecture"}
+{"id":869,"w":"после того как","f":"après que","F":"après que"}
+{"id":870,"w":"мозговой ствол","f":"tronc cérébral","F":"tronc cérébral"}
+{"id":871,"w":"средний мозг","f":"mésencéphale","F":"mésencéphale"}
+{"id":872,"w":"пришла беда — отворяй ворота","f":"malheurs en série","F":"un malheur n’arrive jamais seul"}
+{"id":873,"w":"часовой пояс","f":"fuseau horaire","F":"fuseau horaire"}
+{"id":874,"w":"бронестекло","f":"verre pare-balles","F":"verre pare-balles, verre blindé"}
+{"id":875,"w":"честное слово","f":"parole d’honneur","F":"parole d’honneur"}
+{"id":876,"w":"сколь","f":"combien","F":"combien"}
+{"id":877,"w":"поспешишь — людей насмешишь","f":"hâte-toi lentement","F":"rien ne sert de courir, il faut partir à point"}
+{"id":878,"w":"унбиуний","f":"unbiunium","F":"unbiunium"}
+{"id":879,"w":"унбибий","f":"unbibium","F":"unbibium"}
+{"id":880,"w":"да-а","f":"hé","F":"hé"}
+{"id":881,"w":"ст","f":"chut","F":"chut !, silence !; ne bouge pas !"}
+{"id":882,"w":"лакросс","f":"lacrosse","F":"lacrosse, crosse"}
+{"id":883,"w":"шоурум","f":"salle d’exposition","F":"salle d’exposition, showroom"}
+{"id":884,"w":"задний мозг","f":"cerveau postérieur","F":"cerveau postérieur; rhombencéphale"}
+{"id":885,"w":"ипсилон","f":"upsilon","F":"upsilon; Y, y"}
+{"id":886,"w":"кобь","f":"divination","F":"divination, notamment par le vol des oiseaux, ornithomancie"}
+{"id":887,"w":"пещь","f":"four","F":"four, fournaise"}
+{"id":888,"w":"сласть","f":"douceur","F":"douceur; plaisir, délice, friandises; sucreries"}
+{"id":889,"w":"брада","f":"barbe","F":"barbe"}
+{"id":890,"w":"тина","f":"vase","F":"vase, bourbe"}
+{"id":891,"w":"ланита","f":"joue","F":"joue"}
+{"id":892,"w":"абитуриентский","f":"de bachelier","F":"de bachelier, d’entrant à l’université; de fin d’études"}
+{"id":893,"w":"рентгеноэлектрокардиографический","f":"radio-ECG","F":"radio-électrocardiographique"}
+{"id":894,"w":"нетактичный","f":"sans tact","F":"dépourvu de tact"}
+{"id":895,"w":"девяносто восемь","f":"98","F":"quatre-vingt-dix-huit (98)"}
+{"id":896,"w":"девяносто два","f":"quatre-vingt-douze","F":"quatre-vingt-douze (92)"}
+{"id":897,"w":"девяносто пять","f":"quatre-vingt-quinze","F":"quatre-vingt-quinze (95)"}
+{"id":898,"w":"девяносто семь","f":"97","F":"quatre-vingt-dix-sept (97)"}
+{"id":899,"w":"девяносто три","f":"quatre-vingt-treize","F":"quatre-vingt-treize (93)"}
+{"id":900,"w":"девяносто четыре","f":"94","F":"quatre-vingt-quatorze (94)"}
+{"id":901,"w":"девяносто шесть","f":"quatre-vingt-seize","F":"quatre-vingt-seize (96)"}
+{"id":902,"w":"пробка на дороге","f":"embouteillage","F":"embouteillage"}
+{"id":903,"w":"встречный","f":"venant en face","F":"venant en sens inverse; contre-, réciproque; rencontré en chemin"}
+{"id":904,"w":"апельсиновое дерево","f":"oranger","F":"oranger"}
+{"id":905,"w":"консервная банка","f":"boîte de conserve","F":"boîte de conserve, boîte en fer-blanc"}
+{"id":906,"w":"кислотный","f":"acide","F":"acide"}
+{"id":907,"w":"кислятина","f":"fruit acide","F":"fruit acide; boisson aigre, boisson aux agrumes"}
+{"id":908,"w":"тот самый","f":"celui-là même","F":"celui-là même"}
+{"id":909,"w":"ноты","f":"partition","F":"musique, partition"}
+{"id":910,"w":"возрастать","f":"croître","F":"grandir; croître, augmenter"}
+{"id":911,"w":"толстая кишка","f":"gros intestin","F":"gros intestin, côlon"}
+{"id":912,"w":"провал","f":"effondrement","F":"effondrement; trou, dépression; échec, fiasco"}
+{"id":913,"w":"фиаско","f":"fiasco","F":"fiasco, échec"}
+{"id":914,"w":"злоупотребление","f":"abus","F":"abus, mauvais usage; usage excessif"}
+{"id":915,"w":"злоупотреблять","f":"abuser","F":"abuser, faire mauvais usage; faire un usage excessif"}
+{"id":916,"w":"придаток","f":"appendice","F":"appendice, ajout, complément; appendice; hypophyse"}
+{"id":917,"w":"вооружённые силы","f":"forces armées","F":"forces armées, armée"}
+{"id":918,"w":"аргентум","f":"argent","F":"argent"}
+{"id":919,"w":"серебреник","f":"pièce d’argent","F":"pièce d’argent"}
+{"id":920,"w":"умора","f":"épuisement","F":"épuisement extrême, fatigue extrême; tordant, désopilant, à mourir de rire"}
+{"id":921,"w":"маскулинный","f":"masculin","F":"masculin"}
+{"id":922,"w":"неприготовленный","f":"non préparé","F":"non préparé, non formé"}
+{"id":923,"w":"станнум","f":"étain","F":"étain"}
+{"id":924,"w":"жестянка","f":"boîte en fer-blanc","F":"boîte en fer-blanc, canette"}
+{"id":925,"w":"непривязанный","f":"non attaché","F":"non attaché, détaché, non entravé, délié, libre"}
+{"id":926,"w":"неприкреплённый","f":"non fixé","F":"non fixé, non attaché, libre"}
+{"id":927,"w":"неупакованный","f":"non emballé","F":"non emballé, en vrac"}
+{"id":928,"w":"без поводка","f":"sans laisse","F":"en liberté, sans laisse"}
+{"id":929,"w":"рыхлый","f":"friable","F":"friable, grumeleux, meuble; flasque, grassouillet"}
+{"id":930,"w":"неутрамбованный","f":"non tassé","F":"meuble, non tassé"}
+{"id":931,"w":"неосторожный","f":"imprudent","F":"imprudent, négligent, malavisé, inconsidéré, indiscret"}
+{"id":932,"w":"несдержанный","f":"non tenu","F":"non tenu; débridé, violent; impétueux, sans maîtrise de soi"}
+{"id":933,"w":"баск","f":"Basque","F":"Basque"}
+{"id":934,"w":"басконский","f":"basque","F":"basque"}
+{"id":935,"w":"сладкозвучный","f":"mélodieux","F":"mélodieux, suave, doux"}
+{"id":936,"w":"мелодичный","f":"mélodieux","F":"mélodieux"}
+{"id":937,"w":"автогол","f":"but contre son camp","F":"but contre son camp"}
+{"id":938,"w":"клас","f":"épi","F":"épi"}
+{"id":939,"w":"хренотень","f":"truc","F":"truc, machin, bagatelle"}
+{"id":940,"w":"личинка","f":"larve","F":"larve, ver, asticot"}
+{"id":941,"w":"отпад","f":"chute","F":"chute, détachement; matière végétale morte encore attachée à la plante"}
+{"id":942,"w":"фальчион","f":"fauchon","F":"fauchon"}
+{"id":943,"w":"шишковидная железа","f":"glande pinéale","F":"glande pinéale"}
+{"id":944,"w":"эпифиз","f":"épiphyse","F":"épiphyse; glande pinéale"}
+{"id":945,"w":"градина","f":"grêlon","F":"grêlon"}
+{"id":946,"w":"паук-волк","f":"araignée-loup","F":"araignée-loup"}
+{"id":947,"w":"тестостерон","f":"testostérone","F":"testostérone"}
+{"id":948,"w":"абдест","f":"abdest","F":"abdest, wudu"}
+{"id":949,"w":"фосфорилирование","f":"phosphorylation","F":"phosphorylation"}
+{"id":950,"w":"◌́","f":"accent tonique","F":"signe de l’accent tonique"}
+{"id":951,"w":"ариец","f":"Aryen","F":"Aryen"}
+{"id":952,"w":"масть","f":"robe","F":"robe, pelage; couleur"}
+{"id":953,"w":"напасть","f":"malheur","F":"malheur, infortune, ennui"}
+{"id":954,"w":"кана","f":"kana","F":"kana"}
+{"id":955,"w":"агрохимик","f":"agrochimiste","F":"agrochimiste"}
+{"id":956,"w":"благость","f":"bonté","F":"douceur, bonté"}
+{"id":957,"w":"начало координат","f":"origine","F":"origine (des coordonnées)"}
+{"id":958,"w":"агробиолог","f":"agrobiologiste","F":"agrobiologiste"}
+{"id":959,"w":"-есть","f":"-ité","F":"-ité, -esse"}
+{"id":960,"w":"скрижаль","f":"tablette","F":"table, tablette; les Tables de la Loi; pectoral"}
+{"id":961,"w":"не знаю","f":"je ne sais pas","F":"je ne sais pas"}
+{"id":962,"w":"сонет","f":"sonnet","F":"sonnet"}
+{"id":963,"w":"хорда","f":"corde","F":"corde, travée; colonne vertébrale, notocorde"}
+{"id":964,"w":"понеже","f":"puisque","F":"attendu que, comme, puisque, parce que"}
+{"id":965,"w":"германский","f":"allemand","F":"allemand; germanique"}
+{"id":966,"w":"монисто","f":"collier","F":"collier traditionnel fait de pièces de monnaie, de perles, de pierres colorées, etc"}
+{"id":967,"w":"немногий","f":"peu nombreux","F":"peu nombreux, quelques"}
+{"id":968,"w":"сраный","f":"merdique","F":"merdique; foutu, putain de"}
+{"id":969,"w":"вики","f":"wiki","F":"wiki"}
+{"id":970,"w":"мина","f":"mine","F":"mine; obus de mortier; torpille; mine"}
+{"id":971,"w":"медяк","f":"sou","F":"sou, pièce de cuivre"}
+{"id":972,"w":"обдумывать","f":"réfléchir","F":"considérer, réfléchir à, peser"}
+{"id":973,"w":"внешность","f":"apparence","F":"apparence, aspect; extérieur, dehors"}
+{"id":974,"w":"видеодисплей","f":"écran vidéo","F":"écran vidéo, unité d’affichage"}
+{"id":975,"w":"остановка","f":"arrêt","F":"arrêt, pause; interruption, pause; arrêt de bus, halte"}
+{"id":976,"w":"вопросительный знак","f":"point d’interro","F":"point d’interrogation"}
+{"id":977,"w":"засранец","f":"garnement","F":"garnement, fripouille"}
+{"id":978,"w":"комплексное число","f":"nombre complexe","F":"nombre complexe"}
+{"id":979,"w":"абразия","f":"abrasion","F":"abrasion"}
+{"id":980,"w":"троюродный дядя","f":"oncle éloigné","F":"cousin issu de germain d’un parent"}
+{"id":981,"w":"благородный газ","f":"gaz noble","F":"gaz noble, gaz inerte"}
+{"id":982,"w":"невзрывающийся","f":"non explosif","F":"non explosif"}
+{"id":983,"w":"сделка","f":"affaire","F":"affaire, marché; transaction"}
+{"id":984,"w":"публика","f":"public","F":"public"}
+{"id":985,"w":"акне","f":"acné","F":"acné, comédon"}
+{"id":986,"w":"процедура","f":"procédure","F":"procédure"}
+{"id":987,"w":"отглагольная форма","f":"forme verbale","F":"forme verbale"}
+{"id":988,"w":"орало","f":"araire","F":"araire, charrue en bois"}
+{"id":989,"w":"точило","f":"pierre à aiguiser","F":"pierre à aiguiser, meule"}
+{"id":990,"w":"капище","f":"temple païen","F":"temple païen"}
+{"id":991,"w":"позорище","f":"honte","F":"honte, déshonneur; vue, spectacle, exhibition; théâtre"}
+{"id":992,"w":"бдение","f":"veille","F":"veille, état de veille"}
+{"id":993,"w":"правота","f":"bon droit","F":"bon droit, légitimité, justesse"}
+{"id":994,"w":"пугало","f":"épouvantail","F":"épouvantail; croque-mitaine, bête noire; frayeur"}
+{"id":995,"w":"засека","f":"abattis","F":"abattis, barricade d’arbres abattus"}
+{"id":996,"w":"тол","f":"TNT","F":"TNT, trinitrotoluène"}
+{"id":997,"w":"галисийский","f":"galicien","F":"galicien"}
+{"id":998,"w":"булев","f":"booléen","F":"booléen"}
+{"id":999,"w":"токарный станок","f":"tour","F":"tour"}
+{"id":1000,"w":"задержка","f":"arrêt","F":"détention, arrêt; retard, ralentissement"}
