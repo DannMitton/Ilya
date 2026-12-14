@@ -112,3 +112,15 @@ Dictionary hash d2d58582 to 20ff943c; compact core 70cf5a44, gloss c14fe032; has
 **Gates:** apps/web 7,639 passed + 1 failed, 6 skipped; the failure was the rhyme fixture above, re-run alone after the fix: 25 of 25. Dictionary 299; phonology 471; score-parser 1,004 + 5 skipped; blurb 180; integration 187; svelte-check 0 errors, 3 warnings; ratchets OK; `dict:compact:check` current; Playwright french-gloss-sigil and gloss-reuse 5 of 5. Full Playwright not run. Nothing merged; not verified on the iMac.
 
 **Merge recipe addition:** after rerunning `french-gloss-fill-transform.mjs` on a rebase, run `node scripts/homograph-defaults.mjs`, then `pnpm dict:compact`, the `.gitignore` whitelist, and the hash pins.
+
+## 6. Desk check follow-up: «по горе» (same day)
+
+The desk verified da586c45 and found 3 library lines the stress switch made worse: «Вот время: по горе теперь идёт она» (the hill), and «Снежной тяжёлой дорогой», «И пренебрег труда спасительной дорогой» (by road).
+
+**Built (coordinator's call, 20:12 UTC):** `apps/web/src/lib/context-reading.ts`. горе after по, к, or ко prints горе́ "mountain" / « montagne », with its stress and IPA. This is grammar-backed: the dative of го́ре is горю, so «по горе» can only mean the hill. «на горе» is left alone, because «на го́ре» (to one's sorrow) is real. The rule runs after the singer's overrides and only touches a dictionary stress, so a singer's tap still wins. Measured on the 327 poems: exactly 1 occurrence changes (poem 7a89ecf87f). Tests: `context-reading.pipeline.test.ts` (3). pipeline.ts stays at 875 lines.
+
+**Left for the singer:** the 2 дорогой lines. A context heuristic (a feminine adjective in -ой, with no noun following) would fix them but could misfire («с милой дорогой») into a new sung error. The singer taps to choose доро́гой.
+
+**2027b idea, not built:** per-poem readings. The poems file would carry readings keyed by line and word, and a song opened from the library would start with them set. This needs its own provenance source and EN/FR legend wording for Dann ("Manual entry" would be untrue), plus a poems-file hash change.
+
+**Gates:** apps/web 7,643 passed, 6 skipped; integration 187; svelte-check 0 errors, 3 warnings; ratchets OK. Packages and data are unchanged since section 5's run. Full Playwright not run.
