@@ -48,7 +48,7 @@
 							<li><a class="learn-card step-4" href="#learn-unit-4"><span class="card-num">4<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">La réduction vocalique</span> <span class="card-deck">Lorsqu’une voyelle perd l’accent, elle se transforme.</span></span></a></li>
 							<li><a class="learn-card step-5" href="#learn-unit-5"><span class="card-num">5<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Les consonnes</span> <span class="card-deck">La majorité de ces consonnes, vous les connaissez déjà. Seule une poignée est véritablement nouvelle.</span></span></a></li>
 							<li><a class="learn-card step-6" href="#learn-unit-6"><span class="card-num">6<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">La palatalisation</span> <span class="card-deck">Deux gestes simultanés&#160;: la consonne, et le dos de la langue qui monte vers le palais.</span></span></a></li>
-							<li><a class="learn-card step-7" href="#learn-unit-7"><span class="card-num">7<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Assimilation et frontières</span> <span class="card-deck">La palatalisation pose une question à laquelle répond la langue. Le voisement en pose une à laquelle répond le larynx.</span></span></a></li>
+							<li><a class="learn-card step-7" href="#learn-unit-7"><span class="card-num">7<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Assimilation et frontières</span> <span class="card-deck">Une consonne prend le voisement de celle qui la suit, dans le mot et d’un mot à l’autre.</span></span></a></li>
 							<li><a class="learn-card step-8" href="#learn-coda"><span class="card-num">8<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Les inclassables</span> <span class="card-deck">Certaines prononciations résistent entièrement à la déduction. Il faut les connaitre.</span></span></a></li>
 						</ol>
 						</section>
@@ -1860,7 +1860,7 @@
 						<div class="chapter-band band-learn band-step-7">
 							<div class="band-kicker">SECTION 7</div>
 							<h3 id="learn-unit-7">Assimilation et frontières</h3>
-							<div class="band-deck">La palatalisation pose une question à laquelle répond la langue. Le voisement en pose une à laquelle répond le larynx.</div>
+							<div class="band-deck">Une consonne prend le voisement de celle qui la suit, dans le mot et d’un mot à l’autre.</div>
 						</div>
 
 						<h4 id="learn-u7-two">Deux formes d’assimilation régressive</h4>
@@ -2161,7 +2161,7 @@
 							<li><a class="learn-card step-4" href="#learn-unit-4"><span class="card-num">4<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Vowel Reduction</span> <span class="card-deck">When a vowel loses stress, it changes.</span></span></a></li>
 							<li><a class="learn-card step-5" href="#learn-unit-5"><span class="card-num">5<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">The Consonants</span> <span class="card-deck">Most of these you already know. Five need your attention.</span></span></a></li>
 							<li><a class="learn-card step-6" href="#learn-unit-6"><span class="card-num">6<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Palatalization</span> <span class="card-deck">Two gestures at once: the consonant, and the tongue arching toward the palate.</span></span></a></li>
-							<li><a class="learn-card step-7" href="#learn-unit-7"><span class="card-num">7<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Assimilation and Boundaries</span> <span class="card-deck">Palatalization is a question the tongue answers. Voicing is a question the larynx answers.</span></span></a></li>
+							<li><a class="learn-card step-7" href="#learn-unit-7"><span class="card-num">7<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">Assimilation and Boundaries</span> <span class="card-deck">A consonant takes on the voicing of the one after it, inside a word and across words.</span></span></a></li>
 							<li><a class="learn-card step-8" href="#learn-coda"><span class="card-num">8<span class="num-sep">{'. '}</span></span><span class="card-body"><span class="card-title">What These Rules Do Not Teach</span> <span class="card-deck">Some pronunciations cannot be derived. They must be known.</span></span></a></li>
 						</ol>
 						</section>
@@ -3943,7 +3943,7 @@
 						<div class="chapter-band band-learn band-step-7">
 							<div class="band-kicker">SECTION 7</div>
 							<h3 id="learn-unit-7">Assimilation and Boundaries</h3>
-							<div class="band-deck">Palatalization is a question the tongue answers. Voicing is a question the larynx answers.</div>
+							<div class="band-deck">A consonant takes on the voicing of the one after it, inside a word and across words.</div>
 						</div>
 
 						<h4 id="learn-u7-two">Two Kinds of Regressive Assimilation</h4>
