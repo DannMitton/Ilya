@@ -1988,48 +1988,48 @@
 
 						<h4 id="learn-u7-deletion">Où est passé le L? L’effacement consonantique</h4>
 
-						<p>L’<em>effacement</em> dans un groupe consonantique se produit lorsque la prononciation se simplifie par l’omission d’un ou de plusieurs phonèmes attendus. La graphie conserve une lettre vestigiale, mais la langue parlée et chantée ne la réalise pas. Vous connaissez déjà ce phénomène par le français&#160;: le ⟨p⟩ de «&#160;sculpture&#160;» ne se prononce pas, pas plus que le ⟨p⟩ de «&#160;baptême&#160;» ou le ⟨g⟩ de «&#160;doigt&#160;». Le russe possède son propre ensemble de groupes où l’effacement se produit, et ceux-ci sont finis, précis et mémorisables. <em>Ilya</em> les traite tous automatiquement.</p>
+						<p>Dans certains groupes consonantiques russes, une consonne écrite ne se prononce pas. C’est l’<em>effacement</em>. Le français le connait aussi&#160;: le ⟨p⟩ de «&#160;sculpture&#160;» est muet, tout comme le ⟨p⟩ de «&#160;baptême&#160;» et le ⟨g⟩ de «&#160;doigt&#160;». Le tableau donne les groupes russes où il se produit.</p>
 
 						<table>
 						<thead><tr><th>Groupe</th><th>Lecture</th><th>Effacé</th><th>Exemple</th></tr></thead>
 						<tbody>
-						<tr><td>стн</td><td><code>/sn/</code> ou <code>/sʲɲ/</code></td><td><code>/t/</code></td><td>страстный <code>/ˈstrɑ snɨj/</code></td></tr>
-						<tr><td>здн</td><td><code>/zn/</code> ou <code>/zʲɲ/</code></td><td><code>/d/</code></td><td>поздно <code>/ˈpo znʌ/</code></td></tr>
-						<tr><td>стл</td><td><code>/sʲlʲ/</code></td><td><code>/t/</code></td><td>счастливо <code>/ʃʲʃʲɑ ˈsʲlʲi vʌ/</code></td></tr>
-						<tr><td>стц, здц</td><td><code>/sts/</code></td><td><code>/t/</code> ou <code>/d/</code></td><td>истца <code>/is ˈtsɑ/</code></td></tr>
+						<tr><td>⟨стн⟩</td><td><code>/sn/</code> ou <code>/sʲɲ/</code></td><td><code>/t/</code></td><td>страстный <code>/ˈstrɑ snɨj/</code></td></tr>
+						<tr><td>⟨здн⟩</td><td><code>/zn/</code> ou <code>/zʲɲ/</code></td><td><code>/d/</code></td><td>поздно <code>/ˈpo znʌ/</code></td></tr>
+						<tr><td>⟨стл⟩</td><td><code>/sʲlʲ/</code></td><td><code>/t/</code></td><td>счастливо <code>/ʃʲʃʲɑ ˈsʲlʲi vʌ/</code></td></tr>
+						<tr><td>⟨стц⟩, ⟨здц⟩</td><td><code>/sts/</code></td><td><code>/t/</code> ou <code>/d/</code></td><td>истца <code>/is ˈtsɑ/</code></td></tr>
 						<tr><td>ндц [нтц]</td><td><code>/nts/</code></td><td><code>/d/</code></td><td>голландцы <code>/ɡɑ ˈɫɑn tsɨ/</code></td></tr>
-						<tr><td>рдц</td><td><code>/rts/</code></td><td><code>/d/</code></td><td>сердце <code>/ˈsʲɛr tsɨ/</code></td></tr>
-						<tr><td>стск</td><td><code>/sʲːkʲ/</code></td><td><code>/t/</code></td><td>марксистский <code>/mʌrk ˈsʲi sʲːkʲij/</code></td></tr>
-						<tr><td>ндск, нтск</td><td><code>/ɲsʲkʲ/</code></td><td><code>/d/</code> ou <code>/t/</code></td><td>голландский <code>/ɡɑ ˈɫɑɲ sʲkʲij/</code></td></tr>
-						<tr><td>лнц</td><td><code>/nts/</code></td><td><code>/l/</code></td><td>солнце <code>/ˈson tsɨ/</code></td></tr>
-						<tr><td>вств</td><td><code>/stv/</code> ou <code>/sʲtʲvʲ/</code></td><td>premier <code>/v/</code></td><td>чувство <code>/ˈtʃʲu stvʌ/</code></td></tr>
+						<tr><td>⟨рдц⟩</td><td><code>/rts/</code></td><td><code>/d/</code></td><td>сердце <code>/ˈsʲɛr tsɨ/</code></td></tr>
+						<tr><td>⟨стск⟩</td><td><code>/sʲːkʲ/</code></td><td><code>/t/</code></td><td>марксистский <code>/mʌrk ˈsʲi sʲːkʲij/</code></td></tr>
+						<tr><td>⟨ндск⟩, ⟨нтск⟩</td><td><code>/ɲsʲkʲ/</code></td><td><code>/d/</code> ou <code>/t/</code></td><td>голландский <code>/ɡɑ ˈɫɑɲ sʲkʲij/</code></td></tr>
+						<tr><td>⟨лнц⟩</td><td><code>/nts/</code></td><td><code>/l/</code></td><td>солнце <code>/ˈson tsɨ/</code></td></tr>
+						<tr><td>⟨вств⟩</td><td><code>/stv/</code> ou <code>/sʲtʲvʲ/</code></td><td>premier <code>/v/</code></td><td>чувство <code>/ˈtʃʲu stvʌ/</code></td></tr>
 						</tbody>
 						</table>
 
-						<p><strong>сердце</strong> [ˈsʲɛrtsɨ] (<em>cœur</em>)&#160;: le ⟨д⟩ est muet. Parmi les mots les plus fréquents de la littérature vocale russe.</p>
-						<p><strong>поздно</strong> [ˈpoznʌ] (<em>tard</em>)&#160;: le ⟨д⟩ est muet. Fréquent dans la mélodie et l’opéra.</p>
-						<p><strong>солнце</strong> [ˈsontsɨ] (<em>soleil</em>)&#160;: le ⟨л⟩ est muet. C’est lui qui a inspiré le titre de cette sous-section.</p>
-						<p><strong>здравствуйте</strong> [ˈzdrɑstvujtʲɪ] (<em>bonjour</em>)&#160;: le premier ⟨в⟩ est muet. Quiconque chante en russe connait cette salutation.</p>
+						<p><strong>сердце</strong> [ˈsʲɛrtsɨ] (<em>cœur</em>)&#160;: le ⟨д⟩ est muet.</p>
+						<p><strong>поздно</strong> [ˈpoznʌ] (<em>tard</em>)&#160;: le ⟨д⟩ est muet.</p>
+						<p><strong>солнце</strong> [ˈsontsɨ] (<em>soleil</em>)&#160;: le ⟨л⟩ est muet.</p>
+						<p><strong>здравствуйте</strong> [ˈzdrɑstvujtʲɪ] (<em>bonjour</em>)&#160;: le premier ⟨в⟩ est muet.</p>
 
 						<h4 id="learn-u7-mergers">Fusions et absorptions</h4>
 
-						<p>Transcrivez сжигать (bruler) dans <em>Ilya</em>. La graphie montre ⟨сж⟩, deux consonnes, l’une sourde et l’autre voisée. La ligne API affiche <code>/ʒː/</code>, une seule fricative voisée, allongée. Ni le <code>/s/</code> ni le <code>/ʒ/</code> n’ont survécu individuellement; quelque chose de nouveau a pris leur place. C’est la <em>fusion consonantique</em>&#160;: deux lettres entrent dans un groupe, et le groupe acquiert un son qui remplace ce que l’une ou l’autre des consonnes d’origine aurait produit seule.</p>
+						<p>Dans сжигать (bruler), la graphie montre deux consonnes, ⟨сж⟩, l’une sourde et l’autre voisée. La ligne API affiche une seule fricative voisée allongée, <code>/ʒː/</code>. C’est la <em>fusion consonantique</em>&#160;: deux lettres deviennent un seul son.</p>
 
 						<table>
 						<thead><tr><th>Groupe</th><th>Lecture</th><th>Exemple</th></tr></thead>
 						<tbody>
-						<tr><td>сш, зш</td><td><code>/ʃː/</code></td><td>бесшумно <code>/bʲɪ ˈʃːum nʌ/</code> (silencieusement)</td></tr>
-						<tr><td>зж, сж</td><td><code>/ʒː/</code></td><td>сжигать <code>/ʒːɨ ˈɡɑtʲ/</code> (bruler)</td></tr>
+						<tr><td>⟨сш⟩, ⟨зш⟩</td><td><code>/ʃː/</code></td><td>бесшумно <code>/bʲɪ ˈʃːum nʌ/</code> (silencieusement)</td></tr>
+						<tr><td>⟨зж⟩, ⟨сж⟩</td><td><code>/ʒː/</code></td><td>сжигать <code>/ʒːɨ ˈɡɑtʲ/</code> (bruler)</td></tr>
 						</tbody>
 						</table>
 
 						<table>
 						<thead><tr><th>Groupe</th><th>Lecture</th><th>Exemple</th></tr></thead>
 						<tbody>
-						<tr><td>сч, зч, жч, стч, здч, ссч</td><td><code>/ʃʲʃʲ/</code></td><td>мужчина <code>/mu ˈʃʲʃʲi nɑ/</code> (homme)</td></tr>
-						<tr><td>тш, дш, чш</td><td><code>/tʃː/</code></td><td>младший <code>/ˈmɫɑ tʃːɨj/</code> (cadet)</td></tr>
-						<tr><td>дж, тж</td><td><code>/dʒː/</code></td><td>поджёг <code>/pɑ ˈdʒːok/</code> (il a mis le feu)</td></tr>
-						<tr><td>тч, дч</td><td><code>/tʲːʃʲː/</code></td><td>вотчина <code>/ˈvo tʲːʃʲːi nʌ/</code> (domaine)</td></tr>
+						<tr><td>⟨сч⟩, ⟨зч⟩, ⟨жч⟩, ⟨стч⟩, ⟨здч⟩, ⟨ссч⟩</td><td><code>/ʃʲʃʲ/</code></td><td>мужчина <code>/mu ˈʃʲʃʲi nɑ/</code> (homme)</td></tr>
+						<tr><td>⟨тш⟩, ⟨дш⟩, ⟨чш⟩</td><td><code>/tʃː/</code></td><td>младший <code>/ˈmɫɑ tʃːɨj/</code> (cadet)</td></tr>
+						<tr><td>⟨дж⟩, ⟨тж⟩</td><td><code>/dʒː/</code></td><td>поджёг <code>/pɑ ˈdʒːok/</code> (il a mis le feu)</td></tr>
+						<tr><td>⟨тч⟩, ⟨дч⟩</td><td><code>/tʲːʃʲː/</code></td><td>вотчина <code>/ˈvo tʲːʃʲːi nʌ/</code> (domaine)</td></tr>
 						</tbody>
 						</table>
 
@@ -2037,23 +2037,23 @@
 
 						<h4 id="learn-u7-unusual">Deux cas particuliers&#160;: скучно et что</h4>
 
-						<p>Dans un petit nombre de mots, la consonne concernée neutralise son élément occlusif, ne laissant qu’une articulation fricative qui représente un phonème apparenté mais distinct. Concrètement, ⟨ч⟩ <code>/tʃʲ/</code> perd sa composante occlusive <code>[t]</code> et se réduit à <code>/ʃ/</code>, caractéristiquement non palatalisé. Grayson propose de nommer les deux contextes où ⟨ч⟩ se lit <code>/ʃ/</code> la règle de скучно et la règle de что.</p>
+						<p>Dans quelques mots précis, ⟨ч⟩ <code>/tʃʲ/</code> perd son occlusion, <code>[t]</code>, et se lit comme un <code>/ʃ/</code> dur. Grayson propose de nommer ces cas particuliers la règle de скучно et la règle de что (Grayson 2012, pp. 239–240).</p>
 
 						<table>
 						<thead><tr><th>Groupe</th><th>Lecture</th><th>Exemples</th></tr></thead>
 						<tbody>
-						<tr><td>чн</td><td><code>/ʃn/</code></td><td>скучный <code>/ˈsku ʃnɨj/</code>, скучно <code>/ˈsku ʃnʌ/</code>, конечно <code>/kɑ ˈɲɛ ʃnʌ/</code></td></tr>
-						<tr><td>чт</td><td><code>/ʃt/</code></td><td>что <code>/ʃto/</code>, чтобы <code>/ˈʃto bɨ/</code>, ничто <code>/ɲɪ ˈʃto/</code></td></tr>
+						<tr><td>⟨чн⟩</td><td><code>/ʃn/</code></td><td>скучный <code>/ˈsku ʃnɨj/</code>, скучно <code>/ˈsku ʃnʌ/</code>, конечно <code>/kɑ ˈɲɛ ʃnʌ/</code></td></tr>
+						<tr><td>⟨чт⟩</td><td><code>/ʃt/</code></td><td>что <code>/ʃto/</code>, чтобы <code>/ˈʃto bɨ/</code>, ничто <code>/ɲɪ ˈʃto/</code></td></tr>
 						</tbody>
 						</table>
 
-						<p>Notons les contre-exemples. конечный conserve <code>/tʃʲn/</code>&#160;: <code>/kɑ ˈɲɛtʃʲ nɨj/</code>. нечто conserve <code>/tʃʲt/</code>&#160;: <code>/ˈɲɛtʃʲ tʌ/</code>. Ces formes confirment que l’exception est propre au mot, et non un schéma généralisable.</p>
+						<!-- конечный: [e], not Grayson p. 239’s [ɛ]. His interpalatal fronting rule (p. 125) fronts stressed /ɛ/ before a palatalized consonant, and he flags his exceptions; Dann ruled the p. 239 [ɛ] a slip (2026-12-14). The engine prints [e]. -->
+						<p>конечный conserve <code>/tʃʲ/</code>&#160;: <code>/kɑ ˈɲetʃʲ nɨj/</code>. нечто conserve <code>/tʃʲ/</code>&#160;: <code>/ˈɲetʃʲ tʌ/</code>. Chaque règle s’applique mot par mot.</p>
 
-						<p>Un dernier phénomène nous attend. Lorsqu’une même consonne apparait deux fois, par la graphie ou au point de rencontre de deux mots, la prononce-t-on une fois ou deux? C’est la question de la section 7.8.</p>
 
 						<h4 id="learn-u7-geminates">Deux fois plutôt qu’une&#160;: les géminées</h4>
 
-						<p>De façon nuancée. Si vous arrivez de la diction italienne, recalibrez vos attentes. Les géminées russes ne sont pas emphatiques; elles sont discrètes, d’une durée à peine supérieure à celle d’une consonne simple. Grayson formule le principe ainsi (p. 226)&#160;: «&#160;think of speaking the single consonant twice without any break in between&#160;», sans pulsation sur la seconde itération.</p>
+						<p>Une géminée (du latin <em>geminus</em>, «&#160;jumeau&#160;») est un seul son consonantique chanté assez longtemps pour compter double. La gémination, ou redoublement consonantique, peut naître là où deux mots se rencontrent, ou d’une lettre doublée dans la graphie, bien que toute lettre doublée ne se chante pas double. Signal d’attention pour les chanteuses et chanteurs formés à la diction italienne&#160;: recalibrez vos repères pour le russe. Là où une géminée se chante vraiment, elle doit rester discrète par rapport à son équivalent italien. Les géminées russes ne sont qu’à peine plus longues que les consonnes simples. Grayson donne ce conseil&#160;: «&#160;think of speaking the single consonant twice without any break in between&#160;», c’est-à-dire prononcer la consonne simple deux fois, sans aucune coupure entre les deux. La seconde occurrence ne reçoit aucune pulsation (Grayson 2012, pp. 225–226).</p>
 
 						<p>La plupart des consonnes doublées à l’écrit, au sein d’un mot russe, se prononcent comme une consonne simple. Un exemple récurrent est le mot русский, qui s’écrit avec deux ⟨сс⟩ mais se prononce avec un seul <code>/s/</code>&#160;: <code>/ˈru sʲkʲij/</code>. Les doublements aux frontières de mots sont en revanche généralement prononcés comme des consonnes doublées.</p>
 
@@ -4074,48 +4074,48 @@
 
 						<h4 id="learn-u7-deletion">Where Did the L Go? Consonant Deletion</h4>
 
-						<p><em>Deletion</em> (also <em>syncope</em> or <em>elision</em>) in a consonant cluster happens when a pronunciation is simplified by the omission of one or more expected phonemes. The spelling preserves a vestigial letter, but the spoken and sung language does not. The singer already knows this phenomenon from English. “Listen” has no audible <code>/t/</code>. “Castle” has no audible <code>/t/</code>. Russian has its own set of clusters where deletion occurs, and they are finite, specific, and learnable. <em>Ilya</em> handles them all automatically.</p>
+						<p>In some Russian clusters, a consonant that is spelled is not pronounced. This is <em>deletion</em> (also <em>syncope</em> or <em>elision</em>). English has it too: “listen” and “castle” have no audible <code>/t/</code>. The table lists the Russian clusters where it happens.</p>
 
 						<table>
 						<thead><tr><th>Cluster</th><th>Reading</th><th>Deleted</th><th>Example</th></tr></thead>
 						<tbody>
-						<tr><td>стн</td><td><code>/sn/</code> or <code>/sʲɲ/</code></td><td><code>/t/</code></td><td>страстный <code>/ˈstrɑ snɨj/</code></td></tr>
-						<tr><td>здн</td><td><code>/zn/</code> or <code>/zʲɲ/</code></td><td><code>/d/</code></td><td>поздно <code>/ˈpo znʌ/</code></td></tr>
-						<tr><td>стл</td><td><code>/sʲlʲ/</code></td><td><code>/t/</code></td><td>счастливо <code>/ʃʲʃʲɑ ˈsʲlʲi vʌ/</code></td></tr>
-						<tr><td>стц, здц</td><td><code>/sts/</code></td><td><code>/t/</code> or <code>/d/</code></td><td>истца <code>/is ˈtsɑ/</code></td></tr>
+						<tr><td>⟨стн⟩</td><td><code>/sn/</code> or <code>/sʲɲ/</code></td><td><code>/t/</code></td><td>страстный <code>/ˈstrɑ snɨj/</code></td></tr>
+						<tr><td>⟨здн⟩</td><td><code>/zn/</code> or <code>/zʲɲ/</code></td><td><code>/d/</code></td><td>поздно <code>/ˈpo znʌ/</code></td></tr>
+						<tr><td>⟨стл⟩</td><td><code>/sʲlʲ/</code></td><td><code>/t/</code></td><td>счастливо <code>/ʃʲʃʲɑ ˈsʲlʲi vʌ/</code></td></tr>
+						<tr><td>⟨стц⟩, ⟨здц⟩</td><td><code>/sts/</code></td><td><code>/t/</code> or <code>/d/</code></td><td>истца <code>/is ˈtsɑ/</code></td></tr>
 						<tr><td>ндц [нтц]</td><td><code>/nts/</code></td><td><code>/d/</code></td><td>голландцы <code>/ɡɑ ˈɫɑn tsɨ/</code></td></tr>
-						<tr><td>рдц</td><td><code>/rts/</code></td><td><code>/d/</code></td><td>сердце <code>/ˈsʲɛr tsɨ/</code></td></tr>
-						<tr><td>стск</td><td><code>/sʲːkʲ/</code></td><td><code>/t/</code></td><td>марксистский <code>/mʌrk ˈsʲi sʲːkʲij/</code></td></tr>
-						<tr><td>ндск, нтск</td><td><code>/ɲsʲkʲ/</code></td><td><code>/d/</code> or <code>/t/</code></td><td>голландский <code>/ɡɑ ˈɫɑɲ sʲkʲij/</code></td></tr>
-						<tr><td>лнц</td><td><code>/nts/</code></td><td><code>/l/</code></td><td>солнце <code>/ˈson tsɨ/</code></td></tr>
-						<tr><td>вств</td><td><code>/stv/</code> or <code>/sʲtʲvʲ/</code></td><td>first <code>/v/</code></td><td>чувство <code>/ˈtʃʲu stvʌ/</code></td></tr>
+						<tr><td>⟨рдц⟩</td><td><code>/rts/</code></td><td><code>/d/</code></td><td>сердце <code>/ˈsʲɛr tsɨ/</code></td></tr>
+						<tr><td>⟨стск⟩</td><td><code>/sʲːkʲ/</code></td><td><code>/t/</code></td><td>марксистский <code>/mʌrk ˈsʲi sʲːkʲij/</code></td></tr>
+						<tr><td>⟨ндск⟩, ⟨нтск⟩</td><td><code>/ɲsʲkʲ/</code></td><td><code>/d/</code> or <code>/t/</code></td><td>голландский <code>/ɡɑ ˈɫɑɲ sʲkʲij/</code></td></tr>
+						<tr><td>⟨лнц⟩</td><td><code>/nts/</code></td><td><code>/l/</code></td><td>солнце <code>/ˈson tsɨ/</code></td></tr>
+						<tr><td>⟨вств⟩</td><td><code>/stv/</code> or <code>/sʲtʲvʲ/</code></td><td>first <code>/v/</code></td><td>чувство <code>/ˈtʃʲu stvʌ/</code></td></tr>
 						</tbody>
 						</table>
 
-						<p><strong>сердце</strong> [ˈsʲɛrtsɨ] (<em>heart</em>): the ⟨д⟩ is silent. Among the most common words in Russian vocal literature.</p>
-						<p><strong>поздно</strong> [ˈpoznʌ] (<em>late</em>): the ⟨д⟩ is silent. Frequent in art song and opera.</p>
-						<p><strong>солнце</strong> [ˈsontsɨ] (<em>sun</em>): the ⟨л⟩ is silent. The inspiration for this subsection’s title.</p>
-						<p><strong>здравствуйте</strong> [ˈzdrɑstvujtʲɪ] (<em>hello</em>): the first ⟨в⟩ is silent. Every singer of Russian knows this greeting.</p>
+						<p><strong>сердце</strong> [ˈsʲɛrtsɨ] (<em>heart</em>): the ⟨д⟩ is silent.</p>
+						<p><strong>поздно</strong> [ˈpoznʌ] (<em>late</em>): the ⟨д⟩ is silent.</p>
+						<p><strong>солнце</strong> [ˈsontsɨ] (<em>sun</em>): the ⟨л⟩ is silent.</p>
+						<p><strong>здравствуйте</strong> [ˈzdrɑstvujtʲɪ] (<em>hello</em>): the first ⟨в⟩ is silent.</p>
 
 						<h4 id="learn-u7-mergers">Mergers and Acquisitions</h4>
 
-						<p>Transcribe сжигать (to burn) in <em>Ilya</em>. The spelling shows ⟨сж⟩, two consonants, one voiceless and one voiced. The IPA line shows <code>/ʒː/</code>, a single voiced fricative, lengthened. Neither the <code>/s/</code> nor the <code>/ʒ/</code> survived individually; something new took their place. This is consonant merger: two letters enter a cluster, and the cluster acquires a new sound that overwrites whatever sound either original consonant should make alone.</p>
+						<p>In сжигать (to burn), the spelling shows two consonants, ⟨сж⟩, one voiceless and one voiced. The IPA line shows a single lengthened voiced fricative, <code>/ʒː/</code>. This is <em>consonant merger</em>: two letters become one sound.</p>
 
 						<table>
 						<thead><tr><th>Cluster</th><th>Reading</th><th>Example</th></tr></thead>
 						<tbody>
-						<tr><td>сш, зш</td><td><code>/ʃː/</code></td><td>бесшумно <code>/bʲɪ ˈʃːum nʌ/</code> (silently)</td></tr>
-						<tr><td>зж, сж</td><td><code>/ʒː/</code></td><td>сжигать <code>/ʒːɨ ˈɡɑtʲ/</code> (to burn)</td></tr>
+						<tr><td>⟨сш⟩, ⟨зш⟩</td><td><code>/ʃː/</code></td><td>бесшумно <code>/bʲɪ ˈʃːum nʌ/</code> (silently)</td></tr>
+						<tr><td>⟨зж⟩, ⟨сж⟩</td><td><code>/ʒː/</code></td><td>сжигать <code>/ʒːɨ ˈɡɑtʲ/</code> (to burn)</td></tr>
 						</tbody>
 						</table>
 
 						<table>
 						<thead><tr><th>Cluster</th><th>Reading</th><th>Example</th></tr></thead>
 						<tbody>
-						<tr><td>сч, зч, жч, стч, здч, ссч</td><td><code>/ʃʲʃʲ/</code></td><td>мужчина <code>/mu ˈʃʲʃʲi nɑ/</code> (man)</td></tr>
-						<tr><td>тш, дш, чш</td><td><code>/tʃː/</code></td><td>младший <code>/ˈmɫɑ tʃːɨj/</code> (younger)</td></tr>
-						<tr><td>дж, тж</td><td><code>/dʒː/</code></td><td>поджёг <code>/pɑ ˈdʒːok/</code> (he set fire to)</td></tr>
-						<tr><td>тч, дч</td><td><code>/tʲːʃʲː/</code></td><td>вотчина <code>/ˈvo tʲːʃʲːi nʌ/</code> (estate)</td></tr>
+						<tr><td>⟨сч⟩, ⟨зч⟩, ⟨жч⟩, ⟨стч⟩, ⟨здч⟩, ⟨ссч⟩</td><td><code>/ʃʲʃʲ/</code></td><td>мужчина <code>/mu ˈʃʲʃʲi nɑ/</code> (man)</td></tr>
+						<tr><td>⟨тш⟩, ⟨дш⟩, ⟨чш⟩</td><td><code>/tʃː/</code></td><td>младший <code>/ˈmɫɑ tʃːɨj/</code> (younger)</td></tr>
+						<tr><td>⟨дж⟩, ⟨тж⟩</td><td><code>/dʒː/</code></td><td>поджёг <code>/pɑ ˈdʒːok/</code> (he set fire to)</td></tr>
+						<tr><td>⟨тч⟩, ⟨дч⟩</td><td><code>/tʲːʃʲː/</code></td><td>вотчина <code>/ˈvo tʲːʃʲːi nʌ/</code> (estate)</td></tr>
 						</tbody>
 						</table>
 
@@ -4123,23 +4123,23 @@
 
 						<h4 id="learn-u7-unusual">Two Rules-of-One: скучно and что</h4>
 
-						<p>In a handful of specific words, the affected consonant neutralizes a plosive element, leaving only a fricative articulation behind that represents a somewhat related but different phoneme. Specifically, ⟨ч⟩ <code>/tʃʲ/</code> loses its stop component <code>[t]</code> and reduces to <code>/ʃ/</code>, which is characteristically unpalatalized. For the sake of memory, Grayson suggests these rules-of-one where ⟨ч⟩ is <code>/ʃ/</code> be called the скучно rule and the что rule.</p>
+						<p>In a few specific words, ⟨ч⟩ <code>/tʃʲ/</code> loses its stop, <code>[t]</code>, and is read as a hard <code>/ʃ/</code>. Grayson suggests calling these the скучно rule and the что rule (Grayson 2012, pp. 239–240).</p>
 
 						<table>
 						<thead><tr><th>Cluster</th><th>Reading</th><th>Examples</th></tr></thead>
 						<tbody>
-						<tr><td>чн</td><td><code>/ʃn/</code></td><td>скучный <code>/ˈsku ʃnɨj/</code>, скучно <code>/ˈsku ʃnʌ/</code>, конечно <code>/kɑ ˈɲɛ ʃnʌ/</code></td></tr>
-						<tr><td>чт</td><td><code>/ʃt/</code></td><td>что <code>/ʃto/</code>, чтобы <code>/ˈʃto bɨ/</code>, ничто <code>/ɲɪ ˈʃto/</code></td></tr>
+						<tr><td>⟨чн⟩</td><td><code>/ʃn/</code></td><td>скучный <code>/ˈsku ʃnɨj/</code>, скучно <code>/ˈsku ʃnʌ/</code>, конечно <code>/kɑ ˈɲɛ ʃnʌ/</code></td></tr>
+						<tr><td>⟨чт⟩</td><td><code>/ʃt/</code></td><td>что <code>/ʃto/</code>, чтобы <code>/ˈʃto bɨ/</code>, ничто <code>/ɲɪ ˈʃto/</code></td></tr>
 						</tbody>
 						</table>
 
-						<p>конечный retains <code>/tʃʲn/</code>: <code>/kɑ ˈɲɛtʃʲ nɨj/</code>. нечто retains <code>/tʃʲt/</code>: <code>/ˈɲɛtʃʲ tʌ/</code>. These confirm that the exception is word-specific, not a generalizable pattern.</p>
+						<!-- конечный: [e], not Grayson p. 239’s [ɛ]. His interpalatal fronting rule (p. 125) fronts stressed /ɛ/ before a palatalized consonant, and he flags his exceptions; Dann ruled the p. 239 [ɛ] a slip (2026-12-14). The engine prints [e]. -->
+						<p>конечный keeps <code>/tʃʲ/</code>: <code>/kɑ ˈɲetʃʲ nɨj/</code>. нечто keeps <code>/tʃʲ/</code>: <code>/ˈɲetʃʲ tʌ/</code>. Each rule applies word by word.</p>
 
-						<p>One final phenomenon awaits. When the same consonant appears twice, whether by spelling or at the meeting point of two words, does the singer pronounce it once or twice? That is the question of Section 7.8.</p>
 
 						<h4 id="learn-u7-geminates">Twice the Fun: Geminates</h4>
 
-						<p>Subtly. The singer arriving from Italian diction must recalibrate. Russian geminates are not emphatic; they are understated with a duration only slightly longer than a single consonant. Grayson’s formulation (p. 226): “think of speaking the single consonant twice without any break in between” is fair, without a pulsation on the second iteration.</p>
+						<p>A geminate (from Latin <em>geminus</em>, ‘twin’) is a single consonant sound sung long enough to count twice. Gemination, or consonant doubling, can arise where two words meet, or from a doubled letter in the spelling, though not every doubled letter is sung double. A yellow flag for singers coming from Italian diction: recalibrate for Russian. Where a geminate is actually sung, it must be understated by comparison to its Italian analogue. Russian geminates are only slightly longer than their single counterparts. Grayson advises the singer to “think of speaking the single consonant twice without any break in between.” The second iteration carries no pulse (Grayson 2012, pp. 225–226).</p>
 
 						<p>Most doubled spellings within Russian words are pronounced as single consonants. A recurring example is the word русский, spelled with two ⟨сс⟩ yet pronounced as a single <code>/s/</code>: <code>/ˈru sʲkʲij/</code>. Cross-boundary doubles are usually pronounced as doubled consonants, preserving the phoneme from both adjacent words.</p>
 
