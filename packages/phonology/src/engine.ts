@@ -16,6 +16,7 @@ import { annotatePalatalization, computePalatalization, softAt } from './palatal
 import { SHCHA_CLUSTERS } from './shcha-clusters';
 import { lexicalExceptionVowelIndex } from './lexical-exception'; import { lexicalGk } from './lexical-gk';
 import { reflexiveParticleAt } from './reflexive';
+import { silentLetters } from './consonant-deletion';
 import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2';
 
 // ─────────────────────────────────────────────────────────────────────
@@ -327,189 +328,8 @@ export const GraysonEngine = {
     'чтоб': { 'чт': 'ʃt' },
     'чтобы': { 'чт': 'ʃt' },
     'ничто': { 'чт': 'ʃt' },
-    // русский exception (Grayson p. 233): single /s/, not geminate
-    // Also overrides Old Muscovite -кий rule — uses modern soft кʲ
-    'русский': { 'сс': 's' },
-    'русская': { 'сс': 's' },
-    'русское': { 'сс': 's' },
-    'русские': { 'сс': 's' },
-    'русского': { 'сс': 's' },
-    'русскому': { 'сс': 's' },
-    'русским': { 'сс': 's' },
-    'русскими': { 'сс': 's' },
-    'русской': { 'сс': 's' },
-    'русских': { 'сс': 's' },
-    'русскую': { 'сс': 's' },
-    'русском': { 'сс': 's' },
-    // Silent consonant exceptions (Grayson p. 235-236)
-    // сердце family: рдц → рц (д silent)
-    'сердце': { 'рдц': 'rts' },
-    'сердца': { 'рдц': 'rts' },
-    'сердцу': { 'рдц': 'rts' },
-    'сердцем': { 'рдц': 'rts' },
-    // солнце family: лнц → нц (л silent)
-    'солнце': { 'лнц': 'nts' },
-    'солнца': { 'лнц': 'nts' },
-    'солнцу': { 'лнц': 'nts' },
-    'солнцем': { 'лнц': 'nts' },
-    // здравствуй family: вств → ств (first в silent)
-    'здравствуй': { 'вств': 'stv' },
-    'здравствуйте': { 'вств': 'stv' },
-    'здравствуют': { 'вств': 'stv' },
-    // чувство family: вств → ств (first в silent)
-    'чувство': { 'вств': 'stv' },
-    'чувства': { 'вств': 'stv' },
-    'чувствам': { 'вств': 'stv' },
-    'чувствами': { 'вств': 'stv' },
-    'чувствах': { 'вств': 'stv' },
-    'чувствую': { 'вств': 'stv' },
-    'чувствует': { 'вств': 'stv' },
-    'чувствовать': { 'вств': 'stv' },
-    // бесчувственный family: вств → ств (first в silent)
-    'бесчувственный': { 'вств': 'stv' },
-    'бесчувственная': { 'вств': 'stv' },
-    'бесчувственное': { 'вств': 'stv' },
-    'бесчувственные': { 'вств': 'stv' },
-    'бесчувственного': { 'вств': 'stv' },
-    'бесчувственной': { 'вств': 'stv' },
-    'бесчувственному': { 'вств': 'stv' },
-    'бесчувственным': { 'вств': 'stv' },
-    'бесчувственными': { 'вств': 'stv' },
-    'бесчувственных': { 'вств': 'stv' },
-    'бесчувственную': { 'вств': 'stv' },
-    'бесчувственном': { 'вств': 'stv' },
-    // Silent т in стн cluster (Grayson p. 235)
-    // честный family (honest)
-    'честный': { 'стн': 'sn' },
-    'честная': { 'стн': 'sn' },
-    'честное': { 'стн': 'sn' },
-    'честные': { 'стн': 'sn' },
-    'честного': { 'стн': 'sn' },
-    'честной': { 'стн': 'sn' },
-    'честному': { 'стн': 'sn' },
-    'честным': { 'стн': 'sn' },
-    'честными': { 'стн': 'sn' },
-    'честных': { 'стн': 'sn' },
-    'честную': { 'стн': 'sn' },
-    'честном': { 'стн': 'sn' },
-    'честно': { 'стн': 'sn' },
-    // известный family (famous)
-    'известный': { 'стн': 'sn' },
-    'известная': { 'стн': 'sn' },
-    'известное': { 'стн': 'sn' },
-    'известные': { 'стн': 'sn' },
-    'известного': { 'стн': 'sn' },
-    'известной': { 'стн': 'sn' },
-    'известному': { 'стн': 'sn' },
-    'известным': { 'стн': 'sn' },
-    'известными': { 'стн': 'sn' },
-    'известных': { 'стн': 'sn' },
-    'известную': { 'стн': 'sn' },
-    'известном': { 'стн': 'sn' },
-    'известно': { 'стн': 'sn' },
-    // грустный family (sad)
-    'грустный': { 'стн': 'sn' },
-    'грустная': { 'стн': 'sn' },
-    'грустное': { 'стн': 'sn' },
-    'грустные': { 'стн': 'sn' },
-    'грустного': { 'стн': 'sn' },
-    'грустной': { 'стн': 'sn' },
-    'грустному': { 'стн': 'sn' },
-    'грустным': { 'стн': 'sn' },
-    'грустными': { 'стн': 'sn' },
-    'грустных': { 'стн': 'sn' },
-    'грустную': { 'стн': 'sn' },
-    'грустном': { 'стн': 'sn' },
-    'грустно': { 'стн': 'sn' },
-    // местный family (local)
-    'местный': { 'стн': 'sn' },
-    'местная': { 'стн': 'sn' },
-    'местное': { 'стн': 'sn' },
-    'местные': { 'стн': 'sn' },
-    'местного': { 'стн': 'sn' },
-    'местной': { 'стн': 'sn' },
-    'местному': { 'стн': 'sn' },
-    'местным': { 'стн': 'sn' },
-    'местными': { 'стн': 'sn' },
-    'местных': { 'стн': 'sn' },
-    'местную': { 'стн': 'sn' },
-    'местном': { 'стн': 'sn' },
-    // частный family (private)
-    'частный': { 'стн': 'sn' },
-    'частная': { 'стн': 'sn' },
-    'частное': { 'стн': 'sn' },
-    'частные': { 'стн': 'sn' },
-    'частного': { 'стн': 'sn' },
-    'частной': { 'стн': 'sn' },
-    'частному': { 'стн': 'sn' },
-    'частным': { 'стн': 'sn' },
-    'частными': { 'стн': 'sn' },
-    'частных': { 'стн': 'sn' },
-    'частную': { 'стн': 'sn' },
-    'частном': { 'стн': 'sn' },
-    'частно': { 'стн': 'sn' },
-    // прелестный family (lovely)
-    'прелестный': { 'стн': 'sn' },
-    'прелестная': { 'стн': 'sn' },
-    'прелестное': { 'стн': 'sn' },
-    'прелестные': { 'стн': 'sn' },
-    'прелестного': { 'стн': 'sn' },
-    'прелестной': { 'стн': 'sn' },
-    'прелестному': { 'стн': 'sn' },
-    'прелестным': { 'стн': 'sn' },
-    'прелестными': { 'стн': 'sn' },
-    'прелестных': { 'стн': 'sn' },
-    'прелестную': { 'стн': 'sn' },
-    'прелестном': { 'стн': 'sn' },
-    // Silent д in здн cluster (Grayson p. 235)
-    // поздно family (late)
-    'поздно': { 'здн': 'zn' },
-    'поздний': { 'здн': 'zn' },
-    'поздняя': { 'здн': 'zn' },
-    'позднее': { 'здн': 'zn' },
-    'поздние': { 'здн': 'zn' },
-    'позднего': { 'здн': 'zn' },
-    'поздней': { 'здн': 'zn' },
-    'позднему': { 'здн': 'zn' },
-    'поздним': { 'здн': 'zn' },
-    'поздними': { 'здн': 'zn' },
-    'поздних': { 'здн': 'zn' },
-    'позднюю': { 'здн': 'zn' },
-    'позднем': { 'здн': 'zn' },
-    // праздник family (holiday)
-    'праздник': { 'здн': 'zn' },
-    'праздника': { 'здн': 'zn' },
-    'праздникам': { 'здн': 'zn' },
-    'праздниками': { 'здн': 'zn' },
-    'праздниках': { 'здн': 'zn' },
-    'праздники': { 'здн': 'zn' },
-    'праздников': { 'здн': 'zn' },
-    'праздником': { 'здн': 'zn' },
-    'праздничный': { 'здн': 'zn' },
-    'праздничная': { 'здн': 'zn' },
-    'праздничное': { 'здн': 'zn' },
-    'праздничные': { 'здн': 'zn' },
-    'праздничного': { 'здн': 'zn' },
-    'праздничной': { 'здн': 'zn' },
-    'праздничному': { 'здн': 'zn' },
-    'праздничным': { 'здн': 'zn' },
-    'праздничными': { 'здн': 'zn' },
-    'праздничных': { 'здн': 'zn' },
-    'праздничную': { 'здн': 'zn' },
-    'праздничном': { 'здн': 'zn' },
-    // звёздный family (starry) - also has здн
-    'звёздный': { 'здн': 'zn' },
-    'звёздная': { 'здн': 'zn' },
-    'звёздное': { 'здн': 'zn' },
-    'звёздные': { 'здн': 'zn' },
-    'звёздного': { 'здн': 'zn' },
-    'звёздной': { 'здн': 'zn' },
-    'звёздному': { 'здн': 'zn' },
-    'звёздным': { 'здн': 'zn' },
-    'звёздными': { 'здн': 'zn' },
-    'звёздных': { 'здн': 'zn' },
-    'звёздную': { 'здн': 'zn' },
-    'звёздном': { 'здн': 'zn' },
+    // Consonant deletion (стн, здн, рдц, лнц, вств, and the rest) and русский's single /s/ are rules, not word entries here:
+    // consonant-deletion.ts (Grayson pp. 233, 242-246).
   } as Record<string, Record<string, string>>,
 
   // Exception words where normal phonological rules don't apply. The счаст- family
@@ -836,6 +656,52 @@ export const GraysonEngine = {
 
   // Main syllabification entry point
   // Wraps the open-syllable logic with morphological exception handling
+  /**
+   * The word as read, with its silent letters out (consonant-deletion.ts): its syllables, with each silent letter put back into
+   * the syllable of the letter read before it, and its palatalization map, keyed by index in the full word. Putting the letter back
+   * that way keeps the Cyrillic division `syllabify` gives (серд|це, позд|но), which the score's hyphens follow; only the IPA's
+   * division moves (/ˈsʲɛr tsɨ/, /ˈpoz nʌ/). A silent letter maps to
+   * reason `cluster` (no softness of its own). With no silent letter this is `syllabify` and `computePalatalization` as they are.
+   */
+  readingOf(word: string, silent: ReadonlyMap<number, unknown>) {
+    const kept: number[] = [];
+    for (let i = 0; i < word.length; i++) if (!silent.has(i)) kept.push(i);
+    const readWord = kept.map((i) => word[i]).join('');
+    const readSyllables = this.syllabify(readWord);
+    let syllables = readSyllables;
+    if (silent.size > 0) {
+      const sylOfRead: number[] = [];
+      readSyllables.forEach((syl, si) => { for (let k = 0; k < syl.length; k++) sylOfRead.push(si); });
+      const out = readSyllables.map(() => '');
+      let r = 0;
+      for (let i = 0; i < word.length; i++) {
+        if (!silent.has(i)) r++;
+        out[sylOfRead[Math.max(r - 1, 0)]] += word[i];
+      }
+      syllables = out;
+    }
+    const toRead = new Map(kept.map((full, r) => [full, r] as const));
+    const onRead = (set: ReadonlySet<number>) => new Set([...set].filter((i) => toRead.has(i)).map((i) => toRead.get(i)!));
+    return {
+      syllables,
+      palatalize(
+        compute: typeof computePalatalization,
+        input: { stressIndex: number; lexicalSoft: Set<number>; lexicalHard: Set<number>; velarAdjectivalHard: Set<number> },
+      ): ReturnType<typeof computePalatalization> {
+        if (silent.size === 0) return compute({ word, syllables, ...input });
+        const readMap = compute({
+          word: readWord, syllables: readSyllables, stressIndex: input.stressIndex,
+          lexicalSoft: onRead(input.lexicalSoft), lexicalHard: onRead(input.lexicalHard),
+          velarAdjectivalHard: onRead(input.velarAdjectivalHard),
+        });
+        const map: ReturnType<typeof computePalatalization> = new Map();
+        for (const [r, entry] of readMap) map.set(kept[r], entry);
+        for (const i of silent.keys()) map.set(i, { soft: false, reason: 'cluster' });
+        return map;
+      },
+    };
+  },
+
   syllabify(word: string): string[] {
     const cleanWord = word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase();
 
@@ -1324,7 +1190,11 @@ export const GraysonEngine = {
       };
     }
 
-    const syllables = this.syllabify(cleanWord);
+    // Letters written but not read (Grayson pp. 233, 242-246, consonant-deletion.ts). The syllables and the palatalization map are
+    // taken from the letters that ARE read, so поздний divides and softens as позний would (its з soft before the soft н).
+    const silent = silentLetters(cleanWord);
+    const read = this.readingOf(cleanWord, silent);
+    const syllables = read.syllables;
     const vowelCount = this.countVowels(cleanWord);
 
     // Find special clusters (e.g., сч → /ʃʲʃʲ/)
@@ -1354,8 +1224,8 @@ export const GraysonEngine = {
     if (config.adjectival !== 'modern') {
       for (let k = 0; k < cleanWord.length; k++) if (this.checkVelarAdjectival(cleanWord, k).charRole === 'velar') velarAdjHard.add(k);
     }
-    const palMap = computePalatalization({
-      word: cleanWord, syllables, stressIndex: effectiveStress,
+    const palMap = read.palatalize(computePalatalization, {
+      stressIndex: effectiveStress,
       lexicalSoft: new Set([...lexicalSoft, ...lexicalSoftRIndices(cleanWord, lookup)]),
       lexicalHard: new Set(reflexiveS >= 0 ? [reflexiveS] : []),
       velarAdjectivalHard: velarAdjHard,
@@ -1400,6 +1270,26 @@ export const GraysonEngine = {
               type: 'sign' as any,
               signType: char === 'ь' ? 'soft' : 'hard',
               silent: true  // Mark as silent for ribbon display
+            },
+            syllableIndex: sylIdx,
+            position: globalIndex
+          });
+          continue;
+        }
+
+        // A letter not read (Grayson pp. 233, 242-246): no sound, logged for the word card's silent-letter note
+        const silentInfo = silent.get(globalIndex);
+        if (silentInfo) {
+          transcriptionLog.push({
+            char,
+            ipa: '',
+            features: {
+              type: 'consonant',
+              soft: false,
+              palReason: 'cluster',
+              silent: true,
+              ...(silentInfo.geminateSimplified ? { geminateSimplified: true } : { deletionCluster: true }),
+              clusterSource: silentInfo.cluster,
             },
             syllableIndex: sylIdx,
             position: globalIndex
@@ -1551,7 +1441,7 @@ export const GraysonEngine = {
             let charAfterFollowingC: string | null = null;
             const wordChars = [...cleanWord];
             for (let j = globalIndex + 1; j < wordChars.length; j++) {
-              if (wordChars[j] === 'ь' || wordChars[j] === 'ъ') continue;
+              if (wordChars[j] === 'ь' || wordChars[j] === 'ъ' || silent.has(j)) continue;
               if (this.isConsonant(wordChars[j])) {
                 followingConsonant = wordChars[j];
                 followingConsonantGlobalIndex = j;
@@ -1674,6 +1564,16 @@ export const GraysonEngine = {
 
     // Sync transcriptionLog to match surface IPA after voicing assimilation (v5.10.20)
     annotatePalatalization(transcriptionLog, cleanWord, palMap, (ch) => this.inventory.consonants[ch] || ch);
+    // A softening trigger is the next consonant READ: before a silent letter, name the one after it (честнее: с softens before н)
+    if (silent.size > 0) {
+      for (const e of transcriptionLog) {
+        if (e.features?.type !== 'consonant' || e.features.trigger !== '' || !silent.has(e.position + 1)) continue;
+        let next = e.position + 1;
+        while (silent.has(next)) next++;
+        const after = transcriptionLog.find((x) => x.position === next && x.features?.type === 'consonant');
+        if (after) e.features.trigger = after.ipa;
+      }
+    }
 
     // The log was built before assimilation, so consonant entries may have stale IPA
     transcriptionLog.forEach(entry => {

@@ -358,7 +358,7 @@ describe('Task 7c: Notation and Edge Cases', () => {
 
     it('leaves русский unchanged under all three values', () => {
       for (const adjectival of ['stage', 'modern', 'literary'] as const) {
-        expect(transcribeWord('русский', { adjectival }).ipa).toBe('ˈruskʲij');
+        expect(transcribeWord('русский', { adjectival }).ipa).toBe('ˈrusʲkʲij'); // lane 156: one soft /s/, Grayson p. 233
       }
     });
 
@@ -367,9 +367,9 @@ describe('Task 7c: Notation and Edge Cases', () => {
   describe('velar adjectival: русский exception', () => {
 
     it('uses modern (soft) -кий for русский despite stage config', () => {
-      // русский (stress=0): ˈruskʲij (exception: skipVelarAdjectival)
+      // русский (stress=0): ˈrusʲkʲij (exception: skipVelarAdjectival; one soft /s/, Grayson p. 233, lane 156)
       const result = transcribeWord('русский');
-      expect(result.ipa).toBe('ˈruskʲij');
+      expect(result.ipa).toBe('ˈrusʲkʲij');
     });
 
   });

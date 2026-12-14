@@ -5,7 +5,8 @@
  *
  * `phrase-ends.today.json` is the IPA of every word of both fixtures, one line
  * and in lines of seven, recorded on the tree before this row (`5efa88bd`): the
- * guard of test i, and the "today" of tests f, g, and h.
+ * guard of test i, and the "today" of tests f, g, and h. Lane 156 (Grayson's consonant deletion, pp. 242-246) moved three of its
+ * strings by syllable break only: сердце ˈsʲɛrts ɨ to ˈsʲɛr tsɨ, грустный ˈɡrusn ɨj to ˈɡrus nɨj, грустно ˈɡrusn ʌ to ˈɡrus nʌ.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { processText, wordGrid } from '$lib/pipeline';
