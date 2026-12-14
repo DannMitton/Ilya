@@ -96,10 +96,10 @@ self.addEventListener('fetch', (event) => {
 
   if (request.method !== 'GET') return;
 
-  // Never intercept dictionary files — app manages these in IndexedDB. Lane
-  // 146b: the compact binaries too (`.bin`, `.bin.gz`), about 5 MB, kept once
-  // as one ArrayBuffer each.
-  if (url.pathname.includes('dictionary.') && /\.(json|bin|bin\.gz)$/.test(url.pathname)) return;
+  // Never intercept dictionary files — app manages these in IndexedDB
+  if (url.pathname.includes('dictionary.') && url.pathname.endsWith('.json')) return;
+  // Lane 146b: nor the compact binaries (`.bin`, `.bin.gz`), kept once in IndexedDB as one ArrayBuffer each.
+  if (url.pathname.includes('dictionary.') && (url.pathname.endsWith('.bin') || url.pathname.endsWith('.bin.gz'))) return;
 
   // Never intercept the score reader's files (homr's models, about 213 MB, and
   // onnxruntime's WebAssembly): the browser's own HTTP cache keeps them, and

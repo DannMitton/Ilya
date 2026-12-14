@@ -230,6 +230,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		entryCount: 0,
 		durationMs: 0,
 		progress: 0,
+		receivedBytes: 0,
+		totalBytes: null,
 		homographsReady: false
 	});
 	// Language
