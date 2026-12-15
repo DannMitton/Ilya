@@ -1068,7 +1068,7 @@
 							<div class="band-deck">La majorité de ces consonnes, vous les connaissez déjà. Cinq exigent votre attention.</div>
 						</div>
 
-						<p>Le russe compte vingt-et-une lettres consonantiques. La plupart de leurs sons, vous les connaissez déjà de l’anglais, de l’italien, de l’allemand ou du français. Quelques-uns demandent un ajustement, et seule une poignée est vraiment nouvelle.</p>
+						<p>Le russe compte vingt-et-une lettres consonantiques. Vous connaissez déjà la plupart de leurs sons grâce à l’anglais, à l’italien, à l’allemand ou au français. Quelques-uns demandent un ajustement, et seule une poignée est vraiment nouvelle.</p>
 
 						<p>Une différence systématique gouverne l’inventaire entier. Alors que les consonnes anglaises sont typiquement alvéolaires (la langue touche la crête située derrière les dents supérieures), les consonnes russes sont dentales&#160;: la pointe de la langue touche le dos des dents supérieures elles-mêmes, comme en italien. Les chanteuses et chanteurs formés en diction italienne ou française ont déjà intériorisé cet ajustement. Si vous venez de l’anglais ou de l’allemand, avancez la langue de quelques millimètres pour trouver la clarté des consonnes russes.</p>
 
@@ -1123,7 +1123,7 @@
 
 						<p>Dans le russe chanté, quatre consonnes restent en dehors des paires. Les sonantes (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code>) sont toujours voisées et ne se dévoisent jamais, même à la fin d’un mot. L’air y passe assez librement pour qu’on puisse y soutenir une hauteur, comme dans un fredonnement. Ces quatre sonantes sont exemptées de l’assimilation de voisement&#160;: elles ne la provoquent pas et n’en sont pas affectées. Le glide <code>/j/</code> ⟨й⟩, que les Russes considèrent comme une consonne palatalisée, est similairement exempt.</p>
 
-						<p>Les affriquées <code>/ts/</code> (⟨ц⟩) et <code>/tʃʲ/</code> (⟨ч⟩) ont chacune une lettre, mais aucun symbole API unique&#160;: <code>/ts/</code> s’écrit avec deux symboles et <code>/tʃʲ/</code> avec trois, et chacune reste un seul son. Leurs formes voisées, <code>[dz]</code> et <code>[dʒʲ]</code>, n’ont aucune lettre et n’apparaissent qu’à la frontière du mot, par assimilation de voisement (section 7).</p>
+						<p>Les affriquées <code>/ts/</code> (⟨ц⟩) et <code>/tʃʲ/</code> (⟨ч⟩) ont chacune une lettre, mais aucun symbole API unique&#160;: <code>/ts/</code> s’écrit avec deux symboles et <code>/tʃʲ/</code> avec trois, et chacune reste un seul son. Leurs formes voisées, <code>[dz]</code> et <code>[dʒʲ]</code>, n’ont aucune lettre et n’apparaissent qu’à la frontière entre deux mots, par assimilation de voisement (section 7).</p>
 
 						<h4 id="learn-u5-attention">Quels sons exigent une attention ciblée?</h4>
 
@@ -1132,15 +1132,15 @@
 						<p>La lettre ⟨л⟩ peut produire deux sons fondamentalement différents, selon le contexte.</p>
 
 						<ol>
-						<li><strong>L vélaire <code>[ɫ]</code>, dit l-dur.</strong> Devant une consonne, dure ou molle, devant ⟨а⟩, ⟨о⟩, ⟨э⟩, ⟨у⟩, ⟨ы⟩, ou à la fin d’un mot sans signe mou, ⟨л⟩ est sombre&#160;: <code>/ɫ/</code>, la latérale dentale vélarisée.</li>
-						<li><strong>L palatalisé</strong>, dit l-doux. Devant ⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩, ⟨и⟩, ou devant le signe mou ⟨ь⟩, ⟨л⟩ est clair&#160;: <code>/lʲ/</code>, la latérale palatalisée. Une consonne molle placée après ⟨л⟩ ne le palatalise pas, comme dans полдень («&#160;midi&#160;»), où ⟨л⟩ reste <code>[ɫ]</code> devant <code>[dʲ]</code>. Seule exception, le ⟨лл⟩ double, qui se palatalise en bloc&#160;: <code>/lʲlʲ/</code> (section 6).</li>
+						<li><strong>L vélaire <code>[ɫ]</code>, dit l-dur.</strong> Devant une consonne, dure ou molle, devant ⟨а⟩, ⟨о⟩, ⟨э⟩, ⟨у⟩, ⟨ы⟩, ou à la fin d’un mot sans signe mou, ⟨л⟩ est sombre&#160;: <code>/ɫ/</code>, la latérale dentale vélarisée. Dans полдень («&#160;midi&#160;»), ⟨л⟩ reste <code>[ɫ]</code> devant <code>[dʲ]</code>.</li>
+						<li><strong>L palatalisé</strong>, dit l-doux. Devant ⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩, ⟨и⟩, ou devant le signe mou ⟨ь⟩, ⟨л⟩ est clair&#160;: <code>/lʲ/</code>, la latérale palatalisée. Un ⟨л⟩ doublé devant le signe mou se palatalise en bloc&#160;: ⟨-лль-⟩ donne <code>/lʲlʲ/</code> (section 6).</li>
 						</ol>
 
 						<p>On ne trouvera pas le <code>[l]</code> simple comme symbole autonome dans le système de Grayson&#160;: il sera toujours accompagné soit du tilde médian pour indiquer la vélarisation (<code>[ɫ]</code>), soit d’un marqueur de palatalisation (<code>[lʲ]</code>). L’exception est le plus rare des emprunts&#160;: <em>tremolo</em> («&#160;trémolo&#160;»), (tr<code>ɛ</code> mo lo).</p>
 
 						<p>Le l-vélaire <code>/ɫ/</code> est ce que Grayson appelle «&#160;the only unpalatalized Russian consonant that does not have a familiar, coincident phoneme&#160;» («&#160;la seule consonne russe non palatalisée qui ne possède pas de phonème familier et coïncident&#160;») dans les langues européennes. C’est peut-être vrai au sens le plus strict, mais les anglophones nord-américains connaissent bien l’allophone du <code>/l/</code> dans le mot <em>tall</em> («&#160;grand&#160;»), et celui-ci approxime le l-vélaire russe (<code>[ɫ]</code>) suffisamment pour le chant. Il est vélarisé&#160;: la pointe de la langue touche les dents supérieures (comme pour toute consonne dentale), mais le dos de la langue s’élève simultanément vers l’avant du voile du palais, à la transition entre le palais dur et le palais mou. Le son résultant possède une qualité peut-être apparentée au i-vélaire russe <code>/ɨ/</code>.</p>
 
-						<p>Pour obtenir <code>/ɫ/</code>&#160;: placez la langue comme pour le <code>/l/</code> dental italien. En maintenant cette position, prononcez la syllabe «&#160;gou&#160;» et sentez le dos de la langue monter. Gardez le dos de la langue relevé et dites le mot <em>loup</em>. Le résultat devrait approcher лук <code>/ɫuk/</code> («&#160;oignon&#160;» ou «&#160;arc&#160;»).</p>
+						<p>Pour obtenir <code>/ɫ/</code>&#160;: placez la langue comme pour le <code>/l/</code> dental italien. En maintenant cette position, prononcez la syllabe «&#160;gou&#160;» et sentez le dos de la langue monter. Gardez le dos de la langue relevé et dites le mot <em>loup</em>, puis ajoutez <code>[k]</code>. Le résultat devrait approcher лук <code>/ɫuk/</code> («&#160;oignon&#160;» ou «&#160;arc&#160;»).</p>
 
 						<p>«&#160;Though the Russian <code>/lʲ/</code>-phoneme is similar to the Italian <code>[ʎ]</code>-allophone (as in the word <em>gli</em>), there is a major difference in the articulation between the two. The Italian <code>[ʎ]</code>-allophone is actually fricative; the laterally escaping air causes a friction or vibration between the sides of the tongue and the back molars. This produces the idiomatic, Italian, lateral lisp-like sound. In Russian, there is no friction, thus the sides of the tongue are sealed against the back molars and do not leak any air. The air actually passes around the base of the tongue and comes up from the well of the lower teeth. The Russian <code>/lʲ/</code> should be liquid (sonorant), not “lisping” (fricative).&#160;» (Grayson 2012, p. 184)</p>
 
@@ -1152,19 +1152,19 @@
 
 						<h5 id="learn-u5-r">⟨р⟩&#160;: le roulement</h5>
 
-						<p>Le <code>/r/</code> russe est toujours légèrement roulé en chant. Dans la parole courante, un <code>/r/</code> initial ou interne peut n’être que frappé, mais en diction lyrique un roulement léger est attendu. La longueur du roulement varie selon la position (plus court en début de mot, plus long en finale) et selon l’intention expressive. Cultivez un roulement léger.</p>
+						<p>Le <code>/r/</code> russe est toujours légèrement roulé en chant. Dans la parole courante, un <code>/r/</code> initial ou interne peut n’être que frappé, mais en diction lyrique un roulement léger est attendu. La longueur du roulement varie selon la position (plus court en début de mot, plus long en finale) et selon l’intention expressive.</p>
 
 						<h5 id="learn-u5-hushers">Les chuintantes&#160;: ⟨ж⟩, ⟨ш⟩ et ⟨щ⟩</h5>
 
 						<p>⟨ж⟩ et ⟨ш⟩ forment une paire voisée-non voisée. Toutes deux se produisent avec une langue caractéristiquement en forme de louche&#160;: la pointe se recourbe légèrement, ce qui produit un timbre sombre et large, bien différent du «&#160;ch&#160;» français. Les francophones reconnaitront ⟨ж⟩ de <em>je</em>, <em>jour</em>, <em>rouge</em>.</p>
 
-						<p>⟨щ⟩ se distingue. Là où ⟨ш⟩ est une fricative courte unique, ⟨щ⟩ est une fricative palatalisée de double longueur&#160;: <code>/ʃʲʃʲ/</code>. <em>Ilya</em> écrit <code>/ʃʲʃʲ/</code> par défaut; le basculeur du ⟨щ⟩, sous API dans LES COMMANDES, passe à <code>/ʃʲː/</code>. La prononciation moscovite <code>/ʃʲʃʲ/</code> est la norme en diction lyrique; une variante pétersbourgeoise plus ancienne <code>/ʃʲtʃʲ/</code> figure dans certaines références; <em>Ilya</em> ne l’emploie pas. Les apprenants non natifs peuvent se concentrer sur une différence de hauteur pour distinguer les deux&#160;: ⟨ш⟩ <code>[ʃ]</code> est un son grave et chaud, tandis que ⟨щ⟩ <code>/ʃʲʃʲ/</code> sonne plus aigu et d’une certaine façon plus rapide. La cause en est la forme de la langue. Pour ⟨ш⟩ <code>[ʃ]</code> la langue est plate ou en forme de louche, tandis que pour ⟨щ⟩ <code>/ʃʲʃʲ/</code> la langue prend la forme de la voyelle <code>[i]</code>, forçant l’air sortant à traverser une ouverture plus étroite, élevant la perception de la hauteur.</p>
+						<p>⟨щ⟩ se distingue. Là où ⟨ш⟩ est une fricative courte unique, ⟨щ⟩ est une fricative palatalisée de double longueur&#160;: <code>/ʃʲʃʲ/</code>. <em>Ilya</em> écrit <code>/ʃʲʃʲ/</code> par défaut; le basculeur du ⟨щ⟩, sous API dans LES COMMANDES, passe à <code>/ʃʲː/</code>. La prononciation moscovite <code>/ʃʲʃʲ/</code> est la norme en diction lyrique. Une variante pétersbourgeoise plus ancienne <code>/ʃʲtʃʲ/</code> figure dans certaines références; <em>Ilya</em> ne l’emploie pas. Les apprenants non natifs peuvent se concentrer sur une différence de hauteur pour distinguer les deux&#160;: ⟨ш⟩ <code>[ʃ]</code> est un son grave et chaud, tandis que ⟨щ⟩ <code>/ʃʲʃʲ/</code> sonne plus aigu et d’une certaine façon plus rapide. La cause en est la forme de la langue. Pour ⟨ш⟩ <code>[ʃ]</code> la langue est plate ou en forme de louche, tandis que pour ⟨щ⟩ <code>/ʃʲʃʲ/</code> la langue prend la forme de la voyelle <code>[i]</code>, forçant l’air sortant à traverser une ouverture plus étroite, élevant la perception de la hauteur.</p>
 
 						<h5 id="learn-u5-affricates">Les affriquées&#160;: ⟨ц⟩ et ⟨ч⟩</h5>
 
-						<p>⟨ц⟩ produit <code>/ts/</code>, un phonème unique malgré son écriture en deux symboles API, un digraphe indivisible. Ce n’est pas un <code>/t/</code> suivi d’un <code>/s/</code>&#160;: l’air est projeté à travers un point d’occlusion unique, et le son ne devrait pas prendre plus de temps à prononcer qu’un seul <code>/t/</code> ou <code>/s/</code>. En français, on l’entend dans <em>tsar</em> et <em>tsé-tsé</em>; les germanophones le connaissent de <em>Katze</em> («&#160;chat&#160;»), <em>Herz</em> («&#160;cœur&#160;»), <em>Mozart</em>.</p>
+						<p>⟨ц⟩ produit <code>/ts/</code>, un phonème unique malgré son écriture en deux symboles API, un digraphe indivisible. Ce n’est pas un <code>/t/</code> suivi d’un <code>/s/</code>&#160;: l’air est projeté à travers un point d’occlusion unique, et le son ne devrait pas prendre plus de temps à prononcer qu’un seul <code>/t/</code> ou <code>/s/</code>. En français, on l’entend dans <em>tsé-tsé</em> et <em>tsunami</em>; les germanophones le connaissent de <em>Katze</em> («&#160;chat&#160;»), <em>Herz</em> («&#160;cœur&#160;»), <em>Mozart</em>.</p>
 
-						<p>⟨ч⟩ produit <code>/tʃʲ/</code>, similairement un phonème unique. Les italophones le connaissent de <em>ciao</em> («&#160;salut&#160;») et <em>dolce</em> («&#160;doux&#160;»), bien qu’en russe il porte une palatalisation inhérente que la version italienne ne possède pas. En français, on la trouve dans des emprunts comme <em>tchèque</em> ou <em>match</em>; devant <code>[i]</code>, comme dans <em>tchin-tchin</em>, elle prend d’elle-même cette palatalisation.</p>
+						<p>⟨ч⟩ produit <code>/tʃʲ/</code>, similairement un phonème unique. Les italophones le connaissent de <em>ciao</em> («&#160;salut&#160;») et <em>dolce</em> («&#160;doux&#160;»), bien qu’en russe il porte une palatalisation inhérente que la version italienne ne possède pas. En français, on le trouve dans <em>tchèque</em> ou <em>match</em>; devant <code>[i]</code>, comme dans <em>tchin-tchin</em>, il s’approche du son russe.</p>
 
 						<h4 id="learn-u5-fixed">Quelles consonnes ne changent jamais de dureté ou de mollesse?</h4>
 
@@ -1193,9 +1193,9 @@
 						</tbody>
 						</table>
 
-						<p>Trois de ces consonnes fixes arrêtent la palatalisation&#160;: une chaine régressive de palatalisation s’arrête à ⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩. Les consonnes toujours molles ⟨ч⟩ et ⟨щ⟩ n’arrêtent pas la chaine; elles palatalisent elles-mêmes. La section 6 traite de ces interactions.</p>
+						<p>Une chaine régressive de palatalisation s’arrête à ⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩. Les consonnes toujours molles ⟨ч⟩ et ⟨щ⟩ laissent passer la chaine et palatalisent elles-mêmes. La section 6 traite de ces interactions.</p>
 
-						<p>Les consonnes toujours dures façonnent aussi la voyelle qui les suit. La section 4 a montré que le ⟨е⟩ inaccentué après ⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩ se réduit à <code>[ɨ]</code>. La cause en est la consonne dure, qui bloque l’antériorisation qui donnerait autrement <code>[ɪ]</code>.</p>
+						<p>Les consonnes toujours dures façonnent aussi la voyelle qui les suit. Nous avons vu à la section 4 que le ⟨е⟩ inaccentué après ⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩ se réduit à <code>[ɨ]</code>. La cause en est la consonne dure, qui bloque l’antériorisation qui donnerait autrement <code>[ɪ]</code>.</p>
 
 						<h4 id="learn-u5-signs">Que font les deux signes?</h4>
 
@@ -1216,11 +1216,9 @@
 
 						<p>Lorsque ⟨ь⟩ se trouve entre une consonne précédente et une voyelle iotée suivante (⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩), il palatalise dument la consonne précédente mais force également l’insertion d’un glide <code>/j/</code> audible entre le signe mou et la voyelle qui suit. Cette dynamique implique aussi une aspiration notable, particulièrement pour les occlusives ou sibilantes qui précèdent le signe mou. Le mot дьявол («&#160;diable&#160;»), par exemple, se prononce <code>/ˈdʲjɑ vʌɫ/</code>&#160;: le ⟨ь⟩ palatalise le ⟨д⟩ et introduit le glide <code>/j/</code> avant ⟨я⟩.</p>
 
-						
 
 						<h5 id="learn-u5-hard">⟨ъ⟩ (твёрдый знак)&#160;: le signe dur</h5>
 
-						
 
 						<p>⟨ъ⟩ (твёрдый знак <code>/ˈtvʲordɨj znɑk/</code>) dominait autrefois les pages cyrilliques comme lettre indicatrice terminale pour chaque mot se terminant par une consonne dure. Cette pratique a été abolie avec la réforme orthographique de 1918. Aujourd’hui, le signe dur apparait parfois entre un préfixe et une racine qui commence par une voyelle iotée. Il crée une frontière&#160;: la consonne avant ⟨ъ⟩ reste dure, et la voyelle iotée qui le suit commence par un glide <code>/j/</code>. Sans le signe dur, la voyelle iotée palataliserait la consonne précédente au lieu de produire un glide.</p>
 
@@ -1253,7 +1251,7 @@
 
 						<p>Les sonantes (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code> et leurs formes palatalisées) restent voisées en toute position.</p>
 
-						<p>La section 7 montre comment le dévoisement interagit avec les frontières de mots, les clitiques et les consonnes adjacentes.</p>
+						<p>À la section 7, nous explorons comment le dévoisement interagit avec les frontières de mots, les clitiques et les consonnes adjacentes.</p>
 
 						<h4 id="learn-u5-try">Essayez dans <em>Ilya</em></h4>
 
@@ -3179,13 +3177,13 @@
 							<div class="band-deck">Most of these you already know. Five need your attention.</div>
 						</div>
 
-						<p>Russian has twenty-one consonant letters. Most of their sounds you already know from English, Italian, German, or French. A few need adjustment, and only a handful are new.</p>
+						<p>Russian has twenty-one consonant letters. You already know most of their sounds from English, Italian, German, or French. A few need adjustment, and only a handful are new.</p>
 
 						<p>One systematic difference governs the entire inventory. Where English consonants are typically alveolar (the tongue touches the ridge behind the upper teeth), Russian consonants are dental: the tip of the tongue touches the backs of the upper teeth themselves, as in Italian. Singers trained in Italian or French diction have already internalized this adjustment. If you come from English or German, advance the tongue a few millimetres to find the clarity of Russian consonants.</p>
 
 						<h4 id="learn-u5-familiar">How familiar is the Russian consonant system?</h4>
 
-						<p>Of the twenty-one consonant letters, thirteen produce sounds essentially identical to consonants the singer knows from Italian or another standard diction language: ⟨б⟩, ⟨в⟩, ⟨г⟩, ⟨д⟩, ⟨з⟩, ⟨й⟩, ⟨к⟩, ⟨м⟩, ⟨н⟩, ⟨п⟩, ⟨с⟩, ⟨т⟩, ⟨ф⟩. Two more are close enough that a brief remark suffices: ⟨р⟩ (trill it lightly) and ⟨ж⟩ (francophone singers already have it). Sung Russian ⟨х⟩ is close to the German <em>achlaut</em> <code>[χ]</code>, but further forward. The table below lists the remaining five, which need your attention.</p>
+						<p>Of the twenty-one consonant letters, thirteen produce sounds essentially identical to consonants you know from Italian or another standard diction language: ⟨б⟩, ⟨в⟩, ⟨г⟩, ⟨д⟩, ⟨з⟩, ⟨й⟩, ⟨к⟩, ⟨м⟩, ⟨н⟩, ⟨п⟩, ⟨с⟩, ⟨т⟩, ⟨ф⟩. Two more are close enough that a brief remark suffices: ⟨р⟩ (trill it lightly) and ⟨ж⟩ (francophone singers already have it). Sung Russian ⟨х⟩ is close to the German <em>achlaut</em> <code>[χ]</code>, but further forward. The table below lists the remaining five, which need your attention.</p>
 
 						<table>
 						<thead><tr><th>Letter</th><th>Name</th><th>IPA</th><th>Closest equivalent</th><th>Notes</th></tr></thead>
@@ -3243,8 +3241,8 @@
 						<p>The letter ⟨л⟩ can produce two fundamentally different sounds, depending on context.</p>
 
 						<ol>
-						<li><strong>Velarized l <code>[ɫ]</code>, called hard-l.</strong> Before a consonant, hard or soft, before ⟨а⟩, ⟨о⟩, ⟨э⟩, ⟨у⟩, ⟨ы⟩, or at the end of a word without a soft sign, ⟨л⟩ is dark: <code>/ɫ/</code>, the velarized dental lateral.</li>
-						<li><strong>Palatalized l</strong>, called soft-l. Before ⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩, ⟨и⟩, or before the soft sign ⟨ь⟩, ⟨л⟩ is clear: <code>/lʲ/</code>, the palatalized lateral. A soft consonant after ⟨л⟩ does not soften it, as in полдень (“noon”), where ⟨л⟩ stays <code>[ɫ]</code> before <code>[dʲ]</code>. The one exception is doubled ⟨лл⟩, which softens as a pair: <code>/lʲlʲ/</code> (Section 6).</li>
+						<li><strong>Velarized l <code>[ɫ]</code>, called hard-l.</strong> Before a consonant, hard or soft, before ⟨а⟩, ⟨о⟩, ⟨э⟩, ⟨у⟩, ⟨ы⟩, or at the end of a word without a soft sign, ⟨л⟩ is dark: <code>/ɫ/</code>, the velarized dental lateral. In полдень (“noon”), ⟨л⟩ stays <code>[ɫ]</code> before <code>[dʲ]</code>.</li>
+						<li><strong>Palatalized l</strong>, called soft-l. Before ⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩, ⟨и⟩, or before the soft sign ⟨ь⟩, ⟨л⟩ is clear: <code>/lʲ/</code>, the palatalized lateral. A doubled ⟨л⟩ before the soft sign softens as a pair: ⟨-лль-⟩ gives <code>/lʲlʲ/</code> (Section 6).</li>
 						</ol>
 
 						<p>You will not find plain <code>[l]</code> as a standalone symbol in Grayson’s system: it will always carry either the medial tilde to indicate velarization (<code>[ɫ]</code>), or a palatalization marker (<code>[lʲ]</code>). The exception is the rarest of loanwords: <em>tremolo</em>, (tr<code>ɛ</code> mo lo).</p>
@@ -3261,13 +3259,13 @@
 
 						<h5 id="learn-u5-r">⟨р⟩: the trill</h5>
 
-						<p>Russian <code>/r/</code> is always lightly trilled in singing. In conversational speech, an initial or medial <code>/r/</code> may be merely tapped, but in lyric diction a light trill is expected. The length of the trill varies by position (shorter word-initially, longer word-finally) and by expressive intent. Cultivate a light trill.</p>
+						<p>Russian <code>/r/</code> is always lightly trilled in singing. In conversational speech, an initial or medial <code>/r/</code> may be merely tapped, but in lyric diction a light trill is expected. The length of the trill varies by position (shorter word-initially, longer word-finally) and by expressive intent.</p>
 
 						<h5 id="learn-u5-hushers">The hushers: ⟨ж⟩, ⟨ш⟩, and ⟨щ⟩</h5>
 
 						<p>⟨ж⟩ and ⟨ш⟩ form a voiced-voiceless pair. Both are produced with a characteristically ladle-shaped tongue: the tip curls slightly, producing a dark, broad timbre quite different from English <em>sh</em> or French <em>ch</em>. Francophone singers will recognize ⟨ж⟩ from <em>je</em>, <em>jour</em>, <em>rouge</em>.</p>
 
-						<p>⟨щ⟩ is different. Where ⟨ш⟩ is a single short fricative, ⟨щ⟩ is a double-length palatalized fricative: <code>/ʃʲʃʲ/</code>. <em>Ilya</em> writes <code>/ʃʲʃʲ/</code> by default; the ⟨щ⟩ toggle under IPA in CONTROLS switches to <code>/ʃʲː/</code>. The Moscow pronunciation <code>/ʃʲʃʲ/</code> is the norm in lyric diction; an older St. Petersburg variant <code>/ʃʲtʃʲ/</code> appears in some references; <em>Ilya</em> does not use it. Non-native learners can focus on a pitch difference to distinguish the two: ⟨ш⟩ <code>[ʃ]</code> is a low, warm sound, while ⟨щ⟩ <code>/ʃʲʃʲ/</code> sounds higher-pitched and somehow quicker. The cause is tongue shape. For ⟨ш⟩ <code>[ʃ]</code> the tongue is flat or ladle-shaped, while for ⟨щ⟩ <code>/ʃʲʃʲ/</code> the tongue assumes the shape of the vowel <code>[i]</code>, forcing the exiting air through a narrower opening, raising the perception of pitch.</p>
+						<p>⟨щ⟩ is different. Where ⟨ш⟩ is a single short fricative, ⟨щ⟩ is a double-length palatalized fricative: <code>/ʃʲʃʲ/</code>. <em>Ilya</em> writes <code>/ʃʲʃʲ/</code> by default; the ⟨щ⟩ toggle under IPA in CONTROLS switches to <code>/ʃʲː/</code>. The Moscow pronunciation <code>/ʃʲʃʲ/</code> is the norm in lyric diction. An older St. Petersburg variant <code>/ʃʲtʃʲ/</code> appears in some references; <em>Ilya</em> does not use it. Non-native learners can focus on a pitch difference to distinguish the two: ⟨ш⟩ <code>[ʃ]</code> is a low, warm sound, while ⟨щ⟩ <code>/ʃʲʃʲ/</code> sounds higher-pitched and somehow quicker. The cause is tongue shape. For ⟨ш⟩ <code>[ʃ]</code> the tongue is flat or ladle-shaped, while for ⟨щ⟩ <code>/ʃʲʃʲ/</code> the tongue assumes the shape of the vowel <code>[i]</code>, forcing the exiting air through a narrower opening, raising the perception of pitch.</p>
 
 						<h5 id="learn-u5-affricates">The affricates: ⟨ц⟩ and ⟨ч⟩</h5>
 
@@ -3302,9 +3300,9 @@
 						</tbody>
 						</table>
 
-						<p>Three of these fixed consonants stop palatalization: a regressive chain of palatalization ends at ⟨ж⟩, ⟨ш⟩, or ⟨ц⟩. The always-soft ⟨ч⟩ and ⟨щ⟩ do not stop the chain; they palatalize in their own right. Section 6 treats these interactions.</p>
+						<p>A regressive chain of palatalization ends at ⟨ж⟩, ⟨ш⟩, or ⟨ц⟩. The always-soft ⟨ч⟩ and ⟨щ⟩ let the chain pass and palatalize in their own right. Section 6 treats these interactions.</p>
 
-						<p>The always-hard consonants also shape the vowel after them. Section 4 showed that unstressed ⟨е⟩ after ⟨ж⟩, ⟨ш⟩, or ⟨ц⟩ reduces to <code>[ɨ]</code>. The cause is the hard consonant, which blocks the fronting that would otherwise give <code>[ɪ]</code>.</p>
+						<p>The always-hard consonants also shape the vowel after them. We saw in Section 4 that unstressed ⟨е⟩ after ⟨ж⟩, ⟨ш⟩, or ⟨ц⟩ reduces to <code>[ɨ]</code>. The cause is the hard consonant, which blocks the fronting that would otherwise give <code>[ɪ]</code>.</p>
 
 						<h4 id="learn-u5-signs">What do the two signs do?</h4>
 
@@ -3325,11 +3323,9 @@
 
 						<p>When ⟨ь⟩ sits between a preceding consonant and a following iotated vowel (⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩), it duly palatalizes the preceding consonant but also forces the insertion of an audible <code>/j/</code> glide between the soft sign and the vowel that follows. This dynamic also involves noticeable aspiration, particularly for stops or sibilants that precede the soft sign. The word дьявол (“devil”), for example, is pronounced <code>/ˈdʲjɑ vʌɫ/</code>: the ⟨ь⟩ palatalizes the ⟨д⟩ and introduces the <code>/j/</code> glide before ⟨я⟩.</p>
 
-						
 
 						<h5 id="learn-u5-hard">⟨ъ⟩ (твёрдый знак): the hard sign</h5>
 
-						
 
 						<p>⟨ъ⟩ (твёрдый знак <code>/ˈtvʲordɨj znɑk/</code>) once dominated Cyrillic pages as a terminal indicator letter for every word ending in a hard consonant. This practice was abolished with the 1918 orthographic reform. Today, the hard sign appears occasionally between a prefix and a root that begins with an iotated vowel. It creates a boundary: the consonant before ⟨ъ⟩ remains hard, and the iotated vowel after it begins with a <code>/j/</code> glide. Without the hard sign, the iotated vowel would palatalize the preceding consonant instead of producing a glide.</p>
 
@@ -3362,7 +3358,7 @@
 
 						<p>The sonorants (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code> and their palatalized forms) stay voiced in every position.</p>
 
-						<p>Section 7 shows how devoicing interacts with word boundaries, clitics, and adjacent consonants.</p>
+						<p>In Section 7, we explore how devoicing interacts with word boundaries, clitics, and adjacent consonants.</p>
 
 						<h4 id="learn-u5-try">Try this in <em>Ilya</em></h4>
 
