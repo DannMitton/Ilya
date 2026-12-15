@@ -109,7 +109,9 @@
 		width: 100%;
 		border: none;
 		border-radius: 0;
-		background: var(--ink-primary, #1a1612);
+		/* Sage, TEXT's own hue (lane 158; Dann 2026-12-15 found the black band too heavy): the jewel tier, the language pill's
+		   fill, with cream at 5.29:1. */
+		background: var(--sage-jewel, #45693C);
 		color: var(--paper-cream, #F0EBE0);
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
 		font-size: 0.85rem;
@@ -128,7 +130,7 @@
 	}
 
 	.aid-return:focus-visible {
-		outline: 2px solid var(--ink-primary, #1a1612);
+		outline: 2px solid var(--paper-cream, #F0EBE0);
 		outline-offset: -4px;
 	}
 

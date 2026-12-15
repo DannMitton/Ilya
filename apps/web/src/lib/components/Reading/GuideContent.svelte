@@ -255,7 +255,7 @@
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
 							<h4 id="guide-do-read-larger" class="run-in">Lire les mots en plus grand sur un téléphone.</h4>
-							<p>TEXTE s’ouvre dans la vue de lecture quand vous tenez votre téléphone à la verticale, pour que vous puissiez lire les mots et leur transcription en API à une taille adaptée à un petit écran. La vue de lecture montre la même transcription sans la page autour. Choisissez La page pour voir la page, et Lire pour revenir.</p>
+							<p>TEXTE s’ouvre dans la vue de lecture quand vous tenez votre téléphone à la verticale, pour que vous puissiez lire les mots et leur transcription en API à une taille adaptée à un petit écran. La vue de lecture montre la même transcription sans la page autour. Pour voir la page mise en forme, tournez votre téléphone à l’horizontale, ou choisissez La page. Choisissez Vue de lecture pour y revenir. <em>Ilya</em> retient la vue que vous choisissez et ouvre TEXTE dans celle-ci la prochaine fois.</p>
 						</div>
 
 						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
@@ -1021,7 +1021,7 @@
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
 							<h4 id="guide-do-read-larger" class="run-in">Read the words larger on a phone.</h4>
-							<p>TEXT opens in the reading view when you hold your phone upright, so that you can read the words and their IPA at a size that suits a small screen. The reading view shows the same transcription without the page around it. Choose The page to see the page, and Read to return.</p>
+							<p>TEXT opens in the reading view when you hold your phone upright, so that you can read the words and their IPA at a size that suits a small screen. The reading view shows the same transcription without the page around it. To see the formatted page, turn your phone sideways, or choose The page. Choose Reading view to return. <em>Ilya</em> remembers the view you choose and opens TEXT in it next time.</p>
 						</div>
 
 						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>

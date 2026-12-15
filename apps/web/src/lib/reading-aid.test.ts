@@ -109,3 +109,26 @@ describe('readingViewDefault (lane 148 fix 2)', () => {
 		expect(readingViewDefault(false, true)).toBe('page');
 	});
 });
+
+import { readingViewFor, storedReadingView } from './reading-aid';
+describe('readingViewFor (lane 158)', () => {
+	const base = { phonePortrait: true, hasText: true, remembered: null, sinceTurn: null } as const;
+	it('opens a phone held upright in the reading view, and keeps the remembered choice', () => {
+		expect(readingViewFor(base)).toBe('aid');
+		expect(readingViewFor({ ...base, remembered: 'page' })).toBe('page');
+		expect(readingViewFor({ ...base, remembered: 'aid', sinceTurn: 'page' })).toBe('aid');
+	});
+	it('shows the page when the phone turns sideways, whatever was remembered', () => {
+		expect(readingViewFor({ ...base, phonePortrait: false, remembered: 'aid' })).toBe('page');
+		expect(readingViewFor({ ...base, phonePortrait: false, remembered: 'aid', sinceTurn: 'aid' })).toBe('aid');
+	});
+	it('shows the page with no text', () => {
+		expect(readingViewFor({ ...base, hasText: false, remembered: 'aid' })).toBe('page');
+	});
+	it('reads only the two stored values', () => {
+		expect(storedReadingView('aid')).toBe('aid');
+		expect(storedReadingView('page')).toBe('page');
+		expect(storedReadingView(null)).toBe(null);
+		expect(storedReadingView('reading')).toBe(null);
+	});
+});

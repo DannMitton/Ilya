@@ -77,6 +77,46 @@ for (const lang of ['en', 'fr'] as const) {
 			expect(await onTop(page, '.drawer-pull'), 'the pull, drawer up').toBe(true);
 		});
 
+		test('lane 158: the install banner never rises over typing, and waits until CONTROLS is down', async ({ page }) => {
+			test.setTimeout(120_000);
+			await page.clock.install();
+			await open(page, lang, false);
+			await page.evaluate(() => { const e = new Event('beforeinstallprompt') as Event & Record<string, unknown>; e.prompt = async () => {}; e.userChoice = Promise.resolve({ outcome: 'dismissed', platform: '' }); window.dispatchEvent(e); });
+			await page.locator('textarea.text-input').pressSequentially('Средь шумного бала');
+			await expect(page.locator('.stage-aid .aid-line').first()).toBeAttached({ timeout: 45_000 });
+			await page.clock.runFor(20_000);
+			await expect(page.locator('.install-prompt'), 'not while the field has focus').toHaveCount(0);
+			await page.locator('textarea.text-input').blur();
+			await page.clock.runFor(5_000);
+			await expect(page.locator('.install-prompt'), 'not while CONTROLS is up').toHaveCount(0);
+			await page.locator('.drawer-pull').click();
+			await expect(page.locator('.drawer-pull')).toHaveAttribute('aria-expanded', 'false');
+			await page.clock.runFor(2_000);
+			await expect(page.locator('.install-prompt')).toBeVisible();
+			await page.locator('.drawer-pull').click();
+			await expect(page.locator('.install-prompt'), 'steps aside when CONTROLS rises').toHaveCount(0);
+		});
+
+		test('lane 158: the chosen view is kept across visits; sideways shows the page; the way back is at the top', async ({ page }) => {
+			test.setTimeout(120_000);
+			await open(page, lang);
+			await paste(page, POEM);
+			await expect(page.locator('.stage-aid .aid-line').first()).toBeAttached({ timeout: 45_000 });
+			await page.locator('.aid-return').click();
+			await page.waitForTimeout(3000); // the song's save settles before the visit ends
+			await page.reload();
+			await expect(page.locator('.portrait-action')).toBeVisible({ timeout: 45_000 });
+			await expect(page.locator('.stage-page')).not.toHaveAttribute('inert', '');
+			const back = await page.locator('.portrait-action').boundingBox();
+			expect(back!.y + back!.height, 'the way back is on screen').toBeLessThan(page.viewportSize()!.height);
+			await page.locator('.portrait-action').click();
+			await expect(page.locator('.stage-page')).toHaveAttribute('inert', '');
+			await page.setViewportSize({ width: 844, height: 390 });
+			await expect(page.locator('.stage-aid')).toHaveAttribute('inert', '');
+			await page.setViewportSize({ width: 390, height: 844 });
+			await expect(page.locator('.stage-page')).toHaveAttribute('inert', '');
+		});
+
 		test('fix 5: Back lowers the drawer and returns from GUIDE to the tab left, inside Ilya', async ({ page }) => {
 			await open(page, lang);
 			await page.goBack();

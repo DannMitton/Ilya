@@ -30,8 +30,8 @@ describe('fix 2: the pull names the tab it returns to', () => {
 	it('the reading view is READING VIEW, with the ruled phone notice', () => {
 		expect(t('aid.label', 'en')).toBe('Reading view');
 		expect(t('aid.label', 'fr')).toBe('Vue de lecture');
-		expect(t('aid.phoneNotice', 'en')).toBe('Resized for your phone. PRINT shows the formatted page layout.');
-		expect(t('aid.phoneNotice', 'fr')).toBe('Adapté à votre téléphone. IMPRIMER affiche la mise en page complète.');
+		expect(t('aid.phoneNotice', 'en')).toBe('Resized for your phone. Turn it sideways to see the formatted page.');
+		expect(t('aid.phoneNotice', 'fr')).toBe('Adapté à votre téléphone. Tournez-le à l’horizontale pour voir la page mise en forme.');
 	});
 });
 

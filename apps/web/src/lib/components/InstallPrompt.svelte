@@ -12,9 +12,12 @@
     ready?: boolean;
     /** A phone held upright: the reason line names the phone, so it shows there only. */
     phone?: boolean;
+    /** Lane 158: the singer is at work in CONTROLS on the phone layout (the drawer is raised); the banner waits until it lowers. */
+    busy?: boolean;
   }
 
-  let { language = 'en', ready = false, phone = false }: Props = $props();
+  let { language = 'en', ready = false, phone = false, busy = false }: Props = $props();
+
 
   // The 'beforeinstallprompt' event is a de facto web standard, implemented
   // by Chromium browsers, but is not part of TypeScript's DOM lib, so the
@@ -73,9 +76,34 @@
   $effect(() => {
     if (!ready || delay === null) return;
     const wait = delay;
-    const timer = setTimeout(() => { if (mayAsk()) visible = true; }, wait);
+    const timer = setTimeout(() => { due = true; }, wait);
     return () => clearTimeout(timer);
   });
+
+  /* NEVER OVER THE SINGER'S TYPING (lane 158; found on Dann's iPhone 2026-12-15). The first typed line is a first success, so the
+     banner's delay could end while the keyboard was still up, and the banner rose over the text box. Now it rises only once no
+     text field has focus and CONTROLS is down, after a short settle, and it steps aside (without a decline) if a field takes focus. */
+  const SETTLE_MS = 1500;
+  let due = $state(false);
+  let typing = $state(false);
+  const editable = (el: Element | null): boolean =>
+    el instanceof HTMLTextAreaElement ||
+    (el instanceof HTMLInputElement && !['button', 'checkbox', 'radio', 'range', 'submit', 'reset', 'file', 'color'].includes(el.type)) ||
+    (el instanceof HTMLElement && el.isContentEditable);
+  $effect(() => {
+    const read = () => { typing = editable(document.activeElement); };
+    const later = () => setTimeout(read, 0);
+    read();
+    document.addEventListener('focusin', read);
+    document.addEventListener('focusout', later);
+    return () => { document.removeEventListener('focusin', read); document.removeEventListener('focusout', later); };
+  });
+  $effect(() => {
+    if (!due || visible || typing || busy) return;
+    const timer = setTimeout(() => { if (mayAsk()) visible = true; due = false; }, SETTLE_MS);
+    return () => clearTimeout(timer);
+  });
+  const shown = $derived(visible && !typing && !busy);
 
   // N.105. Every storage call here is wrapped, because a private-mode Safari
   // throws on write and a thrown decline must not take the banner's own logic
@@ -165,7 +193,7 @@
   const withGlyph = (html: string) => html.replace('</strong>', `</strong>${SHARE_GLYPH}`);
 </script>
 
-{#if visible}
+{#if shown}
   <div class="install-prompt" role="region" aria-label={plainLabel(isIos ? t.ios_heading : t.heading)}>
     <div class="install-prompt-inner">
       <p class="install-heading">{@html isIos ? t.ios_heading : t.heading}</p>

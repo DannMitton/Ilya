@@ -1154,7 +1154,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'portrait.thePage':            { en: 'The page',                     fr: 'La page' },
 	// Lane 148 fix 2 (Dann 2026-12-14): the label is READING VIEW (CSS sets the capitals); the notice line shows on a phone held upright only.
 	'aid.label':                   { en: 'Reading view',                 fr: 'Vue de lecture' },
-	'aid.phoneNotice':             { en: 'Resized for your phone. PRINT shows the formatted page layout.', fr: 'Adapté à votre téléphone. IMPRIMER affiche la mise en page complète.' },
+	'aid.phoneNotice':             { en: 'Resized for your phone. Turn it sideways to see the formatted page.', fr: 'Adapté à votre téléphone. Tournez-le à l’horizontale pour voir la page mise en forme.' },
 	//    %s is the verse number. The ratified line reads "· end of verse 1 ·";
 	//    only the numeral is substituted, and no other word moves.
 	'aid.endOfVerse':              { en: '\u00b7 end of verse %s \u00b7', fr: '\u00b7 fin du couplet %s \u00b7' },

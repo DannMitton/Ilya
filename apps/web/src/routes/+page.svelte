@@ -97,7 +97,7 @@
 	import Paper from '$lib/components/Paper/Paper.svelte';
 	import ReadingAid from '$lib/components/ReadingAid.svelte';
 import InstallPrompt from '$lib/components/InstallPrompt.svelte';
-	import { firstLanguage } from '$lib/first-language'; import { FIRST_SUCCESS_KEY, pastFirstSuccess, recordFirstSuccess } from '$lib/first-success'; import { arrivals, closesDrawer } from '$lib/arrival-close.svelte'; import { attachAppHistory, writeTab, writeHeading, pushDrawerEntry, consumeDrawerEntry } from '$lib/reading-screens.svelte'; import { readingViewDefault } from '$lib/reading-aid';
+	import { firstLanguage } from '$lib/first-language'; import { FIRST_SUCCESS_KEY, pastFirstSuccess, recordFirstSuccess } from '$lib/first-success'; import { arrivals, closesDrawer } from '$lib/arrival-close.svelte'; import { attachAppHistory, writeTab, writeHeading, pushDrawerEntry, consumeDrawerEntry } from '$lib/reading-screens.svelte'; import { READING_VIEW_KEY, readingViewFor, storedReadingView } from '$lib/reading-aid';
 import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import ReadingPaper from '$lib/components/Paper/ReadingPaper.svelte';
 	import DeskHead from '$lib/components/DeskHead.svelte';
@@ -1522,12 +1522,20 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	/* Leaving portrait, or leaving Transcription, returns to the page. The aid
 	   is a portrait reading of the transcription and has no meaning anywhere
 	   else, and a singer who rotates back should meet the artefact. */
-	/* Lane 148 fix 2: on a phone held upright TEXT opens in the reading view once there is text (`readingViewDefault`); the singer's own
-	   choice of view holds until they leave TEXT. */
-	let viewChosen = false;
+	/* Lane 148 fix 2: on a phone held upright TEXT opens in the reading view once there is text. Lane 158 (Dann 2026-12-15): the
+	   singer's choice there is kept across visits (`READING_VIEW_KEY`); turning the phone sideways shows the page, and a choice
+	   made sideways lasts until the phone turns again (`readingViewFor`). */
+	let rememberedView = $state<'page' | 'aid' | null>(null), sinceTurn = $state<'page' | 'aid' | null>(null), heldUpright: boolean | null = null;
+	function chooseView(next: 'page' | 'aid') {
+		if (isPhone && phonePortrait) { rememberedView = next; try { localStorage.setItem(READING_VIEW_KEY, next); } catch { /* private browsing: kept for this visit */ } }
+		else sinceTurn = next;
+		void showPortraitView(next);
+	}
 	$effect(() => {
-		if (!isMobile || destination !== 'studio' || studioDocument !== 'text') { portraitView = 'page'; viewChosen = false; }
-		else if (effectiveLines.length === 0 || !viewChosen) portraitView = readingViewDefault(isPhone && phonePortrait, effectiveLines.length > 0);
+		const upright = isPhone && phonePortrait;
+		if (upright !== heldUpright) { heldUpright = upright; sinceTurn = null; }
+		if (!isMobile || destination !== 'studio' || studioDocument !== 'text') { portraitView = 'page'; sinceTurn = null; }
+		else portraitView = readingViewFor({ phonePortrait: upright, hasText: effectiveLines.length > 0, remembered: rememberedView, sinceTurn });
 	});
 	/* Lane 148 fixes 1 and 3: a real paste closes CONTROLS (`arrival-close.svelte.ts`); the first success lets the install banner rise. */
 	let firstSuccess = $state(false), seenPastes = 0;
@@ -3659,6 +3667,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		try {
 			language = firstLanguage(localStorage.getItem('ilya:language'), navigator.languages); // lane 148 fix 7: a French browser opens in French; never saved
 			firstSuccess = pastFirstSuccess(localStorage.getItem(FIRST_SUCCESS_KEY), opened?.pointer.songCount ?? 0);
+			rememberedView = storedReadingView(localStorage.getItem(READING_VIEW_KEY)); // lane 158
 			restoreIpaPrefs();
 			/* `ilya:drawerCollapsed` is retired (N.108 increment 1a): not read, and not cleared from the singer's device. */
 			/* N.73 S3 ship two, THE STORED-TAB MIGRATION. Every stored value is
@@ -3841,7 +3850,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	{/if}
 </dialog>
 
-<InstallPrompt {language} ready={firstSuccess} phone={isPhone && phonePortrait} />
+<InstallPrompt {language} ready={firstSuccess} phone={isPhone && phonePortrait} busy={isMobile && drawerRaised} />
 </div>
 <!-- ONE PAINTED DESK, UNDER THE DRAWER AND THE PAPER BOTH (N.108 increment
      1a). It carries the tab class now, which `.main-content` below used to
@@ -4301,22 +4310,21 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				     re-paginate the document on every tap. -->
 				<div class="portrait-stage">
 					<div class="stage-page" class:offstage={portraitView === 'aid'} inert={portraitView === 'aid'}>
-						{@render transcriptionPaper()}
 						{#if effectiveLines.length > 0}
-							<!-- ONE labelled action, UNDER the page and never on it.
-							     It sits in the flow rather than fixed to the bottom
-							     of the screen: N.73 S1 deleted the last fixed bottom
-							     furniture and gave the phone back its 92px, and this
-							     is not the place to put furniture back. -->
+							<!-- ONE labelled action, ABOVE the page and never on it (lane 158, Dann 2026-12-15). It sat under the page
+							     until the singer's choice of view was remembered across visits; a singer who reopens on the page must
+							     see the way back without scrolling the whole song. It mirrors the reading view's own band, THE PAGE:
+							     same sage, same place, and each names where it goes. -->
 							<button
 								class="portrait-action"
 								type="button"
-								onclick={() => { viewChosen = true; void showPortraitView('aid'); }}
+								onclick={() => chooseView('aid')}
 							>
-								{t('portrait.read', language)}
+								{t('aid.label', language)}
 								<span class="portrait-action-chevron" aria-hidden="true">&rsaquo;</span>
 							</button>
 						{/if}
+						{@render transcriptionPaper()}
 					</div>
 					{#if effectiveLines.length > 0}
 						<div class="stage-aid" class:offstage={portraitView === 'page'} inert={portraitView === 'page'}>
@@ -4327,7 +4335,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 								{showStressDiacritics}
 								spotReconstitution={spotInverts}
 								glossOverrides={shownGlosses}
-								onreturn={() => { viewChosen = true; void showPortraitView('page'); }}
+								onreturn={() => chooseView('page')}
 								phone={isPhone && phonePortrait}
 							/>
 						</div>
@@ -5342,10 +5350,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   border, the type and the padding are untouched. */
 	.portrait-action {
 		flex: 0 0 auto;
-		margin: 1.25rem 0 0;
-		border: 1px solid var(--ink-primary, #1a1612);
-		border-radius: 999px;
-		background: var(--ink-primary, #1a1612);
+		align-self: stretch;
+		margin: 0 0 1rem;
+		border: none;
+		border-radius: 0;
+		/* The reading view's band, THE PAGE (`ReadingAid.svelte`): sage jewel with cream at 5.29:1 (lane 158). */
+		background: var(--sage-jewel, #45693C);
 		color: var(--paper-cream, #F0EBE0);
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
 		font-size: 0.85rem;
@@ -5353,7 +5363,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
 		/* 0.9rem either side of a 0.85rem line clears the 44px floor. */
-		padding: 0.9rem 2.25rem;
+		padding: 0.9rem 0;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
 		touch-action: manipulation;
@@ -5364,8 +5374,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	.portrait-action:focus-visible {
-		outline: 2px solid var(--ink-primary, #1a1612);
-		outline-offset: 3px;
+		outline: 2px solid var(--paper-cream, #F0EBE0);
+		outline-offset: -4px;
 	}
 
 	/* PRINT EMITS THE PAGE. Whichever view the singer is looking at, the
