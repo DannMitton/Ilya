@@ -170,7 +170,7 @@
 						<table>
 						<thead><tr><th>Cyrillique</th><th>Équivalent latin</th><th>API</th><th>Ce que vous connaissez déjà</th></tr></thead>
 						<tbody>
-						<tr><td><strong>А а</strong></td><td>A a</td><td><code>[ɑ]</code></td><td>Le <code>[ɑ]</code> de «&nbsp;pâte&nbsp;». Le russe utilise par défaut le <code>[ɑ]</code> ouvert postérieur; le <code>[a]</code> plus clair («&nbsp;patte&nbsp;») n’apparait que dans certains environnements palataux spécifiques (Section 3).</td></tr>
+						<tr><td><strong>А а</strong></td><td>A a</td><td><code>[ɑ]</code></td><td>Le <code>[ɑ]</code> de «&nbsp;pâte&nbsp;». Le russe utilise par défaut le <code>[ɑ]</code> ouvert postérieur; le <code>[a]</code> plus clair («&nbsp;patte&nbsp;») n’apparait que dans certains environnements palataux spécifiques (section 3).</td></tr>
 						<tr><td><strong>Е е</strong></td><td>E e</td><td><code>[jɛ]</code></td><td>La forme est familière; le son inclut une glissante que le ⟨e⟩ français ne comporte pas. Si vous lisez <code>[ɛ]</code> du français ou de l’italien, vous y êtes presque.</td></tr>
 						<tr><td><strong>К к</strong></td><td>K k</td><td><code>[k]</code></td><td>Identique.</td></tr>
 						<tr><td><strong>М м</strong></td><td>M m</td><td><code>[m]</code></td><td>Identique.</td></tr>
@@ -227,13 +227,13 @@
 						</tbody>
 						</table>
 
-						<p>La plupart de ces lettres cyrilliques représentent des sons que vous produisez déjà dans d’autres langues. En API, <code>[b]</code>, <code>[d]</code>, <code>[p]</code>, <code>[f]</code>, <code>[i]</code>, <code>[ɛ]</code>, <code>[u]</code> sont de vieilles connaissances sous de nouveaux habits. Quelques-unes sont véritablement nouvelles. La voyelle fermée centrale <code>[ɨ]</code> (⟨Ы⟩) n’a pas d’analogue proche dans les langues chantées d’Europe occidentale; nous l’explorons à la Section 3. Les consonnes palatalisées <code>[tʃʲ]</code> et <code>[ʃʲʃʲ]</code> impliquent une position de la langue que nous enseignons à la Section 6.</p>
+						<p>La plupart de ces lettres cyrilliques représentent des sons que vous produisez déjà dans d’autres langues. En API, <code>[b]</code>, <code>[d]</code>, <code>[p]</code>, <code>[f]</code>, <code>[i]</code>, <code>[ɛ]</code>, <code>[u]</code> sont de vieilles connaissances sous de nouveaux habits. Quelques-unes sont véritablement nouvelles. La voyelle fermée centrale <code>[ɨ]</code> (⟨Ы⟩) n’a pas d’analogue proche dans les langues chantées d’Europe occidentale; nous l’explorons à la section 3. Les consonnes palatalisées <code>[tʃʲ]</code> et <code>[ʃʲʃʲ]</code> impliquent une position de la langue que nous enseignons à la section 6.</p>
 
 						<h4 id="learn-u1-signs">Les deux signes</h4>
 
 						<p>Deux lettres cyrilliques ne produisent aucun son propre.</p>
 
-						<p><strong>⟨Ь⟩ (мягкий знак, le signe mou)</strong> palatalise («&nbsp;adoucit&nbsp;») la consonne qui le précède. Lorsque vous voyez ⟨Ь⟩ après une consonne, celle-ci acquiert une articulation secondaire&#160;: la lame de la langue s’élève vers le palais dur exactement comme si nous allions chanter la voyelle <code>[i]</code>. C’est le marqueur fonctionnel le plus important de l’orthographe russe. Nous décrivons le processus physique de la palatalisation et ses conséquences plus larges à la Section 6.</p>
+						<p><strong>⟨Ь⟩ (мягкий знак, le signe mou)</strong> palatalise («&nbsp;adoucit&nbsp;») la consonne qui le précède. Lorsque vous voyez ⟨Ь⟩ après une consonne, celle-ci acquiert une articulation secondaire&#160;: la lame de la langue s’élève vers le palais dur exactement comme si nous allions chanter la voyelle <code>[i]</code>. C’est le marqueur fonctionnel le plus important de l’orthographe russe. Nous décrivons le processus physique de la palatalisation et ses conséquences plus larges à la section 6.</p>
 
 						<p><strong>⟨Ъ⟩ (твёрдый знак, le signe dur)</strong> apparait entre un préfixe et une voyelle iotée (⟨е⟩, ⟨ё⟩, ⟨ю⟩, ⟨я⟩). Avant la réforme orthographique de 1918, il fermait aussi chaque mot terminé par une consonne dure; les partitions anciennes sont donc remplies de signes durs finaux. Le signe dur empêche les voyelles iotées de palataliser la consonne précédente, préservant ainsi une frontière. Vous rencontrerez ⟨Ъ⟩ bien moins souvent que ⟨Ь⟩.</p>
 
@@ -829,7 +829,7 @@
 							<div class="band-deck" id="learn-u3-inventory">Les voyelles accentuées sont les cibles.</div>
 						</div>
 
-						<p>Lorsqu’une voyelle russe porte l’accent, elle sonne comme elle-même&#160;: ce sont les voyelles cardinales stables. La plupart vous sont déjà familières grâce au français, à l’italien et à l’allemand. Apprenez-les d’abord; nous décrivons dans la Section 4 ce qui leur arrive hors de l’accent.</p>
+						<p>Lorsqu’une voyelle russe porte l’accent, elle sonne comme elle-même&#160;: ce sont les voyelles cardinales stables. La plupart vous sont déjà familières grâce au français, à l’italien et à l’allemand. Apprenez-les d’abord; nous décrivons dans la section 4 ce qui leur arrive hors de l’accent.</p>
 
 						<p>Le russe chanté possède six voyelles accentuées&#160;:</p>
 
@@ -963,18 +963,18 @@
 
 						<p>Le russe est une langue à rythme accentuel, comme l’anglais. Il se déroule en une série de syllabes accentuées et inaccentuées, où l’intervalle entre les syllabes accentuées reste à peu près constant, tandis que les syllabes inaccentuées s’accommodent de ces pulsations régulières en se comprimant entre elles et en perdant leur spécificité vocalique. Cette perte de spécificité s’appelle la réduction vocalique. La voyelle dérive de sa valeur cardinale vers un son plus centralisé et moins engagé. En russe chanté, la partition prescrit les durées rythmiques, de sorte que la compression temporelle évidente d’une langue à rythme accentuel dans la parole spontanée ne peut pas se manifester&#160;: elle est contrôlée par le rythme et la vitesse de la mélodie. Mais nous sommes des conteuses et des conteurs, et la réduction qualitative de la parole éclaire encore notre façon de chanter les textes russes. La diction lyrique préserve davantage de qualité vocalique que la parole, mais une voyelle inaccentuée reste un son moins défini qu’une voyelle accentuée.</p>
 
-						<p>La Section 3 a établi les six cibles vocaliques accentuées&#160;: <code>/ɑ/</code>, <code>/ɛ/</code>, <code>/i/</code>, <code>/o/</code>, <code>/u/</code> et <code>[ɨ]</code>. Trois d’entre elles (<code>/i/</code>, <code>/u/</code> et <code>[ɨ]</code>) traversent l’accent sans changer&#160;: elles conservent leur son cardinal, qu’elles soient accentuées ou non. Voilà qui rassurera ceux d’entre nous qui aspirent à des règles fiables en russe chanté. Les trois autres (<code>/ɑ/</code>, <code>/ɛ/</code> et <code>/o/</code>), les plus fréquentes, se transforment lorsqu’elles perdent l’accent. La nature précise de la transformation dépend de deux facteurs&#160;: l’identité de la lettre vocalique au départ, et sa proximité par rapport à la syllabe accentuée.</p>
+						<p>La section 3 a établi les six cibles vocaliques accentuées&#160;: <code>/ɑ/</code>, <code>/ɛ/</code>, <code>/i/</code>, <code>/o/</code>, <code>/u/</code> et <code>[ɨ]</code>. Trois d’entre elles (<code>/i/</code>, <code>/u/</code> et <code>[ɨ]</code>) traversent l’accent sans changer&#160;: elles conservent leur son cardinal, qu’elles soient accentuées ou non. Voilà qui rassurera ceux d’entre nous qui aspirent à des règles fiables en russe chanté. Les trois autres (<code>/ɑ/</code>, <code>/ɛ/</code> et <code>/o/</code>), les plus fréquentes, se transforment lorsqu’elles perdent l’accent. La nature précise de la transformation dépend de deux facteurs&#160;: l’identité de la lettre vocalique au départ, et sa proximité par rapport à la syllabe accentuée.</p>
 
 						<p>Nous cataloguons cinq sons vocaliques inaccentués en russe chanté&#160;:</p>
 
 						<table>
 						<thead><tr><th>API</th><th>Source</th><th>Ce que cela sonne</th></tr></thead>
 						<tbody>
-						<tr><td><code>/ɑ/</code></td><td>⟨а⟩ ou ⟨о⟩ inaccentué en position privilégiée</td><td>La même voyelle ouverte postérieure de la Section 3, mais sans l’engagement articulatoire de l’accent.</td></tr>
+						<tr><td><code>/ɑ/</code></td><td>⟨а⟩ ou ⟨о⟩ inaccentué en position privilégiée</td><td>La même voyelle ouverte postérieure de la section 3, mais sans l’engagement articulatoire de l’accent.</td></tr>
 						<tr><td><code>[ʌ]</code></td><td>⟨а⟩ ou ⟨о⟩ inaccentué en position éloignée</td><td>Une voyelle centralisée, détendue; c’est le schwa du russe chanté&#160;: plus postérieur que le <code>[ə]</code> français, sans arrondissement labial. Grayson note ce son <code>[ʌ]</code> plutôt que <code>[ə]</code> précisément pour éviter que les chanteuses et chanteurs formés en diction française n’arrondissent les lèvres. <code>[ʌ]</code> n’apparait jamais en position accentuée&#160;: il signale toujours une réduction.</td></tr>
 						<tr><td><code>[ɪ]</code></td><td>⟨е⟩ ou ⟨я⟩ inaccentué après une consonne palatalisée</td><td>Une version relaxée et centralisée de /i/. La seule voyelle de l’inventaire de Grayson sans référence cardinale sur le quadrilatère vocalique de Jones. <code>[ɪ]</code> n’apparait jamais en position accentuée&#160;: il signale toujours une réduction.</td></tr>
-						<tr><td><code>/i/</code></td><td>⟨е⟩ ou ⟨я⟩ inaccentué en environnement interpalatal</td><td>Le /i/ complet de la Section 3, antériorisé par les consonnes palatalisées environnantes.</td></tr>
-						<tr><td><code>[ɨ]</code></td><td>⟨е⟩ inaccentué après une consonne toujours dure (⟨ж⟩, ⟨ш⟩, ⟨ц⟩)</td><td>Le même i vélaire de la Section 3. Ces consonnes rejettent la palatalisation; la voyelle se vélarise au lieu de se réduire à <code>[ɪ]</code>.</td></tr>
+						<tr><td><code>/i/</code></td><td>⟨е⟩ ou ⟨я⟩ inaccentué en environnement interpalatal</td><td>Le /i/ complet de la section 3, antériorisé par les consonnes palatalisées environnantes.</td></tr>
+						<tr><td><code>[ɨ]</code></td><td>⟨е⟩ inaccentué après une consonne toujours dure (⟨ж⟩, ⟨ш⟩, ⟨ц⟩)</td><td>Le même i vélaire de la section 3. Ces consonnes rejettent la palatalisation; la voyelle se vélarise au lieu de se réduire à <code>[ɪ]</code>.</td></tr>
 						</tbody>
 						</table>
 
@@ -1068,13 +1068,13 @@
 							<div class="band-deck">La majorité de ces consonnes, vous les connaissez déjà. Cinq exigent votre attention.</div>
 						</div>
 
-						<p>Le russe compte vingt-et-une lettres consonantiques. Bonne nouvelle&#160;: la majorité de ces consonnes produisent des sons que vous connaissez déjà de l’anglais, de l’italien, de l’allemand ou du français. Quelques-unes exigent un ajustement, et seule une poignée est véritablement nouvelle. Nous commençons par le familier, puis concentrons notre attention sur ce qui ne l’est pas.</p>
+						<p>Le russe compte vingt-et-une lettres consonantiques. La plupart de leurs sons, vous les connaissez déjà de l’anglais, de l’italien, de l’allemand ou du français. Quelques-uns demandent un ajustement, et seule une poignée est vraiment nouvelle.</p>
 
-						<p>Une différence systématique gouverne l’inventaire entier. Alors que les consonnes anglaises sont typiquement alvéolaires (la langue touche la crête située derrière les dents supérieures), les consonnes russes sont dentales&#160;: la pointe de la langue touche le dos des dents supérieures elles-mêmes, comme en italien. Les chanteuses et chanteurs formés en diction italienne ou française ont déjà intériorisé cet ajustement. Si vous venez de l’anglais ou de l’allemand, vous constaterez qu’avancer consciemment la langue de quelques millimètres produit la clarté caractéristique de l’articulation consonantique russe.</p>
+						<p>Une différence systématique gouverne l’inventaire entier. Alors que les consonnes anglaises sont typiquement alvéolaires (la langue touche la crête située derrière les dents supérieures), les consonnes russes sont dentales&#160;: la pointe de la langue touche le dos des dents supérieures elles-mêmes, comme en italien. Les chanteuses et chanteurs formés en diction italienne ou française ont déjà intériorisé cet ajustement. Si vous venez de l’anglais ou de l’allemand, avancez la langue de quelques millimètres pour trouver la clarté des consonnes russes.</p>
 
 						<h4 id="learn-u5-familiar">Dans quelle mesure le système consonantique russe est-il familier?</h4>
 
-						<p>De ce sous-ensemble de vingt-et-une lettres consonantiques, treize produisent des sons essentiellement identiques à des consonnes que vous connaissez de l’italien ou d’une autre langue de diction standard&#160;: ⟨б⟩, ⟨в⟩, ⟨г⟩, ⟨д⟩, ⟨з⟩, ⟨й⟩, ⟨к⟩, ⟨м⟩, ⟨н⟩, ⟨п⟩, ⟨с⟩, ⟨т⟩, ⟨ф⟩. Deux autres sont assez proches pour qu’une brève remarque suffise&#160;: ⟨р⟩ (roulez-le légèrement) et ⟨ж⟩ (les francophones l’ont déjà). Nous distinguons le ⟨х⟩ du russe chanté de l’<em>achlaut</em> allemand («&#160;uvulaire&#160;»), <code>[χ]</code>). Les cinq restantes exigent une attention ciblée et sont présentées dans le tableau ci-dessous.</p>
+						<p>Des vingt-et-une lettres consonantiques, treize produisent des sons essentiellement identiques à des consonnes que vous connaissez de l’italien ou d’une autre langue de diction standard&#160;: ⟨б⟩, ⟨в⟩, ⟨г⟩, ⟨д⟩, ⟨з⟩, ⟨й⟩, ⟨к⟩, ⟨м⟩, ⟨н⟩, ⟨п⟩, ⟨с⟩, ⟨т⟩, ⟨ф⟩. Deux autres sont assez proches pour qu’une brève remarque suffise&#160;: ⟨р⟩ (roulez-le légèrement) et ⟨ж⟩ (les francophones l’ont déjà). Le ⟨х⟩ du russe chanté est proche de l’<em>achlaut</em> allemand <code>[χ]</code>, mais plus avancé. Le tableau ci-dessous présente les cinq autres, qui demandent votre attention.</p>
 
 						<table>
 						<thead><tr><th>Lettre</th><th>Nom</th><th>API</th><th>Équivalent le plus proche</th><th>Notes</th></tr></thead>
@@ -1105,9 +1105,9 @@
 
 						<h4 id="learn-u5-pairs">Quelles consonnes forment des paires voisées et non voisées?</h4>
 
-						<p>Les consonnes russes s’organisent en paires systématiques qui partagent la même articulation mais diffèrent par leur voisement. La chanteuse ou le chanteur formé en diction allemande comprend déjà ce principe&#160;: une consonne voisée et sa partenaire non voisée préparent des configurations identiques du conduit vocal, sauf que l’une fait vibrer les plis vocaux (souvent appelés «&nbsp;cordes vocales&nbsp;») (voisée) et l’autre non (non voisée).</p>
+						<p>Les consonnes russes forment des paires qui partagent la même articulation mais diffèrent par leur voisement. La chanteuse ou le chanteur formé en diction allemande comprend déjà ce principe&#160;: une consonne voisée et sa partenaire non voisée préparent des configurations identiques du conduit vocal, sauf que l’une fait vibrer les plis vocaux, ou cordes vocales (voisée), et l’autre non (non voisée).</p>
 
-						<p>Ces paires prennent toute leur importance à la Section 7, où nous abordons l’assimilation de voisement (une consonne non voisée devenant voisée devant une voisine voisée, ou vice versa), en plus du dévoisement final (une consonne voisée perdant son voisement à la fin d’un mot, comme en allemand). Retenez ces paires.</p>
+						<p>Ces paires comptent à la section 7, qui traite de l’assimilation de voisement (une consonne non voisée devenant voisée devant une voisine voisée, ou vice versa) et du dévoisement final (une consonne voisée perdant son voisement à la fin d’un mot, comme en allemand). Retenez ces paires.</p>
 
 						<table>
 						<thead><tr><th>Voisée</th><th>Lettre</th><th>Non voisée</th><th>Lettre</th></tr></thead>
@@ -1121,9 +1121,9 @@
 						</tbody>
 						</table>
 
-						<p>Dans le russe chanté, quatre consonnes existent en dehors du système d’appariement. Les sonantes (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code>) sont toujours voisées et ne se dévoisent jamais, même à la fin d’un mot. L’air y passe assez librement pour qu’on puisse y soutenir une hauteur, comme dans un fredonnement. En plus, ces quatre sonantes sont exemptées de l’assimilation de voisement&#160;: elles ne la provoquent pas et n’en sont pas affectées. Le glide <code>/j/</code> ⟨й⟩, que les Russes considèrent comme une consonne palatalisée, est similairement exempt.</p>
+						<p>Dans le russe chanté, quatre consonnes restent en dehors des paires. Les sonantes (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code>) sont toujours voisées et ne se dévoisent jamais, même à la fin d’un mot. L’air y passe assez librement pour qu’on puisse y soutenir une hauteur, comme dans un fredonnement. Ces quatre sonantes sont exemptées de l’assimilation de voisement&#160;: elles ne la provoquent pas et n’en sont pas affectées. Le glide <code>/j/</code> ⟨й⟩, que les Russes considèrent comme une consonne palatalisée, est similairement exempt.</p>
 
-						<p>L’affriquée <code>/ts/</code> (⟨ц⟩) et l’affriquée palatalisée <code>/tʃʲ/</code> (⟨ч⟩) partagent deux traits uniques&#160;: ni l’une ni l’autre n’est notée ici avec son propre symbole API dédié. L’une s’écrit comme un digraphe indivisible, l’autre comme un trigraphe. Toutes deux possèdent des contreparties voisées qui n’apparaissent que par assimilation à la frontière du mot, mais jamais au travers d’un glyphe orthographique qui leur est propre. Contrairement à ces deux sons, la fricative <code>/ʃʲʃʲ/</code> se voit attribuer sa propre lettre, ⟨щ⟩. Les formes voisées allophoniques de ces lettres sont traitées à la Section 7.</p>
+						<p>Les affriquées <code>/ts/</code> (⟨ц⟩) et <code>/tʃʲ/</code> (⟨ч⟩) ont chacune une lettre, mais aucun symbole API unique&#160;: <code>/ts/</code> s’écrit avec deux symboles et <code>/tʃʲ/</code> avec trois, et chacune reste un seul son. Leurs formes voisées, <code>[dz]</code> et <code>[dʒʲ]</code>, n’ont aucune lettre et n’apparaissent qu’à la frontière du mot, par assimilation de voisement (section 7).</p>
 
 						<h4 id="learn-u5-attention">Quels sons exigent une attention ciblée?</h4>
 
@@ -1132,17 +1132,17 @@
 						<p>La lettre ⟨л⟩ peut produire deux sons fondamentalement différents, selon le contexte.</p>
 
 						<ol>
-						<li><strong>L vélaire <code>[ɫ]</code>, dit l-dur.</strong> Devant une consonne dure, devant ⟨а⟩, ⟨о⟩, ⟨э⟩, ⟨у⟩, ⟨ы⟩, ou à la fin d’un mot sans signe mou, ⟨л⟩ est sombre&#160;: l vélaire, <code>/ɫ/</code>, la latérale dentale vélarisée.</li>
-						<li><strong>L palatalisé</strong>, dit l-doux. Devant une consonne molle, devant ⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩, ⟨и⟩, ou devant le signe mou ⟨ь⟩, ⟨л⟩ est clair&#160;: <code>/lʲ/</code>, la latérale palatalisée. Au sein des groupes consonantiques, seul le phonème l-vélaire <code>/ɫ/</code> est employé. Réciproquement, le phonème l-palatalisé <code>/lʲ/</code> ne se présente devant aucune autre consonne palatalisée que lui-même (c’est-à-dire dans le groupe isolé <code>/lʲlʲ/</code>).</li>
+						<li><strong>L vélaire <code>[ɫ]</code>, dit l-dur.</strong> Devant une consonne, dure ou molle, devant ⟨а⟩, ⟨о⟩, ⟨э⟩, ⟨у⟩, ⟨ы⟩, ou à la fin d’un mot sans signe mou, ⟨л⟩ est sombre&#160;: <code>/ɫ/</code>, la latérale dentale vélarisée.</li>
+						<li><strong>L palatalisé</strong>, dit l-doux. Devant ⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩, ⟨и⟩, ou devant le signe mou ⟨ь⟩, ⟨л⟩ est clair&#160;: <code>/lʲ/</code>, la latérale palatalisée. Une consonne molle placée après ⟨л⟩ ne le palatalise pas, comme dans полдень («&#160;midi&#160;»), où ⟨л⟩ reste <code>[ɫ]</code> devant <code>[dʲ]</code>. Seule exception, le ⟨лл⟩ double, qui se palatalise en bloc&#160;: <code>/lʲlʲ/</code> (section 6).</li>
 						</ol>
 
 						<p>On ne trouvera pas le <code>[l]</code> simple comme symbole autonome dans le système de Grayson&#160;: il sera toujours accompagné soit du tilde médian pour indiquer la vélarisation (<code>[ɫ]</code>), soit d’un marqueur de palatalisation (<code>[lʲ]</code>). L’exception est le plus rare des emprunts&#160;: <em>tremolo</em> («&#160;trémolo&#160;»), (tr<code>ɛ</code> mo lo).</p>
 
-						<p>Le l-vélaire <code>/ɫ/</code> est ce que Grayson appelle «&#160;the only unpalatalized Russian consonant that does not have a familiar, coincident phoneme&#160;» («&#160;la seule consonne russe non palatalisée qui ne possède pas de phonème familier et coïncident&#160;») dans les langues européennes. C’est peut-être vrai au sens le plus strict, mais les anglophones nord-américains connaissent bien l’allophone du <code>/l/</code> dans le mot <em>tall</em> («&#160;grand&#160;»), et celui-ci approxime le l-vélaire russe (<code>[ɫ]</code>) suffisamment pour le chant. Il est vélarisé&#160;: la pointe de la langue touche les dents supérieures (comme pour toute consonne dentale), mais le dos de la langue s’élève simultanément pour entrer en contact avec l’avant du voile du palais, à la transition entre le palais dur et le palais mou. Le son résultant possède une qualité peut-être apparentée au i-vélaire russe <code>/ɨ/</code>.</p>
+						<p>Le l-vélaire <code>/ɫ/</code> est ce que Grayson appelle «&#160;the only unpalatalized Russian consonant that does not have a familiar, coincident phoneme&#160;» («&#160;la seule consonne russe non palatalisée qui ne possède pas de phonème familier et coïncident&#160;») dans les langues européennes. C’est peut-être vrai au sens le plus strict, mais les anglophones nord-américains connaissent bien l’allophone du <code>/l/</code> dans le mot <em>tall</em> («&#160;grand&#160;»), et celui-ci approxime le l-vélaire russe (<code>[ɫ]</code>) suffisamment pour le chant. Il est vélarisé&#160;: la pointe de la langue touche les dents supérieures (comme pour toute consonne dentale), mais le dos de la langue s’élève simultanément vers l’avant du voile du palais, à la transition entre le palais dur et le palais mou. Le son résultant possède une qualité peut-être apparentée au i-vélaire russe <code>/ɨ/</code>.</p>
 
-						<p>Pour obtenir <code>/ɫ/</code>&#160;: placez la langue dans la position du <code>/l/</code> dental italien. En maintenant cette position, prononcez la syllabe absurde «&#160;gou&#160;» et sentez le dos de la langue monter. Maintenez ce contact arrière et tentez le prénom anglais <em>Luke</em>. Le résultat devrait approximer лук <code>/ɫuk/</code> («&#160;oignon&#160;» ou «&#160;arc&#160;»).</p>
+						<p>Pour obtenir <code>/ɫ/</code>&#160;: placez la langue comme pour le <code>/l/</code> dental italien. En maintenant cette position, prononcez la syllabe «&#160;gou&#160;» et sentez le dos de la langue monter. Gardez le dos de la langue relevé et dites le mot <em>loup</em>. Le résultat devrait approcher лук <code>/ɫuk/</code> («&#160;oignon&#160;» ou «&#160;arc&#160;»).</p>
 
-						<p>«&#160;Though the Russian <code>/lʲ/</code>-phoneme is similar to the Italian <code>[ʎ]</code>-allophone (as in the word <em>gli</em>), there is a major difference in the articulation between the two. The Italian <code>[ʎ]</code>-allophone is actually fricative; the laterally escaping air causes a friction or vibration between the sides of the tongue and the back molars. This produces the idiomatic, Italian, lateral lisp-like sound. In Russian, there is no friction, thus the sides of the tongue are sealed against the back molars and do not leak any air. The air actually passes around the base of the tongue and comes up from the well of the lower teeth. The Russian <code>/lʲ/</code> should be liquid (sonorant), not “lisping” (fricative).&#160;» (Grayson, p. 184)</p>
+						<p>«&#160;Though the Russian <code>/lʲ/</code>-phoneme is similar to the Italian <code>[ʎ]</code>-allophone (as in the word <em>gli</em>), there is a major difference in the articulation between the two. The Italian <code>[ʎ]</code>-allophone is actually fricative; the laterally escaping air causes a friction or vibration between the sides of the tongue and the back molars. This produces the idiomatic, Italian, lateral lisp-like sound. In Russian, there is no friction, thus the sides of the tongue are sealed against the back molars and do not leak any air. The air actually passes around the base of the tongue and comes up from the well of the lower teeth. The Russian <code>/lʲ/</code> should be liquid (sonorant), not “lisping” (fricative).&#160;» (Grayson 2012, p. 184)</p>
 
 						<p>«&#160;Bien que le phonème russe <code>/lʲ/</code> ressemble à l’allophone italien <code>[ʎ]</code> (comme dans le mot <em>gli</em>), il existe une différence majeure d’articulation. L’allophone italien <code>[ʎ]</code> est en réalité fricatif&#160;: l’air s’échappant latéralement provoque une friction ou une vibration entre les côtés de la langue et les dernières molaires. Ceci produit le son italien idiomatique, latéral et zézayant. En russe, il n’y a pas de friction&#160;: les côtés de la langue sont scellés contre les dernières molaires et ne laissent passer aucun air. L’air passe en réalité autour de la base de la langue et remonte du puits des dents inférieures. Le <code>/lʲ/</code> russe devrait être liquide (sonant), non zézayant (fricatif).&#160;»</p>
 
@@ -1152,23 +1152,23 @@
 
 						<h5 id="learn-u5-r">⟨р⟩&#160;: le roulement</h5>
 
-						<p>Le <code>/r/</code> russe est toujours légèrement roulé en chant. Dans la parole courante, un <code>/r/</code> initial ou interne peut n’être que frappé, mais en diction lyrique un roulement léger est attendu. La longueur du roulement varie selon la position (plus court en début de mot, plus long en finale) et selon l’intention expressive, mais davantage n’est pas mieux. Évitez de ressembler à une caricature italienne en cultivant un roulement léger.</p>
+						<p>Le <code>/r/</code> russe est toujours légèrement roulé en chant. Dans la parole courante, un <code>/r/</code> initial ou interne peut n’être que frappé, mais en diction lyrique un roulement léger est attendu. La longueur du roulement varie selon la position (plus court en début de mot, plus long en finale) et selon l’intention expressive. Cultivez un roulement léger.</p>
 
 						<h5 id="learn-u5-hushers">Les chuintantes&#160;: ⟨ж⟩, ⟨ш⟩ et ⟨щ⟩</h5>
 
-						<p>⟨ж⟩ et ⟨ш⟩ forment une paire voisée-non voisée. Toutes deux se produisent avec une langue caractéristiquement en forme de louche&#160;: la pointe se recourbe légèrement et l’air passe en dessous, produisant un timbre sombre et large, bien différent du «&#160;ch&#160;» français. Les francophones reconnaitront ⟨ж⟩ de <em>je</em>, <em>jour</em>, <em>rouge</em>.</p>
+						<p>⟨ж⟩ et ⟨ш⟩ forment une paire voisée-non voisée. Toutes deux se produisent avec une langue caractéristiquement en forme de louche&#160;: la pointe se recourbe légèrement, ce qui produit un timbre sombre et large, bien différent du «&#160;ch&#160;» français. Les francophones reconnaitront ⟨ж⟩ de <em>je</em>, <em>jour</em>, <em>rouge</em>.</p>
 
-						<p>⟨щ⟩ se distingue. Là où ⟨ш⟩ est une fricative courte unique, ⟨щ⟩ est une fricative palatalisée de double longueur&#160;: <code>/ʃʲʃʲ/</code>. Grayson préfère la notation <code>/ʃʲʃʲ/</code> à <code>/ʃʲː/</code> parce que les russophones tendent à réarticuler ce son plutôt qu’à simplement le soutenir. La prononciation moscovite <code>/ʃʲʃʲ/</code> est la norme en diction lyrique; une variante pétersbourgeoise plus ancienne <code>/ʃʲtʃʲ/</code> peut se rencontrer dans certaines références, mais n’est pas ce qu’<em>Ilya</em> produit. Les apprenants non natifs peuvent se concentrer sur une différence de hauteur pour distinguer les deux&#160;: ⟨ш⟩ <code>[ʃ]</code> est un son grave et chaud, tandis que ⟨щ⟩ <code>/ʃʲʃʲ/</code> sonne plus aigu et d’une certaine façon plus rapide. La cause en est la forme de la langue. Pour ⟨ш⟩ <code>[ʃ]</code> la langue est plate ou en forme de louche, tandis que pour ⟨щ⟩ <code>/ʃʲʃʲ/</code> la langue prend la forme de la voyelle <code>[i]</code>, forçant l’air sortant à traverser une ouverture plus étroite, élevant la perception de la hauteur. Davantage sur les voyelles palatalisées plus loin.</p>
+						<p>⟨щ⟩ se distingue. Là où ⟨ш⟩ est une fricative courte unique, ⟨щ⟩ est une fricative palatalisée de double longueur&#160;: <code>/ʃʲʃʲ/</code>. <em>Ilya</em> écrit <code>/ʃʲʃʲ/</code> par défaut; le basculeur du ⟨щ⟩, sous API dans LES COMMANDES, passe à <code>/ʃʲː/</code>. La prononciation moscovite <code>/ʃʲʃʲ/</code> est la norme en diction lyrique; une variante pétersbourgeoise plus ancienne <code>/ʃʲtʃʲ/</code> figure dans certaines références; <em>Ilya</em> ne l’emploie pas. Les apprenants non natifs peuvent se concentrer sur une différence de hauteur pour distinguer les deux&#160;: ⟨ш⟩ <code>[ʃ]</code> est un son grave et chaud, tandis que ⟨щ⟩ <code>/ʃʲʃʲ/</code> sonne plus aigu et d’une certaine façon plus rapide. La cause en est la forme de la langue. Pour ⟨ш⟩ <code>[ʃ]</code> la langue est plate ou en forme de louche, tandis que pour ⟨щ⟩ <code>/ʃʲʃʲ/</code> la langue prend la forme de la voyelle <code>[i]</code>, forçant l’air sortant à traverser une ouverture plus étroite, élevant la perception de la hauteur.</p>
 
 						<h5 id="learn-u5-affricates">Les affriquées&#160;: ⟨ц⟩ et ⟨ч⟩</h5>
 
-						<p>⟨ц⟩ produit <code>/ts/</code>, un phonème unique malgré son écriture en deux symboles API, un digraphe indivisible. Cette affriquée n’est pas un <code>/t/</code> suivi d’un <code>/s/</code> même si ces symboles ont été appariés et adoptés pour la décrire&#160;: l’air est projeté à travers un point d’occlusion unique, et le son ne devrait pas prendre plus de temps à prononcer qu’un seul <code>/t/</code> ou <code>/s/</code>. Les germanophones connaissent ce son de <em>Katze</em> («&#160;chat&#160;»), <em>Herz</em> («&#160;cœur&#160;»), <em>Mozart</em>.</p>
+						<p>⟨ц⟩ produit <code>/ts/</code>, un phonème unique malgré son écriture en deux symboles API, un digraphe indivisible. Ce n’est pas un <code>/t/</code> suivi d’un <code>/s/</code>&#160;: l’air est projeté à travers un point d’occlusion unique, et le son ne devrait pas prendre plus de temps à prononcer qu’un seul <code>/t/</code> ou <code>/s/</code>. En français, on l’entend dans <em>tsar</em> et <em>tsé-tsé</em>; les germanophones le connaissent de <em>Katze</em> («&#160;chat&#160;»), <em>Herz</em> («&#160;cœur&#160;»), <em>Mozart</em>.</p>
 
-						<p>⟨ч⟩ produit <code>/tʃʲ/</code>, similairement un phonème unique. Les italophones le connaissent de <em>ciao</em> («&#160;salut&#160;») et <em>dolce</em> («&#160;doux&#160;»), bien qu’en russe il porte une palatalisation inhérente que la version italienne ne possède pas. L’anglais palatalise cette affriquée <em>à la russe</em> dans les mots <em>cheese</em> («&#160;fromage&#160;»), <em>cheer</em> («&#160;acclamation&#160;»), <em>chief</em> («&#160;chef&#160;»), <em>chinos</em> («&#160;chinos&#160;»), ou partout où cette affriquée se prononce en préparation de la voyelle <code>[i]</code>. Davantage sur ce sujet dans la discussion à venir sur la palatalisation.</p>
+						<p>⟨ч⟩ produit <code>/tʃʲ/</code>, similairement un phonème unique. Les italophones le connaissent de <em>ciao</em> («&#160;salut&#160;») et <em>dolce</em> («&#160;doux&#160;»), bien qu’en russe il porte une palatalisation inhérente que la version italienne ne possède pas. En français, on la trouve dans des emprunts comme <em>tchèque</em> ou <em>match</em>; devant <code>[i]</code>, comme dans <em>tchin-tchin</em>, elle prend d’elle-même cette palatalisation.</p>
 
 						<h4 id="learn-u5-fixed">Quelles consonnes ne changent jamais de dureté ou de mollesse?</h4>
 
-						<p>La plupart des consonnes russes existent sous forme dure (non palatalisée) et molle (palatalisée). Les conditions qui déclenchent la palatalisation font l’objet de la Section 6. Mais le russe présente cinq consonnes spéciales qui font exception&#160;: leur dureté ou leur mollesse est fixe et ne varie pas.</p>
+						<p>La plupart des consonnes russes existent sous forme dure (non palatalisée) et molle (palatalisée). Les conditions qui déclenchent la palatalisation font l’objet de la section 6. Mais le russe présente cinq consonnes spéciales qui font exception&#160;: leur dureté ou leur mollesse est fixe et ne varie pas.</p>
 
 						<p><strong>Toujours dures (quelques exceptions nommées)&#160;:</strong></p>
 
@@ -1181,7 +1181,7 @@
 						</tbody>
 						</table>
 
-						<p>Fait étonnant, un signe mou (⟨ь⟩) qui suit ⟨ж⟩ ou ⟨ш⟩ n’indique pas la palatalisation; le signe remplit une fonction traditionnelle et grammaticale uniquement, et est ignoré. Le mot рожь («&#160;seigle&#160;») se termine par <code>/ʒ/</code>, non par <code>/ʒʲ/</code>. De même, ⟨ь⟩ après ⟨ч⟩ ou ⟨щ⟩ n’ajoute aucune mollesse supplémentaire, puisque ces consonnes sont déjà intrinsèquement molles et ne peuvent devenir plus molles.</p>
+						<p>Fait étonnant, un signe mou (⟨ь⟩) qui suit ⟨ж⟩ ou ⟨ш⟩ n’indique pas la palatalisation; le signe remplit une fonction traditionnelle et grammaticale uniquement. Le mot рожь («&#160;seigle&#160;») se chante <code>/roʃ/</code>&#160;: le ⟨ж⟩ reste dur, puis se dévoise en fin de mot. De même, ⟨ь⟩ après ⟨ч⟩ ou ⟨щ⟩ n’ajoute aucune mollesse, puisque ces consonnes sont déjà intrinsèquement molles et ne peuvent devenir plus molles.</p>
 
 						<p><strong>Toujours molles (toujours palatalisées)&#160;:</strong></p>
 
@@ -1193,17 +1193,17 @@
 						</tbody>
 						</table>
 
-						<p>Point important&#160;: ces cinq consonnes fixes servent de frontières au processus de palatalisation. Une chaine régressive de palatalisation s’arrête lorsqu’elle rencontre ⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩. (Les consonnes toujours-molles ⟨ч⟩ et ⟨щ⟩ n’arrêtent pas la chaine; elles sont elles-mêmes des agents palatalisants.) Ces interactions sont traitées à la Section 6.</p>
+						<p>Trois de ces consonnes fixes arrêtent la palatalisation&#160;: une chaine régressive de palatalisation s’arrête à ⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩. Les consonnes toujours molles ⟨ч⟩ et ⟨щ⟩ n’arrêtent pas la chaine; elles palatalisent elles-mêmes. La section 6 traite de ces interactions.</p>
 
-						<p>Les consonnes toujours-dures affectent également les voyelles qui les suivent. Comme nous l’avons vu, le ⟨е⟩ inaccentué après ⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩ se réduit à <code>/ɨ/</code> parce que l’environnement consonantique dur bloque l’antériorisation qui autrement permettrait <code>[ɪ]</code>. Ceci a été noté à la Section 4 (Réduction vocalique); ici nous en nommons la cause.</p>
+						<p>Les consonnes toujours dures façonnent aussi la voyelle qui les suit. La section 4 a montré que le ⟨е⟩ inaccentué après ⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩ se réduit à <code>[ɨ]</code>. La cause en est la consonne dure, qui bloque l’antériorisation qui donnerait autrement <code>[ɪ]</code>.</p>
 
 						<h4 id="learn-u5-signs">Que font les deux signes?</h4>
 
-						<p>Deux lettres cyrilliques russes ne produisent aucun son par elles-mêmes. Mais toutes deux sont d’importants marqueurs fonctionnels qui modifient la prononciation de la consonne qui les précède.</p>
+						<p>Deux lettres russes n’ont aucun son propre. Chacune indique comment prononcer la consonne qui la précède.</p>
 
 						<h5 id="learn-u5-soft">⟨ь⟩ (мягкий знак)&#160;: le signe mou</h5>
 
-						<p>Le signe mou (мягкий знак <code>/ˈmʲɑxʲkʲij znɑk/</code>) indique d’habitude que la consonne immédiatement avant lui devient molle, c’est-à-dire palatalisée. C’est la fonction première du signe mou. Mal prononcer une consonne palatalisée comme dure (ou l’inverse) peut changer le sens d’un mot&#160;:</p>
+						<p>Le signe mou (мягкий знак <code>/ˈmʲɑxʲkʲij znɑk/</code>) indique d’habitude que la consonne immédiatement avant lui devient molle, c’est-à-dire palatalisée. Mal prononcer une consonne palatalisée comme dure (ou l’inverse) peut changer le sens d’un mot&#160;:</p>
 
 						<table>
 						<thead><tr><th>Avec ⟨ь⟩</th><th>API</th><th>Sens</th><th>Sans ⟨ь⟩</th><th>API</th><th>Sens</th></tr></thead>
@@ -1216,13 +1216,13 @@
 
 						<p>Lorsque ⟨ь⟩ se trouve entre une consonne précédente et une voyelle iotée suivante (⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩), il palatalise dument la consonne précédente mais force également l’insertion d’un glide <code>/j/</code> audible entre le signe mou et la voyelle qui suit. Cette dynamique implique aussi une aspiration notable, particulièrement pour les occlusives ou sibilantes qui précèdent le signe mou. Le mot дьявол («&#160;diable&#160;»), par exemple, se prononce <code>/ˈdʲjɑ vʌɫ/</code>&#160;: le ⟨ь⟩ palatalise le ⟨д⟩ et introduit le glide <code>/j/</code> avant ⟨я⟩.</p>
 
-						<p>Le mécanisme de la palatalisation elle-même fait l’objet de la Section 6. Ici, nous nommons simplement le rôle du signe mou&#160;: d’habitude il indique que la consonne précédente est molle.</p>
+						
 
 						<h5 id="learn-u5-hard">⟨ъ⟩ (твёрдый знак)&#160;: le signe dur</h5>
 
-						<p>Le signe dur est bien moins fréquent que le signe mou, mais quand il apparait, il porte un sens.</p>
+						
 
-						<p>⟨ъ⟩ (твёрдый знак <code>/ˈtvʲordɨj znɑk/</code>) dominait autrefois les pages cyrilliques comme lettre indicatrice terminale pour chaque mot se terminant par une consonne dure. Cette pratique a été abolie avec la réforme orthographique de 1918. Aujourd’hui, le signe dur apparait parfois entre un préfixe et une racine qui commence par une voyelle iotée. Il crée une frontière&#160;: la consonne avant ⟨ъ⟩ reste dure, et la voyelle iotée après ⟨ъ⟩ insère un glide <code>/j/</code> initial entre elle et le signe dur. Sans le signe dur, la voyelle iotée palataliserait la consonne précédente au lieu de produire un glide. C’est une nuance clé qui doit être saisie et maitrisée.</p>
+						<p>⟨ъ⟩ (твёрдый знак <code>/ˈtvʲordɨj znɑk/</code>) dominait autrefois les pages cyrilliques comme lettre indicatrice terminale pour chaque mot se terminant par une consonne dure. Cette pratique a été abolie avec la réforme orthographique de 1918. Aujourd’hui, le signe dur apparait parfois entre un préfixe et une racine qui commence par une voyelle iotée. Il crée une frontière&#160;: la consonne avant ⟨ъ⟩ reste dure, et la voyelle iotée qui le suit commence par un glide <code>/j/</code>. Sans le signe dur, la voyelle iotée palataliserait la consonne précédente au lieu de produire un glide.</p>
 
 						<table>
 						<thead><tr><th>Avec ⟨ъ⟩</th><th>API</th><th>Sens</th><th>Sans ⟨ъ⟩</th><th>API</th><th>Sens</th></tr></thead>
@@ -1251,15 +1251,15 @@
 						</tbody>
 						</table>
 
-						<p>Les sonantes (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code> et leurs formes palatalisées) sont exemptées&#160;: elles restent voisées en toute position et ne se dévoisent pas.</p>
+						<p>Les sonantes (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code> et leurs formes palatalisées) restent voisées en toute position.</p>
 
-						<p>Le dévoisement final est le premier de plusieurs processus d’assimilation qui sont expliqués à la Section 7. Dans cette section, nous avons nommé le dévoisement comme une propriété de l’inventaire consonantique; à la Section 7, nous explorerons comment le dévoisement interagit avec les frontières de mots, les clitiques et les consonnes adjacentes.</p>
+						<p>La section 7 montre comment le dévoisement interagit avec les frontières de mots, les clitiques et les consonnes adjacentes.</p>
 
 						<h4 id="learn-u5-try">Essayez dans <em>Ilya</em></h4>
 
-						<p>Transcrivez un mot contenant ⟨л⟩ dans différentes positions. Dans мал («&#160;petit&#160;», forme courte masculine), <em>Ilya</em> produit <code>/ɫ/</code> pour la consonne finale&#160;: sombre, vélarisé. Dans мальчик («&#160;garçon&#160;»), le signe mou palatalise la même lettre en <code>/lʲ/</code>&#160;: clair, dental. Même lettre, contexte différent, son différent.</p>
+						<p>Transcrivez un mot contenant ⟨л⟩ dans différentes positions. Dans мал («&#160;petit&#160;», forme courte masculine), <em>Ilya</em> produit <code>/ɫ/</code> pour la consonne finale&#160;: sombre, vélarisé. Dans мальчик («&#160;garçon&#160;»), le signe mou palatalise la même lettre en <code>/lʲ/</code>&#160;: clair, dental.</p>
 
-						<p>Transcrivez maintenant друг («&#160;ami&#160;»). Remarquez que le ⟨г⟩ final apparait comme <code>/k/</code> dans la ligne API&#160;: dévoisé, exactement comme il le serait en allemand. La lettre cyrillique qui signale habituellement une consonne voisée n’est pas le son que vous chantez. Les consonnes finales se dévoisent en russe chanté.</p>
+						<p>Transcrivez maintenant друг («&#160;ami&#160;»). Remarquez que le ⟨г⟩ final apparait comme <code>/k/</code> dans la ligne API&#160;: dévoisé, exactement comme il le serait en allemand.</p>
 
 						<p><em>Source Grayson&#160;: ch. 4 (toutes les sections), ch. 5 §1</em></p>
 
@@ -3179,13 +3179,13 @@
 							<div class="band-deck">Most of these you already know. Five need your attention.</div>
 						</div>
 
-						<p>Russian has twenty-one consonant letters. The good news: the majority of these consonants produce sounds that the singer already knows from English, Italian, German, or French. A few require adjustment, and only a handful are genuinely new. We begin with the familiar and then focus our attention on what is not.</p>
+						<p>Russian has twenty-one consonant letters. Most of their sounds you already know from English, Italian, German, or French. A few need adjustment, and only a handful are new.</p>
 
-						<p>One systematic difference governs the entire inventory. Where English consonants are typically alveolar (the tongue touches the ridge behind the upper teeth), Russian consonants are dental: the tip of the tongue touches the backs of the upper teeth themselves, as in Italian. Singers trained in Italian or French diction have already internalized this adjustment. Those coming from English or German will find that consciously advancing the tongue by a few millimetres produces the characteristic clarity of Russian consonant articulation.</p>
+						<p>One systematic difference governs the entire inventory. Where English consonants are typically alveolar (the tongue touches the ridge behind the upper teeth), Russian consonants are dental: the tip of the tongue touches the backs of the upper teeth themselves, as in Italian. Singers trained in Italian or French diction have already internalized this adjustment. If you come from English or German, advance the tongue a few millimetres to find the clarity of Russian consonants.</p>
 
 						<h4 id="learn-u5-familiar">How familiar is the Russian consonant system?</h4>
 
-						<p>Of this subset of twenty-one consonant letters, thirteen produce sounds essentially identical to consonants the singer knows from Italian or another standard diction language: ⟨б⟩, ⟨в⟩, ⟨г⟩, ⟨д⟩, ⟨з⟩, ⟨й⟩, ⟨к⟩, ⟨м⟩, ⟨н⟩, ⟨п⟩, ⟨с⟩, ⟨т⟩, ⟨ф⟩. Two more are close enough that a brief remark suffices: ⟨р⟩ (trill it lightly) and ⟨ж⟩ (francophone singers already have it). We distinguish Russian sung ⟨х⟩ from the German <em>achlaut</em> (uvular), <code>[χ]</code>). The remaining five require focused attention and are presented in the table below.</p>
+						<p>Of the twenty-one consonant letters, thirteen produce sounds essentially identical to consonants the singer knows from Italian or another standard diction language: ⟨б⟩, ⟨в⟩, ⟨г⟩, ⟨д⟩, ⟨з⟩, ⟨й⟩, ⟨к⟩, ⟨м⟩, ⟨н⟩, ⟨п⟩, ⟨с⟩, ⟨т⟩, ⟨ф⟩. Two more are close enough that a brief remark suffices: ⟨р⟩ (trill it lightly) and ⟨ж⟩ (francophone singers already have it). Sung Russian ⟨х⟩ is close to the German <em>achlaut</em> <code>[χ]</code>, but further forward. The table below lists the remaining five, which need your attention.</p>
 
 						<table>
 						<thead><tr><th>Letter</th><th>Name</th><th>IPA</th><th>Closest equivalent</th><th>Notes</th></tr></thead>
@@ -3216,9 +3216,9 @@
 
 						<h4 id="learn-u5-pairs">Which consonants form voiced-voiceless pairs?</h4>
 
-						<p>Russian consonants organize themselves into systematic pairs that share the same articulation but differ in their voicing. The singer trained in German diction already understands this principle: a voiced consonant and its voiceless partner prepare identical vocal tract configurations, except that one vibrates the vocal folds (voiced) and the other does not (voiceless).</p>
+						<p>Russian consonants form pairs that share the same articulation but differ in their voicing. The singer trained in German diction already understands this principle: a voiced consonant and its voiceless partner prepare identical vocal tract configurations, except that one vibrates the vocal folds (voiced) and the other does not (voiceless).</p>
 
-						<p>The importance of these pairs becomes clear in Section 7, where we address voicing assimilation (a voiceless consonant becoming voiced before a voiced neighbour, or vice versa), as well as final devoicing (a voiced consonant losing its voicing at the end of a word, as in German). Learn these pairs.</p>
+						<p>These pairs matter in Section 7, which covers voicing assimilation (a voiceless consonant becoming voiced before a voiced neighbour, or vice versa) and final devoicing (a voiced consonant losing its voicing at the end of a word, as in German). Learn these pairs.</p>
 
 						<table>
 						<thead><tr><th>Voiced</th><th>Letter</th><th>Voiceless</th><th>Letter</th></tr></thead>
@@ -3232,9 +3232,9 @@
 						</tbody>
 						</table>
 
-						<p>In sung Russian, four consonants exist outside the pairing system. The sonorants (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code>) are always voiced and never devoice, even at the end of a word. Air flows through them freely enough to sustain pitch, as in a hum. These four sonorants are exempt from voicing assimilation: they neither trigger it nor are affected by it. The glide <code>/j/</code> ⟨й⟩, which Russians consider a palatalized consonant, is similarly exempt.</p>
+						<p>In sung Russian, four consonants stand outside the pairs. The sonorants (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code>) are always voiced and never devoice, even at the end of a word. Air flows through them freely enough to sustain pitch, as in a hum. These four sonorants are exempt from voicing assimilation: they neither trigger it nor are affected by it. The glide <code>/j/</code> ⟨й⟩, which Russians consider a palatalized consonant, is similarly exempt.</p>
 
-						<p>The affricate <code>/ts/</code> (⟨ц⟩) and the palatalized affricate <code>/tʃʲ/</code> (⟨ч⟩) share two unique traits: neither is notated here with its own dedicated IPA symbol. One is written as an indivisible digraph, the other as a trigraph. Both have voiced counterparts that appear only through assimilation at the word boundary, but never through an orthographic glyph of their own. Unlike these two sounds, the fricative <code>/ʃʲʃʲ/</code> is assigned its own letter, ⟨щ⟩. The voiced allophonic forms of these letters are treated in Section 7.</p>
+						<p>The affricates <code>/ts/</code> (⟨ц⟩) and <code>/tʃʲ/</code> (⟨ч⟩) each have a letter but no single IPA symbol: <code>/ts/</code> takes two symbols and <code>/tʃʲ/</code> three, yet each is one sound. Their voiced forms, <code>[dz]</code> and <code>[dʒʲ]</code>, have no letter at all and appear only across a word boundary, through voicing assimilation (Section 7).</p>
 
 						<h4 id="learn-u5-attention">Which sounds require the singer’s focused attention?</h4>
 
@@ -3243,17 +3243,17 @@
 						<p>The letter ⟨л⟩ can produce two fundamentally different sounds, depending on context.</p>
 
 						<ol>
-						<li><strong>Velarized l <code>[ɫ]</code>, called hard-l.</strong> Before a hard consonant, before ⟨а⟩, ⟨о⟩, ⟨э⟩, ⟨у⟩, ⟨ы⟩, or at the end of a word without a soft sign, ⟨л⟩ is dark: velarized l, <code>/ɫ/</code>, the velarized dental lateral.</li>
-						<li><strong>Palatalized l</strong>, called soft-l. Before a soft consonant, before ⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩, ⟨и⟩, or before the soft sign ⟨ь⟩, ⟨л⟩ is clear: <code>/lʲ/</code>, the palatalized lateral. Within consonant clusters, only the hard-l phoneme <code>/ɫ/</code> is used. Conversely, the soft-l phoneme <code>/lʲ/</code> does not occur before any other palatalized consonant except itself (that is, in the isolated cluster <code>/lʲlʲ/</code>).</li>
+						<li><strong>Velarized l <code>[ɫ]</code>, called hard-l.</strong> Before a consonant, hard or soft, before ⟨а⟩, ⟨о⟩, ⟨э⟩, ⟨у⟩, ⟨ы⟩, or at the end of a word without a soft sign, ⟨л⟩ is dark: <code>/ɫ/</code>, the velarized dental lateral.</li>
+						<li><strong>Palatalized l</strong>, called soft-l. Before ⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩, ⟨и⟩, or before the soft sign ⟨ь⟩, ⟨л⟩ is clear: <code>/lʲ/</code>, the palatalized lateral. A soft consonant after ⟨л⟩ does not soften it, as in полдень (“noon”), where ⟨л⟩ stays <code>[ɫ]</code> before <code>[dʲ]</code>. The one exception is doubled ⟨лл⟩, which softens as a pair: <code>/lʲlʲ/</code> (Section 6).</li>
 						</ol>
 
 						<p>You will not find plain <code>[l]</code> as a standalone symbol in Grayson’s system: it will always carry either the medial tilde to indicate velarization (<code>[ɫ]</code>), or a palatalization marker (<code>[lʲ]</code>). The exception is the rarest of loanwords: <em>tremolo</em>, (tr<code>ɛ</code> mo lo).</p>
 
-						<p>Velarized l <code>/ɫ/</code> is what Grayson calls “the only unpalatalized Russian consonant that does not have a familiar, coincident phoneme” in the European singing languages. This is perhaps true in the strictest sense, but North American English speakers know the allophone of <code>/l/</code> in the word <em>tall</em> well, and it approximates Russian velarized l (<code>[ɫ]</code>) closely enough for singing. It is velarized: the tongue tip contacts the upper teeth (as for any dental consonant), but the tongue body simultaneously rises to contact the front of the velum, at the transition between the hard and soft palates. The resulting sound has a quality perhaps akin to Russian velar-i <code>/ɨ/</code>.</p>
+						<p>Velarized l <code>/ɫ/</code> is what Grayson calls “the only unpalatalized Russian consonant that does not have a familiar, coincident phoneme” in the European singing languages. This is perhaps true in the strictest sense, but North American English speakers know the allophone of <code>/l/</code> in the word <em>tall</em> well, and it approximates Russian velarized l (<code>[ɫ]</code>) closely enough for singing. It is velarized: the tongue tip contacts the upper teeth (as for any dental consonant), but the tongue body simultaneously rises toward the front of the velum, at the transition between the hard and soft palates. The resulting sound has a quality perhaps akin to Russian velar-i <code>/ɨ/</code>.</p>
 
-						<p>To find <code>/ɫ/</code>: place the tongue in the position for Italian dental <code>/l/</code>. While holding that position, pronounce the nonsense syllable “goo” and feel the tongue body rise. Maintain that back contact and attempt the English name <em>Luke</em>. The result should approximate лук <code>/ɫuk/</code> (“onion” or “bow”).</p>
+						<p>To find <code>/ɫ/</code>: place the tongue as for Italian dental <code>/l/</code>. Maintaining that position, say the nonsense syllable “goo” and feel the tongue body rise. Keep the tongue body raised and say the English name <em>Luke</em>. The result should approximate лук <code>/ɫuk/</code> (“onion” or “bow”).</p>
 
-						<p>“Though the Russian <code>/lʲ/</code>-phoneme is similar to the Italian <code>[ʎ]</code>-allophone (as in the word <em>gli</em>), there is a major difference in the articulation between the two. The Italian <code>[ʎ]</code>-allophone is actually fricative; the laterally escaping air causes a friction or vibration between the sides of the tongue and the back molars. This produces the idiomatic, Italian, lateral lisp-like sound. In Russian, there is no friction, thus the sides of the tongue are sealed against the back molars and do not leak any air. The air actually passes around the base of the tongue and comes up from the well of the lower teeth. The Russian <code>/lʲ/</code> should be liquid (sonorant), not ‘lisping’ (fricative).” (Grayson, p. 184)</p>
+						<p>“Though the Russian <code>/lʲ/</code>-phoneme is similar to the Italian <code>[ʎ]</code>-allophone (as in the word <em>gli</em>), there is a major difference in the articulation between the two. The Italian <code>[ʎ]</code>-allophone is actually fricative; the laterally escaping air causes a friction or vibration between the sides of the tongue and the back molars. This produces the idiomatic, Italian, lateral lisp-like sound. In Russian, there is no friction, thus the sides of the tongue are sealed against the back molars and do not leak any air. The air actually passes around the base of the tongue and comes up from the well of the lower teeth. The Russian <code>/lʲ/</code> should be liquid (sonorant), not ‘lisping’ (fricative).” (Grayson 2012, p. 184)</p>
 
 						<h5 id="learn-u5-x">⟨х⟩: the velar fricative</h5>
 
@@ -3261,19 +3261,19 @@
 
 						<h5 id="learn-u5-r">⟨р⟩: the trill</h5>
 
-						<p>Russian <code>/r/</code> is always lightly trilled in singing. In conversational speech, an initial or medial <code>/r/</code> may be merely tapped, but in lyric diction a light trill is expected. The length of the trill varies by position (shorter word-initially, longer word-finally) and by expressive intent, but more is not better. Avoid sounding like an Italian caricature by cultivating a light trill.</p>
+						<p>Russian <code>/r/</code> is always lightly trilled in singing. In conversational speech, an initial or medial <code>/r/</code> may be merely tapped, but in lyric diction a light trill is expected. The length of the trill varies by position (shorter word-initially, longer word-finally) and by expressive intent. Cultivate a light trill.</p>
 
 						<h5 id="learn-u5-hushers">The hushers: ⟨ж⟩, ⟨ш⟩, and ⟨щ⟩</h5>
 
-						<p>⟨ж⟩ and ⟨ш⟩ form a voiced-voiceless pair. Both are produced with a characteristically ladle-shaped tongue: the tip curls slightly and air passes underneath, producing a dark, broad timbre quite different from English <em>sh</em> or French <em>ch</em>. Francophone singers will recognize ⟨ж⟩ from <em>je</em>, <em>jour</em>, <em>rouge</em>.</p>
+						<p>⟨ж⟩ and ⟨ш⟩ form a voiced-voiceless pair. Both are produced with a characteristically ladle-shaped tongue: the tip curls slightly, producing a dark, broad timbre quite different from English <em>sh</em> or French <em>ch</em>. Francophone singers will recognize ⟨ж⟩ from <em>je</em>, <em>jour</em>, <em>rouge</em>.</p>
 
-						<p>⟨щ⟩ is different. Where ⟨ш⟩ is a single short fricative, ⟨щ⟩ is a double-length palatalized fricative: <code>/ʃʲʃʲ/</code>. Grayson prefers the notation <code>/ʃʲʃʲ/</code> over <code>/ʃʲː/</code> because Russian speakers tend to rearticulate this sound rather than simply sustain it. The Moscow pronunciation <code>/ʃʲʃʲ/</code> is the norm in lyric diction; an older St. Petersburg variant <code>/ʃʲtʃʲ/</code> may be encountered in some references, but is not what <em>Ilya</em> produces. Non-native learners can focus on a pitch difference to distinguish the two: ⟨ш⟩ <code>[ʃ]</code> is a low, warm sound, while ⟨щ⟩ <code>/ʃʲʃʲ/</code> sounds higher-pitched and somehow quicker. The cause is tongue shape. For ⟨ш⟩ <code>[ʃ]</code> the tongue is flat or ladle-shaped, while for ⟨щ⟩ <code>/ʃʲʃʲ/</code> the tongue assumes the shape of the vowel <code>[i]</code>, forcing the exiting air through a narrower opening, raising the perception of pitch. More on palatalized vowels later.</p>
+						<p>⟨щ⟩ is different. Where ⟨ш⟩ is a single short fricative, ⟨щ⟩ is a double-length palatalized fricative: <code>/ʃʲʃʲ/</code>. <em>Ilya</em> writes <code>/ʃʲʃʲ/</code> by default; the ⟨щ⟩ toggle under IPA in CONTROLS switches to <code>/ʃʲː/</code>. The Moscow pronunciation <code>/ʃʲʃʲ/</code> is the norm in lyric diction; an older St. Petersburg variant <code>/ʃʲtʃʲ/</code> appears in some references; <em>Ilya</em> does not use it. Non-native learners can focus on a pitch difference to distinguish the two: ⟨ш⟩ <code>[ʃ]</code> is a low, warm sound, while ⟨щ⟩ <code>/ʃʲʃʲ/</code> sounds higher-pitched and somehow quicker. The cause is tongue shape. For ⟨ш⟩ <code>[ʃ]</code> the tongue is flat or ladle-shaped, while for ⟨щ⟩ <code>/ʃʲʃʲ/</code> the tongue assumes the shape of the vowel <code>[i]</code>, forcing the exiting air through a narrower opening, raising the perception of pitch.</p>
 
 						<h5 id="learn-u5-affricates">The affricates: ⟨ц⟩ and ⟨ч⟩</h5>
 
-						<p>⟨ц⟩ produces <code>/ts/</code>, a single phoneme despite its two-symbol IPA spelling, an indivisible digraph. This affricate is not a <code>/t/</code> followed by an <code>/s/</code> even though those symbols have been paired and adopted to describe it: the air is released through a single point of closure, and the sound should take no more time to pronounce than a single <code>/t/</code> or <code>/s/</code>. German-trained singers know this sound from <em>Katze</em> (“cat”), <em>Herz</em> (“heart”), <em>Mozart</em>.</p>
+						<p>⟨ц⟩ produces <code>/ts/</code>, a single phoneme despite its two-symbol IPA spelling, an indivisible digraph. It is not <code>/t/</code> followed by <code>/s/</code>: the air is released through a single point of closure, and the sound should take no more time to pronounce than a single <code>/t/</code> or <code>/s/</code>. German-trained singers know this sound from <em>Katze</em> (“cat”), <em>Herz</em> (“heart”), <em>Mozart</em>.</p>
 
-						<p>⟨ч⟩ produces <code>/tʃʲ/</code>, similarly a single phoneme. Italian-trained singers know it from <em>ciao</em> (“hello”) and <em>dolce</em> (“sweet”), though in Russian it carries an inherent palatalization that the Italian version does not. English palatalizes this affricate <em>à la russe</em> in the words <em>cheese</em>, <em>cheer</em>, <em>chief</em>, <em>chinos</em>, or wherever the speaker pronounces this affricate while preparing to follow it with the vowel <code>[i]</code>. More on this in the coming discussion of palatalization.</p>
+						<p>⟨ч⟩ produces <code>/tʃʲ/</code>, similarly a single phoneme. Italian-trained singers know it from <em>ciao</em> (“hello”) and <em>dolce</em> (“sweet”), though in Russian it carries an inherent palatalization that the Italian version does not. English palatalizes this affricate <em>à la russe</em> in the words <em>cheese</em>, <em>cheer</em>, <em>chief</em>, <em>chinos</em>, or wherever the speaker pronounces this affricate while preparing to follow it with the vowel <code>[i]</code>.</p>
 
 						<h4 id="learn-u5-fixed">Which consonants never change hardness or softness?</h4>
 
@@ -3290,7 +3290,7 @@
 						</tbody>
 						</table>
 
-						<p>Perhaps surprisingly, a soft sign (⟨ь⟩) following ⟨ж⟩ or ⟨ш⟩ does not signal palatalization; the sign serves a traditional grammatical function only, and is ignored. The word рожь (“rye”) ends with <code>/ʒ/</code>, not <code>/ʒʲ/</code>. Likewise, ⟨ь⟩ after ⟨ч⟩ or ⟨щ⟩ adds no additional softness, since these consonants are already inherently soft and cannot become softer.</p>
+						<p>Perhaps surprisingly, a soft sign (⟨ь⟩) following ⟨ж⟩ or ⟨ш⟩ does not signal palatalization; the sign serves a traditional grammatical function only. The word рожь (“rye”) is sung <code>/roʃ/</code>: the ⟨ж⟩ stays hard, then devoices at the end of the word. Likewise, ⟨ь⟩ after ⟨ч⟩ or ⟨щ⟩ adds no softness, since these consonants are already inherently soft and cannot become softer.</p>
 
 						<p><strong>Always soft (always palatalized):</strong></p>
 
@@ -3302,17 +3302,17 @@
 						</tbody>
 						</table>
 
-						<p>An important point: these five fixed consonants serve as boundaries to the palatalization process. A regressive chain of palatalization stops when it encounters ⟨ж⟩, ⟨ш⟩, or ⟨ц⟩. (The always-soft ⟨ч⟩ and ⟨щ⟩ do not stop the chain; they are themselves palatalizing agents.) These interactions are treated in Section 6.</p>
+						<p>Three of these fixed consonants stop palatalization: a regressive chain of palatalization ends at ⟨ж⟩, ⟨ш⟩, or ⟨ц⟩. The always-soft ⟨ч⟩ and ⟨щ⟩ do not stop the chain; they palatalize in their own right. Section 6 treats these interactions.</p>
 
-						<p>The always-hard consonants also affect the vowels that follow them. As we saw, unstressed ⟨е⟩ after ⟨ж⟩, ⟨ш⟩, or ⟨ц⟩ reduces to <code>/ɨ/</code> because the hard consonant environment blocks the fronting that would otherwise permit <code>[ɪ]</code>. This was noted in Section 4 (Vowel Reduction); here we name its cause.</p>
+						<p>The always-hard consonants also shape the vowel after them. Section 4 showed that unstressed ⟨е⟩ after ⟨ж⟩, ⟨ш⟩, or ⟨ц⟩ reduces to <code>[ɨ]</code>. The cause is the hard consonant, which blocks the fronting that would otherwise give <code>[ɪ]</code>.</p>
 
 						<h4 id="learn-u5-signs">What do the two signs do?</h4>
 
-						<p>Two Russian Cyrillic letters produce no sound of their own. But both are important functional markers that modify the pronunciation of the consonant that precedes them.</p>
+						<p>Two Russian letters have no sound of their own. Each tells you how to pronounce the consonant before it.</p>
 
 						<h5 id="learn-u5-soft">⟨ь⟩ (мягкий знак): the soft sign</h5>
 
-						<p>The soft sign (мягкий знак <code>/ˈmʲɑxʲkʲij znɑk/</code>) usually indicates that the consonant immediately before it becomes soft, that is, palatalized. This is the soft sign’s primary function. Mispronouncing a palatalized consonant as hard (or vice versa) can change the meaning of a word:</p>
+						<p>The soft sign (мягкий знак <code>/ˈmʲɑxʲkʲij znɑk/</code>) usually indicates that the consonant immediately before it becomes soft, that is, palatalized. Mispronouncing a palatalized consonant as hard (or vice versa) can change the meaning of a word:</p>
 
 						<table>
 						<thead><tr><th>With ⟨ь⟩</th><th>IPA</th><th>Meaning</th><th>Without ⟨ь⟩</th><th>IPA</th><th>Meaning</th></tr></thead>
@@ -3325,13 +3325,13 @@
 
 						<p>When ⟨ь⟩ sits between a preceding consonant and a following iotated vowel (⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩), it duly palatalizes the preceding consonant but also forces the insertion of an audible <code>/j/</code> glide between the soft sign and the vowel that follows. This dynamic also involves noticeable aspiration, particularly for stops or sibilants that precede the soft sign. The word дьявол (“devil”), for example, is pronounced <code>/ˈdʲjɑ vʌɫ/</code>: the ⟨ь⟩ palatalizes the ⟨д⟩ and introduces the <code>/j/</code> glide before ⟨я⟩.</p>
 
-						<p>The mechanism of palatalization itself is the subject of Section 6. Here, we are simply naming the role of the soft sign: usually it tells the singer that the preceding consonant is soft.</p>
+						
 
 						<h5 id="learn-u5-hard">⟨ъ⟩ (твёрдый знак): the hard sign</h5>
 
-						<p>The hard sign is far less frequent than the soft sign, but when it appears, it carries meaning.</p>
+						
 
-						<p>⟨ъ⟩ (твёрдый знак <code>/ˈtvʲordɨj znɑk/</code>) once dominated Cyrillic pages as a terminal indicator letter for every word ending in a hard consonant. This practice was abolished with the 1918 orthographic reform. Today, the hard sign appears occasionally between a prefix and a root that begins with an iotated vowel. It creates a boundary: the consonant before ⟨ъ⟩ remains hard, and the iotated vowel after ⟨ъ⟩ inserts an initial <code>/j/</code> glide between itself and the hard sign. Without the hard sign, the iotated vowel would palatalize the preceding consonant instead of producing a glide. This is a key nuance that must be grasped and mastered.</p>
+						<p>⟨ъ⟩ (твёрдый знак <code>/ˈtvʲordɨj znɑk/</code>) once dominated Cyrillic pages as a terminal indicator letter for every word ending in a hard consonant. This practice was abolished with the 1918 orthographic reform. Today, the hard sign appears occasionally between a prefix and a root that begins with an iotated vowel. It creates a boundary: the consonant before ⟨ъ⟩ remains hard, and the iotated vowel after it begins with a <code>/j/</code> glide. Without the hard sign, the iotated vowel would palatalize the preceding consonant instead of producing a glide.</p>
 
 						<table>
 						<thead><tr><th>With ⟨ъ⟩</th><th>IPA</th><th>Meaning</th><th>Without ⟨ъ⟩</th><th>IPA</th><th>Meaning</th></tr></thead>
@@ -3360,15 +3360,15 @@
 						</tbody>
 						</table>
 
-						<p>The sonorants (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code> and their palatalized forms) are exempt: they remain voiced in all positions and do not devoice.</p>
+						<p>The sonorants (<code>/l/</code>, <code>/m/</code>, <code>/n/</code>, <code>/r/</code> and their palatalized forms) stay voiced in every position.</p>
 
-						<p>Final devoicing is the first of several assimilation processes that are explained in Section 7. In this section, we have named devoicing as a property of the consonant inventory; in Section 7, we will explore how devoicing interacts with word boundaries, clitics, and adjacent consonants.</p>
+						<p>Section 7 shows how devoicing interacts with word boundaries, clitics, and adjacent consonants.</p>
 
 						<h4 id="learn-u5-try">Try this in <em>Ilya</em></h4>
 
-						<p>Transcribe a word containing ⟨л⟩ in different positions. In мал (“small,” masculine short form), <em>Ilya</em> produces <code>/ɫ/</code> for the final consonant: dark, velarized. In мальчик (“boy”), the soft sign palatalizes the same letter to <code>/lʲ/</code>: clear, dental. Same letter, different context, different sound.</p>
+						<p>Transcribe a word containing ⟨л⟩ in different positions. In мал (“small,” masculine short form), <em>Ilya</em> produces <code>/ɫ/</code> for the final consonant: dark, velarized. In мальчик (“boy”), the soft sign palatalizes the same letter to <code>/lʲ/</code>: clear, dental.</p>
 
-						<p>Now transcribe друг (“friend”). Notice that the final ⟨г⟩ appears as <code>/k/</code> in the IPA line: devoiced, exactly as it would be in German. The Cyrillic letter that signals a voiced consonant is not the sound you sing. Final consonants devoice in sung Russian.</p>
+						<p>Now transcribe друг (“friend”). Notice that the final ⟨г⟩ appears as <code>/k/</code> in the IPA line: devoiced, exactly as it would be in German.</p>
 
 						<p><em>Grayson source: Ch. 4 (all sections), Ch. 5 §1</em></p>
 
