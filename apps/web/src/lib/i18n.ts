@@ -2697,7 +2697,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'toc.learn.u3-note-o': { en: 'A note on /o/', fr: 'Un mot sur le /o/' },
 	'toc.learn.u3-interpalatal': { en: 'Two vowels change colour near soft consonants', fr: 'Deux voyelles changent de couleur au voisinage des consonnes molles' },
 	'toc.learn.u3-iotated': { en: 'Four vowel letters carry a hidden consonant', fr: 'Quatre lettres vocaliques portent une consonne cach\u00e9e' },
-	'toc.learn.u3-yo': { en: '\u27E8\u0451\u27E9 is always stressed', fr: '\u27E8\u0451\u27E9 est toujours accentu\u00e9' },
+	'toc.learn.u3-yo': { en: '\u27E8\u0451\u27E9 is almost always stressed', fr: '\u27E8\u0451\u27E9 est presque toujours accentu\u00e9' },
 	'toc.learn.u3-try': { en: 'Try this in Ilya', fr: 'Essayez dans Ilya' },
 	'toc.learn.unit-4': { en: '4 \u00b7 Vowel Reduction', fr: '4 \u00b7 La r\u00e9duction vocalique' },
 	'toc.learn.u4-akanye': { en: '\u27E8\u043E\u27E9 and \u27E8\u0430\u27E9 when unstressed', fr: '\u27E8\u043E\u27E9 et \u27E8\u0430\u27E9 sans accent' },

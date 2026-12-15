@@ -241,7 +241,7 @@
 
 						<h4 id="learn-u1-yo">Note sur ⟨Ё⟩</h4>
 
-						<p>Il est exaspérant de constater à quel point les imprimés russes, y compris les partitions musicales, omettent couramment le tréma et impriment ⟨ё⟩ comme ⟨е⟩. Or, ces deux lettres représentent des sons radicalement différents&#160;: ⟨ё⟩ est toujours accentuée et produit <code>[jo]</code> (ou <code>[o]</code> après une consonne), tandis que ⟨е⟩ produit <code>[jɛ]</code> (ou <code>[ɛ]</code> après une consonne). Lorsque le tréma est absent, la chanteuse ou le chanteur non natif doit savoir, soit par le contexte, soit par un dictionnaire, quelle lettre l’éditeur avait en tête. Le dictionnaire d’<em>Ilya</em> restaure ⟨ё⟩ là où il convient et signale la transformation, mais sans l’aide d’<em>Ilya</em>, une partition imprimée pose un véritable défi.</p>
+						<p>Il est exaspérant de constater à quel point les imprimés russes, y compris les partitions musicales, omettent couramment le tréma et impriment ⟨ё⟩ comme ⟨е⟩. Or, ces deux lettres représentent des sons radicalement différents&#160;: ⟨ё⟩ est presque toujours accentué et produit <code>[jo]</code> (ou <code>[o]</code> après une consonne), tandis que ⟨е⟩ produit <code>[jɛ]</code> (ou <code>[ɛ]</code> après une consonne). Lorsque le tréma est absent, la chanteuse ou le chanteur non natif doit savoir, soit par le contexte, soit par un dictionnaire, quelle lettre l’éditeur avait en tête. Le dictionnaire d’<em>Ilya</em> restaure ⟨ё⟩ là où il convient et signale la transformation, mais sans l’aide d’<em>Ilya</em>, une partition imprimée pose un véritable défi.</p>
 
 						<h4 id="learn-u1-glyphs">Le tableau des glyphes</h4>
 
@@ -803,7 +803,9 @@
 
 						<h4 id="learn-u2-yo">Repérer le ⟨ё⟩ manquant.</h4>
 
-						<p>Les imprimeurs russes omettent couramment le tréma de ⟨ё⟩, l’imprimant comme ⟨е⟩. Puisque ⟨ё⟩ porte toujours l’accent et produit toujours <code>/o/</code>, un tréma manquant peut silencieusement déplacer l’accent et modifier la qualité vocalique d’un mot. Grayson identifie ceci comme la source d’erreur de prononciation la plus fréquente chez les chanteuses et chanteurs non natifs. <em>Ilya</em> restaure automatiquement ⟨ё⟩ à partir de son dictionnaire et signale la restauration par le sigle ⟨ё⟩, mais vous gagnez à savoir reconnaitre les suffixes courants où ⟨ё⟩ se dissimule&#160;:</p>
+						<p>L’imprimé russe omet généralement le tréma, si bien que ⟨ё⟩ ressemble à ⟨е⟩ (Grayson 2012, p. 115). Chanté comme ⟨е⟩, il donne la mauvaise voyelle, et souvent le mauvais accent. Quand on découvre le russe, rien ne permet de voir où le tréma manque. Il faut de l’expérience, un dictionnaire, ou les deux. <em>Ilya</em> vérifie chaque mot dans son dictionnaire et rétablit le ⟨ё⟩ pour vous. Lorsque les deux graphies sont des mots, comme все et всё, <em>Ilya</em> choisit une lecture et vous permet d’en changer sous DICTIONNAIRE.</p>
+
+						<p>Ces suffixes cachent souvent un ⟨ё⟩&#160;:</p>
 
 						<table>
 						<thead><tr><th>Suffixe</th><th>Exemple</th><th>Sens</th></tr></thead>
@@ -813,8 +815,6 @@
 						<tr><td>-ённ- (participe passé passif)</td><td>увлечённый</td><td>captivé</td></tr>
 						</tbody>
 						</table>
-
-						<p>La paire d’homographes la plus fréquente dans la mélodie est <strong>всё</strong> <code>/fsʲo/</code> (tout) face à <strong>все</strong> <code>/fsʲɛ/</code> (tous). Le tréma seul distingue le sens et la qualité vocalique. En cas de doute, consultez un dictionnaire.</p>
 
 						<p><em>Source Grayson&#160;: ch. 7 (Syllabic Stress, pp. 263–273), ch. 2 (pp. 65–66), ch. 8 §1 (pp. 274–278). Baytukalov cité dans Grayson p. 273.</em></p>
 
@@ -940,9 +940,9 @@
 
 						<p>Les règles d’antériorisation s’appliquent également aux voyelles iotées. Lorsqu’un ⟨я⟩ accentué en position de glide est suivi d’un phonème palatalisé, le résultat est [ja] plutôt que [jɑ]. Lorsqu’un ⟨е⟩ accentué en position de glide est suivi d’un phonème palatalisé, le résultat est [je] plutôt que [jɛ].</p>
 
-						<h4 id="learn-u3-yo">⟨ё⟩ est toujours accentué.</h4>
+						<h4 id="learn-u3-yo">⟨ё⟩ est presque toujours accentué.</h4>
 
-						<p>De toutes les voyelles russes, ⟨ё⟩ est la seule dont l’accent est garanti. Le son est toujours /o/ (après une consonne palatalisée) ou /jo/ (en début de mot, après une voyelle, ou après un signe). Grayson exclut explicitement /ɔ/ comme option de notation pour le /o/ chanté en russe&#160;: ⟨ё⟩ produit /o/, pas /ɔ/.</p>
+						<p>⟨ё⟩ est toujours accentué, sauf dans certains mots composés (Grayson 2012, p. 318). Le son est toujours /o/ (après une consonne palatalisée) ou /jo/ (en début de mot, après une voyelle, ou après un signe). Grayson exclut explicitement /ɔ/ comme option de notation pour le /o/ chanté en russe&#160;: ⟨ё⟩ produit /o/, pas /ɔ/.</p>
 
 						<p>Parce que les imprimeurs russes omettent couramment le tréma, imprimant ⟨е⟩ là où ⟨ё⟩ devrait figurer, <em>Ilya</em> le restaure automatiquement à partir de son dictionnaire, et signale la restauration avec le sigle ⟨ё⟩. Lorsque vous voyez ce sigle, <em>Ilya</em> a identifié un mot où le ⟨е⟩ imprimé est en réalité un ⟨ё⟩, et la qualité vocalique est lue comme /o/ au lieu de /ɛ/.</p>
 
@@ -1136,7 +1136,7 @@
 						<li><strong>L palatalisé</strong>, dit l-doux. Devant ⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩, ⟨и⟩, ou devant le signe mou ⟨ь⟩, ⟨л⟩ est clair&#160;: <code>/lʲ/</code>, la latérale palatalisée. Un ⟨л⟩ doublé devant le signe mou se palatalise en bloc&#160;: ⟨-лль-⟩ donne <code>/lʲlʲ/</code> (section 6).</li>
 						</ol>
 
-						<p>On ne trouvera pas le <code>[l]</code> simple comme symbole autonome dans le système de Grayson&#160;: il sera toujours accompagné soit du tilde médian pour indiquer la vélarisation (<code>[ɫ]</code>), soit d’un marqueur de palatalisation (<code>[lʲ]</code>). L’exception est le plus rare des emprunts&#160;: <em>tremolo</em> («&#160;trémolo&#160;»), (tr<code>ɛ</code> mo lo).</p>
+						<p>On ne trouvera pas le <code>[l]</code> simple comme symbole autonome dans le système de Grayson&#160;: il sera toujours accompagné soit du tilde médian pour indiquer la vélarisation (<code>[ɫ]</code>), soit d’un marqueur de palatalisation (<code>[lʲ]</code>). L’exception, ce sont quelques emprunts que Grayson transcrit avec un <code>[l]</code> simple, comme тремоло <code>/ˈtrɛ mo lo/</code> (p. 350).</p>
 
 						<p>Le l-vélaire <code>/ɫ/</code> est ce que Grayson appelle «&#160;the only unpalatalized Russian consonant that does not have a familiar, coincident phoneme&#160;» («&#160;la seule consonne russe non palatalisée qui ne possède pas de phonème familier et coïncident&#160;») dans les langues européennes. C’est peut-être vrai au sens le plus strict, mais les anglophones nord-américains connaissent bien l’allophone du <code>/l/</code> dans le mot <em>tall</em> («&#160;grand&#160;»), et celui-ci approxime le l-vélaire russe (<code>[ɫ]</code>) suffisamment pour le chant. Il est vélarisé&#160;: la pointe de la langue touche les dents supérieures (comme pour toute consonne dentale), mais le dos de la langue s’élève simultanément vers l’avant du voile du palais, à la transition entre le palais dur et le palais mou. Le son résultant possède une qualité peut-être apparentée au i-vélaire russe <code>/ɨ/</code>.</p>
 
@@ -1488,11 +1488,7 @@
 						</tr>
 						</tbody>
 						</table>
-						<p>L’ouvrage de Cheri Montgomery, <em>Russian Lyric Diction
-						Workbook</em> (STM, 2021), est la seule autre ressource imprimée en
-						diction lyrique russe, outre Grayson, à employer systématiquement les
-						marqueurs de palatalisation API modernes adoptés lors de la convention
-						de Kiel de 1989. Les divergences entre les autres systèmes sont légion&#160;:
+						<p>Le <em>Russian Lyric Diction Workbook</em> de Cheri Montgomery (STM, 2021) emploie lui aussi les marques de palatalisation de l’API moderne adoptées à la convention de Kiel de 1989. Les divergences entre les autres systèmes sont légion&#160;:
 						crochets palataux anciens, usage incohérent de l’exposant, et choix de
 						notation qui obscurcissent la distinction même qu’il faut voir. <em>Ilya</em> suit la notation de Grayson d’un bout à l’autre, et vous permet d’en modifier plusieurs conventions dans LES COMMANDES.</p>
 						<h4 id="learn-u6-stops">Qu’est-ce qui arrête la propagation?</h4>
@@ -2288,7 +2284,7 @@
 
 						<h4 id="learn-u1-yo">A Note on ⟨Ё⟩</h4>
 
-						<p>It is maddeningly common for Russian print materials, including musical scores, to omit the diaeresis and print ⟨ё⟩ as ⟨е⟩. But these two letters represent radically different sounds: ⟨ё⟩ is always stressed and produces <code>[jo]</code> (or <code>[o]</code> after a consonant), while ⟨е⟩ produces <code>[jɛ]</code> (or <code>[ɛ]</code> after a consonant). When the diaeresis (<em>umlaut</em> in German, <em>tréma</em> in French) is absent, the non-native singer must know either from context or from a dictionary which letter the publisher intended. <em>Ilya</em>’s dictionary restores ⟨ё⟩ where it belongs and flags the transformation, but the singer working from a printed score without <em>Ilya</em>’s help faces a genuine challenge.</p>
+						<p>It is maddeningly common for Russian print materials, including musical scores, to omit the diaeresis and print ⟨ё⟩ as ⟨е⟩. But these two letters represent radically different sounds: ⟨ё⟩ is almost always stressed and produces <code>[jo]</code> (or <code>[o]</code> after a consonant), while ⟨е⟩ produces <code>[jɛ]</code> (or <code>[ɛ]</code> after a consonant). When the diaeresis (<em>umlaut</em> in German, <em>tréma</em> in French) is absent, the non-native singer must know either from context or from a dictionary which letter the publisher intended. <em>Ilya</em>’s dictionary restores ⟨ё⟩ where it belongs and flags the transformation, but the singer working from a printed score without <em>Ilya</em>’s help faces a genuine challenge.</p>
 
 						<h4 id="learn-u1-glyphs">The Glyph Table</h4>
 
@@ -2850,7 +2846,9 @@
 
 						<h4 id="learn-u2-yo">Spotting the missing ⟨ё⟩.</h4>
 
-						<p>Russian printers routinely omit the diaeresis on ⟨ё⟩, printing it as ⟨е⟩. Because ⟨ё⟩ is always stressed and always produces <code>/o/</code>, a missing diaeresis can silently shift both the stress and the vowel quality of a word. Grayson identifies this as the single most common source of pronunciation error for non-native singers. <em>Ilya</em> restores ⟨ё⟩ automatically from its dictionary and flags the restoration with the ⟨ё⟩ sigla, but you benefit from learning to recognize common suffix patterns where ⟨ё⟩ hides:</p>
+						<p>Russian print usually omits the dots, so ⟨ё⟩ looks like ⟨е⟩ (Grayson 2012, p. 115). Sung as ⟨е⟩, it gives the wrong vowel, and often the wrong stress. A newcomer to Russian has no way to see where the dots belong. That takes experience, or a dictionary, or both. <em>Ilya</em> checks each word against its dictionary and restores the ⟨ё⟩ for you. Where both spellings are words, as with все and всё, <em>Ilya</em> picks one reading and lets you switch under DICTIONARY.</p>
+
+						<p>These suffixes often hide ⟨ё⟩:</p>
 
 						<table>
 						<thead><tr><th>Suffix</th><th>Example</th><th>Meaning</th></tr></thead>
@@ -2860,8 +2858,6 @@
 						<tr><td>-ённ- (past passive participle)</td><td>увлечённый</td><td>captivated</td></tr>
 						</tbody>
 						</table>
-
-						<p>The highest-frequency homograph pair in art song is <strong>всё</strong> <code>/fsʲo/</code> (everything) versus <strong>все</strong> <code>/fsʲɛ/</code> (everyone). The diaeresis alone distinguishes meaning and vowel quality. When in doubt, check a dictionary.</p>
 
 						<p><em>Grayson source: Ch. 7 (Syllabic Stress, pp. 263–273), Ch. 2 (pp. 65–66), Ch. 8 §1 (pp. 274–278). Baytukalov cited in Grayson p. 273.</em></p>
 
@@ -2987,9 +2983,9 @@
 
 						<p>The fronting rules apply to iotated vowels too. When a stressed ⟨я⟩ in glide position is followed by a palatalized phoneme, the result is [ja] rather than [jɑ]. When a stressed ⟨е⟩ in glide position is followed by a palatalized phoneme, the result is [je] rather than [jɛ].</p>
 
-						<h4 id="learn-u3-yo">⟨ё⟩ is always stressed.</h4>
+						<h4 id="learn-u3-yo">⟨ё⟩ is almost always stressed.</h4>
 
-						<p>Of all Russian vowels, ⟨ё⟩ is the only one whose stress is guaranteed. The sound is always /o/ (after a palatalized consonant) or /jo/ (initial, after a vowel, or after a sign). Grayson explicitly excludes /ɔ/ as a notation option for sung Russian /o/: ⟨ё⟩ produces /o/, not /ɔ/.</p>
+						<p>⟨ё⟩ is always stressed, except in some compound words (Grayson 2012, p. 318). The sound is always /o/ (after a palatalized consonant) or /jo/ (initial, after a vowel, or after a sign). Grayson explicitly excludes /ɔ/ as a notation option for sung Russian /o/: ⟨ё⟩ produces /o/, not /ɔ/.</p>
 
 						<p>Because Russian printers routinely omit the diaeresis, printing ⟨е⟩ where ⟨ё⟩ belongs, <em>Ilya</em> automatically restores ⟨ё⟩ from its dictionary and signals the restoration with the ⟨ё⟩ sigla. When you see that sigla, <em>Ilya</em> has identified a word where the printed ⟨е⟩ is actually ⟨ё⟩, and the vowel quality updates from /ɛ/ to /o/.</p>
 
@@ -3183,7 +3179,7 @@
 						<li><strong>Palatalized l</strong>, called soft-l. Before ⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩, ⟨и⟩, or before the soft sign ⟨ь⟩, ⟨л⟩ is clear: <code>/lʲ/</code>, the palatalized lateral. A doubled ⟨л⟩ before the soft sign softens as a pair: ⟨-лль-⟩ gives <code>/lʲlʲ/</code> (Section 6).</li>
 						</ol>
 
-						<p>You will not find plain <code>[l]</code> as a standalone symbol in Grayson’s system: it will always carry either the medial tilde to indicate velarization (<code>[ɫ]</code>), or a palatalization marker (<code>[lʲ]</code>). The exception is the rarest of loanwords: <em>tremolo</em>, (tr<code>ɛ</code> mo lo).</p>
+						<p>You will not find plain <code>[l]</code> as a standalone symbol in Grayson’s system: it will always carry either the medial tilde to indicate velarization (<code>[ɫ]</code>), or a palatalization marker (<code>[lʲ]</code>). The exception is a few loanwords Grayson lists with plain <code>[l]</code>, such as тремоло <code>/ˈtrɛ mo lo/</code> (p. 350).</p>
 
 						<p>Velarized l <code>/ɫ/</code> is what Grayson calls “the only unpalatalized Russian consonant that does not have a familiar, coincident phoneme” in the European singing languages. This is perhaps true in the strictest sense, but North American English speakers know the allophone of <code>/l/</code> in the word <em>tall</em> well, and it approximates Russian velarized l (<code>[ɫ]</code>) closely enough for singing. It is velarized: the tongue tip contacts the upper teeth (as for any dental consonant), but the tongue body simultaneously rises toward the front of the velum, at the transition between the hard and soft palates. The resulting sound has a quality perhaps akin to Russian velar-i <code>/ɨ/</code>.</p>
 
@@ -3521,10 +3517,7 @@
 						</tr>
 						</tbody>
 						</table>
-						<p>Cheri Montgomery’s <em>Russian Lyric Diction Workbook</em> (STM,
-						2021) is the only other Russian lyric diction print resource beside
-						Grayson to consistently employ the modern IPA palatalization markers
-						adopted at the 1989 Kiel Convention. The divergences across other
+						<p>Cheri Montgomery’s <em>Russian Lyric Diction Workbook</em> (STM, 2021) also uses the modern IPA palatalization markers adopted at the 1989 Kiel Convention. The divergences across other
 						systems are legion: older palatal hook diacritics, inconsistent
 						superscript usage, and notational choices that obscure the very
 						distinction the singer needs to see. <em>Ilya</em> follows Grayson’s notation throughout, and lets you change several of its conventions in CONTROLS.</p>
