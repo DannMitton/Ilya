@@ -46,13 +46,17 @@
  */
 
 /** Why a letter is not read: a deletion cluster (pp. 242 to 246) or the single ⟨с⟩ of русский (p. 233). */
+import { singleGeminates } from './geminates';
+
 export interface SilentLetter {
   /** The cluster as written, e.g. 'стн'; 'сс' for русский. */
   cluster: string;
   /** Grayson's page for the rule that silences it. */
   page: string;
-  /** True for русский's doubled ⟨сс⟩ read as one /s/ (p. 233), false for a deletion cluster. */
+  /** True for a doubled letter read as one consonant: русский's ⟨сс⟩ (p. 233) and the pairs of geminates.ts (pp. 228-231). */
   geminateSimplified: boolean;
+  /** True for a letter a word leaves unread by tradition, not by a cluster rule: сейчас's ⟨й⟩ (Grayson p. 288, common-exceptions.ts). */
+  byTradition?: boolean;
 }
 
 interface DeletionRule {
@@ -135,5 +139,6 @@ export function silentLetters(word: string): Map<number, SilentLetter> {
       at = word.indexOf(rule.cluster, at + 1);
     }
   }
+  for (const [index, letter] of singleGeminates(word)) if (!out.has(index) && !out.has(index + 1)) out.set(index, letter); // pp. 228-231
   return out;
 }

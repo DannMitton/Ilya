@@ -83,8 +83,8 @@ describe('ц palatalizes in -ция and -ционный where they answer to -ti
   it('декламационный /dʲɪ kɫʌ mʌ tʲsʲi ˈo nːɨj/, from the supplement', () => {
     expect(transcribeWord('декламационный').ipa).toBe('dʲɪkɫʌmʌtʲsʲiˈonnɨj');
   });
-  it('каденция /kɑ ˈdʲeɲ tʲsʲi jɪ/, from the supplement', () => {
-    expect(transcribeWord('каденция').ipa).toBe('kɑˈdʲeɲtʲsʲijɪ');
+  it('каденция follows Appendix F, /kɑ ˈdɛn tsɨ jɪ/ (p. 348), not p. 284 (Dann, 2026-12-14)', () => {
+    expect(transcribeWord('каденция').ipa).toBe('kɑˈdɛntsɨjɪ');
   });
   it('every form of the lemma: революции', () => {
     expect(transcribeWord('революции').ipa).toBe('rʲɪvɑˈlʲutʲsʲiji');

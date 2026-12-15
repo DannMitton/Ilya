@@ -56,7 +56,9 @@ describe('reasons', () => {
 describe('the rules, one word each', () => {
   it('Soft р and л do not stop the chain: doubled л and р are soft (D&P p. 80)', () => {
     expect(transcribeWord('эллин').ipa).toContain('lʲlʲ');
-    expect(transcribeWord('иррегулярно').ipa).toContain('rʲrʲ');
+    // Lane 157: Grayson reads ⟨рр⟩ inside a word as one consonant (p. 228), so иррегулярно has one soft р.
+    expect(transcribeWord('иррегулярно').ipa).toContain('irʲɛ');
+    expect(transcribeWord('иррегулярно').ipa).not.toContain('rʲrʲ');
   });
   it('⟨р⟩ before a soft consonant: only doubled, or after и е э with the stress on that vowel or the next', () => {
     expect(pal('персик', 2, ['пер', 'сик'], 0).soft).toBe(true); // стресс on е

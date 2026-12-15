@@ -67,7 +67,7 @@ export function getBlurbData(): BlurbData {
  * or part of a special cluster says nothing about cause here.
  */
 const IDENTITY_ONLY_RULES: ReadonlySet<string> = new Set([
-  'lexical-soft', 'reflexive-hard', 'adjectival-stage-hard', 'cluster', 'unexplained',
+  'lexical-soft', 'reflexive-hard', 'lexical-hard', 'adjectival-stage-hard', 'cluster', 'unexplained',
 ]);
 
 // ---------------------------------------------------------------------------
@@ -242,6 +242,8 @@ export function deriveRule(entry: TranscriptionLogEntry): string {
 
   // Assimilation processes (checked before generic derivation)
   if (features?.silent && features?.deletionCluster) return 'silent';
+  // сейчас's ⟨й⟩, unread by tradition (Grayson p. 288; common-exceptions.ts), not by a cluster rule.
+  if (features?.silent && features?.silentByTradition) return 'silent-tradition';
   // Step 10: the г of мягк-, лёгк-, легк- is [x] by the root, not by devoicing or by softening (a plain [x] before a soft к too).
   if (features?.lexicalGk) return 'lexical-gk';
   // The г of легч-, мягч- before ч is a hard [x] by the root (Grayson p. 241), not by devoicing.
@@ -253,6 +255,7 @@ export function deriveRule(entry: TranscriptionLogEntry): string {
   if (features?.finalDevoicing) return 'final-devoicing';
   if (features?.genitiveEnding) return 'genitive';
   if (features?.bogException) return 'bog-exception';
+  if (features?.agaAspirate) return 'aga-aspirate';
 
   // J-glide variants
   if (features?.type === 'glide' && features?.source) {
@@ -460,13 +463,11 @@ export function lookupClusterCharBlurb(
     return lookupBlurb({ char, ipa, features });
   }
 
-  // Geminate simplified
+  // A doubled letter read as one consonant: русский's ⟨сс⟩ (p. 233) and рр, вв, бб, кк, лл, мм, пп, фф (pp. 228-231): bilingual notes in blurb-composer.json
   if (features.silent && features.geminateSimplified) {
-    return {
-      blurb: `In ⟨русский⟩ and its declensions, the doubled ⟨сс⟩ is pronounced as a single /s/, not as a geminate. This is an exception to the normal geminate rule.`,
-      citation: 'p. 233',
-      notable: true,
-    };
+    const note = _data.processes[`geminate-single:${clusterSource}`];
+    if (note?.en && note.fr) return { blurb: { en: note.en.template, fr: note.fr.template }, citation: note.en.citation ?? null, notable: true };
+    return { blurb: { en: `⟨${clusterSource}⟩`, fr: `⟨${clusterSource}⟩` }, citation: null, notable: false }; // no note loaded: never back to lookupBlurb, which routes here
   }
 
   // Cluster assimilation (сч, зч → щ sound)
@@ -509,22 +510,10 @@ export function lookupClusterCharBlurb(
     };
   }
 
-  // чн → шн assimilation
-  if (features.clusterAssimilation && clusterSource === 'чн') {
-    return {
-      blurb: `In certain common words (⟨конечно⟩, ⟨скучно⟩, ⟨нарочно⟩, ⟨яичница⟩), the cluster ⟨чн⟩ is pronounced /ʃn/ rather than /tʃn/. This is a historical pronunciation retained in everyday speech.`,
-      citation: 'p. 239',
-      notable: true,
-    };
-  }
-
-  // чт → шт assimilation
-  if (features.clusterAssimilation && clusterSource === 'чт') {
-    return {
-      blurb: `In ⟨что⟩, ⟨чтобы⟩, and ⟨ничто⟩, the cluster ⟨чт⟩ is pronounced /ʃt/ rather than /tʃt/. This is one of the most common pronunciation exceptions in Russian.`,
-      citation: 'p. 240',
-      notable: true,
-    };
+  // чн as [ʃn] in a few words (p. 239) and чт as [ʃt] in что and its derivatives (p. 240): bilingual notes in blurb-composer.json
+  if (features.clusterAssimilation && (clusterSource === 'чн' || clusterSource === 'чт')) {
+    const note = _data.processes[`cluster-assimilation:${clusterSource}`];
+    if (note?.en && note.fr) return { blurb: { en: note.en.template, fr: note.fr.template }, citation: note.en.citation ?? null, notable: true };
   }
 
   // Default: look up regular blurb

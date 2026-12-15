@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,469 keys.
+   This file holds 1,470 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -46,7 +46,7 @@
    guide.          5  lib/components/Reading/GuideSources.svelte, lib/components/Drawer/Drawer.svelte
    input.          8  lib/components/Drawer/IntakePanel.svelte
    insights.     229  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
-   inspector.     58  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte
+   inspector.     59  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
    intake.        54  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           38  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         8  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
@@ -2764,6 +2764,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// Rhyme lane 135, ruled by Dann 2026-12-11 15:00 Toronto: the line under the Stage reading box, naming the rhyming word (no IPA: the vowel follows the singer's notation).
 	'inspector.rhyme.inForce':     { en: 'Sung to rhyme with «{word}» (Grayson 2012, p. 302).', fr: 'Se chante de façon à rimer avec «\u00a0{word}\u00a0» (Grayson 2012, p. 302).' },
 	'inspector.rhyme.setAside':    { en: 'Stage reading, in place of the rhyme with «{word}».', fr: 'Prononciation scénique, plutôt que la rime avec «\u00a0{word}\u00a0».' },
+	// Lane 157 part 5: the word card's line for a loanword read by Grayson's Appendix F (pp. 344-353). Wording delegated by Dann, final 2026-12-14.
+	'inspector.loanword':          { en: 'A loanword. This reading follows lyric diction, which can differ from everyday speech (Grayson 2012, p. 344).', fr: 'Mot d’emprunt. Cette lecture suit la diction lyrique, qui peut différer de la prononciation parlée (Grayson 2012, p. 344).' },
 	'inspector.resetWordAria':     { en: 'Reset word to engine defaults', fr: 'Réinitialiser le mot aux valeurs par défaut' },
 	'inspector.editGlossAria':     { en: 'Edit gloss',                   fr: 'Modifier la glose' },
 	// Lane 149, ruled by Dann 2026-12-14 06:01 UTC: the word card's line beside the circled T, above the gloss field.

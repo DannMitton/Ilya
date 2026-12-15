@@ -109,10 +109,12 @@ const GROUPS: Array<{ title: string; rows: Row[] }> = [
       { w: 'дверь', src: 'DP p. 80', c: [['д', 1, true, 'regressive-dental'], ['р', 1, true, 'agent-soft-sign']] },
       { w: 'че\'тверть', src: 'DP p. 80', c: [['т', 1, true, 'regressive-dental']] },
       { w: 'зверь', src: 'DP p. 80', c: [['з', 1, true, 'regressive-dental']] },
-      // Doubled л and р (D&P p. 80; Grayson p. 209 rules 1 and 2).
-      { w: 'гулли\'вая', src: 'DP p. 80 (geminate)', c: [['л', 1, true, 'geminate'], ['л', 2, true, 'agent-vowel']] },
+      // Doubled л and р (D&P p. 80; Grayson p. 209 rules 1 and 2). Lane 157: inside a word Grayson reads ⟨лл⟩ and ⟨рр⟩ as ONE
+      // consonant (pp. 228-229; geminates.ts), so the first letter of гулливая's лл and иррегулярно's рр is silent (palReason
+      // 'cluster') and the second carries the softness. D&P print both soft; эллин is Grayson's own doubled example and stays.
+      { w: 'гулли\'вая', src: 'DP p. 80 (geminate); Grayson p. 229 (one л)', c: [['л', 1, false, 'cluster'], ['л', 2, true, 'agent-vowel']] },
       { w: 'э\'ллин', src: 'DP p. 80 (geminate)', c: [['л', 1, true, 'geminate']] },
-      { w: 'иррегуля\'рно', src: 'DP p. 80 (geminate)', c: [['р', 1, true, 'geminate']] },
+      { w: 'иррегуля\'рно', src: 'DP p. 80 (geminate); Grayson p. 228 (one р)', c: [['р', 1, false, 'cluster'], ['р', 2, true, 'agent-vowel']] },
       // ч as a trigger (D&P p. 81; Grayson is silent on these pages: NOT ESTABLISHED for him).
       { w: 'лётчик', src: 'DP p. 81 (Grayson pp. 193-211 are silent on ч as a trigger)', c: [['т', 1, true, 'regressive-dental']] },
       { w: 'ме\'длить', src: 'DP p. 81', c: [['д', 1, true, 'regressive-dental']] },

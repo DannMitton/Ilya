@@ -26,7 +26,17 @@ describe('silent letters from the deletion rule', () => {
 	});
 	it('explain русский’s second с with the сс line, citing p. 233', () => {
 		const b = lookupBlurb(silent('с', { geminateSimplified: true, clusterSource: 'сс' }));
-		expect(String(b.blurb)).toContain('the doubled ⟨сс⟩ is pronounced as a single /s/');
+		expect((b.blurb as { en: string }).en).toBe('In русский and every form of it, sing ⟨сс⟩ as one consonant.');
+		expect((b.blurb as { fr: string }).fr).toContain('chantez ⟨сс⟩ comme une seule consonne');
 		expect(b.citation).toBe('p. 233');
+	});
+	it.each([
+		['р', 'рр', 'p. 228'], ['в', 'вв', 'p. 228'], ['б', 'бб', 'p. 228'], ['к', 'кк', 'p. 229'],
+		['л', 'лл', 'p. 229'], ['м', 'мм', 'p. 230'], ['п', 'пп', 'p. 230'], ['ф', 'фф', 'p. 231'],
+	])('explain a doubled ⟨%s⟩ read as one consonant (%s, Grayson pp. 228-231), in English and French', (c, pair, page) => {
+		const b = lookupBlurb(silent(c, { geminateSimplified: true, clusterSource: pair }));
+		expect((b.blurb as { en: string }).en).toContain(`⟨${pair}⟩`);
+		expect((b.blurb as { fr: string }).fr).toContain(`⟨${pair}⟩`);
+		expect(b.citation).toBe(page);
 	});
 });

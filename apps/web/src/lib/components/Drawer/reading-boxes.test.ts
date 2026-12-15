@@ -18,7 +18,7 @@ describe('the Stage reading box', () => {
 		const src = read('./InspectorPanel.svelte');
 		expect(src).toContain("word.rhymePartner !== undefined ? [{ id: 'rhyme'");
 		expect(src.indexOf("id: 'spot'")).toBeLessThan(src.indexOf("id: 'rhyme'"));
-		expect(src).toContain('<ReadingBoxes boxes={readingBoxes} />');
+		expect(src).toContain('<ReadingBoxes boxes={readingBoxes} {word} {language} />');
 	});
 
 	it('keeps the spot box\'s own class, so the saved-marks test still finds it, and gives the rhyme box another', () => {
@@ -35,5 +35,13 @@ describe('the Stage reading box', () => {
 		const src = read('./InspectorPanel.svelte');
 		expect(src).toContain("note: t(rhymeSetAside ? 'inspector.rhyme.setAside' : 'inspector.rhyme.inForce', language).replace('{word}', word.rhymePartner)");
 		expect(read('./ReadingBoxes.svelte')).toContain('{#if box.note}<p class="reading-box-note {box.id}-note">{box.note}</p>{/if}');
+	});
+
+	it('says, under the boxes, that a loanword is sung as Grayson gives it (lane 157 part 5, wording owed)', () => {
+		const slot = read('./ReadingBoxes.svelte');
+		expect(slot).toContain("f.palReason === 'loanword-hard' || f.exception === 'loanword' || f.clusterSource === 'loanword'");
+		expect(slot).toContain("{#if loanword}<p class=\"reading-box-note loanword-note\">{t('inspector.loanword', language)}</p>{/if}");
+		expect(t('inspector.loanword', 'en')).toContain('(Grayson 2012, p. 344)');
+		expect(t('inspector.loanword', 'fr')).toContain('(Grayson 2012, p. 344)');
 	});
 });
