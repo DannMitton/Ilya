@@ -856,9 +856,9 @@
 
 						<!-- La note sur le /o/, élargie (copie de Dann approuvée le
 						     2026-07-11; décision Kimi : enrichir la note existante, sans
-						     nouveau chrome). Ancre « learn-u3-note-o » : cible du glyphe ⓘ
+						     nouveau chrome). Ancre «&#160;learn-u3-note-o&#160;» : cible du glyphe ⓘ
 						     de la rangée [o] du tableau de calibration. Fondée sur Grayson
-						     (2012), annexe K, « The Story of /o/ », p. 359–397. -->
+						     (2012), annexe K, «&#160;The Story of /o/&#160;», p. 359–397. -->
 						<h4 id="learn-u3-note-o">Un mot sur le /o/</h4>
 						<p>Grayson décrit le /o/ russe comme une légère diphtongue idiomatique [oːʌ], la voyelle se relâchant vers [ʌ], et après des consonnes labiales, un [ʷoːʌ] labialisé. Il ne note jamais ce détail&#160;: il écrit /o/ dans toutes ses transcriptions, et <em>Ilya</em> le suit.</p>
 
@@ -1280,7 +1280,7 @@
 						conserve son lieu et son mode d’articulation habituels. Ces deux gestes
 						s’effectuent simultanément, et non successivement&#160;: c’est pourquoi on
 						parle de coarticulation. Grayson est précis&#160;: la consonne est articulée
-						dans une « integrally palatalized tongue position » (« position linguale intégralement palatalisée ») (Grayson 2012, p. 169). Un [tʲ] palatalisé est
+						dans une «&#160;integrally palatalized tongue position&#160;» («&#160;position linguale intégralement palatalisée&#160;») (Grayson 2012, p. 169). Un [tʲ] palatalisé est
 						un évènement unique, et non un [t] suivi d’un [j]. Le mot тюк se
 						transcrit /tʲuk/&#160;: trois phonèmes. Si ce que vous produisez ressemble à
 						/tjuk/, la langue arrive en retard. Prolongeant ce principe, Grayson
@@ -1294,21 +1294,21 @@
 						Le /k/ de « car » est [k]. Le /k/ de « qui » est [kʲ]. La
 						palatalisation, c’est cette antériorisation anticipée de la langue, et
 						vous l’effectuez sans y penser. Le [ɲ] italien dans « ogni », le /d/
-						français dans « dire »&#160;: chacun mobilise le même geste. Une différence compte&#160;: en anglais, en français et en italien, la palatalisation ne change pas le sens. En russe, elle le change.</p>
+						français dans « dire »&#160;: chacun mobilise le même geste. En anglais, en français et en italien, la palatalisation ne change pas le sens.</p>
 						<p>En russe, la palatalisation signale un changement radical de sens&#160;:
 						мат [mɑt] (<em>échec et mat</em>), мать [mɑtʲ] (<em>mère</em>); брат [brɑt] (<em>frère</em>), брать [brɑtʲ] (<em>prendre</em>). La
 						palatalisation est le seul vecteur de distinction lexicale entre ces
-						paires. Notre tâche est de maitriser consciemment un geste que vous possédez déjà, et de l’appliquer partout où le russe l’exige.</p>
-						<p>Le modèle pratique de Grayson pour ce contrôle est « arch, pronounce, peel » (« arquer, prononcer, décoller ») (Grayson 2012, p. 205). Nous
+						paires. Notre tâche est de maitriser consciemment un geste que nous possédons déjà, et de l’appliquer partout où le russe l’exige.</p>
+						<p>Le modèle pratique de Grayson pour ce contrôle est «&#160;arch, pronounce, peel&#160;» («&#160;arquer, prononcer, décoller&#160;») (Grayson 2012, p. 205). Nous
 						pourrions reformuler cela en Préparer, Prononcer, Décoller, où
 						« Préparer » désigne l’anticipation de la voute linguale qui prévient la
 						séquence [C]+[j] contre laquelle Grayson nous met en garde. Le dos de la
 						langue s’arque vers la voute du palais dur; la consonne est prononcée
 						tandis que la langue maintient cette position arquée; le dorsum se
-						décolle rapidement à mesure que la voyelle suivante se déploie.  Travaillez lentement avec des consonnes
+						décolle rapidement à mesure que la voyelle suivante se déploie. Travaillez lentement avec des consonnes
 						familières (/tʲ/, /dʲ/, /ɲ/) dans des séquences VCV avant de tenter des
 						combinaisons plus exposées, puis parcourez l’ensemble de l’inventaire
-						vocalique. </p>
+						vocalique.</p>
 						<table>
 						<colgroup>
 						<col />
@@ -1403,13 +1403,13 @@
 						(Mitton 2020, pp. 20, 38; Bolla 1981, p. 8). Les mesures acoustiques du russe
 						chanté confirment que les effets sur les résonances du conduit vocal
 						sont présents mais subtils&#160;: <em>f</em><sub>R2</sub> s’élève tandis que
-						<em>f</em><sub>R1</sub> s’abaisse, comme pour le [i] (Mitton 2020, pp. 131–132).</p>
+						<em>f</em><sub>R1</sub> s’abaisse, vers le profil du [i] (Mitton 2020, pp. 131–132).</p>
 						<h4 id="learn-u6-signals">Comment repérer la palatalisation à l’écrit?</h4>
 						<p>Les voyelles ne peuvent pas être palatalisées. La palatalisation ne
 						s’applique qu’aux consonnes. Pourtant, dans les textes cyrilliques,
 						c’est le plus souvent dans les lettres-voyelles que la palatalisation se
 						signale. Elle est également indiquée par le signe mou. Grayson préfère
-						le terme générique « indicator letters » (« lettres indicatrices ») pour
+						le terme générique «&#160;indicator letters&#160;» («&#160;lettres indicatrices&#160;») pour
 						désigner les lettres cyrilliques qui signalent la palatalisation. Je
 						préfère le terme plus descriptif, et tout aussi inventé, d’« agents
 						palatalisants ». Ils comprennent&#160;:</p>
@@ -1445,7 +1445,6 @@
 						palatalisé palatalise le ⟨с⟩ qui le précède. Toujours vers la gauche. En pratique, la langue prend cette posture antérieure en [i] bien avant que la consonne palatalisée qui la provoque ne soit même prononcée. Deux consonnes russes, ⟨ч⟩ /tʃʲ/ et ⟨щ⟩ /ʃʲʃʲ/, sont
 						intrinsèquement palatalisées (et les marqueurs de palatalisation
 						figurent dans leurs valeurs API par défaut en conséquence).</p>
-						
 						<p>Une transcription en API est infiniment plus lisible. En API, la
 						palatalisation est marquée par un symbole unique et cohérent&#160;: le [ʲ] en
 						exposant qui suit la consonne. Grayson adopte cette notation à la suite
@@ -1574,21 +1573,20 @@
 						sont presque jamais palatalisées. Ici, elles jouent le rôle de murs contre la
 						palatalisation régressive. Dans большой, le ⟨ь⟩ palatalise le ⟨л⟩, mais
 						le ⟨ш⟩ à sa gauche est imperméable. La palatalisation s’arrête, et le
-						⟨б⟩ conserve sa dureté. </p>
+						⟨б⟩ conserve sa dureté.</p>
 						<p>Une voyelle interrompt la chaine consonantique, mais la voyelle peut elle-même être
 						le dernier élément influencé&#160;: si elle se retrouve prise entre deux
 						consonnes palatalisées (en position interpalatale), elle s’antériorise
-						(voir section 3). La voyelle elle-même n’est pas palatalisée; elle s’antériorise en raison de la mécanique du corps. Le principe d’« économie des gestes de parole »
+						(voir section 3). Elle s’antériorise en raison du mouvement de la langue. Le principe d’« économie des gestes de parole »
 						de Lindblom (1983) suggère que, dans la parole humaine, les valeurs
 						extrêmes des paramètres articulatoires tendent à être évitées. La langue
 						est en position arquée pour les phonèmes qui précèdent et qui suivent la
 						voyelle; la voyelle prise en étau palatal ne retournera donc pas
 						entièrement à sa position de base, et s’antériorise vers un allophone
 						plus clair. C’est ainsi que l’antériorisation interpalatale transforme
-						[ɑ] en [a] et [ɛ] en [e]. Grayson nous rappelle que « all vowels preceding palatalized consonants are fronted, even more so when interpalatal » (« toutes les voyelles qui précèdent des consonnes palatalisées s’antériorisent, d’autant plus en position interpalatale »),
-						bien que « only [ja], [a], [je], and [e] are formally recognized in Russian lyric diction as secondary allophones » (« seuls [ja], [a], [je] et [e] soient formellement reconnus en diction lyrique russe comme allophones secondaires ») (Grayson 2012, p. 208).</p>
+						[ɑ] en [a] et [ɛ] en [e]. Grayson nous rappelle que «&#160;all vowels preceding palatalized consonants are fronted, even more so when interpalatal&#160;» («&#160;toutes les voyelles qui précèdent des consonnes palatalisées s’antériorisent, d’autant plus en position interpalatale&#160;»),
+						bien que «&#160;only [ja], [a], [je], and [e] are formally recognized in Russian lyric diction as secondary allophones&#160;» («&#160;seuls [ja], [a], [je] et [e] soient formellement reconnus en diction lyrique russe comme allophones secondaires&#160;») (Grayson 2012, p. 208).</p>
 						<h4 id="learn-u6-paired">Consonnes appariées et non appariées</h4>
-						
 						<p>La plupart des consonnes russes sont appariées&#160;: elles existent sous
 						une forme dure et une forme molle, et la distinction entre les deux est
 						phonémique. Cinq consonnes sont non appariées&#160;: trois sont toujours
@@ -1634,7 +1632,7 @@
 						</tr>
 						</tbody>
 						</table>
-						<p>Vingt consonnes en tout. Quinze sont appariées; cinq sont fixes. Pour toute consonne d’un mot russe&#160;: si elle est appariée, cherchez un agent à sa
+						<p>Vingt consonnes en tout. Quinze sont appariées; cinq sont fixes. Prenez n’importe quelle consonne d’un mot russe. Si elle est appariée, cherchez un agent à sa
 						droite. Si elle est toujours dure, c’est un mur. Si elle est toujours
 						molle, c’est un agent.</p>
 						<h4 id="learn-u6-clusters">La palatalisation régressive dans les groupes consonantiques</h4>
@@ -1707,7 +1705,7 @@
 						la consonne qui la suit. Considérons первый /ˈpʲerʲ vɨj/ (« premier »)&#160;:
 						le ⟨е⟩ accentué palatalise le ⟨р⟩ à sa droite, bien qu’aucun agent
 						palatalisant n’apparaisse après lui. Il en va de même dans верность
-						/ˈvʲerʲ nʌsʲtʲ/ (« fidélité »). Les propres exemples de Grayson pour cette règle incluent смерть /ˈsʲmʲerʲtʲ/ (« mort ») et терпеть /tʲirʲ ˈpʲetʲ/ (« endurer »), où dans chaque cas la voyelle antérieure accentuée palatalise le /r/ à sa droite. C’est la seule consonne du russe qui se
+						/ˈvʲerʲ nʌsʲtʲ/ (« fidélité »). Les propres exemples de Grayson pour cette règle incluent смерть /sʲmʲerʲtʲ/ (« mort ») et терпеть /tʲirʲ ˈpʲetʲ/ (« endurer »), où dans chaque cas la voyelle antérieure accentuée palatalise le /r/ à sa droite. C’est la seule consonne du russe qui se
 						palatalise dans cette direction, et uniquement dans ces conditions&#160;:
 						syllabe accentuée, voyelle antérieure, immédiatement avant le roulé.
 						</p>
@@ -1750,7 +1748,6 @@
 						«&#160;Le i vélaire [ɨ]&#160;» ci-dessous)&#160;: le i vélaire [ɨ] apparait ici parce que
 						la palatalisation ne s’applique pas à cette terminaison morphologique
 						particulière.</p>
-						
 						<h4 id="learn-u6-velari">Le i vélaire [ɨ]</h4>
 						<p>Le i vélaire est le son vocalique qui apparait lorsque ⟨и⟩ suit une consonne
 						toujours dure (⟨ж⟩, ⟨ш⟩, ⟨ц⟩) ou lorsque certaines terminaisons
@@ -1758,7 +1755,7 @@
 						terminaison ⟨-ский⟩ rencontrée dans симметрический en est un cas.</p>
 						<p>Le symbole est [ɨ], la voyelle centrale fermée non arrondie. La
 						langue s’avance comme pour [i], mais se rétracte en même temps vers le
-						centre de la bouche, à la manière du creux d’une louche. Le français ne connait pas ce son. Partez du [i] de « si », gardez les lèvres étirées, et reculez la langue à mi-chemin vers le [u] de « sou »&#160;: le son s’assombrit, et vous obtenez [ɨ]. Ce n’est pas un son difficile à produire. Ce qui est exigeant, c’est de le produire volontairement et de le soutenir musicalement.</p>
+						centre de la bouche, à la manière du creux d’une louche. Ce son n’existe pas en français. Partez du [i] de «&#160;si&#160;», gardez les lèvres étirées et la mâchoire immobile, et reculez la langue à mi-chemin vers le [u] de «&#160;sou&#160;»&#160;: le son s’assombrit, et vous obtenez [ɨ]. Soutenez-le ensuite sur une note.</p>
 						<p>Le russe fait de cette distinction un principe structurel. Après une
 						consonne palatalisée, ⟨и⟩ sonne [i]&#160;: la langue est déjà en position
 						antérieure, et la voyelle prolonge cette posture. Après une
@@ -1766,15 +1763,15 @@
 						lui interdit), et c’est [ɨ] qui en résulte. Ces deux sons ne sont pas
 						des phonèmes distincts en russe; ce sont des variantes positionnelles
 						d’une même voyelle, conditionnées entièrement par la dureté ou la
-						mollesse de la consonne précédente. </p>
+						mollesse de la consonne précédente.</p>
 						<p>Considérons жить /ʒɨtʲ/ (« vivre »)&#160;: le ⟨ж⟩ toujours dur force le
 						⟨и⟩ à se rétracter vers [ɨ], mais le ⟨ь⟩ palatalise le ⟨т⟩. Ou цирк
 						/tsɨrk/ (« cirque »)&#160;: le ⟨ц⟩ toujours dur rétracte de nouveau la
 						voyelle. Dans les deux cas, la lettre cyrillique est ⟨и⟩, mais le son
 						est [ɨ]. <em>Ilya</em> marque cela automatiquement.</p>
-						<p><strong>Essayez dans <em>Ilya</em>.</strong> Comparez нет /ɲɛt/ (<em>non</em>) avec нот /not/ (<em>des notes</em>). Dans нет, le ⟨е⟩ palatalise le ⟨н⟩ en [ɲ]&#160;: un geste unique, et
+						<p><strong>Essayez dans <em>Ilya</em>.</strong> Comparez нет /ɲɛt/ (<em>non</em>) avec нот /not/ (<em>de notes</em>). Dans нет, le ⟨е⟩ palatalise le ⟨н⟩ en [ɲ]&#160;: un geste unique, et
 						non [nj]. Dans нот, rien ne se palatalise&#160;: le ⟨н⟩ est dur, la voyelle
-						est [o], et le ⟨т⟩ est dur.  Si la palatalisation dans
+						est [o], et le ⟨т⟩ est dur. Si la palatalisation dans
 						нет est audible et que le ⟨н⟩ dans нот est clairement non palatalisé, le
 						système fonctionne.</p>
 						<p>Ce principe se prolonge au-delà de la frontière de mot. Considérons
@@ -1786,7 +1783,7 @@
 						bondir instantanément d’une position vélaire dure vers un [i] pleinement
 						antérieur. La voyelle s’accommode alors de la consonne qui la précède,
 						et se rétracte vers [ɨ]. Le texte cyrillique affiche toujours ⟨и⟩, mais
-						le son est [kɨ ˈɡorʲju]. Le i vélaire suit donc toute consonne dure placée devant ⟨и⟩, et pas seulement les consonnes toujours dures.</p>
+						le son est [kɨ ˈɡorʲju]. Après toute consonne dure, ⟨и⟩ sonne [ɨ], y compris d’un mot à l’autre.</p>
 						<p><strong>Quand le poème rime.</strong> Par défaut, <em>Ilya</em> prononce la terminaison inaccentuée ⟨-кий⟩ (de même ⟨-гий⟩ et ⟨-хий⟩) [kɨj]&#160;: c’est la prononciation scénique, à vélaire dure. La poésie russe ancienne fait souvent rimer cette terminaison avec un ⟨-ой⟩ inaccentué, et Grayson donne la priorité à la rime&#160;: lorsque le poème réunit les deux, chantez ⟨-ий⟩ [ʌj], la voyelle réduite de la section 4 (Grayson 2012, p. 302). Dans «&#160;Ночь печальна, как мечты мои…&#160;» de Bounine, широкой termine le deuxième vers et одинокий le troisième; <em>Ilya</em> prononce donc одинокий avec [kʌj], pour que la rime sonne. <em>Ilya</em> cherche une telle paire à la fin des vers d’une même strophe, à trois vers d’écart au plus. La fiche du mot nomme alors le mot qui rime, et cocher «&#160;Prononciation scénique&#160;» ramène la terminaison à [kɨj].</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
@@ -3341,19 +3338,19 @@
 						where it does not. The /k/ in “car” is [k]. The /k/ in “key” is [kʲ].
 						Palatalization is that anticipatory tongue-fronting, and you perform it
 						without thinking. Italian [ɲ] in “ogni,” English “cute” versus “coot,”
-						French /d/ in “dire”: each involves the same gesture. One difference matters: in English, French, and Italian, palatalization changes no meaning. In Russian, it does.</p>
+						French /d/ in “dire”: each involves the same gesture. In English, French, and Italian, palatalization changes no meaning.</p>
 						<p>In Russian, palatalization signals radical change in meaning: мат [mɑt] (<em>checkmate</em>), мать [mɑtʲ] (<em>mother</em>); брат [brɑt] (<em>brother</em>), брать [brɑtʲ] (<em>to take</em>). Palatalization is the sole carrier of
-						lexical distinction between these pairs. Our task is to bring a gesture you already have under conscious control, and to apply it wherever Russian requires it.</p>
+						lexical distinction between these pairs. Our task is to bring a gesture we already have under conscious control, and to apply it wherever Russian requires it.</p>
 						<p>Grayson’s practical model for this control is “arch, pronounce, peel”
 						(Grayson 2012, p. 205). We might reframe this as Prepare, Pronounce, Peel,
 						where “Prepare” names the anticipatory arch that prevents the [C]+[j]
 						sequence Grayson warns us against. The tongue body arches toward the
 						dome of the hard palate; the consonant is pronounced with the tongue
 						sustaining that arched position; the dorsum peels away rapidly as the
-						next vowel follows.  Practise
+						next vowel follows. Practise
 						slowly with familiar consonants (/tʲ/, /dʲ/, /ɲ/) in VCV groupings
 						before attempting more exposed combinations, then through the full vowel
-						inventory. </p>
+						inventory.</p>
 						<table>
 						<colgroup>
 						<col />
@@ -3446,7 +3443,7 @@
 						pharyngeal resonator and facilitating “open-throated” production: what
 						Italian pedagogy calls <em>la gola aperta</em> (Mitton 2020, pp. 20, 38;
 						Bolla 1981, p. 8). Acoustic measurements of sung Russian confirm that the
-						effects on vocal tract resonances are present but subtle: <em>f</em><sub>R2</sub> rises while <em>f</em><sub>R1</sub> drops, as they do for [i] (Mitton 2020, pp. 131–132).</p>
+						effects on vocal tract resonances are present but subtle: <em>f</em><sub>R2</sub> rises while <em>f</em><sub>R1</sub> drops, toward the profile of [i] (Mitton 2020, pp. 131–132).</p>
 						<h4 id="learn-u6-signals">What Signals Palatalization on the Page? What Do I Look for?</h4>
 						<p>Vowels cannot become palatalized. Palatalization only happens to
 						consonants. But in Cyrillic texts, palatalization is most often encoded
@@ -3482,7 +3479,6 @@
 						Two Russian consonants, ⟨ч⟩ /tʃʲ/ and ⟨щ⟩ /ʃʲʃʲ/, are inherently
 						palatalized (and palatalization markers populate their default IPA
 						values accordingly).</p>
-						
 						<p>An IPA transcription is blessedly more straightforward. In IPA,
 						palatalization is marked by a single, consistent symbol: the superscript
 						[ʲ] following the consonant. Grayson adopts this notation from the 1989
@@ -3609,11 +3605,11 @@
 						5 as consonants that are almost never palatalized. Here they function as walls
 						against regressive palatalization. In большой, the ⟨ь⟩ palatalizes the
 						⟨л⟩, but the ⟨ш⟩ to its left is impervious. The palatalization stops,
-						and the ⟨б⟩ retains its hardness. </p>
+						and the ⟨б⟩ retains its hardness.</p>
 						<p>A vowel stops the
 						consonant-to-consonant chain, but the vowel may itself be the last
 						element to be influenced: if it finds itself sandwiched between two
-						palatalized consonants (interpalatal), it fronts (see Section 3). The vowel itself is not palatalized; it fronts because of how the body moves. Lindblom’s “economy
+						palatalized consonants (interpalatal), it fronts (see Section 3). It fronts because of how the tongue moves. Lindblom’s “economy
 						of speech gestures” rule (1983) suggests: “In human speech extreme
 						values of parameters are avoided.” The tongue is arched for the phonemes
 						before and after the vowel, so the palatally sandwiched vowel will not
@@ -3624,7 +3620,6 @@
 						[ja], [a], [je], and [e] are formally recognized in Russian lyric
 						diction as secondary allophones” (Grayson 2012, p. 208).</p>
 						<h4 id="learn-u6-paired">Paired versus Unpaired</h4>
-						
 						<p>Most Russian consonants are paired: they exist in both hard and soft
 						forms, and the distinction between them is phonemic. Five consonants are
 						unpaired: three are always hard and can never be palatalized; two are
@@ -3668,7 +3663,7 @@
 						</tr>
 						</tbody>
 						</table>
-						<p>Twenty consonants in all. Fifteen are paired; five are fixed. For any consonant in a Russian word: if it is paired, look for an agent to its right. If it
+						<p>Twenty consonants in all. Fifteen are paired; five are fixed. Take any consonant in a Russian word. If it is paired, look for an agent to its right. If it
 						is always hard, it is a wall. If it is always soft, it is an agent.</p>
 						<h4 id="learn-u6-clusters">Regressive Palatalization in Clusters</h4>
 						<p>Not all consonants participate equally in regressive palatalization.
@@ -3735,15 +3730,15 @@
 						neighbours that share their place of articulation. Dentals are the most
 						permissive. Velars and labials are the most restrictive. Dark l and the
 						trill are exceptional even among their own categories.</p>
-						<p><strong>The progressive exception.</strong> Rule 2 holds the one exception to regressive spread, and it runs the other way. The trill /r/ palatalizes progressively
+						<p><strong>The progressive exception.</strong> Rule 2 has the one exception to regressive spread, and it runs the other way. The trill /r/ palatalizes progressively
 						(forward, left to right) when it is preceded by a stressed front vowel:
 						⟨и⟩, ⟨е⟩, or ⟨э⟩. In this configuration, the vowel’s tongue position
 						influences the consonant that follows it. Consider первый /ˈpʲerʲ vɨj/
 						(“first”): the stressed ⟨е⟩ palatalizes the ⟨р⟩ to its right, despite no
 						palatalizing agent appearing after it. The same holds in верность
-						/ˈvʲerʲ nʌsʲtʲ/ (“faithfulness”). Grayson’s own examples for this rule include смерть /ˈsʲmʲerʲtʲ/ (“death”) and терпеть /tʲirʲ ˈpʲetʲ/ (“to endure”), where in each case the stressed front vowel palatalizes the /r/ to its right. This is the only consonant in Russian
+						/ˈvʲerʲ nʌsʲtʲ/ (“faithfulness”). Grayson’s own examples for this rule include смерть /sʲmʲerʲtʲ/ (“death”) and терпеть /tʲirʲ ˈpʲetʲ/ (“to endure”), where in each case the stressed front vowel palatalizes the /r/ to its right. This is the only consonant in Russian
 						that palatalizes in this direction, and only under these conditions:
-						stressed syllable, front vowel, immediately preceding the trill. </p>
+						stressed syllable, front vowel, immediately preceding the trill.</p>
 						<h4 id="learn-u6-practice">Putting It Together</h4>
 						<p>The following worked examples, adapted from Grayson (2012, pp. 210–211),
 						apply the principles from 6.1 through 6.5 in order of increasing
@@ -3778,7 +3773,6 @@
 						lyric diction convention (Grayson 2012, pp. 301–303; see “Velar-i [ɨ]” below): the velar-i [ɨ]
 						appears here because palatalization does not apply to this particular
 						morphological ending.</p>
-						
 						<h4 id="learn-u6-velari">Velar-i [ɨ]</h4>
 						<p>Velar-i is the vowel sound that appears when ⟨и⟩ follows an always-hard consonant (⟨ж⟩,
 						⟨ш⟩, ⟨ц⟩) or when certain morphological endings resist palatalization by
@@ -3789,8 +3783,7 @@
 						the bowl of a ladle. English speakers produce something close to this
 						vowel in unstressed syllables: the second vowel in “roses” or “needed,”
 						where the tongue sits high but uncommitted to either front or back
-						position. It is not a difficult sound to produce. It is challenging to
-						produce on purpose, and to sustain musically, because anglophones rarely
+						position. The challenge is to produce it on purpose and sustain it musically, because anglophones rarely
 						need to distinguish it from [ɪ]. English speakers unwittingly achieve
 						[ɨ] as [ɪ] gets coloured by [ɫ] on the way to [k] in “milk” when it is
 						spoken casually.</p>
@@ -3799,7 +3792,7 @@
 						the tongue cannot front (the consonant forbids it), and [ɨ] results. The
 						two sounds are not separate phonemes in Russian; they are positional
 						variants of a single vowel, conditioned entirely by the hardness or
-						softness of the preceding consonant. </p>
+						softness of the preceding consonant.</p>
 						<p>Consider жить /ʒɨtʲ/ (“to live”): the always-hard ⟨ж⟩ forces the ⟨и⟩
 						to retract to [ɨ], but the ⟨ь⟩ palatalizes the ⟨т⟩. Or цирк /tsɨrk/
 						(“circus”): the always-hard ⟨ц⟩ again retracts the vowel. In both cases,
@@ -3818,7 +3811,7 @@
 						into the vowel that begins Игорю. The tongue cannot leap instantaneously
 						from a hard velar position into a fully fronted [i]. Instead, the vowel
 						accommodates the consonant that precedes it, retracting to [ɨ]. The
-						Cyrillic text still reads ⟨и⟩, but the sound is [kɨ ˈɡorʲju]. Velar-i, then, follows any hard consonant before ⟨и⟩, not only the always-hard ones.</p>
+						Cyrillic text still reads ⟨и⟩, but the sound is [kɨ ˈɡorʲju]. After any hard consonant, ⟨и⟩ sounds [ɨ], across a word boundary too.</p>
 						<p><strong>When the poem rhymes.</strong> By default, <em>Ilya</em> reads the unstressed ending ⟨-кий⟩ (likewise ⟨-гий⟩ and ⟨-хий⟩) as [kɨj]: the stage reading, with a hard velar. Older Russian verse often rhymes this ending with an unstressed ⟨-ой⟩, and Grayson gives the rhyme precedence: where the poem pairs the two, sing ⟨-ий⟩ as [ʌj], the reduced vowel of Section 4 (Grayson 2012, p. 302). In Bunin’s «Ночь печальна, как мечты мои…», широкой ends the second line and одинокий the third, so <em>Ilya</em> reads одинокий with [kʌj] to match. <em>Ilya</em> looks for such a pair at the ends of lines in the same stanza, up to three lines apart. The word’s card then names the rhyming word, and ticking Stage reading brings the ending back to [kɨj].</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
