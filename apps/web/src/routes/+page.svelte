@@ -97,7 +97,7 @@
 	import Paper from '$lib/components/Paper/Paper.svelte';
 	import ReadingAid from '$lib/components/ReadingAid.svelte';
 import InstallPrompt from '$lib/components/InstallPrompt.svelte';
-	import { firstLanguage } from '$lib/first-language'; import { FIRST_SUCCESS_KEY, pastFirstSuccess, recordFirstSuccess } from '$lib/first-success'; import { arrivals, closesDrawer } from '$lib/arrival-close.svelte'; import { attachAppHistory, writeTab, writeHeading, pushDrawerEntry, consumeDrawerEntry } from '$lib/reading-screens.svelte'; import { READING_VIEW_KEY, readingViewFor, storedReadingView } from '$lib/reading-aid';
+	import { firstLanguage } from '$lib/first-language'; import { FIRST_SUCCESS_KEY, pastFirstSuccess, recordFirstSuccess } from '$lib/first-success'; import { arrivals, closesDrawer } from '$lib/arrival-close.svelte'; import { attachAppHistory, writeTab, writeHeading, pushDrawerEntry, consumeDrawerEntry } from '$lib/reading-screens.svelte'; import { ReadingViewChoice } from '$lib/reading-view.svelte';
 import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import ReadingPaper from '$lib/components/Paper/ReadingPaper.svelte';
 	import DeskHead from '$lib/components/DeskHead.svelte';
@@ -142,8 +142,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// N.115: what a closed band says, pure and tested. See `bandState.ts`.
 	import {
 		pieceStateLine,
-		repertoireStateLine,
-		repertoireCount,
+		repertoireStateLine, repertoireCount,
 		analysisStateLine,
 		inputStateLine,
 		notationStateLine,
@@ -1523,21 +1522,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	/* Leaving portrait, or leaving Transcription, returns to the page. The aid
 	   is a portrait reading of the transcription and has no meaning anywhere
 	   else, and a singer who rotates back should meet the artefact. */
-	/* Lane 148 fix 2: on a phone held upright TEXT opens in the reading view once there is text. Lane 158 (Dann 2026-12-15): the
-	   singer's choice there is kept across visits (`READING_VIEW_KEY`); turning the phone sideways shows the page, and a choice
-	   made sideways lasts until the phone turns again (`readingViewFor`). */
-	let rememberedView = $state<'page' | 'aid' | null>(null), sinceTurn = $state<'page' | 'aid' | null>(null), heldUpright: boolean | null = null;
-	function chooseView(next: 'page' | 'aid') {
-		if (isPhone && phonePortrait) { rememberedView = next; try { localStorage.setItem(READING_VIEW_KEY, next); } catch { /* private browsing: kept for this visit */ } }
-		else sinceTurn = next;
-		void showPortraitView(next);
-	}
-	$effect(() => {
-		const upright = isPhone && phonePortrait;
-		if (upright !== heldUpright) { heldUpright = upright; sinceTurn = null; }
-		if (!isMobile || destination !== 'studio' || studioDocument !== 'text') { portraitView = 'page'; sinceTurn = null; }
-		else portraitView = readingViewFor({ phonePortrait: upright, hasText: effectiveLines.length > 0, remembered: rememberedView, sinceTurn });
-	});
+	/* Lane 148 fix 2 and lane 158: on a phone held upright TEXT opens in the reading view; the singer's choice is kept (`reading-view.svelte.ts`). */
+	const readingView = new ReadingViewChoice();
+	const chooseView = (next: 'page' | 'aid') => { readingView.choose(next, isPhone && phonePortrait, localStorage); void showPortraitView(next); };
+	$effect(() => { portraitView = readingView.view(isMobile && destination === 'studio' && studioDocument === 'text', isPhone && phonePortrait, effectiveLines.length > 0); });
 	/* Lane 148 fixes 1 and 3: a real paste closes CONTROLS (`arrival-close.svelte.ts`); the first success lets the install banner rise. */
 	let firstSuccess = $state(false), seenPastes = 0;
 	function stepAside() { if (closesDrawer(isMobile, drawerRaised)) { drawerRaised = false; void tick().then(() => mainContentEl?.focus({ preventScroll: true })); } }
@@ -3160,7 +3148,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   stack shows it, else the count of VERIFY words on the page, which reads
 	   `effectiveLines`, the lines `Paper` draws, so it follows the shown witness
 	   and is the same on MELODY. */
-	/* Lane 158 (Dann 2026-12-15): the blank, never-stored open song is the list's placeholder and is not counted until it has words. */
+	/* Lane 158: the blank, never-stored open song is not counted until it has words (`repertoireCount`). */
 	const repertoireStateText = $derived(repertoireStateLine(repertoireCount(songRows.length, songs.some((song) => song.id === doc.id), lyricsHas || poemHas || doc.source != null), language));
 	const analysisStateText = $derived(
 		analysisStateLine(
@@ -3669,7 +3657,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		try {
 			language = firstLanguage(localStorage.getItem('ilya:language'), navigator.languages); // lane 148 fix 7: a French browser opens in French; never saved
 			firstSuccess = pastFirstSuccess(localStorage.getItem(FIRST_SUCCESS_KEY), opened?.pointer.songCount ?? 0);
-			rememberedView = storedReadingView(localStorage.getItem(READING_VIEW_KEY)); // lane 158
+			readingView.restore(localStorage); // lane 158
 			restoreIpaPrefs();
 			/* `ilya:drawerCollapsed` is retired (N.108 increment 1a): not read, and not cleared from the singer's device. */
 			/* N.73 S3 ship two, THE STORED-TAB MIGRATION. Every stored value is
@@ -4313,18 +4301,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				<div class="portrait-stage">
 					<div class="stage-page" class:offstage={portraitView === 'aid'} inert={portraitView === 'aid'}>
 						{#if effectiveLines.length > 0}
-							<!-- ONE labelled action, ABOVE the page and never on it (lane 158, Dann 2026-12-15). It sat under the page
-							     until the singer's choice of view was remembered across visits; a singer who reopens on the page must
-							     see the way back without scrolling the whole song. It mirrors the reading view's own band, THE PAGE:
-							     same sage, same place, and each names where it goes. -->
-							<button
-								class="portrait-action"
-								type="button"
-								onclick={() => chooseView('aid')}
-							>
-								{t('aid.label', language)}
-								<span class="portrait-action-chevron" aria-hidden="true">&rsaquo;</span>
-							</button>
+							<!-- ONE labelled action, ABOVE the page and never on it (lane 158): a singer who reopens on the page sees the way back. -->
+							<button class="portrait-action" type="button" onclick={() => chooseView('aid')}>{t('aid.label', language)}<span class="portrait-action-chevron" aria-hidden="true">&rsaquo;</span></button>
 						{/if}
 						{@render transcriptionPaper()}
 					</div>
