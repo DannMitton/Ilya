@@ -57,13 +57,14 @@
 </script>
 
 <section class="reading-aid" lang={language === 'fr' ? 'fr' : 'en'}>
-	<button class="aid-return" type="button" onclick={onreturn}>
-		<span class="aid-return-chevron" aria-hidden="true">&lsaquo;</span>
-		{t('portrait.thePage', language)}
+	<!-- Lane 158 (Dann 2026-12-15): on a phone held upright the band carries the second way to the page, turning sideways, as a small
+	     line under its name. The name stays THE PAGE alone (aria-label); the line is the button's description. -->
+	<button class="aid-return" type="button" onclick={onreturn} aria-label={t('portrait.thePage', language)} aria-describedby={phone ? 'aid-sideways' : undefined}>
+		<span class="aid-return-name"><span class="aid-return-chevron" aria-hidden="true">&lsaquo;</span>{t('portrait.thePage', language)}</span>
+		{#if phone}<span class="aid-sideways" id="aid-sideways">{t('aid.phoneNotice', language)}</span>{/if}
 	</button>
 
 	<p class="aid-label">{t('aid.label', language)}</p>
-	{#if phone}<p class="aid-notice">{t('aid.phoneNotice', language)}</p>{/if}
 
 	<div class="aid-scroll">
 		{#each verses as verse, verseIndex}
@@ -129,6 +130,21 @@
 		margin-right: 0.4em;
 	}
 
+	.aid-return-name,
+	.aid-sideways {
+		display: block;
+	}
+
+	/* The sideways line: cream on sage jewel, 5.29:1, so AA at any size. Sentence case and plain spacing, so it reads as a
+	   note under the band's name and not as a second name. */
+	.aid-sideways {
+		margin-top: 0.2rem;
+		font-size: 0.75rem;
+		font-weight: 400;
+		letter-spacing: 0.01em;
+		text-transform: none;
+	}
+
 	.aid-return:focus-visible {
 		outline: 2px solid var(--paper-cream, #F0EBE0);
 		outline-offset: -4px;
@@ -145,17 +161,6 @@
 		text-align: center;
 		margin: 0;
 		padding: 0.75rem 1rem 0.25rem;
-	}
-
-	/* The phone's notice under the label (lane 148 fix 2): a quiet sentence, in sentence case. */
-	.aid-notice {
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.8rem;
-		line-height: 1.4;
-		color: var(--ink-secondary, #4a4540);
-		text-align: center;
-		margin: 0;
-		padding: 0.25rem 1.5rem 0.5rem;
 	}
 
 	/* ── The stacks ────────────────────────────────────────── */

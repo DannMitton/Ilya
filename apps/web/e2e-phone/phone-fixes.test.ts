@@ -9,7 +9,7 @@ import path from 'path';
 
 const POEM = 'Средь шумного бала, случайно,\nВ тревоге мирской суеты';
 const FIXTURE = path.resolve(process.cwd(), 'src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml');
-const W = { en: { text: 'TEXT', notice: 'Resized for your phone.', door: 'Open VOICE', reason: 'on this phone' }, fr: { text: 'TEXTE', notice: 'Adapté à votre téléphone.', door: 'Ouvrir VOIX', reason: 'sur ce téléphone' } };
+const W = { en: { text: 'TEXT', notice: 'or turn your phone sideways', page: 'Page layout', door: 'Open VOICE', reason: 'on this phone' }, fr: { text: 'TEXTE', notice: 'ou tournez votre téléphone à l’horizontale', page: 'Mise en page', door: 'Ouvrir VOIX', reason: 'sur ce téléphone' } };
 
 async function open(page: Page, lang: 'en' | 'fr', declined = true) {
 	await page.addInitScript(([l, d]) => { localStorage.setItem('ilya:language', l); if (d) localStorage.setItem('ilya:installDeclinedAt', new Date().toISOString()); }, [lang, declined] as const);
@@ -35,7 +35,9 @@ for (const lang of ['en', 'fr'] as const) {
 			await expect(page.locator('.drawer-pull')).toHaveText(new RegExp(W[lang].text));
 			await paste(page, POEM);
 			await expect(page.locator('.drawer-pull')).toHaveAttribute('aria-expanded', 'false');
-			await expect(page.locator('.stage-aid .aid-notice')).toContainText(W[lang].notice, { timeout: 45_000 });
+			await expect(page.locator('.stage-aid .aid-sideways')).toHaveText(W[lang].notice, { timeout: 45_000 });
+			await expect(page.locator('.aid-return'), 'the band is named THE PAGE alone').toHaveAccessibleName(W[lang].page);
+			await expect(page.locator('.aid-return')).toHaveAccessibleDescription(W[lang].notice);
 			await expect(page.locator('.stage-page')).toHaveAttribute('inert', '');
 			await page.locator('.aid-return').click();
 			await expect(page.locator('.stage-aid')).toHaveAttribute('inert', '');

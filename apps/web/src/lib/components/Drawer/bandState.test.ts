@@ -275,3 +275,17 @@ describe('N.201 verifyCountLine and analysisStateLine', () => {
 		expect(analysisStateLine(null, null, 2, 'en')).toBe('2 to verify');
 	});
 });
+
+import { repertoireCount } from './bandState';
+describe('lane 158 repertoireCount', () => {
+	it('leaves out the blank, unsaved open song, so a new tab says nothing', () => {
+		expect(repertoireCount(1, false, false)).toBe(0);
+		expect(repertoireStateLine(repertoireCount(1, false, false), 'en')).toBe('');
+		expect(repertoireCount(3, false, false)).toBe(2);
+	});
+	it('counts the open song once it has words, or once it is stored', () => {
+		expect(repertoireCount(1, false, true)).toBe(1);
+		expect(repertoireCount(1, true, false)).toBe(1);
+		expect(repertoireCount(3, true, true)).toBe(3);
+	});
+});

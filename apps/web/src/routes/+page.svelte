@@ -143,6 +143,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import {
 		pieceStateLine,
 		repertoireStateLine,
+		repertoireCount,
 		analysisStateLine,
 		inputStateLine,
 		notationStateLine,
@@ -3159,7 +3160,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   stack shows it, else the count of VERIFY words on the page, which reads
 	   `effectiveLines`, the lines `Paper` draws, so it follows the shown witness
 	   and is the same on MELODY. */
-	const repertoireStateText = $derived(repertoireStateLine(songRows.length, language));
+	/* Lane 158 (Dann 2026-12-15): the blank, never-stored open song is the list's placeholder and is not counted until it has words. */
+	const repertoireStateText = $derived(repertoireStateLine(repertoireCount(songRows.length, songs.some((song) => song.id === doc.id), lyricsHas || poemHas || doc.source != null), language));
 	const analysisStateText = $derived(
 		analysisStateLine(
 			selectedWord,

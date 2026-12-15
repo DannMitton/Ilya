@@ -49,6 +49,6 @@ test.describe('tablet', () => {
 		await expect(page.locator('.stage-aid')).toHaveAttribute('inert', '', { timeout: 45_000 });
 		await page.locator('.portrait-action').click();
 		await expect(page.locator('.aid-label')).toBeVisible();
-		await expect(page.locator('.aid-notice')).toHaveCount(0);
+		await expect(page.locator('.aid-sideways')).toHaveCount(0);
 	});
 });
