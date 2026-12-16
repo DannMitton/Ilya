@@ -323,8 +323,9 @@ export function reslicedSyllables(
 		// Global open syllabification for non-overridden words
 		return openSyllabify(word.syllables, word.typedBreaks);
 	}
-	// No transform: keep engine defaults
-	return undefined;
+	// Lane 161: else a long consonant stays whole in the later syllable, on the page and on MELODY's notes alike (Dann,
+	// 2026-12-16: one document seen from two sides); `undefined` where nothing moves keeps the engine's division
+	return geminateOnset(word.syllables, lettersOf(word), word.typedBreaks);
 }
 
 function applyOpenSyllabificationToLineWords(
@@ -334,9 +335,7 @@ function applyOpenSyllabificationToLineWords(
 ): WordStackData[] {
 	return words.map((word, idx) => {
 		try {
-			// Lane 161: with no other re-division, the page keeps a long consonant whole in the later syllable (geminate-letters.ts)
-			const resliced = reslicedSyllables(word, syllableOverrides, globalOpenSyllabification)
-				?? (word.isProclitic || word.isEnclitic ? undefined : geminateOnset(word.syllables, lettersOf(word), word.typedBreaks));
+			const resliced = reslicedSyllables(word, syllableOverrides, globalOpenSyllabification);
 			if (!resliced) return word;
 
 			let ipa = rebuildIpaFromSyllables(resliced);

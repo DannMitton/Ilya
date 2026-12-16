@@ -15,8 +15,9 @@
  * word's letters and gives each half of a long consonant to its own letter (с [ʃ], ш [ʃ]; д [tʃ], ш [ʃ]; т [t], ц [ts]). Its
  * output is display only: the engine's log, syllables, and IPA are untouched, so MELODY and INSIGHTS read what they read before.
  *
- * NOT in MELODY by default: the score's division (`reslicedSyllables`, pairings.ts) still splits ван|на across two notes, and
- * shows two symbols there in both notations. Whether MELODY's notes should follow the page's default is Dann's to rule.
+ * MELODY follows (Dann, 04:33 UTC: "a single document underneath that exhibits the same information from different POVs"):
+ * the default sits in `reslicedSyllables`, the one rule the page and the score's notes share (N.159), so ванна's second note
+ * carries [nnɑ] or [nːɑ]. The Cyrillic under the notes is the score's own and does not move.
  *
  * WHEN IT FAILS: a chip shows [ʃː] with the toggle on doubled, or the paper shows [ˈvɑn nɑ] for ванна with no drag, or dragging
  * one half of бесшумно changes nothing. `geminate-letters.test.ts` pins these.
