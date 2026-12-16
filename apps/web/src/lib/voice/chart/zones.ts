@@ -10,9 +10,9 @@
  *      gives the guard at `CalibrationWizard.svelte`'s `withPlausibility` (`windowFor` in `engine/plausibility.ts`, the declared type, and
  *      `anchorF1sFor(profile)`), so a singer who sees a guard area sees the window the guard applies. The six Bozeman vowels [i e ɛ ɑ o u]
  *      take the band the declared type fixes, margins applied; it does not move when vowels are sung (Dann 2026-11-12 23:49, "1";
- *      2026-11-13 00:04). For a personal voice (five stable core vowels, `isPersonal`) the four lavender vowels [ɪ ɨ a ʌ] take the guard's
+ *      2026-11-13 00:04). For a personal voice (all seven core vowels sung, `isPersonal`) the four lavender vowels [ɪ ɨ a ʌ] take the guard's
  *      window centred on her own anchors (`expectedF1`), and their fR2 centre stays on the type's template ("zones stay", ruling 5).
- *   2. A LAVENDER AREA OF A VOICE NOT YET PERSONAL IS DRAWN ROUND ITS PLACEHOLDER AND CARRIES `basis: 'placeholder'`. Below five stable core
+ *   2. A LAVENDER AREA OF A VOICE NOT YET PERSONAL IS DRAWN ROUND ITS PLACEHOLDER AND CARRIES `basis: 'placeholder'`. Below the seven core
  *      vowels the placeholder dot for [ɪ ɨ a ʌ] is derived from the template's anchors alone (`stand-ins.ts`, the not-personal branch), so
  *      the area is drawn from those same anchors, with the guard's margins. The dot can then never sit outside its own area, which it
  *      could when the area followed her sung anchors and the dot did not (Fable measured Dann's [ɪ] 1.24 and [ɨ] 0.28 semitones past their
