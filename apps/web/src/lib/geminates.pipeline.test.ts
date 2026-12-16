@@ -9,7 +9,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { processText } from '$lib/pipeline';
-import { applyOpenSyllabificationToLines, applySyllableOverride } from '$lib/syllable-utils';
+import { applyOpenSyllabificationToLines, applySyllableOverride, reslicedSyllables } from '$lib/syllable-utils';
 import { shownIpa, displayedWords, adjacentCliticReconFlags } from '$lib/components/Paper/shown-ipa';
 import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
 import type { SyllableOverride } from '$lib/types';
@@ -118,4 +118,15 @@ describe('a dragged split prints two symbols in both notations, and rejoining re
 			expect(shown(text, true, rejoined)).toBe(mark);
 		});
 	}
+});
+
+describe('MELODY shares the page\'s division (Dann, 2026-12-16 04:33 UTC: one document from two sides)', () => {
+	it('reslicedSyllables, the rule the score\'s notes read (pairings.ts drawPairings), gives ва|нна by default', () => {
+		const w = word0('ванна');
+		expect(reslicedSyllables(w, undefined, false)?.map((s) => s.ipa)).toEqual(['vɑ', 'nnɑ']);
+	});
+	it('a drag outranks it, as on the page', () => {
+		const w = { ...word0('ванна'), lineIndex: 0, wordIndex: 0 };
+		expect(reslicedSyllables(w, new Map([['0-0', { boundaries: [2] }]]), false)?.map((s) => s.ipa)).toEqual(['vɑn', 'nɑ']);
+	});
 });
