@@ -113,9 +113,9 @@ test.describe('L4: a link to record vowels, beside L1, where the findings rest o
 		await toInsights(page);
 		await expect(page.locator('.insights-container').getByRole('button', { name: 'Capter vos voyelles' }).last()).toBeVisible({ timeout: 20_000 });
 	});
-	test('is not drawn when the singer\'s own profile stands, five of the six core vowels (the Method line then rests on the singer’s samples; lane 67)', async ({ page }) => {
+	test('is not drawn when the singer\'s own profile stands, all seven core vowels (the Method line then rests on the singer’s samples; lane 162)', async ({ page }) => {
 		test.setTimeout(90_000);
-		await open(page, { formants: { ...FOUR, 'ɛ': R(577, 1311), 'ɑ': R(617, 1013) } });
+		await open(page, { formants: { ...FOUR, 'ɛ': R(577, 1311), 'ɑ': R(617, 1013), o: R(489, 826) } });
 		await toInsights(page);
 		await expect(shares(page)).toBeVisible({ timeout: 20_000 });
 		await expect(page.locator('.insights-container').getByRole('button', { name: /^(Record your vowels|Carry on recording|Record a vowel again)$/ })).toHaveCount(0);
@@ -159,7 +159,7 @@ test.describe('L6: INPUT and VOICE, in the blank page\u2019s squircle for a piec
 		await expect(page.locator('[data-band-head="input"]')).toBeInViewport();
 	});
 	test('over the capture screen it is dropped, and never answered later', async ({ page }) => {
-		await open(page);
+		await open(page, { formants: { ...FOUR, 'ɛ': R(577, 1311), 'ɑ': R(617, 1013), o: R(489, 826) } }); // lane 162: "Carry on recording" needs the seven core vowels saved
 		await shutInput(page);
 		await expandStation(page, 'Voice');
 		await noScore(page);

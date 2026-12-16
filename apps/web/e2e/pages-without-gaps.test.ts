@@ -244,7 +244,7 @@ test('a placeholder baritone, French, song 1: MELODY then INSIGHTS reach no foot
 		expect(sheets, `${doc}: there is something to print`).toBeGreaterThan(0);
 		// It is the placeholder page, not the withheld one: the French lede or the placeholder subtitle is on it.
 		const text = await page.locator(doc === 'markup' ? '.markup-paper-container' : '.insights-container').innerText();
-		expect(text, `${doc}: drawn from placeholder values`).toMatch(/valeurs par défaut/i);
+		expect(text, `${doc}: drawn from research-based values`).toMatch(/valeurs fondées sur la recherche/i); // lane 162's term (Dann 2026-12-16 18:09 UTC)
 		expect(await overlaps(page, `placeholder baritone, ${doc}, fr`), `${doc}: nothing reaches a footer`).toEqual([]);
 		const pdf = await page.pdf({ preferCSSPageSize: true, printBackground: true });
 		expect(pdfPageCount(pdf), `${doc}: pages printed against sheets on screen`).toBe(sheets);

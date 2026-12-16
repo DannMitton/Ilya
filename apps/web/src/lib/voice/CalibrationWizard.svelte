@@ -49,7 +49,7 @@
 	import VowelCapture from '$lib/voice/VowelCapture.svelte';
 	import MicBefore from '$lib/voice/MicBefore.svelte';
 	import { addTake, type TakeRecord } from '$lib/voice/takes';
-	import { openRetake, openTour, type Opening } from '$lib/voice/chart/opening';
+	import { openTour, type Opening } from '$lib/voice/chart/opening';
 	import { landingFor, requestRefused, type CharacteristicField, type VoiceRequest, type VoiceSeam } from '$lib/voice/seam';
 	import TakeLine from '$lib/voice/TakeLine.svelte';
 	import type { TakePart } from '$lib/voice/take-line';
@@ -65,7 +65,7 @@
 	} from '$lib/voice/engine/readiness';
 	import type { IntakeAnswers, Pitch } from '@ilya/score-parser';
 		import { applyIghDivergence } from '$lib/voice/engine/divergence';
-	import { anchorF1sFor, checkPlausibility, buildPlausibilityEvent, keepReading } from '$lib/voice/engine/plausibility';
+	import { anchorF1sFor, checkPlausibility, buildPlausibilityEvent } from '$lib/voice/engine/plausibility';
 	import { isPersonal } from '$lib/voice/engine/sung';
 	import {
 		loadStore,
@@ -652,33 +652,12 @@
 		return effective;
 	}
 
-	/** The summary's Keep (`outside.ts`): the singer's measured voice outranks an approximate band. */
-	function keepOutside(vowels: Vowel[]) {
-		const next = { ...profile };
-		for (const g of vowels) {
-			const f = next[g];
-			if (!f) continue;
-			next[g] = keepReading(f);
-			console.info('[voice] plausibility override', JSON.stringify({ vowel: g, f1: f.f1, kept: true, guardSessionId }));
-		}
-		profile = next;
-		persist();
-	}
-
 	/** The summary's way back to the ten vowels (sheet line 25): the next vowel Ilya's order has not got, or, with nothing recorded, Welcome. */
 	function backToTen() {
 		confirmingReset = false; // a Start over left half-answered must not wait for the singer's return
 		const to = landingFor('record', hasAnyReadings(profile)); // the seam's rule, once
 		if (to === 'capture') opening = openTour(profile);
 		phase = to;
-	}
-
-	function retakeFromSummary(vowel: Vowel, ...more: Vowel[]) {
-		// A pass over the vowels named (`more`: the summary note's Re-take sings
-		// every vowel it names); the capture screen returns to the summary when
-		// the pass has run out.
-		opening = openRetake([vowel, ...more]);
-		phase = 'capture';
 	}
 
 	/** Lane 162: leave the intake before the seventh core vowel. Nothing from this sitting is kept: the working profile returns to what is saved. */

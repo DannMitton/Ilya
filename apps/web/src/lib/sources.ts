@@ -314,7 +314,7 @@ export const WORKS: Record<string, Work> = {
 	barreda2018: {
 		key: 'barreda2018',
 		author: 'Barreda and Nearey',
-		authorFull: 'Barreda, S., and T. M. Nearey',
+		authorFull: 'Barreda, Santiago, and Terrance M. Nearey',
 		shortTitle: 'A Regression Approach to Vowel Normalization for Missing and Unbalanced Data',
 		fullTitle: 'A Regression Approach to Vowel Normalization for Missing and Unbalanced Data',
 		year: 2018,
@@ -328,8 +328,8 @@ export const WORKS: Record<string, Work> = {
 		url: 'https://doi.org/10.1121/1.5047742',
 		group: 'voice',
 		// Lane 162 (Dann 2026-12-16 04:35 UTC): the method behind the synthetic [ɪ], [ɨ], and [ʌ] (`voice/engine/synthesis.ts`). Read from the article in Dann's
-		// library for `research-vowel-prediction_r2_2026-12-16.md`. The authors' first names were recorded as initials only: the desk checks them against the PDF.
-		record: 'project files `voice-profile/research-vowel-prediction_r2_2026-12-16.md`, line 13 (article in Dann\u2019s library); first names owed from the PDF',
+		// library for `research-vowel-prediction_r2_2026-12-16.md`. The authors' first names read from the PDF, p. 1, by the desk (2026-12-16).
+		record: 'project files `voice-profile/research-vowel-prediction_r2_2026-12-16.md`, line 13 (article in Dann\u2019s library); first names from the PDF, p. 1 (desk, 2026-12-16)',
 	},
 	bozeman2013: {
 		key: 'bozeman2013',
