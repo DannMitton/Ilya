@@ -149,7 +149,8 @@ describe('the unreached articulatory sentences are gone (row 175 step 4)', () =>
   it('no implication is keyed soft:* or hard:*; the other implications stay', () => {
     expect(Object.keys(DATA.implications).filter((k) => /^(soft|hard):/.test(k))).toEqual([]);
     // 41 after row 175; row 157 adds six, retained-voicing:б в г д ж з.
-    expect(Object.keys(DATA.implications)).toHaveLength(47);
+    // Lane 159 adds one: cross-word-hard:и (Grayson pp. 254-255).
+    expect(Object.keys(DATA.implications)).toHaveLength(48);
   });
 });
 

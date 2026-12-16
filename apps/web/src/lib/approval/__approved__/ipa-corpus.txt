@@ -14,7 +14,7 @@ Dictionary entries loaded: 943106
 То робостью, то ревностью томим;
   ˈto ˈro bʌsʲ tʲju ˈto ˈrʲɛv nʌsʲ tʲju tɑ ˈmʲim
 Я вас любил так искренно, так нежно,
-  ˈjɑ ˈvɑs lʲu ˈbʲiɫ ˈtɑk ˈisk rʲɪn nʌ ˈtɑk ˈɲɛʒ nʌ
+  ˈjɑ ˈvɑs lʲu ˈbʲiɫ ˈtɑk ˈɨsk rʲɪn nʌ ˈtɑk ˈɲɛʒ nʌ
 Как дай вам Бог любимой быть другим.
   ˈkɑɡ ˈdɑj ˈvɑm ˈbox lʲu ˈbʲi mʌj ˈbɨdʲ dru ˈɡʲim
 
@@ -34,7 +34,7 @@ Dictionary entries loaded: 943106
 Звучал мне долго голос нежный
   zvu ˈtʃʲɑɫ ˈmɲɛ ˈdoɫ ɡʌ ˈɡo ɫʌs ˈɲɛʒ nɨj
 И снились милые черты.
-  ˈi ˈsʲɲi lʲisʲ ˈmʲi ɫɨ jɪ tʃʲɪr ˈtɨ
+  i ˈsʲɲi lʲisʲ ˈmʲi ɫɨ jɪ tʃʲɪr ˈtɨ
 
 ── Парус (Lermontov) ──
 Белеет парус одинокий
@@ -48,11 +48,11 @@ Dictionary entries loaded: 943106
 Играют волны, ветер свищет,
   iɡ ˈrɑ jut ˈvoɫ nɨ ˈvʲe tʲɪr ˈsʲvʲi ʃʲʃʲɪt
 И мачта гнется и скрыпит...
-  ˈi ˈmɑtʃʲ tɑ ˈɡɲo tːsʌ ˈi skrɨ pʲit
+  i ˈmɑtʃʲ tɑ ˈɡɲo tːsʌ i skrɨ pʲit
 Увы, он счастия не ищет
   u ˈvɨ ˈon ʃʲʃʲɑsʲ tʲi jɑ → ɲɪ ˈi ʃʲʃʲɪt
 И не от счастия бежит!
-  ˈi → → ɲɪ ɑt ʃʲʃʲɑsʲ tʲi jɑ bʲɪ ˈʒɨt
+  i → → ɲɪ ɑt ʃʲʃʲɑsʲ tʲi jɑ bʲɪ ˈʒɨt
 Под ним струя светлей лазури,
   → pɑd ˈɲim stru ˈjɑ sʲvʲitʲ ˈlʲej ɫɑ ˈzu rʲi
 Над ним луч солнца золотой...
@@ -80,7 +80,7 @@ Dictionary entries loaded: 943106
 Весь день стоит как бы хрустальный,
   ˈvʲezʲ ˈdʲeɲ stɑ ˈit ˈkɑɡ bɨ ← xrus ˈtɑlʲ nɨj
 И лучезарны вечера...
-  ˈi ɫu tʃʲɪ ˈzɑr nɨ vʲi tʃʲɪ ˈrɑ
+  i ɫu tʃʲɪ ˈzɑr nɨ vʲi tʃʲɪ ˈrɑ
 
 ── Шёпот, робкое дыханье (Fet) ──
 Шёпот, робкое дыханье,
@@ -88,7 +88,7 @@ Dictionary entries loaded: 943106
 Трели соловья,
   ˈtʲrʲe lʲi sʌ ɫɑ ˈvʲjɑ
 Серебро и колыханье
-  sʲi rʲɪb ˈro ˈi ko ɫɨ xɑ ɲjɛ
+  sʲi rʲɪb ˈro i ko ɫɨ xɑ ɲjɛ
 Сонного ручья,
   ˈson nʌ vʌ ru ˈtʃʲjɑ
 

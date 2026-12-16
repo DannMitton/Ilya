@@ -17,7 +17,7 @@ import { SHCHA_CLUSTERS } from './shcha-clusters';
 import { lexicalExceptionVowelIndex } from './lexical-exception'; import { lexicalGk } from './lexical-gk';
 import { reflexiveParticleAt } from './reflexive';
 import { silentLetters } from './consonant-deletion'; import { adjustLongClusters, LONG_CLUSTERS } from './long-clusters'; import { appendixFHard, appendixFNoGlide, appendixFSilent, appendixFVowel } from './appendix-f'; import { agaAspirate, CHTO_DERIVATIVES, commonExceptionHard, commonExceptionSilent, commonExceptionSoft, commonExceptionVowel, commonExceptionVowelName } from './common-exceptions';
-import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2'; import { mergeSibilants } from './sibilant-merger'; import { renderGeminates } from './geminate-notation';
+import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2'; import { applyCrossWordI } from './cross-word-i'; import { mergeSibilants } from './sibilant-merger'; import { renderGeminates } from './geminate-notation';
 
 // ─────────────────────────────────────────────────────────────────────
 // TYPES
@@ -1870,7 +1870,7 @@ export const GraysonEngine = {
     words.forEach((word) => {
       if (!word.skipFinalDevoicing && word.rightBoundary !== 'clitic') word.ipaSurface = this.applyFinalDevoicing(word.ipaSurface);
     });
-    finishBog(words, (ipa) => this.getInitialConsonant(ipa), (c) => this.isVoicedObstruent(c));
+    finishBog(words, (ipa) => this.getInitialConsonant(ipa), (c) => this.isVoicedObstruent(c)); applyCrossWordI(words); // Grayson 2012, pp. 103, 131 (cross-word и)
   }
 };
 

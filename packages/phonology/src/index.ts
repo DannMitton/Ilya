@@ -25,6 +25,10 @@ export {
   DEFAULT_ENGINE_CONFIG,
 } from './engine';
 
+// ⟨и⟩ as [ɨ] after a hard final across a word boundary (Grayson pp. 38, 102-103, 131), and the unstressed conjunction и
+export { applyCrossWordI, endsInHardConsonant, isUnstressedConjunction } from './cross-word-i';
+export type { CrossWordIWord } from './cross-word-i';
+
 // Clitic chain resolution
 export { resolveCliticChain } from './clitics';
 export type { ChainWord, CliticChainResult } from './clitics';
