@@ -5897,3 +5897,12 @@ Deferred until counted on stored readings (his edge-case rule): a flag for a tak
 - **04:46.** Reference sentence, his words: "For now, the reference is one singer's measured vowels (Mitton 2020), and this will change to reflect new research as it is published." FR: « Pour l’instant, la référence est constituée des voyelles mesurées d’un chanteur (Mitton 2020); elle évoluera au fil des nouvelles recherches publiées. »
 - **04:57 to 04:58.** Accuracy paragraph, EN and FR, ratified (text in `wording-layers_r3`, layer 3). French term everywhere: « valeur(s) de synthèse ». Rerun the error-test script before ship.
 - **~05:00.** "Voices differ, so read this value as a likely neighbourhood." / « Les voix diffèrent : lisez cette valeur comme un voisinage probable. » for all three synthetic vowels.
+
+### A profile needs all seven core vowels. Ruled 2026-12-16 05:12 to 05:13 UTC
+
+**His words:** *"Right after that capture,= of three vowels feels intrusive. hy not let the user complete their set?"* and *"Not even. I'm thinking a sub-7 sample should be nonfunctional. We can't dumb things down for eveybody.. I expect a certai foundation and being able to sing 7 IPA targets is one of those expectations"*.
+
+- A profile with fewer than the seven core vowels [i e ɛ a ɑ o u] is not functional. Until all seven are sung, VOICE uses her declared type's staff whole, and her partial samples drive nothing outside VOICE. DESK DEFAULT: partial samples are kept, so she need not sing them again, and VOICE may show them as her own points.
+- **The closer-staff offer is DROPPED.** This supersedes the 04:15 to 04:17 ruling above. Its trigger and offer wording are retired. Her declared type still decides her range and passaggi, and Ilya never suggests a type.
+- Once all seven are sung, every core value is hers, so no core vowel is ever synthetic. Only [ɨ ɪ ʌ] can be synthetic, by Barreda and Nearey.
+- Code consequence for the build: `PERSONAL_CORE_MIN = 5` (`voice/engine/sung.ts:40`) becomes all seven, with [a] included.
