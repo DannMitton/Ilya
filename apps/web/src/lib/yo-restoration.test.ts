@@ -91,6 +91,16 @@ describe('true homographs keep their printed spelling', () => {
 	});
 });
 
+describe('се stays се, glossed as the Church Slavonic «behold»', () => {
+	it('keeps its spelling and its gloss', () => {
+		const w = word('се');
+		expect(w.cyrillic).toBe('се');
+		expect(w.stressSource).not.toBe('yo-restored');
+		expect(w.gloss).toBe('behold (Church Slavonic)');
+		expect(processText('се', { language: 'fr' })[0].words[0].gloss).toBe('voici (slavon d’Église)');
+	});
+});
+
 describe('the dictionary data behind the rule', () => {
 	it('holds 676 stressless е-spellings that yield to a stressed ё-spelling', () => {
 		// Measured 2026-12-16 on dictionary.core.70cf5a44.bin. A rebuilt
