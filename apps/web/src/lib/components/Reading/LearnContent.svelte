@@ -1664,11 +1664,8 @@
 						</tr>
 						<tr class="even">
 						<td>2. /r/</td>
-						<td>Ne se palatalise pas régressivement, sauf
-						lorsqu’il est doublé&#160;: ⟨-ррь-⟩ → /rʲrʲ/. Voir l’exception progressive
-						ci-dessous.</td>
-						<td>Le roulé résiste à la palatalisation
-						régressive plus que toute autre consonne appariée.</td>
+						<td>Résiste généralement à la palatalisation régressive et ne reçoit la palatalisation d’une consonne palatalisée qui le suit que dans deux cas&#160;: (1) lorsqu’il est doublé (⟨-ррь-⟩), ou (2) lorsque le ⟨р⟩ suit immédiatement ⟨и⟩, ⟨е⟩ ou ⟨э⟩ <strong>et</strong> que l’accent porte soit sur cette voyelle, soit sur la voyelle qui suit le ⟨р⟩.</td>
+						<td>смерть, терпеть&#160;: ⟨р⟩ palatalisé. партия, армия&#160;: ⟨р⟩ dur devant une consonne palatalisée.</td>
 						</tr>
 						<tr class="odd">
 						<td>3. /n/</td>
@@ -1694,17 +1691,7 @@
 						</tbody>
 						</table>
 						<p>Nous pourrions appeler le principe sous-jacent <em>l’affinité homorganique</em>&#160;: les consonnes reçoivent la palatalisation régressive d’autant plus facilement que la consonne voisine partage leur lieu d’articulation. Les dentales sont les plus perméables. Les vélaires et les labiales sont les plus restrictives. Le l vélaire et le roulé font exception même au sein de leurs propres catégories.</p>
-						<p><strong>L’exception progressive.</strong> La règle 2 contient la seule exception à la propagation régressive, et elle va en sens inverse. Le roulé /r/ se
-						palatalise progressivement (vers l’avant, de gauche à droite) lorsqu’il
-						est précédé d’une voyelle antérieure accentuée&#160;: ⟨и⟩, ⟨е⟩ ou ⟨э⟩. Dans
-						cette configuration, la position de la langue pour la voyelle influence
-						la consonne qui la suit. Considérons первый /ˈpʲerʲ vɨj/ (« premier »)&#160;:
-						le ⟨е⟩ accentué palatalise le ⟨р⟩ à sa droite, bien qu’aucun agent
-						palatalisant n’apparaisse après lui. Il en va de même dans верность
-						/ˈvʲerʲ nʌsʲtʲ/ (« fidélité »). Les propres exemples de Grayson pour cette règle incluent смерть /sʲmʲerʲtʲ/ (« mort ») et терпеть /tʲirʲ ˈpʲetʲ/ (« endurer »), où dans chaque cas la voyelle antérieure accentuée palatalise le /r/ à sa droite. C’est la seule consonne du russe qui se
-						palatalise dans cette direction, et uniquement dans ces conditions&#160;:
-						syllabe accentuée, voyelle antérieure, immédiatement avant le roulé.
-						</p>
+						<p><strong>[rʲ] et la voyelle qui le précède.</strong> ⟨р⟩ [r] est la plus réticente des consonnes appariées, et les règles qui régissent sa palatalisation peuvent sembler complexes. Une consonne palatalisée après le ⟨р⟩ ne suffit pas à elle seule. Il faut une aide en amont&#160;: soit un second ⟨р⟩ (⟨-ррь-⟩), soit l’une des voyelles antérieures (⟨и⟩, ⟨е⟩ ou ⟨э⟩) immédiatement avant lui, l’accent portant sur cette voyelle ou sur la voyelle qui suit le ⟨р⟩. Dans смерть («&#160;mort&#160;»), le ⟨е⟩ accentué précède le ⟨р⟩ et le ⟨ть⟩ palatalisé le suit&#160;: le ⟨р⟩ se palatalise donc. Dans терпеть («&#160;endurer&#160;»), le ⟨е⟩ qui précède le ⟨р⟩ est inaccentué, mais l’accent tombe sur la voyelle suivante&#160;: le ⟨р⟩ se palatalise là aussi (Grayson 2012, 209, n. 277). Dans партия et армия, la voyelle qui précède le ⟨р⟩ est un ⟨а⟩&#160;: le ⟨р⟩ reste donc dur, bien qu’une consonne palatalisée le suive. Enfin, sans consonne palatalisée après lui, comme dans первый («&#160;premier&#160;»), le ⟨р⟩ reste dur, quelle que soit la voyelle qui le précède (Derwing et Priestly 1980, 86–87).</p>
 						<h4 id="learn-u6-practice">Mise en pratique</h4>
 						<p>Les exemples détaillés qui suivent, adaptés de Grayson (2012,
 						pp. 210–211), appliquent les principes exposés de 6.1 à 6.5, par ordre
@@ -3690,10 +3677,8 @@
 						</tr>
 						<tr class="even">
 						<td>2. /r/</td>
-						<td>Does not regressively palatalize, except
-						when doubled: ⟨-ррь-⟩ → /rʲrʲ/. See progressive exception below.</td>
-						<td>The trill resists regressive
-						palatalization more than any other paired consonant.</td>
+						<td>Usually resists regressive palatalization, accepting palatalization from a soft consonant that follows in only two cases: (1) when doubled (⟨-ррь-⟩), or (2) when ⟨р⟩ immediately follows ⟨и⟩, ⟨е⟩, or ⟨э⟩ <strong>and</strong> the stress falls either on that vowel or on the next vowel after the ⟨р⟩.</td>
+						<td>смерть, терпеть: soft ⟨р⟩. партия, армия: hard ⟨р⟩ before a soft consonant.</td>
 						</tr>
 						<tr class="odd">
 						<td>3. /n/</td>
@@ -3723,15 +3708,7 @@
 						neighbours that share their place of articulation. Dentals are the most
 						permissive. Velars and labials are the most restrictive. Dark l and the
 						trill are exceptional even among their own categories.</p>
-						<p><strong>The progressive exception.</strong> Rule 2 has the one exception to regressive spread, and it runs the other way. The trill /r/ palatalizes progressively
-						(forward, left to right) when it is preceded by a stressed front vowel:
-						⟨и⟩, ⟨е⟩, or ⟨э⟩. In this configuration, the vowel’s tongue position
-						influences the consonant that follows it. Consider первый /ˈpʲerʲ vɨj/
-						(“first”): the stressed ⟨е⟩ palatalizes the ⟨р⟩ to its right, despite no
-						palatalizing agent appearing after it. The same holds in верность
-						/ˈvʲerʲ nʌsʲtʲ/ (“faithfulness”). Grayson’s own examples for this rule include смерть /sʲmʲerʲtʲ/ (“death”) and терпеть /tʲirʲ ˈpʲetʲ/ (“to endure”), where in each case the stressed front vowel palatalizes the /r/ to its right. This is the only consonant in Russian
-						that palatalizes in this direction, and only under these conditions:
-						stressed syllable, front vowel, immediately preceding the trill.</p>
+						<p><strong>[rʲ] and the vowel before it.</strong> ⟨р⟩ [r] is the most reluctant of the paired consonants, and the rules governing its palatalization can seem complex. A soft consonant after ⟨р⟩ is not enough on its own. Something before it has to help: either a second ⟨р⟩ (⟨-ррь-⟩), or one of the front vowels (⟨и⟩, ⟨е⟩, or ⟨э⟩) immediately before it, with the stress on that vowel or on the next vowel after the ⟨р⟩. In смерть (“death”) the stressed ⟨е⟩ stands before the ⟨р⟩ and the soft ⟨ть⟩ follows it, so the ⟨р⟩ softens. In терпеть (“to endure”) the ⟨е⟩ before the ⟨р⟩ is unstressed, but the stress falls on the next vowel, so the ⟨р⟩ softens there too (Grayson 2012, 209 n. 277). In партия and армия the vowel before the ⟨р⟩ is ⟨а⟩, so the ⟨р⟩ stays hard although a soft consonant follows it. And with no soft consonant after it, as in первый (“first”), the ⟨р⟩ stays hard whatever vowel precedes it (Derwing and Priestly 1980, 86–87).</p>
 						<h4 id="learn-u6-practice">Putting It Together</h4>
 						<p>The following worked examples, adapted from Grayson (2012, pp. 210–211),
 						apply the principles from 6.1 through 6.5 in order of increasing
