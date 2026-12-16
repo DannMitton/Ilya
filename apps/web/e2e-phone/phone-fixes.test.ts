@@ -9,7 +9,7 @@ import path from 'path';
 
 const POEM = 'Средь шумного бала, случайно,\nВ тревоге мирской суеты';
 const FIXTURE = path.resolve(process.cwd(), 'src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml');
-const W = { en: { text: 'TEXT', notice: 'Resized for your phone.', door: 'Open VOICE', reason: 'on this phone' }, fr: { text: 'TEXTE', notice: 'Adapté à votre téléphone.', door: 'Ouvrir VOIX', reason: 'sur ce téléphone' } };
+const W = { en: { text: 'TEXT', notice: 'or turn your phone sideways', page: 'Page layout', door: 'Open VOICE', reason: 'on this phone' }, fr: { text: 'TEXTE', notice: 'ou tournez votre téléphone à l’horizontale', page: 'Mise en page', door: 'Ouvrir VOIX', reason: 'sur ce téléphone' } };
 
 async function open(page: Page, lang: 'en' | 'fr', declined = true) {
 	await page.addInitScript(([l, d]) => { localStorage.setItem('ilya:language', l); if (d) localStorage.setItem('ilya:installDeclinedAt', new Date().toISOString()); }, [lang, declined] as const);
@@ -35,7 +35,9 @@ for (const lang of ['en', 'fr'] as const) {
 			await expect(page.locator('.drawer-pull')).toHaveText(new RegExp(W[lang].text));
 			await paste(page, POEM);
 			await expect(page.locator('.drawer-pull')).toHaveAttribute('aria-expanded', 'false');
-			await expect(page.locator('.stage-aid .aid-notice')).toContainText(W[lang].notice, { timeout: 45_000 });
+			await expect(page.locator('.stage-aid .aid-sideways')).toHaveText(W[lang].notice, { timeout: 45_000 });
+			await expect(page.locator('.aid-return'), 'the band is named THE PAGE alone').toHaveAccessibleName(W[lang].page);
+			await expect(page.locator('.aid-return')).toHaveAccessibleDescription(W[lang].notice);
 			await expect(page.locator('.stage-page')).toHaveAttribute('inert', '');
 			await page.locator('.aid-return').click();
 			await expect(page.locator('.stage-aid')).toHaveAttribute('inert', '');
@@ -75,6 +77,46 @@ for (const lang of ['en', 'fr'] as const) {
 			expect(await onTop(page, '.sheet-print-btn'), 'PRINT').toBe(true);
 			await page.locator('.drawer-pull').click();
 			expect(await onTop(page, '.drawer-pull'), 'the pull, drawer up').toBe(true);
+		});
+
+		test('lane 158: the install banner never rises over typing, and waits until CONTROLS is down', async ({ page }) => {
+			test.setTimeout(120_000);
+			await page.clock.install();
+			await open(page, lang, false);
+			await page.evaluate(() => { const e = new Event('beforeinstallprompt') as Event & Record<string, unknown>; e.prompt = async () => {}; e.userChoice = Promise.resolve({ outcome: 'dismissed', platform: '' }); window.dispatchEvent(e); });
+			await page.locator('textarea.text-input').pressSequentially('Средь шумного бала');
+			await expect(page.locator('.stage-aid .aid-line').first()).toBeAttached({ timeout: 45_000 });
+			await page.clock.runFor(20_000);
+			await expect(page.locator('.install-prompt'), 'not while the field has focus').toHaveCount(0);
+			await page.locator('textarea.text-input').blur();
+			await page.clock.runFor(5_000);
+			await expect(page.locator('.install-prompt'), 'not while CONTROLS is up').toHaveCount(0);
+			await page.locator('.drawer-pull').click();
+			await expect(page.locator('.drawer-pull')).toHaveAttribute('aria-expanded', 'false');
+			await page.clock.runFor(2_000);
+			await expect(page.locator('.install-prompt')).toBeVisible();
+			await page.locator('.drawer-pull').click();
+			await expect(page.locator('.install-prompt'), 'steps aside when CONTROLS rises').toHaveCount(0);
+		});
+
+		test('lane 158: the chosen view is kept across visits; sideways shows the page; the way back is at the top', async ({ page }) => {
+			test.setTimeout(120_000);
+			await open(page, lang);
+			await paste(page, POEM);
+			await expect(page.locator('.stage-aid .aid-line').first()).toBeAttached({ timeout: 45_000 });
+			await page.locator('.aid-return').click();
+			await page.waitForTimeout(3000); // the song's save settles before the visit ends
+			await page.reload();
+			await expect(page.locator('.portrait-action')).toBeVisible({ timeout: 45_000 });
+			await expect(page.locator('.stage-page')).not.toHaveAttribute('inert', '');
+			const back = await page.locator('.portrait-action').boundingBox();
+			expect(back!.y + back!.height, 'the way back is on screen').toBeLessThan(page.viewportSize()!.height);
+			await page.locator('.portrait-action').click();
+			await expect(page.locator('.stage-page')).toHaveAttribute('inert', '');
+			await page.setViewportSize({ width: 844, height: 390 });
+			await expect(page.locator('.stage-aid')).toHaveAttribute('inert', '');
+			await page.setViewportSize({ width: 390, height: 844 });
+			await expect(page.locator('.stage-page')).toHaveAttribute('inert', '');
 		});
 
 		test('fix 5: Back lowers the drawer and returns from GUIDE to the tab left, inside Ilya', async ({ page }) => {

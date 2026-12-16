@@ -266,6 +266,15 @@ export function repertoireStateLine(songCount: number, language: Language): stri
 		: tv('songs.count.many', language, { n: songCount });
 }
 
+/**
+ * How many songs REPERTOIRE's closed line counts (lane 158; Dann 2026-12-15). The list always draws the open song, but a
+ * new tab's open song is a blank placeholder that was never stored: it is not counted until it has words (or a score), so
+ * a new tab's line says nothing.
+ */
+export function repertoireCount(rows: number, openStored: boolean, openHasWords: boolean): number {
+	return openStored || openHasWords ? rows : Math.max(0, rows - 1);
+}
+
 /** `1 to verify`, `3 to verify`, « 1 à vérifier »; nothing at zero. */
 export function verifyCountLine(verifyCount: number, language: Language): string {
 	if (verifyCount <= 0) return '';

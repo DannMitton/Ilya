@@ -1151,10 +1151,10 @@ const strings: Record<string, Record<Language, string>> = {
 	//    the gate, so the words go with it. Every string below is RATIFIED
 	//    whole by Dann 2026-08-19; the key names are Code's, the words are not.
 	'portrait.read':               { en: 'Read',                         fr: 'Lire' },
-	'portrait.thePage':            { en: 'The page',                     fr: 'La page' },
+	'portrait.thePage':            { en: 'Page layout',                  fr: 'Mise en page' },
 	// Lane 148 fix 2 (Dann 2026-12-14): the label is READING VIEW (CSS sets the capitals); the notice line shows on a phone held upright only.
 	'aid.label':                   { en: 'Reading view',                 fr: 'Vue de lecture' },
-	'aid.phoneNotice':             { en: 'Resized for your phone. PRINT shows the formatted page layout.', fr: 'Adapté à votre téléphone. IMPRIMER affiche la mise en page complète.' },
+	'aid.phoneNotice':             { en: 'or turn your phone sideways', fr: 'ou tournez votre téléphone à l’horizontale' },
 	//    %s is the verse number. The ratified line reads "· end of verse 1 ·";
 	//    only the numeral is substituted, and no other word moves.
 	'aid.endOfVerse':              { en: '\u00b7 end of verse %s \u00b7', fr: '\u00b7 fin du couplet %s \u00b7' },

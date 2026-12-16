@@ -46,3 +46,28 @@ export function groupIntoVerses(lines: LineData[]): LineData[][] {
 export function readingViewDefault(phonePortrait: boolean, hasText: boolean): 'page' | 'aid' {
 	return phonePortrait && hasText ? 'aid' : 'page';
 }
+
+/** The singer's own choice of view on a phone held upright, kept across visits (lane 158; Dann 2026-12-15). */
+export const READING_VIEW_KEY = 'ilya:readingView';
+
+/** A stored choice, or null for anything else (nothing stored, an old or damaged value). */
+export function storedReadingView(stored: string | null): 'page' | 'aid' | null {
+	return stored === 'page' || stored === 'aid' ? stored : null;
+}
+
+/**
+ * Which view TEXT shows on the non-desk layout (lane 158). With no text, the page. On a phone held upright, the singer's
+ * remembered choice, else the reading view. Anywhere else (a phone turned sideways, a tablet), the choice made since the
+ * device last turned, else the page: turning a phone sideways shows the formatted page, as the reading view's notice says,
+ * and turning it back upright returns to the remembered choice.
+ */
+export function readingViewFor(o: {
+	phonePortrait: boolean;
+	hasText: boolean;
+	remembered: 'page' | 'aid' | null;
+	sinceTurn: 'page' | 'aid' | null;
+}): 'page' | 'aid' {
+	if (!o.hasText) return 'page';
+	if (o.phonePortrait) return o.remembered ?? readingViewDefault(true, true);
+	return o.sinceTurn ?? readingViewDefault(false, true);
+}
