@@ -64,8 +64,8 @@ export interface TakeProgress {
 
 /**
  * What the screen should say: a key and the vowel it is about. Keys are the tree's (`capture.cue.breathe`, `pacifier.singFirst`, `pacifier.pause`,
- * `pacifier.beginPhonating`, `pacifier.nowSustain`, `pacifier.captured`, `pacifier.rolledBack`, `pacifier.cancelled`, `pacifier.error.*`) and
- * `capture.uncertain`, which replaced the wheel's `pacifier.sampleUncertain`.
+ * `pacifier.beginPhonating`, `pacifier.nowSustain`, `pacifier.captured`, `pacifier.cancelled`, `pacifier.error.*`) and
+ * `capture.unclear` and `capture.outsideAdult` (lane 162: a take that is not stored, "Try once more").
  */
 export interface RitualCue {
 	key: string;

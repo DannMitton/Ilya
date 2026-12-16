@@ -14,9 +14,6 @@ import { checkPlausibility, keepReading } from '$lib/voice/engine/plausibility';
 import { computeZones } from '$lib/voice/chart/zones';
 import { finishEarlyState } from '$lib/voice/chart/finish-early';
 import { summaryRows } from '$lib/voice/chart/readings';
-import { outsideVowels, zoneExcursions } from '$lib/voice/outside';
-
-const outsideZoneVowels = (profile: Parameters<typeof zoneExcursions>[0], order: Parameters<typeof zoneExcursions>[1], voiceType?: string) => zoneExcursions(profile, order, voiceType).map((e) => e.vowel);
 import { usableReadingCount } from '$lib/voice/profileStore';
 import { isSung } from '$lib/voice/engine/sung';
 import { buildVoiceProfileSnapshot } from './analyze-score-adapter';
@@ -77,51 +74,20 @@ describe('every sung reading counts: the adapter golden\'s grid', () => {
 	});
 });
 
-describe('what the summary\'s note does (lane 67): it follows the take\'s own steadiness, never the reference values', () => {
-	const five = pick(['e', 'ɛ', 'ɑ', 'o', 'u']);
-	const bad: Profile = { ...five, i: f(1063, 2250) };
-	const shaky: Profile = { ...five, i: f(300, 1700, { confidence: 'low', reading: 'provisional' }) };
-
-	it('a steady reading far beyond the reference values is not named, and counts exactly as the same reading kept', () => {
-		expect(outsideVowels(bad, VOWELS)).toEqual([]);
+// Lane 162 (Dann 2026-12-16 18:43 UTC) retired the summary's notes (`SummaryNotes.svelte`, `voice/outside.ts`): an unclear take is never stored, and a
+// take outside any adult voice is set aside at the take. What stays true: a stored reading far beyond the reference values counts exactly as the same reading kept.
+describe('a stored reading beyond the reference values counts as the same reading kept (lane 66, Step 5)', () => {
+	const six = pick(['e', 'ɛ', 'a', 'ɑ', 'o', 'u']);
+	const bad: Profile = { ...six, i: f(1063, 2250) };
+	it('gives the same snapshot, with and without a type', () => {
 		const kept = keptTwin(bad, ['i']);
-		expect(outsideVowels(kept, VOWELS)).toEqual([]);
 		expect(buildVoiceProfileSnapshot(clone(bad), undefined)).toEqual(buildVoiceProfileSnapshot(clone(kept), undefined));
+		expect(buildVoiceProfileSnapshot(clone(bad), undefined, 'golden', undefined, 'bass')).toEqual(buildVoiceProfileSnapshot(clone(kept), undefined, 'golden', undefined, 'bass'));
 	});
-
-	it('an unstable reading is named, Keep quiets it, and Keep changes no number', () => {
-		expect(outsideVowels(shaky, VOWELS)).toEqual(['i']);
-		const kept = keptTwin(shaky, ['i']);
-		expect(outsideVowels(kept, VOWELS)).toEqual([]);
-		expect(buildVoiceProfileSnapshot(clone(shaky), undefined)).toEqual(buildVoiceProfileSnapshot(clone(kept), undefined));
-	});
-
-	// Lane 107: a steady reading outside its own coloured oval is named by the zone note, and counts exactly as the same reading kept.
-	const offOval: Profile = { ...five, o: f(334, 2241) };
-	it('a reading outside its zone and the same reading kept give the same snapshot (lane 107)', () => {
-		expect(outsideZoneVowels(offOval, VOWELS, 'bass')).toEqual(['o']);
-		const kept = keptTwin(offOval, ['o']);
-		expect(outsideZoneVowels(kept, VOWELS, 'bass')).toEqual([]);
-		expect(buildVoiceProfileSnapshot(clone(offOval), undefined)).toEqual(buildVoiceProfileSnapshot(clone(kept), undefined));
-		expect(buildVoiceProfileSnapshot(clone(offOval), undefined, 'golden', undefined, 'bass')).toEqual(buildVoiceProfileSnapshot(clone(kept), undefined, 'golden', undefined, 'bass'));
-	});
-
-	it('the notes read the stored profile as it is, and the zone test changes no reading', () => {
-		// The notes moved into `SummaryNotes.svelte` (lane 107); the wizard passes it the profile and the roster's order.
-		const wizard = readFileSync(join(__dirname, '../voice/CalibrationWizard.svelte'), 'utf8');
-		const notes = readFileSync(join(__dirname, '../voice/SummaryNotes.svelte'), 'utf8');
-		expect(wizard).toMatch(/<SummaryNotes \{profile\} \{voiceType\}[^>]*order=\{ALL_VOWELS\}/);
-		expect(notes).toContain('outsideVowels(profile, order)');
-		expect(notes).toContain('zoneExcursions(profile, order, voiceType)');
-		for (const src of [wizard, notes]) expect(src).not.toContain('judgeUnchecked');
-		const before = clone(offOval);
-		outsideZoneVowels(before, VOWELS, 'bass');
-		expect(before).toEqual(offOval);
-	});
-
-	it('the "Beyond Ilya\'s reference values" mark is retired: a kept reading carries no mark of its own', () => {
+	it('a kept reading carries no mark of its own', () => {
 		const rows = summaryRows(keptTwin(bad, ['i']), [], 'en').filter((r) => r.kind === 'sung');
-		for (const r of rows) expect(Object.keys(r.marks).sort()).toEqual(['noiseFloorUnmeasured', 'provisional']);
+		expect(rows.length).toBe(7);
+		for (const r of rows) expect(r.marks).not.toHaveProperty('kept');
 	});
 });
 
@@ -135,10 +101,12 @@ describe('one test of "sung"', () => {
 		expect(isSung(undefined)).toBe(false);
 	});
 	it('the count the pane and its doors read, the values INSIGHTS and MELODY read, and the chart all use it: a take that placed no first resonance is counted by none', () => {
-		const p: Profile = pick(['e', 'ɛ', 'ɑ', 'o', 'u'], { i: { ...f(0, 1700) } }); // five core vowels sung: personal (lane 67)
-		expect(usableReadingCount(p)).toBe(5);
+		// Lane 162: with [i] placing no first resonance only six core vowels are sung, so the profile is not yet hers and nothing recorded is used.
+		const p: Profile = pick(['e', 'ɛ', 'a', 'ɑ', 'o', 'u'], { i: { ...f(0, 1700) } });
+		expect(usableReadingCount(p)).toBe(6);
 		expect(resolveVowelValues(p, 'bass', { placeholders: 'always' }).fR1Source.i).not.toBe('sung');
-		expect(resolveVowelValues(p, 'bass', { placeholders: 'always' }).fR1Source.e).toBe('sung');
+		expect(resolveVowelValues(p, 'bass', { placeholders: 'always' }).fR1Source.e).not.toBe('sung');
+		expect(resolveVowelValues({ ...p, i: f(296, 1705) }, 'bass', { placeholders: 'always' }).fR1Source.e).toBe('sung');
 		expect(finishEarlyState(p, 'bass').remaining).toContain('i');
 	});
 	it('no source file but the predicate tests the verdict to decide use: `isUsable` is gone, and so is the `implausible` list', () => {

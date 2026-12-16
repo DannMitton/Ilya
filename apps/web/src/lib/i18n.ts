@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,470 keys.
+   This file holds 1,450 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -27,8 +27,8 @@
    analysis.       7  lib/analysis/analyze-score-adapter.ts (the broad-analysis note), lib/components/Drawer/bandState.ts (ANALYSIS's closed line)
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
    binder.        13  lib/library/exchange.ts, lib/library/backup.ts, lib/components/Drawer/RootPanel.svelte
-   calib.        134  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
-   capture.       56  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
+   calib.        114  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
+   capture.       67  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
    clitic.         3  no literal consumer found (lib/score/clitic-seat.ts does the seating)
    collide.        9  routes/+page.svelte
    comment.       40  the note comments: lib/insights/singer-blocks.ts, lib/insights/comment-text.ts, lib/analysis/watchlist.ts
@@ -57,11 +57,11 @@
    notation.      16  lib/score/CorrectionSurface.svelte, lib/score/ParensCell.svelte, lib/components/Drawer/bandState.ts, routes/+page.svelte
    notePicker.    10  lib/voice/NotePicker.svelte, lib/analysis/watchlist.ts
    octave.         5  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
-   pacifier.      17  lib/voice/capture-ritual.svelte.ts
+   pacifier.      16  lib/voice/capture-ritual.svelte.ts
    paper.          4  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
-   placeholder.   15  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
+   placeholder.    8  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
    portrait.       2  lib/components/ReadingAid.svelte, routes/+page.svelte
-   profile.       33  lib/melody/MarkupPane.svelte, lib/melody/profile-status.ts, lib/analysis/placeholder-line.ts
+   profile.       30  lib/melody/MarkupPane.svelte, lib/melody/profile-status.ts, lib/analysis/placeholder-line.ts
    provenance.     5  no literal consumer found
    recognize.      4  routes/+page.svelte
    replace.        4  routes/+page.svelte
@@ -69,7 +69,7 @@
    result.         1  no literal consumer found
    ribbon.         6  lib/components/Drawer/InspectorPanel.svelte
    select.         5  lib/components/Drawer/SearchableSelect.svelte
-   sheet.         18  the vowel-space sheet and the capture screen's readings list: lib/voice/chart/VowelSpaceSheet.svelte, lib/voice/VowelCapture.svelte
+   sheet.         19  the vowel-space sheet and the capture screen's readings list: lib/voice/chart/VowelSpaceSheet.svelte, lib/voice/VowelCapture.svelte
    shiftLyrics.    5  lib/score/CorrectionSurface.svelte
    song.           2  lib/omr/scan.ts, lib/library/notices.ts, routes/+page.svelte
    songs.         15  routes/+page.svelte, lib/components/Drawer/SongList.svelte, lib/components/Drawer/bandState.ts
@@ -87,7 +87,7 @@
    verify.         1  lib/components/Paper/WordStack.svelte
    voice.          2  lib/components/Drawer/bandState.ts, lib/components/Drawer/Drawer.svelte
    voiceIntake.   60  lib/voice/DescribeVoice.svelte, lib/voice/InsightsShares.svelte, lib/voice/IntakeScale.svelte, lib/voice/VoiceTypeIntake.svelte
-   voiceType.     46  lib/voice/VoiceTypeIntake.svelte, lib/voice/voiceTypes.ts, lib/voice/VoiceTypeFirst.svelte, lib/voice/OutsideNote.svelte
+   voiceType.     45  lib/voice/VoiceTypeIntake.svelte, lib/voice/voiceTypes.ts, lib/voice/VoiceTypeFirst.svelte
    vowel.         11  lib/voice/vowel-names.ts, lib/melody/legend.ts
    wait.           8  lib/components/ReadingWait.svelte, lib/components/WaitBar.svelte, lib/omr/wait.ts, lib/score/ScoreUploader.svelte
    watch.         46  the watch list: lib/analysis/watchlist.ts, lib/analysis/gates.ts, lib/melody/transposition-ruler.ts
@@ -2183,12 +2183,12 @@ const strings: Record<string, Record<Language, string>> = {
 	//    that they rest on a placeholder. RATIFIED by Dann 2026-10-11 19:42 to 19:51,
 	//    both languages (`OPEN.md`, "ROW 69's FRENCH AND THE WORD \"SUNG\""); the
 	//    comment's second sentence, the remedy, RATIFIED 19:49.
-	'placeholder.comment': { en: 'This finding rests on a placeholder value for {vowel}. To replace it with your own value, sample {vowel} in vocal fry.', fr: 'Ce constat repose sur une valeur par défaut pour la voyelle {vowel}. Pour obtenir votre propre valeur, échantillonnez {vowel} en friture vocale.' },
+	'placeholder.comment': { en: 'This finding rests on a synthetic value for {vowel}. To replace it with your own value, sample {vowel} in vocal fry.', fr: 'Ce constat repose sur une valeur de synthèse pour la voyelle {vowel}. Pour obtenir votre propre valeur, échantillonnez {vowel} en friture vocale.' },
 	// Step 8 (Dann's rule of 2026-11-10 12:56, one gentle pointer to personalizing per page): for a voice with only placeholder values the page and the lede already point to sampling, so a finding keeps the line above less its remedy sentence. Text: `placeholder.comment`, character for character, less its last sentence.
 	// LANE 120: an acoustic-event note whose places rest on several placeholder vowels. DESK DRAFT, English and French, not ruled.
-	'placeholder.event.many': { en: 'This finding rests on placeholder values for {vowels}. To replace them with your own values, sample these vowels in vocal fry.', fr: 'Ce constat repose sur des valeurs par défaut pour les voyelles {vowels}. Pour obtenir vos propres valeurs, échantillonnez ces voyelles en friture vocale.' },
-	'placeholder.turns.one': { en: 'The turn of {vowels} rests on a placeholder value, so its bar is drawn dashed.', fr: 'Le changement de timbre de la voyelle {vowels} repose sur une valeur par défaut\u00a0: sa barre est tracée en pointillé.' },
-	'placeholder.turns.many': { en: 'The turns of {vowels} rest on placeholder values, so their bars are drawn dashed.', fr: 'Les changements de timbre des voyelles {vowels} reposent sur des valeurs par défaut\u00a0: leurs barres sont tracées en pointillé.' },
+	'placeholder.event.many': { en: 'This finding rests on synthetic values for {vowels}. To replace them with your own values, sample these vowels in vocal fry.', fr: 'Ce constat repose sur des valeurs de synthèse pour les voyelles {vowels}. Pour obtenir vos propres valeurs, échantillonnez ces voyelles en friture vocale.' },
+	'placeholder.turns.one': { en: 'The turn of {vowels} rests on a synthetic value, so its bar is drawn dashed.', fr: 'Le changement de timbre de la voyelle {vowels} repose sur une valeur de synthèse\u00a0: sa barre est tracée en pointillé.' },
+	'placeholder.turns.many': { en: 'The turns of {vowels} rest on synthetic values, so their bars are drawn dashed.', fr: 'Les changements de timbre des voyelles {vowels} reposent sur des valeurs de synthèse\u00a0: leurs barres sont tracées en pointillé.' },
 	// Row 21, « plis vocaux » by the ruling of 04:12.
 	// QUEUE row 79: Insights' notes are endnotes (Dann 2026-10-11 21:54, `PRODUCT.md` "No empty space mid-document", rule 7):
 	// a section headed "Notes" / « Notes » at the end, before the sources box, the method line its last item.

@@ -52,12 +52,13 @@ describe('placeholderMark', () => {
 });
 
 describe('the overlay engine flags a note that rests on a placeholder', () => {
-  it('flags the surrogate vowel only; a derived or sung vowel is not a placeholder', () => {
+  // Lane 162 (Dann 2026-12-16): a synthetic ('derived') value is drawn dashed as a research-based ('surrogate') one is; only a sung vowel is not.
+  it('flags a surrogate or a derived vowel; a sung vowel is not a placeholder', () => {
     const profile: VoiceProfileSnapshot = { ...demoProfile, fR1Source: { i: 'surrogate', o: 'derived', a: 'sung' } };
     const a = analyzeScore(demoScore(), profile, demoResolver, AT);
     const events = Object.values(a.events);
     expect(events.some((e) => e.vowel === 'i')).toBe(true);
-    for (const e of events) expect(e.placeholder, `${e.eventId} [${e.vowel}]`).toBe(e.vowel === 'i' ? true : undefined);
+    for (const e of events) expect(e.placeholder, `${e.eventId} [${e.vowel}]`).toBe(e.vowel === 'i' || e.vowel === 'o' ? true : undefined);
   });
 
   it('flags nothing without a source record', () => {

@@ -386,7 +386,9 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 					...(row.turn && placeholders.has(row.vowel) ? { placeholder: true as const } : {}),
 				};
 			});
-			const dashed = placeholderTurnsSentence(rows.filter((r) => r.placeholder).map((r) => r.vowel), language);
+			// Lane 162: in a voice-type view the lede says once that the page uses research-based values (C1), so the dashed bars carry no sentence; only a
+			// personal profile's synthetic values are named here (C8).
+			const dashed = i.generic ? null : placeholderTurnsSentence(rows.filter((r) => r.placeholder).map((r) => r.vowel), language);
 			totals.push({
 				kind: 'vowels',
 				caption: T(model.phonation.timing === 'none' ? 'insights.phonation.byVowelShare' : 'insights.phonation.byVowel'),

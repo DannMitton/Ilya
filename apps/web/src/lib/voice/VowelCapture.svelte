@@ -248,7 +248,10 @@
 	const running = $derived(ritual.phase !== 'idle');
 	const finished = $derived(sungSet.size === VOWELS.length);
 	const hiding = $derived(hideWhileSinging && active);
-	const states = $derived(buttonStates(sungSet, new Set(model.placeholders.map((p) => p.vowel))));
+	const personalNow = $derived(isPersonal(profile));
+	// Lane 162 (A14): during intake the chart draws no hollow dot, yet every vowel she has not recorded still reads "not yet recorded" where the
+	// chart has zones; once personal, a vowel with a hollow dot reads "synthetic value".
+	const states = $derived(buttonStates(sungSet, !personalNow && model.zones.length > 0 ? undefined : new Set(model.placeholders.map((p) => p.vowel))));
 	const cue = $derived(running && ritual.phase !== 'asking' ? cueText(ritual.cue, language) : cueText(notice ?? idleCue(selected, sungSet), language));
 	const hint = $derived(hintText(hintsFor({ active, confirmingClear, selected, sung: sungSet, voiceType, zoned: new Set(model.zones.map((z) => z.vowel)) }), language));
 	const main = $derived(mainButton(running, sungSet, selected, language));
@@ -350,7 +353,6 @@
 		else onReturn();
 	}
 	const coreToGo = $derived(CORE_VOWELS.filter((c) => !isSung(profile[c])).length);
-	const personalNow = $derived(isPersonal(profile));
 
 	/** The quiet control at the foot, from the fifth core vowel (`isPersonal`, `engine/sung.ts`) to the ninth recorded, at rest: what it offers and what it says (`chart/finish-early.ts`). */
 	const finishWords = $derived.by(() => {

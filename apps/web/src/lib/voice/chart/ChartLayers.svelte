@@ -83,6 +83,9 @@
 			return { vowel: p.vowel, x: r1(q.x), y: r1(q.y), r: p.wide ? 9 : 5.5 };
 		})
 	);
+	// Lane 162: during intake the chart fills item by item with her own dots and draws no hollow dot (Dann 2026-12-16 18:24 UTC). A zone with
+	// neither still carries its symbol, at its centre, so no zone is told apart by colour alone.
+	const zoneSymbols = $derived(ellipses.filter((e) => !dots.some((d) => d.vowel === e.vowel) && !ghosts.some((g) => g.vowel === e.vowel)));
 	// Where each symbol goes: four places round its dot, the first clear of every dot and every symbol already set (`labels.ts`).
 	const labelAt = $derived.by(() => {
 		const anchors: LabelAnchor[] = [];
@@ -92,6 +95,7 @@
 			anchors.push(d.hasF2 ? { id: d.vowel, x: d.x, y: d.y, r: 6 } : { id: d.vowel, x: r1(barAcross(e, width).mid), y: d.y, r: 0 });
 		}
 		for (const g of ghosts) anchors.push({ id: g.vowel, x: g.x, y: g.y, r: g.r });
+		for (const z of zoneSymbols) anchors.push({ id: z.vowel, x: z.cx, y: z.cy, r: 0 });
 		return new Map(placeLabels(anchors, symbolSize, { w: width, h: height }).map((l) => [l.id, l]));
 	});
 	const outline = $derived(
@@ -128,6 +132,11 @@
 	{#each bars as b (b.vowel)}
 		<line class="bar" x1={b.x1} y1={b.y} x2={b.x2} y2={b.y} />
 	{/each}
+	<g class="zone-syms">
+		{#each zoneSymbols as z (z.vowel)}
+			<text class="sym ghost-sym" x={labelAt.get(z.vowel)?.x ?? z.cx} y={labelAt.get(z.vowel)?.y ?? z.cy} font-size={symbolSize} text-anchor="middle" dominant-baseline="central" data-zone-sym={z.vowel}>{z.vowel}</text>
+		{/each}
+	</g>
 	<g class="placeholders">
 		{#each ghosts as g (g.vowel)}
 			<circle class="ghost" class:wide={g.r > 5.5} cx={g.x} cy={g.y} r={g.r} data-placeholder={g.vowel} />

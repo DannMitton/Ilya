@@ -114,7 +114,7 @@
 							{#if r.kind === 'sung'}
 								<svg class="row-mark" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><circle cx="6" cy="6" r="4.5" class="swatch-dot" /></svg>
 							{:else}
-								<svg class="row-mark" viewBox="0 0 12 12" width="12" height="12" role="img" aria-label={t('capture.button.placed', language)}><circle cx="6" cy="6" r="4.25" class="swatch-ghost" /></svg>
+								<svg class="row-mark" viewBox="0 0 12 12" width="12" height="12" role="img" aria-label={t(isPersonal(profile) ? 'capture.button.placed' : 'capture.button.notYet', language)}><circle cx="6" cy="6" r="4.25" class="swatch-ghost" /></svg>
 							{/if}
 							<span class="row-sym" aria-hidden="true">{r.vowel}</span>
 							<span class="row-name">{spokenName(r.vowel, language)}</span>

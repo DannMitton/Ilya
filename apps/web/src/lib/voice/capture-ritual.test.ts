@@ -251,7 +251,7 @@ describe('the sweep and the reading', () => {
 });
 
 describe('the re-take rule, against the guarded reading', () => {
-	it('keeps a Captured reading when the re-take is Provisional, and reports the rejected one', () => {
+	it('keeps a Captured reading when the re-take is unclear, and reports the rejected one (lane 162: "Try once more")', () => {
 		const r = rig();
 		r.previous.i = formant('captured', 296);
 		toSweep(r);
@@ -260,20 +260,32 @@ describe('the re-take rule, against the guarded reading', () => {
 		r.session.last.onComplete(worse);
 		expect(r.rolledBack).toEqual([['i', worse]]);
 		expect(r.captured).toHaveLength(0);
-		expect(r.ritual.cue).toEqual({ key: 'pacifier.rolledBack', vowel: 'i' });
+		expect(r.ritual.cue).toEqual({ key: 'capture.unclear', vowel: 'i' });
 	});
 
-	it('takes a Provisional reading when there was none, when the previous was Provisional (the guard demoted it), or only an estimate', () => {
+	it('never stores an unclear take, whatever was there before (lane 162, Dann 2026-12-16 05:05 UTC)', () => {
 		for (const previous of [undefined, formant('provisional'), formant('estimated')]) {
 			const r = rig();
 			if (previous) r.previous.i = previous;
 			toSweep(r);
 			vi.advanceTimersByTime(SWEEP);
-			r.session.last.onComplete(formant('provisional'));
-			expect(r.captured).toHaveLength(1);
-			expect(r.rolledBack).toHaveLength(0);
-			expect(r.ritual.cue).toEqual({ key: 'capture.uncertain', vowel: 'i' });
+			const take = formant('provisional');
+			r.session.last.onComplete(take);
+			expect(r.captured).toHaveLength(0);
+			expect(r.rolledBack).toEqual([['i', take]]);
+			expect(r.ritual.cue).toEqual({ key: 'capture.unclear', vowel: 'i' });
 		}
+	});
+
+	it('never stores a take outside any adult voice, and says so (lane 162)', () => {
+		const r = rig();
+		toSweep(r);
+		vi.advanceTimersByTime(SWEEP);
+		const take = formant('captured', 1400);
+		r.session.last.onComplete(take);
+		expect(r.captured).toHaveLength(0);
+		expect(r.rolledBack).toEqual([['i', take]]);
+		expect(r.ritual.cue).toEqual({ key: 'capture.outsideAdult', vowel: 'i' });
 	});
 
 	it('a Captured re-take over a Captured reading is simply captured', () => {
