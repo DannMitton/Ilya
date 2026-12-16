@@ -20,6 +20,7 @@ test('бесшумно: chips and IPA in both positions of the geminate toggle',
 	});
 	const doubled = await read();
 	expect(doubled.ipa).toBe('bʲɪ ˈʃʃum nʌ');
+	// The page itself, not only the Inspector, keeps the default division (ванна below)
 	expect(doubled.chips.slice(2, 4)).toEqual(['сʃ', 'шʃ']);
 	expect(doubled.groups).toBe(3);
 
@@ -45,4 +46,16 @@ test('бесшумно: chips and IPA in both positions of the geminate toggle',
 	expect((await read()).chips.slice(2, 4)).toEqual(['сʃ', 'шʃ']);
 	await drag(80);
 	await expect(page.locator('.word-ipa').first()).toHaveText('bʲɪ ˈʃːum nʌ');
+});
+
+test('ванна on the page: the long consonant whole in the later syllable, in both notations', async ({ page }) => {
+	await page.goto('/');
+	await waitForDictionary(page);
+	await transcribe(page, 'ванна');
+	const word = page.locator('[data-word-index="0-0"]');
+	await expect(word).toContainText('ванна');
+	await expect(word).toContainText('ˈvɑ nnɑ');
+	await expandStation(page, 'IPA');
+	await page.getByRole('switch', { name: 'Separate geminates [tt]' }).click();
+	await expect(word).toContainText('ˈvɑ nːɑ');
 });

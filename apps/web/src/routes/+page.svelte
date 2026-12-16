@@ -1765,13 +1765,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			: ''
 	);
 	// Apply open syllabification as a display-time transform (no pipeline re-run).
-	// Per-word syllable overrides take precedence when present.
-	const effectiveLines = $derived.by(() => {
-		if (doc.openSyllabification || marks.syllables.size > 0) {
-			return applyOpenSyllabificationToLines(textLines, marks.syllables, doc.openSyllabification);
-		}
-		return textLines;
-	});
+	// Per-word syllable overrides take precedence when present. Always runs: with neither, it keeps a long consonant whole in
+	// the later syllable (lane 161, Dann 2026-12-16, `geminate-letters.ts`).
+	const effectiveLines = $derived(applyOpenSyllabificationToLines(textLines, marks.syllables, doc.openSyllabification));
 	/* ROW 179: what each word shows in the shown language: the song's edit, else the dictionary, else the personal glossary (`glossFor`, `text/gloss-edit.ts`, `text/glossary.ts`); the readers below take it. */ const glossary = new GlossaryStore(); const shownGlosses = $derived(resolvedGlosses(effectiveLines, shownEdits, language, glossary));
 	/* N.159. WHAT EACH SEATED NOTE DRAWS on Score markup and in Insights,
 	   worked out fresh from the live poem under Reconstitution, Open
