@@ -632,7 +632,7 @@ function buildResolvedWord(rawWord: string, suppressYoRestore: boolean = false):
     yoSource = wasYoRestored ? 'yo-restored' : null;
   } else if (lookup && lookup.stress != null && lookup.stress >= 0) {
     stress = lookup.stress;
-    stressSource = lookup.source;
+    stressSource = suppressYoRestore && lookup.source === 'yo-restored' ? 'dictionary' : lookup.source; // the singer switched the ё back (lane 160)
     yoSource = null;
   } else {
     // No stress data: -2 signals unknown. All vowels render cardinal,

@@ -17,7 +17,7 @@ import { SHCHA_CLUSTERS } from './shcha-clusters';
 import { lexicalExceptionVowelIndex } from './lexical-exception'; import { lexicalGk } from './lexical-gk';
 import { reflexiveParticleAt } from './reflexive';
 import { silentLetters } from './consonant-deletion'; import { adjustLongClusters, LONG_CLUSTERS } from './long-clusters'; import { appendixFHard, appendixFNoGlide, appendixFSilent, appendixFVowel } from './appendix-f'; import { agaAspirate, CHTO_DERIVATIVES, commonExceptionHard, commonExceptionSilent, commonExceptionSoft, commonExceptionVowel, commonExceptionVowelName } from './common-exceptions';
-import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2'; import { applyCrossWordI } from './cross-word-i'; import { mergeSibilants } from './sibilant-merger'; import { renderGeminates } from './geminate-notation';
+import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2'; import { applyCrossWordI } from './cross-word-i'; import { findYoSpelling, yieldsToYo } from './yo-restoration'; import { mergeSibilants } from './sibilant-merger'; import { renderGeminates } from './geminate-notation';
 
 // ─────────────────────────────────────────────────────────────────────
 // TYPES
@@ -540,33 +540,18 @@ export const GraysonEngine = {
       return normalizeEntry(supplementEntry, 'supplement');
     }
 
-    // Phase 1b: Try dictionary lookup
+    // Phase 1b: dictionary. A dotless spelling (stress −1, or Wiktionary's alternative spelling) yields to a stressed ё-spelling (lane 160, yo-restoration.ts)
     const exactEntry = STRESS_DICTIONARY[cleanWord];
-    if (exactEntry) {
-      return normalizeEntry(exactEntry, 'dictionary');
-    }
+    if (exactEntry && !yieldsToYo(cleanWord, exactEntry)) return normalizeEntry(exactEntry, 'dictionary');
 
-    // Phase 2: Word not found — try ё-restoration
-    // Russian publishers often omit the dieresis, printing ⟨е⟩ where ⟨ё⟩ should appear
-    const chars = [...cleanWord];
-    for (let i = 0; i < chars.length; i++) {
-      if (chars[i] === 'е') {
-        // Try substituting this е with ё
-        const candidate = [...chars];
-        candidate[i] = 'ё';
-        const candidateWord = candidate.join('');
-
-        const restoredEntry = STRESS_DICTIONARY[candidateWord] || SINGER_SUPPLEMENT[candidateWord];
-        if (restoredEntry) {
-          const result = normalizeEntry(restoredEntry, 'yo-restored');
-          if (result) {
-            result.canonicalForm = candidateWord;
-            result.originalInput = cleanWord;
-          }
-          return result;
-        }
-      }
+    // Phase 2: ё-restoration. Publishers often print ⟨е⟩ where ⟨ё⟩ belongs
+    const yoWord = findYoSpelling(cleanWord, (w) => STRESS_DICTIONARY[w] || SINGER_SUPPLEMENT[w], !!exactEntry);
+    if (yoWord) {
+      const result = normalizeEntry(STRESS_DICTIONARY[yoWord] || SINGER_SUPPLEMENT[yoWord], 'yo-restored');
+      if (result) { result.canonicalForm = yoWord; result.originalInput = cleanWord; }
+      return result;
     }
+    if (exactEntry) return normalizeEntry(exactEntry, 'dictionary');
 
     // Phase 2b: Try ё→е normalization
     // Some dictionaries store the е-form even when ё is correct

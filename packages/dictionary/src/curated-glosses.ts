@@ -116,6 +116,8 @@ export const CURATED_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['уж', { en: 'already', fr: 'déjà' }],
   ['ещё', { en: 'still, yet', fr: 'encore' }],
   ['еще', { en: 'still, yet', fr: 'encore' }],
+  // се in verse is the Church Slavonic «behold» (lane 160 keeps it from becoming сё)
+  ['се', { en: 'behold (Church Slavonic)', fr: 'voici (slavon d’Église)' }],
   // Quantifiers
   ['весь', { en: 'all', fr: 'tout' }],
   ['вся', { en: 'all', fr: 'toute' }],
