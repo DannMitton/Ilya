@@ -14,7 +14,7 @@
 import {
   GraysonEngine,
   DEFAULT_ENGINE_CONFIG,
-  resolveCliticChain,
+  resolveCliticChain, isUnstressedConjunction,
 } from '@ilya/phonology';
 import type {
   EngineConfig,
@@ -774,9 +774,9 @@ function transcribeWords(
         procliticPosition = chain.position;
       }
 
-      // Clitic stress is -1 (unstressed)
-      const effectiveStress =
-        isProclitic || isEnclitic ? -1 : wordData.stress;
+      // Clitic stress is -1 (unstressed); so is the conjunction и's (Grayson pp. 103, 254), unless the singer stressed it
+      const unstressed = isProclitic || isEnclitic || isUnstressedConjunction(cleanLower, wordData.stressSource, preLine[wordIdx + 1]?.cleanWord);
+      const effectiveStress = unstressed ? -1 : wordData.stress;
 
       // Call the engine; a matched line end reads under 'literary' and names its partner on the ⟨и⟩ entry, unless the singer set the rhyme aside
       const partner = rhyme.get(`${lineIdx}-${wordIdx}`);
@@ -784,7 +784,7 @@ function transcribeWords(
       const engineResult = GraysonEngine.transcribe(
         cleanWord,
         effectiveStress,
-        isProclitic || isEnclitic,
+        unstressed,
         procliticPosition,
         literary ? { ...engineConfig, adjectival: 'literary' } : engineConfig,
       );

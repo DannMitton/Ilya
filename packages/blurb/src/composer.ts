@@ -253,6 +253,8 @@ export function deriveRule(entry: TranscriptionLogEntry): string {
   // Row 157: a kept voicing (boundary #4) is its own rule; a word cannot carry it and `finalDevoicing`.
   if (features?.retainedVoicing) return 'retained-voicing';
   if (features?.finalDevoicing) return 'final-devoicing';
+  // Lane 159: a word-initial ⟨и⟩ read [ɨ] after a hard final across the word boundary (Grayson pp. 38, 102-103, 131).
+  if (features?.crossWordHard) return 'cross-word-hard';
   if (features?.genitiveEnding) return 'genitive';
   if (features?.bogException) return 'bog-exception';
   if (features?.agaAspirate) return 'aga-aspirate';

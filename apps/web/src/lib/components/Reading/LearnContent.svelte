@@ -1766,7 +1766,7 @@
 						bondir instantanément d’une position vélaire dure vers un [i] pleinement
 						antérieur. La voyelle s’accommode alors de la consonne qui la précède,
 						et se rétracte vers [ɨ]. Le texte cyrillique affiche toujours ⟨и⟩, mais
-						le son est [kɨ ˈɡorʲju]. Après toute consonne dure, ⟨и⟩ sonne [ɨ], y compris d’un mot à l’autre.</p>
+						le son est [ˈkɨ ɡʌ rʲu]. Après toute consonne dure, ⟨и⟩ sonne [ɨ], y compris d’un mot à l’autre.</p>
 						<p><strong>Quand le poème rime.</strong> Par défaut, <em>Ilya</em> prononce la terminaison inaccentuée ⟨-кий⟩ (de même ⟨-гий⟩ et ⟨-хий⟩) [kɨj]&#160;: c’est la prononciation scénique, à vélaire dure. La poésie russe ancienne fait souvent rimer cette terminaison avec un ⟨-ой⟩ inaccentué, et Grayson donne la priorité à la rime&#160;: lorsque le poème réunit les deux, chantez ⟨-ий⟩ [ʌj], la voyelle réduite de la section 4 (Grayson 2012, p. 302). Dans «&#160;Ночь печальна, как мечты мои…&#160;» de Bounine, широкой termine le deuxième vers et одинокий le troisième; <em>Ilya</em> prononce donc одинокий avec [kʌj], pour que la rime sonne. <em>Ilya</em> cherche une telle paire à la fin des vers d’une même strophe, à trois vers d’écart au plus. La fiche du mot nomme alors le mot qui rime, et cocher «&#160;Prononciation scénique&#160;» ramène la terminaison à [kɨj].</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
@@ -3781,7 +3781,7 @@
 						into the vowel that begins Игорю. The tongue cannot leap instantaneously
 						from a hard velar position into a fully fronted [i]. Instead, the vowel
 						accommodates the consonant that precedes it, retracting to [ɨ]. The
-						Cyrillic text still reads ⟨и⟩, but the sound is [kɨ ˈɡorʲju]. After any hard consonant, ⟨и⟩ sounds [ɨ], across a word boundary too.</p>
+						Cyrillic text still reads ⟨и⟩, but the sound is [ˈkɨ ɡʌ rʲu]. After any hard consonant, ⟨и⟩ sounds [ɨ], across a word boundary too.</p>
 						<p><strong>When the poem rhymes.</strong> By default, <em>Ilya</em> reads the unstressed ending ⟨-кий⟩ (likewise ⟨-гий⟩ and ⟨-хий⟩) as [kɨj]: the stage reading, with a hard velar. Older Russian verse often rhymes this ending with an unstressed ⟨-ой⟩, and Grayson gives the rhyme precedence: where the poem pairs the two, sing ⟨-ий⟩ as [ʌj], the reduced vowel of Section 4 (Grayson 2012, p. 302). In Bunin’s «Ночь печальна, как мечты мои…», широкой ends the second line and одинокий the third, so <em>Ilya</em> reads одинокий with [kʌj] to match. <em>Ilya</em> looks for such a pair at the ends of lines in the same stanza, up to three lines apart. The word’s card then names the rhyming word, and ticking Stage reading brings the ending back to [kɨj].</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
