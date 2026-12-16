@@ -1053,7 +1053,7 @@
 
 						<p>Transcrivez хорошо. Trois ⟨о⟩ identiques produisent trois sons différents&#160;: <code>[ʌ]</code>, <code>/ɑ/</code>, <code>/o/</code>. Activez ensuite la reconstitution&#160;: le <code>[ʌ]</code> éloigné revient à <code>/ɑ/</code>, mais aucune voyelle inaccentuée ne revient à <code>/o/</code>.</p>
 
-						<p>Essayez ensuite жена (une épouse). Sans reconstitution, le ⟨е⟩ inaccentué après le ⟨ж⟩ toujours dur apparait comme <code>[ɨ]</code>. Dans le panneau des COMMANDES, sous API, activez la reconstitution globale, et <em>Ilya</em> le restaure en <code>[ɛ]</code>&#160;: c’est l’écart par rapport à Grayson décrit ci-dessus. Si vous préférez la règle de Grayson pour ce mot, cochez <strong>Réduction ponctuelle</strong> dans la fiche du mot pour retrouver <code>[ɨ]</code>.</p>
+						<p>Essayez ensuite жена (une épouse). Sans reconstitution, le ⟨е⟩ inaccentué après le ⟨ж⟩ toujours dur apparait comme <code>[ɨ]</code>. Dans LES COMMANDES, sous API, activez la reconstitution globale, et <em>Ilya</em> le restaure en <code>[ɛ]</code>&#160;: c’est l’écart par rapport à Grayson décrit ci-dessus. Si vous préférez la règle de Grayson pour ce mot, cochez <strong>Réduction ponctuelle</strong> dans la fiche du mot pour retrouver <code>[ɨ]</code>.</p>
 
 						<p><em>Source Grayson&#160;: ch. 3 §§3, 5, 7–8 (pp. 97–129), ch. 7 §1 (pp. 263–267). Tableau de reconstitution&#160;: p. 128, note p. 129. Différenciation auditive des formes casuelles&#160;: p. 266, n. 306. Cadre accentuel&#160;: Mitton (thèse, §4.5). Note de Kochetov&#160;: communication personnelle, soutenance de récital DMA, Université de Toronto.</em></p>
 

@@ -662,7 +662,8 @@ describe('lane 112: the ratified CONTROLS and API lines', () => {
 
 	it('LEARN, French: the five sites of ruling 1 and ruling 2', () => {
 		for (const line of [
-			'Dans le panneau des COMMANDES, sous API, activez la reconstitution globale',
+			/* Re-ruled by Dann 2026-12-16 03:58 UTC: the app's label is LES COMMANDES. */
+			'Dans LES COMMANDES, sous API, activez la reconstitution globale',
 			/* Voice sweep, lane 145 (2026-12-15): Spot reduction is a box in the word's card (inspector.spot.*), not under
 			   the word stack in CONTROLS; the location was corrected under Dann's delegation and logged for him. */
 			'cochez <strong>Réduction ponctuelle</strong> dans la fiche du mot',
