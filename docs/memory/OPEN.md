@@ -5897,3 +5897,14 @@ Deferred until counted on stored readings (his edge-case rule): a flag for a tak
 - **04:46.** Reference sentence, his words: "For now, the reference is one singer's measured vowels (Mitton 2020), and this will change to reflect new research as it is published." FR: « Pour l’instant, la référence est constituée des voyelles mesurées d’un chanteur (Mitton 2020); elle évoluera au fil des nouvelles recherches publiées. »
 - **04:57 to 04:58.** Accuracy paragraph, EN and FR, ratified (text in `wording-layers_r3`, layer 3). French term everywhere: « valeur(s) de synthèse ». Rerun the error-test script before ship.
 - **~05:00.** "Voices differ, so read this value as a likely neighbourhood." / « Les voix diffèrent : lisez cette valeur comme un voisinage probable. » for all three synthetic vowels.
+
+### A personal profile needs all seven core vowels. Ruled 2026-12-16 05:13 to 05:18 UTC
+
+**His words:** *"I'm thinking a sub-7 sample should be nonfunctional. We can't dumb things down for eveybody.. I expect a certai foundation and being able to sing 7 IPA targets is one of those expectations"* (05:13); *"Without the seveln vowels we require (require now, not just solicit), she cannot access MELODY and INSIGHTS as they apply to her voice. I think seven vowels is the cutoff? See how much accommodation and planning and complexity we eliminate if we just draw that line in the sand?"* (05:15); *"The intake process is not onerous. They can redo it from the start"* (05:16); *"I'm saying that sub-7 respondents deliberately cannot benefit from Ilya's personalized feedback and output. I think that's fair. Can we make sure that this messaging is clear throughout?"* (05:18).
+
+- A personal profile requires all seven core vowels [i e ɛ a ɑ o u], sung. Below seven there is no personalized feedback or output. Views by voice type (generic) stay open to everyone, unchanged.
+- An unfinished intake is not saved. She starts again from the beginning. (This replaces "Come back to this one later" in the intake flow above.)
+- **The closer-staff offer is DROPPED.** Supersedes the 04:15 to 04:17 ruling above. Her declared type still decides range and passaggi; Ilya never suggests a type.
+- With seven core vowels sung, no core vowel is ever synthetic. Only [ɨ ɪ ʌ] can be synthetic, by Barreda and Nearey.
+- The messaging must be clear throughout: intake, VOICE, GUIDE, LEARN where relevant, EN and FR. Staff values are not called "published" (their fR2 is scaled from one bass, Mitton 2020).
+- Build consequence: `PERSONAL_CORE_MIN = 5` (`voice/engine/sung.ts:40`) becomes all seven with [a]; existing stored profiles with fewer than seven (any without [a], which was never required before) lose personal output on upgrade and need a clear message.
