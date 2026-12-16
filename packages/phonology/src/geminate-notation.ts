@@ -17,11 +17,12 @@
  * ONE internal form, a long consonant (its segment, and the separator, if any, that the engine put between its halves), and then
  * written out in the chosen notation:
  *
- *   doubled (default)  the segment twice, the engine's separator kept between: ˈvɑn nɑ, ɑd ˈdɑtʲ, bʲɪ ˈʃʃum nʌ, ˈmɫɑ tʃʃɨj
- *   length mark        the segment once with ː, after the separator: ˈvɑ nːɑ, ɑ ˈdːɑtʲ, ˈkɫɑsː, ˈsːɨ nʌm, ˈmɫɑ tʃːɨj
- *
- * With the length mark the syllable division falls before the long consonant, as in Grayson's prints (сумма /ˈsu mːɑ/,
- * аббат /ɑ ˈbːɑt/, p. 228-230) and in the engine's own merged clusters (отца ɑ ˈtːsɑ).
+ *   doubled (default)  the segment twice: ˈkɫɑss, bʲɪ ˈʃʃum nʌ, ˈmɫɑ tʃʃɨj
+ *   length mark        the segment once with ː: ˈkɫɑsː, bʲɪ ˈʃːum nʌ, ˈmɫɑ tʃːɨj
+ *   split by a space   two symbols in BOTH notations: ˈvɑn nɑ, ɑd ˈdɑtʲ. "A length mark can't straddle a boundary" (Dann,
+ *                      2026-12-16 04:10 UTC). The page's default division keeps both halves in the later syllable (Dann, 04:07 UTC,
+ *                      apps/web geminate-letters.ts), as Grayson prints them (отдать /ɑ ˈdːɑtʲ/, p. 227), so a split pair
+ *                      is one the singer dragged apart, or MELODY's notes.
  *
  * Only IDENTICAL segments pair: от тебя (hard [t], soft [tʲ]; palatalization does not cross a preposition, pp. 249-250) is two
  * consonants, not one long one. щ (ʃʲʃʲ, ʃʲː) belongs to its own toggle and is left alone here; the UI cascades the two.
@@ -120,10 +121,30 @@ function write(t: Token, notation: GeminateNotation): string {
   if (t.kind !== 'seg') return t.text;
   if (!t.long) return t.seg;
   const aff = LONG_AFFRICATES[t.seg];
+  // Split by a syllable or word space: two symbols in both notations, "because a length mark can't straddle a boundary" (Dann).
+  if (t.split.includes(' ')) return halvesOf(t.seg).join(t.split);
   if (notation === 'mark') return t.split + (aff ? aff.mark : t.seg + 'ː');
-  if (t.split && aff) return aff.long === 'stop' ? aff.stop + t.split + t.seg : t.seg + t.split + aff.fric;
-  if (t.split) return t.seg + t.split + t.seg;
-  return aff ? aff.doubled : t.seg + t.seg;
+  return t.split + (aff ? aff.doubled : t.seg + t.seg);
+}
+
+/** The two halves of a long segment, as the doubled notation writes them: n → [n, n], tʃ → [tʃ, ʃ], ts → [t, ts] (`LONG_AFFRICATES`). */
+function halvesOf(seg: string): [string, string] {
+  const aff = LONG_AFFRICATES[seg];
+  if (!aff) return [seg, seg];
+  return aff.long === 'stop' ? [aff.stop, seg] : [seg, aff.fric];
+}
+
+/** A letter's IPA split into the two halves of one long consonant (бесшумно ⟨сш⟩ ʃː → [ʃ, ʃ]; ⟨дш⟩ tʃː → [tʃ, ʃ]), or null. */
+export function splitLong(ipa: string): [string, string] | null {
+  const tokens = tokenize(ipa);
+  const t = tokens[0];
+  return tokens.length === 1 && t.kind === 'seg' && t.long ? halvesOf(t.seg) : null;
+}
+
+/** Whether two letters' IPA are the two halves of one long consonant (н n + н n; т tʲ + ч tʃʲ). */
+export function isLongPair(a: string, b: string): boolean {
+  const [x, y] = [tokenize(a), tokenize(b)];
+  return x.length === 1 && y.length === 1 && x[0].kind === 'seg' && y[0].kind === 'seg' && !x[0].long && !y[0].long && joined(x[0].seg, y[0].seg) !== null;
 }
 
 /** Write every long consonant in `ipa` doubled or with a length mark. Short consonants and everything else pass through unchanged. */

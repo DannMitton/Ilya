@@ -137,16 +137,17 @@ describe('Task 7c: Notation and Edge Cases', () => {
       expect(applyNotationPreferences('ɲɑɲ', prefs)).toBe('nʲɑnʲ');
     });
 
-    // geminate: identical consonants across syllable boundary → length mark, at the start of the second syllable as Grayson
-    // prints it (аббат /ɑ ˈbːɑt/, p. 228; lane 161, geminate-notation.ts)
-    it('simplifies plain geminate n n to nː when geminate is true and includeGeminates is true', () => {
+    // geminate: a whole long consonant → length mark (lane 161, geminate-notation.ts). Split by a syllable space it stays two
+    // symbols: a length mark cannot straddle a boundary (Dann, 2026-12-16)
+    it('simplifies plain geminate nn to nː when geminate is true and includeGeminates is true', () => {
       const prefs = { ...defaultPrefs, geminate: true };
-      expect(applyNotationPreferences('ˈvɑn nɑ', prefs, true)).toBe('ˈvɑ nːɑ');
+      expect(applyNotationPreferences('ˈvɑ nnɑ', prefs, true)).toBe('ˈvɑ nːɑ');
+      expect(applyNotationPreferences('ˈvɑn nɑ', prefs, true)).toBe('ˈvɑn nɑ');
     });
 
-    it('simplifies palatalized geminate nʲ nʲ to nʲː', () => {
+    it('simplifies palatalized geminate nʲnʲ to nʲː', () => {
       const prefs = { ...defaultPrefs, geminate: true };
-      expect(applyNotationPreferences('ɑnʲ nʲɑ', prefs, true)).toBe('ɑ nʲːɑ');
+      expect(applyNotationPreferences('ɑ nʲnʲɑ', prefs, true)).toBe('ɑ nʲːɑ');
     });
 
     it('does NOT simplify geminates when includeGeminates is false (ribbon context)', () => {

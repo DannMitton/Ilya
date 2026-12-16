@@ -11,6 +11,7 @@
  * not a phonological rule. No phonotactic validation is applied.
  */
 
+import { geminateOnset, letterIpas, lettersOf } from './geminate-letters';
 import { VOWEL } from './omr/underlay-units';
 import type { SyllableData } from '@ilya/phonology';
 import type { LineData, WordStackData, SyllableOverride } from './types';
@@ -313,7 +314,7 @@ export function reslicedSyllables(
 	if (override) {
 		// Per-word override: use custom boundaries with displayLog IPA, but only where the recut moves no vowel
 		// (CONTRACT §0.1, one vowel per note). A division read from storage or a binder may be anything.
-		const charIpas = word.displayLog.map(e => e.ipa ?? '');
+		const charIpas = letterIpas(word);
 		const recut = applySyllableOverride(word.syllables, charIpas, override);
 		if (keepsEveryVowel(word.syllables, recut)) return recut;
 		// Ignored: fall through to the global rule, as a word with no override would.
@@ -333,7 +334,9 @@ function applyOpenSyllabificationToLineWords(
 ): WordStackData[] {
 	return words.map((word, idx) => {
 		try {
-			const resliced = reslicedSyllables(word, syllableOverrides, globalOpenSyllabification);
+			// Lane 161: with no other re-division, the page keeps a long consonant whole in the later syllable (geminate-letters.ts)
+			const resliced = reslicedSyllables(word, syllableOverrides, globalOpenSyllabification)
+				?? (word.isProclitic || word.isEnclitic ? undefined : geminateOnset(word.syllables, lettersOf(word), word.typedBreaks));
 			if (!resliced) return word;
 
 			let ipa = rebuildIpaFromSyllables(resliced);
