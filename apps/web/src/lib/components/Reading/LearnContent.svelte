@@ -803,7 +803,7 @@
 
 						<h4 id="learn-u2-yo">Repérer le ⟨ё⟩ manquant.</h4>
 
-						<p>L’imprimé russe omet généralement le tréma, si bien que ⟨ё⟩ ressemble à ⟨е⟩ (Grayson 2012, p. 115). Chanté comme ⟨е⟩, il donne la mauvaise voyelle, et souvent le mauvais accent. Quand on découvre le russe, rien ne permet de voir où le tréma manque. Il faut de l’expérience, un dictionnaire, ou les deux. <em>Ilya</em> vérifie chaque mot dans son dictionnaire et rétablit le ⟨ё⟩ pour vous. Lorsque les deux graphies sont des mots, comme все et всё, <em>Ilya</em> choisit une lecture et vous permet d’en changer sous DICTIONNAIRE.</p>
+						<p>L’imprimé russe omet généralement le tréma, si bien que ⟨ё⟩ ressemble à ⟨е⟩ (Grayson 2012, p. 115). Chanté comme ⟨е⟩, il donne la mauvaise voyelle, et souvent le mauvais accent. Quand on découvre le russe, rien ne permet de voir où le tréma manque. Il faut de l’expérience, un dictionnaire, ou les deux. <em>Ilya</em> vérifie chaque mot dans son dictionnaire et rétablit le ⟨ё⟩ pour vous. Lorsque les deux graphies sont des mots, comme все et всё, <em>Ilya</em> choisit une lecture; pour en changer, touchez le petit ⟨ё⟩ à côté du ⟨е⟩ dans la rangée de lettres de la fiche du mot.</p>
 
 						<p>Ces suffixes cachent souvent un ⟨ё⟩&#160;:</p>
 
@@ -2833,7 +2833,7 @@
 
 						<h4 id="learn-u2-yo">Spotting the missing ⟨ё⟩.</h4>
 
-						<p>Russian print usually omits the dots, so ⟨ё⟩ looks like ⟨е⟩ (Grayson 2012, p. 115). Sung as ⟨е⟩, it gives the wrong vowel, and often the wrong stress. A newcomer to Russian has no way to see where the dots belong. That takes experience, or a dictionary, or both. <em>Ilya</em> checks each word against its dictionary and restores the ⟨ё⟩ for you. Where both spellings are words, as with все and всё, <em>Ilya</em> picks one reading and lets you switch under DICTIONARY.</p>
+						<p>Russian print usually omits the dots, so ⟨ё⟩ looks like ⟨е⟩ (Grayson 2012, p. 115). Sung as ⟨е⟩, it gives the wrong vowel, and often the wrong stress. A newcomer to Russian has no way to see where the dots belong. That takes experience, or a dictionary, or both. <em>Ilya</em> checks each word against its dictionary and restores the ⟨ё⟩ for you. Where both spellings are words, as with все and всё, <em>Ilya</em> picks one reading; to switch, tap the small ⟨ё⟩ beside the ⟨е⟩ in the row of letters in the word’s card.</p>
 
 						<p>These suffixes often hide ⟨ё⟩:</p>
 
