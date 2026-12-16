@@ -59,6 +59,21 @@ describe('ё restored over a stressless е-entry', () => {
 		expect(w.stressSource).not.toBe('yo-restored');
 	});
 
+	it.each([
+		['мед', 'мёд', 'ˈmʲot'],
+		['лед', 'лёд', 'ˈlʲot'],
+		['шел', 'шёл', 'ˈʃoɫ'],
+		['днем', 'днём', 'ˈdʲɲom'],
+		['клен', 'клён', 'ˈklʲon'],
+		['звезд', 'звёзд', 'ˈzʲvʲozt'],
+		['шелковые', 'шёлковые', 'ˈʃoɫ kʌ vɨ jɪ'],
+	])('%s, a Wiktionary alternative spelling, reads as %s', (printed, restored, ipa) => {
+		const w = word(printed);
+		expect(w.cyrillic).toBe(restored);
+		expect(w.stressSource).toBe('yo-restored');
+		expect(w.ipaDisplay).toBe(ipa);
+	});
+
 	it('keeps the case of a capitalized word', () => {
 		expect(word('Еще').cyrillic).toBe('Ещё');
 	});
@@ -68,7 +83,7 @@ describe('true homographs keep their printed spelling', () => {
 	// The switch is the ⟨ё⟩ sigil on each ⟨е⟩ in the card's row of letters
 	// (InspectorPanel.svelte, shouldShowYoSigil), so a word that keeps its ⟨е⟩
 	// keeps its switch. все comes from the singer supplement.
-	it.each(['все', 'небо', 'совершенный', 'всё', 'нёбо'])('%s stays as printed', (printed) => {
+	it.each(['все', 'небо', 'совершенный', 'всё', 'нёбо', 'слезы', 'звезды', 'сестры', 'ведро', 'берет', 'полет'])('%s stays as printed', (printed) => {
 		const w = word(printed);
 		expect(w.cyrillic).toBe(printed);
 		expect(w.stressSource).not.toBe('yo-restored');

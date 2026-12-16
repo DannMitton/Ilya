@@ -40,11 +40,17 @@ Full table: `ipa-diff-327-poems_lane160.tsv` (beside this file); raw dumps `base
 
 Gates on Node 24: web 7689 passed, 6 skipped; score-parser 1004, 5 skipped; phonology 754; dictionary 299; blurb 198; integration 187; check 0 errors, 3 warnings; ratchets OK. Playwright chromium: 401 passed, 2 skipped, 1 failed: loupe-appliance.test.ts:99 (window height at open, a timing check). It passed 3 of 3 when rerun alone; in the suite run the fit had already settled before the first reading (settledAfterMs 10,239). It touches the Loupe, not text lookup. Not run on base for comparison.
 
-## Not fixed: a bigger class, needs a ruling (Checked, measured)
+## Step 2: Wiktionary's "alternative spelling" marks (Dann said yes, 2026-12-16 05:24 UTC). Checked
 
-Many е-entries that DO carry a stress are still dotless spellings: шел, днем, мед, лед, клен, звезд, жжет, гнет, лег, вишневый, шелковые, погружен, пятерней, полет (in poems this is полёт, but the dictionary's полет is "weeds", from полоть). The data cannot separate these from true homographs: monosyllables get stress 0 automatically, and lemma and gloss fail on все/всё. In the 327 poems, words of this kind (stressed е-entry with a ё partner, homographs included) make 86 distinct words and 368 tokens; все alone is 84.
+Source: Dann's kaikki.org Russian file (`~/Downloads/kaikki.org-dictionary-Russian.jsonl`, 810 MB, sha256 5ee11f76…), the same English Wiktionary data the dictionary build reads. The build kept glosses but threw away Wiktionary's `alt_of` mark.
 
-Choices for Dann: (a) a reviewed word list of the commonest song words, decided word by word (I can draft the 86 corpus words sorted into "dotless spelling", "true homograph", and "context decides"); (b) leave for 2027b; (c) fold into the Grayson pass. Recommendation: (a) for the corpus words before freeze, since шёл, днём, мёд, лёд, звёзд are common in song texts.
+- 768 е-headwords are marked "alternative spelling of" their ё-word. In 680 of them, every sense of every entry is that mark: the е-spelling is only a dotless spelling (мед, шел, днем, клен, звезд, лед, жжет). In 88, Wiktionary also gives a sense of its own, so they are real words and stay as printed: все ("everyone"), небо, слезы ("of a tear"), звезды, сестры, ведро ("bucket"), берет ("beret"), полет ("weeds", from полоть), чем, сел.
+- One exclusion by hand: се. English Wiktionary lists it only as a spelling of сё ("this"), but in verse се is also the Church Slavonic "behold". So the list holds 679.
+- New `scripts/extract-yo-alternative-spellings.py` writes `packages/phonology/src/yo-alternative-spellings.ts`. I ran it on the Mac; its output matches the committed file byte for byte (sha256 9440f159…). Rule: an entry yields to its ё-spelling when its stress is −1, or the word or its lemma is on the list (so шелковые follows шелковый).
+- New in the dictionary: 48 headwords and 171 of their forms.
+- 327 poems (`ipa-diff-327-poems_lane160_r2.tsv`): 21 more tokens fixed, nothing else moved: днём (4), клён (3), шёл (3), жжёт (2), шёлковые, шёлковая, шёлковой, шёлкова, вишнёвый, вишнёвая, звёзд, гнёт, молодёжь. шелковые also had the stress on the wrong syllable before.
+- Gates on Node 24 after step 2: web 7702 passed, 6 skipped; phonology 758; others unchanged; check 0 errors; ratchets OK. Playwright: core-loop, poem-library, and french-gloss-sigil, 44 passed. The full suite was not rerun after step 2 (Not checked).
+- Still by context, as Dann put it, a question for a coach: the 88 real-word pairs. Ilya keeps the printed spelling and the letter-row ⟨ё⟩ switches it.
 
 ## Not checked
 

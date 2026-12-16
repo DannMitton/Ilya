@@ -5,7 +5,8 @@
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { GraysonEngine, setStressDictionary } from '../src/index';
-import { findYoSpelling, isStresslessEntry } from '../src/yo-restoration';
+import { findYoSpelling, isStresslessEntry, yieldsToYo } from '../src/yo-restoration';
+import { YO_ALTERNATIVE_SPELLINGS } from '../src/yo-alternative-spellings';
 
 const DICT: Record<string, { s: number; l: string }> = {
   еще: { s: -1, l: 'еще' }, ещё: { s: 1, l: 'ещё' },
@@ -30,6 +31,28 @@ describe('isStresslessEntry', () => {
     expect(isStresslessEntry({ s: 0 })).toBe(false);
     expect(isStresslessEntry([{ s: -1 }])).toBe(false);
     expect(isStresslessEntry(undefined)).toBe(false);
+  });
+});
+
+describe('yieldsToYo: Wiktionary alternative spellings', () => {
+  it('a word Wiktionary marks only as a dotless spelling yields, whatever its stress', () => {
+    expect(yieldsToYo('мед', { s: 0, l: 'мед' })).toBe(true);
+    expect(yieldsToYo('шел', { s: 0, l: 'шел' })).toBe(true);
+  });
+  it('a form whose lemma is so marked yields', () => {
+    expect(yieldsToYo('шелковые', { s: 1, l: 'шелковый' })).toBe(true);
+  });
+  it('real words stay: все, небо, слезы, ведро, берет', () => {
+    expect(yieldsToYo('все', { s: 0, l: 'весь' })).toBe(false);
+    expect(yieldsToYo('небо', { s: 0, l: 'небо' })).toBe(false);
+    expect(yieldsToYo('слезы', { s: 1, l: 'слеза' })).toBe(false);
+    expect(yieldsToYo('ведро', { s: 1, l: 'ведро' })).toBe(false);
+    expect(yieldsToYo('берет', { s: 1, l: 'берет' })).toBe(false);
+  });
+  it('the generated list holds 679 words and leaves out се ("behold")', () => {
+    expect(YO_ALTERNATIVE_SPELLINGS.size).toBe(679);
+    expect(YO_ALTERNATIVE_SPELLINGS.has('се')).toBe(false);
+    for (const w of YO_ALTERNATIVE_SPELLINGS) expect(w).not.toMatch(/ё/);
   });
 });
 

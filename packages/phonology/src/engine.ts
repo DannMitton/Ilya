@@ -17,7 +17,7 @@ import { SHCHA_CLUSTERS } from './shcha-clusters';
 import { lexicalExceptionVowelIndex } from './lexical-exception'; import { lexicalGk } from './lexical-gk';
 import { reflexiveParticleAt } from './reflexive';
 import { silentLetters } from './consonant-deletion'; import { adjustLongClusters, LONG_CLUSTERS } from './long-clusters'; import { appendixFHard, appendixFNoGlide, appendixFSilent, appendixFVowel } from './appendix-f'; import { agaAspirate, CHTO_DERIVATIVES, commonExceptionHard, commonExceptionSilent, commonExceptionSoft, commonExceptionVowel, commonExceptionVowelName } from './common-exceptions';
-import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2'; import { findYoSpelling, isStresslessEntry } from './yo-restoration';
+import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2'; import { findYoSpelling, yieldsToYo } from './yo-restoration';
 
 // ─────────────────────────────────────────────────────────────────────
 // TYPES
@@ -543,9 +543,9 @@ export const GraysonEngine = {
       return normalizeEntry(supplementEntry, 'supplement');
     }
 
-    // Phase 1b: dictionary. An entry with stress −1 that has a stressed ё-spelling yields to it (lane 160, yo-restoration.ts)
+    // Phase 1b: dictionary. A dotless spelling (stress −1, or Wiktionary's alternative spelling) yields to a stressed ё-spelling (lane 160, yo-restoration.ts)
     const exactEntry = STRESS_DICTIONARY[cleanWord];
-    if (exactEntry && !isStresslessEntry(exactEntry)) return normalizeEntry(exactEntry, 'dictionary');
+    if (exactEntry && !yieldsToYo(cleanWord, exactEntry)) return normalizeEntry(exactEntry, 'dictionary');
 
     // Phase 2: ё-restoration. Publishers often print ⟨е⟩ where ⟨ё⟩ belongs
     const yoWord = findYoSpelling(cleanWord, (w) => STRESS_DICTIONARY[w] || SINGER_SUPPLEMENT[w], !!exactEntry);
