@@ -5871,3 +5871,29 @@ ruled it in. `:119`'s alt takes the plain swap, as do `:198` and `:200`.
 ## THE LICENCE NOTICE, ONE WORDING FOR THE GUIDE, NOTICES.md, AND THE WELCOME SHEET'S LINK TARGET. English ratified by Dann 2026-12-07 22:06
 
 **Why:** `LICENSE:91-96` defines Appropriate Legal Notices (copyright, no warranty, licensees may convey, how to view the licence); Ilya conveys a modified homr-web under the same licence (`LICENSE:218-221`). The desk looked at the running Guide 22:0x (Licences and Acknowledgments): copyright and licence name present; no warranty statement, no permission to share, no link to the licence text or the source. **English, ratified 22:06** (*"Yes the English is good, show me the French pelase"*): "*Ilya* is free and open source, © 2026 Dann Mitton. You may share and change it under the GNU Affero General Public License, version 3 (full text, source code). It comes with no warranty. The name *Ilya* and its icon are not licensed under it." "full text" links to the licence, "source code" to the repository. **French, ratified 22:08** (*"Yes, I like both English and French version."*): « *Ilya* est gratuit et à code ouvert, © 2026 Dann Mitton. Vous pouvez le partager et le modifier selon les termes de la licence publique générale GNU Affero, version\u00a03 (texte intégral, code source). Il est fourni sans aucune garantie. Le nom *Ilya* et son icône ne sont pas visés par cette licence. » Built from the ratified `welcome.licence` FR; new: « Vous pouvez le partager et le modifier », « Il est fourni sans aucune garantie », « texte intégral », « code source ». **Owed:** `NOTICES.md` first section (the desk's, done 22:1x) and a small lane for the Guide's Licences and Acknowledgments in both languages (and `welcome.licence`, which the Guide notice replaces).
+
+## VOICE: HOW A TAKE IS TAKEN, AND HOW UNSUNG VOWELS ARE FILLED. Ruled by Dann 2026-12-16, 04:15 to 05:05 UTC
+
+Thread "Decide how VOICE fills unsung vowels". Working files in project files under `voice-profile/` (memo `decision-blend_r1`, wording `wording-layers_r3` and `wording-offer-and-labels_r2`, method `research-vowel-prediction_r2`, intake `intake-flow_r2`, Fable reviews beside each). Not built. This section supersedes "two profiles, never a mix" above where they differ.
+
+### The intake flow. Ruled 2026-12-16 05:05 UTC ("yes <3")
+
+1. **A clear reading first.** A take Ilya cannot read clearly is not stored. Ilya says at once: "Ilya didn't get a clear reading that time. Try once more." The room check catches a noisy room before the takes. After two tries Ilya offers "Come back to this one later", and that vowel stays synthetic until she sings it.
+2. **Outside any adult voice: flagged and not stored.** Dann 05:05: *"I feel like Ilya needs to discard a take by raising a flag for the user if the data is incompatible."* Incompatible means unreadable, or outside the range of any adult voice. Unusual but plausible is kept.
+3. **Keep means keep.** What she stores is hers and used everywhere: its own vowel, her scale, her synthetic vowels. No hidden exceptions. The earlier idea (a kept take counts for its own vowel but stays out of the scale) is withdrawn: Dann 05:00 called it convoluted and against the singer's will.
+4. **Her scale is the median of her vowels**, not the mean, so one unusual take barely moves her synthetic vowels. Under Barreda and Nearey (below) all three synthetic vowels are reference times her scale, so the median protects all three.
+5. **The declared-type oval stays on the chart as a picture**, not a flag.
+
+Deferred until counted on stored readings (his edge-case rule): a flag for a take that sits apart from her own other vowels. If built, it starts no earlier than her fourth core vowel.
+
+**This supersedes three earlier rulings:** 2026-11-17 "Capture asks nothing" (step 1 speaks during capture); 2026-11-13 "never demotes, discards, or blocks" and 2026-11-18 "we use whatever the user provides" (steps 1 and 2 do not store an incompatible take); 2026-11-18 23:45 "any excursion outside the expected ovoid is worthy of mention" (step 5).
+
+### The rest of the day's rulings, for reference
+
+- **04:15 to 04:17.** When her sampled values fit another Bozeman staff better, Ilya offers that staff's values and never changes her voice type. *"The singer decides who she is; the evidence decides what fills her chart; Ilya says which is which."* Wording and trigger still owed.
+- **04:22.** Core vowels are seven, [i e ɛ a ɑ o u]. [a] is required and never synthesized. Supersedes 2026-11-21 09:34. The GUIDE says so.
+- **04:35.** [ɪ ʌ] are placed by Barreda and Nearey (2018, JASA 144(1), 500-520), log-additive: reference vowel times her one scale. [ɨ] by the same method with a wider mark. Disclosure is layered: full detail for the curious, never an avalanche for the uncurious.
+- **04:45.** Ilya does not collect data. No wording may imply it.
+- **04:46.** Reference sentence, his words: "For now, the reference is one singer's measured vowels (Mitton 2020), and this will change to reflect new research as it is published." FR: « Pour l’instant, la référence est constituée des voyelles mesurées d’un chanteur (Mitton 2020); elle évoluera au fil des nouvelles recherches publiées. »
+- **04:57 to 04:58.** Accuracy paragraph, EN and FR, ratified (text in `wording-layers_r3`, layer 3). French term everywhere: « valeur(s) de synthèse ». Rerun the error-test script before ship.
+- **~05:00.** "Voices differ, so read this value as a likely neighbourhood." / « Les voix diffèrent : lisez cette valeur comme un voisinage probable. » for all three synthetic vowels.
