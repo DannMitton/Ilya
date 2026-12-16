@@ -196,11 +196,11 @@ describe('French spacing follows the OQLF table', () => {
 
 describe('the octave line strings (QUEUE row 47, ratified by Dann 2026-10-08 01:20)', () => {
 	const RATIFIED: Record<string, [string, string]> = {
-		'octave.readLower': ['Voice line read an octave lower, for your range', 'Ligne vocale lue une octave plus bas, pour votre ambitus'],
-		'octave.readHigher': ['Voice line read an octave higher, for your range', 'Ligne vocale lue une octave plus haut, pour votre ambitus'],
+		'octave.readLower': ['Voice line read an octave lower, for your range', 'Ligne vocale lue une octave plus bas, pour votre étendue'],
+		'octave.readHigher': ['Voice line read an octave higher, for your range', 'Ligne vocale lue une octave plus haut, pour votre étendue'],
 		'octave.asWrittenState': ['Voice line as written', 'Ligne vocale telle qu\u2019\u00e9crite'],
 		'octave.toAsWritten': ['As written', 'Telle qu\u2019\u00e9crite'],
-		'octave.toForRange': ['Read for your range', 'Lire pour votre ambitus'],
+		'octave.toForRange': ['Read for your range', 'Lire pour votre étendue'],
 	};
 
 	it('carry the ratified words in both languages, and only these five exist', () => {

@@ -1511,12 +1511,12 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.characteristics.title': { en: 'Voice characteristics', fr: 'Caractéristiques vocales' },
 	// Lane 113 (brief A1 r2 item 8, DESK DEFAULT): "simply" and « simplement » dropped; nothing else changed. French RULED by Dann, 2026-12-08; English a DESK DEFAULT.
 	'calib.characteristics.lede': { en: 'These optional values sharpen MELODY and INSIGHTS. Any field can stay blank; where a value is missing, the analysis stays broad for that dimension.', fr: 'Ces valeurs facultatives précisent le CHANT et les APERÇUS. Tout champ peut rester vide. Là où une valeur manque, l\u2019analyse demeure générale pour cette dimension.' },
-	'calib.characteristics.rangeHeading': { en: 'Range', fr: 'Ambitus' },
+	'calib.characteristics.rangeHeading': { en: 'Range', fr: 'Étendue' },
 	'calib.characteristics.rangeLowLabel': { en: 'Lowest comfortable note', fr: 'Note la plus grave confortable' },
 	'calib.characteristics.rangeHighLabel': { en: 'Highest comfortable note', fr: 'Note la plus aiguë confortable' },
 	'calib.characteristics.rangeInvertedNote': { en: 'The lowest note is set above the highest.', fr: 'La note la plus grave est placée au-dessus de la plus aiguë.' },
 	'calib.characteristics.tessituraHeading': { en: 'Comfortable working zone', fr: 'Zone de travail confortable' },
-	'calib.characteristics.tessituraHint': { en: 'Where you live, not your edges.', fr: 'Dans votre zone de confort, et non aux extrémités de votre ambitus.' },
+	'calib.characteristics.tessituraHint': { en: 'Where you live, not your edges.', fr: 'Dans votre zone de confort, et non aux extrémités de votre étendue.' },
 	'calib.characteristics.tessituraLowLabel': { en: 'Working zone floor', fr: 'Plancher de la zone de travail' },
 	'calib.characteristics.tessituraHighLabel': { en: 'Working zone ceiling', fr: 'Plafond de la zone de travail' },
 	'calib.characteristics.tessituraInvertedNote': { en: 'The working zone\'s floor is set above its ceiling.', fr: 'Le plancher de la zone de travail est placé au-dessus de son plafond.' },
@@ -1563,16 +1563,16 @@ const strings: Record<string, Record<Language, string>> = {
 	// and DRAWN BY NOTHING since: both tabs now say it in one quiet line, the five
 	// `octave.*` keys below. The copy was approved by Dann on 2026-07-18 and is
 	// kept as the record, not deleted.
-	'profile.octaveNotice': { en: 'This voice line is notated in treble clef but sits an octave above the range you gave, so it\'s being read an octave lower to match your voice, as lower voices often sing treble parts. Check the score\'s clef if that\'s not right.', fr: 'Cette ligne vocale est notée en clé de sol, mais se situe une octave au-dessus de l\u2019ambitus que vous avez indiqué. Elle est donc lue une octave plus bas pour correspondre à votre voix, comme les voix graves chantent souvent des parties en clé de sol. Vérifiez la clé de la partition si ce n\u2019est pas le cas.' },
+	'profile.octaveNotice': { en: 'This voice line is notated in treble clef but sits an octave above the range you gave, so it\'s being read an octave lower to match your voice, as lower voices often sing treble parts. Check the score\'s clef if that\'s not right.', fr: 'Cette ligne vocale est notée en clé de sol, mais se situe une octave au-dessus de l\u2019étendue que vous avez indiquée. Elle est donc lue une octave plus bas pour correspondre à votre voix, comme les voix graves chantent souvent des parties en clé de sol. Vérifiez la clé de la partition si ce n\u2019est pas le cas.' },
 	// ── The voice line read an octave up or down for the singer's range (row 47) ──
 	//    RATIFIED by Dann 2026-10-08 01:20, in this wording, for both tabs. The line
 	//    reads: a circled 8, the state sentence, a middle dot, the tap. French
 	//    carries the typographic apostrophe.
-	'octave.readLower': { en: 'Voice line read an octave lower, for your range', fr: 'Ligne vocale lue une octave plus bas, pour votre ambitus' },
-	'octave.readHigher': { en: 'Voice line read an octave higher, for your range', fr: 'Ligne vocale lue une octave plus haut, pour votre ambitus' },
+	'octave.readLower': { en: 'Voice line read an octave lower, for your range', fr: 'Ligne vocale lue une octave plus bas, pour votre étendue' },
+	'octave.readHigher': { en: 'Voice line read an octave higher, for your range', fr: 'Ligne vocale lue une octave plus haut, pour votre étendue' },
 	'octave.asWrittenState': { en: 'Voice line as written', fr: 'Ligne vocale telle qu\u2019\u00e9crite' },
 	'octave.toAsWritten': { en: 'As written', fr: 'Telle qu\u2019\u00e9crite' },
-	'octave.toForRange': { en: 'Read for your range', fr: 'Lire pour votre ambitus' },
+	'octave.toForRange': { en: 'Read for your range', fr: 'Lire pour votre étendue' },
 	'profile.scoreRegionAria': { en: 'Melody', fr: 'Chant' },
 	'profile.scorePageAria': { en: 'Score page {n} of {total}', fr: 'Page {n} sur {total} de la partition' },
 	'profile.notesPageAria': { en: 'Analysis notes', fr: 'Notes d\u2019analyse' },
@@ -1581,7 +1581,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'profile.withheld.lede': { en: 'Ilya has read your score, but no voice has been measured, so there is nothing to compare this line against.', fr: 'Ilya a lu votre partition, mais aucune voix n’a été mesurée, donc il n’y a rien à quoi comparer cette ligne.' },
 	'profile.withheld.item1': { en: 'Every acoustic mark: no crossings, no timbre turns.', fr: 'Toute marque acoustique\u00a0: aucun croisement, aucun changement de timbre.' },
 	'profile.withheld.item2': { en: 'The watch list, entirely. An empty list is the truthful output here.', fr: 'La liste des points à surveiller, entièrement. Une liste vide est ici la réponse honnête.' },
-	'profile.withheld.item3': { en: 'Any reading of your range, your comfortable working zone, or your passaggio.', fr: 'Toute lecture de votre ambitus, de votre zone de travail confortable ou de votre *passaggio*.' },
+	'profile.withheld.item3': { en: 'Any reading of your range, your comfortable working zone, or your passaggio.', fr: 'Toute lecture de votre étendue, de votre zone de travail confortable ou de votre *passaggio*.' },
 	// ── NotePicker (N.50) ─────────────────
 	//    Scope B, ruled by Dann E.43: the three aria-labels, Clear, the
 	//    empty readout, and the five accidental options. The accidental
@@ -1913,7 +1913,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.colFlag':        { en: 'Flag',                         fr: 'Signalement' },
 	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
-	'insights.fit.range':          { en: 'Range containment',            fr: 'Inclusion de l\u2019ambitus' },
+	'insights.fit.range':          { en: 'Range containment',            fr: 'Inclusion dans votre étendue' },
 	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.crossings':      { en: 'Passaggio crossings',          fr: 'Croisements de *passaggio*' },
 	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
@@ -1955,15 +1955,15 @@ const strings: Record<string, Record<Language, string>> = {
 	// for a warmer register: Dann chose option A of three, English and French, 2026-10-09 (`docs/memory/OPEN.md`, "THE INSIGHTS PAGE, REARRANGED").
 	'insights.verdict.heading':    { en: 'How this key sits for you', fr: 'Comment cette tonalité vous convient' },
 	'insights.verdict.fit':        { en: 'This key seems like a good fit for you.', fr: 'Cette tonalité semble vous convenir.' },
-	'insights.verdict.outsideRange': { en: 'This key takes the piece outside the range you typed.', fr: 'Cette tonalité place la pièce hors de l\u2019ambitus que vous avez indiqué.' },
-	'insights.verdict.outsideTessitura': { en: 'The compass fits the range you typed, but the piece\'s tessitura sits outside the comfortable working zone you typed.', fr: 'L\u2019ambitus de la pièce entre dans celui que vous avez indiqué, mais la tessiture de la pièce se situe hors de la zone de travail confortable que vous avez indiquée.' },
-	'insights.verdict.rangeOnly':  { en: 'The compass fits the range you typed, and nothing on this page compares the tessitura.', fr: 'L\u2019ambitus de la pièce entre dans celui que vous avez indiqué, et rien sur cette page ne compare la tessiture.' },
+	'insights.verdict.outsideRange': { en: 'This key takes the piece outside the range you typed.', fr: 'Cette tonalité place la pièce hors de l\u2019étendue que vous avez indiquée.' },
+	'insights.verdict.outsideTessitura': { en: 'The compass fits the range you typed, but the piece\'s tessitura sits outside the comfortable working zone you typed.', fr: 'L\u2019ambitus de la pièce entre dans l’étendue que vous avez indiquée, mais la tessiture de la pièce se situe hors de la zone de travail confortable que vous avez indiquée.' },
+	'insights.verdict.rangeOnly':  { en: 'The compass fits the range you typed, and nothing on this page compares the tessitura.', fr: 'L\u2019ambitus de la pièce entre dans l’étendue que vous avez indiquée, et rien sur cette page ne compare la tessiture.' },
 	// N.164, ruled by Dann 2026-09-25: `cannotSay` is no longer rendered. With no range typed,
 	// Insights offers the range instead (`insights.offer.*`). Kept so the ruling's history reads.
-	'insights.verdict.cannotSay':  { en: 'Without the range you typed, this page cannot say whether this key suits you.', fr: 'Sans l\u2019ambitus que vous avez indiqué, cette page ne peut pas dire si cette tonalité vous convient.' },
+	'insights.verdict.cannotSay':  { en: 'Without the range you typed, this page cannot say whether this key suits you.', fr: 'Sans l\u2019étendue que vous avez indiquée, cette page ne peut pas dire si cette tonalité vous convient.' },
 	// N.164: one sentence around a link, then a quiet decline. Both languages ratified by Dann 2026-09-25.
-	'insights.offer.before':      { en: 'This page doesn\u2019t know your range yet.', fr: 'Cette page ne connaît pas encore votre ambitus.' },
-	'insights.offer.link':        { en: 'Add your range', fr: 'Indiquez votre ambitus' },
+	'insights.offer.before':      { en: 'This page doesn\u2019t know your range yet.', fr: 'Cette page ne connaît pas encore votre étendue.' },
+	'insights.offer.link':        { en: 'Add your range', fr: 'Indiquez votre étendue' },
 	'insights.offer.after':       { en: ', and it can tell you whether this key suits you.', fr: ', et elle pourra vous dire si cette tonalité vous convient.' },
 	'insights.offer.decline':     { en: 'No thanks', fr: 'Non merci' },
 	'insights.findings.heading':   { en: 'What is flagged, by how much time you spend singing it', fr: 'Ce qui est signalé, selon le temps de chant que vous y consacrez' },
@@ -1971,11 +1971,11 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.findings.remainderOne': { en: 'One further finding prints in full on page 2.', fr: 'Une autre observation est imprimée en entier à la page 2.' },
 	'insights.findings.remainderMany': { en: '{n} further findings print in full on page 2.', fr: '{n} autres observations sont imprimées en entier à la page 2.' },
 	'insights.findings.deferredHeading': { en: 'The findings page one deferred', fr: 'Les observations reportées par la page 1' },
-	'insights.finding.rangeAbove': { en: 'The note rises above the range you typed.', fr: 'La note monte au-dessus de l\u2019ambitus que vous avez indiqué.' },
-	'insights.finding.rangeBelow': { en: 'The note drops below the range you typed.', fr: 'La note descend sous l\u2019ambitus que vous avez indiqué.' },
+	'insights.finding.rangeAbove': { en: 'The note rises above the range you typed.', fr: 'La note monte au-dessus de l\u2019étendue que vous avez indiquée.' },
+	'insights.finding.rangeBelow': { en: 'The note drops below the range you typed.', fr: 'La note descend sous l\u2019étendue que vous avez indiquée.' },
 	'insights.finding.crossing':   { en: 'Your {vowel} meets your first resonance here, so the tone will want to turn full and heady, toward a whoop.', fr: 'Votre {vowel} rencontre ici votre première résonance\u00a0: le son voudra devenir plein et de tête, vers le youhou.' },
-	'insights.finding.tighten':    { en: 'The {vowel} at the top of your range and sustained here is an exposed spot where the vowel can tighten.', fr: 'Le {vowel}, au sommet de votre ambitus et prolongé ici, est un endroit exposé où la voyelle peut se resserrer.' },
-	'insights.finding.turnover':   { en: 'The {vowel} at the top of your range and sustained here is an exposed spot where the tone can spread or press.', fr: 'Le {vowel}, au sommet de votre ambitus et prolongé ici, est un endroit exposé où le son peut s\u2019étaler ou se presser.' },
+	'insights.finding.tighten':    { en: 'The {vowel} at the top of your range and sustained here is an exposed spot where the vowel can tighten.', fr: 'Le {vowel}, au sommet de votre étendue et prolongé ici, est un endroit exposé où la voyelle peut se resserrer.' },
+	'insights.finding.turnover':   { en: 'The {vowel} at the top of your range and sustained here is an exposed spot where the tone can spread or press.', fr: 'Le {vowel}, au sommet de votre étendue et prolongé ici, est un endroit exposé où le son peut s\u2019étaler ou se presser.' },
 	'insights.finding.passaggio':  { en: 'This falls near your passaggio; expect the turn to want managing.', fr: 'Cela tombe près de votre *passaggio*; attendez-vous à devoir le gérer.' },
 	'insights.finding.timbreOpenToClose': { en: 'Your {vowel} turns open to close inside the word, so the colour shifts as you sing it.', fr: 'Votre {vowel} passe d\u2019ouvert à fermé à l\u2019intérieur du mot\u00a0: la couleur change pendant que vous le chantez.' },
 	'insights.finding.timbreCloseToOpen': { en: 'Your {vowel} turns close to open inside the word, so the colour shifts as you sing it.', fr: 'Votre {vowel} passe de fermé à ouvert à l\u2019intérieur du mot\u00a0: la couleur change pendant que vous le chantez.' },
@@ -2055,7 +2055,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// every French row RATIFIED by Dann 2026-09-23 01:57
 	// (`docs/sessions/brief-code-tessituragram_r1_2026-09-23.md` §5).
 	// Unrendered since r2 (the range field is gone), kept as ratified.
-	'insights.figure.rangeLabel':  { en: 'your range, {low} to {high}',  fr: 'votre ambitus, {low} à {high}' },
+	'insights.figure.rangeLabel':  { en: 'your range, {low} to {high}',  fr: 'votre étendue, {low} à {high}' },
 	// UNUSED SINCE lane 123 (the tessituragram was removed; `PitchSeconds.svelte` draws the figure now). Kept and marked in place, with its ratified French.
 	'insights.figure.tessitura':   { en: 'tessitura',                    fr: 'tessiture' },
 	'insights.figure.lowest':      { en: '{pitch} lowest',               fr: '{pitch} la plus grave' },
@@ -2119,7 +2119,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// The "unlikely" paragraph when only one reason, or a note out of range, exists: the next five, French RATIFIED by Dann 2026-10-12 11:48 (`docs/sessions/draft-french-owed_r1_2026-10-12.md`, section A); primo and secondo passaggio in full, 11:49 (`PRODUCT.md`).
 	'insights.r2.unlikely.share':  { en: 'In this key, {n} percent of the singing lies above your primo passaggio, {primo}.', fr: 'Dans cette tonalité, {n} % du chant se situe au-dessus de votre *primo passaggio*, {primo}.' },
 	'insights.r2.unlikely.held':   { en: 'In this key, bar {bar} holds {a} {pitch} {vowel} for about {s} seconds, above your secondo passaggio, {secondo}.', fr: 'Dans cette tonalité, la mesure {bar} prolonge un {vowel} sur {pitch} pendant environ {s} secondes, au-dessus de votre *secondo passaggio*, {secondo}.' },
-	'insights.r2.unlikely.range':  { en: 'Bar {bar} reaches {a} {pitch}, outside the range you typed, {low} to {high}.', fr: 'La mesure {bar} atteint {pitch}, hors de votre ambitus, {low} à {high}, tel que vous l’avez indiqué.' },
+	'insights.r2.unlikely.range':  { en: 'Bar {bar} reaches {a} {pitch}, outside the range you typed, {low} to {high}.', fr: 'La mesure {bar} atteint {pitch}, hors de votre étendue, {low} à {high}, telle que vous l’avez indiquée.' },
 	'insights.r2.unlikely.alone':  { en: 'This feature makes this song an unlikely fit for your voice as written.', fr: 'Cet élément fait que cette pièce, telle qu’écrite, a peu de chances de convenir à votre voix.' },
 	// The same two lines after the singer moves the song to another key: « dans cette tonalité » for « telle qu’écrite », RULED by Dann
 	// 2026-12-09 01:17 Toronto (walk 5, project thread). The English follows the French.
@@ -2127,11 +2127,11 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.r2.unlikely.alone.inKey':  { en: 'This feature makes this song an unlikely fit for your voice in this key.', fr: 'Cet élément fait que cette pièce, dans cette tonalité, a peu de chances de convenir à votre voix.' },
 	// RETIRED by N.182 (row 71, 2026-11-01), with their pins, `CONTRACT.md` section 1 item 11a: `insights.r2.noBetterKey`, `.better.tone`, `.better.interval`, `.inKey`, `.inKeyShare`, `.compare`. Each named one key as the better one; the search's words are `insights.key.*`.
 	// Rows 3 and 4.
-	'insights.r2.reason.range':    { en: 'Range',                         fr: 'Ambitus' },
+	'insights.r2.reason.range':    { en: 'Range',                         fr: 'Étendue' },
 	'insights.r2.reason.key':      { en: 'What another key would change', fr: 'Ce que changerait une autre tonalité' },
 	// Row 6; its outside form: French RATIFIED by Dann 2026-10-12 11:48 (`docs/sessions/draft-french-owed_r1_2026-10-12.md`, section A); primo and secondo passaggio in full, 11:49 (`PRODUCT.md`).
-	'insights.r2.range.inside':    { en: 'Compass {low} to {high} sits inside your range, {lo} to {hi}, typed.', fr: 'L’ambitus de la pièce, {low} à {high}, entre dans le vôtre, {lo} à {hi}, tel que vous l’avez indiqué.' },
-	'insights.r2.range.outside':   { en: 'Compass {low} to {high} reaches outside your range, {lo} to {hi}, typed.', fr: 'L’ambitus de la pièce, {low} à {high}, dépasse le vôtre, {lo} à {hi}, tel que vous l’avez indiqué.' },
+	'insights.r2.range.inside':    { en: 'Compass {low} to {high} sits inside your range, {lo} to {hi}, typed.', fr: 'L’ambitus de la pièce, {low} à {high}, entre dans votre étendue, {lo} à {hi}, telle que vous l’avez indiquée.' },
+	'insights.r2.range.outside':   { en: 'Compass {low} to {high} reaches outside your range, {lo} to {hi}, typed.', fr: 'L’ambitus de la pièce, {low} à {high}, dépasse votre étendue, {lo} à {hi}, telle que vous l’avez indiquée.' },
 	// Row 7; its form with time above the secondo passaggio: French RATIFIED by Dann 2026-10-12 11:48 (`docs/sessions/draft-french-owed_r1_2026-10-12.md`, section A); primo and secondo passaggio in full, 11:49 (`PRODUCT.md`).
 	'insights.r2.primo.none':      { en: '{n} percent of the singing lies at or above your primo passaggio, {p}, and none above your secondo passaggio, {s}.', fr: '{n} % du chant se situe sur votre *primo passaggio*, {p}, ou au-dessus, et rien au-dessus de votre *secondo passaggio*, {s}.' },
 	'insights.r2.primo.some':      { en: '{n} percent of the singing lies at or above your primo passaggio, {p}, and {m} percent above your secondo passaggio, {s}.', fr: '{n} % du chant se situe sur votre *primo passaggio*, {p}, ou au-dessus, et {m} % au-dessus de votre *secondo passaggio*, {s}.' },
@@ -2205,8 +2205,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.event.whoop.treble.question': { en: 'What helps the vowel open as the pitch rises?', fr: 'Qu\u2019est-ce qui aide la voyelle à s\u2019ouvrir à mesure que la hauteur monte?' }, // RULED 15:23
 	'insights.event.whoop.men.fact': { en: 'Here the pitch reaches the vowel’s first resonance, and the sound tends to grow rounder (a \u201chooty\u201d quality).', fr: 'Ici, la hauteur atteint la première résonance de la voyelle, et le son tend à s\u2019arrondir (une sonorité de type «\u00a0youhou\u00a0»).' }, // RULED 15:24
 	'insights.event.whoop.men.question': { en: 'What helps the vowel keep its own colour here?', fr: 'Qu\u2019est-ce qui aide la voyelle à garder ici sa propre couleur?' }, // RULED 15:24
-	'insights.event.whoop.bass.fact': { en: 'This note also sits near the top of your range.', fr: 'Cette note se situe aussi près du sommet de votre ambitus.' }, // RULED 15:25
-	'insights.event.whoop.bass.fact.many': { en: 'These notes also sit near the top of your range.', fr: 'Ces notes se situent aussi près du sommet de votre ambitus.' }, // DESK DRAFT: the ruled line for several notes
+	'insights.event.whoop.bass.fact': { en: 'This note also sits near the top of your range.', fr: 'Cette note se situe aussi près du sommet de votre étendue.' }, // RULED 15:25
+	'insights.event.whoop.bass.fact.many': { en: 'These notes also sit near the top of your range.', fr: 'Ces notes se situent aussi près du sommet de votre étendue.' }, // DESK DRAFT: the ruled line for several notes
 	'insights.event.whoop.close': { en: 'For close vowels such as [i] and [u], this point comes at a lower pitch than for open vowels.', fr: 'Pour les voyelles fermées comme [i] et [u], ce point se situe à une hauteur plus grave que pour les voyelles ouvertes.' }, // RULED 15:27
 	'insights.event.handoff.fact': { en: 'Here the sustained vowel sits where the strongest part of the tone passes from the vowel’s second resonance to its first.', fr: 'Ici, la voyelle soutenue se situe là où la partie la plus puissante du son passe de la deuxième résonance de la voyelle à la première.' }, // RULED 15:28
 	'insights.event.handoff.question': { en: 'What helps the tone stay even through the change?', fr: 'Qu\u2019est-ce qui aide le son à rester égal pendant ce changement?' }, // RULED 15:28
@@ -2366,7 +2366,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'voiceIntake.top.3': { en: 'It works in practice when I prepare it.', fr: 'Cela fonctionne à l\u2019étude quand je le prépare.' },
 	'voiceIntake.top.4': { en: 'It is reliable in performance most of the time.', fr: 'C\u2019est fiable en concert la plupart du temps.' },
 	'voiceIntake.top.5': { en: 'It is reliable, and I can colour it as I choose.', fr: 'C\u2019est fiable, et je peux le colorer à mon gré.' },
-	'voiceIntake.bottom.stem': { en: 'How is the bottom of your range right now?', fr: 'Où en est le bas de votre ambitus en ce moment?' },
+	'voiceIntake.bottom.stem': { en: 'How is the bottom of your range right now?', fr: 'Où en est le bas de votre étendue en ce moment?' },
 	'voiceIntake.bottom.1': { en: 'The lowest notes do not sound reliably yet.', fr: 'Les notes les plus graves ne sortent pas encore de façon fiable.' },
 	'voiceIntake.bottom.2': { en: 'The notes sound, but they lack body.', fr: 'Les notes sortent, mais elles manquent de corps.' },
 	'voiceIntake.bottom.3': { en: 'They carry when I prepare them.', fr: 'Elles portent quand je les prépare.' },
@@ -2475,13 +2475,13 @@ const strings: Record<string, Record<Language, string>> = {
 	// The heading, re-ruled 2026-09-28: English Dann's (19:47), French the desk's
 	// proposal ruled by Dann (19:48); « Pour votre considération » set aside as a calque.
 	'watch.header': { en: 'For your consideration', fr: '\u00c0 consid\u00e9rer' },
-	'watch.line.rangeBelow': { en: 'Bar {bar} drops below the range you gave.', fr: 'Mesure {bar}\u00a0: la note descend sous l\u2019ambitus que vous avez indiqué.' },
-	'watch.line.rangeAbove': { en: 'Bar {bar} rises above the range you gave.', fr: 'Mesure {bar}\u00a0: la note monte au-dessus de l\u2019ambitus que vous avez indiqué.' },
-	'watch.line.rangeBelowTranspose': { en: 'Bar {bar} drops below the range you gave; you may want to transpose {phrase}.', fr: 'Mesure {bar}\u00a0: la note descend sous l\u2019ambitus que vous avez indiqué; vous pouvez songer à transposer {phrase}.' },
-	'watch.line.rangeAboveTranspose': { en: 'Bar {bar} rises above the range you gave; you may want to transpose {phrase}.', fr: 'Mesure {bar}\u00a0: la note monte au-dessus de l\u2019ambitus que vous avez indiqué; vous pouvez songer à transposer {phrase}.' },
+	'watch.line.rangeBelow': { en: 'Bar {bar} drops below the range you gave.', fr: 'Mesure {bar}\u00a0: la note descend sous l\u2019étendue que vous avez indiquée.' },
+	'watch.line.rangeAbove': { en: 'Bar {bar} rises above the range you gave.', fr: 'Mesure {bar}\u00a0: la note monte au-dessus de l\u2019étendue que vous avez indiquée.' },
+	'watch.line.rangeBelowTranspose': { en: 'Bar {bar} drops below the range you gave; you may want to transpose {phrase}.', fr: 'Mesure {bar}\u00a0: la note descend sous l\u2019étendue que vous avez indiquée; vous pouvez songer à transposer {phrase}.' },
+	'watch.line.rangeAboveTranspose': { en: 'Bar {bar} rises above the range you gave; you may want to transpose {phrase}.', fr: 'Mesure {bar}\u00a0: la note monte au-dessus de l\u2019étendue que vous avez indiquée; vous pouvez songer à transposer {phrase}.' },
 	'watch.line.crossing': { en: 'Bar {bar}: your {vowel} meets your first resonance here, so the tone will want to turn full and heady, toward a whoop.', fr: 'Mesure {bar}\u00a0: votre {vowel} rencontre ici votre première résonance, de sorte que le son voudra devenir plein et de tête, vers le youhou.' },
-	'watch.line.tighten': { en: 'Bar {bar}: the {vowel} at the top of your range and sustained here is an exposed spot where the vowel can tighten.', fr: 'Mesure {bar}\u00a0: le {vowel}, au sommet de votre ambitus et prolongé ici, est un endroit exposé où la voyelle peut se resserrer.' },
-	'watch.line.turnover': { en: 'Bar {bar}: the {vowel} at the top of your range and sustained here is an exposed spot where the tone can spread or press.', fr: 'Mesure {bar}\u00a0: le {vowel}, au sommet de votre ambitus et prolongé ici, est un endroit exposé où le son peut s\u2019étaler ou se presser.' },
+	'watch.line.tighten': { en: 'Bar {bar}: the {vowel} at the top of your range and sustained here is an exposed spot where the vowel can tighten.', fr: 'Mesure {bar}\u00a0: le {vowel}, au sommet de votre étendue et prolongé ici, est un endroit exposé où la voyelle peut se resserrer.' },
+	'watch.line.turnover': { en: 'Bar {bar}: the {vowel} at the top of your range and sustained here is an exposed spot where the tone can spread or press.', fr: 'Mesure {bar}\u00a0: le {vowel}, au sommet de votre étendue et prolongé ici, est un endroit exposé où le son peut s\u2019étaler ou se presser.' },
 	'watch.line.passaggioWord': { en: 'Bar {bar}: \'{word}\' falls near your passaggio; expect the turn to want managing.', fr: 'Mesure {bar}\u00a0: «\u00a0{word}\u00a0» tombe près de votre *passaggio*; attendez-vous à devoir gérer le changement de timbre.' },
 	'watch.line.passaggio': { en: 'Bar {bar}: your {vowel} falls near your passaggio; expect the turn to want managing.', fr: 'Mesure {bar}\u00a0: votre {vowel} tombe près de votre *passaggio*; attendez-vous à devoir gérer le changement de timbre.' },
 	'watch.line.timbreOpenToClose': { en: 'Bar {bar}: your {vowel} turns open to close inside the word, so the colour shifts as you sing it.', fr: 'Mesure {bar}\u00a0: votre {vowel} passe d\u2019ouvert à fermé à l\u2019intérieur du mot, de sorte que la couleur change pendant que vous le chantez.' },
@@ -2593,19 +2593,19 @@ const strings: Record<string, Record<Language, string>> = {
 	//    no-break space before every colon, U+2019 apostrophes, *primo*, *secondo*, and *passaggio* in asterisk italics);
 	//    « mélodie » for "song", « changement de timbre » for where the vowels turn. No string here names a tab or a
 	//    pitch, counts notes, or says "held" (Dann 2026-11-01).
-	'insights.key.suits.primo': { en: 'No alternate key suggested: as it stands, the song stays inside your range and below {primo}.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre ambitus et sous {primo}.' },
-	'insights.key.suits.secondo': { en: 'No alternate key suggested: as it stands, the song stays inside your range and below {secondo}.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre ambitus et sous {secondo}.' },
-	'insights.key.suits.range': { en: 'No alternate key suggested: as it stands, the song stays inside your range.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre ambitus.' },
+	'insights.key.suits.primo': { en: 'No alternate key suggested: as it stands, the song stays inside your range and below {primo}.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre étendue et sous {primo}.' },
+	'insights.key.suits.secondo': { en: 'No alternate key suggested: as it stands, the song stays inside your range and below {secondo}.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre étendue et sous {secondo}.' },
+	'insights.key.suits.range': { en: 'No alternate key suggested: as it stands, the song stays inside your range.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre étendue.' },
 	'insights.key.noneBetter': { en: 'No better key: no other key within a tritone eases these challenges.', fr: 'Aucune meilleure tonalité\u00a0: aucune autre tonalité à moins d’un triton n’atténue ces difficultés.' },
-	'insights.key.noWorkable': { en: 'No key within a tritone brings this song inside your range. Taking it on as a technical project, or choosing other repertoire, is your decision.', fr: 'Aucune tonalité à moins d’un triton ne fait entrer cette mélodie dans votre ambitus. L’aborder comme un projet technique, ou choisir un autre répertoire, vous revient.' },
+	'insights.key.noWorkable': { en: 'No key within a tritone brings this song inside your range. Taking it on as a technical project, or choosing other repertoire, is your decision.', fr: 'Aucune tonalité à moins d’un triton ne fait entrer cette mélodie dans votre étendue. L’aborder comme un projet technique, ou choisir un autre répertoire, vous revient.' },
 	'insights.key.line': { en: '{readout}: {parts}.', fr: '{readout}\u00a0: {parts}.' },
 	'insights.key.where.bar': { en: 'bar {n}', fr: 'la mesure {n}' },
 	'insights.key.where.bars': { en: 'bars {from} to {to}', fr: 'les mesures {from} à {to}' },
 	'insights.key.where.and': { en: '{a} and {b}', fr: '{a} et {b}' },
 	'insights.key.where.elsewhere': { en: '{where}, and elsewhere', fr: '{where}, et ailleurs' },
-	'insights.key.part.inside': { en: 'stays inside your range', fr: 'reste dans votre ambitus' },
-	'insights.key.part.above': { en: 'reaches above your range in {where}', fr: 'dépasse votre ambitus vers l’aigu dans {where}' },
-	'insights.key.part.below': { en: 'reaches below your range in {where}', fr: 'dépasse votre ambitus vers le grave dans {where}' },
+	'insights.key.part.inside': { en: 'stays inside your range', fr: 'reste dans votre étendue' },
+	'insights.key.part.above': { en: 'reaches above your range in {where}', fr: 'dépasse votre étendue vers l’aigu dans {where}' },
+	'insights.key.part.below': { en: 'reaches below your range in {where}', fr: 'dépasse votre étendue vers le grave dans {where}' },
 	'insights.key.part.by': { en: '{part}, by {interval}', fr: '{part} ({interval} au-delà)' },
 	'insights.key.part.semitones': { en: '{n} semitones', fr: '{n} demi-tons' },
 	'insights.key.part.primo': { en: '{fraction} of the singing sits at or above {primo}', fr: '{fraction} du chant se situe à la hauteur de {primo} ou au-dessus' },
@@ -2617,9 +2617,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.key.part.sustained': { en: 'a sustained note above {secondo}, in bar {bar}', fr: 'une note tenue au-dessus de {secondo}, à la mesure {bar}' },
 	'insights.key.part.sustainedNone': { en: 'no sustained note above {secondo}', fr: 'aucune note tenue au-dessus de {secondo}' },
 	'insights.key.part.turn': { en: '{fraction} of the singing sits past where your vowels turn', fr: '{fraction} du chant se situe au-delà du changement de timbre de vos voyelles' },
-	'insights.key.terse.above': { en: 'above your range in {where}', fr: 'au-dessus de votre ambitus dans {where}' },
-	'insights.key.terse.below': { en: 'below your range in {where}', fr: 'sous votre ambitus dans {where}' },
-	'insights.key.why.range': { en: 'beyond the range you gave', fr: 'au-delà de l’ambitus que vous avez indiqué' },
+	'insights.key.terse.above': { en: 'above your range in {where}', fr: 'au-dessus de votre étendue dans {where}' },
+	'insights.key.terse.below': { en: 'below your range in {where}', fr: 'sous votre étendue dans {where}' },
+	'insights.key.why.range': { en: 'beyond the range you gave', fr: 'au-delà de l’étendue que vous avez indiquée' },
 	'insights.key.why.passaggio': { en: 'where the voice turns', fr: 'au changement de timbre de la voix' },
 	'insights.key.why.sustained': { en: 'a long note in the secondo passaggio', fr: 'une note longue dans le *secondo passaggio*' },
 	'insights.key.fraction.quarter': { en: 'about a quarter', fr: 'environ un quart' },
@@ -2776,7 +2776,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'sheet.legend.placeholder': { en: 'A research-based value for your chosen voice type. Your own profile replaces these once you’ve recorded all seven core vowels.', fr: 'Une valeur fondée sur la recherche pour le type de voix choisi. Votre propre profil les remplace une fois vos sept voyelles de base captées.' },
 	'sheet.legend.synthetic': { en: 'A synthetic value, until you record this vowel.', fr: 'Une valeur de synthèse, jusqu’à ce que vous captiez cette voyelle.' },
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:27; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting.
-	'sheet.legend.zones': { en: 'Coloured ovals are guides, not measurements of your voice. They come from published values and from Ilya’s estimates. The lavender ovals mark [ɪ], [ɨ], [a], and [ʌ], which Ilya places in relation to the other six. Overlap between ovals is normal.', fr: 'Les ovales colorés sont des repères, et non des mesures de votre voix. Ils proviennent de valeurs publiées et d’estimations d’Ilya. Les ovales lavande marquent [ɪ], [ɨ], [a] et [ʌ], qu’Ilya place par rapport aux six autres. Le chevauchement des ovales est normal.' },
+	'sheet.legend.zones': { en: 'Coloured ovals are guides, not measurements of your voice. They come from research and from Ilya’s estimates. The lavender ovals mark [ɪ], [ɨ], [a], and [ʌ], which Ilya places in relation to the other six. Overlap between ovals is normal.', fr: 'Les ovales colorés sont des repères, et non des mesures de votre voix. Ils proviennent de la recherche et d’estimations d’Ilya. Les ovales lavande marquent [ɪ], [ɨ], [a] et [ʌ], qu’Ilya place par rapport aux six autres. Le chevauchement des ovales est normal.' },
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:35; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting. New: the legend's entry where no ovals are drawn (no type, "Not sure", or an id this build does not know).
 	'sheet.legend.noZones': { en: 'The chart shows the vowels you have recorded. Choose a voice type to bring in the coloured ovals.', fr: 'Le graphique montre les voyelles que vous avez captées. Choisissez un type de voix pour faire apparaître les ovales colorés.' },
 	'sheet.legend.hull': { en: 'The outline surrounds your recorded vowels. It is dashed until all ten are recorded.', fr: 'Le contour entoure vos voyelles captées. Il reste en pointillé jusqu’à ce que les dix soient captées.' },
@@ -2785,7 +2785,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'sheet.axis.open': { en: 'mouth more open', fr: 'bouche plus ouverte' },
 	// QUEUE row 167, RATIFIED by Dann 2026-11-19 12:01 (`docs/sessions/ratified-voice-type-stand-ins_2026-11-19.md`; brief r4 section 4.10): the sources note names the staff the placeholder values were scaled to, `{borrowed}` (`borrowedStaffLabel`). The `.undeclared` form is for a voice with no staff to name ("Not sure", no type, an id this build does not know): its last clause is Dann's own ratified Guide wording, "the middle of its five staves" (DESK DEFAULT, not separately ratified).
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:39; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting.
-	'sheet.provenance': { en: 'The ovals follow the form of Vennard’s vowel chart (*Singing: The Mechanism and the Technic*, 1967, p. 137); their values do not come from it. The ovals’ height, along the first resonance: Bozeman’s approximate bands (*Kinesthetic Voice Pedagogy*, 2nd ed., 2021, Figs. 8 to 10; for baritones, “Levels of Acoustic Registration”), widened by Ilya by 3 semitones below and 2 above. Their place along the second resonance: Mitton (2020), Table 5.3, one bass’s values, scaled by Ilya to the {borrowed} staff. Their width: Ilya’s own estimate. The lavender ovals: ratios Ilya fitted to the same bass’s values, applied to the staff’s values until you have recorded five core vowels, and to your own after that.', fr: 'Les ovales suivent la forme du graphique vocalique de Vennard (*Singing: The Mechanism and the Technic*, 1967, p. 137); leurs valeurs n’en proviennent pas. Leur hauteur, le long de la première résonance : les bandes approximatives de Bozeman (*Kinesthetic Voice Pedagogy*, 2e éd., 2021, fig. 8 à 10; pour les barytons, “Levels of Acoustic Registration”), élargies par Ilya de 3 demi-tons vers le bas et de 2 vers le haut. Leur place le long de la deuxième résonance : Mitton (2020), tableau 5.3, les valeurs d’une seule basse, ajustées par Ilya à la portée de {borrowed}. Leur largeur : une estimation d’Ilya. Les ovales lavande : des rapports qu’Ilya a ajustés aux valeurs de cette même basse, appliqués aux valeurs de la portée jusqu’à ce que vous ayez capté cinq voyelles de base, puis aux vôtres.' },
+	'sheet.provenance': { en: 'The ovals follow the form of Vennard’s vowel chart (*Singing: The Mechanism and the Technic*, 1967, p. 137); their values do not come from it. The ovals’ height, along the first resonance: Bozeman’s approximate bands (*Kinesthetic Voice Pedagogy*, 2nd ed., 2021, Figs. 8 to 10; for baritones, “Levels of Acoustic Registration”), widened by Ilya by 3 semitones below and 2 above. Their place along the second resonance: Mitton (2020), Table 5.3, one bass’s values, scaled by Ilya to the {borrowed} staff. Their width: Ilya’s own estimate. The lavender ovals: ratios Ilya fitted to the same bass’s values, applied to the staff’s values until you have recorded the seven core vowels, and to your own after that. Once you have recorded the seven, Ilya synthesizes [ɪ], [ɨ], and [ʌ] from your own voice (Barreda and Nearey 2018). For now, the reference is one singer’s measured vowels (Mitton 2020), and this will change to reflect new research as it is published.', fr: 'Les ovales suivent la forme du graphique vocalique de Vennard (*Singing: The Mechanism and the Technic*, 1967, p. 137); leurs valeurs n’en proviennent pas. Leur hauteur, le long de la première résonance : les bandes approximatives de Bozeman (*Kinesthetic Voice Pedagogy*, 2e éd., 2021, fig. 8 à 10; pour les barytons, “Levels of Acoustic Registration”), élargies par Ilya de 3 demi-tons vers le bas et de 2 vers le haut. Leur place le long de la deuxième résonance : Mitton (2020), tableau 5.3, les valeurs d’une seule basse, ajustées par Ilya à la portée de {borrowed}. Leur largeur : une estimation d’Ilya. Les ovales lavande : des rapports qu’Ilya a ajustés aux valeurs de cette même basse, appliqués aux valeurs de la portée jusqu’à ce que vous ayez capté les sept voyelles de base, puis aux vôtres. Une fois vos sept voyelles captées, Ilya synthétise [ɪ], [ɨ] et [ʌ] à partir de votre propre voix (Barreda et Nearey 2018). Pour l’instant, la référence est constituée des voyelles mesurées d’un chanteur (Mitton 2020); elle évoluera au fil des nouvelles recherches publiées.' },
 	// LANE 106: retired where no zone is drawn (no type, "Not sure", an unknown id). Still read for an id `bucketFor` routes to a staff but `borrowedStaffLabel` does not name (`mezzo`, `mezzo soprano`, which are not Tier 1 ids), so it keeps its text. Pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts`.
 	'sheet.provenance.undeclared': { en: 'Zones along the first resonance: Bozeman, *Kinesthetic Voice Pedagogy*, 2nd ed. (2021), Figs. 8 to 10; for baritones, Bozeman, “Levels of Acoustic Registration” (kenbozeman.com). The second resonance’s range: Bozeman, *Practical Vocal Acoustics*, 2nd ed. (2025), p. 35. Placeholder values: the centre of each zone for the first resonance, and Mitton (2020), Table 5.3, scaled to the middle of Ilya’s five staves, for the second. Each zone’s width along the second resonance is Ilya’s own estimate.', fr: 'Zones le long de la première résonance : Bozeman, *Kinesthetic Voice Pedagogy*, 2e éd. (2021), fig. 8 à 10; pour les barytons, Bozeman, “Levels of Acoustic Registration” (kenbozeman.com). Étendue de la deuxième résonance : Bozeman, *Practical Vocal Acoustics*, 2e éd. (2025), p. 35. Valeurs par défaut : le centre de chaque zone pour la première résonance, et Mitton (2020), tableau 5.3, ajusté au milieu des cinq portées d’Ilya, pour la deuxième. La largeur de chaque zone le long de la deuxième résonance est une estimation d’Ilya.' },
 	'capture.title': { en: 'Your resonances', fr: 'Vos résonances' },

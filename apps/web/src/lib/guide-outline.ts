@@ -82,7 +82,7 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 			{ id: 'guide-do-record-again', en: 'Record a vowel again', fr: 'Capter de nouveau une voyelle' },
 			{ id: 'guide-do-provisional', en: 'Settle a provisional vowel', fr: 'Confirmer une voyelle provisoire' },
 			{ id: 'guide-do-profiles', en: 'Keep a profile for each voice', fr: 'Garder un profil pour chaque voix' },
-			{ id: 'guide-do-range', en: 'Describe your range, comfortable working zone, and passaggi', fr: 'Décrire votre ambitus, votre zone de travail confortable et vos passaggi' },
+			{ id: 'guide-do-range', en: 'Describe your range, comfortable working zone, and passaggi', fr: 'Décrire votre étendue, votre zone de travail confortable et vos passaggi' },
 			{ id: 'guide-do-voice-questions', en: 'Answer the voice questions', fr: 'Répondre aux questions sur votre voix' },
 			{ id: 'guide-do-insights-shares', en: 'Choose what INSIGHTS shares', fr: 'Choisir ce que partage APERÇUS' },
 			{ id: 'guide-do-recording', en: 'Know what happens to your recording', fr: 'Savoir ce que devient votre captation' },

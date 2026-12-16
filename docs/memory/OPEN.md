@@ -5908,3 +5908,26 @@ Deferred until counted on stored readings (his edge-case rule): a flag for a tak
 - With seven core vowels sung, no core vowel is ever synthetic. Only [ɨ ɪ ʌ] can be synthetic, by Barreda and Nearey.
 - The messaging must be clear throughout: intake, VOICE, GUIDE, LEARN where relevant, EN and FR. Staff values are not called "published" (their fR2 is scaled from one bass, Mitton 2020).
 - Build consequence: `PERSONAL_CORE_MIN = 5` (`voice/engine/sung.ts:40`) becomes all seven with [a]; existing stored profiles with fewer than seven (any without [a], which was never required before) lose personal output on upgrade and need a clear message.
+
+### The rest of the seven-core rulings, and the build. Ruled 2026-12-16 05:35 to 18:43 UTC
+
+Thread "Decide how VOICE fills unsung vowels". String walk files in project files under `voice-profile/` (`messaging-seven-core_r4`, Fable review beside it). Built on `cloud-lane-162` (lane 162).
+
+- **05:35 to 05:37, the term.** Values before seven: "values for the voice type you chose" / « les valeurs du type de voix que vous avez choisi ». Refined **18:09**: "research-based values for the voice type you chose" / « des valeurs fondées sur la recherche pour le type de voix que vous avez choisi ». Not "published", not "voice type values", not "your voice type".
+- **05:36, neighbour types.** Contralto, countertenor, and bass-baritone share their neighbour staff for now ("perfect overlap"); revisit when published. The app's borrowing lines (`placeholder.borrowing`, `voiceType.borrowing`, ratified 2026-11-19) retire. Only the GUIDE Reference names the staff.
+- **05:37, verbs.** "record" / « capter » in VOICE; "sample in vocal fry" / « échantillonner » in MELODY and INSIGHTS. Never "sing" for fry.
+- **05:38.** No migration for profiles with fewer than seven: no real singer has sampled, and the seven-vowel minimum lands before release. Retirements in the r2 list ruled yes, including the GUIDE's "says so on the page every time".
+- **05:41.** Provisional values are scrapped. Skip stays: a skipped vowel's slot says "come back later" and the vowel returns at the end of the intake.
+- **18:24, the chart during intake fills item by item** with her own dots only, never beside research-based dots. Every line is written from the singer's seat: she cannot see what MELODY or INSIGHTS accepts, she does not know formants, and she does not "aim".
+- **18:34, French range terms.** « étendue » = the singer's range; « ambitus » = the score's span. Swept in i18n, GUIDE, and the GUIDE outline on lane 162; only `insights.fit.compass` keeps « Ambitus ».
+- **18:38, delegation.** Dann delegated the remaining pre-seven app lines: *"MAKE THEM SOUND LIKE ME: positive, action-oriented, helpful with short explanations and clear options."* He sees only GUIDE D1 to D10, one at a time.
+- **18:43, retirements.** Every string in the skim-log's section 2 retires, including the three soft checks.
+- **18:40, bands.** CORE_BANDS stay as built (KVP2 2021). Dann: voice type is an archetype to compare against, not a conformity check. No bands lane.
+
+**Ratified strings (A1 to A15, B1 to B14, C1 to C14), EN and FR**, are seated in `apps/web/src/lib/i18n.ts` and pinned in `apps/web/src/lib/voice/lane162-strings.test.ts` and `voice/chart/ratified-strings.test.ts`. B14 (the sheet's sources note) ends with his 04:46 reference sentence.
+
+**Four desk defaults in the lane 162 build, standing unless Dann rules otherwise:**
+1. Before seven, a hard vowel ([ɨ ɪ ʌ]) that misses twice gets no stuck panel: the screen keeps saying "Try once more" (`VowelCapture.svelte:150`).
+2. A voice-type view draws findings that rest on synthetic values dashed, with no sentence.
+3. During intake, a zone with no dot keeps its vowel symbol at the zone's centre (accessibility).
+4. Before seven, every unrecorded vowel's button reads "not yet recorded".
