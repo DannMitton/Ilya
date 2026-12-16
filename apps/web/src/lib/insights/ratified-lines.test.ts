@@ -679,9 +679,12 @@ describe('lane 112: the ratified CONTROLS and API lines', () => {
 		);
 	});
 
-	it('LEARN, English: the twin of ruling 4, with IPA for the record\'s API', () => {
+	/* Re-ruled by Dann 2026-12-16 ~05:46 UTC (lane 161): the toggle reaches every long consonant, long affricates double their
+	   long half, a long consonant sits whole in the later syllable, and a dragged split writes two symbols. Seated with ⟨щ⟩ for
+	   his <щ> and an en dash in pp. 237–238, the file's conventions. */
+	it('LEARN, English: the geminate paragraph, lane 161', () => {
 		expect(learn.en).toContain(
-			'<p><strong>The geminate toggle.</strong> Grayson treats the two notations, doubled symbols <code>[tt]</code> and a length marker <code>[tː]</code>, as interchangeable (Grayson 2012, p. 226). <em>Ilya</em> writes doubled symbols by default. The geminate toggle, under IPA in CONTROLS, switches the notation throughout the text; what is sung stays the same. It also sets the ⟨щ⟩ toggle below it, from Shcha notation <code>[ʃʲʃʲ]</code> to Length marker <code>[ʃʲː]</code> and back. Whether a doubled spelling is sung long is for a native coach’s ear.</p>',
+			'<p><strong>The geminate toggle.</strong> Grayson sees the two notations of geminate consonants (doubled symbols <code>[tt]</code> versus a length marker <code>[tː]</code>) as interchangeable (Grayson 2012, p. 226). <em>Ilya</em> defaults to doubled symbols, but you can change their appearance to a length marker anytime via the geminate toggle (under IPA in CONTROLS). The geminate toggle is a global switch for every long consonant in the text, merged clusters included: бесшумно <code>[bʲɪ ˈʃʃum nʌ]</code> or <code>[bʲɪ ˈʃːum nʌ]</code>. It also sets the ⟨щ⟩ toggle below it, from Shcha notation <code>[ʃʲʃʲ]</code> to Length marker <code>[ʃʲː]</code> and back. A long affricate doubles its long half, as Grayson marks it: младший <code>[tʃʃ]</code> or <code>[tʃː]</code>, отца <code>[tts]</code> or <code>[tːs]</code> (Grayson 2012, pp. 237–238). <em>Ilya</em> keeps a long consonant whole at the start of the later syllable, as Grayson prints it (Grayson 2012, p. 227). If you drag one half of the geminate into the earlier syllable on the word’s card, both notations write two symbols, because a length marker belongs to one syllable only. What is sung stays exactly the same. Whether a doubled spelling is sung long is for a native coach’s ear.</p>',
 		);
 	});
 
