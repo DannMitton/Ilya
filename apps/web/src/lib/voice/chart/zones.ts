@@ -38,6 +38,7 @@ import { anchorF1sFor, applyMargins, bucketFor, windowFor, type VoiceTypeBucket 
 import { isPersonal, isSung } from '../engine/sung';
 import { DERIVE_ANCHORS } from '../engine/derivations';
 import { resolveVowelValues } from '../engine/resolve-values';
+import { WIDE_MARK_VOWEL } from '../engine/synthesis';
 
 /**
  * The half-height of every zone along the second resonance, in semitones (a zone spans twice this).
@@ -74,6 +75,8 @@ export interface PlaceholderDot {
 	f2: number;
 	/** `derived`: from sung anchors by the four derivations. `surrogate`: Bozeman's staff scaled to the singer (the tract scale, `stand-ins.ts`), or the template. */
 	source: 'derived' | 'surrogate';
+	/** Lane 162: [ɨ]'s synthetic value is the least certain, so its hollow dot is drawn wider (`WIDE_MARK_VOWEL`, `synthesis.ts`). */
+	wide?: true;
 }
 
 /** A reading the singer has sung, as the chart plots it. `f2` is absent when the reading has none. */
@@ -107,6 +110,7 @@ export function computeZones(profile: Partial<Record<Vowel, CalibratedFormant>>,
 
 	const zones: Zone[] = [];
 	const placeholders: PlaceholderDot[] = [];
+	const anySungHere = VOWELS.some((v) => isSung(profile[v]));
 	for (const vowel of VOWELS) {
 		const sungHere = isSung(profile[vowel]);
 		// Rule 2: below five stable core vowels a lavender vowel's placeholder comes from the template's anchors, so its area does too,
@@ -140,9 +144,12 @@ export function computeZones(profile: Partial<Record<Vowel, CalibratedFormant>>,
 				voiceTypeBucket: bucketFor(voiceType)
 			});
 		}
-		if (!sungHere) {
+		// THE CHART FILLS ITEM BY ITEM (lane 162; Dann 2026-12-16 18:24 UTC): once she has recorded anything, and until all seven core vowels are
+		// recorded, the chart shows her own dots only, never beside research-based ones. With nothing recorded it shows the research-based values for
+		// the type she chose; with all seven, a hollow dot for each synthetic vowel ([ɨ] drawn wider).
+		if (!sungHere && (personal || !anySungHere)) {
 			const src = now.fR1Source[vowel];
-			placeholders.push({ vowel, f1: now.fR1[vowel], f2: now.fR2[vowel], source: src === 'derived' ? 'derived' : 'surrogate' });
+			placeholders.push({ vowel, f1: now.fR1[vowel], f2: now.fR2[vowel], source: src === 'derived' ? 'derived' : 'surrogate', ...(personal && vowel === WIDE_MARK_VOWEL ? { wide: true as const } : {}) });
 		}
 	}
 	return { zones, placeholders };

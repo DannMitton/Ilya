@@ -9,7 +9,7 @@
  */
 import { t, type Language } from '$lib/i18n';
 import type { VoiceTypeChoice } from '$lib/voice/profileStore';
-import { borrowedStaffLabel, fillVoiceType, voiceTypePrint } from '$lib/voice/voiceTypes';
+import { chosenTypeLabel, fillVoiceType, voiceTypePrint } from '$lib/voice/voiceTypes';
 import type { AdaptedProfile } from '$lib/analysis/analyze-score-adapter';
 
 export interface IdentityInput {
@@ -54,7 +54,7 @@ export function genericLede(generic: boolean, voiceType: VoiceTypeChoice | undef
 
 /** The label for the sentences that say whose placeholder values a page uses (`borrowedStaffLabel`: the staff the values came from, on the Tier 1 id alone), or undefined for any other voice. "Not sure" and no type take no placeholder profile (ruling of 2026-11-19, section 8), so `generic` is false for them and they never reach it. */
 export function placeholderLabel(generic: boolean, voiceType: VoiceTypeChoice | undefined, language: Language): string | undefined {
-	return generic ? borrowedStaffLabel(voiceType?.voiceType, language) : undefined;
+	return generic ? chosenTypeLabel(voiceType?.voiceType, language) : undefined;
 }
 
 /**

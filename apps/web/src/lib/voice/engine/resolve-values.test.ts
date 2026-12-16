@@ -61,69 +61,62 @@ describe('the placeholder flag', () => {
 		['one core and one hard vowel', { u: f(346, 804), 'ɨ': f(404, 1100) }],
 	];
 
-	it('below five stable core vowels every sampled vowel is used as sampled, for every type and both modes (lane 68)', () => {
-		for (const [name, sung] of BELOW) {
-			for (const type of [...WITHHELD, ...EIGHT]) {
-				for (const placeholders of ['always', 'declared-types'] as const) {
-					const r = resolveVowelValues(sung, type, { placeholders });
-					for (const [v, fm] of Object.entries(sung) as [Vowel, CalibratedFormant][]) {
-						expect([r.fR1[v], r.fR2[v], r.fR1Source[v], r.fR2Source[v]], `${name} ${type} ${placeholders} ${v}`).toEqual([fm.f1, fm.f2, 'sung', 'sung']);
-					}
-					expect(r.anySung).toBe(true);
-				}
-			}
+	const SEVEN: Vowel[] = ['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u'];
+	const BASS: Record<Vowel, CalibratedFormant> = {
+		i: f(296, 1705), e: f(381, 1532), ɪ: f(393, 1600), ɨ: f(404, 1100), ɛ: f(577, 1311),
+		a: f(711, 1113), ɑ: f(617, 1013), ʌ: f(616, 1167), o: f(489, 826), u: f(346, 804),
+	};
+	const pick = (vs: Vowel[], k = 1) => Object.fromEntries(vs.map((v) => [v, f(BASS[v].f1 * k, (BASS[v].f2 as number) * k)])) as Partial<Record<Vowel, CalibratedFormant>>;
+
+	it('below seven core vowels nothing recorded is used: the chosen type stands whole (lane 162)', () => {
+		for (const type of EIGHT) {
+			const none = resolveVowelValues({}, type);
+			const six = resolveVowelValues(pick(['i', 'e', 'ɛ', 'ɑ', 'o', 'u']), type);
+			expect(six, type).toEqual(none);
+			expect(six.generic).toBe(true);
+			expect(Object.values(six.fR1Source).every((s) => s === 'surrogate')).toBe(true);
+		}
+		for (const type of WITHHELD) {
+			const r = resolveVowelValues(pick(['i', 'e', 'ɛ']), type);
+			expect(Object.keys(r.fR1), String(type)).toEqual([]);
+			expect(r.anySung).toBe(false);
 		}
 	});
 
-	it('below five, the vowels not sampled are the declared type\'s placeholders unscaled, and generic is false (lane 68)', () => {
-		const tpl = template('bass');
-		const r = resolveVowelValues({ i: f(500, 2500) }, 'bass');
+	it('with all seven, every recorded value stands and [ɪ ʌ ɨ] are synthesized (Barreda and Nearey; lane 162)', () => {
+		const r = resolveVowelValues(pick(SEVEN, 1.25), 'soprano');
+		for (const v of SEVEN) {
+			expect(r.fR1Source[v]).toBe('sung');
+			expect(r.fR1[v]).toBeCloseTo(BASS[v].f1 * 1.25, 6);
+		}
+		for (const v of ['ɪ', 'ʌ', 'ɨ'] as Vowel[]) {
+			expect(r.fR1Source[v]).toBe('derived');
+			expect(r.fR2Source[v]).toBe('derived');
+			// A voice that is the reference scaled by 1.25 gets the reference's own [ɪ ʌ ɨ] scaled by 1.25.
+			expect(r.fR1[v]).toBeCloseTo(BASS[v].f1 * 1.25, 0);
+			expect(r.fR2[v]).toBeCloseTo((BASS[v].f2 as number) * 1.25, 0);
+		}
 		expect(r.generic).toBe(false);
-		expect(r.standIns?.bucket).toBe('bass');
-		expect(r.fR1.e).toBeCloseTo(tpl.f1.e, 0);
-		expect(r.fR2.u).toBeCloseTo(tpl.f2.u, 0);
-		expect(r.fR1Source.e).toBe('surrogate');
-		expect(r.standIns?.steps.e).toBe('template');
+		expect(r.anySung).toBe(true);
+		expect(r.standIns).toBeUndefined();
+		expect(resolveVowelValues(pick(SEVEN, 1.25), 'soprano', { placeholders: 'always' })).toEqual(r);
 	});
 
-	it('below five, an unsampled hard vowel is a placeholder from the template\'s anchors, even with a sampled anchor (lane 68, amendment 1)', () => {
-		const r = resolveVowelValues({ i: f(500, 2500), u: f(450, 900) }, 'bass');
-		expect(r.fR1Source['ɨ']).toBe('surrogate');
-		expect(r.standIns?.steps['ɨ']).toBe('derived');
-		const none = resolveVowelValues({}, 'bass');
-		expect(r.fR1['ɨ']).toBe(none.fR1['ɨ']);
+	it('the speaker term is a median: one odd core vowel does not move the synthetic values', () => {
+		const odd = { ...pick(SEVEN), u: f(900, 2500) };
+		const r = resolveVowelValues(odd, 'bass');
+		expect(r.fR1.u).toBe(900);
+		expect(r.fR1['ɨ']).toBeCloseTo(404, 0);
+		expect(r.fR2['ɪ']).toBeCloseTo(1600, 0);
 	});
 
-	it('a type with no placeholder profile and one sampled vowel draws: the unsampled vowels take the staff of its bucket (lane 68)', () => {
-		for (const [type, bucket] of [['contralto', 'tenor-mezzo'], ['countertenor', 'tenor-mezzo'], ['bass-baritone', 'bass'], ['not-sure', 'middle'], [undefined, 'middle']] as const) {
-			const r = resolveVowelValues({ u: f(346, 804) }, type);
-			expect(r.standIns?.bucket, String(type)).toBe(bucket);
-			expect(r.fR1.i, String(type)).toBeCloseTo(template(bucket).f1.i, 0);
-			expect(r.generic).toBe(false);
-		}
+	it('a recorded hard vowel stands as recorded; a core vowel with no fR2 takes a synthetic fR2', () => {
+		const r = resolveVowelValues({ ...pick(SEVEN), ɨ: f(450, 1300), o: { ...f(489, 0), f2: undefined, f2Quality: 'absent' } as CalibratedFormant }, 'bass');
+		expect(r.fR1['ɨ']).toBe(450);
+		expect(r.fR1Source['ɨ']).toBe('sung');
+		expect(r.fR1Source.o).toBe('sung');
+		expect(r.fR2Source.o).toBe('derived');
+		expect(r.fR2.o).toBeCloseTo(826, 0);
 	});
 
-	it('four stable core vowels and one unstable: the unstable one is used for its vowel and does not complete the profile', () => {
-		const sung = { i: f(296, 1705), e: f(381, 1532), ɛ: f(577, 1311), o: f(489, 826), u: { ...f(346, 804), confidence: 'low' as const } } as Partial<Record<Vowel, CalibratedFormant>>;
-		const r = resolveVowelValues(sung, 'bass');
-		expect(r.fR1.u).toBe(346);
-		expect(r.fR1Source.u).toBe('sung');
-		expect(r.fR1.ɑ).toBeCloseTo(template('bass').f1.ɑ, 0); // unscaled placeholder, not a fitted value
-		expect(r.standIns?.steps.ɑ).toBe('template');
-	});
-
-	it('once five core vowels are sung the flag changes nothing', () => {
-		const sung = FIVE_CORE;
-		for (const type of [...WITHHELD, ...EIGHT]) {
-			expect(resolveVowelValues(sung, type, { placeholders: 'always' })).toEqual(resolveVowelValues(sung, type));
-		}
-	});
-
-	it('keeps a sung value and marks it sung; a derived one is derived', () => {
-		const r = resolveVowelValues(FIVE_CORE, 'bass', { placeholders: 'always' });
-		expect(r.fR1.i).toBe(296);
-		expect(r.fR1Source.i).toBe('sung');
-		expect(r.fR1Source['ɨ']).toBe('derived');
-		expect(r.fR1Source.ɑ).toBe('surrogate');
-	});
 });

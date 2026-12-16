@@ -48,6 +48,8 @@
 		hasStoredReading: boolean;
 		/** Whether every vowel left can be worked out (lane 59's `finishEarlyState`); `false` until that lane is merged. */
 		restWorkedOut?: boolean;
+		/** Lane 162: the vowels Ilya synthesizes ([ɨ ɪ ʌ] not recorded). */
+		synthetic?: readonly Vowel[];
 		onopen: (kind: OpenKind) => void;
 		/** The Drawer's open set: the two stations read it and toggle through it, as NOTATION does. */
 		sections: SectionSet;
@@ -55,10 +57,10 @@
 		characteristics: VoiceCharacteristics | undefined;
 		intake: IntakeAnswers | undefined;
 	}
-	let { language, seam, voiceType, usable, core, hasStoredReading, restWorkedOut = false, onopen, sections, characteristics, intake }: Props = $props();
+	let { language, seam, voiceType, usable, core, hasStoredReading, restWorkedOut = false, synthetic = [], onopen, sections, characteristics, intake }: Props = $props();
 
 	const typeRow = $derived(voiceTypeRowHeader(voiceType, language));
-	const sentence = $derived(paneSentence({ usable, core, voiceType: voiceType?.voiceType, restWorkedOut }, language));
+	const sentence = $derived(paneSentence({ usable, core, voiceType: voiceType?.voiceType, restWorkedOut, synthetic }, language));
 	const T = (key: string) => t(key, language);
 </script>
 

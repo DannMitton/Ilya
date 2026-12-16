@@ -140,9 +140,10 @@ function placeholderVowelsOf(places: readonly Place[], i: EventPageInputs): stri
 
 function placeholderOf(places: readonly Place[], i: EventPageInputs): string | undefined {
 	const vowels = placeholderVowelsOf(places, i);
-	if (vowels.length === 0) return undefined;
-	if (vowels.length === 1) return fill(t(i.generic ? 'placeholder.comment.generic' : 'placeholder.comment', i.language), { vowel: `[${vowels[0]}]` });
-	return fill(t(i.generic ? 'placeholder.event.many.generic' : 'placeholder.event.many', i.language), { vowels: vowelList(vowels, i.language) });
+	// Lane 162 (C9 retired): a voice-type view says it once, in its lede (C1).
+	if (vowels.length === 0 || i.generic) return undefined;
+	if (vowels.length === 1) return fill(t('placeholder.comment', i.language), { vowel: `[${vowels[0]}]` });
+	return fill(t('placeholder.event.many', i.language), { vowels: vowelList(vowels, i.language) });
 }
 
 /** Every acoustic-event note of the page, consolidated, with the pointer and the pencil on the last. */

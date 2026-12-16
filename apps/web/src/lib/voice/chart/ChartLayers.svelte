@@ -80,7 +80,7 @@
 	const ghosts = $derived(
 		placeholders.map((p) => {
 			const q = project(view, width, height, p.f1, p.f2);
-			return { vowel: p.vowel, x: r1(q.x), y: r1(q.y) };
+			return { vowel: p.vowel, x: r1(q.x), y: r1(q.y), r: p.wide ? 9 : 5.5 };
 		})
 	);
 	// Where each symbol goes: four places round its dot, the first clear of every dot and every symbol already set (`labels.ts`).
@@ -91,7 +91,7 @@
 			// A reading with no fR2: its symbol sits on its bar's midpoint, across its zone or, with no zone, at the frame's centre (lane 106, `barAcross`).
 			anchors.push(d.hasF2 ? { id: d.vowel, x: d.x, y: d.y, r: 6 } : { id: d.vowel, x: r1(barAcross(e, width).mid), y: d.y, r: 0 });
 		}
-		for (const g of ghosts) anchors.push({ id: g.vowel, x: g.x, y: g.y, r: 5.5 });
+		for (const g of ghosts) anchors.push({ id: g.vowel, x: g.x, y: g.y, r: g.r });
 		return new Map(placeLabels(anchors, symbolSize, { w: width, h: height }).map((l) => [l.id, l]));
 	});
 	const outline = $derived(
@@ -130,7 +130,7 @@
 	{/each}
 	<g class="placeholders">
 		{#each ghosts as g (g.vowel)}
-			<circle class="ghost" cx={g.x} cy={g.y} r="5.5" data-placeholder={g.vowel} />
+			<circle class="ghost" class:wide={g.r > 5.5} cx={g.x} cy={g.y} r={g.r} data-placeholder={g.vowel} />
 			<text class="sym ghost-sym" x={labelAt.get(g.vowel)?.x ?? g.x} y={labelAt.get(g.vowel)?.y ?? g.y} font-size={symbolSize} text-anchor="middle" dominant-baseline="central">{g.vowel}</text>
 		{/each}
 	</g>
@@ -185,6 +185,11 @@
 		stroke: var(--rose-jewel);
 		stroke-width: 1.5;
 		stroke-dasharray: 2.5 2;
+	}
+	/* Lane 162: [ɨ]'s synthetic value, a likely neighbourhood. */
+	.ghost.wide {
+		stroke-width: 1;
+		stroke-dasharray: 1.5 2.5;
 	}
 	.dot {
 		fill: var(--rose-jewel);

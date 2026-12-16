@@ -54,21 +54,12 @@ export function vowelList(vowels: readonly Vowel[], language: Language): string 
 /** The control's words: the link, and the caption (null where it is not printed). */
 export function finishEarlyText(state: FinishEarly, language: Language): { link: string; caption: string | null } {
 	const m = state.remaining.length;
-	if (state.kind === 'work-out') {
-		const last = m === 1;
-		return {
-			link: last ? t('capture.finish.workOut.last', language) : tv('capture.finish.workOut.many', language, { m: numberWord(m, language) }),
-			caption: last
-				? tv('capture.finish.workOut.captionLast', language, { vowel: vowelList(state.remaining, language) })
-				: tv('capture.finish.workOut.caption', language, { m: numberWord(m, language), vowels: vowelList(state.remaining, language) })
-		};
-	}
+	// Lane 162: the control shows only once the seven core vowels are recorded, so what is left is synthesized (A10). "Use what I've recorded" is retired (A9).
+	const last = m === 1;
 	return {
-		link: t('capture.finish.useRecorded', language),
-		caption: !state.anyUsable
-			? null
-			: m === 1
-				? t('capture.finish.useRecorded.captionLast', language)
-				: tv('capture.finish.useRecorded.caption', language, { m: numberWord(m, language) })
+		link: last ? t('capture.finish.workOut.last', language) : tv('capture.finish.workOut.many', language, { m: numberWord(m, language) }),
+		caption: last
+			? tv('capture.finish.workOut.captionLast', language, { vowel: vowelList(state.remaining, language) })
+			: tv('capture.finish.workOut.caption', language, { m: numberWord(m, language), vowels: vowelList(state.remaining, language) })
 	};
 }

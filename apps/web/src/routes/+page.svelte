@@ -134,7 +134,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// N.73 S3: the one predicate for "is this voice calibrated", lifted out of
 	// the wizard so the voice anchor reads the same answer the wizard does.
 	import { hasAnyReadings, usableReadingCount, type VoiceTypeChoice } from '$lib/voice/profileStore';
-	import { stableCore } from '$lib/voice/engine/sung';
+	import { isSung, stableCore } from '$lib/voice/engine/sung';
+	import { SYNTHETIC_VOWELS } from '$lib/voice/engine/synthesis';
 	import { profileSave } from '$lib/voice/profile-save.svelte';
 	// N.115: the ten sung vowels as a value, so Score markup's state line can
 	// count the denominator of "10 of 10" without reading the wizard's queue.
@@ -4176,7 +4177,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					<div class="station">
 						<div class="station-body">
 							<VoicePane {language} seam={voiceSeam} voiceType={voiceTypeChoice} usable={usableReadingCount(voiceFormants)} core={stableCore(voiceFormants)}
-								hasStoredReading={hasAnyReadings(voiceFormants)} restWorkedOut={finishEarlyState(voiceFormants, voiceTypeChoice?.voiceType).kind === 'work-out'} onopen={openVoice} {sections} characteristics={voiceCharacteristics} intake={voiceIntake} />
+								hasStoredReading={hasAnyReadings(voiceFormants)} restWorkedOut={finishEarlyState(voiceFormants, voiceTypeChoice?.voiceType).kind === 'work-out'} synthetic={SYNTHETIC_VOWELS.filter((v) => !isSung(voiceFormants[v]))} onopen={openVoice} {sections} characteristics={voiceCharacteristics} intake={voiceIntake} />
 						</div>
 					</div>
 					<!-- ── THE NOTICES. Unstyled on purpose, as they have always

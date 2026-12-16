@@ -12,9 +12,9 @@
 import { t, type Language } from '$lib/i18n';
 import { PERSONAL_CORE_MIN } from '$lib/voice/engine/sung';
 import type { Vowel } from '$lib/voice/engine/types';
-import { belowCoreText } from '$lib/analysis/placeholder-line';
+import { vowelList } from '$lib/analysis/placeholder-line';
 import { hasPlaceholderProfile } from '$lib/voice/engine/stand-ins';
-import { borrowedStaffLabel, fillVoiceType, isTier1, voiceTypePrint } from '$lib/voice/voiceTypes';
+import { chosenTypeLabel, fillVoiceType, isTier1, voiceTypePrint } from '$lib/voice/voiceTypes';
 
 export interface PaneSentenceInput {
 	/** `usableReadingCount(voiceFormants)`, 0 to 10. */
@@ -28,23 +28,23 @@ export interface PaneSentenceInput {
 	 * `voice/chart/finish-early.ts`). Until that lane is merged the page passes `false`.
 	 */
 	restWorkedOut: boolean;
+	/** Lane 162: the vowels *Ilya* synthesizes for this voice ([ɨ ɪ ʌ] not recorded), in roster order. Read only once all seven core vowels are recorded. */
+	synthetic?: readonly Vowel[];
 }
 
-export type PaneState = 'none' | 'typed-generic' | 'not-sure' | 'below-core' | 'some-fills' | 'some-works-out' | 'all';
+export type PaneState = 'none' | 'typed-generic' | 'not-sure' | 'some-fills' | 'some-works-out' | 'all';
 
 export function paneState(i: PaneSentenceInput): PaneState {
-	// Anything sung and fewer than five stable core vowels (a voice with only a hard vowel sung has `usable >= 1` and no stable core vowel; so has ten readings with four stable): what is recorded
-	// is used and shown, and the sentence says how many more core vowels complete the profile (lane 68; Dann 2026-11-18 13:57 and 14:00). It is tested before ten usable.
-	if (i.usable >= 1 && i.core.length < PERSONAL_CORE_MIN) return 'below-core';
-	if (i.usable >= 10) return 'all';
-	if (i.usable >= 1) return i.restWorkedOut ? 'some-works-out' : 'some-fills';
+	// SEVEN CORE VOWELS OR NONE (lane 162; Dann 2026-12-16 05:13 to 05:18 UTC). With all seven recorded the profile is hers; below seven
+	// nothing recorded is used (an unfinished intake is not saved), so the sentence is the voice type's.
+	if (i.core.length >= PERSONAL_CORE_MIN) return i.usable >= 10 ? 'all' : 'some-fills';
 	if (!isTier1(i.voiceType)) return 'none';
 	if (i.voiceType === 'not-sure') return 'not-sure';
-	// Every other Tier 1 id has a placeholder profile (eight types, QUEUE row 167), so there is no "typed, none" state any more.
+	// Every other Tier 1 id has research-based values (eight types, QUEUE row 167).
 	return 'typed-generic';
 }
 
-const KEY: Record<Exclude<PaneState, 'below-core' | 'some-fills' | 'some-works-out'>, string> = {
+const KEY: Record<Exclude<PaneState, 'some-fills' | 'some-works-out'>, string> = {
 	none: 'calib.pane.none',
 	'typed-generic': 'calib.pane.typedGeneric',
 	'not-sure': 'calib.pane.notSure',
@@ -54,25 +54,22 @@ const KEY: Record<Exclude<PaneState, 'below-core' | 'some-fills' | 'some-works-o
 /** The sentence. Numerals in the count; the counted forms for one vowel left are the ratified "last one" forms. */
 export function paneSentence(i: PaneSentenceInput, language: Language): string {
 	const state = paneState(i);
-	if (state === 'below-core') {
-		return belowCoreText('calib.pane.belowCore', i.core, language);
-	}
 	if (state === 'some-fills' || state === 'some-works-out') {
-		const m = 10 - i.usable;
-		const base = state === 'some-fills' ? 'calib.pane.fills' : 'calib.pane.worksOut';
-		return t(m === 1 ? `${base}One` : base, language).replace('{n}', String(i.usable)).replace('{m}', String(m));
+		const synthetic = i.synthetic ?? [];
+		return t(synthetic.length === 1 ? 'calib.pane.fillsOne' : 'calib.pane.fills', language).replace('{vowels}', vowelList(synthetic, language));
 	}
 	const text = t(KEY[state], language);
 	if (state === 'typed-generic') {
 		// Every Tier 1 type with a placeholder profile: the Tier 1 id, never a finer label, since "a {voiceType} voice" must read with "a" for every type and a bass who chose octavist reads "a bass voice".
-		return fillVoiceType(text, borrowedStaffLabel(i.voiceType, language) ?? '', language);
+		return fillVoiceType(text, chosenTypeLabel(i.voiceType, language) ?? '', language);
 	}
 	return text;
 }
 
 /** The door to recording, named for the state: 0 usable, 1 to 9, 10. */
 export function recordDoorKey(usable: number): string {
-	return usable >= 10 ? 'calib.pane.door.again' : usable >= 1 ? 'calib.pane.door.carryOn' : 'calib.pane.door.record';
+	// Lane 162: "Carry on recording" from seven core vowels to nine recorded; below seven nothing is saved, so the door is the first one.
+	return usable >= 10 ? 'calib.pane.door.again' : usable >= PERSONAL_CORE_MIN ? 'calib.pane.door.carryOn' : 'calib.pane.door.record';
 }
 
 /**

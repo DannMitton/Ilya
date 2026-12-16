@@ -24,6 +24,7 @@
 	import { summaryRows } from './readings';
 	import { zoneColour } from './colours';
 	import { sheetProvenance } from './screen-logic';
+	import { isPersonal } from '../engine/sung';
 
 	let {
 		profile,
@@ -121,7 +122,6 @@
 								<!-- The sung-[o] note glyph (Kimi 2026-07-11): [o] only, quiet and tertiary by ruling; it is the whole affordance. -->
 								<button type="button" class="row-info" aria-label={t('calib.roster.oNoteAria', language)} onclick={onLearnNote}>ⓘ</button>
 							{/if}
-							{#if r.marks.provisional}<span class="row-mark-word is-provisional">{t('calib.roster.reading.provisional', language)}</span>{/if}
 							{#if r.marks.noiseFloorUnmeasured}<span class="row-mark-word" title={t('calib.roster.noiseFloorTitle', language)}>{t('calib.roster.noiseFloorLabel', language)}</span>{/if}
 						</th>
 						<td><span class="num">{r.fR1.hzText} {hz}</span> <span class="note">{r.fR1.text}</span></td>
@@ -146,7 +146,7 @@
 		{#if hasPlaceholders}
 			<li>
 				<svg viewBox="0 0 24 16" width="24" height="16" aria-hidden="true"><circle cx="12" cy="8" r="5.5" class="swatch-ghost" /></svg>
-				<span>{tv('sheet.legend.placeholder', language)}</span>
+				<span>{tv(isPersonal(profile) ? 'sheet.legend.synthetic' : 'sheet.legend.placeholder', language)}</span>
 			</li>
 		{/if}
 		{#if hasZones}
@@ -354,9 +354,6 @@
 		font-size: 0.6875rem;
 		font-weight: 600;
 		color: var(--ink-tertiary);
-	}
-	.row-mark-word.is-provisional {
-		color: var(--prep-amber);
 	}
 	/* Narrow screens (390 px, measured): one line a row. The number and its note stay together, the type steps down a size, and the gaps close. */
 	@media (max-width: 430px) {
