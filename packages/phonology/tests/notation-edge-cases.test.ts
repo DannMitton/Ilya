@@ -137,15 +137,16 @@ describe('Task 7c: Notation and Edge Cases', () => {
       expect(applyNotationPreferences('ɲɑɲ', prefs)).toBe('nʲɑnʲ');
     });
 
-    // geminate: identical consonants across syllable boundary → length mark
+    // geminate: identical consonants across syllable boundary → length mark, at the start of the second syllable as Grayson
+    // prints it (аббат /ɑ ˈbːɑt/, p. 228; lane 161, geminate-notation.ts)
     it('simplifies plain geminate n n to nː when geminate is true and includeGeminates is true', () => {
       const prefs = { ...defaultPrefs, geminate: true };
-      expect(applyNotationPreferences('n n', prefs, true)).toBe('nː');
+      expect(applyNotationPreferences('ˈvɑn nɑ', prefs, true)).toBe('ˈvɑ nːɑ');
     });
 
     it('simplifies palatalized geminate nʲ nʲ to nʲː', () => {
       const prefs = { ...defaultPrefs, geminate: true };
-      expect(applyNotationPreferences('nʲ nʲ', prefs, true)).toBe('nʲː');
+      expect(applyNotationPreferences('ɑnʲ nʲɑ', prefs, true)).toBe('ɑ nʲːɑ');
     });
 
     it('does NOT simplify geminates when includeGeminates is false (ribbon context)', () => {

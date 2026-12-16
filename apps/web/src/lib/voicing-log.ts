@@ -27,9 +27,25 @@ export interface SurfaceWord {
 	transcriptionLog: any[];
 	/** Set by the cross-word pass where a final consonant kept its voicing at boundary #4, not through в. */
 	retainedVoicing?: boolean;
+	/** Set by the cross-word pass where с/з merged into this word's first ш/ж (`sibilant-merger.ts`, Grayson pp. 235-236). */
+	mergedInitial?: { from: string; to: string };
+}
+
+/**
+ * с шумом: the merger lengthened the word's FIRST consonant, [ʃ] to [ʃː]. Carry that into the first syllable and its log entry
+ * BEFORE the last-syllable step below, which lines the surface up against the syllables by length (lane 161: without this,
+ * с шумом printed [ˈʃu umʌm]).
+ */
+function writeMergedInitial(tw: SurfaceWord): void {
+	const m = tw.mergedInitial, first = tw.syllables[0];
+	if (!m || !first?.ipa.startsWith(m.from)) return;
+	first.ipa = m.to + first.ipa.slice(m.from.length);
+	const entry = tw.transcriptionLog?.find((e) => e.features?.type === 'consonant');
+	if (entry?.ipa === m.from) entry.ipa = m.to;
 }
 
 export function writeSurfaceToWord(tw: SurfaceWord): void {
+	writeMergedInitial(tw);
 	if (tw.ipaSurface !== tw.ipaUnderlying && tw.syllables.length > 0) {
 		const lastSyl = tw.syllables[tw.syllables.length - 1];
 		const underlyingConcat = tw.syllables.map((s: SyllableData) => s.ipa).join('');

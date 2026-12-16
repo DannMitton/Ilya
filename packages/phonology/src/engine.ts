@@ -17,7 +17,7 @@ import { SHCHA_CLUSTERS } from './shcha-clusters';
 import { lexicalExceptionVowelIndex } from './lexical-exception'; import { lexicalGk } from './lexical-gk';
 import { reflexiveParticleAt } from './reflexive';
 import { silentLetters } from './consonant-deletion'; import { adjustLongClusters, LONG_CLUSTERS } from './long-clusters'; import { appendixFHard, appendixFNoGlide, appendixFSilent, appendixFVowel } from './appendix-f'; import { agaAspirate, CHTO_DERIVATIVES, commonExceptionHard, commonExceptionSilent, commonExceptionSoft, commonExceptionVowel, commonExceptionVowelName } from './common-exceptions';
-import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2';
+import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2'; import { mergeSibilants } from './sibilant-merger'; import { renderGeminates } from './geminate-notation';
 
 // ─────────────────────────────────────────────────────────────────────
 // TYPES
@@ -177,11 +177,8 @@ export function applyNotationPreferences(
   if (prefs.palatalNasal) {
     result = result.replace(/ɲ/g, 'nʲ');
   }
-  if (prefs.geminate && includeGeminates) {
-    // Identical consonant IPA across syllable boundary (space separator)
-    // Handles plain (n n) and palatalized (nʲ nʲ) geminates
-    result = result.replace(/([bdɡfgklɫmnɲprstvxzʃʒ]ʲ?) \1/g, '$1ː');
-  }
+  // Every long consonant, doubled or with ː, one way throughout (geminate-notation.ts, lane 161)
+  if (includeGeminates) result = renderGeminates(result, prefs.geminate ? 'mark' : 'doubled');
 
   return result;
 }
@@ -1842,34 +1839,8 @@ export const GraysonEngine = {
         continue;
       }
 
-      // SIBILANT MERGERS (Grayson pp. 235-236)
-      // с/з + ш → /ʃː/, с/з + ж → /ʒː/
-      // These take priority over voicing assimilation (complete merger, not just voicing change)
-      const sibilantMergers: Record<string, Record<string, string>> = {
-        's':  { 'ʃ': 'ʃː', 'ʒ': 'ʒː' },
-        'z':  { 'ʃ': 'ʃː', 'ʒ': 'ʒː' },
-        'sʲ': { 'ʃ': 'ʃː', 'ʒ': 'ʒː' },
-        'zʲ': { 'ʃ': 'ʃː', 'ʒ': 'ʒː' }
-      };
-
-      if (sibilantMergers[leftFinal]?.[rightInitial]) {
-        // Complete merger: delete left final, geminate right initial
-        // Example: с шумом → /ʃːumʌm/ (not /s ʃumʌm/)
-        const geminate = sibilantMergers[leftFinal][rightInitial];
-        leftWord.ipaSurface = leftWord.ipaSurface.slice(0, -leftFinal.length);
-
-        // Handle stress marks: getInitialConsonant strips stress marks before matching,
-        // but ipaSurface may start with ˈ or ˌ. Preserve stress position.
-        const rightSurface = rightWord.ipaSurface;
-        const stressMatch = rightSurface.match(/^[ˈˌ]+/);
-        const stressPrefix = stressMatch ? stressMatch[0] : '';
-        const afterStress = rightSurface.slice(stressPrefix.length);
-        const afterConsonant = afterStress.slice(rightInitial.length);
-        rightWord.ipaSurface = stressPrefix + geminate + afterConsonant;
-
-        leftWord.skipFinalDevoicing = true;
-        continue; // Skip voicing assimilation - merger already handled
-      }
+      // Sibilant mergers, с шумом /ˈʃːu mʌm/ (Grayson pp. 235-236; sibilant-merger.ts): before voicing assimilation
+      if (mergeSibilants(leftWord, rightWord, leftFinal, rightInitial)) continue;
 
       // Determine assimilation direction
       if (this.isVoicedObstruent(effInitial) && this.isVoicelessConsonant(leftFinal)) {

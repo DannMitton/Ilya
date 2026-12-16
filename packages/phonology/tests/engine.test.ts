@@ -233,8 +233,8 @@ describe('GraysonEngine extraction', () => {
 
     it('handles geminate notation when enabled and includeGeminates is true', () => {
       const prefs = { ...defaultPrefs, geminate: true };
-      // Two identical consonants separated by space (syllable boundary)
-      expect(applyNotationPreferences('n n', prefs, true)).toBe('nː');
+      // Two identical consonants separated by space (syllable boundary); the long one opens the second syllable (lane 161)
+      expect(applyNotationPreferences('ˈvɑn nɑ', prefs, true)).toBe('ˈvɑ nːɑ');
     });
 
   });

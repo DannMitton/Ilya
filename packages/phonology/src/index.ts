@@ -50,3 +50,5 @@ export { prefixBoundary, STOP_PREFIXES, VZS_PREFIXES, LOOK_ALIKE_ROOTS } from '.
 export type { PrefixBoundary, LookAlikeRoot } from './prefix-boundary';
 export { lexicalSoftRIndices, LEXICAL_SOFT_R_LEMMAS } from './lexical-r';
 export { lexicalExceptionVowelIndex } from './lexical-exception';
+export { renderGeminates } from './geminate-notation';
+export type { GeminateNotation } from './geminate-notation';
