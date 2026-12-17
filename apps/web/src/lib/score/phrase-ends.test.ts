@@ -8,7 +8,8 @@
  * guard of test i, and the "today" of tests f, g, and h. Lane 156 (Grayson's consonant deletion, pp. 242-246) moved three of its
  * strings by syllable break only: сердце ˈsʲɛrts ɨ to ˈsʲɛr tsɨ, грустный ˈɡrusn ɨj to ˈɡrus nɨj, грустно ˈɡrusn ʌ to ˈɡrus nʌ.
  * Lane 157 moved three more: a word's first а or о reads [ɑ] however far from the stress (Grayson 2012, p. 97), so одинокая,
- * одинокие, and отдалённой begin with [ɑ], not [ʌ].
+ * одинокие, and отдалённой begin with [ɑ], not [ʌ]. Lane 159: the conjunction и is unstressed (Grayson pp. 103, 254), so its
+ * ten Tchaikovsky entries read [i], not [ˈi].
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { processText, wordGrid } from '$lib/pipeline';

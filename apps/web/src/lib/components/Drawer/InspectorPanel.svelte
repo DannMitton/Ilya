@@ -7,7 +7,7 @@
 	import { t, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
 	import { resolveCardGloss } from '$lib/gloss-resolve'; import { glossToWrite, type ResolvedGloss } from '$lib/text/gloss-edit'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
 
-	import { openSyllabify, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils';
+	import { openSyllabify, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils'; import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
 
 	interface Props {
 		word: WordStackData;
@@ -121,16 +121,13 @@
 		if (!useReconstituted && word.syllables?.length > 0) {
 			// Check per-word override first, then global open syllabification
 			if (syllableOverride) {
-				const charIpas = word.displayLog.map(e => e.ipa ?? '');
-				const resliced = applySyllableOverride(word.syllables, charIpas, syllableOverride);
+				const resliced = applySyllableOverride(word.syllables, letterIpas(word), syllableOverride);
 				const base = rebuildIpaFromSyllables(resliced);
 				return applyNotationPreferences(base, notationPrefs, true);
 			}
-			if (openSyllabification) {
-				const resliced = openSyllabify(word.syllables, word.typedBreaks);
-				const base = rebuildIpaFromSyllables(resliced);
-				return applyNotationPreferences(base, notationPrefs, true);
-			}
+			// Lane 161: with neither, the page's default keeps a long consonant whole in the later syllable (geminate-letters.ts)
+			const resliced = openSyllabification ? openSyllabify(word.syllables, word.typedBreaks) : geminateOnset(word.syllables, lettersOf(word), word.typedBreaks);
+			if (resliced) return applyNotationPreferences(rebuildIpaFromSyllables(resliced), notationPrefs, true);
 		}
 
 		const base = useReconstituted ? word.ipaOwnReconstituted : word.ipaContent;
@@ -141,18 +138,15 @@
 	// Priority: per-word override > global open syllabification > engine default
 	const effectiveSyllables = $derived.by(() => {
 		if (!word.syllables || word.syllables.length <= 1) return word.syllables;
-		if (syllableOverride) {
-			const charIpas = word.displayLog.map(e => e.ipa ?? '');
-			return applySyllableOverride(word.syllables, charIpas, syllableOverride);
-		}
+		if (syllableOverride) return applySyllableOverride(word.syllables, letterIpas(word), syllableOverride);
 		if (openSyllabification) {
 			return openSyllabify(word.syllables, word.typedBreaks);
 		}
-		return word.syllables;
+		return geminateOnset(word.syllables, lettersOf(word), word.typedBreaks) ?? word.syllables;
 	});
 
 	const charToSyllableRemap = $derived.by((): Map<number, number> | null => {
-		if ((!openSyllabification && !syllableOverride) || !word.syllables || word.syllables.length <= 1) return null;
+		if (effectiveSyllables === word.syllables || !word.syllables || word.syllables.length <= 1) return null;
 		return buildCharToSyllableMap(effectiveSyllables);
 	});
 
@@ -201,12 +195,9 @@
 			idx++;
 		}
 
-		for (let di = 0; di < word.displayLog.length; di++) {
-			const entry = word.displayLog[di];
-			const baseIpa = entry.ipa ?? '';
-			const displayIpa = reconActive && reconstitutedIpaMap.has(di)
-				? reconstitutedIpaMap.get(di)!
-				: baseIpa;
+		// One chip per letter, each half of a long consonant on its own letter, shown as the geminate toggle writes it (lane 161)
+		for (const { entry, logIndex: li, charIndex: di, ipa: baseIpa } of ribbonCells(word, notationPrefs.geminate ? 'mark' : 'doubled', effectiveSyllables)) {
+			const displayIpa = reconActive && reconstitutedIpaMap.has(li) ? reconstitutedIpaMap.get(li)! : baseIpa;
 			const originalSi = entry.syllableIndex ?? 0;
 			const si = charToSyllableRemap ? (charToSyllableRemap.get(di) ?? originalSi) : originalSi;
 			// Apply combining acute accent to stressed vowel (ё/Ё are inherently stressed, never marked).

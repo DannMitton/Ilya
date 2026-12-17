@@ -36,7 +36,8 @@ describe('the word explanations in French', () => {
 		// and the чн and чт notes moved out of composer.ts (pp. 239, 240), a process each. Lane 157 part 3 adds 9: a doubled letter read as
 		// one consonant (geminate-single: русский's сс moved out of composer.ts, p. 233; рр, вв, бб, кк, лл, мм, пп, фф, pp. 228-231).
 		// Part 5 adds 3: Appendix F's loanwords (p. 344): loanword-hard, loanword (the vowel), geminate-single:loanword.
-		expect(all.length).toBe(217);
+		// Lane 159 adds 2: cross-word-hard:и, a process and an implication (Grayson pp. 38, 102-103, 131, 254-255).
+		expect(all.length).toBe(219);
 	});
 
 	it('gives every template a French version', () => {

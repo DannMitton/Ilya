@@ -233,8 +233,9 @@ describe('GraysonEngine extraction', () => {
 
     it('handles geminate notation when enabled and includeGeminates is true', () => {
       const prefs = { ...defaultPrefs, geminate: true };
-      // Two identical consonants separated by space (syllable boundary)
-      expect(applyNotationPreferences('n n', prefs, true)).toBe('nː');
+      // A whole long consonant takes the length mark; split by a syllable space it stays two symbols (lane 161)
+      expect(applyNotationPreferences('ˈvɑ nnɑ', prefs, true)).toBe('ˈvɑ nːɑ');
+      expect(applyNotationPreferences('ˈvɑn nɑ', prefs, true)).toBe('ˈvɑn nɑ');
     });
 
   });

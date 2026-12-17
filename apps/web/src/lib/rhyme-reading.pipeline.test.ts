@@ -78,11 +78,16 @@ describe('the rhyme reading through processText', () => {
 		expect(reconstituted(lines, 1, 0).endsWith('kɑj')).toBe(true);
 	});
 
-	it('далекий without ё does not match; the ё toggle makes it match', () => {
-		expect(ipa(processText('глубокой\nдалекий'), 1, 0)).toContain('kɨj');
+	it('далекий printed without ё is restored to далёкий (lane 160), so it matches', () => {
+		const lines = processText('глубокой\nдалекий');
+		expect(lines[1].words[0].cyrillic).toBe('далёкий');
+		expect(ipa(lines, 1, 0)).toContain('kʌj');
+	});
+
+	it('the ё toggle switches the restored ё back to е, which does not match', () => {
 		const toggles = new Map<string, YoToggle>([['1-0-3', { source: 'user-override' } as YoToggle]]);
 		const toggled = processText('глубокой\nдалекий', { yoToggles: toggles });
-		expect(ipa(toggled, 1, 0)).toContain('kʌj');
+		expect(ipa(toggled, 1, 0)).toBe('dɑ ˈlʲe kɨj');
 	});
 
 	it('the user\'s stress override on the partner is honoured', () => {

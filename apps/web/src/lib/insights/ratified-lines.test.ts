@@ -662,7 +662,8 @@ describe('lane 112: the ratified CONTROLS and API lines', () => {
 
 	it('LEARN, French: the five sites of ruling 1 and ruling 2', () => {
 		for (const line of [
-			'Dans le panneau des COMMANDES, sous API, activez la reconstitution globale',
+			/* Re-ruled by Dann 2026-12-16 03:58 UTC: the app's label is LES COMMANDES. */
+			'Dans LES COMMANDES, sous API, activez la reconstitution globale',
 			/* Voice sweep, lane 145 (2026-12-15): Spot reduction is a box in the word's card (inspector.spot.*), not under
 			   the word stack in CONTROLS; the location was corrected under Dann's delegation and logged for him. */
 			'cochez <strong>Réduction ponctuelle</strong> dans la fiche du mot',
@@ -671,17 +672,29 @@ describe('lane 112: the ratified CONTROLS and API lines', () => {
 		]) expect(learn.fr, line).toContain(line);
 	});
 
-	/* Re-ruled by Dann 2026-12-14 (voice sweep 31): p. 226 calls the notations interchangeable, so the old
-	   "preference" line was false; the toggle's ⟨щ⟩ cascade is now stated. */
-	it('LEARN, French: the geminate paragraph of ruling 4, whole', () => {
+	/* Re-ruled by Dann 2026-12-16 17:56 UTC (lane 161): the French twin of the lane-161 English, with « marque de durée » as
+	   the one French term for the length mark, the ⟨щ⟩ toggle's option included (i18n cosmetic.*.right, notation.geminates.desc). */
+	it('LEARN, French: the geminate paragraph, lane 161', () => {
 		expect(learn.fr).toContain(
-			'<p><strong>Le basculeur de géminées.</strong> Grayson tient les deux notations, symboles doublés <code>[tt]</code> et marque de durée <code>[tː]</code>, pour interchangeables (Grayson 2012, p. 226). <em>Ilya</em> écrit par défaut des symboles doublés. Le basculeur de géminées, sous API dans LES COMMANDES, change l’écriture des géminées dans tout le texte; ce qui se chante ne change pas. Il règle aussi le basculeur du ⟨щ⟩ placé juste en dessous, de Notation chtcha <code>[ʃʲʃʲ]</code> à Marqueur de durée <code>[ʃʲː]</code>, et inversement. Savoir si une double graphie se chante longue relève de l’oreille d’une ou d’un coach de langue maternelle russe.</p>',
+			'<p><strong>Le basculeur de géminées.</strong> Grayson tient les deux notations des consonnes géminées (symboles doublés <code>[tt]</code> ou marque de durée <code>[tː]</code>) pour interchangeables (Grayson 2012, p. 226). <em>Ilya</em> écrit par défaut des symboles doublés, mais vous pouvez passer à tout moment à la marque de durée grâce au basculeur de géminées (sous API dans LES COMMANDES). Le basculeur de géminées s’applique à toutes les consonnes longues du texte, groupes fusionnés compris&#160;: бесшумно <code>[bʲɪ ˈʃʃum nʌ]</code> ou <code>[bʲɪ ˈʃːum nʌ]</code>. Il règle aussi le basculeur du ⟨щ⟩ placé juste en dessous, de Notation chtcha <code>[ʃʲʃʲ]</code> à Marque de durée <code>[ʃʲː]</code>, et inversement. Une affriquée longue double sa moitié longue, comme Grayson la marque&#160;: младший <code>[tʃʃ]</code> ou <code>[tʃː]</code>, отца <code>[tts]</code> ou <code>[tːs]</code> (Grayson 2012, pp. 237–238). <em>Ilya</em> garde la consonne longue entière au début de la syllabe suivante, comme Grayson l’imprime (Grayson 2012, p. 227). Si vous glissez une moitié de la géminée vers la syllabe précédente sur la fiche du mot, les deux notations écrivent deux symboles, car une marque de durée n’appartient qu’à une seule syllabe. Ce qui se chante reste exactement le même. Savoir si une double graphie se chante longue relève de l’oreille d’une ou d’un coach de langue maternelle russe.</p>',
 		);
+		expect(learn.fr).not.toMatch(/[Mm]arqueurs? de durée/);
 	});
 
-	it('LEARN, English: the twin of ruling 4, with IPA for the record\'s API', () => {
+	it('« marque de durée » is the one French term for the length mark (Dann, 2026-12-16 17:56 UTC)', () => {
+		const i18n = readFileSync(new URL('../i18n.ts', import.meta.url), 'utf8');
+		expect(i18n).toContain("fr: 'Marques de durée [tː]'");
+		expect(i18n).toContain("fr: 'Marque de durée [ʃʲː]'");
+		expect(i18n).toContain("fr: 'Afficher les marques de durée'");
+		for (const src of [i18n, guide.fr]) expect(src).not.toMatch(/[Mm]arqueurs? de durée/);
+	});
+
+	/* Re-ruled by Dann 2026-12-16 ~05:46 UTC (lane 161): the toggle reaches every long consonant, long affricates double their
+	   long half, a long consonant sits whole in the later syllable, and a dragged split writes two symbols. Seated with ⟨щ⟩ for
+	   his <щ> and an en dash in pp. 237–238, the file's conventions. */
+	it('LEARN, English: the geminate paragraph, lane 161', () => {
 		expect(learn.en).toContain(
-			'<p><strong>The geminate toggle.</strong> Grayson treats the two notations, doubled symbols <code>[tt]</code> and a length marker <code>[tː]</code>, as interchangeable (Grayson 2012, p. 226). <em>Ilya</em> writes doubled symbols by default. The geminate toggle, under IPA in CONTROLS, switches the notation throughout the text; what is sung stays the same. It also sets the ⟨щ⟩ toggle below it, from Shcha notation <code>[ʃʲʃʲ]</code> to Length marker <code>[ʃʲː]</code> and back. Whether a doubled spelling is sung long is for a native coach’s ear.</p>',
+			'<p><strong>The geminate toggle.</strong> Grayson sees the two notations of geminate consonants (doubled symbols <code>[tt]</code> versus a length marker <code>[tː]</code>) as interchangeable (Grayson 2012, p. 226). <em>Ilya</em> defaults to doubled symbols, but you can change their appearance to a length marker anytime via the geminate toggle (under IPA in CONTROLS). The geminate toggle is a global switch for every long consonant in the text, merged clusters included: бесшумно <code>[bʲɪ ˈʃʃum nʌ]</code> or <code>[bʲɪ ˈʃːum nʌ]</code>. It also sets the ⟨щ⟩ toggle below it, from Shcha notation <code>[ʃʲʃʲ]</code> to Length marker <code>[ʃʲː]</code> and back. A long affricate doubles its long half, as Grayson marks it: младший <code>[tʃʃ]</code> or <code>[tʃː]</code>, отца <code>[tts]</code> or <code>[tːs]</code> (Grayson 2012, pp. 237–238). <em>Ilya</em> keeps a long consonant whole at the start of the later syllable, as Grayson prints it (Grayson 2012, p. 227). If you drag one half of the geminate into the earlier syllable on the word’s card, both notations write two symbols, because a length marker belongs to one syllable only. What is sung stays exactly the same. Whether a doubled spelling is sung long is for a native coach’s ear.</p>',
 		);
 	});
 

@@ -779,13 +779,13 @@
 						<table>
 						<thead><tr><th>Forme</th><th>Accent</th><th>API</th></tr></thead>
 						<tbody>
-						<tr><td>вода́ (nominatif singulier)</td><td>final</td><td><code>/vʌ ˈdɑ/</code></td></tr>
+						<tr><td>вода́ (nominatif singulier)</td><td>final</td><td><code>/vɑ ˈdɑ/</code></td></tr>
 						<tr><td>во́ды (génitif singulier)</td><td>initial</td><td><code>/ˈvo dɨ/</code></td></tr>
 						<tr><td>во́ду (accusatif singulier)</td><td>initial</td><td><code>/ˈvo du/</code></td></tr>
 						</tbody>
 						</table>
 
-						<p>La voyelle ⟨о⟩ de la première syllabe sonne de manière tout à fait différente selon la forme rencontrée&#160;: <code>/ʌ/</code> lorsqu’elle est inaccentuée, <code>/o/</code> lorsqu’elle porte l’accent. Grayson identifie sept schémas d’accentuation distincts pour les seuls substantifs russes, auxquels s’ajoutent des schémas supplémentaires pour les verbes et leurs dérivés. Vous n’avez pas à maitriser cette grammaire. Il vous suffit de savoir qu’elle existe&#160;: lorsque l’accent d’un mot parait inhabituel dans un cas oblique ou une forme conjuguée, vérifiez avant de chanter.</p>
+						<p>La voyelle ⟨о⟩ de la première syllabe sonne de manière tout à fait différente selon la forme rencontrée&#160;: <code>/ɑ/</code> lorsqu’elle est inaccentuée, <code>/o/</code> lorsqu’elle porte l’accent. Grayson identifie sept schémas d’accentuation distincts pour les seuls substantifs russes, auxquels s’ajoutent des schémas supplémentaires pour les verbes et leurs dérivés. Vous n’avez pas à maitriser cette grammaire. Il vous suffit de savoir qu’elle existe&#160;: lorsque l’accent d’un mot parait inhabituel dans un cas oblique ou une forme conjuguée, vérifiez avant de chanter.</p>
 
 						<h4 id="learn-u2-dictionary">L’accent est un problème de dictionnaire.</h4>
 
@@ -803,7 +803,7 @@
 
 						<h4 id="learn-u2-yo">Repérer le ⟨ё⟩ manquant.</h4>
 
-						<p>L’imprimé russe omet généralement le tréma, si bien que ⟨ё⟩ ressemble à ⟨е⟩ (Grayson 2012, p. 115). Chanté comme ⟨е⟩, il donne la mauvaise voyelle, et souvent le mauvais accent. Quand on découvre le russe, rien ne permet de voir où le tréma manque. Il faut de l’expérience, un dictionnaire, ou les deux. <em>Ilya</em> vérifie chaque mot dans son dictionnaire et rétablit le ⟨ё⟩ pour vous. Lorsque les deux graphies sont des mots, comme все et всё, <em>Ilya</em> choisit une lecture et vous permet d’en changer sous DICTIONNAIRE.</p>
+						<p>L’imprimé russe omet généralement le tréma, si bien que ⟨ё⟩ ressemble à ⟨е⟩ (Grayson 2012, p. 115). Chanté comme ⟨е⟩, il donne la mauvaise voyelle, et souvent le mauvais accent. Quand on découvre le russe, rien ne permet de voir où le tréma manque. Il faut de l’expérience, un dictionnaire, ou les deux. <em>Ilya</em> vérifie chaque mot dans son dictionnaire et rétablit le ⟨ё⟩ pour vous. Lorsque les deux graphies sont des mots, comme все et всё, <em>Ilya</em> choisit une lecture; pour en changer, touchez le petit ⟨ё⟩ à côté du ⟨е⟩ dans la rangée de lettres de la fiche du mot.</p>
 
 						<p>Ces suffixes cachent souvent un ⟨ё⟩&#160;:</p>
 
@@ -978,7 +978,7 @@
 						</tbody>
 						</table>
 
-						<p>Deux processus gouvernent ces réductions. La phonologie russe les nomme <em>akanié</em> /ˈɑ kʌ ɲe/ et <em>ikanié</em> /ˈi kʌ ɲe/.</p>
+						<p>Deux processus gouvernent ces réductions. La phonologie russe les nomme <em>akanié</em> /ˈɑ kɑ ɲjɪ/ et <em>ikanié</em> /ˈi kɑ ɲjɪ/.</p>
 
 						<h4 id="learn-u4-akanye">⟨о⟩ et ⟨а⟩ suivent des chemins différents sans accent.</h4>
 
@@ -1053,7 +1053,7 @@
 
 						<p>Transcrivez хорошо. Trois ⟨о⟩ identiques produisent trois sons différents&#160;: <code>[ʌ]</code>, <code>/ɑ/</code>, <code>/o/</code>. Activez ensuite la reconstitution&#160;: le <code>[ʌ]</code> éloigné revient à <code>/ɑ/</code>, mais aucune voyelle inaccentuée ne revient à <code>/o/</code>.</p>
 
-						<p>Essayez ensuite жена (une épouse). Sans reconstitution, le ⟨е⟩ inaccentué après le ⟨ж⟩ toujours dur apparait comme <code>[ɨ]</code>. Dans le panneau des COMMANDES, sous API, activez la reconstitution globale, et <em>Ilya</em> le restaure en <code>[ɛ]</code>&#160;: c’est l’écart par rapport à Grayson décrit ci-dessus. Si vous préférez la règle de Grayson pour ce mot, cochez <strong>Réduction ponctuelle</strong> dans la fiche du mot pour retrouver <code>[ɨ]</code>.</p>
+						<p>Essayez ensuite жена (une épouse). Sans reconstitution, le ⟨е⟩ inaccentué après le ⟨ж⟩ toujours dur apparait comme <code>[ɨ]</code>. Dans LES COMMANDES, sous API, activez la reconstitution globale, et <em>Ilya</em> le restaure en <code>[ɛ]</code>&#160;: c’est l’écart par rapport à Grayson décrit ci-dessus. Si vous préférez la règle de Grayson pour ce mot, cochez <strong>Réduction ponctuelle</strong> dans la fiche du mot pour retrouver <code>[ɨ]</code>.</p>
 
 						<p><em>Source Grayson&#160;: ch. 3 §§3, 5, 7–8 (pp. 97–129), ch. 7 §1 (pp. 263–267). Tableau de reconstitution&#160;: p. 128, note p. 129. Différenciation auditive des formes casuelles&#160;: p. 266, n. 306. Cadre accentuel&#160;: Mitton (thèse, §4.5). Note de Kochetov&#160;: communication personnelle, soutenance de récital DMA, Université de Toronto.</em></p>
 
@@ -1203,7 +1203,7 @@
 
 						<h5 id="learn-u5-soft">⟨ь⟩ (мягкий знак)&#160;: le signe mou</h5>
 
-						<p>Le signe mou (мягкий знак <code>/ˈmʲɑxʲkʲij znɑk/</code>) indique d’habitude que la consonne immédiatement avant lui devient molle, c’est-à-dire palatalisée. Mal prononcer une consonne palatalisée comme dure (ou l’inverse) peut changer le sens d’un mot&#160;:</p>
+						<p>Le signe mou (мягкий знак <code>[ˈmʲɑx kɨj ˈznɑk]</code>) indique d’habitude que la consonne immédiatement avant lui devient molle, c’est-à-dire palatalisée. Mal prononcer une consonne palatalisée comme dure (ou l’inverse) peut changer le sens d’un mot&#160;:</p>
 
 						<table>
 						<thead><tr><th>Avec ⟨ь⟩</th><th>API</th><th>Sens</th><th>Sans ⟨ь⟩</th><th>API</th><th>Sens</th></tr></thead>
@@ -1220,7 +1220,7 @@
 						<h5 id="learn-u5-hard">⟨ъ⟩ (твёрдый знак)&#160;: le signe dur</h5>
 
 
-						<p>⟨ъ⟩ (твёрдый знак <code>/ˈtvʲordɨj znɑk/</code>) dominait autrefois les pages cyrilliques comme lettre indicatrice terminale pour chaque mot se terminant par une consonne dure. Cette pratique a été abolie avec la réforme orthographique de 1918. Aujourd’hui, le signe dur apparait parfois entre un préfixe et une racine qui commence par une voyelle iotée. Il crée une frontière&#160;: la consonne avant ⟨ъ⟩ reste dure (sauf ⟨в⟩, ⟨с⟩ et ⟨з⟩; voir 6.3), et la voyelle iotée qui le suit commence par un glide <code>/j/</code>. Sans le signe dur, la voyelle iotée palataliserait la consonne précédente au lieu de produire un glide.</p>
+						<p>⟨ъ⟩ (твёрдый знак <code>[ˈtʲvʲor dɨj ˈznɑk]</code>) dominait autrefois les pages cyrilliques comme lettre indicatrice terminale pour chaque mot se terminant par une consonne dure. Cette pratique a été abolie avec la réforme orthographique de 1918. Aujourd’hui, le signe dur apparait parfois entre un préfixe et une racine qui commence par une voyelle iotée. Il crée une frontière&#160;: la consonne avant ⟨ъ⟩ reste dure (sauf ⟨в⟩, ⟨с⟩ et ⟨з⟩; voir 6.3), et la voyelle iotée qui le suit commence par un glide <code>/j/</code>. Sans le signe dur, la voyelle iotée palataliserait la consonne précédente au lieu de produire un glide.</p>
 
 						<table>
 						<thead><tr><th>Avec ⟨ъ⟩</th><th>API</th><th>Sens</th><th>Sans ⟨ъ⟩</th><th>API</th><th>Sens</th></tr></thead>
@@ -1240,7 +1240,7 @@
 						<tr><td>зуб</td><td>⟨б⟩ → <code>/p/</code></td><td><code>/zup/</code></td><td>une dent</td></tr>
 						<tr><td>кров</td><td>⟨в⟩ → <code>/f/</code></td><td><code>/krof/</code></td><td>un abri</td></tr>
 						<tr><td>друг</td><td>⟨г⟩ → <code>/k/</code></td><td><code>/druk/</code></td><td>un ami</td></tr>
-						<tr><td>снег</td><td>⟨г⟩ → <code>/k/</code></td><td><code>/sʲnɛk/</code></td><td>neige</td></tr>
+						<tr><td>снег</td><td>⟨г⟩ → <code>/k/</code></td><td><code>/sʲɲɛk/</code></td><td>neige</td></tr>
 						<tr><td>обед</td><td>⟨д⟩ → <code>/t/</code></td><td><code>/ɑ ˈbʲɛt/</code></td><td>le déjeuner</td></tr>
 						<tr><td>нож</td><td>⟨ж⟩ → <code>/ʃ/</code></td><td><code>/noʃ/</code></td><td>un couteau</td></tr>
 						<tr><td>глаз</td><td>⟨з⟩ → <code>/s/</code></td><td><code>/ɡɫɑs/</code></td><td>un œil</td></tr>
@@ -1428,7 +1428,7 @@
 						<tr><td>⟨ё⟩ palatalise + /o/</td><td>⟨о⟩ ne palatalise pas; même voyelle</td><td>La consonne précédente se palatalise; la voyelle sonne /o/ (toujours accentuée).</td><td>тёмный /ˈtʲom nɨj/ (« sombre ») vs том /tom/ (« tome »)</td></tr>
 						<tr><td>⟨ю⟩ palatalise + /u/</td><td>⟨у⟩ ne palatalise pas; même voyelle</td><td>La consonne précédente se palatalise; la voyelle sonne /u/ (accentuée ou non).</td><td>тюк /tʲuk/ (« balle ») vs тук /tuk/ (« toc »)</td></tr>
 						<tr><td>⟨и⟩ palatalise + /i/</td><td>⟨ы⟩ /ɨ/ après consonne dure</td><td>La consonne précédente se palatalise; la voyelle sonne /i/.</td><td>мир /mʲir/ (« monde »)</td></tr>
-						<tr><td>⟨ь⟩ (signe mou)</td><td>⟨ъ⟩ (signe dur)</td><td>Palatalise la consonne à sa gauche. Ne produit aucun son en lui-même.</td><td>мать /mɑtʲ/ (« mère ») vs подъезд /pɑdˈjest/</td></tr>
+						<tr><td>⟨ь⟩ (signe mou)</td><td>⟨ъ⟩ (signe dur)</td><td>Palatalise la consonne à sa gauche. Ne produit aucun son en lui-même.</td><td>мать /mɑtʲ/ (« mère ») vs подъезд /pɑdˈjɛst/</td></tr>
 						<tr><td>⟨ч⟩, ⟨щ⟩ (toujours molles)</td><td>⟨ж⟩, ⟨ш⟩, ⟨ц⟩ (toujours dures)</td><td>Palatalisées par nature; peuvent palataliser nombre de consonnes précédentes dans un groupe consonantique.</td><td>мальчик /ˈmɑlʲtʃʲɪk/ (« garçon »)</td></tr>
 						<tr><td>Consonne déjà palatalisée</td><td>—</td><td>Propage la palatalisation vers la gauche au sein d’un groupe (assimilation régressive), jusqu’à ce qu’une frontière l’arrête.</td><td>гость /ɡosʲtʲ/ (« invité »)</td></tr>
 						</tbody>
@@ -1531,8 +1531,8 @@
 						<td>Frontière orthographique qui empêche la
 						palatalisation d’atteindre la consonne à sa gauche. Exception&#160;: ⟨в⟩, ⟨с⟩
 						et ⟨з⟩ se palatalisent malgré la présence du ⟨ъ⟩.</td>
-						<td>подъезд /pɑdˈjest/&#160;: le ⟨ъ⟩ empêche le ⟨ё⟩
-						de palataliser le ⟨д⟩. Comparez съезд /sʲjest/&#160;: le ⟨с⟩ se palatalise
+						<td>подъезд /pɑdˈjɛst/&#160;: le ⟨ъ⟩ empêche le ⟨е⟩
+						de palataliser le ⟨д⟩. Comparez съезд /sʲjɛst/&#160;: le ⟨с⟩ se palatalise
 						parce qu’il fait partie des trois consonnes qui font exception.</td>
 						</tr>
 						<tr class="even">
@@ -1766,7 +1766,7 @@
 						bondir instantanément d’une position vélaire dure vers un [i] pleinement
 						antérieur. La voyelle s’accommode alors de la consonne qui la précède,
 						et se rétracte vers [ɨ]. Le texte cyrillique affiche toujours ⟨и⟩, mais
-						le son est [kɨ ˈɡorʲju]. Après toute consonne dure, ⟨и⟩ sonne [ɨ], y compris d’un mot à l’autre.</p>
+						le son est [ˈkɨ ɡʌ rʲu]. Après toute consonne dure, ⟨и⟩ sonne [ɨ], y compris d’un mot à l’autre.</p>
 						<p><strong>Quand le poème rime.</strong> Par défaut, <em>Ilya</em> prononce la terminaison inaccentuée ⟨-кий⟩ (de même ⟨-гий⟩ et ⟨-хий⟩) [kɨj]&#160;: c’est la prononciation scénique, à vélaire dure. La poésie russe ancienne fait souvent rimer cette terminaison avec un ⟨-ой⟩ inaccentué, et Grayson donne la priorité à la rime&#160;: lorsque le poème réunit les deux, chantez ⟨-ий⟩ [ʌj], la voyelle réduite de la section 4 (Grayson 2012, p. 302). Dans «&#160;Ночь печальна, как мечты мои…&#160;» de Bounine, широкой termine le deuxième vers et одинокий le troisième; <em>Ilya</em> prononce donc одинокий avec [kʌj], pour que la rime sonne. <em>Ilya</em> cherche une telle paire à la fin des vers d’une même strophe, à trois vers d’écart au plus. La fiche du mot nomme alors le mot qui rime, et cocher «&#160;Prononciation scénique&#160;» ramène la terminaison à [kɨj].</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
@@ -1893,7 +1893,7 @@
 						<table>
 						<thead><tr><th>Syntagme</th><th>API</th><th>Allophone produit</th></tr></thead>
 						<tbody>
-						<tr><td>отец бы <em>(le père aurait)</em></td><td><code>/ɑ ˈtʲedz bɨ/</code></td><td><code>[dz]</code> de ⟨ц⟩ devant ⟨б⟩ voisé</td></tr>
+						<tr><td>отец бы <em>(le père aurait)</em></td><td><code>/ɑ ˈtʲɛdz bɨ/</code></td><td><code>[dz]</code> de ⟨ц⟩ devant ⟨б⟩ voisé</td></tr>
 						<tr><td>дочь бы <em>(la fille aurait)</em></td><td><code>/ˈdodʒʲ bɨ/</code></td><td><code>[dʒʲ]</code> de ⟨ч⟩ devant ⟨б⟩ voisé</td></tr>
 						<tr><td>горох же <em>(les pois, donc)</em></td><td><code>/ɡɑ ˈroɣ ʒɨ/</code></td><td><code>[ɣ]</code> de ⟨х⟩ devant ⟨ж⟩ voisé</td></tr>
 						</tbody>
@@ -1950,7 +1950,7 @@
 						</tbody>
 						</table>
 
-						<p><strong>Les groupes ⟨тс⟩, ⟨дс⟩ et ⟨тьс⟩.</strong> Voici le seul cas, dans cette sous-section, où le contexte détermine le résultat. <strong>Aux frontières de préfixe ou de mot,</strong> les consonnes restent séparées&#160;: <code>/t–s/</code>. отстоять <code>/ɑt stɑ ˈjɑtʲ/</code> (tenir bon). <strong>Dans les terminaisons de verbes réfléchis</strong> (⟨-тся⟩, ⟨-ться⟩) <strong>et dans les groupes</strong> ⟨тц⟩, ⟨дц⟩, l’occlusive s’allonge légèrement avant la sibilante&#160;: <code>/tːs/</code>. боится <code>/bɑ ˈi tːsʌ/</code> (a peur), купаться <code>/ku ˈpɑ tːsʌ/</code> (se baigner), отца <code>/ɑ ˈtːsɑ/</code> (du père). <strong>L’exception de цвет&#160;:</strong> les dérivés de цвет (couleur) palatalisent le groupe&#160;: отцветать <code>/ɑ tʲːsʲvʲɪ ˈtɑtʲ/</code> (se faner).</p>
+						<p><strong>Les groupes ⟨тс⟩, ⟨дс⟩ et ⟨тьс⟩.</strong> Voici le seul cas, dans cette sous-section, où le contexte détermine le résultat. <strong>Aux frontières de préfixe ou de mot,</strong> les consonnes restent séparées&#160;: <code>/t–s/</code>. отстоять <code>/ɑt stɑ ˈjatʲ/</code> (tenir bon). <strong>Dans les terminaisons de verbes réfléchis</strong> (⟨-тся⟩, ⟨-ться⟩) <strong>et dans les groupes</strong> ⟨тц⟩, ⟨дц⟩, l’occlusive s’allonge légèrement avant la sibilante&#160;: <code>/tːs/</code>. боится <code>/bɑ ˈi tːsʌ/</code> (a peur), купаться <code>/ku ˈpɑ tːsʌ/</code> (se baigner), отца <code>/ɑ ˈtːsɑ/</code> (du père). <strong>L’exception de цвет&#160;:</strong> les dérivés de цвет (couleur) palatalisent le groupe&#160;: отцветать <code>/ɑ tʲːsʲvʲɪ ˈtɑtʲ/</code> (se faner).</p>
 
 						<h4 id="learn-u7-unusual">Deux cas particuliers&#160;: скучно et что</h4>
 
@@ -1986,7 +1986,7 @@
 						</tbody>
 						</table>
 
-						<p><strong>Le basculeur de géminées.</strong> Grayson tient les deux notations, symboles doublés <code>[tt]</code> et marque de durée <code>[tː]</code>, pour interchangeables (Grayson 2012, p. 226). <em>Ilya</em> écrit par défaut des symboles doublés. Le basculeur de géminées, sous API dans LES COMMANDES, change l’écriture des géminées dans tout le texte; ce qui se chante ne change pas. Il règle aussi le basculeur du ⟨щ⟩ placé juste en dessous, de Notation chtcha <code>[ʃʲʃʲ]</code> à Marqueur de durée <code>[ʃʲː]</code>, et inversement. Savoir si une double graphie se chante longue relève de l’oreille d’une ou d’un coach de langue maternelle russe.</p>
+						<p><strong>Le basculeur de géminées.</strong> Grayson tient les deux notations des consonnes géminées (symboles doublés <code>[tt]</code> ou marque de durée <code>[tː]</code>) pour interchangeables (Grayson 2012, p. 226). <em>Ilya</em> écrit par défaut des symboles doublés, mais vous pouvez passer à tout moment à la marque de durée grâce au basculeur de géminées (sous API dans LES COMMANDES). Le basculeur de géminées s’applique à toutes les consonnes longues du texte, groupes fusionnés compris&#160;: бесшумно <code>[bʲɪ ˈʃʃum nʌ]</code> ou <code>[bʲɪ ˈʃːum nʌ]</code>. Il règle aussi le basculeur du ⟨щ⟩ placé juste en dessous, de Notation chtcha <code>[ʃʲʃʲ]</code> à Marque de durée <code>[ʃʲː]</code>, et inversement. Une affriquée longue double sa moitié longue, comme Grayson la marque&#160;: младший <code>[tʃʃ]</code> ou <code>[tʃː]</code>, отца <code>[tts]</code> ou <code>[tːs]</code> (Grayson 2012, pp. 237–238). <em>Ilya</em> garde la consonne longue entière au début de la syllabe suivante, comme Grayson l’imprime (Grayson 2012, p. 227). Si vous glissez une moitié de la géminée vers la syllabe précédente sur la fiche du mot, les deux notations écrivent deux symboles, car une marque de durée n’appartient qu’à une seule syllabe. Ce qui se chante reste exactement le même. Savoir si une double graphie se chante longue relève de l’oreille d’une ou d’un coach de langue maternelle russe.</p>
 
 						<h4 id="learn-u7-tryit">&Agrave; vous de jouer dans <em>Ilya</em></h4>
 
@@ -2809,13 +2809,13 @@
 						<table>
 						<thead><tr><th>Form</th><th>Stress</th><th>IPA</th></tr></thead>
 						<tbody>
-						<tr><td>вода́ (nominative singular)</td><td>final</td><td><code>/vʌ ˈdɑ/</code></td></tr>
+						<tr><td>вода́ (nominative singular)</td><td>final</td><td><code>/vɑ ˈdɑ/</code></td></tr>
 						<tr><td>во́ды (genitive singular)</td><td>initial</td><td><code>/ˈvo dɨ/</code></td></tr>
 						<tr><td>во́ду (accusative singular)</td><td>initial</td><td><code>/ˈvo du/</code></td></tr>
 						</tbody>
 						</table>
 
-						<p>The vowel ⟨о⟩ in the first syllable sounds completely different depending on which form you encounter: <code>/ʌ/</code> when unstressed, <code>/o/</code> when stressed. Grayson identifies seven distinct stress patterns for Russian nouns alone, with additional patterns for verbs and their derivatives. You do not need to master this grammar. You need to know that it exists: when a word’s stress looks unfamiliar in an oblique case or a conjugated form, verify before you sing.</p>
+						<p>The vowel ⟨о⟩ in the first syllable sounds completely different depending on which form you encounter: <code>/ɑ/</code> when unstressed, <code>/o/</code> when stressed. Grayson identifies seven distinct stress patterns for Russian nouns alone, with additional patterns for verbs and their derivatives. You do not need to master this grammar. You need to know that it exists: when a word’s stress looks unfamiliar in an oblique case or a conjugated form, verify before you sing.</p>
 
 						<h4 id="learn-u2-dictionary">Stress is a dictionary problem.</h4>
 
@@ -2833,7 +2833,7 @@
 
 						<h4 id="learn-u2-yo">Spotting the missing ⟨ё⟩.</h4>
 
-						<p>Russian print usually omits the dots, so ⟨ё⟩ looks like ⟨е⟩ (Grayson 2012, p. 115). Sung as ⟨е⟩, it gives the wrong vowel, and often the wrong stress. A newcomer to Russian has no way to see where the dots belong. That takes experience, or a dictionary, or both. <em>Ilya</em> checks each word against its dictionary and restores the ⟨ё⟩ for you. Where both spellings are words, as with все and всё, <em>Ilya</em> picks one reading and lets you switch under DICTIONARY.</p>
+						<p>Russian print usually omits the dots, so ⟨ё⟩ looks like ⟨е⟩ (Grayson 2012, p. 115). Sung as ⟨е⟩, it gives the wrong vowel, and often the wrong stress. A newcomer to Russian has no way to see where the dots belong. That takes experience, or a dictionary, or both. <em>Ilya</em> checks each word against its dictionary and restores the ⟨ё⟩ for you. Where both spellings are words, as with все and всё, <em>Ilya</em> picks one reading; to switch, tap the small ⟨ё⟩ beside the ⟨е⟩ in the row of letters in the word’s card.</p>
 
 						<p>These suffixes often hide ⟨ё⟩:</p>
 
@@ -3008,7 +3008,7 @@
 						</tbody>
 						</table>
 
-						<p>Two processes govern these reductions. Russian phonology names them <em>akanye</em> /ˈɑ kʌ ɲɪ/ and <em>ikanye</em> /ˈi kʌ ɲɪ/.</p>
+						<p>Two processes govern these reductions. Russian phonology names them <em>akanye</em> /ˈɑ kɑ ɲjɪ/ and <em>ikanye</em> /ˈi kɑ ɲjɪ/.</p>
 
 						<h4 id="learn-u4-akanye">⟨о⟩ and ⟨а⟩ follow different paths when unstressed.</h4>
 
@@ -3231,7 +3231,7 @@
 
 						<h5 id="learn-u5-soft">⟨ь⟩ (мягкий знак): the soft sign</h5>
 
-						<p>The soft sign (мягкий знак <code>/ˈmʲɑxʲkʲij znɑk/</code>) usually indicates that the consonant immediately before it becomes soft, that is, palatalized. Mispronouncing a palatalized consonant as hard (or vice versa) can change the meaning of a word:</p>
+						<p>The soft sign (мягкий знак <code>[ˈmʲɑx kɨj ˈznɑk]</code>) usually indicates that the consonant immediately before it becomes soft, that is, palatalized. Mispronouncing a palatalized consonant as hard (or vice versa) can change the meaning of a word:</p>
 
 						<table>
 						<thead><tr><th>With ⟨ь⟩</th><th>IPA</th><th>Meaning</th><th>Without ⟨ь⟩</th><th>IPA</th><th>Meaning</th></tr></thead>
@@ -3248,7 +3248,7 @@
 						<h5 id="learn-u5-hard">⟨ъ⟩ (твёрдый знак): the hard sign</h5>
 
 
-						<p>⟨ъ⟩ (твёрдый знак <code>/ˈtvʲordɨj znɑk/</code>) once dominated Cyrillic pages as a terminal indicator letter for every word ending in a hard consonant. This practice was abolished with the 1918 orthographic reform. Today, the hard sign appears occasionally between a prefix and a root that begins with an iotated vowel. It creates a boundary: the consonant before ⟨ъ⟩ stays hard (except ⟨в⟩, ⟨с⟩, and ⟨з⟩; see 6.3), and the iotated vowel after it begins with a <code>/j/</code> glide. Without the hard sign, the iotated vowel would palatalize the preceding consonant instead of producing a glide.</p>
+						<p>⟨ъ⟩ (твёрдый знак <code>[ˈtʲvʲor dɨj ˈznɑk]</code>) once dominated Cyrillic pages as a terminal indicator letter for every word ending in a hard consonant. This practice was abolished with the 1918 orthographic reform. Today, the hard sign appears occasionally between a prefix and a root that begins with an iotated vowel. It creates a boundary: the consonant before ⟨ъ⟩ stays hard (except ⟨в⟩, ⟨с⟩, and ⟨з⟩; see 6.3), and the iotated vowel after it begins with a <code>/j/</code> glide. Without the hard sign, the iotated vowel would palatalize the preceding consonant instead of producing a glide.</p>
 
 						<table>
 						<thead><tr><th>With ⟨ъ⟩</th><th>IPA</th><th>Meaning</th><th>Without ⟨ъ⟩</th><th>IPA</th><th>Meaning</th></tr></thead>
@@ -3268,7 +3268,7 @@
 						<tr><td>зуб</td><td>⟨б⟩ → <code>/p/</code></td><td><code>/zup/</code></td><td>a tooth</td></tr>
 						<tr><td>кров</td><td>⟨в⟩ → <code>/f/</code></td><td><code>/krof/</code></td><td>a shelter</td></tr>
 						<tr><td>друг</td><td>⟨г⟩ → <code>/k/</code></td><td><code>/druk/</code></td><td>a friend</td></tr>
-						<tr><td>снег</td><td>⟨г⟩ → <code>/k/</code></td><td><code>/sʲnɛk/</code></td><td>snow</td></tr>
+						<tr><td>снег</td><td>⟨г⟩ → <code>/k/</code></td><td><code>/sʲɲɛk/</code></td><td>snow</td></tr>
 						<tr><td>обед</td><td>⟨д⟩ → <code>/t/</code></td><td><code>/ɑ ˈbʲɛt/</code></td><td>lunch</td></tr>
 						<tr><td>нож</td><td>⟨ж⟩ → <code>/ʃ/</code></td><td><code>/noʃ/</code></td><td>a knife</td></tr>
 						<tr><td>глаз</td><td>⟨з⟩ → <code>/s/</code></td><td><code>/ɡɫɑs/</code></td><td>an eye</td></tr>
@@ -3448,7 +3448,7 @@
 						<tr><td>⟨ё⟩ palatalizes + /o/</td><td>⟨о⟩ does not palatalize; same vowel</td><td>Palatalizes the preceding consonant; the vowel sounds /o/ (always stressed).</td><td>тёмный /ˈtʲom nɨj/ (“dark”) vs том /tom/ (“tome”)</td></tr>
 						<tr><td>⟨ю⟩ palatalizes + /u/</td><td>⟨у⟩ does not palatalize; same vowel</td><td>Palatalizes the preceding consonant; the vowel sounds /u/ (stressed or unstressed).</td><td>тюк /tʲuk/ (“bale”) vs тук /tuk/ (“knock”)</td></tr>
 						<tr><td>⟨и⟩ palatalizes + /i/</td><td>⟨ы⟩ /ɨ/ after hard consonant</td><td>Palatalizes the preceding consonant; the vowel sounds /i/.</td><td>мир /mʲir/ (“world”)</td></tr>
-						<tr><td>⟨ь⟩ (soft sign)</td><td>⟨ъ⟩ (hard sign)</td><td>Palatalizes the consonant to its left. Produces no sound of its own.</td><td>мать /mɑtʲ/ (“mother”) vs подъезд /pɑdˈjest/</td></tr>
+						<tr><td>⟨ь⟩ (soft sign)</td><td>⟨ъ⟩ (hard sign)</td><td>Palatalizes the consonant to its left. Produces no sound of its own.</td><td>мать /mɑtʲ/ (“mother”) vs подъезд /pɑdˈjɛst/</td></tr>
 						<tr><td>⟨ч⟩, ⟨щ⟩ (always-soft)</td><td>⟨ж⟩, ⟨ш⟩, ⟨ц⟩ (always-hard)</td><td>Inherently palatalized; may palatalize many (but not all) preceding consonants in a cluster.</td><td>мальчик /ˈmɑlʲtʃʲɪk/ (“boy”)</td></tr>
 						<tr><td>Already-palatalized consonant</td><td>—</td><td>Spreads palatalization leftward through a cluster (regressive assimilation), until a boundary stops it.</td><td>гость /ɡosʲtʲ/ (“guest”)</td></tr>
 						</tbody>
@@ -3549,8 +3549,8 @@
 						<td>A spelling-based boundary that blocks
 						palatalization from reaching the consonant to its left. Exception: ⟨в⟩,
 						⟨с⟩, and ⟨з⟩ do palatalize before ⟨ъ⟩.</td>
-						<td>подъезд /pɑdˈjest/: the ъ prevents ё from
-						palatalizing ⟨д⟩. Compare съезд /sʲjest/: the ⟨с⟩ palatalizes because it is
+						<td>подъезд /pɑdˈjɛst/: the ⟨ъ⟩ prevents ⟨е⟩ from
+						palatalizing ⟨д⟩. Compare съезд /sʲjɛst/: the ⟨с⟩ palatalizes because it is
 						one of the three exception consonants.</td>
 						</tr>
 						<tr class="even">
@@ -3781,7 +3781,7 @@
 						into the vowel that begins Игорю. The tongue cannot leap instantaneously
 						from a hard velar position into a fully fronted [i]. Instead, the vowel
 						accommodates the consonant that precedes it, retracting to [ɨ]. The
-						Cyrillic text still reads ⟨и⟩, but the sound is [kɨ ˈɡorʲju]. After any hard consonant, ⟨и⟩ sounds [ɨ], across a word boundary too.</p>
+						Cyrillic text still reads ⟨и⟩, but the sound is [ˈkɨ ɡʌ rʲu]. After any hard consonant, ⟨и⟩ sounds [ɨ], across a word boundary too.</p>
 						<p><strong>When the poem rhymes.</strong> By default, <em>Ilya</em> reads the unstressed ending ⟨-кий⟩ (likewise ⟨-гий⟩ and ⟨-хий⟩) as [kɨj]: the stage reading, with a hard velar. Older Russian verse often rhymes this ending with an unstressed ⟨-ой⟩, and Grayson gives the rhyme precedence: where the poem pairs the two, sing ⟨-ий⟩ as [ʌj], the reduced vowel of Section 4 (Grayson 2012, p. 302). In Bunin’s «Ночь печальна, как мечты мои…», широкой ends the second line and одинокий the third, so <em>Ilya</em> reads одинокий with [kʌj] to match. <em>Ilya</em> looks for such a pair at the ends of lines in the same stanza, up to three lines apart. The word’s card then names the rhyming word, and ticking Stage reading brings the ending back to [kɨj].</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
@@ -3908,7 +3908,7 @@
 						<table>
 						<thead><tr><th>Phrase</th><th>IPA</th><th>Allophone produced</th></tr></thead>
 						<tbody>
-						<tr><td>отец бы <em>(father would)</em></td><td><code>/ɑ ˈtʲedz bɨ/</code></td><td><code>[dz]</code> from ⟨ц⟩ before voiced ⟨б⟩</td></tr>
+						<tr><td>отец бы <em>(father would)</em></td><td><code>/ɑ ˈtʲɛdz bɨ/</code></td><td><code>[dz]</code> from ⟨ц⟩ before voiced ⟨б⟩</td></tr>
 						<tr><td>дочь бы <em>(a daughter would)</em></td><td><code>/ˈdodʒʲ bɨ/</code></td><td><code>[dʒʲ]</code> from ⟨ч⟩ before voiced ⟨б⟩</td></tr>
 						<tr><td>горох же <em>(the peas, then)</em></td><td><code>/ɡɑ ˈroɣ ʒɨ/</code></td><td><code>[ɣ]</code> from ⟨х⟩ before voiced ⟨ж⟩</td></tr>
 						</tbody>
@@ -3965,7 +3965,7 @@
 						</tbody>
 						</table>
 
-						<p><strong>The ⟨тс⟩, ⟨дс⟩, and ⟨тьс⟩ clusters.</strong> These are the one case in this subsection where context determines the outcome. <strong>At a prefix or word boundary,</strong> the consonants remain separate: <code>/t–s/</code>. отстоять <code>/ɑt stɑ ˈjɑtʲ/</code> (to stand one’s ground). <strong>In reflexive verb endings</strong> (⟨-тся⟩, ⟨-ться⟩) <strong>and in the clusters</strong> ⟨тц⟩, ⟨дц⟩, the stop lengthens slightly before the sibilant: <code>/tːs/</code>. боится <code>/bɑ ˈi tːsʌ/</code> (is afraid), купаться <code>/ku ˈpɑ tːsʌ/</code> (to swim), отца <code>/ɑ ˈtːsɑ/</code> (of a father). <strong>The цвет exception:</strong> derivatives of цвет (colour) palatalize the cluster: отцветать <code>/ɑ tʲːsʲvʲɪ ˈtɑtʲ/</code> (to fade, to finish blooming).</p>
+						<p><strong>The ⟨тс⟩, ⟨дс⟩, and ⟨тьс⟩ clusters.</strong> These are the one case in this subsection where context determines the outcome. <strong>At a prefix or word boundary,</strong> the consonants remain separate: <code>/t–s/</code>. отстоять <code>/ɑt stɑ ˈjatʲ/</code> (to stand one’s ground). <strong>In reflexive verb endings</strong> (⟨-тся⟩, ⟨-ться⟩) <strong>and in the clusters</strong> ⟨тц⟩, ⟨дц⟩, the stop lengthens slightly before the sibilant: <code>/tːs/</code>. боится <code>/bɑ ˈi tːsʌ/</code> (is afraid), купаться <code>/ku ˈpɑ tːsʌ/</code> (to swim), отца <code>/ɑ ˈtːsɑ/</code> (of a father). <strong>The цвет exception:</strong> derivatives of цвет (colour) palatalize the cluster: отцветать <code>/ɑ tʲːsʲvʲɪ ˈtɑtʲ/</code> (to fade, to finish blooming).</p>
 
 						<h4 id="learn-u7-unusual">Two Rules-of-One: скучно and что</h4>
 
@@ -4001,7 +4001,7 @@
 						</tbody>
 						</table>
 
-						<p><strong>The geminate toggle.</strong> Grayson treats the two notations, doubled symbols <code>[tt]</code> and a length marker <code>[tː]</code>, as interchangeable (Grayson 2012, p. 226). <em>Ilya</em> writes doubled symbols by default. The geminate toggle, under IPA in CONTROLS, switches the notation throughout the text; what is sung stays the same. It also sets the ⟨щ⟩ toggle below it, from Shcha notation <code>[ʃʲʃʲ]</code> to Length marker <code>[ʃʲː]</code> and back. Whether a doubled spelling is sung long is for a native coach’s ear.</p>
+						<p><strong>The geminate toggle.</strong> Grayson sees the two notations of geminate consonants (doubled symbols <code>[tt]</code> versus a length marker <code>[tː]</code>) as interchangeable (Grayson 2012, p. 226). <em>Ilya</em> defaults to doubled symbols, but you can change their appearance to a length marker anytime via the geminate toggle (under IPA in CONTROLS). The geminate toggle is a global switch for every long consonant in the text, merged clusters included: бесшумно <code>[bʲɪ ˈʃʃum nʌ]</code> or <code>[bʲɪ ˈʃːum nʌ]</code>. It also sets the ⟨щ⟩ toggle below it, from Shcha notation <code>[ʃʲʃʲ]</code> to Length marker <code>[ʃʲː]</code> and back. A long affricate doubles its long half, as Grayson marks it: младший <code>[tʃʃ]</code> or <code>[tʃː]</code>, отца <code>[tts]</code> or <code>[tːs]</code> (Grayson 2012, pp. 237–238). <em>Ilya</em> keeps a long consonant whole at the start of the later syllable, as Grayson prints it (Grayson 2012, p. 227). If you drag one half of the geminate into the earlier syllable on the word’s card, both notations write two symbols, because a length marker belongs to one syllable only. What is sung stays exactly the same. Whether a doubled spelling is sung long is for a native coach’s ear.</p>
 
 						<h4 id="learn-u7-tryit">Try This in <em>Ilya</em></h4>
 
