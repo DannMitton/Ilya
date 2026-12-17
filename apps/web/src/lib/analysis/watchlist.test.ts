@@ -273,7 +273,7 @@ describe('watch-list copy', () => {
 		);
 		expect(
 			en({ eventId: 'e', tier: 3, kinds: ['passaggio'], bar: '4', vowel: 'a', word: 'край', density: 1 })
-		).toBe("Bar 4: 'край' falls near your passaggio; expect the turn to want managing.");
+		).toBe("Bar 4: 'край' falls near your passaggio; expect to manage the turn.");
 		expect(
 			en({
 				eventId: 'e',
