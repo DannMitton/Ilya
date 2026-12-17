@@ -25,6 +25,10 @@ export {
   DEFAULT_ENGINE_CONFIG,
 } from './engine';
 
+// ⟨и⟩ as [ɨ] after a hard final across a word boundary (Grayson pp. 38, 102-103, 131), and the unstressed conjunction и
+export { applyCrossWordI, endsInHardConsonant, isUnstressedConjunction } from './cross-word-i';
+export type { CrossWordIWord } from './cross-word-i';
+
 // Clitic chain resolution
 export { resolveCliticChain } from './clitics';
 export type { ChainWord, CliticChainResult } from './clitics';
@@ -50,3 +54,5 @@ export { prefixBoundary, STOP_PREFIXES, VZS_PREFIXES, LOOK_ALIKE_ROOTS } from '.
 export type { PrefixBoundary, LookAlikeRoot } from './prefix-boundary';
 export { lexicalSoftRIndices, LEXICAL_SOFT_R_LEMMAS } from './lexical-r';
 export { lexicalExceptionVowelIndex } from './lexical-exception';
+export { renderGeminates, splitLong, isLongPair } from './geminate-notation';
+export type { GeminateNotation } from './geminate-notation';

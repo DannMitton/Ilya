@@ -11,6 +11,7 @@
  * not a phonological rule. No phonotactic validation is applied.
  */
 
+import { geminateOnset, letterIpas, lettersOf } from './geminate-letters';
 import { VOWEL } from './omr/underlay-units';
 import type { SyllableData } from '@ilya/phonology';
 import type { LineData, WordStackData, SyllableOverride } from './types';
@@ -313,7 +314,7 @@ export function reslicedSyllables(
 	if (override) {
 		// Per-word override: use custom boundaries with displayLog IPA, but only where the recut moves no vowel
 		// (CONTRACT §0.1, one vowel per note). A division read from storage or a binder may be anything.
-		const charIpas = word.displayLog.map(e => e.ipa ?? '');
+		const charIpas = letterIpas(word);
 		const recut = applySyllableOverride(word.syllables, charIpas, override);
 		if (keepsEveryVowel(word.syllables, recut)) return recut;
 		// Ignored: fall through to the global rule, as a word with no override would.
@@ -322,8 +323,9 @@ export function reslicedSyllables(
 		// Global open syllabification for non-overridden words
 		return openSyllabify(word.syllables, word.typedBreaks);
 	}
-	// No transform: keep engine defaults
-	return undefined;
+	// Lane 161: else a long consonant stays whole in the later syllable, on the page and on MELODY's notes alike (Dann,
+	// 2026-12-16: one document seen from two sides); `undefined` where nothing moves keeps the engine's division
+	return geminateOnset(word.syllables, lettersOf(word), word.typedBreaks);
 }
 
 function applyOpenSyllabificationToLineWords(
