@@ -825,7 +825,7 @@
 						</ol>
 
 						<h2 class="home-label home-howdo">HOW DO I…</h2>
-						<GuideScreenLinks parent="guide-howdo" {language} variant="rows" /><p class="home-pointer">Open <strong>CONTROLS</strong> at the foot of the screen for the full contents: Reference, Your privacy, Licences, and more.</p>
+						<GuideScreenLinks parent="guide-howdo" {language} variant="rows" /><p class="home-pointer">Open <strong>CONTROLS</strong> at the bottom of the screen for the full contents: Reference, Your privacy, Licences, and more.</p>
 						</section>
 
 						<section class="screen screen-qs" data-screen="guide-qs-transcribe" hidden={screenHidden('guide-qs-transcribe')}>

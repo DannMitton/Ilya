@@ -2246,7 +2246,7 @@
 		overflow-y: auto;
 		box-shadow: 0 4px 12px rgba(26, 22, 18, 0.08);
 	}
-
+	@media (max-width: 767px) { .blurb-box { max-height: none; overflow-y: visible; } } /* Lane 163: on a phone the card grows and the drawer scrolls; the 200 px cap hid the French citation below the card's own fold. */
 	.blurb-header {
 		display: flex;
 		align-items: baseline;
