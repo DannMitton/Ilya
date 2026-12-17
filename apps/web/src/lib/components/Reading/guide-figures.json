@@ -1,0 +1,320 @@
+{
+	"howdo-consonant-1-drag_en": {
+		"desk": [
+			960,
+			380
+		]
+	},
+	"howdo-consonant-1-drag_fr": {
+		"desk": [
+			960,
+			380
+		]
+	},
+	"howdo-consonant-2-after_en": {
+		"desk": [
+			960,
+			380
+		]
+	},
+	"howdo-consonant-2-after_fr": {
+		"desk": [
+			960,
+			380
+		]
+	},
+	"howdo-map-b_en": {
+		"desk": [
+			780,
+			1688
+		],
+		"phone": [
+			780,
+			1688
+		],
+		"phoneOnly": true
+	},
+	"howdo-map-b_fr": {
+		"desk": [
+			780,
+			1688
+		],
+		"phone": [
+			780,
+			1688
+		],
+		"phoneOnly": true
+	},
+	"howdo-map_en": {
+		"desk": [
+			1400,
+			875
+		],
+		"phone": [
+			780,
+			1688
+		]
+	},
+	"howdo-map_fr": {
+		"desk": [
+			1400,
+			875
+		],
+		"phone": [
+			780,
+			1688
+		]
+	},
+	"qs-insights-2-head_en": {
+		"desk": [
+			1400,
+			520
+		]
+	},
+	"qs-insights-2-head_fr": {
+		"desk": [
+			1400,
+			583
+		]
+	},
+	"qs-insights-3-finding_en": {
+		"desk": [
+			1400,
+			390
+		]
+	},
+	"qs-insights-3-finding_fr": {
+		"desk": [
+			1400,
+			390
+		]
+	},
+	"qs-melody-3a-legend_en": {
+		"desk": [
+			504,
+			190
+		]
+	},
+	"qs-melody-3a-legend_fr": {
+		"desk": [
+			1260,
+			162
+		]
+	},
+	"qs-melody-3b-system_en": {
+		"desk": [
+			1400,
+			312
+		]
+	},
+	"qs-melody-3b-system_fr": {
+		"desk": [
+			1400,
+			312
+		]
+	},
+	"qs-melody-5-ruler_en": {
+		"desk": [
+			1400,
+			875
+		]
+	},
+	"qs-melody-5-ruler_fr": {
+		"desk": [
+			1400,
+			875
+		]
+	},
+	"qs-profile-1-name_en": {
+		"desk": [
+			1032,
+			526
+		],
+		"phone": [
+			780,
+			1688
+		]
+	},
+	"qs-profile-1-name_fr": {
+		"desk": [
+			1032,
+			576
+		],
+		"phone": [
+			780,
+			1688
+		]
+	},
+	"qs-profile-3-testline_en": {
+		"desk": [
+			984,
+			514
+		]
+	},
+	"qs-profile-3-testline_fr": {
+		"desk": [
+			984,
+			514
+		]
+	},
+	"qs-profile-4-take_en": {
+		"desk": [
+			984,
+			1298
+		]
+	},
+	"qs-profile-4-take_fr": {
+		"desk": [
+			984,
+			1298
+		]
+	},
+	"qs-profile-5-space_en": {
+		"desk": [
+			1024,
+			1704
+		]
+	},
+	"qs-profile-5-space_fr": {
+		"desk": [
+			1024,
+			1704
+		]
+	},
+	"qs-reading-1-banner_en": {
+		"desk": [
+			936,
+			256
+		]
+	},
+	"qs-reading-1-banner_fr": {
+		"desk": [
+			936,
+			256
+		]
+	},
+	"qs-reading-2-loupe_en": {
+		"desk": [
+			1400,
+			1409
+		]
+	},
+	"qs-reading-2-loupe_fr": {
+		"desk": [
+			1400,
+			1409
+		]
+	},
+	"qs-reading-4-corrections_en": {
+		"desk": [
+			1400,
+			2261
+		]
+	},
+	"qs-reading-4-corrections_fr": {
+		"desk": [
+			1400,
+			2349
+		]
+	},
+	"qs-reading-5-syllables_en": {
+		"desk": [
+			1400,
+			1694
+		]
+	},
+	"qs-reading-5-syllables_fr": {
+		"desk": [
+			1400,
+			1694
+		]
+	},
+	"qs-transcribe-3-paste_en": {
+		"desk": [
+			1000,
+			630
+		],
+		"phone": [
+			780,
+			1688
+		]
+	},
+	"qs-transcribe-3-paste_fr": {
+		"desk": [
+			1000,
+			630
+		],
+		"phone": [
+			780,
+			1688
+		]
+	},
+	"qs-transcribe-4-text_en": {
+		"desk": [
+			1400,
+			776
+		],
+		"phone": [
+			780,
+			1688
+		]
+	},
+	"qs-transcribe-4-text_fr": {
+		"desk": [
+			1400,
+			776
+		],
+		"phone": [
+			780,
+			1688
+		]
+	},
+	"qs-transcribe-5-card_en": {
+		"desk": [
+			1024,
+			976
+		]
+	},
+	"qs-transcribe-5-card_fr": {
+		"desk": [
+			1024,
+			976
+		]
+	},
+	"qs-transcribe-5b-stressed_en": {
+		"desk": [
+			1024,
+			900
+		]
+	},
+	"qs-transcribe-5b-stressed_fr": {
+		"desk": [
+			1024,
+			900
+		]
+	},
+	"qs-transcribe-6-page_en": {
+		"desk": [
+			1400,
+			767
+		]
+	},
+	"qs-transcribe-6-page_fr": {
+		"desk": [
+			1400,
+			767
+		]
+	},
+	"qs-transcribe-6b-legend_en": {
+		"desk": [
+			1400,
+			276
+		]
+	},
+	"qs-transcribe-6b-legend_fr": {
+		"desk": [
+			1400,
+			276
+		]
+	}
+}
