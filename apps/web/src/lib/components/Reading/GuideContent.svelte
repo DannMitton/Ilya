@@ -60,7 +60,7 @@
 						</ol>
 
 						<h2 class="home-label home-howdo">COMMENT…</h2>
-						<GuideScreenLinks parent="guide-howdo" {language} variant="rows" />
+						<GuideScreenLinks parent="guide-howdo" {language} variant="rows" /><p class="home-pointer">Ouvrez <strong>LES COMMANDES</strong>, au bas de l’écran, pour la table des matières complète : Référence, Votre vie privée, Licences et plus encore.</p>
 						</section>
 
 						<section class="screen screen-qs" data-screen="guide-qs-transcribe" hidden={screenHidden('guide-qs-transcribe')}>
@@ -652,7 +652,7 @@
 
 						<h4 id="guide-version">De quelle version d’Ilya s’agit-il?</h4>
 
-						<p>Vous utilisez <em>Ilya</em> {ILYA_VERSION}. La lettre avance à chaque nouvelle version publique. Le pied de chaque page de TEXTE, de CHANT et d’APERÇUS que vous imprimez porte le même nom : une page peut ainsi être rattachée à la version qui l’a produite. Signaler joint la compilation à chaque signalement : {ILYA_BUILD}.</p>
+						<p>Vous utilisez <em>Ilya</em> {ILYA_VERSION}, une bêta publique. La lettre avance à chaque nouvelle version publique. Le pied de chaque page de TEXTE, de CHANT et d’APERÇUS que vous imprimez porte le même nom : une page peut ainsi être rattachée à la version qui l’a produite. Signaler joint la compilation à chaque signalement : {ILYA_BUILD}.</p>
 
 						<h4 id="guide-cite">Comment citer Ilya?</h4>
 
@@ -669,7 +669,7 @@
 
 						<p><em>Ilya</em> garde votre travail sur votre appareil. Vos chants, avec vos corrections, et vos profils de voix se trouvent dans ce navigateur, sur cet appareil, et il n’y a aucun compte à créer. Quand vous captez vos voyelles, <em>Ilya</em> les mesure sur votre appareil et efface le son; votre voix ne quitte jamais cet appareil. Les partitions et les photographies sont lues sur votre appareil, elles aussi. Un navigateur peut effacer son stockage : exportez votre travail pour en garder une copie.</p>
 
-						<p><em>Ilya</em> se connecte à Internet pour aller chercher ses propres fichiers, comme l’application elle-même, son dictionnaire et sa bibliothèque de poèmes, ses modèles de lecture et la vérification d’une version plus récente. Comme pour tout site Web, les serveurs qui envoient ces fichiers voient les renseignements habituels de chaque requête, comme votre adresse réseau. <em>Ilya</em> ne leur transmet rien de votre travail, et il n’utilise aucun outil d’analyse d’audience.</p>
+						<p><em>Ilya</em> se connecte à Internet pour aller chercher ses propres fichiers, comme l’application elle-même, son dictionnaire et sa bibliothèque de poèmes, ses modèles de lecture et la vérification d’une version plus récente. Comme pour tout site Web, les serveurs qui envoient ces fichiers voient les renseignements habituels de chaque requête, comme votre adresse réseau. <em>Ilya</em> ne leur transmet rien de votre travail, et il n’utilise aucun outil d’analyse d’audience. Hugging Face, un dépôt public de modèles d’apprentissage automatique, héberge les modèles de lecture; Vercel héberge tout le reste. Avant d’utiliser un modèle de lecture, <em>Ilya</em> le compare à une empreinte intégrée à l’application, pour que seul le fichier exact que nous avons publié puisse servir.</p>
 
 						<p>Rien d’autre ne quitte votre appareil, à moins que vous ne l’envoyiez. Un fichier que vous exportez va seulement là où vous l’enregistrez. <a class="guide-report" href={privacyReport}>Signaler</a> ouvre un courriel dans votre propre application de messagerie, et il part seulement quand vous appuyez sur Envoyer; nous recevons alors votre adresse courriel et le contenu de votre message.</p>
 
@@ -825,7 +825,7 @@
 						</ol>
 
 						<h2 class="home-label home-howdo">HOW DO I…</h2>
-						<GuideScreenLinks parent="guide-howdo" {language} variant="rows" />
+						<GuideScreenLinks parent="guide-howdo" {language} variant="rows" /><p class="home-pointer">Open <strong>CONTROLS</strong> at the foot of the screen for the full contents: Reference, Your privacy, Licences, and more.</p>
 						</section>
 
 						<section class="screen screen-qs" data-screen="guide-qs-transcribe" hidden={screenHidden('guide-qs-transcribe')}>
@@ -1421,7 +1421,7 @@
 
 						<h4 id="guide-version">Which Ilya is this?</h4>
 
-						<p>This is <em>Ilya</em> {ILYA_VERSION}. The letter advances with each public release. The footer of every TEXT, MELODY, and INSIGHTS page you print carries the same name, so a page can be traced to the release that made it. Report adds the build to every problem it sends: {ILYA_BUILD}.</p>
+						<p>This is <em>Ilya</em> {ILYA_VERSION}, a public beta. The letter advances with each public release. The footer of every TEXT, MELODY, and INSIGHTS page you print carries the same name, so a page can be traced to the release that made it. Report adds the build to every problem it sends: {ILYA_BUILD}.</p>
 
 						<h4 id="guide-cite">How do I cite Ilya?</h4>
 
@@ -1438,7 +1438,7 @@
 
 						<p><em>Ilya</em> keeps your work on your device. Your songs, with your corrections, and your voice profiles live in this browser, on this device, and there is no account to create. When you record your vowels, <em>Ilya</em> measures them on your device and discards the audio; your voice never leaves this device. Scores and photographs are read on your device too. A browser can clear its storage, so export your work to keep a copy.</p>
 
-						<p><em>Ilya</em> does reach the internet to fetch its own files, such as the app itself, its dictionary and poem library, its reading models, and a check for a newer version. Like any website, the servers that send those files see the ordinary details of each request, such as your network address. <em>Ilya</em> sends them none of your work, and it has no analytics.</p>
+						<p><em>Ilya</em> does reach the internet to fetch its own files, such as the app itself, its dictionary and poem library, its reading models, and a check for a newer version. Like any website, the servers that send those files see the ordinary details of each request, such as your network address. <em>Ilya</em> sends them none of your work, and it has no analytics. Hugging Face, a public home for machine-learning models, hosts the reading models; Vercel hosts everything else. Before <em>Ilya</em> uses a reading model, it checks the file against a fingerprint built into the app, so only the exact file we published can run.</p>
 
 						<p>Nothing else leaves your device unless you send it. A file you export goes only where you save it. <a class="guide-report" href={privacyReport}>Report</a> opens an email in your own mail app, and it goes only when you press Send; we then receive your email address and what your message holds.</p>
 

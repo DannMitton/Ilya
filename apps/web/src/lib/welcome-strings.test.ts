@@ -115,9 +115,9 @@ describe('the welcome sheet strings are the two ratified boards, character for c
 });
 
 describe('the key set', () => {
-	it('holds exactly these six keys under `welcome.`, and Begin is the calibration wizard\'s existing key', () => {
+	it('holds exactly these seven keys under `welcome.` (lane 163 added the beta label), and Begin is the calibration wizard\'s existing key', () => {
 		expect(stringKeys().filter((k) => k.startsWith('welcome.')).sort()).toEqual(
-			['welcome.caution', 'welcome.credit', 'welcome.licenceShort', 'welcome.lead', 'welcome.madeIn', 'welcome.title'].sort()
+			['welcome.beta', 'welcome.caution', 'welcome.credit', 'welcome.licenceShort', 'welcome.lead', 'welcome.madeIn', 'welcome.title'].sort()
 		);
 		expect(t('calib.welcome.beginButton', 'en')).toBe('Begin');
 		expect(t('calib.welcome.beginButton', 'fr')).toBe('Commencer');

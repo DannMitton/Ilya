@@ -5,7 +5,7 @@ type: software
 authors:
   - family-names: "Mitton"
     given-names: "Dann"
-version: "2026b"
+version: "2027a"
 url: "https://ilya.dannmitton.com"
 repository-code: "https://github.com/DannMitton/Ilya"
 license: "AGPL-3.0-only"
