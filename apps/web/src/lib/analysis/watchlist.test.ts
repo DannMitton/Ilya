@@ -556,13 +556,13 @@ describe('watch-band copy in French (N.82, ruled 2026-09-28)', () => {
 	it('reads the ratified French lines, IPA in square brackets', () => {
 		expect(t('watch.header', 'fr')).toBe('À considérer');
 		expect(fr({ ...base, tier: 1, kinds: ['range'], bar: '12', vowel: 'a', rangeDirection: 'below' })).toBe(
-			'Mesure 12\u00a0: la note descend sous l\u2019ambitus que vous avez indiqué.'
+			'Mesure 12\u00a0: la note descend sous l\u2019étendue que vous avez indiquée.'
 		);
 		expect(fr({ ...base, tier: 2, kinds: ['crossing'], bar: '9', vowel: 'i' })).toBe(
 			'Mesure 9\u00a0: votre [i] rencontre ici votre première résonance, de sorte que le son voudra devenir plein et de tête, vers le youhou.'
 		);
 		expect(fr({ ...base, tier: 2, kinds: ['tracking'], bar: '52', vowel: 'e' })).toBe(
-			'Mesure 52\u00a0: le [e], au sommet de votre ambitus et prolongé ici, est un endroit exposé où la voyelle peut se resserrer.'
+			'Mesure 52\u00a0: le [e], au sommet de votre étendue et prolongé ici, est un endroit exposé où la voyelle peut se resserrer.'
 		);
 		expect(fr({ ...base, tier: 3, kinds: ['passaggio'], bar: '4', vowel: 'a', word: 'край' })).toBe(
 			'Mesure 4\u00a0: «\u00a0край\u00a0» tombe près de votre *passaggio*; attendez-vous à devoir gérer le changement de timbre.'
@@ -581,7 +581,7 @@ describe('watch-band copy in French (N.82, ruled 2026-09-28)', () => {
 		const range = { ...base, tier: 1 as const, kinds: ['range' as const], bar: '3', vowel: 'a' };
 		const keys = { semitones: [-4, -2], keys: [{ fifths: -3, mode: 'major' as const }, { fifths: -5, mode: 'major' as const }] };
 		expect(fr({ ...range, transposition: keys })).toBe(
-			'Mesure 3\u00a0: la note monte au-dessus de l\u2019ambitus que vous avez indiqué; vous pouvez songer à transposer en mi bémol majeur ou en ré bémol majeur.'
+			'Mesure 3\u00a0: la note monte au-dessus de l\u2019étendue que vous avez indiquée; vous pouvez songer à transposer en mi bémol majeur ou en ré bémol majeur.'
 		);
 		expect(en({ ...range, transposition: keys })).toBe(
 			'Bar 3 rises above the range you gave; you may want to transpose to E flat major or D flat major.'

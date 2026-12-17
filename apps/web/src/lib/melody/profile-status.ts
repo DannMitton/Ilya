@@ -9,7 +9,6 @@
  */
 import { t, type Language } from '$lib/i18n';
 import type { Vowel } from '$lib/voice/engine/types';
-import { belowCoreText } from '$lib/analysis/placeholder-line';
 
 // Counts are spelled out in the locked copy's register ("Seven vowels
 // are captured"), so the words live here; the roster caps at ten.
@@ -39,25 +38,11 @@ export function statusLineFor(
 	language: Language
 ): string {
 	const T = (key: string) => t(key, language);
-	if (!personal) return belowCoreText('calib.pane.belowCore', core, language);
-	return sampledCount === 0
+	// Lane 162: a personal profile has all seven core vowels, so the count is always plural (B9; the singular form is retired).
+	void core;
+	return !personal || sampledCount === 0
 		? T('profile.statusSetPlain')
-		: (sampledCount === 1
-				? T('profile.statusSetMeasuredSingular')
-				: T('profile.statusSetMeasuredPlural')
-			).replace('{count}', countWord(sampledCount, language).toLowerCase());
-}
-
-// N.22: split around {vowels} so the glyph snippet renders in the gap. The
-// split point travels with the translation, which is the entire point: the
-// fragments this replaced could not be translated, because French needs a
-// noun English omits ("Votre voyelle [ɛ]") and the gender then
-// propagates through the participle.
-export function provisionalPartsFor(provisionalCount: number, language: Language): string[] {
-	return t(
-		provisionalCount === 1 ? 'profile.provisional.sentenceSingular' : 'profile.provisional.sentencePlural',
-		language,
-	).split('{vowels}');
+		: T('profile.statusSetMeasuredPlural').replace('{count}', countWord(sampledCount, language).toLowerCase());
 }
 
 /**

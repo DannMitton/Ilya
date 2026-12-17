@@ -2,20 +2,22 @@ import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
 
 /*
- * LANE 75, ITEM 4 (QUEUE row 167; brief r2 section 5): A CONTRALTO WITH A SCORE, ON MELODY AND ON INSIGHTS. The borrowing line is the one place a singer who calls herself a
- * contralto is told why the values are a neighbour's, now that the VOICE pane no longer says it (lane 75, item 1). `insights-no-score.test.ts` pins it on INSIGHTS with no
- * score and `voice-pane.test.ts` pins the pane; no other kept test rendered either page WITH a score for a borrowing type (`stand-in-borrowing.test.ts` reads the two
- * panes' source text instead). This opens the one tracked engraved fixture for a contralto with nothing recorded, in both languages, and reads the live page.
+ * LANE 75, ITEM 4 (QUEUE row 167), REWRITTEN BY LANE 162: A CONTRALTO WITH A SCORE, ON MELODY AND ON INSIGHTS. The borrowing line (`placeholder.borrowing`, ratified
+ * 2026-11-19) is retired: Dann 2026-12-16 05:36 UTC ruled that contralto, countertenor, and bass-baritone share their neighbour's values for now, and that only the
+ * GUIDE's Reference names the staff. The app names the type she chose. This opens the one tracked engraved fixture for a contralto with nothing recorded, in both
+ * languages, and reads the live page: the retired line is gone from both pages, and INSIGHTS names the contralto.
  *
- * The line is the ratified `placeholder.borrowing`, written out here so the pin does not share code with the function it pins.
+ * The retired line is written out here so the pin does not share code with the strings file.
  */
 test.use({ viewport: { width: 1440, height: 1300 } });
 
 const FIXTURE = path.resolve(process.cwd(), 'src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml');
-const LINE = {
+const RETIRED = {
 	en: 'The field has not yet published resonance values for a contralto, so Ilya is using its mezzo-soprano values until you sample your own vowels in VOICE.',
 	fr: 'La recherche n’a pas encore publié de valeurs de résonance pour un contralto. Ilya utilise donc ses valeurs de mezzo-soprano jusqu’à ce que vous échantillonniez vos propres voyelles dans VOIX.'
 } as const;
+/** The INSIGHTS lede's words for the type she chose (`insights.generic.lede`, lane 162). */
+const NAMED = { en: 'research-based values for a contralto voice', fr: 'valeurs fondées sur la recherche pour le type de voix contralto' } as const;
 
 async function openWithScore(page: Page, language: 'en' | 'fr') {
 	const now = new Date().toISOString();
@@ -33,15 +35,17 @@ async function openWithScore(page: Page, language: 'en' | 'fr') {
 const flat = async (page: Page, selector: string) => (await page.locator(selector).innerText()).replace(/\s+/g, ' ');
 
 for (const language of ['en', 'fr'] as const) {
-	test(`${language}: a contralto with a score reads the borrowing line on MELODY and on INSIGHTS`, async ({ page }) => {
+	test(`${language}: a contralto with a score reads no borrowing line on MELODY or INSIGHTS, and INSIGHTS names the type she chose`, async ({ page }) => {
 		await openWithScore(page, language);
 
 		await page.locator('#tab-markup').click();
 		await expect(page.locator('.markup-paper-container .score-window').first()).toBeVisible({ timeout: 20_000 });
-		expect(await flat(page, '.markup-paper-container'), 'MELODY').toContain(LINE[language]);
+		expect(await flat(page, '.markup-paper-container'), 'MELODY').not.toContain(RETIRED[language]);
 
 		await page.locator('#tab-insights').click();
 		await expect(page.locator('.insights-container .paper-page').first()).toBeVisible({ timeout: 20_000 });
-		expect(await flat(page, '.insights-container'), 'INSIGHTS').toContain(LINE[language]);
+		const insights = await flat(page, '.insights-container');
+		expect(insights, 'INSIGHTS').not.toContain(RETIRED[language]);
+		expect(insights, 'INSIGHTS').toContain(NAMED[language]);
 	});
 }

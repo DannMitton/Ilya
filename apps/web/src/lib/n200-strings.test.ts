@@ -17,8 +17,8 @@ describe('the four "Resonance profile" strings (OPEN.md line 3791, ratified 2026
 		expect(t('profile.subtitleNamed', 'fr')).toBe('Profil de résonances\u00a0: une carte des résonances de la voix \u00ab\u00a0{voice}\u00a0\u00bb');
 		expect(t('profile.subtitleYours', 'en')).toBe('Resonance profile: a map of your voice\u2019s resonances');
 		expect(t('profile.subtitleYours', 'fr')).toBe('Profil de résonances\u00a0: une carte des résonances de votre voix');
-		expect(t('profile.subtitlePlaceholder', 'en')).toBe('Resonance profile: placeholder values for a generic {voiceType}, not yet your own resonances.');
-		expect(t('profile.subtitlePlaceholder', 'fr')).toBe('Profil de résonances\u00a0: valeurs par défaut pour une voix type de {voiceType}, pas encore vos propres résonances.');
+		expect(t('profile.subtitlePlaceholder', 'en')).toBe('Resonance profile: research-based values for a {voiceType} voice. These are not yet your personal resonances.');
+		expect(t('profile.subtitlePlaceholder', 'fr')).toBe('Profil de résonances\u00a0: des valeurs fondées sur la recherche pour le type de voix {voiceType}. Ce ne sont pas encore vos résonances personnelles.');
 	});
 	it('leaves no "formant profile" in any of the four', () => {
 		for (const k of ['calib.welcome.lede', 'profile.subtitleNamed', 'profile.subtitleYours', 'profile.subtitlePlaceholder'] as const)
@@ -49,12 +49,5 @@ describe('the fRn and Fn sentence in the Guide (OPEN.md line 3792, ratified 2026
 		}
 		expect(FR).toContain('qu\u2019<em>Ilya</em>');
 		expect(FR).not.toContain("qu'");
-	});
-});
-
-describe('the far-off [ɨ] message (OPEN.md line 3800, ratified 2026-11-13 15:29)', () => {
-	it('is seated in both languages under calib.summary.outsideIgh', () => {
-		expect(t('calib.summary.outsideIgh', 'en')).toBe("Your current [ɨ] sits away from where your [i] and [u] would likely place it. For now, Ilya has an estimate ready, built from your own [i] and [u], so you can carry on. You can offer new vowel samples anytime.");
-		expect(t('calib.summary.outsideIgh', 'fr')).toBe("Votre [ɨ] actuel ne se trouve pas tout à fait là où vos [i] et [u] le placeraient probablement. Pour l’instant, Ilya a une estimation prête, calculée à partir de vos propres [i] et [u] : vous pouvez donc continuer. Vous pouvez fournir de nouveaux échantillons de voyelles à tout moment.");
 	});
 });

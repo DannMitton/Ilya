@@ -28,7 +28,7 @@ const STORE = JSON.stringify({
 });
 const FILE = 'src/lib/score/ingestion/fixtures/tchaikovsky-op38-3-voice.musicxml';
 
-const SENTENCE = { en: 'Voice line read an octave lower, for your range', fr: 'Ligne vocale lue une octave plus bas, pour votre ambitus' };
+const SENTENCE = { en: 'Voice line read an octave lower, for your range', fr: 'Ligne vocale lue une octave plus bas, pour votre étendue' };
 const AS_WRITTEN = { en: 'As written', fr: 'Telle qu’écrite' };
 
 async function load(page: Page, lang: 'en' | 'fr' = 'en') {

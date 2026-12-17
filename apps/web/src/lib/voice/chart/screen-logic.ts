@@ -7,6 +7,7 @@ import { t, tv, type Language } from '$lib/i18n';
 import { borrowedStaffLabel, fillVoiceType } from '$lib/voice/voiceTypes';
 import type { Vowel } from '../engine/types';
 import { VOWELS } from '../engine/types';
+import { CORE_VOWELS } from '../engine/sung';
 import { spoken, spokenName } from '../vowel-names';
 import type { RitualCue, RitualPhase } from '../capture-ritual.svelte';
 
@@ -25,9 +26,10 @@ export function buttonStates(sung: ReadonlySet<Vowel>, placed?: ReadonlySet<Vowe
 }
 
 /** The button's accessible name: the vowel's spoken name, then its state (an open vowel has no state word: nothing stands for it), then "selected" when it is. */
-export function buttonLabel(v: Vowel, state: ButtonState, selected: boolean, language: Language): string {
+export function buttonLabel(v: Vowel, state: ButtonState, selected: boolean, language: Language, personal = true): string {
 	const parts = [spokenName(v, language)];
-	if (state !== 'open') parts.push(tv(state === 'sung' ? 'capture.button.sung' : 'capture.button.placed', language));
+	// Lane 162 (A14): a hollow dot is a synthetic value in a personal profile, and before seven a vowel not yet recorded.
+	if (state !== 'open') parts.push(tv(state === 'sung' ? 'capture.button.sung' : personal ? 'capture.button.placed' : 'capture.button.notYet', language));
 	if (selected) parts.push(tv('capture.button.selected', language));
 	return parts.join(', ');
 }
@@ -48,8 +50,6 @@ export interface HintInput {
 export interface Hint {
 	key: string;
 	vars: Record<string, string | number>;
-	/** The Tier 1 id whose staff fills `{borrowed}` (QUEUE row 167); set only on `capture.hint.placed.typed`, which `hintText` fills through `fillVoiceType`. */
-	staffOf?: string;
 }
 
 /**
@@ -71,19 +71,15 @@ export function hintsFor(h: HintInput): Hint[] {
 		out.push({ key: 'capture.hint.noZones', vars: {} });
 		return out;
 	}
-	out.push(
-		h.sung.has(h.selected)
-			? { key: 'capture.hint.retake', vars: v }
-			: borrowedStaffLabel(h.voiceType, 'en') !== undefined
-			? { key: 'capture.hint.placed.typed', vars: v, staffOf: h.voiceType }
-			: { key: 'capture.hint.placed.untyped', vars: v }
-	);
-	out.push({ key: 'capture.hint.toGo', vars: { count: VOWELS.length - h.sung.size } });
+	// Lane 162: an unrecorded vowel has no value on the chart during the intake (A13 retired); the hint counts the core vowels left (A12).
+	if (h.sung.has(h.selected)) out.push({ key: 'capture.hint.retake', vars: v });
+	const coreLeft = CORE_VOWELS.filter((c) => !h.sung.has(c)).length;
+	if (coreLeft > 0) out.push({ key: coreLeft === 1 ? 'capture.hint.toGoOne' : 'capture.hint.toGo', vars: { count: coreLeft } });
 	return out;
 }
 
 export const hintText = (hints: Hint[], language: Language): string =>
-	hints.map((x) => (x.staffOf ? fillVoiceType(tv(x.key, language, x.vars), borrowedStaffLabel(x.staffOf, language) ?? '', language, 'borrowed') : tv(x.key, language, x.vars))).join(' ');
+	hints.map((x) => tv(x.key, language, x.vars)).join(' ');
 
 /**
  * The vowel-space sheet's sources note (QUEUE row 167; brief r4 section 4.10). Its last clause names the staff the placeholder values were scaled to: `{borrowed}`, through

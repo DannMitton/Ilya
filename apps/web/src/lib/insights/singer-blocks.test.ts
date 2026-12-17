@@ -196,21 +196,22 @@ describe('placeholders (QUEUE row 69)', () => {
 	const commentsOf = (blocks: ReturnType<typeof singerBlocks>) =>
 		blocks.map((b) => b.block).filter((b): b is Extract<Block, { kind: 'comment' }> => b.kind === 'comment');
 
-	it('a comment that reads a placeholder fR1 says so in its own sentence', () => {
+	it('a comment that reads a synthetic fR1 says so in its own sentence (C8)', () => {
 		const [c] = commentsOf(singerBlocks(inputs(sc, { comments: [comment('n1', true)], placeholders: ['u'] }), String));
-		expect(c.placeholder).toBe('This finding rests on a placeholder value for [u]. To replace it with your own value, sample [u] in vocal fry.');
+		expect(c.placeholder).toBe('This finding rests on a synthetic value for [u]. To replace it with your own value, sample [u] in vocal fry.');
 	});
 
 	it('in French too (ratified 19:49)', () => {
 		const [c] = commentsOf(singerBlocks(inputs(sc, { language: 'fr', comments: [comment('n1', true)], placeholders: ['u'] }), String));
-		expect(c.placeholder).toBe('Ce constat repose sur une valeur par défaut pour la voyelle [u]. Pour obtenir votre propre valeur, échantillonnez [u] en friture vocale.');
+		expect(c.placeholder).toBe('Ce constat repose sur une valeur de synthèse pour la voyelle [u]. Pour obtenir votre propre valeur, échantillonnez [u] en friture vocale.');
 	});
 
-	it('step 8: a voice with only placeholder values keeps the sentence less its remedy (EN and FR); a mixed voice keeps the whole', () => {
-		const generic = (language: 'en' | 'fr') => commentsOf(singerBlocks(inputs(sc, { language, comments: [comment('n1', true)], placeholders: ['u'], generic: true }), String))[0].placeholder;
-		expect(generic('en')).toBe('This finding rests on a placeholder value for [u].');
-		expect(generic('fr')).toBe('Ce constat repose sur une valeur par défaut pour la voyelle [u].');
-		for (const text of [generic('en'), generic('fr')]) expect(text).not.toMatch(/sample|échantillonn/);
+	it('a voice-type view: the finding stays dashed and carries no sentence, since the lede says it once (C9 retired); a personal voice keeps the whole', () => {
+		const generic = (language: 'en' | 'fr') => commentsOf(singerBlocks(inputs(sc, { language, comments: [comment('n1', true)], placeholders: ['u'], generic: true }), String))[0];
+		for (const language of ['en', 'fr'] as const) {
+			expect(generic(language).placeholder).toBeUndefined();
+			expect(generic(language).dashed).toBe(true);
+		}
 		const mixed = commentsOf(singerBlocks(inputs(sc, { comments: [comment('n1', true)], placeholders: ['u'], generic: false }), String))[0].placeholder;
 		expect(mixed).toMatch(/sample \[u\] in vocal fry\./);
 	});
@@ -243,7 +244,13 @@ describe('placeholders (QUEUE row 69)', () => {
 			.map((b) => b.block)
 			.find((b): b is Extract<Block, { kind: 'vowels' }> => b.kind === 'vowels')!;
 		expect(v.rows.map((r) => !!r.placeholder)).toEqual([false, true]);
-		expect(v.placeholder).toBe('The turn of [u] rests on a placeholder value, so its bar is drawn dashed.');
+		expect(v.placeholder).toBe('The turn of [u] rests on a synthetic value, so its bar is drawn dashed.');
+		// Lane 162: a voice-type view keeps the dashed bar and names nothing (the lede says it once).
+		const g = singerBlocks(inputs(sc, { turns, placeholders: ['u'], generic: true }), String)
+			.map((b) => b.block)
+			.find((b): b is Extract<Block, { kind: 'vowels' }> => b.kind === 'vowels')!;
+		expect(g.rows.map((r) => !!r.placeholder)).toEqual([false, true]);
+		expect(g.placeholder ?? null).toBeNull();
 	});
 
 	/* Closing polish lane, step 2 (Amendment 5): the chart's caption on a placeholder page names the generic voice type; with no label it keeps the old line. */
@@ -251,9 +258,9 @@ describe('placeholders (QUEUE row 69)', () => {
 		const turns = { maxShare: 0.6, pastShare: 0.2, rows: [{ vowel: 'a', sung: true, share: 0.6, pastShare: 0.1, seconds: null, past: null, turn: P('E', 4) }] } as unknown as BlockInputs['turns'];
 		const sub = (over: Partial<BlockInputs>, language: 'en' | 'fr' = 'en') =>
 			(singerBlocks(inputs(sc, { turns, language, ...over }), String).map((b) => b.block).find((b) => b.kind === 'vowels') as Extract<Block, { kind: 'vowels' }>).sub;
-		expect(sub({ generic: true, voiceTypeLabel: 'baritone' })).toBe('against where each vowel turns in a generic baritone');
-		expect(sub({ generic: true, voiceTypeLabel: 'octaviste' }, 'fr')).toBe('selon la hauteur où chaque voyelle change de timbre pour une voix type d\u2019octaviste');
-		expect(sub({ generic: true, voiceTypeLabel: 'basse' }, 'fr')).toBe('selon la hauteur où chaque voyelle change de timbre pour une voix type de basse');
+		// C13 (RATIFIED 2026-12-16 18:35 UTC).
+		expect(sub({ generic: true, voiceTypeLabel: 'baritone' })).toBe('where each vowel changes timbre in a baritone voice');
+		expect(sub({ generic: true, voiceTypeLabel: 'basse' }, 'fr')).toBe('où chaque voyelle change de timbre pour le type de voix basse');
 		expect(sub({ generic: true })).toBe(t('insights.r2.vowels.against', 'en'));
 		expect(sub({ generic: false, voiceTypeLabel: 'baritone' })).toBe(t('insights.r2.vowels.against', 'en'));
 	});

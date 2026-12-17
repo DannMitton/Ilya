@@ -53,11 +53,11 @@ const EN = {
 	toRange: 'Read for your range',
 };
 const FR = {
-	lower: 'Ligne vocale lue une octave plus bas, pour votre ambitus',
-	higher: 'Ligne vocale lue une octave plus haut, pour votre ambitus',
+	lower: 'Ligne vocale lue une octave plus bas, pour votre étendue',
+	higher: 'Ligne vocale lue une octave plus haut, pour votre étendue',
 	written: 'Ligne vocale telle qu’écrite',
 	toWritten: 'Telle qu’écrite',
-	toRange: 'Lire pour votre ambitus',
+	toRange: 'Lire pour votre étendue',
 };
 
 async function load(page: Page, c: (typeof CASES)[number]) {

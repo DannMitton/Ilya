@@ -49,7 +49,7 @@
 	import VowelCapture from '$lib/voice/VowelCapture.svelte';
 	import MicBefore from '$lib/voice/MicBefore.svelte';
 	import { addTake, type TakeRecord } from '$lib/voice/takes';
-	import { openRetake, openTour, type Opening } from '$lib/voice/chart/opening';
+	import { openTour, type Opening } from '$lib/voice/chart/opening';
 	import { landingFor, requestRefused, type CharacteristicField, type VoiceRequest, type VoiceSeam } from '$lib/voice/seam';
 	import TakeLine from '$lib/voice/TakeLine.svelte';
 	import type { TakePart } from '$lib/voice/take-line';
@@ -57,8 +57,6 @@
 	import { fryView } from '$lib/voice/readiness-view';
 	import { t, type Language } from '$lib/i18n';
 	import VoiceTypeFirst from '$lib/voice/VoiceTypeFirst.svelte'; import Italics from '$lib/components/Italics.svelte'; import { ilyaItalic } from '$lib/italics';
-	import SummaryNotes from '$lib/voice/SummaryNotes.svelte';
-	import { markUseEstimate } from '$lib/voice/outside';
 	import type { CaptureSession } from '$lib/voice/engine/session';
 	import {
 		READINESS_CAPTURE_MS,
@@ -67,7 +65,8 @@
 	} from '$lib/voice/engine/readiness';
 	import type { IntakeAnswers, Pitch } from '@ilya/score-parser';
 		import { applyIghDivergence } from '$lib/voice/engine/divergence';
-	import { anchorF1sFor, checkPlausibility, buildPlausibilityEvent, keepReading } from '$lib/voice/engine/plausibility';
+	import { anchorF1sFor, checkPlausibility, buildPlausibilityEvent } from '$lib/voice/engine/plausibility';
+	import { isPersonal } from '$lib/voice/engine/sung';
 	import {
 		loadStore,
 		saveStore,
@@ -386,6 +385,10 @@
 	function persist() {
 		const v = store.voices.find((x) => x.id === store.activeId);
 		if (!v) return;
+		// LANE 162 (Dann 2026-12-16 05:16 UTC): an unfinished intake is not saved. Below seven core vowels the working profile stays in this visit
+		// only, unless the voice already holds a complete profile (a re-take then replaces one reading of it) or the singer is clearing it.
+		const working = $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>;
+		if (!isPersonal(working) && isPersonal(v.formants ?? {}) === false && Object.keys(working).length > 0) return;
 		v.formants = $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>;
 		v.updatedAt = v.calibratedAt = new Date().toISOString();
 		persistStore();
@@ -649,19 +652,6 @@
 		return effective;
 	}
 
-	/** The summary's Keep (`outside.ts`): the singer's measured voice outranks an approximate band. */
-	function keepOutside(vowels: Vowel[]) {
-		const next = { ...profile };
-		for (const g of vowels) {
-			const f = next[g];
-			if (!f) continue;
-			next[g] = keepReading(f);
-			console.info('[voice] plausibility override', JSON.stringify({ vowel: g, f1: f.f1, kept: true, guardSessionId }));
-		}
-		profile = next;
-		persist();
-	}
-
 	/** The summary's way back to the ten vowels (sheet line 25): the next vowel Ilya's order has not got, or, with nothing recorded, Welcome. */
 	function backToTen() {
 		confirmingReset = false; // a Start over left half-answered must not wait for the singer's return
@@ -670,13 +660,11 @@
 		phase = to;
 	}
 
-	function useIghEstimate() { profile = markUseEstimate(profile); persist(); } // "Use Ilya's estimate for now": the reading stays stored (`outside.ts`).
-	function retakeFromSummary(vowel: Vowel, ...more: Vowel[]) {
-		// A pass over the vowels named (`more`: the summary note's Re-take sings
-		// every vowel it names); the capture screen returns to the summary when
-		// the pass has run out.
-		opening = openRetake([vowel, ...more]);
-		phase = 'capture';
+	/** Lane 162: leave the intake before the seventh core vowel. Nothing from this sitting is kept: the working profile returns to what is saved. */
+	function leaveIntake() {
+		const v = store.voices.find((x) => x.id === store.activeId);
+		profile = (v?.formants ? structuredClone($state.snapshot(v.formants)) : {}) as Partial<Record<Vowel, CalibratedFormant>>;
+		finish();
 	}
 
 	/** Finish, and Done on the characteristics screen (N.203 lane 60 Step 3), close the takeover and write nothing: `persist()` would move `calibratedAt`, the date INSIGHTS prints. */
@@ -697,8 +685,6 @@
 		switch (reading) {
 			case 'captured':
 				return T('calib.roster.reading.captured');
-			case 'provisional':
-				return T('calib.roster.reading.provisional');
 			default:
 				return '';
 		}
@@ -848,12 +834,11 @@
 					</div>
 				{/if}
 				{#key captureKey}<VowelCapture session={captureSession} {language} {voiceType} {profile} startVowel={opening.start} pass={opening.pass}
-					onCaptured={commitReading} onTake={recordTake} onReturn={() => (phase = 'summary')} onClearAll={confirmReset} {takeoverVisible} {visit} onVisitHooks={(h, was) => { if (h) visitHooks = h; else if (visitHooks === was) visitHooks = null; }} />{/key}
+					onCaptured={commitReading} onTake={recordTake} onReturn={() => (phase = 'summary')} onClearAll={confirmReset} onLeave={leaveIntake} savedComplete={isPersonal(activeVoice?.formants ?? {})} {takeoverVisible} {visit} onVisitHooks={(h, was) => { if (h) visitHooks = h; else if (visitHooks === was) visitHooks = null; }} />{/key}
 			</div>
 			{:else if phase === 'summary'}
 				<!-- YOUR VOWEL SPACE (N.203 lane 60, Step 5; plan r4 section 4.5). The sheet is the whole summary: the notes (`SummaryNotes.svelte`: the far-off [ɨ]'s, the unstable readings', and lane 107's on readings outside their ovals), then the chart, the one table with the roster's marks in it, the legend, and the sources. Finish is filled and leads, with Print this sheet after it (the wizard's own button, N.204 item 7); the way back to the ten vowels and Start over are quiet (Dann 2026-09-10, "Filled Finish ... in that order"). Finish writes nothing: every reading was saved when it was captured, so a singer who only looked must not re-date them. -->
 				<div class="wizard-phase">
-					<SummaryNotes {profile} {voiceType} {language} order={ALL_VOWELS} tag={vowelTag} onkeep={keepOutside} onretake={retakeFromSummary} onuseestimate={useIghEstimate} />
 					<SummarySheet {profile} {voiceType} {language} voiceName={activeVoice?.name} {onOpenLearnNote} />
 					<button type="button" class="wizard-primary" onclick={finish}>{T('calib.summary.finishButton')}</button>
 					<button type="button" class="wizard-secondary" onclick={() => printVowelSheet({ profile, voiceType, language, voiceName: activeVoice?.name })}>{T('sheet.print')}</button>

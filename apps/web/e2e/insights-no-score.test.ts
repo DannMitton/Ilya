@@ -23,7 +23,8 @@ async function openInsightsWithNoScore(page: Page, opts: { language: 'en' | 'fr'
 }
 const text = async (page: Page) => (await page.locator('.insights-container').innerText()).replace(/\s+/g, ' ').replace(/ /g, ' ');
 
-const SAMPLES = { i: READING(300, 2200), e: READING(450, 2000), u: READING(350, 800) };
+// Lane 162: the singer's own profile needs all seven core vowels (Dann 2026-12-16 05:13 to 05:18 UTC); below seven the page uses the type's research-based values.
+const SAMPLES = { i: READING(300, 2200), e: READING(450, 2000), 'ɛ': READING(600, 1800), a: READING(850, 1450), 'ɑ': READING(800, 1200), o: READING(500, 900), u: READING(350, 800) };
 
 test.describe('INSIGHTS with no score', () => {
 	for (const language of ['en', 'fr'] as const) {
@@ -35,8 +36,8 @@ test.describe('INSIGHTS with no score', () => {
 		const sentence = blurb + ' ' + (language === 'en' ? 'Add a score in INPUT to begin.' : 'Ajoutez une partition dans ENTRÉE pour commencer.');
 		const both = blurb + ' ' + (language === 'en' ? 'Set up your voice in VOICE, and add a score in INPUT, to begin.' : 'Établissez votre voix dans VOIX et ajoutez une partition dans ENTRÉE pour commencer.');
 		const methods = language === 'en'
-			? ['Method: from your resonance profile, measured in VOICE.', 'Method: from placeholder values, until you record your own vowels.', 'Method: record your vowels in VOICE, and this page computes from your voice.']
-			: ['Méthode : à partir de votre profil de résonances, mesuré dans VOIX.', 'Méthode : à partir de valeurs par défaut, jusqu’à ce que vous captiez vos propres voyelles.', 'Méthode : captez vos voyelles dans VOIX, et cette page calcule à partir de votre voix.'];
+			? ['Method: from your resonance profile, measured in VOICE.', 'Method: drawn from research-based values for the voice type you chose (Bozeman 2021; Mitton 2020), until you sample the seven core vowels in vocal fry, in VOICE.', 'Method: record your vowels in VOICE, and this page computes from your voice.']
+			: ['Méthode : à partir de votre profil de résonances, mesuré dans VOIX.', 'Méthode : tiré de valeurs fondées sur la recherche pour le type de voix que vous avez choisi (Bozeman 2021; Mitton 2020), jusqu’à ce que vous échantillonniez les sept voyelles de base en friture vocale, dans VOIX.', 'Méthode : captez vos voyelles dans VOIX, et cette page calcule à partir de votre voix.'];
 
 		test(`${language}: a voice that rests on the singer's own samples`, async ({ page }) => {
 			await openInsightsWithNoScore(page, { language, voiceType: 'bass', formants: SAMPLES });
@@ -66,13 +67,14 @@ test.describe('INSIGHTS with no score', () => {
 			await expect(page.locator('.insights-container [data-blank-notes]')).toHaveCount(0);
 		});
 
-		// QUEUE row 167 (ruling of 2026-11-19): a contralto has generic values, borrowed from the mezzo-soprano staff, and the page says so with no score loaded.
-		test(`${language}: a contralto with nothing recorded reads the generic method line and the borrowing line`, async ({ page }) => {
+		// QUEUE row 167, rewritten by lane 162: a contralto has research-based values (the mezzo-soprano staff's, Dann 2026-12-16 05:36 UTC: "perfect overlap" for now). The
+		// borrowing line is retired; only the GUIDE's Reference names the staff.
+		test(`${language}: a contralto with nothing recorded reads the research-based method line and no borrowing line`, async ({ page }) => {
 			await openInsightsWithNoScore(page, { language, voiceType: 'contralto' });
 			const t = await text(page);
 			expect(t).toContain(sentence);
 			expect(t).toContain(methods[1]);
-			expect(t).toContain(language === 'en'
+			expect(t).not.toContain(language === 'en'
 				? 'The field has not yet published resonance values for a contralto, so Ilya is using its mezzo-soprano values until you sample your own vowels in VOICE.'
 				: 'La recherche n’a pas encore publié de valeurs de résonance pour un contralto. Ilya utilise donc ses valeurs de mezzo-soprano jusqu’à ce que vous échantillonniez vos propres voyelles dans VOIX.');
 			expect(t).not.toContain(methods[2]);

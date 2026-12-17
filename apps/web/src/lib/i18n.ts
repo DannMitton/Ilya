@@ -16,7 +16,11 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
+<<<<<<< HEAD
    This file holds 1,471 keys.
+=======
+   This file holds 1,450 keys.
+>>>>>>> origin/Shane
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -27,8 +31,8 @@
    analysis.       7  lib/analysis/analyze-score-adapter.ts (the broad-analysis note), lib/components/Drawer/bandState.ts (ANALYSIS's closed line)
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
    binder.        13  lib/library/exchange.ts, lib/library/backup.ts, lib/components/Drawer/RootPanel.svelte
-   calib.        134  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
-   capture.       56  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
+   calib.        114  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
+   capture.       67  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
    clitic.         3  no literal consumer found (lib/score/clitic-seat.ts does the seating)
    collide.        9  routes/+page.svelte
    comment.       40  the note comments: lib/insights/singer-blocks.ts, lib/insights/comment-text.ts, lib/analysis/watchlist.ts
@@ -57,11 +61,11 @@
    notation.      16  lib/score/CorrectionSurface.svelte, lib/score/ParensCell.svelte, lib/components/Drawer/bandState.ts, routes/+page.svelte
    notePicker.    10  lib/voice/NotePicker.svelte, lib/analysis/watchlist.ts
    octave.         5  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
-   pacifier.      17  lib/voice/capture-ritual.svelte.ts
+   pacifier.      16  lib/voice/capture-ritual.svelte.ts
    paper.          4  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
-   placeholder.   15  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
+   placeholder.    8  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
    portrait.       2  lib/components/ReadingAid.svelte, routes/+page.svelte
-   profile.       33  lib/melody/MarkupPane.svelte, lib/melody/profile-status.ts, lib/analysis/placeholder-line.ts
+   profile.       30  lib/melody/MarkupPane.svelte, lib/melody/profile-status.ts, lib/analysis/placeholder-line.ts
    provenance.     5  no literal consumer found
    recognize.      4  routes/+page.svelte
    replace.        4  routes/+page.svelte
@@ -69,7 +73,7 @@
    result.         1  no literal consumer found
    ribbon.         6  lib/components/Drawer/InspectorPanel.svelte
    select.         5  lib/components/Drawer/SearchableSelect.svelte
-   sheet.         18  the vowel-space sheet and the capture screen's readings list: lib/voice/chart/VowelSpaceSheet.svelte, lib/voice/VowelCapture.svelte
+   sheet.         19  the vowel-space sheet and the capture screen's readings list: lib/voice/chart/VowelSpaceSheet.svelte, lib/voice/VowelCapture.svelte
    shiftLyrics.    5  lib/score/CorrectionSurface.svelte
    song.           2  lib/omr/scan.ts, lib/library/notices.ts, routes/+page.svelte
    songs.         15  routes/+page.svelte, lib/components/Drawer/SongList.svelte, lib/components/Drawer/bandState.ts
@@ -87,7 +91,7 @@
    verify.         1  lib/components/Paper/WordStack.svelte
    voice.          2  lib/components/Drawer/bandState.ts, lib/components/Drawer/Drawer.svelte
    voiceIntake.   60  lib/voice/DescribeVoice.svelte, lib/voice/InsightsShares.svelte, lib/voice/IntakeScale.svelte, lib/voice/VoiceTypeIntake.svelte
-   voiceType.     46  lib/voice/VoiceTypeIntake.svelte, lib/voice/voiceTypes.ts, lib/voice/VoiceTypeFirst.svelte, lib/voice/OutsideNote.svelte
+   voiceType.     45  lib/voice/VoiceTypeIntake.svelte, lib/voice/voiceTypes.ts, lib/voice/VoiceTypeFirst.svelte
    vowel.         11  lib/voice/vowel-names.ts, lib/melody/legend.ts
    wait.           8  lib/components/ReadingWait.svelte, lib/components/WaitBar.svelte, lib/omr/wait.ts, lib/score/ScoreUploader.svelte
    watch.         46  the watch list: lib/analysis/watchlist.ts, lib/analysis/gates.ts, lib/melody/transposition-ruler.ts
@@ -1113,12 +1117,12 @@ const strings: Record<string, Record<Language, string>> = {
 	// ── Markup broad-analysis legend (§B.5) ──────────────
 	// Composed from parts so EN and FR share one structure; the two-item
 	// join is language-specific (EN "a and b", FR "a ni b": "sans X ni Y").
-	'analysis.broad.body':         { en: 'Broad analysis: this score is shown without {items}, because the matching voice characteristics were left blank. The forecast still reflects your measured resonances.', fr: 'Analyse large\u00a0: cette partition est présentée sans {items}, car les caractéristiques vocales correspondantes ont été laissées vides. La prévision reflète tout de même vos résonances mesurées.' },
+	'analysis.broad.body':         { en: 'Broad analysis: to see {items} on this score, describe your range, comfortable working zone, and passaggi in VOICE. The forecast already reflects your own resonances.', fr: 'Analyse large\u00a0: pour voir {items} sur cette partition, décrivez votre étendue, votre zone de travail confortable et vos *passaggi* dans VOIX. La prévision reflète déjà vos propres résonances.' },
 	// RATIFIED by Dann 2026-11-10 (row 166): the broad note for a voice that has only placeholders; its last sentence says what the forecast uses.
-	'analysis.broad.body.generic': { en: 'Broad analysis: this score is shown without {items}, because the matching voice characteristics were left blank. The forecast uses placeholder values.', fr: 'Analyse large\u00a0: cette partition est présentée sans {items}, car les caractéristiques vocales correspondantes ont été laissées vides. La prévision repose sur des valeurs par défaut.' },
-	'analysis.broad.itemRange':    { en: 'range guidance',               fr: 'les repères d\u2019ambitus' },
-	'analysis.broad.itemPassaggio': { en: 'positional passaggio flags',   fr: 'le signalement des notes de *passaggio*' },
-	'analysis.broad.join':         { en: 'and',                          fr: 'ni' },
+	'analysis.broad.body.generic': { en: 'Broad analysis: to see {items} on this score, describe your range, comfortable working zone, and passaggi in VOICE. The forecast uses research-based values for the voice type you chose until you sample your seven core vowels in vocal fry, also in VOICE.', fr: 'Analyse large\u00a0: pour voir {items} sur cette partition, décrivez votre étendue, votre zone de travail confortable et vos *passaggi* dans VOIX. La prévision repose sur des valeurs fondées sur la recherche pour le type de voix que vous avez choisi, jusqu’à ce que vous échantillonniez vos sept voyelles de base en friture vocale, également dans VOIX.' },
+	'analysis.broad.itemRange':    { en: 'range guidance', fr: 'les repères d’étendue' },
+	'analysis.broad.itemPassaggio': { en: 'passaggio marks', fr: 'les repères de *passaggio*' },
+	'analysis.broad.join':         { en: 'and', fr: 'et' },
 	// N.201, RATIFIED by Dann 2026-11-14 20:38, English and French (*"Yes I ratify the English and French."*). ANALYSIS's closed line when no word is chosen. Digits in both languages (Dann 2026-11-13 11:52). Fill with `tv`.
 	'analysis.verifyCount.one':    { en: '1 to verify',                  fr: '1 à vérifier' },
 	'analysis.verifyCount.many':   { en: '{n} to verify',                fr: '{n} à vérifier' },
@@ -1322,7 +1326,6 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.switcher.saveButton': { en: 'Save', fr: 'Enregistrer' },
 	'calib.switcher.cancelButton': { en: 'Cancel', fr: 'Annuler' },
 	'calib.roster.reading.captured': { en: 'Captured', fr: 'Captée' },
-	'calib.roster.reading.provisional': { en: 'Provisional', fr: 'Provisoire' },
 	// UNUSED SINCE N.203 lane 60 Step 5 (the summary became "Your vowel space": the sheet's table says "placeholder" for a value not recorded, D2). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.roster.reading.estimated': { en: 'Estimated', fr: 'Estimée' },
 	// UNUSED SINCE N.203 lane 60 Step 5 (the summary became "Your vowel space": the roster and its Re-take column are gone). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
@@ -1332,15 +1335,15 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.roster.noiseFloorLabel': { en: 'Noise floor: Unmeasured', fr: 'Bruit de fond\u00a0: non mesuré' },
 	'calib.roster.tryAgain': { en: 'Try again', fr: 'Réessayer' },
 	// UNUSED SINCE N.203 lane 60 Step 5 (the summary became "Your vowel space": the invitation to sing the three left the screen). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
-	'calib.challengingInvite.button': { en: 'Sing the three Ilya derived for you', fr: 'Chanter les trois qu\u2019Ilya a déduites pour vous' },
+	'calib.challengingInvite.button': { en: 'Record the other {m}', fr: 'Capter les {m} autres' },
 	// UNUSED SINCE N.203 lane 60 Step 5 (the summary became "Your vowel space": same). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
-	'calib.challengingInvite.caption': { en: 'None of the ten vowels is optional. These three are the hardest to produce on demand, so Ilya derives them from your own anchors until you choose to sing them.', fr: 'Aucune des dix voyelles n\u2019est facultative. Ces trois-là sont les plus difficiles à produire sur demande, donc Ilya les déduit de vos propres points d\u2019ancrage jusqu\u2019à ce que vous choisissiez de les chanter.' },
+	'calib.challengingInvite.caption': { en: '[ɨ], [ɪ], and [ʌ] are the most challenging to produce on demand, so Ilya synthesizes them from your core vowels until you record them. Each one you record replaces its synthetic value.', fr: '[ɨ], [ɪ] et [ʌ] sont les plus exigeantes à produire sur demande\u00a0: Ilya les synthétise donc à partir de vos voyelles de base jusqu’à ce que vous les captiez. Chaque voyelle captée remplace sa valeur de synthèse.' },
 	// UNUSED SINCE N.203 lane 60 Step 5 (the summary became "Your vowel space": the characteristics buttons left the summary, D14). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.characteristics.editButton': { en: 'Edit voice characteristics', fr: 'Modifier les caractéristiques vocales' },
 	// UNUSED SINCE N.203 lane 60 Step 5 (the summary became "Your vowel space": same). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.characteristics.addButton': { en: 'Add voice characteristics', fr: 'Ajouter des caractéristiques vocales' },
 	'calib.welcome.title': { en: 'Finding Your Resonances', fr: 'Trouver vos résonances' },
-	'calib.welcome.lede': { en: 'Ilya will measure your voice to build a resonance profile, which is a map of your voice\'s resonances that will be applied to your repertoire to determine how well it suits your voice. Follow the prompts. This wizard assumes you read IPA. Your device needs a working mic and you should be in a quiet space for the best capture of your resonances.', fr: 'Ilya mesurera votre voix afin de constituer un profil de résonances, c\u2019est-à-dire une carte des résonances de votre voix, qui sera ensuite appliquée à votre répertoire pour en évaluer la correspondance. Suivez les indications. Cet assistant présume que vous lisez l\u2019API. Votre appareil doit disposer d\u2019un microphone fonctionnel, et vous devriez vous trouver dans un endroit calme pour bien capter vos résonances.' },
+	'calib.welcome.lede': { en: 'Ilya will measure your voice to build a resonance profile, which is a map of your voice\'s resonances that will be applied to your repertoire to determine how well it suits your voice. Follow the prompts. This wizard assumes you read IPA. Your device needs a working mic and you should be in a quiet space for the best capture of your resonances. Ilya builds your profile from seven core vowels, which together trace the outline of your vowel space. Record all seven in one sitting, and Ilya saves your profile.', fr: 'Ilya mesurera votre voix afin de constituer un profil de résonances, c\u2019est-à-dire une carte des résonances de votre voix, qui sera ensuite appliquée à votre répertoire pour en évaluer la correspondance. Suivez les indications. Cet assistant présume que vous lisez l\u2019API. Votre appareil doit disposer d\u2019un microphone fonctionnel, et vous devriez vous trouver dans un endroit calme pour bien capter vos résonances. Ilya établit votre profil à partir de sept voyelles de base, qui tracent ensemble le contour de votre espace vocalique. Captez les sept en une seule séance, et Ilya enregistre votre profil.' },
 	'calib.welcome.fryQuestion': { en: 'What is vocal fry?', fr: 'Qu\u2019est-ce que la friture vocale?' },
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:37; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting.
 	'calib.welcome.fryAnswer': { en: 'A low, creaky voice register, easy to sustain and gentle on the voice. Ilya reads your resonances from it.', fr: 'Un registre vocal grave et grésillant, facile à soutenir et doux pour la voix. Ilya y lit vos résonances.' },
@@ -1392,31 +1395,20 @@ const strings: Record<string, Record<Language, string>> = {
 	// capture asks nothing, and the summary's one note asks once
 	// (`brief-code-calibration-first-moments_r1_2026-09-30.md`). RATIFIED by Dann 2026-09-30 12:49, verbatim.
 	// UNUSED SINCE LANE 67 (Dann 2026-11-17 23:21 to 23:38: the summary no longer compares a reading with reference values; the mark is retired). Kept and marked in place, with its ratified French.
-	'calib.roster.kept': { en: 'Beyond Ilya’s reference values', fr: 'Au-delà des valeurs de référence d’Ilya' },
 	'calib.voiceTypeFirst.heading': { en: 'Your voice type', fr: 'Votre type de voix' },
 	// Re-ratified by Dann 2026-11-17 15:46 (en) and 15:47 (fr), after the block above was ratified 2026-09-30 verbatim: the voice type is scaffolding only (PRODUCT.md:1271).
-	'calib.voiceTypeFirst.hint': { en: 'Ilya can use generic values with your guidance, until you record your own vowels. This doesn’t change what Ilya measures. “Not sure” is a valid answer.', fr: 'Ilya peut utiliser des valeurs par défaut selon vos indications, jusqu’à ce que vous captiez vos propres voyelles. Cela ne change pas ce qu’Ilya mesure. « Je ne sais pas » est une réponse valable.' },
+	'calib.voiceTypeFirst.hint': { en: 'To get started right away, choose a voice type, and Ilya shows research-based values for it until you record your seven core vowels. “Not sure” is a valid answer, but then Ilya has no values to work from, so MELODY and INSIGHTS have less to show you.', fr: 'Pour commencer tout de suite, choisissez un type de voix, et Ilya présente des valeurs fondées sur la recherche pour ce type jusqu’à ce que vous captiez vos sept voyelles de base. «\u00a0Je ne sais pas\u00a0» est une réponse valable, mais Ilya n’a alors aucune valeur sur laquelle s’appuyer, et le CHANT et les APERÇUS ont donc moins à vous montrer.' },
 	// UNUSED SINCE LANE 67 (same: the one note is on the take's own steadiness, `calib.summary.unstable`). Kept and marked in place, with its ratified French.
-	'calib.summary.outside': { en: 'These readings sit outside the values Ilya draws on for {type} voices: {vowels}. Keep them as they are, or sing them again.', fr: 'Ces lectures se situent hors des valeurs sur lesquelles Ilya s’appuie pour les voix de {type} : {vowels}. Gardez-les telles quelles, ou chantez-les de nouveau.' },
 	// UNUSED SINCE LANE 67 (same). Kept and marked in place, with its ratified French.
-	'calib.summary.outsideNoType': { en: 'These readings sit outside the values Ilya draws on for any voice type: {vowels}. Keep them as they are, or sing them again.', fr: 'Ces lectures se situent hors des valeurs sur lesquelles Ilya s’appuie pour tous les types de voix : {vowels}. Gardez-les telles quelles, ou chantez-les de nouveau.' },
 	// The far-off [ɨ] message, RATIFIED by Dann 2026-11-13 15:29 (`docs/memory/OPEN.md`, "THE FAR-OFF [ɨ] MESSAGE"). Shown at the summary beside
 	// "use Ilya's estimate for now" (`calib.summary.useEstimate`); read by `voice/OutsideNote.svelte`, kind 'igh' (lane 67, Step 7).
-	'calib.summary.outsideIgh': { en: 'Your current [ɨ] sits away from where your [i] and [u] would likely place it. For now, Ilya has an estimate ready, built from your own [i] and [u], so you can carry on. You can offer new vowel samples anytime.', fr: 'Votre [ɨ] actuel ne se trouve pas tout à fait là où vos [i] et [u] le placeraient probablement. Pour l’instant, Ilya a une estimation prête, calculée à partir de vos propres [i] et [u] : vous pouvez donc continuer. Vous pouvez fournir de nouveaux échantillons de voyelles à tout moment.' },
 	// RATIFIED by Dann 2026-11-18 10:49, English and French (lane 67 brief r2, section 6). French: U+00A0 before the colon (OQLF).
-	'calib.summary.unstable': { en: 'These readings were unstable: {vowels}. Another try may help.', fr: 'Ces lectures étaient instables\u00a0: {vowels}. Une reprise pourrait aider.' },
 	// Lane 68 (Dann 2026-11-18 14:00, RATIFIED): the note for one unstable reading. Its button is `calib.summary.keepOne`.
-	'calib.summary.unstableOne': { en: 'This reading was unstable: {vowels}. Another try may help.', fr: 'Cette lecture \u00e9tait instable\u00a0: {vowels}. Une reprise pourrait aider.' },
 	// Lane 107 (brief `brief-code-reading-outside-its-zone_r4_2026-12-06.md`, item 5, as replaced): the note on a reading outside its own vowel's coloured oval, read by
 	// `voice/OutsideNote.svelte`, kind 'zone'. English RATIFIED by Dann 2026-12-07 00:47 UTC ("Yes, your editied message is more helpful"), replacing the brief's r4
 	// wording; "Re‑take" carries U+2011, a non-breaking hyphen, so it never breaks across a line (DESK DEFAULT, lane 107 follow-up; words unchanged). French: the desk's DRAFT, NOT RULED. Buttons reuse `calib.summary.keepOne`, `calib.summary.keepAll`, and `calib.common.retake` (« Le garder » against a
 	// feminine « voyelle » is open, `OPEN.md:4125`). These two lines are the only place the words live.
-	'calib.summary.outsideZoneOne': { en: '{vowels} came out outside the range Ilya expects for this vowel in your voice type. Most often the vowel\u2019s shape shifted during the fry. Re\u2011take it to check, or keep it as it stands: some voices do sit there.', fr: '{vowels} se situe hors de la plage qu\u2019Ilya attend pour cette voyelle dans votre type de voix. Le plus souvent, la forme de la voyelle a chang\u00e9 pendant la friture. Reprenez-la pour v\u00e9rifier, ou gardez-la telle quelle\u00a0: certaines voix se situent bien l\u00e0.' },
-	'calib.summary.outsideZone': { en: '{vowels} came out outside the ranges Ilya expects for these vowels in your voice type. Most often a vowel\u2019s shape shifted during the fry. Re\u2011take them to check, or keep them as they stand: some voices do sit there.', fr: '{vowels} se situent hors des plages qu\u2019Ilya attend pour ces voyelles dans votre type de voix. Le plus souvent, la forme d\u2019une voyelle a chang\u00e9 pendant la friture. Reprenez-les pour v\u00e9rifier, ou gardez-les telles quelles\u00a0: certaines voix se situent bien l\u00e0.' },
 	// RATIFIED by Dann 2026-11-18 10:49, English and French (lane 67 brief r2, section 6): the far-off [ɨ]'s two buttons. « Le garder »: a vowel named alone is masculine.
-	'calib.summary.keepOne': { en: 'Keep it', fr: 'Le garder' },
-	'calib.summary.useEstimate': { en: 'Use Ilya\'s estimate for now', fr: 'Utiliser l\u2019estimation d\u2019Ilya pour l\u2019instant' },
-	'calib.summary.keepAll': { en: 'Keep them', fr: 'Les garder' },
 	// UNUSED SINCE N.199 (Step 8, Dann 2026-11-14 21:03): the wheel's capture branch of the wizard (queue, hold banner, Pause) is deleted and nothing reads this key. Kept and marked in place, with its ratified French.
 	'calib.capture.hold.noted': { en: 'Noted, moving on. You can re-take it from the summary.', fr: 'C\u2019est noté, on poursuit. Vous pourrez la refaire depuis le sommaire.' },
 	// UNUSED SINCE N.199 (Step 8, Dann 2026-11-14 21:03): the wheel's capture branch of the wizard (queue, hold banner, Pause) is deleted and nothing reads this key. Kept and marked in place, with its ratified French.
@@ -1467,7 +1459,6 @@ const strings: Record<string, Record<Language, string>> = {
 	// N.203 words supplement item 8 (RATIFIED 2026-11-16 01:38), overriding sheet line 16's last cue.
 	'pacifier.nowSustain': { en: 'Now sustain. Ilya is measuring.', fr: 'Soutenez maintenant. Ilya mesure.' },
 	'pacifier.captured': { en: '{v} captured.', fr: 'Capture de {v} effectuée.' },
-	'pacifier.rolledBack': { en: '{v}: new sample was less certain, so the previous one was kept.', fr: 'Pour {v}, le nouvel échantillon était moins certain, donc le précédent a été conservé.' },
 	// UNUSED SINCE N.199 (Step 8, Dann 2026-11-14 21:03): the vowel wheel is deleted and nothing reads this key. Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'pacifier.sampleUncertain': { en: '{v} sample uncertain. Tap to retry.', fr: 'Échantillon incertain pour {v}. Touchez pour réessayer.' },
 	'pacifier.cancelled': { en: 'Capture cancelled.', fr: 'Capture annulée.' },
@@ -1493,24 +1484,16 @@ const strings: Record<string, Record<Language, string>> = {
 	// UNUSED SINCE N.203 lane 60 Step 5 (the summary became "Your vowel space": the ledes left). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.summary.progressLedeSuffix': { en: 'vowels sampled. Review each reading and re-take anything uncertain before you finish.', fr: 'voyelles échantillonnées. Passez en revue chaque lecture et refaites tout ce qui est incertain avant de terminer.' },
 	// N.203 lane 60 Step 2: the VOICE pane at rest. Every word below is RATIFIED by Dann 2026-11-16 (English sheet r2 lines 1 to 8, with the 01:28, 01:35, and 02:07 amendments; French sheet r1), character for character.
-	'calib.pane.none': { en: 'Record your ten vowels, and Ilya builds your resonance profile. Or choose a voice type, and Ilya starts from generic values for now.', fr: 'Captez vos dix voyelles, et Ilya établit votre profil de résonances. Ou choisissez un type de voix, et Ilya part de valeurs par défaut pour l\u2019instant.' },
-	'calib.pane.typedGeneric': { en: 'Ilya is using generic values for a {voiceType} voice until you record your own.', fr: 'Ilya utilise des valeurs par défaut pour une voix type de {voiceType} jusqu\u2019à ce que vous captiez les vôtres.' },
+	'calib.pane.none': { en: 'Record the seven core vowels, and Ilya builds your resonance profile. Or choose a voice type, and Ilya uses research-based values for the voice type you chose.', fr: 'Captez les sept voyelles de base, et Ilya établit votre profil de résonances. Ou choisissez un type de voix, et Ilya utilise des valeurs fondées sur la recherche pour le type de voix que vous avez choisi.' },
+	'calib.pane.typedGeneric': { en: 'Ilya is using research-based values for a {voiceType} voice. Record the seven core vowels to make your findings your own.', fr: 'Ilya utilise des valeurs fondées sur la recherche pour le type de voix {voiceType}. Captez les sept voyelles de base pour que vos constats reposent sur votre propre voix.' },
 	// UNUSED SINCE LANE 71 (QUEUE row 167: all eight declared types have a placeholder profile, so the pane has no "typed, no generic values" state; "Not sure" has its own sentence). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.pane.typedNone': { en: 'Ilya has no generic values for a {voiceType} voice yet, so it works from your own vowels. Record them to begin.', fr: 'Ilya n\u2019a pas encore de valeurs par défaut pour une voix de {voiceType}; il travaille donc à partir de vos propres voyelles. Captez-les pour commencer.' },
 	// RATIFIED by Dann 2026-11-19 11:59 (`docs/sessions/ratified-voice-type-stand-ins_2026-11-19.md`, section 8), replacing the earlier text whole: "Not sure" takes no starting profile, so the sentence invites a sample and offers a voice type.
-	'calib.pane.notSure': { en: 'Not knowing is a fine answer. Record your vowels in vocal fry and Ilya works from your own voice, which also gives you evidence in your own search. Or choose a voice type, and Ilya starts from published values for it.', fr: 'Ne pas savoir est une réponse valable. Captez vos voyelles en friture vocale et Ilya travaille à partir de votre propre voix, ce qui vous donne aussi des indices dans votre propre recherche. Ou choisissez un type de voix, et Ilya part de valeurs publiées pour celui-ci.' },
-	'calib.pane.fills': { en: 'You have recorded {n} of the 10 vowels. Ilya fills the other {m} from what you have recorded so far.', fr: 'Vous avez capté {n} des 10 voyelles. Ilya complète les {m} autres à partir de ce que vous avez capté jusqu\u2019ici.' },
-	'calib.pane.fillsOne': { en: 'You have recorded {n} of the 10 vowels. Ilya fills the last one from what you have recorded so far.', fr: 'Vous avez capté {n} des 10 voyelles. Ilya complète la dernière à partir de ce que vous avez capté jusqu\u2019ici.' },
+	'calib.pane.notSure': { en: 'Not knowing is a fine answer. Record the seven core vowels in vocal fry, and Ilya works from your own voice, which also gives you information as you work out your own voice type. Or choose a voice type, and Ilya uses research-based values for it.', fr: 'Ne pas savoir est une réponse valable. Captez les sept voyelles de base en friture vocale, et Ilya travaille à partir de votre propre voix, ce qui vous donne aussi des informations pendant que vous cernez votre propre type de voix. Ou choisissez un type de voix, et Ilya utilise des valeurs fondées sur la recherche pour celui-ci.' },
+	'calib.pane.fills': { en: 'Your profile is built from your seven core vowels. From those seven, Ilya synthesizes {vowels} until you record them too.', fr: 'Votre profil est établi à partir de vos sept voyelles de base. À partir de celles-ci, Ilya synthétise {vowels} jusqu’à ce que vous les captiez aussi.' },
+	'calib.pane.fillsOne': { en: 'Your profile is built from your seven core vowels. From those seven, Ilya synthesizes {vowels} until you record it too.', fr: 'Votre profil est établi à partir de vos sept voyelles de base. À partir de celles-ci, Ilya synthétise {vowels} jusqu’à ce que vous la captiez aussi.' },
 	// UNUSED SINCE LANE 68 (the four keys `calib.pane.coreGeneric`, `coreGenericOne`, `core`, and `coreOne`: below five stable core vowels one sentence serves every type, `calib.pane.belowCore`). Kept and marked in place, with their ratified French, the way this file's other retired strings are. Lane 67 (Dann 2026-11-17 23:31; RATIFIED 2026-11-18 10:49): under five of the six core vowels. {n} is the core count, {m} is 5 minus {n}.
-	'calib.pane.coreGeneric': { en: 'You have recorded {n} of the 6 core vowels. Record {m} more, and Ilya builds your resonance profile. Until then, it uses generic values for a {voiceType} voice.', fr: 'Vous avez capté {n} des 6 voyelles de base. Captez-en {m} de plus, et Ilya établit votre profil de résonances. D\u2019ici là, il utilise des valeurs par défaut pour une voix type de {voiceType}.' },
-	'calib.pane.coreGenericOne': { en: 'You have recorded 4 of the 6 core vowels. Record one more, and Ilya builds your resonance profile. Until then, it uses generic values for a {voiceType} voice.', fr: 'Vous avez capté 4 des 6 voyelles de base. Captez-en une de plus, et Ilya établit votre profil de résonances. D\u2019ici là, il utilise des valeurs par défaut pour une voix type de {voiceType}.' },
-	'calib.pane.core': { en: 'You have recorded {n} of the 6 core vowels. Record {m} more, and Ilya builds your resonance profile.', fr: 'Vous avez capté {n} des 6 voyelles de base. Captez-en {m} de plus, et Ilya établit votre profil de résonances.' },
-	'calib.pane.coreOne': { en: 'You have recorded 4 of the 6 core vowels. Record one more, and Ilya builds your resonance profile.', fr: 'Vous avez capté 4 des 6 voyelles de base. Captez-en une de plus, et Ilya établit votre profil de résonances.' },
 	// Lane 68 (Dann 2026-11-18 13:57 and 14:00; RATIFIED 13:53 to 14:00, English and French, brief r2 section 5): under five stable core vowels, for every type. {n} is the stable core count, {m} is 5 minus {n}, {vowels} the stable core vowels sampled in roster order; with none the list and its parentheses are left out (`voice-pane.ts`).
-	'calib.pane.belowCore': { en: 'You have sampled {n} of the 6 core vowels so far ({vowels}). To complete your personal vowel space, Ilya needs at least 5 stable fry samples. Until you provide {m} more, unsampled vowels are assigned placeholder values.', fr: 'Vous avez \u00e9chantillonn\u00e9 {n} des 6 voyelles de base jusqu\u2019ici ({vowels}). Pour compl\u00e9ter votre espace vocalique personnel, Ilya a besoin d\u2019au moins 5 \u00e9chantillons stables en friture vocale. D\u2019ici \u00e0 ce que vous en fournissiez {m} de plus, les voyelles non \u00e9chantillonn\u00e9es re\u00e7oivent des valeurs par d\u00e9faut.' },
-	'calib.pane.belowCoreOne': { en: 'You have sampled {n} of the 6 core vowels so far ({vowels}). To complete your personal vowel space, Ilya needs at least 5 stable fry samples. Until you provide 1 more, unsampled vowels are assigned placeholder values.', fr: 'Vous avez \u00e9chantillonn\u00e9 {n} des 6 voyelles de base jusqu\u2019ici ({vowels}). Pour compl\u00e9ter votre espace vocalique personnel, Ilya a besoin d\u2019au moins 5 \u00e9chantillons stables en friture vocale. D\u2019ici \u00e0 ce que vous en fournissiez une de plus, les voyelles non \u00e9chantillonn\u00e9es re\u00e7oivent des valeurs par d\u00e9faut.' },
-	'calib.pane.worksOut': { en: 'You have recorded {n} of the 10 vowels. Ilya works out the other {m} from your own vowels.', fr: 'Vous avez capté {n} des 10 voyelles. Ilya déduit les {m} autres de vos propres voyelles.' },
-	'calib.pane.worksOutOne': { en: 'You have recorded {n} of the 10 vowels. Ilya works out the last one from your own vowels.', fr: 'Vous avez capté {n} des 10 voyelles. Ilya déduit la dernière de vos propres voyelles.' },
 	'calib.pane.all': { en: 'You have recorded all ten vowels. Your resonance profile is complete.', fr: 'Vous avez capté les dix voyelles. Votre profil de résonances est complet.' },
 	'calib.pane.door.record': { en: 'Record your vowels', fr: 'Capter vos voyelles' },
 	'calib.pane.door.carryOn': { en: 'Carry on recording', fr: 'Continuer la captation' },
@@ -1532,12 +1515,12 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.characteristics.title': { en: 'Voice characteristics', fr: 'Caractéristiques vocales' },
 	// Lane 113 (brief A1 r2 item 8, DESK DEFAULT): "simply" and « simplement » dropped; nothing else changed. French RULED by Dann, 2026-12-08; English a DESK DEFAULT.
 	'calib.characteristics.lede': { en: 'These optional values sharpen MELODY and INSIGHTS. Any field can stay blank; where a value is missing, the analysis stays broad for that dimension.', fr: 'Ces valeurs facultatives précisent le CHANT et les APERÇUS. Tout champ peut rester vide. Là où une valeur manque, l\u2019analyse demeure générale pour cette dimension.' },
-	'calib.characteristics.rangeHeading': { en: 'Range', fr: 'Ambitus' },
+	'calib.characteristics.rangeHeading': { en: 'Range', fr: 'Étendue' },
 	'calib.characteristics.rangeLowLabel': { en: 'Lowest comfortable note', fr: 'Note la plus grave confortable' },
 	'calib.characteristics.rangeHighLabel': { en: 'Highest comfortable note', fr: 'Note la plus aiguë confortable' },
 	'calib.characteristics.rangeInvertedNote': { en: 'The lowest note is set above the highest.', fr: 'La note la plus grave est placée au-dessus de la plus aiguë.' },
 	'calib.characteristics.tessituraHeading': { en: 'Comfortable working zone', fr: 'Zone de travail confortable' },
-	'calib.characteristics.tessituraHint': { en: 'Where you live, not your edges.', fr: 'Dans votre zone de confort, et non aux extrémités de votre ambitus.' },
+	'calib.characteristics.tessituraHint': { en: 'Where you live, not your edges.', fr: 'Dans votre zone de confort, et non aux extrémités de votre étendue.' },
 	'calib.characteristics.tessituraLowLabel': { en: 'Working zone floor', fr: 'Plancher de la zone de travail' },
 	'calib.characteristics.tessituraHighLabel': { en: 'Working zone ceiling', fr: 'Plafond de la zone de travail' },
 	'calib.characteristics.tessituraInvertedNote': { en: 'The working zone\'s floor is set above its ceiling.', fr: 'Le plancher de la zone de travail est placé au-dessus de son plafond.' },
@@ -1554,7 +1537,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'profile.subtitleNamed': { en: 'Resonance profile: a map of {voice}\u2019s resonances', fr: 'Profil de résonances\u00a0: une carte des résonances de la voix \u00ab\u00a0{voice}\u00a0\u00bb' },
 	'profile.subtitleYours': { en: 'Resonance profile: a map of your voice\u2019s resonances', fr: 'Profil de résonances\u00a0: une carte des résonances de votre voix' },
 	// QUEUE row 166, RATIFIED by Dann 2026-11-10 (12:54 to 12:59): printed in place of the two above when the voice has only placeholder values (`melody/subtitle.ts`).
-	'profile.subtitlePlaceholder': { en: 'Resonance profile: placeholder values for a generic {voiceType}, not yet your own resonances.', fr: 'Profil de résonances\u00a0: valeurs par défaut pour une voix type de {voiceType}, pas encore vos propres résonances.' },
+	'profile.subtitlePlaceholder': { en: 'Resonance profile: research-based values for a {voiceType} voice. These are not yet your personal resonances.', fr: 'Profil de résonances\u00a0: des valeurs fondées sur la recherche pour le type de voix {voiceType}. Ce ne sont pas encore vos résonances personnelles.' },
 	'profile.count.1': { en: 'One', fr: 'Une' },
 	'profile.count.2': { en: 'Two', fr: 'Deux' },
 	'profile.count.3': { en: 'Three', fr: 'Trois' },
@@ -1568,11 +1551,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'profile.statusSetPlain': { en: 'Your profile is now set.', fr: 'Votre profil est maintenant établi.' },
 	// Lane 113 (brief A1 r2 item 7, DESK DEFAULT): MELODY's count takes the VOICE pane's verb from five stable core vowels, "recorded" / « capté »
 	// (`calib.pane.*`); these two reach the singer only when the profile is personal (`melody/profile-status.ts`). Was "measured" / « mesurée ». French RULED by Dann, 2026-12-08; English a DESK DEFAULT.
-	'profile.statusSetMeasuredSingular': { en: 'Your profile is now set with {count} vowel recorded.', fr: 'Votre profil est maintenant établi, avec {count} voyelle captée.' },
 	'profile.statusSetMeasuredPlural': { en: 'Your profile is now set with {count} vowels recorded.', fr: 'Votre profil est maintenant établi, avec {count} voyelles captées.' },
 	// RATIFIED by Dann 2026-11-19 09:25 (plural) and 2026-11-20 17:17 (singular): the sentence names VOICE, which is a link on the blank page, and no direction.
-	'profile.provisional.sentenceSingular': { en: 'Your {vowels} is provisional; set it in VOICE.', fr: 'Votre voyelle {vowels} est provisoire; réglez-la dans VOIX.' },
-	'profile.provisional.sentencePlural': { en: 'Your {vowels} are provisional; set them in VOICE.', fr: 'Vos voyelles {vowels} sont provisoires; réglez-les dans VOIX.' },
 
 	// ── List separators (N.34) ───────────────────
 	//    listSep hardcoded English joins. French takes no serial comma,
@@ -1587,16 +1567,16 @@ const strings: Record<string, Record<Language, string>> = {
 	// and DRAWN BY NOTHING since: both tabs now say it in one quiet line, the five
 	// `octave.*` keys below. The copy was approved by Dann on 2026-07-18 and is
 	// kept as the record, not deleted.
-	'profile.octaveNotice': { en: 'This voice line is notated in treble clef but sits an octave above the range you gave, so it\'s being read an octave lower to match your voice, as lower voices often sing treble parts. Check the score\'s clef if that\'s not right.', fr: 'Cette ligne vocale est notée en clé de sol, mais se situe une octave au-dessus de l\u2019ambitus que vous avez indiqué. Elle est donc lue une octave plus bas pour correspondre à votre voix, comme les voix graves chantent souvent des parties en clé de sol. Vérifiez la clé de la partition si ce n\u2019est pas le cas.' },
+	'profile.octaveNotice': { en: 'This voice line is notated in treble clef but sits an octave above the range you gave, so it\'s being read an octave lower to match your voice, as lower voices often sing treble parts. Check the score\'s clef if that\'s not right.', fr: 'Cette ligne vocale est notée en clé de sol, mais se situe une octave au-dessus de l\u2019étendue que vous avez indiquée. Elle est donc lue une octave plus bas pour correspondre à votre voix, comme les voix graves chantent souvent des parties en clé de sol. Vérifiez la clé de la partition si ce n\u2019est pas le cas.' },
 	// ── The voice line read an octave up or down for the singer's range (row 47) ──
 	//    RATIFIED by Dann 2026-10-08 01:20, in this wording, for both tabs. The line
 	//    reads: a circled 8, the state sentence, a middle dot, the tap. French
 	//    carries the typographic apostrophe.
-	'octave.readLower': { en: 'Voice line read an octave lower, for your range', fr: 'Ligne vocale lue une octave plus bas, pour votre ambitus' },
-	'octave.readHigher': { en: 'Voice line read an octave higher, for your range', fr: 'Ligne vocale lue une octave plus haut, pour votre ambitus' },
+	'octave.readLower': { en: 'Voice line read an octave lower, for your range', fr: 'Ligne vocale lue une octave plus bas, pour votre étendue' },
+	'octave.readHigher': { en: 'Voice line read an octave higher, for your range', fr: 'Ligne vocale lue une octave plus haut, pour votre étendue' },
 	'octave.asWrittenState': { en: 'Voice line as written', fr: 'Ligne vocale telle qu\u2019\u00e9crite' },
 	'octave.toAsWritten': { en: 'As written', fr: 'Telle qu\u2019\u00e9crite' },
-	'octave.toForRange': { en: 'Read for your range', fr: 'Lire pour votre ambitus' },
+	'octave.toForRange': { en: 'Read for your range', fr: 'Lire pour votre étendue' },
 	'profile.scoreRegionAria': { en: 'Melody', fr: 'Chant' },
 	'profile.scorePageAria': { en: 'Score page {n} of {total}', fr: 'Page {n} sur {total} de la partition' },
 	'profile.notesPageAria': { en: 'Analysis notes', fr: 'Notes d\u2019analyse' },
@@ -1605,7 +1585,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'profile.withheld.lede': { en: 'Ilya has read your score, but no voice has been measured, so there is nothing to compare this line against.', fr: 'Ilya a lu votre partition, mais aucune voix n’a été mesurée, donc il n’y a rien à quoi comparer cette ligne.' },
 	'profile.withheld.item1': { en: 'Every acoustic mark: no crossings, no timbre turns.', fr: 'Toute marque acoustique\u00a0: aucun croisement, aucun changement de timbre.' },
 	'profile.withheld.item2': { en: 'The watch list, entirely. An empty list is the truthful output here.', fr: 'La liste des points à surveiller, entièrement. Une liste vide est ici la réponse honnête.' },
-	'profile.withheld.item3': { en: 'Any reading of your range, your comfortable working zone, or your passaggio.', fr: 'Toute lecture de votre ambitus, de votre zone de travail confortable ou de votre *passaggio*.' },
+	'profile.withheld.item3': { en: 'Any reading of your range, your comfortable working zone, or your passaggio.', fr: 'Toute lecture de votre étendue, de votre zone de travail confortable ou de votre *passaggio*.' },
 	// ── NotePicker (N.50) ─────────────────
 	//    Scope B, ruled by Dann E.43: the three aria-labels, Clear, the
 	//    empty readout, and the five accidental options. The accidental
@@ -1937,7 +1917,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.colFlag':        { en: 'Flag',                         fr: 'Signalement' },
 	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
-	'insights.fit.range':          { en: 'Range containment',            fr: 'Inclusion de l\u2019ambitus' },
+	'insights.fit.range':          { en: 'Range containment',            fr: 'Inclusion dans votre étendue' },
 	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
 	'insights.fit.crossings':      { en: 'Passaggio crossings',          fr: 'Croisements de *passaggio*' },
 	// UNUSED SINCE lane 123 (the Fit table, `FitTable.svelte`, was removed). Kept and marked in place, with its ratified French.
@@ -1979,15 +1959,15 @@ const strings: Record<string, Record<Language, string>> = {
 	// for a warmer register: Dann chose option A of three, English and French, 2026-10-09 (`docs/memory/OPEN.md`, "THE INSIGHTS PAGE, REARRANGED").
 	'insights.verdict.heading':    { en: 'How this key sits for you', fr: 'Comment cette tonalité vous convient' },
 	'insights.verdict.fit':        { en: 'This key seems like a good fit for you.', fr: 'Cette tonalité semble vous convenir.' },
-	'insights.verdict.outsideRange': { en: 'This key takes the piece outside the range you typed.', fr: 'Cette tonalité place la pièce hors de l\u2019ambitus que vous avez indiqué.' },
-	'insights.verdict.outsideTessitura': { en: 'The compass fits the range you typed, but the piece\'s tessitura sits outside the comfortable working zone you typed.', fr: 'L\u2019ambitus de la pièce entre dans celui que vous avez indiqué, mais la tessiture de la pièce se situe hors de la zone de travail confortable que vous avez indiquée.' },
-	'insights.verdict.rangeOnly':  { en: 'The compass fits the range you typed, and nothing on this page compares the tessitura.', fr: 'L\u2019ambitus de la pièce entre dans celui que vous avez indiqué, et rien sur cette page ne compare la tessiture.' },
+	'insights.verdict.outsideRange': { en: 'This key takes the piece outside the range you typed.', fr: 'Cette tonalité place la pièce hors de l\u2019étendue que vous avez indiquée.' },
+	'insights.verdict.outsideTessitura': { en: 'The compass fits the range you typed, but the piece\'s tessitura sits outside the comfortable working zone you typed.', fr: 'L\u2019ambitus de la pièce entre dans l’étendue que vous avez indiquée, mais la tessiture de la pièce se situe hors de la zone de travail confortable que vous avez indiquée.' },
+	'insights.verdict.rangeOnly':  { en: 'The compass fits the range you typed, and nothing on this page compares the tessitura.', fr: 'L\u2019ambitus de la pièce entre dans l’étendue que vous avez indiquée, et rien sur cette page ne compare la tessiture.' },
 	// N.164, ruled by Dann 2026-09-25: `cannotSay` is no longer rendered. With no range typed,
 	// Insights offers the range instead (`insights.offer.*`). Kept so the ruling's history reads.
-	'insights.verdict.cannotSay':  { en: 'Without the range you typed, this page cannot say whether this key suits you.', fr: 'Sans l\u2019ambitus que vous avez indiqué, cette page ne peut pas dire si cette tonalité vous convient.' },
+	'insights.verdict.cannotSay':  { en: 'Without the range you typed, this page cannot say whether this key suits you.', fr: 'Sans l\u2019étendue que vous avez indiquée, cette page ne peut pas dire si cette tonalité vous convient.' },
 	// N.164: one sentence around a link, then a quiet decline. Both languages ratified by Dann 2026-09-25.
-	'insights.offer.before':      { en: 'This page doesn\u2019t know your range yet.', fr: 'Cette page ne connaît pas encore votre ambitus.' },
-	'insights.offer.link':        { en: 'Add your range', fr: 'Indiquez votre ambitus' },
+	'insights.offer.before':      { en: 'This page doesn\u2019t know your range yet.', fr: 'Cette page ne connaît pas encore votre étendue.' },
+	'insights.offer.link':        { en: 'Add your range', fr: 'Indiquez votre étendue' },
 	'insights.offer.after':       { en: ', and it can tell you whether this key suits you.', fr: ', et elle pourra vous dire si cette tonalité vous convient.' },
 	'insights.offer.decline':     { en: 'No thanks', fr: 'Non merci' },
 	'insights.findings.heading':   { en: 'What is flagged, by how much time you spend singing it', fr: 'Ce qui est signalé, selon le temps de chant que vous y consacrez' },
@@ -1995,11 +1975,11 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.findings.remainderOne': { en: 'One further finding prints in full on page 2.', fr: 'Une autre observation est imprimée en entier à la page 2.' },
 	'insights.findings.remainderMany': { en: '{n} further findings print in full on page 2.', fr: '{n} autres observations sont imprimées en entier à la page 2.' },
 	'insights.findings.deferredHeading': { en: 'The findings page one deferred', fr: 'Les observations reportées par la page 1' },
-	'insights.finding.rangeAbove': { en: 'The note rises above the range you typed.', fr: 'La note monte au-dessus de l\u2019ambitus que vous avez indiqué.' },
-	'insights.finding.rangeBelow': { en: 'The note drops below the range you typed.', fr: 'La note descend sous l\u2019ambitus que vous avez indiqué.' },
+	'insights.finding.rangeAbove': { en: 'The note rises above the range you typed.', fr: 'La note monte au-dessus de l\u2019étendue que vous avez indiquée.' },
+	'insights.finding.rangeBelow': { en: 'The note drops below the range you typed.', fr: 'La note descend sous l\u2019étendue que vous avez indiquée.' },
 	'insights.finding.crossing':   { en: 'Your {vowel} meets your first resonance here, so the tone will want to turn full and heady, toward a whoop.', fr: 'Votre {vowel} rencontre ici votre première résonance\u00a0: le son voudra devenir plein et de tête, vers le youhou.' },
-	'insights.finding.tighten':    { en: 'The {vowel} at the top of your range and sustained here is an exposed spot where the vowel can tighten.', fr: 'Le {vowel}, au sommet de votre ambitus et prolongé ici, est un endroit exposé où la voyelle peut se resserrer.' },
-	'insights.finding.turnover':   { en: 'The {vowel} at the top of your range and sustained here is an exposed spot where the tone can spread or press.', fr: 'Le {vowel}, au sommet de votre ambitus et prolongé ici, est un endroit exposé où le son peut s\u2019étaler ou se presser.' },
+	'insights.finding.tighten':    { en: 'The {vowel} at the top of your range and sustained here is an exposed spot where the vowel can tighten.', fr: 'Le {vowel}, au sommet de votre étendue et prolongé ici, est un endroit exposé où la voyelle peut se resserrer.' },
+	'insights.finding.turnover':   { en: 'The {vowel} at the top of your range and sustained here is an exposed spot where the tone can spread or press.', fr: 'Le {vowel}, au sommet de votre étendue et prolongé ici, est un endroit exposé où le son peut s\u2019étaler ou se presser.' },
 	'insights.finding.passaggio':  { en: 'This falls near your passaggio; expect the turn to want managing.', fr: 'Cela tombe près de votre *passaggio*; attendez-vous à devoir le gérer.' },
 	'insights.finding.timbreOpenToClose': { en: 'Your {vowel} turns open to close inside the word, so the colour shifts as you sing it.', fr: 'Votre {vowel} passe d\u2019ouvert à fermé à l\u2019intérieur du mot\u00a0: la couleur change pendant que vous le chantez.' },
 	'insights.finding.timbreCloseToOpen': { en: 'Your {vowel} turns close to open inside the word, so the colour shifts as you sing it.', fr: 'Votre {vowel} passe de fermé à ouvert à l\u2019intérieur du mot\u00a0: la couleur change pendant que vous le chantez.' },
@@ -2012,12 +1992,12 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.method.silent':      { en: 'Method: no voice has been measured, so nothing on this page is computed from one.', fr: 'Méthode\u00a0: aucune voix n\u2019a été mesurée, donc rien sur cette page n\u2019en est calculé.' },
 	// QUEUE row 166. RATIFIED: the lede, Dann 2026-11-09 16:13, cut to its first sentence by Dann 2026-11-10 12:56 (pinned in `ratified-lines.test.ts`). It is shown only for a
 	// voice declared as one of eight types and not calibrated (`analyze-score-adapter.ts`, `generic`); {voiceType} is the staff the values came from (`borrowedStaffLabel`, `voiceTypes.ts`, on the Tier 1 id alone), so a bass who typed octavist reads "bass" (lane 74, item 3).
-	'insights.generic.lede':       { en: 'These findings use placeholder values for a generic {voiceType}, not your specific voice.', fr: 'Ces constats reposent sur des valeurs par défaut pour une voix type de {voiceType}, et non sur votre voix en particulier.' },
+	'insights.generic.lede':       { en: 'INSIGHTS is using research-based values for a {voiceType} voice, not your own samples. Sample the seven core vowels in vocal fry, in VOICE, to make these findings yours.', fr: 'Les APERÇUS utilisent des valeurs fondées sur la recherche pour le type de voix {voiceType}, et non vos propres échantillons. Échantillonnez les sept voyelles de base en friture vocale, dans VOIX, pour que ces constats deviennent les vôtres.' },
 	// RATIFIED by Dann 2026-11-10 (row 166): the method line for those findings, which names no calibration and no date.
-	'insights.method.generic.typed':   { en: 'Method: computed from placeholder values, the voice characteristics you typed, and the score as sung, including repeats.', fr: 'Méthode\u00a0: calculé à partir de valeurs par défaut, des caractéristiques vocales que vous avez indiquées et de la partition telle que chantée, reprises comprises.' },
-	'insights.method.generic.untyped': { en: 'Method: computed from placeholder values and the score as sung, including repeats.', fr: 'Méthode\u00a0: calculé à partir de valeurs par défaut et de la partition telle que chantée, reprises comprises.' },
+	'insights.method.generic.typed':   { en: 'Method: drawn from research-based values for the voice type you chose (Bozeman 2021; Mitton 2020), the voice characteristics you typed, and the score as sung, including repeats.', fr: 'Méthode\u00a0: tiré de valeurs fondées sur la recherche pour le type de voix que vous avez choisi (Bozeman 2021; Mitton 2020), des caractéristiques vocales que vous avez indiquées et de la partition telle que chantée, reprises comprises.' },
+	'insights.method.generic.untyped': { en: 'Method: drawn from research-based values for the voice type you chose (Bozeman 2021; Mitton 2020) and the score as sung, including repeats.', fr: 'Méthode\u00a0: tiré de valeurs fondées sur la recherche pour le type de voix que vous avez choisi (Bozeman 2021; Mitton 2020) et de la partition telle que chantée, reprises comprises.' },
 	// Lane 148 fix 4 (Dann 2026-12-14): the page with a score and no measured voice. They replace `insights.silence.unmeasured` and `.findings`.
-	'insights.silence.begins':     { en: 'INSIGHTS begins with your voice. Set it up in VOICE, and this page shows how the piece sits in it.', fr: 'APERÇUS commence par votre voix. Configurez-la dans VOIX, et cette page montre comment la pièce s\u2019y place.' },
+	'insights.silence.begins':     { en: 'INSIGHTS begins with your voice. In VOICE, sample your seven core vowels in vocal fry or choose a voice type, and this page shows how the piece sits in it.', fr: 'Les APERÇUS commencent par votre voix. Dans VOIX, échantillonnez vos sept voyelles de base en friture vocale ou choisissez un type de voix, et cette page montre comment la pièce s’y place.' },
 	'insights.silence.openVoice':  { en: 'Open VOICE', fr: 'Ouvrir VOIX' },
 	// The blank-state ask, three forms, RATIFIED by Dann 2026-11-19 09:13 to 09:25 (`ratified-blank-state-blurbs_2026-11-19.md`, sections 3 and 4): the voice comes before the score. `noScore` was N.203's line 27 (RATIFIED 2026-11-16) and is reworded: the blurb that stood in its first sentence is now the page's own (`insights.blank`, `profile.blank`), and "the INPUT pane" loses its direction word. `noVoice` is ratified and read by nothing yet: a page with a score and no voice is not blank (lane 78, brief section 4, step 2).
 	'insights.silence.noScore':    { en: 'Add a score in INPUT to begin.', fr: 'Ajoutez une partition dans ENTRÉE pour commencer.' },
@@ -2027,7 +2007,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.blank': { en: 'INSIGHTS looks at how your voice meets your score, and comments on what it finds.', fr: 'Les APERÇUS observent la rencontre de votre voix et de votre partition, et commentent ce qu\u2019ils y trouvent.' },
 	// The method line of the page with no score (sheet lines 28 and 29, RATIFIED 2026-11-16). The third line, for a voice with nothing usable and no placeholder profile, `insights.method.noScore.none` (RATIFIED 2026-11-16 01:28), is RETIRED: the companion's table (`ratified-blank-state-blurbs_2026-11-19.md`, section 2 and its 2026-11-20 correction 1) gives that page both asks and no NOTES.
 	'insights.method.noScore.samples': { en: 'Method: from your resonance profile, measured in VOICE.', fr: 'Méthode\u00a0: à partir de votre profil de résonances, mesuré dans VOIX.' },
-	'insights.method.noScore.generic': { en: 'Method: from placeholder values, until you record your own vowels.', fr: 'Méthode\u00a0: à partir de valeurs par défaut, jusqu\u2019à ce que vous captiez vos propres voyelles.' },
+	'insights.method.noScore.generic': { en: 'Method: drawn from research-based values for the voice type you chose (Bozeman 2021; Mitton 2020), until you sample the seven core vowels in vocal fry, in VOICE.', fr: 'Méthode\u00a0: tiré de valeurs fondées sur la recherche pour le type de voix que vous avez choisi (Bozeman 2021; Mitton 2020), jusqu’à ce que vous échantillonniez les sept voyelles de base en friture vocale, dans VOIX.' },
 	// N.123, phonation time: all RATIFIED by Dann 2026-09-23 unless marked
 	// (`docs/sessions/insights-phonation-time_r1_2026-09-22.md`).
 	'insights.phonation.heading':  { en: 'Phonation time',               fr: 'Temps de phonation' },
@@ -2079,7 +2059,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// every French row RATIFIED by Dann 2026-09-23 01:57
 	// (`docs/sessions/brief-code-tessituragram_r1_2026-09-23.md` §5).
 	// Unrendered since r2 (the range field is gone), kept as ratified.
-	'insights.figure.rangeLabel':  { en: 'your range, {low} to {high}',  fr: 'votre ambitus, {low} à {high}' },
+	'insights.figure.rangeLabel':  { en: 'your range, {low} to {high}',  fr: 'votre étendue, {low} à {high}' },
 	// UNUSED SINCE lane 123 (the tessituragram was removed; `PitchSeconds.svelte` draws the figure now). Kept and marked in place, with its ratified French.
 	'insights.figure.tessitura':   { en: 'tessitura',                    fr: 'tessiture' },
 	'insights.figure.lowest':      { en: '{pitch} lowest',               fr: '{pitch} la plus grave' },
@@ -2143,7 +2123,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// The "unlikely" paragraph when only one reason, or a note out of range, exists: the next five, French RATIFIED by Dann 2026-10-12 11:48 (`docs/sessions/draft-french-owed_r1_2026-10-12.md`, section A); primo and secondo passaggio in full, 11:49 (`PRODUCT.md`).
 	'insights.r2.unlikely.share':  { en: 'In this key, {n} percent of the singing lies above your primo passaggio, {primo}.', fr: 'Dans cette tonalité, {n} % du chant se situe au-dessus de votre *primo passaggio*, {primo}.' },
 	'insights.r2.unlikely.held':   { en: 'In this key, bar {bar} holds {a} {pitch} {vowel} for about {s} seconds, above your secondo passaggio, {secondo}.', fr: 'Dans cette tonalité, la mesure {bar} prolonge un {vowel} sur {pitch} pendant environ {s} secondes, au-dessus de votre *secondo passaggio*, {secondo}.' },
-	'insights.r2.unlikely.range':  { en: 'Bar {bar} reaches {a} {pitch}, outside the range you typed, {low} to {high}.', fr: 'La mesure {bar} atteint {pitch}, hors de votre ambitus, {low} à {high}, tel que vous l’avez indiqué.' },
+	'insights.r2.unlikely.range':  { en: 'Bar {bar} reaches {a} {pitch}, outside the range you typed, {low} to {high}.', fr: 'La mesure {bar} atteint {pitch}, hors de votre étendue, {low} à {high}, telle que vous l’avez indiquée.' },
 	'insights.r2.unlikely.alone':  { en: 'This feature makes this song an unlikely fit for your voice as written.', fr: 'Cet élément fait que cette pièce, telle qu’écrite, a peu de chances de convenir à votre voix.' },
 	// The same two lines after the singer moves the song to another key: « dans cette tonalité » for « telle qu’écrite », RULED by Dann
 	// 2026-12-09 01:17 Toronto (walk 5, project thread). The English follows the French.
@@ -2151,11 +2131,11 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.r2.unlikely.alone.inKey':  { en: 'This feature makes this song an unlikely fit for your voice in this key.', fr: 'Cet élément fait que cette pièce, dans cette tonalité, a peu de chances de convenir à votre voix.' },
 	// RETIRED by N.182 (row 71, 2026-11-01), with their pins, `CONTRACT.md` section 1 item 11a: `insights.r2.noBetterKey`, `.better.tone`, `.better.interval`, `.inKey`, `.inKeyShare`, `.compare`. Each named one key as the better one; the search's words are `insights.key.*`.
 	// Rows 3 and 4.
-	'insights.r2.reason.range':    { en: 'Range',                         fr: 'Ambitus' },
+	'insights.r2.reason.range':    { en: 'Range',                         fr: 'Étendue' },
 	'insights.r2.reason.key':      { en: 'What another key would change', fr: 'Ce que changerait une autre tonalité' },
 	// Row 6; its outside form: French RATIFIED by Dann 2026-10-12 11:48 (`docs/sessions/draft-french-owed_r1_2026-10-12.md`, section A); primo and secondo passaggio in full, 11:49 (`PRODUCT.md`).
-	'insights.r2.range.inside':    { en: 'Compass {low} to {high} sits inside your range, {lo} to {hi}, typed.', fr: 'L’ambitus de la pièce, {low} à {high}, entre dans le vôtre, {lo} à {hi}, tel que vous l’avez indiqué.' },
-	'insights.r2.range.outside':   { en: 'Compass {low} to {high} reaches outside your range, {lo} to {hi}, typed.', fr: 'L’ambitus de la pièce, {low} à {high}, dépasse le vôtre, {lo} à {hi}, tel que vous l’avez indiqué.' },
+	'insights.r2.range.inside':    { en: 'Compass {low} to {high} sits inside your range, {lo} to {hi}, typed.', fr: 'L’ambitus de la pièce, {low} à {high}, entre dans votre étendue, {lo} à {hi}, telle que vous l’avez indiquée.' },
+	'insights.r2.range.outside':   { en: 'Compass {low} to {high} reaches outside your range, {lo} to {hi}, typed.', fr: 'L’ambitus de la pièce, {low} à {high}, dépasse votre étendue, {lo} à {hi}, telle que vous l’avez indiquée.' },
 	// Row 7; its form with time above the secondo passaggio: French RATIFIED by Dann 2026-10-12 11:48 (`docs/sessions/draft-french-owed_r1_2026-10-12.md`, section A); primo and secondo passaggio in full, 11:49 (`PRODUCT.md`).
 	'insights.r2.primo.none':      { en: '{n} percent of the singing lies at or above your primo passaggio, {p}, and none above your secondo passaggio, {s}.', fr: '{n} % du chant se situe sur votre *primo passaggio*, {p}, ou au-dessus, et rien au-dessus de votre *secondo passaggio*, {s}.' },
 	'insights.r2.primo.some':      { en: '{n} percent of the singing lies at or above your primo passaggio, {p}, and {m} percent above your secondo passaggio, {s}.', fr: '{n} % du chant se situe sur votre *primo passaggio*, {p}, ou au-dessus, et {m} % au-dessus de votre *secondo passaggio*, {s}.' },
@@ -2175,8 +2155,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.r2.cycles.within':   { en: '{n} within your comfortable working zone, {low} to {high}, typed', fr: '{n} dans votre zone de travail confortable, {low} à {high}, telle que vous l’avez indiquée' },
 	'insights.r2.cycles.above':    { en: '{n} above your comfortable working zone',      fr: '{n} au-dessus de votre zone de travail confortable' },
 	// Rows 15 to 20, and a vowel with no fR1.
-	'insights.r2.vowels.against':  { en: 'against where each vowel turns in your voice', fr: 'selon la hauteur où chaque voyelle change de timbre dans votre voix' },
-	'insights.r2.vowels.against.generic': { en: 'against where each vowel turns in a generic {voiceType}', fr: 'selon la hauteur où chaque voyelle change de timbre pour une voix type de {voiceType}' },
+	'insights.r2.vowels.against':  { en: 'where each vowel changes timbre in your voice', fr: 'où chaque voyelle change de timbre dans votre voix' },
+	'insights.r2.vowels.against.generic': { en: 'where each vowel changes timbre in a {voiceType} voice', fr: 'où chaque voyelle change de timbre pour le type de voix {voiceType}' },
 	'insights.r2.vowels.ring':     { en: '{n}% of your singing lies past the turn.', fr: '{n} % de votre chant se situe après le changement de timbre.' },
 	'insights.r2.vowels.before':   { en: 'before the turn',               fr: 'avant le changement de timbre' },
 	'insights.r2.vowels.past':     { en: 'past the turn',                 fr: 'après le changement de timbre' },
@@ -2186,7 +2166,6 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.r2.vowels.noTurn':   { en: '{s}, no first resonance in your calibration', fr: '{s}, aucune première résonance mesurée lors de votre calibration' },
 
 	// QUEUE row 167, RATIFIED by Dann 2026-11-19 09:43 (English) and 09:52 (French) (`docs/sessions/ratified-voice-type-stand-ins_2026-11-19.md`, sections 3 and 5): the line on the page that names a borrowing. {type} is the Tier 1 name of the singer's declared type, so the French is masculine for all three; {borrowed} is the staff (`voiceType.staff.*`).
-	'placeholder.borrowing': { en: 'The field has not yet published resonance values for a {type}, so Ilya is using its {borrowed} values until you sample your own vowels in VOICE.', fr: 'La recherche n\u2019a pas encore publié de valeurs de résonance pour un {type}. Ilya utilise donc ses valeurs de {borrowed} jusqu\u2019à ce que vous échantillonniez vos propres voyelles dans VOIX.' },
 
 	// ── Placeholder vowels (QUEUE row 69; Dann 2026-10-11, `OPEN.md` "STAND-INS ARE LABELLED") ──
 	//    A vowel the singer has not sampled carries a stand-in fR1 (row 17). The
@@ -2196,30 +2175,24 @@ const strings: Record<string, Record<Language, string>> = {
 	//    THE WORD \"SUNG\""). Insights uses these two; Markup uses the `.markup`
 	//    pair below, whose last sentence names the hollow head (Dann 20:06, `OPEN.md`,
 	//    "PLACEHOLDER TURNING NOTES ARE HOLLOW").
-	'placeholder.line.many': { en: 'Your {vowels} use placeholder values until you sample them in vocal fry, which you can do anytime in VOICE. Findings that rest on a placeholder are drawn dashed.', fr: 'Vos voyelles {vowels} reposent sur des valeurs par défaut jusqu\u2019à ce que vous les échantillonniez en friture vocale, ce que vous pouvez faire à tout moment dans VOIX. Les constats qui en dépendent sont tracés en pointillé.' },
-	'placeholder.line.one': { en: 'Your {vowels} uses a placeholder value until you sample it in vocal fry, which you can do anytime in VOICE. Findings that rest on it are drawn dashed.', fr: 'Votre voyelle {vowels} repose sur une valeur par défaut jusqu\u2019à ce que vous l\u2019échantillonniez en friture vocale, ce que vous pouvez faire à tout moment dans VOIX. Les constats qui en dépendent sont tracés en pointillé.' },
+	'placeholder.line.many': { en: 'Your {vowels} use synthetic values until you sample them in vocal fry, which you can do anytime in VOICE. Findings that rest on synthetic values are drawn dashed.', fr: 'Vos voyelles {vowels} reposent sur des valeurs de synthèse jusqu’à ce que vous les échantillonniez en friture vocale, ce que vous pouvez faire à tout moment dans VOIX. Les constats qui reposent sur des valeurs de synthèse sont tracés en pointillé.' },
+	'placeholder.line.one': { en: 'Your {vowels} uses a synthetic value until you sample it in vocal fry, which you can do anytime in VOICE. Findings that rest on a synthetic value are drawn dashed.', fr: 'Votre voyelle {vowels} repose sur une valeur de synthèse jusqu’à ce que vous l’échantillonniez en friture vocale, ce que vous pouvez faire à tout moment dans VOIX. Les constats qui reposent sur une valeur de synthèse sont tracés en pointillé.' },
 	// Lane 68 (Dann 2026-11-18 13:53 to 14:00; English his own words, French RATIFIED 13:56): the line at the top of INSIGHTS and MELODY when something is sampled and the voice is not yet personal (fewer than 5 stable core vowels). {n}, {m}, {vowels} as `calib.pane.belowCore`; with {n} 0 the list and its parentheses are left out (`placeholder-line.ts`). It replaces `placeholder.line.many` and `.one` while it shows.
-	'placeholder.line.belowCore': { en: 'To complete your personal vowel space, Ilya needs you to sample at least 5 of these 6 core vowels: [i], [e], [\u025b], [\u0251], [o], and [u]. You have sampled {n} so far ({vowels}). Until you provide {m} more, unsampled vowels are assigned placeholder values. Findings that rest on a placeholder are drawn dashed. You can add new fry samples anytime in VOICE.', fr: 'Pour compl\u00e9ter votre espace vocalique personnel, Ilya a besoin que vous \u00e9chantillonniez au moins 5 de ces 6 voyelles de base\u00a0: [i], [e], [\u025b], [\u0251], [o] et [u]. Vous en avez \u00e9chantillonn\u00e9 {n} jusqu\u2019ici ({vowels}). D\u2019ici \u00e0 ce que vous en fournissiez {m} de plus, les voyelles non \u00e9chantillonn\u00e9es re\u00e7oivent des valeurs par d\u00e9faut. Les constats qui en d\u00e9pendent sont trac\u00e9s en pointill\u00e9. Vous pouvez ajouter de nouveaux \u00e9chantillons en friture vocale \u00e0 tout moment dans VOIX.' },
-	'placeholder.line.belowCoreOne': { en: 'To complete your personal vowel space, Ilya needs you to sample at least 5 of these 6 core vowels: [i], [e], [\u025b], [\u0251], [o], and [u]. You have sampled {n} so far ({vowels}). Until you provide 1 more, unsampled vowels are assigned placeholder values. Findings that rest on a placeholder are drawn dashed. You can add new fry samples anytime in VOICE.', fr: 'Pour compl\u00e9ter votre espace vocalique personnel, Ilya a besoin que vous \u00e9chantillonniez au moins 5 de ces 6 voyelles de base\u00a0: [i], [e], [\u025b], [\u0251], [o] et [u]. Vous en avez \u00e9chantillonn\u00e9 {n} jusqu\u2019ici ({vowels}). D\u2019ici \u00e0 ce que vous en fournissiez une de plus, les voyelles non \u00e9chantillonn\u00e9es re\u00e7oivent des valeurs par d\u00e9faut. Les constats qui en d\u00e9pendent sont trac\u00e9s en pointill\u00e9. Vous pouvez ajouter de nouveaux \u00e9chantillons en friture vocale \u00e0 tout moment dans VOIX.' },
 	// Strophic lane A, RATIFIED by Dann 2026-11-12 12:58 (`OPEN.md`, "STROPHIC VERSE LABELS, EN AND FR"): the label above a later pass's first bar (%s the verse), and the tag on the bar number at a system start inside a later pass (%m the printed bar, %v the verse). Full word, no abbreviation.
 	'markup.verseLabel': { en: 'Verse %s', fr: 'Couplet %s' },
 	'markup.verseTag': { en: '%m \u00b7 verse %v', fr: '%m \u00b7 couplet %v' },
-	'placeholder.line.markup.many': { en: 'Your {vowels} use placeholder values until you sample them in vocal fry, which you can do anytime in VOICE. Findings that rest on a placeholder are drawn hollow or dashed.', fr: 'Vos voyelles {vowels} reposent sur des valeurs par défaut jusqu\u2019à ce que vous les échantillonniez en friture vocale, ce que vous pouvez faire à tout moment dans VOIX. Les constats qui en dépendent sont tracés évidés ou en pointillé.' },
-	'placeholder.line.markup.one': { en: 'Your {vowels} uses a placeholder value until you sample it in vocal fry, which you can do anytime in VOICE. Findings that rest on it are drawn hollow or dashed.', fr: 'Votre voyelle {vowels} repose sur une valeur par défaut jusqu\u2019à ce que vous l\u2019échantillonniez en friture vocale, ce que vous pouvez faire à tout moment dans VOIX. Les constats qui en dépendent sont tracés évidés ou en pointillé.' },
-	'placeholder.line.markup.belowCore': { en: 'To complete your personal vowel space, Ilya needs you to sample at least 5 of these 6 core vowels: [i], [e], [\u025b], [\u0251], [o], and [u]. You have sampled {n} so far ({vowels}). Until you provide {m} more, unsampled vowels are assigned placeholder values. Findings that rest on a placeholder are drawn hollow or dashed. You can add new fry samples anytime in VOICE.', fr: 'Pour compl\u00e9ter votre espace vocalique personnel, Ilya a besoin que vous \u00e9chantillonniez au moins 5 de ces 6 voyelles de base\u00a0: [i], [e], [\u025b], [\u0251], [o] et [u]. Vous en avez \u00e9chantillonn\u00e9 {n} jusqu\u2019ici ({vowels}). D\u2019ici \u00e0 ce que vous en fournissiez {m} de plus, les voyelles non \u00e9chantillonn\u00e9es re\u00e7oivent des valeurs par d\u00e9faut. Les constats qui en d\u00e9pendent sont trac\u00e9s \u00e9vid\u00e9s ou en pointill\u00e9. Vous pouvez ajouter de nouveaux \u00e9chantillons en friture vocale \u00e0 tout moment dans VOIX.' },
-	'placeholder.line.markup.belowCoreOne': { en: 'To complete your personal vowel space, Ilya needs you to sample at least 5 of these 6 core vowels: [i], [e], [\u025b], [\u0251], [o], and [u]. You have sampled {n} so far ({vowels}). Until you provide 1 more, unsampled vowels are assigned placeholder values. Findings that rest on a placeholder are drawn hollow or dashed. You can add new fry samples anytime in VOICE.', fr: 'Pour compl\u00e9ter votre espace vocalique personnel, Ilya a besoin que vous \u00e9chantillonniez au moins 5 de ces 6 voyelles de base\u00a0: [i], [e], [\u025b], [\u0251], [o] et [u]. Vous en avez \u00e9chantillonn\u00e9 {n} jusqu\u2019ici ({vowels}). D\u2019ici \u00e0 ce que vous en fournissiez une de plus, les voyelles non \u00e9chantillonn\u00e9es re\u00e7oivent des valeurs par d\u00e9faut. Les constats qui en d\u00e9pendent sont trac\u00e9s \u00e9vid\u00e9s ou en pointill\u00e9. Vous pouvez ajouter de nouveaux \u00e9chantillons en friture vocale \u00e0 tout moment dans VOIX.' },
+	'placeholder.line.markup.many': { en: 'Your {vowels} use synthetic values until you sample them in vocal fry, which you can do anytime in VOICE. Findings that rest on synthetic values are drawn hollow or dashed.', fr: 'Vos voyelles {vowels} reposent sur des valeurs de synthèse jusqu’à ce que vous les échantillonniez en friture vocale, ce que vous pouvez faire à tout moment dans VOIX. Les constats qui reposent sur des valeurs de synthèse sont tracés évidés ou en pointillé.' },
+	'placeholder.line.markup.one': { en: 'Your {vowels} uses a synthetic value until you sample it in vocal fry, which you can do anytime in VOICE. Findings that rest on a synthetic value are drawn hollow or dashed.', fr: 'Votre voyelle {vowels} repose sur une valeur de synthèse jusqu’à ce que vous l’échantillonniez en friture vocale, ce que vous pouvez faire à tout moment dans VOIX. Les constats qui reposent sur une valeur de synthèse sont tracés évidés ou en pointillé.' },
 	//    A comment, and the vowel figure's caption, saying in their own sentence
 	//    that they rest on a placeholder. RATIFIED by Dann 2026-10-11 19:42 to 19:51,
 	//    both languages (`OPEN.md`, "ROW 69's FRENCH AND THE WORD \"SUNG\""); the
 	//    comment's second sentence, the remedy, RATIFIED 19:49.
-	'placeholder.comment': { en: 'This finding rests on a placeholder value for {vowel}. To replace it with your own value, sample {vowel} in vocal fry.', fr: 'Ce constat repose sur une valeur par défaut pour la voyelle {vowel}. Pour obtenir votre propre valeur, échantillonnez {vowel} en friture vocale.' },
+	'placeholder.comment': { en: 'This finding rests on a synthetic value for {vowel}. To replace it with your own value, sample {vowel} in vocal fry.', fr: 'Ce constat repose sur une valeur de synthèse pour la voyelle {vowel}. Pour obtenir votre propre valeur, échantillonnez {vowel} en friture vocale.' },
 	// Step 8 (Dann's rule of 2026-11-10 12:56, one gentle pointer to personalizing per page): for a voice with only placeholder values the page and the lede already point to sampling, so a finding keeps the line above less its remedy sentence. Text: `placeholder.comment`, character for character, less its last sentence.
-	'placeholder.comment.generic': { en: 'This finding rests on a placeholder value for {vowel}.', fr: 'Ce constat repose sur une valeur par défaut pour la voyelle {vowel}.' },
 	// LANE 120: an acoustic-event note whose places rest on several placeholder vowels. DESK DRAFT, English and French, not ruled.
-	'placeholder.event.many': { en: 'This finding rests on placeholder values for {vowels}. To replace them with your own values, sample these vowels in vocal fry.', fr: 'Ce constat repose sur des valeurs par défaut pour les voyelles {vowels}. Pour obtenir vos propres valeurs, échantillonnez ces voyelles en friture vocale.' },
-	'placeholder.event.many.generic': { en: 'This finding rests on placeholder values for {vowels}.', fr: 'Ce constat repose sur des valeurs par défaut pour les voyelles {vowels}.' },
-	'placeholder.turns.one': { en: 'The turn of {vowels} rests on a placeholder value, so its bar is drawn dashed.', fr: 'Le changement de timbre de la voyelle {vowels} repose sur une valeur par défaut\u00a0: sa barre est tracée en pointillé.' },
-	'placeholder.turns.many': { en: 'The turns of {vowels} rest on placeholder values, so their bars are drawn dashed.', fr: 'Les changements de timbre des voyelles {vowels} reposent sur des valeurs par défaut\u00a0: leurs barres sont tracées en pointillé.' },
+	'placeholder.event.many': { en: 'This finding rests on synthetic values for {vowels}. To replace them with your own values, sample these vowels in vocal fry.', fr: 'Ce constat repose sur des valeurs de synthèse pour les voyelles {vowels}. Pour obtenir vos propres valeurs, échantillonnez ces voyelles en friture vocale.' },
+	'placeholder.turns.one': { en: 'The turn of {vowels} rests on a synthetic value, so its bar is drawn dashed.', fr: 'Le changement de timbre de la voyelle {vowels} repose sur une valeur de synthèse\u00a0: sa barre est tracée en pointillé.' },
+	'placeholder.turns.many': { en: 'The turns of {vowels} rest on synthetic values, so their bars are drawn dashed.', fr: 'Les changements de timbre des voyelles {vowels} reposent sur des valeurs de synthèse\u00a0: leurs barres sont tracées en pointillé.' },
 	// Row 21, « plis vocaux » by the ruling of 04:12.
 	// QUEUE row 79: Insights' notes are endnotes (Dann 2026-10-11 21:54, `PRODUCT.md` "No empty space mid-document", rule 7):
 	// a section headed "Notes" / « Notes » at the end, before the sources box, the method line its last item.
@@ -2236,8 +2209,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.event.whoop.treble.question': { en: 'What helps the vowel open as the pitch rises?', fr: 'Qu\u2019est-ce qui aide la voyelle à s\u2019ouvrir à mesure que la hauteur monte?' }, // RULED 15:23
 	'insights.event.whoop.men.fact': { en: 'Here the pitch reaches the vowel’s first resonance, and the sound tends to grow rounder (a \u201chooty\u201d quality).', fr: 'Ici, la hauteur atteint la première résonance de la voyelle, et le son tend à s\u2019arrondir (une sonorité de type «\u00a0youhou\u00a0»).' }, // RULED 15:24
 	'insights.event.whoop.men.question': { en: 'What helps the vowel keep its own colour here?', fr: 'Qu\u2019est-ce qui aide la voyelle à garder ici sa propre couleur?' }, // RULED 15:24
-	'insights.event.whoop.bass.fact': { en: 'This note also sits near the top of your range.', fr: 'Cette note se situe aussi près du sommet de votre ambitus.' }, // RULED 15:25
-	'insights.event.whoop.bass.fact.many': { en: 'These notes also sit near the top of your range.', fr: 'Ces notes se situent aussi près du sommet de votre ambitus.' }, // DESK DRAFT: the ruled line for several notes
+	'insights.event.whoop.bass.fact': { en: 'This note also sits near the top of your range.', fr: 'Cette note se situe aussi près du sommet de votre étendue.' }, // RULED 15:25
+	'insights.event.whoop.bass.fact.many': { en: 'These notes also sit near the top of your range.', fr: 'Ces notes se situent aussi près du sommet de votre étendue.' }, // DESK DRAFT: the ruled line for several notes
 	'insights.event.whoop.close': { en: 'For close vowels such as [i] and [u], this point comes at a lower pitch than for open vowels.', fr: 'Pour les voyelles fermées comme [i] et [u], ce point se situe à une hauteur plus grave que pour les voyelles ouvertes.' }, // RULED 15:27
 	'insights.event.handoff.fact': { en: 'Here the sustained vowel sits where the strongest part of the tone passes from the vowel’s second resonance to its first.', fr: 'Ici, la voyelle soutenue se situe là où la partie la plus puissante du son passe de la deuxième résonance de la voyelle à la première.' }, // RULED 15:28
 	'insights.event.handoff.question': { en: 'What helps the tone stay even through the change?', fr: 'Qu\u2019est-ce qui aide le son à rester égal pendant ce changement?' }, // RULED 15:28
@@ -2397,7 +2370,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'voiceIntake.top.3': { en: 'It works in practice when I prepare it.', fr: 'Cela fonctionne à l\u2019étude quand je le prépare.' },
 	'voiceIntake.top.4': { en: 'It is reliable in performance most of the time.', fr: 'C\u2019est fiable en concert la plupart du temps.' },
 	'voiceIntake.top.5': { en: 'It is reliable, and I can colour it as I choose.', fr: 'C\u2019est fiable, et je peux le colorer à mon gré.' },
-	'voiceIntake.bottom.stem': { en: 'How is the bottom of your range right now?', fr: 'Où en est le bas de votre ambitus en ce moment?' },
+	'voiceIntake.bottom.stem': { en: 'How is the bottom of your range right now?', fr: 'Où en est le bas de votre étendue en ce moment?' },
 	'voiceIntake.bottom.1': { en: 'The lowest notes do not sound reliably yet.', fr: 'Les notes les plus graves ne sortent pas encore de façon fiable.' },
 	'voiceIntake.bottom.2': { en: 'The notes sound, but they lack body.', fr: 'Les notes sortent, mais elles manquent de corps.' },
 	'voiceIntake.bottom.3': { en: 'They carry when I prepare them.', fr: 'Elles portent quand je les prépare.' },
@@ -2450,7 +2423,6 @@ const strings: Record<string, Record<Language, string>> = {
 	// shown under the Tier 1 group when the singer picks contralto, countertenor, or bass-baritone (`voiceTypeBorrowingNote`, `voiceTypes.ts`; both pickers). Assembled by the desk from
 	// `placeholder.borrowing` (ratified 09:43 and 09:52) and `calib.pane.notSure` (ratified 11:59); the only new clause is the join, built on `sheet.provenance`. The key name is a DESK DEFAULT.
 	// {type} is the Tier 1 name and {borrowed} the staff (`placeholder.borrowing`'s two tokens). The apostrophe in « n’a » is U+2019, as in every French string here (OQLF).
-	'voiceType.borrowing': { en: 'The field has not yet published resonance values for a {type}. Ilya can start from the {borrowed} staff, or you can record your vowels in vocal fry and Ilya works from your own voice.', fr: 'La recherche n\u2019a pas encore publié de valeurs de résonance pour un {type}. Ilya peut partir de la portée de {borrowed}, ou vous pouvez capter vos voyelles en friture vocale et Ilya travaille à partir de votre propre voix.' },
 	'voiceType.hint': { en: 'Choose the category you use for yourself. You can add a more specific one.', fr: 'Choisissez la catégorie que vous utilisez pour vous-même. Vous pouvez en préciser une plus fine.' },
 	'voiceType.more': { en: 'More specific (optional)', fr: 'Plus précis (facultatif)' },
 	'voiceType.other': { en: 'Other (type your own)', fr: 'Autre (saisissez le vôtre)' },
@@ -2507,13 +2479,13 @@ const strings: Record<string, Record<Language, string>> = {
 	// The heading, re-ruled 2026-09-28: English Dann's (19:47), French the desk's
 	// proposal ruled by Dann (19:48); « Pour votre considération » set aside as a calque.
 	'watch.header': { en: 'For your consideration', fr: '\u00c0 consid\u00e9rer' },
-	'watch.line.rangeBelow': { en: 'Bar {bar} drops below the range you gave.', fr: 'Mesure {bar}\u00a0: la note descend sous l\u2019ambitus que vous avez indiqué.' },
-	'watch.line.rangeAbove': { en: 'Bar {bar} rises above the range you gave.', fr: 'Mesure {bar}\u00a0: la note monte au-dessus de l\u2019ambitus que vous avez indiqué.' },
-	'watch.line.rangeBelowTranspose': { en: 'Bar {bar} drops below the range you gave; you may want to transpose {phrase}.', fr: 'Mesure {bar}\u00a0: la note descend sous l\u2019ambitus que vous avez indiqué; vous pouvez songer à transposer {phrase}.' },
-	'watch.line.rangeAboveTranspose': { en: 'Bar {bar} rises above the range you gave; you may want to transpose {phrase}.', fr: 'Mesure {bar}\u00a0: la note monte au-dessus de l\u2019ambitus que vous avez indiqué; vous pouvez songer à transposer {phrase}.' },
+	'watch.line.rangeBelow': { en: 'Bar {bar} drops below the range you gave.', fr: 'Mesure {bar}\u00a0: la note descend sous l\u2019étendue que vous avez indiquée.' },
+	'watch.line.rangeAbove': { en: 'Bar {bar} rises above the range you gave.', fr: 'Mesure {bar}\u00a0: la note monte au-dessus de l\u2019étendue que vous avez indiquée.' },
+	'watch.line.rangeBelowTranspose': { en: 'Bar {bar} drops below the range you gave; you may want to transpose {phrase}.', fr: 'Mesure {bar}\u00a0: la note descend sous l\u2019étendue que vous avez indiquée; vous pouvez songer à transposer {phrase}.' },
+	'watch.line.rangeAboveTranspose': { en: 'Bar {bar} rises above the range you gave; you may want to transpose {phrase}.', fr: 'Mesure {bar}\u00a0: la note monte au-dessus de l\u2019étendue que vous avez indiquée; vous pouvez songer à transposer {phrase}.' },
 	'watch.line.crossing': { en: 'Bar {bar}: your {vowel} meets your first resonance here, so the tone will want to turn full and heady, toward a whoop.', fr: 'Mesure {bar}\u00a0: votre {vowel} rencontre ici votre première résonance, de sorte que le son voudra devenir plein et de tête, vers le youhou.' },
-	'watch.line.tighten': { en: 'Bar {bar}: the {vowel} at the top of your range and sustained here is an exposed spot where the vowel can tighten.', fr: 'Mesure {bar}\u00a0: le {vowel}, au sommet de votre ambitus et prolongé ici, est un endroit exposé où la voyelle peut se resserrer.' },
-	'watch.line.turnover': { en: 'Bar {bar}: the {vowel} at the top of your range and sustained here is an exposed spot where the tone can spread or press.', fr: 'Mesure {bar}\u00a0: le {vowel}, au sommet de votre ambitus et prolongé ici, est un endroit exposé où le son peut s\u2019étaler ou se presser.' },
+	'watch.line.tighten': { en: 'Bar {bar}: the {vowel} at the top of your range and sustained here is an exposed spot where the vowel can tighten.', fr: 'Mesure {bar}\u00a0: le {vowel}, au sommet de votre étendue et prolongé ici, est un endroit exposé où la voyelle peut se resserrer.' },
+	'watch.line.turnover': { en: 'Bar {bar}: the {vowel} at the top of your range and sustained here is an exposed spot where the tone can spread or press.', fr: 'Mesure {bar}\u00a0: le {vowel}, au sommet de votre étendue et prolongé ici, est un endroit exposé où le son peut s\u2019étaler ou se presser.' },
 	'watch.line.passaggioWord': { en: 'Bar {bar}: \'{word}\' falls near your passaggio; expect the turn to want managing.', fr: 'Mesure {bar}\u00a0: «\u00a0{word}\u00a0» tombe près de votre *passaggio*; attendez-vous à devoir gérer le changement de timbre.' },
 	'watch.line.passaggio': { en: 'Bar {bar}: your {vowel} falls near your passaggio; expect the turn to want managing.', fr: 'Mesure {bar}\u00a0: votre {vowel} tombe près de votre *passaggio*; attendez-vous à devoir gérer le changement de timbre.' },
 	'watch.line.timbreOpenToClose': { en: 'Bar {bar}: your {vowel} turns open to close inside the word, so the colour shifts as you sing it.', fr: 'Mesure {bar}\u00a0: votre {vowel} passe d\u2019ouvert à fermé à l\u2019intérieur du mot, de sorte que la couleur change pendant que vous le chantez.' },
@@ -2625,19 +2597,19 @@ const strings: Record<string, Record<Language, string>> = {
 	//    no-break space before every colon, U+2019 apostrophes, *primo*, *secondo*, and *passaggio* in asterisk italics);
 	//    « mélodie » for "song", « changement de timbre » for where the vowels turn. No string here names a tab or a
 	//    pitch, counts notes, or says "held" (Dann 2026-11-01).
-	'insights.key.suits.primo': { en: 'No alternate key suggested: as it stands, the song stays inside your range and below {primo}.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre ambitus et sous {primo}.' },
-	'insights.key.suits.secondo': { en: 'No alternate key suggested: as it stands, the song stays inside your range and below {secondo}.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre ambitus et sous {secondo}.' },
-	'insights.key.suits.range': { en: 'No alternate key suggested: as it stands, the song stays inside your range.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre ambitus.' },
+	'insights.key.suits.primo': { en: 'No alternate key suggested: as it stands, the song stays inside your range and below {primo}.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre étendue et sous {primo}.' },
+	'insights.key.suits.secondo': { en: 'No alternate key suggested: as it stands, the song stays inside your range and below {secondo}.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre étendue et sous {secondo}.' },
+	'insights.key.suits.range': { en: 'No alternate key suggested: as it stands, the song stays inside your range.', fr: 'Aucune autre tonalité suggérée\u00a0: telle quelle, la mélodie reste dans votre étendue.' },
 	'insights.key.noneBetter': { en: 'No better key: no other key within a tritone eases these challenges.', fr: 'Aucune meilleure tonalité\u00a0: aucune autre tonalité à moins d’un triton n’atténue ces difficultés.' },
-	'insights.key.noWorkable': { en: 'No key within a tritone brings this song inside your range. Taking it on as a technical project, or choosing other repertoire, is your decision.', fr: 'Aucune tonalité à moins d’un triton ne fait entrer cette mélodie dans votre ambitus. L’aborder comme un projet technique, ou choisir un autre répertoire, vous revient.' },
+	'insights.key.noWorkable': { en: 'No key within a tritone brings this song inside your range. Taking it on as a technical project, or choosing other repertoire, is your decision.', fr: 'Aucune tonalité à moins d’un triton ne fait entrer cette mélodie dans votre étendue. L’aborder comme un projet technique, ou choisir un autre répertoire, vous revient.' },
 	'insights.key.line': { en: '{readout}: {parts}.', fr: '{readout}\u00a0: {parts}.' },
 	'insights.key.where.bar': { en: 'bar {n}', fr: 'la mesure {n}' },
 	'insights.key.where.bars': { en: 'bars {from} to {to}', fr: 'les mesures {from} à {to}' },
 	'insights.key.where.and': { en: '{a} and {b}', fr: '{a} et {b}' },
 	'insights.key.where.elsewhere': { en: '{where}, and elsewhere', fr: '{where}, et ailleurs' },
-	'insights.key.part.inside': { en: 'stays inside your range', fr: 'reste dans votre ambitus' },
-	'insights.key.part.above': { en: 'reaches above your range in {where}', fr: 'dépasse votre ambitus vers l’aigu dans {where}' },
-	'insights.key.part.below': { en: 'reaches below your range in {where}', fr: 'dépasse votre ambitus vers le grave dans {where}' },
+	'insights.key.part.inside': { en: 'stays inside your range', fr: 'reste dans votre étendue' },
+	'insights.key.part.above': { en: 'reaches above your range in {where}', fr: 'dépasse votre étendue vers l’aigu dans {where}' },
+	'insights.key.part.below': { en: 'reaches below your range in {where}', fr: 'dépasse votre étendue vers le grave dans {where}' },
 	'insights.key.part.by': { en: '{part}, by {interval}', fr: '{part} ({interval} au-delà)' },
 	'insights.key.part.semitones': { en: '{n} semitones', fr: '{n} demi-tons' },
 	'insights.key.part.primo': { en: '{fraction} of the singing sits at or above {primo}', fr: '{fraction} du chant se situe à la hauteur de {primo} ou au-dessus' },
@@ -2649,9 +2621,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.key.part.sustained': { en: 'a sustained note above {secondo}, in bar {bar}', fr: 'une note tenue au-dessus de {secondo}, à la mesure {bar}' },
 	'insights.key.part.sustainedNone': { en: 'no sustained note above {secondo}', fr: 'aucune note tenue au-dessus de {secondo}' },
 	'insights.key.part.turn': { en: '{fraction} of the singing sits past where your vowels turn', fr: '{fraction} du chant se situe au-delà du changement de timbre de vos voyelles' },
-	'insights.key.terse.above': { en: 'above your range in {where}', fr: 'au-dessus de votre ambitus dans {where}' },
-	'insights.key.terse.below': { en: 'below your range in {where}', fr: 'sous votre ambitus dans {where}' },
-	'insights.key.why.range': { en: 'beyond the range you gave', fr: 'au-delà de l’ambitus que vous avez indiqué' },
+	'insights.key.terse.above': { en: 'above your range in {where}', fr: 'au-dessus de votre étendue dans {where}' },
+	'insights.key.terse.below': { en: 'below your range in {where}', fr: 'sous votre étendue dans {where}' },
+	'insights.key.why.range': { en: 'beyond the range you gave', fr: 'au-delà de l’étendue que vous avez indiquée' },
 	'insights.key.why.passaggio': { en: 'where the voice turns', fr: 'au changement de timbre de la voix' },
 	'insights.key.why.sustained': { en: 'a long note in the secondo passaggio', fr: 'une note longue dans le *secondo passaggio*' },
 	'insights.key.fraction.quarter': { en: 'about a quarter', fr: 'environ un quart' },
@@ -2805,9 +2777,10 @@ const strings: Record<string, Record<Language, string>> = {
 	'sheet.col.fr2': { en: 'Hz and note', fr: 'Hz et note' },
 	// N.203 sheet-english r2 / sheet-french r1, RATIFIED by Dann 2026-11-16 (01:13 English, 01:20 French), line 26b.
 	'sheet.legend.sung': { en: 'A vowel you recorded, measured in vocal fry.', fr: 'Une voyelle que vous avez captée, mesurée en friture vocale.' },
-	'sheet.legend.placeholder': { en: 'A placeholder: where Ilya expects a vowel you have not recorded yet.', fr: 'Une valeur par défaut : là où Ilya attend une voyelle que vous n’avez pas encore captée.' },
+	'sheet.legend.placeholder': { en: 'A research-based value for your chosen voice type. Your own profile replaces these once you’ve recorded all seven core vowels.', fr: 'Une valeur fondée sur la recherche pour le type de voix choisi. Votre propre profil les remplace une fois vos sept voyelles de base captées.' },
+	'sheet.legend.synthetic': { en: 'A synthetic value, until you record this vowel.', fr: 'Une valeur de synthèse, jusqu’à ce que vous captiez cette voyelle.' },
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:27; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting.
-	'sheet.legend.zones': { en: 'Coloured ovals are guides, not measurements of your voice. They come from published values and from Ilya’s estimates. The lavender ovals mark [ɪ], [ɨ], [a], and [ʌ], which Ilya places in relation to the other six. Overlap between ovals is normal.', fr: 'Les ovales colorés sont des repères, et non des mesures de votre voix. Ils proviennent de valeurs publiées et d’estimations d’Ilya. Les ovales lavande marquent [ɪ], [ɨ], [a] et [ʌ], qu’Ilya place par rapport aux six autres. Le chevauchement des ovales est normal.' },
+	'sheet.legend.zones': { en: 'Coloured ovals are guides, not measurements of your voice. They come from research and from Ilya’s estimates. The lavender ovals mark [ɪ], [ɨ], [a], and [ʌ], which Ilya places in relation to the other six. Overlap between ovals is normal.', fr: 'Les ovales colorés sont des repères, et non des mesures de votre voix. Ils proviennent de la recherche et d’estimations d’Ilya. Les ovales lavande marquent [ɪ], [ɨ], [a] et [ʌ], qu’Ilya place par rapport aux six autres. Le chevauchement des ovales est normal.' },
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:35; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting. New: the legend's entry where no ovals are drawn (no type, "Not sure", or an id this build does not know).
 	'sheet.legend.noZones': { en: 'The chart shows the vowels you have recorded. Choose a voice type to bring in the coloured ovals.', fr: 'Le graphique montre les voyelles que vous avez captées. Choisissez un type de voix pour faire apparaître les ovales colorés.' },
 	'sheet.legend.hull': { en: 'The outline surrounds your recorded vowels. It is dashed until all ten are recorded.', fr: 'Le contour entoure vos voyelles captées. Il reste en pointillé jusqu’à ce que les dix soient captées.' },
@@ -2816,11 +2789,12 @@ const strings: Record<string, Record<Language, string>> = {
 	'sheet.axis.open': { en: 'mouth more open', fr: 'bouche plus ouverte' },
 	// QUEUE row 167, RATIFIED by Dann 2026-11-19 12:01 (`docs/sessions/ratified-voice-type-stand-ins_2026-11-19.md`; brief r4 section 4.10): the sources note names the staff the placeholder values were scaled to, `{borrowed}` (`borrowedStaffLabel`). The `.undeclared` form is for a voice with no staff to name ("Not sure", no type, an id this build does not know): its last clause is Dann's own ratified Guide wording, "the middle of its five staves" (DESK DEFAULT, not separately ratified).
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:39; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting.
-	'sheet.provenance': { en: 'The ovals follow the form of Vennard’s vowel chart (*Singing: The Mechanism and the Technic*, 1967, p. 137); their values do not come from it. The ovals’ height, along the first resonance: Bozeman’s approximate bands (*Kinesthetic Voice Pedagogy*, 2nd ed., 2021, Figs. 8 to 10; for baritones, “Levels of Acoustic Registration”), widened by Ilya by 3 semitones below and 2 above. Their place along the second resonance: Mitton (2020), Table 5.3, one bass’s values, scaled by Ilya to the {borrowed} staff. Their width: Ilya’s own estimate. The lavender ovals: ratios Ilya fitted to the same bass’s values, applied to the staff’s values until you have recorded five core vowels, and to your own after that.', fr: 'Les ovales suivent la forme du graphique vocalique de Vennard (*Singing: The Mechanism and the Technic*, 1967, p. 137); leurs valeurs n’en proviennent pas. Leur hauteur, le long de la première résonance : les bandes approximatives de Bozeman (*Kinesthetic Voice Pedagogy*, 2e éd., 2021, fig. 8 à 10; pour les barytons, “Levels of Acoustic Registration”), élargies par Ilya de 3 demi-tons vers le bas et de 2 vers le haut. Leur place le long de la deuxième résonance : Mitton (2020), tableau 5.3, les valeurs d’une seule basse, ajustées par Ilya à la portée de {borrowed}. Leur largeur : une estimation d’Ilya. Les ovales lavande : des rapports qu’Ilya a ajustés aux valeurs de cette même basse, appliqués aux valeurs de la portée jusqu’à ce que vous ayez capté cinq voyelles de base, puis aux vôtres.' },
+	'sheet.provenance': { en: 'The ovals follow the form of Vennard’s vowel chart (*Singing: The Mechanism and the Technic*, 1967, p. 137); their values do not come from it. The ovals’ height, along the first resonance: Bozeman’s approximate bands (*Kinesthetic Voice Pedagogy*, 2nd ed., 2021, Figs. 8 to 10; for baritones, “Levels of Acoustic Registration”), widened by Ilya by 3 semitones below and 2 above. Their place along the second resonance: Mitton (2020), Table 5.3, one bass’s values, scaled by Ilya to the {borrowed} staff. Their width: Ilya’s own estimate. The lavender ovals: ratios Ilya fitted to the same bass’s values, applied to the staff’s values until you have recorded the seven core vowels, and to your own after that. Once you have recorded the seven, Ilya synthesizes [ɪ], [ɨ], and [ʌ] from your own voice (Barreda and Nearey 2018). For now, the reference is one singer’s measured vowels (Mitton 2020), and this will change to reflect new research as it is published.', fr: 'Les ovales suivent la forme du graphique vocalique de Vennard (*Singing: The Mechanism and the Technic*, 1967, p. 137); leurs valeurs n’en proviennent pas. Leur hauteur, le long de la première résonance : les bandes approximatives de Bozeman (*Kinesthetic Voice Pedagogy*, 2e éd., 2021, fig. 8 à 10; pour les barytons, “Levels of Acoustic Registration”), élargies par Ilya de 3 demi-tons vers le bas et de 2 vers le haut. Leur place le long de la deuxième résonance : Mitton (2020), tableau 5.3, les valeurs d’une seule basse, ajustées par Ilya à la portée de {borrowed}. Leur largeur : une estimation d’Ilya. Les ovales lavande : des rapports qu’Ilya a ajustés aux valeurs de cette même basse, appliqués aux valeurs de la portée jusqu’à ce que vous ayez capté les sept voyelles de base, puis aux vôtres. Une fois vos sept voyelles captées, Ilya synthétise [ɪ], [ɨ] et [ʌ] à partir de votre propre voix (Barreda et Nearey 2018). Pour l’instant, la référence est constituée des voyelles mesurées d’un chanteur (Mitton 2020); elle évoluera au fil des nouvelles recherches publiées.' },
 	// LANE 106: retired where no zone is drawn (no type, "Not sure", an unknown id). Still read for an id `bucketFor` routes to a staff but `borrowedStaffLabel` does not name (`mezzo`, `mezzo soprano`, which are not Tier 1 ids), so it keeps its text. Pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts`.
 	'sheet.provenance.undeclared': { en: 'Zones along the first resonance: Bozeman, *Kinesthetic Voice Pedagogy*, 2nd ed. (2021), Figs. 8 to 10; for baritones, Bozeman, “Levels of Acoustic Registration” (kenbozeman.com). The second resonance’s range: Bozeman, *Practical Vocal Acoustics*, 2nd ed. (2025), p. 35. Placeholder values: the centre of each zone for the first resonance, and Mitton (2020), Table 5.3, scaled to the middle of Ilya’s five staves, for the second. Each zone’s width along the second resonance is Ilya’s own estimate.', fr: 'Zones le long de la première résonance : Bozeman, *Kinesthetic Voice Pedagogy*, 2e éd. (2021), fig. 8 à 10; pour les barytons, Bozeman, “Levels of Acoustic Registration” (kenbozeman.com). Étendue de la deuxième résonance : Bozeman, *Practical Vocal Acoustics*, 2e éd. (2025), p. 35. Valeurs par défaut : le centre de chaque zone pour la première résonance, et Mitton (2020), tableau 5.3, ajusté au milieu des cinq portées d’Ilya, pour la deuxième. La largeur de chaque zone le long de la deuxième résonance est une estimation d’Ilya.' },
 	'capture.title': { en: 'Your resonances', fr: 'Vos résonances' },
 	'capture.count': { en: '{n} of 10', fr: '{n} sur 10' },
+	'capture.count.core': { en: '{n} of 7 core vowels', fr: '{n} des 7 voyelles de base' },
 	'capture.explain': { en: 'Each dot is one of your vowels: the higher your tongue, the higher the dot; the further forward, the nearer the front edge.', fr: 'Chaque point est l’une de vos voyelles : plus votre langue est haute, plus le point est haut; plus elle est avancée, plus il s’approche du bord avant.' },
 	'capture.cue.ready': { en: 'Ready for {v}.', fr: 'Au tour de {v}.' },
 	'capture.cue.isCaptured': { en: '{v} is captured.', fr: 'Capture de {v} effectuée.' },
@@ -2838,13 +2812,10 @@ const strings: Record<string, Record<Language, string>> = {
 	'capture.cue.breathe': { en: 'Breathe.', fr: 'Respirez.' },
 	// N.203 counted forms and consent captions (sheet-english r2 and sheet-french r1, RATIFIED by Dann 2026-11-16 01:35; lines 22 and 23). Numbers in words,
 	// two to nine (the sheets' rule "words (one to nine)", one being "the last one"); {vowels} is a bracketed list in `VOWELS` order, `capture.list.and` its word.
-	'capture.finish.useRecorded': { en: 'Use what I’ve recorded', fr: 'Utiliser ce que j’ai capté' },
-	'capture.finish.useRecorded.caption': { en: 'If you wish, you can stop here: Ilya fills the other {m} from what you have recorded so far.', fr: 'Si vous le souhaitez, vous pouvez vous arrêter ici\u00a0: Ilya complète les {m} autres à partir de ce que vous avez capté jusqu’ici.' },
-	'capture.finish.useRecorded.captionLast': { en: 'If you wish, you can stop here: Ilya fills the last one from what you have recorded so far.', fr: 'Si vous le souhaitez, vous pouvez vous arrêter ici\u00a0: Ilya complète la dernière à partir de ce que vous avez capté jusqu’ici.' },
-	'capture.finish.workOut.last': { en: 'Let Ilya work out the last one', fr: 'Laisser Ilya déduire la dernière' },
-	'capture.finish.workOut.many': { en: 'Let Ilya work out the other {m}', fr: 'Laisser Ilya déduire les {m} autres' },
-	'capture.finish.workOut.caption': { en: 'You have recorded the vowels Ilya needs. If you wish, it can work out the other {m} from them: {vowels}.', fr: 'Vous avez capté les voyelles dont Ilya a besoin. Si vous le souhaitez, il peut en déduire les {m} autres\u00a0: {vowels}.' },
-	'capture.finish.workOut.captionLast': { en: 'You have recorded the vowels Ilya needs. If you wish, it can work out the last one from them: {vowel}.', fr: 'Vous avez capté les voyelles dont Ilya a besoin. Si vous le souhaitez, il peut en déduire la dernière\u00a0: {vowel}.' },
+	'capture.finish.workOut.last': { en: 'Let Ilya synthesize the last one', fr: 'Laisser Ilya synthétiser la dernière' },
+	'capture.finish.workOut.many': { en: 'Let Ilya synthesize the other {m}', fr: 'Laisser Ilya synthétiser les {m} autres' },
+	'capture.finish.workOut.caption': { en: 'You have recorded the seven core vowels, so your profile is complete. If you wish, Ilya can synthesize {vowels} until you record them, or you can record the other {m} now.', fr: 'Vous avez capté les sept voyelles de base\u00a0: votre profil est complet. Si vous le souhaitez, Ilya peut synthétiser {vowels} jusqu’à ce que vous les captiez, ou vous pouvez capter les {m} autres dès maintenant.' },
+	'capture.finish.workOut.captionLast': { en: 'You have recorded the seven core vowels, so your profile is complete. If you wish, Ilya can synthesize {vowel} until you record it, or you can record it now.', fr: 'Vous avez capté les sept voyelles de base\u00a0: votre profil est complet. Si vous le souhaitez, Ilya peut synthétiser {vowel} jusqu’à ce que vous la captiez, ou vous pouvez la capter dès maintenant.' },
 	'capture.list.and': { en: 'and', fr: 'et' },
 	'capture.number.2': { en: 'two', fr: 'deux' },
 	'capture.number.3': { en: 'three', fr: 'trois' },
@@ -2868,20 +2839,33 @@ const strings: Record<string, Record<Language, string>> = {
 	'capture.hint.first': { en: 'Tap a vowel to focus on it. Tap Start to record it.', fr: 'Touchez une voyelle pour l’afficher. Touchez Commencer pour la capter.' },
 	// N.203 sheet-english r2 / sheet-french r1, RATIFIED by Dann 2026-11-16 (01:13 English, 01:20 French), line 19.
 	'capture.hint.active': { en: 'Stop ends this take and sets it aside.', fr: 'Arrêter met fin à cette prise et la met de côté.' },
-	'capture.hint.retake': { en: 'A re-take replaces {v} only if the new reading is as clear.', fr: 'Une reprise ne remplace {v} que si la nouvelle lecture est aussi nette.' },
+	'capture.hint.retake': { en: 'Re-take {v} anytime. A clear new take replaces the earlier one.', fr: 'Reprenez {v} à tout moment. Une nouvelle prise nette remplace la précédente.' },
 	// RATIFIED by Dann 2026-11-19 12:01 (brief r4 section 4.10): the old text said "from your voice type", which was false for contralto, countertenor, and bass-baritone (`stand-ins.ts` takes a neighbour's staff). `{borrowed}` is `borrowedStaffLabel` on the Tier 1 id.
-	'capture.hint.placed.typed': { en: 'Ilya has placed {v} from its {borrowed} values for now. Its placeholder moves as you record.', fr: 'Ilya a placé {v} d’après ses valeurs de {borrowed}, pour l’instant. Sa valeur par défaut évolue à mesure que vous captez vos voyelles.' },
 	// LANE 106: retired where no zone is drawn (no type, "Not sure", an unknown id). Still read for an id `bucketFor` routes to a staff but `borrowedStaffLabel` does not name (`mezzo`, `mezzo soprano`, which are not Tier 1 ids), so it keeps its text. Pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts`.
-	'capture.hint.placed.untyped': { en: 'Ilya has placed {v} from typical voices for now. Its placeholder moves as you record.', fr: 'Ilya a placé {v} d’après des voix typiques, pour l’instant. Sa valeur par défaut évolue à mesure que vous captez vos voyelles.' },
-	'capture.hint.toGo': { en: '{count} to go, in any order. Ilya keeps a placeholder for each until you record it.', fr: 'Il en reste {count}, dans l’ordre de votre choix. Ilya garde une valeur par défaut pour chaque voyelle jusqu’à ce que vous la captiez.' },
+	'capture.hint.toGo': { en: '{count} core vowels to go, in any order.', fr: 'Il reste {count} voyelles de base, dans l’ordre de votre choix.' },
+	'capture.hint.toGoOne': { en: '1 core vowel to go.', fr: 'Il reste 1 voyelle de base.' },
+	'capture.unclear': { en: 'Ilya didn’t get a clear reading that time. Try once more.', fr: 'Ilya n’a pas obtenu de lecture nette cette fois-ci. Essayez de nouveau.' },
+	'capture.outsideAdult': { en: 'That reading landed outside the resonances of any adult voice, so Ilya has set it aside. Try once more.', fr: 'Cette lecture se situe en dehors des résonances de toute voix adulte; Ilya l’a donc mise de côté. Essayez de nouveau.' },
+	'capture.stuck.core': { en: 'This vowel isn’t reading clearly yet. Skip it for now, and Ilya brings it back once you’ve recorded the others.', fr: 'Cette voyelle ne se lit pas encore nettement. Passez-la pour l’instant\u00a0: Ilya vous la proposera de nouveau une fois les autres captées.' },
+	'capture.stuck.skip': { en: 'Come back to it later', fr: 'Y revenir plus tard' },
+	'capture.stuck.synthetic': { en: '{v} isn’t reading clearly today. Its synthetic value stays in place, so your profile stays complete. Try it again now, or come back another day.', fr: '{v} ne se lit pas nettement aujourd’hui. Sa valeur de synthèse reste en place\u00a0: votre profil reste complet. Réessayez-la maintenant, ou revenez un autre jour.' },
+	'capture.stuck.kept': { en: '{v} isn’t reading clearly today. Your earlier take stays in place, so your profile is unchanged. Try it again now, or come back another day.', fr: '{v} ne se lit pas nettement aujourd’hui. Votre prise précédente reste en place\u00a0: votre profil est inchangé. Réessayez-la maintenant, ou revenez un autre jour.' },
+	'capture.stuck.last': { en: '{v} isn’t reading clearly today. Ilya builds your profile from all seven core vowels in one set. Try it again now, or come back another day and start a fresh set.', fr: '{v} ne se lit pas nettement aujourd’hui. Ilya établit votre profil à partir des sept voyelles de base captées en une seule série. Réessayez-la maintenant, ou revenez un autre jour pour commencer une nouvelle série.' },
+	'capture.stuck.tryAgain': { en: 'Try again', fr: 'Réessayer' },
+	'capture.stuck.anotherDay': { en: 'Another day', fr: 'Un autre jour' },
+	'capture.skipped.one': { en: 'One more: {v}, which you skipped earlier. Try it now.', fr: 'Encore une\u00a0: {v}, que vous avez passée plus tôt. Essayez-la maintenant.' },
+	'capture.skipped.many': { en: '{vowels}, which you skipped earlier. Try them now.', fr: '{vowels}, que vous avez passées plus tôt. Essayez-les maintenant.' },
+	'capture.leave.body': { en: 'Ilya saves your profile once all seven core vowels are recorded. You have {n} to go. If you leave now, you begin a fresh set next time.', fr: 'Ilya enregistre votre profil une fois les sept voyelles de base captées. Il vous en reste {n}. Si vous quittez maintenant, vous repartirez d’une nouvelle série la prochaine fois.' },
+	'capture.leave.carryOn': { en: 'Carry on', fr: 'Continuer' },
+	'capture.leave.leave': { en: 'Leave', fr: 'Quitter' },
 	// LANE 106 (brief `brief-code-vowel-chart-honest-areas_r2_2026-12-04.md`, item 6): English RULED by Dann 2026-12-04 19:33; the French is the desk's DRAFT, NOT RULED, pinned in the DRAFT block of `voice/chart/ratified-strings.test.ts` until his French sitting. New: on the capture screen, in place of `capture.hint.placed.untyped` and `capture.hint.toGo`, where the vowel in the selection has no zone.
 	'capture.hint.noZones': { en: 'Your vowels appear as you record them. Coloured ovals appear when you choose a voice type.', fr: 'Vos voyelles apparaissent à mesure que vous les captez. Les ovales colorés apparaissent quand vous choisissez un type de voix.' },
 	// N.203 sheet-english r2 / sheet-french r1, RATIFIED by Dann 2026-11-16 (01:13 English, 01:20 French), line 20.
 	'capture.hint.finished': { en: 'Tap any vowel to focus on it. Re-take records it again.', fr: 'Touchez une voyelle pour l’afficher. Reprendre la capte de nouveau.' },
 	'capture.hint.confirmClear': { en: 'Tap Clear all to clear every reading for this voice.', fr: 'Touchez Tout effacer pour effacer toutes les lectures de cette voix.' },
-	'capture.uncertain': { en: '{v} is noted, though this take was less clear. A re-take can replace it.', fr: '{v} est noté, même si cette prise était moins nette. Une reprise peut le remplacer.' },
 	'capture.button.sung': { en: 'recorded', fr: 'captée' },
-	'capture.button.placed': { en: 'placeholder', fr: 'valeur par défaut' },
+	'capture.button.placed': { en: 'synthetic value', fr: 'valeur de synthèse' },
+	'capture.button.notYet': { en: 'not yet recorded', fr: 'pas encore captée' },
 	'capture.button.selected': { en: 'selected', fr: 'sélectionnée' },
 	'capture.bar': { en: 'Progress of this take', fr: 'Progression de cette prise' },
 	'capture.chartAlt': { en: 'Chart of the vowel zones. It moves in on the vowel in focus, and a dot shows each reading.', fr: 'Graphique des zones des voyelles. Il se rapproche de la voyelle affichée, et un point montre chaque lecture.' },

@@ -5872,3 +5872,63 @@ ruled it in. `:119`'s alt takes the plain swap, as do `:198` and `:200`.
 ## THE LICENCE NOTICE, ONE WORDING FOR THE GUIDE, NOTICES.md, AND THE WELCOME SHEET'S LINK TARGET. English ratified by Dann 2026-12-07 22:06
 
 **Why:** `LICENSE:91-96` defines Appropriate Legal Notices (copyright, no warranty, licensees may convey, how to view the licence); Ilya conveys a modified homr-web under the same licence (`LICENSE:218-221`). The desk looked at the running Guide 22:0x (Licences and Acknowledgments): copyright and licence name present; no warranty statement, no permission to share, no link to the licence text or the source. **English, ratified 22:06** (*"Yes the English is good, show me the French pelase"*): "*Ilya* is free and open source, © 2026 Dann Mitton. You may share and change it under the GNU Affero General Public License, version 3 (full text, source code). It comes with no warranty. The name *Ilya* and its icon are not licensed under it." "full text" links to the licence, "source code" to the repository. **French, ratified 22:08** (*"Yes, I like both English and French version."*): « *Ilya* est gratuit et à code ouvert, © 2026 Dann Mitton. Vous pouvez le partager et le modifier selon les termes de la licence publique générale GNU Affero, version\u00a03 (texte intégral, code source). Il est fourni sans aucune garantie. Le nom *Ilya* et son icône ne sont pas visés par cette licence. » Built from the ratified `welcome.licence` FR; new: « Vous pouvez le partager et le modifier », « Il est fourni sans aucune garantie », « texte intégral », « code source ». **Owed:** `NOTICES.md` first section (the desk's, done 22:1x) and a small lane for the Guide's Licences and Acknowledgments in both languages (and `welcome.licence`, which the Guide notice replaces).
+
+## VOICE: HOW A TAKE IS TAKEN, AND HOW UNSUNG VOWELS ARE FILLED. Ruled by Dann 2026-12-16, 04:15 to 05:05 UTC
+
+Thread "Decide how VOICE fills unsung vowels". Working files in project files under `voice-profile/` (memo `decision-blend_r1`, wording `wording-layers_r3` and `wording-offer-and-labels_r2`, method `research-vowel-prediction_r2`, intake `intake-flow_r2`, Fable reviews beside each). Not built. This section supersedes "two profiles, never a mix" above where they differ.
+
+### The intake flow. Ruled 2026-12-16 05:05 UTC ("yes <3")
+
+1. **A clear reading first.** A take Ilya cannot read clearly is not stored. Ilya says at once: "Ilya didn't get a clear reading that time. Try once more." The room check catches a noisy room before the takes. After two tries Ilya offers "Come back to this one later", and that vowel stays synthetic until she sings it.
+2. **Outside any adult voice: flagged and not stored.** Dann 05:05: *"I feel like Ilya needs to discard a take by raising a flag for the user if the data is incompatible."* Incompatible means unreadable, or outside the range of any adult voice. Unusual but plausible is kept.
+3. **Keep means keep.** What she stores is hers and used everywhere: its own vowel, her scale, her synthetic vowels. No hidden exceptions. The earlier idea (a kept take counts for its own vowel but stays out of the scale) is withdrawn: Dann 05:00 called it convoluted and against the singer's will.
+4. **Her scale is the median of her vowels**, not the mean, so one unusual take barely moves her synthetic vowels. Under Barreda and Nearey (below) all three synthetic vowels are reference times her scale, so the median protects all three.
+5. **The declared-type oval stays on the chart as a picture**, not a flag.
+
+Deferred until counted on stored readings (his edge-case rule): a flag for a take that sits apart from her own other vowels. If built, it starts no earlier than her fourth core vowel.
+
+**This supersedes three earlier rulings:** 2026-11-17 "Capture asks nothing" (step 1 speaks during capture); 2026-11-13 "never demotes, discards, or blocks" and 2026-11-18 "we use whatever the user provides" (steps 1 and 2 do not store an incompatible take); 2026-11-18 23:45 "any excursion outside the expected ovoid is worthy of mention" (step 5).
+
+### The rest of the day's rulings, for reference
+
+- **04:15 to 04:17.** When her sampled values fit another Bozeman staff better, Ilya offers that staff's values and never changes her voice type. *"The singer decides who she is; the evidence decides what fills her chart; Ilya says which is which."* Wording and trigger still owed.
+- **04:22.** Core vowels are seven, [i e ɛ a ɑ o u]. [a] is required and never synthesized. Supersedes 2026-11-21 09:34. The GUIDE says so.
+- **04:35.** [ɪ ʌ] are placed by Barreda and Nearey (2018, JASA 144(1), 500-520), log-additive: reference vowel times her one scale. [ɨ] by the same method with a wider mark. Disclosure is layered: full detail for the curious, never an avalanche for the uncurious.
+- **04:45.** Ilya does not collect data. No wording may imply it.
+- **04:46.** Reference sentence, his words: "For now, the reference is one singer's measured vowels (Mitton 2020), and this will change to reflect new research as it is published." FR: « Pour l’instant, la référence est constituée des voyelles mesurées d’un chanteur (Mitton 2020); elle évoluera au fil des nouvelles recherches publiées. »
+- **04:57 to 04:58.** Accuracy paragraph, EN and FR, ratified (text in `wording-layers_r3`, layer 3). French term everywhere: « valeur(s) de synthèse ». Rerun the error-test script before ship.
+- **~05:00.** "Voices differ, so read this value as a likely neighbourhood." / « Les voix diffèrent : lisez cette valeur comme un voisinage probable. » for all three synthetic vowels.
+
+### A personal profile needs all seven core vowels. Ruled 2026-12-16 05:13 to 05:18 UTC
+
+**His words:** *"I'm thinking a sub-7 sample should be nonfunctional. We can't dumb things down for eveybody.. I expect a certai foundation and being able to sing 7 IPA targets is one of those expectations"* (05:13); *"Without the seveln vowels we require (require now, not just solicit), she cannot access MELODY and INSIGHTS as they apply to her voice. I think seven vowels is the cutoff? See how much accommodation and planning and complexity we eliminate if we just draw that line in the sand?"* (05:15); *"The intake process is not onerous. They can redo it from the start"* (05:16); *"I'm saying that sub-7 respondents deliberately cannot benefit from Ilya's personalized feedback and output. I think that's fair. Can we make sure that this messaging is clear throughout?"* (05:18).
+
+- A personal profile requires all seven core vowels [i e ɛ a ɑ o u], sung. Below seven there is no personalized feedback or output. Views by voice type (generic) stay open to everyone, unchanged.
+- An unfinished intake is not saved. She starts again from the beginning. (This replaces "Come back to this one later" in the intake flow above.)
+- **The closer-staff offer is DROPPED.** Supersedes the 04:15 to 04:17 ruling above. Her declared type still decides range and passaggi; Ilya never suggests a type.
+- With seven core vowels sung, no core vowel is ever synthetic. Only [ɨ ɪ ʌ] can be synthetic, by Barreda and Nearey.
+- The messaging must be clear throughout: intake, VOICE, GUIDE, LEARN where relevant, EN and FR. Staff values are not called "published" (their fR2 is scaled from one bass, Mitton 2020).
+- Build consequence: `PERSONAL_CORE_MIN = 5` (`voice/engine/sung.ts:40`) becomes all seven with [a]; existing stored profiles with fewer than seven (any without [a], which was never required before) lose personal output on upgrade and need a clear message.
+
+### The rest of the seven-core rulings, and the build. Ruled 2026-12-16 05:35 to 18:43 UTC
+
+Thread "Decide how VOICE fills unsung vowels". String walk files in project files under `voice-profile/` (`messaging-seven-core_r4`, Fable review beside it). Built on `cloud-lane-162` (lane 162).
+
+- **05:35 to 05:37, the term.** Values before seven: "values for the voice type you chose" / « les valeurs du type de voix que vous avez choisi ». Refined **18:09**: "research-based values for the voice type you chose" / « des valeurs fondées sur la recherche pour le type de voix que vous avez choisi ». Not "published", not "voice type values", not "your voice type".
+- **05:36, neighbour types.** Contralto, countertenor, and bass-baritone share their neighbour staff for now ("perfect overlap"); revisit when published. The app's borrowing lines (`placeholder.borrowing`, `voiceType.borrowing`, ratified 2026-11-19) retire. Only the GUIDE Reference names the staff.
+- **05:37, verbs.** "record" / « capter » in VOICE; "sample in vocal fry" / « échantillonner » in MELODY and INSIGHTS. Never "sing" for fry.
+- **05:38.** No migration for profiles with fewer than seven: no real singer has sampled, and the seven-vowel minimum lands before release. Retirements in the r2 list ruled yes, including the GUIDE's "says so on the page every time".
+- **05:41.** Provisional values are scrapped. Skip stays: a skipped vowel's slot says "come back later" and the vowel returns at the end of the intake.
+- **18:24, the chart during intake fills item by item** with her own dots only, never beside research-based dots. Every line is written from the singer's seat: she cannot see what MELODY or INSIGHTS accepts, she does not know formants, and she does not "aim".
+- **18:34, French range terms.** « étendue » = the singer's range; « ambitus » = the score's span. Swept in i18n, GUIDE, and the GUIDE outline on lane 162; only `insights.fit.compass` keeps « Ambitus ».
+- **18:38, delegation.** Dann delegated the remaining pre-seven app lines: *"MAKE THEM SOUND LIKE ME: positive, action-oriented, helpful with short explanations and clear options."* He sees only GUIDE D1 to D10, one at a time.
+- **18:43, retirements.** Every string in the skim-log's section 2 retires, including the three soft checks.
+- **18:40, bands.** CORE_BANDS stay as built (KVP2 2021). Dann: voice type is an archetype to compare against, not a conformity check. No bands lane.
+
+**Ratified strings (A1 to A15, B1 to B14, C1 to C14), EN and FR**, are seated in `apps/web/src/lib/i18n.ts` and pinned in `apps/web/src/lib/voice/lane162-strings.test.ts` and `voice/chart/ratified-strings.test.ts`. B14 (the sheet's sources note) ends with his 04:46 reference sentence.
+
+**Four desk defaults in the lane 162 build, standing unless Dann rules otherwise:**
+1. Before seven, a hard vowel ([ɨ ɪ ʌ]) that misses twice gets no stuck panel: the screen keeps saying "Try once more" (`VowelCapture.svelte:150`).
+2. A voice-type view draws findings that rest on synthetic values dashed, with no sentence.
+3. During intake, a zone with no dot keeps its vowel symbol at the zone's centre (accessibility).
+4. Before seven, every unrecorded vowel's button reads "not yet recorded".

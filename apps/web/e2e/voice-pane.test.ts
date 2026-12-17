@@ -10,7 +10,9 @@ test.use({ viewport: { width: 1440, height: 900 } });
 
 const STORE_KEY = 'shane.profiles.v2';
 const R = (f1: number, f2: number) => ({ f1, f2, confidence: 'high', f2Quality: 'clear', reading: 'captured', source: 'measured-user', plausibility: 'plausible' });
-const NINE = { i: R(296, 1705), e: R(381, 1532), 'ɪ': R(393, 1600), 'ɨ': R(404, 1100), 'ɛ': R(577, 1311), a: R(711, 1113), 'ɑ': R(617, 1013), 'ʌ': R(616, 1167), o: R(489, 826) };
+// Lane 162 (Dann 2026-12-16 05:13 to 05:18 UTC): a saved profile holds all seven core vowels or nothing, so the stores below hold the seven.
+const SEVEN = { i: R(296, 1705), e: R(381, 1532), 'ɛ': R(577, 1311), a: R(711, 1113), 'ɑ': R(617, 1013), o: R(489, 826), u: R(346, 804) };
+const NINE = { ...SEVEN, 'ɪ': R(393, 1600), 'ʌ': R(616, 1167) };
 
 type Voice = { id: string; name: string; formants?: Record<string, unknown>; voiceType?: string };
 async function open(page: Page, voices: Voice[] | null, room?: string) {
@@ -32,7 +34,7 @@ test.describe('the VOICE pane at rest', () => {
 		const field = page.locator('#ps-first-name');
 		await field.fill('Dann');
 		await page.getByRole('button', { name: 'Start', exact: true }).click();
-		await expect(sentence(page)).toHaveText(/^Record your ten vowels/);
+		await expect(sentence(page)).toHaveText(/^Record the seven core vowels/);
 		expect((await stored(page)).voices[0].name).toBe('Dann');
 		await expect(door(page, /^record your vowels$/i)).toBeVisible();
 		await expect(door(page, /^your vowel space$/i)).toHaveCount(0);
@@ -90,11 +92,11 @@ test.describe('the VOICE pane at rest', () => {
 		await page.getByRole('button', { name: /^voice type\s*choose a voice type$/i }).click();
 		await page.getByRole('radio', { name: 'Bass', exact: true }).check();
 		expect((await stored(page)).voices[0].voiceType).toBe('bass');
-		await expect(sentence(page)).toHaveText('Ilya is using generic values for a bass voice until you record your own.');
+		await expect(sentence(page)).toHaveText('Ilya is using research-based values for a bass voice. Record the seven core vowels to make your findings your own.');
 		await expect(door(page, /^your vowel space$/i)).toBeVisible();
-		// QUEUE row 167 (ruling of 2026-11-19) and lane 75, item 1: a contralto has generic values now, borrowed from the mezzo-soprano staff, the pane names that staff as it does for the five published types (the reason is the picker's note), and the door opens.
+		// QUEUE row 167, rewritten by lane 162 (Dann 2026-12-16 05:36 UTC): a contralto has research-based values (the mezzo-soprano staff's for now), and the pane names the type she chose.
 		await page.getByRole('radio', { name: 'Contralto', exact: true }).check();
-		await expect(sentence(page)).toHaveText('Ilya is using generic values for a mezzo-soprano voice until you record your own.');
+		await expect(sentence(page)).toHaveText('Ilya is using research-based values for a contralto voice. Record the seven core vowels to make your findings your own.');
 		await expect(door(page, /^your vowel space$/i)).toBeVisible();
 		// "Not sure" takes no starting profile: the ratified invitation, and the door stays shut.
 		await page.getByRole('radio', { name: 'Not sure', exact: true }).check();
@@ -121,25 +123,24 @@ test.describe('the VOICE pane at rest', () => {
 
 	test('with nine recorded the pane says so and offers to carry on, and the door opens the capture screen', async ({ page }) => {
 		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass', formants: NINE }]);
-		await expect(sentence(page)).toHaveText('You have recorded 9 of the 10 vowels. Ilya fills the last one from what you have recorded so far.');
+		await expect(sentence(page)).toHaveText('Your profile is built from your seven core vowels. From those seven, Ilya synthesizes [ɨ] until you record it too.');
 		await door(page, /^carry on recording$/i).click();
 		await expect(page.locator('.capture')).toBeVisible();
 	});
 
-	test('with the six anchors stored the pane says Ilya works out the rest (line 5b)', async ({ page }) => {
+	test('with six core vowels stored nothing recorded is used: the sentence is the voice type’s (lane 162)', async ({ page }) => {
 		const SIX = { i: R(296, 1705), e: R(381, 1532), 'ɛ': R(577, 1311), 'ɑ': R(617, 1013), o: R(489, 826), u: R(346, 804) };
 		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass', formants: SIX }]);
-		await expect(sentence(page)).toHaveText('You have recorded 6 of the 10 vowels. Ilya works out the other 4 from your own vowels.');
+		await expect(sentence(page)).toHaveText('Ilya is using research-based values for a bass voice. Record the seven core vowels to make your findings your own.');
 	});
 
-	test('with five of the six anchors stored the pane says Ilya fills the rest, not works it out', async ({ page }) => {
-		const FIVE = { i: R(296, 1705), e: R(381, 1532), 'ɛ': R(577, 1311), 'ɑ': R(617, 1013), o: R(489, 826) };
-		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass', formants: FIVE }]);
-		await expect(sentence(page)).toHaveText('You have recorded 5 of the 10 vowels. Ilya fills the other 5 from what you have recorded so far.');
+	test('with the seven core vowels stored the pane says Ilya synthesizes the other three (lane 162)', async ({ page }) => {
+		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass', formants: SEVEN }]);
+		await expect(sentence(page)).toHaveText('Your profile is built from your seven core vowels. From those seven, Ilya synthesizes [ɨ], [ɪ], and [ʌ] until you record them too.');
 	});
 
 	test('Back to the ten vowels clears a pending Start over, so the summary does not come back asking it (review fix 3)', async ({ page }) => {
-		const TEN = { ...NINE, u: R(346, 804) };
+		const TEN = { ...NINE, 'ɨ': R(404, 1100) };
 		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass', formants: TEN }]);
 		await door(page, /^your vowel space$/i).click();
 		await page.getByRole('button', { name: /^start over$/i }).click();
@@ -153,7 +154,7 @@ test.describe('the VOICE pane at rest', () => {
 	});
 
 	test('on the summary the three controls read Finish, Print this sheet, Back to the ten vowels, top to bottom (N.204 item 7)', async ({ page }) => {
-		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass', formants: { ...NINE, u: R(346, 804) } }]);
+		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass', formants: { ...NINE, 'ɨ': R(404, 1100) } }]);
 		await door(page, /^your vowel space$/i).click();
 		await expect(page.locator('.vowel-sheet')).toBeVisible();
 		const tops: number[] = [];
@@ -280,10 +281,9 @@ test.describe('the VOICE pane at rest', () => {
 });
 
 test.describe('a take is never orphaned by a remount (fix 1 of the review of 38ec37c2)', () => {
-	test('four readings stored: door, Back, the door again (the screen remounts), Start, Back mid-take: the take ends, is recorded as cancelled, and nothing runs on behind the Drawer', async ({ page }) => {
+	test('the seven core vowels stored: door, Back, the door again (the screen remounts), Start, Back mid-take: the take ends, is recorded as cancelled, and nothing runs on behind the Drawer', async ({ page }) => {
 		test.setTimeout(90_000);
-		const FOUR = { i: R(296, 1705), e: R(381, 1532), u: R(346, 804), a: R(600, 1250) };
-		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass', formants: FOUR }]);
+		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass', formants: SEVEN }]);
 		const stub = <T,>(fn: (s: { visitOpen: boolean; starts: number }) => T) => page.evaluate(fn as never) as Promise<T>;
 		await door(page, /^carry on recording$/i).click();
 		await expect(page.locator('.capture')).toBeVisible();
@@ -301,7 +301,7 @@ test.describe('a take is never orphaned by a remount (fix 1 of the review of 38e
 		await page.waitForTimeout(8000); // longer than the count-in and the sweep: nothing may run on
 		expect(await page.evaluate(() => (window as unknown as { __ilyaStubSession: { starts: number } }).__ilyaStubSession.starts), 'no run was started behind the Drawer').toBe(started);
 		const v = (await stored(page)).voices[0];
-		expect(Object.keys(v.formants), 'no reading was added').toHaveLength(4);
+		expect(Object.keys(v.formants), 'no reading was added').toHaveLength(7);
 		expect(v.takes.map((t: { outcome: string }) => t.outcome), 'a cancelled take is recorded').toEqual(['cancelled']);
 	});
 });
@@ -318,10 +318,10 @@ test.describe('INSIGHTS "Add your range" and the seam', () => {
 
 	test('refused over the capture screen and dropped: nothing follows when the singer leaves; from rest it opens the Describe station at the Range', async ({ page }) => {
 		test.setTimeout(90_000);
-		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass', formants: { i: R(296, 1705), e: R(381, 1532), u: R(346, 804), a: R(600, 1250) } }]);
+		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass', formants: SEVEN }]);
 		await loadScoreAndInsights(page);
 		await expect(offer(page)).toBeVisible({ timeout: 20_000 });
-		await page.locator('.vp-door').filter({ hasText: /^carry on recording$/i }).click(); // lane 67: below five core vowels INSIGHTS offers the same words as a link, so the pane's door is named by its class
+		await page.locator('.vp-door').filter({ hasText: /^carry on recording$/i }).click(); // INSIGHTS may offer the same words as a link, so the pane's door is named by its class
 		await expect(page.locator('.capture')).toBeVisible();
 		await offer(page).click(); // INSIGHTS' link, pressed while the capture screen is showing
 		await page.waitForTimeout(1500);

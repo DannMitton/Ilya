@@ -21,13 +21,16 @@ const sung = (...vs: Vowel[]) => Object.fromEntries(vs.map((v) => [v, BASS[v]]))
 const TYPES: Array<string | undefined> = [undefined, 'soprano', 'mezzo-soprano', 'contralto', 'tenor', 'countertenor', 'baritone', 'bass-baritone', 'bass', 'not-sure'];
 const BOZ: Vowel[] = ['i', 'e', 'ɛ', 'ɑ', 'o', 'u'];
 const PERSONAL: Vowel[] = ['ɪ', 'ɨ', 'a', 'ʌ'];
+const SEVEN: Vowel[] = ['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u'];
 const byVowel = (zs: Zone[]) => Object.fromEntries(zs.map((z) => [z.vowel, z])) as Record<Vowel, Zone>;
 
 describe('the zone set', () => {
-	it('has ten zones in Grayson’s order, and a placeholder for each vowel not sung', () => {
+	it('has ten zones in Grayson’s order; hollow dots with nothing sung, none during intake, and one per synthetic vowel once personal (lane 162)', () => {
 		const { zones, placeholders } = computeZones(sung('i', 'e'), 'bass');
 		expect(zones.map((z) => z.vowel)).toEqual([...VOWELS]);
-		expect(placeholders.map((p) => p.vowel)).toEqual(VOWELS.filter((v) => v !== 'i' && v !== 'e'));
+		expect(placeholders).toEqual([]);
+		expect(computeZones(sung(...SEVEN), 'bass').placeholders.map((p) => p.vowel)).toEqual(['ɪ', 'ɨ', 'ʌ']);
+		expect(computeZones(sung(...SEVEN), 'bass').placeholders.map((p) => p.wide ?? false)).toEqual([false, true, false]);
 		expect(computeZones({}, 'bass').placeholders).toHaveLength(10);
 		expect(computeZones(BASS, 'bass').placeholders).toHaveLength(0);
 	});
@@ -112,27 +115,20 @@ describe('zones stay, placeholders move', () => {
 		});
 	}
 
-	it('the placeholder dots stay the type\'s own below five core vowels, and move at five (lane 67)', () => {
-		// Different offsets per vowel, so the fit's mean offset differs at each step (one common factor would not move it).
-		const OFFSET: Partial<Record<Vowel, number>> = { i: 1.3, e: 1.1, ɛ: 1.2, o: 1.15, u: 1.25 };
+	it('no hollow dot during intake; at seven core vowels the synthetic dots follow her own voice (lane 162)', () => {
+		// Different offsets per vowel, so the speaker term (a median) differs from any one ratio.
+		const OFFSET: Partial<Record<Vowel, number>> = { i: 1.3, e: 1.1, ɛ: 1.2, a: 1.18, ɑ: 1.22, o: 1.15, u: 1.25 };
 		const at = (vs: Vowel[]) => {
 			const shifted = Object.fromEntries(vs.map((v) => [v, { ...BASS[v], f1: BASS[v].f1 * OFFSET[v]!, f2: BASS[v].f2! * OFFSET[v]! }])) as Partial<Record<Vowel, CalibratedFormant>>;
 			return Object.fromEntries(computeZones(shifted, 'bass').placeholders.map((p) => [p.vowel, p]));
 		};
 		const p0 = at([]);
-		// Below five core vowels the singer's recordings unlock nothing personal: ɑ, unsung in every case, keeps the type's own value, in both resonances.
-		for (const vs of [['i'], ['i', 'e'], ['i', 'e', 'ɛ'], ['i', 'e', 'ɛ', 'o']] as Vowel[][]) {
-			const p = at(vs);
-			expect(p.ɑ.f1, vs.join()).toBe(p0.ɑ.f1);
-			expect(p.ɑ.f2, vs.join()).toBe(p0.ɑ.f2);
-		}
-		// At five, the singer's own tract moves it, toward the singer's higher values.
-		const p5 = at(['i', 'e', 'ɛ', 'o', 'u']);
-		expect(p5.ɑ.f1).toBeGreaterThan(p0.ɑ.f1);
-		expect(p5.ɑ.f2).not.toBe(p0.ɑ.f2);
-		// A sung vowel has no placeholder.
-		expect(at(['i']).i).toBeUndefined();
-		expect(p5.e).toBeUndefined();
+		expect(Object.keys(p0)).toHaveLength(10);
+		for (const vs of [['i'], ['i', 'e', 'ɛ'], ['i', 'e', 'ɛ', 'a', 'ɑ', 'o']] as Vowel[][]) expect(at(vs), vs.join()).toEqual({});
+		const p7 = at(SEVEN);
+		expect(Object.keys(p7)).toEqual(['ɪ', 'ɨ', 'ʌ']);
+		expect(p7['ɨ'].f1).toBeGreaterThan(p0['ɨ'].f1);
+		expect(p7['ɨ'].source).toBe('derived');
 	});
 
 	it('equals the forecast’s value: the placeholder is `resolveVowelValues`’s, not a second computation', () => {
@@ -144,11 +140,10 @@ describe('zones stay, placeholders move', () => {
 		}
 	});
 
-	it('marks derived placeholders derived and the rest surrogate', () => {
-		const ps = Object.fromEntries(computeZones(sung('i', 'e', 'ɛ', 'o', 'u'), 'bass').placeholders.map((p) => [p.vowel, p.source]));
-		expect(ps['ɨ']).toBe('derived');
-		expect(ps.ɑ).toBe('surrogate');
-		expect(ps['ʌ']).toBe('surrogate'); // built on a stand-in [ɑ]
+	it('marks synthetic dots derived, and research-based dots surrogate', () => {
+		const ps = Object.fromEntries(computeZones(sung(...SEVEN), 'bass').placeholders.map((p) => [p.vowel, p.source]));
+		expect(ps).toEqual({ ɪ: 'derived', ɨ: 'derived', ʌ: 'derived' });
+		expect(computeZones({}, 'bass').placeholders.every((p) => p.source === 'surrogate')).toBe(true);
 	});
 });
 
@@ -163,9 +158,9 @@ describe('the personal vowels', () => {
 		for (const [anchor, vs] of [['i', ['ɨ', 'ɪ']], ['e', ['ɪ']], ['ɑ', ['a', 'ʌ']]] as Array<[Vowel, Vowel[]]>) {
 			for (const v of vs) expect(byVowel(computeZones(sung(anchor), 'bass').zones)[v].basis, `${anchor} ${v}`).toBe('placeholder');
 		}
-		// Personal (five core vowels sung): the guard's window on her own anchors. [ɨ] needs [i]; [ɪ] needs [e]; [a] and [ʌ] need [ɑ].
-		const five = byVowel(computeZones(sung('i', 'e', 'ɛ', 'ɑ', 'u'), 'bass').zones);
-		const anchors = anchorF1sFor(sung('i', 'e', 'ɛ', 'ɑ', 'u'));
+		// Personal (lane 162: all seven core vowels sung): the guard's window on her own anchors. [ɨ] needs [i]; [ɪ] needs [e]; [a] and [ʌ] need [ɑ].
+		const five = byVowel(computeZones(sung(...SEVEN), 'bass').zones);
+		const anchors = anchorF1sFor(sung(...SEVEN));
 		for (const v of ['ɨ', 'ɪ', 'a', 'ʌ'] as Vowel[]) {
 			expect(five[v].basis, v).toBe('guard');
 			const w = windowFor(v, 'bass', anchors)!;
@@ -184,7 +179,7 @@ describe('the personal vowels', () => {
 describe('a personal zone stays put when its own vowel is sung (Step 6a)', () => {
 	it('the fR2 centre is the same before and after [ɨ], [ɪ], [a], or [ʌ] is sung four semitones off, in every voice type', () => {
 		const off = (v: Vowel) => ({ ...BASS[v], f1: BASS[v].f1 * Math.pow(2, 4 / 12), f2: BASS[v].f2! * Math.pow(2, 4 / 12) });
-		const anchors = sung('i', 'e', 'ɑ', 'ɛ', 'u');
+		const anchors = sung(...SEVEN);
 		// Lane 106: no type is left out; a personal voice with no type draws no area (DESK DEFAULT).
 		for (const type of ['soprano', 'tenor', 'baritone', 'bass', 'contralto']) {
 			const before = byVowel(computeZones(anchors, type).zones);
@@ -225,7 +220,7 @@ describe('lane 106, item 1: no union areas, no average dots', () => {
 	}
 
 	it('a personal voice with no type draws no zones (DESK DEFAULT), and keeps its placeholders, scaled from her own tract', () => {
-		const profile = sung('i', 'e', 'ɛ', 'ɑ', 'u');
+		const profile = sung(...SEVEN);
 		expect(isPersonal(profile)).toBe(true);
 		for (const type of ['not-sure', undefined]) {
 			const { zones, placeholders } = computeZones(profile, type);
@@ -312,25 +307,23 @@ describe('lane 106, item 2: every placeholder dot of a voice not yet personal li
 			}
 		}
 		expect(misses).toEqual([]);
-		// 8 types, 6 voices, 57 sets; a set of n core vowels leaves 10 - n placeholders: 57 sets hold 1*10 + 6*9 + 15*8 + 20*7 + 15*6 = 414 dots.
-		expect(checked).toBe(8 * 6 * 414);
+		// 8 types, 6 voices, 57 sets. Lane 162: during intake no hollow dot is drawn, so only the empty set's ten are checked.
+		expect(checked).toBe(8 * 6 * 10);
 	});
 
-	it('Dann’s eight readings (coreCount 2): [ɪ] and [ɨ] inside their own areas, in every declared type', () => {
-		expect(isPersonal(DANN)).toBe(false);
-		for (const type of DECLARED) {
-			const r = outside(DANN, type);
-			expect(r.checked).toBe(2);
-			expect(r.misses, type).toEqual([]);
-		}
+	it('Dann’s eight readings without [u] (six core vowels): no hollow dot beside her own, in every declared type (lane 162)', () => {
+		const { u: _u, ...six } = DANN;
+		expect(isPersonal(six)).toBe(false);
+		for (const type of DECLARED) expect(outside(six, type).checked, type).toBe(0);
 	});
 
 	it('a sung lavender vowel of a voice not yet personal keeps the template’s oval: [a] and [ʌ] sung, as unsung (delta 1)', () => {
-		expect(isPersonal(DANN)).toBe(false);
+		const { u: _u, ...NOT_PERSONAL } = DANN;
+		expect(isPersonal(NOT_PERSONAL)).toBe(false);
 		for (const type of ['bass', ...DECLARED]) {
-			const sung = byVowel(computeZones(DANN, type).zones);
+			const sung = byVowel(computeZones(NOT_PERSONAL, type).zones);
 			for (const v of ['a', 'ʌ'] as const) {
-				const { [v]: _dropped, ...without } = DANN;
+				const { [v]: _dropped, ...without } = NOT_PERSONAL;
 				const unsung = byVowel(computeZones(without, type).zones);
 				expect(sung[v].basis, `${type} ${v}`).toBe('placeholder');
 				expect(sung[v], `${type} ${v}`).toEqual(unsung[v]);

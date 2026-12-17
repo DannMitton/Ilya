@@ -57,25 +57,30 @@ describe('the capture screen’s readings list, as rows (readings brief, Step 1)
 		readingListRows(profile, computeZones(profile, type).placeholders);
 
 	// Lane 106: "Not sure" and no type draw no placeholder (the union bands), so they list the sung vowels only (the test after this loop).
+	// Lane 162 (Dann 2026-12-16 18:24 UTC): during intake the list fills item by item with her own readings; once all seven core vowels are
+	// recorded, a vowel not sung takes its synthetic value, the very number its hollow dot is drawn at; with nothing sung, the voice type's.
+	const SEVEN = { ...PROFILE, ɛ: f(577, 1311), a: f(711, 1113), o: f(489, 826) } as Partial<Record<Vowel, CalibratedFormant>>;
 	for (const type of TIER1.filter((t) => t !== 'not-sure')) {
-		it(`for ${type}: ten rows in the buttons' order; a sung vowel takes its stored values, a vowel not sung takes its placeholder's, the very number its hollow dot is drawn at`, () => {
-			const rows = listFor(PROFILE, type);
+		it(`for ${type}: during intake her own rows only; with seven core vowels ten rows, a vowel not sung at its hollow dot's number; with nothing sung, ten placed rows`, () => {
+			expect(listFor(PROFILE, type).map((r) => r.vowel)).toEqual(['i', 'e', 'ɑ', 'u']);
+			expect(listFor(PROFILE, type).every((r) => r.kind === 'sung')).toBe(true);
+			const rows = listFor(SEVEN, type);
 			expect(rows.map((r) => r.vowel)).toEqual([...VOWELS]);
-			const ph = computeZones(PROFILE, type).placeholders;
+			const ph = computeZones(SEVEN, type).placeholders;
 			for (const r of rows) {
-				const stored = PROFILE[r.vowel];
-				if (r.vowel === 'i' || r.vowel === 'ɑ' || r.vowel === 'e' || r.vowel === 'u') {
-					expect(r.kind, r.vowel).toBe('sung');
-					expect(r.fR1.hz).toBe(stored!.f1);
-				} else {
+				if (['ɪ', 'ɨ', 'ʌ'].includes(r.vowel)) {
 					const p = ph.find((q) => q.vowel === r.vowel)!;
 					expect(r.kind, r.vowel).toBe('placed');
 					expect(r.fR1.hz).toBe(p.f1);
 					expect(r.fR2!.hz).toBe(p.f2);
+				} else {
+					expect(r.kind, r.vowel).toBe('sung');
+					expect(r.fR1.hz).toBe(SEVEN[r.vowel]!.f1);
 				}
 			}
-			// The estimate is not sung: a placeholder, whatever the profile stored under [o].
-			expect(rows.find((r) => r.vowel === 'o')!.kind).toBe('placed');
+			const none = listFor({}, type);
+			expect(none.map((r) => r.vowel)).toEqual([...VOWELS]);
+			expect(none.every((r) => r.kind === 'placed')).toBe(true);
 		});
 	}
 

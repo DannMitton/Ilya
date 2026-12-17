@@ -276,10 +276,11 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 			// Under a second paragraph of other approaches the line is plural (Dann 2026-11-04 09:34); the condition is the one that draws the paragraph.
 			// A later entry (row 130) keeps only the suggestions its full entry did not print, with no second paragraph: plural by their count.
 			...(suggestsApproach(c) ? { teacher: T((c.pointBack ? c.visible.length > 1 : c.hidden.length > 0) ? 'insights.r2.teacherA.many' : 'insights.r2.teacherA') } : {}),
-			...(onPlaceholder(c) ? { placeholder: placeholderCommentSentence(c.comment.vowel, language, i.generic), dashed: true as const } : {}),
+			// Lane 162 (C9 retired): in a voice-type view the lede says it once (C1), so a finding carries the dash and no sentence.
+			...(onPlaceholder(c) ? (i.generic ? { dashed: true as const } : { placeholder: placeholderCommentSentence(c.comment.vowel, language), dashed: true as const }) : {}),
 			...(i.events?.joins.has(c.comment.eventId) ? { extra: i.events.joins.get(c.comment.eventId)! } : {}),
 		};
-		if (m.placeholder) phVowels.set(m, [c.comment.vowel]);
+		if ('placeholder' in m && m.placeholder) phVowels.set(m, [c.comment.vowel]);
 		return m;
 	};
 	// Lane 120: the acoustic-event notes sit among the comments in performance order, each at its first place.
@@ -385,7 +386,9 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 					...(row.turn && placeholders.has(row.vowel) ? { placeholder: true as const } : {}),
 				};
 			});
-			const dashed = placeholderTurnsSentence(rows.filter((r) => r.placeholder).map((r) => r.vowel), language);
+			// Lane 162: in a voice-type view the lede says once that the page uses research-based values (C1), so the dashed bars carry no sentence; only a
+			// personal profile's synthetic values are named here (C8).
+			const dashed = i.generic ? null : placeholderTurnsSentence(rows.filter((r) => r.placeholder).map((r) => r.vowel), language);
 			totals.push({
 				kind: 'vowels',
 				caption: T(model.phonation.timing === 'none' ? 'insights.phonation.byVowelShare' : 'insights.phonation.byVowel'),

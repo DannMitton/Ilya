@@ -68,13 +68,13 @@ function scoreOf(...events: VocalLineEvent[]): ParsedScore {
 
 const resolveA: VowelResolver = () => 'a';
 /**
- * LANE 67: a voice is personal from five of the six core vowels (`voice/engine/sung.ts`, `isPersonal`); below that the values are those of a voice with
- * nothing recorded. These tests are about how a reading maps to a number, so each starts from a full set of the six core vowels (a bass's, Mitton 2020
- * Table 5.3) and changes what it is about. `personal(over)` is that set with `over` laid on it.
+ * LANE 162: a voice is personal once all seven core vowels are recorded (`voice/engine/sung.ts`, `isPersonal`); below that the values are those of a
+ * voice with nothing recorded. These tests are about how a reading maps to a number, so each starts from a full set of the seven core vowels (a bass's,
+ * Mitton 2020 Table 5.3) and changes what it is about. (The name CORE6 is kept from lane 67.) `personal(over)` is that set with `over` laid on it.
  */
 const CORE6 = {
 	i: formantF2(296, 1705, 'clear'), e: formantF2(381, 1532, 'clear'), ɛ: formantF2(577, 1311, 'clear'),
-	ɑ: formantF2(617, 1013, 'clear'), o: formantF2(489, 826, 'clear'), u: formantF2(346, 804, 'clear'),
+	a: formantF2(711, 1113, 'clear'), ɑ: formantF2(617, 1013, 'clear'), o: formantF2(489, 826, 'clear'), u: formantF2(346, 804, 'clear'),
 } as const;
 const personal = (over: Partial<Record<string, CalibratedFormant>> = {}): Partial<Record<'a' | 'e' | 'i' | 'o' | 'u' | 'ɑ' | 'ɛ' | 'ɨ' | 'ɪ' | 'ʌ', CalibratedFormant>> => ({ ...CORE6, ...over });
 const FORMANTS_A = personal({ a: formant(800) });
@@ -169,7 +169,8 @@ describe('buildVoiceProfileSnapshot mapping', () => {
 	it('derives [ɨ] and [ɪ] from an unjudged [i] the union window fails, as it does from one that passes (lane 66, Step 5)', () => {
 		const anchors = { u: formantF2(320, 800, 'clear'), e: formantF2(450, 1900, 'clear') };
 		const judged = buildVoiceProfileSnapshot(personal({ ...anchors, i: formantF2(1063, 2250, 'clear') }), undefined).snapshot;
-		expect(own(judged)['ɨ']).toBeCloseTo(1.365 * 1063, 0);
+		// Lane 162: synthesized from the median of her ratios, so one outlying [i] does not carry [ɨ] with it.
+		expect(own(judged)['ɨ'] / 404).toBeLessThan(1.1);
 		expect(own(judged)['ɪ']).toBeGreaterThan(0);
 		// An honest 300 Hz anchors both too: the verdict gates nothing, and the number follows the reading.
 		const honest = buildVoiceProfileSnapshot(personal({ ...anchors, i: formantF2(300, 2250, 'clear') }), undefined).snapshot;
@@ -223,12 +224,13 @@ describe('buildVoiceProfileSnapshot mapping', () => {
 
 	// fR2 wiring (§A.153): the second resonance is carried per vowel for the
 	// higher-voice work, gated like fR1 plus the f2-specific quality.
-	it('maps fR2 per vowel when quality is usable, and omits fR2 entirely when none is', () => {
+	it('maps fR2 per vowel when quality is usable; with none recorded, every fR2 is synthetic and none reads as sung (lane 162)', () => {
 		const withF2 = buildVoiceProfileSnapshot(personal({ i: formantF2(296, 1705, 'clear') }), COMPLETE).snapshot;
 		expect(own2(withF2)?.i).toBe(1705);
+		expect(withF2.fR2Source?.i).toBe('sung');
 
 		const noF2 = buildVoiceProfileSnapshot(Object.fromEntries(Object.entries(CORE6).map(([v, x]) => [v, formant(x.f1)])), COMPLETE).snapshot;
-		expect(own2(noF2)).toBeUndefined();
+		expect(Object.values(noF2.fR2Source ?? {}).every((src) => src === 'derived')).toBe(true);
 	});
 
 	it('keeps a marginal fR2, drops an absent one, and never guesses a missing f2', () => {
@@ -247,7 +249,7 @@ describe('buildVoiceProfileSnapshot mapping', () => {
 		// missing measurement, and its own tests are below.
 		expect(own2(snapshot)?.i).toBe(1705);
 		expect(own2(snapshot)?.e).toBe(1532);
-		expect(own2(snapshot)?.['ɪ']).toBe(1599.5);
+		expect(own2(snapshot)?.['ɪ']).toBe(1600); // the reference's [ɪ] at a scale of 1 (lane 162)
 		// An absent or missing fR2 is never taken as sung: [a] and [o] have no sung second resonance, so any value is worked out, not read.
 		expect(snapshot.fR2Source?.a).not.toBe('sung');
 		expect(snapshot.fR2Source?.o).not.toBe('sung');
@@ -404,29 +406,33 @@ describe('derived vowels reach the forecast (N.109)', () => {
 	const I = anchor(300, 2200);
 	const U = anchor(350, 850);
 
-	it('i and u with no sung ɨ: fR1.ɨ is the derived 1.365 × i.f1', () => {
-		const { snapshot, completeness } = buildVoiceProfileSnapshot(personal({ i: I, u: U }), undefined);
-		expect(own(snapshot)['ɨ']).toBe(409.5); // 1.365 × 300
-		// fR2 rides the same derivation: 2200 − 0.67 × (2200 − 850).
-		expect(own2(snapshot)?.['ɨ']).toBe(1295.5);
+	// Lane 162: an unsung hard vowel is synthesized (Barreda and Nearey 2018): the reference value times her speaker scale, the median of her
+	// seven core ratios to the reference (`engine/synthesis.ts`). CORE6 is the reference's own core, so a scale of 1 gives the reference.
+	it('with no sung ɨ, fR1.ɨ is the reference value times her speaker scale (lane 162)', () => {
+		const { snapshot, completeness } = buildVoiceProfileSnapshot(personal(), undefined);
+		expect(own(snapshot)['ɨ']).toBe(404);
+		expect(own2(snapshot)?.['ɨ']).toBe(1100);
+		const scaled = buildVoiceProfileSnapshot(Object.fromEntries(Object.entries(CORE6).map(([v, x]) => [v, formantF2(x.f1 * 1.2, x.f2! * 1.2, 'clear')])), undefined).snapshot;
+		expect(own(scaled)['ɨ']).toBeCloseTo(404 * 1.2, 0);
+		expect(own2(scaled)?.['ɨ']).toBeCloseTo(1100 * 1.2, 0);
+		const { snapshot: withIU } = buildVoiceProfileSnapshot(personal({ i: I, u: U }), undefined);
 		// The sung anchors are untouched, and the forecast now has formants.
-		expect(own(snapshot).i).toBe(300);
-		expect(own(snapshot).u).toBe(350);
+		expect(own(withIU).i).toBe(300);
+		expect(own(withIU).u).toBe(350);
 		expect(completeness.formants).toBe(true);
 	});
 
-	it('i without u: ɨ is not derived, because an anchor is missing', () => {
+	it('without [u], six core vowels: nothing recorded is used and nothing is synthesized (lane 162)', () => {
 		const { u: _u, ...withoutU } = CORE6;
-		const { snapshot } = buildVoiceProfileSnapshot({ ...withoutU, i: I }, undefined); // five core vowels: personal, and [u] is a stand-in, not an anchor
-		expect(own(snapshot)['ɨ']).toBeUndefined();
-		expect(own2(snapshot)?.['ɨ']).toBeUndefined();
-		expect(own(snapshot).i).toBe(300);
+		const { snapshot } = buildVoiceProfileSnapshot({ ...withoutU, i: I }, undefined);
+		expect(own(snapshot)).toEqual({});
+		expect(own2(snapshot)).toBeUndefined();
 	});
 
-	it('an implausible anchor derives as a kept one does (lane 66, Step 5): the verdict gates nothing', () => {
+	it('an implausible reading counts as a kept one does (lane 66, Step 5), and the median keeps one outlier from moving the synthetic values', () => {
 		const bad = anchor(1063, 2200, 'implausible');
 		const { snapshot } = buildVoiceProfileSnapshot(personal({ i: bad, u: U }), undefined);
-		expect(own(snapshot)['ɨ']).toBeCloseTo(1.365 * 1063, 0);
+		expect(own(snapshot)['ɨ'] / 404).toBeLessThan(1.1);
 		expect(own2(snapshot)?.['ɨ']).toBeGreaterThan(0);
 		expect(own(snapshot).i).toBe(1063);
 		const kept = { ...bad, plausibilityOverride: true as const };
@@ -447,9 +453,10 @@ describe('derived vowels reach the forecast (N.109)', () => {
 	});
 });
 
-describe('composeBroadNote (§B.5 print legend)', () => {
+describe('composeBroadNote (§B.5 print legend; C12, C12b RATIFIED 2026-12-16)', () => {
 	const full = { formants: true, range: true, tessitura: true, passaggio: true };
-	const EN_SUFFIX = ', because the matching voice characteristics were left blank. The forecast still reflects your measured resonances.';
+	const EN = (items: string) => `Broad analysis: to see ${items} on this score, describe your range, comfortable working zone, and passaggi in VOICE. The forecast already reflects your own resonances.`;
+	const FR = (items: string) => `Analyse large : pour voir ${items} sur cette partition, décrivez votre étendue, votre zone de travail confortable et vos *passaggi* dans VOIX. La prévision reflète déjà vos propres résonances.`;
 
 	it('returns empty string when nothing is broad', () => {
 		expect(composeBroadNote(full, 'en')).toBe('');
@@ -458,32 +465,32 @@ describe('composeBroadNote (§B.5 print legend)', () => {
 
 	it('range guidance only: EN and FR', () => {
 		const c = { formants: true, range: false, tessitura: true, passaggio: true };
-		expect(composeBroadNote(c, 'en')).toBe('Broad analysis: this score is shown without range guidance' + EN_SUFFIX);
-		expect(composeBroadNote(c, 'fr')).toBe('Analyse large : cette partition est présentée sans les repères d’ambitus, car les caractéristiques vocales correspondantes ont été laissées vides. La prévision reflète tout de même vos résonances mesurées.');
+		expect(composeBroadNote(c, 'en')).toBe(EN('range guidance'));
+		expect(composeBroadNote(c, 'fr')).toBe(FR('les repères d’étendue'));
 	});
 
-	it('row 166: a placeholder voice gets the note without the sentence about measured resonances', () => {
+	it('a voice-type view: the note says the forecast uses research-based values, and never "measured" or "your own resonances"', () => {
 		const c = { formants: true, range: false, tessitura: true, passaggio: false };
-		expect(composeBroadNote(c, 'en', true)).toBe('Broad analysis: this score is shown without range guidance and positional passaggio flags, because the matching voice characteristics were left blank. The forecast uses placeholder values.');
-		expect(composeBroadNote(c, 'fr', true)).toBe('Analyse large\u00a0: cette partition est présentée sans les repères d’ambitus ni le signalement des notes de *passaggio*, car les caractéristiques vocales correspondantes ont été laissées vides. La prévision repose sur des valeurs par défaut.');
-		for (const lang of ['en', 'fr'] as const) expect(composeBroadNote(c, lang, true)).not.toMatch(/measured|mesur/);
+		expect(composeBroadNote(c, 'en', true)).toBe('Broad analysis: to see range guidance and passaggio marks on this score, describe your range, comfortable working zone, and passaggi in VOICE. The forecast uses research-based values for the voice type you chose until you sample your seven core vowels in vocal fry, also in VOICE.');
+		expect(composeBroadNote(c, 'fr', true)).toMatch(/^Analyse large : pour voir les repères d’étendue et les repères de \*passaggio\* sur cette partition, .* La prévision repose sur des valeurs fondées sur la recherche/);
+		for (const lang of ['en', 'fr'] as const) expect(composeBroadNote(c, lang, true)).not.toMatch(/measured|mesur|your own resonances|vos propres résonances/);
 		expect(composeBroadNote(full, 'en', true)).toBe('');
 	});
 
 	it('tessitura blank alone also reads as range guidance', () => {
 		const c = { formants: true, range: true, tessitura: false, passaggio: true };
-		expect(composeBroadNote(c, 'en')).toContain('without range guidance,');
+		expect(composeBroadNote(c, 'en')).toBe(EN('range guidance'));
 	});
 
-	it('positional passaggio flags only: EN and FR', () => {
+	it('passaggio marks only: EN and FR', () => {
 		const c = { formants: true, range: true, tessitura: true, passaggio: false };
-		expect(composeBroadNote(c, 'en')).toBe('Broad analysis: this score is shown without positional passaggio flags' + EN_SUFFIX);
-		expect(composeBroadNote(c, 'fr')).toBe('Analyse large : cette partition est présentée sans le signalement des notes de *passaggio*, car les caractéristiques vocales correspondantes ont été laissées vides. La prévision reflète tout de même vos résonances mesurées.');
+		expect(composeBroadNote(c, 'en')).toBe(EN('passaggio marks'));
+		expect(composeBroadNote(c, 'fr')).toBe(FR('les repères de *passaggio*'));
 	});
 
-	it('both dimensions blank: EN joins with and, FR joins with ni', () => {
+	it('both dimensions blank: joined with "and" and « et »', () => {
 		const c = { formants: true, range: false, tessitura: true, passaggio: false };
-		expect(composeBroadNote(c, 'en')).toBe('Broad analysis: this score is shown without range guidance and positional passaggio flags' + EN_SUFFIX);
-		expect(composeBroadNote(c, 'fr')).toBe('Analyse large : cette partition est présentée sans les repères d’ambitus ni le signalement des notes de *passaggio*, car les caractéristiques vocales correspondantes ont été laissées vides. La prévision reflète tout de même vos résonances mesurées.');
+		expect(composeBroadNote(c, 'en')).toBe(EN('range guidance and passaggio marks'));
+		expect(composeBroadNote(c, 'fr')).toBe(FR('les repères d’étendue et les repères de *passaggio*'));
 	});
 });

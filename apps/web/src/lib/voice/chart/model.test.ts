@@ -9,7 +9,9 @@ const ALL = Object.fromEntries(VOWELS.map((v, k) => [v, f(300 + 40 * k, 2000 - 1
 describe('the chart model', () => {
 	it('has ten zones always, placeholders for the unsung, dots for the sung, and no all-ten until it is so', () => {
 		const m = buildChartModel({ i: ALL.i, e: ALL.e }, 'bass');
-		expect([m.zones.length, m.placeholders.length, m.sung.length, m.allTen]).toEqual([10, 8, 2, false]);
+		expect([m.zones.length, m.placeholders.length, m.sung.length, m.allTen]).toEqual([10, 0, 2, false]);
+		const seven = buildChartModel({ i: ALL.i, e: ALL.e, ɛ: ALL.ɛ, a: ALL.a, ɑ: ALL.ɑ, o: ALL.o, u: ALL.u }, 'bass');
+		expect([seven.placeholders.length, seven.sung.length]).toEqual([3, 7]);
 		const all = buildChartModel(ALL, 'bass');
 		expect([all.zones.length, all.placeholders.length, all.sung.length, all.allTen]).toEqual([10, 0, 10, true]);
 	});

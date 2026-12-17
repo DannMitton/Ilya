@@ -130,18 +130,14 @@ export function borrowedStaffLabel(voiceType: string | undefined, language: Lang
 }
 
 /**
- * The note the picker shows under the Tier 1 group at the moment the singer chooses contralto, countertenor, or bass-baritone (lane 74, item 4; `voiceType.borrowing`, RATIFIED by Dann 2026-11-19 18:36):
- * the field has published no resonance values for that type, so Ilya starts from a neighbour's staff until the singer records their own vowels. `null` for the five published types, "Not sure", and no selection.
- * Pure, and it takes the Tier 1 id and the language only: the note does not depend on what the singer has sampled (that is `borrowingLine`'s test, which needs formants; this one runs under `voice/`, and
- * `voice/` may not import from `analysis/`, `scripts/ratchets.mjs`). `{type}` is the Tier 1 name (`voiceTypePrint` on the id alone, so the French stays masculine); `{borrowed}` is `borrowedStaffLabel`.
- * Both pickers (`VoiceTypeIntake.svelte`, `VoiceTypeFirst.svelte`) call this one function.
+ * THE CHOSEN TYPE'S LABEL (lane 162; Dann 2026-12-16 05:36 UTC: contralto and mezzo are "a perfect overlap" for now, and no app line singles
+ * out a type). Every sentence that says whose research-based values a page uses names the type the singer chose, on the Tier 1 id alone, so
+ * a bass who typed octavist reads "bass" and a contralto reads "contralto". `undefined` for "Not sure", no type, and any id that is not
+ * Tier 1. Only the sources note (`sheet.provenance`) still names a staff (`borrowedStaffLabel`); the GUIDE Reference names the rest.
  */
-export function voiceTypeBorrowingNote(voiceType: string | undefined, language: Language): string | null {
-	if (!isBorrowingType(voiceType)) return null;
-	const type = voiceTypePrint({ voiceType }, language);
-	const borrowed = borrowedStaffLabel(voiceType, language);
-	if (!type || !borrowed) return null;
-	return fillVoiceType(fillVoiceType(t('voiceType.borrowing', language), type, language, 'type'), borrowed, language, 'borrowed');
+export function chosenTypeLabel(voiceType: string | undefined, language: Language): string | undefined {
+	if (!isTier1(voiceType) || voiceType === 'not-sure') return undefined;
+	return voiceTypePrint({ voiceType }, language);
 }
 
 /** A French label that begins with a vowel letter (a, e, i, o, u, y and their accented forms), never h: « d’octaviste », not « de octaviste ». */

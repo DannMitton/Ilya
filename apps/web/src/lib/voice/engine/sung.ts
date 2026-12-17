@@ -14,28 +14,22 @@ import type { CalibratedFormant, Vowel } from './types';
 export const isSung = (f: CalibratedFormant | undefined): f is CalibratedFormant =>
 	!!f && f.reading !== 'estimated' && f.useEstimate !== true && typeof f.f1 === 'number' && f.f1 > 0;
 
-/** The six core vowels, Bozeman's six and Dann's "core six" (2026-11-17 23:31): the ones a singer can reliably make on command. */
-export const CORE_VOWELS: readonly Vowel[] = ['i', 'e', 'ɛ', 'ɑ', 'o', 'u'];
+/**
+ * THE SEVEN CORE VOWELS (lane 162; Dann 2026-12-16 04:22 UTC): [i e ɛ a ɑ o u]. [a] is required and never synthesized. A personal profile
+ * needs all seven (Dann 05:13 to 05:18 UTC: "require now, not just solicit"); below seven there is no personalized output, and the voice
+ * type's research-based values stand whole.
+ */
+export const CORE_VOWELS: readonly Vowel[] = ['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u'];
 
 /**
- * THE STABLE CORE VOWELS (lane 68; Dann 2026-11-18 13:57 and 14:00: "at least 5 stable fry samples"): the core vowels, in `CORE_VOWELS` order, that are sung (`isSung`) and
- * stable: `confidence !== 'low'`, or a reading the singer kept (`plausibilityOverride === true`, "Keep it" or "Keep them"), whatever its confidence. An unstable take is
- * still used for its own vowel by every site that reads values (`resolve-values.ts`); it only does not count toward the five that complete the profile. A hard vowel
- * ([ɨ], [ɪ], [ʌ], [a]) is not counted.
+ * THE RECORDED CORE VOWELS, in `CORE_VOWELS` order (`isSung`). Under the intake of lane 162 an unclear take is never stored (Dann 05:05 UTC),
+ * so every stored reading counts: "keep means keep". The name stays for its many readers.
  */
-export const stableCore = (formants: Partial<Record<Vowel, CalibratedFormant>>): Vowel[] =>
-	CORE_VOWELS.filter((v) => {
-		const f = formants[v];
-		return isSung(f) && (f.confidence !== 'low' || f.plausibilityOverride === true);
-	});
+export const stableCore = (formants: Partial<Record<Vowel, CalibratedFormant>>): Vowel[] => CORE_VOWELS.filter((v) => isSung(formants[v]));
 
-/** How many of the six core vowels are stable (`stableCore`). */
+/** How many of the seven core vowels are recorded (`stableCore`). */
 export const coreCount = (formants: Partial<Record<Vowel, CalibratedFormant>>): number => stableCore(formants).length;
 
-/**
- * THE THRESHOLD (lane 67; Dann 2026-11-17 23:31, `docs/memory/OPEN.md`, "VOICE: HOW ILYA MEETS A VOICE, AND A BREAK"; lane 68, Dann 2026-11-18 13:42 to 14:00): five stable
- * core vowels (`stableCore`) complete the singer's own profile. Below five, every sampled vowel is still used as sampled, and the vowels not yet sampled take the declared
- * type's placeholder values unscaled (`stand-ins.ts`). The one test; every site calls it.
- */
-export const PERSONAL_CORE_MIN = 5;
+/** THE THRESHOLD (lane 162): all seven core vowels complete the singer's own profile. The one test; every site calls it. */
+export const PERSONAL_CORE_MIN = CORE_VOWELS.length;
 export const isPersonal = (formants: Partial<Record<Vowel, CalibratedFormant>>): boolean => coreCount(formants) >= PERSONAL_CORE_MIN;

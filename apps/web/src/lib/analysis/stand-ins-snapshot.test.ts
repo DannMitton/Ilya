@@ -14,7 +14,7 @@ describe('a sung value off the shape', () => {
 		({ f1, f2, f2Quality: 'clear', confidence: 'high', reading: 'captured', source: 'measured-user', ...extra }) as CalibratedFormant;
 
 	it('uses a 1063 Hz [i], which the guard fails, as it uses a kept one (lane 66, Step 5): sung, and counts like any other', () => {
-		const sung = pick(['e', 'ɛ', 'ɑ', 'o', 'u']); // five core vowels with the [i]: personal (lane 67)
+		const sung = pick(['e', 'ɛ', 'a', 'ɑ', 'o', 'u']); // seven core vowels with the [i]: personal (lane 162)
 		const bad = buildVoiceProfileSnapshot({ i: f(1063, 2250), ...sung } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
 		const kept = buildVoiceProfileSnapshot({ i: f(1063, 2250, { plausibilityOverride: true, plausibility: 'implausible' }), ...sung } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
 		expect(bad.snapshot.fR1Source?.i).toBe('sung');
@@ -22,16 +22,14 @@ describe('a sung value off the shape', () => {
 		expect(bad).toEqual(kept);
 	});
 
-	it('leaves a kept 1063 Hz [i] in place, and the missing sixth core vowel follows the tract scale it moves (lane 67): no outlier is taken out', () => {
-		const sung = pick(['e', 'ɛ', 'ɑ', 'o']); // [u] is the sixth core vowel, not sung
+	it('leaves a kept 1063 Hz [i] in place, and the median keeps it from moving the synthetic vowels much (lane 162): no outlier is taken out', () => {
+		const sung = pick(['e', 'ɛ', 'a', 'ɑ', 'o', 'u']);
 		const withOdd = buildVoiceProfileSnapshot({ ...sung, i: f(1063, 2250, { plausibilityOverride: true, plausibility: 'implausible' }) } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
 		const withOwn = buildVoiceProfileSnapshot({ ...sung, i: f(296, 1705) } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
 		expect(withOdd.snapshot.fR1.i).toBe(1063);
 		expect(withOdd.snapshot.fR1Source?.i).toBe('sung');
-		expect(withOdd.snapshot.fR1Source?.u).toBe('surrogate');
-		expect(withOdd.snapshot.fR1.u).toBeGreaterThan(withOwn.snapshot.fR1.u * 1.1);
-		expect(withOdd.standIns?.steps.u).toBe('scale');
-		expect(withOdd.standIns?.bucket).toBe('middle');
+		expect(withOdd.snapshot.fR1Source?.['ɨ']).toBe('derived');
+		expect(withOdd.snapshot.fR1['ɨ'] / withOwn.snapshot.fR1['ɨ']).toBeLessThan(1.1);
 	});
 
 	it('adds nothing to a voice with no sung vowel and no placeholder type ("Not sure"): the page still says nothing was measured', () => {
@@ -82,38 +80,27 @@ describe('a declared voice type with nothing sung (row 166)', () => {
 		});
 	}
 
-	it('one to four stable core vowels sampled: each is used as sampled, the rest are the type\'s placeholders unscaled, generic false (lane 68)', () => {
+	it('one to six core vowels sampled: nothing sampled is used, the type stands whole, generic true (lane 162)', () => {
 		const none = buildVoiceProfileSnapshot({}, undefined, undefined, undefined, 'baritone');
-		for (const [names, sung] of [[['u'], pick(['u'])], [['i', 'e', 'ɛ', 'ɑ'], pick(['i', 'e', 'ɛ', 'ɑ'])], [['u', 'ɨ'], pick(['u'], { 'ɨ': f(404, 1100) })]] as const) {
+		for (const sung of [pick(['u']), pick(['i', 'e', 'ɛ', 'ɑ']), pick(['u'], { 'ɨ': f(404, 1100) }), pick(['i', 'e', 'ɛ', 'a', 'ɑ', 'o'])]) {
 			const a = buildVoiceProfileSnapshot(sung, undefined, undefined, undefined, 'baritone');
-			expect(a.generic, names.join()).toBe(false);
-			for (const [v, fm] of Object.entries(sung) as [Vowel, CalibratedFormant][]) {
-				expect([a.snapshot.fR1[v], a.snapshot.fR1Source?.[v]], `${names.join()} ${v}`).toEqual([fm.f1, 'sung']);
-			}
-			for (const v of ['o', 'ɛ', 'ɑ', 'e', 'i', 'u'] as Vowel[]) {
-				if (v in sung) continue;
-				expect(a.snapshot.fR1[v], `${names.join()} ${v}`).toBe(none.snapshot.fR1[v]); // the baritone template, unscaled
-				expect(a.snapshot.fR1Source?.[v]).toBe('surrogate');
-				expect(a.standIns?.steps[v]).toBe('template');
-			}
-			expect(a.standIns?.bucket).toBe('baritone');
+			expect(a.generic, Object.keys(sung).join()).toBe(true);
+			expect(a.snapshot).toEqual(none.snapshot);
 		}
-		// A type with no placeholder profile ("Not sure") and nothing sampled: the page that says nothing was measured. With one vowel sampled it draws (lane 68).
-		const none2 = buildVoiceProfileSnapshot({}, undefined, undefined, undefined, 'not-sure');
-		expect(none2.snapshot.fR1).toEqual({});
+		// A type with no research-based values ("Not sure"): nothing below seven is used, so the page says nothing was measured.
+		expect(buildVoiceProfileSnapshot(pick(['u', 'o']), undefined, undefined, undefined, 'not-sure').snapshot.fR1).toEqual({});
 		const c = buildVoiceProfileSnapshot(pick(['u', 'o']), undefined, undefined, undefined, 'contralto');
-		expect(c.generic).toBe(false);
-		expect(c.completeness.formants).toBe(true);
-		expect(c.snapshot.fR1.u).toBe(346);
+		expect(c.generic).toBe(true);
 		expect(c.standIns?.bucket).toBe('tenor-mezzo');
-		expect(c.snapshot.fR1Source?.i).toBe('surrogate');
+		expect(c.snapshot.fR1Source?.u).toBe('surrogate');
 	});
 
-	it('five core vowels sung is the singer\'s own profile: sung values used, generic false', () => {
-		const a = buildVoiceProfileSnapshot(pick(['e', 'ɛ', 'ɑ', 'o', 'u']), undefined, undefined, undefined, 'baritone');
+	it('seven core vowels sung is the singer\'s own profile: sung values used, the hard vowels synthesized, generic false', () => {
+		const a = buildVoiceProfileSnapshot(pick(['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u']), undefined, undefined, undefined, 'baritone');
 		expect(a.generic).toBe(false);
 		expect(a.snapshot.fR1Source?.u).toBe('sung');
 		expect(a.snapshot.fR1.u).toBe(346);
+		for (const v of ['ɨ', 'ɪ', 'ʌ'] as const) expect(a.snapshot.fR1Source?.[v]).toBe('derived');
 	});
 
 	it('leaves range, tessitura, and passaggio as typed: none typed means none present', () => {
@@ -125,7 +112,7 @@ describe('a declared voice type with nothing sung (row 166)', () => {
 	});
 
 	it('a voice whose only reading the guard fails counts it: sung, not generic, the same as the same voice with it kept (lane 66, Step 5)', () => {
-		const five = pick(['e', 'ɛ', 'ɑ', 'o', 'u']);
+		const five = pick(['e', 'ɛ', 'a', 'ɑ', 'o', 'u']);
 		const a = buildVoiceProfileSnapshot({ ...five, i: f(1063, 2250) } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
 		const kept = buildVoiceProfileSnapshot({ ...five, i: { ...f(1063, 2250), plausibilityOverride: true as const, plausibility: 'implausible' as const } } as Partial<Record<Vowel, CalibratedFormant>>, undefined, undefined, undefined, 'bass');
 		expect(a.generic).toBe(false);

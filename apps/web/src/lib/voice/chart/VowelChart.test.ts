@@ -24,10 +24,11 @@ const count = (h: string, re: RegExp) => (h.match(re) ?? []).length;
 const zoneTag = (h: string, v: string) => h.match(new RegExp(`<ellipse[^>]*data-zone="${v}"[^>]*>`))![0];
 
 describe('the chart', () => {
-	it('draws ten zones, the grid, and a placeholder with a symbol for each vowel not sung', () => {
+	it('draws ten zones, the grid, and a symbol for every vowel; during intake only her own dots (lane 162), once personal a placeholder for each vowel not sung', () => {
+		expect(count(html(pick('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u')), /data-placeholder=/g)).toBe(3);
 		const h = html(pick('i'));
 		expect(count(h, /data-zone=/g)).toBe(10);
-		expect(count(h, /data-placeholder=/g)).toBe(9);
+		expect(count(h, /data-placeholder=/g)).toBe(0);
 		expect(count(h, /data-sung=/g)).toBe(1);
 		expect(h).toMatch(/class="grid[ "]/);
 		// Every vowel has its symbol somewhere: no zone is told apart by colour alone.

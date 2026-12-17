@@ -46,8 +46,7 @@ describe('the ratified words, verbatim, in both languages', () => {
 		'insights.silence.noVoice': ['Set up your voice in VOICE to begin.', 'Établissez votre voix dans VOIX pour commencer.'],
 		'insights.silence.noBoth': ['Set up your voice in VOICE, and add a score in INPUT, to begin.', 'Établissez votre voix dans VOIX et ajoutez une partition dans ENTRÉE pour commencer.'],
 		// Section 2 of the companion's 2026-11-20 corrections (Dann 17:17) and section 3 / 4 (09:25).
-		'profile.provisional.sentenceSingular': ['Your {vowels} is provisional; set it in VOICE.', 'Votre voyelle {vowels} est provisoire; réglez-la dans VOIX.'],
-		'profile.provisional.sentencePlural': ['Your {vowels} are provisional; set them in VOICE.', 'Vos voyelles {vowels} sont provisoires; réglez-les dans VOIX.'],
+		// Lane 162 retired profile.provisional.sentenceSingular and sentencePlural (Dann 2026-12-16 18:43 UTC): an unclear take is never stored.
 		// The tree wins for these (the companion's correction 3 and the brief's preamble): they were already Dann's.
 		'insights.method.noScore.samples': ['Method: from your resonance profile, measured in VOICE.', 'Méthode\u00a0: à partir de votre profil de résonances, mesuré dans VOIX.'],
 	};
@@ -87,8 +86,8 @@ describe('what the lane retires is gone, and nothing reads it', () => {
 describe('no directional word in any string the three blank pages draw', () => {
 	const KEYS = [
 		'paper.blank', 'paper.blank.ask', 'profile.blank', 'insights.blank', 'insights.silence.noScore', 'insights.silence.noVoice', 'insights.silence.noBoth',
-		'profile.provisional.sentenceSingular', 'profile.provisional.sentencePlural', 'profile.statusSetPlain', 'profile.statusSetMeasuredSingular', 'profile.statusSetMeasuredPlural',
-		'calib.pane.belowCore', 'insights.method.noScore.samples', 'insights.method.noScore.generic', 'insights.r2.notes', 'dict.loading',
+		'profile.statusSetPlain', 'profile.statusSetMeasuredPlural',
+		'insights.method.noScore.samples', 'insights.method.noScore.generic', 'insights.r2.notes', 'dict.loading',
 	];
 	for (const lang of ['en', 'fr'] as const) {
 		it(lang, () => {

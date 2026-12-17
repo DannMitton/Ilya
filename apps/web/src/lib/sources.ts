@@ -311,6 +311,26 @@ export const WORKS: Record<string, Work> = {
 		// line 20, "Checked 2026-09-30"); the DOI was not opened in this session.
 		record: '`docs/memory/OPEN.md`, "THE fRn AND Fn SENTENCE" (2026-11-14 21:26) for the citation; first names and DOI from `docs/sessions/draft-guide-fry-essay_r1_2026-09-30.md` line 20',
 	},
+	barreda2018: {
+		key: 'barreda2018',
+		author: 'Barreda and Nearey',
+		authorFull: 'Barreda, Santiago, and Terrance M. Nearey',
+		shortTitle: 'A Regression Approach to Vowel Normalization for Missing and Unbalanced Data',
+		fullTitle: 'A Regression Approach to Vowel Normalization for Missing and Unbalanced Data',
+		year: 2018,
+		edition: null,
+		place: null,
+		publisher: null,
+		printing: null,
+		isbn: null,
+		degree: null,
+		container: { title: 'Journal of the Acoustical Society of America', volume: '144, no. 1', pages: '500\u2013520' },
+		url: 'https://doi.org/10.1121/1.5047742',
+		group: 'voice',
+		// Lane 162 (Dann 2026-12-16 04:35 UTC): the method behind the synthetic [ɪ], [ɨ], and [ʌ] (`voice/engine/synthesis.ts`). Read from the article in Dann's
+		// library for `research-vowel-prediction_r2_2026-12-16.md`. The authors' first names read from the PDF, p. 1, by the desk (2026-12-16).
+		record: 'project files `voice-profile/research-vowel-prediction_r2_2026-12-16.md`, line 13 (article in Dann\u2019s library); first names from the PDF, p. 1 (desk, 2026-12-16)',
+	},
 	bozeman2013: {
 		key: 'bozeman2013',
 		author: 'Bozeman',
