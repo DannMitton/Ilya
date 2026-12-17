@@ -16,11 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-<<<<<<< HEAD
-   This file holds 1,471 keys.
-=======
-   This file holds 1,450 keys.
->>>>>>> origin/Shane
+   This file holds 1,451 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
