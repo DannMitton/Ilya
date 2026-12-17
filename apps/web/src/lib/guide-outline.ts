@@ -76,7 +76,7 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 			{ id: 'guide-do-melisma', en: 'Stretch a syllable over several notes', fr: 'Étendre une syllabe sur plusieurs notes' },
 			{ id: 'guide-do-break', en: 'Place a break after a word', fr: 'Placer une frontière après un mot' },
 		] },
-		{ id: 'guide-do-voice', en: 'Know your voice', fr: 'Connaître votre voix', children: [
+		{ id: 'guide-do-voice', en: 'Know your voice', fr: 'Connaitre votre voix', children: [
 			{ id: 'guide-do-choose-a-voice-type', en: 'Choose a voice type', fr: 'Choisir un type de voix' },
 			{ id: 'guide-do-record-fry', en: 'Record your vowels in fry', fr: 'Capter vos voyelles en friture vocale' },
 			{ id: 'guide-do-record-again', en: 'Record a vowel again', fr: 'Capter de nouveau une voyelle' },
