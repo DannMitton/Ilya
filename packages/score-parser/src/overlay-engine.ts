@@ -228,7 +228,8 @@ export function analyzeScore(
       turningPitch: hzToPitch(turningHz),
       crossing,
       aboveFirstResonance,
-      ...(profile.fR1Source?.[vowel] === 'surrogate' ? { placeholder: true as const } : {}),
+      // Lane 162: a research-based value ('surrogate') or a synthetic one ('derived') draws its marks dashed (C6, C7; Dann 2026-12-16 18:30 UTC).
+      ...(profile.fR1Source?.[vowel] === 'surrogate' || profile.fR1Source?.[vowel] === 'derived' ? { placeholder: true as const } : {}),
       phonationBreak: false, // set by the diction layer / correction UI
       ...(inPassaggio !== undefined ? { inPassaggio } : {}),
       ...(rangeStatus !== undefined ? { rangeStatus } : {}),

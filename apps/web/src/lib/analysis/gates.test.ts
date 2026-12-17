@@ -188,12 +188,12 @@ describe('gate 4, patterns fold', () => {
 		expect(gatedLines(r.shown, 'fr')[0]).toMatch(/^Mesures 3 et 7 : votre \[ɑ\] tombe/);
 	});
 
-	it('a line read from a placeholder fR1 says so after it; a passaggio line does not (QUEUE row 69)', () => {
+	it('a line read from a synthetic fR1 says so after it; a passaggio line does not; a voice-type view adds nothing (lane 162, C8, C9)', () => {
 		const g = r.shown[0];
 		expect(gatedLines([g], 'en', () => true)).toEqual(gatedLines([g], 'en'));
 		const turn = { ...g, entry: { ...g.entry, kinds: ['timbre' as const] } };
-		expect(gatedLines([turn], 'en', () => true, true)[0]).toBe(`${gatedLines([turn], 'en')[0]} This finding rests on a placeholder value for [ɑ].`);
-		expect(gatedLines([turn], 'en', () => true)[0]).toBe(`${gatedLines([turn], 'en')[0]} This finding rests on a placeholder value for [ɑ]. To replace it with your own value, sample [ɑ] in vocal fry.`);
+		expect(gatedLines([turn], 'en', () => true, true)[0]).toBe(gatedLines([turn], 'en')[0]);
+		expect(gatedLines([turn], 'en', () => true)[0]).toBe(`${gatedLines([turn], 'en')[0]} This finding rests on a synthetic value for [ɑ]. To replace it with your own value, sample [ɑ] in vocal fry.`);
 		expect(gatedLines([turn], 'en', () => false)).toEqual(gatedLines([turn], 'en'));
 	});
 

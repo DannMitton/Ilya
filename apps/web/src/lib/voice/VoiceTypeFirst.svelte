@@ -10,7 +10,7 @@
 	 * characteristics.
 	 */
 	import { t, type Language } from '$lib/i18n';
-	import { TIER1, voiceTypeBorrowingNote, type Tier1Id } from './voiceTypes';
+	import { TIER1, type Tier1Id } from './voiceTypes';
 	import Italics from '$lib/components/Italics.svelte';
 	import { ilyaItalic } from '$lib/italics';
 
@@ -23,11 +23,7 @@
 	let { value, language, onchange }: Props = $props();
 
 	const T = (key: string) => t(key, language);
-	/* The concession at the moment of choice (lane 74, item 4): for contralto, countertenor, and bass-baritone only, shown while that type is selected. */
-	const borrowingNote = $derived(voiceTypeBorrowingNote(value, language));
-	/* The note is brought into view when it arrives: on a short phone it lands past the fold, and the concession belongs at the moment of choice (`OPEN.md`, ROW 167). */
-	let noteEl: HTMLDivElement | undefined = $state();
-	$effect(() => { if (borrowingNote) noteEl?.scrollIntoView({ block: 'nearest' }); });
+	/* Lane 162: the concession note for contralto, countertenor, and bass-baritone is retired (Dann 2026-12-16 05:36 UTC: the app names the type she chose). */
 </script>
 
 <fieldset class="vt-first">
@@ -40,10 +36,6 @@
 				<span>{T(`voiceType.type.${id}`)}</span>
 			</label>
 		{/each}
-	</div>
-	<!-- Below the grid, not inside it: the grid flows in two columns and would place the note by the flow. A polite live region, present before the note arrives; focus stays on the radio. -->
-	<div class="vt-note" aria-live="polite" bind:this={noteEl}>
-		{#if borrowingNote}<p class="vt-hint">{borrowingNote}</p>{/if}
 	</div>
 </fieldset>
 
@@ -76,10 +68,6 @@
 		font-size: 0.8125rem;
 		color: var(--ink-tertiary);
 		line-height: 1.4;
-	}
-	/* The live region stays in the page so the announcement pattern holds, but while it is empty it must not cost a flex gap. */
-	.vt-note:empty {
-		margin-top: -0.3rem;
 	}
 	/* The choice comes first, then Begin, on every screen (lane 148 fix 10, Dann 2026-12-14). Lane 75's touch-only `order` rule, which laid the picker after Begin on a short phone, is withdrawn. */
 	.vt-choices {

@@ -28,6 +28,13 @@
  * note carries `dashed`, and two (b) notes drop a placeholder sentence an earlier note had printed for the same
  * vowels. None of these voices types passaggi, so no note comment fires here: the explain-once change to the
  * comments themselves is shown by the lane's own probe (`insights/row-130/` in the project files).
+ *
+ * LANE 162 (2026-12-16, VOICE seven core vowels) retook the file. All 426 `none` hashes moved by the no-voice line (C14, RATIFIED
+ * 18:37 UTC); all 426 `bass` hashes moved by the voice-type view's ratified strings (C1 lede, C13 caption "where each vowel changes timbre
+ * in a bass voice", no synthetic-value sentence in a voice-type view); 26 `sung` hashes moved by the caption alone (C13 complete form,
+ * "where each vowel changes timbre in your voice"). Checked by `LANE120_DUMP` on the tree.
+ * Then the French range sweep (« étendue » for her range, « ambitus » for the score's; Dann 2026-12-16 18:34 UTC) moved 11 `bass` French
+ * hashes, each by « près du sommet de votre étendue » alone. Checked by `LANE120_DUMP` against the dump before the sweep.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';

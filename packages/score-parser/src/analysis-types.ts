@@ -213,7 +213,8 @@ export interface AnalyzedEvent {
    * QUEUE row 17), so its timbre, turning pitch, and crossing rest on a value
    * the singer never sang. Set only when true. The renderer draws the marks
    * that rest on it dashed (QUEUE row 69; Dann 2026-10-11, `OPEN.md` "STAND-INS
-   * ARE LABELLED"). A derived vowel (`'derived'`) is not a placeholder.
+   * ARE LABELLED"). Lane 162: a synthetic vowel (`'derived'`, [ɨ ɪ ʌ] once the
+   * seven core vowels are recorded) is drawn dashed too.
    */
   placeholder?: true;
 

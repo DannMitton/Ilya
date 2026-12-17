@@ -15,8 +15,11 @@ describe('the ten buttons', () => {
 		expect(states.i).toBe('sung');
 		expect(states.e).toBe('placed');
 		expect(buttonLabel('i', 'sung', true, 'en')).toBe('cardinal-i, recorded, selected');
-		expect(buttonLabel('ɨ', 'placed', false, 'en')).toBe('velar-i, placeholder');
-		expect(buttonLabel('ɨ', 'placed', false, 'fr')).toBe('i vélaire, valeur par défaut');
+		// Lane 162 (A14): once personal a hollow dot is a synthetic value; before seven, a vowel not yet recorded.
+		expect(buttonLabel('ɨ', 'placed', false, 'en')).toBe('velar-i, synthetic value');
+		expect(buttonLabel('ɨ', 'placed', false, 'fr')).toBe('i vélaire, valeur de synthèse');
+		expect(buttonLabel('ɨ', 'placed', false, 'en', false)).toBe('velar-i, not yet recorded');
+		expect(buttonLabel('ɨ', 'placed', false, 'fr', false)).toBe('i vélaire, pas encore captée');
 	});
 	it('carry a nudge for every vowel', () => {
 		for (const v of VOWELS) expect(GLYPH_NUDGE[v]).toHaveLength(2);
@@ -36,25 +39,23 @@ describe('the hint', () => {
 		expect(hintText(hintsFor({ ...base, confirmingClear: true, sung: S('i') }), 'en')).toBe('Tap Clear all to clear every reading for this voice.');
 		expect(hintsFor({ ...base, confirmingClear: true, active: true })).toHaveLength(1);
 	});
-	it('invites a re-take of a sung vowel, then says how many remain', () => {
+	it('invites a re-take of a sung vowel, then counts the core vowels left (A12, A16)', () => {
 		const t = hintText(hintsFor({ ...base, sung: S('i', 'e'), selected: 'i' }), 'en');
-		expect(t).toBe('A re-take replaces [i] only if the new reading is as clear. 8 to go, in any order. Ilya keeps a placeholder for each until you record it.');
+		expect(t).toBe('Re-take [i] anytime. A clear new take replaces the earlier one. 5 core vowels to go, in any order.');
 	});
-	it('says a placeholder stands in for an unsung selection, from the staff Ilya took or from typical voices, never that it is wrong (QUEUE row 167)', () => {
-		const typed = hintText(hintsFor({ ...base, sung: S('i'), selected: 'ɑ', voiceType: 'bass' }), 'en');
-		expect(typed).toBe('Ilya has placed [ɑ] from its bass values for now. Its placeholder moves as you record. 9 to go, in any order. Ilya keeps a placeholder for each until you record it.');
-		for (const type of [undefined, '', 'not-sure']) {
-			expect(hintText(hintsFor({ ...base, sung: S('i'), selected: 'ɑ', voiceType: type }), 'en')).toContain('from typical voices');
-		}
+	it('an unrecorded selection: only the count, no value named (A13 retired); one left; none once the seven are in', () => {
+		expect(hintText(hintsFor({ ...base, sung: S('i'), selected: 'ɑ' }), 'en')).toBe('6 core vowels to go, in any order.');
+		expect(hintText(hintsFor({ ...base, sung: S('i', 'e', 'ɛ', 'a', 'ɑ', 'o'), selected: 'u' }), 'en')).toBe('1 core vowel to go.');
+		expect(hintText(hintsFor({ ...base, sung: S('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u'), selected: 'ɨ' }), 'en')).toBe('');
 	});
 	it('invites any vowel again once all ten are sung', () => {
 		expect(hintText(hintsFor({ ...base, sung: ALL }), 'en')).toBe('Tap any vowel to focus on it. Re-take records it again.');
 	});
 	it('counts to go in digits in both languages (Dann 2026-11-13 11:52)', () => {
 		const some = { ...base, sung: S('i', 'e', 'u') };
-		expect(hintText(hintsFor(some), 'en')).toContain('7 to go, in any order.');
-		expect(hintText(hintsFor(some), 'fr')).toContain('Il en reste 7, dans l’ordre de votre choix.');
-		expect(hintText(hintsFor({ ...base, sung: S('i', 'e', 'u', 'o', 'a', 'ɑ', 'ɛ', 'ɨ', 'ɪ') }), 'en')).toContain('1 to go');
+		expect(hintText(hintsFor(some), 'en')).toContain('4 core vowels to go, in any order.');
+		expect(hintText(hintsFor(some), 'fr')).toContain('Il reste 4 voyelles de base, dans l’ordre de votre choix.');
+		expect(hintText(hintsFor({ ...base, sung: S('i', 'e', 'u', 'o', 'a', 'ɑ') }), 'en')).toContain('1 core vowel to go');
 	});
 	it('every hint reads in French too, with its vowel filled and no [MISSING]', () => {
 		for (const selected of ['i', 'ɨ'] as Vowel[]) {
@@ -101,12 +102,12 @@ describe('the cue', () => {
 	});
 	it('reads a tree key in the language and a draft key in English', () => {
 		expect(cueText({ key: 'pacifier.pause', vowel: 'i' }, 'fr').eye).toBe('Arrêtez. Gardez cette forme, en silence.');
-		expect(cueText({ key: 'capture.uncertain', vowel: 'e' }, 'fr').eye).toBe('[e] est noté, même si cette prise était moins nette. Une reprise peut le remplacer.');
+		expect(cueText({ key: 'capture.unclear', vowel: 'e' }, 'fr').eye).toBe('Ilya n’a pas obtenu de lecture nette cette fois-ci. Essayez de nouveau.');
 	});
 	it('every key the ritual can emit has words in both the draft and the tree: no [MISSING]', () => {
 		const keys = [
 			'capture.cue.breathe', 'pacifier.singFirst', 'pacifier.pause', 'pacifier.beginPhonating', 'pacifier.nowSustain',
-			'pacifier.captured', 'pacifier.rolledBack', 'capture.uncertain', 'pacifier.cancelled', 'pacifier.error.micPermission', 'pacifier.error.micNotFound',
+			'pacifier.captured', 'capture.unclear', 'capture.outsideAdult', 'pacifier.cancelled', 'pacifier.error.micPermission', 'pacifier.error.micNotFound',
 			'pacifier.error.noAudio', 'pacifier.error.tooShort', 'pacifier.error.default'
 		];
 		for (const language of ['en', 'fr'] as const) {
@@ -120,7 +121,7 @@ describe('the cue', () => {
 	});
 	it('a plain capture gives way to the invitation; everything else stays until the singer acts', () => {
 		expect(staysAfterTake('pacifier.captured')).toBe(false);
-		for (const k of ['pacifier.rolledBack', 'capture.uncertain', 'pacifier.cancelled', 'pacifier.error.default']) expect(staysAfterTake(k)).toBe(true);
+		for (const k of ['capture.unclear', 'capture.outsideAdult', 'pacifier.cancelled', 'pacifier.error.default']) expect(staysAfterTake(k)).toBe(true);
 	});
 });
 
@@ -174,6 +175,6 @@ describe('lane 106, item 1b: where no zone or placeholder is drawn', () => {
 		expect(hintsFor({ ...base, sung: S(), selected: 'ɑ' }).map((h) => h.key)).toEqual(['capture.hint.first']);
 		expect(hintsFor({ ...base, sung: ALL, selected: 'ɑ' }).map((h) => h.key)).toEqual(['capture.hint.finished']);
 		// Per vowel: a zoned selection keeps today's hints.
-		expect(hintsFor({ ...base, voiceType: 'bass', selected: 'ɑ', zoned: S('ɑ') }).map((h) => h.key)).toEqual(['capture.hint.placed.typed', 'capture.hint.toGo']);
+		expect(hintsFor({ ...base, voiceType: 'bass', selected: 'ɑ', zoned: S('ɑ') }).map((h) => h.key)).toEqual(['capture.hint.toGo']);
 	});
 });

@@ -1,11 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /*
- * Lane 69 Step 3: MELODY with no score attached. Its page draws a squircle, and under it NOTES, whose first line says where the voice stands. Below five stable core vowels it is the
- * sentence the VOICE pane prints, counted from what the singer sampled. At five it is "Your profile is now set with five vowels recorded."
- * No test before this one read the sentence, and the wiring guard in `melody/profile-status.test.ts` cannot see the page.
+ * Lane 69 Step 3, rewritten by lane 162: MELODY with no score attached. Its page draws a squircle, and under it NOTES, whose first line says where the voice stands.
+ * Lane 162 (Dann 2026-12-16 05:13 to 05:18 UTC; B5): below the seven core vowels there is no partial profile, so NOTES prints no status line; the title line says
+ * whose values the page uses. With the seven it is "Your profile is now set with seven vowels recorded."
+ * No test before lane 69 read the sentence, and the wiring guard in `melody/profile-status.test.ts` cannot see the page.
  *
- * Every seeded reading carries `confidence: 'high'`: a reading with `confidence: 'low'` is not stable (`voice/engine/sung.ts:29`), and the first case would print 0 of 6.
+ * Every seeded reading carries `confidence: 'high'`: a reading with `confidence: 'low'` is not stable (`voice/engine/sung.ts`).
  */
 test.use({ viewport: { width: 1440, height: 1000 } });
 
@@ -21,21 +22,20 @@ async function openMelodyWithNoScore(page: Page, formants: Record<string, unknow
 	await page.goto('/');
 	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
 	await page.locator('#tab-markup').click();
-	await expect(page.locator('[data-blank-notes] .notes-line').first()).toBeVisible({ timeout: 20_000 });
+	await expect(page.locator('[data-blank-state]').first()).toBeVisible({ timeout: 20_000 });
 }
 // NOTES under the blank state's squircle (`components/Paper/BlankState.svelte`) holds the status line, then the provisional sentence if any, so the first is the status line.
 const statusLine = async (page: Page) => (await page.locator('[data-blank-notes] .notes-line').first().innerText()).replace(/\s+/g, ' ').trim();
 
 test.describe('MELODY with no score: the line that says where the voice stands', () => {
-	test('one core vowel sampled: how many of the six, and how many more Ilya needs', async ({ page }) => {
+	test('one core vowel sampled: no status line (lane 162: below seven there is no partial profile)', async ({ page }) => {
 		await openMelodyWithNoScore(page, { i: READING(300, 2200) });
-		expect(await statusLine(page)).toBe(
-			'You have sampled 1 of the 6 core vowels so far ([i]). To complete your personal vowel space, Ilya needs at least 5 stable fry samples. Until you provide 4 more, unsampled vowels are assigned placeholder values.'
-		);
+		await expect(page.locator('[data-blank-notes] .notes-line')).toHaveCount(0);
 	});
 
-	test('five stable core vowels sampled: the profile is set, with five vowels recorded', async ({ page }) => {
-		await openMelodyWithNoScore(page, { i: READING(300, 2200), e: READING(450, 2000), 'ɛ': READING(600, 1800), 'ɑ': READING(800, 1200), o: READING(500, 900) });
-		expect(await statusLine(page)).toBe('Your profile is now set with five vowels recorded.');
+	test('the seven core vowels sampled: the profile is set, with seven vowels recorded', async ({ page }) => {
+		await openMelodyWithNoScore(page, { i: READING(300, 2200), e: READING(450, 2000), 'ɛ': READING(600, 1800), a: READING(850, 1450), 'ɑ': READING(800, 1200), o: READING(500, 900), u: READING(350, 800) });
+		await expect(page.locator('[data-blank-notes] .notes-line').first()).toBeVisible({ timeout: 20_000 });
+		expect(await statusLine(page)).toBe('Your profile is now set with seven vowels recorded.');
 	});
 });

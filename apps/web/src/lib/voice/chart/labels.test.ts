@@ -55,7 +55,10 @@ function anchorsFor(profile: Partial<Record<Vowel, CalibratedFormant>>, type: st
 	const m = buildChartModel(profile, type);
 	const dots = m.sung.filter((s) => s.f2).map((s) => ({ id: s.vowel, ...project(m.full, w, h, s.f1, s.f2!), r: 6 }));
 	const ghosts = m.placeholders.map((p) => ({ id: p.vowel, ...project(m.full, w, h, p.f1, p.f2), r: 5.5 }));
-	return [...dots, ...ghosts];
+	// Lane 162, as `ChartLayers.svelte` does: a zone with no dot and no hollow dot carries its symbol at its centre.
+	const taken = new Set([...dots, ...ghosts].map((a) => a.id));
+	const zoneSyms = m.zones.filter((z) => !taken.has(z.vowel)).map((z) => ({ id: z.vowel, ...project(m.full, w, h, Math.sqrt(z.f1Low * z.f1High), z.f2Centre), r: 0 }));
+	return [...dots, ...ghosts, ...zoneSyms];
 }
 
 describe('on the real chart, no symbol is lost under a dot or another symbol', () => {

@@ -10,9 +10,9 @@
  *      gives the guard at `CalibrationWizard.svelte`'s `withPlausibility` (`windowFor` in `engine/plausibility.ts`, the declared type, and
  *      `anchorF1sFor(profile)`), so a singer who sees a guard area sees the window the guard applies. The six Bozeman vowels [i e ɛ ɑ o u]
  *      take the band the declared type fixes, margins applied; it does not move when vowels are sung (Dann 2026-11-12 23:49, "1";
- *      2026-11-13 00:04). For a personal voice (five stable core vowels, `isPersonal`) the four lavender vowels [ɪ ɨ a ʌ] take the guard's
+ *      2026-11-13 00:04). For a personal voice (all seven core vowels sung, `isPersonal`) the four lavender vowels [ɪ ɨ a ʌ] take the guard's
  *      window centred on her own anchors (`expectedF1`), and their fR2 centre stays on the type's template ("zones stay", ruling 5).
- *   2. A LAVENDER AREA OF A VOICE NOT YET PERSONAL IS DRAWN ROUND ITS PLACEHOLDER AND CARRIES `basis: 'placeholder'`. Below five stable core
+ *   2. A LAVENDER AREA OF A VOICE NOT YET PERSONAL IS DRAWN ROUND ITS PLACEHOLDER AND CARRIES `basis: 'placeholder'`. Below the seven core
  *      vowels the placeholder dot for [ɪ ɨ a ʌ] is derived from the template's anchors alone (`stand-ins.ts`, the not-personal branch), so
  *      the area is drawn from those same anchors, with the guard's margins. The dot can then never sit outside its own area, which it
  *      could when the area followed her sung anchors and the dot did not (Fable measured Dann's [ɪ] 1.24 and [ɨ] 0.28 semitones past their
@@ -38,6 +38,7 @@ import { anchorF1sFor, applyMargins, bucketFor, windowFor, type VoiceTypeBucket 
 import { isPersonal, isSung } from '../engine/sung';
 import { DERIVE_ANCHORS } from '../engine/derivations';
 import { resolveVowelValues } from '../engine/resolve-values';
+import { WIDE_MARK_VOWEL } from '../engine/synthesis';
 
 /**
  * The half-height of every zone along the second resonance, in semitones (a zone spans twice this).
@@ -74,6 +75,8 @@ export interface PlaceholderDot {
 	f2: number;
 	/** `derived`: from sung anchors by the four derivations. `surrogate`: Bozeman's staff scaled to the singer (the tract scale, `stand-ins.ts`), or the template. */
 	source: 'derived' | 'surrogate';
+	/** Lane 162: [ɨ]'s synthetic value is the least certain, so its hollow dot is drawn wider (`WIDE_MARK_VOWEL`, `synthesis.ts`). */
+	wide?: true;
 }
 
 /** A reading the singer has sung, as the chart plots it. `f2` is absent when the reading has none. */
@@ -107,6 +110,7 @@ export function computeZones(profile: Partial<Record<Vowel, CalibratedFormant>>,
 
 	const zones: Zone[] = [];
 	const placeholders: PlaceholderDot[] = [];
+	const anySungHere = VOWELS.some((v) => isSung(profile[v]));
 	for (const vowel of VOWELS) {
 		const sungHere = isSung(profile[vowel]);
 		// Rule 2: below five stable core vowels a lavender vowel's placeholder comes from the template's anchors, so its area does too,
@@ -140,9 +144,12 @@ export function computeZones(profile: Partial<Record<Vowel, CalibratedFormant>>,
 				voiceTypeBucket: bucketFor(voiceType)
 			});
 		}
-		if (!sungHere) {
+		// THE CHART FILLS ITEM BY ITEM (lane 162; Dann 2026-12-16 18:24 UTC): once she has recorded anything, and until all seven core vowels are
+		// recorded, the chart shows her own dots only, never beside research-based ones. With nothing recorded it shows the research-based values for
+		// the type she chose; with all seven, a hollow dot for each synthetic vowel ([ɨ] drawn wider).
+		if (!sungHere && (personal || !anySungHere)) {
 			const src = now.fR1Source[vowel];
-			placeholders.push({ vowel, f1: now.fR1[vowel], f2: now.fR2[vowel], source: src === 'derived' ? 'derived' : 'surrogate' });
+			placeholders.push({ vowel, f1: now.fR1[vowel], f2: now.fR2[vowel], source: src === 'derived' ? 'derived' : 'surrogate', ...(personal && vowel === WIDE_MARK_VOWEL ? { wide: true as const } : {}) });
 		}
 	}
 	return { zones, placeholders };

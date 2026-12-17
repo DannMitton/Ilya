@@ -1,5 +1,5 @@
 /**
- * Lane 67, Step 2: the threshold. Five of the six core vowels sung make a voice personal; below five, nothing recorded unlocks anything personal.
+ * Lane 162: the threshold. All seven core vowels recorded make a voice personal; below seven, nothing recorded unlocks anything personal.
  * The test of "sung" itself is pinned in `plausibility.test.ts` and `analysis/every-sung-reading-counts.test.ts`.
  */
 import { describe, expect, it } from 'vitest';
@@ -10,47 +10,30 @@ const r = (f1: number, extra: Partial<CalibratedFormant> = {}): CalibratedForman
 	({ f1, f2: 1500, f2Quality: 'clear', confidence: 'high', reading: 'captured', source: 'measured-user', ...extra }) as CalibratedFormant;
 const of = (vs: readonly Vowel[], over: Partial<Record<Vowel, CalibratedFormant>> = {}) => ({ ...Object.fromEntries(vs.map((v) => [v, r(400)])), ...over }) as Partial<Record<Vowel, CalibratedFormant>>;
 
-describe('the six core vowels', () => {
-	it('are [i], [e], [ɛ], [ɑ], [o], [u], and no hard vowel', () => {
-		expect([...CORE_VOWELS]).toEqual(['i', 'e', 'ɛ', 'ɑ', 'o', 'u']);
+describe('the seven core vowels (lane 162)', () => {
+	it('are [i], [e], [ɛ], [a], [ɑ], [o], [u]', () => {
+		expect([...CORE_VOWELS]).toEqual(['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u']);
 	});
 });
 
-describe('isPersonal: five of the six core vowels', () => {
-	it('is false for 0 to 4 core vowels sung and true for 5 and 6', () => {
-		const counts = [0, 1, 2, 3, 4, 5, 6].map((n) => isPersonal(of(CORE_VOWELS.slice(0, n))));
-		expect(counts).toEqual([false, false, false, false, false, true, true]);
-		expect([0, 1, 2, 3, 4, 5, 6].map((n) => coreCount(of(CORE_VOWELS.slice(0, n))))).toEqual([0, 1, 2, 3, 4, 5, 6]);
+describe('isPersonal: all seven core vowels', () => {
+	it('is false for 0 to 6 core vowels recorded and true for 7', () => {
+		const ns = [0, 1, 2, 3, 4, 5, 6, 7];
+		expect(ns.map((n) => isPersonal(of(CORE_VOWELS.slice(0, n))))).toEqual([false, false, false, false, false, false, false, true]);
+		expect(ns.map((n) => coreCount(of(CORE_VOWELS.slice(0, n))))).toEqual(ns);
 	});
-	it('does not count the four hard vowels: all four and one core vowel is not personal', () => {
-		expect(coreCount(of(['ɨ', 'ɪ', 'ʌ', 'a', 'u']))).toBe(1);
-		expect(isPersonal(of(['ɨ', 'ɪ', 'ʌ', 'a', 'u', 'i', 'e', 'ɛ']))).toBe(false);
-		expect(isPersonal(of(['ɨ', 'ɪ', 'ʌ', 'a', 'u', 'i', 'e', 'ɛ', 'o']))).toBe(true);
+	it('requires [a]: six core vowels and the three hard vowels is not personal', () => {
+		expect(isPersonal(of(['i', 'e', 'ɛ', 'ɑ', 'o', 'u', 'ɨ', 'ɪ', 'ʌ']))).toBe(false);
+		expect(isPersonal(of(['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u']))).toBe(true);
 	});
-	it('does not count an unstable reading (confidence low) toward five: four stable and one unstable is not personal (lane 68)', () => {
-		const p = of(['i', 'e', 'ɛ', 'ɑ'], { o: r(450, { confidence: 'low', reading: 'provisional' }) });
-		expect(coreCount(p)).toBe(4);
-		expect(isPersonal(p)).toBe(false);
-	});
-	it('counts five stable and one unstable as five: the unstable take is neither counted nor in the way', () => {
-		const p = of(['i', 'e', 'ɛ', 'ɑ', 'o'], { u: r(300, { confidence: 'low', reading: 'provisional' }) });
-		expect(coreCount(p)).toBe(5);
-		expect(isPersonal(p)).toBe(true);
-		expect(stableCore(p)).toEqual(['i', 'e', 'ɛ', 'ɑ', 'o']);
-	});
-	it('counts an unstable reading the singer kept (plausibilityOverride) as stable (lane 68, amendment 2)', () => {
-		const p = of(['i', 'e', 'ɛ', 'ɑ'], { o: r(450, { confidence: 'low', reading: 'provisional', plausibilityOverride: true }) });
-		expect(coreCount(p)).toBe(5);
-		expect(isPersonal(p)).toBe(true);
-	});
-	it('stableCore lists the stable core vowels in roster order, never a hard vowel', () => {
-		expect(stableCore(of(['u', 'i', 'ɨ', 'o']))).toEqual(['i', 'o', 'u']);
-	});
-	it('counts a reading beyond Ilya\'s reference values, kept or not', () => {
-		expect(isPersonal(of(['e', 'ɛ', 'ɑ', 'o'], { i: r(1063, { plausibility: 'implausible' }) }))).toBe(true);
+	it('counts every stored reading: an unclear take is never stored, so keep means keep', () => {
+		expect(isPersonal(of(['i', 'e', 'ɛ', 'a', 'ɑ', 'o'], { u: r(350, { confidence: 'low', reading: 'provisional' }) }))).toBe(true);
 	});
 	it('does not count an estimate or a take with no first resonance', () => {
-		expect(isPersonal(of(['i', 'e', 'ɛ', 'ɑ'], { o: r(450, { reading: 'estimated' }) }))).toBe(false);
-		expect(isPersonal(of(['i', 'e', 'ɛ', 'ɑ'], { o: r(0) }))).toBe(false);
+		expect(isPersonal(of(['i', 'e', 'ɛ', 'a', 'ɑ', 'o'], { u: r(350, { reading: 'estimated' }) }))).toBe(false);
+		expect(isPersonal(of(['i', 'e', 'ɛ', 'a', 'ɑ', 'o'], { u: r(0) }))).toBe(false);
+	});
+	it('stableCore lists the recorded core vowels in roster order', () => {
+		expect(stableCore(of(['u', 'a', 'i', 'ɨ']))).toEqual(['i', 'a', 'u']);
 	});
 });

@@ -411,16 +411,16 @@ describe('row 97: the three ratified Guide passages are seated', () => {
    preceded by a no-break space (U+00A0), and the apostrophes are typographic where one occurs. */
 describe('row 166: the six ratified placeholder strings', () => {
 	it('the lede: its first sentence only, EN and FR', () => {
-		expect(t('insights.generic.lede', 'en')).toBe('These findings use placeholder values for a generic {voiceType}, not your specific voice.');
-		expect(t('insights.generic.lede', 'fr')).toBe('Ces constats reposent sur des valeurs par défaut pour une voix type de {voiceType}, et non sur votre voix en particulier.');
+		expect(t('insights.generic.lede', 'en')).toBe('INSIGHTS is using research-based values for a {voiceType} voice, not your own samples. Sample the seven core vowels in vocal fry, in VOICE, to make these findings yours.');
+		expect(t('insights.generic.lede', 'fr')).toBe('Les APERÇUS utilisent des valeurs fondées sur la recherche pour le type de voix {voiceType}, et non vos propres échantillons. Échantillonnez les sept voyelles de base en friture vocale, dans VOIX, pour que ces constats deviennent les vôtres.');
 	});
 	it('the MELODY subtitle for a placeholder voice', () => {
-		expect(t('profile.subtitlePlaceholder', 'en')).toBe('Resonance profile: placeholder values for a generic {voiceType}, not yet your own resonances.');
-		expect(t('profile.subtitlePlaceholder', 'fr')).toBe('Profil de résonances\u00a0: valeurs par défaut pour une voix type de {voiceType}, pas encore vos propres résonances.');
+		expect(t('profile.subtitlePlaceholder', 'en')).toBe('Resonance profile: research-based values for a {voiceType} voice. These are not yet your personal resonances.');
+		expect(t('profile.subtitlePlaceholder', 'fr')).toBe('Profil de résonances\u00a0: des valeurs fondées sur la recherche pour le type de voix {voiceType}. Ce ne sont pas encore vos résonances personnelles.');
 	});
 	it('the vowel chart\u2019s caption for a placeholder page, EN and FR (closing polish lane, step 2; Dann 2026-11-11 13:23)', () => {
-		expect(t('insights.r2.vowels.against.generic', 'en')).toBe('against where each vowel turns in a generic {voiceType}');
-		expect(t('insights.r2.vowels.against.generic', 'fr')).toBe('selon la hauteur où chaque voyelle change de timbre pour une voix type de {voiceType}');
+		expect(t('insights.r2.vowels.against.generic', 'en')).toBe('where each vowel changes timbre in a {voiceType} voice');
+		expect(t('insights.r2.vowels.against.generic', 'fr')).toBe('où chaque voyelle change de timbre pour le type de voix {voiceType}');
 	});
 	it('the no-score page: the ratified ask, and the two method lines (N.203 sheet lines 27 to 29, RATIFIED 2026-11-16; the ask reworded by Dann 2026-11-19 09:17, lane 78)', () => {
 		expect(t('insights.silence.noScore', 'en')).toBe('Add a score in INPUT to begin.');
@@ -428,25 +428,25 @@ describe('row 166: the six ratified placeholder strings', () => {
 		expect(t('insights.method.noScore.samples', 'en')).toBe('Method: from your resonance profile, measured in VOICE.');
 		expect(t('insights.method.noScore.samples', 'fr')).toBe('Méthode\u00a0: à partir de votre profil de résonances, mesuré dans VOIX.');
 		// RATIFIED by Dann 2026-11-19 12:01 (QUEUE row 167): it no longer says "your voice type", since a contralto's placeholders are a mezzo-soprano's.
-		expect(t('insights.method.noScore.generic', 'en')).toBe('Method: from placeholder values, until you record your own vowels.');
-		expect(t('insights.method.noScore.generic', 'fr')).toBe('Méthode\u00a0: à partir de valeurs par défaut, jusqu’à ce que vous captiez vos propres voyelles.');
+		expect(t('insights.method.noScore.generic', 'en')).toBe('Method: drawn from research-based values for the voice type you chose (Bozeman 2021; Mitton 2020), until you sample the seven core vowels in vocal fry, in VOICE.');
+		expect(t('insights.method.noScore.generic', 'fr')).toBe('Méthode\u00a0: tiré de valeurs fondées sur la recherche pour le type de voix que vous avez choisi (Bozeman 2021; Mitton 2020), jusqu’à ce que vous échantillonniez les sept voyelles de base en friture vocale, dans VOIX.');
 		// RETIRED by lane 78: `insights.method.noScore.none` (Dann 2026-11-16 01:28). The companion's table gives the page with no voice and no score both asks and NOTES none.
 		expect(t('insights.method.noScore.none', 'en')).toBe('[MISSING: insights.method.noScore.none]');
 	});
 	it('the method lines: the two placeholder forms, and "including repeats" in the two calibrated forms (French unchanged)', () => {
 		// RATIFIED by Dann 2026-11-19 12:01 (QUEUE row 167): "for your voice type" is out of all four.
-		expect(t('insights.method.generic.typed', 'en')).toBe('Method: computed from placeholder values, the voice characteristics you typed, and the score as sung, including repeats.');
-		expect(t('insights.method.generic.untyped', 'en')).toBe('Method: computed from placeholder values and the score as sung, including repeats.');
-		expect(t('insights.method.generic.typed', 'fr')).toBe('Méthode\u00a0: calculé à partir de valeurs par défaut, des caractéristiques vocales que vous avez indiquées et de la partition telle que chantée, reprises comprises.');
-		expect(t('insights.method.generic.untyped', 'fr')).toBe('Méthode\u00a0: calculé à partir de valeurs par défaut et de la partition telle que chantée, reprises comprises.');
+		expect(t('insights.method.generic.typed', 'en')).toBe('Method: drawn from research-based values for the voice type you chose (Bozeman 2021; Mitton 2020), the voice characteristics you typed, and the score as sung, including repeats.');
+		expect(t('insights.method.generic.untyped', 'en')).toBe('Method: drawn from research-based values for the voice type you chose (Bozeman 2021; Mitton 2020) and the score as sung, including repeats.');
+		expect(t('insights.method.generic.typed', 'fr')).toBe('Méthode\u00a0: tiré de valeurs fondées sur la recherche pour le type de voix que vous avez choisi (Bozeman 2021; Mitton 2020), des caractéristiques vocales que vous avez indiquées et de la partition telle que chantée, reprises comprises.');
+		expect(t('insights.method.generic.untyped', 'fr')).toBe('Méthode\u00a0: tiré de valeurs fondées sur la recherche pour le type de voix que vous avez choisi (Bozeman 2021; Mitton 2020) et de la partition telle que chantée, reprises comprises.');
 		expect(t('insights.method.typed', 'en')).toBe('Method: computed from your calibration of {date}, the voice characteristics you typed, and the score as sung, including repeats.');
 		expect(t('insights.method.untyped', 'en')).toBe('Method: computed from your calibration of {date} and the score as sung, including repeats.');
 		expect(t('insights.method.typed', 'fr')).toContain('reprises comprises.');
 	});
 	it('the broad note for a placeholder voice', () => {
 		// RATIFIED by Dann 2026-11-19 12:01 (QUEUE row 167): the closing sentence no longer says "for your voice type".
-		expect(t('analysis.broad.body.generic', 'en')).toBe('Broad analysis: this score is shown without {items}, because the matching voice characteristics were left blank. The forecast uses placeholder values.');
-		expect(t('analysis.broad.body.generic', 'fr')).toBe('Analyse large\u00a0: cette partition est présentée sans {items}, car les caractéristiques vocales correspondantes ont été laissées vides. La prévision repose sur des valeurs par défaut.');
+		expect(t('analysis.broad.body.generic', 'en')).toBe('Broad analysis: to see {items} on this score, describe your range, comfortable working zone, and passaggi in VOICE. The forecast uses research-based values for the voice type you chose until you sample your seven core vowels in vocal fry, also in VOICE.');
+		expect(t('analysis.broad.body.generic', 'fr')).toBe('Analyse large\u00a0: pour voir {items} sur cette partition, décrivez votre étendue, votre zone de travail confortable et vos *passaggi* dans VOIX. La prévision repose sur des valeurs fondées sur la recherche pour le type de voix que vous avez choisi, jusqu’à ce que vous échantillonniez vos sept voyelles de base en friture vocale, également dans VOIX.');
 	});
 });
 
@@ -456,22 +456,22 @@ describe('row 166: the six ratified placeholder strings', () => {
    sheet; the Method strings and the broad note are pinned in the row 166 block above, where they now read as 12:01 ruled them. */
 describe('row 167: the borrowing strings (Dann 2026-11-19)', () => {
 	it('the borrowing line, EN 09:43 and FR 09:52', () => {
-		expect(t('placeholder.borrowing', 'en')).toBe('The field has not yet published resonance values for a {type}, so Ilya is using its {borrowed} values until you sample your own vowels in VOICE.');
-		expect(t('placeholder.borrowing', 'fr')).toBe('La recherche n’a pas encore publié de valeurs de résonance pour un {type}. Ilya utilise donc ses valeurs de {borrowed} jusqu’à ce que vous échantillonniez vos propres voyelles dans VOIX.');
+		expect(t('placeholder.borrowing', 'en')).toBe('[MISSING: placeholder.borrowing]');
+		expect(t('placeholder.borrowing', 'fr')).toBe('[MISSING: placeholder.borrowing]');
 	});
 	it('the three staff labels, EN 09:43 and FR 09:52', () => {
 		expect([t('voiceType.staff.mezzo-soprano', 'en'), t('voiceType.staff.bass', 'en'), t('voiceType.staff.mezzo-tenor', 'en')]).toEqual(['mezzo-soprano', 'bass', 'mezzo and tenor']);
 		expect([t('voiceType.staff.mezzo-soprano', 'fr'), t('voiceType.staff.bass', 'fr'), t('voiceType.staff.mezzo-tenor', 'fr')]).toEqual(['mezzo-soprano', 'basse', 'mezzo et ténor']);
 	});
 	it('the "Not sure" sentence of the VOICE pane, EN and FR (11:59), and the unused "typed, none" string with its ratified French', () => {
-		expect(t('calib.pane.notSure', 'en')).toBe('Not knowing is a fine answer. Record your vowels in vocal fry and Ilya works from your own voice, which also gives you evidence in your own search. Or choose a voice type, and Ilya starts from published values for it.');
-		expect(t('calib.pane.notSure', 'fr')).toBe('Ne pas savoir est une réponse valable. Captez vos voyelles en friture vocale et Ilya travaille à partir de votre propre voix, ce qui vous donne aussi des indices dans votre propre recherche. Ou choisissez un type de voix, et Ilya part de valeurs publiées pour celui-ci.');
+		expect(t('calib.pane.notSure', 'en')).toBe('Not knowing is a fine answer. Record the seven core vowels in vocal fry, and Ilya works from your own voice, which also gives you information as you work out your own voice type. Or choose a voice type, and Ilya uses research-based values for it.');
+		expect(t('calib.pane.notSure', 'fr')).toBe('Ne pas savoir est une réponse valable. Captez les sept voyelles de base en friture vocale, et Ilya travaille à partir de votre propre voix, ce qui vous donne aussi des informations pendant que vous cernez votre propre type de voix. Ou choisissez un type de voix, et Ilya utilise des valeurs fondées sur la recherche pour celui-ci.');
 		expect(t('calib.pane.typedNone', 'en')).toBe('Ilya has no generic values for a {voiceType} voice yet, so it works from your own vowels. Record them to begin.');
 		expect(t('calib.pane.typedNone', 'fr')).toBe('Ilya n\u2019a pas encore de valeurs par défaut pour une voix de {voiceType}; il travaille donc à partir de vos propres voyelles. Captez-les pour commencer.');
 	});
 	it('the English words of the MELODY subtitle and the INSIGHTS lede (ratified 2026-11-10) are unchanged; 2026-11-19 10:08 ruled only their fill', () => {
-		expect(t('profile.subtitlePlaceholder', 'en')).toBe('Resonance profile: placeholder values for a generic {voiceType}, not yet your own resonances.');
-		expect(t('insights.generic.lede', 'en')).toBe('These findings use placeholder values for a generic {voiceType}, not your specific voice.');
+		expect(t('profile.subtitlePlaceholder', 'en')).toBe('Resonance profile: research-based values for a {voiceType} voice. These are not yet your personal resonances.');
+		expect(t('insights.generic.lede', 'en')).toBe('INSIGHTS is using research-based values for a {voiceType} voice, not your own samples. Sample the seven core vowels in vocal fry, in VOICE, to make these findings yours.');
 	});
 });
 

@@ -1,6 +1,7 @@
 /**
  * N.203 lane 59 Step 6: finish early. The state comes from the chart's own resolution (Fable's review, amendment 10), so each case below is one the count of
- * recorded vowels alone would get wrong. And the ratified counted forms and consent captions, in both languages, for every count.
+ * recorded vowels alone would get wrong. And the ratified counted forms and consent captions, in both languages, for every count. Lane 162: the
+ * control shows only once all seven core vowels are recorded; "Use what I’ve recorded" is retired (A9).
  */
 import { describe, expect, it } from 'vitest';
 import { finishEarlyState, finishEarlyText, numberWord, vowelList, type FinishEarly } from './finish-early';
@@ -36,47 +37,24 @@ describe('the state of the control', () => {
 		expect(JSON.stringify(p)).toBe(before);
 	});
 
-	it('with [o] unrecorded: use what I have recorded (it cannot be worked out)', () => {
-		const s = state(profileOf(['i', 'e', 'ɛ', 'a', 'ɑ', 'u']));
-		expect(s).toEqual({ kind: 'use-recorded', remaining: ['ɪ', 'ɨ', 'ʌ', 'o'], anyUsable: true });
+	it('below seven core vowels nothing recorded is used, so nothing is synthesized (lane 162): use-recorded, nothing usable', () => {
+		for (const vs of [['i'], ['i', 'e', 'u'], ['i', 'e', 'ɛ', 'a', 'ɑ', 'u']] as Vowel[][]) {
+			for (const type of ['bass', 'not-sure', undefined]) {
+				const s = state(profileOf(vs), type);
+				expect(s.kind, `${vs.join()} ${type}`).toBe('use-recorded');
+				expect(s.anyUsable, `${vs.join()} ${type}`).toBe(false);
+			}
+		}
 	});
 
-	it('an anchor recorded without fR2 is not enough: use what I have recorded', () => {
-		const p = profileOf(TOUR_SEVEN, { i: R(300, undefined) });
-		expect(state(p)?.kind).toBe('use-recorded');
-	});
-
-	it('an anchor with an absent fR2 quality is not enough, though its fR2 is a positive number', () => {
-		const p = profileOf(TOUR_SEVEN, { i: R(300, 2200, { f2Quality: 'absent' }) });
-		expect(state(p)?.kind).toBe('use-recorded');
-	});
-
-	it('[o] recorded but implausible and not kept counts as a kept one does (lane 66, Step 5): the rest is worked out', () => {
+	it('[o] recorded but implausible and not kept counts as a kept one does (lane 66, Step 5): the rest is synthesized', () => {
 		const p = profileOf(TOUR_SEVEN, { o: R(1063, 900, { plausibility: 'implausible' }) });
 		expect(state(p)?.kind).toBe('work-out');
 		expect(state(p)).toEqual(state(profileOf(TOUR_SEVEN, { o: R(1063, 900, { plausibility: 'implausible', plausibilityOverride: true } as Partial<CalibratedFormant>) })));
 	});
 
-	it('"Not sure" with five core vowels recorded: use what I have recorded (the sixth is a stand-in)', () => {
-		const s = state(profileOf(['i', 'e', 'ɛ', 'ɑ', 'o']), 'not-sure');
-		expect(s).toEqual({ kind: 'use-recorded', remaining: ['ɪ', 'ɨ', 'a', 'ʌ', 'u'], anyUsable: true });
-	});
-
-	it('below five stable core vowels what is recorded is usable, and the rest is a placeholder, so nothing is worked out (lane 68)', () => {
-		for (const vs of [['i'], ['i', 'e', 'u'], ['i', 'e', 'ɛ', 'ɑ']] as Vowel[][]) {
-			const s = state(profileOf(vs), 'not-sure');
-			expect(s.anyUsable, vs.join()).toBe(true);
-			expect(s.kind, vs.join()).toBe('use-recorded');
-		}
-		expect(state(profileOf(['u', 'ɨ'])).anyUsable).toBe(true);
-		expect(state(profileOf([])).anyUsable).toBe(false);
-	});
-
-	it('a reading implausible and not kept is usable, as a kept one is (lane 66, Step 5), at five core vowels', () => {
-		const five = ['e', 'ɛ', 'ɑ', 'o', 'u'] as Vowel[];
-		const p = profileOf(five, { i: R(1063, 2200, { plausibility: 'implausible' }) });
-		expect(state(p)).toEqual({ kind: 'work-out', remaining: ['ɪ', 'ɨ', 'a', 'ʌ'], anyUsable: true });
-		expect(state(p)).toEqual(state(profileOf(five, { i: R(1063, 2200, { plausibility: 'implausible', plausibilityOverride: true } as Partial<CalibratedFormant>) })));
+	it('an anchor recorded without fR2 still completes the core: its fR2 is synthesized, and the rest too', () => {
+		expect(state(profileOf(TOUR_SEVEN, { i: R(300, undefined) })).kind).toBe('work-out');
 	});
 
 	it('a kept implausible reading counts, and so does one not kept', () => {
@@ -99,41 +77,22 @@ describe('the ratified words', () => {
 		expect([2, 3, 4, 5, 6, 7, 8, 9].map((n) => numberWord(n, 'fr'))).toEqual(['deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf']);
 	});
 
-	it('work out, three left: the link and the consent caption, both languages', () => {
+	it('synthesize, three left: the link and the consent caption, both languages (A10, RATIFIED 2026-12-16)', () => {
 		const s: FinishEarly = { kind: 'work-out', remaining: ['ɪ', 'ɨ', 'ʌ'], anyUsable: true };
 		expect(finishEarlyText(s, 'en')).toEqual({
-			link: 'Let Ilya work out the other three',
-			caption: 'You have recorded the vowels Ilya needs. If you wish, it can work out the other three from them: [ɪ], [ɨ], and [ʌ].'
+			link: 'Let Ilya synthesize the other three',
+			caption: 'You have recorded the seven core vowels, so your profile is complete. If you wish, Ilya can synthesize [ɪ], [ɨ], and [ʌ] until you record them, or you can record the other three now.'
 		});
-		expect(finishEarlyText(s, 'fr')).toEqual({
-			link: 'Laisser Ilya déduire les trois autres',
-			caption: 'Vous avez capté les voyelles dont Ilya a besoin. Si vous le souhaitez, il peut en déduire les trois autres : [ɪ], [ɨ] et [ʌ].'
-		});
+		expect(finishEarlyText(s, 'fr').link).toBe('Laisser Ilya synthétiser les trois autres');
+		expect(finishEarlyText(s, 'fr').caption).toMatch(/^Vous avez capté les sept voyelles de base : votre profil est complet\. Si vous le souhaitez, Ilya peut synthétiser \[ɪ\], \[ɨ\] et \[ʌ\] jusqu’à ce que vous les captiez/);
 	});
 
-	it('work out, two and one left', () => {
-		expect(finishEarlyText({ kind: 'work-out', remaining: ['ɪ', 'ʌ'], anyUsable: true }, 'en').link).toBe('Let Ilya work out the other two');
-		expect(finishEarlyText({ kind: 'work-out', remaining: ['ɪ', 'ʌ'], anyUsable: true }, 'fr').link).toBe('Laisser Ilya déduire les deux autres');
+	it('synthesize, two and one left', () => {
+		expect(finishEarlyText({ kind: 'work-out', remaining: ['ɪ', 'ʌ'], anyUsable: true }, 'en').link).toBe('Let Ilya synthesize the other two');
+		expect(finishEarlyText({ kind: 'work-out', remaining: ['ɪ', 'ʌ'], anyUsable: true }, 'fr').link).toBe('Laisser Ilya synthétiser les deux autres');
 		const one: FinishEarly = { kind: 'work-out', remaining: ['ʌ'], anyUsable: true };
-		expect(finishEarlyText(one, 'en')).toEqual({ link: 'Let Ilya work out the last one', caption: 'You have recorded the vowels Ilya needs. If you wish, it can work out the last one from them: [ʌ].' });
-		expect(finishEarlyText(one, 'fr')).toEqual({
-			link: 'Laisser Ilya déduire la dernière',
-			caption: 'Vous avez capté les voyelles dont Ilya a besoin. Si vous le souhaitez, il peut en déduire la dernière : [ʌ].'
-		});
-	});
-
-	it('use what I have recorded: the link, and the caption by count, or none when nothing was usable', () => {
-		expect(finishEarlyText({ kind: 'use-recorded', remaining: ['ɪ', 'ɨ', 'a', 'ʌ'], anyUsable: true }, 'en')).toEqual({
-			link: 'Use what I’ve recorded',
-			caption: 'If you wish, you can stop here: Ilya fills the other four from what you have recorded so far.'
-		});
-		expect(finishEarlyText({ kind: 'use-recorded', remaining: ['ɪ', 'ɨ', 'a', 'ʌ'], anyUsable: true }, 'fr')).toEqual({
-			link: 'Utiliser ce que j’ai capté',
-			caption: 'Si vous le souhaitez, vous pouvez vous arrêter ici : Ilya complète les quatre autres à partir de ce que vous avez capté jusqu’ici.'
-		});
-		expect(finishEarlyText({ kind: 'use-recorded', remaining: ['o'], anyUsable: true }, 'en').caption).toBe('If you wish, you can stop here: Ilya fills the last one from what you have recorded so far.');
-		expect(finishEarlyText({ kind: 'use-recorded', remaining: ['o'], anyUsable: true }, 'fr').caption).toBe('Si vous le souhaitez, vous pouvez vous arrêter ici : Ilya complète la dernière à partir de ce que vous avez capté jusqu’ici.');
-		expect(finishEarlyText({ kind: 'use-recorded', remaining: VOWELS.filter((v) => v !== 'i'), anyUsable: false }, 'en')).toEqual({ link: 'Use what I’ve recorded', caption: null });
+		expect(finishEarlyText(one, 'en')).toEqual({ link: 'Let Ilya synthesize the last one', caption: 'You have recorded the seven core vowels, so your profile is complete. If you wish, Ilya can synthesize [ʌ] until you record it, or you can record it now.' });
+		expect(finishEarlyText(one, 'fr').link).toBe('Laisser Ilya synthétiser la dernière');
 	});
 
 	it('{m} and the head’s count add to ten', () => {

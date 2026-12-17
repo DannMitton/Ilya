@@ -105,7 +105,7 @@
 						</ol>
 
 						<p class="qs-leave"><strong>Vous terminez avec</strong> un profil de résonances, mesuré à partir de votre propre voix, sur lequel s’appuient CHANT et APERÇUS.</p>
-						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-range">Décrire votre ambitus, votre zone de travail confortable et vos <em>passaggi</em></a>; <a href="#guide-why-fry">Pourquoi <em>Ilya</em> écoute votre friture vocale</a>; <a href="#guide-why-profile">Ce qu’il faut à <em>Ilya</em> pour compléter un profil</a>.</p>
+						<p class="qs-further"><strong>Pour aller plus loin :</strong> <a href="#guide-do-range">Décrire votre étendue, votre zone de travail confortable et vos <em>passaggi</em></a>; <a href="#guide-why-fry">Pourquoi <em>Ilya</em> écoute votre friture vocale</a>; <a href="#guide-why-profile">Ce qu’il faut à <em>Ilya</em> pour compléter un profil</a>.</p>
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
 						</section>
@@ -422,7 +422,7 @@
 							<p>Touchez le nom de la voix en haut de VOIX pour ouvrir sa liste, et choisissez Créer pour créer un profil pour une autre voix, afin que chaque chanteuse ou chanteur, ou chaque style d’une même voix, garde ses propres lectures. Choisissez une voix dans la liste pour l’utiliser; CHANT et APERÇUS lisent la voix choisie. Dupliquer copie une voix comme point de départ d’une variante, Renommer en change le nom, et Supprimer retire une voix et ses lectures de cet appareil.</p>
 						</div>
 						<div class="guide-entry">
-							<h4 id="guide-do-range" class="run-in">Décrire votre ambitus, votre zone de travail confortable et vos <em>passaggi</em>.</h4>
+							<h4 id="guide-do-range" class="run-in">Décrire votre étendue, votre zone de travail confortable et vos <em>passaggi</em>.</h4>
 							<p>Dans VOIX, ouvrez Décrire votre voix et choisissez la lettre, l’altération et l’octave de chaque note, pour que CHANT et APERÇUS cernent votre voix de plus près. La note s’affiche sur une petite portée à mesure que vous choisissez. Chaque champ est facultatif : là où l’un d’eux reste vide, l’analyse reste large pour cette dimension. Les valeurs s’enregistrent au fil de la saisie, et vous pouvez les modifier ou les effacer à tout moment.</p>
 						</div>
 						<div class="guide-entry">
@@ -457,12 +457,12 @@
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
 							<h4 id="guide-do-consideration" class="run-in">Lire la liste À considérer.</h4>
-							<p>Allez aux notes qui terminent CHANT, sur la dernière page ou sur une feuille à part, pour trouver À considérer, afin de voir, mesure par mesure, où ce chant rencontre votre voix. Chaque ligne indique une mesure et ce qui s’y passe : par exemple, une note sort de l’ambitus que vous avez indiqué, une voyelle rencontre votre première résonance ou tombe près de votre <em>passaggio</em>, une voyelle prolongée se trouve au sommet de votre ambitus, ou encore la couleur d’une voyelle change à l’intérieur d’un mot. Bon nombre de lignes proposent une piste à essayer. La liste s’imprime avec CHANT et peut donc vous accompagner à votre leçon.</p>
+							<p>Allez aux notes qui terminent CHANT, sur la dernière page ou sur une feuille à part, pour trouver À considérer, afin de voir, mesure par mesure, où ce chant rencontre votre voix. Chaque ligne indique une mesure et ce qui s’y passe : par exemple, une note sort de l’étendue que vous avez indiquée, une voyelle rencontre votre première résonance ou tombe près de votre <em>passaggio</em>, une voyelle prolongée se trouve au sommet de votre étendue, ou encore la couleur d’une voyelle change à l’intérieur d’un mot. Bon nombre de lignes proposent une piste à essayer. La liste s’imprime avec CHANT et peut donc vous accompagner à votre leçon.</p>
 						</div>
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE: after lane 120] -->
 							<h4 id="guide-do-try-another-key" class="run-in">Transposer un chant dans une autre tonalité.</h4>
-							<p>Dans LES COMMANDES, sous PIÈCE, choisissez Essayer une autre tonalité. La règle des tonalités s’ouvre. Touchez n’importe quel repère de la règle, et les portées se redessinent dans cette tonalité. Pour rétablir la tonalité imprimée, vous pouvez toucher ORIG., choisir Annuler, ou choisir Tonalité imprimée dans PIÈCE.</p> <p>Lorsque certaines notes sortent de l’ambitus que vous avez indiqué dans VOIX, deux tonalités sont soulignées. Un trait plein marque celle qui ramène le plus de notes dans votre ambitus; en cas d’égalité, celle qui compte le moins d’endroits où le timbre d’une voyelle change. Un trait en pointillé marque la suivante.</p>
+							<p>Dans LES COMMANDES, sous PIÈCE, choisissez Essayer une autre tonalité. La règle des tonalités s’ouvre. Touchez n’importe quel repère de la règle, et les portées se redessinent dans cette tonalité. Pour rétablir la tonalité imprimée, vous pouvez toucher ORIG., choisir Annuler, ou choisir Tonalité imprimée dans PIÈCE.</p> <p>Lorsque certaines notes sortent de l’étendue que vous avez indiquée dans VOIX, deux tonalités sont soulignées. Un trait plein marque celle qui ramène le plus de notes dans votre étendue; en cas d’égalité, celle qui compte le moins d’endroits où le timbre d’une voyelle change. Un trait en pointillé marque la suivante.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-spell-key" class="run-in">Noter une tonalité autrement.</h4>
@@ -471,7 +471,7 @@
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
 							<h4 id="guide-do-octave" class="run-in">Lire une ligne vocale à votre octave.</h4>
-							<p>Lorsqu’une ligne vocale se situe à une octave de l’ambitus que vous avez indiqué dans VOIX, comme c’est souvent le cas d’une partie en clé de sol pour une voix grave, <em>Ilya</em> la lit dans votre octave, pour que ses constats correspondent à votre voix. Touchez Telle qu’écrite pour lire plutôt la ligne à son octave imprimée, et Lire pour votre ambitus pour revenir à votre octave.</p>
+							<p>Lorsqu’une ligne vocale se situe à une octave de l’étendue que vous avez indiquée dans VOIX, comme c’est souvent le cas d’une partie en clé de sol pour une voix grave, <em>Ilya</em> la lit dans votre octave, pour que ses constats correspondent à votre voix. Touchez Telle qu’écrite pour lire plutôt la ligne à son octave imprimée, et Lire pour votre étendue pour revenir à votre octave.</p>
 						</div>
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
@@ -605,11 +605,11 @@
 						<!-- Caractéristiques vocales (E.5 tranche 3, 2026-07-13).
 						     Traduction française attentive mais non native, à valider lors
 						     de la passe française de l'interface de calibration. -->
-						<h4 id="guide-markup-characteristics">Caractéristiques vocales : ambitus, zone de travail confortable et <em>passaggio</em></h4>
+						<h4 id="guide-markup-characteristics">Caractéristiques vocales : étendue, zone de travail confortable et <em>passaggio</em></h4>
 
-						<p>Au-delà de ses résonances mesurées, un profil vocal peut porter trois caractéristiques facultatives, saisies dans VOIX, sous Décrire votre voix : l’ambitus (les notes confortables la plus grave et la plus aiguë), la zone de travail confortable (là où la voix vit, non ses extrêmes), et le <em>passaggio</em> (les deux bascules, grave et aiguë, qui encadrent la <em>zona di passaggio</em>; les deux sont nécessaires avant qu’il soit signalé). Chacune se règle au moyen d’un sélecteur de note : choisissez la lettre, l’altération et l’octave, et la note s’affiche sur une petite portée en confirmation.</p>
+						<p>Au-delà de ses résonances mesurées, un profil vocal peut porter trois caractéristiques facultatives, saisies dans VOIX, sous Décrire votre voix : l’étendue (les notes confortables la plus grave et la plus aiguë), la zone de travail confortable (là où la voix vit, non ses extrêmes), et le <em>passaggio</em> (les deux bascules, grave et aiguë, qui encadrent la <em>zona di passaggio</em>; les deux sont nécessaires avant qu’il soit signalé). Chacune se règle au moyen d’un sélecteur de note : choisissez la lettre, l’altération et l’octave, et la note s’affiche sur une petite portée en confirmation.</p>
 
-						<p>Ces valeurs se saisissent au clavier et ne se chantent pas, à dessein. Des extrêmes d’ambitus exigés devant un micro invitent à forcer, la zone de travail confortable relève du jugement plutôt que de la mesure, et une chanteuse ou un chanteur formé connaît généralement son <em>passaggio</em> mieux que ne le montrerait un échantillon rapide. Chaque champ est facultatif, et un champ vide ne bloque jamais rien : l’analyse reste simplement large pour cette dimension, et un <em>passaggio</em> dont une bascule reste vide n’est pas signalé : il demeure non renseigné, non pas absent. Les valeurs s’enregistrent au fil de la saisie, appartiennent à la voix active, et peuvent être modifiées ou effacées à tout moment sous Décrire votre voix.</p>
+						<p>Ces valeurs se saisissent au clavier et ne se chantent pas, à dessein. Des extrêmes d’étendue exigés devant un micro invitent à forcer, la zone de travail confortable relève du jugement plutôt que de la mesure, et une chanteuse ou un chanteur formé connaît généralement son <em>passaggio</em> mieux que ne le montrerait un échantillon rapide. Chaque champ est facultatif, et un champ vide ne bloque jamais rien : l’analyse reste simplement large pour cette dimension, et un <em>passaggio</em> dont une bascule reste vide n’est pas signalé : il demeure non renseigné, non pas absent. Les valeurs s’enregistrent au fil de la saisie, appartiennent à la voix active, et peuvent être modifiées ou effacées à tout moment sous Décrire votre voix.</p>
 
 						<p id="guide-markup-how-ilya-reads"><strong>Comment <em>Ilya</em> lit votre voyelle.</strong> Vous chantez chaque voyelle en friture vocale, en gardant la forme de votre conduit vocal, et <em>Ilya</em> lit les résonances que cette forme produit. À partir de vos prises, <em>Ilya</em> établit votre profil de résonances. <em>Ilya</em> lit chaque prise quinze fois, chaque lecture étant faite pour une longueur de conduit vocal différente, et retient celle dont les résonances restent les plus stables du début à la fin de la note.</p>
 

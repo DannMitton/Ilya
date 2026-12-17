@@ -16,7 +16,6 @@ const ROWS: [string, string, string][] = [
 	// Item 6: a full stop, as its five siblings end.
 	['voiceIntake.notSure', 'Not sure.', 'Je ne sais pas.'],
 	// Item 7: MELODY's count takes the VOICE pane's verb.
-	['profile.statusSetMeasuredSingular', 'Your profile is now set with {count} vowel recorded.', 'Votre profil est maintenant établi, avec {count} voyelle captée.'],
 	['profile.statusSetMeasuredPlural', 'Your profile is now set with {count} vowels recorded.', 'Votre profil est maintenant établi, avec {count} voyelles captées.'],
 	// Item 8: no "simply".
 	[

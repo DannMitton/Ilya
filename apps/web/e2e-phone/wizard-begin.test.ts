@@ -1,8 +1,7 @@
 /**
- * THE CHOICE COMES FIRST, THEN BEGIN (lane 148 fix 10, Dann 2026-12-14), on three short phones, in English and in French. This replaces lane 75 item 3's guard
- * (QUEUE row 167), which held Begin on screen at the moment of choice by laying the picker after it on a short touch screen; Dann ruled the order instead:
- * the voice-type choice, then Begin. With contralto chosen (so the picker's note is shown), Begin sits below the nine choices and the note, and a scroll
- * brings the whole of it into view with nothing on top of it.
+ * THE CHOICE COMES FIRST, THEN BEGIN (lane 148 fix 10, Dann 2026-12-14), on three short phones, in English and in French. Begin sits below the nine choices,
+ * and a scroll brings the whole of it into view with nothing on top of it. Lane 162 retired the contralto note this test used to wait for (Dann 2026-12-16
+ * 05:36 UTC: the app names the type she chose), so any choice will do; contralto is kept as the case that once made the screen tallest.
  *
  *     PW_CHROMIUM_PATH=... pnpm --filter @ilya/web exec playwright test --project=phone wizard-begin
  *
@@ -45,9 +44,7 @@ async function geometry(page: Page) {
 			begin: box(begin),
 			scroller: box(body),
 			onTop: !!top && (top === begin || begin.contains(top)),
-			choices: [...document.querySelectorAll('.vt-first .vt-option')].map(box),
-			note: box(document.querySelector('.vt-first .vt-note')!),
-			noteText: (document.querySelector('.vt-first .vt-note')!.textContent ?? '').trim()
+			choices: [...document.querySelectorAll('.vt-first .vt-option')].map(box)
 		};
 	});
 }
@@ -58,17 +55,14 @@ for (const size of SIZES) {
 	test.describe(`${size.width} by ${size.height}`, () => {
 		test.use({ viewport: size });
 		for (const language of ['en', 'fr'] as const) {
-			test(`${language}: contralto chosen, the choice comes before Begin, and Begin scrolls whole into view, uncovered`, async ({ page }) => {
+			test(`${language}: contralto chosen, Begin comes after the choices and scrolls whole into view, uncovered`, async ({ page }) => {
 				await openWelcome(page, language);
 				await page.locator('input[name="voice-type-first"][value="contralto"]').check();
-				// The note is shown (it is what makes the screen too tall). The scroll is left where the singer's own tap put it: nothing is reset.
-				await expect(page.locator('.vt-first .vt-note p')).toBeVisible();
+				await expect(page.locator('input[name="voice-type-first"][value="contralto"]')).toBeChecked(); // the scroll stays where her tap put it
 				const g = await geometry(page);
-				expect(g.noteText.length, 'the note is shown').toBeGreaterThan(0);
 				expect(g.choices.length, 'the nine choices').toBe(9);
-				// 1. The choice comes first: Begin starts below the nine choices and the note.
+				// 1. The choice comes first: Begin starts below the nine choices.
 				for (const [k, c] of g.choices.entries()) expect(g.begin.top, `Begin below choice ${k + 1}`).toBeGreaterThanOrEqual(c.bottom);
-				expect(g.begin.top, 'Begin below the note').toBeGreaterThanOrEqual(g.note.bottom);
 				// 2. Begin is in reach: brought into view, it is whole inside the scroll box and the window, and nothing sits over it.
 				await page.locator('.wizard-phase .wizard-primary').first().scrollIntoViewIfNeeded();
 				const h = await geometry(page);

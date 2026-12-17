@@ -10,7 +10,7 @@
  *   - TIMING is `count-in.ts`'s: 2 s, 4 s, 2 s, then the fry. The line holds at the first quarter of Fry while the session waits for steady fry
  *     (the quarter fills over 1.0 s, the gate's window) and the cue stays; the sweep fills the other three quarters. Under reduced motion the line
  *     still advances, in coarser steps.
- *   - THE RE-TAKE RULE: a Provisional re-take never replaces a Captured reading. It compares against `previous(vowel)`, the wizard's GUARDED reading.
+ *   - WHAT IS STORED (lane 162): a clear take inside an adult voice's resonances, which replaces any earlier one. Anything else is not stored.
  *   - CANCEL: Stop, Escape, and the visit's close call `cancel()`, which works in every phase up to the moment the reading is DELIVERED
  *     (`onCaptured` or `onRolledBack`). After that the take cannot be cancelled, so "Nothing is saved from it" stays true through the dwell.
  *   - A TAP ON A VOWEL is the screen's: it focuses and never records, so `begin()` is called only by Start, and during a take it returns false.
@@ -27,6 +27,17 @@ import type { TakePartId } from './take-line';
 import type { CaptureSession } from './engine/session';
 import type { CaptureError } from './engine/errors';
 import type { CalibratedFormant, Vowel } from './engine/types';
+import { checkPlausibility } from './engine/plausibility';
+
+/**
+ * OUTSIDE ANY ADULT VOICE (lane 162, A3). A core vowel Bozeman charts whose fR1 falls outside the union of every voice type's band, margins applied
+ * (`checkPlausibility` with no type). The bands are as they stand (`plausibility.ts`). [a] and the hard vowels have no band of their own, so they are
+ * never set aside here: the flag on a singer's own centre is deferred until counted (Dann 05:05 UTC).
+ */
+export function outsideAdultVoice(vowel: Vowel, f1: number): boolean {
+	const r = checkPlausibility(f1, vowel, undefined);
+	return r.anchorSource === 'bozeman' && r.plausibility === 'implausible';
+}
 
 /** The fixed sweep, which the line paces (`engine/live.ts` `SWEEP_S`, 3.0 s). */
 export const SWEEP_MS = 3000;
@@ -53,8 +64,8 @@ export interface TakeProgress {
 
 /**
  * What the screen should say: a key and the vowel it is about. Keys are the tree's (`capture.cue.breathe`, `pacifier.singFirst`, `pacifier.pause`,
- * `pacifier.beginPhonating`, `pacifier.nowSustain`, `pacifier.captured`, `pacifier.rolledBack`, `pacifier.cancelled`, `pacifier.error.*`) and
- * `capture.uncertain`, which replaced the wheel's `pacifier.sampleUncertain`.
+ * `pacifier.beginPhonating`, `pacifier.nowSustain`, `pacifier.captured`, `pacifier.cancelled`, `pacifier.error.*`) and
+ * `capture.unclear` and `capture.outsideAdult` (lane 162: a take that is not stored, "Try once more").
  */
 export interface RitualCue {
 	key: string;
@@ -65,7 +76,7 @@ export interface CaptureRitualDeps {
 	session: CaptureSession;
 	/** The declared voice type, read when the take starts. */
 	voiceType: () => string | undefined;
-	/** The wizard's GUARDED stored reading for a vowel, for the re-take rule. */
+	/** The wizard's GUARDED stored reading for a vowel. Unused since lane 162 (a clear take always replaces); kept for the screen's call. */
 	previous: (vowel: Vowel) => CalibratedFormant | undefined;
 	reducedMotion: () => boolean;
 	/** The audio tick on the seconds of Sing (default true). */
@@ -78,6 +89,7 @@ export interface CaptureRitualDeps {
 	 */
 	primeFirst?: () => boolean;
 	onCaptured?: (vowel: Vowel, formant: CalibratedFormant) => void;
+	/** Lane 162: a take that is not stored (unclear, or outside any adult voice). The reading goes to the take record only. */
 	onRolledBack?: (vowel: Vowel, rejected: CalibratedFormant) => void;
 	/** A take that ended without a reading: a real failure, or `{ code: 'CANCELLED' }`. */
 	onFailed?: (vowel: Vowel, error: CaptureError) => void;
@@ -326,13 +338,15 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		phase = 'landing';
 		progress = 1;
 		take = { part: 'fry', within: 1, holding: false };
-		const prev = deps.previous(v);
-		if (formant.reading === 'provisional' && prev?.reading === 'captured') {
-			// The re-take rule: a Provisional re-take never replaces a Captured reading.
-			say('pacifier.rolledBack', v);
+		// LANE 162 (Dann 2026-12-16 05:05 UTC): a take is stored only when it is clear and inside the resonances of an adult voice. An unclear take
+		// ('provisional': no stable window, a rejected detection, or a low signal) is not stored: "Try once more" (A2). A take outside every adult
+		// voice's bands is flagged and set aside (A3). A clear take replaces the earlier one: keep means keep.
+		const unstorable = formant.reading === 'provisional' ? 'capture.unclear' : outsideAdultVoice(v, formant.f1) ? 'capture.outsideAdult' : null;
+		if (unstorable) {
+			say(unstorable, v);
 			deps.onRolledBack?.(v, formant);
 		} else {
-			say(formant.reading === 'provisional' ? 'capture.uncertain' : 'pacifier.captured', v);
+			say('pacifier.captured', v);
 			deps.onCaptured?.(v, formant);
 		}
 		// The dwell holds under reduced motion too: only the glide goes (the screen's).

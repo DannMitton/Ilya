@@ -9,6 +9,11 @@ import { test, expect, type Page } from '@playwright/test';
 
 const STORE_KEY = 'shane.profiles.v2';
 const READING = (f1: number, f2: number) => ({ f1, f2, confidence: 'high', f2Quality: 'clear', reading: 'captured', source: 'measured-user', plausibility: 'plausible' });
+/** Lane 162 (Dann 2026-12-16 05:13 to 05:18 UTC): a stored profile holds all seven core vowels or nothing. Below seven nothing is saved, so a test that starts
+ * from a saved voice starts from these seven. */
+const SEVEN = { i: READING(296, 1705), e: READING(381, 1532), 'ɛ': READING(577, 1311), a: READING(600, 1250), 'ɑ': READING(617, 1013), o: READING(489, 826), u: READING(346, 804) };
+/** The count line: before the seventh core vowel it counts the seven (`capture.count.core`), from then on all ten (`capture.count`). */
+const counted = (n: number, personal = false) => (personal ? `${n} of 10` : `${n} of 7 core vowels`);
 
 async function open(page: Page, opts: { formants?: Record<string, unknown>; voiceType?: string; next?: string[]; url?: string; room?: string; lang?: 'en' | 'fr' } = {}) {
 	const now = new Date().toISOString();
@@ -60,7 +65,7 @@ test.describe('the new capture screen on the stub', () => {
 			order.push(await selected(page));
 			await page.locator('.main').click();
 			await expect(page.locator('.main')).toBeDisabled();
-			await expect(count(page)).toHaveText(`${k + 1} of 10`, { timeout: 40_000 });
+			await expect(count(page)).toHaveText(counted(k + 1, k + 1 >= 7), { timeout: 40_000 });
 			await settled(page);
 		}
 		expect(order).toEqual(['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u', 'ɨ', 'ɪ', 'ʌ']);
@@ -93,7 +98,7 @@ test.describe('the new capture screen on the stub', () => {
 		const settledRx = await rx('u');
 		expect(settledRx).not.toBe(before); // the view moved to [u]: its zone now fills about half the view
 		expect(mid).not.toBe(settledRx);
-		await expect(count(page)).toHaveText('0 of 10'); // nothing recorded
+		await expect(count(page)).toHaveText(counted(0)); // nothing recorded
 		await expect(page.getByLabel('Hide the chart and the readout during a take')).toBeEnabled();
 		await page.locator('.main').click();
 		await expect(page.getByLabel('Hide the chart and the readout during a take')).toBeDisabled();
@@ -178,7 +183,7 @@ test.describe('the new capture screen on the stub', () => {
 		const c = await dotCentre(page, 'e');
 		await page.mouse.click(c.x, c.y);
 		expect(await selected(page)).toBe('e');
-		await expect(count(page)).toHaveText('0 of 10');
+		await expect(count(page)).toHaveText(counted(0));
 		await expect(page.locator('.main')).toHaveText('Start [e]');
 	});
 
@@ -274,7 +279,7 @@ test.describe('the new capture screen on the stub', () => {
 		await page.getByRole('button', { name: /^Stop$/ }).click();
 	});
 
-	test('a tap focuses and never records; Start records; a tap during a take does nothing; Ilya carries on from the singer’s lead; Use what I’ve recorded shows after one vowel', async ({ page }) => {
+	test('a tap focuses and never records; Start records; a tap during a take does nothing; Ilya carries on from the singer’s lead; nothing to stop and use below seven core vowels', async ({ page }) => {
 		test.setTimeout(120_000);
 		await open(page);
 		await toCapture(page);
@@ -290,21 +295,22 @@ test.describe('the new capture screen on the stub', () => {
 		await btn(page, /^cardinal-u/).click(); // the same vowel: nothing (it no longer cancels)
 		expect(await selected(page)).toBe('u');
 		await expect(cue(page)).toHaveText('Breathe.');
-		await expect(count(page)).toHaveText('1 of 10', { timeout: 40_000 });
+		await expect(count(page)).toHaveText(counted(1), { timeout: 40_000 });
 		await settled(page);
 		expect(await selected(page)).toBe('i'); // round the seven from [u]: wraps to the first unsung
 		await expect(cue(page)).toHaveText('Ready for [i].');
-		// Lane 67: below five core vowels nothing recorded unlocks anything personal, so there is nothing to stop and use: the control does not show after one vowel.
+		// Lane 162: below seven core vowels nothing is saved and nothing personal opens, so there is nothing to stop and use.
 		await expect(page.getByRole('button', { name: /^Use what I.ve recorded$/ })).toHaveCount(0);
 	});
 
-	test('Use what I’ve recorded shows from the fifth core vowel, and opens the summary with the five rows (lane 67)', async ({ page }) => {
+	test('with the seven core vowels saved, Carry on recording opens the capture screen, and Let Ilya synthesize the other three opens the summary with the seven rows (lane 162)', async ({ page }) => {
 		test.setTimeout(120_000);
-		await open(page, { formants: { i: READING(296, 1705), e: READING(381, 1532), 'ɛ': READING(577, 1311), 'ɑ': READING(617, 1013), o: READING(489, 826) } });
+		await open(page, { formants: SEVEN });
 		await page.getByRole('button', { name: /^carry on recording$/i }).click();
 		await expect(page.locator('.capture')).toBeVisible();
-		await page.getByRole('button', { name: /^Use what I.ve recorded$/ }).click();
-		await expect(page.locator('.vowel-sheet tr[data-row]:not(.placed)')).toHaveCount(5);
+		await expect(count(page)).toHaveText(counted(7, true));
+		await page.getByRole('button', { name: /^Let Ilya synthesize the other three$/ }).click();
+		await expect(page.locator('.vowel-sheet tr[data-row]:not(.placed)')).toHaveCount(7);
 	});
 
 	test('a cancel in each phase ends the take, saves no reading, and records a cancel', async ({ page }) => {
@@ -319,7 +325,7 @@ test.describe('the new capture screen on the stub', () => {
 			await page.getByRole('button', { name: /^Stop$/ }).click();
 			await expect(cue(page)).toHaveText('Capture cancelled.');
 			await expect(page.locator('.main')).toBeEnabled();
-			await expect(count(page)).toHaveText('0 of 10');
+			await expect(count(page)).toHaveText(counted(0));
 		}
 		const v = await stored(page);
 		expect(Object.keys(v.formants)).toHaveLength(0);
@@ -336,15 +342,15 @@ test.describe('the new capture screen on the stub', () => {
 		await expect(cue(page)).toHaveText('Capture cancelled.');
 	});
 
-	test('a rolled-back re-take keeps the reading and says so; an error says what happened; both leave a record', async ({ page }) => {
+	test('an unclear re-take is not stored: the reading stays and the cue says Try once more; an error says what happened; both leave a record', async ({ page }) => {
 		test.setTimeout(120_000);
-		// Lane 67: the summary's note is now on an unstable take, and a re-take is rolled back only when the stored reading is the clearer one, so this re-takes a steady [i] from the capture screen.
-		await open(page, { formants: { i: READING(296, 1705), e: READING(381, 1532), 'ɛ': READING(577, 1311), 'ɑ': READING(617, 1013), o: READING(489, 826), u: READING(346, 804) }, next: ['provisional-low', 'error-no-audio'] });
+		// Lane 162 (A2, Dann 2026-12-16 05:05 UTC): an unclear take is not stored, so the saved [i] stays; its record says rolled-back. From a saved seven.
+		await open(page, { formants: SEVEN, next: ['provisional-low', 'error-no-audio'] });
 		await page.getByRole('button', { name: /^carry on recording$/i }).click();
 		await btn(page, /^cardinal-i/).click(); // focus [i]: Start re-takes it
 		await expect(page.locator('.capture')).toBeVisible();
 		await page.locator('.main').click();
-		await expect(cue(page)).toContainText('previous one was kept', { timeout: 40_000 });
+		await expect(cue(page)).toHaveText('Ilya didn’t get a clear reading that time. Try once more.', { timeout: 40_000 });
 		await expect(page.locator('.capture')).toBeVisible(); // a notice to read: no automatic return
 		let v = await stored(page);
 		expect(v.formants.i.f1).toBe(296);
@@ -355,34 +361,12 @@ test.describe('the new capture screen on the stub', () => {
 		v = await stored(page);
 		expect(v.takes.map((t: { outcome: string; errorCode?: string }) => [t.outcome, t.errorCode])).toEqual([['rolled-back', undefined], ['failed', 'NO_AUDIO_INPUT']]);
 		await expect(page.locator('.main')).toBeEnabled(); // a way back in
-		await page.getByRole('button', { name: /^Let Ilya work out the other four$/ }).click(); // six core vowels: the four left can all be worked out (`finish-early.ts`)
-		await expect(page.locator('.vowel-sheet tr[data-row]:not(.placed)')).toHaveCount(6); // the lede is gone; six core vowels recorded (lane 67: the note is on an unstable [i], and the control needs five)
+		await page.getByRole('button', { name: /^Let Ilya synthesize the other three$/ }).click(); // the seven core vowels saved: [ɨ], [ɪ], and [ʌ] are synthesized (`finish-early.ts`)
+		await expect(page.locator('.vowel-sheet tr[data-row]:not(.placed)')).toHaveCount(7);
 	});
 
-	test('a re-take from the summary walks its pass and returns by itself when the take is clean', async ({ page }) => {
-		test.setTimeout(120_000);
-		await open(page, { formants: { i: { ...READING(296, 1705), confidence: 'low', reading: 'provisional' }, u: READING(346, 804) } });
-		await page.getByRole('button', { name: /^your vowel space$/i }).click();
-		await page.locator('.outside-note').filter({ hasText: /was unstable/ }).getByRole('button', { name: /^re-take$/i }).click(); // the unstable note's Re-take walks its pass
-		await page.locator('.main').click();
-		await expect(page.locator('.vowel-sheet tr[data-row]:not(.placed)')).toHaveCount(2, { timeout: 40_000 }); // the lede is gone
-		// Lane 107: the stub's clean [i] (300 and 2200 Hz, `engine/stub.ts`) lands outside the bass [i] oval, so the summary's zone note names it.
-		await expect(page.locator('.outside-note').filter({ hasText: /came out outside the range/ })).toContainText('[i]');
-	});
-
-	test('a tap during the dwell at the end of a re-take pass keeps the screen: it does not return to the summary under the singer (follow-up fix 4)', async ({ page }) => {
-		test.setTimeout(90_000);
-		await open(page, { formants: { i: { ...READING(296, 1705), confidence: 'low', reading: 'provisional' }, u: READING(346, 804) }, next: ['captured'] });
-		await page.getByRole('button', { name: /^your vowel space$/i }).click();
-		await page.locator('.outside-note').filter({ hasText: /was unstable/ }).getByRole('button', { name: /^re-take$/i }).click(); // the unstable note's Re-take: a pass of one
-		await page.locator('.main').click();
-		await expect(cue(page)).toHaveText('[i] captured.', { timeout: 40_000 }); // the dwell has begun
-		await btn(page, /^close-e/).click();
-		expect(await selected(page)).toBe('e');
-		await page.waitForTimeout(2500); // past the dwell, and past where the return would have fired
-		await expect(page.locator('.capture')).toBeVisible();
-		expect(await selected(page)).toBe('e');
-	});
+	// Lane 162 retired two tests here: "a re-take from the summary walks its pass" and "a tap during the dwell at the end of a re-take pass". Both began from a
+	// Re-take in the summary's notes, and those notes are retired (Dann 2026-12-16 18:43 UTC, skim-log section 2): the summary no longer opens a re-take pass.
 
 	test('the summary offers Back to the ten vowels, and it opens the capture screen on the next vowel in Ilya’s order (B3)', async ({ page }) => {
 		await open(page, { formants: { i: READING(296, 1705), e: READING(381, 1532), u: READING(346, 804) } });
@@ -410,7 +394,7 @@ test.describe('the new capture screen on the stub', () => {
 		expect(v.takes).toBeUndefined();
 	});
 
-	test('hidden mode replaces the chart from the tap to the reading, returns it at the capture, and marks the reading', async ({ page }) => {
+	test('hidden mode replaces the chart from the tap to the reading, returns it at the capture, and marks the take', async ({ page }) => {
 		test.setTimeout(120_000);
 		await open(page);
 		await toCapture(page);
@@ -418,11 +402,11 @@ test.describe('the new capture screen on the stub', () => {
 		await page.locator('.main').click();
 		await expect(page.locator('.chart-box')).toContainText('The chart and the readout are hidden during the take.');
 		expect(await page.locator('.vowel-chart').count()).toBe(0);
-		await expect(count(page)).toHaveText('1 of 10', { timeout: 40_000 });
+		await expect(count(page)).toHaveText(counted(1), { timeout: 40_000 });
 		await expect(page.locator('.vowel-chart')).toBeVisible();
 		const v = await stored(page);
-		expect(v.formants.i.visibility).toBe('hidden');
-		expect(v.takes[0].visible).toBe('hidden');
+		expect(Object.keys(v.formants)).toHaveLength(0); // lane 162: below seven core vowels no reading is saved
+		expect(v.takes[0].visible).toBe('hidden'); // the take's record carries the mark
 	});
 
 	test('there is no wheel, and an address still carrying the retired ?calibrate=new loads the same screen and breaks nothing', async ({ page }) => {
@@ -494,7 +478,7 @@ test.describe('the readings list', () => {
 		// A take that ends does not fold it or open anything else; a closed list stays closed through a take.
 		await summary.click();
 		await page.locator('.main').click();
-		await expect(count(page)).toHaveText('1 of 10', { timeout: 40_000 });
+		await expect(count(page)).toHaveText(counted(1), { timeout: 40_000 });
 		expect(await list.evaluate((e) => (e as HTMLDetailsElement).open)).toBe(false);
 	});
 
@@ -523,7 +507,7 @@ test.describe('the readings list', () => {
 		expect(await list.evaluate((e) => getComputedStyle(e).visibility)).toBe('hidden');
 		expect(await list.evaluate((e) => (e as HTMLElement).inert)).toBe(true);
 		expect(await closedLine()).toEqual(closedAtRest); // the closed line kept its place and size, and the toggle sits as close below it
-		await expect(count(page)).toHaveText('1 of 10', { timeout: 40_000 });
+		await expect(count(page)).toHaveText(counted(1), { timeout: 40_000 });
 		await expect(page.locator('.vowel-chart')).toBeVisible();
 		expect(await list.evaluate((e) => getComputedStyle(e).visibility)).toBe('visible');
 		expect(await list.evaluate((e) => (e as HTMLElement).inert)).toBe(false);
@@ -537,7 +521,6 @@ test.describe('the readings list', () => {
  * and nothing scrolls by itself during a take. The heights are measured, not inferred (the report prints them).
  */
 test.describe('the screen in order, in view (Step 4)', () => {
-	const FOUR = { i: READING(296, 1705), e: READING(381, 1532), u: READING(346, 804), a: READING(600, 1250) };
 	for (const [name, w, h] of [['phone', 390, 844], ['desk', 1440, 900]] as const) {
 		for (const lang of ['en', 'fr'] as const) {
 			for (const mode of ['first visit', 'after'] as const) {
@@ -551,7 +534,7 @@ test.describe('the screen in order, in view (Step 4)', () => {
 						await page.getByRole('button', { name: /^(start|commencer)$/i }).click(); // the test fry waits for Start
 						await page.getByRole('button', { name: /^(continue|continuer)$/i }).click({ timeout: 30_000 });
 					} else {
-						await open(page, { lang, formants: FOUR });
+						await open(page, { lang, formants: SEVEN });
 						await page.getByRole('button', { name: /^(carry on recording|continuer la captation)$/i }).click();
 					}
 					await expect(page.locator('.capture')).toBeVisible();
@@ -574,7 +557,6 @@ test.describe('the screen in order, in view (Step 4)', () => {
 
 /** N.199 Step 8c.2: the main button's label holds one line in both languages from 320 px up, and the row wraps as a whole where the two buttons do not fit. */
 test.describe('the main and stop buttons hold one line (Step 8c.2)', () => {
-	const FOUR = { i: READING(296, 1705), e: READING(381, 1532), u: READING(346, 804), a: READING(600, 1250) };
 	for (const lang of ['en', 'fr'] as const) {
 		for (const w of [320, 375, 390]) {
 			test(`${lang} at ${w} px: the main and stop buttons each on one line, at rest and during a take`, async ({ page }) => {
@@ -597,7 +579,7 @@ test.describe('the main and stop buttons hold one line (Step 8c.2)', () => {
 		}
 		test(`${lang} at 375 px: Re-take [i] on one line`, async ({ page }) => {
 			await page.setViewportSize({ width: 375, height: 800 });
-			await open(page, { lang, formants: FOUR });
+			await open(page, { lang, formants: SEVEN });
 			await page.getByRole('button', { name: /^(carry on recording|continuer la captation)$/i }).click();
 			await expect(page.locator('.capture')).toBeVisible();
 			await page.locator('.vowel-btn').first().click(); // focus [i], a recorded vowel: the main button reads Re-take [i]

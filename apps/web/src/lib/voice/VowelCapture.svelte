@@ -21,7 +21,7 @@
 	import type { CaptureSession } from './engine/session';
 	import type { CalibratedFormant, Vowel } from './engine/types';
 	import { VOWELS } from './engine/types';
-	import { isPersonal, isSung } from './engine/sung';
+	import { CORE_VOWELS, coreCount, isPersonal, isSung } from './engine/sung';
 	import { createCaptureRitual, GLIDE_MS, type RitualCue } from './capture-ritual.svelte';
 	import TakeLine from './TakeLine.svelte';
 	import { TAKE_PART_IDS, TAKE_WEIGHTS } from './take-line';
@@ -29,7 +29,7 @@
 	import MicBefore from './MicBefore.svelte';
 	import { primeAtTap, type MicPermission } from './mic-permission';
 	import { resetScrollAncestors } from './scroll-top';
-	import { finishEarlyState, finishEarlyText } from './chart/finish-early';
+	import { finishEarlyState, finishEarlyText, vowelList } from './chart/finish-early';
 	import { spokenName } from './vowel-names';
 	import FrSym from './FrSym.svelte';
 	import VowelChart from './chart/VowelChart.svelte';
@@ -56,6 +56,8 @@
 		onTake,
 		onReturn,
 		onClearAll,
+		onLeave,
+		savedComplete = false,
 		takeoverVisible = true,
 		visit: sharedVisit = undefined,
 		onVisitHooks
@@ -76,6 +78,10 @@
 		onReturn: () => void;
 		/** The second tap of Start over: the wizard clears this voice's readings. */
 		onClearAll: () => void;
+		/** Lane 162: leave the intake before the seventh core vowel. Nothing recorded this time is kept (A4d, A5). */
+		onLeave?: () => void;
+		/** Lane 162: the voice already has a complete profile saved, so leaving loses nothing. */
+		savedComplete?: boolean;
 		/** Whether the takeover this screen sits in is showing. The microphone is held open only while it is (`visit.ts`). */
 		takeoverVisible?: boolean;
 		/**
@@ -104,6 +110,16 @@
 	let reducedMotion = $state(false);
 	/** The microphone's permission, read by `MicBefore` (lane 117). Not `granted`, and this visit has not asked: Start asks inside the tap. */
 	let micState = $state<MicPermission>('pending');
+	/** LANE 162, THE INTAKE (Dann 2026-12-16 05:05, 05:41, 18:05 to 18:07 UTC). Takes not stored this visit, by vowel: two in a row bring the stuck panel. */
+	let misses = $state<Partial<Record<Vowel, number>>>({});
+	/** The core vowels skipped with "Come back to it later", in the order skipped. They return once the others are recorded (A4c). */
+	let skipped = $state<Vowel[]>([]);
+	/** The vowel whose two takes in a row were not stored, while its panel shows. */
+	let stuck = $state<Vowel | null>(null);
+	/** The skipped vowels have come back (A4c). */
+	let skippedReturned = $state(false);
+	/** The leave banner before the seventh core vowel (A5). */
+	let leaving = $state(false);
 
 	const sungSet = $derived(new Set(VOWELS.filter((v) => isSung(profile[v]))));
 	const model = $derived(buildChartModel(profile, voiceType));
@@ -119,13 +135,19 @@
 		onCaptured: (v, f) => {
 			onTake?.(readingTake(takeContext(v), f));
 			onCaptured(v, { ...f, visibility: takeVisible }); // the reading carries how it was taken
+			misses = { ...misses, [v]: 0 };
+			skipped = skipped.filter((x) => x !== v);
+			stuck = null;
 			keepNotice();
 			advanceFrom(v);
 		},
+		// Lane 162: a take that is not stored (A2, A3). The screen stays on the vowel: "Try once more". Two in a row bring the stuck panel (A4a, A4b, A4d).
 		onRolledBack: (v, f) => {
 			onTake?.(readingTake(takeContext(v), f, true));
 			keepNotice();
-			advanceFrom(v);
+			const n = (misses[v] ?? 0) + 1;
+			misses = { ...misses, [v]: n };
+			if (n >= 2 && (CORE_VOWELS.includes(v) || isPersonal(profile))) stuck = v;
 		},
 		onFailed: (v, e) => {
 			onTake?.(failedTake(takeContext(v), e));
@@ -152,8 +174,14 @@
 
 	/** After a take that ended with a reading: carry on from the vowel just sung, and wait. Nothing starts by itself. */
 	function advanceFrom(v: Vowel) {
-		const after = new Set<Vowel>([...sungSet, v]);
-		const next = nextVowel(after, v, pass);
+		const after = new Set<Vowel>([...sungSet, v, ...skipped]);
+		let next = nextVowel(after, v, pass);
+		// Lane 162 (A4c): once every other vowel the tour asks for is recorded, the skipped core vowels come back.
+		const back = skipped.filter((x) => x !== v);
+		if (back.length > 0 && (next === null || (CORE_VOWELS.every((c) => after.has(c)) && !CORE_VOWELS.includes(next)))) {
+			next = back[0];
+			skippedReturned = true;
+		}
 		if (next !== null) pendingSelected = next;
 		else if (pass && !notice) returnWhenIdle = true; // a take that leaves a notice to read (a rollback, an uncertain reading) stays until the singer returns
 		// all ten sung, no pass: the screen rests where it is
@@ -220,7 +248,10 @@
 	const running = $derived(ritual.phase !== 'idle');
 	const finished = $derived(sungSet.size === VOWELS.length);
 	const hiding = $derived(hideWhileSinging && active);
-	const states = $derived(buttonStates(sungSet, new Set(model.placeholders.map((p) => p.vowel))));
+	const personalNow = $derived(isPersonal(profile));
+	// Lane 162 (A14): during intake the chart draws no hollow dot, yet every vowel she has not recorded still reads "not yet recorded" where the
+	// chart has zones; once personal, a vowel with a hollow dot reads "synthetic value".
+	const states = $derived(buttonStates(sungSet, !personalNow && model.zones.length > 0 ? undefined : new Set(model.placeholders.map((p) => p.vowel))));
 	const cue = $derived(running && ritual.phase !== 'asking' ? cueText(ritual.cue, language) : cueText(notice ?? idleCue(selected, sungSet), language));
 	const hint = $derived(hintText(hintsFor({ active, confirmingClear, selected, sung: sungSet, voiceType, zoned: new Set(model.zones.map((z) => z.vowel)) }), language));
 	const main = $derived(mainButton(running, sungSet, selected, language));
@@ -288,6 +319,41 @@
 			ritual.cancel();
 		}
 	}
+	// ── Lane 162: the stuck panel and the leave banner ─────────────────────
+	/** Which words the stuck panel says: before seven a core vowel skips (A4a) or, already skipped, ends the sitting (A4d); after seven the synthetic or kept value stays (A4b). */
+	const stuckKind = $derived.by(() => {
+		if (stuck === null) return null;
+		if (!isPersonal(profile)) return skipped.includes(stuck) || skippedReturned ? 'last' : 'core';
+		return isSung(profile[stuck]) ? 'kept' : 'synthetic';
+	});
+	function skipStuck() {
+		const v = stuck;
+		if (v === null) return;
+		skipped = [...skipped.filter((x) => x !== v), v];
+		misses = { ...misses, [v]: 0 };
+		stuck = null;
+		notice = null;
+		const next = nextVowel(new Set<Vowel>([...sungSet, ...skipped]), v, pass);
+		if (next !== null) selected = next;
+	}
+	function tryStuckAgain() {
+		if (stuck !== null) misses = { ...misses, [stuck]: 0 };
+		stuck = null;
+		notice = null;
+	}
+	function anotherDay() {
+		const wasPersonal = isPersonal(profile);
+		tryStuckAgain();
+		if (wasPersonal) onReturn();
+		else onLeave?.();
+	}
+	/** The way back before the seventh core vowel asks first, unless a complete profile is already saved (A5). */
+	function requestReturn() {
+		if (!isPersonal(profile) && !savedComplete && sungSet.size > 0) leaving = true;
+		else onReturn();
+	}
+	const coreToGo = $derived(CORE_VOWELS.filter((c) => !isSung(profile[c])).length);
+
 	/** The quiet control at the foot, from the fifth core vowel (`isPersonal`, `engine/sung.ts`) to the ninth recorded, at rest: what it offers and what it says (`chart/finish-early.ts`). */
 	const finishWords = $derived.by(() => {
 		const state = ritual.phase === 'idle' && isPersonal(profile) && !finished ? finishEarlyState(profile, voiceType) : null;
@@ -305,7 +371,7 @@
 
 	<header class="head">
 		<h2>{tv('capture.title', language)}</h2>
-		<p class="count">{tv('capture.count', language, { n: sungSet.size })}</p>
+		<p class="count">{personalNow ? tv('capture.count', language, { n: sungSet.size }) : tv('capture.count.core', language, { n: coreCount(profile) })}</p>
 	</header>
 
 	<!-- The vowel's row: the symbol, its name and credit and the two resonances, and the side view (N.203 Step 4, Dann 2026-11-16 00:32). -->
@@ -341,6 +407,26 @@
 		{reducedMotion}
 	/>
 	<p class="cue" aria-hidden="true">{cue.eye}</p>
+	{#if stuckKind}
+		<div class="stuck" role="group">
+			<p>{stuckKind === 'core' ? tv('capture.stuck.core', language) : tv(`capture.stuck.${stuckKind}`, language, { v: bracket(stuck!) })}</p>
+			{#if stuckKind === 'core'}
+				<button type="button" onclick={skipStuck}>{tv('capture.stuck.skip', language)}</button>
+			{:else}
+				<button type="button" onclick={tryStuckAgain}>{tv('capture.stuck.tryAgain', language)}</button>
+				<button type="button" onclick={anotherDay}>{tv('capture.stuck.anotherDay', language)}</button>
+			{/if}
+		</div>
+	{:else if skippedReturned && skipped.length > 0 && ritual.phase === 'idle'}
+		<p class="stuck-note">{skipped.length === 1 ? tv('capture.skipped.one', language, { v: bracket(skipped[0]) }) : tv('capture.skipped.many', language, { vowels: vowelList(skipped, language) })}</p>
+	{/if}
+	{#if leaving}
+		<div class="stuck" role="group">
+			<p>{tv('capture.leave.body', language, { n: coreToGo })}</p>
+			<button type="button" onclick={() => (leaving = false)}>{tv('capture.leave.carryOn', language)}</button>
+			<button type="button" onclick={() => { leaving = false; onLeave?.(); }}>{tv('capture.leave.leave', language)}</button>
+		</div>
+	{/if}
 	{#if showExplain}
 		<p class="explain-first">{firstTimeExplanation(selected, language)}</p>
 	{/if}
@@ -354,7 +440,7 @@
 				class:sung={states[v] === 'sung'}
 				class:placed={states[v] === 'placed'}
 				class:selected={isSelected}
-				aria-label={buttonLabel(v, states[v], isSelected, language)}
+				aria-label={buttonLabel(v, states[v], isSelected, language, personalNow)}
 				aria-pressed={isSelected}
 				onclick={() => tapVowel(v)}
 			>
@@ -405,7 +491,7 @@
 								<circle cx="6" cy="6" r={r.kind === 'sung' ? 4.5 : 4} class={r.kind === 'sung' ? 'mark-sung' : 'mark-placed'} />
 							</svg>
 							<span class="row-sym" aria-hidden="true">{r.vowel}</span>
-							<span class="visually-hidden">{buttonLabel(r.vowel, r.kind, false, language)}</span>
+							<span class="visually-hidden">{buttonLabel(r.vowel, r.kind, false, language, personalNow)}</span>
 						</th>
 						<td><span class="num">{r.fR1.hzText} {hz}</span> <span class="note">{r.fR1.text}</span></td>
 						<td>
@@ -427,6 +513,9 @@
 		<span>{tv('capture.hide', language)}</span>
 	</label>
 
+	{#if !personalNow && sungSet.size > 0 && ritual.phase === 'idle' && !leaving}
+		<button type="button" class="return" onclick={requestReturn}>{tv('capture.leave.leave', language)}</button>
+	{/if}
 	{#if finishWords}
 		<button type="button" class="return" onclick={onReturn}>{finishWords.link}</button>
 		{#if finishWords.caption}<p class="finish-caption">{finishWords.caption}</p>{/if}
@@ -434,6 +523,20 @@
 </div>
 
 <style>
+	/* Lane 162: the stuck panel and the leave banner, in the cue's quiet register. */
+	.stuck {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		align-items: center;
+	}
+	.stuck p {
+		flex-basis: 100%;
+		margin: 0;
+	}
+	.stuck-note {
+		margin: 0;
+	}
 	.capture {
 		display: flex;
 		flex-direction: column;

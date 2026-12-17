@@ -30,7 +30,8 @@ describe('the screen at rest', () => {
 	it('opens on the vowel it is told, with the header, the count, and the symbol in its circle', () => {
 		const h = html({ startVowel: 'ɑ', profile: pick('i', 'e') });
 		expect(h).toContain('Your resonances');
-		expect(h).toContain('2 of 10');
+		expect(h).toContain('2 of 7 core vowels');
+		expect(html({ profile: pick('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u') })).toContain('7 of 10');
 		expect(h).toMatch(/class="glyph[^"]*"[^>]*>ɑ</);
 		expect(h).toContain('dark-a');
 	});
@@ -38,9 +39,11 @@ describe('the screen at rest', () => {
 	it('has ten real buttons in Grayson’s order, named by their spoken name and state, the selected one saying so', () => {
 		const labels = buttons(html({ profile: pick('i', 'e'), startVowel: 'ɛ' }));
 		expect(labels).toEqual([
-			'cardinal-i, recorded', 'close-e, recorded', 'smallcaps-i, placeholder', 'velar-i, placeholder', 'open-e, placeholder, selected',
-			'bright-a, placeholder', 'dark-a, placeholder', 'turned-v, placeholder', 'Russian-o, placeholder', 'cardinal-u, placeholder'
+			'cardinal-i, recorded', 'close-e, recorded', 'smallcaps-i, not yet recorded', 'velar-i, not yet recorded', 'open-e, not yet recorded, selected',
+			'bright-a, not yet recorded', 'dark-a, not yet recorded', 'turned-v, not yet recorded', 'Russian-o, not yet recorded', 'cardinal-u, not yet recorded'
 		]);
+		// Lane 162 (A14): once personal, a hollow dot is a synthetic value.
+		expect(buttons(html({ profile: pick('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u'), startVowel: 'i' })).filter((l) => l.includes('synthetic value'))).toEqual(['smallcaps-i, synthetic value', 'velar-i, synthetic value', 'turned-v, synthetic value']);
 		expect(VOWELS).toHaveLength(10);
 	});
 
@@ -61,22 +64,19 @@ describe('the screen at rest', () => {
 		expect(text(html({ profile: pick('i') }))).not.toContain('First sing it as you usually do');
 	});
 
-	it('offers a re-take for a sung selection, and a way back to the summary from the fifth core vowel, not before (lane 67)', () => {
+	it('offers a re-take for a sung selection, and the finish control only from the seventh core vowel (lane 162)', () => {
 		const none = html();
 		expect(none).not.toContain('Use what I’ve recorded');
-		expect(none).not.toContain('Let Ilya work out');
+		expect(none).not.toContain('Let Ilya synthesize');
 		const one = html({ profile: pick('i') });
-		// Below five core vowels recording unlocks nothing personal, so the control that would stop here and use them is not shown.
+		// Below seven core vowels recording unlocks nothing personal, so no finish control is shown.
 		expect(one).not.toContain('Use what I’ve recorded');
-		expect(one).not.toContain('Let Ilya work out');
-		expect(html({ profile: pick('i', 'e', 'ɛ', 'ɑ') })).not.toContain('Use what I’ve recorded');
+		expect(one).not.toContain('Let Ilya synthesize');
+		expect(html({ profile: pick('i', 'e', 'ɛ', 'ɑ', 'o', 'u') })).not.toContain('Let Ilya synthesize');
 		expect(one).not.toContain('See your vowel space');
 		expect(one).toContain('Re-take [i]');
 		expect(text(one)).toContain('is captured.');
-		expect(text(one)).toContain('A re-take replaces [i] only if the new reading is as clear.');
-		const five = html({ profile: pick('i', 'e', 'ɛ', 'ɑ', 'o') });
-		expect(five).toContain('Use what I’ve recorded');
-		expect(text(five)).toContain('If you wish, you can stop here: Ilya fills the other five from what you have recorded so far.');
+		expect(text(one)).toContain('Re-take [i] anytime. A clear new take replaces the earlier one.');
 	});
 
 	it('shows the stored reading of the selected vowel in black, as Hz through the resonance symbol, and “Try again” for a missing fR2', () => {
@@ -108,15 +108,15 @@ describe('the screen at rest', () => {
 		expect(h.slice(h.search(/class="cue[" ]/))).not.toMatch(/class="readout[" ]/);
 	});
 
-	it('after the seven in Ilya’s order offers to work out the other three, and says which, in both languages (N.203 Step 6)', () => {
+	it('after the seven core vowels offers to synthesize the other three, and says which, in both languages (A10)', () => {
 		const seven = pick('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u');
 		const en = html({ profile: seven });
-		expect(en).toContain('Let Ilya work out the other three');
-		expect(text(en)).toContain('You have recorded the vowels Ilya needs. If you wish, it can work out the other three from them: [ɪ], [ɨ], and [ʌ].');
+		expect(en).toContain('Let Ilya synthesize the other three');
+		expect(text(en)).toContain('You have recorded the seven core vowels, so your profile is complete. If you wish, Ilya can synthesize [ɪ], [ɨ], and [ʌ] until you record them, or you can record the other three now.');
 		expect(en).not.toContain('Use what I’ve recorded');
 		const fr = text(html({ language: 'fr', profile: seven }));
-		expect(fr).toContain('Laisser Ilya déduire les trois autres');
-		expect(fr.replace(/\u00a0/g, ' ')).toContain('il peut en déduire les trois autres : [ɪ], [ɨ] et [ʌ].');
+		expect(fr).toContain('Laisser Ilya synthétiser les trois autres');
+		expect(fr.replace(/\u00a0/g, ' ')).toContain('Ilya peut synthétiser [ɪ], [ɨ] et [ʌ] jusqu’à ce que vous les captiez');
 	});
 
 	it('with all ten sung, says so, offers Re-take for the focused vowel and See your vowel space under the buttons, and invites any vowel again', () => {
@@ -125,7 +125,7 @@ describe('the screen at rest', () => {
 		expect(h).toMatch(/class="main[^"]*"[^>]*>Re-take \[u\]</);
 		expect(h).toMatch(/class="see-space[^"]*"[^>]*>See your vowel space</);
 		expect(h).not.toContain('Use what I’ve recorded');
-		expect(h).not.toContain('Let Ilya work out');
+		expect(h).not.toContain('Let Ilya synthesize');
 		expect(h).not.toContain('>Done<');
 		expect(text(h)).toContain('Tap any vowel to focus on it. Re-take records it again.');
 		expect(text(h)).toContain('10 of 10');
@@ -164,16 +164,16 @@ describe('the screen at rest', () => {
 			expect(labels.slice(1).some((l) => l.includes('placeholder')), String(voiceType)).toBe(false);
 			expect(labels[1]).toBe('close-e');
 		}
-		expect(buttons(html({ voiceType: 'bass', profile: pick('i') }))[1]).toBe('close-e, placeholder');
+		expect(buttons(html({ voiceType: 'bass', profile: pick('i') }))[1]).toBe('close-e, not yet recorded');
 		const fr = html({ language: 'fr', profile: pick('i') });
-		expect(text(html({ language: 'fr', profile: pick('i', 'e', 'ɛ', 'ɑ', 'o') }))).toContain('Utiliser ce que j’ai capté');
+		expect(text(html({ language: 'fr', profile: pick('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u') }))).toContain('Laisser Ilya synthétiser les trois autres');
 		expect(text(fr)).toContain('Tout recommencer');
 		expect(text(fr)).toContain('Vos résonances');
-		expect(text(fr)).toContain('1 sur 10');
+		expect(text(fr)).toContain('1 des 7 voyelles de base');
 		expect(text(fr)).toContain('Reprendre [i]');
 		expect(text(fr)).toContain('Masquer le graphique et l’affichage pendant une prise');
 		expect(buttons(fr)[0]).toBe('i cardinal, captée, sélectionnée');
-		expect(text(fr)).toContain('Il en reste 9, dans l’ordre de votre choix.');
+		expect(text(fr)).toContain('Il reste 6 voyelles de base, dans l’ordre de votre choix.');
 		expect(fr).toContain('aria-label="Graphique des zones des voyelles.');
 		expect(text(fr)).not.toMatch(/MISSING|\{[a-z]+\}/);
 		// And with nothing sung, the first-time explanation and the first-move hint in French.
@@ -198,8 +198,9 @@ describe('the readings list (readings brief, Step 1)', () => {
 		expect(details(h)).not.toContain('inert');
 	});
 
-	it('lists all ten vowels in the buttons’ order, in a table named by the summary, with no caption, headed by the resonance symbols', () => {
-		const h = html({ profile: pick('i', 'e') });
+	it('fills item by item during intake, lists all ten once personal, in the buttons’ order, in a table named by the summary, with no caption, headed by the resonance symbols', () => {
+		expect(rowsOf(html({ profile: pick('i', 'e') })).map((r) => r[0])).toEqual(['i', 'e']);
+		const h = html({ profile: pick('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u') });
 		expect(rowsOf(h).map((r) => r[0])).toEqual([...VOWELS]);
 		expect(h).toContain('aria-labelledby="capture-readings-summary"');
 		expect(h).toContain('id="capture-readings-summary"');
@@ -211,13 +212,13 @@ describe('the readings list (readings brief, Step 1)', () => {
 		expect(text(head)).toContain('Hz and note');
 	});
 
-	it('marks a sung row and a placeholder row differently, in words for assistive technology and by the legend’s two dots', () => {
-		const h = html({ profile: pick('i', 'e') });
+	it('marks a sung row and a synthetic row differently, in words for assistive technology and by the legend’s two dots', () => {
+		const h = html({ profile: pick('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u') });
 		expect(rowsOf(h).slice(0, 3)).toEqual([['i', 'sung'], ['e', 'sung'], ['ɪ', 'placed']]);
 		expect(h).toContain('cardinal-i, recorded');
-		expect(h).toContain('smallcaps-i, placeholder');
-		expect(count(h, /class="mark-sung[ "]/g)).toBe(2);
-		expect(count(h, /class="mark-placed[ "]/g)).toBe(8);
+		expect(h).toContain('smallcaps-i, synthetic value');
+		expect(count(h, /class="mark-sung[ "]/g)).toBe(7);
+		expect(count(h, /class="mark-placed[ "]/g)).toBe(3);
 		expect(h).toMatch(/<tr[^>]*data-row="ɪ"[^>]*class="[^"]*placed-row/);
 	});
 
@@ -233,7 +234,10 @@ describe('the readings list (readings brief, Step 1)', () => {
 		expect(row('e')).toContain('Try again');
 		expect(row('u')).toContain('Try again');
 		expect(text(row('u'))).not.toContain('0 Hz Try');
-		expect(row('i')).not.toContain('Try again');
+		// Lane 162: during intake an unrecorded vowel has no row; once personal, a synthetic row never says "Try again".
+		expect(h).not.toContain('data-row="i"');
+		const seven = html({ profile: pick('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u') });
+		expect(seven.match(/<tr[^>]*data-row="ɨ"[\s\S]*?<\/tr>/)![0]).not.toContain('Try again');
 		expect(text(h)).not.toMatch(/(^|\s)0 Hz/);
 	});
 
