@@ -50,14 +50,15 @@ const display = (text: string) => line(text).map((w) => w.ipaDisplay);
 const sung = (text: string) => display(text).filter((d) => d !== '→' && d !== '←').join(' ');
 
 describe('N.198: boundaries.ts gives the boundary the rule reads', () => {
-	it.each(['сад', 'друг', 'глаз', 'вокруг', 'сквозь', 'близ', 'средь', 'из-под', 'вслед', 'вглубь', 'промеж'])(
+	it.each(['сад', 'друг', 'глаз', 'вокруг', 'сквозь', 'близ', 'средь', 'вслед', 'вглубь', 'промеж'])(
 		'%s is a soft boundary: not a proclitic, so the preposition set (not the clitic list) keeps its voicing',
 		(w) => {
 			expect(line(`${w} нас`)[0].rightBoundary).toBe('soft');
 		},
 	);
 
-	it.each(['без', 'из', 'под', 'об', 'меж'])('%s is a clitic boundary (a proclitic)', (w) => {
+	// Lane 163 (Grayson p. 334, Dann 2026-12-17): из-под is a proclitic now, unstressed, and joins its host as из под does.
+	it.each(['без', 'из', 'под', 'об', 'меж', 'из-под', 'из-за'])('%s is a clitic boundary (a proclitic)', (w) => {
 		expect(line(`${w} нас`)[0].rightBoundary).toBe('clitic');
 	});
 
@@ -119,8 +120,9 @@ describe('N.198: the eight-word preposition set (Dann, 2026-10-26 17:26; REGRESS
 		expect(display(text)[0]).toBe(first);
 	});
 
-	it('из-под Анны: the first word ends in [d]', () => {
-		expect(display('из-под Анны')[0]).toMatch(/pʌd$/);
+	it('из-под Анны: из-под keeps its [d] (lane 163: it joins Анны as a proclitic, as «из под Анны» does)', () => {
+		expect(sung('из-под Анны')).toMatch(/pɑd ˈɑ/);
+		expect(sung('из-под Анны')).toBe(sung('из под Анны'));
 	});
 });
 

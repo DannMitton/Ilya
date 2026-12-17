@@ -262,6 +262,7 @@ export const GraysonEngine = {
     ['до', { type: 'proclitic', canonicalIpa: 'dɑ', gloss: { en: 'until/to', fr: "jusqu'à" } }],
     ['из', { type: 'proclitic', canonicalIpa: 'iz', gloss: { en: 'from/out of', fr: 'de/hors de' } }],
     ['изо', { type: 'proclitic', canonicalIpa: 'izɑ', gloss: { en: 'from/out of', fr: 'de/hors de' } }],
+    ['изза', { type: 'proclitic', canonicalIpa: 'izzɑ', gloss: { en: 'from', fr: 'de derrière' } }], ['изпод', { type: 'proclitic', canonicalIpa: 'ispɑt', gloss: { en: 'from under', fr: 'de dessous' } }], // из-за, из-под as `cleanWord` spells them (no hyphen): unstressed (Grayson p. 334)
     ['от', { type: 'proclitic', canonicalIpa: 'ɑt', gloss: { en: 'from', fr: 'de' } }],
     ['ото', { type: 'proclitic', canonicalIpa: 'ɑtɑ', gloss: { en: 'from', fr: 'de' } }],
     ['без', { type: 'proclitic', canonicalIpa: 'bʲɪz', gloss: { en: 'without', fr: 'sans' } }],

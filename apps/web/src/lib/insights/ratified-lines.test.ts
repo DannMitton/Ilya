@@ -552,11 +552,11 @@ describe('N.202: the Guide says which Ilya this is, and how to cite it', () => {
 	const NB = '\u00a0';
 	const pins: Array<['en' | 'fr', string]> = [
 		['en', '<h4 id="guide-version">Which Ilya is this?</h4>'],
-		['en', '<p>This is <em>Ilya</em> {ILYA_VERSION}. The letter advances with each public release. The footer of every TEXT, MELODY, and INSIGHTS page you print carries the same name, so a page can be traced to the release that made it. Report adds the build to every problem it sends: {ILYA_BUILD}.</p>'],
+		['en', '<p>This is <em>Ilya</em> {ILYA_VERSION}, a public beta. The letter advances with each public release. The footer of every TEXT, MELODY, and INSIGHTS page you print carries the same name, so a page can be traced to the release that made it. Report adds the build to every problem it sends: {ILYA_BUILD}.</p>'],
 		['en', '<h4 id="guide-cite">How do I cite Ilya?</h4>'],
 		['en', '<p>Name the release that the footer of your page prints: Mitton, Dann. {ILYA_VERSION_YEAR}. <em>Ilya</em> {ILYA_VERSION}. https://ilya.dannmitton.com.</p>'],
 		['fr', '<h4 id="guide-version">De quelle version d’Ilya s’agit-il?</h4>'],
-		['fr', `<p>Vous utilisez <em>Ilya</em> {ILYA_VERSION}. La lettre avance à chaque nouvelle version publique. Le pied de chaque page de TEXTE, de CHANT et d’APERÇUS que vous imprimez porte le même nom${NB}: une page peut ainsi être rattachée à la version qui l’a produite. Signaler joint la compilation à chaque signalement${NB}: {ILYA_BUILD}.</p>`],
+		['fr', `<p>Vous utilisez <em>Ilya</em> {ILYA_VERSION}, une bêta publique. La lettre avance à chaque nouvelle version publique. Le pied de chaque page de TEXTE, de CHANT et d’APERÇUS que vous imprimez porte le même nom${NB}: une page peut ainsi être rattachée à la version qui l’a produite. Signaler joint la compilation à chaque signalement${NB}: {ILYA_BUILD}.</p>`],
 		['fr', '<h4 id="guide-cite">Comment citer Ilya?</h4>'],
 		['fr', `<p>Nommez la version qu’imprime le pied de votre page${NB}: MITTON, Dann. {ILYA_VERSION_YEAR}. <em>Ilya</em> {ILYA_VERSION}. https://ilya.dannmitton.com.</p>`],
 	];

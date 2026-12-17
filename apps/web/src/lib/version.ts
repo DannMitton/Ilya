@@ -7,7 +7,7 @@
  */
 
 /** The version a singer reads: the footer of every page, a binder's manifest, and the citation. */
-export const ILYA_VERSION = '2026b';
+export const ILYA_VERSION = '2027a';
 
 /**
  * The commit the bundle was built from (`vite.config.ts`). A bare read of `__ILYA_BUILD__` throws at import
