@@ -15,7 +15,7 @@
 	 * GraysonEngine and the clitic and reconstitution rules are not written
 	 * twice. Only the dress and the size differ.
 	 */
-	import type { LineData } from '$lib/types';
+	import type { LineData, WordStackData } from '$lib/types';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n';
 	import { groupIntoVerses } from '$lib/reading-aid';
@@ -32,6 +32,10 @@
 		onreturn: () => void;
 		/** A phone held upright (lane 148 fix 2): the notice under the label names the phone, so it shows there only. */
 		phone?: boolean;
+		/** Lane 164 (Dann 2026-12-17, "wire the tap before the beta"): a tap on a word opens its card, as on the page. */
+		onwordclick?: (word: WordStackData) => void;
+		/** The tapped word's `"lineIndex-wordIndex"`, so the aid marks the same word the card names. */
+		selectedKey?: string | null;
 	}
 
 	let {
@@ -43,6 +47,8 @@
 		glossOverrides,
 		onreturn,
 		phone = false,
+		onwordclick,
+		selectedKey = null,
 	}: Props = $props();
 
 	/**
@@ -77,6 +83,8 @@
 						{language}
 						{spotReconstitution}
 						{glossOverrides}
+						{onwordclick}
+						{selectedKey}
 					/>
 				</div>
 			{/each}
