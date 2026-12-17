@@ -7,12 +7,12 @@ import { describe, it, expect } from 'vitest';
 import { ILYA_VERSION, ILYA_BUILD, ILYA_VERSION_YEAR } from './version';
 
 describe('lib/version.ts', () => {
-	it('is 2026b, a year and a lowercase letter', () => {
-		expect(ILYA_VERSION).toBe('2026b');
+	it('is 2027a, a year and a lowercase letter', () => {
+		expect(ILYA_VERSION).toBe('2027a');
 		expect(ILYA_VERSION).toMatch(/^20\d\d[a-z]$/);
 	});
 	it('holds the year as a number, read from the version', () => {
-		expect(ILYA_VERSION_YEAR).toBe(2026);
+		expect(ILYA_VERSION_YEAR).toBe(2027);
 	});
 	it('holds a build that is a non-empty string', () => {
 		expect(typeof ILYA_BUILD).toBe('string');

@@ -35,19 +35,20 @@ describe('N.196: security headers on every response', () => {
 	});
 
 	/* Closing polish lane, step 6: the app serves its own fonts (`static/fonts/`) and its own tesseract worker, core, and models
-	   (`/omr/models/underlay/`). Lane 121: homr's five models come from the models host (`hosting/models/`), so that one origin,
-	   and only in connect-src, is the policy's only outside host. The header is report-only: a host left out is reported, not
-	   blocked, so this pin is the check. */
+	   (`/omr/models/underlay/`). Lane 121 moved homr's five models to a models host; lane 163 moved them to a Hugging Face
+	   model repo, which answers each file with a redirect to its CDN under hf.co (us.aws.cdn.hf.co, checked by the desk
+	   2026-12-17). So those two origins, and only in connect-src, are the policy's only outside hosts. The header is
+	   report-only: a host left out is reported, not blocked, so this pin is the check. */
 	it('names no origin but its own and the models host, which only connect-src names', () => {
 		const policy = valueOf(all, 'Content-Security-Policy-Report-Only')!;
 		const origins = [...policy.matchAll(/https:\/\/[^\s;]+/g)].map((m) => m[0]).sort();
-		expect(origins).toEqual(['https://ilya-models-dannmittons-projects.vercel.app']);
-		expect(policy).toMatch(/(^|; )connect-src 'self' https:\/\/ilya-models-dannmittons-projects\.vercel\.app(;|$)/);
+		expect(origins).toEqual(['https://*.hf.co', 'https://huggingface.co']);
+		expect(policy).toMatch(/(^|; )connect-src 'self' https:\/\/huggingface\.co https:\/\/\*\.hf\.co(;|$)/);
 	});
 
 	it('names the same models host that the build reads the models from', () => {
 		const env = readFileSync(fileURLToPath(new URL('../../.env.production', import.meta.url)), 'utf8');
-		expect(env).toMatch(/^PUBLIC_OMR_MODELS_BASE=https:\/\/ilya-models-dannmittons-projects\.vercel\.app\/omr\/models\/$/m);
+		expect(env).toMatch(/^PUBLIC_OMR_MODELS_BASE=https:\/\/huggingface\.co\/DannMitton\/ilya-omr-models\/resolve\/main\/$/m);
 	});
 
 	it('leaves isolation to a later row: no Cross-Origin-Opener-Policy or Cross-Origin-Embedder-Policy', () => {

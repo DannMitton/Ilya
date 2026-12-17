@@ -101,3 +101,33 @@ export function applyContextReadings(line: ContextReadingWord[], lookup: Homogra
 		word.lemma = entry.l ?? entry.lemma ?? word.lemma;
 	});
 }
+
+/**
+ * Ё READ FROM THE PREPOSITION BEFORE IT (lane 163, 2026-12-17). Three printed spellings are each two words,
+ * and the dictionary keeps the е-word: моем is мо́ем (we wash) or моём (my), нем is нем (mute) or нём (him, it),
+ * чем is чем (with what; than) or чём (what). After в, во, о, об, обо, на, or при, only the ё-word can stand:
+ * those prepositions take the prepositional case, and моём, нём, and чём are the prepositional forms. Neither a
+ * verb nor a short adjective follows them, and the instrumental чем follows с, not these. The tester was
+ * Tchaikovsky's «Средь шумного бала», «в моем сердце», which read "to wash".
+ * The word then reads as a restored ё, exactly as lane 160's твоём does: the same mark, and the ⟨ё⟩ on the
+ * letter row switches it back to е. Elsewhere (мы моем руки, он нем, лучше чем) the printed word stays.
+ * Only the word straight after the preposition; не and an adjective between are not read.
+ */
+const PREPOSITIONAL_ONLY = new Set(['в', 'во', 'о', 'об', 'обо', 'на', 'при']);
+export const YO_AFTER_PREPOSITION: Record<string, string> = { моем: 'моём', нем: 'нём', чем: 'чём' };
+
+/** `readSpelling`'s result with the lookup swapped for the ё-word's, marked restored, where the rule applies. */
+export function withContextYo<L extends object, T extends { bareWord: string; lookup: L | null; twin?: unknown; modernisedForm?: unknown }>(
+	read: T,
+	prev: string | undefined,
+	lookup: (word: string) => L | null,
+): T {
+	const prevWord = prev?.replace(/[^\p{L}]/gu, '').toLowerCase();
+	const yo = YO_AFTER_PREPOSITION[read.bareWord.replace(/[^\p{L}]/gu, '').toLowerCase()];
+	if (!yo || !prevWord || !PREPOSITIONAL_ONLY.has(prevWord) || /[^\p{L}]$/u.test(prev ?? '')) return read;
+	const source = (read.lookup as { source?: string } | null)?.source;
+	if (read.twin || read.modernisedForm || (source !== 'dictionary' && source !== 'supplement')) return read;
+	const entry = lookup(yo);
+	if (!entry) return read;
+	return { ...read, lookup: { ...entry, source: 'yo-restored', canonicalForm: yo, originalInput: read.bareWord } };
+}

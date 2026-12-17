@@ -98,17 +98,33 @@
 .reading-paper .reading-inner ul.screen-rows .arrow {
 	color: var(--cobalt-jewel);
 }
-/* The How do I… label and list on the opening, and the Find slot (lane 2), are for phones only. */
+/* The How do I… label and list on the opening, the pointer to CONTROLS, and the Find slot (lane 2) show wherever
+   the contents are not beside the page: below 1400 pixels, where they sit in the drawer (`Drawer.svelte`). Lane 163
+   (beta gap check, 2026-12-17): they were phone-only, so a laptop's GUIDE opened on the QuickStarts alone. */
 .reading-paper .reading-inner .screen-home .home-howdo,
 .reading-paper .reading-inner .screen-home ul.screen-rows,
+.reading-paper .reading-inner .screen-home .home-pointer,
 .reading-paper .reading-inner .find-slot {
 	display: none;
 }
-@media (max-width: 767px) {
+@media (max-width: 1399px) {
 	.reading-paper .reading-inner .screen-home .home-howdo,
-	.reading-paper .reading-inner .screen-home ul.screen-rows {
+	.reading-paper .reading-inner .screen-home ul.screen-rows,
+	.reading-paper .reading-inner .screen-home .home-pointer {
 		display: block;
 	}
+	.reading-paper .reading-inner .find-slot {
+		display: block;
+		margin: 0 0 18px;
+	}
+}
+.reading-paper .reading-inner .screen-home .home-pointer {
+	margin: 18px 0 0;
+	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+	font-size: 1rem;
+	color: var(--ink-secondary, var(--ink-primary));
+}
+@media (max-width: 767px) {
 	.reading-paper .reading-inner a.home-row {
 		grid-template-columns: 52px 1fr 28px;
 		padding: 18px 0;
@@ -330,14 +346,8 @@
 	}
 }
 
-/* Lane 138: Find. On phones the field fills the opening's slot; the drawer carries it on wider screens. A result's
+/* Lane 138: Find. Below 1400 pixels the field fills the opening's slot (above); the drawer carries it too. A result's
    match is marked on arrival (the Custom Highlight API, or a ring where a browser lacks it). */
-@media (max-width: 767px) {
-	.reading-paper .reading-inner .find-slot {
-		display: block;
-		margin: 0 0 18px;
-	}
-}
 ::highlight(find-arrival-guide) {
 	background-color: var(--cobalt-head);
 	color: inherit;

@@ -45,7 +45,7 @@ import { markLatinWords } from './latin';
 import { adoptOldEnding, lookupOnlyTwinFor, stripForLookup } from './old-spelling';
 
 import type { WordStackData, LineData, ProcessTextOptions, UserStressOverride, YoToggle } from './types';
-import { joinAfterNe } from './ne-join'; import { applyContextReadings } from './context-reading';
+import { joinAfterNe } from './ne-join'; import { applyContextReadings, withContextYo } from './context-reading';
 import { swapYoAt } from './yo-swap';
 import { rhymeReading, stampRhymePartner } from './rhyme-reading';
 import { autoDetectBoundaries } from './boundaries';
@@ -187,7 +187,7 @@ export function splitIntoPreLines(
 
       return {
         rawIndex: entry.rawIndex, spans: expanded.map(({ span }) => span), // N.194 step 3: each word's raw token, for the Loupe's break button
-        words: expanded.map(({ piece, brk }) => ({ ...buildPreTranscribeWord(piece), ...(brk ? { syntacticBreak: true } : {}) })),
+        words: expanded.map(({ piece, brk }, k) => ({ ...buildPreTranscribeWord(piece, false, expanded[k - 1]?.piece), ...(brk ? { syntacticBreak: true } : {}) })),
       };
     })
     .filter((entry) => entry.words.length > 0);
@@ -562,9 +562,9 @@ const toClean: ToClean = (s) => s.replace(PUNCTUATION_REGEX, '').replace(/^[\u20
 
 // Row 106: the token is RESOLVED FIRST (`typed-hyphens.ts`), so every lookup below reads a word it can find.
 // `cyrillic` is still what was typed (hyphens back in); `typedBreaks` are where the engine's syllables are cut.
-function buildPreTranscribeWord(rawWord: string, suppressYoRestore: boolean = false): PreTranscribeWord {
+function buildPreTranscribeWord(rawWord: string, suppressYoRestore: boolean = false, prev?: string): PreTranscribeWord {
   const typed = resolveTypedHyphens(rawWord.normalize('NFC').replace(/\u0301/g, ''), knownForm, toClean);
-  const word = buildResolvedWord(typed.spelling, suppressYoRestore);
+  const word = buildResolvedWord(typed.spelling, suppressYoRestore, prev);
   const breaks = carryBreaks(typed.breaks, toClean(typed.spelling), word.cleanWord);
   return {
     ...word,
@@ -574,10 +574,10 @@ function buildPreTranscribeWord(rawWord: string, suppressYoRestore: boolean = fa
   };
 }
 
-function buildResolvedWord(rawWord: string, suppressYoRestore: boolean = false): PreTranscribeWord {
+function buildResolvedWord(rawWord: string, suppressYoRestore: boolean = false, prev?: string): PreTranscribeWord {
   // Normalize NFC so precomposed ё is preserved, then strip combining acutes
   const rawNormalized = rawWord.normalize('NFC').replace(/\u0301/g, '');
-  const { modernisedCandidate, modernisedForm, word, bareWord, lookup, twin, normalizedToForm } = readSpelling(rawNormalized);
+  const { modernisedCandidate, modernisedForm, word, bareWord, lookup, twin, normalizedToForm } = withContextYo(readSpelling(rawNormalized), prev, (w) => GraysonEngine.lookupStress(w)); // «в моем» reads моём (`context-reading.ts`)
   const preReformSource = modernisedForm !== null ? rawNormalized : null;
 
   //   AND WHEN THE GATE DECLINES, ABSTAIN. Dann ruled on 2026-08-08 that a printed
