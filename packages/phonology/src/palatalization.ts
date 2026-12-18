@@ -292,6 +292,8 @@ export function annotatePalatalization(
     ) {
       const next = byPos.get(pos + 1);
       if (next) e.features.trigger = next.ipa;
+      // Lane 166: the next consonant merged into a cluster entry (ться: [tːs]) has no sound of its own to name, so the card names its letters.
+      else if (chars[pos + 1]) e.features.triggerLetter = chars[pos + 1] + (chars[pos + 2] === 'ь' ? 'ь' : '');
     }
     if (pal.reason === 'look-alike-root') {
       e.features.word = word;

@@ -114,3 +114,48 @@ describe('stressed [a] (A7, Grayson pp. 104, 207)', () => {
 it('overlapping citations merge (кровь ⟨о⟩)', () => {
   expect(both(vowels('кровь', 0)[0]).citation).toBe('(Grayson 2012, pp. 84–86)');
 });
+
+// Desk find (2026-12-18): a note never prints an empty [] when the agent is missing or merged into a cluster.
+describe('no card note prints an empty []', () => {
+  const words: [string, number][] = [['подсознание', 2], ['сексдециллион', 4], ['виндсёрфов', 1], ['красться', 0], ['попасться', 1], ['порться', 0]];
+  for (const [w, s] of words) {
+    it(w, () => {
+      for (const e of GraysonEngine.transcribe(w, s).transcriptionLog) {
+        const b = composeBlurb(e as never)?.blurb as { en: string; fr: string } | undefined;
+        if (!b) continue;
+        expect(b.en).not.toContain('[]');
+        expect(b.fr).not.toContain('[]');
+      }
+    });
+  }
+  const cons = (w: string, s: number, pos: number) => GraysonEngine.transcribe(w, s).transcriptionLog.find((e) => e.position === pos && e.features.type === 'consonant')!;
+  it('подсознание: ⟨с⟩ before a vowel stays [s], with no voicing note', () => {
+    const c = cons('подсознание', 2, 3);
+    expect(c.ipa).toBe('s');
+    expect(deriveRule(c as never)).not.toBe('regressive-voicing');
+  });
+  it('сексдециллион: ⟨к⟩ voices before [zʲ], and ⟨с⟩ voices before [dʲ]', () => {
+    expect(en(cons('сексдециллион', 4, 2))).toContain('⟨к⟩ voices to [ɡ] before the voiced [zʲ].');
+    const c = cons('сексдециллион', 4, 3);
+    expect(c.ipa).toBe('zʲ');
+    expect(en(c)).toContain('⟨с⟩ voices to [zʲ] before the voiced [dʲ].');
+  });
+  it('виндсёрфов: ⟨ф⟩ before a vowel stays [f]', () => {
+    const c = cons('виндсёрфов', 1, 7);
+    expect(c.ipa).toBe('f');
+    expect(deriveRule(c as never)).not.toBe('regressive-voicing');
+  });
+  it('красться: ⟨с⟩ names the soft ⟨ть⟩, merged into the cluster', () => {
+    const b = composeBlurb(cons('красться', 0, 3) as never)!.blurb as { en: string; fr: string };
+    expect(b.en).toContain('⟨с⟩ softens to [sʲ] before the soft ⟨ть⟩:');
+    expect(b.fr).toContain('⟨с⟩ se palatalise en [sʲ] devant le ⟨ть⟩ palatalisé\u00a0:');
+  });
+  it('порться: ⟨р⟩ names ⟨ть⟩', () => {
+    expect(en(cons('порться', 0, 2))).toContain('⟨р⟩ stays [r] though the ⟨ть⟩ after it is soft:');
+  });
+  it('хот-дог: voicing crosses the hyphen', () => {
+    const c = cons('хот-дог', 1, 2);
+    expect(c.ipa).toBe('d');
+    expect(en(c)).toContain('before the voiced [d].');
+  });
+});

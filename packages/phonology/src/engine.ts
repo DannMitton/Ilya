@@ -10,6 +10,7 @@
  *
  * @module @ilya/phonology
  */
+import { settleVoicingAgents } from './voicing-agent';
 import { lexicalSoftIndices } from './lexical-palatalization';
 import { lexicalSoftRIndices } from './lexical-r';
 import { annotatePalatalization, computePalatalization, softAt } from './palatalization';
@@ -1592,10 +1593,8 @@ export const GraysonEngine = {
         }
       }
     });
-    // Lane 166 (Dann, 2026-12-18): the card names the voicing agent, the next voiced obstruent; [v] passes nothing on (Grayson p. 213), so look past в.
-    const letters = [...cleanWord];
-    for (const e of transcriptionLog) if (e.features?.voiced) for (let j = (e.position as number) + 1; j < letters.length; j++) { if (letters[j] === 'ь' || letters[j] === 'ъ') continue; const n = transcriptionLog.find((x) => x.position === j && x.features?.type === 'consonant'); if (!n) break; if (n.ipa === '' || n.char === 'в') continue; if (/^[bdɡzʒ]/.test(n.ipa)) e.features.voicingTrigger = n.ipa; break; }
-
+    // Lane 166: settle each voiced log entry against its agent, so the card names it (voicing-agent.ts).
+    settleVoicingAgents(transcriptionLog, cleanWord, this.voicelessToVoiced, this.voicedToVoiceless);
     // Final consonant devoicing (Grayson Ch. 4 Sec. 4, pp. 199-202)
     // For clitics, devoicing is deferred to cross-word stage (boundary-dependent)
     // For standalone words, apply devoicing now
