@@ -2225,6 +2225,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   Lyrics through `runPipeline`, the poem through its derived lines, from
 	   which the selected word is read afresh. */
 	const selectedKey = () => `${selectedWord!.lineIndex}-${selectedWord!.wordIndex}`;
+	const selectedWordKey = $derived(selectedWord ? `${selectedWord.lineIndex}-${selectedWord.wordIndex}` : null); // the page and the reading view mark the same word (lane 164)
 	function rerunShown(): void {
 		if (shown === 'lyrics') return runPipeline();
 		const word = selectedWord && poemLines[selectedWord.lineIndex]?.words?.[selectedWord.wordIndex];
@@ -4286,7 +4287,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			     document. -->
 			{#snippet transcriptionPaper()}
 				{#if witnessDiffer}<TextSourceLine {language} witness={shown} />{/if}
-				<Paper lines={effectiveLines} witness={shown} {notationPrefs} {language} metadata={doc.metadata} pageSize="letter" {isMobile} {showStressDiacritics} spotReconstitution={spotInverts} glossOverrides={shownGlosses} {mutedWords} onwordclick={handleWordClick} selectedKey={selectedWord ? `${selectedWord.lineIndex}-${selectedWord.wordIndex}` : null} emptyNotice={emptyTextNotice(shownText, loaderState)} onopeninput={openInput} />
+				<Paper lines={effectiveLines} witness={shown} {notationPrefs} {language} metadata={doc.metadata} pageSize="letter" {isMobile} {showStressDiacritics} spotReconstitution={spotInverts} glossOverrides={shownGlosses} {mutedWords} onwordclick={handleWordClick} selectedKey={selectedWordKey} emptyNotice={emptyTextNotice(shownText, loaderState)} onopeninput={openInput} />
 			{/snippet}
 			{#if isMobile}
 				<!-- N.73 portrait C. The stage holds both views. The one that is
@@ -4313,6 +4314,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 								glossOverrides={shownGlosses}
 								onreturn={() => chooseView('page')}
 								phone={isPhone && phonePortrait}
+								onwordclick={handleWordClick} selectedKey={selectedWordKey}
 							/>
 						</div>
 					{/if}
