@@ -70,7 +70,7 @@ export const LOOK_ALIKE_ROOTS: readonly LookAlikeRoot[] = [
   { look: 'под', root: 'движ', stems: ['подвиж'] },
   { look: 'под', root: 'двин', stems: ['подвин'] },
   { look: 'под', root: 'двиз', stems: ['подвиз'] },
-  { look: 'от', root: 'отч', stems: ['отчий', 'отчим', 'отчизн', 'отчеств'] },
+  { look: 'от', root: 'отч', stems: ['отчий', 'отчим', 'отчизн', 'отчеств', '=отче'] }, // '=': the whole word (отче, vocative of отец; not отчего)
 ];
 
 export type PrefixBoundary =
@@ -98,7 +98,7 @@ const OUTER_PREFIXES: readonly string[] = ['недо', 'пере', 'при', 'н
 
 function prefixBoundaryAtStart(w: string): PrefixBoundary | null {
   for (const la of LOOK_ALIKE_ROOTS) {
-    if (la.stems.some((s) => w.startsWith(s))) {
+    if (la.stems.some((s) => (s.startsWith('=') ? w === s.slice(1) : w.startsWith(s)))) {
       return { kind: 'look-alike', prefix: la.look, look: la.look, root: la.root, end: la.look.length - 1 };
     }
   }

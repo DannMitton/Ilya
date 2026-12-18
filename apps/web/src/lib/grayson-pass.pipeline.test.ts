@@ -235,3 +235,9 @@ describe('desk fixes on 415d3417 (2026-12-18)', () => {
 		expect(processText(w)[0].words[0].result.ipa.replace('ˈ', '')).toContain('tʲːsʲvʲ');
 	});
 });
+
+describe('отче joins the отец root list; отчёт and отчего stay prefixed (2026-12-18)', () => {
+	const ipa = (w: string) => processText(w)[0].words[0].result.ipa.replace('ˈ', '');
+	it('отче', () => expect(ipa('отче')).toBe('otʲtʃʲɪ'));
+	it.each([['отчёт', 'ɑttʃʲot'], ['отчего', 'ɑttʃʲɪvo']])('%s', (w, want) => expect(ipa(w)).toBe(want));
+});
