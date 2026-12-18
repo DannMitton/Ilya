@@ -1942,12 +1942,12 @@
     },
     "reflexive": {
       "en": {
-        "template": "In the reflexive ending -ться or -тся, ⟨я⟩ reduces to [ʌ].",
-        "citation": "p. 109"
+        "template": "In the reflexive endings -ться, -тся, -дься, and -дся, ⟨я⟩ reduces to [ʌ].",
+        "citation": "pp. 109, 238"
       },
       "fr": {
-        "template": "Dans la terminaison réfléchie -ться ou -тся, ⟨я⟩ se réduit à [ʌ].",
-        "citation": "p. 109"
+        "template": "Dans les terminaisons réfléchies -ться, -тся, -дься et -дся, ⟨я⟩ se réduit à [ʌ].",
+        "citation": "pp. 109, 238"
       },
       "standalone": true
     },
@@ -2003,6 +2003,61 @@
       "fr": {
         "template": "⟨ц⟩ se voise en [dz] sous l’effet du ⟨з⟩ qui le suit et qui s’y fond.",
         "citation": "p. 223"
+      },
+      "standalone": true
+    },
+    "cluster:тс": {
+      "en": {
+        "template": "In the reflexive ending -тся, ⟨тс⟩ is read as one sound, like ⟨ц⟩, with a lengthened stop: [tːs]. Like ⟨ц⟩, it stays hard before ⟨я⟩.",
+        "citation": "pp. 237–238, 284"
+      },
+      "fr": {
+        "template": "Dans la terminaison réfléchie -тся, ⟨тс⟩ se lit comme un seul son, à la manière de ⟨ц⟩, avec une occlusion allongée : [tːs]. Comme ⟨ц⟩, il reste non palatalisé devant ⟨я⟩.",
+        "citation": "pp. 237–238, 284"
+      },
+      "standalone": true
+    },
+    "cluster:тьс": {
+      "en": {
+        "template": "In the reflexive ending -ться, ⟨тьс⟩ is read as one sound, like ⟨ц⟩, with a lengthened stop: [tːs]. The ⟨ь⟩ softens nothing here, and like ⟨ц⟩, the sound stays hard before ⟨я⟩.",
+        "citation": "pp. 198, 237–238, 284"
+      },
+      "fr": {
+        "template": "Dans la terminaison réfléchie -ться, ⟨тьс⟩ se lit comme un seul son, à la manière de ⟨ц⟩, avec une occlusion allongée : [tːs]. Le ⟨ь⟩ ne palatalise rien ici et, comme ⟨ц⟩, le son reste non palatalisé devant ⟨я⟩.",
+        "citation": "pp. 198, 237–238, 284"
+      },
+      "standalone": true
+    },
+    "cluster:дс": {
+      "en": {
+        "template": "In the reflexive ending -дся, ⟨дс⟩ is read as one sound, like ⟨ц⟩, with a lengthened stop: [tːs]. Like ⟨ц⟩, it stays hard before ⟨я⟩.",
+        "citation": "pp. 238, 284"
+      },
+      "fr": {
+        "template": "Dans la terminaison réfléchie -дся, ⟨дс⟩ se lit comme un seul son, à la manière de ⟨ц⟩, avec une occlusion allongée : [tːs]. Comme ⟨ц⟩, il reste non palatalisé devant ⟨я⟩.",
+        "citation": "pp. 238, 284"
+      },
+      "standalone": true
+    },
+    "cluster:дьс": {
+      "en": {
+        "template": "In the reflexive ending -дься, ⟨дьс⟩ is read as one sound, like ⟨ц⟩, with a lengthened stop: [tːs]. The ⟨ь⟩ softens nothing here, and like ⟨ц⟩, the sound stays hard before ⟨я⟩.",
+        "citation": "pp. 238, 284"
+      },
+      "fr": {
+        "template": "Dans la terminaison réfléchie -дься, ⟨дьс⟩ se lit comme un seul son, à la manière de ⟨ц⟩, avec une occlusion allongée : [tːs]. Le ⟨ь⟩ ne palatalise rien ici et, comme ⟨ц⟩, le son reste non palatalisé devant ⟨я⟩.",
+        "citation": "pp. 238, 284"
+      },
+      "standalone": true
+    },
+    "soft-sign-ts": {
+      "en": {
+        "template": "In the reflexive ending, ⟨ь⟩ softens nothing: ⟨{cluster}⟩ is read like ⟨ц⟩, hard.",
+        "citation": "p. 198"
+      },
+      "fr": {
+        "template": "Dans la terminaison réfléchie, ⟨ь⟩ ne palatalise rien : ⟨{cluster}⟩ se lit comme ⟨ц⟩, non palatalisé.",
+        "citation": "p. 198"
       },
       "standalone": true
     }
@@ -2466,6 +2521,26 @@
       "fr": {
         "template": "[{ipa}] se prononce /v/; c’est une convention orthographique russe, et non une règle phonologique.",
         "citation": "p. 324"
+      }
+    },
+    "voicing-soft-regressive": {
+      "en": {
+        "template": "It also softens, because the [{trigger}] after it is soft.",
+        "citation": "pp. 209–210, 220"
+      },
+      "fr": {
+        "template": "Il se palatalise aussi, parce que le [{trigger}] qui le suit est palatalisé.",
+        "citation": "pp. 209–210, 220"
+      }
+    },
+    "voicing-soft-sign": {
+      "en": {
+        "template": "It also softens, because of the soft sign ⟨ь⟩ after it.",
+        "citation": "p. 169"
+      },
+      "fr": {
+        "template": "Il se palatalise aussi, à cause du signe mou ⟨ь⟩ qui le suit.",
+        "citation": "p. 169"
       }
     }
   },

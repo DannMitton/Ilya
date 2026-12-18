@@ -3518,6 +3518,16 @@
     "lemma": "глиссандо",
     "source": "supplement"
   },
+  "уладься": {
+    "stress": 1,
+    "gloss": {
+      "en": "be settled!",
+      "fr": "arrange-toi !"
+    },
+    "pos": "verb",
+    "lemma": "уладиться",
+    "source": "supplement"
+  },
   "грызся": {
     "stress": 0,
     "gloss": {

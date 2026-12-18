@@ -209,6 +209,7 @@ export function computePalatalization(input: PalInput): PalMap {
     else if (ALWAYS_SOFT.has(c)) put(i, true, 'always-soft');
     else if (ALWAYS_HARD.has(c)) put(i, false, 'always-hard');
     else if (nx === 'ь' && (c === 'с' || c === 'з') && chars[i + 2] === 'с') continue; // сьс, зьс: decided by the с after it (pass 2)
+    else if ((c === 'т' || c === 'д') && nx === 'ь' && chars[i + 2] === 'с' && chars[i + 3] === 'я' && i + 4 === n) put(i, false, 'cluster'); // -ться, -дься: read like ц, not palatalized (pp. 198, 238, 284)
     else if (nx === 'ь') put(i, true, 'agent-soft-sign');
     else if (nx !== undefined && INDICATORS.has(nx)) put(i, true, 'agent-vowel');
     else if ((c === 'в' || c === 'с' || c === 'з') && nx === 'ъ' && chars[i + 2] !== undefined && IOTATED.has(chars[i + 2])) {

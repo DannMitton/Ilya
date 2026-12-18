@@ -221,7 +221,7 @@ export function deriveRuleStandard(
   }
 
   if (features.type === 'sign') {
-    if (features.signType === 'soft') return 'soft-sign';
+    if (features.signType === 'soft') return features.clusterSource ? 'soft-sign-ts' : 'soft-sign'; // lane 169: the ь of -ться, -дься (p. 198)
     return features.prefixFinal ? 'hard-sign-prefix' : 'hard-sign'; // lane 166 (Dann, 2026-12-18)
   }
 
@@ -367,7 +367,10 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
   // string (row 175 step 3), and the desk rules whether those sentences return or retire.
   // Lane 166: "the most reduced vowel in Russian" describes [ʌ] alone (Grayson p. 108); a remote or post-stress [ɪ] or [i] gets no such sentence.
   const reducedOnly = (rule === 'remote' || rule === 'post-stress-immediate') && ipa !== 'ʌ';
-  const implication = reducedOnly ? null : _data.implications?.[processKey] || null;
+  // Lane 169: a consonant that changes voicing AND softens (сделать [zʲdʲ], сделка p. 220) does not keep "only the voicing changes".
+  const voicingSoft = (rule === 'regressive-voicing' || rule === 'regressive-devoicing') && features?.soft === true;
+  const softBy = features?.palReason === 'agent-soft-sign' ? 'voicing-soft-sign' : String(features?.palReason ?? '').startsWith('regressive') ? 'voicing-soft-regressive' : '';
+  const implication = reducedOnly ? null : voicingSoft ? (softBy ? _data.implications?.[softBy] ?? null : null) : _data.implications?.[processKey] || null;
 
   // Template variables available for substitution
   const vars = {
@@ -416,7 +419,8 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
       ? procText
       : substituteVars(idEntry.template, vars) + ' ' + procText;
     if (implEntry?.template) {
-      text += ' ' + substituteVars(implEntry.template, vars);
+      const implText = substituteVars(!vars.trigger && agentLetter ? implEntry.template.split('[{trigger}]').join(`⟨${agentLetter}⟩`) : implEntry.template, vars);
+      if (!implText.includes('[]')) text += ' ' + implText;
     }
 
     blurb[lang] = text;
@@ -455,6 +459,9 @@ export function lookupBlurb(entry: TranscriptionLogEntry): BlurbResult {
   if (entry.features?.silent && entry.features?.geminateSimplified) {
     return lookupClusterCharBlurb({ char: entry.char, ipa: entry.ipa, features: entry.features }, entry.features.clusterSource ?? 'сс');
   }
+  // Lane 169: the reflexive -тся, -ться, -дся, -дься, read as one hard [tːs] (Grayson pp. 198, 237-238, 284)
+  const clusterNote = entry.features?.type === 'cluster' ? _data.processes?.[`cluster:${entry.char?.toLowerCase()}`] : undefined;
+  if (clusterNote?.en && clusterNote.fr) return { blurb: { en: clusterNote.en.template, fr: clusterNote.fr.template }, citation: clusterNote.en.citation ?? null, notable: true };
   const composed = composeBlurb(entry);
   if (composed) return composed;
 

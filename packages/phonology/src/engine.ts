@@ -312,8 +312,8 @@ export const GraysonEngine = {
   // These are ONLY checked at word end (suffix position)
   // The consonants only, before a word-final я: the я is its own vowel entry, [ʌ] (reflexive.ts)
   reflexiveSuffixes: {
-    'тьс': 'tːs',  // купаться → /kuˈpɑtːsʌ/
-    'тс': 'tːs',   // боится → /bɑˈitːsʌ/
+    'тьс': 'tːs', 'дьс': 'tːs',  // купаться → /kuˈpɑtːsʌ/; Уладься! /u ˈɫɑ tːsʌ/ (p. 238)
+    'тс': 'tːs', 'дс': 'tːs',   // боится → /bɑˈitːsʌ/; -дся (p. 238)
   } as Record<string, string>,
 
   // Word-specific cluster overrides (p. 239-240)
@@ -620,8 +620,8 @@ export const GraysonEngine = {
   // Format: { cyrillic: 'suffix', placeholder: '◊' }
   // The placeholder replaces consonants, keeping the vowel visible for syllable counting
   protectedSuffixes: [
-    { suffix: 'ться', placeholder: '◊', vowelKept: 'я' }, // купаться
-    { suffix: 'тся', placeholder: '◊', vowelKept: 'я' },   // боится
+    { suffix: 'ться', placeholder: '◊', vowelKept: 'я' }, { suffix: 'дься', placeholder: '◊', vowelKept: 'я' }, // купаться, уладься
+    { suffix: 'тся', placeholder: '◊', vowelKept: 'я' }, { suffix: 'дся', placeholder: '◊', vowelKept: 'я' },   // боится
   ],
 
   // Main syllabification entry point
@@ -1246,7 +1246,7 @@ export const GraysonEngine = {
             ipa: '',  // Signs produce no sound of their own (v5.11.1)
             features: {
               type: 'sign' as any,
-              signType: char === 'ь' ? 'soft' : 'hard', ...(char === 'ъ' && palMap.get(globalIndex - 1)?.reason === 'hard-sign-vzs' ? { prefixFinal: chars[i - 1] ?? [...cleanWord][globalIndex - 1] } : {}), // lane 166: the prefix's в, с, з (Grayson p. 193)
+              signType: char === 'ь' ? 'soft' : 'hard', ...(char === 'ъ' && palMap.get(globalIndex - 1)?.reason === 'hard-sign-vzs' ? { prefixFinal: chars[i - 1] ?? [...cleanWord][globalIndex - 1] } : {}), ...(char === 'ь' && palMap.get(globalIndex - 1)?.reason === 'cluster' && /[тд]ься$/.test(cleanWord) && globalIndex === cleanWord.length - 3 ? { clusterSource: cleanWord.slice(-4, -1) } : {}), // lane 166: the prefix's в, с, з (p. 193); lane 169: the ь of -ться, -дься (p. 198)
               silent: true  // Mark as silent for ribbon display
             },
             syllableIndex: sylIdx,
@@ -1381,7 +1381,7 @@ export const GraysonEngine = {
 
           // Reflexive я: [ʌ] in -ться/-тся (p. 109); else [ɑ] right after the stress (улёгся, грызся, pp. 216, 233) and [ʌ] further
           if (vowelIpa === null && reflexiveS >= 0 && globalIndex === cleanWord.length - 1) { // (вьющийся /sʌ/ p. 197, p. 282; lane 169)
-            const tsya = /т(ь)?ся$/.test(cleanWord);
+            const tsya = /[тд](ь)?ся$/.test(cleanWord); // -дься, -дся too (Уладься! /u ˈɫɑ tːsʌ/, p. 238)
             vowelIpa = tsya ? 'ʌ' : position === 'stressed' || position === 'posttonic-immediate' ? 'ɑ' : 'ʌ';
             vowelFeatures.exception = tsya ? 'reflexive' : vowelIpa === 'ɑ' ? 'reflexive-sa' : 'reflexive-remote';
           }

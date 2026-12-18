@@ -9,7 +9,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { composeBlurb, setBlurbData } from '@ilya/blurb';
+import { composeBlurb, lookupBlurb, setBlurbData } from '@ilya/blurb';
 import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { processText } from '$lib/pipeline';
 import { shownIpa, displayedWords, adjacentCliticReconFlags } from '$lib/components/Paper/shown-ipa';
@@ -138,3 +138,29 @@ describe('dictionary words, stresses, and readings from context (B11)', () => ru
 	['из окна', '→ iz ɑk ˈnɑ', '/ɑk ˈnɑ/', 'p. 265'],
 	['окна', 'ˈok nɑ', '/ˈok nɑ/', 'p. 265'],
 ]));
+
+describe('-ться, -тся, -дься, -дся: one hard [tːs] like ц, then [ʌ] (pp. 198, 237-238, 284)', () => run([
+	['Уладься', 'u ˈɫɑ ttsʌ', '/u ˈɫɑ tːsʌ/', 'p. 238'],
+	['купаться', 'ku ˈpɑ ttsʌ', '/ku ˈpɑ tːsʌ/', 'p. 238'],
+	['красться', 'ˈkrɑs ttsʌ', 'not printed: the ⟨с⟩ stays hard, as the [tːs] after it is not palatalized (p. 284)', 'p. 284'],
+]));
+
+describe('the card explains the reflexive [tːs] and a consonant that both voices and softens', () => {
+	beforeAll(() => setBlurbData(JSON.parse(readFileSync(new URL('../../../../data/blurb-composer.json', import.meta.url), 'utf8'))));
+	const note = (text: string, char: string) => {
+		const e = processText(text)[0].words[0].result.transcriptionLog.find((x: any) => x.char === char)! as any;
+		return { e, b: (lookupBlurb(e as never).blurb as { en: string; fr: string }) };
+	};
+	it.each([['красться', 'тьс'], ['кажется', 'тс'], ['Уладься', 'дьс']])('%s ⟨%s⟩', (text, char) => {
+		const { b } = note(text, char);
+		expect(b.en).toContain('like ⟨ц⟩, with a lengthened stop: [tːs]');
+		expect(b.fr).toContain('à la manière de ⟨ц⟩');
+	});
+	it('the ⟨ь⟩ of -ться softens nothing (p. 198)', () => expect(note('купаться', 'ь').b.en).toContain('⟨ь⟩ softens nothing'));
+	it('сделать ⟨с⟩ voices and softens (сделка /ˈzʲdʲɛɫ kɑ/, p. 220)', () => {
+		const { e, b } = note('сделать', 'с');
+		expect(e.ipa).toBe('zʲ');
+		expect(b.en).toContain('It also softens, because the [dʲ] after it is soft.');
+		expect(b.en).not.toContain('only the voicing changes');
+	});
+});

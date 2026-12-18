@@ -167,7 +167,8 @@ describe('the unreached articulatory sentences are gone (row 175 step 4)', () =>
     // 41 after row 175; row 157 adds six, retained-voicing:б в г д ж з.
     // Lane 159 adds one: cross-word-hard:и (Grayson pp. 254-255).
     // Lane 166 removes two: pretonic:а and post-stress-immediate:а (⟨а⟩ keeps its full [ɑ] there, Grayson p. 97).
-    expect(Object.keys(DATA.implications)).toHaveLength(46);
+    // Lane 169 adds two: voicing-soft-regressive and voicing-soft-sign (a consonant that voices and softens, сделка p. 220).
+    expect(Object.keys(DATA.implications)).toHaveLength(48);
   });
 });
 

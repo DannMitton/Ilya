@@ -42,7 +42,9 @@ describe('the word explanations in French', () => {
 		// Then 5 more: hard-sign and hard-sign-prefix (the ⟨ъ⟩ cell), and stressed-interpalatal for а, я, and и.
 		// Lane 169 adds 9 processes and removes 1 (Grayson rulings, 2026-12-18): regressive-full-cluster, blocked-labial, and blocked-velar
 		// replace blocked-class; cross-word-preposition, cha-reduced, reflexive, reflexive-sa, aya-suffix, silent-j-after-i.
-		expect(all.length).toBe(235); // + cross-word-preposition-voicing (из села), merged-dz (Лао Цзы), reflexive-remote (вьющийся)
+		// Then 7 more (desk find, 2026-12-18): cluster:тс, тьс, дс, дьс and soft-sign-ts (the reflexive [tːs], pp. 198, 237-238, 284),
+		// and the implications voicing-soft-regressive and voicing-soft-sign (сделать, сделка p. 220).
+		expect(all.length).toBe(242); // + cross-word-preposition-voicing (из села), merged-dz (Лао Цзы), reflexive-remote (вьющийся)
 	});
 
 	it('gives every template a French version', () => {

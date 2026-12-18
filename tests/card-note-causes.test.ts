@@ -80,7 +80,9 @@ describe('voicing names its agent (A5, Grayson p. 213)', () => {
   it('сделать: ⟨с⟩ before the voiced [dʲ]', () => {
     const b = both(cons('сделать', 0, 'с'));
     expect((b.blurb as { en: string }).en).toContain('⟨с⟩ voices to [zʲ] before the voiced [dʲ]. Voiced consonants that block the air, such as [b], [d], [ɡ], and [z], pass their voicing back, but [v], м, н, л, and р do not.');
-    expect(b.citation).toBe('(Grayson 2012, pp. 159, 213–224)');
+    // Lane 169: ⟨с⟩ also softens before the soft [dʲ] (сделка /ˈzʲdʲɛɫ kɑ/, p. 220), so the note says so instead of "only the voicing changes".
+    expect((b.blurb as { en: string }).en).toContain('It also softens, because the [dʲ] after it is soft.');
+    expect(b.citation).toBe('(Grayson 2012, pp. 159, 213–224, 209–210)');
   });
   it('вокзал: ⟨к⟩ before the voiced [z]', () => expect((both(cons('вокзал', 1, 'к')).blurb as { en: string }).en).toContain('before the voiced [z].'));
   it('отвзять: the agent sits past ⟨в⟩', () => expect(cons('отвзять', 0, 'т').features.voicingTrigger).toBe('zʲ'));
@@ -145,13 +147,14 @@ describe('no card note prints an empty []', () => {
     expect(c.ipa).toBe('f');
     expect(deriveRule(c as never)).not.toBe('regressive-voicing');
   });
-  it('красться: ⟨с⟩ names the soft ⟨ть⟩, merged into the cluster', () => {
+  // Lane 169: -ться is read like ц, not palatalized (Grayson pp. 198, 284), so nothing before it takes softness from it.
+  it('красться: ⟨с⟩ stays hard before the [tːs] of -ться', () => {
     const b = composeBlurb(cons('красться', 0, 3) as never)!.blurb as { en: string; fr: string };
-    expect(b.en).toContain('⟨с⟩ softens to [sʲ] before the soft ⟨ть⟩:');
-    expect(b.fr).toContain('⟨с⟩ se palatalise en [sʲ] devant le ⟨ть⟩ palatalisé\u00a0:');
+    expect(b.en).toBe('⟨с⟩ stays [s]: the sound right after it is not soft.');
+    expect(b.en + b.fr).not.toContain('[]');
   });
-  it('порться: ⟨р⟩ names ⟨ть⟩', () => {
-    expect(en(cons('порться', 0, 2))).toContain('⟨р⟩ stays [r] though the ⟨ть⟩ after it is soft:');
+  it('порться: ⟨р⟩ stays hard before the [tːs] of -ться', () => {
+    expect(en(cons('порться', 0, 2))).toBe('⟨р⟩ stays [r]: the sound right after it is not soft.');
   });
   it('хот-дог: voicing crosses the hyphen', () => {
     const c = cons('хот-дог', 1, 2);
