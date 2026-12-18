@@ -86,6 +86,6 @@
 		</table>
 		<figcaption id="stress-map-caption"><span lang="ru">неодинаковый</span> <code>/ɲɪ ʌ dʲi ˈnɑ kʌ vɨj/</code> (inégal) porte l’accent sur la quatrième de ses six syllabes&#160;: deux syllabes le suivent. En français, l’accent tombe sur la dernière syllabe prononcée, comme dans <em>théâtralisation</em>&#160;: aucune syllabe ne le suit. D’après Grayson 2012, p. 66.</figcaption>
 	{:else}
-		<figcaption id="stress-map-caption"><span lang="ru">неодинаковый</span> <code>/ɲɪ ʌ dʲi ˈnɑ kʌ vɨj/</code> (unequal) and <em>theatricality</em> both carry the stress on the fourth of six syllables, so each place lines up. After Grayson 2012, p. 66.</figcaption>
+		<figcaption id="stress-map-caption"><span lang="ru">неодинаковый</span> <code>/ɲɪ ʌ dʲi ˈnɑ kʌ vɨj/</code> (unequal) and <em>theatricality</em> both carry the stress on the fourth of six syllables. After Grayson 2012, p. 66.</figcaption>
 	{/if}
 </figure>
