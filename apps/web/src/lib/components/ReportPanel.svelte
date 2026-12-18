@@ -21,6 +21,9 @@
 	 *     the singer uses. If the browser refuses the clipboard, the whole block appears in a read-only box,
 	 *     selected, for the singer to copy by hand.
 	 *
+	 * Order, top to bottom (Dann, 2026-12-18 01:41 UTC): heading; box; screenshot hint; Open in email and Copy report side by
+	 * side; then the details in quieter type; the address and the privacy line last.
+	 *
 	 * Ilya itself sends nothing: both ways leave the sending to the singer's own mail.
 	 *
 	 * BUILT AS THE WELCOME SHEET IS: a `div role="dialog" aria-modal="true"` moved to `<body>`, NOT a native
@@ -233,12 +236,7 @@
 				data-report-words
 			></textarea>
 
-			<p class="report-details-head">{@html T('report.panel.details')}</p>
-			<ul class="report-details" data-report-details>
-				{#each details as line, i (i)}<li>{line}</li>{/each}
-			</ul>
-
-			<p class="report-address">{addressParts[0]}<span class="addr" data-report-address>{REPORT_ADDRESS}</span>{addressParts[1] ?? ''}</p>
+			<p class="report-shot" data-report-screenshot>{T('report.panel.screenshot')}</p>
 
 			<div class="report-actions">
 				{#if fits}
@@ -258,6 +256,12 @@
 				>
 			{/if}
 
+			<p class="report-details-head">{@html T('report.panel.details')}</p>
+			<ul class="report-details" data-report-details>
+				{#each details as line, i (i)}<li>{line}</li>{/each}
+			</ul>
+
+			<p class="report-address">{addressParts[0]}<span class="addr" data-report-address>{REPORT_ADDRESS}</span>{addressParts[1] ?? ''}</p>
 			<p id="{uid}-privacy" class="report-privacy">{@html T('report.panel.privacy')}</p>
 		</div>
 	</div>
@@ -347,9 +351,18 @@
 		outline-offset: 1px;
 	}
 
+	.report-shot {
+		margin: 6px 0 0;
+		font-size: 14px;
+		color: var(--ink-secondary);
+	}
+
+	/* The details sit below the buttons in quieter type (Dann, 2026-12-18 01:41 UTC). */
 	.report-details-head {
-		margin: 16px 0 4px;
+		margin: 18px 0 4px;
+		font-size: 13px;
 		font-weight: 600;
+		color: var(--ink-secondary);
 	}
 
 	.report-details {
@@ -359,13 +372,13 @@
 		background: var(--paper-light);
 		border-radius: 6px;
 		color: var(--ink-secondary);
-		font-size: 14px;
+		font-size: 13px;
 		overflow-wrap: anywhere;
 	}
 
 	.report-address {
 		margin: 12px 0 0;
-		font-size: 14px;
+		font-size: 13px;
 		color: var(--ink-secondary);
 	}
 
@@ -381,7 +394,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
-		margin-top: 16px;
+		margin-top: 14px;
 	}
 
 	.report-btn {

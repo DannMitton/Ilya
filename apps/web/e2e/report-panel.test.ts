@@ -31,6 +31,12 @@ test.describe('the Report panel, desktop', () => {
 		await expect(box).toHaveAttribute('placeholder', 'Describe what you see and what you expected.');
 		await expect(dialog.locator('[data-report-details] li').first()).toContainText('Word: шумного');
 		await expect(dialog.locator('[data-report-address]')).toHaveText('ilya.feedback@proton.me');
+		await expect(dialog.locator('[data-report-screenshot]')).toHaveText('A screenshot helps. Take it before you open the email. Or share the screenshot by email, then paste the copied report into it.');
+		// Dann's order: box, screenshot hint, the two buttons, then the details, then the address.
+		const y = async (sel: string) => (await dialog.locator(sel).first().boundingBox())!.y;
+		const order = [await y('[data-report-words]'), await y('[data-report-screenshot]'), await y('[data-report-send]'), await y('[data-report-details]'), await y('[data-report-address]')];
+		expect([...order].sort((a, b) => a - b)).toEqual(order);
+		expect(await y('[data-report-copy]')).toBe(await y('[data-report-send]'));
 
 		await box.fill('The second vowel looks wrong to me.');
 		const href = await dialog.locator('a[data-report-send]').getAttribute('href');
