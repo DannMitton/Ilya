@@ -1787,11 +1787,11 @@
     },
     "word-final": {
       "en": {
-        "template": "⟨{char}⟩ stays [{ipa}] at the end of the word.",
+        "template": "⟨{char}⟩ stays [{ipa}]: nothing softens it here.",
         "citation": "p. 206"
       },
       "fr": {
-        "template": "⟨{char}⟩ reste [{ipa}] en fin de mot.",
+        "template": "⟨{char}⟩ reste [{ipa}] : rien ne le palatalise ici.",
         "citation": "p. 206"
       },
       "standalone": true

@@ -35,7 +35,7 @@ const EN: Record<string, string> = {
   "boundary-hard-sign": "⟨{char}⟩ stays [{ipa}]: softening does not cross the hard sign ⟨ъ⟩.",
   "boundary-prefix": "⟨{char}⟩ stays [{ipa}]: softening does not cross from the root back into its prefix, unless the same consonant stands on both sides.",
   "no-soft-follower": "⟨{char}⟩ stays [{ipa}]: the sound right after it is not soft.",
-  "word-final": "⟨{char}⟩ stays [{ipa}] at the end of the word.",
+  "word-final": "⟨{char}⟩ stays [{ipa}]: nothing softens it here.",
   "lexical-exception": "⟨а⟩ sits interpalatally here (between two soft consonants), where the rules usually require a fronted [a]. A known exception is «счастье» and its derivatives: Grayson shares that many Russian speakers keep the dark [ɑ], which he finds less tense and more resonant for singing.",
   "look-alike-root": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}]. «{word}» looks as if it begins with the prefix «{look}-», but ⟨{char}⟩ belongs to the root «{root}-», so the softening reaches it.",
 };
@@ -57,7 +57,7 @@ const FR: Record<string, string> = {
   "boundary-hard-sign": "⟨{char}⟩ reste [{ipa}]\u00A0: la palatalisation ne franchit pas le signe dur ⟨ъ⟩.",
   "boundary-prefix": "⟨{char}⟩ reste [{ipa}]\u00A0: la palatalisation ne remonte pas de la racine jusqu'au préfixe, sauf si la même consonne se trouve de part et d'autre.",
   "no-soft-follower": "⟨{char}⟩ reste [{ipa}]\u00A0: le son qui le suit immédiatement n'est pas palatalisé.",
-  "word-final": "⟨{char}⟩ reste [{ipa}] en fin de mot.",
+  "word-final": "⟨{char}⟩ reste [{ipa}]\u00A0: rien ne le palatalise ici.",
   "lexical-exception": "⟨а⟩ est ici en position interpalatale (entre deux consonnes palatalisées), où les règles exigent d'ordinaire un [a] antériorisé. «счастье» et ses dérivés font exception\u00A0: Grayson rapporte que beaucoup de Russes conservent le [ɑ] sombre, qu'il juge moins tendu et plus résonnant pour le chant.",
   "look-alike-root": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé. «{word}» semble commencer par le préfixe «{look}-», mais ⟨{char}⟩ appartient à la racine «{root}-»\u00A0: la palatalisation l'atteint donc.",
 };
