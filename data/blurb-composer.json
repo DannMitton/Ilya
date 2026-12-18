@@ -1918,6 +1918,17 @@
       },
       "standalone": true
     },
+    "cross-word-preposition-voicing": {
+      "en": {
+        "template": "⟨{char}⟩ becomes [{ipa}] before the soft [{trigger}] that begins the next word: it takes on that consonant’s voicing and, as a preposition ending in ⟨в⟩, ⟨с⟩, ⟨з⟩, or in that same consonant, its softness too.",
+        "citation": "pp. 249–250"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ devient [{ipa}] devant le [{trigger}] palatalisé qui ouvre le mot suivant : il en prend le voisement et, comme préposition terminée par ⟨в⟩, ⟨с⟩, ⟨з⟩ ou par cette même consonne, la palatalisation aussi.",
+        "citation": "pp. 249–250"
+      },
+      "standalone": true
+    },
     "cha-reduced": {
       "en": {
         "template": "After ⟨ч⟩ or ⟨щ⟩, unstressed ⟨а⟩ reduces to [{ipa}].",

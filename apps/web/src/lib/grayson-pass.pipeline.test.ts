@@ -7,7 +7,9 @@
  * Rulings (Dann, 2026-12-18): post-stress я; full-cluster palatalization as his prints show it (option B); reflexive -ся;
  * Tier 2 built per Grayson. See /mnt/project-files/grayson-pass/book/rulings-for-build_2026-12-18.md.
  */
+import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
+import { composeBlurb, setBlurbData } from '@ilya/blurb';
 import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { processText } from '$lib/pipeline';
 import { shownIpa, displayedWords, adjacentCliticReconFlags } from '$lib/components/Paper/shown-ipa';
@@ -106,3 +108,15 @@ describe('в "indicates regressive palatalization" by the in-word limits: soft b
 	// p. 309), so в follows the soft с. A question for the author, not a lane-169 change.
 	['в слезах', '→ fʲsʲlʲɪ ˈzɑx', '/f‿slʲɪ ˈzɑx/ differs on с', 'p. 254'],
 ]));
+
+describe('the card names the next word\'s soft consonant for a softened preposition (pp. 249-250)', () => {
+	beforeAll(() => setBlurbData(JSON.parse(readFileSync(new URL('../../../../data/blurb-composer.json', import.meta.url), 'utf8'))));
+	it.each([['в мире', 'в', 'vʲ', 'mʲ'], ['из села', 'з', 'sʲ', 'sʲ'], ['в нём', 'в', 'vʲ', 'ɲ'], ['с зимой', 'с', 'zʲ', 'zʲ']])('%s', (text, char, ipa, trigger) => {
+		const w = processText(text)[0].words[0];
+		const e = w.result.transcriptionLog.find((x: any) => x.char === char)! as any;
+		expect([e.ipa, e.features.palReason]).toEqual([ipa, 'cross-word-preposition']);
+		const b = composeBlurb(e as never)!.blurb as { en: string; fr: string };
+		expect(b.en).toContain(`[${ipa}] before the soft [${trigger}] that begins the next word`);
+		expect(b.en + b.fr).not.toContain('[]');
+	});
+});

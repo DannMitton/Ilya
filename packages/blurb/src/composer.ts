@@ -259,6 +259,8 @@ export function deriveRule(entry: TranscriptionLogEntry): string {
   if (features?.lexicalGk) return 'lexical-gk';
   // The г of легч-, мягч- before ч is a hard [x] by the root (Grayson p. 241), not by devoicing.
   if (features?.lexicalGch) return 'lexical-gch';
+  // A preposition's final both voiced or devoiced and softened by the next word's first consonant (Grayson pp. 249-250): из села.
+  if (features?.palReason === 'cross-word-preposition' && (features?.devoiced || features?.voiced)) return 'cross-word-preposition-voicing';
   if (features?.voicingAssimilation && features?.devoiced) return 'regressive-devoicing';
   if (features?.voicingAssimilation && features?.voiced) return 'regressive-voicing';
   // Row 157: a kept voicing (boundary #4) is its own rule; a word cannot carry it and `finalDevoicing`.
