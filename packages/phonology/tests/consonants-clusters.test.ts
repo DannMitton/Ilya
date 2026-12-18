@@ -452,7 +452,7 @@ describe('Task 7b: Consonants and Clusters', () => {
   // changed (read from a run before and after the change, 2026-10-15).
   // ─────────────────────────────────────────────────────────────────
 
-  describe('reflexive -ся: hard с, vowel [ʌ] (row 91)', () => {
+  describe('reflexive -ся: hard с, vowel [ʌ] in -ться/-тся, else [ɑ] (row 91; p. 109, ruled 2026-12-18)', () => {
     const entry = (stress: number, pos: string, lemma: string) =>
       ({ stress, gloss: { en: lemma }, pos, lemma });
     const ROW91_DICTIONARY: Record<string, any> = {
@@ -469,29 +469,29 @@ describe('Task 7b: Consonants and Clusters', () => {
     };
     const lastTwo = (word: string) => transcribeWord(word).transcriptionLog.slice(-2);
 
-    it('учился → uˈtʃʲiɫsʌ', () => {
+    it('учился → uˈtʃʲiɫsɑ ([ɑ] after л, Grayson p. 109; ruled 2026-12-18)', () => {
       setStressDictionary(ROW91_DICTIONARY);
-      expect(transcribeWord('учился').ipa).toBe('uˈtʃʲiɫsʌ');
+      expect(transcribeWord('учился').ipa).toBe('uˈtʃʲiɫsɑ');
     });
 
-    it('смеялся → sʲmʲiˈjɑɫsʌ (the с before мʲ stays soft)', () => {
+    it('смеялся → sʲmʲiˈjɑɫsɑ (the с before мʲ stays soft)', () => {
       setStressDictionary(ROW91_DICTIONARY);
-      expect(transcribeWord('смеялся').ipa).toBe('sʲmʲiˈjɑɫsʌ');
+      expect(transcribeWord('смеялся').ipa).toBe('sʲmʲiˈjɑɫsɑ');
     });
 
-    it('улыбнулся → uɫɨbˈnuɫsʌ', () => {
+    it('улыбнулся → uɫɨbˈnuɫsɑ', () => {
       setStressDictionary(ROW91_DICTIONARY);
-      expect(transcribeWord('улыбнулся').ipa).toBe('uɫɨbˈnuɫsʌ');
+      expect(transcribeWord('улыбнулся').ipa).toBe('uɫɨbˈnuɫsɑ');
     });
 
     it('беречься (a -чься infinitive whose lemma is the bare verb) reads hard', () => {
       setStressDictionary(ROW91_DICTIONARY);
-      expect(transcribeWord('беречься').ipa).toBe('bʲiˈrʲetʃʲsʌ');
+      expect(transcribeWord('беречься').ipa).toBe('bʲiˈrʲetʃʲsɑ');
     });
 
     it('нёсся: the hard с does not carry softness back to the с before it', () => {
       setStressDictionary(ROW91_DICTIONARY);
-      expect(transcribeWord('нёсся').ipa).toBe('ˈɲossʌ'); // was ˈɲosʲsʲɑ
+      expect(transcribeWord('нёсся').ipa).toBe('ˈɲossɑ'); // was ˈɲosʲsʲɑ; [ɑ] outside -ться/-тся (p. 109)
     });
 
     it('a reflexive under the stress reads [ɑ], not [ʌ] (DESK INFERENCE from p. 284 "/sɑ/ or /sʌ/")', () => {
@@ -505,9 +505,9 @@ describe('Task 7b: Consonants and Clusters', () => {
       const [s, ya] = lastTwo('учился');
       expect(s).toMatchObject({ char: 'с', ipa: 's', features: { type: 'consonant', soft: false, reflexive: true } });
       expect(ya.char).toBe('я');
-      expect(ya.ipa).toBe('ʌ');
+      expect(ya.ipa).toBe('ɑ');
       expect(ya.features.type).toBe('vowel');
-      expect(ya.features.exception).toBe('reflexive');
+      expect(ya.features.exception).toBe('reflexive-sa');
     });
 
     it('logs the я of купаться as its own vowel entry, and the cluster as тьс', () => {
@@ -529,10 +529,10 @@ describe('Task 7b: Consonants and Clusters', () => {
 
     describe('controls that stay soft, with the word in the dictionary (clause 2) and without (clause 3)', () => {
       it.each([
-        ['вся', 'ˈfsʲɑ', 'ˈfsʲɑ'],
+        ['вся', 'ˈfʲsʲɑ', 'ˈfʲsʲɑ'], // /fʲsʲɑ/, Grayson p. 284 (full cluster, pp. 26, 310)
         ['гуся', 'ɡuˈsʲɑ', 'ɡusʲɑ'],
         ['неся', 'ɲiˈsʲɑ', 'ɲesʲɑ'],
-        ['вася', 'ˈvɑsʲɑ', 'vɑsʲɑ'],
+        ['вася', 'ˈvɑsʲɪ', 'vɑsʲɑ'], // post-stress я [ɪ], Grayson p. 266 (гуся /ˈgu sʲɪ/, p. 285)
       ])('%s', (word, withEntry, withoutEntry) => {
         setStressDictionary(ROW91_DICTIONARY);
         expect(transcribeWord(word).ipa).toBe(withEntry);

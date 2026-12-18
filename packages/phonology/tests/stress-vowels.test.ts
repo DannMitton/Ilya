@@ -401,7 +401,7 @@ describe('Task 7a: Stress and Vowels', () => {
 
     it('zemlya currently has wrong stress=0 (should be 1)', () => {
       const result = transcribeWord('\u0437\u0435\u043C\u043B\u044F');
-      expect(result.ipa).toBe('\u02C8z\u02B2\u025Bml\u02B2\u0251');
+      expect(result.ipa).toBe('\u02C8z\u02B2\u025Bml\u02B2\u026A'); // post-stress я [ɪ] (p. 266)
     });
 
     it('ogon currently has wrong stress=0 (should be 1)', () => {

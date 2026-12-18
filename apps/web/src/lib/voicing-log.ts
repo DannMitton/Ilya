@@ -65,6 +65,7 @@ export function writeSurfaceToWord(tw: SurfaceWord): void {
 						if (devoicingMap[entry.ipa]) {
 							entry.ipa = devoicingMap[entry.ipa];
 							entry.features.finalDevoicing = true;
+							markClusterDevoicing(tw.transcriptionLog, i, newLastSylIpa);
 						}
 						break;
 					}
@@ -74,6 +75,27 @@ export function writeSurfaceToWord(tw: SurfaceWord): void {
 	}
 	followBogFinal(tw);
 	markRetainedVoicing(tw);
+}
+
+/**
+ * A final cluster devoiced through (въезд, съезд /st/, Grayson pp. 194, 201; `applyFinalDevoicing`): the voiced
+ * obstruents before the final take the surface's voiceless form, marked as regressive devoicing. A vowel or a sonorant stops it.
+ */
+function markClusterDevoicing(log: any[], from: number, lastSylIpa: string): void {
+	const devoicingMap = GraysonEngine.voicedToVoiceless;
+	for (let k = from - 1; k >= 0; k--) {
+		const e = log[k];
+		if (e.features?.type !== 'consonant') {
+			if (e.features?.type === 'sign') continue;
+			return;
+		}
+		if (e.features.silent) continue;
+		const voiceless = devoicingMap[e.ipa];
+		if (!voiceless || !lastSylIpa.includes(voiceless)) return;
+		e.ipa = voiceless;
+		e.features.voicingAssimilation = true;
+		e.features.devoiced = true;
+	}
 }
 
 /** «бог»: the log entry `transcribe` marked takes the surface's final consonant, [x] or [ɣ]. */

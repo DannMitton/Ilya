@@ -656,7 +656,7 @@ describe('@ilya/blurb', () => {
 
     it('returns the palReason for a consonant (row 175 step 3)', () => {
       expect(deriveRuleStandard({ type: 'consonant', soft: true, palReason: 'agent-vowel' }, 'д')).toBe('agent-vowel');
-      expect(deriveRuleStandard({ type: 'consonant', palReason: 'blocked-class' }, 'к')).toBe('blocked-class');
+      expect(deriveRuleStandard({ type: 'consonant', palReason: 'blocked-velar' }, 'к')).toBe('blocked-velar');
     });
 
     it('returns "unexplained", not "soft" or "hard", for a consonant with no reason: no fallback to the old keys', () => {

@@ -16,10 +16,15 @@
  * 2. Boundaries that stop a regressive chain (p. 206): ж ш ц; ъ (except after
  *    в с з); a vowel; a hard consonant; the word end. The prefix boundary
  *    (p. 249) is in `prefix-boundary.ts`.
- * 3. Limits (p. 209): л only when doubled; н only before a soft н or a soft
- *    dental (and ч, щ: D&P p. 81 кончать); velars only before a soft velar; labials б п в ф (p. 209 rule 5)
- *    and м (D&P 1980, p. 76 3P1 and p. 78; Grayson pp. 211, 250) only before a
- *    soft labial.
+ * 3. Limits. Lyric diction keeps the broader, full-cluster practice (Grayson
+ *    p. 26, p. 209 opening, p. 310), within the limits his printed examples
+ *    keep (ruled by Dann 2026-12-18, "follow his prints"): л only when doubled
+ *    (p. 209 rule 1, p. 310); н before a soft н, a soft dental, ч, щ (D&P p. 81
+ *    кончать), not a soft velar (p. 288: ангел's [ɲ] is an exception); velars before a soft
+ *    velar or н (князь /kʲɲasʲ/, pp. 197, 202), hard before a soft dental
+ *    (актёр p. 278, ногти p. 216); labials б п в ф м before a soft labial, a soft
+ *    dental, or н (всё /fʲsʲo/ p. 277, мне /mʲɲɛ/ p. 329, взбредать p. 310), hard
+ *    before soft р or л (при- /prʲi/ pp. 244, 283, 335; блюдо p. 266).
  * 4. Dentals т д с з: softened by ANY soft consonant that follows (no limit
  *    on p. 209; сестрёнка /sʲi ˈsʲtʲrʲon kɑ/ p. 210; симметрический p. 211).
  *    Grayson, personal communication, February 2026: "Russian 'Stage'
@@ -55,11 +60,13 @@ export type PalReason =
   | 'regressive-dental-dp-differs'
   | 'regressive-homorganic'
   | 'regressive-n'
+  | 'regressive-full-cluster'
   | 'geminate'
   | 'r-front-stressed'
   | 'hard-sign-vzs'
   | 'look-alike-root'
-  | 'blocked-class'
+  | 'blocked-labial'
+  | 'blocked-velar'
   | 'blocked-n'
   | 'blocked-r'
   | 'blocked-l'
@@ -78,13 +85,13 @@ export type PalReason =
 /** Reasons that mean the consonant is soft. `cluster` is neither: a merged cluster has its own IPA. */
 export const SOFT_REASONS: ReadonlySet<PalReason> = new Set<PalReason>([
   'agent-vowel', 'agent-soft-sign', 'regressive-dental', 'regressive-dental-dp-differs',
-  'regressive-homorganic', 'regressive-n', 'geminate', 'r-front-stressed', 'hard-sign-vzs',
+  'regressive-homorganic', 'regressive-n', 'regressive-full-cluster', 'geminate', 'r-front-stressed', 'hard-sign-vzs',
   'look-alike-root', 'always-soft', 'lexical-soft',
 ]);
 
 /** Reasons that mean the consonant is hard. */
 export const HARD_REASONS: ReadonlySet<PalReason> = new Set<PalReason>([
-  'blocked-class', 'blocked-n', 'blocked-r', 'blocked-l', 'boundary-hard-sign', 'boundary-prefix',
+  'blocked-labial', 'blocked-velar', 'blocked-n', 'blocked-r', 'blocked-l', 'boundary-hard-sign', 'boundary-prefix',
   'no-soft-follower', 'always-hard', 'reflexive-hard', 'lexical-hard', 'loanword-hard', 'adjectival-stage-hard',
 ]);
 
@@ -140,6 +147,15 @@ const LABIALS = new Set(['б', 'п', 'в', 'ф', 'м']);
  * the authority row 175 already uses for ч as a dental trigger.
  */
 const N_TRIGGERS = new Set(['т', 'д', 'с', 'з', 'н', 'ц', 'ч', 'щ']);
+/**
+ * Full-cluster triggers (Grayson pp. 26, 209 opening, 310; ruled by Dann 2026-12-18, option B "follow his prints"):
+ * a labial softens before a soft dental or н (всё /fʲsʲo/, мне /mʲɲɛ/, взбредать /vʲzʲbʲrʲɪ ˈdɑtʲ/, p. 310);
+ * a velar before a soft н (князь /kʲɲasʲ/, pp. 197, 202). н keeps p. 209 rule 3: "dental sonorants do not get regressively
+ * palatalized by palatalized velar consonants" (p. 288). Labials stay hard before soft р, л, a velar, or ч
+ * (при- /prʲi/ pp. 244, 283, 335, 338; блюдо /ˈblʲu dʌ/ p. 266; голубчик p. 216); velars before soft т д с з, р, л, or ч
+ * (актёр /ɑk ˈtʲor/ p. 278; ногти /ˈnok tʲi/ p. 216). ц is always hard, so it never triggers.
+ */
+const LABIAL_FULL_CLUSTER = new Set(['т', 'д', 'с', 'з', 'н']);
 /** A dental softened before рь or a soft velar: D&P pp. 79 to 80 print it hard. */
 const DP_DIFFERS = new Set(['р', 'к', 'г', 'х']);
 
@@ -225,8 +241,9 @@ export function computePalatalization(input: PalInput): PalMap {
       reason = soft ? 'regressive-n' : 'blocked-n';
     } else if (VELARS.has(c) || LABIALS.has(c)) {
       const cls = VELARS.has(c) ? VELARS : LABIALS;
-      soft = cls.has(nx);
-      reason = soft ? 'regressive-homorganic' : 'blocked-class';
+      if (cls.has(nx)) reason = 'regressive-homorganic';
+      else if (LABIALS.has(c) ? LABIAL_FULL_CLUSTER.has(nx) : nx === 'н') reason = 'regressive-full-cluster';
+      else { soft = false; reason = VELARS.has(c) ? 'blocked-velar' : 'blocked-labial'; }
     } else if (c === 'т' || c === 'д' || c === 'с' || c === 'з') {
       reason = DP_DIFFERS.has(nx) ? 'regressive-dental-dp-differs' : 'regressive-dental';
     } else {
