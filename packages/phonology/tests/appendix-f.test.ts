@@ -47,6 +47,7 @@ const KNOWN: Record<string, string> = {
   'мадемуазель': 'Grayson does not sound the first ⟨е⟩ (/mʌd mu/); the engine reads it',
   'интернационал': 'Grayson prints a secondary stress (/ˌnɑ/) and [ʌ] after it; the engine has no secondary stress here',
   'мейстерзингер': 'Grayson prints ⟨ей⟩ as [i] with no [j]; the engine keeps the [j]',
+  'глиссандо': 'Grayson prints /gʲlʲ/ (p. 233); a velar stays hard before a soft л under the ruled limits (option B, Dann 2026-12-18): a print against them, logged for the author',
   'поэтесса': 'Grayson prints /pɑ/ before the vowel ⟨э⟩, and [ʌ] at the end; the engine prints [pʌ] and [ɑ]',
   'реквием': 'Grayson softens [k] before the soft [vʲ] (/kʲvʲ/); the engine has no such softening',
   'секретер': 'Grayson softens [k] before the soft [rʲ] (/kʲrʲɪ/); the engine has no such softening',

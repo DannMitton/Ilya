@@ -45,6 +45,10 @@ export const DEFAULTS = {
   ворон: { s: 0, l: 'ворон', e: 'raven', f: 'corbeau', demotedF: 'corneille' },
   село: { s: 1, l: 'село', e: 'village', f: 'village, bourg', demotedF: 's’asseoir' },
   дорогой: { s: 2, l: 'дорогой', e: 'dear, precious', f: 'cher, précieux', demotedF: 'route, chemin' },
+  // Lane 169 (Grayson 2012): по́лка, a shelf (p. 195); на́чал, he began (p. 271); старины́ in Pushkin's line (p. 302).
+  полка: { s: 0, l: 'полка', e: 'shelf', f: 'étagère', demotedF: 'régiment (génitif)' },
+  начал: { s: 0, l: 'начать', p: 'verb', e: 'began', f: 'commença', demotedF: 'commencements (génitif pluriel)' },
+  старины: { s: 2, l: 'старина', e: 'of olden times', f: 'du temps jadis', demotedF: 'temps jadis' },
 };
 
 function readNDJSON(file, onEntry) {

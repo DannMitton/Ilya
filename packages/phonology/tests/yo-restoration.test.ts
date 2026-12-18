@@ -1,6 +1,6 @@
 /**
  * Lane 160: an е-spelling with unknown stress (−1) yields to its ё-spelling.
- * Entries are copied from data/dictionary.20ff943c-*.json (fields s, l only).
+ * Entries are copied from data/dictionary.08828ae6-*.json (fields s, l only).
  * The real-dictionary pins live in apps/web/src/lib/yo-restoration.test.ts.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';

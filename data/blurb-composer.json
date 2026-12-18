@@ -1983,6 +1983,17 @@
         "citation": "pp. 32, 288"
       },
       "standalone": true
+    },
+    "merged-dz": {
+      "en": {
+        "template": "⟨ц⟩ is voiced to [dz] by the ⟨з⟩ after it, which merges into it.",
+        "citation": "p. 223"
+      },
+      "fr": {
+        "template": "⟨ц⟩ se voise en [dz] sous l’effet du ⟨з⟩ qui le suit et qui s’y fond.",
+        "citation": "p. 223"
+      },
+      "standalone": true
     }
   },
   "implications": {

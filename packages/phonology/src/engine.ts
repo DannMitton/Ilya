@@ -1503,7 +1503,8 @@ export const GraysonEngine = {
           // Genitive -ого/-его: г → /v/ (Grayson p. 243)
           const isGenitiveG = (char === 'г') && this.checkGenitiveEnding(cleanWord, globalIndex);
           const plainL = char === 'л' && !pal.soft && appendixFPlainL(cleanWord, lookup).includes(globalIndex); // тремоло (p. 350)
-          const consonantIpa = isGenitiveG ? 'v' : plainL ? 'l' : this.transcribeConsonant(char, pal.soft);
+          const mergedDz = char === 'ц' && silent.get(globalIndex + 1)?.cluster === 'цз'; // Лао Цзы /ɫɑo ˈdzɨ/ (Grayson p. 223)
+          const consonantIpa = mergedDz ? 'dz' : isGenitiveG ? 'v' : plainL ? 'l' : this.transcribeConsonant(char, pal.soft);
           sylIpa += consonantIpa;
 
           transcriptionLog.push({
@@ -1513,7 +1514,7 @@ export const GraysonEngine = {
               type: 'consonant',
               soft: consonantIpa.includes('ʲ') || consonantIpa === 'ɲ',
               palReason: pal.reason,
-              genitiveEnding: isGenitiveG,
+              genitiveEnding: isGenitiveG, ...(mergedDz && { mergedDz: true }),
               ...(globalIndex === reflexiveS && { reflexive: true })
             },
             syllableIndex: sylIdx,
@@ -1539,17 +1540,16 @@ export const GraysonEngine = {
     // Sync syllable IPAs with word-level assimilation (v5.10.20)
     // Cross-syllable clusters (e.g., кз in вок-зал) are only caught at word level
     // Re-split the assimilated word IPA back into syllables
-    const assimilatedSegments = this.parseIPASegments(ipa.replace(/ˈ/g, ''));
-    let segmentIdx = 0;
+    // Every assimilation here swaps a sound for one of the same length (d → t, ts → dz), so the split is by length: a count of
+    // segments drifts where [t] + [s] re-parses as one [ts] (подсказка, lane 169). By segments only if the length moved.
+    const flat = ipa.replace(/ˈ/g, '');
+    const byLength = flat.length === syllableData.reduce((n, syl) => n + syl.ipa.length, 0);
+    const assimilatedSegments = this.parseIPASegments(flat);
+    let at = 0;
     syllableData.forEach(syl => {
-      // Count how many segments this syllable originally had
-      const originalSegments = this.parseIPASegments(syl.ipa);
-      const segmentCount = originalSegments.length;
-
-      // Extract that many segments from the assimilated word
-      const newSegments = assimilatedSegments.slice(segmentIdx, segmentIdx + segmentCount);
-      syl.ipa = newSegments.join('');
-      segmentIdx += segmentCount;
+      const n = byLength ? syl.ipa.length : this.parseIPASegments(syl.ipa).length;
+      syl.ipa = byLength ? flat.slice(at, at + n) : assimilatedSegments.slice(at, at + n).join('');
+      at += n;
     });
 
     // Sync transcriptionLog to match surface IPA after voicing assimilation (v5.10.20)

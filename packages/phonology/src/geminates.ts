@@ -50,7 +50,7 @@ const RULES: readonly GeminateRule[] = [
   { pair: 'бб', page: 'p. 228', single: (w, at) => 'иеё'.includes(w[at + 2] ?? '') && !w.startsWith('обб') },
   { pair: 'кк', page: 'p. 229', single: outside(['мокко']) },
   { pair: 'лл', page: 'p. 229', single: (w) => outside(['мулл', 'эллин'])(w) && w !== 'вилл' },
-  { pair: 'мм', page: 'p. 230', single: outside(['сумм', 'симметр']) },
+  { pair: 'мм', page: 'p. 230', single: outside(['сумм', 'симметр', 'гумм']) }, // гумми /ˈgum mʲi/ (p. 145)
   { pair: 'пп', page: 'p. 230' },
   { pair: 'фф', page: 'p. 231', single: outside(['диффам']) },
   // НН, СС, ТТ in a root: single or double by word, so only the words Grayson prints single (pp. 232-234). His doubled

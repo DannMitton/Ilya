@@ -68,10 +68,10 @@ describe('unstressed а after ч, щ (pp. 101, 112, 128)', () => run([
 
 describe('stressed е before и, voicing, final clusters', () => run([
 	['музеи', 'mu ˈzʲe i', '/mu ˈzʲe i/', 'p. 107'],
-	['алчба', 'ɑɫdʒʲ bɑ', '/ɑɫdʒʲ ˈbɑ/', 'p. 223'],
-	['начдив', 'nɑdʒʲ dʲif', '/nɑdʒʲ ˈdʲif/', 'p. 223'],
-	['Шварцберг', 'ʃvɑrd zbʲɛrk', '/ˈʃvɑrd‿z bʲɪrk/', 'p. 223'],
-	['подфарник', 'pot fɑr ɲik', '/pɑt-/', 'p. 214'],
+	['алчба', 'ɑɫdʒʲ ˈbɑ', '/ɑɫdʒʲ ˈbɑ/', 'p. 223'],
+	['начдив', 'nɑdʒʲ ˈdʲif', '/nɑdʒʲ ˈdʲif/', 'p. 223'],
+	['Шварцберг', 'ˈʃvɑrdz bʲɪrk', '/ˈʃvɑrd‿z bʲɪrk/', 'p. 223'],
+	['подфарник', 'pɑt ˈfɑr ɲik', '/pɑt-/', 'p. 214'],
 	['въезд', 'ˈvʲjɛst', '[st]', 'pp. 194, 201'],
 	['дочь была', 'ˈdodʒʲ bɨ ˈɫɑ', '/dodʒʲ‿bɨ/', 'p. 198'],
 ]));
@@ -95,7 +95,7 @@ describe('a preposition takes the softness of its word only in the exceptions of
 	['в мире', '→ ˈvʲmʲi rʲɪ', '/vʲ ˈmʲi rʲɪ/', 'p. 250'],
 	['к киоску', '→ kʲkʲi ˈos ku', '/kʲ‿kʲi ˈos ku/', 'p. 250'],
 	['под диваном', '→ pʌdʲ dʲi ˈvɑ nʌm', '/pʌdʲ‿dʲi ˈvɑ nʌm/', 'p. 250'],
-	['из села', '→ isʲ ˈsʲɛ ɫɑ', '/isʲ‿sʲɪ ˈɫɑ/', 'p. 233'],
+	['из села', '→ isʲ sʲɪ ˈɫɑ', '/isʲ‿sʲɪ ˈɫɑ/', 'p. 233'],
 	['с сиропом', '→ sʲsʲi ˈro pʌm', '/sʲ‿sʲi ˈro pʌm/', 'p. 233'],
 	['к сердцу', '→ ˈksʲɛr tsu', '/k ˈsʲɛr tsu/', 'p. 250'],
 	['под вечер', '→ pɑd ˈvʲe tʃʲɪr', '/pɑd ˈvʲe tʃʲɪr/', 'p. 250'],
@@ -120,3 +120,20 @@ describe('the card names the next word\'s soft consonant for a softened preposit
 		expect(b.en + b.fr).not.toContain('[]');
 	});
 });
+
+describe('dictionary words, stresses, and readings from context (B11)', () => run([
+	['новее', 'nɑ ˈvʲe jɪ', '/nɑ ˈvʲe jɪ/', 'p. 269'],
+	['гумми', 'ˈɡumʲ mʲi', '/ˈgum mʲi/ differs: a labial before a soft labial softens (p. 209; симметрический /mʲmʲ/ p. 211)', 'p. 145'],
+	['цокот', 'ˈtso kʌt', '/ˈtso kʌt/', 'p. 167'],
+	['голубята', 'ɡʌ ɫu ˈbʲɑ tɑ', '/gʌ ɫu ˈbʲɑ tɑ/', 'p. 181'],
+	['тягчайший', 'tʲikʲ ˈtʃʲaj ʃɨj', '/tʲikʲ ˈtʃʲaj ʃɨj/', 'p. 241'],
+	['консоме', 'kon so ˈmɛ', '/kon so ˈmɛ/', 'p. 99'],
+	['грызся', 'ˈɡrɨs sɑ', '/ˈgrɨ sːɑ/', 'p. 219'],
+	['украсься', 'uk ˈrɑs sɑ', '/u ˈkrɑ sːɑ/', 'p. 233'],
+	['Лао Цзы', 'ɫɑ o ˈdzɨ', '/ɫɑo ˈdzɨ/', 'p. 223'],
+	['полка', 'ˈpoɫ kɑ', '/ˈpoɫ kɑ/', 'p. 195'],
+	['он начал', 'ˈon ˈnɑ tʃʲɪɫ', '/on ˈnɑ tʃʲɑɫ/ (ча after the stress is [ɪ] by p. 112; author question)', 'p. 271'],
+	['она начала', 'ɑ ˈnɑ nʌ tʃʲɪ ˈɫɑ', '/ɑ ˈnɑ nʌ tʃʲɑ ˈɫɑ/ (same)', 'p. 271'],
+	['из окна', '→ iz ɑk ˈnɑ', '/ɑk ˈnɑ/', 'p. 265'],
+	['окна', 'ˈok nɑ', '/ˈok nɑ/', 'p. 265'],
+]));

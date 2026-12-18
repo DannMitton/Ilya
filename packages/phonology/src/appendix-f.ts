@@ -188,6 +188,8 @@ export const APPENDIX_F: ReadonlyArray<readonly [string, string, number]> = [
   // Ch. 3's examples of the same rule (p. 99): "not /kʌn sɑ ˈmʲɛ/", "not /kɑ ˈkɑ ʌ/".
   ['консоме', 'kon so ˈmɛ', 99],
   ['какао', 'kɑ ˈkɑ o', 99],
+  // p. 233, the geminate list: глиссандо keeps its final [o] and reads one [s].
+  ['глиссандо', 'ɡʲlʲi ˈsɑn do', 233],
 ];
 
 const CY_VOWELS = 'аеёиоуыэюя';
