@@ -129,6 +129,10 @@ export function formatCitations(citations: string[]): string | null {
     });
   });
 
+  // Lane 166: a page or range inside another range is dropped ("pp. 84–85, 84–86" reads "pp. 84–86").
+  const span = (p: string): [number, number] | null => { const m = /^(\d+)(?:[–-](\d+))?$/.exec(p); return m ? [+m[1], +(m[2] ?? m[1])] : null; };
+  const kept = allPages.filter((p, i) => { const a = span(p); return !a || !allPages.some((q, j) => { const b = span(q); return j !== i && b !== null && b[0] <= a[0] && a[1] <= b[1] && (b[0] !== a[0] || b[1] !== a[1]); }); });
+  allPages.splice(0, allPages.length, ...kept);
   if (allPages.length === 0) return null;
 
   const joined = allPages.join(style.separator);
@@ -162,6 +166,10 @@ export function deriveRuleStandard(
 
     // Stressed vowels
     if (features.position === 'stressed') {
+      // Lane 166 (Dann, 2026-12-18): name the cause. A stressed е or э closed to [e] by a following soft sound, and a stressed
+      // и made [ɨ] by ж, ш, or ц, are not the letter's default value.
+      if (features.closedBySoft) return 'stressed-interpalatal';
+      if (features.afterHard && char?.toLowerCase() === 'и') return 'after-hard';
       return features.interpalatal ? 'stressed-interpalatal' : 'stressed';
     }
 
@@ -213,7 +221,8 @@ export function deriveRuleStandard(
   }
 
   if (features.type === 'sign') {
-    return features.signType === 'soft' ? 'soft-sign' : 'hard-sign';
+    if (features.signType === 'soft') return 'soft-sign';
+    return features.prefixFinal ? 'hard-sign-prefix' : 'hard-sign'; // lane 166 (Dann, 2026-12-18)
   }
 
   if (features.type === 'cluster') {
@@ -351,14 +360,17 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
   // Implication lookup (optional; absence is valid for some processes). The articulatory sentences keyed
   // soft:* and hard:л (pp. 204-205) are no longer reached: a palatalization comment is exactly its ratified
   // string (row 175 step 3), and the desk rules whether those sentences return or retire.
-  const implication = _data.implications?.[processKey] || null;
+  // Lane 166: "the most reduced vowel in Russian" describes [ʌ] alone (Grayson p. 108); a remote or post-stress [ɪ] or [i] gets no such sentence.
+  const reducedOnly = (rule === 'remote' || rule === 'post-stress-immediate') && ipa !== 'ʌ';
+  const implication = reducedOnly ? null : _data.implications?.[processKey] || null;
 
   // Template variables available for substitution
   const vars = {
     char: lowerChar,
     ipa: ipa || '',
     base_ipa: features?.baseIpa || '',
-    trigger: features?.trigger || '',
+    trigger: (rule === 'regressive-voicing' ? features?.voicingTrigger : features?.trigger) || '',
+    prefix: features?.prefixFinal || '',
     cluster: features?.clusterSource || '',
     word: features?.word || '',
     look: features?.look || '',

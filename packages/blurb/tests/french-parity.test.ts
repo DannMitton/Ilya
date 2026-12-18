@@ -37,7 +37,10 @@ describe('the word explanations in French', () => {
 		// one consonant (geminate-single: русский's сс moved out of composer.ts, p. 233; рр, вв, бб, кк, лл, мм, пп, фф, pp. 228-231).
 		// Part 5 adds 3: Appendix F's loanwords (p. 344): loanword-hard, loanword (the vowel), geminate-single:loanword.
 		// Lane 159 adds 2: cross-word-hard:и, a process and an implication (Grayson pp. 38, 102-103, 131, 254-255).
-		expect(all.length).toBe(219);
+		// Lane 166 adds 1: word-final, a process (the word boundary stops softening, Grayson p. 206, boundary 5).
+		// Lane 166 adds 1 (hard-set-vowel, a process) and removes 2 (the pretonic:а and post-stress-immediate:а implications).
+		// Then 5 more: hard-sign and hard-sign-prefix (the ⟨ъ⟩ cell), and stressed-interpalatal for а, я, and и.
+		expect(all.length).toBe(224);
 	});
 
 	it('gives every template a French version', () => {

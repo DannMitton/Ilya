@@ -886,7 +886,7 @@
 							<tbody>
 								<tr><td>Interpalatal</td><td>Consonne palatalisée</td><td>Consonne palatalisée</td><td>дверь /dʲvʲ<strong>e</strong>rʲ/</td></tr>
 								<tr><td>Toujours dure</td><td>⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩</td><td>Consonne palatalisée</td><td>шесть /ʃ<strong>e</strong>sʲtʲ/</td></tr>
-								<tr><td>⟨э⟩ initial</td><td>∅ (début de mot)</td><td>Consonne palatalisée</td><td>эти /ˈ<strong>e</strong>tʲi/</td></tr>
+								<tr><td>⟨э⟩ initial</td><td>Rien (début de mot)</td><td>Consonne palatalisée</td><td>эти /ˈ<strong>e</strong>tʲi/</td></tr>
 							</tbody>
 						</table>
 
@@ -2916,7 +2916,7 @@
 							<tbody>
 								<tr><td>Interpalatal</td><td>Palatalized consonant</td><td>Palatalized consonant</td><td>дверь /dʲvʲ<strong>e</strong>rʲ/</td></tr>
 								<tr><td>Always-hard</td><td>⟨ж⟩, ⟨ш⟩, or ⟨ц⟩</td><td>Palatalized consonant</td><td>шесть /ʃ<strong>e</strong>sʲtʲ/</td></tr>
-								<tr><td>Initial ⟨э⟩</td><td>∅ (word-initial)</td><td>Palatalized consonant</td><td>эти /ˈ<strong>e</strong>tʲi/</td></tr>
+								<tr><td>Initial ⟨э⟩</td><td>Nothing (word-initial)</td><td>Palatalized consonant</td><td>эти /ˈ<strong>e</strong>tʲi/</td></tr>
 							</tbody>
 						</table>
 

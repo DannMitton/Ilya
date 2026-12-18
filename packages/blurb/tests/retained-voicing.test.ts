@@ -18,7 +18,7 @@ const data = JSON.parse(readFileSync(fileURLToPath(new URL('../../../data/blurb-
 beforeAll(() => setBlurbData(data));
 
 const NBSP = ' ';
-const PROCESS_EN = 'When ⟨{char}⟩ ends a preposition or a particle like it does here, and the next word begins with a vowel or a sonorant, it keeps its voicing as [{ipa}].';
+const PROCESS_EN = 'When ⟨{char}⟩ ends a preposition or a particle as it does here, and the next word begins with a vowel or a sonorant, it keeps its voicing as [{ipa}].';
 const PROCESS_FR = `Lorsque ⟨{char}⟩ termine, comme ici, une préposition ou une particule et que le mot suivant commence par une voyelle ou une sonante, il conserve son voisement${NBSP}: [{ipa}].`;
 const IMPLICATION_EN = "An ordinary word's final consonant would devoice here; a preposition or a particle keeps its voicing before a vowel or a sonorant.";
 const IMPLICATION_FR = `La consonne finale d’un mot ordinaire se dévoiserait ici; une préposition ou une particule conserve son voisement devant une voyelle ou une sonante.`;
