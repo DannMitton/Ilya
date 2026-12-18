@@ -27,6 +27,8 @@ export interface SurfaceWord {
 	transcriptionLog: any[];
 	/** Set by the cross-word pass where a final consonant kept its voicing at boundary #4, not through в. */
 	retainedVoicing?: boolean;
+	/** Set by the cross-word pass where a preposition's final takes the next word's softness (Grayson pp. 249-250). */
+	softenedFinal?: boolean;
 	/** Set by the cross-word pass where с/з merged into this word's first ш/ж (`sibilant-merger.ts`, Grayson pp. 235-236). */
 	mergedInitial?: { from: string; to: string };
 }
@@ -62,7 +64,14 @@ export function writeSurfaceToWord(tw: SurfaceWord): void {
 					const entry = tw.transcriptionLog[i];
 					if (entry.features && entry.features.type === 'consonant') {
 						const devoicingMap = GraysonEngine.voicedToVoiceless;
-						if (devoicingMap[entry.ipa]) {
+						if (tw.softenedFinal) {
+							// A preposition's final softened by the next word (Grayson pp. 249-250, cross-word-palatalization.ts)
+							const final = GraysonEngine.getFinalConsonant(tw.ipaSurface);
+							if (final && devoicingMap[entry.ipa] === final.replace('ʲ', '')) entry.features.voicingAssimilation = entry.features.devoiced = true;
+							if (final) entry.ipa = final;
+							entry.features.soft = true;
+							entry.features.palReason = 'cross-word-preposition';
+						} else if (devoicingMap[entry.ipa]) {
 							entry.ipa = devoicingMap[entry.ipa];
 							entry.features.finalDevoicing = true;
 							markClusterDevoicing(tw.transcriptionLog, i, newLastSylIpa);

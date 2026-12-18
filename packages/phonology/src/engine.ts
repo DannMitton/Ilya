@@ -16,7 +16,7 @@ import { annotatePalatalization, computePalatalization, softAt } from './palatal
 import { SHCHA_CLUSTERS } from './shcha-clusters';
 import { lexicalExceptionVowelIndex } from './lexical-exception'; import { lexicalGk } from './lexical-gk';
 import { reflexiveParticleAt } from './reflexive';
-import { silentLetters } from './consonant-deletion'; import { adjustLongClusters, LONG_CLUSTERS } from './long-clusters'; import { appendixFHard, appendixFNoGlide, appendixFSilent, appendixFVowel } from './appendix-f'; import { agaAspirate, CHTO_DERIVATIVES, commonExceptionHard, commonExceptionSilent, commonExceptionSoft, commonExceptionVowel, commonExceptionVowelName } from './common-exceptions';
+import { silentLetters } from './consonant-deletion'; import { crossWordSoftFinal } from './cross-word-palatalization'; import { adjustLongClusters, LONG_CLUSTERS } from './long-clusters'; import { appendixFHard, appendixFNoGlide, appendixFPlainL, appendixFSilent, appendixFVowel } from './appendix-f'; import { agaAspirate, CHTO_DERIVATIVES, commonExceptionHard, commonExceptionSilent, commonExceptionSoft, commonExceptionVowel, commonExceptionVowelName } from './common-exceptions';
 import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2'; import { applyCrossWordI } from './cross-word-i'; import { findYoSpelling, yieldsToYo } from './yo-restoration'; import { mergeSibilants } from './sibilant-merger'; import { renderGeminates } from './geminate-notation';
 
 // ─────────────────────────────────────────────────────────────────────
@@ -948,6 +948,7 @@ export const GraysonEngine = {
     'd': 't',    // д → т (p. 201)
     'dʲ': 'tʲ',  // дь → ть
     'ɡ': 'k',    // г → к (p. 201) — note: гь does not occur
+    'ɡʲ': 'kʲ',  // a softened г before a voiceless consonant: тягчайший /tʲikʲ ˈtʃʲaj ʃɨj/ (p. 241)
     'z': 's',    // з → с (p. 202)
     'zʲ': 'sʲ',  // зь → сь
     'ʒ': 'ʃ'     // ж → ш (p. 202) — ж never palatalizes, so жь also → ш
@@ -975,7 +976,7 @@ export const GraysonEngine = {
   // Sets for classification (Grayson Ch. 6 Sec. 1, pp. 213-214)
   // Sonorants: "do not influence the voicing of preceding, unvoiced consonants
   // and are never devoiced themselves in lyric diction"
-  sonorantIPA: new Set(['ɫ', 'lʲ', 'm', 'mʲ', 'n', 'nʲ', 'ɲ', 'r', 'rʲ', 'j']),
+  sonorantIPA: new Set(['ɫ', 'l', 'lʲ', 'm', 'mʲ', 'n', 'nʲ', 'ɲ', 'r', 'rʲ', 'j']),
 
   // Voiced obstruents (can trigger voicing of preceding consonants)
   voicedObstruents: new Set(['b', 'bʲ', 'd', 'dʲ', 'ɡ', 'z', 'zʲ', 'ʒ', 'dʒː']),
@@ -1564,7 +1565,8 @@ export const GraysonEngine = {
 
           // Genitive -ого/-его: г → /v/ (Grayson p. 243)
           const isGenitiveG = (char === 'г') && this.checkGenitiveEnding(cleanWord, globalIndex);
-          const consonantIpa = isGenitiveG ? 'v' : this.transcribeConsonant(char, pal.soft);
+          const plainL = char === 'л' && !pal.soft && appendixFPlainL(cleanWord, lookup).includes(globalIndex); // тремоло (p. 350)
+          const consonantIpa = isGenitiveG ? 'v' : plainL ? 'l' : this.transcribeConsonant(char, pal.soft);
           sylIpa += consonantIpa;
 
           transcriptionLog.push({
@@ -1917,6 +1919,19 @@ export const GraysonEngine = {
         // Without this the fall-through left skipFinalDevoicing false and
         // :2221 devoiced a consonant that regressive assimilation protects.
         leftWord.skipFinalDevoicing = true;
+      }
+    }
+
+    // A preposition's final softened by the next word (Grayson pp. 249-250, cross-word-palatalization.ts): after voicing, so that
+    // из села softens the [s] it sings.
+    for (let i = 0; i < words.length - 1; i++) {
+      const leftWord = words[i];
+      const leftFinal = this.getFinalConsonant(leftWord.ipaSurface);
+      const soft = crossWordSoftFinal(leftWord, leftFinal, this.getInitialConsonant(words[i + 1].ipaSurface), this.proclitics);
+      if (soft && leftFinal) {
+        const at = leftWord.ipaSurface.lastIndexOf(leftFinal);
+        leftWord.ipaSurface = leftWord.ipaSurface.slice(0, at) + soft + leftWord.ipaSurface.slice(at + leftFinal.length);
+        leftWord.softenedFinal = true;
       }
     }
 

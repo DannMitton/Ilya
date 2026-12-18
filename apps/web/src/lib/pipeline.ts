@@ -141,7 +141,7 @@ interface TranscribedWord {
   ipaDisplay?: string;
   ipaReconstituted?: string;
   ipaOwnReconstituted?: string;
-  isVowellessClitic?: boolean; retainedVoicing?: boolean;
+  isVowellessClitic?: boolean; retainedVoicing?: boolean; softenedFinal?: boolean;
 }
 
 // ── Main pipeline ────────────────────────────────────────────────

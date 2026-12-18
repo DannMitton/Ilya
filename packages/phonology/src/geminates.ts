@@ -23,8 +23,8 @@
  * Two words Derwing and Priestly print with a soft doubled consonant (p. 80) now read one: гулливая (лл) and иррегулярно (рр).
  * Grayson's table rules here (AGENTS.md: Grayson is the foundation); tests/truth-set-palatalization.test.ts records the change.
  *
- * NOT HERE, because Grayson's rule depends on where a prefix or suffix meets the root, or sends the singer to a dictionary:
- * НН, СС (except русский, consonant-deletion.ts), ТТ (pp. 231-234). ДД/ТД, ЖЖ/ЗЖ, ЗЗ/СЗ, and ГГ are "Always Doubled" (p. 227).
+ * НН, СС, ТТ (pp. 231-234): Grayson sends the singer to a dictionary, so only the root words he prints single read single:
+ * анналы, теннис, тонн; глиссандо, кассета, класс, ссора; атташе, либреттист (and русский, consonant-deletion.ts). ДД/ТД, ЖЖ/ЗЖ, ЗЗ/СЗ, and ГГ are "Always Doubled" (p. 227).
  *
  * The first letter of the pair is the silent one, so palatalization reads the second, as in русский (p. 233): the pair is
  * "palatalized, if the second ... is palatalized". The Cyrillic syllables are unchanged.
@@ -53,6 +53,11 @@ const RULES: readonly GeminateRule[] = [
   { pair: 'мм', page: 'p. 230', single: outside(['сумм', 'симметр']) },
   { pair: 'пп', page: 'p. 230' },
   { pair: 'фф', page: 'p. 231', single: outside(['диффам']) },
+  // НН, СС, ТТ in a root: single or double by word, so only the words Grayson prints single (pp. 232-234). His doubled
+  // prints stay double: ванна, тонне, длинный, ванн; касса, массив, этрусский, масс; гетто, Аттика, оттуда, оттиск.
+  { pair: 'нн', page: 'p. 232', single: (w) => /^(аннал|теннис)/.test(w) || w === 'тонн' },
+  { pair: 'сс', page: 'p. 233', single: (w, at) => /^(глиссанд|кассет|класс|ссор)/.test(w) && at === w.indexOf('сс') },
+  { pair: 'тт', page: 'p. 234', single: (w) => /^(атташе|либретт)/.test(w) },
 ];
 
 /** The first letters of the doubled pairs this word reads as one consonant, by index, each with its page. */

@@ -48,7 +48,9 @@ export function tantsevatEIndex(word: string): number {
 /** The consonants these words soften against the rules (ангел-'s ⟨н⟩). */
 export function commonExceptionSoft(word: string): number[] {
   const n = angelSoftNIndex(word);
-  return n >= 0 ? [n] : [];
+  // тягчайший /tʲikʲ ˈtʃʲaj ʃɨj/ (p. 241): "only one exception" to the легче rule, its г a soft [kʲ] before ч, not [x]
+  const g = /^тягча/.test(lower(word)) ? 2 : -1;
+  return [n, g].filter((i) => i >= 0);
 }
 
 /** The consonants these words keep hard against the rules (сейчас's ⟨с⟩). */
