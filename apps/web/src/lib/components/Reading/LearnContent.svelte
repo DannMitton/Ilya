@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import type { Language } from '$lib/i18n';
-	import CursiveGlyph from './CursiveGlyph.svelte'; import ReadingFind from './ReadingFind.svelte';
+	import CursiveGlyph from './CursiveGlyph.svelte'; import ReadingFind from './ReadingFind.svelte'; import LearnStressMap from './LearnStressMap.svelte';
 	import { scrollToAnchor } from '$lib/scroll-to-anchor';
 	import { screenHidden, onReadingPopstate } from '$lib/reading-screens.svelte';
 
@@ -965,6 +965,10 @@
 
 						<p>La section 3 a établi les six cibles vocaliques accentuées&#160;: <code>/ɑ/</code>, <code>/ɛ/</code>, <code>/i/</code>, <code>/o/</code>, <code>/u/</code> et <code>[ɨ]</code>. Trois d’entre elles (<code>/i/</code>, <code>/u/</code> et <code>[ɨ]</code>) traversent l’accent sans changer&#160;: elles conservent leur son cardinal, qu’elles soient accentuées ou non. Voilà qui rassurera ceux d’entre nous qui aspirent à des règles fiables en russe chanté. Les trois autres (<code>/ɑ/</code>, <code>/ɛ/</code> et <code>/o/</code>), les plus fréquentes, se transforment lorsqu’elles perdent l’accent. La nature précise de la transformation dépend de deux facteurs&#160;: l’identité de la lettre vocalique au départ, et sa proximité par rapport à la syllabe accentuée.</p>
 
+						<p>Grayson attribue à chaque syllabe une étiquette selon sa proximité avec l’accent. La fiche d’un mot affiche ces étiquettes au-dessus de chaque syllabe. La syllabe juste avant l’accent est la syllabe prétonique immédiate. Toute syllabe plus éloignée est une syllabe prétonique éloignée. Après l’accent, les étiquettes se répondent&#160;: la syllabe qui suit l’accent est la syllabe posttonique immédiate, et toute syllabe au-delà est une syllabe posttonique éloignée.</p>
+
+						<LearnStressMap {language} />
+
 						<p>Nous cataloguons cinq sons vocaliques inaccentués en russe chanté&#160;:</p>
 
 						<table>
@@ -987,16 +991,16 @@
 						<table>
 						<thead><tr><th>Position par rapport à l’accent</th><th>⟨о⟩</th><th>⟨а⟩</th></tr></thead>
 						<tbody>
-						<tr><td>Accentuée</td><td><code>/o/</code></td><td><code>/ɑ/</code></td></tr>
-						<tr><td>Immédiatement avant l’accent</td><td><code>/ɑ/</code></td><td><code>/ɑ/</code></td></tr>
-						<tr><td>Immédiatement après l’accent</td><td><code>[ʌ]</code></td><td><code>/ɑ/</code></td></tr>
-						<tr><td>Deux syllabes ou plus avant l’accent</td><td><code>[ʌ]</code></td><td><code>[ʌ]</code></td></tr>
-						<tr><td>Deux syllabes ou plus après l’accent</td><td><code>[ʌ]</code></td><td><code>[ʌ]</code></td></tr>
+						<tr><td>Prétonique éloignée</td><td><code>[ʌ]</code></td><td><code>[ʌ]</code></td></tr>
+						<tr><td>Prétonique immédiate</td><td><code>/ɑ/</code></td><td><code>/ɑ/</code></td></tr>
+						<tr><td>Tonique</td><td><code>/o/</code></td><td><code>/ɑ/</code></td></tr>
+						<tr><td>Posttonique immédiate</td><td><code>[ʌ]</code></td><td><code>/ɑ/</code></td></tr>
+						<tr><td>Posttonique éloignée</td><td><code>[ʌ]</code></td><td><code>[ʌ]</code></td></tr>
 						<tr><td>Initiale de mot (toute distance)</td><td><code>/ɑ/</code></td><td><code>/ɑ/</code></td></tr>
 						</tbody>
 						</table>
 
-						<p>L’asymétrie se trouve à la troisième ligne. Immédiatement après l’accent, ⟨о⟩ se réduit à <code>[ʌ]</code>, tandis que ⟨а⟩ reste <code>/ɑ/</code>. Le raisonnement de Grayson est auditif et sémantique&#160;: la différence entre <code>/ɑ/</code> et <code>[ʌ]</code> dans cette position aide l’auditeur à distinguer les deux lettres vocaliques sous-jacentes, ce qui lui permet de comprendre la différence entre des formes casuelles comme блюдо <code>/ˈblʲu dʌ/</code> (un plat) et блюда <code>/ˈblʲu dɑ/</code> (des plats), où la voyelle post-accentuelle porte à elle seule la différence grammaticale (Grayson 2012, p. 266, n. 306). Partout ailleurs, les chemins convergent.</p>
+						<p>Une seule ligne traite ⟨о⟩ et ⟨а⟩ différemment&#160;: la posttonique immédiate. Immédiatement après l’accent, ⟨о⟩ se réduit à <code>[ʌ]</code>, tandis que ⟨а⟩ reste <code>/ɑ/</code>. Le raisonnement de Grayson est auditif et sémantique&#160;: la différence entre <code>/ɑ/</code> et <code>[ʌ]</code> dans cette position aide l’auditeur à distinguer les deux lettres vocaliques sous-jacentes, ce qui lui permet de comprendre la différence entre des formes casuelles comme блюдо <code>/ˈblʲu dʌ/</code> (un plat) et блюда <code>/ˈblʲu dɑ/</code> (des plats), où la voyelle post-accentuelle porte à elle seule la différence grammaticale (Grayson 2012, p. 266, n. 306). Partout ailleurs, les chemins convergent.</p>
 
 						<p>Une exception l’emporte sur les autres. Lorsque ⟨а⟩ ou ⟨о⟩ inaccentué est la première lettre du mot, la voyelle se lit <code>/ɑ/</code>, quelle que soit sa distance par rapport à l’accent (Grayson 2012, p. 97). Dans огород <code>/ɑ ɡɑ ˈrot/</code> (potager), le ⟨о⟩ initial se trouve deux syllabes avant l’accent, là où l’on attendrait <code>[ʌ]</code>, et il reste <code>/ɑ/</code> parce qu’il commence le mot.</p>
 
@@ -2995,6 +2999,10 @@
 
 						<p>Section 3 established the six stressed vowel targets: <code>/ɑ/</code>, <code>/ɛ/</code>, <code>/i/</code>, <code>/o/</code>, <code>/u/</code>, and <code>[ɨ]</code>. Three of them (<code>/i/</code>, <code>/u/</code>, and <code>[ɨ]</code>) pass through stress unchanged: they retain their cardinal sound whether they are stressed or not. This will appeal to those of us who yearn for dependable rules in sung Russian. The other three (<code>/ɑ/</code>, <code>/ɛ/</code>, and <code>/o/</code>), the most common, transform when they lose stress. The precise nature of the transformation depends on two factors: the identity of the vowel letter to start, and its proximity to the stressed syllable.</p>
 
+						<p>Grayson assigns each syllable a label relative to its proximity to the stress. A word’s card shows these labels above each syllable. The syllable just before the stress is the immediate pre-stress syllable. Any syllable earlier than that is a remote pre-stress syllable. After the stress, the labels mirror these: the next syllable after the stress is the immediate post-stress syllable, and every syllable beyond that is a remote post-stress syllable.</p>
+
+						<LearnStressMap {language} />
+
 						<p>We catalogue five unstressed vowel sounds in sung Russian:</p>
 
 						<table>
@@ -3017,16 +3025,16 @@
 						<table>
 						<thead><tr><th>Position relative to stress</th><th>⟨о⟩</th><th>⟨а⟩</th></tr></thead>
 						<tbody>
+						<tr><td>Remote pre-stress</td><td><code>[ʌ]</code></td><td><code>[ʌ]</code></td></tr>
+						<tr><td>Immediate pre-stress</td><td><code>/ɑ/</code></td><td><code>/ɑ/</code></td></tr>
 						<tr><td>Stressed</td><td><code>/o/</code></td><td><code>/ɑ/</code></td></tr>
-						<tr><td>Immediately before stress</td><td><code>/ɑ/</code></td><td><code>/ɑ/</code></td></tr>
-						<tr><td>Immediately after stress</td><td><code>[ʌ]</code></td><td><code>/ɑ/</code></td></tr>
-						<tr><td>Two or more syllables before stress</td><td><code>[ʌ]</code></td><td><code>[ʌ]</code></td></tr>
-						<tr><td>Two or more syllables after stress</td><td><code>[ʌ]</code></td><td><code>[ʌ]</code></td></tr>
+						<tr><td>Immediate post-stress</td><td><code>[ʌ]</code></td><td><code>/ɑ/</code></td></tr>
+						<tr><td>Remote post-stress</td><td><code>[ʌ]</code></td><td><code>[ʌ]</code></td></tr>
 						<tr><td>Word-initial (any distance)</td><td><code>/ɑ/</code></td><td><code>/ɑ/</code></td></tr>
 						</tbody>
 						</table>
 
-						<p>The asymmetry sits in row three. Immediately after the stress, ⟨о⟩ reduces to <code>[ʌ]</code>, while ⟨а⟩ stays <code>/ɑ/</code>. Grayson’s reasoning is aural and semantic: the difference between <code>/ɑ/</code> and <code>[ʌ]</code> in this position helps the listener distinguish between the two underlying vowel letters, which helps the listener understand the difference between case forms like блюдо <code>/ˈblʲu dʌ/</code> (a platter) and блюда <code>/ˈblʲu dɑ/</code> (platters), where the post-stress vowel alone carries the grammatical difference (Grayson 2012, p. 266, n. 306). Everywhere else, the paths converge.</p>
+						<p>Only one row treats ⟨о⟩ and ⟨а⟩ differently: immediate post-stress. Immediately after the stress, ⟨о⟩ reduces to <code>[ʌ]</code>, while ⟨а⟩ stays <code>/ɑ/</code>. Grayson’s reasoning is aural and semantic: the difference between <code>/ɑ/</code> and <code>[ʌ]</code> in this position helps the listener distinguish between the two underlying vowel letters, which helps the listener understand the difference between case forms like блюдо <code>/ˈblʲu dʌ/</code> (a platter) and блюда <code>/ˈblʲu dɑ/</code> (platters), where the post-stress vowel alone carries the grammatical difference (Grayson 2012, p. 266, n. 306). Everywhere else, the paths converge.</p>
 
 						<p>One exception overrides the rest. When unstressed ⟨а⟩ or ⟨о⟩ is the first letter of the word, it reads as <code>/ɑ/</code> however far it sits from the stress (Grayson 2012, p. 97). In огород <code>/ɑ ɡɑ ˈrot/</code> (vegetable garden), the initial ⟨о⟩ sits two syllables before the stress, where you would expect <code>[ʌ]</code>, and it stays <code>/ɑ/</code> because it begins the word.</p>
 

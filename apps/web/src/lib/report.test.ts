@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAX_BODY, REPORT_ADDRESS, plainText, reportBody, reportHref, reportSubjectLine, type ReportSubject } from './report';
+import { MAX_BODY, MAX_HREF, REPORT_ADDRESS, plainText, reportBody, reportCopyText, reportDetails, reportFitsEmail, reportHref, reportSubjectLine, type ReportSubject } from './report';
 import { ILYA_VERSION } from './version';
 
 const word: ReportSubject = {
@@ -44,6 +44,7 @@ describe('the Report link (lib/report.ts)', () => {
 		expect(href).toContain('%0D%0A');
 		expect(href).not.toMatch(/[\s<>"]/);
 		expect(decodeURIComponent(href.split('&body=')[1])).toBe(reportBody(word, 'en'));
+		expect(decodeURIComponent(reportHref(word, 'en', 'Hi').split('&body=')[1])).toBe(reportBody(word, 'en', undefined, 'Hi'));
 	});
 
 	it('caps a long observation so the link stays short', () => {
@@ -62,5 +63,43 @@ describe('the Report link (lib/report.ts)', () => {
 		expect(body).toContain(`Version: ${ILYA_VERSION} (build abc1234)`);
 		expect(body).not.toMatch(/Song:|Observation:|Word:/);
 		expect(reportHref(general, 'fr').startsWith(`mailto:${REPORT_ADDRESS}?subject=`)).toBe(true);
+	});
+
+	// Lane 167: the Report panel. No instruction line in the body; the singer's words first; Copy carries address and subject.
+	it('puts no instruction text in the body, only the details when the singer wrote nothing', () => {
+		for (const lang of ['en', 'fr'] as const) {
+			const body = reportBody(word, lang, 'abc1234');
+			expect(body.startsWith(lang === 'en' ? 'Details from Ilya:' : 'Détails fournis par Ilya')).toBe(true);
+			expect(body).not.toMatch(/Write what you see|Écrivez ce que vous voyez|press Send|appuyez sur Envoyer/);
+		}
+	});
+
+	it('puts the singer’s words first, a blank line, then the details, with CRLF line ends', () => {
+		const body = reportBody(word, 'en', 'abc1234', 'The е is [e]\nnot [ɛ].  ');
+		expect(body.startsWith('The е is [e]\r\nnot [ɛ].\r\n\r\nDetails from Ilya:\r\nSong: ')).toBe(true);
+		expect(body).not.toMatch(/[^\r]\n/);
+	});
+
+	it('lists the same details the panel shows', () => {
+		const details = reportDetails(word, 'en', 'abc1234');
+		expect(details[0]).toBe('Song: Сирень · Rachmaninoff');
+		expect(details.at(-1)).toBe(`Version: ${ILYA_VERSION} (build abc1234)`);
+		expect(reportBody(word, 'en', 'abc1234')).toBe(['Details from Ilya:', ...details].join('\r\n'));
+	});
+
+	it('copies the address, the subject, the words, and the details as plain LF text', () => {
+		const en = reportCopyText(word, 'en', 'Hello', 'abc1234');
+		expect(en.split('\n').slice(0, 5)).toEqual([`To: ${REPORT_ADDRESS}`, 'Subject: Ilya report: сирень', '', 'Hello', '']);
+		expect(en).not.toContain('\r');
+		const fr = reportCopyText(word, 'fr', '', 'abc1234');
+		expect(fr.startsWith(`À\u00a0: ${REPORT_ADDRESS}\nObjet\u00a0: Signalement Ilya\u00a0: сирень\n\nDétails`)).toBe(true);
+	});
+
+	it('offers email only while the encoded link fits, counting Cyrillic at its encoded length', () => {
+		expect(reportFitsEmail(word, 'en', 'short')).toBe(true);
+		const cyr = 'ж'.repeat(400);
+		expect(cyr.length).toBeLessThan(MAX_HREF);
+		expect(reportFitsEmail(word, 'en', cyr)).toBe(reportHref(word, 'en', cyr).length <= MAX_HREF);
+		expect(reportFitsEmail(word, 'en', 'ж'.repeat(1000))).toBe(false);
 	});
 });
