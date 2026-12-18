@@ -28,7 +28,8 @@ describe('reasons', () => {
     ['blocked-l', 'алви', 1],
     ['boundary-hard-sign', 'подъём', 2],
     ['boundary-prefix', 'обвить', 1],
-    ['no-soft-follower', 'мать', 0],
+    ['no-soft-follower', 'кровь', 0],
+    ['hard-set-vowel', 'мать', 0],
     ['always-soft', 'час', 0],
     ['always-hard', 'жил', 0],
   ];

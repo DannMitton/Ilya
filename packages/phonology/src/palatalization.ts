@@ -67,6 +67,7 @@ export type PalReason =
   | 'boundary-prefix'
   | 'no-soft-follower'
   | 'word-final'
+  | 'hard-set-vowel'
   | 'always-soft'
   | 'always-hard'
   | 'lexical-soft'
@@ -86,7 +87,7 @@ export const SOFT_REASONS: ReadonlySet<PalReason> = new Set<PalReason>([
 /** Reasons that mean the consonant is hard. */
 export const HARD_REASONS: ReadonlySet<PalReason> = new Set<PalReason>([
   'blocked-class', 'blocked-n', 'blocked-r', 'blocked-l', 'boundary-hard-sign', 'boundary-prefix',
-  'no-soft-follower', 'word-final', 'always-hard', 'reflexive-hard', 'lexical-hard', 'loanword-hard', 'adjectival-stage-hard',
+  'no-soft-follower', 'word-final', 'hard-set-vowel', 'always-hard', 'reflexive-hard', 'lexical-hard', 'loanword-hard', 'adjectival-stage-hard',
 ]);
 
 /** The softness a reason implies; null for a reason that implies none (`cluster`). */
@@ -205,7 +206,8 @@ export function computePalatalization(input: PalInput): PalMap {
     const nx = chars[i + 1];
     if (nx === undefined || !CONSONANTS.has(nx)) {
       // The word boundary stops softening (Grayson p. 206, boundary 5); a word-final consonant has no sound after it to name.
-      put(i, false, nx === 'ъ' ? 'boundary-hard-sign' : nx === undefined ? 'word-final' : 'no-soft-follower');
+      // A vowel letter of the hard series (а, о, у, ы, э) carries no palatalization to give (Dann, 2026-12-18: vowels come from a set; only consonants are hard or soft).
+      put(i, false, nx === 'ъ' ? 'boundary-hard-sign' : nx === undefined ? 'word-final' : VOWELS.has(nx) ? 'hard-set-vowel' : 'no-soft-follower');
       continue;
     }
     if (!map.get(i + 1)?.soft) {
@@ -283,7 +285,7 @@ export function annotatePalatalization(
     const pal = map.get(pos);
     if (!pal) continue;
     e.features.baseIpa = baseOf(e.char);
-    if (pal.reason === 'agent-vowel') e.features.trigger = chars[pos + 1];
+    if (pal.reason === 'agent-vowel' || pal.reason === 'hard-set-vowel') e.features.trigger = chars[pos + 1];
     else if (
       pal.reason.startsWith('regressive') || pal.reason.startsWith('blocked') || pal.reason === 'geminate' ||
       pal.reason === 'r-front-stressed' || pal.reason === 'look-alike-root' || pal.reason === 'boundary-prefix'

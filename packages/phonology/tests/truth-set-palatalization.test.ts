@@ -53,7 +53,7 @@ const GROUPS: Array<{ title: string; rows: Row[] }> = [
       // p. 210: the limits.
       { w: 'сто\'л', src: 'G p. 210', g: 'stoɫ', c: [['л', 1, false, 'word-final']] },
       { w: 'сто\'ль', src: 'G p. 210', g: 'stolʲ', c: [['л', 1, true, 'agent-soft-sign']] },
-      { w: 'ма\'ть', src: 'G p. 210', g: 'mɑtʲ', c: [['м', 1, false, 'no-soft-follower']] },
+      { w: 'ма\'ть', src: 'G p. 210', g: 'mɑtʲ', c: [['м', 1, false, 'hard-set-vowel']] },
       { w: 'мя\'ть', src: 'G p. 210', g: 'mʲatʲ', c: [['м', 1, true, 'agent-vowel']] },
       { w: 'большо\'й', src: 'G p. 210', g: 'bɑlʲ ˈʃoj', c: [['л', 1, true, 'agent-soft-sign']] },
       { w: 'сестрё\'нка', src: 'G p. 210; Grayson, personal communication, February 2026', g: 'sʲi ˈsʲtʲrʲon kɑ', c: [['с', 2, true, 'regressive-dental'], ['т', 1, true, 'regressive-dental-dp-differs'], ['р', 1, true, 'agent-vowel']] },

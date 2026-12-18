@@ -355,7 +355,9 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
   // Implication lookup (optional; absence is valid for some processes). The articulatory sentences keyed
   // soft:* and hard:л (pp. 204-205) are no longer reached: a palatalization comment is exactly its ratified
   // string (row 175 step 3), and the desk rules whether those sentences return or retire.
-  const implication = _data.implications?.[processKey] || null;
+  // Lane 166: "the most reduced vowel in Russian" describes [ʌ] alone (Grayson p. 108); a remote or post-stress [ɪ] or [i] gets no such sentence.
+  const reducedOnly = (rule === 'remote' || rule === 'post-stress-immediate') && ipa !== 'ʌ';
+  const implication = reducedOnly ? null : _data.implications?.[processKey] || null;
 
   // Template variables available for substitution
   const vars = {

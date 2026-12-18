@@ -462,11 +462,11 @@
     },
     "pretonic:а": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in the pretonic syllable like it does here, it always reduces to [{ipa}] (akanye).",
+        "template": "In the syllable just before the stress, ⟨а⟩ keeps its full sound, [ɑ].",
         "citation": "p. 97"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, dans la syllabe immédiatement avant l’accent, il se réduit toujours à [{ipa}] (akanié).",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨а⟩ garde son plein [ɑ].",
         "citation": "p. 97"
       },
       "standalone": true
@@ -528,11 +528,11 @@
     },
     "initial:а": {
       "en": {
-        "template": "When ⟨{char}⟩ begins the word unstressed like it does here, it sounds like [{ipa}] (akanye).",
+        "template": "At the start of a word, ⟨а⟩ keeps its full sound, [ɑ], even away from the stress.",
         "citation": "p. 97"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩, inaccentué, commence le mot comme ici, il se prononce [{ipa}] (akanié).",
+        "template": "En début de mot, ⟨а⟩ garde son plein [ɑ], même loin de l’accent.",
         "citation": "p. 97"
       },
       "standalone": true
@@ -638,11 +638,11 @@
     },
     "post-stress-immediate:а": {
       "en": {
-        "template": "When ⟨{char}⟩ falls after the stressed syllable like it does here, it always reduces to [{ipa}].",
+        "template": "Right after the stressed syllable, ⟨а⟩ keeps its full sound, [ɑ].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, après la syllabe accentuée, il se réduit toujours à [{ipa}].",
+        "template": "Juste après la syllabe accentuée, ⟨а⟩ garde son plein [ɑ].",
         "citation": "pp. 108–112"
       },
       "standalone": true
@@ -1785,6 +1785,17 @@
       },
       "standalone": true
     },
+    "hard-set-vowel": {
+      "en": {
+        "template": "⟨{char}⟩ stays [{ipa}]: ⟨{trigger}⟩, a vowel from the hard series, does not soften it.",
+        "citation": "p. 206"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ reste [{ipa}] : ⟨{trigger}⟩, une voyelle de la série dure, ne le palatalise pas.",
+        "citation": "p. 206"
+      },
+      "standalone": true
+    },
     "word-final": {
       "en": {
         "template": "⟨{char}⟩ stays [{ipa}]: nothing softens it here.",
@@ -1820,16 +1831,6 @@
     }
   },
   "implications": {
-    "pretonic:а": {
-      "en": {
-        "template": "[{ipa}] is more open and centralized than the full stressed /ɑ/.",
-        "citation": "pp. 108–109"
-      },
-      "fr": {
-        "template": "[{ipa}] est plus ouvert et plus centralisé que le /ɑ/ pleinement accentué.",
-        "citation": "pp. 108–109"
-      }
-    },
     "pretonic:о": {
       "en": {
         "template": "[{ipa}] is more open and centralized than the full stressed /ɑ/.",
@@ -1881,16 +1882,6 @@
       }
     },
     "remote:э": {
-      "en": {
-        "template": "[{ipa}] is the most reduced vowel in Russian; it should sound neutral and centralized.",
-        "citation": "pp. 108–112"
-      },
-      "fr": {
-        "template": "[{ipa}] est la voyelle la plus réduite du russe; elle doit sonner neutre et centralisée.",
-        "citation": "pp. 108–112"
-      }
-    },
-    "post-stress-immediate:а": {
       "en": {
         "template": "[{ipa}] is the most reduced vowel in Russian; it should sound neutral and centralized.",
         "citation": "pp. 108–112"

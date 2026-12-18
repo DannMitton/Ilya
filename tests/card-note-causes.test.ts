@@ -49,3 +49,26 @@ it('after-hard е says unstressed, as ruled', () => {
   expect(DATA.processes['after-hard:е'].en.template).toBe('When ⟨{char}⟩ is unstressed and follows ⟨ж⟩, ⟨ш⟩, or ⟨ц⟩, it shifts to [{ipa}].');
   expect(DATA.processes['after-hard:е'].fr.template).toBe('Lorsque ⟨{char}⟩, inaccentué, suit ⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩, il passe à [{ipa}].');
 });
+
+const vowels = (word: string, stress: number) => GraysonEngine.transcribe(word, stress).transcriptionLog.filter((e) => e.features.type === 'vowel');
+const en = (e: unknown) => (composeBlurb(e as never)!.blurb as { en: string }).en;
+
+describe('⟨а⟩ keeps its full [ɑ] next to the stress and at the start of a word (Grayson p. 97; Dann, 2026-12-18)', () => {
+  it('какой: just before the stress', () => {
+    const a = vowels('какой', 1)[0];
+    expect(en(a)).toBe('In the syllable just before the stress, ⟨а⟩ keeps its full sound, [ɑ].');
+  });
+  it('мама: right after the stress', () => {
+    const a = vowels('мама', 0)[1];
+    expect(en(a)).toBe('Right after the stressed syllable, ⟨а⟩ keeps its full sound, [ɑ].');
+  });
+  it('апельсин: at the start of a word, away from the stress', () => {
+    const a = vowels('апельсин', 2)[0];
+    expect(en(a)).toBe('At the start of a word, ⟨а⟩ keeps its full sound, [ɑ], even away from the stress.');
+  });
+});
+
+describe('"the most reduced vowel" is said of [ʌ] alone', () => {
+  it('комната: the remote [ʌ] keeps it', () => expect(en(vowels('комната', 0)[2])).toContain('the most reduced vowel in Russian'));
+  it('поле: the post-stress [ɪ] does not', () => expect(en(vowels('поле', 0)[1])).not.toContain('most reduced'));
+});
