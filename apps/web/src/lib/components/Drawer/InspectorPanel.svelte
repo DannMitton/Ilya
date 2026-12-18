@@ -1173,7 +1173,7 @@
 											role="option"
 											aria-selected={selectedCellIndex === re.index}
 											tabindex={focusedCellIndex === re.index ? 0 : -1}
-											data-cell-id="{word.lineIndex}-{word.wordIndex}-{re.index}"
+											data-cell-id="{word.lineIndex}-{word.wordIndex}-{re.index}" aria-label={re.ipa ? undefined : `${re.char}, ${t('inspector.noSound', language)}`}
 											onclick={() => handleCellClick(re.index)}
 											onmouseenter={isDraggable ? () => handleDragAtomEnter(re.index) : undefined}
 											onmouseleave={isDraggable ? handleDragAtomLeave : undefined}
@@ -1184,7 +1184,7 @@
 										>
 											<span class="atom-char">{re.char}</span>
 											<span class="atom-arrow">↓</span>
-											<span class="atom-ipa">{re.ipa || '∅'}</span>
+											<span class="atom-ipa" style:color={re.ipa ? undefined : 'var(--ink-tertiary)'}>{re.ipa || '–'}</span><!-- a letter with no sound of its own: a muted en dash, never ∅, which reads as [ø] (Dann, 2026-12-17) -->
 											{#if shouldShowYoSigil(re)}
 												<!-- svelte-ignore a11y_no_static_element_interactions -->
 												<span
@@ -1247,12 +1247,12 @@
 										role="option"
 										aria-selected={selectedCellIndex === re.index}
 										tabindex={focusedCellIndex === re.index ? 0 : -1}
-										data-cell-id="{word.lineIndex}-{word.wordIndex}-{re.index}"
+										data-cell-id="{word.lineIndex}-{word.wordIndex}-{re.index}" aria-label={re.ipa ? undefined : `${re.char}, ${t('inspector.noSound', language)}`}
 										onclick={() => handleCellClick(re.index)}
 									>
 										<span class="atom-char">{re.char}</span>
 										<span class="atom-arrow">↓</span>
-										<span class="atom-ipa">{re.ipa || '∅'}</span>
+										<span class="atom-ipa" style:color={re.ipa ? undefined : 'var(--ink-tertiary)'}>{re.ipa || '–'}</span><!-- a letter with no sound of its own: a muted en dash, never ∅, which reads as [ø] (Dann, 2026-12-17) -->
 									</button>
 								</div>
 							</div>
@@ -1295,7 +1295,7 @@
 					>
 						<span class="drag-ghost-char">{dragEntry.char}</span>
 						<span class="drag-ghost-arrow">↓</span>
-						<span class="drag-ghost-ipa">{dragEntry.ipa || '∅'}</span>
+						<span class="drag-ghost-ipa" style:color={dragEntry.ipa ? undefined : 'var(--ink-tertiary)'}>{dragEntry.ipa || '–'}</span>
 					</div>
 				{/if}
 			{/if}
@@ -1375,7 +1375,7 @@
 									<p class="blurb-header">
 										<span class="blurb-char">{selectedRibbonEntry.char}</span>
 										<span class="blurb-arrow-sep">→</span>
-										<span class="blurb-ipa">{selectedRibbonEntry.ipa || '∅'}</span>
+										{#if selectedRibbonEntry.ipa}<span class="blurb-ipa">{selectedRibbonEntry.ipa}</span>{:else}<span class="blurb-no-text">{t('inspector.noSound', language)}</span>{/if}
 									</p>
 									{#if hasBlurb(selectedRibbonEntry.entry)}
 										<p class="blurb-text">{@html getBlurbText(selectedRibbonEntry.entry, language)}</p>

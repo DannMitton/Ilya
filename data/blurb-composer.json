@@ -1785,6 +1785,17 @@
       },
       "standalone": true
     },
+    "word-final": {
+      "en": {
+        "template": "⟨{char}⟩ stays [{ipa}] at the end of the word.",
+        "citation": "p. 206"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ reste [{ipa}] en fin de mot.",
+        "citation": "p. 206"
+      },
+      "standalone": true
+    },
     "lexical-exception": {
       "en": {
         "template": "⟨а⟩ sits interpalatally here (between two soft consonants), where the rules usually require a fronted [a]. A known exception is «счастье» and its derivatives: Grayson shares that many Russian speakers keep the dark [ɑ], which he finds less tense and more resonant for singing.",

@@ -66,6 +66,7 @@ export type PalReason =
   | 'boundary-hard-sign'
   | 'boundary-prefix'
   | 'no-soft-follower'
+  | 'word-final'
   | 'always-soft'
   | 'always-hard'
   | 'lexical-soft'
@@ -85,7 +86,7 @@ export const SOFT_REASONS: ReadonlySet<PalReason> = new Set<PalReason>([
 /** Reasons that mean the consonant is hard. */
 export const HARD_REASONS: ReadonlySet<PalReason> = new Set<PalReason>([
   'blocked-class', 'blocked-n', 'blocked-r', 'blocked-l', 'boundary-hard-sign', 'boundary-prefix',
-  'no-soft-follower', 'always-hard', 'reflexive-hard', 'lexical-hard', 'loanword-hard', 'adjectival-stage-hard',
+  'no-soft-follower', 'word-final', 'always-hard', 'reflexive-hard', 'lexical-hard', 'loanword-hard', 'adjectival-stage-hard',
 ]);
 
 /** The softness a reason implies; null for a reason that implies none (`cluster`). */
@@ -203,7 +204,8 @@ export function computePalatalization(input: PalInput): PalMap {
     if (!CONSONANTS.has(c) || map.has(i)) continue;
     const nx = chars[i + 1];
     if (nx === undefined || !CONSONANTS.has(nx)) {
-      put(i, false, nx === 'ъ' ? 'boundary-hard-sign' : 'no-soft-follower');
+      // The word boundary stops softening (Grayson p. 206, boundary 5); a word-final consonant has no sound after it to name.
+      put(i, false, nx === 'ъ' ? 'boundary-hard-sign' : nx === undefined ? 'word-final' : 'no-soft-follower');
       continue;
     }
     if (!map.get(i + 1)?.soft) {

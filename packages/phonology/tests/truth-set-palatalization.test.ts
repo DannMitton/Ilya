@@ -51,7 +51,7 @@ const GROUPS: Array<{ title: string; rows: Row[] }> = [
       { w: 'терпе\'ть', src: 'G p. 209 n. 277 (ratified ⟨р⟩ rule, OPEN.md 2026-11-01 23:53; D&P p. 86 3R(b))', g: 'tʲirʲ ˈpʲetʲ', c: [['р', 1, true, 'r-front-stressed']] },
       { w: 'кирпи\'ч', src: 'G p. 209 n. 277 (ratified ⟨р⟩ rule, OPEN.md 2026-11-01 23:53; D&P p. 86 3R(b))', g: 'kʲirʲ ˈpʲitʃʲ', c: [['р', 1, true, 'r-front-stressed']] },
       // p. 210: the limits.
-      { w: 'сто\'л', src: 'G p. 210', g: 'stoɫ', c: [['л', 1, false, 'no-soft-follower']] },
+      { w: 'сто\'л', src: 'G p. 210', g: 'stoɫ', c: [['л', 1, false, 'word-final']] },
       { w: 'сто\'ль', src: 'G p. 210', g: 'stolʲ', c: [['л', 1, true, 'agent-soft-sign']] },
       { w: 'ма\'ть', src: 'G p. 210', g: 'mɑtʲ', c: [['м', 1, false, 'no-soft-follower']] },
       { w: 'мя\'ть', src: 'G p. 210', g: 'mʲatʲ', c: [['м', 1, true, 'agent-vowel']] },

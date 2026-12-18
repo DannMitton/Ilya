@@ -88,7 +88,7 @@ export function reportBody(s: ReportSubject, language: Language, build: string =
 		lines.push(T('report.body.word', { v: s.word }));
 		if (s.reading) lines.push(T('report.body.reading', { v: s.reading }));
 		if (s.rule) {
-			lines.push(T('report.body.letter', { letter: s.rule.letter, sound: s.rule.sound || '∅' }));
+			lines.push(s.rule.sound ? T('report.body.letter', { letter: s.rule.letter, sound: s.rule.sound }) : T('report.body.letterSilent', { letter: s.rule.letter }));
 			if (s.rule.note) lines.push(T('report.body.rule', { v: cap(plainText(s.rule.note), MAX_FIELD) }));
 			if (s.rule.source) lines.push(T('report.body.source', { v: cap(plainText(s.rule.source), MAX_FIELD) }));
 		}
