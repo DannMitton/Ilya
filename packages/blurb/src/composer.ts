@@ -219,6 +219,8 @@ export function deriveRuleStandard(
     // there is no fallback to a 'soft' or 'hard' key, because a comment inferred from the output gave the
     // wrong reason (the ⟨д⟩ of «неподвижный», "no palatalizing agent nearby"). An entry without a reason is
     // 'unexplained' and gets its identity alone.
+    // blocked-labial names the case at hand first (Dann 2026-12-18): [rʲ] or [lʲ], else the general limit.
+    if (features.palReason === 'blocked-labial') return features.trigger === 'rʲ' ? 'blocked-labial' : features.trigger === 'lʲ' ? 'blocked-labial-l' : 'blocked-labial-other';
     return features.palReason ?? 'unexplained';
   }
 

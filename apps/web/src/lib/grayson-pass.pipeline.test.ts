@@ -47,7 +47,7 @@ describe('cluster palatalization as his prints show it (pp. 26, 209, 310; option
 	['всё', 'ˈfʲsʲo', '/fʲsʲo/', 'p. 277'],
 	['вся', 'ˈfʲsʲɑ', '/fʲsʲɑ/', 'p. 284'],
 	['мне', 'ˈmʲɲɛ', '/mʲɲɛ/', 'p. 329'],
-	['князь', 'ˈkʲɲasʲ', '/kʲɲasʲ/', 'pp. 197, 202'],
+	['князь', 'ˈkɲasʲ', '/kʲɲasʲ/ (p. 209 limit 4 keeps it hard; Dann 2026-12-18, asked of the author)', 'pp. 197, 209'],
 	['девственный', 'ˈdʲefʲsʲtʲ vʲɪn nɨj', '/ˈdʲe fʲsʲtʲvʲɪ nːɨj/', 'p. 246'],
 	['блюдо', 'ˈblʲu dʌ', '/ˈblʲu dʌ/', 'p. 266'],
 	['актёр', 'ɑk ˈtʲor', '/ɑk ˈtʲor/', 'p. 278'],
@@ -153,8 +153,8 @@ describe('the card explains the reflexive [tːs] and a consonant that both voice
 	};
 	it.each([['красться', 'тьс'], ['кажется', 'тс'], ['Уладься', 'дьс']])('%s ⟨%s⟩', (text, char) => {
 		const { b } = note(text, char);
-		expect(b.en).toContain('like ⟨ц⟩, with a lengthened stop: [tːs]');
-		expect(b.fr).toContain('se lit comme ⟨ц⟩');
+		expect(b.en).toContain('one hard sound, like ⟨ц⟩ with a lengthened stop: [tːs]');
+		expect(b.fr).toContain('comme ⟨ц⟩ avec une occlusion allongée');
 	});
 	it('the ⟨ь⟩ of -ться softens nothing (p. 198)', () => expect(note('купаться', 'ь').b.en).toContain('⟨ь⟩ softens nothing'));
 	it('сделать ⟨с⟩ voices and softens (сделка /ˈzʲdʲɛɫ kɑ/, p. 220)', () => {
@@ -200,7 +200,7 @@ describe('desk find 3 (2026-12-18): класс is not русский, and the г
 	const cell = (text: string, char: string, nth = 0) => ((processText(text)[0].words[0] as any).displayLog.filter((e: any) => e.char === char)[nth]);
 	it.each(['класс', 'ссора', 'классический', 'кассета'])('%s ⟨сс⟩ has the root note (pp. 232-233)', (w) => {
 		const silent = (processText(w)[0].words[0] as any).displayLog.find((e: any) => e.features?.geminateSimplified);
-		expect(silent.blurbData.blurb.en).toContain('Grayson reads ⟨сс⟩ inside a root as single');
+		expect(silent.blurbData.blurb.en).toContain('inside a root, a doubled letter is usually sung single');
 		expect(silent.blurbData.blurb.en).not.toContain('русский and every form');
 	});
 	it('русский keeps its own note (p. 233)', () => {
@@ -208,6 +208,6 @@ describe('desk find 3 (2026-12-18): класс is not русский, and the г
 		expect(silent.blurbData.blurb.en).toContain('In русский and every form of it');
 	});
 	it('гость бы ⟨с⟩ names the voiced ⟨т⟩ as its agent, which the next word voiced', () => {
-		expect(cell('гость бы', 'с').blurbData.blurb.en).toBe('⟨с⟩ voices to [zʲ] before the [dʲ], which the next word’s first consonant has voiced: the voicing passes back through the whole final cluster.');
+		expect(cell('гость бы', 'с').blurbData.blurb.en).toBe('⟨с⟩ voices to [zʲ] before the voiced [dʲ] that follows it.');
 	});
 });

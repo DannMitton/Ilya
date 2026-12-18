@@ -21,7 +21,7 @@
  *    keep (ruled by Dann 2026-12-18, "follow his prints"): л only when doubled
  *    (p. 209 rule 1, p. 310); н before a soft н, a soft dental, ч, щ (D&P p. 81
  *    кончать), not a soft velar (p. 288: ангел's [ɲ] is an exception); velars before a soft
- *    velar or н (князь /kʲɲasʲ/, pp. 197, 202), hard before a soft dental
+ *    velar only (p. 209 limit 4; князь p. 197 asked of the author), hard before a soft dental or н
  *    (актёр p. 278, ногти p. 216); labials б п в ф м before a soft labial, a soft
  *    dental, or н (всё /fʲsʲo/ p. 277, мне /mʲɲɛ/ p. 329), hard
  *    before soft р or л (при- /prʲi/ pp. 244, 283, 335; блюдо p. 266).
@@ -152,8 +152,8 @@ const LABIALS = new Set(['б', 'п', 'в', 'ф', 'м']);
 const N_TRIGGERS = new Set(['т', 'д', 'с', 'з', 'н', 'ц', 'ч', 'щ']);
 /**
  * Full-cluster triggers (Grayson pp. 26, 209 opening, 310; ruled by Dann 2026-12-18, option B "follow his prints"):
- * a labial softens before a soft dental or н (всё /fʲsʲo/, мне /mʲɲɛ/);
- * a velar before a soft н (князь /kʲɲasʲ/, pp. 197, 202). н keeps p. 209 rule 3: "dental sonorants do not get regressively
+ * a labial softens before a soft dental or н (всё /fʲsʲo/, мне /mʲɲɛ/). A velar softens only before a soft velar (p. 209
+ * limit 4; Dann 2026-12-18: князь /kʲɲasʲ/, p. 197, is taken as a print slip, asked of the author). н keeps p. 209 rule 3: "dental sonorants do not get regressively
  * palatalized by palatalized velar consonants" (p. 288). Labials stay hard before soft р, л, a velar, or ч
  * (при- /prʲi/ pp. 244, 283, 335, 338; блюдо /ˈblʲu dʌ/ p. 266; голубчик p. 216; p. 310 взбредать /vʲzʲbʲrʲɪ ˈdɑtʲ/ and
  * приблизься are the few prints against this, logged for the author); velars before soft т д с з, р, л, or ч
@@ -257,7 +257,7 @@ export function computePalatalization(input: PalInput): PalMap {
     } else if (VELARS.has(c) || LABIALS.has(c)) {
       const cls = VELARS.has(c) ? VELARS : LABIALS;
       if (cls.has(nx)) reason = 'regressive-homorganic';
-      else if (LABIALS.has(c) ? LABIAL_FULL_CLUSTER.has(nx) : nx === 'н') reason = 'regressive-full-cluster';
+      else if (LABIALS.has(c) && LABIAL_FULL_CLUSTER.has(nx)) reason = 'regressive-full-cluster';
       else { soft = false; reason = VELARS.has(c) ? 'blocked-velar' : 'blocked-labial'; }
     } else if (c === 'т' || c === 'д' || c === 'с' || c === 'з') {
       reason = DP_DIFFERS.has(nx) ? 'regressive-dental-dp-differs' : 'regressive-dental';
