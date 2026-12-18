@@ -965,7 +965,7 @@
 
 						<p>La section 3 a établi les six cibles vocaliques accentuées&#160;: <code>/ɑ/</code>, <code>/ɛ/</code>, <code>/i/</code>, <code>/o/</code>, <code>/u/</code> et <code>[ɨ]</code>. Trois d’entre elles (<code>/i/</code>, <code>/u/</code> et <code>[ɨ]</code>) traversent l’accent sans changer&#160;: elles conservent leur son cardinal, qu’elles soient accentuées ou non. Voilà qui rassurera ceux d’entre nous qui aspirent à des règles fiables en russe chanté. Les trois autres (<code>/ɑ/</code>, <code>/ɛ/</code> et <code>/o/</code>), les plus fréquentes, se transforment lorsqu’elles perdent l’accent. La nature précise de la transformation dépend de deux facteurs&#160;: l’identité de la lettre vocalique au départ, et sa proximité par rapport à la syllabe accentuée.</p>
 
-						<p>Grayson attribue à chaque syllabe une étiquette selon sa proximité avec l’accent. La fiche d’un mot affiche ces noms au-dessus de chaque syllabe. La syllabe juste avant l’accent est la syllabe prétonique immédiate. Toute syllabe plus éloignée est une syllabe prétonique éloignée. Après l’accent, les étiquettes se répondent&#160;: la syllabe qui suit l’accent est la syllabe posttonique immédiate, et toute syllabe au-delà est une syllabe posttonique éloignée.</p>
+						<p>Grayson attribue à chaque syllabe une étiquette selon sa proximité avec l’accent. La fiche d’un mot affiche ces étiquettes au-dessus de chaque syllabe. La syllabe juste avant l’accent est la syllabe prétonique immédiate. Toute syllabe plus éloignée est une syllabe prétonique éloignée. Après l’accent, les étiquettes se répondent&#160;: la syllabe qui suit l’accent est la syllabe posttonique immédiate, et toute syllabe au-delà est une syllabe posttonique éloignée.</p>
 
 						<LearnStressMap {language} />
 
@@ -2999,7 +2999,7 @@
 
 						<p>Section 3 established the six stressed vowel targets: <code>/ɑ/</code>, <code>/ɛ/</code>, <code>/i/</code>, <code>/o/</code>, <code>/u/</code>, and <code>[ɨ]</code>. Three of them (<code>/i/</code>, <code>/u/</code>, and <code>[ɨ]</code>) pass through stress unchanged: they retain their cardinal sound whether they are stressed or not. This will appeal to those of us who yearn for dependable rules in sung Russian. The other three (<code>/ɑ/</code>, <code>/ɛ/</code>, and <code>/o/</code>), the most common, transform when they lose stress. The precise nature of the transformation depends on two factors: the identity of the vowel letter to start, and its proximity to the stressed syllable.</p>
 
-						<p>Grayson assigns each syllable a label relative to its proximity to the stress. A word’s card shows these names above each syllable. The syllable just before the stress is the immediate pre-stress syllable. Any syllable earlier than that is a remote pre-stress syllable. After the stress, the labels mirror these: the next syllable after the stress is the immediate post-stress syllable, and every syllable beyond that is a remote post-stress syllable.</p>
+						<p>Grayson assigns each syllable a label relative to its proximity to the stress. A word’s card shows these labels above each syllable. The syllable just before the stress is the immediate pre-stress syllable. Any syllable earlier than that is a remote pre-stress syllable. After the stress, the labels mirror these: the next syllable after the stress is the immediate post-stress syllable, and every syllable beyond that is a remote post-stress syllable.</p>
 
 						<LearnStressMap {language} />
 
