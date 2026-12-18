@@ -3557,5 +3557,15 @@
     "pos": "name",
     "lemma": "Цзы",
     "source": "supplement"
+  },
+  "подсевать": {
+    "stress": 2,
+    "gloss": {
+      "en": "to plant (more)",
+      "fr": "semer (en complément)"
+    },
+    "pos": "verb",
+    "lemma": "подсевать",
+    "source": "supplement"
   }
 }

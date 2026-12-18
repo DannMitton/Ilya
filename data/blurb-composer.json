@@ -1910,11 +1910,11 @@
     "blocked-labial-other": {
       "en": {
         "template": "⟨{char}⟩ stays [{ipa}] even though the [{trigger}] after it is soft: this is because a labial keeps its hard sound before a soft velar, ⟨ч⟩, ⟨щ⟩, or ⟨ц⟩.",
-        "citation": "pp. 244, 266, 283, 335"
+        "citation": "pp. 209, 216"
       },
       "fr": {
         "template": "⟨{char}⟩ reste [{ipa}] même si le [{trigger}] qui le suit est palatalisé : c’est qu’une labiale ne se palatalise pas devant une vélaire palatalisée, ⟨ч⟩, ⟨щ⟩ ou ⟨ц⟩.",
-        "citation": "pp. 244, 266, 283, 335"
+        "citation": "pp. 209, 216"
       },
       "standalone": true
     },

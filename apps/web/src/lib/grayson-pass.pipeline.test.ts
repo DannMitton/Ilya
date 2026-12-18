@@ -211,3 +211,11 @@ describe('desk find 3 (2026-12-18): класс is not русский, and the г
 		expect(cell('гость бы', 'с').blurbData.blurb.en).toBe('⟨с⟩ voices to [zʲ] before the voiced [dʲ] that follows it.');
 	});
 });
+
+describe('a prefix or preposition dental softens before a soft dental, as his prints show (p. 238; Dann 2026-12-18)', () => run([
+	['отсюда', 'ɑtʲ ˈsʲu dɑ', '/ɑtʲ ˈsʲu dɑ/', 'p. 238'],
+	['подсевать', 'pʌtʲ sʲɪ ˈvɑtʲ', '/pɑtʲ sʲɪ ˈvɑtʲ/ (remote о is [ʌ] by p. 109)', 'p. 238'],
+	['под сенью', '→ pɑtʲ ˈsʲe ɲju', '/pɑtʲ ˈsʲe ɲu/', 'p. 238'],
+	['отстоять', 'ɑts tɑ ˈjatʲ', '/ɑt stɑ ˈjatʲ/', 'p. 238'],
+	['подсказка', 'pɑts ˈkɑs kɑ', '/pɑt ˈskɑ skɑ/', 'p. 238'],
+]));

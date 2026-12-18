@@ -47,7 +47,9 @@ export function crossWordSoftFinal(
   if (!(left.isProclitic ?? proclitics.has(clean))) return null;
   if (!isSoft(rightInitial) || leftFinal.includes('ʲ') || leftFinal === 'ɲ') return null;
   const same = base(leftFinal) === base(rightInitial);
-  if (!same && !FINAL_VZS.has(clean.slice(-1))) return null;
+  // A dental before a soft dental also softens: под сенью /pɑtʲ ˈsʲe ɲu/ (p. 238), as his prints show (Dann 2026-12-18).
+  const dentals = !same && 'tdsz'.includes(base(leftFinal)) && 'tdsz'.includes(base(rightInitial));
+  if (!same && !dentals && !FINAL_VZS.has(clean.slice(-1))) return null;
   if (!same && LABIAL_FINALS.has(base(leftFinal)) && !LABIAL_AGENTS.has(base(rightInitial))) return null;
   return leftFinal === 'n' ? 'ɲ' : leftFinal + 'ʲ';
 }

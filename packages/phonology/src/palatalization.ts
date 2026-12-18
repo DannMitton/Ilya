@@ -21,7 +21,7 @@
  *    keep (ruled by Dann 2026-12-18, "follow his prints"): л only when doubled
  *    (p. 209 rule 1, p. 310); н before a soft н, a soft dental, ч, щ (D&P p. 81
  *    кончать), not a soft velar (p. 288: ангел's [ɲ] is an exception); velars before a soft
- *    velar only (p. 209 limit 4; князь p. 197 asked of the author), hard before a soft dental or н
+ *    velar only (p. 209 limit 4; князь pp. 197, 202 asked of the author), hard before a soft dental or н
  *    (актёр p. 278, ногти p. 216); labials б п в ф м before a soft labial, a soft
  *    dental, or н (всё /fʲsʲo/ p. 277, мне /mʲɲɛ/ p. 329), hard
  *    before soft р or л (при- /prʲi/ pp. 244, 283, 335; блюдо p. 266).
@@ -153,7 +153,7 @@ const N_TRIGGERS = new Set(['т', 'д', 'с', 'з', 'н', 'ц', 'ч', 'щ']);
 /**
  * Full-cluster triggers (Grayson pp. 26, 209 opening, 310; ruled by Dann 2026-12-18, option B "follow his prints"):
  * a labial softens before a soft dental or н (всё /fʲsʲo/, мне /mʲɲɛ/). A velar softens only before a soft velar (p. 209
- * limit 4; Dann 2026-12-18: князь /kʲɲasʲ/, p. 197, is taken as a print slip, asked of the author). н keeps p. 209 rule 3: "dental sonorants do not get regressively
+ * limit 4; Dann 2026-12-18: князь /kʲɲasʲ/, pp. 197, 202, is taken as a print slip, asked of the author). н keeps p. 209 rule 3: "dental sonorants do not get regressively
  * palatalized by palatalized velar consonants" (p. 288). Labials stay hard before soft р, л, a velar, or ч
  * (при- /prʲi/ pp. 244, 283, 335, 338; блюдо /ˈblʲu dʌ/ p. 266; голубчик p. 216; p. 310 взбредать /vʲzʲbʲrʲɪ ˈdɑtʲ/ and
  * приблизься are the few prints against this, logged for the author); velars before soft т д с з, р, л, or ч
@@ -266,7 +266,8 @@ export function computePalatalization(input: PalInput): PalMap {
       reason = 'no-soft-follower';
     }
     // The prefix boundary (p. 249): not crossed, unless the same consonant stands on both sides.
-    if (soft && boundary && boundary.end === i && boundary.kind !== 'vzs' && c !== nx) {
+    // A dental before a soft dental crosses it too: отсюда /ɑtʲ ˈsʲu dɑ/, подсевать (p. 238), отзимовать (p. 221); Dann 2026-12-18.
+    if (soft && boundary && boundary.end === i && boundary.kind !== 'vzs' && c !== nx && !('тдсз'.includes(c) && 'тдсз'.includes(nx) && !'чщ'.includes(chars[i + 2] ?? ''))) {
       if (boundary.kind === 'look-alike') {
         put(i, true, 'look-alike-root', { look: boundary.look, root: boundary.root });
       } else {
