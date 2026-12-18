@@ -979,7 +979,7 @@ export const GraysonEngine = {
   sonorantIPA: new Set(['ɫ', 'l', 'lʲ', 'm', 'mʲ', 'n', 'nʲ', 'ɲ', 'r', 'rʲ', 'j']),
 
   // Voiced obstruents (can trigger voicing of preceding consonants)
-  voicedObstruents: new Set(['b', 'bʲ', 'd', 'dʲ', 'ɡ', 'z', 'zʲ', 'ʒ', 'dʒː']),
+  voicedObstruents: new Set(['b', 'bʲ', 'd', 'dʲ', 'ɡ', 'ɡʲ', 'z', 'zʲ', 'ʒ', 'ʒʲ', 'dʒː', 'dʒʲ', 'dz']),
 
   // /v/ phonemes: "has no assimilative voicing influence of its own,
   // but is influenced by most other consonants" (Grayson p. 214)
@@ -1534,7 +1534,7 @@ export const GraysonEngine = {
             // p. 112). Word-final and before a vowel, the а keeps its usual reading. The rule names the letters ч and щ: сч read
             // [ʃʲʃʲ] keeps [ɑ] (счастливо /ʃʲʃʲɑ ˈsʲlʲi vʌ/, p. 243).
             const afterChShch = prevCharInWord === 'ч' || prevCharInWord === 'щ';
-            if (char === 'а' && afterChShch && vowelFeatures.position !== 'stressed' && effectiveStress >= 0 && followingConsonant) {
+            if (char === 'а' && afterChShch && vowelFeatures.position !== 'stressed' && effectiveStress >= 0 && followingConsonant && !cleanWord.slice(globalIndex, followingConsonantGlobalIndex).includes('-')) { // not across a hyphen (ча-ча-ча)
               const preStress = sylIdx < effectiveStress;
               vowelIpa = preStress && isFollowedByPal ? 'i' : 'ɪ';
               vowelFeatures.exception = 'cha-reduced';
