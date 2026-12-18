@@ -300,7 +300,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-why-syllable" class="run-in">Comprendre pourquoi une syllabe sonne ainsi.</h4>
-							<p>Dans la fiche d’un mot, la rangée de lettres sous le mot réunit chaque syllabe dans son propre cadre, surmonté de sa position par rapport à l’accent tonique, par exemple tonique ou posttonique immédiate, car cette position façonne le son de sa voyelle. Touchez une lettre pour lire la règle qui explique sa sonorité, et la page correspondante dans Grayson. Pour déplacer l’accent tonique, choisissez la syllabe voulue, puis sélectionnez « Dictionnaire », « Compositrice ou compositeur » ou « Mon choix ». LEÇONS enseigne chaque règle en détail.</p>
+							<p>Dans la fiche d’un mot, la rangée de lettres sous le mot réunit chaque syllabe dans son propre cadre, surmonté de sa position par rapport à l’accent tonique, par exemple tonique ou posttonique immédiate, car cette position façonne le son de sa voyelle. Touchez une lettre pour lire la règle qui explique sa sonorité, et la page correspondante dans Grayson. Pour déplacer l’accent tonique, choisissez la syllabe voulue, puis sélectionnez « Dictionnaire », « Compositrice ou compositeur » ou « Mon choix ». LEÇONS enseigne chaque règle en détail, et sa section 4 nomme chaque position.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-move-consonant" class="run-in">Déplacer une consonne d’une syllabe à l’autre.</h4>
@@ -1066,7 +1066,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-why-syllable" class="run-in">See why a syllable sounds as it does.</h4>
-							<p>In a word’s card, the row of letters below the word groups each syllable in its own box, labelled with its place relative to the stress, such as stressed or immediate post-stress, because that place shapes how its vowel sounds. Tap a letter to read the rule behind its sound, with its page in Grayson. To move the stress, choose its syllable and pick Dictionary, Composer, or My assignment. LEARN teaches each rule in full.</p>
+							<p>In a word’s card, the row of letters below the word groups each syllable in its own box, labelled with its place relative to the stress, such as stressed or immediate post-stress, because that place shapes how its vowel sounds. Tap a letter to read the rule behind its sound, with its page in Grayson. To move the stress, choose its syllable and pick Dictionary, Composer, or My assignment. LEARN teaches each rule in full, and its Section 4 names each place.</p>
 						</div>
 						<div class="guide-entry">
 							<!-- [PICTURE]; [CHECK AT FREEZE: phone drag, N204-g-TOUCH-1] -->
