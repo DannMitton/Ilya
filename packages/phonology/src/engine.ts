@@ -1432,7 +1432,7 @@ export const GraysonEngine = {
           if (vowelIpa === null && reflexiveS >= 0 && globalIndex === cleanWord.length - 1) {
             const tsya = /т(ь)?ся$/.test(cleanWord);
             vowelIpa = position === 'stressed' || !tsya ? 'ɑ' : 'ʌ';
-            vowelFeatures.exception = tsya ? 'reflexive' : 'reflexive-sa';
+            vowelFeatures.exception = vowelIpa === 'ʌ' ? 'reflexive' : 'reflexive-sa';
           }
 
           // Check for Old Muscovite velar adjectival suffix -кий/-гий/-хий (Grayson p. 301-303)
@@ -1936,6 +1936,7 @@ export const GraysonEngine = {
         const at = leftWord.ipaSurface.lastIndexOf(leftFinal);
         leftWord.ipaSurface = leftWord.ipaSurface.slice(0, at) + soft + leftWord.ipaSurface.slice(at + leftFinal.length);
         leftWord.softenedFinal = true;
+        leftWord.softenedBy = this.getInitialConsonant(words[i + 1].ipaSurface) ?? '';
       }
     }
 

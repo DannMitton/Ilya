@@ -253,6 +253,8 @@ export function deriveRule(entry: TranscriptionLogEntry): string {
   if (features?.silent && features?.deletionCluster) return 'silent';
   // сейчас's ⟨й⟩, unread by tradition (Grayson p. 288; common-exceptions.ts), not by a cluster rule.
   if (features?.silent && features?.silentByTradition) return 'silent-tradition';
+  // Чайковский's ⟨й⟩, not read after the /i/ that ⟨а⟩ reduces to (Grayson p. 32; engine.ts, jAfterI).
+  if (features?.silent && features?.jAfterI) return 'silent-j-after-i';
   // Step 10: the г of мягк-, лёгк-, легк- is [x] by the root, not by devoicing or by softening (a plain [x] before a soft к too).
   if (features?.lexicalGk) return 'lexical-gk';
   // The г of легч-, мягч- before ч is a hard [x] by the root (Grayson p. 241), not by devoicing.

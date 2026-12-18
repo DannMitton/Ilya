@@ -29,6 +29,8 @@ export interface SurfaceWord {
 	retainedVoicing?: boolean;
 	/** Set by the cross-word pass where a preposition's final takes the next word's softness (Grayson pp. 249-250). */
 	softenedFinal?: boolean;
+	/** The next word's soft initial that softened it. */
+	softenedBy?: string;
 	/** Set by the cross-word pass where с/з merged into this word's first ш/ж (`sibilant-merger.ts`, Grayson pp. 235-236). */
 	mergedInitial?: { from: string; to: string };
 }
@@ -71,6 +73,7 @@ export function writeSurfaceToWord(tw: SurfaceWord): void {
 							if (final) entry.ipa = final;
 							entry.features.soft = true;
 							entry.features.palReason = 'cross-word-preposition';
+							entry.features.trigger = tw.softenedBy ?? '';
 						} else if (devoicingMap[entry.ipa]) {
 							entry.ipa = devoicingMap[entry.ipa];
 							entry.features.finalDevoicing = true;

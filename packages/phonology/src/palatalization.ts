@@ -207,6 +207,7 @@ export function computePalatalization(input: PalInput): PalMap {
     else if (lexicalSoft.has(i)) put(i, true, 'lexical-soft');
     else if (ALWAYS_SOFT.has(c)) put(i, true, 'always-soft');
     else if (ALWAYS_HARD.has(c)) put(i, false, 'always-hard');
+    else if (nx === 'ь' && (c === 'с' || c === 'з') && chars[i + 2] === 'с') continue; // сьс, зьс: decided by the с after it (pass 2)
     else if (nx === 'ь') put(i, true, 'agent-soft-sign');
     else if (nx !== undefined && INDICATORS.has(nx)) put(i, true, 'agent-vowel');
     else if ((c === 'в' || c === 'с' || c === 'з') && nx === 'ъ' && chars[i + 2] !== undefined && IOTATED.has(chars[i + 2])) {
@@ -220,6 +221,13 @@ export function computePalatalization(input: PalInput): PalMap {
     const c = chars[i];
     if (!CONSONANTS.has(c) || map.has(i)) continue;
     const nx = chars[i + 1];
+    // сьс, зьс: "the internal soft sign ... does not indicate palatalization. If the second /s/ of the cluster is hard, then the
+    // whole cluster is pronounced as a hard, doubled /s/" (Grayson p. 233): приблизься, украсься /u ˈkrɑ sːɑ/.
+    if (nx === 'ь' && (c === 'с' || c === 'з') && chars[i + 2] === 'с') {
+      const soft = map.get(i + 2)?.soft ?? false;
+      put(i, soft, soft ? 'geminate' : 'no-soft-follower');
+      continue;
+    }
     if (nx === undefined || !CONSONANTS.has(nx)) {
       // The word boundary stops softening (Grayson p. 206, boundary 5); a word-final consonant has no sound after it to name.
       // A vowel letter of the hard series (а, о, у, ы, э) carries no palatalization to give (Dann, 2026-12-18: vowels come from a set; only consonants are hard or soft).
