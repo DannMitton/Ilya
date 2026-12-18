@@ -1379,11 +1379,11 @@ export const GraysonEngine = {
             vowelFeatures.exception = 'aya-suffix';
           }
 
-          // Reflexive я is [ʌ] only in -ться/-тся (Grayson p. 109), else [ɑ] (улёгся, грызся, pp. 216, 233; ruled 2026-12-18)
-          if (vowelIpa === null && reflexiveS >= 0 && globalIndex === cleanWord.length - 1) {
+          // Reflexive я: [ʌ] in -ться/-тся (p. 109); else [ɑ] right after the stress (улёгся, грызся, pp. 216, 233) and [ʌ] further
+          if (vowelIpa === null && reflexiveS >= 0 && globalIndex === cleanWord.length - 1) { // (вьющийся /sʌ/ p. 197, p. 282; lane 169)
             const tsya = /т(ь)?ся$/.test(cleanWord);
-            vowelIpa = position === 'stressed' || !tsya ? 'ɑ' : 'ʌ';
-            vowelFeatures.exception = vowelIpa === 'ʌ' ? 'reflexive' : 'reflexive-sa';
+            vowelIpa = tsya ? 'ʌ' : position === 'stressed' || position === 'posttonic-immediate' ? 'ɑ' : 'ʌ';
+            vowelFeatures.exception = tsya ? 'reflexive' : vowelIpa === 'ɑ' ? 'reflexive-sa' : 'reflexive-remote';
           }
 
           // Check for Old Muscovite velar adjectival suffix -кий/-гий/-хий (Grayson p. 301-303)
@@ -1480,7 +1480,7 @@ export const GraysonEngine = {
             vowelFeatures.afterHard = ['ж', 'ш', 'ц'].includes(prevConsonantForFeatures as string);
             if (globalIndex === 0 && position === 'remote' && (char === 'а' || char === 'о')) vowelFeatures.position = 'initial'; // [ɑ] however far from the stress (Grayson p. 97)
             // Unstressed а after the letter ч or щ (Grayson pp. 101, 112, 128; unstressed-a-endings.ts)
-            const cha = vowelFeatures.position !== 'stressed' && effectiveStress >= 0 && followingConsonant ? chaReduced(cleanWord, wordChars, globalIndex, followingConsonantGlobalIndex, sylIdx < effectiveStress, isFollowedByPal, (c) => this.isConsonant(c)) : null;
+            const jNext = 'еёюя'.includes(wordChars[globalIndex + 1] ?? '-'), cha = vowelFeatures.position !== 'stressed' && effectiveStress >= 0 && (followingConsonant || jNext) ? chaReduced(cleanWord, wordChars, globalIndex, followingConsonant ? followingConsonantGlobalIndex : globalIndex + 1, sylIdx < effectiveStress, isFollowedByPal || jNext, (c) => this.isConsonant(c)) : null; // before /j/ too (p. 101)
             if (cha) { vowelIpa = cha.ipa; vowelFeatures.exception = 'cha-reduced'; if (cha.jAt !== undefined) jAfterI.add(cha.jAt); }
             else vowelIpa = this.transcribeVowel(char, vowelFeatures.position, isPrecededByPal, isFollowedByPal, prevConsonantForFeatures);
             if (vowelFeatures.position === 'stressed' && (char === 'е' || char === 'э') && vowelIpa === 'e') vowelFeatures.closedBySoft = true; // the [e] of pp. 106-107: a soft sound follows (lane 166)

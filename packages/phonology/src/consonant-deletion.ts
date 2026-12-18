@@ -116,7 +116,7 @@ const RULES: readonly DeletionRule[] = [
   { cluster: 'нтц', silent: 1, page: 'p. 243' },
   { cluster: 'рдц', silent: 1, page: 'p. 243' },
   { cluster: 'лнц', silent: 0, page: 'p. 246', applies: inStems(LNTS_STEMS, 'лнц') },
-  { cluster: 'цз', silent: 1, page: 'p. 223' }, // Лао Цзы /ɫɑo ˈdzɨ/: the з voices the ц and merges into it
+  { cluster: 'цз', silent: 1, page: 'p. 223', applies: (w, at) => !/[еёиюяь]/.test(w[at + 2] ?? '') }, // Лао Цзы /ɫɑo ˈdzɨ/: the з voices the ц and merges into it; a soft з (байцзю) is not shown merging
 ];
 
 /** русский in every form: the second ⟨с⟩ of the stem русск- is not read (p. 233). Not этрусский, which keeps /sʲː/ (p. 233). */

@@ -8,7 +8,8 @@
  * 2. Unstressed а after ч or щ (pp. 101, 112, 128): before a hard consonant it is [ɪ] (часы /tʃɪ ˈsɨ/, в часы /f‿tʃɪ ˈsɨ/
  *    p. 22, человек); before a soft consonant or й it is /i/ before the stress (чадить /tʃʲi ˈdʲitʲ/, щавель p. 101;
  *    Чайковский /tʃʲi ˈkofʲ sʲkʲij/ pp. 32, 308, 310) and [ɪ] after it ("post-stress even when interpalatal", p. 112).
- *    Word-final and before a vowel, the а keeps its usual reading. The rule names the letters ч and щ: сч read [ʃʲʃʲ] keeps
+ *    The /j/ of a following е, ё, ю, я counts as soft ("including /j/", p. 101: чаёвничать, ворочаемся). Word-final
+ *    and in a hyphenated word, the а keeps its usual reading. The rule names the letters ч and щ: сч read [ʃʲʃʲ] keeps
  *    [ɑ] (счастливо /ʃʲʃʲɑ ˈsʲlʲi vʌ/, p. 243). The й after that /i/ is not read before a consonant (Чайковский, p. 32;
  *    сейчас p. 288: "deleted due to the preceding, closed /i/ and the subsequent, palatalized" consonant).
  *
@@ -32,9 +33,14 @@ export function isAyaSuffixVowel(cleanWord: string, charIndex: number, lookup: A
     if (/(ть|ти|чь)(ся|сь)?$/.test(lemma)) return false; // a verbal adverb of an infinitive
     if (pos !== 'noun' && pos !== 'name') return true;
     if (/(ой|ый|ий)$/.test(lemma)) return true;
-    // A noun in -ая is adjectival when it declines like an adjective: столовая, столовой (стая, стаи is not)
-    const g = /(ая|яя)$/.test(lemma) ? lookupStress(lemma.slice(0, -2) + (lemma.endsWith('яя') ? 'ей' : 'ой')) : null;
-    return g ? entriesOf(g).some((x) => (x.lemma ?? x.l ?? '').toLowerCase() === lemma) : false;
+    // A noun in -ая is adjectival when it declines like an adjective: столовой, столовую (стая, стаи is not). The
+    // accusative -ую/-юю is tried too, because ванной is also a form of ванна (lane 169, Fable review: ванная, прихожая).
+    if (!/(ая|яя)$/.test(lemma)) return false;
+    const stem = lemma.slice(0, -2), soft = lemma.endsWith('яя');
+    return [soft ? 'ей' : 'ой', soft ? 'юю' : 'ую'].some((end) => {
+      const g = lookupStress(stem + end);
+      return g ? entriesOf(g).some((x) => (x.lemma ?? x.l ?? '').toLowerCase() === lemma) : false;
+    });
   });
 }
 
@@ -48,7 +54,7 @@ export function chaReduced(
 ): { ipa: 'i' | 'ɪ'; jAt?: number } | null {
   const prev = chars[at - 1];
   if (chars[at] !== 'а' || (prev !== 'ч' && prev !== 'щ') || consonantAt < 0) return null;
-  if (cleanWord.slice(at, consonantAt).includes('-')) return null; // not across a hyphen (ча-ча-ча)
+  if (cleanWord.includes('-')) return null; // not in a hyphenated word: ча-ча-ча, ампер-час (its part keeps its own stress)
   const ipa = preStress && followedBySoft ? 'i' : 'ɪ';
   const after = chars[consonantAt + 1];
   return ipa === 'i' && chars[consonantAt] === 'й' && after !== undefined && isConsonant(after) ? { ipa, jAt: consonantAt } : { ipa };

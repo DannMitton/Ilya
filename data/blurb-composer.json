@@ -1953,12 +1953,23 @@
     },
     "reflexive-sa": {
       "en": {
-        "template": "In the reflexive ending -ся, ⟨я⟩ keeps its full sound, [ɑ].",
+        "template": "Right after the stressed syllable, the ⟨я⟩ of the reflexive ending -ся keeps its full sound, [ɑ].",
         "citation": "pp. 109, 216"
       },
       "fr": {
-        "template": "Dans la terminaison réfléchie -ся, ⟨я⟩ garde son plein [ɑ].",
+        "template": "Juste après la syllabe accentuée, le ⟨я⟩ de la terminaison réfléchie -ся garde son plein [ɑ].",
         "citation": "pp. 109, 216"
+      },
+      "standalone": true
+    },
+    "reflexive-remote": {
+      "en": {
+        "template": "Further from the stress, the ⟨я⟩ of the reflexive ending -ся reduces to [ʌ].",
+        "citation": "pp. 197, 282"
+      },
+      "fr": {
+        "template": "Plus loin de l’accent, le ⟨я⟩ de la terminaison réfléchie -ся se réduit à [ʌ].",
+        "citation": "pp. 197, 282"
       },
       "standalone": true
     },

@@ -87,7 +87,9 @@ export function reflexiveParticleAt(word: string, lookup: ReflexiveLookup | null
     const reflexive = entries.some((e) => {
       if (e.pos === 'name') return false;
       const lemma = e.lemma.toLowerCase();
-      return lemma.endsWith('ся') || (lemma.endsWith('сь') && e.pos === 'verb');
+      // A verb (-ться, -тись, -чься) or a participle or adjectival noun (вьющийся, учащийся); not a noun that merely ends
+      // in -ся (бабуся, клюся: lane 169, Fable review), whose я is the ordinary unstressed я.
+      return /(ть|ти|чь)(ся|сь)$/.test(lemma) || /(ий|ый|ой)ся$/.test(lemma) || (lemma.endsWith('сь') && e.pos === 'verb');
     });
     return reflexive ? at : -1;
   }

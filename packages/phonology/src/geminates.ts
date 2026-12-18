@@ -50,14 +50,14 @@ const RULES: readonly GeminateRule[] = [
   { pair: 'бб', page: 'p. 228', single: (w, at) => 'иеё'.includes(w[at + 2] ?? '') && !w.startsWith('обб') },
   { pair: 'кк', page: 'p. 229', single: outside(['мокко']) },
   { pair: 'лл', page: 'p. 229', single: (w) => outside(['мулл', 'эллин'])(w) && w !== 'вилл' },
-  { pair: 'мм', page: 'p. 230', single: outside(['сумм', 'симметр', 'гумм']) }, // гумми /ˈgum mʲi/ (p. 145)
+  { pair: 'мм', page: 'p. 230', single: outside(['сумм', 'симметр', 'гумми']) }, // гумми /ˈgum mʲi/ (p. 145)
   { pair: 'пп', page: 'p. 230' },
   { pair: 'фф', page: 'p. 231', single: outside(['диффам']) },
   // НН, СС, ТТ in a root: single or double by word, so only the words Grayson prints single (pp. 232-234). His doubled
   // prints stay double: ванна, тонне, длинный, ванн; касса, массив, этрусский, масс; гетто, Аттика, оттуда, оттиск.
   { pair: 'нн', page: 'p. 232', single: (w) => /^(аннал|теннис)/.test(w) || w === 'тонн' },
   { pair: 'сс', page: 'p. 233', single: (w, at) => /^(глиссанд|кассет|класс|ссор)/.test(w) && at === w.indexOf('сс') },
-  { pair: 'тт', page: 'p. 234', single: (w) => /^(атташе|либретт)/.test(w) },
+  { pair: 'тт', page: 'p. 234', single: (w) => /^(атташе|либреттист)/.test(w) },
 ];
 
 /** The first letters of the doubled pairs this word reads as one consonant, by index, each with its page. */

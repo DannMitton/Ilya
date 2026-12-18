@@ -32,10 +32,11 @@ describe('post-stress я is [ɪ], [jɪ] after a vowel, word-final included (p. 2
 	['начиная', 'nʌ tʃʲi ˈnɑ jɪ', '/nɑ tʃʲi ˈnɑ jɪ/', 'p. 272'],
 	['бросая', 'brɑ ˈsɑ jɪ', '/brɑ ˈsɑ jɪ/', 'p. 272'],
 	['красивая', 'krɑ ˈsʲi vɑ jɑ', '-ая always /ɑ jɑ/', 'p. 266'],
-	['засмеявшаяся', 'zʌsʲ mʲi ˈjɑf ʃɑ jɑ sɑ', '-аяся /ɑ jɑ/', 'pp. 266, 341'],
+	['засмеявшаяся', 'zʌsʲ mʲi ˈjɑf ʃɑ jɑ sʌ', '/zʌ sʲmʲi ˈjɑ vʃɑ jɑ sʌ/', 'pp. 266, 341'],
+	['вьющийся', 'ˈvʲju ʃʲʃʲij sʌ', '/ˈvʲju ʃʲʃʲij sʌ/ (-ся far from the stress)', 'p. 197'],
 ]));
 
-describe('reflexive -ся: [ʌ] only in -ться/-тся (p. 109), [ɑ] after every other consonant', () => run([
+describe('reflexive -ся: [ʌ] in -ться/-тся (p. 109); else [ɑ] right after the stress, [ʌ] further (pp. 197, 282)', () => run([
 	['улёгся', 'u ˈlʲok sɑ', '/u ˈlʲok sɑ/', 'p. 216'],
 	['режься', 'ˈrʲɛʃ sɑ', '/ˈrʲɛʃ sɑ/', 'p. 218'],
 	['приблизься', 'prʲib ˈlʲis sɑ', '/pʲrʲi ˈbʲlʲi sːɑ/ (сьс hard, p. 233)', 'p. 233'],
