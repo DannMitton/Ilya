@@ -442,21 +442,21 @@
     },
     "stressed-interpalatal:е": {
       "en": {
-        "template": "When ⟨{char}⟩ sits sandwiched between two palatalizing agents (interpalatally) like it does here, it fronts to [{ipa}].",
+        "template": "⟨{char}⟩ is [ɛ] by default, but before the soft sound that follows it here, the tongue fronts in anticipation, closing it to [{ipa}].",
         "citation": "pp. 106–107"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ est encadré, comme ici, par deux agents palatalisateurs (environnement interpalatal), il s’antériorise en [{ipa}].",
+        "template": "⟨{char}⟩ se prononce [ɛ] par défaut, mais devant le son palatalisé qui le suit ici, la langue s’avance par anticipation et le ferme en [{ipa}].",
         "citation": "pp. 106–107"
       }
     },
     "stressed-interpalatal:э": {
       "en": {
-        "template": "When ⟨{char}⟩ sits sandwiched between two palatalizing agents (interpalatally) like it does here, it fronts to [{ipa}].",
+        "template": "⟨{char}⟩ is [ɛ] by default, but before the soft sound that follows it here, the tongue fronts in anticipation, closing it to [{ipa}].",
         "citation": "pp. 106–107"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ est encadré, comme ici, par deux agents palatalisateurs (environnement interpalatal), il s’antériorise en [{ipa}].",
+        "template": "⟨{char}⟩ se prononce [ɛ] par défaut, mais devant le son palatalisé qui le suit ici, la langue s’avance par anticipation et le ferme en [{ipa}].",
         "citation": "pp. 106–107"
       }
     },
@@ -713,11 +713,11 @@
     },
     "after-hard:е": {
       "en": {
-        "template": "When ⟨{char}⟩ follows an always-hard consonant like it does here, it shifts to [{ipa}].",
+        "template": "When ⟨{char}⟩ is unstressed and follows ⟨ж⟩, ⟨ш⟩, or ⟨ц⟩, it shifts to [{ipa}].",
         "citation": "p. 102"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ suit, comme ici, une consonne toujours dure, il passe à [{ipa}].",
+        "template": "Lorsque ⟨{char}⟩, inaccentué, suit ⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩, il passe à [{ipa}].",
         "citation": "p. 102"
       }
     },

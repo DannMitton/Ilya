@@ -162,6 +162,10 @@ export function deriveRuleStandard(
 
     // Stressed vowels
     if (features.position === 'stressed') {
+      // Lane 166 (Dann, 2026-12-18): name the cause. A stressed е or э closed to [e] by a following soft sound, and a stressed
+      // и made [ɨ] by ж, ш, or ц, are not the letter's default value.
+      if (features.closedBySoft) return 'stressed-interpalatal';
+      if (features.afterHard && char?.toLowerCase() === 'и') return 'after-hard';
       return features.interpalatal ? 'stressed-interpalatal' : 'stressed';
     }
 

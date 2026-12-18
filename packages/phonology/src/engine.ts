@@ -1478,6 +1478,7 @@ export const GraysonEngine = {
             vowelFeatures.afterHard = ['ж', 'ш', 'ц'].includes(prevConsonantForFeatures as string);
             if (globalIndex === 0 && position === 'remote' && (char === 'а' || char === 'о')) vowelFeatures.position = 'initial'; // [ɑ] however far from the stress (Grayson p. 97)
             vowelIpa = this.transcribeVowel(char, vowelFeatures.position, isPrecededByPal, isFollowedByPal, prevConsonantForFeatures);
+            if (vowelFeatures.position === 'stressed' && (char === 'е' || char === 'э') && vowelIpa === 'e') vowelFeatures.closedBySoft = true; // the [e] of pp. 106-107: a soft sound follows (lane 166)
           }
 
           sylIpa += vowelIpa;

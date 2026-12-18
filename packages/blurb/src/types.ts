@@ -62,6 +62,8 @@ export interface TranscriptionFeatures {
   position?: 'stressed' | 'pretonic' | 'initial' | 'posttonic-immediate' | 'remote';
   interpalatal?: boolean;
   afterHard?: boolean;
+  /** A stressed е or э closed to [e] by the soft sound after it (Grayson pp. 106-107); lane 166. */
+  closedBySoft?: boolean;
   exception?: string;
   soft?: boolean;
   signType?: 'soft' | 'hard';
