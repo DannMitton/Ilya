@@ -1733,11 +1733,11 @@
     },
     "hard-sign-vzs": {
       "en": {
-        "template": "⟨{char}⟩ softens to [{ipa}]: it ends the prefix, and after ⟨в⟩, ⟨с⟩, or ⟨з⟩ regressive palatalization crosses the hard sign.",
+        "template": "In this special case where ⟨{char}⟩ is the last letter of a prefix, it softens to [{ipa}]: this is a prefix-terminal rule governing ⟨в⟩, ⟨с⟩, and ⟨з⟩, where regressive palatalization crosses the hard sign.",
         "citation": "p. 193"
       },
       "fr": {
-        "template": "⟨{char}⟩ se palatalise en [{ipa}] : il termine le préfixe, et après ⟨в⟩, ⟨с⟩ ou ⟨з⟩, la palatalisation régressive franchit le signe dur.",
+        "template": "Dans ce cas particulier où ⟨{char}⟩ est la dernière lettre d’un préfixe, il se palatalise en [{ipa}] : c’est une règle de fin de préfixe qui régit ⟨в⟩, ⟨с⟩ et ⟨з⟩, où la palatalisation régressive franchit le signe dur.",
         "citation": "p. 193"
       },
       "standalone": true
