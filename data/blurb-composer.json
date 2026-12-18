@@ -473,44 +473,44 @@
     },
     "pretonic:о": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in the pretonic syllable like it does here, it always reduces to [{ipa}] (akanye).",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [{ipa}] (akanye).",
         "citation": "p. 97"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, dans la syllabe immédiatement avant l’accent, il se réduit toujours à [{ipa}] (akanié).",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}] (akanié).",
         "citation": "p. 97"
       },
       "standalone": true
     },
     "pretonic:я": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in the pretonic syllable like it does here, it always reduces to [{ipa}] (ikanye).",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [{ipa}] (ikanye).",
         "citation": "pp. 127–128"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, dans la syllabe immédiatement avant l’accent, il se réduit toujours à [{ipa}] (ikanié).",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}] (ikanié).",
         "citation": "pp. 127–128"
       },
       "standalone": true
     },
     "pretonic:е": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in the pretonic syllable like it does here, it always reduces to [{ipa}] (ikanye).",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [{ipa}] (ikanye).",
         "citation": "pp. 127–128"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, dans la syllabe immédiatement avant l’accent, il se réduit toujours à [{ipa}] (ikanié).",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}] (ikanié).",
         "citation": "pp. 127–128"
       },
       "standalone": true
     },
     "pretonic:э": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in the pretonic syllable like it does here, it always reduces to [{ipa}] (ikanye).",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [{ipa}] (ikanye).",
         "citation": "pp. 127–128"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, dans la syllabe immédiatement avant l’accent, il se réduit toujours à [{ipa}] (ikanié).",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}] (ikanié).",
         "citation": "pp. 127–128"
       },
       "standalone": true
@@ -583,55 +583,55 @@
     },
     "remote:а": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in a remote syllable like it does here, far from the stress, it always reduces to [{ipa}].",
+        "template": "Far from the stress, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, en position éloignée de l’accent, il se réduit toujours à [{ipa}].",
+        "template": "Loin de l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "remote:о": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in a remote syllable like it does here, far from the stress, it always reduces to [{ipa}].",
+        "template": "Far from the stress, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, en position éloignée de l’accent, il se réduit toujours à [{ipa}].",
+        "template": "Loin de l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "remote:я": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in a remote syllable like it does here, far from the stress, it always reduces to [{ipa}].",
+        "template": "Far from the stress, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, en position éloignée de l’accent, il se réduit toujours à [{ipa}].",
+        "template": "Loin de l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "remote:е": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in a remote syllable like it does here, far from the stress, it always reduces to [{ipa}].",
+        "template": "Far from the stress, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, en position éloignée de l’accent, il se réduit toujours à [{ipa}].",
+        "template": "Loin de l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "remote:э": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in a remote syllable like it does here, far from the stress, it always reduces to [{ipa}].",
+        "template": "Far from the stress, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, en position éloignée de l’accent, il se réduit toujours à [{ipa}].",
+        "template": "Loin de l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
@@ -649,44 +649,44 @@
     },
     "post-stress-immediate:о": {
       "en": {
-        "template": "When ⟨{char}⟩ falls after the stressed syllable like it does here, it always reduces to [{ipa}].",
+        "template": "After the stressed syllable, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, après la syllabe accentuée, il se réduit toujours à [{ipa}].",
+        "template": "Après la syllabe accentuée, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "post-stress-immediate:я": {
       "en": {
-        "template": "When ⟨{char}⟩ falls after the stressed syllable like it does here, it always reduces to [{ipa}].",
+        "template": "After the stressed syllable, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, après la syllabe accentuée, il se réduit toujours à [{ipa}].",
+        "template": "Après la syllabe accentuée, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "post-stress-immediate:е": {
       "en": {
-        "template": "When ⟨{char}⟩ falls after the stressed syllable like it does here, it always reduces to [{ipa}].",
+        "template": "After the stressed syllable, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, après la syllabe accentuée, il se réduit toujours à [{ipa}].",
+        "template": "Après la syllabe accentuée, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "post-stress-immediate:э": {
       "en": {
-        "template": "When ⟨{char}⟩ falls after the stressed syllable like it does here, it always reduces to [{ipa}].",
+        "template": "After the stressed syllable, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, après la syllabe accentuée, il se réduit toujours à [{ipa}].",
+        "template": "Après la syllabe accentuée, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
@@ -1578,33 +1578,33 @@
     },
     "pretonic-interpalatal:е": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in the pretonic syllable like it does here, it always reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
         "citation": "pp. 125, 127–128"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, dans la syllabe immédiatement avant l’accent, il se réduit toujours à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
         "citation": "pp. 125, 127–128"
       },
       "standalone": true
     },
     "pretonic-interpalatal:я": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in the pretonic syllable like it does here, it always reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
         "citation": "pp. 125, 127–128"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, dans la syllabe immédiatement avant l’accent, il se réduit toujours à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
         "citation": "pp. 125, 127–128"
       },
       "standalone": true
     },
     "pretonic-interpalatal:э": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in the pretonic syllable like it does here, it always reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
         "citation": "pp. 125, 127–128"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, dans la syllabe immédiatement avant l’accent, il se réduit toujours à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
         "citation": "pp. 125, 127–128"
       },
       "standalone": true
