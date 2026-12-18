@@ -1781,8 +1781,8 @@ export const GraysonEngine = {
   /** Apply voicing to final consonant of IPA string. */
   applyVoicingToFinal(ipa: string, finalC: string): string {
     const voiced = this.crossWordVoicingMap[finalC];
-    if (!voiced) return ipa;
-    return ipa.slice(0, -finalC.length) + voiced;
+    if (!voiced) return ipa; const head = ipa.slice(0, -finalC.length), prev = /[ˈˌ\s]$/.test(head) ? null : this.getFinalConsonant(head); // гость бы /gozʲdʲ bɨ/: the whole final cluster voices (p. 252)
+    return (prev && this.crossWordVoicingMap[prev] ? this.applyVoicingToFinal(head, prev) : head) + voiced;
   },
 
   /** Apply devoicing to final consonant of IPA string. */
@@ -1805,7 +1805,7 @@ export const GraysonEngine = {
     // Initialize: copy ipaUnderlying to ipaSurface, set skipFinalDevoicing
     words.forEach(word => {
       word.ipaSurface = word.ipaUnderlying;
-      word.skipFinalDevoicing = word.retainedVoicing = false;
+      word.skipFinalDevoicing = word.retainedVoicing = false; word.voicedBy = undefined;
     });
 
     // Process each boundary
@@ -1840,7 +1840,7 @@ export const GraysonEngine = {
       if (this.isVoicedObstruent(effInitial) && this.isVoicelessConsonant(leftFinal)) {
         // Voice the left final: слух был → sɫuɣ bɨɫ
         leftWord.ipaSurface = this.applyVoicingToFinal(leftWord.ipaSurface, leftFinal);
-        leftWord.skipFinalDevoicing = true;
+        leftWord.skipFinalDevoicing = true; leftWord.voicedBy = effInitial; // the card names the agent (voicing-log.ts; lane 169)
       } else if (this.isVoicelessConsonant(effInitial) && this.isVoicedObstruent(leftFinal)) {
         // Devoice the left final: друг там → druk tam
         leftWord.ipaSurface = this.applyDevoicingToFinal(leftWord.ipaSurface, leftFinal);

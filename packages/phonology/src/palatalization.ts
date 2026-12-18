@@ -81,6 +81,7 @@ export type PalReason =
   | 'reflexive-hard'
   | 'lexical-hard'
   | 'loanword-hard'
+  | 'loanword-hard-print'
   | 'adjectival-stage-hard'
   | 'cluster';
 
@@ -94,7 +95,7 @@ export const SOFT_REASONS: ReadonlySet<PalReason> = new Set<PalReason>([
 /** Reasons that mean the consonant is hard. */
 export const HARD_REASONS: ReadonlySet<PalReason> = new Set<PalReason>([
   'blocked-labial', 'blocked-velar', 'blocked-n', 'blocked-r', 'blocked-l', 'boundary-hard-sign', 'boundary-prefix',
-  'no-soft-follower', 'word-final', 'hard-set-vowel', 'always-hard', 'reflexive-hard', 'lexical-hard', 'loanword-hard', 'adjectival-stage-hard',
+  'no-soft-follower', 'word-final', 'hard-set-vowel', 'always-hard', 'reflexive-hard', 'lexical-hard', 'loanword-hard', 'loanword-hard-print', 'adjectival-stage-hard',
 ]);
 
 /** The softness a reason implies; null for a reason that implies none (`cluster`). */
@@ -203,7 +204,7 @@ export function computePalatalization(input: PalInput): PalMap {
     const nx = chars[i + 1];
     if (lexicalHard.has(i)) put(i, false, 'reflexive-hard');
     else if (wordHard.has(i)) put(i, false, 'lexical-hard');
-    else if (loanHard.has(i)) put(i, false, 'loanword-hard');
+    else if (loanHard.has(i)) put(i, false, nx === 'е' ? 'loanword-hard' : nx === undefined ? 'word-final' : VOWELS.has(nx) && !INDICATORS.has(nx) ? 'hard-set-vowel' : 'loanword-hard-print'); // теннис's final с is not "before ⟨е⟩"
     else if (velarHard.has(i)) put(i, false, 'adjectival-stage-hard');
     else if (lexicalSoft.has(i)) put(i, true, 'lexical-soft');
     else if (ALWAYS_SOFT.has(c)) put(i, true, 'always-soft');

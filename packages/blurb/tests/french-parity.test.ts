@@ -44,7 +44,9 @@ describe('the word explanations in French', () => {
 		// replace blocked-class; cross-word-preposition, cha-reduced, reflexive, reflexive-sa, aya-suffix, silent-j-after-i.
 		// Then 7 more (desk find, 2026-12-18): cluster:тс, тьс, дс, дьс and soft-sign-ts (the reflexive [tːs], pp. 198, 237-238, 284),
 		// and the implications voicing-soft-regressive and voicing-soft-sign (сделать, сделка p. 220).
-		expect(all.length).toBe(242); // + cross-word-preposition-voicing (из села), merged-dz (Лао Цзы), reflexive-remote (вьющийся)
+		// Lane 169, desk find 2 (2026-12-18): 30 more. cluster:сч зч жч стч здч ссч сш зш сж зж тш дш чш дж тж тц дц (+ тц:soft, дц:soft),
+		// unstressed:а о е я э (stress unknown), geminate-single:нн тт, cross-word-voicing, j-ii-suffix, loanword-hard-print, clitic:ль.
+		expect(all.length).toBe(272); // + cross-word-preposition-voicing (из села), merged-dz (Лао Цзы), reflexive-remote (вьющийся)
 	});
 
 	it('gives every template a French version', () => {

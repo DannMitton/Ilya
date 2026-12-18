@@ -978,7 +978,7 @@ describe('@ilya/blurb', () => {
         'сс'
       );
       expect(result.notable).toBe(true);
-      expect(result.citation).toBe('p. 233');
+      expect(result.citation).toBe('(Grayson, p. 233)'); // lane 169: formatted like every other note
       expect((result.blurb as { en: string }).en).toContain('русский');
       expect((result.blurb as { fr: string }).fr).toContain('русский');
     });
@@ -1500,13 +1500,13 @@ describe('@ilya/blurb', () => {
       expect(display[1].clusterContinuation).toBe(true);
     });
 
-    it('first merged row gets blurb, continuation rows get empty blurb', () => {
+    it('every row of a merged cluster gets the cluster\'s blurb (lane 169: мужчина\'s ч showed no note)', () => {
       const log: TranscriptionLogEntry[] = [
         { char: 'сч', ipa: 'ʃʲʃʲ', features: { type: 'cluster' }, position: 0 },
       ];
       const display = buildDisplayLog(log);
       expect(display[0].blurbData).toBeDefined();
-      expect(display[1].blurbData!.blurb).toBe('');
+      expect(display[1].blurbData).toEqual(display[0].blurbData);
     });
 
     // --- Non-breakdown cluster passthrough ---

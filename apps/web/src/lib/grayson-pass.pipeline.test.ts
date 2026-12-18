@@ -164,3 +164,33 @@ describe('the card explains the reflexive [tːs] and a consonant that both voice
 		expect(b.en).not.toContain('only the voicing changes');
 	});
 });
+
+describe('cross-word voicing reaches the card and the whole final cluster (pp. 251-252, 255)', () => run([
+	['любят гуся', 'ˈlʲu bʲɪd ˈɡu sʲɪ', '/ˈlʲu bʲɪd ˈɡu sʲɪ/', 'p. 285'],
+	['гость бы', 'ˈɡozʲdʲ bɨ ←', '/gozʲdʲ bɨ/', 'p. 252'],
+]));
+
+describe('every letter of these words has a note on its card (desk find, 2026-12-18)', () => {
+	beforeAll(() => setBlurbData(JSON.parse(readFileSync(new URL('../../../../data/blurb-composer.json', import.meta.url), 'utf8'))));
+	const words = ['любят гуся', 'гость бы', 'мужчина', 'считать', 'лучше', 'двенадцать', 'отцы', 'отцветать', 'лисица', 'берёте', 'России',
+		'теннис', 'сшить', 'сжечь', 'безжалостный', 'подшить', 'отжать', 'бессчётный', 'жёстче', 'атташе', 'смогу ль', 'красться', 'Уладься'];
+	it.each(words)('%s', (text) => {
+		for (const w of processText(text)[0].words as any[]) for (const e of w.displayLog) {
+			const b = e.blurbData?.blurb as { en: string; fr: string } | string;
+			expect(typeof b, `${text} ⟨${e.char}⟩`).toBe('object');
+			const { en, fr } = b as { en: string; fr: string };
+			expect(en, `${text} ⟨${e.char}⟩`).not.toMatch(/^.{1,6} → .{0,8}$|^⟨[^⟩]*⟩$|^$/);
+			expect(fr, `${text} ⟨${e.char}⟩`).not.toMatch(/^.{1,6} → .{0,8}$|^⟨[^⟩]*⟩$|^$/);
+			expect(en + fr).not.toContain('[]');
+		}
+	});
+	it('любят ⟨т⟩ says it voices before the next word\'s [ɡ]', () => {
+		const t = (processText('любят гуся')[0].words[0] as any).displayLog.find((e: any) => e.char === 'т');
+		expect(t.ipa).toBe('d');
+		expect(t.blurbData.blurb.en).toContain('voices to [d] before the voiced [ɡ]');
+	});
+	it('теннис ⟨с⟩ is word-final, not "before ⟨е⟩"', () => {
+		const s = (processText('теннис')[0].words[0] as any).displayLog.find((e: any) => e.char === 'с');
+		expect(s.blurbData.blurb.en).toBe('⟨с⟩ stays [s]: nothing softens it here.');
+	});
+});
