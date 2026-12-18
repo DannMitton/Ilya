@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,467 keys.
+   This file holds 1,465 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -65,7 +65,7 @@
    provenance.     5  no literal consumer found
    recognize.      4  routes/+page.svelte
    replace.        4  routes/+page.svelte
-   report.        32  the Report link and panel: lib/report.ts, lib/components/ReportLink.svelte, lib/components/ReportPanel.svelte
+   report.        30  the Report link and panel: lib/report.ts, lib/components/ReportLink.svelte, lib/components/ReportPanel.svelte
    result.         1  no literal consumer found
    ribbon.         6  lib/components/Drawer/InspectorPanel.svelte
    select.         5  lib/components/Drawer/SearchableSelect.svelte
@@ -2908,15 +2908,13 @@ const strings: Record<string, Record<Language, string>> = {
 	'report.panel.title.general': { en: 'Report', fr: 'Signaler' },
 	'report.panel.label': { en: 'Your message', fr: 'Votre message' },
 	'report.panel.placeholder': { en: 'Describe what you see and what you expected.', fr: 'Décrivez ce que vous voyez et ce à quoi vous vous attendiez.' },
-	'report.panel.screenshot': { en: 'A screenshot helps. Take it before you open the email. Or share the screenshot by email, then paste the copied report into it.', fr: 'Une capture d’écran aide. Prenez-la avant d’ouvrir le courriel. Ou partagez la capture par courriel, puis collez-y le rapport copié.' },
-	'report.panel.details': { en: '<em>Ilya</em> adds these details:', fr: '<em>Ilya</em> ajoute ces détails :' },
-	'report.panel.address': { en: 'Address your report to {address}.', fr: 'Adressez votre signalement à {address}.' },
+	'report.panel.screenshot': { en: 'A screenshot helps. Take it before you open the email. Or share the screenshot by email, then paste the copied report into it.', fr: 'Une capture d’écran aide. Prenez-la avant d’ouvrir le courriel. Ou partagez la capture par courriel, puis collez-y le signalement copié.' },
 	'report.panel.send': { en: 'Open in email', fr: 'Ouvrir dans un courriel' },
 	'report.panel.copy': { en: 'Copy report', fr: 'Copier le signalement' },
 	'report.panel.close': { en: 'Close', fr: 'Fermer' },
 	'report.panel.copied': { en: 'Report copied. Paste it into a new email to {address}.', fr: 'Signalement copié. Collez-le dans un nouveau courriel adressé à {address}.' },
-	'report.panel.copyFailed': { en: 'Select the text below, then copy it.', fr: 'Sélectionnez le texte ci-dessous, puis copiez-le.' },
-	'report.panel.tooLong': { en: 'Long messages travel best by Copy report.', fr: 'Les longs messages passent mieux par Copier le signalement.' },
+	'report.panel.copyFailed': { en: 'Your browser didn’t let <em>Ilya</em> copy the report. Please select the text below, then copy it.', fr: 'Votre navigateur n’a pas permis à <em>Ilya</em> de copier le signalement. Veuillez sélectionner le texte ci-dessous, puis le copier.' },
+	'report.panel.tooLong': { en: 'This message is too long to open in email. Choose Copy report instead.', fr: 'Ce message est trop long pour s’ouvrir dans un courriel. Choisissez plutôt Copier le signalement.' },
 	'report.panel.privacy': { en: '<em>Ilya</em> itself sends nothing. Your email leaves only when you press Send in your own mail. If your mail does not open, choose Copy report.', fr: '<em>Ilya</em> n’envoie rien lui-même. Votre courriel part seulement lorsque vous appuyez sur Envoyer dans votre propre messagerie. Si votre messagerie ne s’ouvre pas, choisissez Copier le signalement.' },
 	'report.copy.to': { en: 'To: {v}', fr: 'À : {v}' },
 	'report.copy.subject': { en: 'Subject: {v}', fr: 'Objet : {v}' },

@@ -29,12 +29,12 @@ test.describe('the Report panel, desktop', () => {
 		await expect(box).toBeFocused();
 		await expect(box).toHaveValue('');
 		await expect(box).toHaveAttribute('placeholder', 'Describe what you see and what you expected.');
-		await expect(dialog.locator('[data-report-details] li').first()).toContainText('Word: шумного');
-		await expect(dialog.locator('[data-report-address]')).toHaveText('ilya.feedback@proton.me');
+		// Dann 01:58 UTC: no details list and no address line in the panel.
+		await expect(dialog.locator('[data-report-details], [data-report-address]')).toHaveCount(0);
 		await expect(dialog.locator('[data-report-screenshot]')).toHaveText('A screenshot helps. Take it before you open the email. Or share the screenshot by email, then paste the copied report into it.');
-		// Dann's order: box, screenshot hint, the two buttons, then the details, then the address.
+		// Dann's order: box, screenshot hint, the two buttons side by side.
 		const y = async (sel: string) => (await dialog.locator(sel).first().boundingBox())!.y;
-		const order = [await y('[data-report-words]'), await y('[data-report-screenshot]'), await y('[data-report-send]'), await y('[data-report-details]'), await y('[data-report-address]')];
+		const order = [await y('[data-report-words]'), await y('[data-report-screenshot]'), await y('[data-report-send]')];
 		expect([...order].sort((a, b) => a - b)).toEqual(order);
 		expect(await y('[data-report-copy]')).toBe(await y('[data-report-send]'));
 
@@ -43,6 +43,7 @@ test.describe('the Report panel, desktop', () => {
 		expect(href!.startsWith('mailto:ilya.feedback@proton.me?subject=')).toBe(true);
 		const body = decodeURIComponent(href!.split('&body=')[1]);
 		expect(body.startsWith('The second vowel looks wrong to me.\r\n\r\nDetails from Ilya:')).toBe(true);
+		expect(body).toContain('Word: шумного');
 		expect(body).not.toContain('Write what you see');
 	});
 
@@ -81,6 +82,29 @@ test.describe('the Report panel, desktop', () => {
 		expect(await page.locator('.app-shell').getAttribute('inert')).toBeNull();
 	});
 
+	test('a long Cyrillic message points to Copy report instead of email', async ({ page }) => {
+		await page.locator('button[data-report="word"]').click();
+		const dialog = page.getByRole('dialog');
+		await dialog.getByLabel('Your message').fill('ж'.repeat(400));
+		await expect(dialog.locator('button[data-report-send]')).toBeDisabled();
+		await expect(dialog.locator('.report-hint')).toHaveText('This message is too long to open in email. Choose Copy report instead.');
+	});
+
+	test('when the browser blocks copying, the report appears selected for copying by hand', async ({ page }) => {
+		await page.evaluate(() => {
+			Object.defineProperty(navigator, 'clipboard', { value: { writeText: () => Promise.reject(new Error('blocked')) }, configurable: true });
+			document.execCommand = () => false;
+		});
+		await page.locator('button[data-report="word"]').click();
+		const dialog = page.getByRole('dialog');
+		await dialog.getByLabel('Your message').fill('Hello');
+		await dialog.getByRole('button', { name: 'Copy report' }).click();
+		await expect(dialog.getByRole('status')).toHaveText('Your browser didn’t let Ilya copy the report. Please select the text below, then copy it.');
+		const box = dialog.locator('[data-report-fallback]');
+		await expect(box).toBeFocused();
+		expect(await box.inputValue()).toContain('To: ilya.feedback@proton.me');
+	});
+
 	test('in French, the panel speaks French', async ({ page }) => {
 		await page.getByRole('button', { name: /Français/ }).first().click();
 		await page.locator('button[data-report="word"]').click();
@@ -110,7 +134,8 @@ test.describe('the Report panel, INSIGHTS', () => {
 		await report.click();
 		const dialog = page.getByRole('dialog', { name: 'Report this observation' });
 		await expect(dialog).toBeVisible();
-		await expect(dialog.locator('[data-report-details]')).toContainText('Observation:');
+		const href = await dialog.locator('a[data-report-send]').getAttribute('href');
+		expect(decodeURIComponent(href!)).toContain('Observation:');
 		await expect(dialog.getByLabel('Your message')).toHaveValue('');
 		await page.screenshot({ path: test.info().outputPath('report-insights.png') });
 	});

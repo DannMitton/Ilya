@@ -12,7 +12,7 @@
 	 * GUIDE's privacy statement opens this panel inside Ilya instead of handing a `mailto:` straight to the browser.
 	 * Dann's test (2026-12-17): Chrome passed the link to a mail service that demanded an account, and the old body's
 	 * instruction line was real text that his typing ran into. Here the box has a TRUE placeholder that disappears
-	 * when the singer types, the details sit read-only below it, and there are two ways out:
+	 * when the singer types, and there are two ways out:
 	 *
 	 *   - Open in email: a real `mailto:` link, the singer's words first and then the details, nothing else. The
 	 *     panel stays open afterwards, so if the wrong app or none opens, Copy report is still one tap away. It is
@@ -22,7 +22,8 @@
 	 *     selected, for the singer to copy by hand.
 	 *
 	 * Order, top to bottom (Dann, 2026-12-18 01:41 UTC): heading; box; screenshot hint; Open in email and Copy report side by
-	 * side; then the details in quieter type; the address and the privacy line last.
+	 * side; the privacy line last. The panel shows neither the details nor the address (Dann, 01:58 UTC): both go into the
+	 * email and the copied text unchanged, and the address is named again in the line that confirms a copy.
 	 *
 	 * Ilya itself sends nothing: both ways leave the sending to the singer's own mail.
 	 *
@@ -31,14 +32,13 @@
 	 * `WelcomeSheet.svelte`). The app behind it is `inert`, focus is trapped, Escape closes it, and focus returns to
 	 * the Report control that opened it. The dialog is named by its heading and described by the privacy line.
 	 * Focus lands in the writing box on a wide screen; on a phone (under 700 px) it lands on the heading, so the
-	 * on-screen keyboard does not rise over the details and buttons before the singer chooses to type.
+	 * on-screen keyboard does not rise over the buttons before the singer chooses to type.
 	 */
 	import { tick, untrack } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import {
 		REPORT_ADDRESS,
 		reportCopyText,
-		reportDetails,
 		reportDraftKey,
 		reportFitsEmail,
 		reportHref,
@@ -59,6 +59,8 @@
 	const draftKey = $derived(reportDraftKey(subject));
 	let words = $state(untrack(() => drafts.get(reportDraftKey(subject)) ?? ''));
 	let status = $state('');
+	/** A status line that carries italics (*Ilya*), drawn as markup from our own strings; `status` keeps the plain words. */
+	let statusHtml = $state('');
 	let copyFallback = $state('');
 	let done = $state(false);
 	let dialogEl: HTMLElement | undefined = $state();
@@ -72,9 +74,6 @@
 	const title = $derived(
 		T(subject.kind === 'word' ? 'report.panel.title.word' : subject.kind === 'claim' ? 'report.panel.title.claim' : 'report.panel.title.general'),
 	);
-	const details = $derived(reportDetails(subject, language));
-	/** The address line, split where the address goes, so the address can be its own selectable span. */
-	const addressParts = $derived(t('report.panel.address', language).split('{address}'));
 	const href = $derived(reportHref(subject, language, words));
 	const fits = $derived(reportFitsEmail(subject, language, words));
 
@@ -190,9 +189,11 @@
 			copyFallback = '';
 			done = true;
 			status = T('report.panel.copied', { address: REPORT_ADDRESS });
+			statusHtml = '';
 		} else {
 			copyFallback = text;
-			status = T('report.panel.copyFailed');
+			status = T('report.panel.copyFailed').replace(/<\/?em>/g, '');
+			statusHtml = T('report.panel.copyFailed');
 			await tick();
 			fallbackEl?.focus();
 			fallbackEl?.select();
@@ -249,19 +250,13 @@
 			</div>
 			{#if !fits}<p id="{uid}-long" class="report-hint">{T('report.panel.tooLong')}</p>{/if}
 
-			<p class="report-status" role="status" aria-live="polite" data-report-status>{status}</p>
+			<p class="report-status" role="status" aria-live="polite" data-report-status>{#if statusHtml}{@html statusHtml}{:else}{status}{/if}</p>
 			{#if copyFallback}
 				<textarea bind:this={fallbackEl} class="report-fallback" readonly rows="8" aria-label={T('report.panel.copy')} data-report-fallback
 					>{copyFallback}</textarea
 				>
 			{/if}
 
-			<p class="report-details-head">{@html T('report.panel.details')}</p>
-			<ul class="report-details" data-report-details>
-				{#each details as line, i (i)}<li>{line}</li>{/each}
-			</ul>
-
-			<p class="report-address">{addressParts[0]}<span class="addr" data-report-address>{REPORT_ADDRESS}</span>{addressParts[1] ?? ''}</p>
 			<p id="{uid}-privacy" class="report-privacy">{@html T('report.panel.privacy')}</p>
 		</div>
 	</div>
@@ -357,38 +352,9 @@
 		color: var(--ink-secondary);
 	}
 
-	/* The details sit below the buttons in quieter type (Dann, 2026-12-18 01:41 UTC). */
-	.report-details-head {
-		margin: 18px 0 4px;
-		font-size: 13px;
-		font-weight: 600;
-		color: var(--ink-secondary);
-	}
 
-	.report-details {
-		margin: 0;
-		padding: 8px 12px;
-		list-style: none;
-		background: var(--paper-light);
-		border-radius: 6px;
-		color: var(--ink-secondary);
-		font-size: 13px;
-		overflow-wrap: anywhere;
-	}
 
-	.report-address {
-		margin: 12px 0 0;
-		font-size: 13px;
-		color: var(--ink-secondary);
-	}
 
-	.addr {
-		color: var(--ink-primary);
-		font-weight: 600;
-		user-select: all;
-		-webkit-user-select: all;
-		overflow-wrap: anywhere;
-	}
 
 	.report-actions {
 		display: flex;
