@@ -72,3 +72,45 @@ describe('"the most reduced vowel" is said of [ʌ] alone', () => {
   it('комната: the remote [ʌ] keeps it', () => expect(en(vowels('комната', 0)[2])).toContain('the most reduced vowel in Russian'));
   it('поле: the post-stress [ɪ] does not', () => expect(en(vowels('поле', 0)[1])).not.toContain('most reduced'));
 });
+
+const cons = (word: string, stress: number, ch: string) => GraysonEngine.transcribe(word, stress).transcriptionLog.find((e) => e.char === ch)!;
+const both = (e: unknown) => composeBlurb(e as never)!;
+
+describe('voicing names its agent (A5, Grayson p. 213)', () => {
+  it('сделать: ⟨с⟩ before the voiced [dʲ]', () => {
+    const b = both(cons('сделать', 0, 'с'));
+    expect((b.blurb as { en: string }).en).toContain('⟨с⟩ voices to [zʲ] before the voiced [dʲ]. Voiced consonants that block the air, such as [b], [d], [ɡ], and [z], pass their voicing back, but [v], м, н, л, and р do not.');
+    expect(b.citation).toBe('(Grayson 2012, pp. 159, 213–224)');
+  });
+  it('вокзал: ⟨к⟩ before the voiced [z]', () => expect((both(cons('вокзал', 1, 'к')).blurb as { en: string }).en).toContain('before the voiced [z].'));
+  it('отвзять: the agent sits past ⟨в⟩', () => expect(cons('отвзять', 0, 'т').features.voicingTrigger).toBe('zʲ'));
+});
+
+describe('the hard sign (A6, Grayson pp. 193, 206)', () => {
+  it('объект: it blocks regressive palatalization', () => {
+    const e = cons('объект', 1, 'ъ');
+    expect((both(e).blurb as { en: string }).en).toBe('The hard sign makes no sound of its own. It blocks regressive palatalization, so the consonant before it stays hard, and the next vowel expresses its initial [j].');
+  });
+  it('съел: the prefix ends in ⟨с⟩, and palatalization crosses', () => {
+    const b = both(cons('съел', 0, 'ъ')).blurb as { en: string; fr: string };
+    expect(b.en).toBe('The hard sign makes no sound of its own, and the next vowel expresses its initial [j]. Here the prefix ends in ⟨с⟩, and regressive palatalization crosses the sign.');
+    expect(b.fr).toBe('Le signe dur n’a aucun son propre, et la voyelle suivante fait entendre son [j] initial. Ici, le préfixe se termine par ⟨с⟩, et la palatalisation régressive franchit le signe.');
+  });
+});
+
+describe('stressed [a] (A7, Grayson pp. 104, 207)', () => {
+  it('чай: ⟨а⟩ after ч takes the same note', () => {
+    const e = vowels('чай', 0)[0];
+    expect(e.ipa).toBe('a');
+    expect(en(e)).toBe('⟨а⟩ is [ɑ] by default, but here it is sandwiched interpalatally (between soft sounds on either side), so the fronted tongue brings the dark default forward to a bright [a].');
+  });
+  it('пять', () => {
+    const e = vowels('пять', 0)[0];
+    expect(e.ipa).toBe('a');
+    expect(en(e)).toBe('⟨я⟩ is [ɑ] by default, but here it is sandwiched interpalatally (between soft sounds on either side), so the fronted tongue brings the dark default forward to a bright [a].');
+  });
+});
+
+it('overlapping citations merge (кровь ⟨о⟩)', () => {
+  expect(both(vowels('кровь', 0)[0]).citation).toBe('(Grayson 2012, pp. 84–86)');
+});

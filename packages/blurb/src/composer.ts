@@ -129,6 +129,10 @@ export function formatCitations(citations: string[]): string | null {
     });
   });
 
+  // Lane 166: a page or range inside another range is dropped ("pp. 84–85, 84–86" reads "pp. 84–86").
+  const span = (p: string): [number, number] | null => { const m = /^(\d+)(?:[–-](\d+))?$/.exec(p); return m ? [+m[1], +(m[2] ?? m[1])] : null; };
+  const kept = allPages.filter((p, i) => { const a = span(p); return !a || !allPages.some((q, j) => { const b = span(q); return j !== i && b !== null && b[0] <= a[0] && a[1] <= b[1] && (b[0] !== a[0] || b[1] !== a[1]); }); });
+  allPages.splice(0, allPages.length, ...kept);
   if (allPages.length === 0) return null;
 
   const joined = allPages.join(style.separator);
@@ -217,7 +221,8 @@ export function deriveRuleStandard(
   }
 
   if (features.type === 'sign') {
-    return features.signType === 'soft' ? 'soft-sign' : 'hard-sign';
+    if (features.signType === 'soft') return 'soft-sign';
+    return features.prefixFinal ? 'hard-sign-prefix' : 'hard-sign'; // lane 166 (Dann, 2026-12-18)
   }
 
   if (features.type === 'cluster') {
@@ -364,7 +369,8 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
     char: lowerChar,
     ipa: ipa || '',
     base_ipa: features?.baseIpa || '',
-    trigger: features?.trigger || '',
+    trigger: (rule === 'regressive-voicing' ? features?.voicingTrigger : features?.trigger) || '',
+    prefix: features?.prefixFinal || '',
     cluster: features?.clusterSource || '',
     word: features?.word || '',
     look: features?.look || '',

@@ -39,7 +39,8 @@ describe('the word explanations in French', () => {
 		// Lane 159 adds 2: cross-word-hard:и, a process and an implication (Grayson pp. 38, 102-103, 131, 254-255).
 		// Lane 166 adds 1: word-final, a process (the word boundary stops softening, Grayson p. 206, boundary 5).
 		// Lane 166 adds 1 (hard-set-vowel, a process) and removes 2 (the pretonic:а and post-stress-immediate:а implications).
-		expect(all.length).toBe(219);
+		// Then 5 more: hard-sign and hard-sign-prefix (the ⟨ъ⟩ cell), and stressed-interpalatal for а, я, and и.
+		expect(all.length).toBe(224);
 	});
 
 	it('gives every template a French version', () => {

@@ -1251,7 +1251,7 @@ export const GraysonEngine = {
             ipa: '',  // Signs produce no sound of their own (v5.11.1)
             features: {
               type: 'sign' as any,
-              signType: char === 'ь' ? 'soft' : 'hard',
+              signType: char === 'ь' ? 'soft' : 'hard', ...(char === 'ъ' && palMap.get(globalIndex - 1)?.reason === 'hard-sign-vzs' ? { prefixFinal: chars[i - 1] ?? [...cleanWord][globalIndex - 1] } : {}), // lane 166: the prefix's в, с, з (Grayson p. 193)
               silent: true  // Mark as silent for ribbon display
             },
             syllableIndex: sylIdx,
@@ -1592,6 +1592,9 @@ export const GraysonEngine = {
         }
       }
     });
+    // Lane 166 (Dann, 2026-12-18): the card names the voicing agent, the next voiced obstruent; [v] passes nothing on (Grayson p. 213), so look past в.
+    const letters = [...cleanWord];
+    for (const e of transcriptionLog) if (e.features?.voiced) for (let j = (e.position as number) + 1; j < letters.length; j++) { if (letters[j] === 'ь' || letters[j] === 'ъ') continue; const n = transcriptionLog.find((x) => x.position === j && x.features?.type === 'consonant'); if (!n) break; if (n.ipa === '' || n.char === 'в') continue; if (/^[bdɡzʒ]/.test(n.ipa)) e.features.voicingTrigger = n.ipa; break; }
 
     // Final consonant devoicing (Grayson Ch. 4 Sec. 4, pp. 199-202)
     // For clitics, devoicing is deferred to cross-word stage (boundary-dependent)

@@ -81,6 +81,10 @@ export interface TranscriptionFeatures {
   silent?: boolean;
   deletionCluster?: boolean;
   voicingAssimilation?: boolean;
+  /** The voiced obstruent that voices this consonant (lane 166). */
+  voicingTrigger?: string;
+  /** On ⟨ъ⟩: the prefix's final в, с, or з, softened across the sign (Grayson p. 193); lane 166. */
+  prefixFinal?: string;
   devoiced?: boolean;
   voiced?: boolean;
   finalDevoicing?: boolean;
