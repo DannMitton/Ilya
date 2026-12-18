@@ -23,7 +23,7 @@
  *    кончать), not a soft velar (p. 288: ангел's [ɲ] is an exception); velars before a soft
  *    velar or н (князь /kʲɲasʲ/, pp. 197, 202), hard before a soft dental
  *    (актёр p. 278, ногти p. 216); labials б п в ф м before a soft labial, a soft
- *    dental, or н (всё /fʲsʲo/ p. 277, мне /mʲɲɛ/ p. 329, взбредать p. 310), hard
+ *    dental, or н (всё /fʲsʲo/ p. 277, мне /mʲɲɛ/ p. 329), hard
  *    before soft р or л (при- /prʲi/ pp. 244, 283, 335; блюдо p. 266).
  * 4. Dentals т д с з: softened by ANY soft consonant that follows (no limit
  *    on p. 209; сестрёнка /sʲi ˈsʲtʲrʲon kɑ/ p. 210; симметрический p. 211).
@@ -151,10 +151,11 @@ const LABIALS = new Set(['б', 'п', 'в', 'ф', 'м']);
 const N_TRIGGERS = new Set(['т', 'д', 'с', 'з', 'н', 'ц', 'ч', 'щ']);
 /**
  * Full-cluster triggers (Grayson pp. 26, 209 opening, 310; ruled by Dann 2026-12-18, option B "follow his prints"):
- * a labial softens before a soft dental or н (всё /fʲsʲo/, мне /mʲɲɛ/, взбредать /vʲzʲbʲrʲɪ ˈdɑtʲ/, p. 310);
+ * a labial softens before a soft dental or н (всё /fʲsʲo/, мне /mʲɲɛ/);
  * a velar before a soft н (князь /kʲɲasʲ/, pp. 197, 202). н keeps p. 209 rule 3: "dental sonorants do not get regressively
  * palatalized by palatalized velar consonants" (p. 288). Labials stay hard before soft р, л, a velar, or ч
- * (при- /prʲi/ pp. 244, 283, 335, 338; блюдо /ˈblʲu dʌ/ p. 266; голубчик p. 216); velars before soft т д с з, р, л, or ч
+ * (при- /prʲi/ pp. 244, 283, 335, 338; блюдо /ˈblʲu dʌ/ p. 266; голубчик p. 216; p. 310 взбредать /vʲzʲbʲrʲɪ ˈdɑtʲ/ and
+ * приблизься are the few prints against this, logged for the author); velars before soft т д с з, р, л, or ч
  * (актёр /ɑk ˈtʲor/ p. 278; ногти /ˈnok tʲi/ p. 216). ц is always hard, so it never triggers.
  */
 const LABIAL_FULL_CLUSTER = new Set(['т', 'д', 'с', 'з', 'н']);

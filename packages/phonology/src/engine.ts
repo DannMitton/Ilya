@@ -16,7 +16,7 @@ import { annotatePalatalization, computePalatalization, softAt } from './palatal
 import { SHCHA_CLUSTERS } from './shcha-clusters';
 import { lexicalExceptionVowelIndex } from './lexical-exception'; import { lexicalGk } from './lexical-gk';
 import { reflexiveParticleAt } from './reflexive';
-import { silentLetters } from './consonant-deletion'; import { crossWordSoftFinal } from './cross-word-palatalization'; import { adjustLongClusters, LONG_CLUSTERS } from './long-clusters'; import { appendixFHard, appendixFNoGlide, appendixFPlainL, appendixFSilent, appendixFVowel } from './appendix-f'; import { agaAspirate, CHTO_DERIVATIVES, commonExceptionHard, commonExceptionSilent, commonExceptionSoft, commonExceptionVowel, commonExceptionVowelName } from './common-exceptions';
+import { silentLetters } from './consonant-deletion'; import { softenPrepositionFinals } from './cross-word-palatalization'; import { chaReduced, isAyaSuffixVowel } from './unstressed-a-endings'; import { adjustLongClusters, LONG_CLUSTERS } from './long-clusters'; import { appendixFHard, appendixFNoGlide, appendixFPlainL, appendixFSilent, appendixFVowel } from './appendix-f'; import { agaAspirate, CHTO_DERIVATIVES, commonExceptionHard, commonExceptionSilent, commonExceptionSoft, commonExceptionVowel, commonExceptionVowelName } from './common-exceptions';
 import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2'; import { applyCrossWordI } from './cross-word-i'; import { findYoSpelling, yieldsToYo } from './yo-restoration'; import { mergeSibilants } from './sibilant-merger'; import { renderGeminates } from './geminate-notation';
 
 // ─────────────────────────────────────────────────────────────────────
@@ -414,37 +414,9 @@ export const GraysonEngine = {
     return lexicalExceptionVowelIndex(cleanWord) === charIndex ? 'ɑ' : commonExceptionVowel(cleanWord, charIndex) ?? appendixFVowel(cleanWord, charIndex, lookup); // сейчас, танцевать (common-exceptions.ts); loanwords (appendix-f.ts)
   },
 
-  // The adjectival feminine ending -ая/-яя is always /ɑ jɑ/ (Grayson pp. 124, 266: "the adjectival, feminine ending -ая (always
-  // /ɑ jɑ/, in Russian lyric diction)"), and the reflexive participle keeps it before -ся (засмеявшаяся, pp. 266, 341).
-  // Not a verbal adverb (начиная /nɑ tʃʲi ˈnɑ jɪ/, бросая, p. 272) or a noun that is not adjectival (сарая): there я is
-  // an ordinary unstressed я, [jɪ] (p. 266). Without a dictionary entry the ending is read as adjectival.
+  // -ая/-яя keeps /ɑ jɑ/ (Grayson pp. 124, 266; unstressed-a-endings.ts)
   isAyaSuffixVowel(word: string, charIndex: number, lookup: StressLookupResult | null = null): boolean {
-    const cleanWord = word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase();
-    const m = /(ая|яя)(ся)?$/.exec(cleanWord);
-    if (!m) return false;
-    const start = m.index;
-    if (charIndex !== start && charIndex !== start + 1) return false;
-    if (lookup) {
-      const entries: Array<{ pos?: string; p?: string; lemma?: string; l?: string }> =
-        lookup.isHomograph && Array.isArray(lookup.allEntries) ? lookup.allEntries : [{ pos: lookup.pos, lemma: lookup.lemma }];
-      const adjectival = entries.some((e) => {
-        const pos = (e.pos ?? e.p ?? '').toLowerCase();
-        const lemma = (e.lemma ?? e.l ?? '').toLowerCase();
-        if (/(ть|ти|чь)(ся|сь)?$/.test(lemma)) return false; // a verbal adverb of an infinitive
-        if (pos === 'noun' || pos === 'name') {
-          if (/(ой|ый|ий)$/.test(lemma)) return true;
-          // A noun in -ая is adjectival when it declines like an adjective: столовая, столовой (стая, стаи is not)
-          const g = /(ая|яя)$/.test(lemma) ? GraysonEngine.lookupStress(lemma.slice(0, -2) + (lemma.endsWith('яя') ? 'ей' : 'ой')) : null;
-          const gl = g ? (g.isHomograph && Array.isArray(g.allEntries) ? g.allEntries.map((x: any) => x.lemma ?? x.l) : [g.lemma]) : [];
-          return gl.some((x: any) => (x ?? '').toLowerCase() === lemma);
-        }
-        return true;
-      });
-      if (!adjectival) return false;
-    } else if (m[2]) {
-      return false; // -аяся needs the dictionary to know it is a participle
-    }
-    return true;
+    return isAyaSuffixVowel(word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase(), charIndex, lookup, (w) => GraysonEngine.lookupStress(w));
   },
 
   // Check for Old Muscovite adjectival suffix -кий/-гий/-хий (Grayson p. 301-303)
@@ -895,9 +867,7 @@ export const GraysonEngine = {
       // the same position."
       // Example: блюдa /ˈblʲu dɑ/ (platters) vs блюдо /ˈblʲu dʌ/ (a platter)
       if (vowel === 'а') return 'ɑ';
-      // Unstressed я is [ɪ] (/i/ when interpalatal) in every unstressed position, after the stress too and word-final
-      // (Grayson p. 266: "as [ɪ]–[jɪ] or /i/–/ji/, in an unstressed syllable"; любят /ˈlʲu bʲɪt/ p. 271; начиная p. 272;
-      // гуся /ˈgu sʲɪ/, завися pp. 285-286). The /ɑ/ of p. 266 n. 306 is for а alone. A sustained line restores [ɑ] by reconstitution.
+      // Unstressed я is [ɪ] (/i/ interpalatal), word-final too (Grayson pp. 266, 271-272, 285-286; reconstitution restores [ɑ])
       if (vowel === 'я') return isInterpalatal ? 'i' : 'ɪ';
       if (vowel === 'о') return 'ʌ';
       // Other vowels follow remote patterns
@@ -966,11 +936,7 @@ export const GraysonEngine = {
     's': 'z',    // с → з
     'sʲ': 'zʲ',  // сь → зь
     'ʃ': 'ʒ',    // ш → ж
-    // ч and ц before a voiced consonant: алчба /ɑɫdʒʲ ˈbɑ/, начдив /nɑdʒʲ ˈdʲif/; Шварцберг /ˈʃvɑrd‿z bʲɪrk/ (Grayson p. 223).
-    // The segmenter reads ч as 'tʃ' + 'ʲ'; the log reads it whole.
-    'tʃ': 'dʒ',
-    'tʃʲ': 'dʒʲ',
-    'ts': 'dz'
+    'tʃ': 'dʒ', 'tʃʲ': 'dʒʲ', 'ts': 'dz' // ч, ц: алчба /ɑɫdʒʲ ˈbɑ/, начдив, Шварцберг /ˈʃvɑrd‿z bʲɪrk/ (p. 223); 'tʃ' + 'ʲ' in the segmenter
   } as Record<string, string>),
 
   // Sets for classification (Grayson Ch. 6 Sec. 1, pp. 213-214)
@@ -1099,8 +1065,7 @@ export const GraysonEngine = {
     for (let i = cluster.length - 1; i >= 0; i--) {
       const seg = cluster[i];
       if (this.sonorantIPA.has(seg)) continue;
-      // /v/ is not an agent; ⟨ф⟩ is (подфарник /pɑt ˈfɑr ɲik/, Grayson p. 214). Before this step [f] comes only from ⟨ф⟩: ⟨в⟩
-      // is still [v] here, and it is devoiced below or by final devoicing later.
+      // /v/ is not an agent; ⟨ф⟩ is (подфарник, Grayson p. 214): here [f] comes only from ⟨ф⟩, ⟨в⟩ is still [v]
       if (seg === 'v' || seg === 'vʲ') continue;
       agentIndex = i;
       break;
@@ -1151,14 +1116,9 @@ export const GraysonEngine = {
     // Check for voiced consonants at end and replace
     for (const [voiced, voiceless] of Object.entries(this.voicedToVoiceless)) {
       if (trimmedIpa.endsWith(voiced)) {
-        // The devoiced final then devoices the obstruents before it (regressive assimilation, p. 214): въезд, отъезд,
-        // съезд /st/ (Grayson pp. 194, 201). A sonorant or a vowel stops the chain.
+        // The whole final cluster devoices: въезд /vjɛst/ (Grayson pp. 194, 201, 214); a vowel or sonorant stops it.
         const head = this.parseIPASegments(trimmedIpa.slice(0, -voiced.length));
-        for (let k = head.length - 1; k >= 0; k--) {
-          const seg = head[k];
-          if (this.isIPAVowel(seg) || seg === 'ˈ' || this.sonorantIPA.has(seg)) break;
-          if (this.voicedToVoiceless[seg]) head[k] = this.voicedToVoiceless[seg];
-        }
+        for (let k = head.length - 1; k >= 0 && !(this.isIPAVowel(head[k]) || head[k] === 'ˈ' || this.sonorantIPA.has(head[k])); k--) head[k] = this.voicedToVoiceless[head[k]] ?? head[k];
         return head.join('') + voiceless;
       }
     }
@@ -1246,9 +1206,7 @@ export const GraysonEngine = {
       lexicalHard: new Set(reflexiveS >= 0 ? [reflexiveS] : []), wordHard: new Set(commonExceptionHard(cleanWord)), loanHard: new Set(appendixFHard(cleanWord, lookup)), // сейчас's с (p. 288); loanwords (appendix-f.ts)
       velarAdjectivalHard: velarAdjHard,
     });
-
-    // A й not read after an /i/ from а (Чайковский, Grayson p. 32), filled while the vowels are read.
-    const jAfterI = new Set<number>();
+    const jAfterI = new Set<number>(); // a й not read after an /i/ from а (Чайковский, Grayson p. 32), filled while the vowels are read
 
     // Build a map of character position in full word to track palatalization
     let charIndexInWord = 0;
@@ -1297,13 +1255,7 @@ export const GraysonEngine = {
         }
 
         if (jAfterI.has(globalIndex)) {
-          transcriptionLog.push({
-            char,
-            ipa: '',
-            features: { type: 'consonant', soft: true, palReason: 'always-soft', silent: true, jAfterI: true },
-            syllableIndex: sylIdx,
-            position: globalIndex
-          });
+          transcriptionLog.push({ char, ipa: '', features: { type: 'consonant', soft: true, palReason: 'always-soft', silent: true, jAfterI: true }, syllableIndex: sylIdx, position: globalIndex });
           continue;
         }
 
@@ -1426,9 +1378,7 @@ export const GraysonEngine = {
             vowelFeatures.exception = 'aya-suffix';
           }
 
-          // Reflexive -ся: я is [ʌ] only in -ться and -тся (Grayson p. 109: "only when part of the reflexive verbal ending
-          // (suffix) -ться or -тся"; pp. 266-267), and [ɑ] after every other consonant (улёгся, режься, грызся, приблизься,
-          // украсься, pp. 216, 218, 233), and under the stress. Ruled by Dann 2026-12-18.
+          // Reflexive я is [ʌ] only in -ться/-тся (Grayson p. 109), else [ɑ] (улёгся, грызся, pp. 216, 233; ruled 2026-12-18)
           if (vowelIpa === null && reflexiveS >= 0 && globalIndex === cleanWord.length - 1) {
             const tsya = /т(ь)?ся$/.test(cleanWord);
             vowelIpa = position === 'stressed' || !tsya ? 'ɑ' : 'ʌ';
@@ -1528,25 +1478,10 @@ export const GraysonEngine = {
             vowelFeatures.interpalatal = isPrecededByPal && isFollowedByPal && prevCharInWord !== 'ъ';
             vowelFeatures.afterHard = ['ж', 'ш', 'ц'].includes(prevConsonantForFeatures as string);
             if (globalIndex === 0 && position === 'remote' && (char === 'а' || char === 'о')) vowelFeatures.position = 'initial'; // [ɑ] however far from the stress (Grayson p. 97)
-            // Unstressed а after ч or щ (Grayson pp. 101, 112, 128): before a hard consonant it is [ɪ] (часы /tʃɪ ˈsɨ/, в часы
-            // /f‿tʃɪ ˈsɨ/ p. 22, человек); before a soft consonant or й it is /i/ before the stress (чадить /tʃʲi ˈdʲitʲ/, щавель
-            // p. 101; Чайковский /tʃʲi ˈkofʲ sʲkʲij/ pp. 32, 308, 310) and [ɪ] after it ("post-stress even when interpalatal",
-            // p. 112). Word-final and before a vowel, the а keeps its usual reading. The rule names the letters ч and щ: сч read
-            // [ʃʲʃʲ] keeps [ɑ] (счастливо /ʃʲʃʲɑ ˈsʲlʲi vʌ/, p. 243).
-            const afterChShch = prevCharInWord === 'ч' || prevCharInWord === 'щ';
-            if (char === 'а' && afterChShch && vowelFeatures.position !== 'stressed' && effectiveStress >= 0 && followingConsonant && !cleanWord.slice(globalIndex, followingConsonantGlobalIndex).includes('-')) { // not across a hyphen (ча-ча-ча)
-              const preStress = sylIdx < effectiveStress;
-              vowelIpa = preStress && isFollowedByPal ? 'i' : 'ɪ';
-              vowelFeatures.exception = 'cha-reduced';
-              // The й after that /i/ is not read before a consonant (Чайковский, p. 32; сейчас p. 288: "deleted due to the
-              // preceding, closed /i/ and the subsequent, palatalized" consonant).
-              const jAt = followingConsonantGlobalIndex;
-              if (vowelIpa === 'i' && followingConsonant === 'й' && wordChars[jAt + 1] !== undefined && this.isConsonant(wordChars[jAt + 1])) {
-                jAfterI.add(jAt);
-              }
-            } else {
-              vowelIpa = this.transcribeVowel(char, vowelFeatures.position, isPrecededByPal, isFollowedByPal, prevConsonantForFeatures);
-            }
+            // Unstressed а after the letter ч or щ (Grayson pp. 101, 112, 128; unstressed-a-endings.ts)
+            const cha = vowelFeatures.position !== 'stressed' && effectiveStress >= 0 && followingConsonant ? chaReduced(cleanWord, wordChars, globalIndex, followingConsonantGlobalIndex, sylIdx < effectiveStress, isFollowedByPal, (c) => this.isConsonant(c)) : null;
+            if (cha) { vowelIpa = cha.ipa; vowelFeatures.exception = 'cha-reduced'; if (cha.jAt !== undefined) jAfterI.add(cha.jAt); }
+            else vowelIpa = this.transcribeVowel(char, vowelFeatures.position, isPrecededByPal, isFollowedByPal, prevConsonantForFeatures);
             if (vowelFeatures.position === 'stressed' && (char === 'е' || char === 'э') && vowelIpa === 'e') vowelFeatures.closedBySoft = true; // the [e] of pp. 106-107: a soft sound follows (lane 166)
           }
 
@@ -1926,19 +1861,8 @@ export const GraysonEngine = {
       }
     }
 
-    // A preposition's final softened by the next word (Grayson pp. 249-250, cross-word-palatalization.ts): after voicing, so that
-    // из села softens the [s] it sings.
-    for (let i = 0; i < words.length - 1; i++) {
-      const leftWord = words[i];
-      const leftFinal = this.getFinalConsonant(leftWord.ipaSurface);
-      const soft = crossWordSoftFinal(leftWord, leftFinal, this.getInitialConsonant(words[i + 1].ipaSurface), this.proclitics);
-      if (soft && leftFinal) {
-        const at = leftWord.ipaSurface.lastIndexOf(leftFinal);
-        leftWord.ipaSurface = leftWord.ipaSurface.slice(0, at) + soft + leftWord.ipaSurface.slice(at + leftFinal.length);
-        leftWord.softenedFinal = true;
-        leftWord.softenedBy = this.getInitialConsonant(words[i + 1].ipaSurface) ?? '';
-      }
-    }
+    // A preposition's final softened by the next word (Grayson pp. 249-250), after voicing: из села softens the [s] it sings
+    softenPrepositionFinals(words, (ipa) => this.getFinalConsonant(ipa), (ipa) => this.getInitialConsonant(ipa), this.proclitics);
 
     // Final devoicing (Grayson pp. 199-202) for words that did not undergo cross-word assimilation; only clitic boundaries suppress it.
     words.forEach((word) => {

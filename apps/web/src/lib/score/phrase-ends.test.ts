@@ -9,7 +9,9 @@
  * strings by syllable break only: сердце ˈsʲɛrts ɨ to ˈsʲɛr tsɨ, грустный ˈɡrusn ɨj to ˈɡrus nɨj, грустно ˈɡrusn ʌ to ˈɡrus nʌ.
  * Lane 157 moved three more: a word's first а or о reads [ɑ] however far from the stress (Grayson 2012, p. 97), so одинокая,
  * одинокие, and отдалённой begin with [ɑ], not [ʌ]. Lane 159: the conjunction и is unstressed (Grayson pp. 103, 254), so its
- * ten Tchaikovsky entries read [i], not [ˈi].
+ * ten Tchaikovsky entries read [i], not [ˈi]. Lane 169 (Grayson rulings, 2026-12-18) moved nine strings per layout: песня [ɲɪ]
+ * (post-stress я, p. 266); -ся [sɑ] in бьющемся, понравился (p. 109); мне, сомнения [mʲɲ] (p. 329); в бьющемся [vʲbʲ], в тревоге
+ * [fʲtʲ], с тех [sʲtʲ] (pp. 249-250); в часы [tʃʲɪ] (p. 112).
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { processText, wordGrid } from '$lib/pipeline';

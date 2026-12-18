@@ -144,8 +144,9 @@ describe('N.198: в is ignored where it would influence (p. 251)', () => {
 	});
 
 	it.each([
-		['без встречи', 'bʲɪs ˈfsʲtʲrʲe tʃʲi'], // row 175 step 1: с, т soften before the soft рʲ (Grayson p. 210 сестрёнка; was ˈfstrʲe)
-		['без всех', 'bʲɪs ˈfsʲɛx'],
+		// lane 169: в softens before the soft с (всё /fʲsʲo/, Grayson p. 277), and без's final dental takes that softness (p. 250)
+		['без встречи', 'bʲɪsʲ ˈfʲsʲtʲrʲe tʃʲi'], // row 175 step 1: с, т soften before the soft рʲ (Grayson p. 210 сестрёнка; was ˈfstrʲe)
+		['без всех', 'bʲɪsʲ ˈfʲsʲɛx'],
 	])('%s: в + voiceless is already [f] within the word (REGRESSION GUARD)', (text, ipa) => {
 		expect(sung(text)).toBe(ipa);
 	});

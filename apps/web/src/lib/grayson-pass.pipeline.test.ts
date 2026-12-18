@@ -98,3 +98,11 @@ describe('a preposition takes the softness of its word only in the exceptions of
 	['к сердцу', '→ ˈksʲɛr tsu', '/k ˈsʲɛr tsu/', 'p. 250'],
 	['под вечер', '→ pɑd ˈvʲe tʃʲɪr', '/pɑd ˈvʲe tʃʲɪr/', 'p. 250'],
 ]));
+
+describe('в "indicates regressive palatalization" by the in-word limits: soft before a labial, dental, or н, hard before р or л', () => run([
+	['в нём', '→ ˈvʲɲom', 'мне /mʲɲɛ/ (labial before н)', 'p. 329'],
+	['в лесу', '→ vlʲɪ ˈsu', 'блюдо /ˈblʲu dʌ/ (labial before л)', 'p. 266'],
+	// p. 254 prints /f‿slʲɪ ˈzɑx/ with a hard с; Ilya softens a dental before any soft consonant (rule 4, если /ˈje sʲlʲi/
+	// p. 309), so в follows the soft с. A question for the author, not a lane-169 change.
+	['в слезах', '→ fʲsʲlʲɪ ˈzɑx', '/f‿slʲɪ ˈzɑx/ differs on с', 'p. 254'],
+]));

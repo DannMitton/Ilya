@@ -50,7 +50,7 @@ describe('the toggle reaches every long consonant', () => {
 		['ванна', 'ˈvɑ nnɑ', 'ˈvɑ nːɑ'],
 		['отдать', 'ɑ ˈddɑtʲ', 'ɑ ˈdːɑtʲ'],
 		['аббат', 'ɑ ˈbbɑt', 'ɑ ˈbːɑt'],
-		['класс', 'ˈkɫɑss', 'ˈkɫɑsː'],
+		['масс', 'ˈmɑss', 'ˈmɑsː'], // класс is single, /klɑs/ (Grayson p. 233)
 		['с сыном', '→ ˈssɨ nʌm', '→ ˈsːɨ nʌm'],
 		['бесшумно', 'bʲɪ ˈʃʃum nʌ', 'bʲɪ ˈʃːum nʌ'],
 		['сжигать', 'ʒʒɨ ˈɡɑtʲ', 'ʒːɨ ˈɡɑtʲ'],
@@ -58,7 +58,7 @@ describe('the toggle reaches every long consonant', () => {
 		['поджёг', 'pɑ ˈdʒʒok', 'pɑ ˈdʒːok'],
 		['отца', 'ɑ ˈttsɑ', 'ɑ ˈtːsɑ'],
 		['вотчина', 'ˈvo tʲtʃʲi nʌ', 'ˈvo tʲːʃʲi nʌ'],
-		['от тебя', '→ ɑt tʲi ˈbʲɑ', '→ ɑt tʲi ˈbʲɑ'],
+		['от тебя', '→ ɑtʲ tʲi ˈbʲɑ', '→ ɑtʲ tʲi ˈbʲɑ'], // same consonant: soft across (p. 250, оттенок /ɑtʲ‿ˈtʲɛ nʌk/)
 	];
 	for (const [text, doubled, mark] of CASES) {
 		it(text, () => {

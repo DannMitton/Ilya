@@ -105,7 +105,7 @@ describe('the lookup-only twins', () => {
 		expect(old.cyrillic).toBe('большія');
 		expect(old.stressIndex).toBe(word('большие').stressIndex);
 		// Before this row: 'bolʲʃ ɑ', the і deleted by the engine and no stress.
-		expect(old.ipaDisplay).toBe('bɑlʲ ˈʃɨ jɑ');
+		expect(old.ipaDisplay).toBe('bɑlʲ ˈʃɨ jɪ'); // post-stress я after a vowel is [jɪ] (Grayson p. 272)
 	});
 });
 

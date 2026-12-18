@@ -40,7 +40,9 @@ describe('the word explanations in French', () => {
 		// Lane 166 adds 1: word-final, a process (the word boundary stops softening, Grayson p. 206, boundary 5).
 		// Lane 166 adds 1 (hard-set-vowel, a process) and removes 2 (the pretonic:а and post-stress-immediate:а implications).
 		// Then 5 more: hard-sign and hard-sign-prefix (the ⟨ъ⟩ cell), and stressed-interpalatal for а, я, and и.
-		expect(all.length).toBe(224);
+		// Lane 169 adds 9 processes and removes 1 (Grayson rulings, 2026-12-18): regressive-full-cluster, blocked-labial, and blocked-velar
+		// replace blocked-class; cross-word-preposition, cha-reduced, reflexive, reflexive-sa, aya-suffix, silent-j-after-i.
+		expect(all.length).toBe(232);
 	});
 
 	it('gives every template a French version', () => {
