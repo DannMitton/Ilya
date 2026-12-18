@@ -402,11 +402,16 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
 
     // Assemble: Identity + Process + Implication (if present)
     // Standalone processes skip the Identity sentence
+    // Lane 166: an agent whose sound merged into a cluster is named by its letters; a note never prints an empty [].
+    const agentLetter = rule === 'regressive-voicing' ? features?.voicingTriggerLetter : features?.triggerLetter;
+    const procTemplate = !vars.trigger && agentLetter
+      ? procEntry.template.split('[{trigger}]').join(`⟨${agentLetter}⟩`)
+      : procEntry.template;
+    const procText = substituteVars(procTemplate, vars);
+    if (procText.includes('[]')) return null;
     let text = process.standalone
-      ? substituteVars(procEntry.template, vars)
-      : substituteVars(idEntry.template, vars) +
-        ' ' +
-        substituteVars(procEntry.template, vars);
+      ? procText
+      : substituteVars(idEntry.template, vars) + ' ' + procText;
     if (implEntry?.template) {
       text += ' ' + substituteVars(implEntry.template, vars);
     }
