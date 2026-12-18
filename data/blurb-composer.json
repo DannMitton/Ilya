@@ -1689,11 +1689,11 @@
     },
     "regressive-homorganic": {
       "en": {
-        "template": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}]: a labial (or velar) like [{base_ipa}] is softened by another soft labial (or velar).",
+        "template": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}]: a labial softens before a soft labial, and a velar before a soft velar.",
         "citation": "p. 209"
       },
       "fr": {
-        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé : une labiale (ou vélaire) comme [{base_ipa}] est palatalisée par une autre labiale (ou vélaire) palatalisée.",
+        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé : une labiale se palatalise devant une labiale palatalisée, et une vélaire devant une vélaire palatalisée.",
         "citation": "p. 209"
       },
       "standalone": true
@@ -1876,55 +1876,55 @@
     },
     "regressive-full-cluster": {
       "en": {
-        "template": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}]: lyric diction softens the whole cluster here.",
-        "citation": "pp. 26, 209, 310"
+        "template": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}]. Grayson prints clusters like this one soft all the way through (всё, мне, князь), and this reading follows him.",
+        "citation": "pp. 26, 197, 277, 329"
       },
       "fr": {
-        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé : la diction lyrique palatalise ici tout le groupe.",
-        "citation": "pp. 26, 209, 310"
+        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé. Grayson transcrit les groupes de ce type entièrement palatalisés (всё, мне, князь), et cette lecture le suit.",
+        "citation": "pp. 26, 197, 277, 329"
       },
       "standalone": true
     },
     "blocked-labial": {
       "en": {
-        "template": "⟨{char}⟩ stays [{ipa}] though the [{trigger}] after it is soft. In Grayson’s printed examples, a labial softens before a soft labial, a soft dental, or a soft [n] (всё, мне) and stays hard before a soft [r] or [l] (при, блюдо); Ilya reads it the same way here.",
-        "citation": "pp. 244, 266, 277, 283, 329"
+        "template": "⟨{char}⟩ stays [{ipa}] though the [{trigger}] after it is soft. Grayson prints при and блюдо with a hard labial before the soft [rʲ] or [lʲ], and this reading follows those prints.",
+        "citation": "pp. 244, 266, 283, 335"
       },
       "fr": {
-        "template": "⟨{char}⟩ reste [{ipa}] bien que le [{trigger}] qui le suit soit palatalisé. Dans les exemples imprimés de Grayson, une labiale se palatalise devant une labiale, une dentale ou un [n] palatalisés (всё, мне) et reste non palatalisée devant un [r] ou un [l] palatalisés (при, блюдо); Ilya la lit de la même façon ici.",
-        "citation": "pp. 244, 266, 277, 283, 329"
+        "template": "⟨{char}⟩ reste [{ipa}] bien que le [{trigger}] qui le suit soit palatalisé. Grayson transcrit при et блюдо avec une labiale non palatalisée devant le [rʲ] ou le [lʲ] palatalisé, et cette lecture suit ces transcriptions.",
+        "citation": "pp. 244, 266, 283, 335"
       },
       "standalone": true
     },
     "blocked-velar": {
       "en": {
-        "template": "⟨{char}⟩ stays [{ipa}] though the [{trigger}] after it is soft. In Grayson’s printed examples, a velar softens before a soft velar or a soft [n] (князь) and stays hard before a soft dental (актёр, ногти); Ilya reads it the same way here.",
+        "template": "⟨{char}⟩ stays [{ipa}] though the [{trigger}] after it is soft. Grayson prints актёр and ногти with a hard velar before a soft dental, and softens a velar only before [ɲ] (князь) or a soft velar; this reading follows those prints.",
         "citation": "pp. 197, 216, 278"
       },
       "fr": {
-        "template": "⟨{char}⟩ reste [{ipa}] bien que le [{trigger}] qui le suit soit palatalisé. Dans les exemples imprimés de Grayson, une vélaire se palatalise devant une vélaire ou un [n] palatalisés (князь) et reste non palatalisée devant une dentale palatalisée (актёр, ногти); Ilya la lit de la même façon ici.",
+        "template": "⟨{char}⟩ reste [{ipa}] bien que le [{trigger}] qui le suit soit palatalisé. Grayson transcrit актёр et ногти avec une vélaire non palatalisée devant une dentale palatalisée, et ne palatalise une vélaire que devant [ɲ] (князь) ou une vélaire palatalisée; cette lecture suit ces transcriptions.",
         "citation": "pp. 197, 216, 278"
       },
       "standalone": true
     },
     "cross-word-preposition": {
       "en": {
-        "template": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}] that begins the next word: a preposition ending in ⟨в⟩, ⟨с⟩, ⟨з⟩, or in that same consonant, takes on its softness.",
+        "template": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}] that begins the next word. A preposition softens its last consonant when that consonant is ⟨в⟩, ⟨с⟩, or ⟨з⟩, or when the next word begins with the same consonant.",
         "citation": "pp. 249–250"
       },
       "fr": {
-        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé qui ouvre le mot suivant : une préposition terminée par ⟨в⟩, ⟨с⟩, ⟨з⟩ ou par cette même consonne en prend la palatalisation.",
+        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé qui commence le mot suivant. Une préposition palatalise sa dernière consonne si celle-ci est ⟨в⟩, ⟨с⟩ ou ⟨з⟩, ou si le mot suivant commence par la même consonne.",
         "citation": "pp. 249–250"
       },
       "standalone": true
     },
     "cross-word-preposition-voicing": {
       "en": {
-        "template": "⟨{char}⟩ becomes [{ipa}] before the soft [{trigger}] that begins the next word: it takes on that consonant’s voicing and, as a preposition ending in ⟨в⟩, ⟨с⟩, ⟨з⟩, or in that same consonant, its softness too.",
+        "template": "⟨{char}⟩ becomes [{ipa}] before the soft [{trigger}] that begins the next word. It matches that consonant in voicing, and it softens, as the last consonant of a preposition does before a soft consonant.",
         "citation": "pp. 249–250"
       },
       "fr": {
-        "template": "⟨{char}⟩ devient [{ipa}] devant le [{trigger}] palatalisé qui ouvre le mot suivant : il en prend le voisement et, comme préposition terminée par ⟨в⟩, ⟨с⟩, ⟨з⟩ ou par cette même consonne, la palatalisation aussi.",
+        "template": "⟨{char}⟩ devient [{ipa}] devant le [{trigger}] palatalisé qui commence le mot suivant. Il s’accorde en voisement avec cette consonne et se palatalise, comme la dernière consonne d’une préposition devant une consonne palatalisée.",
         "citation": "pp. 249–250"
       },
       "standalone": true
@@ -1953,33 +1953,33 @@
     },
     "reflexive-sa": {
       "en": {
-        "template": "Right after the stressed syllable, the ⟨я⟩ of the reflexive ending -ся keeps its full sound, [ɑ].",
+        "template": "Right after the stressed syllable, the ⟨я⟩ of the reflexive ending -ся keeps its full sound, [ɑ]. Only in -ться, -тся, -дься, and -дся does it reduce there.",
         "citation": "pp. 109, 216"
       },
       "fr": {
-        "template": "Juste après la syllabe accentuée, le ⟨я⟩ de la terminaison réfléchie -ся garde son plein [ɑ].",
+        "template": "Juste après la syllabe accentuée, le ⟨я⟩ de la terminaison réfléchie -ся garde son timbre plein, [ɑ]. Il ne s’y réduit que dans -ться, -тся, -дься et -дся.",
         "citation": "pp. 109, 216"
       },
       "standalone": true
     },
     "reflexive-remote": {
       "en": {
-        "template": "Further from the stress, the ⟨я⟩ of the reflexive ending -ся reduces to [ʌ].",
+        "template": "Two or more syllables after the stress, the ⟨я⟩ of the reflexive ending -ся reduces to [ʌ].",
         "citation": "pp. 197, 282"
       },
       "fr": {
-        "template": "Plus loin de l’accent, le ⟨я⟩ de la terminaison réfléchie -ся se réduit à [ʌ].",
+        "template": "À deux syllabes ou plus après l’accent, le ⟨я⟩ de la terminaison réfléchie -ся se réduit à [ʌ].",
         "citation": "pp. 197, 282"
       },
       "standalone": true
     },
     "aya-suffix": {
       "en": {
-        "template": "In the feminine adjective ending -ая or -яя, ⟨{char}⟩ keeps its full sound, [ɑ].",
+        "template": "In the feminine adjective ending -ая or -яя, ⟨{char}⟩ keeps its full sound, [{ipa}].",
         "citation": "p. 266"
       },
       "fr": {
-        "template": "Dans la terminaison féminine d’adjectif -ая ou -яя, ⟨{char}⟩ garde son plein [ɑ].",
+        "template": "Dans la terminaison d’adjectif féminin -ая ou -яя, ⟨{char}⟩ garde son timbre plein, [{ipa}].",
         "citation": "p. 266"
       },
       "standalone": true
@@ -1997,11 +1997,11 @@
     },
     "merged-dz": {
       "en": {
-        "template": "⟨ц⟩ is voiced to [dz] by the ⟨з⟩ after it, which merges into it.",
+        "template": "⟨ц⟩ voices to [dz] before the ⟨з⟩, which merges into it.",
         "citation": "p. 223"
       },
       "fr": {
-        "template": "⟨ц⟩ se voise en [dz] sous l’effet du ⟨з⟩ qui le suit et qui s’y fond.",
+        "template": "⟨ц⟩ se voise en [dz] devant le ⟨з⟩, qui s’y fond.",
         "citation": "p. 223"
       },
       "standalone": true
@@ -2012,7 +2012,7 @@
         "citation": "pp. 237–238, 284"
       },
       "fr": {
-        "template": "Dans la terminaison réfléchie -тся, ⟨тс⟩ se lit comme un seul son, à la manière de ⟨ц⟩, avec une occlusion allongée : [tːs]. Comme ⟨ц⟩, il reste non palatalisé devant ⟨я⟩.",
+        "template": "Dans la terminaison réfléchie -тся, ⟨тс⟩ se lit comme ⟨ц⟩, en un seul son, avec une occlusion allongée : [tːs]. Comme ⟨ц⟩, il reste non palatalisé devant ⟨я⟩.",
         "citation": "pp. 237–238, 284"
       },
       "standalone": true
@@ -2023,7 +2023,7 @@
         "citation": "pp. 198, 237–238, 284"
       },
       "fr": {
-        "template": "Dans la terminaison réfléchie -ться, ⟨тьс⟩ se lit comme un seul son, à la manière de ⟨ц⟩, avec une occlusion allongée : [tːs]. Le ⟨ь⟩ ne palatalise rien ici et, comme ⟨ц⟩, le son reste non palatalisé devant ⟨я⟩.",
+        "template": "Dans la terminaison réfléchie -ться, ⟨тьс⟩ se lit comme ⟨ц⟩, en un seul son, avec une occlusion allongée : [tːs]. Le ⟨ь⟩ ne palatalise rien ici et, comme ⟨ц⟩, le son reste non palatalisé devant ⟨я⟩.",
         "citation": "pp. 198, 237–238, 284"
       },
       "standalone": true
@@ -2034,7 +2034,7 @@
         "citation": "pp. 238, 284"
       },
       "fr": {
-        "template": "Dans la terminaison réfléchie -дся, ⟨дс⟩ se lit comme un seul son, à la manière de ⟨ц⟩, avec une occlusion allongée : [tːs]. Comme ⟨ц⟩, il reste non palatalisé devant ⟨я⟩.",
+        "template": "Dans la terminaison réfléchie -дся, ⟨дс⟩ se lit comme ⟨ц⟩, en un seul son, avec une occlusion allongée : [tːs]. Comme ⟨ц⟩, il reste non palatalisé devant ⟨я⟩.",
         "citation": "pp. 238, 284"
       },
       "standalone": true
@@ -2045,7 +2045,7 @@
         "citation": "pp. 238, 284"
       },
       "fr": {
-        "template": "Dans la terminaison réfléchie -дься, ⟨дьс⟩ se lit comme un seul son, à la manière de ⟨ц⟩, avec une occlusion allongée : [tːs]. Le ⟨ь⟩ ne palatalise rien ici et, comme ⟨ц⟩, le son reste non palatalisé devant ⟨я⟩.",
+        "template": "Dans la terminaison réfléchie -дься, ⟨дьс⟩ se lit comme ⟨ц⟩, en un seul son, avec une occlusion allongée : [tːs]. Le ⟨ь⟩ ne palatalise rien ici et, comme ⟨ц⟩, le son reste non palatalisé devant ⟨я⟩.",
         "citation": "pp. 238, 284"
       },
       "standalone": true
@@ -2063,11 +2063,11 @@
     },
     "cross-word-voicing": {
       "en": {
-        "template": "⟨{char}⟩ voices to [{ipa}] before the voiced [{trigger}]. Within a phrase, the voiced consonant that begins the next word passes its voicing back across the word boundary.",
+        "template": "⟨{char}⟩ voices to [{ipa}] before the voiced [{trigger}]. When the two words are sung without a break, the voiced consonant that begins the next word passes its voicing back across the word boundary.",
         "citation": "pp. 251–252, 255, 257"
       },
       "fr": {
-        "template": "⟨{char}⟩ se voise en [{ipa}] devant le [{trigger}] voisé. Dans une même phrase, la consonne voisée qui commence le mot suivant transmet son voisement par-delà la frontière du mot.",
+        "template": "⟨{char}⟩ se voise en [{ipa}] devant le [{trigger}] voisé. Quand les deux mots s’enchaînent sans pause, la consonne voisée qui commence le mot suivant transmet son voisement par-delà la frontière du mot.",
         "citation": "pp. 251–252, 255, 257"
       },
       "standalone": true
@@ -2119,34 +2119,34 @@
     },
     "geminate-single:нн": {
       "en": {
-        "template": "Sing ⟨нн⟩ as one consonant: in this word’s root, Grayson prints the pair single.",
+        "template": "Sing ⟨нн⟩ as one consonant: Grayson reads ⟨нн⟩ inside a root as single (анналы, теннис).",
         "citation": "pp. 231–232"
       },
       "fr": {
-        "template": "Chantez ⟨нн⟩ comme une seule consonne : dans la racine de ce mot, Grayson imprime la paire simple.",
+        "template": "Chantez ⟨нн⟩ comme une seule consonne : Grayson lit ⟨нн⟩ comme une consonne simple à l’intérieur d’une racine (анналы, теннис).",
         "citation": "pp. 231–232"
       },
       "standalone": true
     },
     "geminate-single:тт": {
       "en": {
-        "template": "Sing ⟨тт⟩ as one consonant: in this word, Grayson prints the pair single.",
+        "template": "Sing ⟨тт⟩ as one consonant: Grayson transcribes it single in this word (атташе, либреттист).",
         "citation": "p. 234"
       },
       "fr": {
-        "template": "Chantez ⟨тт⟩ comme une seule consonne : dans ce mot, Grayson imprime la paire simple.",
+        "template": "Chantez ⟨тт⟩ comme une seule consonne : Grayson la transcrit simple dans ce mot (атташе, либреттист).",
         "citation": "p. 234"
       },
       "standalone": true
     },
     "loanword-hard-print": {
       "en": {
-        "template": "In this loanword, sing ⟨{char}⟩ hard, [{ipa}], as Grayson prints it.",
-        "citation": "p. 344"
+        "template": "In this loanword, sing ⟨{char}⟩ hard, [{ipa}], as Grayson transcribes it.",
+        "citation": "pp. 344–346"
       },
       "fr": {
-        "template": "Dans ce mot d’emprunt, chantez ⟨{char}⟩ non palatalisé, [{ipa}], comme Grayson l’imprime.",
-        "citation": "p. 344"
+        "template": "Dans ce mot d’emprunt, chantez ⟨{char}⟩ non palatalisé, [{ipa}], comme Grayson le transcrit.",
+        "citation": "pp. 344–346"
       },
       "standalone": true
     },
@@ -2218,7 +2218,7 @@
     },
     "cluster:сш": {
       "en": {
-        "template": "⟨сш⟩ merges into one long hushing sound, [ʃː], not palatalized: the ⟨с⟩ takes on the sound of the ⟨ш⟩ after it.",
+        "template": "⟨сш⟩ merges into one long hard hushing sound, [ʃː]: the ⟨с⟩ takes on the sound of the ⟨ш⟩ after it.",
         "citation": "p. 236"
       },
       "fr": {
@@ -2229,7 +2229,7 @@
     },
     "cluster:зш": {
       "en": {
-        "template": "⟨зш⟩ merges into one long hushing sound, [ʃː], not palatalized: the ⟨з⟩ devoices and takes on the sound of the ⟨ш⟩ after it.",
+        "template": "⟨зш⟩ merges into one long hard hushing sound, [ʃː]: the ⟨з⟩ devoices and takes on the sound of the ⟨ш⟩ after it.",
         "citation": "p. 236"
       },
       "fr": {
@@ -2240,7 +2240,7 @@
     },
     "cluster:сж": {
       "en": {
-        "template": "⟨сж⟩ merges into one long hushing sound, [ʒː], not palatalized: the ⟨с⟩ voices and takes on the sound of the ⟨ж⟩ after it.",
+        "template": "⟨сж⟩ merges into one long hard hushing sound, [ʒː]: the ⟨с⟩ voices and takes on the sound of the ⟨ж⟩ after it.",
         "citation": "p. 236"
       },
       "fr": {
@@ -2251,7 +2251,7 @@
     },
     "cluster:зж": {
       "en": {
-        "template": "⟨зж⟩ merges into one long hushing sound, [ʒː], not palatalized: the ⟨з⟩ takes on the sound of the ⟨ж⟩ after it.",
+        "template": "⟨зж⟩ merges into one long hard hushing sound, [ʒː]: the ⟨з⟩ takes on the sound of the ⟨ж⟩ after it.",
         "citation": "p. 236"
       },
       "fr": {
@@ -2262,55 +2262,55 @@
     },
     "cluster:тш": {
       "en": {
-        "template": "⟨тш⟩ is read as one long affricate, [tʃː], with a lengthened stop. It is not palatalized, and it stops palatalization before it.",
+        "template": "⟨тш⟩ is read as one affricate with a long hushing release, [tʃː]. It stays hard, and it softens nothing before it.",
         "citation": "p. 237"
       },
       "fr": {
-        "template": "⟨тш⟩ se lit comme une seule affriquée longue, [tʃː], avec une occlusion allongée. Elle n’est pas palatalisée et arrête la palatalisation devant elle.",
+        "template": "⟨тш⟩ se lit comme une seule affriquée au relâchement chuintant long, [tʃː]. Elle reste non palatalisée et ne palatalise rien devant elle.",
         "citation": "p. 237"
       },
       "standalone": true
     },
     "cluster:дш": {
       "en": {
-        "template": "⟨дш⟩ is read as one long affricate, [tʃː], with a lengthened stop. It is not palatalized, and it stops palatalization before it. The ⟨д⟩ devoices into it.",
+        "template": "⟨дш⟩ is read as one affricate with a long hushing release, [tʃː]. It stays hard, and it softens nothing before it. The ⟨д⟩ devoices to [t].",
         "citation": "p. 237"
       },
       "fr": {
-        "template": "⟨дш⟩ se lit comme une seule affriquée longue, [tʃː], avec une occlusion allongée. Elle n’est pas palatalisée et arrête la palatalisation devant elle. Le ⟨д⟩ s’y dévoise.",
+        "template": "⟨дш⟩ se lit comme une seule affriquée au relâchement chuintant long, [tʃː]. Elle reste non palatalisée et ne palatalise rien devant elle. Le ⟨д⟩ se dévoise en [t].",
         "citation": "p. 237"
       },
       "standalone": true
     },
     "cluster:чш": {
       "en": {
-        "template": "⟨чш⟩ is read as one long affricate, [tʃː], with a lengthened stop. It is not palatalized, and it stops palatalization before it. Even the ⟨ч⟩ loses its softness here.",
+        "template": "⟨чш⟩ is read as one affricate with a long hushing release, [tʃː]. It stays hard, and it softens nothing before it. Even the ⟨ч⟩ loses its softness here.",
         "citation": "p. 237"
       },
       "fr": {
-        "template": "⟨чш⟩ se lit comme une seule affriquée longue, [tʃː], avec une occlusion allongée. Elle n’est pas palatalisée et arrête la palatalisation devant elle. Même le ⟨ч⟩ perd ici sa palatalisation.",
+        "template": "⟨чш⟩ se lit comme une seule affriquée au relâchement chuintant long, [tʃː]. Elle reste non palatalisée et ne palatalise rien devant elle. Même le ⟨ч⟩ perd ici sa palatalisation.",
         "citation": "p. 237"
       },
       "standalone": true
     },
     "cluster:дж": {
       "en": {
-        "template": "Where a prefix ending in ⟨д⟩ meets ⟨ж⟩, ⟨дж⟩ is read as one long voiced affricate, [dʒː], with a lengthened stop. It is not palatalized.",
+        "template": "Where a prefix ending in ⟨д⟩ meets ⟨ж⟩, ⟨дж⟩ is read as one voiced affricate with a long release, [dʒː]. It stays hard.",
         "citation": "p. 237"
       },
       "fr": {
-        "template": "Là où un préfixe terminé par ⟨д⟩ rencontre ⟨ж⟩, ⟨дж⟩ se lit comme une seule affriquée voisée longue, [dʒː], avec une occlusion allongée. Elle n’est pas palatalisée.",
+        "template": "Là où un préfixe terminé par ⟨д⟩ rencontre ⟨ж⟩, ⟨дж⟩ se lit comme une seule affriquée voisée au relâchement long, [dʒː]. Elle reste non palatalisée.",
         "citation": "p. 237"
       },
       "standalone": true
     },
     "cluster:тж": {
       "en": {
-        "template": "Where a prefix ending in ⟨т⟩ meets ⟨ж⟩, ⟨тж⟩ is read as one long voiced affricate, [dʒː], with a lengthened stop. It is not palatalized. The ⟨т⟩ voices into it.",
+        "template": "Where a prefix ending in ⟨т⟩ meets ⟨ж⟩, ⟨тж⟩ is read as one voiced affricate with a long release, [dʒː]. It stays hard. The ⟨т⟩ voices to [d].",
         "citation": "p. 237"
       },
       "fr": {
-        "template": "Là où un préfixe terminé par ⟨т⟩ rencontre ⟨ж⟩, ⟨тж⟩ se lit comme une seule affriquée voisée longue, [dʒː], avec une occlusion allongée. Elle n’est pas palatalisée. Le ⟨т⟩ s’y voise.",
+        "template": "Là où un préfixe terminé par ⟨т⟩ rencontre ⟨ж⟩, ⟨тж⟩ se lit comme une seule affriquée voisée au relâchement long, [dʒː]. Elle reste non palatalisée. Le ⟨т⟩ se voise en [d].",
         "citation": "p. 237"
       },
       "standalone": true
@@ -2328,44 +2328,44 @@
     },
     "cluster:тц:soft": {
       "en": {
-        "template": "Before the root цвет, ⟨тц⟩ is read soft, with a lengthened stop: [tʲːsʲ] (отцветать).",
+        "template": "Where a prefix ending in ⟨т⟩ meets the root цвет, ⟨тц⟩ is read soft, with a lengthened stop: [tʲːsʲ]. Grayson reads the ⟨ц⟩ of this root soft.",
         "citation": "pp. 168, 238"
       },
       "fr": {
-        "template": "Devant la racine цвет, ⟨тц⟩ se lit palatalisé, avec une occlusion allongée : [tʲːsʲ] (отцветать).",
+        "template": "Là où un préfixe terminé par ⟨т⟩ rencontre la racine цвет, ⟨тц⟩ se lit palatalisé, avec une occlusion allongée : [tʲːsʲ]. Grayson lit le ⟨ц⟩ de cette racine palatalisé.",
         "citation": "pp. 168, 238"
       },
       "standalone": true
     },
     "cluster:дц": {
       "en": {
-        "template": "⟨дц⟩ is read like ⟨ц⟩, with a lengthened stop: [tːs]. Like ⟨ц⟩, it stays hard. The ⟨д⟩ devoices into it.",
+        "template": "⟨дц⟩ is read like ⟨ц⟩, with a lengthened stop: [tːs]. Like ⟨ц⟩, it stays hard. The ⟨д⟩ devoices to [t].",
         "citation": "p. 238"
       },
       "fr": {
-        "template": "⟨дц⟩ se lit comme ⟨ц⟩, avec une occlusion allongée : [tːs]. Comme ⟨ц⟩, il reste non palatalisé. Le ⟨д⟩ s’y dévoise.",
+        "template": "⟨дц⟩ se lit comme ⟨ц⟩, avec une occlusion allongée : [tːs]. Comme ⟨ц⟩, il reste non palatalisé. Le ⟨д⟩ se dévoise en [t].",
         "citation": "p. 238"
       },
       "standalone": true
     },
     "cluster:дц:soft": {
       "en": {
-        "template": "Before the root цвет, ⟨дц⟩ is read soft, with a lengthened stop: [tʲːsʲ] (отцветать).",
+        "template": "Where a prefix ending in ⟨д⟩ meets the root цвет, ⟨дц⟩ is read soft, with a lengthened stop: [tʲːsʲ]. Grayson reads the ⟨ц⟩ of this root soft.",
         "citation": "pp. 168, 238"
       },
       "fr": {
-        "template": "Devant la racine цвет, ⟨дц⟩ se lit palatalisé, avec une occlusion allongée : [tʲːsʲ] (отцветать).",
+        "template": "Là où un préfixe terminé par ⟨д⟩ rencontre la racine цвет, ⟨дц⟩ se lit palatalisé, avec une occlusion allongée : [tʲːsʲ]. Grayson lit le ⟨ц⟩ de cette racine palatalisé.",
         "citation": "pp. 168, 238"
       },
       "standalone": true
     },
     "j-ii-suffix": {
       "en": {
-        "template": "In the ending -ии, the second ⟨и⟩ can be sung with a [j] before it, [{ipa}], for clarity. Elsewhere, ⟨и⟩ after a vowel takes no [j].",
+        "template": "In the ending -ии, the second ⟨и⟩ can be sung with a [j] before it, [{ipa}], for clarity; that is the reading shown here. Elsewhere, ⟨и⟩ after a vowel takes no [j].",
         "citation": "pp. 89, 120, 134"
       },
       "fr": {
-        "template": "Dans la terminaison -ии, le second ⟨и⟩ peut se chanter précédé d’un [j], [{ipa}], pour plus de clarté. Ailleurs, ⟨и⟩ après une voyelle ne prend pas de [j].",
+        "template": "Dans la terminaison -ии, le second ⟨и⟩ peut se chanter précédé d’un [j], [{ipa}], pour plus de clarté; c’est la lecture affichée ici. Ailleurs, ⟨и⟩ après une voyelle ne prend pas de [j].",
         "citation": "pp. 89, 120, 134"
       },
       "standalone": true
@@ -2383,11 +2383,11 @@
     },
     "geminate-single:сс-root": {
       "en": {
-        "template": "Sing ⟨сс⟩ as one consonant: inside this word’s root, Grayson prints the pair single (класс, ссора, кассета).",
+        "template": "Sing ⟨сс⟩ as one consonant: Grayson reads ⟨сс⟩ inside a root as single (класс, ссора, кассета).",
         "citation": "pp. 232–233"
       },
       "fr": {
-        "template": "Chantez ⟨сс⟩ comme une seule consonne : dans la racine de ce mot, Grayson imprime la paire simple (класс, ссора, кассета).",
+        "template": "Chantez ⟨сс⟩ comme une seule consonne : Grayson lit ⟨сс⟩ comme une consonne simple à l’intérieur d’une racine (класс, ссора, кассета).",
         "citation": "pp. 232–233"
       },
       "standalone": true

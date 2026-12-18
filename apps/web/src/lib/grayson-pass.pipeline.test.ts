@@ -154,7 +154,7 @@ describe('the card explains the reflexive [tːs] and a consonant that both voice
 	it.each([['красться', 'тьс'], ['кажется', 'тс'], ['Уладься', 'дьс']])('%s ⟨%s⟩', (text, char) => {
 		const { b } = note(text, char);
 		expect(b.en).toContain('like ⟨ц⟩, with a lengthened stop: [tːs]');
-		expect(b.fr).toContain('à la manière de ⟨ц⟩');
+		expect(b.fr).toContain('se lit comme ⟨ц⟩');
 	});
 	it('the ⟨ь⟩ of -ться softens nothing (p. 198)', () => expect(note('купаться', 'ь').b.en).toContain('⟨ь⟩ softens nothing'));
 	it('сделать ⟨с⟩ voices and softens (сделка /ˈzʲdʲɛɫ kɑ/, p. 220)', () => {
@@ -200,7 +200,7 @@ describe('desk find 3 (2026-12-18): класс is not русский, and the г
 	const cell = (text: string, char: string, nth = 0) => ((processText(text)[0].words[0] as any).displayLog.filter((e: any) => e.char === char)[nth]);
 	it.each(['класс', 'ссора', 'классический', 'кассета'])('%s ⟨сс⟩ has the root note (pp. 232-233)', (w) => {
 		const silent = (processText(w)[0].words[0] as any).displayLog.find((e: any) => e.features?.geminateSimplified);
-		expect(silent.blurbData.blurb.en).toContain('inside this word’s root');
+		expect(silent.blurbData.blurb.en).toContain('Grayson reads ⟨сс⟩ inside a root as single');
 		expect(silent.blurbData.blurb.en).not.toContain('русский and every form');
 	});
 	it('русский keeps its own note (p. 233)', () => {
