@@ -39,6 +39,7 @@ export const CURATED_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['нему', { en: 'to him', fr: 'à lui' }],
   ['им', { en: 'by him', fr: 'par lui' }],
   ['ним', { en: 'him', fr: 'lui' }],
+  ['нём', { en: 'him', fr: 'lui' }],
   ['её', { en: 'her', fr: 'elle/sa' }],
   ['неё', { en: 'her', fr: 'elle' }],
   ['ей', { en: 'to her', fr: 'à elle' }],

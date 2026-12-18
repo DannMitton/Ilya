@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,452 keys.
+   This file holds 1,453 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -91,7 +91,7 @@
    vowel.         11  lib/voice/vowel-names.ts, lib/melody/legend.ts
    wait.           8  lib/components/ReadingWait.svelte, lib/components/WaitBar.svelte, lib/omr/wait.ts, lib/score/ScoreUploader.svelte
    watch.         46  the watch list: lib/analysis/watchlist.ts, lib/analysis/gates.ts, lib/melody/transposition-ruler.ts
-   welcome.        6  the welcome sheet: lib/components/Welcome/WelcomeSheet.svelte (its Begin is `calib.welcome.beginButton`)
+   welcome.        7  the welcome sheet: lib/components/Welcome/WelcomeSheet.svelte (its Begin is `calib.welcome.beginButton`)
    witness.        8  no literal consumer found (its component was removed)
 
    THREE LEGACY KEYS keep a name the shown word has left, because the key is a
@@ -1978,7 +1978,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.finding.crossing':   { en: 'Your {vowel} meets your first resonance here, so the tone will want to turn full and heady, toward a whoop.', fr: 'Votre {vowel} rencontre ici votre première résonance\u00a0: le son voudra devenir plein et de tête, vers le youhou.' },
 	'insights.finding.tighten':    { en: 'The {vowel} at the top of your range and sustained here is an exposed spot where the vowel can tighten.', fr: 'Le {vowel}, au sommet de votre étendue et prolongé ici, est un endroit exposé où la voyelle peut se resserrer.' },
 	'insights.finding.turnover':   { en: 'The {vowel} at the top of your range and sustained here is an exposed spot where the tone can spread or press.', fr: 'Le {vowel}, au sommet de votre étendue et prolongé ici, est un endroit exposé où le son peut s\u2019étaler ou se presser.' },
-	'insights.finding.passaggio':  { en: 'This falls near your passaggio; expect the turn to want managing.', fr: 'Cela tombe près de votre *passaggio*; attendez-vous à devoir le gérer.' },
+	'insights.finding.passaggio':  { en: 'This falls near your passaggio; expect to manage the turn.', fr: 'Cela tombe près de votre *passaggio*; attendez-vous à devoir le gérer.' },
 	'insights.finding.timbreOpenToClose': { en: 'Your {vowel} turns open to close inside the word, so the colour shifts as you sing it.', fr: 'Votre {vowel} passe d\u2019ouvert à fermé à l\u2019intérieur du mot\u00a0: la couleur change pendant que vous le chantez.' },
 	'insights.finding.timbreCloseToOpen': { en: 'Your {vowel} turns close to open inside the word, so the colour shifts as you sing it.', fr: 'Votre {vowel} passe de fermé à ouvert à l\u2019intérieur du mot\u00a0: la couleur change pendant que vous le chantez.' },
 	'insights.finding.sustain':    { en: 'The longer {vowel} here sits on its pitch of turning, so the colour may feel unsteady as you sustain it.', fr: 'Le {vowel} plus long, ici, se pose sur sa hauteur de changement de timbre\u00a0: la couleur peut sembler instable pendant qu\u2019il se prolonge.' },
@@ -2484,8 +2484,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'watch.line.crossing': { en: 'Bar {bar}: your {vowel} meets your first resonance here, so the tone will want to turn full and heady, toward a whoop.', fr: 'Mesure {bar}\u00a0: votre {vowel} rencontre ici votre première résonance, de sorte que le son voudra devenir plein et de tête, vers le youhou.' },
 	'watch.line.tighten': { en: 'Bar {bar}: the {vowel} at the top of your range and sustained here is an exposed spot where the vowel can tighten.', fr: 'Mesure {bar}\u00a0: le {vowel}, au sommet de votre étendue et prolongé ici, est un endroit exposé où la voyelle peut se resserrer.' },
 	'watch.line.turnover': { en: 'Bar {bar}: the {vowel} at the top of your range and sustained here is an exposed spot where the tone can spread or press.', fr: 'Mesure {bar}\u00a0: le {vowel}, au sommet de votre étendue et prolongé ici, est un endroit exposé où le son peut s\u2019étaler ou se presser.' },
-	'watch.line.passaggioWord': { en: 'Bar {bar}: \'{word}\' falls near your passaggio; expect the turn to want managing.', fr: 'Mesure {bar}\u00a0: «\u00a0{word}\u00a0» tombe près de votre *passaggio*; attendez-vous à devoir gérer le changement de timbre.' },
-	'watch.line.passaggio': { en: 'Bar {bar}: your {vowel} falls near your passaggio; expect the turn to want managing.', fr: 'Mesure {bar}\u00a0: votre {vowel} tombe près de votre *passaggio*; attendez-vous à devoir gérer le changement de timbre.' },
+	'watch.line.passaggioWord': { en: 'Bar {bar}: \'{word}\' falls near your passaggio; expect to manage the turn.', fr: 'Mesure {bar}\u00a0: «\u00a0{word}\u00a0» tombe près de votre *passaggio*; attendez-vous à devoir gérer le changement de timbre.' },
+	'watch.line.passaggio': { en: 'Bar {bar}: your {vowel} falls near your passaggio; expect to manage the turn.', fr: 'Mesure {bar}\u00a0: votre {vowel} tombe près de votre *passaggio*; attendez-vous à devoir gérer le changement de timbre.' },
 	'watch.line.timbreOpenToClose': { en: 'Bar {bar}: your {vowel} turns open to close inside the word, so the colour shifts as you sing it.', fr: 'Mesure {bar}\u00a0: votre {vowel} passe d\u2019ouvert à fermé à l\u2019intérieur du mot, de sorte que la couleur change pendant que vous le chantez.' },
 	'watch.line.timbreCloseToOpen': { en: 'Bar {bar}: your {vowel} turns close to open inside the word, so the colour shifts as you sing it.', fr: 'Mesure {bar}\u00a0: votre {vowel} passe de fermé à ouvert à l\u2019intérieur du mot, de sorte que la couleur change pendant que vous le chantez.' },
 	'watch.line.timbreOpenToCloseWord': { en: 'Bar {bar}: your {vowel} on \'{word}\' turns open to close inside the word, so the colour shifts as you sing it.', fr: 'Mesure {bar}\u00a0: votre {vowel} sur «\u00a0{word}\u00a0» passe d\u2019ouvert à fermé à l\u2019intérieur du mot, de sorte que la couleur change pendant que vous le chantez.' },
@@ -2881,6 +2881,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// not leave the sheet. Dann's dissertation title carries `class="nowrap"` where the board carries `style="white-space: nowrap"`, so the phone layout can lift it. The licence
 	// name links to gnu.org (DESK DEFAULT; the board's `#licences` is a mockup placeholder). Begin reuses `calib.welcome.beginButton` (en "Begin", fr "Commencer"). The flag of
 	// Canada is drawn by the component after `welcome.madeIn`. The 83-word paragraph (`welcome.body`) left the sheet by Dann's ruling of 2026-12-03 21:38 and now lives in the Guide's How Ilya Works as markup.
+	'welcome.beta': { en: 'Public beta', fr: 'Bêta publique' },
 	'welcome.title': { en: 'Sung Russian made easier.', fr: 'Le russe chanté, simplifié.' },
 	'welcome.lead': { en: '<em>Ilya</em> can make mistakes.', fr: '<em>Ilya</em> peut se tromper.' },
 	'welcome.caution': { en: 'Confirm everything with your teacher or coach.', fr: 'Vérifiez tout auprès de votre professeure ou professeur, ou de votre coach.' },

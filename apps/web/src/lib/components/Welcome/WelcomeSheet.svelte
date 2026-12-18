@@ -190,6 +190,7 @@
 
 					<div class="copy">
 						<p class="mark">Ilya</p>
+						<p class="beta">{T('welcome.beta')}</p>
 						<h1 id="welcome-title">{T('welcome.title')}</h1>
 						<p id="welcome-caution" class="caution">{@html T('welcome.lead')}<br />{T('welcome.caution')}</p>
 					</div>
@@ -317,6 +318,15 @@
 		line-height: 54px;
 		font-weight: 400;
 		color: var(--ink-primary);
+	}
+	/* Lane 163: the public beta's quiet label under the wordmark, in the same grey as the line below it. */
+	.beta {
+		margin: 2px 0 0;
+		font-size: 12px;
+		line-height: 16px;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ink-tertiary);
 	}
 	h1 {
 		margin: 6px 0 0;

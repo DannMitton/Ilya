@@ -184,7 +184,7 @@ describe('gate 4, patterns fold', () => {
 	});
 
 	it('the folded line leads with the plural and drops the word, in both languages', () => {
-		expect(gatedLines(r.shown, 'en')).toEqual(['Bars 3 and 7: your [ɑ] falls near your passaggio; expect the turn to want managing.']);
+		expect(gatedLines(r.shown, 'en')).toEqual(['Bars 3 and 7: your [ɑ] falls near your passaggio; expect to manage the turn.']);
 		expect(gatedLines(r.shown, 'fr')[0]).toMatch(/^Mesures 3 et 7 : votre \[ɑ\] tombe/);
 	});
 
