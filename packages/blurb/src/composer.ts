@@ -265,7 +265,7 @@ export function deriveRule(entry: TranscriptionLogEntry): string {
   // A preposition's final both voiced or devoiced and softened by the next word's first consonant (Grayson pp. 249-250): из села.
   if (features?.palReason === 'cross-word-preposition' && (features?.devoiced || features?.voiced)) return 'cross-word-preposition-voicing';
   if (features?.voicingAssimilation && features?.devoiced) return 'regressive-devoicing';
-  if (features?.crossWordVoicing && features?.voiced) return 'cross-word-voicing'; // любят гуся (Grayson pp. 251-252, 255)
+  if (features?.crossWordVoicing && features?.voiced) return features.crossWordChain ? 'cross-word-voicing-chain' : 'cross-word-voicing'; // любят гуся (Grayson pp. 251-252, 255)
   if (features?.voicingAssimilation && features?.voiced) return 'regressive-voicing';
   // Row 157: a kept voicing (boundary #4) is its own rule; a word cannot carry it and `finalDevoicing`.
   if (features?.retainedVoicing) return 'retained-voicing';
@@ -380,7 +380,7 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
     char: lowerChar,
     ipa: ipa || '',
     base_ipa: features?.baseIpa || '',
-    trigger: (rule === 'regressive-voicing' || rule === 'cross-word-voicing' ? features?.voicingTrigger : features?.trigger) || '',
+    trigger: (rule === 'regressive-voicing' || rule.startsWith('cross-word-voicing') ? features?.voicingTrigger : features?.trigger) || '',
     prefix: features?.prefixFinal || '',
     cluster: features?.clusterSource || '',
     word: features?.word || '',
@@ -512,7 +512,7 @@ export function lookupClusterCharBlurb(
 
   // A doubled letter read as one consonant: русский's ⟨сс⟩ (p. 233) and рр, вв, бб, кк, лл, мм, пп, фф (pp. 228-231): bilingual notes in blurb-composer.json
   if (features.silent && features.geminateSimplified) {
-    const note = _data.processes[`geminate-single:${clusterSource}`];
+    const note = (features.rootSingle ? _data.processes[`geminate-single:${clusterSource}-root`] : undefined) ?? _data.processes[`geminate-single:${clusterSource}`]; // класс, ссора: not русский's note (lane 169)
     if (note?.en && note.fr) return { blurb: { en: note.en.template, fr: note.fr.template }, citation: note.en.citation ? formatCitations([note.en.citation]) : null, notable: true };
     return { blurb: { en: `⟨${clusterSource}⟩`, fr: `⟨${clusterSource}⟩` }, citation: null, notable: false }; // no note loaded: never back to lookupBlurb, which routes here
   }

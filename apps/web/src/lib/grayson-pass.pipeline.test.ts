@@ -194,3 +194,20 @@ describe('every letter of these words has a note on its card (desk find, 2026-12
 		expect(s.blurbData.blurb.en).toBe('⟨с⟩ stays [s]: nothing softens it here.');
 	});
 });
+
+describe('desk find 3 (2026-12-18): класс is not русский, and the гость бы chain', () => {
+	beforeAll(() => setBlurbData(JSON.parse(readFileSync(new URL('../../../../data/blurb-composer.json', import.meta.url), 'utf8'))));
+	const cell = (text: string, char: string, nth = 0) => ((processText(text)[0].words[0] as any).displayLog.filter((e: any) => e.char === char)[nth]);
+	it.each(['класс', 'ссора', 'классический', 'кассета'])('%s ⟨сс⟩ has the root note (pp. 232-233)', (w) => {
+		const silent = (processText(w)[0].words[0] as any).displayLog.find((e: any) => e.features?.geminateSimplified);
+		expect(silent.blurbData.blurb.en).toContain('inside this word’s root');
+		expect(silent.blurbData.blurb.en).not.toContain('русский and every form');
+	});
+	it('русский keeps its own note (p. 233)', () => {
+		const silent = (processText('русский')[0].words[0] as any).displayLog.find((e: any) => e.features?.geminateSimplified);
+		expect(silent.blurbData.blurb.en).toContain('In русский and every form of it');
+	});
+	it('гость бы ⟨с⟩ names the voiced ⟨т⟩ as its agent, which the next word voiced', () => {
+		expect(cell('гость бы', 'с').blurbData.blurb.en).toBe('⟨с⟩ voices to [zʲ] before the [dʲ], which the next word’s first consonant has voiced: the voicing passes back through the whole final cluster.');
+	});
+});

@@ -46,7 +46,8 @@ describe('the word explanations in French', () => {
 		// and the implications voicing-soft-regressive and voicing-soft-sign (сделать, сделка p. 220).
 		// Lane 169, desk find 2 (2026-12-18): 30 more. cluster:сч зч жч стч здч ссч сш зш сж зж тш дш чш дж тж тц дц (+ тц:soft, дц:soft),
 		// unstressed:а о е я э (stress unknown), geminate-single:нн тт, cross-word-voicing, j-ii-suffix, loanword-hard-print, clitic:ль.
-		expect(all.length).toBe(272); // + cross-word-preposition-voicing (из села), merged-dz (Лао Цзы), reflexive-remote (вьющийся)
+		// Desk find 3: + geminate-single:сс-root (класс, ссора, pp. 232-233) and cross-word-voicing-chain (гость бы, p. 252).
+		expect(all.length).toBe(274); // + cross-word-preposition-voicing (из села), merged-dz (Лао Цзы), reflexive-remote (вьющийся)
 	});
 
 	it('gives every template a French version', () => {

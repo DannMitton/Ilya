@@ -57,6 +57,8 @@ export interface SilentLetter {
   geminateSimplified: boolean;
   /** True for a letter a word leaves unread by tradition, not by a cluster rule: сейчас's ⟨й⟩ (Grayson p. 288, common-exceptions.ts). */
   byTradition?: boolean;
+  /** True for сс single in a word root (класс, ссора; Grayson pp. 232-233, geminates.ts), not русский's suffix exception. */
+  rootSingle?: boolean;
 }
 
 interface DeletionRule {

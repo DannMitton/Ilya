@@ -1272,7 +1272,7 @@ export const GraysonEngine = {
               palReason: 'cluster',
               silent: true,
               ...(silentInfo.byTradition ? { silentByTradition: true } : silentInfo.geminateSimplified ? { geminateSimplified: true } : { deletionCluster: true }),
-              clusterSource: silentInfo.cluster,
+              clusterSource: silentInfo.cluster, ...(silentInfo.rootSingle ? { rootSingle: true } : {}), // класс vs русский (pp. 232-233)
             },
             syllableIndex: sylIdx,
             position: globalIndex

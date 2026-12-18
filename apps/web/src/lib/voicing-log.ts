@@ -125,6 +125,7 @@ function markCrossWordVoicing(log: any[], from: number, agent: string): void {
 		e.ipa = voiced[e.ipa];
 		e.features.voicingAssimilation = e.features.voiced = e.features.crossWordVoicing = true;
 		e.features.voicingTrigger = k === from ? agent : log[k + 1]?.ipa ?? agent;
+		if (k !== from) e.features.crossWordChain = true; // гость бы: с is voiced by the т, which the next word's б voiced (p. 252)
 	}
 }
 

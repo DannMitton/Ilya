@@ -1891,7 +1891,7 @@
         "citation": "pp. 244, 266, 277, 283, 329"
       },
       "fr": {
-        "template": "⟨{char}⟩ reste [{ipa}] bien que le [{trigger}] qui le suit soit palatalisé. Dans les exemples imprimés de Grayson, une labiale se palatalise devant une labiale, une dentale ou un [n] palatalisés (всё, мне) et reste non palatalisée devant un [r] ou un [l] palatalisés (при, блюдо) ; Ilya la lit de la même façon ici.",
+        "template": "⟨{char}⟩ reste [{ipa}] bien que le [{trigger}] qui le suit soit palatalisé. Dans les exemples imprimés de Grayson, une labiale se palatalise devant une labiale, une dentale ou un [n] palatalisés (всё, мне) et reste non palatalisée devant un [r] ou un [l] palatalisés (при, блюдо); Ilya la lit de la même façon ici.",
         "citation": "pp. 244, 266, 277, 283, 329"
       },
       "standalone": true
@@ -1902,7 +1902,7 @@
         "citation": "pp. 197, 216, 278"
       },
       "fr": {
-        "template": "⟨{char}⟩ reste [{ipa}] bien que le [{trigger}] qui le suit soit palatalisé. Dans les exemples imprimés de Grayson, une vélaire se palatalise devant une vélaire ou un [n] palatalisés (князь) et reste non palatalisée devant une dentale palatalisée (актёр, ногти) ; Ilya la lit de la même façon ici.",
+        "template": "⟨{char}⟩ reste [{ipa}] bien que le [{trigger}] qui le suit soit palatalisé. Dans les exemples imprimés de Grayson, une vélaire se palatalise devant une vélaire ou un [n] palatalisés (князь) et reste non palatalisée devant une dentale palatalisée (актёр, ногти); Ilya la lit de la même façon ici.",
         "citation": "pp. 197, 216, 278"
       },
       "standalone": true
@@ -2077,7 +2077,7 @@
         "template": "This word’s stress is not known, so ⟨{char}⟩ is read as unstressed: [{ipa}]. If you know where the stress falls, mark it under Stress on this card."
       },
       "fr": {
-        "template": "L’accent de ce mot est inconnu ; ⟨{char}⟩ est donc lu comme inaccentué : [{ipa}]. Si vous savez où tombe l’accent, indiquez-le sous Accent tonique, sur cette fiche."
+        "template": "L’accent de ce mot est inconnu; ⟨{char}⟩ est donc lu comme inaccentué : [{ipa}]. Si vous savez où tombe l’accent, indiquez-le sous Accent tonique, sur cette fiche."
       },
       "standalone": true
     },
@@ -2086,7 +2086,7 @@
         "template": "This word’s stress is not known, so ⟨{char}⟩ is read as unstressed: [{ipa}]. If you know where the stress falls, mark it under Stress on this card."
       },
       "fr": {
-        "template": "L’accent de ce mot est inconnu ; ⟨{char}⟩ est donc lu comme inaccentué : [{ipa}]. Si vous savez où tombe l’accent, indiquez-le sous Accent tonique, sur cette fiche."
+        "template": "L’accent de ce mot est inconnu; ⟨{char}⟩ est donc lu comme inaccentué : [{ipa}]. Si vous savez où tombe l’accent, indiquez-le sous Accent tonique, sur cette fiche."
       },
       "standalone": true
     },
@@ -2095,7 +2095,7 @@
         "template": "This word’s stress is not known, so ⟨{char}⟩ is read as unstressed: [{ipa}]. If you know where the stress falls, mark it under Stress on this card."
       },
       "fr": {
-        "template": "L’accent de ce mot est inconnu ; ⟨{char}⟩ est donc lu comme inaccentué : [{ipa}]. Si vous savez où tombe l’accent, indiquez-le sous Accent tonique, sur cette fiche."
+        "template": "L’accent de ce mot est inconnu; ⟨{char}⟩ est donc lu comme inaccentué : [{ipa}]. Si vous savez où tombe l’accent, indiquez-le sous Accent tonique, sur cette fiche."
       },
       "standalone": true
     },
@@ -2104,7 +2104,7 @@
         "template": "This word’s stress is not known, so ⟨{char}⟩ is read as unstressed: [{ipa}]. If you know where the stress falls, mark it under Stress on this card."
       },
       "fr": {
-        "template": "L’accent de ce mot est inconnu ; ⟨{char}⟩ est donc lu comme inaccentué : [{ipa}]. Si vous savez où tombe l’accent, indiquez-le sous Accent tonique, sur cette fiche."
+        "template": "L’accent de ce mot est inconnu; ⟨{char}⟩ est donc lu comme inaccentué : [{ipa}]. Si vous savez où tombe l’accent, indiquez-le sous Accent tonique, sur cette fiche."
       },
       "standalone": true
     },
@@ -2113,7 +2113,7 @@
         "template": "This word’s stress is not known, so ⟨{char}⟩ is read as unstressed: [{ipa}]. If you know where the stress falls, mark it under Stress on this card."
       },
       "fr": {
-        "template": "L’accent de ce mot est inconnu ; ⟨{char}⟩ est donc lu comme inaccentué : [{ipa}]. Si vous savez où tombe l’accent, indiquez-le sous Accent tonique, sur cette fiche."
+        "template": "L’accent de ce mot est inconnu; ⟨{char}⟩ est donc lu comme inaccentué : [{ipa}]. Si vous savez où tombe l’accent, indiquez-le sous Accent tonique, sur cette fiche."
       },
       "standalone": true
     },
@@ -2219,22 +2219,22 @@
     "cluster:сш": {
       "en": {
         "template": "⟨сш⟩ merges into one long hushing sound, [ʃː], not palatalized: the ⟨с⟩ takes on the sound of the ⟨ш⟩ after it.",
-        "citation": "p. 235"
+        "citation": "p. 236"
       },
       "fr": {
         "template": "⟨сш⟩ se fond en un seul son chuintant long, [ʃː], non palatalisé : le ⟨с⟩ prend le son du ⟨ш⟩ qui le suit.",
-        "citation": "p. 235"
+        "citation": "p. 236"
       },
       "standalone": true
     },
     "cluster:зш": {
       "en": {
         "template": "⟨зш⟩ merges into one long hushing sound, [ʃː], not palatalized: the ⟨з⟩ devoices and takes on the sound of the ⟨ш⟩ after it.",
-        "citation": "p. 235"
+        "citation": "p. 236"
       },
       "fr": {
         "template": "⟨зш⟩ se fond en un seul son chuintant long, [ʃː], non palatalisé : le ⟨з⟩ se dévoise et prend le son du ⟨ш⟩ qui le suit.",
-        "citation": "p. 235"
+        "citation": "p. 236"
       },
       "standalone": true
     },
@@ -2361,11 +2361,11 @@
     },
     "j-ii-suffix": {
       "en": {
-        "template": "In the ending -ии, sing the second ⟨и⟩ with a [j] before it, [{ipa}], so that the two vowels stay distinct. Elsewhere, ⟨и⟩ after a vowel takes no [j].",
+        "template": "In the ending -ии, the second ⟨и⟩ can be sung with a [j] before it, [{ipa}], for clarity. Elsewhere, ⟨и⟩ after a vowel takes no [j].",
         "citation": "pp. 89, 120, 134"
       },
       "fr": {
-        "template": "Dans la terminaison -ии, chantez le second ⟨и⟩ précédé d’un [j], [{ipa}], pour que les deux voyelles restent distinctes. Ailleurs, ⟨и⟩ après une voyelle ne prend pas de [j].",
+        "template": "Dans la terminaison -ии, le second ⟨и⟩ peut se chanter précédé d’un [j], [{ipa}], pour plus de clarté. Ailleurs, ⟨и⟩ après une voyelle ne prend pas de [j].",
         "citation": "pp. 89, 120, 134"
       },
       "standalone": true
@@ -2378,6 +2378,28 @@
       "fr": {
         "template": "⟨ль⟩ est ли réduit à sa consonne, [lʲ], et se lie au mot qui le précède.",
         "citation": "p. 294"
+      },
+      "standalone": true
+    },
+    "geminate-single:сс-root": {
+      "en": {
+        "template": "Sing ⟨сс⟩ as one consonant: inside this word’s root, Grayson prints the pair single (класс, ссора, кассета).",
+        "citation": "pp. 232–233"
+      },
+      "fr": {
+        "template": "Chantez ⟨сс⟩ comme une seule consonne : dans la racine de ce mot, Grayson imprime la paire simple (класс, ссора, кассета).",
+        "citation": "pp. 232–233"
+      },
+      "standalone": true
+    },
+    "cross-word-voicing-chain": {
+      "en": {
+        "template": "⟨{char}⟩ voices to [{ipa}] before the [{trigger}], which the next word’s first consonant has voiced: the voicing passes back through the whole final cluster.",
+        "citation": "pp. 251–252"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ se voise en [{ipa}] devant le [{trigger}], que la première consonne du mot suivant a voisé : le voisement remonte tout le groupe final.",
+        "citation": "pp. 251–252"
       },
       "standalone": true
     }

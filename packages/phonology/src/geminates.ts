@@ -65,7 +65,7 @@ export function singleGeminates(word: string): Array<[number, SilentLetter]> {
   const out: Array<[number, SilentLetter]> = [];
   for (const rule of RULES) {
     for (let at = word.indexOf(rule.pair); at !== -1; at = word.indexOf(rule.pair, at + 2)) {
-      if (!rule.single || rule.single(word, at)) out.push([at, { cluster: rule.pair, page: rule.page, geminateSimplified: true }]);
+      if (!rule.single || rule.single(word, at)) out.push([at, { cluster: rule.pair, page: rule.page, geminateSimplified: true, ...(rule.pair === 'сс' ? { rootSingle: true } : {}) }]);
     }
   }
   return out;
