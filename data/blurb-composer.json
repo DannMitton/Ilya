@@ -1788,11 +1788,11 @@
     },
     "boundary-prefix": {
       "en": {
-        "template": "⟨{char}⟩ stays [{ipa}]: softening does not cross from the root back into its prefix, unless the same consonant stands on both sides.",
+        "template": "⟨{char}⟩ stays [{ipa}] even though the [{trigger}] after it is soft: this is because softening seldom crosses from a root back into its prefix.",
         "citation": "p. 249"
       },
       "fr": {
-        "template": "⟨{char}⟩ reste [{ipa}] : la palatalisation ne remonte pas de la racine jusqu’au préfixe, sauf si la même consonne se trouve de part et d’autre.",
+        "template": "⟨{char}⟩ reste [{ipa}] même si le [{trigger}] qui le suit est palatalisé : c’est que la palatalisation remonte rarement de la racine jusqu’au préfixe.",
         "citation": "p. 249"
       },
       "standalone": true
@@ -1940,6 +1940,17 @@
       },
       "standalone": true
     },
+    "cross-word-dental": {
+      "en": {
+        "template": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}] that begins the next word.",
+        "citation": "pp. 238, 249–250"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé qui commence le mot suivant.",
+        "citation": "pp. 238, 249–250"
+      },
+      "standalone": true
+    },
     "cross-word-preposition-voicing": {
       "en": {
         "template": "⟨{char}⟩ becomes [{ipa}] before the soft [{trigger}] that begins the next word.",
@@ -1948,6 +1959,17 @@
       "fr": {
         "template": "⟨{char}⟩ devient [{ipa}] devant le [{trigger}] palatalisé qui commence le mot suivant.",
         "citation": "pp. 249–250"
+      },
+      "standalone": true
+    },
+    "cross-word-dental-voicing": {
+      "en": {
+        "template": "⟨{char}⟩ becomes [{ipa}] before the soft [{trigger}] that begins the next word.",
+        "citation": "pp. 238, 249–250"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ devient [{ipa}] devant le [{trigger}] palatalisé qui commence le mot suivant.",
+        "citation": "pp. 238, 249–250"
       },
       "standalone": true
     },

@@ -47,7 +47,8 @@ describe('the word explanations in French', () => {
 		// Lane 169, desk find 2 (2026-12-18): 30 more. cluster:сч зч жч стч здч ссч сш зш сж зж тш дш чш дж тж тц дц (+ тц:soft, дц:soft),
 		// unstressed:а о е я э (stress unknown), geminate-single:нн тт, cross-word-voicing, j-ii-suffix, loanword-hard-print, clitic:ль.
 		// Desk find 3: + geminate-single:сс-root (класс, ссора, pp. 232-233) and cross-word-voicing-chain (гость бы, p. 252).
-		expect(all.length).toBe(276); // + blocked-labial-l, blocked-labial-other (the case at hand named first, 2026-12-18)
+		expect(all.length).toBe(278); // + cross-word-dental, cross-word-dental-voicing (p. 238)
+		// // + blocked-labial-l, blocked-labial-other (the case at hand named first, 2026-12-18)
 		// // + cross-word-preposition-voicing (из села), merged-dz (Лао Цзы), reflexive-remote (вьющийся)
 	});
 

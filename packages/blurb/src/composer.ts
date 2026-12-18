@@ -265,7 +265,10 @@ export function deriveRule(entry: TranscriptionLogEntry): string {
   // The г of легч-, мягч- before ч is a hard [x] by the root (Grayson p. 241), not by devoicing.
   if (features?.lexicalGch) return 'lexical-gch';
   // A preposition's final both voiced or devoiced and softened by the next word's first consonant (Grayson pp. 249-250): из села.
-  if (features?.palReason === 'cross-word-preposition' && (features?.devoiced || features?.voiced)) return 'cross-word-preposition-voicing';
+  // под сенью, над землёй: т or д before a different soft dental is his p. 238 print, not a p. 249 exception (Dann 2026-12-18).
+  const dentalPair = features?.palReason === 'cross-word-preposition' && 'тд'.includes(char?.toLowerCase() ?? '-') && /^[sz]ʲ/.test(String(features?.trigger ?? ''));
+  if (features?.palReason === 'cross-word-preposition' && (features?.devoiced || features?.voiced)) return dentalPair ? 'cross-word-dental-voicing' : 'cross-word-preposition-voicing';
+  if (dentalPair) return 'cross-word-dental';
   if (features?.voicingAssimilation && features?.devoiced) return 'regressive-devoicing';
   if (features?.crossWordVoicing && features?.voiced) return features.crossWordChain ? 'cross-word-voicing-chain' : 'cross-word-voicing'; // любят гуся (Grayson pp. 251-252, 255)
   if (features?.voicingAssimilation && features?.voiced) return 'regressive-voicing';

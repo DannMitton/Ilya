@@ -59,5 +59,5 @@ export function adjustLongClusters<T extends Pick<SpecialClusterInfo, 'startInde
   return clusters
     .filter((c) => !((c.cluster === 'дж' || c.cluster === 'тж') && !PREFIX_BEFORE_ZH.test(word.slice(0, c.startIndex + 1))))
     .filter((c) => !(c.cluster in LONG_CLUSTERS && silent.has(c.startIndex)))
-    .map((c) => ((c.cluster === 'тц' || c.cluster === 'дц') && /^цвет/.test(word.slice(c.endIndex)) ? { ...c, ipa: 'tʲːsʲ' } : c));
+    .map((c) => ((c.cluster === 'тц' || c.cluster === 'дц') && /^цв[её]/.test(word.slice(c.endIndex)) ? { ...c, ipa: 'tʲːsʲ' } : c));
 }

@@ -219,3 +219,19 @@ describe('a prefix or preposition dental softens before a soft dental, as his pr
 	['отстоять', 'ɑts tɑ ˈjatʲ', '/ɑt stɑ ˈjatʲ/', 'p. 238'],
 	['подсказка', 'pɑts ˈkɑs kɑ', '/pɑt ˈskɑ skɑ/', 'p. 238'],
 ]));
+
+describe('desk fixes on 415d3417 (2026-12-18)', () => {
+	beforeAll(() => setBlurbData(JSON.parse(readFileSync(new URL('../../../../data/blurb-composer.json', import.meta.url), 'utf8'))));
+	const entry = (text: string, w: number, char: string) => processText(text)[0].words[w].result.transcriptionLog.find((x: any) => x.char === char)! as any;
+	it.each([['под сенью'], ['над землёй']])('%s: the д note cites p. 238', (text) => {
+		const r = lookupBlurb(entry(text, 0, 'д') as never)!;
+		expect(String(r.citation)).toContain('238');
+	});
+	it('поднять: the prefix note names the soft sound after it', () => {
+		const r = lookupBlurb(entry('поднять', 0, 'д') as never)!;
+		expect((r.blurb as { en: string }).en).toBe('⟨д⟩ stays [d] even though the [ɲ] after it is soft: this is because softening seldom crosses from a root back into its prefix.');
+	});
+	it.each([['отцвести'], ['отцвёл'], ['отцвела'], ['отцвели'], ['отцвело']])('%s has the soft цв cluster (p. 168)', (w) => {
+		expect(processText(w)[0].words[0].result.ipa.replace('ˈ', '')).toContain('tʲːsʲvʲ');
+	});
+});
