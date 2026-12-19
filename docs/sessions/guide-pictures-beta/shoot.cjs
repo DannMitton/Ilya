@@ -20,8 +20,7 @@ async function toTab(page, re) { await closeSheet(page); await page.getByRole('t
 async function toMelody(page) {
   await toTab(page, R.MELODY);
   await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached', timeout: 60000 }); await page.waitForTimeout(1500);
-  const cl = page.getByRole('button', { name: /^(As written|Telle qu.écrite)$/ }).first();
-  if (await cl.isVisible().catch(() => false)) await cl.click();
+  // Leave the app's own octave reading (a bass reads a treble line an octave lower); do not press As written (Fable r4).
   await page.waitForTimeout(1500);
 }
 const bb = async (loc) => { const b = await loc.first().boundingBox(); if (!b) throw new Error('no box'); return b; };
@@ -149,17 +148,18 @@ S.melody = async (b, L, dev, dn) => {
   await shot(page, `qs-melody-3-page_${L}_${dn}`, null);
   const leg = page.locator('.score-page').first().locator('ul.legend, [class*=legend]').first();
   await shot(page, `qs-melody-3a-legend_${L}_${dn}`, [leg], 3).catch(e => console.log('legend', e.message.split('\n')[0]));
-  const hit = page.locator('.score-page [data-hit="m9-1-4"]').first(); await hit.scrollIntoViewIfNeeded(); await page.waitForTimeout(500);
+  const hit = page.locator(`.score-page [data-hit^="${process.env.SYS_HIT || 'm32-'}"]`).first(); await hit.scrollIntoViewIfNeeded(); await page.waitForTimeout(500);
   { const pb = await bb(page.locator('.score-page').first()); const hb = await bb(hit); await page.waitForTimeout(400);
-    await page.screenshot({ path: `${OUT}/qs-melody-3b-system_${L}_${dn}.png`, clip: { x: pb.x, y: Math.max(0, hb.y - (Number(process.env.SYS_TOP) || 44)), width: pb.width, height: 182 } }); }
+    await page.screenshot({ path: `${OUT}/qs-melody-3b-system_${L}_${dn}.png`, clip: { x: pb.x, y: Math.max(0, hb.y - (Number(process.env.SYS_TOP) || 20)), width: pb.width, height: Number(process.env.SYS_H) || 135 } }); }
   await hit.click(); await page.locator('.loupe .loupe-body').waitFor({ timeout: 20000 }); await page.waitForTimeout(1200);
   await shot(page, `qs-melody-4-loupe_${L}_${dn}`, [page.locator('.loupe').first()], 10);
   await page.keyboard.press('Escape'); await page.waitForTimeout(600);
+  await page.locator('.score-page').first().evaluate(e => e.scrollIntoView({ block: 'start' })); await page.waitForTimeout(600);
   await openSheet(page); await setBand(page, R.PIECE, true);
   await page.getByRole('button', { name: /^(Try another key|Essayer une autre tonalité)$/ }).first().click(); await page.waitForTimeout(1200);
   const radios = page.locator('.node-hit[role=radio]'); const n = await radios.count(); let sel = -1;
   for (let i = 0; i < n; i++) if ((await radios.nth(i).getAttribute('aria-checked')) === 'true') sel = i;
-  await radios.nth(Math.max(0, sel - 2)).click().catch(e => console.log('stop', e.message.split('\n')[0])); await page.mouse.move(5, 5); await page.waitForTimeout(6000);
+  await radios.nth(Math.max(0, sel - 1)).click().catch(e => console.log('stop', e.message.split('\n')[0])); await page.mouse.move(5, 5); await page.waitForTimeout(6000);
   await shot(page, `qs-melody-5-ruler_${L}_${dn}`, null);
   await ctx.close();
 };
@@ -210,7 +210,7 @@ S.reading = async (b, L, dev, dn) => {
   if (process.env.SAMPLE) { for (let i = 0; i < 10; i++) { await shot(page, `zz-bar-${i}_${L}_${dn}`, [tag], 4); await next.click().catch(() => {}); await page.waitForTimeout(900); } await ctx.close(); return; }
   for (let i = 0; i < BAR; i++) { await next.click().catch(() => {}); await page.waitForTimeout(900); }
   console.log('short bar found', found);
-  await shot(page, `qs-reading-2-loupe_${L}_${dn}`, [tag], 10);
+  await shot(page, `qs-reading-2-loupe_${L}_${dn}`, [tag], 0);
   const vw = page.viewportSize(); await page.setViewportSize({ width: vw.width, height: isPhone(page) ? 1100 : 1700 }); await page.waitForTimeout(1200);
   const pane = async (re, name) => {
     await tag.getByRole('tab', { name: re }).first().click().catch(e => console.log('tab', String(re), e.message.split('\n')[0])); await page.waitForTimeout(800);

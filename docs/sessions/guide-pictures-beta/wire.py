@@ -27,6 +27,7 @@ PLAN = [
 ]
 s = open(SRC).read()
 s = re.sub(r'\n\t*<GuideFigure [^\n]*/>', '', s)
+s = re.sub(r" <GuideFigure name=\"[^\"]*\" alt=\{'(?:[^'\\\\]|\\\\.)*'\} \{language\} />", '', s)
 split = s.index('{:else}', s.index("{#if language === 'fr'}"))
 halves = {'fr': (0, split), 'en': (split, len(s))}
 def js(t):
@@ -34,7 +35,7 @@ def js(t):
     return "'" + t.replace('\\', '\\\\').replace("'", "\\'") + "'"
 def fig(name, row, L, ind):
     a = alt[row][0 if L == 'en' else 1]
-    return f'\n{ind}<GuideFigure name="{name}" alt={{{js(a)}}} {{language}} />'
+    return f' <GuideFigure name="{name}" alt={{{js(a)}}} {{language}} />'
 out = s
 for L in ('fr', 'en'):
     for screen, step, figs in PLAN:
@@ -45,13 +46,13 @@ for L in ('fr', 'en'):
             k = j
             for _ in range(step): k = seg.index('<li>', k + 1)
             e = seg.index('</li>', k)
-            ins = ''.join(fig(n, r, L, '\t\t\t\t\t\t\t\t') for n, r in figs) + '\n\t\t\t\t\t\t\t'
-            seg = seg[:e] + ins + seg[e:]
+            ins = ''.join(fig(n, r, L, '') for n, r in figs)
+            seg = seg[:e].rstrip() + ins + seg[e:]
         else:
             i = seg.index(f'id="{screen}"'); e = seg.index('</div>', i)  # end of the guide-entry
             if screen == 'guide-start-map': e = seg.index('</dl>', i) + len('</dl>')
-            ins = ''.join(fig(n, r, L, '\t\t\t\t\t\t\t') for n, r in figs)
-            seg = seg[:e] + ins + ('\n\t\t\t\t\t\t' if screen != 'guide-start-map' else '') + seg[e:]
+            ins = ''.join(fig(n, r, L, '') for n, r in figs)
+            seg = seg[:e].rstrip() + ins + seg[e:]
         out = out[:a] + seg + out[b:]
 # retire the [PICTURE] marks now served (keep any CHECK AT FREEZE note)
 out = out.replace('<!-- [PICTURE]; [CHECK AT FREEZE] -->', '').replace('<!-- [PICTURE]; [CHECK AT FREEZE: lane 117] -->', '<!-- [CHECK AT FREEZE: lane 117] -->')
@@ -61,5 +62,6 @@ out = out.replace('<!-- [PICTURE: one labelled screen]; [CHECK AT FREEZE: every 
 if "import GuideFigure" not in out:
     out = out.replace("\timport GuideSchematic from './GuideSchematic.svelte';", "\timport GuideSchematic from './GuideSchematic.svelte';\n\timport GuideFigure from './GuideFigure.svelte';")
 out = re.sub(r'(</li>) +(\n)', r'\1\2', out)
+out = re.sub(r'[ \t]+\n', '\n', out) if False else out
 open(SRC, 'w').write(out)
 print('figures', out.count('<GuideFigure '))

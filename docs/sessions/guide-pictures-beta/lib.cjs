@@ -7,7 +7,10 @@ const PHONE = { viewport: { width: 390, height: 844 }, deviceScaleFactor: 3, has
 // Sample mezzo (as the Facebook card lane): the seven core vowels recorded; [ɪ ʌ ɨ] left for Ilya to synthesize (lane 162).
 const CORE = { i: [339, 1999], e: [571, 1796], 'ɛ': [605, 1537], a: [660, 1360], 'ɑ': [679, 1187], o: [539, 968], u: [381, 942] };
 const P = (step, octave, alter = 0) => ({ step, octave, alter });
-function sampleVoice(L, opts = {}) {
+// Dann's own recordings (ruled 2026-12-17 18:54 UTC); the FR pictures show the name « Voix exemple ».
+const DANN = JSON.parse(require('fs').readFileSync(process.env.VOICE_FILE || '/mnt/project-files/sample-voice_shane.profiles.v2_2026-12-17.json', 'utf8')).voices[0];
+function sampleVoice(L, opts) { if (process.env.TEMPLATE_VOICE) return templateVoice(L, opts); return { ...DANN, name: L === 'fr' ? 'Voix exemple' : 'Sample voice' }; }
+function templateVoice(L, opts = {}) {
   const now = new Date().toISOString(); const formants = {};
   if (opts.recorded !== false) for (const [v, [f1, f2]] of Object.entries(CORE)) formants[v] = { f1, f2, confidence: 'high', f2Quality: 'clear', reading: 'captured', plausibility: 'plausible', source: 'measured-user', picker: 'path', noiseFloor: 'measured' };
   const v = { id: 'v', name: L === 'en' ? 'Sample voice' : 'Voix exemple', createdAt: now, updatedAt: now, formants, voiceType: 'mezzo-soprano' };
