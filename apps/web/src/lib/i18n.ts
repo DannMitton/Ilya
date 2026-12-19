@@ -1358,7 +1358,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.mic.before': { en: 'Tap Start, then allow your browser to use your microphone. Ilya listens while you intone your vowels in fry. It keeps only the measurements of that fry, but discards the audio. Your microphone shuts off once you leave the recording. Your voice never leaves this device.', fr: 'Touchez Commencer, puis autorisez votre navigateur à utiliser votre microphone. Ilya écoute pendant que vous entonnez vos voyelles en friture vocale. Il ne garde que les mesures de cette friture, mais efface le son. Votre microphone s\u2019éteint dès que vous quittez l\u2019enregistrement. Votre voix ne quitte jamais cet appareil.' },
 	'calib.readiness.partQuiet': { en: 'Quiet', fr: 'Silence' },
 	'calib.readiness.quiet': { en: 'Stay silent.', fr: 'Restez en silence.' },
-	// LANE 170: the test fry's Breathe cue, with three clicks and three dots on the line (the vowel takes keep `capture.cue.breathe`). DRAFT, Fable-reviewed, for Dann's ruling.
+	// LANE 170: the test fry's Breathe cue, with three clicks and three dots on the line (the vowel takes keep `capture.cue.breathe`). EN and FR RULED by Dann 2026-12-19 23:28 UTC ("yes"), as drafted.
 	'calib.readiness.countIn': { en: 'Breathe in on the third click, then begin.', fr: 'Inspirez au troisième clic, puis commencez.' },
 	// UNUSED SINCE N.203 lane 60 Step 4 (the spoken count and its lede left; the line says Breathe). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.readiness.prepareLede': { en: 'Next, a short test fry, so Ilya can check that the microphone hears you.', fr: 'Ensuite, une courte friture d\u2019essai, pour qu\u2019Ilya vérifie que le micro vous entend.' },
