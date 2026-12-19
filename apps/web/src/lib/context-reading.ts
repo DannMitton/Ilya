@@ -37,9 +37,20 @@ export interface ContextReadingWord {
 type Entry = { s?: number; stress?: number; l?: string; lemma?: string; p?: string; pos?: string; g?: unknown; gloss?: unknown };
 export type HomographLookup = (word: string) => { allEntries?: Entry[] } | null;
 
+/** Prepositions that take only the genitive. */
+const GENITIVE = ['из', 'изо', 'у', 'до', 'от', 'ото', 'для', 'без', 'безо', 'около', 'возле', 'из-за', 'из-под'];
+
 /** word -> the words before it that select a reading, and that reading (its stress and lemma). */
 export const CONTEXT_READINGS: Record<string, { after: string[]; s: number; l: string }> = {
 	горе: { after: ['по', 'к', 'ко'], s: 1, l: 'гора' },
+	// Lane 169 (Grayson 2012): a pronoun subject names the verb; a genitive preposition names the genitive singular.
+	берегу: { after: ['я'], s: 2, l: 'беречь' }, // я берегу́, I keep (not бе́регу, to the shore)
+	начал: { after: ['он'], s: 0, l: 'начать' }, // он на́чал /on ˈnɑ tʃʲɑɫ/ p. 271
+	начало: { after: ['оно'], s: 0, l: 'начать' }, // оно на́чало p. 271
+	начала: { after: ['она'], s: 2, l: 'начать' }, // она начала́ p. 271
+	окна: { after: GENITIVE, s: 1, l: 'окно' }, // из окна́ /ɑk ˈnɑ/, "of the window (gen. sing)" p. 265
+	села: { after: GENITIVE, s: 1, l: 'село' }, // из села /isʲ‿sʲɪ ˈɫɑ/ p. 233
+	дома: { after: GENITIVE, s: 0, l: 'дом' }, // у до́ма (not дома́, houses)
 };
 
 /**

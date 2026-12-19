@@ -28,7 +28,7 @@ describe('silent letters from the deletion rule', () => {
 		const b = lookupBlurb(silent('с', { geminateSimplified: true, clusterSource: 'сс' }));
 		expect((b.blurb as { en: string }).en).toBe('In русский and every form of it, sing ⟨сс⟩ as one consonant.');
 		expect((b.blurb as { fr: string }).fr).toContain('chantez ⟨сс⟩ comme une seule consonne');
-		expect(b.citation).toBe('p. 233');
+		expect(b.citation).toBe('(Grayson 2012, p. 233)'); // lane 169: formatted like every other note
 	});
 	it.each([
 		['р', 'рр', 'p. 228'], ['в', 'вв', 'p. 228'], ['б', 'бб', 'p. 228'], ['к', 'кк', 'p. 229'],
@@ -37,6 +37,6 @@ describe('silent letters from the deletion rule', () => {
 		const b = lookupBlurb(silent(c, { geminateSimplified: true, clusterSource: pair }));
 		expect((b.blurb as { en: string }).en).toContain(`⟨${pair}⟩`);
 		expect((b.blurb as { fr: string }).fr).toContain(`⟨${pair}⟩`);
-		expect(b.citation).toBe(page);
+		expect(b.citation).toBe(`(Grayson 2012, ${page})`);
 	});
 });

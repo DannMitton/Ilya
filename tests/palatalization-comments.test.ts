@@ -23,18 +23,22 @@ const EN: Record<string, string> = {
   "agent-soft-sign": "⟨{char}⟩ softens to [{ipa}] before the soft sign ⟨ь⟩.",
   "regressive-dental": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}]: a dental consonant like [{base_ipa}] is softened by any soft consonant that follows.",
   "regressive-dental-dp-differs": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}]: a dental consonant like [{base_ipa}] is softened by any soft consonant that follows. Lyric diction for singing keeps the older Moscow reading here; in the contemporary standard for spoken Russian the dental stays hard, and this is the cluster the sources dispute most.",
-  "regressive-homorganic": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}]: a labial (or velar) like [{base_ipa}] is softened only by another soft labial (or velar).",
+  "regressive-homorganic": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}] that follows it.",
+  "regressive-full-cluster": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}] that follows it.",
   "regressive-n": "⟨н⟩ softens to [{ipa}] before the soft [{trigger}]: [n] is softened only by another soft [n] or a soft dental.",
   geminate: "⟨{char}⟩ softens to [{ipa}] before a second soft ⟨{char}⟩: doubled, the pair is softened together.",
   "r-front-stressed": "⟨р⟩ softens to [rʲ] before the soft [{trigger}]: it follows ⟨и⟩, ⟨е⟩, or ⟨э⟩, and the stress falls on that vowel or the next.",
-  "hard-sign-vzs": "⟨{char}⟩ softens to [{ipa}] before the hard sign: ⟨в⟩, ⟨с⟩, and ⟨з⟩ are softened before ⟨ъ⟩.",
-  "blocked-class": "⟨{char}⟩ stays [{ipa}] though the [{trigger}] after it is soft: a labial (or velar) is softened only by another soft labial (or velar).",
+  "hard-sign-vzs": "In this special case where ⟨{char}⟩ is the last letter of a prefix, it softens to [{ipa}]: this is a prefix-terminal rule governing ⟨в⟩, ⟨с⟩, and ⟨з⟩, where regressive palatalization crosses the hard sign.",
+  "blocked-labial": "⟨{char}⟩ stays [{ipa}] even though the [{trigger}] after it is soft: this is because a labial keeps its hard sound before a soft [rʲ] or [lʲ].",
+  "blocked-velar": "⟨{char}⟩ stays [{ipa}] even though the [{trigger}] after it is soft: this is because a velar softens only before a soft velar.",
   "blocked-n": "⟨н⟩ stays [n] though the [{trigger}] after it is soft: [n] is softened only by another soft [n] or a soft dental.",
   "blocked-r": "⟨р⟩ stays [r] though the [{trigger}] after it is soft: before a soft consonant, [r] is softened only when doubled, or after ⟨и⟩, ⟨е⟩, or ⟨э⟩ with the stress on that vowel or the next.",
   "blocked-l": "⟨л⟩ stays [ɫ] though the [{trigger}] after it is soft: [l] is softened by a soft consonant only when doubled.",
   "boundary-hard-sign": "⟨{char}⟩ stays [{ipa}]: softening does not cross the hard sign ⟨ъ⟩.",
-  "boundary-prefix": "⟨{char}⟩ stays [{ipa}]: softening does not cross from the root back into its prefix, unless the same consonant stands on both sides.",
+  "boundary-prefix": "⟨{char}⟩ stays [{ipa}] even though the [{trigger}] after it is soft: this is because softening seldom crosses from a root back into its prefix.",
   "no-soft-follower": "⟨{char}⟩ stays [{ipa}]: the sound right after it is not soft.",
+  "word-final": "⟨{char}⟩ stays [{ipa}]: nothing softens it here.",
+  "hard-set-vowel": "⟨{char}⟩ stays [{ipa}]: ⟨{trigger}⟩, a vowel from the hard series, does not soften it.",
   "lexical-exception": "⟨а⟩ sits interpalatally here (between two soft consonants), where the rules usually require a fronted [a]. A known exception is «счастье» and its derivatives: Grayson shares that many Russian speakers keep the dark [ɑ], which he finds less tense and more resonant for singing.",
   "look-alike-root": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}]. «{word}» looks as if it begins with the prefix «{look}-», but ⟨{char}⟩ belongs to the root «{root}-», so the softening reaches it.",
 };
@@ -44,20 +48,24 @@ const FR: Record<string, string> = {
   "agent-soft-sign": "⟨{char}⟩ se palatalise en [{ipa}] devant le signe mou ⟨ь⟩.",
   "regressive-dental": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé\u00A0: une consonne dentale comme [{base_ipa}] est palatalisée par toute consonne palatalisée qui la suit.",
   "regressive-dental-dp-differs": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé\u00A0: une consonne dentale comme [{base_ipa}] est palatalisée par toute consonne palatalisée qui la suit. La diction lyrique, celle du chant, conserve ici l’ancienne norme moscovite, alors que dans le russe parlé d’aujourd’hui la dentale reste dure, et c’est le groupe sur lequel les sources divergent le plus.",
-  "regressive-homorganic": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé\u00A0: une labiale (ou vélaire) comme [{base_ipa}] n'est palatalisée que par une autre labiale (ou vélaire) palatalisée.",
-  "regressive-n": "⟨н⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé\u00A0: [n] n'est palatalisé que par un autre [n] palatalisé ou par une dentale palatalisée.",
+  "regressive-homorganic": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé qui le suit.",
+  "regressive-full-cluster": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé qui le suit.",
+  "regressive-n": "⟨н⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé\u00A0: [n] n’est palatalisé que par un autre [n] palatalisé ou par une dentale palatalisée.",
   geminate: "⟨{char}⟩ se palatalise en [{ipa}] devant un second ⟨{char}⟩ palatalisé\u00A0: redoublées, les deux lettres se palatalisent ensemble.",
-  "r-front-stressed": "⟨р⟩ se palatalise en [rʲ] devant le [{trigger}] palatalisé\u00A0: il suit ⟨и⟩, ⟨е⟩ ou ⟨э⟩, et l'accent tombe sur cette voyelle ou sur la suivante.",
-  "hard-sign-vzs": "⟨{char}⟩ se palatalise en [{ipa}] devant le signe dur\u00A0: ⟨в⟩, ⟨с⟩ et ⟨з⟩ se palatalisent devant ⟨ъ⟩.",
-  "blocked-class": "⟨{char}⟩ reste [{ipa}] bien que le [{trigger}] qui le suit soit palatalisé\u00A0: une labiale (ou vélaire) n'est palatalisée que par une autre labiale (ou vélaire) palatalisée.",
-  "blocked-n": "⟨н⟩ reste [n] bien que le [{trigger}] qui le suit soit palatalisé\u00A0: [n] n'est palatalisé que par un autre [n] palatalisé ou par une dentale palatalisée.",
-  "blocked-r": "⟨р⟩ reste [r] bien que le [{trigger}] qui le suit soit palatalisé\u00A0: devant une consonne palatalisée, [r] ne se palatalise que redoublé, ou après ⟨и⟩, ⟨е⟩ ou ⟨э⟩ lorsque l'accent tombe sur cette voyelle ou sur la suivante.",
-  "blocked-l": "⟨л⟩ reste [ɫ] bien que le [{trigger}] qui le suit soit palatalisé\u00A0: [l] n'est palatalisé par une consonne palatalisée que s'il est redoublé.",
+  "r-front-stressed": "⟨р⟩ se palatalise en [rʲ] devant le [{trigger}] palatalisé\u00A0: il suit ⟨и⟩, ⟨е⟩ ou ⟨э⟩, et l’accent tombe sur cette voyelle ou sur la suivante.",
+  "hard-sign-vzs": "Dans ce cas particulier où ⟨{char}⟩ est la dernière lettre d’un préfixe, il se palatalise en [{ipa}]\u00A0: c’est une règle de fin de préfixe qui régit ⟨в⟩, ⟨с⟩ et ⟨з⟩, où la palatalisation régressive franchit le signe dur.",
+  "blocked-labial": "⟨{char}⟩ reste [{ipa}] même si le [{trigger}] qui le suit est palatalisé\u00A0: c’est qu’une labiale ne se palatalise pas devant un [rʲ] ou un [lʲ] palatalisé.",
+  "blocked-velar": "⟨{char}⟩ reste [{ipa}] même si le [{trigger}] qui le suit est palatalisé\u00A0: c’est qu’une vélaire ne se palatalise que devant une vélaire palatalisée.",
+  "blocked-n": "⟨н⟩ reste [n] bien que le [{trigger}] qui le suit soit palatalisé\u00A0: [n] n’est palatalisé que par un autre [n] palatalisé ou par une dentale palatalisée.",
+  "blocked-r": "⟨р⟩ reste [r] bien que le [{trigger}] qui le suit soit palatalisé\u00A0: devant une consonne palatalisée, [r] ne se palatalise que redoublé, ou après ⟨и⟩, ⟨е⟩ ou ⟨э⟩ lorsque l’accent tombe sur cette voyelle ou sur la suivante.",
+  "blocked-l": "⟨л⟩ reste [ɫ] bien que le [{trigger}] qui le suit soit palatalisé\u00A0: [l] n’est palatalisé par une consonne palatalisée que s’il est redoublé.",
   "boundary-hard-sign": "⟨{char}⟩ reste [{ipa}]\u00A0: la palatalisation ne franchit pas le signe dur ⟨ъ⟩.",
-  "boundary-prefix": "⟨{char}⟩ reste [{ipa}]\u00A0: la palatalisation ne remonte pas de la racine jusqu'au préfixe, sauf si la même consonne se trouve de part et d'autre.",
-  "no-soft-follower": "⟨{char}⟩ reste [{ipa}]\u00A0: le son qui le suit immédiatement n'est pas palatalisé.",
-  "lexical-exception": "⟨а⟩ est ici en position interpalatale (entre deux consonnes palatalisées), où les règles exigent d'ordinaire un [a] antériorisé. «счастье» et ses dérivés font exception\u00A0: Grayson rapporte que beaucoup de Russes conservent le [ɑ] sombre, qu'il juge moins tendu et plus résonnant pour le chant.",
-  "look-alike-root": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé. «{word}» semble commencer par le préfixe «{look}-», mais ⟨{char}⟩ appartient à la racine «{root}-»\u00A0: la palatalisation l'atteint donc.",
+  "boundary-prefix": "⟨{char}⟩ reste [{ipa}] même si le [{trigger}] qui le suit est palatalisé\u00A0: c’est que la palatalisation remonte rarement de la racine jusqu’au préfixe.",
+  "no-soft-follower": "⟨{char}⟩ reste [{ipa}]\u00A0: le son qui le suit immédiatement n’est pas palatalisé.",
+  "word-final": "⟨{char}⟩ reste [{ipa}]\u00A0: rien ne le palatalise ici.",
+  "hard-set-vowel": "⟨{char}⟩ reste [{ipa}]\u00A0: ⟨{trigger}⟩, une voyelle de la série dure, ne le palatalise pas.",
+  "lexical-exception": "⟨а⟩ est ici en position interpalatale (entre deux consonnes palatalisées), où les règles exigent d’ordinaire un [a] antériorisé. «счастье» et ses dérivés font exception\u00A0: Grayson rapporte que beaucoup de Russes conservent le [ɑ] sombre, qu’il juge moins tendu et plus résonnant pour le chant.",
+  "look-alike-root": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé. «{word}» semble commencer par le préfixe «{look}-», mais ⟨{char}⟩ appartient à la racine «{root}-»\u00A0: la palatalisation l’atteint donc.",
 };
 
 const CITATION: Record<string, string> = {
@@ -70,13 +78,17 @@ const CITATION: Record<string, string> = {
   geminate: "p. 209",
   "r-front-stressed": "p. 209",
   "hard-sign-vzs": "p. 193",
-  "blocked-class": "p. 209",
+  "regressive-full-cluster": "pp. 26, 277, 310, 329",
+  "blocked-labial": "pp. 244, 266, 283, 335",
+  "blocked-velar": "pp. 209, 216, 278",
   "blocked-n": "p. 209",
   "blocked-r": "p. 209",
   "blocked-l": "p. 209",
   "boundary-hard-sign": "p. 206",
   "boundary-prefix": "p. 249",
   "no-soft-follower": "p. 206",
+  "word-final": "p. 206",
+  "hard-set-vowel": "p. 206",
   "look-alike-root": "p. 249",
   "lexical-exception": "p. 287",
 };
@@ -92,13 +104,17 @@ const CASES: Array<[reason: string, word: string, letter: string, nth: number]> 
   ['geminate', "э'ллин", 'л', 1],
   ['r-front-stressed', "терпе'ть", 'р', 1],
   ['hard-sign-vzs', "съе'сть", 'с', 1],
-  ['blocked-class', 'книга', 'к', 1],
+  ['regressive-full-cluster', 'мне', 'м', 1],
+  ['blocked-labial', "при'зрак", 'п', 1],
+  ['blocked-velar', "актё'р", 'к', 1],
   ['blocked-n', 'анви', 'н', 1],
   ['blocked-r', 'парви', 'р', 1],
   ['blocked-l', 'алви', 'л', 1],
   ['boundary-hard-sign', "подъё'м", 'д', 1],
   ['boundary-prefix', "обви'ть", 'б', 1],
-  ['no-soft-follower', "ма'ть", 'м', 1],
+  ['no-soft-follower', "кро'вь", 'к', 1],
+  ['hard-set-vowel', "ма'ть", 'м', 1],
+  ['word-final', "шумно'м", 'м', 2],
   ['look-alike-root', "по'двиг", 'д', 1],
 ];
 
@@ -150,6 +166,8 @@ describe('the unreached articulatory sentences are gone (row 175 step 4)', () =>
     expect(Object.keys(DATA.implications).filter((k) => /^(soft|hard):/.test(k))).toEqual([]);
     // 41 after row 175; row 157 adds six, retained-voicing:б в г д ж з.
     // Lane 159 adds one: cross-word-hard:и (Grayson pp. 254-255).
+    // Lane 166 removes two: pretonic:а and post-stress-immediate:а (⟨а⟩ keeps its full [ɑ] there, Grayson p. 97).
+    // Lane 169 adds two: voicing-soft-regressive and voicing-soft-sign (a consonant that voices and softens, сделка p. 220).
     expect(Object.keys(DATA.implications)).toHaveLength(48);
   });
 });
@@ -175,7 +193,7 @@ describe('the engine composes each comment, with its placeholders filled', () =>
     const out = composeBlurb(entryFor("по'двиг", 'д', 1) as never)!;
     expect(out.blurb).toEqual({
       en: '⟨д⟩ softens to [dʲ] before the soft [vʲ]. «подвиг» looks as if it begins with the prefix «под-», but ⟨д⟩ belongs to the root «двиг-», so the softening reaches it.',
-      fr: "⟨д⟩ se palatalise en [dʲ] devant le [vʲ] palatalisé. «подвиг» semble commencer par le préfixe «под-», mais ⟨д⟩ appartient à la racine «двиг-»\u00A0: la palatalisation l'atteint donc.",
+      fr: "⟨д⟩ se palatalise en [dʲ] devant le [vʲ] palatalisé. «подвиг» semble commencer par le préfixe «под-», mais ⟨д⟩ appartient à la racine «двиг-»\u00A0: la palatalisation l’atteint donc.",
     });
     expect(out.citation).toBe('(Grayson 2012, p. 249)');
   });

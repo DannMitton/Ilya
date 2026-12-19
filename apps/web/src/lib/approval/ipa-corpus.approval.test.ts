@@ -68,7 +68,7 @@ import { setGlossDictionary, CompactDictionary, compactDictionaryRecord } from '
 import { processText } from '$lib/pipeline';
 
 const DATA_DIR = join(__dirname, '../../../static/data');
-const DICTIONARY_FILES = ['dictionary.20ff943c-a.json', 'dictionary.20ff943c-b.json'];
+const DICTIONARY_FILES = ['dictionary.08828ae6-a.json', 'dictionary.08828ae6-b.json'];
 
 let entryCount = 0;
 let plainDictionary: Record<string, any> = {};

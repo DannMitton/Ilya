@@ -43,7 +43,7 @@ describe('the чн and чт notes, pp. 239 and 240', () => {
 		const blurb = b.blurb as { en: string; fr: string };
 		expect(blurb.en).toContain(word);
 		expect(blurb.fr).toContain(word);
-		expect(b.citation).toBe(page);
+		expect(b.citation).toBe(`(Grayson 2012, ${page})`); // lane 169: formatted like every other note
 		for (const text of [blurb.en, blurb.fr]) {
 			expect(text).not.toMatch(/⟨[а-яё-]{3,}⟩/);
 			expect(text).not.toMatch(/tʃ[nt]/);

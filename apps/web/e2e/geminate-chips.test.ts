@@ -30,7 +30,7 @@ test('бесшумно: chips and IPA in both positions of the geminate toggle',
 	await expect(toggle).toHaveAttribute('aria-checked', 'true');
 	await expect(page.locator('.word-ipa').first()).toHaveText('bʲɪ ˈʃːum nʌ');
 	const mark = await read();
-	expect(mark.chips.slice(2, 4)).toEqual(['с∅', 'шʃː']);
+	expect(mark.chips.slice(2, 4)).toEqual(['с–', 'шʃː']);
 
 	// Drag ⟨с⟩ back into the first syllable: the pair is split, two symbols even with length marks; drag it back and ː returns
 	const drag = async (dx: number) => {

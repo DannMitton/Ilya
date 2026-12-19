@@ -16,10 +16,15 @@
  * 2. Boundaries that stop a regressive chain (p. 206): ж ш ц; ъ (except after
  *    в с з); a vowel; a hard consonant; the word end. The prefix boundary
  *    (p. 249) is in `prefix-boundary.ts`.
- * 3. Limits (p. 209): л only when doubled; н only before a soft н or a soft
- *    dental (and ч, щ: D&P p. 81 кончать); velars only before a soft velar; labials б п в ф (p. 209 rule 5)
- *    and м (D&P 1980, p. 76 3P1 and p. 78; Grayson pp. 211, 250) only before a
- *    soft labial.
+ * 3. Limits. Lyric diction keeps the broader, full-cluster practice (Grayson
+ *    p. 26, p. 209 opening, p. 310), within the limits his printed examples
+ *    keep (ruled by Dann 2026-12-18, "follow his prints"): л only when doubled
+ *    (p. 209 rule 1, p. 310); н before a soft н, a soft dental, ч, щ (D&P p. 81
+ *    кончать), not a soft velar (p. 288: ангел's [ɲ] is an exception); velars before a soft
+ *    velar only (p. 209 limit 4; князь pp. 197, 202 asked of the author), hard before a soft dental or н
+ *    (актёр p. 278, ногти p. 216); labials б п в ф м before a soft labial, a soft
+ *    dental, or н (всё /fʲsʲo/ p. 277, мне /mʲɲɛ/ p. 329), hard
+ *    before soft р or л (при- /prʲi/ pp. 244, 283, 335; блюдо p. 266).
  * 4. Dentals т д с з: softened by ANY soft consonant that follows (no limit
  *    on p. 209; сестрёнка /sʲi ˈsʲtʲrʲon kɑ/ p. 210; симметрический p. 211).
  *    Grayson, personal communication, February 2026: "Russian 'Stage'
@@ -55,37 +60,42 @@ export type PalReason =
   | 'regressive-dental-dp-differs'
   | 'regressive-homorganic'
   | 'regressive-n'
+  | 'regressive-full-cluster'
   | 'geminate'
   | 'r-front-stressed'
   | 'hard-sign-vzs'
   | 'look-alike-root'
-  | 'blocked-class'
+  | 'blocked-labial'
+  | 'blocked-velar'
   | 'blocked-n'
   | 'blocked-r'
   | 'blocked-l'
   | 'boundary-hard-sign'
   | 'boundary-prefix'
   | 'no-soft-follower'
+  | 'word-final'
+  | 'hard-set-vowel'
   | 'always-soft'
   | 'always-hard'
   | 'lexical-soft'
   | 'reflexive-hard'
   | 'lexical-hard'
   | 'loanword-hard'
+  | 'loanword-hard-print'
   | 'adjectival-stage-hard'
   | 'cluster';
 
 /** Reasons that mean the consonant is soft. `cluster` is neither: a merged cluster has its own IPA. */
 export const SOFT_REASONS: ReadonlySet<PalReason> = new Set<PalReason>([
   'agent-vowel', 'agent-soft-sign', 'regressive-dental', 'regressive-dental-dp-differs',
-  'regressive-homorganic', 'regressive-n', 'geminate', 'r-front-stressed', 'hard-sign-vzs',
+  'regressive-homorganic', 'regressive-n', 'regressive-full-cluster', 'geminate', 'r-front-stressed', 'hard-sign-vzs',
   'look-alike-root', 'always-soft', 'lexical-soft',
 ]);
 
 /** Reasons that mean the consonant is hard. */
 export const HARD_REASONS: ReadonlySet<PalReason> = new Set<PalReason>([
-  'blocked-class', 'blocked-n', 'blocked-r', 'blocked-l', 'boundary-hard-sign', 'boundary-prefix',
-  'no-soft-follower', 'always-hard', 'reflexive-hard', 'lexical-hard', 'loanword-hard', 'adjectival-stage-hard',
+  'blocked-labial', 'blocked-velar', 'blocked-n', 'blocked-r', 'blocked-l', 'boundary-hard-sign', 'boundary-prefix',
+  'no-soft-follower', 'word-final', 'hard-set-vowel', 'always-hard', 'reflexive-hard', 'lexical-hard', 'loanword-hard', 'loanword-hard-print', 'adjectival-stage-hard',
 ]);
 
 /** The softness a reason implies; null for a reason that implies none (`cluster`). */
@@ -140,6 +150,16 @@ const LABIALS = new Set(['б', 'п', 'в', 'ф', 'м']);
  * the authority row 175 already uses for ч as a dental trigger.
  */
 const N_TRIGGERS = new Set(['т', 'д', 'с', 'з', 'н', 'ц', 'ч', 'щ']);
+/**
+ * Full-cluster triggers (Grayson pp. 26, 209 opening, 310; ruled by Dann 2026-12-18, option B "follow his prints"):
+ * a labial softens before a soft dental or н (всё /fʲsʲo/, мне /mʲɲɛ/). A velar softens only before a soft velar (p. 209
+ * limit 4; Dann 2026-12-18: князь /kʲɲasʲ/, pp. 197, 202, is taken as a print slip, asked of the author). н keeps p. 209 rule 3: "dental sonorants do not get regressively
+ * palatalized by palatalized velar consonants" (p. 288). Labials stay hard before soft р, л, a velar, or ч
+ * (при- /prʲi/ pp. 244, 283, 335, 338; блюдо /ˈblʲu dʌ/ p. 266; голубчик p. 216; p. 310 взбредать /vʲzʲbʲrʲɪ ˈdɑtʲ/ and
+ * приблизься are the few prints against this, logged for the author); velars before soft т д с з, р, л, or ч
+ * (актёр /ɑk ˈtʲor/ p. 278; ногти /ˈnok tʲi/ p. 216). ц is always hard, so it never triggers.
+ */
+const LABIAL_FULL_CLUSTER = new Set(['т', 'д', 'с', 'з', 'н']);
 /** A dental softened before рь or a soft velar: D&P pp. 79 to 80 print it hard. */
 const DP_DIFFERS = new Set(['р', 'к', 'г', 'х']);
 
@@ -184,11 +204,13 @@ export function computePalatalization(input: PalInput): PalMap {
     const nx = chars[i + 1];
     if (lexicalHard.has(i)) put(i, false, 'reflexive-hard');
     else if (wordHard.has(i)) put(i, false, 'lexical-hard');
-    else if (loanHard.has(i)) put(i, false, 'loanword-hard');
+    else if (loanHard.has(i)) put(i, false, nx === 'е' ? 'loanword-hard' : nx === undefined ? 'word-final' : VOWELS.has(nx) && !INDICATORS.has(nx) ? 'hard-set-vowel' : 'loanword-hard-print'); // теннис's final с is not "before ⟨е⟩"
     else if (velarHard.has(i)) put(i, false, 'adjectival-stage-hard');
     else if (lexicalSoft.has(i)) put(i, true, 'lexical-soft');
     else if (ALWAYS_SOFT.has(c)) put(i, true, 'always-soft');
     else if (ALWAYS_HARD.has(c)) put(i, false, 'always-hard');
+    else if (nx === 'ь' && (c === 'с' || c === 'з') && chars[i + 2] === 'с') continue; // сьс, зьс: decided by the с after it (pass 2)
+    else if ((c === 'т' || c === 'д') && nx === 'ь' && chars[i + 2] === 'с' && chars[i + 3] === 'я' && i + 4 === n) put(i, false, 'cluster'); // -ться, -дься: read like ц, not palatalized (pp. 198, 238, 284)
     else if (nx === 'ь') put(i, true, 'agent-soft-sign');
     else if (nx !== undefined && INDICATORS.has(nx)) put(i, true, 'agent-vowel');
     else if ((c === 'в' || c === 'с' || c === 'з') && nx === 'ъ' && chars[i + 2] !== undefined && IOTATED.has(chars[i + 2])) {
@@ -202,8 +224,17 @@ export function computePalatalization(input: PalInput): PalMap {
     const c = chars[i];
     if (!CONSONANTS.has(c) || map.has(i)) continue;
     const nx = chars[i + 1];
+    // сьс, зьс: "the internal soft sign ... does not indicate palatalization. If the second /s/ of the cluster is hard, then the
+    // whole cluster is pronounced as a hard, doubled /s/" (Grayson p. 233): приблизься, украсься /u ˈkrɑ sːɑ/.
+    if (nx === 'ь' && (c === 'с' || c === 'з') && chars[i + 2] === 'с') {
+      const soft = map.get(i + 2)?.soft ?? false;
+      put(i, soft, soft ? 'geminate' : 'no-soft-follower');
+      continue;
+    }
     if (nx === undefined || !CONSONANTS.has(nx)) {
-      put(i, false, nx === 'ъ' ? 'boundary-hard-sign' : 'no-soft-follower');
+      // The word boundary stops softening (Grayson p. 206, boundary 5); a word-final consonant has no sound after it to name.
+      // A vowel letter of the hard series (а, о, у, ы, э) carries no palatalization to give (Dann, 2026-12-18: vowels come from a set; only consonants are hard or soft).
+      put(i, false, nx === 'ъ' ? 'boundary-hard-sign' : nx === undefined ? 'word-final' : VOWELS.has(nx) ? 'hard-set-vowel' : 'no-soft-follower');
       continue;
     }
     if (!map.get(i + 1)?.soft) {
@@ -225,8 +256,9 @@ export function computePalatalization(input: PalInput): PalMap {
       reason = soft ? 'regressive-n' : 'blocked-n';
     } else if (VELARS.has(c) || LABIALS.has(c)) {
       const cls = VELARS.has(c) ? VELARS : LABIALS;
-      soft = cls.has(nx);
-      reason = soft ? 'regressive-homorganic' : 'blocked-class';
+      if (cls.has(nx)) reason = 'regressive-homorganic';
+      else if (LABIALS.has(c) && LABIAL_FULL_CLUSTER.has(nx)) reason = 'regressive-full-cluster';
+      else { soft = false; reason = VELARS.has(c) ? 'blocked-velar' : 'blocked-labial'; }
     } else if (c === 'т' || c === 'д' || c === 'с' || c === 'з') {
       reason = DP_DIFFERS.has(nx) ? 'regressive-dental-dp-differs' : 'regressive-dental';
     } else {
@@ -234,7 +266,8 @@ export function computePalatalization(input: PalInput): PalMap {
       reason = 'no-soft-follower';
     }
     // The prefix boundary (p. 249): not crossed, unless the same consonant stands on both sides.
-    if (soft && boundary && boundary.end === i && boundary.kind !== 'vzs' && c !== nx) {
+    // A dental before a soft dental crosses it too: отсюда /ɑtʲ ˈsʲu dɑ/, подсевать (p. 238), отзимовать (p. 221); Dann 2026-12-18.
+    if (soft && boundary && boundary.end === i && boundary.kind !== 'vzs' && c !== nx && !('тдсз'.includes(c) && 'тдсз'.includes(nx) && !'чщ'.includes(chars[i + 2] ?? ''))) {
       if (boundary.kind === 'look-alike') {
         put(i, true, 'look-alike-root', { look: boundary.look, root: boundary.root });
       } else {
@@ -281,13 +314,15 @@ export function annotatePalatalization(
     const pal = map.get(pos);
     if (!pal) continue;
     e.features.baseIpa = baseOf(e.char);
-    if (pal.reason === 'agent-vowel') e.features.trigger = chars[pos + 1];
+    if (pal.reason === 'agent-vowel' || pal.reason === 'hard-set-vowel') e.features.trigger = chars[pos + 1];
     else if (
       pal.reason.startsWith('regressive') || pal.reason.startsWith('blocked') || pal.reason === 'geminate' ||
       pal.reason === 'r-front-stressed' || pal.reason === 'look-alike-root' || pal.reason === 'boundary-prefix'
     ) {
       const next = byPos.get(pos + 1);
       if (next) e.features.trigger = next.ipa;
+      // Lane 166: the next consonant merged into a cluster entry (ться: [tːs]) has no sound of its own to name, so the card names its letters.
+      else if (chars[pos + 1]) e.features.triggerLetter = chars[pos + 1] + (chars[pos + 2] === 'ь' ? 'ь' : '');
     }
     if (pal.reason === 'look-alike-root') {
       e.features.word = word;

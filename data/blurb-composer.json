@@ -113,11 +113,11 @@
     },
     "ъ": {
       "en": {
-        "template": "The hard sign makes no sound of its own, but it is phonologically significant in two ways: ⟨{char}⟩ preserves the hardness of the preceding consonant, then it triggers a /j/-glide before the next vowel.",
+        "template": "The hard sign makes no sound of its own. It blocks regressive palatalization, so the consonant before it stays hard, and the next vowel expresses its initial [j].",
         "citation": "p. 193"
       },
       "fr": {
-        "template": "Le signe dur n’a aucun son propre, mais il joue un double rôle phonologique : ⟨{char}⟩ préserve la dureté de la consonne qui le précède, puis déclenche un glide en [j] devant la voyelle suivante.",
+        "template": "Le signe dur n’a aucun son propre. Il bloque la palatalisation régressive : la consonne qui le précède reste dure, et la voyelle suivante fait entendre son [j] initial.",
         "citation": "p. 193"
       },
       "selfSufficient": true
@@ -440,77 +440,111 @@
         "citation": "pp. 89, 101"
       }
     },
+    "stressed-interpalatal:а": {
+      "en": {
+        "template": "⟨{char}⟩ is [ɑ] by default, but here it is sandwiched interpalatally (between soft sounds on either side), so the fronted tongue brings the dark default forward to a bright [{ipa}].",
+        "citation": "pp. 104, 207"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ se prononce [ɑ] par défaut, mais ici il est pris en sandwich en position interpalatale (entre deux sons palatalisés), et la langue avancée porte ce son sombre vers un [{ipa}] clair.",
+        "citation": "pp. 104, 207"
+      },
+      "standalone": true
+    },
+    "stressed-interpalatal:я": {
+      "en": {
+        "template": "⟨{char}⟩ is [ɑ] by default, but here it is sandwiched interpalatally (between soft sounds on either side), so the fronted tongue brings the dark default forward to a bright [{ipa}].",
+        "citation": "pp. 104, 207"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ se prononce [ɑ] par défaut, mais ici il est pris en sandwich en position interpalatale (entre deux sons palatalisés), et la langue avancée porte ce son sombre vers un [{ipa}] clair.",
+        "citation": "pp. 104, 207"
+      },
+      "standalone": true
+    },
+    "stressed-interpalatal:и": {
+      "en": {
+        "template": "Here, ⟨{char}⟩ carries the stress, so it takes its default value: [{ipa}].",
+        "citation": "pp. 89, 101"
+      },
+      "fr": {
+        "template": "Ici, ⟨{char}⟩ porte l’accent et prend donc sa valeur par défaut : [{ipa}].",
+        "citation": "pp. 89, 101"
+      }
+    },
     "stressed-interpalatal:е": {
       "en": {
-        "template": "When ⟨{char}⟩ sits sandwiched between two palatalizing agents (interpalatally) like it does here, it fronts to [{ipa}].",
+        "template": "⟨{char}⟩ is [ɛ] by default, but before the soft sound that follows it here, the tongue fronts in anticipation, closing it to [{ipa}].",
         "citation": "pp. 106–107"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ est encadré, comme ici, par deux agents palatalisateurs (environnement interpalatal), il s’antériorise en [{ipa}].",
+        "template": "⟨{char}⟩ se prononce [ɛ] par défaut, mais devant le son palatalisé qui le suit ici, la langue s’avance par anticipation et le ferme en [{ipa}].",
         "citation": "pp. 106–107"
-      }
+      },
+      "standalone": true
     },
     "stressed-interpalatal:э": {
       "en": {
-        "template": "When ⟨{char}⟩ sits sandwiched between two palatalizing agents (interpalatally) like it does here, it fronts to [{ipa}].",
+        "template": "⟨{char}⟩ is [ɛ] by default, but before the soft sound that follows it here, the tongue fronts in anticipation, closing it to [{ipa}].",
         "citation": "pp. 106–107"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ est encadré, comme ici, par deux agents palatalisateurs (environnement interpalatal), il s’antériorise en [{ipa}].",
+        "template": "⟨{char}⟩ se prononce [ɛ] par défaut, mais devant le son palatalisé qui le suit ici, la langue s’avance par anticipation et le ferme en [{ipa}].",
         "citation": "pp. 106–107"
-      }
+      },
+      "standalone": true
     },
     "pretonic:а": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in the pretonic syllable like it does here, it always reduces to [{ipa}] (akanye).",
+        "template": "In the syllable just before the stress, ⟨а⟩ keeps its full sound, [ɑ].",
         "citation": "p. 97"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, dans la syllabe immédiatement avant l’accent, il se réduit toujours à [{ipa}] (akanié).",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨а⟩ garde son plein [ɑ].",
         "citation": "p. 97"
       },
       "standalone": true
     },
     "pretonic:о": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in the pretonic syllable like it does here, it always reduces to [{ipa}] (akanye).",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [{ipa}] (akanye).",
         "citation": "p. 97"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, dans la syllabe immédiatement avant l’accent, il se réduit toujours à [{ipa}] (akanié).",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}] (akanié).",
         "citation": "p. 97"
       },
       "standalone": true
     },
     "pretonic:я": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in the pretonic syllable like it does here, it always reduces to [{ipa}] (ikanye).",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [{ipa}] (ikanye).",
         "citation": "pp. 127–128"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, dans la syllabe immédiatement avant l’accent, il se réduit toujours à [{ipa}] (ikanié).",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}] (ikanié).",
         "citation": "pp. 127–128"
       },
       "standalone": true
     },
     "pretonic:е": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in the pretonic syllable like it does here, it always reduces to [{ipa}] (ikanye).",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [{ipa}] (ikanye).",
         "citation": "pp. 127–128"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, dans la syllabe immédiatement avant l’accent, il se réduit toujours à [{ipa}] (ikanié).",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}] (ikanié).",
         "citation": "pp. 127–128"
       },
       "standalone": true
     },
     "pretonic:э": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in the pretonic syllable like it does here, it always reduces to [{ipa}] (ikanye).",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [{ipa}] (ikanye).",
         "citation": "pp. 127–128"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, dans la syllabe immédiatement avant l’accent, il se réduit toujours à [{ipa}] (ikanié).",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}] (ikanié).",
         "citation": "pp. 127–128"
       },
       "standalone": true
@@ -528,18 +562,18 @@
     },
     "initial:а": {
       "en": {
-        "template": "When ⟨{char}⟩ begins the word unstressed like it does here, it sounds like [{ipa}] (akanye).",
+        "template": "At the start of a word, ⟨а⟩ keeps its full sound, [ɑ], even away from the stress.",
         "citation": "p. 97"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩, inaccentué, commence le mot comme ici, il se prononce [{ipa}] (akanié).",
+        "template": "En début de mot, ⟨а⟩ garde son plein [ɑ], même loin de l’accent.",
         "citation": "p. 97"
       },
       "standalone": true
     },
     "initial:о": {
       "en": {
-        "template": "When ⟨{char}⟩ begins the word unstressed like it does here, it sounds like [{ipa}] (akanye).",
+        "template": "When ⟨{char}⟩ begins the word unstressed as it does here, it sounds like [{ipa}] (akanye).",
         "citation": "p. 97"
       },
       "fr": {
@@ -550,7 +584,7 @@
     },
     "initial:я": {
       "en": {
-        "template": "When ⟨{char}⟩ begins the word unstressed like it does here, it reduces to [{ipa}] (ikanye).",
+        "template": "When ⟨{char}⟩ begins the word unstressed as it does here, it reduces to [{ipa}] (ikanye).",
         "citation": "p. 127"
       },
       "fr": {
@@ -561,7 +595,7 @@
     },
     "initial:е": {
       "en": {
-        "template": "When ⟨{char}⟩ begins the word unstressed like it does here, it reduces to [{ipa}] (ikanye).",
+        "template": "When ⟨{char}⟩ begins the word unstressed as it does here, it reduces to [{ipa}] (ikanye).",
         "citation": "p. 127"
       },
       "fr": {
@@ -572,7 +606,7 @@
     },
     "initial:э": {
       "en": {
-        "template": "When ⟨{char}⟩ begins the word unstressed like it does here, it reduces to [{ipa}] (ikanye).",
+        "template": "When ⟨{char}⟩ begins the word unstressed as it does here, it reduces to [{ipa}] (ikanye).",
         "citation": "p. 127"
       },
       "fr": {
@@ -583,110 +617,110 @@
     },
     "remote:а": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in a remote syllable like it does here, far from the stress, it always reduces to [{ipa}].",
+        "template": "Far from the stress, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, en position éloignée de l’accent, il se réduit toujours à [{ipa}].",
+        "template": "Loin de l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "remote:о": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in a remote syllable like it does here, far from the stress, it always reduces to [{ipa}].",
+        "template": "Far from the stress, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, en position éloignée de l’accent, il se réduit toujours à [{ipa}].",
+        "template": "Loin de l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "remote:я": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in a remote syllable like it does here, far from the stress, it always reduces to [{ipa}].",
+        "template": "Far from the stress, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, en position éloignée de l’accent, il se réduit toujours à [{ipa}].",
+        "template": "Loin de l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "remote:е": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in a remote syllable like it does here, far from the stress, it always reduces to [{ipa}].",
+        "template": "Far from the stress, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, en position éloignée de l’accent, il se réduit toujours à [{ipa}].",
+        "template": "Loin de l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "remote:э": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in a remote syllable like it does here, far from the stress, it always reduces to [{ipa}].",
+        "template": "Far from the stress, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, en position éloignée de l’accent, il se réduit toujours à [{ipa}].",
+        "template": "Loin de l’accent, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "post-stress-immediate:а": {
       "en": {
-        "template": "When ⟨{char}⟩ falls after the stressed syllable like it does here, it always reduces to [{ipa}].",
+        "template": "Right after the stressed syllable, ⟨а⟩ keeps its full sound, [ɑ].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, après la syllabe accentuée, il se réduit toujours à [{ipa}].",
+        "template": "Juste après la syllabe accentuée, ⟨а⟩ garde son plein [ɑ].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "post-stress-immediate:о": {
       "en": {
-        "template": "When ⟨{char}⟩ falls after the stressed syllable like it does here, it always reduces to [{ipa}].",
+        "template": "After the stressed syllable, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, après la syllabe accentuée, il se réduit toujours à [{ipa}].",
+        "template": "Après la syllabe accentuée, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "post-stress-immediate:я": {
       "en": {
-        "template": "When ⟨{char}⟩ falls after the stressed syllable like it does here, it always reduces to [{ipa}].",
+        "template": "After the stressed syllable, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, après la syllabe accentuée, il se réduit toujours à [{ipa}].",
+        "template": "Après la syllabe accentuée, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "post-stress-immediate:е": {
       "en": {
-        "template": "When ⟨{char}⟩ falls after the stressed syllable like it does here, it always reduces to [{ipa}].",
+        "template": "After the stressed syllable, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, après la syllabe accentuée, il se réduit toujours à [{ipa}].",
+        "template": "Après la syllabe accentuée, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
     },
     "post-stress-immediate:э": {
       "en": {
-        "template": "When ⟨{char}⟩ falls after the stressed syllable like it does here, it always reduces to [{ipa}].",
+        "template": "After the stressed syllable, ⟨{char}⟩ always reduces to [{ipa}].",
         "citation": "pp. 108–112"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, après la syllabe accentuée, il se réduit toujours à [{ipa}].",
+        "template": "Après la syllabe accentuée, ⟨{char}⟩ se réduit toujours à [{ipa}].",
         "citation": "pp. 108–112"
       },
       "standalone": true
@@ -703,7 +737,7 @@
     },
     "after-hard:и": {
       "en": {
-        "template": "When ⟨{char}⟩ follows an always-hard consonant like it does here, it shifts to [{ipa}].",
+        "template": "When ⟨{char}⟩ follows an always-hard consonant as it does here, it shifts to [{ipa}].",
         "citation": "p. 102"
       },
       "fr": {
@@ -713,11 +747,11 @@
     },
     "after-hard:е": {
       "en": {
-        "template": "When ⟨{char}⟩ follows an always-hard consonant like it does here, it shifts to [{ipa}].",
+        "template": "When ⟨{char}⟩ is unstressed and follows ⟨ж⟩, ⟨ш⟩, or ⟨ц⟩, it shifts to [{ipa}].",
         "citation": "p. 102"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ suit, comme ici, une consonne toujours dure, il passe à [{ipa}].",
+        "template": "Lorsque ⟨{char}⟩, inaccentué, suit ⟨ж⟩, ⟨ш⟩ ou ⟨ц⟩, il passe à [{ipa}].",
         "citation": "p. 102"
       }
     },
@@ -771,7 +805,7 @@
         "citation": "pp. 301–303 + Avanesov 1989, p. 660"
       },
       "fr": {
-        "template": "⟨{char}⟩ se prononce [{ipa}] et la vélaire qui le précède reste dure\u00a0: c’est la prononciation scénique de la terminaison inaccentuée ⟨-ий⟩, que Grayson juge plus appropriée à la diction lyrique. Avanesov consigne cette prononciation et la prononciation molle comme toutes deux littéraires, la dure suivant l’ancienne norme moscovite. Lorsque le poème fait rimer cette terminaison avec un ⟨-ой⟩ inaccentué, Ilya la prononce plutôt [ʌj], afin que la rime soit respectée (Grayson, p. 302).",
+        "template": "⟨{char}⟩ se prononce [{ipa}] et la vélaire qui le précède reste dure : c’est la prononciation scénique de la terminaison inaccentuée ⟨-ий⟩, que Grayson juge plus appropriée à la diction lyrique. Avanesov consigne cette prononciation et la prononciation molle comme toutes deux littéraires, la dure suivant l’ancienne norme moscovite. Lorsque le poème fait rimer cette terminaison avec un ⟨-ой⟩ inaccentué, Ilya la prononce plutôt [ʌj], afin que la rime soit respectée (Grayson, p. 302).",
         "citation": "pp. 301–303 + Avanesov 1989, p. 660"
       },
       "standalone": true
@@ -800,7 +834,7 @@
     },
     "final-devoicing:б": {
       "en": {
-        "template": "When ⟨{char}⟩ falls at the end of a word like it does here, it devoices to [{ipa}].",
+        "template": "When ⟨{char}⟩ falls at the end of a word as it does here, it devoices to [{ipa}].",
         "citation": "pp. 199–202"
       },
       "fr": {
@@ -810,7 +844,7 @@
     },
     "final-devoicing:в": {
       "en": {
-        "template": "When ⟨{char}⟩ falls at the end of a word like it does here, it devoices to [{ipa}].",
+        "template": "When ⟨{char}⟩ falls at the end of a word as it does here, it devoices to [{ipa}].",
         "citation": "pp. 199–202"
       },
       "fr": {
@@ -820,7 +854,7 @@
     },
     "final-devoicing:г": {
       "en": {
-        "template": "When ⟨{char}⟩ falls at the end of a word like it does here, it devoices to [{ipa}].",
+        "template": "When ⟨{char}⟩ falls at the end of a word as it does here, it devoices to [{ipa}].",
         "citation": "pp. 199–202"
       },
       "fr": {
@@ -830,7 +864,7 @@
     },
     "final-devoicing:д": {
       "en": {
-        "template": "When ⟨{char}⟩ falls at the end of a word like it does here, it devoices to [{ipa}].",
+        "template": "When ⟨{char}⟩ falls at the end of a word as it does here, it devoices to [{ipa}].",
         "citation": "pp. 199–202"
       },
       "fr": {
@@ -840,7 +874,7 @@
     },
     "final-devoicing:ж": {
       "en": {
-        "template": "When ⟨{char}⟩ falls at the end of a word like it does here, it devoices to [{ipa}].",
+        "template": "When ⟨{char}⟩ falls at the end of a word as it does here, it devoices to [{ipa}].",
         "citation": "pp. 199–202"
       },
       "fr": {
@@ -850,7 +884,7 @@
     },
     "final-devoicing:з": {
       "en": {
-        "template": "When ⟨{char}⟩ falls at the end of a word like it does here, it devoices to [{ipa}].",
+        "template": "When ⟨{char}⟩ falls at the end of a word as it does here, it devoices to [{ipa}].",
         "citation": "pp. 199–202"
       },
       "fr": {
@@ -860,67 +894,67 @@
     },
     "retained-voicing:б": {
       "en": {
-        "template": "When ⟨{char}⟩ ends a preposition or a particle like it does here, and the next word begins with a vowel or a sonorant, it keeps its voicing as [{ipa}].",
+        "template": "When ⟨{char}⟩ ends a preposition or a particle as it does here, and the next word begins with a vowel or a sonorant, it keeps its voicing as [{ipa}].",
         "citation": "pp. 251–252"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ termine, comme ici, une préposition ou une particule et que le mot suivant commence par une voyelle ou une sonante, il conserve son voisement\u00A0: [{ipa}].",
+        "template": "Lorsque ⟨{char}⟩ termine, comme ici, une préposition ou une particule et que le mot suivant commence par une voyelle ou une sonante, il conserve son voisement : [{ipa}].",
         "citation": "pp. 251–252"
       }
     },
     "retained-voicing:в": {
       "en": {
-        "template": "When ⟨{char}⟩ ends a preposition or a particle like it does here, and the next word begins with a vowel or a sonorant, it keeps its voicing as [{ipa}].",
+        "template": "When ⟨{char}⟩ ends a preposition or a particle as it does here, and the next word begins with a vowel or a sonorant, it keeps its voicing as [{ipa}].",
         "citation": "pp. 251–252"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ termine, comme ici, une préposition ou une particule et que le mot suivant commence par une voyelle ou une sonante, il conserve son voisement\u00A0: [{ipa}].",
+        "template": "Lorsque ⟨{char}⟩ termine, comme ici, une préposition ou une particule et que le mot suivant commence par une voyelle ou une sonante, il conserve son voisement : [{ipa}].",
         "citation": "pp. 251–252"
       }
     },
     "retained-voicing:г": {
       "en": {
-        "template": "When ⟨{char}⟩ ends a preposition or a particle like it does here, and the next word begins with a vowel or a sonorant, it keeps its voicing as [{ipa}].",
+        "template": "When ⟨{char}⟩ ends a preposition or a particle as it does here, and the next word begins with a vowel or a sonorant, it keeps its voicing as [{ipa}].",
         "citation": "pp. 251–252"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ termine, comme ici, une préposition ou une particule et que le mot suivant commence par une voyelle ou une sonante, il conserve son voisement\u00A0: [{ipa}].",
+        "template": "Lorsque ⟨{char}⟩ termine, comme ici, une préposition ou une particule et que le mot suivant commence par une voyelle ou une sonante, il conserve son voisement : [{ipa}].",
         "citation": "pp. 251–252"
       }
     },
     "retained-voicing:д": {
       "en": {
-        "template": "When ⟨{char}⟩ ends a preposition or a particle like it does here, and the next word begins with a vowel or a sonorant, it keeps its voicing as [{ipa}].",
+        "template": "When ⟨{char}⟩ ends a preposition or a particle as it does here, and the next word begins with a vowel or a sonorant, it keeps its voicing as [{ipa}].",
         "citation": "pp. 251–252"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ termine, comme ici, une préposition ou une particule et que le mot suivant commence par une voyelle ou une sonante, il conserve son voisement\u00A0: [{ipa}].",
+        "template": "Lorsque ⟨{char}⟩ termine, comme ici, une préposition ou une particule et que le mot suivant commence par une voyelle ou une sonante, il conserve son voisement : [{ipa}].",
         "citation": "pp. 251–252"
       }
     },
     "retained-voicing:ж": {
       "en": {
-        "template": "When ⟨{char}⟩ ends a preposition or a particle like it does here, and the next word begins with a vowel or a sonorant, it keeps its voicing as [{ipa}].",
+        "template": "When ⟨{char}⟩ ends a preposition or a particle as it does here, and the next word begins with a vowel or a sonorant, it keeps its voicing as [{ipa}].",
         "citation": "pp. 251–252"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ termine, comme ici, une préposition ou une particule et que le mot suivant commence par une voyelle ou une sonante, il conserve son voisement\u00A0: [{ipa}].",
+        "template": "Lorsque ⟨{char}⟩ termine, comme ici, une préposition ou une particule et que le mot suivant commence par une voyelle ou une sonante, il conserve son voisement : [{ipa}].",
         "citation": "pp. 251–252"
       }
     },
     "retained-voicing:з": {
       "en": {
-        "template": "When ⟨{char}⟩ ends a preposition or a particle like it does here, and the next word begins with a vowel or a sonorant, it keeps its voicing as [{ipa}].",
+        "template": "When ⟨{char}⟩ ends a preposition or a particle as it does here, and the next word begins with a vowel or a sonorant, it keeps its voicing as [{ipa}].",
         "citation": "pp. 251–252"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ termine, comme ici, une préposition ou une particule et que le mot suivant commence par une voyelle ou une sonante, il conserve son voisement\u00A0: [{ipa}].",
+        "template": "Lorsque ⟨{char}⟩ termine, comme ici, une préposition ou une particule et que le mot suivant commence par une voyelle ou une sonante, il conserve son voisement : [{ipa}].",
         "citation": "pp. 251–252"
       }
     },
     "regressive-devoicing:б": {
       "en": {
-        "template": "When ⟨{char}⟩ sits in a cluster before a voiceless consonant like it does here, it devoices to [{ipa}] (regressive devoicing).",
+        "template": "When ⟨{char}⟩ sits in a cluster before a voiceless consonant as it does here, it devoices to [{ipa}] (regressive devoicing).",
         "citation": "pp. 215–219"
       },
       "fr": {
@@ -930,7 +964,7 @@
     },
     "regressive-devoicing:в": {
       "en": {
-        "template": "When ⟨{char}⟩ sits in a cluster before a voiceless consonant like it does here, it devoices to [{ipa}] (regressive devoicing).",
+        "template": "When ⟨{char}⟩ sits in a cluster before a voiceless consonant as it does here, it devoices to [{ipa}] (regressive devoicing).",
         "citation": "pp. 215–219"
       },
       "fr": {
@@ -940,7 +974,7 @@
     },
     "regressive-devoicing:г": {
       "en": {
-        "template": "When ⟨{char}⟩ sits in a cluster before a voiceless consonant like it does here, it devoices to [{ipa}] (regressive devoicing).",
+        "template": "When ⟨{char}⟩ sits in a cluster before a voiceless consonant as it does here, it devoices to [{ipa}] (regressive devoicing).",
         "citation": "pp. 215–219"
       },
       "fr": {
@@ -950,7 +984,7 @@
     },
     "regressive-devoicing:д": {
       "en": {
-        "template": "When ⟨{char}⟩ sits in a cluster before a voiceless consonant like it does here, it devoices to [{ipa}] (regressive devoicing).",
+        "template": "When ⟨{char}⟩ sits in a cluster before a voiceless consonant as it does here, it devoices to [{ipa}] (regressive devoicing).",
         "citation": "pp. 215–219"
       },
       "fr": {
@@ -960,7 +994,7 @@
     },
     "regressive-devoicing:ж": {
       "en": {
-        "template": "When ⟨{char}⟩ sits in a cluster before a voiceless consonant like it does here, it devoices to [{ipa}] (regressive devoicing).",
+        "template": "When ⟨{char}⟩ sits in a cluster before a voiceless consonant as it does here, it devoices to [{ipa}] (regressive devoicing).",
         "citation": "pp. 215–219"
       },
       "fr": {
@@ -970,7 +1004,7 @@
     },
     "regressive-devoicing:з": {
       "en": {
-        "template": "When ⟨{char}⟩ sits in a cluster before a voiceless consonant like it does here, it devoices to [{ipa}] (regressive devoicing).",
+        "template": "When ⟨{char}⟩ sits in a cluster before a voiceless consonant as it does here, it devoices to [{ipa}] (regressive devoicing).",
         "citation": "pp. 215–219"
       },
       "fr": {
@@ -1040,62 +1074,62 @@
     },
     "regressive-voicing:п": {
       "en": {
-        "template": "Whenever ⟨{char}⟩ sits in front of a voiced consonant like it does here, it voices to [{ipa}] through the regressive assimilation of voicing.",
-        "citation": "pp. 215–224"
+        "template": "⟨{char}⟩ voices to [{ipa}] before the voiced [{trigger}]. Voiced consonants that block the air, such as [b], [d], [ɡ], and [z], pass their voicing back, but [v], м, н, л, and р do not.",
+        "citation": "pp. 213–224"
       },
       "fr": {
-        "template": "Chaque fois que ⟨{char}⟩ se trouve, comme ici, devant une consonne voisée, il se voise en [{ipa}] par assimilation régressive de voisement.",
-        "citation": "pp. 215–224"
+        "template": "⟨{char}⟩ se voise en [{ipa}] devant le [{trigger}] voisé. Les consonnes voisées qui bloquent l’air, comme [b], [d], [ɡ] et [z], transmettent leur voisement à la consonne précédente, mais [v], м, н, л et р ne le font pas.",
+        "citation": "pp. 213–224"
       }
     },
     "regressive-voicing:ф": {
       "en": {
-        "template": "Whenever ⟨{char}⟩ sits in front of a voiced consonant like it does here, it voices to [{ipa}] through the regressive assimilation of voicing.",
-        "citation": "pp. 215–224"
+        "template": "⟨{char}⟩ voices to [{ipa}] before the voiced [{trigger}]. Voiced consonants that block the air, such as [b], [d], [ɡ], and [z], pass their voicing back, but [v], м, н, л, and р do not.",
+        "citation": "pp. 213–224"
       },
       "fr": {
-        "template": "Chaque fois que ⟨{char}⟩ se trouve, comme ici, devant une consonne voisée, il se voise en [{ipa}] par assimilation régressive de voisement.",
-        "citation": "pp. 215–224"
+        "template": "⟨{char}⟩ se voise en [{ipa}] devant le [{trigger}] voisé. Les consonnes voisées qui bloquent l’air, comme [b], [d], [ɡ] et [z], transmettent leur voisement à la consonne précédente, mais [v], м, н, л et р ne le font pas.",
+        "citation": "pp. 213–224"
       }
     },
     "regressive-voicing:к": {
       "en": {
-        "template": "Whenever ⟨{char}⟩ sits in front of a voiced consonant like it does here, it voices to [{ipa}] through the regressive assimilation of voicing.",
-        "citation": "pp. 215–224"
+        "template": "⟨{char}⟩ voices to [{ipa}] before the voiced [{trigger}]. Voiced consonants that block the air, such as [b], [d], [ɡ], and [z], pass their voicing back, but [v], м, н, л, and р do not.",
+        "citation": "pp. 213–224"
       },
       "fr": {
-        "template": "Chaque fois que ⟨{char}⟩ se trouve, comme ici, devant une consonne voisée, il se voise en [{ipa}] par assimilation régressive de voisement.",
-        "citation": "pp. 215–224"
+        "template": "⟨{char}⟩ se voise en [{ipa}] devant le [{trigger}] voisé. Les consonnes voisées qui bloquent l’air, comme [b], [d], [ɡ] et [z], transmettent leur voisement à la consonne précédente, mais [v], м, н, л et р ne le font pas.",
+        "citation": "pp. 213–224"
       }
     },
     "regressive-voicing:т": {
       "en": {
-        "template": "Whenever ⟨{char}⟩ sits in front of a voiced consonant like it does here, it voices to [{ipa}] through the regressive assimilation of voicing.",
-        "citation": "pp. 215–224"
+        "template": "⟨{char}⟩ voices to [{ipa}] before the voiced [{trigger}]. Voiced consonants that block the air, such as [b], [d], [ɡ], and [z], pass their voicing back, but [v], м, н, л, and р do not.",
+        "citation": "pp. 213–224"
       },
       "fr": {
-        "template": "Chaque fois que ⟨{char}⟩ se trouve, comme ici, devant une consonne voisée, il se voise en [{ipa}] par assimilation régressive de voisement.",
-        "citation": "pp. 215–224"
+        "template": "⟨{char}⟩ se voise en [{ipa}] devant le [{trigger}] voisé. Les consonnes voisées qui bloquent l’air, comme [b], [d], [ɡ] et [z], transmettent leur voisement à la consonne précédente, mais [v], м, н, л et р ne le font pas.",
+        "citation": "pp. 213–224"
       }
     },
     "regressive-voicing:ш": {
       "en": {
-        "template": "Whenever ⟨{char}⟩ sits in front of a voiced consonant like it does here, it voices to [{ipa}] through the regressive assimilation of voicing.",
-        "citation": "pp. 215–224"
+        "template": "⟨{char}⟩ voices to [{ipa}] before the voiced [{trigger}]. Voiced consonants that block the air, such as [b], [d], [ɡ], and [z], pass their voicing back, but [v], м, н, л, and р do not.",
+        "citation": "pp. 213–224"
       },
       "fr": {
-        "template": "Chaque fois que ⟨{char}⟩ se trouve, comme ici, devant une consonne voisée, il se voise en [{ipa}] par assimilation régressive de voisement.",
-        "citation": "pp. 215–224"
+        "template": "⟨{char}⟩ se voise en [{ipa}] devant le [{trigger}] voisé. Les consonnes voisées qui bloquent l’air, comme [b], [d], [ɡ] et [z], transmettent leur voisement à la consonne précédente, mais [v], м, н, л et р ne le font pas.",
+        "citation": "pp. 213–224"
       }
     },
     "regressive-voicing:с": {
       "en": {
-        "template": "Whenever ⟨{char}⟩ sits in front of a voiced consonant like it does here, it voices to [{ipa}] through the regressive assimilation of voicing.",
-        "citation": "pp. 215–224"
+        "template": "⟨{char}⟩ voices to [{ipa}] before the voiced [{trigger}]. Voiced consonants that block the air, such as [b], [d], [ɡ], and [z], pass their voicing back, but [v], м, н, л, and р do not.",
+        "citation": "pp. 213–224"
       },
       "fr": {
-        "template": "Chaque fois que ⟨{char}⟩ se trouve, comme ici, devant une consonne voisée, il se voise en [{ipa}] par assimilation régressive de voisement.",
-        "citation": "pp. 215–224"
+        "template": "⟨{char}⟩ se voise en [{ipa}] devant le [{trigger}] voisé. Les consonnes voisées qui bloquent l’air, comme [b], [d], [ɡ] et [z], transmettent leur voisement à la consonne précédente, mais [v], м, н, л et р ne le font pas.",
+        "citation": "pp. 213–224"
       }
     },
     "genitive:г": {
@@ -1114,7 +1148,7 @@
         "citation": "p. 240"
       },
       "fr": {
-        "template": "À l’intérieur d’un mot, ⟨г⟩ devant ⟨к⟩ se prononce [x], ou [xʲ] devant un [kʲ] palatalisé\u00A0: c’est la règle мягко/мягкий de Grayson, propre à quelques mots très courants comme мягкий et лёгкий.",
+        "template": "À l’intérieur d’un mot, ⟨г⟩ devant ⟨к⟩ se prononce [x], ou [xʲ] devant un [kʲ] palatalisé : c’est la règle мягко/мягкий de Grayson, propre à quelques mots très courants comme мягкий et лёгкий.",
         "citation": "p. 240"
       }
     },
@@ -1124,7 +1158,7 @@
         "citation": "p. 241"
       },
       "fr": {
-        "template": "À l’intérieur d’un mot, ⟨г⟩ devant ⟨ч⟩ se prononce [x], et ce [x] reste dur devant le [tʃʲ] palatalisé\u00A0: c’est la règle легче de Grayson, propre à легче et мягче et à leurs dérivés.",
+        "template": "À l’intérieur d’un mot, ⟨г⟩ devant ⟨ч⟩ se prononce [x], et ce [x] reste dur devant le [tʃʲ] palatalisé : c’est la règle легче de Grayson, propre à легче et мягче et à leurs dérivés.",
         "citation": "p. 241"
       }
     },
@@ -1167,7 +1201,7 @@
         "citation": "p. 288"
       },
       "fr": {
-        "template": "Dans сейчас, chantez ⟨е⟩ comme [i]. Grayson donne aussi [e]\u00a0: [se ˈtʃʲɑs].",
+        "template": "Dans сейчас, chantez ⟨е⟩ comme [i]. Grayson donne aussi [e] : [se ˈtʃʲɑs].",
         "citation": "p. 288"
       },
       "standalone": true
@@ -1178,7 +1212,7 @@
         "citation": "p. 288"
       },
       "fr": {
-        "template": "Dans сейчас, passez directement de [i] à [tʃʲ]\u00a0: ⟨й⟩ s’écrit mais ne se chante pas.",
+        "template": "Dans сейчас, passez directement de [i] à [tʃʲ] : ⟨й⟩ s’écrit mais ne se chante pas.",
         "citation": "p. 288"
       },
       "standalone": true
@@ -1233,7 +1267,7 @@
         "citation": "p. 228"
       },
       "fr": {
-        "template": "Chantez ⟨рр⟩ comme un seul [r]\u00a0: à l’intérieur d’un mot, cette paire est toujours simple.",
+        "template": "Chantez ⟨рр⟩ comme un seul [r] : à l’intérieur d’un mot, cette paire est toujours simple.",
         "citation": "p. 228"
       },
       "standalone": true
@@ -1244,7 +1278,7 @@
         "citation": "p. 228"
       },
       "fr": {
-        "template": "Chantez ⟨вв⟩ comme une seule consonne\u00a0: à l’intérieur d’un mot, cette paire est simple. En début de mot, comme dans ввоз, chantez les deux.",
+        "template": "Chantez ⟨вв⟩ comme une seule consonne : à l’intérieur d’un mot, cette paire est simple. En début de mot, comme dans ввоз, chantez les deux.",
         "citation": "p. 228"
       },
       "standalone": true
@@ -1255,7 +1289,7 @@
         "citation": "p. 228"
       },
       "fr": {
-        "template": "Chantez ⟨бб⟩ comme un seul [bʲ] palatalisé\u00a0: devant ⟨и⟩ ou ⟨е⟩, cette paire est simple.",
+        "template": "Chantez ⟨бб⟩ comme un seul [bʲ] palatalisé : devant ⟨и⟩ ou ⟨е⟩, cette paire est simple.",
         "citation": "p. 228"
       },
       "standalone": true
@@ -1266,7 +1300,7 @@
         "citation": "p. 229"
       },
       "fr": {
-        "template": "Chantez ⟨кк⟩ comme une seule consonne\u00a0: dans la plupart des mots, cette paire est simple.",
+        "template": "Chantez ⟨кк⟩ comme une seule consonne : dans la plupart des mots, cette paire est simple.",
         "citation": "p. 229"
       },
       "standalone": true
@@ -1277,7 +1311,7 @@
         "citation": "p. 229"
       },
       "fr": {
-        "template": "Chantez ⟨лл⟩ comme une seule consonne\u00a0: dans la plupart des mots, cette paire est simple.",
+        "template": "Chantez ⟨лл⟩ comme une seule consonne : dans la plupart des mots, cette paire est simple.",
         "citation": "p. 229"
       },
       "standalone": true
@@ -1288,7 +1322,7 @@
         "citation": "p. 230"
       },
       "fr": {
-        "template": "Chantez ⟨мм⟩ comme une seule consonne\u00a0: dans la plupart des mots, cette paire est simple.",
+        "template": "Chantez ⟨мм⟩ comme une seule consonne : dans la plupart des mots, cette paire est simple.",
         "citation": "p. 230"
       },
       "standalone": true
@@ -1310,7 +1344,7 @@
         "citation": "p. 231"
       },
       "fr": {
-        "template": "Chantez ⟨фф⟩ comme une seule consonne\u00a0: dans la plupart des mots, cette paire est simple.",
+        "template": "Chantez ⟨фф⟩ comme une seule consonne : dans la plupart des mots, cette paire est simple.",
         "citation": "p. 231"
       },
       "standalone": true
@@ -1446,7 +1480,7 @@
     },
     "j-glide:я": {
       "en": {
-        "template": "⟨{char}⟩ is one of four iotated vowels in Russian; whenever ⟨{char}⟩ begins a word like it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "⟨{char}⟩ is one of four iotated vowels in Russian; whenever ⟨{char}⟩ begins a word as it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119"
       },
       "fr": {
@@ -1457,7 +1491,7 @@
     },
     "j-glide:е": {
       "en": {
-        "template": "⟨{char}⟩ is one of four iotated vowels in Russian; whenever ⟨{char}⟩ begins a word like it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "⟨{char}⟩ is one of four iotated vowels in Russian; whenever ⟨{char}⟩ begins a word as it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119"
       },
       "fr": {
@@ -1468,7 +1502,7 @@
     },
     "j-glide:ё": {
       "en": {
-        "template": "⟨{char}⟩ is one of four iotated vowels in Russian; whenever ⟨{char}⟩ begins a word like it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "⟨{char}⟩ is one of four iotated vowels in Russian; whenever ⟨{char}⟩ begins a word as it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119"
       },
       "fr": {
@@ -1479,7 +1513,7 @@
     },
     "j-glide:ю": {
       "en": {
-        "template": "⟨{char}⟩ is one of four iotated vowels in Russian; whenever ⟨{char}⟩ begins a word like it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "⟨{char}⟩ is one of four iotated vowels in Russian; whenever ⟨{char}⟩ begins a word as it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119"
       },
       "fr": {
@@ -1490,7 +1524,7 @@
     },
     "j-after-vowel:я": {
       "en": {
-        "template": "Because ⟨{char}⟩ is one of four iotated vowels in Russian, whenever it follows another vowel like it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "Because ⟨{char}⟩ is one of four iotated vowels in Russian, whenever it follows another vowel as it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119"
       },
       "fr": {
@@ -1501,7 +1535,7 @@
     },
     "j-after-vowel:е": {
       "en": {
-        "template": "Because ⟨{char}⟩ is one of four iotated vowels in Russian, whenever it follows another vowel like it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "Because ⟨{char}⟩ is one of four iotated vowels in Russian, whenever it follows another vowel as it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119"
       },
       "fr": {
@@ -1512,7 +1546,7 @@
     },
     "j-after-vowel:ё": {
       "en": {
-        "template": "Because ⟨{char}⟩ is one of four iotated vowels in Russian, whenever it follows another vowel like it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "Because ⟨{char}⟩ is one of four iotated vowels in Russian, whenever it follows another vowel as it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119"
       },
       "fr": {
@@ -1523,7 +1557,7 @@
     },
     "j-after-vowel:ю": {
       "en": {
-        "template": "Because ⟨{char}⟩ is one of four iotated vowels in Russian, whenever it follows another vowel like it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "Because ⟨{char}⟩ is one of four iotated vowels in Russian, whenever it follows another vowel as it does here, it inserts a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119"
       },
       "fr": {
@@ -1534,7 +1568,7 @@
     },
     "j-after-sign:я": {
       "en": {
-        "template": "When ⟨{char}⟩, one of the four iotated vowels in Russian, follows a sign like it does here, the sign triggers a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "When ⟨{char}⟩, one of the four iotated vowels in Russian, follows a sign as it does here, the sign triggers a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119, 193, 195"
       },
       "fr": {
@@ -1545,7 +1579,7 @@
     },
     "j-after-sign:е": {
       "en": {
-        "template": "When ⟨{char}⟩, one of the four iotated vowels in Russian, follows a sign like it does here, the sign triggers a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "When ⟨{char}⟩, one of the four iotated vowels in Russian, follows a sign as it does here, the sign triggers a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119, 193, 195"
       },
       "fr": {
@@ -1556,7 +1590,7 @@
     },
     "j-after-sign:ё": {
       "en": {
-        "template": "When ⟨{char}⟩, one of the four iotated vowels in Russian, follows a sign like it does here, the sign triggers a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "When ⟨{char}⟩, one of the four iotated vowels in Russian, follows a sign as it does here, the sign triggers a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119, 193, 195"
       },
       "fr": {
@@ -1567,7 +1601,7 @@
     },
     "j-after-sign:ю": {
       "en": {
-        "template": "When ⟨{char}⟩, one of the four iotated vowels in Russian, follows a sign like it does here, the sign triggers a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
+        "template": "When ⟨{char}⟩, one of the four iotated vowels in Russian, follows a sign as it does here, the sign triggers a /j/-glide before its vowel sound, in this case, becoming [{ipa}].",
         "citation": "pp. 114–119, 193, 195"
       },
       "fr": {
@@ -1578,33 +1612,33 @@
     },
     "pretonic-interpalatal:е": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in the pretonic syllable like it does here, it always reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
         "citation": "pp. 125, 127–128"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, dans la syllabe immédiatement avant l’accent, il se réduit toujours à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
         "citation": "pp. 125, 127–128"
       },
       "standalone": true
     },
     "pretonic-interpalatal:я": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in the pretonic syllable like it does here, it always reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
         "citation": "pp. 125, 127–128"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, dans la syllabe immédiatement avant l’accent, il se réduit toujours à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
         "citation": "pp. 125, 127–128"
       },
       "standalone": true
     },
     "pretonic-interpalatal:э": {
       "en": {
-        "template": "When ⟨{char}⟩ falls in the pretonic syllable like it does here, it always reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
+        "template": "In the syllable just before the stress, ⟨{char}⟩ always reduces to [ɪ] (ikanye). Furthermore, when [ɪ] is sandwiched between two palatalizing agents as it is here, it fronts to [{ipa}]. The transformation of ⟨{char}⟩ to [{ipa}] follows two steps: reduction, then interpalatal fronting.",
         "citation": "pp. 125, 127–128"
       },
       "fr": {
-        "template": "Lorsque ⟨{char}⟩ se trouve, comme ici, dans la syllabe immédiatement avant l’accent, il se réduit toujours à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
+        "template": "Dans la syllabe immédiatement avant l’accent, ⟨{char}⟩ se réduit toujours à [ɪ] (ikanié). De plus, lorsque [ɪ] est encadré, comme ici, par deux agents palatalisateurs, il s’antériorise en [{ipa}]. ⟨{char}⟩ devient donc [{ipa}] en deux étapes : la réduction, puis l’antériorisation interpalatale.",
         "citation": "pp. 125, 127–128"
       },
       "standalone": true
@@ -1655,11 +1689,11 @@
     },
     "regressive-homorganic": {
       "en": {
-        "template": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}]: a labial (or velar) like [{base_ipa}] is softened only by another soft labial (or velar).",
+        "template": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}] that follows it.",
         "citation": "p. 209"
       },
       "fr": {
-        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé : une labiale (ou vélaire) comme [{base_ipa}] n'est palatalisée que par une autre labiale (ou vélaire) palatalisée.",
+        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé qui le suit.",
         "citation": "p. 209"
       },
       "standalone": true
@@ -1670,7 +1704,7 @@
         "citation": "p. 209"
       },
       "fr": {
-        "template": "⟨н⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé : [n] n'est palatalisé que par un autre [n] palatalisé ou par une dentale palatalisée.",
+        "template": "⟨н⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé : [n] n’est palatalisé que par un autre [n] palatalisé ou par une dentale palatalisée.",
         "citation": "p. 209"
       },
       "standalone": true
@@ -1692,30 +1726,19 @@
         "citation": "p. 209"
       },
       "fr": {
-        "template": "⟨р⟩ se palatalise en [rʲ] devant le [{trigger}] palatalisé : il suit ⟨и⟩, ⟨е⟩ ou ⟨э⟩, et l'accent tombe sur cette voyelle ou sur la suivante.",
+        "template": "⟨р⟩ se palatalise en [rʲ] devant le [{trigger}] palatalisé : il suit ⟨и⟩, ⟨е⟩ ou ⟨э⟩, et l’accent tombe sur cette voyelle ou sur la suivante.",
         "citation": "p. 209"
       },
       "standalone": true
     },
     "hard-sign-vzs": {
       "en": {
-        "template": "⟨{char}⟩ softens to [{ipa}] before the hard sign: ⟨в⟩, ⟨с⟩, and ⟨з⟩ are softened before ⟨ъ⟩.",
+        "template": "In this special case where ⟨{char}⟩ is the last letter of a prefix, it softens to [{ipa}]: this is a prefix-terminal rule governing ⟨в⟩, ⟨с⟩, and ⟨з⟩, where regressive palatalization crosses the hard sign.",
         "citation": "p. 193"
       },
       "fr": {
-        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant le signe dur : ⟨в⟩, ⟨с⟩ et ⟨з⟩ se palatalisent devant ⟨ъ⟩.",
+        "template": "Dans ce cas particulier où ⟨{char}⟩ est la dernière lettre d’un préfixe, il se palatalise en [{ipa}] : c’est une règle de fin de préfixe qui régit ⟨в⟩, ⟨с⟩ et ⟨з⟩, où la palatalisation régressive franchit le signe dur.",
         "citation": "p. 193"
-      },
-      "standalone": true
-    },
-    "blocked-class": {
-      "en": {
-        "template": "⟨{char}⟩ stays [{ipa}] though the [{trigger}] after it is soft: a labial (or velar) is softened only by another soft labial (or velar).",
-        "citation": "p. 209"
-      },
-      "fr": {
-        "template": "⟨{char}⟩ reste [{ipa}] bien que le [{trigger}] qui le suit soit palatalisé : une labiale (ou vélaire) n'est palatalisée que par une autre labiale (ou vélaire) palatalisée.",
-        "citation": "p. 209"
       },
       "standalone": true
     },
@@ -1725,7 +1748,7 @@
         "citation": "p. 209"
       },
       "fr": {
-        "template": "⟨н⟩ reste [n] bien que le [{trigger}] qui le suit soit palatalisé : [n] n'est palatalisé que par un autre [n] palatalisé ou par une dentale palatalisée.",
+        "template": "⟨н⟩ reste [n] bien que le [{trigger}] qui le suit soit palatalisé : [n] n’est palatalisé que par un autre [n] palatalisé ou par une dentale palatalisée.",
         "citation": "p. 209"
       },
       "standalone": true
@@ -1736,7 +1759,7 @@
         "citation": "p. 209"
       },
       "fr": {
-        "template": "⟨р⟩ reste [r] bien que le [{trigger}] qui le suit soit palatalisé : devant une consonne palatalisée, [r] ne se palatalise que redoublé, ou après ⟨и⟩, ⟨е⟩ ou ⟨э⟩ lorsque l'accent tombe sur cette voyelle ou sur la suivante.",
+        "template": "⟨р⟩ reste [r] bien que le [{trigger}] qui le suit soit palatalisé : devant une consonne palatalisée, [r] ne se palatalise que redoublé, ou après ⟨и⟩, ⟨е⟩ ou ⟨э⟩ lorsque l’accent tombe sur cette voyelle ou sur la suivante.",
         "citation": "p. 209"
       },
       "standalone": true
@@ -1747,7 +1770,7 @@
         "citation": "p. 209"
       },
       "fr": {
-        "template": "⟨л⟩ reste [ɫ] bien que le [{trigger}] qui le suit soit palatalisé : [l] n'est palatalisé par une consonne palatalisée que s'il est redoublé.",
+        "template": "⟨л⟩ reste [ɫ] bien que le [{trigger}] qui le suit soit palatalisé : [l] n’est palatalisé par une consonne palatalisée que s’il est redoublé.",
         "citation": "p. 209"
       },
       "standalone": true
@@ -1765,11 +1788,11 @@
     },
     "boundary-prefix": {
       "en": {
-        "template": "⟨{char}⟩ stays [{ipa}]: softening does not cross from the root back into its prefix, unless the same consonant stands on both sides.",
+        "template": "⟨{char}⟩ stays [{ipa}] even though the [{trigger}] after it is soft: this is because softening seldom crosses from a root back into its prefix.",
         "citation": "p. 249"
       },
       "fr": {
-        "template": "⟨{char}⟩ reste [{ipa}] : la palatalisation ne remonte pas de la racine jusqu'au préfixe, sauf si la même consonne se trouve de part et d'autre.",
+        "template": "⟨{char}⟩ reste [{ipa}] même si le [{trigger}] qui le suit est palatalisé : c’est que la palatalisation remonte rarement de la racine jusqu’au préfixe.",
         "citation": "p. 249"
       },
       "standalone": true
@@ -1780,7 +1803,51 @@
         "citation": "p. 206"
       },
       "fr": {
-        "template": "⟨{char}⟩ reste [{ipa}] : le son qui le suit immédiatement n'est pas palatalisé.",
+        "template": "⟨{char}⟩ reste [{ipa}] : le son qui le suit immédiatement n’est pas palatalisé.",
+        "citation": "p. 206"
+      },
+      "standalone": true
+    },
+    "hard-set-vowel": {
+      "en": {
+        "template": "⟨{char}⟩ stays [{ipa}]: ⟨{trigger}⟩, a vowel from the hard series, does not soften it.",
+        "citation": "p. 206"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ reste [{ipa}] : ⟨{trigger}⟩, une voyelle de la série dure, ne le palatalise pas.",
+        "citation": "p. 206"
+      },
+      "standalone": true
+    },
+    "hard-sign": {
+      "en": {
+        "template": "The hard sign makes no sound of its own. It blocks regressive palatalization, so the consonant before it stays hard, and the next vowel expresses its initial [j].",
+        "citation": "pp. 193, 206"
+      },
+      "fr": {
+        "template": "Le signe dur n’a aucun son propre. Il bloque la palatalisation régressive : la consonne qui le précède reste dure, et la voyelle suivante fait entendre son [j] initial.",
+        "citation": "pp. 193, 206"
+      },
+      "standalone": true
+    },
+    "hard-sign-prefix": {
+      "en": {
+        "template": "The hard sign makes no sound of its own, and the next vowel expresses its initial [j]. Here the prefix ends in ⟨{prefix}⟩, and regressive palatalization crosses the sign.",
+        "citation": "pp. 193, 206"
+      },
+      "fr": {
+        "template": "Le signe dur n’a aucun son propre, et la voyelle suivante fait entendre son [j] initial. Ici, le préfixe se termine par ⟨{prefix}⟩, et la palatalisation régressive franchit le signe.",
+        "citation": "pp. 193, 206"
+      },
+      "standalone": true
+    },
+    "word-final": {
+      "en": {
+        "template": "⟨{char}⟩ stays [{ipa}]: nothing softens it here.",
+        "citation": "p. 206"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ reste [{ipa}] : rien ne le palatalise ici.",
         "citation": "p. 206"
       },
       "standalone": true
@@ -1791,7 +1858,7 @@
         "citation": "p. 287"
       },
       "fr": {
-        "template": "⟨а⟩ est ici en position interpalatale (entre deux consonnes palatalisées), où les règles exigent d'ordinaire un [a] antériorisé. «счастье» et ses dérivés font exception : Grayson rapporte que beaucoup de Russes conservent le [ɑ] sombre, qu'il juge moins tendu et plus résonnant pour le chant.",
+        "template": "⟨а⟩ est ici en position interpalatale (entre deux consonnes palatalisées), où les règles exigent d’ordinaire un [a] antériorisé. «счастье» et ses dérivés font exception : Grayson rapporte que beaucoup de Russes conservent le [ɑ] sombre, qu’il juge moins tendu et plus résonnant pour le chant.",
         "citation": "p. 287"
       },
       "standalone": true
@@ -1802,23 +1869,586 @@
         "citation": "p. 249"
       },
       "fr": {
-        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé. «{word}» semble commencer par le préfixe «{look}-», mais ⟨{char}⟩ appartient à la racine «{root}-» : la palatalisation l'atteint donc.",
+        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé. «{word}» semble commencer par le préfixe «{look}-», mais ⟨{char}⟩ appartient à la racine «{root}-» : la palatalisation l’atteint donc.",
         "citation": "p. 249"
+      },
+      "standalone": true
+    },
+    "regressive-full-cluster": {
+      "en": {
+        "template": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}] that follows it.",
+        "citation": "pp. 26, 277, 310, 329"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé qui le suit.",
+        "citation": "pp. 26, 277, 310, 329"
+      },
+      "standalone": true
+    },
+    "blocked-labial": {
+      "en": {
+        "template": "⟨{char}⟩ stays [{ipa}] even though the [{trigger}] after it is soft: this is because a labial keeps its hard sound before a soft [rʲ] or [lʲ].",
+        "citation": "pp. 244, 266, 283, 335"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ reste [{ipa}] même si le [{trigger}] qui le suit est palatalisé : c’est qu’une labiale ne se palatalise pas devant un [rʲ] ou un [lʲ] palatalisé.",
+        "citation": "pp. 244, 266, 283, 335"
+      },
+      "standalone": true
+    },
+    "blocked-labial-l": {
+      "en": {
+        "template": "⟨{char}⟩ stays [{ipa}] even though the [{trigger}] after it is soft: this is because a labial keeps its hard sound before a soft [lʲ] or [rʲ].",
+        "citation": "pp. 244, 266, 283, 335"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ reste [{ipa}] même si le [{trigger}] qui le suit est palatalisé : c’est qu’une labiale ne se palatalise pas devant un [lʲ] ou un [rʲ] palatalisé.",
+        "citation": "pp. 244, 266, 283, 335"
+      },
+      "standalone": true
+    },
+    "blocked-labial-other": {
+      "en": {
+        "template": "⟨{char}⟩ stays [{ipa}] even though the [{trigger}] after it is soft: this is because a labial keeps its hard sound before a soft velar, ⟨ч⟩, ⟨щ⟩, or ⟨ц⟩.",
+        "citation": "pp. 209, 216"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ reste [{ipa}] même si le [{trigger}] qui le suit est palatalisé : c’est qu’une labiale ne se palatalise pas devant une vélaire palatalisée, ⟨ч⟩, ⟨щ⟩ ou ⟨ц⟩.",
+        "citation": "pp. 209, 216"
+      },
+      "standalone": true
+    },
+    "blocked-velar": {
+      "en": {
+        "template": "⟨{char}⟩ stays [{ipa}] even though the [{trigger}] after it is soft: this is because a velar softens only before a soft velar.",
+        "citation": "pp. 209, 216, 278"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ reste [{ipa}] même si le [{trigger}] qui le suit est palatalisé : c’est qu’une vélaire ne se palatalise que devant une vélaire palatalisée.",
+        "citation": "pp. 209, 216, 278"
+      },
+      "standalone": true
+    },
+    "cross-word-preposition": {
+      "en": {
+        "template": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}] that begins the next word.",
+        "citation": "pp. 249–250"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé qui commence le mot suivant.",
+        "citation": "pp. 249–250"
+      },
+      "standalone": true
+    },
+    "cross-word-dental": {
+      "en": {
+        "template": "⟨{char}⟩ softens to [{ipa}] before the soft [{trigger}] that begins the next word.",
+        "citation": "pp. 238, 249–250"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ se palatalise en [{ipa}] devant le [{trigger}] palatalisé qui commence le mot suivant.",
+        "citation": "pp. 238, 249–250"
+      },
+      "standalone": true
+    },
+    "cross-word-preposition-voicing": {
+      "en": {
+        "template": "⟨{char}⟩ becomes [{ipa}] before the soft [{trigger}] that begins the next word.",
+        "citation": "pp. 249–250"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ devient [{ipa}] devant le [{trigger}] palatalisé qui commence le mot suivant.",
+        "citation": "pp. 249–250"
+      },
+      "standalone": true
+    },
+    "cross-word-dental-voicing": {
+      "en": {
+        "template": "⟨{char}⟩ becomes [{ipa}] before the soft [{trigger}] that begins the next word.",
+        "citation": "pp. 238, 249–250"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ devient [{ipa}] devant le [{trigger}] palatalisé qui commence le mot suivant.",
+        "citation": "pp. 238, 249–250"
+      },
+      "standalone": true
+    },
+    "cha-reduced": {
+      "en": {
+        "template": "After ⟨ч⟩ or ⟨щ⟩, unstressed ⟨а⟩ reduces to [{ipa}].",
+        "citation": "pp. 101, 112"
+      },
+      "fr": {
+        "template": "Après ⟨ч⟩ ou ⟨щ⟩, ⟨а⟩ inaccentué se réduit à [{ipa}].",
+        "citation": "pp. 101, 112"
+      },
+      "standalone": true
+    },
+    "reflexive": {
+      "en": {
+        "template": "In the reflexive endings -ться, -тся, -дься, and -дся, ⟨я⟩ reduces to [ʌ].",
+        "citation": "pp. 109, 238"
+      },
+      "fr": {
+        "template": "Dans les terminaisons réfléchies -ться, -тся, -дься et -дся, ⟨я⟩ se réduit à [ʌ].",
+        "citation": "pp. 109, 238"
+      },
+      "standalone": true
+    },
+    "reflexive-sa": {
+      "en": {
+        "template": "Right after the stressed syllable, the ⟨я⟩ of the reflexive ending -ся keeps its full sound, [ɑ].",
+        "citation": "pp. 109, 216"
+      },
+      "fr": {
+        "template": "Juste après la syllabe accentuée, le ⟨я⟩ de la terminaison réfléchie -ся garde son timbre plein, [ɑ].",
+        "citation": "pp. 109, 216"
+      },
+      "standalone": true
+    },
+    "reflexive-remote": {
+      "en": {
+        "template": "Two or more syllables after the stress, the ⟨я⟩ of the reflexive ending -ся reduces to [ʌ].",
+        "citation": "pp. 197, 282"
+      },
+      "fr": {
+        "template": "À deux syllabes ou plus après l’accent, le ⟨я⟩ de la terminaison réfléchie -ся se réduit à [ʌ].",
+        "citation": "pp. 197, 282"
+      },
+      "standalone": true
+    },
+    "aya-suffix": {
+      "en": {
+        "template": "In the feminine adjective ending -ая or -яя, ⟨{char}⟩ keeps its full sound, [{ipa}].",
+        "citation": "pp. 266, 325"
+      },
+      "fr": {
+        "template": "Dans la terminaison d’adjectif féminin -ая ou -яя, ⟨{char}⟩ garde son timbre plein, [{ipa}].",
+        "citation": "pp. 266, 325"
+      },
+      "standalone": true
+    },
+    "silent-j-after-i": {
+      "en": {
+        "template": "⟨й⟩ is not sung here: the [i] before it already carries its sound.",
+        "citation": "pp. 32, 288"
+      },
+      "fr": {
+        "template": "⟨й⟩ ne se chante pas ici : le [i] qui le précède en porte déjà le son.",
+        "citation": "pp. 32, 288"
+      },
+      "standalone": true
+    },
+    "merged-dz": {
+      "en": {
+        "template": "⟨ц⟩ voices to [dz] before the ⟨з⟩, which merges into it.",
+        "citation": "p. 223"
+      },
+      "fr": {
+        "template": "⟨ц⟩ se voise en [dz] devant le ⟨з⟩, qui s’y fond.",
+        "citation": "p. 223"
+      },
+      "standalone": true
+    },
+    "cluster:тс": {
+      "en": {
+        "template": "In the reflexive ending -тся, ⟨тс⟩ is sung as one hard sound, like ⟨ц⟩ with a lengthened stop: [tːs].",
+        "citation": "pp. 237–238, 284"
+      },
+      "fr": {
+        "template": "Dans la terminaison réfléchie -тся, ⟨тс⟩ se chante en un seul son non palatalisé, comme ⟨ц⟩ avec une occlusion allongée : [tːs].",
+        "citation": "pp. 237–238, 284"
+      },
+      "standalone": true
+    },
+    "cluster:тьс": {
+      "en": {
+        "template": "In the reflexive ending -ться, ⟨тьс⟩ is sung as one hard sound, like ⟨ц⟩ with a lengthened stop: [tːs]. The ⟨ь⟩ softens nothing here.",
+        "citation": "pp. 198, 237–238, 284"
+      },
+      "fr": {
+        "template": "Dans la terminaison réfléchie -ться, ⟨тьс⟩ se chante en un seul son non palatalisé, comme ⟨ц⟩ avec une occlusion allongée : [tːs]. Le ⟨ь⟩ ne palatalise rien ici.",
+        "citation": "pp. 198, 237–238, 284"
+      },
+      "standalone": true
+    },
+    "cluster:дс": {
+      "en": {
+        "template": "In the reflexive ending -дся, ⟨дс⟩ is sung as one hard sound, like ⟨ц⟩ with a lengthened stop: [tːs].",
+        "citation": "pp. 238, 284"
+      },
+      "fr": {
+        "template": "Dans la terminaison réfléchie -дся, ⟨дс⟩ se chante en un seul son non palatalisé, comme ⟨ц⟩ avec une occlusion allongée : [tːs].",
+        "citation": "pp. 238, 284"
+      },
+      "standalone": true
+    },
+    "cluster:дьс": {
+      "en": {
+        "template": "In the reflexive ending -дься, ⟨дьс⟩ is sung as one hard sound, like ⟨ц⟩ with a lengthened stop: [tːs]. The ⟨ь⟩ softens nothing here.",
+        "citation": "pp. 238, 284"
+      },
+      "fr": {
+        "template": "Dans la terminaison réfléchie -дься, ⟨дьс⟩ se chante en un seul son non palatalisé, comme ⟨ц⟩ avec une occlusion allongée : [tːs]. Le ⟨ь⟩ ne palatalise rien ici.",
+        "citation": "pp. 238, 284"
+      },
+      "standalone": true
+    },
+    "soft-sign-ts": {
+      "en": {
+        "template": "In the reflexive ending, ⟨ь⟩ softens nothing: ⟨{cluster}⟩ is sung as one hard sound, like ⟨ц⟩.",
+        "citation": "p. 198"
+      },
+      "fr": {
+        "template": "Dans la terminaison réfléchie, ⟨ь⟩ ne palatalise rien : ⟨{cluster}⟩ se chante en un seul son non palatalisé, comme ⟨ц⟩.",
+        "citation": "p. 198"
+      },
+      "standalone": true
+    },
+    "cross-word-voicing": {
+      "en": {
+        "template": "⟨{char}⟩ voices to [{ipa}] before the voiced [{trigger}] that begins the next word.",
+        "citation": "pp. 251–252, 255, 257"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ se voise en [{ipa}] devant le [{trigger}] voisé qui commence le mot suivant.",
+        "citation": "pp. 251–252, 255, 257"
+      },
+      "standalone": true
+    },
+    "unstressed:а": {
+      "en": {
+        "template": "This word’s stress is not known, so ⟨{char}⟩ is read as unstressed: [{ipa}]. If you know where the stress falls, mark it under Stress on this card."
+      },
+      "fr": {
+        "template": "L’accent de ce mot est inconnu; ⟨{char}⟩ est donc lu comme inaccentué : [{ipa}]. Si vous savez où tombe l’accent, indiquez-le sous Accent tonique, sur cette fiche."
+      },
+      "standalone": true
+    },
+    "unstressed:о": {
+      "en": {
+        "template": "This word’s stress is not known, so ⟨{char}⟩ is read as unstressed: [{ipa}]. If you know where the stress falls, mark it under Stress on this card."
+      },
+      "fr": {
+        "template": "L’accent de ce mot est inconnu; ⟨{char}⟩ est donc lu comme inaccentué : [{ipa}]. Si vous savez où tombe l’accent, indiquez-le sous Accent tonique, sur cette fiche."
+      },
+      "standalone": true
+    },
+    "unstressed:е": {
+      "en": {
+        "template": "This word’s stress is not known, so ⟨{char}⟩ is read as unstressed: [{ipa}]. If you know where the stress falls, mark it under Stress on this card."
+      },
+      "fr": {
+        "template": "L’accent de ce mot est inconnu; ⟨{char}⟩ est donc lu comme inaccentué : [{ipa}]. Si vous savez où tombe l’accent, indiquez-le sous Accent tonique, sur cette fiche."
+      },
+      "standalone": true
+    },
+    "unstressed:я": {
+      "en": {
+        "template": "This word’s stress is not known, so ⟨{char}⟩ is read as unstressed: [{ipa}]. If you know where the stress falls, mark it under Stress on this card."
+      },
+      "fr": {
+        "template": "L’accent de ce mot est inconnu; ⟨{char}⟩ est donc lu comme inaccentué : [{ipa}]. Si vous savez où tombe l’accent, indiquez-le sous Accent tonique, sur cette fiche."
+      },
+      "standalone": true
+    },
+    "unstressed:э": {
+      "en": {
+        "template": "This word’s stress is not known, so ⟨{char}⟩ is read as unstressed: [{ipa}]. If you know where the stress falls, mark it under Stress on this card."
+      },
+      "fr": {
+        "template": "L’accent de ce mot est inconnu; ⟨{char}⟩ est donc lu comme inaccentué : [{ipa}]. Si vous savez où tombe l’accent, indiquez-le sous Accent tonique, sur cette fiche."
+      },
+      "standalone": true
+    },
+    "geminate-single:нн": {
+      "en": {
+        "template": "Sing ⟨нн⟩ as one consonant: inside a root, a doubled letter is usually sung single.",
+        "citation": "pp. 231–232"
+      },
+      "fr": {
+        "template": "Chantez ⟨нн⟩ comme une seule consonne : à l’intérieur d’une racine, une lettre doublée se chante le plus souvent simple.",
+        "citation": "pp. 231–232"
+      },
+      "standalone": true
+    },
+    "geminate-single:тт": {
+      "en": {
+        "template": "Sing ⟨тт⟩ as one consonant: inside a root, a doubled letter is usually sung single.",
+        "citation": "p. 234"
+      },
+      "fr": {
+        "template": "Chantez ⟨тт⟩ comme une seule consonne : à l’intérieur d’une racine, une lettre doublée se chante le plus souvent simple.",
+        "citation": "p. 234"
+      },
+      "standalone": true
+    },
+    "loanword-hard-print": {
+      "en": {
+        "template": "In this loanword, sing ⟨{char}⟩ hard, [{ipa}].",
+        "citation": "pp. 344–346"
+      },
+      "fr": {
+        "template": "Dans ce mot d’emprunt, chantez ⟨{char}⟩ dur, [{ipa}].",
+        "citation": "pp. 344–346"
+      },
+      "standalone": true
+    },
+    "cluster:сч": {
+      "en": {
+        "template": "⟨сч⟩ is sung like ⟨щ⟩: one long soft hushing sound, [ʃʲʃʲ].",
+        "citation": "p. 236"
+      },
+      "fr": {
+        "template": "⟨сч⟩ se chante comme ⟨щ⟩ : un seul son chuintant long et palatalisé, [ʃʲʃʲ].",
+        "citation": "p. 236"
+      },
+      "standalone": true
+    },
+    "cluster:зч": {
+      "en": {
+        "template": "⟨зч⟩ is sung like ⟨щ⟩: one long soft hushing sound, [ʃʲʃʲ].",
+        "citation": "p. 236"
+      },
+      "fr": {
+        "template": "⟨зч⟩ se chante comme ⟨щ⟩ : un seul son chuintant long et palatalisé, [ʃʲʃʲ].",
+        "citation": "p. 236"
+      },
+      "standalone": true
+    },
+    "cluster:жч": {
+      "en": {
+        "template": "⟨жч⟩ is sung like ⟨щ⟩: one long soft hushing sound, [ʃʲʃʲ].",
+        "citation": "p. 236"
+      },
+      "fr": {
+        "template": "⟨жч⟩ se chante comme ⟨щ⟩ : un seul son chuintant long et palatalisé, [ʃʲʃʲ].",
+        "citation": "p. 236"
+      },
+      "standalone": true
+    },
+    "cluster:стч": {
+      "en": {
+        "template": "⟨стч⟩ is sung like ⟨щ⟩: one long soft hushing sound, [ʃʲʃʲ].",
+        "citation": "p. 236"
+      },
+      "fr": {
+        "template": "⟨стч⟩ se chante comme ⟨щ⟩ : un seul son chuintant long et palatalisé, [ʃʲʃʲ].",
+        "citation": "p. 236"
+      },
+      "standalone": true
+    },
+    "cluster:здч": {
+      "en": {
+        "template": "⟨здч⟩ is sung like ⟨щ⟩: one long soft hushing sound, [ʃʲʃʲ].",
+        "citation": "p. 236"
+      },
+      "fr": {
+        "template": "⟨здч⟩ se chante comme ⟨щ⟩ : un seul son chuintant long et palatalisé, [ʃʲʃʲ].",
+        "citation": "p. 236"
+      },
+      "standalone": true
+    },
+    "cluster:ссч": {
+      "en": {
+        "template": "⟨ссч⟩ is sung like ⟨щ⟩: one long soft hushing sound, [ʃʲʃʲ].",
+        "citation": "p. 236"
+      },
+      "fr": {
+        "template": "⟨ссч⟩ se chante comme ⟨щ⟩ : un seul son chuintant long et palatalisé, [ʃʲʃʲ].",
+        "citation": "p. 236"
+      },
+      "standalone": true
+    },
+    "cluster:сш": {
+      "en": {
+        "template": "⟨сш⟩ merges into one long hard hushing sound, [ʃː]: the ⟨с⟩ takes on the sound of the ⟨ш⟩ after it.",
+        "citation": "p. 236"
+      },
+      "fr": {
+        "template": "⟨сш⟩ se fond en un seul son chuintant long, [ʃː], non palatalisé : le ⟨с⟩ prend le son du ⟨ш⟩ qui le suit.",
+        "citation": "p. 236"
+      },
+      "standalone": true
+    },
+    "cluster:зш": {
+      "en": {
+        "template": "⟨зш⟩ merges into one long hard hushing sound, [ʃː]: the ⟨з⟩ devoices and takes on the sound of the ⟨ш⟩ after it.",
+        "citation": "p. 236"
+      },
+      "fr": {
+        "template": "⟨зш⟩ se fond en un seul son chuintant long, [ʃː], non palatalisé : le ⟨з⟩ se dévoise et prend le son du ⟨ш⟩ qui le suit.",
+        "citation": "p. 236"
+      },
+      "standalone": true
+    },
+    "cluster:сж": {
+      "en": {
+        "template": "⟨сж⟩ merges into one long hard hushing sound, [ʒː]: the ⟨с⟩ voices and takes on the sound of the ⟨ж⟩ after it.",
+        "citation": "p. 236"
+      },
+      "fr": {
+        "template": "⟨сж⟩ se fond en un seul son chuintant long, [ʒː], non palatalisé : le ⟨с⟩ se voise et prend le son du ⟨ж⟩ qui le suit.",
+        "citation": "p. 236"
+      },
+      "standalone": true
+    },
+    "cluster:зж": {
+      "en": {
+        "template": "⟨зж⟩ merges into one long hard hushing sound, [ʒː]: the ⟨з⟩ takes on the sound of the ⟨ж⟩ after it.",
+        "citation": "p. 236"
+      },
+      "fr": {
+        "template": "⟨зж⟩ se fond en un seul son chuintant long, [ʒː], non palatalisé : le ⟨з⟩ prend le son du ⟨ж⟩ qui le suit.",
+        "citation": "p. 236"
+      },
+      "standalone": true
+    },
+    "cluster:тш": {
+      "en": {
+        "template": "⟨тш⟩ is sung as one hard sound, [tʃː]: a [t] released into a long hushing [ʃ].",
+        "citation": "p. 237"
+      },
+      "fr": {
+        "template": "⟨тш⟩ se chante en un seul son non palatalisé, [tʃː] : un [t] qui se relâche en un long [ʃ] chuintant.",
+        "citation": "p. 237"
+      },
+      "standalone": true
+    },
+    "cluster:дш": {
+      "en": {
+        "template": "⟨дш⟩ is sung as one hard sound, [tʃː]: a [t] released into a long hushing [ʃ]. The ⟨д⟩ devoices to [t].",
+        "citation": "p. 237"
+      },
+      "fr": {
+        "template": "⟨дш⟩ se chante en un seul son non palatalisé, [tʃː] : un [t] qui se relâche en un long [ʃ] chuintant. Le ⟨д⟩ se dévoise en [t].",
+        "citation": "p. 237"
+      },
+      "standalone": true
+    },
+    "cluster:чш": {
+      "en": {
+        "template": "⟨чш⟩ is sung as one hard sound, [tʃː]: a [t] released into a long hushing [ʃ]. Even the ⟨ч⟩ loses its softness here.",
+        "citation": "p. 237"
+      },
+      "fr": {
+        "template": "⟨чш⟩ se chante en un seul son non palatalisé, [tʃː] : un [t] qui se relâche en un long [ʃ] chuintant. Même le ⟨ч⟩ perd ici sa palatalisation.",
+        "citation": "p. 237"
+      },
+      "standalone": true
+    },
+    "cluster:дж": {
+      "en": {
+        "template": "⟨дж⟩ is sung as one hard sound, [dʒː]: a [d] released into a long [ʒ].",
+        "citation": "p. 237"
+      },
+      "fr": {
+        "template": "⟨дж⟩ se chante en un seul son non palatalisé, [dʒː] : un [d] qui se relâche en un long [ʒ].",
+        "citation": "p. 237"
+      },
+      "standalone": true
+    },
+    "cluster:тж": {
+      "en": {
+        "template": "⟨тж⟩ is sung as one hard sound, [dʒː]: a [d] released into a long [ʒ]. The ⟨т⟩ voices to [d].",
+        "citation": "p. 237"
+      },
+      "fr": {
+        "template": "⟨тж⟩ se chante en un seul son non palatalisé, [dʒː] : un [d] qui se relâche en un long [ʒ]. Le ⟨т⟩ se voise en [d].",
+        "citation": "p. 237"
+      },
+      "standalone": true
+    },
+    "cluster:тц": {
+      "en": {
+        "template": "⟨тц⟩ is sung as one hard sound, like ⟨ц⟩ with a lengthened stop: [tːs].",
+        "citation": "p. 238"
+      },
+      "fr": {
+        "template": "⟨тц⟩ se chante en un seul son non palatalisé, comme ⟨ц⟩ avec une occlusion allongée : [tːs].",
+        "citation": "p. 238"
+      },
+      "standalone": true
+    },
+    "cluster:тц:soft": {
+      "en": {
+        "template": "⟨тц⟩ is sung soft, [tʲːsʲ], even though ⟨ц⟩ is usually hard: this is because the ⟨ц⟩ of the root цвет is soft.",
+        "citation": "pp. 168, 238, 283"
+      },
+      "fr": {
+        "template": "⟨тц⟩ se chante palatalisé, [tʲːsʲ], même si ⟨ц⟩ est d’ordinaire dur : c’est que le ⟨ц⟩ de la racine цвет est palatalisé.",
+        "citation": "pp. 168, 238, 283"
+      },
+      "standalone": true
+    },
+    "cluster:дц": {
+      "en": {
+        "template": "⟨дц⟩ is sung as one hard sound, like ⟨ц⟩ with a lengthened stop: [tːs]. The ⟨д⟩ devoices to [t].",
+        "citation": "p. 238"
+      },
+      "fr": {
+        "template": "⟨дц⟩ se chante en un seul son non palatalisé, comme ⟨ц⟩ avec une occlusion allongée : [tːs]. Le ⟨д⟩ se dévoise en [t].",
+        "citation": "p. 238"
+      },
+      "standalone": true
+    },
+    "cluster:дц:soft": {
+      "en": {
+        "template": "⟨дц⟩ is sung soft, [tʲːsʲ], even though ⟨ц⟩ is usually hard: this is because the ⟨ц⟩ of the root цвет is soft.",
+        "citation": "pp. 168, 238, 283"
+      },
+      "fr": {
+        "template": "⟨дц⟩ se chante palatalisé, [tʲːsʲ], même si ⟨ц⟩ est d’ordinaire dur : c’est que le ⟨ц⟩ de la racine цвет est palatalisé.",
+        "citation": "pp. 168, 238, 283"
+      },
+      "standalone": true
+    },
+    "j-ii-suffix": {
+      "en": {
+        "template": "In the ending -ии, the second ⟨и⟩ can take a [j] before it for clarity, as shown here: [{ipa}].",
+        "citation": "pp. 89, 120, 134"
+      },
+      "fr": {
+        "template": "Dans la terminaison -ии, le second ⟨и⟩ peut prendre un [j] devant lui pour plus de clarté, comme ici : [{ipa}].",
+        "citation": "pp. 89, 120, 134"
+      },
+      "standalone": true
+    },
+    "clitic:ль": {
+      "en": {
+        "template": "⟨ль⟩ is ли shortened to its consonant, [lʲ], and joins the word before it.",
+        "citation": "p. 294"
+      },
+      "fr": {
+        "template": "⟨ль⟩ est ли réduit à sa consonne, [lʲ], et se lie au mot qui le précède.",
+        "citation": "p. 294"
+      },
+      "standalone": true
+    },
+    "geminate-single:сс-root": {
+      "en": {
+        "template": "Sing ⟨сс⟩ as one consonant: inside a root, a doubled letter is usually sung single.",
+        "citation": "pp. 232–233"
+      },
+      "fr": {
+        "template": "Chantez ⟨сс⟩ comme une seule consonne : à l’intérieur d’une racine, une lettre doublée se chante le plus souvent simple.",
+        "citation": "pp. 232–233"
+      },
+      "standalone": true
+    },
+    "cross-word-voicing-chain": {
+      "en": {
+        "template": "⟨{char}⟩ voices to [{ipa}] before the voiced [{trigger}] that follows it.",
+        "citation": "pp. 251–252"
+      },
+      "fr": {
+        "template": "⟨{char}⟩ se voise en [{ipa}] devant le [{trigger}] voisé qui le suit.",
+        "citation": "pp. 251–252"
       },
       "standalone": true
     }
   },
   "implications": {
-    "pretonic:а": {
-      "en": {
-        "template": "[{ipa}] is more open and centralized than the full stressed /ɑ/.",
-        "citation": "pp. 108–109"
-      },
-      "fr": {
-        "template": "[{ipa}] est plus ouvert et plus centralisé que le /ɑ/ pleinement accentué.",
-        "citation": "pp. 108–109"
-      }
-    },
     "pretonic:о": {
       "en": {
         "template": "[{ipa}] is more open and centralized than the full stressed /ɑ/.",
@@ -1870,16 +2500,6 @@
       }
     },
     "remote:э": {
-      "en": {
-        "template": "[{ipa}] is the most reduced vowel in Russian; it should sound neutral and centralized.",
-        "citation": "pp. 108–112"
-      },
-      "fr": {
-        "template": "[{ipa}] est la voyelle la plus réduite du russe; elle doit sonner neutre et centralisée.",
-        "citation": "pp. 108–112"
-      }
-    },
-    "post-stress-immediate:а": {
       "en": {
         "template": "[{ipa}] is the most reduced vowel in Russian; it should sound neutral and centralized.",
         "citation": "pp. 108–112"
@@ -1955,7 +2575,7 @@
         "citation": "pp. 93–94, 254–255"
       },
       "fr": {
-        "template": "[{ipa}] est la voyelle centrale ы; voir LEÇONS, section 6, Le i vélaire [ɨ]. Le legato est la clé\u00a0: si vous respirez entre les deux mots, ⟨{char}⟩ redevient [i]. Placez une frontière après le premier mot, et Ilya affiche aussi [i].",
+        "template": "[{ipa}] est la voyelle centrale ы; voir LEÇONS, section 6, Le i vélaire [ɨ]. Le legato est la clé : si vous respirez entre les deux mots, ⟨{char}⟩ redevient [i]. Placez une frontière après le premier mot, et Ilya affiche aussi [i].",
         "citation": "pp. 93–94, 254–255"
       }
     },
@@ -2287,6 +2907,26 @@
       "fr": {
         "template": "[{ipa}] se prononce /v/; c’est une convention orthographique russe, et non une règle phonologique.",
         "citation": "p. 324"
+      }
+    },
+    "voicing-soft-regressive": {
+      "en": {
+        "template": "It also softens, because the [{trigger}] after it is soft.",
+        "citation": "pp. 209–210, 220"
+      },
+      "fr": {
+        "template": "Il se palatalise aussi, parce que le [{trigger}] qui le suit est palatalisé.",
+        "citation": "pp. 209–210, 220"
+      }
+    },
+    "voicing-soft-sign": {
+      "en": {
+        "template": "It also softens, because of the soft sign ⟨ь⟩ after it.",
+        "citation": "p. 169"
+      },
+      "fr": {
+        "template": "Il se palatalise aussi, à cause du signe mou ⟨ь⟩ qui le suit.",
+        "citation": "p. 169"
       }
     }
   },

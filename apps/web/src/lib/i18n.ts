@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,451 keys.
+   This file holds 1,467 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -46,7 +46,7 @@
    guide.          5  lib/components/Reading/GuideSources.svelte, lib/components/Drawer/Drawer.svelte
    input.          8  lib/components/Drawer/IntakePanel.svelte
    insights.     229  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
-   inspector.     59  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
+   inspector.     60  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
    intake.        54  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           38  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         8  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
@@ -65,7 +65,7 @@
    provenance.     5  no literal consumer found
    recognize.      4  routes/+page.svelte
    replace.        4  routes/+page.svelte
-   report.        16  the Report link: lib/report.ts, lib/components/ReportLink.svelte
+   report.        31  the Report link and panel: lib/report.ts, lib/components/ReportLink.svelte, lib/components/ReportPanel.svelte
    result.         1  no literal consumer found
    ribbon.         6  lib/components/Drawer/InspectorPanel.svelte
    select.         5  lib/components/Drawer/SearchableSelect.svelte
@@ -832,6 +832,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'inspector.provenance':         { en: 'Provenance',                   fr: 'Provenance' },
 	'inspector.ribbon':            { en: 'Character breakdown',          fr: 'Décomposition par caractère' },
 	'inspector.blurbs':            { en: 'Phonological notes',           fr: 'Notes phonologiques' },
+	// Ruled 2026-12-17: a letter with no sound of its own shows a muted en dash in its cell (∅ read as the vowel [ø]); tapped, it reads this.
+	'inspector.noSound':           { en: 'no sound of its own', fr: 'aucun son propre' },
 	'inspector.noBlurb':           { en: 'No phonological note for this character.', fr: 'Aucune note phonologique pour ce caractère.' },
 	'inspector.notationDefault': { en: 'Notation: default (Grayson)', fr: 'Notation\u00a0: par défaut (Grayson)' },
 	'inspector.glossMissing':      { en: 'No translation available for this form.',                              fr: 'Aucune traduction française disponible pour cette forme.' },
@@ -2889,21 +2891,36 @@ const strings: Record<string, Record<Language, string>> = {
 	// THE REPORT LINK (feedback channels, 2026-12-09; `lib/report.ts`, `components/ReportLink.svelte`). A word's card and
 	// each INSIGHTS observation open the singer's own mail app with a filled-in email. Wording ratified by Dann 2026-12-09 18:30 UTC.
 	'report.link': { en: 'Report', fr: 'Signaler' },
-	'report.aria.word': { en: 'Report this word’s reading by email', fr: 'Signaler la lecture de ce mot par courriel' },
-	'report.aria.claim': { en: 'Report this observation by email', fr: 'Signaler cette observation par courriel' },
+	'report.aria.word': { en: 'Report this word’s reading', fr: 'Signaler la lecture de ce mot' },
+	'report.aria.claim': { en: 'Report this observation', fr: 'Signaler cette observation' },
 	'report.subject': { en: 'Ilya report: {about}', fr: 'Signalement Ilya : {about}' },
 	'report.untitled': { en: 'untitled song', fr: 'mélodie sans titre' },
-	'report.body.prompt': { en: 'Write what you see and what you expected, above the details. This email goes only when you press Send.', fr: 'Écrivez ce que vous voyez et ce à quoi vous vous attendiez, au-dessus des détails. Ce courriel part seulement quand vous appuyez sur Envoyer.' },
 	'report.body.details': { en: 'Details from Ilya:', fr: 'Détails fournis par Ilya :' },
 	'report.body.song': { en: 'Song: {v}', fr: 'Mélodie : {v}' },
 	'report.body.word': { en: 'Word: {v}', fr: 'Mot : {v}' },
 	'report.body.reading': { en: 'Ilya’s reading: {v}', fr: 'Lecture d’Ilya : {v}' },
 	'report.body.letter': { en: 'Letter: {letter} [{sound}]', fr: 'Lettre : {letter} [{sound}]' },
+	'report.body.letterSilent': { en: 'Letter: {letter} (no sound of its own)', fr: 'Lettre : {letter} (aucun son propre)' },
 	'report.body.rule': { en: 'Rule: {v}', fr: 'Règle : {v}' },
 	'report.body.source': { en: 'Source: {v}', fr: 'Source : {v}' },
 	'report.body.place': { en: 'Where: {v}', fr: 'Emplacement : {v}' },
 	'report.body.claim': { en: 'Observation: {v}', fr: 'Observation : {v}' },
 	'report.body.version': { en: 'Version: {version} (build {build})', fr: 'Version : {version} (compilation {build})' },
+	'report.panel.title.word': { en: 'Report this word', fr: 'Signaler ce mot' },
+	'report.panel.title.claim': { en: 'Report this observation', fr: 'Signaler cette observation' },
+	'report.panel.title.general': { en: 'Report', fr: 'Signaler' },
+	'report.panel.label': { en: 'Your message', fr: 'Votre message' },
+	'report.panel.placeholder': { en: 'Describe what you see and what you expected.', fr: 'Décrivez ce que vous voyez et ce à quoi vous vous attendiez.' },
+	'report.panel.screenshot': { en: 'A screenshot helps. Take it before you open the email. Or share the screenshot by email, then paste the copied report into it.', fr: 'Une capture d’écran aide. Prenez-la avant d’ouvrir le courriel. Ou partagez la capture par courriel, puis collez-y le signalement copié.' },
+	'report.panel.send': { en: 'Open in email', fr: 'Ouvrir dans un courriel' },
+	'report.panel.copy': { en: 'Copy report', fr: 'Copier le signalement' },
+	'report.panel.close': { en: 'Close', fr: 'Fermer' },
+	'report.panel.copied': { en: 'Report copied. Paste it into a new email to {address}.', fr: 'Signalement copié. Collez-le dans un nouveau courriel adressé à {address}.' },
+	'report.panel.copyFailed': { en: 'Your browser didn’t let <em>Ilya</em> copy the report. Please select the text below, then copy it.', fr: 'Votre navigateur n’a pas permis à <em>Ilya</em> de copier le signalement. Veuillez sélectionner le texte ci-dessous, puis le copier.' },
+	'report.panel.tooLong': { en: 'This message is too long to open in email. Choose Copy report instead.', fr: 'Ce message est trop long pour s’ouvrir dans un courriel. Choisissez plutôt Copier le signalement.' },
+	'report.panel.privacy': { en: '<em>Ilya</em> itself sends nothing. Your email leaves only when you press Send in your own mail. If your mail does not open, choose Copy report.', fr: '<em>Ilya</em> n’envoie rien lui-même. Votre courriel part seulement lorsque vous appuyez sur Envoyer dans votre propre messagerie. Si votre messagerie ne s’ouvre pas, choisissez Copier le signalement.' },
+	'report.copy.to': { en: 'To: {v}', fr: 'À : {v}' },
+	'report.copy.subject': { en: 'Subject: {v}', fr: 'Objet : {v}' },
 };
 
 /**

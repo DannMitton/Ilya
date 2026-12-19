@@ -4,7 +4,7 @@ Dictionary entries loaded: 943106
 Я вас любил: любовь ещё, быть может,
   ˈjɑ ˈvɑs lʲu ˈbʲiɫ lʲu ˈbofʲ ji ˈʃʲʃʲo ˈbɨtʲ ˈmo ʒɨt
 В душе моей угасла не совсем;
-  → ˈvdu ʃɨ mɑ ˈjej u ˈɡɑs ɫɑ → ɲɪ sɑf ˈsʲɛm
+  → ˈvdu ʃɨ mɑ ˈjej u ˈɡɑs ɫɑ → ɲɪ sɑfʲ ˈsʲɛm
 Но пусть она вас больше не тревожит;
   ˈno ˈpusʲtʲ ɑ ˈnɑ ˈvɑz ˈbolʲ ʃɨ → ɲɪ tʲrʲɪ ˈvo ʒɨt
 Я не хочу печалить вас ничем.
@@ -20,7 +20,7 @@ Dictionary entries loaded: 943106
 
 ── Я помню чудное мгновенье (К***) (Pushkin) ──
 Я помню чудное мгновенье:
-  ˈjɑ ˈpom ɲu ˈtʃʲud nʌ jɪ mɡnɑ ˈvʲe ɲjɪ
+  ˈjɑ ˈpomʲ ɲu ˈtʃʲud nʌ jɪ mɡnɑ ˈvʲe ɲjɪ
 Передо мной явилась ты,
   → pʲi rʲɪ dɑ ˈmnoj ji ˈvʲi ɫɑsʲ ˈtɨ
 Как мимолетное виденье,
@@ -30,9 +30,9 @@ Dictionary entries loaded: 943106
 В томленьях грусти безнадежной,
   → ftom lʲe ɲjɑɣ ˈɡrusʲ tʲi bʲɪz nɑ ˈdʲoʒ nʌj
 В тревогах шумной суеты,
-  → ftʲrʲɪ ˈvo ɡɑx ˈʃum nʌj su jɪ ˈtɨ
+  → fʲtʲrʲɪ ˈvo ɡɑx ˈʃum nʌj su jɪ ˈtɨ
 Звучал мне долго голос нежный
-  zvu ˈtʃʲɑɫ ˈmɲɛ ˈdoɫ ɡʌ ˈɡo ɫʌs ˈɲɛʒ nɨj
+  zvu ˈtʃʲɑɫ ˈmʲɲɛ ˈdoɫ ɡʌ ˈɡo ɫʌs ˈɲɛʒ nɨj
 И снились милые черты.
   i ˈsʲɲi lʲisʲ ˈmʲi ɫɨ jɪ tʃʲɪr ˈtɨ
 
@@ -60,7 +60,7 @@ Dictionary entries loaded: 943106
 А он, мятежный, просит бури,
   ˈɑ ˈon mʲi ˈtʲɛʒ nɨj ˈpro sʲid ˈbu rʲi
 Как будто в бурях есть покой!
-  ˈkɑɡ ˈbut tʌ → ˈvbu rʲɑx ˈjesʲtʲ pɑ ˈkoj
+  ˈkɑɡ ˈbut tʌ → ˈvbu rʲɪx ˈjesʲtʲ pɑ ˈkoj
 
 ── Умом Россию не понять (Tyutchev) ──
 Умом Россию не понять,

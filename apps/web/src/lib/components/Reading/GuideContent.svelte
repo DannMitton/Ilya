@@ -5,7 +5,7 @@
 	import GuideSources from './GuideSources.svelte';
 	import GuideSchematic from './GuideSchematic.svelte';
 	import GuideFigure from './GuideFigure.svelte';
-	import { reportHref } from '$lib/report';
+	import ReportLink from '$lib/components/ReportLink.svelte'; import type { ReportSubject } from '$lib/report';
 	import { scrollToAnchor } from '$lib/scroll-to-anchor';
 	import { screenHidden, onReadingPopstate } from '$lib/reading-screens.svelte';
 	import { currentGuideAnchor } from '$lib/guide-anchors';
@@ -24,8 +24,8 @@
 		return onReadingPopstate('guide', (id) => scrollToAnchor(currentGuideAnchor(id)));
 	});
 
-	/* Lane 132: the privacy statement's two Report links open the pre-filled email of `lib/report.ts`. */
-	const privacyReport = $derived(reportHref({ kind: 'general', place: language === 'fr' ? 'Votre vie privée' : 'Your privacy' }, language));
+	/* Lane 132: the privacy statement's two Report controls. Since lane 167 they open the Report panel (`ReportPanel.svelte`). */
+	const privacySubject = $derived<ReportSubject>({ kind: 'general', place: language === 'fr' ? 'Votre vie privée' : 'Your privacy' });
 
 	/* Lane 132: a link to another part of the GUIDE ("→ Correct Ilya’s reading", "Go further") scrolls as the
 	   table of contents does, and writes the anchor to the address bar. */
@@ -301,7 +301,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-why-syllable" class="run-in">Comprendre pourquoi une syllabe sonne ainsi.</h4>
-							<p>Dans la fiche d’un mot, la rangée de lettres sous le mot réunit chaque syllabe dans son propre cadre, surmonté de sa position par rapport à l’accent tonique, par exemple tonique ou posttonique immédiate, car cette position façonne le son de sa voyelle. Touchez une lettre pour lire la règle qui explique sa sonorité, et la page correspondante dans Grayson. Pour déplacer l’accent tonique, choisissez la syllabe voulue, puis sélectionnez « Dictionnaire », « Compositrice ou compositeur » ou « Mon choix ». LEÇONS enseigne chaque règle en détail.</p>
+							<p>Dans la fiche d’un mot, la rangée de lettres sous le mot réunit chaque syllabe dans son propre cadre, surmonté de sa position par rapport à l’accent tonique, par exemple tonique ou posttonique immédiate, car cette position façonne le son de sa voyelle. Touchez une lettre pour lire la règle qui explique sa sonorité, et la page correspondante dans Grayson. Pour déplacer l’accent tonique, choisissez la syllabe voulue, puis sélectionnez « Dictionnaire », « Compositrice ou compositeur » ou « Mon choix ». LEÇONS enseigne chaque règle en détail, et sa section 4 nomme chaque position.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-move-consonant" class="run-in">Déplacer une consonne d’une syllabe à l’autre.</h4>
@@ -518,7 +518,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-report" class="run-in">Signaler un mot ou une observation.</h4>
-							<p>Choisissez Signaler au bas de la fiche d’un mot ou après une observation d’APERÇUS, afin de faire vérifier auprès de sa source une lecture ou une observation qui diffère de ce à quoi vous vous attendiez. Votre application de courriel ouvre un nouveau message qui contient déjà les détails : pour un mot, le chant, le mot et la lecture d’<em>Ilya</em>, avec la règle et sa source si une lettre est ouverte; pour une observation, le chant, l’endroit où elle se situe et l’observation elle-même; et, dans les deux cas, la version d’<em>Ilya</em> que vous utilisez. Écrivez ce que vous voyez et ce à quoi vous vous attendiez au-dessus de ces détails, puis appuyez sur Envoyer. <em>Ilya</em> n’envoie rien : le courriel part de votre propre application de courriel, et seulement quand vous appuyez sur Envoyer. Si vous utilisez GitHub, vous pouvez plutôt y signaler le problème en créant une <em>issue</em> sur github.com/DannMitton/Ilya.</p>
+							<p>Si quelque chose ne vous semble pas juste, choisissez Signaler sur la fiche d’un mot ou sous les observations des APERÇUS. Indiquez ce que vous voyez et ce à quoi vous vous attendiez, puis choisissez Ouvrir dans un courriel. <em>Ilya</em> inscrit pour vous la mélodie, le mot ou la mesure, ainsi que sa propre version. Si, pour une raison ou une autre, votre messagerie ne s’ouvre pas, ou si votre message est très long, choisissez plutôt Copier le signalement, puis collez-le vous-même dans un courriel. Envoyez-le à ilya.feedback@proton.me. <em>Ilya</em> n’envoie rien de lui-même : votre courriel part seulement quand vous appuyez sur Envoyer. Merci d’aider <em>Ilya</em> à s’améliorer.</p>
 						</div>
 
 						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> Comment…</a>
@@ -671,9 +671,9 @@
 
 						<p><em>Ilya</em> se connecte à Internet pour aller chercher ses propres fichiers, comme l’application elle-même, son dictionnaire et sa bibliothèque de poèmes, ses modèles de lecture et la vérification d’une version plus récente. Comme pour tout site Web, les serveurs qui envoient ces fichiers voient les renseignements habituels de chaque requête, comme votre adresse réseau. <em>Ilya</em> ne leur transmet rien de votre travail, et il n’utilise aucun outil d’analyse d’audience. Hugging Face, un dépôt public de modèles d’apprentissage automatique, héberge les modèles de lecture; Vercel héberge tout le reste. Avant d’utiliser un modèle de lecture, <em>Ilya</em> le compare à une empreinte intégrée à l’application, pour que seul le fichier exact que nous avons publié puisse servir.</p>
 
-						<p>Rien d’autre ne quitte votre appareil, à moins que vous ne l’envoyiez. Un fichier que vous exportez va seulement là où vous l’enregistrez. <a class="guide-report" href={privacyReport}>Signaler</a> ouvre un courriel dans votre propre application de messagerie, et il part seulement quand vous appuyez sur Envoyer; nous recevons alors votre adresse courriel et le contenu de votre message.</p>
+						<p>Rien d’autre ne quitte votre appareil, à moins que vous ne l’envoyiez. Un fichier que vous exportez va seulement là où vous l’enregistrez. <ReportLink inline subject={privacySubject} {language} /> ouvre un court formulaire dans <em>Ilya</em>; votre message ne nous parvient que si vous l’envoyez de votre propre messagerie, et nous recevons alors votre adresse courriel et le contenu de votre message.</p>
 
-						<p>Si quoi que ce soit ici se révèle inexact, veuillez nous le dire avec <a class="guide-report" href={privacyReport}>Signaler</a>.</p>
+						<p>Si quoi que ce soit ici se révèle inexact, veuillez nous le dire avec <ReportLink inline subject={privacySubject} {language} />.</p>
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> Démarrages rapides</a>
 						</section>
@@ -1066,7 +1066,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-why-syllable" class="run-in">See why a syllable sounds as it does.</h4>
-							<p>In a word’s card, the row of letters below the word groups each syllable in its own box, labelled with its place relative to the stress, such as stressed or immediate post-stress, because that place shapes how its vowel sounds. Tap a letter to read the rule behind its sound, with its page in Grayson. To move the stress, choose its syllable and pick Dictionary, Composer, or My assignment. LEARN teaches each rule in full.</p>
+							<p>In a word’s card, the row of letters below the word groups each syllable in its own box, labelled with its place relative to the stress, such as stressed or immediate post-stress, because that place shapes how its vowel sounds. Tap a letter to read the rule behind its sound, with its page in Grayson. To move the stress, choose its syllable and pick Dictionary, Composer, or My assignment. LEARN teaches each rule in full, and its Section 4 names each place.</p>
 						</div>
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE: phone drag, N204-g-TOUCH-1] -->
@@ -1285,7 +1285,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-report" class="run-in">Report a word or an observation.</h4>
-							<p>Choose Report at the bottom of a word’s card or after an INSIGHTS observation, so that you can have a reading or an observation that differs from what you expected checked against its source. Your mail app opens a new email that already holds the details. For a word, they are the song, the word, and <em>Ilya</em>’s reading, with the rule and its source when a letter is open. For an observation, they are the song, where the observation occurs, and the observation itself. Both kinds include the version of <em>Ilya</em> you are using. Write what you see and what you expected above those details, then press Send. <em>Ilya</em> itself sends nothing: the email leaves from your own mail app, and only when you press Send. If you use GitHub, you can open an issue at github.com/DannMitton/Ilya instead.</p>
+							<p>If something doesn’t look right, choose Report on a word’s card or under the INSIGHTS observations. Name what you see and what you expected, then choose Open in email. <em>Ilya</em> fills in the song, the word or bar, and its version for you. If for some reason your mail doesn’t open, or your message is very long, instead choose Copy report and paste it into an email manually. Send it to ilya.feedback@proton.me. <em>Ilya</em> sends nothing on its own: your email goes only when you press Send. Thank you for helping <em>Ilya</em> improve.</p>
 						</div>
 
 						<a class="screen-back" href="#guide-howdo"><span class="arrow" aria-hidden="true">←</span> How do I…</a>
@@ -1439,9 +1439,9 @@
 
 						<p><em>Ilya</em> does reach the internet to fetch its own files, such as the app itself, its dictionary and poem library, its reading models, and a check for a newer version. Like any website, the servers that send those files see the ordinary details of each request, such as your network address. <em>Ilya</em> sends them none of your work, and it has no analytics. Hugging Face, a public home for machine-learning models, hosts the reading models; Vercel hosts everything else. Before <em>Ilya</em> uses a reading model, it checks the file against a fingerprint built into the app, so only the exact file we published can run.</p>
 
-						<p>Nothing else leaves your device unless you send it. A file you export goes only where you save it. <a class="guide-report" href={privacyReport}>Report</a> opens an email in your own mail app, and it goes only when you press Send; we then receive your email address and what your message holds.</p>
+						<p>Nothing else leaves your device unless you send it. A file you export goes only where you save it. <ReportLink inline subject={privacySubject} {language} /> opens a short form in <em>Ilya</em>; your message reaches us only if you send it from your own mail, and we then receive your email address and the contents of your message.</p>
 
-						<p>If anything here proves inaccurate, please tell us through <a class="guide-report" href={privacyReport}>Report</a>.</p>
+						<p>If anything here proves inaccurate, please tell us through <ReportLink inline subject={privacySubject} {language} />.</p>
 
 						<a class="screen-back" href="#guide-quickstarts"><span class="arrow" aria-hidden="true">←</span> QuickStarts</a>
 						</section>

@@ -201,6 +201,7 @@ describe('round 3, DESK DEFAULT: a pinned note comes off the count before the ga
 describe('round 3, the ruling: a failed gate seats the verse as 5594904b seated it, with one record', () => {
 	const dir = fileURLToPath(new URL('../../../../../../packages/score-parser/src/fixtures/', import.meta.url));
 	// Lane 159 re-took the fixture's «туман и» notes: the и reads [ɨ] after the hard [n] (Grayson pp. 102-103); nothing else moved.
+	// Lane 169 re-took it again: the 22 «всё» notes read [ˈfʲsʲo], a labial softened by the soft dental (Grayson p. 277); nothing else moved.
 	const base = JSON.parse(readFileSync(fileURLToPath(new URL('./fixtures/base-5594904b-strophic-seating.json', import.meta.url)), 'utf8')) as Record<string, Record<string, Array<[string, string | null, string | null]>>>;
 	const musicxmlParser: ScoreParser = { canParse: () => true, parse: (i) => new MusicXmlScoreParser().parse({ ...i, data: parseXml(i.data as string) as unknown as Document }) };
 	const deps: IngestDeps = { scoreReader: { convert: async () => '', dispose: () => {} } as unknown as ScoreReader, musicxmlParser };

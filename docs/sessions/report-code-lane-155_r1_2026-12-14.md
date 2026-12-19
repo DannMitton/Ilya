@@ -107,7 +107,7 @@ Two rulings from Dann, both by decision card on 2026-12-14:
 
 **Measured on the 327 poems, through the app's path** (every change listed in `lane-155/step2-changes_2026-12-14.tsv`): 434 occurrences of 220 word-and-stress pairs now print a different gloss; 47 of them also print a different stress (the table above). Examples: поле "field" (was "floor", 25 places), лет « ans » (was « d'années », 20), вина « vin » (was « culpabilité »), леса « forêt, bois » (was « ligne de pêche »), жаль "sorry, pity" (was "to sting").
 
-Dictionary hash d2d58582 to 20ff943c; compact core 70cf5a44, gloss c14fe032; hash re-pinned in the same 16 files. `rhyme-reading.test.ts` line 115 now states the stress the singer sets (доро́гой), since the default is no longer that reading.
+Dictionary hash d2d58582 to 08828ae6; compact core 70cf5a44, gloss c14fe032; hash re-pinned in the same 16 files. `rhyme-reading.test.ts` line 115 now states the stress the singer sets (доро́гой), since the default is no longer that reading.
 
 **Gates:** apps/web 7,639 passed + 1 failed, 6 skipped; the failure was the rhyme fixture above, re-run alone after the fix: 25 of 25. Dictionary 299; phonology 471; score-parser 1,004 + 5 skipped; blurb 180; integration 187; svelte-check 0 errors, 3 warnings; ratchets OK; `dict:compact:check` current; Playwright french-gloss-sigil and gloss-reuse 5 of 5. Full Playwright not run. Nothing merged; not verified on the iMac.
 

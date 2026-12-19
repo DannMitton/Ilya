@@ -113,9 +113,9 @@ describe('the reflexive я reconstitutes to [ɑ] (row 91; Grayson pp. 109, 128 j
     expect(reconstituted).toBe('ku ˈpɑ tːsɑ');
   });
 
-  it('учился: hard с, [ʌ] becomes [ɑ]', () => {
+  it('учился: -ся after л is already [ɑ] (lane 169 ruling, Grayson p. 109), so nothing changes', () => {
     const { reduced, reconstituted } = both('учился');
-    expect(reduced).toBe('u ˈtʃʲiɫ sʌ');
+    expect(reduced).toBe('u ˈtʃʲiɫ sɑ');
     expect(reconstituted).toBe('u ˈtʃʲiɫ sɑ');
   });
 });

@@ -35,6 +35,9 @@
  * "where each vowel changes timbre in your voice"). Checked by `LANE120_DUMP` on the tree.
  * Then the French range sweep (« étendue » for her range, « ambitus » for the score's; Dann 2026-12-16 18:34 UTC) moved 11 `bass` French
  * hashes, each by « près du sommet de votre étendue » alone. Checked by `LANE120_DUMP` against the dump before the sweep.
+ * LANE 169 (Grayson rulings, 2026-12-18) moved 24 hashes, the Tchaikovsky and Sunless scores only: vowel time shares and their
+ * seconds ("4 s to 4 s" to "3 s to 4 s"), because post-stress я, -ся, and ча now read [ɪ] or [ɑ]. No other string moved.
+ * Checked by `LANE120_DUMP` on base 3c484a08 and the tree.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';

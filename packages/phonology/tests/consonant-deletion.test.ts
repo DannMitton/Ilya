@@ -61,7 +61,7 @@ describe('the exceptions Grayson names keep every letter (pp. 244 to 246)', () =
     ['комендантский', 2, 'kʌmʲɪnˈdɑntskɨj', '/kʌ mʲɪn ˈdɑɲ tʲsʲkʲij/', 'p. 245', 'ntsk'],
     ['комендантская', 2, 'kʌmʲɪnˈdɑntskɑjɑ', '/kʌ mʲɪn ˈdɑn tskɑ jɑ/', 'p. 245', 'ntsk'],
     ['хвастовство', 2, 'xvʌstɑfstˈvo', '/xvʌ stɑ ˈfstvo/', 'p. 246', 'fstˈv'],
-    ['девственный', 0, 'ˈdʲɛfsʲtʲvʲɪnnɨj', '/ˈdʲe fʲsʲtʲvʲɪ nːɨj/', 'p. 246', 'fsʲtʲvʲ'],
+    ['девственный', 0, 'ˈdʲefʲsʲtʲvʲɪnnɨj', '/ˈdʲe fʲsʲtʲvʲɪ nːɨj/', 'p. 246', 'fʲsʲtʲvʲ'],
   ];
   it.each(CASES)('%s', (word, stress, ipa, _grayson, _page, reading) => {
     expect(silentOf(word)).toBe('');

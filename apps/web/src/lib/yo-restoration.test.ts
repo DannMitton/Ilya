@@ -65,7 +65,7 @@ describe('ё restored over a stressless е-entry', () => {
 		['шел', 'шёл', 'ˈʃoɫ'],
 		['днем', 'днём', 'ˈdʲɲom'],
 		['клен', 'клён', 'ˈklʲon'],
-		['звезд', 'звёзд', 'ˈzʲvʲozt'],
+		['звезд', 'звёзд', 'ˈzʲvʲost'], // the whole final cluster devoices (въезд /vjɛst/, Grayson p. 194)
 		['шелковые', 'шёлковые', 'ˈʃoɫ kʌ vɨ jɪ'],
 	])('%s, a Wiktionary alternative spelling, reads as %s', (printed, restored, ipa) => {
 		const w = word(printed);

@@ -43,7 +43,7 @@ describe('ё read from the preposition before it', () => {
 	it.each([
 		['В моем', 'моём', 'vmɑ ˈjom'],
 		['о моем', 'моём', 'mɑ ˈjom'],
-		['в нем', 'нём', 'ˈvɲom'],
+		['в нем', 'нём', 'ˈvʲɲom'], // в softens before [ɲ] (Grayson pp. 249-250, 329),
 		['на нем', 'нём', 'nɑ ˈɲom'],
 		['при нем', 'нём', 'prʲi ˈɲom'],
 		['о чем', 'чём', 'ˈtʃʲom'],

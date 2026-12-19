@@ -29,7 +29,7 @@ const FIXTURES = join(__dirname, 'score/ingestion/fixtures');
 
 beforeAll(() => {
 	const dictionary: Record<string, any> = {};
-	for (const f of ['dictionary.20ff943c-a.json', 'dictionary.20ff943c-b.json'])
+	for (const f of ['dictionary.08828ae6-a.json', 'dictionary.08828ae6-b.json'])
 		for (const line of readFileSync(join(DATA, f), 'utf8').split(/\r?\n/)) {
 			if (!line.trim()) continue;
 			try {
@@ -105,7 +105,7 @@ describe('the lookup-only twins', () => {
 		expect(old.cyrillic).toBe('большія');
 		expect(old.stressIndex).toBe(word('большие').stressIndex);
 		// Before this row: 'bolʲʃ ɑ', the і deleted by the engine and no stress.
-		expect(old.ipaDisplay).toBe('bɑlʲ ˈʃɨ jɑ');
+		expect(old.ipaDisplay).toBe('bɑlʲ ˈʃɨ jɪ'); // post-stress я after a vowel is [jɪ] (Grayson p. 272)
 	});
 });
 

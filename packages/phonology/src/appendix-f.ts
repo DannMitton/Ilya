@@ -185,6 +185,11 @@ export const APPENDIX_F: ReadonlyArray<readonly [string, string, number]> = [
   ['сольфеджо', 'sɑlʲ ˈfʲɛ dʒo', 352],
   ['фолио', 'ˈfo lʲi o', 352],
   ['фортиссимо', 'fɑr ˈtʲi sʲi mo', 352],
+  // Ch. 3's examples of the same rule (p. 99): "not /kʌn sɑ ˈmʲɛ/", "not /kɑ ˈkɑ ʌ/".
+  ['консоме', 'kon so ˈmɛ', 99],
+  ['какао', 'kɑ ˈkɑ o', 99],
+  // p. 233, the geminate list: глиссандо keeps its final [o] and reads one [s].
+  ['глиссандо', 'ɡʲlʲi ˈsɑn do', 233],
 ];
 
 const CY_VOWELS = 'аеёиоуыэюя';
@@ -199,6 +204,8 @@ interface Reading {
   noGlide: Set<number>;
   /** First letters of doubled pairs Grayson prints as one consonant (антенна /ɑn ˈtɛ nɑ/). */
   silent: Set<number>;
+  /** ⟨л⟩ Grayson prints as a plain [l], neither [ɫ] nor [lʲ] (тремоло /ˈtrɛ mo lo/, p. 350). */
+  plainL?: Set<number>;
 }
 
 /** Grayson's IPA as units: a vowel, or a consonant with its ʲ and ː (ts, tʃ, dʒ as one). */
@@ -223,10 +230,11 @@ const CAN_HARDEN = 'бвгдзкмнпрстфх';
  * prints single. An iotated vowel may bring a [j]; ⟨дж⟩, ⟨тс⟩, ⟨дс⟩ may be one affricate; ⟨й⟩ may be silent (мейстерзингер /mʲi/).
  * Null where the two do not pair (интермеццо, мадемуазель, палаццо): the row then sets only what its vowels show.
  */
-function consonantsOf(word: string, ipa: string): { hard: number[]; silent: number[] } | null {
+function consonantsOf(word: string, ipa: string): { hard: number[]; silent: number[]; plainL: number[] } | null {
   const b = ipaUnits(ipa);
   const hard: number[] = [];
   const silent: number[] = [];
+  const plainL: number[] = [];
   let k = 0;
   for (let i = 0; i < word.length; ) {
     const c = word[i];
@@ -250,18 +258,20 @@ function consonantsOf(word: string, ipa: string): { hard: number[]; silent: numb
     const at = doubled ? i + 1 : i;
     if (CAN_HARDEN.includes(c) && !t.includes('ʲ') && t[0] !== 'ɲ') hard.push(at); // ɲ is a soft н (теннис /ˈtɛ ɲis/)
     if (c === 'л' && t === 'ɫ') hard.push(at);
+    if (c === 'л' && t === 'l') plainL.push(at);
     i += doubled ? 2 : 1;
   }
-  return k === b.length ? { hard, silent } : null;
+  return k === b.length ? { hard, silent, plainL } : null;
 }
 
 /** What Grayson's IPA says each ⟨е⟩ and ⟨о⟩ of the row does. Exported for the tests. */
 export function readRow(word: string, ipa: string): Reading {
-  const r: Reading = { hard: new Set(), vowel: new Map(), noGlide: new Set(), silent: new Set() };
+  const r: Reading = { hard: new Set(), vowel: new Map(), noGlide: new Set(), silent: new Set(), plainL: new Set() };
   const cy = [...word.replace(/-/g, '')];
   const consonants = consonantsOf(word.replace(/-/g, ''), ipa);
   for (const i of consonants?.hard ?? []) r.hard.add(i);
   for (const i of consonants?.silent ?? []) r.silent.add(i);
+  for (const i of consonants?.plainL ?? []) r.plainL!.add(i);
   const letters = cy.map((c, i) => [i, c] as const).filter(([, c]) => CY_VOWELS.includes(c));
   const ipaChars = [...ipa.replace(/ /g, '')];
   const vowels: Array<{ v: string; prev: string; stressed: boolean }> = [];
@@ -320,7 +330,13 @@ function readingFor(word: string, lookup: LemmaLookup | null): Reading | null {
     vowel: new Map([...row.vowel].filter(([i]) => shared(i))),
     noGlide: new Set([...row.noGlide].filter((i) => shared(i))),
     silent: new Set([...row.silent].filter((i) => shared(i + 1))),
+    plainL: new Set([...(row.plainL ?? [])].filter((i) => shared(i + 1))),
   };
+}
+
+/** The ⟨л⟩ letters a loanword reads as a plain [l] (тремоло, p. 350; ruled for тремоло by Dann). */
+export function appendixFPlainL(word: string, lookup: LemmaLookup | null): number[] {
+  return [...(readingFor(word, lookup)?.plainL ?? [])];
 }
 
 /** Consonants that stay hard before a loanword's ⟨е⟩ (palReason `loanword-hard`). */

@@ -37,7 +37,19 @@ describe('the word explanations in French', () => {
 		// one consonant (geminate-single: русский's сс moved out of composer.ts, p. 233; рр, вв, бб, кк, лл, мм, пп, фф, pp. 228-231).
 		// Part 5 adds 3: Appendix F's loanwords (p. 344): loanword-hard, loanword (the vowel), geminate-single:loanword.
 		// Lane 159 adds 2: cross-word-hard:и, a process and an implication (Grayson pp. 38, 102-103, 131, 254-255).
-		expect(all.length).toBe(219);
+		// Lane 166 adds 1: word-final, a process (the word boundary stops softening, Grayson p. 206, boundary 5).
+		// Lane 166 adds 1 (hard-set-vowel, a process) and removes 2 (the pretonic:а and post-stress-immediate:а implications).
+		// Then 5 more: hard-sign and hard-sign-prefix (the ⟨ъ⟩ cell), and stressed-interpalatal for а, я, and и.
+		// Lane 169 adds 9 processes and removes 1 (Grayson rulings, 2026-12-18): regressive-full-cluster, blocked-labial, and blocked-velar
+		// replace blocked-class; cross-word-preposition, cha-reduced, reflexive, reflexive-sa, aya-suffix, silent-j-after-i.
+		// Then 7 more (desk find, 2026-12-18): cluster:тс, тьс, дс, дьс and soft-sign-ts (the reflexive [tːs], pp. 198, 237-238, 284),
+		// and the implications voicing-soft-regressive and voicing-soft-sign (сделать, сделка p. 220).
+		// Lane 169, desk find 2 (2026-12-18): 30 more. cluster:сч зч жч стч здч ссч сш зш сж зж тш дш чш дж тж тц дц (+ тц:soft, дц:soft),
+		// unstressed:а о е я э (stress unknown), geminate-single:нн тт, cross-word-voicing, j-ii-suffix, loanword-hard-print, clitic:ль.
+		// Desk find 3: + geminate-single:сс-root (класс, ссора, pp. 232-233) and cross-word-voicing-chain (гость бы, p. 252).
+		expect(all.length).toBe(278); // + cross-word-dental, cross-word-dental-voicing (p. 238)
+		// // + blocked-labial-l, blocked-labial-other (the case at hand named first, 2026-12-18)
+		// // + cross-word-preposition-voicing (из села), merged-dz (Лао Цзы), reflexive-remote (вьющийся)
 	});
 
 	it('gives every template a French version', () => {

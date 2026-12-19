@@ -3387,5 +3387,185 @@
     "lemma": "кое-чей",
     "source": "supplement",
     "pos": "pron"
+  },
+  "новее": {
+    "stress": 1,
+    "gloss": {
+      "en": "newer",
+      "fr": "plus neuf"
+    },
+    "pos": "adj",
+    "lemma": "новый",
+    "source": "supplement"
+  },
+  "симметрический": {
+    "stress": 2,
+    "gloss": {
+      "en": "symmetrical",
+      "fr": "symétrique"
+    },
+    "pos": "adj",
+    "lemma": "симметрический",
+    "source": "supplement"
+  },
+  "гумми": {
+    "stress": 0,
+    "gloss": {
+      "en": "chewing gum",
+      "fr": "gomme à mâcher"
+    },
+    "pos": "noun",
+    "lemma": "гумми",
+    "source": "supplement"
+  },
+  "цокот": {
+    "stress": 0,
+    "gloss": {
+      "en": "clatter (of hooves)",
+      "fr": "claquement (des sabots)"
+    },
+    "pos": "noun",
+    "lemma": "цокот",
+    "source": "supplement"
+  },
+  "голубята": {
+    "stress": 2,
+    "gloss": {
+      "en": "young pigeons",
+      "fr": "pigeonneaux"
+    },
+    "pos": "noun",
+    "lemma": "голубёнок",
+    "source": "supplement"
+  },
+  "рьяность": {
+    "stress": 0,
+    "gloss": {
+      "en": "zeal",
+      "fr": "zèle"
+    },
+    "pos": "noun",
+    "lemma": "рьяность",
+    "source": "supplement"
+  },
+  "подфарник": {
+    "stress": 1,
+    "gloss": {
+      "en": "parking light",
+      "fr": "feu de position"
+    },
+    "pos": "noun",
+    "lemma": "подфарник",
+    "source": "supplement"
+  },
+  "алчба": {
+    "stress": 1,
+    "gloss": {
+      "en": "greed (poetic)",
+      "fr": "avidité (poétique)"
+    },
+    "pos": "noun",
+    "lemma": "алчба",
+    "source": "supplement"
+  },
+  "начдив": {
+    "stress": 1,
+    "gloss": {
+      "en": "division commander",
+      "fr": "commandant de division"
+    },
+    "pos": "noun",
+    "lemma": "начдив",
+    "source": "supplement"
+  },
+  "шварцберг": {
+    "stress": 0,
+    "gloss": {
+      "en": "Schwarzberg",
+      "fr": "Schwarzberg"
+    },
+    "pos": "name",
+    "lemma": "Шварцберг",
+    "source": "supplement"
+  },
+  "тягчайший": {
+    "stress": 1,
+    "gloss": {
+      "en": "most severe",
+      "fr": "le plus grave"
+    },
+    "pos": "adj",
+    "lemma": "тяжкий",
+    "source": "supplement"
+  },
+  "консоме": {
+    "stress": 2,
+    "gloss": {
+      "en": "consommé",
+      "fr": "consommé"
+    },
+    "pos": "noun",
+    "lemma": "консоме",
+    "source": "supplement"
+  },
+  "глиссандо": {
+    "stress": 1,
+    "gloss": {
+      "en": "glissando",
+      "fr": "glissando"
+    },
+    "pos": "noun",
+    "lemma": "глиссандо",
+    "source": "supplement"
+  },
+  "уладься": {
+    "stress": 1,
+    "gloss": {
+      "en": "be settled!",
+      "fr": "arrange-toi !"
+    },
+    "pos": "verb",
+    "lemma": "уладиться",
+    "source": "supplement"
+  },
+  "грызся": {
+    "stress": 0,
+    "gloss": {
+      "en": "gnawed (oneself); quarrelled",
+      "fr": "se rongeait; se querellait"
+    },
+    "pos": "verb",
+    "lemma": "грызться",
+    "source": "supplement"
+  },
+  "украсься": {
+    "stress": 1,
+    "gloss": {
+      "en": "adorn yourself",
+      "fr": "pare-toi"
+    },
+    "pos": "verb",
+    "lemma": "украситься",
+    "source": "supplement"
+  },
+  "цзы": {
+    "stress": 0,
+    "gloss": {
+      "en": "Tzu (in Lao Tzu)",
+      "fr": "Tseu (dans Lao Tseu)"
+    },
+    "pos": "name",
+    "lemma": "Цзы",
+    "source": "supplement"
+  },
+  "подсевать": {
+    "stress": 2,
+    "gloss": {
+      "en": "to plant (more)",
+      "fr": "semer (en complément)"
+    },
+    "pos": "verb",
+    "lemma": "подсевать",
+    "source": "supplement"
   }
 }

@@ -27,6 +27,12 @@ export interface SurfaceWord {
 	transcriptionLog: any[];
 	/** Set by the cross-word pass where a final consonant kept its voicing at boundary #4, not through в. */
 	retainedVoicing?: boolean;
+	/** Set by the cross-word pass where a preposition's final takes the next word's softness (Grayson pp. 249-250). */
+	softenedFinal?: boolean;
+	/** The next word's soft initial that softened it. */
+	softenedBy?: string;
+	/** Set by the cross-word pass where the next word's voiced initial voiced this word's final (любят гуся, Grayson pp. 251-252, 255). */
+	voicedBy?: string;
 	/** Set by the cross-word pass where с/з merged into this word's first ш/ж (`sibilant-merger.ts`, Grayson pp. 235-236). */
 	mergedInitial?: { from: string; to: string };
 }
@@ -62,9 +68,21 @@ export function writeSurfaceToWord(tw: SurfaceWord): void {
 					const entry = tw.transcriptionLog[i];
 					if (entry.features && entry.features.type === 'consonant') {
 						const devoicingMap = GraysonEngine.voicedToVoiceless;
-						if (devoicingMap[entry.ipa]) {
+						if (tw.softenedFinal) {
+							// A preposition's final softened by the next word (Grayson pp. 249-250, cross-word-palatalization.ts)
+							const final = GraysonEngine.getFinalConsonant(tw.ipaSurface);
+							if (final && devoicingMap[entry.ipa] === final.replace('ʲ', '')) entry.features.voicingAssimilation = entry.features.devoiced = true;
+							if (final) entry.ipa = final;
+							entry.features.soft = true;
+							entry.features.palReason = 'cross-word-preposition';
+							entry.features.trigger = tw.softenedBy ?? '';
+						} else if (tw.voicedBy && GraysonEngine.voicelessToVoiced[entry.ipa]) {
+							// любят гуся [ˈlʲu bʲɪd ˈɡu sʲɪ]: the final takes the voicing of the next word's first consonant (Grayson pp. 251-252, 255)
+							markCrossWordVoicing(tw.transcriptionLog, i, tw.voicedBy);
+						} else if (devoicingMap[entry.ipa]) {
 							entry.ipa = devoicingMap[entry.ipa];
 							entry.features.finalDevoicing = true;
+							markClusterDevoicing(tw.transcriptionLog, i, newLastSylIpa);
 						}
 						break;
 					}
@@ -74,6 +92,41 @@ export function writeSurfaceToWord(tw: SurfaceWord): void {
 	}
 	followBogFinal(tw);
 	markRetainedVoicing(tw);
+}
+
+/**
+ * A final cluster devoiced through (въезд, съезд /st/, Grayson pp. 194, 201; `applyFinalDevoicing`): the voiced
+ * obstruents before the final take the surface's voiceless form, marked as regressive devoicing. A vowel or a sonorant stops it.
+ */
+function markClusterDevoicing(log: any[], from: number, lastSylIpa: string): void {
+	const devoicingMap = GraysonEngine.voicedToVoiceless;
+	for (let k = from - 1; k >= 0; k--) {
+		const e = log[k];
+		if (e.features?.type !== 'consonant') {
+			if (e.features?.type === 'sign') continue;
+			return;
+		}
+		if (e.features.silent) continue;
+		const voiceless = devoicingMap[e.ipa];
+		if (!voiceless || !lastSylIpa.includes(voiceless)) return;
+		e.ipa = voiceless;
+		e.features.voicingAssimilation = true;
+		e.features.devoiced = true;
+	}
+}
+
+/** The final, and the voiceless consonants before it that the voicing passes through, take their voiced form and name the agent. */
+function markCrossWordVoicing(log: any[], from: number, agent: string): void {
+	const voiced = GraysonEngine.voicelessToVoiced;
+	for (let k = from; k >= 0; k--) {
+		const e = log[k];
+		if (e.features?.type === 'sign' || e.features?.silent) continue;
+		if (e.features?.type !== 'consonant' || !voiced[e.ipa]) return;
+		e.ipa = voiced[e.ipa];
+		e.features.voicingAssimilation = e.features.voiced = e.features.crossWordVoicing = true;
+		e.features.voicingTrigger = k === from ? agent : log[k + 1]?.ipa ?? agent;
+		if (k !== from) e.features.crossWordChain = true; // гость бы: с is voiced by the т, which the next word's б voiced (p. 252)
+	}
 }
 
 /** «бог»: the log entry `transcribe` marked takes the surface's final consonant, [x] or [ɣ]. */

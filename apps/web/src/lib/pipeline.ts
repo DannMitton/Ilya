@@ -47,7 +47,7 @@ import { adoptOldEnding, lookupOnlyTwinFor, stripForLookup } from './old-spellin
 import type { WordStackData, LineData, ProcessTextOptions, UserStressOverride, YoToggle } from './types';
 import { joinAfterNe } from './ne-join'; import { applyContextReadings, withContextYo } from './context-reading';
 import { swapYoAt } from './yo-swap';
-import { rhymeReading, stampRhymePartner } from './rhyme-reading';
+import { rhymeReading, stampRhymePartner } from './rhyme-reading'; import { keepRhymingE } from './rhyme-yo';
 import { autoDetectBoundaries } from './boundaries';
 import { carryBreaks, cutAlongTypedBreaks, expandHyphenatedParticles, reinsertBreaks, resolveTypedHyphens, resolvesToWord, settleBreaks } from './typed-hyphens';
 import type { KnownForm, ToClean } from './typed-hyphens';
@@ -141,7 +141,7 @@ interface TranscribedWord {
   ipaDisplay?: string;
   ipaReconstituted?: string;
   ipaOwnReconstituted?: string;
-  isVowellessClitic?: boolean; retainedVoicing?: boolean;
+  isVowellessClitic?: boolean; retainedVoicing?: boolean; softenedFinal?: boolean;
 }
 
 // ── Main pipeline ────────────────────────────────────────────────
@@ -305,8 +305,8 @@ export function processText(
 
   // ── Step 2: Auto-detect boundaries per line ───────────────────
 
-  // «не» + a word the dictionary lacks borrows the joined word's stress (`ne-join.ts`); «по горе» reads горе́ (`context-reading.ts`). After every override.
-  preLines.forEach((line, lineIdx) => { joinAfterNe(line, (w) => GraysonEngine.lookupStress(w)); applyContextReadings(line, (w) => GraysonEngine.lookupStress(w) as any); autoDetectBoundaries(line, GraysonEngine, phraseEnds, lineIdx); });
+  // A restored ё yields to a rhyme on е (`rhyme-yo.ts`, p. 252). «не» + a word the dictionary lacks borrows the joined word's stress (`ne-join.ts`); «по горе» reads горе́ (`context-reading.ts`). After every override.
+  keepRhymingE(preLines, endsStanza, (s, was) => ({ ...buildPreTranscribeWord(s, true), ...(was.syntacticBreak ? { syntacticBreak: true } : {}) })); preLines.forEach((line, lineIdx) => { joinAfterNe(line, (w) => GraysonEngine.lookupStress(w)); applyContextReadings(line, (w) => GraysonEngine.lookupStress(w) as any); autoDetectBoundaries(line, GraysonEngine, phraseEnds, lineIdx); });
 
   // An unstressed -кий that rhymes with an unstressed -кой reads [ʌj] (`rhyme-reading.ts`, Grayson p. 302); the probe is one engine call.
   const rhyme = rhymeReading(preLines.map((words, i) => ({ words, endsStanza: endsStanza[i] })), (w, adjectival) => GraysonEngine.transcribe(w.cleanWord, w.stress, false, null, { ...engineConfig, adjectival }).ipa);

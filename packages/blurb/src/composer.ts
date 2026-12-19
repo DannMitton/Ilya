@@ -129,6 +129,10 @@ export function formatCitations(citations: string[]): string | null {
     });
   });
 
+  // Lane 166: a page or range inside another range is dropped ("pp. 84–85, 84–86" reads "pp. 84–86").
+  const span = (p: string): [number, number] | null => { const m = /^(\d+)(?:[–-](\d+))?$/.exec(p); return m ? [+m[1], +(m[2] ?? m[1])] : null; };
+  const kept = allPages.filter((p, i) => { const a = span(p); return !a || !allPages.some((q, j) => { const b = span(q); return j !== i && b !== null && b[0] <= a[0] && a[1] <= b[1] && (b[0] !== a[0] || b[1] !== a[1]); }); });
+  allPages.splice(0, allPages.length, ...kept);
   if (allPages.length === 0) return null;
 
   const joined = allPages.join(style.separator);
@@ -162,7 +166,12 @@ export function deriveRuleStandard(
 
     // Stressed vowels
     if (features.position === 'stressed') {
-      return features.interpalatal ? 'stressed-interpalatal' : 'stressed';
+      // Lane 166 (Dann, 2026-12-18): name the cause. A stressed е or э closed to [e] by a following soft sound, and a stressed
+      // и made [ɨ] by ж, ш, or ц, are not the letter's default value.
+      if (features.closedBySoft) return 'stressed-interpalatal';
+      if (features.afterHard && char?.toLowerCase() === 'и') return 'after-hard';
+      // Lane 169: between soft sounds only а, я, и, е, э change or have a note of their own; ю, ё, у, о keep their default (любят, берёте).
+      return features.interpalatal && 'аяиеэ'.includes(char?.toLowerCase() ?? '') ? 'stressed-interpalatal' : 'stressed';
     }
 
     // Unstressed vowels
@@ -181,7 +190,8 @@ export function deriveRuleStandard(
       return 'unstressed';
     }
     if (features.position === 'pretonic') {
-      return features.interpalatal ? 'pretonic-interpalatal' : 'pretonic';
+      // Lane 169: и, о, а before the stress do as they do anywhere there (лисица [i], йогический [ɑ]); е, я, э front to [i].
+      return features.interpalatal && 'еяэ'.includes(lowerChar ?? '') ? 'pretonic-interpalatal' : 'pretonic';
     }
     if (features.position === 'initial') return 'initial';
     if (features.position === 'posttonic-immediate') {
@@ -209,11 +219,14 @@ export function deriveRuleStandard(
     // there is no fallback to a 'soft' or 'hard' key, because a comment inferred from the output gave the
     // wrong reason (the ⟨д⟩ of «неподвижный», "no palatalizing agent nearby"). An entry without a reason is
     // 'unexplained' and gets its identity alone.
+    // blocked-labial names the case at hand first (Dann 2026-12-18): [rʲ] or [lʲ], else the general limit.
+    if (features.palReason === 'blocked-labial') return features.trigger === 'rʲ' ? 'blocked-labial' : features.trigger === 'lʲ' ? 'blocked-labial-l' : 'blocked-labial-other';
     return features.palReason ?? 'unexplained';
   }
 
   if (features.type === 'sign') {
-    return features.signType === 'soft' ? 'soft-sign' : 'hard-sign';
+    if (features.signType === 'soft') return features.clusterSource ? 'soft-sign-ts' : 'soft-sign'; // lane 169: the ь of -ться, -дься (p. 198)
+    return features.prefixFinal ? 'hard-sign-prefix' : 'hard-sign'; // lane 166 (Dann, 2026-12-18)
   }
 
   if (features.type === 'cluster') {
@@ -244,11 +257,20 @@ export function deriveRule(entry: TranscriptionLogEntry): string {
   if (features?.silent && features?.deletionCluster) return 'silent';
   // сейчас's ⟨й⟩, unread by tradition (Grayson p. 288; common-exceptions.ts), not by a cluster rule.
   if (features?.silent && features?.silentByTradition) return 'silent-tradition';
+  // Чайковский's ⟨й⟩, not read after the /i/ that ⟨а⟩ reduces to (Grayson p. 32; engine.ts, jAfterI).
+  if (features?.silent && features?.jAfterI) return 'silent-j-after-i';
+  if (features?.mergedDz) return 'merged-dz'; // Лао Цзы: the silent з voices the ц it merges into (Grayson p. 223)
   // Step 10: the г of мягк-, лёгк-, легк- is [x] by the root, not by devoicing or by softening (a plain [x] before a soft к too).
   if (features?.lexicalGk) return 'lexical-gk';
   // The г of легч-, мягч- before ч is a hard [x] by the root (Grayson p. 241), not by devoicing.
   if (features?.lexicalGch) return 'lexical-gch';
+  // A preposition's final both voiced or devoiced and softened by the next word's first consonant (Grayson pp. 249-250): из села.
+  // под сенью, над землёй: т or д before a different soft dental is his p. 238 print, not a p. 249 exception (Dann 2026-12-18).
+  const dentalPair = features?.palReason === 'cross-word-preposition' && 'тд'.includes(char?.toLowerCase() ?? '-') && /^[sz]ʲ/.test(String(features?.trigger ?? ''));
+  if (features?.palReason === 'cross-word-preposition' && (features?.devoiced || features?.voiced)) return dentalPair ? 'cross-word-dental-voicing' : 'cross-word-preposition-voicing';
+  if (dentalPair) return 'cross-word-dental';
   if (features?.voicingAssimilation && features?.devoiced) return 'regressive-devoicing';
+  if (features?.crossWordVoicing && features?.voiced) return features.crossWordChain ? 'cross-word-voicing-chain' : 'cross-word-voicing'; // любят гуся (Grayson pp. 251-252, 255)
   if (features?.voicingAssimilation && features?.voiced) return 'regressive-voicing';
   // Row 157: a kept voicing (boundary #4) is its own rule; a word cannot carry it and `finalDevoicing`.
   if (features?.retainedVoicing) return 'retained-voicing';
@@ -351,14 +373,20 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
   // Implication lookup (optional; absence is valid for some processes). The articulatory sentences keyed
   // soft:* and hard:л (pp. 204-205) are no longer reached: a palatalization comment is exactly its ratified
   // string (row 175 step 3), and the desk rules whether those sentences return or retire.
-  const implication = _data.implications?.[processKey] || null;
+  // Lane 166: "the most reduced vowel in Russian" describes [ʌ] alone (Grayson p. 108); a remote or post-stress [ɪ] or [i] gets no such sentence.
+  const reducedOnly = (rule === 'remote' || rule === 'post-stress-immediate') && ipa !== 'ʌ';
+  // Lane 169: a consonant that changes voicing AND softens (сделать [zʲdʲ], сделка p. 220) does not keep "only the voicing changes".
+  const voicingSoft = (rule === 'regressive-voicing' || rule === 'regressive-devoicing') && features?.soft === true;
+  const softBy = features?.palReason === 'agent-soft-sign' ? 'voicing-soft-sign' : String(features?.palReason ?? '').startsWith('regressive') ? 'voicing-soft-regressive' : '';
+  const implication = reducedOnly ? null : voicingSoft ? (softBy ? _data.implications?.[softBy] ?? null : null) : _data.implications?.[processKey] || null;
 
   // Template variables available for substitution
   const vars = {
     char: lowerChar,
     ipa: ipa || '',
     base_ipa: features?.baseIpa || '',
-    trigger: features?.trigger || '',
+    trigger: (rule === 'regressive-voicing' || rule.startsWith('cross-word-voicing') ? features?.voicingTrigger : features?.trigger) || '',
+    prefix: features?.prefixFinal || '',
     cluster: features?.clusterSource || '',
     word: features?.word || '',
     look: features?.look || '',
@@ -388,13 +416,19 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
 
     // Assemble: Identity + Process + Implication (if present)
     // Standalone processes skip the Identity sentence
+    // Lane 166: an agent whose sound merged into a cluster is named by its letters; a note never prints an empty [].
+    const agentLetter = rule === 'regressive-voicing' ? features?.voicingTriggerLetter : features?.triggerLetter;
+    const procTemplate = !vars.trigger && agentLetter
+      ? procEntry.template.split('[{trigger}]').join(`⟨${agentLetter}⟩`)
+      : procEntry.template;
+    const procText = substituteVars(procTemplate, vars);
+    if (procText.includes('[]')) return null;
     let text = process.standalone
-      ? substituteVars(procEntry.template, vars)
-      : substituteVars(idEntry.template, vars) +
-        ' ' +
-        substituteVars(procEntry.template, vars);
+      ? procText
+      : substituteVars(idEntry.template, vars) + ' ' + procText;
     if (implEntry?.template) {
-      text += ' ' + substituteVars(implEntry.template, vars);
+      const implText = substituteVars(!vars.trigger && agentLetter ? implEntry.template.split('[{trigger}]').join(`⟨${agentLetter}⟩`) : implEntry.template, vars);
+      if (!implText.includes('[]')) text += ' ' + implText;
     }
 
     blurb[lang] = text;
@@ -419,6 +453,17 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
   };
 }
 
+/**
+ * The note for a cluster read as one sound, keyed `cluster:<letters>` in blurb-composer.json, or null. A key with `:soft` is
+ * the soft reading (отцветать's тц /tʲːsʲ/, Grayson p. 238). Every letter of the cluster shows the same note.
+ */
+function clusterProcessNote(letters: string, ipa: string, kind = 'cluster'): BlurbResult | null {
+  const key = `${kind}:${letters.toLowerCase()}`;
+  const note = (ipa.includes('ʲ') ? _data.processes?.[`${key}:soft`] : undefined) ?? _data.processes?.[key];
+  if (!note?.en || !note.fr) return null;
+  return { blurb: { en: note.en.template, fr: note.fr.template }, citation: note.en.citation ? formatCitations([note.en.citation]) : null, notable: true };
+}
+
 // ---------------------------------------------------------------------------
 // lookupBlurb — Blurb lookup with fallback
 // ---------------------------------------------------------------------------
@@ -433,6 +478,11 @@ export function lookupBlurb(entry: TranscriptionLogEntry): BlurbResult {
   if (entry.features?.silent && entry.features?.geminateSimplified) {
     return lookupClusterCharBlurb({ char: entry.char, ipa: entry.ipa, features: entry.features }, entry.features.clusterSource ?? 'сс');
   }
+  // Lane 169: a cluster read as one sound (-ться [tːs], сч [ʃʲʃʲ], тш [tʃː], тц [tːs]; Grayson pp. 198, 235-238, 284)
+  const clusterNote = entry.features?.type === 'cluster' ? clusterProcessNote(entry.char ?? '', entry.ipa ?? '') : null;
+  if (clusterNote) return clusterNote;
+  // ль, the shortened ли (Grayson p. 294): a vowelless clitic logged whole
+  if (entry.features?.source === 'isolated-clitic' && (entry.char ?? '').length > 1) { const c = clusterProcessNote(entry.char ?? '', '', 'clitic'); if (c) return c; }
   const composed = composeBlurb(entry);
   if (composed) return composed;
 
@@ -467,10 +517,14 @@ export function lookupClusterCharBlurb(
 
   // A doubled letter read as one consonant: русский's ⟨сс⟩ (p. 233) and рр, вв, бб, кк, лл, мм, пп, фф (pp. 228-231): bilingual notes in blurb-composer.json
   if (features.silent && features.geminateSimplified) {
-    const note = _data.processes[`geminate-single:${clusterSource}`];
-    if (note?.en && note.fr) return { blurb: { en: note.en.template, fr: note.fr.template }, citation: note.en.citation ?? null, notable: true };
+    const note = (features.rootSingle ? _data.processes[`geminate-single:${clusterSource}-root`] : undefined) ?? _data.processes[`geminate-single:${clusterSource}`]; // класс, ссора: not русский's note (lane 169)
+    if (note?.en && note.fr) return { blurb: { en: note.en.template, fr: note.fr.template }, citation: note.en.citation ? formatCitations([note.en.citation]) : null, notable: true };
     return { blurb: { en: `⟨${clusterSource}⟩`, fr: `⟨${clusterSource}⟩` }, citation: null, notable: false }; // no note loaded: never back to lookupBlurb, which routes here
   }
+
+  // Lane 169: the cluster's own bilingual note (сш, зш, сж, зж, and the rest), for each of its letters
+  const ownNote = clusterProcessNote(clusterSource, ipa ?? '');
+  if (ownNote) return ownNote;
 
   // Cluster assimilation (сч, зч → щ sound)
   if (features.clusterAssimilation && clusterSource === 'сч') {
@@ -515,7 +569,7 @@ export function lookupClusterCharBlurb(
   // чн as [ʃn] in a few words (p. 239) and чт as [ʃt] in что and its derivatives (p. 240): bilingual notes in blurb-composer.json
   if (features.clusterAssimilation && (clusterSource === 'чн' || clusterSource === 'чт')) {
     const note = _data.processes[`cluster-assimilation:${clusterSource}`];
-    if (note?.en && note.fr) return { blurb: { en: note.en.template, fr: note.fr.template }, citation: note.en.citation ?? null, notable: true };
+    if (note?.en && note.fr) return { blurb: { en: note.en.template, fr: note.fr.template }, citation: note.en.citation ? formatCitations([note.en.citation]) : null, notable: true };
   }
 
   // Default: look up regular blurb
@@ -627,9 +681,7 @@ export function buildDisplayLog(
             clusterStart: isFirst,
             clusterEnd: isLast,
             clusterContinuation: !isFirst,
-            blurbData: isFirst
-              ? clusterBlurb
-              : { blurb: '', citation: null, notable: false },
+            blurbData: clusterBlurb, // lane 169: every letter of мужчина's жч shows the note (it showed none on ч)
           });
         });
       } else {

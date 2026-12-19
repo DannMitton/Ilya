@@ -656,7 +656,7 @@ describe('@ilya/blurb', () => {
 
     it('returns the palReason for a consonant (row 175 step 3)', () => {
       expect(deriveRuleStandard({ type: 'consonant', soft: true, palReason: 'agent-vowel' }, 'д')).toBe('agent-vowel');
-      expect(deriveRuleStandard({ type: 'consonant', palReason: 'blocked-class' }, 'к')).toBe('blocked-class');
+      expect(deriveRuleStandard({ type: 'consonant', palReason: 'blocked-velar' }, 'к')).toBe('blocked-velar');
     });
 
     it('returns "unexplained", not "soft" or "hard", for a consonant with no reason: no fallback to the old keys', () => {
@@ -978,7 +978,7 @@ describe('@ilya/blurb', () => {
         'сс'
       );
       expect(result.notable).toBe(true);
-      expect(result.citation).toBe('p. 233');
+      expect(result.citation).toBe('(Grayson, p. 233)'); // lane 169: formatted like every other note
       expect((result.blurb as { en: string }).en).toContain('русский');
       expect((result.blurb as { fr: string }).fr).toContain('русский');
     });
@@ -1500,13 +1500,13 @@ describe('@ilya/blurb', () => {
       expect(display[1].clusterContinuation).toBe(true);
     });
 
-    it('first merged row gets blurb, continuation rows get empty blurb', () => {
+    it('every row of a merged cluster gets the cluster\'s blurb (lane 169: мужчина\'s ч showed no note)', () => {
       const log: TranscriptionLogEntry[] = [
         { char: 'сч', ipa: 'ʃʲʃʲ', features: { type: 'cluster' }, position: 0 },
       ];
       const display = buildDisplayLog(log);
       expect(display[0].blurbData).toBeDefined();
-      expect(display[1].blurbData!.blurb).toBe('');
+      expect(display[1].blurbData).toEqual(display[0].blurbData);
     });
 
     // --- Non-breakdown cluster passthrough ---
