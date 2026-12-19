@@ -130,7 +130,12 @@ export const FRY_PRESENCE_MIN_SNR_DB = 6;
  * instrument: `3 × COUNT_INTERVAL` and `SWEEP_MS`, both named in
  * `Pacifier.svelte`.
  */
-export const READINESS_PREP_MS = 2100;
+/**
+ * LANE 170 (Dann 2026-12-19 19:03 UTC, "still feels abrupt ... a click countdown"): Breathe is 3.0 s, three soft clicks a second apart
+ * (`count-in.ts` READINESS_CLICKS), and the fry begins on the fourth, silent beat. Was 2.1 s (`3 × COUNT_INTERVAL`, the retired spoken count).
+ * The engine clears its buffer when this ends, so no click reaches the measured window.
+ */
+export const READINESS_PREP_MS = 3000;
 export const READINESS_CAPTURE_MS = 3000;
 
 /**

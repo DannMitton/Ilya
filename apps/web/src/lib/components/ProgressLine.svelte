@@ -24,7 +24,8 @@
 		ticks = [],
 		valueText,
 		decorative = false,
-		kind = 'progress-line'
+		kind = 'progress-line',
+		beats
 	}: {
 		parts: readonly LinePart[];
 		/** The id of the part the wait is in, or null before it begins. */
@@ -46,6 +47,11 @@
 		decorative?: boolean;
 		/** The root's class, for a caller's tests and styles: `take-line` for VOICE. */
 		kind?: string;
+		/**
+		 * A counted wait inside one part (lane 170, the test fry's three clicks): while that part is current, `count` dots sit directly above its
+		 * track, `lit` of them lit, and notches divide the track into `count` beats. Decorative: the cue carries the words.
+		 */
+		beats?: { part: string; count: number; lit: number };
 	} = $props();
 
 	const fills = $derived(partFills(parts, current, within));
@@ -74,10 +80,17 @@
 	{style}
 >
 	{#each parts as p, i (p.id)}
+		{@const counted = beats && beats.part === p.id && p.id === current && beats.count > 1 ? beats : null}
 		<div class="part" class:current={p.id === current} class:done={fills[i] === 1} data-part={p.id}>
+			{#if counted}
+				<span class="beats" aria-hidden="true">
+					{#each Array.from({ length: counted.count }, (_, k) => k) as k}<span class="beat" class:lit={k < counted.lit} style="left: {((k + 0.5) / counted.count) * 100}%"></span>{/each}
+				</span>
+			{/if}
 			<div class="track">
 				<div class="fill" style="width: {Math.round(fills[i] * 1000) / 10}%"></div>
 				{#each ticks as at}<span class="tick" style="left: {at * 100}%"></span>{/each}
+				{#if counted}{#each Array.from({ length: counted.count - 1 }, (_, k) => (k + 1) / counted.count) as at}<span class="tick beat-edge" style="left: {at * 100}%"></span>{/each}{/if}
 			</div>
 			{#if named}<span class="name">{p.label}</span>{/if}
 		</div>
@@ -91,7 +104,29 @@
 		width: 100%;
 	}
 	.part {
+		position: relative;
 		min-width: 0;
+	}
+	/* Lane 170: the counted wait's dots, in the gap above the track (the wizard's column gap is 0.875rem), so nothing below moves. */
+	.beats {
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: -12px;
+		height: 8px;
+		pointer-events: none;
+	}
+	.beat {
+		position: absolute;
+		top: 0;
+		width: 8px;
+		height: 8px;
+		margin-left: -4px;
+		border-radius: 50%;
+		background: var(--pl-track);
+	}
+	.beat.lit {
+		background: var(--pl-fill);
 	}
 	.track {
 		position: relative;

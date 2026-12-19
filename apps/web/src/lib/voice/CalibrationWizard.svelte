@@ -55,14 +55,12 @@
 	import type { TakePart } from '$lib/voice/take-line';
 	import { createVisit } from '$lib/voice/visit';
 	import { fryView } from '$lib/voice/readiness-view';
+	import { createReadinessLine } from '$lib/voice/readiness-line.svelte';
+	import { READINESS_CLICKS } from '$lib/voice/count-in';
 	import { t, type Language } from '$lib/i18n';
 	import VoiceTypeFirst from '$lib/voice/VoiceTypeFirst.svelte'; import Italics from '$lib/components/Italics.svelte'; import { ilyaItalic } from '$lib/italics';
 	import type { CaptureSession } from '$lib/voice/engine/session';
-	import {
-		READINESS_CAPTURE_MS,
-		READINESS_PREP_MS,
-		type ReadinessResult
-	} from '$lib/voice/engine/readiness';
+	import type { ReadinessResult } from '$lib/voice/engine/readiness';
 	import type { IntakeAnswers, Pitch } from '@ilya/score-parser';
 		import { applyIghDivergence } from '$lib/voice/engine/divergence';
 	import { anchorF1sFor, checkPlausibility, buildPlausibilityEvent } from '$lib/voice/engine/plausibility';
@@ -403,8 +401,7 @@
 		if (phase === 'readiness') captureSession.cancel();
 		readinessResult = undefined;
 		readinessStep = 'before';
-		fryWithin = 0;
-		clearReadinessTimers();
+		clearReadinessTimers(0);
 		clearAllTimers();
 		confirmingReset = false;
 		toastVisible = false;
@@ -463,17 +460,17 @@
 
 	// ── Phase 1, the test fry (N.203 lane 60 Step 4; Dann 2026-11-16 00:31 to 00:35) ─────────────────────────────────────────────────────
 	// Before: what is coming, and Start. Nothing listens until Start. The run is `TakeLine` with three parts, Quiet, Breathe, Fry (weights 1, 2, 3),
-	// driven from this component's own clock: the line owns none. Quiet has no clock here: it lasts until the engine's `onQuiet` (on a first run that
-	// includes the permission prompt), so the line `holds` for it. Breathe is `READINESS_PREP_MS` and Fry is `READINESS_CAPTURE_MS`, which `engine/readiness.ts`
+	// driven from `readiness-line.svelte.ts`'s clock: the line owns none. Quiet has no fixed length: it lasts until the engine's `onQuiet` (on a first run that
+	// includes the permission prompt): since lane 170 it fills toward 90 % and then `holds`. Breathe (`READINESS_PREP_MS`, 3.0 s, three clicks and three dots) and Fry (`READINESS_CAPTURE_MS`) are `readiness-line.svelte.ts`'s clock, which `engine/readiness.ts`
 	// and the engine read too. The verdict is `readiness-view.ts`: accepted only when the fry was heard AND the detector accepted it; a refusal offers
 	// Try again and Continue, and the gate never blocks. 'unmeasured' is now only "no microphone".
 	let readinessStep = $state<'before' | 'quiet' | 'breathe' | 'fry' | 'done' | 'unmeasured' | 'refused'>('before');
 	/** The accepted run's result (the room toast and the marginal line read it). Never set for a refusal, so a rustle's room is not a finding. */
 	let readinessResult = $state<ReadinessResult | undefined>(undefined);
 	let fryMarginal = $state(false);
-	/** 0 to 1 within the current part. Drawn by `TakeLine`; never a measurement. */
-	let fryWithin = $state(0);
-	let readinessRaf = 0;
+	/** The line's clock (lane 170, `readiness-line.svelte.ts`): 0 to 1 within the current part, the dots on Breathe, the clicks. Never a measurement. */
+	const fryLine = createReadinessLine();
+	$effect(() => () => fryLine.destroy());
 	let reducedMotion = $state(false);
 	onMount(() => {
 		const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -488,20 +485,17 @@
 		{ id: 'breathe', label: T('capture.part.breathe'), weight: 2 },
 		{ id: 'fry', label: T('capture.part.fry'), weight: 3 }
 	]);
-	const fryCue = $derived(readinessStep === 'quiet' ? T('calib.readiness.quiet') : readinessStep === 'breathe' ? T('capture.cue.breathe') : T('calib.readiness.captureLede'));
+	const fryCue = $derived(readinessStep === 'quiet' ? T('calib.readiness.quiet') : readinessStep === 'breathe' ? T('calib.readiness.countIn') : T('calib.readiness.captureLede'));
+	const fryBeats = $derived(readinessStep === 'breathe' ? { part: 'breathe', count: READINESS_CLICKS, lit: fryLine.beatsLit } : undefined);
 	let snrMarginal = $derived(readinessResult?.room.lively ?? false);
 
-	function clearReadinessTimers() {
-		if (readinessRaf) cancelAnimationFrame(readinessRaf);
-		readinessRaf = 0;
-	}
+	const clearReadinessTimers = (at?: number) => fryLine.stop(at);
 	/** Back to the "before" screen with nothing kept: the takeover left, the page hidden, or the voice changed during a run. */
 	function fryToBefore() {
 		if (!fryRunning) return;
 		captureSession.cancel();
-		clearReadinessTimers();
+		clearReadinessTimers(0);
 		readinessStep = 'before';
-		fryWithin = 0;
 	}
 	$effect(() => { if (!takeoverVisible) untrack(fryToBefore); });
 	onMount(() => {
@@ -577,40 +571,28 @@
 		phase = 'readiness';
 		readinessStep = 'before';
 		readinessResult = undefined;
-		fryWithin = 0;
-		clearReadinessTimers();
-	}
-	/** One part of the line over `ms`, then `done`. */
-	function ramp(ms: number, done?: () => void) {
-		const t0 = performance.now();
-		const step = (t: number) => {
-			fryWithin = Math.min(1, (t - t0) / ms);
-			if (fryWithin < 1) readinessRaf = requestAnimationFrame(step);
-			else { readinessRaf = 0; done?.(); }
-		};
-		readinessRaf = requestAnimationFrame(step);
+		clearReadinessTimers(0);
 	}
 	function finishFry(run: Parameters<typeof fryView>[0]) {
 		const v = fryView(run, new Date().toISOString());
 		if (!v) return; // the singer leaving: nothing to say and nothing to record
-		clearReadinessTimers();
+		clearReadinessTimers(v.kind === 'accepted' ? 1 : undefined);
 		recordReadiness(v.record);
 		if (v.kind === 'no-mic') readinessStep = 'unmeasured';
 		else if (v.kind === 'refused') readinessStep = 'refused';
-		else { readinessResult = run.result; fryMarginal = v.marginal; fryWithin = 1; readinessStep = 'done'; }
+		else { readinessResult = run.result; fryMarginal = v.marginal; readinessStep = 'done'; }
 	}
 	/** Start, and Try again: the tap is the gesture (`visit.resume()` opens the visit, or resumes a suspended context, inside it). SNR needs a quiet reference and a fry is not quiet, so Quiet comes first (wizard spec v1 §2 Phase 1). */
 	function startFry() {
-		clearReadinessTimers();
 		readinessResult = undefined;
 		fryMarginal = false;
-		fryWithin = 0;
 		readinessStep = 'quiet';
+		fryLine.quiet(); // inside the tap: the clicks' context, and Quiet's fill while Ilya listens to the room
 		visit.resume();
 		captureSession.startReadiness({
 			onQuiet: () => {
-				readinessStep = 'breathe';
-				ramp(READINESS_PREP_MS, () => { readinessStep = 'fry'; ramp(READINESS_CAPTURE_MS); });
+				readinessStep = 'breathe'; // three clicks and three dots, then the fry on the fourth beat (lane 170)
+				fryLine.countIn(() => { readinessStep = 'fry'; });
 			},
 			onComplete: (result) => finishFry({ result }),
 			onError: (error) => finishFry({ error })
@@ -797,7 +779,7 @@
 					<button type="button" class="wizard-primary" onclick={startFry}>{T('calib.readiness.start')}</button>
 				{:else if fryRunning}
 					<p class="wizard-lede">{fryCue}</p>
-					<TakeLine parts={fryParts} current={readinessStep} within={fryWithin} holding={readinessStep === 'quiet'} label={T('calib.readiness.captureAria')} {reducedMotion} />
+					<TakeLine parts={fryParts} current={readinessStep} within={fryLine.within} holding={readinessStep === 'quiet' && fryLine.waiting} label={T('calib.readiness.captureAria')} {reducedMotion} beats={fryBeats} />
 				{:else if readinessStep === 'unmeasured'}
 					<!-- No microphone: it states what happened, assigns no fault, and names the next action. The gate makes no claim about the room or the fry, and does not block. -->
 					<p class="wizard-lede">{T('calib.readiness.noMic')}</p>

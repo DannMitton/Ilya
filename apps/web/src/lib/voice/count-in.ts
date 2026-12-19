@@ -39,3 +39,24 @@ export function runCountIn(onStep: (step: CountInStep) => void, after: (ms: numb
 		else after(at, () => onStep(step));
 	}
 }
+
+/**
+ * THE TEST FRY'S COUNT-IN (lane 170; Dann 2026-12-19 19:03 UTC: "a visual warning and maybe a click countdown"). Breathe (`READINESS_PREP_MS`,
+ * 3.0 s) carries three soft clicks, one at the start of each of its seconds, and three dots on the line that light with them. The fry begins on
+ * the fourth beat, which has no click, so no click lands in the window the engine measures. The count is unspoken and unnumbered (the spoken
+ * "Three. Two. One." left the takes on 2026-11-16 as misleading).
+ */
+export const READINESS_CLICKS = 3;
+/** One click a second through Breathe. */
+export const READINESS_CLICK_MS = 1000;
+/** When each click sounds, in ms from the start of Breathe: 0, 1000, 2000. */
+export const READINESS_CLICK_TIMES: readonly number[] = Array.from({ length: READINESS_CLICKS }, (_, k) => k * READINESS_CLICK_MS);
+
+/**
+ * How many dots are lit `elapsedMs` into Breathe: one at its start, then one more at each click, never more than three. Before Breathe (negative)
+ * none is lit.
+ */
+export function readinessDotsLit(elapsedMs: number): number {
+	if (!(elapsedMs >= 0)) return 0;
+	return Math.min(READINESS_CLICKS, Math.floor(elapsedMs / READINESS_CLICK_MS) + 1);
+}

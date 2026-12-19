@@ -14,7 +14,8 @@
 		within,
 		holding = false,
 		label,
-		reducedMotion = false
+		reducedMotion = false,
+		beats
 	}: {
 		parts: readonly TakePart[];
 		/** The id of the part the take is in, or null before it begins. */
@@ -26,7 +27,9 @@
 		/** The progressbar's accessible name. */
 		label: string;
 		reducedMotion?: boolean;
+		/** Lane 170: a counted part (the test fry's Breathe): dots above its track, lit with the clicks. */
+		beats?: { part: string; count: number; lit: number };
 	} = $props();
 </script>
 
-<ProgressLine {parts} {current} {within} pulse={holding} {label} {reducedMotion} tone="rose" columns="whole" kind="take-line" />
+<ProgressLine {parts} {current} {within} pulse={holding} {label} {reducedMotion} tone="rose" columns="whole" kind="take-line" {beats} />
