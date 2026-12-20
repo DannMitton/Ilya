@@ -263,9 +263,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'a11y.tocToggle':              { en: 'Expand or collapse',           fr: 'Développer ou réduire' },
 	'a11y.tabs':                   { en: 'Navigation',                   fr: 'Navigation' },
 	'a11y.paper':                  { en: 'the page',                         fr: 'la page' },
-	// Lane 172 (screen-reader pass): what a screen reader says for the clitic arrow on a word, and the name of the Loupe's two-mode pill.
-	'a11y.proclitic':              { en: 'sung with the next word',      fr: 'chanté avec le mot suivant' },
-	'a11y.enclitic':               { en: 'sung with the word before',    fr: 'chanté avec le mot précédent' },
+	// Lane 172 (screen-reader pass; ruled by Dann 2026-12-20 18:31 UTC): what a screen reader says for the clitic arrow on a word, and the name of the Loupe's two-mode pill.
+	'a11y.proclitic':              { en: 'this clitic is attached to the next word', fr: 'ce clitique est lié au mot suivant' },
+	'a11y.enclitic':               { en: 'this clitic is attached to the word before', fr: 'ce clitique est lié au mot précédent' },
 	'a11y.loupeModes':             { en: 'Loupe mode',                   fr: 'Mode de la loupe' },
 	'a11y.stressHere':             { en: 'Stress on this syllable',      fr: 'Accent tonique sur cette syllabe' },
 
