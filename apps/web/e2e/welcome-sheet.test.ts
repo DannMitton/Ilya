@@ -166,7 +166,7 @@ const CAUTION = {
 } as const;
 const FOOT = {
 	en: {
-		credit: ["Made by Dann Mitton, voice teacher and researcher, on the method in Craig Grayson's Russian Lyric Diction (Washington, 2012) and his own Sung Russian for the Low Male Voice Classical Singer (Toronto, 2020)."],
+		credit: ["Made by Dann Mitton, voice teacher and researcher, on the method in Craig Grayson’s Russian Lyric Diction (Washington, 2012) and his own Sung Russian for the Low Male Voice Classical Singer (Toronto, 2020)."],
 		canada: 'Made with love in Canada, in English and French.',
 		licence: 'Free and open source under the GNU Affero General Public License, version 3.',
 		begin: 'Begin'

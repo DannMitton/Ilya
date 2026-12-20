@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,468 keys.
+   This file holds 1,469 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -61,7 +61,7 @@
    paper.          4  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
    placeholder.    8  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
    portrait.       2  lib/components/ReadingAid.svelte, routes/+page.svelte
-   profile.       30  lib/melody/MarkupPane.svelte, lib/melody/profile-status.ts, lib/analysis/placeholder-line.ts
+   profile.       31  lib/melody/MarkupPane.svelte, lib/melody/profile-status.ts, lib/analysis/placeholder-line.ts, lib/melody/subtitle.ts
    provenance.     5  no literal consumer found
    recognize.      4  routes/+page.svelte
    replace.        4  routes/+page.svelte
@@ -868,7 +868,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'stress.inferred':             { en: 'Algorithmically inferred',    fr: 'Inféré algorithmiquement' },
 	'stress.unknown':              { en: 'Unknown \u2014 verify manually', fr: 'Inconnu \u2014 vérifier manuellement' },
 	'stress.userDictionary':       { en: 'User verified',               fr: 'Vérifié par l\u2019utilisateur' },
-	'stress.userComposer':         { en: 'Composer setting',            fr: 'Choix de la partition' },
+	'stress.userComposer':         { en: 'Composer\u2019s setting',     fr: 'Accent selon la partition' },
 	'stress.userOverride':         { en: 'User assignment',             fr: 'Choix de l\u2019utilisateur' },
 
 	// ── Stress assignment (Inspector) ─────────────────────────
@@ -1070,7 +1070,8 @@ const strings: Record<string, Record<Language, string>> = {
 
 	// ── Per-page provenance legend ───────────────────────────
 	'legend.user-dictionary':      { en: 'Verified in dictionary',       fr: 'Vérifié dans le dictionnaire' },
-	'legend.user-composer':        { en: 'Composer setting',             fr: 'Réglage de la partition' },
+	// Lane 171, ruled by Dann 2026-12-20 04:41 UTC: « Réglage » read as a device setting; the musical sense is the composer's setting of the text.
+	'legend.user-composer':        { en: 'Composer\u2019s setting',      fr: 'Accent selon la partition' },
 	// Lane 149, ruled by Dann 2026-12-14 06:00 UTC: the torso now marks a typed gloss as well as a set stress.
 	'legend.user-override':        { en: 'Manual entry',                 fr: 'Saisie manuelle' },
 	// Lane 149, ruled by Dann 2026-12-14 06:01 UTC: the circled T after a machine-translated French gloss.
@@ -1536,6 +1537,8 @@ const strings: Record<string, Record<Language, string>> = {
 	//    verbatim except profile.withheld.*, which carries Dann's own French,
 	//    migrated verbatim from the old inline WITHHELD_COPY object) ──────
 	'profile.subtitleNamed': { en: 'Resonance profile: a map of {voice}\u2019s resonances', fr: 'Profil de résonances\u00a0: une carte des résonances de la voix \u00ab\u00a0{voice}\u00a0\u00bb' },
+	// Lane 171, PENDING Dann's ruling (Fable's pick, card 2026-12-20): no voice values at all, so no map to claim; an invitation instead.
+	'profile.subtitleNoVoice': { en: 'Resonance profile. Set up your voice in VOICE to see your resonances on this score.', fr: 'Profil de résonances. Établissez votre voix dans VOIX pour voir vos résonances sur cette partition.' },
 	'profile.subtitleYours': { en: 'Resonance profile: a map of your voice\u2019s resonances', fr: 'Profil de résonances\u00a0: une carte des résonances de votre voix' },
 	// QUEUE row 166, RATIFIED by Dann 2026-11-10 (12:54 to 12:59): printed in place of the two above when the voice has only placeholder values (`melody/subtitle.ts`).
 	'profile.subtitlePlaceholder': { en: 'Resonance profile: research-based values for a {voiceType} voice. These are not yet your personal resonances.', fr: 'Profil de résonances\u00a0: des valeurs fondées sur la recherche pour le type de voix {voiceType}. Ce ne sont pas encore vos résonances personnelles.' },
@@ -2888,7 +2891,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'welcome.title': { en: 'Sung Russian made easier.', fr: 'Le russe chanté, simplifié.' },
 	'welcome.lead': { en: '<em>Ilya</em> can make mistakes.', fr: '<em>Ilya</em> peut se tromper.' },
 	'welcome.caution': { en: 'Confirm everything with your teacher or coach.', fr: 'Vérifiez tout auprès de votre professeure ou professeur, ou de votre coach.' },
-	'welcome.credit': { en: 'Made by <a target="_blank" rel="noopener" href="https://dannmitton.com">Dann Mitton</a>, voice teacher and researcher, on the method in Craig Grayson\'s <a target="_blank" rel="noopener" href="https://hdl.handle.net/1773/20548"><em>Russian Lyric Diction</em></a> (Washington, 2012) and his own <a target="_blank" rel="noopener" class="nowrap" href="https://hdl.handle.net/1807/100864"><em>Sung Russian for the Low Male Voice Classical Singer</em></a> (Toronto, 2020).', fr: 'Créé par <a target="_blank" rel="noopener" href="https://dannmitton.com">Dann Mitton</a>, professeur de chant et chercheur, d’après la méthode de Craig Grayson, <a target="_blank" rel="noopener" href="https://hdl.handle.net/1773/20548"><em>Russian Lyric Diction</em></a> (Washington, 2012), et ses propres recherches doctorales, <a target="_blank" rel="noopener" class="nowrap" href="https://hdl.handle.net/1807/100864"><em>Sung Russian for the Low Male Voice Classical Singer</em></a> (Toronto, 2020).' },
+	'welcome.credit': { en: 'Made by <a target="_blank" rel="noopener" href="https://dannmitton.com">Dann Mitton</a>, voice teacher and researcher, on the method in Craig Grayson\u2019s <a target="_blank" rel="noopener" href="https://hdl.handle.net/1773/20548"><em>Russian Lyric Diction</em></a> (Washington, 2012) and his own <a target="_blank" rel="noopener" class="nowrap" href="https://hdl.handle.net/1807/100864"><em>Sung Russian for the Low Male Voice Classical Singer</em></a> (Toronto, 2020).', fr: 'Créé par <a target="_blank" rel="noopener" href="https://dannmitton.com">Dann Mitton</a>, professeur de chant et chercheur, d’après la méthode de Craig Grayson, <a target="_blank" rel="noopener" href="https://hdl.handle.net/1773/20548"><em>Russian Lyric Diction</em></a> (Washington, 2012), et ses propres recherches doctorales, <a target="_blank" rel="noopener" class="nowrap" href="https://hdl.handle.net/1807/100864"><em>Sung Russian for the Low Male Voice Classical Singer</em></a> (Toronto, 2020).' },
 	'welcome.madeIn': { en: 'Made with love in Canada, in English and French.', fr: 'Fait avec cœur au Canada, en anglais et en français.' },
 	'welcome.licenceShort': { en: 'Free and open source under the <a target="_blank" rel="noopener" href="https://www.gnu.org/licenses/agpl-3.0.html">GNU Affero General Public License, version 3</a>.', fr: 'Gratuit et à code ouvert selon les termes de la <a target="_blank" rel="noopener" href="https://www.gnu.org/licenses/agpl-3.0.html">licence publique générale GNU Affero, version\u00a03</a>.' },
 	// THE REPORT LINK (feedback channels, 2026-12-09; `lib/report.ts`, `components/ReportLink.svelte`). A word's card and

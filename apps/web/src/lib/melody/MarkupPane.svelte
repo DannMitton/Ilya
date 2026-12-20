@@ -549,7 +549,7 @@
 	// acoustic claim made.
 	const adapted = $derived(buildVoiceProfileSnapshot(formants, characteristics, voiceName, undefined, voiceType));
 	// The subtitle (see the N.22 note above, which still governs the two named forms; `subtitle.ts`) reads `adapted`, so it sits after it.
-	const subtitle = $derived(profileSubtitle({ generic: adapted.generic, voiceName, voiceType: voiceTypeChoice, language }));
+	const subtitle = $derived(profileSubtitle({ generic: adapted.generic, voiceName, voiceType: voiceTypeChoice, language, noValues: !adapted.completeness.formants }));
 
 	/**
 	 * The vowels the singer SAMPLED, by the one test of "sung" (`isSung`,
