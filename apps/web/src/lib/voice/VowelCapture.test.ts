@@ -112,11 +112,11 @@ describe('the screen at rest', () => {
 		const seven = pick('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u');
 		const en = html({ profile: seven });
 		expect(en).toContain('Let Ilya synthesize the other three');
-		expect(text(en)).toContain('You have recorded the seven core vowels, so your profile is complete. If you wish, Ilya can synthesize [ɪ], [ɨ], and [ʌ] until you record them, or you can record the other three now.');
+		expect(text(en)).toContain('You have recorded the seven core vowels, so Ilya now works from your own voice. Record [ɪ], [ɨ], and [ʌ] to complete your profile. If these vowels are still new to you, let Ilya synthesize them until you do.');
 		expect(en).not.toContain('Use what I’ve recorded');
 		const fr = text(html({ language: 'fr', profile: seven }));
 		expect(fr).toContain('Laisser Ilya synthétiser les trois autres');
-		expect(fr.replace(/\u00a0/g, ' ')).toContain('Ilya peut synthétiser [ɪ], [ɨ] et [ʌ] jusqu’à ce que vous les captiez');
+		expect(fr.replace(/\u00a0/g, ' ')).toContain('Captez [ɪ], [ɨ] et [ʌ] pour compléter votre profil. Si ces voyelles vous sont encore nouvelles, laissez Ilya les synthétiser d’ici là.');
 	});
 
 	it('with all ten sung, says so, offers Re-take for the focused vowel and See your vowel space under the buttons, and invites any vowel again', () => {

@@ -81,17 +81,17 @@ describe('the ratified words', () => {
 		const s: FinishEarly = { kind: 'work-out', remaining: ['ɪ', 'ɨ', 'ʌ'], anyUsable: true };
 		expect(finishEarlyText(s, 'en')).toEqual({
 			link: 'Let Ilya synthesize the other three',
-			caption: 'You have recorded the seven core vowels, so your profile is complete. If you wish, Ilya can synthesize [ɪ], [ɨ], and [ʌ] until you record them, or you can record the other three now.'
+			caption: 'You have recorded the seven core vowels, so Ilya now works from your own voice. Record [ɪ], [ɨ], and [ʌ] to complete your profile. If these vowels are still new to you, let Ilya synthesize them until you do.'
 		});
 		expect(finishEarlyText(s, 'fr').link).toBe('Laisser Ilya synthétiser les trois autres');
-		expect(finishEarlyText(s, 'fr').caption).toMatch(/^Vous avez capté les sept voyelles de base : votre profil est complet\. Si vous le souhaitez, Ilya peut synthétiser \[ɪ\], \[ɨ\] et \[ʌ\] jusqu’à ce que vous les captiez/);
+		expect(finishEarlyText(s, 'fr').caption).toMatch(/^Vous avez capté les sept voyelles de base : Ilya travaille maintenant à partir de votre propre voix\. Captez \[ɪ\], \[ɨ\] et \[ʌ\] pour compléter votre profil\. Si ces voyelles vous sont encore nouvelles, laissez Ilya les synthétiser d’ici là\./);
 	});
 
 	it('synthesize, two and one left', () => {
 		expect(finishEarlyText({ kind: 'work-out', remaining: ['ɪ', 'ʌ'], anyUsable: true }, 'en').link).toBe('Let Ilya synthesize the other two');
 		expect(finishEarlyText({ kind: 'work-out', remaining: ['ɪ', 'ʌ'], anyUsable: true }, 'fr').link).toBe('Laisser Ilya synthétiser les deux autres');
 		const one: FinishEarly = { kind: 'work-out', remaining: ['ʌ'], anyUsable: true };
-		expect(finishEarlyText(one, 'en')).toEqual({ link: 'Let Ilya synthesize the last one', caption: 'You have recorded the seven core vowels, so your profile is complete. If you wish, Ilya can synthesize [ʌ] until you record it, or you can record it now.' });
+		expect(finishEarlyText(one, 'en')).toEqual({ link: 'Let Ilya synthesize the last one', caption: 'You have recorded the seven core vowels, so Ilya now works from your own voice. Record [ʌ] to complete your profile. If this vowel is still new to you, let Ilya synthesize it until you do.' });
 		expect(finishEarlyText(one, 'fr').link).toBe('Laisser Ilya synthétiser la dernière');
 	});
 
