@@ -1,7 +1,7 @@
 # Changes by the Ilya project
 
 This copy of homr-web 0.2.0 (commit `cb333a5`) was changed by the Ilya
-project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, and 2026-10-11 and is published as `0.2.0-ilya.7`. It is not a release
+project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, and 2026-12-20 and is published as `0.2.0-ilya.8`. It is not a release
 by homr-web's author. It stays under the GNU Affero General Public License
 version 3, as homr and homr-web are; LICENSE and NOTICE are unchanged.
 
@@ -66,6 +66,9 @@ All homr paths are at commit `560ca5c` unless said otherwise.
 | `README.md`, `package.json` (0.2.0-ilya.6) | version `0.2.0-ilya.6` | none |
 | `src/geometry/braces.ts` (0.2.0-ilya.7) | the new `pianoBracedAtTheBottom`; `findBracesBracketsAndGrandStaffLines`, on a page that prints the voice above the piano, regroups a system of three staffs read as a grand staff over a single one | none: a departure from homr main, `homr/brace_dot_detection.py` and `MultiStaff.create_grandstaffs` in `homr/model.py` |
 | `README.md`, `package.json` (0.2.0-ilya.7) | version `0.2.0-ilya.7` | none |
+| `src/musicxml/generate-main.ts` (0.2.0-ilya.8) | `buildNoteChord` leaves out a rest whose group lasts 0 and logs a warning, where homr main asserts and the page is lost | none: a departure from homr main, `homr/music_xml_generator.py` `build_note_chord` |
+| `src/internal.ts` (0.2.0-ilya.8) | exports `musicxml/generate-main.js`, so Ilya's tests can drive homr main's writer | none (exports only) |
+| `README.md`, `package.json` (0.2.0-ilya.8) | version `0.2.0-ilya.8` | none |
 
 ## Not ported
 
@@ -253,3 +256,19 @@ braced to the piano's upper staff while the lower stands alone. A page with
 no single staff directly above a grand staff, a system of any other shape,
 and model 396 are read as before.
 
+## 0.2.0-ilya.8, 2026-12-20
+
+One departure from homr main, with `model: "465"` only, found on photographs
+of scores (Ilya lane 175).
+
+**A rest that lasts 0.** homr main's `build_note_chord` groups a chord's
+notes and rests by length and asserts that a group holding a rest lasts
+longer than 0. A grace rest (a rhythm such as `rest_8G`) lasts 0, so where
+the transformer reads one, the assertion fails, `generateMusicXmlMain`
+throws `AssertionError: a rest group lasts 0`, and the whole page is lost.
+On a photograph of *Sunless* no. 1, page 63, one such symbol lost the page.
+
+Now that rest is left out, with a warning in the log, and the chord's notes,
+the rest of the measure, and the page are written as before. A musician
+reads a rest with no length as nothing to perform. A chord with no rest
+that lasts 0, and model 396, are read as before.

@@ -1,4 +1,4 @@
-// Added by the Ilya project, 2026-10-05: port of homr main's music_xml_generator.py (commit 560ca5c), used with model 465. 0.2.0-ilya.4 (2026-10-06): a clef read inside a chord of notes is written as a clef, not taken for a rest; barLengthsMain.
+// Added by the Ilya project, 2026-10-05: port of homr main's music_xml_generator.py (commit 560ca5c), used with model 465. 0.2.0-ilya.4 (2026-10-06): a clef read inside a chord of notes is written as a clef, not taken for a rest; barLengthsMain. 0.2.0-ilya.8 (2026-12-20): a rest that lasts 0 is left out, not asserted.
 /**
  * Port of homr main's music_xml_generator.py (commit 560ca5c) with the
  * default XmlGeneratorArguments. It differs from the 0.7.0 generator in
@@ -573,10 +573,12 @@ function buildNoteChord(
       );
     }
     const [rest] = rests;
-    if (rest !== undefined) {
-      if (compareRatio(group.fraction, ZERO) <= 0) {
-        throw new MusicXmlError("AssertionError: a rest group lasts 0");
-      }
+    // 0.2.0-ilya.8: homr main asserts that a rest's group lasts longer than 0
+    // and so loses the whole page to one grace rest the transformer misread.
+    // Here the rest is left out and the page kept.
+    if (rest !== undefined && compareRatio(group.fraction, ZERO) <= 0) {
+      log(`WARNING rest that lasts 0 left out ${symbolText(rest)}`);
+    } else if (rest !== undefined) {
       if (notes.length > 0) {
         result.push(backup(group.fraction, state));
       }

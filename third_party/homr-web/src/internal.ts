@@ -1,4 +1,4 @@
-// Changed by the Ilya project, 2026-10-05: exports model/homr-version.js.
+// Changed by the Ilya project, 2026-10-05: exports model/homr-version.js. 2026-12-20 (0.2.0-ilya.8): exports musicxml/generate-main.js.
 /**
  * Every module of the port, for the bench page and for anyone porting the
  * next homr release: `homr-web/internal`. Outside semver; names here change
@@ -55,6 +55,7 @@ export * from "./models/onnx-metadata.js";
 export * from "./models/session.js";
 export * from "./models/store.js";
 export * from "./musicxml/generate.js";
+export * from "./musicxml/generate-main.js";
 export * from "./musicxml/xml.js";
 export * from "./ocr/clipper-offset.js";
 export * from "./ocr/ctc.js";

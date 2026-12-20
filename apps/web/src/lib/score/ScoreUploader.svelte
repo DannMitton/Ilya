@@ -52,6 +52,8 @@
 	branch table behind the whole decision, including what happens where
 	NEITHER reading answers.
 
+	Lane 175: a picture skips that check and goes to the reader (`firstReading`).
+
 	2026-10-27, ruled by Dann: THE OLD PAGE READER'S ROUTE (`?reader=ilya`) IS
 	RETIRED. Its `asking` state (a picture's clef and key questions), its read
 	report, and the worker behind them are gone from this file; a scan goes to
@@ -64,7 +66,6 @@
 	import { WorkerScoreReader } from '$lib/reader/score-reader';
 	import { WebmscoreMsczConverter } from '$lib/reader/mscz-converter';
 	import { inkPng, toGreyscalePng } from '$lib/reader/page-image';
-	import { hasStaves } from '$lib/reader/staff-detect';
 	import { routePdf, type PdfRoute } from '$lib/score/ingestion/first-staved-page';
 	import { photoWorkerArgs, readScanAsScore, readingWait } from '$lib/omr/scan';
 	import { restoreStoredScan, type KeptReading } from '$lib/omr/restore';
@@ -78,7 +79,7 @@
 		type IngestOutcome,
 	} from './ingestion/ingest';
 	import { detectScoreFormat, isHeifImage, SNIFF_LENGTH } from './ingestion/format-detection';
-	import { decidePoemOrScore } from './ingestion/poem-or-score';
+	import { decidePoemOrScore, firstReading } from './ingestion/poem-or-score';
 	import { dictionaryGuardMode, isKnownWordForGuard } from './ingestion/ocr-guard';
 	import { isKnownWord } from '$lib/pipeline';
 	import type { PageProvenance } from '$lib/library/types';
@@ -185,8 +186,9 @@
 	 * THE ONE WAY IN, N.108 increment 2. `RootPanel`'s field takes the drop and
 	 * the pick; `+page.svelte` calls this on the instance.
 	 *
-	 * N.146: A PDF OR A PICTURE NO LONGER ASKS. A picture goes to `hasStaves`
-	 * (`reader/staff-detect.ts`), a PDF to `routePdf` (`ingestion/first-staved-page.ts`:
+	 * N.146: A PDF OR A PICTURE NO LONGER ASKS. A picture goes straight to the
+	 * reader (lane 175, `firstReading`: the light staff check refused most
+	 * photographs), a PDF to `routePdf` (`ingestion/first-staved-page.ts`:
 	 * staves in its first four pages, or no text layer; rows 44, 45). Reader-bound
 	 * (homr, `$lib/omr/scan.ts`, every page, ingested as a dropped MusicXML file
 	 * is, no clef-and-key question): homr finding no music falls through to the
@@ -211,9 +213,9 @@
 			return;
 		}
 		const { ink } = rasterized;
-		const route = 'route' in rasterized ? rasterized.route : null;
-		const stavesFound = route ? route.to === 'reader' && route.stavesFound : true;
-		if (route ? route.to === 'reader' : await hasStaves(ink)) {
+		const route = rasterized.route ?? null;
+		const stavesFound = route?.to === 'reader' && route.stavesFound;
+		if (firstReading(kind, route) === 'reader') {
 			await readScanAsScore(file, kind, {
 				busy: (key) => (ui = { kind: 'busy', label: '', key }),
 				ingest: async (xml, reading) => {
@@ -221,16 +223,12 @@
 					if (ui.kind === 'arrived') ui = { ...ui, scanKind: kind };
 					announceArrival({ file, reading });
 				},
-				poem: () => (kind === 'pdf' ? readPdfAsPoem(file, ink, stavesFound, stavesFound ? false : null) : readAsPoemByOcr(inkPng(file, ink), null, true, false)),
+				poem: () => (kind === 'pdf' ? readPdfAsPoem(file, ink, stavesFound, stavesFound ? false : null) : readAsPoemByOcr(inkPng(file, ink), null, false, null)),
 				fail: () => (ui = { kind: 'error', message: T('upload.err.parseFailed') }),
 			});
 			return;
 		}
-		if (kind === 'pdf') {
-			await readPdfAsPoem(file, ink, false, null);
-		} else {
-			await readAsPoemByOcr(inkPng(file, ink), null, false, null);
-		}
+		await readPdfAsPoem(file, ink, false, null);
 	}
 
 	/**
