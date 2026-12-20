@@ -1537,8 +1537,8 @@ const strings: Record<string, Record<Language, string>> = {
 	//    verbatim except profile.withheld.*, which carries Dann's own French,
 	//    migrated verbatim from the old inline WITHHELD_COPY object) ──────
 	'profile.subtitleNamed': { en: 'Resonance profile: a map of {voice}\u2019s resonances', fr: 'Profil de résonances\u00a0: une carte des résonances de la voix \u00ab\u00a0{voice}\u00a0\u00bb' },
-	// Lane 171, PENDING Dann's ruling (Fable's pick, card 2026-12-20): no voice values at all, so no map to claim; an invitation instead.
-	'profile.subtitleNoVoice': { en: 'Resonance profile. Set up your voice in VOICE to see your resonances on this score.', fr: 'Profil de résonances. Établissez votre voix dans VOIX pour voir vos résonances sur cette partition.' },
+	// Lane 171, RULED by Dann 2026-12-20 18:29 UTC (card, option C): no voice values at all, so no map to claim. Fits one line in capitals at desktop width, EN and FR.
+	'profile.subtitleNoVoice': { en: 'Your resonances can appear here. In VOICE, intone your vowels in fry or choose a voice type.', fr: 'Vos résonances pourront paraître ici. Dans VOIX\u00a0: voyelles en friture ou type de voix.' },
 	'profile.subtitleYours': { en: 'Resonance profile: a map of your voice\u2019s resonances', fr: 'Profil de résonances\u00a0: une carte des résonances de votre voix' },
 	// QUEUE row 166, RATIFIED by Dann 2026-11-10 (12:54 to 12:59): printed in place of the two above when the voice has only placeholder values (`melody/subtitle.ts`).
 	'profile.subtitlePlaceholder': { en: 'Resonance profile: research-based values for a {voiceType} voice. These are not yet your personal resonances.', fr: 'Profil de résonances\u00a0: des valeurs fondées sur la recherche pour le type de voix {voiceType}. Ce ne sont pas encore vos résonances personnelles.' },
