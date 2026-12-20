@@ -346,7 +346,8 @@
 		font-style: italic;
 	}
 
-	/* The foot: a hairline across the full measure, two justified paragraphs, and the text stops 150 px clear of Begin rather than wrapping around it. */
+	/* The foot: a hairline across the full measure, two paragraphs set ragged right, and the text stops 150 px clear of Begin rather than wrapping around it.
+	   Ragged right, not justified (lane 171, Dann 2026-12-19): at 11 px in a 530 px measure, with an unbreakable title, justification opened wide word gaps in both languages. */
 	.foot {
 		position: absolute;
 		left: 40px;
@@ -360,7 +361,7 @@
 	}
 	.foot p {
 		margin: 0;
-		text-align: justify;
+		text-align: left;
 	}
 	.foot .canada {
 		margin-top: 10px;
@@ -436,12 +437,6 @@
 			order: 2;
 			margin: 0 20px;
 			padding-right: 0;
-		}
-	}
-	/* 11 px justified in a narrow measure opens rivers. */
-	@media screen and (max-width: 560px) {
-		.foot p {
-			text-align: left;
 		}
 	}
 	/* Dann's title is 234 px wide at 11 px (MEASURED, 2026-12-04, in the English and the French sheet alike: the same string). The foot's measure on a phone is the stage's width less 40 px, so it overflows

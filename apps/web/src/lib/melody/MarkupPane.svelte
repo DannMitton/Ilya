@@ -891,7 +891,7 @@
 	// The running head for pages 2+: Text's "Composer | Poet — Title", one
 	// head for all three tabs (QUEUE row 64; Dann 2026-10-11 03:23). With no
 	// title it falls back to the profile subtitle, as it did before.
-	const runningHeader = $derived(formatRunningHeader(composer, scoreTitle ?? '', poet) || subtitle);
+	const runningHeader = $derived(formatRunningHeader(composer, scoreTitle ?? '', poet, language) || subtitle);
 	const tabName = $derived(T('tab.markedScore'));
 </script>
 

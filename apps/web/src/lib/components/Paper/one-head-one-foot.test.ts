@@ -42,10 +42,17 @@ describe('one running head for all three tabs', () => {
 	});
 
 	it('prints the piece as Text does, composer and poet before the title', () => {
-		expect(markup).toContain("formatRunningHeader(composer, scoreTitle ?? '', poet)");
-		expect(insights).toContain("formatRunningHeader(composer, scoreTitle ?? '', poet)");
+		expect(markup).toContain("formatRunningHeader(composer, scoreTitle ?? '', poet, language)");
+		expect(insights).toContain("formatRunningHeader(composer, scoreTitle ?? '', poet, language)");
 		expect(formatRunningHeader('Modest Mussorgsky', 'Without Sun, no. 1', 'Arseny Golenishchev-Kutuzov')).toBe(
 			'MUSSORGSKY | GOLENISHCHEV-KUTUZOV | WITHOUT SUN, NO. 1',
+		);
+		// Lane 171: the French page prints the French spelling, as its title page does.
+		expect(formatRunningHeader('Pyotr Tchaikovsky (1840–1893)', 'Серенада Дон-Жуана', '', 'fr')).toBe(
+			'TCHAÏKOVSKI | СЕРЕНАДА ДОН-ЖУАНА',
+		);
+		expect(formatRunningHeader('Pyotr Tchaikovsky (1840–1893)', 'Серенада Дон-Жуана', '', 'en')).toBe(
+			'TCHAIKOVSKY | СЕРЕНАДА ДОН-ЖУАНА',
 		);
 	});
 

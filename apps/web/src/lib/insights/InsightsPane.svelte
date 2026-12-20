@@ -452,7 +452,7 @@
 	});
 	const totalPages = $derived(pages.length);
 
-	const runningHeader = $derived(formatRunningHeader(composer, scoreTitle ?? '', poet));
+	const runningHeader = $derived(formatRunningHeader(composer, scoreTitle ?? '', poet, language));
 	const tryKey = (stop: KeyChoice) => keyRuler?.tryKey(stop);
 </script>
 

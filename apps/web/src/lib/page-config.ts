@@ -9,6 +9,9 @@
  * and the next row starts below it. Text's page slicing is `page-fit.ts`.
  */
 
+import type { Language } from './i18n';
+import { COMPOSERS, POETS, formatNameForPaper } from './composers-poets';
+
 // ── Page dimensions (px at 96dpi) ────────────────────────────────
 
 export const PAGE_SIZES = {
@@ -200,19 +203,21 @@ export function extractSurnameCased(name: string): string {
  * Poet omitted if empty. Composer omitted if empty.
  * If title is empty, returns empty string.
  */
-export function formatRunningHeader(composer: string, title: string, poet?: string): string {
+export function formatRunningHeader(composer: string, title: string, poet?: string, language?: Language): string {
 	if (!title.trim()) {
 		return '';
 	}
 
 	const titleUpper = title.trim().toUpperCase();
 
+	// Lane 171: a listed name prints in the reader's own spelling, as the title page does
+	// (TCHAÏKOVSKI in French). Storage keeps the English form; unlisted names pass through.
 	const nameParts: string[] = [];
 	if (composer.trim()) {
-		nameParts.push(extractSurname(composer));
+		nameParts.push(extractSurname(formatNameForPaper(composer, COMPOSERS, language)));
 	}
 	if (poet && poet.trim()) {
-		nameParts.push(extractSurname(poet));
+		nameParts.push(extractSurname(formatNameForPaper(poet, POETS, language)));
 	}
 
 	if (nameParts.length === 0) {
