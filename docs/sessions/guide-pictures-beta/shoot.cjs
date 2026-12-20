@@ -212,12 +212,30 @@ S.reading = async (b, L, dev, dn) => {
   }
   await setBand(page, R.INPUT, false);
   await toMelody(page);
+  if (!process.env.NO_LYRICS_FIX) { // the reading skips bar 8's fourth note, so every later syllable sits one note early: clear placements from that note to the end, then place from it (96/96)
+    const h = page.locator('.score-page [data-hit^="m7-"]'); console.log('m7 hits', await h.count());
+    await h.nth(3).scrollIntoViewIfNeeded(); await h.nth(3).click(); await page.locator('.loupe .loupe-body').waitFor({ timeout: 20000 }); await page.waitForTimeout(1000);
+    const lp = page.locator('.loupe').first(); await lp.getByRole('tab', { name: /^(syllables|syllabes)$/i }).first().click(); await page.waitForTimeout(600);
+    const tg = lp.locator('.loupe-syl-toggle'); if ((await tg.getAttribute('aria-expanded')) !== 'true') { await tg.click(); await page.waitForTimeout(1000); }
+    const slots = page.locator('.loupe-syl-slot'); const texts = await slots.allTextContents(); const k = texts.findIndex(t => t.startsWith('серд'));
+    console.log('serd slot', k, texts.slice(k - 3, k + 3));
+    await lp.getByRole('button', { name: /^(Clear placements|Retirer les placements)$/ }).first().click(); await page.waitForTimeout(500);
+    await lp.getByRole('button', { name: /^(to the end|jusqu.à la fin)$/ }).first().click(); await page.waitForTimeout(1200);
+    await page.screenshot({ path: `${OUT}/zz-fix1_${L}.png` });
+    const fh = lp.getByRole('button', { name: /^(Place from here|Placer à partir d.ici)$/ }).first(); console.log('fromHere enabled', await fh.isEnabled());
+    if (process.env.FROM_HERE !== '0') { await fh.click(); await page.waitForTimeout(1500); }
+    await page.screenshot({ path: `${OUT}/zz-fix2_${L}.png` });
+    console.log('UNPLACED NOW', JSON.stringify(await slots.evaluateAll(es => es.map((e, i) => e.classList.contains('is-placed') ? '' : i + ':' + e.textContent).filter(Boolean))));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(800);
+    const cl = page.locator('.loupe').getByRole('button', { name: /^(close|fermer)$/i }).first(); if (await cl.isVisible().catch(() => false)) await cl.click();
+    await page.locator('.score-page').first().evaluate(e => e.scrollIntoView({ block: 'start' })); await page.waitForTimeout(800);
+  }
   await page.locator('.score-page [data-hit]').first().click(); await page.locator('.loupe .loupe-body').waitFor({ timeout: 20000 }); await page.waitForTimeout(1200);
   const tag = page.locator('.loupe').first();
   const next = page.getByRole('button', { name: /^(Next bar|Mesure suivante)/i }).first();
   let found = false;
   const BAR = Number(process.env.BAR ?? 1);
-  if (process.env.SAMPLE) { for (let i = 0; i < 10; i++) { await shot(page, `zz-bar-${i}_${L}_${dn}`, [tag], 4); await next.click().catch(() => {}); await page.waitForTimeout(900); } await ctx.close(); return; }
+  if (process.env.SAMPLE) { for (let i = 0; i < 18; i++) { await shot(page, `zz-bar-${i}_${L}_${dn}`, [tag], 4); await next.click().catch(() => {}); await page.waitForTimeout(900); } await ctx.close(); return; }
   for (let i = 0; i < BAR; i++) { await next.click().catch(() => {}); await page.waitForTimeout(900); }
   console.log('short bar found', found);
   await shot(page, `qs-reading-2-loupe_${L}_${dn}`, [tag], 0);
@@ -227,6 +245,10 @@ S.reading = async (b, L, dev, dn) => {
     const tg = tag.locator('.loupe-syl-toggle'); if ((await tg.getAttribute('aria-expanded')) !== 'true') { await tg.click(); await page.waitForTimeout(1200); }
     await shot(page, name, [tag], 0);
   };
+  if (process.env.PROBE_SYL) { await tag.getByRole('tab', { name: /^(syllables|syllabes)$/i }).first().click(); await page.waitForTimeout(800);
+    const tg = tag.locator('.loupe-syl-toggle'); if ((await tg.getAttribute('aria-expanded')) !== 'true') { await tg.click(); await page.waitForTimeout(1200); }
+    const info = await page.locator('.loupe-syl-slot').evaluateAll(es => es.map((e, i) => (e.classList.contains('is-placed') ? '' : 'UNPLACED ') + i + ':' + e.textContent).filter(x => x.startsWith('UNPLACED')));
+    console.log('SLOTS', await page.locator('.loupe-syl-slot').count(), JSON.stringify(info)); await ctx.close(); return; }
   await pane(/^corrections$/i, `qs-reading-4-corrections_${L}_${dn}`);
   await pane(/^(syllables|syllabes)$/i, `qs-reading-5-syllables_${L}_${dn}`);
   await ctx.close();
