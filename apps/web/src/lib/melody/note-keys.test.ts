@@ -17,3 +17,17 @@ describe('seatNotes', () => {
 		expect(seatNotes(svg, names, true)).toBe(seatNotes(svg, names, true));
 	});
 });
+
+describe('hideGlyphs (lane 172, screen-reader pass)', () => {
+	it('hides a text that draws only music-font glyphs, and leaves lyrics and bar numbers readable', async () => {
+		const { hideGlyphs } = await import('./note-keys');
+		const page = '<svg><text x="1">\uE050</text><text x="2">&#xE0A4; </text><text x="3">Ком</text><text x="4">4</text><text x="5"></text></svg>';
+		const out = hideGlyphs(page);
+		expect(out).toContain('<text aria-hidden="true" x="1">\uE050</text>');
+		expect(out).toContain('<text aria-hidden="true" x="2">&#xE0A4; </text>');
+		expect(out).toContain('<text x="3">Ком</text>');
+		expect(out).toContain('<text x="4">4</text>');
+		expect(out).toContain('<text x="5"></text>');
+		expect(hideGlyphs(out)).toBe(out);
+	});
+});

@@ -23,6 +23,7 @@
  */
 
 import { t, tv, type Language } from '$lib/i18n';
+import { COMPOSERS, formatNameForPaper } from '$lib/composers-poets';
 
 /** The one separator. Plates B, C and D. */
 const DOT = ' · ';
@@ -39,12 +40,18 @@ function joinParts(parts: readonly (string | null | undefined)[]): string {
  * one; with neither, show nothing under the band. A lone middle dot would be a
  * band reporting punctuation.
  *
+ * THE COMPOSER IS SHOWN IN THE READER'S OWN SPELLING. Storage holds the
+ * English form ("Pyotr Tchaikovsky (1840–1893)", N.78), so the line passes it
+ * through `formatNameForPaper` with the language, as the title page and
+ * INSIGHTS already do: a French reader sees « Piotr Tchaïkovski (1840–1893) ».
+ * A name that matches no list entry passes through as typed. Lane 171.
+ *
  * The `from score` tag is NOT part of this string. It is a tag at the right end
  * of the row with its own recipe (`.meta-from-score`), so the caller draws it
  * beside this line rather than inside it.
  */
-export function pieceStateLine(title: string, composer: string): string {
-	return joinParts([title.trim(), composer.trim()]);
+export function pieceStateLine(title: string, composer: string, language?: Language): string {
+	return joinParts([title.trim(), formatNameForPaper(composer, COMPOSERS, language).trim()]);
 }
 
 /**

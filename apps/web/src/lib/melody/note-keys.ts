@@ -60,12 +60,27 @@ const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
  */
 export function seatNotes(svg: string, names: ReadonlyMap<string, string>, firstPage: boolean): string {
 	let first = firstPage;
-	return svg.replace(/<rect data-hit="([^"]+)"/g, (whole, id: string) => {
+	return hideGlyphs(svg).replace(/<rect data-hit="([^"]+)"/g, (whole, id: string) => {
 		const name = names.get(id.replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
 		if (!name) return whole;
 		const stop = first ? '0' : '-1';
 		first = false;
 		return `${whole} role="button" aria-label="${attr(name)}" tabindex="${stop}"`;
+	});
+}
+
+/** A music-font glyph: a code point in the Private Use Area (SMuFL), written raw or as a character reference. */
+const GLYPH = /[\uE000-\uF8FF]|&#x[Ee][0-9A-Fa-f]{3};|&#x[Ff][0-8][0-9A-Fa-f]{2};/;
+
+/**
+ * Lane 172 (screen-reader pass): a `<text>` that draws only notation glyphs (clefs, noteheads, flags, rests,
+ * accidentals) is hidden from assistive technology. A screen reader has nothing to say for a private-use
+ * code point, so it read blanks or "unknown" between the named notes. Lyrics and bar numbers stay readable.
+ */
+export function hideGlyphs(svg: string): string {
+	return svg.replace(/<text(?![^>]*aria-hidden)([^>]*)>([^<]*)<\/text>/g, (whole, attrs: string, body: string) => {
+		const glyphsOnly = body.trim() !== '' && [...body.replace(/&#[^;]+;/g, (e) => (GLYPH.test(e) ? '' : e))].every((c) => GLYPH.test(c) || /\s/.test(c));
+		return glyphsOnly ? `<text aria-hidden="true"${attrs}>${body}</text>` : whole;
 	});
 }
 

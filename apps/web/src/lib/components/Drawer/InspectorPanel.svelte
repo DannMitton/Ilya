@@ -1104,7 +1104,7 @@
 
 			<div
 				class="ribbon-body"
-				role="listbox"
+				role="toolbar"
 				aria-label={t('inspector.ribbon', language)}
 				aria-orientation="horizontal"
 				onkeydown={handleRibbonKeydown}
@@ -1119,8 +1119,7 @@
 						<div class="clitic-atom-wrap">
 							<button
 								class="atom clitic-atom"
-								role="option"
-								aria-selected={false}
+								aria-pressed={false}
 								aria-label={t('inspector.cliticArrow.enclitic', language)}
 								tabindex={focusedCellIndex === arrowEntry.index ? 0 : -1}
 								data-cell-id="{word.lineIndex}-{word.wordIndex}-{arrowEntry.index}"
@@ -1136,7 +1135,7 @@
 				<!-- Syllable columns -->
 				{#if showSyllableGroups}
 					{#each syllableGroups as group, gi}
-						<div class="syllable-column" role="group" aria-label="Syllable {group.syllableIndex + 1}">
+						<div class="syllable-column" role="group" aria-label="{t('inspector.syllable', language)} {group.syllableIndex + 1}">
 							<!-- Rubric label (Grayson positional, display only) -->
 							<div class="rubric-label">
 								{#if isClitic}
@@ -1170,8 +1169,7 @@
 											class:draggable={isDraggable}
 											class:drag-highlight={hoverDragIndices.has(re.index)}
 											class:is-dragging={isDragging && hoverDragIndices.has(re.index)}
-											role="option"
-											aria-selected={selectedCellIndex === re.index}
+											aria-pressed={selectedCellIndex === re.index}
 											tabindex={focusedCellIndex === re.index ? 0 : -1}
 											data-cell-id="{word.lineIndex}-{word.wordIndex}-{re.index}" aria-label={re.ipa ? undefined : `${re.char}, ${t('inspector.noSound', language)}`}
 											onclick={() => handleCellClick(re.index)}
@@ -1220,7 +1218,7 @@
 										class="stress-circle"
 										class:is-stressed={group.syllableIndex === word.stressIndex}
 										class:is-assigning={assigningSyllable === group.syllableIndex}
-										aria-label="{t('inspector.syllable', language)} {group.syllableIndex + 1}"
+										aria-label={t('a11y.stressHere', language)} aria-pressed={group.syllableIndex === word.stressIndex}
 										onclick={() => handleCircleClick(group.syllableIndex)}
 									>
 										{#if group.syllableIndex === word.stressIndex}
@@ -1244,8 +1242,7 @@
 										class="atom"
 										class:selected={selectedCellIndex === re.index}
 										class:has-blurb={re.entry ? hasBlurb(re.entry) : false}
-										role="option"
-										aria-selected={selectedCellIndex === re.index}
+										aria-pressed={selectedCellIndex === re.index}
 										tabindex={focusedCellIndex === re.index ? 0 : -1}
 										data-cell-id="{word.lineIndex}-{word.wordIndex}-{re.index}" aria-label={re.ipa ? undefined : `${re.char}, ${t('inspector.noSound', language)}`}
 										onclick={() => handleCellClick(re.index)}
@@ -1269,8 +1266,7 @@
 						<div class="clitic-atom-wrap">
 							<button
 								class="atom clitic-atom"
-								role="option"
-								aria-selected={false}
+								aria-pressed={false}
 								aria-label={t('inspector.cliticArrow.proclitic', language)}
 								tabindex={focusedCellIndex === arrowEntry.index ? 0 : -1}
 								data-cell-id="{word.lineIndex}-{word.wordIndex}-{arrowEntry.index}"

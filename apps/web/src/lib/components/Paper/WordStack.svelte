@@ -151,7 +151,6 @@
 	data-word-index={probe ? undefined : `${word.lineIndex}-${word.wordIndex}`}
 	onclick={handleClick}
 	onkeydown={handleKeydown}
-	aria-label="{word.cyrillic}: {displayIpa}"
 >
 	<!-- Top-right icon area: provenance icons and/or R sigla -->
 	{#if iconed || spotReconstituted}
@@ -175,19 +174,22 @@
 		</span>
 	{/if}
 
+	<!-- THE SPOKEN ORDER (lane 172, screen-reader pass). A screen reader names the word from its rows in document order, so the
+	     Cyrillic comes first, then the IPA, then the gloss; CSS `order` keeps the drawn order (IPA on top). The Cyrillic carries
+	     lang="ru" so a reader with a Russian voice speaks it as Russian. No aria-label: the name is what is printed (WCAG 2.5.3). -->
+	<!-- Cyrillic row: fixed height, anchor row -->
+	<span class="cyrillic-row" lang={word.latin ? undefined : 'ru'}>
+		{displayCyrillic}
+	</span>
+
 	<!-- IPA row: fixed height -->
 	<span class="ipa-row" class:clitic-ipa={isClitic && !reconActive}>
 		{#if isClitic && !reconActive}
-			<span class="clitic-arrow">{ipaParts.text}</span>{#if ipaParts.brk}<span class="ipa-break">#</span>{/if}
+			<span class="clitic-arrow" aria-hidden="true">{ipaParts.text}</span><span class="sr-only">{t(word.isEnclitic ? 'a11y.enclitic' : 'a11y.proclitic', language)}</span>{#if ipaParts.brk}<span class="ipa-break">#</span>{/if}
 		{:else}
 			<!-- A Latin word with no IPA keeps the row's height, as the gloss row does. -->
 			{ipaParts.text || (word.latin && !ipaParts.brk ? '\u00A0' : '')}{#if ipaParts.brk}<span class="ipa-break">#</span>{/if}
 		{/if}
-	</span>
-
-	<!-- Cyrillic row: fixed height, anchor row -->
-	<span class="cyrillic-row">
-		{displayCyrillic}
 	</span>
 
 	<!-- Gloss row: ALWAYS rendered to reserve vertical space.
@@ -274,6 +276,7 @@
 	}
 
 	.ipa-row {
+		order: 1;
 		font-family: var(--font-sans);
 		font-size: 1rem;
 		color: var(--ink-secondary);
@@ -281,6 +284,7 @@
 	}
 
 	.cyrillic-row {
+		order: 2;
 		font-family: var(--font-serif);
 		font-size: 1rem;
 		font-weight: 600;
@@ -298,6 +302,7 @@
 	}
 
 	.gloss-row {
+		order: 3;
 		font-family: var(--font-serif);
 		font-size: 0.8rem;
 		font-style: italic;

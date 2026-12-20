@@ -74,12 +74,12 @@
 
 {#snippet keyLine(l: { text: string; stop?: KeyChoice })}<p class="forward">{@render rich(l.text)}{#if l.stop && ontry}{' '}<button type="button" class="try-key" onclick={() => ontry?.(l.stop!)}>{T('insights.tryKey')}</button>{/if}</p>{/snippet}
 
-{#snippet heading(text: string | undefined)}{#if text}<p class="section-head">{text}</p>{/if}{/snippet}
+{#snippet heading(text: string | undefined)}{#if text}<p class="section-head" role="heading" aria-level="2">{text}</p>{/if}{/snippet}
 
 {#snippet comment(tag: string, c: RenderedComment, teacher: string | undefined, placeholder: string | undefined, extra: Run[] | undefined, dashed: boolean | undefined)}
 	<!-- QUEUE row 69: a comment resting on a placeholder fR1 is ruled dashed. Row 130: its sentence prints once per vowel on the page, so the rule reads its own flag. -->
 	<div class="comment" class:on-placeholder={!!dashed} data-placeholder={dashed ? 'true' : undefined} data-observation={c.comment.eventId}>
-		<p class="tag">{@render prose(tag)}{' · '}<span class="ipa">[{c.comment.vowel}]</span></p>
+		<p class="tag" role="heading" aria-level="3">{@render prose(tag)}{' · '}<span class="ipa">[{c.comment.vowel}]</span></p>
 		<p class="body">{@render runs(c.frame)}{#if c.consequence.length}{' '}{@render runs(c.consequence)}{/if}{#if c.pointBack}{' '}{@render runs(c.pointBack)}{/if}{#each c.visible as s (s.id)}{' '}{@render runs(s.runs)}{/each}{#if song !== undefined}{' '}<ReportLink subject={{ kind: 'claim', song, place: `${tag} \u00b7 [${c.comment.vowel}]`, claim: said(c.frame, c.consequence, ...(c.pointBack ? [c.pointBack] : []), ...c.visible.map((v) => v.runs)) }} {language} />{/if}</p>
 		<!-- QUEUE row 130: a full entry names the later bars of the same demand, directly after its first paragraph. -->
 		{#if c.alsoAt}<p class="body also-at">{@render runs(c.alsoAt)}</p>{/if}

@@ -481,7 +481,7 @@
 								onclick={() => sections.toggle(id)}
 							>
 								<span class="band-name">{label}</span>
-								<svg class="band-chevron" class:expanded={open} width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg>
+								<svg class="band-chevron" class:expanded={open} aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg>
 							</button>
 						</h2>
 						{#if !open && state}
