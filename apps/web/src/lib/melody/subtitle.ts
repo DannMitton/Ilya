@@ -7,7 +7,9 @@ import { t, type Language } from '$lib/i18n';
 import type { VoiceTypeChoice } from '$lib/voice/profileStore';
 import { chosenTypeLabel, fillVoiceType } from '$lib/voice/voiceTypes';
 
-export function profileSubtitle(o: { generic: boolean; voiceName?: string; voiceType?: VoiceTypeChoice; language: Language }): string {
+export function profileSubtitle(o: { generic: boolean; voiceName?: string; voiceType?: VoiceTypeChoice; language: Language; noValues?: boolean }): string {
+	// Lane 171: with no value for any vowel (nothing sung, no type with research-based values) there is no map to name; invite instead.
+	if (o.noValues && !o.generic) return t('profile.subtitleNoVoice', o.language);
 	const label = o.generic ? chosenTypeLabel(o.voiceType?.voiceType, o.language) : undefined;
 	if (label) return fillVoiceType(t('profile.subtitlePlaceholder', o.language), label, o.language);
 	return o.voiceName ? t('profile.subtitleNamed', o.language).replace('{voice}', o.voiceName) : t('profile.subtitleYours', o.language);

@@ -51,6 +51,19 @@ describe('N.115 Piece’s state line', () => {
 		expect(pieceStateLine('', 'Mussorgsky')).toBe('Mussorgsky');
 	});
 
+	/* Lane 171: storage holds the English form; the line shows the reader's. */
+	it('shows a listed composer in the reader’s own spelling', () => {
+		const stored = 'Pyotr Tchaikovsky (1840–1893)';
+		expect(pieceStateLine('Серенада Дон-Жуана', stored, 'fr')).toBe(
+			'Серенада Дон-Жуана · Piotr Tchaïkovski (1840–1893)'
+		);
+		expect(pieceStateLine('Серенада Дон-Жуана', stored, 'en')).toBe(
+			'Серенада Дон-Жуана · Pyotr Tchaikovsky (1840–1893)'
+		);
+		// A name that matches no entry passes through as typed, in both languages.
+		expect(pieceStateLine('', 'Jane Composer', 'fr')).toBe('Jane Composer');
+	});
+
 	it('says nothing when neither exists', () => {
 		expect(pieceStateLine('', '')).toBe('');
 		expect(pieceStateLine('   ', '  ')).toBe('');

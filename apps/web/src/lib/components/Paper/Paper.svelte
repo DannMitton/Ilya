@@ -149,7 +149,7 @@
 	   the page fills the desk that is left and the width follows one token
 	   rather than a percentage. */
 	const runningHeader = $derived(
-		formatRunningHeader(metadata.composer, metadata.title, metadata.poet)
+		formatRunningHeader(metadata.composer, metadata.title, metadata.poet, language)
 	);
 
 </script>

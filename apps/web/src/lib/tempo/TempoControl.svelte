@@ -28,8 +28,15 @@
 	import { beatGlyph, beatName } from './beat-glyph';
 	import { beatChips, BPM_MAX, BPM_MIN, clampBpm, convertBpm, resetLabelKey, type Beat } from './singer-tempo';
 	import { tempoUi } from './tempo-ui.svelte';
+	import { loadNotationFont } from '$lib/score/notation-fonts';
 
 	let { language }: { language: Language } = $props();
+
+	/* Its beat glyphs are set in Finale Maestro: register the face when the control opens (lane 171). The control is always mounted, so
+	   loading on mount would fetch the face for every visit, song or not. */
+	$effect(() => {
+		if (tempoUi.open) loadNotationFont().catch(() => {});
+	});
 	const T = (key: string) => t(key, language);
 
 	const cur = $derived(tempoUi.current);
