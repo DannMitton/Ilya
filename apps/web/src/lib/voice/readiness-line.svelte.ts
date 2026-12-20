@@ -43,7 +43,9 @@ export function createReadinessLine(ticks: SoftTicks = createSoftTicks()): Readi
 		cancelRaf();
 		const t0 = performance.now();
 		const step = (t: number) => {
-			const elapsed = t - t0;
+			// A frame's timestamp is when the frame began, which can come before `t0`: clamped, or the first dot goes out for a frame
+			// (desk, N.325 live check, 2026-12-20).
+			const elapsed = Math.max(0, t - t0);
 			each?.(elapsed);
 			within = Math.min(to, (elapsed / ms) * to);
 			if (within < to) raf = requestAnimationFrame(step);

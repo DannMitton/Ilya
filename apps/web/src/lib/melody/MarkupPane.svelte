@@ -549,7 +549,7 @@
 	// acoustic claim made.
 	const adapted = $derived(buildVoiceProfileSnapshot(formants, characteristics, voiceName, undefined, voiceType));
 	// The subtitle (see the N.22 note above, which still governs the two named forms; `subtitle.ts`) reads `adapted`, so it sits after it.
-	const subtitle = $derived(profileSubtitle({ generic: adapted.generic, voiceName, voiceType: voiceTypeChoice, language }));
+	const subtitle = $derived(profileSubtitle({ generic: adapted.generic, voiceName, voiceType: voiceTypeChoice, language, noValues: !adapted.completeness.formants }));
 
 	/**
 	 * The vowels the singer SAMPLED, by the one test of "sung" (`isSung`,
@@ -891,7 +891,7 @@
 	// The running head for pages 2+: Text's "Composer | Poet — Title", one
 	// head for all three tabs (QUEUE row 64; Dann 2026-10-11 03:23). With no
 	// title it falls back to the profile subtitle, as it did before.
-	const runningHeader = $derived(formatRunningHeader(composer, scoreTitle ?? '', poet) || subtitle);
+	const runningHeader = $derived(formatRunningHeader(composer, scoreTitle ?? '', poet, language) || subtitle);
 	const tabName = $derived(T('tab.markedScore'));
 </script>
 

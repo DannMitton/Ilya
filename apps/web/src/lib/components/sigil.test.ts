@@ -24,7 +24,7 @@ function walk(dir: string, out: string[] = []): string[] {
 describe('the sigil carries the name alone', () => {
 	it('holds no version in the app bar: the label is "Ilya", and the markup has no year and letter', () => {
 		const src = read('./HeaderBar.svelte');
-		expect(src).toContain('<div class="sigil" aria-label="Ilya">');
+		expect(src).toContain('<div class="sigil" role="img" aria-label="Ilya">'); // lane 172: role="img", so the name is read, not "[ Ilya ]"
 		expect(src).not.toMatch(VERSION_PATTERN);
 		expect(src).not.toContain('sigil-version');
 	});

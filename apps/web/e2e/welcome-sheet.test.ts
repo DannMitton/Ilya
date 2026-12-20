@@ -166,7 +166,7 @@ const CAUTION = {
 } as const;
 const FOOT = {
 	en: {
-		credit: ["Made by Dann Mitton, voice teacher and researcher, on the method in Craig Grayson's Russian Lyric Diction (Washington, 2012) and his own Sung Russian for the Low Male Voice Classical Singer (Toronto, 2020)."],
+		credit: ["Made by Dann Mitton, voice teacher and researcher, on the method in Craig Grayson’s Russian Lyric Diction (Washington, 2012) and his own Sung Russian for the Low Male Voice Classical Singer (Toronto, 2020)."],
 		canada: 'Made with love in Canada, in English and French.',
 		licence: 'Free and open source under the GNU Affero General Public License, version 3.',
 		begin: 'Begin'
@@ -252,8 +252,9 @@ test.describe('type, colour, and place, measured at 1280 x 800', () => {
 		expect(await style(page, '.sheet .foot', ['font-size', 'line-height', 'color', 'border-top-color', 'border-top-width', 'padding-right'])).toEqual({
 			'font-size': '11px', 'line-height': '17px', color: TERTIARY, 'border-top-color': SAGE_HEAD, 'border-top-width': '1px', 'padding-right': '150px'
 		});
-		expect(await style(page, '.sheet .credit', ['text-align'])).toEqual({ 'text-align': 'justify' });
-		expect(await style(page, '.sheet .canada', ['text-align'])).toEqual({ 'text-align': 'justify' });
+		// Lane 171: ragged right; justification opened wide word gaps in the credit line.
+		expect(await style(page, '.sheet .credit', ['text-align'])).toEqual({ 'text-align': 'left' });
+		expect(await style(page, '.sheet .canada', ['text-align'])).toEqual({ 'text-align': 'left' });
 		expect(await style(page, '.sheet .go', ['font-size', 'font-weight', 'color', 'background-color', 'padding', 'border-top-left-radius'])).toEqual({
 			'font-size': '16px', 'font-weight': '600', color: CREAM, 'background-color': SAGE_JEWEL, padding: '13px 32px', 'border-top-left-radius': '999px'
 		});

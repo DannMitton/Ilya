@@ -1720,7 +1720,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		shownPoem.split('\n').filter((l) => l.trim() !== '').length
 	);
 
-	const pieceStateText = $derived(pieceStateLine(doc.metadata.title, doc.metadata.composer));
+	const pieceStateText = $derived(pieceStateLine(doc.metadata.title, doc.metadata.composer, language));
 
 	const inputStateText = $derived(
 		inputStateLine(

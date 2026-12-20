@@ -13,6 +13,12 @@ describe('row 166: MELODY\'s subtitle', () => {
 		expect(profileSubtitle({ generic: false, language: 'en' })).toBe('Resonance profile: a map of your voice\u2019s resonances');
 		expect(profileSubtitle({ generic: true, voiceName: 'Dann', language: 'en' })).toBe('Resonance profile: a map of Dann\u2019s resonances');
 	});
+	it('with no value for any vowel the line invites rather than claims a map (lane 171), EN and FR', () => {
+		expect(profileSubtitle({ generic: false, noValues: true, language: 'en' })).toBe('Your resonances can appear here. In VOICE, intone your vowels in fry or choose a voice type.');
+		expect(profileSubtitle({ generic: false, noValues: true, voiceName: 'Voice 1', language: 'fr' })).toBe('Vos résonances pourront paraître ici. Dans VOIX\u00a0: voyelles en friture ou type de voix.');
+		// Values present: the ratified lines stand.
+		expect(profileSubtitle({ generic: false, noValues: false, language: 'en' })).toBe('Resonance profile: a map of your voice\u2019s resonances');
+	});
 	it('a bass who typed their own words still reads "bass": the label is the staff, never the typed text (lane 74, item 3)', () => {
 		const o = { generic: true, voiceType: { voiceType: 'bass', voiceTypeSpecific: 'other', voiceTypeOther: 'octaviste' }, language: 'fr' } as const;
 		expect(profileSubtitle(o)).toBe('Profil de résonances\u00a0: des valeurs fondées sur la recherche pour le type de voix basse. Ce ne sont pas encore vos résonances personnelles.');
