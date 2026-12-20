@@ -3558,7 +3558,7 @@ SOFTWARE.
 
 
 ==============================================================================
-homr-web 0.2.0-ilya.7
+homr-web 0.2.0-ilya.8
 Licence: AGPL-3.0-only
 In Ilya: Reads a scanned score (Ilya’s changed copy, source in third_party/homr-web/).
 ==============================================================================

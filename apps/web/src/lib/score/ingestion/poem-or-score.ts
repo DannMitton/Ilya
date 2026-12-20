@@ -22,6 +22,7 @@
  */
 
 import { passesRussianGuard } from './ocr-guard';
+import type { PdfRoute } from './first-staved-page';
 
 export interface PoemOrScoreOutcome {
 	/** Did `staff-detect.ts`'s light check find staves on this page? */
@@ -59,4 +60,21 @@ export function decidePoemOrScore(
 		return { kind: 'poem', source: 'ocr', text: outcome.ocrText };
 	}
 	return { kind: 'unreadable' };
+}
+
+/**
+ * Lane 175: WHICH READING `take()` TRIES FIRST. A picture goes to the reader
+ * whatever the light staff check would say, as an image-only PDF already does
+ * (QUEUE row 45, `first-staved-page.ts`). The check (`staff-detect.ts`) asks
+ * for one staff line darkening 40 percent of the full width in a single pixel
+ * row, and a photograph's margins and tilt break that: it refused 29 of the
+ * project's 47 test photos, most of which the reader reads. A picture has no
+ * text layer, so it cannot be a typed poem; a photographed poem is answered
+ * `not_music` by the reader, and the poem route then runs as before.
+ *
+ * A PDF keeps its own route (`routePdf`, rows 44 and 45).
+ */
+export function firstReading(kind: 'image' | 'pdf', pdfRoute: PdfRoute | null): 'reader' | 'poem' {
+	if (kind === 'image') return 'reader';
+	return pdfRoute?.to === 'reader' ? 'reader' : 'poem';
 }

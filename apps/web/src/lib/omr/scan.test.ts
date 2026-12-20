@@ -83,11 +83,23 @@ describe('readScanAsScore', () => {
 		expect(calls).toEqual(['busy upload.status.preparingReader', 'poem']);
 	});
 
-	it('shows the failure for any other error, and never the poem route', async () => {
+	it('shows the failure for any other error on a PDF, and never the poem route', async () => {
 		quiet();
-		const { h, calls } = hooks();
-		await readScanAsScore(scan, 'image', h, async () => ({ ok: false, error: 'engine_missing', log: '' }));
-		expect(calls).toEqual(['busy upload.status.preparingReader', 'fail']);
+		for (const error of ['engine_missing', 'start_failed', 'bad_input']) {
+			const { h, calls } = hooks();
+			await readScanAsScore(scan, 'pdf', h, async () => ({ ok: false, error, log: '' }) as OmrReadResult);
+			expect(calls).toEqual(['busy upload.status.preparingReader', 'fail']);
+		}
+	});
+
+	it('lane 175: tries the poem route for a picture on any failure, the models unreachable included', async () => {
+		quiet();
+		const photo = new File([new Uint8Array([1, 2, 3])], 'poem.jpg', { type: 'image/jpeg' });
+		for (const error of ['not_music', 'engine_missing', 'start_failed', 'bad_input']) {
+			const { h, calls } = hooks();
+			await readScanAsScore(photo, 'image', h, async () => ({ ok: false, error, log: '' }) as OmrReadResult);
+			expect(calls).toEqual(['busy upload.status.preparingReader', 'poem']);
+		}
 	});
 });
 

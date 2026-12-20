@@ -11,7 +11,7 @@
  * (`NEVER_KNOWN`) to stand in for a reading that is mostly not Russian words.
  */
 import { describe, it, expect } from 'vitest';
-import { decidePoemOrScore, type PoemOrScoreOutcome } from './poem-or-score';
+import { decidePoemOrScore, firstReading, type PoemOrScoreOutcome } from './poem-or-score';
 
 const outcome = (over: Partial<PoemOrScoreOutcome>): PoemOrScoreOutcome => ({
 	stavesFound: false,
@@ -128,5 +128,17 @@ describe('N.146 decidePoemOrScore', () => {
 			source: 'ocr',
 			text: 'три слова тут'
 		});
+	});
+});
+
+describe('lane 175 firstReading', () => {
+	it('sends a picture to the reader, with no staff check to pass', () => {
+		expect(firstReading('image', null)).toBe('reader');
+	});
+	it('sends a PDF where its own route says', () => {
+		expect(firstReading('pdf', { to: 'reader', stavesFound: true })).toBe('reader');
+		expect(firstReading('pdf', { to: 'reader', stavesFound: false })).toBe('reader');
+		expect(firstReading('pdf', { to: 'poem' })).toBe('poem');
+		expect(firstReading('pdf', null)).toBe('poem');
 	});
 });

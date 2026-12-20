@@ -102,3 +102,22 @@ test('a HEIC poem with no staves reaches tesseract as a PNG', async ({ page }) =
 	const origin = new URL(page.url()).origin;
 	expect(requests.filter((u) => !u.startsWith(origin) && !u.startsWith('data:') && !u.startsWith('blob:')), 'requests to other origins').toEqual([]);
 });
+
+// Lane 175: with the reader's model host blocked, a photographed poem still lands as a poem (a picture takes the poem route on any reader failure).
+test('a HEIC poem lands as a poem when the reader cannot fetch its models', async ({ page }) => {
+	test.setTimeout(240_000);
+	const blocked: string[] = [];
+	// homr's models only: the photo reader's own files (`/omr/models/underlay/`) stay served, as they are from the app's own origin in production
+	await page.route((url) => /\/omr\/models\/(?!underlay\/)|huggingface|ilya-models/.test(url.href), (route) => {
+		blocked.push(route.request().url());
+		return route.abort('internetdisconnected');
+	});
+	const { consoleLines } = await open(page);
+	await page.locator('input.hidden-input').setInputFiles(`${FIXTURES}/poem-page.heic`);
+	const poem = page.getByRole('textbox', { name: 'Poem' });
+	await expect(poem).not.toHaveValue('', { timeout: 200_000 });
+	console.log(`model requests blocked: ${blocked.length}; reader line: ${consoleLines.find((l) => l.includes('[omr] homr did not read')) ?? 'none'}`);
+	expect(blocked.length).toBeGreaterThan(0);
+	expect(consoleLines.some((l) => l.includes('[omr] homr did not read'))).toBe(true);
+	await expect(page.getByText(/could not be read/)).toHaveCount(0);
+});
