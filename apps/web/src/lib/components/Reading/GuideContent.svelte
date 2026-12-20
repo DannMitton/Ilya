@@ -622,7 +622,7 @@
 
 						<div class="guide-entry">
 							<h4 id="guide-why-profile" class="run-in">Ce qu’il faut à <em>Ilya</em> pour compléter un profil.</h4>
-							<p>Les profils de résonances reposent sur six voyelles de base : [i], [e], [ɛ], [ɑ], [o] et [u]. Les personnes qui se sentent en confiance peuvent capter directement n’importe laquelle des quatre voyelles restantes, plus difficiles, ou <em>Ilya</em> peut les estimer ([ɨ], [ɪ], [ʌ] et [a]), en signalant toujours toute valeur estimée partout où elle apparaît.</p>
+							<p>Le russe chanté compte dix voyelles, et un profil complet les réunit toutes. Sept d’entre elles sont des voyelles de base : [i], [e], [ɛ], [a], [ɑ], [o] et [u]. Ensemble, elles tracent le contour de votre espace vocalique, et elles constituent le minimum dont <em>Ilya</em> a besoin pour vous donner des constats utiles à partir de votre propre voix. Tant que vous ne les avez pas toutes captées, <em>Ilya</em> utilise des valeurs fondées sur la recherche pour le type de voix que vous avez choisi. Les trois autres, [ɨ], [ɪ] et [ʌ], sont les plus exigeantes à produire sur demande. Si elles vous sont familières et que vous vous sentez en confiance, captez les dix. Si elles vous sont encore nouvelles, <em>Ilya</em> les synthétise à partir de vos voyelles de base (Barreda et Nearey 2018) et affiche chacune sous forme de point évidé jusqu’à ce que vous la captiez.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-why-teacher" class="run-in"><em>Ilya</em> et l’oreille d’une professeure ou d’un professeur.</h4>
@@ -1390,7 +1390,7 @@
 
 						<div class="guide-entry">
 							<h4 id="guide-why-profile" class="run-in">What <em>Ilya</em> needs to complete a profile.</h4>
-							<p>Resonance profiles rest on six core vowels: [i], [e], [ɛ], [ɑ], [o], and [u]. Confident users can directly record any of the remaining four challenging vowels, or <em>Ilya</em> can estimate them ([ɨ], [ɪ], [ʌ], and [a]), always marking an estimated value wherever it appears.</p>
+							<p>Sung Russian has ten vowels, and a complete profile holds all ten. Seven of them are core vowels: [i], [e], [ɛ], [a], [ɑ], [o], and [u]. Together they trace the outline of your vowel space, and they are the minimum <em>Ilya</em> needs to give you helpful findings from your own voice. Until you have recorded all seven, <em>Ilya</em> uses research-based values for the voice type you chose. The other three, [ɨ], [ɪ], and [ʌ], are the most challenging to produce on demand. If you know them well and feel confident, record all ten. If they are still new to you, <em>Ilya</em> synthesizes them from your core vowels (Barreda and Nearey 2018) and shows each one as a hollow dot until you record it.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-why-teacher" class="run-in"><em>Ilya</em> and a teacher’s ear.</h4>
