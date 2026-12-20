@@ -28,6 +28,7 @@ import type { CaptureSession } from './engine/session';
 import type { CaptureError } from './engine/errors';
 import type { CalibratedFormant, Vowel } from './engine/types';
 import { checkPlausibility } from './engine/plausibility';
+import { createSoftTicks } from './soft-tick';
 
 /**
  * OUTSIDE ANY ADULT VOICE (lane 162, A3). A core vowel Bozeman charts whose fR1 falls outside the union of every voice type's band, margins applied
@@ -145,7 +146,6 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 	let partStartedAt = 0;
 	let fryStartedAt = 0;
 	let sweepStartedAt = 0;
-	let audioCtx: AudioContext | undefined;
 	let destroyed = false;
 
 	const after = (ms: number, fn: () => void) => {
@@ -164,48 +164,11 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		cue = { key, vowel: v };
 	};
 
-	/**
-	 * The tick's own audio context (not the session's), made and resumed inside the Start tap, which is a user gesture: the first tick comes later
-	 * than the tap, and a context made then may not run on iOS. Optional; a failure must never block the take.
-	 */
-	function prepareTicks() {
-		if (deps.ticks === false) return;
-		try {
-			if (!audioCtx || audioCtx.state === 'closed') audioCtx = new AudioContext();
-			if (audioCtx.state === 'suspended') void audioCtx.resume();
-		} catch {
-			// Audio is optional.
-		}
-	}
-	function closeTicks() {
-		try {
-			void audioCtx?.close();
-		} catch {
-			// Already closed.
-		}
-		audioCtx = undefined;
-	}
-
-	/** A short soft sine tick; optional, and a failure must never block the take. */
-	function tick() {
-		if (deps.ticks === false) return;
-		try {
-			prepareTicks();
-			if (!audioCtx) return;
-			const osc = audioCtx.createOscillator();
-			const gain = audioCtx.createGain();
-			osc.type = 'sine';
-			osc.frequency.value = 660;
-			gain.gain.setValueAtTime(0.0001, audioCtx.currentTime);
-			gain.gain.exponentialRampToValueAtTime(0.12, audioCtx.currentTime + 0.01);
-			gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.09);
-			osc.connect(gain).connect(audioCtx.destination);
-			osc.start();
-			osc.stop(audioCtx.currentTime + 0.1);
-		} catch {
-			// Audio is optional.
-		}
-	}
+	/** The tick (`soft-tick.ts`): its own audio context, made and resumed inside the Start tap; optional, and a failure never blocks the take. */
+	const ticks = createSoftTicks(() => deps.ticks !== false);
+	const prepareTicks = () => ticks.prepare();
+	const closeTicks = () => ticks.close();
+	const tick = () => ticks.tick();
 
 	/** The take line and the sweep's progress, from the clock. One timer runs from the tap to the delivery of the reading. */
 	/** Assigns the take line only when it changed: the hold at the first quarter of Fry, which can last 10 s, would otherwise rewrite an equal value 20 times a second. */
