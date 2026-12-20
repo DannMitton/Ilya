@@ -58,9 +58,9 @@ export interface ScanHooks {
 	 * the song (`stamp.ts`).
 	 */
 	ingest: (musicXml: File, reading: KeptReading) => Promise<void>;
-	/** homr found no music on any page: try the poem route instead. */
+	/** homr found no music on any page, or (a picture) could not read it at all: try the poem route instead. */
 	poem: () => Promise<void>;
-	/** homr could not read the scan for any other reason. */
+	/** homr could not read a PDF for any other reason. */
 	fail: () => void;
 }
 
@@ -92,7 +92,10 @@ export async function readScanAsScore(
 	if (!result.ok) {
 		wait.cancel();
 		console.error(`[omr] homr did not read ${file.name}: ${result.error}`, result.log);
-		if (result.error === 'not_music') return hooks.poem();
+		// Lane 175: a picture goes to the poem route on ANY failure, the models
+		// unreachable included, so a photographed poem still reads offline; a
+		// score photo the reader failed gets the OCR attempt and its refusal.
+		if (result.error === 'not_music' || kind === 'image') return hooks.poem();
 		return hooks.fail();
 	}
 	wait.complete();
