@@ -200,6 +200,16 @@ S.reading = async (b, L, dev, dn) => {
   const bx = banner.locator('xpath=ancestor::*[contains(@class,"banner") or contains(@class,"notice")][1]');
   await shot(page, `qs-reading-1-banner_${L}_${dn}`, [banner], 8).catch(e => console.log('banner', e.message.split('\n')[0]));
   await page.screenshot({ path: `${OUT}/qs-reading-1-bannerfull_${L}_${dn}.png` });
+  // Correct the scan's sung words in LYRICS first, so SYLLABLES shows a true reading (Dann 2026-12-20: "these images are for posterity").
+  // Words from the engraved score of the same song (score-parser approval sunless-01-engraved).
+  if (!process.env.NO_LYRICS_FIX) {
+    // A scan's words arrive in LYRICS, which INPUT already shows.
+    const ta = page.locator('textarea.text-input').filter({ visible: true }).first();
+    console.log('LYRICS BEFORE', JSON.stringify((await ta.inputValue().catch(() => '')).slice(0, 400)));
+    await ta.fill('Комнатка тесная, тихая, милая;\nТень непроглядная, тень безответная;\nДума глубокая, песня унылая;\nВ бьющемся сердце надежда заветная,\nБыстрый полёт за мгновеньем мгновения;\nВзор неподвижный на счастье далёкое;\nМного сомнения, много терпения.\nВот она, ночь моя, ночь одинокая.'); await page.keyboard.press('Tab'); await page.waitForTimeout(4000);
+    console.log('LYRICS AFTER', JSON.stringify((await ta.inputValue().catch(() => '')).slice(0, 120)));
+    await page.screenshot({ path: `${OUT}/zz-lyrics_${L}_${dn}.png` });
+  }
   await setBand(page, R.INPUT, false);
   await toMelody(page);
   await page.locator('.score-page [data-hit]').first().click(); await page.locator('.loupe .loupe-body').waitFor({ timeout: 20000 }); await page.waitForTimeout(1200);
