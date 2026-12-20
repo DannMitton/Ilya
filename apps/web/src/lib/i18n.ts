@@ -267,7 +267,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'a11y.proclitic':              { en: 'sung with the next word',      fr: 'chanté avec le mot suivant' },
 	'a11y.enclitic':               { en: 'sung with the word before',    fr: 'chanté avec le mot précédent' },
 	'a11y.loupeModes':             { en: 'Loupe mode',                   fr: 'Mode de la loupe' },
-	'a11y.stressHere':             { en: 'Stress this syllable',         fr: 'Accentuer cette syllabe' },
+	'a11y.stressHere':             { en: 'Stress on this syllable',      fr: 'Accent tonique sur cette syllabe' },
 
 	// ── Input area ───────────────────────────────────────────
 	// UNUSED SINCE N.108 increment 2: the one intake's placeholder is
