@@ -41,8 +41,13 @@ async function raise(page: Page) {
 	await page.waitForTimeout(900);
 }
 
-/** The engraving window's height at every reading, CSS pixels. NOT DERIVED: taken from a run on 2026-12-03 (A4 step 7). */
+/** The engraving window's height at every reading, CSS pixels. NOT DERIVED: taken from a run on 2026-12-03 (A4 step 7).
+ *  IT IS A MACHINE'S FIGURE, NOT THE SONG'S (lane 174). The height is the page's ink band at the page's scale (`pageMetrics`, `loupe-ink.ts`), and the band
+ *  reads the rendered text's own ink, so it moves with the machine's fonts: 102.125 in the cloud lanes' Linux Chromium, 100.5625 on Dann's iMac (the desk,
+ *  every run since 2026-12-04, `review-fable-lane104-as-built_r1_2026-12-04.md` N8). What done-when 11 asks is that the height HOLDS across the pair's presses,
+ *  so each reading is held to reading 0 to a tenth of a pixel; this figure only guards against a window gone far from the rig's size. */
 const WIN_H = 102.17;
+const WIN_H_BAND = 2.5;
 
 const reading = (page: Page) =>
 	page.evaluate(() => {
@@ -91,7 +96,8 @@ test.describe('the phone: the foot pair drives the print and never the engraving
 		const imgW = [3598, 2878.39, 2302.72, 2878.39, 3598];
 		seen.forEach((r, i) => {
 			expect(r.imgW, `the print's drawn width at reading ${i}`).toBeCloseTo(imgW[i], 0);
-			expect(r.winH, `the engraving window's height at reading ${i}`).toBeCloseTo(WIN_H, 0);
+			expect(Math.abs(r.winH - WIN_H), `the engraving window's height at reading ${i} is near the rig's size`).toBeLessThanOrEqual(WIN_H_BAND);
+			expect(r.winH, `the engraving window's height at reading ${i} holds reading 0's`).toBeCloseTo(seen[0].winH, 1);
 			expect(r.stripW, `the engraving strip's width at reading ${i}`).toBeCloseTo(seen[0].stripW, 1);
 			expect(r.cardW, `the card's width at reading ${i}`).toBeCloseTo(299.25, 1);
 		});

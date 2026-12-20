@@ -98,23 +98,44 @@ test.describe('step 3: zoom moves the contents and nothing else', () => {
 	   on this fixture and this test could not fail. The window changes ONCE after open, when the fit settles; the next bar equals that; a foot press does not move it. */
 	test('on a fresh load at 800 x 800 the window height changes once when the fit settles, and the next bar equals it', async ({ page }) => {
 		await page.setViewportSize({ width: 800, height: 800 });
+		/* EVERY HEIGHT THE WINDOW TAKES, FROM ITS FIRST FRAME (lane 174). The fit settles in idle turns a few hundred milliseconds after the Loupe opens, and the
+		   first reading used to be taken only once the print's image had decoded. On a faster machine the fit could settle first, so that reading already held the
+		   fitted height and the test failed with open equal to settled (183.344 and 183.344 in lane 111; settledAfterMs 10,239 in lane 160) though the window had
+		   changed once, as it should. A frame-by-frame record from before the click cannot miss the opening height. */
+		await page.addInitScript(() => {
+			const seen: number[] = [];
+			(window as unknown as { __winHeights: number[] }).__winHeights = seen;
+			const tick = () => {
+				const w = document.querySelector('.loupe-window');
+				if (w) {
+					const h = w.getBoundingClientRect().height;
+					if (seen.length === 0 || Math.abs(seen[seen.length - 1] - h) >= 0.01) seen.push(h);
+				}
+				requestAnimationFrame(tick);
+			};
+			requestAnimationFrame(tick);
+		});
 		await raiseFresh(page);
-		const atOpen = (await read(page)).win.h;
-		let settled = atOpen;
+		const heights = () => page.evaluate(() => [...(window as unknown as { __winHeights: number[] }).__winHeights]);
 		const t0 = Date.now();
-		while (Math.abs(settled - atOpen) < 0.5 && Date.now() - t0 < 10_000) {
+		let series = await heights();
+		while (series.length < 2 && Date.now() - t0 < 10_000) {
 			await page.waitForTimeout(250);
-			settled = (await read(page)).win.h;
+			series = await heights();
 		}
 		const settledAfterMs = Date.now() - t0;
 		await page.waitForTimeout(1_500);
+		series = await heights();
+		const atOpen = series[0];
+		const settled = series[1] ?? series[0];
 		const stable = (await read(page)).win.h;
 		await page.getByRole('button', { name: 'Next bar', exact: true }).click();
 		await page.waitForTimeout(900);
 		const second = await read(page);
 		/* The press and its assertion ('a zoom press does not change it') went with the engraving's zoom, Dann 2026-12-01 18:54. */
-		record('step3.fresh800', { atOpen, settled, settledAfterMs, stable, nextBar: { bar: second.bar, winH: second.win.h } });
+		record('step3.fresh800', { series, atOpen, settled, settledAfterMs, stable, nextBar: { bar: second.bar, winH: second.win.h } });
 		expect(Math.abs(settled - atOpen), 'the window changed once after open').toBeGreaterThan(0.5);
+		expect(series, 'and only once: the opening height, then the fitted one').toHaveLength(2);
 		expect(stable, 'and stayed where it settled').toBeCloseTo(settled, 1);
 		expect(second.win.h, 'the next bar equals it').toBeCloseTo(settled, 1);
 	});
