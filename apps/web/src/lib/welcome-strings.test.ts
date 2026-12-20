@@ -11,6 +11,9 @@
  *  4. the flag of Canada sits between two strings: the board's Canada paragraph is `welcome.madeIn`, the flag, a hard break, and `welcome.licenceShort`, and the
  *     flag and the break are the component's markup, not a string;
  *  5. the caution is two keys where the board has one paragraph: `welcome.lead`, the board's hard break, and `welcome.caution`.
+ *  6. the English credit's apostrophe in "Grayson’s" is U+2019 where the board has a straight one (lane 171, Dann's yes relayed 2026-12-20 04:40 UTC);
+ *     the board stays the file its md5 names.
+ * The sheet's foot is set ragged right since lane 171; the boards' `text-align: justify` is styling, read here only to find the paragraphs.
  * The pill's word is an autonym and is compared against `languageSwitch`, not against `t()`.
  */
 import { readFileSync } from 'node:fs';
@@ -21,9 +24,10 @@ import { languageSwitch } from './language-switch';
 const board = (lang: 'en' | 'fr'): string =>
 	readFileSync(new URL(`../../../../docs/sessions/welcome-sheet/ilya-welcome-2026-12-03-${lang}.html`, import.meta.url), 'utf8');
 
-/** Board markup to the component's string form: exceptions 1, 2, and 3. */
+/** Board markup to the component's string form: exceptions 1, 2, 3, and 6. */
 const asString = (markup: string): string =>
 	markup
+		.replace("Grayson's", 'Grayson\u2019s')
 		.replace(' style="white-space: nowrap"', '')
 		.replace(/<a href="https:\/\/hdl\.handle\.net\/1807\/100864"/, '<a class="nowrap" href="https://hdl.handle.net/1807/100864"')
 		.replace('href="#licences"', 'href="https://www.gnu.org/licenses/agpl-3.0.html"')
