@@ -48,7 +48,7 @@
 	class:tab-insights={activeTab === 'insights'}
 >
 	<h1 class="sr-only">{t('app.title', language)}</h1>
-	<div class="sigil" aria-label="Ilya">
+	<div class="sigil" role="img" aria-label="Ilya">
 		<span class="sigil-bracket">[</span><span class="sigil-name">Ilya</span><span class="sigil-bracket">]</span>
 	</div>
 

@@ -2446,7 +2446,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			     Home and End. NO `aria-controls` ON THE MEMBERS, for the reason
 			     `DeskHead.svelte:100-107` records: the two share one panel
 			     region and neither owns a panel of its own. -->
-			<div class="loupe-pair" role="tablist" aria-label={T('a11y.tabs')}>
+			<div class="loupe-pair" role="tablist" aria-label={T('a11y.loupeModes')}>
 				{#each MODES as m (m)}
 					<button
 						type="button"

@@ -672,7 +672,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		font-family: var(--font-sans);
 		font-size: 0.75rem;
 		font-weight: 500;
-		color: var(--stone-500);
+		color: var(--ink-tertiary); /* lane 172: 4.25 to 1 at 12 px before */
 		cursor: pointer;
 	}
 

@@ -16,13 +16,13 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,468 keys.
+   This file holds 1,472 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
    for a key that is live: search for its prefix.
 
-   a11y.           4  accessible names: lib/components/Drawer/Drawer.svelte, lib/score/Loupe.svelte, lib/score/CorrectionSurface.svelte, lib/components/Paper/Paper.svelte
+   a11y.           8  accessible names: lib/components/Drawer/Drawer.svelte, lib/score/Loupe.svelte, lib/score/CorrectionSurface.svelte, lib/components/Paper/Paper.svelte, lib/components/Paper/WordStack.svelte, lib/components/Drawer/InspectorPanel.svelte
    aid.            3  lib/components/ReadingAid.svelte
    analysis.       7  lib/analysis/analyze-score-adapter.ts (the broad-analysis note), lib/components/Drawer/bandState.ts (ANALYSIS's closed line)
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
@@ -263,6 +263,11 @@ const strings: Record<string, Record<Language, string>> = {
 	'a11y.tocToggle':              { en: 'Expand or collapse',           fr: 'Développer ou réduire' },
 	'a11y.tabs':                   { en: 'Navigation',                   fr: 'Navigation' },
 	'a11y.paper':                  { en: 'the page',                         fr: 'la page' },
+	// Lane 172 (screen-reader pass): what a screen reader says for the clitic arrow on a word, and the name of the Loupe's two-mode pill.
+	'a11y.proclitic':              { en: 'sung with the next word',      fr: 'chanté avec le mot suivant' },
+	'a11y.enclitic':               { en: 'sung with the word before',    fr: 'chanté avec le mot précédent' },
+	'a11y.loupeModes':             { en: 'Loupe mode',                   fr: 'Mode de la loupe' },
+	'a11y.stressHere':             { en: 'Stress this syllable',         fr: 'Accentuer cette syllabe' },
 
 	// ── Input area ───────────────────────────────────────────
 	// UNUSED SINCE N.108 increment 2: the one intake's placeholder is
