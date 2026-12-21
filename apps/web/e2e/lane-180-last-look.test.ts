@@ -65,3 +65,29 @@ test('a page of staves whose reader cannot load says so, and never lands in POEM
 	await expect(page.getByText('The page reader could not be loaded. Check your connection and try again.')).toBeVisible({ timeout: 180_000 });
 	await expect(page.locator('textarea.text-input')).toHaveValue('');
 });
+
+test('a score with no words: MELODY shows the next step, and one paste into POEM puts the words under the notes', async ({ page, context }) => {
+	test.setTimeout(180_000);
+	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+	await page.goto('/');
+	await waitForDictionary(page);
+	await page.locator('input[type="file"].hidden-input').setInputFiles(path.resolve(process.cwd(), 'src/lib/omr/fixtures/tch-1.musicxml'));
+	await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 20_000 });
+	await page.locator('#tab-markup').click();
+	const hint = page.locator('[data-wordless-hint]');
+	await expect(hint).toBeVisible({ timeout: 20_000 });
+	await expect(hint).toContainText('Paste the poem into POEM, and Ilya places its words under the notes.');
+	await page.emulateMedia({ media: 'print' });
+	await expect(hint).toBeHidden();
+	await page.emulateMedia({ media: 'screen' });
+	await hint.getByRole('button', { name: 'Open POEM' }).click();
+	await expect(page.locator('#intake-tab-poem')).toHaveAttribute('aria-selected', 'true');
+	const ta = page.locator('textarea.text-input');
+	await ta.focus();
+	await page.evaluate((t) => navigator.clipboard.writeText(t), 'Средь шумного бала, случайно,\nВ тревоге мирской суеты,');
+	await page.keyboard.press('ControlOrMeta+V');
+	await expect(hint).toBeHidden();
+	await expect(page.locator('#intake-tab-lyrics')).toBeVisible();
+	await page.locator('#intake-tab-lyrics').click();
+	await expect(ta).toHaveValue(/Средь шумного бала/);
+});

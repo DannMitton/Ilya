@@ -75,14 +75,14 @@ export function drawnAt(
 			advanceAccidentalState(ev.pitch, carry.fifths, carry.measureAcc, carry.prevMeasureAcc);
 			continue;
 		}
-		const at = { pitch: ev.pitch, accidentalDisplay: ev.accidentalDisplay };
+		const at = { pitch: ev.pitch, accidentalDisplay: ev.accidentalDisplay, tied: ev.tied }; // lane 180: a tied-over note draws as the page draws it
 		if (ev.id !== id) {
 			accidentalDrawn(at, carry.fifths, carry.measureAcc, carry.prevMeasureAcc);
 			continue;
 		}
 		const print = ev.accidentalDisplay?.print;
 		const now = accidentalDrawn(at, carry.fifths, { ...carry.measureAcc }, { ...carry.prevMeasureAcc });
-		const without = accidentalDrawn({ pitch: ev.pitch, accidentalDisplay: print === undefined ? undefined : { print } }, carry.fifths, { ...carry.measureAcc }, { ...carry.prevMeasureAcc });
+		const without = accidentalDrawn({ pitch: ev.pitch, tied: ev.tied, accidentalDisplay: print === undefined ? undefined : { print } }, carry.fifths, { ...carry.measureAcc }, { ...carry.prevMeasureAcc });
 		return { now, without };
 	}
 	return undefined;

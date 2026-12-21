@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,477 keys.
+   This file holds 1,480 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -52,7 +52,7 @@
    legend.         8  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
    loupe.        142  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
    lyrics.         3  lib/components/Drawer/IntakeViews.svelte (the receipt line and the tap note of the join of Poem to a scan's Lyrics)
-   markup.         2  lib/melody/melody-pages.ts
+   markup.         5  lib/melody/melody-pages.ts, lib/components/WordlessHint.svelte
    meta.          15  lib/components/Drawer/MetadataFields.svelte, lib/components/Paper/TitleHeader.svelte
    notation.      16  lib/score/CorrectionSurface.svelte, lib/score/ParensCell.svelte, lib/components/Drawer/bandState.ts, routes/+page.svelte
    notePicker.    10  lib/voice/NotePicker.svelte, lib/analysis/watchlist.ts
@@ -2196,6 +2196,10 @@ const strings: Record<string, Record<Language, string>> = {
 	// Strophic lane A, RATIFIED by Dann 2026-11-12 12:58 (`OPEN.md`, "STROPHIC VERSE LABELS, EN AND FR"): the label above a later pass's first bar (%s the verse), and the tag on the bar number at a system start inside a later pass (%m the printed bar, %v the verse). Full word, no abbreviation.
 	'markup.verseLabel': { en: 'Verse %s', fr: 'Couplet %s' },
 	'markup.verseTag': { en: '%m \u00b7 verse %v', fr: '%m \u00b7 couplet %v' },
+	// LANE 180 DRAFTS, owed Dann's ruling: the card over MELODY after a score arrives with no words (`components/WordlessHint.svelte`).
+	'markup.wordless.label': { en: 'Words for these notes', fr: 'Paroles pour ces notes' },
+	'markup.wordless.body': { en: 'Ilya read the notes, but no words. Paste the poem into POEM, and Ilya places its words under the notes.', fr: 'Ilya a lu les notes, mais aucune parole. Collez le poème dans le champ POÈME, et Ilya place ses paroles sous les notes.' },
+	'markup.wordless.openPoem': { en: 'Open POEM', fr: 'Ouvrir POÈME' },
 	'placeholder.line.markup.many': { en: 'Your {vowels} use synthetic values until you sample them in vocal fry, which you can do anytime in VOICE. Findings that rest on synthetic values are drawn hollow or dashed.', fr: 'Vos voyelles {vowels} reposent sur des valeurs de synthèse jusqu’à ce que vous les échantillonniez en friture vocale, ce que vous pouvez faire à tout moment dans VOIX. Les constats qui reposent sur des valeurs de synthèse sont tracés évidés ou en pointillé.' },
 	'placeholder.line.markup.one': { en: 'Your {vowels} uses a synthetic value until you sample it in vocal fry, which you can do anytime in VOICE. Findings that rest on a synthetic value are drawn hollow or dashed.', fr: 'Votre voyelle {vowels} repose sur une valeur de synthèse jusqu’à ce que vous l’échantillonniez en friture vocale, ce que vous pouvez faire à tout moment dans VOIX. Les constats qui reposent sur une valeur de synthèse sont tracés évidés ou en pointillé.' },
 	//    A comment, and the vowel figure's caption, saying in their own sentence

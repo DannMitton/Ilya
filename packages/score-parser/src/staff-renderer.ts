@@ -1370,7 +1370,7 @@ export function columnInk(
   // ── Left: the head, then whatever accidental the rule says draws ──
   let left = M.headHalfW(base);
   // A7: what draws is `accidentalDrawn`'s answer, the call the draw loop makes, the print and her brackets included.
-  const drawn = accidentalDrawn({ pitch, accidentalDisplay: ev.accidentalDisplay }, accState.fifths, accState.measureAcc, accState.prevMeasureAcc);
+  const drawn = accidentalDrawn({ pitch, accidentalDisplay: ev.accidentalDisplay, tied: ev.tied }, accState.fifths, accState.measureAcc, accState.prevMeasureAcc, ev.measureIndex === accState.firstMeasure);
   const accW = drawn === 'bare' ? M.accidentalW(pitch.alter) : drawn === 'parens' ? M.parensW(pitch.alter) : 0;
   if (accW > 0) left = Math.max(left, M.headHalfW(base) + ACC_GAP_PX + accW);
 
@@ -2672,7 +2672,7 @@ export function renderAnalyzedStaff(
     // singer's brackets, in one call that `columnInk` and `doubleAccidentalsDrawn`
     // also make, so the width, the count, and the page cannot disagree. Everything
     // below decides only what the mark LOOKS like.
-    const drawnAs = accidentalDrawn({ pitch, accidentalDisplay: ev.accidentalDisplay }, carry.fifths, carry.measureAcc, carry.prevMeasureAcc);
+    const drawnAs = accidentalDrawn({ pitch, accidentalDisplay: ev.accidentalDisplay, tied: ev.tied }, carry.fifths, carry.measureAcc, carry.prevMeasureAcc, ev.measureIndex === carry.firstMeasure); // lane 180: tied-over notes
     if (drawnAs === 'bare') {
       /* The width is `inkMetrics`'s in both modes since N.103, so the spacer's
          left extent and this placement are the same number. Primitive mode's

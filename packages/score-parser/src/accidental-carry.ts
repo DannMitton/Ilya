@@ -99,12 +99,46 @@ export function advanceAccidentalState(
     measureAcc[key] = pitch.alter;
     return 'required';
   }
-  if (prevMeasureAcc[key] !== undefined && prevMeasureAcc[key] !== pitch.alter && !(key in measureAcc)) {
+  // Lane 180: a note re-struck in a bar a tie carried another alteration into is cautioned, as the next bar is.
+  const tiedHere = measureAcc[TIED + key];
+  if (tiedHere !== undefined && tiedHere !== pitch.alter && !(key in measureAcc)) {
+    measureAcc[key] = pitch.alter;
+    return 'courtesy';
+  }
+  const prev = prevMeasureAcc[key] ?? prevMeasureAcc[TIED + key];
+  if (prev !== undefined && prev !== pitch.alter && !(key in measureAcc)) {
     measureAcc[key] = pitch.alter;
     delete prevMeasureAcc[key];
+    delete prevMeasureAcc[TIED + key];
     return 'courtesy';
   }
   return 'none';
+}
+
+/**
+ * LANE 180 (Dann, 2026-12-21: the sign on «Ночь» bar 11 is "not wrong, just unasked for"; "do it now").
+ * A NOTE TIED OVER FROM THE BAR BEFORE DRAWS NO SIGN, except where it opens a system.
+ *
+ * SOURCED, rule 119 (p. 81), quoted from the extraction: "Restate the accidental on a note tied over a barline
+ * (recommended); without it the tied note can be misread as re-struck and the tie as a slur." Gould recommends
+ * the restatement; she does not require it, and Dann ruled it off.
+ * JUDGEMENT: a tied note that opens a system keeps the rule's sign, because there the tie's start is on the line
+ * above and the singer reads the new line's first note alone. The extraction says nothing on this case.
+ *
+ * The tied note leaves the bar's own state alone, so a later re-struck note of that pitch in the bar still draws
+ * its sign. What it held is kept under `TIED` for the next bar only, so the next bar's courtesy (rule 121) still
+ * reads it.
+ */
+export const TIED = 'tied:';
+
+/** True for the second or a later note of a tie chain. */
+export function continuesTie(ev: { tied?: { type: string } }): boolean {
+  return ev.tied?.type === 'stop' || ev.tied?.type === 'continue';
+}
+
+/** A tied-over note's step of the carry: nothing stated in this bar; its alteration kept for the next bar's courtesy. */
+export function advanceTiedOver(pitch: Pitch, measureAcc: Record<string, number>): void {
+  measureAcc[TIED + accidentalKey(pitch)] = pitch.alter;
 }
 
 /** What a note's accidental draws once the print and the singer have had their say (A7): nothing, the bare sign, or the sign in parentheses. */
@@ -134,13 +168,22 @@ export type AccidentalDrawn = 'none' | 'bare' | 'parens';
  *     parentheses (N.102).
  */
 export function accidentalDrawn(
-  ev: Pick<VocalLineEvent, 'pitch' | 'accidentalDisplay'> & { pitch: Pitch },
+  ev: Pick<VocalLineEvent, 'pitch' | 'accidentalDisplay' | 'tied'> & { pitch: Pitch },
   fifths: number,
   measureAcc: Record<string, number>,
   prevMeasureAcc: Record<string, number>,
+  opensSystem = false,
 ): AccidentalDrawn {
-  const mark = advanceAccidentalState(ev.pitch, fifths, measureAcc, prevMeasureAcc);
   const print = ev.accidentalDisplay?.print;
+  // Lane 180: a tied-over note inside a system draws only what the score prints or the singer asked for.
+  if (continuesTie(ev) && !opensSystem) {
+    advanceTiedOver(ev.pitch, measureAcc);
+    const form = ev.accidentalDisplay?.form;
+    if (form === 'parens') return 'parens';
+    if (print !== undefined && print !== 'none' && print.alter === ev.pitch.alter) return print.parens && form !== 'bare' ? 'parens' : 'bare';
+    return 'none';
+  }
+  const mark = advanceAccidentalState(ev.pitch, fifths, measureAcc, prevMeasureAcc);
   let drawn: AccidentalDrawn;
   if (print === undefined) drawn = mark === 'required' ? 'bare' : mark === 'courtesy' ? 'parens' : 'none';
   else if (print !== 'none' && print.alter === ev.pitch.alter) drawn = print.parens ? 'parens' : 'bare';
@@ -201,7 +244,8 @@ export function accidentalStateAtEndOf(
     // N.187: a grace note is judged by the same carry, in the order it is sung, and governs the rest of the bar.
     const gg = graces.get(ev.id);
     for (const g of gg?.before ?? []) advanceAccidentalState(g.pitch, carry.fifths, carry.measureAcc, carry.prevMeasureAcc);
-    advanceAccidentalState(ev.pitch, carry.fifths, carry.measureAcc, carry.prevMeasureAcc);
+    if (continuesTie(ev)) advanceTiedOver(ev.pitch, carry.measureAcc);
+    else advanceAccidentalState(ev.pitch, carry.fifths, carry.measureAcc, carry.prevMeasureAcc);
     for (const g of gg?.after ?? []) advanceAccidentalState(g.pitch, carry.fifths, carry.measureAcc, carry.prevMeasureAcc);
   }
   // The bar asked about carried no sung event at all, so it states nothing.
@@ -217,6 +261,8 @@ export interface AccidentalCarry {
   prevMeasureAcc: Record<string, number>;
   /** The bar the carry currently stands in; -1 before the first. */
   curMeasure: number;
+  /** Lane 180: the first bar the carry stood in, the bar that opens the system a renderer draws. */
+  firstMeasure?: number;
   /** N.192: the key in force at a bar. Where it names a different key from the carry's, the carry takes it and nothing carries across. */
   fifthsAt?: (measureIndex: number) => number;
 }
@@ -250,6 +296,7 @@ export function carryIntoMeasure(
   measureIndex: number,
 ): void {
   if (measureIndex === carry.curMeasure) return;
+  if (carry.firstMeasure === undefined) carry.firstMeasure = measureIndex;
   carry.prevMeasureAcc = measureIndex === carry.curMeasure + 1 ? carry.measureAcc : {};
   const keyHere = carry.fifthsAt?.(measureIndex);
   if (keyHere !== undefined && keyHere !== carry.fifths) {

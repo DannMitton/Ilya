@@ -1,0 +1,108 @@
+<script lang="ts">
+	/* LANE 180 (2026-12-21; Dann asked, from his first iPhone read): THE NEXT STEP FOR A SCORE WITH NO WORDS, WHERE THE SINGER LOOKS.
+	   The scan's own banner (`ScanBanner`) sits in the drawer under the file field, and on a phone the drawer closes after a read
+	   (`stepAside`), so a singer who reads a photo meets MELODY's notes with nothing under them and no word on what to do. This card
+	   sits over MELODY, on screen only, and names the shortest path first: a poem pasted into an empty POEM on a wordless score is
+	   taken by LYRICS and seated under the notes (`lyricsTakesPoem`, `text/witness-lines.ts`). A score read in part keeps the drawer
+	   banner's own sentence, with its bars as links. It shares the drawer banner's dismissal, so one × hides both.
+	   Wording: DRAFTS, owed Dann's ruling (`markup.wordless.*`). */
+	import { t, type Language } from '$lib/i18n';
+	import type { ScanNoticeKey } from '$lib/score/ingestion/ingest';
+	import ScanBanner from '$lib/components/Drawer/ScanBanner.svelte';
+
+	interface Props {
+		language: Language;
+		/** The drawer banner's key and its argument: the file's name, or the unread bars. */
+		noticeKey: ScanNoticeKey;
+		arg: string;
+		/** Opens INPUT on POEM. */
+		onpoem: () => void;
+		onbar: (bar: number) => void;
+		ondismiss: () => void;
+	}
+	let { language, noticeKey, arg, onpoem, onbar, ondismiss }: Props = $props();
+
+	const partly = $derived(noticeKey === 'upload.banner.wordsPartlyRead' || noticeKey === 'upload.banner.wordsPartlyReadOne');
+</script>
+
+<aside class="wordless-hint" data-wordless-hint aria-label={t('markup.wordless.label', language)}>
+	{#if partly}
+		<ScanBanner {noticeKey} {arg} {language} {onbar} {ondismiss} />
+	{:else}
+		<p class="wordless-text">{t('markup.wordless.body', language)}</p>
+		<button type="button" class="wordless-open" onclick={onpoem}>{t('markup.wordless.openPoem', language)}</button>
+		<button type="button" class="wordless-x" aria-label={t('upload.banner.dismiss', language)} onclick={ondismiss}><span aria-hidden="true">×</span></button>
+	{/if}
+</aside>
+
+<style>
+	.wordless-hint {
+		position: fixed;
+		left: 50%;
+		transform: translateX(-50%);
+		bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+		z-index: 30;
+		box-sizing: border-box;
+		width: min(34rem, calc(100vw - 2rem));
+		padding: 0.75rem 2.25rem 0.75rem 1rem;
+		background: var(--paper, #fffdf8);
+		color: var(--ink-primary, #2a2622);
+		border: 1px solid var(--lavender, #b9b0d4);
+		border-left: 4px solid var(--lavender-ink, #4d4378);
+		border-radius: 8px;
+		box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+		font-size: 0.95rem;
+		line-height: 1.45;
+	}
+	/* Below 1400 px CONTROLS lowers to a 44 px pull at the screen's foot (Drawer.svelte); the hint sits just above it. */
+	@media (max-width: 1399px) {
+		.wordless-hint {
+			bottom: calc(44px + 0.75rem + env(safe-area-inset-bottom, 0px));
+		}
+	}
+	.wordless-hint :global(.scan-banner > p) {
+		padding-right: 0;
+	}
+	.wordless-hint :global(.banner-x) {
+		top: -0.25rem;
+		right: -1.75rem;
+	}
+	.wordless-text {
+		margin: 0 0 0.5rem;
+	}
+	.wordless-open {
+		font: inherit;
+		font-weight: 600;
+		color: #fff;
+		background: var(--lavender-ink, #4d4378);
+		border: none;
+		border-radius: 6px;
+		padding: 0.4rem 0.85rem;
+		min-height: 2.25rem;
+		cursor: pointer;
+	}
+	.wordless-x {
+		position: absolute;
+		top: 0.5rem;
+		right: 0.5rem;
+		width: 1.5rem;
+		height: 1.5rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		font: inherit;
+		font-size: 1.1rem;
+		line-height: 1;
+		color: var(--ink-tertiary, #777);
+		background: transparent;
+		border: none;
+		border-radius: 3px;
+		padding: 0;
+		cursor: pointer;
+	}
+	@media print {
+		.wordless-hint {
+			display: none;
+		}
+	}
+</style>

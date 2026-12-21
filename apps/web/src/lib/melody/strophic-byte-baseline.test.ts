@@ -16,6 +16,10 @@
  * their two keys on the merged tree `ba2ade48`, and no other key moved. The committed file is
  * `strophic-byte-baseline.json`; it was written by running this test with
  * `UPDATE_STROPHIC_BASELINE=1` on the base commit and never again.
+ * LANE 180 (2026-12-21) retook it: 10 hashes moved (R, Y, k02, k10 and their copies), each because a note tied over a
+ * barline no longer draws its sign inside a system (Dann's ruling; Gould rule 119, p. 81, recommends it, not requires).
+ * Checked by rendering R, Y, k02, and k10 on the tree and on HEAD: R loses four ♮, k02 one ♭; in k10 and Y the tied note
+ * loses its sign and a re-struck note of that pitch later in the bar gains one, which in Y moves one system break.
  *
  * `FIXTURES_ADDED_BY_THE_LANE` names, by path, the only files the baseline
  * does not hold: the lane's own new fixtures (Step 1). Any other file the
