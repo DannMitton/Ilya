@@ -1,3 +1,4 @@
+// Changed by the Ilya project, 2026-12-21 (0.2.0-ilya.11, proposed): a staff whose decode loops stops early.
 /**
  * decoder_inference.py's ScoreDecoder.generate: the greedy loop with the KV
  * cache, up to 608 steps, one argmax per head, stopping at EOS.
@@ -163,6 +164,78 @@ export class DecoderState {
   }
 }
 
+/**
+ * Ilya project, 0.2.0-ilya.11 (proposed, not ruled): the decode of a staff
+ * stops once its last `LOOP_WINDOW` symbols repeat a unit of one to
+ * `LOOP_MAX_PERIOD` symbols with no bar line of any kind among them. homr stops only at
+ * EOS or at MAX_SEQ_LEN. A staff that loops (Sunless no. 1, p. 63, a piano
+ * staff: "C3 eighth, chord" 117 times) otherwise runs to 608 steps, and each
+ * step costs more time and memory than the last. The symbols before the loop
+ * and one cycle of it are kept. 0 turns the stop off, as homr reads.
+ */
+let loopWindow = 64;
+let loopsCut = 0;
+export const LOOP_MAX_PERIOD = 4;
+
+/** How many staffs the loop stop has cut in this realm, for the comparison harness. */
+export const loopCutCount = (): number => loopsCut;
+
+/** For tests and the comparison harness: the window, or 0 for homr's own decode. Returns the previous value. */
+export function setLoopWindow(window: number): number {
+  const previous = loopWindow;
+  loopWindow = window;
+  return previous;
+}
+
+/** A bar line of any kind, including repeats: a window that holds one is still moving through the music. */
+const BAR_ENDS: ReadonlySet<string> = new Set([
+  "barline",
+  "doublebarline",
+  "bolddoublebarline",
+  "repeatStart",
+  "repeatEnd",
+  "repeatEndStart",
+]);
+
+const symbolKey = (symbol: DecodedSymbol): string =>
+  `${symbol.rhythm}|${symbol.pitch}|${symbol.lift}|${symbol.position}|${symbol.articulation}|${symbol.slur}`;
+
+/**
+ * Where the looping tail of `symbols` begins, or null when the last `window`
+ * symbols do not repeat a unit of 1 to LOOP_MAX_PERIOD symbols, or hold a bar
+ * line. The answer is the index to cut at: before the loop, plus one cycle.
+ */
+export function loopCut(
+  symbols: readonly DecodedSymbol[],
+  window: number
+): number | null {
+  if (window <= 0 || symbols.length < window) {
+    return null;
+  }
+  const keys = symbols.map(symbolKey);
+  const tail = keys.slice(-window);
+  if (symbols.slice(-window).some((symbol) => BAR_ENDS.has(symbol.rhythm))) {
+    return null;
+  }
+  for (let period = 1; period <= LOOP_MAX_PERIOD; period += 1) {
+    let repeats = true;
+    for (let i = period; i < window; i += 1) {
+      if (tail[i] !== tail[i - period]) {
+        repeats = false;
+        break;
+      }
+    }
+    if (repeats) {
+      let start = keys.length - period;
+      while (start > 0 && keys[start - 1] === keys[start - 1 + period]) {
+        start -= 1;
+      }
+      return start + period;
+    }
+  }
+  return null;
+}
+
 export interface DecodeOptions {
   /** Called after each step with the step count, for timing and progress. */
   readonly onStep?: (step: number) => void;
@@ -188,6 +261,12 @@ export async function runDecoder(
         break;
       }
       symbols.push(symbol);
+      const cut = loopCut(symbols, loopWindow);
+      if (cut !== null) {
+        loopsCut += 1;
+        symbols.length = cut;
+        break;
+      }
     }
   } finally {
     state.dispose();

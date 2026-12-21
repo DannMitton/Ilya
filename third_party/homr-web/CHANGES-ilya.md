@@ -1,7 +1,7 @@
 # Changes by the Ilya project
 
 This copy of homr-web 0.2.0 (commit `cb333a5`) was changed by the Ilya
-project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, 2026-12-20, and 2026-12-21 and is published as `0.2.0-ilya.10`. It is not a release
+project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, 2026-12-20, and 2026-12-21 and is published as `0.2.0-ilya.11`. It is not a release
 by homr-web's author. It stays under the GNU Affero General Public License
 version 3, as homr and homr-web are; LICENSE and NOTICE are unchanged.
 
@@ -76,6 +76,9 @@ All homr paths are at commit `560ca5c` unless said otherwise.
 | `README.md`, `package.json` (0.2.0-ilya.9) | version `0.2.0-ilya.9` | none |
 | `src/models/backend.ts` (0.2.0-ilya.10) | off WebGPU, `wasmPaths` names onnxruntime's plain WebAssembly build, not the jsep build | none (which onnxruntime file is loaded) |
 | `README.md`, `package.json` (0.2.0-ilya.10) | version `0.2.0-ilya.10` | none |
+| `src/transformer/decoder.ts` (0.2.0-ilya.11) | the new `loopCut`, `setLoopWindow`, and `loopCutCount`; `runDecoder` stops a staff whose last 64 symbols repeat a unit of 1 to 4 symbols with no bar line among them | none: a departure from homr main's `ScoreDecoder.generate`, which stops only at EOS or at 608 steps |
+| `tools/compare-loop-stop.mjs` (0.2.0-ilya.11) | new: reads pages with the stop off and on, and compares the MusicXML | none (a tool; not in the package) |
+| `README.md`, `package.json` (0.2.0-ilya.11) | version `0.2.0-ilya.11` | none |
 
 ## Not ported
 
@@ -325,3 +328,25 @@ Checked: in headless Chromium on WebAssembly, the photograph of *Sunless*
 no. 1, page 63, at 1800 x 2400 reads the same MusicXML byte for byte; the
 renderer's peak was 1,108 MB against 1,186 with the jsep build, and the read
 took 105 s against 127. Not checked: Safari.
+
+## 0.2.0-ilya.11, 2026-12-21 (proposed, not ruled)
+
+A staff whose decode loops stops early (Ilya lane 177). homr's decoder
+stops at EOS or at 608 steps. On the photograph of *Sunless* no. 1, page 63,
+the piano grand staff of the third system loops from symbol 374: "C3 eighth,
+chord" 117 times, with no bar line, to step 608. Every step costs more time
+and memory than the last, because the key and value cache grows with it, and
+that staff sets the memory peak of the whole read.
+
+`runDecoder` now checks the symbols after each step. When the last 64 repeat
+a unit of 1 to 4 symbols, and none of the 64 is a bar line of any kind, the
+decode stops and keeps the symbols before the loop plus one cycle of it.
+`setLoopWindow(0)` turns the stop off, so homr's own decode can still be run
+for comparison. `tools/compare-loop-stop.mjs` reads a set of pages with the
+stop off and on and reports which MusicXML differ.
+
+Checked, in this container on WebAssembly: page 63 at 1800 x 2400 reads the
+same MusicXML byte for byte (homr main's writer drops the looping tail
+anyway), in 106 s against 117, with onnxruntime's memory at 274 MB against
+329. Not checked: the desk's 47 photographs and the PDFs, Safari, and the
+iPhone.
