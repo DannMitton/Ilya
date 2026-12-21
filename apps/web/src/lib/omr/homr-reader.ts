@@ -2,8 +2,8 @@
  * The score reader for a scan: homr, run in the browser by homr-web.
  *
  * homr-web (https://github.com/jymen/homr-web, AGPL-3.0) is a dependency of
- * this app in a changed copy, 0.2.0-ilya.9, installed from the packed file
- * `third_party/homr-web/homr-web-0.2.0-ilya.9.tgz`. The copy's source is in
+ * this app in a changed copy, 0.2.0-ilya.10, installed from the packed file
+ * `third_party/homr-web/homr-web-0.2.0-ilya.10.tgz`. The copy's source is in
  * `third_party/homr-web/`, because the licence asks that a changed copy carry
  * its source; `CHANGES-ilya.md` there lists every change. The reader asks it
  * for homr's model 465 (`model: '465'`), which reads with that model and with
@@ -503,7 +503,11 @@ export function makeReader(deps: ReaderDeps): Reader {
 }
 
 const reader = makeReader({
-	choose: () => choosePathFor(typeof navigator === 'undefined' ? undefined : (navigator as { gpu?: GpuLike }).gpu),
+	choose: () =>
+		choosePathFor(
+			typeof navigator === 'undefined' ? undefined : (navigator as { gpu?: GpuLike }).gpu,
+			typeof navigator === 'undefined' ? undefined : navigator.userAgent,
+		),
 	create: (prefer) =>
 		import('homr-web').then(({ createRecognizer }) =>
 			createRecognizer({ baseUrl: OMR_MODELS_BASE, model: OMR_MODEL, prefer, wasmPaths: ORT_WASM_BASE }),

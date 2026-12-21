@@ -1,3 +1,4 @@
+// Changed by the Ilya project, 2026-12-21 (0.2.0-ilya.10): off WebGPU, `wasmPaths` names the plain WebAssembly build.
 /**
  * Which backend this realm got, why, and the one-shot configuration of
  * onnxruntime's global `env` that goes with it. This is the only module in the
@@ -215,6 +216,22 @@ function conflictsBetween(frozen: Applied, wanted: Applied): string[] {
   return fields;
 }
 
+/**
+ * Ilya project, 0.2.0-ilya.10: off WebGPU, onnxruntime's plain WebAssembly
+ * build (14 MB) instead of the WebGPU-capable "jsep" build (28 MB) that its
+ * default entry loads on every path. Safari 26 compiling the jsep build has
+ * been reported to run to gigabytes and lose the tab (onnxruntime issue
+ * 26827, whose workaround is this file pair). The folder named by
+ * `wasmPaths` must serve both pairs.
+ */
+const plainWasmFiles = (prefix: string): { mjs: string; wasm: string } => {
+  const folder = prefix.endsWith("/") ? prefix : `${prefix}/`;
+  return {
+    mjs: `${folder}ort-wasm-simd-threaded.mjs`,
+    wasm: `${folder}ort-wasm-simd-threaded.wasm`,
+  };
+};
+
 async function configure(
   probe: RuntimeProbe,
   applied: Applied,
@@ -222,7 +239,10 @@ async function configure(
 ): Promise<ModelRuntime> {
   env.wasm.numThreads = applied.numThreads;
   if (applied.wasmPaths !== undefined) {
-    env.wasm.wasmPaths = applied.wasmPaths;
+    env.wasm.wasmPaths =
+      applied.backend === "webgpu"
+        ? applied.wasmPaths
+        : plainWasmFiles(applied.wasmPaths);
   }
   // Phases 3 and 7 own their Workers, and ort's proxy worker would nest one
   // inside another.

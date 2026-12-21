@@ -63,7 +63,8 @@ export function halves(bytes: ArrayBuffer): Float32Array {
 export function loadMetreNet(fetcher: typeof fetch = fetch): Promise<MetreNet> {
 	loading ??= (async () => {
 		const ort = await import('onnxruntime-web');
-		ort.env.wasm.wasmPaths = ORT_WASM;
+		// The plain WebAssembly build, not the WebGPU-capable jsep one the default entry loads (lane 177; onnxruntime issue 26827).
+		ort.env.wasm.wasmPaths = { mjs: `${ORT_WASM}ort-wasm-simd-threaded.mjs`, wasm: `${ORT_WASM}ort-wasm-simd-threaded.wasm` };
 		const get = async (name: string) => {
 			const r = await fetcher(METRE_BASE + name);
 			if (!r.ok) throw new Error(`${name}: ${r.status}`);

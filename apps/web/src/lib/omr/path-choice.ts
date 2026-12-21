@@ -79,7 +79,21 @@ export function choosePath(probe: AdapterProbe): PathChoice {
 	return { prefer: 'webgpu', reason: null };
 }
 
-/** The probe and the decision together. */
-export async function choosePathFor(gpu: GpuLike | undefined | null): Promise<PathChoice> {
+/**
+ * Safari, and every browser on an iPhone or iPad (all are WebKit there): the user agent names AppleWebKit and no Blink browser.
+ * Chrome, Edge, Opera, and Samsung Internet name AppleWebKit too, beside their own token; on iOS, Chrome says CriOS, not Chrome.
+ */
+export function isAppleWebKit(userAgent: string | undefined | null): boolean {
+	if (!userAgent) return false;
+	return /AppleWebKit\//.test(userAgent) && !/(Chrome|Chromium|Edg|OPR|SamsungBrowser)\//.test(userAgent);
+}
+
+/** Why WebKit reads on WebAssembly (lane 177, 2026-12-21). */
+export const WEBKIT_REASON =
+	'Safari and iOS browsers read on WebAssembly: onnxruntime\'s WebGPU build has been reported to exhaust memory in Safari 26 (onnxruntime issue 26827), and a 12 MP photo reloaded the tab on an iPhone';
+
+/** The probe and the decision together. WebKit is not probed: it reads on WebAssembly. */
+export async function choosePathFor(gpu: GpuLike | undefined | null, userAgent?: string | null): Promise<PathChoice> {
+	if (isAppleWebKit(userAgent)) return { prefer: 'wasm-threads', reason: WEBKIT_REASON };
 	return choosePath(await probeAdapter(gpu));
 }

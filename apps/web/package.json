@@ -22,7 +22,7 @@
     "@ilya/phonology": "workspace:*",
     "@ilya/score-parser": "workspace:*",
     "@tesseract.js-data/rus": "1.0.0",
-    "homr-web": "file:../../third_party/homr-web/homr-web-0.2.0-ilya.9.tgz",
+    "homr-web": "file:../../third_party/homr-web/homr-web-0.2.0-ilya.10.tgz",
     "libheif-js": "1.23.5",
     "onnxruntime-web": "1.30.0",
     "pdfjs-dist": "6.2.108",

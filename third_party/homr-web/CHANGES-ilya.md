@@ -1,7 +1,7 @@
 # Changes by the Ilya project
 
 This copy of homr-web 0.2.0 (commit `cb333a5`) was changed by the Ilya
-project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, 2026-12-20, and 2026-12-21 and is published as `0.2.0-ilya.9`. It is not a release
+project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, 2026-12-20, and 2026-12-21 and is published as `0.2.0-ilya.10`. It is not a release
 by homr-web's author. It stays under the GNU Affero General Public License
 version 3, as homr and homr-web are; LICENSE and NOTICE are unchanged.
 
@@ -74,6 +74,8 @@ All homr paths are at commit `560ca5c` unless said otherwise.
 | `src/pipeline/recognize.ts`, `src/worker.ts` (0.2.0-ilya.9) | the engine's optional `release`; a page read releases segnet once its masks are made, before the encoder and decoder open | none (memory only) |
 | `src/models/session.ts` (0.2.0-ilya.9) | `enableCpuMemArena` and `enableMemPattern` written as false, onnxruntime-web 1.30's own default | none (options only) |
 | `README.md`, `package.json` (0.2.0-ilya.9) | version `0.2.0-ilya.9` | none |
+| `src/models/backend.ts` (0.2.0-ilya.10) | off WebGPU, `wasmPaths` names onnxruntime's plain WebAssembly build, not the jsep build | none (which onnxruntime file is loaded) |
+| `README.md`, `package.json` (0.2.0-ilya.10) | version `0.2.0-ilya.10` | none |
 
 ## Not ported
 
@@ -306,3 +308,20 @@ byte, with model 465 on WebAssembly, on four pages: the photograph of
 *Sunless* no. 1, page 63, at 1500 x 2000 and at 1800 x 2400, and the two
 pages of the Lamm scan of *Sunless* no. 1, rendered at 218 dpi. Not checked:
 the WebGPU path, where segnet and the encoder run on the GPU.
+
+## 0.2.0-ilya.10, 2026-12-21
+
+Off WebGPU, onnxruntime's plain WebAssembly build (Ilya lane 177).
+onnxruntime-web's default entry loads its WebGPU-capable "jsep" build,
+28 MB, on every path. Where a folder is given as `wasmPaths` and the backend
+is not WebGPU, `configure` now names that folder's
+`ort-wasm-simd-threaded.mjs` and `ort-wasm-simd-threaded.wasm`, the 14 MB
+build with no WebGPU in it. onnxruntime issue 26827 reports Safari 26
+running to gigabytes while it compiles the jsep build, and gives this pair as
+the workaround. The folder must now serve both pairs. On WebGPU, and with no
+`wasmPaths`, nothing changes.
+
+Checked: in headless Chromium on WebAssembly, the photograph of *Sunless*
+no. 1, page 63, at 1800 x 2400 reads the same MusicXML byte for byte; the
+renderer's peak was 1,108 MB against 1,186 with the jsep build, and the read
+took 105 s against 127. Not checked: Safari.

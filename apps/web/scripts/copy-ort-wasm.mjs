@@ -6,11 +6,12 @@
  * which runs its models with onnxruntime-web. onnxruntime fetches its
  * `.wasm` and the `.mjs` that loads it at run time from the folder named by
  * homr-web's `wasmPaths` option, which the reader sets to `/omr/ort/`, this
- * folder. One pair is copied: the `jsep` build, which onnxruntime uses for
- * WebGPU and, in the entry this app resolves (`ort.min.mjs`, see
- * `vite.config.ts`), for WebAssembly too. The plain WebAssembly build
- * (`ort-wasm-simd-threaded.mjs` and `.wasm`) was copied until QUEUE row 102
- * proved nothing in the built site names it.
+ * folder. Two pairs are copied: the `jsep` build, which onnxruntime uses for
+ * WebGPU, and the plain WebAssembly build (`ort-wasm-simd-threaded.mjs` and
+ * `.wasm`), which homr-web 0.2.0-ilya.10 and the metre reader name on the
+ * WebAssembly path (lane 177: Safari 26 compiling the jsep build has been
+ * reported to exhaust memory, onnxruntime issue 26827). QUEUE row 102 had
+ * dropped the plain pair when nothing named it.
  *
  * THE COPIES ARE GENERATED, NEVER EDITED, AND NEVER COMMITTED, for
  * copy-pdfjs-wasm.mjs's reason: `static/omr/` is git-ignored, and the
@@ -49,6 +50,8 @@ const DEST = fileURLToPath(new URL('../static/omr/ort/', import.meta.url));
 const FILES = [
 	'ort-wasm-simd-threaded.jsep.mjs',
 	'ort-wasm-simd-threaded.jsep.wasm',
+	'ort-wasm-simd-threaded.mjs',
+	'ort-wasm-simd-threaded.wasm',
 ];
 
 mkdirSync(DEST, { recursive: true });
