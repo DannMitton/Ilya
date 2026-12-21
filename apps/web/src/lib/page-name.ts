@@ -15,7 +15,14 @@
  */
 import { COMPOSERS, formatNameForPaper } from './composers-poets';
 import { t, type Language } from './i18n';
-import { nameTail, placeholderName } from './library/songs';
+import { nameTail } from './library/songs';
+
+/**
+ * Lane 178 (Dann's VoiceOver walk, 2026-12-21): WITH NOTHING AT ALL, THE APP'S NAME STANDS IN. The chain used to end at
+ * the list's placeholder, so a screen reader opened the empty app on "Untitled, 2026-12-21 - TEXT", a song that does
+ * not exist. The page name still follows, so the three documents keep three names. The app's name is never translated.
+ */
+const APP_NAME = 'Ilya';
 import { safeFileName } from './library/binder';
 import { extractSurnameCased } from './page-config';
 
@@ -37,7 +44,7 @@ export interface PageNameInput {
 	fileName: string;
 	publishedPoem: string;
 	poem: string;
-	/** The song's creation time, ISO. The last link of the chain reads its date. */
+	/** The song's creation time, ISO. No longer read by the chain (lane 178); kept so callers need no change. */
 	createdAt: string;
 	page: NamedPage;
 	language: Language;
@@ -63,7 +70,7 @@ export function pageName(input: PageNameInput): string {
 			: title ||
 				surname ||
 				safeFileName(nameTail(input.fileName, input.publishedPoem, input.poem)) ||
-				safeFileName(placeholderName(input.createdAt, t('songs.untitled', language)));
+				APP_NAME;
 	return `${safeFileName(song).replace(TRAILING_JOIN, '')} - ${t(PAGE_KEY[input.page], language)}`;
 }
 

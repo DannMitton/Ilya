@@ -62,6 +62,19 @@ export function keyOwnedElsewhere(target: EventTarget | null): boolean {
 }
 
 /**
+ * Lane 178 (Dann's VoiceOver walk, 2026-12-21): ESCAPE STILL LEAVES FROM A TABLIST. A keyboard user who tabs onto
+ * the Loupe's mode pills, as the walk does, pressed Escape and the Loupe stayed, because the guard above handed every
+ * key aimed into a tablist to the tablist, which claims only the arrows, Home, and End. Escape is the Loupe's own way
+ * out (ruled 2026-08-27), so it passes. A field keeps it: a singer's Escape in a field is the field's.
+ */
+export function keyStandsDown(e: Pick<KeyboardEvent, 'key' | 'target'>): boolean {
+	if (!keyOwnedElsewhere(e.target)) return false;
+	if (e.key !== 'Escape') return true;
+	const el = e.target as { closest?: (selector: string) => unknown } | null;
+	return typeof el?.closest === 'function' && el.closest('input, textarea, select, [contenteditable="true"]') != null;
+}
+
+/**
  * Whether a click on a pill should hand focus back. A pointer click carries
  * `detail` of 1 or more; Enter or Space on a focused pill fires a click with
  * `detail` 0, and that keyboard user keeps focus on the tab.

@@ -4274,7 +4274,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		class:loupe-up={loupeOpen}
 		bind:this={mainContentEl}
 		tabindex="0"
-	>
+		inert={isMobile && drawerRaised}
+	><!-- Lane 178 (VoiceOver walk, 2026-12-21): the raised drawer covers the whole paper, so the paper leaves the tab order while it is covered; a keyboard went on into controls it could not see. -->
 		<!-- THE DESK HEAD (N.73 S1 §2.2). One line across the top of the desk,
 		     above the sheet, on every display. It is the cure for audit finding
 		     F4: with the tab bar living inside the drawer, closing the drawer

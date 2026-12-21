@@ -373,7 +373,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		     languages, and so is its type: it says what a file dropped on the
 		     field will do, so it reads where the field is rather than three
 		     controls later. Choose a file did not move. -->
-		{#if !sourceIsEmpty || score}
+		{#if score}
 			<p class="intake-drop-hint">{t('intake.dropHint', language)}</p>
 		{/if}
 
@@ -398,7 +398,12 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		     `intake.captionLink` is the phrase in each language; if it is ever
 		     absent from the caption the whole sentence is drawn as text, which
 		     loses the link and never loses the words. -->
-		{#if sourceIsEmpty && !score}
+		<!-- LANE 178 (Dann's VoiceOver walk, 2026-12-21): THE CAPTION STAYS UNTIL A SCORE IS IN, not only while the
+		     field is empty. With a poem in and no score, the drop hint stood alone, and a keyboard or a screen
+		     reader cannot drop a file, so nothing could add the score. The caption's sentence is still true with a
+		     poem in, and its link is the one way in that needs no mouse. The drop hint now reads only beside a
+		     score, where Replace is the keyboard's way. -->
+		{#if !score}
 			{@const caption = t('intake.caption', language)}
 			{@const link = t('intake.captionLink', language)}
 			{@const at = caption.indexOf(link)}

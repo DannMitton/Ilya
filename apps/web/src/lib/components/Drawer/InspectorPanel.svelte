@@ -1181,7 +1181,7 @@
 											onpointercancel={isDraggable ? handleDragPointerCancel : undefined}
 										>
 											<span class="atom-char">{re.char}</span>
-											<span class="atom-arrow">↓</span>
+											<span class="atom-arrow" aria-hidden="true">↓</span>
 											<span class="atom-ipa" style:color={re.ipa ? undefined : 'var(--ink-tertiary)'}>{re.ipa || '–'}</span><!-- a letter with no sound of its own: a muted en dash, never ∅, which reads as [ø] (Dann, 2026-12-17) -->
 											{#if shouldShowYoSigil(re)}
 												<!-- svelte-ignore a11y_no_static_element_interactions -->
@@ -1214,14 +1214,16 @@
 							<div class="ordinal">
 								<span class="ordinal-num">{group.syllableIndex + 1}</span>
 								{#if canAssignStress}
+									<!-- Lane 178: a clitic's circle is never filled or pressed (no stress mark on clitics, Dann 2026-08-06); it still promotes the word. -->
+									{@const circleStressed = group.syllableIndex === word.stressIndex && !isClitic}
 									<button
 										class="stress-circle"
-										class:is-stressed={group.syllableIndex === word.stressIndex}
+										class:is-stressed={circleStressed}
 										class:is-assigning={assigningSyllable === group.syllableIndex}
-										aria-label={t('a11y.stressHere', language)} aria-pressed={group.syllableIndex === word.stressIndex}
+										aria-label={t('a11y.stressHere', language)} aria-pressed={circleStressed}
 										onclick={() => handleCircleClick(group.syllableIndex)}
 									>
-										{#if group.syllableIndex === word.stressIndex}
+										{#if circleStressed}
 											<svg class="stress-icon" viewBox="0 0 16 16" width="9" height="9" aria-hidden="true">
 												{@html getStressIconSvg(word.stressSource)}
 											</svg>
@@ -1248,7 +1250,7 @@
 										onclick={() => handleCellClick(re.index)}
 									>
 										<span class="atom-char">{re.char}</span>
-										<span class="atom-arrow">↓</span>
+										<span class="atom-arrow" aria-hidden="true">↓</span>
 										<span class="atom-ipa" style:color={re.ipa ? undefined : 'var(--ink-tertiary)'}>{re.ipa || '–'}</span><!-- a letter with no sound of its own: a muted en dash, never ∅, which reads as [ø] (Dann, 2026-12-17) -->
 									</button>
 								</div>
@@ -1280,6 +1282,7 @@
 				{/if}
 			</div>
 
+			{#if isClitic}<p class="clitic-note">{t(word.isProclitic ? 'inspector.cliticNote.proclitic' : 'inspector.cliticNote.enclitic', language)}</p>{/if}<!-- Lane 178, ruled 2026-12-21 -->
 			<!-- Drag ghost overlay -->
 			{#if dragGhostVisible && dragRibbonIndex >= 0}
 				{@const dragEntry = ribbonEntries.find(re => re.index === dragRibbonIndex)}
@@ -2282,6 +2285,7 @@
 		font-style: italic;
 	}
 
+	.clitic-note { margin: 0.5rem 0 0; text-align: center; font-family: var(--font-serif); font-size: 0.8rem; line-height: 1.5; color: var(--ink-secondary); }
 	.blurb-promotion {
 		font-family: var(--font-serif);
 		font-size: 0.8rem;
