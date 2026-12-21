@@ -61,7 +61,8 @@ describe('the path the recognizer is made for', () => {
 			expect(result.pathNote).toBeUndefined();
 		}
 		expect(g.calls.pages).toBe(1);
-		expect(g.calls.disposed).toBe(0);
+		// Disposed once its pages are read, so its Worker's memory goes back to the browser.
+		expect(g.calls.disposed).toBe(1);
 	});
 
 	it('asks for WebAssembly where the adapter lacks shader-f16, and carries the reason', async () => {
@@ -76,16 +77,48 @@ describe('the path the recognizer is made for', () => {
 		}
 	});
 
-	it('keeps one recognizer for the session and asks the browser once', async () => {
+	it('makes a fresh recognizer for each scan, disposes it once its pages are read, and asks the browser once', async () => {
 		const w = fake('wasm', [MUSIC]);
 		const { d, created, chosenCount } = deps(NO_F16, async () => w.rec);
 		const reader = makeReader(d);
 		expect(reader.started()).toBe(false);
 		await reader.read(pages(1));
 		await reader.read(pages(1));
-		expect(created).toHaveLength(1);
+		expect(created).toEqual(['wasm-threads', 'wasm-threads']);
+		expect(w.calls.disposed).toBe(2);
 		expect(chosenCount()).toBe(1);
 		expect(reader.started()).toBe(true);
+	});
+
+	it('disposes the recognizer once its pages are read, while the words under the staff are still being read', async () => {
+		const w = fake('wasm', [MUSIC]);
+		const { d } = deps(NO_F16, async () => w.rec);
+		const disposedWhenWordsRead: number[] = [];
+		d.underlay = async () => {
+			await new Promise((r) => setTimeout(r, 10));
+			disposedWhenWordsRead.push(w.calls.disposed);
+			return null;
+		};
+		(w.rec as unknown as { recognizePage: () => Promise<unknown> }).recognizePage = async () => ({ ...MUSIC, staves: [] });
+		const result = await makeReader(d).read(pages(1));
+		expect(result.ok).toBe(true);
+		expect(disposedWhenWordsRead).toEqual([1]);
+	});
+
+	it('keeps one recognizer while two scans overlap, and disposes it when the last has its pages', async () => {
+		let release: () => void = () => undefined;
+		const gate = new Promise<void>((r) => (release = r));
+		const w = fake('wasm', [MUSIC]);
+		const first = w.rec.recognizePage;
+		(w.rec as unknown as { recognizePage: typeof first }).recognizePage = async (...a: Parameters<typeof first>) => (await gate, first(...a));
+		const { d, created } = deps(NO_F16, async () => w.rec);
+		const reader = makeReader(d);
+		const one = reader.read(pages(1));
+		const two = reader.read(pages(1));
+		release();
+		await Promise.all([one, two]);
+		expect(created).toHaveLength(1);
+		expect(w.calls.disposed).toBe(1);
 	});
 
 	it('gives homr-web\'s own reason where it is not on WebGPU and no reason of ours says why', async () => {
@@ -163,7 +196,8 @@ describe('the one retry on WebAssembly', () => {
 			const result = await makeReader(d).read(pages(2));
 			expect(created).toEqual(['wasm-threads']);
 			expect(result.ok).toBe(false);
-			expect(w.calls.disposed).toBe(0);
+			// Disposed once, after its pages, and never for a retry.
+			expect(w.calls.disposed).toBe(1);
 		}
 	});
 
@@ -175,14 +209,14 @@ describe('the one retry on WebAssembly', () => {
 		expect(result.ok).toBe(false);
 	});
 
-	it('keeps the WebAssembly recognizer for the next scan, and does not ask for WebGPU again', async () => {
+	it('keeps the WebAssembly path for the next scan, and does not ask for WebGPU again', async () => {
 		const g = fake('webgpu', [NOT_MUSIC]);
 		const w = fake('wasm', [MUSIC]);
 		const { d, created, chosenCount } = deps(WEBGPU, async (prefer) => (prefer === 'webgpu' ? g.rec : w.rec));
 		const reader = makeReader(d);
 		await reader.read(pages(1));
 		const again = await reader.read(pages(1));
-		expect(created).toEqual(['webgpu', 'wasm-threads']);
+		expect(created).toEqual(['webgpu', 'wasm-threads', 'wasm-threads']);
 		expect(chosenCount()).toBe(1);
 		expect(g.calls.pages).toBe(1);
 		expect(again.ok).toBe(true);

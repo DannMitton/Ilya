@@ -1,3 +1,4 @@
+// Changed by the Ilya project, 2026-12-21 (0.2.0-ilya.9): `release(role)` closes one role's sessions.
 /**
  * The catalogue of artifacts over one realm's runtime: it resolves a role to a
  * plan, gets that plan's bytes past two boundaries, and reports what it did.
@@ -277,6 +278,32 @@ export class ModelStore {
       }
       throw cause;
     });
+  }
+
+  /**
+   * Closes this role's open sessions, at every batch, and forgets them, so a
+   * later `open` makes a new one. The page read calls it for segnet once the
+   * masks are made (Ilya project, 0.2.0-ilya.9): onnxruntime's WebAssembly
+   * memory never shrinks, so segnet's weights and buffers must be given back
+   * inside it before the encoder and decoder open, or those grow it further.
+   */
+  async release(role: ModelRole): Promise<void> {
+    const prefix = `${role}@`;
+    const opened: Promise<ModelSession>[] = [];
+    for (const [key, pending] of this.#sessions) {
+      if (key.startsWith(prefix)) {
+        opened.push(pending);
+        this.#sessions.delete(key);
+      }
+    }
+    await Promise.all(
+      opened.map((pending) =>
+        pending.then(
+          (session) => session.close(),
+          () => undefined
+        )
+      )
+    );
   }
 
   /** Idempotent, and safe during a load or an open, which then reject with store-closed. */

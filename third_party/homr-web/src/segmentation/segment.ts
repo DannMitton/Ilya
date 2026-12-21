@@ -1,3 +1,4 @@
+// Changed by the Ilya project, 2026-12-21 (0.2.0-ilya.9): segnet reads one tile per run, not eight.
 /**
  * `inference_segnet.inference`: every tile of one preprocessed page through one
  * segnet session, and the per-tile argmax stitched back into one class map.
@@ -38,11 +39,14 @@ const SEGNET_INPUT_NAME = "input";
 const SEGNET_OUTPUT_NAME = "output";
 
 /**
- * homr's own `extract(batch_size=8)`. A bigger batch trades 1.2 MB of wasm
- * arena per extra tile against one fewer round trip, and only a measurement
- * says where that turns.
+ * One tile per run (Ilya project, 0.2.0-ilya.9), where homr's own
+ * `extract(batch_size=8)` runs eight. Measured on WebAssembly, a 1800 x 2400
+ * photograph: eight tiles grow onnxruntime's memory to 337 MB, one tile to
+ * 159 MB, and a tile takes the same time either way (805 and 796 ms on one
+ * thread, 226 and 219 ms on four). Each tile is read alone, so the masks, and
+ * the MusicXML after them, are the same byte for byte.
  */
-export const DEFAULT_SEGNET_BATCH = 8;
+export const DEFAULT_SEGNET_BATCH = 1;
 
 export interface SegmentOptions {
   /** Tiles per session call. The session must have been opened with the same value, because freeDimensionOverrides pins the dimension. */

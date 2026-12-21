@@ -1,4 +1,5 @@
 // Changed by the Ilya project, 2026-10-05: opens model 465's files and reads with homr main's code paths when settings.model is "465".
+// 0.2.0-ilya.9: the engine releases segnet through the store.
 /**
  * The Worker entry (`homr-web/worker`): a `WorkerHost` serving one engine,
  * one page at a time, over the Worker's own port.
@@ -85,6 +86,7 @@ export const startBrowserEngine: StartEngine = async (settings, onModel) => {
       await store.prefetch([role], signal);
       return await store.open(role, batch === undefined ? {} : { batch });
     },
+    release: (role: Parameters<ModelStore["release"]>[0]) => store.release(role),
   };
   return {
     close: () => store.close(),

@@ -1,3 +1,4 @@
+// Changed by the Ilya project, 2026-12-21 (0.2.0-ilya.9): the CPU memory arena and memory pattern are off.
 /**
  * One opened model, and the two tensor questions a caller must not have to
  * answer for itself: what dtype to write, and how to read what comes back.
@@ -93,6 +94,12 @@ export function sessionOptionsFor(
     executionProviders: [plan.provider],
     ...(overrides === undefined ? {} : { freeDimensionOverrides: overrides }),
     graphOptimizationLevel: "all",
+    // Ilya project, 0.2.0-ilya.9: both off, as onnxruntime-web 1.30 already
+    // leaves them (`!!undefined` in its session-options.ts); written out so a
+    // change to that default cannot grow the WebAssembly memory unseen. With
+    // the arena on, one page's read grew that memory to 797 MB against 329.
+    enableCpuMemArena: false,
+    enableMemPattern: false,
     logSeverityLevel: ORT_LOG_ERROR,
     // Per output name, never a blanket location: segnet's six logit planes must
     // come back for the CPU argmax, so an empty list means the option is absent

@@ -2,7 +2,7 @@
 
 This folder holds the source of the browser port of homr that Ilya reads a
 scanned score with, and the package built from it,
-`homr-web-0.2.0-ilya.8.tgz`. Ilya's `apps/web/package.json` depends on that
+`homr-web-0.2.0-ilya.9.tgz`. Ilya's `apps/web/package.json` depends on that
 file.
 
 It is a changed copy of homr-web 0.2.0, <https://github.com/jymen/homr-web>,
@@ -19,7 +19,9 @@ on a page that prints the voice above the piano and whose staffs repeat with
 no period, the systems are kept as detected (section 0.2.0-ilya.6); and on
 such a page a system read as a grand staff over a single staff is regrouped
 as voice over piano (section 0.2.0-ilya.7); and a rest that lasts 0 is
-left out, where homr main loses the page to it (section 0.2.0-ilya.8). `CHANGES-ilya.md` lists
+left out, where homr main loses the page to it (section 0.2.0-ilya.8). It also reads a page in less
+memory: segnet one tile at a time, and released before the transformer opens
+(section 0.2.0-ilya.9). `CHANGES-ilya.md` lists
 every changed file and the homr code each follows.
 
 homr and homr-web are licensed under the GNU Affero General Public License
@@ -39,6 +41,6 @@ From this folder, with Node 22 or later:
 2. `npm run build`
 3. `npm pack`
 
-The third command writes `homr-web-0.2.0-ilya.8.tgz` here. After a rebuild,
+The third command writes `homr-web-0.2.0-ilya.9.tgz` here. After a rebuild,
 run `pnpm install` at the repository root so the lockfile records the new
 file's integrity.

@@ -1,4 +1,4 @@
-// Changed by the Ilya project, 2026-10-05: the `model` option selects model 465 and homr main's code paths.
+// Changed by the Ilya project, 2026-10-05: the `model` option selects model 465 and homr main's code paths. 0.2.0-ilya.9: releases segnet after the masks.
 /**
  * homr's process_image without file IO or debug images, then the app server's
  * chord OCR: one BGR page in, the app server's result shape out. The Worker
@@ -49,6 +49,11 @@ export interface RecognizeEngine {
     batch?: number,
     signal?: AbortSignal
   ) => Promise<ModelSession>;
+  /**
+   * Gives back a role's sessions once the page no longer needs them (Ilya
+   * project, 0.2.0-ilya.9). Optional: an engine without it keeps them open.
+   */
+  readonly release?: (role: ModelRole) => Promise<void>;
 }
 
 export interface PipelineOptions {
@@ -192,6 +197,9 @@ async function readPage(
     batch: DEFAULT_SEGNET_BATCH,
     onProgress: (done, total) => report("segment", done, total),
   });
+  // Ilya project, 0.2.0-ilya.9: segnet's memory is handed back before the
+  // encoder and decoder open, so their sessions reuse it.
+  await engine.release?.("segnet");
 
   signal?.throwIfAborted();
   report("detect", 0, 1);

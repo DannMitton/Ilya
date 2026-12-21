@@ -2,8 +2,8 @@
  * The score reader for a scan: homr, run in the browser by homr-web.
  *
  * homr-web (https://github.com/jymen/homr-web, AGPL-3.0) is a dependency of
- * this app in a changed copy, 0.2.0-ilya.8, installed from the packed file
- * `third_party/homr-web/homr-web-0.2.0-ilya.8.tgz`. The copy's source is in
+ * this app in a changed copy, 0.2.0-ilya.9, installed from the packed file
+ * `third_party/homr-web/homr-web-0.2.0-ilya.9.tgz`. The copy's source is in
  * `third_party/homr-web/`, because the licence asks that a changed copy carry
  * its source; `CHANGES-ilya.md` there lists every change. The reader asks it
  * for homr's model 465 (`model: '465'`), which reads with that model and with
@@ -300,23 +300,52 @@ function settles<T>(read: Promise<T | null> | null, report: (done: number, total
 /** Makes the reader. One per app; tests make their own with fakes. */
 export function makeReader(deps: ReaderDeps): Reader {
 	let held: Held | null = null;
+	/** The path the last recognizer was made for, so a later scan asks the browser nothing and skips a WebGPU path that already failed. */
+	let path: PathChoice | null = null;
+	/** Reads between their start and the end of their pages pass. */
+	let reading = 0;
+	let made = false;
 
 	function acquire(prefer: PreferredBackend, reason: string | null): Held {
 		const recognizer = deps.create(prefer);
 		const mine: Held = { recognizer, prefer, reason };
 		held = mine;
+		path = { prefer, reason };
 		// A recognizer that failed to start is not kept, so the next scan tries again.
-		recognizer.catch(() => {
-			if (held === mine) held = null;
-		});
+		recognizer.then(
+			() => {
+				made = true;
+			},
+			() => {
+				if (held === mine) held = null;
+				if (path?.prefer === prefer) path = null;
+			},
+		);
 		return mine;
 	}
 
 	async function acquireFirst(): Promise<Held> {
 		if (held) return held;
-		const choice = await deps.choose();
+		const choice = path ?? (await deps.choose());
 		// Another read may have made one while the browser was being asked.
 		return held ?? acquire(choice.prefer, choice.reason);
+	}
+
+	/**
+	 * Once the last read in flight has its pages, the recognizer is disposed, so its Worker ends and the browser takes back its memory:
+	 * onnxruntime's WebAssembly memory never shrinks while the Worker lives (desk, 2026-12-21: about 850 MB held after a 12 MP photo). The
+	 * words and metre reads that follow then run without it, and the next scan makes a fresh one from the cached models.
+	 */
+	async function releaseAfterPages(): Promise<void> {
+		reading -= 1;
+		const last = held;
+		if (reading > 0 || !last) return;
+		held = null;
+		try {
+			await (await last.recognizer).dispose();
+		} catch {
+			// A recognizer that did not start, or will not dispose, holds nothing worth waiting for.
+		}
 	}
 
 	async function dispose(mine: Held, rec: Recognizer): Promise<void> {
@@ -373,42 +402,49 @@ export function makeReader(deps: ReaderDeps): Reader {
 	async function read(images: readonly Blob[], onProgress?: (p: OmrProgress) => void): Promise<OmrReadResult> {
 		const t0 = performance.now();
 		const message = (err: unknown) => describeError(err);
-		let mine = await acquireFirst();
-		let note: string | undefined = mine.reason ?? undefined;
+		reading += 1;
+		let note: string | undefined;
 		let rec: Recognizer | null = null;
-		let startError: unknown = null;
+		let found: Pass;
 		try {
-			rec = await mine.recognizer;
-		} catch (err) {
-			startError = err;
-		}
-		// A recognizer that asked for WebGPU and did not start is made again on WebAssembly.
-		if (!rec && mine.prefer === 'webgpu') {
-			note = `the WebGPU recognizer did not start (${message(startError)}), so WebAssembly was asked for`;
-			mine = acquire(WASM, note);
+			let mine = await acquireFirst();
+			note = mine.reason ?? undefined;
+			let startError: unknown = null;
 			try {
 				rec = await mine.recognizer;
 			} catch (err) {
 				startError = err;
 			}
-		}
-		if (!rec) {
-			return { ok: false, error: 'start_failed', log: `${note ? `${note}; ` : ''}${message(startError)}` };
-		}
-		let found = await pass(mine, rec, images, onProgress);
-		// One retry: a read that ran on WebGPU and found no music on any page is read again on WebAssembly.
-		if (found.xmls.length === 0 && rec.backend === 'webgpu') {
-			const ended = found.failure ? `error ${found.failure.error}` : 'every page answered not_music';
-			note = `the WebGPU read ended with ${ended}, so the pages were read again on WebAssembly`;
-			await dispose(mine, rec);
-			onProgress?.({ page: 0, pages: images.length, stage: 'retry', done: 0, total: 0 });
-			mine = acquire(WASM, note);
-			try {
-				rec = await mine.recognizer;
-			} catch (err) {
-				return { ok: false, error: 'start_failed', log: `${note}; the WebAssembly recognizer did not start: ${message(err)}` };
+			// A recognizer that asked for WebGPU and did not start is made again on WebAssembly.
+			if (!rec && mine.prefer === 'webgpu') {
+				note = `the WebGPU recognizer did not start (${message(startError)}), so WebAssembly was asked for`;
+				mine = acquire(WASM, note);
+				try {
+					rec = await mine.recognizer;
+				} catch (err) {
+					startError = err;
+				}
+			}
+			if (!rec) {
+				return { ok: false, error: 'start_failed', log: `${note ? `${note}; ` : ''}${message(startError)}` };
 			}
 			found = await pass(mine, rec, images, onProgress);
+			// One retry: a read that ran on WebGPU and found no music on any page is read again on WebAssembly.
+			if (found.xmls.length === 0 && rec.backend === 'webgpu') {
+				const ended = found.failure ? `error ${found.failure.error}` : 'every page answered not_music';
+				note = `the WebGPU read ended with ${ended}, so the pages were read again on WebAssembly`;
+				await dispose(mine, rec);
+				onProgress?.({ page: 0, pages: images.length, stage: 'retry', done: 0, total: 0 });
+				mine = acquire(WASM, note);
+				try {
+					rec = await mine.recognizer;
+				} catch (err) {
+					return { ok: false, error: 'start_failed', log: `${note}; the WebAssembly recognizer did not start: ${message(err)}` };
+				}
+				found = await pass(mine, rec, images, onProgress);
+			}
+		} finally {
+			await releaseAfterPages();
 		}
 		if (found.failure) {
 			return { ok: false, error: found.failure.error, log: note ? `${found.failure.log} (${note})` : found.failure.log };
@@ -463,7 +499,7 @@ export function makeReader(deps: ReaderDeps): Reader {
 		};
 	}
 
-	return { read, started: () => held !== null };
+	return { read, started: () => made };
 }
 
 const reader = makeReader({
