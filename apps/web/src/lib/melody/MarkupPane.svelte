@@ -567,7 +567,7 @@
 	// A treble-notated lower-voice line arrives an octave too high (denigma flattens the octave clef). The
 	// song's stored choice and the singer's range decide the octave and the clef, in `clef-choice.ts`
 	// (rows 47, 127, 144): the analysis and the render read the same place. Non-destructive.
-	const reading = $derived(readingClef(parsed, adapted.snapshot.range, octaveReading));
+	const reading = $derived(readingClef(parsed, adapted.snapshot.range, octaveReading, voiceType));
 	const { suggestedShift, shift: octaveShift } = $derived(reading);
 	const printedReading = $derived(parsed && octaveShift !== 0 ? shiftVocalOctave(parsed, octaveShift) : parsed);
 	// N.94: the key, at the same seam, over the octave (`transposition-ruler-state.svelte.ts`).
@@ -575,7 +575,7 @@
 	// ROW 47: the long notice (`profile.octaveNotice`, approved by Dann 2026-07-18) is retired;
 	// the quiet line replaces it, shown wherever a shift WOULD apply (Dann, 2026-10-08).
 	const octaveLine = $derived(
-		suggestedShift !== 0 ? { shift: suggestedShift < 0 ? (-1 as const) : (1 as const), applied: octaveShift !== 0 } : null,
+		suggestedShift !== 0 ? { shift: suggestedShift < 0 ? (-1 as const) : (1 as const), applied: octaveShift !== 0, basis: reading.basis } : null,
 	);
 
 	// ── Performance order for the analysis path (M0 jump-family wiring) ───

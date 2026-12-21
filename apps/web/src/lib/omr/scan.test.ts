@@ -7,6 +7,11 @@ import { describe, expect, it, vi } from 'vitest';
 import { readScanAsScore, type ScanHooks } from './scan';
 import type { OmrReadResult } from './homr-reader';
 
+// Lane 180: the light staff check, stubbed. `staves.found` is what it says of the picture.
+const staves = vi.hoisted(() => ({ found: false }));
+vi.mock('$lib/reader/page-image', () => ({ toGreyscalePng: async () => new ArrayBuffer(8) }));
+vi.mock('$lib/reader/staff-detect', () => ({ hasStaves: async () => staves.found }));
+
 function hooks() {
 	const calls: string[] = [];
 	const ingested: File[] = [];
@@ -18,6 +23,7 @@ function hooks() {
 		},
 		poem: async () => void calls.push('poem'),
 		fail: () => void calls.push('fail'),
+		readerDown: () => void calls.push('readerDown'),
 	};
 	return { h, calls, ingested };
 }
@@ -85,21 +91,41 @@ describe('readScanAsScore', () => {
 
 	it('shows the failure for any other error on a PDF, and never the poem route', async () => {
 		quiet();
-		for (const error of ['engine_missing', 'start_failed', 'bad_input']) {
+		const { h, calls } = hooks();
+		await readScanAsScore(scan, 'pdf', h, async () => ({ ok: false, error: 'bad_input', log: '' }) as OmrReadResult);
+		expect(calls).toEqual(['busy upload.status.preparingReader', 'fail']);
+	});
+
+	it('lane 180: a PDF whose reader did not load says so', async () => {
+		quiet();
+		for (const error of ['engine_missing', 'start_failed']) {
 			const { h, calls } = hooks();
 			await readScanAsScore(scan, 'pdf', h, async () => ({ ok: false, error, log: '' }) as OmrReadResult);
-			expect(calls).toEqual(['busy upload.status.preparingReader', 'fail']);
+			expect(calls).toEqual(['busy upload.status.preparingReader', 'readerDown']);
 		}
 	});
 
-	it('lane 175: tries the poem route for a picture on any failure, the models unreachable included', async () => {
+	it('lane 175: tries the poem route for a picture on any failure, where the picture shows no staves', async () => {
 		quiet();
+		staves.found = false;
 		const photo = new File([new Uint8Array([1, 2, 3])], 'poem.jpg', { type: 'image/jpeg' });
 		for (const error of ['not_music', 'engine_missing', 'start_failed', 'bad_input']) {
 			const { h, calls } = hooks();
 			await readScanAsScore(photo, 'image', h, async () => ({ ok: false, error, log: '' }) as OmrReadResult);
 			expect(calls).toEqual(['busy upload.status.preparingReader', 'poem']);
 		}
+	});
+
+	it('lane 180: a picture of staves whose reader did not load says so, and is never read as a poem', async () => {
+		quiet();
+		staves.found = true;
+		const page = new File([new Uint8Array([1, 2, 3])], 'page.png', { type: 'image/png' });
+		for (const [error, call] of [['engine_missing', 'readerDown'], ['start_failed', 'readerDown'], ['not_music', 'poem'], ['bad_input', 'poem']]) {
+			const { h, calls } = hooks();
+			await readScanAsScore(page, 'image', h, async () => ({ ok: false, error, log: '' }) as OmrReadResult);
+			expect(calls).toEqual(['busy upload.status.preparingReader', call]);
+		}
+		staves.found = false;
 	});
 });
 

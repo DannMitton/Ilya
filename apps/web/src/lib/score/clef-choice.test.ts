@@ -37,21 +37,21 @@ describe('row 144: every cell of the clef table', () => {
 			for (const [choice, shift, drawn] of cells) {
 				it(`printed ${name}, ${rangeName}, ${choice}: ${drawn}, shift ${shift}`, () => {
 					const r = readingClef(song(clef, SONG), range, readingOf(choice));
-					expect(r).toMatchObject({ shift, clef: drawn, shown: true });
+					expect(r).toMatchObject({ shift, clef: drawn, shown: true, basis: 'range' });
 				});
 			}
 		}
 	}
 
 	it('for your range, today’s rule: a printed-treble line read lower is treble with an 8 below, shift -1', () => {
-		expect(readingClef(song(TREBLE), BASS_RANGE, null)).toEqual({ shift: -1, suggestedShift: -1, clef: 'treble-8vb', shown: true });
+		expect(readingClef(song(TREBLE), BASS_RANGE, null)).toEqual({ shift: -1, suggestedShift: -1, clef: 'treble-8vb', shown: true, basis: 'range' });
 	});
 	it('for your range, a printed-treble line that fits as printed keeps shift 0 and the renderer’s own clef rule', () => {
-		expect(readingClef(song(TREBLE, [P('E', 3), P('G', 3), P('C', 4)]), BASS_RANGE, null)).toEqual({ shift: 0, suggestedShift: 0, clef: null, shown: true });
+		expect(readingClef(song(TREBLE, [P('E', 3), P('G', 3), P('C', 4)]), BASS_RANGE, null)).toEqual({ shift: 0, suggestedShift: 0, clef: null, shown: true, basis: 'range' });
 	});
 	it('for your range, a line asked to read higher takes the shift and the renderer’s own clef rule', () => {
 		expect(readingClef(song(BASS as never, LOW_SONG), HIGH_RANGE, null)).toMatchObject({ shift: 1, suggestedShift: 1, clef: null });
-		expect(readingClef(song(TREBLE_8VB, [P('A', 2), P('E', 3), P('E', 4)]), BASS_RANGE, null)).toEqual({ shift: 0, suggestedShift: 0, clef: null, shown: true });
+		expect(readingClef(song(TREBLE_8VB, [P('A', 2), P('E', 3), P('E', 4)]), BASS_RANGE, null)).toEqual({ shift: 0, suggestedShift: 0, clef: null, shown: true, basis: 'range' });
 	});
 	it('an unnamed source clef has only as written and the range’s own rule', () => {
 		const c = { sign: 'C' as const, line: 3 };
@@ -60,7 +60,7 @@ describe('row 144: every cell of the clef table', () => {
 		expect(clefOptions(score(c as never, SONG), BASS_RANGE, null).options).toContain('as-written');
 	});
 	it('no score draws nothing special, and an empty voice line shows nothing', () => {
-		expect(readingClef(null, BASS_RANGE, null)).toEqual({ shift: 0, suggestedShift: 0, clef: null, shown: false });
+		expect(readingClef(null, BASS_RANGE, null)).toEqual({ shift: 0, suggestedShift: 0, clef: null, shown: false, basis: 'range' });
 		expect(readingClef(song(TREBLE, []), BASS_RANGE, null).shown).toBe(false);
 	});
 	it('an old stored value reads as before: bass and as written on a printed-treble line', () => {
@@ -157,5 +157,31 @@ describe('row 144: one state, every door', () => {
 	it('the sentence follows the reading: lower, higher, or as written', () => {
 		expect(make(null).ui.sentenceKey).toBe('octave.readLower');
 		expect(make('as-written').ui.sentenceKey).toBe('octave.asWrittenState');
+	});
+});
+
+describe('lane 180: a man\'s voice type with no range reads a plain treble line an octave lower', () => {
+	it.each(['tenor', 'baritone', 'bass-baritone', 'bass'])('%s, no range: treble with an 8 below, shift -1, from the voice type', (type) => {
+		expect(readingClef(song(TREBLE), undefined, null, type)).toEqual({ shift: -1, suggestedShift: -1, clef: 'treble-8vb', shown: true, basis: 'voiceType' });
+	});
+	it.each(['soprano', 'mezzo-soprano', 'contralto', 'countertenor', 'not-sure', undefined])('%s, no range: as written', (type) => {
+		expect(readingClef(song(TREBLE), undefined, null, type)).toEqual({ shift: 0, suggestedShift: 0, clef: null, shown: true, basis: 'range' });
+	});
+	it('a typed range still decides: a baritone whose range fits the line as printed keeps it as written', () => {
+		expect(readingClef(song(TREBLE), HIGH_RANGE, null, 'baritone')).toMatchObject({ shift: 0, basis: 'range' });
+	});
+	it('a treble-8vb or bass part is already where a man sings it', () => {
+		expect(readingClef(song(TREBLE_8VB, LOW_SONG), undefined, null, 'bass')).toMatchObject({ shift: 0, basis: 'range' });
+		expect(readingClef(song(BASS, LOW_SONG), undefined, null, 'bass')).toMatchObject({ shift: 0, basis: 'range' });
+	});
+	it('the singer\'s "as written" overrides the voice type', () => {
+		expect(readingClef(song(TREBLE), undefined, 'as-written', 'bass')).toMatchObject({ shift: 0, suggestedShift: -1, basis: 'voiceType' });
+	});
+	it('the octave line and the menu name the voice type', () => {
+		const ui = new ClefUi();
+		ui.bind(() => ({ octaveReading: null, clefChipShown: false }), () => song(TREBLE), () => undefined, () => 'bass');
+		expect(ui.sentenceKey).toBe('octave.readLowerVoiceType');
+		expect(ui.labelKey('range')).toBe('octave.toForVoiceType');
+		expect(ui.labelKey('as-written')).toBe('octave.toAsWritten');
 	});
 });

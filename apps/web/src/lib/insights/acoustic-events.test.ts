@@ -119,7 +119,8 @@ describe('item 4: the whoop note', () => {
 	});
 	it('takes its cue from the voice type, and from `isTreble` with none', () => {
 		expect(landmarksFor('soprano', TREBLE).cue).toBe('treble');
-		expect(landmarksFor('bass', MEN)).toMatchObject({ cue: 'men', bassFact: true });
+		expect(landmarksFor('bass', MEN)).toMatchObject({ cue: 'men', bassFact: false }); // no range typed (lane 180)
+		expect(landmarksFor('bass', { ...MEN, range: { lowest: P('E', 2), highest: P('E', 4) } })).toMatchObject({ cue: 'men', bassFact: true });
 		expect(landmarksFor('baritone', MEN).bassFact).toBe(false);
 		expect(landmarksFor(undefined, TREBLE).cue).toBe('treble');
 		expect(landmarksFor(undefined, { fR1: FR1 }).cue).toBe('none');

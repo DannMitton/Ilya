@@ -29,7 +29,7 @@
 	interface Props {
 		withheld: Withheld | null;
 		/** Row 47: the quiet octave line, or null where no shift applies. */
-		octave: { shift: -1 | 1; applied: boolean } | null;
+		octave: { shift: -1 | 1; applied: boolean; basis?: 'range' | 'voiceType' } | null;
 		language: Language;
 		/** Row 47: the line's tap. */
 		ontoggleoctave?: () => void;
@@ -98,7 +98,7 @@
 		</aside>
 	{/if}
 	{#if octave && share.octave}
-		<aside class="octave-notice"><OctaveLine {language} shift={octave.shift} applied={octave.applied} ontoggle={ontoggleoctave} interactive={!!sheet} /></aside>
+		<aside class="octave-notice"><OctaveLine {language} shift={octave.shift} applied={octave.applied} basis={octave.basis} ontoggle={ontoggleoctave} interactive={!!sheet} /></aside>
 	{/if}
 	{#if share.lines}
 		<aside class="watch-band" aria-label={bandHeader}>

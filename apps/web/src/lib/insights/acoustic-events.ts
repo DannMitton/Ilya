@@ -103,7 +103,9 @@ const BY_TYPE: Record<string, Omit<Landmarks, 'cue'> & { cue: Exclude<WhoopCue, 
 /** "Not sure", or none: the cue from `isTreble`; with no typed secondo, no question (the note prints place, fact, and pencil). Item 4 only. */
 export function landmarksFor(voiceType: string | undefined, profile: VoiceProfileSnapshot): Landmarks {
 	const own = voiceType ? BY_TYPE[voiceType] : undefined;
-	if (own) return own;
+	// Lane 180: "near the top of your range" speaks only where the singer typed a range. With none, the page has
+	// just said it doesn't know the range yet, and the voice type alone made the second line contradict it.
+	if (own) return own.bassFact && !profile.range ? { ...own, bassFact: false } : own;
 	const treble = isTreble(profile);
 	return { cue: treble === undefined ? 'none' : treble ? 'treble' : 'men', bassFact: false, handoff: false, mezzo: false, colour: false, tenorClose: false };
 }

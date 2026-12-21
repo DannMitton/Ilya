@@ -994,7 +994,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	);
 	// Row 48: the tempo control reads and writes the song's own tempo; the Insights sentence and the Input receipt open it.
 	tempoUi.bind(() => doc, () => correctedScore?.result.score);
-	clefUi.bind(() => doc, () => correctedScore?.result.score, () => (voiceCharacteristics?.rangeLow && voiceCharacteristics.rangeHigh ? { lowest: voiceCharacteristics.rangeLow, highest: voiceCharacteristics.rangeHigh } : undefined));
+	clefUi.bind(() => doc, () => correctedScore?.result.score, () => (voiceCharacteristics?.rangeLow && voiceCharacteristics.rangeHigh ? { lowest: voiceCharacteristics.rangeLow, highest: voiceCharacteristics.rangeHigh } : undefined), () => voiceTypeChoice?.voiceType);
 	/* N.92 mobile slice 2. A PHONE IS A SMALLEST-SIDE TEST, not a width test,
 	   and the two answer different questions. `isMobile` asks whether THIS
 	   frame is narrower than the page, which is what decides the fit and which

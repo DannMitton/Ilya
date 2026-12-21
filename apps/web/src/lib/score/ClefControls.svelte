@@ -26,7 +26,7 @@
 	 * choices, and `upload.ask.clef` in the button's name.
 	 */
 	import { t, type Language } from '$lib/i18n';
-	import { CLEF_CHOICE_KEY, clefUi } from './clef-ui.svelte';
+	import { clefUi } from './clef-ui.svelte';
 	import type { ClefChoice } from './clef-choice';
 	import { watchLayout } from './layout-watch';
 
@@ -166,7 +166,7 @@
 		return { destroy: () => node.remove() };
 	}
 
-	const label = (c: ClefChoice) => t(CLEF_CHOICE_KEY[c], language);
+	const label = (c: ClefChoice) => t(clefUi.labelKey(c), language);
 	const buttonName = $derived(`${t('upload.ask.clef', language)}: ${label(clefUi.menu.current)}`);
 	const visible = (a: Anchor) => a.top + a.height > 0 && a.top < viewportH();
 	const menuStyle = $derived.by(() => {

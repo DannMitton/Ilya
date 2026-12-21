@@ -201,9 +201,12 @@ describe('the octave line strings (QUEUE row 47, ratified by Dann 2026-10-08 01:
 		'octave.asWrittenState': ['Voice line as written', 'Ligne vocale telle qu\u2019\u00e9crite'],
 		'octave.toAsWritten': ['As written', 'Telle qu\u2019\u00e9crite'],
 		'octave.toForRange': ['Read for your range', 'Lire pour votre étendue'],
+		// Lane 180 (2026-12-21), a man's voice type with no range typed. DRAFTS, owed Dann's ruling.
+		'octave.readLowerVoiceType': ['Voice line read an octave lower, for your voice type', 'Ligne vocale lue une octave plus bas, pour votre type de voix'],
+		'octave.toForVoiceType': ['Read for your voice type', 'Lire pour votre type de voix'],
 	};
 
-	it('carry the ratified words in both languages, and only these five exist', () => {
+	it('carry the ratified words in both languages, and only these seven exist', () => {
 		for (const [key, [en, fr]] of Object.entries(RATIFIED)) {
 			expect(t(key, 'en'), key).toBe(en);
 			expect(t(key, 'fr'), key).toBe(fr);

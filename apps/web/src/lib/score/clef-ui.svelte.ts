@@ -29,6 +29,7 @@ export class ClefUi {
 	#song: () => Song = () => ({ octaveReading: null, clefChipShown: false });
 	#score: () => ParsedScore | null | undefined = () => null;
 	#range: () => Range = () => undefined;
+	#voiceType: () => string | undefined = () => undefined;
 	/** The score the chip was last raised for, so a different song starts clean. */
 	#chipScore: ParsedScore | null | undefined = undefined;
 
@@ -37,28 +38,33 @@ export class ClefUi {
 	/** The menu (or the phone's sheet) is open, from the clef button. */
 	menuOpen = $state(false);
 
-	bind(song: () => Song, score: () => ParsedScore | null | undefined, range: () => Range): void {
+	bind(song: () => Song, score: () => ParsedScore | null | undefined, range: () => Range, voiceType: () => string | undefined = () => undefined): void {
 		this.#song = song;
 		this.#score = score;
 		this.#range = range;
+		this.#voiceType = voiceType;
 	}
+
+	/** The label of a choice: "for your range" names the voice type where no range is typed (lane 180). */
+	labelKey = (c: ClefChoice): string => (c === 'range' && this.reading.basis === 'voiceType' ? 'octave.toForVoiceType' : CLEF_CHOICE_KEY[c]);
 
 	get choice(): ClefChoice {
 		return clefChoiceOf(this.#song().octaveReading);
 	}
 
 	get reading(): ClefReading {
-		return readingClef(this.#score(), this.#range(), this.#song().octaveReading);
+		return readingClef(this.#score(), this.#range(), this.#song().octaveReading, this.#voiceType());
 	}
 
 	/** The choices to offer on this song, and which is in force. */
 	get menu(): ClefOptions {
-		return clefOptions(this.#score(), this.#range(), this.#song().octaveReading);
+		return clefOptions(this.#score(), this.#range(), this.#song().octaveReading, this.#voiceType());
 	}
 
 	/** The reading's sentence: a ratified `octave.*` string key. */
 	get sentenceKey(): string {
 		const shift = this.reading.shift;
+		if (shift < 0 && this.reading.basis === 'voiceType') return 'octave.readLowerVoiceType';
 		return shift < 0 ? 'octave.readLower' : shift > 0 ? 'octave.readHigher' : 'octave.asWrittenState';
 	}
 

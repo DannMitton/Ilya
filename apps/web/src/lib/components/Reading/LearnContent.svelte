@@ -761,8 +761,8 @@
 						<table>
 						<thead><tr><th>Mot</th><th>Position de l’accent</th><th>API</th><th>Sens</th></tr></thead>
 						<tbody>
-						<tr><td>мука</td><td>му́ка (première syllabe)</td><td><code>/ˈmu kɑ/</code></td><td>farine</td></tr>
-						<tr><td>мука</td><td>мука́ (deuxième syllabe)</td><td><code>/mu ˈkɑ/</code></td><td>tourment</td></tr>
+						<tr><td>мука</td><td>му́ка (première syllabe)</td><td><code>/ˈmu kɑ/</code></td><td>tourment</td></tr>
+						<tr><td>мука</td><td>мука́ (deuxième syllabe)</td><td><code>/mu ˈkɑ/</code></td><td>farine</td></tr>
 						<tr><td>стоит</td><td>сто́ит (première syllabe)</td><td><code>/ˈsto it/</code></td><td>coute</td></tr>
 						<tr><td>стоит</td><td>стои́т (deuxième syllabe)</td><td><code>/stɑ ˈit/</code></td><td>se tient debout</td></tr>
 						<tr><td>уже</td><td>у́же (première syllabe)</td><td><code>/ˈu ʒɨ/</code></td><td>plus étroit</td></tr>
@@ -780,7 +780,7 @@
 						<thead><tr><th>Forme</th><th>Accent</th><th>API</th></tr></thead>
 						<tbody>
 						<tr><td>вода́ (nominatif singulier)</td><td>final</td><td><code>/vɑ ˈdɑ/</code></td></tr>
-						<tr><td>во́ды (génitif singulier)</td><td>initial</td><td><code>/ˈvo dɨ/</code></td></tr>
+						<tr><td>во́ды (nominatif pluriel)</td><td>initial</td><td><code>/ˈvo dɨ/</code></td></tr>
 						<tr><td>во́ду (accusatif singulier)</td><td>initial</td><td><code>/ˈvo du/</code></td></tr>
 						</tbody>
 						</table>
@@ -2795,8 +2795,8 @@
 						<table>
 						<thead><tr><th>Word</th><th>Stress position</th><th>IPA</th><th>Meaning</th></tr></thead>
 						<tbody>
-						<tr><td>мука</td><td>му́ка (first syllable)</td><td><code>/ˈmu kɑ/</code></td><td>flour</td></tr>
-						<tr><td>мука</td><td>мука́ (second syllable)</td><td><code>/mu ˈkɑ/</code></td><td>torment</td></tr>
+						<tr><td>мука</td><td>му́ка (first syllable)</td><td><code>/ˈmu kɑ/</code></td><td>torment</td></tr>
+						<tr><td>мука</td><td>мука́ (second syllable)</td><td><code>/mu ˈkɑ/</code></td><td>flour</td></tr>
 						<tr><td>стоит</td><td>сто́ит (first syllable)</td><td><code>/ˈsto it/</code></td><td>costs</td></tr>
 						<tr><td>стоит</td><td>стои́т (second syllable)</td><td><code>/stɑ ˈit/</code></td><td>stands</td></tr>
 						<tr><td>уже</td><td>у́же (first syllable)</td><td><code>/ˈu ʒɨ/</code></td><td>narrower</td></tr>
@@ -2814,7 +2814,7 @@
 						<thead><tr><th>Form</th><th>Stress</th><th>IPA</th></tr></thead>
 						<tbody>
 						<tr><td>вода́ (nominative singular)</td><td>final</td><td><code>/vɑ ˈdɑ/</code></td></tr>
-						<tr><td>во́ды (genitive singular)</td><td>initial</td><td><code>/ˈvo dɨ/</code></td></tr>
+						<tr><td>во́ды (nominative plural)</td><td>initial</td><td><code>/ˈvo dɨ/</code></td></tr>
 						<tr><td>во́ду (accusative singular)</td><td>initial</td><td><code>/ˈvo du/</code></td></tr>
 						</tbody>
 						</table>

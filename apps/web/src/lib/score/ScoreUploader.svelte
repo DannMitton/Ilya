@@ -225,6 +225,7 @@
 				},
 				poem: () => (kind === 'pdf' ? readPdfAsPoem(file, ink, stavesFound, stavesFound ? false : null) : readAsPoemByOcr(inkPng(file, ink), null, false, null)),
 				fail: () => (ui = { kind: 'error', message: T('upload.err.parseFailed') }),
+				readerDown: () => (ui = { kind: 'error', message: T('upload.err.readerLoadFailed') }), // lane 180: no "poem" of a music page
 			});
 			return;
 		}

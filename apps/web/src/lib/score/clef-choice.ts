@@ -18,6 +18,13 @@
  * that same rule: the renderer's clef rule, which is treble for a line that
  * fits the range as printed (a decision, row 144's report says so).
  *
+ * A MAN'S VOICE TYPE WITH NO RANGE (lane 180, 2026-12-21; NOT YET RULED, Dann's to rule). With no range typed,
+ * a plain treble line was read as written for every voice, so a baritone with a voice type and no range read
+ * Tchaikovsky op. 38 no. 3 at B3 to E5, an octave above where he sings it. A tenor, baritone, bass-baritone, or
+ * bass voice type now asks for the line an octave lower, the convention for a man singing from a treble part
+ * (the countertenor sings it as written). A typed range still decides wherever there is one, and the singer's
+ * choice still overrides both. `basis` says which one asked, so the octave line names it.
+ *
  * PURE, and given the UNSHIFTED score: the source clef is read off `parsed`, never
  * off the shifted reading, whose clef list `shiftVocalOctave` clears.
  */
@@ -39,26 +46,33 @@ export interface ClefReading {
 	clef: RenderClef | null;
 	/** True where the score has a voice line: the Clef row, the chip, and the clef button show. */
 	shown: boolean;
+	/** What asked for `suggestedShift`: the typed range, or (no range) the voice type. */
+	basis: 'range' | 'voiceType';
 }
+
+/** The voice types that read a plain treble part an octave lower (Tier 1 ids, `voice/voiceTypes.ts`). */
+const READS_TREBLE_LOWER = new Set(['tenor', 'baritone', 'bass-baritone', 'bass']);
 
 type Range = { lowest: Pitch; highest: Pitch } | undefined;
 
 const sourceClefOf = (parsed: ParsedScore): RenderClef | null => (parsed.clefs?.[0] ? clefFromSource(parsed.clefs[0].clef) : null);
 
-export function readingClef(parsed: ParsedScore | null | undefined, range: Range, reading: OctaveReading | null): ClefReading {
-	if (!parsed) return { shift: 0, suggestedShift: 0, clef: null, shown: false };
-	const suggestedShift = resolveVocalReadingOctave(parsed, range);
+export function readingClef(parsed: ParsedScore | null | undefined, range: Range, reading: OctaveReading | null, voiceType?: string): ClefReading {
+	if (!parsed) return { shift: 0, suggestedShift: 0, clef: null, shown: false, basis: 'range' };
 	const source = sourceClefOf(parsed);
+	const byVoiceType = !range && source === 'treble' && READS_TREBLE_LOWER.has((voiceType ?? '').trim().toLowerCase());
+	const suggestedShift = byVoiceType ? -1 : resolveVocalReadingOctave(parsed, range);
+	const basis = byVoiceType ? 'voiceType' : 'range';
 	const shown = parsed.vocalLine.length > 0;
 	const todays = (): ClefReading => {
-		if (suggestedShift < 0 && source === 'treble') return { shift: -1, suggestedShift, clef: 'treble-8vb', shown };
-		return { shift: suggestedShift, suggestedShift, clef: null, shown };
+		if (suggestedShift < 0 && source === 'treble') return { shift: -1, suggestedShift, clef: 'treble-8vb', shown, basis };
+		return { shift: suggestedShift, suggestedShift, clef: null, shown, basis };
 	};
 	// A clef the score draws in none of the three (a C clef) has only "as written" and the range's own rule.
-	if (reading === null || source === null) return reading === 'as-written' ? { shift: 0, suggestedShift, clef: null, shown } : todays();
-	if (reading === 'as-written') return { shift: 0, suggestedShift, clef: source, shown };
-	if (reading === 'ottava') return { shift: source === 'treble' ? -1 : 0, suggestedShift, clef: 'treble-8vb', shown };
-	return { shift: source === 'treble' ? -1 : 0, suggestedShift, clef: 'bass', shown };
+	if (reading === null || source === null) return reading === 'as-written' ? { shift: 0, suggestedShift, clef: null, shown, basis } : todays();
+	if (reading === 'as-written') return { shift: 0, suggestedShift, clef: source, shown, basis };
+	if (reading === 'ottava') return { shift: source === 'treble' ? -1 : 0, suggestedShift, clef: 'treble-8vb', shown, basis };
+	return { shift: source === 'treble' ? -1 : 0, suggestedShift, clef: 'bass', shown, basis };
 }
 
 export interface ClefOptions {
@@ -74,11 +88,11 @@ export interface ClefOptions {
  * your range" is offered when the stored value is not `null`, and when `null`'s own
  * drawing matches none of the others (so the select can say what is in force).
  */
-export function clefOptions(parsed: ParsedScore | null | undefined, range: Range, stored: OctaveReading | null): ClefOptions {
+export function clefOptions(parsed: ParsedScore | null | undefined, range: Range, stored: OctaveReading | null, voiceType?: string): ClefOptions {
 	if (!parsed) return { options: ['as-written'], current: 'as-written' };
 	const source = sourceClefOf(parsed);
 	const drawing = (r: OctaveReading | null): string => {
-		const d = readingClef(parsed, range, r);
+		const d = readingClef(parsed, range, r, voiceType);
 		return `${d.shift}|${d.clef ?? (d.shift === 0 ? source : null)}`;
 	};
 	const candidates: OctaveReading[] = source === null ? ['as-written'] : ['ottava', 'bass', 'as-written'];

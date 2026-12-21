@@ -28,14 +28,17 @@
 		language: Language;
 		shift: -1 | 1;
 		applied: boolean;
+		/** Lane 180: 'voiceType' where no range is typed and a man's voice type asked for the octave. */
+		basis?: 'range' | 'voiceType';
 		ontoggle?: () => void;
 		interactive?: boolean;
 	}
 
-	let { language, shift, applied, ontoggle = undefined, interactive = true }: Props = $props();
+	let { language, shift, applied, basis = 'range', ontoggle = undefined, interactive = true }: Props = $props();
 
-	const state = $derived(t(applied ? (shift < 0 ? 'octave.readLower' : 'octave.readHigher') : 'octave.asWrittenState', language));
-	const tap = $derived(t(applied ? 'octave.toAsWritten' : 'octave.toForRange', language));
+	const byType = $derived(basis === 'voiceType');
+	const state = $derived(t(applied ? (shift < 0 ? (byType ? 'octave.readLowerVoiceType' : 'octave.readLower') : 'octave.readHigher') : 'octave.asWrittenState', language));
+	const tap = $derived(t(applied ? 'octave.toAsWritten' : byType ? 'octave.toForVoiceType' : 'octave.toForRange', language));
 </script>
 
 <p class="octave-line" data-octave-line data-applied={applied ? 'true' : 'false'} data-shift={shift}>

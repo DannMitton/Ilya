@@ -15,7 +15,7 @@
 	 */
 	import { t, type Language } from '$lib/i18n';
 	import type { ClefChoice } from './clef-choice';
-	import { CLEF_CHOICE_KEY, clefUi } from './clef-ui.svelte';
+	import { clefUi } from './clef-ui.svelte';
 
 	let { language }: { language: Language } = $props();
 </script>
@@ -25,7 +25,7 @@
 		<label class="tag" for="clef-select">{t('upload.ask.clef', language)}</label>
 		<select id="clef-select" class="clef-select" value={clefUi.menu.current} onchange={(e) => clefUi.choose((e.currentTarget as HTMLSelectElement).value as ClefChoice)}>
 			{#each clefUi.menu.options as value (value)}
-				<option {value}>{t(CLEF_CHOICE_KEY[value], language)}</option>
+				<option {value}>{t(clefUi.labelKey(value), language)}</option>
 			{/each}
 		</select>
 	</div>

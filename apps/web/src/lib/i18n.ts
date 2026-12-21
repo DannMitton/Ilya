@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,475 keys.
+   This file holds 1,477 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -56,7 +56,7 @@
    meta.          15  lib/components/Drawer/MetadataFields.svelte, lib/components/Paper/TitleHeader.svelte
    notation.      16  lib/score/CorrectionSurface.svelte, lib/score/ParensCell.svelte, lib/components/Drawer/bandState.ts, routes/+page.svelte
    notePicker.    10  lib/voice/NotePicker.svelte, lib/analysis/watchlist.ts
-   octave.         5  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
+   octave.         7  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
    pacifier.      16  lib/voice/capture-ritual.svelte.ts
    paper.          4  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
    placeholder.    8  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
@@ -1590,6 +1590,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'octave.asWrittenState': { en: 'Voice line as written', fr: 'Ligne vocale telle qu\u2019\u00e9crite' },
 	'octave.toAsWritten': { en: 'As written', fr: 'Telle qu\u2019\u00e9crite' },
 	'octave.toForRange': { en: 'Read for your range', fr: 'Lire pour votre étendue' },
+	'octave.readLowerVoiceType': { en: 'Voice line read an octave lower, for your voice type', fr: 'Ligne vocale lue une octave plus bas, pour votre type de voix' }, // LANE 180 DRAFT, owed Dann's ruling
+	'octave.toForVoiceType': { en: 'Read for your voice type', fr: 'Lire pour votre type de voix' }, // LANE 180 DRAFT, owed Dann's ruling
 	'profile.scoreRegionAria': { en: 'Melody', fr: 'Chant' },
 	'profile.scorePageAria': { en: 'Score page {n} of {total}', fr: 'Page {n} sur {total} de la partition' },
 	'profile.notesPageAria': { en: 'Analysis notes', fr: 'Notes d\u2019analyse' },

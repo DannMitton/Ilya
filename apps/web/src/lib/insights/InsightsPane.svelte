@@ -171,7 +171,7 @@
 	/* ROW 47. What the typed range asks for, and what is applied: the singer's
 	   "as written" turns the shift off for this song, and every readout below
 	   follows `octaveShift` with no second switch. */
-	const reading = $derived(readingClef(parsed, adapted.snapshot.range, octaveReading));
+	const reading = $derived(readingClef(parsed, adapted.snapshot.range, octaveReading, voiceType?.voiceType));
 	const { suggestedShift, shift: octaveShift } = $derived(reading);
 	const printedReading = $derived(parsed && octaveShift !== 0 ? shiftVocalOctave(parsed, octaveShift) : parsed);
 	const readingScore = $derived(printedReading && (keyRuler?.draw(printedReading) ?? printedReading));
@@ -332,7 +332,7 @@
 				pitchOf: commentPitch,
 				phonationHeadline: model.phonation.nothingSung ? null : headlineOf(model.phonation),
 				tempoLink: ontempo ? T('tempo.change') : null,
-				octave: suggestedShift !== 0 ? { shift: suggestedShift < 0 ? -1 : 1, applied: octaveShift !== 0 } : null,
+				octave: suggestedShift !== 0 ? { shift: suggestedShift < 0 ? -1 : 1, applied: octaveShift !== 0, basis: reading.basis } : null,
 				untrustedLine: untrusted
 					? fill(T(untrusted.length === 1 ? 'insights.phonation.untrustedOne' : 'insights.phonation.untrustedMany'), { measures: untrusted.join(', ') })
 					: null,

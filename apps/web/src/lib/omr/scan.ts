@@ -62,7 +62,15 @@ export interface ScanHooks {
 	poem: () => Promise<void>;
 	/** homr could not read a PDF for any other reason. */
 	fail: () => void;
+	/** The reader itself could not load (its models did not download, or it did not start): say so, so the singer can retry. */
+	readerDown: () => void;
 }
+
+/**
+ * Lane 180: homr's codes for a reader that never ran. `engine_missing` is a model that could not be downloaded,
+ * verified, or opened (homr-web's `result.d.ts`); `start_failed` is a recognizer that did not start (`homr-reader.ts`).
+ */
+export const READER_DOWN: ReadonlySet<string> = new Set(['engine_missing', 'start_failed']);
 
 /**
  * Reads a scan with homr and hands the joined MusicXML to `hooks.ingest` as
@@ -92,9 +100,11 @@ export async function readScanAsScore(
 	if (!result.ok) {
 		wait.cancel();
 		console.error(`[omr] homr did not read ${file.name}: ${result.error}`, result.log);
-		// Lane 175: a picture goes to the poem route on ANY failure, the models
-		// unreachable included, so a photographed poem still reads offline; a
-		// score photo the reader failed gets the OCR attempt and its refusal.
+		// Lane 175: a picture goes to the poem route on any failure, so a photographed poem still reads offline; a
+		// score photo the reader failed gets the OCR attempt and its refusal. Lane 180: but where the reader never
+		// loaded, a page the light check sees staves on is music, and OCR made a "poem" of its noteheads: say the
+		// reader did not load instead. A PDF the reader could not load says the same.
+		if (READER_DOWN.has(result.error) && (kind === 'pdf' || (await showsStaves(file)))) return hooks.readerDown();
 		if (result.error === 'not_music' || kind === 'image') return hooks.poem();
 		return hooks.fail();
 	}
@@ -102,6 +112,16 @@ export async function readScanAsScore(
 	logRead(file, result);
 	await hooks.ingest(readingFile(file, result.musicXml), { musicXml: result.musicXml, stamp: scanStamp(), ...(result.bands ? { bands: result.bands } : {}) });
 	maybeMeasureStrips(file, kind, result.bands);
+}
+
+/** The light staff check (`staff-detect.ts`) on a picture; false where the picture cannot be checked. */
+async function showsStaves(file: File): Promise<boolean> {
+	try {
+		const { hasStaves } = await import('$lib/reader/staff-detect');
+		return await hasStaves(await toGreyscalePng(file));
+	} catch {
+		return false;
+	}
 }
 
 /** The console line for a read that succeeded: pages, time, and the path. */

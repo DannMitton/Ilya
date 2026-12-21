@@ -133,11 +133,14 @@ export function withContextYo<L extends object, T extends { bareWord: string; lo
 	prev: string | undefined,
 	lookup: (word: string) => L | null,
 ): T {
-	const prevWord = prev?.replace(/[^\p{L}]/gu, '').toLowerCase();
+	// A score printed before 1918 sets въ, объ, моемъ: the hard sign closing a word is dropped before the
+	// match, as intake modernisation drops it from the word itself (lane 180, «въ моемъ сердцѣ», op. 38 no. 3).
+	const prevWord = prev?.replace(/[^\p{L}]/gu, '').toLowerCase().replace(/ъ$/u, '');
 	const yo = YO_AFTER_PREPOSITION[read.bareWord.replace(/[^\p{L}]/gu, '').toLowerCase()];
 	if (!yo || !prevWord || !PREPOSITIONAL_ONLY.has(prevWord) || /[^\p{L}]$/u.test(prev ?? '')) return read;
 	const source = (read.lookup as { source?: string } | null)?.source;
-	if (read.twin || read.modernisedForm || (source !== 'dictionary' && source !== 'supplement')) return read;
+	// A pre-1918 spelling (моемъ) has already been modernised to the word matched here, so it reads the same.
+	if (read.twin || (source !== 'dictionary' && source !== 'supplement')) return read;
 	const entry = lookup(yo);
 	if (!entry) return read;
 	return { ...read, lookup: { ...entry, source: 'yo-restored', canonicalForm: yo, originalInput: read.bareWord } };

@@ -34,7 +34,7 @@ export interface ResolvedFullGloss {
 	fromLemma?: boolean;
 }
 
-type FullGlossEntry = { E?: string; F?: string; T?: 1; l?: string };
+type FullGlossEntry = { E?: string; F?: string; T?: 1; l?: string; e?: string; f?: string; t?: number };
 
 /**
  * Resolve the full gloss for an entry in the given interface language.
@@ -56,6 +56,14 @@ export function resolveFullGloss(
 	const lemmaOwn = lemmaEntry ? (lang === 'fr' ? lemmaEntry.F : lemmaEntry.E) : undefined;
 	if (lemmaOwn) {
 		return { text: lemmaOwn, source: lang, fallback: false, fromLemma: true, ...(lang === 'fr' && lemmaEntry!.T === 1 ? { machine: true } : {}) };
+	}
+	// Lane 180: the entry's own short gloss in the interface language comes before the other language's
+	// full gloss. A homograph's full glosses belong to the headword, not to each reading, so the English
+	// card showed за́мок "FR serrure" and мука́ "FR supplice" (the other reading's sense) over "castle" and
+	// "flour, fine meal", which the reading itself carries.
+	const ownShort = lang === 'fr' ? entry.f : entry.e;
+	if (ownShort) {
+		return { text: ownShort, source: lang, fallback: false, ...(lang === 'fr' && entry.t === 1 ? { machine: true } : {}) };
 	}
 	if (other) {
 		return { text: other, source: lang === 'fr' ? 'en' : 'fr', fallback: true };
