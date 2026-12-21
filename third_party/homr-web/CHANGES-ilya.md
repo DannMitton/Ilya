@@ -1,7 +1,7 @@
 # Changes by the Ilya project
 
 This copy of homr-web 0.2.0 (commit `cb333a5`) was changed by the Ilya
-project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, 2026-12-20, and 2026-12-21 and is published as `0.2.0-ilya.10`. It is not a release
+project on 2026-10-05, 2026-10-06, 2026-10-08, 2026-10-09, 2026-10-11, 2026-12-20, and 2026-12-21 and is published as `0.2.0-ilya.12`. It is not a release
 by homr-web's author. It stays under the GNU Affero General Public License
 version 3, as homr and homr-web are; LICENSE and NOTICE are unchanged.
 
@@ -76,6 +76,8 @@ All homr paths are at commit `560ca5c` unless said otherwise.
 | `README.md`, `package.json` (0.2.0-ilya.9) | version `0.2.0-ilya.9` | none |
 | `src/models/backend.ts` (0.2.0-ilya.10) | off WebGPU, `wasmPaths` names onnxruntime's plain WebAssembly build, not the jsep build | none (which onnxruntime file is loaded) |
 | `README.md`, `package.json` (0.2.0-ilya.10) | version `0.2.0-ilya.10` | none |
+| `src/pipeline/staff-image.ts` (0.2.0-ilya.12) | `staffRegion`: where the neighbours leave the region no height, those whose lines overlap the staff are ignored, and the others and the staff's own four-unit margin bound it | none: a departure from homr main, `homr/staff_parsing.py` `_calculate_region` |
+| `README.md`, `package.json` (0.2.0-ilya.12) | version `0.2.0-ilya.12` | none |
 
 ## Not ported
 
@@ -325,3 +327,25 @@ Checked: in headless Chromium on WebAssembly, the photograph of *Sunless*
 no. 1, page 63, at 1800 x 2400 reads the same MusicXML byte for byte; the
 renderer's peak was 1,108 MB against 1,186 with the jsep build, and the read
 took 105 s against 127. Not checked: Safari.
+
+## 0.2.0-ilya.12, 2026-12-21
+
+A page lost to one staff's empty crop, found on an upright photographed
+score that Ilya refused (Ilya lane 179, IMG_6475). This copy follows
+0.2.0-ilya.10. The version number 0.2.0-ilya.11 belongs to Ilya lane 177's
+early-stop branch, which is not part of this copy.
+
+**A staff region with no height.** homr cuts each staff out of the page with
+four line spaces of room above and below, but never past the nearest staff
+above or below (`_calculate_region`). On that page, staff 6 of 10 had a
+neighbour whose detected lines overlap its own, so the bound from that
+neighbour put the crop's bottom 486 pixels above its top. homr then scales
+the page by the canvas height over that negative height, `cv2.resize`
+asserts `inv_scale_x > 0`, and the whole page is lost, not only that staff.
+
+Now, where the region's bottom is at or above its top, every neighbour whose
+lines overlap the staff's own is ignored, and the region is bounded by the
+other neighbours and the staff's own margin of four units, as homr bounds
+any staff; if it still has no height, the staff's own margins alone are
+used. A region with any height is returned as homr computes it, so every
+page that read before reads the same.

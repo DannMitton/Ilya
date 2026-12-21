@@ -1,4 +1,4 @@
-// Changed by the Ilya project, 2026-10-05: homr main's staff regrouping (staff_parsing.py, 560ca5c) for model 465; 0.2.0-ilya.3 (2026-10-06) refuses a regrouping that cuts a detected system. 0.2.0-ilya.6 (2026-10-09): on a page that prints the voice above the piano, with no period the systems are kept as detected.
+// Changed by the Ilya project, 2026-10-05: homr main's staff regrouping (staff_parsing.py, 560ca5c) for model 465; 0.2.0-ilya.3 (2026-10-06) refuses a regrouping that cuts a detected system. 0.2.0-ilya.6 (2026-10-09): on a page that prints the voice above the piano, with no period the systems are kept as detected. 0.2.0-ilya.12 (2026-12-21): a staff region its neighbours leave with no height ignores those that overlap the staff.
 /**
  * homr's staff_parsing.py up to the transformer: the regrouping of multi
  * staffs into voices, and prepare_staff_image, which cuts each staff out of
@@ -312,8 +312,30 @@ export function trOmrCanvasSize(height: number, width: number): CanvasSize {
 /** x1, y1, x2, y2. */
 export type Region = readonly [number, number, number, number];
 
-/** `_calculate_region`: the staff with room around it, bounded by its neighbours, truncated to ints. */
+/**
+ * `_calculate_region`: the staff with room around it, bounded by its neighbours, truncated to ints.
+ *
+ * Changed by the Ilya project (0.2.0-ilya.12): where the neighbours leave
+ * the region no height (its bottom at or above its top), every neighbour
+ * whose lines overlap the staff's own is ignored, and the region is bounded
+ * by the others and the staff's own margin of four units. homr main keeps
+ * the empty region, and `cv2.resize` then asserts `inv_scale_x > 0`, which
+ * loses the whole page. A region with any height is returned as homr
+ * computes it.
+ */
 export function staffRegion(staff: Staff, regions: StaffRegions): Region {
+  const region = boundedRegion(staff, regions);
+  if (region[3] > region[1]) {
+    return region;
+  }
+  const clear = regions.filter(
+    ([minY, maxY]) => maxY <= staff.minY || minY >= staff.maxY
+  );
+  const fallback = boundedRegion(staff, clear);
+  return fallback[3] > fallback[1] ? fallback : boundedRegion(staff, []);
+}
+
+function boundedRegion(staff: Staff, regions: StaffRegions): Region {
   const unit = staff.averageUnitSize;
   return [
     Math.trunc(staff.minX - 2 * unit),
