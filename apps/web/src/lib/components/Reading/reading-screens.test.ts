@@ -29,7 +29,7 @@ describe('the GUIDE as screens', () => {
 
 	it.each(LANGS)('%s: each opening row carries its QuickStart’s number, title, and scene line', (lang) => {
 		const h = html(GuideContent, lang);
-		const rows = [...h.matchAll(/<a class="home-row" href="#([^"]+)"><span class="row-num">(\d)<span class="num-sep">\. <\/span><\/span><span class="row-body"><span class="row-title">(.*?)<\/span> <span class="row-scene">(.*?)<\/span><\/span>/g)];
+		const rows = [...h.matchAll(/<a class="home-row" href="#([^"]+)"><span class="row-num">(\d)<span class="num-sep">\. <\/span><\/span><span class="row-body"><span class="row-title" role="heading" aria-level="3">(.*?)<\/span> <span class="row-scene">(.*?)<\/span><\/span>/g)];
 		expect(rows.map((r) => r[1])).toEqual(GUIDE_OUTLINE.find((n) => n.id === 'guide-quickstarts')!.children!.map((n) => n.id));
 		rows.forEach((r, i) => {
 			expect(r[2]).toBe(String(i + 1));

@@ -110,7 +110,9 @@
 	const isTight = $derived(ontoggle !== undefined && !expanded);
 </script>
 
-<h3 class="station-label" class:tight={isTight}>
+<!-- LANE 178 (Dann's VoiceOver walk, 2026-12-21): A HEADER THAT IS A CONTROL IS A DIV, so VoiceOver says
+     "button, collapsed" and not only "heading level 3". A header with no toggle stays the plain h3. -->
+<svelte:element this={ontoggle ? 'div' : 'h3'} class="station-label" class:tight={isTight}>
 	{#if ontoggle}
 		<button
 			class="station-disclosure"
@@ -125,7 +127,7 @@
 	{:else}
 		{label}
 	{/if}
-</h3>
+</svelte:element>
 
 <style>
 	/* N.108 increment 1. The uppercase recipe moved onto the group band; see

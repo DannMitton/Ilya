@@ -51,6 +51,31 @@ test.describe('MELODY from the keyboard', () => {
 		await expect(page.locator(`.score-page [data-hit="${second}"]`).first()).toBeFocused();
 	});
 
+	test('Escape from the Loupe mode pills closes the Loupe and brings focus back to the note (lane 178)', async ({ page }) => {
+		await melody(page);
+		const hits = page.locator('.score-page [data-hit]');
+		await hits.nth(1).focus();
+		const id = await hits.nth(1).getAttribute('data-hit');
+		await page.keyboard.press('Enter');
+		await expect(page.locator('.loupe')).toBeFocused();
+		await page.locator('.loupe [role="tablist"] [aria-selected="true"]').first().focus();
+		await page.keyboard.press('Escape');
+		await expect(page.locator('.loupe')).toHaveCount(0);
+		await expect(page.locator(`.score-page [data-hit="${id}"]`).first()).toBeFocused();
+	});
+
+	test('a press with no pointer (VoiceOver) opens the Loupe and Escape comes back to the note (lane 178)', async ({ page }) => {
+		await melody(page);
+		const note = page.locator('.score-page [data-hit][role="button"]').nth(2);
+		const id = await note.getAttribute('data-hit');
+		await note.focus();
+		await note.dispatchEvent('click', { detail: 0 });
+		await expect(page.locator('.loupe')).toBeFocused();
+		await page.keyboard.press('Escape');
+		await expect(page.locator('.loupe')).toHaveCount(0);
+		await expect(page.locator(`.score-page [data-hit="${id}"]`).first()).toBeFocused();
+	});
+
 	test('the hidden import field is not a Tab stop', async ({ page }) => {
 		await page.goto('/');
 		await expect(page.locator('.binder-input')).toHaveAttribute('tabindex', '-1');

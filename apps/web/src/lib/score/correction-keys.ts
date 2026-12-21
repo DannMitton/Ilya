@@ -15,7 +15,7 @@
 import type { NoteBase } from '@ilya/score-parser';
 import { DIGIT_BASE } from './correction';
 import type { Cursor } from './entry';
-import { keyOwnedElsewhere } from './loupe-panel.svelte';
+import { keyStandsDown } from './loupe-panel.svelte';
 
 export interface CorrectionKeysDeps {
 	cursor: () => Cursor | null;
@@ -68,7 +68,7 @@ export function createCorrectionKeys(d: CorrectionKeysDeps): (e: KeyboardEvent) 
 		   to sit under the cursor test, which was harmless while the only keys
 		   this function claimed were bare ones. N.113a's Undo and Redo run with
 		   no cursor, so the guard has to be the first thing that happens. */
-		if (keyOwnedElsewhere(e.target)) return; // fields, and since calm-loupe slice 6 a tablist
+		if (keyStandsDown(e)) return; // fields, and since calm-loupe slice 6 a tablist (but not its Escape, lane 178)
 
 		/* ── N.113a. UNDO AND REDO AS HOTKEYS ─────────────────────────────
 		   RULED BY DANN 2026-09-07: *"on the desk, Cmd-Z (macOS) / Ctrl-Z

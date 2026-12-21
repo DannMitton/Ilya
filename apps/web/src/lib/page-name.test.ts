@@ -112,13 +112,13 @@ describe('the cases that could empty or break the name (done-when 4)', () => {
 		expect(name({ composer: '', title: '', fileName: 'Op. 45 no. 2.musicxml', poem: 'Я помню' })).toBe('Op. 45 no. 2 - MELODY');
 	});
 
-	it('neither, with nothing at all: the ISO placeholder, in the page language, with the page still named', () => {
+	it('neither, with nothing at all: the app name, with the page still named (lane 178: no "Untitled" song that does not exist)', () => {
 		expect(differs({ composer: '', title: '' })).toEqual([
-			'Untitled, 2026-12-03 - TEXT',
-			'Untitled, 2026-12-03 - MELODY',
-			'Untitled, 2026-12-03 - INSIGHTS',
+			'Ilya - TEXT',
+			'Ilya - MELODY',
+			'Ilya - INSIGHTS',
 		]);
-		expect(name({ composer: '', title: '', language: 'fr' })).toBe('Sans titre, 2026-12-03 - CHANT');
+		expect(name({ composer: '', title: '', language: 'fr' })).toBe('Ilya - CHANT');
 	});
 
 	it('a title that sanitizes to nothing falls through the chain and is not left empty', () => {

@@ -3,7 +3,7 @@
  * value is written out by hand from the rulings `loupe-panel.svelte.ts` cites.
  */
 import { describe, expect, it } from 'vitest';
-import { KEYS_OWNED_ELSEWHERE, keyOwnedElsewhere, LoupePanel, releasesFocus } from './loupe-panel.svelte';
+import { KEYS_OWNED_ELSEWHERE, keyOwnedElsewhere, keyStandsDown, LoupePanel, releasesFocus } from './loupe-panel.svelte';
 
 /* Vitest here runs without a DOM, so a target is a stand-in whose `closest`
    answers for one selector part, the way an element inside it would. */
@@ -150,5 +150,21 @@ describe('carets hidden by a press (loupe remainder, item 5)', () => {
 		p.choose('corrections');
 		p.reset();
 		expect(count()).toBe(0);
+	});
+});
+
+describe('keyStandsDown (lane 178: Escape leaves the Loupe from its mode pills)', () => {
+	const at = (match: string) => ({ closest: (sel: string) => (sel.split(',').map((x) => x.trim()).includes(match) ? {} : null) }) as unknown as EventTarget;
+	it('a tablist keeps its arrows', () => {
+		expect(keyStandsDown({ key: 'ArrowRight', target: at('[role="tablist"]') })).toBe(true);
+	});
+	it('Escape in a tablist reaches the Loupe', () => {
+		expect(keyStandsDown({ key: 'Escape', target: at('[role="tablist"]') })).toBe(false);
+	});
+	it('Escape in a field stays the field\'s', () => {
+		expect(keyStandsDown({ key: 'Escape', target: at('input') })).toBe(true);
+	});
+	it('a key on the page is the page\'s', () => {
+		expect(keyStandsDown({ key: 'Escape', target: null })).toBe(false);
 	});
 });
