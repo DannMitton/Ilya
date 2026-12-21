@@ -51,13 +51,13 @@ test('off the studio the title is the static one, and it comes back on return', 
 	await expect.poll(() => title(page)).toBe(`Mussorgsky - ${SONG} - MELODY`);
 });
 
-test('with no song at all the name is built, not left to the static title', async ({ page }) => {
+test('with no song at all the name is the app\'s and the page\'s, never an Untitled song (lane 178)', async ({ page }) => {
 	await page.goto('/');
 	await waitForDictionary(page);
 	const names: string[] = [];
 	for (const tab of ['TEXT', 'MELODY', 'INSIGHTS']) {
 		await page.getByRole('tab', { name: tab }).click();
-		await expect.poll(() => title(page)).toMatch(new RegExp(`^Untitled, \\d{4}-\\d{2}-\\d{2} - ${tab}$`));
+		await expect.poll(() => title(page)).toBe(`Ilya - ${tab}`);
 		names.push(await title(page));
 	}
 	expect(new Set(names).size).toBe(3);

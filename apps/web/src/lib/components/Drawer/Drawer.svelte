@@ -4,7 +4,7 @@
 	import { GUIDE_TOC, GUIDE_COLLAPSIBLE, guideLabel, guideParents, type GuideNode } from '$lib/guide-outline'; import ReadingFind from '$lib/components/Reading/ReadingFind.svelte';
 	import { tick, untrack } from 'svelte';
 	import { SectionSet, BAND_IDS } from './sections.svelte';
-	import { revealScrollTop, revealYieldsRestore } from './reveal-scroll';
+	import { revealScrollTop, revealYieldsRestore } from './reveal-scroll'; import { arriveAtCard } from './word-arrival';
 	import { readSwipe } from './gesture';
 	import { TAB_NAME_KEY, type Destination, type TabId } from '$lib/destinations';
 
@@ -403,8 +403,7 @@
 			if (!el || untrack(() => takeoverActive)) return;
 			const head = el.querySelector(revealTarget || '[data-band-head="analysis"]');
 			if (revealYieldsRestore(restoreQueued, !!head)) restoreYields = true;
-			const win = el.getBoundingClientRect();
-			const box = head?.getBoundingClientRect();
+			const win = el.getBoundingClientRect(), box = head?.getBoundingClientRect();
 			const to = revealScrollTop({
 				phone: isMobile,
 				link: !!revealTarget,
@@ -413,6 +412,7 @@
 				head: box ? { top: box.top, bottom: box.bottom } : null,
 			});
 			if (to !== null) el.scrollTop = to;
+			if (!revealTarget) arriveAtCard(el); // lane 178: a word tap brings the card wholly in view, focuses it, and signals (`word-arrival.ts`)
 		});
 	});
 
@@ -426,6 +426,42 @@
 	}
 </script>
 
+<!-- ── THE PULL (N.108 increment 1a), PHONE ONLY ────────────────────────
+     `docs/sessions/drawing-n108-pull_r2_2026-09-02.png`, ruled by Dann
+     2026-09-02: one horizontal labelled pull on the bottom edge, 44 px tall,
+     drawer paper, reading PAPER when the drawer is up and DRAWER when the
+     paper is up. One control, one place, both states.
+
+     THIS AMENDS THE 2026-08-19 RULING IN BOTH ITS PARTS
+     (`claude/ruling-drawer-horizontal-motion-and-bare-chevron_2026-08-19.md`).
+     That ruling withdrew the phone's vertical motion as a form-factor
+     concession and made the pull a bare chevron. His words tonight: "The
+     vertical model for mobile that you offered is fine. Let's go with that."
+     So the motion is vertical again and the pull carries a word again.
+
+     A SIBLING OF THE DRAWER, NOT A CHILD, and that is load-bearing: the drawer
+     translates off the bottom of the screen and the pull must not go with it.
+
+     THE CHEVRON POINTS THE WAY THE DRAWER WILL MOVE when pressed, which is the
+     rule this drawer's chevron has always followed: down with the drawer up,
+     up with the paper up. It leads the word. NOT RENDERED ON THE DESK. LANE 178
+     (2026-12-21): BEFORE THE ASIDE, so Tab goes from the pull into the drawer it raised. -->
+{#if isMobile}
+	<button
+		type="button"
+		class="drawer-pull"
+		onclick={ontogglepull}
+		ontouchstart={onTouchStart}
+		ontouchend={(e) => onTouchEnd(e, false)}
+		aria-expanded={raised}
+		aria-controls="drawer-body"
+	>
+		<svg class="pull-chevron" class:up={!raised} aria-hidden="true" width="14" height="9" viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+			<polyline points="2,2 7,7 12,2" />
+		</svg>
+		<span class="pull-label">{raised ? t(TAB_NAME_KEY[activeTab] ?? 'drawer.paper', language) : t('drawer.pull', language)}</span>
+	</button>
+{/if}
 <aside
 	class="drawer"
 	class:lowered={isMobile && !raised}
@@ -472,7 +508,8 @@
 					     is the state." An empty state line draws no element. -->
 					{#snippet bandHead(id: string, label: string, state: string, fromScore: boolean)}
 						{@const open = sections.has(id)}
-						<h2 class="group-band" data-band-head={id}>
+						<!-- Lane 178: a div, not an h2, so VoiceOver says "button, collapsed" (it read only "heading level 2"). -->
+						<div class="group-band" data-band-head={id}>
 							<button
 								type="button"
 								class="band-toggle"
@@ -483,7 +520,7 @@
 								<span class="band-name">{label}</span>
 								<svg class="band-chevron" class:expanded={open} aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg>
 							</button>
-						</h2>
+						</div>
 						{#if !open && state}
 							<p class="band-state">
 								<span class="band-state-text">{state}</span>
@@ -806,44 +843,6 @@
 	</div>
 </aside>
 
-<!-- ── THE PULL (N.108 increment 1a), PHONE ONLY ────────────────────────
-     `docs/sessions/drawing-n108-pull_r2_2026-09-02.png`, ruled by Dann
-     2026-09-02: one horizontal labelled pull on the bottom edge, 44 px tall,
-     drawer paper, reading PAPER when the drawer is up and DRAWER when the
-     paper is up. One control, one place, both states.
-
-     THIS AMENDS THE 2026-08-19 RULING IN BOTH ITS PARTS
-     (`claude/ruling-drawer-horizontal-motion-and-bare-chevron_2026-08-19.md`).
-     That ruling withdrew the phone's vertical motion as a form-factor
-     concession and made the pull a bare chevron. His words tonight: "The
-     vertical model for mobile that you offered is fine. Let's go with that."
-     So the motion is vertical again and the pull carries a word again.
-
-     A SIBLING OF THE DRAWER, NOT A CHILD, and that is load-bearing: the drawer
-     translates off the bottom of the screen and the pull must not go with it.
-
-     THE CHEVRON POINTS THE WAY THE DRAWER WILL MOVE when pressed, which is the
-     rule this drawer's chevron has always followed: down with the drawer up,
-     up with the paper up. It leads the word, as the drawing draws it.
-
-     ON THE DESK IT DOES NOT EXIST. Not hidden: not rendered. There is nothing
-     for it to do, because the drawer is always present. -->
-{#if isMobile}
-	<button
-		type="button"
-		class="drawer-pull"
-		onclick={ontogglepull}
-		ontouchstart={onTouchStart}
-		ontouchend={(e) => onTouchEnd(e, false)}
-		aria-expanded={raised}
-		aria-controls="drawer-body"
-	>
-		<svg class="pull-chevron" class:up={!raised} aria-hidden="true" width="14" height="9" viewBox="0 0 14 9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-			<polyline points="2,2 7,7 12,2" />
-		</svg>
-		<span class="pull-label">{raised ? t(TAB_NAME_KEY[activeTab] ?? 'drawer.paper', language) : t('drawer.pull', language)}</span>
-	</button>
-{/if}
 
 <style>
 	.drawer {
