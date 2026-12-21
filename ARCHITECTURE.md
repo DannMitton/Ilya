@@ -116,6 +116,7 @@ search, page layout, and `staff-renderer.ts`, which engraves a staff as SVG.
   and its Worker convert Finale `.musx`, `mscz-converter.ts` converts
   MuseScore, `page-pdf.ts`, `page-image.ts`, and `staff-detect.ts` prepare
   a PDF or a photograph (the homr route under `src/lib/omr/` reads it),
+  `page-orientation.ts` turns a photograph upright from its staff lines,
   `zip-reader.ts` opens
   zipped files, and `errors.ts` holds the reader's error tiers.
 - `src/lib/voice/` is the singer's voice. `CalibrationWizard.svelte` is the calibration wizard ("Your

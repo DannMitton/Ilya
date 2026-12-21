@@ -9,12 +9,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import { extenderArm, looksOn, scanStamp } from './underlay-switch';
-import { READER_STAMP, UNDERLAY_READER } from './stamp';
+import { PAGE_INK, READER_STAMP, UNDERLAY_READER } from './stamp';
 import { isCurrent, restoreScan } from './restore';
 import type { OmrReadResult } from './homr-reader';
 
 /** The stamp every scan stored before step 8a carries: the homr reader alone. */
-const HOMR_ONLY = READER_STAMP.replace(`+${UNDERLAY_READER}`, '');
+const HOMR_ONLY = READER_STAMP.replace(`+${UNDERLAY_READER}+${PAGE_INK}`, '');
 
 describe('extenderArm (row 181 step 8a)', () => {
 	it('is off unless the address says ?extender=a or ?extender=b', () => {
@@ -37,7 +37,7 @@ describe('looksOn (row 181: the measure switch for the second look)', () => {
 describe('scanStamp', () => {
 	it('is the one stamp, naming both readers, whatever the address says', () => {
 		expect(scanStamp()).toBe(READER_STAMP);
-		expect(scanStamp()).toBe(`${HOMR_ONLY}+${UNDERLAY_READER}`);
+		expect(scanStamp()).toBe(`${HOMR_ONLY}+${UNDERLAY_READER}+${PAGE_INK}`);
 		expect(HOMR_ONLY).not.toBe(READER_STAMP);
 	});
 });
@@ -64,6 +64,15 @@ describe('a stored reading, met by the reader that always reads the words', () =
 		const before = kept(`${HOMR_ONLY}+${old}`);
 		expect(isCurrent(before)).toBe(false);
 		const r = await restoreScan(new File([], 'a.pdf'), 'pdf', before, read);
+		expect(r).toMatchObject({ ok: true, from: 'homr' });
+		expect(r.ok && r.reading?.stamp).toBe(READER_STAMP);
+	});
+
+	/* Lane 176: a reading kept from the unturned photograph, under the same two readers, is read again once. */
+	it('is read again when it was kept before the page ink was turned upright', async () => {
+		const before = kept(`${HOMR_ONLY}+${UNDERLAY_READER}`);
+		expect(isCurrent(before)).toBe(false);
+		const r = await restoreScan(new File([], 'a.jpg'), 'image', before, read);
 		expect(r).toMatchObject({ ok: true, from: 'homr' });
 		expect(r.ok && r.reading?.stamp).toBe(READER_STAMP);
 	});

@@ -20,6 +20,7 @@
 
 import { isHeifImage } from './heif-brand';
 import type { HeicRgba } from './heic-decode';
+import { detectPageOrientation, type PageOrientation } from './page-orientation';
 
 /** Thrown where the browser cannot decode the picture at all. */
 export class ImageUndecodableError extends Error {
@@ -57,7 +58,7 @@ export async function toGreyscalePng(file: File): Promise<ArrayBuffer> {
 		const ctx = canvas.getContext('2d', { willReadFrequently: true });
 		if (!ctx) throw new ImageUndecodableError('no 2d context for the page canvas');
 		ctx.drawImage(bitmap, 0, 0);
-		return greyscaleCanvasToPng(canvas, ctx);
+		return uprightGreyscalePng(canvas, ctx);
 	} finally {
 		bitmap.close();
 	}
@@ -100,7 +101,7 @@ async function decodeHeifToGreyscalePng(file: File): Promise<ArrayBuffer> {
 	const ctx = canvas.getContext('2d', { willReadFrequently: true });
 	if (!ctx) throw new ImageUndecodableError('no 2d context for the page canvas');
 	ctx.putImageData(new ImageData(rgba.data, rgba.width, rgba.height), 0, 0);
-	return greyscaleCanvasToPng(canvas, ctx);
+	return uprightGreyscalePng(canvas, ctx);
 }
 
 /**
@@ -123,6 +124,58 @@ export async function greyscaleCanvasToPng(
 	canvas: OffscreenCanvas,
 	ctx: OffscreenCanvasRenderingContext2D
 ): Promise<ArrayBuffer> {
+	flattenToGrey(canvas, ctx);
+	return encodePng(canvas);
+}
+
+/**
+ * A PHOTOGRAPH's ink: flattened to grey as `greyscaleCanvasToPng` does, then
+ * set upright from its staff lines (lane 176, `page-orientation.ts`) before it
+ * is encoded. A phone held flat over a book writes the wrong orientation, or
+ * none, and the reader cannot read a page lying on its side.
+ *
+ * The turn is part of the ink, so every caller of `toGreyscalePng` (the read,
+ * the band strip cut from the stored scan, the poem route) sees the same turned
+ * page, and the page is only ever turned from its own pixels: the same photo
+ * turns the same way every time. PDFs are not turned: a PDF page carries its
+ * own rotation, which pdf.js applies.
+ */
+async function uprightGreyscalePng(
+	canvas: OffscreenCanvas,
+	ctx: OffscreenCanvasRenderingContext2D
+): Promise<ArrayBuffer> {
+	const image = flattenToGrey(canvas, ctx);
+	const turn = detectPageOrientation(image.data, canvas.width, canvas.height);
+	if (turn.quarterTurns === 0 && turn.deskewDegrees === 0) return encodePng(canvas);
+	return encodePng(turned(canvas, turn));
+}
+
+/**
+ * The page drawn on a new canvas, turned clockwise by `quarterTurns` quarters
+ * and then anticlockwise by `deskewDegrees`. The canvas grows to hold the whole
+ * turned page, and the corners a tilt uncovers are white paper. A turn of whole
+ * quarters moves pixels without resampling them; a tilt resamples, which is why
+ * a small one is left alone (`DESKEW_MIN_DEGREES`).
+ */
+function turned(source: OffscreenCanvas, { quarterTurns, deskewDegrees }: PageOrientation): OffscreenCanvas {
+	const radians = (quarterTurns * Math.PI) / 2 - (deskewDegrees * Math.PI) / 180;
+	const cos = Math.abs(Math.cos(radians));
+	const sin = Math.abs(Math.sin(radians));
+	// Rounded, so a quarter turn's sine of 6e-17 cannot add a column.
+	const width = Math.round(source.width * cos + source.height * sin);
+	const height = Math.round(source.width * sin + source.height * cos);
+	const out = new OffscreenCanvas(width, height);
+	const ctx = out.getContext('2d', { willReadFrequently: true });
+	if (!ctx) throw new ImageUndecodableError('no 2d context for the turned page canvas');
+	ctx.fillStyle = '#fff';
+	ctx.fillRect(0, 0, width, height);
+	ctx.translate(width / 2, height / 2);
+	ctx.rotate(radians);
+	ctx.drawImage(source, -source.width / 2, -source.height / 2);
+	return out;
+}
+
+function flattenToGrey(canvas: OffscreenCanvas, ctx: OffscreenCanvasRenderingContext2D): ImageData {
 	const image = ctx.getImageData(0, 0, canvas.width, canvas.height);
 	const px = image.data;
 	for (let i = 0; i < px.length; i += 4) {
@@ -134,6 +187,10 @@ export async function greyscaleCanvasToPng(
 		px[i + 3] = 255;
 	}
 	ctx.putImageData(image, 0, 0);
+	return image;
+}
+
+async function encodePng(canvas: OffscreenCanvas): Promise<ArrayBuffer> {
 	const blob = await canvas.convertToBlob({ type: 'image/png' });
 	return blob.arrayBuffer();
 }

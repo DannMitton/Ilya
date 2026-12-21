@@ -55,8 +55,16 @@ export const OMR_MODEL = '465';
  */
 export const UNDERLAY_READER = 'underlay@7';
 
-/** What a kept reading is stamped with: the homr reader and the underlay reader together (`homr-web@V/model+underlay@N`). */
-export const READER_STAMP = `homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}`;
+/**
+ * The page a photograph becomes before it is read (`toGreyscalePng`, `reader/page-image.ts`). `ink@1` is lane 176: a photograph is
+ * turned upright from its staff lines, and a tilt of a degree or more is levelled (`reader/page-orientation.ts`). The band strip is cut
+ * from the page as it is drawn NOW, so a reading kept from the unturned page would point at the wrong place on it: a reading kept
+ * before `ink@1` is read again once. Lane 175's reader bump (`0.2.0-ilya.8`) spends the same re-read where both ship together.
+ */
+export const PAGE_INK = 'ink@1';
+
+/** What a kept reading is stamped with: the homr reader, the underlay reader, and the page ink together (`homr-web@V/model+underlay@N+ink@N`). */
+export const READER_STAMP = `homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}+${PAGE_INK}`;
 
 /** A scan's reading, kept with the song: homr's joined MusicXML and the reader that made it. */
 export interface KeptReading {
