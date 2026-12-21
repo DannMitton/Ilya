@@ -18,10 +18,6 @@
  * rasterizes to roughly 3400 x 4400 pixels, and a ten-page PDF is tens of
  * megabytes of ink and about twenty seconds of reading.
  *
- * SUPERSEDED IN PART by lane 176 (2026-12-21): every page is now capped at
- * 2,400 pixels on its long side (`renderScaleFor`), because that weight made
- * an iPhone tab reload. 400 dpi still applies to a page small enough to fit.
- *
  * WHAT IS STORED IS THE PDF, NOT THE RASTERS. That follows Dann's own ruled
  * precedent for `.musx`, which is kept byte for byte and not as its conversion,
  * because "storing the conversion would freeze the song at today's converter".
@@ -34,7 +30,7 @@
  * stated as a boundary and not as a fix.
  */
 
-import { greyscaleCanvasToPng, INK_LONG_SIDE } from './page-image';
+import { greyscaleCanvasToPng } from './page-image';
 
 /** Thrown where the PDF cannot be opened or has no pages. */
 export class PdfUnreadableError extends Error {
@@ -71,28 +67,17 @@ const MAX_SHEET_SHORT_INCHES = 11;
 
 /**
  * The render scale for a page of `widthPt` x `heightPt` PDF units: the
- * 400 dpi scale of Ruling E, reduced where the page would be larger than a
- * tabloid sheet (either orientation) by the one factor that makes it fit, and
- * then capped so the page's long side is no more than `INK_LONG_SIDE` pixels.
- *
- * THE CAP (lane 176, desk ask 2026-12-21) binds every real page: Letter
- * renders at about 218 dpi (1,855 x 2,400), not 400. A page at 400 dpi was
- * about 3,400 x 4,400 pixels, more than a 12 megapixel photograph, and the
- * desk measured an iPhone tab reloading at that weight. Ruling E's 400 dpi was
- * set for the first reader's staff-space floor; the reader now in use (homr)
- * takes every page to 1,920 pixels wide before it reads it, so the cap costs
- * it little. The staff check (`first-staved-page.ts`) reads the same render.
+ * 400 dpi scale of Ruling E, reduced only where the page would be larger than
+ * a tabloid sheet (either orientation), and then by the one factor that makes
+ * it fit. A real-size page returns exactly `TARGET_DPI / 72`, as before.
  */
 export function renderScaleFor(widthPt: number, heightPt: number): number {
 	const base = TARGET_DPI / PDF_UNITS_PER_INCH;
 	const longIn = Math.max(widthPt, heightPt) / PDF_UNITS_PER_INCH;
 	const shortIn = Math.min(widthPt, heightPt) / PDF_UNITS_PER_INCH;
 	if (!(longIn > 0) || !(shortIn > 0)) return base;
-	const sheet =
-		longIn <= MAX_SHEET_LONG_INCHES && shortIn <= MAX_SHEET_SHORT_INCHES
-			? base
-			: base * Math.min(MAX_SHEET_LONG_INCHES / longIn, MAX_SHEET_SHORT_INCHES / shortIn);
-	return Math.min(sheet, INK_LONG_SIDE / (longIn * PDF_UNITS_PER_INCH));
+	if (longIn <= MAX_SHEET_LONG_INCHES && shortIn <= MAX_SHEET_SHORT_INCHES) return base;
+	return base * Math.min(MAX_SHEET_LONG_INCHES / longIn, MAX_SHEET_SHORT_INCHES / shortIn);
 }
 
 /**

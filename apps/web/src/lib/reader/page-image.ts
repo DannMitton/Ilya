@@ -63,13 +63,12 @@ export async function toGreyscalePng(file: File): Promise<ArrayBuffer> {
 }
 
 /**
- * The longest side a page's ink is given, in pixels, a photograph's here and a PDF page's in
- * `page-pdf.ts` (lane 176, desk ask 2026-12-21). A phone
+ * The longest side a photograph's ink is given, in pixels (lane 176, desk ask 2026-12-21). A phone
  * photograph is 12 megapixels (4032 x 3024), and the page held it whole several times over (the
  * decode, the canvas, its pixels, the PNG): the desk measured about 1.3 GB before the reader's
  * models arrived and 2.2 GB at the peak, and iPhone Safari reloads a tab that large. The reader
- * works at 1,920 pixels wide whatever it is given (homr's `RESIZE_TARGET_WIDTH`). A PDF page at
- * 400 dpi was larger still (about 3,400 x 4,400 for Letter), so the same cap holds there.
+ * works at 1,920 pixels wide whatever it is given (homr's `RESIZE_TARGET_WIDTH`). PDFs are not
+ * capped: they keep Ruling E's 400 dpi (`page-pdf.ts`; Dann, 2026-12-21 03:10 UTC).
  */
 export const INK_LONG_SIDE = 2400;
 
