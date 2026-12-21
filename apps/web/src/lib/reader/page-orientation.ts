@@ -20,14 +20,17 @@
  *    peaks, where stems, barlines, and letters spread out. On the 44 photographs the upright
  *    pages' horizontal concentration was at least 1.89 times their vertical one, and the sideways
  *    pages' at most 0.51 times; the gate is 1.5 times, the vertical way.
- * 2. SKEW. The best angle of that projection is the page's tilt, measured to a quarter degree.
+ * 2. TILT. The best angle of that projection is the page's tilt, measured to a quarter degree. It
+ *    is used only to follow the staff lines in step 3; the page is not levelled by it, because
+ *    levelling lost 9 of the desk's 48 test photos that read with the quarter turns alone (desk,
+ *    iMac, 2026-12-21). The reader levels each staff it finds itself (homr's dewarp).
  * 3. DIRECTION. A staff begins with a clef and a key signature and ends at a barline, so the first
  *    stretch inside each staff line holds more ink than the last. Summed over every staff line on
  *    the page, that picks which end is the start: 44 of 44 photographs, the closest at a margin of
  *    0.09 (an upright page) and 0.21 (an upside-down one).
  *
  * The work is done on a copy at about 1000 pixels on its long side, averaged down, so it costs the
- * same whatever the camera; the page itself is turned once, afterwards, at full size, by the
+ * same whatever the camera; the page itself is turned once, afterwards, by whole quarters, by the
  * caller (`page-image.ts`). Nothing here can fail a read: a page with too few staff lines to judge
  * is left as it came.
  */
@@ -36,17 +39,12 @@
 export interface PageOrientation {
 	/** Quarter turns CLOCKWISE that set the staves level and their clefs to the left. */
 	quarterTurns: 0 | 1 | 2 | 3;
-	/**
-	 * After those turns, the degrees to turn the page ANTICLOCKWISE (negative: clockwise) to level
-	 * its staff lines. 0 where the tilt is under `DESKEW_MIN_DEGREES` or could not be measured.
-	 */
-	deskewDegrees: number;
 	/** The staff lines that voted on the direction; 0 where the page was left as it came. */
 	staffLines: number;
 }
 
 /** The identity: a page left as it came. */
-export const AS_IT_CAME: PageOrientation = { quarterTurns: 0, deskewDegrees: 0, staffLines: 0 };
+export const AS_IT_CAME: PageOrientation = { quarterTurns: 0, staffLines: 0 };
 
 /** The long side of the working copy, in pixels. The thresholds below are in its pixels. */
 const WORKING_SIDE = 1000;
@@ -81,11 +79,6 @@ const FLIP_MARGIN = 0.1;
  */
 const CLEF_SHARE = 0.4;
 const CLEF_DENSITY = 0.05;
-/**
- * A tilt under this is left alone. The reader already levels each staff it finds (homr's dewarp),
- * so a small tilt costs it little, and every turn that is not a quarter resamples the page.
- */
-export const DESKEW_MIN_DEGREES = 1;
 
 /** A greyscale page at working size: one byte a pixel, 0 black, 255 white. */
 interface Grey {
@@ -127,11 +120,7 @@ export function detectPageOrientation(rgba: Uint8ClampedArray, width: number, he
 		// Turned over only on the evidence of clefs at the far end, so a page with no clear start stays as it came.
 		quarterTurns = lead < -FLIP_MARGIN && clefsAtLead >= CLEF_SHARE ? 2 : 0;
 	}
-	// A half turn keeps a tilt's sign; a quarter turn either way is a transpose and one mirror, which flips it.
-	const measured = sideways ? -tilt : tilt;
-	const atLimit = Math.abs(tilt) >= MAX_TILT;
-	const deskewDegrees = !atLimit && Math.abs(measured) >= DESKEW_MIN_DEGREES ? measured : 0;
-	return { quarterTurns, deskewDegrees, staffLines: lines };
+	return { quarterTurns, staffLines: lines };
 }
 
 /** The page averaged down to about `WORKING_SIDE` on its long side, by whole blocks. */

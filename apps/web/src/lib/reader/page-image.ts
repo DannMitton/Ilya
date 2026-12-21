@@ -54,14 +54,48 @@ export async function toGreyscalePng(file: File): Promise<ArrayBuffer> {
 		return heifToGreyscalePng(file, err);
 	}
 	try {
-		const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-		const ctx = canvas.getContext('2d', { willReadFrequently: true });
-		if (!ctx) throw new ImageUndecodableError('no 2d context for the page canvas');
-		ctx.drawImage(bitmap, 0, 0);
+		const { canvas, ctx } = pageCanvas(bitmap, bitmap.width, bitmap.height);
+		bitmap.close();
 		return uprightGreyscalePng(canvas, ctx);
 	} finally {
 		bitmap.close();
 	}
+}
+
+/**
+ * The longest side a page's ink is given, in pixels, a photograph's here and a PDF page's in
+ * `page-pdf.ts` (lane 176, desk ask 2026-12-21). A phone
+ * photograph is 12 megapixels (4032 x 3024), and the page held it whole several times over (the
+ * decode, the canvas, its pixels, the PNG): the desk measured about 1.3 GB before the reader's
+ * models arrived and 2.2 GB at the peak, and iPhone Safari reloads a tab that large. The reader
+ * works at 1,920 pixels wide whatever it is given (homr's `RESIZE_TARGET_WIDTH`). A PDF page at
+ * 400 dpi was larger still (about 3,400 x 4,400 for Letter), so the same cap holds there.
+ */
+export const INK_LONG_SIDE = 2400;
+
+/**
+ * A canvas holding the picture at no more than `INK_LONG_SIDE` on its long side, scaled down
+ * with the browser's best smoothing where it is larger, drawn as it is where it is not.
+ */
+function pageCanvas(
+	source: CanvasImageSource,
+	width: number,
+	height: number
+): { canvas: OffscreenCanvas; ctx: OffscreenCanvasRenderingContext2D } {
+	const scale = Math.min(1, INK_LONG_SIDE / Math.max(width, height));
+	const w = Math.max(1, Math.round(width * scale));
+	const h = Math.max(1, Math.round(height * scale));
+	const canvas = new OffscreenCanvas(w, h);
+	const ctx = canvas.getContext('2d', { willReadFrequently: true });
+	if (!ctx) throw new ImageUndecodableError('no 2d context for the page canvas');
+	if (scale < 1) {
+		ctx.imageSmoothingEnabled = true;
+		ctx.imageSmoothingQuality = 'high';
+		ctx.drawImage(source, 0, 0, w, h);
+	} else {
+		ctx.drawImage(source, 0, 0);
+	}
+	return { canvas, ctx };
 }
 
 const messageOf = (err: unknown): string => (err instanceof Error ? err.message : String(err));
@@ -97,10 +131,13 @@ async function decodeHeifToGreyscalePng(file: File): Promise<ArrayBuffer> {
 	} catch (err) {
 		throw new ImageUndecodableError(messageOf(err));
 	}
-	const canvas = new OffscreenCanvas(rgba.width, rgba.height);
-	const ctx = canvas.getContext('2d', { willReadFrequently: true });
-	if (!ctx) throw new ImageUndecodableError('no 2d context for the page canvas');
-	ctx.putImageData(new ImageData(rgba.data, rgba.width, rgba.height), 0, 0);
+	// The decode is drawn whole once, then capped: the whole copy is dropped as soon as the capped one is made.
+	const whole = new OffscreenCanvas(rgba.width, rgba.height);
+	const wholeCtx = whole.getContext('2d');
+	if (!wholeCtx) throw new ImageUndecodableError('no 2d context for the page canvas');
+	wholeCtx.putImageData(new ImageData(rgba.data, rgba.width, rgba.height), 0, 0);
+	const { canvas, ctx } = pageCanvas(whole, rgba.width, rgba.height);
+	whole.width = whole.height = 0;
 	return uprightGreyscalePng(canvas, ctx);
 }
 
@@ -132,7 +169,10 @@ export async function greyscaleCanvasToPng(
  * A PHOTOGRAPH's ink: flattened to grey as `greyscaleCanvasToPng` does, then
  * set upright from its staff lines (lane 176, `page-orientation.ts`) before it
  * is encoded. A phone held flat over a book writes the wrong orientation, or
- * none, and the reader cannot read a page lying on its side.
+ * none, and the reader cannot read a page lying on its side, or upside down.
+ * Only whole quarter turns are made: levelling a small tilt as well lost 9 of
+ * the desk's 48 test photos that read with the turns alone (desk, iMac,
+ * 2026-12-21), so the tilt is left to the reader, which levels each staff.
  *
  * The turn is part of the ink, so every caller of `toGreyscalePng` (the read,
  * the band strip cut from the stored scan, the poem route) sees the same turned
@@ -146,32 +186,23 @@ async function uprightGreyscalePng(
 ): Promise<ArrayBuffer> {
 	const image = flattenToGrey(canvas, ctx);
 	const turn = detectPageOrientation(image.data, canvas.width, canvas.height);
-	if (turn.quarterTurns === 0 && turn.deskewDegrees === 0) return encodePng(canvas);
-	return encodePng(turned(canvas, turn));
+	if (turn.quarterTurns === 0) return encodePng(canvas);
+	return encodePng(turned(canvas, turn.quarterTurns));
 }
 
 /**
- * The page drawn on a new canvas, turned clockwise by `quarterTurns` quarters
- * and then anticlockwise by `deskewDegrees`. The canvas grows to hold the whole
- * turned page, and the corners a tilt uncovers are white paper. A turn of whole
- * quarters moves pixels without resampling them; a tilt resamples, which is why
- * a small one is left alone (`DESKEW_MIN_DEGREES`).
+ * The page drawn on a new canvas, turned clockwise by `quarterTurns` quarters.
+ * A whole quarter turn moves pixels without resampling them.
  */
-function turned(source: OffscreenCanvas, { quarterTurns, deskewDegrees }: PageOrientation): OffscreenCanvas {
-	const radians = (quarterTurns * Math.PI) / 2 - (deskewDegrees * Math.PI) / 180;
-	const cos = Math.abs(Math.cos(radians));
-	const sin = Math.abs(Math.sin(radians));
-	// Rounded, so a quarter turn's sine of 6e-17 cannot add a column.
-	const width = Math.round(source.width * cos + source.height * sin);
-	const height = Math.round(source.width * sin + source.height * cos);
-	const out = new OffscreenCanvas(width, height);
+function turned(source: OffscreenCanvas, quarterTurns: PageOrientation['quarterTurns']): OffscreenCanvas {
+	const sideways = quarterTurns % 2 === 1;
+	const out = new OffscreenCanvas(sideways ? source.height : source.width, sideways ? source.width : source.height);
 	const ctx = out.getContext('2d', { willReadFrequently: true });
 	if (!ctx) throw new ImageUndecodableError('no 2d context for the turned page canvas');
-	ctx.fillStyle = '#fff';
-	ctx.fillRect(0, 0, width, height);
-	ctx.translate(width / 2, height / 2);
-	ctx.rotate(radians);
+	ctx.translate(out.width / 2, out.height / 2);
+	ctx.rotate((quarterTurns * Math.PI) / 2);
 	ctx.drawImage(source, -source.width / 2, -source.height / 2);
+	source.width = source.height = 0;
 	return out;
 }
 

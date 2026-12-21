@@ -56,8 +56,9 @@ export const OMR_MODEL = '465';
 export const UNDERLAY_READER = 'underlay@7';
 
 /**
- * The page a photograph becomes before it is read (`toGreyscalePng`, `reader/page-image.ts`). `ink@1` is lane 176: a photograph is
- * turned upright from its staff lines, and a tilt of a degree or more is levelled (`reader/page-orientation.ts`). The band strip is cut
+ * The page a photograph or a PDF becomes before it is read (`reader/page-image.ts`, `reader/page-pdf.ts`). `ink@1` is lane 176: a
+ * photograph is turned upright from its staff lines (`reader/page-orientation.ts`), and every page's long side is capped at 2,400
+ * pixels (a PDF page was rendered at 400 dpi). The band strip is cut
  * from the page as it is drawn NOW, so a reading kept from the unturned page would point at the wrong place on it: a reading kept
  * before `ink@1` is read again once. Lane 175's reader bump (`0.2.0-ilya.8`) spends the same re-read where both ship together.
  */

@@ -4,11 +4,11 @@
  * The real measurement is against the desk's 44 HEIC photographs (2026-10-27), reported in the lane
  * and in `page-orientation.ts`: 44 of 44 set the right way up. This suite has no photograph of its
  * own (none is stored in the repository), so it checks the rule on pages drawn here: staves that
- * open with a clef and a key signature, turned each of the four ways and tilted a little; a page of
+ * open with a clef and a key signature, turned each of the four ways, and tilted a little; a page of
  * bare staves with no clef; a page of text; and a blank page.
  */
 import { describe, expect, it } from 'vitest';
-import { AS_IT_CAME, DESKEW_MIN_DEGREES, detectPageOrientation } from './page-orientation';
+import { AS_IT_CAME, detectPageOrientation } from './page-orientation';
 
 const W = 1200;
 const H = 1600;
@@ -105,7 +105,6 @@ describe('detectPageOrientation', () => {
 	it('leaves an upright page as it came', () => {
 		const turn = read(asPage(upright, 0));
 		expect(turn.quarterTurns).toBe(0);
-		expect(turn.deskewDegrees).toBe(0);
 		expect(turn.staffLines).toBeGreaterThanOrEqual(40);
 	});
 
@@ -117,22 +116,11 @@ describe('detectPageOrientation', () => {
 		expect(read(asPage(upright, lying)).quarterTurns).toBe(back);
 	});
 
-	it.each([2.5, -2.5])('measures a tilt of %f degrees and levels it', (tilt) => {
-		const turn = read(asPage(score({ tilt }), 0));
-		expect(turn.quarterTurns).toBe(0);
-		// Drawn clockwise by `tilt`, so it is levelled anticlockwise by the same, to a quarter degree.
-		expect(Math.abs(turn.deskewDegrees - tilt)).toBeLessThanOrEqual(0.25);
-	});
-
-	it('measures a tilt on a sideways page in the turned page\'s own frame', () => {
-		const turn = read(asPage(score({ tilt: 2.5 }), 1));
-		expect(turn.quarterTurns).toBe(3);
-		expect(Math.abs(turn.deskewDegrees - 2.5)).toBeLessThanOrEqual(0.25);
-	});
-
-	it('leaves a tilt under the threshold alone', () => {
-		const turn = read(asPage(score({ tilt: DESKEW_MIN_DEGREES / 2 }), 0));
-		expect(turn.deskewDegrees).toBe(0);
+	// The tilt is followed, not levelled: a tilted page is still read the right way up.
+	it.each([2.5, -2.5])('reads a page tilted %f degrees the right way up', (tilt) => {
+		expect(read(asPage(score({ tilt }), 0)).quarterTurns).toBe(0);
+		expect(read(asPage(score({ tilt }), 2)).quarterTurns).toBe(2);
+		expect(read(asPage(score({ tilt }), 1)).quarterTurns).toBe(3);
 	});
 
 	it('does not turn over a page of staves with no clef to say which end starts', () => {

@@ -73,3 +73,19 @@ test('a photograph turned any of the four ways comes back upright', async ({ pag
 		expect(r.differing, `turned ${r.quarters} quarter(s)`).toBe(0);
 	}
 });
+
+test('a 12 megapixel photograph comes back no larger than 2,400 pixels on its long side', async ({ page }) => {
+	test.setTimeout(120_000);
+	await page.goto('/');
+	const size = await page.evaluate(async () => {
+		const { toGreyscalePng } = await import('/src/lib/reader/page-image.ts');
+		const photo = new OffscreenCanvas(4032, 3024);
+		const g = photo.getContext('2d')!;
+		g.fillStyle = '#ebebeb';
+		g.fillRect(0, 0, 4032, 3024);
+		const ink = await toGreyscalePng(new File([await photo.convertToBlob({ type: 'image/png' })], 'IMG_0001.png', { type: 'image/png' }));
+		const bitmap = await createImageBitmap(new Blob([ink], { type: 'image/png' }));
+		return [bitmap.width, bitmap.height];
+	});
+	expect(size).toEqual([2400, 1800]);
+});

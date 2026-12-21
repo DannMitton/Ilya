@@ -18,7 +18,7 @@ vi.mock('./heic-decode', () => {
 	};
 });
 
-import { ImageUndecodableError, inkPng, toGreyscalePng } from './page-image';
+import { ImageUndecodableError, INK_LONG_SIDE, inkPng, toGreyscalePng } from './page-image';
 
 const PNG = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
 const JPEG = [0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46, 0, 1];
@@ -115,6 +115,19 @@ describe('toGreyscalePng', () => {
 	it('leaves an AVIF, which is not HEIF, as the same refusal without loading the decoder', async () => {
 		await expect(toGreyscalePng(file(AVIF, 'photo.avif'))).rejects.toBeInstanceOf(ImageUndecodableError);
 		expect(decoder.calls).toBe(0);
+	});
+
+	/* Lane 176, the desk's ask: a 12 megapixel photograph is drawn at no more than 2,400 pixels on its long side, so the page never holds it
+	   whole on a canvas. A picture already smaller is drawn as it is. */
+	it('caps a photograph at 2,400 pixels on its long side, and leaves a smaller one as it is', async () => {
+		expect(INK_LONG_SIDE).toBe(2400);
+		vi.stubGlobal('createImageBitmap', async () => ({ width: 4032, height: 3024, close() {} }));
+		await toGreyscalePng(file(JPEG, 'IMG_0005.jpg'));
+		expect(drawn[0]).toEqual({ width: 2400, height: 1800 });
+		drawn = [];
+		vi.stubGlobal('createImageBitmap', async () => ({ width: 1600, height: 2200, close() {} }));
+		await toGreyscalePng(file(JPEG, 'page.jpg'));
+		expect(drawn[0]).toEqual({ width: 1600, height: 2200 });
 	});
 
 	it('throws ImageUndecodableError for bytes nothing can decode', async () => {
