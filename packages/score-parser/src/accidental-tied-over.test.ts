@@ -52,4 +52,18 @@ describe('a note tied over a barline', () => {
 		expect(accidentalDrawn({ pitch: P('F', 4, 1), tied: { type: 'stop' }, accidentalDisplay: { print: { alter: 1, parens: true } } } as never, 0, carry.measureAcc, carry.prevMeasureAcc)).toBe('parens');
 		expect(accidentalDrawn({ pitch: P('F', 4, 1), tied: { type: 'stop' }, accidentalDisplay: { form: 'parens' } } as never, 0, carry.measureAcc, carry.prevMeasureAcc)).toBe('parens');
 	});
+	// Desk review (2026-12-21): a scan reader can mark a tie between two different pitches (IMG_6473 bars 19 and 21,
+	// IMG_6479 bar 4). Such a "tie" is a struck note: it keeps its sign.
+	it('a "tie" from F to F♯ draws the ♯ (C major)', () => {
+		expect(walk([{ m: 10, p: P('F', 4, 0), tie: 'start' }, { m: 11, p: P('F', 4, 1), tie: 'stop' }])).toEqual(['none', 'bare']);
+	});
+	it('a "tie" from E to G♯ draws the ♯ (C major)', () => {
+		expect(walk([{ m: 10, p: P('E', 4, 0), tie: 'start' }, { m: 11, p: P('G', 4, 1), tie: 'stop' }])).toEqual(['none', 'bare']);
+	});
+	it('a "tie" between different pitches inside one bar draws as struck', () => {
+		expect(walk([{ m: 10, p: P('E', 4, 0), tie: 'start' }, { m: 10, p: P('G', 4, 1), tie: 'stop' }])).toEqual(['none', 'bare']);
+	});
+	it('a "tie" from F♯ to F♮ draws the ♮', () => {
+		expect(walk([{ m: 10, p: P('F', 4, 1), tie: 'start' }, { m: 11, p: P('F', 4, 0), tie: 'stop' }])).toEqual(['bare', 'parens']);
+	});
 });

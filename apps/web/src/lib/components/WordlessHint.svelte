@@ -23,9 +23,37 @@
 	let { language, noticeKey, arg, onpoem, onbar, ondismiss }: Props = $props();
 
 	const partly = $derived(noticeKey === 'upload.banner.wordsPartlyRead' || noticeKey === 'upload.banner.wordsPartlyReadOne');
+
+	/* Desk review (2026-12-21): centred on the window, the card ran under CONTROLS at 1440 px. It is centred on the column it
+	   sits over: MELODY's first page sheet, or failing that the documents' column (right of CONTROLS on a wide screen; the whole
+	   width on a phone), measured as it moves. */
+	let el: HTMLElement | undefined = $state();
+	let centre: number | undefined = $state();
+	$effect(() => {
+		const column = el?.parentElement;
+		if (!column) return;
+		let sheet: Element | null = null;
+		let frame = 0;
+		const measure = () => {
+			cancelAnimationFrame(frame);
+			frame = requestAnimationFrame(() => {
+				const now = column.querySelector('.paper-page');
+				if (now !== sheet) { if (sheet) ro.unobserve(sheet); sheet = now; if (sheet) ro.observe(sheet); }
+				const r = (sheet ?? column).getBoundingClientRect();
+				centre = r.left + r.width / 2;
+			});
+		};
+		const ro = new ResizeObserver(measure);
+		const mo = new MutationObserver(measure); // the sheet arrives, or moves, after the card
+		ro.observe(column);
+		mo.observe(column, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'style'] });
+		window.addEventListener('resize', measure);
+		measure();
+		return () => { cancelAnimationFrame(frame); ro.disconnect(); mo.disconnect(); window.removeEventListener('resize', measure); };
+	});
 </script>
 
-<aside class="wordless-hint" data-wordless-hint aria-label={t('markup.wordless.label', language)}>
+<aside bind:this={el} style:left={centre === undefined ? undefined : `${centre}px`} class="wordless-hint" data-wordless-hint aria-label={t('markup.wordless.label', language)}>
 	{#if partly}
 		<ScanBanner {noticeKey} {arg} {language} {onbar} {ondismiss} />
 	{:else}

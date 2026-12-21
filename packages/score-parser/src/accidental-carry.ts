@@ -131,9 +131,33 @@ export function advanceAccidentalState(
  */
 export const TIED = 'tied:';
 
-/** True for the second or a later note of a tie chain. */
+/** True for the second or a later note of a tie chain, as the score marks it. */
 export function continuesTie(ev: { tied?: { type: string } }): boolean {
   return ev.tied?.type === 'stop' || ev.tied?.type === 'continue';
+}
+
+/* Lane 180, desk review (2026-12-21): a scan reader can mark a tie between two different pitches (F tied to F♯, E to
+   G♯). Only a tie that joins the same pitch, alteration included, may drop the sign; any other "tie" draws as a struck
+   note. The last sung note is kept in the bar's state under these two keys (the next bar reads it from `prevMeasureAcc`). */
+const LAST_POS = 'last:pos';
+const LAST_ALTER = 'last:alter';
+const STEPS = 'CDEFGAB';
+
+/** Records a sung note (not a grace note) as the last one of the line, for the next note's tie check. */
+export function noteSung(pitch: Pitch, measureAcc: Record<string, number>): void {
+  measureAcc[LAST_POS] = pitch.octave * 7 + STEPS.indexOf(pitch.step);
+  measureAcc[LAST_ALTER] = pitch.alter ?? 0;
+}
+
+/** True when `ev` continues a tie from a note of the same pitch and alteration, the note sung just before it. */
+export function tiedFromSamePitch(
+  ev: { pitch: Pitch; tied?: { type: string } },
+  measureAcc: Record<string, number>,
+  prevMeasureAcc: Record<string, number>,
+): boolean {
+  if (!continuesTie(ev)) return false;
+  const from = LAST_POS in measureAcc ? measureAcc : prevMeasureAcc;
+  return from[LAST_POS] === ev.pitch.octave * 7 + STEPS.indexOf(ev.pitch.step) && from[LAST_ALTER] === (ev.pitch.alter ?? 0);
 }
 
 /** A tied-over note's step of the carry: nothing stated in this bar; its alteration kept for the next bar's courtesy. */
@@ -176,14 +200,16 @@ export function accidentalDrawn(
 ): AccidentalDrawn {
   const print = ev.accidentalDisplay?.print;
   // Lane 180: a tied-over note inside a system draws only what the score prints or the singer asked for.
-  if (continuesTie(ev) && !opensSystem) {
+  if (!opensSystem && tiedFromSamePitch(ev, measureAcc, prevMeasureAcc)) {
     advanceTiedOver(ev.pitch, measureAcc);
+    noteSung(ev.pitch, measureAcc);
     const form = ev.accidentalDisplay?.form;
     if (form === 'parens') return 'parens';
     if (print !== undefined && print !== 'none' && print.alter === ev.pitch.alter) return print.parens && form !== 'bare' ? 'parens' : 'bare';
     return 'none';
   }
   const mark = advanceAccidentalState(ev.pitch, fifths, measureAcc, prevMeasureAcc);
+  noteSung(ev.pitch, measureAcc);
   let drawn: AccidentalDrawn;
   if (print === undefined) drawn = mark === 'required' ? 'bare' : mark === 'courtesy' ? 'parens' : 'none';
   else if (print !== 'none' && print.alter === ev.pitch.alter) drawn = print.parens ? 'parens' : 'bare';
@@ -244,12 +270,16 @@ export function accidentalStateAtEndOf(
     // N.187: a grace note is judged by the same carry, in the order it is sung, and governs the rest of the bar.
     const gg = graces.get(ev.id);
     for (const g of gg?.before ?? []) advanceAccidentalState(g.pitch, carry.fifths, carry.measureAcc, carry.prevMeasureAcc);
-    if (continuesTie(ev)) advanceTiedOver(ev.pitch, carry.measureAcc);
+    if (tiedFromSamePitch({ pitch: ev.pitch, tied: ev.tied }, carry.measureAcc, carry.prevMeasureAcc)) advanceTiedOver(ev.pitch, carry.measureAcc);
     else advanceAccidentalState(ev.pitch, carry.fifths, carry.measureAcc, carry.prevMeasureAcc);
+    noteSung(ev.pitch, carry.measureAcc);
     for (const g of gg?.after ?? []) advanceAccidentalState(g.pitch, carry.fifths, carry.measureAcc, carry.prevMeasureAcc);
   }
   // The bar asked about carried no sung event at all, so it states nothing.
-  return carry.curMeasure === measureIndex ? carry.measureAcc : {};
+  if (carry.curMeasure !== measureIndex) return {};
+  // Lane 180: the last-note keys serve only the tie check inside the walk; the bar's stated signs are the answer.
+  const { [LAST_POS]: _pos, [LAST_ALTER]: _alter, ...stated } = carry.measureAcc;
+  return stated;
 }
 
 /** The sung line's accidental state, plus the key signature that governs it. */

@@ -77,6 +77,13 @@ test('a score with no words: MELODY shows the next step, and one paste into POEM
 	const hint = page.locator('[data-wordless-hint]');
 	await expect(hint).toBeVisible({ timeout: 20_000 });
 	await expect(hint).toContainText('Paste the poem into POEM, and Ilya places its words under the notes.');
+	// Desk review: at 1440 px the card sits over the page, clear of CONTROLS, centred on the page.
+	await page.waitForTimeout(500);
+	const h = (await hint.boundingBox())!;
+	const sheet = (await page.locator('.score-page').first().boundingBox())!;
+	const drawer = (await page.locator('.drawer').boundingBox())!;
+	expect(h.x).toBeGreaterThanOrEqual(drawer.x + drawer.width);
+	expect(Math.abs(h.x + h.width / 2 - (sheet.x + sheet.width / 2))).toBeLessThan(4);
 	await page.emulateMedia({ media: 'print' });
 	await expect(hint).toBeHidden();
 	await page.emulateMedia({ media: 'screen' });
