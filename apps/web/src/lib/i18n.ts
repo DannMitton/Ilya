@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,480 keys.
+   This file holds 1,481 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -56,7 +56,7 @@
    meta.          15  lib/components/Drawer/MetadataFields.svelte, lib/components/Paper/TitleHeader.svelte
    notation.      16  lib/score/CorrectionSurface.svelte, lib/score/ParensCell.svelte, lib/components/Drawer/bandState.ts, routes/+page.svelte
    notePicker.    10  lib/voice/NotePicker.svelte, lib/analysis/watchlist.ts
-   octave.         7  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
+   octave.         8  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
    pacifier.      16  lib/voice/capture-ritual.svelte.ts
    paper.          4  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
    placeholder.    8  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
@@ -1593,6 +1593,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// Lane 180: a man's voice type with no range typed. Both RULED by Dann 2026-12-21 22:13 UTC.
 	'octave.readLowerVoiceType': { en: 'These notes sit an octave below the printed page, where your voice type sings them. Ilya places them there so that what it tells you matches your voice. To see the notes as printed, choose As written.', fr: 'Ces notes sont placées une octave sous la page imprimée, là où votre type de voix les chante. Ilya les place ainsi pour que ce qu\u2019il vous indique corresponde à votre voix. Pour voir les notes telles qu\u2019imprimées, choisissez «\u00a0Telle qu\u2019écrite\u00a0».' },
 	'octave.toForVoiceType': { en: 'Where your voice sings it', fr: 'Là où votre voix les chante' },
+	// The same note on paper (coordinator, 2026-12-21 22:34 UTC): its last sentence names a button paper lacks, so print leaves it out. Screen wording untouched.
+	'octave.readLowerVoiceTypePrint': { en: 'These notes sit an octave below the printed page, where your voice type sings them. Ilya places them there so that what it tells you matches your voice.', fr: 'Ces notes sont placées une octave sous la page imprimée, là où votre type de voix les chante. Ilya les place ainsi pour que ce qu\u2019il vous indique corresponde à votre voix.' },
 	'profile.scoreRegionAria': { en: 'Melody', fr: 'Chant' },
 	'profile.scorePageAria': { en: 'Score page {n} of {total}', fr: 'Page {n} sur {total} de la partition' },
 	'profile.notesPageAria': { en: 'Analysis notes', fr: 'Notes d\u2019analyse' },

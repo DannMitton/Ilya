@@ -204,9 +204,10 @@ describe('the octave line strings (QUEUE row 47, ratified by Dann 2026-10-08 01:
 		// Lane 180, a man's voice type with no range typed. RULED by Dann 2026-12-21 22:13 UTC.
 		'octave.readLowerVoiceType': ['These notes sit an octave below the printed page, where your voice type sings them. Ilya places them there so that what it tells you matches your voice. To see the notes as printed, choose As written.', 'Ces notes sont placées une octave sous la page imprimée, là où votre type de voix les chante. Ilya les place ainsi pour que ce qu\u2019il vous indique corresponde à votre voix. Pour voir les notes telles qu\u2019imprimées, choisissez «\u00a0Telle qu\u2019\u00e9crite\u00a0».'],
 		'octave.toForVoiceType': ['Where your voice sings it', 'Là où votre voix les chante'],
+		'octave.readLowerVoiceTypePrint': ['These notes sit an octave below the printed page, where your voice type sings them. Ilya places them there so that what it tells you matches your voice.', 'Ces notes sont placées une octave sous la page imprimée, là où votre type de voix les chante. Ilya les place ainsi pour que ce qu\u2019il vous indique corresponde à votre voix.'],
 	};
 
-	it('carry the ratified words in both languages, and only these seven exist', () => {
+	it('carry the ratified words in both languages, and only these eight exist', () => {
 		for (const [key, [en, fr]] of Object.entries(RATIFIED)) {
 			expect(t(key, 'en'), key).toBe(en);
 			expect(t(key, 'fr'), key).toBe(fr);

@@ -38,12 +38,14 @@
 
 	const byType = $derived(basis === 'voiceType');
 	const state = $derived(t(applied ? (shift < 0 ? (byType ? 'octave.readLowerVoiceType' : 'octave.readLower') : 'octave.readHigher') : 'octave.asWrittenState', language));
+	// Lane 180: paper has no As written button, so the voice-type note prints without its last sentence.
+	const printState = $derived(applied && shift < 0 && byType ? t('octave.readLowerVoiceTypePrint', language) : state);
 	const tap = $derived(t(applied ? 'octave.toAsWritten' : byType ? 'octave.toForVoiceType' : 'octave.toForRange', language));
 </script>
 
 <p class="octave-line" data-octave-line data-applied={applied ? 'true' : 'false'} data-shift={shift}>
 	<span class="octave-circle" aria-hidden="true">8</span>
-	<span class="octave-state">{state}</span>
+	{#if printState === state}<span class="octave-state">{state}</span>{:else}<span class="octave-state octave-screen">{state}</span><span class="octave-state octave-paper">{printState}</span>{/if}
 	<span class="octave-dot" aria-hidden="true">{'·'}</span>
 	<button type="button" class="octave-tap" tabindex={interactive ? 0 : -1} onclick={() => ontoggle?.()}>{tap}</button>
 </p>
@@ -98,6 +100,17 @@
 		border-radius: 3px;
 	}
 
+	.octave-paper {
+		display: none;
+	}
+	@media print {
+		.octave-screen {
+			display: none;
+		}
+		.octave-paper {
+			display: inline;
+		}
+	}
 	@media print {
 		.octave-tap,
 		.octave-dot {

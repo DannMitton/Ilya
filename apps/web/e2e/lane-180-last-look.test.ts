@@ -31,6 +31,13 @@ test('a bass with no range: INSIGHTS reads the treble part an octave lower, says
 	await expect(pane).toBeVisible({ timeout: 20_000 });
 	await expect(pane.getByText('These notes sit an octave below the printed page, where your voice type sings them.', { exact: false }).first()).toBeVisible({ timeout: 20_000 });
 	await expect(pane).not.toContainText('near the top of your range');
+	// Paper has no As written button (coordinator, 2026-12-21): the printed note leaves out its last sentence.
+	const line = pane.locator('[data-octave-line]').first();
+	await expect(line).toContainText('To see the notes as printed, choose As written.');
+	await page.emulateMedia({ media: 'print' });
+	await expect(line).toContainText('Ilya places them there so that what it tells you matches your voice.');
+	expect(await line.innerText()).not.toContain('choose As written');
+	await page.emulateMedia({ media: 'screen' });
 });
 
 test('TEXT reads the score\'s «въ моемъ сердцѣ» as моём', async ({ page }) => {
