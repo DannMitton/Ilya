@@ -72,6 +72,11 @@ export interface ScanHooks {
  */
 export const READER_DOWN: ReadonlySet<string> = new Set(['engine_missing', 'start_failed']);
 
+/** A read that failed because the reader could not load: its codes above, or a model fetch that failed mid-read (`engine_failed`, measured 2026-12-21 with the models blocked: "TypeError: Failed to fetch"). */
+export function readerDown(result: { error: string; log: string }): boolean {
+	return READER_DOWN.has(result.error) || (result.error === 'engine_failed' && /failed to fetch|networkerror|load failed/i.test(result.log));
+}
+
 /**
  * Reads a scan with homr and hands the joined MusicXML to `hooks.ingest` as
  * a file named after the scan (`song.pdf` becomes `song.musicxml`). The wait
@@ -101,10 +106,10 @@ export async function readScanAsScore(
 		wait.cancel();
 		console.error(`[omr] homr did not read ${file.name}: ${result.error}`, result.log);
 		// Lane 175: a picture goes to the poem route on any failure, so a photographed poem still reads offline; a
-		// score photo the reader failed gets the OCR attempt and its refusal. Lane 180: but where the reader never
-		// loaded, a page the light check sees staves on is music, and OCR made a "poem" of its noteheads: say the
-		// reader did not load instead. A PDF the reader could not load says the same.
-		if (READER_DOWN.has(result.error) && (kind === 'pdf' || (await showsStaves(file)))) return hooks.readerDown();
+		// score photo the reader failed gets the OCR attempt and its refusal. Lane 180: but a picture the light check
+		// sees staves on is music, and OCR made a "poem" of its noteheads: it takes the failure instead, as a PDF does,
+		// and a reader that never loaded says so.
+		if (result.error !== 'not_music' && (kind === 'pdf' || (await showsStaves(file)))) return readerDown(result) ? hooks.readerDown() : hooks.fail();
 		if (result.error === 'not_music' || kind === 'image') return hooks.poem();
 		return hooks.fail();
 	}

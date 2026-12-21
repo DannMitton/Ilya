@@ -1,0 +1,67 @@
+/**
+ * Lane 180 (2026-12-21): the last look's errors, seen in the app (desktop, 1440 px).
+ * - A bass voice type with no range reads Tchaikovsky op. 38 no. 3's treble part an octave lower, and INSIGHTS says why.
+ * - INSIGHTS never says "near the top of your range" while it does not know the range.
+ * - The score's own «въ моемъ сердцѣ» reads моём in TEXT.
+ * - The word card's DICTIONARY list gives за́мок "castle" in English, never a French gloss of the other reading.
+ */
+import { test, expect, type Page } from '@playwright/test';
+import path from 'path';
+import { waitForDictionary } from './helpers';
+
+test.use({ viewport: { width: 1440, height: 900 } });
+
+const NOW = '2026-11-01T10:00:00.000Z';
+const FIXTURE = path.resolve(process.cwd(), 'src/lib/score/ingestion/fixtures/tchaikovsky-op38-3-voice.musicxml');
+
+async function openWithBass(page: Page) {
+	const store = { version: 2, activeId: 'v', voices: [{ id: 'v', name: 'Dann', createdAt: NOW, updatedAt: NOW, formants: {}, voiceType: 'bass' }] };
+	await page.addInitScript((s) => { localStorage.setItem('ilya:language', 'en'); localStorage.setItem('shane.profiles.v2', s); }, JSON.stringify(store));
+	await page.goto('/?capture=stub');
+	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await page.locator('input[type="file"].hidden-input').setInputFiles(FIXTURE);
+	await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 20_000 });
+}
+
+test('a bass with no range: INSIGHTS reads the treble part an octave lower, says so, and claims nothing about the range', async ({ page }) => {
+	test.setTimeout(120_000);
+	await openWithBass(page);
+	await page.locator('#tab-insights').click();
+	const pane = page.locator('.insights-container');
+	await expect(pane).toBeVisible({ timeout: 20_000 });
+	await expect(pane.getByText('Voice line read an octave lower, for your voice type').first()).toBeVisible({ timeout: 20_000 });
+	await expect(pane).not.toContainText('near the top of your range');
+});
+
+test('TEXT reads the score\'s «въ моемъ сердцѣ» as моём', async ({ page }) => {
+	test.setTimeout(120_000);
+	await openWithBass(page);
+	await page.locator('#tab-text').click();
+	await expect(page.locator('.paper-container')).toContainText('моём', { timeout: 20_000 });
+	await expect(page.locator('.paper-container')).toContainText('vmɑ ˈjom');
+});
+
+test('the word card\'s DICTIONARY list gives за́мок "castle" in English', async ({ page }) => {
+	test.setTimeout(120_000);
+	await page.goto('/');
+	await waitForDictionary(page);
+	await page.locator('textarea.text-input').fill('замок');
+	const w = page.locator('.paper-container [data-word-index="0-0"]');
+	await w.waitFor();
+	await w.click();
+	await page.getByRole('button', { name: 'DICTIONARY', exact: true }).click();
+	await expect.poll(async () => (await page.locator('.dict-entry-cell .dict-senses').allTextContents()).join(' | '), { timeout: 30_000 }).toContain('castle');
+	const senses = await page.locator('.dict-entry-cell .dict-senses').allTextContents();
+	expect(senses.join(' | ')).not.toMatch(/FR|serrure/i);
+});
+
+test('a page of staves whose reader cannot load says so, and never lands in POEM', async ({ page }) => {
+	test.setTimeout(240_000);
+	// The reader's models blocked, as on a network that cannot reach them. The underlay (words) worker stays reachable.
+	await page.route(/\/omr\/models\/(?!underlay)|huggingface\.co/, (r) => r.abort());
+	await page.goto('/');
+	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await page.locator('input[type="file"].hidden-input').setInputFiles(path.resolve(process.cwd(), 'src/lib/reader/fixtures/staff-page.png'));
+	await expect(page.getByText('The page reader could not be loaded. Check your connection and try again.')).toBeVisible({ timeout: 180_000 });
+	await expect(page.locator('textarea.text-input')).toHaveValue('');
+});

@@ -98,32 +98,43 @@ describe('readScanAsScore', () => {
 
 	it('lane 180: a PDF whose reader did not load says so', async () => {
 		quiet();
-		for (const error of ['engine_missing', 'start_failed']) {
+		for (const [error, log] of [['engine_missing', ''], ['start_failed', ''], ['engine_failed', 'TypeError: Failed to fetch (no WebGPU adapter)']]) {
 			const { h, calls } = hooks();
-			await readScanAsScore(scan, 'pdf', h, async () => ({ ok: false, error, log: '' }) as OmrReadResult);
+			await readScanAsScore(scan, 'pdf', h, async () => ({ ok: false, error, log }) as OmrReadResult);
 			expect(calls).toEqual(['busy upload.status.preparingReader', 'readerDown']);
 		}
+		const { h, calls } = hooks();
+		await readScanAsScore(scan, 'pdf', h, async () => ({ ok: false, error: 'engine_failed', log: 'onnxruntime: out of memory' }) as OmrReadResult);
+		expect(calls).toEqual(['busy upload.status.preparingReader', 'fail']);
 	});
 
 	it('lane 175: tries the poem route for a picture on any failure, where the picture shows no staves', async () => {
 		quiet();
 		staves.found = false;
 		const photo = new File([new Uint8Array([1, 2, 3])], 'poem.jpg', { type: 'image/jpeg' });
-		for (const error of ['not_music', 'engine_missing', 'start_failed', 'bad_input']) {
+		for (const error of ['not_music', 'engine_missing', 'start_failed', 'engine_failed', 'bad_input']) {
 			const { h, calls } = hooks();
-			await readScanAsScore(photo, 'image', h, async () => ({ ok: false, error, log: '' }) as OmrReadResult);
+			await readScanAsScore(photo, 'image', h, async () => ({ ok: false, error, log: 'TypeError: Failed to fetch' }) as OmrReadResult);
 			expect(calls).toEqual(['busy upload.status.preparingReader', 'poem']);
 		}
 	});
 
-	it('lane 180: a picture of staves whose reader did not load says so, and is never read as a poem', async () => {
+	it('lane 180: a picture of staves the reader failed is never read as a poem', async () => {
 		quiet();
 		staves.found = true;
 		const page = new File([new Uint8Array([1, 2, 3])], 'page.png', { type: 'image/png' });
-		for (const [error, call] of [['engine_missing', 'readerDown'], ['start_failed', 'readerDown'], ['not_music', 'poem'], ['bad_input', 'poem']]) {
+		const cases: Array<[string, string, string]> = [
+			['engine_missing', '', 'readerDown'],
+			['start_failed', '', 'readerDown'],
+			['engine_failed', 'TypeError: Failed to fetch', 'readerDown'],
+			['engine_failed', 'onnxruntime: out of memory', 'fail'],
+			['bad_input', '', 'fail'],
+			['not_music', '', 'poem'],
+		];
+		for (const [error, log, call] of cases) {
 			const { h, calls } = hooks();
-			await readScanAsScore(page, 'image', h, async () => ({ ok: false, error, log: '' }) as OmrReadResult);
-			expect(calls).toEqual(['busy upload.status.preparingReader', call]);
+			await readScanAsScore(page, 'image', h, async () => ({ ok: false, error, log }) as OmrReadResult);
+			expect(calls, `${error} ${log}`).toEqual(['busy upload.status.preparingReader', call]);
 		}
 		staves.found = false;
 	});
