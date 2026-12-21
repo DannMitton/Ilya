@@ -29,7 +29,7 @@ test('a bass with no range: INSIGHTS reads the treble part an octave lower, says
 	await page.locator('#tab-insights').click();
 	const pane = page.locator('.insights-container');
 	await expect(pane).toBeVisible({ timeout: 20_000 });
-	await expect(pane.getByText('Voice line read an octave lower, for your voice type').first()).toBeVisible({ timeout: 20_000 });
+	await expect(pane.getByText('These notes sit an octave below the printed page, where your voice type sings them.', { exact: false }).first()).toBeVisible({ timeout: 20_000 });
 	await expect(pane).not.toContainText('near the top of your range');
 });
 
@@ -62,7 +62,7 @@ test('a page of staves whose reader cannot load says so, and never lands in POEM
 	await page.goto('/');
 	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
 	await page.locator('input[type="file"].hidden-input').setInputFiles(path.resolve(process.cwd(), 'src/lib/reader/fixtures/staff-page.png'));
-	await expect(page.getByText('The page reader could not be loaded. Check your connection and try again.')).toBeVisible({ timeout: 180_000 });
+	await expect(page.getByText('The score reader could not be loaded. Check your connection and try again.')).toBeVisible({ timeout: 180_000 });
 	await expect(page.locator('textarea.text-input')).toHaveValue('');
 });
 

@@ -201,9 +201,9 @@ describe('the octave line strings (QUEUE row 47, ratified by Dann 2026-10-08 01:
 		'octave.asWrittenState': ['Voice line as written', 'Ligne vocale telle qu\u2019\u00e9crite'],
 		'octave.toAsWritten': ['As written', 'Telle qu\u2019\u00e9crite'],
 		'octave.toForRange': ['Read for your range', 'Lire pour votre étendue'],
-		// Lane 180 (2026-12-21), a man's voice type with no range typed. DRAFTS, owed Dann's ruling.
-		'octave.readLowerVoiceType': ['Voice line read an octave lower, for your voice type', 'Ligne vocale lue une octave plus bas, pour votre type de voix'],
-		'octave.toForVoiceType': ['Read for your voice type', 'Lire pour votre type de voix'],
+		// Lane 180, a man's voice type with no range typed. RULED by Dann 2026-12-21 22:13 UTC.
+		'octave.readLowerVoiceType': ['These notes sit an octave below the printed page, where your voice type sings them. Ilya places them there so that what it tells you matches your voice. To see the notes as printed, choose As written.', 'Ces notes sont placées une octave sous la page imprimée, là où votre type de voix les chante. Ilya les place ainsi pour que ce qu\u2019il vous indique corresponde à votre voix. Pour voir les notes telles qu\u2019imprimées, choisissez «\u00a0Telle qu\u2019\u00e9crite\u00a0».'],
+		'octave.toForVoiceType': ['Where your voice sings it', 'Là où votre voix les chante'],
 	};
 
 	it('carry the ratified words in both languages, and only these seven exist', () => {
@@ -216,7 +216,8 @@ describe('the octave line strings (QUEUE row 47, ratified by Dann 2026-10-08 01:
 
 	it('take the typographic apostrophe, and no colon or guillemets, in French', () => {
 		for (const key of Object.keys(RATIFIED)) {
-			const fr = t(key, 'fr');
+			// Lane 180: the voice-type note names the button « Telle qu’écrite » (ruled 2026-12-21), in guillemets with U+00A0 inside.
+			const fr = key === 'octave.readLowerVoiceType' ? t(key, 'fr').replace('«\u00a0Telle qu\u2019\u00e9crite\u00a0»', '') : t(key, 'fr');
 			expect(fr, key).not.toMatch(/[:«»']/);
 		}
 		expect(t('octave.asWrittenState', 'fr')).toContain('\u2019');

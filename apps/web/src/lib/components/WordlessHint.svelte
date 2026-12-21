@@ -5,7 +5,7 @@
 	   sits over MELODY, on screen only, and names the shortest path first: a poem pasted into an empty POEM on a wordless score is
 	   taken by LYRICS and seated under the notes (`lyricsTakesPoem`, `text/witness-lines.ts`). A score read in part keeps the drawer
 	   banner's own sentence, with its bars as links. It shares the drawer banner's dismissal, so one × hides both.
-	   Wording: DRAFTS, owed Dann's ruling (`markup.wordless.*`). */
+	   Wording: body and button ruled by Dann 2026-12-21 22:14 UTC (`markup.wordless.*`). */
 	import { t, type Language } from '$lib/i18n';
 	import type { ScanNoticeKey } from '$lib/score/ingestion/ingest';
 	import ScanBanner from '$lib/components/Drawer/ScanBanner.svelte';

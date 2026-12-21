@@ -1235,7 +1235,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'upload.ask.clefBass':         { en: 'Bass', fr: 'Clé de fa' },
 	'upload.ask.cancel':           { en: 'Cancel', fr: 'Annuler' },
 
-	'upload.err.readerLoadFailed': { en: 'The page reader could not be loaded. Check your connection and try again.', fr: 'Le lecteur de page n’a pas pu être chargé. Vérifiez votre connexion et réessayez.' },
+	'upload.err.readerLoadFailed': { en: 'The score reader could not be loaded. Check your connection and try again.', fr: 'Le lecteur de partitions n’a pas pu être chargé. Vérifiez votre connexion et réessayez.' },
 	'upload.err.imageUndecodable': { en: 'This browser cannot open that picture. A JPEG or a PNG will work.', fr: 'Ce navigateur ne peut pas ouvrir cette image. Un JPEG ou un PNG fonctionnera.' },
 	// Both RATIFIED by Dann 2026-09-24 20:37 to 20:38 (brief-code-photo-messages_r1).
 	// `imageHeic` replaces `imageUndecodable` only where the picture sniffs as
@@ -1590,8 +1590,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'octave.asWrittenState': { en: 'Voice line as written', fr: 'Ligne vocale telle qu\u2019\u00e9crite' },
 	'octave.toAsWritten': { en: 'As written', fr: 'Telle qu\u2019\u00e9crite' },
 	'octave.toForRange': { en: 'Read for your range', fr: 'Lire pour votre étendue' },
-	'octave.readLowerVoiceType': { en: 'Voice line read an octave lower, for your voice type', fr: 'Ligne vocale lue une octave plus bas, pour votre type de voix' }, // LANE 180 DRAFT, owed Dann's ruling
-	'octave.toForVoiceType': { en: 'Read for your voice type', fr: 'Lire pour votre type de voix' }, // LANE 180 DRAFT, owed Dann's ruling
+	// Lane 180: a man's voice type with no range typed. Both RULED by Dann 2026-12-21 22:13 UTC.
+	'octave.readLowerVoiceType': { en: 'These notes sit an octave below the printed page, where your voice type sings them. Ilya places them there so that what it tells you matches your voice. To see the notes as printed, choose As written.', fr: 'Ces notes sont placées une octave sous la page imprimée, là où votre type de voix les chante. Ilya les place ainsi pour que ce qu\u2019il vous indique corresponde à votre voix. Pour voir les notes telles qu\u2019imprimées, choisissez «\u00a0Telle qu\u2019écrite\u00a0».' },
+	'octave.toForVoiceType': { en: 'Where your voice sings it', fr: 'Là où votre voix les chante' },
 	'profile.scoreRegionAria': { en: 'Melody', fr: 'Chant' },
 	'profile.scorePageAria': { en: 'Score page {n} of {total}', fr: 'Page {n} sur {total} de la partition' },
 	'profile.notesPageAria': { en: 'Analysis notes', fr: 'Notes d\u2019analyse' },
@@ -1626,11 +1627,11 @@ const strings: Record<string, Record<Language, string>> = {
 	// QUEUE row 95 (ratified by Dann 2026-10-14 16:36). This string carries no
 	// %s slot any more, so the .replace('%s', ...) at the call site is a no-op.
 	// Row 125 (ratified by Dann 2026-10-19 22:25): the second sentence is true before and after words arrive.
-	'upload.banner.noLyrics': { en: 'This score has no words in it. The text you add in LYRICS goes under the notes, assigned one syllable per note. Click a note to move a syllable.', fr: 'Cette partition ne porte aucune parole. Le texte que vous ajoutez dans le champ PAROLES se place sous les notes, réparti à raison d’une syllabe par note. Cliquez sur une note pour déplacer une syllabe.' },
+	'upload.banner.noLyrics': { en: 'This score has no words in it. Paste the poem into POEM, and Ilya places its words under the notes, one syllable per note. Click a note to move a syllable.', fr: 'Cette partition ne porte aucune parole. Collez le poème dans le champ POÈME, et Ilya place ses paroles sous les notes, à raison d’une syllabe par note. Cliquez sur une note pour déplacer une syllabe.' },
 	// Row 95: the same courtesy message for a scan or photograph, where the
 	// print may well carry words that Ilya does not read. Chosen by
 	// noLyricsNoticeKey (lib/score/ingestion/ingest.ts).
-	'upload.banner.noLyricsScan': { en: 'Ilya could not read any words from this image. You can add lyrics through the LYRICS pane and seat them under the right notes using the Loupe’s SYLLABLES controls.', fr: 'Ilya n’a pu lire aucune parole dans cette image. Vous pouvez ajouter les paroles dans le champ PAROLES, puis les placer sous les bonnes notes à l’aide des commandes SYLLABES de la loupe.' },
+	'upload.banner.noLyricsScan': { en: 'Ilya read the notes, but not the lyrics underneath. Paste the poem into POEM, and Ilya places its words under the notes. To move a syllable, use the Loupe’s SYLLABLES controls.', fr: 'Ilya a lu les notes, mais pas les paroles en dessous. Collez le poème dans le champ POÈME, et Ilya place ses paroles sous les notes. Pour déplacer une syllabe, utilisez les commandes SYLLABES de la loupe.' },
 	// N.135 stage 2b, brief r5 step 2: a scan whose printed words were read on
 	// some systems and not others. RATIFIED by Dann, EN and FR, 2026-10-28 23:12;
 	// the single bar 2026-10-29 00:00 (`docs/sessions/ratified-banner-words-partly-read_2026-10-28.md`).
@@ -2196,9 +2197,9 @@ const strings: Record<string, Record<Language, string>> = {
 	// Strophic lane A, RATIFIED by Dann 2026-11-12 12:58 (`OPEN.md`, "STROPHIC VERSE LABELS, EN AND FR"): the label above a later pass's first bar (%s the verse), and the tag on the bar number at a system start inside a later pass (%m the printed bar, %v the verse). Full word, no abbreviation.
 	'markup.verseLabel': { en: 'Verse %s', fr: 'Couplet %s' },
 	'markup.verseTag': { en: '%m \u00b7 verse %v', fr: '%m \u00b7 couplet %v' },
-	// LANE 180 DRAFTS, owed Dann's ruling: the card over MELODY after a score arrives with no words (`components/WordlessHint.svelte`).
+	// LANE 180, body and button RULED by Dann 2026-12-21 22:14 UTC (label for screen readers only, lane's wording): the card over MELODY after a score arrives with no words (`components/WordlessHint.svelte`).
 	'markup.wordless.label': { en: 'Words for these notes', fr: 'Paroles pour ces notes' },
-	'markup.wordless.body': { en: 'Ilya read the notes, but no words. Paste the poem into POEM, and Ilya places its words under the notes.', fr: 'Ilya a lu les notes, mais aucune parole. Collez le poème dans le champ POÈME, et Ilya place ses paroles sous les notes.' },
+	'markup.wordless.body': { en: 'Ilya read the notes, but not the lyrics underneath. Paste the poem into POEM, and Ilya places its words under the notes.', fr: 'Ilya a lu les notes, mais pas les paroles en dessous. Collez le poème dans le champ POÈME, et Ilya place ses paroles sous les notes.' },
 	'markup.wordless.openPoem': { en: 'Open POEM', fr: 'Ouvrir POÈME' },
 	'placeholder.line.markup.many': { en: 'Your {vowels} use synthetic values until you sample them in vocal fry, which you can do anytime in VOICE. Findings that rest on synthetic values are drawn hollow or dashed.', fr: 'Vos voyelles {vowels} reposent sur des valeurs de synthèse jusqu’à ce que vous les échantillonniez en friture vocale, ce que vous pouvez faire à tout moment dans VOIX. Les constats qui reposent sur des valeurs de synthèse sont tracés évidés ou en pointillé.' },
 	'placeholder.line.markup.one': { en: 'Your {vowels} uses a synthetic value until you sample it in vocal fry, which you can do anytime in VOICE. Findings that rest on a synthetic value are drawn hollow or dashed.', fr: 'Votre voyelle {vowels} repose sur une valeur de synthèse jusqu’à ce que vous l’échantillonniez en friture vocale, ce que vous pouvez faire à tout moment dans VOIX. Les constats qui reposent sur une valeur de synthèse sont tracés évidés ou en pointillé.' },

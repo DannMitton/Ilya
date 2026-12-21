@@ -57,18 +57,18 @@ describe('row 95: the ratified strings, byte for byte', () => {
 	// Row 125: the second sentence of 1a and 1b was re-ratified by Dann 2026-10-19 22:25.
 	it('1a, upload.banner.noLyrics', () => {
 		expect(t('upload.banner.noLyrics', 'en')).toBe(
-			'This score has no words in it. The text you add in LYRICS goes under the notes, assigned one syllable per note. Click a note to move a syllable.'
+			'This score has no words in it. Paste the poem into POEM, and Ilya places its words under the notes, one syllable per note. Click a note to move a syllable.'
 		);
 		expect(t('upload.banner.noLyrics', 'fr')).toBe(
-			'Cette partition ne porte aucune parole. Le texte que vous ajoutez dans le champ PAROLES se place sous les notes, réparti à raison d’une syllabe par note. Cliquez sur une note pour déplacer une syllabe.'
+			'Cette partition ne porte aucune parole. Collez le poème dans le champ POÈME, et Ilya place ses paroles sous les notes, à raison d’une syllabe par note. Cliquez sur une note pour déplacer une syllabe.'
 		);
 	});
 	it('1b, upload.banner.noLyricsScan', () => {
 		expect(t('upload.banner.noLyricsScan', 'en')).toBe(
-			'Ilya could not read any words from this image. You can add lyrics through the LYRICS pane and seat them under the right notes using the Loupe’s SYLLABLES controls.'
+			'Ilya read the notes, but not the lyrics underneath. Paste the poem into POEM, and Ilya places its words under the notes. To move a syllable, use the Loupe’s SYLLABLES controls.'
 		);
 		expect(t('upload.banner.noLyricsScan', 'fr')).toBe(
-			'Ilya n’a pu lire aucune parole dans cette image. Vous pouvez ajouter les paroles dans le champ PAROLES, puis les placer sous les bonnes notes à l’aide des commandes SYLLABES de la loupe.'
+			'Ilya a lu les notes, mais pas les paroles en dessous. Collez le poème dans le champ POÈME, et Ilya place ses paroles sous les notes. Pour déplacer une syllabe, utilisez les commandes SYLLABES de la loupe.'
 		);
 	});
 	it('row 125: neither wordless key claims text that nobody added, in either language', () => {

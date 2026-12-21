@@ -221,10 +221,10 @@ describe('ratified scan banners (step 8b)', () => {
 	});
 	it('upload.banner.noLyricsScan, English and French', () => {
 		expect(t('upload.banner.noLyricsScan', 'en')).toBe(
-			'Ilya could not read any words from this image. You can add lyrics through the LYRICS pane and seat them under the right notes using the Loupe’s SYLLABLES controls.',
+			'Ilya read the notes, but not the lyrics underneath. Paste the poem into POEM, and Ilya places its words under the notes. To move a syllable, use the Loupe’s SYLLABLES controls.',
 		);
 		expect(t('upload.banner.noLyricsScan', 'fr')).toBe(
-			'Ilya n’a pu lire aucune parole dans cette image. Vous pouvez ajouter les paroles dans le champ PAROLES, puis les placer sous les bonnes notes à l’aide des commandes SYLLABES de la loupe.',
+			'Ilya a lu les notes, mais pas les paroles en dessous. Collez le poème dans le champ POÈME, et Ilya place ses paroles sous les notes. Pour déplacer une syllabe, utilisez les commandes SYLLABES de la loupe.',
 		);
 	});
 	it('has no space before a French semicolon, and uses U+2019', () => {
