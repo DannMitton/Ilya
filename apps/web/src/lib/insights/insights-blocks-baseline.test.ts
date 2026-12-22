@@ -41,6 +41,8 @@
  * LANE 180 (2026-12-21) moved 28 hashes, 22 (b) and 6 (c): the bass's "These notes also sit near the top of your range" (and
  * its French) drops where no range is typed, and the pre-1918 «въ моемъ» in the Tchaikovsky scores now reads моём, so their vowel time
  * shares and seconds move. No other string moved. Checked by `LANE120_DUMP` on the tree and on the tree with those two files at 8fdba4b6.
+ * LANE 181 (homograph defaults, 2026-12-22) moved 16 hashes, 8 (b) and 8 (c), the four Tchaikovsky op. 38 no. 3 scores only: моря now
+ * reads мо́ря, so vowel time shares and seconds move. Checked by `LANE120_DUMP` on base 9fb9ddce and the tree.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';

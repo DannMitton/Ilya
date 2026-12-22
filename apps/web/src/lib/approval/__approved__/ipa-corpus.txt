@@ -4,7 +4,7 @@ Dictionary entries loaded: 943106
 Я вас любил: любовь ещё, быть может,
   ˈjɑ ˈvɑs lʲu ˈbʲiɫ lʲu ˈbofʲ ji ˈʃʲʃʲo ˈbɨtʲ ˈmo ʒɨt
 В душе моей угасла не совсем;
-  → ˈvdu ʃɨ mɑ ˈjej u ˈɡɑs ɫɑ → ɲɪ sɑfʲ ˈsʲɛm
+  → vdu ˈʃɛ mɑ ˈjej u ˈɡɑs ɫɑ → ɲɪ sɑfʲ ˈsʲɛm
 Но пусть она вас больше не тревожит;
   ˈno ˈpusʲtʲ ɑ ˈnɑ ˈvɑz ˈbolʲ ʃɨ → ɲɪ tʲrʲɪ ˈvo ʒɨt
 Я не хочу печалить вас ничем.
@@ -26,7 +26,7 @@ Dictionary entries loaded: 943106
 Как мимолетное виденье,
   ˈkɑk mʲi mɑ ˈlʲot nʌ jɪ ˈvʲi dʲi ɲjɪ
 Как гений чистой красоты.
-  ˈkɑɡ ˈɡʲe ɲij ˈtʃʲis tʌj krɑ ˈso tɨ
+  ˈkɑɡ ˈɡʲe ɲij ˈtʃʲis tʌj krʌ sɑ ˈtɨ
 В томленьях грусти безнадежной,
   → ftom lʲe ɲjɑɣ ˈɡrusʲ tʲi bʲɪz nɑ ˈdʲoʒ nʌj
 В тревогах шумной суеты,
@@ -40,7 +40,7 @@ Dictionary entries loaded: 943106
 Белеет парус одинокий
   bʲi ˈlʲe jɪt ˈpɑ rus ɑ dʲi ˈno kɨj
 В тумане моря голубом!..
-  → ftu ˈmɑ ɲɪ mɑ ˈrʲɑ ɡʌ ɫu ˈbom
+  → ftu ˈmɑ ɲɪ ˈmo rʲɪ ɡʌ ɫu ˈbom
 Что ищет он в стране далекой?
   ˈʃto ˈi ʃʲʃʲɪt ˈon → fstrɑ ˈɲɛ dɑ ˈlʲo kʌj
 Что кинул он в краю родном?..

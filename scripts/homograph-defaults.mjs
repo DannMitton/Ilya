@@ -49,7 +49,109 @@ export const DEFAULTS = {
   полка: { s: 0, l: 'полка', e: 'shelf', f: 'étagère', demotedF: 'régiment (génitif)' },
   начал: { s: 0, l: 'начать', p: 'verb', e: 'began', f: 'commença', demotedF: 'commencements (génitif pluriel)' },
   старины: { s: 2, l: 'старина', e: 'of olden times', f: 'du temps jadis', demotedF: 'temps jadis' },
+
+  // LANE 181. RULING (Dann, 2026-12-22): "literary or poetic meaning for most", the everyday meaning "for the most common
+  // words". Each word was read in every line of the poem library where it occurs (docs/sessions/table-lane-181-*.md).
+  // `t: 1` marks French that is a machine translation in the data, so it keeps its circled T. An empty demotedF means
+  // the data holds no French for that reading: the card then shows its English, marked EN, instead of another word's French.
+  // `ownF` keeps the spelling's full French off both readings where it names a third (вина́, « culpabilité »).
+  // Dann ruled five new French glosses on 2026-12-22: воле, порой, самой and самом, теплишь and теплит, стрелкам.
+  душе: { s: 1, l: 'душа', e: 'soul', f: 'âme', demotedF: 'esprit' },
+  молю: { s: 1, l: 'молить', e: 'to implore, to pray', f: 'implorer', t: 1, demotedF: 'mite' },
+  моли: { s: 1, l: 'молить', e: 'to implore, to pray', f: 'implorer', t: 1, demotedF: 'mite' },
+  воле: { s: 0, l: 'воля', e: 'will, freedom', f: 'volonté, liberté', demotedF: 'bœuf' },
+  венец: { s: 1, l: 'венец', e: 'crown', f: 'couronne', demotedF: '' },
+  венцы: { s: 1, l: 'венец', e: 'crown', f: 'couronne', demotedF: '' },
+  венце: { s: 1, l: 'венец', e: 'crown', f: 'couronne', demotedF: '' },
+  милей: { s: 1, l: 'милый', e: 'dear, sweet', f: 'gentil, agréable', demotedF: 'mile' },
+  мука: { s: 0, l: 'мука', e: 'pain, anguish', f: 'supplice', demotedF: 'farine' },
+  муки: { s: 0, l: 'мука', e: 'pain, anguish', f: 'supplice', demotedF: 'farine' },
+  муке: { s: 0, l: 'мука', e: 'pain, anguish', f: 'supplice', demotedF: 'farine' },
+  муку: { s: 0, l: 'мука', e: 'pain, anguish', f: 'supplice', demotedF: 'farine' },
+  мукой: { s: 0, l: 'мука', e: 'pain, anguish', f: 'supplice', demotedF: 'farine' },
+  мукою: { s: 0, l: 'мука', e: 'pain, anguish', f: 'supplice', demotedF: 'farine' },
+  голубка: { s: 1, l: 'голубка', e: 'dove', f: 'colombe', demotedF: 'pigeon' },
+  голубки: { s: 1, l: 'голубка', e: 'dove', f: 'colombe', demotedF: 'pigeon' },
+  голубке: { s: 1, l: 'голубка', e: 'dove', f: 'colombe', demotedF: 'pigeon' },
+  голубку: { s: 1, l: 'голубка', e: 'dove', f: 'colombe', demotedF: 'pigeon' },
+  голубкам: { s: 1, l: 'голубка', e: 'dove', f: 'colombe', demotedF: 'pigeon' },
+  голубками: { s: 1, l: 'голубка', e: 'dove', f: 'colombe', demotedF: 'pigeon' },
+  голубках: { s: 1, l: 'голубка', e: 'dove', f: 'colombe', demotedF: 'pigeon' },
+  ау: { s: 1, l: 'ау', e: 'hello?', f: 'hé !', demotedF: '' },
+  вина: { s: 1, l: 'вино', e: 'wine', f: 'vin', demotedF: 'vin', ownF: true },
+  минет: { s: 0, l: 'минуть', e: 'to pass, to elapse', f: 'passer', demotedF: 'fellation' },
+  еду: { s: 0, l: 'ехать', e: 'to go, to ride', f: 'aller', demotedF: 'nourriture' },
+  дорог: { s: 0, l: 'дорогой', e: 'dear, precious', f: 'cher, précieux', demotedF: 'route, chemin' },
+  мести: { s: 0, l: 'месть', e: 'revenge, vengeance', f: 'vengeance', demotedF: 'balayer' },
+  дымке: { s: 0, l: 'дымка', e: 'haze, mist', f: 'brume', demotedF: 'fumée' },
+  дымку: { s: 0, l: 'дымка', e: 'haze, mist', f: 'brume', demotedF: 'fumée' },
+  тверди: { s: 0, l: 'твердь', e: 'firmament', f: 'firmament', t: 1, demotedF: 'répéter' },
+  теплишь: { s: 0, l: 'теплить', e: 'to burn', f: 'faire brûler', demotedF: 'adoucir' },
+  теплит: { s: 0, l: 'теплить', e: 'to burn', f: 'faire brûler', demotedF: 'adoucir' },
+  горю: { s: 1, l: 'гореть', e: 'to burn', f: 'bruler', demotedF: 'peine, chagrin' },
+  таю: { s: 1, l: 'таить', e: 'to hide, to conceal', f: 'cacher', demotedF: 'fondre' },
+  замком: { s: 1, l: 'замок', e: 'lock', f: 'serrure', demotedF: '' },
+  порой: { s: 1, l: 'порой', p: 'adv', e: 'at times', f: 'parfois', demotedF: 'temps' },
+  здорово: { s: 1, l: 'здорово', p: 'intj', e: 'hi!, hello!', f: 'salut !', demotedF: '' },
+  проклятый: { s: 1, l: 'проклятый', e: 'damned, cursed', f: 'maudit', demotedF: '' },
+  пугала: { s: 1, l: 'пугать', e: 'to frighten', f: 'effrayer', demotedF: 'épouvantail' },
+  стрелкам: { s: 1, l: 'стрелок', e: 'shooter, archer', f: 'tireur, archer', demotedF: 'aiguille' },
+  паря: { s: 1, l: 'парить', e: 'to soar, to glide', f: 'planer', demotedF: 'cuire à la vapeur' },
+  парить: { s: 1, l: 'парить', e: 'to soar, to glide', f: 'planer', demotedF: 'cuire à la vapeur' },
+  семью: { s: 1, l: 'семья', e: 'family', f: 'famille', demotedF: 'sept' },
+  богаче: { s: 1, l: 'богатый', e: 'rich, wealthy', f: 'riche', demotedF: 'homme riche' },
+  дохни: { s: 1, l: 'дохнуть', e: 'to breathe', f: 'respirer', demotedF: 'mourir' },
+  валит: { s: 1, l: 'валить', e: 'to fall thickly', f: 'tomber', demotedF: 'renverser' },
+  самой: { s: 0, l: 'самый', e: 'the very', f: 'même', demotedF: 'soi-même' },
+  самом: { s: 0, l: 'самый', e: 'the very', f: 'même', demotedF: 'soi-même' },
+  запою: { s: 2, l: 'запеть', e: 'to start singing', f: 'se mettre à chanter', t: 1, demotedF: 'beuverie' },
+  узнаю: { s: 2, l: 'узнавать', e: 'to recognize', f: 'reconnaître', demotedF: 'reconnaître' },
+  признаю: { s: 2, l: 'признавать', e: 'to recognize', f: 'reconnaître', t: 1, demotedF: 'reconnaître' },
+  проводите: { s: 2, l: 'проводить', e: 'to lead, to guide', f: 'mener, conduire', demotedF: 'mener, conduire' },
+  набегает: { s: 2, l: 'набегать', e: 'to run, to dash', f: 'courir sur', demotedF: 'courir sur' },
+  подходите: { s: 2, l: 'подходить', e: 'to approach', f: 'approcher', demotedF: 'approcher' },
+  // One word, two of its own forms: only the stress moves.
+  земли: { s: 1, l: 'земля', e: 'earth', f: 'terre', demotedF: 'terre' },
+  моря: { s: 0, l: 'море', e: 'sea', f: 'mer', demotedF: 'mer' },
+  сердца: { s: 0, l: 'сердце', e: 'heart', f: 'cœur', demotedF: 'cœur' },
+  красоты: { s: 2, l: 'красота', e: 'beauty', f: 'beauté', demotedF: 'beauté' },
+  высоты: { s: 2, l: 'высота', e: 'height', f: 'altitude, hauteur', demotedF: 'altitude, hauteur' },
+  глубины: { s: 2, l: 'глубина', e: 'depth', f: 'profondeur', demotedF: 'profondeur' },
+  пустоты: { s: 2, l: 'пустота', e: 'emptiness, void', f: 'vide, néant', demotedF: 'vide, néant' },
+  стороны: { s: 2, l: 'сторона', e: 'side', f: 'côté', demotedF: 'côté' },
+  поры: { s: 1, l: 'пора', e: 'time', f: 'temps', demotedF: 'temps' },
+  толпы: { s: 1, l: 'толпа', e: 'crowd, throng', f: 'foule', demotedF: 'foule' },
+  крыльца: { s: 1, l: 'крыльцо', e: 'porch, stoop', f: 'porche', demotedF: 'porche' },
+  луны: { s: 1, l: 'луна', e: 'moon', f: 'lune', demotedF: 'lune' },
+  войны: { s: 1, l: 'война', e: 'war, warfare', f: 'guerre', demotedF: 'guerre' },
+  тюрьмы: { s: 1, l: 'тюрьма', e: 'prison, jail', f: 'prison', demotedF: 'prison' },
+  страны: { s: 1, l: 'страна', e: 'country', f: 'pays', demotedF: 'pays' },
+  росы: { s: 1, l: 'роса', e: 'dew', f: 'rosée', demotedF: 'rosée' },
+  зимы: { s: 1, l: 'зима', e: 'winter', f: 'hiver', demotedF: 'hiver' },
+  узды: { s: 1, l: 'узда', e: 'bridle', f: 'bride', demotedF: 'bride' },
+  тела: { s: 0, l: 'тело', e: 'body', f: 'corps', demotedF: 'corps' },
+  грома: { s: 0, l: 'гром', e: 'thunder', f: 'tonnerre', demotedF: 'tonnerre' },
+  ловите: { s: 1, l: 'ловить', e: 'to catch', f: 'attraper', demotedF: 'attraper' },
+  судите: { s: 1, l: 'судить', e: 'to judge', f: 'juger', demotedF: 'juger' },
+  пустите: { s: 1, l: 'пустить', e: 'to let', f: 'laisser', demotedF: 'laisser' },
+  научите: { s: 2, l: 'научить', e: 'to teach', f: 'enseigner', demotedF: 'enseigner' },
+  научитесь: { s: 2, l: 'научиться', e: 'to learn', f: 'apprendre', demotedF: 'apprendre' },
 };
+
+/**
+ * Lane 181: headwords whose short English names the wrong sense on every form.
+ * сучок is a small branch (its own full gloss says so; the short read "bitch",
+ * су́чка's); бор in a poem is a pine forest, as its French already says.
+ * драгой (dear) printed « drague », a dredge (дра́га): it takes дорогой's French.
+ */
+export const LEMMA_GLOSSES = {
+  сучок: { from: 'bitch', e: 'small branch' },
+  бор: { from: 'boron', e: 'pine forest', E: 'pine forest; boron' },
+  драгой: { from: 'dear', e: 'dear', f: 'cher, précieux' },
+};
+
+/** The words added in lane 181: their full French is the reviewed short, never the spelling's row. */
+const LANE_181 = new Set(Object.keys(DEFAULTS).slice(Object.keys(DEFAULTS).indexOf('душе')));
 
 function readNDJSON(file, onEntry) {
   for (const line of fs.readFileSync(file, 'utf8').split('\n')) {
@@ -86,19 +188,26 @@ function main() {
     const chosen = entries[i];
     const old0 = entries[0];
     const oldGloss = glosses.get(w) ?? {};
-    if (oldGloss.T || core.t) fail(`${w} carries a machine flag; review by hand.`);
 
     // The demoted reading keeps its own senses, now carried on the element.
     const demoted = { s: old0.s, e: old0.e, f: d.demotedF, p: old0.p, l: old0.l };
     if (oldGloss.E) demoted.E = oldGloss.E;
-    demoted.F = d.demotedF;
+    // Two forms of one word share its full French, unless that only describes the form ("nominatif pluriel de море").
+    const shared = LANE_181.has(w) && !d.ownF && old0.l === chosen.l && old0.p === chosen.p && d.f === d.demotedF && oldGloss.F && !/[а-яё]/i.test(oldGloss.F) ? oldGloss.F : undefined;
+    const machine = d.t || (d.f === d.demotedF && core.t);
+    if (shared ?? d.demotedF) demoted.F = shared ?? d.demotedF;
+    // The machine flag stays with the French it describes.
+    if (core.t && d.demotedF) demoted.t = 1;
+    if ((core.t || (shared && oldGloss.T)) && d.demotedF) demoted.T = 1;
 
-    const newCore = { s: chosen.s, e: d.e, f: d.f, p: chosen.p, l: chosen.l };
+    const newCore = { s: chosen.s, e: d.e, f: d.f, p: chosen.p, l: chosen.l, ...(machine ? { t: 1 } : {}) };
     const newGloss = {};
     const E = chosen.E ?? chosen.e;
     if (E) newGloss.E = E;
-    const F = oldGloss.F ?? chosen.F;
+    // The French row is keyed by spelling. Where it names the demoted reading (молю, "mite"), the reviewed short stands.
+    const F = LANE_181.has(w) ? (shared ?? d.f) : (oldGloss.F ?? chosen.F);
     if (F) newGloss.F = F;
+    if (machine || (shared && oldGloss.T)) newGloss.T = 1;
 
     const rest = entries.filter((_, j) => j !== 0 && j !== i);
     homographs[w] = [{ ...newCore }, demoted, ...rest];
@@ -106,6 +215,12 @@ function main() {
     glosses.set(w, newGloss);
     changed++;
     console.log(`default  ${w}: s ${old0.s} (${old0.e}) -> s ${chosen.s} (${d.e} / ${d.f})`);
+  }
+
+  for (const [l, fix] of Object.entries(LEMMA_GLOSSES)) {
+    const correct = (entry) => { if (entry.l === l && entry.e === fix.from && (!fix.f || !entry.f)) { entry.e = fix.e; if (fix.f) entry.f = fix.f; changed++; return true; } return false; };
+    for (const [w, core] of cores) if (correct(core) && fix.E) glosses.set(w, { E: fix.E, ...glosses.get(w) });
+    for (const entries of Object.values(homographs)) if (Array.isArray(entries)) entries.forEach(correct);
   }
 
   const coreLines = order.map((w) => JSON.stringify([w, cores.get(w)]));

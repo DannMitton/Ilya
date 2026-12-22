@@ -11,7 +11,8 @@
  * одинокие, and отдалённой begin with [ɑ], not [ʌ]. Lane 159: the conjunction и is unstressed (Grayson pp. 103, 254), so its
  * ten Tchaikovsky entries read [i], not [ˈi]. Lane 169 (Grayson rulings, 2026-12-18) moved nine strings per layout: песня [ɲɪ]
  * (post-stress я, p. 266); -ся far from the stress [sʌ] in бьющемся, понравился (pp. 197, 282); мне, сомнения [mʲɲ] (p. 329); в бьющемся [vʲbʲ], в тревоге
- * [fʲtʲ], с тех [sʲtʲ] (pp. 249-250); в часы [tʃʲɪ] (p. 112).
+ * [fʲtʲ], с тех [sʲtʲ] (pp. 249-250); в часы [tʃʲɪ] (p. 112). Lane 181 (homograph defaults, 2026-12-22) moved one per Tchaikovsky
+ * layout: моря in «Как моря играющий вал» is the genitive мо́ря, [ˈmo rʲɪ], not the plural моря́.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { processText, wordGrid } from '$lib/pipeline';
