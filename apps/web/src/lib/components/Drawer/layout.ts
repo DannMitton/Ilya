@@ -36,7 +36,7 @@
  * `1023px` as a literal and names this file. There is no custom-media syntax
  * in the browsers this ships to.
  *
- * AMENDED BY DANN 2026-12-22, for 2027b: the sum above is now the width at which
+ * AMENDED BY DANN 2026-12-22: the sum above is now the width at which
  * both are full size (`DESK_FULL_WIDTH`), not the width at which the desk ends.
  * A singer can also hide the drawer (`desk-controls.svelte.ts`). His words: "yes
  * this evolution in the process does outrank a ruling from September".

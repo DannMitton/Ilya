@@ -233,7 +233,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-controls" class="run-in">Ouvrir et fermer LES COMMANDES.</h4>
-							<p>Sur un ordinateur, LES COMMANDES se trouvent à gauche de la page et restent ouvertes. Sur un téléphone, touchez LES COMMANDES au bas de l’écran pour les faire monter, puis touchez « la page » pour revenir à votre chant.</p>
+							<p>Sur un ordinateur, LES COMMANDES se trouvent à gauche de la page. Cliquez sur l’icône de volet, à côté d’<em>Ilya</em>, en haut à gauche, pour donner toute la fenêtre à la page. Cliquez de nouveau pour faire revenir LES COMMANDES.</p> <p>Sur un téléphone ou dans une fenêtre plus étroite, touchez LES COMMANDES au bas de l’écran pour les faire monter, puis touchez « la page » pour revenir à votre chant.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-install-ilya" class="run-in">Installer <em>Ilya</em>.</h4>
@@ -998,7 +998,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-controls" class="run-in">Open and close CONTROLS.</h4>
-							<p>On a computer, CONTROLS sits to the left of the page and stays open. On a phone, tap CONTROLS at the bottom of the screen to raise it, and tap "the page" to return to your song.</p>
+							<p>On a computer, CONTROLS sits to the left of the page. Click the panel icon beside <em>Ilya</em>, at the top left, to give the page the whole window. Click it again to bring CONTROLS back.</p> <p>On a phone or in a narrower window, tap CONTROLS at the bottom of the screen to raise it, and tap "the page" to return to your song.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-install-ilya" class="run-in">Install <em>Ilya</em>.</h4>
