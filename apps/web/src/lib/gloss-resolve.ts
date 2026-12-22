@@ -17,7 +17,7 @@
  * its headword's French rather than its own English. The gloss fill translates
  * headwords only, and forms inherit this way.
  */
-import { extractCleanGloss, extractLemmaFromGloss, isGrammatical, lookupFullEntry } from '@ilya/dictionary';
+import { extractCleanGloss, extractLemmaFromGloss, isGrammatical, lemmaReading, lookupFullEntry } from '@ilya/dictionary';
 
 export type GlossLanguage = 'en' | 'fr';
 
@@ -34,7 +34,7 @@ export interface ResolvedFullGloss {
 	fromLemma?: boolean;
 }
 
-type FullGlossEntry = { E?: string; F?: string; T?: 1; l?: string; e?: string; f?: string; t?: number };
+type FullGlossEntry = { E?: string; F?: string; T?: 1; l?: string; s?: number; e?: string; f?: string; t?: number };
 
 /**
  * Resolve the full gloss for an entry in the given interface language.
@@ -73,7 +73,8 @@ export function resolveFullGloss(
 
 /**
  * The card's full gloss for one dictionary entry: `resolveFullGloss` with the
- * entry's lemma looked up in the live dictionary (element 0 of a homograph),
+ * entry's lemma looked up in the live dictionary (for a homograph, the reading
+ * the entry's own gloss names by its stress mark, else element 0),
  * where the lemma is another word, or else the word its full gloss points at.
  */
 export function resolveCardGloss(entry: FullGlossEntry, word: string, lang: GlossLanguage): ResolvedFullGloss | null {
@@ -89,7 +90,7 @@ export function resolveCardGloss(entry: FullGlossEntry, word: string, lang: Glos
 		if (!l || seen.has(l)) break;
 		seen.add(l);
 		const hit = lookupFullEntry(l) as FullGlossEntry | FullGlossEntry[] | null;
-		const next = Array.isArray(hit) ? (hit[0] ?? null) : hit;
+		const next = Array.isArray(hit) ? (lemmaReading(hit, l, from.E || from.e) ?? null) : hit;
 		if (!next) break;
 		lemma = next;
 		from = next;

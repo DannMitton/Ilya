@@ -12,6 +12,7 @@ export {
   isGrammatical,
   extractLemmaFromGloss,
   getLemmaGloss,
+  lemmaReading,
   truncateGloss,
   formatGlossForDisplay,
   formatGlossWithSource,

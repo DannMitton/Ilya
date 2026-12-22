@@ -280,23 +280,62 @@ export function extractLemmaFromGloss(gloss: string): string | null {
 // ---------------------------------------------------------------------------
 
 /**
+ * Lane 181: which reading of a homograph headword a grammatical gloss names. The
+ * gloss prints the headword with its stress ("inflection of му́ка (múka)"), and
+ * two headwords may share the letters: му́ка is torment, мука́ is flour. Returns
+ * the entry of that headword stressed there, or element 0 where the gloss marks
+ * no stress or no entry carries it.
+ *
+ * WHEN IT FAILS: муки moved to му́ки prints "flour, fine meal".
+ */
+export function lemmaReading<T extends { s?: number; l?: string; e?: string; E?: string; f?: string; p?: string }>(entries: T[], lemma: string, pointer: string | null | undefined): T | undefined {
+  const want = lemma.toLowerCase();
+  // A sibling often has no French of its own. An aspect partner (отреза́ть beside отре́зать) shares the first entry's
+  // English, so the first entry, with its French, speaks for both; any other word keeps its blank, not another's meaning.
+  // The first entry's short English may be cut ("to cut off, to…").
+  const english = entries[0]?.e ?? '';
+  const same = (e?: string) => !!e && (english.endsWith('…') ? e.startsWith(english.slice(0, -1)) : e === english);
+  const partner = (e: T) => (e.p === 'verb' && !e.f && same(e.e) ? entries[0] : e);
+  for (const [word] of (pointer ?? '').normalize('NFC').toLowerCase().matchAll(/[а-яё\u0301]+/g)) {
+    const at = word.indexOf('\u0301');
+    if (at < 1 || word.replace(/\u0301/g, '') !== want) continue;
+    const stress = (word.slice(0, at).match(/[аеёиоуыэюя]/g) ?? []).length - 1;
+    return partner(entries.find((e) => e.s === stress && (e.l ?? '').toLowerCase() === want) ?? entries[0]);
+  }
+  // A meaning rather than a pointer ("guilt, fault; blame", with no French): the entry that carries that same meaning.
+  if (pointer) return partner(entries.find((e) => e.e === pointer || e.E === pointer) ?? entries[0]);
+  return entries[0];
+}
+
+/**
  * Look up the semantic gloss for a lemma in the dictionary.
  * Returns null if the lemma is not found or if its gloss is also grammatical.
  *
  * @param lemma - Lowercase Cyrillic lemma to look up
+ * @param pointer - The English gloss that named the lemma, whose stress mark picks the reading of a homograph
+ * @param follow - False on the second step, so two entries that point at each other cannot loop
  * @returns The raw gloss value (string or BilingualGloss), or null
  */
 export function getLemmaGloss(
-  lemma: string
+  lemma: string,
+  pointer?: string | null,
+  follow = true
 ): string | BilingualGloss | null {
   if (!lemma) return null;
 
   const entry = _dictionary[lemma.toLowerCase()];
   if (!entry) return null;
 
-  // Handle homographs — try first entry
-  const singleEntry = Array.isArray(entry) ? entry[0] : entry;
+  // Handle homographs: the reading the pointer's stress names, else the first entry
+  const singleEntry = Array.isArray(entry) ? lemmaReading(entry, lemma, pointer)! : entry;
   const entryGloss = singleEntry.gloss ?? singleEntry.g;
+
+  if (Array.isArray(entry) && singleEntry !== entry[0]) {
+    // The reading may itself only point at a word ("imperfective of изме́рить"): follow it once.
+    const own1 = typeof entryGloss === 'object' ? entryGloss?.en : entryGloss;
+    const next = follow && own1 && isGrammatical(own1) ? extractLemmaFromGloss(own1) : null;
+    if (next && next !== lemma.toLowerCase()) return getLemmaGloss(next, own1, false);
+  }
 
   // Don't return if it's also a grammatical description
   if (
@@ -521,7 +560,7 @@ export function formatGlossWithSource(
       extractLemmaFromGloss(resolvedGloss);
 
     if (effectiveLemma) {
-      const semanticGloss = getLemmaGloss(effectiveLemma);
+      const semanticGloss = getLemmaGloss(effectiveLemma, rawEnglishGloss);
       if (semanticGloss) {
         const resolved = extractGloss(semanticGloss, language);
         if (resolved) {
@@ -583,7 +622,7 @@ function attemptLemmaFallback(
     }
 
     // Look up lemma's semantic gloss in the dictionary
-    const semanticGloss = getLemmaGloss(effectiveLemma);
+    const semanticGloss = getLemmaGloss(effectiveLemma, rawEnglishGloss);
     if (semanticGloss) {
       const resolved = extractGloss(semanticGloss, language);
       if (resolved) {
