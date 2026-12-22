@@ -37,6 +37,17 @@
 	const other = $derived(sw.other);
 	const label = $derived(sw.label);
 
+	/** The word beside the icon, for `NAMING_MS` after CONTROLS goes, and when Ilya opens with it hidden. */
+	const NAMING_MS = 4000;
+	let naming = $state(false);
+	$effect(() => {
+		const gone = controlsShown === false; // read once: an effect that read `naming` would restart its own timer
+		naming = gone;
+		if (!gone) return;
+		const timer = setTimeout(() => (naming = false), NAMING_MS);
+		return () => clearTimeout(timer);
+	});
+
 	function switchLanguage() {
 		onlanguagechange(other);
 	}
@@ -55,11 +66,14 @@
 		<span class="sigil-bracket">[</span><span class="sigil-name">Ilya</span><span class="sigil-bracket">]</span>
 	</div>
 
-	<!-- ONE BUTTON, ONE PLACE. It never moves and its word never changes; the chevron
-	     points the way CONTROLS will go, the rule the phone's pull follows. -->
+	<!-- ONE BUTTON, ONE PLACE: the panel and a chevron, white on the band, no pill (form D, Dann 2026-12-22; the chevron is his too).
+	     The chevron is the bands' own drawing, turned: it points the way CONTROLS will go. The word is the button's name, and it shows on
+	     hover, on keyboard focus, and for a few seconds whenever CONTROLS has gone, so the way back is said once and then stays quiet. -->
 	{#if controlsShown !== undefined}
-		<button type="button" class="controls-pill" aria-expanded={controlsShown} aria-controls="drawer-body" onclick={ontogglecontrols}>
-			<svg class:shown={controlsShown} aria-hidden="true" width="9" height="12" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,2 7,7 2,12" /></svg>{t('drawer.pull', language)}
+		<button type="button" class="controls-toggle" class:naming aria-expanded={controlsShown} aria-controls="drawer-body" onclick={ontogglecontrols}>
+			<svg class="panel" aria-hidden="true" width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="1" width="18" height="14" rx="2.5" /><line x1="7.5" y1="1" x2="7.5" y2="15" /></svg>
+			<svg class="chevron" class:shown={controlsShown} aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg>
+			<span class="controls-word">{t('drawer.pull', language)}</span>
 		</button>
 	{/if}
 
@@ -163,8 +177,7 @@
 	   pills" (docs/sessions/fable-gui-audit-and-spec_r1_2026-08-18.md),
 	   and that shape was ruled rather than chosen here. */
 
-	.lang-pill,
-	.controls-pill {
+	.lang-pill {
 		font-family: var(--font-sans);
 		font-size: 13px;
 		font-weight: 500;
@@ -182,24 +195,55 @@
 		background: var(--tab-jewel);
 	}
 
-	.controls-pill {
+	.controls-toggle {
+		position: relative;
 		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		margin: 0 auto 0 20px;
-		letter-spacing: 0.06em;
+		gap: 6px;
+		height: 44px;
+		margin: 0 auto 0 12px;
+		padding: 0 8px;
+		border: none;
+		border-radius: 4px;
+		background: none;
+		color: white;
+		cursor: pointer;
 	}
-	.controls-pill svg.shown {
+	.controls-toggle .chevron.shown {
 		transform: scaleX(-1);
 	}
-	.lang-pill:focus-visible,
-	.controls-pill:focus-visible {
+	/* The name, beside the icon rather than under it, so it covers nothing. White on the family's jewel. */
+	.controls-word {
+		position: absolute;
+		left: 100%;
+		padding: 4px 10px;
+		border-radius: 4px;
+		background: var(--tab-jewel);
+		font-family: var(--font-sans);
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: 0.06em;
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 180ms ease-out;
+	}
+	.controls-toggle.naming .controls-word,
+	.controls-toggle:focus-visible .controls-word {
+		opacity: 1;
+	}
+	@media (hover: hover) {
+		.controls-toggle:hover .controls-word {
+			opacity: 1;
+		}
+	}
+	.controls-toggle:focus-visible {
 		outline: 2px solid white;
-		outline-offset: 2px;
+		outline-offset: -2px; /* inside: the band is 48 px and the button 44 */
 	}
 
-	.tab-guide .lang-pill,
-	.tab-guide .controls-pill {
+	.tab-guide .lang-pill {
 		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
 	}
 
@@ -210,12 +254,10 @@
 	   takes the text's own white, which is one declaration for all four and
 	   already measured against every chip. */
 	/* Lane 148 fix 6: a 44 px tall hit area, invisible, inside the header's own height. */
-	.lang-pill,
-	.controls-pill {
+	.lang-pill {
 		position: relative;
 	}
-	.lang-pill::after,
-	.controls-pill::after {
+	.lang-pill::after {
 		content: '';
 		position: absolute;
 		top: calc(50% - 22px);
@@ -224,15 +266,13 @@
 		right: min(0px, calc(50% - 22px));
 	}
 
-	.lang-pill:hover,
-	.controls-pill:hover {
+	.lang-pill:hover {
 		text-decoration: underline;
 		text-decoration-thickness: 2px;
 		text-underline-offset: 3px;
 	}
 
-	.lang-pill:focus-visible,
-	.controls-pill:focus-visible {
+	.lang-pill:focus-visible {
 		outline: 2px solid white;
 		outline-offset: 2px;
 	}

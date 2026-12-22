@@ -1,0 +1,42 @@
+import { expect, test } from '@playwright/test';
+
+/* PROPOSAL 2026-12-22: CONTROLS stands beside the page from 1,024 px, and one button in the header hides it and brings it back. */
+test.use({ viewport: { width: 1100, height: 800 } });
+
+const drawerWidth = (page: import('@playwright/test').Page) => page.locator('.drawer').evaluate((e) => e.getBoundingClientRect().width);
+
+test('CONTROLS opens beside the page, hides, says its name for a moment, and comes back', async ({ page }) => {
+	await page.goto('/');
+	const toggle = page.getByRole('button', { name: 'CONTROLS', exact: true });
+	await expect(toggle).toHaveAttribute('aria-expanded', 'true', { timeout: 20_000 });
+	await expect.poll(() => drawerWidth(page)).toBe(400);
+	const box = await toggle.boundingBox();
+	expect(box!.height).toBeGreaterThanOrEqual(44);
+	expect(box!.width).toBeGreaterThanOrEqual(44);
+	const word = page.locator('.controls-word');
+	await expect(word).toHaveCSS('opacity', '0');
+
+	await toggle.click();
+	await page.mouse.move(600, 600);
+	await toggle.blur();
+	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+	await expect.poll(() => drawerWidth(page)).toBe(0);
+	await expect(word).toHaveCSS('opacity', '1');
+	await expect(word).toHaveCSS('opacity', '0', { timeout: 6000 });
+	expect((await toggle.boundingBox())!.x).toBe(box!.x);
+
+	await page.reload(); // the choice is kept, and the word shows again on arrival
+	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
+	await expect(word).toHaveCSS('opacity', '1');
+
+	await toggle.focus();
+	await page.keyboard.press('Enter');
+	await expect.poll(() => drawerWidth(page)).toBe(400);
+});
+
+test('below 1,024 px the pull at the foot is the one way in', async ({ page }) => {
+	await page.setViewportSize({ width: 1000, height: 800 });
+	await page.goto('/');
+	await expect(page.locator('.drawer-pull')).toBeVisible();
+	await expect(page.locator('.controls-toggle')).toHaveCount(0);
+});
