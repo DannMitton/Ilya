@@ -7,7 +7,7 @@ import path from 'path';
  *
  * Opens a real score (Tchaikovsky op. 38 no. 3: three pages of TEXT, three of MELODY, six of INSIGHTS) and a typed text carrying a Latin word (the Richter credit)
  * in both languages, and reads every page of the three documents in SHEET px (a client box divided by the sheet's scale, since `PageFit` transforms the sheet under
- * 1400 px). It asserts the window ELEMENT's box (`.page-content`, `.score-window`, `.column`), never first ink; first ink is reported by `measure.mjs`.
+ * 1280 px). It asserts the window ELEMENT's box (`.page-content`, `.score-window`, `.column`), never first ink; first ink is reported by `measure.mjs`.
  *
  * Voice: a bass called "Voice 1". No fixture here names or describes a person.
  */
@@ -50,7 +50,7 @@ export async function open(page: Page, language: 'en' | 'fr', source: { file: st
 		await page.locator('input[type="file"].hidden-input').setInputFiles(source.file);
 		await page.waitForTimeout(8000);
 	} else {
-		// Set the field and tell the page, rather than type: below 1400 px the field is off screen, where a real focus and keystrokes do not reach it.
+		// Set the field and tell the page, rather than type: below 1024 px the field is off screen, where a real focus and keystrokes do not reach it.
 		await page.evaluate((text) => {
 			(document.querySelector('#intake-tab-lyrics') as HTMLElement | null)?.click();
 			const ta = document.querySelector('textarea.text-input') as HTMLTextAreaElement;

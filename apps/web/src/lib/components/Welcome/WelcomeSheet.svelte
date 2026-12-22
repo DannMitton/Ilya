@@ -131,12 +131,13 @@
 	/**
 	 * WHERE FOCUS GOES WHEN THE SHEET CLOSES (the desk's review, defect 6; amendment 2026-11-16 item 1): to a real control, never the document. The sheet had
 	 * remembered `document.activeElement` at open, which on a first visit is `<body>`, so a keyboard singer who chose Begin was dropped at the top of the page with
-	 * nothing focused. Now it is the first focusable control of the header in document order (the language pill; the lookup does not test visibility); if the header has none, the first control in the app.
+	 * nothing focused. Now it is the language pill; failing that, the header's first focusable control, then the app's. NOT the CONTROLS button, which comes first in the header since
+	 * 2026-12-22: a second press of Enter would hide CONTROLS on a first visit.
 	 */
 	function focusFirstControl() {
 		const CONTROL = 'button:not([disabled]), a[href], input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 		const shell = document.querySelector('.app-shell');
-		(shell?.querySelector<HTMLElement>(`header ${CONTROL.split(', ').join(', header ')}`) ?? shell?.querySelector<HTMLElement>(CONTROL))?.focus();
+		(shell?.querySelector<HTMLElement>('header .lang-pill') ?? shell?.querySelector<HTMLElement>(`header ${CONTROL.split(', ').join(', header ')}`) ?? shell?.querySelector<HTMLElement>(CONTROL))?.focus();
 	}
 	let leaveTimer: ReturnType<typeof setTimeout> | undefined;
 	onMount(() => () => {

@@ -10,7 +10,8 @@ import { waitForDictionary, transcribe, expandStation } from './helpers';
  * DESK_PADDING * 2 (64)` = 1400 (layout.ts:41,44,53). At the chromium
  * project's default 1280px this whole file silently ran the PHONE layout
  * (a bottom drawer sheet, "Tap Drawer at the bottom of the screen…"), not
- * the desk layout every one of these tests was written against. Every test
+ * the desk layout every one of these tests was written against. (Since
+ * 2026-12-22 the desk starts at 1024; 1400 is where both are full size.) Every test
  * in this file targets the desk drawer, so the viewport is widened here.
  */
 test.use({ viewport: { width: 1440, height: 900 } });

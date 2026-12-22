@@ -1,8 +1,8 @@
 /**
  * desk-controls.svelte.ts: CONTROLS beside the page in narrower desktop windows, and hidden when the singer asks.
  *
- * Dann, 2026-12-22, for 2027b, on the prototype ("Absolutely beautiful"). It amends his ruling of 2026-09-02 ("no pull, no chevron, no
- * collapsed state").
+ * RULED BY DANN 2026-12-22, for 2027b: "yes this evolution in the process does outrank a ruling from September". It replaces his ruling of
+ * 2026-09-02 ("no pull, no chevron, no collapsed state"): a desktop singer can hide CONTROLS.
  *
  * The stored key is new. `ilya:drawerCollapsed` is retired and may still hold an old `true` on a singer's device.
  */

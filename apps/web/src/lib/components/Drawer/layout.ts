@@ -38,6 +38,8 @@
  *
  * AMENDED BY DANN 2026-12-22, for 2027b: the sum above is now the width at which
  * both are full size (`DESK_FULL_WIDTH`), not the width at which the desk ends.
+ * A singer can also hide the drawer (`desk-controls.svelte.ts`). His words: "yes
+ * this evolution in the process does outrank a ruling from September".
  */
 
 /** The drawer's ruled width on the desk. */
