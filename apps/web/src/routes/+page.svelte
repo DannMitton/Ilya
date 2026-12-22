@@ -37,7 +37,7 @@
 	import { sameWords } from '$lib/text/same-words';
 	import { lyricsInPoemLines } from '$lib/text/relining';
 	import { poemOffer } from '$lib/text/poem-offer.svelte'; import { scanBanners } from '$lib/score/scan-banner-state.svelte'; import { LoupeSwipe } from '$lib/score/loupe-swipe.svelte'; import { poemJoin } from '$lib/text/poem-join.svelte'; import { loupePrint } from '$lib/score/loupe-print.svelte'; import { joinDeps, printDeps } from '$lib/score/loupe-print-wiring'; import ScanBanner from '$lib/components/Drawer/ScanBanner.svelte'; import WordlessHint from '$lib/components/WordlessHint.svelte';
-	import { survivingGlosses } from '$lib/text/gloss-survival'; import { resolvedGlosses, withGlossEditEverywhere } from '$lib/text/gloss-edit'; import { GlossaryStore } from '$lib/text/glossary.svelte';
+	import { survivingGlosses } from '$lib/text/gloss-survival'; import { resolvedGlosses, withGlossEditEverywhere } from '$lib/text/gloss-edit'; import { glossesForReading } from '$lib/text/reading-choice'; import { GlossaryStore } from '$lib/text/glossary.svelte';
 	import { spotInversions } from '$lib/text/spot-choice';
 	import { carryPoemEdit, lyricsTakesPoem, shownWitness, unsetPoemWords, witnessLines, witnessesDiffer } from '$lib/text/witness-lines';
 	// N.67 step 0: the song document owns the per-song state and is the only
@@ -2243,20 +2243,20 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		marks.toggleRhyme(selectedKey());
 		rerunShown();
 	}
-	// ── Stress assignment handler ────────────────────────────────
-	function handleStressAssign(syllableIndex: number, source: string) {
+	function handleStressAssign(syllableIndex: number, source: string, reading?: Parameters<typeof glossesForReading>[5]) {
 		if (!selectedWord) return;
 		claimDerivedPoem();
 		if (!selectedWord) return;
-		marks.assignStress(selectedKey(), selectedWord, syllableIndex, source);
+		marks.assignStress(selectedKey(), selectedWord, syllableIndex, source); keepReadingGloss(syllableIndex, reading);
 		rerunShown();
 	}
-	// ── Stress revert handler ────────────────────────────────────
+	const keepReadingGloss = (stress: number | null, reading?: Parameters<typeof glossesForReading>[5]) => { // lane 181, `text/reading-choice.ts`
+		if (shown === 'poem') [doc.publishedGlosses, doc.publishedGlossAnchors] = glossesForReading(doc.publishedGlosses, doc.publishedGlossAnchors, selectedKey(), selectedWord!, stress, reading); else [doc.glossOverrides, doc.glossAnchors] = glossesForReading(doc.glossOverrides, doc.glossAnchors, selectedKey(), selectedWord!, stress, reading); };
 	function handleStressRevert() {
 		if (!selectedWord) return;
 		claimDerivedPoem();
 		if (!selectedWord) return;
-		marks.revertStress(selectedKey());
+		marks.revertStress(selectedKey()); keepReadingGloss(null);
 		rerunShown();
 	}
 	// ── Character-level ё toggle handler ─────────────────────────
