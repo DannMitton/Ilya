@@ -182,7 +182,7 @@ describe('the VOICE link reveals the band; it does not enter the takeover', () =
 		expect(page).toMatch(/const openInput = \(\) => openBand\(BAND_IDS\.input\), openVoiceBand = \(\) => openBand\(BAND_IDS\.scoreMarkup\);/);
 		const fn = page.slice(page.indexOf('function openBand(id: string) {'), page.indexOf('const openInput = () =>'));
 		expect(fn).toContain('leaveThen(() => {');
-		expect(fn).toContain('if (isMobile) drawerRaised = true;');
+		expect(fn).toContain('raiseControls();');
 		expect(fn).toContain('sections.reveal(id);');
 		expect(fn).toContain('revealTarget = `[data-band-head="${id}"]`;');
 		expect(fn).toContain('revealRequest += 1;');

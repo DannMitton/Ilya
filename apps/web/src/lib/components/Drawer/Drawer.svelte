@@ -30,6 +30,8 @@
 		 * from 768 px, so it is true on a 1366 laptop. See `layout.ts`.
 		 */
 		isMobile: boolean;
+		/** The desk's CONTROLS, hidden by the header's button. The drawer stays mounted, so its scroll place and an open take survive. */
+		hidden?: boolean;
 		language: Language;
 		/** Where the singer is. Every branch in this file asks this. */
 		destination: Destination;
@@ -163,7 +165,7 @@
 		onheadingnavigate: (id: string) => void;
 	}
 
-	let { width, raised, isMobile, language, destination, activeTab, activeHeadingId = null, repertoireGroup, inputGroup, analysisGroup, scoreGroup, metadataBody, sections, repertoireState = '', pieceState = '', pieceFromScore = false, inputState = '', analysisState = '', scoreState = '', voiceTakeover, takeoverActive = false, onexittakeover, ontogglepull, revealRequest = 0, revealTarget = '', gesturesBlocked = false, ontabchange, onheadingnavigate }: Props = $props();
+	let { width, raised, isMobile, hidden = false, language, destination, activeTab, activeHeadingId = null, repertoireGroup, inputGroup, analysisGroup, scoreGroup, metadataBody, sections, repertoireState = '', pieceState = '', pieceFromScore = false, inputState = '', analysisState = '', scoreState = '', voiceTakeover, takeoverActive = false, onexittakeover, ontogglepull, revealRequest = 0, revealTarget = '', gesturesBlocked = false, ontabchange, onheadingnavigate }: Props = $props();
 
 	/* ── THE SILHOUETTE AND THE BOOKMARK TAB ARE GONE (N.108 increment 1a) ──
 	   Ruled by Dann 2026-09-02: the desk has no pull, chevron or collapsed
@@ -465,10 +467,11 @@
 <aside
 	class="drawer"
 	class:lowered={isMobile && !raised}
+	class:hidden-desk={hidden}
 	data-tab={activeTab}
 	style={isMobile ? '' : `width: ${width}px`}
 	aria-label={t('a11y.drawer', language)}
-	inert={isMobile && !raised}
+	inert={(isMobile && !raised) || hidden}
 	ontouchstart={onTouchStart}
 	ontouchend={(e) => onTouchEnd(e, true)}
 >
@@ -866,6 +869,11 @@
 		   hover.
 
 		   The `transition: width` went with the collapse it animated. */
+	}
+
+	.drawer.hidden-desk {
+		width: 0 !important;
+		visibility: hidden;
 	}
 
 	.drawer-clip {
@@ -1811,7 +1819,7 @@
 	   again. What the old ruling was protecting, one motion model on every
 	   display, is answered a different way: the desk has no motion at all
 	   now, so there is only one. */
-	@media (max-width: 1399px) {
+	@media (max-width: 1023px) {
 		.drawer {
 			position: fixed !important;
 			left: 0 !important;

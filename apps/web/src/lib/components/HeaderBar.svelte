@@ -7,6 +7,9 @@
 		language: Language;
 		activeTab: TabId;
 		onlanguagechange: (lang: Language) => void;
+		/** Whether CONTROLS stands beside the page. Undefined in the phone's layout, whose pull is at the foot. */
+		controlsShown?: boolean;
+		ontogglecontrols?: () => void;
 		/* `undoLabel`, `redoLabel`, `onundo`, `onredo` AND `drawerWidth` ARE
 		   GONE, N.115 increment 3. RULED BY DANN 2026-09-10 late: "I hate where
 		   they are placed." Undo and Redo left this bar for the right end of the
@@ -16,7 +19,7 @@
 		   them. */
 	}
 
-	let { language, activeTab, onlanguagechange }: Props = $props();
+	let { language, activeTab, onlanguagechange, controlsShown, ontogglecontrols }: Props = $props();
 
 	/* ONE control, and it names the language the singer is NOT in. Ruled by
 	   Dann 2026-08-20. The pattern is Canada.ca's, which he adopted for
@@ -51,6 +54,14 @@
 	<div class="sigil" role="img" aria-label="Ilya">
 		<span class="sigil-bracket">[</span><span class="sigil-name">Ilya</span><span class="sigil-bracket">]</span>
 	</div>
+
+	<!-- ONE BUTTON, ONE PLACE. It never moves and its word never changes; the chevron
+	     points the way CONTROLS will go, the rule the phone's pull follows. -->
+	{#if controlsShown !== undefined}
+		<button type="button" class="lang-pill controls-pill" aria-expanded={controlsShown} aria-controls="drawer-body" onclick={ontogglecontrols}>
+			<svg class:shown={controlsShown} aria-hidden="true" width="9" height="12" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,2 7,7 2,12" /></svg>{t('drawer.pull', language)}
+		</button>
+	{/if}
 
 	<!-- TWO CHILDREN AGAIN, N.115 increment 3: the sigil at the left and the
 	     language pill at the right, packed by the header's own
@@ -168,6 +179,21 @@
 		/* The pill is the family's jewel step, white on it (row 165). Guide alone
 		   keeps its hairline. The five values live in app.css. */
 		background: var(--tab-jewel);
+	}
+
+	.controls-pill {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0 auto 0 20px;
+		letter-spacing: 0.06em;
+	}
+	.controls-pill svg.shown {
+		transform: scaleX(-1);
+	}
+	.lang-pill:focus-visible {
+		outline: 2px solid white;
+		outline-offset: 2px;
 	}
 
 	.tab-guide .lang-pill {

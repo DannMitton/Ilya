@@ -44,7 +44,7 @@
 	// thing that talks to storage. `savePairings` / `loadPairings` are no
 	// longer called from here; the legacy driver writes the same key.
 	import { isDeskLayout } from '$lib/components/Drawer/layout';
-	import { calculateDrawerWidth } from '$lib/components/Drawer/drawer-width';
+	import { calculateDrawerWidth } from '$lib/components/Drawer/drawer-width'; import { DeskControls } from '$lib/components/Drawer/desk-controls.svelte';
 	import { SongDocument, LEGACY_SONG_ID } from '$lib/library/document.svelte';
 	import { Library } from '$lib/library/library';
 	import { createMemoryDriver, globalStore } from '$lib/library/driver';
@@ -1493,6 +1493,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// test: 390 by 844 is under the breakpoint and 844 by 390 is over it, so
 	// rotation switches the mode exactly as Dann's rotation ruling says.
 	let isMobile = $state(false);
+	const deskControls = new DeskControls(); // CONTROLS beside the page in narrower windows, and hidden on request (proposal, 2026-12-22)
 	let mainContentEl: HTMLElement | undefined = $state(undefined);
 
 	/* ── Portrait C: the page and the aid (ruled by Dann 2026-08-18) ──
@@ -1593,8 +1594,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   widen a reading drawer. MEASURED both ways; the numbers are in the
 	   ship-two memo. */
 	const drawerWidth = $derived(
-		destination === 'studio' && selectedWord ? calculateDrawerWidth(selectedWord) : 520
+		deskControls.width(destination === 'studio' && selectedWord ? calculateDrawerWidth(selectedWord) : 520)
 	);
+	const fitPage = $derived(isMobile || deskControls.fits(drawerWidth));
 	/* WHAT THE LOUPE MUST STAND CLEAR OF, on each modality.
 
 	   On a phone, the dock: the bottom edge in portrait, the left edge in
@@ -1610,7 +1612,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   `isPhone` branch above it is untouched and still carries the dock's
 	   ruled 380 in landscape. */
 	const loupeInset = $derived(
-		isPhone ? 0 : isMobile ? 0 : drawerWidth,
+		isPhone || isMobile || deskControls.hidden ? 0 : drawerWidth,
 	);
 
 	const hasResults = $derived(textLines.length > 0);
@@ -1656,7 +1658,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * nothing opens it: the VOICE pane opens onto its first-launch form instead.
 	 */
 	function openVoice(kind: OpenKind) {
-		if (isMobile) drawerRaised = true;
+		raiseControls();
 		if (!voiceSeam?.voices.length) {
 			sections.reveal(BAND_IDS.scoreMarkup);
 			return;
@@ -1680,7 +1682,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	/** L6, and lane 78's VOICE link: a band's head, from a link in a page's sentence. Same path as `openStation`: dropped over the capture screen, else the takeover is left. `openVoice` is not this: for a saved voice it enters the takeover, and the blank pages ask for a voice the singer has not set. */
 	function openBand(id: string) {
 		leaveThen(() => {
-			if (isMobile) drawerRaised = true;
+			raiseControls();
 			sections.reveal(id);
 			revealTarget = `[data-band-head="${id}"]`;
 			revealRequest += 1;
@@ -1689,7 +1691,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	const openInput = () => openBand(BAND_IDS.input), openVoiceBand = () => openBand(BAND_IDS.scoreMarkup);
 	function openStation(which: 'describe' | 'insights', at?: 'range') {
 		leaveThen(() => {
-			if (isMobile) drawerRaised = true;
+			raiseControls();
 			sections.reveal(BAND_IDS.scoreMarkup);
 			if (!voiceSeam?.voices.length) return;
 			const id = which === 'describe' ? STATION_IDS.describeVoice : STATION_IDS.insightsShares;
@@ -2162,7 +2164,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   somewhere to appear. PHONE ONLY: on the desk it is already up, and
 		   `drawerRaised` is not read there. This is the same behaviour the
 		   collapsed drawer had, under the state that replaced it. */
-		if (isMobile) drawerRaised = true;
+		raiseControls();
 		/* N.201: a tap OPENS ANALYSIS IN VIEW (ratified 2026-10-31, built now).
 		   `reveal` shuts the other bands on a phone and nothing on a desk, and
 		   leaves ANALYSIS open on a second tap; the counter asks the Drawer to
@@ -3501,6 +3503,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	/* THE PULL'S PRESS, AND THE SWIPE'S. N.108 increment 1a: it writes nothing.
 	   `ilya:drawerCollapsed` is retired with the collapsed state it stored, so
 	   this is the one place in the app that had a save site and lost it. */
+	/** Every link that opens something in CONTROLS brings CONTROLS back first, on both layouts. */
+	function raiseControls() {
+		if (isMobile) drawerRaised = true;
+		else deskControls.show();
+	}
 	function handlePullToggle() {
 		drawerRaised = !drawerRaised;
 	}
@@ -3645,9 +3652,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   one assignment moves the drawer, the sheet's fit, the desk's padding
 		   and the one-station rule together. */
 		function checkMobile() {
+			deskControls.viewWidth = window.innerWidth;
 			isMobile = !isDeskLayout(window.innerWidth);
 			sections.exclusive = isMobile;
-			isPhone = Math.min(window.innerWidth, window.innerHeight) < 768;
+			isPhone = isMobile && Math.min(window.innerWidth, window.innerHeight) < 768; // a short laptop window is not a phone
 			phonePortrait = window.innerHeight >= window.innerWidth;
 		}
 		checkMobile();
@@ -3655,6 +3663,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			language = firstLanguage(localStorage.getItem('ilya:language'), navigator.languages); // lane 148 fix 7: a French browser opens in French; never saved
 			firstSuccess = pastFirstSuccess(localStorage.getItem(FIRST_SUCCESS_KEY), opened?.pointer.songCount ?? 0);
 			readingView.restore(localStorage); // lane 158
+			deskControls.restore(localStorage);
 			restoreIpaPrefs();
 			/* `ilya:drawerCollapsed` is retired (N.108 increment 1a): not read, and not cleared from the singer's device. */
 			/* N.73 S3 ship two, THE STORED-TAB MIGRATION. Every stored value is
@@ -3751,7 +3760,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	     two handlers and the Cmd-Z pair are untouched; only the place changed,
 	     and `Drawer` below is given the same two labels and the same two
 	     handlers. -->
-	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} />
+	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} controlsShown={isMobile ? undefined : !deskControls.hidden} ontogglecontrols={() => deskControls.toggle(localStorage)} />
 	<!-- The first-visit welcome sheet (cloud-lane-57): portaled to <body>, stands over everything, never prints. Its flag is `ilya:welcomeSeen`. -->
 	<WelcomeSheet {language} onlanguagechange={handleLanguageChange} />
 <!-- N.67 step 4a. A NATIVE <dialog>, Dann's ruling 2026-08-16: bits-ui's
@@ -3848,9 +3857,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
      1 had the drawer paint its own copy of the surround, and the copy showed
      the wrong desk under the Score markup document, which is what he saw. Two
      boxes agreeing by hand is the defect; one box cannot disagree with itself. -->
-<div class="app-content tab-{activeTab} {viewBreathClass}">
+<div class="app-content tab-{activeTab} {viewBreathClass}" class:controls-hidden={!isMobile && deskControls.hidden}>
 	<Drawer
 		width={drawerWidth}
+		hidden={!isMobile && deskControls.hidden}
 		raised={drawerRaised}
 		{isMobile}
 		{language}
@@ -4288,7 +4298,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			     document. -->
 			{#snippet transcriptionPaper()}
 				{#if witnessDiffer}<TextSourceLine {language} witness={shown} />{/if}
-				<Paper lines={effectiveLines} witness={shown} {notationPrefs} {language} metadata={doc.metadata} pageSize="letter" {isMobile} {showStressDiacritics} spotReconstitution={spotInverts} glossOverrides={shownGlosses} {mutedWords} onwordclick={handleWordClick} selectedKey={selectedWordKey} emptyNotice={emptyTextNotice(shownText, loaderState)} onopeninput={openInput} />
+				<Paper lines={effectiveLines} witness={shown} {notationPrefs} {language} metadata={doc.metadata} pageSize="letter" isMobile={fitPage} {showStressDiacritics} spotReconstitution={spotInverts} glossOverrides={shownGlosses} {mutedWords} onwordclick={handleWordClick} selectedKey={selectedWordKey} emptyNotice={emptyTextNotice(shownText, loaderState)} onopeninput={openInput} />
 			{/snippet}
 			{#if isMobile}
 				<!-- N.73 portrait C. The stage holds both views. The one that is
@@ -4329,7 +4339,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			     singer's pairings and transcription, the active voice), so the
 			     findings it names are the marks that page draws. -->
 			<InsightsPane
-				{isMobile}
+				isMobile={fitPage}
 				formants={voiceFormants}
 				characteristics={voiceCharacteristics}
 				intake={voiceIntake}
@@ -4362,7 +4372,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			     applies its own open syllabification, so the display view would
 			     be sliced twice. Lane 180: the card over it names the next step for a score with no words (`WordlessHint`). -->{#if noLyricsFile && !scanBanners.isDismissed(noLyricsKey, noLyricsFile) && (noLyricsKey.startsWith('upload.banner.wordsPartlyRead') || (doc.inputText.trim() === '' && doc.publishedPoem.trim() === ''))}<WordlessHint {language} noticeKey={noLyricsKey} arg={noLyricsFile} onpoem={() => { inputViews.show('poem'); openInput(); }} onbar={(bar) => loupePrint.goto(bar)} ondismiss={() => scanBanners.dismiss(noLyricsKey, noLyricsFile!)} />{/if}
 			<MarkupPane
-				{isMobile}
+				isMobile={fitPage}
 				transcribedLines={lines}
 				pairings={shownPairings}
 				{drawnUnderlay}
@@ -4883,6 +4893,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		--desk-pad-top: 2rem;
 	}
 
+	/* Between the switch-over and 1400 the desk's side margin is 24 px, `DESK_PADDING_NARROW` in `layout.ts`. */
+	@media (min-width: 1024px) and (max-width: 1399px) {
+		.main-content {
+			padding-inline: 24px;
+		}
+	}
+
 	/* ── Print, under the sheet ──────────────────────────── */
 
 	/* FLUSH WITH THE SHEET'S LEFT EDGE, BY THE DESK HEAD'S OWN MECHANISM.
@@ -4983,7 +5000,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   spends above the sheet. N.108 increment 1a moved the query with the
 	   layout it belongs to: this row sits under the sheet, and the sheet is
 	   full width wherever the layout is the phone's. */
-	@media (max-width: 1399px) {
+	@media (max-width: 1023px) {
 		.sheet-print {
 			padding-top: var(--portrait-gutter, 24px);
 		}
@@ -5383,7 +5400,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   THE WHOLE BLOCK IS UNCHANGED except the query and the bottom padding.
 	   Every value in it was ruled for a narrow screen and every one of them is
 	   still right at 1366, where the sheet is now the only thing on the desk. */
-	@media (max-width: 1399px) {
+	@media (max-width: 1023px) {
 		.app-content {
 			position: relative;
 			height: 100vh;

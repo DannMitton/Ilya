@@ -17,7 +17,7 @@
  *   816  `PAGE_SIZES.letter.width` in `$lib/page-config.ts`, set inline by
  *        `TitlePage.svelte`
  *   32   `.main-content { padding: 2rem }` in `+page.svelte`
- *   1399 the `@media` literal in `Drawer.svelte` and `+page.svelte`
+ *   1023 the `@media` literal in `Drawer.svelte`, `+page.svelte`, `WordlessHint.svelte`, `InstallPrompt.svelte`, and `reading-screens.css`
  */
 
 import { describe, it, expect } from 'vitest';
@@ -25,7 +25,9 @@ import {
 	DRAWER_WIDTH,
 	SHEET_WIDTH,
 	DESK_PADDING,
+	DESK_FULL_WIDTH,
 	DESK_LAYOUT_MIN_WIDTH,
+	deskDrawerWidth,
 	isDeskLayout,
 } from './layout';
 
@@ -37,21 +39,21 @@ describe('N.108 increment 1a the desk breakpoint', () => {
 	});
 
 	it('is their sum, and the sum is 1400', () => {
-		expect(DESK_LAYOUT_MIN_WIDTH).toBe(1400);
-		expect(DESK_LAYOUT_MIN_WIDTH).toBe(DRAWER_WIDTH + SHEET_WIDTH + DESK_PADDING * 2);
+		expect(DESK_FULL_WIDTH).toBe(1400);
+		expect(DESK_FULL_WIDTH).toBe(DRAWER_WIDTH + SHEET_WIDTH + DESK_PADDING * 2);
 	});
 
 	/* THE `@media` LITERAL IS ONE LESS THAN THE BREAKPOINT, and this is what
-	   binds the stylesheet to this file: `max-width: 1399px` and
-	   `isDeskLayout(1400)` have to name the same edge or a viewport would get
+	   binds the stylesheet to this file: `max-width: 1023px` and
+	   `isDeskLayout(1024)` have to name the same edge or a viewport would get
 	   one layout's CSS and the other's props. */
 	it('puts the CSS literal exactly one pixel below itself', () => {
-		expect(DESK_LAYOUT_MIN_WIDTH - 1).toBe(1399);
+		expect(DESK_LAYOUT_MIN_WIDTH - 1).toBe(1023);
 	});
 
-	it('gives the desk its layout at the width where both fit, and not below', () => {
-		expect(isDeskLayout(1400)).toBe(true);
-		expect(isDeskLayout(1399)).toBe(false);
+	it('gives the desk its layout from 1024, and not below', () => {
+		expect(isDeskLayout(1024)).toBe(true);
+		expect(isDeskLayout(1023)).toBe(false);
 	});
 
 	it('gives the desk’s layout to a wide window', () => {
@@ -60,14 +62,22 @@ describe('N.108 increment 1a the desk breakpoint', () => {
 		expect(isDeskLayout(2560)).toBe(true);
 	});
 
-	/* The three viewports Dann walks. 1366 x 768 is a real laptop and it is
-	   BELOW the breakpoint: a whole sheet does not fit beside the drawer
-	   there, which is the finding this ship reports. */
-	it('gives the phone’s layout to 1366, to a tablet, and to a phone', () => {
-		expect(isDeskLayout(1366)).toBe(false);
-		expect(isDeskLayout(1024)).toBe(false);
+	/* PROPOSAL 2026-12-22: 1366 and 1024 keep CONTROLS beside the page. An upright tablet and every phone keep the phone's layout. */
+	it('gives the desk’s layout to 1366, and the phone’s to an upright tablet and a phone', () => {
+		expect(isDeskLayout(1366)).toBe(true);
+		expect(isDeskLayout(956)).toBe(false);
 		expect(isDeskLayout(768)).toBe(false);
 		expect(isDeskLayout(430)).toBe(false);
+	});
+
+	it('takes the room from CONTROLS before the page, down to 400', () => {
+		expect(deskDrawerWidth(1440)).toBe(520);
+		expect(deskDrawerWidth(1440, 640)).toBe(640);
+		expect(deskDrawerWidth(1366)).toBe(502);
+		expect(deskDrawerWidth(1280)).toBe(416);
+		expect(deskDrawerWidth(1280, 640)).toBe(416);
+		expect(deskDrawerWidth(1100)).toBe(400);
+		expect(deskDrawerWidth(1024)).toBe(400);
 	});
 
 	it('does not fall over on nothing', () => {
