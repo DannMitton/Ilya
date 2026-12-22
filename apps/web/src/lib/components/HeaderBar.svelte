@@ -58,7 +58,7 @@
 	<!-- ONE BUTTON, ONE PLACE. It never moves and its word never changes; the chevron
 	     points the way CONTROLS will go, the rule the phone's pull follows. -->
 	{#if controlsShown !== undefined}
-		<button type="button" class="lang-pill controls-pill" aria-expanded={controlsShown} aria-controls="drawer-body" onclick={ontogglecontrols}>
+		<button type="button" class="controls-pill" aria-expanded={controlsShown} aria-controls="drawer-body" onclick={ontogglecontrols}>
 			<svg class:shown={controlsShown} aria-hidden="true" width="9" height="12" viewBox="0 0 9 14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="2,2 7,7 2,12" /></svg>{t('drawer.pull', language)}
 		</button>
 	{/if}
@@ -163,7 +163,8 @@
 	   pills" (docs/sessions/fable-gui-audit-and-spec_r1_2026-08-18.md),
 	   and that shape was ruled rather than chosen here. */
 
-	.lang-pill {
+	.lang-pill,
+	.controls-pill {
 		font-family: var(--font-sans);
 		font-size: 13px;
 		font-weight: 500;
@@ -191,12 +192,14 @@
 	.controls-pill svg.shown {
 		transform: scaleX(-1);
 	}
-	.lang-pill:focus-visible {
+	.lang-pill:focus-visible,
+	.controls-pill:focus-visible {
 		outline: 2px solid white;
 		outline-offset: 2px;
 	}
 
-	.tab-guide .lang-pill {
+	.tab-guide .lang-pill,
+	.tab-guide .controls-pill {
 		box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.22);
 	}
 
@@ -207,10 +210,12 @@
 	   takes the text's own white, which is one declaration for all four and
 	   already measured against every chip. */
 	/* Lane 148 fix 6: a 44 px tall hit area, invisible, inside the header's own height. */
-	.lang-pill {
+	.lang-pill,
+	.controls-pill {
 		position: relative;
 	}
-	.lang-pill::after {
+	.lang-pill::after,
+	.controls-pill::after {
 		content: '';
 		position: absolute;
 		top: calc(50% - 22px);
@@ -219,13 +224,15 @@
 		right: min(0px, calc(50% - 22px));
 	}
 
-	.lang-pill:hover {
+	.lang-pill:hover,
+	.controls-pill:hover {
 		text-decoration: underline;
 		text-decoration-thickness: 2px;
 		text-underline-offset: 3px;
 	}
 
-	.lang-pill:focus-visible {
+	.lang-pill:focus-visible,
+	.controls-pill:focus-visible {
 		outline: 2px solid white;
 		outline-offset: 2px;
 	}
