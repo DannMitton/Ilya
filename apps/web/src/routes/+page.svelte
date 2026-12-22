@@ -281,20 +281,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	let lastFocusedWord = $state<{ line: number; word: number } | null>(null);
 	// Drawer state
 	/**
-	 * PHONE ONLY: whether the drawer is up. N.108 increment 1a.
+	 * PHONE ONLY: whether the drawer is up. N.108 increment 1a. The desk's own state is `deskControls`.
 	 *
-	 * It was `drawerCollapsed`, it was persisted under `ilya:drawerCollapsed`,
-	 * and both are retired by Dann's ruling of 2026-09-02: the desk has no
-	 * collapsed state, because at every width where the drawer and a whole
-	 * sheet both fit "the drawer is always present". Below that width the
-	 * layout is the phone's, where the drawer rises from the bottom, so the
-	 * state worth naming is `raised`.
-	 *
-	 * IT IS NOT PERSISTED, and that is the ruling read literally: the key is
-	 * retired, not renamed. THE ARRIVAL IS THE PAPER, which is both what the
-	 * phone did before (it defaulted to collapsed) and what N.73 portrait C
-	 * ruled on 2026-08-18, "the arrival view is the page". A singer who wants
-	 * the drawer is one press or one swipe from it.
+	 * IT IS NOT PERSISTED: `ilya:drawerCollapsed` is retired, not renamed. THE ARRIVAL IS THE PAPER, as N.73
+	 * portrait C ruled on 2026-08-18, "the arrival view is the page". A singer who wants the drawer is one
+	 * press or one swipe from it.
 	 */
 	let drawerRaised = $state(false);
 	/**
@@ -1493,7 +1484,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// test: 390 by 844 is under the breakpoint and 844 by 390 is over it, so
 	// rotation switches the mode exactly as Dann's rotation ruling says.
 	let isMobile = $state(false);
-	const deskControls = new DeskControls(); // CONTROLS beside the page in narrower windows, and hidden on request (proposal, 2026-12-22)
+	const deskControls = new DeskControls(); // CONTROLS beside the page in narrower windows, and hidden on request (2026-12-22)
 	let mainContentEl: HTMLElement | undefined = $state(undefined);
 
 	/* ── Portrait C: the page and the aid (ruled by Dann 2026-08-18) ──
@@ -1601,16 +1592,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 
 	   On a phone, the dock: the bottom edge in portrait, the left edge in
 	   landscape. On a desk, the OPEN DRAWER, which the brief names: the loupe
-	   never overlaps it. A collapsed drawer takes nothing and the loupe has the
-	   whole desk. Declared here rather than beside the loupe's other state
-	   because `drawerWidth` is, and a derivation cannot read a const above it. */
-	/* N.108 increment 1a. `drawerCollapsed ? 0 : drawerWidth` became
-	   `isMobile ? 0 : drawerWidth`, and the change is the ruling: the desk's
-	   drawer is always present, so there is no collapsed case left to give the
-	   loupe the whole desk. In the PHONE'S LAYOUT the drawer is an overlay
-	   that covers everything, so the loupe stands clear of nothing; the
-	   `isPhone` branch above it is untouched and still carries the dock's
-	   ruled 380 in landscape. */
+	   never overlaps it. With CONTROLS hidden the loupe has the whole desk, and
+	   in the phone's layout the drawer covers everything, so it stands clear of
+	   nothing. Declared here because `drawerWidth` is, and a derivation cannot
+	   read a const above it. */
 	const loupeInset = $derived(
 		isPhone || isMobile || deskControls.hidden ? 0 : drawerWidth,
 	);
@@ -2160,10 +2145,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	function handleWordClick(word: WordStackData) {
 		selectedWord = word;
 		lastFocusedWord = { line: word.lineIndex, word: word.wordIndex };
-		/* Raise the drawer when a word is clicked, so the Analysis station has
-		   somewhere to appear. PHONE ONLY: on the desk it is already up, and
-		   `drawerRaised` is not read there. This is the same behaviour the
-		   collapsed drawer had, under the state that replaced it. */
+		/* The Analysis station needs somewhere to appear, on both layouts. */
 		raiseControls();
 		/* N.201: a tap OPENS ANALYSIS IN VIEW (ratified 2026-10-31, built now).
 		   `reveal` shuts the other bands on a phone and nothing on a desk, and
@@ -3500,9 +3482,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		if (!s || !name) return null;
 		return `${t('meta.arrAbbr', language)} ${name} · ${t('meta.detectedFrom', language)} ${PROVENANCE_FORMAT_LABELS[s.provenance.format]}`;
 	});
-	/* THE PULL'S PRESS, AND THE SWIPE'S. N.108 increment 1a: it writes nothing.
-	   `ilya:drawerCollapsed` is retired with the collapsed state it stored, so
-	   this is the one place in the app that had a save site and lost it. */
+	/* `handlePullToggle` is the pull's press and the swipe's. It writes nothing: the phone's drawer is not persisted. */
 	/** Every link that opens something in CONTROLS brings CONTROLS back first, on both layouts. */
 	function raiseControls() {
 		if (isMobile) drawerRaised = true;
@@ -3643,14 +3623,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   time rule and the layout rule are the same rule, and this function is
 		   its one owner. Ruled 2026-09-02.
 
-		   N.108 INCREMENT 1a MOVED THE THRESHOLD AND NOT THE MEANING. It was
-		   `window.innerWidth < 768`, a round number with no relation to
-		   anything this app draws. It is `isDeskLayout` now (`layout.ts`),
-		   which is the arithmetic Dann's ruling states: the width at which the
-		   520 px drawer and a whole 816 px sheet stop both fitting. That is
-		   1400, and below it "the layout is the phone's", which is why this
-		   one assignment moves the drawer, the sheet's fit, the desk's padding
-		   and the one-station rule together. */
+		   THE THRESHOLD IS `isDeskLayout`'s (`layout.ts`): below 1,024 px "the
+		   layout is the phone's", which is why this one assignment moves the
+		   drawer, the desk's padding and the one-station rule together. */
 		function checkMobile() {
 			deskControls.viewWidth = window.innerWidth;
 			isMobile = !isDeskLayout(window.innerWidth);
@@ -3785,8 +3760,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 
      N.108 INCREMENT 1a: THE TEST IS `isPhone`, NOT `isMobile`, AND THE
      BEHAVIOUR IS UNCHANGED BY THE SWAP. `isMobile` used to mean "narrower than
-     768" and now means "the layout is the phone's", which is true on a 1366
-     laptop; leaving this on it would have dropped the filter on a desktop file
+     768" and now means "the layout is the phone's", which is true in any narrow
+     window; leaving this on it would have dropped the filter on a desktop file
      picker, which is the opposite of what N.70 ruled ("filtered list on
      desktop, no accept at all on mobile", walked by Dann on his own iPhone).
      `isPhone` is the smallest-side test and it is true on exactly the devices
@@ -5391,15 +5366,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		}
 	}
 	/* ── THE PHONE'S LAYOUT (N.108 increment 1a) ─────────────
-	   THE BREAKPOINT IS 1400, NOT 768. `layout.ts` owns the arithmetic and
-	   the test beside it pins the sum; the literal is repeated here because
-	   there is no custom-media syntax. Dann's ruling of 2026-09-02: below the
-	   width where the 520 px drawer and a whole sheet both fit, "the layout is
-	   the phone's."
-
-	   THE WHOLE BLOCK IS UNCHANGED except the query and the bottom padding.
-	   Every value in it was ruled for a narrow screen and every one of them is
-	   still right at 1366, where the sheet is now the only thing on the desk. */
+	   `layout.ts` owns the breakpoint and the test beside it pins the number;
+	   the literal is repeated here because there is no custom-media syntax. */
 	@media (max-width: 1023px) {
 		.app-content {
 			position: relative;

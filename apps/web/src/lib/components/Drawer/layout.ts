@@ -33,8 +33,11 @@
  * fails a gate rather than a walk.
  *
  * THE CSS CANNOT IMPORT IT EITHER. Every `@media` that switches layout carries
- * `1399px` as a literal and names this file. There is no custom-media syntax
+ * `1023px` as a literal and names this file. There is no custom-media syntax
  * in the browsers this ships to.
+ *
+ * AMENDED BY DANN 2026-12-22, for 2027b: the sum above is now the width at which
+ * both are full size (`DESK_FULL_WIDTH`), not the width at which the desk ends.
  */
 
 /** The drawer's ruled width on the desk. */
@@ -51,7 +54,7 @@ export const DESK_PADDING = 32;
  */
 export const DESK_FULL_WIDTH = DRAWER_WIDTH + SHEET_WIDTH + DESK_PADDING * 2;
 
-/* PROPOSAL 2026-12-22 (Dann: "I want them both"): below `DESK_FULL_WIDTH` the desk keeps CONTROLS beside the page. The room comes from the
+/* Dann, 2026-12-22 ("I want them both"): below `DESK_FULL_WIDTH` the desk keeps CONTROLS beside the page. The room comes from the
    margins first, then from CONTROLS, and only then from the page, which `PageFit` scales. */
 
 /** The narrowest CONTROLS gets. The phone draws the same groups in a 390 px screen. */

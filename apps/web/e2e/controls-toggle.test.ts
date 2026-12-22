@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-/* PROPOSAL 2026-12-22: CONTROLS stands beside the page from 1,024 px, and one button in the header hides it and brings it back. */
+/* 2026-12-22: CONTROLS stands beside the page from 1,024 px, and one button in the header hides it and brings it back. */
 test.use({ viewport: { width: 1100, height: 800 } });
 
 const drawerWidth = (page: import('@playwright/test').Page) => page.locator('.drawer').evaluate((e) => e.getBoundingClientRect().width);

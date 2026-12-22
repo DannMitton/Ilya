@@ -230,7 +230,7 @@
     animation: slide-up 0.3s ease;
   }
 
-  /* CLEAR OF THE PULL AND PRINT (lane 148 fix 3). Wherever the CONTROLS pull exists (under 1400 wide, `layout.ts`), the banner stands in the
+  /* CLEAR OF THE PULL AND PRINT (lane 148 fix 3). Wherever the CONTROLS pull exists (under 1024 wide, `layout.ts`), the banner stands in the
      middle of the screen, over the song's words only: the pull holds the bottom edge, PRINT and Read sit under the page, and the reading view's
      way back to the page and the tabs hold the top. Measured at 390 by 844 and 820 by 1180, EN and FR. The desk keeps the bottom. */
   @media (max-width: 1023.98px) {

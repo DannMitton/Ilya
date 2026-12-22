@@ -570,6 +570,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	   as it held the watermark and the OCR button before it. */
 	.intake {
 		position: relative;
+		container-type: inline-size;
 		border: 1px dashed rgba(26, 22, 18, 0.28);
 		border-radius: 4px;
 		background: var(--paper-light);
@@ -664,6 +665,40 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		font-style: italic;
 		color: var(--ink-tertiary);
 		white-space: nowrap;
+	}
+
+	/* A NARROW CONTROLS (2026-12-22): the LYRICS receipt does not fit one line beside its verbs, so `from score` drops under the
+	   counts. The row keeps its 44 px and nothing is cut. `.intake` is the container; the phone gets the same. */
+	@container (max-width: 420px) {
+		.receipt-poem:has(.from-score) {
+			display: grid;
+			grid-template-columns: auto max-content 1fr auto auto;
+			grid-template-rows: 22px 22px;
+			gap: 0 6px;
+		}
+		.receipt-poem:has(.from-score) > :is(.tag, .receipt-btn) {
+			grid-row: 1 / 3;
+		}
+		.receipt-poem:has(.from-score) > .line {
+			grid-area: 1 / 2;
+			align-self: last baseline;
+		}
+		.receipt-poem:has(.from-score) > .count {
+			grid-area: 1 / 3;
+			align-self: last baseline;
+			white-space: nowrap;
+		}
+		.receipt-poem:has(.from-score) > .from-score {
+			grid-area: 2 / 2 / 3 / 4;
+			align-self: start;
+		}
+		.receipt-poem:has(.from-score) > .receipt-btn {
+			grid-column: 4;
+			padding: 0 4px;
+		}
+		.receipt-poem:has(.from-score) > .receipt-btn:last-child {
+			grid-column: 5;
+		}
 	}
 
 	/* Clear and Replace. Quiet, because a receipt is a statement and these are

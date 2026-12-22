@@ -82,7 +82,7 @@
 		font-size: 0.95rem;
 		line-height: 1.45;
 	}
-	/* Below 1400 px CONTROLS lowers to a 44 px pull at the screen's foot (Drawer.svelte); the hint sits just above it. */
+	/* Below 1024 px CONTROLS lowers to a 44 px pull at the screen's foot (Drawer.svelte); the hint sits just above it. */
 	@media (max-width: 1023px) {
 		.wordless-hint {
 			bottom: calc(44px + 0.75rem + env(safe-area-inset-bottom, 0px));

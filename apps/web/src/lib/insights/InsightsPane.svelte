@@ -16,7 +16,7 @@
 	 * measures it, and `paginate.ts` breaks the blocks into letter pages, a
 	 * squircle continuing across a page break open at the break. Nothing is
 	 * placed past a page's room: "collisions and overlaps are forbidden" (Dann,
-	 * 03:42). Under 1400 px the page is drawn once and `PageFit` scales it to the screen.
+	 * 03:42). The page is drawn once and `PageFit` scales it where the room is narrower than the page.
 	 *
 	 * READ-ONLY, as N.127 ruled, with the controls it already had: the range
 	 * offer (N.164), "Try this key" (N.94 slice 2), and the comments behind
@@ -530,7 +530,7 @@
 </div>
 
 
-<!-- INSIGHTS draws the page and `PageFit` scales it under 1400 px, as Text and the marked score do. Ruled by Dann, 2026-11-18 23:36. -->
+<!-- INSIGHTS draws the page and `PageFit` scales it where the room is narrow, as Text and the marked score do. Ruled by Dann, 2026-11-18 23:36. -->
 <PageFit fit={isMobile} pageWidth={dims.width}>
 	{#snippet content()}
 		<div class="insights-container">

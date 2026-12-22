@@ -1,7 +1,8 @@
 /**
  * desk-controls.svelte.ts: CONTROLS beside the page in narrower desktop windows, and hidden when the singer asks.
  *
- * PROPOSAL, 2026-12-22. It amends Dann's ruling of 2026-09-02 ("no pull, no chevron, no collapsed state") and waits for his word.
+ * Dann, 2026-12-22, for 2027b, on the prototype ("Absolutely beautiful"). It amends his ruling of 2026-09-02 ("no pull, no chevron, no
+ * collapsed state").
  *
  * The stored key is new. `ilya:drawerCollapsed` is retired and may still hold an old `true` on a singer's device.
  */

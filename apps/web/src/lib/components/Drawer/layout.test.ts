@@ -62,7 +62,7 @@ describe('N.108 increment 1a the desk breakpoint', () => {
 		expect(isDeskLayout(2560)).toBe(true);
 	});
 
-	/* PROPOSAL 2026-12-22: 1366 and 1024 keep CONTROLS beside the page. An upright tablet and every phone keep the phone's layout. */
+	/* 2026-12-22: 1366 and 1024 keep CONTROLS beside the page. An upright tablet and every phone keep the phone's layout. */
 	it('gives the desk’s layout to 1366, and the phone’s to an upright tablet and a phone', () => {
 		expect(isDeskLayout(1366)).toBe(true);
 		expect(isDeskLayout(956)).toBe(false);
