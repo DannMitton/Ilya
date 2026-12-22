@@ -5,7 +5,7 @@
 	import { applyNotationPreferences } from '@ilya/phonology';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
-	import { resolveCardGloss } from '$lib/gloss-resolve'; import { glossToWrite, type ResolvedGloss } from '$lib/text/gloss-edit'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
+	import { resolveCardGloss } from '$lib/gloss-resolve'; import { glossToWrite, type ResolvedGloss } from '$lib/text/gloss-edit'; import { chosenReading } from '$lib/text/reading-choice'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
 
 	import { openSyllabify, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils'; import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
 
@@ -26,7 +26,7 @@
 		yoCharToggles?: Map<number, YoToggle>;
 		onspotrecontoggle?: () => void;
 		onrhymetoggle?: () => void;
-		onstressassign?: (syllableIndex: number, source: string) => void;
+		onstressassign?: (syllableIndex: number, source: string, reading?: DictionaryEntry) => void;
 		onstressrevert?: () => void;
 		/** Character-level ё toggle: source = provenance, or null to revert. */
 		onyochartoggle?: (charIndex: number, source: string | null) => void;
@@ -954,7 +954,7 @@
 	const dictEntries = $derived(word.allDictEntries ?? []);
 	const stressMatchedIdx = $derived.by((): number => {
 		if (dictEntries.length <= 1) return 0;
-		return dictEntries.findIndex(e => e.s === word.stressIndex) ?? 0;
+		return chosenReading(word, gloss?.source === 'song' ? gloss.text : undefined, language);
 	});
 
 	/**
@@ -978,8 +978,8 @@
 	function handleDictEntryClick(entry: DictionaryEntry): void {
 		const s = entry.s;
 		if (typeof s !== 'number' || s < 0) return;
-		if (s === word.stressIndex) return;
-		onstressassign?.(s, 'user-dictionary');
+		if (entry === dictEntries[stressMatchedIdx]) return;
+		onstressassign?.(s, 'user-dictionary', entry); // the entry too: two readings can share a stress (lane 181)
 	}
 
 </script>
