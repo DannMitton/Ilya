@@ -199,6 +199,7 @@
 		background: #fff;
 		cursor: pointer;
 		overflow-wrap: anywhere;
+		-webkit-tap-highlight-color: transparent; /* a tap shows as the pressed fill, not the phone's own blue */
 	}
 
 	.dict-meaning:hover {
