@@ -5,7 +5,7 @@
 	import { applyNotationPreferences } from '@ilya/phonology';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
-	import { resolveCardGloss } from '$lib/gloss-resolve'; import { glossToWrite, type ResolvedGloss } from '$lib/text/gloss-edit'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
+	import { pageGlossFor, resolveCardGloss } from '$lib/gloss-resolve'; import { glossToWrite, type ResolvedGloss } from '$lib/text/gloss-edit'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
 
 	import { openSyllabify, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils'; import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
 
@@ -1060,12 +1060,12 @@
 							     chooses it. onstressassign re-runs the pipeline, so the vowels
 							     reduce to the new stress and the gloss follows it (pipeline.ts:270). -->
 							{#snippet dictEntryBody(entry: DictionaryEntry)}
-								{@const fullGloss = resolveCardGloss(entry, word.cleanWord, language)}
+								{@const fullGloss = resolveCardGloss(entry, word.cleanWord, language, pageGlossFor(word, entry, language))}
 								<span class="dict-lemma">{getStressedLemma(entry)}</span>
 								<span class="dict-pos">{formatPos(entry.p || '')}</span>
 								{#if fullGloss}
 									<span class="dict-senses">
-										{#if fullGloss.fallback}<span class="gloss-lang-chip" aria-label={t(fullGloss.source === 'en' ? 'inspector.glossFallbackEN' : 'inspector.glossFallbackFR', language)}>{fullGloss.source === 'en' ? 'EN' : 'FR'}</span>{/if}{#if fullGloss.machine}<span class="dict-machine-sigil"><GlossSigil kind="machine" size={11} /></span>{/if}{fullGloss.text}
+										{#if fullGloss.fallback}<span class="gloss-lang-chip" aria-label={t(fullGloss.source === 'en' ? 'inspector.glossFallbackEN' : 'inspector.glossFallbackFR', language)}>{fullGloss.source === 'en' ? 'EN' : 'FR'}</span>{" "}{/if}{#if fullGloss.machine}<span class="dict-machine-sigil"><GlossSigil kind="machine" size={11} /></span>{/if}{fullGloss.text}
 									</span>
 								{:else}
 									<span class="dict-entry-missing">{t('inspector.dictEntryMissing', language)}</span>
