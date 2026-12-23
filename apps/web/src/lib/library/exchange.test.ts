@@ -190,11 +190,11 @@ describe('exportBinder', () => {
 			}),
 		);
 
-		expect(result).toEqual({ ok: false });
+		expect(result).toEqual({ ok: false, unread: 0 });
 	});
 
 	it('refuses to write a binder of nothing', async () => {
-		expect(await exportBinder(deps({ ids: [] }))).toEqual({ ok: false });
+		expect(await exportBinder(deps({ ids: [] }))).toEqual({ ok: false, unread: 0 });
 	});
 });
 

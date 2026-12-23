@@ -129,12 +129,13 @@ function markEvictionNoticeShown(store: KeyValueStore | null): void {
  * What the open song's failed load says, or null when it came back whole.
  *
  * `no-storage` is answered at boot by `bootNotices` and is not repeated here:
- * one absence, one sentence.
+ * one absence, one sentence. `read-failed` is not repeated either: the song's own
+ * row in REPERTOIRE says it, and the page opens that band (`libraryRows`). Here, at
+ * the foot of the drawer, it would sit under VOICE, or be folded away with it.
  */
 export function songNotice(reason: FailureReason | null | undefined): NoticeLine | null {
 	if (reason === 'malformed') return { key: 'song.unreadable' };
 	if (reason === 'newer-schema') return { key: 'song.newerIlya' };
-	if (reason === 'write-failed') return { key: 'storage.loadFailed' };
 	return null;
 }
 

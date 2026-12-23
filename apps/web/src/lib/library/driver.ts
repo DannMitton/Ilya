@@ -17,7 +17,7 @@
 import { PAIRINGS_KEY, type PairingMap } from '$lib/score/pairings';
 import { parseFromScore, serializeFromScore, type MetadataField } from '$lib/metadata-provenance';
 import type { KeptReading } from '$lib/omr/stamp';
-import { getAllByIndex, getAllFrom, getFrom, openDatabase, writeAcross, type StoreSpec } from './idb';
+import { getAllByIndex, getAllFrom, getFrom, getIndexKeys, getKeysFrom, openDatabase, rebuildEmptyDatabase, writeAcross, type StoreSpec } from './idb';
 // N.67 step 6. The list must say which rows cannot be read, and there is ONE
 // validator in this codebase. A type-only import runs the other way, so this
 // adds no runtime cycle.
@@ -110,7 +110,7 @@ export interface SongSummary {
 	 * wrong with it. Optional so that every summary built before this step
 	 * still type-checks as one.
 	 */
-	readFailure?: 'malformed' | 'newer-schema' | null;
+	readFailure?: 'read-failed' | 'malformed' | 'newer-schema' | null;
 }
 
 export function summarize(record: SongRecord): SongSummary {
@@ -437,8 +437,12 @@ export const LIBRARY_STORES: StoreSpec[] = [
  * singer's work, and "clear the cache" must never be able to mean "delete a
  * song" (design §2.1).
  */
-export function openLibraryDatabase(): Promise<IDBDatabase> {
-	return openDatabase(LIBRARY_DB, LIBRARY_DB_VERSION, LIBRARY_STORES);
+export async function openLibraryDatabase(): Promise<IDBDatabase> {
+	const db = await openDatabase(LIBRARY_DB, LIBRARY_DB_VERSION, LIBRARY_STORES);
+	if (db.objectStoreNames.length > 0) return db;
+	// Never a singer's library: a database with no stores has nowhere to keep a song.
+	db.close();
+	return rebuildEmptyDatabase(LIBRARY_DB, LIBRARY_DB_VERSION, LIBRARY_STORES);
 }
 
 /**
@@ -449,6 +453,31 @@ export function openLibraryDatabase(): Promise<IDBDatabase> {
 function idbReason(err: unknown): FailureReason {
 	if (err instanceof DOMException && err.name === 'QuotaExceededError') return 'quota-exceeded';
 	return 'write-failed';
+}
+
+/**
+ * The list, one song at a time, for when reading them all together is refused.
+ *
+ * One song the browser cannot read must not hide the others, or the singer has no
+ * way to open them. The unread song keeps its row under the one thing known about
+ * it without reading it: the date it was last saved, from the `by-updated` index.
+ * Throws where even the keys cannot be read, as the whole read would have.
+ */
+async function listOneByOne(db: IDBDatabase): Promise<SongSummary[]> {
+	const now = new Date().toISOString();
+	const ids = await getKeysFrom(db, SONGS_STORE);
+	const savedAt = await getIndexKeys(db, SONGS_STORE, 'by-updated');
+	return Promise.all(
+		ids.map(async (key) => {
+			const id = String(key);
+			try {
+				return summarizeStored(await getFrom<unknown>(db, SONGS_STORE, key), id, now);
+			} catch {
+				const date = String(savedAt.get(key) ?? now);
+				return { id, name: '', createdAt: date, updatedAt: date, fingerprint: null, readFailure: 'read-failed' as const };
+			}
+		}),
+	);
 }
 
 export function createIndexedDbDriver(db: IDBDatabase): StorageDriver {
@@ -465,7 +494,7 @@ export function createIndexedDbDriver(db: IDBDatabase): StorageDriver {
 				// hands back what it found.
 				return { record: stored as SongRecord };
 			} catch {
-				return { record: emptySongRecord(id, new Date().toISOString()), reason: 'write-failed' };
+				return { record: emptySongRecord(id, new Date().toISOString()), reason: 'read-failed' };
 			}
 		},
 		async save(record, source) {
@@ -493,7 +522,13 @@ export function createIndexedDbDriver(db: IDBDatabase): StorageDriver {
 			async list() {
 				// Reads the RECORDS, which are kilobytes. The sources store is not
 				// touched, so listing a hundred songs never reads a hundred scores.
-				const stored = await getAllFrom<SongRecord>(db, SONGS_STORE);
+				let stored: SongRecord[];
+				try {
+					stored = await getAllFrom<SongRecord>(db, SONGS_STORE);
+				} catch {
+					// One record the browser cannot read refuses the whole read.
+					return listOneByOne(db);
+				}
 				// N.67 step 6: validated on the way past, so the drawer can mark the
 				// rows it cannot read. The store's own keyPath is `id`, so every
 				// value here has one whatever else is wrong with it.

@@ -39,6 +39,11 @@ export interface ExportDeps {
 	openId: string;
 	openRecord: SongRecord;
 	/**
+	 * True where the open document is a stand-in for a song that could not be read
+	 * (`SongDocument.readOnly`). Then the vault's answer is taken for it as well.
+	 */
+	openReadOnly?: boolean;
+	/**
 	 * THE WHOLE LOAD RESULT, not the record alone.
 	 *
 	 * N.67 step 6, design §4's salvage path. A record that failed validation
@@ -66,8 +71,8 @@ export interface ExportDeps {
 }
 
 export type ExportResult =
-	| { ok: true; bytes: Uint8Array; fileName: string; songs: number }
-	| { ok: false };
+	| { ok: true; bytes: Uint8Array; fileName: string; songs: number; unread: number }
+	| { ok: false; unread: number };
 
 /**
  * What a binder of more than one song is called.
@@ -89,6 +94,8 @@ export function libraryBinderName(today: string): string {
  * and nothing below branches on which.
  */
 export async function exportBinder(deps: ExportDeps): Promise<ExportResult> {
+	/** Songs the browser refused to read. Left out and counted: an empty song in their place would pass for a backup. */
+	let unread = 0;
 	try {
 		const songs: BinderSong[] = [];
 		for (const id of deps.ids) {
@@ -107,7 +114,12 @@ export async function exportBinder(deps: ExportDeps): Promise<ExportResult> {
 			// So the vault's answer decides: `raw` present means this song could not
 			// be read, and what it holds wins over anything the page is showing.
 			const loaded = await deps.load(id);
-			const record = id === deps.openId && loaded.raw === undefined ? deps.openRecord : loaded.record;
+			const live = id === deps.openId && !deps.openReadOnly && loaded.raw === undefined;
+			if (loaded.reason === 'read-failed' && !live) {
+				unread++;
+				continue;
+			}
+			const record = live ? deps.openRecord : loaded.record;
 			const source = await deps.loadSource(id);
 			// THE SINGER'S NAME WINS. Recomputing an auto-name here would ignore a
 			// rename, which is the one thing the library door exists to let them do.
@@ -123,7 +135,7 @@ export async function exportBinder(deps: ExportDeps): Promise<ExportResult> {
 			);
 		}
 		const carriesSettings = deps.settings !== undefined && Object.values(deps.settings).some((v) => v !== undefined);
-		if (songs.length === 0 && !carriesSettings) return { ok: false };
+		if (songs.length === 0 && !carriesSettings) return { ok: false, unread };
 
 		const bytes = await buildBinder({
 			songs,
@@ -138,11 +150,11 @@ export async function exportBinder(deps: ExportDeps): Promise<ExportResult> {
 			songs.length === 1 && !carriesSettings
 				? binderFileName(songs[0].name, deps.today)
 				: binderFileName(libraryBinderName(deps.today), deps.today);
-		return { ok: true, bytes, fileName, songs: songs.length };
+		return { ok: true, bytes, fileName, songs: songs.length, unread };
 	} catch {
 		// A read or a write that refused. Reported, never thrown: the caller has
 		// a sentence for this and the singer's library is untouched either way.
-		return { ok: false };
+		return { ok: false, unread };
 	}
 }
 
@@ -174,8 +186,12 @@ export interface ImportDeps {
 	 * (`index.ts`'s "a pointer naming a song that is not there yields an empty
 	 * record"). A check written on `load` would report "no collision" for every
 	 * song in the binder and overwrite the lot.
+	 *
+	 * NULL WHERE THE LIBRARY COULD NOT BE LISTED, and then nothing is written. An
+	 * empty list would say "no collision" for every song, and each one already in
+	 * the vault would be replaced without the singer being asked.
 	 */
-	existing: readonly SongSummary[];
+	existing: readonly SongSummary[] | null;
 	save: (record: SongRecord, source: SourceBytes | null) => Promise<{ ok: boolean }>;
 	/**
 	 * Write a song that could not be read, EXACTLY AS THE FILE CARRIES IT.
@@ -231,6 +247,7 @@ export async function importBinder(deps: ImportDeps): Promise<ImportOutcome> {
 		replacedOpen: false,
 		failed: false,
 	};
+	if (!deps.existing) return { ...outcome, failed: true };
 
 	// Both sets GROW as the run proceeds. A binder that carries the same song
 	// twice, or two songs sharing a name, must not collide with the library as

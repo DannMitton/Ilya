@@ -16,7 +16,7 @@
  */
 import type { Library } from './library';
 import type { FailureReason, Outcome, SongRecord } from './types';
-import { emptySongRecord } from './types';
+import { emptySongRecord, mustNotWrite } from './types';
 import type { PluralStore, SongSummary } from './driver';
 import { GLUED_MARK } from '../text/break-glue';
 
@@ -170,9 +170,13 @@ export function libraryRows(
 	// whatever is on screen, and the row drew that invented name beside a
 	// sentence promising the record had been left untouched. The two contradicted
 	// each other and the invented one was the lie: it can never be stored.
-	const live = stored.map((song) =>
-		song.id === open.id && !openIsReadOnly ? { ...song, name: open.name } : song,
-	);
+	// The open song's own failure is laid over its row, so the row speaks even where
+	// the list read the song a moment later, or was refused altogether.
+	const live = stored.map((song) => {
+		if (song.id !== open.id) return song;
+		const readFailure = song.readFailure ?? open.readFailure ?? null;
+		return openIsReadOnly ? { ...song, readFailure } : { ...song, name: open.name, readFailure };
+	});
 	if (!live.some((song) => song.id === open.id)) live.push(open);
 	return toRows(live, untitled);
 }
@@ -197,11 +201,19 @@ export function nameFor(record: SongRecord, others: readonly SongSummary[]): str
 
 /** Every song, newest work first. A driver that throws is an empty list, never a crash. */
 export async function listSongs(store: PluralStore | undefined): Promise<SongSummary[]> {
+	return (await listSongsOrNull(store)) ?? [];
+}
+
+/**
+ * `listSongs` for a caller about to WRITE: null where the list could not be read,
+ * which must not be mistaken for a library with nothing in it (`importBinder`).
+ */
+export async function listSongsOrNull(store: PluralStore | undefined): Promise<SongSummary[] | null> {
 	if (!store) return [];
 	try {
 		return sortSongs(await store.list());
 	} catch {
-		return [];
+		return null;
 	}
 }
 
@@ -240,7 +252,7 @@ export async function renameSong(library: Library, id: string, name: string): Pr
 	// REBUILT record over the damaged one, which is precisely the silent
 	// laundering the salvage path exists to prevent: the song would come back
 	// named, empty, and past saving.
-	if (loaded.reason === 'malformed' || loaded.reason === 'newer-schema') {
+	if (mustNotWrite(loaded.reason)) {
 		return { ok: false, reason: loaded.reason };
 	}
 	return library.save({ ...loaded.record, id, name });

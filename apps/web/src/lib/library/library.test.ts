@@ -572,7 +572,7 @@ describe('Library', () => {
 
 		expect(await library.save(seededRecord())).toEqual({ ok: false, reason: 'write-failed' });
 		const loaded = await library.load('test-song');
-		expect(loaded.reason).toBe('malformed');
+		expect(loaded.reason).toBe('read-failed');
 		expect(loaded.record.poem).toBe('');
 	});
 

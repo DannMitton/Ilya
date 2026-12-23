@@ -163,7 +163,10 @@
 				     still drawn: a rename is a write this song refuses, and deleting
 				     it is the singer's own choice to make. -->
 				<li class="song-note-row">
-					<p class="song-note">{song.readFailure === 'newer-schema' ? newerIlya : unreadable}</p>
+					<p class="song-note">{song.readFailure === 'newer-schema' ? newerIlya : song.readFailure === 'read-failed' ? t('song.readFailed', language) : unreadable}</p>
+					{#if song.readFailure === 'read-failed' && song.id === activeId}
+						<p class="song-note">{t('song.readFailed.open', language)}</p>
+					{/if}
 				</li>
 			{/if}
 		{/each}

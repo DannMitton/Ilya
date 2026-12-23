@@ -82,6 +82,7 @@
 		deleteSong,
 		libraryRows,
 		listSongs,
+		listSongsOrNull,
 		nameFor,
 		recognize,
 		renameSong,
@@ -2960,6 +2961,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			// Taken live: the document holds edits the vault has not seen, and a
 			// rename debounces like everything else.
 			openRecord: { ...doc.toRecord(), name: doc.name },
+			openReadOnly: doc.readOnly,
 			// THE WHOLE LOAD RESULT. A record that failed validation comes back with
 			// its raw stored value beside it, and that is what the binder carries:
 			// design §4's salvage path, which is the only way anything ever comes
@@ -2974,9 +2976,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			settings: withSettings ? collectSettings(deviceStorage()) : undefined,
 		});
 		if (!result.ok) {
-			binderError = t('binder.err.damaged', language);
+			binderError = t(result.unread > 0 ? 'song.readFailed' : 'binder.err.damaged', language);
 			return;
 		}
+		if (result.unread > 0) binderNotice = t(result.unread === 1 ? 'binder.unreadOne' : 'binder.unreadMany', language).replace('%s', String(result.unread));
 		const url = URL.createObjectURL(new Blob([result.bytes as BlobPart], { type: 'application/zip' }));
 		const anchor = document.createElement('a');
 		anchor.href = url;
@@ -3074,7 +3077,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			// The ids the vault ACTUALLY holds. `library.load` cannot answer this:
 			// an absent id yields an empty record rather than an error, so a check
 			// written on it would report "no collision" for every song in the file.
-			existing: await listSongs(library.plural),
+			existing: await listSongsOrNull(library.plural),
 			save: (record, source) => library.save(record, source),
 			// N.67 step 6. A song that could not be read in the origin it left is
 			// written back EXACTLY AS THE FILE CARRIES IT, with no stamp and no
@@ -3122,15 +3125,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 
 	const songRows = $derived(
 		libraryRows(
-			songs,
-			{
-				id: doc.id,
-				name: doc.name,
-				createdAt: doc.createdAt,
-				updatedAt: doc.createdAt,
-				fingerprint: doc.source?.fingerprint ?? null,
-			},
-			t('songs.untitled', language),
+			songs, doc.summary, t('songs.untitled', language),
 			// N.67 step 6: a song that cannot be written to keeps its STORED name
 			// in the list, never the live one, which for a damaged record is a name
 			// the page invented and can never save.
@@ -3197,6 +3192,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			noLyricsFile = null; scanBanners.reset();
 			restoreSource = restoreFrom(bytes);
 			doc = next;
+			revealUnread();
 			await refreshSongs();
 			/* A SWITCH IS NOT A BOOT. The singer just chose this song, so Ilya
 			   shows it to them rather than making them press Transcribe to see
@@ -3215,6 +3211,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			switching = false;
 		}
 	}
+
+	/** A song that could not be read is an empty page, and its row is what says so: open the band the row is in. */
+	const revealUnread = (): void => { if (doc.loadFailure === 'read-failed') sections.reveal(BAND_IDS.repertoire); };
 
 	async function handleNewSong(): Promise<void> {
 		// WRITTEN BEFORE IT IS OPENED, so a reload between the two finds a song
@@ -3694,6 +3693,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		} catch {
 			// localStorage unavailable
 		}
+		revealUnread();
 		/* N.108-5 (Dann 2026-09-07): at boot, text in the field is transcribed once the dictionary is ready. `loadDictionary` is not awaited, so this
 		   usually returns `wait` and the effect on `loaderState` spends it; a dictionary already in IndexedDB can be ready inside this tick. */
 		joinText('boot');

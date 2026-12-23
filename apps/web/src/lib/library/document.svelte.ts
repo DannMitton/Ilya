@@ -40,10 +40,11 @@ import {
 	type SongFields,
 } from './library';
 import { createLibraryChannel, type LibraryAnnouncement, type LibraryChannel } from './channel';
-import type { SourceBytes } from './driver';
+import type { SongSummary, SourceBytes } from './driver';
 import type { KeptReading } from '$lib/omr/stamp';
 import {
 	emptyMetadata,
+	mustNotWrite,
 	type FailureReason,
 	type LoadResult,
 	type MarkRow,
@@ -171,8 +172,8 @@ export class SongDocument {
 	/**
 	 * THIS SONG IS NEVER WRITTEN TO. N.67 step 6, design §4.
 	 *
-	 * A record that failed validation, or one saved by a newer Ilya, is never
-	 * overwritten and never deleted. The page still renders it, the singer can
+	 * A record that failed validation, one saved by a newer Ilya, or one the
+	 * browser refused to read (`mustNotWrite`) is never overwritten and never deleted. The page still renders it, the singer can
 	 * still export it, and every autosave stops at this flag.
 	 *
 	 * IT HAS TO BE HERE RATHER THAN AT THE DRIVER. The document rebuilds the
@@ -232,7 +233,7 @@ export class SongDocument {
 		this.name = loaded.name;
 		this.source = loaded.source;
 		this.loadFailure = loadFailure;
-		this.readOnly = loadFailure === 'malformed' || loadFailure === 'newer-schema';
+		this.readOnly = mustNotWrite(loadFailure);
 
 		this.#apply(loaded);
 
@@ -577,6 +578,18 @@ export class SongDocument {
 	/** For the page's notice, so the template holds no reason strings. */
 	get saveFailure(): FailureReason | null {
 		return this.saveState.status === 'failed' ? this.saveState.reason : null;
+	}
+
+	/** This song as a row of the drawer's list, live (`libraryRows`). */
+	get summary(): SongSummary {
+		return {
+			id: this.id,
+			name: this.name,
+			createdAt: this.createdAt,
+			updatedAt: this.createdAt,
+			fingerprint: this.source?.fingerprint ?? null,
+			readFailure: this.loadFailure === 'read-failed' ? 'read-failed' : null,
+		};
 	}
 
 	/** The record as it would be written right now. Step 5's binder reads this. */

@@ -25,7 +25,7 @@ import { LEGACY_SONG_ID } from './document.svelte';
 import { listSongs, nameFor } from './songs';
 import type { SongSummary } from './driver';
 import type { PointerState } from './notices';
-import type { FailureReason, LoadResult, SongRecord } from './types';
+import { mustNotWrite, type FailureReason, type LoadResult, type SongRecord } from './types';
 
 /**
  * A pointer, not data. Losing it loses nothing but which song opens first,
@@ -230,7 +230,7 @@ async function backfillName(
 	// on any record whose name is empty, and the rebuilt stand-in for a damaged
 	// record always has an empty name. Left as it was, the salvage path would
 	// have been destroyed at boot, before the singer touched anything.
-	if (reason === 'malformed' || reason === 'newer-schema') return;
+	if (mustNotWrite(reason)) return;
 	if (record.name !== '') return;
 	const named = nameFor(record, others);
 	if (named === '') return;

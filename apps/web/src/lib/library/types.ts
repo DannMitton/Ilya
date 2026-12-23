@@ -283,8 +283,24 @@ export type FailureReason =
 	| 'no-storage'
 	| 'quota-exceeded'
 	| 'write-failed'
+	| 'read-failed'
 	| 'malformed'
 	| 'newer-schema';
+
+/**
+ * Why a stored song may NOT BE WRITTEN TO, or false where a write is allowed.
+ *
+ * One rule for every place that could save: the document's autosave, a rename, and
+ * the boot's auto-name. In all three states the record in memory is a stand-in for
+ * something the vault still holds, so writing it would destroy the singer's song.
+ * `read-failed` is the browser refusing the read (2026-12-23, Dann's Chrome); the
+ * other two were read and could not be used whole (N.67 step 6, design §4).
+ */
+export function mustNotWrite(
+	reason: FailureReason | null | undefined,
+): reason is 'read-failed' | 'malformed' | 'newer-schema' {
+	return reason === 'read-failed' || reason === 'malformed' || reason === 'newer-schema';
+}
 
 /**
  * The record's own format version, which is what `schema` counts.

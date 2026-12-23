@@ -465,7 +465,7 @@ export class Library {
 		try {
 			found = await this.#driver.load(id);
 		} catch {
-			return { record: emptySongRecord(id, this.#now()), reason: 'malformed' };
+			return { record: emptySongRecord(id, this.#now()), reason: 'read-failed' };
 		}
 		const validated = validateRecord(found.record, id, this.#now());
 		// The driver's own reason wins: "no storage" is a truer account of what

@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,481 keys.
+   This file holds 1,484 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -26,7 +26,7 @@
    aid.            3  lib/components/ReadingAid.svelte
    analysis.       7  lib/analysis/analyze-score-adapter.ts (the broad-analysis note), lib/components/Drawer/bandState.ts (ANALYSIS's closed line)
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
-   binder.        13  lib/library/exchange.ts, lib/library/backup.ts, lib/components/Drawer/RootPanel.svelte
+   binder.        15  lib/library/exchange.ts, lib/library/backup.ts, lib/components/Drawer/RootPanel.svelte
    calib.        115  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
    capture.       67  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
    clitic.         3  no literal consumer found (lib/score/clitic-seat.ts does the seating)
@@ -71,11 +71,11 @@
    select.         5  lib/components/Drawer/SearchableSelect.svelte
    sheet.         19  the vowel-space sheet and the capture screen's readings list: lib/voice/chart/VowelSpaceSheet.svelte, lib/voice/VowelCapture.svelte
    shiftLyrics.    5  lib/score/CorrectionSurface.svelte
-   song.           2  lib/omr/scan.ts, lib/library/notices.ts, routes/+page.svelte
+   song.           4  lib/omr/scan.ts, lib/library/notices.ts, routes/+page.svelte
    songs.         15  routes/+page.svelte, lib/components/Drawer/SongList.svelte, lib/components/Drawer/bandState.ts
    source.         1  lib/components/Drawer/IntakePanel.svelte, lib/score/ingestion/ingest.ts
    station.        1  routes/+page.svelte
-   storage.        8  lib/library/notices.ts, lib/library/library.ts
+   storage.        7  lib/library/notices.ts, lib/library/library.ts
    stress.         9  `stressSourceLabel`, at the foot of this file
    tab.            5  lib/components/DeskHead.svelte, lib/components/Paper/RunningHeader.svelte, lib/insights/InsightsPane.svelte (LEGACY KEY: `tab.markedScore`)
    tempo.          4  lib/tempo/TempoControl.svelte, lib/tempo/TempoReceipt.svelte
@@ -1687,7 +1687,6 @@ const strings: Record<string, Record<Language, string>> = {
 	// DANN RULED IT DELETED 2026-08-18. Load's reasons now split rather than
 	// share: see 'song.unreadable' and 'song.newerIlya' below.
 	'storage.saveFailed.generic': { en: 'Your syllable placements could not be saved on this device. They will be lost when you close this tab.', fr: 'Vos syllabes n’ont pas pu être enregistrées sur cet appareil. Elles seront perdues lorsque vous fermerez cet onglet.' },
-	'storage.loadFailed': { en: 'Your saved syllable placements could not be read back.', fr: 'Vos syllabes enregistrées n’ont pas pu être relues.' },
 	// N.67 step 6, THE SWEEP. Design §4's failure handling, finalized in both
 	// languages. **Ratified by Dann as a whole table, 2026-08-18, French seen
 	// first, before a word of it entered the tree.** Singer-facing copy says
@@ -1723,6 +1722,13 @@ const strings: Record<string, Record<Language, string>> = {
 	// third sentence is the salvage path, and it is the whole reason the other
 	// two can be said honestly.
 	'song.unreadable': { en: 'This song could not be read. It has been left untouched. You can still export it.', fr: 'Ce chant n’a pas pu être lu. Il a été laissé intact. Vous pouvez tout de même l’exporter.' },
+	// A record the BROWSER refused to read (lane 184, 2026-12-23; it replaces
+	// 'storage.loadFailed', which named syllable placements only). The page shows
+	// an empty song and saves nothing over the stored one. The first line
+	// is drawn under the song's row in REPERTOIRE; '.open' follows it there while
+	// that song is the one on screen. AWAITING DANN'S RULING.
+	'song.readFailed': { en: 'Ilya could not read this song. It has been left untouched. Reload Ilya to try again.', fr: 'Ilya n’a pas pu lire ce chant. Il a été laissé intact. Rechargez Ilya pour réessayer.' },
+	'song.readFailed.open': { en: 'The page is empty, and anything you add to it will not be saved. To keep working, start a new song or open another one.', fr: 'La page est vide, et ce que vous y ajouterez ne sera pas enregistré. Pour continuer, créez un nouveau chant ou ouvrez-en un autre.' },
 	// A record whose `schema` exceeds what this code knows. Read-never, written
 	// never. Unlike 'binder.err.newer', a reload CAN deliver a newer Ilya here,
 	// because this is the app's own origin rather than a file from elsewhere.
@@ -1787,6 +1793,9 @@ const strings: Record<string, Record<Language, string>> = {
 	// singer's voices, personal glossary, and IPA preferences beside every song
 	// (`library/backup.ts`), so "all songs" undersold it. RULED BY DANN
 	// 2026-12-10; it was 'Export all songs' / 'Exporter tous les chants'.
+	// Lane 184: songs the browser refused to read, left out of the file. AWAITING DANN'S RULING.
+	'binder.unreadOne': { en: 'One song could not be read, so it is not in this file.', fr: 'Un chant n’a pas pu être lu; il n’est donc pas dans ce fichier.' },
+	'binder.unreadMany': { en: '%s songs could not be read, so they are not in this file.', fr: '%s chants n’ont pas pu être lus; ils ne sont donc pas dans ce fichier.' },
 	'binder.exportAll': { en: 'Export everything', fr: 'Tout exporter' },
 	// REVISED for N.67 step 6, walk finding W1, approved by Dann 2026-08-18. The
 	// dialog never named the song it was asking about, so two collisions in a

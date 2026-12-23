@@ -88,6 +88,37 @@ export function openDatabase(
 	});
 }
 
+/**
+ * Replace a database that holds NO STORES AT ALL with a whole one, at the SAME version.
+ *
+ * WHERE ONE COMES FROM (lane 184, measured in Chromium): opening a name that does not
+ * exist, with no version, creates it at version 1 and empty. Ilya never does that; a
+ * peek at storage by hand can. After it, `onupgradeneeded` never fires again at version
+ * 1, so every read and every save throws `NotFoundError` for good.
+ *
+ * WHY NOT REOPEN AT A HIGHER VERSION. An older Ilya opens at version 1 and would then
+ * be refused with `VersionError`. There is nothing in an empty database to preserve.
+ *
+ * DELETING IS SAFE ONLY BECAUSE OF THE LOCK. Two tabs can both see the empty database;
+ * without it, the slower one could delete what the faster one has rebuilt and saved
+ * into. Inside the lock the database is opened again and looked at again. Where the
+ * browser has no Web Locks this rejects, and the caller falls back.
+ *
+ * A TAB STILL HOLDING THE EMPTY DATABASE DELAYS THE DELETE until it closes. That is
+ * waited for and not reported; the caller brings its own timeout.
+ */
+export async function rebuildEmptyDatabase(name: string, version: number, stores: StoreSpec[]): Promise<IDBDatabase> {
+	const locks = typeof navigator === 'undefined' ? undefined : navigator.locks;
+	if (!locks) throw new DOMException('no Web Locks, so an empty database is left as it is', 'NotSupportedError');
+	return locks.request(`${name}:rebuild`, async () => {
+		const found = await openDatabase(name, version, stores);
+		if (found.objectStoreNames.length > 0) return found;
+		found.close();
+		await requestAsPromise(indexedDB.deleteDatabase(name));
+		return openDatabase(name, version, stores);
+	});
+}
+
 export async function getFrom<T>(db: IDBDatabase, store: string, key: IDBValidKey): Promise<T | undefined> {
 	const tx = db.transaction(store, 'readonly');
 	const value = await requestAsPromise<T | undefined>(tx.objectStore(store).get(key));
@@ -100,6 +131,29 @@ export async function getAllFrom<T>(db: IDBDatabase, store: string): Promise<T[]
 	const values = await requestAsPromise<T[]>(tx.objectStore(store).getAll());
 	await transactionAsPromise(tx);
 	return values;
+}
+
+/** Every primary key in a store, read without reading a single value. */
+export async function getKeysFrom(db: IDBDatabase, store: string): Promise<IDBValidKey[]> {
+	const tx = db.transaction(store, 'readonly');
+	const keys = await requestAsPromise(tx.objectStore(store).getAllKeys());
+	await transactionAsPromise(tx);
+	return keys;
+}
+
+/** What one index says about every record: primary key to index key. Reads no value either. */
+export function getIndexKeys(db: IDBDatabase, store: string, index: string): Promise<Map<IDBValidKey, IDBValidKey>> {
+	return new Promise((resolve, reject) => {
+		const found = new Map<IDBValidKey, IDBValidKey>();
+		const request = db.transaction(store, 'readonly').objectStore(store).index(index).openKeyCursor();
+		request.onerror = () => reject(request.error ?? new Error('idb cursor failed'));
+		request.onsuccess = () => {
+			const cursor = request.result;
+			if (!cursor) return resolve(found);
+			found.set(cursor.primaryKey, cursor.key);
+			cursor.continue();
+		};
+	});
 }
 
 export async function getAllByIndex<T>(
