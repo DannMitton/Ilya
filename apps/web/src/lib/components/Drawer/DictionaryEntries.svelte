@@ -186,7 +186,7 @@
 	.dict-note {
 		flex-basis: 100%;
 		font-size: 0.85rem;
-		color: var(--ink-secondary, #57534e);
+		color: var(--sage-ink);
 	}
 
 	.dict-meaning {
@@ -215,8 +215,8 @@
 	.dict-meaning-prints {
 		display: block;
 		font-family: var(--font-sans);
-		font-size: 0.72rem;
-		color: var(--ink-secondary, #57534e);
+		font-size: 0.8rem;
+		color: var(--sage-ink);
 	}
 
 	.dict-meaning[aria-pressed='true'] .dict-meaning-prints {

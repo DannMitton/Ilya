@@ -16,7 +16,7 @@ describe('the meanings of a card', () => {
 		expect(parts('month; moon; moon', 'month')).toEqual([{ text: 'month', print: 'month', opening: true }, { text: 'moon', print: 'moon' }]);
 	});
 	it('French prints a lower-case letter, as the short glosses do; a name and an acronym keep theirs', () => {
-		expect(parts('mois; Lune', 'mois', 'fr')[1]).toEqual({ text: 'Lune', print: 'lune' });
+		expect(parts('mois; Lune', 'mois', 'fr')[1]).toEqual({ text: 'lune', print: 'lune' });
 		expect(parts('Aline; Alina', 'Aline', 'fr', { p: 'name' })[1].print).toBe('Alina');
 		expect(parts('ça va; OK', 'ça va', 'fr')[1].print).toBe('OK');
 	});

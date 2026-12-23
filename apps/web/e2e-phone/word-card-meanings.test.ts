@@ -4,7 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { choosePage } from './phone-view';
 
-for (const [language, words, tapped, printed, back] of [['en', 'месяц', 'moon', 'moon', 'month'], ['fr', 'месяц', 'Lune', 'lune', 'mois']] as const) {
+for (const [language, words, tapped, printed, back] of [['en', 'месяц', 'moon', 'moon', 'month'], ['fr', 'месяц', 'lune', 'lune', 'mois']] as const) {
 	test(`${language}: tap ${tapped}, then ${back}`, async ({ page }) => {
 		await page.addInitScript((l) => localStorage.setItem('ilya:language', l), language);
 		await page.goto('/');

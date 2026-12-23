@@ -97,7 +97,7 @@ export function cardReading(word: CardWord, entry: DictionaryEntry, lang: GlossL
 			if (text.startsWith('[')) label = text;
 		} else if (!parts.some((p) => same(p.text, text))) {
 			// A later meaning that prints the same letters offers no choice: it is there to read.
-			parts.push(parts.some((p) => p.print !== undefined && same(p.print, print)) ? { text } : { text, print, ...(resolved.machine ? { machine: true } : {}) });
+			parts.push(parts.some((p) => p.print !== undefined && same(p.print, print)) ? { text } : { text: pageCase(text, lang, entry.p), print, ...(resolved.machine ? { machine: true } : {}) });
 		}
 	}
 	if (page.text) {

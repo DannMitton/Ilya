@@ -85,7 +85,7 @@ test('French: вина́, guilt, prints « culpabilité, faute »; a reading wit
 	await noTorso(page);
 });
 
-for (const [language, opening, other, printed] of [['en', 'month', 'moon', 'moon'], ['fr', 'mois', 'Lune', 'lune']] as const) {
+for (const [language, opening, other, printed] of [['en', 'month', 'moon', 'moon'], ['fr', 'mois', 'lune', 'lune']] as const) {
 	test(`${language}: месяц prints the meaning tapped, on this word alone; it survives a reload, and the opening meaning undoes it`, async ({ page }) => {
 		await open(page, language, 'месяц месяц');
 		await expect(meaning(page, opening)).toHaveAttribute('aria-pressed', 'true');
@@ -125,7 +125,7 @@ test('a meaning of another stress brings the stress, and a new stress clears the
 
 test('a long meaning says what the page prints, and words the singer types keep the person', async ({ page }) => {
 	await open(page, 'en', 'как');
-	await expect(meaning(page, /^as, however/)).toContainText('On the page: as, however, however');
+	await expect(meaning(page, /^as, however/)).toContainText('Under the word: as, however, however');
 	await meaning(page, /^as, however/).click();
 	await expect(gloss(page)).toHaveText('as, however, however');
 	await page.locator('.dict-gloss-input').fill('the way');

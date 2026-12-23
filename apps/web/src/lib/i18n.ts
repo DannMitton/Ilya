@@ -854,7 +854,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'inspector.dictCapacity':       { en: 'Maximum 20 characters',         fr: 'Maximum de 20 caractères' },
 	'inspector.dictChoose':        { en: 'Use this reading:',           fr: 'Utiliser cette lecture\u00a0:' },
 	// Lane 183, NOT RULED YET: before the 20 characters a longer meaning prints as, inside its button.
-	'inspector.meaningPrints':     { en: 'On the page:',                 fr: 'Sur la page\u00a0:' },
+	'inspector.meaningPrints':     { en: 'Under the word:',              fr: 'Sous le mot\u00a0:' },
 
 	// ── Grayson positional labels (Ribbon syllable group headers) ──
 	'ribbon.stressed':             { en: 'stressed',                     fr: 'tonique' },
