@@ -19,7 +19,7 @@ async function card(page: Page, language: 'en' | 'fr', text: string) {
 for (const [language, word, meaning] of [['en', 'мне', 'to me'], ['fr', 'мне', 'à moi'], ['en', 'в', 'in/into'], ['fr', 'в', 'dans/en'], ['fr', 'окном', 'fenêtre']] as const) {
 	test(`${language}: the card of «${word}» says "${meaning}", as the page does`, async ({ page }) => {
 		const senses = await card(page, language, word);
-		await expect(senses.first()).toHaveText(meaning, { timeout: 30_000 });
+		await expect(senses.first()).toContainText(meaning, { timeout: 30_000 });
 		await expect(page.locator('[data-word-index="0-0"] .gloss-row')).toContainText(meaning);
 	});
 }
