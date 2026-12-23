@@ -1726,7 +1726,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// 'storage.loadFailed', which named syllable placements only). The page shows
 	// an empty song and saves nothing over the stored one. The first line
 	// is drawn under the song's row in REPERTOIRE; '.open' follows it there while
-	// that song is the one on screen. AWAITING DANN'S RULING.
+	// that song is the one on screen. RULED BY DANN 2026-12-23.
 	'song.readFailed': { en: 'Ilya could not read this song. It has been left untouched. Reload Ilya to try again.', fr: 'Ilya n’a pas pu lire ce chant. Il a été laissé intact. Rechargez Ilya pour réessayer.' },
 	'song.readFailed.open': { en: 'The page is empty, and anything you add to it will not be saved. To keep working, start a new song or open another one.', fr: 'La page est vide, et ce que vous y ajouterez ne sera pas enregistré. Pour continuer, créez un nouveau chant ou ouvrez-en un autre.' },
 	// A record whose `schema` exceeds what this code knows. Read-never, written
@@ -1793,7 +1793,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// singer's voices, personal glossary, and IPA preferences beside every song
 	// (`library/backup.ts`), so "all songs" undersold it. RULED BY DANN
 	// 2026-12-10; it was 'Export all songs' / 'Exporter tous les chants'.
-	// Lane 184: songs the browser refused to read, left out of the file. AWAITING DANN'S RULING.
+	// Lane 184: songs the browser refused to read, left out of the file. RULED BY DANN 2026-12-23.
 	'binder.unreadOne': { en: 'One song could not be read, so it is not in this file.', fr: 'Un chant n’a pas pu être lu; il n’est donc pas dans ce fichier.' },
 	'binder.unreadMany': { en: '%s songs could not be read, so they are not in this file.', fr: '%s chants n’ont pas pu être lus; ils ne sont donc pas dans ce fichier.' },
 	'binder.exportAll': { en: 'Export everything', fr: 'Tout exporter' },
