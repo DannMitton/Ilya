@@ -65,7 +65,8 @@ export const UNDERLAY_READER = 'underlay@9';
  * from the page as it is drawn NOW, so a reading kept from the unturned page would point at the wrong place on it: a reading kept
  * before `ink@1` is read again once. Lane 175's reader bump (`0.2.0-ilya.8`) spends the same re-read where both ship together.
  * `ink@2` is a typeset PDF's page, drawn with every sign of its fonts in every browser (`reader/page-pdf.ts`, `reader/pdf-fonts-drawn.ts`): a
- * browser without `Math.sumPrecise` had left them out, so a reading kept as `ink@1` is read again once.
+ * browser without `Math.sumPrecise` had left them out, so a reading kept as `ink@1` is read again once. It is also
+ * the page's words, taken from the PDF's own text (`reader/printed-words.ts`).
  */
 export const PAGE_INK = 'ink@2';
 

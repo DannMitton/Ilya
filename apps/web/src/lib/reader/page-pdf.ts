@@ -32,6 +32,7 @@
 
 import { greyscaleCanvasToPng } from './page-image';
 import { undrawnFont } from './pdf-fonts-drawn';
+import { printedWords, type PrintedWord, type TextItemLike } from './printed-words';
 
 /** Thrown where the PDF cannot be opened or has no pages. */
 export class PdfUnreadableError extends Error {
@@ -198,6 +199,22 @@ async function textItems(page: PdfPage): Promise<Awaited<ReturnType<PdfPage['get
 	}
 }
 
+/** The page's words as the PDF's own text, in the picture's pixels; none where the page holds a picture or invisible text, or cannot say. */
+async function wordsOnPage(pdfjs: Pdfjs, page: PdfPage, viewport: ReturnType<PdfPage['getViewport']>): Promise<PrintedWord[]> {
+	try {
+		const { OPS } = pdfjs;
+		const ops = await page.getOperatorList();
+		const pictures = new Set<number>([OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintImageMaskXObject, OPS.paintImageXObjectRepeat, OPS.paintImageMaskXObjectGroup, OPS.paintImageMaskXObjectRepeat, OPS.paintInlineImageXObjectGroup]);
+		const INVISIBLE = 3;
+		if (ops.fnArray.some((fn, i) => pictures.has(fn) || (fn === OPS.setTextRenderingMode && ops.argsArray[i]?.[0] === INVISIBLE))) return [];
+		const items = await textItems(page);
+		return printedWords(items.filter((i) => 'str' in i) as TextItemLike[], (x, y) => viewport.convertToViewportPoint(x, y) as number[]);
+	} catch (err) {
+		console.info(`[omr] the PDF's own text was not read: ${messageOf(err)}`);
+		return [];
+	}
+}
+
 /**
  * Rasterize a PDF to greyscale PNG ink, in page order.
  *
@@ -215,11 +232,14 @@ async function textItems(page: PdfPage): Promise<Awaited<ReturnType<PdfPage['get
  * cover-page search (`score/ingestion/first-staved-page.ts`) look at one page
  * at a time without opening the PDF again for each, and without rendering
  * pages after the one it wanted.
+ *
+ * `onWords`, when given, is told the words each page holds as text (`printed-words.ts`): none for a scan.
  */
 export async function rasterizePdf(
 	file: File,
 	maxPages?: number,
-	stop?: (ink: ArrayBuffer, page: number) => boolean | Promise<boolean>
+	stop?: (ink: ArrayBuffer, page: number) => boolean | Promise<boolean>,
+	onWords?: (page: number, words: PrintedWord[]) => void
 ): Promise<ArrayBuffer[]> {
 	const bytes = new Uint8Array(await file.arrayBuffer());
 
@@ -243,7 +263,7 @@ export async function rasterizePdf(
 	// fails the fallback `import()` too, and paints NOTHING: a correctly sized,
 	// entirely white page with no error thrown anywhere the app can see it. The
 	// trailing slash is required, because pdf.js appends filenames directly.
-	const { doc, close } = await openPdf(bytes, true);
+	const { pdfjs, doc, close } = await openPdf(bytes, true);
 
 	try {
 		if (doc.numPages < 1) throw new PdfUnreadableError('this PDF has no pages');
@@ -292,6 +312,7 @@ export async function rasterizePdf(
 				const undrawn = undrawnFont(page.commonObjs);
 				if (undrawn) throw new PdfSignsUndrawnError(`page ${n}: ${undrawn}`);
 				pages.push(await greyscaleCanvasToPng(canvas, ctx));
+				if (onWords) onWords(n, await wordsOnPage(pdfjs, page, viewport));
 				if (stop && (await stop(pages[pages.length - 1], n))) return pages;
 			} finally {
 				page.cleanup();

@@ -12,6 +12,7 @@
  * here, with dynamic `import()`, so a drop of any other kind pays for neither.
  */
 import { toGreyscalePng } from '$lib/reader/page-image';
+import { keepPrintedWords, type PrintedWord } from '$lib/reader/printed-words';
 import type { OmrProgress, OmrReadResult } from './homr-reader';
 import type { KeptReading } from './stamp';
 import { maybeMeasureStrips } from './band-strip';
@@ -37,10 +38,11 @@ export async function readScan(
 	onProgress?: (p: OmrProgress) => void,
 ): Promise<OmrReadResult> {
 	let inks: ArrayBuffer[];
+	const words: PrintedWord[][] = [];
 	try {
 		if (kind === 'pdf') {
 			const { rasterizePdf } = await import('$lib/reader/page-pdf');
-			inks = await rasterizePdf(file);
+			inks = await rasterizePdf(file, undefined, undefined, (page, printed) => (words[page - 1] = printed));
 		} else {
 			inks = [await toGreyscalePng(file)];
 		}
@@ -48,10 +50,9 @@ export async function readScan(
 		return { ok: false, error: (err as { code?: unknown } | null)?.code === 'PDF_SIGNS_UNDRAWN' ? SIGNS_UNDRAWN : 'bad_input', log: describeError(err) };
 	}
 	const { readScanPages } = await import('./homr-reader');
-	return readScanPages(
-		inks.map((ink) => new Blob([ink], { type: 'image/png' })),
-		onProgress,
-	);
+	const pages = inks.map((ink) => new Blob([ink], { type: 'image/png' }));
+	pages.forEach((page, i) => keepPrintedWords(page, words[i] ?? []));
+	return readScanPages(pages, onProgress);
 }
 
 /** What `readScanAsScore` asks of the component that owns the screen. */
