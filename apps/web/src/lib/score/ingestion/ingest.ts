@@ -32,6 +32,7 @@ import {
 	type ParseError,
 	type ParseResult,
 	type ParseWarning,
+	READ_SCAN_ORIGIN,
 	type ScoreParser,
 	type SourceOrigin,
 } from '@ilya/score-parser';
@@ -85,7 +86,7 @@ export const fidelityBanner = (p: IngestProvenance): 'denigma' | null => {
 export type NoLyricsNoticeKey = 'upload.banner.noLyrics' | 'upload.banner.noLyricsScan';
 
 export const noLyricsNoticeKey = (p: IngestProvenance, origin: SourceOrigin): NoLyricsNoticeKey =>
-	origin === 'homr-musicxml-from-image' ? 'upload.banner.noLyricsScan' : 'upload.banner.noLyrics';
+	origin === READ_SCAN_ORIGIN ? 'upload.banner.noLyricsScan' : 'upload.banner.noLyrics';
 
 /**
  * N.135 stage 2b, brief r5 step 2. The drawer's message for a scan, which is
@@ -104,7 +105,7 @@ export type ScanNoticeKey = NoLyricsNoticeKey | 'upload.banner.wordsPartlyRead' 
  * no-words and partly-read banners, in the same slot, and it is shown again for each scan because the origin is read from
  * the score that is open. It relates to `scanNotice` (the other banners) and `ScanBanner.svelte`.
  */
-export const readerNoticeKey = (origin: SourceOrigin | undefined): 'upload.banner.reader' | null => (origin === 'homr-musicxml-from-image' ? 'upload.banner.reader' : null);
+export const readerNoticeKey = (origin: SourceOrigin | undefined): 'upload.banner.reader' | null => (origin === READ_SCAN_ORIGIN ? 'upload.banner.reader' : null);
 
 /**
  * The message a parse earns, and the text its `%s`-or-bars slot is filled

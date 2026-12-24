@@ -80,6 +80,7 @@ import { adoptPickupMeter } from './pickup';
 import { addFrac, frac, fracCompare, subFrac, ZERO } from './fraction';
 import { isNoteBase, NOTE_VALUES } from './note-values';
 import { isStep } from './pitch';
+import { READ_SCAN_ORIGIN } from './printed-marks';
 import { isUnprinted, pairSlurs, readNoteNotations, readPrintedAccidental, unmarkUnprintedPart, unprintedNotesWarning } from './notations';
 import { markDoubleBars } from './barline-style';
 import { extendHoldsLine, extenderNotes } from './extender-span';
@@ -1052,7 +1053,7 @@ function readWorkMetadata(scorePartwise: XmlEl): WorkMetadata | undefined {
 function resolveOrigin(
 	software: string,
 ): { origin: ParsedScore['source']['origin']; fidelity: ParsedScore['source']['fidelity'] } {
-	if (software.includes('homr')) return { origin: 'homr-musicxml-from-image', fidelity: 'medium' };
+	if (software.includes('homr')) return { origin: READ_SCAN_ORIGIN, fidelity: 'medium' };
 	if (software.includes('pdftomusic')) return { origin: 'pdftomusic-pro-musicxml-from-vector-pdf', fidelity: 'high' };
 	if (software.includes('musescore')) return { origin: 'musescore-cli-musicxml-from-mscz', fidelity: 'high' };
 	return { origin: 'musicxml-direct', fidelity: 'native' };

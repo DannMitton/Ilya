@@ -221,5 +221,5 @@ export {
   type TempoLanguage,
 } from './tempo-lexicon';
 export * from './ring-geometry';
-export { isReadScan, drawsKindOn, drawsOnEvent } from './printed-marks';
+export { READ_SCAN_ORIGIN, isReadScan, drawsKindOn, drawsOnEvent } from './printed-marks';
 export { keySignatureAlter, accidentalDrawn, advanceAccidentalState, carryIntoMeasure, newAccidentalCarry, type AccidentalDrawn } from './accidental-carry';
