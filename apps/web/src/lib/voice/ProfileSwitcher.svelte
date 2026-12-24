@@ -26,6 +26,7 @@
 	 *   reads its own strings from the dictionary.
 	 */
 	import { t, type Language } from '$lib/i18n';
+	import { fill } from '$lib/phrasing';
 
 	interface VoiceMeta {
 		id: string;
@@ -284,7 +285,7 @@
 				{/if}
 				{#if confirmingDelete}
 					<div class="ps-confirm">
-						<p>{T('calib.switcher.deleteConfirm').replace('{name}', active?.name ?? '')}</p>
+						<p>{fill(T('calib.switcher.deleteConfirm'), { name: active?.name ?? '' })}</p>
 						<div class="ps-verbs">
 							<button type="button" onclick={confirmDelete}>{T('calib.switcher.deleteButton')}</button>
 							<button type="button" onclick={() => (confirmingDelete = false)}>{T('calib.switcher.keepButton')}</button>

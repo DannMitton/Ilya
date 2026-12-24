@@ -20,6 +20,11 @@ export function fillSlots(template: string, values: readonly (string | number)[]
 	return template.replace(/%s/g, (slot) => (next < values.length ? String(values[next++]) : slot));
 }
 
+/** The template with its lettered blanks (`%m`, `%v`) replaced by the value under each letter, in one pass. One with no value is left as written. */
+export function fillMarks(template: string, values: Readonly<Record<string, string | number>>): string {
+	return template.replace(/%([a-z])/g, (blank, letter: string) => (letter in values ? String(values[letter]) : blank));
+}
+
 /**
  * The separator before item `idx` in a natural-language list. N.34: the
  * joins are dictionary keys, because English takes the Oxford comma

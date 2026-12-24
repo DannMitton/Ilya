@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { deBefore, fill, fillSlots, joinList } from './phrasing';
+import { deBefore, fill, fillMarks, fillSlots, joinList } from './phrasing';
 
 describe('fill', () => {
 	it('fills every blank, and the same blank twice', () => {
@@ -19,6 +19,14 @@ describe('fillSlots', () => {
 		expect(fillSlots('%s / %s placed', [37, 94])).toBe('37 / 94 placed');
 		expect(fillSlots('%s / %s', [1])).toBe('1 / %s');
 		expect(fillSlots('%s')).toBe('%s');
+	});
+});
+
+describe('fillMarks', () => {
+	it('fills by letter, in one pass, and leaves a letter with no value', () => {
+		expect(fillMarks('m. %m, verse %v', { m: '12a', v: 2 })).toBe('m. 12a, verse 2');
+		expect(fillMarks('m. %m', { m: '%m $&' })).toBe('m. %m $&');
+		expect(fillMarks('system %s of %t', { s: 1 })).toBe('system 1 of %t');
 	});
 });
 

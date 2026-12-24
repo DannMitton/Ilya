@@ -4,7 +4,7 @@
 	import { isModernVowelLetter } from '@ilya/dictionary';
 	import { applyNotationPreferences } from '@ilya/phonology';
 	import type { NotationPreferences } from '@ilya/phonology';
-	import { t, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
+	import { t, tv, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
 	import { glossToWrite, type GlossEdit, type ResolvedGloss } from '$lib/text/gloss-edit'; import DictionaryEntries from './DictionaryEntries.svelte'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
 
 	import { openSyllabify, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils'; import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
@@ -81,7 +81,7 @@
 	// word the singer set aside still draws it, ticked (rhyme lane 49, Fable amendment 4).
 	const readingBoxes = $derived<ReadingBox[]>([
 		...(canSpotToggle ? [{ id: 'spot' as const, label: spotCheckboxLabel, checked: spotReconstituted, onchange: () => onspotrecontoggle?.() }] : []),
-		...(word.rhymePartner !== undefined ? [{ id: 'rhyme' as const, label: t('inspector.rhyme.stage', language), note: t(rhymeSetAside ? 'inspector.rhyme.setAside' : 'inspector.rhyme.inForce', language).replace('{word}', word.rhymePartner), checked: rhymeSetAside, onchange: () => onrhymetoggle?.() }] : []),
+		...(word.rhymePartner !== undefined ? [{ id: 'rhyme' as const, label: t('inspector.rhyme.stage', language), note: tv(rhymeSetAside ? 'inspector.rhyme.setAside' : 'inspector.rhyme.inForce', language, { word: word.rhymePartner }), checked: rhymeSetAside, onchange: () => onrhymetoggle?.() }] : []),
 	]);
 
 	// Per-entry reconstituted IPA map (index → reconstituted IPA for entries that differ)

@@ -15,6 +15,7 @@
 	 * A document: nothing here is clickable or focusable.
 	 */
 	import { pitchToMidi, spellPitch, type Pitch } from '@ilya/score-parser';
+	import { fill } from '$lib/phrasing';
 	import { t, type Language } from '$lib/i18n';
 	import { italicRuns, withoutItalics } from '$lib/italics';
 	import { pitchName } from '$lib/voice/note-picker';
@@ -201,7 +202,7 @@
 			{#if bracket && typedTessitura}
 				<path class="bracket" d="M{BRACKET_X - 4} {bracket.top} H{BRACKET_X} V{bracket.bottom} H{BRACKET_X - 4}"></path>
 				<text class="bracket-name bracket-label" x={BRACKET_X + 6} y={bracket.mid - 2 - (LEAD / 2) * (lines.length - 1)}>{#each lines as ln, k (k)}<tspan x={BRACKET_X + 6} dy={k === 0 ? 0 : LEAD}>{ln}</tspan>{/each}</text>
-				<text class="bracket-name" x={BRACKET_X + 6} y={bracket.mid + 10 + (LEAD / 2) * (lines.length - 1)}>{t('insights.fit.span', language).replace('{low}', N(typedTessitura.low)).replace('{high}', N(typedTessitura.high))}</text>
+				<text class="bracket-name" x={BRACKET_X + 6} y={bracket.mid + 10 + (LEAD / 2) * (lines.length - 1)}>{fill(t('insights.fit.span', language), { low: N(typedTessitura.low), high: N(typedTessitura.high) })}</text>
 			{/if}
 		</g>
 	</svg>

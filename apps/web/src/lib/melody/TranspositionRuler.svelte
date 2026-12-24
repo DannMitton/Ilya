@@ -43,6 +43,7 @@
 	 * has room to centre (`slideWindow`).
 	 */
 	import { untrack } from 'svelte';
+	import { fill } from '$lib/phrasing';
 	import type { KeyChoice } from '@ilya/score-parser';
 	import { t, type Language } from '$lib/i18n';
 	import {
@@ -103,7 +104,7 @@
 			...(isHome(stop, printed) ? [t('key.band.backToPrinted', language)] : []),
 		].join('. ');
 	const respell = (stop: KeyChoice) =>
-		t('key.ruler.respell', language).replace('{tonic}', stopLabel(stop, printed, language));
+		fill(t('key.ruler.respell', language), { tonic: stopLabel(stop, printed, language) });
 
 	/** The readout, with "Ilya's recommendation" set apart as the drawing sets it. */
 	const line = $derived.by(() => {

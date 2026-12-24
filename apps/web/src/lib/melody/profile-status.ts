@@ -8,6 +8,7 @@
  * whether the profile is complete) and a language in, strings out.
  */
 import { t, type Language } from '$lib/i18n';
+import { fill } from '$lib/phrasing';
 import type { Vowel } from '$lib/voice/engine/types';
 
 // Counts are spelled out in the locked copy's register ("Seven vowels
@@ -42,5 +43,5 @@ export function statusLineFor(
 	void core;
 	return !personal || sampledCount === 0
 		? T('profile.statusSetPlain')
-		: T('profile.statusSetMeasuredPlural').replace('{count}', countWord(sampledCount, language).toLowerCase());
+		: fill(T('profile.statusSetMeasuredPlural'), { count: countWord(sampledCount, language).toLowerCase() });
 }

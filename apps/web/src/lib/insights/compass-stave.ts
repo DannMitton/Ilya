@@ -11,6 +11,7 @@
  * without a canvas.
  */
 import { diatonicOf, smuflFontSizePx, spToPx } from '@ilya/score-parser';
+import { fill } from '$lib/phrasing';
 import { t, type Language } from '$lib/i18n';
 import { pitchName } from '$lib/voice/note-picker';
 import type { TessituragramModel } from './tessituragram';
@@ -83,7 +84,7 @@ export function layoutCompassStave(
 		return { pitch: n.pitch, x: n.x, y: y(d), ledgers: ledgers.map(y), accX: n.pitch.alter ? n.x - headHalf - 2 - (acc ? sp(acc.widthSp) : 7) : null };
 	});
 
-	const words = t('insights.fit.compass', language).replace('{low}', pitchName(low, language)).replace('{high}', pitchName(high, language));
+	const words = fill(t('insights.fit.compass', language), { low: pitchName(low, language), high: pitchName(high, language) });
 	const textW = measure(words, LABEL, 500);
 	const width = Math.max(staveRight, textW);
 	const offset = width - staveRight;

@@ -53,7 +53,7 @@
 	import { withSingerTempo } from '$lib/tempo/singer-tempo';
 	import type { OctaveReading, TempoChoice } from '$lib/library/types';
 	import { readingClef } from '$lib/score/clef-choice';
-	import { t, type Language } from '$lib/i18n';
+	import { t, tv, type Language } from '$lib/i18n';
 	import { isPersonal, isSung, stableCore } from '$lib/voice/engine/sung';
 	import { TOUR_ORDER } from '$lib/voice/chart/tour';
 	import type { Vowel, CalibratedFormant, VoiceCharacteristics } from '$lib/voice/engine/types';
@@ -919,7 +919,7 @@
 			<article
 				class="paper-page profile-page score-page"
 				style="width: {dims.width}px; height: {dims.height}px;"
-				aria-label={T('profile.scorePageAria').replace('{n}', String(i + 1)).replace('{total}', String(scorePages.length))}
+				aria-label={tv('profile.scorePageAria', language, { n: i + 1, total: scorePages.length })}
 			>
 				{#if i === 0}
 					<RunningHeader headerText="" {tabName} accentInk="var(--lavender-ink)" tabOnly />

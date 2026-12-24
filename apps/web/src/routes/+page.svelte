@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
+	import { fillSlots } from '$lib/phrasing';
 	import { updated } from '$app/state';
 	import { startUpdateChecks, refreshToNewVersion } from '$lib/update-check';
 	import type { NotationPreferences } from '@ilya/phonology';
@@ -24,8 +25,8 @@
 		shiftToNextOpenNote,
 		placeSyllable,
 		nextOpenSyllableTarget,
-		type PairingMap,
 		slotKey,
+		type PairingMap,
 		type ShiftDirection,
 		type Slot,
 	} from '$lib/score/pairings';
@@ -175,8 +176,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		diffWordGrid,
 		emptyDiff,
 		rekeyByWord,
-		type TextDiff,
 		wordKey as keyOfWord,
+		type TextDiff,
 	} from '$lib/text-diff';
 	import { reseatByDiff } from '$lib/score/reseat';
 	import {
@@ -1093,7 +1094,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			const name = gapAnchorName;
 			return name === null
 				? t('loupe.gapHead', language)
-				: t('loupe.gap', language).replace('%s', name);
+				: fillSlots(t('loupe.gap', language), [name]);
 		}
 		/* A REST LEADS WITH THE WORD AND SHOWS NO PITCH, and the readout names the
 		   dot STATE in words ("Dotted quarter", row 133), which is what makes the
@@ -1140,8 +1141,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		const beat = !b
 			? undefined
 			: b.pulse === undefined
-				? t('loupe.beat', language).replace('%b', String(b.beat))
-				: t('loupe.beatPulse', language).replace('%b', String(b.beat)).replace('%p', String(b.pulse));
+				? fillSlots(t('loupe.beat', language), [b.beat])
+				: fillSlots(t('loupe.beatPulse', language), [b.beat, b.pulse]);
 		const parts = valueParts({ isRest: selectedIsRest, label: selectedLabel, base: selectedBase, dots: selectedDots, language, word: durationWord, beat });
 		return parts.join(' \u00b7 ');
 	});
@@ -2676,7 +2677,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			pendingArrival = { ingested, file, orphaned, total: stored.length };
 			void askToReplace(
 				t('replace.title', language),
-				t('replace.body', language).replace('%s', String(orphaned)).replace('%s', String(stored.length)),
+				fillSlots(t('replace.body', language), [orphaned, stored.length]),
 				[
 					{
 						label: t('replace.replace', language),
@@ -2980,7 +2981,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			binderError = t(result.unread > 0 ? 'song.readFailed' : 'binder.err.damaged', language);
 			return;
 		}
-		if (result.unread > 0) binderNotice = t(result.unread === 1 ? 'binder.unreadOne' : 'binder.unreadMany', language).replace('%s', String(result.unread));
+		if (result.unread > 0) binderNotice = fillSlots(t(result.unread === 1 ? 'binder.unreadOne' : 'binder.unreadMany', language), [result.unread]);
 		const url = URL.createObjectURL(new Blob([result.bytes as BlobPart], { type: 'application/zip' }));
 		const anchor = document.createElement('a');
 		anchor.href = url;
@@ -3038,8 +3039,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		return new Promise((resolve) => {
 			collisionResolve = resolve;
 			void askToReplace(
-				t(`${prefix}.title`, language).replace('%s', name),
-				t(`${prefix}.body`, language).replace('%s', mineAt.slice(0, 10)).replace('%s', theirsAt.slice(0, 10)),
+				fillSlots(t(`${prefix}.title`, language), [name]),
+				fillSlots(t(`${prefix}.body`, language), [mineAt.slice(0, 10), theirsAt.slice(0, 10)]),
 				[
 					{ label: k('take'), destructive: true, run: () => settleCollision('take') },
 					{ label: k('both'), run: () => settleCollision('both') },
@@ -3092,7 +3093,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// Ilya 2027: then the voices, glossary, and IPA preferences, by `backup.ts`'s rules (it adds and never quietly overwrites).
 		const kept = await restoreSettings({ settings: read.settings, storage: deviceStorage(), ask: askVoiceCollision, newId: newVoiceId });
 		if (outcome.failed || kept.failed) binderError = t('songs.err.write', language);
-		const said = [importNoticeKey(outcome), voiceNoticeKey(kept)].flatMap((n) => (n ? [t(n.key, language).replace('%s', String(n.count))] : []));
+		const said = [importNoticeKey(outcome), voiceNoticeKey(kept)].flatMap((n) => (n ? [fillSlots(t(n.key, language), [n.count])] : []));
 		binderNotice = said.length > 0 ? said.join(' ') : binderError ? null : t('binder.importedPlain', language);
 		if (kept.glossaryAdded > 0) glossary.reload();
 		if (kept.voicesChanged) voiceEpoch += 1; // the voice panel reads its store once, so it is remounted on the new one
@@ -3261,7 +3262,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		if (!row) return;
 		void askToReplace(
 			t('songs.deleteTitle', language),
-			t('songs.deleteBody', language).replace('%s', row.label),
+			fillSlots(t('songs.deleteBody', language), [row.label]),
 			[
 				{ label: t('songs.deleteConfirm', language), destructive: true, run: () => void commitDelete(id) },
 				{ label: t('binder.exportFirst', language), run: () => void handleExport(id), keepOpen: true },
@@ -4214,7 +4215,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 						     palette this re-cut replaces. -->
 						{#if orphanCount > 0}
 							<p>
-								{t('notation.orphans', language).replace('%s', String(orphanCount))}
+								{fillSlots(t('notation.orphans', language), [orphanCount])}
 							</p>
 						{/if}
 					{/if}
@@ -4224,7 +4225,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 						     the score just uploaded. Twins the drift surface in
 						     restraint, and unstyled on purpose like its neighbours. -->
 						<p>
-							{t('station.orphaned', language).replace('%s', String(orphanedCount))}
+							{fillSlots(t('station.orphaned', language), [orphanedCount])}
 						</p>
 					{/if}
 					<!-- START PLACEMENT OVER LEFT THIS BLOCK, N.114b item 3, RULED BY

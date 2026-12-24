@@ -24,6 +24,7 @@
 	   44 PX FLOOR, unconditional, on every control here. The page's own glyphs
 	   are the ruled exemption and this surface takes none. -------------- */
 	import { t, type Language } from '$lib/i18n';
+	import { fillSlots } from '$lib/phrasing';
 	import { MEASURE_PX, measureGlyphInkInBrowser } from '$lib/score/loupe-ink';
 	import { centredViewBox, commonInkBox, type InkBox } from '$lib/score/loupe';
 	import type { NoteBase } from '@ilya/score-parser';
@@ -34,11 +35,7 @@
 	import GraceCells, { type GraceCellsModel } from '$lib/score/GraceCells.svelte';
 	import MarkCells, { type MarkCellsModel } from '$lib/score/MarkCells.svelte';
 	import ParensCell from '$lib/score/ParensCell.svelte';
-	import {
-		stepCount,
-		stepValue,
-		type TupletDefinition,
-	} from '$lib/score/entry';
+	import { stepCount, stepValue, type TupletDefinition } from '$lib/score/entry';
 	import { onMount, type Snippet } from 'svelte';
 
 	interface Props {
@@ -307,7 +304,7 @@
 	const pitchLine = $derived(
 		arrivalName === null
 			? T('loupe.station.pitchMiddle')
-			: T('loupe.station.pitchTakes').replace('%s', arrivalName),
+			: fillSlots(T('loupe.station.pitchTakes'), [arrivalName]),
 	);
 </script>
 

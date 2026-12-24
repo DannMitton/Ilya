@@ -15,6 +15,7 @@
  * library has no entry for the stored work (the file is not loaded, or a later library dropped it): then `poemLine` stands.
  */
 import type { InputView } from './input-views.svelte';
+import { fill } from '$lib/phrasing';
 
 /** What the singer has done with a library poem: kept it as it was, or edited it. */
 export type LibraryLine = 'kept' | 'edited' | null;
@@ -41,5 +42,5 @@ export interface LibraryNaming {
 
 /** Fill `{author}`, `{title}`, and `{site}` in a library line. The data's words go in as they are; nothing is derived. */
 export function fillLibraryLine(template: string, naming: LibraryNaming): string {
-	return template.replace('{author}', () => naming.author).replace('{title}', () => naming.title).replace('{site}', () => naming.site);
+	return fill(template, { author: naming.author, title: naming.title, site: naming.site });
 }

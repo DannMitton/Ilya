@@ -32,6 +32,7 @@
  */
 
 import type { IntakeAnswers, VoiceProfileSnapshot } from '@ilya/score-parser';
+import { fill } from '$lib/phrasing';
 import { t, type Language } from '$lib/i18n';
 import type { CalibratedFormant, VoiceCharacteristics, Vowel } from '$lib/voice/engine/types';
 import { resolveVowelValues } from '$lib/voice/engine/resolve-values';
@@ -194,5 +195,5 @@ export function composeBroadNote(c: AnalysisCompleteness, language: Language, pl
 	if (items.length === 0) return '';
 	const list =
 		items.length === 2 ? `${items[0]} ${t('analysis.broad.join', language)} ${items[1]}` : items[0];
-	return t(placeholders ? 'analysis.broad.body.generic' : 'analysis.broad.body', language).replace('{items}', list);
+	return fill(t(placeholders ? 'analysis.broad.body.generic' : 'analysis.broad.body', language), { items: list });
 }

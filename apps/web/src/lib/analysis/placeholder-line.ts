@@ -14,7 +14,7 @@
  *
  * PURE: an analysis and a language in, strings out.
  */
-import { vowelList } from '$lib/phrasing';
+import { fill, vowelList } from '$lib/phrasing';
 import type { AnalyzedScore } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
@@ -45,7 +45,7 @@ export function placeholderLine(
 	// voice type's research-based values, and its lede says so once (C1); the partial-profile sentence is retired (C5).
 	if (stored && !isPersonal(stored.formants)) return null;
 	if (vowels.length === 0) return null;
-	return t(`${prefix}.${vowels.length === 1 ? 'one' : 'many'}`, language).replace('{vowels}', vowelList(vowels, language));
+	return fill(t(`${prefix}.${vowels.length === 1 ? 'one' : 'many'}`, language), { vowels: vowelList(vowels, language) });
 }
 
 /** A comment's own sentences when its vowel is a placeholder: the finding, then the remedy (RATIFIED 19:49). */
@@ -56,5 +56,5 @@ export function placeholderCommentSentence(vowel: string, language: Language): s
 /** The vowel figure's sentence, or null when no row rests on a placeholder (RATIFIED). */
 export function placeholderTurnsSentence(vowels: readonly string[], language: Language): string | null {
 	if (vowels.length === 0) return null;
-	return t(vowels.length === 1 ? 'placeholder.turns.one' : 'placeholder.turns.many', language).replace('{vowels}', vowelList(vowels, language));
+	return fill(t(vowels.length === 1 ? 'placeholder.turns.one' : 'placeholder.turns.many', language), { vowels: vowelList(vowels, language) });
 }

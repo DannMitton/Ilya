@@ -22,7 +22,7 @@
  * D) and the tree's own habit at `inspector.unknownStress`.
  */
 
-import { fillSlots } from '$lib/phrasing';
+import { fill, fillSlots } from '$lib/phrasing';
 import { t, tv, type Language } from '$lib/i18n';
 import { COMPOSERS, formatNameForPaper } from '$lib/composers-poets';
 
@@ -246,7 +246,7 @@ export function scoreStateLine(
 ): string {
 	const named = voiceName !== undefined && voiceName !== '';
 	return joinParts([
-		named ? t('calib.anchor.named', language).replace('{voice}', voiceName) : null,
+		named ? fill(t('calib.anchor.named', language), { voice: voiceName }) : null,
 		named && sampledVowels > 0
 			? fillSlots(t('voice.state.count', language), [sampledVowels, totalVowels])
 			: null,

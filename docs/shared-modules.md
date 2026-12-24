@@ -35,7 +35,7 @@ Import anything in `packages/` by its package name (`@ilya/score-parser`, `@ilya
 
 | Module | Call | For |
 |---|---|---|
-| `apps/web/src/lib/phrasing.ts` | `fill`, `fillSlots`, `joinList`, `deBefore` | Filling a sentence and joining a list, in both languages |
+| `apps/web/src/lib/phrasing.ts` | `fill`, `fillSlots`, `fillMarks`, `joinList`, `deBefore` | Filling a sentence and joining a list, in both languages |
 | `apps/web/src/lib/text-diff.ts` | `wordKey` | The key of a word in the text |
 | `apps/web/src/lib/score/pairings.ts` | `slotKey`, `pairingFromSlot` | The key of a syllable, and the record of a seated one |
 | `apps/web/src/lib/stress-source.ts` | `STRESS_SOURCES`, `USER_STRESS_SOURCES`, `MARKED_STRESS_SOURCES` | Where a word's stress came from |

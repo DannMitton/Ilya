@@ -440,7 +440,7 @@ function withVowelPerNote(result: ParseResult, print = false): ParseResult {
  */
 export const slurUnchecked = (v: { verse: number; syllables: number; notes: number }): ParseWarning => ({
 	code: 'slur-evidence-unchecked',
-	message: t('upload.banner.slurEvidenceUnchecked', 'en').replace('{n}', String(v.syllables)).replace('{m}', String(v.notes)),
+	message: fill(t('upload.banner.slurEvidenceUnchecked', 'en'), { n: v.syllables, m: v.notes }),
 	verse: v.verse,
 	counts: [v.syllables, v.notes],
 });

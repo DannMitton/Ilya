@@ -18,6 +18,7 @@
 	 * is only one song left, because there would be no survivor to open.
 	 */
 	import { tick } from 'svelte';
+	import { fillSlots } from '$lib/phrasing';
 	import { t, type Language } from '$lib/i18n';
 	import type { SongRow } from '$lib/library/songs';
 
@@ -138,7 +139,7 @@
 						type="button"
 						class="song-open"
 						aria-current={song.id === activeId ? 'true' : undefined}
-						aria-label={t('songs.openAria', language).replace('%s', song.label)}
+						aria-label={fillSlots(t('songs.openAria', language), [song.label])}
 						onclick={() => onopen(song.id)}
 					>
 						{song.label}
