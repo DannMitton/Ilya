@@ -47,8 +47,8 @@
    input.          8  lib/components/Drawer/IntakePanel.svelte
    insights.     229  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
    inspector.     62  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
-   intake.        54  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
-   key.           38  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
+   intake.        58  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
+   key.           34  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/KeyReceipt.svelte, lib/melody/KeySignatureTap.svelte, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         8  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
    loupe.        142  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
    lyrics.         3  lib/components/Drawer/IntakeViews.svelte (the receipt line and the tap note of the join of Poem to a scan's Lyrics)
@@ -2054,6 +2054,12 @@ const strings: Record<string, Record<Language, string>> = {
 	'intake.tempo.estimated': { en: 'estimated', fr: 'estim\u00e9' },
 	'intake.tempo.printed': { en: 'printed', fr: 'imprim\u00e9' },
 	'intake.tempo.yours': { en: 'your tempo', fr: 'votre tempo' },
+	// The KEY receipt (`melody/KeyReceipt.svelte`). RULED by Dann 2026-11-26 09:35 ("transposed"); the words agree with the feminine
+	// « tonalité » and « armure ». `labelSignature` is for a score that states no mode: route 1, Dann 2026-11-26. English "key" covers both.
+	'intake.key.label': { en: 'KEY', fr: 'TONALIT\u00c9' },
+	'intake.key.labelSignature': { en: 'KEY', fr: 'ARMURE' },
+	'intake.key.printed': { en: 'printed', fr: 'imprim\u00e9e' },
+	'intake.key.transposed': { en: 'transposed', fr: 'transpos\u00e9e' },
 	'legend.tempo-estimated': { en: 'tempo estimated by Ilya', fr: 'tempo estim\u00e9 par Ilya' },
 	'insights.phonation.headlineInferred': { en: 'Your phonation takes about {low} to {high} of this piece, at the speed {tempoWord} usually means.', fr: 'Votre phonation occupe environ {low} à {high} de la pièce, au tempo qu’indique habituellement {tempoWord}.' },
 	// DRAWN BY NOTHING since row 48 (2026-10-15). `resolveTempo` no longer abstains, so a score always
@@ -2561,11 +2567,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'watch.interval.6': { en: 'a tritone', fr: 'd\u2019un triton' },
 	// N.94, the Transposition ruler. RULED by Dann 2026-09-28 19:28 ("Ratified"), the
 	// table in `brief-code-n94-key-ruler_r1_2026-09-28.md` §6, verbatim.
-	'key.band.asPrinted': { en: 'Key: {key}, as printed', fr: 'Tonalit\u00e9\u00a0: {key}, telle qu\u2019imprim\u00e9e' },
 	// A source with no mode (a scan): the lines name the key signature, and the header the interval alone. Walk 5,
 	// "by interval" (Dann on 2026-12-09 00:15 Toronto). Ratified by Dann on 2026-12-09 00:41 Toronto.
-	'key.band.asPrintedSignature': { en: 'Key signature: {key}, as printed', fr: 'Armure\u00a0: {key}, telle qu\u2019imprim\u00e9e' },
-	'key.band.transposedSignature': { en: 'Key signature: {key}, transposed', fr: 'Armure\u00a0: {key}, apr\u00e8s transposition' },
 	'key.page.headerInterval': { en: 'Transposed {interval}, at the singer\u2019s choice.', fr: 'Transposition {interval}, au choix de l\u2019interpr\u00e8te.' },
 	'key.sig.none': { en: 'no sharps or flats', fr: 'sans di\u00e8se ni b\u00e9mol' },
 	'key.sig.sharp.one': { en: '1 sharp', fr: '1 di\u00e8se' },
@@ -2573,7 +2576,6 @@ const strings: Record<string, Record<Language, string>> = {
 	'key.sig.flat.one': { en: '1 flat', fr: '1 b\u00e9mol' },
 	'key.sig.flat.many': { en: '{n} flats', fr: '{n} b\u00e9mols' },
 	'key.band.try': { en: 'Try another key', fr: 'Essayer une autre tonalit\u00e9' },
-	'key.band.transposed': { en: 'Key: {key}, transposed', fr: 'Tonalit\u00e9\u00a0: {key}, apr\u00e8s transposition' },
 	'key.band.backToPrinted': { en: 'As printed', fr: 'Tonalit\u00e9 imprim\u00e9e' },
 	// key.ruler.readoutPick and key.dock.pick: Dann, 2026-12-08 22:18 Toronto rejected "Ilya's recommendation" and "Ilya's pick": the key name alone. Ilya still finds the key with fewer challenges, without saying so.
 	'key.ruler.readoutPick': { en: '{interval} \u00b7 {key}', fr: '{interval} \u00b7 {key}' },

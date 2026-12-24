@@ -2,7 +2,7 @@
  * transposition-ruler-state.svelte.ts — the Transposition ruler's wiring, N.94 slices 1 and 2.
  *
  * ONE OBJECT, SHARED BY THE PLACES THAT TOUCH THE KEY: the page shell
- * builds it, the Piece band line opens it (`PieceKeyLine.svelte`), the
+ * builds it, the KEY receipt in INPUT and a tap on the printed key signature open it (`KeyReceipt.svelte`, `KeySignatureTap.svelte`), the
  * Markup pane draws the page in its key and floats the ruler
  * (`MarkupPane.svelte`, `TranspositionRuler.svelte`), or docks it on a phone
  * (`TranspositionDock.svelte`), and Insights reads the song in the chosen key
@@ -49,6 +49,7 @@ export function transpositionRulerState(
 	song: () => { transposition?: KeyChoice | null },
 	score: () => ParsedScore | undefined,
 	inMarkup: () => boolean,
+	/** Shows Markup, and lowers a phone's drawer. Safe to call when it is already in front. */
 	toMarkup: () => void,
 	/** True on a phone, where the ruler docks at the bottom edge (plate 4). */
 	phone: () => boolean,
@@ -85,9 +86,9 @@ export function transpositionRulerState(
 		untrack(close);
 	});
 
-	/** Bring Markup forward and float the ruler over it. */
+	/** Bring Markup forward, clear of a phone's drawer, and float the ruler over it. */
 	function show(): void {
-		if (!inMarkup()) toMarkup();
+		toMarkup();
 		open = true;
 	}
 
@@ -163,7 +164,7 @@ export function transpositionRulerState(
 			requested = stop;
 			show();
 		},
-		/** The Piece band's "As printed" (null): writes the choice and closes. */
+		/** The KEY receipt's "As printed" (null): writes the choice and closes. */
 		use(next: KeyChoice | null): void {
 			song().transposition = next;
 			close();

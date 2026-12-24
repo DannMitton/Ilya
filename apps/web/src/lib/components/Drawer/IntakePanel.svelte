@@ -8,7 +8,9 @@
 	import { inputViews } from '$lib/text/input-views.svelte';
 	import type { TextArrival } from '$lib/one-action';
 	import TempoReceipt from '$lib/tempo/TempoReceipt.svelte';
-import ClefReceipt from '$lib/score/ClefReceipt.svelte';
+	import ClefReceipt from '$lib/score/ClefReceipt.svelte';
+	import KeyReceipt from '$lib/melody/KeyReceipt.svelte';
+	import type { TranspositionRulerState } from '$lib/melody/transposition-ruler-state.svelte';
 	/*
 	 * IntakePanel.svelte — THE INPUT GROUP'S CONTENTS AND NOTHING ELSE.
 	 *
@@ -113,6 +115,8 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		onfile: (file: File) => void;
 		/** Clear on the SCORE receipt. Leaves the poem alone. */
 		onclearscore: () => void;
+		/** The song's key and its ruler, for the KEY receipt. Absent where MELODY is walled off. */
+		keyRuler?: TranspositionRulerState;
 		/* N.147, RULED BY DANN 2026-09-17: THE SYLLABLE LINE THAT LIVED HERE
 		   (N.114, 2026-09-07 and 2026-09-09; `syllableLine`, `syllablesPlaced`,
 		   `syllablesTotal`, `onstartover`) IS GONE, collapsed row and all. His
@@ -145,6 +149,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		poemDerived = false,
 		onfile,
 		onclearscore,
+		keyRuler,
 	}: Props = $props();
 
 	/* ONE OWNER FOR "THE SOURCE FIELD IS EMPTY". It bound the watermark and
@@ -453,6 +458,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 			</div>
 			<TempoReceipt {language} />
 			<ClefReceipt {language} />
+			{#if keyRuler}<KeyReceipt {keyRuler} {language} />{/if}
 		{/if}
 
 		<!-- THE SYLLABLE LINE THAT STOOD HERE (N.114, 2026-09-07 and
