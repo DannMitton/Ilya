@@ -28,13 +28,21 @@ export const NEAR_SOFT = 1.6;
 /** A period in front is the hyphen before the syllable, misread: «мо .р я» is «мо-ря». It stays, for `joinGaps` to judge. */
 const LETTERS_ONLY = /^\.?[\p{L}\p{M}]+$/u;
 const LETTERS_AND_CLOSING = /^[\p{L}\p{M}]+[\p{P}]*$/u;
-const ENDS_LETTER = /[\p{L}\p{M}]$/u;
+/** A hard sign closes its word, so nothing is joined after it: «зачѣмъ г» is never «зачѣмъг». */
+const ENDS_LETTER = /[\p{L}\p{M}](?<!ъ)$/iu;
 const OPENS_LETTER = /^\p{Ll}/u;
 const OWN_WORDS = /^(?:[вскжб]|[вск]ъ|[жб]ъ)$/iu;
 
 /** «и» and «н» are one shape on a worn page. No Russian word opens with «н» and another consonant but «р» («нрав»), and none is «н» alone: before one, it is «и». */
 const LONE_N = /^н$/iu;
 const NO_ONSET = /^[бвгджзйклмнпстфхцчшщ]/iu;
+
+/**
+ * A hyphen, then consonants that end in «н», is a syllable of its own whose «и» was read as «н»: «о-чн печально» is «о-чи печально», and never
+ * «о чнпе-чально». It is left for `mendCloseSet` (`underlay-close-set.ts`), which asks the dictionary.
+ */
+const SYLLABLE_IN_N = /^\p{L}+н[\p{P}]*$/u;
+const HYPHEN_AT_END = /[-–—‐‑]$/u;
 
 function splinter(text: string): boolean {
 	const letters = text.replace(/[^\p{L}\p{M}]/gu, '');
@@ -54,6 +62,7 @@ export function joinSplinters(tokens: readonly Token[], inkHeight: number): Toke
 		const soft = text.replace(/[^\p{L}\p{M}]/gu, '').toLowerCase().endsWith('ь');
 		const before = row[i - 1];
 		const after = row[i + 1];
+		if (before && HYPHEN_AT_END.test(before.text.trim()) && SYLLABLE_IN_N.test(text)) continue;
 		const left = before && ENDS_LETTER.test(before.text.trim()) && OPENS_LETTER.test(text) ? row[i].x0 - before.x1 : Infinity;
 		const right = !soft && after && LETTERS_ONLY.test(text) && OPENS_LETTER.test(after.text.trim()) ? after.x0 - row[i].x1 : Infinity;
 		if (left > NEAR * inkHeight && after && LONE_N.test(text) && NO_ONSET.test(after.text.trim())) {

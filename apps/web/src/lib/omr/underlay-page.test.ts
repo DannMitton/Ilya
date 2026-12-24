@@ -537,3 +537,23 @@ describe('seatPage, a long dash between two syllables (lane 105)', () => {
 		expect(shape(page)).toEqual([[['те', 'single', 0]], [['бя', 'single', 2]]]);
 	});
 });
+
+describe('seatPage, words printed with no space (lane 188)', () => {
+	const words = new Set(['свѣжій', 'духъ', 'березы']);
+	const near: Seams = { isWord: (w) => words.has(w), cut: (w) => ({ свѣжій: ['свѣ', 'жій'], березы: ['бе', 'ре', 'зы'] })[w.toLowerCase()] ?? [w.toLowerCase()] };
+
+	it('puts them apart before the row is judged Russian, and seats each syllable', () => {
+		const boxes = [box('свѣжійдухъбе', 0, 240), box('-', 250, 260), box('ре', 300, 330), box('-', 350, 360), box('зы', 400, 430)];
+		const p = seatPage(layout(system(notes(30, 90, 150, 220, 315, 415), [row(0)])), [boxes], near);
+		expect(p.words.map((w) => w.syllables.map((s) => s.text).join(''))).toEqual(['свѣжій', 'духъ', 'березы']);
+		expect(p.stats.letterRepairs).toContainEqual({ system: 1, from: 'свѣжійдухъберезы', to: 'свѣжій духъ березы' });
+	});
+
+	it('does not take a page for an old one by the letters a German row comes back in (row 227)', () => {
+		const sure = (conf: number, ...texts: string[]) => texts.map((t, i) => ({ ...box(t, 100 * i, 100 * i + 60), conf }));
+		const two: Seams = { isWord: (w) => ['мой', 'духи'].includes(w), cut: (w) => ({ духи: ['ду', 'хи'] })[w.toLowerCase()] ?? [w.toLowerCase()] };
+		const under = (conf: number) => seatPage(layout(system(notes(30, 130, 230), [row(0), row(1)])), [sure(80, 'мойдухи'), sure(conf, 'Ріеъ', 'Кіпйеъ', 'ѣіеъ')], two);
+		expect(under(9).stats.letterRepairs).toEqual([]);
+		expect(under(80).stats.letterRepairs).not.toEqual([]); // the same letters in a row that is Cyrillic do
+	});
+});

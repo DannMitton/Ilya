@@ -42,8 +42,13 @@ describe('READER_STAMP', () => {
 
 	/* Lane 188: a photograph's page is levelled before its words are cut. A photograph kept under `underlay@7` holds few of its words, or none. */
 	it('is the eighth underlay reader, the photograph levelled, and a scan kept under the seventh is stale', () => {
-		expect(UNDERLAY_READER).toBe('underlay@9');
 		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+underlay@7+${PAGE_INK}`);
+	});
+
+	/* Lane 188: words printed with no space are put apart. A scan kept under `underlay@9` holds «вътѣ-березъ-то» for «въ тѣни берёзъ то». */
+	it('is the tenth underlay reader, the close-set words apart, and a scan kept under the ninth is stale', () => {
+		expect(UNDERLAY_READER).toBe('underlay@10');
+		expect(READER_STAMP).not.toContain('underlay@9');
 	});
 
 	it('carries the underlay reader: joining them re-reads every stored scan once', () => {
