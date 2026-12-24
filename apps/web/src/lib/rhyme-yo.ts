@@ -43,7 +43,7 @@ export function keepRhymingE<W extends RhymeYoWord>(lines: W[][], endsStanza: re
 		return { at: i, stanza: s, word: line[line.length - 1] };
 	});
 	for (const c of ends) {
-		if (!c.word || c.word.stressSource !== 'yo-restored') continue;
+		if (!c.word || c.word.stressSource !== 'yo-restored' || /^всё$/i.test(c.word.cleanWord)) continue; // всё is read from its grammar (`vse-yo.ts`), and все is another word
 		const eTail = tail(c.word.cleanWord.replace(/ё/g, 'е'), c.word.stress);
 		if (!eTail || !eTail.startsWith('е')) continue;
 		const partner = ends.find((p) => p !== c && p.word && p.stanza === c.stanza && Math.abs(p.at - c.at) <= RHYME_LINK_LINES
