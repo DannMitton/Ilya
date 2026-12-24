@@ -54,7 +54,7 @@
 	// N.67 step 6, the sweep. WHICH SENTENCE, AND WHETHER, is decided in plain
 	// TypeScript where a gate can reach it. What is left in this file is looking
 	// the key up and drawing the paragraph.
-	import { bootNotices, drawerNotices, fillNotice, type NoticeLine } from '$lib/library/notices';
+	import { bootNotices, drawerNotices, fillNotice, splitNotices, type NoticeLine } from '$lib/library/notices';
 	import { hashBytes, fingerprintVocalLine } from '$lib/library/fingerprint';
 	import { arrivalDecision } from '$lib/library/library';
 	import { readBinder } from '$lib/library/binder';
@@ -103,6 +103,7 @@ import InstallPrompt from '$lib/components/InstallPrompt.svelte';
 import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import ReadingPaper from '$lib/components/Paper/ReadingPaper.svelte';
 	import DeskHead from '$lib/components/DeskHead.svelte';
+	import SaveNotices from '$lib/components/SaveNotices.svelte';
 	import {
 		tabIdFor,
 		surfaceFor,
@@ -2915,13 +2916,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// flag as it decides, which is what makes "once" survive a reload.
 	let bootLines = $state<NoticeLine[]>([]);
 	const storageLines = $derived(
-		drawerNotices({
+		splitNotices(drawerNotices({
 			boot: bootLines,
 			saveFailure: doc.saveFailure,
 			loadFailure: doc.loadFailure,
 			reading: storageReading,
 			profileSaveFailure: profileSave.failure,
-		}),
+		})),
 	);
 	$effect(() => {
 		// A REAL FIGURE OR NONE: the numbers worth showing are from the moment a write refused.
@@ -4256,17 +4257,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     unreadable record, and a record from a newer Ilya. WHICH
 					     sentences and in WHAT ORDER is `notices.ts`, where a gate can
 					     reach it. Unstyled on purpose, matching its neighbours. -->
-					{#each storageLines as line}
+					{#each storageLines.quiet as line}
 						<p>{fillNotice(t(line.key, language), line.args)}</p>
 					{/each}
-					{#if doc.remoteChange}
-						<!-- N.67 step 1, socket §4.1. Last-write-wins WITH the notice.
-						     A clean tab reloads silently and never reaches here; this
-						     is only the tab that had unsaved work, and its work is
-						     kept. Placed beside the storage notice because that is
-						     where storage speaks today. -->
-						<p>{t('storage.otherTab', language)}</p>
-					{/if}
 					</div>
 				{/if}
 			{/snippet}
@@ -4284,6 +4277,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		     F4: with the tab bar living inside the drawer, closing the drawer
 		     took every destination with it. -->
 		<DeskHead {activeTab} {language} ontabchange={handleTabChange} />
+		<!-- `storage.otherTab` (N.67 step 1, socket §4.1): last write wins WITH the notice. A clean tab reloads silently; only the tab that had unsaved work, kept, says so. -->
+		<SaveNotices {language} lines={doc.remoteChange ? [...storageLines.urgent, { key: 'storage.otherTab' }] : storageLines.urgent} />
 		{#if destination === 'studio' && studioDocument === 'text'}
 			<!-- ONE Paper, rendered from one snippet in both branches. Two call
 			     sites for the same component drift, and a drifted prop list here
