@@ -183,6 +183,14 @@ export async function writeAcross(
 ): Promise<void> {
 	const tx = db.transaction(stores, 'readwrite');
 	const settled = transactionAsPromise(tx);
-	work((name) => tx.objectStore(name));
+	try {
+		work((name) => tx.objectStore(name));
+	} catch (err) {
+		// A request refused on the spot (a value that cannot be cloned) does not stop the
+		// transaction, so the writes asked for before it would commit without it.
+		settled.catch(() => {});
+		tx.abort();
+		throw err;
+	}
 	await settled;
 }

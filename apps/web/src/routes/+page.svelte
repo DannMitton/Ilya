@@ -71,7 +71,7 @@
 		type Collision,
 		type CollisionAnswer,
 	} from '$lib/library/exchange';
-	import { newId, writeActiveSongId } from '$lib/library';
+	import { newId, writeActiveSongId } from '$lib/library'; import { announced } from '$lib/library/channel';
 	// Ilya 2027: Export everything carries the voices, glossary, and IPA preferences too; the rules are in `backup.ts`.
 	import { collectSettings, restoreSettings, voiceNoticeKey, NOTATION_PREFS_KEY, STRESS_DIACRITICS_KEY, type VoiceCollision } from '$lib/library/backup';
 	import { newVoiceId } from '$lib/voice/profileStore'; import { deviceStorage } from '$lib/text/glossary';
@@ -1957,7 +1957,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   With no score attached the re-seat cannot run, so a song that still
 		   holds seats keeps the older text, and the next transcription with the
 		   score present diffs from it. */
-		if (followed) doc.seatedText = doc.inputText;
+		if (followed) doc.seatedText = doc.inputText; poemJoin.retry(); // a join asked for before this transcription existed
 		/* N.134. A SCORE'S SEAT THAT ARRIVED BEFORE THE DICTIONARY is spent here,
 		   now that `lines` is this poem's. See `scoreSeatWaiting`. */
 		if (scoreSeatWaiting) {
@@ -3078,12 +3078,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			// an absent id yields an empty record rather than an error, so a check
 			// written on it would report "no collision" for every song in the file.
 			existing: await listSongsOrNull(library.plural),
-			save: (record, source) => library.save(record, source),
+			save: (record, source) => announced(record.id, library.save(record, source)),
 			// N.67 step 6. A song that could not be read in the origin it left is
 			// written back EXACTLY AS THE FILE CARRIES IT, with no stamp and no
 			// rebuild, or the round trip would repair what design §4 promised to
 			// leave untouched.
-			salvage: (raw, id, source) => library.salvage(raw, id, source),
+			salvage: (raw, id, source) => announced(id, library.salvage(raw, id, source)),
 			ask: askCollision,
 			newId,
 			openId: doc.id,
@@ -3167,12 +3167,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * down BEFORE the next document exists, so two documents never share an
 	 * effect and a switch cannot cross-write one song's work into another's.
 	 */
-	async function switchSong(id: string): Promise<void> {
+	async function switchSong(id: string, leaving: 'saved' | 'deleted' = 'saved'): Promise<void> {
 		if (id === doc.id || switching) return;
 		switching = true;
-		undoHistory.clear();
 		try {
-			await doc.close();
+			await doc.flush(); // A song whose last write was refused stays open: its work is nowhere but on this page (N.204 unit m, D6).
+			if (doc.saveFailure && leaving === 'saved') { libraryError = t('songs.err.write', language); sections.reveal(BAND_IDS.repertoire); return; }
+			libraryError = null; undoHistory.clear(); await doc.close();
 			writeActiveSongId(localStorage, id);
 			const next = await SongDocument.open(library, id);
 			const bytes = await library.loadSource(id);
@@ -3283,7 +3284,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				libraryError = t('songs.err.write', language);
 				return;
 			}
-			await switchSong(survivor.id);
+			await switchSong(survivor.id, 'deleted');
 		}
 		const outcome = await deleteSong(library.plural, id);
 		libraryError = outcome.ok ? null : t('songs.err.write', language);
