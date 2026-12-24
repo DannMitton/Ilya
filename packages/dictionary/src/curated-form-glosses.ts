@@ -233,4 +233,16 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   // From the fifty-song trial (24 December 2026).
   ['тем', { en: 'that', fr: 'celui-là' }],  // EN: theme, subject; a form of тот in every library line
   ['ели', { en: 'spruce, fir tree', fr: 'sapin' }],  // EN: to eat; the trees in the poems
+  ['засыпаю', { en: 'to fall asleep', fr: 's’endormir' }],  // EN: to fill; as засыпает
+  ['засыпая', { en: 'to fall asleep', fr: 's’endormir' }],  // EN: to fill; as засыпает
+  ['муженёк', { en: 'hubby', fr: 'petit mari' }],  // EN truncated: endearing form of
+  ['муженьку', { en: 'hubby', fr: 'petit mari' }],  // EN truncated: endearing form of
+  ['лишиться', { en: 'to lose', fr: 'perdre' }],  // EN truncated: to be deprived of; FR: to deprive
+  ['лишилась', { en: 'to lose', fr: 'perdre' }],  // EN truncated, as лишиться
+  ['выводили', { en: 'to raise, to hatch', fr: 'élever, faire éclore' }],  // FR truncated; of nestlings in the poem
+  ['промысле', { en: 'providence', fr: 'providence' }],  // EN truncated: obtainment of; divine providence in the poem
+  ['прозябанье', { en: 'growth, sprouting', fr: 'croissance, pousse' }],  // EN truncated: verbal noun of; the vine's growth in Pushkin's Prophet
+  ['забился', { en: 'to hide, to huddle', fr: 'se cacher, se tapir' }],  // EN truncated; FR: to agree
+  ['грыз', { en: 'to gnaw', fr: 'ronger' }],  // EN and FR: hernia; past tense of грызть
+  ['икры', { en: 'calves', fr: 'mollets' }],  // EN and FR: roe; the legs in the poem
 ]);

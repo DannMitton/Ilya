@@ -3,7 +3,7 @@
  * its own. Evidence for each word: docs/sessions/table-lane-187-opening-meanings_r1_2026-12-24.md.
  */
 import { describe, it, expect, beforeAll } from 'vitest';
-import { formatGlossWithSource, setGlossDictionary, CURATED_FORM_GLOSSES, CURATED_GLOSSES, LIBRARY_GLOSSES } from '../src';
+import { formatGlossWithSource, setGlossDictionary, truncateGloss, CURATED_FORM_GLOSSES, CURATED_GLOSSES, LIBRARY_GLOSSES } from '../src';
 
 const entry = (en: string, fr: string, p: string, l: string) => ({ s: 0, p, l, g: { en, fr } }) as any;
 const page = (e: any, word: string, lang: 'en' | 'fr', curated = true) => formatGlossWithSource(e.g, e.p, e.l, word, lang, curated);
@@ -61,5 +61,28 @@ describe('LIBRARY_GLOSSES', () => {
       expect(CURATED_GLOSSES.has(k), k).toBe(false);
       expect(CURATED_FORM_GLOSSES.has(k), k).toBe(false);
     }
+  });
+});
+
+describe('a gloss cut to the page column stops at a whole sense', () => {
+  it.each([
+    ['news, piece of…', 'news'],
+    ['to kiss, to give a…', 'to kiss'],
+    ['lune, satellite de…', 'lune'],
+    ['cordial, qui a du…', 'cordial'],
+    ['alors, en ce temps-là', 'alors'],
+    ['to dare, to make bold', 'to dare'],
+  ])('%s', (full, printed) => expect(truncateGloss(full)).toBe(printed));
+
+  it('keeps a whole sense that ends on a small word, and one long sense with nothing before it', () => {
+    expect(truncateGloss('why, what for')).toBe('why, what for');
+    expect(truncateGloss('to visit, to call on')).toBe('to visit, to call on');
+    expect(truncateGloss('the sound of talking')).toBe('the sound of talking');
+    expect(truncateGloss('to stare in an admiring fashion')).toBe('to stare in an');
+  });
+
+  it('clears the space and the bracket the source left behind', () => {
+    expect(truncateGloss('to come , to arrive')).toBe('to come, to arrive');
+    expect(truncateGloss('sotto voce )')).toBe('sotto voce');
   });
 });

@@ -169,3 +169,128 @@ Fable would change образ, чистый, and нога now, because "image", 
 ## Found, not fixed: the exclamation «О!»
 
 «О» prints "about" / « de/sur » in all 166 places. In 114 of them *Ilya* reads it as the exclamation and sings a stressed [o]. By my reading about 99 of those are the exclamation («О милый мой») and 15 are the preposition at the start of a line («О тайнах неба и земли», «О них тогда я позабыл»). The rule in `pipeline.ts` (`isOInterjection`) takes any «о» that opens a line for the exclamation, so those 15 also have the wrong sound. Printing "oh" on that rule alone would put a wrong meaning under them. The sound and the meaning need one fix together.
+
+## Second batch: meanings that printed cut off
+
+Reported by the fifty-song trial. The page allows 20 characters, and long meanings stopped in the middle of a phrase ("news, piece of", « lune, satellite de »).
+
+1. **A cut second meaning is left out** where a whole one stands before it: "news", « lune ». The rule (`dropCutSense` in `gloss.ts`) acts only where the text was cut, and only after a word that cannot end a meaning, so "why, what for" stays.
+2. **Stray spaces and brackets are cleared**: "to come , to arrive", "bitter )".
+3. **One long meaning with nothing before it is written out by hand.** Those are in the table. Fable reviewed them, and 26 of 112 changed on its advice. Several of these words also opened on another word's meaning: некогда, грыз, икры, забился, and промысле.
+
+Together: 983 sung words change, 349 of them only by a stray space or bracket. No stress and no IPA changes. The rule reaches the whole dictionary; only the library words were read. A meaning cut after an ordinary word ("to weary, to grow") is not caught.
+
+«прозябанье» in Pushkin's "The Prophet" is the growth of the vine. English Wiktionary has only the modern sense, to vegetate, so this one rests on the line, not on a cited dictionary.
+
+| Headword | Places | Before | Now | A line |
+|---|---|---|---|---|
+| венок | 12 | wreath, garland / couronne de | **wreath, garland / couronne de fleurs** | «Ужель венок тяжеле шлема» |
+| домой | 10 | home, homewards / à la maison . Pour | **home, homewards / à la maison** | «Домой бегущих табунов» |
+| покров | 8 | cover, covering / couvert, ce qui | **cover, veil / voile, couverture** | «Сырой покров их освежит» |
+| манить | 8 | to beckon, to wave / faire un signe de | **to beckon, to lure / attirer, faire signe** | «Так и манит лоно вод» |
+| зажечь | 8 | to set fire / incendier, mettre | **to light, to kindle / allumer, enflammer** | «Она явилась и зажгла» |
+| гнать | 7 | to drive / conduire un | **to drive, to chase / chasser, pousser** | «Гонит ли прочь Убежал бы в смятении» |
+| привыкнуть | 6 | to get used  / s’accoutumer | **to get used to / s’accoutumer** | «Но после к плену он привык» |
+| дождаться | 6 | to wait until / attendre que | **to wait for / attendre** | «Ах Дождусь ли дождусь я» |
+| разлюбить | 6 | to fall out of / tomber hors de | **to stop loving / cesser d’aimer** | «Привыкнув разлюблю тотчас» |
+| некогда | 4 | there is no time / il n'y a pas le | **once, formerly / jadis, autrefois** | «Что некогда и я там жил» |
+| смутный | 4 | disturbed by / troublé par | **vague, dim / vague, confus** | «Всё это смутной чередой» |
+| повеять | 4 | to begin to blow / se mettre à | **to begin to blow / commencer à souffler** | «Повеяла навстречу мне» |
+| влезать | 4 | to get into  / grimper | **to climb up / grimper** | «Я стал влезать на дерева» |
+| залюбоваться | 4 | to stare in an / admirer | **to gaze, to admire / admirer** | «И засмотришься залюбуешься» |
+| изжить | 4 | to get rid of / vivre au delà de | **to overcome / surmonter** | «Беду нажили как изжить будет» |
+| суметь | 4 | to be able / être capable de | **to be able / être capable** | «Я мой позор сумею искупить» |
+| можно | 3 | one can, one may / marque la | **one can, one may / on peut** | «А душу можно ль рассказать» |
+| горный | 3 | mountain / relatif à la | **mountain / de montagne** | «Я видел горные хребты» |
+| утренний | 3 | morning-, of the / matinal, du matin | **morning / matinal, du matin** | «Когда в час утренней зари» |
+| говор | 3 | the sound of / murmure | **murmur / murmure** | «Под говор чудных снов» |
+| самый | 3 | the very / met l'emphase sur | **the very / même** | «И в это самое мгновенье» |
+| достаться | 3 | to fall to / atteindre | **to fall to one’s lot / échoir** | «Досталось мне пасти иное стадо» |
+| засыпать | 2 | to fill / remplir | **to fall asleep / s’endormir** | «И грустно я так засыпаю» |
+| насыпать | 2 | to strew, to pour / verser dans | **to pour, to strew / verser, répandre** | «Зерна насыпаю» |
+| келья | 2 | cell / cellule dans un | **cell / cellule** | «От келий душных и молитв» |
+| отвыкнуть | 2 | to get out of the / déshabituer | **to lose the habit / se déshabituer** | «Чтоб я в обители отвык» |
+| скважина | 2 | chink, crack / trou dans la | **chink, hole / fente, trou** | «В глубокой скважине стены» |
+| аул | 2 | aul / village du | **aul, village / aoul, village** | «В тени рассыпанный аул» |
+| пробегать | 2 | to run past / courir pendant un | **to run past / passer en courant** | «Вдруг пробегало предо мной» |
+| запеть | 2 | to start singing / se mettre à | **to start singing / se mettre à chanter** | «Запели птички и восток» |
+| грыза | 2 | hernia, same as / hernie | **to gnaw / ronger** | «И грыз сырую грудь земли» |
+| чернеть | 2 | to / noircir | **to show black / paraître noir** | «Вдали чернели две горы» |
+| муж | 2 | endearing form of / mari | **hubby / petit mari** | «муженёк мой желанный вдосталь» |
+| оживить | 2 | to bring back to / ressusciter, faire | **to revive / ranimer** | «Чуть тепло оживит дальний бор» |
+| двор | 2 | yard / espace devant ou | **yard / cour** | «Ко двору приходит тучею» |
+| вступить | 2 | to enter, to march / faire un pas dans | **to enter, to join / entrer, se joindre** | «В неё ты вступишь и злодей» |
+| решиться | 2 | to make up one's / se décider | **to resolve, to dare / se résoudre, oser** | «Решился чарами привлечь» |
+| наслаждаться | 2 | to enjoy, to be / jouir de | **to enjoy / savourer** | «И ею должна лишь только юность наслаждаться» |
+| угодник | 2 | pleaser, someone / personne qui | **saint / saint** | «Молитвой тёплой к угодникам божьим» |
+| полечь | 2 | to die or be / tomber au combat | **to fall in battle / tomber au combat** | «Полегло татаровей тьматьмущая» |
+| оживлённый | 2 | to bring back to / ressusciter, faire | **to revive / ranimer** | «Тростник был оживлён божественным дыханьем» |
+| ничуть | 2 | not a bit, not in / pas le moins du | **not at all / pas du tout** | «И тебя не встревожу ничуть» |
+| выгнать | 2 | to drive away / pousser hors de | **to drive away / chasser** | «Он без дальних слов выгнал всех чернецов» |
+| услыхать | 2 | to manage to hear / parvenir à | **to hear / entendre** | «Как услыхал твой голос нежный» |
+| нездешний | 2 | not of these / pas de ce | **not of this world / d’un autre monde** | «Я здесь был рождён но нездешний душой» |
+| лишиться | 2 | to be deprived of / priver, déposséder | **to lose / perdre** | «Лишилась вдруг» |
+| зазвенеть | 1 | to begin to / se mettre à sonner | **to begin to ring / se mettre à tinter** | «Зазвенят здесь косы» |
+| церковный | 1 | church / relatif à | **church / d’église** | «И башни и церковный свод» |
+| выслушать | 1 | to hear out / écouter jusqu'à la | **to hear out / écouter** | «И гордо выслушав больной» |
+| ночлег | 1 | lodging for the / nuitée | **night’s lodging / gîte pour la nuit** | «Покинув тайный свой ночлег» |
+| дымок | 1 | small stream of / fumée, fumée de | **wisp of smoke / filet de fumée** | «Дымок струился голубой» |
+| закипеть | 1 | to begin to boil / se mettre à | **to flare up, to boil / éclater, bouillonner** | «Бой закипел смертельный бой» |
+| пробежать | 1 | to run past / courir pendant un | **to run past / passer en courant** | «В долине с ветром пробежал» |
+| седок | 1 | passenger in a / passager | **rider / cavalier** | «Плохого сбросив седока» |
+| закружиться | 1 | to begin to / se mettre à tourner | **to begin to whirl / se mettre à tourner** | «Все закружилось с быстротой» |
+| сослужить | 1 | to serve , to do / rendre service | **to do a service / rendre service** | «Сослужу тебе потом» |
+| поубавить | 1 | to reduce a / réduire un peu | **to reduce a little / réduire un peu** | «Я б казны им поубавил» |
+| зазвучать | 1 | to begin to / se mettre à sonner | **to ring out / retentir** | «И везде зазвучит ликованье » |
+| вступать | 1 | to enter, to march / faire un pas dans | **to enter, to join / entrer, se joindre** | «Я вступала в торжественный хор» |
+| муженёк | 1 | endearing form of / mari | **hubby / petit mari** | «Меня не жаль покинуть муженьку» |
+| разбрестись | 1 | to wander off in / s’éparpiller | **to wander off / s’éparpiller** | «В роще девицы все врозь разбрелись» |
+| пошарить | 1 | to search for a / fouiller un moment | **to rummage around / fouiller un moment** | «Вы б по кустикам пошарили» |
+| насмотреться | 1 | to see as much as / voir tout son soûl | **to see one’s fill / voir tout son soûl** | «Насмотрелся б чудес я невиданных» |
+| вознести | 1 | to raise high / porter vers le | **to raise high / élever** | «Даруй ей избранника той бы спас вознёс» |
+| выводить | 1 | to take out / conduire hors de | **to raise, to hatch / élever, faire éclore** | «Выводили бы птенцов» |
+| учить | 1 | to teach / apprendre à | **to teach / enseigner, apprendre** | «Учил тебя я» |
+| заводить | 1 | to take, to bring / mener à | **to strike up / entamer** | «Обиняком речь заводить» |
+| заблестеть | 1 | to begin to / se mettre à briller | **to begin to shine / se mettre à briller** | «Скорее заблести» |
+| ополчённый | 1 | to arm someone to / armer | **to arm, to array / armer** | «Он именем ужасным ополчён» |
+| промысел | 1 | obtainment of / exploitation | **providence / providence** | «о дивном промысле господнем» |
+| подкопать | 1 | to dig out the / saper, miner | **to dig under / saper, miner** | «Он подкопы подкопал да под Казанкуреку» |
+| загалдеть | 1 | to begin to make a / faire du vacarme | **to raise a racket / faire du vacarme** | «Завопили загалдели зли татарове» |
+| дробиться | 1 | to break up into / émietter | **to break up / se briser** | «О скалы грозные дробятся с рёвом волны» |
+| лишить | 1 | to be deprived of / priver, déposséder | **to lose / perdre** | «Всего лишиться всё отдать» |
+| застучать | 1 | to begin to knock / se mettre à | **to begin to knock / se mettre à frapper** | «К нам в окошко застучит» |
+| заехать | 1 | to call in on the / passer en chemin | **to drop in / passer en chemin** | «Через год опять заеду» |
+| предчувствовать | 1 | to have a / avoir | **to sense, to foresee / pressentir** | «Но предчувствуя разлуку» |
+| прозябать | 1 | verbal noun of / végéter | **growth, sprouting / croissance, pousse** | «И дольней лозы прозябанье» |
+| овдовевший | 1 | to become a / veuver, devenir | **widowed / devenu veuf** | «Как овдовевшая супруга» |
+| калитка | 1 | small door in a / petite porte | **wicket gate / portillon** | «Под калиткою моей» |
+| внутри | 1 | in or into the / dedans | **inside / dedans** | «Но что внутри себя я схоронил сурово» |
+| безотчётный | 1 | not subject to / incontrôlable | **instinctive / instinctif** | «Душа безотчётной отвагой» |
+| окошечко | 1 | window / diminutif de | **little window / petite fenêtre** | «Не смотрела бы из окошечка» |
+| пригорюниться | 1 | to start being / s’attrister | **to grow sad / s’attrister** | «Пригорюнившись на завалине» |
+| завертеть | 1 | to begin to / faire tournoyer | **to set whirling / faire tournoyer** | «В тучах дом мой завертел» |
+| предназначенный | 1 | to appropriate / affecter à | **destined, intended / destiné** | «Предназначенное расставанье» |
+| темя | 1 | crown of the head / vertex, sommet de | **crown of the head / sommet du crâne** | «Думы мои думы Боль в висках и темени» |
+| яблонный | 1 | apple tree / qui provient du | **apple tree / de pommier** | «Словно яблонный цвет седина» |
+| затрепетать | 1 | to begin to tremble / se mettre à | **to begin to tremble / se mettre à trembler** | «По листам затрепетало» |
+| запрыгать | 1 | to begin to jump / se mettre à | **to begin to jump / se mettre à sauter** | «Сердце запрыгает» |
+| ночевать | 1 | to spend the / nuiter, passer la | **to spend the night / passer la nuit** | «Ночевала тучка золотая» |
+| почернеть | 1 | to / noircir | **to turn black / noircir** | «Почернел ты весь» |
+| выплакать | 1 | to obtain by / obtenir en pleurant | **to weep out / soulager en pleurant** | «Задушить грусть печаль выплакать» |
+| жар-птица | 1 | firebird, phoenix / phénix de la | **firebird / oiseau de feu** | «Там жарптицы поют по ночам» |
+| всплыть | 1 | to rise to the / faire surface | **to surface, to rise / faire surface** | «Всплыл как живое виденье» |
+| разглаживать | 1 | to smooth with a / lisser | **to smooth out / lisser** | «Разглаживаю и губы» |
+| никакой | 1 | not any of / aucun | **no, not any / aucun** | «Знать не дано мне никакой» |
+| камелия | 1 | camellia / camélia – arbre ou | **camellia / camélia** | «О прохладной красе камелий» |
+| зарыдать | 1 | to begin to / éclater en sanglots | **to burst out sobbing / éclater en sanglots** | «Перед толпой Он зарыдал» |
+| икра | 1 | roe, spawn , also / frai, œufs de | **calves / mollets** | «Блещут икры полной прачки Фёклы» |
+| растерянный | 1 | to lose little by / perplexe | **bewildered, lost / désemparé, égaré** | «В передней растерянным взглядом» |
+| филин | 1 | eagle owl / nom générique des | **eagle owl / grand-duc** | «Я как филин на обломках» |
+| забиться | 1 | to get clogged or / se mettre d’accord | **to hide, to huddle / se cacher, se tapir** | «Забился на чердак» |
+| пятерня | 1 | all five fingers / la paume et les | **all five fingers / les cinq doigts** | «Пятерней чешу волосыньки» |
+| детишки | 1 | endearing form of / enfant | **kids, little ones / enfants** | «На нагих детишек стиркою» |
+| возопить | 1 | to start to / se mettre à crier | **to cry out / pousser un cri** | «Возрыдала б возопила» |
+| аня | 1 | a diminutive of / Ania, diminutif du | **Anya / Ania** | «У Ани родится ребёнок» |
+| тараторить | 1 | to speak very / déblatérer, parler | **to jabber, to babble / jacasser** | «Иль русалка тараторит» |
+| отбить | 1 | to beat off  / repousser un | **to beat off / repousser** | «Что отбила дурака» |
+| рябина | 1 | mountain ash, rowan / sorbier des | **mountain ash, rowan / sorbier** | «Чахлая рябина» |

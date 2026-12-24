@@ -387,7 +387,9 @@ export function truncateGloss(
   // First, strip ALL parenthetical content for word stack display
   let cleaned = gloss.replace(/\s*\([^)]*\)/g, ''); // Remove all parentheticals
   cleaned = cleaned.replace(/\s*\([^)]*$/, ''); // Remove unclosed parentheticals
-  cleaned = cleaned.trim();
+  // What the source left where a label or a note was taken out: "to come , to arrive", "bitter )" (lane 187).
+  cleaned = cleaned.replace(/\s+(?=[,)])/g, '').replace(/^([^(]*)\)$/, '$1').trim();
+  const whole = cleaned;
 
   // Word limit (no ellipsis)
   const words = cleaned.split(/\s+/);
@@ -427,7 +429,27 @@ export function truncateGloss(
   // Remove trailing punctuation for cleaner appearance
   cleaned = cleaned.replace(/[,;:]+$/, '');
 
-  return cleaned;
+  return isCutShort(whole, cleaned) ? dropCutSense(cleaned) : cleaned;
+}
+
+/** Words that no sense ends on when the text was cut after them: "news, piece of", "to weary, to make", « soif, besoin de ». */
+const CUT_AFTER = new Set(
+  ('to a an the of in on at for from with by into as or and not that be is being become have get give make cause take put one one’s one\'s someone same more very full ' +
+    'de du des d’un d’une le la les un une et ou à au aux en dans par pour sur avec sans sous qui que dont où ne se ce son sa ses être avoir faire rendre mettre plus très pas a est').split(' '),
+);
+
+/** The printed text stops inside a sense: more of the same sense followed, or the 20-character dictionary cut fell there ("…"). */
+function isCutShort(whole: string, printed: string): boolean {
+  if (!whole.startsWith(printed)) return false;
+  return /^\s*[^\s,;:]/.test(whole.slice(printed.length));
+}
+
+/** Lane 187: leaves out a last sense that was cut after a word it cannot end on, where a whole sense stands before it. */
+function dropCutSense(printed: string): string {
+  const at = Math.max(printed.lastIndexOf(','), printed.lastIndexOf(':'));
+  if (at < 1) return printed;
+  const last = printed.slice(at + 1).trim().split(/\s+/).pop()!.toLowerCase();
+  return CUT_AFTER.has(last) ? printed.slice(0, at).trim() : printed;
 }
 
 // ---------------------------------------------------------------------------
