@@ -260,7 +260,7 @@
 
 	.select-trigger {
 		width: 100%;
-		padding: 0.25rem 0.4rem;
+		padding: 0.25rem 0.5rem;
 		background: white;
 		border: 1px solid var(--stone-300);
 		border-radius: 6px;

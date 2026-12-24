@@ -1618,7 +1618,7 @@
 	:global(.reading-inner dl.guide-map) {
 		display: grid;
 		grid-template-columns: max-content 1fr;
-		gap: 0.4rem 1.25rem;
+		gap: 0.5rem 1.25rem;
 		font-family: var(--font-serif, 'Source Serif 4', serif);
 		font-size: var(--text-3);
 		line-height: 1.6;

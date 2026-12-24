@@ -110,7 +110,7 @@
 	   border, and the three voices of the drawer: instruction in sans, the poem's words in serif. */
 	.card {
 		margin-bottom: 8px;
-		padding: 0.6rem 0.7rem;
+		padding: 0.5rem 0.75rem;
 		border: 1px solid var(--sage-head);
 		border-radius: 12px;
 		background: var(--sage-wash);

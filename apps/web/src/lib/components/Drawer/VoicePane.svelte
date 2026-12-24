@@ -140,7 +140,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: stretch;
-		gap: 0.6rem;
+		gap: 0.5rem;
 		padding: 0.25rem 0 0.5rem;
 		font-family: var(--font-sans);
 	}
@@ -157,7 +157,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: stretch;
-		gap: 0.4rem;
+		gap: 0.5rem;
 	}
 	/* Quiet pills: nothing in the pane at rest is filled but the first-launch Start. */
 	.vp-door {
@@ -165,7 +165,7 @@
 		font-size: var(--text-2);
 		font-weight: 600;
 		min-height: 2.5rem;
-		padding: 0.45rem 1rem;
+		padding: 0.5rem 1rem;
 		border-radius: 999px;
 		border: 1px solid var(--stone-300);
 		background: transparent;

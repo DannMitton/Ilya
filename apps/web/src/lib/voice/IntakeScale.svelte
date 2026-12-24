@@ -53,10 +53,10 @@
 		border: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.3rem;
+		gap: 0.25rem;
 	}
 	.intake-question legend {
-		padding: 0 0 0.35rem;
+		padding: 0 0 0.25rem;
 		font-family: var(--font-ui, var(--font-sans));
 		font-size: var(--text-2);
 		font-weight: 600;
@@ -74,12 +74,12 @@
 		cursor: pointer;
 	}
 	.intake-option input {
-		margin: 0.15rem 0 0;
+		margin: 0.125rem 0 0;
 		flex-shrink: 0;
 	}
 	.intake-clear {
 		align-self: flex-start;
-		margin: 0.1rem 0 0 1.4rem;
+		margin: 0.125rem 0 0 1.5rem;
 		padding: 0;
 		border: 0;
 		background: none;

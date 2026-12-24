@@ -436,20 +436,24 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 				{#if poemFromScore && view === 'lyrics'}
 					<span class="from-score">{t('meta.fromScore', language)}</span>
 				{/if}
-				{#if view === 'poem'}
-					<button type="button" class="receipt-btn" onclick={onclearpoem}>{t('intake.clear', language)}</button>
-				{:else if !poemDerived}
-					<button type="button" class="receipt-btn" onclick={onclear}>{t('intake.clear', language)}</button>
-				{/if}
-				<button type="button" class="receipt-btn" onclick={replacePoem}>{t('intake.replace', language)}</button>
+				<span class="receipt-verbs">
+					{#if view === 'poem'}
+						<button type="button" class="receipt-btn" onclick={onclearpoem}>{t('intake.clear', language)}</button>
+					{:else if !poemDerived}
+						<button type="button" class="receipt-btn" onclick={onclear}>{t('intake.clear', language)}</button>
+					{/if}
+					<button type="button" class="receipt-btn" onclick={replacePoem}>{t('intake.replace', language)}</button>
+				</span>
 			</div>
 		{/if}
 		{#if score}
 			<div class="intake-receipt receipt-score">
 				<span class="tag">{t('upload.watermark', language)}</span>
 				<span class="line" title={score.fileName}>{score.fileName}</span>
-				<button type="button" class="receipt-btn" onclick={onclearscore}>{t('intake.clear', language)}</button>
-				<button type="button" class="receipt-btn" onclick={chooseFile}>{t('intake.replace', language)}</button>
+				<span class="receipt-verbs">
+					<button type="button" class="receipt-btn" onclick={onclearscore}>{t('intake.clear', language)}</button>
+					<button type="button" class="receipt-btn" onclick={chooseFile}>{t('intake.replace', language)}</button>
+				</span>
 			</div>
 			<TempoReceipt {language} />
 			<ClefReceipt {language} />
@@ -528,7 +532,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	.dict-status {
 		display: flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: 0.5rem;
 		font-size: var(--text-2);
 	}
 
@@ -609,7 +613,8 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	.intake-receipt {
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		flex-wrap: wrap; /* on a phone the verbs take a second line: « Remplacer » ran past the edge */
+		gap: 0.5rem;
 		min-height: 44px;
 		border-bottom: 1px solid rgba(26, 22, 18, 0.08);
 	}
@@ -635,7 +640,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	   that is left and ellipsises; the whole name is on the element's title. */
 	.intake-receipt .line {
 		flex: 1;
-		min-width: 0;
+		min-width: 4.5rem; /* « 10 lignes » stays whole; the verbs wrap first */
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-primary);
@@ -679,6 +684,13 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		font-weight: 500;
 		color: var(--ink-tertiary); /* lane 172: 4.25 to 1 at 12 px before */
 		cursor: pointer;
+	}
+
+	/* The two verbs travel together, and wrap together. */
+	.receipt-verbs {
+		flex: none;
+		display: flex;
+		margin-left: auto;
 	}
 
 	.receipt-btn:hover {
@@ -778,7 +790,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	.station-body {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: 0.5rem;
 	}
 
 	/* THE INTAKE'S NAME IS SPOKEN AND NOT DRAWN. N.108: the intake is the one

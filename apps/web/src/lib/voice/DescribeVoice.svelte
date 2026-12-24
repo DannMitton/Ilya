@@ -107,7 +107,7 @@
 	.dv {
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
+		gap: 0.5rem;
 		text-align: left;
 	}
 	.dv-lede {
@@ -122,12 +122,12 @@
 		width: 100%;
 		display: flex;
 		flex-direction: column;
-		gap: 0.625rem;
-		padding-top: 0.625rem;
+		gap: 0.5rem;
+		padding-top: 0.75rem;
 		border-top: 1px solid var(--stone-300);
 	}
 	.dv-questions {
-		gap: 0.875rem;
+		gap: 1rem;
 	}
 	.dv-heading {
 		margin: 0;

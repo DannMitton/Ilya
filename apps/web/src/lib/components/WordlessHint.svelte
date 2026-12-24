@@ -112,7 +112,7 @@
 		background: var(--lavender-ink, #4d4378);
 		border: none;
 		border-radius: 999px;
-		padding: 0.4rem 0.85rem;
+		padding: 0.5rem 0.75rem;
 		min-height: 2.25rem;
 		cursor: pointer;
 	}

@@ -288,7 +288,7 @@
 		color: var(--ink-primary);
 		border-radius: var(--float-radius);
 		box-shadow: 0 12px 40px rgba(26, 22, 18, 0.28);
-		padding: 22px 24px 20px;
+		padding: 1.5rem 24px 20px;
 		font-family: var(--font-sans);
 		font-size: var(--text-3);
 		line-height: 1.45;
@@ -296,7 +296,7 @@
 	}
 
 	.report-title {
-		margin: 0 0 14px;
+		margin: 0 0 1rem;
 		font-family: var(--font-serif);
 		font-size: var(--text-4);
 		font-weight: 600;
@@ -325,7 +325,7 @@
 		width: 100%;
 		min-height: 6.5em;
 		resize: vertical;
-		padding: 8px 10px;
+		padding: 8px 0.75rem;
 		border: 1.5px solid var(--stone-500);
 		border-radius: 6px;
 		background: #fff;
@@ -347,7 +347,7 @@
 	}
 
 	.report-shot {
-		margin: 6px 0 0;
+		margin: 0.5rem 0 0;
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
@@ -360,7 +360,7 @@
 		display: flex;
 		flex-wrap: wrap;
 		gap: 8px;
-		margin-top: 14px;
+		margin-top: 1rem;
 	}
 
 	.report-btn {
@@ -405,7 +405,7 @@
 	}
 
 	.report-status {
-		margin: 10px 0 0;
+		margin: 0.75rem 0 0;
 		font-size: var(--text-2);
 		font-weight: 600;
 		min-height: 1em;
@@ -421,7 +421,7 @@
 	}
 
 	.report-privacy {
-		margin: 14px 0 0;
+		margin: 1rem 0 0;
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
@@ -437,7 +437,7 @@
 			width: 100%;
 			max-height: 92dvh;
 			border-radius: var(--float-radius) var(--float-radius) 0 0;
-			padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
+			padding: 1rem 16px calc(16px + env(safe-area-inset-bottom));
 		}
 
 		.report-btn.quiet {

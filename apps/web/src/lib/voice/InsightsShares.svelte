@@ -67,7 +67,7 @@
 	.intake {
 		display: flex;
 		flex-direction: column;
-		gap: 0.875rem;
+		gap: 1rem;
 		text-align: left;
 	}
 	/* A copy of `.dv-lede` (`DescribeVoice.svelte`), so the two stations' opening sentences read alike (lane 113). Copied, not `:global`. */
@@ -84,10 +84,10 @@
 		border: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.3rem;
+		gap: 0.25rem;
 	}
 	.intake-question legend {
-		padding: 0 0 0.35rem;
+		padding: 0 0 0.25rem;
 		font-family: var(--font-ui, var(--font-sans));
 		font-size: var(--text-2);
 		font-weight: 600;
@@ -105,7 +105,7 @@
 		cursor: pointer;
 	}
 	.intake-option input {
-		margin: 0.15rem 0 0;
+		margin: 0.125rem 0 0;
 		flex-shrink: 0;
 	}
 	.intake-heading {

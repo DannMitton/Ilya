@@ -727,7 +727,7 @@
 	.status {
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.5rem;
 		min-height: 132px;
 		justify-content: center;
 	}
@@ -757,7 +757,7 @@
 	.result {
 		display: flex;
 		flex-direction: column;
-		gap: 0.6rem;
+		gap: 0.5rem;
 	}
 
 	.format-label {
@@ -768,8 +768,8 @@
 	.banner {
 		display: flex;
 		flex-direction: column;
-		gap: 0.4rem;
-		padding: 0.6rem 0.7rem;
+		gap: 0.5rem;
+		padding: 0.5rem 0.75rem;
 		border-left: 3px solid var(--lavender); /* lavender, denigma tier (Round 9 Item 1) */
 		background: color-mix(in srgb, var(--lavender) 8%, transparent);
 		border-radius: 12px;
@@ -803,7 +803,7 @@
 		flex-direction: column;
 		gap: 0.5rem;
 		align-items: flex-start;
-		padding: 0.7rem;
+		padding: 0.75rem;
 		border-radius: 12px;
 	}
 
@@ -837,7 +837,7 @@
 
 	   The one button this component draws, in its refusals. */
 	.btn-secondary {
-		padding: 0.4rem 0.7rem;
+		padding: 0.5rem 0.75rem;
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;

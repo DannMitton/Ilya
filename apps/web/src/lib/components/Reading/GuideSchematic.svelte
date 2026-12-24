@@ -96,10 +96,10 @@
 	.hiw-key ul {
 		list-style: none;
 		padding: 0;
-		margin: 0 0 0.9rem;
+		margin: 0 0 1rem;
 		display: grid;
 		grid-template-columns: 1fr;
-		gap: 0.45rem;
+		gap: 0.5rem;
 	}
 	@media (max-width: 40rem) {
 		.hiw-key {

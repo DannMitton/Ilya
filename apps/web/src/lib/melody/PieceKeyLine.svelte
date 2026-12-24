@@ -46,7 +46,7 @@
 		align-items: center;
 		gap: 8px;
 		margin-top: 12px;
-		padding-top: 10px;
+		padding-top: 0.75rem;
 		border-top: 1px solid var(--stone-200, #e7e5e4);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
@@ -59,7 +59,7 @@
 
 	.piece-key-pill {
 		flex: 0 0 auto;
-		padding: 0.3rem 0.75rem;
+		padding: 0.25rem 0.75rem;
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 500;

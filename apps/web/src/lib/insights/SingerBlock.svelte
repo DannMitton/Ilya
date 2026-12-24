@@ -285,7 +285,7 @@
 		display: grid;
 		grid-template-columns: 150px 1fr;
 		column-gap: 16px;
-		margin-top: 10px;
+		margin-top: 0.75rem;
 	}
 
 	/* On a narrow page each reason's label stands over its lines. */
@@ -299,7 +299,7 @@
 	}
 
 	.reason-label {
-		padding: 7px 0 6px;
+		padding: 0.5rem 0 0.5rem;
 		border-top: 1px solid color-mix(in srgb, var(--rose) 50%, transparent);
 		font-family: var(--font-sans);
 		font-size: var(--text-1);
@@ -311,7 +311,7 @@
 	}
 
 	.reason-lines {
-		padding: 6px 0;
+		padding: 0.5rem 0;
 		border-top: 1px solid color-mix(in srgb, var(--rose) 50%, transparent);
 		display: flex;
 		flex-direction: column;
@@ -387,7 +387,7 @@
 	.tempo-link {
 		appearance: none;
 		margin: 0;
-		padding: 0.1rem 0.15rem;
+		padding: 0.125rem 0.125rem;
 		border: 0;
 		background: none;
 		font: inherit;
@@ -413,7 +413,7 @@
 		gap: 1px;
 		height: 10px;
 		width: 100%;
-		margin-top: 6px;
+		margin-top: 0.5rem;
 	}
 
 	.under {
@@ -466,8 +466,8 @@
 	.legend {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 4px 18px;
-		margin: 6px 0 0;
+		gap: 4px 1rem;
+		margin: 0.5rem 0 0;
 		padding: 0;
 		list-style: none;
 		font-family: var(--font-sans);
@@ -478,7 +478,7 @@
 	.legend li {
 		display: flex;
 		align-items: center;
-		gap: 6px;
+		gap: 0.5rem;
 	}
 
 	.swatch {
@@ -492,7 +492,7 @@
 	.ring {
 		display: flex;
 		align-items: center;
-		gap: 18px;
+		gap: 1rem;
 		margin: 4px 0;
 	}
 
@@ -525,7 +525,7 @@
 		display: grid;
 		grid-template-columns: 30px 300px 1fr;
 		column-gap: 12px;
-		row-gap: 5px;
+		row-gap: 0.25rem;
 		align-items: center;
 		font-family: var(--font-sans);
 	}
@@ -561,12 +561,12 @@
 	}
 
 	.reading-topic {
-		padding-left: 18px;
+		padding-left: 1rem;
 	}
 
 	.withheld {
 		margin: 4px 0 0;
-		padding-left: 18px;
+		padding-left: 1rem;
 		font-family: var(--font-serif);
 		font-size: var(--text-3);
 	}
@@ -581,7 +581,7 @@
 
 	.try-key {
 		margin-left: 8px;
-		padding: 1px 10px;
+		padding: 1px 0.75rem;
 		border: 1px solid var(--ink-primary);
 		border-radius: 999px;
 		background: transparent;
@@ -656,7 +656,7 @@
 		background: var(--rose);
 		border: none;
 		border-radius: 999px;
-		padding: 0.45rem 1.1rem;
+		padding: 0.5rem 1rem;
 		cursor: pointer;
 		position: relative;
 	}

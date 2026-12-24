@@ -1468,7 +1468,7 @@
 		font-size: var(--text-6);
 		font-weight: 600;
 		color: var(--ink-primary);
-		margin-bottom: 0.1rem;
+		margin-bottom: 0.125rem;
 		line-height: 1.3;
 	}
 
@@ -1476,7 +1476,7 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-4);
 		color: var(--ink-secondary);
-		margin-bottom: 0.15rem;
+		margin-bottom: 0.125rem;
 		line-height: 1.3;
 	}
 
@@ -1492,7 +1492,7 @@
 		display: block;
 		width: 100%;
 		min-width: 160px;
-		padding: 0.4rem 0.75rem;
+		padding: 0.5rem 0.75rem;
 		margin-top: 0.25rem;
 		background: var(--sage-jewel);
 		color: #fff;
@@ -1574,10 +1574,10 @@
 	}
 
 	.dict-edit-cell {
-		padding: 0.5rem 0.6rem 0.3rem;
+		padding: 0.5rem 0.5rem 0.25rem;
 		display: flex;
 		flex-direction: column;
-		gap: 0.2rem;
+		gap: 0.25rem;
 		background: #fff;
 	}
 
@@ -1589,7 +1589,7 @@
 		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--sage-ink);
-		padding: 0.3rem 0.4rem;
+		padding: 0.25rem 0.5rem;
 		border: 1px solid var(--sage);
 		border-radius: 6px;
 		background: #fff;
@@ -1617,7 +1617,7 @@
 	}
 
 	.dict-entry-cell {
-		padding: 0.6rem;
+		padding: 0.5rem;
 		background: #F0F3EE;
 	}
 
@@ -1666,7 +1666,7 @@
 		font-size: var(--text-3);
 		font-weight: 600;
 		color: var(--ink-primary);
-		margin-bottom: 0.1rem;
+		margin-bottom: 0.125rem;
 	}
 
 	.dict-pos {
@@ -2203,7 +2203,7 @@
 
 	.blurb-container {
 		position: relative;
-		margin-top: 14px;
+		margin-top: 1rem;
 		padding-bottom: 4px;
 		animation: blurbFadeIn 250ms ease both;
 	}
@@ -2249,7 +2249,7 @@
 	.blurb-header {
 		display: flex;
 		align-items: baseline;
-		gap: 0.35rem;
+		gap: 0.25rem;
 		margin-bottom: 0.5rem;
 	}
 
@@ -2308,7 +2308,7 @@
 		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		opacity: 0.7;
-		margin-top: 0.35rem;
+		margin-top: 0.25rem;
 		line-height: 1.4;
 	}
 

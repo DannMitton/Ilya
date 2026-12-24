@@ -50,7 +50,7 @@
 
 	.member {
 		position: relative;
-		padding: 0.3rem 0.75rem;
+		padding: 0.25rem 0.75rem;
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;

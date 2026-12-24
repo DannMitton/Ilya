@@ -34,7 +34,7 @@
 
 <style>
 	.guide-figure {
-		margin: 0.85rem 0 0.25rem 0;
+		margin: 0.75rem 0 0.25rem 0;
 	}
 	@media (min-width: 768px) {
 		.guide-figure.phone-only {

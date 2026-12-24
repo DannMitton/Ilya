@@ -35,7 +35,7 @@
 	.intake-receipt {
 		display: flex;
 		align-items: center;
-		gap: 10px;
+		gap: 0.5rem;
 		min-height: 44px;
 		border-bottom: 1px solid rgba(26, 22, 18, 0.08);
 	}

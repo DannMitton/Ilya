@@ -66,7 +66,7 @@
 	font-size: var(--text-3);
 	line-height: 1.45;
 	color: var(--ink-secondary);
-	margin-top: 0.15rem;
+	margin-top: 0.125rem;
 }
 .reading-paper .reading-inner .row-arrow {
 	justify-self: end;
@@ -85,7 +85,7 @@
 /* How do I…'s groups as plain rows: on the phone's opening, and on the How do I… screen. */
 .reading-paper .reading-inner ul.screen-rows a {
 	display: block;
-	padding: 0.7rem 0;
+	padding: 0.75rem 0;
 	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
 	font-size: var(--text-4);
 	font-weight: 700;
@@ -115,11 +115,11 @@
 	}
 	.reading-paper .reading-inner .find-slot {
 		display: block;
-		margin: 0 0 18px;
+		margin: 0 0 1rem;
 	}
 }
 .reading-paper .reading-inner .screen-home .home-pointer {
-	margin: 18px 0 0;
+	margin: 1rem 0 0;
 	font-family: var(--font-sans, 'Source Sans 3', sans-serif);
 	font-size: var(--text-3);
 	color: var(--ink-secondary, var(--ink-primary));
@@ -127,7 +127,7 @@
 @media (max-width: 767px) {
 	.reading-paper .reading-inner a.home-row {
 		grid-template-columns: 52px 1fr 28px;
-		padding: 18px 0;
+		padding: 1rem 0;
 	}
 	.reading-paper .reading-inner .row-num {
 		font-size: var(--display-1);
@@ -233,7 +233,7 @@
 	}
 	.main-content .reading-inner .screen-howdo .guide-entry > h4.run-in {
 		grid-row: auto;
-		margin-bottom: 0.4rem;
+		margin-bottom: 0.5rem;
 	}
 	.reading-paper .reading-inner .screen-howdo .guide-entry > :not(h4) {
 		grid-column: 1;
@@ -246,17 +246,17 @@
 	}
 	.reading-paper .reading-inner dl.guide-map {
 		grid-template-columns: 1fr;
-		row-gap: 0.1rem;
+		row-gap: 0.125rem;
 	}
 	.reading-paper .reading-inner dl.guide-map dd {
-		margin-bottom: 0.6rem;
+		margin-bottom: 0.5rem;
 	}
 	.reading-paper .reading-inner ul.screen-index li {
 		margin: 0;
 	}
 	.reading-paper .reading-inner ul.screen-index a {
 		display: block;
-		padding: 0.3rem 0;
+		padding: 0.25rem 0;
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
 		font-size: var(--text-3);
 	}
@@ -314,7 +314,7 @@
 	font-family: var(--font-serif, 'Source Serif 4', serif);
 	font-size: var(--text-3);
 	line-height: 1.45;
-	margin-top: 0.2rem;
+	margin-top: 0.25rem;
 }
 .reading-paper .reading-inner a.learn-card:hover .card-title {
 	text-decoration: underline;

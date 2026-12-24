@@ -864,7 +864,7 @@
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		gap: 0.875rem;
+		gap: 1rem;
 		width: 100%;
 	}
 
@@ -910,7 +910,7 @@
 	   panel's fenced console. Headings stay h2 semantically. */
 	.wizard-phase {
 		border-top: 2px solid var(--rose);
-		padding-top: 0.875rem;
+		padding-top: 1rem;
 	}
 
 	.wizard-phase h2 {
@@ -964,7 +964,7 @@
 		font-size: var(--text-3);
 		font-weight: 600;
 		border-radius: 999px;
-		padding: 0.625rem 1.5rem;
+		padding: 0.75rem 1.5rem;
 		cursor: pointer;
 		border: 1px solid transparent;
 	}
@@ -1042,7 +1042,7 @@
 		font-family: var(--font-ui, var(--font-sans));
 		font-size: var(--text-2);
 		font-weight: 600;
-		padding: 0.375rem 0.875rem;
+		padding: 0.5rem 1rem;
 		border-radius: 999px;
 		border: 1px solid var(--stone-300);
 		background: #ffffff;
@@ -1058,7 +1058,7 @@
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-		padding: 0.625rem 0.875rem;
+		padding: 0.75rem 1rem;
 		border-radius: 12px;
 		background: var(--drawer-bg);
 		border: 1px solid var(--prep-amber);
@@ -1078,6 +1078,6 @@
 		font-size: var(--text-3);
 		line-height: 1;
 		cursor: pointer;
-		padding: 0.125rem 0.375rem;
+		padding: 0.125rem 0.5rem;
 	}
 </style>

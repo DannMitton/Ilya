@@ -273,7 +273,7 @@
 	.cosmetic-grid {
 		display: grid;
 		grid-template-columns: 1fr auto 1fr;
-		gap: 0.45rem 0.6rem;
+		gap: 0.5rem 0.5rem;
 		align-items: center;
 	}
 

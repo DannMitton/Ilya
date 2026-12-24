@@ -49,14 +49,14 @@
 		flex-direction: column;
 		align-items: flex-end;
 		justify-content: center;
-		gap: 0.3rem;
-		margin-top: 0.35rem;
+		gap: 0.25rem;
+		margin-top: 0.25rem;
 	}
 
 	.reading-box-label {
 		display: flex;
 		align-items: center;
-		gap: 0.4rem;
+		gap: 0.5rem;
 		cursor: pointer;
 	}
 

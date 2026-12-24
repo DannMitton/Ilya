@@ -148,7 +148,7 @@
 		--find-jewel: var(--cobalt-jewel);
 		--find-ink: var(--cobalt-ink);
 		--find-mark: var(--cobalt-pale);
-		margin: 0 0 14px;
+		margin: 0 0 1rem;
 		font-family: var(--font-ui);
 	}
 	.reading-find.find-learn {
@@ -163,7 +163,7 @@
 		background: var(--paper-light);
 		border: 1.5px solid var(--ink-tertiary);
 		border-radius: 6px;
-		padding: 0 6px 0 12px;
+		padding: 0 0.5rem 0 12px;
 		color: var(--ink-secondary);
 	}
 	.reading-find.reading-find .find-field:focus-within {
@@ -180,7 +180,7 @@
 		background: transparent;
 		font: inherit;
 		font-size: var(--text-3); /* 16 px keeps iOS from zooming on focus */
-		padding: 10px 0;
+		padding: 0.75rem 0;
 		color: var(--ink-primary);
 		outline: none;
 	}
@@ -248,7 +248,7 @@
 	}
 	.reading-find.reading-find a {
 		display: block;
-		padding: 8px 6px;
+		padding: 8px 0.5rem;
 		border-radius: 6px;
 		color: var(--ink-primary);
 		text-decoration: none;

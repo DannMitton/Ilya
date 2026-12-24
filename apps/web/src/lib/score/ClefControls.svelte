@@ -279,7 +279,7 @@
 		align-self: center;
 		width: min(300px, calc(100vw - 16px));
 		margin: 0 auto 16px;
-		padding: 0.6rem 0.7rem 0.7rem;
+		padding: 0.5rem 0.75rem 0.75rem;
 		border-radius: var(--float-radius);
 		background: var(--paper-cream, #f6f1e6);
 		color: var(--ink-primary, #1a1612);
@@ -289,7 +289,7 @@
 
 	.menu {
 		width: min(300px, calc(100vw - 16px));
-		padding: 0.6rem 0.7rem 0.7rem;
+		padding: 0.5rem 0.75rem 0.75rem;
 		border-radius: var(--float-radius);
 	}
 
@@ -298,7 +298,7 @@
 		left: 0;
 		right: 0;
 		bottom: 0;
-		padding: 0.9rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
+		padding: 1rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
 		border-radius: var(--float-radius) var(--float-radius) 0 0;
 	}
 
@@ -312,7 +312,7 @@
 	.choices {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.35rem;
+		gap: 0.25rem;
 	}
 
 	.sheet .choices,
@@ -324,7 +324,7 @@
 	.choice {
 		appearance: none;
 		min-height: 44px;
-		padding: 0 0.8rem;
+		padding: 0 0.75rem;
 		box-sizing: border-box;
 		border: 1px solid var(--lavender);
 		border-radius: 6px;

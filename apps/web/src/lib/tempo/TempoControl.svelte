@@ -182,7 +182,7 @@
 		z-index: 60;
 		box-sizing: border-box;
 		width: min(340px, calc(100vw - 24px));
-		padding: 0.8rem 1rem 0.9rem;
+		padding: 0.75rem 1rem 1rem;
 		border: 1px solid var(--lavender);
 		border-radius: var(--float-radius);
 		background: var(--paper-cream, #f6f1e6);
@@ -192,7 +192,7 @@
 	}
 
 	.hint {
-		margin: 0 0 0.6rem;
+		margin: 0 0 0.5rem;
 		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-secondary, #4a4540);
@@ -206,7 +206,7 @@
 
 	.chips {
 		display: flex;
-		gap: 0.35rem;
+		gap: 0.25rem;
 	}
 
 	.chip,
@@ -279,7 +279,7 @@
 		box-sizing: border-box;
 		width: 4.4rem;
 		min-height: 44px;
-		padding: 0 0.4rem;
+		padding: 0 0.5rem;
 		border: 1px solid var(--lavender);
 		border-radius: 6px;
 		background: #fff;
@@ -295,8 +295,8 @@
 
 	.use-estimate {
 		appearance: none;
-		margin: 0.6rem 0 0;
-		padding: 0.25rem 0.1rem;
+		margin: 0.5rem 0 0;
+		padding: 0.25rem 0.125rem;
 		min-height: 44px;
 		border: 0;
 		background: none;

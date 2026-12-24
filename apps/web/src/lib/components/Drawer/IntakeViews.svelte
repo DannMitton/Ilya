@@ -309,7 +309,7 @@
 		/* The 44px floor (`PRODUCT.md:595`) is met by the members' hit areas
 		   below, not by the drawn pair, so the row holds the room they need. */
 		min-height: 24px;
-		margin-bottom: 6px;
+		margin-bottom: 0.5rem;
 	}
 
 	@media (pointer: coarse) {
@@ -327,7 +327,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 2px;
-		margin-bottom: 6px;
+		margin-bottom: 0.5rem;
 	}
 
 	.views-line {
@@ -362,7 +362,7 @@
 		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		line-height: 1.5;
-		padding: 0.5rem 0.6rem;
+		padding: 0.5rem 0.5rem;
 		border: 1px solid var(--sage);
 		border-radius: 6px;
 		box-sizing: border-box;

@@ -86,7 +86,7 @@
 	.station-body {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: 0.5rem;
 	}
 
 	/* Analysis takes the frame's station recipe and adds only

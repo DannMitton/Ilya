@@ -136,7 +136,7 @@
 	.voice-type {
 		display: flex;
 		flex-direction: column;
-		gap: 0.875rem;
+		gap: 1rem;
 		text-align: left;
 	}
 
@@ -146,12 +146,12 @@
 		border: 0;
 		display: flex;
 		flex-direction: column;
-		gap: 0.3rem;
+		gap: 0.25rem;
 	}
 
 	/* The group heading, the same recipe as `DescribeVoice.svelte`'s `.dv-heading`. */
 	.vt-legend {
-		padding: 0 0 0.35rem;
+		padding: 0 0 0.25rem;
 		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		text-transform: uppercase;
@@ -170,7 +170,7 @@
 
 	/* The live region stays in the page so the announcement pattern holds, but while it is empty it must not cost a flex gap. */
 	.vt-note:empty {
-		margin-top: -0.3rem;
+		margin-top: -0.25rem;
 	}
 	.vt-option {
 		display: flex;
@@ -184,17 +184,17 @@
 	}
 
 	.vt-option input {
-		margin: 0.15rem 0 0;
+		margin: 0.125rem 0 0;
 		flex-shrink: 0;
 	}
 
 	/* The voice-name field's recipe (`ProfileSwitcher.svelte`, `.ps-input`). */
 	.vt-text {
-		margin: 0 0 0 1.4rem;
+		margin: 0 0 0 1.5rem;
 		max-width: 16rem;
 		font-family: inherit;
 		font-size: var(--text-2);
-		padding: 0.375rem 0.625rem;
+		padding: 0.5rem 0.75rem;
 		border: 1px solid var(--stone-300);
 		border-radius: 6px;
 		color: var(--ink-primary);
@@ -207,7 +207,7 @@
 
 	.vt-clear {
 		align-self: flex-start;
-		margin: 0.1rem 0 0 1.4rem;
+		margin: 0.125rem 0 0 1.5rem;
 		padding: 0;
 		border: 0;
 		background: none;

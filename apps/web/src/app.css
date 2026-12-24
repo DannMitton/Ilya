@@ -137,12 +137,12 @@
 	   content line the band's label ends on. Two edges, one number, and neither
 	   is a literal copied into the other's file.
 
-	   FOUR OTHER 18px LITERALS IN `Drawer.svelte` ARE THE SAME RULED INSET and
+	   FOUR OTHER 16px LITERALS IN `Drawer.svelte` ARE THE SAME RULED INSET and
 	   are deliberately left alone: the station margin, `.band-body`'s margin,
 	   the takeover header and its body. They are the same measure but they are
 	   not what this ruling keys, and rewriting them is a wider ship than the
 	   one that was asked for. */
-	--band-inset: 18px;
+	--band-inset: 16px; /* 18 until the spacing pass (2026-12-24), now on the 4 px grid */
 
 	/* ── The drawer's one motion (N.108) ───────────────────── */
 	/* ONE DURATION AND ONE CURVE, ruled by the N.108 build brief §2 from the

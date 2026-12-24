@@ -238,10 +238,10 @@
       bottom: auto;
       top: 50%;
       transform: translate(-50%, -50%);
-      padding: 14px 18px;
+      padding: 1rem 1rem;
       animation-name: rise-in;
     }
-    .install-prompt-inner { gap: 6px; }
+    .install-prompt-inner { gap: 0.5rem; }
   }
 
   @keyframes rise-in {
@@ -272,7 +272,7 @@
     line-height: 1.5;
   }
 
-  .install-actions { display: flex; gap: 10px; margin-top: 4px; }
+  .install-actions { display: flex; gap: 0.5rem; margin-top: 4px; }
 
   /* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
      calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
@@ -288,7 +288,7 @@
     color: #fff;
     border: none;
     border-radius: 999px;
-    padding: 7px 18px;
+    padding: 0.5rem 1rem;
     cursor: pointer;
     transition: background 0.15s;
   }
@@ -302,7 +302,7 @@
     background: transparent;
     border: 1px solid var(--border, #d4cec8);
     border-radius: 999px;
-    padding: 7px 14px;
+    padding: 0.5rem 1rem;
     cursor: pointer;
   }
 

@@ -116,7 +116,7 @@
 		letter-spacing: 0.04em;
 		text-decoration: none;
 		margin: 0 0 1.25rem 0;
-		padding: 0.35rem 0;
+		padding: 0.25rem 0;
 	}
 
 	.reading-inner :global(a.screen-back:last-child) {
@@ -142,7 +142,7 @@
 	   LEARN's opening (`.band-open`) has no field at all: its deck is the first line on the page. */
 	.reading-paper .reading-inner :global(.chapter-band) {
 		margin: 0 0 2rem 0;
-		padding: 30px 32px 28px 32px;
+		padding: 2rem 32px 28px 32px;
 		border-radius: 12px;
 		background: var(--cobalt-pale);
 		color: var(--ink-primary);
@@ -184,7 +184,7 @@
 		line-height: 1.4;
 		letter-spacing: 0.14em;
 		color: var(--cobalt-ink);
-		margin: 0 0 0.6rem 0;
+		margin: 0 0 0.5rem 0;
 	}
 
 	.reading-paper .reading-inner :global(.band-learn .band-kicker) {
@@ -411,7 +411,7 @@
 	}
 
 	.reading-inner :global(td) {
-		padding: 0.4rem 0.75rem;
+		padding: 0.5rem 0.75rem;
 		border-bottom: 1px solid var(--stone-200, #e7e5e4);
 		line-height: 1.5;
 		vertical-align: top;
@@ -471,11 +471,11 @@
 		}
 
 		.reading-paper .reading-inner :global(.chapter-band) {
-			padding: 22px 20px 20px 20px;
+			padding: 1.5rem 20px 20px 20px;
 		}
 
 		.reading-paper .reading-inner :global(.chapter-band.band-jewel) {
-			padding: 22px 18px;
+			padding: 1.5rem 1rem;
 		}
 
 		.reading-paper .reading-inner :global(.chapter-band.band-jewel .band-deck),
@@ -504,7 +504,7 @@
 
 		.reading-inner :global(th),
 		.reading-inner :global(td) {
-			padding: 0.35rem 0.5rem;
+			padding: 0.25rem 0.5rem;
 			font-size: var(--text-2);
 		}
 	}

@@ -540,7 +540,7 @@
 	.capture {
 		display: flex;
 		flex-direction: column;
-		gap: 0.6rem;
+		gap: 0.5rem;
 		width: 100%;
 		/* A largest width: the chart's own frame, 484 px (`chart/model.ts` `CHART_W`). In the desk Drawer the content is 484 px already (520 less 32 less
 		   36), so the phone and the desk are unchanged; in the Drawer as a sheet (`max-width: 1399px`) the chart no longer fills the sheet and pushes the
@@ -568,7 +568,7 @@
 		justify-content: space-between;
 		align-items: baseline;
 		border-bottom: 2px solid var(--rose-jewel);
-		padding-bottom: 0.4rem;
+		padding-bottom: 0.5rem;
 	}
 	.head h2 {
 		margin: 0;
@@ -584,7 +584,7 @@
 	.glyph-row {
 		container-type: inline-size;
 		display: flex;
-		gap: 0.7rem;
+		gap: 0.75rem;
 		align-items: center;
 		min-height: 4.5rem;
 	}
@@ -611,7 +611,7 @@
 		min-width: 0;
 	}
 	.vowel-name {
-		margin: 0 0 0.3rem;
+		margin: 0 0 0.25rem;
 		font-size: var(--text-3);
 		line-height: 1.35;
 	}
@@ -674,7 +674,7 @@
 		line-height: 1.25;
 	}
 	.readout {
-		margin-top: 0.35rem;
+		margin-top: 0.25rem;
 		display: flex;
 		flex-direction: column;
 		gap: 1px;
@@ -741,7 +741,7 @@
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.6rem;
+		gap: 0.5rem;
 	}
 	.main,
 	.stop,
@@ -759,7 +759,7 @@
 	.main {
 		flex: 2;
 		white-space: nowrap;
-		padding: 0 0.9rem;
+		padding: 0 1rem;
 		border: none;
 		background: var(--rose);
 		color: var(--ink-primary);
@@ -798,7 +798,7 @@
 	.readings summary {
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.5rem;
 		min-height: 44px;
 		font-size: var(--text-3);
 		cursor: pointer;
@@ -813,7 +813,7 @@
 		flex: none;
 		width: 0.5rem;
 		height: 0.5rem;
-		margin: 0 0.25rem 0 0.4rem;
+		margin: 0 0.25rem 0 0.5rem;
 		border-right: 2px solid var(--rose-ink);
 		border-bottom: 2px solid var(--rose-ink);
 		transform: rotate(-45deg);
@@ -835,12 +835,12 @@
 		border-collapse: collapse;
 		font-size: var(--text-2);
 		font-variant-numeric: tabular-nums;
-		margin-bottom: 0.4rem;
+		margin-bottom: 0.5rem;
 	}
 	.readings th,
 	.readings td {
 		text-align: left;
-		padding: 0.18rem 0.4rem 0.18rem 0;
+		padding: 0.125rem 0.5rem 0.125rem 0;
 		border-bottom: 1px solid var(--stone-300, #d6d3d1);
 		font-weight: 400;
 		white-space: nowrap;
@@ -860,7 +860,7 @@
 	.mark {
 		display: inline-block;
 		vertical-align: middle;
-		margin-right: 0.3rem;
+		margin-right: 0.25rem;
 	}
 	.mark-sung {
 		fill: var(--rose-jewel);
@@ -895,7 +895,7 @@
 	.hide-toggle {
 		display: flex;
 		align-items: center;
-		gap: 0.6rem;
+		gap: 0.5rem;
 		min-height: 44px;
 		font-size: var(--text-3);
 		cursor: pointer;
@@ -913,14 +913,14 @@
 		color: var(--ink-secondary);
 	}
 	.see-space {
-		padding: 0 1.1rem;
+		padding: 0 1rem;
 		border: 1.5px solid var(--rose-jewel);
 		background: transparent;
 		color: var(--rose-ink);
 	}
 	.return {
 		align-self: flex-start;
-		padding: 0 1.1rem;
+		padding: 0 1rem;
 		border: none;
 		background: transparent;
 		color: var(--rose-ink);

@@ -359,7 +359,7 @@
 	}
 	.np-controls {
 		display: flex;
-		gap: 0.375rem;
+		gap: 0.5rem;
 	}
 	.np-select {
 		font-family: var(--font-ui, var(--font-sans));
@@ -368,7 +368,7 @@
 		background: #ffffff;
 		border: 1px solid var(--stone-300);
 		border-radius: 6px;
-		padding: 0.25rem 0.375rem;
+		padding: 0.25rem 0.5rem;
 	}
 	.np-staff {
 		flex-shrink: 0;

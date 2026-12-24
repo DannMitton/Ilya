@@ -336,7 +336,7 @@
 	.ps-first {
 		display: flex;
 		flex-direction: column;
-		gap: 0.875rem;
+		gap: 1rem;
 		align-items: center;
 		padding: 0.75rem 0 0.5rem;
 	}
@@ -357,11 +357,11 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.375rem;
+		gap: 0.5rem;
 		width: 100%;
 		background: transparent;
 		border: none;
-		padding: 0.375rem 0.5rem;
+		padding: 0.5rem 0.5rem;
 		cursor: pointer;
 		color: var(--ink-secondary);
 		border-radius: 6px;
@@ -379,8 +379,8 @@
 		opacity: 0.6;
 	}
 	.ps-panel {
-		margin-top: 0.375rem;
-		padding: 0.625rem 0.75rem;
+		margin-top: 0.5rem;
+		padding: 0.75rem 0.75rem;
 		border: 1px solid var(--stone-300);
 		border-radius: var(--float-radius);
 		background: var(--drawer-bg);
@@ -405,7 +405,7 @@
 		background: transparent;
 		border: none;
 		border-radius: 6px;
-		padding: 0.375rem 0.5rem;
+		padding: 0.5rem 0.5rem;
 		cursor: pointer;
 		font-family: inherit;
 		font-size: var(--text-2);
@@ -435,7 +435,7 @@
 	.ps-verbs {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.375rem;
+		gap: 0.5rem;
 		justify-content: center;
 	}
 	.ps-verbs button {
@@ -468,7 +468,7 @@
 	}
 	.ps-name-row {
 		display: flex;
-		gap: 0.375rem;
+		gap: 0.5rem;
 		align-items: center;
 		justify-content: center;
 	}
@@ -477,7 +477,7 @@
 		min-width: 0;
 		font-family: inherit;
 		font-size: var(--text-2);
-		padding: 0.375rem 0.625rem;
+		padding: 0.5rem 0.75rem;
 		border: 1px solid var(--stone-300);
 		border-radius: 6px;
 		color: var(--ink-primary);
@@ -497,7 +497,7 @@
 		font-family: inherit;
 		font-size: var(--text-2);
 		font-weight: 600;
-		padding: 0.375rem 1rem;
+		padding: 0.5rem 1rem;
 		border-radius: 999px;
 		border: 1px solid transparent;
 		background: var(--rose);
@@ -516,6 +516,6 @@
 		color: var(--ink-tertiary);
 		text-decoration: underline;
 		cursor: pointer;
-		padding: 0.25rem 0.375rem;
+		padding: 0.25rem 0.5rem;
 	}
 </style>

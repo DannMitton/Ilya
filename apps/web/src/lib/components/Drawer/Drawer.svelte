@@ -1132,9 +1132,9 @@
 	.band-state {
 		display: flex;
 		align-items: baseline;
-		gap: 10px;
-		margin: 0.35rem 0 0;
-		padding: 0 var(--band-inset) 0.35rem;
+		gap: 0.5rem;
+		margin: 0.25rem 0 0;
+		padding: 0 var(--band-inset) 0.25rem;
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-variant-numeric: tabular-nums;
@@ -1171,7 +1171,7 @@
 	}
 
 	.band-inset {
-		margin: 0 18px;
+		margin: 0 1rem;
 	}
 
 	/* ── THE STATION BOX, ONE OWNER ───────────────────────────
@@ -1192,7 +1192,7 @@
 	   did. No boundary above the first station in a group, because the band
 	   above it is that boundary. */
 	.group :global(.station) {
-		margin: 0 18px;
+		margin: 0 1rem;
 		border-top: 1px solid rgba(26, 22, 18, 0.1);
 	}
 
@@ -1232,7 +1232,7 @@
 	   DESK DEFAULT: every band, which is what the brief asks for first. */
 	.group-band + :global(.station),
 	.group-band + .band-body {
-		margin-top: 0.35rem;
+		margin-top: 0.25rem;
 	}
 
 	/* A station's contents. The prototype's `.station-body`: no top padding,
@@ -1345,7 +1345,7 @@
 		flex: none;
 		height: 40px;
 		margin: 0;
-		padding: 0 18px;
+		padding: 0 1rem;
 		background: var(--rose-head);
 		color: var(--rose-ink);
 		font-family: var(--font-sans);
@@ -1379,7 +1379,7 @@
 	.takeover-back {
 		display: inline-flex;
 		align-items: center;
-		gap: 6px;
+		gap: 0.5rem;
 		flex: none;
 		min-height: 40px;
 		padding: 0;
@@ -1412,7 +1412,7 @@
 		flex: 1;
 		min-height: 0;
 		overflow-y: auto;
-		padding: 4px 18px 16px;
+		padding: 4px 1rem 16px;
 	}
 
 	/* THE STATION'S OWN NAME. The band says the group, so this says the
@@ -1422,7 +1422,7 @@
 	   asking for anything. */
 	.takeover-title {
 		margin: 0;
-		padding-top: 10px;
+		padding-top: 0.75rem;
 		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		font-weight: 600;
@@ -1603,7 +1603,7 @@
 		font-size: var(--text-2);
 		color: var(--ink-secondary, #4a4540);
 		line-height: 1.4;
-		padding: 0.4rem 0 0.4rem 0.75rem;
+		padding: 0.5rem 0 0.5rem 0.75rem;
 		cursor: pointer;
 		transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
 	}

@@ -204,7 +204,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 	.output-row {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
-		gap: 6px;
+		gap: 0.5rem;
 	}
 	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
 	   calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
@@ -218,7 +218,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 	   the `.btn-primary` that goes with it, are `IntakePanel.svelte`'s since
 	   N.108-5; change one and change both. */
 	.action-btn {
-		padding: 0.45rem 0.5rem;
+		padding: 0.5rem 0.5rem;
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;
@@ -285,7 +285,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 	.station-body {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: 0.5rem;
 	}
 
 

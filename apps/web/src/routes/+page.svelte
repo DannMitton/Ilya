@@ -4565,8 +4565,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	.group-notices {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
-		margin: 0 18px;
+		gap: 0.5rem;
+		margin: 0 1rem;
 	}
 
 	/* N.73 S3 ship one. The takeover's own column, so the ritual keeps the
@@ -4583,7 +4583,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	.takeover-panel {
 		display: flex;
 		flex-direction: column;
-		gap: 6px;
+		gap: 0.5rem;
 	}
 
 	.takeover-panel :global(:focus-visible) {
@@ -4664,7 +4664,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   The confirm panel's answers. `.replace-destructive` sets colour only and
 	   inherits the ends. */
 	.replace-actions button {
-		padding: 0.45rem 0.75rem;
+		padding: 0.5rem 0.75rem;
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;
@@ -4827,7 +4827,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	:global(.gt-divider td) {
 		background: #fff !important;
 		border-bottom: 2px solid #a0a09b !important;
-		padding: 6px 8px !important;
+		padding: 0.5rem 8px !important;
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
 		font-size: var(--text-1) !important;
 		color: #a0a09b;
@@ -4906,7 +4906,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		/* The desk head's own gap to the sheet, spent on the other side of it.
 		   `.desk-head` is `padding: 0.35rem 0 0.6rem`, so 0.6rem is the ruled
 		   distance between the pair and the paper. */
-		padding-top: 0.6rem;
+		padding-top: 0.5rem;
 	}
 
 	/* THE PAIR'S IDIOM, NOT THE ACTION BUTTONS'. The brief left this open and
@@ -4951,7 +4951,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		font-weight: 600;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
-		padding: 0.45rem 0.5rem;
+		padding: 0.5rem 0.5rem;
 		cursor: pointer;
 	}
 
@@ -5342,7 +5342,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
 		/* 0.9rem either side of a 0.85rem line clears the 44px floor. */
-		padding: 0.9rem 0;
+		padding: 1rem 0;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
 		touch-action: manipulation;
@@ -5448,7 +5448,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		display: flex;
 		align-items: center;
 		gap: 0.75rem;
-		padding: 0.6rem 0.9rem 0.6rem 1.1rem;
+		padding: 0.5rem 1rem 0.5rem 1rem;
 		background: var(--paper, #faf7f2);
 		border: 2px solid var(--stone-300, #d6d3d1);
 		border-radius: 999px;
@@ -5467,7 +5467,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		flex: 0 0 auto;
 		border: none;
 		border-radius: 999px;
-		padding: 0.35rem 0.9rem;
+		padding: 0.25rem 1rem;
 		background: var(--sage-jewel);
 		color: #fff;
 		font-family: inherit;
@@ -5486,7 +5486,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		font-size: var(--text-4);
 		line-height: 1;
 		cursor: pointer;
-		padding: 0.2rem;
+		padding: 0.25rem;
 	}
 
 	/* N.53 raised the toast to clear the fixed tab bar it was sitting on:

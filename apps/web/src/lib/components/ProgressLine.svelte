@@ -151,7 +151,7 @@
 	}
 	.name {
 		display: block;
-		margin-top: 0.2rem;
+		margin-top: 0.25rem;
 		white-space: nowrap;
 		font-size: var(--text-2);
 		line-height: 1.3;
