@@ -49,20 +49,33 @@ export async function raise(page: Page): Promise<void> {
 export async function attachScan(page: Page): Promise<void> {
 	await page.evaluate(
 		async ({ W, H, space, spanOf, filler }) => {
-			const canvas = document.createElement('canvas');
-			canvas.width = W;
-			canvas.height = H;
-			const ctx = canvas.getContext('2d')!;
-			ctx.fillStyle = '#fff';
-			ctx.fillRect(0, 0, W, H);
-			ctx.fillStyle = '#000';
+			/* A PDF, NOT A PICTURE. The scan this rig stands for is a PDF, which is drawn at 400 dpi and is not capped (`page-pdf.ts`). A
+			   photograph's ink is capped at 2,400 px on its long side since lane 176 (`page-image.ts`, `INK_LONG_SIDE`), so a picture of
+			   this size would be drawn 1,759 px wide and these figures would not be the scan's. One page, W by H at 400 dpi. */
+			const pt = 72 / 400;
 			const sp = space * H;
+			const y = (fromTop: number) => ((H - fromTop) * pt).toFixed(3);
 			const top = 0.3 * H - 5.5 * sp;
-			for (let i = 0; i < 5; i++) ctx.fillRect(0, top + i * sp, W, 3);
-			ctx.font = `${sp * 1.6}px serif`;
-			for (let x = 0.05; x < 0.95; x += 0.1) ctx.fillText('синтетический', x * W, 0.3 * H + sp * 3);
-			const blob: Blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b!), 'image/png'));
-			const file = new File([blob], 'synthetic-scan.png', { type: 'image/png' });
+			const ops: string[] = ['0 g'];
+			for (let i = 0; i < 5; i++) ops.push(`0 ${y(top + i * sp + 3)} ${(W * pt).toFixed(3)} ${(3 * pt).toFixed(3)} re f`);
+			for (let x = 0.05; x < 0.95; x += 0.1) ops.push(`BT /F ${(sp * 1.6 * pt).toFixed(3)} Tf ${(x * W * pt).toFixed(3)} ${y(0.3 * H + sp * 3)} Td (synthetic) Tj ET`);
+			const drawing = ops.join('\n');
+			const objects = [
+				'<< /Type /Catalog /Pages 2 0 R >>',
+				'<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+				`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${(W * pt).toFixed(3)} ${(H * pt).toFixed(3)}] /Contents 4 0 R /Resources << /Font << /F 5 0 R >> >> >>`,
+				`<< /Length ${drawing.length} >>\nstream\n${drawing}\nendstream`,
+				'<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman >>',
+			];
+			let pdf = '%PDF-1.4\n';
+			const offsets = objects.map((body, i) => {
+				const at = pdf.length;
+				pdf += `${i + 1} 0 obj\n${body}\nendobj\n`;
+				return at;
+			});
+			const xref = pdf.length;
+			pdf += `xref\n0 6\n0000000000 65535 f \n${offsets.map((o) => `${String(o).padStart(10, '0')} 00000 n \n`).join('')}trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF\n`;
+			const file = new File([pdf], 'synthetic-scan.pdf', { type: 'application/pdf' });
 			const path = '/src/lib/score/loupe-print.svelte.ts';
 			const { loupePrint } = await import(/* @vite-ignore */ path);
 			const spanFor = (bar: number): number => (spanOf as Record<number, number>)[bar] ?? (filler as number[])[bar % (filler as number[]).length];
@@ -73,7 +86,7 @@ export async function attachScan(page: Page): Promise<void> {
 			});
 			loupePrint.attach({
 				songId: () => 'e2e-appliance',
-				scan: () => ({ systems: [{ page: 1, system: 1, bars: [1, 200], why: null, band: { x0: 0, x1: 1, y0: 0.3, y1: 0.34, space }, barXs }], file, kind: 'image' }),
+				scan: () => ({ systems: [{ page: 1, system: 1, bars: [1, 200], why: null, band: { x0: 0, x1: 1, y0: 0.3, y1: 0.34, space }, barXs }], file, kind: 'pdf' }),
 				toCheck: () => [],
 				bars: () => Array.from({ length: 200 }, (_, i) => i + 1),
 				openAt: (bar: number) => {
