@@ -86,7 +86,7 @@ a period, or a colon. The hyphen is plain in the row's ink, so it is now found t
 One photograph (IMG_6487) lost a syllable. The size limits of a hyphen were chosen on all 42 photographs.
 
 On pages nothing in this lane was tuned on, the gain is small. Four songs in other editions (15 pages of clean scans: Sunless no. 1, Tchaikovsky op. 38 nos. 2 and 4, and
-Rachmaninoff op. 4 no. 4), against the poem in the library: 163 of 272 words before, and 166 after. Sunless no. 1 lost two. No real photograph of another edition has been measured.
+Rachmaninoff op. 4 no. 4), against the poem in the library: 170 of 272 words before, and 173 after. Sunless no. 1 lost two. No real photograph of another edition has been measured.
 
 Limits: the 42 photographs are one edition, and the settings were chosen on them. The transcriptions of pages 22 to 45 are drafts that Dann has not proofed.
 Not measured: Safari, a real iPhone, and real photographs of other editions.
