@@ -9,6 +9,7 @@
  * organized", 2026-10-11 03:53): the opening frame; the conclusion, unboxed;
  * squircle 1, the moments; squircle 2, the totals; squircle 3, the sources.
  */
+import { fill, joinList } from '$lib/phrasing';
 import { pitchToMidi, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import { pitchName } from '$lib/voice/note-picker';
@@ -129,16 +130,6 @@ export interface BlockInputs {
 	/** Lane 120: the acoustic-event notes, item 9's joins, and item 6's share line. Absent prints none. */
 	events?: EventPage | null;
 	footnote?: string | null;
-}
-
-const fill = (s: string, vars: Record<string, string | number>) =>
-	Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s);
-
-/** "11, 18, and 64"; « 11, 18 et 64 ». */
-export function joinList(items: readonly string[], language: Language): string {
-	if (items.length <= 1) return items.join('');
-	if (items.length === 2) return items.join(language === 'fr' ? ' et ' : ' and ');
-	return `${items.slice(0, -1).join(', ')}${language === 'fr' ? ' et ' : ', and '}${items[items.length - 1]}`;
 }
 
 function doseText(d: CycleDose, language: Language): string {

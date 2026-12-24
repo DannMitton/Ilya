@@ -44,6 +44,7 @@
  * parsers are. `MarkupPane` consumes it for the printed band.
  */
 
+import { deBefore, fill } from '$lib/phrasing';
 import {
 	centsBetween,
 	barNumberOf,
@@ -458,14 +459,6 @@ function watchTransposition(s: TranspositionSuggestion): WatchTransposition | nu
 // and fills them. The English is CLOSED (§A.150), with the advice redrafted
 // as opener + action and IPA in square brackets (Dann, 2026-09-28).
 
-const fill = (s: string, vars: Record<string, string>) =>
-	Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, v), s);
-
-/** « de » before an infinitive, elided before a vowel or a mute h (as `comment-text.ts`). */
-function de(action: string): string {
-	return /^[aeiouhâàéèêîôû]/i.test(action) ? 'd’' : 'de ';
-}
-
 /**
  * The openers the advice rotates through: Insights' `comment.opener.2` to `.4`.
  * Openers 1 ("You might try") and 5 ("Try") left the rotation 2026-09-30 under
@@ -526,7 +519,7 @@ function adviceSentence(entry: WatchEntry, opener: WatchOpener, language: Langua
 		vowel: entry.vowel,
 		target: entry.advice.target ?? ''
 	});
-	return `${fill(t(`comment.opener.${opener}`, language), { action, de: de(action) })}.`;
+	return `${fill(t(`comment.opener.${opener}`, language), { action, de: deBefore(action) })}.`;
 }
 
 /**

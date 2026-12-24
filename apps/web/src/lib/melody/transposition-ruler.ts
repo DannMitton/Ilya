@@ -19,6 +19,7 @@
  * band's adopted phrase. The ribbon's own strings carry their status in
  * `i18n.ts`: some French is a draft Dann has not ruled.
  */
+import { fill } from '$lib/phrasing';
 import {
 	doubleAccidentalsDrawn,
 	engraveInKey,
@@ -36,9 +37,6 @@ import {
 } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import { keyName, keyTonic } from '$lib/analysis/watchlist';
-
-const fill = (s: string, vars: Record<string, string>) =>
-	s.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? `{${k}}`);
 
 /**
  * The printed key the ruler moves from: its signature, and its mode when the source declares one.

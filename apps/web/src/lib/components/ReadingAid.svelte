@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fillSlots } from '$lib/phrasing';
 	import type { ResolvedGloss } from '$lib/text/gloss-edit';
 	/**
 	 * The reading aid (N.73 portrait C, ruled by Dann 2026-08-18, rulings 4
@@ -90,7 +91,7 @@
 			{/each}
 
 			<p class="aid-end">
-				{t('aid.endOfVerse', language).replace('%s', String(verseIndex + 1))}
+				{fillSlots(t('aid.endOfVerse', language), [verseIndex + 1])}
 			</p>
 
 			{#if verseIndex < verses.length - 1}

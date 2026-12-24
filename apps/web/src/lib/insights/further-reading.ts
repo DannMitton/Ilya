@@ -22,6 +22,7 @@
  * lifted would drop the label from a work that serves a topic of its own. RELATION: `furtherReading` is the form a
  * work takes with its labels, unchanged; `readingList` is the one the page reads.
  */
+import { fill } from '$lib/phrasing';
 import { t, type Language } from '$lib/i18n';
 import { ROWS, fullReference, passageText, worksCited, type Run } from './comment-sources';
 import type { RenderedComment } from './comment-text';
@@ -40,8 +41,6 @@ export interface ReadingWork {
 	/** One line per topic: its label, then its passages joined by semicolons. */
 	topics: Run[][];
 }
-
-const fill = (s: string, vars: Record<string, string>) => Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, v), s);
 
 /** A work's rows in page order, each once; ties by row id so the order is stable. */
 function pageOrder(ids: Iterable<string>): string[] {

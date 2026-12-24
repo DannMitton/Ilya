@@ -16,6 +16,7 @@
  * those print none. Titles and quotations stay in English in both languages.
  */
 
+import { joinList } from '$lib/phrasing';
 import { WORKS, authorIn, fullReference, type Run } from '$lib/sources';
 
 /** The works themselves are in `$lib/sources.ts`, which the Guide's Sources reads too (2026-09-30). */
@@ -192,10 +193,8 @@ export function pagesOf(rows: readonly CitedRow[], language: 'en' | 'fr'): strin
 		} else merged.push([r.pages[0], r.pages[1], 1]);
 	}
 	const parts = merged.flatMap(([a, b, n]) => (n > 1 && b === a + 1 ? [`${a}`, `${b}`] : [span([a, b])]));
-	const list = (xs: string[]) =>
-		xs.length < 3 ? xs.join(language === 'fr' ? ' et ' : ' and ') : language === 'fr' ? `${xs.slice(0, -1).join(', ')} et ${xs[xs.length - 1]}` : `${xs.slice(0, -1).join(', ')}, and ${xs[xs.length - 1]}`;
 	const one = parts.length === 1 && merged[0][0] === merged[0][1];
-	const pages = parts.length === 0 ? '' : one ? `p.\u00a0${parts[0]}` : language === 'fr' ? `p. ${list(parts)}` : `pp. ${list(parts)}`;
+	const pages = parts.length === 0 ? '' : one ? `p.\u00a0${parts[0]}` : language === 'fr' ? `p. ${joinList(parts, language)}` : `pp. ${joinList(parts, language)}`;
 	return [pages, ...located].filter(Boolean).join(', ');
 }
 

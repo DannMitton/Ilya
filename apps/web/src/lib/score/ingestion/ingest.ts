@@ -25,6 +25,7 @@
  * sandbox-runnable default and always arrive from the caller.
  */
 
+import { fillSlots, joinList } from '$lib/phrasing';
 import {
 	foldDictionMarks,
 	MnxScoreParser,
@@ -128,17 +129,14 @@ export function scanNotice(warnings: readonly ParseWarning[], p: IngestProvenanc
 export function barsText(ranges: readonly BarRange[], language: Language): string {
 	const to = language === 'fr' ? ' à ' : ' to ';
 	const parts = ranges.map(([a, b]) => (a === b ? `${a}` : `${a}${to}${b}`));
-	if (parts.length <= 1) return parts.join('');
-	if (language === 'fr') return `${parts.slice(0, -1).join(', ')} et ${parts[parts.length - 1]}`;
-	if (parts.length === 2) return `${parts[0]} and ${parts[1]}`;
-	return `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}`;
+	return joinList(parts, language);
 }
 
 /** The text of a `scanNotice`: the key's string, with the file or the bars in its slot. */
 export function noticeText(key: ScanNoticeKey, language: Language, arg: string): string {
 	if (key === 'upload.banner.wordsPartlyRead') return t('upload.banner.wordsPartlyRead', language).replace('{bars}', barsText(decodeBars(arg), language));
 	if (key === 'upload.banner.wordsPartlyReadOne') return t('upload.banner.wordsPartlyReadOne', language).replace('{bar}', barsText(decodeBars(arg), language));
-	return t(key, language).replace('%s', arg);
+	return fillSlots(t(key, language), [arg]);
 }
 
 /**

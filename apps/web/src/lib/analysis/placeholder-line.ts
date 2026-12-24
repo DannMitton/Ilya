@@ -14,6 +14,7 @@
  *
  * PURE: an analysis and a language in, strings out.
  */
+import { vowelList } from '$lib/phrasing';
 import type { AnalyzedScore } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
@@ -26,22 +27,6 @@ export function placeholderVowels(analyzed: AnalyzedScore | null | undefined): s
 	const used = new Set(Object.values(analyzed.events).filter((e) => e.placeholder).map((e) => e.vowel));
 	const ten: readonly string[] = TOUR_ORDER; // Grayson's ten, in the order the tour asks them
 	return [...ten.filter((v) => used.has(v)), ...[...used].filter((v) => !ten.includes(v)).sort()];
-}
-
-/** "[ɛ], [o], and [u]"; « [ɛ], [o] et [u] », on the profile's own separators. */
-export function vowelList(vowels: readonly string[], language: Language): string {
-	return vowels
-		.map((v, i) => {
-			if (i === 0) return `[${v}]`;
-			const sep =
-				vowels.length === 2
-					? 'profile.provisional.listSepPair'
-					: i === vowels.length - 1
-						? 'profile.provisional.listSepFinal'
-						: 'profile.provisional.listSepMedial';
-			return `${t(sep, language)}[${v}]`;
-		})
-		.join('');
 }
 
 /**
