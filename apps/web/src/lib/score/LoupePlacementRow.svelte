@@ -41,7 +41,7 @@
 		{#each CLEAR_SCOPES as scope (scope)}
 			<button
 				type="button"
-				class="loupe-place-pill is-scope"
+				class="loupe-place-pill"
 				disabled={scope !== 'all' && !placement.hasSelection}
 				onclick={() => clear(scope)}>{t(`loupe.place.scope.${scope}`, language)}</button
 			>
@@ -79,9 +79,6 @@
 		line-height: 1;
 		padding: 7px 12px;
 		cursor: pointer;
-	}
-	.loupe-place-pill.is-scope {
-		border-style: dashed;
 	}
 	.loupe-place-pill[aria-expanded='true'] {
 		border-color: var(--lavender);
