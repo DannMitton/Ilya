@@ -1,0 +1,82 @@
+import { describe, expect, it } from 'vitest';
+import { repairMisreadVowels } from './misread-vowels';
+import type { Token } from './underlay-seat';
+
+const words = new Set(['бьющемся', 'сердце', 'быстрый', 'быстры', 'полет', 'побед', 'тобой', 'силы', 'боге', 'бог', 'поет', 'мама', 'папа', 'тумане', 'встречал', 'ветре', 'пасущихся', 'пасшихся', 'чару', 'чарующей']);
+const isWord = (w: string) => words.has(w);
+const t = (text: string, x0: number): Token => ({ text, x0, x1: x0 + 10 });
+const read = (texts: string[], free: number) => {
+	const out = repairMisreadVowels(texts.map((s, i) => t(s, i * 20)), free, isWord);
+	return { texts: out.tokens.map((x) => x.text), repairs: out.repairs.map((r) => `${r.from}>${r.to}`) };
+};
+
+describe('repairMisreadVowels: the dictionary and the count of notes, both', () => {
+	it('puts «быющемся» right where the bar has one note fewer than the letters say', () => {
+		expect(read(['бы-', 'ющем-', 'ся', 'серд-', 'це'], 5)).toEqual({ texts: ['бь-', 'ющем-', 'ся', 'серд-', 'це'], repairs: ['быющемся>бьющемся'] });
+	});
+
+	it('changes nothing where the vowels and the notes agree', () => {
+		expect(read(['бы-', 'ющем-', 'ся', 'серд-', 'це'], 6).repairs).toEqual([]);
+	});
+
+	it('changes no word the dictionary holds, and no word no single change explains', () => {
+		expect(read(['сердце'], 1).repairs).toEqual([]);
+		expect(read(['Скумчай'], 1).repairs).toEqual([]);
+	});
+
+	it('takes a pair of shapes before a letter taken out: «Быстрыи» is «Быстрый», and not «Быстры»', () => {
+		expect(read(['Быстрыи', 'по-', 'лет'], 4)).toEqual({ texts: ['Быстрый', 'по-', 'лет'], repairs: ['быстрыи>быстрый'] });
+	});
+
+	it('takes out a vowel the print does not have, and keeps the rest of the token', () => {
+		expect(read(['по-', 'Обед.'], 2)).toEqual({ texts: ['по-', 'бед.'], repairs: ['пообед>побед'] });
+	});
+
+	it('gives back a vowel read as a consonant, where notes are left without a syllable', () => {
+		expect(read(['тсбой'], 2).repairs).toEqual(['тсбой>тобой']);
+		expect(read(['силь'], 2).repairs).toEqual(['силь>силы']);
+		expect(read(['тсбой'], 1).repairs).toEqual([]);
+	});
+
+	it('leaves a word and a preposition run together alone: «богс» is «бог с»', () => {
+		expect(read(['богс'], 2).repairs).toEqual([]);
+	});
+
+	it('gives two halves of a word their hyphen back, and never makes a word of one half: «встре . чал» is not «ветре чал»', () => {
+		expect(read(['встре', '.', 'чал'], 4)).toEqual({ texts: ['встре-', '.', 'чал'], repairs: [] });
+		expect(read(['чарую', 'щеи:'], 4)).toEqual({ texts: ['чарую-', 'щей:'], repairs: ['чарующеи>чарующей'] });
+		expect(read(['мама', 'папа'], 5).texts).toEqual(['мама', 'папа']);
+	});
+
+	it('takes out no vowel that stands alone between consonants: «пасушихся» is not «пасшихся»', () => {
+		expect(read(['па-', 'су-', 'шихся'], 3).repairs).toEqual([]);
+	});
+
+	it('reads a Е before a whole word as the preposition В, a token of its own', () => {
+		expect(read(['Етумане', 'мама'], 5)).toEqual({ texts: ['В', 'тумане', 'мама'], repairs: ['етумане>в тумане'] });
+	});
+
+	it('leaves half a word at the edge of a row alone', () => {
+		expect(read(['мама', 'быс-', 'трыи-'], 3).repairs).toEqual([]);
+	});
+
+	it('leaves half a word before a long dash at the edge alone: «судь —» is not «суды»', () => {
+		const dash = { ...t('', 40), longDash: true };
+		const isRead = (w: string) => w === 'суды' || isWord(w);
+		expect(repairMisreadVowels([t('мама', 0), t('судь', 20), dash], 4, isRead).repairs).toEqual([]);
+		expect(repairMisreadVowels([t('мама', 0), t('судь', 20)], 4, isRead).repairs).toHaveLength(1);
+	});
+
+	it('stops when the count comes out even', () => {
+		expect(read(['Быстрыи', 'по-', 'Обед'], 5).repairs).toEqual(['быстрыи>быстрый']);
+	});
+
+	it('keeps each letter its box, and drops the box of a letter taken out', () => {
+		const syms = (s: string) => Array.from(s).map((c, i) => ({ c, x0: i, x1: i + 1 }));
+		const one = repairMisreadVowels([{ ...t('Быстрыи,', 0), syms: syms('Быстрыи,') }], 2, isWord).tokens[0];
+		expect(one.syms?.map((y) => [y.c, y.x0])).toEqual([['Б', 0], ['ы', 1], ['с', 2], ['т', 3], ['р', 4], ['ы', 5], ['й', 6], [',', 7]]);
+		const cut = repairMisreadVowels([{ ...t('Пообед', 0), syms: syms('Пообед') }], 2, isWord).tokens[0];
+		expect(cut.text).toBe('Побед');
+		expect(cut.syms?.map((y) => y.c).join('')).toBe('Побед');
+	});
+});
