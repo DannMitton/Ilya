@@ -15,6 +15,8 @@
  * 0.5625 (the legend's 9-in-16) and translated so that box is centred on (8, 8).
  * Measured in the rendered output at 2x: see the lane 149 report.
  */
+import { dictionaryGloss, type CardWord } from '$lib/text/card-meanings';
+
 export type GlossSigilKind = 'machine' | 'own';
 
 export const SIGIL_VIEWBOX = '0 0 16 16';
@@ -41,15 +43,21 @@ export function glossSigilInner(kind: GlossSigilKind): string {
  * Which gloss-end sigil a word's printed gloss carries, if any.
  * - `own`: the singer's song edit (non-empty) or her glossary supplies the gloss, in either language.
  * - `machine`: the dictionary supplies it, the page is French, and it is a machine translation.
+ * A song edit that reads as one of the dictionary's own meanings was chosen in the word card (lane 183), so it is the
+ * dictionary's: no torso, and the T where that meaning is a machine translation.
  */
 export function glossSigilFor(
-	word: { gloss?: string; glossMachine?: boolean },
+	word: Partial<CardWord>,
 	language: string,
 	override: { text: string; source: string } | undefined,
 ): GlossSigilKind | null {
 	if (override) {
 		if (override.source === 'glossary' && override.text) return 'own';
-		if (override.source === 'song') return override.text ? 'own' : null;
+		if (override.source === 'song') {
+			if (!override.text) return null;
+			const chosen = dictionaryGloss(word, override.text, language === 'fr' ? 'fr' : 'en');
+			return chosen ? (language === 'fr' && chosen.machine ? 'machine' : null) : 'own';
+		}
 	}
 	if (language === 'fr' && word.glossMachine && word.gloss) return 'machine';
 	return null;
