@@ -18,6 +18,7 @@
  * given. Nothing persisted is ever binary.
  */
 
+import { messageOf } from '../error-message';
 import { isHeifImage } from './heif-brand';
 import type { HeicRgba } from './heic-decode';
 import { detectPageOrientation, type PageOrientation } from './page-orientation';
@@ -96,8 +97,6 @@ function pageCanvas(
 	}
 	return { canvas, ctx };
 }
-
-const messageOf = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
 /**
  * One decode per picture. The score routes each ask for the ink of the same File

@@ -36,6 +36,7 @@ import {
 	type ScoreParser,
 	type SourceOrigin,
 } from '@ilya/score-parser';
+import { messageOf } from '$lib/error-message';
 import type { ScoreReader } from '$lib/reader/score-reader';
 import type { DenigmaError, ResourceError } from '$lib/reader/errors';
 import {
@@ -513,5 +514,5 @@ function asConverterError(e: unknown): IngestError {
 			return e as DenigmaError | ResourceError;
 		}
 	}
-	return { code: 'CONVERSION_FAILED', message: e instanceof Error ? e.message : String(e) };
+	return { code: 'CONVERSION_FAILED', message: messageOf(e) };
 }
