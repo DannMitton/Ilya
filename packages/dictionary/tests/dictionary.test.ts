@@ -809,6 +809,17 @@ describe('CURATED_GLOSSES', () => {
       expect(CURATED_GLOSSES.get('тебе')).toEqual({ en: 'you', fr: 'à toi' });
     });
 
+    // Lane 187: the data names я as the lemma of the reflexive pronoun, so these printed "I" / « je ».
+    it.each([
+      ['себя', 'oneself', 'soi'],
+      ['себе', 'to oneself', 'à soi'],
+      ['собой', 'oneself', 'soi'],
+      ['собою', 'oneself', 'soi'],
+    ])('%s is the reflexive pronoun, never "I"', (word, en, fr) => {
+      expect(formatGlossForDisplay({ en: 'I', fr: 'pronom personnel…' }, 'pron', 'я', word, 'en')).toBe(en);
+      expect(formatGlossForDisplay({ en: 'I', fr: 'pronom personnel…' }, 'pron', 'я', word, 'fr')).toBe(fr);
+    });
+
     it('душа = soul / âme (regression 2.2 — not "shower")', () => {
       expect(CURATED_GLOSSES.get('душа')).toEqual({ en: 'soul', fr: 'âme' });
     });
