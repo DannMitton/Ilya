@@ -45,7 +45,7 @@ const storedWords = (page: Page) =>
 
 const field = (page: Page) => page.locator('textarea.text-input');
 
-/** LYRICS and not POEM: the one-song fallback has no key for the published poem. */
+/** POEM in the one-song fallback is `fallback-song.test.ts`'s. */
 const lyrics = (page: Page) => page.getByRole('tab', { name: 'LYRICS' }).click();
 
 test('the library is rebuilt on arrival, and the song typed next is there after a reload', async ({ page }) => {
@@ -74,7 +74,10 @@ test('two tabs arriving together both open, and both songs are kept', async ({ c
 	await field(page).fill(WORDS);
 	await expect.poll(() => storedWords(page)).toContain(WORDS);
 
-	// The two may be in one song, so the second tab starts another before it types.
+	// The second tab starts another song before it types. The reload puts it in the first tab's
+	// song, so that an empty field below can only mean that the new song has opened.
+	await other.reload();
+	await expect(field(other)).toHaveValue(WORDS, { timeout: 45_000 });
 	await other.getByRole('button', { name: 'REPERTOIRE' }).click();
 	await other.locator('.new-btn').click();
 	await expect(field(other)).toHaveValue('');

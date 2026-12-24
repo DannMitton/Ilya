@@ -3217,7 +3217,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	/** A song that could not be read is an empty page, and its row is what says so: open the band the row is in. */
-	const revealUnread = (): void => { if (doc.loadFailure === 'read-failed') sections.reveal(BAND_IDS.repertoire); };
+	const revealUnread = (): void => { if (opened?.libraryClosed || doc.loadFailure === 'read-failed') sections.reveal(BAND_IDS.repertoire); };
 
 	async function handleNewSong(): Promise<void> {
 		// WRITTEN BEFORE IT IS OPENED, so a reload between the two finds a song
@@ -3299,7 +3299,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		activeId: doc.id,
 		// Six localStorage keys have no room for a second song and are not being
 		// given one, so on the legacy driver New song and Delete do not render.
-		plural: library.plural !== undefined,
+		plural: library.plural !== undefined, closed: !!opened?.libraryClosed,
 		error: libraryError,
 		// N.67 step 6. The two sentences a row may have to say about itself,
 		// looked up here because the list holds no dictionary: `SongList.svelte`

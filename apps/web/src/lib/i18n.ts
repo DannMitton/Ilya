@@ -75,7 +75,7 @@
    songs.         15  routes/+page.svelte, lib/components/Drawer/SongList.svelte, lib/components/Drawer/bandState.ts
    source.         1  lib/components/Drawer/IntakePanel.svelte, lib/score/ingestion/ingest.ts
    station.        1  routes/+page.svelte
-   storage.        7  lib/library/notices.ts, lib/library/library.ts
+   storage.        8  lib/library/notices.ts, lib/library/library.ts, lib/components/Drawer/SongList.svelte
    stress.         9  `stressSourceLabel`, at the foot of this file
    tab.            5  lib/components/DeskHead.svelte, lib/components/Paper/RunningHeader.svelte, lib/insights/InsightsPane.svelte (LEGACY KEY: `tab.markedScore`)
    tempo.          4  lib/tempo/TempoControl.svelte, lib/tempo/TempoReceipt.svelte
@@ -1737,6 +1737,10 @@ const strings: Record<string, Record<Language, string>> = {
 	// No storage at all: neither IndexedDB nor localStorage would answer. Ilya
 	// runs in memory and says so rather than pretending it saved.
 	'storage.none': { en: 'Nothing can be saved in this browsing mode. Your work will not survive closing this tab. You can still export your songs.', fr: 'Rien ne peut être enregistré dans ce mode de navigation. Votre travail ne survivra pas à la fermeture de cet onglet. Vous pouvez tout de même exporter vos chants.' },
+	// The library would not open (another Ilya tab holds it, or the browser refused),
+	// so this tab keeps one song without its score (lane 185). RULED BY DANN
+	// 2026-12-24, English and French.
+	'storage.libraryClosed': { en: 'Ilya could not open your song library. Close any other Ilya tabs, then reload. Your text is kept here until then. Keep your score file too, because you will need to add it again.', fr: 'Ilya n’a pas pu ouvrir votre bibliothèque de chants. Fermez les autres onglets d’Ilya, puis rechargez la page. D’ici là, votre texte est conservé ici. Gardez aussi le fichier de votre partition, car vous devrez l’ajouter de nouveau.' },
 	// N.67 step 1, socket §4.1. Two tabs, one song: the tab that has unsaved
 	// work KEEPS it and says this. The second sentence is the whole point of
 	// the notice, because the failure it replaces was silence.

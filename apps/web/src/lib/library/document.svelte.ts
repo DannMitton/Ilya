@@ -41,6 +41,7 @@ import {
 } from './library';
 import { createLibraryChannel, type LibraryAnnouncement, type LibraryChannel } from './channel';
 import type { SongSummary, SourceBytes } from './driver';
+import { holdLock, songLock } from './locks';
 import type { KeptReading } from '$lib/omr/stamp';
 import {
 	emptyMetadata,
@@ -210,6 +211,8 @@ export class SongDocument {
 	#base: SongRecord;
 	readonly #scheduler: SaveScheduler;
 	readonly #channel: LibraryChannel;
+	/** Lane 204: while this tab has the song open, a boot in another tab leaves it alone (`migration.ts`). */
+	readonly #openHere: Promise<(() => void) | null>;
 	#teardown: () => void;
 	#primed = false;
 	/**
@@ -237,6 +240,7 @@ export class SongDocument {
 
 		this.#apply(loaded);
 
+		this.#openHere = holdLock(songLock(this.id), 'shared');
 		this.#scheduler = makeScheduler(() => this.#write());
 		this.#channel = createLibraryChannel((message) => void this.#onRemoteWrite(message));
 
@@ -573,6 +577,7 @@ export class SongDocument {
 		await this.#scheduler.flush();
 		this.#scheduler.dispose();
 		this.#channel.close();
+		void this.#openHere.then((letGo) => letGo?.());
 		this.#teardown();
 		this.#teardown = () => {};
 	}
