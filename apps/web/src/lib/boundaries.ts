@@ -26,6 +26,7 @@
  * one file that imports the engine (the `typed-hyphens.ts` pattern).
  */
 
+import { endsInMark } from '@ilya/dictionary';
 import { wordKey } from './text-diff';
 import { unitEnd } from './text/syntactic-break-unit';
 import { unitWordsFromPre } from './text/syntactic-break-adapters';
@@ -44,8 +45,6 @@ export interface CliticSets {
 	proclitics: { has(word: string): boolean };
 	enclitics: { has(word: string): boolean };
 }
-
-const PUNCTUATION_AT_END = /[.,!?;:"""''–—«»\u2026()\u201C\u201D\u201E\u2018\u2019]$/;
 
 /**
  * A typed # takes effect at the end of the unit that holds the word it belongs to (N.194 step 2, Dann
@@ -78,7 +77,7 @@ export function autoDetectBoundaries(
 		}
 
 		const isLastWord = i === words.length - 1;
-		const hasPunctuation = PUNCTUATION_AT_END.test(word.cyrillic);
+		const hasPunctuation = endsInMark(word.cyrillic);
 		const music = phraseEnds?.get(wordKey(lineIdx, i));
 
 		// `clitic` where the next word belongs to this word's own unit. A line's last word has no next word, so it is `soft` here.

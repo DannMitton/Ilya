@@ -32,6 +32,9 @@ import {
   hasAbolishedLetter,
   modernisePreReform,
   restoreCasing,
+  stripDashes,
+  stripMarks,
+  TRAILING_MARKS,
 } from '@ilya/dictionary';
 import type { GlossLanguage, BilingualGloss, DictionaryEntry } from '@ilya/dictionary';
 
@@ -50,14 +53,12 @@ import { joinAfterNe } from './ne-join'; import { applyContextReadings, withCont
 import { applyYoToggles } from './yo-swap';
 import { rhymeReading, stampRhymePartner } from './rhyme-reading'; import { keepRhymingE } from './rhyme-yo';
 import { autoDetectBoundaries } from './boundaries';
+import { unitWordsFromPre } from './text/syntactic-break-adapters';
 import { carryBreaks, cutAlongTypedBreaks, expandHyphenatedParticles, reinsertBreaks, resolveTypedHyphens, resolvesToWord, settleBreaks } from './typed-hyphens';
 import type { KnownForm, ToClean } from './typed-hyphens';
 
 // ── Constants ────────────────────────────────────────────────────
 
-const PUNCTUATION_REGEX = /[.,!?;:"""''–—…()«»\u201C\u201D\u201E]/g; // U+2018 and U+2019 are stripped at a word's ends only, where it is used: inside a word U+2019 is an apostrophe
-const TRAILING_PUNCT_REGEX = /[.,!?;:"""''\-\u2010\u2011–—\u2026()\u201C\u201D\u201E\u2018\u2019]+$/;
-const DASH_REGEX = /[-\u2010\u2011–—]/g;
 
 // ── Intermediate types (internal to pipeline) ────────────────────
 
@@ -123,9 +124,6 @@ interface TranscribedWord {
   isProclitic: boolean;
   isEnclitic: boolean;
   syntacticBreak?: boolean;
-  isOInterjection: boolean;
-  isFirstWord: boolean;
-  lineEndsWithQuestion: boolean;
   procliticPosition: ProcliticPosition;
   hasYo: boolean;
   /** Raw engine result (syllables and transcriptionLog may be mutated in place). */
@@ -180,7 +178,7 @@ export function splitIntoPreLines(
     .filter((entry) => entry.line.trim())
     .map((entry) => {
       // Row 139: a typed # is peeled off the tokens here, onto the word before it, so no later step counts it as a word.
-      const { words, broken, source } = peelSyntacticBreaks(tokenSpans(entry.line), (word) => word.replace(PUNCTUATION_REGEX, '').replace(/^[\u2018\u2019]+|[\u2018\u2019]+$/g, '').length > 0);
+      const { words, broken, source } = peelSyntacticBreaks(tokenSpans(entry.line), (word) => stripMarks(word).length > 0);
 
       // Expand hyphenated particles into separate tokens before lookup (unless the whole token is a word).
       // The # ends the last piece of a word that was split in two.
@@ -434,7 +432,6 @@ export function processText(
           ...(tw.syntacticBreak ? { syntacticBreak: true } : {}),
           isVowellessClitic: tw.isVowellessClitic ?? false,
           hasYo: tw.hasYo,
-          isOInterjection: tw.isOInterjection,
           rightBoundary: tw.rightBoundary,
           boundarySource: tw.boundarySource,
           pos: tw.wordData.pos,
@@ -542,7 +539,7 @@ function readSpelling(rawNormalized: string) {
   // onto a modern word that merely looks contracted.
   let normalizedToForm: string | null = null;
   if (!lookup) {
-    const cleanForNormalize = bareWord.normalize('NFC').replace(/\u0301/g, '').replace(/[.,!?;:"""''–—\u2026()\u201C\u201D\u201E]/g, '').replace(/^[\u2018\u2019]+|[\u2018\u2019]+$/g, '').toLowerCase();
+    const cleanForNormalize = stripMarks(bareWord.normalize('NFC').replace(/\u0301/g, '')).toLowerCase();
 
     for (const candidate of normalizePoetic(cleanForNormalize)) {
       const normalized = GraysonEngine.lookupStress(candidate);
@@ -562,7 +559,7 @@ const knownForm: KnownForm = (form) => { const r = readSpelling(form.normalize('
 const buildRestoredVse = (spelling: string, was: PreTranscribeWord): PreTranscribeWord => ({ ...was, ...buildPreTranscribeWord(spelling, true), stressSource: 'yo-restored', originalStressSource: 'yo-restored', yoSource: 'yo-restored', originalInput: was.cyrillic, dictionaryForm: toClean(spelling), yoAlternation: true, yoAlternateForm: was.cleanWord });
 
 /** What `cleanWord` keeps: no punctuation, no dash. */
-const toClean: ToClean = (s) => s.replace(PUNCTUATION_REGEX, '').replace(/^[\u2018\u2019]+|[\u2018\u2019]+$/g, '').replace(DASH_REGEX, '');
+const toClean: ToClean = (s) => stripDashes(stripMarks(s));
 
 // Row 106: the token is RESOLVED FIRST (`typed-hyphens.ts`), so every lookup below reads a word it can find.
 // `cyrillic` is still what was typed (hyphens back in); `typedBreaks` are where the engine's syllables are cut.
@@ -594,7 +591,7 @@ function buildResolvedWord(rawWord: string, suppressYoRestore: boolean = false, 
   //   agree where the stress values do not.
   const unresolvedPreReform = modernisedCandidate !== null && modernisedForm === null && hasAbolishedLetter(word);
   // Extract trailing punctuation
-  const trailingPunctMatch = word.match(TRAILING_PUNCT_REGEX);
+  const trailingPunctMatch = word.match(TRAILING_MARKS);
   const punctuation = trailingPunctMatch ? trailingPunctMatch[0] : '';
 
   let displayWord = word;
@@ -649,7 +646,7 @@ function buildResolvedWord(rawWord: string, suppressYoRestore: boolean = false, 
 
   // Clean word for pipeline use (strip punctuation and dashes)
   const cleanWord = toClean(twin?.letters ?? displayWord);
-  const lookupWord = (twin?.letters ?? displayWord).replace(PUNCTUATION_REGEX, '').replace(/^[\u2018\u2019]+|[\u2018\u2019]+$/g, '').replace(/[\u2010\u2011–—]/g, '').replace(/-+$/, '');
+  const lookupWord = stripMarks(twin?.letters ?? displayWord).replace(/[\u2010\u2011–—]/g, '').replace(/-+$/, '');
 
   // ── Yo alternation detection ──────────────────────────────────
   // Detect whether this word has a genuine ё ↔ е alternation,
@@ -739,9 +736,8 @@ function transcribeWords(
   rhyme: ReadonlyMap<string, string>,
   setAside?: { has(key: string): boolean },
 ): TranscribedWord[] {
-  // Build line text for context detection
-  const lineText = preLine.map((w) => w.cyrillic).join(' ');
-  const lineEndsWithQuestion = /\?$/.test(lineText.trim());
+  // Which words lean on a neighbour, «о» as an interjection and a word after punctuation included.
+  const lean = unitWordsFromPre(preLine, GraysonEngine);
 
   // Transcribe each word
   const transcribedWords: TranscribedWord[] = preLine.map(
@@ -749,26 +745,7 @@ function transcribeWords(
       const cleanWord = wordData.cleanWord;
       const cleanLower = cleanWord.toLowerCase();
 
-      const isFirstWord = wordIdx === 0;
-
-      // Detect о as interjection vs. preposition
-      const isOWord = cleanLower === 'о';
-      const hasPunctAfter = /[,!]/.test(wordData.punctuation);
-      const isOInterjection =
-        isOWord && (hasPunctAfter || (isFirstWord && !lineEndsWithQuestion));
-
-      const isProclitic =
-        !isOInterjection && GraysonEngine.proclitics.has(cleanLower) && !wordData.promotedFromClitic;
-
-      // Enclitic guards: a word cannot attach leftward if there is nothing
-      // to attach to (first word) or if punctuation separates it from the
-      // preceding word. Resolves Issues #7, #10, #19.
-      const prevHasPunct = wordIdx > 0 && preLine[wordIdx - 1].punctuation.length > 0;
-      const isEnclitic =
-        !isFirstWord &&
-        !prevHasPunct &&
-        GraysonEngine.enclitics.has(cleanLower) &&
-        !wordData.promotedFromClitic;
+      const { isProclitic, isEnclitic } = lean[wordIdx];
 
       // Determine proclitic reduction position relative to host stress.
       // Forward-scans past any intervening proclitics to find the actual host.
@@ -807,9 +784,6 @@ function transcribeWords(
         isProclitic,
         isEnclitic,
         syntacticBreak: wordData.syntacticBreak,
-        isOInterjection,
-        isFirstWord,
-        lineEndsWithQuestion,
         procliticPosition,
         hasYo: wordData.hasYo,
         engineResult,

@@ -39,6 +39,8 @@ Import anything in `packages/` by its package name (`@ilya/score-parser`, `@ilya
 | `apps/web/src/lib/text-diff.ts` | `wordKey` | The key of a word in the text |
 | `apps/web/src/lib/score/pairings.ts` | `slotKey`, `pairingFromSlot` | The key of a syllable, and the record of a seated one |
 | `apps/web/src/lib/stress-source.ts` | `STRESS_SOURCES`, `USER_STRESS_SOURCES`, `MARKED_STRESS_SOURCES` | Where a word's stress came from |
+| `packages/dictionary/src/word-marks.ts` | `stripMarks`, `stripDashes`, `isMark`, `endsInMark`, `TRAILING_MARKS` | The punctuation around a word |
+| `apps/web/src/lib/clitic-merge.ts` | `joinProclitic`, `joinEnclitic` | Joining «в» or «же» to its neighbour |
 | `apps/web/src/lib/text/syntactic-break-unit.ts` | `unitEnd` | Which words lean on a neighbour |
 | `apps/web/src/lib/text/gloss-survival.ts` | `glossAnchorForm`, `glossesStillAt` | Comparing words without case or ё |
 | `apps/web/src/lib/text/break-glue.ts` | `NBSP` | The no-break space |

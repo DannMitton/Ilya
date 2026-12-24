@@ -15,6 +15,9 @@ export {
   countModernVowelLetters,
 } from './vowel-letters';
 
+// The marks around a word: the one list
+export { stripMarks, stripDashes, isMark, endsInMark, TRAILING_MARKS } from './word-marks';
+
 // Gloss pipeline
 export {
   extractGloss,

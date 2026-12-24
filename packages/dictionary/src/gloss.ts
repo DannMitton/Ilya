@@ -18,6 +18,7 @@
  * pure and testable without global state.
  */
 
+import { stripMarks } from './word-marks';
 import { countModernVowelLetters } from './vowel-letters';
 import type { BilingualGloss, GlossLanguage, StressDictionary, DictionaryEntry } from './types';
 import { CURATED_GLOSSES } from './curated-glosses';
@@ -53,10 +54,7 @@ export function setGlossDictionary(dict: StressDictionary): void {
  * @returns Raw dictionary entry, array of entries (homographs), or null
  */
 export function lookupFullEntry(word: string): DictionaryEntry | DictionaryEntry[] | null {
-  const clean = word
-    .normalize('NFC')
-    .replace(/\u0301/g, '')
-    .replace(/[.,!?;:"""''–—«»…()\u201C\u201D\u201E]/g, '').replace(/^[\u2018\u2019]+|[\u2018\u2019]+$/g, '')
+  const clean = stripMarks(word.normalize('NFC').replace(/\u0301/g, ''))
     .replace(/[-–—]+$/, '')
     .toLowerCase();
   const entry = _dictionary[clean];
