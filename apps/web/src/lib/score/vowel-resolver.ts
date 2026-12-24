@@ -275,14 +275,19 @@ export function collectScoreWords(parsed: ParsedScore, verseNumber: number): Sco
 		const slots: string[][] = [];
 		let leading: string[] = []; // events from vowelless syllables awaiting a nucleus
 		for (const s of cur.syls) {
+			// A syllable no note took keeps its slot empty: a vowelless neighbour's note is never given to it.
+			if (s.events.length === 0) {
+				if (CYRILLIC_VOWEL.test(s.text)) slots.push(s.events);
+				continue;
+			}
 			if (CYRILLIC_VOWEL.test(s.text)) {
 				if (leading.length > 0) {
 					s.events.unshift(...leading);
 					leading = [];
 				}
 				slots.push(s.events);
-			} else if (slots.length > 0) {
-				slots[slots.length - 1].push(...s.events);
+			} else if (slots.some((slot) => slot.length > 0)) {
+				slots.findLast((slot) => slot.length > 0)!.push(...s.events);
 			} else {
 				leading.push(...s.events);
 			}
