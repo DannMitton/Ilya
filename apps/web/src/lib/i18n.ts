@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,486 keys.
+   This file holds 1,489 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -58,7 +58,7 @@
    notePicker.    10  lib/voice/NotePicker.svelte, lib/analysis/watchlist.ts
    octave.         8  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
    pacifier.      16  lib/voice/capture-ritual.svelte.ts
-   paper.          4  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
+   paper.          5  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
    placeholder.    8  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
    portrait.       2  lib/components/ReadingAid.svelte, routes/+page.svelte
    profile.       31  lib/melody/MarkupPane.svelte, lib/melody/profile-status.ts, lib/analysis/placeholder-line.ts, lib/melody/subtitle.ts
@@ -83,7 +83,7 @@
    toc.           78  the tables of contents: lib/components/Drawer/Drawer.svelte
    underlay.       1  read only by lib/names.ts, the record of names; no component reads it
    update.         4  routes/+page.svelte
-   upload.        51  lib/score/ScoreUploader.svelte, lib/score/format-label.ts, lib/score/ingestion/ingest.ts, lib/omr/scan.ts
+   upload.        53  lib/score/ScoreUploader.svelte, lib/score/format-label.ts, lib/score/ingestion/ingest.ts, lib/omr/scan.ts
    verify.         1  lib/components/Paper/WordStack.svelte
    voice.          2  lib/components/Drawer/bandState.ts, lib/components/Drawer/Drawer.svelte
    voiceIntake.   60  lib/voice/DescribeVoice.svelte, lib/voice/InsightsShares.svelte, lib/voice/IntakeScale.svelte, lib/voice/VoiceTypeIntake.svelte
@@ -1075,6 +1075,9 @@ const strings: Record<string, Record<Language, string>> = {
 	// The ask, split from the blurb at the sentence boundary (2026-11-21), so TEXT draws two paragraphs as MELODY and INSIGHTS do. INPUT is the link.
 	'paper.blank.ask': { en: 'Add your score\u2019s words as LYRICS, or its source poem as POEM, in INPUT to begin.', fr: 'Ajoutez le texte chanté de votre partition comme PAROLES, ou son poème source comme POÈME, dans ENTRÉE pour commencer.' },
 
+	// Text with no Cyrillic letter in it (a transliteration, a translation): one paragraph in the same squircle. RULED by Dann 2026-12-24 20:24, EN and FR (lane 201).
+	'paper.notCyrillic': { en: '*Ilya* reads Russian in Cyrillic letters, not in transliteration. Can you paste the original text?', fr: '*Ilya* lit le russe en caractères cyrilliques, et non en translittération. Pouvez-vous coller le texte original?' },
+
 	// ── Provenance: VERIFY label ─────────────────────────────
 	'verify.label':                { en: 'verify',                       fr: 'à vérifier' },
 
@@ -1636,6 +1639,9 @@ const strings: Record<string, Record<Language, string>> = {
 	// print may well carry words that Ilya does not read. Chosen by
 	// noLyricsNoticeKey (lib/score/ingestion/ingest.ts).
 	'upload.banner.noLyricsScan': { en: 'Ilya read the notes, but not the lyrics underneath. Paste the poem into POEM, and Ilya places its words under the notes. To move a syllable, use the Loupe’s SYLLABLES controls.', fr: 'Ilya a lu les notes, mais pas les paroles en dessous. Collez le poème dans le champ POÈME, et Ilya place ses paroles sous les notes. Pour déplacer une syllabe, utilisez les commandes SYLLABES de la loupe.' },
+	// DRAFT, EN AND FR, NOT RULED (N.204, k-D3): a page homr could not read, twice, while the others were.
+	'upload.banner.pageUnread': { en: 'Ilya could not read page {pages} of your scan, so its music and words are missing here. The other pages are in place. To try again, add the file once more.', fr: 'Ilya n’a pas pu lire la page {pages} de votre partition numérisée : sa musique et ses paroles manquent ici. Les autres pages sont en place. Pour réessayer, ajoutez le fichier de nouveau.' },
+	'upload.banner.pagesUnread': { en: 'Ilya could not read pages {pages} of your scan, so their music and words are missing here. The other pages are in place. To try again, add the file once more.', fr: 'Ilya n’a pas pu lire les pages {pages} de votre partition numérisée : leur musique et leurs paroles manquent ici. Les autres pages sont en place. Pour réessayer, ajoutez le fichier de nouveau.' },
 	// N.135 stage 2b, brief r5 step 2: a scan whose printed words were read on
 	// some systems and not others. RATIFIED by Dann, EN and FR, 2026-10-28 23:12;
 	// the single bar 2026-10-29 00:00 (`docs/sessions/ratified-banner-words-partly-read_2026-10-28.md`).
@@ -1739,8 +1745,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// runs in memory and says so rather than pretending it saved.
 	'storage.none': { en: 'Nothing can be saved in this browsing mode. Your work will not survive closing this tab. You can still export your songs.', fr: 'Rien ne peut être enregistré dans ce mode de navigation. Votre travail ne survivra pas à la fermeture de cet onglet. Vous pouvez tout de même exporter vos chants.' },
 	// The library would not open (another Ilya tab holds it, or the browser refused),
-	// so this tab keeps one song without its score (lane 185). DRAFT, AWAITING DANN'S
-	// RULING, English and French.
+	// so this tab keeps one song without its score (lane 185). RULED BY DANN
+	// 2026-12-24, English and French.
 	'storage.libraryClosed': { en: 'Ilya could not open your song library. Close any other Ilya tabs, then reload. Your text is kept here until then. Keep your score file too, because you will need to add it again.', fr: 'Ilya n’a pas pu ouvrir votre bibliothèque de chants. Fermez les autres onglets d’Ilya, puis rechargez la page. D’ici là, votre texte est conservé ici. Gardez aussi le fichier de votre partition, car vous devrez l’ajouter de nouveau.' },
 	// N.67 step 1, socket §4.1. Two tabs, one song: the tab that has unsaved
 	// work KEEPS it and says this. The second sentence is the whole point of

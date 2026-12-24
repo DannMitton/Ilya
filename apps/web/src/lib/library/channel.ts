@@ -17,6 +17,8 @@
  *
  * `BroadcastChannel` is a platform API and weighs nothing.
  */
+import type { Outcome } from './types';
+
 export const LIBRARY_CHANNEL = 'ilya-library';
 
 export interface LibraryAnnouncement {
@@ -28,6 +30,23 @@ export interface LibraryChannel {
 	/** Say that a record was committed. Called after a write, never before. */
 	announce(message: LibraryAnnouncement): void;
 	close(): void;
+}
+
+/**
+ * Say that a song was written by something other than its open document: a rename from the list, or an import.
+ * Without it a tab holding that song writes its own older copy back over the change (N.204 unit m, D8).
+ */
+export function announceWrite(songId: string, updatedAt: string): void {
+	const channel = createLibraryChannel(() => {});
+	channel.announce({ songId, updatedAt });
+	channel.close();
+}
+
+/** `announceWrite` for a write still under way: announced once it has landed, and only if it did. */
+export async function announced(songId: string, write: Promise<Outcome>): Promise<Outcome> {
+	const outcome = await write;
+	if (outcome.ok) announceWrite(songId, new Date().toISOString());
+	return outcome;
 }
 
 const NO_CHANNEL: LibraryChannel = { announce: () => {}, close: () => {} };

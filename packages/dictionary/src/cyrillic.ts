@@ -7,11 +7,7 @@
  * Exception: ё/Ё already indicates stress via dieresis, so no acute is added.
  */
 
-/** The set of Russian vowels (lowercase and uppercase) */
-const VOWELS = new Set([
-  'а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я',
-  'А', 'Е', 'Ё', 'И', 'О', 'У', 'Ы', 'Э', 'Ю', 'Я',
-]);
+import { isModernVowelLetter } from './vowel-letters';
 
 /**
  * Syllable data needed for stress mark placement.
@@ -55,7 +51,7 @@ export function addStressMarkToCyrillic(
     const char = chars[i];
     result += char;
 
-    if (VOWELS.has(char)) {
+    if (isModernVowelLetter(char)) {
       if (currentVowelNum === stressedSylIndex) {
         // This is the stressed vowel — add acute unless it's ё/Ё
         if (char !== 'ё' && char !== 'Ё') {

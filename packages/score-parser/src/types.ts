@@ -940,7 +940,7 @@ export interface ParseWarning {
   code: ParseWarningCode;
   message: string;
   location?: ParseLocation;
-  /** `words-partly-read` only: the song's bars, first and last, whose printed words were not read. */
+  /** `words-partly-read`: the song's bars, first and last, whose printed words were not read. `pages-not-read`: the scan's pages. */
   bars?: ReadonlyArray<readonly [number, number]>;
   eventIds?: ReadonlyArray<string>; verse?: number; counts?: readonly [number, number]; // `slur-evidence-unchecked`: the verse, and its [syllables, sung notes]. Next, `eventIds`: `extender-notes` only: the sung notes a printed extender sustains
 }
@@ -967,7 +967,7 @@ export interface ParseLocation {
 export type ParseWarningCode =
   | 'unrecognised-element'
   | 'multiple-vocal-parts'
-  | 'no-lyrics-found'
+  | 'no-lyrics-found' | 'pages-not-read' // the second, N.204: pages of a scan the reader could not read at all; `bars` holds the page numbers
   | 'verse-count-mismatch'
   | 'lineorder-missing'
   | 'tuplet-without-normal-type'

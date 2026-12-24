@@ -203,7 +203,7 @@ describe('TEXT: loading is the dictionary\u2019s word alone, and quiet draws not
 	it('TitlePage draws the blank state for `enter` and `loading`, never for `quiet`, and links INPUT only for `enter`', () => {
 		const s = read('src/lib/components/Paper/TitlePage.svelte');
 		expect(s).toContain("{#if !hasContent && emptyNotice !== 'quiet' && frame}"); // lane 79: and only once the frame exists (both heights measured)
-		expect(s).toContain("paragraphs={emptyNotice === 'loading' ? [t('dict.loading', language)] : [t('paper.blank', language), t('paper.blank.ask', language)]}");
+		expect(s).toContain("paragraphs={emptyNotice === 'loading' ? [t('dict.loading', language)] : emptyNotice === 'notCyrillic' ? [t('paper.notCyrillic', language)] : [t('paper.blank', language), t('paper.blank.ask', language)]}");
 		expect(s).toContain("links={emptyNotice === 'enter' ? { input: onopeninput } : {}}");
 	});
 });

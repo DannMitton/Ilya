@@ -13,6 +13,7 @@
  *
  * WHEN IT FAILS: «С землей / моей» reads землёй [lʲoj] at the line end. `rhyme-yo.pipeline.test.ts` pins it.
  */
+import { isModernVowelLetter } from '@ilya/dictionary';
 import { RHYME_LINK_LINES } from './rhyme-reading';
 
 export interface RhymeYoWord {
@@ -24,12 +25,11 @@ export interface RhymeYoWord {
 	originalInput: string | null;
 }
 
-const VOWELS = /[аеёиоуыэюя]/;
 /** The letters from the stressed vowel to the end, or null when the stress is not on a vowel. */
 function tail(word: string, stress: number): string | null {
 	let n = -1;
 	const letters = [...word.toLowerCase()];
-	for (let i = 0; i < letters.length; i++) if (VOWELS.test(letters[i]) && ++n === stress) return letters.slice(i).join('');
+	for (let i = 0; i < letters.length; i++) if (isModernVowelLetter(letters[i]) && ++n === stress) return letters.slice(i).join('');
 	return null;
 }
 const known = (w: RhymeYoWord) => w.stress >= 0 && w.stressSource !== 'inferred' && (!w.isHomograph || w.stressSource.startsWith('user-'));

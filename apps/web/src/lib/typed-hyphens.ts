@@ -30,6 +30,7 @@
  * A resolved word never writes a lexical hyphen into `cleanWord`: that is the
  * identity `wordGrid`, `origin.word`, and a stored gloss's anchor turn on.
  */
+import { isModernVowelLetter } from '@ilya/dictionary';
 import type { SyllableData } from '@ilya/phonology';
 import { applySyllableOverride } from './syllable-utils';
 
@@ -39,8 +40,6 @@ const ANY_HYPHEN = /[-‐‑–—]/;
 const LETTER = /\p{L}/u;
 /** Past this many inner hyphens only the two ends (as typed, joined) are tried: 2^k forms is not a cost worth paying. */
 const MAX_PARTIAL_HYPHENS = 10;
-
-const CYRILLIC_VOWEL = /[аеёиоуыэюяАЕЁИОУЫЭЮЯ]/;
 
 /** One typed syllable hyphen: it falls before the letter at `at`, and `ch` is the character the singer typed. */
 export interface TypedBreak {
@@ -223,7 +222,7 @@ export function settleBreaks(letters: string, breaks: readonly TypedBreak[]): { 
 	const sorted = [...breaks].filter((b) => b.at > 0 && b.at < chars.length).sort((a, b) => a.at - b.at);
 	const cuts = [0, ...sorted.map((b) => b.at), chars.length];
 	const parts = cuts.slice(0, -1).map((c, i) => ({ from: c, to: cuts[i + 1], brk: i > 0 ? sorted[i - 1] : null }));
-	const hasVowel = (p: { from: number; to: number }) => CYRILLIC_VOWEL.test(chars.slice(p.from, p.to).join(''));
+	const hasVowel = (p: { from: number; to: number }) => chars.slice(p.from, p.to).some(isModernVowelLetter);
 	const dropped: TypedBreak[] = [];
 	const merged: typeof parts = [];
 	for (const p of parts) {
