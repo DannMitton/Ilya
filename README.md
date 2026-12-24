@@ -1,6 +1,6 @@
 # Ilya
 
-A free, open-source, bilingual (English/French) Russian-to-IPA transcription tool for classical singers. Ilya is affectionately named after the fictional Russian protagonist Ilya Rozenov from Nova Scotia-based author Rachel Reid (Rachelle Goguen)'s popular Game Changers hockey romance series.
+A free, open-source, bilingual (English/French) Russian-to-IPA transcription tool for classical singers. Ilya is affectionately named after the fictional Russian protagonist Ilya Rozanov from Nova Scotia-based author Rachel Reid (Rachelle Goguen)'s popular Game Changers hockey romance series.
 
 Ilya operationalizes Craig Grayson's doctoral dissertation *Russian Lyric Diction: A Practical Guide* (D.M.A., University of Washington, 2012) as a progressive web application. Singers paste Russian text and receive phonetic transcription using Grayson's closed IPA symbol inventory, with stress marking, vowel reduction, palatalization, and assimilation rules applied automatically. Ilya is a Canadian tool built for both English and French user bases.
 
