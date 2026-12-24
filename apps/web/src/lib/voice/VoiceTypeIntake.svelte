@@ -63,7 +63,7 @@
 
 <div class="voice-type">
 	<fieldset class="vt-question">
-		<legend class="vt-legend">{T('voiceType.heading')}</legend>
+		<legend class="vt-legend vt-named">{T('voiceType.heading')}</legend>
 		<p class="vt-hint">{T('voiceType.hint')}</p>
 		{#each TIER1 as id (id)}
 			<label class="vt-option">
@@ -156,6 +156,18 @@
 		font-size: var(--text-2);
 		color: var(--ink-primary);
 		font-weight: 600;
+	}
+
+	/* The station's own header already says it: kept for a screen reader, not drawn twice. */
+	.vt-named {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		padding: 0;
+		margin: -1px;
+		overflow: hidden;
+		clip: rect(0 0 0 0);
+		white-space: nowrap;
 	}
 
 	.vt-hint {

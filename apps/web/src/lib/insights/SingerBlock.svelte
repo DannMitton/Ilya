@@ -304,7 +304,7 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;
-		line-height: 1.45;
+		line-height: calc(var(--text-3) * 1.45); /* the lines beside it, so the two share a baseline */
 		color: var(--rose-ink);
 	}
 
@@ -582,7 +582,7 @@
 		border-radius: 999px;
 		background: transparent;
 		font-family: var(--font-sans);
-		font-size: var(--text-1);
+		font-size: var(--text-2);
 		font-weight: 500;
 		color: var(--ink-primary);
 	}

@@ -365,6 +365,7 @@
 		cursor: pointer;
 		color: var(--ink-secondary);
 		border-radius: 6px;
+		font-family: var(--font-sans);
 	}
 	.ps-header:hover {
 		background: var(--drawer-bg);

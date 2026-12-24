@@ -79,7 +79,7 @@
 		border-left: 4px solid var(--lavender-ink, #4d4378);
 		border-radius: 12px;
 		box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
-		font-size: var(--text-3);
+		font-size: var(--text-2); /* the chrome's body size; at 16 the card ran four lines on a phone and climbed under the Loupe */
 		line-height: 1.45;
 	}
 	/* Below 1400 px CONTROLS lowers to a 44 px pull at the screen's foot (Drawer.svelte); the hint sits just above it. */
