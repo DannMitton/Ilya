@@ -482,13 +482,14 @@
 	 * Whether a sigil should appear for this entry.
 	 * - е characters are candidates (could become ё)
 	 * - User-toggled positions always show sigil (for undo)
-	 * - Pipeline-confirmed ё characters do NOT show sigil
+	 * - Pipeline-confirmed ё characters do NOT show sigil, except a ё read from its context (lane 186)
 	 */
 	function shouldShowYoSigil(re: RibbonEntry): boolean {
 		if (re.type !== 'character') return false;
 		if (yoCharToggles.has(re.displayLogIndex)) return true;
 		// Use raw entry char (not display char which may have combining acute)
-		const rawChar = re.entry?.char ?? re.char;
+		const rawChar = re.entry?.char ?? re.char; // a ё read from its context (`vse-yo.ts`, `context-reading.ts`) switches back: its е spelling is a word too
+		if (word.yoSource === 'yo-restored' && /^(всё|моём|нём|чём)$/i.test(word.cleanWord)) return rawChar === 'ё' || rawChar === 'Ё';
 		return YO_CANDIDATES.has(rawChar);
 	}
 
