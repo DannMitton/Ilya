@@ -313,7 +313,11 @@ export function aggregatePhonation(parsed: ParsedScore, options: PhonationOption
 	// 1. Read every bar under both readings and let the metre arbitrate.
 	const notationBar = new Map<number, Fraction>();
 	const fractionBar = new Map<number, Fraction>();
+	// Each note once: in performance order a repeated bar comes round again with the same notes, and a bar's own sum is one pass.
+	const summed = new Set<string>();
 	for (const ev of parsed.vocalLine) {
+		if (summed.has(ev.id)) continue;
+		summed.add(ev.id);
 		const m = ev.measureIndex;
 		notationBar.set(m, addF(notationBar.get(m) ?? ZERO, soundingFromNotation(ev.duration)));
 		fractionBar.set(m, addF(fractionBar.get(m) ?? ZERO, soundingFromFraction(ev.duration)));

@@ -954,3 +954,24 @@ describe('MnxScoreParser: control-flow capture', () => {
 		}
 	});
 });
+
+describe('MNX faults from the code audit (N.204 unit b)', () => {
+	const song = (time: unknown, bars: Array<Record<string, unknown>>): unknown => ({
+		mnx: { version: 17 },
+		global: { lyrics: { lineOrder: ['v1'] }, measures: bars.map((_, i) => (i === 0 ? { time } : {})) },
+		parts: [{ id: 'P1', measures: bars.map((e) => ({ sequences: [{ content: [e] }] })) }],
+	});
+	const sung = { v1: { text: 'да', type: 'whole' } };
+	it('points the middle note of a tie chain on to the next, as MusicXML does (D7)', async () => {
+		const { score } = await parser.parse(mnxInput(song({ count: 4, unit: 4 }, [
+			ev('whole', { noteId: 'a', tieTo: 'b', lyrics: sung }), ev('whole', { noteId: 'b', tieTo: 'c' }), ev('whole', { noteId: 'c' }),
+		])));
+		expect(score.vocalLine.map((e) => e.tied)).toEqual([
+			{ type: 'start', partnerEventId: 'm1-0-1' }, { type: 'continue', partnerEventId: 'm2-0-1' }, { type: 'stop', partnerEventId: 'm1-0-1' },
+		]);
+	});
+	it('takes no time signature of no beats (D13)', async () => {
+		const { score } = await parser.parse(mnxInput(song({ count: 0, unit: 4 }, [ev('whole', { lyrics: sung })])));
+		expect(score.measures[0].timeSignature).toEqual({ beats: 4, beatType: 4 });
+	});
+});

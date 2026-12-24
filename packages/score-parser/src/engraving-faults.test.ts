@@ -191,3 +191,10 @@ describe('the words clear a low grace note after the last note (unit c, D11)', (
 		expect(await lyricY(grace('C3'))).toBeGreaterThan(await lyricY(''));
 	});
 });
+
+describe('two voices that start together keep two ids (unit b, D5)', () => {
+	it('gives the second voice its own, and leaves the first voice\'s as it was', async () => {
+		const s = await score(4, 4, note('G4', 96, 'whole') + '<backup><duration>96</duration></backup>' + note('E4', 48, 'half') + note('E4', 48, 'half'));
+		expect(s.vocalLine.map((e) => e.id)).toEqual(['m0-0-1', 'm0-0-1~v2', 'm0-1-2']);
+	});
+});

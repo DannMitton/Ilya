@@ -536,3 +536,12 @@ describe('no quantisation anywhere on the tempo path', () => {
 		expect(readModifiers('comodo assai e poco').deltaExact).toEqual({ numerator: 0, denominator: 1 });
 	});
 })
+
+describe('under the singer\'s own tempo, the printed text is a tempo or nothing (N.204 unit b, D12)', () => {
+	const printed = (words: string[]): string | undefined =>
+		resolveTempo(scoreOf({ words: words.map((text) => ({ measureIndex: 0, text })) }), { overrideBpm: 90 })!.printedText;
+	it('passes over an expression word and a gradual cue', () => {
+		expect(printed(['dolce', 'rit.', 'Andante cantabile'])).toBe('Andante cantabile');
+		expect(printed(['dolce'])).toBeUndefined();
+	});
+});

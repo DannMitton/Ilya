@@ -470,6 +470,24 @@ function firstEncoded(markings: TempoMarking[] | undefined): TempoMarking | unde
 }
 
 /**
+ * The steady tempo a direction's words name, or null: a gradual cue (« rit. ») and an expression word (« dolce ») name none.
+ *
+ * The LEXICON is consulted first, then the native resolver. Order matters and it is not the obvious one.
+ * `resolveTempoTerm` carries a bounded fuzzy match (`editsAllowed`) and a few of its own foreign aliases, so it will
+ * happily resolve "Sehr langsam" via "langsam" alone and return *lento*, losing the "sehr" that makes it *adagio*. The
+ * lexicon matches longest-form-first, so it sees the whole marking. An Italian term carries no lexicon entry and falls
+ * through to the native resolver untouched.
+ */
+function steadyTerm(text: string): { r: NonNullable<ReturnType<typeof resolveTempoTerm>>; language?: TempoLanguage } | null {
+	if (classifyGradualCue(text)) return null;
+	const hit = lookupTempoLexicon(text);
+	const named = hit ? resolveTempoTerm(hit.head) : null;
+	if (hit && named) return { r: named, language: hit.language };
+	const r = resolveTempoTerm(text);
+	return r && { r };
+}
+
+/**
  * The tempo in force for the piece, with provenance.
  *
  * Never returns `undefined` since row 48 (2026-10-15): where the score states
@@ -509,6 +527,8 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 	const ovUnit = options.overrideBeatUnit ?? carried?.beatUnit;
 	const ovDots = options.overrideBeatUnitDots ?? carried?.beatUnitDots;
 	if (typeof ov === 'number' && Number.isFinite(ov) && ov > 0) {
+		// What the score itself says, if it says a tempo: its mark's own words, else the first word that names one. Never « dolce ».
+		const printed = firstEncoded(markings)?.text || words.find((w) => steadyTerm(w.text))?.text;
 		return {
 			bpm: ov,
 			provenance: 'user',
@@ -517,7 +537,7 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 			beatGlyph: ovUnit ? `${GLYPH_OF[ovUnit] ?? ovUnit}${'.'.repeat(ovDots ?? 0)}` : feltBeat(timeSignatureAt(parsed, 0)).glyph,
 			steadyMarkingCount,
 			gradualCues,
-			...(words[0]?.text ? { printedText: words[0].text } : {}),
+			...(printed ? { printedText: printed } : {}),
 		};
 	}
 
@@ -540,25 +560,9 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 	// Walk in document order and take the first STEADY term. A gradual cue is
 	// skipped rather than fed to the resolver, which would be a category error.
 	for (const w of words) {
-		if (classifyGradualCue(w.text)) continue;
-		// The LEXICON is consulted first, then the native resolver.
-		//
-		// Order matters and it is not the obvious one. `resolveTempoTerm` carries
-		// a bounded fuzzy match (`editsAllowed`) and a few of its own foreign
-		// aliases, so it will happily resolve "Sehr langsam" via "langsam" alone
-		// and return *lento* — losing the "sehr" that makes it *adagio*. The
-		// lexicon matches longest-form-first, so it sees the whole marking. An
-		// Italian term carries no lexicon entry and falls through to the native
-		// resolver untouched.
-		let language: TempoLanguage | undefined;
-		let r: ReturnType<typeof resolveTempoTerm> = null;
-		const hit = lookupTempoLexicon(w.text);
-		if (hit) {
-			r = resolveTempoTerm(hit.head);
-			if (r) language = hit.language;
-		}
-		if (!r) r = resolveTempoTerm(w.text);
-		if (!r) continue;
+		const found = steadyTerm(w.text);
+		if (!found) continue;
+		const { r, language } = found;
 		// Quantz/music21 tier values are QUARTER-anchored by construction, so the
 		// number must be converted into the metre's felt beat rather than relabelled.
 		// The speed is unchanged; only the unit the singer dials in changes.

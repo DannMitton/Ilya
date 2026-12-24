@@ -324,3 +324,16 @@ describe('quavers to seconds', () => {
 		expect(nominalOscillations(69, oneWhole, s)!).toBeCloseTo(1760, 6);
 	});
 });
+
+describe('a bar sung twice is still one bar (N.204 unit b, D3)', () => {
+	it('trusts a repeated bar in performance order as it does on the page', () => {
+		const triplet = { actualNotes: 3, normalNotes: 2, normalType: 'eighth' as const };
+		// The file's lengths leave the triplet out, so the metre has to choose the notation.
+		const bar = [...['C', 'D', 'E'].map((s) => note(0, s as 'C', 4, dur('eighth', 0, triplet))), note(0, 'G', 4, dur('quarter'))];
+		const page = aggregatePhonation(scoreOf([measure(0, 2, 4)], bar));
+		const sung = aggregatePhonation(scoreOf([measure(0, 2, 4)], [...bar, ...bar]));
+		expect(page.trust.bars.map((b) => b.verdict)).toEqual(['metre-chose-notation']);
+		expect(sung.trust.bars.map((b) => b.verdict)).toEqual(['metre-chose-notation']);
+		expect(sung.trust.bars[0].notationSum).toEqual({ numerator: 1, denominator: 2 });
+	});
+});

@@ -432,7 +432,7 @@ export class MnxScoreParser implements ScoreParser {
 			const gm = globalMeasures[mi] ?? {};
 
 			const time = gm.time;
-			if (time && typeof time === 'object' && typeof time.count === 'number' && typeof time.unit === 'number' && time.unit > 0) {
+			if (time && typeof time === 'object' && typeof time.count === 'number' && typeof time.unit === 'number' && time.count > 0 && time.unit > 0) {
 				currentTime = { beats: time.count, beatType: time.unit };
 				timeSignatures.push({ measureIndex: mi, signature: currentTime });
 			} else if (currentTime === null) {
@@ -725,11 +725,11 @@ export class MnxScoreParser implements ScoreParser {
 				});
 				continue;
 			}
-			sourceEvent.tied = sourceEvent.tied ?? { type: 'start', partnerEventId: targetEventId };
+			sourceEvent.tied = { type: sourceEvent.tied ? 'continue' : 'start', partnerEventId: targetEventId }; // a middle note points on, as in MusicXML
 			const targetEvent = vocalLine.find((e) => e.id === targetEventId);
 			if (targetEvent) {
 				targetEvent.tied = startsByEvent.has(targetEventId)
-					? { type: 'continue', partnerEventId: sourceEvent.id }
+					? { type: 'continue', partnerEventId: targetEvent.tied?.partnerEventId ?? sourceEvent.id }
 					: { type: 'stop', partnerEventId: sourceEvent.id };
 			}
 		}

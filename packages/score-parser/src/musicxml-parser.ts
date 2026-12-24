@@ -81,6 +81,7 @@ import { isUnprinted, pairSlurs, readNoteNotations, readPrintedAccidental, unmar
 import { markDoubleBars } from './barline-style';
 import { extendHoldsLine, extenderNotes } from './extender-span';
 import { graceField, keepGrace, type RawGrace } from './grace';
+import { freeEventId } from './event-id';
 
 // ── Minimal DOM surface the parser reads ───────────────────────────
 
@@ -307,12 +308,12 @@ export class MusicXmlScoreParser implements ScoreParser {
 			return fail('invalid-musicxml', 'No <score-partwise> root found.');
 		}
 
-		// MusicXML version (attribute on the root). Newer than tested → warn, parse on.
+		// MusicXML version (attribute on the root). Older than tested → warn, parse on.
 		const version = scorePartwise.getAttribute('version');
 		if (version && /^(\d+)/.test(version) && parseInt(version, 10) < 3) {
 			warnings.push({
 				code: 'musicxml-pre-3-1-feature',
-				message: `MusicXML version ${version} predates 3.1; parsing the stable subset.`,
+				message: `MusicXML version ${version} predates 3.0; parsing the stable subset.`,
 			});
 		}
 
@@ -724,10 +725,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 		const soundingFraction = frac(durDivs, divisions * 4);
 		if (isUnprinted(note)) return addFrac(cursor, soundingFraction); // lane 125 step 1: hidden or cue, it takes its time and adds no event
 		const position = frac(cursor.numerator, cursor.denominator);
-		// N.97b: a supplied `<note id>` wins; the cursor id is the fallback, as every source without ids has always produced.
-		const cursorId = `m${measureIndex}-${position.numerator}-${position.denominator}`;
-		const suppliedId = ctx.honourSuppliedIds ? note.getAttribute('id') : null;
-		const eventId = suppliedId !== null && suppliedId.length > 0 ? suppliedId : cursorId;
+		const eventId = freeEventId(measureIndex, position, ctx.honourSuppliedIds ? note.getAttribute('id') : null, ctx.vocalLine);
 
 		const isRest = !!firstChild(note, 'rest');
 
