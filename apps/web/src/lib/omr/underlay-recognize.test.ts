@@ -102,6 +102,23 @@ describe('makeRecognizer', () => {
 	});
 });
 
+describe('a block of lines (row 112)', () => {
+	it('is read with the worker the rows are read with, which goes back to one line, and a row waits for it', async () => {
+		const calls: string[] = [];
+		const read = makeRecognizer(async () => ({
+			setParameters: async (p) => void calls.push(`mode ${p.tessedit_pageseg_mode}`),
+			recognize: async (image) => (calls.push(await (image as Blob).text()), { data: { blocks: [block('мир'), block('вам')] } }),
+			terminate: async () => void calls.push('end'),
+		}));
+		const [text] = await Promise.all([read.block(new Blob(['block'])), read(new Blob(['row']))]);
+		expect(text).toBe('мир\nвам');
+		expect(calls).toEqual(['mode 7', 'mode 6', 'block', 'mode 7', 'row']);
+		await read.end();
+		await read(new Blob(['row']));
+		expect(calls.slice(5)).toEqual(['end', 'mode 7', 'row']);
+	});
+});
+
 describe('startTesseract', () => {
 	const worker = { setParameters: async () => {}, recognize: async () => ({ data: { blocks: null } }), terminate: async () => {} };
 

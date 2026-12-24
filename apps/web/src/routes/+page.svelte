@@ -2603,7 +2603,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		file: File,
 		origin: 'upload' | 'restore',
 		page?: PageProvenance,
-		scan?: { file: File; reading: KeptReading },
+		scan?: { file: File; reading: KeptReading; poem?: string },
 	): Promise<void> {
 		arrivalPage = page ?? null;
 		arrivalScan = scan ?? null;
@@ -2742,7 +2742,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * this is step 3's behaviour exactly, unchanged.
 	 */
 	/** A scan homr read, as it arrived: stored as the source with its reading beside it (`attachUploadedSource`). */
-	let arrivalScan: { file: File; reading: KeptReading } | null = null;
+	let arrivalScan: { file: File; reading: KeptReading; poem?: string } | null = null;
 
 	async function applyArrival(
 		ingested: IngestedScore,
@@ -2750,6 +2750,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		origin: 'upload' | 'restore',
 		replaceWholeSong: boolean,
 	): Promise<void> {
+		const poem = arrivalScan?.poem; // row 112: the poem printed in the score, which goes to Poem last, once the staves' words have theirs
 		if (replaceWholeSong) {
 			doc.pairings = {};
 			/* N.160 step 3. The seats are cleared, so the seated text restarts
@@ -2893,6 +2894,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			else scoreSeatWaiting = ingested;
 		}
 		if (again) { adoptPoemLines('paste'); handleInput(again.corrected(doc.inputText)); } // the poem's lines, then its corrections
+		if (poem) handlePoemPage(poem);
 	}
 
 	/* ── N.67 step 5: the binder ────────────────────────────────────── */

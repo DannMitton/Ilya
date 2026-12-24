@@ -176,3 +176,27 @@ describe('the wait drawn on the Paper', () => {
 		}
 	});
 });
+
+describe('the poem printed in a score (row 112)', () => {
+	const images = [new Blob(['1'])];
+	const read = async () => ({ ok: true as const, musicXml: '<score-partwise/>', pagesRead: 1, pages: 1, backend: 'wasm', durationMs: 1, pageStaves: [null], images });
+	const known = async () => () => true;
+
+	it('is looked for on the pages that were read, and handed over with the song', async () => {
+		vi.spyOn(console, 'info').mockImplementation(() => {});
+		const { h } = hooks();
+		const ingest = vi.fn(async () => {});
+		const find = vi.fn(async () => 'Мой гений');
+		await readScanAsScore(scan, 'pdf', { ...h, ingest, knownWord: known }, read, undefined, find);
+		expect(find).toHaveBeenCalledWith(images, [null], known);
+		expect(ingest).toHaveBeenCalledWith(expect.anything(), expect.anything(), 'Мой гений');
+	});
+
+	it('is not looked for where a stored scan is read again', async () => {
+		vi.spyOn(console, 'info').mockImplementation(() => {});
+		const { h } = hooks();
+		const find = vi.fn(async () => 'Мой гений');
+		await readScanAsScore(scan, 'pdf', h, read, undefined, find);
+		expect(find).not.toHaveBeenCalled();
+	});
+});
