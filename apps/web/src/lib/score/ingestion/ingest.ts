@@ -46,6 +46,7 @@ import { listZipEntries, readZipEntry, ZipReadError, type ZipFailureKind } from 
 import { t, type Language } from '$lib/i18n';
 import { foldVowelessSyllables } from './vowelless-fold';
 import { countUnderlay, type UnderlayCount } from './underlay-count';
+import { cyrillicLinesOnly, hasOtherLines } from '$lib/omr/other-lines';
 import { decodeBars, encodeBars, mergeRanges, readUnreadBars, readUnreadPages, type BarRange } from '$lib/omr/unread-bars';
 import { extenderMelismaIds } from '$lib/omr/extend-convention';
 import { isCarriable, readCarriedField, readNotelessField } from '$lib/omr/carried-words';
@@ -93,7 +94,7 @@ export const noLyricsNoticeKey = (p: IngestProvenance, origin: SourceOrigin): No
  * read on some systems and not others (`ratified-banner-words-partly-read_2026-10-28.md`),
  * one naming several bars and one naming a single bar.
  */
-export type ScanNoticeKey = NoLyricsNoticeKey | 'upload.banner.pageUnread' | 'upload.banner.pagesUnread' | 'upload.banner.wordsPartlyRead' | 'upload.banner.wordsPartlyReadOne' | 'upload.banner.reader';
+export type ScanNoticeKey = NoLyricsNoticeKey | 'upload.banner.pageUnread' | 'upload.banner.pagesUnread' | 'upload.banner.wordsPartlyRead' | 'upload.banner.wordsPartlyReadOne' | 'upload.banner.reader' | 'upload.banner.otherLines';
 
 /**
  * INTEGRATION STEP 10 (desk, 2026-11-10): the banner that says a score is Ilya's synthesis from an image, ratified by Dann
@@ -105,6 +106,9 @@ export type ScanNoticeKey = NoLyricsNoticeKey | 'upload.banner.pageUnread' | 'up
  * the score that is open. It relates to `scanNotice` (the other banners) and `ScanBanner.svelte`.
  */
 export const readerNoticeKey = (origin: SourceOrigin | undefined): 'upload.banner.reader' | null => (origin === 'homr-musicxml-from-image' ? 'upload.banner.reader' : null);
+
+/** Row 227: the banner that names the line Ilya transcribed, where the score prints words in another script too (`omr/other-lines.ts`). */
+export const otherLinesKey = (warnings: readonly ParseWarning[] | undefined): 'upload.banner.otherLines' | null => (warnings?.some((w) => w.code === 'other-lines-left-out') ? 'upload.banner.otherLines' : null);
 
 /**
  * The message a parse earns, and the text its `%s`-or-bars slot is filled
@@ -158,6 +162,12 @@ function withUnreadBars(result: ParseResult, text: string): ParseResult {
 	return { ...result, warnings: [...result.warnings, { code: 'words-partly-read', message, bars }] };
 }
 
+/** The parse with a warning where lines of words in another script were left out (`omr/other-lines.ts`), of a scan or of a file. */
+function withOtherLines(result: ParseResult, text: string): ParseResult {
+	if (!hasOtherLines(text)) return result;
+	return { ...result, warnings: [...result.warnings, { code: 'other-lines-left-out', message: 'Lines of words that are not in Cyrillic were left out.' }] };
+}
+
 /** The parse with the pages of the scan homr could not read, if the MusicXML says so (`markUnreadPages`): a `pages-not-read` warning, whose `bars` are pages. */
 function withUnreadPages(result: ParseResult, text: string): ParseResult {
 	const pages = readUnreadPages(text);
@@ -208,12 +218,15 @@ function withNoteless(result: ParseResult, text: string): ParseResult {
 	const field = readNotelessField(text);
 	if (field.length === 0 || !Array.isArray(result.score?.vocalLine)) return result;
 	const sung = result.score.vocalLine.filter((ev) => ev.syllable);
-	if (sung.length !== (text.match(/<lyric\b/g) ?? []).length || field.some((s) => s.at >= sung.length)) {
+	if (sung.length !== notesWithWords(text) || field.some((s) => s.at >= sung.length)) {
 		console.warn(`${field.length} syllable${field.length === 1 ? '' : 's'} with no note not brought into the text: the file's lyrics and the score's do not line up`);
 		return result;
 	}
 	return { ...result, score: withNotelessSyllables(result.score, field.map((s) => ({ eventId: sung[s.at].id, before: s.before, text: s.text }))) };
 }
+
+/** The notes of a MusicXML text that have words on any line: what `at` counts, and as many as its `<lyric>` elements where there is one line. */
+const notesWithWords = (text: string): number => (text.match(/<note\b[\s\S]*?<\/note>/g) ?? []).filter((n) => /<lyric\b/.test(n)).length;
 
 const withNotelessSyllables = (score: ParseResult['score'], more: readonly NotelessSyllable[]): ScoreWithUnseatedWords => ({
 	...score,
@@ -372,13 +385,14 @@ async function parseMnxText(
 }
 
 async function parseMusicXmlText(
-	text: string,
+	file: string,
 	fileName: string,
 	parser: ScoreParser,
 	provenance: IngestProvenance
 ): Promise<IngestOutcome> {
+	const text = cyrillicLinesOnly(file);
 	return toOutcome(
-		withNoteless(withUnseatedWords(withExtenders(withUnreadPages(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text), text), text), text),
+		withNoteless(withUnseatedWords(withExtenders(withUnreadPages(withOtherLines(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text), text), text), text), text),
 		fileName,
 		provenance,
 		isPrintRead(text)

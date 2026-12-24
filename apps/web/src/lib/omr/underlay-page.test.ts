@@ -64,7 +64,7 @@ describe('pageTokens, the dash that is the print\'s line', () => {
 describe('seatPage', () => {
 	it('seats the words of a row under the notes of its system, a word the engine cuts across several', () => {
 		const page = seatPage(layout(system(notes(100, 200, 300, 400, 500), [row(0)])), [[box('Средь', 90, 110), box('шумного', 180, 320), box('бала', 380, 520)]], seams);
-		expect(page.systems).toEqual([{ written: true, bars: [1, 1], why: null, foot: FOOT }]);
+		expect(page.systems).toEqual([{ written: true, bars: [1, 1], why: null, foot: FOOT, line: 0 }]);
 		// Six units for five notes: «но» is the one the least-cost alignment leaves out, and the word keeps it with no note.
 		expect(shape(page)).toEqual([
 			[['Средь', 'single', 0]],
@@ -100,10 +100,20 @@ describe('seatPage', () => {
 		expect(page.stats).toMatchObject({ rows: 3, russianRows: 2, systemsRussian: 1 });
 	});
 
+	it('never seats a row the reader was unsure of, though the dictionary holds its words, and says which row it read and that another stood there (row 227)', () => {
+		const sure = (conf: number, ...boxes: ReturnType<typeof box>[]) => boxes.map((b) => ({ ...b, conf }));
+		const german = sure(9, box('мир', 80, 120), box('бала', 180, 220), box('мир', 280, 320));
+		const under = seatPage(layout(system(notes(100, 200, 300), [row(0), row(1)])), [german, sure(80, box('мир', 80, 120))], seams);
+		expect(shape(under)).toEqual([[['мир', 'single', 0]]]);
+		expect(under.systems[0]).toMatchObject({ written: true, line: 1, otherLine: true });
+		const alone = seatPage(layout(system(notes(100, 200, 300), [row(0)])), [german], seams);
+		expect(alone.systems[0]).toMatchObject({ written: false, why: 'no Russian row', otherLine: true });
+	});
+
 	it('keeps the words of the system that has a Russian row where another of the page has none, and says which, with its bars', () => {
 		const page = seatPage(layout(system(notes(100), [row(0)]), system(notesFrom(10, 100, 200), [row(1)])), [[box('мир', 80, 120)], [box('qq', 80, 120)]], seams);
 		expect(page.systems).toEqual([
-			{ written: true, bars: [1, 1], why: null, foot: FOOT },
+			{ written: true, bars: [1, 1], why: null, foot: FOOT, line: 0 },
 			{ written: false, bars: [2, 2], why: 'no Russian row', foot: FOOT },
 		]);
 		expect(shape(page)).toEqual([[['мир', 'single', 0]]]);
@@ -183,7 +193,7 @@ describe('seatPage, the row fallback (dictionary sewing)', () => {
 
 	it('seats the row of a system where no row is Russian, its low marks read as hyphens where the dictionary joins, and counts the system', () => {
 		const page = seatPage(layout(system(notes(...print.map((b) => b.x0 - 16)), [row(0)])), [print], sewing);
-		expect(page.systems).toEqual([{ written: true, bars: [1, 1], why: null, foot: FOOT }]);
+		expect(page.systems).toEqual([{ written: true, bars: [1, 1], why: null, foot: FOOT, line: 0 }]);
 		expect(page.stats).toMatchObject({ fallback: 1, russianRows: 0, systemsRussian: 0, seated: 9 });
 		expect(page.words.flatMap((w) => w.syllables.map((y) => y.text))).toEqual(['тейской', 'ме', 'ло', 'чи', 'неза', 'глу', 'шимый', 'шо', 'пот,']);
 	});
