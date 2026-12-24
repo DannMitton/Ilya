@@ -4033,6 +4033,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 									onreading={(reading) => restoreSource && doc.keepReading(storedWithReading(doc.id, restoreSource, doc.source, reading), reading)}
 									onpoem={handlePoemPage}
 									{loaderState}
+									{loupeOpen}
 								/>
 							{/key}
 							{#if readerNoticeKey(ingestedScore?.result.score.source.origin) && !scanBanners.isDismissed('upload.banner.reader', '')}<ScanBanner noticeKey="upload.banner.reader" arg="" {language} onbar={() => {}} ondismiss={() => scanBanners.dismiss('upload.banner.reader', '')} />{/if}{#if noLyricsFile}
