@@ -3948,7 +3948,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					{language}
 					onexport={() => void handleExport()}
 					onimport={() => importInputEl?.click()}
-					onexportall={() => void handleExportAll()}
+					onexportall={() => void handleExportAll()} notices={[binderError, binderNotice].filter((n) => n !== null)}
 					holdsMore={voiceName !== undefined || glossary.size > 0}
 					{songLibrary}
 					{sections}
@@ -4198,12 +4198,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     `.group-notices` is that inset and the 6px column
 					     `.shane-panel` used to give them, and nothing else.
 
-					     WHERE A NOTICE BELONGS IN A THREE-GROUP MAP IS NOT RULED,
-					     and two of these are not the Score markup group's at all:
-					     `binderError` and `binderNotice` report on Export and
-					     import, which is in Piece. This ship keeps them together
-					     where they were rather than splitting them across two
-					     groups on its own authority. -->
+					     `binderError` and `binderNotice` LEFT THIS BLOCK (lane 201):
+					     they answer Export and Import, which are in REPERTOIRE, and
+					     while VOICE was closed an import seemed to do nothing. They
+					     stand under those buttons now (`RootPanel.svelte`). -->
 					<div class="group-notices">
 					{#if ingestedScore}
 						<!-- N.97. A correction whose event id no longer resolves after a
@@ -4216,18 +4214,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 								{t('notation.orphans', language).replace('%s', String(orphanCount))}
 							</p>
 						{/if}
-					{/if}
-					{#if binderError}
-						<!-- N.67 step 5. The file is untouched in every failure, which is
-						     why all three sentences end the same way. -->
-						<p>{binderError}</p>
-					{/if}
-					{#if binderNotice}
-						<!-- N.67 step 5, the remainder. What an import ADDED. A "take the
-						     one in this file" adds nothing, so it says nothing: the song it
-						     overwrote moves to the top of the list, which is the change
-						     the singer can see. -->
-						<p>{binderNotice}</p>
 					{/if}
 					{#if orphanedCount > 0}
 						<!-- N.67 step 3. Reported, not acted on: the placements are
