@@ -58,8 +58,8 @@ describe('countedRow: the notes as the witness for a short row read poorly (lane
 	const known = (w: string) => ['полей', 'дов'].includes(w);
 	const words = ['доВ,', 'и', 'раз', 'ньых', 'по', 'лей,', 'дре'];
 
-	it('takes the row whose syllables are the notes in number, or one off, and which holds a word', () => {
-		expect(countedRow([['І', 'т', 'З'], words], [1, 8], 9, known)).toBe(1);
+	it('takes the row whose syllables are the notes in number, or nearly, and which holds a word', () => {
+		expect(countedRow([['І', 'т', 'З'], words], [1, 8], 10, known)).toBe(1);
 	});
 
 	it('takes none where the number is wrong, or no word of four letters is known', () => {
