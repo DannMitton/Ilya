@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { processText } from '$lib/pipeline';
 
-beforeAll(() => loadRealDictionary());
+beforeAll(() => { loadRealDictionary(); }, 120_000);
 
 const word = (text: string, lang: 'en' | 'fr' = 'en', opts: Record<string, unknown> = {}) =>
 	processText(text, { language: lang, ...opts })[0].words.find((w) => w.cleanWord.toLowerCase() === 'горе')!;

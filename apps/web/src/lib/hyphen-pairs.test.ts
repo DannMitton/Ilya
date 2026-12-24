@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { processText } from './pipeline';
 
-beforeAll(() => loadRealDictionary());
+beforeAll(() => { loadRealDictionary(); }, 120_000);
 
 const ipa = (text: string) => processText(text)[0].words.map((w) => w.ipaDisplay);
 
@@ -30,6 +30,13 @@ describe('hyphenated pairs', () => {
 
 	it('names both meanings', () => {
 		expect(processText('мать-земля')[0].words[0].gloss).toBe('mother, earth');
+	});
+
+	it('has a French meaning wherever it has an English one, though the French sits on the half’s lemma', () => {
+		for (const pair of ['тоской-кручиной', 'малюток-деточек', 'боялся-то', 'по-осеннему']) {
+			expect(processText(pair, { language: 'en' })[0].words[0].gloss, pair).not.toBe('');
+			expect(processText(pair, { language: 'fr' })[0].words[0].gloss, pair).not.toBe('');
+		}
 	});
 
 	it('hyphens typed to divide one word stay a division of one word', () => {

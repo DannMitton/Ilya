@@ -15,12 +15,15 @@
  * WHEN IT FAILS: a word divided by a typed hyphen, unknown to the dictionary, whose two parts are both words.
  */
 import { GraysonEngine, type TranscriptionResult } from '@ilya/phonology';
+import { formatGlossWithSource } from '@ilya/dictionary';
 import { writeSurfaceToWord, type SurfaceWord } from './voicing-log';
 
 /** What Ilya knows of one half. */
 export interface HalfReading {
 	stress?: number | null;
 	gloss?: unknown;
+	pos?: string | null;
+	lemma?: string | null;
 }
 
 export interface HyphenPair {
@@ -40,12 +43,23 @@ const PARTICLES = new Set(['то', 'ка', 'де', 'от', 'таки', 'с']);
 const LETTERS_ONLY = /[^\p{L}]/gu;
 const VOWEL = /[аеёиоуыэюя]/g;
 
-/** Both halves' meanings, language by language: "melancholy, grief". Empty where either half has none. */
-function bothGlosses(a: unknown, b: unknown): unknown {
-	const of = (g: unknown, lang: 'en' | 'fr'): string => (typeof g === 'string' ? (lang === 'en' ? g : '') : ((g as Record<string, string> | null)?.[lang] ?? '')).replace(/[\s,;]*…$/, '');
+type HalfGloss = { en: string; fr: string };
+
+/** One half's meaning as the page would print that word alone. French often lives on the half's lemma, which the joined word does not carry. */
+function printedGloss(half: string, r: HalfReading): HalfGloss {
+	const of = (lang: 'en' | 'fr'): string => formatGlossWithSource(r.gloss as string, r.pos, r.lemma, half, lang).text;
+	return { en: of('en'), fr: of('fr') };
+}
+
+/** What the page has room for under one word (`truncateGloss`'s 20 characters). */
+const ROOM = 20;
+
+/** Each half's first meaning, language by language: "melancholy, sorrow". Empty where either half has none; the first half's alone where both do not fit. */
+function bothGlosses(a: HalfGloss, b: HalfGloss): HalfGloss {
 	const join = (lang: 'en' | 'fr'): string => {
-		const [x, y] = [of(a, lang), of(b, lang)];
-		return x && y ? (x === y ? x : `${x}, ${y}`) : '';
+		const [x, y] = [a[lang], b[lang]].map((g) => g.split(/[,;]/)[0].trim());
+		if (!x || !y || x === y) return x && y;
+		return `${x}, ${y}`.length <= ROOM ? `${x}, ${y}` : x;
 	};
 	return { en: join('en'), fr: join('fr') };
 }
@@ -63,17 +77,17 @@ export function pairReading(token: string, lookup: (word: string) => HalfReading
 	};
 	if (PARTICLES.has(b)) {
 		const host = known(a);
-		return host && { stress: host.stress, gloss: host.gloss, pair: null };
+		return host && { stress: host.stress, gloss: printedGloss(a, host), pair: null };
 	}
 	if (a === 'по') {
 		const host = known(b);
-		return host && { stress: host.stress + 1, gloss: host.gloss, pair: null };
+		return host && { stress: host.stress + 1, gloss: printedGloss(b, host), pair: null };
 	}
 	const clitic = (h: string): boolean => GraysonEngine.proclitics.has(h) || GraysonEngine.enclitics.has(h);
 	if (a !== b && (a.length < 3 || b.length < 3)) return null;
 	if (clitic(a) || clitic(b) || !a.match(VOWEL) || !b.match(VOWEL)) return null;
 	const [x, y] = [known(a), known(b)];
-	return x && y && { stress: x.stress, gloss: bothGlosses(x.gloss, y.gloss), pair: { at: a.length, stresses: [x.stress, y.stress] } };
+	return x && y && { stress: x.stress, gloss: bothGlosses(printedGloss(a, x), printedGloss(b, y)), pair: { at: a.length, stresses: [x.stress, y.stress] } };
 }
 
 /** The two halves transcribed as neighbouring words, with the assimilation between them, and joined into one result. */

@@ -2,7 +2,7 @@ import { beforeAll, describe, it, expect } from 'vitest';
 import { loadRealDictionary } from '../french-gloss-repertoire.measure';
 import { processText } from '../pipeline';
 
-beforeAll(() => loadRealDictionary());
+beforeAll(() => { loadRealDictionary(); }, 120_000);
 
 /** Library lines, each read through the whole pipeline: is the «о» marked «|о|» the exclamation, and what does it say? */
 const read = (line: string, at: number) => {
