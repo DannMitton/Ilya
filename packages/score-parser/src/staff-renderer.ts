@@ -2025,7 +2025,7 @@ export function renderAnalyzedStaff(
   parts.push(`<g data-clef="${clef}">`);
   // Primitive mode's clef shapes carry absolute coordinates drawn around the
   // old fixed x of 34, so they are translated as a group rather than rewritten;
-  // primitive mode is the sandbox and font-lab path, not production.
+  // primitive mode is what a singer sees until the music font arrives.
   const primitiveShift = round2(clefX - 34);
   if (clef === 'bass') {
     const fLineY = o.staffMidY - o.lineGap;
@@ -3046,30 +3046,30 @@ export function renderAnalyzedStaff(
     arcCtx = { ...arcCtx, lowestInk, highestInk };
   };
   const marks: Pick<MarkingsResult, 'top' | 'bottom'> = { top: new Map(), bottom: new Map() };
-  if (smufl) {
-    const drawn = drawMarkings({
-      parsed,
-      font: smufl,
-      fontFamily: escAttr(o.fontFamily),
-      glyphSize,
-      lineGap: o.lineGap,
-      staffMidY: o.staffMidY,
-      placed,
-      yFor,
-      headOf: (ev, y) => {
-        const g = smufl.glyph(headNameFor(ev.duration.base));
-        return { top: y - sp(g.bBoxNE[1]), bottom: y - sp(g.bBoxSW[1]), halfW: M.headHalfW(ev.duration.base) };
-      },
-      stemOf: (ev, y) => {
-        const up = stemUpFor(ev, y);
-        return { up, tipY: hasStem(ev.duration.base) ? (beamStemById.get(ev.id)?.tipY ?? y + (up ? -stemLen : stemLen)) : null };
-      },
-    });
-    parts.push(...drawn.parts);
-    marks.top = drawn.top;
-    marks.bottom = drawn.bottom;
-    widen({ lowestInk: drawn.lowest, highestInk: drawn.highest });
-  }
+  const markings = drawMarkings({
+    parsed,
+    font: smufl,
+    fontFamily: escAttr(o.fontFamily),
+    glyphSize,
+    lineGap: o.lineGap,
+    staffMidY: o.staffMidY,
+    placed,
+    yFor,
+    headOf: (ev, y) => {
+      // The primitive head is an ellipse 4.6 px high each way, as the draw loop has it.
+      if (!smufl) return { top: y - 4.6, bottom: y + 4.6, halfW: M.headHalfW(ev.duration.base) };
+      const g = smufl.glyph(headNameFor(ev.duration.base));
+      return { top: y - sp(g.bBoxNE[1]), bottom: y - sp(g.bBoxSW[1]), halfW: M.headHalfW(ev.duration.base) };
+    },
+    stemOf: (ev, y) => {
+      const up = stemUpFor(ev, y);
+      return { up, tipY: hasStem(ev.duration.base) ? (beamStemById.get(ev.id)?.tipY ?? y + (up ? -stemLen : stemLen)) : null };
+    },
+  });
+  parts.push(...markings.parts);
+  marks.top = markings.top;
+  marks.bottom = markings.bottom;
+  widen({ lowestInk: markings.lowest, highestInk: markings.highest });
   let beamLow = lowestInk;
   for (const s of beamStemById.values()) beamLow = Math.max(beamLow, s.tipY + beamT / 2);
   const slurredBelowIdx = new Set<number>();

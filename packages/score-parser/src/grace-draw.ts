@@ -141,6 +141,7 @@ export function drawGrace(
     if (flagged(t.g.base)) {
       const name = t.g.base === 'eighth' ? 'flag8thUp' : 'flag16thUp';
       if (d.font) out.push(d.glyph(name, round(t.sx - d.stemT / 2), t.tip, true));
+      else for (let f = 0; f < (t.g.base === 'eighth' ? 1 : 2); f++) out.push(`<path d="M${t.sx} ${round(t.tip + f * 6 * GRACE_SCALE)} q${round(8 * GRACE_SCALE)} ${round(3 * GRACE_SCALE)} ${round(7 * GRACE_SCALE)} ${round(12 * GRACE_SCALE)}" fill="none" stroke="#1a1612" stroke-width="${round(1.4 * GRACE_SCALE)}"/>`);
       // The stroke through the flag: up to the right across the stem, at a slant. JUDGEMENT on length and angle.
       if (t.g.slash ?? d.slashDefault) {
         const x0 = t.sx - m.lineGap * 0.45 * GRACE_SCALE * 1.4;

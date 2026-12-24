@@ -365,9 +365,12 @@ describe('N.188 renderer: note markings and fermatas', () => {
 		for (const m of svg.matchAll(/<text data-marking="[^"]*"[^>]*>/g)) expect(m[0]).toContain('pointer-events="none"');
 	});
 
-	it('draws no marking without a font (primitive mode has no glyphs)', async () => {
+	it('draws the same markings without a font, as plain shapes (c-D6)', async () => {
 		const { score } = await parseText(FIXTURE);
-		expect(renderAnalyzedStaff(score, analyse(score), {})).not.toContain('data-marking');
+		const kinds = (svg: string): string[] => [...svg.matchAll(/data-marking="([^"]*)"/g)].map((m) => m[1]);
+		const plain = renderAnalyzedStaff(score, analyse(score), {});
+		expect(kinds(plain)).toEqual(kinds(renderAnalyzedStaff(score, analyse(score), { font: maestro, fontFamily: 'Finale Maestro' })));
+		expect(kinds(plain).length).toBeGreaterThan(0);
 	});
 });
 
