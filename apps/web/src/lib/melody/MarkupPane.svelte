@@ -64,6 +64,7 @@
 		renderScoreOf, sourceIdOf,
 		scoreInPerformanceOrder,
 		chooseClef,
+		type UnderlayChannels,
 	} from '@ilya/score-parser';
 	import { paginateMelody } from './melody-pages';
 	import TranspositionRuler from './TranspositionRuler.svelte';
@@ -716,6 +717,9 @@
 		return out.size > 0 ? out : undefined;
 	});
 
+	/** The five together, as the page and the Loupe both take them. */
+	const channels = $derived<UnderlayChannels>({ ipaPreview, withheldIpa, cyrPreview, sylTypePreview, melismaPreview });
+
 	// N.94: where the ruler opens, against the printed key's sung order.
 	// Must-fix 5 (2026-12-14): it searches every verse, as INSIGHTS does, through the sung reading's resolver.
 	$effect(() => keyRuler?.prepare((p, want) => printedReading && rulerOpening(printedReading, p, adapted.snapshot, watch?.sung.vowelResolver ?? vowelResolver, want, sungSearchScore(printedReading))));
@@ -805,7 +809,7 @@
 					pageHeight: page1WindowHeight,
 					laterPageHeight: dims.height - subsequentTop - contentBottom, // row 79: later pages pack against their own, taller window
 					engraving,
-					channels: { ipaPreview, withheldIpa, cyrPreview, sylTypePreview, melismaPreview },
+					channels,
 					font: notationFont ? { prepared: notationFont.prepared, family: notationFont.family } : undefined,
 					verses: { profile: adapted.snapshot, notationPrefs, openSyllabification }, language,
 				})
@@ -874,11 +878,7 @@
 							},
 							font: notationFont?.prepared,
 							fontFamily: notationFont?.family,
-							ipaPreview,
-							withheldIpa,
-							cyrPreview,
-							sylTypePreview,
-							melismaPreview,
+							channels,
 						}
 					: null,
 			),

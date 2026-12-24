@@ -12,7 +12,7 @@
  * N.153 stage 3a adds `spacing`, the four engraving values the page rendered
  * at, so the loupe's render of a system is the page's own drawing of it.
  */
-import type { AnalyzedScore, ParsedScore, PreparedSmuflFont, RenderClef } from '@ilya/score-parser';
+import type { AnalyzedScore, ParsedScore, PreparedSmuflFont, RenderClef, UnderlayChannels } from '@ilya/score-parser';
 
 export interface LoupeRenderBundle {
 	readingScore: ParsedScore;
@@ -21,9 +21,6 @@ export interface LoupeRenderBundle {
 	spacing: { lineGap: number; pxPerWhole: number; minGap: number; leftMargin: number };
 	font: PreparedSmuflFont | undefined;
 	fontFamily: string | undefined;
-	ipaPreview: Record<string, string> | undefined;
-	withheldIpa: ReadonlySet<string> | undefined;
-	cyrPreview: Record<string, string> | undefined;
-	sylTypePreview: Record<string, 'whole' | 'start' | 'middle' | 'end'> | undefined;
-	melismaPreview: ReadonlySet<string> | undefined;
+	/** The page's own words, readings, and melismas, the object `paginateScore` was handed. */
+	channels: UnderlayChannels;
 }

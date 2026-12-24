@@ -35,14 +35,14 @@ const round2 = (n: number): number => Math.round(n * 100) / 100;
  * The first underlay entry of measure `m` that carries Cyrillic, read as the
  * renderer reads it: a melisma continuation is silent, the singer's pairing
  * outranks the file's text, and the word position takes the same override
- * (`bundle.sylTypePreview` over the file's own type). Null where the bar sings
+ * (`bundle.channels.sylTypePreview` over the file's own type). Null where the bar sings
  * nothing.
  */
 export function firstSungSyllable(bundle: LoupeRenderBundle, m: number): { id: string; cyr: string; type: string | undefined } | null {
 	for (const ev of bundle.readingScore.vocalLine) {
 		if (ev.measureIndex !== m) continue;
-		const cyr = bundle.melismaPreview?.has(ev.id) === true ? '' : (bundle.cyrPreview?.[ev.id] ?? ev.syllable?.text ?? '');
-		if (cyr) return { id: ev.id, cyr, type: bundle.sylTypePreview?.[ev.id] ?? ev.syllable?.type };
+		const cyr = bundle.channels.melismaPreview?.has(ev.id) === true ? '' : (bundle.channels.cyrPreview?.[ev.id] ?? ev.syllable?.text ?? '');
+		if (cyr) return { id: ev.id, cyr, type: bundle.channels.sylTypePreview?.[ev.id] ?? ev.syllable?.type };
 	}
 	return null;
 }

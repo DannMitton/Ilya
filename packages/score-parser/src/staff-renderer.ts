@@ -210,25 +210,12 @@ export const METER_BARLINE_CLEAR_SP = 1;
  */
 export const TURNING_CLEARANCE_SP = 0.25;
 
-export interface StaffRenderOptions {
-  staffMidY?: number;   // y of the middle staff line
-  lineGap?: number;     // px between adjacent staff lines
-  leftMargin?: number;  // x where the stave's lines begin; the head is laid out forwards from it (N.139)
-  pxPerWhole?: number;  // horizontal px per whole-note of onset time
-  minGap?: number;      // minimum px between successive events
-  runOnTieSp?: number;  // a slice's last note tied forward draws its tie this many stave spaces past the closing barline, as `data-tie-runon` (the loupe; absent on the page)
-  meterRunInSp?: number; // stave spaces from a time signature to the first note; default METER_RUN_IN_SP (the page's 2). The loupe passes 1.
-  /**
-   * Render clef. Omit to let the renderer assess the input and choose
-   * (source clef when captured, else the tessitura heuristic; v37
-   * §A.17). `paginateScore` resolves this ONCE per score so systems
-   * never flip clef mid-piece.
-   */
-  clef?: RenderClef;
-  /** SMuFL mode: prepared font metadata. Omit for primitive shapes. */
-  font?: PreparedSmuflFont;
-  /** CSS font-family for SMuFL glyph text (must match the loaded FontFace). */
-  fontFamily?: string;
+/**
+ * What the singer's own words, readings, and melismas put under the notes: the
+ * five channels by which a correction reaches the page. They describe one text,
+ * so they travel as one object. Every caller builds it once and hands it on whole.
+ */
+export interface UnderlayChannels {
   /**
    * Per event id, the full syllable IPA for the underlay's NEAR line, the
    * one closest to the stave since the 2026-08-05 swap
@@ -316,6 +303,27 @@ export interface StaffRenderOptions {
    * `pairedSyllableType` is the canonical statement of the rule that fills this.
    */
   sylTypePreview?: Record<string, 'whole' | 'start' | 'middle' | 'end'>;
+}
+
+export interface StaffRenderOptions extends UnderlayChannels {
+  staffMidY?: number;   // y of the middle staff line
+  lineGap?: number;     // px between adjacent staff lines
+  leftMargin?: number;  // x where the stave's lines begin; the head is laid out forwards from it (N.139)
+  pxPerWhole?: number;  // horizontal px per whole-note of onset time
+  minGap?: number;      // minimum px between successive events
+  runOnTieSp?: number;  // a slice's last note tied forward draws its tie this many stave spaces past the closing barline, as `data-tie-runon` (the loupe; absent on the page)
+  meterRunInSp?: number; // stave spaces from a time signature to the first note; default METER_RUN_IN_SP (the page's 2). The loupe passes 1.
+  /**
+   * Render clef. Omit to let the renderer assess the input and choose
+   * (source clef when captured, else the tessitura heuristic; v37
+   * §A.17). `paginateScore` resolves this ONCE per score so systems
+   * never flip clef mid-piece.
+   */
+  clef?: RenderClef;
+  /** SMuFL mode: prepared font metadata. Omit for primitive shapes. */
+  font?: PreparedSmuflFont;
+  /** CSS font-family for SMuFL glyph text (must match the loaded FontFace). */
+  fontFamily?: string;
   /**
    * True only for the system that ends the PIECE. Gould r96 gives the
    * beam-thick-plus-thin final barline to the end of a movement, and r224
@@ -416,10 +424,10 @@ export interface StaffRenderOptions {
   slurThrough?: ReadonlyArray<{ id: string; placement?: 'above' | 'below' }>;
 }
 
-// `finalBarline` joins font/clef/ipaPreview in the Omit: it is read straight
+// `finalBarline` joins font, clef, and the underlay channels in the Omit: it is read straight
 // off `options` rather than defaulted here, and leaving it out of the Omit
 // makes `Required` demand a default that would be meaningless.
-const DEFAULTS: Required<Omit<StaffRenderOptions, 'font' | 'clef' | 'ipaPreview' | 'withheldIpa' | 'cyrPreview' | 'sylTypePreview' | 'melismaPreview' | 'finalBarline' | 'breakRunsAt' | 'targetWidth' | 'incomingAccidentals' | 'incomingTimeSignature' | 'outgoingKeySignature' | 'outgoingDoubleBar' | 'runOnTieSp' | 'printedSlurs' | 'slurAcross' | 'slurThrough'>> = {
+const DEFAULTS: Required<Omit<StaffRenderOptions, 'font' | 'clef' | keyof UnderlayChannels | 'finalBarline' | 'breakRunsAt' | 'targetWidth' | 'incomingAccidentals' | 'incomingTimeSignature' | 'outgoingKeySignature' | 'outgoingDoubleBar' | 'runOnTieSp' | 'printedSlurs' | 'slurAcross' | 'slurThrough'>> = {
   staffMidY: 96,
   lineGap: 12,
   // N.139: the stave's own left edge, flush with the system's. DESK DEFAULT.

@@ -57,6 +57,7 @@ export {
 	WITHHELD_SIGLA_WIDTH_PX,
 	METER_RUN_IN_SP,
 	type StaffRenderOptions,
+	type UnderlayChannels,
 } from './staff-renderer';
 export { estimateCyrillicWidthPx } from './underlay-widths';
 export { placeholderMark, rotatedEllipseHeight, PLACEHOLDER_DASH, PLACEHOLDER_HOLLOW_STROKE_SP, type HollowHead, type PlaceholderStyle } from './placeholder-mark';
