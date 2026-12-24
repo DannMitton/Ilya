@@ -47,10 +47,10 @@ import { t, type Language } from '$lib/i18n';
 import { foldVowelessSyllables } from './vowelless-fold';
 import { countUnderlay, type UnderlayCount } from './underlay-count';
 import { cyrillicLinesOnly, hasOtherLines } from '$lib/omr/other-lines';
-import { decodeBars, encodeBars, mergeRanges, readUnreadBars, type BarRange } from '$lib/omr/unread-bars';
+import { decodeBars, encodeBars, mergeRanges, readUnreadBars, readUnreadPages, type BarRange } from '$lib/omr/unread-bars';
 import { extenderMelismaIds } from '$lib/omr/extend-convention';
-import { isCarriable, readCarriedField } from '$lib/omr/carried-words';
-import { cleanForAlignment, type CarriedWord, type ScoreWithUnseatedWords } from '$lib/score/vowel-resolver';
+import { isCarriable, readCarriedField, readNotelessField } from '$lib/omr/carried-words';
+import { cleanForAlignment, type CarriedWord, type NotelessSyllable, type ScoreWithUnseatedWords } from '$lib/score/vowel-resolver';
 
 // ── Provenance (drives the fidelity surface, Round 9 Item 1) ─────
 
@@ -94,7 +94,7 @@ export const noLyricsNoticeKey = (p: IngestProvenance, origin: SourceOrigin): No
  * read on some systems and not others (`ratified-banner-words-partly-read_2026-10-28.md`),
  * one naming several bars and one naming a single bar.
  */
-export type ScanNoticeKey = NoLyricsNoticeKey | 'upload.banner.wordsPartlyRead' | 'upload.banner.wordsPartlyReadOne' | 'upload.banner.reader' | 'upload.banner.otherLines';
+export type ScanNoticeKey = NoLyricsNoticeKey | 'upload.banner.pageUnread' | 'upload.banner.pagesUnread' | 'upload.banner.wordsPartlyRead' | 'upload.banner.wordsPartlyReadOne' | 'upload.banner.reader' | 'upload.banner.otherLines';
 
 /**
  * INTEGRATION STEP 10 (desk, 2026-11-10): the banner that says a score is Ilya's synthesis from an image, ratified by Dann
@@ -120,6 +120,9 @@ export const otherLinesKey = (warnings: readonly ParseWarning[] | undefined): 'u
  * `noLyricsNoticeKey`).
  */
 export function scanNotice(warnings: readonly ParseWarning[], p: IngestProvenance, origin: SourceOrigin, fileName: string): { key: ScanNoticeKey; arg: string } | null {
+	// A page homr could not read outranks the rest: its bars are not in the score at all, so nothing else on the page can tell the singer.
+	const pages = warnings.find((w) => w.code === 'pages-not-read')?.bars;
+	if (pages && pages.length > 0) return { key: pages.length === 1 && pages[0][0] === pages[0][1] ? 'upload.banner.pageUnread' : 'upload.banner.pagesUnread', arg: encodeBars(pages) };
 	if (warnings.some((w) => w.code === 'no-lyrics-found')) return { key: noLyricsNoticeKey(p, origin), arg: fileName };
 	const bars = warnings.find((w) => w.code === 'words-partly-read')?.bars;
 	if (!bars || bars.length === 0) return null;
@@ -141,6 +144,7 @@ export function barsText(ranges: readonly BarRange[], language: Language): strin
 export function noticeText(key: ScanNoticeKey, language: Language, arg: string): string {
 	if (key === 'upload.banner.wordsPartlyRead') return t('upload.banner.wordsPartlyRead', language).replace('{bars}', barsText(decodeBars(arg), language));
 	if (key === 'upload.banner.wordsPartlyReadOne') return t('upload.banner.wordsPartlyReadOne', language).replace('{bar}', barsText(decodeBars(arg), language));
+	if (key === 'upload.banner.pageUnread' || key === 'upload.banner.pagesUnread') return t(key, language).replace('{pages}', barsText(decodeBars(arg), language));
 	return t(key, language).replace('%s', arg);
 }
 
@@ -162,6 +166,13 @@ function withUnreadBars(result: ParseResult, text: string): ParseResult {
 function withOtherLines(result: ParseResult, text: string): ParseResult {
 	if (!hasOtherLines(text)) return result;
 	return { ...result, warnings: [...result.warnings, { code: 'other-lines-left-out', message: 'Lines of words that are not in Cyrillic were left out.' }] };
+}
+
+/** The parse with the pages of the scan homr could not read, if the MusicXML says so (`markUnreadPages`): a `pages-not-read` warning, whose `bars` are pages. */
+function withUnreadPages(result: ParseResult, text: string): ParseResult {
+	const pages = readUnreadPages(text);
+	if (pages.length === 0) return result;
+	return { ...result, warnings: [...result.warnings, { code: 'pages-not-read', message: `Pages not read: ${encodeBars(pages)}.`, bars: pages }] };
 }
 
 /**
@@ -197,6 +208,33 @@ function withUnseatedWords(result: ParseResult, text: string): ParseResult {
 	const score: ScoreWithUnseatedWords = { ...result.score, unseatedWords: carried };
 	return { ...result, score };
 }
+
+/**
+ * The parse with the syllables no note took, if the MusicXML names them (`readNotelessField`): the fourth reader at this seam. The file
+ * places each beside a `<lyric>` by its ordinal, and here, where every lyric is still on the note the file gave it, that becomes an
+ * event id. Where the parse and the file do not hold the same number of lyrics nothing is brought in, and the console says so.
+ */
+function withNoteless(result: ParseResult, text: string): ParseResult {
+	const field = readNotelessField(text);
+	if (field.length === 0 || !Array.isArray(result.score?.vocalLine)) return result;
+	const sung = result.score.vocalLine.filter((ev) => ev.syllable);
+	if (sung.length !== notesWithWords(text) || field.some((s) => s.at >= sung.length)) {
+		console.warn(`${field.length} syllable${field.length === 1 ? '' : 's'} with no note not brought into the text: the file's lyrics and the score's do not line up`);
+		return result;
+	}
+	return { ...result, score: withNotelessSyllables(result.score, field.map((s) => ({ eventId: sung[s.at].id, before: s.before, text: s.text }))) };
+}
+
+/** The notes of a MusicXML text that have words on any line: what `at` counts, and as many as its `<lyric>` elements where there is one line. */
+const notesWithWords = (text: string): number => (text.match(/<note\b[\s\S]*?<\/note>/g) ?? []).filter((n) => /<lyric\b/.test(n)).length;
+
+const withNotelessSyllables = (score: ParseResult['score'], more: readonly NotelessSyllable[]): ScoreWithUnseatedWords => ({
+	...score,
+	notelessSyllables: [...((score as ScoreWithUnseatedWords).notelessSyllables ?? []), ...more],
+});
+
+/** Ilya's scan reader wrote this file: homr names itself in every page, and the join keeps it. Its syllables stand where the print puts them. */
+const isPrintRead = (text: string): boolean => /<software>\s*homr\s*<\/software>/.test(text);
 
 export interface IngestedScore {
 	fileName: string;
@@ -354,20 +392,22 @@ async function parseMusicXmlText(
 ): Promise<IngestOutcome> {
 	const text = cyrillicLinesOnly(file);
 	return toOutcome(
-		withUnseatedWords(withExtenders(withOtherLines(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text), text), text),
+		withNoteless(withUnseatedWords(withExtenders(withUnreadPages(withOtherLines(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text), text), text), text), text),
 		fileName,
-		provenance
+		provenance,
+		isPrintRead(text)
 	);
 }
 
 function toOutcome(
 	result: ParseResult,
 	fileName: string,
-	provenance: IngestProvenance
+	provenance: IngestProvenance,
+	print = false
 ): IngestOutcome {
 	const fatal = result.errors.filter((e) => e.fatal);
 	if (fatal.length > 0) return err({ code: 'PARSE_FAILED', errors: fatal });
-	return { ok: true, ingested: { fileName, provenance, result: withVowelPerNote(withDictionMarksFolded(result)) } };
+	return { ok: true, ingested: { fileName, provenance, result: withVowelPerNote(withDictionMarksFolded(result), print) } };
 }
 
 /**
@@ -398,13 +438,17 @@ function withDictionMarksFolded(result: ParseResult): ParseResult {
  * drawn (`vowelless-fold.ts`). Runs after the `#` fold, at the same seam, so every
  * surface reads one repaired underlay. A score with nothing to repair comes back
  * by reference. The count of syllables left undrawn goes to the console.
+ * THIS IS THE LAST CHECK BEFORE A SCORE IS SHOWN, for every arrival, a kept scan's reading
+ * among them: no note leaves here with two vowels. `print`: `isPrintRead`.
  */
-function withVowelPerNote(result: ParseResult): ParseResult {
+function withVowelPerNote(result: ParseResult, print = false): ParseResult {
 	if (!Array.isArray(result.score?.vocalLine)) return result;
 	const extenders = new Set(result.warnings.find((w) => w.code === 'extender-notes')?.eventIds ?? []);
-	const fold = foldVowelessSyllables(result.score, extenders);
+	const fold = foldVowelessSyllables(result.score, extenders, print);
 	if (fold.undrawn > 0) console.warn(`${fold.undrawn} syllable${fold.undrawn === 1 ? '' : 's'} with no note in the file's lyrics, not drawn (CONTRACT 0.1)`);
-	const dealt = fold.score === result.score ? result : { ...result, score: fold.score };
+	const noteless = fold.noteless.map((s) => ({ ...s, before: false }));
+	const score = noteless.length > 0 ? withNotelessSyllables(fold.score, noteless) : fold.score;
+	const dealt = score === result.score ? result : { ...result, score };
 	const count = countUnderlay(fold);
 	return count.damaged ? withUnderlayRecord(dealt, count) : dealt;
 }

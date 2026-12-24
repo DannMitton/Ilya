@@ -1,0 +1,40 @@
+/** A consonant the reader set apart, put back on its syllable (lane 188). */
+import { describe, expect, it } from 'vitest';
+import { joinSplinters } from './underlay-splinters';
+
+/** Tokens of ten pixels a letter, `gap` pixels between them. */
+const row = (gap: number, ...texts: string[]) => {
+	let x = 0;
+	return texts.map((text) => {
+		const t = { text, x0: x, x1: x + text.length * 10 };
+		x = t.x1 + gap;
+		return t;
+	});
+};
+const read = (gap: number, ...texts: string[]) => joinSplinters(row(gap, ...texts), 32).map((t) => t.text);
+
+describe('joinSplinters', () => {
+	it('joins a consonant to the vowel after it, and to the one before it', () => {
+		expect(read(18, 'м', 'и')).toEqual(['ми']);
+		expect(read(18, 'ра', 'з')).toEqual(['раз']);
+	});
+
+	it('gives the joined token both boxes', () => {
+		expect(joinSplinters(row(18, 'м', 'и'), 32)).toEqual([{ text: 'ми', x0: 0, x1: 38 }]);
+	});
+
+	it('leaves a preposition and a particle to the clitic rule', () => {
+		expect(read(18, 'в', 'гор')).toEqual(['в', 'гор']);
+		expect(read(18, 'те', 'ж')).toEqual(['те', 'ж']);
+	});
+
+	it('does not reach across a wide space, but lets a soft sign close the syllable from further', () => {
+		expect(read(40, 'х', 'ле')).toEqual(['х', 'ле']);
+		expect(read(40, 'ди', 'шь')).toEqual(['дишь']);
+	});
+
+	it('does not join across a hyphen or onto a capital', () => {
+		expect(read(18, 'на-', 'м', '-ло')).toEqual(['на-', 'м', '-ло']);
+		expect(read(18, 'да', 'Н')).toEqual(['да', 'Н']);
+	});
+});

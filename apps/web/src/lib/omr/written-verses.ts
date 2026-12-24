@@ -29,7 +29,7 @@
  *
  * Works on the joined MusicXML, whose bars are numbered from 1. Pure.
  */
-import { CARRIED_FIELD, encodeCarried, readCarriedField } from './carried-words';
+import { CARRIED_FIELD, encodeCarried, encodeNoteless, NOTELESS_FIELD, readCarriedField, readNotelessField } from './carried-words';
 import type { KeptSystem } from './kept-bands';
 import { NBSP } from './underlay-clitics';
 import { encodeBars, readUnreadBars, setMiscField, UNREAD_FIELD, type BarRange } from './unread-bars';
@@ -225,6 +225,15 @@ export function foldVerses(xml: string, systems: readonly KeptSystem[], blocks: 
 	const carried = readCarriedField(xml);
 	const kept = carried.flatMap((c) => (c.at <= before[second] ? [c] : c.at > before[rest] ? [{ ...c, at: c.at - before[rest] + before[second] }] : []));
 	if (carried.length > 0) out = setMiscField(out, CARRIED_FIELD, encodeCarried(kept));
+	// A syllable no note took is placed by its lyric, counted here by the notes that have one (`withNoteless`, `ingest.ts`).
+	const withWords = notes.flatMap((bar, i) => bar.flatMap((n, j) => (n.lyrics ? [`${i}:${j}`] : [])));
+	const foldedAt = new Map([...voice.keys()].filter((i) => i < second || i >= rest).flatMap((i) => notes[i].flatMap((n, j) => (n.lyrics || (i >= first && i < first + body && later.some((k) => notes[starts[k] + i - first][j].lyrics)) ? [`${i}:${j}`] : []))).map((id, at) => [id, at]));
+	const noteless = readNotelessField(xml);
+	const stay = noteless.flatMap((s) => {
+		const at = foldedAt.get(withWords[s.at]);
+		return at === undefined ? [] : [{ ...s, at }];
+	});
+	if (noteless.length > 0) out = setMiscField(out, NOTELESS_FIELD, encodeNoteless(stay));
 	const lost = carried.length - kept.length;
 	const ending = tail === 0 ? '' : refrain ? `, bars ${first + body + 1} to ${second} sung after every verse` : `, bars ${first + body + 1} to ${second} sung once after the last, because no mark sends the singer back`;
 	return {

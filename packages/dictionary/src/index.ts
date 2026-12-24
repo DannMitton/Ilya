@@ -5,6 +5,16 @@
  * curated glosses, and Cyrillic display helpers.
  */
 
+// Which letters are vowels: the one list
+export {
+  VOWEL_LETTERS,
+  MODERN_VOWEL_LETTERS,
+  VOWEL_LETTER,
+  countVowelLetters,
+  isModernVowelLetter,
+  countModernVowelLetters,
+} from './vowel-letters';
+
 // Gloss pipeline
 export {
   extractGloss,

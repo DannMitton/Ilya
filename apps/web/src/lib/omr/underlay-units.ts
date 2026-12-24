@@ -4,25 +4,21 @@
  * engine's own syllables, each placed inside the token's box in proportion to
  * its letters; a token with one vowel or none stays whole.
  *
- * The engine's cut, `GraysonEngine.syllabify` (`packages/phonology/src/engine.ts`),
+ * The cut, `divideSyllables` (`packages/phonology/src/divide-syllables.ts`),
  * is passed in as `cut`, never imported here (stage 2a review, amendment 4):
- * the engine lowercases and drops punctuation, so each piece's text is taken
- * from the token itself, with its capitals and its marks. Every piece but the
+ * it is asked for the letters alone, so each piece's text is taken from the
+ * token itself, with its marks. Every piece but the
  * last ends in a hyphen, so that `sewWords` joins them into the word the print
  * has; a hyphen at the token's end or start stays where it was.
  *
  * Where the engine's pieces do not add up to the token's letters, the token
  * stays whole and is counted. Pure.
  */
+import { countVowelLetters, VOWEL_LETTER as VOWEL } from '@ilya/dictionary';
 import type { Token } from './underlay-seat';
 
-/**
- * The vowel letters, as `CYRILLIC_VOWEL` in `score/vowel-resolver.ts` has them
- * (ѣ, і, and ѵ included). A second copy: `underlay-units.test.ts` holds the
- * two equal.
- */
-export const VOWEL = /[аеёиоуыэюяѣіѵ]/iu;
-const VOWELS = /[аеёиоуыэюяѣіѵ]/giu;
+/** The vowel letters, ѣ, і, and ѵ included: the one list (`vowel-letters.ts` of `@ilya/dictionary`), under the name `omr/` reads it by. */
+export { VOWEL_LETTER as VOWEL } from '@ilya/dictionary';
 const LETTER = /\p{L}/u;
 
 /**
@@ -77,7 +73,7 @@ export function cutUnits(tokens: readonly Token[], cut: (word: string) => string
 		const chars = Array.from(token.text);
 		const letterAt = chars.flatMap((c, i) => (LETTER.test(c) ? [i] : []));
 		const word = letterAt.map((i) => chars[i]).join('');
-		if ((word.match(VOWELS) ?? []).length < 2) {
+		if (countVowelLetters(word) < 2) {
 			units.push(token);
 			origin.push(at);
 			if (letterAt.length > 0) counts.whole++;
@@ -90,7 +86,7 @@ export function cutUnits(tokens: readonly Token[], cut: (word: string) => string
 			pieces = [];
 		}
 		const lengths = pieces.map((p) => Array.from(p).length);
-		if (pieces.length < 2 || lengths.some((n) => n === 0) || pieces.join('') !== word.toLowerCase() || lengths.reduce((a, b) => a + b, 0) !== letterAt.length) {
+		if (pieces.length < 2 || lengths.some((n) => n === 0) || pieces.join('').toLowerCase() !== word.toLowerCase() || lengths.reduce((a, b) => a + b, 0) !== letterAt.length) {
 			units.push(token);
 			origin.push(at);
 			counts.mismatched++;

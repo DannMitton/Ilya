@@ -40,10 +40,10 @@ describe('READER_STAMP', () => {
 		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+underlay@6`);
 	});
 
-	/* Lane 196, row 227: a German row is never seated, so a scan kept under `underlay@7` with one under its notes is read again once. */
-	it('is the eighth underlay reader, Cyrillic rows alone, and a scan kept under the seventh is stale', () => {
-		expect(UNDERLAY_READER).toBe('underlay@8');
-		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+underlay@7`);
+	/* Lane 188: a photograph's page is levelled before its words are cut. A photograph kept under `underlay@7` holds few of its words, or none. */
+	it('is the eighth underlay reader, the photograph levelled, and a scan kept under the seventh is stale', () => {
+		expect(UNDERLAY_READER).toBe('underlay@9');
+		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+underlay@7+${PAGE_INK}`);
 	});
 
 	it('carries the underlay reader: joining them re-reads every stored scan once', () => {

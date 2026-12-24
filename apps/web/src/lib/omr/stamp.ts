@@ -51,11 +51,15 @@ export const OMR_MODEL = '465';
  * reads nothing differently; it marks that the reader's files are served, so a scan kept while they were not (kept with no words, and
  * current under `underlay@5`) is read again once. RULED by Dann 2026-11-11 23:37. `underlay@7` is lane 105: a long dash between two
  * syllables joins the word where the print and the dictionary both witness it (`underlay-dash-join.ts`), a tie going to the joined word
- * (DESK RULING 2026-12-04; `underlay@7` had not shipped, so it was kept); a reading kept as `underlay@6` is read again once. `underlay@8` is lane 196, row 227: a row in another script than Cyrillic is never
- * seated (`underlay-script.ts`), so a German or Italian line written under the notes by `underlay@7` is read again once.
- * The same version folds verses written out as their own systems into one music (`written-verses.ts`).
+ * (DESK RULING 2026-12-04; `underlay@7` had not shipped, so it was kept); a reading kept as `underlay@6` is read again once.
+ * `underlay@8` is N.204, row K-B1: no syllable is glued to its neighbour, and a misread letter is put right where that is certain
+ * (`misread-vowels.ts`); a reading kept as `underlay@7` is read again once. `underlay@9` is lane 188: a photograph's page is levelled, its bands follow
+ * the staff (`underlay-photo.ts`), syllables are joined where the hyphen was misread (`underlay-gap-join.ts`), and a printed natural homr missed
+ * is written (`natural-signs.ts`), so a reading kept as `underlay@8`, most of all a photograph's, is read again once. `underlay@9` is lane 196
+ * too: a row in another script than Cyrillic is never seated (`underlay-script.ts`), and verses written out as their own systems are folded into one
+ * music (`written-verses.ts`).
  */
-export const UNDERLAY_READER = 'underlay@8';
+export const UNDERLAY_READER = 'underlay@9';
 
 /**
  * The page a photograph becomes before it is read (`toGreyscalePng`, `reader/page-image.ts`). `ink@1` is lane 176: a photograph is

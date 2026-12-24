@@ -65,12 +65,13 @@ describe('seatPage', () => {
 	it('seats the words of a row under the notes of its system, a word the engine cuts across several', () => {
 		const page = seatPage(layout(system(notes(100, 200, 300, 400, 500), [row(0)])), [[box('Средь', 90, 110), box('шумного', 180, 320), box('бала', 380, 520)]], seams);
 		expect(page.systems).toEqual([{ written: true, bars: [1, 1], why: null, foot: FOOT, line: 0 }]);
-		// Six units for five notes: «но» is the one the least-cost alignment leaves out, and its letters join the next syllable of the word.
+		// Six units for five notes: «но» is the one the least-cost alignment leaves out, and the word keeps it with no note.
 		expect(shape(page)).toEqual([
 			[['Средь', 'single', 0]],
-			[['шум', 'begin', 1], ['ного', 'end', 2]],
+			[['шум', 'begin', 1], ['го', 'end', 2]],
 			[['ба', 'begin', 3], ['ла', 'end', 4]],
 		]);
+		expect(page.words[1].noteless).toEqual([{ before: 1, text: 'но' }]);
 		expect(page.stats).toMatchObject({ systems: 1, banded: 1, rows: 1, russianRows: 1, systemsRussian: 1, tokens: 3, seated: 5, unseated: 1 });
 	});
 
@@ -190,11 +191,11 @@ describe('seatPage, the row fallback (dictionary sewing)', () => {
 	const spaced = (...texts: string[]) => texts.map((t, i) => box(t, 40 + i * 60, 80 + i * 60));
 	const print = spaced('тейской', 'ме', 'ло', 'чи', 'неза.', 'глу.', 'шимый', 'шо', 'пот,');
 
-	it('seats the row of a system where no row is Russian, its tokens as they are, and counts the system', () => {
+	it('seats the row of a system where no row is Russian, its low marks read as hyphens where the dictionary joins, and counts the system', () => {
 		const page = seatPage(layout(system(notes(...print.map((b) => b.x0 - 16)), [row(0)])), [print], sewing);
 		expect(page.systems).toEqual([{ written: true, bars: [1, 1], why: null, foot: FOOT, line: 0 }]);
 		expect(page.stats).toMatchObject({ fallback: 1, russianRows: 0, systemsRussian: 0, seated: 9 });
-		expect(page.words.flatMap((w) => w.syllables.map((y) => y.text))).toEqual(['тейской', 'ме', 'ло', 'чи', 'неза.', 'глу.', 'шимый', 'шо', 'пот,']);
+		expect(page.words.flatMap((w) => w.syllables.map((y) => y.text))).toEqual(['тейской', 'ме', 'ло', 'чи', 'неза', 'глу', 'шимый', 'шо', 'пот,']);
 	});
 
 	it('leaves the banner: the system is written, so applyUnderlay does not name its bars', () => {
@@ -248,11 +249,9 @@ describe('seatPage with the transcription\'s clitic call (brief r5 step 4)', () 
 });
 
 describe('seatPage counts the notes that break one vowel per note, and changes none (brief r5 step 7C)', () => {
-	it('counts «ного» on one note: the unit «но» the alignment left out joined the next syllable of its word', () => {
+	it('finds no note of two vowels where the alignment left «но» out: it joins no other syllable (N.204, row K-B1)', () => {
 		const page = seatPage(layout(system(notes(100, 200, 300, 400, 500), [row(0)])), [[box('Средь', 90, 110), box('шумного', 180, 320), box('бала', 380, 520)]], seams);
-		expect(page.stats.counted.breaches.map((b) => [b.text, b.kind])).toEqual([['ного', 'many-vowels']]);
-		// Nothing moved: the words are those of the first test above.
-		expect(shape(page)[1]).toEqual([['шум', 'begin', 1], ['ного', 'end', 2]]);
+		expect(page.stats.counted.breaches.map((b) => [b.text, b.kind])).toEqual([]);
 	});
 
 	it('counts nothing where every note holds one vowel', () => {

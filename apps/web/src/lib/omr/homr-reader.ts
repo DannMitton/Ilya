@@ -43,10 +43,11 @@ import type { MetreSeen } from './metre-witness';
 import type { StaffBoxLike } from './metre-windows';
 import type { ReadUnderlay, UnderlayPage } from './underlay-page';
 import { applyUnderlay } from './underlay-song';
-import { markUnreadBars, type BarRange } from './unread-bars';
+import { markUnreadBars, markUnreadPages, type BarRange } from './unread-bars';
 import { markOtherLines } from './other-lines';
+import { readerDown } from './reader-down';
 import { markExtenders } from './extend-convention';
-import { markCarriedWords, type SongCarried } from './carried-words';
+import { markCarriedWords, markNoteless, type SongCarried } from './carried-words';
 import type { KeptSystem } from './kept-bands';
 import { marginOf, readMarginsInBrowser, verseLabel, type ReadMargins } from './verse-labels';
 import { foldVerses, recurringStarts, verseBlocks } from './written-verses';
@@ -270,8 +271,13 @@ interface Pass {
 	metres: Promise<MetreSeen[] | null>[];
 	/** For each page in `xmls`, the words read under its voice staff, or null where they could not be (or the switch is off). */
 	underlay: Promise<UnderlayPage | null>[];
-	/** The error that stopped the pass, if one did. `not_music` never stops it. */
+	/** The first error a page ended in, if one did. `not_music` is not one. */
 	failure: { error: string; log: string } | null;
+	/** The index of each image that could not be read, after a second try where one was made. */
+	lost: number[];
+	/** The recognizer the pass ended with: the one it was given, or the last one a failed page was read again on. */
+	mine: Held;
+	rec: Recognizer;
 }
 
 export interface Reader {
@@ -281,6 +287,12 @@ export interface Reader {
 }
 
 const WASM: PreferredBackend = 'wasm-threads';
+
+/** How long a page may go with no word from the reader. The longest silence of a page read whole is far shorter, on a slow phone too: every staff reports. */
+const QUIET_MS = 300_000;
+const BUSY_WAIT_MS = 250;
+/** A recognizer that ended a page with one of these may never answer again, its own ending included. */
+const UNANSWERING: ReadonlySet<string> = new Set(['worker_lost', 'timeout']);
 
 /**
  * Verses written out as their own systems, made one music with numbered verses (`written-verses.ts`). The margins of the systems whose
@@ -342,8 +354,10 @@ function settles<T>(read: Promise<T | null> | null, report: (done: number, total
 }
 
 /** Makes the reader. One per app; tests make their own with fakes. */
-export function makeReader(deps: ReaderDeps): Reader {
+export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 	let held: Held | null = null;
+	/** Every recognizer made and not yet disposed: a failed page leaves one behind where another read still uses it. */
+	const live = new Set<Held>();
 	/** The path the last recognizer was made for, so a later scan asks the browser nothing and skips a WebGPU path that already failed. */
 	let path: PathChoice | null = null;
 	/** Reads between their start and the end of their pages pass. */
@@ -354,6 +368,7 @@ export function makeReader(deps: ReaderDeps): Reader {
 		const recognizer = deps.create(prefer);
 		const mine: Held = { recognizer, prefer, reason };
 		held = mine;
+		live.add(mine);
 		path = { prefer, reason };
 		// A recognizer that failed to start is not kept, so the next scan tries again.
 		recognizer.then(
@@ -361,6 +376,7 @@ export function makeReader(deps: ReaderDeps): Reader {
 				made = true;
 			},
 			() => {
+				live.delete(mine);
 				if (held === mine) held = null;
 				if (path?.prefer === prefer) path = null;
 			},
@@ -382,17 +398,21 @@ export function makeReader(deps: ReaderDeps): Reader {
 	 */
 	async function releaseAfterPages(): Promise<void> {
 		reading -= 1;
-		const last = held;
-		if (reading > 0 || !last) return;
+		if (reading > 0) return;
 		held = null;
-		try {
-			await (await last.recognizer).dispose();
-		} catch {
-			// A recognizer that did not start, or will not dispose, holds nothing worth waiting for.
+		const all = [...live];
+		live.clear();
+		for (const last of all) {
+			try {
+				await (await last.recognizer).dispose();
+			} catch {
+				// A recognizer that did not start, or will not dispose, holds nothing worth waiting for.
+			}
 		}
 	}
 
 	async function dispose(mine: Held, rec: Recognizer): Promise<void> {
+		live.delete(mine);
 		if (held === mine) held = null;
 		try {
 			await rec.dispose();
@@ -404,7 +424,12 @@ export function makeReader(deps: ReaderDeps): Reader {
 	/**
 	 * Reads the pages in order, one at a time (homr-web reads one page at a
 	 * time per recognizer). A page homr finds no music on (`not_music`) is
-	 * left out. Any other failure stops the pass.
+	 * left out.
+	 *
+	 * A PAGE THAT FAILS COSTS THAT PAGE AND NO OTHER (N.204, rows k-D3 and k-O2: one failure on page 3 threw away pages 1 and 2).
+	 * It is read once more on a fresh WebAssembly recognizer; if it fails again it is `lost`, and the pass goes on to the next.
+	 * Two failures end the pass, since no page after them can do better: a WebGPU pass with nothing read yet (the whole read is
+	 * made again on WebAssembly, below), and a reader that is itself missing (`readerDown`). What was read before is kept.
 	 */
 	async function pass(
 		mine: Held,
@@ -418,13 +443,61 @@ export function makeReader(deps: ReaderDeps): Reader {
 		const image: number[] = [];
 		const metres: Promise<MetreSeen[] | null>[] = [];
 		const underlay: Promise<UnderlayPage | null>[] = [];
-		const fetched = readBytesFor(rec.backend);
+		const lost: number[] = [];
+		let failure: Pass['failure'] = null;
+		/** The pass as it stands, with every page from `from` on given up. */
+		const ended = (from = images.length): Pass => {
+			for (let k = from; k < images.length; k++) lost.push(k);
+			return { xmls, staves, boxes, image, metres, underlay, failure, lost, mine, rec };
+		};
 		for (let i = 0; i < images.length; i++) {
 			const at = (stage: OmrProgress['stage'], done: number, total: number) => onProgress?.({ page: i + 1, pages: images.length, stage, done, total });
-			const result = await rec.recognizePage(images[i], {
-				ocr: false,
-				onProgress: (p) => (p.stage === 'models' ? at('models', Math.min(p.done, fetched), fetched) : at(p.stage, p.done, p.total)),
-			});
+			const readPage = async () => {
+				const fetched = readBytesFor(rec.backend);
+				for (;;) {
+					// A Worker that is alive and says nothing for `quietMs` is given up, as a crashed one is: without this, no page after it is read.
+					const quiet = new AbortController();
+					const giveUp = () => quiet.abort(new DOMException('no word from the reader', 'TimeoutError'));
+					let timer = setTimeout(giveUp, quietMs);
+					const result = await rec.recognizePage(images[i], {
+						ocr: false,
+						signal: quiet.signal,
+						onProgress: (p) => {
+							clearTimeout(timer);
+							timer = setTimeout(giveUp, quietMs);
+							if (p.stage === 'models') at('models', Math.min(p.done, fetched), fetched);
+							else at(p.stage, p.done, p.total);
+						},
+					});
+					clearTimeout(timer);
+					// Another scan has the recognizer: its page is waited for, and this one asked for again.
+					if (result.ok || result.error !== 'busy') return result;
+					await new Promise((r) => setTimeout(r, BUSY_WAIT_MS));
+				}
+			};
+			let result = await readPage();
+			const before: Pass['failure'] = failure;
+			if (!result.ok && result.error !== 'not_music') {
+				const why = { error: result.error, log: result.log };
+				failure ??= why;
+				const wholeAgain = xmls.length === 0 && rec.backend === 'webgpu';
+				if (!wholeAgain && !readerDown(result)) {
+					console.info(`[omr] page ${i + 1} was not read (${result.error}), so it is read once more`);
+					// A crashed Worker may never answer its own ending, so it is not waited for; a live one gives its memory back first.
+					// Where another scan is reading on it, it is left to that scan, and ended with the last (`releaseAfterPages`).
+					if (UNANSWERING.has(result.error)) void dispose(mine, rec);
+					else if (reading <= 1) await dispose(mine, rec);
+					mine = acquire(WASM, mine.reason ?? `page ${i + 1} ended with ${result.error}, so WebAssembly was asked for`);
+					try {
+						rec = await mine.recognizer;
+						result = await readPage();
+					} catch (err) {
+						why.log += `\nand no fresh recognizer started: ${describeError(err)}`;
+						return ended(i);
+					}
+				}
+			}
+			if (result.ok || result.error === 'not_music') failure = before; // the second try answered, so nothing failed
 			if (result.ok) {
 				xmls.push(result.musicXml);
 				staves.push(wideStaves(result.staves));
@@ -435,14 +508,24 @@ export function makeReader(deps: ReaderDeps): Reader {
 				continue;
 			}
 			if (result.error === 'not_music') continue;
-			if (result.error === 'worker_lost') {
-				// homr-web's README: a recognizer whose Worker crashed answers only
-				// `worker_lost` from then on, so it is disposed and the next scan makes another.
+			const stops = (xmls.length === 0 && rec.backend === 'webgpu') || readerDown(result);
+			// homr-web's README: a recognizer whose Worker crashed answers only `worker_lost` from then on, so it is disposed
+			// and the next page, or the next scan, makes another.
+			if (UNANSWERING.has(result.error)) {
 				void dispose(mine, rec);
+				if (!stops && i + 1 < images.length) {
+					mine = acquire(WASM, mine.reason);
+					try {
+						rec = await mine.recognizer;
+					} catch {
+						return ended(i);
+					}
+				}
 			}
-			return { xmls, staves, boxes, image, metres, underlay, failure: { error: result.error, log: result.log } };
+			if (stops) return ended(i);
+			lost.push(i);
 		}
-		return { xmls, staves, boxes, image, metres, underlay, failure: null };
+		return ended();
 	}
 
 	async function read(images: readonly Blob[], onProgress?: (p: OmrProgress) => void): Promise<OmrReadResult> {
@@ -475,6 +558,7 @@ export function makeReader(deps: ReaderDeps): Reader {
 				return { ok: false, error: 'start_failed', log: `${note ? `${note}; ` : ''}${message(startError)}` };
 			}
 			found = await pass(mine, rec, images, onProgress);
+			({ mine, rec } = found);
 			// One retry: a read that ran on WebGPU and found no music on any page is read again on WebAssembly.
 			if (found.xmls.length === 0 && rec.backend === 'webgpu') {
 				const ended = found.failure ? `error ${found.failure.error}` : 'every page answered not_music';
@@ -488,11 +572,14 @@ export function makeReader(deps: ReaderDeps): Reader {
 					return { ok: false, error: 'start_failed', log: `${note}; the WebAssembly recognizer did not start: ${message(err)}` };
 				}
 				found = await pass(mine, rec, images, onProgress);
+				({ mine, rec } = found);
 			}
+			note ??= mine.reason ?? undefined;
 		} finally {
 			await releaseAfterPages();
 		}
-		if (found.failure) {
+		// Nothing was read, and a page failed: the failure is the answer. Where some pages were read, they are kept, and the song says which were not.
+		if (found.failure && found.xmls.length === 0) {
 			return { ok: false, error: found.failure.error, log: note ? `${found.failure.log} (${note})` : found.failure.log };
 		}
 		if (found.xmls.length === 0) {
@@ -530,8 +617,12 @@ export function makeReader(deps: ReaderDeps): Reader {
 			} else musicXml = joinPages(pages);
 			musicXml = markOtherLines(markExtenders(markUnreadBars(musicXml, unreadBars)), otherLines); // the extender line rides with the reading (`extend-convention.ts`)
 			const marked = markCarriedWords(musicXml, carried); // and so do the words no note took (`carried-words.ts`)
-			musicXml = marked.xml;
+			musicXml = markUnreadPages(marked.xml, found.lost.map((i) => i + 1));
+			if (found.lost.length > 0) console.warn(`[omr] ${found.lost.length} of ${images.length} pages not read: ${found.lost.map((i) => i + 1).join(', ')} (${found.failure?.error}: ${found.failure?.log.split('\n').at(-1) ?? ''})`);
 			if (marked.line) console.info(`[omr] underlay: ${marked.line}`);
+			const noteless = markNoteless(musicXml, carried);
+			musicXml = noteless.xml;
+			if (noteless.line) console.info(`[omr] underlay: ${noteless.line}`);
 			if (deps.margins && bands) ({ xml: musicXml, systems: bands } = await foldWrittenVerses(musicXml, bands, new Set(marks), song, deps.margins));
 		} catch (err) {
 			return { ok: false, error: 'join_failed', log: message(err) };

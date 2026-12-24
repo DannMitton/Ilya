@@ -109,6 +109,11 @@ function vowelBoxesLine(stats: UnderlayStats): string {
 	return `; vowel boxes: ${placed} placed by the vowel's ink, fallbacks to the letter share: ${fallbackNoMatch} token(s) whose letter boxes did not match, ${fallbackNoVowel} piece(s) with no vowel`;
 }
 
+/** «; vowels put right: быющемся>бьющемся (system 3)»: each letter the dictionary and the count of notes agreed on (`misread-vowels.ts`); nothing where none was. */
+function vowelsPutRight(stats: UnderlayStats): string {
+	return stats.letterRepairs.length ? `; vowels put right: ${stats.letterRepairs.map((r) => `${r.from}>${r.to} (system ${r.system})`).join(', ')}` : '';
+}
+
 export function makeUnderlayReader<Row>(parts: UnderlayParts<Row>): ReadUnderlay {
 	const now = parts.now ?? (() => performance.now());
 	return async (image, musicXml, staves) => {
@@ -171,7 +176,7 @@ export function makeUnderlayReader<Row>(parts: UnderlayParts<Row>): ReadUnderlay
 			}
 			const ms = { prepare: Math.round(made.ms), read: Math.round(t2 - t1), seat: Math.round(now() - t2) - lookMs, ...(looks ? { look: lookMs } : {}) };
 			const page: UnderlayPage = { ...seated, ms, ...(looks ? { looks } : {}) };
-			console.info(`[omr] underlay: page read in ${((ms.prepare + ms.read + ms.seat) / 1000).toFixed(1)} s (worker ${ms.prepare} ms, reader ${ms.read} ms, seating ${ms.seat} ms): ${seated.stats.rows} rows in ${seated.stats.systems} systems, ${seated.stats.seated} syllables seated, ${seated.stats.unseated} unseated${seated.stats.fallback ? `; the dictionary-sewing fallback seated ${seated.stats.fallback} system(s)` : ''}${counted(seated.stats)}${extenderLine(seated.stats, parts.arm?.() ?? 'off')}${skippedLine(seated.stats)}${vowelBoxesLine(seated.stats)}${looksLine(looks, lookMs)}${tookNone(seated.systems)}`);
+			console.info(`[omr] underlay: page read in ${((ms.prepare + ms.read + ms.seat) / 1000).toFixed(1)} s (worker ${ms.prepare} ms, reader ${ms.read} ms, seating ${ms.seat} ms): ${seated.stats.rows} rows in ${seated.stats.systems} systems, ${seated.stats.seated} syllables seated, ${seated.stats.unseated} unseated${seated.stats.fallback ? `; the dictionary-sewing fallback seated ${seated.stats.fallback} system(s)` : ''}${counted(seated.stats)}${extenderLine(seated.stats, parts.arm?.() ?? 'off')}${skippedLine(seated.stats)}${vowelBoxesLine(seated.stats)}${vowelsPutRight(seated.stats)}${looksLine(looks, lookMs)}${tookNone(seated.systems)}`);
 			// Every long dash of the seated rows, judged, and those the dictionary alone refused (lane 105): read by the desk, never by a rule.
 			for (const line of dashLines(seated.stats.longDashes?.entries ?? [], seated.stats.longDashes?.runs ?? [])) console.info(line);
 			return page;

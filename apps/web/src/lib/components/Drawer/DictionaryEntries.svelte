@@ -1,5 +1,5 @@
 <script lang="ts">
-	import type { DictionaryEntry } from '@ilya/dictionary';
+	import { isModernVowelLetter, type DictionaryEntry } from '@ilya/dictionary';
 	import type { WordStackData } from '$lib/types';
 	import { t, type Language } from '$lib/i18n';
 	import GlossSigil from '$lib/components/Paper/GlossSigil.svelte';
@@ -49,7 +49,7 @@
 	/** The headword with its stress marked. ё is inherently stressed and never marked (Source Serif 4 draws ё + U+0301 badly). */
 	function stressedLemma(entry: DictionaryEntry): string {
 		const lemma = entry.l || '';
-		const at = [...lemma.matchAll(/[аеёиоуыэюя]/gi)][entry.s ?? -2]?.index;
+		const at = Array.from(lemma, (c, i) => (isModernVowelLetter(c) ? i : -1)).filter((i) => i >= 0)[entry.s ?? -2];
 		if (at === undefined || /ё/i.test(lemma[at])) return lemma;
 		return lemma.slice(0, at + 1) + '\u0301' + lemma.slice(at + 1);
 	}

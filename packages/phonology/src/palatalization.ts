@@ -51,6 +51,7 @@
  * `adjectival-stage-hard`.
  */
 
+import { MODERN_VOWEL_LETTERS } from '@ilya/dictionary';
 import { prefixBoundary, type PrefixBoundary } from './prefix-boundary';
 
 export type PalReason =
@@ -135,7 +136,7 @@ export interface PalInput {
   velarAdjectivalHard?: ReadonlySet<number>;
 }
 
-const VOWELS = new Set(['а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я']);
+const VOWELS: ReadonlySet<string> = new Set(MODERN_VOWEL_LETTERS);
 const CONSONANTS = new Set(['б', 'в', 'г', 'д', 'ж', 'з', 'й', 'к', 'л', 'м', 'н', 'п', 'р', 'с', 'т', 'ф', 'х', 'ц', 'ч', 'ш', 'щ']);
 const ALWAYS_SOFT = new Set(['ч', 'щ', 'й']);
 const ALWAYS_HARD = new Set(['ж', 'ш', 'ц']);
