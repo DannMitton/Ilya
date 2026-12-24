@@ -204,7 +204,9 @@ const wasYat = (w: { preReformSource?: string | null }) => /ѣ/i.test(w.preRefor
  * is the one on the page. `rebuild` builds the word from its ё spelling and marks it restored.
  */
 export function restoreVse<W extends PageWord & { preReformSource?: string | null }>(lines: W[][], lookup: VseLookup, rebuild: (spelling: string, was: W) => W): void {
-	const senses = lines.map((line, n) => line.map((w, i) => (/^вс[её]$/i.test(w.cleanWord) && !wasYat(w) ? readVse(line, i, lookup, lines[n + 1]) : null)));
+	// «Все-то» is read as «все»: the particle changes nothing the rule looks at.
+	const bare = lines.map((line) => line.map((w) => (/^вс[её][-‐‑]то/i.test(w.cyrillic) ? { ...w, cleanWord: w.cleanWord.slice(0, 3) } : w)));
+	const senses = bare.map((line, n) => line.map((w, i) => (/^вс[её]$/i.test(w.cleanWord) && !wasYat(w) ? readVse(line, i, lookup, bare[n + 1]) : null)));
 	senses.forEach((row, n) => row.forEach((sense, i) => {
 		if (!sense) return;
 		const was = lines[n][i];

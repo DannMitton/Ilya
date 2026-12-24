@@ -21,6 +21,6 @@
     "apps/web/src/lib/score/CorrectionSurface.svelte": 1056,
     "packages/score-parser/src/mnx-parser.ts": 1170,
     "packages/score-parser/src/musicxml-parser.ts": 1162,
-    "apps/web/src/lib/pipeline.ts": 879
+    "apps/web/src/lib/pipeline.ts": 882
   }
 }

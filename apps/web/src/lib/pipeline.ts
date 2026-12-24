@@ -39,7 +39,7 @@ import { buildDisplayLog } from '@ilya/blurb';
 
 import { applyReconstitution } from './reconstitution';
 import { writeSurfaceToWord } from './voicing-log';
-import { compoundFields, compoundParts, governingStress, transcribeCompound, twoYo, type CompoundPart } from './hyphen-compound';
+import { governingStress, particleFirst, readByParts, restoredHost, transcribeCompound, type CompoundPart, type PartTools } from './hyphen-compound';
 import { hasVowel, mergeCliticDisplay } from './clitic-merge';
 import { peelSyntacticBreaks, tokenSpans, type TokenSpan } from './syntactic-break';
 import { markLatinWords } from './latin';
@@ -49,6 +49,7 @@ import type { WordStackData, LineData, ProcessTextOptions, UserStressOverride, Y
 import { joinAfterNe } from './ne-join'; import { applyContextReadings, withContextYo } from './context-reading'; import { restoreVse, vseGloss, type VseMark } from './vse-yo';
 import { applyYoToggles } from './yo-swap';
 import { rhymeReading, stampRhymePartner } from './rhyme-reading'; import { keepRhymingE } from './rhyme-yo';
+import { letsEncliticLean } from './text/syntactic-break-adapters';
 import { autoDetectBoundaries } from './boundaries';
 import { carryBreaks, cutAlongTypedBreaks, expandHyphenatedParticles, reinsertBreaks, resolveTypedHyphens, resolvesToWord, settleBreaks } from './typed-hyphens';
 import type { KnownForm, ToClean } from './typed-hyphens';
@@ -185,7 +186,7 @@ export function splitIntoPreLines(
       // Expand hyphenated particles into separate tokens before lookup (unless the whole token is a word).
       // The # ends the last piece of a word that was split in two.
       const expanded = words.flatMap((word, i) =>
-        expandHyphenatedParticles([word], (t) => resolvesToWord(t, knownForm, toClean)).map((piece, k, all) => ({ piece, brk: broken[i] && k === all.length - 1, span: source[i] })),
+        expandHyphenatedParticles([word], (t) => resolvesToWord(t, knownForm, toClean) && !particleFirst(t, toClean, lookupFullEntry)).map((piece, k, all) => ({ piece, brk: broken[i] && k === all.length - 1, span: source[i] })),
       );
 
       return {
@@ -567,12 +568,15 @@ const toClean: ToClean = (s) => s.replace(PUNCTUATION_REGEX, '').replace(/^[\u20
 // Row 106: the token is RESOLVED FIRST (`typed-hyphens.ts`), so every lookup below reads a word it can find.
 // `cyrillic` is still what was typed (hyphens back in); `typedBreaks` are where the engine's syllables are cut.
 function buildPreTranscribeWord(rawWord: string, suppressYoRestore: boolean = false, prev?: string): PreTranscribeWord {
-  const typed = resolveTypedHyphens(rawWord.normalize('NFC').replace(/\u0301/g, ''), knownForm, toClean);
+  const token = rawWord.normalize('NFC').replace(/\u0301/g, ''), typed = resolveTypedHyphens(token, knownForm, toClean);
   const word = buildResolvedWord(typed.spelling, suppressYoRestore, prev);
+  const parts: PartTools<PreTranscribeWord> = { build: (p) => buildResolvedWord(p, suppressYoRestore, prev), entries: lookupFullEntry, isProclitic: (w) => GraysonEngine.proclitics.has(w), toClean };
+  const yoHost = restoredHost(token, word, parts);
+  if (yoHost) return buildRestoredVse(yoHost, { ...word, cyrillic: rawWord }); // «ее-то» reads её-то
   const breaks = carryBreaks(typed.breaks, toClean(typed.spelling), word.cleanWord);
   return {
     ...word,
-    ...(word.stress >= 0 && !twoYo(word.cleanWord) ? {} : compoundFields(compoundParts(rawWord.normalize('NFC').replace(/\u0301/g, ''), word.cleanWord, (p) => { const w = buildResolvedWord(p, suppressYoRestore); return { letters: w.cleanWord, stress: GraysonEngine.proclitics.has(w.cleanWord.toLowerCase()) ? -1 : w.stress }; }, toClean))), // «баю-баю», «он-то»
+    ...readByParts(token, word, parts), // «баю-баю», «он-то»
     cyrillic: reinsertBreaks(word.cyrillic, breaks, toClean),
     typedBreaks: settleBreaks(word.cleanWord, breaks).kept,
     originalInput: word.originalInput === null ? null : rawWord,
@@ -763,7 +767,7 @@ function transcribeWords(
       // Enclitic guards: a word cannot attach leftward if there is nothing
       // to attach to (first word) or if punctuation separates it from the
       // preceding word. Resolves Issues #7, #10, #19.
-      const prevHasPunct = wordIdx > 0 && preLine[wordIdx - 1].punctuation.length > 0;
+      const prevHasPunct = wordIdx > 0 && !letsEncliticLean(preLine[wordIdx - 1]);
       const isEnclitic =
         !isFirstWord &&
         !prevHasPunct &&

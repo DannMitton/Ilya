@@ -18,6 +18,8 @@
  *   Nothing resolves: every typed hyphen is a break and the spelling is joined.
  * - THE PARTICLE TEST. A trailing ли, ль, бы, б, же, ж splits off only when the
  *   whole token resolves to no word (`велит-ли`, `места-б`), so «бы-ли» is one.
+ *   «его-же» and its like split though the joined letters are a word (`hyphen-compound.ts`,
+ *   `particleFirst`): the caller's `resolves` answers false for them.
  * - THE BREAKS, as offsets into the word's letters (`cleanWord` coordinates),
  *   how a part without a vowel is joined to its neighbour, and the cut of the
  *   engine's own syllables along them.

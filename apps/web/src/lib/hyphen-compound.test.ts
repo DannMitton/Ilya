@@ -87,3 +87,63 @@ describe('what is left as it was', () => {
 		expect(words('ве-ли-кий')[0].governingStress).toBeUndefined();
 	});
 });
+
+/** Lane 186: the particle leans on its host, and the host keeps its meaning. */
+describe('a word and its particle', () => {
+	const read = (line: string) => words(line).map((w) => [w.cyrillic, w.ipaDisplay, w.gloss]);
+
+	it.each([
+		['Все-то девицы расплакалися', 'Все-то', 'ˈfʲsʲɛ tʌ', 'everyone'],
+		['Все-то он знает', 'Всё-то', 'ˈfʲsʲo tʌ', 'everything'],
+		['всё-то он знает', 'всё-то', 'ˈfʲsʲo tʌ', 'everything'],
+		['мне-то', 'мне-то', 'ˈmʲɲɛ tʌ', 'to me'],
+		['Послушай-ка', 'Послушай-ка', 'pɑs ˈɫu ʃɑj kʌ', 'to listen'],
+		['царь-от', 'царь-от', 'ˈtsɑrʲ ʌt', 'tsar'],
+		['ее-то', 'её-то', 'ji ˈjo tʌ', 'her/hers'],
+	])('«%s» prints the meaning of its host', (line, cyrillic, sound, gloss) => {
+		expect(read(line)[0]).toEqual([cyrillic, sound, gloss]);
+	});
+
+	it('the word card opens the host’s entry, in both languages', () => {
+		const [w] = processText('Забыть-то', { language: 'fr' })[0].words;
+		expect(w.gloss).toBe('oublier');
+		expect(w.lemma).toBe('забыть');
+		expect(w.fullGlossEn).toContain('forget');
+	});
+
+	it.each([
+		['дай-ка', 'ˈdɑj kʌ', 'give!'], // дайка, dyke
+		['стой-ка', 'ˈstoj kʌ', 'stop!/stand!'], // стойка, a stand
+		['носи-ка', 'nɑ ˈsʲi kʌ', 'to carry, to bear'], // носика, of the little nose
+		['на-ка', 'ˈnɑ kʌ', 'here you are!'], // the preposition на
+		['я-то', 'ˈjɑ tʌ', 'I'], // ято, to take
+		['мы-то', 'ˈmɨ tʌ', 'we'], // мыто, customs duty
+	])('«%s» is the word and its particle, not the noun the letters spell', (token, sound, gloss) => {
+		expect(read(token)[0].slice(1)).toEqual([sound, gloss]);
+	});
+
+	it.each([['шей-ка', 'neck'], ['лей-ка', 'watering can'], ['чай-ка', 'seagull'], ['бы-ли', 'were'], ['так-же', 'also, too, as']])('«%s» stays the word a score divides', (token, gloss) => {
+		expect(words(token)).toHaveLength(1);
+		expect(words(token)[0].gloss).toBe(gloss);
+	});
+
+	it('«а-то» and «не-то» stress то', () => {
+		expect(read('а-то')[0]).toEqual(['а-то', 'ɑ ˈto', 'otherwise, or else']);
+		expect(ipa('не-то')).toBe('ɲɪ ˈto');
+	});
+
+	it.each([
+		['кто-же', 'кто же'], ['так-ли', 'так ли'], ['велит-ли он', 'велит ли он'], ['хотел-бы', 'хотел бы'], ['что-ж', 'что ж'], ['места-б', 'места б'],
+		['его-же', 'его же'], ['ту-же', 'ту же'], ['то-ли', 'то ли'], ['снова-ли', 'снова ли'], ['ну-ж', 'ну ж'],
+	])('«%s» sounds as «%s»: the split particle is not stressed', (typed, apart) => {
+		expect(words(typed).map((w) => w.ipaDisplay)).toEqual(words(apart).map((w) => w.ipaDisplay));
+		expect(words(typed).map((w) => w.gloss)).toEqual(words(apart).map((w) => w.gloss));
+		expect(words(typed)[1].isEnclitic).toBe(true);
+	});
+
+	it('a dash or a comma still keeps the particle apart', () => {
+		expect(words('кто, же')[1].isEnclitic).toBe(false);
+		expect(words('кто— же')[1].isEnclitic).toBe(false);
+		expect(words('кто - же')[2].isEnclitic).toBe(false);
+	});
+});

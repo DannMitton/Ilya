@@ -24,10 +24,10 @@ function unitEnds(text: string) {
 }
 
 describe('which field carries the hyphen', () => {
-	it('«велит-ли»: the host keeps the hyphen as its trailing punctuation, and «ли» is not an enclitic here', () => {
+	it('«велит-ли»: the host keeps the hyphen as its trailing punctuation, and «ли» leans on it as in «велит ли»', () => {
 		const [host, particle] = wordsOf('велит-ли');
 		expect([host.cyrillic, host.cleanWord, host.punctuation]).toEqual(['велит-', 'велит', '-']);
-		expect([particle.cyrillic, particle.punctuation, particle.isEnclitic]).toEqual(['ли', '', false]);
+		expect([particle.cyrillic, particle.punctuation, particle.isEnclitic]).toEqual(['ли', '', true]);
 	});
 	it('a spaced en dash is dropped before any word is built; a spaced ASCII hyphen is a word with no letters', () => {
 		expect(wordsOf('слово – слово').map((w) => w.cyrillic)).toEqual(['слово', 'слово']);

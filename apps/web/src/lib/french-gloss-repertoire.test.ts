@@ -8,7 +8,6 @@ import { loadRealDictionary, measureRepertoire, type RepertoireMeasure } from '.
 
 /** Page blanks that stay, each with its reason (desk to review with Dann). */
 const PAGE_EXCEPTIONS: Record<string, string> = {
-	б: 'the letter бэ; the page’s English “would” is the particle бы’s clitic reading',
 };
 
 let m: RepertoireMeasure;
