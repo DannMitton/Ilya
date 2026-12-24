@@ -10,6 +10,7 @@ import type { Recognizer } from 'homr-web';
 import { joinLookingAtPages, makeReader, wideStaves, withoutCovers, type ReaderDeps } from './homr-reader';
 import { joinPages } from './join-pages';
 import type { PathChoice, PreferredBackend } from './path-choice';
+import { readUnreadPages } from './unread-bars';
 
 const PAGE_XML = readFileSync(new URL('./fixtures/tch-1.musicxml', import.meta.url), 'utf8');
 const pages = (n: number) => Array.from({ length: n }, () => new Blob(['png'], { type: 'image/png' }));
@@ -167,13 +168,13 @@ describe('the one retry on WebAssembly', () => {
 		expect(result.ok).toBe(true);
 	});
 
-	it('does not retry where a WebGPU read found music on some page, even if a later page failed', async () => {
+	it('does not read again where the reader itself is missing on a later page, and keeps the page it read', async () => {
 		const g = fake('webgpu', [MUSIC, ENGINE]);
 		const { d, created } = deps(WEBGPU, async () => g.rec);
-		const result = await makeReader(d).read(pages(2));
+		const result = await makeReader(d).read(pages(3));
 		expect(created).toEqual(['webgpu']);
-		expect(result.ok).toBe(false);
-		if (!result.ok) expect(result.error).toBe('engine_missing');
+		expect(g.calls.pages).toBe(2);
+		expect(result.ok && [result.pagesRead, readUnreadPages(result.musicXml)]).toEqual([1, [[2, 3]]]);
 	});
 
 	it('answers not_music, with the retry in the log, where WebAssembly also finds no music', async () => {
@@ -363,5 +364,89 @@ describe('what the reader tells the wait (lane 147)', () => {
 		const { d } = deps(WEBGPU, async (prefer) => (prefer === 'webgpu' ? g : w));
 		await makeReader(d).read(pages(1), (p) => seen.push(`${p.stage} ${p.total}`));
 		expect(seen).toEqual(['models 102443298', 'xml 1', 'retry 0', 'models 157482318', 'xml 1']);
+	});
+});
+
+/** N.204, rows k-D3 and k-O2: a page that fails costs that page and no other. */
+describe('a page that fails', () => {
+	const LOST: Answer = { ok: false, error: 'worker_lost', log: 'the Worker crashed' };
+	const FAILED: Answer = { ok: false, error: 'engine_failed', log: 'out of memory' };
+	/** Recognizers made in turn, the last one again and again. */
+	const inTurn = (choice: PathChoice, made: ReturnType<typeof fake>[]) => {
+		let n = 0;
+		return deps(choice, async () => made[Math.min(n++, made.length - 1)].rec);
+	};
+
+	it('is read once more on a fresh WebAssembly recognizer, and the song has every page', async () => {
+		for (const bad of [LOST, FAILED]) {
+			const g = fake('webgpu', [MUSIC, bad]);
+			const w = fake('wasm', [MUSIC]);
+			const { d, created } = inTurn(WEBGPU, [g, w]);
+			const result = await makeReader(d).read(pages(3));
+			expect(created).toEqual(['webgpu', 'wasm-threads']);
+			expect([g.calls.pages, w.calls.pages]).toEqual([2, 2]);
+			expect([g.calls.disposed, w.calls.disposed]).toEqual([1, 1]);
+			expect(result.ok && [result.pagesRead, result.backend, readUnreadPages(result.musicXml)]).toEqual([3, 'wasm', []]);
+		}
+	});
+
+	it('is left out where it fails twice; the pages before and after it are kept, and the song says which it was', async () => {
+		const w = fake('wasm', [MUSIC, FAILED]);
+		const again = fake('wasm', [FAILED, MUSIC]);
+		const { d, created } = inTurn(NO_F16, [w, again]);
+		const result = await makeReader(d).read(pages(4));
+		expect(created).toHaveLength(2);
+		expect(result.ok && [result.pagesRead, result.pages, readUnreadPages(result.musicXml)]).toEqual([3, 4, [[2, 2]]]);
+	});
+
+	it('goes on with a third recognizer where the second one crashed too', async () => {
+		const { d, created } = inTurn(NO_F16, [fake('wasm', [MUSIC, LOST]), fake('wasm', [LOST]), fake('wasm', [MUSIC])]);
+		const result = await makeReader(d).read(pages(3));
+		expect(created).toHaveLength(3);
+		expect(result.ok && [result.pagesRead, readUnreadPages(result.musicXml)]).toEqual([2, [[2, 2]]]);
+	});
+
+	it('costs nothing else on the first page either', async () => {
+		const { d } = inTurn(NO_F16, [fake('wasm', [FAILED]), fake('wasm', [FAILED, MUSIC])]);
+		const result = await makeReader(d).read(pages(2));
+		expect(result.ok && [result.pagesRead, readUnreadPages(result.musicXml)]).toEqual([1, [[1, 1]]]);
+	});
+
+	it('keeps what was read where no fresh recognizer starts', async () => {
+		let n = 0;
+		const { d } = deps(NO_F16, async () => {
+			if (n++ > 0) throw new Error('no memory for a Worker');
+			return fake('wasm', [MUSIC, LOST]).rec;
+		});
+		const result = await makeReader(d).read(pages(3));
+		expect(result.ok && [result.pagesRead, readUnreadPages(result.musicXml)]).toEqual([1, [[2, 3]]]);
+	});
+
+	it('waits for the recognizer where another scan has it, and ends no recognizer another scan is reading on', async () => {
+		const BUSY: Answer = { ok: false, error: 'busy', log: 'page 1 is still being read' };
+		const w = fake('wasm', [MUSIC, BUSY, BUSY, MUSIC]);
+		const { d, created } = inTurn(NO_F16, [w]);
+		const reader = makeReader(d);
+		const both = await Promise.all([reader.read(pages(1)), reader.read(pages(1))]);
+		expect(both.map((x) => x.ok)).toEqual([true, true]);
+		expect(created).toHaveLength(1);
+		expect(w.calls.disposed).toBe(1);
+	});
+
+	it('gives up a page whose reader falls silent, and reads it again', async () => {
+		const silent = fake('wasm', [MUSIC]);
+		(silent.rec as unknown as { recognizePage: (b: Blob, o: { signal: AbortSignal }) => Promise<Answer> }).recognizePage = (_, o) =>
+			new Promise((r) => o.signal.addEventListener('abort', () => r({ ok: false, error: (o.signal.reason as DOMException).name === 'TimeoutError' ? 'timeout' : 'cancelled', log: 'aborted' })));
+		const w = fake('wasm', [MUSIC]);
+		const { d } = inTurn(NO_F16, [silent, w]);
+		const result = await makeReader(d, 20).read(pages(2));
+		expect(result.ok && [result.pagesRead, readUnreadPages(result.musicXml)]).toEqual([2, []]);
+		expect([silent.calls.disposed, w.calls.disposed]).toEqual([1, 1]);
+	});
+
+	it('is the answer where no page was read', async () => {
+		const { d } = inTurn(NO_F16, [fake('wasm', [FAILED])]);
+		const result = await makeReader(d).read(pages(2));
+		expect(!result.ok && [result.error, result.log.includes('out of memory')]).toEqual(['engine_failed', true]);
 	});
 });

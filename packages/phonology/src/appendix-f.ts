@@ -25,6 +25,7 @@
  * WHEN IT FAILS: кафе prints [fʲ], анданте ends in [ɪ], поэтесса has a [j], or радио ends in [ʌ]. `tests/appendix-f.test.ts` pins
  * every row against the IPA below.
  */
+import { MODERN_VOWEL_LETTERS } from '@ilya/dictionary';
 import { lemmasOf, type LemmaLookup } from './lexical-palatalization';
 
 /** Grayson's rows: word, his IPA, page. */
@@ -192,7 +193,7 @@ export const APPENDIX_F: ReadonlyArray<readonly [string, string, number]> = [
   ['глиссандо', 'ɡʲlʲi ˈsɑn do', 233],
 ];
 
-const CY_VOWELS = 'аеёиоуыэюя';
+const CY_VOWELS = MODERN_VOWEL_LETTERS;
 const IPA_VOWELS = 'ɑaɛeiɪɨouʌ';
 
 interface Reading {
