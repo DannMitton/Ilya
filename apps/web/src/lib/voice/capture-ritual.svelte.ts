@@ -1,6 +1,6 @@
 /**
  * THE CAPTURE RITUAL, WRITTEN FRESH (N.199 Step 3), RESHAPED BY N.203 lane 59 Step 3. One vowel's take, from the Start tap to the reading, in
- * four named parts: Breathe (2 s, silent), Sing (4 s, four soft ticks), Shape (2 s, silent), Fry (the session's wait for steady fry, up to 10 s,
+ * four named parts: Breathe (2 s), Sing (4 s), Shape (2 s), each with a tick a second, then Fry (no tick; the session's wait for steady fry, up to 10 s,
  * then the 3.0 s sweep), then the reading and a dwell on the new dot. It is written against `CaptureSession` (`engine/session.ts`) and `count-in.ts`.
  *
  * WHAT IT HOLDS: the phase, the vowel, the take line's part and how far through it (`take`), the sweep's progress, and the cue. It holds no formant
@@ -17,7 +17,7 @@
  *   - THE DWELL (DESK DEFAULT 2026-11-16, Dann's to strike): after a capture the screen rests 1.4 s on the new dot (`DWELL_MS`, held under reduced
  *     motion too: only the glide goes), or less if the singer taps a vowel (`endDwell()`).
  *   - EACH TAKE HAS AN ID. A callback from an earlier take, a late `CANCELLED` above all, is dropped.
- *   - THE TICKS: four soft ticks on the four seconds of Sing, none elsewhere, from the ritual's own context, made inside the Start tap.
+ *   - THE TICKS (Dann 2026-12-02 20:35): one a second through Breathe, Sing, and Shape, eight in all, and none in the fry, from the ritual's own context, made inside the Start tap.
  *
  * ONE CHOICE BEYOND THE BRIEF, from N.199: a cancelled take is reported through `onFailed` with the `CaptureError` code `CANCELLED`, once, whether
  * the singer cancelled or the session did, so the take record can note cancels without a fourth event. A real failure is any other code.
@@ -29,7 +29,7 @@ import type { CaptureSession } from './engine/session';
 import type { CaptureError } from './engine/errors';
 import type { CalibratedFormant, Vowel } from './engine/types';
 import { checkPlausibility } from './engine/plausibility';
-import { createSoftTicks } from './soft-tick';
+import { createSoftTicks, TAKE_TICK_PEAK } from './soft-tick';
 
 /**
  * OUTSIDE ANY ADULT VOICE (lane 162, A3). A core vowel Bozeman charts whose fR1 falls outside the union of every voice type's band, margins applied
@@ -49,7 +49,7 @@ const DWELL_MS = 1400;
 export const GLIDE_MS = 800;
 /** The first quarter of Fry is the wait for steady fry; it fills over the gate's window (`engine/clock.ts`). */
 const WAIT_QUARTER = 0.25;
-const WAIT_FILL_MS = GATE_WINDOW_MS;
+export const WAIT_FILL_MS = GATE_WINDOW_MS;
 /** The line's update step, and its coarser step under reduced motion (it still advances). */
 const PROGRESS_STEP_MS = 50;
 const PROGRESS_STEP_REDUCED_MS = 250;
@@ -77,7 +77,7 @@ export interface RitualCue {
 export interface CaptureRitualDeps {
 	session: CaptureSession;
 	reducedMotion: () => boolean;
-	/** The audio tick on the seconds of Sing (default true). */
+	/** The audio tick on each second before the fry (default true). */
 	ticks?: boolean;
 	/**
 	 * THE MICROPHONE STEP (lane 117, brief r2 step 1): asked at each Start. True: the session's `prime()` asks for the microphone inside the
@@ -162,7 +162,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 	};
 
 	/** The tick (`soft-tick.ts`): its own audio context, made and resumed inside the Start tap; optional, and a failure never blocks the take. */
-	const ticks = createSoftTicks(() => deps.ticks !== false);
+	const ticks = createSoftTicks(() => deps.ticks !== false, TAKE_TICK_PEAK);
 
 	/** Assigns the take line only when it changed: the hold at the first quarter of Fry, which can last 10 s, would otherwise rewrite an equal value 20 times a second. */
 	function setTake(next: TakeProgress) {
@@ -240,7 +240,10 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		runCountIn((step: CountInStep) => {
 			if (id !== takeId) return;
 			if (step === 'fry') return startListening(id, v);
-			if (step === 'tick') return ticks.tick();
+			if (step === 'tick') {
+				ticks.tick();
+				return update(id); // the dot lights with its tick, under reduced motion too, where the line's own steps are coarser
+			}
 			if (step === 'breathe') return enter('breathe', 'capture.cue.breathe');
 			if (step === 'sing') return enter('sing', 'pacifier.singFirst');
 			enter('shape', 'pacifier.pause');
