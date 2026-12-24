@@ -39,6 +39,7 @@ import { rowWordSpans, splitTokens } from './underlay-tokens';
 import type { Look } from './underlay-looks';
 import { barExtents, rowsFoot, bandFractions, type BandFractions, type BarExtent } from './kept-bands';
 import { markExtenderNotes, NO_EXTENDERS, type ExtenderArm, type ExtenderCounts } from './underlay-extender';
+import { mendCloseSet, pageInOldSpelling } from './underlay-close-set';
 import { repairMisreadVowels } from './misread-vowels';
 import { cutUnits, noVowelBoxes, type CutCounts, type VowelBoxCounts, VOWEL } from './underlay-units';
 import { sewWordsAndLeftOut, type LeftOutWord, type Word } from './underlay-words';
@@ -293,6 +294,15 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 	const apart = new Set<Seat>();
 	const sung: { id: number; continuation: boolean }[] = [];
 	const systems: SystemWords[] = [];
+	const readRows = layout.systems.map((system) =>
+		system.rows.map((row) => {
+			const boxes = noVowelBoxes();
+			const tokens = pageTokens(row, reads[row.id] ?? [], boxes);
+			const spans = rowWordSpans(tokens);
+			return { tokens, spans, words: spans.map((w) => w.text), boxes };
+		}),
+	);
+	const oldPage = pageInOldSpelling(readRows.flat().map((r) => r.tokens));
 	layout.systems.forEach((system, s) => {
 		if (system.hasBand) stats.banded++;
 		for (const n of system.notes) {
@@ -303,12 +313,15 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 		// The rows are read first (row 181 step 1, review amendment 4): the extender flag has to exist before `tiesOnly` and
 		// `free` are made, because `free` feeds the rescue decision and `foldClitics`, and a syllable's seat is known only
 		// at `seatTokens`. The flag comes from the token's own box (`underlay-extender.ts`); no seat is consulted.
-		const read = system.rows.map((row) => {
-			const boxes = noVowelBoxes();
-			const tokens = pageTokens(row, reads[row.id] ?? [], boxes);
-			const spans = rowWordSpans(tokens);
-			return { tokens, spans, words: spans.map((w) => w.text), boxes };
-		});
+		const read = readRows[s];
+		// A row printed with no spaces («свѣжійдухъбе-рёзы») holds no word the dictionary knows until its words are apart. Asked only where
+		// no row of the system is Russian as it was read, so that no other row is judged by letters nobody read.
+		if (!read.some((p) => rowLanguage(p.words, seams.isWord) === 'russian')) {
+			for (const p of read) {
+				const { tokens, mended } = mendCloseSet(p.tokens, seams.isWord, oldPage);
+				if (mended.length > 0) p.words = rowWordSpans(tokens).map((w) => w.text);
+			}
+		}
 		// The extender marks are CANDIDATES (step 8b): `ext` holds them, `notes` does not. They are taken below, after the units exist,
 		// for a system where they bring the free notes and the syllable units to equal and nothing else does (the slur gate's rule,
 		// Dann 2026-10-20 03:37), and for no other. `notes` is the layout's, which the extender has not touched.
@@ -358,7 +371,10 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			// A misread letter that makes one vowel too many or too few is put right first, where the dictionary and the count of notes agree (`misread-vowels.ts`).
 			// Every way the slurs and the extender lines can be read is offered: a melisma the gate below will take is not a vowel short.
 			const readingsOfNotes = [notes, ext.notes].flatMap((list) => [list, list.map((n) => (n.inSlur ? { ...n, inSlur: false } : n))]).map((list) => freeNoteXs(list).length);
-			const letters = repairMisreadVowels(tokens, readingsOfNotes, seams.isWord);
+			// Words printed with no space, and «и» read as «н», come before that: a syllable without its vowel would be dropped.
+			const apartWords = mendCloseSet(tokens, seams.isWord, oldPage);
+			stats.letterRepairs.push(...apartWords.mended.map((x) => ({ system: s + 1, ...x })));
+			const letters = repairMisreadVowels(apartWords.tokens, readingsOfNotes, seams.isWord);
 			stats.letterRepairs.push(...letters.repairs.map((x) => ({ system: s + 1, from: x.from, to: x.to })), ...letters.sewn.map((to) => ({ system: s + 1, from: 'two halves', to })));
 			spans = rowWordSpans(letters.tokens);
 			words = spans.map((w) => w.text);

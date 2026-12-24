@@ -31,6 +31,15 @@ describe('joinSplinters', () => {
 		expect(read(18, 'ра', 'з')).toEqual(['раз']);
 	});
 
+	it('leaves a syllable that ends in «н» after a hyphen for the dictionary: «о-чн» is «о-чи»', () => {
+		expect(read(18, 'о', '-', 'чн', 'пе', '-', 'чаль')).toEqual(['о', '-', 'чн', 'пе', '-', 'чаль']);
+		expect(read(18, 'о-', 'чн,', 'я')).toEqual(['о-', 'чн,', 'я']);
+	});
+
+	it('joins nothing after a hard sign, which closes its word', () => {
+		expect(read(18, 'чѣмъ', 'г')).toEqual(['чѣмъ', 'г']);
+	});
+
 	it('gives the joined token both boxes', () => {
 		expect(joinSplinters(row(18, 'м', 'и'), 32)).toEqual([{ text: 'ми', x0: 0, x1: 38 }]);
 	});

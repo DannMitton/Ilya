@@ -527,3 +527,15 @@ describe('seatPage, a long dash between two syllables (lane 105)', () => {
 		expect(shape(page)).toEqual([[['те', 'single', 0]], [['бя', 'single', 2]]]);
 	});
 });
+
+describe('seatPage, words printed with no space (lane 188)', () => {
+	const words = new Set(['свѣжій', 'духъ', 'березы']);
+	const near: Seams = { isWord: (w) => words.has(w), cut: (w) => ({ свѣжій: ['свѣ', 'жій'], березы: ['бе', 'ре', 'зы'] })[w.toLowerCase()] ?? [w.toLowerCase()] };
+
+	it('puts them apart before the row is judged Russian, and seats each syllable', () => {
+		const boxes = [box('свѣжійдухъбе', 0, 240), box('-', 250, 260), box('ре', 300, 330), box('-', 350, 360), box('зы', 400, 430)];
+		const p = seatPage(layout(system(notes(30, 90, 150, 220, 315, 415), [row(0)])), [boxes], near);
+		expect(p.words.map((w) => w.syllables.map((s) => s.text).join(''))).toEqual(['свѣжій', 'духъ', 'березы']);
+		expect(p.stats.letterRepairs).toContainEqual({ system: 1, from: 'свѣжійдухъберезы', to: 'свѣжій духъ березы' });
+	});
+});
