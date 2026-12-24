@@ -45,7 +45,7 @@ The Cui page, in the old spelling, is the weakest: 24 of 39 on the right note. A
 
 ### On the combined code, later the same day
 
-On today's Shane (`21510d64`) merged with `cloud-lane-193` (`aacbe1da`), with letters written twice taken out (`underlay-doubles.ts`: «ньы» for «ны», «мМно» for «Мно»):
+On today's Shane (`21510d64`) merged with `cloud-lane-193` (`aacbe1da`, and again at `0f2cb9e`, with the same figures), with letters written twice taken out (`underlay-doubles.ts`: «ньы» for «ны», «мМно» for «Мно»):
 
 | | read right | on right note | whole words |
 |---|---|---|---|
