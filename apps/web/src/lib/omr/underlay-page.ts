@@ -44,6 +44,7 @@ import { cutUnits, noVowelBoxes, type CutCounts, type VowelBoxCounts, VOWEL } fr
 import { sewWordsAndLeftOut, type LeftOutWord, type Word } from './underlay-words';
 import { dashJoins, type DashEntry, type DashRun } from './underlay-dash-join';
 import { joinGaps, verseWord } from './underlay-gap-join';
+import { dropDoubles } from './underlay-doubles';
 import { joinSplinters } from './underlay-splinters';
 
 /** A word box the reader returned for a framed row, in the framed row's pixels. */
@@ -252,7 +253,7 @@ export function pageTokens(row: RowLayout, words: readonly WordBox[], boxes?: Vo
 	});
 	// The row's ink height on the page, for the dash that is a mark and not a joint.
 	const inkHeight = DEFAULT_INK_HEIGHT / row.transform.scale;
-	return splitTokens(joinSplinters(raw, inkHeight), { inkHeight, ...(boxes ? { boxes } : {}) });
+	return splitTokens(joinSplinters(raw, inkHeight).map(dropDoubles), { inkHeight, ...(boxes ? { boxes } : {}) });
 }
 
 /**

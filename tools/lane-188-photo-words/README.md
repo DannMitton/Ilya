@@ -43,5 +43,22 @@ A check on pages the settings never saw: three pages from other prints (Sunless 
 made by another lane. Of 123 syllables, 17 were read right before and 110 after (89 %); on the right note, 8 and 100; whole words, 4 and 43 of 61.
 The Cui page, in the old spelling, is the weakest: 24 of 39 on the right note. All 123 pitches were right, and the naturals check wrote nothing.
 
+### On the combined code, later the same day
+
+On today's Shane (`21510d64`) merged with `cloud-lane-193` (`aacbe1da`), with letters written twice taken out (`underlay-doubles.ts`: «ньы» for «ны», «мМно» for «Мно»):
+
+| | read right | on right note | whole words |
+|---|---|---|---|
+| 42 photographs | 1,181 of 1,291 (91.5 %) | 1,153 | 475 of 632 |
+| 16 scanned pages | 417 of 455 (91.6 %) | 400 | 184 of 234 |
+| 3 simulated photographs, other prints | 110 of 123 | 100 | 43 of 61 |
+
+Before the doubled letters were taken out, lane 193 alone had moved the photographs from 1,173 to 1,176 and left the scans at 414.
+
+One scanned page (song 3, page 4) still stands one syllable under the base: a row of noise is seated in its first system. Lane 196's confidence test (`cyrillicRows`,
+`underlay-script.ts`) mends it. With that test added to the combined code, in a throwaway tree, that page goes from 10 to 13 syllables (the base had 11), the scans to 421, and
+the photographs stay at 1,181, so the test's floor does no harm to photographs. When the two lanes meet in `seatPage`, `countedRow`, `most` (the scrap share),
+and `fallbackRow` must all be given the Cyrillic rows only.
+
 Limits: the 42 photographs are one edition, and the settings were chosen on them. The transcriptions of pages 22 to 45 are drafts that Dann has not proofed.
 Not measured: Safari, a real iPhone, and real photographs of other editions.
