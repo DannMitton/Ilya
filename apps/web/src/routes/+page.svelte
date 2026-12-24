@@ -4631,7 +4631,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		margin: auto;
 		max-width: 32rem;
 		padding: 1.25rem 1.5rem;
-		border: 1px solid var(--stone-600, #57534e);
+		border: 1px solid var(--stone-600);
 		border-radius: 6px;
 		background: var(--paper-cream, #f5f0e6);
 		color: var(--ink-primary, #1a1612);
@@ -4673,7 +4673,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		font-weight: 600;
 		color: var(--ink-secondary);
 		background: white;
-		border: 1px solid var(--stone-600, #57534e);
+		border: 1px solid var(--stone-600);
 		border-radius: 999px;
 		cursor: pointer;
 	}

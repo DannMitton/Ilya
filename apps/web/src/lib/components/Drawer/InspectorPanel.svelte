@@ -1449,7 +1449,7 @@
 		display: inline-flex;
 		flex-direction: column;
 		align-items: flex-start;
-		border: 1.5px solid var(--stone-400, #a8a29e);
+		border: 1.5px solid var(--stone-400);
 		border-radius: 6px;
 		padding: 0.5rem 0.75rem;
 		background: var(--paper-cream);
@@ -1765,7 +1765,7 @@
 		display: flex;
 		gap: 2px;
 		padding: 3px;
-		border: 1.5px solid var(--stone-400, #a8a29e);
+		border: 1.5px solid var(--stone-400);
 		border-radius: 6px;
 		transition: border-color 150ms ease, box-shadow 150ms ease;
 	}
@@ -2101,7 +2101,7 @@
 
 	.atom-arrow-icon {
 		font-size: 1.1rem;
-		color: var(--stone-400, #a8a29e);
+		color: var(--stone-400);
 		font-weight: 600;
 		line-height: 1;
 	}
@@ -2356,7 +2356,7 @@
 		justify-content: center;
 		width: 22px;
 		height: 22px;
-		border: 1px solid var(--stone-400, #a8a29e);
+		border: 1px solid var(--stone-400);
 		border-radius: 50%;
 		background: var(--paper-cream);
 		color: var(--ink-secondary);
