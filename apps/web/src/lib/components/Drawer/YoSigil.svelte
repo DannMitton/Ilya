@@ -86,4 +86,10 @@
 		line-height: 1;
 		color: var(--ink-secondary);
 	}
+
+	/* A finger's floor, 44 px (lane 201, audit g-4.3): the area covers the foot of the letter's box, which the word card widens to 44 px. */
+	@media (pointer: coarse) {
+		.yo-sigla { left: 14px; opacity: 0.7; } /* centred in that box; no hover to raise it */
+		.yo-sigla::before { inset: auto -15px -6px; height: 44px; }
+	}
 </style>
