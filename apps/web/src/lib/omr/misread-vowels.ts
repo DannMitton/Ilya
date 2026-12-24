@@ -23,6 +23,8 @@
  * HALF A WORD PROVES NOTHING, so the halves are sewn first (`sewHalves`): «встре . чал» is «встречал», and never «ветре чал». A word at the
  * edge of a row that a hyphen carries on, and a word beside a long dash, are left alone. A comma ends a word: «люблю, как» holds no «люка».
  *
+ * A WORD IN PIECES WITH A LETTER WRONG is no word when it is sewn, so neither step reaches it: `roundRepair` does both at once, for a long word.
+ *
  * WHAT IT DOES NOT DO: it moves no syllable, and a letter keeps its box. What it cannot settle stays as it was read, and the check on
  * the page counts it (`stats.counted`).
  *
@@ -32,6 +34,8 @@ import { countVowelLetters, VOWEL_LETTER } from '@ilya/dictionary';
 import type { Token } from './underlay-seat';
 import { rowWordSpans } from './underlay-tokens';
 import { wordKnown } from './underlay-language';
+import { colonsAsStops, endsWord } from './word-ends';
+import { misreadEnding } from './misread-endings';
 import RUNS from './letter-runs.json';
 
 const LETTER = /\p{L}/u;
@@ -136,7 +140,11 @@ const lettersOf = (text: string): string => Array.from(text).filter((c) => LETTE
  * Two halves of one word whose hyphen the reader lost, or took for a period («встре . чал»), with the hyphen given back. Only where the
  * first part is no word, the parts make one, nothing but a mark stands between them, and the words beside them are whole. No syllable moves: a hyphen joins the word alone.
  */
-function sewHalves(tokens: readonly Token[], isWord: (word: string) => boolean): { tokens: Token[]; sewn: string[] } {
+function sewHalves(
+	tokens: readonly Token[],
+	isWord: (word: string) => boolean,
+	mend: (span: readonly number[], word: string) => LetterRepair | null = () => null,
+): { tokens: Token[]; sewn: string[]; repair?: LetterRepair } {
 	const spans = rowWordSpans(tokens);
 	const joined = new Map<number, string>();
 	const sewn: string[] = [];
@@ -161,24 +169,28 @@ function sewHalves(tokens: readonly Token[], isWord: (word: string) => boolean):
 			const heads = parts.slice(1).map((p) => tokens[p.tokens[0]].text.trim());
 			if (parts.slice(1).some((p, k) => SMALL_WORDS.has(lettersOf(p.text)) || endedBetween(tokens, parts[k], p))) continue;
 			// A capital begins a word, and a long dash is the page's to judge (`dashJoins`, `underlay-dash-join.ts`).
-			if (word.length < MIN_LETTERS || heads.some((h) => h !== h.toLowerCase()) || dashBetween(tokens, spans[i], spans[j]) || wordKnown(word, isWord) !== true || !whole(i, j) || goesOn(word, i, j)) continue;
+			if (word.length < MIN_LETTERS || heads.some((h) => h !== h.toLowerCase()) || dashBetween(tokens, spans[i], spans[j]) || !whole(i, j) || goesOn(word, i, j)) continue;
+			const repair = wordKnown(word, isWord) === true ? undefined : mend(parts.flatMap((p) => p.tokens), word);
+			if (repair === null) continue;
 			for (const p of parts.slice(0, -1)) {
 				const last = p.tokens[p.tokens.length - 1];
 				joined.set(last, `${tokens[last].text.trim().replace(/[^\p{L}]+$/u, '')}-`);
 			}
-			sewn.push(word);
+			sewn.push(repair?.to ?? word);
+			if (repair) return { tokens: withLetter(withHyphens(tokens, joined), repair), sewn, repair };
 			i = j;
 			break;
 		}
 	}
-	return { tokens: tokens.map((t, i) => (joined.has(i) ? { ...t, text: joined.get(i)! } : t)), sewn };
+	return { tokens: withHyphens(tokens, joined), sewn };
 }
 
-/** The marks that end a word in print. A period is not one: it is what the reader makes of a hyphen («встре . чал»). */
-const ENDS_A_WORD = /[,;:!?…»)]/u;
-/** From the end of `a` to the start of `b` the row prints a mark that ends a word. */
+/** The tokens with the texts in `joined` put in their places. */
+const withHyphens = (tokens: readonly Token[], joined: ReadonlyMap<number, string>): Token[] => tokens.map((t, i) => (joined.has(i) ? { ...t, text: joined.get(i)! } : t));
+
+/** From the end of `a` to the start of `b` the row prints a mark that ends a word (`endsWord`). */
 const endedBetween = (tokens: readonly Token[], a: { tokens: number[] }, b: { tokens: number[] }): boolean =>
-	tokens.slice(a.tokens[a.tokens.length - 1], b.tokens[0]).some((t) => ENDS_A_WORD.test(t.text));
+	endsWord(tokens.slice(a.tokens[a.tokens.length - 1], b.tokens[0]).map((t) => t.text).join(''), tokens[b.tokens[0]].text);
 
 type Find = (tokens: readonly Token[], at: readonly At[], word: string, excess: number, isWord: (word: string) => boolean) => LetterRepair[];
 
@@ -199,6 +211,19 @@ function hasRival(word: string, to: string, isWord: (word: string) => boolean): 
 			return other !== to && other !== word && wordKnown(other, isWord) === true;
 		}),
 	);
+}
+
+/** The fewest letters a word in pieces must have for one of them to be changed while it is sewn. JUDGEMENT. */
+const LONG_WORD = 7;
+
+/**
+ * The change of a round letter that makes a word of pieces, each of which hides the other's fault: «епле» «тают» «ся» is «сплетаются» in the
+ * print. Asked only of a long word, of one change that brings the row's vowels EXACTLY to its notes, and where no other word is one letter away.
+ */
+function roundRepair(tokens: readonly Token[], span: readonly number[], word: string, excess: number, isWord: (word: string) => boolean): LetterRepair | null {
+	if (Array.from(word).length < LONG_WORD) return null;
+	const found = readings(tokens, lettersAt(tokens, span), word, (l) => (ROUND.test(l.c) ? (LOOKS_LIKE[l.c] ?? []) : []), excess, isWord);
+	return found.length === 1 && excess + countVowelLetters(found[0].to) - countVowelLetters(word) === 0 && !hasRival(word, found[0].to, isWord) ? found[0] : null;
 }
 
 /** The word without a capital vowel that stands inside it; and В read as Е before a whole word. */
@@ -248,8 +273,9 @@ function readings(tokens: readonly Token[], at: readonly At[], word: string, opt
  * agree with any of them. `sewn` is the words `sewHalves` made of two halves.
  */
 export function repairMisreadVowels(tokens: readonly Token[], free: number | readonly number[], isWord: (word: string) => boolean): { tokens: Token[]; repairs: LetterRepair[]; sewn: string[] } {
-	const { tokens: whole, sewn } = sewHalves(tokens, isWord);
-	let now = whole;
+	const halves = sewHalves(colonsAsStops(tokens), isWord);
+	const { sewn } = halves;
+	let now = halves.tokens;
 	const repairs: LetterRepair[] = [];
 	const counts = typeof free === 'number' ? [free] : free;
 	/** How many vowels too many (or, below 0, too few) the row has, by the reading of the notes that is nearest. */
@@ -260,6 +286,32 @@ export function repairMisreadVowels(tokens: readonly Token[], free: number | rea
 	const marks = now.map((t) => t.text.trim());
 	const startsMid = HYPHEN_AT_START.test(marks[0] ?? '') || now[0]?.longDash === true;
 	const endsMid = HYPHEN_AT_END.test(marks[marks.length - 1] ?? '') || now[now.length - 1]?.longDash === true;
+	// An ending that can be nothing else needs no count of notes (`misread-endings.ts`).
+	{
+		const spans = rowWordSpans(now);
+		const words = spans.map((w) => lettersOf(w.text));
+		spans.forEach((span, i) => {
+			if ((i === 0 && startsMid) || (i === spans.length - 1 && endsMid)) return;
+			if ((i > 0 && dashBetween(now, spans[i - 1], span)) || (i + 1 < spans.length && dashBetween(now, span, spans[i + 1]))) return;
+			const at = lettersAt(now, span.tokens);
+			if (at.length === 0 || (i > 0 && at[0].shown !== at[0].c)) return; // a capital inside the line is a name
+			const found = misreadEnding(words[i], isWord);
+			if (!found || (i > 0 && wordKnown(words[i - 1] + words[i], isWord) === true) || (i + 1 < words.length && wordKnown(words[i] + words[i + 1], isWord) === true)) return;
+			const l = at[found.index];
+			const repair: LetterRepair = { from: words[i], to: found.to, token: l.token, char: l.char, letter: found.letter };
+			now = withLetter(now, repair);
+			repairs.push(repair);
+		});
+	}
+	const excessAtFirst = excessNow();
+	if (excessAtFirst !== 0) {
+		const pieced = sewHalves(now, isWord, (span, word) => roundRepair(now, span, word, excessAtFirst, isWord));
+		if (pieced.repair) {
+			now = pieced.tokens;
+			repairs.push(pieced.repair);
+			sewn.push(...pieced.sewn);
+		}
+	}
 	for (const find of [lookAlike, neverPrinted]) {
 		for (let i = 0, spans = rowWordSpans(now); i < spans.length; i++) {
 			const excess = excessNow();
