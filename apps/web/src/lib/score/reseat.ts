@@ -172,6 +172,8 @@ export function reseatByDiff(
 
 	/* ── 1 and 2: every existing seat is kept-and-refreshed, or lost. ── */
 	const next: PairingMap = {};
+	/** The notes a removed word stood on: a word typed in its place takes these, and not a held note before them. */
+	const vacated = new Set<number>();
 	let removed = 0;
 	let refreshed = 0;
 	let kept = 0;
@@ -219,6 +221,7 @@ export function reseatByDiff(
 			   vacates its own notes and moves nothing else, so there is nothing
 			   left to close and nothing left to order. */
 			removed++;
+			vacated.add(i);
 			continue;
 		}
 		next[id] = {
@@ -261,12 +264,27 @@ export function reseatByDiff(
 	   song, so there is no run to insert into and no place this pass can point
 	   at that is not a guess. The queue and the hand are how an unseated slot
 	   finds a note, and they are undisturbed. */
+	/* A WORD TYPED OVER ANOTHER TAKES THAT WORD'S NOTES (2026-12-24). The next
+	   open note is a held note where the word before it is sung over several, and
+	   a word typed over a misread one landed there, two notes early,
+	   leaving the old word drawn beside it. So the notes removed words
+	   vacated win, where no seat stands between and there are enough of them for
+	   the new syllables that stand together. Where there are not, the words are more
+	   than a replacement and take the next notes in order, as before. */
+	const isNew = (s: Slot): boolean => diff.added.has(wordKey(s.origin.lineIndex, s.origin.wordIndex));
+	const vacatedAfter = (i: number, q: number): number | undefined => {
+		const open: number[] = [];
+		for (let k = i + 1; k < eventIds.length && next[eventIds[k]]?.kind !== 'syllable'; k++) if (vacated.has(k) && next[eventIds[k]] === undefined) open.push(k);
+		let waiting = 0;
+		while (q + waiting < queue.length && isNew(queue[q + waiting])) waiting++;
+		return waiting <= open.length ? open[0] : undefined;
+	};
 	let seated = 0;
 	let unseated = 0;
 	let at = seatIndex(next, eventIds, bySlot);
 	let anchor = -1;
 	let anchorFound = false;
-	for (const slot of queue) {
+	for (const [q, slot] of queue.entries()) {
 		const here = at.get(slotKey(slot.origin));
 		if (here !== undefined) {
 			anchor = here;
@@ -282,7 +300,7 @@ export function reseatByDiff(
 		}
 		let target: number;
 		if (anchorFound) {
-			target = anchor + 1;
+			target = vacatedAfter(anchor, q) ?? anchor + 1;
 		} else {
 			/* The first POEM seat, never the first pairing: a kept seat is not
 			   in `at` and so cannot be the head of the run. */
@@ -292,8 +310,8 @@ export function reseatByDiff(
 				unseated++;
 				continue;
 			}
-			let open = -1;
-			for (let i = 0; i < first; i++) {
+			let open = vacatedAfter(-1, q) ?? -1;
+			for (let i = 0; i < first && open === -1; i++) {
 				if (next[eventIds[i]] === undefined) {
 					open = i;
 					break;
