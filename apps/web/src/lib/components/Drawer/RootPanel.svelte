@@ -74,6 +74,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 			songs: SongRow[];
 			activeId: string;
 			plural: boolean;
+			closed: boolean;
 			error: string | null;
 			/** N.67 step 6: what a row says when its record cannot be read. */
 			unreadable: string;
@@ -126,6 +127,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 	songs={songLibrary.songs}
 	activeId={songLibrary.activeId}
 	plural={songLibrary.plural}
+	closed={songLibrary.closed}
 	error={songLibrary.error}
 	unreadable={songLibrary.unreadable}
 	newerIlya={songLibrary.newerIlya}

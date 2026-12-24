@@ -13,8 +13,8 @@
 	 *
 	 * ON THE LEGACY DRIVER, New song and Delete DO NOT RENDER. Six localStorage
 	 * keys have no room for a second song, and a control that cannot work is
-	 * worse than no control. No new string, no apology, no explanation: the door
-	 * shows the one song it has. Delete is withheld on the same rule when there
+	 * worse than no control. The door shows the one song it has, and since lane 185
+	 * it says why the others are out of sight (`closed`). Delete is withheld on the same rule when there
 	 * is only one song left, because there would be no survivor to open.
 	 */
 	import { tick } from 'svelte';
@@ -26,6 +26,8 @@
 		activeId: string;
 		/** False where the driver cannot hold two songs. */
 		plural: boolean;
+		/** The library would not open, so its songs are out of sight and this tab keeps one. */
+		closed: boolean;
 		/** Why the last act on the library did not happen. N.27: never silent. */
 		error: string | null;
 		/**
@@ -47,6 +49,7 @@
 		songs,
 		activeId,
 		plural,
+		closed,
 		error,
 		unreadable,
 		newerIlya,
@@ -171,6 +174,10 @@
 			{/if}
 		{/each}
 	</ul>
+
+	{#if closed}
+		<p class="song-note">{t('storage.libraryClosed', language)}</p>
+	{/if}
 
 	{#if error}
 		<!-- N.27: no act on the library is silent. Unstyled beyond its

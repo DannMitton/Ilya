@@ -7,16 +7,12 @@
  * and `ipaReconstituted` carry the fused string the page prints.
  */
 
+import { isModernVowelLetter } from '@ilya/dictionary';
 import { applyReconstitution } from './reconstitution';
 import { SYNTACTIC_BREAK } from './syntactic-break';
 
-const CYRILLIC_VOWELS = new Set([
-  'а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я',
-  'А', 'Е', 'Ё', 'И', 'О', 'У', 'Ы', 'Э', 'Ю', 'Я',
-]);
-
 export function hasVowel(word: string): boolean {
-  return Array.from(word).some((char) => CYRILLIC_VOWELS.has(char));
+  return Array.from(word).some(isModernVowelLetter);
 }
 
 /** What the merge reads and writes of `pipeline.ts`'s `TranscribedWord`. */
@@ -71,6 +67,15 @@ export function mergeCliticDisplay(transcribedWords: CliticMergeWord[]): void {
       }
       // idx now points to the host (or end of array)
       const hostWord = idx < transcribedWords.length ? transcribedWords[idx] : null;
+
+      // No host on this line («я не / знаю»): an arrow would point at nothing and the sounds would print nowhere (N.204, row n-D9),
+      // so each proclitic prints its own.
+      if (!hostWord) {
+        for (const p of transcribedWords.slice(chainStart, idx)) {
+          p.ipaDisplay = p.ipaContent ?? '';
+          p.ipaReconstituted = applyReconstitution(p.ipaContent ?? '', p.transcriptionLog);
+        }
+      }
 
       if (hostWord) {
         // Merge proclitics in reverse order (closest to host first).

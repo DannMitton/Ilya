@@ -59,8 +59,8 @@ async function stored(id: string): Promise<SongRecord> {
 }
 
 /** A scheduler that writes when it is flushed, whether or not anything was scheduled. */
-function eagerScheduler(run: () => Promise<void>): SaveScheduler {
-	return { schedule: () => {}, flush: run, isPending: () => false, dispose: () => {} };
+function eagerScheduler(run: () => Promise<unknown>): SaveScheduler {
+	return { schedule: () => {}, flush: async () => void (await run()), isPending: () => false, dispose: () => {} };
 }
 
 async function openDoc(id: string): Promise<SongDocument> {

@@ -41,6 +41,7 @@ import {
 } from './library';
 import { createLibraryChannel, type LibraryAnnouncement, type LibraryChannel } from './channel';
 import type { SongSummary, SourceBytes } from './driver';
+import { holdLock, songLock } from './locks';
 import type { KeptReading } from '$lib/omr/stamp';
 import {
 	emptyMetadata,
@@ -210,6 +211,8 @@ export class SongDocument {
 	#base: SongRecord;
 	readonly #scheduler: SaveScheduler;
 	readonly #channel: LibraryChannel;
+	/** Lane 204: while this tab has the song open, a boot in another tab leaves it alone (`migration.ts`). */
+	readonly #openHere: Promise<(() => void) | null>;
 	#teardown: () => void;
 	#primed = false;
 	/**
@@ -224,7 +227,7 @@ export class SongDocument {
 		library: Library,
 		loaded: SongRecord,
 		loadFailure: FailureReason | null,
-		makeScheduler: (run: () => Promise<void>) => SaveScheduler,
+		makeScheduler: (run: () => Promise<boolean>) => SaveScheduler,
 	) {
 		this.#library = library;
 		this.#base = loaded;
@@ -237,6 +240,7 @@ export class SongDocument {
 
 		this.#apply(loaded);
 
+		this.#openHere = holdLock(songLock(this.id), 'shared');
 		this.#scheduler = makeScheduler(() => this.#write());
 		this.#channel = createLibraryChannel((message) => void this.#onRemoteWrite(message));
 
@@ -314,7 +318,7 @@ export class SongDocument {
 		loaded: LoadResult,
 		// A test seam only. Runes are inert under vitest (`ENVIRONMENT.md`), so
 		// no edit schedules a save there; a test supplies the scheduler instead.
-		makeScheduler: (run: () => Promise<void>) => SaveScheduler = createSaveScheduler,
+		makeScheduler: (run: () => Promise<boolean>) => SaveScheduler = createSaveScheduler,
 	): SongDocument {
 		return new SongDocument(library, loaded.record, loaded.reason ?? null, makeScheduler);
 	}
@@ -426,10 +430,11 @@ export class SongDocument {
 		this.#say(dropped, this.#base);
 	}
 
-	async #write(): Promise<void> {
+	/** Answers whether the work is stored, which is what the scheduler asks (`createSaveScheduler`). */
+	async #write(): Promise<boolean> {
 		// Belt beside braces. Nothing schedules a read-only document, and a direct
 		// `flush()` must not get round that either.
-		if (this.readOnly) return;
+		if (this.readOnly) return true;
 		this.saveState = { status: 'saving' };
 		// $state.snapshot IS REQUIRED, NOT TIDINESS. `$state` deeply proxies
 		// plain objects and arrays, IndexedDB writes through the structured
@@ -446,13 +451,14 @@ export class SongDocument {
 			// Cleared only on success, so a failed write keeps the bytes queued
 			// for the retry rather than dropping the singer's score silently.
 			if (this.#pendingSource === source) this.#pendingSource = undefined;
-			this.#base = record;
+			this.#base = { ...record, updatedAt: this.#library.lastSavedAt ?? record.updatedAt };
 			this.saveState = { status: 'saved' };
 			// Announced AFTER the write committed, never before.
-			this.#channel.announce({ songId: this.id, updatedAt: this.#library.lastSavedAt ?? record.updatedAt });
+			this.#channel.announce({ songId: this.id, updatedAt: this.#base.updatedAt });
 		} else {
 			this.saveState = { status: 'failed', reason: outcome.reason };
 		}
+		return outcome.ok;
 	}
 
 	/** Replace every field from a record, without echoing the change back out. */
@@ -571,6 +577,7 @@ export class SongDocument {
 		await this.#scheduler.flush();
 		this.#scheduler.dispose();
 		this.#channel.close();
+		void this.#openHere.then((letGo) => letGo?.());
 		this.#teardown();
 		this.#teardown = () => {};
 	}
@@ -594,6 +601,6 @@ export class SongDocument {
 
 	/** The record as it would be written right now. Step 5's binder reads this. */
 	toRecord(): SongRecord {
-		return recordFromFields(this.#base, this.#snapshot());
+		return recordFromFields({ ...this.#base, name: this.name, source: this.source }, this.#snapshot());
 	}
 }

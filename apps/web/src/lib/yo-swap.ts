@@ -21,3 +21,20 @@ export function swapYoAt(cyrillic: string, cleanIndices: readonly number[]): str
 	}
 	return chars.join('');
 }
+
+/**
+ * The singer's ⟨ё⟩ marks on one word. A mark that says which letter it chose (`to`, written since lane 186) sets that
+ * letter, whatever Ilya now prints. An older mark only says "switched". On a «все» Ilya has since begun to read as всё
+ * (`restoredVse`), it was made on the printed е, so the singer had chosen ё: the word stays всё.
+ */
+export function applyYoToggles(cyrillic: string, toggles: ReadonlyMap<number, 'е' | 'ё' | undefined>, restoredVse = false): string {
+	const letters = Array.from(cyrillic);
+	const swapped = Array.from(swapYoAt(cyrillic, [...toggles.keys()]));
+	const changed = letters.flatMap((c, i) => (c === swapped[i] ? [] : [i]));
+	const wants = [...toggles].sort((a, b) => a[0] - b[0]).map(([, to]) => to ?? (restoredVse ? 'ё' : undefined));
+	changed.forEach((at, k) => {
+		const to = changed.length === wants.length ? wants[k] : undefined;
+		if (to && letters[at].toLowerCase() === to) swapped[at] = letters[at];
+	});
+	return swapped.join('');
+}

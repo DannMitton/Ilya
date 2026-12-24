@@ -14,7 +14,7 @@ import { CARRIED_FIELD, decodeCarried, encodeCarried, readCarriedField, type Lef
 import { joinPages } from './join-pages';
 import { applyUnderlay } from './underlay-song';
 import { voiceNotes } from './underlay-prepare';
-import { markCarriedWords } from './carried-words';
+import { markCarriedWords, markNoteless } from './carried-words';
 import { seatPage, type PageLayout, type RowLayout, type Seams, type UnderlayPage, type WordBox } from './underlay-page';
 import { writeLyrics } from './underlay-words';
 import { setMiscField } from './unread-bars';
@@ -177,7 +177,7 @@ describe('the place holds through the arrival\'s deal', () => {
 describe('the place holds through the join', () => {
 	const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.musicxml`, import.meta.url), 'utf8');
 	const word = (note: number, text: string) => ({ syllables: [{ note, text, syllabic: 'single' as const, sustained: false }] });
-	const stats = { systems: 1, banded: 1, rows: 1, russianRows: 1, systemsRussian: 1, fallback: 0, tokens: 1, units: 1, cuts: { cut: 0, whole: 1, mismatched: 0 }, seated: 1, unseated: 0, words: 1, known: 1, clitics: { folded: 0, left: 0, ownNote: 0 }, dropped: { vowelless: 0, stray: 0 }, extenders: { extender: 0, joint: 0, longDash: 0, marked: 0 }, inkBands: [], skippedNotes: { grace: 0, chord: 0, wouldSkip: { cue: 0, voice2: 0 } }, vowelBoxes: { placed: 0, fallbackNoMatch: 0, fallbackNoVowel: 0 }, counted: { ownNote: [], manyVowels: { cut: [], merged: [] }, perSystem: [], breaches: [] } } as UnderlayPage['stats'];
+	const stats = { systems: 1, banded: 1, rows: 1, russianRows: 1, systemsRussian: 1, fallback: 0, tokens: 1, units: 1, cuts: { cut: 0, whole: 1, mismatched: 0 }, seated: 1, unseated: 0, words: 1, known: 1, clitics: { folded: 0, left: 0, ownNote: 0 }, dropped: { vowelless: 0, stray: 0 }, extenders: { extender: 0, joint: 0, longDash: 0, marked: 0 }, inkBands: [], skippedNotes: { grace: 0, chord: 0, wouldSkip: { cue: 0, voice2: 0 } }, vowelBoxes: { placed: 0, fallbackNoMatch: 0, fallbackNoVowel: 0 }, counted: { ownNote: [], manyVowels: { cut: [], merged: [] }, perSystem: [], breaches: [] }, letterRepairs: [] } as UnderlayPage['stats'];
 	const pageOf = (xml: string, texts: string[], carried?: UnderlayPage['carried']): UnderlayPage => {
 		const notes = voiceNotes(xml).filter((n) => !n.rest);
 		return { systems: [{ written: true, bars: [1, 1], why: null }], words: texts.map((t, i) => word(notes[i].ordinal, t)), ...(carried ? { carried } : {}), stats, ms: { prepare: 0, read: 0, seat: 0 } };
@@ -258,14 +258,14 @@ describe('the place holds through a fold the READER made, through applyUnderlay 
 	});
 });
 
-describe('a token the fold takes is not carried, and its letters are in her text once', () => {
+describe('a syllable no note took is not a left-out word, and its letters are in her text once', () => {
 	const known = new Set(['шумного', 'бала', 'средь']);
 	const pieces: Record<string, string[]> = { шумного: ['шум', 'но', 'го'], бала: ['ба', 'ла'] };
 	const seams: Seams = { isWord: (w) => known.has(w), cut: (w) => pieces[w.toLowerCase()] ?? [w.toLowerCase()] };
 	const row: RowLayout = { id: 0, transform: { scale: 1, pad: 16, angle: 0, width: 1200, height: 42 }, offsetX: 0, offsetY: 265 };
 	const box = (text: string, x0: number, x1: number): WordBox => ({ text, x0: x0 + 16, x1: x1 + 16, y0: 16, y1: 48 });
 
-	it('«шумного» on five notes: «но» is left over and joins «ного»; the field has no entry and the text has the word once', async () => {
+	it('«шумного» on five notes: «но» is left over, the words after it keep their notes, and the text has every word once', async () => {
 		const layout: PageLayout = { width: 1200, height: 1100, unfound: 0, systems: [{ staffSpace: 30, hasBand: true, rows: [row], notes: [100, 200, 300, 400, 500].map((x, i) => ({ id: i, x, bar: 1 })) }] };
 		const seated = seatPage(layout, [[box('Средь', 90, 110), box('шумного', 180, 320), box('бала', 380, 520)]], seams);
 		expect(seated.stats.unseated).toBe(1);
@@ -273,13 +273,11 @@ describe('a token the fold takes is not carried, and its letters are in her text
 		const written = writeLyrics(song([], 5), seated.words);
 		const marked = markCarriedWords(written, { given: seated.words.length, words: [] });
 		expect(marked.xml).not.toContain(CARRIED_FIELD);
-		const text = await lyricsOf(marked.xml);
-		// The text is the text of the file as it is today, with nothing carried, and the word whose token the fold took is in it once.
 		expect(marked.xml).toBe(written);
-		expect(text.split('шумного')).toHaveLength(2);
-		// NOT THIS LANE'S: the fold made «ного» a syllable of two vowels on one note, and the arrival's own deal (lane 3's to remove) then
-		// pushes the last syllable off the last note that held text. Measured here: «ла» is not drawn, with or without this lane.
-		expect(text).toBe('Средь шумного ба');
+		// Until N.204's row K-B1 «но» was glued to «го», the arrival divided «ного» again, and «ла» fell off the last note: «Средь шумного ба».
+		const sung = applyUnderlay([song([], 5)], [{ ...seated, ms: { prepare: 0, read: 0, seat: 0 } }]);
+		const text = await lyricsOf(markNoteless(sung.xmls[0], sung.carried).xml);
+		expect(text).toBe('Средь шумного бала');
 	});
 
 	it('and a word the fold did not take is in her text once, beside it', async () => {

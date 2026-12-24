@@ -68,7 +68,7 @@
 	import {
 		loadStore,
 		saveStore,
-		newVoiceId,
+		duplicateVoice, newVoiceId,
 		// N.73 S3: lifted out of this file so the drawer's voice anchor and
 		// this wizard cannot disagree about whether a voice is calibrated.
 		hasAnyReadings,
@@ -408,15 +408,12 @@
 		phase = to;
 	}
 
-	function createVoice(name: string, fromFormants?: Partial<Record<Vowel, CalibratedFormant>>) {
+	function createVoice(name: string) {
 		const now = new Date().toISOString();
-		const v: StoredVoice = {
-			id: newVoiceId(),
-			name,
-			createdAt: now,
-			updatedAt: now,
-			formants: fromFormants ?? {}
-		};
+		addVoice({ id: newVoiceId(), name, createdAt: now, updatedAt: now, formants: {} });
+	}
+
+	function addVoice(v: StoredVoice) {
 		store.voices.push(v);
 		store.activeId = v.id;
 		profile = { ...v.formants };
@@ -427,7 +424,8 @@
 	function duplicateActiveVoice(name: string) {
 		// A duplicate serves Dann's cases 2 and 3: a style variant you re-take
 		// a few vowels on, or a progress snapshot you leave alone.
-		createVoice(name, $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>);
+		const v = store.voices.find((x) => x.id === store.activeId);
+		if (v) addVoice(duplicateVoice($state.snapshot(v) as StoredVoice, name, $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>));
 	}
 
 	function selectVoice(id: string) {

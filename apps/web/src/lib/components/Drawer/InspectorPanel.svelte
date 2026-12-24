@@ -1,11 +1,11 @@
 <script lang="ts">
 	import type { WordStackData, YoToggle, SyllableOverride } from '$lib/types';
 	import type { DisplayLogEntry } from '@ilya/blurb';
-	import type { DictionaryEntry } from '@ilya/dictionary';
+	import { isModernVowelLetter } from '@ilya/dictionary';
 	import { applyNotationPreferences } from '@ilya/phonology';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
-	import { resolveCardGloss } from '$lib/gloss-resolve'; import { glossToWrite, type ResolvedGloss } from '$lib/text/gloss-edit'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
+	import { glossToWrite, type GlossEdit, type ResolvedGloss } from '$lib/text/gloss-edit'; import DictionaryEntries from './DictionaryEntries.svelte'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
 
 	import { openSyllabify, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils'; import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
 
@@ -27,6 +27,8 @@
 		onspotrecontoggle?: () => void;
 		onrhymetoggle?: () => void;
 		onstressassign?: (syllableIndex: number, source: string) => void;
+		/** Lane 183: she tapped a reading of the DICTIONARY list, or one meaning of it (the text the page is to print). */
+		onreading?: (index: number, meaning: string | undefined, glossaryText: string | undefined) => void;
 		onstressrevert?: () => void;
 		/** Character-level ё toggle: source = provenance, or null to revert. */
 		onyochartoggle?: (charIndex: number, source: string | null) => void;
@@ -38,6 +40,8 @@
 		onreset?: () => void;
 		/** What the song's edit (or, later, the glossary) decides this word's gloss is, in the shown language; undefined where the dictionary decides (row 179). */
 		gloss?: ResolvedGloss;
+		/** The song's own edit of this word, in both languages (`text/gloss-edit.ts`). */
+		glossEdit?: GlossEdit;
 		/** Row 179: the personal glossary, and this word in this song (`document id|line-word`) for the session's "Not now". */
 		glossary?: GlossaryStore; offerScope?: string;
 		/** Callback when the user edits the gloss in the Dictionary panel. */
@@ -46,7 +50,7 @@
 		song?: string;
 	}
 
-	let { word, language, notationPrefs, openSyllabification = false, showStressDiacritics = false, syllableOverride = null, spotReconstituted = false, rhymeSetAside = false, promotedFromClitic = false, yoCharToggles = new Map(), onspotrecontoggle, onrhymetoggle, onstressassign, onstressrevert, onyochartoggle, onsyllableoverride, onsyllableoverrideclear, onreset, gloss, glossary, offerScope = '', onglossoverride, song = '' }: Props = $props();
+	let { word, language, notationPrefs, openSyllabification = false, showStressDiacritics = false, syllableOverride = null, spotReconstituted = false, rhymeSetAside = false, promotedFromClitic = false, yoCharToggles = new Map(), onspotrecontoggle, onrhymetoggle, onstressassign, onstressrevert, onyochartoggle, onsyllableoverride, onsyllableoverrideclear, onreset, gloss, glossEdit, onreading, glossary, offerScope = '', onglossoverride, song = '' }: Props = $props();
 
 	// Whether this word is a proclitic or enclitic (no independent stress).
 	// Declared here, ahead of displayCyrillic below, because it depends only
@@ -261,7 +265,7 @@
 			if (!currentGroup || currentGroup.syllableIndex !== re.syllableIndex) {
 				currentGroup = {
 					syllableIndex: re.syllableIndex,
-					positionKey: getGraysonPositionKey(re.syllableIndex, word.stressIndex),
+					positionKey: getGraysonPositionKey(re.syllableIndex, word.governingStress?.[re.syllableIndex] ?? word.stressIndex),
 					entries: [],
 				};
 				groups.push(currentGroup);
@@ -479,13 +483,14 @@
 	 * Whether a sigil should appear for this entry.
 	 * - е characters are candidates (could become ё)
 	 * - User-toggled positions always show sigil (for undo)
-	 * - Pipeline-confirmed ё characters do NOT show sigil
+	 * - Pipeline-confirmed ё characters do NOT show sigil, except a ё read from its context (lane 186)
 	 */
 	function shouldShowYoSigil(re: RibbonEntry): boolean {
 		if (re.type !== 'character') return false;
 		if (yoCharToggles.has(re.displayLogIndex)) return true;
 		// Use raw entry char (not display char which may have combining acute)
-		const rawChar = re.entry?.char ?? re.char;
+		const rawChar = re.entry?.char ?? re.char; // a ё read from its context (`vse-yo.ts`, `context-reading.ts`) switches back: its е spelling is a word too
+		if (word.yoSource === 'yo-restored' && /^(всё|моём|нём|чём)$/i.test(word.cleanWord)) return rawChar === 'ё' || rawChar === 'Ё';
 		return YO_CANDIDATES.has(rawChar);
 	}
 
@@ -534,11 +539,10 @@
 	}
 
 	// ── Character classification for drag eligibility ────────────
-	const CY_VOWELS_DRAG = new Set('аеёиоуыэюяАЕЁИОУЫЭЮЯ'.split(''));
 	const CY_SIGNS_SET = new Set(['ь', 'ъ', 'Ь', 'Ъ']);
 
 	function isCyVowelChar(ch: string): boolean {
-		return CY_VOWELS_DRAG.has(ch);
+		return isModernVowelLetter(ch);
 	}
 
 	function isCySignChar(ch: string): boolean {
@@ -906,82 +910,6 @@
 		}
 	});
 
-	// ── Dictionary entry formatting helpers ──────────────────────
-
-	/** Get the display gloss for the current language (full or truncated fallback). */
-	function getDictDisplayGloss(entry: DictionaryEntry, lang: Language): string {
-		if (lang === 'fr') {
-			return entry.F || entry.f || entry.E || entry.e || '';
-		}
-		return entry.E || entry.e || '';
-	}
-
-	/** Format POS label from abbreviated dictionary field to readable label. */
-	/** The part of speech in the page's language (walk 5); a code with no key is shown as it came. */
-	const POS = new Set(['noun', 'verb', 'adj', 'adv', 'prep', 'conj', 'pron', 'part', 'intj', 'num', 'det', 'name']);
-	function formatPos(pos: string): string {
-		return POS.has(pos) ? t(`inspector.pos.${pos}`, language) : pos;
-	}
-
-	/** Build the stress-marked Cyrillic for a dictionary entry's lemma. */
-	function getStressedLemma(entry: DictionaryEntry): string {
-		const lemma = entry.l || '';
-		// entry.s absent means "no stress data": treat the same as the type's
-		// own -2 "unknown" sentinel (packages/dictionary/src/types.ts), which
-		// already falls into the unmarked-lemma branch below. Same output either way.
-		const si = entry.s ?? -2;
-		if (si < 0 || !lemma) return lemma;
-		// Find the si-th vowel and insert combining acute after it
-		const vowels = new Set('аеёиоуыэюяАЕЁИОУЫЭЮЯ'.split(''));
-		let vowelCount = 0;
-		for (let i = 0; i < lemma.length; i++) {
-			if (vowels.has(lemma[i])) {
-				if (vowelCount === si) {
-					// ё/Ё are inherently stressed and never marked, the atom ribbon's
-					// rule above. Source Serif 4 draws ё + U+0301 as a rendering artefact:
-					// an и-shaped letter carrying a single dot on the left and an acute
-					// on the right, so the line would show something that is not the word.
-					if (lemma[i] === 'ё' || lemma[i] === 'Ё') return lemma;
-					return lemma.slice(0, i + 1) + '\u0301' + lemma.slice(i + 1);
-				}
-				vowelCount++;
-			}
-		}
-		return lemma;
-	}
-
-	// Derived: all dictionary entries for the current word, with stress-matched entry identified
-	const dictEntries = $derived(word.allDictEntries ?? []);
-	const stressMatchedIdx = $derived.by((): number => {
-		if (dictEntries.length <= 1) return 0;
-		return dictEntries.findIndex(e => e.s === word.stressIndex) ?? 0;
-	});
-
-	/**
-	 * N.14b. An entry is a control only when there is a choice to make and the
-	 * entry names a real syllable. -1 is the monosyllable sentinel and -2 the
-	 * unknown one (packages/dictionary/src/types.ts); neither is somewhere a
-	 * stress can be put.
-	 */
-	function isEntrySelectable(entry: DictionaryEntry): boolean {
-		if (dictEntries.length <= 1) return false;
-		const s = entry.s;
-		return typeof s === 'number' && s >= 0;
-	}
-
-	/**
-	 * Choosing a reading assigns its stress. The source is 'user-dictionary'
-	 * because the dictionary is where this stress came from, and pipeline.ts
-	 * writes the override before the engine runs, so the word re-transcribes
-	 * rather than merely re-marking: го́ре is ˈɡorʲɪ where горе́ is ɡɑˈrʲɛ.
-	 */
-	function handleDictEntryClick(entry: DictionaryEntry): void {
-		const s = entry.s;
-		if (typeof s !== 'number' || s < 0) return;
-		if (s === word.stressIndex) return;
-		onstressassign?.(s, 'user-dictionary');
-	}
-
 </script>
 
 <div
@@ -1053,46 +981,7 @@
 
 					<!-- Full dictionary entry (read-only) -->
 					<div class="dict-entry-cell">
-						{#if dictEntries.length === 0}
-							<p class="dict-entry-missing">{t('inspector.dictEntryMissing', language)}</p>
-						{:else}
-							<!-- N.14b: with more than one reading, each entry is the control that
-							     chooses it. onstressassign re-runs the pipeline, so the vowels
-							     reduce to the new stress and the gloss follows it (pipeline.ts:270). -->
-							{#snippet dictEntryBody(entry: DictionaryEntry)}
-								{@const fullGloss = resolveCardGloss(entry, word.cleanWord, language)}
-								<span class="dict-lemma">{getStressedLemma(entry)}</span>
-								<span class="dict-pos">{formatPos(entry.p || '')}</span>
-								{#if fullGloss}
-									<span class="dict-senses">
-										{#if fullGloss.fallback}<span class="gloss-lang-chip" aria-label={t(fullGloss.source === 'en' ? 'inspector.glossFallbackEN' : 'inspector.glossFallbackFR', language)}>{fullGloss.source === 'en' ? 'EN' : 'FR'}</span>{/if}{#if fullGloss.machine}<span class="dict-machine-sigil"><GlossSigil kind="machine" size={11} /></span>{/if}{fullGloss.text}
-									</span>
-								{:else}
-									<span class="dict-entry-missing">{t('inspector.dictEntryMissing', language)}</span>
-								{/if}
-							{/snippet}
-							{#each dictEntries as entry, ei}
-								{#if isEntrySelectable(entry)}
-									<button
-										type="button"
-										class="dict-entry dict-entry-option"
-										class:stress-matched={ei === stressMatchedIdx}
-										aria-current={ei === stressMatchedIdx ? 'true' : undefined}
-										aria-label={t('inspector.dictChoose', language) + ' ' + getStressedLemma(entry)}
-										onclick={() => handleDictEntryClick(entry)}
-									>
-										{@render dictEntryBody(entry)}
-									</button>
-								{:else}
-									<div class="dict-entry" class:stress-matched={ei === stressMatchedIdx && dictEntries.length > 1}>
-										{@render dictEntryBody(entry)}
-									</div>
-								{/if}
-								{#if ei < dictEntries.length - 1}
-									<div class="dict-entry-divider" aria-hidden="true"></div>
-								{/if}
-							{/each}
-						{/if}
+						<DictionaryEntries {word} {language} edit={glossEdit} shown={gloss?.text ?? word.gloss ?? ''} onchoose={(index, meaning) => onreading?.(index, meaning, glossaryText)} />
 					</div>
 				</div>
 			</div>
@@ -1148,7 +1037,7 @@
 							<!-- Molecule (syllable bounding box) -->
 							<div
 								class="molecule"
-								class:is-stressed={group.syllableIndex === word.stressIndex && !isClitic}
+								class:is-stressed={group.syllableIndex === (word.governingStress?.[group.syllableIndex] ?? word.stressIndex) && !isClitic}
 								class:breathing-source={breathingActive && group.syllableIndex === breathingSource}
 								class:breathing-dest={breathingActive && group.syllableIndex === breathingDest}
 							>
@@ -1215,7 +1104,7 @@
 								<span class="ordinal-num">{group.syllableIndex + 1}</span>
 								{#if canAssignStress}
 									<!-- Lane 178: a clitic's circle is never filled or pressed (no stress mark on clitics, Dann 2026-08-06); it still promotes the word. -->
-									{@const circleStressed = group.syllableIndex === word.stressIndex && !isClitic}
+									{@const circleStressed = group.syllableIndex === (word.governingStress?.[group.syllableIndex] ?? word.stressIndex) && !isClitic}
 									<button
 										class="stress-circle"
 										class:is-stressed={circleStressed}
@@ -1577,7 +1466,6 @@
 	}
 
 	.dict-gloss-field { display: flex; align-items: center; gap: 4px; color: #78716c; }
-	.dict-machine-sigil { margin-right: 0.35em; }
 	.dict-gloss-input {
 		width: 100%;
 		font-family: var(--font-serif);
@@ -1614,99 +1502,6 @@
 	.dict-entry-cell {
 		padding: 0.6rem;
 		background: #F0F3EE;
-	}
-
-	.dict-entry {
-		font-weight: 400;
-	}
-
-	.dict-entry.stress-matched {
-		font-weight: 600;
-	}
-
-	/* N.14b: an entry that can be chosen. Reset to the surrounding type rather
-	   than a button's, so the panel reads as prose until it is touched. */
-	.dict-entry-option {
-		display: block;
-		width: 100%;
-		text-align: left;
-		background: none;
-		border: none;
-		font: inherit;
-		color: inherit;
-		padding: 0.25rem;
-		margin: -0.25rem;
-		border-radius: 3px;
-		cursor: pointer;
-	}
-
-	.dict-entry-option:hover {
-		background: color-mix(in srgb, var(--sage) 12%, transparent);
-	}
-
-	.dict-entry-option:focus-visible {
-		outline: 2px solid var(--sage-jewel);
-		outline-offset: 1px;
-	}
-
-	.dict-entry-option[aria-current='true'],
-	.dict-entry-option[aria-current='true']:hover {
-		cursor: default;
-		background: none;
-	}
-
-	.dict-lemma {
-		display: block;
-		font-family: var(--font-serif);
-		font-size: 0.95rem;
-		font-weight: 600;
-		color: var(--ink-primary);
-		margin-bottom: 0.1rem;
-	}
-
-	.dict-pos {
-		display: block;
-		font-family: var(--font-sans);
-		font-size: 0.7rem;
-		color: var(--ink-tertiary);
-		font-style: italic;
-		margin-bottom: 0.25rem;
-	}
-
-	.gloss-lang-chip {
-		font-family: var(--font-sans);
-		font-size: 0.65rem;
-		font-variant-caps: all-small-caps;
-		letter-spacing: 0.08em;
-		color: var(--ink-tertiary);
-		border: 1px solid var(--ink-tertiary);
-		border-radius: 3px;
-		padding: 0 0.3em;
-		margin-right: 0.45em;
-		vertical-align: 0.08em;
-		font-style: normal;
-	}
-
-	.dict-senses {
-		display: block;
-		font-family: var(--font-serif);
-		font-size: 15px;
-		color: var(--ink-primary);
-		line-height: 1.6;
-	}
-
-	.dict-entry-missing {
-		display: block;
-		font-family: var(--font-serif);
-		font-size: 0.8rem;
-		color: var(--sage-ink);
-		font-style: italic;
-	}
-
-	.dict-entry-divider {
-		height: 1px;
-		background: color-mix(in srgb, var(--sage) 15%, transparent);
-		margin: 0.5rem 0;
 	}
 
 	/* ═══ 3. Organism (ribbon frame) ═════════════════════════════ */
