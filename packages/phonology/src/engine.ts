@@ -466,9 +466,9 @@ export const GraysonEngine = {
       'отлого', 'полого', 'дорого', 'недорого'
     ]);
 
-    if (exceptions.has(cleanWord)) {
-      return false;
-    }
+    if (exceptions.has(cleanWord.replace(/(?<=го)(то|нибудь|либо|таки)$/, ''))) return false;
+    // A particle after the ending leaves it an ending: чего-то [tʃʲɪˈvotʌ], какого-нибудь
+    if (/[ое]го(то|нибудь|либо|таки)$/.test(cleanWord)) return charIndex === cleanWord.search(/го(то|нибудь|либо|таки)$/);
 
     // Check if word ends in -ого or -его
     if (len >= 3) {
@@ -778,7 +778,7 @@ export const GraysonEngine = {
   findYoSyllable(word: string): number {
     const cleanWord = word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase();
     const syllables = this.syllabify(cleanWord);
-    for (let i = 0; i < syllables.length; i++) {
+    for (let i = syllables.length - 1; i >= 0; i--) { // the last: трёхколёсный has two, and the main stress is the second (all 87 such words in the dictionary)
       if (syllables[i].includes('ё')) {
         return i;
       }
@@ -819,6 +819,7 @@ export const GraysonEngine = {
     // Note: For word-initial position, the /j/ glide counts as "preceded by soft"
     const isInterpalatal = isPrecededByPalatalized && isFollowedByPalatalized;
 
+    if (vowel === 'ё') return 'o'; // with or without the main stress: трёх- of трёхколёсный keeps its [o]
     // Always-hard consonants ж, ш, ц (Grayson p. 102-103)
     const isAfterAlwaysHard = ['ж', 'ш', 'ц'].includes(precedingConsonant as string);
 
@@ -838,7 +839,6 @@ export const GraysonEngine = {
         return (ePrecededByEligible && isFollowedByPalatalized) ? 'e' : 'ɛ';
       }
 
-      if (vowel === 'ё') return 'o';
       // и after ж/ш/ц → ɨ (Grayson p. 93-95)
       if (vowel === 'и') return isAfterAlwaysHard ? 'ɨ' : 'i';
       if (vowel === 'ы') return 'ɨ';

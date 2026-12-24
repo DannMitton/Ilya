@@ -49,6 +49,8 @@ import { joinAfterNe } from './ne-join'; import { applyContextReadings, withCont
 import { swapYoAt } from './yo-swap';
 import { rhymeReading, stampRhymePartner } from './rhyme-reading'; import { keepRhymingE } from './rhyme-yo';
 import { autoDetectBoundaries } from './boundaries';
+import { isOExclamation, oGloss } from './text/o-exclamation';
+import { pairReading, transcribePair, type HyphenPair } from './hyphen-pairs';
 import { carryBreaks, cutAlongTypedBreaks, expandHyphenatedParticles, reinsertBreaks, resolveTypedHyphens, resolvesToWord, settleBreaks } from './typed-hyphens';
 import type { KnownForm, ToClean } from './typed-hyphens';
 
@@ -104,7 +106,7 @@ interface PreTranscribeWord {
   /** The other form (not currently displayed) for ё ↔ е toggle. */
   yoAlternateForm: string | null;
   /** True when a clitic has been promoted to independent word via user stress assignment. */
-  promotedFromClitic?: boolean;
+  promotedFromClitic?: boolean; pair?: HyphenPair | null;
 }
 
 /** Word data after engine transcription, used for cross-word assimilation. */
@@ -329,8 +331,10 @@ export function processText(
         const displayLog = buildDisplayLog(tw.transcriptionLog);
 
         // Gloss: clitics use their canonical gloss; regular words use the pipeline (lane 149: with its machine flag)
-        let gloss: string, glossMachine = false;
-        if (tw.isProclitic || tw.isEnclitic) {
+        let gloss: string, glossMachine = false; const ownO = oGloss(transcribedWords.map((w) => w.wordData), wordIdx, tw.isOInterjection);
+        if (ownO) {
+          gloss = ownO[language];
+        } else if (tw.isProclitic || tw.isEnclitic) {
           gloss = extractGloss(GraysonEngine.cliticData.get(tw.cleanWord.toLowerCase())?.gloss ?? null, language);
         } else {
           ({ text: gloss, machine: glossMachine } = formatGlossWithSource(tw.wordData.gloss, tw.wordData.pos, tw.wordData.lemma, tw.cleanWord, language));
@@ -566,8 +570,9 @@ function buildPreTranscribeWord(rawWord: string, suppressYoRestore: boolean = fa
   const typed = resolveTypedHyphens(rawWord.normalize('NFC').replace(/\u0301/g, ''), knownForm, toClean);
   const word = buildResolvedWord(typed.spelling, suppressYoRestore, prev);
   const breaks = carryBreaks(typed.breaks, toClean(typed.spelling), word.cleanWord);
+  const held = typed.found ? null : pairReading(rawWord.normalize('NFC').replace(/\u0301/g, ''), (w) => readSpelling(w).lookup); // two words held by a hyphen (`hyphen-pairs.ts`)
   return {
-    ...word,
+    ...word, ...(held && { stress: held.stress, originalStress: held.stress, stressSource: 'dictionary', originalStressSource: 'dictionary', gloss: held.gloss as string, pair: held.pair }),
     cyrillic: reinsertBreaks(word.cyrillic, breaks, toClean),
     typedBreaks: settleBreaks(word.cleanWord, breaks).kept,
     originalInput: word.originalInput === null ? null : rawWord,
@@ -746,11 +751,8 @@ function transcribeWords(
 
       const isFirstWord = wordIdx === 0;
 
-      // Detect о as interjection vs. preposition
-      const isOWord = cleanLower === 'о';
-      const hasPunctAfter = /[,!]/.test(wordData.punctuation);
-      const isOInterjection =
-        isOWord && (hasPunctAfter || (isFirstWord && !lineEndsWithQuestion));
+      // Detect о as interjection vs. preposition (`text/o-exclamation.ts`)
+      const isOInterjection = isOExclamation(preLine, wordIdx, lineEndsWithQuestion);
 
       const isProclitic =
         !isOInterjection && GraysonEngine.proclitics.has(cleanLower) && !wordData.promotedFromClitic;
@@ -781,13 +783,10 @@ function transcribeWords(
       // Call the engine; a matched line end reads under 'literary' and names its partner on the ⟨и⟩ entry, unless the singer set the rhyme aside
       const partner = rhyme.get(`${lineIdx}-${wordIdx}`);
       const literary = partner !== undefined && !setAside?.has(`${lineIdx}-${wordIdx}`);
-      const engineResult = GraysonEngine.transcribe(
-        cleanWord,
-        effectiveStress,
-        unstressed,
-        procliticPosition,
-        literary ? { ...engineConfig, adjectival: 'literary' } : engineConfig,
-      );
+      const config: EngineConfig = literary ? { ...engineConfig, adjectival: 'literary' } : engineConfig;
+      const engineResult = wordData.pair && wordData.stressSource === 'dictionary'
+        ? transcribePair(cleanWord, wordData.pair, (half, stress) => GraysonEngine.transcribe(half, stress, false, null, config))
+        : GraysonEngine.transcribe(cleanWord, effectiveStress, unstressed, procliticPosition, config);
       if (literary) stampRhymePartner(engineResult.transcriptionLog, partner);
       // Row 106: the engine's own syllables are cut along the typed hyphens, before anything reads them.
       if (wordData.typedBreaks.length > 0) {

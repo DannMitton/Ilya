@@ -17,6 +17,7 @@
  * word carries it and neither door ever sees it (Dann 2026-10-25 23:53: it stays a non-boundary).
  */
 import type { CliticSets } from '../boundaries';
+import { isOExclamation } from './o-exclamation';
 import type { UnitWord } from './syntactic-break-unit';
 
 const JOINING_HYPHEN = /^[-\u2010\u2011]$/;
@@ -27,6 +28,8 @@ export interface PreUnitWord {
 	cleanWord: string;
 	punctuation: string;
 	promotedFromClitic?: boolean;
+	lemma?: string;
+	pos?: string;
 }
 
 /** What the finished-word door reads from a word. */
@@ -41,7 +44,7 @@ export function unitWordsFromPre(words: readonly PreUnitWord[], sets: CliticSets
 	const lineEndsWithQuestion = /\?$/.test(words[words.length - 1]?.cyrillic.trim() ?? '');
 	const clitic = (set: { has(word: string): boolean }, w: PreUnitWord) => set.has(w.cleanWord.toLowerCase()) && !w.promotedFromClitic;
 	return words.map((word, i) => {
-		const isOInterjection = word.cleanWord.toLowerCase() === 'о' && (/[,!]/.test(word.punctuation) || (i === 0 && !lineEndsWithQuestion));
+		const isOInterjection = isOExclamation(words, i, lineEndsWithQuestion);
 		return {
 			isProclitic: !isOInterjection && clitic(sets.proclitics, word),
 			isEnclitic: i > 0 && words[i - 1].punctuation.length === 0 && clitic(sets.enclitics, word),
