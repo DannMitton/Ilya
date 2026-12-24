@@ -37,6 +37,8 @@ describe('LIBRARY_GLOSSES', () => {
   it('lets the exact-form glosses come first', () => {
     expect(page(entry('wicked, evil,…', 'mal', 'adj', 'злой'), 'зло', 'en').text).toBe('evil');
     expect(page(cloud, 'тучка', 'fr').text).toBe('petit nuage');
+    expect(page(entry('theme, subject,…', 'thème, sujet', 'noun', 'тема'), 'тем', 'en').text).toBe('that');
+    expect(page(entry('to eat', 'variante de если', 'verb', 'есть'), 'ели', 'fr').text).toBe('sapin');
   });
 
   it('keeps the circled T on French that is a machine translation', () => {

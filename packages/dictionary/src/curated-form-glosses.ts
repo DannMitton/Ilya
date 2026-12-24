@@ -230,4 +230,7 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['лучший', { en: 'best', fr: 'meilleur' }],  // EN: good; superlative
   ['скорей', { en: 'quickly', fr: 'vite' }],  // EN: fast; the adverb of haste
   ['скорее', { en: 'quickly', fr: 'vite' }],  // EN: fast; the adverb of haste
+  // From the fifty-song trial (24 December 2026).
+  ['тем', { en: 'that', fr: 'celui-là' }],  // EN: theme, subject; a form of тот in every library line
+  ['ели', { en: 'spruce, fir tree', fr: 'sapin' }],  // EN: to eat; the trees in the poems
 ]);

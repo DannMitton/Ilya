@@ -132,6 +132,8 @@ The old text was cut to a fragment, or carried a stray space, bracket, or note f
 | лучший | 2 | good, nice, fine / bon, beau | **best / meilleur** | EN: good; superlative |
 | скорей | 10 | fast, quick / rapide | **quickly / vite** | EN: fast; the adverb of haste |
 | скорее | 3 | fast, quick / rapide | **quickly / vite** | EN: fast; the adverb of haste |
+| тем | 5 | theme, subject / thème, sujet | **that / celui-là** | From the fifty-song trial. A form of тот in all five lines («тем же мёртвым сном», «тем ядом») |
+| ели | 1 | is/to eat / est/manger | **spruce, fir tree / sapin** | From the fifty-song trial. The trees («Не шумите, ели») |
 
 ## Waiting on Dann
 
@@ -163,3 +165,7 @@ Fable would change образ, чистый, and нога now, because "image", 
 ## Found, not fixed: на́до
 
 «надо» is two words. Before мной and мною it means above, and has no stress (12 places). In the other 15 places it means must, and carries a stress: на́до. *Ilya* treats every «надо» as the first, so it prints "above" / « au-dessus de », and prints [nɑdɑ] with no stress. The cause is the clitic list in `packages/phonology/src/engine.ts`. The sound changes with the fix, so it needs its own lane. Poems: `45c9b1d0c5`, `cd6ea3ec30`, `c70fe11b02`, `e10e5bdb03`, `d5ae36ba10`, `2616b2cdae`, `f9b2d62414`.
+
+## Found, not fixed: the exclamation «О!»
+
+«О» prints "about" / « de/sur » in all 166 places. In 114 of them *Ilya* reads it as the exclamation and sings a stressed [o]. By my reading about 99 of those are the exclamation («О милый мой») and 15 are the preposition at the start of a line («О тайнах неба и земли», «О них тогда я позабыл»). The rule in `pipeline.ts` (`isOInterjection`) takes any «о» that opens a line for the exclamation, so those 15 also have the wrong sound. Printing "oh" on that rule alone would put a wrong meaning under them. The sound and the meaning need one fix together.
