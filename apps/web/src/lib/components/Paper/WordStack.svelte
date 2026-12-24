@@ -105,11 +105,10 @@
 	// Lane 149: the gloss-end sigil, a circled T for a machine translation (French), the torso for the singer's own gloss.
 	const glossSigil = $derived(glossSigilFor(word, language, glossOverride !== undefined ? { text: glossOverride, source: glossSource ?? 'song' } : undefined));
 
-	// Show provenance icon only for non-standard sources (not dictionary, supplement, clitic)
+	// Show provenance icon only for non-standard sources (not dictionary, supplement)
 	const showProvenance = $derived(
 		word.stressSource !== 'dictionary' &&
 		word.stressSource !== 'supplement' &&
-		word.stressSource !== 'clitic' &&
 		word.stressSource !== undefined &&
 		!word.latin
 	);

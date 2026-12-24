@@ -76,7 +76,7 @@
    source.         1  lib/components/Drawer/IntakePanel.svelte, lib/score/ingestion/ingest.ts
    station.        1  routes/+page.svelte
    storage.        8  lib/library/notices.ts, lib/library/library.ts, lib/components/Drawer/SongList.svelte
-   stress.         9  `stressSourceLabel`, at the foot of this file
+   stress.         9  no reader: `stressSourceLabel` was removed in N.204, entry 6
    tab.            5  lib/components/DeskHead.svelte, lib/components/Paper/RunningHeader.svelte, lib/insights/InsightsPane.svelte (LEGACY KEY: `tab.markedScore`)
    tempo.          4  lib/tempo/TempoControl.svelte, lib/tempo/TempoReceipt.svelte
    text.           2  lib/components/TextSourceLine.svelte
@@ -3022,22 +3022,4 @@ export function tOrEnglish(key: string, lang: Language): string {
 /** True when the key carries a value in this language. `comment-text.ts` uses it to fall back between registers. */
 export function hasString(key: string, lang: Language): boolean {
 	return !!strings[key]?.[lang];
-}
-
-/**
- * Map a stressSource value to its translated label.
- */
-export function stressSourceLabel(source: string, lang: Language): string {
-	switch (source) {
-		case 'dictionary':       return t('stress.dictionary', lang);
-		case 'supplement':       return t('stress.supplement', lang);
-		case 'yo-rule':          return t('stress.yoRule', lang);
-		case 'yo-restored':      return t('stress.yoRestored', lang);
-		case 'inferred':         return t('stress.inferred', lang);
-		case 'unknown':          return t('stress.unknown', lang);
-		case 'user-dictionary':  return t('stress.userDictionary', lang);
-		case 'user-composer':    return t('stress.userComposer', lang);
-		case 'user-override':    return t('stress.userOverride', lang);
-		default:                 return source;
-	}
 }

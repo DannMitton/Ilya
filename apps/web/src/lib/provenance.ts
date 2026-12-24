@@ -189,7 +189,7 @@ export function buildProvenanceLegend(
 			   ruled rather than incidental. It also drops synthetic pipeline
 			   entries (clitic arrows with negative stressIndex), whose stress
 			   source is irrelevant to the legend. */
-			if (word.isProclitic || word.isEnclitic || word.stressSource === 'clitic') continue;
+			if (word.isProclitic || word.isEnclitic) continue;
 			if (word.stressIndex < 0) continue;
 			if (LEGEND_ORDER.includes(word.stressSource)) {
 				seen.add(word.stressSource);

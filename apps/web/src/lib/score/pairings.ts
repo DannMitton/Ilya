@@ -763,7 +763,7 @@ export function stressAcutedCyrillic(
  *  so the two cannot disagree. */
 function wordTakesAcute(word: WordStackData): boolean {
 	if (word.stressIndex === undefined || word.stressIndex < 0) return false;
-	if (word.stressSource === 'clitic' || word.isProclitic || word.isEnclitic) return false;
+	if (word.isProclitic || word.isEnclitic) return false;
 	return word.stressSource !== 'inferred';
 }
 
