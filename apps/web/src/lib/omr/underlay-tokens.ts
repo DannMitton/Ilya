@@ -51,7 +51,7 @@ export function splitTokens(tokens: readonly Token[], options: SplitOptions = {}
 	for (const token of [...tokens].sort((a, b) => a.x0 - b.x0)) {
 		const text = token.text.trim();
 		if (letters(text) === 0) {
-			const longDash = options.inkHeight !== undefined && kindOf(text) === 'joint' && token.x1 - token.x0 > 0.5 * options.inkHeight;
+			const longDash = token.hyphen !== true && options.inkHeight !== undefined && kindOf(text) === 'joint' && token.x1 - token.x0 > 0.5 * options.inkHeight;
 			// A LONG DASH IS A MARK FOR THE ROW'S WORDS AND A JOINT FOR THE PAGE'S WORDS WHERE THE JOIN TEST PASSES (lane 105,
 			// `docs/sessions/brief-code-long-dash-joins-the-word_r4_2026-12-04.md`). Here it checks nothing and decides one thing: a
 			// hyphen-only box wider than half the ink height keeps its box and its `longDash: true` flag, and its text is '' (an empty
@@ -67,6 +67,8 @@ export function splitTokens(tokens: readonly Token[], options: SplitOptions = {}
 			continue;
 		}
 		const parts = text.split(INTERNAL).filter((p) => p !== '');
+		/** What stands after each part but the last: the mark that ends its word («но,раз» is two words), or a hyphen. */
+		const after = [...text.matchAll(new RegExp(INTERNAL, 'gu'))].map(([run]) => /[,;!?…]/u.exec(run)?.[0] ?? '-');
 		if (parts.length === 1) {
 			out.push({ ...token, text });
 			continue;
@@ -83,7 +85,7 @@ export function splitTokens(tokens: readonly Token[], options: SplitOptions = {}
 		let x = token.x0;
 		let at = 0;
 		parts.forEach((p, i) => {
-			const label = i < parts.length - 1 ? `${p}-` : p;
+			const label = i < parts.length - 1 ? `${p}${after[i]}` : p;
 			const mine = own ? own.slice(at, at + letters(p)) : [];
 			at += letters(p);
 			if (own && mine.length > 0) {

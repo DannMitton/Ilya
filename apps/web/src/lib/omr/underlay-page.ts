@@ -45,6 +45,7 @@ import { sewWordsAndLeftOut, type LeftOutWord, type Word } from './underlay-word
 import { dashJoins, type DashEntry, type DashRun } from './underlay-dash-join';
 import { joinGaps, verseWord } from './underlay-gap-join';
 import { dropDoubles } from './underlay-doubles';
+import { withHyphens, type Bar } from './underlay-hyphens';
 import { joinSplinters } from './underlay-splinters';
 import { boxesApart, splitAfterShortI } from './underlay-run-together';
 
@@ -67,6 +68,8 @@ export interface RowLayout {
 	/** Where the row's crop stands on the page, in page pixels. */
 	offsetX: number;
 	offsetY: number;
+	/** The row's flat bars of ink, in the framed row's pixels, among them its hyphens (`underlay-hyphens.ts`). */
+	bars?: Bar[];
 }
 
 export interface SystemLayout {
@@ -241,7 +244,7 @@ const knownWords = (words: readonly string[], isWord: (word: string) => boolean)
 
 /** A reader's answer for a row, back on the page: tokens in page pixels. */
 export function pageTokens(row: RowLayout, words: readonly WordBox[], boxes?: VowelBoxCounts): Token[] {
-	const raw = words.map((w): Token => {
+	const raw = withHyphens(words, row.bars).map((w): Token => {
 		const b = unframeBox(row.transform, w);
 		// The letter boxes are taken back to the page as the word's box is: `unframeBox`, then the row's offset (row 181 B0 step 1).
 		const syms = w.symbols?.map((y) => {
@@ -250,7 +253,7 @@ export function pageTokens(row: RowLayout, words: readonly WordBox[], boxes?: Vo
 		});
 		// A letterless box keeps its top and foot in the framed row's pixels, where the ink band is the same for every row (lane 105, the long-dash log).
 		const ys = /\p{L}/u.test(w.text) ? {} : { y0: w.y0, y1: w.y1 };
-		return { text: w.text, x0: b.x0 + row.offsetX, x1: b.x1 + row.offsetX, ...(syms ? { syms } : {}), ...ys };
+		return { text: w.text, x0: b.x0 + row.offsetX, x1: b.x1 + row.offsetX, ...(syms ? { syms } : {}), ...ys, ...(w.hyphen ? { hyphen: true as const } : {}) };
 	});
 	// The row's ink height on the page, for the dash that is a mark and not a joint.
 	const inkHeight = DEFAULT_INK_HEIGHT / row.transform.scale;
