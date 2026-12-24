@@ -147,3 +147,19 @@ describe('a word and its particle', () => {
 		expect(words('кто - же')[2].isEnclitic).toBe(false);
 	});
 });
+
+/** Lane 186: pairs of two words take a written gloss (`curated-compound-glosses.ts`); a word said twice takes its own. */
+describe('the meaning of a pair', () => {
+	it.each([['Мать-земля', 'mother earth'], ['Баю-баю,', 'hushaby'], ['Ей-ей,', 'truly, I swear'], ['Приютно-мирный', 'snug and peaceful']])('«%s» is "%s"', (typed, gloss) => {
+		expect(words(typed)[0].gloss).toBe(gloss);
+	});
+
+	it('a word said twice has the meaning of the word', () => {
+		expect(words('тихо-тихо')[0].gloss).toBe(words('тихо')[0].gloss);
+		expect(words('тихо')[0].gloss).not.toBe('');
+	});
+
+	it('a pair no source supports stays blank', () => {
+		expect(words('Лёли-лёли,')[0].gloss).toBe('');
+	});
+});

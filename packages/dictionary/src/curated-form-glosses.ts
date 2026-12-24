@@ -17,9 +17,12 @@
  * the word card lists the other.
  */
 
+import { CURATED_COMPOUND_GLOSSES } from './curated-compound-glosses';
 import type { BilingualGloss } from './types';
 
-export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
+export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map<string, BilingualGloss>([
+  // Hyphenated pairs (lane 186), keyed as the page's word is: the letters, with no hyphen
+  ...CURATED_COMPOUND_GLOSSES.map(([word, gloss]) => [word.replace(/-/g, ''), gloss] as [string, BilingualGloss]),
   ['алой', { en: 'crimson, scarlet', fr: 'vermeil, écarlate' }],  // FR: aloe; poems mean scarlet
   ['аль', { en: 'or, perhaps', fr: 'ou bien' }],  // EN: name diminutive; poems mean or
   ['бай', { en: 'hushaby', fr: 'dodo' }],  // Lullaby word, not verb; FR truncated

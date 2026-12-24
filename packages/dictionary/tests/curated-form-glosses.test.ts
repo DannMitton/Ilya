@@ -37,4 +37,9 @@ describe('CURATED_FORM_GLOSSES', () => {
       expect(CURATED_GLOSSES.has(k), k).toBe(false);
     }
   });
+
+  it('holds the hyphenated pairs under the letters the page keeps (lane 186)', () => {
+    expect(formatGlossWithSource('', '', '', 'МатьЗемля', 'en').text).toBe('mother earth');
+    expect(formatGlossWithSource('', '', '', 'баюбаю', 'fr').text).toBe('dodo');
+  });
 });

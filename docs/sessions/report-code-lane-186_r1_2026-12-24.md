@@ -209,10 +209,12 @@ particle now wins for the hosts listed in `hyphen-compound.ts` and before -ка 
 nouns, because a score divides them so. «ли» and «же» that now split off a listed host move the place of the words after them,
 so a mark a singer saved later on such a line could land on the wrong word. No library poem has such a word.
 
-**Left:** 76 compounds without a particle («Мать-земля», «Баю-баю», «Ей-ей») have a stress but no meaning, 22 more hyphenated words
-(«Приютно-мирный», «татаре-то») have no stress either, and the first «то»
-of «то … то» prints "that", not "now".
+**Then the pairs («Мать-земля», «Баю-баю», «Ей-ей»):** 64 pairs in 94 places have a meaning, each read in its line, with its source or
+its two halves (`table-lane-186-pair-glosses_r1_2026-12-24.md`). The French is a draft for Dann. «Лёли-лёли» and «ку-гу» stay blank,
+because no source supports a meaning. A word said twice («тихо-тихо») takes the word's own meaning. No IPA moved.
+
+**Left:** 22 hyphenated words («Приютно-мирный») have no stress, and the first «то» of «то … то» prints "that", not "now".
 
 **Tests:** web 8,031 passed and 6 skipped, with 2 INSIGHTS baseline failures explained (one fixture holds «то»), retaken, and passing;
 type check 0 errors; Playwright core-loop, french-gloss-sigil, poem-library, and vse-yo, 45 passed. `voice/engine/analyze.test.ts` and
-the rest of Playwright were not rerun. The desk has not checked these commits.
+the rest of Playwright were not rerun. The desk has not checked these commits. After the pairs: web 8,039 passed and 6 skipped, dictionary 300 passed, type check 0 errors; no browser test was run for them.

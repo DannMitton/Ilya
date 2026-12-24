@@ -192,7 +192,13 @@ export function readByParts<W extends BuiltWord>(token: string, whole: W, t: Par
 		return { letters: w.cleanWord, stress: t.isProclitic(w.cleanWord.toLowerCase()) ? -1 : w.stress };
 	};
 	const fields = compoundFields(compoundParts(token, whole.cleanWord, read, t.toClean)) as Partial<W>;
-	if (!p) return fields;
+	if (!p) {
+		// A word said twice («далеко-далеко») has the word's meaning. The pairs of two words are in `curated-compound-glosses.ts`.
+		const [first, second, more] = token.split(HYPHEN);
+		if (more !== undefined || second === undefined || t.toClean(first).toLowerCase() !== t.toClean(second).toLowerCase()) return fields;
+		const { gloss, pos, lemma, isHomograph, lookupWord } = t.build(first);
+		return { ...fields, gloss, pos, lemma, isHomograph, lookupWord };
+	}
 	// «а-то» is а то, "or else", which the dictionary holds as an entry of its own.
 	const phrase = offer ? t.build('нате') : p.particle === 'то' && BEFORE_STRESSED_TO.has(p.word) ? t.build(`${p.word} то`) : null;
 	const { gloss, pos, lemma, isHomograph, lookupWord } = phrase?.gloss ? phrase : t.build(p.host);
