@@ -41,6 +41,7 @@
  * rather than guesses; anything refused leaves the bar as homr wrote it.
  */
 
+import { countBeams, type BeamCount } from './beam-count';
 import { readDigit, type MarkMask, type TemplateMark } from './tuplet-digits';
 
 /** A greyscale page: one byte a pixel, 0 black, 255 white. */
@@ -475,6 +476,10 @@ export interface OverNotes {
 	centres: number[];
 	/** The centres of marks above the staff a little wider than a numeral: a number joined to the staff's top line. */
 	wide: number[];
+	/** Where a 3 stands over a mark of its own size: a triplet inside a triplet, if the beams agree. */
+	nested: number[];
+	/** For each note given, the beams on its left and on its right (`beam-count.ts`). */
+	beams: BeamCount[];
 	space: number | null;
 }
 
@@ -511,10 +516,11 @@ export function readWord(word: Word, space: number, templates: readonly Template
 
 /** Looks over a bar's notes for printed tuplet numbers. */
 export function lookOverNotes(page: GreyPage, notes: readonly { x: number; y: number }[], templates: readonly TemplateMark[]): OverNotes {
-	if (notes.length === 0) return { numbers: [], centres: [], wide: [], space: null };
+	const nothing: OverNotes = { numbers: [], centres: [], wide: [], nested: [], beams: [], space: null };
+	if (notes.length === 0) return nothing;
 	const y = notes.reduce((s, n) => s + n.y, 0) / notes.length;
 	const space = staffSpace(page, notes.map((n) => n.x), y);
-	if (space === null) return { numbers: [], centres: [], wide: [], space: null };
+	if (space === null) return nothing;
 	const { words, centres, wide, numerals } = markWords(page, notes, space);
 	const box = (w: Word) => ({ x0: w.x0, x1: w.x1, y0: Math.min(...w.marks.map((k) => k.y0)), y1: Math.max(...w.marks.map((k) => k.y1)) });
 	const numbers: ReadNumber[] = [];
@@ -547,7 +553,16 @@ export function lookOverNotes(page: GreyPage, notes: readonly { x: number; y: nu
 		if (mixed) continue;
 		numbers.push({ ...read, x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2 });
 	}
-	return { numbers, centres, wide, space };
+	// The lower number of a triplet inside a triplet often touches the staff, so its shape is not asked for: a mark of
+	// the 3's own size, centred under it. `nestedTriplet` believes it only where the beams divide the notes to match.
+	const nested = words.filter((w) => readWord(w, space, templates)?.n === 3).flatMap((w) => {
+		const a = box(w);
+		const middle = (b: { x0: number; x1: number }) => (b.x0 + b.x1) / 2;
+		const like = (p: number, q: number) => Math.abs(p - q) <= 0.25 * space;
+		const under = numerals.some((b) => b.y0 > a.y1 && b.y0 - a.y1 < 3 * space && like(middle(a), middle(b)) && like(a.x1 - a.x0, b.x1 - b.x0) && like(a.y1 - a.y0, b.y1 - b.y0));
+		return under ? [middle(a)] : [];
+	});
+	return { numbers, centres, wide, nested, beams: countBeams(page, notes, space), space };
 }
 
 /**

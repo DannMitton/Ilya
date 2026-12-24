@@ -16,7 +16,7 @@ import type { AnalyzedScore } from './analysis-types';
 import { arcOutline, slurArcOutline } from './arc-outline';
 import { slurCurve, slurInsets, slurLawSp, slurShapeAt, SLUR_RISE_CAP_SP, SLUR_RISE_PER_H, SLUR_SKEWS } from './slur-curve';
 import { escAttr, slurEndKey } from './printed-marks';
-import { numeralBox, type BracketRec } from './tuplet-bracket';
+import { numeralBox, OVER_INNER, type BracketRec } from './tuplet-bracket';
 import type { PreparedSmuflFont, RequiredGlyphName } from './smufl-metadata';
 import type { NoteBase, Pitch, SlurEnd, VocalLineEvent } from './types';
 
@@ -594,6 +594,7 @@ export function planPrintedSlurs(
     if (run && clearBrackets.length === 0) {
       const apex = slurCurve({ x1: g.x1, y1: g.y1, x2: g.x2, y2: g.y2, h: g.depth, skew: g.skew }).apex;
       run.yBr = Math.min(run.yBr, apex - 8);
+      for (const br of brackets) if (br !== run && br.from <= run.from && run.to <= br.to) br.yBr = Math.min(br.yBr, run.yBr - OVER_INNER);
     }
     // For a half the slur's identity is the real end's event.
     const id = end.type === 'start' ? ev.id : (end.partnerEventId ?? ev.id);

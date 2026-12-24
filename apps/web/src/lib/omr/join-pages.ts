@@ -61,6 +61,9 @@
 
 import { completeTriplets, readMetre, type PageLook } from './triplets';
 import { barTicks, lengthOf, withMissedDot, withMissedLastRest, withoutExtraFlag, withoutSignReadAsNote } from './misread-bar';
+import type { BeamCount } from './beam-count';
+import { nestedTriplet, valuesByBeams } from './beamed-bar';
+import { isGrace } from './note-kinds';
 import { barFacts, barOfWindow, labelOf, agreed, staffLengths, settleMetres, twoReaders, timeElement, witness, type MetreSeen, type Proposal, type Q } from './metre-witness';
 
 /** One element found in a fragment of XML, with its place in that fragment. */
@@ -292,6 +295,13 @@ function rewriteMeasure(measure: string, number: number, state: InForce, firstOf
 	// The bar without the sign stands only where it is then full, as it is or as tuplets.
 	if (signed && triplets.rule === null && lengthOf(signed) !== full) triplets = tuplets(children);
 	// The piano fills the bar and no tuplet does: a slip in one note or rest is what is left (`misread-bar.ts`).
+	// The piano fills it and the page's beams say what was misread (`beamed-bar.ts`).
+	if (triplets.rule === null && full !== null && pianoFills && lengthOf(children) !== full && look) {
+		const page = look(children.filter((t) => /^<note[\s>]/.test(t) && !isGrace(t)));
+		const values = valuesByBeams(children, page, full);
+		const nested = values ? { children: values, divisions: null } : nestedTriplet(children, page, full, state.divisions ?? 1);
+		if (nested) triplets = { ...nested, rule: 'page' };
+	}
 	// A missed last rest moves no sung note, so one staff of the piano is enough for it.
 	if (triplets.rule === null && full !== null && others.some(fills)) {
 		const bar = triplets.children;
@@ -474,7 +484,7 @@ export function placeOf(note: string): { x: number; y: number } | null {
 export type LookAtPage = (
 	page: number,
 	notes: readonly { x: number; y: number }[],
-) => { numbers: { n: number; m: number | null; x: number }[]; centres: number[]; wide?: number[] } | null;
+) => { numbers: { n: number; m: number | null; x: number }[]; centres: number[]; wide?: number[]; nested?: number[]; beams?: BeamCount[] } | null;
 
 /**
  * Every note's place, a note homr gave no place taking one between its placed
@@ -576,6 +586,8 @@ export function joinPages(pages: readonly string[], look?: LookAtPage, metres?: 
 								numbers: seen.numbers.map((n) => ({ n: n.n, m: n.m, at: notesAt(xs, n.x) })),
 								marksAt: seen.centres.map((c) => notesAt(xs, c)),
 								wideAt: seen.wide?.map((c) => notesAt(xs, c)),
+								nestedAt: seen.nested?.map((c) => notesAt(xs, c)),
+								beams: seen.beams,
 							};
 						}
 					: undefined;

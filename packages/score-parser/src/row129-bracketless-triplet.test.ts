@@ -155,6 +155,20 @@ describe('a group under a number is told by its time, not by a count of notes (l
 		expect(split('eeeee')).toEqual(['eee', 'ee']);
 	});
 
+	it('draws a triplet inside a triplet: a bracketed 3 over a bare 3, and the inner beam stops between them (Mussorgsky, «Где ты, звёздочка?», bar 5)', async () => {
+		const outer = `<time-modification><actual-notes>3</actual-notes><normal-notes>2</normal-notes><normal-type>eighth</normal-type></time-modification>`;
+		const side = (step: string) => note(step, 4, '16th', 4, outer);
+		// Durations in thirds of a division are not whole, so the inner notes run in 72 divisions to the quarter.
+		const inner = (step: string) => note(step, 4, '16th', 8, trip(9, 4), '<tuplet><tuplet-actual><tuplet-number>3</tuplet-number></tuplet-actual></tuplet>');
+		const seven = [side('B'), side('B'), inner('B'), inner('B'), inner('B'), side('A'), side('B')].join('').replace(/<duration>4</g, '<duration>12<');
+		const svg = await render(doc(seven + '<note><rest/><duration>216</duration><type>half</type><dot/></note>').replace('<divisions>24<', '<divisions>72<'));
+		const [low, high] = groups(svg).sort((a, b) => b.y - a.y);
+		expect([low.n, low.lines, high.n, high.lines]).toEqual([3, 0, 3, 4]);
+		expect(low.y - high.y).toBeGreaterThanOrEqual(11);
+		expect((svg.match(/data-beam-level="1"/g) ?? []).length).toBe(1);
+		expect((svg.match(/data-beam-level="2"/g) ?? []).length).toBe(3);
+	});
+
 	it('draws one 3 over a half and a quarter, and the dot of a dotted rest', async () => {
 		const pair = note('B', 4, 'half', 32, T3) + note('B', 4, 'quarter', 16, T3);
 		expect(groups(await render(doc(pair + pair))).map((x) => x.n)).toEqual([3, 3]);

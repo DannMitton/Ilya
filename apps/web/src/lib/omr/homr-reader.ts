@@ -34,7 +34,7 @@
  * `scripts/copy-ort-wasm.mjs` copies them from the installed onnxruntime-web.
  */
 import type { Progress, Recognizer } from 'homr-web';
-import { joinPages } from './join-pages';
+import { joinPages, type LookAtPage } from './join-pages';
 import { lookOverNotes, type GreyPage } from './tuplet-number';
 import { loadTemplates, type TemplateMark } from './tuplet-digits';
 import { OMR_MODEL } from './stamp';
@@ -187,7 +187,7 @@ export const decodeRegionInBrowser: DecodeRegion = async (image, region) => {
 const LOOK_MARGIN = 640;
 
 /** What the page shows over one bar, in page pixels: as `joinPages`'s `look` answers. */
-type Seen = { numbers: { n: number; m: number | null; x: number }[]; centres: number[]; wide: number[] };
+type Seen = NonNullable<ReturnType<LookAtPage>>;
 
 /**
  * Joins the pages, looking at the page images for printed tuplet numbers
@@ -242,7 +242,8 @@ export async function joinLookingAtPages(
 				continue;
 			}
 			const over = lookOverNotes(part, q.notes.map((n) => ({ x: n.x - dx, y: n.y - dy })), known);
-			answers.set(k, over.space === null ? null : { numbers: over.numbers.map((n) => ({ ...n, x: n.x + dx })), centres: over.centres.map((c) => c + dx), wide: over.wide.map((c) => c + dx) });
+			const across = (xs: readonly number[]) => xs.map((c) => c + dx);
+			answers.set(k, over.space === null ? null : { numbers: over.numbers.map((n) => ({ ...n, x: n.x + dx })), centres: across(over.centres), wide: across(over.wide), nested: across(over.nested), beams: over.beams });
 		}
 	}
 	const all = [...answers.values()].filter((a): a is Seen => a !== null);

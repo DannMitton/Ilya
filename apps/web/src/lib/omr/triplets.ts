@@ -95,6 +95,8 @@
  * so it runs the same in the browser and in vitest.
  */
 
+import type { BeamCount } from './beam-count';
+
 /** A fraction of a whole note, kept in lowest terms. */
 interface Frac {
 	n: number;
@@ -168,6 +170,10 @@ export interface Ratio {
 	m: number;
 	/** The m notes are of the next smaller value: two halves in the space of three quarters, the older way to print a duplet in 6/4. */
 	halved?: true;
+	/** The number printed, where it is not n: a triplet inside a triplet is nine in the space of four, printed 3. */
+	printed?: number;
+	/** The value the number counts, where it is not the note's own: seven sixteenths under one 3 are a triplet of eighths. */
+	of?: string;
 }
 
 /** What a tuplet does to a note's length: m/n, or half of that where the m notes are of the next smaller value. */
@@ -274,6 +280,10 @@ export interface PageReading {
 	marksAt: number[];
 	/** Where a mark a little wider than a numeral stands above the staff. Asked only over a bar too short that the piano fills, and beside a number read in the same bar. */
 	wideAt?: number[];
+	/** Where a 3 stands over a mark of its own size. */
+	nestedAt?: number[];
+	/** The beams on each side of each note. */
+	beams?: BeamCount[];
 }
 export type PageLook = (notes: readonly string[]) => PageReading | null;
 
@@ -284,8 +294,10 @@ function makeTuplet(note: string, scale: number, ratio: Ratio): string {
 	let out = note.replace(/<duration>\s*\d+\s*<\/duration>/, `<duration>${(dur * scale * by.n) / by.d}</duration>`);
 	// MusicXML counts both sides in one value: two halves for three quarters are four quarters for three, and the number printed is still 2.
 	const smaller = ratio.halved ? HALF_OF[/<type>\s*([^<\s]+)/.exec(note)?.[1] ?? ''] : undefined;
-	const tm = `<time-modification><actual-notes>${ratio.halved ? 2 * ratio.n : ratio.n}</actual-notes><normal-notes>${ratio.m}</normal-notes>${smaller ? `<normal-type>${smaller}</normal-type>` : ''}</time-modification>`;
-	if (smaller) out = out.replace('</note>', `<notations><tuplet><tuplet-actual><tuplet-number>${ratio.n}</tuplet-number></tuplet-actual></tuplet></notations></note>`);
+	const counted = smaller ?? ratio.of;
+	const tm = `<time-modification><actual-notes>${ratio.halved ? 2 * ratio.n : ratio.n}</actual-notes><normal-notes>${ratio.m}</normal-notes>${counted ? `<normal-type>${counted}</normal-type>` : ''}</time-modification>`;
+	const printed = smaller ? ratio.n : ratio.printed;
+	if (printed) out = out.replace('</note>', `<notations><tuplet><tuplet-actual><tuplet-number>${printed}</tuplet-number></tuplet-actual></tuplet></notations></note>`);
 	out = out.replace(/(<type>[^<]*<\/type>(?:\s*<dot\s*\/>)*)/, `$1${tm}`);
 	return out;
 }
@@ -434,6 +446,12 @@ export function completeTriplets(
 	// The bar check: whatever the page and the rules make of the bar is kept only where it then fits the metre.
 	const after = notes.reduce((s, r, i) => add(s, change[i] && !byPage[i] ? mul(r.written, shrink(change[i]!)) : r.written), ZERO);
 	if (!eq(after, bar)) return unchanged;
+	return { ...withRatios(children, change, divisions), rule };
+}
+
+/** The bar's children with each sounding note made the tuplet given for it, and the divisions they then run in, or null where those stay. */
+export function withRatios(children: readonly string[], change: readonly (Ratio | null)[], divisions: number): { children: string[]; divisions: number | null } {
+	const sounding = children.filter((t) => TIMED.test(t) && !/<grace[\s/>]/.test(t));
 	// Each changed duration times m/n must be a whole number of divisions: else every duration is multiplied first.
 	let scale = 1;
 	sounding.forEach((t, i) => {
@@ -452,8 +470,8 @@ export function completeTriplets(
 		const ratio = change[i];
 		return ratio ? makeTuplet(t, scale, ratio) : scaleDuration(t, scale);
 	});
-	if (scale === 1) return { children: out, rule, divisions: null };
+	if (scale === 1) return { children: out, divisions: null };
 	const first = out.findIndex((t) => TIMED.test(t));
 	out.splice(first, 0, `<attributes><divisions>${divisions * scale}</divisions></attributes>`);
-	return { children: out, rule, divisions: divisions * scale };
+	return { children: out, divisions: divisions * scale };
 }

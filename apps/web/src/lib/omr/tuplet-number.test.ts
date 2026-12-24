@@ -360,7 +360,16 @@ describe('lookOverNotes', () => {
 		expect(lookOverNotes(page(28, 300, [{ art: two, x: 434, y: 440 }]), NOTES, TEMPLATES).wide).toEqual([]);
 	});
 
+	it('says where a 3 stands over a mark of its own size, a triplet inside a triplet (Mussorgsky, «Где ты, звёздочка?», bar 5)', () => {
+		const at = (marks: { art: readonly string[]; x: number; y: number }[]) => lookOverNotes(page(28, 300, marks), NOTES, TEMPLATES).nested;
+		const [upper, lower] = [{ art: JURGENSON_3, x: 434, y: 170 }, { art: JURGENSON_3, x: 434, y: 240 }];
+		expect(at([upper, lower])).toHaveLength(1);
+		expect(Math.abs(at([upper, lower])[0] - 450)).toBeLessThan(2);
+		expect(at([lower])).toEqual([]);
+		expect(at([upper, { ...lower, x: 480 }])).toEqual([]);
+	});
+
 	it('reads nothing where nothing is printed', () => {
-		expect(lookOverNotes(page(28, 300, []), NOTES, TEMPLATES)).toEqual({ numbers: [], centres: [], wide: [], space: 28 });
+		expect(lookOverNotes(page(28, 300, []), NOTES, TEMPLATES)).toEqual({ numbers: [], centres: [], wide: [], nested: [], beams: NOTES.map(() => ({ left: null, right: null })), space: 28 });
 	});
 });

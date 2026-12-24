@@ -51,7 +51,7 @@ import { smuflFontSizePx, type PreparedSmuflFont, type RequiredGlyphName } from 
 import { chooseClef, type RenderClef } from './clef-select';
 import { drawMarkings, type MarkingsResult } from './markings';
 import { escAttr, escText, isReadScan } from './printed-marks';
-import { bracketMarkup, bracketSpan, tupletGroups, type BracketRec } from './tuplet-bracket';
+import { bracketMarkup, bracketOver, isInnerTriplet, tupletGroups, type BracketRec } from './tuplet-bracket';
 import { clipRun } from './tacet-run';
 import { drawDerivedSlurs, drawPrintedSlurs, drawTies, planPrintedSlurs, type ArcCtx } from './ties-and-slurs';
 import { estimateCyrillicWidthPx, estimateIpaWidthPx } from './underlay-widths';
@@ -1931,7 +1931,7 @@ export function renderAnalyzedStaff(
   const beamStemById = new Map<string, { sx: number; tipY: number; up: boolean; group: object }>();
   const beamParts: string[] = [];
   {
-    interface BeamNote { id: string; x: number; noteY: number; flags: number }
+    interface BeamNote { id: string; x: number; noteY: number; flags: number; inner: boolean }
     let group: BeamNote[] = [];
     // `undefined` means "no acoustic data, settle the direction positionally
     // at flush"; a boolean is a semantic direction already known per note.
@@ -1967,7 +1967,7 @@ export function renderAnalyzedStaff(
         while (i < notes.length) {
           if (notes[i].flags < level) { i++; continue; }
           let j = i;
-          while (j + 1 < notes.length && notes[j + 1].flags >= level) j++;
+          while (j + 1 < notes.length && notes[j + 1].flags >= level && (level === 1 || notes[j].inner === notes[j + 1].inner)) j++; // an inner triplet's own beams stop at its ends
           let xa: number;
           let xb: number;
           if (j > i) {
@@ -2026,7 +2026,7 @@ export function renderAnalyzedStaff(
       if (key !== groupKey) flush();
       groupKey = key;
       groupUp = a ? a.timbre === 'close' : undefined;
-      group.push({ id: ev.id, x: nx, noteY: yFor(ev.pitch), flags });
+      group.push({ id: ev.id, x: nx, noteY: yFor(ev.pitch), flags, inner: isInnerTriplet(ev.duration.tuplet) });
     }
     flush();
   }
@@ -2216,11 +2216,9 @@ export function renderAnalyzedStaff(
             minY = Math.min(minY, beamed ? beamed.tipY : y - stemLen);
           }
         }
-        const yBr = minY - 8;
-        highestInk = Math.min(highestInk, yBr);
-        const { xa, xb, midX, bare } = bracketSpan(run, beamStemById);
-        const from = placed.indexOf(run[0]);
-        brackets.push({ from, to: from + run.length - 1, xa, xb, midX, yBr, n: t.printed ?? t.actualNotes, thickness: tupletT, bare });
+        const bracket = bracketOver(run, placed.indexOf(run[0]), minY, t.printed ?? t.actualNotes, tupletT, beamStemById, brackets);
+        highestInk = Math.min(highestInk, bracket.yBr);
+        brackets.push(bracket);
       }
     }
   }
