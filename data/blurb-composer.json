@@ -1371,6 +1371,28 @@
       },
       "standalone": true
     },
+    "loanword-113": {
+      "en": {
+        "template": "In this loanword, sing ⟨{char}⟩ as [{ipa}].",
+        "citation": "p. 113"
+      },
+      "fr": {
+        "template": "Dans ce mot d’emprunt, chantez ⟨{char}⟩ comme [{ipa}].",
+        "citation": "p. 113"
+      },
+      "standalone": true
+    },
+    "loanword-235": {
+      "en": {
+        "template": "In this loanword, sing ⟨{char}⟩ as [{ipa}].",
+        "citation": "p. 235"
+      },
+      "fr": {
+        "template": "Dans ce mot d’emprunt, chantez ⟨{char}⟩ comme [{ipa}].",
+        "citation": "p. 235"
+      },
+      "standalone": true
+    },
     "geminate-single:loanword": {
       "en": {
         "template": "In this loanword, sing the doubled consonant as one.",

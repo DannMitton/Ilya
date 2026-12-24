@@ -37,7 +37,7 @@
 	import { sameWords } from '$lib/text/same-words';
 	import { lyricsInPoemLines } from '$lib/text/relining';
 	import { poemOffer } from '$lib/text/poem-offer.svelte'; import { scanBanners } from '$lib/score/scan-banner-state.svelte'; import { LoupeSwipe } from '$lib/score/loupe-swipe.svelte'; import { poemJoin } from '$lib/text/poem-join.svelte'; import { loupePrint } from '$lib/score/loupe-print.svelte'; import { joinDeps, printDeps } from '$lib/score/loupe-print-wiring'; import ScanBanner from '$lib/components/Drawer/ScanBanner.svelte'; import WordlessHint from '$lib/components/WordlessHint.svelte';
-	import { survivingGlosses } from '$lib/text/gloss-survival'; import { resolvedGlosses, withGlossEditEverywhere } from '$lib/text/gloss-edit'; import { GlossaryStore } from '$lib/text/glossary.svelte';
+	import { survivingGlosses } from '$lib/text/gloss-survival'; import { resolvedGlosses, withGlossEditEverywhere } from '$lib/text/gloss-edit'; import { glossesForReading, glossesForTap, stressStep } from '$lib/text/reading-choice'; import { GlossaryStore } from '$lib/text/glossary.svelte';
 	import { spotInversions } from '$lib/text/spot-choice';
 	import { carryPoemEdit, lyricsTakesPoem, shownWitness, unsetPoemWords, witnessLines, witnessesDiffer } from '$lib/text/witness-lines';
 	// N.67 step 0: the song document owns the per-song state and is the only
@@ -259,6 +259,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// switching is `close()` then `open()`, at step 4, not a prop change.
 	const opened = untrack(() => data.opened);
 	const library = opened?.library ?? new Library(createMemoryDriver());
+	const libraryClosed = !!opened?.vaultError && opened.loaded.reason !== 'no-storage'; // Lane 185: this tab keeps one song, without its score (`storage.none` speaks where nothing is kept).
 	// N.67 step 4b. A SLOT, no longer a constant. The comment above still holds
 	// for `data`, which is read once: rebuilding the document because a PROP
 	// changed identity would throw away unsaved edits. What changes here is that
@@ -2243,20 +2244,25 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		marks.toggleRhyme(selectedKey());
 		rerunShown();
 	}
-	// ── Stress assignment handler ────────────────────────────────
-	function handleStressAssign(syllableIndex: number, source: string) {
+	// The song's gloss maps, for the text shown (lyrics or poem), and a write back to them.
+	const songGlosses = (): [typeof doc.glossOverrides, typeof doc.glossAnchors] => shown === 'poem' ? [doc.publishedGlosses, doc.publishedGlossAnchors] : [doc.glossOverrides, doc.glossAnchors];
+	const setSongGlosses = (next: ReturnType<typeof songGlosses>) => { if (shown === 'poem') [doc.publishedGlosses, doc.publishedGlossAnchors] = next; else [doc.glossOverrides, doc.glossAnchors] = next; };
+	function handleStressAssign(syllableIndex: number | null, source = '') { // null: back to the dictionary's stress
+		if (selectedWord) claimDerivedPoem();
 		if (!selectedWord) return;
-		claimDerivedPoem();
-		if (!selectedWord) return;
-		marks.assignStress(selectedKey(), selectedWord, syllableIndex, source);
+		setSongGlosses(glossesForReading(...songGlosses(), selectedKey(), selectedWord, syllableIndex)); // a chosen meaning goes with its reading
+		if (syllableIndex === null) marks.revertStress(selectedKey());
+		else marks.assignStress(selectedKey(), selectedWord, syllableIndex, source);
 		rerunShown();
 	}
-	// ── Stress revert handler ────────────────────────────────────
-	function handleStressRevert() {
+	function handleReading(index: number, meaning?: string, glossaryText?: string) { // lanes 181 and 183, `text/reading-choice.ts`
+		if (selectedWord) claimDerivedPoem();
 		if (!selectedWord) return;
-		claimDerivedPoem();
-		if (!selectedWord) return;
-		marks.revertStress(selectedKey());
+		const step = stressStep(selectedWord, index, meaning !== undefined);
+		setSongGlosses(glossesForTap(...songGlosses(), selectedKey(), selectedWord, index, language, meaning, glossaryText));
+		if (step === 'none') return;
+		if (step === 'revert') marks.revertStress(selectedKey());
+		else marks.assignStress(selectedKey(), selectedWord, selectedWord.allDictEntries![index].s!, 'user-dictionary');
 		rerunShown();
 	}
 	// ── Character-level ё toggle handler ─────────────────────────
@@ -2264,7 +2270,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		if (!selectedWord) return;
 		claimDerivedPoem();
 		if (!selectedWord) return;
-		marks.toggleYo(`${selectedKey()}-${charIndex}`, source);
+		marks.toggleYo(`${selectedKey()}-${charIndex}`, source, /ё/i.test([...selectedWord.cleanWord][charIndex] ?? '') ? 'е' : 'ё');
 		rerunShown();
 	}
 	// ── Per-word syllable override handler, and its removal (a null override) ──
@@ -2276,10 +2282,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		if (!selectedWord) return;
 		claimDerivedPoem();
 		if (!selectedWord) return;
-		const poem = shown === 'poem'; // ROW 179: the edit is in the language shown (`text/gloss-edit.ts`)
-		const next = withGlossEditEverywhere(shownEdits, poem ? doc.publishedGlossAnchors : doc.glossAnchors, textLines, selectedKey(), language, gloss, selectedWord.cleanWord); // walk 5
-		if (poem) [doc.publishedGlosses, doc.publishedGlossAnchors] = next;
-		else [doc.glossOverrides, doc.glossAnchors] = next;
+		setSongGlosses(withGlossEditEverywhere(...songGlosses(), textLines, selectedKey(), language, gloss, selectedWord.cleanWord)); // ROW 179: in the language shown (`text/gloss-edit.ts`); walk 5: everywhere
 	}
 	// ---- N.57: gloss persistence and the survival guard (`text/gloss-survival.ts`) ----
 	// The gloss rows are assembled and written by the library now (`library.ts`, `recordFromFields`): assigning the maps is the save.
@@ -2290,20 +2293,17 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// ── Per-word reset: clear all overrides for the selected word ──
 	function handleReset() {
 		if (!selectedWord) return;
-		const poem = shown === 'poem';
+		const [glosses, anchors] = songGlosses();
 		const r = resetWord(selectedKey(), {
 			stress: marks.stress, yo: marks.yo, syllables: marks.syllables, spot: marks.spot, rhyme: marks.rhyme,
-			glosses: shownEdits, anchors: poem ? doc.publishedGlossAnchors : doc.glossAnchors,
+			glosses, anchors,
 		});
 		if (r.stress) marks.stress = r.stress;
 		if (r.yo) marks.yo = r.yo;
 		if (r.syllables) marks.syllables = r.syllables;
 		if (r.spot) marks.spot = r.spot;
 		if (r.rhyme) marks.rhyme = r.rhyme;
-		if (r.glosses && r.anchors) {
-			if (poem) [doc.publishedGlosses, doc.publishedGlossAnchors] = [r.glosses, r.anchors];
-			else [doc.glossOverrides, doc.glossAnchors] = [r.glosses, r.anchors];
-		}
+		if (r.glosses && r.anchors) setSongGlosses([r.glosses, r.anchors]);
 		if (r.pipeline) rerunShown();
 	}
 	/**
@@ -3212,7 +3212,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	/** A song that could not be read is an empty page, and its row is what says so: open the band the row is in. */
-	const revealUnread = (): void => { if (doc.loadFailure === 'read-failed') sections.reveal(BAND_IDS.repertoire); };
+	const revealUnread = (): void => { if (libraryClosed || doc.loadFailure === 'read-failed') sections.reveal(BAND_IDS.repertoire); };
 
 	async function handleNewSong(): Promise<void> {
 		// WRITTEN BEFORE IT IS OPENED, so a reload between the two finds a song
@@ -3294,7 +3294,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		activeId: doc.id,
 		// Six localStorage keys have no room for a second song and are not being
 		// given one, so on the legacy driver New song and Delete do not render.
-		plural: library.plural !== undefined,
+		plural: library.plural !== undefined, closed: libraryClosed,
 		error: libraryError,
 		// N.67 step 6. The two sentences a row may have to say about itself,
 		// looked up here because the list holds no dictionary: `SongList.svelte`
@@ -4101,11 +4101,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 							yoCharToggles={wordYoToggles}
 							onspotrecontoggle={handleSpotReconToggle}
 							onstressassign={handleStressAssign}
-							onstressrevert={handleStressRevert}
+							onstressrevert={() => handleStressAssign(null)}
 							onyochartoggle={handleYoCharToggle}
 							onsyllableoverride={(override) => handleSyllableOverride(selectedWord!.lineIndex, selectedWord!.wordIndex, override)}
 							onsyllableoverrideclear={() => handleSyllableOverride(selectedWord!.lineIndex, selectedWord!.wordIndex, null)}
 							onreset={handleReset}
+							onreading={handleReading} glossEdit={shownEdits.get(wordKey)}
 							gloss={shownGlosses.get(wordKey)} {glossary} offerScope={`${doc.id}|${wordKey}`} song={pieceStateText}
 							onglossoverride={handleGlossOverride}
 						/>

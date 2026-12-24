@@ -180,6 +180,38 @@ export const LEGACY_KEYS = {
 } as const;
 
 /**
+ * Everything about the song that the six keys have no place for (lane 185): POEM, the
+ * glosses on it, word marks, the chosen key, the tempo, and whatever `SongRecord` gains
+ * next. One JSON object, so a new field needs no work here. Written only while there is
+ * such work, so a song without any leaves exactly the six keys. An older Ilya never
+ * reads this key and never deletes it.
+ */
+export const SONG_REST_KEY = 'ilya:songRest';
+
+/**
+ * The part of a record that goes under `SONG_REST_KEY`.
+ *
+ * Left out: the six fields with keys of their own, `source` (the score's bytes have no
+ * room here, and a record must not claim a score it cannot produce), and the id and the
+ * dates, which are given to the song when it moves into the library.
+ */
+export function songRest(record: SongRecord): Partial<SongRecord> {
+	const {
+		poem: _poem, metadata: _metadata, fromScore: _fromScore, glosses: _glosses,
+		openSyllabification: _open, pairings: _pairings, source: _source,
+		id: _id, createdAt: _created, updatedAt: _updated,
+		...rest
+	} = record;
+	return rest;
+}
+
+/** Whether that part holds any of the singer's work, beyond what an empty song has. */
+function hasRest(rest: Partial<SongRecord>): boolean {
+	const { schema: _schema, name, corrections, ...optional } = rest;
+	return !!name || Object.keys(corrections ?? {}).length > 0 || Object.keys(optional).length > 0;
+}
+
+/**
  * The detection `savePairings` once performed (`pairings.ts`, removed in lane 123). A quota
  * failure has its own notice, so it must not be flattened into the generic one.
  */
@@ -293,11 +325,34 @@ function readLegacy(store: KeyValueStore, id: string, now: string): LoadResult {
 		}
 	}
 
+	const rawRest = store.getItem(SONG_REST_KEY);
+	if (rawRest !== null) {
+		try {
+			const parsed: unknown = JSON.parse(rawRest);
+			if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+				// The six keys win: an older Ilya may have written them since. The whole
+				// goes through the one validator, as a record out of the vault does.
+				const whole = validateRecord({ ...record, ...parsed, ...sixFields(record), id, source: null }, id, now);
+				return { ...whole, ...(reason ?? whole.reason ? { reason: reason ?? whole.reason } : {}) };
+			}
+			malformed();
+		} catch {
+			malformed();
+		}
+	}
+
 	return reason ? { record, reason } : { record };
 }
 
+/** The six fields that have a key each. */
+function sixFields(record: SongRecord): Partial<SongRecord> {
+	const { poem, metadata, fromScore, glosses, openSyllabification, pairings } = record;
+	return { poem, metadata, fromScore, glosses, openSyllabification, pairings };
+}
+
 /**
- * Write the six keys.
+ * Write the six keys, then `SONG_REST_KEY`. The rest goes last, so that where the browser
+ * runs out of room the words and the placements are already down.
  *
  * Every write goes through one try, so a quota failure part way through is
  * reported once with its own reason rather than five times or not at all.
@@ -314,6 +369,9 @@ function writeLegacy(store: KeyValueStore, record: SongRecord): Outcome {
 		store.setItem(LEGACY_KEYS.glosses, JSON.stringify(record.glosses));
 		store.setItem(LEGACY_KEYS.openSyllabification, JSON.stringify(record.openSyllabification));
 		store.setItem(LEGACY_KEYS.pairings, JSON.stringify(record.pairings));
+		const rest = songRest(record);
+		if (hasRest(rest)) store.setItem(SONG_REST_KEY, JSON.stringify(rest));
+		else store.removeItem(SONG_REST_KEY);
 		return { ok: true };
 	} catch (err) {
 		return { ok: false, reason: reasonFor(err) };
@@ -355,8 +413,9 @@ export function createLegacyDriver(store: KeyValueStore | null = globalStore()):
 		},
 		async save(record) {
 			if (!store) return { ok: false, reason: 'no-storage' };
-			// The source is dropped, not half-kept: six string keys have no room
-			// for a score, and this driver only runs where IndexedDB refused.
+			// The source is dropped, not half-kept: localStorage has no room for a
+			// score, and this driver only runs where IndexedDB refused. `storage.libraryClosed`,
+			// in REPERTOIRE, tells the singer to add it again.
 			return writeLegacy(store, { ...record, source: null });
 		},
 		async loadSource() {
