@@ -63,3 +63,27 @@ for (const fifths of [1, 2, -4]) {
 		await expect(ruler(page)).toBeVisible({ timeout: 15_000 });
 	});
 }
+
+for (const language of ['en', 'fr'] as const) {
+	for (const width of [390, 360, 320]) {
+		test(`every row of INPUT stays inside the drawer, and no figure in it is cut (${language}, ${width} px)`, async ({ page }) => {
+			await page.setViewportSize({ width, height: 844 });
+			if (language === 'fr') await page.addInitScript(() => localStorage.setItem('ilya:language', 'fr'));
+			await load(page);
+			await page.locator('.drawer-pull').tap();
+			await expect(page.locator('.receipt-poem')).toBeVisible();
+			await page.waitForTimeout(700);
+			expect(await page.locator('html').getAttribute('lang')).toBe(language);
+			const wrong = await page.evaluate(() =>
+				[...document.querySelectorAll('.intake-receipt')].flatMap((row) => {
+					const edge = row.getBoundingClientRect().right + 0.5;
+					return [...row.querySelectorAll('*')]
+						// The file name alone may end in an ellipsis: its title holds all of it.
+						.filter((e) => e.getBoundingClientRect().right > edge || (!e.closest('.receipt-score') && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1))
+						.map((e) => `${row.className}: ${e.textContent?.trim()}`);
+				}),
+			);
+			expect(wrong).toEqual([]);
+		});
+	}
+}

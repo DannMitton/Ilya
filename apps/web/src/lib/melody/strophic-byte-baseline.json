@@ -202,7 +202,7 @@
 	"packages/score-parser/src/fixtures/key-and-grace.musicxml": "72bb65707a7bf0559a66024490c1f8eed9b1272f83241ff4b51f16ce579ea488",
 	"packages/score-parser/src/fixtures/key-changes.musicxml": "354ec3c4e4f0dd249488c3afdee4616a61825d0f02a178dcaffc1f388e449cf4",
 	"packages/score-parser/src/fixtures/mark-order.musicxml": "e4cd58c20371edf298694c0119413d564fc5a41b8ba4ac002ec7f7b45bdbe815",
-	"packages/score-parser/src/fixtures/n188-markings.musicxml": "13ae7c24ca6ce911e796cb7c9730e4105f4053e879b3e43f9dc5e3a8e13e270f",
+	"packages/score-parser/src/fixtures/n188-markings.musicxml": "6eb4ee5e16b4221384787170a4ae0d10e9ebf6dcb529421f77c922903ecc40aa",
 	"packages/score-parser/src/fixtures/row126-song1-bars-9-10.musicxml": "843f498a37e5c06a0e7a326dae42517cbc3ba21ba1ff718a520464ab068d8da3",
 	"packages/score-parser/src/fixtures/underlay-gap.musicxml": "67d0990788f47193d3449a5efc1f645cd6451853d7316180e9f1d6088dd305e6",
 	"tools/e16-harness/b1-ledger-lines/b1-ledger-lines.musicxml": "c0ff62769fa55ad8c75b57209c009a37e32d7826ebbe0fb5b4ff670617b5d868",

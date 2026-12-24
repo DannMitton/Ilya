@@ -441,20 +441,24 @@
 				{#if poemFromScore && view === 'lyrics'}
 					<span class="from-score">{t('meta.fromScore', language)}</span>
 				{/if}
-				{#if view === 'poem'}
-					<button type="button" class="receipt-btn" onclick={onclearpoem}>{t('intake.clear', language)}</button>
-				{:else if !poemDerived}
-					<button type="button" class="receipt-btn" onclick={onclear}>{t('intake.clear', language)}</button>
-				{/if}
-				<button type="button" class="receipt-btn" onclick={replacePoem}>{t('intake.replace', language)}</button>
+				<span class="verbs">
+					{#if view === 'poem'}
+						<button type="button" class="receipt-btn" onclick={onclearpoem}>{t('intake.clear', language)}</button>
+					{:else if !poemDerived}
+						<button type="button" class="receipt-btn" onclick={onclear}>{t('intake.clear', language)}</button>
+					{/if}
+					<button type="button" class="receipt-btn" onclick={replacePoem}>{t('intake.replace', language)}</button>
+				</span>
 			</div>
 		{/if}
 		{#if score}
 			<div class="intake-receipt receipt-score">
 				<span class="tag">{t('upload.watermark', language)}</span>
 				<span class="line" title={score.fileName}>{score.fileName}</span>
-				<button type="button" class="receipt-btn" onclick={onclearscore}>{t('intake.clear', language)}</button>
-				<button type="button" class="receipt-btn" onclick={chooseFile}>{t('intake.replace', language)}</button>
+				<span class="verbs">
+					<button type="button" class="receipt-btn" onclick={onclearscore}>{t('intake.clear', language)}</button>
+					<button type="button" class="receipt-btn" onclick={chooseFile}>{t('intake.replace', language)}</button>
+				</span>
 			</div>
 			<TempoReceipt {language} />
 			<ClefReceipt {language} />
@@ -611,11 +615,14 @@
 	   One row per kind, tag then line then count then the two verbs. The
 	   44px minimum is the prototype's and is the thumb target; the hairline
 	   under each is the drawer's own station hairline value, so a receipt
-	   separates from what follows it the way a station does. */
+	   separates from what follows it the way a station does. Where a phone is
+	   too narrow for all of it, the verbs take a line of their own together:
+	   the LYRICS row ran past the drawer at 390px and cut Replace (lane 195). */
 	.intake-receipt {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 10px;
+		column-gap: 10px;
 		min-height: 44px;
 		border-bottom: 1px solid rgba(26, 22, 18, 0.08);
 	}
@@ -635,12 +642,14 @@
 		   Where every tag fits, the column holds, and both receipts' lines
 		   start at one x. */
 		min-width: 62px;
+		padding: 8px 0; /* air above and below the first line where the verbs take the second */
 	}
 
 	/* The file name can be long and the drawer is 520px. It takes the room
-	   that is left and ellipsises; the whole name is on the element's title. */
+	   that is left, down to 6rem, and ellipsises; the whole name is on the
+	   element's title. A count of lines is short and is never cut. */
 	.intake-receipt .line {
-		flex: 1;
+		flex: 1 1 6rem;
 		min-width: 0;
 		font-family: var(--font-sans);
 		font-size: 0.85rem;
@@ -648,6 +657,16 @@
 		overflow: hidden;
 		text-overflow: ellipsis;
 		white-space: nowrap;
+	}
+
+	.receipt-poem .line {
+		flex: 1 0 auto;
+	}
+
+	.verbs {
+		display: flex;
+		gap: 10px;
+		margin-left: auto;
 	}
 
 	/* The word count, moved off `AnalysisStation`'s instrument line. Tabular

@@ -178,4 +178,22 @@ describe('a group under a number is told by its time, not by a count of notes (l
 		expect(count(await render(rest('<dot/>')))).toBe(1);
 		expect(count(await render(rest('')))).toBe(0);
 	});
+
+	it('draws a slur outside the one it encloses, at the end they share and over all of it (Mussorgsky, «Где ты, звёздочка?», bars 6 and 8)', async () => {
+		const end = (n: number, type: string) => `<slur number="${n}" type="${type}"/>`;
+		const line = (marks: string[]) => doc(['F', 'E', 'F', 'E'].map((step, i) => note(step, 5, 'quarter', 24, '', marks[i])).join(''));
+		for (const marks of [
+			[end(2, 'start'), '', end(1, 'start'), end(1, 'stop') + end(2, 'stop')],
+			[end(1, 'start') + end(2, 'start'), '', end(1, 'stop'), end(2, 'stop')],
+		]) {
+			const both = slurPaths(await render(line(marks))).sort((a, b) => b.x2 - b.x1 - (a.x2 - a.x1));
+			expect(both).toHaveLength(2);
+			const [outer, inner] = both;
+			for (const t of [0.02, 0.25, 0.5, 0.75, 0.98]) {
+				const x = inner.x1 + (inner.x2 - inner.x1) * t;
+				if (x <= outer.x1 || x >= outer.x2) continue;
+				expect(slurYAt(inner, x) - slurYAt(outer, x)).toBeGreaterThan(2);
+			}
+		}
+	});
 });

@@ -306,7 +306,12 @@ interface SlurGeometryCtx {
   clear: number;
   markClear: number;
   numeralClear: number;
+  /** The whole slurs already planned: one inside this slur's notes is passed over (lane 195). */
+  plans: readonly PrintedSlurPlan[];
 }
+
+/** How far a slur stands outside one it encloses, from the inner one's outer edge, in staff spaces. */
+const SLUR_OVER_SLUR_SP = 0.7;
 
 const stemless = (ev: VocalLineEvent): boolean => ev.duration.base === 'whole' || ev.duration.base === 'breve';
 
@@ -384,6 +389,18 @@ function slurGeometryAt(
     const be = beamEnd(to);
     if (be) { yB = outer(yB, be.y); xB = be.x; }
   }
+  /* A slur inside this one, on this side of the notes: where they share an end this one stands outside, and over the rest of
+     it this one's curve is held clear, as the print does (Mussorgsky, «Где ты, звёздочка?», bars 6 and 8). */
+  const enclosed = half ? [] : g.plans.filter((p) => !p.half && p.dir === dir && p.from >= from && p.to <= to && (p.from > from || p.to < to));
+  const overSlur = s * c.sp(SLUR_OVER_SLUR_SP);
+  for (const p of enclosed) {
+    if (p.from === from) yA = outer(yA, p.y1 + overSlur);
+    if (p.to === to) yB = outer(yB, p.y2 + overSlur);
+  }
+  const overEnclosed = enclosed.flatMap((p) => {
+    const [p1, p2] = slurInsets(p.skew);
+    return [0.25, 0.375, 0.5, 0.625, 0.75].map((t) => ({ x: p.x1 + (p.x2 - p.x1) * t, lvl: p.y1 + (p.y2 - p.y1) * t + p.depth * slurShapeAt(t, p1, p2) + overSlur }));
+  });
   const inner: number[] = [];
   for (let k = freeA ? from : from + 1; k <= (freeB ? to : to - 1); k++) {
     if (placed[k].ev.type === 'note' && placed[k].ev.pitch) inner.push(k);
@@ -409,7 +426,7 @@ function slurGeometryAt(
   const cap = sp(SLUR_RISE_CAP_SP);
   /** Everything the curve must stand at or beyond: inner notes, and a bracket's ends and its numeral's two upper corners. */
   const constraints = (): Array<{ x: number; lvl: number }> => {
-    const out = inner.map((k) => ({ x: placed[k].x, lvl: clearAt(k) }));
+    const out = [...inner.map((k) => ({ x: placed[k].x, lvl: clearAt(k) })), ...overEnclosed];
     for (const br of over) {
       const box = numeralBox(br);
       out.push({ x: Math.max(br.xa, xA), lvl: bracketLevel(br) }, { x: Math.min(br.xb, xB), lvl: bracketLevel(br) });
@@ -500,6 +517,19 @@ function slurGeometryAt(
   return { dir, x1: xA, y1: yEnd(0), x2: xB, y2: yEnd(1), depth: (s * rise) / SLUR_RISE_PER_H, skew, lifts: [lifts[0] / c.o.lineGap, lifts[1] / c.o.lineGap], rule };
 }
 
+/** One slur to plan, over the notes from `from` to `to`. */
+interface SlurJob {
+  from: number;
+  to: number;
+  run: () => void;
+}
+
+/** The jobs in order, but each slur inside another before the one around it, which is planned to pass over it. */
+const innerFirst = (jobs: readonly SlurJob[]): readonly SlurJob[] => {
+  const nested = jobs.some((a) => jobs.some((b) => a !== b && a.from <= b.from && b.to <= a.to));
+  return nested ? [...jobs].sort((a, b) => a.to - a.from - (b.to - b.from)) : jobs;
+};
+
 /**
  * Plan every printed slur this system can draw, and mark the notes it covers in
  * `slurredAbove` or `slurredBelow` so the tie pass bows the other way (Gould
@@ -554,7 +584,7 @@ export function planPrintedSlurs(
     return partner?.slurs?.find((e) => e.partnerEventId === ev.id && e.type !== end.type)?.placement;
   };
 
-  const geometryCtx: SlurGeometryCtx = { c, marks, accClear, anchor, clear, markClear, numeralClear };
+  const geometryCtx: SlurGeometryCtx = { c, marks, accClear, anchor, clear, markClear, numeralClear, plans };
   const geometryAt = (dir: 'above' | 'below', from: number, to: number, half: 'out' | 'in' | 'through' | undefined, clearBrackets: readonly BracketRec[], skew: number) =>
     slurGeometryAt(geometryCtx, dir, from, to, half, clearBrackets, skew);
 
@@ -615,8 +645,8 @@ export function planPrintedSlurs(
 
   /* Two phases. Slurs wholly inside a bracket's run go first, under the bracket, and raise it;
      every other slur is planned against the brackets as they then stand. */
-  const jobs: Array<() => void> = [];
-  const insideJobs: Array<() => void> = [];
+  const jobs: SlurJob[] = [];
+  const insideJobs: SlurJob[] = [];
   for (let i = 0; i < placed.length; i++) {
     const ev = placed[i].ev;
     if (ev.type !== 'note' || !ev.pitch || !ev.slurs) continue;
@@ -626,20 +656,20 @@ export function planPrintedSlurs(
       if (end.type === 'start') {
         if (j !== undefined) {
           if (j > i && placed[j].ev.pitch) {
-            if (brackets.some((br) => br.from <= i && j <= br.to)) insideJobs.push(() => plan(i, j, ev, end, undefined, []));
-            else jobs.push(() => plan(i, j, ev, end));
+            if (brackets.some((br) => br.from <= i && j <= br.to)) insideJobs.push({ from: i, to: j, run: () => plan(i, j, ev, end, undefined, []) });
+            else jobs.push({ from: i, to: j, run: () => plan(i, j, ev, end) });
           }
         } else if (across.has(slurEndKey(ev.id, end))) {
-          jobs.push(() => plan(i, placed.length - 1, ev, end, 'out'));
+          jobs.push({ from: i, to: placed.length - 1, run: () => plan(i, placed.length - 1, ev, end, 'out') });
         }
       } else if (j === undefined && across.has(slurEndKey(ev.id, end))) {
-        jobs.push(() => plan(0, i, ev, end, 'in'));
+        jobs.push({ from: 0, to: i, run: () => plan(0, i, ev, end, 'in') });
       }
     }
   }
-  for (const job of insideJobs) job();
+  for (const job of innerFirst(insideJobs)) job.run();
   throughJobs();
-  for (const job of jobs) job();
+  for (const job of innerFirst(jobs)) job.run();
   return plans;
 }
 

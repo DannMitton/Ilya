@@ -187,7 +187,7 @@ describe('a song with no key change renders as it did before this lane', () => {
 		// A8 (lane 114): both draw printed slurs, re-taken with the cubic and its law; were b7369110 and eed12f3f.
 		// n188 re-taken again for the peak that follows the line (its bar 3 slur skews right); was 1f640f7c.
 		// Lane 118: n188's lone accent on stem-down D5 centres in the space above the stave (1.80 to 2.04 sp up); was 1a0b909e.
-		'./fixtures/n188-markings.musicxml': 'a88d02a5140209ed3a97e950bdd5890c',
+		'./fixtures/n188-markings.musicxml': 'a113f45dca62f6d4f88839a62b1dee83',
 		'./fixtures/row126-song1-bars-9-10.musicxml': 'a4bb06ba02033eb5568936abbb23934b',
 		// Lane 195: tch-1's seven dotted rests and tch-2's one print their dots, and sun3-2's halves and quarters stand under their 3s; were 3e523ca9, 42ceb9e5, and 6a0c13b1.
 		'../../../apps/web/src/lib/omr/fixtures/tch-1.musicxml': 'b8b3dcc9d171a1d74fd0af9947d0f65e',

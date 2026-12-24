@@ -54,6 +54,7 @@
 		color: var(--ink-tertiary);
 		flex: none;
 		min-width: 62px;
+		padding: 8px 0;
 	}
 
 	.intake-receipt .line {

@@ -64,6 +64,7 @@ import { barTicks, lengthOf, withMissedDot, withMissedLastRest, withoutExtraFlag
 import type { BeamCount } from './beam-count';
 import { nestedTriplet, valuesByBeams } from './beamed-bar';
 import { isGrace } from './note-kinds';
+import { nestSlurs } from './nested-slurs';
 import { barFacts, barOfWindow, labelOf, agreed, staffLengths, settleMetres, twoReaders, timeElement, witness, type MetreSeen, type Proposal, type Q } from './metre-witness';
 
 /** One element found in a fragment of XML, with its place in that fragment. */
@@ -637,7 +638,7 @@ export function joinPages(pages: readonly string[], look?: LookAtPage, metres?: 
 		last = build(stated, ends);
 		metres?.log?.push(`bar ${found.bar + 1}: ${found.lab} stated: ${found.why}`);
 	}
-	const { measures } = last;
+	const measures = nestSlurs(last.measures);
 	dropBarsAfterTheEnd(measures, parts.flatMap((part) => part.measures));
 	const scorePart = parts[0].scorePart;
 	const id = attr(scorePart, 'id') ?? 'P1';
