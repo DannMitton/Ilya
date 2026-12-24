@@ -3167,11 +3167,12 @@ export function renderAnalyzedStaff(
     // Hyphens: between consecutive syllables of one word (start|middle
     // followed by middle|end). One per gap; wide gaps fill at intervals;
     // a hyphen never sits directly under a note column (nudged clear).
-    for (let i = 0; i < underlay.length - 1; i++) {
-      const a = underlay[i];
-      const b = underlay[i + 1];
-      const joins = wordRunsOn(a.sylType, b.sylType);
-      if (!joins || !a.cyr || !b.cyr) continue;
+    // An entry with IPA alone sits inside a syllable, so it is no neighbour here (c-D4).
+    const words = underlay.filter((u) => u.cyr);
+    for (let i = 0; i < words.length - 1; i++) {
+      const a = words[i];
+      const b = words[i + 1];
+      if (!wordRunsOn(a.sylType, b.sylType)) continue;
       const from = rightEdgeOf(a) + HYPHEN_PAD;
       const to = leftEdgeOf(b) - HYPHEN_PAD;
       // N.129 step 2: never omitted (Dann, 2026-09-14). A gap narrower than the
@@ -3195,7 +3196,7 @@ export function renderAnalyzedStaff(
     // in one call), the result is one spurious hyphen and nothing worse.
     // The last entry that CARRIES Cyrillic: a melisma's continuation notes are
     // entries too (IPA only, no Cyrillic), and they trail the syllable they hold.
-    const lastU = [...underlay].reverse().find((u) => u.cyr);
+    const lastU = words[words.length - 1];
     if (lastU && (lastU.sylType === 'start' || lastU.sylType === 'middle')) {
       const hx = rightEdgeOf(lastU) + LINE_END_HYPHEN_OFFSET_PX;
       parts.push(`<line x1="${round2(hx - HYPHEN_HALF)}" y1="${hyphenY}" x2="${round2(hx + HYPHEN_HALF)}" y2="${hyphenY}" stroke="#1a1612" stroke-width="1" data-hyphen="${escAttr(lastU.evId)}"/>`);
