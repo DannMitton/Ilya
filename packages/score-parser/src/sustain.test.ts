@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { isLongSustain, SUSTAIN_SECONDS_THRESHOLD } from './sustain';
+import { isLongSustain, soundedNotes, SUSTAIN_SECONDS_THRESHOLD } from './sustain';
 import type { NoteBase, TempoMarking, VocalLineEvent } from './types';
 
 function note(opts: {
@@ -76,5 +76,27 @@ describe('isLongSustain', () => {
     expect(isLongSustain(half, { tempoMarkings: [tempo(120)], singerTempo: slow })).toBe(true);
     expect(isLongSustain(half, { tempoMarkings: [], singerTempo: slow })).toBe(true);
     expect(isLongSustain(half, { tempoMarkings: [tempo(40)], singerTempo: fast })).toBe(false);
+  });
+});
+
+describe('a note tied over a barline (N204-b-D6)', () => {
+  const half = (id: string, measureIndex: number, type?: 'start' | 'continue' | 'stop', over: Partial<VocalLineEvent> = {}): VocalLineEvent =>
+    ({ ...note({ base: 'half', measureIndex }), id, ...(type ? { tied: { type } } : {}), ...over });
+  const at80 = { tempoMarkings: [tempo(80)] }; // a half note lasts 1.5 s
+  const long = (line: VocalLineEvent[]) => [...soundedNotes(line).values()].map((ev) => isLongSustain(ev, at80));
+
+  it('is as long as it sounds: two tied halves of 1.5 s are one note of 3 s', () => {
+    expect(long([half('a', 0, 'start'), half('b', 1, 'stop')])).toEqual([true, true]);
+    expect(long([half('a', 0), half('b', 1)])).toEqual([false, false]);
+  });
+  it('takes the fermata of any note in the chain', () => {
+    const line = [half('a', 0, 'start'), half('b', 1, 'stop', { fermata: { shape: 'normal' } })];
+    expect([...soundedNotes(line).values()].every((ev) => isLongSustain(ev, { tempoMarkings: [] }))).toBe(true);
+  });
+  it('ends at a rest, at another pitch, and at a new note', () => {
+    const rest = half('r', 0, undefined, { type: 'rest', pitch: undefined });
+    expect(long([half('a', 0, 'start'), rest, half('b', 1, 'stop')])).toEqual([false, false]);
+    expect(long([half('a', 0, 'start'), half('b', 1, 'stop', { pitch: { step: 'B', octave: 4, alter: 0 } })])).toEqual([false, false]);
+    expect(long([half('a', 0, 'start'), half('b', 1, 'stop'), half('c', 2)])).toEqual([true, true, false]);
   });
 });

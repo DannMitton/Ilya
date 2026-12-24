@@ -43,7 +43,7 @@ import type {
   VoiceProfileSnapshot,
 } from './analysis-types';
 import { centsBetween, hzToPitch, midiToPitch, pitchToHz, pitchToMidi } from './pitch';
-import { isLongSustain } from './sustain';
+import { isLongSustain, soundedNotes } from './sustain';
 
 /** Resolves the operative sung vowel (IPA) for an event, or undefined if none applies. */
 export type VowelResolver = (event: VocalLineEvent) => string | undefined;
@@ -111,6 +111,7 @@ export function analyzeScore(
 
   const events: Record<string, AnalyzedEvent> = {};
   const sungMidis: number[] = [];
+  const sounded = soundedNotes(parsed.vocalLine);
 
   for (const ev of parsed.vocalLine) {
     if (ev.type !== 'note' || !ev.pitch) continue;
@@ -176,7 +177,7 @@ export function analyzeScore(
     } else {
       const atOrAboveCeiling = centsBetween(rangeHighHz, pitchHz) >= -RANGE_EPSILON_CENTS;
       sustainedCeilingExposure =
-        timbre === 'close' && atOrAboveCeiling && isLongSustain(ev, parsed);
+        timbre === 'close' && atOrAboveCeiling && isLongSustain(sounded.get(ev.id) ?? ev, parsed);
     }
 
     events[ev.id] = {

@@ -18,8 +18,9 @@
  * build-time default, Dann rules).
  */
 
-import { fracCompare, fractionToNumber, ZERO } from './fraction';
+import { addFrac, fracCompare, fractionToNumber, ZERO } from './fraction';
 import { noteLength } from './note-values';
+import { pitchToMidi } from './pitch';
 import type { ParsedScore, TempoMarking, VocalLineEvent } from './types';
 
 /** Sustain threshold in seconds. SOURCED §A.117 (≥ 2.5 s OR a fermata). */
@@ -95,4 +96,36 @@ export function isLongSustain(ev: VocalLineEvent, score: Pick<ParsedScore, 'temp
     : score.tempoMarkings;
   const s = noteSeconds(ev, tempos);
   return s !== null && s >= SUSTAIN_SECONDS_THRESHOLD;
+}
+
+/**
+ * Each sung note at the length it sounds, by event id: a note tied over a barline is written as two events and sung as
+ * one, so every event of a tie chain answers with the chain's whole length, from where the chain begins, and with its
+ * fermata wherever it is written. `isLongSustain` asked of one event of a chain calls a long note short (N204-b-D6);
+ * `conditions.ts` reads its chains by the same test.
+ */
+export function soundedNotes(line: readonly VocalLineEvent[]): Map<string, VocalLineEvent> {
+  const out = new Map<string, VocalLineEvent>();
+  let chain: VocalLineEvent[] = [];
+  const close = (): void => {
+    if (chain.length === 0) return;
+    const [head] = chain;
+    const fermata = chain.find((ev) => ev.fermata)?.fermata;
+    const whole: VocalLineEvent = chain.length === 1 ? head : {
+      ...head,
+      duration: { ...head.duration, fraction: chain.map((ev) => ev.duration.fraction).reduce(addFrac) },
+      ...(fermata ? { fermata } : {}),
+    };
+    for (const ev of chain) out.set(ev.id, whole);
+    chain = [];
+  };
+  for (const ev of line) {
+    const before = chain[chain.length - 1];
+    const carriesOn = (ev.tied?.type === 'stop' || ev.tied?.type === 'continue')
+      && before?.pitch !== undefined && ev.pitch !== undefined && pitchToMidi(before.pitch) === pitchToMidi(ev.pitch);
+    if (!carriesOn) close();
+    if (ev.type === 'note') chain.push(ev);
+  }
+  close();
+  return out;
 }

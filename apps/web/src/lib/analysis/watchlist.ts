@@ -44,7 +44,7 @@
  * parsers are. `MarkupPane` consumes it for the printed band.
  */
 
-import { centsBetween, barNumberOf, isLongSustain, pitchToHz, pitchToMidi, suggestTranspositions, type AnalyzedScore, type ParsedScore, type TranspositionSuggestion, type VocalLineEvent, type VoiceProfileSnapshot, type VowelResolver } from '@ilya/score-parser';
+import { centsBetween, barNumberOf, isLongSustain, pitchToHz, pitchToMidi, soundedNotes, suggestTranspositions, type AnalyzedScore, type ParsedScore, type TranspositionSuggestion, type VocalLineEvent, type VoiceProfileSnapshot, type VowelResolver } from '@ilya/score-parser';
 import { collectScoreWords } from '$lib/score/vowel-resolver';
 import type { AdviceAction } from './advice-resolver';
 
@@ -295,6 +295,7 @@ export function buildWatchList(
 	}
 
 	const passaggio = analyzed.global.passaggio;
+	const sounded = soundedNotes(parsed.vocalLine);
 
 	// Pass 1 — detect every note's candidate kinds (the pre-dial population).
 	const detected: WatchEntry[] = [];
@@ -333,7 +334,7 @@ export function buildWatchList(
 
 		// Tier 5 — a long sustain parked on its own turning pitch. JUDGEMENT:
 		// "on its turning pitch" = the same semitone (enharmonic-safe via MIDI).
-		if (isLongSustain(ev, parsed) && pitchToMidi(ev.pitch) === pitchToMidi(a.turningPitch))
+		if (isLongSustain(sounded.get(id) ?? ev, parsed) && pitchToMidi(ev.pitch) === pitchToMidi(a.turningPitch))
 			kinds.push('sustain');
 
 		// Clause 3 (§A.149; §A.185; §A.190) — the exposed-sustain hazards: the
