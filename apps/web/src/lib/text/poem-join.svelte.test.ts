@@ -279,3 +279,27 @@ describe('the join counts the seats after the reseat (step 7a)', () => {
 		expect(infos().some((l) => l.includes('reverted'))).toBe(false);
 	});
 });
+
+describe('a word the scan read in pieces (song trial, 2026-12-24)', () => {
+	it('is put together, marked once, keeps its notes, and Revert takes it back', () => {
+		const rig = new Rig();
+		const scan = 'Средь шум ного ба ла в тревоге';
+		rig.song.inputText = rig.scanText = scan;
+		rig.pairings = seatOn(scan, { a: 0, b: 1, c: 2, d: 3, e: 4, f: 5 });
+		rig.join.run();
+		expect(rig.song.inputText).toBe('Средь шумного бала в тревоге');
+		expect(rig.join.marks('s1', rig.song.inputText).map((m) => m.was)).toEqual(['шум ного', 'ба ла']);
+		expect(rig.join.receipt('s1', rig.song.inputText)).toEqual({ syllables: 5, words: 2 });
+		expect(rig.ids.map((id) => (rig.pairings[id] as { origin: { wordIndex: number } }).origin.wordIndex)).toEqual([0, 1, 1, 1, 2, 2]);
+		rig.join.revert();
+		expect(rig.song.inputText).toBe(scan);
+	});
+	it('lets the tiers repair the word beside it, now that the words line up', () => {
+		const rig = new Rig();
+		const scan = 'Средь шум ного бапа в тревоге';
+		rig.song.inputText = rig.scanText = scan;
+		rig.pairings = seatOn(scan, { a: 0, b: 1, c: 2, d: 3, e: 4, f: 5 });
+		rig.join.run();
+		expect(rig.song.inputText).toBe('Средь шумного бала в тревоге');
+	});
+});

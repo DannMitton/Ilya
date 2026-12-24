@@ -45,8 +45,9 @@
  * NUMBERS THAT ARE JUDGEMENT, not measured (row 114 sets them): `NEAR`, `GAP`, and the confusion table. Each is named where
  * it stands. Pure.
  */
+import { oldEndingCandidates } from '@ilya/dictionary';
 import { vowelsPerNote } from '$lib/omr/vowels-per-note';
-import { comparePoem, tokenize, type Comparison } from './poem-compare';
+import { comparePoem, fold, tokenize, type Comparison } from './poem-compare';
 
 /** Who placed a word: the print (a scan's reader), the poem (this join), the singer's hand, or a score file. */
 export type By = 'print' | 'poem' | 'hand' | 'file';
@@ -307,6 +308,92 @@ export function planJoin(input: JoinInput): JoinResult {
 	return result;
 }
 
+/** One printed word the scan read as several, put back together. */
+export interface JoinedWord {
+	/** The word's token index in the joined text. */
+	token: number;
+	poemToken: number;
+	/** The pieces as the scan gave them, a space between. */
+	was: string;
+	/** The poem's own word, its first letter in the case the print has. */
+	to: string;
+}
+
+export interface JoinedText {
+	text: string;
+	joined: JoinedWord[];
+	/** The new token index of each old one; pieces of one word share theirs. */
+	newIndex: number[];
+}
+
+/** The most pieces one printed word is put together from: a syllable each, and eight is past any word in the library. */
+const MAX_PIECES = 8;
+/** A mark that ends a word or a phrase: no printed word runs on across it. A full stop does not count, because the reader often takes a syllable's hyphen for one («ук. лоны»). */
+const CLOSES = /[,;:!?…»)]$/u;
+
+/**
+ * SYLLABLES PRINTED APART, READ AS WORDS (song trial, 2026-12-24). A score prints a word in syllables, and where the reader
+ * misses the hyphens they arrive as words: «Комнат ка тесна я» for «Комнатка тесная», with the ending read as «я», "I".
+ * Where the letters of two or more neighbouring LYRICS words, put together, are exactly one word of the poem, they are that
+ * word, and the poem's own is written, marked as a repair. It runs before `planJoin`, whose tiers compare word with word.
+ *
+ * This is not the composer's change that tier 2 keeps: no letter differs. It holds wherever the pieces stand, a repeat
+ * included. Left alone: words that stand apart in the poem too (по том, where the poem has them so), pieces with a comma or a
+ * closing mark between, a hand-typed or already repaired piece, and a sum of slots that is not the poem word's.
+ * WHEN IT FAILS: two sung words are printed as one, and one note's syllable changes its IPA.
+ */
+export function joinPieces(input: Pick<JoinInput, 'lyrics' | 'poem' | 'by' | 'slotsOf'>): JoinedText {
+	const tokens = tokenize(input.lyrics);
+	const poem = tokenize(input.poem);
+	const whole = new Map<string, number>();
+	const apart = new Set<string>();
+	poem.forEach((t, j) => {
+		if (t.folded !== '' && !whole.has(t.folded)) whole.set(t.folded, j);
+		if (j > 0) apart.add(`${poem[j - 1].folded} ${t.folded}`);
+	});
+	const longest = Math.max(0, ...[...whole.keys()].map((w) => w.length));
+	const raw = (i: number): string => rawOf(input.lyrics, tokens[i]);
+	const joinedFrom = (i: number): { end: number; word: number } | null => {
+		let best: { end: number; word: number } | null = null;
+		let letters = tokens[i].folded;
+		for (let k = i + 1; k < tokens.length && k < i + MAX_PIECES; k++) {
+			const next = tokens[k].folded;
+			if (next === '' || CLOSES.test(raw(k - 1)) || (input.by?.(k) ?? 'print') !== 'print') break;
+			letters += next;
+			if (letters.length > longest) break;
+			const word = whole.get(letters) ?? oldEndingCandidates(letters).map((c) => whole.get(fold(c))).find((j) => j !== undefined);
+			if (word !== undefined && !(k === i + 1 && apart.has(`${tokens[i].folded} ${next}`))) best = { end: k, word };
+		}
+		return best;
+	};
+
+	const joined: JoinedWord[] = [];
+	const newIndex: number[] = [];
+	let text = '';
+	let at = 0;
+	let count = 0;
+	for (let i = 0; i < tokens.length; i++) {
+		newIndex[i] = count++;
+		if (tokens[i].folded === '' || (input.by?.(i) ?? 'print') !== 'print') continue;
+		const hit = joinedFrom(i);
+		if (!hit) continue;
+		const pieces = Array.from({ length: hit.end - i + 1 }, (_, k) => coreOf(raw(i + k)));
+		const poemWord = coreOf(rawOf(input.poem, poem[hit.word]));
+		// The poem's capital is its line's, and the song may set the word elsewhere: the print's first letter keeps its case.
+		const to = pieces[0][0] === pieces[0][0].toLowerCase() ? poemWord[0].toLowerCase() + poemWord.slice(1) : poemWord;
+		const slots = input.slotsOf([to]).length;
+		if (slots === 0 || slots !== input.slotsOf(pieces).length) continue;
+		const first = tokens[i].start + raw(i).indexOf(pieces[0]);
+		const last = tokens[hit.end].start + raw(hit.end).indexOf(pieces[pieces.length - 1]) + pieces[pieces.length - 1].length;
+		text += input.lyrics.slice(at, first) + to;
+		at = last;
+		joined.push({ token: newIndex[i], poemToken: hit.word, was: pieces.join(' '), to });
+		for (let k = i + 1; k <= hit.end; k++) newIndex[k] = newIndex[i];
+		i = hit.end;
+	}
+	return { text: text + input.lyrics.slice(at), joined, newIndex };
+}
+
 /** A word the join wrote into LYRICS, where it stands in the text `applyProposals` returned: for the dotted underline. */
 export interface Written {
 	start: number;
@@ -332,7 +419,7 @@ export function applyProposals(input: Pick<JoinInput, 'lyrics' | 'poem'>, result
 			const raw = rawOf(input.lyrics, t);
 			const core = coreOf(raw);
 			const at = t.start + raw.indexOf(core);
-			edits.push({ at, end: at + core.length, text: p.to, kind: 'repair', was: core });
+			edits.push({ at, end: at + core.length, text: p.to, kind: 'repair', was: p.from });
 		} else if (p.kind === 'fill') {
 			const after = p.afterWord < 0 ? 0 : cmp.lyrics[p.afterWord].end;
 			const words: string[] = [];

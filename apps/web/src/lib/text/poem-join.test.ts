@@ -3,7 +3,7 @@
  * refusals, and mutants on the tier order and the bracket rule. The dictionary and the slot count are stubs.
  */
 import { describe, expect, it } from 'vitest';
-import { applyProposals, crossCheck, distance, isClose, planJoin, type By, type JoinInput, type JoinRun, type SlotLike } from './poem-join';
+import { applyProposals, crossCheck, distance, isClose, joinPieces, planJoin, type By, type JoinInput, type JoinRun, type SlotLike } from './poem-join';
 
 const REAL = new Set(['мыла', 'средь', 'шумного', 'бала', 'в', 'тревоге', 'мирской', 'или', 'иль', 'дума', 'мысль', 'весел', 'день', 'тебя', 'люблю', 'грустно']);
 const VOWELS = /[аеёиоуыэюя]/giu;
@@ -212,5 +212,29 @@ describe('the cross-check', () => {
 		const before = inp.poem;
 		applyProposals(inp, planJoin(inp));
 		expect(inp.poem).toBe(before);
+	});
+});
+
+describe('joinPieces: one printed word read as several (song trial, 2026-12-24)', () => {
+	const vowels = (words: readonly string[]): SlotLike[] => words.flatMap((w, word) => (w.match(/[аеёиоуыэюя]/giu) ?? []).map((cyrillic) => ({ word, cyrillic })));
+	const joinedText = (lyrics: string, poem: string, by?: (i: number) => By) => joinPieces({ lyrics, poem, by, slotsOf: vowels });
+
+	it('puts the pieces together in the poem\'s spelling and keeps the punctuation after them', () => {
+		const r = joinedText('Комнат ка тесна я, Тихая, миЛа я; ночь оди но ка', 'Комнатка тесная, тихая, милая; ночь одинокая. Одинока');
+		expect(r.text).toBe('Комнатка тесная, Тихая, милая; ночь одинока');
+		expect(r.joined.map((j) => [j.token, j.was])).toEqual([[0, 'Комнат ка'], [1, 'тесна я'], [3, 'миЛа я'], [5, 'оди но ка']]);
+		expect(r.newIndex).toEqual([0, 0, 1, 1, 2, 3, 3, 4, 5, 5, 5]);
+	});
+	it('reads a hyphen taken for a full stop, and joins a repeat too', () => {
+		expect(joinedText('ук. лоны, ук лоны', 'зелёные уклоны').text).toBe('уклоны, уклоны');
+	});
+	it('leaves apart what the poem has apart, what a comma parts, and what the singer typed', () => {
+		expect(joinedText('по том не го', 'потом идём по том берегу, у него').joined.map((j) => j.was)).toEqual(['не го']);
+		expect(joinedText('не, го', 'него').joined).toEqual([]);
+		expect(joinedText('не го', 'него', (i) => (i === 1 ? 'hand' : 'print')).joined).toEqual([]);
+	});
+	it('changes nothing where no letters add up', () => {
+		const r = joinedText('Не пой, красавица', 'Не пой, красавица, при мне');
+		expect(r).toEqual({ text: 'Не пой, красавица', joined: [], newIndex: [0, 1, 2] });
 	});
 });

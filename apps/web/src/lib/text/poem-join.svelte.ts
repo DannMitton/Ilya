@@ -37,7 +37,7 @@ import type { LineData } from '$lib/types';
 import type { PairingMap } from '$lib/score/pairings';
 import type { BarRange } from '$lib/omr/unread-bars';
 import { tokenize } from './poem-compare';
-import { applyProposals, crossCheck, planJoin, type JoinInput, type JoinResult, type JoinRun, type SlotLike } from './poem-join';
+import { applyProposals, crossCheck, joinPieces, planJoin, type JoinInput, type JoinResult, type JoinRun, type SlotLike } from './poem-join';
 import { buildRuns, byFromScan, describeFailure, joinIsWord, slotsFor, tokenMapReport, tokensIn, type RunEvent } from './poem-join-wire';
 
 /** The quiet pause, as Lyrics typing has it. */
@@ -128,21 +128,30 @@ export class PoemJoin {
 		const tokens = tokenize(lyrics);
 		const runs = buildRuns(state.events, state.pairings, map, state.unreadBars, tokens.length);
 		const mine = this.#applied && this.#applied.songId === doc.id && this.#applied.key === wordKey(lyrics) ? new Set(this.#applied.marks.map((m) => m.token)) : new Set<number>();
+		const by = byFromScan(lyrics, state.scanText, mine);
+		const slotsOf = deps.slotsOf ?? slotsFor;
+		// The words the scan read in pieces come first: every tier after them compares word with word.
+		const pieced = joinPieces({ lyrics, poem, by, slotsOf });
+		const oldIndex = new Map(pieced.newIndex.map((to, from) => [to, from]));
+		const rejoined = new Set(pieced.joined.map((j) => j.token));
+		const moved = (token: number): number => pieced.newIndex[token] ?? (token < 0 ? token : token - pieced.newIndex.length + tokenize(pieced.text).length);
 		const input: JoinInput = {
-			lyrics,
+			lyrics: pieced.text,
 			poem,
-			by: byFromScan(lyrics, state.scanText, mine),
-			slotsOf: deps.slotsOf ?? slotsFor,
+			by: (i) => (rejoined.has(i) ? 'poem' : by(oldIndex.get(i) ?? i)),
+			slotsOf,
 			isWord: deps.isWord ?? joinIsWord,
-			runs: runs.runs,
+			runs: runs.runs.map((r) => ({ ...r, afterWord: moved(r.afterWord), beforeWord: moved(r.beforeWord) })),
 		};
 		const plan = planJoin(input);
+		// Each joined word is one more repair: it is written, marked, counted, and reverted as they are.
+		plan.proposals.push(...pieced.joined.map((j) => ({ kind: 'repair' as const, lyricsToken: j.token, poemToken: j.poemToken, from: j.was, to: j.to })));
 		const applied = applyProposals(input, plan);
 		const check = crossCheck(input, plan);
 		this.#plan = { songId: doc.id, lyrics, input, result: plan };
 		const count = (kind: string): number => plan.proposals.filter((p) => p.kind === kind).length;
 		const offers = plan.proposals.filter((p) => p.kind === 'offer');
-		const say = `${count('repair')} repaired, ${count('fill')} filled, ${count('keep-composer')} kept as the composer's, ${offers.length} offered (${[...new Set(offers.map((o) => (o.kind === 'offer' ? o.why : '')))].join(', ') || 'none'}), ${runs.runs.length} run(s) of notes with no word, ${runs.unmapped} syllable(s) not placed, ${plan.dropped.repair + plan.dropped.fill} dropped by the one-vowel check, ${check.fault} fault(s) on the second pass`;
+		const say = `${count('repair')} repaired (${pieced.joined.length} from pieces), ${count('fill')} filled, ${count('keep-composer')} kept as the composer's, ${offers.length} offered (${[...new Set(offers.map((o) => (o.kind === 'offer' ? o.why : '')))].join(', ') || 'none'}), ${runs.runs.length} run(s) of notes with no word, ${runs.unmapped} syllable(s) not placed, ${plan.dropped.repair + plan.dropped.fill} dropped by the one-vowel check, ${check.fault} fault(s) on the second pass`;
 		this.#say(say);
 		if (applied.text === lyrics || applied.written.length === 0) return;
 		const syllables = plan.proposals.reduce((n, p) => n + (p.kind === 'fill' ? p.slots : p.kind === 'repair' ? (deps.slotsOf ?? slotsFor)([p.to]).length : 0), 0);
