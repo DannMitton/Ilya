@@ -233,11 +233,14 @@ function deepCopyProfile(p: VoiceProfileSnapshot): VoiceProfileSnapshot {
   return {
     fR1: { ...p.fR1 },
     ...(p.fR2 ? { fR2: { ...p.fR2 } } : {}),
+    ...(p.fR1Source ? { fR1Source: { ...p.fR1Source } } : {}),
+    ...(p.fR2Source ? { fR2Source: { ...p.fR2Source } } : {}),
     ...(p.range ? { range: { lowest: { ...p.range.lowest }, highest: { ...p.range.highest } } } : {}),
     ...(p.tessitura ? { tessitura: { low: { ...p.tessitura.low }, high: { ...p.tessitura.high } } } : {}),
     ...(p.passaggio
       ? { passaggio: { primo: { ...p.passaggio.primo }, secondo: { ...p.passaggio.secondo } } }
       : {}),
+    ...(p.intake ? { intake: { ...p.intake, ...(p.intake.topics ? { topics: { ...p.intake.topics } } : {}) } } : {}),
     ...(p.label !== undefined ? { label: p.label } : {}),
   };
 }

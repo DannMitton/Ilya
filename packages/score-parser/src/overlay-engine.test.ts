@@ -172,6 +172,19 @@ describe('overlay engine: analyzeScore', () => {
     expect(a.calibrationSnapshot.fR1.a).toBe(600);
     expect(a.calibrationSnapshot.passaggio?.primo.octave).toBe(3);
   });
+
+  it('copies every field of the profile, where each value came from and the intake among them (N204-b-D9)', () => {
+    const full: VoiceProfileSnapshot = {
+      ...profile, fR2: { a: 1100 }, fR1Source: { a: 'sung' }, fR2Source: { a: 'surrogate' },
+      intake: { top: 4, topics: { low: false } }, label: 'bass',
+    };
+    const a = analyzeScore(fixture, full, bySyllable);
+    expect(a.calibrationSnapshot).toEqual(full);
+    full.fR1Source!.a = 'derived';
+    full.intake!.topics!.low = true;
+    expect(a.calibrationSnapshot.fR1Source?.a).toBe('sung');
+    expect(a.calibrationSnapshot.intake?.topics?.low).toBe(false);
+  });
 });
 
 describe('overlay engine: melisma carries the sustained vowel', () => {
