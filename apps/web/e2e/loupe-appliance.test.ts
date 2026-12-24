@@ -170,7 +170,7 @@ test.describe('step 3: zoom moves the contents and nothing else', () => {
 });
 
 /* A TABLET: 768 x 1024 under a coarse pointer. `isPhone` is `Math.min(innerWidth, innerHeight) < 768` (`routes/+page.svelte:3636`), so this is the DESKTOP branch,
-   in the phone's layout (`isMobile`, width under 1400). IT LOSES THE FOOT PAIR (Dann 2026-12-01 18:54, `OPEN.md:5542`, DESK DEFAULT) AND KEEPS THE STRIP'S OWN PAIR. The finger drag that
+   in the phone's layout (`isMobile`, width under 1024). IT LOSES THE FOOT PAIR (Dann 2026-12-01 18:54, `OPEN.md:5542`, DESK DEFAULT) AND KEEPS THE STRIP'S OWN PAIR. The finger drag that
    brought the lower ink into view at full zoom went with the engraving's zoom: nothing sits below the window at zoom 0.
    THE WINDOW HEIGHT HOLDS PER SYSTEM SCALE, NOT PER PAGE (lane 111 r3, DESK DEFAULT 2026-12-07). The held height is `cropHeight * unitPx * baseMagnification * fit`, and its key
    includes `unitPx` (`loupe-hold.ts:332`), the page's scale for the system the bar sits on (`Loupe.svelte:540`), which differs a little from system to system. So the

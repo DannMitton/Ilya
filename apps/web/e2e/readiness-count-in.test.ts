@@ -14,7 +14,7 @@ async function toReadiness(page: Page, lang: 'en' | 'fr') {
 	}, [JSON.stringify(store), lang] as const);
 	await page.goto('/?capture=stub');
 	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
-	if ((page.viewportSize()?.width ?? 1440) < 1400) await page.getByRole('button', { name: /^(controls|les commandes)$/i }).first().click();
+	if ((page.viewportSize()?.width ?? 1440) < 1024) await page.getByRole('button', { name: /^(controls|les commandes)$/i }).first().click();
 	await page.getByRole('button', { name: /^(voice|voix)$/i }).click();
 	await page.getByRole('button', { name: /^(record your vowels|capter vos voyelles)$/i }).click();
 	await page.getByRole('button', { name: /^(begin|commencer)$/i }).click();

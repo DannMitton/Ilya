@@ -708,7 +708,9 @@ describe('lane 112: the ratified CONTROLS and API lines', () => {
 
 	it('GUIDE, French: LES COMMANDES keeps its plural agreements (row 16, and the ratified How do I… entries)', () => {
 		expect(guide.fr).toContain('l’architecture des COMMANDES avec leur liseré de sauge et leurs sections proportionnées');
-		expect(guide.fr).toContain('LES COMMANDES se trouvent à gauche de la page et restent ouvertes');
+		// Ruled by Dann 2026-12-22, EN and FR: a desktop singer can hide CONTROLS, so « et restent ouvertes » retired.
+		expect(guide.fr).toContain('LES COMMANDES se trouvent à gauche de la page. Cliquez sur l’icône de volet, à côté d’<em>Ilya</em>');
+		expect(guide.fr).toContain('touchez LES COMMANDES au bas de l’écran pour les faire monter');
 		expect(guide.fr).not.toMatch(/LES COMMANDES (déployé|organisé|replié)(?![a-zé])/u);
 	});
 });

@@ -13,23 +13,18 @@
 		/**
 		 * PHONE ONLY: whether the drawer is up. N.108 increment 1a.
 		 *
-		 * It was `collapsed`, and it was the desk's question. Dann ruled on
-		 * 2026-09-02 that the desk has no collapsed state at all: at every
-		 * width where the drawer and a whole sheet both fit, "the drawer is
-		 * always present", so `ilya:drawerCollapsed` and the bookmark tab that
-		 * drove it are both retired. What is left is the PHONE's question,
-		 * and it is asked the other way up: the drawer rises from the bottom,
-		 * so the state worth naming is `raised` rather than `collapsed`.
-		 *
-		 * Ignored above the breakpoint (`layout.ts`), where nothing reads it.
+		 * The drawer rises from the bottom, so the state worth naming is `raised`.
+		 * Ignored above the breakpoint (`layout.ts`), where `hidden` is the desk's.
 		 */
 		raised: boolean;
 		/**
 		 * Whether the layout is the phone's. THE NAME IS OLDER THAN ITS
 		 * MEANING: `+page.svelte` computes it from `isDeskLayout` now, not
-		 * from 768 px, so it is true on a 1366 laptop. See `layout.ts`.
+		 * from 768 px, so it is true in a narrow desktop window. See `layout.ts`.
 		 */
 		isMobile: boolean;
+		/** The desk's CONTROLS, hidden by the header's button. The drawer stays mounted, so its scroll place and an open take survive. */
+		hidden?: boolean;
 		language: Language;
 		/** Where the singer is. Every branch in this file asks this. */
 		destination: Destination;
@@ -163,11 +158,11 @@
 		onheadingnavigate: (id: string) => void;
 	}
 
-	let { width, raised, isMobile, language, destination, activeTab, activeHeadingId = null, repertoireGroup, inputGroup, analysisGroup, scoreGroup, metadataBody, sections, repertoireState = '', pieceState = '', pieceFromScore = false, inputState = '', analysisState = '', scoreState = '', voiceTakeover, takeoverActive = false, onexittakeover, ontogglepull, revealRequest = 0, revealTarget = '', gesturesBlocked = false, ontabchange, onheadingnavigate }: Props = $props();
+	let { width, raised, isMobile, hidden = false, language, destination, activeTab, activeHeadingId = null, repertoireGroup, inputGroup, analysisGroup, scoreGroup, metadataBody, sections, repertoireState = '', pieceState = '', pieceFromScore = false, inputState = '', analysisState = '', scoreState = '', voiceTakeover, takeoverActive = false, onexittakeover, ontogglepull, revealRequest = 0, revealTarget = '', gesturesBlocked = false, ontabchange, onheadingnavigate }: Props = $props();
 
 	/* ── THE SILHOUETTE AND THE BOOKMARK TAB ARE GONE (N.108 increment 1a) ──
-	   Ruled by Dann 2026-09-02: the desk has no pull, chevron or collapsed
-	   state, and the phone's pull is a horizontal bar on the bottom edge. The
+	   Ruled by Dann 2026-09-02. The phone's pull is a horizontal bar on the
+	   bottom edge; the desk's button is in the header (Dann, 2026-12-22). The
 	   lip handle (`LIP_W`, `LIP_H`, the one-outline silhouette) was right for a
 	   drawer that slid in from the left and is not a defect fixed; its drawing
 	   is `docs/sessions/lip-handle-silhouette_r1_2026-08-20.html` and the
@@ -465,10 +460,11 @@
 <aside
 	class="drawer"
 	class:lowered={isMobile && !raised}
+	class:hidden-desk={hidden}
 	data-tab={activeTab}
 	style={isMobile ? '' : `width: ${width}px`}
 	aria-label={t('a11y.drawer', language)}
-	inert={isMobile && !raised}
+	inert={(isMobile && !raised) || hidden}
 	ontouchstart={onTouchStart}
 	ontouchend={(e) => onTouchEnd(e, true)}
 >
@@ -866,6 +862,11 @@
 		   hover.
 
 		   The `transition: width` went with the collapse it animated. */
+	}
+
+	.drawer.hidden-desk {
+		width: 0 !important;
+		visibility: hidden;
 	}
 
 	.drawer-clip {
@@ -1793,13 +1794,8 @@
 	}
 
 	/* ── THE PHONE'S LAYOUT (N.108 increment 1a) ─────────────
-	   THE BREAKPOINT IS 1400, NOT 768, and it is an arithmetic rather than a
-	   round number: `layout.ts` derives it from the drawer's 520, the letter
-	   sheet's 816 and the desk's 2 rem, so below it a whole sheet cannot sit
-	   beside the drawer. Dann's ruling of 2026-09-02: "Below that width the
-	   layout is the phone's." The literal is repeated here because there is no
-	   custom-media syntax; `layout.ts` is its owner and the test beside it
-	   pins the sum.
+	   The literal is repeated here because there is no custom-media syntax;
+	   `layout.ts` is its owner and the test beside it pins the number.
 
 	   THE VERTICAL MODEL RETURNS. The drawer rises from the BOTTOM, and this
 	   AMENDS the ruling of 2026-08-19
@@ -1811,7 +1807,7 @@
 	   again. What the old ruling was protecting, one motion model on every
 	   display, is answered a different way: the desk has no motion at all
 	   now, so there is only one. */
-	@media (max-width: 1399px) {
+	@media (max-width: 1023px) {
 		.drawer {
 			position: fixed !important;
 			left: 0 !important;

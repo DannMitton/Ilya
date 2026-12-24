@@ -7,6 +7,9 @@
 		language: Language;
 		activeTab: TabId;
 		onlanguagechange: (lang: Language) => void;
+		/** Whether CONTROLS stands beside the page. Undefined in the phone's layout, whose pull is at the foot. */
+		controlsShown?: boolean;
+		ontogglecontrols?: () => void;
 		/* `undoLabel`, `redoLabel`, `onundo`, `onredo` AND `drawerWidth` ARE
 		   GONE, N.115 increment 3. RULED BY DANN 2026-09-10 late: "I hate where
 		   they are placed." Undo and Redo left this bar for the right end of the
@@ -16,7 +19,7 @@
 		   them. */
 	}
 
-	let { language, activeTab, onlanguagechange }: Props = $props();
+	let { language, activeTab, onlanguagechange, controlsShown, ontogglecontrols }: Props = $props();
 
 	/* ONE control, and it names the language the singer is NOT in. Ruled by
 	   Dann 2026-08-20. The pattern is Canada.ca's, which he adopted for
@@ -33,6 +36,17 @@
 	const sw = $derived(languageSwitch(language));
 	const other = $derived(sw.other);
 	const label = $derived(sw.label);
+
+	/** The word beside the icon, for `NAMING_MS` after CONTROLS goes, and when Ilya opens with it hidden. */
+	const NAMING_MS = 4000;
+	let naming = $state(false);
+	$effect(() => {
+		const gone = controlsShown === false; // read once: an effect that read `naming` would restart its own timer
+		naming = gone;
+		if (!gone) return;
+		const timer = setTimeout(() => (naming = false), NAMING_MS);
+		return () => clearTimeout(timer);
+	});
 
 	function switchLanguage() {
 		onlanguagechange(other);
@@ -51,6 +65,17 @@
 	<div class="sigil" role="img" aria-label="Ilya">
 		<span class="sigil-bracket">[</span><span class="sigil-name">Ilya</span><span class="sigil-bracket">]</span>
 	</div>
+
+	<!-- ONE BUTTON, ONE PLACE: the panel and a chevron, white on the band, no pill (form D, Dann 2026-12-22; the chevron is his too).
+	     The chevron is the bands' own drawing, turned: it points the way CONTROLS will go. The word is the button's name, and it shows on
+	     hover, on keyboard focus, and for a few seconds whenever CONTROLS has gone, so the way back is said once and then stays quiet. -->
+	{#if controlsShown !== undefined}
+		<button type="button" class="controls-toggle" class:naming aria-expanded={controlsShown} aria-controls="drawer-body" onclick={ontogglecontrols}>
+			<svg class="panel" aria-hidden="true" width="20" height="16" viewBox="0 0 20 16" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="1" y="1" width="18" height="14" rx="2.5" /><line x1="7.5" y1="1" x2="7.5" y2="15" /></svg>
+			<svg class="chevron" class:shown={controlsShown} aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg>
+			<span class="controls-word">{t('drawer.pull', language)}</span>
+		</button>
+	{/if}
 
 	<!-- TWO CHILDREN AGAIN, N.115 increment 3: the sigil at the left and the
 	     language pill at the right, packed by the header's own
@@ -168,6 +193,54 @@
 		/* The pill is the family's jewel step, white on it (row 165). Guide alone
 		   keeps its hairline. The five values live in app.css. */
 		background: var(--tab-jewel);
+	}
+
+	.controls-toggle {
+		position: relative;
+		display: inline-flex;
+		align-items: center;
+		gap: 6px;
+		height: 44px;
+		margin: 0 auto 0 12px;
+		padding: 0 8px;
+		border: none;
+		border-radius: 4px;
+		background: none;
+		color: white;
+		cursor: pointer;
+	}
+	.controls-toggle .chevron.shown {
+		transform: scaleX(-1);
+	}
+	/* The name, beside the icon rather than under it, so it covers nothing. White on the family's jewel. */
+	.controls-word {
+		position: absolute;
+		left: 100%;
+		padding: 4px 10px;
+		border-radius: 4px;
+		background: var(--tab-jewel);
+		font-family: var(--font-sans);
+		font-size: 13px;
+		font-weight: 500;
+		line-height: 1;
+		letter-spacing: 0.06em;
+		white-space: nowrap;
+		opacity: 0;
+		pointer-events: none;
+		transition: opacity 180ms ease-out;
+	}
+	.controls-toggle.naming .controls-word,
+	.controls-toggle:focus-visible .controls-word {
+		opacity: 1;
+	}
+	@media (hover: hover) {
+		.controls-toggle:hover .controls-word {
+			opacity: 1;
+		}
+	}
+	.controls-toggle:focus-visible {
+		outline: 2px solid white;
+		outline-offset: -2px; /* inside: the band is 48 px and the button 44 */
 	}
 
 	.tab-guide .lang-pill {

@@ -33,8 +33,13 @@
  * fails a gate rather than a walk.
  *
  * THE CSS CANNOT IMPORT IT EITHER. Every `@media` that switches layout carries
- * `1399px` as a literal and names this file. There is no custom-media syntax
+ * `1023px` as a literal and names this file. There is no custom-media syntax
  * in the browsers this ships to.
+ *
+ * AMENDED BY DANN 2026-12-22: the sum above is now the width at which
+ * both are full size (`DESK_FULL_WIDTH`), not the width at which the desk ends.
+ * A singer can also hide the drawer (`desk-controls.svelte.ts`). His words: "yes
+ * this evolution in the process does outrank a ruling from September".
  */
 
 /** The drawer's ruled width on the desk. */
@@ -47,10 +52,27 @@ export const SHEET_WIDTH = 816;
 export const DESK_PADDING = 32;
 
 /**
- * The narrowest viewport that holds the drawer and a whole sheet side by side.
- * At exactly this width both fit; one pixel less and the sheet is clipped.
+ * The narrowest viewport that holds the ruled drawer and a whole sheet, both at full size, side by side.
  */
-export const DESK_LAYOUT_MIN_WIDTH = DRAWER_WIDTH + SHEET_WIDTH + DESK_PADDING * 2;
+export const DESK_FULL_WIDTH = DRAWER_WIDTH + SHEET_WIDTH + DESK_PADDING * 2;
+
+/* Dann, 2026-12-22 ("I want them both"): below `DESK_FULL_WIDTH` the desk keeps CONTROLS beside the page. The room comes from the
+   margins first, then from CONTROLS, and only then from the page, which `PageFit` scales. */
+
+/** The narrowest CONTROLS gets. The phone draws the same groups in a 390 px screen. */
+export const DRAWER_MIN_WIDTH = 400;
+
+/** The desk's side margin below `DESK_FULL_WIDTH`. */
+export const DESK_PADDING_NARROW = 24;
+
+/** Where the phone's layout begins. The stylesheets carry it as `max-width: 1023px`. */
+export const DESK_LAYOUT_MIN_WIDTH = 1024;
+
+/** The width CONTROLS takes in this window, given the width it would like. */
+export function deskDrawerWidth(viewportWidth: number, wanted: number = DRAWER_WIDTH): number {
+	if (viewportWidth >= DESK_FULL_WIDTH) return wanted;
+	return Math.max(DRAWER_MIN_WIDTH, Math.min(wanted, viewportWidth - SHEET_WIDTH - DESK_PADDING_NARROW * 2));
+}
 
 /**
  * Whether this viewport gets the desk's layout.
