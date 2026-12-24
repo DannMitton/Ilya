@@ -8,6 +8,7 @@
  * too. Each request is answered with the windows the join needs
  * (`metre-witness.ts`, `MetreSeen`), or with an error string.
  */
+import { decodeGreyPage } from './grey-page';
 import { loadMetreNet, readPageMetres } from './metre-model';
 import { linesBeyond, type StaffBoxLike } from './metre-windows';
 import type { MetreSeen } from './metre-witness';
@@ -31,16 +32,8 @@ scope.onmessage = async (e) => {
 	try {
 		const t0 = performance.now();
 		const net = await loadMetreNet();
-		const bitmap = await createImageBitmap(image);
-		const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-		const ctx = canvas.getContext('2d');
-		if (!ctx) throw new Error('no 2d context');
-		ctx.drawImage(bitmap, 0, 0);
-		bitmap.close();
-		const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-		const data = new Uint8Array(canvas.width * canvas.height);
-		for (let i = 0; i < data.length; i++) data[i] = rgba[i * 4];
-		const { reads, unfound, small } = await readPageMetres({ width: canvas.width, height: canvas.height, data }, musicXml, staves, net);
+		const page = await decodeGreyPage(image);
+		const { reads, unfound, small } = await readPageMetres(page, musicXml, staves, net);
 		const seen: MetreSeen[] = reads.map((r) => {
 			const L = linesBeyond(r.window.staff, r.window.x0);
 			return {

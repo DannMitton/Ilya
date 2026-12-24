@@ -25,6 +25,7 @@
  * Pure: pixels and text in, pixels and numbers out. The Worker (`underlay.worker.ts`)
  * decodes the image before it and encodes the framed rows after it.
  */
+import { firstPartText } from './first-part';
 import { placeOf } from './join-pages';
 import { inkLevels, staffIn, type Grey, type StaffBoxLike } from './metre-windows';
 import { systemsOf, type PlacedStaff } from './underlay-band';
@@ -125,10 +126,7 @@ function kindsOf(note: string): { skip?: SkipKind; wouldSkip?: WouldSkipKind } {
 
 /** The notes of the first `<part>` of a MusicXML text, in document order. */
 export function voiceNotes(musicXml: string): VoiceNote[] {
-	const start = musicXml.search(/<part(?=[\s>])/);
-	if (start < 0) return [];
-	const end = musicXml.indexOf('</part>', start);
-	const part = musicXml.slice(start, end < 0 ? undefined : end);
+	const part = firstPartText(musicXml);
 	const out: VoiceNote[] = [];
 	const ends: SlurEnd[][] = [];
 	let measures = 0;
@@ -185,10 +183,7 @@ export function voiceNotes(musicXml: string): VoiceNote[] {
 
 /** The number of `<measure>` elements in the first `<part>` of a MusicXML text: the bars the join takes from the page. */
 export function measureCount(musicXml: string): number {
-	const start = musicXml.search(/<part(?=[\s>])/);
-	if (start < 0) return 0;
-	const end = musicXml.indexOf('</part>', start);
-	return (musicXml.slice(start, end < 0 ? undefined : end).match(/<measure(?=[\s>])/g) ?? []).length;
+	return (firstPartText(musicXml).match(/<measure(?=[\s>])/g) ?? []).length;
 }
 
 export interface Prepared {

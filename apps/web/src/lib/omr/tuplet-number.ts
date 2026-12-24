@@ -41,14 +41,10 @@
  * rather than guesses; anything refused leaves the bar as homr wrote it.
  */
 
+import type { GreyPage } from './grey-page';
 import { readDigit, type MarkMask, type TemplateMark } from './tuplet-digits';
 
-/** A greyscale page: one byte a pixel, 0 black, 255 white. */
-export interface GreyPage {
-	width: number;
-	height: number;
-	data: Uint8Array;
-}
+export type { GreyPage };
 
 /** A mark the size of a numeral, found in the band. */
 export interface Candidate {

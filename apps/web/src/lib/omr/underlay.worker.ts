@@ -9,6 +9,7 @@
  * (`underlay-recognize.ts`). The request and reply have the shape of the metre
  * worker's (`metre.worker.ts`).
  */
+import { decodeGreyPage } from './grey-page';
 import { prepareLooks, prepareUnderlay } from './underlay-prepare';
 import type { Look } from './underlay-looks';
 import type { PageLayout, RowLayout } from './underlay-page';
@@ -57,16 +58,7 @@ scope.onmessage = async (e) => {
 	const { id, image, musicXml, staves, wants } = e.data;
 	try {
 		const t0 = performance.now();
-		const bitmap = await createImageBitmap(image);
-		const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
-		const ctx = canvas.getContext('2d');
-		if (!ctx) throw new Error('no 2d context');
-		ctx.drawImage(bitmap, 0, 0);
-		bitmap.close();
-		const rgba = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
-		const data = new Uint8Array(canvas.width * canvas.height);
-		for (let i = 0; i < data.length; i++) data[i] = rgba[i * 4];
-		const grey = { width: canvas.width, height: canvas.height, data };
+		const grey = await decodeGreyPage(image);
 		if (wants) {
 			const looks: LookRows[] = [];
 			for (const l of prepareLooks(grey, musicXml, staves, wants)) {
