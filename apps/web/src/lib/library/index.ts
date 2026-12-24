@@ -23,7 +23,7 @@ import { migrateFromLocalStorage } from './migration';
 import { readStorageEstimate, type StorageReading } from './quota';
 import { LEGACY_SONG_ID } from './document.svelte';
 import { listSongs, nameFor } from './songs';
-import type { SongSummary } from './driver';
+import type { SongSummary, StorageDriver } from './driver';
 import type { PointerState } from './notices';
 import { mustNotWrite, type FailureReason, type LoadResult, type SongRecord } from './types';
 
@@ -93,6 +93,28 @@ export function writeActiveSongId(store: KeyValueStore | null, id: string): void
 	}
 }
 
+/**
+ * The driver of a boot that found no pointer: the pointer is written when the new song is first stored.
+ *
+ * Written at boot, it named a song that might never exist, and "stored and not found" is what
+ * `storage.partialLoss` is decided from. So a singer who opened Ilya on a new device, restored a backup, and
+ * came back was told that songs were missing (N.204 unit m, D3).
+ */
+function pointAtFirstSave(driver: StorageDriver, songId: string, store: KeyValueStore | null): StorageDriver {
+	let pointed = false;
+	return {
+		...driver,
+		async save(record, source) {
+			const outcome = await driver.save(record, source);
+			if (outcome.ok && !pointed && record.id === songId) {
+				pointed = true;
+				writeActiveSongId(store, songId);
+			}
+			return outcome;
+		},
+	};
+}
+
 async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
 	let timer: ReturnType<typeof setTimeout>;
 	const timeout = new Promise<never>((_, reject) => {
@@ -136,7 +158,6 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 	}
 
 	const driver = createIndexedDbDriver(db);
-	const library = new Library(driver);
 
 	const migration = await migrateFromLocalStorage({
 		store,
@@ -165,8 +186,8 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 	const pointerWasStored = songId !== null;
 	if (!songId) {
 		songId = migration.kind === 'migrated' ? migration.record.id : newId();
-		writeActiveSongId(store, songId);
 	}
+	const library = new Library(pointerWasStored ? driver : pointAtFirstSave(driver, songId, store));
 
 	// N.67 step 6. Read ONCE, here, and used twice: to decide whether the
 	// pointer names a song the vault actually holds, and to count the library

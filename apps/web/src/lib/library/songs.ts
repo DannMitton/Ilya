@@ -14,6 +14,7 @@
  * NOTHING HERE THROWS TO A CALLER AND NOTHING HERE SWALLOWS, which is
  * `library.ts`'s contract and N.27's prohibition kept by construction.
  */
+import { announced } from './channel';
 import type { Library } from './library';
 import type { FailureReason, Outcome, SongRecord } from './types';
 import { emptySongRecord, mustNotWrite } from './types';
@@ -255,7 +256,7 @@ export async function renameSong(library: Library, id: string, name: string): Pr
 	if (mustNotWrite(loaded.reason)) {
 		return { ok: false, reason: loaded.reason };
 	}
-	return library.save({ ...loaded.record, id, name });
+	return announced(id, library.save({ ...loaded.record, id, name }));
 }
 
 /** Remove a song and its bytes together, or neither (design §2.1). */
