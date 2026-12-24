@@ -12,6 +12,7 @@
  */
 
 import { wordKey } from './text-diff';
+import { joinEnclitic, joinProclitic } from './clitic-merge';
 import { geminateOnset, letterIpas, lettersOf } from './geminate-letters';
 import type { SyllableData } from '@ilya/phonology';
 import type { LineData, WordStackData, SyllableOverride } from './types';
@@ -365,23 +366,8 @@ function applyOpenSyllabificationToLineWords(
 				const cliticIpa = p.ipaContent ?? '';
 				const cliticRecon = p.ipaOwnReconstituted ?? cliticIpa;
 				if (!cliticIpa) continue;
-				if (p.isVowellessClitic) {
-					// Vowelless proclitic: tuck into host's stressed syllable
-					if (ipa.startsWith('ˈ')) {
-						ipa = 'ˈ' + cliticIpa + ipa.slice(1);
-					} else {
-						ipa = cliticIpa + ipa;
-					}
-					if (ipaRecon.startsWith('ˈ')) {
-						ipaRecon = 'ˈ' + cliticRecon + ipaRecon.slice(1);
-					} else {
-						ipaRecon = cliticRecon + ipaRecon;
-					}
-				} else {
-					// Vowel-bearing proclitic: separate with space
-					ipa = cliticIpa + ' ' + ipa;
-					ipaRecon = cliticRecon + ' ' + ipaRecon;
-				}
+				ipa = joinProclitic(ipa, cliticIpa, p.isVowellessClitic === true);
+				ipaRecon = joinProclitic(ipaRecon, cliticRecon, p.isVowellessClitic === true);
 			}
 
 			// Scan rightward for enclitics.
@@ -391,13 +377,8 @@ function applyOpenSyllabificationToLineWords(
 				const cliticIpa = e.ipaContent ?? '';
 				const cliticRecon = e.ipaOwnReconstituted ?? cliticIpa;
 				if (!cliticIpa) continue;
-				if (e.isVowellessClitic) {
-					ipa = ipa + cliticIpa;
-					ipaRecon = ipaRecon + cliticRecon;
-				} else {
-					ipa = ipa + ' ' + cliticIpa;
-					ipaRecon = ipaRecon + ' ' + cliticRecon;
-				}
+				ipa = joinEnclitic(ipa, cliticIpa, e.isVowellessClitic === true);
+				ipaRecon = joinEnclitic(ipaRecon, cliticRecon, e.isVowellessClitic === true);
 			}
 
 			return {
