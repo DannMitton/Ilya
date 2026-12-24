@@ -223,7 +223,11 @@ export async function joinLookingAtPages(
 			seen ? { pages: seen, log: metreLog } : undefined,
 		);
 		if (asked.size === 0) break;
-		known ??= await templates();
+		// With no templates no number is read and the join does without them: a numeral is not worth the song (N.204 k-D4).
+		known ??= await templates().catch((err: unknown) => {
+			console.warn(`[omr] the tuplet digit templates did not load (${describeError(err)})`);
+			return [];
+		});
 		for (const [k, q] of asked) {
 			const xs = q.notes.map((n) => n.x);
 			const ys = q.notes.map((n) => n.y);

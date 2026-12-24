@@ -81,6 +81,12 @@ describe('frameRow, deskew', () => {
 	// A drop of tan(1.5 degrees) per px across, which is a clockwise tilt of 1.5 degrees on the screen.
 	const tilt = Math.tan((1.5 * Math.PI) / 180);
 
+	it('levels and scales a pale row as it does a black one (N.204 k-D7)', () => {
+		const black = slanted(tilt);
+		const pale = { ...black, data: (black.data as Uint8Array).map((g) => (g === 0 ? 160 : g)) };
+		expect(frameRow(pale, 30).transform).toEqual(frameRow(black, 30).transform);
+	});
+
 	it('levels a line of glyphs tilted by 1.5 degrees, and reports the angle (positive counter-clockwise)', () => {
 		const tilted = slanted(tilt);
 		const before = centroidY(tilted, 540, 590) - centroidY(tilted, 10, 60);

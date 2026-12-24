@@ -94,6 +94,7 @@ describe('binderFileName', () => {
 
 	it('falls back rather than producing a bare extension', () => {
 		expect(binderFileName('///', TODAY)).toBe('Untitled, 16 August 2026.ilya');
+		expect(binderFileName('///', TODAY, 'Sans titre')).toBe('Sans titre, 16 August 2026.ilya');
 	});
 
 	it('caps the length in BYTES, because Cyrillic costs two apiece', () => {

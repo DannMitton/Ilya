@@ -159,7 +159,7 @@
 					bind:this={input}
 					class="bpm"
 					type="text"
-					inputmode="decimal"
+					inputmode="numeric"
 					autocomplete="off"
 					aria-labelledby="tempo-hint"
 					placeholder={band}

@@ -565,7 +565,12 @@ export async function loadDictionary(callbacks: LoaderCallbacks): Promise<void> 
 
 		const [supplementData, blurbData] = await Promise.all([
 			loadJsonFile(SUPPLEMENT_URL, SUPPLEMENT_STORE_KEY),
-			loadJsonFile<BlurbData>(BLURB_URL, BLURB_STORE_KEY)
+			// The notes on a word's card are worth less than the dictionary: without them the readings stand (N.204 n-D6). The
+			// supplement is not caught, because it holds stresses, and a reading made without it could be wrong with no sign.
+			loadJsonFile<BlurbData>(BLURB_URL, BLURB_STORE_KEY).catch((error: unknown) => {
+				console.warn('[Ilya] The card notes did not load:', error);
+				return null;
+			})
 		]);
 
 		// Step 4: Inject into Phase 1 packages. One record over the reader, held
@@ -574,7 +579,7 @@ export async function loadDictionary(callbacks: LoaderCallbacks): Promise<void> 
 		setStressDictionary(dictionary);
 		setSingerSupplement(supplementData);
 		setGlossDictionary(dictionary);
-		setBlurbData(blurbData);
+		if (blurbData) setBlurbData(blurbData);
 
 		state.isLoading = false;
 		state.entryCount = reader.size;

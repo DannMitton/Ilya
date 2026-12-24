@@ -323,6 +323,11 @@ describe('joining while looking at the pages', () => {
 		expect(regions).toEqual([{ x: 360, y: 60, width: 1480, height: 1280 }]);
 		expect(out.looked).toBe(0);
 		expect(out.musicXml).toBe(joinPages([xml]));
+		// The numerals' templates do not load: the pages still join, with no number read (N.204 k-D4).
+		const grey = { data: new Uint8Array(1480 * 1280).fill(255), width: 1480, height: 1280 };
+		const without = await joinLookingAtPages([xml], [image], async () => grey, () => Promise.reject(new Error('Failed to fetch')));
+		expect(without.numbers).toEqual([]);
+		expect(without.musicXml).toContain('<measure number="2"');
 	});
 });
 

@@ -72,7 +72,7 @@
  *
  * Pure: typed arrays in, typed arrays out. No DOM, no canvas.
  */
-import { MIN_ROW, type GreyBandLike } from './underlay-rows';
+import { INK_BELOW_PAPER, MIN_ROW, type GreyBandLike } from './underlay-rows';
 
 export interface FrameOptions {
 	/** The ink's vertical extent in the framed crop, in px. */
@@ -120,6 +120,20 @@ export const DEFAULT_INK_HEIGHT = 32;
 export const DEFAULT_PAD_RATIO = 0.5;
 /** Ink is darker than this grey. */
 export const INK_BELOW = 128;
+/**
+ * The grey this crop's ink is darker than. On a pale print few or no pixels are under `INK_BELOW`, so the row was read crooked and at
+ * its own size (N.204 k-D7): a crop where `INK_BELOW` finds under a tenth of what `cutRows` calls ink takes the rows' level.
+ */
+export function inkLevel(data: Uint8Array, paper: number): number {
+	let dark = 0;
+	let pale = 0;
+	for (const g of data) {
+		if (g < INK_BELOW) dark++;
+		if (g < paper - INK_BELOW_PAPER) pale++;
+	}
+	return dark * 10 < pale ? paper - INK_BELOW_PAPER : INK_BELOW;
+}
+
 /** The sweep runs from minus to plus this many degrees. */
 export const SWEEP_DEGREES = 3.0;
 /** The sweep's step, in tenths of a degree (an integer, so the angles do not drift). */
@@ -187,13 +201,13 @@ function projectionVariance(xs: Int32Array, ys: Int32Array, w: number, pad: numb
 }
 
 /** The deskew angle in degrees, positive counter-clockwise: see the header. */
-export function skewAngle(data: Uint8Array, w: number, h: number): number {
+export function skewAngle(data: Uint8Array, w: number, h: number, ink = INK_BELOW): number {
 	let n = 0;
-	for (let i = 0; i < w * h; i++) if (data[i] < INK_BELOW) n++;
+	for (let i = 0; i < w * h; i++) if (data[i] < ink) n++;
 	const xs = new Int32Array(n);
 	const ys = new Int32Array(n);
 	for (let i = 0, k = 0; i < w * h; i++) {
-		if (data[i] < INK_BELOW) {
+		if (data[i] < ink) {
 			xs[k] = i % w;
 			ys[k++] = Math.floor(i / w);
 		}
@@ -292,11 +306,11 @@ function closeInk(data: Uint8Array, w: number, h: number, size: number): Uint8Ar
 }
 
 /** The first and last row of the ink extent (2 to 98 percent of the ink, inclusive), or null for a crop with no ink. */
-export function inkExtent(data: ArrayLike<number>, w: number, h: number): [number, number] | null {
+export function inkExtent(data: ArrayLike<number>, w: number, h: number, ink = INK_BELOW): [number, number] | null {
 	const perRow = new Array<number>(h).fill(0);
 	let total = 0;
 	for (let y = 0; y < h; y++) {
-		for (let x = 0; x < w; x++) if (data[y * w + x] < INK_BELOW) perRow[y]++;
+		for (let x = 0; x < w; x++) if (data[y * w + x] < ink) perRow[y]++;
 		total += perRow[y];
 	}
 	if (total === 0) return null;
@@ -378,13 +392,14 @@ export function frameRow(crop: GreyBandLike, staffSpace: number, options: FrameO
 	const grey = Uint8Array.from(crop.data as ArrayLike<number>);
 	const paper = paperTone(grey);
 
-	const angle = skewAngle(grey, width, height);
+	const ink = inkLevel(grey, paper);
+	const angle = skewAngle(grey, width, height, ink);
 	const level = rotateGrey(grey, width, height, angle, paper);
 	const closed = closeInk(level, width, height, closingKernel(staffSpace));
 
 	let scaled = { data: closed, width, height };
 	let scale = 1;
-	const extent = inkExtent(closed, width, height);
+	const extent = inkExtent(closed, width, height, ink);
 	if (extent) {
 		// The scale never exceeds what an ink extent of `MIN_ROW` staff spaces gets: a crop of one speck is not enlarged to a letter.
 		const floor = Number.isFinite(staffSpace) && staffSpace > 0 ? MIN_ROW * staffSpace : 1;
