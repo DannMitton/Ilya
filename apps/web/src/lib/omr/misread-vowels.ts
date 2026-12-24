@@ -10,7 +10,8 @@
  * «крепы»), so four things must hold together:
  * 1. THE SPELLING. The word as read has a run of three letters that Russian words do not have, at the letter to be changed
  *    (`letter-runs.json`, counted over the whole dictionary): «быю», «тьй», «всж». «темь» has none, and is left as it is.
- * 2. THE DICTIONARY. The word as read is not in it, and with one letter changed it is, in one way only.
+ * 2. THE DICTIONARY. The word as read is not in it, and with one letter changed it is, in one way only. Between с, о, and е, which stand
+ *    in for other letters too, NO word may be one letter away by any other change: «теое» is «тебе» in the print, and never «тесе».
  * 3. THE NOTES. No reading of the system's notes, with its slurs and its extender lines or without them, comes out even with the vowels
  *    as read, and the change brings them nearer. A row whose count comes out even in any reading is never touched.
  * 4. NO NAME. A word with a capital that does not begin the row is left alone.
@@ -20,7 +21,7 @@
  * «В тумане», in two tokens. A capital vowel inside a word («по-Обед.») was never printed, and is taken out where that makes the word.
  *
  * HALF A WORD PROVES NOTHING, so the halves are sewn first (`sewHalves`): «встре . чал» is «встречал», and never «ветре чал». A word at the
- * edge of a row that a hyphen carries on, and a word beside a long dash, are left alone.
+ * edge of a row that a hyphen carries on, and a word beside a long dash, are left alone. A comma ends a word: «люблю, как» holds no «люка».
  *
  * WHAT IT DOES NOT DO: it moves no syllable, and a letter keeps its box. What it cannot settle stays as it was read, and the check on
  * the page counts it (`stats.counted`).
@@ -118,6 +119,9 @@ const MOST_PARTS = 5;
 /** Small words that stand beside a misread one far more often than they end another: «зі не» is «я не» and never «Зине». */
 const SMALL_WORDS: ReadonlySet<string> = new Set('не ни на но по за до же ли бы то да я и а о у он она оно мы ты вы их им'.split(' '));
 
+/** The other words of one or two letters a poem has. The dictionary holds «ся», «ю», and «лу» too, which in a row of syllables end or begin a word: «скло ни ла ся». */
+const SHORT_WORDS: ReadonlySet<string> = new Set('в к с б ж ль во ко со об от из уж ах ох эх ой эй ей ум яд ад те та ту ее её'.split(' '));
+
 const middle = (t: Token): number => t.x0 + t.x1;
 
 /** A long dash stands between the two words. */
@@ -137,7 +141,11 @@ function sewHalves(tokens: readonly Token[], isWord: (word: string) => boolean):
 	const joined = new Map<number, string>();
 	const sewn: string[] = [];
 	/** No piece of another word beside the parts: «Те — бе ль ме ня» has no «бельме» in it. */
-	const clear = (k: number): boolean => k < 0 || k >= spans.length || wordKnown(lettersOf(spans[k].text), isWord) !== false;
+	const clear = (k: number): boolean => {
+		if (k < 0 || k >= spans.length) return true;
+		const text = lettersOf(spans[k].text);
+		return text.length > 2 ? wordKnown(text, isWord) !== false : text === '' || SMALL_WORDS.has(text) || SHORT_WORDS.has(text);
+	};
 	/** The word before or the word after makes a longer word with this one: which of the two the print has is not certain. */
 	const goesOn = (word: string, i: number, j: number): boolean =>
 		(i > 0 && wordKnown(lettersOf(spans[i - 1].text) + word, isWord) === true) || (j + 1 < spans.length && wordKnown(word + lettersOf(spans[j + 1].text), isWord) === true);
@@ -151,7 +159,7 @@ function sewHalves(tokens: readonly Token[], isWord: (word: string) => boolean):
 			const parts = spans.slice(i, j + 1);
 			const word = parts.map((p) => lettersOf(p.text)).join('');
 			const heads = parts.slice(1).map((p) => tokens[p.tokens[0]].text.trim());
-			if (parts.slice(1).some((p) => SMALL_WORDS.has(lettersOf(p.text)))) continue;
+			if (parts.slice(1).some((p, k) => SMALL_WORDS.has(lettersOf(p.text)) || endedBetween(tokens, parts[k], p))) continue;
 			// A capital begins a word, and a long dash is the page's to judge (`dashJoins`, `underlay-dash-join.ts`).
 			if (word.length < MIN_LETTERS || heads.some((h) => h !== h.toLowerCase()) || dashBetween(tokens, spans[i], spans[j]) || wordKnown(word, isWord) !== true || !whole(i, j) || goesOn(word, i, j)) continue;
 			for (const p of parts.slice(0, -1)) {
@@ -166,10 +174,47 @@ function sewHalves(tokens: readonly Token[], isWord: (word: string) => boolean):
 	return { tokens: tokens.map((t, i) => (joined.has(i) ? { ...t, text: joined.get(i)! } : t)), sewn };
 }
 
+/** The marks that end a word in print. A period is not one: it is what the reader makes of a hyphen («встре . чал»). */
+const ENDS_A_WORD = /[,;:!?…»)]/u;
+/** From the end of `a` to the start of `b` the row prints a mark that ends a word. */
+const endedBetween = (tokens: readonly Token[], a: { tokens: number[] }, b: { tokens: number[] }): boolean => {
+	const from = a.tokens[a.tokens.length - 1];
+	return tokens.slice(from, b.tokens[0]).some((t, i) => ENDS_A_WORD.test(t.text) && !(i > 0 && colonForHyphen(tokens[from], t, tokens[b.tokens[0]])));
+};
+
+/** How near the middle of the gap a colon stands to be a hyphen: the narrower side is at least this share of the wider. JUDGEMENT. */
+const IN_THE_MIDDLE = 0.6;
+
+/**
+ * A broken hyphen is read as a colon («Мно : го»). A printed colon stands close to the word it ends; a hyphen stands in the middle of the
+ * gap between two syllables. So a colon alone there, and nothing else, is a hyphen (lane 188).
+ */
+function colonForHyphen(before: Token, mark: Token, after: Token): boolean {
+	if (mark.text.trim() !== ':') return false;
+	const [left, right] = [mark.x0 - before.x1, after.x0 - mark.x1];
+	return left > mark.x1 - mark.x0 && right > 0 && Math.min(left, right) >= IN_THE_MIDDLE * Math.max(left, right);
+}
+
 type Find = (tokens: readonly Token[], at: readonly At[], word: string, excess: number, isWord: (word: string) => boolean) => LetterRepair[];
 
 /** The words one pair of shapes away. */
-const lookAlike: Find = (tokens, at, word, excess, isWord) => readings(tokens, at, word, (l, i) => (notRussianAt(word, i) ? (LOOKS_LIKE[l.c] ?? []) : []), excess, isWord);
+const lookAlike: Find = (tokens, at, word, excess, isWord) =>
+	readings(tokens, at, word, (l, i) => (notRussianAt(word, i) ? (LOOKS_LIKE[l.c] ?? []) : []), excess, isWord).filter((r) => !ROUND.test(r.letter) || !hasRival(word, r.to, isWord));
+
+/** The round shapes, which a worn print gives for more letters than one another. */
+const ROUND = /[сое]/u;
+const ALPHABET = Array.from('абвгдежзийклмнопрстуфхцчшщъыьэюя');
+
+/** A word of the dictionary other than `to` is one letter from the word as read. */
+function hasRival(word: string, to: string, isWord: (word: string) => boolean): boolean {
+	const chars = Array.from(word);
+	return chars.some((_, i) =>
+		ALPHABET.some((c) => {
+			const other = [...chars.slice(0, i), c, ...chars.slice(i + 1)].join('');
+			return other !== to && other !== word && wordKnown(other, isWord) === true;
+		}),
+	);
+}
 
 /** The word without a capital vowel that stands inside it; and В read as Е before a whole word. */
 const neverPrinted: Find = (tokens, at, word, excess, isWord) => {

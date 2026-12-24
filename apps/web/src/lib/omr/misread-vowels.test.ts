@@ -72,6 +72,37 @@ describe('repairMisreadVowels: certain, or nothing', () => {
 		expect(repairMisreadVowels([t('пра', 0), t('во', 20), t('бы', 40)], 3, small).sewn).toEqual([]);
 	});
 
+	it('sews no word beside a syllable the dictionary happens to hold: «скло ни ла ся» is not «склонила ся»', () => {
+		const known = (w: string) => ['склонила', 'ся', 'маски', 'лу'].includes(w);
+		expect(repairMisreadVowels([t('скло', 0), t('ни-', 20), t('ла', 40), t('ся', 60)], 4, known).sewn).toEqual([]);
+		expect(repairMisreadVowels([t('лу', 0), t('мас', 20), t('ки', 40)], 3, known).sewn).toEqual([]);
+		expect(repairMisreadVowels([t('из', 0), t('мас', 20), t('ки', 40)], 3, known).sewn).toEqual(['маски']);
+	});
+
+	it('sews nothing across a comma: «люблю, как» read «лю,» «ка» «к» holds no «люка»', () => {
+		const known = (w: string) => ['люка'].includes(w);
+		expect(repairMisreadVowels([t('лю,', 0), t('ка', 20)], 2, known).sewn).toEqual([]);
+		expect(repairMisreadVowels([t('лю', 0), t(',', 10), t('ка', 20)], 2, known).sewn).toEqual([]);
+		expect(repairMisreadVowels([t('лю', 0), t('ка,', 20)], 2, known).sewn).toEqual(['люка']);
+	});
+
+	it('takes a lone colon in the middle of the gap for the hyphen it was: «Мно : го» is «Много»', () => {
+		const known = (w: string) => w === 'много';
+		const mark = (text: string, x0: number): Token => ({ text, x0, x1: x0 + 3 });
+		expect(repairMisreadVowels([t('Мно', 0), mark(':', 22), t('го', 38)], 2, known).sewn).toEqual(['много']);
+		// A printed colon stands close to its word, or is part of it; and no other mark that ends a word is taken for a hyphen.
+		expect(repairMisreadVowels([t('Мно', 0), mark(':', 12), t('го', 38)], 2, known).sewn).toEqual([]);
+		expect(repairMisreadVowels([t('Мно:', 0), t('го', 38)], 2, known).sewn).toEqual([]);
+		for (const other of [',', ';', '!', '?', '…']) expect(repairMisreadVowels([t('Мно', 0), mark(other, 22), t('го', 38)], 2, known).sewn).toEqual([]);
+	});
+
+	it('changes no round letter where another word is one letter away: «теое» is «тебе» in the print, and «вееа» may be anything', () => {
+		const known = (w: string) => ['тебе', 'тесе', 'веса', 'вена'].includes(w);
+		expect(repairMisreadVowels([t('теое', 0)], 2, known).repairs).toEqual([]);
+		expect(repairMisreadVowels([t('вееа', 0)], 2, known).repairs).toEqual([]);
+		expect(repairMisreadVowels([t('теое', 0)], 2, (w) => w === 'тесе').repairs).toHaveLength(1);
+	});
+
 	it('leaves a long dash to the page, on either side of it', () => {
 		const dash = { ...t('', 20), longDash: true };
 		expect(repairMisreadVowels([t('встре', 0), dash, t('чал', 40)], 2, isWord).sewn).toEqual([]);

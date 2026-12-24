@@ -68,7 +68,7 @@
 	import {
 		loadStore,
 		saveStore,
-		newVoiceId,
+		duplicateVoice, newVoiceId,
 		// N.73 S3: lifted out of this file so the drawer's voice anchor and
 		// this wizard cannot disagree about whether a voice is calibrated.
 		hasAnyReadings,
@@ -305,7 +305,7 @@
 	let profile = $state<Partial<Record<Vowel, CalibratedFormant>>>({ ...initialFormants });
 	let phase = $state<Phase>(hasAnyReadings(initialFormants) ? 'summary' : 'welcome');
 
-	/* N.164: answer each new `openRequest` once. Refused only for "Add your range" pressed over the capture screen (`requestRefused`); a
+	/* N.164: answer each new `openRequest` once. Refused only for a door asked for over the capture screen (`requestRefused`); a
 	   refused request is dropped. A `record` request meets a fresh capture screen: `captureKey` remounts it on the vowel `openTour` names. */
 	let answeredRequest = 0;
 	let captureKey = $state(0);
@@ -408,15 +408,12 @@
 		phase = to;
 	}
 
-	function createVoice(name: string, fromFormants?: Partial<Record<Vowel, CalibratedFormant>>) {
+	function createVoice(name: string) {
 		const now = new Date().toISOString();
-		const v: StoredVoice = {
-			id: newVoiceId(),
-			name,
-			createdAt: now,
-			updatedAt: now,
-			formants: fromFormants ?? {}
-		};
+		addVoice({ id: newVoiceId(), name, createdAt: now, updatedAt: now, formants: {} });
+	}
+
+	function addVoice(v: StoredVoice) {
 		store.voices.push(v);
 		store.activeId = v.id;
 		profile = { ...v.formants };
@@ -427,7 +424,8 @@
 	function duplicateActiveVoice(name: string) {
 		// A duplicate serves Dann's cases 2 and 3: a style variant you re-take
 		// a few vowels on, or a progress snapshot you leave alone.
-		createVoice(name, $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>);
+		const v = store.voices.find((x) => x.id === store.activeId);
+		if (v) addVoice(duplicateVoice($state.snapshot(v) as StoredVoice, name, $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>));
 	}
 
 	function selectVoice(id: string) {
