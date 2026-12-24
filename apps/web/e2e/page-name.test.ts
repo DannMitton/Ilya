@@ -43,9 +43,9 @@ test('with a song open the three documents take three names, and tabs and langua
 
 test('off the studio the title is the static one, and it comes back on return', async ({ page }) => {
 	await openWithScore(page);
-	await page.getByRole('button', { name: 'LEARN', exact: true }).click();
+	await page.getByRole('button', { name: 'Learn', exact: true }).click();
 	await expect.poll(() => title(page)).toBe(STATIC);
-	await page.getByRole('button', { name: 'GUIDE', exact: true }).click();
+	await page.getByRole('button', { name: 'Guide', exact: true }).click();
 	await expect.poll(() => title(page)).toBe(STATIC);
 	await page.getByRole('tab', { name: 'MELODY' }).click();
 	await expect.poll(() => title(page)).toBe(`Mussorgsky - ${SONG} - MELODY`);

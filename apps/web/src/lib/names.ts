@@ -30,6 +30,12 @@
  * and « Transcrire » as a heading is a verb a phrase must name in context.
  */
 
+/**
+ * A name as a singer sees it. `i18n.ts` stores the names in mixed case and the chrome sets their capitals in CSS (ruled
+ * 2026-12-03), so text that no style sheet reaches, a file name for one, takes its capitals here.
+ */
+export const inCapitals = (name: string, language: 'en' | 'fr'): string => name.toLocaleUpperCase(language);
+
 export type Surface = 'i18n' | 'guide' | 'learn' | 'legend';
 export type Store = 'localStorage' | 'indexedDB' | 'bandId' | 'tabId' | 'anchor' | 'i18nKey';
 

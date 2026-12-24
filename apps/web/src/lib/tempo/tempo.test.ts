@@ -230,7 +230,7 @@ describe('the pieces the sentence and the receipt are made of', () => {
 		expect(t('tempo.useEstimate', 'en')).toBe("Use Ilya's estimate");
 		expect(t('tempo.usePrinted', 'en')).toBe('Use the printed tempo');
 		expect(t('tempo.usePrinted', 'fr')).toBe('Utiliser le tempo imprimé');
-		expect(['intake.tempo.label', 'intake.tempo.estimated', 'intake.tempo.printed', 'intake.tempo.yours'].map((k) => t(k, 'en'))).toEqual(['TEMPO', 'estimated', 'printed', 'your tempo']);
+		expect(['intake.tempo.label', 'intake.tempo.estimated', 'intake.tempo.printed', 'intake.tempo.yours'].map((k) => t(k, 'en'))).toEqual(['Tempo', 'estimated', 'printed', 'your tempo']);
 		expect(['intake.tempo.estimated', 'intake.tempo.printed', 'intake.tempo.yours'].map((k) => t(k, 'fr'))).toEqual(['estimé', 'imprimé', 'votre tempo']);
 	});
 });

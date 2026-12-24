@@ -153,6 +153,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 <div class="station">
 	<StationHeader
 		label={t('binder.heading', language)}
+		capitals
 		expanded={sections.has(STATION_IDS.binder)}
 		ontoggle={() => sections.toggle(STATION_IDS.binder)}
 		controls="station-binder"

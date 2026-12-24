@@ -16,6 +16,7 @@
 import { COMPOSERS, formatNameForPaper } from './composers-poets';
 import { t, type Language } from './i18n';
 import { nameTail } from './library/songs';
+import { inCapitals } from './names';
 
 /**
  * Lane 178 (Dann's VoiceOver walk, 2026-12-21): WITH NOTHING AT ALL, THE APP'S NAME STANDS IN. The chain used to end at
@@ -71,7 +72,7 @@ export function pageName(input: PageNameInput): string {
 				surname ||
 				safeFileName(nameTail(input.fileName, input.publishedPoem, input.poem)) ||
 				APP_NAME;
-	return `${safeFileName(song).replace(TRAILING_JOIN, '')} - ${t(PAGE_KEY[input.page], language)}`;
+	return `${safeFileName(song).replace(TRAILING_JOIN, '')} - ${inCapitals(t(PAGE_KEY[input.page], language), language)}`;
 }
 
 /* ── The tab's title ───────────────────────────────────────────── */

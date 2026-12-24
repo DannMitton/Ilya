@@ -1499,7 +1499,7 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 500;
-		letter-spacing: 0.02em;
+		letter-spacing: 0.02em; text-transform: uppercase;
 		text-align: center;
 		border: none;
 		border-radius: 999px;

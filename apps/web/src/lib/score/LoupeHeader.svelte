@@ -7,10 +7,9 @@
 	   right. It lives in its own file because `Loupe.svelte` has no ratchet
 	   room (`scripts/ratchets.json`).
 
-	   THE LABEL IS STORED IN CAPITALS (`loupe.title`, `interface-text.md` §3):
-	   the value carries them, so a test and the printed page agree. A screen
-	   reader hears the ordinary word, because the buttons' `aria-label`s name
-	   the place in words. Undo and Redo are the bar's old pair, moved up, with
+	   THE LABEL IS STORED IN MIXED CASE and drawn in capitals here, as every one
+	   of Ilya's names is (ruled 2026-12-03), so a screen reader hears the word.
+	   Undo and Redo are the bar's old pair, moved up, with
 	   the same words and the same sentences; an empty stack draws nothing.
 	   Close is the Loupe's one way out that a pointer can find on a desk. The
 	   page's `dismissLoupe` is the only close path: Escape, the Corrections

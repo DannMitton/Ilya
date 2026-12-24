@@ -27,7 +27,7 @@ test.describe('the Loupe header', () => {
 
 	test('names the Loupe in capitals, and Close is the page’s one way out', async ({ page }) => {
 		await raise(page);
-		await expect(page.locator('.loupe-title')).toHaveText('LOUPE');
+		await expect(page.locator('.loupe-title')).toHaveText('Loupe');
 		await page.getByRole('button', { name: 'Close', exact: true }).click();
 		await expect(page.locator('.loupe')).toHaveCount(0);
 	});

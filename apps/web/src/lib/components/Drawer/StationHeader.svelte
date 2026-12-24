@@ -95,6 +95,8 @@
 		 * status line. SHIFT LYRICS's counter is its only occupant today.
 		 */
 		status?: Snippet;
+		/** Draws the label in capitals, for a station whose label is one of Ilya's names. */
+		capitals?: boolean;
 	}
 
 	let {
@@ -103,6 +105,7 @@
 		ontoggle = undefined,
 		controls = undefined,
 		status = undefined,
+		capitals = false,
 	}: Props = $props();
 
 	/* A shut station never carries the gap, so no caller has to remember to
@@ -120,7 +123,7 @@
 			aria-controls={expanded ? controls : undefined}
 			onclick={ontoggle}
 		>
-			<span class="station-name" class:beside-status={status !== undefined}>{label}</span>
+			<span class="station-name" class:capitals class:beside-status={status !== undefined}>{label}</span>
 			{#if status}<span class="station-status">{@render status()}</span>{/if}
 			<svg class="chevron-icon" class:expanded aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg>
 		</button>
@@ -142,6 +145,11 @@
 		letter-spacing: normal;
 		text-transform: none;
 		color: var(--ink-primary);
+	}
+
+	/* A name of Ilya's, drawn as the names are drawn; the text stays in mixed case for a screen reader. */
+	.station-name.capitals {
+		text-transform: uppercase;
 	}
 
 	/* `tight` no longer moves anything: the row carries no bottom margin under

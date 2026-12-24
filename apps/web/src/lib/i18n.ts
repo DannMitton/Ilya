@@ -165,16 +165,18 @@ const strings: Record<string, Record<Language, string>> = {
 	//    The KEY stays, because `BAND_IDS.scoreMarkup` is a wire value and a
 	//    gate asserts it. It once matched `tab.markedScore`; it no longer does,
 	//    and Dann ratified the French « Voix » on 2026-11-23 at 22:10.
-	'group.piece':                 { en: 'PIECE',                        fr: 'PIÈCE' },
+	/* THE NAMES ARE STORED IN MIXED CASE and their capitals are set in CSS (ruled 2026-12-03, design-system r1): typed capitals
+	   reach a screen reader as typed. Where a name leaves the page as text, `inCapitals` (`names.ts`) sets them. */
+	'group.piece':                 { en: 'Piece',                        fr: 'Pièce' },
 	//    `group.text` IS DELETED in both languages, N.115 increment 3: the
 	//    Text fold was its last reader, and Dann ruled the fold away
 	//    2026-09-10 late.
-	'group.scoreMarkup':           { en: 'VOICE',                        fr: 'VOIX' },
+	'group.scoreMarkup':           { en: 'Voice',                        fr: 'Voix' },
 	//    `group.input` JOINS THEM, N.108-5, and it is a SEVENTH owed name.
 	//    Dann named the band himself on 2026-09-07: the intake becomes its own
 	//    group between Piece and Text, "named INPUT, painted sage like Text
 	//    (hue names place: it is text)". Same slot treatment as the six above.
-	'group.input':                 { en: 'INPUT',                        fr: 'ENTRÉE' },
+	'group.input':                 { en: 'Input',                        fr: 'Entrée' },
 	//    ── A BAND'S STATE LINE, N.115, ruled with its French 2026-09-10.
 	//    A closed band shows one line under it, its state; open, the content
 	//    itself is the state. Piece's line, Input's line and Score markup's
@@ -193,7 +195,7 @@ const strings: Record<string, Record<Language, string>> = {
 	//    The binder station. Its three buttons keep their own ratified
 	//    `binder.*` strings; this names the station they sit in, which had no
 	//    name because it was a bare row inside Source.
-	'binder.heading':              { en: 'EXPORT AND IMPORT',            fr: 'EXPORTATION ET IMPORTATION' },
+	'binder.heading':              { en: 'Export and import',            fr: 'Exportation et importation' },
 	//    UNDERLAY is the English name Dann ruled 2026-08-18. It ships today as
 	//    `shiftLyrics.title` "Shift Lyrics", which keeps its ratified French
 	//    and its own call sites; this is the station name, and the two are not
@@ -204,10 +206,10 @@ const strings: Record<string, Record<Language, string>> = {
 	//    where the ruling of 2026-09-09 gives it no label at all). Kept and
 	//    marked in place rather than deleted, on Dann's ruling of 2026-09-03
 	//    (`upload.scanTooltip`, which was kept the same way, was removed in the closing polish lane).
-	'underlay.heading':            { en: 'UNDERLAY',                     fr: 'PLACEMENT DES PAROLES' },
+	'underlay.heading':            { en: 'Underlay',                     fr: 'Placement des paroles' },
 	//    VOICE, the station name from E.27 §3.3. The anchor line inside it
 	//    keeps its ratified `calib.anchor.*` strings.
-	'voice.heading':               { en: 'VOICE',                        fr: 'VOIX' },
+	'voice.heading':               { en: 'Voice',                        fr: 'Voix' },
 
 	// ── Tab bar (N.36) ───────────────────────────────────────
 	//    The labels lived in the component, so French lived in two
@@ -216,15 +218,15 @@ const strings: Record<string, Record<Language, string>> = {
 	//    identical en/fr values rather than as an absence from the
 	//    dictionary. 'tab.text' was the third until N.132.
 	//    'Fit' was invariant by Dann's ruling of 13 July 2026.
-	'tab.text':                    { en: 'TEXT',                         fr: 'TEXTE' },
+	'tab.text':                    { en: 'Text',                         fr: 'Texte' },
 	// Step 7, part 2 (2026-11-03): THE TAB NAME ON TEXT'S PAGES NAMES WHAT THE PAGE PRINTS. RATIFIED by Dann 2026-11-03
 	// 20:21 (his 20:17 to 20:19: "they must correspond"). A POEM view with an empty POEM prints LYRICS, so it reads
 	// TEXT: LYRICS (`text/text-header.ts`). With no text at all the page prints none, and the bare `tab.text` stands.
 	// The no-break space before the colon is the file's French convention.
-	'paper.headerPoem':            { en: 'TEXT: POEM',                   fr: 'TEXTE\u00a0: POÈME' },
-	'paper.headerLyrics':          { en: 'TEXT: LYRICS',                 fr: 'TEXTE\u00a0: PAROLES' },
-	'tab.learn':                   { en: 'LEARN',                        fr: 'LEÇONS' },
-	'tab.guide':                   { en: 'GUIDE',                        fr: 'GUIDE' },
+	'paper.headerPoem':            { en: 'Text: Poem',                   fr: 'Texte\u00a0: Poème' },
+	'paper.headerLyrics':          { en: 'Text: Lyrics',                 fr: 'Texte\u00a0: Paroles' },
+	'tab.learn':                   { en: 'Learn',                        fr: 'Leçons' },
+	'tab.guide':                   { en: 'Guide',                        fr: 'Guide' },
 	// N.73 S1. Studio's second document, named for the singer in the desk
 	// head's pair. N.132: "Markup" and « Annotation », RATIFIED by Dann
 	// 2026-09-13 with "Text" and « Texte » for 'tab.text'. They read MELODY and
@@ -234,16 +236,16 @@ const strings: Record<string, Record<Language, string>> = {
 	// The KEYS stay, because both are cited by name across the tree.
 	// Fit, the tool's shown name until N.174, was invariant in French by his
 	// ruling of 2026-07-13, and the document was never called Fit.
-	'tab.markedScore':             { en: 'MELODY',                       fr: 'CHANT' },
+	'tab.markedScore':             { en: 'Melody',                       fr: 'Chant' },
 	// N.127. Studio's third document. « Aperçus » RULED by Dann 2026-09-12,
 	// and it is the only French N.127 increment 1 writes. Every `insights.*`
 	// key below carries the English in both slots, and its French is OWED.
-	'tab.insights':                { en: 'INSIGHTS',                     fr: 'APERÇUS' },
+	'tab.insights':                { en: 'Insights',                     fr: 'Aperçus' },
 	// The drawer's pull carries no visible word (N.73 S1 §2.7, Dann's ruling
 	// of 2026-08-19: fewer text elements onscreen). The ratified word is its
 	// ACCESSIBLE name instead, with aria-expanded carrying the state, so the
 	// name stays put while the drawer opens and closes.
-	'drawer.pull':                 { en: 'CONTROLS',                     fr: 'LES COMMANDES' },
+	'drawer.pull':                 { en: 'Controls',                     fr: 'Les commandes' },
 
 	// ── Accessible names (N.62) ──────────────────────────────
 	//    Four strings a sighted singer never sees and a screen reader always
@@ -572,21 +574,21 @@ const strings: Record<string, Record<Language, string>> = {
 	'loupe.undo.melisma':          { en: 'melisma set',                  fr: 'mélisme défini' },
 	'loupe.undo.melismaOff':       { en: 'melisma cleared',              fr: 'mélisme effacé' },
 	// The four stations, in the ruled order. Durations lead.
-	'loupe.station.duration':      { en: 'DURATION',                     fr: 'DURÉE' },
-	'loupe.station.pitch':         { en: 'PITCH',                        fr: 'HAUTEUR' },
-	'loupe.station.accidental':    { en: 'ACCIDENTAL \u00b7 ENTRY',       fr: 'ALTÉRATION \u00b7 SAISIE' },
-	'loupe.station.lyric':         { en: 'UNDERLAY',                        fr: 'PLACEMENT DES PAROLES' },
+	'loupe.station.duration':      { en: 'Duration',                     fr: 'Durée' },
+	'loupe.station.pitch':         { en: 'Pitch',                        fr: 'Hauteur' },
+	'loupe.station.accidental':    { en: 'Accidental \u00b7 entry',       fr: 'Altération \u00b7 saisie' },
+	'loupe.station.lyric':         { en: 'Underlay',                        fr: 'Placement des paroles' },
 	// N.147, RULED BY DANN 2026-09-17. The loupe's own SYLLABLES disclosure,
 	// under the notes: sentence case in the string, capitals by the tag
 	// style's own CSS (`.loupe-syl-label` in `Loupe.svelte`). The same key
 	// names the disclosure button's aria-label, so nothing else is coined.
-	'loupe.syllables':             { en: 'SYLLABLES',                    fr: 'SYLLABES' },
+	'loupe.syllables':             { en: 'Syllables',                    fr: 'Syllabes' },
 	/* Item 4, the loupe's zoom. English "Zoom out" and "Zoom in"; French ratified on 2026-09-30 at 11:17, drafted on 2026-09-28. */
 	'loupe.zoomOut':               { en: 'Zoom out',                     fr: 'Réduire le zoom' },
 	'loupe.zoomIn':                { en: 'Zoom in',                      fr: 'Agrandir le zoom' },
 	// Row 164, the header. The title is a place, so it is stored in capitals
 	// (`interface-text.md` §3). The French is Dann's, ratified 2026-11-02 00:10.
-	'loupe.title':                 { en: 'LOUPE',                        fr: 'LOUPE' },
+	'loupe.title':                 { en: 'Loupe',                        fr: 'Loupe' },
 	'loupe.close':                 { en: 'Close',                        fr: 'Fermer' },
 	// A phone's header is a button that says where the Loupe will go. Said aloud, so ordinary case.
 	'loupe.moveTop':               { en: 'Move the Loupe to the top',    fr: 'Placer la loupe en haut' },
@@ -731,12 +733,12 @@ const strings: Record<string, Record<Language, string>> = {
 	'loupe.gapHead':               { en: 'before the first entry \u00b7 the next duration enters here', fr: 'avant la première entrée \u00b7 la prochaine durée s\u2019inscrit ici' },
 	// The PITCH station's label in a gap, which turns the arrival rule into
 	// recognition instead of recall by saying it before the note exists.
-	'loupe.station.pitchTakes':    { en: 'PITCH \u00b7 takes the pitch of %s', fr: 'HAUTEUR \u00b7 prend la hauteur de %s' },
-	'loupe.station.pitchMiddle':   { en: 'PITCH \u00b7 arrives on the middle line', fr: 'HAUTEUR \u00b7 arrive sur la ligne médiane' },
+	'loupe.station.pitchTakes':    { en: 'Pitch \u00b7 takes the pitch of %s', fr: 'Hauteur \u00b7 prend la hauteur de %s' },
+	'loupe.station.pitchMiddle':   { en: 'Pitch \u00b7 arrives on the middle line', fr: 'Hauteur \u00b7 arrive sur la ligne médiane' },
 	// The LYRIC station's label in a gap. The schematic's ruling: the label
 	// states the condition as an instruction and the greying agrees with the
 	// words rather than carrying the meaning alone.
-	'loupe.station.lyricTake':     { en: 'UNDERLAY \u00b7 take a note to shift its syllable', fr: 'PLACEMENT DES PAROLES \u00b7 prenez une note pour décaler sa syllabe' },
+	'loupe.station.lyricTake':     { en: 'Underlay \u00b7 take a note to shift its syllable', fr: 'Placement des paroles \u00b7 prenez une note pour décaler sa syllabe' },
 	// The Nolet definition row, read left to right as the sentence it is:
 	// `3 of [value] in the space of 2 of [value]`.
 	'loupe.nolet.of':              { en: 'of',                            fr: 'de' },
@@ -796,7 +798,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// ACCIDENTAL · ENTRY consolidate under it and LYRIC rides inside as a
 	// labelled row. Both words are adopted, and they are the same word: the app
 	// already says `corrections` in `notation.orphans`, in both languages.
-	'loupe.station.corrections':   { en: 'CORRECTIONS',                   fr: 'CORRECTIONS' },
+	'loupe.station.corrections':   { en: 'Corrections',                   fr: 'Corrections' },
 	// THE MEASURE TAG'S ARITHMETIC, ruled by Dann 2026-08-26. An overfull or
 	// short bar is not blocked and not re-timed, and the page stays silent; the
 	// tag says what the measure holds against what its signature asks for, and
@@ -847,7 +849,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'inspector.glossMissing':      { en: 'No translation available for this form.',                              fr: 'Aucune traduction française disponible pour cette forme.' },
 
 	// ── Dictionary panel (Inspector expansion) ───────────────
-	'inspector.dictionary':         { en: 'DICTIONARY',                   fr: 'DICTIONNAIRE' },
+	'inspector.dictionary':         { en: 'Dictionary',                   fr: 'Dictionnaire' },
 	'inspector.dictEntryMissing':   { en: 'Full entry unavailable',       fr: 'Entrée complète indisponible' },
 	'inspector.glossFallbackEN':    { en: 'Gloss available in English only', fr: 'Glose disponible en anglais seulement' },
 	'inspector.glossFallbackFR':    { en: 'Gloss available in French only',  fr: 'Glose disponible en français seulement' },
@@ -938,8 +940,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// 2026-10-16 19:54 to 20:11, with the English of the replace question.
 	// They name the field (« le champ Paroles », « le champ Poème »), as this
 	// file writes « le champ Entrée ».
-	'intake.view.poem':          { en: 'POEM',   fr: 'POÈME' },
-	'intake.view.lyrics':        { en: 'LYRICS', fr: 'PAROLES' },
+	'intake.view.poem':          { en: 'Poem',   fr: 'Poème' },
+	'intake.view.lyrics':        { en: 'Lyrics', fr: 'Paroles' },
 	// ROW 172 (Dann 2026-11-01 13:26, capitals): the quiet line above TEXT's sheet names the witness INPUT's pill chose.
 	// French ratified by Dann 2026-11-05 08:10: « D’après » (U+2019), PAROLES and POÈME as in `intake.view.*`.
 	'text.source.lyrics':        { en: 'From LYRICS', fr: 'D’après PAROLES' },
@@ -1066,7 +1068,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'intake.picture.reading': { en: 'Reading the words out of the picture…', fr: 'Lecture des mots de l\u2019image…' },
 
 	// ── Word Console placeholder ─────────────────────────────
-	'console.placeholder':         { en: 'ANALYSIS',                     fr: 'ANALYSE' },
+	'console.placeholder':         { en: 'Analysis',                     fr: 'Analyse' },
 
 	// ── The TEXT page's blank state, RATIFIED by Dann 2026-11-19 09:17 and 09:25 (`docs/sessions/ratified-blank-state-blurbs_2026-11-19.md`, section 3 and 4). Two keys, the blurb (`paper.blank`) and the ask (`paper.blank.ask`, split at the sentence boundary 2026-11-21), drawn as two paragraphs of one squircle by `components/Paper/BlankState.svelte`. It replaces `paper.empty` and `paper.empty.mobile`, the device split that sent the singer to a DRAWER by a direction. INPUT is a link, drawn from the section's own name (`group.input`); POEM and LYRICS are views inside INPUT and are not.
 	'paper.blank': { en: 'TEXT transcribes the words you give it, syllable by syllable, into IPA.', fr: 'Le TEXTE transcrit en API, syllabe par syllabe, les mots que vous lui donnez.' },
@@ -1146,7 +1148,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'witness.placeOne':            { en: 'place',                        fr: 'endroit' },
 	'witness.placeMany':           { en: 'places',                       fr: 'endroits' },
 	'witness.scoreLabel':          { en: 'Score',                        fr: 'Partition' },
-	'witness.poemLabel':           { en: 'POEM',                         fr: 'POÈME' },
+	'witness.poemLabel':           { en: 'Poem',                         fr: 'Poème' },
 	'witness.measureAbbr':         { en: 'm.',                           fr: 'mes.' },
 
 	// ── Provenance labels (for Inspector inline display) ─────
@@ -1869,7 +1871,7 @@ const strings: Record<string, Record<Language, string>> = {
 	   ('New song', 'Delete this song'), which stays correct English because a
 	   repertoire is made of songs. Only the STATION's name changed, which is
 	   only what Dann ruled. */
-	'songs.heading': { en: 'REPERTOIRE', fr: 'RÉPERTOIRE' },
+	'songs.heading': { en: 'Repertoire', fr: 'Répertoire' },
 	'songs.new': { en: 'New song', fr: 'Nouveau chant' },
 	// N.201, RATIFIED by Dann 2026-11-14 20:38, English and French (*"Yes I ratify the English and French."*). REPERTOIRE's closed line. Digits in both languages (Dann 2026-11-13 11:52). Fill with `tv`.
 	'songs.count.one': { en: '1 song', fr: '1 chant' },
@@ -2054,7 +2056,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'tempo.hint': { en: 'Your tempo. Every figure follows.', fr: 'Votre tempo. Tous les r\u00e9sultats en tiennent compte.' },
 	'tempo.usePrinted': { en: 'Use the printed tempo', fr: 'Utiliser le tempo imprim\u00e9' },
 	'tempo.useEstimate': { en: 'Use Ilya\'s estimate', fr: 'Utiliser l\u2019estimation d\u2019Ilya' },
-	'intake.tempo.label': { en: 'TEMPO', fr: 'TEMPO' },
+	'intake.tempo.label': { en: 'Tempo', fr: 'Tempo' },
 	'intake.tempo.estimated': { en: 'estimated', fr: 'estim\u00e9' },
 	'intake.tempo.printed': { en: 'printed', fr: 'imprim\u00e9' },
 	'intake.tempo.yours': { en: 'your tempo', fr: 'votre tempo' },
