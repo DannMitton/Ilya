@@ -145,6 +145,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		pieceStateLine,
 		repertoireStateLine, repertoireCount,
 		analysisStateLine,
+		verifyCountLine,
 		inputStateLine,
 		notationStateLine,
 		scoreStateLine,
@@ -3865,6 +3866,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		pieceFromScore={doc.fromScoreFields.has('title')}
 		inputState={inputStateText}
 		analysisState={analysisStateText}
+		analysisOpenState={verifyCountLine(countVerifyWords(effectiveLines), language)}
 		scoreState={scoreStateText}
 		ontogglepull={handlePullToggle}
 		{revealRequest}

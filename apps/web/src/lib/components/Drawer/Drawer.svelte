@@ -115,7 +115,7 @@
 		/** Whether Piece's title came from a score header. Draws the tag. */
 		pieceFromScore?: boolean;
 		inputState?: string;
-		analysisState?: string;
+		analysisState?: string; /** What ANALYSIS still says while open: the count of words to verify (lane 201). */ analysisOpenState?: string;
 		/* `textState` IS GONE, N.115 increment 2. The count it carried is on the
 		   NOTATION station's own row since increment 3 deleted the fold that
 		   held it; see `NotationFields`. */
@@ -163,7 +163,7 @@
 		onheadingnavigate: (id: string) => void;
 	}
 
-	let { width, raised, isMobile, language, destination, activeTab, activeHeadingId = null, repertoireGroup, inputGroup, analysisGroup, scoreGroup, metadataBody, sections, repertoireState = '', pieceState = '', pieceFromScore = false, inputState = '', analysisState = '', scoreState = '', voiceTakeover, takeoverActive = false, onexittakeover, ontogglepull, revealRequest = 0, revealTarget = '', gesturesBlocked = false, ontabchange, onheadingnavigate }: Props = $props();
+	let { width, raised, isMobile, language, destination, activeTab, activeHeadingId = null, repertoireGroup, inputGroup, analysisGroup, scoreGroup, metadataBody, sections, repertoireState = '', pieceState = '', pieceFromScore = false, inputState = '', analysisState = '', analysisOpenState = '', scoreState = '', voiceTakeover, takeoverActive = false, onexittakeover, ontogglepull, revealRequest = 0, revealTarget = '', gesturesBlocked = false, ontabchange, onheadingnavigate }: Props = $props();
 
 	/* ── THE SILHOUETTE AND THE BOOKMARK TAB ARE GONE (N.108 increment 1a) ──
 	   Ruled by Dann 2026-09-02: the desk has no pull, chevron or collapsed
@@ -505,9 +505,10 @@
 
 					     A CLOSED BAND SHOWS ITS STATE LINE AND AN OPEN ONE ITS
 					     CONTENT: "an open band shows its content, and the content
-					     is the state." An empty state line draws no element. -->
-					{#snippet bandHead(id: string, label: string, state: string, fromScore: boolean)}
-						{@const open = sections.has(id)}
+					     is the state." An empty state line draws no element. ANALYSIS alone
+					     keeps a line while open (`openState`): the open band shows one word, not the count.  -->
+					{#snippet bandHead(id: string, label: string, state: string, fromScore: boolean, openState = '')}
+						{@const open = sections.has(id)}{@const line = open ? openState : state}
 						<!-- Lane 178: a div, not an h2, so VoiceOver says "button, collapsed" (it read only "heading level 2"). -->
 						<div class="group-band" data-band-head={id}>
 							<button
@@ -521,9 +522,9 @@
 								<svg class="band-chevron" class:expanded={open} aria-hidden="true" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="3,1.5 7,5 3,8.5" /></svg>
 							</button>
 						</div>
-						{#if !open && state}
+						{#if line}
 							<p class="band-state">
-								<span class="band-state-text">{state}</span>
+								<span class="band-state-text">{line}</span>
 								{#if fromScore}<span class="band-state-tag">{t('meta.fromScore', language)}</span>{/if}
 							</p>
 						{/if}
@@ -581,7 +582,7 @@
 					     and the chosen word's analysis follows. A word tap reveals
 					     this band (`+page.svelte`, `revealAnalysis`). -->
 					<section class="group group-analysis">
-						{@render bandHead(BAND_IDS.analysis, t('console.placeholder', language), analysisState, false)}
+						{@render bandHead(BAND_IDS.analysis, t('console.placeholder', language), analysisState, false, analysisOpenState)}
 						{#if sections.has(BAND_IDS.analysis)}
 							<div class="band-body" id="band-analysis">{@render analysisGroup?.()}</div>
 						{/if}
