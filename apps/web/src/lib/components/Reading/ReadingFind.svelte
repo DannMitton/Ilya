@@ -6,6 +6,7 @@
 	 * Wording RATIFIED by Dann, 2026-12-14 01:02 UTC.
 	 */
 	import { onMount } from 'svelte';
+	import Ru from '$lib/components/Ru.svelte';
 	import { t, tv, type Language } from '$lib/i18n';
 	import type { ReadingDoc } from '$lib/reading-screens.svelte';
 	import {
@@ -116,7 +117,7 @@
 		{/if}
 	</div>
 	<p class="find-hint" id="{uid}-hint" class:find-sr={!(focused && !query)}>{t('find.hint', language)}</p>
-	<p class="find-sr" aria-live="polite">{status}</p>
+	<p class="find-sr" aria-live="polite"><Ru text={status} /></p>
 
 	<div class="find-results" id="{uid}-results">
 		{#if units && ready}
@@ -137,7 +138,7 @@
 					</ul>
 				{/each}
 			{:else}
-				<p class="find-none">{none}</p>
+				<p class="find-none"><Ru text={none} /></p>
 			{/if}
 		{/if}
 	</div>

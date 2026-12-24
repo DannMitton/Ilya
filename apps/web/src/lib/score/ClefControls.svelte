@@ -256,7 +256,7 @@
 	}
 
 	.clef-hit:focus-visible {
-		outline: 2px solid var(--lavender);
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
 	}
 
@@ -342,7 +342,7 @@
 	}
 
 	.choice:focus-visible {
-		outline: 2px solid var(--lavender);
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
 	}
 
