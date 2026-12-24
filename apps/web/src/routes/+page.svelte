@@ -2265,7 +2265,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		if (!selectedWord) return;
 		claimDerivedPoem();
 		if (!selectedWord) return;
-		marks.toggleYo(`${selectedKey()}-${charIndex}`, source);
+		marks.toggleYo(`${selectedKey()}-${charIndex}`, source, /ё/i.test([...selectedWord.cleanWord][charIndex] ?? '') ? 'е' : 'ё');
 		rerunShown();
 	}
 	// ── Per-word syllable override handler, and its removal (a null override) ──

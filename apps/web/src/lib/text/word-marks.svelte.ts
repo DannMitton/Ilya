@@ -108,10 +108,10 @@ export class WordMarks {
 	}
 
 	/** A null source reverts the toggle. */
-	toggleYo(key: string, source: string | null): void {
+	toggleYo(key: string, source: string | null, to?: YoToggle['to']): void {
 		const next = new Map(this.yo);
 		if (source === null) next.delete(key);
-		else next.set(key, { source: source as YoToggle['source'] });
+		else next.set(key, { source: source as YoToggle['source'], ...(to ? { to } : {}) });
 		this.yo = next;
 	}
 

@@ -27,6 +27,8 @@ export interface UserStressOverride {
 /** Character-level ё toggle (keyed by "lineIndex-wordIndex-charIndex"). */
 export interface YoToggle {
   source: 'user-dictionary' | 'user-composer' | 'user-override';
+  /** The letter the singer chose. Absent on marks saved before lane 186, which only say "switched". */
+  to?: 'е' | 'ё';
 }
 
 /** Per-word syllable boundary override (keyed by "lineIndex-wordIndex"). */
