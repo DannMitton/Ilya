@@ -16,6 +16,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
+import { t } from './i18n';
 import { QUIET_MS, emptyTextNotice, notCyrillic, poemWaitsForPause, rebuildSource, transcribeVerdict, type TranscribeState } from './one-action';
 
 const POEM = 'Ночь была темна';
@@ -154,6 +155,10 @@ describe('what the Text page says with no lines to draw', () => {
 	});
 	it('names the letters it reads when the text has none of them, dictionary or not', () => {
 		for (const loader of [loading, ready, failed]) expect(emptyTextNotice('Ya pomnyu chudnoye mgnovenye', loader)).toBe('notCyrillic');
+	});
+	it('says it in the words Dann ruled 2026-12-24', () => {
+		expect(t('paper.notCyrillic', 'en')).toBe('*Ilya* reads Russian in Cyrillic letters, not in transliteration. Can you paste the original text?');
+		expect(t('paper.notCyrillic', 'fr')).toBe('*Ilya* lit le russe en caractères cyrilliques, et non en translittération. Pouvez-vous coller le texte original?');
 	});
 	it('one Cyrillic letter is enough to transcribe, and an empty field is not "not Cyrillic"', () => {
 		expect(notCyrillic('Romance, Op. 4: Не пой')).toBe(false);

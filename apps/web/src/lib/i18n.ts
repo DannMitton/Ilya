@@ -1073,8 +1073,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// The ask, split from the blurb at the sentence boundary (2026-11-21), so TEXT draws two paragraphs as MELODY and INSIGHTS do. INPUT is the link.
 	'paper.blank.ask': { en: 'Add your score\u2019s words as LYRICS, or its source poem as POEM, in INPUT to begin.', fr: 'Ajoutez le texte chanté de votre partition comme PAROLES, ou son poème source comme POÈME, dans ENTRÉE pour commencer.' },
 
-	// Text with no Cyrillic letter in it (a transliteration, a translation): one paragraph in the same squircle. DRAFT, NOT RULED (lane 201, 2026-12-24).
-	'paper.notCyrillic': { en: '*Ilya* reads Russian in Cyrillic letters. Paste the original Russian text.', fr: '*Ilya* lit le russe en caractères cyrilliques. Collez le texte russe original.' },
+	// Text with no Cyrillic letter in it (a transliteration, a translation): one paragraph in the same squircle. RULED by Dann 2026-12-24 20:24, EN and FR (lane 201).
+	'paper.notCyrillic': { en: '*Ilya* reads Russian in Cyrillic letters, not in transliteration. Can you paste the original text?', fr: '*Ilya* lit le russe en caractères cyrilliques, et non en translittération. Pouvez-vous coller le texte original?' },
 
 	// ── Provenance: VERIFY label ─────────────────────────────
 	'verify.label':                { en: 'verify',                       fr: 'à vérifier' },
