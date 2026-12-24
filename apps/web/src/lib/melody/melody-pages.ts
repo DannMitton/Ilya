@@ -23,6 +23,7 @@ import {
 	paginateScore,
 	renderScoreOf,
 	scoreInPerformanceOrder,
+	sourceIdOf,
 	systemSeam,
 	type AnalyzedScore,
 	type PaginatedScore,
@@ -149,7 +150,7 @@ export function paginateMelody(i: MelodyPagesInput): MelodyPages {
 	const sylType = c.sylTypePreview ? { ...c.sylTypePreview } : undefined;
 	const melisma = c.melismaPreview ? new Set(c.melismaPreview) : undefined;
 	for (const id of render.liveVerse1Ids) {
-		const bare = id.replace(/~v\d+/, '');
+		const bare = sourceIdOf(id);
 		delete ipa[id];
 		delete cyr[id];
 		withheld.delete(id);

@@ -60,7 +60,7 @@
 	import {
 		analyzeScore,
 		shiftVocalOctave,
-		renderScoreOf,
+		renderScoreOf, sourceIdOf,
 		scoreInPerformanceOrder,
 		chooseClef,
 	} from '@ilya/score-parser';
@@ -314,7 +314,7 @@
 		if (!pick) return;
 		const handler = (e: MouseEvent) => {
 			const el = (e.target as Element | null)?.closest?.('[data-hit], [data-verse-hit]');
-			const id = (el?.getAttribute('data-hit') ?? el?.getAttribute('data-verse-hit'))?.replace(/~v\d+/, ''); // a tap on a later-pass copy picks its source note
+			const id = sourceIdOf(el?.getAttribute('data-hit') ?? el?.getAttribute('data-verse-hit') ?? ''); // a tap on a later-pass copy picks its source note
 			if (id) pick(id);
 		};
 		document.addEventListener('click', handler);
@@ -322,7 +322,7 @@
 	});
 	// Must-fix 6 (2026-12-14): the notes from the keyboard, focus into the Loupe and back to the note (`note-keys.ts`).
 	let scoreEl: HTMLElement | null = $state(null), noteKeys: ReturnType<typeof createNoteKeys> | null = null;
-	$effect(() => { const pick = onnotepick; if (!scoreEl || !pick) return; const keys = (noteKeys = createNoteKeys(scoreEl, { pick: (id, open) => pick(id.replace(/~v\d+/, ''), open) })); return () => keys.destroy(); });
+	$effect(() => { const pick = onnotepick; if (!scoreEl || !pick) return; const keys = (noteKeys = createNoteKeys(scoreEl, { pick: (id, open) => pick(sourceIdOf(id), open) })); return () => keys.destroy(); });
 	$effect(() => { const id = selectedEventId; if (id) noteKeys?.follow(id); else noteKeys?.back(); });
 
 	// N.92, the selection state. Applied to the INJECTED SVG from here rather
