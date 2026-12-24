@@ -8,6 +8,7 @@
 	import { isCliticWord, isVerifyWord } from './verify-words';
 	import GlossSigil from './GlossSigil.svelte';
 	import { glossSigilFor } from './gloss-sigil';
+	import { otherStressDesign, otherStresses } from './other-stress';
 
 	interface Props {
 		word: WordStackData;
@@ -77,6 +78,28 @@
 		return chars.join('');
 	});
 
+	/* DESIGN STUDY (`other-stress.ts`): null unless the address asks for a design. */
+	const altDesign = otherStressDesign();
+	const alts = $derived(altDesign ? otherStresses(word) : []);
+	/** The mark sits under the word's letters, not its comma. */
+	const altWord = $derived.by(() => {
+		const word = (displayCyrillic ?? '').replace(/[^\p{L}\p{M}]+$/u, '');
+		return { word, after: (displayCyrillic ?? '').slice(word.length) };
+	});
+	/** The Cyrillic in runs, so the dot can sit under the vowel that could take the stress. */
+	const altRuns = $derived.by(() => {
+		const runs: { text: string; alt: boolean }[] = [];
+		let vowel = -1;
+		for (const ch of displayCyrillic ?? '') {
+			const isVowel = /[аеёиоуыэюя]/i.test(ch);
+			if (isVowel) vowel++;
+			const alt = isVowel && alts.includes(vowel);
+			if (alt || !runs.length || runs[runs.length - 1].alt) runs.push({ text: ch, alt });
+			else runs[runs.length - 1].text += ch;
+		}
+		return runs;
+	});
+
 	// Strip leading subject pronouns from verb glosses, but ONLY when
 	// 2+ words remain after stripping (preserves conjugation signal).
 	// "we will descend" → "will descend" ✓
@@ -121,7 +144,7 @@
 
 	// Whether any top-right icon is present (provenance or R sigla)
 	// R sigla shows whenever spot inverts the global, in either direction
-	const hasTopRightIcon = $derived(iconed || spotReconstituted);
+	const hasTopRightIcon = $derived(iconed || spotReconstituted || (altDesign === 'two' && alts.length > 0));
 
 	// A Latin word opens no Inspector: nothing there applies to it, and a stress
 	// set there would print a stress mark the brief forbids.
@@ -153,7 +176,7 @@
 	onkeydown={handleKeydown}
 >
 	<!-- Top-right icon area: provenance icons and/or R sigla -->
-	{#if iconed || spotReconstituted}
+	{#if hasTopRightIcon}
 		<span class="icon-area" aria-hidden="true">
 			{#if iconed}
 				<span class="provenance-icon">
@@ -168,6 +191,7 @@
 					{/if}
 				</span>
 			{/if}
+			{#if altDesign === 'two' && alts.length > 0}<span class="recon-sigla">{alts.length + 1}</span>{/if}
 			{#if spotReconstituted}
 				<span class="recon-sigla">R</span>
 			{/if}
@@ -179,7 +203,7 @@
 	     lang="ru" so a reader with a Russian voice speaks it as Russian. No aria-label: the name is what is printed (WCAG 2.5.3). -->
 	<!-- Cyrillic row: fixed height, anchor row -->
 	<span class="cyrillic-row" lang={word.latin ? undefined : 'ru'}>
-		{displayCyrillic}
+		{#if alts.length === 0}{displayCyrillic}{:else if altDesign === 'dot'}{#each altRuns as run}{#if run.alt}<span class="alt-vowel">{run.text}</span>{:else}{run.text}{/if}{/each}{:else}<span class:alt-dots={altDesign === 'dots'}>{altWord.word}{#if altDesign === 'dots'}<svg class="alt-line" aria-hidden="true"><line x1="1" x2="100%" y1="1.5" y2="1.5" /></svg>{/if}</span>{#if altDesign === 'chevron'}<svg class="alt-chevron" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 4.6 L4 1.8 L6.5 4.6 M1.5 7.4 L4 10.2 L6.5 7.4" /></svg>{/if}{altWord.after}{/if}
 	</span>
 
 	<!-- IPA row: fixed height -->
@@ -290,6 +314,55 @@
 		font-weight: 600;
 		color: var(--ink-primary);
 		white-space: nowrap;
+	}
+
+	/* DESIGN STUDY: the other-stress mark, four designs. Sage jewel, 5.2:1 on the page cream. */
+	.alt-dots {
+		position: relative;
+	}
+	/* Round dots, drawn (a CSS dotted line is square at this size), tight under the letters and clear of the gloss. In SVG, so they print with backgrounds off. */
+	.alt-line {
+		position: absolute;
+		left: 0;
+		bottom: 0.13em;
+		width: 100%;
+		height: 3px;
+		overflow: visible;
+	}
+	.alt-line line {
+		stroke: var(--sage-jewel);
+		stroke-width: 1.7;
+		stroke-linecap: round;
+		stroke-dasharray: 0.01 4;
+	}
+	.alt-vowel {
+		position: relative;
+	}
+	.alt-vowel::after {
+		content: '';
+		position: absolute;
+		left: 50%;
+		bottom: 0.02em;
+		width: 0.2em;
+		height: 0.2em;
+		border-radius: 50%;
+		background: var(--sage-jewel);
+		transform: translateX(-50%);
+		print-color-adjust: exact;
+		-webkit-print-color-adjust: exact;
+	}
+	.alt-chevron {
+		width: 7px;
+		height: 11px;
+		margin-left: 2px;
+		vertical-align: -1px;
+	}
+	.alt-chevron path {
+		fill: none;
+		stroke: var(--sage-jewel);
+		stroke-width: 1.5;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 
 	/* A Latin word: italic, the engraving convention for text in another language. */

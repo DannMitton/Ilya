@@ -9,6 +9,7 @@
 import type { LineData } from './types';
 import type { Language } from './i18n';
 import { t } from './i18n';
+import { otherStressDesign, otherStresses } from './components/Paper/other-stress';
 import { glossSigilFor } from './components/Paper/gloss-sigil';
 
 // ── Legend item ───────────────────────────────────────────────────
@@ -240,12 +241,17 @@ export function buildProvenanceLegend(
 
 	if (tempoEstimated) seen.add(TEMPO_ESTIMATED);
 
-	if (seen.size === 0) {
+	/* DESIGN STUDY (`other-stress.ts`): nothing unless the address asks for a design. */
+	const design = otherStressDesign();
+	const other = design && lines.some((l) => l.words.some((w) => otherStresses(w).length > 0));
+
+	if (seen.size === 0 && !other) {
 		return [];
 	}
 
 	// Build legend items in stable order
 	const items: LegendItem[] = [];
+	if (other) items.push({ type: `other-stress-${design}`, icon: '', label: language === 'fr' ? 'Autre accent possible\u00a0: vérifiez-le, changez-le' : 'Another stress is possible: check it, change it' });
 
 	for (const type of LEGEND_DISPLAY_ORDER) {
 		if (seen.has(type)) {

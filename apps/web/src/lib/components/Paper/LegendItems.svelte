@@ -35,6 +35,11 @@
 		{:else if item.type === 'machine-translation'}
 			<!-- Lane 149: the circled T, ring and traced T in one SVG, the same drawing the gloss row prints (`GlossSigil.svelte`). -->
 			<GlossSigil kind="machine" size={16} />
+		{:else if item.type.startsWith('other-stress-') && item.type !== 'other-stress-two'}
+			<!-- DESIGN STUDY (`other-stress.ts`). -->
+			{#if item.type === 'other-stress-dots'}<svg width="17" height="16" viewBox="0 0 17 16" aria-hidden="true"><text x="0" y="10.5" font-family="Source Serif 4, serif" font-weight="600" font-size="11" fill="currentColor">аб</text><path d="M1 13.6 H15" fill="none" stroke="var(--sage-jewel)" stroke-width="1.7" stroke-linecap="round" stroke-dasharray="0.01 3.4" /></svg>
+			{:else if item.type === 'other-stress-dot'}<svg width="10" height="16" viewBox="0 0 10 16" aria-hidden="true"><circle cx="5" cy="10" r="2.2" fill="var(--sage-jewel)" /></svg>
+			{:else}<svg width="10" height="14" viewBox="0 0 8 12" aria-hidden="true"><path d="M1.5 4.6 L4 1.8 L6.5 4.6 M1.5 7.4 L4 10.2 L6.5 7.4" fill="none" stroke="var(--sage-jewel)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" /></svg>{/if}
 		{:else}
 			<span class="legend-circle" aria-hidden="true">
 			{#if item.type === 'user-dictionary'}
@@ -49,6 +54,8 @@
 			{:else if item.type === 'yo-restored'}
 				<!-- ё (two dots + curved e) -->
 				<svg aria-hidden="true" viewBox="0 0 16 16" class="legend-icon" fill="currentColor" stroke="currentColor"><circle cx="5.5" cy="2.5" r="1.3" stroke="none"/><circle cx="10.5" cy="2.5" r="1.3" stroke="none"/><path d="M4 10h8c0-3-2-4.5-4-4.5S4 7 4 10c0 2.5 1.5 4.5 4 4.5 1.5 0 3-.5 4-2" fill="none" stroke-width="1.5" stroke-linecap="round"/></svg>
+			{:else if item.type === 'other-stress-two'}
+				<span style="font: 700 9px/1 var(--font-sans)">2</span>
 			{:else if item.type === MARKUP_WITHHELD_TYPE}
 				<!-- N.10b: the withheld sigla, drawn from the SAME constant
 				     the renderer puts on the stave, so the legend and the
