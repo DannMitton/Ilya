@@ -52,7 +52,7 @@ The last two cannot be reached by a safe rule, so I corrected `textModern` in `t
 - **Rhyme.** A line-final всё is not turned back to все by a rhyme on мне.
 - Two ceilings rise in `scripts/ratchets.json`: `pipeline.ts` 875 to 879, `InspectorPanel.svelte` 2387 to 2388.
 
-## Awaiting Dann's ruling: the French glosses
+## The French glosses (RULED by Dann, 2026-12-24 20:19 UTC, as built: « toujours », and « pourtant » for «всё же»)
 
 - всё the adverb: EN "still", FR « toujours ».
 - «всё же»: EN "still", FR « pourtant ».

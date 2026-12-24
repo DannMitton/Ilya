@@ -187,7 +187,7 @@ export interface VseMark {
 
 /**
  * The glosses of всё the adverb, beside the curated "everything, tout". Wiktionary, всё, adverb: "always, all the time",
- * "still"; всё же, "still, all the same". THE FRENCH AWAITS DANN'S RULING (lane 186).
+ * "still"; всё же, "still, all the same". French ruled by Dann, 2026-12-24 20:19 UTC (lane 186).
  */
 const SENSE_GLOSS: Partial<Record<VseSense, { en: string; fr: string }>> = {
 	still: { en: 'still', fr: 'toujours' },
