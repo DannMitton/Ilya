@@ -14,7 +14,7 @@
  * and WebGPU is homr's while a scan is read.
  */
 import { decide, readWindow, type Classify, type MetreSettings, type ShapeReference, type Verdict, CLASSES, CROP, FEAT } from './metre-reader';
-import { bandOf, inkLevels, isCourtesyPlace, placesOf, staffIn, windowsOf, type Grey, type MetreWindow, type Staff, type StaffBoxLike } from './metre-windows';
+import { bandOf, inkLevels, isCourtesyPlace, linesAt, placesOf, staffIn, windowsOf, type Grey, type MetreWindow, type Staff, type StaffBoxLike } from './metre-windows';
 import { placeOf } from './join-pages';
 
 export const METRE_BASE = '/omr/models/metre/';
@@ -111,6 +111,26 @@ export function voiceBoxes(musicXml: string, staves: readonly StaffBoxLike[], he
 	return [...held].sort((a, b) => staves[a].cy - staves[b].cy);
 }
 
+/**
+ * Where homr ends one bar and begins the next on a staff: from the last note or rest of the one to the first of the other, in page
+ * pixels, for each two bars in a row that both stand on it. Notes are the staff's within four spaces of it, as in `barOfWindow`.
+ */
+export function barGaps(musicXml: string, st: Staff): [number, number][] {
+	const part = /<part\b[^>]*>([\s\S]*?)<\/part>/.exec(musicXml)?.[1] ?? '';
+	const L = linesAt(st, (st.x0 + st.x1) / 2);
+	const out: [number, number][] = [];
+	let last: number | null = null;
+	for (const bar of part.match(/<measure(?=[\s>])[\s\S]*?<\/measure>/g) ?? []) {
+		const xs = (bar.match(/<note\b[\s\S]*?<\/note>/g) ?? []).flatMap((n) => {
+			const at = placeOf(n);
+			return at && at.y >= L[0] - 4 * st.space && at.y <= L[4] + 4 * st.space ? [at.x] : [];
+		});
+		if (xs.length > 0 && last !== null && Math.min(...xs) > last) out.push([last, Math.min(...xs)]);
+		last = xs.length > 0 ? Math.max(...xs) : null;
+	}
+	return out;
+}
+
 /** One window read: where, and what it states or why not. A courtesy place states nothing new, by rule. */
 export interface WindowRead {
 	window: MetreWindow;
@@ -150,7 +170,7 @@ export async function readPageMetres(
 			continue;
 		}
 		const { band, y0, k } = bandOf(page, st);
-		for (const w of windowsOf(page, st, i, ink)) {
+		for (const w of windowsOf(page, st, i, ink, barGaps(musicXml, st))) {
 			const { xs, seats, lines } = placesOf(w, y0, k);
 			if (xs.length === 0) continue;
 			const readings = await readWindow(band, xs, seats, net.classify);
