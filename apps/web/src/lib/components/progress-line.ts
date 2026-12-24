@@ -10,6 +10,12 @@ export interface LinePart {
 	weight: number;
 }
 
+/** A part's dots, above its track: `count` of them, the first `lit` filled, joined by a thin wire. */
+export interface LineDots {
+	count: number;
+	lit: number;
+}
+
 /** The five hues the line takes: the track is the hue's `-desk`, the fill its `-jewel`. */
 export type LineTone = 'sage' | 'lavender' | 'rose' | 'cobalt' | 'ochre';
 

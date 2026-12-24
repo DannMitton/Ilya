@@ -5,6 +5,7 @@
  */
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCaptureRitual, errorCueKey, type CaptureRitual } from './capture-ritual.svelte';
+import { takeDots } from './take-line';
 import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers } from './engine/session';
 import type { CaptureError } from './engine/errors';
 import type { CalibratedFormant, Vowel } from './engine/types';
@@ -453,12 +454,12 @@ describe('the audio tick', () => {
 		vi.stubGlobal('AudioContext', FakeAudioContext);
 		return log;
 	}
-	it('ticks four times (the four seconds of Sing), not in Breathe or Shape, and closes the context on destroy', () => {
+	it('ticks eight times (the seconds of Breathe, Sing, and Shape), not in the fry, and closes the context on destroy', () => {
 		const log = fakeAudio();
 		const r = rig({ ticks: true });
 		r.ritual.begin('i');
 		vi.advanceTimersByTime(FRY_AT);
-		expect(log.oscillators).toBe(4);
+		expect(log.oscillators).toBe(8);
 		expect(log.constructed).toBe(1);
 		r.ritual.destroy();
 		expect(log.closed).toBe(1);
@@ -503,8 +504,8 @@ describe('destroy', () => {
 	});
 });
 
-describe('the ticks (N.203 lane 59 Step 3): four, on the seconds of Sing, and nowhere else', () => {
-	it('sound at 2, 3, 4, and 5 s after Start, and at no other time', () => {
+describe('the ticks (Dann 2026-12-02 20:35): on every second before the fry, and never in it', () => {
+	it('sound at 0 to 7 s after Start, and at no other time', () => {
 		const oscillators: number[] = [];
 		let now = 0;
 		class Ctx {
@@ -518,13 +519,41 @@ describe('the ticks (N.203 lane 59 Step 3): four, on the seconds of Sing, and no
 		}
 		vi.stubGlobal('AudioContext', Ctx);
 		const r = rig({ ticks: true });
-		r.ritual.begin('i');
+		r.ritual.begin('i'); // the first sounds inside the tap
 		for (let t = 0; t < 12; t++) {
 			now = (t + 1) * 1000;
 			vi.advanceTimersByTime(1000);
 		}
-		expect(oscillators).toEqual([2000, 3000, 4000, 5000]);
+		expect(oscillators).toEqual([0, 1000, 2000, 3000, 4000, 5000, 6000, 7000]);
 		r.ritual.destroy();
+	});
+	it('are the 660 Hz sine of the test fry, 90 ms long, at a level that carries over a singing voice (0.45, not the soft 0.12)', () => {
+		const env: Array<[number, number]> = [];
+		const osc = { type: '', frequency: { value: 0 }, connect: (n: unknown) => n, start() {}, stop: vi.fn() };
+		vi.stubGlobal('AudioContext', class {
+			state = 'running';
+			currentTime = 10;
+			destination = {};
+			createOscillator() { return osc; }
+			createGain() { return { gain: { setValueAtTime: (v: number, t: number) => env.push([v, t]), exponentialRampToValueAtTime: (v: number, t: number) => env.push([v, t]) }, connect: (n: unknown) => n }; }
+			close() { return Promise.resolve(); }
+		});
+		const r = rig({ ticks: true });
+		r.ritual.begin('i');
+		expect([osc.type, osc.frequency.value]).toEqual(['sine', 660]);
+		expect(env).toEqual([[0.0001, 10], [0.45, 10.01], [0.0001, 10.09]]);
+		expect(osc.stop).toHaveBeenCalledWith(10.1);
+		r.ritual.destroy();
+	});
+	it('light their dot at the same moment, under reduced motion too', () => {
+		const r = rig();
+		r.reduced.on = true;
+		r.ritual.begin('i');
+		for (let s = 0; s < 8; s++) {
+			const lit = Object.values(takeDots(r.ritual.take)).reduce((n, d) => n + d.lit, 0);
+			expect(lit, `at ${s} s`).toBe(s + 1);
+			vi.advanceTimersByTime(1000);
+		}
 	});
 });
 
