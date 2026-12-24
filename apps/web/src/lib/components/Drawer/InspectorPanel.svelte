@@ -1395,14 +1395,9 @@
 
 	<p class="report-line"><ReportLink subject={reportSubject} {language} /></p>
 
-	<!-- ═══ 4. Provenance section: REMOVED (Phase A vertical optimization) ═══ -->
-
-	<!-- ═══ 5. Spot reconstitution: RELOCATED to below word card ═══ -->
-
 	</div>
 	{/key}
 
-	<!-- ═══ 6. Notation indicator: REMOVED (Phase A vertical optimization) ═══ -->
 </div>
 
 <style>
@@ -2312,8 +2307,6 @@
 		line-height: 1.4;
 	}
 
-	/* ═══ 4. Provenance section: REMOVED (Phase A) ══════════════════════ */
-
 	/* ── Provenance choice buttons (shared by stress and ё choosers) ── */
 
 	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
@@ -2342,10 +2335,6 @@
 		background: #faf8f4;
 		color: var(--ink-primary);
 	}
-
-	/* ═══ 5. The reading checkboxes: ReadingBoxes.svelte ═══════════════ */
-
-	/* ═══ 6. Notation indicator: REMOVED (Phase A) ══════════════════════ */
 
 	/* ═══ 7. Per-word reset button (sigla, top-right of word stack) ══════════ */
 
@@ -2383,5 +2372,16 @@
 	.reset-svg {
 		width: 12px;
 		height: 12px;
+	}
+
+	/* A finger's floor, 44 px (lane 201, audit g-4.3). The marks stay their size; the area grows into empty paper, never over a neighbour. */
+	@media (pointer: coarse) {
+		.ordinal { position: relative; min-height: 44px; min-width: 44px; }
+		.stress-circle::before, .reset-button::before { content: ''; position: absolute; inset: 0 -5px; }
+		.stress-circle:not(.is-stressed), .yo-sigla { opacity: 0.7; } /* no hover to raise them */
+		.reset-button::before { inset: -12px; }
+		.atom:has(.yo-sigla) { position: relative; width: 44px; }
+		.yo-sigla::before { content: ''; position: absolute; inset: auto -1px -1px; height: 44px; }
+		.provenance-choice { min-height: 44px; min-width: 44px; padding-inline: 12px; }
 	}
 </style>
