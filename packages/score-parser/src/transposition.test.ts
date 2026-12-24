@@ -20,7 +20,8 @@ import {
   type TranspositionCandidate,
 } from './transposition';
 import { advanceAccidentalState } from './staff-renderer';
-import { pitchToMidi, type VowelResolver } from './overlay-engine';
+import type { VowelResolver } from './overlay-engine';
+import { pitchToMidi } from './pitch';
 import type { Fraction, Measure, ParsedScore, Pitch, VocalLineEvent } from './types';
 import type { VoiceProfileSnapshot } from './analysis-types';
 

@@ -72,6 +72,7 @@ import type {
 import { adoptPickupMeter } from './pickup';
 import { addFrac, frac, fracCompare, mulFrac, ZERO } from './fraction';
 import { isNoteBase, noteLength } from './note-values';
+import { isStep } from './pitch';
 
 // ── Loose raw shapes for the incoming JSON ─────────────────────────
 // These deliberately model only what the parser reads. Every access is
@@ -185,8 +186,6 @@ const MARKING_TO_ARTICULATION: Record<string, Articulation> = {
 	stress: 'stress',
 	unstress: 'unstress',
 };
-
-const PITCH_STEPS = new Set(['A', 'B', 'C', 'D', 'E', 'F', 'G']);
 
 function syllableId(): string {
 	try {
@@ -871,7 +870,7 @@ export class MnxScoreParser implements ScoreParser {
 				const n = notes[0];
 				const step = n.pitch?.step;
 				const octave = n.pitch?.octave;
-				if (typeof step !== 'string' || !PITCH_STEPS.has(step) || typeof octave !== 'number') {
+				if (!isStep(step) || typeof octave !== 'number') {
 					ctx.errors.push({
 						code: 'invalid-mnx-json',
 						message: 'Note without a readable pitch; event dropped.',

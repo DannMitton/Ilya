@@ -21,6 +21,7 @@
  */
 import type { NoteBase, ParsedScore, ParseWarning, Pitch, SlurEnd, VocalLineEvent } from './types';
 import { readSlurEnds } from './notations';
+import { isStep } from './pitch';
 
 /** One grace note. */
 export interface GraceNote {
@@ -71,8 +72,6 @@ const child = (el: XmlEl, tag: string): XmlEl | undefined => Array.from(el.child
 const text = (el: XmlEl, tag: string): string => child(el, tag)?.textContent?.trim() ?? '';
 
 const BASES: ReadonlySet<string> = new Set(['128th', '64th', '32nd', '16th', 'eighth', 'quarter', 'half', 'whole', 'breve']);
-const STEPS: ReadonlySet<string> = new Set(['C', 'D', 'E', 'F', 'G', 'A', 'B']);
-
 /**
  * A `<note>` that carries `<grace/>`. Returns nothing to the cursor: it must not
  * advance, so the bar-duration warning stays right. The grace note's slur ends
@@ -97,7 +96,7 @@ export function keepGrace(
 	const pitchEl = child(note, 'pitch');
 	const step = pitchEl ? text(pitchEl, 'step') : '';
 	const octave = pitchEl ? parseInt(text(pitchEl, 'octave'), 10) : NaN;
-	if (!pitchEl || !STEPS.has(step) || !Number.isFinite(octave)) {
+	if (!pitchEl || !isStep(step) || !Number.isFinite(octave)) {
 		ctx.warnings.push({ code: 'unrecognised-element', message: 'Grace note without a readable <pitch>; dropped.', location: { measureIndex } });
 		return;
 	}

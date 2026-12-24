@@ -4,7 +4,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { analyzeScore, pitchToHz } from './overlay-engine';
+import { analyzeScore } from './overlay-engine';
+import { pitchToHz } from './pitch';
 import { demoProfile, demoResolver, demoScore } from './demo-fixture';
 import { LAST_SYSTEM_JUSTIFY_FILL, MAX_SYSTEM_GAP_FACTOR, paginateScore, sliceScore, sliceWidth } from './page-layout';
 import { BAR_NUMBER } from './staff-renderer';

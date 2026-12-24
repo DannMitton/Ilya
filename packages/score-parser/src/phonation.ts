@@ -47,9 +47,10 @@
  * Pure and non-destructive: the input `ParsedScore` is never mutated.
  */
 
-import type { Duration, Fraction, ParsedScore, Pitch, VocalLineEvent } from './types';
+import type { Duration, Fraction, ParsedScore, VocalLineEvent } from './types';
 import { addFrac, fracCompare, fractionToNumber, mulFrac, normalizeFraction, ZERO } from './fraction';
-import { NOTE_VALUES, withDots } from './note-values';
+import { isNoteBase, NOTE_VALUES, withDots } from './note-values';
+import { hzOf, midiOf } from './pitch';
 import { resolveTempo, type ResolveTempoOptions, type TempoResolution } from './tempo-seam';
 
 const QUAVERS_PER_WHOLE: Fraction = { numerator: 8, denominator: 1 };
@@ -187,15 +188,6 @@ export interface PhonationTotals {
 	elapsed: Fraction;
 	coverage: PhonationCoverage;
 	trust: PhonationTrust;
-}
-
-/** MIDI number for a `Pitch`. Local, so this module has no import cycle with the engine. */
-export function midiOf(pitch: Pitch): number {
-	const semis: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-	const s = semis[pitch.step];
-	if (s === undefined) throw new RangeError(`Unknown pitch step ${JSON.stringify(pitch.step)}`);
-	if (!Number.isInteger(pitch.octave)) throw new TypeError(`Pitch octave must be an integer`);
-	return (pitch.octave + 1) * 12 + s + (pitch.alter ?? 0);
 }
 
 /**
@@ -397,7 +389,7 @@ export function secondsFor(
 	// "dotted-quarter = 60" is a different beat from "quarter = 60" by half
 	// again, and 6/8 songs state it that way. Ignoring `beatUnitDots` would
 	// make every seconds figure in compound metre wrong by 1.5x.
-	const beatBase = NOTE_VALUES[tempo.beatUnit] ?? NOTE_VALUES.quarter;
+	const beatBase = isNoteBase(tempo.beatUnit) ? NOTE_VALUES[tempo.beatUnit] : NOTE_VALUES.quarter;
 	const beatUnitInWholes = soundingFromNotation({
 		base: tempo.beatUnit,
 		dots: tempo.beatUnitDots ?? 0,
@@ -447,12 +439,6 @@ export function nominalOscillations(
 	const s = secondsFor(quavers, parsed, options);
 	if (!s) return undefined;
 	return hzOf(midi) * s.seconds;
-}
-
-/** Equal-tempered frequency, A4 = 440 by the definition of the standard. */
-export function hzOf(midi: number): number {
-	if (!Number.isFinite(midi)) throw new TypeError(`hzOf needs a finite MIDI number, got ${String(midi)}`);
-	return 440 * Math.pow(2, (midi - 69) / 12);
 }
 
 export interface FoldCycleResult {

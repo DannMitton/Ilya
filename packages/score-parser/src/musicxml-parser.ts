@@ -79,6 +79,7 @@ import type {
 import { adoptPickupMeter } from './pickup';
 import { addFrac, frac, fracCompare, subFrac, ZERO } from './fraction';
 import { isNoteBase, NOTE_VALUES } from './note-values';
+import { isStep } from './pitch';
 import { isUnprinted, pairSlurs, readNoteNotations, readPrintedAccidental, unmarkUnprintedPart, unprintedNotesWarning } from './notations';
 import { markDoubleBars } from './barline-style';
 import { extendHoldsLine, extenderNotes } from './extender-span';
@@ -210,8 +211,6 @@ function baseFromFraction(f: Fraction): NoteBase {
 	}
 	return best;
 }
-
-const PITCH_STEPS = new Set(['A', 'B', 'C', 'D', 'E', 'F', 'G']);
 
 function syllableId(): string {
 	try {
@@ -716,7 +715,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 			const step = pitchEl ? childText(pitchEl, 'step') : '';
 			const octaveText = pitchEl ? childText(pitchEl, 'octave') : '';
 			const octave = parseInt(octaveText, 10);
-			if (!pitchEl || !PITCH_STEPS.has(step) || !Number.isFinite(octave)) {
+			if (!pitchEl || !isStep(step) || !Number.isFinite(octave)) {
 				ctx.errors.push({ code: 'invalid-musicxml', message: 'Note without a readable <pitch>; event dropped.', location: { measureIndex, eventId }, fatal: false });
 				return addFrac(cursor, soundingFraction);
 			}

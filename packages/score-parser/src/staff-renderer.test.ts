@@ -23,7 +23,8 @@ import {
   syntheticSmuflFont,
 } from './demo-fixture';
 import type { AnalyzedEvent, VoiceProfileSnapshot } from './analysis-types';
-import { analyzeScore, pitchToHz } from './overlay-engine';
+import { analyzeScore } from './overlay-engine';
+import { pitchToHz } from './pitch';
 import type { ParsedScore, Pitch, VocalLineEvent } from './types';
 import { prepareSmuflFont } from './smufl-metadata';
 import { estimateCyrillicWidthPx } from './underlay-widths';

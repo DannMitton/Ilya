@@ -18,6 +18,7 @@
  */
 
 import {
+	hzOf,
 	pitchToMidi,
 	type IntakeAnswers,
 	type IntakePoint,
@@ -143,8 +144,6 @@ export interface NoteFacts {
 	headIndex: number;
 }
 
-const hzOfMidi = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
-
 /** One `NoteFacts` per note, in the order given (performance order in the app and the run). */
 export function noteFacts(notes: readonly NoteCondition[], profile: VoiceProfileSnapshot): NoteFacts[] {
 	const phraseTop = new Map<number, number>();
@@ -160,7 +159,7 @@ export function noteFacts(notes: readonly NoteCondition[], profile: VoiceProfile
 	});
 
 	return notes.map((n, i) => {
-		const foHz = hzOfMidi(n.midi);
+		const foHz = hzOf(n.midi);
 		const fR1 = n.vowel !== undefined ? profile.fR1[n.vowel] : undefined;
 		const fR1Hz = typeof fR1 === 'number' && fR1 > 0 ? fR1 : undefined;
 		const turningHz = fR1Hz !== undefined ? fR1Hz / 2 : undefined;

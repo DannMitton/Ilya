@@ -12,6 +12,8 @@ import {
 	fractionToNumber,
 	pitchToMidi,
 	spellPitch,
+	hzOf,
+	nearestMidi,
 	type ParsedScore,
 	type Pitch,
 	type VoiceProfileSnapshot,
@@ -191,7 +193,7 @@ export function vowelTurns(score: ParsedScore, profile: VoiceProfileSnapshot, vo
 	const time = new Map<string, number>();
 	const past = new Map<string, number>();
 	for (const [midi, byVowel] of totals.byPitchByVowel) {
-		const hz = 440 * 2 ** ((midi - 69) / 12);
+		const hz = hzOf(midi);
 		for (const [vowel, q] of byVowel) {
 			const n = fractionToNumber(q);
 			time.set(vowel, (time.get(vowel) ?? 0) + n);
@@ -209,7 +211,7 @@ export function vowelTurns(score: ParsedScore, profile: VoiceProfileSnapshot, vo
 		const q = time.get(vowel) ?? 0;
 		const p = past.get(vowel) ?? 0;
 		const fR1 = profile.fR1[vowel];
-		const turn = typeof fR1 === 'number' && fR1 > 0 ? spellPitch(Math.round(69 + 12 * Math.log2(fR1 / 2 / 440))) : null;
+		const turn = typeof fR1 === 'number' && fR1 > 0 ? spellPitch(nearestMidi(fR1 / 2)) : null;
 		if (turn) {
 			anyTurn = true;
 			pastAll += p;

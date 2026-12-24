@@ -25,6 +25,7 @@
  */
 
 import {
+	diatonicOf,
 	aggregatePhonation,
 	chooseClefForSpan,
 	pachecoTessitura,
@@ -524,13 +525,6 @@ export function phonationSection(
 	}
 
 	return { timing, tempo, phonation, length, zones, vowels, untrustedMeasures, nothingSung: false };
-}
-
-const DIATONIC_INDEX: Record<Pitch['step'], number> = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
-
-/** The stave step a spelled pitch sits on. */
-export function diatonicOf(p: Pitch): number {
-	return p.octave * 7 + DIATONIC_INDEX[p.step];
 }
 
 /**

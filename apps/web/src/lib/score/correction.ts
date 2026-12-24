@@ -31,6 +31,7 @@ import {
 	noteLength,
 	pitchToMidi,
 	spellPitch,
+	STEPS,
 	subFrac,
 	type Fraction,
 	type GraceNote,
@@ -187,9 +188,6 @@ export const madeGrace = (c: NoteCorrection | undefined): boolean => !!c && c.gr
 
 /** Corrections by event id, the shape `PairingMap` already established. */
 export type CorrectionMap = Record<string, NoteCorrection>;
-
-/** The diatonic letters in order from C, for stepping. */
-const STEPS: Pitch['step'][] = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
 
 /**
  * The seven digits Finale's Speedy Entry binds, kept because Dann knows them in

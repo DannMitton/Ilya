@@ -27,10 +27,6 @@ export { MusicXmlScoreParser } from './musicxml-parser';
 export {
   analyzeScore,
   scoreContentId,
-  pitchToHz,
-  pitchToMidi,
-  hzToPitch,
-  centsBetween,
   CROSSING_TOLERANCE_CENTS,
   type VowelResolver,
   type AnalyzeOptions,
@@ -156,6 +152,7 @@ export {
  */
 
 export { addFrac, frac, fracCompare, fractionToNumber, gcd, mulFrac, normalizeFraction, subFrac, ZERO } from './fraction';
+export { centsBetween, diatonicOf, hzOf, hzToPitch, midiOf, nearestMidi, pitchToHz, pitchToMidi, STEP_INDEX, STEPS } from './pitch';
 export { isNoteBase, NOTE_VALUES, noteLength } from './note-values';
 export {
   aggregatePhonation,
@@ -164,8 +161,6 @@ export {
   nominalOscillations,
   soundingFromNotation,
   soundingFromFraction,
-  midiOf,
-  hzOf,
   type PhonationOptions,
   type PhonationTotals,
   type PhonationTrust,

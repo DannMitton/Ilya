@@ -49,6 +49,7 @@ import type { Fraction, NoteBase, ParsedScore, Pitch, TimeSignature, VocalLineEv
 import type { AnalyzedEvent, AnalyzedScore } from './analysis-types';
 import { smuflFontSizePx, type PreparedSmuflFont, type RequiredGlyphName } from './smufl-metadata';
 import { chooseClef, type RenderClef } from './clef-select';
+import { diatonicOf } from './pitch';
 import { drawMarkings, type MarkingsResult } from './markings';
 import { escAttr, escText, isReadScan } from './printed-marks';
 import { bracketMarkup, bracketSpan, type BracketRec } from './tuplet-bracket';
@@ -428,21 +429,15 @@ const DEFAULTS: Required<Omit<StaffRenderOptions, 'font' | 'clef' | 'ipaPreview'
   measureOffset: 0,
 };
 
-const DIATONIC: Record<Pitch['step'], number> = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
-
 /** Diatonic number of the middle staff line, per clef (bass D3, treble B4). */
 const MIDDLE_LINE: Record<RenderClef, number> = {
-  bass: 3 * 7 + DIATONIC.D,
-  treble: 4 * 7 + DIATONIC.B,
+  bass: diatonicOf({ step: 'D', alter: 0, octave: 3 }),
+  treble: diatonicOf({ step: 'B', alter: 0, octave: 4 }),
   // Sounding pitches: under the 8 below, the middle line B4 sounds B3. The
   // line arrives at sounding pitch (`vocal-octave.ts`), so it is placed an
   // octave above where treble would put it, as the edition prints it.
-  'treble-8vb': 3 * 7 + DIATONIC.B,
+  'treble-8vb': diatonicOf({ step: 'B', alter: 0, octave: 3 }),
 };
-
-function diatonicNumber(p: Pitch): number {
-  return p.octave * 7 + DIATONIC[p.step];
-}
 
 /** Two decimals, the file's rounding for every coordinate it prints. */
 function round2px(v: number): number {
@@ -1159,7 +1154,7 @@ const TURNING_OFFSET_PX = 1.6;
  * turning unit is displaced.
  */
 function staveSteps(a: Pitch, b: Pitch): number {
-  return Math.abs(diatonicNumber(a) - diatonicNumber(b));
+  return Math.abs(diatonicOf(a) - diatonicOf(b));
 }
 
 /**
@@ -1365,7 +1360,7 @@ export function columnInk(
   const base = ev.duration.base;
   const staffMidY = options.staffMidY ?? DEFAULTS.staffMidY;
   const clef: RenderClef = options.clef ?? 'treble';
-  const y = staffMidY - (diatonicNumber(pitch) - MIDDLE_LINE[clef]) * (M.lineGap / 2);
+  const y = staffMidY - (diatonicOf(pitch) - MIDDLE_LINE[clef]) * (M.lineGap / 2);
 
   // ── Left: the head, then whatever accidental the rule says draws ──
   let left = M.headHalfW(base);
@@ -1728,7 +1723,7 @@ export function renderAnalyzedStaff(
   // temporal dead zone and every render throws. `tsc` cannot see it, because
   // it cannot prove when a nested arrow runs; only the suite caught it.
   let highestInk = staffTop;
-  const yFor = (p: Pitch): number => o.staffMidY - (diatonicNumber(p) - MIDDLE_LINE[clef]) * half;
+  const yFor = (p: Pitch): number => o.staffMidY - (diatonicOf(p) - MIDDLE_LINE[clef]) * half;
 
   const fifths = parsed.keySignatures[0]?.signature.fifths ?? 0;
 

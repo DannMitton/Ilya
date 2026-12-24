@@ -10,10 +10,10 @@
  * the music font's glyph sizes arrive the same way, so a test can run it
  * without a canvas.
  */
-import { smuflFontSizePx, spToPx } from '@ilya/score-parser';
+import { diatonicOf, smuflFontSizePx, spToPx } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import { pitchName } from '$lib/voice/note-picker';
-import { diatonicOf, type TessituragramModel } from './insights';
+import type { TessituragramModel } from './insights';
 import { STAVE_LINES, type GlyphOf, type Measure } from './tessituragram-layout';
 
 /** A staff space in px. JUDGEMENT: the size the score's staves are set in, so the corner stave reads as notation, not as a figure. */

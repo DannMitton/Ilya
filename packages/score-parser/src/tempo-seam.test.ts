@@ -12,7 +12,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { bandPosition, classifyCue, classifyGradualCue, feltBeat, rampSeconds, readModifiers, resolveTempo, tempoCaveats } from './tempo-seam';
-import { aggregatePhonation, hzOf, secondsFor, totalFoldCycles } from './phonation';
+import { aggregatePhonation, secondsFor, totalFoldCycles } from './phonation';
+import { hzOf } from './pitch';
 import { lexiconHeadTerms, lexiconSize } from './tempo-lexicon';
 import { resolveTempoTerm } from './tempo-terms';
 import type { Duration, Measure, ParsedScore, VocalLineEvent } from './types';

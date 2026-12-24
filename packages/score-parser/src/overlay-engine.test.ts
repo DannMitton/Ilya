@@ -15,10 +15,9 @@ import { describe, expect, it } from 'vitest';
 import {
   analyzeScore,
   scoreContentId,
-  pitchToHz,
-  hzToPitch,
   type VowelResolver,
 } from './overlay-engine';
+import { hzToPitch, pitchToHz } from './pitch';
 import type {
   Fraction,
   Measure,

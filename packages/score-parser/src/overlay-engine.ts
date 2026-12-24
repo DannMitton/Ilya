@@ -35,55 +35,18 @@
  * which needs the vowel).
  */
 
-import type { ParsedScore, Pitch, VocalLineEvent } from './types';
+import type { ParsedScore, VocalLineEvent } from './types';
 import type {
   AnalyzedEvent,
   AnalyzedGlobal,
   AnalyzedScore,
   VoiceProfileSnapshot,
 } from './analysis-types';
+import { centsBetween, hzToPitch, midiToPitch, pitchToHz, pitchToMidi } from './pitch';
 import { isLongSustain } from './sustain';
 
 /** Resolves the operative sung vowel (IPA) for an event, or undefined if none applies. */
 export type VowelResolver = (event: VocalLineEvent) => string | undefined;
-
-// ── Pitch ↔ frequency ──────────────────────────────────────────────
-
-/**
- * Semitone of each letter above C. Exported inside the package (not from
- * `index.ts`) so the spelling policy in `transposition.ts` reads the same
- * table this file's `pitchToMidi` reads, rather than keeping a second copy.
- */
-export const STEP_SEMITONE: Record<Pitch['step'], number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
-// Chromatic spelling for a synthesised pitch (turning pitch): naturals and sharps.
-const SEMITONE_SPELLING: Array<{ step: Pitch['step']; alter: number }> = [
-  { step: 'C', alter: 0 }, { step: 'C', alter: 1 }, { step: 'D', alter: 0 }, { step: 'D', alter: 1 },
-  { step: 'E', alter: 0 }, { step: 'F', alter: 0 }, { step: 'F', alter: 1 }, { step: 'G', alter: 0 },
-  { step: 'G', alter: 1 }, { step: 'A', alter: 0 }, { step: 'A', alter: 1 }, { step: 'B', alter: 0 },
-];
-
-/** MIDI note number for a pitch (middle C = C4 = 60). */
-export function pitchToMidi(p: Pitch): number {
-  return (p.octave + 1) * 12 + STEP_SEMITONE[p.step] + p.alter;
-}
-
-/** Frequency in Hz for a pitch (A4 = 440). */
-export function pitchToHz(p: Pitch): number {
-  return 440 * 2 ** ((pitchToMidi(p) - 69) / 12);
-}
-
-/** The nearest musical pitch to a frequency, spelled with naturals and sharps. */
-export function hzToPitch(hz: number): Pitch {
-  const midi = Math.round(69 + 12 * Math.log2(hz / 440));
-  const octave = Math.floor(midi / 12) - 1;
-  const spelling = SEMITONE_SPELLING[((midi % 12) + 12) % 12];
-  return { step: spelling.step, octave, alter: spelling.alter };
-}
-
-/** Signed interval in cents from `a` to `b` (positive when b is higher). */
-export function centsBetween(aHz: number, bHz: number): number {
-  return 1200 * Math.log2(bHz / aHz);
-}
 
 // ── Percentile helper (for the song's tessitura band) ──────────────
 
@@ -91,12 +54,6 @@ function percentilePitch(sortedMidi: number[], p: number): number {
   if (sortedMidi.length === 0) return 0;
   const idx = Math.min(sortedMidi.length - 1, Math.max(0, Math.round((p / 100) * (sortedMidi.length - 1))));
   return sortedMidi[idx];
-}
-
-function midiToPitch(midi: number): Pitch {
-  const octave = Math.floor(midi / 12) - 1;
-  const spelling = SEMITONE_SPELLING[((midi % 12) + 12) % 12];
-  return { step: spelling.step, octave, alter: spelling.alter };
 }
 
 // ── Content-addressable id (deterministic; for cache + stale-detect) ─

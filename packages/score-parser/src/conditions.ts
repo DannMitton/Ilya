@@ -31,7 +31,8 @@
 
 import type { Fraction, ParsedScore, VocalLineEvent } from './types';
 import type { AnalyzedEvent, VoiceProfileSnapshot } from './analysis-types';
-import { CROSSING_TOLERANCE_CENTS, centsBetween, pitchToHz, pitchToMidi } from './overlay-engine';
+import { CROSSING_TOLERANCE_CENTS } from './overlay-engine';
+import { centsBetween, pitchToHz, pitchToMidi } from './pitch';
 import {
   aggregatePhonation,
   secondsFor,

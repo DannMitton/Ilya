@@ -9,7 +9,7 @@
  * the quaver, and with the phonation-time section's tempo.
  */
 
-import type { Pitch } from '@ilya/score-parser';
+import { hzOf, type Pitch } from '@ilya/score-parser';
 import type { FigureRow, SecondsFigure } from './insights';
 
 /** The half-mass band: the lowest and highest sounding pitch of the run, MIDI. */
@@ -120,7 +120,7 @@ export function cycleDose(rows: readonly FigureRow[], price: ((quavers: number) 
 	let high = 0;
 	let point = true;
 	for (const r of rows) {
-		const hz = 440 * 2 ** ((r.midi - 69) / 12);
+		const hz = hzOf(r.midi);
 		const s = price(r.quavers);
 		if (s.kind === 'point') {
 			low += hz * s.seconds;
