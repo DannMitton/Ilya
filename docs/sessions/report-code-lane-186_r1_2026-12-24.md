@@ -189,3 +189,30 @@ The last two cannot be reached by a safe rule, so I corrected `textModern` in `t
 - The rest of the Playwright suite, and every phone spec.
 - Whether each printed «всё» in the library is right.
 - всем, всех, and the other pairs (слезы/слёзы, звезды/звёзды, небо/нёбо).
+
+## Follow-up: a word and its particle (96d3d08c, 629bcda4)
+
+These two commits sit on a merge of `cloud-lane-193` (91aa26b9, 36f4e2da), which gives hyphenated words their stress. They are on
+`claude/project-thread-vaj476` only. `cloud-lane-186` stays at 8e1c9d85, so the desk can verify it alone.
+
+**Checked, 327 poems, before and after (`moved-hyphens-and-to_2026-12-24.tsv` in the project files):**
+
+- «Все-то» and the other words with -то, -ка, -де, or -от print their host's meaning, in English and French. «татаре-то» stays
+  blank, because the dictionary has no «татаре».
+- -же, -ли, -ль, and -б after a hyphen printed stressed, as words of their own, in 5 library places («та-же», «Отворят-ли»). The
+  hyphen left on the host counted as punctuation. They now read as «та же» and «отворят ли» do.
+- «то» standing apart printed as the particle: no stress, [ʌ], "(then)". 34 places now read [ˈto], "that". Two stay the particle:
+  «Во раздолье то, душа просится» and «Её то скорби полный взор». The second is unsettled: it may be the first half of «то … то».
+
+**Beyond the library, by typed examples:** «дай-ка» printed "dyke", «его-же» "which", «я-то» "to take", «мы-то» "customs duty". The
+particle now wins for the hosts listed in `hyphen-compound.ts` and before -ка for imperatives. «шей-ка», «лей-ка», and «чай-ка» stay
+nouns, because a score divides them so. «ли» and «же» that now split off a listed host move the place of the words after them,
+so a mark a singer saved later on such a line could land on the wrong word. No library poem has such a word.
+
+**Left:** 76 compounds without a particle («Мать-земля», «Баю-баю», «Ей-ей») have a stress but no meaning, 22 more hyphenated words
+(«Приютно-мирный», «татаре-то») have no stress either, and the first «то»
+of «то … то» prints "that", not "now".
+
+**Tests:** web 8,031 passed and 6 skipped, with 2 INSIGHTS baseline failures explained (one fixture holds «то»), retaken, and passing;
+type check 0 errors; Playwright core-loop, french-gloss-sigil, poem-library, and vse-yo, 45 passed. `voice/engine/analyze.test.ts` and
+the rest of Playwright were not rerun. The desk has not checked these commits.
