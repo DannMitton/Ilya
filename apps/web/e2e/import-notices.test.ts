@@ -7,7 +7,7 @@ for (const [language, band, station, voice, said] of [
 	['fr', 'Répertoire', 'Exportation et importation', 'Voix', 'Rien n’a été modifié.'],
 ] as const) {
 	test(`a file Ilya did not make is refused in sight, under the Import button (${language})`, async ({ page }) => {
-		await page.addInitScript((l) => localStorage.setItem('ilya:lastLanguage', l), language);
+		await page.addInitScript((l) => localStorage.setItem('ilya:language', l), language);
 		await page.goto('/');
 		await waitForDictionary(page);
 		await expandStation(page, band);

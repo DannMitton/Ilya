@@ -168,7 +168,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import StationHeader from '$lib/components/Drawer/StationHeader.svelte';
 	import Loupe from '$lib/score/Loupe.svelte';
 	import CorrectionSurface from '$lib/score/CorrectionSurface.svelte';
-	import { QUIET_MS, emptyTextNotice, poemWaitsForPause, transcribeVerdict, type TextArrival } from '$lib/one-action';
+	import { QUIET_MS, emptyTextNotice, notCyrillic, poemWaitsForPause, transcribeVerdict, type TextArrival } from '$lib/one-action';
 	import { scrollToAnchor, readingArrival } from '$lib/scroll-to-anchor';
 	import {
 		diffWordGrid,
@@ -494,7 +494,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		untrack(() => { selectedWord = null; lastFocusedWord = null; });
 	});
 	/** What Text shows: the shown witness's transcription. */
-	const textLines = $derived(shown === 'poem' ? poemLines : lines.length > 0 ? lines : derivedLines);
+	const textLines = $derived(notCyrillic(shownText) ? [] : shown === 'poem' ? poemLines : lines.length > 0 ? lines : derivedLines);
 	/* N.55b: the pairing layer, wired. `refreshPairings` brings a re-divided
 	   word's TEXT forward: the nucleus the singer paired is still the same
 	   nucleus, so its text is stale rather than wrong.

@@ -16,7 +16,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { QUIET_MS, emptyTextNotice, poemWaitsForPause, rebuildSource, transcribeVerdict, type TranscribeState } from './one-action';
+import { QUIET_MS, emptyTextNotice, notCyrillic, poemWaitsForPause, rebuildSource, transcribeVerdict, type TranscribeState } from './one-action';
 
 const POEM = 'Ночь была темна';
 
@@ -152,6 +152,15 @@ describe('what the Text page says with no lines to draw', () => {
 		expect(emptyTextNotice(POEM, ready)).toBe('quiet');
 		expect(emptyTextNotice(POEM, failed)).toBe('quiet');
 	});
+	it('names the letters it reads when the text has none of them, dictionary or not', () => {
+		for (const loader of [loading, ready, failed]) expect(emptyTextNotice('Ya pomnyu chudnoye mgnovenye', loader)).toBe('notCyrillic');
+	});
+	it('one Cyrillic letter is enough to transcribe, and an empty field is not "not Cyrillic"', () => {
+		expect(notCyrillic('Romance, Op. 4: Не пой')).toBe(false);
+		expect(notCyrillic('Не пой, красавица')).toBe(false);
+		expect(notCyrillic('  ')).toBe(false);
+	});
+
 });
 
 /**
