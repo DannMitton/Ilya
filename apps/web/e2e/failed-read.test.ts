@@ -32,6 +32,8 @@ test('typing on the empty page leaves the stored song alone, and New song still 
 	await page.goto('/');
 	const field = page.locator('textarea.text-input');
 	await field.fill(WORDS);
+	// The pointer is written with the song's first save.
+	await expect.poll(() => page.evaluate(() => localStorage.getItem('ilya:activeSongId'))).not.toBeNull();
 	const id = await page.evaluate(() => localStorage.getItem('ilya:activeSongId')!);
 	await expect.poll(() => storedText(page, id)).toContain(WORDS);
 

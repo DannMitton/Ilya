@@ -279,3 +279,50 @@ describe('the join counts the seats after the reseat (step 7a)', () => {
 		expect(infos().some((l) => l.includes('reverted'))).toBe(false);
 	});
 });
+
+/* N.204 unit m, D9 and D4 (lane 199). Each fails on fd5287b8. */
+describe('a join that came before the transcription, and a fill the one-vowel check refused', () => {
+	it.each([
+		['the dictionary had not loaded', (r: Rig) => void (r.ready = false), (r: Rig) => void (r.ready = true)],
+		['the transcription was still of older Lyrics', (r: Rig) => void (r.staleLines = lineOf('раз два')), (r: Rig) => void (r.staleLines = null)],
+	])('runs once the Lyrics are transcribed, where %s', (_why, early, then) => {
+		const r = new Rig();
+		early(r);
+		r.join.run();
+		expect(r.sets).toEqual([]);
+		then(r);
+		r.join.retry();
+		vi.advanceTimersByTime(JOIN_PAUSE_MS);
+		expect(r.sets).toHaveLength(1);
+		r.join.retry();
+		vi.advanceTimersByTime(JOIN_PAUSE_MS);
+		expect(r.sets).toHaveLength(1);
+	});
+
+	it('is not started by a transcription of Lyrics she has changed since', () => {
+		const r = new Rig();
+		r.ready = false;
+		r.join.run();
+		r.ready = true;
+		r.song.inputText = 'Средь шумного бапа в тревоге моей';
+		r.join.retry();
+		vi.advanceTimersByTime(JOIN_PAUSE_MS);
+		expect(r.sets).toEqual([]);
+	});
+
+	it('does not offer words that would put two vowels on one note', () => {
+		const r = new Rig();
+		r.song.inputText = 'раз два';
+		r.song.publishedPoem = 'раз три пять два';
+		r.scanText = 'раз два';
+		r.ids = ['n0', 'n1', 'n2', 'n3'];
+		r.pairings = seatOn('раз два', { n0: 0, n3: 1 });
+		const twoVowels = (words: readonly string[]): SlotLike[] => slotsOf(words).map((s) => (words[s.word] === 'три' ? { ...s, cyrillic: 'иа' } : s));
+		const join = new PoemJoin();
+		join.attach({ doc: () => r.song, setLyrics: (t) => void r.sets.push(t), state: () => r.stateFor(), isWord: (w) => REAL.has(w), slotsOf: twoVowels });
+		join.run();
+		expect(join.canFill(1)).toBe(false);
+		expect(join.fillBar(1)).toBe(false);
+		expect(r.sets).toEqual([]);
+	});
+});

@@ -910,6 +910,8 @@ export function firstNoteId(vocalLine: VocalLineEvent[], map: CorrectionMap): st
  */
 export { pitchToMidi };
 
+const OLD_READER_ID = /^(r\d+)-(?:na-na|\d+-\d+)-([^-]+)$/;
+
 /**
  * THE ID RE-KEY, N.97, ruled by Dann 2026-08-24.
  *
@@ -923,10 +925,11 @@ export { pitchToMidi };
  * where the ink is, neither of which moves when a neighbour is removed.
  *
  * A stored map is re-keyed HERE, at load, by stripping the two onset segments.
- * The rule is SYNTACTIC and needs no knowledge of the score: an old id has
- * exactly four dash-separated segments and a new one has two, or three when the
- * reader's collision suffix fired. So a four-segment id is old, and nothing
- * else is.
+ * The rule is SYNTACTIC and needs no knowledge of the score: an old id is the
+ * reader's `r` and bar number, an onset of two numbers or `na-na`, and an x. A
+ * new one has two segments, or three when the reader's collision suffix fired.
+ * Four segments alone are not enough: a MusicXML file's own note ids are kept as
+ * they are, and `P1-m3-v1-n2` is not old (N.204 unit e, D7).
  *
  * IDEMPOTENT BY THAT SAME COUNT. A migrated id has two or three segments and is
  * never four, so running this again is a no-op. It is safe on a map that has
@@ -943,13 +946,13 @@ export function migrateCorrectionIds(map: CorrectionMap): CorrectionMap {
 	let changed = false;
 	const out: CorrectionMap = {};
 	for (const [id, correction] of Object.entries(map)) {
-		const parts = id.split('-');
-		if (parts.length !== 4) {
+		const old = OLD_READER_ID.exec(id);
+		if (!old) {
 			out[id] = correction;
 			continue;
 		}
 		changed = true;
-		const next = `${parts[0]}-${parts[3]}`;
+		const next = `${old[1]}-${old[2]}`;
 		if (!(next in out)) out[next] = correction;
 	}
 	return changed ? out : map;

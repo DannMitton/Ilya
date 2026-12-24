@@ -35,7 +35,7 @@ import {
 } from '@ilya/dictionary';
 import type { GlossLanguage, BilingualGloss, DictionaryEntry } from '@ilya/dictionary';
 
-import { buildDisplayLog } from '@ilya/blurb';
+import { buildDisplayLog } from '@ilya/blurb'; import { pairSyllables } from './pair-syllables';
 
 import { applyReconstitution } from './reconstitution';
 import { writeSurfaceToWord } from './voicing-log';
@@ -328,7 +328,7 @@ export function processText(
 
     const wordStackDataArray: WordStackData[] = transcribedWords.map(
       (tw, wordIdx) => {
-        const displayLog = buildDisplayLog(tw.transcriptionLog);
+        const displayLog = pairSyllables(buildDisplayLog(tw.transcriptionLog), tw.syllables);
 
         // Gloss: clitics use their canonical gloss; regular words use the pipeline (lane 149: with its machine flag)
         let gloss: string, glossMachine = false;
