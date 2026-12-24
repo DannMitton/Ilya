@@ -5,7 +5,8 @@
 	   A tap on a bar number opens the Loupe on that bar (`loupePrint.goto`): the page switches to Markup, lowers the drawer on a
 	   phone, sets the cursor, and then opens it, in that order, or the drawer's one-surface rule closes it at once. A bar number is a
 	   button, so a keyboard and a screen reader reach it; its name is the bar number and nothing else, the sentence names the rest.
-	   Unstyled on purpose beyond the link's own look, for the first walk. */
+	   It stands in a SAGE SQUIRCLE (Dann, 2026-11-29 20:09): "this message should be in a sage squircle. The squircle is our
+	   shorthand for 'Ilya is talking'". Sage, because INPUT is sage. `WordlessHint` is a card already, so it takes the box off. */
 	import { t, type Language } from '$lib/i18n';
 	import { noticeText, type ScanNoticeKey } from '$lib/score/ingestion/ingest';
 	import { barPieces } from '$lib/omr/banner-bars';
@@ -42,17 +43,24 @@
 <style>
 	.scan-banner {
 		position: relative;
+		box-sizing: border-box;
+		margin: 0.75rem 0;
+		padding: 0.75rem 1rem;
+		border: 1px solid var(--sage);
+		border-radius: 12px;
+		background: var(--sage-wash);
+		color: var(--ink-primary);
 	}
 
 	.scan-banner > p {
 		margin: 0;
-		padding-right: 1.5rem; /* room for the × so the sentence never runs under it */
+		padding-right: 1.25rem; /* room for the × so the sentence never runs under it */
 	}
 
 	.banner-x {
 		position: absolute;
-		top: 0;
-		right: 0;
+		top: 0.625rem;
+		right: 0.625rem;
 		width: 1.25rem;
 		height: 1.25rem;
 		display: flex;

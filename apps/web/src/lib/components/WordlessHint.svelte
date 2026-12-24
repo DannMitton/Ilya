@@ -88,6 +88,13 @@
 			bottom: calc(44px + 0.75rem + env(safe-area-inset-bottom, 0px));
 		}
 	}
+	/* This card is the box here: the notice's own squircle (`ScanBanner`) comes off. */
+	.wordless-hint :global(.scan-banner) {
+		margin: 0;
+		padding: 0;
+		border: none;
+		background: none;
+	}
 	.wordless-hint :global(.scan-banner > p) {
 		padding-right: 0;
 	}
