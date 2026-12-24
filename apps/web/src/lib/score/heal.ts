@@ -53,9 +53,10 @@
  * and never mutated.
  */
 
+import { wordKey } from '$lib/text-diff';
 import { glossAnchorForm } from '$lib/text/gloss-survival';
 import type { LineData } from '$lib/types';
-import { buildSlotQueue, type PairingMap, type Slot } from './pairings';
+import { buildSlotQueue, slotKey, type PairingMap, type Slot } from './pairings';
 
 /** The five outcomes. Every seated note lands in exactly one. */
 export type HealKind = 'address' | 'anchor' | 'joined' | 'rejected' | 'unfound';
@@ -151,8 +152,8 @@ export function planHeal(
 	const ownerAt = new Map<string, number>();
 	for (const s of queue) {
 		const o = s.origin;
-		bySlot.set(`${o.lineIndex}-${o.wordIndex}-${o.slotIndex}`, s);
-		const key = `${o.lineIndex}-${o.wordIndex}`;
+		bySlot.set(slotKey(o), s);
+		const key = wordKey(o.lineIndex, o.wordIndex);
 		let at = ownerAt.get(key);
 		if (at === undefined) {
 			at = owners.length;
@@ -183,7 +184,7 @@ export function planHeal(
 			from: { line: o.lineIndex, word: o.wordIndex, slot: o.slotIndex },
 			kind: 'unfound',
 		};
-		const slot = bySlot.get(`${o.lineIndex}-${o.wordIndex}-${o.slotIndex}`);
+		const slot = bySlot.get(slotKey(o));
 		if (slot !== undefined && o.word !== undefined && slot.origin.word === o.word) {
 			c.kind = 'address';
 			c.to = { ...c.from };
@@ -207,7 +208,7 @@ export function planHeal(
 			continue;
 		}
 		const fixedAt =
-			c.kind === 'address' ? (ownerAt.get(`${c.from.line}-${c.from.word}`) ?? null) : null;
+			c.kind === 'address' ? (ownerAt.get(wordKey(c.from.line, c.from.word)) ?? null) : null;
 		const last = seatedWords[seatedWords.length - 1];
 		const head = last?.cases[0];
 		if (
@@ -453,13 +454,13 @@ export function applyHeal(
 ): { map: PairingMap; wrote: HealCase[] } {
 	const bySlot = new Map<string, Slot>();
 	for (const s of buildSlotQueue(lines)) {
-		bySlot.set(`${s.origin.lineIndex}-${s.origin.wordIndex}-${s.origin.slotIndex}`, s);
+		bySlot.set(slotKey(s.origin), s);
 	}
 	const wrote: HealCase[] = [];
 	let next: PairingMap | null = null;
 	for (const c of plan.cases) {
 		if ((c.kind !== 'anchor' && c.kind !== 'joined') || !c.to) continue;
-		const slot = bySlot.get(`${c.to.line}-${c.to.word}-${c.to.slot}`);
+		const slot = bySlot.get(slotKey({ lineIndex: c.to.line, wordIndex: c.to.word, slotIndex: c.to.slot }));
 		if (slot === undefined || map[c.eventId]?.kind !== 'syllable') continue;
 		next ??= { ...map };
 		next[c.eventId] = {

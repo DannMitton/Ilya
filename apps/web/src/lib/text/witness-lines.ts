@@ -14,7 +14,7 @@ import { processText, wordGrid } from '$lib/pipeline';
 import type { LineData, UserStressOverride, YoToggle } from '$lib/types';
 import type { Language } from '$lib/i18n';
 import { comparePoem, tokenize } from './poem-compare';
-import { diffWordGrid, emptyDiff, rekeyByWord } from '$lib/text-diff';
+import { diffWordGrid, emptyDiff, rekeyByWord, wordKey } from '$lib/text-diff';
 import type { WordMarks as Marks } from './word-marks.svelte';
 import type { InputView } from './input-views.svelte';
 
@@ -82,7 +82,7 @@ export function unsetPoemWords(lyrics: string, poem: string, lines: readonly Lin
 			const idx = byLine.get(rawLine)!;
 			if (!words || words.length !== idx.length) return;
 			idx.forEach((tokenIndex, wordIndex) => {
-				if (!cmp.poemMatched[tokenIndex]) out.add(`${lineIndex}-${wordIndex}`);
+				if (!cmp.poemMatched[tokenIndex]) out.add(wordKey(lineIndex, wordIndex));
 			});
 		});
 	return out;

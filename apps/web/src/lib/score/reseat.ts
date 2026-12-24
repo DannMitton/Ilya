@@ -40,13 +40,8 @@
  *   `displaced` count `ReseatResult` used to carry is gone rather than left
  *   reading zero for ever.
  */
-import { type PairingMap, type Slot, type SlotOrigin } from './pairings';
+import { slotKey, type PairingMap, type Slot, type SlotOrigin } from './pairings';
 import { wordKey, type TextDiff } from '$lib/text-diff';
-
-/** `"lineIndex-wordIndex-slotIndex"`, the queue's own identity for one slot. */
-function slotKey(o: SlotOrigin): string {
-	return `${o.lineIndex}-${o.wordIndex}-${o.slotIndex}`;
-}
 
 export interface ReseatResult {
 	map: PairingMap;

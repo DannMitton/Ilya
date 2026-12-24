@@ -71,7 +71,7 @@ export interface ScoreSeatResult {
  * (`lineIndex` 0, `wordIndex` the flat place) and the same slot on six lines
  * therefore agree. The word itself tells two texts apart.
  */
-function slotKey(o: { lineIndex: number; wordIndex: number; slotIndex: number }, starts: readonly number[]): string {
+function flatSlotKey(o: { lineIndex: number; wordIndex: number; slotIndex: number }, starts: readonly number[]): string {
 	return `${(starts[o.lineIndex] ?? 0) + o.wordIndex}-${o.slotIndex}`;
 }
 
@@ -122,10 +122,10 @@ export function seatScoreWords(
 	// slot -> the word it was made for; a seat with no word (stored before `origin.word`) blocks the slot, as before
 	const placed = new Map<string, string | undefined>();
 	for (const p of Object.values(map)) {
-		if (p.kind === 'syllable') placed.set(slotKey(p.origin, starts), p.origin.word);
+		if (p.kind === 'syllable') placed.set(flatSlotKey(p.origin, starts), p.origin.word);
 	}
-	const blocked = (slot: { origin: Parameters<typeof slotKey>[0] & { word?: string } }): boolean => {
-		const at = slotKey(slot.origin, starts);
+	const blocked = (slot: { origin: Parameters<typeof flatSlotKey>[0] & { word?: string } }): boolean => {
+		const at = flatSlotKey(slot.origin, starts);
 		return placed.has(at) && (placed.get(at) === undefined || placed.get(at) === slot.origin.word);
 	};
 
@@ -152,7 +152,7 @@ export function seatScoreWords(
 				vowel: slot.vowel,
 				origin: slot.origin,
 			};
-			placed.set(slotKey(slot.origin, starts), slot.origin.word);
+			placed.set(flatSlotKey(slot.origin, starts), slot.origin.word);
 			seated++;
 		}
 	}

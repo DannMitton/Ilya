@@ -13,6 +13,7 @@
  * IPA comes verbatim from the engine: `applyNotationPreferences` only applies
  * the singer's notation toggles to what the engine returned.
  */
+import { wordKey } from '$lib/text-diff';
 import { applyNotationPreferences } from '@ilya/phonology';
 import type { NotationPreferences } from '@ilya/phonology';
 import type { WordStackData } from '$lib/types';
@@ -81,7 +82,7 @@ export function adjacentCliticReconFlags(
 	spotReconstitution: ReadonlyMap<string, boolean> | undefined,
 ): boolean[] {
 	const active = (w: WordStackData): boolean =>
-		reconActiveFor(spotReconstitution?.has(`${w.lineIndex}-${w.wordIndex}`) ?? false, notationPrefs);
+		reconActiveFor(spotReconstitution?.has(wordKey(w.lineIndex, w.wordIndex)) ?? false, notationPrefs);
 	return displayWords.map((word, i) => {
 		if (word.isProclitic || word.isEnclitic) return false;
 		for (let j = i - 1; j >= 0 && displayWords[j].isProclitic; j--) {
@@ -115,7 +116,7 @@ export function shownIpaAt(
 	return shownIpa(
 		word,
 		notationPrefs,
-		spotReconstitution?.has(`${word.lineIndex}-${word.wordIndex}`) ?? false,
+		spotReconstitution?.has(wordKey(word.lineIndex, word.wordIndex)) ?? false,
 		flags[at] ?? false,
 	);
 }

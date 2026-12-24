@@ -32,6 +32,7 @@
  * leave a note undecided (Dann, E.46).
  */
 
+import { wordKey } from '$lib/text-diff';
 import { NBSP } from '$lib/text/break-glue';
 import type { LineData, SyllableOverride, WordStackData } from '$lib/types';
 import { CYRILLIC_VOWEL, vowelOfSyllable } from '$lib/score/vowel-resolver';
@@ -99,6 +100,14 @@ export interface SlotOrigin {
 	 * words can carry the same vowel sequence.
 	 */
 	word: string;
+}
+
+/**
+ * A slot's identity in the queue: its word's key (`wordKey`), then its ordinal in the word. The one place it is written, because every seat
+ * is found again by it (N.204, entry 7). `score-seat.ts` alone keys by the word's flat place instead, so a seat survives a new line layout.
+ */
+export function slotKey(o: Pick<SlotOrigin, 'lineIndex' | 'wordIndex' | 'slotIndex'>): string {
+	return `${wordKey(o.lineIndex, o.wordIndex)}-${o.slotIndex}`;
 }
 
 /**
@@ -398,7 +407,7 @@ export function mergeOnUpload(
 export function refreshPairings(map: PairingMap, queue: readonly Slot[]): PairingMap {
 	const byOrigin = new Map<string, Slot>();
 	for (const s of queue) {
-		byOrigin.set(`${s.origin.lineIndex}-${s.origin.wordIndex}-${s.origin.slotIndex}`, s);
+		byOrigin.set(slotKey(s.origin), s);
 	}
 	const next: PairingMap = {};
 	for (const [eventId, p] of Object.entries(map)) {
@@ -406,7 +415,7 @@ export function refreshPairings(map: PairingMap, queue: readonly Slot[]): Pairin
 			next[eventId] = p;
 			continue;
 		}
-		const key = `${p.origin.lineIndex}-${p.origin.wordIndex}-${p.origin.slotIndex}`;
+		const key = slotKey(p.origin);
 		const current = byOrigin.get(key);
 		const sameWord =
 			current !== undefined &&
@@ -885,20 +894,20 @@ export function drawPairings(
 				switches.openSyllabification,
 			);
 			const recut = cut ? { ...w, syllables: cut } : w;
-			const spot = switches.spotReconstitution?.has(`${w.lineIndex}-${w.wordIndex}`) ?? false;
+			const spot = switches.spotReconstitution?.has(wordKey(w.lineIndex, w.wordIndex)) ?? false;
 			const recon = spot ? !switches.reconstitution : switches.reconstitution;
 			return recon ? reconstitutedWord(recut) : recut;
 		}),
 	}));
 	const byOrigin = new Map<string, Slot>();
 	for (const s of buildSlotQueue(drawnLines)) {
-		byOrigin.set(`${s.origin.lineIndex}-${s.origin.wordIndex}-${s.origin.slotIndex}`, s);
+		byOrigin.set(slotKey(s.origin), s);
 	}
 	const out: DrawnUnderlay = {};
 	for (const [eventId, p] of Object.entries(map)) {
 		if (p.kind !== 'syllable') continue;
 		const o = p.origin;
-		const slot = byOrigin.get(`${o.lineIndex}-${o.wordIndex}-${o.slotIndex}`);
+		const slot = byOrigin.get(slotKey(o));
 		const word = lines[o.lineIndex]?.words[o.wordIndex];
 		if (
 			slot === undefined ||

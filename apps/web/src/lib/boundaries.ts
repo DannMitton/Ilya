@@ -25,6 +25,7 @@
  * one file that imports the engine (the `typed-hyphens.ts` pattern).
  */
 
+import { wordKey } from './text-diff';
 import { unitEnd } from './text/syntactic-break-unit';
 import { unitWordsFromPre } from './text/syntactic-break-adapters';
 
@@ -80,7 +81,7 @@ export function autoDetectBoundaries(
 		const nextWord = words[i + 1];
 		const nextIsEnclitic =
 			nextWord !== undefined && sets.enclitics.has(nextWord.cleanWord.toLowerCase()) && !nextWord.promotedFromClitic;
-		const music = phraseEnds?.get(`${lineIdx}-${i}`);
+		const music = phraseEnds?.get(wordKey(lineIdx, i));
 
 		// A line end has no next word on its line, so the enclitic test cannot fire there.
 		const insideLine = (): 'hard' | 'soft' | 'clitic' => (isProclitic || nextIsEnclitic ? 'clitic' : 'soft');
