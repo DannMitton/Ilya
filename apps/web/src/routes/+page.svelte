@@ -186,6 +186,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { rekeySeatsToLines, seatScoreWords } from '$lib/score/score-seat';
 	import { musicPhraseEnds, phraseEndsKey, shouldRerunForPhraseEnds } from '$lib/score/phrase-ends';
 	import { reseatOnReplace } from '$lib/score/replace-seat';
+	import { seatAgain } from '$lib/score/saved-scan-seat';
 	import { shouldFoldOnArrival, shouldSeatFirstTranscription } from '$lib/score/first-seat';
 	import { rekeyOnArrival } from '$lib/score/old-reader-seats';
 	import { seatWaitingScore } from '$lib/score/waiting-seat';
@@ -2825,17 +2826,16 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   `handleInput` transcribes in this same tick when the dictionary is
 		   ready (a paste's verdict is `now`), so both see this poem's queue.
 
-		   AN UPLOAD ONLY. DESK DEFAULT, 2026-09-14: a restore is the song's own
-		   score coming back and "must never be questioned", and a song saved
-		   before this shipped with an empty box and a full set of placements
-		   (Dann's own Without Sun no. 1 is one) would otherwise have its poem
-		   written on boot without the singer doing anything. Dropping the file
-		   onto that song again fills it, because that is the singer's act. */
+		   AN UPLOAD, NOT A RESTORE (DESK DEFAULT, 2026-09-14): a restore is the song's own score coming back and "must never be
+		   questioned". ONE EXCEPTION, N.204: a scan read again whose words nobody has touched is seated as a new one (`saved-scan-seat.ts`). */
+		const again = seatAgain({ text: doc.inputText, poem: doc.publishedPoem, pairings: doc.pairings, marked: doc.lyricsMarked }, ingested.before, ingested.result);
+		if (again) doc.pairings = {};
 		const fillText =
-			origin === 'upload' && !noLyrics && doc.inputText.trim() === ''
+			again || (origin === 'upload' && !noLyrics && doc.inputText.trim() === '')
 				? scoreWordsText(collectScoreWords(ingested.result.score, 1))
 				: '';
-		if (fillText !== '') { handleInput(fillText); inputViews.land('lyrics', doc.publishedPoem.trim() === ''); void poemOffer.offer(fillText); /* POEM LIBRARY: a file's or a scan's words are an arrival */ }
+		if (again) handleInput(again.words);
+		else if (fillText !== '') { handleInput(fillText); inputViews.land('lyrics', doc.publishedPoem.trim() === ''); void poemOffer.offer(fillText); /* POEM LIBRARY: a file's or a scan's words are an arrival */ }
 		// ROW 109 B: a score with no words onto an empty Lyrics takes the poem's text, and the seat below runs on it.
 		else if (lyricsTakesPoem(origin === 'upload' && noLyrics, doc.inputText, doc.publishedPoem, 0)) handleInput(doc.publishedPoem, 'paste');
 		// N.67 step 3, design §2.6. THE MERGE RULE, and where N.68 closed: an
@@ -2892,6 +2892,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			if (transcribedText === fillText && lines.length > 0) { seatFilledPoem(ingested); adoptPoemLines('paste'); }
 			else scoreSeatWaiting = ingested;
 		}
+		if (again) { adoptPoemLines('paste'); handleInput(again.corrected(doc.inputText)); } // the poem's lines, then its corrections
 	}
 
 	/* ── N.67 step 5: the binder ────────────────────────────────────── */
