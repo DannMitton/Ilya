@@ -15,7 +15,7 @@
  *
  * Pure, and a leaf of the pipeline: it imports only `../sung-notes` and the score-parser package.
  */
-import { sungVerseNumbers, type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
+import { sungVerseNumbers, verseEntryOf, type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
 import { slurContinuationIds, syllableTargetIds } from '../sung-notes';
 
 export type SlurGate = 'none' | 'passed' | 'failed';
@@ -35,10 +35,7 @@ export interface Evidence {
 
 /** Whether a note carries words of this verse. */
 export function hasVerse(ev: VocalLineEvent, verse: number): boolean {
-	const syl = ev.syllable;
-	if (!syl) return false;
-	if (syl.versesInfo && syl.versesInfo.length > 0) return syl.versesInfo.some((v) => v.verseNumber === verse);
-	return syl.verseNumber === verse;
+	return verseEntryOf(ev.syllable, verse) !== undefined;
 }
 
 /**

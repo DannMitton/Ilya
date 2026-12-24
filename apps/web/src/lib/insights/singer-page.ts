@@ -8,6 +8,7 @@
  * and draws what these functions return, so every gate here has a test.
  */
 import {
+	barNumberOf,
 	aggregatePhonation,
 	fractionToNumber,
 	pitchToMidi,
@@ -86,10 +87,6 @@ export interface NamedNote {
 	vowel: string;
 }
 
-function measureNumber(score: ParsedScore, index: number): string {
-	return score.measures[index]?.number || String(index + 1);
-}
-
 /**
  * The longest note held above the typed secondo, over its whole tie chain,
  * with its seconds. Held is `NoteCondition.held`, the sustain test the
@@ -113,7 +110,7 @@ export function longestAboveSecondo(
 	if (!ev?.pitch) return null;
 	return {
 		eventId: ev.id,
-		measure: barTag(measureNumber(score, best.note.measureIndex), best.note.measureIndex),
+		measure: barTag(barNumberOf(score, best.note.measureIndex), best.note.measureIndex),
 		pitch: ev.pitch,
 		vowel: best.note.vowel ?? '',
 		seconds: best.chainSeconds,
@@ -145,7 +142,7 @@ export function firstOutsideRange(
 			if (m >= low && m <= high) continue;
 			return {
 				eventId: ev.id,
-				measure: barTag(measureNumber(score, ev.measureIndex), ev.measureIndex),
+				measure: barTag(barNumberOf(score, ev.measureIndex), ev.measureIndex),
 				pitch,
 				vowel: vowelOf?.(ev.id) ?? '',
 				direction: m > high ? 'above' : 'below',

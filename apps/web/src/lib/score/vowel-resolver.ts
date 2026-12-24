@@ -102,7 +102,7 @@ const STRESS_MARK = 'ˈ';
 import type { SyllableData } from '@ilya/phonology';
 import type { LineData, WordStackData } from '$lib/types';
 import type { ParsedScore, VocalLineEvent, VowelResolver } from '@ilya/score-parser';
-import { vowelResolverAbstentions } from '@ilya/score-parser';
+import { verseEntryOf, vowelResolverAbstentions } from '@ilya/score-parser';
 
 /** The ten Russian sung vowels (engine/types.ts `Vowel`), as a lookup set. */
 const TEN_VOWELS: ReadonlySet<string> = new Set([
@@ -230,13 +230,7 @@ function verseSyllableOf(
 	ev: VocalLineEvent,
 	verseNumber: number
 ): { text: string; type: 'whole' | 'start' | 'middle' | 'end' } | undefined {
-	const syl = ev.syllable;
-	if (!syl) return undefined;
-	if (syl.versesInfo && syl.versesInfo.length > 0) {
-		const entry = syl.versesInfo.find((v) => v.verseNumber === verseNumber);
-		return entry ? { text: entry.text, type: entry.type } : undefined;
-	}
-	return syl.verseNumber === verseNumber ? { text: syl.text, type: syl.type } : undefined;
+	return verseEntryOf(ev.syllable, verseNumber);
 }
 
 /** Reconstruct the selected verse's words and their per-nucleus event slots. */

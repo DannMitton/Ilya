@@ -46,6 +46,7 @@
 
 import {
 	centsBetween,
+	barNumberOf,
 	isLongSustain,
 	pitchToHz,
 	pitchToMidi,
@@ -429,10 +430,7 @@ export function buildWatchList(
 
 /** Bar number from the measure's own `.number`, never `measureIndex + 1` (audit §3, §A). */
 function barOf(parsed: ParsedScore, ev: VocalLineEvent): string {
-	const m = parsed.measures[ev.measureIndex];
-	// Last-ditch only if the measure is genuinely missing; real parsers always
-	// carry `.number` (which itself diverges from mi+1 on m<number> ids).
-	return m ? m.number : String(ev.measureIndex + 1);
+	return barNumberOf(parsed, ev.measureIndex);
 }
 
 // ── Transposition (§A.151; Dann's copy ruling, 2026-07-20) ──────

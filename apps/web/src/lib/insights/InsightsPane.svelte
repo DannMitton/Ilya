@@ -41,7 +41,7 @@
 	import { type Vowel, type CalibratedFormant, type VoiceCharacteristics } from '$lib/voice/engine/types';
 	import type { IngestedScore } from '$lib/score/ingestion/ingest';
 	import {
-		analyzeScore,
+		barNumberOf, analyzeScore,
 		noteConditions,
 		keyAfterTransposition,
 		pitchToMidi,
@@ -219,7 +219,7 @@
 	/* Lane 120: the comments and the acoustic-event notes are chosen together (`acoustic-event-page.ts`): one cue per place, and the event notes share the budget. */
 	const commentRun = $derived(
 		commentNotes && analysisScore
-			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, score: analysisScore, language, barOf: (k) => verses.tag(analysisScore.measures[k]?.number || String(k + 1), k), placeholders, generic: adapted.generic, keep: (c) => !c.treble && speaks(c) })
+			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, score: analysisScore, language, barOf: (k) => verses.tag(barNumberOf(analysisScore, k), k), placeholders, generic: adapted.generic, keep: (c) => !c.treble && speaks(c) })
 			: null,
 	);
 	const commentSelection = $derived(commentRun?.selection ?? null);
@@ -249,7 +249,7 @@
 
 	/** The printed bar a comment sits in. */
 	function commentBar(r: RenderedComment): string {
-		return verses.tag(analysisScore?.measures[r.comment.measureIndex]?.number || String(r.comment.measureIndex + 1), r.comment.measureIndex);
+		return verses.tag(barNumberOf(analysisScore, r.comment.measureIndex), r.comment.measureIndex);
 	}
 
 	// ── The identity head (composed in `identity.ts`, voice type slice A) ──

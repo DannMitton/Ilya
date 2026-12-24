@@ -25,6 +25,7 @@
  */
 
 import {
+	barNumberOf,
 	diatonicOf,
 	aggregatePhonation,
 	chooseClefForSpan,
@@ -293,12 +294,6 @@ function containment(measured: { low: number; high: number }, reference: { low: 
 	return 'contained';
 }
 
-/** The printed number of a measure, never `index + 1` where the score says otherwise. */
-function measureNumber(score: ParsedScore, index: number): string {
-	const m = score.measures.find((x) => x.index === index);
-	return m && m.number.trim() ? m.number : String(index + 1);
-}
-
 /** N.187: a grace note is a sung pitch that takes no time, so it widens the compass and nothing time-weighted. */
 function rangeRow(line: Array<VocalLineEvent & { pitch: Pitch }>, profile: VoiceProfileSnapshot, graces: readonly Pitch[] = []): RangeRow {
 	let low: Pitch | null = null;
@@ -340,7 +335,7 @@ function tessituraRow(
 	if (doubtful && !stable) {
 		return {
 			measured: null,
-			withheldFor: totals.trust.untrustedMeasureIndices.map((i) => measureNumber(score, i)),
+			withheldFor: totals.trust.untrustedMeasureIndices.map((i) => barNumberOf(score, i)),
 			reference,
 			flag: null,
 		};
@@ -490,7 +485,7 @@ export function phonationSection(
 	const tempo = pricing?.tempo ?? null;
 	const total = fractionToNumber(totals.total);
 	const untrustedMeasures =
-		totals.trust.untrustedBars > 0 ? [...new Set(totals.trust.untrustedMeasureIndices.map((i) => measureNumber(score, i)))] : null; // A9 row 7: each printed bar once, however many verses sing it
+		totals.trust.untrustedBars > 0 ? [...new Set(totals.trust.untrustedMeasureIndices.map((i) => barNumberOf(score, i)))] : null; // A9 row 7: each printed bar once, however many verses sing it
 	if (total <= 0) {
 		return { timing, tempo, phonation: null, length: null, zones: null, vowels: null, untrustedMeasures, nothingSung: true };
 	}

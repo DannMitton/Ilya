@@ -61,6 +61,7 @@
  * Pure and non-destructive: the input `ParsedScore` is never mutated.
  */
 
+import { verseEntryOf } from './verses';
 import type { ParsedScore, SyllableInfo, VocalLineEvent } from './types';
 
 /** The default mark. Configurable so a corpus using another glyph is not stranded. */
@@ -124,14 +125,6 @@ interface VerseEntry {
 	eventIndex: number;
 	text: string;
 	type: SyllableInfo['type'];
-}
-
-function verseEntryOf(syl: SyllableInfo, verseNumber: number): { text: string; type: SyllableInfo['type'] } | undefined {
-	if (syl.versesInfo && syl.versesInfo.length > 0) {
-		const found = syl.versesInfo.find((v) => v.verseNumber === verseNumber);
-		return found ? { text: found.text, type: found.type } : undefined;
-	}
-	return syl.verseNumber === verseNumber ? { text: syl.text, type: syl.type } : undefined;
 }
 
 /**
