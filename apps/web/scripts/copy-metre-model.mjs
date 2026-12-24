@@ -14,13 +14,14 @@
  * IT FAILS LOUDLY, for copy-ort-wasm.mjs's reason: a missing file here is a
  * metre that cannot be read, in a build that otherwise looks healthy.
  */
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const SRC = fileURLToPath(new URL('../omr-metre/', import.meta.url));
 const DEST = fileURLToPath(new URL('../static/omr/models/metre/', import.meta.url));
 const FILES = ['metre-a-r6.onnx', 'metre-a-r6-ref.f16', 'metre-a-r6-ref.cls'];
 
+rmSync(DEST, { recursive: true, force: true }); // so a file a past version copied is not served for ever
 mkdirSync(DEST, { recursive: true });
 for (const name of FILES) {
 	try {

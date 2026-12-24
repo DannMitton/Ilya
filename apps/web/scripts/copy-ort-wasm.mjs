@@ -20,7 +20,7 @@
  * IT FAILS LOUDLY, for copy-pdfjs-wasm.mjs's reason: a missing file here is a
  * scan that cannot be read, in a build that otherwise looks healthy.
  */
-import { copyFileSync, existsSync, mkdirSync, realpathSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, realpathSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -54,6 +54,7 @@ const FILES = [
 	'ort-wasm-simd-threaded.wasm',
 ];
 
+rmSync(DEST, { recursive: true, force: true }); // so a file a past version copied is not served for ever
 mkdirSync(DEST, { recursive: true });
 for (const name of FILES) {
 	try {
