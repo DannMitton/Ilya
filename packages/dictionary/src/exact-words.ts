@@ -7,6 +7,8 @@
  * WHEN IT IS READ. After the dictionary, ё restoration, the old endings, and `poetic-normalizer.ts` have all found no stress, and
  * before `word-twins.ts`. It has the final say over every general rule, and it cannot change a word that already has a stress.
  *
+ * A word that has a stress and has it WRONG is in the list's second part, `exact-words-corrected.ts`, which does overrule.
+ *
  * WHAT GOES IN. A word with one right reading, or one where every reading is accepted (о́тжили, отжи́ли). Three lists, one for each
  * reason the general rules miss it, and each entry names its source. A capital in an entry means a name: it answers only where the
  * print has the capital, so «Садко» is not «садко». LOWER is the opposite, for a word that is someone's name with a capital («Белова»).
@@ -21,6 +23,7 @@
  *
  * Collected 2026-12-24 from the 327 poems of the library, each word read in its line.
  */
+import { FROM_A_MISCOUNT, FROM_THE_COMPARISON } from './exact-words-corrected';
 import { isModernVowelLetter } from './vowel-letters';
 
 type Entry = readonly [word: string, source: string, only?: 'lower'];
@@ -104,15 +107,18 @@ export const FROM_WIKTIONARY: readonly Entry[] = [
 	['долюби́ть', 'долюбить'],
 	['до́люшка', 'долюшка'],
 	['до́люшке', 'долюшка'],
+	['драгу́нов', 'драгун'],
 	['дру́жатся', 'дружиться'],
 	['ду́мушка', 'думушка'],
 	['ду́мушки', 'думушка'],
 	['Дунка́н', 'Дункан'],
 	['Дунка́на', 'Дункан'],
+	['духови́т', 'духовитый'],
 	['е́льничку', 'ельничек'],
 	['жгу́тики', 'жгутик'],
 	['жда́нный', 'жданный'],
 	['жестокосе́рдой', 'жестокосердый'],
+	['живопи́сен', 'живописный'],
 	['заале́ло', 'заалеть'],
 	['забве́нно', 'забвенный'],
 	['забеле́ет', 'забелеть'],
@@ -259,6 +265,7 @@ export const FROM_WIKTIONARY: readonly Entry[] = [
 	['па́нна', 'панна'],
 	['па́нне', 'панна'],
 	['Па́оло', 'Паоло'],
+	['парфюме́р', 'парфюмер'],
 	['па́шенку', 'пашенка'],
 	['пева́лось', 'певаться'],
 	['перворо́дный', 'первородный'],
@@ -660,3 +667,15 @@ export function exactWord(printed: string): { word: string; stress: number } | n
 	if ((found.name && !capital) || (found.lowerOnly && capital)) return null;
 	return { word: found.word, stress: found.stress };
 }
+
+/** The second part, one row for each form: `[stressed word, headword]`. */
+export const CORRECTED_WORDS: readonly (readonly [word: string, headword: string])[] =
+	[...FROM_THE_COMPARISON, ...FROM_A_MISCOUNT].flatMap(([headword, forms]) => forms.split(' ').map((form) => [form, headword] as const));
+
+const CORRECTED: ReadonlyMap<string, { stress: number; headword: string }> = new Map(CORRECTED_WORDS.flatMap(([form, headword]) => {
+	const word = form.replaceAll(ACUTE, '').toLowerCase();
+	return [word, word.replaceAll('-', '')].map((spelling) => [spelling, { stress: markedSyllable(form), headword: headword.toLowerCase() }] as const);
+}));
+
+/** The right stress of a word the dictionary has wrong, with the headword its meaning comes from, or null. */
+export const correctedWord = (printed: string): { stress: number; headword: string } | null => CORRECTED.get(printed.toLowerCase()) ?? null;

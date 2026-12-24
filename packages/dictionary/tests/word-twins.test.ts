@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { wordTwin } from '../src/word-twins';
+import { markedTwin, wordTwin } from '../src/word-twins';
 
 const D: Record<string, unknown> = {
 	билось: { s: 0, p: 'verb', l: 'биться' },
@@ -45,4 +45,18 @@ describe('wordTwin: a form no dictionary lists takes the stress of the one it st
 		['незлобному', 'no rule for не-'],
 		['ся', 'nothing before the ending'],
 	])('%s proposes nothing: %s', (word) => expect(twin(word)).toBeNull());
+});
+
+describe('markedTwin: a compound the dictionary lists under another spelling of itself', () => {
+	const listed: Record<string, unknown> = { 'дрѐвнерусских': { s: 1 }, 'тё̀мно-зелёные': { s: 3 }, трёхколёсный: { s: 2 }, 'за̀мок': { s: 1 }, замок: { s: 0 } };
+	const marked = (w: string) => markedTwin(w, (x) => listed[x]);
+	it('finds a second stress marked with a grave, and two ё, together or apart', () => {
+		expect(marked('древнерусских')).toEqual({ form: 'дрѐвнерусских', word: 'древнерусских', stress: 2 });
+		expect(marked('темно-зеленые')).toEqual({ form: 'тё̀мно-зелёные', word: 'тёмно-зелёные', stress: 3 });
+		expect(marked('трехколесный')).toEqual({ form: 'трёхколёсный', word: 'трёхколёсный', stress: 2 });
+	});
+	it('says nothing where two spellings disagree, or none is listed', () => {
+		expect(marked('замок')).toBeNull();
+		expect(marked('береза')).toBeNull();
+	});
 });

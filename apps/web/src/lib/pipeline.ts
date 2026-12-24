@@ -46,7 +46,7 @@ import { markLatinWords } from './latin';
 import { adoptOldEnding, lookupOnlyTwinFor, stripForLookup } from './old-spelling';
 
 import type { WordStackData, LineData, ProcessTextOptions, UserStressOverride, YoToggle } from './types';
-import { joinAfterNe } from './ne-join'; import { applyContextReadings, withContextYo } from './context-reading'; import { printedStress, settleStress, withPrintedStress } from './settled-stress'; import { restoreVse, vseGloss, type VseMark } from './vse-yo';
+import { joinAfterNe } from './ne-join'; import { applyContextReadings, withContextYo } from './context-reading'; import { printedStress, readByPart, restoredCompound, settleStress, withPrintedStress } from './settled-stress'; import { restoreVse, vseGloss, type VseMark } from './vse-yo';
 import { applyYoToggles } from './yo-swap';
 import { rhymeReading, stampRhymePartner } from './rhyme-reading'; import { keepRhymingE } from './rhyme-yo';
 import { autoDetectBoundaries } from './boundaries';
@@ -344,7 +344,7 @@ export function processText(
         // Derive effective stress from engine syllables (monosyllable normalization).
         // The engine correctly marks monosyllables as stressed on syllable 0,
         // but the pre-engine lookup may have -2 (unknown). Use engine truth.
-        const governing = tw.wordData.stressSource === 'dictionary' && tw.wordData.compound ? governingStress(tw.wordData.compound) : undefined;
+        const governing = readByPart(tw.wordData) && tw.wordData.compound ? governingStress(tw.wordData.compound) : undefined;
         const effectiveStressIndex = governing ? tw.wordData.stress : tw.syllables.findIndex(s => s.isStressed);
 
         // ── Dictionary panel: full entry lookup ──────────────────
@@ -569,10 +569,11 @@ const toClean: ToClean = (s) => s.replace(PUNCTUATION_REGEX, '').replace(/^[\u20
 function buildPreTranscribeWord(rawWord: string, suppressYoRestore: boolean = false, prev?: string): PreTranscribeWord {
   const typed = resolveTypedHyphens(rawWord.normalize('NFC').replace(/\u0301/g, ''), knownForm, toClean);
   const word = buildResolvedWord(typed.spelling, suppressYoRestore || printedStress(rawWord) >= 0, prev); // «е́» is not a ё
+  const withYo = word.stress < 0 && !suppressYoRestore ? restoredCompound(rawWord, (p) => buildResolvedWord(p)) : null; if (withYo) return buildRestoredVse(withYo, { ...word, cyrillic: rawWord }); // «темно-зеленые» reads тёмно-зелёные
   const breaks = carryBreaks(typed.breaks, toClean(typed.spelling), word.cleanWord);
   return {
     ...word,
-    ...(word.stress >= 0 && !twoYo(word.cleanWord) ? {} : compoundFields(compoundParts(rawWord.normalize('NFC').replace(/\u0301/g, ''), word.cleanWord, (p) => { const w = buildResolvedWord(p, suppressYoRestore); return { letters: w.cleanWord, stress: GraysonEngine.proclitics.has(w.cleanWord.toLowerCase()) ? -1 : w.stress }; }, toClean))), ...withPrintedStress(rawWord, word), // «баю-баю», «он-то»; «поу́тру»
+    ...(word.stress >= 0 && typed.found && !twoYo(word.cleanWord) ? {} : compoundFields(compoundParts(rawWord.normalize('NFC').replace(/\u0301/g, ''), word.cleanWord, (p) => { const w = buildResolvedWord(p, suppressYoRestore); return { letters: w.cleanWord, stress: GraysonEngine.proclitics.has(w.cleanWord.toLowerCase()) ? -1 : w.stress }; }, toClean))), ...withPrintedStress(rawWord, word), // «баю-баю», «он-то»; «поу́тру»
     cyrillic: reinsertBreaks(word.cyrillic, breaks, toClean),
     typedBreaks: settleBreaks(word.cleanWord, breaks).kept,
     originalInput: word.originalInput === null ? null : rawWord,
@@ -786,7 +787,7 @@ function transcribeWords(
       // Call the engine; a matched line end reads under 'literary' and names its partner on the ⟨и⟩ entry, unless the singer set the rhyme aside
       const partner = rhyme.get(`${lineIdx}-${wordIdx}`);
       const literary = partner !== undefined && !setAside?.has(`${lineIdx}-${wordIdx}`);
-      const compound = wordData.stressSource === 'dictionary' ? wordData.compound : undefined; // a stress the singer set makes it one word again
+      const compound = readByPart(wordData) ? wordData.compound : undefined; // a stress the singer set makes it one word again
       const engineResult = compound ? transcribeCompound(compound, { transcribe: (w, s, u) => GraysonEngine.transcribe(w, s, u, null, engineConfig), assimilate: (ws) => GraysonEngine.applyCrossWordAssimilation(ws), writeSurface: writeSurfaceToWord }) : GraysonEngine.transcribe(
         cleanWord, effectiveStress, unstressed, procliticPosition,
         literary ? { ...engineConfig, adjectival: 'literary' } : engineConfig,

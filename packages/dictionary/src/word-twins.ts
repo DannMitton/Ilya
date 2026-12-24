@@ -12,7 +12,7 @@
  * Wiktionary (2,588,726 spellings, the kaikki.org extract). REFUSED, because they were wrong too often: не- for the word without it
  * (2%), -я for -ив (18%), -у for -ую (32%), -ы for -ые (5%), по- (6%), -ти for -ть (55%). Those words go on the exact list.
  */
-import { countModernVowelLetters } from './vowel-letters';
+import { countModernVowelLetters, isModernVowelLetter } from './vowel-letters';
 
 /** What the rules read of a dictionary entry; `compact.ts` and the JSON both have these fields. */
 interface TwinEntry { s?: number; stress?: number; p?: string; pos?: string; l?: string; lemma?: string }
@@ -60,6 +60,7 @@ const RULES: readonly TwinRule[] = [
 	{ ending: 'ыя', twin: 'ые', lemma: /(?:ый|ой)$/, pos: ['adj', 'participle', 'verb'] },
 ];
 
+const stressOf = (e: TwinEntry): number => e.s ?? e.stress ?? -1;
 const entriesOf = (found: unknown): TwinEntry[] => (!found ? [] : Array.isArray(found) ? found : [found as TwinEntry]);
 
 /**
@@ -79,14 +80,60 @@ export function wordTwin(word: string, find: Find): { form: string; stress: numb
 		const form = stem + rule.twin;
 		const entries = entriesOf(find(form));
 		if (entries.length === 0) continue;
-		const stress = entries[0].s ?? entries[0].stress ?? -1;
-		const agrees = entries.every((e) => (e.s ?? e.stress ?? -1) === stress
+		const stress = stressOf(entries[0]);
+		const agrees = entries.every((e) => stressOf(e) === stress
 			&& (!rule.pos || rule.pos.includes(e.p ?? e.pos ?? ''))
 			&& (!rule.lemma || rule.lemma.test(e.l ?? e.lemma ?? '')));
 		if (!agrees || stress < 0 || stress >= vowels) continue;
 		if (rule.stemStressed && stress >= countModernVowelLetters(stem)) continue;
 		if (answer && answer.stress !== stress) return null; // two rules, two stresses: neither is sure
 		answer ??= { form, stress };
+	}
+	return answer;
+}
+
+const GRAVE = '\u0300';
+
+/** The build's vowel count skipped ѐ and ѝ, the only two letters that carry a grave as one character: count them back in. */
+function countedStress(form: string, stress: number): number {
+	let seen = -1;
+	let all = -1;
+	for (const c of form) {
+		if (c === 'ѐ' || c === 'ѝ') all++;
+		else if (isModernVowelLetter(c)) { all++; seen++; }
+		else continue;
+		if (seen === stress && c !== 'ѐ' && c !== 'ѝ') return all;
+	}
+	return -1;
+}
+
+/** The word with ё put for each choice of up to two of its е's, the word itself first. */
+function withYo(word: string): string[] {
+	const at = [...word.matchAll(/е/g)].map((m) => m.index);
+	const put = (...places: number[]) => [...word].map((c, i) => (places.includes(i) ? 'ё' : c)).join('');
+	return [word, ...at.map((i) => put(i)), ...at.flatMap((i, n) => at.slice(n + 1).map((j) => put(i, j)))];
+}
+
+/**
+ * The dictionary's own spelling of a compound, where it is not the printed one. 1,232 forms are listed only with their second stress
+ * marked by a grave (дрѐвнерусских, сѐро-голубой), and a few compounds have two ё's (трёхколёсный, тё̀мно-зелёные), which ё
+ * restoration, one letter at a time, does not reach. `form` is the dictionary's spelling, `word` the same without the grave.
+ * Found by the sweep of 2026-12-24. Null unless every spelling found agrees on the stress and on the ё.
+ */
+export function markedTwin(word: string, find: Find): { form: string; word: string; stress: number } | null {
+	const vowels = countModernVowelLetters(word);
+	if (vowels < 2) return null;
+	let answer: { form: string; word: string; stress: number } | null = null;
+	for (const spelling of withYo(word)) {
+		const marked = [...spelling].flatMap((c, i) => (isModernVowelLetter(c) ? [(spelling.slice(0, i + 1) + GRAVE + spelling.slice(i + 1)).normalize('NFC')] : []));
+		for (const form of [spelling, ...marked]) {
+			for (const entry of entriesOf(find(form))) {
+				const stress = countedStress(form, stressOf(entry));
+				if (stress < 0 || stress >= vowels) continue;
+				if (answer && (answer.stress !== stress || answer.word !== spelling)) return null;
+				answer ??= { form, word: spelling, stress };
+			}
+		}
 	}
 	return answer;
 }

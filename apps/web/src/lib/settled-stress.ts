@@ -3,13 +3,14 @@
  * singer").
  *
  * A word that has come through the dictionary, ё restoration, the old endings, and the soft-sign rules with no stress is asked about
- * twice more: is it on the exact list (`exact-words.ts`), and is it a form of a word the dictionary does list (`word-twins.ts`)?
+ * three times more: is it on the exact list (`exact-words.ts`), does the dictionary list it under a marked spelling (`markedTwin`), and
+ * is it a form of a word the dictionary does list (`wordTwin`)?
  *
  * TWO LIMITS, both on purpose. A word that already has a stress is returned untouched. And only the word being transcribed is asked
  * about, never the "is this a word?" probe that typed hyphens and scan repairs use (`knownForm`), so what those decide does not move.
  */
 import { GraysonEngine, type StressLookupResult } from '@ilya/phonology';
-import { countModernVowelLetters, exactWord, hasAbolishedLetter, lookupFullEntry, restoreCasing, wordTwin } from '@ilya/dictionary';
+import { correctedWord, countModernVowelLetters, exactWord, hasAbolishedLetter, lookupFullEntry, markedTwin, restoreCasing, wordTwin } from '@ilya/dictionary';
 
 interface Reading {
 	bareWord: string;
@@ -22,7 +23,7 @@ const LETTERS_AND_HYPHEN = /[^\p{L}-]/gu;
 /** The reading, with its stress settled where the exact list or a listed twin can settle it. */
 export function settleStress<T extends Reading>(read: T): T {
 	const { lookup } = read;
-	if (lookup && lookup.stress != null && lookup.stress >= 0) return read;
+	if (lookup && lookup.stress != null && lookup.stress >= 0 && lookup.stress < Math.max(1, countModernVowelLetters(read.bareWord))) return read;
 	const printed = read.bareWord.normalize('NFC').replace(LETTERS_AND_HYPHEN, '');
 	const word = printed.toLowerCase();
 	// An abolished letter left in place is a word Ilya abstains on (`pipeline.ts`); a clitic has no stress to find.
@@ -35,6 +36,13 @@ export function settleStress<T extends Reading>(read: T): T {
 		return { ...read, lookup: { ...none, ...lookup, stress: exact.stress, source, canonicalForm: exact.word, originalInput: word } };
 	}
 
+	const marked = markedTwin(word, lookupFullEntry);
+	const compound = marked && GraysonEngine.lookupStress(marked.form);
+	if (marked && compound) {
+		const source = marked.word === word ? 'dictionary' : 'yo-restored';
+		return { ...read, lookup: { ...compound, stress: marked.stress, source, canonicalForm: marked.word, originalInput: word } };
+	}
+
 	const twin = wordTwin(word, lookupFullEntry);
 	const listed = twin && GraysonEngine.lookupStress(twin.form);
 	if (!twin || !listed) return read;
@@ -44,6 +52,28 @@ export function settleStress<T extends Reading>(read: T): T {
 		normalizedToForm: restoreCasing(printed, twin.form),
 	};
 }
+
+const HYPHENS = /[-‐‑]/u;
+interface BuiltPart { cyrillic: string; cleanWord: string; stress: number; yoSource: string | null }
+
+/**
+ * A HYPHENATED WORD PRINTED WITHOUT ITS Ё (утеса-великана, темно-зеленые), with its ё put back, or null. Asked only where no other
+ * reading gave a stress. The dictionary's own spelling of the whole comes first (тёмно-зелёные, never темно́-). Otherwise each part is read
+ * by itself, and every part must be a word of two syllables or more with a stress, so a word a singer divides («бе-рез-ка») is left alone.
+ */
+export function restoredCompound(token: string, build: (part: string) => BuiltPart): string | null {
+	const pieces = token.split(HYPHENS);
+	if (pieces.length < 2 || !/е/iu.test(token)) return null;
+	const letters = token.replace(LETTERS_AND_HYPHEN, '');
+	const listed = markedTwin(letters.toLowerCase(), lookupFullEntry);
+	if (listed && listed.word !== letters.toLowerCase()) return token.replace(letters, GraysonEngine.applyCasePattern(letters, listed.word));
+	const read = pieces.map((p) => build(p));
+	if (read.some((p) => p.stress < 0 || countModernVowelLetters(p.cleanWord) < 2) || !read.some((p) => p.yoSource === 'yo-restored')) return null;
+	return read.map((p) => p.cyrillic).join('-');
+}
+
+/** Is the word still read by its parts? A stress the singer sets makes it one word again; a restored ё does not. */
+export const readByPart = (word: { stressSource: string }): boolean => word.stressSource === 'dictionary' || word.stressSource === 'yo-restored';
 
 const ACUTE = '\u0301';
 const VOWEL_WITH_ACUTE = /[аеиоуыэюя]\u0301/giu;
@@ -60,12 +90,18 @@ export function printedStress(token: string): number {
 	return countModernVowelLetters(text.slice(0, text.indexOf(ACUTE))) - 1;
 }
 
-/** What a printed accent changes in a word already built: its stress, and for a homograph the meaning that goes with that stress. */
+/**
+ * What outranks the dictionary's stress for a word already built: the accent the edition prints, or a correction on the exact list.
+ * The meaning goes with the stress: the homograph's own reading, or the headword's where the dictionary had another word («буди»).
+ */
 export function withPrintedStress<W extends { cleanWord: string; stress: number; gloss: unknown; pos: string; lemma: string }>(token: string, word: W): Partial<W> {
-	const stress = printedStress(token);
+	const printed = printedStress(token);
+	const corrected = printed < 0 ? correctedWord(word.cleanWord) : null;
+	const stress = corrected?.stress ?? printed;
 	if (stress < 0 || stress === word.stress) return {};
-	const found = lookupFullEntry(word.cleanWord);
-	const entry = (Array.isArray(found) ? found : []).find((e) => (e.s ?? e.stress) === stress);
+	const all = (w: string) => [lookupFullEntry(w) ?? []].flat();
+	const entry = all(word.cleanWord).find((e) => (e.s ?? e.stress) === stress)
+		?? (corrected && corrected.headword !== word.lemma ? all(corrected.headword)[0] : undefined);
 	const meaning = entry ? { gloss: entry.g ?? entry.gloss, pos: entry.p ?? entry.pos ?? '', lemma: entry.l ?? entry.lemma ?? '' } : {};
 	return { ...meaning, stress, stressSource: 'dictionary', originalStress: stress, originalStressSource: 'dictionary' } as unknown as Partial<W>;
 }

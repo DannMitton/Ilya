@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { countModernVowelLetters, EXACT_WORDS, lookupFullEntry, normalizePoetic, wordTwin } from '@ilya/dictionary';
+import { CORRECTED_WORDS, countModernVowelLetters, EXACT_WORDS, lookupFullEntry, normalizePoetic, wordTwin } from '@ilya/dictionary';
 import { GraysonEngine } from '@ilya/phonology';
 import { processText } from './pipeline';
 import { printedStress } from './settled-stress';
@@ -46,6 +46,30 @@ describe('a word nothing general finds a stress for', () => {
 		expect([word.cyrillic, word.stressSource, word.stressIndex]).toEqual(['Залётных', 'yo-restored', 1]);
 	});
 
+	it('overrules the dictionary only where the dictionary is wrong, and keeps a record of each', () => {
+		const listed = (w: string) => { const e = [lookupFullEntry(plain(w).toLowerCase()) ?? []].flat()[0]; return e?.s ?? e?.stress; };
+		expect(CORRECTED_WORDS.map(([w]) => w).filter((w) => listed(w) === markOf(w))).toEqual([]);
+		expect(CORRECTED_WORDS.map(([w]) => w).filter((w) => !WORDS.includes(w))).toEqual([]);
+	});
+
+	it('reads «не буди» as waking, not being', () => {
+		const word = read('На заре ты её не буди')[5];
+		expect([word.stressIndex, word.ipaDisplay, word.lemma]).toEqual([1, 'ɲɪ bu ˈdʲi', 'будить']);
+	});
+
+	it('keeps the poets’ plural «на дерева́» (the library rhymes it with голова́)', () => {
+		expect(read('дерева')[0].stressIndex).toBe(2);
+	});
+
+	it('restores both ё of a compound', () => {
+		const [green, wheel] = [read('темно-зеленые')[0], read('трехколесный')[0]];
+		expect([green.cyrillic, green.ipaDisplay]).toEqual(['тёмно-зелёные', 'ˈtʲom nʌ zʲi ˈlʲo nɨ jɪ']);
+		expect([wheel.cyrillic, wheel.stressIndex]).toEqual(['трёхколёсный', 2]);
+		const cliff = read('утеса-великана')[0];
+		expect([cliff.cyrillic, cliff.ipaDisplay]).toEqual(['утёса-великана', 'u ˈtʲo sɑ vʲi lʲi ˈkɑ nɑ']);
+		expect(read('бе-рез-ка')[0].cyrillic).toBe('бе-рёз-ка');
+	});
+
 	it('takes the meaning of the listed form', () => {
 		expect(read('счастием')[0].gloss).toBe(read('счастьем')[0].gloss);
 	});
@@ -84,6 +108,6 @@ describe('the poem library', () => {
 		const bare = shippedPoems().flatMap((p) => read(p.textModern))
 			.filter((w) => !w.isProclitic && !w.isEnclitic && countModernVowelLetters(w.cyrillic) > 1 && !w.ipaDisplay.includes('ˈ'))
 			.map((w) => w.cyrillic.toLowerCase().replace(/[^\p{L}-]/gu, ''));
-		expect([...new Set(bare)].sort()).toEqual(['возговорит', 'по-над', 'смотрючи', 'утеса-великана']);
+		expect([...new Set(bare)].sort()).toEqual(['возговорит', 'по-над', 'смотрючи']);
 	}, 60_000);
 });
