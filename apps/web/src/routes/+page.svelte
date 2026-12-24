@@ -96,6 +96,7 @@
 	import IntakePanel from '$lib/components/Drawer/IntakePanel.svelte';
 	import InspectorPanel from '$lib/components/Drawer/InspectorPanel.svelte';
 	import Paper from '$lib/components/Paper/Paper.svelte';
+	import IlyaName from '$lib/components/IlyaName.svelte';
 	import ReadingAid from '$lib/components/ReadingAid.svelte';
 import InstallPrompt from '$lib/components/InstallPrompt.svelte';
 	import { firstLanguage } from '$lib/first-language'; import { FIRST_SUCCESS_KEY, pastFirstSuccess, recordFirstSuccess } from '$lib/first-success'; import { arrivals, closesDrawer } from '$lib/arrival-close.svelte'; import { attachAppHistory, writeTab, writeHeading, pushDrawerEntry, consumeDrawerEntry } from '$lib/reading-screens.svelte'; import { ReadingViewChoice } from '$lib/reading-view.svelte';
@@ -145,6 +146,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		pieceStateLine,
 		repertoireStateLine, repertoireCount,
 		analysisStateLine,
+		verifyCountLine,
 		inputStateLine,
 		notationStateLine,
 		scoreStateLine,
@@ -993,6 +995,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		() => destination === 'studio' && studioDocument === 'markup',
 		() => handleTabChange('markup'),
 		() => isPhone,
+		() => { if (isPhone) loupeOpen = false; stepAside(); }, // lane 201: on a phone the Loupe lies over the ruler's own keys
 	);
 	// Row 48: the tempo control reads and writes the song's own tempo; the Insights sentence and the Input receipt open it.
 	tempoUi.bind(() => doc, () => correctedScore?.result.score);
@@ -1353,7 +1356,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   synthesized at the end of a swipe can carry a target that is already
 		   the page, so the gesture that produced it is remembered on
 		   `pointerdown` and consulted here. */
-		if ((e.target as Element | null)?.closest?.('.loupe, .dock, .surface')) return;
+		if ((e.target as Element | null)?.closest?.('.loupe, .dock, .surface, .drawer, [data-transposition-ribbon]')) return; // and CONTROLS and the key ruler, which close on a tap the same way (lane 201)
 		if (swipe.onSurface) return;
 		/* THE SHEET IS FOUND AT THE POINT, NOT FROM `e.target`, and both halves
 		   of that are measured requirements rather than preferences.
@@ -3813,8 +3816,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	aria-labelledby="replace-title"
 >
 	{#if pendingConfirm}
-		<h2 id="replace-title">{pendingConfirm.title}</h2>
-		<p>{pendingConfirm.body}</p>
+		<h2 id="replace-title"><IlyaName text={pendingConfirm.title} /></h2>
+		<p><IlyaName text={pendingConfirm.body} /></p>
 		<!-- DOM ORDER IS THE VISUAL ORDER. It used to be reversed in CSS, which
 		     told a screen reader one order and showed a sighted singer another.
 		     Keep is last, so it is rightmost where a tired hand goes, and it is
@@ -3866,6 +3869,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		pieceFromScore={doc.fromScoreFields.has('title')}
 		inputState={inputStateText}
 		analysisState={analysisStateText}
+		analysisOpenState={verifyCountLine(countVerifyWords(effectiveLines), language)}
 		scoreState={scoreStateText}
 		ontogglepull={handlePullToggle}
 		{revealRequest}

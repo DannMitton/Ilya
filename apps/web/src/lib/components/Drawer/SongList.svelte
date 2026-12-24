@@ -299,6 +299,11 @@
 		border-color: var(--stone-600, #57534e);
 	}
 
+	/* A finger's floor, 44 px (lane 201, audit g-4.3). */
+	@media (pointer: coarse) {
+		.song-btn { min-height: 44px; min-width: 44px; }
+	}
+
 	/* RootPanel's .button-row / .action-btn / .btn-ghost are scoped to RootPanel,
 	   so New song rendered as a bare browser button beneath two ghost buttons it
 	   was supposed to twin. These are those rules, value for value, with the one

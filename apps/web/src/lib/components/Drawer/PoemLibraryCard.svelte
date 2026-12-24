@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
+	import IlyaName from '$lib/components/IlyaName.svelte';
 	import { poemOffer } from '$lib/text/poem-offer.svelte';
 	import { cardLine, showsLine } from '$lib/text/poem-source';
 	import { siteName } from '$lib/text/poem-site';
@@ -86,7 +87,7 @@
 
 {#if card && naming}
 	<div class="card" role="group" aria-labelledby="poem-library-card-heading" data-testid="poem-library-card">
-		<p class="heading" id="poem-library-card-heading">{t('intake.poemLibrary.cardHeading', language)}</p>
+		<p class="heading" id="poem-library-card-heading"><IlyaName text={t('intake.poemLibrary.cardHeading', language)} /></p>
 		<p class="name">{naming.title}</p>
 		{#if naming.opera}<p class="line" data-testid="poem-library-opera">{naming.opera}</p>{/if}
 		{#if naming.line}<p class="line">{naming.line}</p>{/if}
