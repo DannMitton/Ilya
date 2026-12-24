@@ -391,8 +391,7 @@
 			};
 			return;
 		}
-		// Empty `ocrText` skips the wait: it reaches `unreadable` on its own,
-		// `decidePoemOrScore`'s empty check, with no verdict to wait for.
+		// Empty `ocrText` skips the wait: it reaches `unreadable` on its own, `decidePoemOrScore`'s empty check, with no verdict to wait for.
 		const result = decidePoemOrScore(
 			{ stavesFound, sungLineFound, textLayer, ocrText },
 			ocrText.trim() === '' ? () => true : await knownWord()

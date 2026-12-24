@@ -551,8 +551,8 @@ describe('seatPage, words printed with no space (lane 188)', () => {
 
 	it('does not take a page for an old one by the letters a German row comes back in (row 227)', () => {
 		const sure = (conf: number, ...texts: string[]) => texts.map((t, i) => ({ ...box(t, 100 * i, 100 * i + 60), conf }));
-		const two: Seams = { isWord: (w) => ['мой', 'духи'].includes(w), cut: (w) => ({ духи: ['ду', 'хи'] })[w.toLowerCase()] ?? [w.toLowerCase()] };
-		const under = (conf: number) => seatPage(layout(system(notes(30, 130, 230), [row(0), row(1)])), [sure(80, 'мойдухи'), sure(conf, 'Ріеъ', 'Кіпйеъ', 'ѣіеъ')], two);
+		const two: Seams = { isWord: (w) => ['печаль', 'моя'].includes(w), cut: (w) => ({ печаль: ['пе', 'чаль'], моя: ['мо', 'я'] })[w.toLowerCase()] ?? [w.toLowerCase()] };
+		const under = (conf: number) => seatPage(layout(system(notes(30, 130, 230), [row(0), row(1)])), [sure(80, 'печальмоя'), sure(conf, 'Ріеъ', 'Кіпйеъ', 'ѣіеъ')], two);
 		expect(under(9).stats.letterRepairs).toEqual([]);
 		expect(under(80).stats.letterRepairs).not.toEqual([]); // the same letters in a row that is Cyrillic do
 	});

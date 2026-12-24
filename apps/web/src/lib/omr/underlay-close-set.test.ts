@@ -74,6 +74,13 @@ describe('mendCloseSet: words set close, and «и» read as «н»', () => {
 		expect(mend('разъ', 'вес-', 'нон-')).toEqual(['разъ', 'вес-', 'нон-']);
 	});
 
+	it('leaves both pieces of a word whose hyphen was read with a speck: «кня .- жна» is «княжна», not «кия жна»', () => {
+		const known = (w: string) => ['кия', 'разъ'].includes(w);
+		expect(mendCloseSet(row('разъ', 'кня', '.-', 'жна'), known).mended).toEqual([]);
+		expect(mendCloseSet(row('разъ', 'жна', '.-', 'кня'), known).mended).toEqual([]);
+		expect(mendCloseSet(row('разъ', 'кня', 'разъ'), known).mended).toEqual([{ from: 'кня', to: 'кия' }]);
+	});
+
 	it('keeps a last «н» in the new spelling, where «полн» is a word', () => {
 		expect(mend('полн')).toEqual(['полн']);
 		expect(mend('весн', 'разъ')).toEqual(['весн', 'разъ']);
