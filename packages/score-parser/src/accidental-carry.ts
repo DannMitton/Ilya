@@ -12,7 +12,7 @@
  * system's first key.
  */
 import type { ParsedScore, Pitch, VocalLineEvent } from './types';
-import { graceGroupsOf } from './grace-draw';
+import { graceGroupsOf } from './grace';
 import { diatonicOf } from './pitch';
 
 /**

@@ -23,27 +23,6 @@ export const GRACE_STEM_SP = 2.25;
 const GRACE_GAP_SP = 0.5;
 const GRACE_CLEAR_SP = 0.5;
 
-export interface GraceGroups {
-  before: GraceNote[];
-  after: GraceNote[];
-}
-
-/** The grace notes of each principal, in the list's order. Memoised on the list. */
-const memo = new WeakMap<readonly GraceNote[], Map<string, GraceGroups>>();
-export function graceGroupsOf(list: readonly GraceNote[] | undefined): Map<string, GraceGroups> {
-  const none = new Map<string, GraceGroups>();
-  if (!list || list.length === 0) return none;
-  const hit = memo.get(list);
-  if (hit) return hit;
-  for (const g of list) {
-    const e = none.get(g.principalId) ?? { before: [], after: [] };
-    (g.after ? e.after : e.before).push(g);
-    none.set(g.principalId, e);
-  }
-  memo.set(list, none);
-  return none;
-}
-
 /** What the caller knows about the page: widths in px, from the font or from the primitive figures. */
 export interface GraceMetrics {
   lineGap: number;

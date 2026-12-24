@@ -51,6 +51,27 @@ export interface GraceNote {
 	slurred?: true;
 }
 
+export interface GraceGroups {
+	before: GraceNote[];
+	after: GraceNote[];
+}
+
+const memo = new WeakMap<readonly GraceNote[], Map<string, GraceGroups>>();
+/** The grace notes of each principal, in the list's order. Memoised on the list. */
+export function graceGroupsOf(list: readonly GraceNote[] | undefined): Map<string, GraceGroups> {
+	const none = new Map<string, GraceGroups>();
+	if (!list || list.length === 0) return none;
+	const hit = memo.get(list);
+	if (hit) return hit;
+	for (const g of list) {
+		const e = none.get(g.principalId) ?? { before: [], after: [] };
+		(g.after ? e.after : e.before).push(g);
+		none.set(g.principalId, e);
+	}
+	memo.set(list, none);
+	return none;
+}
+
 /** What `keepGrace` reads off one `<note>`, before the line is complete and a principal can be named. */
 export interface RawGrace {
 	measureIndex: number;
