@@ -8,7 +8,7 @@
  * THE BLOCK IS FOUND IN THE INK, AND ONLY A BLOCK SHAPED LIKE A POEM IS READ. Reading a whole page to look for one took 14 to 62
  * seconds on an ornamented title page (2026-12-24, 400 dpi), so nothing is read until its shape says it may be a poem:
  * - The rows of ink in a strip with no system, cut into columns where a gutter runs through them: an edition with a translation
- *   prints the two side by side (Taneyev, op. 26: Russian left on nine pages and right on one).
+ *   prints the two side by side, the Russian on either side.
  * - A poem's lines begin at one left edge, or at a few (indented lines), and are alike in height. Titles, credits, and tempo
  *   words are centred or stand alone. The poem runs from the first line that shares its left edge with two others to the last.
  *
@@ -16,7 +16,7 @@
  * dictionary does. A publisher's list of songs is also Russian lines at one edge, so a block with numerals in more than
  * `MAX_NUMBERED` of its lines is not a poem.
  *
- * MEASURED 2026-12-24 on 30 whole pages of 10 editions at 400 dpi: the ten poem pages of Taneyev, op. 26, gave 20 blocks, one a column, with
+ * MEASURED 2026-12-24 on 30 whole pages of 10 editions at 400 dpi: the ten poem pages of one bilingual edition gave 20 blocks, one a column, with
  * the printed number of lines in each. The dictionary did not know 0.15 to 0.27 of the words of the Russian columns, and 0.87 to 0.94 of
  * the German ones; the one page with an English poem (Balakirev) gave 0.88. No cover, catalogue, or page of music gave a poem.
  */
