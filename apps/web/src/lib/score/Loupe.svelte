@@ -59,11 +59,10 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		openAfterPageMeter,
 		nearestTarget,
 		hitsFor,
-		systemIndexOf,
 		type InkSpan,
 		type SystemRange,
 	} from '$lib/score/loupe';
-	import { pageSystemRanges } from '$lib/score/page-systems';
+	import { pageSystemOf, pageSystemRanges } from '$lib/score/page-systems';
 
 	interface Props {
 		/** Whether the loupe is up. The dock rises and falls with it. */
@@ -1944,7 +1943,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 			centreY,
 			stageTop,
 			stageBottom,
-			system: systemIndexOf(ranges, measureIndex) + 1,
+			system: pageSystemOf(container, ranges, measureIndex, bundle) + 1,
 			systems: ranges.length,
 			},
 		};

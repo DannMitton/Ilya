@@ -35,13 +35,17 @@ export const UNDERLAY_WORKER = 'worker.min.js';
 /**
  * THE PHOTO READER'S ARGUMENTS (closing polish lane, step 6). A photograph of a poem is read by `createWorker('rus')`, which, given no
  * paths, fetched its worker, its core, and the Russian model from cdn.jsdelivr.net. These are Ilya's own: the worker and the SIMD core
- * the scan reader is served (`recognizerPaths`), and the model the photo path read before, `4.0.0_best_int/rus.traineddata.gz` of
- * `@tesseract.js-data/rus` 1.0.0, served as `/omr/models/underlay/rus.traineddata.gz`. `gzip` and `cacheMethod` keep tesseract's defaults,
- * so the model is unpacked and kept on the device as it was.
+ * the scan reader is served (`recognizerPaths`).
+ *
+ * TWO MODELS (Dann 2026-11-22 20:03, `docs/memory/OPEN.md` after-release list item 20; `score/ingestion/poem-picture.ts` says which is used when):
+ * the scan reader's own pre-1918 model, which is not gzipped; and, for a poem in the modern spelling, the model the photo path read
+ * before, `4.0.0_best_int/rus.traineddata.gz` of `@tesseract.js-data/rus` 1.0.0, served as `/omr/models/underlay/rus.traineddata.gz`.
+ * `cacheMethod` keeps tesseract's default for both, so each is kept on the device once read.
  */
 export const PHOTO_LANG = 'rus';
-export function photoWorkerArgs(origin: string): [string, number, { workerPath: string; corePath: string; langPath: string }] {
-	return [PHOTO_LANG, 1, recognizerPaths(origin)];
+type PhotoOptions = { workerPath: string; corePath: string; langPath: string; gzip?: false };
+export function photoWorkerArgs(origin: string, model: 'pre1918' | 'modern'): [string, number, PhotoOptions] {
+	return model === 'pre1918' ? [UNDERLAY_LANG, 1, { ...recognizerPaths(origin), gzip: false }] : [PHOTO_LANG, 1, recognizerPaths(origin)];
 }
 
 /** The paths `createWorker` is given, from an origin. */
@@ -62,7 +66,7 @@ export interface TesseractLike {
 type TesseractBox = { x0: number; y0: number; x1: number; y1: number };
 interface TesseractBlock {
 	/** `symbols` are the reader's letter boxes (tesseract.js 7, `Word.symbols`); a reader that gives none leaves a word without them. */
-	paragraphs?: { lines?: { words?: { text: string; bbox: TesseractBox; symbols?: { text: string; bbox: TesseractBox }[] }[] }[] }[];
+	paragraphs?: { lines?: { words?: { text: string; bbox: TesseractBox; confidence?: number; symbols?: { text: string; bbox: TesseractBox }[] }[] }[] }[];
 }
 
 /**
@@ -80,6 +84,7 @@ export function wordsOf(blocks: TesseractBlock[] | null | undefined): WordBox[] 
 					y0: w.bbox.y0,
 					x1: w.bbox.x1,
 					y1: w.bbox.y1,
+					...(w.confidence === undefined ? {} : { conf: w.confidence }),
 					...(w.symbols ? { symbols: w.symbols.map((y) => ({ text: y.text, x0: y.bbox.x0, y0: y.bbox.y0, x1: y.bbox.x1, y1: y.bbox.y1 })) } : {}),
 				})),
 			),

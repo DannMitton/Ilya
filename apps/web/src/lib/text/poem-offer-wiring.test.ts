@@ -58,8 +58,8 @@ describe('the poem offer is called from the arrival sites and never from handleI
 		const fill = lines.find((l) => l.includes("if (fillText !== '')"))!;
 		expect(fill).toContain('poemOffer.offer(fillText)');
 		expect(body).toContain(fill); // inside the one function that places an arriving score
-		// the fill's own gate, which the offer inherits: an upload (not a restore), Lyrics empty, the score carrying words
-		expect(body).toContain("origin === 'upload' && !noLyrics && doc.inputText.trim() === ''");
+		// the fill's own gate, which the offer inherits: an upload (not a restore), the score carrying words, Lyrics empty or holding verse 1's words alone
+		expect(body).toContain("origin === 'upload' && !noLyrics && (doc.inputText.trim() === '' || (every !== first && sameWords(doc.inputText, first)))");
 	});
 
 	it('the Poem field’s edits, Clear, a poem page, and the guard are told', () => {
