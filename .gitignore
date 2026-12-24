@@ -67,8 +67,8 @@ data/dictionary.core.*.bin
 data/dictionary.core.*.bin.gz
 data/dictionary.gloss.*.bin
 data/dictionary.gloss.*.bin.gz
-!data/dictionary.core.b05f6211.bin
-!data/dictionary.core.b05f6211.bin.gz
-!data/dictionary.gloss.ff29f613.bin
-!data/dictionary.gloss.ff29f613.bin.gz
+!data/dictionary.core.25a6b3e7.bin
+!data/dictionary.core.25a6b3e7.bin.gz
+!data/dictionary.gloss.48f56030.bin
+!data/dictionary.gloss.48f56030.bin.gz
 # End compact dictionary binaries

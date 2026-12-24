@@ -17,9 +17,28 @@
  * its headword's French rather than its own English. The gloss fill translates
  * headwords only, and forms inherit this way.
  */
-import { extractCleanGloss, extractLemmaFromGloss, isGrammatical, lemmaReading, lookupFullEntry } from '@ilya/dictionary';
+import { extractCleanGloss, extractLemmaFromGloss, formatGlossWithSource, isGrammatical, lemmaReading, lookupFullEntry } from '@ilya/dictionary';
+import type { DictionaryEntry } from '@ilya/dictionary';
 
 export type GlossLanguage = 'en' | 'fr';
+
+/**
+ * Lane 183 (1c): a full gloss that names a letter of the alphabet ("The tenth letter of the Russian alphabet",
+ * "alternative letter-case form of я", « vé : troisième lettre … de l’alphabet »), or the abbreviation it stands for
+ * («в», "abbreviation of восто́к"). Never the meaning of a sung word. A letter one writes (письмо, « lettre, missive ») is not one.
+ */
+export function namesALetter(gloss: string | null | undefined): boolean {
+	return /\bletter of the .*\balphabet\b|\bletter-case form of\b|^abbreviation of\b|\blettre\b.*\balphabet\b/i.test(gloss ?? '');
+}
+
+/** Lane 183 (1b): a full gloss that only labels the form (« datif de я; Prépositionnel de я »), with no meaning in any part. */
+function onlyLabels(gloss: string): boolean {
+	const parts = gloss.split(';').map((part) => part.trim()).filter(Boolean);
+	return parts.length > 0 && parts.every(isGrammatical);
+}
+
+/** The gloss says what the word means: it is there, and it is neither a grammar label nor the name of a letter. */
+const means = (gloss: string | undefined): gloss is string => !!gloss && !namesALetter(gloss) && !onlyLabels(gloss);
 
 export interface ResolvedFullGloss {
 	/** The gloss text to display. */
@@ -50,7 +69,9 @@ export function resolveFullGloss(
 ): ResolvedFullGloss | null {
 	const own = lang === 'fr' ? entry.F : entry.E;
 	const other = lang === 'fr' ? entry.E : entry.F;
-	if (own) {
+	// Lane 183 (1b): in French a form's own row is often a label (« génitif singulier de окно »); the headword's meaning (« fenêtre ») comes first.
+	const headword = lang === 'fr' && own && !means(own) && means(lemmaEntry?.F);
+	if (own && !headword) {
 		return { text: own, source: lang, fallback: false, ...(lang === 'fr' && entry.T === 1 ? { machine: true } : {}) };
 	}
 	const lemmaOwn = lemmaEntry ? (lang === 'fr' ? lemmaEntry.F : lemmaEntry.E) : undefined;
@@ -71,22 +92,48 @@ export function resolveFullGloss(
 	return null;
 }
 
+/** The gloss the page prints under the word by default, and whether it is a machine translation. */
+export interface PageGloss {
+	text: string;
+	machine?: boolean;
+}
+
+/**
+ * The gloss the page prints for one entry of a word's card, before any edit of the singer's: the word's own where the
+ * entry is the reading in force, else the entry's as `pipeline.ts` prints a reading the singer chose.
+ */
+export function pageGlossFor(word: { cleanWord: string; stressIndex: number; gloss?: string; glossMachine?: boolean; allDictEntries?: DictionaryEntry[] | null }, entry: DictionaryEntry, lang: GlossLanguage): PageGloss {
+	const entries = word.allDictEntries ?? [];
+	if (entries.length < 2 || entry === (entries.find((e) => e.s === word.stressIndex) ?? entries[0])) return { text: word.gloss ?? '', machine: word.glossMachine === true };
+	return formatGlossWithSource(entry.g ?? entry.gloss, entry.p, entry.l, word.cleanWord, lang, false);
+}
+
 /**
  * The card's full gloss for one dictionary entry: `resolveFullGloss` with the
  * entry's lemma looked up in the live dictionary (for a homograph, the reading
  * the entry's own gloss names by its stress mark, else element 0),
  * where the lemma is another word, or else the word its full gloss points at.
+ *
+ * Lane 183 (1c): where all of that only names a letter («мне» reaches я, "alternative letter-case form of я"),
+ * in French only labels the form, or is missing, the card shows `page`, the gloss the page prints ("to me"). With no `page` text the old text stands.
  */
-export function resolveCardGloss(entry: FullGlossEntry, word: string, lang: GlossLanguage): ResolvedFullGloss | null {
+export function resolveCardGloss(entry: FullGlossEntry, word: string, lang: GlossLanguage, page?: PageGloss): ResolvedFullGloss | null {
 	// The lemma where it is another word; then, where a full gloss only points at another word
 	// ("a shortened version of и́ли : …", "dated form of свида́ние"), that word: at most two steps.
 	const own = lang === 'fr' ? 'F' : 'E';
 	const seen = new Set([word.toLowerCase()]);
+	// An entry that is a letter («в», "abbreviation of восто́к", east) points at no headword of the sung word.
+	const letter = namesALetter(entry.E) || namesALetter(entry.F);
 	let from: FullGlossEntry = entry;
 	let lemma: FullGlossEntry | null = null;
-	for (let step = 0; step < 2 && !lemma?.[own]; step++) {
+	// In French the walk goes on past a headword whose own row is a label (« Perfectif de делать »).
+	const found = () => (lang === 'fr' ? means(lemma?.F) : !!lemma?.E);
+	for (let step = 0; step < 2 && !letter && !found(); step++) {
 		let l = (from.l ?? '').toLowerCase();
 		if ((!l || seen.has(l)) && from.E && isGrammatical(extractCleanGloss(from.E))) l = extractLemmaFromGloss(from.E.split(';')[0]) ?? '';
+		// An aspect partner or a variant carries the meaning a French row leaves out (« perfectif de покидать »). Any other
+		// label may name another word («уже», « comparatif de узко »), so it is not followed.
+		if ((!l || seen.has(l)) && lang === 'fr' && /^(?:im)?perfectif de|^variante de/i.test(from.F ?? '') && onlyLabels(from.F!)) l = extractLemmaFromGloss(from.F!.split(';')[0]) ?? '';
 		if (!l || seen.has(l)) break;
 		seen.add(l);
 		const hit = lookupFullEntry(l) as FullGlossEntry | FullGlossEntry[] | null;
@@ -95,5 +142,7 @@ export function resolveCardGloss(entry: FullGlossEntry, word: string, lang: Glos
 		lemma = next;
 		from = next;
 	}
-	return resolveFullGloss(entry, lang, lemma);
+	const resolved = resolveFullGloss(entry, lang, lemma);
+	const says = resolved && (lang === 'fr' && !resolved.fallback ? means(resolved.text) : !namesALetter(resolved.text));
+	return !says && page?.text ? { text: page.text, source: lang, fallback: false, ...(page.machine ? { machine: true } : {}) } : resolved;
 }

@@ -87,7 +87,7 @@ describe('the rhyme reading through processText', () => {
 	it('the ё toggle switches the restored ё back to е, which does not match', () => {
 		const toggles = new Map<string, YoToggle>([['1-0-3', { source: 'user-override' } as YoToggle]]);
 		const toggled = processText('глубокой\nдалекий', { yoToggles: toggles });
-		expect(ipa(toggled, 1, 0)).toBe('dɑ ˈlʲe kɨj');
+		expect(ipa(toggled, 1, 0)).toBe('dɑ ˈlʲɛ kɨj'); // [ɛ]: the к of the Stage -кий is hard (Dann, 2026-11-19)
 	});
 
 	it('the user\'s stress override on the partner is honoured', () => {

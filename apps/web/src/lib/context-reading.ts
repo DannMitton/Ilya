@@ -32,6 +32,8 @@ export interface ContextReadingWord {
 	gloss: unknown;
 	pos: string;
 	lemma: string;
+	punctuation?: string;
+	promotedFromClitic?: boolean;
 }
 
 type Entry = { s?: number; stress?: number; l?: string; lemma?: string; p?: string; pos?: string; g?: unknown; gloss?: unknown };
@@ -141,9 +143,29 @@ function afterLocativePreposition(line: ContextReadingWord[], i: number): boolea
 	return before !== undefined && LOCATIVE_PREPOSITIONS.has(before) && PREPOSITIONAL_MODIFIER.test(prev) && !PRONOUNS.has(prev);
 }
 
+/**
+ * «НАДО» IS TWO WORDS (N.204, ledger row n-D9). It is над, "above", with the о it takes before a cluster: надо мной, надо всем.
+ * Everywhere else it is на́до, "it is necessary", a stressed word: «Как надо молодость лелеять», «и надо». The engine's clitic
+ * list knows only the first, so на́до printed unstressed with the preposition's meaning, or as a bare arrow where nothing followed.
+ * The preposition is read only where one of these words follows with no punctuation between. The dictionary's French for the entry
+ * is the preposition's, so the French is written here.
+ */
+const AFTER_NADO_PREPOSITION = new Set(['мной', 'мною', 'всем', 'всеми', 'всей', 'всею', 'всём', 'лбом', 'льдом', 'ртом', 'рвом', 'мхом', 'льном', 'рожью']);
+const NADO_FR = 'il faut';
+
+function readNado(line: ContextReadingWord[], i: number): void {
+	const word = line[i];
+	const next = line[i + 1]?.cleanWord.toLowerCase();
+	if (word.promotedFromClitic || word.stress < 0 || (next !== undefined && !word.punctuation && AFTER_NADO_PREPOSITION.has(next))) return;
+	word.promotedFromClitic = true;
+	const en = typeof word.gloss === 'string' ? word.gloss : (word.gloss as { en?: string } | null)?.en;
+	word.gloss = { en: en ?? '', fr: NADO_FR };
+}
+
 /** Applies the rules to one line, in place. */
 export function applyContextReadings(line: ContextReadingWord[], lookup: HomographLookup): void {
 	line.forEach((word, i) => {
+		if (word.cleanWord.toLowerCase() === 'надо') return readNado(line, i);
 		const locative = NOT_LOCATIVE.has(word.cleanWord.toLowerCase()) ? undefined : SECOND_LOCATIVE[word.cleanWord.toLowerCase()];
 		if (locative && word.stressSource === 'dictionary' && afterLocativePreposition(line, i)) {
 			word.stress = locative[0];

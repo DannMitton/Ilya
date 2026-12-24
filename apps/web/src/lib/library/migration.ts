@@ -15,16 +15,21 @@
  * reason for the notice. The app then runs exactly as it does today, off the
  * keys that are still there.
  *
+ * IT RUNS WHENEVER THERE IS WORK TO MOVE, not once per browser (lane 185). The same keys
+ * are where Ilya keeps a song while the library cannot open, on a browser whose library
+ * opened yesterday as much as on a new one. The run-once flag stranded that song: it sat
+ * in localStorage, out of the list, for good. The move only ever ADDS a song.
+ *
  * Plain TypeScript, no browser API of its own: the driver and the store are
  * both injected, so every branch here is gate-checked in node.
  */
 import type { KeyValueStore, StorageDriver } from './driver';
-import { readLegacySync, LEGACY_KEYS } from './driver';
+import { readLegacySync, songRest, LEGACY_KEYS, SONG_REST_KEY } from './driver';
 import { validateRecord } from './library';
 import type { FailureReason, SongRecord } from './types';
 
 /**
- * The five keys that MOVE. `ilya:openSyllabification` is deliberately not one
+ * The keys that MOVE. `ilya:openSyllabification` is deliberately not one
  * of them: it stays in localStorage as the default for newly created songs,
  * even though each song also snapshots its own (design §2.2, §3.5).
  */
@@ -34,10 +39,10 @@ export const MIGRATED_KEYS = [
 	LEGACY_KEYS.fromScore,
 	LEGACY_KEYS.glosses,
 	LEGACY_KEYS.pairings,
+	SONG_REST_KEY,
 ] as const;
 
 export type MigrationOutcome =
-	| { kind: 'not-needed' }
 	| { kind: 'nothing-to-move' }
 	| { kind: 'migrated'; record: SongRecord }
 	| { kind: 'failed'; reason: FailureReason };
@@ -46,7 +51,8 @@ export type MigrationOutcome =
 export function hasLegacyWork(store: KeyValueStore): boolean {
 	const poem = store.getItem(LEGACY_KEYS.poem);
 	if (poem !== null && poem !== '') return true;
-	for (const key of [LEGACY_KEYS.metadata, LEGACY_KEYS.fromScore, LEGACY_KEYS.glosses, LEGACY_KEYS.pairings]) {
+	if (metadataHasWork(store.getItem(LEGACY_KEYS.metadata))) return true;
+	for (const key of [LEGACY_KEYS.fromScore, LEGACY_KEYS.glosses, LEGACY_KEYS.pairings, SONG_REST_KEY]) {
 		const raw = store.getItem(key);
 		// An empty object, an empty list, or an absent key is not work. A fresh
 		// install that has merely rendered once must migrate nothing.
@@ -55,28 +61,41 @@ export function hasLegacyWork(store: KeyValueStore): boolean {
 	return false;
 }
 
+/** Six empty boxes are what any save in the fallback writes, and are not work. */
+function metadataHasWork(raw: string | null): boolean {
+	if (raw === null || raw === '') return false;
+	try {
+		return Object.values(JSON.parse(raw) ?? {}).some((value) => value !== '');
+	} catch {
+		return true;
+	}
+}
+
 export interface MigrationDeps {
 	store: KeyValueStore | null;
 	driver: StorageDriver;
-	alreadyMigrated: boolean;
 	newId: () => string;
 	now: () => string;
 }
 
 export async function migrateFromLocalStorage(deps: MigrationDeps): Promise<MigrationOutcome> {
-	const { store, driver, alreadyMigrated, newId, now } = deps;
-	if (alreadyMigrated) return { kind: 'not-needed' };
+	const { store, driver, newId, now } = deps;
 	if (!store) return { kind: 'nothing-to-move' };
 	if (!hasLegacyWork(store)) return { kind: 'nothing-to-move' };
 
-	// 1. Read the six keys through the same reader the legacy driver uses, so
+	// What the keys say now, to compare before removing them in step 4.
+	const found = MIGRATED_KEYS.map((key) => store.getItem(key));
+
+	// 1. Read the keys through the same reader the legacy driver uses, so
 	//    the migration cannot disagree with step 0 about what a key means.
 	const id = newId();
 	const read = readLegacySync(id, store);
+	// Saved by a newer Ilya: nothing here can read it, so it stays where it is.
+	if (read.reason === 'newer-schema') return { kind: 'failed', reason: read.reason };
 	const record: SongRecord = { ...read.record, id, createdAt: now(), updatedAt: now() };
 
-	// 2. Write it. `source` stays null: today's app never persisted a score, so
-	//    there are no bytes to move and the record says so honestly.
+	// 2. Write it. `source` stays null: these keys never held a score, so there
+	//    are no bytes to move and the record says so honestly.
 	const written = await driver.save(record);
 	if (!written.ok) return { kind: 'failed', reason: written.reason };
 
@@ -89,12 +108,17 @@ export async function migrateFromLocalStorage(deps: MigrationDeps): Promise<Migr
 	}
 	if (!sameSong(validated.record, record)) return { kind: 'failed', reason: 'malformed' };
 
-	// 4. Only now remove the five keys that moved.
+	// 4. Only now remove the keys that moved, and only if they still say what was
+	//    moved: another tab running on them may have saved meanwhile. Then they
+	//    stay, and the next boot moves the newer song in beside this one.
 	try {
+		if (MIGRATED_KEYS.some((key, i) => store.getItem(key) !== found[i])) {
+			return { kind: 'migrated', record: validated.record };
+		}
 		for (const key of MIGRATED_KEYS) store.removeItem(key);
 	} catch {
-		// The song is safe in the vault; failing to tidy up is not a loss, and
-		// the next boot's flag stops it being migrated twice.
+		// The song is safe in the vault. Failing to tidy up costs a second copy on
+		// the next boot, never a song.
 		return { kind: 'migrated', record: validated.record };
 	}
 	return { kind: 'migrated', record: validated.record };
@@ -114,6 +138,7 @@ function sameSong(a: SongRecord, b: SongRecord): boolean {
 		JSON.stringify(a.metadata) === JSON.stringify(b.metadata) &&
 		JSON.stringify([...a.fromScore].sort()) === JSON.stringify([...b.fromScore].sort()) &&
 		JSON.stringify(a.glosses) === JSON.stringify(b.glosses) &&
-		JSON.stringify(a.pairings) === JSON.stringify(b.pairings)
+		JSON.stringify(a.pairings) === JSON.stringify(b.pairings) &&
+		JSON.stringify(songRest(a)) === JSON.stringify(songRest(b))
 	);
 }

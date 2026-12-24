@@ -10,19 +10,19 @@
     "dictionary.83709634-gloss-b.json"
   ],
   "poemFiles": [
-    "dictionary.poems.83fa37e8.json"
+    "dictionary.poems.cc053188.json"
   ],
-  "poemHash": "83fa37e8",
+  "poemHash": "cc053188",
   "compact": {
     "format": 1,
     "entries": 943106,
     "core": {
-      "file": "dictionary.core.b05f6211.bin",
-      "bytes": 20118028,
-      "gzBytes": 3320773
+      "file": "dictionary.core.25a6b3e7.bin",
+      "bytes": 20118080,
+      "gzBytes": 3320779
     },
     "gloss": {
-      "file": "dictionary.gloss.ff29f613.bin",
+      "file": "dictionary.gloss.48f56030.bin",
       "bytes": 15694828,
       "gzBytes": 2566120
     }
