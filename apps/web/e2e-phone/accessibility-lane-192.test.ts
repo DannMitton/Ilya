@@ -21,3 +21,16 @@ test('while CONTROLS is raised, the bar it covers is out of reach', async ({ pag
 	await pull.click();
 	await expect(page.locator('.header-bar')).not.toHaveAttribute('inert', '');
 });
+
+test('the page ends inside the window, so its last line and PRINT stand clear of the CONTROLS pull', async ({ page }) => {
+	await page.goto('/');
+	await page.locator('#tab-guide').click();
+	const pull = page.locator('.drawer-pull');
+	if ((await pull.getAttribute('aria-expanded')) === 'true') await pull.click();
+	const reach = await page.locator('.main-content').evaluate((main) => {
+		main.scrollTop = main.scrollHeight;
+		return { bottom: main.getBoundingClientRect().bottom, window: innerHeight, scrolled: main.scrollTop + main.clientHeight - main.scrollHeight };
+	});
+	expect(reach.bottom).toBeLessThanOrEqual(reach.window);
+	expect(Math.abs(reach.scrolled)).toBeLessThanOrEqual(1);
+});
