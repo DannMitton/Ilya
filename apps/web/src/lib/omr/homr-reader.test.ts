@@ -49,6 +49,17 @@ function deps(choice: PathChoice, make: (prefer: PreferredBackend) => Promise<Re
 const WEBGPU: PathChoice = { prefer: 'webgpu', reason: null };
 const NO_F16: PathChoice = { prefer: 'wasm-threads', reason: 'the WebGPU adapter lacks shader-f16, which the fp16 models need' };
 
+describe('where the staves of each page stand (row 112)', () => {
+	const wide = (n: number) => Array.from({ length: n }, (_, i) => ({ cx: 0.5, cy: 0.1 * (i + 1), w: 0.8, h: 0.025, index: i }));
+	it('gives a page of music its boxes, a page with none and a cover null, and says nothing of a page whose answer did not', async () => {
+		const cover = { ...MUSIC, staves: wide(1) };
+		const music = { ...MUSIC, staves: wide(2) };
+		const { d } = deps(NO_F16, async () => fake('wasm', [cover, NOT_MUSIC, music, MUSIC] as Answer[]).rec);
+		const result = await makeReader(d).read(pages(4));
+		expect(result.ok && result.pageStaves).toEqual([null, null, wide(2), undefined]);
+	});
+});
+
 describe('the path the recognizer is made for', () => {
 	it('asks for WebGPU where the feature test says so, and reads once', async () => {
 		const g = fake('webgpu', [MUSIC]);

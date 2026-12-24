@@ -48,6 +48,16 @@ export function photoWorkerArgs(origin: string, model: 'pre1918' | 'modern'): [s
 	return model === 'pre1918' ? [UNDERLAY_LANG, 1, { ...recognizerPaths(origin), gzip: false }] : [PHOTO_LANG, 1, recognizerPaths(origin)];
 }
 
+/** A photographed page read with one model, its reader ended before the answer. */
+export async function readPhoto(file: File, model: 'pre1918' | 'modern'): Promise<string> {
+	const worker = await (await import('tesseract.js')).createWorker(...photoWorkerArgs(location.origin, model));
+	try {
+		return (await worker.recognize(file)).data.text;
+	} finally {
+		await worker.terminate();
+	}
+}
+
 /** The paths `createWorker` is given, from an origin. */
 export function recognizerPaths(origin: string): { workerPath: string; corePath: string; langPath: string } {
 	return {
@@ -91,10 +101,24 @@ export function wordsOf(blocks: TesseractBlock[] | null | undefined): WordBox[] 
 	);
 }
 
+/** The lines of a recognition's blocks, as text. */
+export function linesOf(blocks: TesseractBlock[] | null | undefined): string[] {
+	return (blocks ?? []).flatMap((b) => (b.paragraphs ?? []).flatMap((p) => (p.lines ?? []).map((l) => (l.words ?? []).map((w) => w.text).join(' '))));
+}
+
+/** A reader of rows, and of whole blocks of lines with the same worker. */
+export interface HeldReader {
+	(row: Blob): Promise<WordBox[]>;
+	/** The text of a block of lines, one printed line to a line (page segmentation mode 6). The worker goes back to reading rows. */
+	block(image: Blob): Promise<string>;
+	/** Ends the worker, so its memory goes back. The next read makes another. */
+	end(): Promise<void>;
+}
+
 /** One reader for the session, made on the first row and made again after a failure. */
-export function makeRecognizer(create: () => Promise<TesseractLike>): (row: Blob) => Promise<WordBox[]> {
+export function makeRecognizer(create: () => Promise<TesseractLike>): HeldReader {
 	let held: Promise<TesseractLike> | null = null;
-	return async (row) => {
+	const worker = (): Promise<TesseractLike> => {
 		if (!held) {
 			const mine = create().then(async (w) => {
 				await w.setParameters({ tessedit_pageseg_mode: '7', preserve_interword_spaces: '1' });
@@ -105,9 +129,34 @@ export function makeRecognizer(create: () => Promise<TesseractLike>): (row: Blob
 				if (held === mine) held = null;
 			});
 		}
-		const worker = await held;
-		return wordsOf((await worker.recognize(row, {}, { blocks: true })).data.blocks);
+		return held;
 	};
+	/** The block being read, which a row waits for: the two need different modes of one worker. */
+	let block: Promise<unknown> = Promise.resolve();
+	const row = async (image: Blob): Promise<WordBox[]> => {
+		await block;
+		return wordsOf((await (await worker()).recognize(image, {}, { blocks: true })).data.blocks);
+	};
+	return Object.assign(row, {
+		block(image: Blob): Promise<string> {
+			const mine = block.then(async () => {
+				const w = await worker();
+				await w.setParameters({ tessedit_pageseg_mode: '6' });
+				try {
+					return linesOf((await w.recognize(image, {}, { blocks: true })).data.blocks).join('\n');
+				} finally {
+					await w.setParameters({ tessedit_pageseg_mode: '7' });
+				}
+			});
+			block = mine.catch(() => {});
+			return mine;
+		},
+		async end(): Promise<void> {
+			const last = held;
+			held = null;
+			await last?.then((w) => w.terminate()).catch(() => {});
+		},
+	});
 }
 
 /**

@@ -40,6 +40,7 @@ import { loadTemplates, type TemplateMark } from './tuplet-digits';
 import { OMR_MODEL } from './stamp';
 import type { ReadMetres } from './metre-client';
 import type { MetreSeen } from './metre-witness';
+import type { StaffBoxLike } from './metre-windows';
 import type { ReadUnderlay, UnderlayPage } from './underlay-page';
 import { applyUnderlay } from './underlay-song';
 import { markUnreadBars, type BarRange } from './unread-bars';
@@ -89,6 +90,8 @@ export type OmrReadResult =
 			pathNote?: string;
 			/** Where each voice system's lyric band stood on the scan, as fractions of its page (`kept-bands.ts`). Present only when the underlay reader ran and answered. Kept with the reading. */
 			bands?: KeptSystem[];
+			/** For each page given, the staves homr found on it; null where the page is no page of the song's music (no music, or a cover); absent where its answer did not say. The poem finder looks around them (`poem-finder.ts`). */
+			pageStaves?: (StaffBoxLike[] | null | undefined)[];
 	  }
 	| {
 			ok: false;
@@ -254,6 +257,8 @@ interface Pass {
 	xmls: string[];
 	/** For each page in `xmls`, the staves homr found on it that are wide enough to be music (`wideStaves`), or null where its answer did not say. */
 	staves: (number | null)[];
+	/** For each page in `xmls`, those staves' boxes, where its answer gave them. */
+	boxes: (StaffBoxLike[] | undefined)[];
 	/** For each page in `xmls`, the index of its image. */
 	image: number[];
 	/** For each page in `xmls`, what the time-signature reader saw on it, read while homr reads the next page. */
@@ -370,6 +375,7 @@ export function makeReader(deps: ReaderDeps): Reader {
 	): Promise<Pass> {
 		const xmls: string[] = [];
 		const staves: (number | null)[] = [];
+		const boxes: (StaffBoxLike[] | undefined)[] = [];
 		const image: number[] = [];
 		const metres: Promise<MetreSeen[] | null>[] = [];
 		const underlay: Promise<UnderlayPage | null>[] = [];
@@ -383,6 +389,7 @@ export function makeReader(deps: ReaderDeps): Reader {
 			if (result.ok) {
 				xmls.push(result.musicXml);
 				staves.push(wideStaves(result.staves));
+				boxes.push(Array.isArray(result.staves) ? result.staves : undefined);
 				image.push(i);
 				metres.push(settles(deps.metres && Array.isArray(result.staves) ? deps.metres(images[i], result.musicXml, result.staves) : null, (d, n) => at('metre', d, n)));
 				underlay.push(settles(deps.underlay && Array.isArray(result.staves) ? readWords(deps.underlay, images[i], result.musicXml, result.staves) : null, (d, n) => at('words', d, n)));
@@ -394,9 +401,9 @@ export function makeReader(deps: ReaderDeps): Reader {
 				// `worker_lost` from then on, so it is disposed and the next scan makes another.
 				void dispose(mine, rec);
 			}
-			return { xmls, staves, image, metres, underlay, failure: { error: result.error, log: result.log } };
+			return { xmls, staves, boxes, image, metres, underlay, failure: { error: result.error, log: result.log } };
 		}
-		return { xmls, staves, image, metres, underlay, failure: null };
+		return { xmls, staves, boxes, image, metres, underlay, failure: null };
 	}
 
 	async function read(images: readonly Blob[], onProgress?: (p: OmrProgress) => void): Promise<OmrReadResult> {
@@ -453,7 +460,7 @@ export function makeReader(deps: ReaderDeps): Reader {
 			return { ok: false, error: 'not_music', log: `homr found no music on any page${note ? ` (${note})` : ''}` };
 		}
 		const song = withoutCovers(
-			found.xmls.map((xml, i) => ({ xml, image: images[found.image[i]], scanPage: found.image[i], metres: found.metres[i], underlay: found.underlay[i] })),
+			found.xmls.map((xml, i) => ({ xml, image: images[found.image[i]], scanPage: found.image[i], boxes: found.boxes[i], metres: found.metres[i], underlay: found.underlay[i] })),
 			found.staves,
 		);
 		// The words under the voice staff, written into each page's MusicXML (the notes' text rides through the join) on every system that has a Russian row; the bars of the others ride in the joined file (`unread-bars.ts`).
@@ -496,6 +503,10 @@ export function makeReader(deps: ReaderDeps): Reader {
 			durationMs: Math.round(performance.now() - t0),
 			...(note ? { pathNote: note } : {}),
 			...(bands && bands.length > 0 ? { bands } : {}),
+			pageStaves: images.map((_, i) => {
+				const page = song.find((p) => p.scanPage === i);
+				return page ? page.boxes : null;
+			}),
 		};
 	}
 
