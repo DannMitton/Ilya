@@ -8,8 +8,9 @@
  * null to leave Lyrics alone. ALL FOUR must hold:
  *
  * 1. Lyrics holds the score's words (`sameWords` with the score's text).
- * 2. THE LINE BREAKS ARE ILYA'S (DESK DEFAULT): Lyrics is one line, the shape
- *    a drop leaves, or it is exactly the text Ilya last wrote (`lastLaid`), or
+ * 2. THE LINE BREAKS ARE ILYA'S (DESK DEFAULT): Lyrics is one line, or exactly
+ *    the score's text (a line to each written-out verse), the shapes a drop
+ *    leaves, or it is exactly the text Ilya last wrote (`lastLaid`), or
  *    it equals `layOutLikePoem(Lyrics, the previous Poem)` exactly. A Lyrics
  *    the singer broke into lines of her own keeps them. `lastLaid` is the
  *    surer witness while a Poem is typed key by key: the layout of a PARTIAL
@@ -35,7 +36,7 @@ const distinct = (tokens: Token[]): number => new Set(tokens.filter((t) => t.fol
 
 export function lyricsInPoemLines(lyrics: string, poem: string, previousPoem: string, scoreText: string, lastLaid = ''): string | null {
 	if (scoreText === '' || poem.trim() === '' || !sameWords(lyrics, scoreText)) return null;
-	const ilyasLines = !lyrics.trim().includes('\n') || lyrics === lastLaid || (previousPoem.trim() !== '' && layOutLikePoem(lyrics, previousPoem) === lyrics);
+	const ilyasLines = !lyrics.trim().includes('\n') || lyrics === scoreText || lyrics === lastLaid || (previousPoem.trim() !== '' && layOutLikePoem(lyrics, previousPoem) === lyrics);
 	if (!ilyasLines) return null;
 	const cmp = comparePoem(lyrics, poem);
 	if (!cmp || cmp.pairs.length === 0) return null;

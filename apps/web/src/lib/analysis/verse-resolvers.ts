@@ -3,9 +3,8 @@
  *
  * The part MELODY and INSIGHTS both need for a later verse: the score as that
  * verse sings it (`verseView`, its words renumbered to 1) and the resolvers
- * built over that view as verse 1's are built over the notated score. No
- * pairings, no blanks, no transcribed lines: those belong to verse 1 (strophic
- * lane B). The analysis is not shared: MELODY runs one per later verse
+ * built over that view as verse 1's are built over the notated score. The
+ * singer's placements outrank them at each caller (strophic lane B, `score/word-line.ts`). The analysis is not shared: MELODY runs one per later verse
  * (`melody-pages.ts`, `laterVerse`), INSIGHTS runs one over the whole sung
  * score (`analysis/sung-reading.ts`).
  *

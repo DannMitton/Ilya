@@ -55,7 +55,9 @@ export const OMR_MODEL = '465';
  * `underlay@8` is N.204, row K-B1: no syllable is glued to its neighbour, and a misread letter is put right where that is certain
  * (`misread-vowels.ts`); a reading kept as `underlay@7` is read again once. `underlay@9` is lane 188: a photograph's page is levelled, its bands follow
  * the staff (`underlay-photo.ts`), syllables are joined where the hyphen was misread (`underlay-gap-join.ts`), and a printed natural homr missed
- * is written (`natural-signs.ts`), so a reading kept as `underlay@8`, most of all a photograph's, is read again once.
+ * is written (`natural-signs.ts`), so a reading kept as `underlay@8`, most of all a photograph's, is read again once. `underlay@9` is lane 196
+ * too: a row in another script than Cyrillic is never seated (`underlay-script.ts`), and verses written out as their own systems are folded into one
+ * music (`written-verses.ts`).
  */
 export const UNDERLAY_READER = 'underlay@9';
 

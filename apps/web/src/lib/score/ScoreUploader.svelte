@@ -67,7 +67,7 @@
 	import { WebmscoreMsczConverter } from '$lib/reader/mscz-converter';
 	import { inkPng, toGreyscalePng } from '$lib/reader/page-image';
 	import { routePdf, type PdfRoute } from '$lib/score/ingestion/first-staved-page';
-	import { photoWorkerArgs, readScanAsScore, readingWait } from '$lib/omr/scan';
+	import { readPhoto, readScanAsScore, readingWait } from '$lib/omr/scan';
 	import { restoreStoredScan, type KeptReading } from '$lib/omr/restore';
 	import WaitBar from '$lib/components/WaitBar.svelte'; // lane 147: the reader's wait in the drawer, the one exposed progressbar
 	import { formatLabelKey } from './format-label';
@@ -81,7 +81,8 @@
 	import { detectScoreFormat, isHeifImage, SNIFF_LENGTH } from './ingestion/format-detection';
 	import { decidePoemOrScore, firstReading } from './ingestion/poem-or-score';
 	import { dictionaryGuardMode, isKnownWordForGuard } from './ingestion/ocr-guard';
-	import { isKnownWord } from '$lib/pipeline';
+	import { readPoemPicture } from './ingestion/poem-picture';
+	import { joinIsWord } from '$lib/text/poem-join-wire';
 	import type { PageProvenance } from '$lib/library/types';
 
 	interface Props {
@@ -102,7 +103,7 @@
 			 *  because `+page.svelte`'s `handleArrival` is typed with it. */
 			page?: PageProvenance,
 			/** A scan homr read: the scan and its stamped reading, both kept. */
-			scan?: { file: File; reading: KeptReading },
+			scan?: { file: File; reading: KeptReading; poem?: string },
 		) => void;
 		/** A stored scan was read again on restore: keep the new reading. */
 		onreading?: (reading: KeptReading) => void;
@@ -218,11 +219,12 @@
 		if (firstReading(kind, route) === 'reader') {
 			await readScanAsScore(file, kind, {
 				busy: (key) => (ui = { kind: 'busy', label: '', key }),
-				ingest: async (xml, reading) => {
+				ingest: async (xml, reading, poem) => {
 					await handleFile(xml);
 					if (ui.kind === 'arrived') ui = { ...ui, scanKind: kind };
-					announceArrival({ file, reading });
+					announceArrival({ file, reading, poem });
 				},
+				knownWord,
 				poem: () => (kind === 'pdf' ? readPdfAsPoem(file, ink, stavesFound, stavesFound ? false : null) : readAsPoemByOcr(inkPng(file, ink), null, false, null)),
 				fail: () => (ui = { kind: 'error', message: T('upload.err.parseFailed') }),
 				readerDown: () => (ui = { kind: 'error', message: T('upload.err.readerLoadFailed') }), // lane 180: no "poem" of a music page
@@ -265,6 +267,13 @@
 		return new Promise((resolve) => {
 			dictionaryWaiters.push(resolve);
 		});
+	}
+
+	/** N.146 step 2b. No reading is judged against a dictionary that has not loaded. `ui` is untouched while it waits: the busy label
+	 *  keeps showing. `joinIsWord` knows an old spelling by its modern one. */
+	async function knownWord(): Promise<(token: string) => boolean> {
+		await waitForDictionaryGuard();
+		return isKnownWordForGuard(dictionaryGuardMode(loaderState), joinIsWord);
 	}
 
 	/**
@@ -352,11 +361,12 @@
 	 *
 	 * THIS IS THE CAMERA ICON'S OWN CODE, MOVED, NOT REWRITTEN, for the OCR
 	 * step itself. It was `handleOcrFile` in `RootPanel.svelte`: the same
-	 * dynamic `tesseract.js` import, the same `rus` worker, the same
+	 * dynamic `tesseract.js` import, the same
 	 * `terminate`, and the same two failure messages in both languages, which
 	 * were English and French literals there and are English and French
 	 * literals here. N.146 is what decides whether it runs at all and what an
-	 * empty answer from it now means; the recognition itself is unchanged.
+	 * empty answer from it now means. Which model reads the page is
+	 * `readPoemPicture`'s (`ingestion/poem-picture.ts`), one worker at a time.
 	 */
 	async function readAsPoemByOcr(
 		file: File,
@@ -367,11 +377,7 @@
 		ui = { kind: 'busy', label: T('intake.picture.reading') };
 		let ocrText = '';
 		try {
-			const { createWorker } = await import('tesseract.js');
-			const worker = await createWorker(...photoWorkerArgs(location.origin));
-			const { data: { text } } = await worker.recognize(file);
-			await worker.terminate();
-			ocrText = text;
+			ocrText = await readPoemPicture((model) => readPhoto(file, model), knownWord);
 		} catch (err) {
 			console.error('[ScoreUploader] the picture could not be recognised:', err);
 			ui = {
@@ -382,18 +388,11 @@
 			};
 			return;
 		}
-		// N.146 step 2b. The guard must not judge `ocrText` against a
-		// dictionary that has not loaded (empty `ocrText` skips the wait: it
-		// reaches `unreadable` on its own, `decidePoemOrScore`'s empty check,
-		// with no guard verdict to wait for). `ui` is untouched here -- the
-		// busy label above keeps showing until there is a real verdict.
-		if (ocrText.trim() !== '') {
-			await waitForDictionaryGuard();
-		}
-		const mode = dictionaryGuardMode(loaderState);
+		// Empty `ocrText` skips the wait: it reaches `unreadable` on its own,
+		// `decidePoemOrScore`'s empty check, with no verdict to wait for.
 		const result = decidePoemOrScore(
 			{ stavesFound, sungLineFound, textLayer, ocrText },
-			isKnownWordForGuard(mode, isKnownWord)
+			ocrText.trim() === '' ? () => true : await knownWord()
 		);
 		if (result.kind === 'poem') {
 			onpoem(result.text);
@@ -496,7 +495,7 @@
 	 * to do before this ship, minus the `reset()` its explicit press earned
 	 * and this instant arrival does not.
 	 */
-	function announceArrival(scan?: { file: File; reading: KeptReading }): void {
+	function announceArrival(scan?: { file: File; reading: KeptReading; poem?: string }): void {
 		if (ui.kind !== 'arrived') return;
 		oningested(ui.ingested, ui.file, 'upload', undefined, scan);
 	}

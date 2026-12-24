@@ -40,13 +40,17 @@ import { loadTemplates, type TemplateMark } from './tuplet-digits';
 import { OMR_MODEL } from './stamp';
 import type { ReadMetres } from './metre-client';
 import type { MetreSeen } from './metre-witness';
+import type { StaffBoxLike } from './metre-windows';
 import type { ReadUnderlay, UnderlayPage } from './underlay-page';
 import { applyUnderlay } from './underlay-song';
 import { markUnreadBars, markUnreadPages, type BarRange } from './unread-bars';
+import { markOtherLines } from './other-lines';
 import { readerDown } from './reader-down';
 import { markExtenders } from './extend-convention';
 import { markCarriedWords, markNoteless, type SongCarried } from './carried-words';
 import type { KeptSystem } from './kept-bands';
+import { marginOf, readMarginsInBrowser, verseLabel, type ReadMargins } from './verse-labels';
+import { foldVerses, recurringStarts, verseBlocks } from './written-verses';
 import { choosePathFor, type GpuLike, type PathChoice, type PreferredBackend } from './path-choice';
 import { describeError } from './underlay-reader';
 import { readBytesFor } from './model-bytes';
@@ -90,6 +94,8 @@ export type OmrReadResult =
 			pathNote?: string;
 			/** Where each voice system's lyric band stood on the scan, as fractions of its page (`kept-bands.ts`). Present only when the underlay reader ran and answered. Kept with the reading. */
 			bands?: KeptSystem[];
+			/** For each page given, the staves homr found on it; null where the page is no page of the song's music (no music, or a cover); absent where its answer did not say. The poem finder looks around them (`poem-finder.ts`). */
+			pageStaves?: (StaffBoxLike[] | null | undefined)[];
 	  }
 	| {
 			ok: false;
@@ -110,6 +116,8 @@ export interface ReaderDeps {
 	metres?: ReadMetres;
 	/** Reads the words printed under a page's voice staff (`underlay-page.ts`). Absent: the song is joined without words, as before N.135. Wired only with the hidden switch on. */
 	underlay?: ReadUnderlay;
+	/** Reads the margins left of a page's staves, for the labels of written-out verses (`verse-labels.ts`). Absent: such a song is left as printed. */
+	margins?: ReadMargins;
 }
 
 /** A recognizer, with why it is not on WebGPU if it was not asked to be. */
@@ -255,6 +263,8 @@ interface Pass {
 	xmls: string[];
 	/** For each page in `xmls`, the staves homr found on it that are wide enough to be music (`wideStaves`), or null where its answer did not say. */
 	staves: (number | null)[];
+	/** For each page in `xmls`, those staves' boxes, where its answer gave them. */
+	boxes: (StaffBoxLike[] | undefined)[];
 	/** For each page in `xmls`, the index of its image. */
 	image: number[];
 	/** For each page in `xmls`, what the time-signature reader saw on it, read while homr reads the next page. */
@@ -283,6 +293,40 @@ const QUIET_MS = 300_000;
 const BUSY_WAIT_MS = 250;
 /** A recognizer that ended a page with one of these may never answer again, its own ending included. */
 const UNANSWERING: ReadonlySet<string> = new Set(['worker_lost', 'timeout']);
+
+/**
+ * Verses written out as their own systems, made one music with numbered verses (`written-verses.ts`). The margins of the systems whose
+ * music comes again are read, page by page. Never rejects: where the margins cannot be read, the song stays as printed.
+ */
+async function foldWrittenVerses(
+	xml: string,
+	systems: KeptSystem[],
+	marks: ReadonlySet<number>,
+	song: readonly { image: Blob; scanPage: number; boxes?: readonly StaffBoxLike[] }[],
+	read: ReadMargins,
+): Promise<{ xml: string; systems: KeptSystem[] }> {
+	try {
+		const labels = new Map<number, { verse: number | null }>();
+		const starts = recurringStarts(xml, systems);
+		for (const page of song) {
+			const at = starts.flatMap((i) => {
+				const margin = systems[i].page === page.scanPage + 1 && marginOf(systems[i], page.boxes ?? []);
+				return margin ? [{ i, margin }] : [];
+			});
+			if (at.length === 0) continue;
+			(await read(page.image, at.map((a) => a.margin))).forEach((text, k) => {
+				const label = verseLabel(text);
+				if (label) labels.set(at[k].i, label);
+			});
+		}
+		const folded = foldVerses(xml, systems, verseBlocks(systems, labels, marks));
+		if (folded.line) console.info(`[omr] verses: ${folded.line}`);
+		return folded;
+	} catch (err) {
+		console.info(`[omr] verses: the margins were not read (${describeError(err)})`);
+		return { xml, systems };
+	}
+}
 
 /**
  * One page's underlay read, which never rejects: a reader that throws answers
@@ -395,6 +439,7 @@ export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 	): Promise<Pass> {
 		const xmls: string[] = [];
 		const staves: (number | null)[] = [];
+		const boxes: (StaffBoxLike[] | undefined)[] = [];
 		const image: number[] = [];
 		const metres: Promise<MetreSeen[] | null>[] = [];
 		const underlay: Promise<UnderlayPage | null>[] = [];
@@ -403,7 +448,7 @@ export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 		/** The pass as it stands, with every page from `from` on given up. */
 		const ended = (from = images.length): Pass => {
 			for (let k = from; k < images.length; k++) lost.push(k);
-			return { xmls, staves, image, metres, underlay, failure, lost, mine, rec };
+			return { xmls, staves, boxes, image, metres, underlay, failure, lost, mine, rec };
 		};
 		for (let i = 0; i < images.length; i++) {
 			const at = (stage: OmrProgress['stage'], done: number, total: number) => onProgress?.({ page: i + 1, pages: images.length, stage, done, total });
@@ -456,6 +501,7 @@ export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 			if (result.ok) {
 				xmls.push(result.musicXml);
 				staves.push(wideStaves(result.staves));
+				boxes.push(Array.isArray(result.staves) ? result.staves : undefined);
 				image.push(i);
 				metres.push(settles(deps.metres && Array.isArray(result.staves) ? deps.metres(images[i], result.musicXml, result.staves) : null, (d, n) => at('metre', d, n)));
 				underlay.push(settles(deps.underlay && Array.isArray(result.staves) ? readWords(deps.underlay, images[i], result.musicXml, result.staves) : null, (d, n) => at('words', d, n)));
@@ -540,20 +586,24 @@ export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 			return { ok: false, error: 'not_music', log: `homr found no music on any page${note ? ` (${note})` : ''}` };
 		}
 		const song = withoutCovers(
-			found.xmls.map((xml, i) => ({ xml, image: images[found.image[i]], scanPage: found.image[i], metres: found.metres[i], underlay: found.underlay[i] })),
+			found.xmls.map((xml, i) => ({ xml, image: images[found.image[i]], scanPage: found.image[i], boxes: found.boxes[i], metres: found.metres[i], underlay: found.underlay[i] })),
 			found.staves,
 		);
 		// The words under the voice staff, written into each page's MusicXML (the notes' text rides through the join) on every system that has a Russian row; the bars of the others ride in the joined file (`unread-bars.ts`).
 		let pages = song.map((p) => p.xml);
 		let unreadBars: BarRange[] = [];
+		let otherLines = false;
 		let carried: SongCarried | undefined;
 		let bands: KeptSystem[] | undefined;
+		let marks: number[] = [];
 		if (deps.underlay) {
 			const applied = applyUnderlay(pages, await Promise.all(song.map((p) => p.underlay)), song.map((p) => p.scanPage));
 			bands = applied.systems;
 			console.info(`[omr] underlay: ${applied.line}`);
 			pages = applied.xmls;
 			unreadBars = applied.unreadBars;
+			otherLines = applied.otherLines;
+			marks = applied.marks;
 			carried = applied.carried;
 		}
 		let musicXml: string;
@@ -565,7 +615,7 @@ export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 				if (joined.looked > 0) console.info(`[omr] printed tuplet numbers: looked over ${joined.looked} bars, read ${joined.numbers.length}${joined.numbers.length ? ` (${joined.numbers.join(', ')})` : ''}`);
 				for (const line of joined.metreLog) console.info(`[omr] metre: ${line}`);
 			} else musicXml = joinPages(pages);
-			musicXml = markExtenders(markUnreadBars(musicXml, unreadBars)); // the extender line rides with the reading (`extend-convention.ts`)
+			musicXml = markOtherLines(markExtenders(markUnreadBars(musicXml, unreadBars)), otherLines); // the extender line rides with the reading (`extend-convention.ts`)
 			const marked = markCarriedWords(musicXml, carried); // and so do the words no note took (`carried-words.ts`)
 			musicXml = markUnreadPages(marked.xml, found.lost.map((i) => i + 1));
 			if (found.lost.length > 0) console.warn(`[omr] ${found.lost.length} of ${images.length} pages not read: ${found.lost.map((i) => i + 1).join(', ')} (${found.failure?.error}: ${found.failure?.log.split('\n').at(-1) ?? ''})`);
@@ -573,6 +623,7 @@ export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 			const noteless = markNoteless(musicXml, carried);
 			musicXml = noteless.xml;
 			if (noteless.line) console.info(`[omr] underlay: ${noteless.line}`);
+			if (deps.margins && bands) ({ xml: musicXml, systems: bands } = await foldWrittenVerses(musicXml, bands, new Set(marks), song, deps.margins));
 		} catch (err) {
 			return { ok: false, error: 'join_failed', log: message(err) };
 		}
@@ -587,6 +638,10 @@ export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 			durationMs: Math.round(performance.now() - t0),
 			...(note ? { pathNote: note } : {}),
 			...(bands && bands.length > 0 ? { bands } : {}),
+			pageStaves: images.map((_, i) => {
+				const page = song.find((p) => p.scanPage === i);
+				return page ? page.boxes : null;
+			}),
 		};
 	}
 
@@ -614,6 +669,7 @@ const reader = makeReader({
 		typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined'
 			? (image, xml, staves) => import('./underlay-client').then(({ readUnderlayInWorker }) => readUnderlayInWorker(image, xml, staves))
 			: undefined,
+	margins: typeof OffscreenCanvas === 'undefined' ? undefined : readMarginsInBrowser,
 });
 
 /**

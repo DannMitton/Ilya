@@ -122,6 +122,22 @@ describe('voiceBoxes', () => {
 		];
 		expect(voiceBoxes(xml, staves, H)).toEqual([0]);
 	});
+
+	/* QUEUE row 226: a page homr reads as one part, the voice resting over the piano's grand staves (song 3, page 6). */
+	const onePart = `<score-partwise><part id="P1"><measure><attributes><staves>2</staves></attributes>${[100, 200, 300].map((y) => `<note><!-- imgpos: 300, ${y} --></note>`).join('')}</measure></part></score-partwise>`;
+	const box = (y: number, h: number, index: number) => ({ cx: 0.5, cy: y / H, w: 0.8, h, index });
+
+	it('leaves the piano out where one part covers the voice staff and the grand staves', () => {
+		expect(voiceBoxes(onePart, [box(100, 0.025, 0), box(200, 0.087, 1), box(300, 0.087, 2)], H)).toEqual([0]);
+	});
+
+	it('finds no voice on a page of grand staves alone', () => {
+		expect(voiceBoxes(onePart, [box(100, 0.087, 0), box(200, 0.085, 1), box(300, 0.088, 2)], H)).toEqual([]);
+	});
+
+	it('keeps every staff of a page that prints the voice alone', () => {
+		expect(voiceBoxes(onePart.replace('<staves>2</staves>', ''), [box(100, 0.025, 0), box(200, 0.024, 1), box(300, 0.026, 2)], H)).toEqual([0, 1, 2]);
+	});
 });
 
 describe('halves', () => {

@@ -87,9 +87,17 @@ export function loadMetreNet(fetcher: typeof fetch = fetch): Promise<MetreNet> {
 	return loading;
 }
 
+/** A staff box this many times as tall as the page's shortest is a grand staff: measured, a voice staff's box is 0.024 to 0.026 of the page and the piano's 0.086 to 0.088. */
+const GRAND_STAFF = 2;
+
 /**
  * The voice's staves on a page: the boxes nearest the notes and rests of the
- * first part, the part Ilya sings from (`join-pages.ts`, `firstPart`).
+ * first part, the part Ilya sings from (`join-pages.ts`, `firstPart`), and
+ * never a box of the piano (QUEUE row 226). Where the voice rests, homr may
+ * read a page as one part, and its first part is then the piano: a box much
+ * taller than the page's shortest is a grand staff and is left out, and
+ * where every box is alike and the first part is on two staves, the page is the
+ * piano alone and has no voice staff.
  */
 export function voiceBoxes(musicXml: string, staves: readonly StaffBoxLike[], height: number): number[] {
 	const part = /<part\b[^>]*>([\s\S]*?)<\/part>/.exec(musicXml)?.[1] ?? '';
@@ -108,7 +116,10 @@ export function voiceBoxes(musicXml: string, staves: readonly StaffBoxLike[], he
 		});
 		if (best >= 0) held.add(best);
 	}
-	return [...held].sort((a, b) => staves[a].cy - staves[b].cy);
+	const shortest = Math.min(...staves.map((b) => b.h));
+	const voice = [...held].filter((i) => staves[i].h < GRAND_STAFF * shortest);
+	const pianoAlone = /<staves>\s*[2-9]\s*<\/staves>/.test(part) && staves.every((b) => b.h < GRAND_STAFF * shortest);
+	return pianoAlone ? [] : voice.sort((a, b) => staves[a].cy - staves[b].cy);
 }
 
 /** One window read: where, and what it states or why not. A courtesy place states nothing new, by rule. */
