@@ -29,7 +29,7 @@ export const COMPOSERS: PersonEntry[] = [
 	{ latin: 'Arensky, Anton', cyrillic: 'Аренский, Антон', dates: '1861–1906', french: 'Arenski, Anton' },
 	{ latin: 'Balakirev, Mily', cyrillic: 'Балакирев, Милий', dates: '1837–1910', french: 'Balakirev, Mili' },
 	{ latin: 'Borodin, Alexander', cyrillic: 'Бородин, Александр', dates: '1833–1887', french: 'Borodine, Alexandre' },
-	{ latin: 'Bulakhov, Pyotr', cyrillic: 'Булахов, Пётр', dates: '1822–1885' },
+	{ latin: 'Bulakhov, Pyotr', cyrillic: 'Булахов, Пётр', dates: '1822–1885', french: 'Boulakhov, Piotr' },
 	{ latin: 'Cui, César', cyrillic: 'Кюи, Цезарь', dates: '1835–1918' },
 	{ latin: 'Dargomyzhsky, Alexander', cyrillic: 'Даргомыжский, Александр', dates: '1813–1869', french: 'Dargomyjski, Alexandre' },
 	{ latin: 'Glazunov, Alexander', cyrillic: 'Глазунов, Александр', dates: '1865–1936', french: 'Glazounov, Alexandre' },

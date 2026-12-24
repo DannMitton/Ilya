@@ -17,8 +17,7 @@ import { lexicalSoftRIndices } from './lexical-r';
 import { annotatePalatalization, computePalatalization, softAt } from './palatalization';
 import { SHCHA_CLUSTERS } from './shcha-clusters'; import { isVelarAdjective } from './velar-adjectival'; import { yoStress } from './yo-stress';
 import { lexicalExceptionVowelIndex } from './lexical-exception'; import { lexicalGk } from './lexical-gk';
-import { followVoicing } from './log-assimilation';
-import { reflexiveParticleAt } from './reflexive';
+import { followVoicing } from './log-assimilation'; import { modernReflexive, reflexiveParticleAt } from './reflexive';
 import { silentLetters } from './consonant-deletion'; import { softenPrepositionFinals } from './cross-word-palatalization'; import { chaReduced, isAyaSuffixVowel } from './unstressed-a-endings'; import { adjustLongClusters, LONG_CLUSTERS } from './long-clusters'; import { appendixFHard, appendixFNoGlide, appendixFPlainL, appendixFSilent, appendixFVowel } from './appendix-f'; import { agaAspirate, chnAsShn, CHTO_DERIVATIVES, commonExceptionHard, commonExceptionSilent, commonExceptionSoft, commonExceptionVowel, commonExceptionVowelName } from './common-exceptions';
 import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2'; import { applyCrossWordI } from './cross-word-i'; import { findYoSpelling, yieldsToYo } from './yo-restoration'; import { affricatePrepositionFinal, mergeSibilants } from './sibilant-merger'; import { renderGeminates } from './geminate-notation';
 
@@ -463,9 +462,9 @@ export const GraysonEngine = {
       'отлого', 'полого', 'дорого', 'недорого'
     ]);
 
-    if (exceptions.has(cleanWord)) {
-      return false;
-    }
+    if (exceptions.has(cleanWord.replace(/(?<=го)(то|нибудь|либо|таки)$/, ''))) return false;
+    // A particle after the ending leaves it an ending: чего-то [tʃʲɪˈvotʌ], какого-нибудь
+    if (/[ое]го(то|нибудь|либо|таки)$/.test(cleanWord)) return charIndex === cleanWord.search(/го(то|нибудь|либо|таки)$/);
 
     // Check if word ends in -ого or -его
     if (len >= 3) {
@@ -809,6 +808,7 @@ export const GraysonEngine = {
     // Note: For word-initial position, the /j/ glide counts as "preceded by soft"
     const isInterpalatal = isPrecededByPalatalized && isFollowedByPalatalized;
 
+    if (vowel === 'ё') return 'o'; // with or without the main stress: трёх- of трёхколёсный keeps its [o]
     // Always-hard consonants ж, ш, ц (Grayson p. 102-103)
     const isAfterAlwaysHard = ['ж', 'ш', 'ц'].includes(precedingConsonant as string);
 
@@ -1184,7 +1184,7 @@ export const GraysonEngine = {
     // This includes regressive AND progressive palatalization (for р after front vowels)
     // Architecture: single source of truth computed BEFORE any transcription
     const lexicalSoft = new Set(lexicalSoftIndices(cleanWord, lookup)); // ц, ш softened by lemma (Grayson pp. 163, 168, 283-284)
-    const reflexiveS = reflexiveParticleAt(cleanWord, lookup); // the с of a reflexive -ся reads hard, Grayson pp. 282, 284
+    const modernSya = lookup || effectiveStress === vowelCount - 1 ? null : modernReflexive(cleanWord); /* a stressed -ся after a vowel is a stem's (гнуся́) */ const reflexiveS = reflexiveParticleAt(cleanWord, lookup ?? (modernSya ? this.lookupStress(modernSya) : null)); // the с of a reflexive -ся reads hard, Grayson pp. 282, 284
     const velarAdjHard = new Set<number>(); // к, г, х kept hard in -кий/-гий/-хий by the stage profile (Grayson pp. 301-303)
     if (config.adjectival !== 'modern') {
       for (let k = 0; k < cleanWord.length; k++) if (this.checkVelarAdjectival(cleanWord, k).charRole === 'velar') velarAdjHard.add(k);

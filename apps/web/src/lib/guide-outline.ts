@@ -50,7 +50,7 @@ export const GUIDE_OUTLINE: readonly GuideNode[] = [
 		{ id: 'guide-do-pronounce', en: 'Pronounce a text', fr: 'Prononcer un texte', children: [
 			{ id: 'guide-do-paste-a-poem', en: 'Paste a poem', fr: 'Coller un poème' },
 			{ id: 'guide-do-word-stack', en: 'Read a word stack', fr: 'Lire un mot en colonne' },
-			{ id: 'guide-do-verify', en: 'Settle a "verify" word', fr: 'Traiter un mot « à vérifier »' },
+			{ id: 'guide-do-verify', en: 'Settle a “verify” word', fr: 'Traiter un mot « à vérifier »' },
 			{ id: 'guide-do-readings', en: 'Choose between readings of a word', fr: 'Choisir entre les lectures d’un mot' },
 			{ id: 'guide-do-yo', en: 'Restore a missing ⟨ё⟩', fr: 'Rétablir un ⟨ё⟩ manquant' },
 			{ id: 'guide-do-poem-lyrics', en: 'Choose POEM or LYRICS', fr: 'Choisir POÈME ou PAROLES' },

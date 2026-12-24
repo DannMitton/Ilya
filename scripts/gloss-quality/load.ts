@@ -3,7 +3,7 @@ import { setGlossDictionary, formatGlossWithSource } from './src/gloss.ts';
 export const D = '/home/user/ilya/data/';
 export const dict: any = {};
 export const full: Map<string, any> = new Map();
-for (const f of ['dictionary.d9b74b4e-a.json','dictionary.d9b74b4e-b.json']) {
+for (const f of ['dictionary.83709634-a.json','dictionary.83709634-b.json']) {
   for (const line of fs.readFileSync(D+f,'utf8').split('\n')) {
     const t = line.trim().replace(/,$/,''); if (!t.startsWith('[')) continue;
     const [w, e] = JSON.parse(t);
@@ -11,7 +11,7 @@ for (const f of ['dictionary.d9b74b4e-a.json','dictionary.d9b74b4e-b.json']) {
     dict[w] = Array.isArray(e) ? e.map(map) : map(e);
   }
 }
-for (const f of ['dictionary.d9b74b4e-gloss-a.json','dictionary.d9b74b4e-gloss-b.json']) {
+for (const f of ['dictionary.83709634-gloss-a.json','dictionary.83709634-gloss-b.json']) {
   for (const line of fs.readFileSync(D+f,'utf8').split('\n')) {
     const t = line.trim().replace(/,$/,''); if (!t.startsWith('[')) continue;
     const [w, e] = JSON.parse(t); full.set(w, e);

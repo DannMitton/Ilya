@@ -96,6 +96,7 @@
 	import IntakePanel from '$lib/components/Drawer/IntakePanel.svelte';
 	import InspectorPanel from '$lib/components/Drawer/InspectorPanel.svelte';
 	import Paper from '$lib/components/Paper/Paper.svelte';
+	import IlyaName from '$lib/components/IlyaName.svelte';
 	import ReadingAid from '$lib/components/ReadingAid.svelte';
 import InstallPrompt from '$lib/components/InstallPrompt.svelte';
 	import { firstLanguage } from '$lib/first-language'; import { FIRST_SUCCESS_KEY, pastFirstSuccess, recordFirstSuccess } from '$lib/first-success'; import { arrivals, closesDrawer } from '$lib/arrival-close.svelte'; import { attachAppHistory, writeTab, writeHeading, pushDrawerEntry, consumeDrawerEntry } from '$lib/reading-screens.svelte'; import { ReadingViewChoice } from '$lib/reading-view.svelte';
@@ -115,7 +116,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import TempoControl from '$lib/tempo/TempoControl.svelte';
 	import { tempoUi } from '$lib/tempo/tempo-ui.svelte';
 	import { clefUi } from '$lib/score/clef-ui.svelte';
-	import PieceKeyLine from '$lib/melody/PieceKeyLine.svelte';
 	import { currentGuideAnchor } from '$lib/guide-anchors';
 	import CalibrationWizard from '$lib/voice/CalibrationWizard.svelte';
 	import VoicePane from '$lib/components/Drawer/VoicePane.svelte';
@@ -145,6 +145,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		pieceStateLine,
 		repertoireStateLine, repertoireCount,
 		analysisStateLine,
+		verifyCountLine,
 		inputStateLine,
 		notationStateLine,
 		scoreStateLine,
@@ -985,14 +986,15 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// (`score/rebar.ts`), so the loupe, the dock, and the page all look at one line and one list of bars.
 		return { ...ing, result: { ...ing.result, score: layer.score ?? ing.result.score } };
 	});
-	/* N.94, the Transposition ruler: the Piece band opens it and it floats over
+	/* N.94, the Transposition ruler: the KEY receipt opens it and it floats over
 	   Markup. Its state and wiring are `transposition-ruler-state.svelte.ts`. */
 	const keyRuler = transpositionRulerState(
 		() => doc,
 		() => correctedScore?.result.score,
 		() => destination === 'studio' && studioDocument === 'markup',
-		() => handleTabChange('markup'),
+		() => { if (!(destination === 'studio' && studioDocument === 'markup')) handleTabChange('markup'); },
 		() => isPhone,
+		() => { if (isPhone) loupeOpen = false; stepAside(); }, // QUEUE 223: on a phone the drawer lowers, so the page shows. Lane 201: the Loupe lies over the ruler's own keys
 	);
 	// Row 48: the tempo control reads and writes the song's own tempo; the Insights sentence and the Input receipt open it.
 	tempoUi.bind(() => doc, () => correctedScore?.result.score);
@@ -1353,7 +1355,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   synthesized at the end of a swipe can carry a target that is already
 		   the page, so the gesture that produced it is remembered on
 		   `pointerdown` and consulted here. */
-		if ((e.target as Element | null)?.closest?.('.loupe, .dock, .surface')) return;
+		if ((e.target as Element | null)?.closest?.('.loupe, .dock, .surface, .drawer, [data-transposition-ribbon]')) return; // and CONTROLS and the key ruler, which close on a tap the same way (lane 201)
 		if (swipe.onSurface) return;
 		/* THE SHEET IS FOUND AT THE POINT, NOT FROM `e.target`, and both halves
 		   of that are measured requirements rather than preferences.
@@ -3752,7 +3754,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	     two handlers and the Cmd-Z pair are untouched; only the place changed,
 	     and `Drawer` below is given the same two labels and the same two
 	     handlers. -->
-	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} />
+	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} covered={isMobile && drawerRaised} />
 	<!-- The first-visit welcome sheet (cloud-lane-57): portaled to <body>, stands over everything, never prints. Its flag is `ilya:welcomeSeen`. -->
 	<WelcomeSheet {language} onlanguagechange={handleLanguageChange} />
 <!-- N.67 step 4a. A NATIVE <dialog>, Dann's ruling 2026-08-16: bits-ui's
@@ -3813,8 +3815,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	aria-labelledby="replace-title"
 >
 	{#if pendingConfirm}
-		<h2 id="replace-title">{pendingConfirm.title}</h2>
-		<p>{pendingConfirm.body}</p>
+		<h2 id="replace-title"><IlyaName text={pendingConfirm.title} /></h2>
+		<p><IlyaName text={pendingConfirm.body} /></p>
 		<!-- DOM ORDER IS THE VISUAL ORDER. It used to be reversed in CSS, which
 		     told a screen reader one order and showed a sighted singer another.
 		     Keep is last, so it is rightmost where a tired hand goes, and it is
@@ -3866,6 +3868,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		pieceFromScore={doc.fromScoreFields.has('title')}
 		inputState={inputStateText}
 		analysisState={analysisStateText}
+		analysisOpenState={verifyCountLine(countVerifyWords(effectiveLines), language)}
 		scoreState={scoreStateText}
 		ontogglepull={handlePullToggle}
 		{revealRequest}
@@ -3898,7 +3901,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     component that authors the markup. -->
 					<p class="markup-provenance" title={arrangerProvenance}>{arrangerProvenance}</p>
 				{/if}
-				{#if INCLUDE_MARKUP_INSIGHTS}<PieceKeyLine {keyRuler} {language} />{/if}
 			{/snippet}
 			<!-- THE CALIBRATION TAKEOVER (N.73 S3 ship one). The wizard MOVED
 			     here from the old shane panel; not one line of it is rewritten. Its
@@ -3988,6 +3990,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					poemFromScore={poemFromScore || derivedPoem !== ''}
 					onfile={(file) => void uploaderEl?.take(file)}
 					onclearscore={handleClearScore}
+					keyRuler={INCLUDE_MARKUP_INSIGHTS ? keyRuler : undefined}
 				>
 					{#snippet sourceScore()}
 						{#if INCLUDE_MARKUP_INSIGHTS}
@@ -4030,6 +4033,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 									onreading={(reading) => restoreSource && doc.keepReading(storedWithReading(doc.id, restoreSource, doc.source, reading), reading)}
 									onpoem={handlePoemPage}
 									{loaderState}
+									{loupeOpen}
 								/>
 							{/key}
 							{#if readerNoticeKey(ingestedScore?.result.score.source.origin) && !scanBanners.isDismissed('upload.banner.reader', '')}<ScanBanner noticeKey="upload.banner.reader" arg="" {language} onbar={() => {}} ondismiss={() => scanBanners.dismiss('upload.banner.reader', '')} />{/if}{#if noLyricsFile}
@@ -4575,7 +4579,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	.takeover-panel :global(:focus-visible) {
-		outline-color: var(--rose);
+		outline-color: var(--rose-jewel);
 	}
 
 	/* The Q4 provenance line: tertiary, one quiet line beneath the Metadata
@@ -4842,7 +4846,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		--desk-fill: var(--desk-surface, #D8D4C8);
 		background-color: var(--desk-fill);
 	}
-	.main-content {
+	.main-content { scroll-padding-bottom: 64px; /* Lane 192: a control reached by Tab stops above the CONTROLS pull, not under it. */
 		flex: 1;
 		overflow-y: auto;
 		padding: 2rem;

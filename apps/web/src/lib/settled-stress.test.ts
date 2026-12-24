@@ -36,9 +36,20 @@ describe('a word nothing general finds a stress for', () => {
 			const spellings = [w, w.replaceAll('ё', 'е')];
 			// A rule that would answer WRONGLY is a reason to keep the entry (гнуся́, from гнусить, not from гнусь).
 			return spellings.some((s) => (GraysonEngine.lookupStress(s)?.stress ?? -1) >= 0 || wordTwin(s, lookupFullEntry)?.stress === markOf(entry))
-				|| normalizePoetic(w).some((s) => GraysonEngine.lookupStress(s));
+				|| normalizePoetic(w).map((s) => GraysonEngine.lookupStress(s)).find(Boolean)?.stress === markOf(entry);
 		});
 		expect(idle).toEqual([]);
+	});
+
+	it('outranks a stress lent by another form, and drops the lent meaning where it is another word’s', () => {
+		const [pouring, snuffling] = [read('лия')[0], read('гнуся')[0]];
+		expect([pouring.ipaDisplay, pouring.gloss]).toEqual(['lʲi ˈjɑ', 'to pour, to spill']);
+		expect([snuffling.ipaDisplay, snuffling.gloss]).toEqual(['ɡnu ˈsʲɑ', '']);
+	});
+
+	it('corrects a word after a preposition too, where the genitive rule would ask the dictionary again', () => {
+		expect(read('для бармена')[1].stressIndex).toBe(0);
+		expect(read('из воды')[1].stressIndex).toBe(1);
 	});
 
 	it('restores a ё the print leaves out, and shows it as restored', () => {

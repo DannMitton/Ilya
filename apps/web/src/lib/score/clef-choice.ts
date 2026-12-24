@@ -85,8 +85,11 @@ export interface ClefOptions {
 /**
  * The choices the Clef row and the menu offer. Where two choices draw the same
  * thing, one is offered, "As written" (the desk's default, row 144). "Read for
- * your range" is offered when the stored value is not `null`, and when `null`'s own
- * drawing matches none of the others (so the select can say what is in force).
+ * your range" is offered when the stored value is not `null` and there is a range (or a
+ * voice type that asks for the octave) to read for, and when `null`'s own drawing
+ * matches none of the others (so the select can say what is in force). With neither,
+ * its words name a range the singer never gave, and it draws what "As written" does
+ * (lane 201).
  */
 export function clefOptions(parsed: ParsedScore | null | undefined, range: Range, stored: OctaveReading | null, voiceType?: string): ClefOptions {
 	if (!parsed) return { options: ['as-written'], current: 'as-written' };
@@ -100,6 +103,7 @@ export function clefOptions(parsed: ParsedScore | null | undefined, range: Range
 	const kept = candidates.filter((c) => c === 'as-written' || !candidates.some((o) => o !== c && drawing(o) === drawing(c) && (o === 'as-written' || candidates.indexOf(o) < candidates.indexOf(c))));
 	const equivalent = (r: OctaveReading | null): ClefChoice | null => kept.find((k) => drawing(k) === drawing(r)) ?? null;
 	const inForce = equivalent(stored) ?? 'range';
-	const options: ClefChoice[] = [...(stored !== null || inForce === 'range' ? (['range'] as const) : []), ...kept];
+	const readsForSinger = range !== undefined || readingClef(parsed, range, null, voiceType).basis === 'voiceType' || equivalent(null) === null;
+	const options: ClefChoice[] = [...((stored !== null && readsForSinger) || inForce === 'range' ? (['range'] as const) : []), ...kept];
 	return { options, current: inForce };
 }

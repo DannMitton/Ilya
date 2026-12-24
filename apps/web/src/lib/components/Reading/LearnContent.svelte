@@ -1044,9 +1044,9 @@
 
 						<blockquote class="learn-callout">
 						<p><strong>Un point de désaccord respectueux, de la part de Dann.</strong></p>
-						<p>Grayson écrit que «&#160;⟨и⟩ read as [ɨ] (stressed or unstressed) and unstressed ⟨е⟩ read as [ɨ] after a hard consonant (on long or short notes), remain sung as [ɨ]&#160;» (« ⟨и⟩ lu [ɨ] (accentué ou non) et ⟨е⟩ inaccentué lu [ɨ] après une consonne dure (sur des notes longues ou courtes), restent chantés [ɨ] ») (p. 129). Cette phrase contient deux affirmations, et à mon avis, elles ne sont pas équivalentes.</p>
+						<p>Grayson écrit que «&#160;<span lang="en">⟨и⟩ read as [ɨ] (stressed or unstressed) and unstressed ⟨е⟩ read as [ɨ] after a hard consonant (on long or short notes), remain sung as [ɨ]</span>&#160;» (« ⟨и⟩ lu [ɨ] (accentué ou non) et ⟨е⟩ inaccentué lu [ɨ] après une consonne dure (sur des notes longues ou courtes), restent chantés [ɨ] ») (p. 129). Cette phrase contient deux affirmations, et à mon avis, elles ne sont pas équivalentes.</p>
 						<p>La première affirmation est juste. Lorsque ⟨и⟩ suit une consonne dure, le [ɨ] qui en résulte n’est pas une réduction&#160;: c’est l’identité de la voyelle dans cet environnement. Les russophones savent et comprennent que dans ce cas ⟨и⟩ se prononce [ɨ], ou peut-être pouvons-nous comprendre que [ɨ] s’écrit ⟨и⟩ dans ce cas; cela revient au même. Il n’y a pas de voyelle source vers laquelle reconstituer, c’est simplement la voyelle traditionnelle qui s’exécute dans cette circonstance, reconnaissant que [ɨ] doit suivre une consonne non palatalisée, jamais [i]. La consonne dure impose l’expression du i vélaire. Je suis d’accord avec Grayson ici; la reconstitution ne s’applique pas.</p>
-						<p>Je crois que sa seconde affirmation mérite qu’on y réfléchisse. Lorsque ⟨е⟩ inaccentué suit l’une des consonnes toujours dures (⟨ж⟩, ⟨ш⟩, ⟨ц⟩) pour produire [ɨ], la voyelle sous-jacente est /ɛ/. /ɛ/ se réduit pour devenir [ɨ] dans ce cas, et par conséquent la logique de la reconstitution devrait rester disponible. J’affirme que sur des notes tenues ou dans des tempi plus lents, on peut reconstituer vers [ɛ]. D’après mon expérience, les locutrices et locuteurs natifs russes et les coachs préconisent systématiquement ce choix. Le Dʳ Alexei Kochetov, locuteur natif russe et phonéticien à l’Université de Toronto, a offert précisément cette note sur mon exécution de l’Op. 52, nº 2 de Kabalevsky&#160;: «&#160;[toj ʒɨ] should probably be [toj ʒɛ] (with no reduction)&#160;» («&#160;[toj ʒɨ] devrait probablement être [toj ʒɛ] (sans réduction)&#160;»).</p>
+						<p>Je crois que sa seconde affirmation mérite qu’on y réfléchisse. Lorsque ⟨е⟩ inaccentué suit l’une des consonnes toujours dures (⟨ж⟩, ⟨ш⟩, ⟨ц⟩) pour produire [ɨ], la voyelle sous-jacente est /ɛ/. /ɛ/ se réduit pour devenir [ɨ] dans ce cas, et par conséquent la logique de la reconstitution devrait rester disponible. J’affirme que sur des notes tenues ou dans des tempi plus lents, on peut reconstituer vers [ɛ]. D’après mon expérience, les locutrices et locuteurs natifs russes et les coachs préconisent systématiquement ce choix. Le Dʳ Alexei Kochetov, locuteur natif russe et phonéticien à l’Université de Toronto, a offert précisément cette note sur mon exécution de l’Op. 52, nº 2 de Kabalevsky&#160;: «&#160;<span lang="en">[toj ʒɨ] should probably be [toj ʒɛ] (with no reduction)</span>&#160;» («&#160;[toj ʒɨ] devrait probablement être [toj ʒɛ] (sans réduction)&#160;»).</p>
 						<p>Un point de vue articulatoire peut-il soutenir la reconstitution dans ce cas? Les postures linguales de [ɛ] et des consonnes toujours dures [ʃ], [ʒ] et [ts] occupent le même voisinage médian; [ɛ] n’est pas assez antériorisé pour imposer un conflit. Ce n’est pas analogue à la tentative de produire /i/ après une consonne dure, où l’antériorisation contredit véritablement l’environnement consonantique.</p>
 						<p>C’est le seul point sur lequel <em>Ilya</em> s’écarte des règles de reconstitution de Grayson. Lorsque le basculeur de reconstitution est actif, ⟨е⟩ inaccentué après une consonne toujours dure se reconstitue en [ɛ]. Néanmoins, si vous n’êtes pas d’accord avec moi et souhaitez observer l’engagement de Grayson envers l’inviolabilité de [ɨ] dans ce cas, vous pouvez cocher <strong>Réduction ponctuelle</strong> dans la fiche du mot, et votre [ɨ] réapparaitra dument.</p>
 						</blockquote>
@@ -1146,13 +1146,13 @@
 
 						<p>Pour obtenir <code>/ɫ/</code>&#160;: placez la langue comme pour le <code>/l/</code> dental italien. En maintenant cette position, prononcez la syllabe «&#160;gou&#160;» et sentez le dos de la langue monter. Gardez le dos de la langue relevé et dites le mot <em>loup</em>, puis ajoutez <code>[k]</code>. Le résultat devrait approcher лук <code>/ɫuk/</code> («&#160;oignon&#160;» ou «&#160;arc&#160;»).</p>
 
-						<p>«&#160;Though the Russian <code>/lʲ/</code>-phoneme is similar to the Italian <code>[ʎ]</code>-allophone (as in the word <em>gli</em>), there is a major difference in the articulation between the two. The Italian <code>[ʎ]</code>-allophone is actually fricative; the laterally escaping air causes a friction or vibration between the sides of the tongue and the back molars. This produces the idiomatic, Italian, lateral lisp-like sound. In Russian, there is no friction, thus the sides of the tongue are sealed against the back molars and do not leak any air. The air actually passes around the base of the tongue and comes up from the well of the lower teeth. The Russian <code>/lʲ/</code> should be liquid (sonorant), not “lisping” (fricative).&#160;» (Grayson 2012, p. 184)</p>
+						<p>«&#160;<span lang="en">Though the Russian <code>/lʲ/</code>-phoneme is similar to the Italian <code>[ʎ]</code>-allophone (as in the word <em>gli</em>), there is a major difference in the articulation between the two. The Italian <code>[ʎ]</code>-allophone is actually fricative; the laterally escaping air causes a friction or vibration between the sides of the tongue and the back molars. This produces the idiomatic, Italian, lateral lisp-like sound. In Russian, there is no friction, thus the sides of the tongue are sealed against the back molars and do not leak any air. The air actually passes around the base of the tongue and comes up from the well of the lower teeth. The Russian <code>/lʲ/</code> should be liquid (sonorant), not “lisping” (fricative).</span>&#160;» (Grayson 2012, p. 184)</p>
 
 						<p>«&#160;Bien que le phonème russe <code>/lʲ/</code> ressemble à l’allophone italien <code>[ʎ]</code> (comme dans le mot <em>gli</em>), il existe une différence majeure d’articulation. L’allophone italien <code>[ʎ]</code> est en réalité fricatif&#160;: l’air s’échappant latéralement provoque une friction ou une vibration entre les côtés de la langue et les dernières molaires. Ceci produit le son italien idiomatique, latéral et zézayant. En russe, il n’y a pas de friction&#160;: les côtés de la langue sont scellés contre les dernières molaires et ne laissent passer aucun air. L’air passe en réalité autour de la base de la langue et remonte du puits des dents inférieures. Le <code>/lʲ/</code> russe devrait être liquide (sonant), non zézayant (fricatif).&#160;»</p>
 
 						<h5 id="learn-u5-x">⟨х⟩&#160;: la fricative vélaire</h5>
 
-						<p>Les chanteuses et chanteurs formés en diction allemande savent produire <code>/χ/</code> pour l’<em>achlaut</em> («&#160;uvulaire&#160;»). Le <code>/x/</code> russe s’en approche, bien que Grayson note qu’il est «&#160;articulated on the front of the velum&#160;» («&#160;articulé sur l’avant du voile du palais&#160;») plutôt que plus en arrière. Les consonnes vélaires <code>[k]</code> et <code>[ɡ]</code> se forment toutes deux par contact entre la base de la langue et le palais mou; de même, <code>[x]</code> et sa partenaire voisée <code>[ɣ]</code> se forment au même endroit. Au fur et à mesure que vous alternez entre occlusion et friction au palais mou, variez le voisement et le dévoisement pour maitriser ces quatre consonnes spécifiquement localisées, et pour affiner la capacité à distinguer votre <code>[x]</code> de votre <code>[χ]</code>.</p>
+						<p>Les chanteuses et chanteurs formés en diction allemande savent produire <code>/χ/</code> pour l’<em>achlaut</em> («&#160;uvulaire&#160;»). Le <code>/x/</code> russe s’en approche, bien que Grayson note qu’il est «&#160;<span lang="en">articulated on the front of the velum</span>&#160;» («&#160;articulé sur l’avant du voile du palais&#160;») plutôt que plus en arrière. Les consonnes vélaires <code>[k]</code> et <code>[ɡ]</code> se forment toutes deux par contact entre la base de la langue et le palais mou; de même, <code>[x]</code> et sa partenaire voisée <code>[ɣ]</code> se forment au même endroit. Au fur et à mesure que vous alternez entre occlusion et friction au palais mou, variez le voisement et le dévoisement pour maitriser ces quatre consonnes spécifiquement localisées, et pour affiner la capacité à distinguer votre <code>[x]</code> de votre <code>[χ]</code>.</p>
 
 						<h5 id="learn-u5-r">⟨р⟩&#160;: le roulement</h5>
 
@@ -1433,7 +1433,7 @@
 						<tr><td>⟨ю⟩ palatalise + /u/</td><td>⟨у⟩ ne palatalise pas; même voyelle</td><td>La consonne précédente se palatalise; la voyelle sonne /u/ (accentuée ou non).</td><td>тюк /tʲuk/ (« balle ») vs тук /tuk/ (« toc »)</td></tr>
 						<tr><td>⟨и⟩ palatalise + /i/</td><td>⟨ы⟩ /ɨ/ après consonne dure</td><td>La consonne précédente se palatalise; la voyelle sonne /i/.</td><td>мир /mʲir/ (« monde »)</td></tr>
 						<tr><td>⟨ь⟩ (signe mou)</td><td>⟨ъ⟩ (signe dur)</td><td>Palatalise la consonne à sa gauche. Ne produit aucun son en lui-même.</td><td>мать /mɑtʲ/ (« mère ») vs подъезд /pɑdˈjɛst/</td></tr>
-						<tr><td>⟨ч⟩, ⟨щ⟩ (toujours molles)</td><td>⟨ж⟩, ⟨ш⟩, ⟨ц⟩ (toujours dures)</td><td>Palatalisées par nature; peuvent palataliser nombre de consonnes précédentes dans un groupe consonantique.</td><td>мальчик /ˈmɑlʲtʃʲɪk/ (« garçon »)</td></tr>
+						<tr><td>⟨ч⟩, ⟨щ⟩ (toujours molles)</td><td>⟨ж⟩, ⟨ш⟩, ⟨ц⟩ (toujours dures)</td><td>Palatalisées par nature; peuvent palataliser nombre de consonnes précédentes dans un groupe consonantique.</td><td>мальчик /ˈmɑlʲtʃʲik/ (« garçon »)</td></tr>
 						<tr><td>Consonne déjà palatalisée</td><td>—</td><td>Propage la palatalisation vers la gauche au sein d’un groupe (assimilation régressive), jusqu’à ce qu’une frontière l’arrête.</td><td>гость /ɡosʲtʲ/ (« invité »)</td></tr>
 						</tbody>
 						</table>
@@ -1584,8 +1584,8 @@
 						voyelle; la voyelle prise en étau palatal ne retournera donc pas
 						entièrement à sa position de base, et s’antériorise vers un allophone
 						plus clair. C’est ainsi que l’antériorisation interpalatale transforme
-						[ɑ] en [a] et [ɛ] en [e]. Grayson nous rappelle que «&#160;all vowels preceding palatalized consonants are fronted, even more so when interpalatal&#160;» («&#160;toutes les voyelles qui précèdent des consonnes palatalisées s’antériorisent, d’autant plus en position interpalatale&#160;»),
-						bien que «&#160;only [ja], [a], [je], and [e] are formally recognized in Russian lyric diction as secondary allophones&#160;» («&#160;seuls [ja], [a], [je] et [e] soient formellement reconnus en diction lyrique russe comme allophones secondaires&#160;») (Grayson 2012, p. 208).</p>
+						[ɑ] en [a] et [ɛ] en [e]. Grayson nous rappelle que «&#160;<span lang="en">all vowels preceding palatalized consonants are fronted, even more so when interpalatal</span>&#160;» («&#160;toutes les voyelles qui précèdent des consonnes palatalisées s’antériorisent, d’autant plus en position interpalatale&#160;»),
+						bien que «&#160;<span lang="en">only [ja], [a], [je], and [e] are formally recognized in Russian lyric diction as secondary allophones</span>&#160;» («&#160;seuls [ja], [a], [je] et [e] soient formellement reconnus en diction lyrique russe comme allophones secondaires&#160;») (Grayson 2012, p. 208).</p>
 						<h4 id="learn-u6-paired">Consonnes appariées et non appariées</h4>
 						<p>La plupart des consonnes russes sont appariées&#160;: elles existent sous
 						une forme dure et une forme molle, et la distinction entre les deux est
@@ -1810,7 +1810,7 @@
 
 						<h4 id="learn-u7-voiced">Que se passe-t-il lorsqu’une voisée rencontre une sourde?</h4>
 
-						<p>Dans un groupe de deux obstruantes, la seconde fixe le voisement de la première. Grayson le formule ainsi&#160;: «&#160;the voicing of the entire cluster is that of the final member&#160;» («&#160;le voisement du groupe entier est celui de son dernier élément&#160;») (Grayson 2012, p. 214). Dans un groupe plus long, la dernière obstruante décide encore, et toute la chaine prend son voisement. Ainsi, ⟨тг⟩ se lit <code>/dɡ/</code>, et ⟨дк⟩, <code>/tk/</code>. Avec quatre consonnes, ⟨кбсд⟩ se lit <code>/ɡbzd/</code>, et ⟨кбст⟩, <code>/kpst/</code>.</p>
+						<p>Dans un groupe de deux obstruantes, la seconde fixe le voisement de la première. Grayson le formule ainsi&#160;: «&#160;<span lang="en">the voicing of the entire cluster is that of the final member</span>&#160;» («&#160;le voisement du groupe entier est celui de son dernier élément&#160;») (Grayson 2012, p. 214). Dans un groupe plus long, la dernière obstruante décide encore, et toute la chaine prend son voisement. Ainsi, ⟨тг⟩ se lit <code>/dɡ/</code>, et ⟨дк⟩, <code>/tk/</code>. Avec quatre consonnes, ⟨кбсд⟩ se lit <code>/ɡbzd/</code>, et ⟨кбст⟩, <code>/kpst/</code>.</p>
 
 						<p>Dans водка <code>/ˈvot kɑ/</code> (vodka), le <code>/k/</code> sourd assourdit le ⟨д⟩ précédent de <code>/d/</code> à <code>/t/</code>. Dans вокзал <code>/vɑɡ ˈzɑɫ/</code> (gare), le <code>/z/</code> voisé voise le ⟨к⟩ précédent de <code>/k/</code> à <code>/ɡ/</code>. Dans ложка <code>/ˈɫoʃ kɑ/</code> (cuillère), le <code>/k/</code> sourd assourdit le ⟨ж⟩ précédent de <code>/ʒ/</code> à <code>/ʃ/</code>.</p>
 
@@ -1927,6 +1927,8 @@
 						</tbody>
 						</table>
 
+						<!-- DRAFT, NOT RULED (lane 201). -->
+						<p>Le tableau donne ces mots tels que Grayson les transcrit. Pour ⟨-ский⟩, <em>Ilya</em> écrit <code>/skɨj/</code>, la lecture décrite à la section 6&#160;: TEXTE affiche donc голландский <code>[ɡɑ ˈɫɑns kɨj]</code>.</p>
 						<p><strong>сердце</strong> [ˈsʲɛrtsɨ] (<em>cœur</em>)&#160;: le ⟨д⟩ est muet.</p>
 						<p><strong>поздно</strong> [ˈpoznʌ] (<em>tard</em>)&#160;: le ⟨д⟩ est muet.</p>
 						<p><strong>солнце</strong> [ˈsontsɨ] (<em>soleil</em>)&#160;: le ⟨л⟩ est muet.</p>
@@ -1964,9 +1966,10 @@
 						<thead><tr><th>Groupe</th><th>Lecture</th><th>Exemples</th></tr></thead>
 						<tbody>
 						<tr><td>⟨чн⟩</td><td><code>/ʃn/</code></td><td>скучный <code>/ˈsku ʃnɨj/</code>, скучно <code>/ˈsku ʃnʌ/</code>, конечно <code>/kɑ ˈɲɛ ʃnʌ/</code></td></tr>
-						<tr><td>⟨чт⟩</td><td><code>/ʃt/</code></td><td>что <code>/ʃto/</code>, чтобы <code>/ˈʃto bɨ/</code>, ничто <code>/ɲɪ ˈʃto/</code></td></tr>
+						<tr><td>⟨чт⟩</td><td><code>/ʃt/</code></td><td>что <code>/ʃto/</code>, чтобы <code>/ˈʃto bɨ/</code>, ничто <code>/ɲi ˈʃto/</code></td></tr>
 						</tbody>
 						</table>
+						<!-- ничто: [i], not the [ɪ] of Grayson p. 240. ⟨и⟩ is /i/ stressed or not (p. 101), and the engine prints [i]. NOT RULED (lane 201). -->
 
 						<!-- конечный: [e], not Grayson p. 239’s [ɛ]. His interpalatal fronting rule (p. 125) fronts stressed /ɛ/ before a palatalized consonant, and he flags his exceptions; Dann ruled the p. 239 [ɛ] a slip (2026-12-14). The engine prints [e]. -->
 						<p>конечный conserve <code>/tʃʲ/</code>&#160;: <code>/kɑ ˈɲetʃʲ nɨj/</code>. нечто conserve <code>/tʃʲ/</code>&#160;: <code>/ˈɲetʃʲ tʌ/</code>. Chaque règle s’applique mot par mot.</p>
@@ -1974,7 +1977,7 @@
 
 						<h4 id="learn-u7-geminates">Deux fois plutôt qu’une&#160;: les géminées</h4>
 
-						<p>Une géminée (du latin <em>geminus</em>, «&#160;jumeau&#160;») est un seul son consonantique chanté assez longtemps pour compter double. La gémination, ou redoublement consonantique, peut naitre là où deux mots se rencontrent, ou d’une lettre doublée dans la graphie, bien que toute lettre doublée ne se chante pas double. Signal d’attention pour les chanteuses et chanteurs formés à la diction italienne&#160;: recalibrez vos repères pour le russe. Là où une géminée se chante vraiment, elle doit rester discrète par rapport à son équivalent italien. Les géminées russes ne sont qu’à peine plus longues que les consonnes simples. Grayson donne ce conseil&#160;: «&#160;think of speaking the single consonant twice without any break in between&#160;», c’est-à-dire prononcer la consonne simple deux fois, sans aucune coupure entre les deux. La seconde occurrence ne reçoit aucune pulsation (Grayson 2012, pp. 225–226).</p>
+						<p>Une géminée (du latin <em>geminus</em>, «&#160;jumeau&#160;») est un seul son consonantique chanté assez longtemps pour compter double. La gémination, ou redoublement consonantique, peut naitre là où deux mots se rencontrent, ou d’une lettre doublée dans la graphie, bien que toute lettre doublée ne se chante pas double. Signal d’attention pour les chanteuses et chanteurs formés à la diction italienne&#160;: recalibrez vos repères pour le russe. Là où une géminée se chante vraiment, elle doit rester discrète par rapport à son équivalent italien. Les géminées russes ne sont qu’à peine plus longues que les consonnes simples. Grayson donne ce conseil&#160;: «&#160;<span lang="en">think of speaking the single consonant twice without any break in between</span>&#160;», c’est-à-dire prononcer la consonne simple deux fois, sans aucune coupure entre les deux. La seconde occurrence ne reçoit aucune pulsation (Grayson 2012, pp. 225–226).</p>
 
 						<p>À l’intérieur d’un mot, la plupart des lettres doublées se chantent comme une seule consonne&#160;: русский s’écrit avec deux ⟨с⟩ mais se chante avec un seul <code>/s/</code>, <code>/ˈru sʲkʲij/</code> (Grayson 2012, p. 233). À une frontière de mots, une consonne doublée se chante généralement double.</p>
 
@@ -2097,13 +2100,13 @@
 
 						<p><strong>You already read IPA.</strong> <em>Ilya</em> assumes you have worked with the International Phonetic Alphabet in at least one other sung language. If you can read an Italian, French, or German lyric diction transcription, you already have most of the tools you need. Russian adds a small number of unfamiliar symbols to the system. We explore those later.</p>
 
-						<p><strong>Lyric diction is a stylized register.</strong> Russian audiences expect a certain amount of artifice with their singing, stage work, and poetry. Just as singing "dew" as <code>[djuː]</code> is not how most English speakers talk, sung Russian uses some stylized pronunciations. Russian lyric diction occupies an elevated register: more precise than speech, shaped by the needs of sustained unamplified vocal production, and grounded in literary and stage pronunciation tradition. Dr. Craig Grayson’s <em>Russian Lyric Diction</em> (2012) describes this register systematically, and <em>Ilya</em> operationalizes his work for you. When you see an IPA symbol in <em>Ilya</em>, it means what it means in Grayson’s dissertation.</p>
+						<p><strong>Lyric diction is a stylized register.</strong> Russian audiences expect a certain amount of artifice with their singing, stage work, and poetry. Just as singing “dew” as <code>[djuː]</code> is not how most English speakers talk, sung Russian uses some stylized pronunciations. Russian lyric diction occupies an elevated register: more precise than speech, shaped by the needs of sustained unamplified vocal production, and grounded in literary and stage pronunciation tradition. Dr. Craig Grayson’s <em>Russian Lyric Diction</em> (2012) describes this register systematically, and <em>Ilya</em> operationalizes his work for you. When you see an IPA symbol in <em>Ilya</em>, it means what it means in Grayson’s dissertation.</p>
 
 						<p><strong>Rules describe what Russian does.</strong> In some contexts, Russian words undergo certain transformations. We name and describe these transformations, offer examples, and redirect you to <em>Ilya</em> so you can see them happen in real time with real text.</p>
 
 						<p>LEARN presents the core principles of Russian lyric diction as established by Craig Grayson in his 2012 doctoral dissertation, <em>Russian Lyric Diction: A practical guide with introduction and annotations and a bibliography with annotations on selected sources</em> (University of Washington). What follows is a pedagogical resequencing of Grayson’s work, designed for singers rather than linguists, and structured to build incrementally from what you already know.</p>
 
-						<p>Grayson is not the first to cover this ground. From Natalia Challis' pioneering Rachmaninoff volume (1989) through the transcriptions of Piatak and Avrashov (1991), Richter’s six-volume series (1999-2008), Belov’s libretti (2004), and the contributions of Olin (2012), McMaster (in Sheil, 2012), and Thomas (in Karna, 2010), singers have had resources of increasing value and scope. What Grayson provides is a consolidation: a diction guide grounded in orthodox IPA, informed by Russian phonology, and rigorous enough that the motivated reader can produce original transcriptions with a workable level of independence. In Sarah Dailey’s useful taxonomy, the earlier resources serve primarily as "fast-track guides" offering ready-made transcriptions, while Grayson proposes an "independent study guide" that teaches the underlying system.</p>
+						<p>Grayson is not the first to cover this ground. From Natalia Challis’ pioneering Rachmaninoff volume (1989) through the transcriptions of Piatak and Avrashov (1991), Richter’s six-volume series (1999-2008), Belov’s libretti (2004), and the contributions of Olin (2012), McMaster (in Sheil, 2012), and Thomas (in Karna, 2010), singers have had resources of increasing value and scope. What Grayson provides is a consolidation: a diction guide grounded in orthodox IPA, informed by Russian phonology, and rigorous enough that the motivated reader can produce original transcriptions with a workable level of independence. In Sarah Dailey’s useful taxonomy, the earlier resources serve primarily as “fast-track guides” offering ready-made transcriptions, while Grayson proposes an “independent study guide” that teaches the underlying system.</p>
 
 						<p>This is not a Russian language course: we teach pronunciation, not grammar, except where grammatical awareness directly affects how a word sounds. This is not a substitute for Grayson’s dissertation: the full scholarly apparatus lives in the source, and we honour it by building on it rather than replicating it. And this is not a guide to using <em>Ilya</em>: for that, open GUIDE.</p>
 
@@ -2140,11 +2143,11 @@
 							<figcaption>Russian Alphabet Song, arr. Dann Mitton 2017. After Ken Griffiths.</figcaption>
 						</figure>
 
-						<p>Russian children learn the Cyrillic alphabet by rote. This Russian Alphabet Song is a Westernized construct set to the melody of a traditional drinking song. It sets all thirty-three letters in their dictionary order, each sung on its Russian letter-name. The closing phrase offers this pragmatic advice: "To speak Russian you need to learn the alphabet!" Sing through it once or twice in the key that best suits you and you will already have the sequence in your ear.</p>
+						<p>Russian children learn the Cyrillic alphabet by rote. This Russian Alphabet Song is a Westernized construct set to the melody of a traditional drinking song. It sets all thirty-three letters in their dictionary order, each sung on its Russian letter-name. The closing phrase offers this pragmatic advice: “To speak Russian you need to learn the alphabet!” Sing through it once or twice in the key that best suits you and you will already have the sequence in your ear.</p>
 
 						<h4 id="learn-u1-alphabet">The Alphabet</h4>
 
-						<p>The table below presents the thirty-three modern Russian letters in their standard dictionary order, plus the four pre-1918 obsolete letters. Each letter features its Russian name, its sound category (vowel, consonant, or sign), and a basic IPA anchor: the default sound that letter represents before any of the contextual transformations apply. For vowels, this is its stressed, cardinal value. For consonants, this is usually its unpalatalized (or, 'hard') default, with a few memorable exceptions.</p>
+						<p>The table below presents the thirty-three modern Russian letters in their standard dictionary order, plus the four pre-1918 obsolete letters. Each letter features its Russian name, its sound category (vowel, consonant, or sign), and a basic IPA anchor: the default sound that letter represents before any of the contextual transformations apply. For vowels, this is its stressed, cardinal value. For consonants, this is usually its unpalatalized (or, ‘hard’) default, with a few memorable exceptions.</p>
 
 						<p>Let’s meet the letters.</p>
 
@@ -2161,7 +2164,7 @@
 						<tr><td>8</td><td><strong>Ж ж</strong></td><td>жэ <code>[ʒɛ]</code></td><td>consonant</td><td><code>[ʒ]</code></td><td>Voiced postalveolar fricative. Always hard, with rare exceptions: жюри and the cluster -жж- may be sung palatalized, as a choice of style (Grayson pp. 165, 174).</td></tr>
 						<tr><td>9</td><td><strong>З з</strong></td><td>зэ <code>[zɛ]</code></td><td>consonant</td><td><code>[z]</code></td><td>Voiced dental fricative.</td></tr>
 						<tr><td>10</td><td><strong>И и</strong></td><td>и <code>[i]</code></td><td>vowel</td><td><code>[i]</code></td><td>Close front vowel. Identical across Italian, French, German, and English lyric diction.</td></tr>
-						<tr><td>11</td><td><strong>Й й</strong></td><td>и краткое <code>[ˈi ˈkrɑt kʌ jɪ]</code></td><td>consonant</td><td><code>[j]</code></td><td>The palatal glide. Russians consider "Short i" to be a palatalized consonant, unlike its semivowel status in English and French.</td></tr>
+						<tr><td>11</td><td><strong>Й й</strong></td><td>и краткое <code>[ˈi ˈkrɑt kʌ jɪ]</code></td><td>consonant</td><td><code>[j]</code></td><td>The palatal glide. Russians consider “Short i” to be a palatalized consonant, unlike its semivowel status in English and French.</td></tr>
 						<tr><td>12</td><td><strong>К к</strong></td><td>ка <code>[kɑ]</code></td><td>consonant</td><td><code>[k]</code></td><td>Voiceless velar plosive.</td></tr>
 						<tr><td>13</td><td><strong>Л л</strong></td><td>эл <code>[ɛɫ]</code></td><td>consonant</td><td><code>[l]</code> / <code>[ɫ]</code></td><td>Two forms: either palatalized <code>[lʲ]</code> or dark <code>[ɫ]</code>. Context determines which.</td></tr>
 						<tr><td>14</td><td><strong>М м</strong></td><td>эм <code>[ɛm]</code></td><td>consonant</td><td><code>[m]</code></td><td>Bilabial nasal.</td></tr>
@@ -2186,7 +2189,7 @@
 						<tr><td>33</td><td><strong>Я я</strong></td><td>я <code>[jɑ]</code></td><td>vowel</td><td><code>[jɑ]</code></td><td>Iotated vowel. After a consonant, the <code>[j]</code> is absorbed as palatalization.</td></tr>
 						<tr><td>—</td><td><strong>Ѣ ѣ</strong></td><td>ять <code>[jatʲ]</code></td><td>obsolete</td><td>→ Е е</td><td>Pre-1918. Substitute its modern counterpart.</td></tr>
 						<tr><td>—</td><td><strong>Ѳ ѳ</strong></td><td>фита <code>[fʲi ˈtɑ]</code></td><td>obsolete</td><td>→ Ф ф</td><td>Pre-1918. Substitute its modern counterpart.</td></tr>
-						<tr><td>—</td><td><strong>І і</strong></td><td>и десятеричное <code>[ˈi dʲi sʲi tʲi ˈrʲitʃʲ nʌ jɪ]</code></td><td>obsolete</td><td>→ И и</td><td>Pre-1918. "Decimal i." Substitute its modern counterpart.</td></tr>
+						<tr><td>—</td><td><strong>І і</strong></td><td>и десятеричное <code>[ˈi dʲi sʲi tʲi ˈrʲitʃʲ nʌ jɪ]</code></td><td>obsolete</td><td>→ И и</td><td>Pre-1918. “Decimal i.” Substitute its modern counterpart.</td></tr>
 						<tr><td>—</td><td><strong>Ѵ ѵ</strong></td><td>ижица <code>[ˈi ʒɨ tsʌ]</code></td><td>obsolete</td><td>→ И и</td><td>Pre-1918. Rare even before the reform. Substitute its modern counterpart.</td></tr>
 						</tbody>
 						</table>
@@ -2267,7 +2270,7 @@
 
 						<p>Two Cyrillic letters produce no sound of their own.</p>
 
-						<p><strong>⟨Ь⟩ (мягкий знак, the soft sign)</strong> palatalizes ('softens') the consonant that precedes it. When you see ⟨Ь⟩ after a consonant, the consonant gains a secondary articulation: the tongue blade rises toward the hard palate just as if we are going to sing the vowel <code>[i]</code>. This is the single most important function marker in Russian orthography. We describe the physical process of palatalization and its broader consequences in Section 6.</p>
+						<p><strong>⟨Ь⟩ (мягкий знак, the soft sign)</strong> palatalizes (‘softens’) the consonant that precedes it. When you see ⟨Ь⟩ after a consonant, the consonant gains a secondary articulation: the tongue blade rises toward the hard palate just as if we are going to sing the vowel <code>[i]</code>. This is the single most important function marker in Russian orthography. We describe the physical process of palatalization and its broader consequences in Section 6.</p>
 
 						<p><strong>⟨Ъ⟩ (твёрдый знак, the hard sign)</strong> appears between a prefix and an iotated vowel (⟨е⟩, ⟨ё⟩, ⟨ю⟩, ⟨я⟩). Before the 1918 spelling reform, it also closed every word that ended in a hard consonant, so older scores are full of final hard signs. The hard sign prevents iotated vowels from palatalizing the preceding consonant, preserving a boundary. You will encounter ⟨Ъ⟩ far less often than ⟨Ь⟩.</p>
 
@@ -2754,13 +2757,13 @@
 
 						<h4 id="learn-u1-try">Try This</h4>
 
-						<p>Paste your Russian text into POEM, in INPUT. You might try the opening of Musorgsky’s "Где ты, звёздочка?" or a few lines from any song in your repertoire.</p>
+						<p>Paste your Russian text into POEM, in INPUT. You might try the opening of Musorgsky’s “Где ты, звёздочка?” or a few lines from any song in your repertoire.</p>
 
 						<p>Look at the three lines <em>Ilya</em> produces: IPA, Cyrillic, and translation gloss. You can already begin to match what you see in the IPA line to the anchors you have just learned. Some letters will have transformed: an unstressed ⟨О⟩ may appear as <code>[ʌ]</code> rather than the <code>[o]</code> you met in the table above. A consonant before ⟨Е⟩ may carry a palatalization marker, <code>[ʲ]</code>, which was not demonstrated in the default anchor.</p>
 
 						<p>Those transformations are the subject of Sections 2 through 7.</p>
 
-						<p><em>Sources:</em> Craig M. Grayson, "Russian Lyric Diction" (D.M.A. dissertation, University of Washington, 2012), Ch. 2, Appendices B and D. Ken Griffiths, Russian Alphabet Song, arr. Dann Mitton (2017). Irena Yanushevskaya and Daniel Bunčić, "Russian," <em>Journal of the International Phonetic Association</em> 45/2 (2015).</p>
+						<p><em>Sources:</em> Craig M. Grayson, “Russian Lyric Diction” (D.M.A. dissertation, University of Washington, 2012), Ch. 2, Appendices B and D. Ken Griffiths, Russian Alphabet Song, arr. Dann Mitton (2017). Irena Yanushevskaya and Daniel Bunčić, “Russian,” <em>Journal of the International Phonetic Association</em> 45/2 (2015).</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
 						</section>
@@ -3457,7 +3460,7 @@
 						<tr><td>⟨ю⟩ palatalizes + /u/</td><td>⟨у⟩ does not palatalize; same vowel</td><td>Palatalizes the preceding consonant; the vowel sounds /u/ (stressed or unstressed).</td><td>тюк /tʲuk/ (“bale”) vs тук /tuk/ (“knock”)</td></tr>
 						<tr><td>⟨и⟩ palatalizes + /i/</td><td>⟨ы⟩ /ɨ/ after hard consonant</td><td>Palatalizes the preceding consonant; the vowel sounds /i/.</td><td>мир /mʲir/ (“world”)</td></tr>
 						<tr><td>⟨ь⟩ (soft sign)</td><td>⟨ъ⟩ (hard sign)</td><td>Palatalizes the consonant to its left. Produces no sound of its own.</td><td>мать /mɑtʲ/ (“mother”) vs подъезд /pɑdˈjɛst/</td></tr>
-						<tr><td>⟨ч⟩, ⟨щ⟩ (always-soft)</td><td>⟨ж⟩, ⟨ш⟩, ⟨ц⟩ (always-hard)</td><td>Inherently palatalized; may palatalize many (but not all) preceding consonants in a cluster.</td><td>мальчик /ˈmɑlʲtʃʲɪk/ (“boy”)</td></tr>
+						<tr><td>⟨ч⟩, ⟨щ⟩ (always-soft)</td><td>⟨ж⟩, ⟨ш⟩, ⟨ц⟩ (always-hard)</td><td>Inherently palatalized; may palatalize many (but not all) preceding consonants in a cluster.</td><td>мальчик /ˈmɑlʲtʃʲik/ (“boy”)</td></tr>
 						<tr><td>Already-palatalized consonant</td><td>—</td><td>Spreads palatalization leftward through a cluster (regressive assimilation), until a boundary stops it.</td><td>гость /ɡosʲtʲ/ (“guest”)</td></tr>
 						</tbody>
 						</table>
@@ -3946,6 +3949,8 @@
 						</tbody>
 						</table>
 
+						<!-- DRAFT, NOT RULED (lane 201). -->
+						<p>The table gives these words as Grayson prints them. For ⟨-ский⟩, <em>Ilya</em> writes <code>/skɨj/</code>, the reading described in Section 6, so TEXT shows голландский as <code>[ɡɑ ˈɫɑns kɨj]</code>.</p>
 						<p><strong>сердце</strong> [ˈsʲɛrtsɨ] (<em>heart</em>): the ⟨д⟩ is silent.</p>
 						<p><strong>поздно</strong> [ˈpoznʌ] (<em>late</em>): the ⟨д⟩ is silent.</p>
 						<p><strong>солнце</strong> [ˈsontsɨ] (<em>sun</em>): the ⟨л⟩ is silent.</p>
@@ -3983,9 +3988,10 @@
 						<thead><tr><th>Cluster</th><th>Reading</th><th>Examples</th></tr></thead>
 						<tbody>
 						<tr><td>⟨чн⟩</td><td><code>/ʃn/</code></td><td>скучный <code>/ˈsku ʃnɨj/</code>, скучно <code>/ˈsku ʃnʌ/</code>, конечно <code>/kɑ ˈɲɛ ʃnʌ/</code></td></tr>
-						<tr><td>⟨чт⟩</td><td><code>/ʃt/</code></td><td>что <code>/ʃto/</code>, чтобы <code>/ˈʃto bɨ/</code>, ничто <code>/ɲɪ ˈʃto/</code></td></tr>
+						<tr><td>⟨чт⟩</td><td><code>/ʃt/</code></td><td>что <code>/ʃto/</code>, чтобы <code>/ˈʃto bɨ/</code>, ничто <code>/ɲi ˈʃto/</code></td></tr>
 						</tbody>
 						</table>
+						<!-- ничто: [i], not the [ɪ] of Grayson p. 240. ⟨и⟩ is /i/ stressed or not (p. 101), and the engine prints [i]. NOT RULED (lane 201). -->
 
 						<!-- конечный: [e], not Grayson p. 239’s [ɛ]. His interpalatal fronting rule (p. 125) fronts stressed /ɛ/ before a palatalized consonant, and he flags his exceptions; Dann ruled the p. 239 [ɛ] a slip (2026-12-14). The engine prints [e]. -->
 						<p>конечный keeps <code>/tʃʲ/</code>: <code>/kɑ ˈɲetʃʲ nɨj/</code>. нечто keeps <code>/tʃʲ/</code>: <code>/ˈɲetʃʲ tʌ/</code>. Each rule applies word by word.</p>

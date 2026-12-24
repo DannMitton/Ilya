@@ -6,6 +6,7 @@
  * (`handleHeadingNavigate`) and to the deep link in `routes/+page.svelte`, its two callers.
  */
 
+import { calmScroll } from './calm-scroll';
 import { revealScreenOf } from './reading-screens.svelte';
 
 export { readingArrival } from './reading-screens.svelte';
@@ -35,7 +36,7 @@ export function scrollToAnchor(id: string, smoothFirst = true) {
 		}
 		const shown = revealScreenOf(el);
 		target = shown.target;
-		snap(smoothFirst && !shown.switched ? 'smooth' : 'auto');
+		snap(smoothFirst && !shown.switched ? calmScroll() : 'auto');
 		// Corrective re-snaps: font swap and late layout shift the
 		// target after the first scroll. Instant, so they only close
 		// the residual gap rather than re-animating.

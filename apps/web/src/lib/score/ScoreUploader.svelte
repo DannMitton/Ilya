@@ -71,12 +71,12 @@
 	import { restoreStoredScan, type KeptReading } from '$lib/omr/restore';
 	import WaitBar from '$lib/components/WaitBar.svelte'; // lane 147: the reader's wait in the drawer, the one exposed progressbar
 	import { formatLabelKey } from './format-label';
+	import { classify } from './ingest-error-copy';
 	import {
 		ingestReadingAsBefore,
 		ingestScoreFile,
 		fidelityBanner,
 		type IngestedScore,
-		type IngestError,
 		type IngestOutcome,
 	} from './ingestion/ingest';
 	import { detectScoreFormat, isHeifImage, SNIFF_LENGTH } from './ingestion/format-detection';
@@ -133,9 +133,11 @@
 		 * reading until the dictionary it judges against has actually loaded.
 		 */
 		loaderState: LoaderState;
+		/** The Loupe is open on the page: a scan read again behind it waits to replace the score. */
+		loupeOpen?: boolean;
 	}
 
-	let { language, oningested, onreading, restore = null, onpoem, loaderState }: Props = $props();
+	let { language, oningested, onreading, restore = null, onpoem, loaderState, loupeOpen = false }: Props = $props();
 
 	const T = (key: string) => t(key, language);
 
@@ -176,7 +178,26 @@
 	const getReader = (): WorkerScoreReader => (reader ??= new WorkerScoreReader());
 	let converter: WebmscoreMsczConverter | null = null;
 	const getConverter = (): WebmscoreMsczConverter => (converter ??= new WebmscoreMsczConverter());
+	/** This component belongs to one song (`{#key doc.id}`): what it is still reading when the singer opens another must not arrive there. */
+	let gone = false;
+	/** Files dropped so far: a stored scan being read again gives way to the first. */
+	let drops = 0;
+	let whenLoupeCloses: (() => void) | null = null;
+	$effect(() => {
+		if (!loupeOpen) whenLoupeCloses?.();
+	});
+	/** The reading behind the page is over, unless a dropped file has taken the drawer. */
+	const leave = () => {
+		if (gone || drops > 0) return;
+		readingWait.cancel();
+		reset();
+	};
+	$effect(() => {
+		if (restore === null) untrack(leave); // the score was cleared while its scan was being read again
+	});
 	onDestroy(() => {
+		gone = true;
+		if (ui.kind === 'busy') readingWait.cancel();
 		reader?.dispose();
 		converter?.dispose();
 	});
@@ -200,6 +221,7 @@
 	 * through to the score route and earns that route's own named refusal.
 	 */
 	export async function take(file: File): Promise<void> {
+		drops++;
 		const kind = await readableKind(file);
 		if (kind === null) {
 			await handleFile(file);
@@ -220,6 +242,7 @@
 			await readScanAsScore(file, kind, {
 				busy: (key) => (ui = { kind: 'busy', label: '', key }),
 				ingest: async (xml, reading) => {
+					if (gone) return;
 					await handleFile(xml);
 					if (ui.kind === 'arrived') ui = { ...ui, scanKind: kind };
 					announceArrival({ file, reading });
@@ -476,7 +499,7 @@
 			ui = { kind: 'arrived', ingested: outcome.ingested, file };
 			return;
 		}
-		const c = classify(outcome.error, isMscz);
+		const c = classify(outcome.error, isMscz, T);
 		ui = c.soon ? { kind: 'soon', message: c.message } : { kind: 'error', message: c.message };
 	}
 
@@ -498,7 +521,7 @@
 	 * and this instant arrival does not.
 	 */
 	function announceArrival(scan?: { file: File; reading: KeptReading }): void {
-		if (ui.kind !== 'arrived') return;
+		if (gone || ui.kind !== 'arrived') return;
 		oningested(ui.ingested, ui.file, 'upload', undefined, scan);
 	}
 	/**
@@ -510,12 +533,29 @@
 	 */
 	onMount(async () => {
 		if (!restore) return;
+		const mine = restore;
+		const stale = () => gone || drops > 0 || restore !== mine;
+		const arrive = () => {
+			if (ui.kind !== 'arrived' || stale()) return;
+			// 'restore', not 'upload': these bytes CAME from the vault, and are not written back.
+			oningested(ui.ingested, ui.file, 'restore');
+			reset();
+		};
 		const file = new File([restore.bytes], restore.fileName);
 		const kind = await readableKind(file);
 		if (kind !== null) {
 			// A stored scan is read by homr.
 			await restoreStoredScan(file, kind, restore.reading, {
 				busy: (key) => (ui = { kind: 'busy', label: '', key }),
+				show: async (xml) => {
+					await handleFile(xml);
+					const arrived = ui.kind === 'arrived';
+					arrive();
+					return arrived;
+				},
+				settled: () => (loupeOpen ? new Promise((resolve) => (whenLoupeCloses = resolve)) : Promise.resolve()),
+				stale,
+				leave,
 				ingest: async (xml, kept) => {
 					await handleFile(xml);
 					// N.204: the page compares the song's words with the reading they came from (`saved-scan-seat.ts`), and needs them transcribed.
@@ -531,11 +571,7 @@
 			await handleFile(file);
 		}
 		// This path calls `oningested` itself and resets to `idle`, unlike an upload's `announceArrival` (N.145).
-		if (ui.kind === 'arrived') {
-			// 'restore', not 'upload': these bytes CAME from the vault, and are not written back.
-			oningested(ui.ingested, ui.file, 'restore');
-			reset();
-		}
+		arrive();
 		// A stored source that no longer parses leaves its own error on screen: the song is still there, the score is not.
 	});
 
@@ -545,71 +581,6 @@
 	}
 
 	/* ── Presentation mappings ──────────────────────────────────────── */
-
-	/** Map a typed ingest error to user copy, and flag the "coming soon" cases
-	 *  so they render as a calm note rather than an error. CONVERSION_FAILED
-	 *  and WASM_LOAD_FAILED are shared between the denigma (.musx) and
-	 *  webmscore (.mscz) paths, so the dropped file's kind picks the copy. */
-	function classify(err: IngestError, isMscz = false): { soon: boolean; message: string } {
-		switch (err.code) {
-			case 'DETECTION_FAILED': {
-				const f = err.failure;
-				switch (f.kind) {
-					case 'pre-2014-finale':
-						return { soon: false, message: T('upload.err.mus') };
-					case 'midi':
-						return { soon: false, message: T('upload.err.midi') };
-					case 'json-not-mnx':
-						return { soon: false, message: T('upload.err.jsonNotMnx') };
-					case 'xml-not-musicxml': {
-						const base = T('upload.err.xmlNotMusicxml');
-						return {
-							soon: false,
-							message: f.rootElement
-								? `${base} ${T('upload.err.xmlRootIs').replace('%s', f.rootElement)}`
-								: base,
-						};
-					}
-					case 'zip-unrecognised':
-						return { soon: false, message: T('upload.err.zipUnrecognised') };
-					default:
-						return { soon: false, message: T('upload.err.unrecognised') };
-				}
-			}
-			case 'CONTAINER_UNREADABLE':
-				return {
-					soon: false,
-					message: T(err.container === 'mxl' ? 'upload.err.mxlUnreadable' : 'upload.err.msczUnreadable'),
-				};
-			case 'MXL_NO_ROOTFILE':
-				return { soon: false, message: T('upload.err.mxlNoRootfile') };
-			case 'INVALID_MNX_JSON':
-				return { soon: false, message: T('upload.err.invalidMnxJson') };
-			case 'PARSE_FAILED':
-				return { soon: false, message: T('upload.err.parseFailed') };
-			case 'MSCZ_CONVERTER_UNAVAILABLE':
-				return { soon: true, message: T('upload.soon.mscz') };
-			case 'PAGE_READER_UNAVAILABLE':
-				return { soon: false, message: T('upload.err.readerLoadFailed') };
-			case 'CONVERSION_FAILED':
-				return {
-					soon: false,
-					message: T(isMscz ? 'upload.err.msczConversionFailed' : 'upload.err.conversionFailed'),
-				};
-			case 'WASM_LOAD_FAILED':
-				return {
-					soon: false,
-					message: T(isMscz ? 'upload.err.msczWasmLoadFailed' : 'upload.err.wasmLoadFailed'),
-				};
-			case 'SCORE_TOO_LARGE_FOR_DEVICE':
-				return {
-					soon: false,
-					message: `${T('upload.err.tooLarge')}${err.suggestedAction ? ` ${err.suggestedAction}` : ''}`,
-				};
-			default:
-				return { soon: false, message: T('upload.err.unrecognised') };
-		}
-	}
 
 	const bannerTier = $derived(
 		ui.kind === 'arrived' && !bannerDismissed ? fidelityBanner(ui.ingested.provenance) : null

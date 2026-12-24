@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
+import { t } from '$lib/i18n';
 import type { ParsedScore, Pitch, TranspositionCandidate, VocalLineEvent, VoiceProfileSnapshot } from '@ilya/score-parser';
 import {
-	bandLine,
 	cleanerTwin,
 	commitStop,
 	countLines,
@@ -60,10 +60,10 @@ describe('the Transposition ruler, named', () => {
 		expect(readout({ semitones: 0, fifths: 2 }, D_MAJOR, B_MAJOR, 'en')).toBe('D major');
 	});
 
-	it('says the key on the Piece band, as printed and transposed', () => {
-		expect(bandLine(null, D_MAJOR, 'en')).toEqual({ before: 'Key: ', key: 'D major', after: ', as printed', transposed: false });
-		expect(bandLine(B_MAJOR, D_MAJOR, 'fr')).toEqual({ before: 'Tonalité : ', key: 'si majeur', after: ', après transposition', transposed: true });
-		expect(bandLine({ semitones: 0, fifths: 2 }, D_MAJOR, 'en').transposed).toBe(false);
+	it('says the KEY receipt in the words Dann ruled, feminine in French, with « armure » where no mode is stated', () => {
+		const words = (lang: 'en' | 'fr') => ['label', 'labelSignature', 'printed', 'transposed'].map((k) => t(`intake.key.${k}`, lang));
+		expect(words('en')).toEqual(['KEY', 'KEY', 'printed', 'transposed']);
+		expect(words('fr')).toEqual(['TONALITÉ', 'ARMURE', 'imprimée', 'transposée']);
 	});
 
 	it('prints the header of drawing r4, plate 3, in both languages, and nothing as printed', () => {
@@ -97,7 +97,7 @@ describe('the Transposition ruler, named', () => {
 		expect(stopLabel(down3, sig!, 'en')).toBe('4\u266f');
 		expect(stopLabel(homeStop(sig!), sig!, 'en')).toBe('1\u266f');
 		expect(wordedTonic(down3, sig!, 'fr')).toBe('4 di\u00e8ses');
-		expect(bandLine(down3, sig!, 'en')).toEqual({ before: 'Key signature: ', key: '4 sharps', after: ', transposed', transposed: true });
+		expect(keyWords(stopKey(down3, sig!), 'en')).toBe('4 sharps');
 		expect(pageHeader(down3, sig!, 'en')).toBe('Transposed down a minor third, at the singer\u2019s choice.');
 	});
 

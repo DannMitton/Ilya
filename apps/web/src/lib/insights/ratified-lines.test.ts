@@ -476,19 +476,19 @@ describe('row 167: the borrowing strings (Dann 2026-11-19)', () => {
 });
 
 describe('row 167: the Guide passage is seated whole, EN (09:42) and FR (09:52)', () => {
-	const EN = 'When Ilya has not yet heard your voice, it starts from published resonance values for your voice type. For contralto, countertenor, and bass-baritone there are none. Nineteen sources were read in full, and none gives them. Ilya will not invent them. It borrows instead from the nearest voice it can defend, and says so on the page every time: mezzo-soprano for a contralto, bass for a bass-baritone, and the mezzo and tenor staff for a countertenor, because resonance follows the length of the tract rather than the range sung. If you have not named a type, Ilya starts from the middle of its five staves. These are working concessions, not findings. Every borrowed value is marked as a stand-in, every one is replaced the moment you sample that vowel yourself, and each will give way to measured values when peer-reviewed ones are published.';
-	const FR = 'Tant qu’Ilya n’a pas entendu votre voix, il part des valeurs de résonance publiées pour votre type de voix. Pour le contralto, le contre-ténor et le baryton-basse, il n’en existe aucune. Dix-neuf sources ont été lues intégralement, et aucune ne les donne. Ilya ne les inventera pas. Il emprunte plutôt à la voix la plus proche qu’il puisse défendre, et le dit sur la page chaque fois : mezzo-soprano pour un contralto, basse pour un baryton-basse, et la portée mezzo et ténor pour un contre-ténor, car la résonance suit la longueur du conduit vocal plutôt que l’étendue chantée. Si vous n’avez indiqué aucun type, Ilya part du milieu de ses cinq portées. Ce sont des concessions de travail, et non des constats. Chaque valeur empruntée est signalée comme valeur par défaut, chacune est remplacée dès que vous échantillonnez vous-même la voyelle, et toutes céderont la place à des valeurs mesurées lorsque des valeurs évaluées par les pairs seront publiées.';
+	const EN = 'When Ilya has not yet heard your voice, it starts from published resonance values for your voice type. For contralto, countertenor, and bass-baritone there are none. Nineteen sources were read in full, and none gives them. Ilya will not invent them. It borrows instead from the nearest voice it can defend, and says so on the page every time: mezzo-soprano for a contralto, bass for a bass-baritone, and the mezzo and tenor values for a countertenor, because resonance follows the length of the tract rather than the range sung. If you have not named a type, Ilya starts from the middle of its five sets of research-based values. These are working concessions, not findings. Every borrowed value is marked as a stand-in, every one is replaced the moment you sample that vowel yourself, and each will give way to measured values when peer-reviewed ones are published.';
+	const FR = 'Tant qu’Ilya n’a pas entendu votre voix, il part des valeurs de résonance publiées pour votre type de voix. Pour le contralto, le contre-ténor et le baryton-basse, il n’en existe aucune. Dix-neuf sources ont été lues intégralement, et aucune ne les donne. Ilya ne les inventera pas. Il emprunte plutôt à la voix la plus proche qu’il puisse défendre, et le dit sur la page chaque fois : mezzo-soprano pour un contralto, basse pour un baryton-basse, et les valeurs mezzo et ténor pour un contre-ténor, car la résonance suit la longueur du conduit vocal plutôt que l’étendue chantée. Si vous n’avez indiqué aucun type, Ilya part du milieu de ses cinq séries de valeurs fondées sur la recherche. Ce sont des concessions de travail, et non des constats. Chaque valeur empruntée est signalée comme valeur par défaut, chacune est remplacée dès que vous échantillonnez vous-même la voyelle, et toutes céderont la place à des valeurs mesurées lorsque des valeurs évaluées par les pairs seront publiées.';
 	const passage = (lang: 'en' | 'fr') => {
 		const m = branches[lang].match(/<p id="guide-markup-stand-ins">([\s\S]*?)<\/p>/);
 		return m ? m[1].replace(/<\/?em>/g, '') : '';
 	};
-	it('English: the passage, nothing struck, the sentence about the middle of the five staves included', () => {
+	it('English: the passage, nothing struck, the sentence about the middle of the five sets included', () => {
 		expect(passage('en')).toBe(EN);
-		expect(passage('en')).toContain('If you have not named a type, Ilya starts from the middle of its five staves.');
+		expect(passage('en')).toContain('If you have not named a type, Ilya starts from the middle of its five sets of research-based values.');
 	});
 	it('French: the passage, nothing struck, with U+2019 apostrophes and U+00A0 before the colon', () => {
 		expect(passage('fr')).toBe(FR);
-		expect(passage('fr')).toContain('Si vous n’avez indiqué aucun type, Ilya part du milieu de ses cinq portées.');
+		expect(passage('fr')).toContain('Si vous n’avez indiqué aucun type, Ilya part du milieu de ses cinq séries de valeurs fondées sur la recherche.');
 		expect(passage('fr')).toContain('chaque fois\u00a0: mezzo-soprano');
 	});
 	it('carries its anchor in both languages, and the id is the one the link will point at', () => {
@@ -551,13 +551,13 @@ describe('ratified strophic verse strings (strophic lane A, 2026-11-12 12:58)', 
 describe('N.202: the Guide says which Ilya this is, and how to cite it', () => {
 	const NB = '\u00a0';
 	const pins: Array<['en' | 'fr', string]> = [
-		['en', '<h4 id="guide-version">Which Ilya is this?</h4>'],
+		['en', '<h4 id="guide-version">Which <em>Ilya</em> is this?</h4>'],
 		['en', '<p>This is <em>Ilya</em> {ILYA_VERSION}, a public beta. The letter advances with each public release. The footer of every TEXT, MELODY, and INSIGHTS page you print carries the same name, so a page can be traced to the release that made it. Report adds the build to every problem it sends: {ILYA_BUILD}.</p>'],
-		['en', '<h4 id="guide-cite">How do I cite Ilya?</h4>'],
+		['en', '<h4 id="guide-cite">How do I cite <em>Ilya</em>?</h4>'],
 		['en', '<p>Name the release that the footer of your page prints: Mitton, Dann. {ILYA_VERSION_YEAR}. <em>Ilya</em> {ILYA_VERSION}. https://ilya.dannmitton.com.</p>'],
-		['fr', '<h4 id="guide-version">De quelle version d’Ilya s’agit-il?</h4>'],
+		['fr', '<h4 id="guide-version">De quelle version d’<em>Ilya</em> s’agit-il?</h4>'],
 		['fr', `<p>Vous utilisez <em>Ilya</em> {ILYA_VERSION}, une bêta publique. La lettre avance à chaque nouvelle version publique. Le pied de chaque page de TEXTE, de CHANT et d’APERÇUS que vous imprimez porte le même nom${NB}: une page peut ainsi être rattachée à la version qui l’a produite. Signaler joint la compilation à chaque signalement${NB}: {ILYA_BUILD}.</p>`],
-		['fr', '<h4 id="guide-cite">Comment citer Ilya?</h4>'],
+		['fr', '<h4 id="guide-cite">Comment citer <em>Ilya</em>?</h4>'],
 		['fr', `<p>Nommez la version qu’imprime le pied de votre page${NB}: MITTON, Dann. {ILYA_VERSION_YEAR}. <em>Ilya</em> {ILYA_VERSION}. https://ilya.dannmitton.com.</p>`],
 	];
 	for (const [lang, text] of pins) {
@@ -606,12 +606,12 @@ describe('ratified Guide paragraphs (lane 87, resonance)', () => {
 
 	it('paragraph 1, English: how Ilya reads your vowel', () => {
 		expect(seated(en, 'guide-markup-how-ilya-reads')).toBe(
-			'How Ilya reads your vowel. You sing each vowel in vocal fry, maintaining the shape of your vocal tract, and Ilya reads the resonances that shape makes. From your takes it builds your resonance profile. Ilya reads each take fifteen times over, each one made for a different length of vocal tract, and keeps the reading whose resonances stay steadiest from the beginning of the note to the end.',
+			'How Ilya reads your vowel. You intone each vowel in vocal fry, maintaining the shape of your vocal tract, and Ilya reads the resonances that shape makes. From your takes it builds your resonance profile. Ilya reads each take fifteen times over, each one made for a different length of vocal tract, and keeps the reading whose resonances stay steadiest from the beginning of the note to the end.',
 		);
 	});
 	it('paragraph 1, French: the same, in his rewrite', () => {
 		expect(seated(fr, 'guide-markup-how-ilya-reads')).toBe(
-			'Comment Ilya lit votre voyelle. Vous chantez chaque voyelle en friture vocale, en gardant la forme de votre conduit vocal, et Ilya lit les résonances que cette forme produit. À partir de vos prises, Ilya établit votre profil de résonances. Ilya lit chaque prise quinze fois, chaque lecture étant faite pour une longueur de conduit vocal différente, et retient celle dont les résonances restent les plus stables du début à la fin de la note.',
+			'Comment Ilya lit votre voyelle. Vous produisez chaque voyelle en friture vocale, en gardant la forme de votre conduit vocal, et Ilya lit les résonances que cette forme produit. À partir de vos prises, Ilya établit votre profil de résonances. Ilya lit chaque prise quinze fois, chaque lecture étant faite pour une longueur de conduit vocal différente, et retient celle dont les résonances restent les plus stables du début à la fin de la note.',
 		);
 	});
 	it('paragraph 2, English: the method is published work, with a U+2019 apostrophe', () => {

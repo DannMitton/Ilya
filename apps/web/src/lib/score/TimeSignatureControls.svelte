@@ -187,7 +187,7 @@
 	}
 
 	.ts-hit:focus-visible {
-		outline: 2px solid var(--lavender);
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
 	}
 
@@ -350,7 +350,7 @@
 	.apply:focus-visible,
 	.cancel:focus-visible,
 	.field input:focus-visible {
-		outline: 2px solid var(--lavender);
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
 	}
 

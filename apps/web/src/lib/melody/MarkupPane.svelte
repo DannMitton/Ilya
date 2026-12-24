@@ -99,7 +99,7 @@
 	import { createNoteKeys, noteNames, seatNotes } from './note-keys';
 	import { gateBand, gatedLines } from '$lib/analysis/gates';
 	import NotesColumn from './NotesColumn.svelte';
-	import ScoreControls from '$lib/score/ScoreControls.svelte';
+	import ScoreControls from '$lib/score/ScoreControls.svelte'; import KeySignatureTap from './KeySignatureTap.svelte';
 	import { planNotes, type NotesMeasure } from './notes-pages';
 
 	interface Props {
@@ -895,7 +895,7 @@
 	const tabName = $derived(T('tab.markedScore'));
 </script>
 
-<ScoreControls {language} pages={scorePages} />
+<ScoreControls {language} pages={scorePages} />{#if keyRuler}<KeySignatureTap {keyRuler} {language} pages={scorePages} />{/if}
 <PageFit fit={isMobile} pageWidth={dims.width}>
 	{#snippet content()}
 {#if scorePages && scorePages.length > 0}

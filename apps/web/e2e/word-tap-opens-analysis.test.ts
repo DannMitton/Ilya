@@ -29,6 +29,17 @@ test.describe('a word tap, desktop', () => {
 		await expect(band(page, 'Analysis')).toHaveAttribute('aria-expanded', 'true');
 	});
 
+	test('keeps the count of words to verify in sight while ANALYSIS is open, and takes it away when the last is settled', async ({ page }) => {
+		const count = page.locator('.group-analysis .band-state');
+		await expect(count).toHaveText('1 to verify');
+		await word(page, '1-1').click();
+		await expect(band(page, 'Analysis')).toHaveAttribute('aria-expanded', 'true');
+		await expect(count).toHaveText('1 to verify');
+		await page.getByRole('button', { name: 'Stress on this syllable' }).first().click();
+		await page.locator('.stress-chooser .provenance-choice').first().click();
+		await expect(count).toHaveCount(0);
+	});
+
 	test('marks the tapped word alone, and the mark does not print', async ({ page }) => {
 		await expect(page.locator('.paper-container .word-stack.selected')).toHaveCount(0);
 		await word(page, '0-1').click();

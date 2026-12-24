@@ -6,11 +6,11 @@
  * three times more: is it on the exact list (`exact-words.ts`), does the dictionary list it under a marked spelling (`markedTwin`), and
  * is it a form of a word the dictionary does list (`wordTwin`)?
  *
- * TWO LIMITS, both on purpose. A word that already has a stress is returned untouched. And only the word being transcribed is asked
+ * TWO LIMITS, both on purpose. A word that already has a stress of its own is returned untouched. And only the word being transcribed is asked
  * about, never the "is this a word?" probe that typed hyphens and scan repairs use (`knownForm`), so what those decide does not move.
  */
 import { GraysonEngine, type StressLookupResult } from '@ilya/phonology';
-import { correctedWord, countModernVowelLetters, exactWord, hasAbolishedLetter, lookupFullEntry, markedTwin, restoreCasing, wordTwin } from '@ilya/dictionary';
+import { correctedWord, countModernVowelLetters, EXACT_WORDS, exactWord, hasAbolishedLetter, lookupFullEntry, markedTwin, restoreCasing, wordTwin } from '@ilya/dictionary';
 
 interface Reading {
 	bareWord: string;
@@ -23,9 +23,17 @@ const LETTERS_AND_HYPHEN = /[^\p{L}-]/gu;
 /** The reading, with its stress settled where the exact list or a listed twin can settle it. */
 export function settleStress<T extends Reading>(read: T): T {
 	const { lookup } = read;
-	if (lookup && lookup.stress != null && lookup.stress >= 0 && lookup.stress < Math.max(1, countModernVowelLetters(read.bareWord))) return read;
 	const printed = read.bareWord.normalize('NFC').replace(LETTERS_AND_HYPHEN, '');
 	const word = printed.toLowerCase();
+	if (lookup && lookup.stress != null && lookup.stress >= 0 && lookup.stress < Math.max(1, countModernVowelLetters(read.bareWord))) {
+		// A stress lent by another form (`poetic-normalizer.ts`: лия from лья) is a general rule's, so the exact list outranks it.
+		// The lent meaning goes too, where the list names another headword (гнуся is from гнусить, not гнуться).
+		const own = read.normalizedToForm !== null && !hasAbolishedLetter(word) ? exactWord(printed) : null;
+		if (!own || own.stress === lookup.stress) return read;
+		const source = EXACT_WORDS.find(([w]) => w.replaceAll('\u0301', '').toLowerCase() === own.word)?.[1] ?? '';
+		const another = /^[\p{L}-]+$/u.test(source) && source.toLowerCase() !== lookup.lemma;
+		return { ...read, lookup: { ...lookup, stress: own.stress, ...(another && { gloss: '', pos: '', lemma: '' }) }, ...(another && { normalizedToForm: null }) };
+	}
 	// An abolished letter left in place is a word Ilya abstains on (`pipeline.ts`); a clitic has no stress to find.
 	if (!word || hasAbolishedLetter(word) || GraysonEngine.cliticData.has(word)) return read;
 

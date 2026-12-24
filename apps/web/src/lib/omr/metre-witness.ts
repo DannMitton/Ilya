@@ -44,6 +44,17 @@
  *   metre takes over again at the return (`until`). A bar cannot add up to
  *   two metres of different lengths, so the bar names the return.
  *
+ * - **The other staves (Dann, 2026-12-24: known errors are settled inside
+ *   Ilya before the page reaches the singer).** homr reads the piano's staves
+ *   apart from the voice's. Where a bar of the voice does not add up to the
+ *   metre in force, and every piano staff with a note in that bar comes to the
+ *   voice's own length, two readings agree that the bar is that long, so the
+ *   metre changed there and the reader missed it (Glazunov op. 27 no. 2, whose
+ *   5/4, 6/4, and 3/2 alternate; Rachmaninoff op. 14 no. 2, bar 6). One such
+ *   bar is then enough (`settleMetres`). Where the piano comes to the metre
+ *   and the voice does not, the voice was misread, or the edition itself is
+ *   short, and nothing is stated here.
+ *
  * Bar lengths are in quarter notes. Cut C is 2/2, four quarters.
  */
 
@@ -238,4 +249,107 @@ export function witness(
 		return { stated: false, why: `${show(off)} quarters, not ${L.n}/${L.d}` };
 	}
 	return { stated: true, why: `${first.length} bars add up to ${lab}` };
+}
+
+const lowerOf = (lab: string): number => (lab === 'C' ? 4 : lab === 'cut' ? 2 : Number(lab.split('/')[1]));
+
+/**
+ * A signature the reader saw where homr, in its own reading, read one with the same lower figure: two readings of one
+ * printed sign, so the bar it opens need not be countable. It is stated where that bar comes to it, tuplets found under
+ * it included (Mussorgsky, *Sunless* 3: 3/2 for bar 36 alone, C at bar 37, both bars of triplets homr left in part unmarked).
+ */
+export function twoReaders(lab: string, lower: number | null, bar: BarFacts | undefined): Verdict | null {
+	const own = lowerOf(lab);
+	if (lower !== own || !bar || !qEq(bar.len, lengthOf(lab))) return null;
+	return { stated: true, why: `homr read a signature over ${own} there too, and the bar comes to ${lab}` };
+}
+
+/** The length on which a bar's other staves agree (`staffLengths`), or null: none there, or staves that differ. */
+export const agreed = (staves: readonly Q[]): Q | null => (staves.length > 0 && staves.every((l) => qEq(l, staves[0])) ? staves[0] : null);
+
+/**
+ * For each bar of a page, the length of every staff below the voice's with a pitched note in it; none for a part with a
+ * different count of bars. A staff that only rests is not counted, because homr writes a bar's rest as a whole rest
+ * whatever the metre.
+ */
+export function staffLengths(parts: readonly (readonly string[])[]): Q[][] {
+	const [voice, ...others] = parts;
+	if (!voice) return [];
+	const out: Q[][] = voice.map(() => []);
+	for (const measures of others) {
+		if (measures.length !== voice.length) continue;
+		let div = 1;
+		measures.forEach((m, i) => {
+			let at = q(0, 1);
+			const ends = new Map<string, { len: Q; pitched: boolean }>();
+			for (const t of m.match(/<(note|backup|forward|divisions)>[\s\S]*?<\/\1>/g) ?? []) {
+				if (t.startsWith('<divisions>')) {
+					div = Number(/\d+/.exec(t)?.[0]) || div;
+					continue;
+				}
+				const du = q(Number(/<duration>\s*(\d+)/.exec(t)?.[1] ?? 0), div);
+				if (t.startsWith('<backup>')) at = qAdd(at, q(-du.n, du.d));
+				else if (t.startsWith('<forward>')) at = qAdd(at, du);
+				else if (!isGrace(t) && !isChordTone(t) && !isCue(t)) {
+					at = qAdd(at, du);
+					const staff = /<staff>\s*(\d+)/.exec(t)?.[1] ?? '1';
+					const e = ends.get(staff) ?? { len: q(0, 1), pitched: false };
+					ends.set(staff, { len: qLt(e.len, at) ? at : e.len, pitched: e.pitched || /<pitch[\s>]/.test(t) });
+				}
+			}
+			for (const e of ends.values()) if (e.pitched) out[i].push(e.len);
+		});
+	}
+	return out;
+}
+
+/** A signature `len` quarters long in beats of `lab`'s own kind, else in quarters or eighths, else null: 5/4 after 6/4 or 3/2, 2/4 after C. */
+export function sameBeat(lab: string, len: Q, printedLower: number | null): string | null {
+	const own = lowerOf(lab);
+	for (const beatType of printedLower === null ? [own, 4] : [printedLower]) {
+		const beats = q(len.n * beatType, len.d * 4);
+		if (beats.d === 1 && beats.n >= 2 && beats.n <= 12) return `${beats.n}/${beatType}`;
+	}
+	return null;
+}
+
+/** What `settleMetres` weighs on one bar of the join, as it now stands. */
+export interface BarStanding extends BarFacts {
+	/** The metre the bar runs in. */
+	lab: string | null;
+	/** The other staves' length (`agreed`). */
+	other: Q | null;
+	/** A signature the reader saw at this bar. */
+	seen: string | null;
+	/** True where that signature is already stated. */
+	stated: boolean;
+	/** The lower figure of a time signature homr itself read in the bar, which is as much of one as it reads. */
+	lower: number | null;
+	/** The tuplet checks changed the bar from homr's notes alone. */
+	guessed: boolean;
+}
+
+/**
+ * The first bar at or after `from` whose metre the other staves settle, and the signature to state there: one the reader
+ * saw, one the piano shows was missed, or the return to `before`, the metre that a change stated here had replaced.
+ */
+export function settleMetres(bars: readonly BarStanding[], from: number, before: string | null): { bar: number; lab: string; why: string } | null {
+	for (let i = from; i < bars.length; i++) {
+		const b = bars[i];
+		if (b.notes === 0 || b.guessed || b.lab === null) continue;
+		const agree = b.other !== null && qEq(b.other, b.len);
+		const quarters = `${b.len.n}/${b.len.d} quarters`;
+		if (b.seen !== null && !b.stated && agree && qEq(lengthOf(b.seen), b.len) && b.seen !== b.lab) return { bar: i, lab: b.seen, why: `seen, and the voice and the piano both hold ${quarters}` };
+		const full = lengthOf(b.lab);
+		if (qEq(b.len, full) || !countable(bars, i, full)) continue;
+		// A bar printed in two halves, at a line's end or a repeat, is one bar of the metre and no change of it.
+		const pair = (o: BarFacts | undefined) => o !== undefined && o.notes > 0 && qEq(qAdd(o.len, b.len), full);
+		if (pair(bars[i - 1]) || pair(bars[i + 1])) continue;
+		if (before !== null && qEq(lengthOf(before), b.len) && (agree || (bars[i + 1] && qEq(bars[i + 1].len, b.len)))) return { bar: i, lab: before, why: `the voice holds ${quarters}, the metre before the change` };
+		// Where the page shows a signature, no other is made up for the bar.
+		if (!agree || b.seen !== null) continue;
+		const lab = sameBeat(b.lab, b.len, b.lower);
+		if (lab !== null) return { bar: i, lab, why: `not seen; the voice and the piano both hold ${quarters}` };
+	}
+	return null;
 }

@@ -78,7 +78,7 @@ import type {
 	WorkMetadata,
 } from './types';
 import { adoptPickupMeter } from './pickup';
-import { isUnprinted, pairSlurs, readNoteNotations, readPrintedAccidental, unmarkUnprintedPart, unprintedNotesWarning } from './notations';
+import { isUnprinted, pairSlurs, printedNumber, readNoteNotations, readPrintedAccidental, unmarkUnprintedPart, unprintedNotesWarning } from './notations';
 import { markDoubleBars } from './barline-style';
 import { extendHoldsLine, extenderNotes } from './extender-span';
 import { graceField, keepGrace, type RawGrace } from './grace';
@@ -747,7 +747,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 			const normal = parseInt(childText(tm, 'normal-notes') || '', 10);
 			const normalType = childText(tm, 'normal-type');
 			if (Number.isFinite(actual) && Number.isFinite(normal) && actual > 0 && normal > 0) {
-				tuplet = { actualNotes: actual, normalNotes: normal, normalType: isNoteBase(normalType) ? normalType : base };
+				tuplet = { actualNotes: actual, normalNotes: normal, normalType: isNoteBase(normalType) ? normalType : base, ...printedNumber(note, actual) };
 			}
 		}
 		const duration: Duration = { base, dots, ...(tuplet ? { tuplet } : {}), fraction: soundingFraction };
