@@ -125,8 +125,6 @@
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
 		font-size: var(--text-2);
 		font-weight: 600;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
 		/* 0.9rem either side of a 0.85rem line clears the 44px floor. */
 		padding: 0.9rem 0;
 		cursor: pointer;
@@ -162,9 +160,7 @@
 
 	.aid-label {
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: var(--text-1);
-		letter-spacing: 0.22em;
-		text-transform: uppercase;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary, #6A655F);
 		text-align: center;
 		margin: 0;
@@ -193,9 +189,7 @@
 
 	.aid-end {
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: var(--text-1);
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary, #6A655F);
 		text-align: center;
 		margin: 0;

@@ -917,9 +917,7 @@
 		margin: 0;
 		width: 100%;
 		font-family: var(--font-sans);
-		font-size: var(--text-1);
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
+		font-size: var(--text-2);
 		color: var(--rose-ink);
 		font-weight: 600;
 		text-align: left;

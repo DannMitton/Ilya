@@ -25,7 +25,7 @@
 </script>
 
 <fieldset class="intake-question">
-	<legend>{#each stemParts(T(`voiceIntake.${q}.stem`)) as part, k (k)}{#if part.kind === 'symbol'}{@const sym = SYMBOL_PARTS[part.symbol]}<span class="stem-symbol">{sym.before}<i>{sym.italic}</i><sub>{sym.sub}</sub></span>{:else}{@html part.text}{/if}{/each}</legend>
+	<legend><h4>{#each stemParts(T(`voiceIntake.${q}.stem`)) as part, k (k)}{#if part.kind === 'symbol'}{@const sym = SYMBOL_PARTS[part.symbol]}<span class="stem-symbol">{sym.before}<i>{sym.italic}</i><sub>{sym.sub}</sub></span>{:else}{@html part.text}{/if}{/each}</h4></legend>
 	{#each POINTS as p (p)}
 		<label class="intake-option">
 			<input type="radio" name="voice-intake-{q}" value={String(p)} checked={value === p} onchange={() => onpoint(p)} />
@@ -62,6 +62,11 @@
 		font-weight: 600;
 		line-height: 1.35;
 		color: var(--ink-primary);
+	}
+	/* The question is the heading. */
+	.intake-question legend h4 {
+		margin: 0;
+		font: inherit;
 	}
 	.intake-option {
 		display: flex;

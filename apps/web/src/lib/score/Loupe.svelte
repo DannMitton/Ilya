@@ -2784,8 +2784,6 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		font-family: var(--font-sans, system-ui, sans-serif);
 		font-size: var(--text-1);
 		font-weight: 600;
-		letter-spacing: 0.06em;
-		text-transform: uppercase;
 		color: var(--ink-tertiary, #6a655f);
 	}
 

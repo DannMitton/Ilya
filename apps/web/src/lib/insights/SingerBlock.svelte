@@ -302,10 +302,8 @@
 		padding: 0.5rem 0 0.5rem;
 		border-top: 1px solid color-mix(in srgb, var(--rose) 50%, transparent);
 		font-family: var(--font-sans);
-		font-size: var(--text-1);
-		font-weight: 700;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
+		font-size: var(--text-2);
+		font-weight: 600;
 		line-height: 1.45;
 		color: var(--rose-ink);
 	}
@@ -351,10 +349,8 @@
 
 	.caption {
 		font-family: var(--font-sans);
-		font-size: var(--text-1);
+		font-size: var(--text-2);
 		font-weight: 600;
-		letter-spacing: 0.08em;
-		text-transform: uppercase;
 		color: var(--ink-tertiary, #6a655f);
 	}
 

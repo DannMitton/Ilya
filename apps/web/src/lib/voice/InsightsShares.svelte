@@ -31,7 +31,7 @@
 <div class="intake">
 	<p class="intake-lede">{T('calib.insights.lede')}</p>
 	<fieldset class="intake-question">
-		<legend>{T('voiceIntake.topics.stem')}</legend>
+		<legend><h4>{T('voiceIntake.topics.stem')}</h4></legend>
 		{#each TOPICS as topic (topic)}
 			<label class="intake-option">
 				<input type="checkbox" checked={topicOn(topic)} onchange={(e) => onchange(withTopic(value, topic, e.currentTarget.checked))} />
@@ -41,9 +41,9 @@
 	</fieldset>
 	<IntakeScale q="acoustics" value={value?.acoustics} {language} onpoint={(p) => onchange(withPoint(value, 'acoustics', p))} />
 
-	<h4 class="intake-heading">{T('voiceIntake.appear.heading')}</h4>
+	<p class="intake-heading">{T('voiceIntake.appear.heading')}</p>
 	<fieldset class="intake-question">
-		<legend>{T('voiceIntake.appear.count')}</legend>
+		<legend><h4>{T('voiceIntake.appear.count')}</h4></legend>
 		{#each ['two', 'all'] as const as n (n)}
 			<label class="intake-option">
 				<input
@@ -94,6 +94,11 @@
 		line-height: 1.35;
 		color: var(--ink-primary);
 	}
+	/* The question is the heading; the small line above it is only a label. */
+	.intake-question legend h4 {
+		margin: 0;
+		font: inherit;
+	}
 	.intake-option {
 		display: flex;
 		align-items: flex-start;
@@ -111,10 +116,8 @@
 	.intake-heading {
 		margin: 0.25rem 0 0;
 		font-family: var(--font-sans);
-		font-size: var(--text-1);
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
-		font-weight: 600;
+		font-weight: 400;
 	}
 </style>

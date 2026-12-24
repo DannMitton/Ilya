@@ -132,10 +132,8 @@
 	.dv-heading {
 		margin: 0;
 		font-family: var(--font-sans);
-		font-size: var(--text-1);
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		color: var(--ink-tertiary);
+		font-size: var(--text-2);
+		color: var(--ink-primary);
 		font-weight: 600;
 		text-align: left;
 	}

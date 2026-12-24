@@ -4725,8 +4725,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		white-space: normal;
 		word-wrap: break-word;
 		overflow-wrap: break-word;
-		text-transform: uppercase;
-		letter-spacing: 0.04em;
 	}
 
 	:global(.gt-table thead th:last-child) { border-right: none; }
@@ -4739,7 +4737,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		font-size: var(--text-1);
 		color: #8a8780;
 		white-space: normal;
-		text-transform: uppercase;
 	}
 
 	:global(.gt-cursive-h) {
@@ -5339,8 +5336,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
 		font-size: var(--text-2);
 		font-weight: 600;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
 		/* 0.9rem either side of a 0.85rem line clears the 44px floor. */
 		padding: 1rem 0;
 		cursor: pointer;
