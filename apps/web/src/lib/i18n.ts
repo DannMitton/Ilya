@@ -331,8 +331,9 @@ const strings: Record<string, Record<Language, string>> = {
 	// The row's name, IPA / « API » since lane 112 (Dann's ruling of 2026-11-25
 	// 01:54, `OPEN.md`, "THE IPA ROW"); it read NOTATION in both languages.
 	'cosmetic.heading':            { en: 'IPA',                          fr: 'API' },
-	'cosmetic.stressAcutes.left':  { en: 'No stress marks',             fr: 'Sans accents toniques' },
-	'cosmetic.stressAcutes.right': { en: 'Apply stress acutes',         fr: 'Appliquer les accents toniques' },
+	// Lane 201, DRAFT, NOT RULED: « No stress marks » read as a setting for the IPA, whose ˈ it never touches.
+	'cosmetic.stressAcutes.left':  { en: 'Russian without accents',     fr: 'Russe sans accents' },
+	'cosmetic.stressAcutes.right': { en: 'Russian with accents (а́)',    fr: 'Russe avec accents (а́)' },
 	'cosmetic.reducedVowel.left':  { en: 'Default [ʌ]',                 fr: 'Par défaut [ʌ]' },
 	'cosmetic.reducedVowel.right': { en: 'Display [ə] instead',         fr: 'Afficher [ə]' },
 	'cosmetic.palatalNasal.left':  { en: 'Palatal nasal [ɲ]',           fr: 'Nasale palatale [ɲ]' },
@@ -348,8 +349,8 @@ const strings: Record<string, Record<Language, string>> = {
 
 	// ── Legacy display keys (backward compatibility) ─────────
 	'display.heading':             { en: 'Display',                      fr: 'Affichage' },
-	'display.stressDiacritics.left':  { en: 'No stress marks',          fr: 'Sans accents toniques' },
-	'display.stressDiacritics.right': { en: 'Apply stress acutes',      fr: 'Appliquer les accents toniques' },
+	'display.stressDiacritics.left':  { en: 'Russian without accents',  fr: 'Russe sans accents' },
+	'display.stressDiacritics.right': { en: 'Russian with accents (а́)', fr: 'Russe avec accents (а́)' },
 
 	// ── Legacy notation keys (kept for backward compatibility) ──
 	'notation.reducedVowel':       { en: 'Reduced vowel',               fr: 'Voyelle réduite' },
