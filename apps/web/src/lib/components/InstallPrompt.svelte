@@ -258,7 +258,7 @@
 
   .install-heading {
     font-family: 'Source Serif 4', serif;
-    font-size: 15px;
+    font-size: var(--text-3);
     font-weight: 600;
     color: var(--ink, #1a1612);
     margin: 0;
@@ -266,7 +266,7 @@
 
   .install-body {
     font-family: 'Source Sans 3', sans-serif;
-    font-size: 13px;
+    font-size: var(--text-2);
     color: var(--ink-secondary, #5a5248);
     margin: 0;
     line-height: 1.5;
@@ -282,7 +282,7 @@
      border, the type and the padding are untouched. */
   .install-btn-primary {
     font-family: 'Source Sans 3', sans-serif;
-    font-size: 13px;
+    font-size: var(--text-2);
     font-weight: 600;
     background: var(--sage-jewel);
     color: #fff;
@@ -297,7 +297,7 @@
 
   .install-btn-ghost {
     font-family: 'Source Sans 3', sans-serif;
-    font-size: 13px;
+    font-size: var(--text-2);
     color: var(--ink-secondary, #5a5248);
     background: transparent;
     border: 1px solid var(--border, #d4cec8);

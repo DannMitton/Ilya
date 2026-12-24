@@ -75,7 +75,7 @@
 		background: transparent;
 		color: #4a4540;
 		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 12px;
+		font-size: var(--text-2);
 		line-height: 1;
 		padding: 7px 12px;
 		cursor: pointer;
@@ -92,7 +92,7 @@
 		align-self: center;
 		color: #4a4540;
 		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 12px;
+		font-size: var(--text-2);
 		line-height: 1.2;
 	}
 	.loupe-place-pill:focus-visible {

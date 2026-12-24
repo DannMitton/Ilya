@@ -573,12 +573,12 @@
 	.head h2 {
 		margin: 0;
 		font-family: var(--font-serif);
-		font-size: 1.375rem;
+		font-size: var(--text-5);
 		font-weight: 600;
 	}
 	.count {
 		margin: 0;
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 	.glyph-row {
@@ -600,7 +600,7 @@
 		align-items: center;
 		justify-content: center;
 		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
-		font-size: min(3.25rem, 11cqw);
+		font-size: min(3.25rem, 11cqw); /* type: the vowel fills its circle, and the circle is sized by its container */
 		line-height: 1;
 	}
 	.glyph {
@@ -612,12 +612,12 @@
 	}
 	.vowel-name {
 		margin: 0 0 0.3rem;
-		font-size: 0.9375rem;
+		font-size: var(--text-3);
 		line-height: 1.35;
 	}
 	.credit {
 		margin: 0;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}
@@ -662,7 +662,7 @@
 		justify-content: center;
 		text-align: center;
 		padding: 1.5rem;
-		font-size: 0.9375rem;
+		font-size: var(--text-3);
 		color: var(--ink-secondary);
 	}
 	/* The cue sits alone in its row, two lines tall at the most: a longer notice (a rolled-back take, an error) grows the row by a line. */
@@ -670,7 +670,7 @@
 		margin: 0;
 		min-height: 2.5em;
 		font-family: var(--font-serif);
-		font-size: 1.1875rem;
+		font-size: var(--text-4);
 		line-height: 1.25;
 	}
 	.readout {
@@ -678,7 +678,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 1px;
-		font-size: 0.9375rem;
+		font-size: var(--text-3);
 		line-height: 1.3;
 		font-variant-numeric: tabular-nums;
 		font-weight: 600;
@@ -694,7 +694,7 @@
 	}
 	.explain-first {
 		margin: 0;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}
@@ -710,7 +710,7 @@
 		border-radius: 22px;
 		box-sizing: border-box;
 		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
-		font-size: 1.125rem;
+		font-size: var(--text-4);
 		cursor: pointer;
 		background: transparent;
 		color: var(--ink-primary);
@@ -750,7 +750,7 @@
 		min-height: 44px;
 		border-radius: 22px;
 		font: inherit;
-		font-size: 1rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		cursor: pointer;
 	}
@@ -785,13 +785,13 @@
 	.hint {
 		margin: 0;
 		min-height: 2.6rem;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}
 	.explain {
 		margin: 0;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.35;
 		color: var(--ink-tertiary);
 	}
@@ -800,7 +800,7 @@
 		align-items: center;
 		gap: 0.6rem;
 		min-height: 44px;
-		font-size: 0.9375rem;
+		font-size: var(--text-3);
 		cursor: pointer;
 		list-style: none;
 	}
@@ -833,7 +833,7 @@
 	.readings table {
 		width: 100%;
 		border-collapse: collapse;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		font-variant-numeric: tabular-nums;
 		margin-bottom: 0.4rem;
 	}
@@ -851,7 +851,7 @@
 	}
 	.col-unit {
 		font-weight: 400;
-		font-size: 0.6875rem;
+		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 	}
 	.c-vowel {
@@ -875,7 +875,7 @@
 		display: inline-block;
 		min-width: 1.1em;
 		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
-		font-size: 1.05rem;
+		font-size: var(--text-3);
 	}
 	.num {
 		font-weight: 600;
@@ -897,7 +897,7 @@
 		align-items: center;
 		gap: 0.6rem;
 		min-height: 44px;
-		font-size: 0.9375rem;
+		font-size: var(--text-3);
 		cursor: pointer;
 	}
 	.hide-toggle input {
@@ -908,7 +908,7 @@
 	}
 	.finish-caption {
 		margin: 0;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}

@@ -44,7 +44,7 @@
 	}
 	.stem-symbol sub {
 		font-style: normal;
-		font-size: 0.78em;
+		font-size: 0.78em; /* type: a subscript sits by its symbol */
 		line-height: 1;
 	}
 	.intake-question {
@@ -58,7 +58,7 @@
 	.intake-question legend {
 		padding: 0 0 0.35rem;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		line-height: 1.35;
 		color: var(--ink-primary);
@@ -68,7 +68,7 @@
 		align-items: flex-start;
 		gap: 0.5rem;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		line-height: 1.35;
 		color: var(--ink-secondary);
 		cursor: pointer;
@@ -84,7 +84,7 @@
 		border: 0;
 		background: none;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		text-decoration: underline;
 		text-underline-offset: 2px;

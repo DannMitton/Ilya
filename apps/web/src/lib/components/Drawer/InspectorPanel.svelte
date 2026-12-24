@@ -1465,7 +1465,7 @@
 
 	.word-cyrillic {
 		font-family: var(--font-serif);
-		font-size: 1.6rem;
+		font-size: var(--text-6);
 		font-weight: 600;
 		color: var(--ink-primary);
 		margin-bottom: 0.1rem;
@@ -1474,7 +1474,7 @@
 
 	.word-ipa {
 		font-family: var(--font-sans);
-		font-size: 1.15rem;
+		font-size: var(--text-4);
 		color: var(--ink-secondary);
 		margin-bottom: 0.15rem;
 		line-height: 1.3;
@@ -1497,7 +1497,7 @@
 		background: var(--sage-jewel);
 		color: #fff;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-weight: 500;
 		letter-spacing: 0.02em;
 		text-align: center;
@@ -1586,7 +1586,7 @@
 	.dict-gloss-input {
 		width: 100%;
 		font-family: var(--font-serif);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--sage-ink);
 		padding: 0.3rem 0.4rem;
@@ -1605,7 +1605,7 @@
 
 	.dict-capacity {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--sage-ink);
 		text-align: right;
 		margin: 0;
@@ -1663,7 +1663,7 @@
 	.dict-lemma {
 		display: block;
 		font-family: var(--font-serif);
-		font-size: 0.95rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		color: var(--ink-primary);
 		margin-bottom: 0.1rem;
@@ -1672,7 +1672,7 @@
 	.dict-pos {
 		display: block;
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 		font-style: italic;
 		margin-bottom: 0.25rem;
@@ -1680,7 +1680,7 @@
 
 	.gloss-lang-chip {
 		font-family: var(--font-sans);
-		font-size: 0.65rem;
+		font-size: var(--text-1);
 		font-variant-caps: all-small-caps;
 		letter-spacing: 0.08em;
 		color: var(--ink-tertiary);
@@ -1695,7 +1695,7 @@
 	.dict-senses {
 		display: block;
 		font-family: var(--font-serif);
-		font-size: 15px;
+		font-size: var(--text-3);
 		color: var(--ink-primary);
 		line-height: 1.6;
 	}
@@ -1703,7 +1703,7 @@
 	.dict-entry-missing {
 		display: block;
 		font-family: var(--font-serif);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--sage-ink);
 		font-style: italic;
 	}
@@ -1751,7 +1751,7 @@
 
 	.rubric-label {
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 400;
 		font-variant-caps: all-small-caps;
 		letter-spacing: 0.08em;
@@ -1848,7 +1848,7 @@
 
 	.sigil-yo-char {
 		font-family: var(--font-sans);
-		font-size: 9px;
+		font-size: 9px; /* type: a letter drawn inside a ring, sized by the ring */
 		font-weight: 700;
 		line-height: 1;
 		color: var(--ink-secondary, #4a4540);
@@ -1872,7 +1872,7 @@
 
 	.yo-chooser-label {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		margin-right: 0.25rem;
 	}
@@ -1893,7 +1893,7 @@
 
 	.chooser-label {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		margin-right: 0.25rem;
 	}
@@ -2021,21 +2021,21 @@
 
 	.drag-ghost-char {
 		font-family: var(--font-serif);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-primary);
 		line-height: 1;
 	}
 
 	.drag-ghost-arrow {
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 		line-height: 1;
 	}
 
 	.drag-ghost-ipa {
 		font-family: var(--font-sans);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		line-height: 1;
 	}
@@ -2071,21 +2071,21 @@
 
 	.atom-char {
 		font-family: var(--font-serif);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-primary);
 		line-height: 1;
 	}
 
 	.atom-arrow {
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 		line-height: 1;
 	}
 
 	.atom-ipa {
 		font-family: var(--font-sans);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		line-height: 1;
 	}
@@ -2113,7 +2113,7 @@
 	}
 
 	.atom-arrow-icon {
-		font-size: 1.1rem;
+		font-size: var(--text-4);
 		color: var(--stone-400, #a8a29e);
 		font-weight: 600;
 		line-height: 1;
@@ -2132,7 +2132,7 @@
 
 	.ordinal-num {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-secondary);
 		line-height: 1;
@@ -2255,40 +2255,40 @@
 
 	.blurb-char {
 		font-family: var(--font-serif);
-		font-size: 1rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		color: var(--ink-primary);
 	}
 
 	.blurb-arrow-sep {
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 	}
 
 	.blurb-ipa {
 		font-family: var(--font-sans);
-		font-size: 0.95rem;
+		font-size: var(--text-3);
 		color: var(--ink-secondary);
 	}
 
 	.blurb-text {
 		font-family: var(--font-serif);
-		font-size: 15px;
+		font-size: var(--text-3);
 		line-height: 1.6;
 		color: var(--ink-primary);
 	}
 
 	.blurb-no-text {
 		font-family: var(--font-serif);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		font-style: italic;
 	}
 
-	.clitic-note { margin: 0.5rem 0 0; text-align: center; font-family: var(--font-serif); font-size: 0.8rem; line-height: 1.5; color: var(--ink-secondary); }
+	.clitic-note { margin: 0.5rem 0 0; text-align: center; font-family: var(--font-serif); font-size: var(--text-2); line-height: 1.5; color: var(--ink-secondary); }
 	.blurb-promotion {
 		font-family: var(--font-serif);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		line-height: 1.5;
 		color: var(--ink-secondary);
 		font-style: italic;
@@ -2305,7 +2305,7 @@
 
 	.blurb-citation {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		opacity: 0.7;
 		margin-top: 0.35rem;
@@ -2329,7 +2329,7 @@
 		border: 1px solid var(--stone-300);
 		border-radius: 999px;
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		color: var(--ink-secondary);
 		cursor: pointer;
 		padding: 2px 8px;

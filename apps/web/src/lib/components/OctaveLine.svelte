@@ -60,7 +60,7 @@
 		gap: 0.35rem 0.45rem;
 		font-family: var(--font-serif, 'Source Serif 4', serif);
 		font-style: italic;
-		font-size: 0.92rem;
+		font-size: var(--text-3);
 		line-height: 1.5;
 		color: var(--ink-secondary, #4a4540);
 	}
@@ -77,7 +77,7 @@
 		border-radius: 50%;
 		font-family: var(--font-sans);
 		font-style: normal;
-		font-size: 10px;
+		font-size: 10px; /* type: a figure drawn inside a ring, sized by the ring */
 		line-height: 1;
 	}
 

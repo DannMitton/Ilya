@@ -161,7 +161,7 @@
 		box-sizing: border-box;
 		font-family: var(--font-serif, 'Source Serif 4', serif);
 		font-style: italic;
-		font-size: 0.92rem;
+		font-size: var(--text-3);
 		line-height: 1.5;
 		color: var(--ink-secondary, #4a4540);
 	}
@@ -191,7 +191,7 @@
 	.watch-band-header {
 		margin: 0 0 0.35rem;
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 14px;
+		font-size: var(--text-3);
 		font-weight: 600;
 		letter-spacing: 1.5px;
 		line-height: 1.6;
@@ -202,7 +202,7 @@
 	.withheld-lede {
 		margin: 0 0 0.5rem;
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 0.9rem;
+		font-size: var(--text-3);
 		line-height: 1.45;
 		color: var(--ink-secondary, #4a4540);
 	}
@@ -218,7 +218,7 @@
 	.withheld-line,
 	.watch-band-line {
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 0.9rem;
+		font-size: var(--text-3);
 		line-height: 1.45;
 		color: var(--ink-secondary, #4a4540);
 	}
@@ -227,7 +227,7 @@
 		margin: 0;
 		font-family: var(--font-serif, 'Source Serif 4', serif);
 		font-style: italic;
-		font-size: 0.9rem;
+		font-size: var(--text-3);
 		line-height: 1.45;
 		color: var(--ink-secondary, #4a4540);
 	}

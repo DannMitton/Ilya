@@ -204,7 +204,7 @@
 		transform: translateY(-50%);
 		pointer-events: none;
 		font-family: var(--font-sans);
-		font-size: 0.62rem;
+		font-size: var(--text-1);
 		font-style: italic;
 		color: var(--ink-tertiary);
 	}
@@ -216,7 +216,7 @@
 	.meta-input {
 		width: 100%;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		background: white;
 		border: 1px solid var(--stone-300);
@@ -244,7 +244,7 @@
 	.btn-reset {
 		padding: 0.45rem 0.5rem;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-weight: 500;
 		border: none;
 		border-radius: 999px;

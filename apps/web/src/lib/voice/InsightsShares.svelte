@@ -74,7 +74,7 @@
 	.intake-lede {
 		margin: 0;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		line-height: 1.4;
 	}
@@ -89,7 +89,7 @@
 	.intake-question legend {
 		padding: 0 0 0.35rem;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		line-height: 1.35;
 		color: var(--ink-primary);
@@ -99,7 +99,7 @@
 		align-items: flex-start;
 		gap: 0.5rem;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		line-height: 1.35;
 		color: var(--ink-secondary);
 		cursor: pointer;
@@ -111,7 +111,7 @@
 	.intake-heading {
 		margin: 0.25rem 0 0;
 		font-family: var(--font-sans);
-		font-size: 0.65rem;
+		font-size: var(--text-1);
 		text-transform: uppercase;
 		letter-spacing: 0.12em;
 		color: var(--ink-tertiary);

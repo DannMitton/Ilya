@@ -529,7 +529,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		display: flex;
 		align-items: center;
 		gap: 0.4rem;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 	}
 
 	.status-dot {
@@ -616,7 +616,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 
 	.intake-receipt .tag {
 		font-family: var(--font-mono);
-		font-size: 10px;
+		font-size: var(--text-1);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--ink-tertiary);
@@ -637,7 +637,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		flex: 1;
 		min-width: 0;
 		font-family: var(--font-sans);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -648,7 +648,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	   figures so it does not jitter as the count grows. */
 	.intake-receipt .count {
 		font-family: var(--font-mono);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		font-variant-numeric: tabular-nums;
 		flex: none;
@@ -660,7 +660,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	   note on the receipt rather than a second tag beside `poem`. */
 	.intake-receipt .from-score {
 		flex: none;
-		font-size: 12px;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-tertiary);
 		white-space: nowrap;
@@ -675,7 +675,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		border: none;
 		background: transparent;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		font-weight: 500;
 		color: var(--ink-tertiary); /* lane 172: 4.25 to 1 at 12 px before */
 		cursor: pointer;
@@ -695,7 +695,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		margin: 0;
 		padding-top: 8px;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 	}
 
@@ -707,7 +707,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		margin: 0;
 		padding-top: 8px;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 	}
 
@@ -742,13 +742,13 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	   before (N.108 increment 4), and `.intake`'s `position: relative` stays. */
 
 	.char-warning {
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		color: #d97706;
 		font-family: var(--font-sans);
 	}
 
 	.error-text {
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: #d97706;
 		font-family: var(--font-sans);
 	}

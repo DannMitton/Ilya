@@ -260,7 +260,7 @@
 	   inside. */
 	.notation-changed {
 		font-family: var(--font-sans);
-		font-size: 14px;
+		font-size: var(--text-2);
 		font-weight: 400;
 		font-variant-numeric: tabular-nums;
 		color: var(--ink-secondary);
@@ -280,7 +280,7 @@
 	.cosmetic-label-left,
 	.cosmetic-label-right {
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		transition: color 0.15s ease;
 	}

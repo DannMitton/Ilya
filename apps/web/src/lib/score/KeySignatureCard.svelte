@@ -91,16 +91,16 @@
 	}
 	.card { left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100vw - 16px)); padding: 0.8rem 0.9rem 0.9rem; border-radius: 12px; }
 	.sheet { left: 0; right: 0; bottom: 0; max-height: 88vh; overflow-y: auto; padding: 0.9rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px)); border-radius: 16px 16px 0 0; }
-	.title { margin: 0 0 0.6rem; font-size: 0.95rem; font-weight: 600; }
-	.field { display: flex; flex-direction: column; gap: 0.2rem; margin-bottom: 0.7rem; font-size: 0.75rem; color: var(--ink-secondary, #4a4540); }
-	.field select { min-height: 44px; box-sizing: border-box; padding: 0 0.5rem; border: 1px solid var(--lavender); border-radius: 8px; background: #fff; color: var(--ink-primary, #1a1612); font: inherit; font-size: 1rem; }
+	.title { margin: 0 0 0.6rem; font-size: var(--text-3); font-weight: 600; }
+	.field { display: flex; flex-direction: column; gap: 0.2rem; margin-bottom: 0.7rem; font-size: var(--text-2); color: var(--ink-secondary, #4a4540); }
+	.field select { min-height: 44px; box-sizing: border-box; padding: 0 0.5rem; border: 1px solid var(--lavender); border-radius: 8px; background: #fff; color: var(--ink-primary, #1a1612); font: inherit; font-size: var(--text-3); }
 	.scope { margin: 0 0 0.8rem; padding: 0; border: 0; display: flex; flex-direction: column; gap: 0.15rem; }
-	.radio { display: flex; align-items: center; gap: 0.55rem; min-height: 44px; font-size: 0.85rem; }
+	.radio { display: flex; align-items: center; gap: 0.55rem; min-height: 44px; font-size: var(--text-2); }
 	.radio input { width: 20px; height: 20px; }
 	.check { margin-bottom: 0; }
-	.help { margin: 0 0 0.8rem 1.75rem; font-size: 0.75rem; line-height: 1.35; color: var(--ink-secondary, #4a4540); }
+	.help { margin: 0 0 0.8rem 1.75rem; font-size: var(--text-2); line-height: 1.35; color: var(--ink-secondary, #4a4540); }
 	.actions { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: flex-end; }
-	.apply, .cancel { appearance: none; min-height: 44px; min-width: 44px; padding: 0 0.7rem; box-sizing: border-box; border: 1px solid var(--lavender); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: 0.85rem; cursor: pointer; }
+	.apply, .cancel { appearance: none; min-height: 44px; min-width: 44px; padding: 0 0.7rem; box-sizing: border-box; border: 1px solid var(--lavender); border-radius: 10px; background: transparent; color: inherit; font: inherit; font-size: var(--text-2); cursor: pointer; }
 	.apply { background: var(--lavender-jewel); color: #fff; }
 	.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 	.apply:focus-visible, .cancel:focus-visible, .field select:focus-visible { outline: 2px solid var(--lavender); outline-offset: 2px; }

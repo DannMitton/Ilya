@@ -179,7 +179,7 @@
 		border: 0;
 		background: transparent;
 		font: inherit;
-		font-size: 16px; /* 16 px keeps iOS from zooming on focus */
+		font-size: var(--text-3); /* 16 px keeps iOS from zooming on focus */
 		padding: 10px 0;
 		color: var(--ink-primary);
 		outline: none;
@@ -212,7 +212,7 @@
 	.reading-find.reading-find .find-none {
 		font-family: var(--font-ui);
 		margin: 8px 2px 0;
-		font-size: 13px;
+		font-size: var(--text-2);
 		line-height: 1.45;
 		color: var(--ink-secondary);
 	}
@@ -229,7 +229,7 @@
 		padding: 0;
 		line-height: 1.3;
 		margin: 12px 2px 4px;
-		font-size: 11px;
+		font-size: var(--text-1);
 		font-weight: 700;
 		letter-spacing: 0.08em;
 		color: var(--find-ink);
@@ -264,14 +264,14 @@
 	.reading-find.reading-find .find-where {
 		display: block;
 		font-family: var(--font-ui);
-		font-size: 13px;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--find-ink);
 	}
 	.reading-find.reading-find .find-line {
 		display: block;
 		font-family: var(--font-serif);
-		font-size: 14px;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		margin-top: 2px;
 	}

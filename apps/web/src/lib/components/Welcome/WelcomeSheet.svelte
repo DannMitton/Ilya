@@ -296,7 +296,7 @@
 		top: 34px;
 		right: 40px;
 		font-family: var(--font-sans);
-		font-size: 13px;
+		font-size: var(--text-2);
 		line-height: normal;
 		color: var(--sage-jewel);
 		background: var(--drawer-bg);
@@ -314,7 +314,7 @@
 	}
 	.mark {
 		margin: 0;
-		font-size: 48px;
+		font-size: var(--display-2);
 		line-height: 54px;
 		font-weight: 400;
 		color: var(--ink-primary);
@@ -322,7 +322,7 @@
 	/* Lane 163: the public beta's quiet label under the wordmark, in the same grey as the line below it. */
 	.beta {
 		margin: 2px 0 0;
-		font-size: 12px;
+		font-size: var(--text-1);
 		line-height: 16px;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
@@ -330,7 +330,7 @@
 	}
 	h1 {
 		margin: 6px 0 0;
-		font-size: 16px;
+		font-size: var(--text-3);
 		line-height: 24px;
 		font-weight: 400;
 		color: var(--ink-tertiary);
@@ -338,7 +338,7 @@
 	.caution {
 		margin: 26px 0 0 auto;
 		width: min(380px, 100%);
-		font-size: 16px;
+		font-size: var(--text-3);
 		line-height: 24px;
 		color: var(--ink-primary);
 	}
@@ -355,7 +355,7 @@
 		bottom: 36px;
 		border-top: 1px solid var(--sage-head);
 		padding: 18px 150px 0 0;
-		font-size: 11px;
+		font-size: var(--text-1);
 		line-height: 17px;
 		color: var(--ink-tertiary);
 	}
@@ -392,7 +392,7 @@
 		right: 40px;
 		bottom: 36px;
 		font-family: var(--font-sans);
-		font-size: 16px;
+		font-size: var(--text-3);
 		line-height: normal;
 		font-weight: 600;
 		color: var(--paper-cream);

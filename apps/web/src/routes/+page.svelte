@@ -4601,7 +4601,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	.markup-provenance {
 		margin: 0;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		white-space: nowrap;
 		overflow: hidden;
@@ -4639,12 +4639,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 	.replace-dialog h2 {
 		margin: 0 0 0.5rem;
-		font-size: 1rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 	}
 	.replace-dialog p {
 		margin: 0 0 1rem;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		line-height: 1.5;
 	}
 	.replace-actions {
@@ -4666,7 +4666,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	.replace-actions button {
 		padding: 0.45rem 0.75rem;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-secondary);
 		background: white;
@@ -4713,15 +4713,15 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		border-right: 1px solid #c8c8c3;
 		padding: 6px 2px;
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.5rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		text-align: center;
 		vertical-align: bottom;
 		line-height: 1.3;
 		color: #3c3a36;
-		min-width: 48px;
-		max-width: 48px;
-		width: 48px;
+		min-width: 72px; /* ITALIQUE at 11 px; a phone scrolls the table */
+		max-width: 72px;
+		width: 72px;
 		white-space: normal;
 		word-wrap: break-word;
 		overflow-wrap: break-word;
@@ -4736,7 +4736,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 
 	:global(.gt-col-sub) {
 		font-weight: 400;
-		font-size: 0.45rem;
+		font-size: var(--text-1);
 		color: #8a8780;
 		white-space: normal;
 		text-transform: uppercase;
@@ -4756,9 +4756,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		text-align: center;
 		vertical-align: middle;
 		height: 48px;
-		min-width: 48px;
-		max-width: 48px;
-		width: 48px;
+		min-width: 72px;
+		max-width: 72px;
+		width: 72px;
 		aspect-ratio: 1;
 		padding: 0;
 	}
@@ -4769,7 +4769,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		min-width: 30px !important;
 		width: 30px !important;
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.6rem;
+		font-size: var(--text-1);
 		color: #aaa8a0;
 	}
 
@@ -4777,7 +4777,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		min-width: 56px !important;
 		width: 56px !important;
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		text-align: right !important;
 		padding-right: 8px !important;
 		white-space: nowrap;
@@ -4785,7 +4785,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	:global(.gt-cell) {
-		font-size: 1.5rem;
+		font-size: var(--text-5);
 		line-height: 1;
 	}
 
@@ -4799,7 +4799,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		color: var(--sage-ink);
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
 		font-style: normal;
-		font-size: 0.6rem !important;
+		font-size: var(--text-1) !important;
 		letter-spacing: 0.03em;
 	}
 
@@ -4808,7 +4808,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	:global(.gt-cursive svg) { display: block; height: 40px; width: auto; margin: 0 auto; }
 
 	:global(.gt-null) {
-		font-size: 1.15rem !important;
+		font-size: var(--text-4) !important;
 		font-weight: 700;
 		letter-spacing: 0.12em;
 		line-height: 48px;
@@ -4829,7 +4829,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		border-bottom: 2px solid #a0a09b !important;
 		padding: 6px 8px !important;
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.7rem !important;
+		font-size: var(--text-1) !important;
 		color: #a0a09b;
 		letter-spacing: 0.04em;
 		height: auto !important;
@@ -4947,7 +4947,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		background: transparent;
 		color: var(--ink-primary, #1a1612);
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
@@ -5208,7 +5208,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		padding: 0 0 0 1rem;
 		margin: 2rem 0;
 		border-radius: 0;
-		font-size: 0.92em;
+		font-size: var(--text-3);
 		position: relative;
 	}
 	:global(.learn-callout)::before {
@@ -5221,7 +5221,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		margin-bottom: 0.5rem;
 		margin-left: -4px;
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 	}
 	:global(.learn-callout p:last-child) {
 		margin-bottom: 0;
@@ -5239,7 +5239,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	/* ── Guide question headers: welcoming landmarks ───────── */
 	.main-content.tab-guide :global(.reading-inner h4) {
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 1.35rem;
+		font-size: var(--text-5);
 		font-weight: 500;
 		color: var(--ink-primary, #1a1612);
 		margin-top: 3rem;
@@ -5337,7 +5337,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		background: var(--sage-jewel, #45693C);
 		color: var(--paper-cream, #F0EBE0);
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
@@ -5454,7 +5454,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		border-radius: 999px;
 		box-shadow: 0 4px 16px rgba(40, 38, 35, 0.18);
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.88rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary, #4a4540);
 	}
 	/* The sentence takes the slack; the two controls never shrink. */
@@ -5471,7 +5471,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		background: var(--sage-jewel);
 		color: #fff;
 		font-family: inherit;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		cursor: pointer;
 	}
 
@@ -5483,7 +5483,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		border: none;
 		background: none;
 		color: var(--ink-secondary, #4a4540);
-		font-size: 1.1rem;
+		font-size: var(--text-4);
 		line-height: 1;
 		cursor: pointer;
 		padding: 0.2rem;

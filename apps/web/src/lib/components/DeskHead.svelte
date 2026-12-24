@@ -281,7 +281,7 @@
 		background: transparent;
 		color: var(--ink-primary, #1a1612);
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;
@@ -340,7 +340,7 @@
 		background: transparent;
 		color: var(--ink-primary, #1a1612);
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.1em;
 		text-transform: uppercase;

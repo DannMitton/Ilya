@@ -345,7 +345,7 @@
 	.np-legend {
 		padding: 0;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-primary);
 		margin-bottom: 0.25rem;
@@ -363,7 +363,7 @@
 	}
 	.np-select {
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		background: #ffffff;
 		border: 1px solid var(--stone-300);
@@ -387,13 +387,13 @@
 	   line-height 0 keeps a glyph whose em box spans four staff spaces from
 	   opening up the readout line. */
 	.np-acc {
-		font-size: 1.067em;
+		font-size: 1.067em; /* type: a music glyph sits by the text it is in */
 		line-height: 0;
 		vertical-align: baseline;
 	}
 	.np-name {
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 1rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		color: var(--ink-primary);
 		font-variant-numeric: tabular-nums;
@@ -404,7 +404,7 @@
 	}
 	.np-clear {
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		background: transparent;
 		border: none;

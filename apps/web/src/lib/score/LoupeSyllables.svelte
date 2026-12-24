@@ -247,7 +247,7 @@
 		touch-action: pan-x;
 		scrollbar-width: none;
 		font-family: var(--font-serif, Georgia, serif);
-		font-size: 17px;
+		font-size: var(--text-3);
 		/* NO VISIBLE SCROLL BAR, and a soft fade at both ends, ruled. */
 		mask-image: linear-gradient(to right, transparent, black 16px, black calc(100% - 16px), transparent);
 		-webkit-mask-image: linear-gradient(
@@ -316,7 +316,7 @@
 	.loupe-syl-text {
 		margin: 0;
 		font-family: var(--font-serif, Georgia, serif);
-		font-size: 16px;
+		font-size: var(--text-3);
 		line-height: 26px;
 	}
 	.loupe-syl-wrap .loupe-syl-slot {

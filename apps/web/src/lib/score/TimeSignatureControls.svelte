@@ -232,7 +232,7 @@
 
 	.title {
 		margin: 0 0 0.6rem;
-		font-size: 0.95rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 	}
 
@@ -256,7 +256,7 @@
 		background: transparent;
 		color: inherit;
 		font: inherit;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		cursor: pointer;
 	}
 
@@ -282,7 +282,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.2rem;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary, #4a4540);
 	}
 
@@ -295,7 +295,7 @@
 		background: #fff;
 		color: var(--ink-primary, #1a1612);
 		font: inherit;
-		font-size: 1rem;
+		font-size: var(--text-3);
 	}
 
 	.scope {
@@ -312,7 +312,7 @@
 		align-items: center;
 		gap: 0.55rem;
 		min-height: 44px;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 	}
 
 	.radio input {
@@ -326,7 +326,7 @@
 
 	.help {
 		margin: 0 0 0.8rem 1.75rem;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.35;
 		color: var(--ink-secondary, #4a4540);
 	}

@@ -193,7 +193,7 @@
 
 	.hint {
 		margin: 0 0 0.6rem;
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-secondary, #4a4540);
 	}
@@ -256,16 +256,16 @@
 	}
 
 	.step {
-		font-size: 1.2rem;
+		font-size: var(--text-4);
 	}
 
 	.mus {
 		font-family: 'Finale Maestro', serif;
-		font-size: 1.5rem;
+		font-size: var(--text-5);
 	}
 
 	.equals {
-		font-size: 1rem;
+		font-size: var(--text-3);
 	}
 
 	.stepper {
@@ -301,7 +301,7 @@
 		border: 0;
 		background: none;
 		font: inherit;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--lavender-ink);
 		text-decoration: underline;
 		text-underline-offset: 2px;

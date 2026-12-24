@@ -1589,7 +1589,7 @@
 	   its bold title, with Dann's ratified closing period, leads straight into its paragraph. */
 	:global(.reading-inner .guide-entry) {
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 1.05rem;
+		font-size: var(--text-3);
 		line-height: 1.75;
 		color: var(--ink-primary, #1a1612);
 		margin: 0 0 1.25rem 0;
@@ -1620,7 +1620,7 @@
 		grid-template-columns: max-content 1fr;
 		gap: 0.4rem 1.25rem;
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 1.05rem;
+		font-size: var(--text-3);
 		line-height: 1.6;
 		margin: 0 0 1.5rem 0;
 	}

@@ -304,7 +304,7 @@
 
 	.sentence {
 		margin: 0 0 0.5rem;
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-secondary, #4a4540);
 	}
@@ -331,7 +331,7 @@
 		background: transparent;
 		color: inherit;
 		font: inherit;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		text-align: left;
 		cursor: pointer;
 	}

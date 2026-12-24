@@ -78,7 +78,7 @@
 
 	.header-text {
 		font-family: var(--font-sans);
-		font-size: 14px;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-secondary);
 		letter-spacing: 1.5px;
@@ -108,7 +108,7 @@
 		top: 24px;
 		margin: 0;
 		font-family: var(--font-sans);
-		font-size: 14px;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--tab-ink);
 		letter-spacing: 1.5px;

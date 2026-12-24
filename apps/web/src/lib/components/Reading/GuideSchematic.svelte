@@ -90,7 +90,7 @@
 		align-items: start;
 		/* lines up with the drawing's beige panel, which sits 20/960 in from each side */
 		margin: 0 2.0833% 2rem;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 	}
 	.hiw-key ul {

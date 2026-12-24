@@ -290,7 +290,7 @@
 		box-shadow: 0 12px 40px rgba(26, 22, 18, 0.28);
 		padding: 22px 24px 20px;
 		font-family: var(--font-sans);
-		font-size: 15px;
+		font-size: var(--text-3);
 		line-height: 1.45;
 		text-align: left;
 	}
@@ -298,7 +298,7 @@
 	.report-title {
 		margin: 0 0 14px;
 		font-family: var(--font-serif);
-		font-size: 1.3rem;
+		font-size: var(--text-4);
 		font-weight: 600;
 		line-height: 1.25;
 	}
@@ -348,7 +348,7 @@
 
 	.report-shot {
 		margin: 6px 0 0;
-		font-size: 14px;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 
@@ -400,13 +400,13 @@
 
 	.report-hint {
 		margin: 8px 0 0;
-		font-size: 14px;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 
 	.report-status {
 		margin: 10px 0 0;
-		font-size: 14px;
+		font-size: var(--text-2);
 		font-weight: 600;
 		min-height: 1em;
 	}
@@ -417,12 +417,12 @@
 
 	.report-fallback {
 		margin-top: 8px;
-		font-size: 14px;
+		font-size: var(--text-2);
 	}
 
 	.report-privacy {
 		margin: 14px 0 0;
-		font-size: 13px;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 

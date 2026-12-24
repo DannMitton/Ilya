@@ -122,28 +122,28 @@
 
 	.heading {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		margin-bottom: 4px;
 	}
 
 	.name {
 		font-family: var(--font-serif);
-		font-size: 1rem;
+		font-size: var(--text-3);
 		line-height: 1.35;
 		color: var(--ink-primary);
 	}
 
 	.line {
 		font-family: var(--font-serif);
-		font-size: 0.9rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-primary);
 	}
 
 	.poet {
 		font-family: var(--font-serif);
-		font-size: 0.9rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 		margin-bottom: 4px;
@@ -151,7 +151,7 @@
 
 	.small {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-tertiary);
 	}
@@ -175,7 +175,7 @@
 		border-radius: 4px;
 		background: transparent;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-weight: 500;
 		color: var(--ink-primary);
 		cursor: pointer;
@@ -203,7 +203,7 @@
 		gap: 4px;
 		margin: 0 0 8px;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 	}
 
@@ -213,7 +213,7 @@
 		border: none;
 		background: transparent;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		font-weight: 500;
 		color: var(--sage-ink);
 		text-decoration: underline;

@@ -733,7 +733,7 @@
 	}
 
 	.status-label {
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 
@@ -761,7 +761,7 @@
 	}
 
 	.format-label {
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 	}
 
@@ -776,14 +776,14 @@
 	}
 
 	.banner-text {
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.45;
 		color: var(--ink-secondary);
 	}
 
 	.banner-dismiss {
 		align-self: flex-end;
-		font-size: 0.72rem;
+		font-size: var(--text-1);
 		color: var(--ink-tertiary);
 		background: transparent;
 		border: none;
@@ -812,7 +812,7 @@
 	}
 
 	.note-text {
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 
@@ -821,7 +821,7 @@
 	}
 
 	.error-text {
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: #b45309;
 		line-height: 1.4;
 	}
@@ -839,7 +839,7 @@
 	.btn-secondary {
 		padding: 0.4rem 0.7rem;
 		font-family: var(--font-sans);
-		font-size: 0.78rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		border-radius: 999px;
 		cursor: pointer;

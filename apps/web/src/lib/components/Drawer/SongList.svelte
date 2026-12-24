@@ -227,7 +227,7 @@
 		overflow: hidden;
 		padding: 0.35rem 0.5rem;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		text-align: left;
 		text-overflow: ellipsis;
 		white-space: nowrap;
@@ -260,7 +260,7 @@
 		min-width: 0;
 		padding: 0.3rem 0.45rem;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary, #1a1612);
 		background: white;
 		border: 1px solid var(--stone-600, #57534e);
@@ -280,7 +280,7 @@
 		flex: 0 0 auto;
 		padding: 0.3rem 0.45rem;
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		color: var(--ink-secondary);
 		background: none;
 		border: 1px solid transparent;
@@ -310,7 +310,7 @@
 	.new-btn {
 		padding: 0.45rem 0.5rem;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-weight: 500;
 		color: var(--stone-500);
 		background: transparent;
@@ -330,7 +330,7 @@
 	.song-note {
 		margin: 0 0 4px 0.5rem;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}
@@ -338,7 +338,7 @@
 	.song-error {
 		margin: 0;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}

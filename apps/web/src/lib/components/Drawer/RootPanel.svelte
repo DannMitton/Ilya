@@ -220,7 +220,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 	.action-btn {
 		padding: 0.45rem 0.5rem;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		border: none;
 		border-radius: 999px;

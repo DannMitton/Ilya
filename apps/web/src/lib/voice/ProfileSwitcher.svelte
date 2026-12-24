@@ -344,7 +344,7 @@
 	   Larger, centred, primary ink; the input row below reads as the
 	   response to this invitation, not the main event. */
 	.ps-first-lede {
-		font-size: 1.0625rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		line-height: 1.45;
 		color: var(--ink-primary);
@@ -370,7 +370,7 @@
 		background: var(--drawer-bg);
 	}
 	.ps-name {
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		letter-spacing: 0.01em;
 	}
@@ -408,7 +408,7 @@
 		padding: 0.375rem 0.5rem;
 		cursor: pointer;
 		font-family: inherit;
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		text-align: left;
 	}
@@ -428,7 +428,7 @@
 	   without forcing dates into names. */
 	.ps-date {
 		flex-shrink: 0;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		font-variant-numeric: tabular-nums;
 	}
@@ -440,7 +440,7 @@
 	}
 	.ps-verbs button {
 		font-family: inherit;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		padding: 0.25rem 0.75rem;
 		border-radius: 999px;
@@ -455,13 +455,13 @@
 	}
 	.ps-confirm p {
 		margin: 0 0 0.25rem;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		text-align: center;
 		line-height: 1.4;
 	}
 	.ps-label {
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-secondary);
 		text-align: center;
@@ -476,7 +476,7 @@
 		flex: 1;
 		min-width: 0;
 		font-family: inherit;
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		padding: 0.375rem 0.625rem;
 		border: 1px solid var(--stone-300);
 		border-radius: 0.5rem;
@@ -495,7 +495,7 @@
 	   anchor's `opacity: 0.85` because no darker lavender token exists. */
 	.ps-primary {
 		font-family: inherit;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		padding: 0.375rem 1rem;
 		border-radius: 999px;
@@ -510,7 +510,7 @@
 	}
 	.ps-quiet {
 		font-family: inherit;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		background: transparent;
 		border: none;
 		color: var(--ink-tertiary);

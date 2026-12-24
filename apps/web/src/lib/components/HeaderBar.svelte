@@ -121,14 +121,14 @@
 
 	.sigil-bracket {
 		font-family: var(--font-mono, 'SF Mono', 'Fira Code', 'Cascadia Code', monospace);
-		font-size: 22px;
+		font-size: var(--text-5);
 		color: white;
 		font-weight: 400;
 	}
 
 	.sigil-name {
 		font-family: var(--font-serif);
-		font-size: 22px;
+		font-size: var(--text-5);
 		font-style: italic;
 		color: white;
 		font-weight: 400;
@@ -154,7 +154,7 @@
 
 	.lang-pill {
 		font-family: var(--font-sans);
-		font-size: 13px;
+		font-size: var(--text-2);
 		font-weight: 500;
 		color: white;
 		border: none;

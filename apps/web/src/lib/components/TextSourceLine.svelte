@@ -34,7 +34,7 @@
 		margin: 0;
 		padding: 0 0 0.6rem;
 		text-align: right;
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		letter-spacing: 0.04em;
 		color: var(--ink-secondary, #5a5249);
 	}

@@ -113,7 +113,7 @@
 	.dv-lede {
 		margin: 0;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		line-height: 1.4;
 	}
@@ -132,7 +132,7 @@
 	.dv-heading {
 		margin: 0;
 		font-family: var(--font-sans);
-		font-size: 0.65rem;
+		font-size: var(--text-1);
 		text-transform: uppercase;
 		letter-spacing: 0.12em;
 		color: var(--ink-tertiary);
@@ -142,14 +142,14 @@
 	.dv-hint {
 		margin: 0;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		line-height: 1.4;
 	}
 	.dv-note {
 		margin: 0;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		color: var(--prep-amber);
 		line-height: 1.4;
 	}

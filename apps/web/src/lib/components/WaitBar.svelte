@@ -52,7 +52,7 @@
 		text-align: left;
 	}
 	.wait-title {
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		line-height: 1.3;
 		color: var(--ink-primary);
 	}
@@ -60,7 +60,7 @@
 		display: flex;
 		gap: 0.4rem;
 		min-height: 1.2em;
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		line-height: 1.3;
 		color: var(--ink-secondary, var(--ink-primary));
 	}

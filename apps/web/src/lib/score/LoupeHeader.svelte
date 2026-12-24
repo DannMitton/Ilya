@@ -91,7 +91,7 @@
 		background: var(--lavender-head);
 		color: var(--lavender-ink);
 		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;

@@ -196,18 +196,18 @@
 	.sheet-head h2 {
 		margin: 0;
 		font-family: var(--font-serif);
-		font-size: 1.375rem;
+		font-size: var(--text-5);
 		font-weight: 600;
 		line-height: 1.2;
 	}
 	.sheet-sub {
 		margin: 0.15rem 0 0;
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 	.sheet-voice {
 		margin: 0.15rem 0 0;
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--rose-ink);
 	}
@@ -224,7 +224,7 @@
 		display: flex;
 		justify-content: space-between;
 		align-items: baseline;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 	.axis-side {
@@ -237,7 +237,7 @@
 		justify-content: flex-end;
 		writing-mode: vertical-rl;
 		transform: rotate(180deg);
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 	.axis-sym {
@@ -265,7 +265,7 @@
 		display: grid;
 		grid-template-columns: 1fr 1fr;
 		gap: 0.35rem 1.25rem;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		line-height: 1.35;
 		color: var(--ink-secondary);
 	}
@@ -304,13 +304,13 @@
 	.readings {
 		width: 100%;
 		border-collapse: collapse;
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		font-variant-numeric: tabular-nums;
 	}
 	.readings caption {
 		text-align: left;
 		font-family: var(--font-serif);
-		font-size: 1rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		padding-bottom: 0.25rem;
 	}
@@ -327,7 +327,7 @@
 	}
 	.col-unit {
 		font-weight: 400;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 	}
 	.col-vowel {
@@ -351,14 +351,14 @@
 		display: block;
 		margin-left: 1.6em;
 		white-space: normal;
-		font-size: 0.6875rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		color: var(--ink-tertiary);
 	}
 	/* Narrow screens (390 px, measured): one line a row. The number and its note stay together, the type steps down a size, and the gaps close. */
 	@media (max-width: 430px) {
 		.readings {
-			font-size: 0.8125rem;
+			font-size: var(--text-2);
 		}
 		.readings td {
 			white-space: nowrap;
@@ -393,7 +393,7 @@
 		border: none;
 		padding: 0 0.25rem;
 		font: inherit;
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		line-height: 1;
 		color: var(--ink-tertiary);
 		cursor: pointer;
@@ -411,7 +411,7 @@
 		display: inline-block;
 		min-width: 1.4em;
 		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
-		font-size: 1.05em;
+		font-size: 1.05em; /* type: an IPA symbol, matched to the letters beside it */
 	}
 	.row-name {
 		color: var(--ink-secondary);
@@ -428,7 +428,7 @@
 	}
 	.provenance {
 		margin: 0;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--ink-tertiary);
 	}
@@ -450,7 +450,7 @@
 	}
 	/* One letter sheet, measured (Step 6): the rows, the legend, and the provenance take less room on paper than on the screen. */
 	.vowel-sheet.for-print .readings {
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 	}
 	.vowel-sheet.for-print .readings th,
 	.vowel-sheet.for-print .readings td {
@@ -463,11 +463,11 @@
 		margin-left: 0.6em;
 	}
 	.vowel-sheet.for-print .legend {
-		font-size: 0.75rem;
+		font-size: var(--text-1);
 		gap: 0.2rem 1rem;
 	}
 	.vowel-sheet.for-print .provenance {
-		font-size: 0.65rem;
+		font-size: var(--text-1);
 	}
 	@media print {
 		:global(body.printing-vowel-sheet > *:not(.vowel-sheet-print-root)) {

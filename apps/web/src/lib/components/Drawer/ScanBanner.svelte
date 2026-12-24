@@ -67,7 +67,7 @@
 		align-items: center;
 		justify-content: center;
 		font: inherit;
-		font-size: 1rem;
+		font-size: var(--text-3);
 		line-height: 1;
 		color: var(--ink-tertiary);
 		background: transparent;

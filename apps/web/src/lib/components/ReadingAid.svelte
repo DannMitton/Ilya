@@ -123,7 +123,7 @@
 		background: var(--sage-jewel, #45693C);
 		color: var(--paper-cream, #F0EBE0);
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
@@ -147,7 +147,7 @@
 	   note under the band's name and not as a second name. */
 	.aid-sideways {
 		margin-top: 0.2rem;
-		font-size: 0.75rem;
+		font-size: var(--text-1);
 		font-weight: 400;
 		letter-spacing: 0.01em;
 		text-transform: none;
@@ -162,7 +162,7 @@
 
 	.aid-label {
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		letter-spacing: 0.22em;
 		text-transform: uppercase;
 		color: var(--ink-tertiary, #6A655F);
@@ -193,7 +193,7 @@
 
 	.aid-end {
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
 		color: var(--ink-tertiary, #6A655F);

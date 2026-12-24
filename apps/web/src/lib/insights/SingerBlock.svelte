@@ -229,7 +229,7 @@
 	/* `TitleHeader`'s metadata line in rose, as the page's section heads were. */
 	.section-head {
 		font-family: var(--font-sans);
-		font-size: 14px;
+		font-size: var(--text-3);
 		font-weight: 600;
 		letter-spacing: 1.5px;
 		line-height: 1.5;
@@ -240,7 +240,7 @@
 
 	.frame {
 		font-family: var(--font-serif);
-		font-size: 12.5px;
+		font-size: var(--text-2);
 		line-height: 1.5;
 		font-style: italic;
 		color: var(--ink-secondary);
@@ -250,14 +250,14 @@
 	.prose,
 	.body {
 		font-family: var(--font-serif);
-		font-size: 14px;
+		font-size: var(--text-3);
 		line-height: 1.45;
 		color: var(--ink-primary);
 	}
 	.forward {
 		margin-top: 4px !important;
 		font-family: var(--font-sans);
-		font-size: 13px;
+		font-size: var(--text-2);
 		font-weight: 700;
 		letter-spacing: 0.02em;
 		color: var(--rose-ink);
@@ -266,7 +266,7 @@
 	.teacher {
 		margin-top: 4px !important;
 		font-family: var(--font-sans);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.02em;
 		color: var(--rose-ink);
@@ -274,7 +274,7 @@
 
 	.teacher-c {
 		font-family: var(--font-serif);
-		font-size: 13px;
+		font-size: var(--text-2);
 		line-height: 1.45;
 		font-style: italic;
 		color: var(--ink-secondary);
@@ -302,7 +302,7 @@
 		padding: 7px 0 6px;
 		border-top: 1px solid color-mix(in srgb, var(--rose) 50%, transparent);
 		font-family: var(--font-sans);
-		font-size: 10.5px;
+		font-size: var(--text-1);
 		font-weight: 700;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
@@ -317,14 +317,14 @@
 		flex-direction: column;
 		gap: 4px;
 		font-family: var(--font-serif);
-		font-size: 13.5px;
+		font-size: var(--text-3);
 		line-height: 1.45;
 		color: var(--ink-primary);
 	}
 
 	.tag {
 		font-family: var(--font-sans);
-		font-size: 11px;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.06em;
 		color: var(--ink-tertiary, #6a655f);
@@ -339,19 +339,19 @@
 	.remainder,
 	.source-line {
 		font-family: var(--font-serif);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}
 
 	.source-line sup {
-		font-size: 0.62em;
+		font-size: 0.62em; /* type: a superscript sits by its text */
 		line-height: 0;
 	}
 
 	.caption {
 		font-family: var(--font-sans);
-		font-size: 10px;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
@@ -360,7 +360,7 @@
 
 	.sub-caption {
 		font-family: var(--font-sans);
-		font-size: 10.5px;
+		font-size: var(--text-1);
 		font-weight: 500;
 		letter-spacing: 0.02em;
 		color: var(--ink-tertiary, #6a655f);
@@ -378,7 +378,7 @@
 	.mus {
 		font-family: 'Finale Maestro', serif;
 		font-style: normal;
-		font-size: 1.15em;
+		font-size: 1.15em; /* type: a music glyph sits by the text it is in */
 		line-height: 1;
 		vertical-align: -0.1em;
 	}
@@ -404,7 +404,7 @@
 	}
 
 	sub {
-		font-size: 0.7em;
+		font-size: 0.7em; /* type: a subscript sits by its symbol */
 	}
 
 	/* ── The cycle dose bar: under, within, above, low to high (Dann 03:42) ── */
@@ -458,7 +458,7 @@
 
 	.placeholder-note {
 		font-family: var(--font-serif);
-		font-size: 13px;
+		font-size: var(--text-2);
 		line-height: 1.4;
 		color: var(--rose-ink);
 	}
@@ -471,7 +471,7 @@
 		padding: 0;
 		list-style: none;
 		font-family: var(--font-sans);
-		font-size: 11px;
+		font-size: var(--text-1);
 		color: var(--ink-secondary);
 	}
 
@@ -516,7 +516,7 @@
 
 	.ring text {
 		font-family: var(--font-sans);
-		font-size: 15px;
+		font-size: var(--text-3);
 		font-weight: 700;
 		fill: var(--ink-primary);
 	}
@@ -531,7 +531,7 @@
 	}
 
 	.vowel {
-		font-size: 13px;
+		font-size: var(--text-2);
 		text-align: right;
 	}
 
@@ -541,7 +541,7 @@
 	}
 
 	.vowel-text {
-		font-size: 10.5px;
+		font-size: var(--text-1);
 		color: var(--ink-secondary);
 	}
 
@@ -555,7 +555,7 @@
 	.shared-topic,
 	.reading-topic {
 		font-family: var(--font-serif);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		line-height: 1.4;
 		color: var(--ink-secondary);
 	}
@@ -568,7 +568,7 @@
 		margin: 4px 0 0;
 		padding-left: 18px;
 		font-family: var(--font-serif);
-		font-size: 14px;
+		font-size: var(--text-3);
 	}
 
 	/* ── Controls: never printed ── */
@@ -586,7 +586,7 @@
 		border-radius: 999px;
 		background: transparent;
 		font-family: var(--font-sans);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		font-weight: 500;
 		color: var(--ink-primary);
 	}
@@ -680,7 +680,7 @@
 	.more summary {
 		cursor: pointer;
 		font-family: var(--font-sans);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		color: var(--rose-ink);
 	}
 
@@ -688,7 +688,7 @@
 	.reveal summary {
 		cursor: pointer;
 		font-family: var(--font-sans);
-		font-size: 11.5px;
+		font-size: var(--text-1);
 		color: var(--ink-secondary);
 	}
 

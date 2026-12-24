@@ -153,7 +153,7 @@
 	.vt-legend {
 		padding: 0 0 0.35rem;
 		font-family: var(--font-sans);
-		font-size: 0.65rem;
+		font-size: var(--text-1);
 		text-transform: uppercase;
 		letter-spacing: 0.12em;
 		color: var(--ink-tertiary);
@@ -163,7 +163,7 @@
 	.vt-hint {
 		margin: 0 0 0.25rem;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		line-height: 1.4;
 	}
@@ -177,7 +177,7 @@
 		align-items: flex-start;
 		gap: 0.5rem;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		line-height: 1.35;
 		color: var(--ink-secondary);
 		cursor: pointer;
@@ -193,7 +193,7 @@
 		margin: 0 0 0 1.4rem;
 		max-width: 16rem;
 		font-family: inherit;
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		padding: 0.375rem 0.625rem;
 		border: 1px solid var(--stone-300);
 		border-radius: 0.5rem;
@@ -212,7 +212,7 @@
 		border: 0;
 		background: none;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		text-decoration: underline;
 		text-underline-offset: 2px;

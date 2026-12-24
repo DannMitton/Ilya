@@ -150,7 +150,7 @@
 	.apparatus {
 		margin-bottom: 8px;
 		font-family: var(--font-sans);
-		font-size: 9.5px;
+		font-size: var(--text-1);
 		line-height: 1.45;
 		color: #78716c;
 	}
@@ -179,7 +179,7 @@
 	.attribution-text {
 		display: block;
 		font-family: var(--font-sans);
-		font-size: 9.5pt;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		font-variant-caps: all-small-caps;
 		letter-spacing: 1px;
@@ -197,7 +197,7 @@
 	}
 	/* The letter's ascender rises to the small capitals' height, measured on screen and in print (0.78 em of Source Sans 3). */
 	.attribution-text :global(.version-letter) {
-		font-size: 0.78em;
+		font-size: 0.78em; /* type: measured, its ascender meets the small capitals */
 	}
 
 	/* Italic styling for book title */
@@ -229,7 +229,7 @@
 
 	.page-number {
 		font-family: var(--font-sans);
-		font-size: 9.5pt;
+		font-size: var(--text-2);
 		font-variant-caps: all-small-caps;
 		letter-spacing: 1px;
 		color: var(--ink-secondary);
@@ -242,7 +242,7 @@
 	.richter-credit {
 		margin: 0 0 8px 0;
 		font-family: var(--font-sans);
-		font-size: 9.5px;
+		font-size: var(--text-1);
 		line-height: 1.4;
 		color: #78716c;
 	}

@@ -917,7 +917,7 @@
 		margin: 0;
 		width: 100%;
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		text-transform: uppercase;
 		letter-spacing: 0.12em;
 		color: var(--rose-ink);
@@ -930,7 +930,7 @@
 		margin: 0;
 		max-width: 30rem;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.9375rem;
+		font-size: var(--text-3);
 		line-height: 1.5;
 		text-align: center;
 		color: var(--ink-secondary);
@@ -944,7 +944,7 @@
 		width: 100%;
 		max-width: 26rem;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 	.wizard-expander summary {
@@ -961,7 +961,7 @@
 	.wizard-primary,
 	.wizard-secondary {
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.9375rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		border-radius: 999px;
 		padding: 0.625rem 1.5rem;
@@ -989,7 +989,7 @@
 	.wizard-voice-name {
 		margin: 0;
 		font-family: var(--font-sans);
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--rose-ink);
 	}
@@ -1030,7 +1030,7 @@
 	.wizard-inline-banner p {
 		margin: 0;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		text-align: center;
 	}
@@ -1040,7 +1040,7 @@
 	}
 	.wizard-hold-actions button {
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		padding: 0.375rem 0.875rem;
 		border-radius: 999px;
@@ -1067,7 +1067,7 @@
 	.wizard-toast p {
 		margin: 0;
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		line-height: 1.4;
 	}
@@ -1075,7 +1075,7 @@
 		background: none;
 		border: none;
 		color: var(--ink-tertiary);
-		font-size: 1rem;
+		font-size: var(--text-3);
 		line-height: 1;
 		cursor: pointer;
 		padding: 0.125rem 0.375rem;

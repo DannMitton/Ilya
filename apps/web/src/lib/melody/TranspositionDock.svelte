@@ -145,7 +145,7 @@
 		border-radius: 999px;
 		padding: 3px 10px;
 		background: #fff;
-		font-size: 11px;
+		font-size: var(--text-1);
 		color: var(--ink-primary);
 		white-space: nowrap;
 	}

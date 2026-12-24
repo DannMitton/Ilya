@@ -149,7 +149,7 @@
 	}
 	.vp-sentence {
 		margin: 0;
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		line-height: 1.45;
 		color: var(--ink-secondary);
 	}
@@ -162,7 +162,7 @@
 	/* Quiet pills: nothing in the pane at rest is filled but the first-launch Start. */
 	.vp-door {
 		font-family: var(--font-ui, var(--font-sans));
-		font-size: 0.875rem;
+		font-size: var(--text-2);
 		font-weight: 600;
 		min-height: 2.5rem;
 		padding: 0.45rem 1rem;

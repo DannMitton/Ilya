@@ -157,11 +157,11 @@
 		opacity: 0;
 	}
 	.wait-line {
-		font-size: 1.05rem;
+		font-size: var(--text-3);
 		line-height: 1.3;
 	}
 	.wait-once {
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		font-style: italic;
 		line-height: 1.3;
 		opacity: 0.85;

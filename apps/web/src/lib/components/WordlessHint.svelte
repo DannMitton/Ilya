@@ -79,7 +79,7 @@
 		border-left: 4px solid var(--lavender-ink, #4d4378);
 		border-radius: 8px;
 		box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
-		font-size: 0.95rem;
+		font-size: var(--text-3);
 		line-height: 1.45;
 	}
 	/* Below 1400 px CONTROLS lowers to a 44 px pull at the screen's foot (Drawer.svelte); the hint sits just above it. */
@@ -126,7 +126,7 @@
 		align-items: center;
 		justify-content: center;
 		font: inherit;
-		font-size: 1.1rem;
+		font-size: var(--text-4);
 		line-height: 1;
 		color: var(--ink-tertiary, #777);
 		background: transparent;

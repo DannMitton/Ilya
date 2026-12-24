@@ -4092,7 +4092,7 @@
 		align-items: center;
 		gap: 0.5rem;
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: #8a8780;
 		margin-bottom: 1rem;
 	}

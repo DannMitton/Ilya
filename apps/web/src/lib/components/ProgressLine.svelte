@@ -153,7 +153,7 @@
 		display: block;
 		margin-top: 0.2rem;
 		white-space: nowrap;
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		line-height: 1.3;
 		color: var(--ink-tertiary);
 	}

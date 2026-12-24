@@ -74,14 +74,14 @@
 		max-width: 16rem;
 		text-align: right;
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		line-height: 1.35;
 		color: var(--ink-secondary);
 	}
 
 	.reading-box-text {
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 		line-height: 1;
 		user-select: none;

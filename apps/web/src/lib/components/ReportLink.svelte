@@ -57,7 +57,7 @@
 		margin: 0;
 		cursor: pointer;
 		font-family: var(--font-sans);
-		font-size: 11px;
+		font-size: var(--text-1);
 		font-weight: 500;
 		letter-spacing: 0.02em;
 		color: var(--ink-secondary);

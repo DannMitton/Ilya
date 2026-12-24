@@ -42,7 +42,7 @@
 
 	.intake-receipt .tag {
 		font-family: var(--font-mono);
-		font-size: 10px;
+		font-size: var(--text-1);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--ink-tertiary);
@@ -57,7 +57,7 @@
 		border: none;
 		background: transparent;
 		font-family: var(--font-sans);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		cursor: pointer;
 	}

@@ -2608,7 +2608,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	.loupe-tag {
 		margin: 0 0 1px;
 		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 0.6875rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.06em;
 		color: var(--ink-tertiary, #6a655f);
@@ -2622,7 +2622,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	.loupe-note {
 		margin: 0 0 6px;
 		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 0.6875rem;
+		font-size: var(--text-1);
 		font-weight: 400;
 		color: var(--ink-tertiary, #6a655f);
 	}
@@ -2698,7 +2698,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		background: transparent;
 		color: var(--ink-primary, #1a1612);
 		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 0.6875rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
@@ -2782,7 +2782,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		background: none;
 		cursor: pointer;
 		font-family: var(--font-sans, system-ui, sans-serif);
-		font-size: 0.6875rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
@@ -2790,7 +2790,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	}
 
 	.loupe-zoom {
-		font-size: 1rem;
+		font-size: var(--text-3);
 		font-weight: 400;
 	}
 

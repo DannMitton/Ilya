@@ -369,13 +369,13 @@
 	.readout {
 		margin: 0 0 6px;
 		text-align: center;
-		font-size: 14px;
+		font-size: var(--text-2);
 		font-weight: 600;
 	}
 
 	.docked .readout {
 		margin: 4px 0 2px;
-		font-size: 12.5px;
+		font-size: var(--text-2);
 	}
 
 	.readout-rest {
@@ -385,7 +385,7 @@
 
 	.readout-count {
 		display: block;
-		font-size: 12px;
+		font-size: var(--text-2);
 		font-weight: 400;
 		color: var(--ink-tertiary);
 	}
@@ -501,7 +501,7 @@
 
 	.num {
 		height: 18px;
-		font-size: 12px;
+		font-size: var(--text-2);
 		line-height: 18px;
 		text-align: center;
 	}
@@ -560,7 +560,7 @@
 
 	.interval {
 		height: 18px;
-		font-size: 10px;
+		font-size: var(--text-1);
 		line-height: 14px;
 		text-align: center;
 		white-space: nowrap;
@@ -612,7 +612,7 @@
 		border-radius: 8px;
 		background: transparent;
 		font: inherit;
-		font-size: 9.5px;
+		font-size: var(--text-1);
 		line-height: 14px;
 		white-space: nowrap;
 		color: var(--ink-tertiary);
@@ -647,7 +647,7 @@
 		top: 2px;
 		left: 0;
 		transform: translateX(-50%);
-		font-size: 9.5px;
+		font-size: var(--text-1);
 		line-height: 14px;
 		color: var(--ink-tertiary);
 		pointer-events: none;
@@ -694,7 +694,7 @@
 		border-radius: 6px;
 		background: transparent;
 		font: inherit;
-		font-size: 12px;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		cursor: pointer;
 	}

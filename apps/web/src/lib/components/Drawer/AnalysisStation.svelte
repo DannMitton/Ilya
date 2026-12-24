@@ -108,7 +108,7 @@
 
 	.placeholder-hint {
 		font-family: var(--font-serif);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-tertiary);
 	}
@@ -125,7 +125,7 @@
 	}
 
 	.dict-progress-text {
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		font-family: var(--font-sans);
 	}

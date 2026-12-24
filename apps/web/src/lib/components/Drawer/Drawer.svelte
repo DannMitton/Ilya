@@ -992,7 +992,7 @@
 		height: 40px;
 		margin: 0;
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -1136,7 +1136,7 @@
 		margin: 0.35rem 0 0;
 		padding: 0 var(--band-inset) 0.35rem;
 		font-family: var(--font-sans);
-		font-size: 14px;
+		font-size: var(--text-2);
 		font-variant-numeric: tabular-nums;
 		color: var(--ink-primary);
 	}
@@ -1155,7 +1155,7 @@
 	   headers and this is the fifth. */
 	.band-state-tag {
 		flex: none;
-		font-size: 12px;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-tertiary);
 		white-space: nowrap;
@@ -1349,7 +1349,7 @@
 		background: var(--rose-head);
 		color: var(--rose-ink);
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -1384,7 +1384,7 @@
 		min-height: 40px;
 		padding: 0;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-1);
 		font-weight: 500;
 		letter-spacing: 0.04em;
 		text-transform: none;
@@ -1424,7 +1424,7 @@
 		margin: 0;
 		padding-top: 10px;
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -1510,7 +1510,7 @@
 	   on paper here rather than reversed, because this is not a band. */
 	.pull-label {
 		font-family: var(--font-sans);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -1559,7 +1559,7 @@
 	   and this is the TOC's heading. */
 	.toc-heading {
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
-		font-size: 0.7rem;
+		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.12em;
 		text-transform: uppercase;
@@ -1600,7 +1600,7 @@
 		border: none;
 		border-left: 3px solid transparent;
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 0.9rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary, #4a4540);
 		line-height: 1.4;
 		padding: 0.4rem 0 0.4rem 0.75rem;
@@ -1637,7 +1637,7 @@
 	}
 
 	.toc-link.toc-title {
-		font-size: 0.95rem;
+		font-size: var(--text-3);
 		font-weight: 600;
 		color: var(--ink-primary, #1a1612);
 		padding-top: 0.25rem;
@@ -1657,7 +1657,7 @@
 
 	.toc-sub {
 		padding-left: 2.5rem !important;
-		font-size: 0.8rem !important;
+		font-size: var(--text-2) !important;
 		color: var(--ink-secondary, #4a4540);
 		opacity: 0.85;
 	}
@@ -1672,7 +1672,7 @@
 
 	.toc-deep {
 		padding-left: 3.5rem !important;
-		font-size: 0.75rem !important;
+		font-size: var(--text-2) !important;
 		color: var(--ink-secondary, #4a4540);
 		opacity: 0.75;
 	}

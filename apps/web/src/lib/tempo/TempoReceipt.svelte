@@ -69,7 +69,7 @@
 
 	.intake-receipt .tag {
 		font-family: var(--font-mono);
-		font-size: 10px;
+		font-size: var(--text-1);
 		letter-spacing: 0.08em;
 		text-transform: uppercase;
 		color: var(--ink-tertiary);
@@ -81,7 +81,7 @@
 		flex: 1;
 		min-width: 0;
 		font-family: var(--font-sans);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 		overflow: hidden;
 		text-overflow: ellipsis;
@@ -90,13 +90,13 @@
 
 	.mus {
 		font-family: 'Finale Maestro', serif;
-		font-size: 1.2em;
+		font-size: 1.2em; /* type: a music glyph sits by the text it is in */
 		vertical-align: -0.1em;
 	}
 
 	.source {
 		margin-left: 0.4rem;
-		font-size: 12px;
+		font-size: var(--text-2);
 		font-style: italic;
 		color: var(--ink-tertiary);
 	}
@@ -120,7 +120,7 @@
 		border: none;
 		background: transparent;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		font-weight: 500;
 		color: var(--ink-tertiary); /* lane 172: 4.25 to 1 at 12 px before */
 		cursor: pointer;

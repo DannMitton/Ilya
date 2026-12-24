@@ -137,7 +137,7 @@
 	.station-label {
 		margin: 0;
 		font-family: var(--font-sans);
-		font-size: 0.95rem;
+		font-size: var(--text-3);
 		font-weight: 400;
 		letter-spacing: normal;
 		text-transform: none;
@@ -235,7 +235,7 @@
 		min-width: 0;
 		overflow-wrap: anywhere;
 		text-align: right;
-		font-size: 0.75rem;
+		font-size: var(--text-1);
 		font-weight: 500;
 		letter-spacing: 0;
 		text-transform: none;

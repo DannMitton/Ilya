@@ -349,7 +349,7 @@
 	.unplaced {
 		margin: 2px 0 0;
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
 
@@ -388,7 +388,7 @@
 	.step,
 	.fill {
 		font-family: var(--font-sans);
-		font-size: 0.8rem;
+		font-size: var(--text-2);
 		color: var(--sage-ink);
 		background: none;
 		border: 1px solid var(--sage);

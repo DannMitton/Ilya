@@ -49,7 +49,7 @@
 		padding-top: 10px;
 		border-top: 1px solid var(--stone-200, #e7e5e4);
 		font-family: var(--font-sans);
-		font-size: 0.8125rem;
+		font-size: var(--text-2);
 		color: var(--ink-primary);
 	}
 
@@ -61,7 +61,7 @@
 		flex: 0 0 auto;
 		padding: 0.3rem 0.75rem;
 		font-family: var(--font-sans);
-		font-size: 0.75rem;
+		font-size: var(--text-2);
 		font-weight: 500;
 		color: var(--ink-primary);
 		background: #fff;
