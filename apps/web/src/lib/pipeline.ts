@@ -39,6 +39,7 @@ import { buildDisplayLog } from '@ilya/blurb';
 
 import { applyReconstitution } from './reconstitution';
 import { writeSurfaceToWord } from './voicing-log';
+import { compoundFields, compoundParts, governingStress, transcribeCompound, twoYo, type CompoundPart } from './hyphen-compound';
 import { hasVowel, mergeCliticDisplay } from './clitic-merge';
 import { peelSyntacticBreaks, tokenSpans, type TokenSpan } from './syntactic-break';
 import { markLatinWords } from './latin';
@@ -69,6 +70,7 @@ interface PreTranscribeWord {
   lookupWord: string;
   /** Row 106: letter offsets of the typed syllable hyphens that cut a syllable. */
   typedBreaks: number[];
+  compound?: CompoundPart[]; // a hyphenated word the dictionary lacks, by its parts (`hyphen-compound.ts`)
   punctuation: string;
   /** Row 139: a typed # follows this word (`syntactic-break.ts`). */
   syntacticBreak?: boolean;
@@ -337,15 +339,13 @@ export function processText(
           ({ text: gloss, machine: glossMachine } = formatGlossWithSource(tw.wordData.gloss, tw.wordData.pos, tw.wordData.lemma, tw.cleanWord, language));
         }
 
-        const stressedCyrillic = addStressMarkToCyrillic(
-          tw.cleanWord,
-          tw.syllables,
-        );
+        const stressedCyrillic = addStressMarkToCyrillic(tw.cleanWord, tw.syllables);
 
         // Derive effective stress from engine syllables (monosyllable normalization).
         // The engine correctly marks monosyllables as stressed on syllable 0,
         // but the pre-engine lookup may have -2 (unknown). Use engine truth.
-        const effectiveStressIndex = tw.syllables.findIndex(s => s.isStressed);
+        const governing = tw.wordData.stressSource === 'dictionary' && tw.wordData.compound ? governingStress(tw.wordData.compound) : undefined;
+        const effectiveStressIndex = governing ? tw.wordData.stress : tw.syllables.findIndex(s => s.isStressed);
 
         // ── Dictionary panel: full entry lookup ──────────────────
         // Retrieve the raw dictionary entry with E/F (full gloss) fields
@@ -411,7 +411,7 @@ export function processText(
         return {
           cyrillic: tw.wordData.cyrillic,
           cleanWord: tw.cleanWord,
-          typedBreaks: tw.wordData.typedBreaks,
+          typedBreaks: tw.wordData.typedBreaks, ...(governing ? { governingStress: governing } : {}),
           punctuation: tw.punct,
           stressIndex: effectiveStressIndex >= 0 ? effectiveStressIndex : tw.wordData.stress,
           stressSource: tw.wordData.stressSource,
@@ -572,6 +572,7 @@ function buildPreTranscribeWord(rawWord: string, suppressYoRestore: boolean = fa
   const breaks = carryBreaks(typed.breaks, toClean(typed.spelling), word.cleanWord);
   return {
     ...word,
+    ...(word.stress >= 0 && !twoYo(word.cleanWord) ? {} : compoundFields(compoundParts(rawWord.normalize('NFC').replace(/\u0301/g, ''), word.cleanWord, (p) => { const w = buildResolvedWord(p, suppressYoRestore); return { letters: w.cleanWord, stress: GraysonEngine.proclitics.has(w.cleanWord.toLowerCase()) ? -1 : w.stress }; }, toClean))), // «баю-баю», «он-то»
     cyrillic: reinsertBreaks(word.cyrillic, breaks, toClean),
     typedBreaks: settleBreaks(word.cleanWord, breaks).kept,
     originalInput: word.originalInput === null ? null : rawWord,
@@ -785,16 +786,14 @@ function transcribeWords(
       // Call the engine; a matched line end reads under 'literary' and names its partner on the ⟨и⟩ entry, unless the singer set the rhyme aside
       const partner = rhyme.get(`${lineIdx}-${wordIdx}`);
       const literary = partner !== undefined && !setAside?.has(`${lineIdx}-${wordIdx}`);
-      const engineResult = GraysonEngine.transcribe(
-        cleanWord,
-        effectiveStress,
-        unstressed,
-        procliticPosition,
+      const compound = wordData.stressSource === 'dictionary' ? wordData.compound : undefined; // a stress the singer set makes it one word again
+      const engineResult = compound ? transcribeCompound(compound, { transcribe: (w, s, u) => GraysonEngine.transcribe(w, s, u, null, engineConfig), assimilate: (ws) => GraysonEngine.applyCrossWordAssimilation(ws), writeSurface: writeSurfaceToWord }) : GraysonEngine.transcribe(
+        cleanWord, effectiveStress, unstressed, procliticPosition,
         literary ? { ...engineConfig, adjectival: 'literary' } : engineConfig,
       );
       if (literary) stampRhymePartner(engineResult.transcriptionLog, partner);
       // Row 106: the engine's own syllables are cut along the typed hyphens, before anything reads them.
-      if (wordData.typedBreaks.length > 0) {
+      if (wordData.typedBreaks.length > 0 && !compound) {
         cutAlongTypedBreaks(engineResult, wordData.typedBreaks, buildDisplayLog(engineResult.transcriptionLog).map((e) => e.ipa ?? ''), (part) => GraysonEngine.syllabify(part));
       }
 
