@@ -1324,7 +1324,7 @@
 				<div class="stress-chooser-wrapper">
 					<div class="stress-chooser">
 						<span class="chooser-label">
-							{t('inspector.syllable', language)} {assigningSyllable + 1}:
+							{t('inspector.syllable', language)} {assigningSyllable + 1}{language === 'fr' ? '\u00a0:' : ':'}
 						</span>
 						<button class="provenance-choice" onclick={() => handleProvenanceChoice(assigningSyllable!, 'user-dictionary')}>
 							{t('inspector.stressAssign.dictionary', language)}

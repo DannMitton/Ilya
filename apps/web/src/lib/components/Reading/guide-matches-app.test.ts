@@ -54,3 +54,23 @@ describe('the voice-type values are values, not a staff (Dann 2026-12-16: "resea
 		expect(lineWith('Tant qu’Ilya n’a pas entendu votre voix')).not.toMatch(/portée/);
 	});
 });
+
+describe('the GUIDE and LEARN are set as the rest of Ilya is (fault 19)', () => {
+	const read = (name: string) =>
+		readFileSync(new URL(name, import.meta.url), 'utf8')
+			.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, '')
+			.replace(/\{[^{}]*\}/g, '');
+	for (const name of ['./GuideContent.svelte', './LearnContent.svelte']) {
+		it(`${name}: Ilya in italics, and no straight quotation mark or apostrophe`, () => {
+			const source = read(name);
+			// The two sentences about the name are italic whole; the hockey player keeps his own.
+			const roman = source.replace(/<em>Ilya<\/em>/g, '').replace(/<em>Ilya (?:porte|is) [^\n]*/g, '').replace(/<[^>]+>/g, '');
+			expect(roman.match(/.{0,30}\bIlya\b.{0,20}/g) ?? []).toEqual([]);
+			expect(source.replace(/<[^>]+>/g, '').match(/.{0,20}['"].{0,20}/g) ?? []).toEqual([]);
+		});
+	}
+	it('a French link carries the title of the entry it opens, and the phone\u2019s bar is named as the bar names itself', () => {
+		expect(guide).not.toContain('Suivre une référence');
+		expect(guide).not.toMatch(/tap .the page.|touchez «.la page.»/);
+	});
+});
