@@ -10,7 +10,7 @@
  * approved SVG that carries a `data-tuplet` group comes out identical.
  */
 import { INK } from './ink';
-import type { Duration, NoteBase } from './types';
+import { NOTE_VALUES } from './note-values';
 
 export interface BracketRec {
   /** The placed indices of the run's first and last event (a rest inside the run belongs to it). */
@@ -27,23 +27,6 @@ export interface BracketRec {
   thickness: number;
   /** Row 129: a beamed triplet is drawn as the publisher draws it, the numeral alone, no line. */
   bare?: boolean;
-}
-
-const WRITTEN: Readonly<Record<NoteBase, number>> = { '128th': 1 / 128, '64th': 1 / 64, '32nd': 1 / 32, '16th': 1 / 16, eighth: 1 / 8, quarter: 1 / 4, half: 1 / 2, whole: 1, breve: 2 };
-
-/**
- * Whether a run of tuplet notes fills its tuplet: the written values, dots included, make `actualNotes` of the
- * tuplet's own note value. A tuplet is a span of time and not a count of notes, so a triplet of a quarter and an
- * eighth is full at two notes (N.204 unit c, D3). A file that leaves the value out has each note name its own, and the
- * smallest is the tuplet's; where a smaller one turns up late, the run closes at the next doubling that fits.
- */
-export function tupletIsFull(run: ReadonlyArray<{ ev: { duration: Duration } }>): boolean {
-  const first = run[0]?.ev.duration.tuplet;
-  if (!first) return false;
-  const unit = Math.min(...run.map((p) => WRITTEN[p.ev.duration.tuplet?.normalType ?? p.ev.duration.base]));
-  const written = run.reduce((t, { ev: { duration: d } }) => t + WRITTEN[d.base] * (2 - 0.5 ** d.dots), 0);
-  const doublings = Math.log2(written / (first.actualNotes * unit));
-  return doublings >= 0 && Number.isInteger(doublings);
 }
 
 /** The numeral's font size in px, and the half-gap the line leaves around it. */
@@ -83,6 +66,123 @@ export function bracketSpan(
     return { xa: midX - NUMERAL_HALF_GAP, xb: midX + NUMERAL_HALF_GAP, midX, bare: true };
   }
   return { ...ends, midX: (ends.xa + ends.xb) / 2, bare: false };
+}
+
+/** The room from a bracket down to the numeral of a triplet inside it: the numeral's height, and a little air. */
+export const OVER_INNER = 14;
+
+/**
+ * One group's bracket, over ink that reaches up to `top`. `drawn` holds the brackets already placed: a triplet inside
+ * this one comes first (`tupletGroups`), and this one then stands over its numeral with its line, on a beam or not, since
+ * two bare 3s would not say which notes each holds (Mussorgsky, «Где ты, звёздочка?», bar 5).
+ */
+export function bracketOver(
+  run: ReadonlyArray<{ x: number; ev: { id: string } }>,
+  from: number,
+  top: number,
+  n: number,
+  thickness: number,
+  beamStemById: Parameters<typeof bracketSpan>[1],
+  drawn: readonly BracketRec[],
+): BracketRec {
+  const to = from + run.length - 1;
+  const inner = drawn.filter((b) => b.from >= from && b.to <= to);
+  const span = bracketSpan(run, inner.length > 0 ? new Map() : beamStemById);
+  return { from, to, ...span, yBr: Math.min(top - 8, ...inner.map((b) => b.yBr - OVER_INNER)), n, thickness };
+}
+
+/** Each note value in whole notes, as a number. */
+const WHOLES: Record<string, number> = Object.fromEntries(Object.entries(NOTE_VALUES).map(([base, f]) => [base, f.numerator / f.denominator]));
+
+/** A triplet inside a triplet: nine in the space of four, and the number printed is 3. */
+export const isInnerTriplet = (t: { actualNotes: number; normalNotes: number; printed?: number } | undefined): boolean =>
+  t?.actualNotes === 9 && t.normalNotes === 4 && t.printed === 3;
+
+interface TupletNote {
+  ev: { measureIndex: number; duration: { base: string; dots?: number; tuplet?: { actualNotes: number; normalNotes: number; normalType: string; printed?: number } } };
+}
+
+/**
+ * The line's tuplet groups, in order, each the notes and rests under one number.
+ *
+ * A group is full when its written lengths come to `actualNotes` of one value, so a half and a quarter under a 3 are a group
+ * as three quarters are (Mussorgsky, *Sunless* 3, bar 20; lane 195: a count of notes gave such a group no number, or drew it
+ * over the wrong notes). That value is the one the file names (`normalType` where it is not the note's own). Where the file
+ * names none, a bar's run of tuplets is divided by the shortest value that divides all of it (bar 23: a quarter, two eighths,
+ * and a quarter are one group beside three quarters), and failing that by the shortest that fits group by group. A run that
+ * does not divide keeps what is left as a group of its own.
+ *
+ * A triplet inside a triplet (`isInnerTriplet`) counts in the outer group for the two notes it stands for, and is a group of
+ * its own besides, given before the one around it.
+ */
+export function tupletGroups<T extends TupletNote>(line: readonly T[]): T[][] {
+  const plain = (p: T): number => (WHOLES[p.ev.duration.base] ?? 0) * (2 - 1 / 2 ** (p.ev.duration.dots ?? 0));
+  const written = (p: T): number => (isInnerTriplet(p.ev.duration.tuplet) ? (plain(p) * 2) / 3 : plain(p));
+  const isOuter = (p: T): boolean => p.ev.duration.tuplet?.actualNotes === 3 && p.ev.duration.tuplet.normalNotes === 2;
+  const same = (a: T, b: T): boolean => {
+    const [s, t] = [a.ev.duration.tuplet, b.ev.duration.tuplet];
+    if (!s || !t || a.ev.measureIndex !== b.ev.measureIndex) return false;
+    return s.actualNotes === t.actualNotes && s.normalNotes === t.normalNotes && s.printed === t.printed;
+  };
+  const out: T[][] = [];
+  for (let i = 0; i < line.length; ) {
+    let end = i;
+    while (end < line.length && same(line[i], line[end])) end++;
+    const nested = nestedFrom(line, i, (p) => isOuter(p) || isInnerTriplet(p.ev.duration.tuplet), written);
+    if (nested) end = i + nested.length;
+    if (nested) out.push(...tupletGroups(nested.filter((p) => isInnerTriplet(p.ev.duration.tuplet))), nested);
+    else if (end > i) out.push(...divided(line.slice(i, end), plain));
+    i = Math.max(end, i + 1);
+  }
+  return out;
+}
+
+/** The notes from `from` that fill a triplet holding another: three of the value the file names for it; null where there is none. */
+function nestedFrom<T extends TupletNote>(line: readonly T[], from: number, belongs: (p: T) => boolean, written: (p: T) => number): T[] | null {
+  const t = line[from].ev.duration.tuplet;
+  if (!t || isInnerTriplet(t) || !belongs(line[from]) || t.normalType === line[from].ev.duration.base) return null;
+  let sum = 0;
+  for (let i = from; i < line.length && belongs(line[i]) && line[i].ev.measureIndex === line[from].ev.measureIndex; i++) {
+    sum += written(line[i]);
+    if (Math.abs(sum - 3 * (WHOLES[t.normalType] ?? 0)) > 1e-9) continue;
+    const group = line.slice(from, i + 1);
+    return group.some((p) => isInnerTriplet(p.ev.duration.tuplet)) ? group : null;
+  }
+  return null;
+}
+
+/** One run of like tuplets divided into its groups (`tupletGroups`). */
+function divided<T extends TupletNote>(run: T[], written: (p: T) => number): T[][] {
+  const n = run[0].ev.duration.tuplet!.actualNotes;
+  const named = (p: T): number => (p.ev.duration.tuplet!.normalType !== p.ev.duration.base ? (WHOLES[p.ev.duration.tuplet!.normalType] ?? 0) : 0);
+  /** How many notes from `from` come to `n` of `unit`, none of them shorter than it unless the file names it; else 0. */
+  const filled = (from: number, unit: number): number => {
+    let sum = 0;
+    let shortest = Infinity;
+    for (let i = from; i < run.length; i++) {
+      sum += written(run[i]);
+      shortest = Math.min(shortest, WHOLES[run[i].ev.duration.base] ?? Infinity);
+      if (Math.abs(sum - n * unit) < 1e-9) return i > from && (shortest <= unit || named(run[from]) === unit) ? i - from + 1 : 0;
+      if (sum > n * unit) return 0;
+    }
+    return 0;
+  };
+  const units = [...new Set(run.flatMap((p) => [WHOLES[p.ev.duration.base] ?? 0, named(p)]))].filter((u) => u > 0).sort((a, b) => a - b);
+  const divide = (from: number, by: readonly number[]): T[][] | null => {
+    if (from === run.length) return [];
+    for (const unit of named(run[from]) ? [named(run[from])] : by) {
+      const take = filled(from, unit);
+      const rest = take ? divide(from + take, by) : null;
+      if (rest) return [run.slice(from, from + take), ...rest];
+    }
+    return null;
+  };
+  for (const by of [...units.map((u) => [u]), units]) {
+    const whole = divide(0, by);
+    if (whole) return whole;
+  }
+  const first = units.map((u) => filled(0, u)).find((k) => k > 0) ?? run.length;
+  return first < run.length ? [run.slice(0, first), ...divided(run.slice(first), written)] : [run];
 }
 
 export function bracketMarkup(b: BracketRec): string {

@@ -47,8 +47,8 @@
    input.          8  lib/components/Drawer/IntakePanel.svelte
    insights.     229  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
    inspector.     63  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
-   intake.        55  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
-   key.           38  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
+   intake.        59  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
+   key.           34  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/KeyReceipt.svelte, lib/melody/KeySignatureTap.svelte, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         8  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
    loupe.        142  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
    lyrics.         3  lib/components/Drawer/IntakeViews.svelte (the receipt line and the tap note of the join of Poem to a scan's Lyrics)
@@ -331,8 +331,9 @@ const strings: Record<string, Record<Language, string>> = {
 	// The row's name, IPA / « API » since lane 112 (Dann's ruling of 2026-11-25
 	// 01:54, `OPEN.md`, "THE IPA ROW"); it read NOTATION in both languages.
 	'cosmetic.heading':            { en: 'IPA',                          fr: 'API' },
-	'cosmetic.stressAcutes.left':  { en: 'No stress marks',             fr: 'Sans accents toniques' },
-	'cosmetic.stressAcutes.right': { en: 'Apply stress acutes',         fr: 'Appliquer les accents toniques' },
+	// Lane 201, DRAFT, NOT RULED: « No stress marks » read as a setting for the IPA, whose ˈ it never touches.
+	'cosmetic.stressAcutes.left':  { en: 'Russian without accents',     fr: 'Russe sans accents' },
+	'cosmetic.stressAcutes.right': { en: 'Russian with accents (а́)',    fr: 'Russe avec accents (а́)' },
 	'cosmetic.reducedVowel.left':  { en: 'Default [ʌ]',                 fr: 'Par défaut [ʌ]' },
 	'cosmetic.reducedVowel.right': { en: 'Display [ə] instead',         fr: 'Afficher [ə]' },
 	'cosmetic.palatalNasal.left':  { en: 'Palatal nasal [ɲ]',           fr: 'Nasale palatale [ɲ]' },
@@ -348,8 +349,8 @@ const strings: Record<string, Record<Language, string>> = {
 
 	// ── Legacy display keys (backward compatibility) ─────────
 	'display.heading':             { en: 'Display',                      fr: 'Affichage' },
-	'display.stressDiacritics.left':  { en: 'No stress marks',          fr: 'Sans accents toniques' },
-	'display.stressDiacritics.right': { en: 'Apply stress acutes',      fr: 'Appliquer les accents toniques' },
+	'display.stressDiacritics.left':  { en: 'Russian without accents',  fr: 'Russe sans accents' },
+	'display.stressDiacritics.right': { en: 'Russian with accents (а́)', fr: 'Russe avec accents (а́)' },
 
 	// ── Legacy notation keys (kept for backward compatibility) ──
 	'notation.reducedVowel':       { en: 'Reduced vowel',               fr: 'Voyelle réduite' },
@@ -1107,7 +1108,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'find.clear':                  { en: 'Clear the Find field', fr: 'Effacer la recherche' },
 	'footer.attribution':          {
 		en: 'Free and open source, <em>Ilya</em>\u00a0{version} operationalizes Craig Grayson\u2019s <em>Russian Lyric Diction</em> (University of Washington, 2012). Stress data and translation glosses via <a href="https://kaikki.org" target="_blank" rel="noopener">kaikki.org</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.en" target="_blank" rel="noopener">CC\u00a0BY-SA\u00a04.0</a>). Made with love in Canada\u00a0<svg viewBox="0 0 9600 4800" aria-label="Canada" role="img" style="display:inline-block;width:14px;height:7px;vertical-align:baseline;position:relative;top:0.5px"><path fill="#f00" d="m0 0h2400l99 99h4602l99-99h2400v4800h-2400l-99-99h-4602l-99 99H0z"/><path fill="#fff" d="m2400 0h4800v4800h-4800zm2490 4430-45-863a95 95 0 0 1 111-98l859 151-116-320a65 65 0 0 1 20-73l941-762-212-99a65 65 0 0 1-34-79l186-572-542 115a65 65 0 0 1-73-38l-105-247-423 454a65 65 0 0 1-111-57l204-1052-327 189a65 65 0 0 1-91-27l-332-652-332 652a65 65 0 0 1-91 27l-327-189 204 1052a65 65 0 0 1-111 57l-423-454-105 247a65 65 0 0 1-73 38l-542-115 186 572a65 65 0 0 1-34 79l-212 99 941 762a65 65 0 0 1 20 73l-116 320 859-151a95 95 0 0 1 111 98l-45 863z"/></svg>',
-		fr: 'Gratuit et à code ouvert, <em>Ilya</em>\u00a0{version} met en \u0153uvre <em>Russian Lyric Diction</em> de Craig Grayson (University of Washington, 2012). Données d\u2019accentuation et glossaires de traduction via <a href="https://kaikki.org" target="_blank" rel="noopener">kaikki.org</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC\u00a0BY-SA\u00a04.0</a>). Fait avec c\u0153ur au Canada\u00a0<svg viewBox="0 0 9600 4800" aria-label="Canada" role="img" style="display:inline-block;width:14px;height:7px;vertical-align:baseline;position:relative;top:0.5px"><path fill="#f00" d="m0 0h2400l99 99h4602l99-99h2400v4800h-2400l-99-99h-4602l-99 99H0z"/><path fill="#fff" d="m2400 0h4800v4800h-4800zm2490 4430-45-863a95 95 0 0 1 111-98l859 151-116-320a65 65 0 0 1 20-73l941-762-212-99a65 65 0 0 1-34-79l186-572-542 115a65 65 0 0 1-73-38l-105-247-423 454a65 65 0 0 1-111-57l204-1052-327 189a65 65 0 0 1-91-27l-332-652-332 652a65 65 0 0 1-91 27l-327-189 204 1052a65 65 0 0 1-111 57l-423-454-105 247a65 65 0 0 1-73 38l-542-115 186 572a65 65 0 0 1-34 79l-212 99 941 762a65 65 0 0 1 20 73l-116 320 859-151a95 95 0 0 1 111 98l-45 863z"/></svg>'
+		fr: 'Gratuit et à code ouvert, <em>Ilya</em>\u00a0{version} met en \u0153uvre <em>Russian Lyric Diction</em> de Craig Grayson (University of Washington, 2012). Données d\u2019accentuation et gloses via <a href="https://kaikki.org" target="_blank" rel="noopener">kaikki.org</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC\u00a0BY-SA\u00a04.0</a>). Fait avec c\u0153ur au Canada\u00a0<svg viewBox="0 0 9600 4800" aria-label="Canada" role="img" style="display:inline-block;width:14px;height:7px;vertical-align:baseline;position:relative;top:0.5px"><path fill="#f00" d="m0 0h2400l99 99h4602l99-99h2400v4800h-2400l-99-99h-4602l-99 99H0z"/><path fill="#fff" d="m2400 0h4800v4800h-4800zm2490 4430-45-863a95 95 0 0 1 111-98l859 151-116-320a65 65 0 0 1 20-73l941-762-212-99a65 65 0 0 1-34-79l186-572-542 115a65 65 0 0 1-73-38l-105-247-423 454a65 65 0 0 1-111-57l204-1052-327 189a65 65 0 0 1-91-27l-332-652-332 652a65 65 0 0 1-91 27l-327-189 204 1052a65 65 0 0 1-111 57l-423-454-105 247a65 65 0 0 1-73 38l-542-115 186 572a65 65 0 0 1-34 79l-212 99 941 762a65 65 0 0 1 20 73l-116 320 859-151a95 95 0 0 1 111 98l-45 863z"/></svg>'
 	},
 	// The Latin brief's addendum (Dann 2026-09-27 00:58, "unassailable citation"):
 	// on a page that shows a Latin word's IPA, the footer credits Richter.
@@ -1270,7 +1271,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'upload.err.msczWasmLoadFailed':   { en: 'The MuseScore converter could not load. Reload Ilya and try again.', fr: 'Le convertisseur MuseScore n’a pas pu se charger. Rechargez Ilya et réessayez.' },
 	'upload.err.tooLarge':         { en: 'This score is too large to process on this device.', fr: 'Cette partition est trop volumineuse pour être traitée sur cet appareil.' },
 	'upload.err.parseFailed':      { en: 'This score could not be read. It may be incomplete or use unsupported features.', fr: 'Cette partition n’a pas pu être lue. Elle est peut-être incomplète ou utilise des fonctions non prises en charge.' },
-	'upload.err.unrecognised':     { en: 'This file was not recognised as a score.', fr: 'Ce fichier n’a pas été reconnu comme une partition.' },
+	// Lane 201, DRAFT, NOT RULED: the second sentence. A poem dropped as a .txt or .docx was refused with no way on.
+	'upload.err.unrecognised':     { en: 'This file was not recognized as a score. To add a poem, paste its text.', fr: 'Ce fichier n’a pas été reconnu comme une partition. Pour ajouter un poème, collez son texte.' },
 
 	// ── The voice anchor (N.73 S3) ───────────────────────────
 	//    The drawer's pinned bottom line: a lavender dot, the voice's
@@ -2067,6 +2069,12 @@ const strings: Record<string, Record<Language, string>> = {
 	'intake.tempo.estimated': { en: 'estimated', fr: 'estim\u00e9' },
 	'intake.tempo.printed': { en: 'printed', fr: 'imprim\u00e9' },
 	'intake.tempo.yours': { en: 'your tempo', fr: 'votre tempo' },
+	// The KEY receipt (`melody/KeyReceipt.svelte`). RULED by Dann 2026-11-26 09:35 ("transposed"); the words agree with the feminine
+	// « tonalité » and « armure ». `labelSignature` is for a score that states no mode: route 1, Dann 2026-11-26. English "key" covers both.
+	'intake.key.label': { en: 'KEY', fr: 'TONALIT\u00c9' },
+	'intake.key.labelSignature': { en: 'KEY', fr: 'ARMURE' },
+	'intake.key.printed': { en: 'printed', fr: 'imprim\u00e9e' },
+	'intake.key.transposed': { en: 'transposed', fr: 'transpos\u00e9e' },
 	'legend.tempo-estimated': { en: 'tempo estimated by Ilya', fr: 'tempo estim\u00e9 par Ilya' },
 	'insights.phonation.headlineInferred': { en: 'Your phonation takes about {low} to {high} of this piece, at the speed {tempoWord} usually means.', fr: 'Votre phonation occupe environ {low} à {high} de la pièce, au tempo qu’indique habituellement {tempoWord}.' },
 	// DRAWN BY NOTHING since row 48 (2026-10-15). `resolveTempo` no longer abstains, so a score always
@@ -2574,11 +2582,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'watch.interval.6': { en: 'a tritone', fr: 'd\u2019un triton' },
 	// N.94, the Transposition ruler. RULED by Dann 2026-09-28 19:28 ("Ratified"), the
 	// table in `brief-code-n94-key-ruler_r1_2026-09-28.md` §6, verbatim.
-	'key.band.asPrinted': { en: 'Key: {key}, as printed', fr: 'Tonalit\u00e9\u00a0: {key}, telle qu\u2019imprim\u00e9e' },
 	// A source with no mode (a scan): the lines name the key signature, and the header the interval alone. Walk 5,
 	// "by interval" (Dann on 2026-12-09 00:15 Toronto). Ratified by Dann on 2026-12-09 00:41 Toronto.
-	'key.band.asPrintedSignature': { en: 'Key signature: {key}, as printed', fr: 'Armure\u00a0: {key}, telle qu\u2019imprim\u00e9e' },
-	'key.band.transposedSignature': { en: 'Key signature: {key}, transposed', fr: 'Armure\u00a0: {key}, apr\u00e8s transposition' },
 	'key.page.headerInterval': { en: 'Transposed {interval}, at the singer\u2019s choice.', fr: 'Transposition {interval}, au choix de l\u2019interpr\u00e8te.' },
 	'key.sig.none': { en: 'no sharps or flats', fr: 'sans di\u00e8se ni b\u00e9mol' },
 	'key.sig.sharp.one': { en: '1 sharp', fr: '1 di\u00e8se' },
@@ -2586,7 +2591,6 @@ const strings: Record<string, Record<Language, string>> = {
 	'key.sig.flat.one': { en: '1 flat', fr: '1 b\u00e9mol' },
 	'key.sig.flat.many': { en: '{n} flats', fr: '{n} b\u00e9mols' },
 	'key.band.try': { en: 'Try another key', fr: 'Essayer une autre tonalit\u00e9' },
-	'key.band.transposed': { en: 'Key: {key}, transposed', fr: 'Tonalit\u00e9\u00a0: {key}, apr\u00e8s transposition' },
 	'key.band.backToPrinted': { en: 'As printed', fr: 'Tonalit\u00e9 imprim\u00e9e' },
 	// key.ruler.readoutPick and key.dock.pick: Dann, 2026-12-08 22:18 Toronto rejected "Ilya's recommendation" and "Ilya's pick": the key name alone. Ilya still finds the key with fewer challenges, without saying so.
 	'key.ruler.readoutPick': { en: '{interval} \u00b7 {key}', fr: '{interval} \u00b7 {key}' },

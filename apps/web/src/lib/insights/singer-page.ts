@@ -80,6 +80,16 @@ export function isUnlikely(model: Pick<InsightsModel, 'verdict' | 'tessitura'>):
 	return over > UNLIKELY_TESSITURA_MARGIN || under > UNLIKELY_TESSITURA_MARGIN;
 }
 
+/**
+ * THE KEY MISSES THIS VOICE ONLY AT THE BOTTOM (song trial, 2026-12-24). Then the share of the singing above the
+ * primo passaggio is no reason against it: a soprano sings mostly above hers. Sunless no. 2 as printed gave a
+ * soprano "65 percent of the singing lies above your primo passaggio" where the trouble was an A3 below her range.
+ */
+export function onlyTooLow(model: Pick<InsightsModel, 'range' | 'tessitura'>): boolean {
+	const flags = [model.range.flag, model.tessitura.flag];
+	return flags.includes('below') && !flags.includes('above') && !flags.includes('wider');
+}
+
 /** One note the page names: its printed bar, its pitch as spelled, its vowel. */
 export interface NamedNote {
 	eventId: string;

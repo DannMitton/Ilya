@@ -71,6 +71,8 @@ export function seatNotes(svg: string, names: ReadonlyMap<string, string>, first
 	});
 }
 
+const CYRILLIC = /[\u0400-\u04FF]/;
+
 /** A music-font glyph: a code point in the Private Use Area (SMuFL), written raw or as a character reference. */
 const GLYPH = /[\uE000-\uF8FF]|&#x[Ee][0-9A-Fa-f]{3};|&#x[Ff][0-8][0-9A-Fa-f]{2};/;
 
@@ -82,7 +84,9 @@ const GLYPH = /[\uE000-\uF8FF]|&#x[Ee][0-9A-Fa-f]{3};|&#x[Ff][0-8][0-9A-Fa-f]{2}
 export function hideGlyphs(svg: string): string {
 	return svg.replace(/<text(?![^>]*aria-hidden)([^>]*)>([^<]*)<\/text>/g, (whole, attrs: string, body: string) => {
 		const glyphsOnly = body.trim() !== '' && [...body.replace(/&#[^;]+;/g, (e) => (GLYPH.test(e) ? '' : e))].every((c) => GLYPH.test(c) || /\s/.test(c));
-		return glyphsOnly ? `<text aria-hidden="true"${attrs}>${body}</text>` : whole;
+		if (glyphsOnly) return `<text aria-hidden="true"${attrs}>${body}</text>`;
+		// Lane 192: a sung syllable is Russian, so a screen reader changes voice for it.
+		return CYRILLIC.test(body) && !/\slang=/.test(attrs) ? `<text lang="ru"${attrs}>${body}</text>` : whole;
 	});
 }
 

@@ -19,9 +19,9 @@ import type { SyllableData } from '@ilya/phonology';
 
 const HYPHEN = /[-‐‑]/u;
 /** Particles written after a hyphen. They take no stress and lean on the part before them. */
-const PARTICLES = new Set(['то', 'ка', 'таки', 'де', 'от', 'тка']);
+export const PARTICLES = new Set(['то', 'ка', 'таки', 'де', 'от', 'тка']);
 /** First elements that take no stress and lean on the part after them: по-осеннему, во-первых, кое-какой, по-над. */
-const LEADING = new Set(['по', 'во', 'в', 'кое', 'кой', 'из']);
+export const LEADING = new Set(['по', 'во', 'в', 'кое', 'кой', 'из']);
 
 /** One part of the word: its letters, and the syllable that takes its stress (-1 for none). */
 export interface CompoundPart {

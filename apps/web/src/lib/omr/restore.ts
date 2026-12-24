@@ -66,8 +66,8 @@ export async function restoreScan(
 export interface RestoreHooks {
 	/** Show a wait, named by one of the upload strings. */
 	busy: (key: 'upload.status.preparingReader' | 'upload.status.readingPage') => void;
-	/** Ingest the reading as a dropped MusicXML file is ingested; true where it arrived. */
-	ingest: (musicXml: File) => Promise<boolean>;
+	/** Ingest the reading as a dropped MusicXML file is ingested; true where it arrived. `before`: the kept reading this one replaces. */
+	ingest: (musicXml: File, before: string | null) => Promise<boolean>;
 	/** homr could not read the scan: the song and its scan are still stored. */
 	fail: () => void;
 	/** The scan was read again now: keep this reading with the song. */
@@ -106,7 +106,7 @@ export async function restoreStoredScan(
 	}
 	wait.complete();
 	if (restored.result) logRead(file, restored.result);
-	const arrived = await hooks.ingest(readingFile(file, restored.musicXml));
+	const arrived = await hooks.ingest(readingFile(file, restored.musicXml), (restored.reading && kept?.musicXml) || null);
 	if (arrived && restored.reading) hooks.keep(restored.reading);
 	maybeMeasureStrips(file, kind, restored.reading?.bands ?? kept?.bands);
 }

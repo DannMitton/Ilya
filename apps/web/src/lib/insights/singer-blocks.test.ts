@@ -171,6 +171,16 @@ describe('the round 2 page, block by block', () => {
 		expect(c.forward).toEqual({ lines: [], note: t('insights.key.noWorkable', 'en'), teacher: t('insights.r2.teacherA', 'en') });
 	});
 
+	it('a key that is only too low does not give the share above the primo as a reason', () => {
+		const low = score([P('B', 1), P('B', 3), P('B', 3), P('B', 3)]);
+		const deep = { ...profile, range: { lowest: P('E', 2), highest: P('F', 4) }, passaggio: { primo: P('A', 3), secondo: P('D', 4) } };
+		const model = { ...inputs(low).model, range: { ...inputs(low).model.range, flag: 'below' as const }, tessitura: { ...inputs(low).model.tessitura, flag: 'contained' as const }, verdict: 'outside-range' as const };
+		const out = singerBlocks(inputs(low, { model, profile: deep, outside: { eventId: 'n0', measure: '1', pitch: P('B', 1), vowel: 'i', direction: 'below' } }), String);
+		const c = out[1].block as Extract<Block, { kind: 'conclusion' }>;
+		expect(c.paragraph).not.toContain('primo passaggio');
+		expect(c.paragraph).toContain(t('insights.r2.unlikely.alone', 'en'));
+	});
+
 	it('walk 5: after a transposition the unlikely line says "in this key", never "as written" (EN and FR)', () => {
 		const high = score([P('C', 4), P('D', 4), P('E', 4), P('E', 4), P('E', 4), P('D', 4)]);
 		const held = { eventId: 'n2', measure: '1', pitch: P('E', 4), vowel: 'i', seconds: 4.2 };

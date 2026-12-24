@@ -128,7 +128,7 @@ export function shiftVocalOctave(parsed: ParsedScore, octaves: number): ParsedSc
     vocalLine: parsed.vocalLine.map((e) =>
       e.pitch ? { ...e, pitch: { ...e.pitch, octave: e.pitch.octave + octaves } } : e,
     ),
-    // A grace note is a sung pitch and moves with the rest, as it does in `transposeScore`.
+    // A grace note is a sung pitch (N.187) and is read with the line: left behind, Varlamov's C5 became a bass's top note.
     ...(parsed.graceNotes
       ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, pitch: { ...g.pitch, octave: g.pitch.octave + octaves } })) }
       : {}),

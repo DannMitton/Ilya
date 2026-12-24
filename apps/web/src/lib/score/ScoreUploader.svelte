@@ -73,6 +73,7 @@
 	import WaitBar from '$lib/components/WaitBar.svelte'; // lane 147: the reader's wait in the drawer, the one exposed progressbar
 	import { formatLabelKey } from './format-label';
 	import {
+		ingestReadingAsBefore,
 		ingestScoreFile,
 		fidelityBanner,
 		type IngestedScore,
@@ -514,7 +515,12 @@
 			// A stored scan is read by homr.
 			await restoreStoredScan(file, kind, restore.reading, {
 				busy: (key) => (ui = { kind: 'busy', label: '', key }),
-				ingest: async (xml) => (await handleFile(xml), ui.kind === 'arrived'),
+				ingest: async (xml, kept) => {
+					await handleFile(xml);
+					// N.204: the page compares the song's words with the reading they came from (`saved-scan-seat.ts`), and needs them transcribed.
+					if (ui.kind === 'arrived' && kept) [ui.ingested.before] = await Promise.all([ingestReadingAsBefore(kept), waitForDictionaryGuard()]);
+					return ui.kind === 'arrived';
+				},
 				fail: () => (ui = { kind: 'error', message: T('upload.err.parseFailed') }),
 				keep: (reading) => onreading?.(reading),
 			});
@@ -523,18 +529,13 @@
 			// a stored scan went to homr above.
 			await handleFile(file);
 		}
-		// N.145 RENAMED 'done' TO 'arrived'; NOTHING ELSE HERE CHANGED. This
-		// path calls `oningested` itself, with origin 'restore', and resets
-		// to `idle` exactly as it always has, unlike an upload's
-		// `announceArrival`, which this path does not call.
+		// This path calls `oningested` itself and resets to `idle`, unlike an upload's `announceArrival` (N.145).
 		if (ui.kind === 'arrived') {
-			// 'restore', not 'upload': these bytes CAME from the vault, and
-			// writing them back would be the tool rewriting what it just read.
+			// 'restore', not 'upload': these bytes CAME from the vault, and are not written back.
 			oningested(ui.ingested, ui.file, 'restore');
 			reset();
 		}
-		// A stored source that no longer parses leaves its own error on screen,
-		// which is the honest outcome: the song is still there, the score is not.
+		// A stored source that no longer parses leaves its own error on screen: the song is still there, the score is not.
 	});
 
 	function reset(): void {

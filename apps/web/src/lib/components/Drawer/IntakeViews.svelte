@@ -287,6 +287,7 @@
 		class:beside-camera={pointer.coarse}
 		bind:this={taEl}
 		{placeholder}
+		lang={/[\u0400-\u04FF]/.test(text) ? 'ru' : undefined}
 		value={text}
 		oninput={onInput}
 		onkeydown={onKeydown}

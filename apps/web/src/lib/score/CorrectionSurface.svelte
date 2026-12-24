@@ -23,7 +23,7 @@
 
 	   44 PX FLOOR, unconditional, on every control here. The page's own glyphs
 	   are the ruled exemption and this surface takes none. -------------- */
-	import { t, type Language } from '$lib/i18n';
+	import { t, type Language } from '$lib/i18n'; import Ru from '$lib/components/Ru.svelte';
 	import { fillSlots } from '$lib/phrasing';
 	import { MEASURE_PX, measureGlyphInkInBrowser } from '$lib/score/loupe-ink';
 	import { centredViewBox, commonInkBox, type InkBox } from '$lib/score/loupe';
@@ -421,7 +421,7 @@
 			onpointerdown={onhold(() => onwalk(-1))}
 			onclick={() => onwalk(-1)}>&#x2190;</button
 		>
-		<p class="readout" aria-live="polite">{readout}</p>
+		<p class="readout" aria-live="polite"><Ru text={readout} /></p>
 		<button
 			type="button"
 			class="mark"
@@ -905,7 +905,7 @@
 	   MEASURED on both, before and after, in §21 of the memo. */
 	.cell:focus-visible, :global(.cell-g:focus-visible),
 	.mark:focus-visible {
-		outline: 2px solid var(--lavender);
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 2px;
 	}
 

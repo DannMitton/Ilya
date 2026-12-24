@@ -355,7 +355,27 @@ describe('lookOverNotes', () => {
 		expect(over.centres).toHaveLength(1);
 	});
 
+	it('says where a sloping 2 joined to the top line stands, without reading it (Blumenfeld op. 42 no. 2, bar 16)', () => {
+		// 46 wide and 36 tall: a slanting stroke with its foot along the staff's top line.
+		const two = Array.from({ length: 36 }, (_, y) => (y < 28 ? ' '.repeat(38 - y) + '#######' : '#'.repeat(46)).padEnd(46));
+		const over = lookOverNotes(page(28, 300, [{ art: two, x: 434, y: 270 }]), NOTES, TEMPLATES);
+		expect(over.wide).toHaveLength(1);
+		expect(Math.abs(over.wide[0] - 457)).toBeLessThan(3);
+		expect(over.numbers).toEqual([]);
+		// Below the staff, where the lyric stands, it is nothing.
+		expect(lookOverNotes(page(28, 300, [{ art: two, x: 434, y: 440 }]), NOTES, TEMPLATES).wide).toEqual([]);
+	});
+
+	it('says where a 3 stands over a mark of its own size, a triplet inside a triplet (Mussorgsky, «Где ты, звёздочка?», bar 5)', () => {
+		const at = (marks: { art: readonly string[]; x: number; y: number }[]) => lookOverNotes(page(28, 300, marks), NOTES, TEMPLATES).nested;
+		const [upper, lower] = [{ art: JURGENSON_3, x: 434, y: 170 }, { art: JURGENSON_3, x: 434, y: 240 }];
+		expect(at([upper, lower])).toHaveLength(1);
+		expect(Math.abs(at([upper, lower])[0] - 450)).toBeLessThan(2);
+		expect(at([lower])).toEqual([]);
+		expect(at([upper, { ...lower, x: 480 }])).toEqual([]);
+	});
+
 	it('reads nothing where nothing is printed', () => {
-		expect(lookOverNotes(page(28, 300, []), NOTES, TEMPLATES)).toEqual({ numbers: [], centres: [], space: 28 });
+		expect(lookOverNotes(page(28, 300, []), NOTES, TEMPLATES)).toEqual({ numbers: [], centres: [], wide: [], nested: [], beams: NOTES.map(() => ({ left: null, right: null })), space: 28 });
 	});
 });

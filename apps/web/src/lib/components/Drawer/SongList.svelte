@@ -19,6 +19,7 @@
 	 */
 	import { tick } from 'svelte';
 	import { fillSlots } from '$lib/phrasing';
+	import Ru from '$lib/components/Ru.svelte';
 	import { t, type Language } from '$lib/i18n';
 	import type { SongRow } from '$lib/library/songs';
 
@@ -142,7 +143,7 @@
 						aria-label={fillSlots(t('songs.openAria', language), [song.label])}
 						onclick={() => onopen(song.id)}
 					>
-						{song.label}
+						<Ru text={song.label} />
 					</button>
 					<!-- N.201: Rename and Delete show on the song in hand only; the
 					     other rows read as titles. A row that cannot be read keeps
@@ -298,6 +299,11 @@
 
 	.song-btn:hover {
 		border-color: var(--stone-600);
+	}
+
+	/* A finger's floor, 44 px (lane 201, audit g-4.3). */
+	@media (pointer: coarse) {
+		.song-btn { min-height: 44px; min-width: 44px; }
 	}
 
 	/* RootPanel's .button-row / .action-btn / .btn-ghost are scoped to RootPanel,

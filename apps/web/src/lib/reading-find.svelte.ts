@@ -13,6 +13,7 @@
  * folding it into ⟨и⟩ would answer a search for one letter with the other.
  */
 import { flushSync, mount, unmount, type Component } from 'svelte';
+import { calmScroll } from './calm-scroll';
 import type { Language } from './i18n';
 import type { ReadingDoc } from './reading-screens.svelte';
 
@@ -86,6 +87,7 @@ export function searchable(query: string): string | null {
 
 const SKIP = 'script, style, svg, .screen-back, .find-slot, .reading-find';
 const HEADING = /^H[1-6]$/;
+const BLOCK = 'p, li, td, th, dt, dd, h1, h2, h3, h4, h5, h6, div, figcaption, blockquote';
 
 /** Walk one rendered document and cut it into units. Also used on the live page, to find the match on arrival. */
 export function readUnits(root: ParentNode, doc: ReadingDoc): FindUnit[] {
@@ -262,7 +264,8 @@ function markMatch(section: HTMLElement, id: string, q: string, doc: ReadingDoc)
 	// Fold the nodes' joined text, keeping where each folded character sits.
 	const where: { node: Text; offset: number }[] = [];
 	let folded = '';
-	for (const node of nodes) {
+	const blockOf = (node: Text | undefined) => node?.parentElement?.closest(BLOCK);
+	for (const [n, node] of nodes.entries()) {
 		const v = node.nodeValue ?? '';
 		for (let i = 0; i < v.length; i++) {
 			for (const ch of foldChar(v[i])) {
@@ -271,7 +274,8 @@ function markMatch(section: HTMLElement, id: string, q: string, doc: ReadingDoc)
 				where.push({ node, offset: i });
 			}
 		}
-		if (!folded.endsWith(' ') && folded.length) {
+		// A block boundary is a word boundary, as in `readUnits`. An inline one (an emphasis, a Russian span) is not: « ⟨ё⟩ » is one word.
+		if (!folded.endsWith(' ') && folded.length && blockOf(node) !== blockOf(nodes[n + 1])) {
 			folded += ' ';
 			where.push({ node, offset: v.length });
 		}
@@ -285,7 +289,7 @@ function markMatch(section: HTMLElement, id: string, q: string, doc: ReadingDoc)
 	const block = (start.node.parentElement?.closest<HTMLElement>('p, li, td, th, dd, dt, h1, h2, h3, h4, h5, h6, figcaption, blockquote') ??
 		anchor) as HTMLElement;
 	const rect = range.getBoundingClientRect();
-	if (rect.top < 80 || rect.bottom > window.innerHeight - 40) block.scrollIntoView({ behavior: 'smooth', block: 'center' });
+	if (rect.top < 80 || rect.bottom > window.innerHeight - 40) block.scrollIntoView({ behavior: calmScroll(), block: 'center' });
 	if (!block.matches('a, button, input, select, textarea, [tabindex]')) block.setAttribute('tabindex', '-1');
 	block.focus({ preventScroll: true });
 	if (typeof CSS !== 'undefined' && 'highlights' in CSS) CSS.highlights.set(ARRIVAL[doc], new Highlight(range));

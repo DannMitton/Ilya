@@ -62,12 +62,25 @@ export function keyOwnedElsewhere(target: EventTarget | null): boolean {
 }
 
 /**
+ * Lane 192 (WCAG 2.1.4): a bare character, Delete, or Backspace edits the taken note only from the Loupe, the score, or
+ * the page itself. With focus on a button elsewhere (a band of CONTROLS, GUIDE), a stray « 5 » or Delete, typed or
+ * spoken to a dictation tool, changed the music. The arrows and Escape keep their way.
+ */
+function editsFromAfar(e: Pick<KeyboardEvent, 'key' | 'target'>): boolean {
+	if (e.key.length !== 1 && e.key !== 'Delete' && e.key !== 'Backspace') return false;
+	const el = e.target as { closest?: (selector: string) => unknown } | null;
+	if (typeof el?.closest !== 'function') return false;
+	return el.closest('button, a, summary, [role="button"]') != null && el.closest('.loupe, .score-page') == null;
+}
+
+/**
  * Lane 178 (Dann's VoiceOver walk, 2026-12-21): ESCAPE STILL LEAVES FROM A TABLIST. A keyboard user who tabs onto
  * the Loupe's mode pills, as the walk does, pressed Escape and the Loupe stayed, because the guard above handed every
  * key aimed into a tablist to the tablist, which claims only the arrows, Home, and End. Escape is the Loupe's own way
  * out (ruled 2026-08-27), so it passes. A field keeps it: a singer's Escape in a field is the field's.
  */
-export function keyStandsDown(e: Pick<KeyboardEvent, 'key' | 'target'>): boolean {
+export function keyStandsDown(e: Pick<KeyboardEvent, 'key' | 'target'> & Partial<Pick<KeyboardEvent, 'metaKey' | 'ctrlKey'>>): boolean {
+	if (!e.metaKey && !e.ctrlKey && editsFromAfar(e)) return true;
 	if (!keyOwnedElsewhere(e.target)) return false;
 	if (e.key !== 'Escape') return true;
 	const el = e.target as { closest?: (selector: string) => unknown } | null;

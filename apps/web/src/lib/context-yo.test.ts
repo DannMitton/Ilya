@@ -42,11 +42,11 @@ describe('ё read from the preposition before it', () => {
 
 	it.each([
 		['В моем', 'моём', 'vmɑ ˈjom'],
-		['о моем', 'моём', 'mɑ ˈjom'],
+		['о моем', 'моём', 'ɑ mɑ ˈjom'],
 		['в нем', 'нём', 'ˈvʲɲom'], // в softens before [ɲ] (Grayson pp. 249-250, 329),
 		['на нем', 'нём', 'nɑ ˈɲom'],
 		['при нем', 'нём', 'prʲi ˈɲom'],
-		['о чем', 'чём', 'ˈtʃʲom'],
+		['о чем', 'чём', 'ɑ ˈtʃʲom'],
 		['в чем', 'чём', 'ˈftʃʲom'],
 	])('%s reads %s', (text, restored, ipa) => {
 		const w = processText(text)[0].words[1];

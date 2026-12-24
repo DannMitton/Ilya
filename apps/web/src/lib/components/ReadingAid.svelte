@@ -20,7 +20,9 @@
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n';
 	import { groupIntoVerses } from '$lib/reading-aid';
+	import { buildProvenanceLegend } from '$lib/provenance';
 	import VerseLine from './Paper/VerseLine.svelte';
+	import LegendItems from './Paper/LegendItems.svelte';
 
 	interface Props {
 		lines: LineData[];
@@ -61,6 +63,9 @@
 	 * with no blank lines still closes with an end mark.
 	 */
 	const verses = $derived(groupIntoVerses(lines));
+
+	/** The key to the small marks, built as the page's footer builds it (lane 201): the marks show here, so their key does too. */
+	const legendItems = $derived(buildProvenanceLegend(lines, language, spotReconstitution, false, glossOverrides));
 </script>
 
 <section class="reading-aid" lang={language === 'fr' ? 'fr' : 'en'}>
@@ -72,6 +77,7 @@
 	</button>
 
 	<p class="aid-label">{t('aid.label', language)}</p>
+	{#if legendItems.length > 0}<div class="aid-legend"><LegendItems items={legendItems} /></div>{/if}
 
 	<div class="aid-scroll">
 		{#each verses as verse, verseIndex}
@@ -170,6 +176,16 @@
 		text-align: center;
 		margin: 0;
 		padding: 0.75rem 1rem 0.25rem;
+	}
+
+	/* At 13 px: the page's 9.5 px is for print, and this is read on a phone. */
+	.aid-legend {
+		--legend-font-size: 13px;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 0.25rem 0.9rem;
+		padding: 0.35rem 1.25rem 0;
 	}
 
 	/* ── The stacks ────────────────────────────────────────── */

@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { processText } from '$lib/pipeline';
 
-beforeAll(() => loadRealDictionary());
+beforeAll(() => { loadRealDictionary(); }, 120_000);
 
 const word = (text: string, lang: 'en' | 'fr' = 'en', opts: Record<string, unknown> = {}) =>
 	processText(text, { language: lang, ...opts })[0].words.find((w) => w.cleanWord.toLowerCase() === 'горе')!;
@@ -82,4 +82,45 @@ describe('context reading: the second locative', () => {
 		const w = processText('в саду', { userStressOverrides: new Map([['0-1', { stressIndex: 0, stressSource: 'user-override' }]]) })[0].words[1];
 		expect(w.stressedCyrillic).toBe('са́ду');
 	});
+});
+
+/** Song trial, 2026-12-24: a preposition that takes the genitive rules the plural out (во́ды, "waters"; из воды́, "out of the water"). */
+describe('context reading: the genitive singular after a preposition', () => {
+	const at = (text: string, target: string) => processText(text)[0].words.find((w) => w.cleanWord.toLowerCase() === target)!;
+
+	it.each([
+		['И светились из воды', 'воды', 'воды́'], ['С поля битвы', 'поля', 'по́ля'], ['С лица кончины', 'лица', 'лица́'],
+		['Мимо острова Буяна', 'острова', 'о́строва'], ['из века в век', 'века', 'ве́ка'], ['Не говори ей ни слова', 'слова', 'сло́ва'],
+		['От той волны морской', 'волны', 'волны́'], ['Из большого леса', 'леса', 'ле́са'], ['с поля ратного', 'поля', 'по́ля'],
+	])('%s', (text, target, stressed) => expect(at(text, target).stressedCyrillic).toBe(stressed));
+
+	it('keeps the gloss', () => expect(at('из воды', 'воды').gloss).toBe('water'));
+
+	it('elsewhere the plural stands: у names an owner, and с милой is also the instrumental', () => {
+		for (const [text, target, stressed] of [
+			['поля шумят', 'поля', 'поля́'], ['у милой руки', 'руки', 'ру́ки'], ['с милой руки', 'руки', 'ру́ки'], ['от него воды', 'воды', 'во́ды'],
+		]) expect(at(text, target).stressedCyrillic, text).toBe(stressed);
+	});
+
+	it('с, до, and от утра́; elsewhere у́тра', () => {
+		for (const text of ['с утра', 'до утра', 'с раннего утра', 'До нового утра']) expect(at(text, 'утра').stressedCyrillic, text).toBe('утра́');
+		expect(at('с утра', 'утра').gloss).toBe('morning');
+		for (const text of ['свет утра', 'для утра']) expect(at(text, 'утра').stressedCyrillic, text).toBe('у́тра');
+	});
+
+	it('the singer\'s own stress outranks it', () => {
+		const w = processText('из воды', { userStressOverrides: new Map([['0-1', { stressIndex: 0, stressSource: 'user-override' }]]) })[0].words[1];
+		expect(w.stressedCyrillic).toBe('во́ды');
+	});
+});
+
+/** Song trial, 2026-12-24: words the library's verse metre showed on the wrong syllable. */
+describe('readings settled by verse metre', () => {
+	it.each([
+		['Краса и радость, свет души моей', 'души', 'души́'], ['Как мимолётное виденье', 'виденье', 'виде́нье'],
+		['И рой живых видений', 'видений', 'виде́ний'], ['Святая воля провиденья', 'провиденья', 'провиде́нья'],
+		['Прошедшее исчезнет без следа', 'следа', 'следа́'], ['На заре ты её не буди', 'буди', 'буди́'],
+		['наводит сомнение', 'наводит', 'наво́дит'], ['в глухой степи широкой', 'степи', 'степи́'],
+	])('%s', (text, target, stressed) =>
+		expect(processText(text)[0].words.find((w) => w.cleanWord.toLowerCase() === target)!.stressedCyrillic).toBe(stressed));
 });

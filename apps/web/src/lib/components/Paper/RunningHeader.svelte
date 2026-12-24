@@ -12,6 +12,7 @@
 	 * block, so nothing on page 1 moves (DESK DEFAULT, row 64 report).
 	 */
 	import { MARGINS } from '$lib/page-config';
+	import Ru from '$lib/components/Ru.svelte';
 
 	interface Props {
 		headerText: string;
@@ -54,7 +55,7 @@
 {:else}
 	<header class="running-header" style="--header-accent: {accent}; top: {MARGINS.vertical}px; left: {MARGINS.horizontal}px; right: {MARGINS.horizontal}px;" bind:offsetHeight={measuredHeight}>
 		<div class="header-line">
-			<span class="header-text">{headerText}</span>
+			<span class="header-text"><Ru text={headerText} /></span>
 			{#if tabName}<span class="header-text header-tab">{tabName}</span>{/if}
 		</div>
 		<div class="header-underline"></div>

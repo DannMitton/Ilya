@@ -192,6 +192,13 @@ describe('shiftVocalOctave', () => {
     expect(parsed.vocalLine[0].pitch).toEqual(P('G', 4));
   });
 
+  it('shifts the grace notes with the line they ornament', () => {
+    const grace = [{ id: 'g1', pitch: P('C', 5) }] as unknown as ParsedScore['graceNotes'];
+    const parsed = { ...scoreOf([note('n1', P('A', 4))], { sign: 'G', line: 2 }), graceNotes: grace };
+    expect(shiftVocalOctave(parsed, -1).graceNotes?.map((g) => g.pitch)).toEqual([P('C', 4)]);
+    expect(parsed.graceNotes?.[0].pitch).toEqual(P('C', 5));
+  });
+
   it('returns the input unchanged for a zero shift', () => {
     const parsed = scoreOf([note('n1', P('G', 4))], { sign: 'G', line: 2 });
     expect(shiftVocalOctave(parsed, 0)).toBe(parsed);

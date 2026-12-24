@@ -32,6 +32,14 @@ const directChildren = (el: XmlEl, tag: string): XmlEl[] => kids(el).filter((c) 
  */
 export const isUnprinted = (note: XmlEl): boolean => note.getAttribute('print-object') === 'no' || directChildren(note, 'cue').length > 0;
 
+/** The number a tuplet prints where it is not its `<actual-notes>` (`<tuplet><tuplet-actual><tuplet-number>`): two halves for three quarters are 4:3, printed 2. */
+export function printedNumber(note: XmlEl, actual: number): { printed?: number } {
+	const down = (els: XmlEl[], tag: string): XmlEl[] => els.flatMap((el) => directChildren(el, tag));
+	const text = down(down(down(down([note], 'notations'), 'tuplet'), 'tuplet-actual'), 'tuplet-number')[0]?.textContent;
+	const n = parseInt(text ?? '', 10);
+	return n > 0 && n !== actual ? { printed: n } : {};
+}
+
 /** One warning for the whole file, with the count of hidden or cue notes left out (chord tones apart; no new code: `types.ts` is at its limit). */
 export function unprintedNotesWarning(notes: readonly XmlEl[]): ParseWarning[] {
 	const n = notes.filter((note) => isUnprinted(note) && directChildren(note, 'chord').length === 0).length;

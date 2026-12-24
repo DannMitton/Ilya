@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { t, type Language } from '$lib/i18n';
+	import IlyaName from '$lib/components/IlyaName.svelte';
 import SongList from './SongList.svelte';
 import StationHeader from './StationHeader.svelte';
 import type { SongRow } from '$lib/library/songs';
@@ -187,7 +188,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 	</div>
 	<!-- The region stands before it has anything to say, so a screen reader hears the message arrive. -->
 	<div class="output-notices" role="status">
-		{#each notices as notice}<p>{notice}</p>{/each}
+		{#each notices as notice}<p><IlyaName text={notice} /></p>{/each}
 	</div>
 	</div>
 	{/if}

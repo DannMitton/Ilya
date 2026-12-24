@@ -27,7 +27,7 @@ import type { KeyLine, KeyWords } from './key-lines';
 import {
 	articleFor,
 	countWord,
-	isUnlikely,
+	isUnlikely, onlyTooLow,
 	percent,
 	shareAboveSecondo,
 	shareAtOrAbovePrimo,
@@ -170,7 +170,7 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 	const noneFlagged = i.noneFlagged && i.comments.length === 0 && i.more.length === 0 && (i.events?.notes.length ?? 0) === 0 && i.hiddenBySettings + (i.events?.hidden ?? 0) === 0;
 
 	if (unlikely) {
-		const shareOk = share !== null && share > 0 && !!primo;
+		const shareOk = share !== null && share > 0 && !!primo && !onlyTooLow(model);
 		const heldOk = !!i.held && !!secondo;
 		const parts: string[] = [];
 		const heldVars = i.held

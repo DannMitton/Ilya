@@ -232,7 +232,7 @@
 		cursor: default;
 	}
 	.loupe-syl-slot:focus-visible {
-		outline: 2px solid var(--lavender);
+		outline: 2px solid var(--lavender-ink);
 		outline-offset: 1px;
 	}
 

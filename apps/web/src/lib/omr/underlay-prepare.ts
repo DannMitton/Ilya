@@ -32,8 +32,10 @@ import { systemsOf, type PlacedStaff } from './underlay-band';
 import { topLineBelow } from './underlay-below';
 import { frameRow, type FramedCrop } from './underlay-frame';
 import type { PageLayout, RowLayout, SystemLayout } from './underlay-page';
-import { bandInk, cutRows } from './underlay-rows';
+import { bandInk, cutRows, PAD, PHOTO_PAD } from './underlay-rows';
 import { lookWindow, stretchBand, type Look } from './underlay-looks';
+import { bandAlongStaff, columnsOf, levelPage, staffDrift, type CutBand } from './underlay-photo';
+import { naturalsBeside, pitchedNotes } from './natural-signs';
 import type { NotePlace } from './underlay-seat';
 import { skipOf, wouldSkipOf, type SkipKind, type WouldSkipKind } from './note-kinds';
 
@@ -201,6 +203,17 @@ function crop(page: Grey, x0: number, x1: number, y0: number, y1: number): { wid
 	return { width, height, data };
 }
 
+/**
+ * A system's band for the reader, from the page as `levelPage` gave it. On a scan (`photo` false, a level staff) it is the
+ * rectangle of the page it always was; on a photograph it follows the staff and stops beside its ends (`underlay-photo.ts`).
+ */
+function cutBand(page: Grey, photo: boolean, staff: PlacedStaff['staff'], x0: number, x1: number, y0: number, y1: number): CutBand {
+	const drift = staffDrift(staff);
+	if (!photo && !drift) return { ...crop(page, x0, x1, y0, y1), x0 };
+	const [from, to] = columnsOf(staff, page.width);
+	return bandAlongStaff(page, drift, Math.max(x0, from), Math.min(x1, to), y0, y1);
+}
+
 /** The staves found in the page and the systems that hold voice notes, as `prepareUnderlay` and `prepareSystem` both take them. */
 function systemsOfPage(page: Grey, musicXml: string, staves: readonly StaffBoxLike[]) {
 	const notes = voiceNotes(musicXml).filter((n) => !n.rest && n.at !== null);
@@ -216,8 +229,18 @@ function systemsOfPage(page: Grey, musicXml: string, staves: readonly StaffBoxLi
 	return { notes, placed, unfound, systems };
 }
 
+/** The notes homr wrote sharp or flat that a printed natural stands beside, on a photograph (`natural-signs.ts`). */
+function naturalsOf(page: Grey, musicXml: string, notes: readonly VoiceNote[], placed: readonly PlacedStaff[], systems: ReturnType<typeof systemsOfPage>['systems']): number[] {
+	const at = new Map<number, { staff: PlacedStaff['staff']; x: number }>();
+	for (const system of systems) for (const i of system.notes) at.set(notes[i].ordinal, { staff: placed[system.staff].staff, x: (notes[i].at as { x: number }).x });
+	const pitched = pitchedNotes(musicXml);
+	const altered = new Set(pitched.filter((n) => n.alter !== 0).map((n) => n.ordinal));
+	return naturalsBeside(page, pitched, (ordinal) => at.get(ordinal) ?? null).filter((ordinal) => altered.has(ordinal));
+}
+
 /** The page's framed rows and layout. */
-export function prepareUnderlay(page: Grey, musicXml: string, staves: readonly StaffBoxLike[]): Prepared {
+export function prepareUnderlay(given: Grey, musicXml: string, staves: readonly StaffBoxLike[]): Prepared {
+	const page = levelPage(given, staves);
 	const { notes, placed, unfound, systems: found } = systemsOfPage(page, musicXml, staves);
 	const systems: SystemLayout[] = [];
 	const rows: FramedCrop[] = [];
@@ -228,17 +251,18 @@ export function prepareUnderlay(page: Grey, musicXml: string, staves: readonly S
 		let ink: { share: number; lines: number } | null = null;
 		if (system.band) {
 			const { x0, x1, y0, y1 } = system.band;
-			const band = crop(page, x0, x1, y0, y1);
+			const band = cutBand(page, page !== given, placed[system.staff].staff, x0, x1, y0, y1);
 			ink = bandInk(band, space);
-			for (const row of cutRows(band, space)) {
+			for (const row of cutRows(band, space, page !== given ? PHOTO_PAD : PAD)) {
 				const framed = frameRow(crop(band, 0, band.width, row.y0, row.y1), space);
-				layoutRows.push({ id: rows.length, transform: framed.transform, offsetX: x0, offsetY: y0 + row.y0 });
+				layoutRows.push({ id: rows.length, transform: framed.transform, offsetX: band.x0, offsetY: y0 + row.y0 });
 				rows.push(framed.crop);
 			}
 		}
 		systems.push({ staffSpace: space, notes: mine, hasBand: system.band !== null, rows: layoutRows, ...(ink ? { inkShare: ink.share, textLines: ink.lines } : {}), ...(system.band ? { band: { x0: system.band.x0, x1: system.band.x1, y0: system.band.y0, y1: system.band.y1 } } : {}) });
 	}
-	return { layout: { width: page.width, height: page.height, systems, unfound }, rows };
+	const naturals = page === given ? [] : naturalsOf(page, musicXml, notes, placed, found);
+	return { layout: { width: page.width, height: page.height, systems, unfound, ...(naturals.length > 0 ? { naturals } : {}) }, rows };
 }
 
 /** One system's rows under one look: the framed rows, and where each stands on the page (`id` is the row's place in `rows`, from 0). */
@@ -253,33 +277,35 @@ export interface PreparedSystem {
  * the page has no system `system` (the index `prepareUnderlay` gave it), the system has no band, or the look leaves no row.
  * Row ids are from 0; the caller renumbers them into the page's rows.
  */
-export function prepareSystem(page: Grey, musicXml: string, staves: readonly StaffBoxLike[], system: number, look: Look): PreparedSystem | null {
+export function prepareSystem(given: Grey, musicXml: string, staves: readonly StaffBoxLike[], system: number, look: Look): PreparedSystem | null {
+	const page = levelPage(given, staves);
 	const found = systemsOfPage(page, musicXml, staves);
-	return prepareSystemIn(page, found.placed, found.systems[system], look);
+	return prepareSystemIn(page, found.placed, found.systems[system], look, page !== given);
 }
 
 /** `prepareSystem` over systems already found, so a caller that looks at several systems finds them once. */
-export function prepareSystemIn(page: Grey, placed: readonly PlacedStaff[], system: ReturnType<typeof systemsOfPage>['systems'][number] | undefined, look: Look): PreparedSystem | null {
+export function prepareSystemIn(page: Grey, placed: readonly PlacedStaff[], system: ReturnType<typeof systemsOfPage>['systems'][number] | undefined, look: Look, photo = false): PreparedSystem | null {
 	if (!system || !system.band) return null;
 	const space = placed[system.staff].staff.space;
 	const { x0, x1 } = system.band;
 	const window = lookWindow(system.band.y0, system.band.y1, space, page.height, look);
 	if (!window) return null;
 	const [y0, y1] = window;
-	const cut = crop(page, x0, x1, y0, y1);
+	const cut = cutBand(page, photo, placed[system.staff].staff, x0, x1, y0, y1);
 	const band = look === 'stretch' ? stretchBand(cut) : cut;
 	const rows: FramedCrop[] = [];
 	const layoutRows: RowLayout[] = [];
-	for (const row of cutRows(band, space)) {
+	for (const row of cutRows(band, space, photo ? PHOTO_PAD : PAD)) {
 		const framed = frameRow(crop(band, 0, band.width, row.y0, row.y1), space);
-		layoutRows.push({ id: rows.length, transform: framed.transform, offsetX: x0, offsetY: y0 + row.y0 });
+		layoutRows.push({ id: rows.length, transform: framed.transform, offsetX: cut.x0, offsetY: y0 + row.y0 });
 		rows.push(framed.crop);
 	}
 	return { rows, layoutRows };
 }
 
 /** One look for each wanted system of a page, with the systems found once (the Worker's second answer). */
-export function prepareLooks(page: Grey, musicXml: string, staves: readonly StaffBoxLike[], wants: readonly { system: number; looks: readonly Look[] }[]): { system: number; look: Look; prepared: PreparedSystem | null }[] {
+export function prepareLooks(given: Grey, musicXml: string, staves: readonly StaffBoxLike[], wants: readonly { system: number; looks: readonly Look[] }[]): { system: number; look: Look; prepared: PreparedSystem | null }[] {
+	const page = levelPage(given, staves);
 	const found = systemsOfPage(page, musicXml, staves);
-	return wants.flatMap((w) => w.looks.map((look) => ({ system: w.system, look, prepared: prepareSystemIn(page, found.placed, found.systems[w.system], look) })));
+	return wants.flatMap((w) => w.looks.map((look) => ({ system: w.system, look, prepared: prepareSystemIn(page, found.placed, found.systems[w.system], look, page !== given) })));
 }

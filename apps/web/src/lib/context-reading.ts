@@ -37,7 +37,7 @@ export interface ContextReadingWord {
 }
 
 type Entry = { s?: number; stress?: number; l?: string; lemma?: string; p?: string; pos?: string; g?: unknown; gloss?: unknown };
-export type HomographLookup = (word: string) => { allEntries?: Entry[] } | null;
+export type HomographLookup = (word: string) => { stress?: number | null; allEntries?: Entry[] } | null;
 
 /** Prepositions that take only the genitive. */
 const GENITIVE = ['из', 'изо', 'у', 'до', 'от', 'ото', 'для', 'без', 'безо', 'около', 'возле', 'из-за', 'из-под'];
@@ -53,7 +53,59 @@ export const CONTEXT_READINGS: Record<string, { after: string[]; s: number; l: s
 	окна: { after: GENITIVE, s: 1, l: 'окно' }, // из окна́ /ɑk ˈnɑ/, "of the window (gen. sing)" p. 265
 	села: { after: GENITIVE, s: 1, l: 'село' }, // из села /isʲ‿sʲɪ ˈɫɑ/ p. 233
 	дома: { after: GENITIVE, s: 0, l: 'дом' }, // у до́ма (not дома́, houses)
+	слова: { after: ['ни'], s: 0, l: 'слово' }, // ни сло́ва, not a word («Не говори ей ни слова…», anapaest)
 };
+
+/**
+ * THE GENITIVE SINGULAR AFTER A PREPOSITION (song trial, 2026-12-24). воды, горы, волны, стены, поля, леса and
+ * their kind are each two forms of one noun: the plural (во́ды) and the genitive singular (воды́). A preposition
+ * that takes the genitive rules the nominative and accusative plural out, so the singular is printed:
+ * «И светились из воды́», «С по́ля битвы», «С лица́ кончины хладный пот», «от той волны́ морской». The library's
+ * metre agrees in each. WHICH SYLLABLE: the genitive singular of a noun in -а, -я, -о, or -е, and of a masculine
+ * noun whose plural is in stressed -а, keeps the stress of the nominative singular, so the lemma's own entry
+ * gives it and no list of words is kept here. Only a stress the dictionary already holds as a reading of the
+ * same lemma is chosen.
+ * One or two genitive singular modifiers may stand between (из большого ле́са). Not after у, which often names an
+ * owner instead (у милой ру́ки), and after с only in -ого, -его, since с милой is also the instrumental.
+ */
+const GENITIVE_SINGULAR = new Set([
+	...GENITIVE, 'с', 'со', 'близ', 'вдоль', 'вместо', 'вне', 'вокруг', 'кроме', 'мимо', 'насупротив', 'подле',
+	'после', 'посреди', 'против', 'ради', 'сверх', 'среди', 'средь',
+]);
+const GENITIVE_MODIFIER = /(ого|его|ой|ей)$/;
+const NOT_MODIFIER = new Set(['него', 'его', 'ней', 'ей', 'кого', 'чего', 'мной', 'тобой', 'собой', 'никого', 'ничего']);
+
+/** утро moves its stress after these three: с утра́, до утра́, от утра́, с раннего утра́. Elsewhere the genitive is у́тра. */
+const BEFORE_UTRA = new Set(['с', 'до', 'от']);
+
+/** The preposition that rules the word at `i`, straight before it or before its modifiers. */
+function genitivePreposition(line: ContextReadingWord[], i: number): string | undefined {
+	const at = (k: number) => line[k]?.cleanWord.toLowerCase();
+	const prev = at(i - 1);
+	if (prev === undefined) return undefined;
+	if (GENITIVE_SINGULAR.has(prev)) return prev;
+	for (let k = i - 1; k >= 1 && k >= i - 2; k--) {
+		const modifier = at(k)!;
+		if (!GENITIVE_MODIFIER.test(modifier) || NOT_MODIFIER.has(modifier)) return undefined;
+		const before = at(k - 1)!;
+		if (before === 'у') return undefined;
+		if (before === 'с' || before === 'со') return /(ого|его)$/.test(modifier) ? before : undefined;
+		if (GENITIVE_SINGULAR.has(before)) return before;
+	}
+	return undefined;
+}
+
+/** The entry of `word`'s genitive singular, where its plural is stressed elsewhere; undefined when nothing is to change. */
+function genitiveSingular(word: ContextReadingWord, preposition: string, lookup: HomographLookup): Entry | undefined {
+	const form = word.cleanWord.toLowerCase();
+	if (form === 'утра') return BEFORE_UTRA.has(preposition) ? lookup(form)?.allEntries?.find((e) => (e.s ?? e.stress) === 1) : undefined;
+	if (!/[аяыи]$/.test(form) || !word.lemma || word.lemma === form) return undefined;
+	const lemmaStress = lookup(word.lemma)?.stress;
+	if (lemmaStress == null || lemmaStress === word.stress) return undefined;
+	return lookup(form)?.allEntries?.find(
+		(e) => (e.s ?? e.stress) === lemmaStress && (e.l ?? e.lemma) === word.lemma && (e.p ?? e.pos) === 'noun',
+	);
+}
 
 /**
  * THE SECOND LOCATIVE. After в, во, or на, a word in `second-locative.json` is the
@@ -61,7 +113,8 @@ export const CONTEXT_READINGS: Record<string, { after: string[]; s: number; l: s
  * dative or genitive spelling is the same word stressed elsewhere (к са́ду), which
  * is what the dictionary keeps. The table is every end-stressed singular form that
  * English Wiktionary's declension tables tag locative (via kaikki.org, CC BY-SA 4.0,
- * read 2026-12-14 from the maintainer's English dump): 172 forms. Left out: pre-reform
+ * read 2026-12-14 from the maintainer's English dump): 172 forms, and степи, whose table gives
+ * степи́ without the locative tag (в степи́ глухо́й; the library's metre agrees). Left out: pre-reform
  * spellings, forms stressed elsewhere, and связи (в свя́зи с is the prepositional).
  * One word may stand between: an adjective or pronoun in the prepositional, ending in
  * -ом, -ем, -ём, -ой, -ей (в тёмном лесу́), but never the pronouns нём, ней, ком, чём,
@@ -117,6 +170,15 @@ export function applyContextReadings(line: ContextReadingWord[], lookup: Homogra
 		if (locative && word.stressSource === 'dictionary' && afterLocativePreposition(line, i)) {
 			word.stress = locative[0];
 			word.originalStress = locative[0];
+			word.originalStressSource = word.stressSource;
+			return;
+		}
+		// The gloss stays: it is the same noun, and the entry of the inflected form only names the case.
+		const preposition = word.stressSource === 'dictionary' ? genitivePreposition(line, i) : undefined;
+		const genitive = preposition ? genitiveSingular(word, preposition, lookup) : undefined;
+		if (genitive) {
+			word.stress = (genitive.s ?? genitive.stress)!;
+			word.originalStress = word.stress;
 			word.originalStressSource = word.stressSource;
 			return;
 		}

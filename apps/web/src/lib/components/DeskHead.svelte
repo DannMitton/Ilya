@@ -103,6 +103,8 @@
 		}
 	}
 
+	/* In LEARN and the GUIDE no member of the pair is active, so the first takes the Tab stop (lane 192): with none, a
+	   keyboard could not leave them for TEXT, MELODY, or INSIGHTS. */
 	/* Roving focus inside the pair, carried over from TabBar:40-62. Arrows
 	   move and switch; Home and End go to the ends. With the wall closed
 	   there is one member and every branch is a no-op. */
@@ -152,7 +154,7 @@
 				role="tab"
 				id="tab-{id}"
 				aria-selected={activeTab === id}
-				tabindex={activeTab === id ? 0 : -1}
+				tabindex={activeTab === id || (id === pairIds[0] && !pairIds.includes(activeTab)) ? 0 : -1}
 				onclick={() => ontabchange(id)}
 				onkeydown={handlePairKeydown}
 			>
@@ -162,7 +164,7 @@
 	</div>
 	<div class="links">
 		{#each linkIds as id (id)}
-			<button class="link" id="tab-{id}" onclick={() => ontabchange(id)}>
+			<button class="link" id="tab-{id}" aria-current={activeTab === id ? 'page' : undefined} onclick={() => ontabchange(id)}>
 				{label(id)}
 			</button>
 		{/each}
@@ -211,6 +213,11 @@
 		   tabs and links (they reach 3 px above the band) are not clipped away. That
 		   strip only ever paints the desk's own colour over the desk. */
 		clip-path: inset(-24px -100vmax 0 -100vmax);
+	}
+
+	/* 320 px is a 1280 px window at 400%: in French the five names ran 4 px past it (lane 192). */
+	@media (max-width: 340px) {
+		.desk-head { gap: 0.6rem; }
 	}
 
 	/* The hairline, full width, only while page content is beneath the band.

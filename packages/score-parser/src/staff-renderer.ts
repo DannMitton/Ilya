@@ -54,7 +54,7 @@ import { diatonicOf } from './pitch';
 import { hasStem } from './note-values';
 import { drawMarkings, type MarkingsResult } from './markings';
 import { escAttr, escText, isReadScan, type TieAcross } from './printed-marks';
-import { bracketMarkup, bracketSpan, tupletIsFull, type BracketRec } from './tuplet-bracket';
+import { bracketMarkup, bracketOver, isInnerTriplet, tupletGroups, type BracketRec } from './tuplet-bracket';
 import { clipRun, meterDeclaredAt, tacetRuns, type TacetRun } from './tacet-run';
 import { drawDerivedSlurs, drawPrintedSlurs, drawTies, planPrintedSlurs, type ArcCtx } from './ties-and-slurs';
 import { joinsWord, wordRunsOn, wordUnder, type UnderlayChannels } from './underlay-channels';
@@ -1124,6 +1124,13 @@ function dotGeometry(
   return { first, right: first + (dotCount - 1) * (M.dotW + M.dotClear) + M.dotW };
 }
 
+/** A rest's dots: each one's left edge from the rest's centre, and the rest's right ink edge with them. */
+function restDotsAt(M: InkMetrics, d: { base: NoteBase; dots?: number }): { at: number[]; right: number } {
+  const edge = M.restHalfW(d.base);
+  const at = Array.from({ length: d.dots ?? 0 }, (_, i) => edge + M.dotClear + i * (M.dotW + M.dotClear));
+  return { at, right: at.length ? at[at.length - 1] + M.dotW : edge };
+}
+
 /**
  * The sung unit's right ink edge, as an offset from the notehead centre: the
  * notehead, its dots where it has any, and an UP-stem, which stands on the
@@ -1212,7 +1219,7 @@ export function columnInk(
 
   if (ev.type === 'rest' || !ev.pitch) {
     const half = M.restHalfW(ev.duration.base);
-    return { left: half, right: half, turningDisplaced: false };
+    return { left: half, right: restDotsAt(M, ev.duration).right, turningDisplaced: false };
   }
 
   const pitch = ev.pitch;
@@ -1770,7 +1777,7 @@ export function renderAnalyzedStaff(
   const beamStemById = new Map<string, { sx: number; tipY: number; up: boolean; group: object }>();
   const beamParts: string[] = [];
   {
-    interface BeamNote { id: string; x: number; noteY: number; flags: number }
+    interface BeamNote { id: string; x: number; noteY: number; flags: number; inner: boolean }
     let group: BeamNote[] = [];
     // `undefined` means "no acoustic data, settle the direction positionally
     // at flush"; a boolean is a semantic direction already known per note.
@@ -1806,7 +1813,7 @@ export function renderAnalyzedStaff(
         while (i < notes.length) {
           if (notes[i].flags < level) { i++; continue; }
           let j = i;
-          while (j + 1 < notes.length && notes[j + 1].flags >= level) j++;
+          while (j + 1 < notes.length && notes[j + 1].flags >= level && (level === 1 || notes[j].inner === notes[j + 1].inner)) j++; // an inner triplet's own beams stop at its ends
           let xa: number;
           let xb: number;
           if (j > i) {
@@ -1865,7 +1872,7 @@ export function renderAnalyzedStaff(
       if (key !== groupKey) flush();
       groupKey = key;
       groupUp = a ? a.timbre === 'close' : undefined;
-      group.push({ id: ev.id, x: nx, noteY: yFor(ev.pitch), flags });
+      group.push({ id: ev.id, x: nx, noteY: yFor(ev.pitch), flags, inner: isInnerTriplet(ev.duration.tuplet) });
     }
     flush();
   }
@@ -2025,15 +2032,13 @@ export function renderAnalyzedStaff(
   }
 
   // ── Tuplet pass: bracket runs of identical tuplet info ──
-  // Closed when its written values fill it (`tupletIsFull`), so a quarter and an eighth are a whole triplet;
+  // Grouped by the time under each number (`tupletGroups`);
   // rests inside a tuplet belong to its bracket. Standard black ink: the
   // appendix sample's blue is engraving cosmetics (Dann, 2026-07-12).
   const brackets: BracketRec[] = [];
   {
-    let run: Placed[] = [];
-    let runKey = '';
     const tupletT = smufl ? round2(sp(ed!.tupletBracketThickness)) : 1;
-    const emit = (): void => {
+    for (const run of tupletGroups(placed)) {
       if (run.length >= 2) {
         const t = run[0].ev.duration.tuplet!;
         // The bracket clears ALL ink above the run (Dann's collision fix,
@@ -2057,25 +2062,11 @@ export function renderAnalyzedStaff(
             minY = Math.min(minY, beamed ? beamed.tipY : y - stemLen);
           }
         }
-        const yBr = minY - 8;
-        highestInk = Math.min(highestInk, yBr);
-        const { xa, xb, midX, bare } = bracketSpan(run, beamStemById);
-        const from = placed.indexOf(run[0]);
-        brackets.push({ from, to: from + run.length - 1, xa, xb, midX, yBr, n: t.actualNotes, thickness: tupletT, bare });
+        const bracket = bracketOver(run, placed.indexOf(run[0]), minY, t.printed ?? t.actualNotes, tupletT, beamStemById, brackets);
+        highestInk = Math.min(highestInk, bracket.yBr);
+        brackets.push(bracket);
       }
-      run = [];
-      runKey = '';
-    };
-    for (const p of placed) {
-      const t = p.ev.duration.tuplet;
-      if (!t) { emit(); continue; }
-      const key = `${p.ev.measureIndex}|${t.actualNotes}:${t.normalNotes}`;
-      if (key !== runKey) emit();
-      runKey = key;
-      run.push(p);
-      if (tupletIsFull(run)) emit();
     }
-    emit();
   }
 
   // ── Draw ──
@@ -2461,6 +2452,11 @@ export function renderAnalyzedStaff(
         parts.push(glyphAt(rest, nx, ry, STAVE_INK));
       } else {
         parts.push(`<rect x="${nx - 5}" y="${o.staffMidY - 3}" width="10" height="6" rx="1.5" fill="${STAVE_INK}"/>`);
+      }
+      // A dotted rest prints its dot, in the third space whatever the rest (lane 195: it was left out, so a dotted quarter rest read as a quarter).
+      for (const dx of restDotsAt(M, ev.duration).at) {
+        const dotY = o.staffMidY - half;
+        parts.push(smufl ? glyphAt('augmentationDot', nx + dx, dotY, STAVE_INK, true) : `<circle cx="${round2(nx + dx + M.dotW / 2)}" cy="${round2(dotY)}" r="${round2(M.dotW / 2)}" fill="${STAVE_INK}"/>`);
       }
       parts.push(`</g>`);
       continue;

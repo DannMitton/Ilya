@@ -164,6 +164,10 @@ export class SongDocument {
 	lyricsMarksGrid: string[][] = [];
 	/** Lyrics rows loaded while Lyrics were empty: held, neither applied nor dropped, until the score's words are known (amendment 5). */
 	#heldLyricsRows: MarkRow[] = [];
+	/** The singer's own gloss or word mark stands on a word of the Lyrics. */
+	get lyricsMarked(): boolean {
+		return this.glossOverrides.size > 0 || this.#heldLyricsRows.length > 0 || Object.values(this.lyricsMarks.maps()).some((m) => m.size > 0);
+	}
 	#gridMemo: [text: string, grid: string[][]][] = [];
 
 	/** What the drawer's storage notice renders. Replaces `pairingsSaveError`. */
