@@ -20,6 +20,11 @@ describe('tokenMapOf', () => {
 		expect([...map!.entries()]).toEqual([['0:0', 0], ['0:1', 1], ['1:0', 2]]);
 	});
 
+	it('knows an old genitive from its modern spelling («шумнаго», transcribed «шумного»)', () => {
+		const map = tokenMapOf(lines(['Средь', 'шумного', 'бала']), 'Средь шумнаго бала');
+		expect([...map!.values()]).toEqual([0, 1, 2]);
+	});
+
 	it('gives null where the words do not line up, so the join does nothing and never guesses', () => {
 		expect(tokenMapOf(lines(['Средь', 'шум']), 'Средь шумного')).toBeNull();
 		expect(tokenMapOf(lines(['Средь']), 'Средь шумного')).toBeNull();

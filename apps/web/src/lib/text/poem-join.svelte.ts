@@ -184,9 +184,16 @@ export class PoemJoin {
 		}
 		this.#applied = { songId: doc.id, before: lyrics, key: wordKey(applied.text), marks: marked.map((token) => ({ token, was: wasOf.get(token) ?? '' })), syllables, words: marked.length };
 		this.#last = `${doc.id}|${poem}|${applied.text}`;
+		const before = this.#placed();
 		deps.setLyrics(applied.text);
+		const filled = plan.proposals.reduce((n, p) => n + (p.kind === 'fill' ? p.slots : 0), 0);
 		const fills = plan.proposals.flatMap((p) => (p.kind === 'fill' ? [runs.runs.find((r) => r.id === p.run)?.bars] : []));
-		this.#checkSeated(applied.text, marked, syllables, `bar${fills.length === 1 ? '' : 's'} ${fills.map((b) => (b ? (b[0] === b[1] ? `${b[0]}` : `${b[0]} to ${b[1]}`) : '?')).join(', ') || 'repairs only'}`);
+		this.#checkSeated(applied.text, marked, syllables, `bar${fills.length === 1 ? '' : 's'} ${fills.map((b) => (b ? (b[0] === b[1] ? `${b[0]}` : `${b[0]} to ${b[1]}`) : '?')).join(', ') || 'repairs only'}`, before + filled);
+	}
+
+	/** How many syllables have a note now. */
+	#placed(): number {
+		return Object.values(this.#deps?.state()?.pairings ?? {}).filter((p) => p.kind === 'syllable').length;
 	}
 
 	/**
@@ -213,13 +220,15 @@ export class PoemJoin {
 	 * is reverted, as Revert does, and one console line names the bar(s); WHEN IT CANNOT COUNT it keeps the join and says so.
 	 * Returns false only where it reverted.
 	 */
-	#checkSeated(lyrics: string, written: readonly number[], expected: number, where: string): boolean {
+	#checkSeated(lyrics: string, written: readonly number[], expected: number, where: string, kept = Infinity): boolean {
 		const seated = this.#seated(lyrics, written);
 		if (seated === null) {
 			this.#say(`not checked (${where}): the transcription had not caught up with the Lyrics, so the seats were not counted`);
 			return true;
 		}
 		if (seated >= expected) return true;
+		// A piece the scan itself had left without a note is still without one: the song has every seat it had, and the fills'.
+		if (this.#placed() >= kept) return true;
 		this.revert();
 		this.#say(`reverted (${where}): ${expected} syllable(s) written, ${seated} seated, a note was left blank`);
 		return false;

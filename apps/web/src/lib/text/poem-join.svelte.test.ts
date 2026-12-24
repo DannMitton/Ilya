@@ -270,6 +270,19 @@ describe('the join counts the seats after the reseat (step 7a)', () => {
 		expect(infos().some((l) => l.includes('reverted'))).toBe(false);
 	});
 
+	it('keeps a joined word whose piece the scan had already left without a note', () => {
+		const r = new Rig();
+		r.song.inputText = 'раз че тыре два';
+		r.song.publishedPoem = 'раз четыре два';
+		r.scanText = 'раз че тыре два';
+		r.ids = ['n0', 'n1', 'n2', 'n3'];
+		// «тыре» holds one note for its two syllables: the second had none on the scan.
+		r.pairings = seatOn('раз че тыре два', { n0: 0, n1: 1, n2: 2, n3: 4 });
+		r.join.run();
+		expect(r.song.inputText).toBe('раз четыре два');
+		expect(infos().some((l) => l.includes('reverted'))).toBe(false);
+	});
+
 	it('says it did not check, and keeps the join, where the transcription has not caught up with the new Lyrics', () => {
 		const r = new Straddle(false);
 		r.staleLines = lineOf('раз два');
