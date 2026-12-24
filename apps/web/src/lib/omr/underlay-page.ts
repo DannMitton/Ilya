@@ -337,8 +337,10 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			if (seated) continue;
 			seated = true;
 			// A misread letter that makes one vowel too many or too few is put right first, where the dictionary and the count of notes agree (`misread-vowels.ts`).
-			const letters = repairMisreadVowels(tokens, free.length, seams.isWord);
-			stats.letterRepairs.push(...letters.repairs.map((x) => ({ system: s + 1, from: x.from, to: x.to })));
+			// Every way the slurs and the extender lines can be read is offered: a melisma the gate below will take is not a vowel short.
+			const readingsOfNotes = [notes, ext.notes].flatMap((list) => [list, list.map((n) => (n.inSlur ? { ...n, inSlur: false } : n))]).map((list) => freeNoteXs(list).length);
+			const letters = repairMisreadVowels(tokens, readingsOfNotes, seams.isWord);
+			stats.letterRepairs.push(...letters.repairs.map((x) => ({ system: s + 1, from: x.from, to: x.to })), ...letters.sewn.map((to) => ({ system: s + 1, from: 'two halves', to })));
 			spans = rowWordSpans(letters.tokens);
 			words = spans.map((w) => w.text);
 			const cutRow = cutUnits(letters.tokens, seams.cut);

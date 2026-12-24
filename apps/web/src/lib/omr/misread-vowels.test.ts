@@ -10,7 +10,7 @@ const read = (texts: string[], free: number) => {
 	return { texts: out.tokens.map((x) => x.text), repairs: out.repairs.map((r) => `${r.from}>${r.to}`) };
 };
 
-describe('repairMisreadVowels: the dictionary and the count of notes, both', () => {
+describe('repairMisreadVowels: certain, or nothing', () => {
 	it('puts «быющемся» right where the bar has one note fewer than the letters say', () => {
 		expect(read(['бы-', 'ющем-', 'ся', 'серд-', 'це'], 5)).toEqual({ texts: ['бь-', 'ющем-', 'ся', 'серд-', 'це'], repairs: ['быющемся>бьющемся'] });
 	});
@@ -34,8 +34,24 @@ describe('repairMisreadVowels: the dictionary and the count of notes, both', () 
 
 	it('gives back a vowel read as a consonant, where notes are left without a syllable', () => {
 		expect(read(['тсбой'], 2).repairs).toEqual(['тсбой>тобой']);
-		expect(read(['силь'], 2).repairs).toEqual(['силь>силы']);
 		expect(read(['тсбой'], 1).repairs).toEqual([]);
+	});
+
+	it('changes no right word the dictionary lacks: each of these was made another word until its spelling was asked about', () => {
+		const right: [string, string][] = [['темь', 'темы'], ['крепь', 'крепы'], ['середь', 'середы'], ['сбрели', 'обрели'], ['лилея', 'лился'], ['опустя', 'спустя'], ['опою', 'спою'], ['ущелии', 'ущелий'], ['тополы', 'тополь'], ['грозды', 'гроздь'], ['приумолкла', 'примолкла'], ['состареюсь', 'состарюсь'], ['ряженая', 'ряжена'], ['силь', 'силы'], ['струнь', 'струны']];
+		for (const [word, other] of right) for (const free of [0, 9]) {
+			expect(repairMisreadVowels([t(word, 0)], free, (w) => w === other).tokens.map((x) => x.text), word).toEqual([word]);
+		}
+	});
+
+	it('changes no name: a word with a capital inside the row', () => {
+		expect(read(['мама', 'Быстрыи'], 4).repairs).toEqual([]);
+	});
+
+	it('changes nothing where the slurs, or the extender lines, make the count even', () => {
+		const row = ['тсбой', 'мама'].map((s, i) => t(s, i * 20));
+		expect(repairMisreadVowels(row, [4, 3], isWord).repairs).toEqual([]);
+		expect(repairMisreadVowels(row, [5, 4], isWord).repairs).toHaveLength(1);
 	});
 
 	it('leaves a word and a preposition run together alone: «богс» is «бог с»', () => {
@@ -44,8 +60,15 @@ describe('repairMisreadVowels: the dictionary and the count of notes, both', () 
 
 	it('gives two halves of a word their hyphen back, and never makes a word of one half: «встре . чал» is not «ветре чал»', () => {
 		expect(read(['встре', '.', 'чал'], 4)).toEqual({ texts: ['встре-', '.', 'чал'], repairs: [] });
-		expect(read(['чарую', 'щеи:'], 4)).toEqual({ texts: ['чарую-', 'щей:'], repairs: ['чарующеи>чарующей'] });
 		expect(read(['мама', 'папа'], 5).texts).toEqual(['мама', 'папа']);
+		const known = (w: string) => ['нежны', 'нежные'].includes(w);
+		expect(repairMisreadVowels([t('неж', 0), t('ны', 20), t('е', 40)], 3, known).sewn).toEqual(['нежные']);
+	});
+
+	it('leaves a long dash to the page, on either side of it', () => {
+		const dash = { ...t('', 20), longDash: true };
+		expect(repairMisreadVowels([t('встре', 0), dash, t('чал', 40)], 2, isWord).sewn).toEqual([]);
+		expect(repairMisreadVowels([t('быстрыи', 0), dash, t('мама', 40)], 4, isWord).repairs).toEqual([]);
 	});
 
 	it('takes out no vowel that stands alone between consonants: «пасушихся» is not «пасшихся»', () => {
@@ -60,11 +83,10 @@ describe('repairMisreadVowels: the dictionary and the count of notes, both', () 
 		expect(read(['мама', 'быс-', 'трыи-'], 3).repairs).toEqual([]);
 	});
 
-	it('leaves half a word before a long dash at the edge alone: «судь —» is not «суды»', () => {
+	it('leaves half a word before a long dash at the edge alone: a word cut there may be another word', () => {
 		const dash = { ...t('', 40), longDash: true };
-		const isRead = (w: string) => w === 'суды' || isWord(w);
-		expect(repairMisreadVowels([t('мама', 0), t('судь', 20), dash], 4, isRead).repairs).toEqual([]);
-		expect(repairMisreadVowels([t('мама', 0), t('судь', 20)], 4, isRead).repairs).toHaveLength(1);
+		expect(repairMisreadVowels([t('мама', 0), t('быстрыи', 20), dash], 4, isWord).repairs).toEqual([]);
+		expect(repairMisreadVowels([t('мама', 0), t('быстрыи', 20)], 4, isWord).repairs).toHaveLength(1);
 	});
 
 	it('stops when the count comes out even', () => {
@@ -75,8 +97,8 @@ describe('repairMisreadVowels: the dictionary and the count of notes, both', () 
 		const syms = (s: string) => Array.from(s).map((c, i) => ({ c, x0: i, x1: i + 1 }));
 		const one = repairMisreadVowels([{ ...t('Быстрыи,', 0), syms: syms('Быстрыи,') }], 2, isWord).tokens[0];
 		expect(one.syms?.map((y) => [y.c, y.x0])).toEqual([['Б', 0], ['ы', 1], ['с', 2], ['т', 3], ['р', 4], ['ы', 5], ['й', 6], [',', 7]]);
-		const cut = repairMisreadVowels([{ ...t('Пообед', 0), syms: syms('Пообед') }], 2, isWord).tokens[0];
-		expect(cut.text).toBe('Побед');
-		expect(cut.syms?.map((y) => y.c).join('')).toBe('Побед');
+		const cut = repairMisreadVowels([{ ...t('поОбед', 0), syms: syms('поОбед') }], 2, isWord).tokens[0];
+		expect(cut.text).toBe('побед');
+		expect(cut.syms?.map((y) => y.x0)).toEqual([0, 1, 3, 4, 5]);
 	});
 });

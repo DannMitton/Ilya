@@ -1,27 +1,29 @@
 /**
- * A LETTER THE READER TOOK FOR A VOWEL, OR FOR A CONSONANT, PUT RIGHT WHERE TWO WITNESSES AGREE (N.204, row K-B1; Dann 2026-12-24
+ * A LETTER THE READER TOOK FOR A VOWEL, OR FOR A CONSONANT, PUT RIGHT WHERE THE CHANGE IS CERTAIN (N.204, row K-B1; Dann 2026-12-24
  * 17:32: errors are to be resolved inside Ilya "before known errors reach the singer").
  *
  * Most notes that ended with two syllables to share did not have two in the print. The reader had mistaken a letter: «бьющемся» read as
  * «быющемся» counts one vowel more than the bar has notes, and «полет» stood without its note because «Быстрый» had been read as
  * «Быстрыи». Nothing about where the syllables go can repair that. The letters can.
  *
- * THE TWO WITNESSES, both needed:
- * 1. THE DICTIONARY. The word as read is not in it, and with one letter changed it is, in one way only.
- * 2. THE NOTES. The change brings the system's vowels nearer to its free notes. A word that is right but rare, in a system whose count
- *    comes out even, is never touched.
+ * AN UNCERTAIN REPAIR CHANGES NO WORD. A right word the dictionary lacks («темь», «крепь») is one letter from another word too («темы»,
+ * «крепы»), so four things must hold together:
+ * 1. THE SPELLING. The word as read has a run of three letters that Russian words do not have, at the letter to be changed
+ *    (`letter-runs.json`, counted over the whole dictionary): «быю», «тьй», «всж». «темь» has none, and is left as it is.
+ * 2. THE DICTIONARY. The word as read is not in it, and with one letter changed it is, in one way only.
+ * 3. THE NOTES. No reading of the system's notes, with its slurs and its extender lines or without them, comes out even with the vowels
+ *    as read, and the change brings them nearer. A row whose count comes out even in any reading is never touched.
+ * 4. NO NAME. A word with a capital that does not begin the row is left alone.
  *
  * THE CHANGES, one to a word: й for и and и for й; ь for ы and ы for ь; о for с and с for о, е for с and с for е. These are pairs of
- * shapes a printed line confuses, and each changes the number of vowels. Where the system has more vowels than notes, a vowel letter
- * that was never printed may be taken out, but only where it stands beside another vowel («по-Обед.» is «побед.»), and only for a word
- * no other letter explains: «Быстрыи» is «Быстрый» and never «быстры», and «пасушихся» is not «пасшихся», because ш for щ explains it.
- * A Е before a whole word is the preposition В: «Етумане» is «В тумане», in two tokens.
+ * shapes a printed line confuses, and each changes the number of vowels. A Е before a whole word is the preposition В: «Етумане» is
+ * «В тумане», in two tokens. A capital vowel inside a word («по-Обед.») was never printed, and is taken out where that makes the word.
  *
  * HALF A WORD PROVES NOTHING, so the halves are sewn first (`sewHalves`): «встре . чал» is «встречал», and never «ветре чал». A word at the
- * edge of a row that a hyphen carries on is left alone.
+ * edge of a row that a hyphen carries on, and a word beside a long dash, are left alone.
  *
- * WHAT IT DOES NOT DO: it changes no word the dictionary holds, and no word under four letters. It moves no syllable. A letter keeps
- * its box.
+ * WHAT IT DOES NOT DO: it moves no syllable, and a letter keeps its box. What it cannot settle stays as it was read, and the check on
+ * the page counts it (`stats.counted`).
  *
  * Pure. The dictionary comes in as `isWord`, as it does for `underlay-language.ts`.
  */
@@ -29,6 +31,7 @@ import { countVowelLetters, VOWEL_LETTER } from '@ilya/dictionary';
 import type { Token } from './underlay-seat';
 import { rowWordSpans } from './underlay-tokens';
 import { wordKnown } from './underlay-language';
+import RUNS from './letter-runs.json';
 
 const LETTER = /\p{L}/u;
 const HYPHEN_AT_END = /[-–—‐‑]$/u;
@@ -36,6 +39,20 @@ const HYPHEN_AT_START = /^[-–—‐‑]/u;
 /** A shorter word is within one letter of too many others to be evidence. */
 const MIN_LETTERS = 4;
 const LOOKS_LIKE: Readonly<Record<string, readonly string[]>> = { и: ['й'], й: ['и'], ы: ['ь'], ь: ['ы'], с: ['о', 'е'], о: ['с'], е: ['с'] };
+
+const RUN_BITS = Uint8Array.from(atob(RUNS.runs), (c) => c.charCodeAt(0));
+
+/** True where a run of three letters that holds the letter at `i` is one that Russian words do not have. `^` and `$` are the word's ends. */
+function notRussianAt(word: string, i: number): boolean {
+	const at = Array.from(`^${word.replaceAll('ё', 'е')}$`, (c) => RUNS.letters.indexOf(c));
+	const n = RUNS.letters.length;
+	for (let k = Math.max(0, i - 1); k <= i + 1 && k + 2 < at.length; k++) {
+		if (at[k] < 0 || at[k + 1] < 0 || at[k + 2] < 0) return false; // a letter of the old spelling: not counted, so no evidence
+		const run = (at[k] * n + at[k + 1]) * n + at[k + 2];
+		if ((RUN_BITS[run >> 3] & (1 << (run & 7))) === 0) return true;
+	}
+	return false;
+}
 
 /** One letter changed (`to`), or taken out (`to` is ''), in a token of the row. */
 export interface LetterRepair {
@@ -52,12 +69,15 @@ export interface LetterRepair {
 interface At {
 	token: number;
 	char: number;
+	/** The letter, small. */
 	c: string;
+	/** The letter as it was read. */
+	shown: string;
 }
 
 /** The letters of a word's tokens, each with where it stands. */
 function lettersAt(tokens: readonly Token[], span: readonly number[]): At[] {
-	return span.flatMap((t) => Array.from(tokens[t].text).flatMap((c, char) => (LETTER.test(c) ? [{ token: t, char, c: c.toLowerCase() }] : [])));
+	return span.flatMap((t) => Array.from(tokens[t].text).flatMap((c, char) => (LETTER.test(c) ? [{ token: t, char, c: c.toLowerCase(), shown: c }] : [])));
 }
 
 /** The row's tokens with one letter changed, its box kept; the box goes with a letter that is taken out. */
@@ -92,61 +112,77 @@ function splitOff(t: Token, char: number, preposition: string): Token[] {
 	];
 }
 
-/** Every word one letter away, whatever the letter: a word that has one is not a word with a letter too many. */
-const ALPHABET = Array.from('абвгдеёжзийклмнопрстуфхцчшщъыьэюя');
-const anyLetterExplains = (word: string, isWord: (word: string) => boolean): boolean => {
-	const c = Array.from(word);
-	return c.some((was, i) => ALPHABET.some((l) => l !== was && wordKnown([...c.slice(0, i), l, ...c.slice(i + 1)].join(''), isWord) === true));
-};
+/** The most parts a word is sewn from. */
+const MOST_PARTS = 5;
 
-/** The word, or the word with one of its look-alike letters changed, is in the dictionary. */
-const nearlyKnown = (word: string, isWord: (word: string) => boolean): boolean => {
-	if (wordKnown(word, isWord) === true) return true;
-	const c = Array.from(word);
-	return c.some((was, i) => (LOOKS_LIKE[was] ?? []).some((l) => wordKnown([...c.slice(0, i), l, ...c.slice(i + 1)].join(''), isWord) === true));
+/** Small words that stand beside a misread one far more often than they end another: «зі не» is «я не» and never «Зине». */
+const SMALL_WORDS: ReadonlySet<string> = new Set('не ни на но по за до же ли бы то да я и а о у он она оно мы ты вы их им'.split(' '));
+
+const middle = (t: Token): number => t.x0 + t.x1;
+
+/** A long dash stands between the two words. */
+const dashBetween = (tokens: readonly Token[], a: { tokens: number[] }, b: { tokens: number[] }): boolean => {
+	const [from, to] = [middle(tokens[a.tokens[a.tokens.length - 1]]), middle(tokens[b.tokens[0]])];
+	return tokens.some((t) => t.longDash === true && middle(t) > from && middle(t) < to);
 };
 
 const lettersOf = (text: string): string => Array.from(text).filter((c) => LETTER.test(c)).join('').toLowerCase();
 
 /**
  * Two halves of one word whose hyphen the reader lost, or took for a period («встре . чал»), with the hyphen given back. Only where the
- * first half is no word, the two make one, and nothing but a mark stands between them. No syllable moves: a hyphen joins the word alone.
+ * first part is no word, the parts make one, nothing but a mark stands between them, and the words beside them are whole. No syllable moves: a hyphen joins the word alone.
  */
-function sewHalves(tokens: readonly Token[], isWord: (word: string) => boolean): Token[] {
+function sewHalves(tokens: readonly Token[], isWord: (word: string) => boolean): { tokens: Token[]; sewn: string[] } {
 	const spans = rowWordSpans(tokens);
 	const joined = new Map<number, string>();
+	const sewn: string[] = [];
+	/** No piece of another word beside the parts: «Те — бе ль ме ня» has no «бельме» in it. */
+	const clear = (k: number): boolean => k < 0 || k >= spans.length || wordKnown(lettersOf(spans[k].text), isWord) !== false;
+	const whole = (i: number, j: number): boolean =>
+		clear(i - 1) && clear(j + 1) && (i === 0 || !dashBetween(tokens, spans[i - 1], spans[i])) && (j + 1 >= spans.length || !dashBetween(tokens, spans[j], spans[j + 1]));
 	for (let i = 0; i + 1 < spans.length; i++) {
-		const [a, b] = [lettersOf(spans[i].text), lettersOf(spans[i + 1].text)];
-		if (a.length + b.length < MIN_LETTERS || wordKnown(a, isWord) !== false || !nearlyKnown(a + b, isWord)) continue;
-		const last = spans[i].tokens[spans[i].tokens.length - 1];
-		const head = tokens[spans[i + 1].tokens[0]].text.trim();
-		if (head !== head.toLowerCase()) continue; // a capital begins a word
-		joined.set(last, `${tokens[last].text.trim().replace(/[^\p{L}]+$/u, '')}-`);
-		i++;
+		const first = lettersOf(spans[i].text);
+		if (first === '' || wordKnown(first, isWord) !== false) continue;
+		// The longest word first, so that «неж ны е» is «нежные» and never «нежны е».
+		for (let j = Math.min(i + MOST_PARTS, spans.length) - 1; j > i; j--) {
+			const parts = spans.slice(i, j + 1);
+			const word = parts.map((p) => lettersOf(p.text)).join('');
+			const heads = parts.slice(1).map((p) => tokens[p.tokens[0]].text.trim());
+			if (parts.slice(1).some((p) => SMALL_WORDS.has(lettersOf(p.text)))) continue;
+			// A capital begins a word, and a long dash is the page's to judge (`dashJoins`, `underlay-dash-join.ts`).
+			if (word.length < MIN_LETTERS || heads.some((h) => h !== h.toLowerCase()) || dashBetween(tokens, spans[i], spans[j]) || wordKnown(word, isWord) !== true || !whole(i, j)) continue;
+			for (const p of parts.slice(0, -1)) {
+				const last = p.tokens[p.tokens.length - 1];
+				joined.set(last, `${tokens[last].text.trim().replace(/[^\p{L}]+$/u, '')}-`);
+			}
+			sewn.push(word);
+			i = j;
+			break;
+		}
 	}
-	return joined.size === 0 ? [...tokens] : tokens.map((t, i) => (joined.has(i) ? { ...t, text: joined.get(i)! } : t));
+	return { tokens: tokens.map((t, i) => (joined.has(i) ? { ...t, text: joined.get(i)! } : t)), sewn };
 }
 
 type Find = (tokens: readonly Token[], at: readonly At[], word: string, excess: number, isWord: (word: string) => boolean) => LetterRepair[];
 
 /** The words one pair of shapes away. */
-const lookAlike: Find = (tokens, at, word, excess, isWord) => readings(tokens, at, word, (c) => LOOKS_LIKE[c] ?? [], excess, isWord);
+const lookAlike: Find = (tokens, at, word, excess, isWord) => readings(tokens, at, word, (l, i) => (notRussianAt(word, i) ? (LOOKS_LIKE[l.c] ?? []) : []), excess, isWord);
 
-/** The words with a letter fewer, where the print cannot have had it; and В read as Е before a whole word. */
+/** The word without a capital vowel that stands inside it; and В read as Е before a whole word. */
 const neverPrinted: Find = (tokens, at, word, excess, isWord) => {
-	if (excess <= 0 || lookAlike(tokens, at, word, excess, isWord).length > 0) return [];
+	if (excess <= 0) return [];
 	const rest = word.slice(1);
-	if (word.startsWith('е') && rest.length >= MIN_LETTERS && wordKnown(rest, isWord) === true) return [{ from: word, to: `в ${rest}`, token: at[0].token, char: at[0].char, letter: '', preposition: 'в' }];
-	const beside = (i: number) => [at[i - 1], at[i + 1]].some((l) => l && VOWEL_LETTER.test(l.c));
-	const found = readings(tokens, at, word, (c, i) => (i > 0 && VOWEL_LETTER.test(c) && beside(i) ? [''] : []), excess, isWord);
-	return found.length > 0 && anyLetterExplains(word, isWord) ? [] : found;
+	if (word.startsWith('е') && rest.length >= MIN_LETTERS && notRussianAt(word, 0) && wordKnown(rest, isWord) === true) return [{ from: word, to: `в ${rest}`, token: at[0].token, char: at[0].char, letter: '', preposition: 'в' }];
+	const small = (l: At) => l.shown !== l.shown.toUpperCase();
+	return readings(tokens, at, word, (l, i) => (i > 0 && small(at[i - 1]) && !small(l) && VOWEL_LETTER.test(l.c) ? [''] : []), excess, isWord);
 };
 
-/** The one change to this word that both witnesses accept, or null. */
-function repairOf(tokens: readonly Token[], span: readonly number[], excess: number, isWord: (word: string) => boolean, find: Find): LetterRepair | null {
+/** The one change to this word that every witness accepts, or null. `first`: the word begins the row. */
+function repairOf(tokens: readonly Token[], span: readonly number[], excess: number, isWord: (word: string) => boolean, find: Find, first: boolean): LetterRepair | null {
 	const at = lettersAt(tokens, span);
 	const word = at.map((l) => l.c).join('');
 	if (at.length < MIN_LETTERS || wordKnown(word, isWord) !== false || hidesClitic(word, isWord)) return null;
+	if (!first && at[0].shown !== at[0].c) return null; // a capital inside the line is a name, and the dictionary holds few
 	const found = find(tokens, at, word, excess, isWord);
 	return found.length === 1 ? found[0] : null;
 }
@@ -155,10 +191,10 @@ function repairOf(tokens: readonly Token[], span: readonly number[], excess: num
 const hidesClitic = (word: string, isWord: (word: string) => boolean): boolean => /[вкс]$/u.test(word) && wordKnown(word.slice(0, -1), isWord) === true;
 
 /** Every word of the dictionary one change away, among the changes `options` gives for a letter, that the count of notes accepts. */
-function readings(tokens: readonly Token[], at: readonly At[], word: string, options: (c: string, i: number) => readonly string[], excess: number, isWord: (word: string) => boolean): LetterRepair[] {
+function readings(tokens: readonly Token[], at: readonly At[], word: string, options: (l: At, i: number) => readonly string[], excess: number, isWord: (word: string) => boolean): LetterRepair[] {
 	const found = new Map<string, LetterRepair>();
 	at.forEach((l, i) => {
-		for (const letter of options(l.c, i)) {
+		for (const letter of options(l, i)) {
 			const change = countVowelLetters(letter) - countVowelLetters(l.c);
 			// The second witness: too many vowels asks for one fewer, and too few for one more.
 			if (change === 0 || Math.sign(change) === Math.sign(excess)) continue;
@@ -175,21 +211,29 @@ function readings(tokens: readonly Token[], at: readonly At[], word: string, opt
 
 /**
  * The row's tokens with its misread vowels put right, and what was changed. `free` is the number of notes of the system that can begin a
- * syllable. The row comes back as it was where its vowels and the notes agree.
+ * syllable, one number for each way its slurs and extender lines can be read. The letters come back as they were where the row's vowels
+ * agree with any of them. `sewn` is the words `sewHalves` made of two halves.
  */
-export function repairMisreadVowels(tokens: readonly Token[], free: number, isWord: (word: string) => boolean): { tokens: Token[]; repairs: LetterRepair[] } {
-	let now: Token[] = sewHalves(tokens, isWord);
+export function repairMisreadVowels(tokens: readonly Token[], free: number | readonly number[], isWord: (word: string) => boolean): { tokens: Token[]; repairs: LetterRepair[]; sewn: string[] } {
+	const { tokens: whole, sewn } = sewHalves(tokens, isWord);
+	let now = whole;
 	const repairs: LetterRepair[] = [];
+	const counts = typeof free === 'number' ? [free] : free;
+	/** How many vowels too many (or, below 0, too few) the row has, by the reading of the notes that is nearest. */
+	const excessNow = () => {
+		const vowels = now.reduce((n, t) => n + countVowelLetters(t.text), 0);
+		return counts.map((f) => vowels - f).reduce((a, b) => (Math.abs(b) < Math.abs(a) ? b : a));
+	};
 	const marks = now.map((t) => t.text.trim());
 	const startsMid = HYPHEN_AT_START.test(marks[0] ?? '') || now[0]?.longDash === true;
 	const endsMid = HYPHEN_AT_END.test(marks[marks.length - 1] ?? '') || now[now.length - 1]?.longDash === true;
-	// The surer witness first: every pair of shapes in the row, and then the letters that were never printed.
 	for (const find of [lookAlike, neverPrinted]) {
 		for (let i = 0, spans = rowWordSpans(now); i < spans.length; i++) {
-			const excess = now.reduce((n, t) => n + countVowelLetters(t.text), 0) - free;
-			if (excess === 0) return { tokens: now, repairs };
+			const excess = excessNow();
+			if (excess === 0) return { tokens: now, repairs, sewn };
 			if ((i === 0 && startsMid) || (i === spans.length - 1 && endsMid)) continue;
-			const repair = repairOf(now, spans[i].tokens, excess, isWord, find);
+			if ((i > 0 && dashBetween(now, spans[i - 1], spans[i])) || (i + 1 < spans.length && dashBetween(now, spans[i], spans[i + 1]))) continue;
+			const repair = repairOf(now, spans[i].tokens, excess, isWord, find, i === 0);
 			if (!repair) continue;
 			now = withLetter(now, repair);
 			spans = rowWordSpans(now);
@@ -197,5 +241,5 @@ export function repairMisreadVowels(tokens: readonly Token[], free: number, isWo
 			repairs.push(repair);
 		}
 	}
-	return { tokens: now, repairs };
+	return { tokens: now, repairs, sewn };
 }
