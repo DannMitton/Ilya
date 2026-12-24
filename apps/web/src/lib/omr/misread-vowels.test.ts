@@ -65,6 +65,13 @@ describe('repairMisreadVowels: certain, or nothing', () => {
 		expect(repairMisreadVowels([t('неж', 0), t('ны', 20), t('е', 40)], 3, known).sewn).toEqual(['нежные']);
 	});
 
+	it('sews no word the next piece carries on', () => {
+		const known = (w: string) => ['права', 'та', 'правата'].includes(w);
+		expect(repairMisreadVowels([t('пра', 0), t('ва', 20), t('та', 40)], 3, known).sewn).toEqual(['правата']);
+		const small = (w: string) => ['право', 'бы', 'правобы'].includes(w);
+		expect(repairMisreadVowels([t('пра', 0), t('во', 20), t('бы', 40)], 3, small).sewn).toEqual([]);
+	});
+
 	it('leaves a long dash to the page, on either side of it', () => {
 		const dash = { ...t('', 20), longDash: true };
 		expect(repairMisreadVowels([t('встре', 0), dash, t('чал', 40)], 2, isWord).sewn).toEqual([]);

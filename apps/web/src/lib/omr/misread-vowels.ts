@@ -138,6 +138,9 @@ function sewHalves(tokens: readonly Token[], isWord: (word: string) => boolean):
 	const sewn: string[] = [];
 	/** No piece of another word beside the parts: «Те — бе ль ме ня» has no «бельме» in it. */
 	const clear = (k: number): boolean => k < 0 || k >= spans.length || wordKnown(lettersOf(spans[k].text), isWord) !== false;
+	/** The word before or the word after makes a longer word with this one: which of the two the print has is not certain. */
+	const goesOn = (word: string, i: number, j: number): boolean =>
+		(i > 0 && wordKnown(lettersOf(spans[i - 1].text) + word, isWord) === true) || (j + 1 < spans.length && wordKnown(word + lettersOf(spans[j + 1].text), isWord) === true);
 	const whole = (i: number, j: number): boolean =>
 		clear(i - 1) && clear(j + 1) && (i === 0 || !dashBetween(tokens, spans[i - 1], spans[i])) && (j + 1 >= spans.length || !dashBetween(tokens, spans[j], spans[j + 1]));
 	for (let i = 0; i + 1 < spans.length; i++) {
@@ -150,7 +153,7 @@ function sewHalves(tokens: readonly Token[], isWord: (word: string) => boolean):
 			const heads = parts.slice(1).map((p) => tokens[p.tokens[0]].text.trim());
 			if (parts.slice(1).some((p) => SMALL_WORDS.has(lettersOf(p.text)))) continue;
 			// A capital begins a word, and a long dash is the page's to judge (`dashJoins`, `underlay-dash-join.ts`).
-			if (word.length < MIN_LETTERS || heads.some((h) => h !== h.toLowerCase()) || dashBetween(tokens, spans[i], spans[j]) || wordKnown(word, isWord) !== true || !whole(i, j)) continue;
+			if (word.length < MIN_LETTERS || heads.some((h) => h !== h.toLowerCase()) || dashBetween(tokens, spans[i], spans[j]) || wordKnown(word, isWord) !== true || !whole(i, j) || goesOn(word, i, j)) continue;
 			for (const p of parts.slice(0, -1)) {
 				const last = p.tokens[p.tokens.length - 1];
 				joined.set(last, `${tokens[last].text.trim().replace(/[^\p{L}]+$/u, '')}-`);
