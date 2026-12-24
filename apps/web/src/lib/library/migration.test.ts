@@ -32,6 +32,7 @@ function workingStore() {
 		'ilya:openSyllabification': 'true',
 		'ilya:pairings': '{"m1-0-1":{"kind":"empty"}}',
 		'ilya:songRest': '{"schema":1,"publishedPoem":"Средь шумного бала"}',
+		'ilya:songLineage': '{"lineage":"unsealed","seal":0}',
 	});
 }
 

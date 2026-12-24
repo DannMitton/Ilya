@@ -89,6 +89,8 @@ export class PoemJoin {
 	#applied = $state<Applied | null>(null);
 	#suppressed = new Set<string>();
 	#last = '';
+	/** The song, poem, and Lyrics a run could not join because the transcription was not there yet: `retry` runs it again. */
+	#owed = '';
 	/** The last plan, for the Loupe's "Fill from the poem": the runs the count rule refused, with the poem words that stand between their anchors. Null once the Lyrics have moved on. */
 	#plan = $state.raw<{ songId: string; lyrics: string; input: JoinInput; result: JoinResult } | null>(null);
 	/** The last run's counts, for the console and the tests. */
@@ -108,6 +110,15 @@ export class PoemJoin {
 		}, JOIN_PAUSE_MS);
 	}
 
+	/**
+	 * Lyrics have just been transcribed. A join that came too early, before the dictionary or the transcription, runs now;
+	 * nothing else does, so an edit to Lyrics still starts no join of its own.
+	 */
+	retry(): void {
+		const doc = this.#deps?.doc();
+		if (doc && this.#owed === `${doc.id}|${doc.publishedPoem}|${doc.inputText}`) this.schedule();
+	}
+
 	run(): void {
 		const deps = this.#deps;
 		if (!deps) return;
@@ -115,16 +126,18 @@ export class PoemJoin {
 		const poem = doc.publishedPoem;
 		if (doc.readOnly || poem.trim() === '') return;
 		const state = deps.state();
-		if (!state || !state.ready) return;
 		const lyrics = doc.inputText;
 		const sig = `${doc.id}|${poem}|${lyrics}`;
-		if (sig === this.#last || this.#suppressed.has(`${doc.id}|${poem}`)) return;
-		this.#last = sig;
+		if (!state || sig === this.#last || this.#suppressed.has(`${doc.id}|${poem}`)) return;
+		this.#owed = sig;
+		if (!state.ready) return;
 		const { map, failure } = tokenMapReport(state.lines, lyrics);
 		if (!map) {
 			this.#say(failure ? describeFailure(failure) : 'the transcription of Lyrics does not line up with its words, so nothing is joined');
 			return;
 		}
+		this.#owed = '';
+		this.#last = sig;
 		const tokens = tokenize(lyrics);
 		const runs = buildRuns(state.events, state.pairings, map, state.unreadBars, tokens.length);
 		const mine = this.#applied && this.#applied.songId === doc.id && this.#applied.key === wordKey(lyrics) ? new Set(this.#applied.marks.map((m) => m.token)) : new Set<number>();
@@ -268,7 +281,7 @@ export class PoemJoin {
 		const plan = this.#plan;
 		if (!plan || plan.songId !== songId || plan.lyrics !== lyrics) return null;
 		for (const p of plan.result.proposals) {
-			if (p.kind !== 'offer' || !p.run || p.poemFrom === undefined || p.poemTo === undefined || p.why === 'no-poem') continue;
+			if (p.kind !== 'offer' || !p.run || p.poemFrom === undefined || p.poemTo === undefined || p.why === 'no-poem' || p.why === 'vowel') continue;
 			const run = plan.input.runs?.find((r) => r.id === p.run);
 			if (run && bar >= run.bars[0] && bar <= run.bars[1] && !Number.isNaN(run.afterWord) && !Number.isNaN(run.beforeWord)) return { run, poemFrom: p.poemFrom, poemTo: p.poemTo };
 		}
@@ -285,7 +298,7 @@ export class PoemJoin {
 	 * "Fill from the poem" on a bar (amendment 9): ONE tap inserts the poem's words between the run's two paired neighbours into
 	 * Lyrics at that place, marked. The existing reseat seats them on the open notes in order (`score/reseat.ts`); words past the
 	 * last open note stay in Lyrics unseated, as stage 3 item 5 does, and the bar stays in the banner until she places them. It
-	 * applies even where the count rule refused the run: she asked. The receipt and Revert cover it with the rest of the join.
+	 * applies even where the count rule refused the run: she asked. A run the one-vowel check refused is never offered (`CONTRACT.md` 0.1). The receipt and Revert cover it with the rest of the join.
 	 */
 	fillBar(bar: number): boolean {
 		const deps = this.#deps;

@@ -67,14 +67,21 @@ const HYPHEN_AT_START = /^[-–—‐‑]/u;
 const HYPHEN_AT_END = /[-–—‐‑]$/u;
 const HYPHENS_AT_ENDS = /^[-–—‐‑]+|[-–—‐‑]+$/gu;
 
+/** The marks that end a word in print. A full stop is not one by itself: see `endsWord`. */
+const ENDS_A_WORD = /[,;:!?…»)]/u;
+/** What stands after the last letter. */
+const AFTER_LETTERS = /(?<=\p{L}\p{M}*)[^\p{L}\p{M}]+$/u;
+
 /**
- * Does the print end a word here, whatever hyphen was seen between the two? A comma, «!», or «?» after letters ends a word, and a full
- * stop, colon, or semicolon does where a capital follows: «рѣчь,» + «груст» is two words, not one sung [rʲedʒʲɡrus]. A full stop
- * before a small letter is nearly always a speck («ка.» + «чать»), so it ends nothing. (Song trial, 2026-12-24: Tchaikovsky op. 38
- * no. 3, Borodin's «Спящая княжна».)
+ * Does the print end a word between these two texts, whatever hyphen was seen there? The ONE rule for it, used where syllables are sewn
+ * (`sewWords`) and where lost halves are rejoined (`misread-vowels.ts`): «рѣчь,» + «груст» is two words, not one sung [rʲedʒʲɡrus], and
+ * «люблю, как» holds no «люка». A comma or another mark of `ENDS_A_WORD` ends a word. A full stop ends one only where a capital
+ * follows: before a small letter it is a speck («ка.» + «чать») or a hyphen misread («встре . чал»). (Song trial, 2026-12-24:
+ * Tchaikovsky op. 38 no. 3, Borodin's «Спящая княжна».)
  */
-function endsWord(before: string, after: string): boolean {
-	return /\p{L}{2}[,!?]$/u.test(before) || (/\p{L}{2}[.:;…]+$/u.test(before) && /^\p{Lu}/u.test(after));
+export function endsWord(before: string, after: string): boolean {
+	const marks = AFTER_LETTERS.exec(before)?.[0] ?? '';
+	return ENDS_A_WORD.test(marks) || (marks.includes('.') && /^\p{Lu}/u.test(after));
 }
 
 /** What was read last in the open word: its last syllable, or the syllable no note took after it. */

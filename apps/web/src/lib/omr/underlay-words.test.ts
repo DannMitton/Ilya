@@ -63,6 +63,11 @@ describe('sewWords', () => {
 		expect(words[0].noteless).toEqual([{ before: 1, text: 'дѣлъ,' }]);
 	});
 
+	it('ends a word at any other mark that ends one, after a syllable of one letter too', () => {
+		expect(shape(sewWords([seat('я,-', 0), seat('вновь', 1)]))).toEqual([[['я,', 'single', 0]], [['вновь', 'single', 1]]]);
+		expect(shape(sewWords([seat('рѣчь;-', 0), seat('но', 1)]))).toEqual([[['рѣчь;', 'single', 0]], [['но', 'single', 1]]]);
+	});
+
 	it('takes a full stop before a small letter for a speck', () => {
 		expect(shape(sewWords([seat('ка.-', 0), seat('чать', 1)]))).toEqual([[['ка.', 'begin', 0], ['чать', 'end', 1]]]);
 	});

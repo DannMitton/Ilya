@@ -13,7 +13,7 @@
  */
 
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { hasAnyReadings, saveStore, usableReadingCount, type ProfileStore } from './profileStore';
+import { duplicateVoice, hasAnyReadings, saveStore, usableReadingCount, type ProfileStore, type StoredVoice } from './profileStore';
 import { profileSave } from './profile-save.svelte';
 
 const STORE: ProfileStore = { version: 2, activeId: null, voices: [] };
@@ -116,5 +116,34 @@ describe('usableReadingCount', () => {
 		const f = { a: { ...ok, reading: 'estimated' as const } };
 		expect(hasAnyReadings(f)).toBe(true);
 		expect(usableReadingCount(f)).toBe(0);
+	});
+});
+
+describe('duplicateVoice (N.204 unit j, D1)', () => {
+	const from = {
+		id: 'v1', name: 'Anna', createdAt: '2026-01-01', updatedAt: '2026-06-01', calibratedAt: '2026-03-01',
+		formants: { a: { f1: 700 } }, voiceType: 'soprano', voiceTypeSpecific: 'other', voiceTypeOther: 'spinto',
+		characteristics: { source: 'manual', rangeLow: { step: 'C', octave: 4 } }, intake: { sex: 'female' },
+		readiness: { measured: true }, takes: [{ vowel: 'a' }],
+	} as unknown as StoredVoice;
+
+	it('keeps everything the singer said about her voice, under a new id and name', () => {
+		const copy = duplicateVoice(from, 'Anna, June', from.formants);
+		const { id, name, createdAt, updatedAt, takes: _takes, ...kept } = { ...from };
+		expect(copy).toMatchObject({ ...kept, name: 'Anna, June' });
+		expect(copy.id).not.toBe(id);
+		expect([copy.name, copy.createdAt, copy.updatedAt]).not.toEqual([name, createdAt, updatedAt]);
+		expect(copy.takes).toBeUndefined();
+	});
+
+	it('shares nothing with the voice it was made from', () => {
+		const copy = duplicateVoice(from, 'x', { ...from.formants });
+		copy.characteristics!.rangeLow!.octave = 2;
+		expect(from.characteristics!.rangeLow!.octave).toBe(4);
+	});
+
+	it('dates the readings by when they were sung, for a voice saved before that date had its own field', () => {
+		const { calibratedAt: _c, ...older } = from;
+		expect(duplicateVoice(older as StoredVoice, 'x', from.formants).calibratedAt).toBe('2026-06-01');
 	});
 });
