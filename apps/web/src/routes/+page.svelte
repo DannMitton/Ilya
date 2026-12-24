@@ -457,7 +457,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				language,
 				userStressOverrides: lyricsMarks.stress.size > 0 ? lyricsMarks.stress : undefined,
 				yoToggles: lyricsMarks.yo.size > 0 ? lyricsMarks.yo : undefined,
-				rhymeSetAside: lyricsMarks.rhyme,
+				rhymeSetAside: lyricsMarks.rhyme, soundEdits: lyricsMarks.sounds,
 			});
 		} catch (e: unknown) {
 			console.error('[Ilya] Transcription error (derived poem):', e);
@@ -1833,7 +1833,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				language,
 				userStressOverrides: lyricsMarks.stress.size > 0 ? lyricsMarks.stress : undefined,
 				yoToggles: lyricsMarks.yo.size > 0 ? lyricsMarks.yo : undefined,
-				rhymeSetAside: lyricsMarks.rhyme,
+				rhymeSetAside: lyricsMarks.rhyme, soundEdits: lyricsMarks.sounds,
 				phraseEnds,
 			});
 			lines = result;
@@ -2244,6 +2244,29 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		marks.toggleRhyme(selectedKey());
 		rerunShown();
 	}
+	/** IPA keyboard prototype: one letter's sound, or null to give it back to Ilya. */
+	function handleSoundChange(charIndex: number, sound: string | null) {
+		if (!selectedWord) return;
+		claimDerivedPoem();
+		if (!selectedWord) return;
+		marks.setSound(`${selectedKey()}-${charIndex}`, sound);
+		rerunShown();
+	}
+	/** IPA keyboard prototype: the same word elsewhere in this text, where Ilya reads the letter as it does here and the singer has not changed it. */
+	function soundElsewhere(charIndex: number): string[] {
+		const here = selectedWord;
+		if (!here) return [];
+		const letter = (w: WordStackData) => { let at = 0; for (const e of w.displayLog) { if (at === charIndex) return { by: (e.features as any)?.byHand as string | undefined, ipa: e.ipa ?? '' }; at += Array.from(e.char ?? '').length; } return null; };
+		const mine = letter(here);
+		if (mine?.by === undefined) return [];
+		return textLines.flatMap((l) => l.words).filter((w) => !(w.lineIndex === here.lineIndex && w.wordIndex === here.wordIndex) && w.cleanWord.toLowerCase() === here.cleanWord.toLowerCase()).filter((w) => { const o = letter(w); return o !== null && o.by === undefined && o.ipa === mine.by; }).map((w) => `${w.lineIndex}-${w.wordIndex}-${charIndex}`);
+	}
+	function handleSoundElsewhere(charIndex: number) {
+		const sound = marks.sounds.get(`${selectedKey()}-${charIndex}`);
+		if (sound === undefined) return;
+		for (const key of soundElsewhere(charIndex)) marks.setSound(key, sound);
+		rerunShown();
+	}
 	// ── Stress assignment handler ────────────────────────────────
 	function handleStressAssign(syllableIndex: number, source: string) {
 		if (!selectedWord) return;
@@ -2305,7 +2328,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			if (poem) [doc.publishedGlosses, doc.publishedGlossAnchors] = [r.glosses, r.anchors];
 			else [doc.glossOverrides, doc.glossAnchors] = [r.glosses, r.anchors];
 		}
-		if (r.pipeline) rerunShown();
+		const mine = [...marks.sounds.keys()].filter((k) => k.startsWith(`${selectedKey()}-`));
+		for (const k of mine) marks.setSound(k, null);
+		if (r.pipeline || mine.length > 0) rerunShown();
 	}
 	/**
 	 * The one field changed.
@@ -4101,7 +4126,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 							promotedFromClitic={marks.stress.get(wordKey)?.promotedFromClitic ?? false}
 							yoCharToggles={wordYoToggles}
 							onspotrecontoggle={handleSpotReconToggle}
-							onstressassign={handleStressAssign}
+							onstressassign={handleStressAssign} onsoundchange={handleSoundChange} {soundElsewhere} onsoundelsewhere={handleSoundElsewhere}
 							onstressrevert={handleStressRevert}
 							onyochartoggle={handleYoCharToggle}
 							onsyllableoverride={(override) => handleSyllableOverride(selectedWord!.lineIndex, selectedWord!.wordIndex, override)}

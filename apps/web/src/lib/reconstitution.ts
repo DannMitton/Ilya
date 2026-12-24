@@ -47,13 +47,14 @@ export function applyReconstitution(
 ): string {
   // Extract vowel entries in source order
   const vowelEntries = transcriptionLog.filter(
-    (e) => e.features?.type === 'vowel',
+    (e) => e.features?.byHand === undefined ? e.features?.type === 'vowel' : [...e.ipa].some((c) => IPA_VOWELS.has(c)), // the singer's own sound counts as what it is
   );
   if (vowelEntries.length === 0) return ipaContent;
 
   // Pre-compute reconstituted IPA for each vowel
   const reconstituted = vowelEntries.map((entry) => {
     const isStressed = entry.features?.position === 'stressed';
+    if (entry.features?.byHand !== undefined) return [...entry.ipa].find((c) => IPA_VOWELS.has(c)) ?? entry.ipa; // the singer's own sound stays
     if (isStressed) return entry.ipa; // Stressed vowels do not reconstitute
 
     const char = entry.char.toLowerCase();

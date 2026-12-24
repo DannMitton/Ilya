@@ -9,6 +9,8 @@
 
 	import { openSyllabify, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils'; import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
 
+	import IpaKeys from '$lib/ipa-keys/IpaKeys.svelte'; import { say } from '$lib/ipa-keys/copy';
+
 	interface Props {
 		word: WordStackData;
 		language: Language;
@@ -28,6 +30,11 @@
 		onrhymetoggle?: () => void;
 		onstressassign?: (syllableIndex: number, source: string) => void;
 		onstressrevert?: () => void;
+		/** IPA keyboard prototype: one letter's sound, or null to give it back to Ilya. */
+		onsoundchange?: (charIndex: number, sound: string | null) => void;
+		/** The other places in this text with the same word and Ilya's sound still at that letter, and the press that changes them too. */
+		soundElsewhere?: (charIndex: number) => string[];
+		onsoundelsewhere?: (charIndex: number) => void;
 		/** Character-level ё toggle: source = provenance, or null to revert. */
 		onyochartoggle?: (charIndex: number, source: string | null) => void;
 		/** Per-word syllable boundary override committed from drag-and-drop. */
@@ -46,7 +53,7 @@
 		song?: string;
 	}
 
-	let { word, language, notationPrefs, openSyllabification = false, showStressDiacritics = false, syllableOverride = null, spotReconstituted = false, rhymeSetAside = false, promotedFromClitic = false, yoCharToggles = new Map(), onspotrecontoggle, onrhymetoggle, onstressassign, onstressrevert, onyochartoggle, onsyllableoverride, onsyllableoverrideclear, onreset, gloss, glossary, offerScope = '', onglossoverride, song = '' }: Props = $props();
+	let { word, language, notationPrefs, openSyllabification = false, showStressDiacritics = false, syllableOverride = null, spotReconstituted = false, rhymeSetAside = false, promotedFromClitic = false, yoCharToggles = new Map(), onspotrecontoggle, onrhymetoggle, onstressassign, onstressrevert, onsoundchange, soundElsewhere, onsoundelsewhere, onyochartoggle, onsyllableoverride, onsyllableoverrideclear, onreset, gloss, glossary, offerScope = '', onglossoverride, song = '' }: Props = $props();
 
 	// Whether this word is a proclitic or enclitic (no independent stress).
 	// Declared here, ahead of displayCyrillic below, because it depends only
@@ -155,8 +162,12 @@
 	let focusedCellIndex = $state(0);
 
 	// Reset selection when the inspected word changes
+	/* The WORD, not the object: a changed sound re-reads the line and hands over a new object for the same word, and the letter must stay open. */
+	const wordId = $derived(`${word.lineIndex}-${word.wordIndex}-${word.cleanWord}`);
+	let keysOpen = $state(false);
 	$effect(() => {
-		void word.cleanWord;
+		void wordId;
+		keysOpen = false;
 		selectedCellIndex = -1;
 		focusedCellIndex = 0;
 		assigningSyllable = null;
@@ -297,6 +308,20 @@
 
 	let dragJustEnded = $state(false);
 
+	/** The chosen letter's log entry: where it starts in the word, its sound, and Ilya's own. */
+	const picked = $derived.by(() => {
+		const e = selectedRibbonEntry?.entry;
+		if (!e || selectedRibbonEntry!.displayLogIndex < 0) return null;
+		let at = 0;
+		for (const row of word.displayLog) {
+			const n = Array.from(row.char ?? '').length;
+			if (selectedRibbonEntry!.displayLogIndex < at + n) { const by = (row.features as any)?.byHand as string | undefined; return { at, char: row.char, sound: row.ipa ?? '', ilyas: by ?? row.ipa ?? '', mine: by !== undefined }; }
+			at += n;
+		}
+		return null;
+	});
+	const shownSound = (s: string) => (s === '' ? '–' : applyNotationPreferences(s, notationPrefs, true));
+
 	function handleCellClick(index: number) {
 		// Ignore click if a drag just completed (pointer up after drag)
 		if (dragJustEnded) {
@@ -380,7 +405,7 @@
 
 	// Whether this word has any per-word overrides (controls reset button visibility)
 	const hasOverrides = $derived(
-		isUserStress || promotedFromClitic || yoCharToggles.size > 0 || syllableOverride !== null || spotReconstituted || rhymeSetAside || gloss?.source === 'song'
+		isUserStress || promotedFromClitic || yoCharToggles.size > 0 || syllableOverride !== null || spotReconstituted || rhymeSetAside || gloss?.source === 'song' || word.displayLog.some((e) => (e.features as any)?.byHand !== undefined)
 	);
 
 	const syllableCount = $derived(word.syllables?.length ?? 0);
@@ -1167,6 +1192,7 @@
 											class:selected={selectedCellIndex === re.index}
 											class:has-blurb={re.entry ? hasBlurb(re.entry) : false}
 											class:draggable={isDraggable}
+											class:by-hand={(re.entry?.features as any)?.byHand !== undefined}
 											class:drag-highlight={hoverDragIndices.has(re.index)}
 											class:is-dragging={isDragging && hoverDragIndices.has(re.index)}
 											aria-pressed={selectedCellIndex === re.index}
@@ -1361,7 +1387,7 @@
 								<polygon points="0,10 8,0 16,10" fill="var(--sage)" />
 							</svg>
 							<div class="blurb-lip" aria-hidden="true"></div>
-							<div class="blurb-box" aria-live="polite">
+							<div class="blurb-box" class:keys={keysOpen} aria-live={keysOpen ? 'off' : 'polite'}>
 								{#if promotedFromClitic}
 									<p class="blurb-promotion">
 										{language === 'en'
@@ -1375,8 +1401,14 @@
 										<span class="blurb-char">{selectedRibbonEntry.char}</span>
 										<span class="blurb-arrow-sep">→</span>
 										{#if selectedRibbonEntry.ipa}<span class="blurb-ipa">{selectedRibbonEntry.ipa}</span>{:else}<span class="blurb-no-text">{t('inspector.noSound', language)}</span>{/if}
+										{#if onsoundchange && picked && !keysOpen}<button type="button" class="change-sound" onclick={() => (keysOpen = true)}>{say('open', language)}</button>{/if}
 									</p>
-									{#if hasBlurb(selectedRibbonEntry.entry)}
+									{#if keysOpen && picked}
+										<IpaKeys letter={picked.char} sound={picked.sound} ilyas={picked.ilyas} {language} {notationPrefs} onpick={(s) => onsoundchange?.(picked.at, s)} onclose={() => (keysOpen = false)} others={picked.mine ? (soundElsewhere?.(picked.at).length ?? 0) : 0} onalso={() => onsoundelsewhere?.(picked.at)} />
+									{:else if picked?.mine}
+										<p class="blurb-text">{say('yours', language)} [{shownSound(picked.ilyas)}].</p>
+										<button type="button" class="change-sound" onclick={() => onsoundchange?.(picked.at, null)}>{say('back', language)} [{shownSound(picked.ilyas)}]</button>
+									{:else if hasBlurb(selectedRibbonEntry.entry)}
 										<p class="blurb-text">{@html getBlurbText(selectedRibbonEntry.entry, language)}</p>
 										{#if getBlurbCitation(selectedRibbonEntry.entry)}
 											<p class="blurb-citation">{getBlurbCitation(selectedRibbonEntry.entry)}</p>
@@ -2246,6 +2278,12 @@
 		box-shadow: 0 4px 12px rgba(26, 22, 18, 0.08);
 	}
 	@media (max-width: 767px) { .blurb-box { max-height: none; overflow-y: visible; } } /* Lane 163: on a phone the card grows and the drawer scrolls; the 200 px cap hid the French citation below the card's own fold. */
+	.blurb-box.keys { max-height: none; }
+	.blurb-text + .change-sound { margin-top: 0.6rem; }
+	.change-sound { margin-left: auto; padding: 0.25rem 0.8rem; border: 1px solid var(--sage-jewel); border-radius: 999px; background: #fff; color: var(--sage-ink); font-family: var(--font-sans); font-size: 0.8rem; cursor: pointer; }
+	.change-sound:focus-visible { outline: 2px solid var(--sage-jewel); outline-offset: 2px; }
+	@media (pointer: coarse) { .change-sound { min-height: 40px; } }
+	.atom.by-hand .atom-ipa { color: var(--sage-ink); font-weight: 700; }
 	.blurb-header {
 		display: flex;
 		align-items: baseline;

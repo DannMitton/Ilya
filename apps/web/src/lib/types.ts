@@ -194,6 +194,8 @@ export interface ProcessTextOptions {
   phraseEnds?: ReadonlyMap<string, boolean>;
   /** Words (keyed "lineIndex-wordIndex") whose rhyme reading the singer set aside: they take the stage reading, and still link their rhyme group. */
   rhymeSetAside?: { has(key: string): boolean };
+  /** IPA keyboard prototype: the sounds the singer changed, keyed "lineIndex-wordIndex-charIndex". */
+  soundEdits?: ReadonlyMap<string, string>;
 }
 
 // ── WYSIWYG Paper ────────────────────────────────────────────────

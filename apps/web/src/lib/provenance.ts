@@ -238,6 +238,8 @@ export function buildProvenanceLegend(
 		}
 	}
 
+	/* IPA keyboard prototype: the torso over a word whose sound the singer changed is decoded by the entry it already has. */
+	if (lines.some((l) => l.words.some((w) => w.displayLog?.some((e) => (e.features as any)?.byHand !== undefined)))) seen.add('user-override');
 	if (tempoEstimated) seen.add(TEMPO_ESTIMATED);
 
 	if (seen.size === 0) {

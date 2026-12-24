@@ -39,6 +39,9 @@ export class WordMarks {
 	 */
 	rhyme = $state<Map<string, boolean>>(new Map());
 
+	/** IPA keyboard prototype: the sounds the singer changed, keyed by `"lineIndex-wordIndex-charIndex"`. Session only: not saved yet. */
+	sounds = $state<Map<string, string>>(new Map());
+
 	/** Replace all five from a loaded song, and the same five back out as plain maps for the save. */
 	load(maps: MarkMaps): void {
 		this.stress = new Map(maps.stress);
@@ -53,6 +56,7 @@ export class WordMarks {
 
 	/** Everything a Clear drops. */
 	clear(): void {
+		this.sounds = new Map();
 		this.spot = new Map();
 		this.rhyme = new Map();
 		this.stress = new Map();
@@ -68,6 +72,7 @@ export class WordMarks {
 		this.stress = rekeyByWord(this.stress, diff);
 		this.syllables = rekeyByWord(this.syllables, diff);
 		this.yo = rekeyByWordChar(this.yo, diff);
+		this.sounds = rekeyByWordChar(this.sounds, diff);
 	}
 
 	/**
@@ -105,6 +110,14 @@ export class WordMarks {
 		const next = new Map(this.stress);
 		next.delete(key);
 		this.stress = next;
+	}
+
+	/** Null gives the letter back to Ilya. */
+	setSound(key: string, sound: string | null): void {
+		const next = new Map(this.sounds);
+		if (sound === null) next.delete(key);
+		else next.set(key, sound);
+		this.sounds = next;
 	}
 
 	/** A null source reverts the toggle. */

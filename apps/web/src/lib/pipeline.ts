@@ -11,6 +11,7 @@
  * Components receive prepared data via props.
  */
 
+import { applySoundEdits, type SoundEdits } from './ipa-keys/sound-edits';
 import {
   GraysonEngine,
   DEFAULT_ENGINE_CONFIG,
@@ -317,7 +318,7 @@ export function processText(
   // so it crosses a line end the music does not end (`boundaries.ts`). A `hard` boundary stops it, as before.
   const transcribedLines = preLines.map((preLine, lineIdx) => transcribeWords(preLine, lineIdx, engineConfig, rhyme, rhymeSetAside));
   GraysonEngine.applyCrossWordAssimilation(transcribedLines.flat());
-  transcribedLines.forEach(finishLine);
+  transcribedLines.forEach((l) => finishLine(l, options.soundEdits));
 
   const lineDataArray: LineData[] = preLines.map((preLine, lineIdx) => {
     const transcribedWords = transcribedLines[lineIdx];
@@ -825,11 +826,11 @@ function transcribeWords(
 }
 
 /** The rest of a line's transcription, after cross-word assimilation: syllable IPA, reconstitution, clitic merging. */
-function finishLine(transcribedWords: TranscribedWord[]): void {
+function finishLine(transcribedWords: TranscribedWord[], soundEdits?: SoundEdits): void {
   // ── Post-process: update syllable IPA after assimilation ──
 
   transcribedWords.forEach((tw) => {
-    writeSurfaceToWord(tw);
+    writeSurfaceToWord(tw); applySoundEdits(tw, soundEdits);
 
     // Build ipaContent from syllable data (preserves intersyllabic spaces)
     const ipaCore = tw.syllables
@@ -857,7 +858,7 @@ function finishLine(transcribedWords: TranscribedWord[]): void {
   transcribedWords.forEach((tw) => {
     if (tw.isProclitic || tw.isEnclitic) {
       const isVowelless = !hasVowel(tw.cleanWord);
-      if (isVowelless) {
+      if (isVowelless && !tw.transcriptionLog.some((e) => e.features?.byHand !== undefined)) {
         if (tw.ipaSurface !== tw.ipaUnderlying) {
           tw.ipaContent = tw.ipaSurface ?? '';
         } else {
