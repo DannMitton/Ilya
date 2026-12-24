@@ -576,9 +576,9 @@
 							<div class="band-body" id="band-input">{@render inputGroup?.()}</div>
 						{/if}
 					</section>
-					<!-- ═══ ANALYSIS, N.201. Its own band after INPUT. NOTATION is its
-					     first row (a station, closed on arrival, never stored open)
-					     and the chosen word's analysis follows. A word tap reveals
+					<!-- ═══ ANALYSIS, N.201. Its own band after INPUT: the chosen
+					     word's analysis, and NOTATION at its foot (Dann, 2026-12-02;
+					     a station, closed on arrival, never stored open). A word tap reveals
 					     this band (`+page.svelte`, `revealAnalysis`). -->
 					<section class="group group-analysis">
 						{@render bandHead(BAND_IDS.analysis, t('console.placeholder', language), analysisState, false)}

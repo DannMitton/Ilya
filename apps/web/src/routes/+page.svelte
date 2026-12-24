@@ -4053,27 +4053,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     `Loupe.svelte`), beside the notes it places onto. -->
 				</IntakePanel>
 			{/snippet}
-			<!-- ═══ ANALYSIS'S BODY (N.201): NOTATION, then the chosen word's
-			     Inspector. It moved out of `inputGroup` verbatim. -->
+			<!-- ═══ ANALYSIS'S BODY (N.201): the chosen word's Inspector, then
+			     NOTATION. It moved out of `inputGroup` verbatim. -->
 			{#snippet analysisGroup()}
-				<!-- NOTATION (item N.7), ANALYSIS's first row (N.201): one
-				     instance on both Studio documents, a station, closed on
-				     arrival and never stored open. The accent is sage
-				     unconditionally (N.73 S3 ship two). The stress-acutes
-				     toggle reaches Markup since N.119. -->
-				<NotationFields
-					{notationPrefs}
-					{showStressDiacritics}
-					openSyllabification={doc.openSyllabification}
-					{language}
-					accent="var(--sage)"
-					onnotationchange={handleNotationChange}
-					onstressdiacriticschange={handleStressDiacriticsChange}
-					onopensyllabificationchange={handleOpenSyllabificationChange}
-					expanded={sections.has(STATION_IDS.notation)}
-					onexpandedchange={() => sections.toggle(STATION_IDS.notation)}
-					changed={notationStateText}
-				/>
 				<AnalysisStation {loaderState} {language} {showInspector}>
 				{#snippet consoleContent()}
 					{#if selectedWord}
@@ -4114,6 +4096,23 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					{/if}
 				{/snippet}
 				</AnalysisStation>
+				<!-- NOTATION (item N.7), at ANALYSIS's foot (Dann, 2026-12-02 20:09): the
+				     analysis stands under the header, and NOTATION opens downward and never
+				     displaces the Inspector. A station, closed on arrival and never stored
+				     open; sage unconditionally (N.73 S3 ship two). -->
+				<NotationFields
+					{notationPrefs}
+					{showStressDiacritics}
+					openSyllabification={doc.openSyllabification}
+					{language}
+					accent="var(--sage)"
+					onnotationchange={handleNotationChange}
+					onstressdiacriticschange={handleStressDiacriticsChange}
+					onopensyllabificationchange={handleOpenSyllabificationChange}
+					expanded={sections.has(STATION_IDS.notation)}
+					onexpandedchange={() => sections.toggle(STATION_IDS.notation)}
+					changed={notationStateText}
+				/>
 			{/snippet}
 			<!-- ═══ THE VOICE GROUP (N.108 increment 1, renamed N.150 from Score
 			     markup; Corrections left it at N.149). It was `shanePanel`, a column of score

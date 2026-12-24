@@ -498,7 +498,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	{@render sourceScore?.()}
 
 	<!-- NOTATION AND ANALYSIS LEFT THIS BAND, N.201: ANALYSIS is its own band
-	     after INPUT, with NOTATION as its first row (`Drawer.svelte`). -->
+	     after INPUT, with NOTATION at its foot (`Drawer.svelte`). -->
 
 	<!-- ── THE ONE TRANSCRIBE IS REMOVED, 2026-09-16 (N.145). Dann: "yes,
 	     remove the button." `input.transcribe` and `input.transcribeLoading`
