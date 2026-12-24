@@ -278,6 +278,12 @@ export interface Reader {
 
 const WASM: PreferredBackend = 'wasm-threads';
 
+/** How long a page may go with no word from the reader. The longest silence of a page read whole is far shorter, on a slow phone too: every staff reports. */
+const QUIET_MS = 300_000;
+const BUSY_WAIT_MS = 250;
+/** A recognizer that ended a page with one of these may never answer again, its own ending included. */
+const UNANSWERING: ReadonlySet<string> = new Set(['worker_lost', 'timeout']);
+
 /**
  * One page's underlay read, which never rejects: a reader that throws answers
  * null with one console line, and the song is joined as it was. Null too where
@@ -304,8 +310,10 @@ function settles<T>(read: Promise<T | null> | null, report: (done: number, total
 }
 
 /** Makes the reader. One per app; tests make their own with fakes. */
-export function makeReader(deps: ReaderDeps): Reader {
+export function makeReader(deps: ReaderDeps, quietMs = QUIET_MS): Reader {
 	let held: Held | null = null;
+	/** Every recognizer made and not yet disposed: a failed page leaves one behind where another read still uses it. */
+	const live = new Set<Held>();
 	/** The path the last recognizer was made for, so a later scan asks the browser nothing and skips a WebGPU path that already failed. */
 	let path: PathChoice | null = null;
 	/** Reads between their start and the end of their pages pass. */
@@ -316,6 +324,7 @@ export function makeReader(deps: ReaderDeps): Reader {
 		const recognizer = deps.create(prefer);
 		const mine: Held = { recognizer, prefer, reason };
 		held = mine;
+		live.add(mine);
 		path = { prefer, reason };
 		// A recognizer that failed to start is not kept, so the next scan tries again.
 		recognizer.then(
@@ -323,6 +332,7 @@ export function makeReader(deps: ReaderDeps): Reader {
 				made = true;
 			},
 			() => {
+				live.delete(mine);
 				if (held === mine) held = null;
 				if (path?.prefer === prefer) path = null;
 			},
@@ -344,17 +354,21 @@ export function makeReader(deps: ReaderDeps): Reader {
 	 */
 	async function releaseAfterPages(): Promise<void> {
 		reading -= 1;
-		const last = held;
-		if (reading > 0 || !last) return;
+		if (reading > 0) return;
 		held = null;
-		try {
-			await (await last.recognizer).dispose();
-		} catch {
-			// A recognizer that did not start, or will not dispose, holds nothing worth waiting for.
+		const all = [...live];
+		live.clear();
+		for (const last of all) {
+			try {
+				await (await last.recognizer).dispose();
+			} catch {
+				// A recognizer that did not start, or will not dispose, holds nothing worth waiting for.
+			}
 		}
 	}
 
 	async function dispose(mine: Held, rec: Recognizer): Promise<void> {
+		live.delete(mine);
 		if (held === mine) held = null;
 		try {
 			await rec.dispose();
@@ -393,32 +407,52 @@ export function makeReader(deps: ReaderDeps): Reader {
 		};
 		for (let i = 0; i < images.length; i++) {
 			const at = (stage: OmrProgress['stage'], done: number, total: number) => onProgress?.({ page: i + 1, pages: images.length, stage, done, total });
-			const readPage = () => {
+			const readPage = async () => {
 				const fetched = readBytesFor(rec.backend);
-				return rec.recognizePage(images[i], {
-					ocr: false,
-					onProgress: (p) => (p.stage === 'models' ? at('models', Math.min(p.done, fetched), fetched) : at(p.stage, p.done, p.total)),
-				});
+				for (;;) {
+					// A Worker that is alive and says nothing for `quietMs` is given up, as a crashed one is: without this, no page after it is read.
+					const quiet = new AbortController();
+					const giveUp = () => quiet.abort(new DOMException('no word from the reader', 'TimeoutError'));
+					let timer = setTimeout(giveUp, quietMs);
+					const result = await rec.recognizePage(images[i], {
+						ocr: false,
+						signal: quiet.signal,
+						onProgress: (p) => {
+							clearTimeout(timer);
+							timer = setTimeout(giveUp, quietMs);
+							if (p.stage === 'models') at('models', Math.min(p.done, fetched), fetched);
+							else at(p.stage, p.done, p.total);
+						},
+					});
+					clearTimeout(timer);
+					// Another scan has the recognizer: its page is waited for, and this one asked for again.
+					if (result.ok || result.error !== 'busy') return result;
+					await new Promise((r) => setTimeout(r, BUSY_WAIT_MS));
+				}
 			};
 			let result = await readPage();
+			const before: Pass['failure'] = failure;
 			if (!result.ok && result.error !== 'not_music') {
-				failure ??= { error: result.error, log: result.log };
+				const why = { error: result.error, log: result.log };
+				failure ??= why;
 				const wholeAgain = xmls.length === 0 && rec.backend === 'webgpu';
 				if (!wholeAgain && !readerDown(result)) {
 					console.info(`[omr] page ${i + 1} was not read (${result.error}), so it is read once more`);
 					// A crashed Worker may never answer its own ending, so it is not waited for; a live one gives its memory back first.
-					const gone = dispose(mine, rec);
-					if (result.error !== 'worker_lost') await gone;
+					// Where another scan is reading on it, it is left to that scan, and ended with the last (`releaseAfterPages`).
+					if (UNANSWERING.has(result.error)) void dispose(mine, rec);
+					else if (reading <= 1) await dispose(mine, rec);
 					mine = acquire(WASM, mine.reason ?? `page ${i + 1} ended with ${result.error}, so WebAssembly was asked for`);
 					try {
 						rec = await mine.recognizer;
 						result = await readPage();
 					} catch (err) {
-						failure.log += `\nand no fresh recognizer started: ${describeError(err)}`;
+						why.log += `\nand no fresh recognizer started: ${describeError(err)}`;
 						return ended(i);
 					}
 				}
 			}
+			if (result.ok || result.error === 'not_music') failure = before; // the second try answered, so nothing failed
 			if (result.ok) {
 				xmls.push(result.musicXml);
 				staves.push(wideStaves(result.staves));
@@ -431,7 +465,7 @@ export function makeReader(deps: ReaderDeps): Reader {
 			const stops = (xmls.length === 0 && rec.backend === 'webgpu') || readerDown(result);
 			// homr-web's README: a recognizer whose Worker crashed answers only `worker_lost` from then on, so it is disposed
 			// and the next page, or the next scan, makes another.
-			if (result.error === 'worker_lost') {
+			if (UNANSWERING.has(result.error)) {
 				void dispose(mine, rec);
 				if (!stops && i + 1 < images.length) {
 					mine = acquire(WASM, mine.reason);

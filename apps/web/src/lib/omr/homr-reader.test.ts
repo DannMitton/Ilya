@@ -422,6 +422,28 @@ describe('a page that fails', () => {
 		expect(result.ok && [result.pagesRead, readUnreadPages(result.musicXml)]).toEqual([1, [[2, 3]]]);
 	});
 
+	it('waits for the recognizer where another scan has it, and ends no recognizer another scan is reading on', async () => {
+		const BUSY: Answer = { ok: false, error: 'busy', log: 'page 1 is still being read' };
+		const w = fake('wasm', [MUSIC, BUSY, BUSY, MUSIC]);
+		const { d, created } = inTurn(NO_F16, [w]);
+		const reader = makeReader(d);
+		const both = await Promise.all([reader.read(pages(1)), reader.read(pages(1))]);
+		expect(both.map((x) => x.ok)).toEqual([true, true]);
+		expect(created).toHaveLength(1);
+		expect(w.calls.disposed).toBe(1);
+	});
+
+	it('gives up a page whose reader falls silent, and reads it again', async () => {
+		const silent = fake('wasm', [MUSIC]);
+		(silent.rec as unknown as { recognizePage: (b: Blob, o: { signal: AbortSignal }) => Promise<Answer> }).recognizePage = (_, o) =>
+			new Promise((r) => o.signal.addEventListener('abort', () => r({ ok: false, error: (o.signal.reason as DOMException).name === 'TimeoutError' ? 'timeout' : 'cancelled', log: 'aborted' })));
+		const w = fake('wasm', [MUSIC]);
+		const { d } = inTurn(NO_F16, [silent, w]);
+		const result = await makeReader(d, 20).read(pages(2));
+		expect(result.ok && [result.pagesRead, readUnreadPages(result.musicXml)]).toEqual([2, []]);
+		expect([silent.calls.disposed, w.calls.disposed]).toEqual([1, 1]);
+	});
+
 	it('is the answer where no page was read', async () => {
 		const { d } = inTurn(NO_F16, [fake('wasm', [FAILED])]);
 		const result = await makeReader(d).read(pages(2));
