@@ -31,3 +31,6 @@ export function withDots(length: Fraction, dots: number): Fraction {
 export function noteLength(base: NoteBase, dots = 0): Fraction {
 	return withDots(NOTE_VALUES[base], dots);
 }
+
+/** Whether a head of this value carries a stem: every value shorter than a whole note. */
+export const hasStem = (base: NoteBase): boolean => base !== 'whole' && base !== 'breve';

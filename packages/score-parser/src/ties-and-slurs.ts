@@ -17,7 +17,8 @@ import { arcOutline, slurArcOutline } from './arc-outline';
 import { slurCurve, slurInsets, slurLawSp, slurShapeAt, SLUR_RISE_CAP_SP, SLUR_RISE_PER_H, SLUR_SKEWS } from './slur-curve';
 import { escAttr, slurEndKey } from './printed-marks';
 import { numeralBox, type BracketRec } from './tuplet-bracket';
-import type { PreparedSmuflFont, RequiredGlyphName } from './smufl-metadata';
+import { accidentalClearance, type PreparedSmuflFont, type RequiredGlyphName } from './smufl-metadata';
+import { hasStem } from './note-values';
 import type { NoteBase, Pitch, SlurEnd, VocalLineEvent } from './types';
 
 /**
@@ -215,7 +216,7 @@ export function drawDerivedSlurs(c: ArcCtx, melismaSpans: readonly ArcMelismaSpa
   // never sit inside a span (detection breaks at rests), so the r70
   // suppression case cannot arise. Deeper than ties by design.
   {
-    const accClearSlur = smufl ? Math.max(6, sp(smufl.glyph('accidentalSharp').bBoxNE[1])) : 12;
+    const accClearSlur = accidentalClearance(smufl, sp);
     for (const s of melismaSpans) {
       if (!s.slur) continue;
       const first = placed[s.startIdx];
@@ -238,7 +239,7 @@ export function drawDerivedSlurs(c: ArcCtx, melismaSpans: readonly ArcMelismaSpa
         // close timbre, so an unmeasured page's positional up-stems never
         // pushed the slur clear, and the fallback was a hardcoded 30 px that
         // ignored the stave size.
-        if (ev2.duration.base !== 'whole' && ev2.duration.base !== 'breve' && stemUpFor(ev2, y2)) {
+        if (hasStem(ev2.duration.base) && stemUpFor(ev2, y2)) {
           sy = Math.min(sy, (beamStemById.get(ev2.id)?.tipY ?? y2 - stemLen) - sp(SLUR_CLEAR_SP));
         }
       }
@@ -308,7 +309,7 @@ interface SlurGeometryCtx {
   numeralClear: number;
 }
 
-const stemless = (ev: VocalLineEvent): boolean => ev.duration.base === 'whole' || ev.duration.base === 'breve';
+const stemless = (ev: VocalLineEvent): boolean => !hasStem(ev.duration.base);
 
 /** One slur's geometry in one direction and skew: the clearing order, lifted out of `planPrintedSlurs` with its behaviour unchanged. */
 function slurGeometryAt(
@@ -542,7 +543,7 @@ export function planPrintedSlurs(
   const { placed, smufl, sp } = c;
   const plans: PrintedSlurPlan[] = [];
   const indexOf = new Map(placed.map((p, i) => [p.ev.id, i] as const));
-  const accClear = smufl ? Math.max(6, sp(smufl.glyph('accidentalSharp').bBoxNE[1])) : 12;
+  const accClear = accidentalClearance(smufl, sp);
   const anchor = sp(SLUR_HEAD_ANCHOR_SP);
   const clear = sp(SLUR_CLEAR_SP);
   const markClear = sp(MARK_SLUR_CLEAR_SP);
