@@ -10,7 +10,7 @@
  */
 import type { Look } from './underlay-looks';
 import { rowLanguage, wordKnown } from './underlay-language';
-import { pageTokens, type RowLayout, type Seams, type WordBox } from './underlay-page';
+import { looseWords, pageTokens, type RowLayout, type Seams, type WordBox } from './underlay-page';
 import { rowWordSpans } from './underlay-tokens';
 
 /** One look's rows and the reader's answer for each, keyed by the row's place in `layoutRows`. */
@@ -28,9 +28,11 @@ export interface LookScore {
 
 export function scoreLook(candidate: LookRead, seams: Seams): LookScore {
 	for (const [i, row] of candidate.layoutRows.entries()) {
-		const words = rowWordSpans(pageTokens(row, candidate.reads[i] ?? [])).map((w) => w.text);
-		if (rowLanguage(words, seams.isWord) !== 'russian') continue;
-		return { russian: true, known: words.filter((w) => wordKnown(w, seams.isWord) === true).length };
+		const read = candidate.reads[i] ?? [];
+		const words = rowWordSpans(pageTokens(row, read)).map((w) => w.text);
+		if (rowLanguage(words, seams.isWord) === 'russian') return { russian: true, known: words.filter((w) => wordKnown(w, seams.isWord) === true).length };
+		// Russian only without the hyphens found in its picture (`looseWords`): it passes, behind every look that is Russian with them.
+		if (rowLanguage(looseWords(row, read), seams.isWord) === 'russian') return { russian: true, known: 0 };
 	}
 	return { russian: false, known: 0 };
 }

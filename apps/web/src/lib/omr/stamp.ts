@@ -54,7 +54,7 @@ export const OMR_MODEL = '465';
  * (DESK RULING 2026-12-04; `underlay@7` had not shipped, so it was kept); a reading kept as `underlay@6` is read again once.
  * `underlay@8` is N.204, row K-B1: no syllable is glued to its neighbour, and a misread letter is put right where that is certain
  * (`misread-vowels.ts`); a reading kept as `underlay@7` is read again once. `underlay@9` is lane 188: a photograph's page is levelled, its bands follow
- * the staff (`underlay-photo.ts`), syllables are joined where the hyphen was misread (`underlay-gap-join.ts`), and a printed natural homr missed
+ * the staff (`underlay-photo.ts`), syllables are joined where the hyphen was misread (`underlay-gap-join.ts`) or stands in the picture (`underlay-hyphens.ts`), and a printed natural homr missed
  * is written (`natural-signs.ts`), so a reading kept as `underlay@8`, most of all a photograph's, is read again once.
  */
 export const UNDERLAY_READER = 'underlay@9';

@@ -62,6 +62,13 @@ describe('pageTokens, the dash that is the print\'s line', () => {
 });
 
 describe('seatPage', () => {
+	/* Lane 188: a hyphen found in the picture joins the pieces of a word cut short by the row's edge into one no dictionary holds. The row is still seated. */
+	it('seats a row that is Russian only without the hyphens found in its picture', () => {
+		const bars = [60, 160].map((x) => ({ x0: x + 10, x1: x + 21, y0: 38, y1: 41 }));
+		const page = seatPage(layout(system(notes(30, 120, 220), [{ ...row(0), bars }])), [[box('и', 20, 40), box('ты', 100, 140), box('мир', 200, 240)]], seams);
+		expect(shape(page)).toEqual([[['и', 'begin', 0], ['ты', 'middle', 1], ['мир', 'end', 2]]]);
+	});
+
 	it('seats the words of a row under the notes of its system, a word the engine cuts across several', () => {
 		const page = seatPage(layout(system(notes(100, 200, 300, 400, 500), [row(0)])), [[box('Средь', 90, 110), box('шумного', 180, 320), box('бала', 380, 520)]], seams);
 		expect(page.systems).toEqual([{ written: true, bars: [1, 1], why: null, foot: FOOT }]);

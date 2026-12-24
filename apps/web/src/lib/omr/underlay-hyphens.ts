@@ -28,7 +28,7 @@ export interface Bar {
 	y1: number;
 }
 
-/** All in ink heights of the row (`DEFAULT_INK_HEIGHT`). JUDGEMENT, from the bars of 42 photographed pages. */
+/** All in ink heights of the row (`DEFAULT_INK_HEIGHT`). JUDGEMENT, from the bars of photographed pages; see `tools/lane-188-photo-words/README.md` for which. */
 const THICK = 0.22;
 const NARROW = 0.25;
 const WIDE = 0.9;
@@ -142,7 +142,10 @@ export function withHyphens(words: readonly WordBox[], bars: readonly Bar[] | un
 	if (!bars || bars.length === 0) return out;
 	for (const bar of hyphensAmong(bars)) {
 		const at = middle(bar);
-		const here = out.findIndex((w) => at >= w.x0 - 1 && at <= w.x1 + 1);
+		// The reader's own mark at that place comes first: a letter's box is often stretched over it («вн» over «и -»), and the mark is not that word's.
+		const there = (w: WordBox): boolean => at >= w.x0 - 1 && at <= w.x1 + 1;
+		const mark = out.findIndex((w) => there(w) && !LETTER.test(w.text));
+		const here = mark >= 0 ? mark : out.findIndex(there);
 		if (here < 0) {
 			out.push({ text: '-', ...bar, hyphen: true });
 			continue;

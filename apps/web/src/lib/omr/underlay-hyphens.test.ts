@@ -68,6 +68,11 @@ describe('withHyphens', () => {
 		expect(read([word('злоб-но', 0)], [bar(30, 48, 8)])).toEqual(['злоб-но']);
 	});
 
+	it('takes the mark the reader wrote for the bar, and not a word whose box is stretched over both', () => {
+		const wide = { ...word('вн', 0), x1: 75 };
+		expect(read([wide, word('и', 40), word('-', 60)], [bar(60, 48, 10)])).toEqual(['вн', 'и', '-']);
+	});
+
 	it('changes nothing in a row with no bars', () => {
 		const words = [word('дай', 0), word('те', 60)];
 		expect(withHyphens(words, undefined)).toEqual(words);
