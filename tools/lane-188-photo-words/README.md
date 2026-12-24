@@ -55,6 +55,9 @@ On today's Shane (`21510d64`) merged with `cloud-lane-193` (`aacbe1da`, and agai
 
 Before the doubled letters were taken out, lane 193 alone had moved the photographs from 1,173 to 1,176 and left the scans at 414.
 
+Measured again on lane 193 at `4ab1422a` (which stands on `cloud-lane-206`), with a lone colon in the middle of a gap taken for the hyphen it was («Мно : го»): the same
+syllables on every set, whole words 476 of 632 on photographs and 184 of 234 on scans.
+
 One scanned page (song 3, page 4) still stands one syllable under the base: a row of noise is seated in its first system. Lane 196's confidence test (`cyrillicRows`,
 `underlay-script.ts`) mends it. With that test added to the combined code, in a throwaway tree, that page goes from 10 to 13 syllables (the base had 11), the scans to 421, and
 the photographs stay at 1,181, so the test's floor does no harm to photographs. When the two lanes meet in `seatPage`, `countedRow`, `most` (the scrap share),

@@ -177,8 +177,23 @@ function sewHalves(tokens: readonly Token[], isWord: (word: string) => boolean):
 /** The marks that end a word in print. A period is not one: it is what the reader makes of a hyphen («встре . чал»). */
 const ENDS_A_WORD = /[,;:!?…»)]/u;
 /** From the end of `a` to the start of `b` the row prints a mark that ends a word. */
-const endedBetween = (tokens: readonly Token[], a: { tokens: number[] }, b: { tokens: number[] }): boolean =>
-	tokens.slice(a.tokens[a.tokens.length - 1], b.tokens[0]).some((t) => ENDS_A_WORD.test(t.text));
+const endedBetween = (tokens: readonly Token[], a: { tokens: number[] }, b: { tokens: number[] }): boolean => {
+	const from = a.tokens[a.tokens.length - 1];
+	return tokens.slice(from, b.tokens[0]).some((t, i) => ENDS_A_WORD.test(t.text) && !(i > 0 && colonForHyphen(tokens[from], t, tokens[b.tokens[0]])));
+};
+
+/** How near the middle of the gap a colon stands to be a hyphen: the narrower side is at least this share of the wider. JUDGEMENT. */
+const IN_THE_MIDDLE = 0.6;
+
+/**
+ * A broken hyphen is read as a colon («Мно : го»). A printed colon stands close to the word it ends; a hyphen stands in the middle of the
+ * gap between two syllables. So a colon alone there, and nothing else, is a hyphen (lane 188).
+ */
+function colonForHyphen(before: Token, mark: Token, after: Token): boolean {
+	if (mark.text.trim() !== ':') return false;
+	const [left, right] = [mark.x0 - before.x1, after.x0 - mark.x1];
+	return left > mark.x1 - mark.x0 && right > 0 && Math.min(left, right) >= IN_THE_MIDDLE * Math.max(left, right);
+}
 
 type Find = (tokens: readonly Token[], at: readonly At[], word: string, excess: number, isWord: (word: string) => boolean) => LetterRepair[];
 

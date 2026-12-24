@@ -86,6 +86,16 @@ describe('repairMisreadVowels: certain, or nothing', () => {
 		expect(repairMisreadVowels([t('лю', 0), t('ка,', 20)], 2, known).sewn).toEqual(['люка']);
 	});
 
+	it('takes a lone colon in the middle of the gap for the hyphen it was: «Мно : го» is «Много»', () => {
+		const known = (w: string) => w === 'много';
+		const mark = (text: string, x0: number): Token => ({ text, x0, x1: x0 + 3 });
+		expect(repairMisreadVowels([t('Мно', 0), mark(':', 22), t('го', 38)], 2, known).sewn).toEqual(['много']);
+		// A printed colon stands close to its word, or is part of it; and no other mark that ends a word is taken for a hyphen.
+		expect(repairMisreadVowels([t('Мно', 0), mark(':', 12), t('го', 38)], 2, known).sewn).toEqual([]);
+		expect(repairMisreadVowels([t('Мно:', 0), t('го', 38)], 2, known).sewn).toEqual([]);
+		for (const other of [',', ';', '!', '?', '…']) expect(repairMisreadVowels([t('Мно', 0), mark(other, 22), t('го', 38)], 2, known).sewn).toEqual([]);
+	});
+
 	it('changes no round letter where another word is one letter away: «теое» is «тебе» in the print, and «вееа» may be anything', () => {
 		const known = (w: string) => ['тебе', 'тесе', 'веса', 'вена'].includes(w);
 		expect(repairMisreadVowels([t('теое', 0)], 2, known).repairs).toEqual([]);
