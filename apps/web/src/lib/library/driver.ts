@@ -188,6 +188,33 @@ export const LEGACY_KEYS = {
  */
 export const SONG_REST_KEY = 'ilya:songRest';
 
+/** The keys that hold the song's own work. `openSyllabification` is a device default too, so it is not one. */
+export const SONG_KEYS = [
+	LEGACY_KEYS.poem, LEGACY_KEYS.metadata, LEGACY_KEYS.fromScore, LEGACY_KEYS.glosses, LEGACY_KEYS.pairings, SONG_REST_KEY,
+] as const;
+
+/** Which refused tab's song the keys hold (lane 204, `moved-song.ts`), with a seal over what they said when it was signed. */
+export const LINEAGE_KEY = 'ilya:songLineage';
+
+/** FNV-1a over the keys' stored strings. An older Ilya writes the keys and not the signature, and then the seal is broken. */
+function sealOf(store: KeyValueStore): number {
+	let hash = 0x811c9dc5;
+	for (const char of JSON.stringify(SONG_KEYS.map((key) => store.getItem(key)))) {
+		hash = Math.imul(hash ^ (char.codePointAt(0) as number), 0x01000193);
+	}
+	return hash >>> 0;
+}
+
+/** The lineage that signed what the keys hold now, or null where none did. */
+export function readLineage(store: KeyValueStore): string | null {
+	try {
+		const signed = JSON.parse(store.getItem(LINEAGE_KEY) ?? 'null') as { lineage?: unknown; seal?: unknown } | null;
+		return typeof signed?.lineage === 'string' && signed.seal === sealOf(store) ? signed.lineage : null;
+	} catch {
+		return null;
+	}
+}
+
 /**
  * The part of a record that goes under `SONG_REST_KEY`.
  *
@@ -361,7 +388,7 @@ function sixFields(record: SongRecord): Partial<SongRecord> {
  * write, the spot-reconstitution write, the transcribe result write, and the
  * width measurement.
  */
-function writeLegacy(store: KeyValueStore, record: SongRecord): Outcome {
+function writeLegacy(store: KeyValueStore, record: SongRecord, lineage?: string): Outcome {
 	try {
 		store.setItem(LEGACY_KEYS.poem, record.poem);
 		store.setItem(LEGACY_KEYS.metadata, JSON.stringify(record.metadata));
@@ -372,6 +399,7 @@ function writeLegacy(store: KeyValueStore, record: SongRecord): Outcome {
 		const rest = songRest(record);
 		if (hasRest(rest)) store.setItem(SONG_REST_KEY, JSON.stringify(rest));
 		else store.removeItem(SONG_REST_KEY);
+		if (lineage) store.setItem(LINEAGE_KEY, JSON.stringify({ lineage, seal: sealOf(store) }));
 		return { ok: true };
 	} catch (err) {
 		return { ok: false, reason: reasonFor(err) };
@@ -402,7 +430,7 @@ export function readLegacySync(
  * carried on the record but nothing keys on it until step 1, because these six
  * keys have no room for a second song and are not being given one.
  */
-export function createLegacyDriver(store: KeyValueStore | null = globalStore()): StorageDriver {
+export function createLegacyDriver(store: KeyValueStore | null = globalStore(), lineage?: string): StorageDriver {
 	return {
 		kind: 'legacy',
 		async load(id) {
@@ -416,7 +444,7 @@ export function createLegacyDriver(store: KeyValueStore | null = globalStore()):
 			// The source is dropped, not half-kept: localStorage has no room for a
 			// score, and this driver only runs where IndexedDB refused. `storage.libraryClosed`,
 			// in REPERTOIRE, tells the singer to add it again.
-			return writeLegacy(store, { ...record, source: null });
+			return writeLegacy(store, { ...record, source: null }, lineage);
 		},
 		async loadSource() {
 			return null;

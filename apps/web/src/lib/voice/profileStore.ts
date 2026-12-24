@@ -199,6 +199,19 @@ export function usableReadingCount(f: Partial<Record<Vowel, CalibratedFormant>>)
 	return Object.values(f).filter(isSung).length;
 }
 
+/**
+ * A copy of a voice: a style variant to re-take a few vowels on, or a snapshot to leave alone.
+ *
+ * Everything the singer said about her voice comes with it (its type, range, comfortable zone, passaggi, and
+ * intake answers), with the date the readings were taken. `formants` is given apart because the wizard's working
+ * readings can be ahead of the stored ones. The record of takes stays with the voice they were made on.
+ */
+export function duplicateVoice(from: StoredVoice, name: string, formants: StoredVoice['formants']): StoredVoice {
+	const now = new Date().toISOString();
+	const { takes: _takes, ...kept } = structuredClone(from);
+	return { ...kept, id: newVoiceId(), name, formants, createdAt: now, updatedAt: now, calibratedAt: from.calibratedAt ?? from.updatedAt };
+}
+
 /** A collision-safe id; crypto.randomUUID with a time-random fallback. */
 export function newVoiceId(): string {
 	try {

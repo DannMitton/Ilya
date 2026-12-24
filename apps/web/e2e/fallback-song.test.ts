@@ -115,3 +115,71 @@ test('on a browser that already has songs, work done while the library is shut j
 	await expect(field(shut)).toBeEnabled({ timeout: 45_000 });
 	expect(await songs(shut)).toHaveLength(2);
 });
+
+/** The desk's run (lane 204): the refused tab stays open and keeps saving while a normal tab loads and reloads. */
+test('one poem stays one song while the refused tab keeps saving, and that tab reopens its own song', async ({ context, page }) => {
+	const refused = await context.newPage();
+	await refuseLibrary(refused);
+	await arrive(refused);
+	await view(refused, 'POEM');
+	await field(refused).fill('Белеет парус');
+	await pastAutosave(refused);
+
+	await arrive(page);
+	await view(page, 'POEM');
+	await expect(field(page)).toHaveValue('Белеет парус');
+	await pastAutosave(page);
+
+	await refused.reload(); // the song has moved out from under it
+	await expect(field(refused)).toBeEnabled({ timeout: 45_000 });
+	await view(refused, 'POEM');
+	await expect(field(refused)).toHaveValue('Белеет парус');
+
+	await field(refused).fill('Белеет парус одинокой');
+	await pastAutosave(refused);
+	await page.reload();
+	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await view(page, 'POEM');
+	await expect(field(page)).toHaveValue('Белеет парус одинокой');
+	expect((await songs(page)).map((s) => s.publishedPoem)).toEqual(['Белеет парус одинокой']);
+
+	// Edited in both places: both are kept, and the refused tab's next edit follows its own copy.
+	await field(page).fill('Белеет парус одинокой в тумане');
+	await pastAutosave(page);
+	await field(refused).fill('Белеет парус одинокой, играют волны');
+	await pastAutosave(refused);
+	await page.reload();
+	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	await pastAutosave(page);
+	await field(refused).fill('Белеет парус одинокой, играют волны, ветер свищет');
+	await pastAutosave(refused);
+	await page.reload();
+	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	expect((await songs(page)).map((s) => s.publishedPoem).sort()).toEqual(
+		['Белеет парус одинокой в тумане', 'Белеет парус одинокой, играют волны, ветер свищет'].sort(),
+	);
+});
+
+test('a song open in another normal tab is not changed under it: the refused tab’s version waits', async ({ context, page }) => {
+	const refused = await context.newPage();
+	await refuseLibrary(refused);
+	await arrive(refused);
+	await view(refused, 'POEM');
+	await field(refused).fill('Белеет парус');
+	await pastAutosave(refused);
+	await arrive(page);
+	await view(page, 'POEM');
+	await expect(field(page)).toHaveValue('Белеет парус');
+
+	await field(refused).fill('Белеет парус одинокой');
+	await pastAutosave(refused);
+	const second = await context.newPage();
+	await arrive(second);
+	expect(await songs(second)).toHaveLength(1);
+	await field(page).fill('Белеет парус в тумане');
+	await pastAutosave(page);
+	await second.close();
+	await page.reload();
+	await expect(field(page)).toBeEnabled({ timeout: 45_000 });
+	expect((await songs(page)).map((s) => s.publishedPoem).sort()).toEqual(['Белеет парус в тумане', 'Белеет парус одинокой'].sort());
+});
