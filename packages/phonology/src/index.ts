@@ -45,11 +45,11 @@ export type {
   SyllableData,
   TranscriptionLogEntry,
   StressLookupResult,
-  CliticEntry,
   ProcliticPosition,
   SpecialClusterInfo,
-  BoundaryWord,
 } from './engine';
+export type { CliticEntry } from './clitic-data';
+export type { BoundaryWord } from './cross-word-voicing';
 
 // Palatalization map with reasons, prefix boundary, lexical exceptions (row 175)
 export { computePalatalization, softAt, softnessOfReason, SOFT_REASONS, HARD_REASONS } from './palatalization';

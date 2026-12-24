@@ -11,6 +11,9 @@
  * @module @ilya/phonology
  */
 import { MODERN_VOWEL_LETTERS, stripMarks, TRAILING_MARKS } from '@ilya/dictionary'; import { isIpaVowel } from './ipa-vowels';
+import { CLITIC_DATA, ENCLITICS, PROCLITICS } from './clitic-data';
+import { applyCrossWordAssimilation, getFinalConsonant, getInitialConsonant } from './cross-word-voicing';
+import { applyFinalDevoicing, applyRegressiveVoicing, parseIPASegments, voicedToVoiceless, voicelessToVoiced } from './word-voicing';
 import { settleVoicingAgents } from './voicing-agent';
 import { lexicalSoftIndices } from './lexical-palatalization';
 import { lexicalSoftRIndices } from './lexical-r';
@@ -18,8 +21,8 @@ import { annotatePalatalization, computePalatalization, softAt } from './palatal
 import { SHCHA_CLUSTERS } from './shcha-clusters'; import { isVelarAdjective } from './velar-adjectival'; import { yoStress } from './yo-stress';
 import { lexicalExceptionVowelIndex } from './lexical-exception'; import { lexicalGk } from './lexical-gk';
 import { followVoicing } from './log-assimilation'; import { modernReflexive, reflexiveParticleAt } from './reflexive';
-import { silentLetters } from './consonant-deletion'; import { softenPrepositionFinals } from './cross-word-palatalization'; import { chaReduced, isAyaSuffixVowel } from './unstressed-a-endings'; import { adjustLongClusters, LONG_CLUSTERS } from './long-clusters'; import { appendixFHard, appendixFNoGlide, appendixFPlainL, appendixFSilent, appendixFVowel } from './appendix-f'; import { agaAspirate, chnAsShn, CHTO_DERIVATIVES, commonExceptionHard, commonExceptionSilent, commonExceptionSoft, commonExceptionVowel, commonExceptionVowelName } from './common-exceptions';
-import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2'; import { applyCrossWordI } from './cross-word-i'; import { findYoSpelling, yieldsToYo } from './yo-restoration'; import { affricatePrepositionFinal, mergeSibilants } from './sibilant-merger'; import { renderGeminates } from './geminate-notation';
+import { silentLetters } from './consonant-deletion'; import { chaReduced, isAyaSuffixVowel } from './unstressed-a-endings'; import { adjustLongClusters, LONG_CLUSTERS } from './long-clusters'; import { appendixFHard, appendixFNoGlide, appendixFPlainL, appendixFSilent, appendixFVowel } from './appendix-f'; import { agaAspirate, chnAsShn, CHTO_DERIVATIVES, commonExceptionHard, commonExceptionSilent, commonExceptionSoft, commonExceptionVowel, commonExceptionVowelName } from './common-exceptions';
+import { findYoSpelling, yieldsToYo } from './yo-restoration'; import { renderGeminates } from './geminate-notation';
 
 // ─────────────────────────────────────────────────────────────────────
 // TYPES
@@ -97,13 +100,6 @@ export type ProcliticPosition =
   | { type: 'remote' };     // Not adjacent to host stress
   // Future: | { type: 'distance'; syllables: number }
 
-/** Clitic registry entry */
-export interface CliticEntry {
-  type: 'proclitic' | 'enclitic';
-  canonicalIpa: string;
-  gloss: { en: string; fr: string };
-}
-
 /** Special cluster match info */
 export interface SpecialClusterInfo {
   startIndex: number;
@@ -112,17 +108,6 @@ export interface SpecialClusterInfo {
   ipa: string;
 }
 
-/** Word object for cross-word assimilation */
-export interface BoundaryWord {
-  cyrillic: string;
-  ipaSurface: string;
-  ipaUnderlying: string;
-  rightBoundary: 'hard' | 'soft' | 'clitic';
-  boundarySource: 'user' | 'auto' | 'punctuation' | 'score';
-  skipFinalDevoicing: boolean;
-  cleanWord?: string; isProclitic?: boolean; retainedVoicing?: boolean;
-  [key: string]: any;
-}
 
 // ─────────────────────────────────────────────────────────────────────
 // MODULE-LEVEL STATE (injectable dictionaries)
@@ -243,59 +228,10 @@ export const GraysonEngine = {
   alwaysSoft: new Set(['ч', 'щ', 'й']),
   alwaysHard: new Set(['ж', 'ш', 'ц']),
 
-  // Clitic data with canonical IPA for isolated forms (Grayson p. 248-257)
-  // Canonical forms use pretonic reduction for proclitics, posttonic for enclitics
-  cliticData: new Map<string, CliticEntry>([
-    // Proclitics - canonical form assumes pretonic position
-    // Short glosses curated for PDF display (v5.11.10)
-    ['в', { type: 'proclitic', canonicalIpa: 'v', gloss: { en: 'in/into', fr: 'dans/en' } }],
-    ['во', { type: 'proclitic', canonicalIpa: 'vɑ', gloss: { en: 'in/into', fr: 'dans/en' } }],
-    ['к', { type: 'proclitic', canonicalIpa: 'k', gloss: { en: 'to/toward', fr: 'vers/à' } }],
-    ['ко', { type: 'proclitic', canonicalIpa: 'kɑ', gloss: { en: 'to/toward', fr: 'vers/à' } }],
-    ['с', { type: 'proclitic', canonicalIpa: 's', gloss: { en: 'with/from', fr: 'avec/de' } }],
-    ['со', { type: 'proclitic', canonicalIpa: 'sɑ', gloss: { en: 'with/from', fr: 'avec/de' } }],
-    ['о', { type: 'proclitic', canonicalIpa: 'ɑ', gloss: { en: 'about', fr: 'de/sur' } }],
-    ['об', { type: 'proclitic', canonicalIpa: 'ɑb', gloss: { en: 'about', fr: 'de/sur' } }],
-    ['обо', { type: 'proclitic', canonicalIpa: 'ɑbɑ', gloss: { en: 'about', fr: 'de/sur' } }],
-    ['у', { type: 'proclitic', canonicalIpa: 'u', gloss: { en: 'at/by', fr: 'chez/près de' } }],
-    ['на', { type: 'proclitic', canonicalIpa: 'nɑ', gloss: { en: 'on/onto', fr: 'sur' } }],
-    ['за', { type: 'proclitic', canonicalIpa: 'zɑ', gloss: { en: 'behind/for', fr: 'derrière/pour' } }],
-    ['по', { type: 'proclitic', canonicalIpa: 'pɑ', gloss: { en: 'along/by', fr: 'le long de/par' } }],
-    ['до', { type: 'proclitic', canonicalIpa: 'dɑ', gloss: { en: 'until/to', fr: "jusqu'à" } }],
-    ['из', { type: 'proclitic', canonicalIpa: 'iz', gloss: { en: 'from/out of', fr: 'de/hors de' } }],
-    ['изо', { type: 'proclitic', canonicalIpa: 'izɑ', gloss: { en: 'from/out of', fr: 'de/hors de' } }],
-    ['изза', { type: 'proclitic', canonicalIpa: 'izzɑ', gloss: { en: 'from', fr: 'de derrière' } }], ['изпод', { type: 'proclitic', canonicalIpa: 'ispɑt', gloss: { en: 'from under', fr: 'de dessous' } }], // из-за, из-под as `cleanWord` spells them (no hyphen): unstressed (Grayson p. 334)
-    ['от', { type: 'proclitic', canonicalIpa: 'ɑt', gloss: { en: 'from', fr: 'de' } }],
-    ['ото', { type: 'proclitic', canonicalIpa: 'ɑtɑ', gloss: { en: 'from', fr: 'de' } }],
-    ['без', { type: 'proclitic', canonicalIpa: 'bʲɪz', gloss: { en: 'without', fr: 'sans' } }],
-    ['меж', { type: 'proclitic', canonicalIpa: 'mʲɪʒ', gloss: { en: 'between/amongst', fr: 'entre/parmi' } }],
-    ['не', { type: 'proclitic', canonicalIpa: 'ɲɪ', gloss: { en: 'not', fr: 'ne… pas' } }],
-    ['ни', { type: 'proclitic', canonicalIpa: 'ɲi', gloss: { en: 'nor/not', fr: 'ni' } }],
-    ['над', { type: 'proclitic', canonicalIpa: 'nɑt', gloss: { en: 'above', fr: 'au-dessus de' } }],
-    ['надо', { type: 'proclitic', canonicalIpa: 'nɑdɑ', gloss: { en: 'above', fr: 'au-dessus de' } }],
-    ['под', { type: 'proclitic', canonicalIpa: 'pɑt', gloss: { en: 'under', fr: 'sous' } }],
-    ['подо', { type: 'proclitic', canonicalIpa: 'pɑdɑ', gloss: { en: 'under', fr: 'sous' } }],
-    ['при', { type: 'proclitic', canonicalIpa: 'prʲi', gloss: { en: 'at/near', fr: 'près de/en présence de' } }],
-    ['про', { type: 'proclitic', canonicalIpa: 'prɑ', gloss: { en: 'about', fr: 'au sujet de' } }],
-    ['для', { type: 'proclitic', canonicalIpa: 'dʲlʲɑ', gloss: { en: 'for', fr: 'pour' } }],
-    ['через', { type: 'proclitic', canonicalIpa: 'tʃʲɪrʲɪz', gloss: { en: 'through', fr: 'à travers' } }],
-    ['перед', { type: 'proclitic', canonicalIpa: 'pʲɪrʲɪt', gloss: { en: 'before', fr: 'devant' } }],
-    ['передо', { type: 'proclitic', canonicalIpa: 'pʲɪrʲɪdɑ', gloss: { en: 'before', fr: 'devant' } }],
-    // Enclitics - canonical form assumes posttonic position
-    ['ли', { type: 'enclitic', canonicalIpa: 'lʲi', gloss: { en: '(question)', fr: '(question)' } }],
-    ['ль', { type: 'enclitic', canonicalIpa: 'lʲ', gloss: { en: '(question)', fr: '(question)' } }],
-    ['же', { type: 'enclitic', canonicalIpa: 'ʒɨ', gloss: { en: '(emphasis)', fr: '(emphase)' } }],
-    ['ж', { type: 'enclitic', canonicalIpa: 'ʒ', gloss: { en: '(emphasis)', fr: '(emphase)' } }],
-    ['бы', { type: 'enclitic', canonicalIpa: 'bɨ', gloss: { en: 'would', fr: '(conditionnel)' } }],
-    ['б', { type: 'enclitic', canonicalIpa: 'b', gloss: { en: 'would', fr: '(conditionnel)' } }],
-    ['то', { type: 'enclitic', canonicalIpa: 'tɑ', gloss: { en: '(then)', fr: '(alors)' } }],
-    ['ка', { type: 'enclitic', canonicalIpa: 'kɑ', gloss: { en: '(urging)', fr: '(exhortation)' } }],
-    ['таки', { type: 'enclitic', canonicalIpa: 'tɑkʲi', gloss: { en: 'after all', fr: 'tout de même' } }],
-  ]),
-
-  // Derived Sets for backwards compatibility (computed once, not on every access)
-  proclitics: null as unknown as Set<string>,  // Initialized below
-  enclitics: null as unknown as Set<string>,   // Initialized below
+  // The clitics, from `clitic-data.ts`
+  cliticData: CLITIC_DATA,
+  proclitics: PROCLITICS,
+  enclitics: ENCLITICS,
 
   // Special consonant clusters (Grayson p. 225-247)
   // These are detected and transcribed as units before letter-by-letter processing
@@ -897,224 +833,6 @@ export const GraysonEngine = {
     return base;
   },
 
-  // Final consonant devoicing (Grayson Ch. 4 Sec. 4, pp. 199-202)
-  // "In Russian, as in German, final consonants are generally unvoiced,
-  // regardless of spelling. This does not apply to sonorants."
-  voicedToVoiceless: Object.freeze({
-    'b': 'p',    // б → п (p. 199-200)
-    'bʲ': 'pʲ',  // бь → пь
-    'v': 'f',    // в → ф (p. 200)
-    'vʲ': 'fʲ',  // вь → фь
-    'd': 't',    // д → т (p. 201)
-    'dʲ': 'tʲ',  // дь → ть
-    'ɡ': 'k',    // г → к (p. 201) — note: гь does not occur
-    'ɡʲ': 'kʲ',  // a softened г before a voiceless consonant: тягчайший /tʲikʲ ˈtʃʲaj ʃɨj/ (p. 241)
-    'z': 's',    // з → с (p. 202)
-    'zʲ': 'sʲ',  // зь → сь
-    'ʒ': 'ʃ'     // ж → ш (p. 202) — ж never palatalizes, so жь also → ш
-  } as Record<string, string>),
-
-  // Reverse mapping for voicing (voiceless → voiced)
-  voicelessToVoiced: Object.freeze({
-    'p': 'b',    // п → б
-    'pʲ': 'bʲ',  // пь → бь
-    'f': 'v',    // ф → в
-    'fʲ': 'vʲ',  // фь → вь
-    't': 'd',    // т → д
-    'tʲ': 'dʲ',  // ть → дь
-    'k': 'ɡ',    // к → г
-    's': 'z',    // с → з
-    'sʲ': 'zʲ',  // сь → зь
-    'ʃ': 'ʒ',    // ш → ж
-    'tʃ': 'dʒ', 'tʃʲ': 'dʒʲ', 'ts': 'dz' // ч, ц: алчба /ɑɫdʒʲ ˈbɑ/, начдив, Шварцберг /ˈʃvɑrd‿z bʲɪrk/ (p. 223); 'tʃ' + 'ʲ' in the segmenter
-  } as Record<string, string>),
-
-  // Sets for classification (Grayson Ch. 6 Sec. 1, pp. 213-214)
-  // Sonorants: "do not influence the voicing of preceding, unvoiced consonants
-  // and are never devoiced themselves in lyric diction"
-  sonorantIPA: new Set(['ɫ', 'l', 'lʲ', 'm', 'mʲ', 'n', 'nʲ', 'ɲ', 'r', 'rʲ', 'j']),
-
-  // Voiced obstruents (can trigger voicing of preceding consonants)
-  voicedObstruents: new Set(['b', 'bʲ', 'd', 'dʲ', 'ɡ', 'ɡʲ', 'z', 'zʲ', 'ʒ', 'ʒʲ', 'dʒː', 'dʒʲ', 'dz']),
-
-  // /v/ phonemes: "has no assimilative voicing influence of its own,
-  // but is influenced by most other consonants" (Grayson p. 214)
-  vPhonemes: new Set(['v', 'vʲ', 'f', 'fʲ']),
-
-  // Regressive voicing assimilation within words (Grayson Ch. 6 Sec. 1, pp. 214-224)
-  // "The baseline approach to consonant clusters in Russian is to pronounce each
-  // consonant member in the cluster and to determine the voicing of all the
-  // consonants based upon the status of the last member of the cluster."
-  applyRegressiveVoicing(ipa: string): string {
-    // Parse IPA into segments (consonants may be multi-char like tʃ, ʃtʃ, or have ʲ)
-    const segments = this.parseIPASegments(ipa);
-    if (segments.length < 2) return ipa;
-
-    // Process clusters: find sequences of consonants
-    // Note: stress marks (ˈ) can appear mid-cluster and must be preserved
-    const result: string[] = [];
-    let i = 0;
-
-    while (i < segments.length) {
-      const seg = segments[i];
-
-      // If it's a vowel, just add it
-      if (this.isIPAVowel(seg)) {
-        result.push(seg);
-        i++;
-        continue;
-      }
-
-      // If it's a stress mark at start (before any consonant), just add it
-      if (seg === 'ˈ') {
-        result.push(seg);
-        i++;
-        continue;
-      }
-
-      // Found a consonant - collect the cluster (including any stress marks)
-      const cluster: string[] = [seg];
-      const stressPositions: number[] = []; // Track where stress marks appear in cluster
-      let j = i + 1;
-      while (j < segments.length && !this.isIPAVowel(segments[j])) {
-        if (segments[j] === 'ˈ') {
-          // Record position and skip for now (will reinsert after assimilation)
-          stressPositions.push(cluster.length);
-        } else {
-          cluster.push(segments[j]);
-        }
-        j++;
-      }
-
-      // Apply voicing assimilation to this cluster (consonants only)
-      let assimilated = cluster;
-      if (cluster.length > 1) {
-        assimilated = this.assimilateClusterVoicing(cluster);
-      }
-
-      // Reinsert stress marks at their original positions
-      for (let k = stressPositions.length - 1; k >= 0; k--) {
-        assimilated.splice(stressPositions[k], 0, 'ˈ');
-      }
-
-      result.push(...assimilated);
-      i = j;
-    }
-
-    return result.join('');
-  },
-
-  // Parse IPA string into segments (handling multi-char consonants)
-  parseIPASegments(ipa: string): string[] {
-    const segments: string[] = [];
-    let i = 0;
-
-    while (i < ipa.length) {
-      // Check for multi-char consonants first (longest match)
-      if (ipa.slice(i, i + 3) === 'ʃtʃ') {
-        segments.push('ʃtʃ');
-        i += 3;
-      } else if (ipa.startsWith('tʃ', i) || ipa.startsWith('dʒː', i)) { // with the length of тш, дш, чш, дж, тж (p. 237) kept on: tʃː, dʒː
-        const n = ipa[i + 2] === 'ː' ? 3 : 2; segments.push(ipa.slice(i, i + n));
-        i += n;
-      } else if ((ipa.startsWith('ts', i) && ipa[i + 2] !== 'ʲ') || ipa.startsWith('tʲsʲ', i)) { // t+sʲ (отсюда, p. 238) is two sounds; tʲsʲ: lexical ц (Grayson pp. 163, 168, 283-284)
-        segments.push(ipa[i + 1] === 'ʲ' ? 'tʲsʲ' : 'ts');
-        i += ipa[i + 1] === 'ʲ' ? 4 : 2;
-      } else if (ipa[i + 1] === 'ʲ' && ipa[i + 2] === 'ː') {
-        // Consonant + palatalization + length (e.g., ʃʲː)
-        segments.push(ipa.slice(i, i + 3));
-        i += 3;
-      } else if (ipa[i + 1] === 'ʲ') {
-        // Consonant + palatalization marker
-        segments.push(ipa.slice(i, i + 2));
-        i += 2;
-      } else if (ipa[i + 1] === 'ː') {
-        // Consonant + length marker (e.g., ʃː, ʒː)
-        segments.push(ipa.slice(i, i + 2));
-        i += 2;
-      } else {
-        segments.push(ipa[i]);
-        i++;
-      }
-    }
-
-    return segments;
-  },
-
-  // Check if IPA segment is a vowel
-  isIPAVowel(seg: string): boolean {
-    return isIpaVowel(seg);
-  },
-
-  // Assimilate voicing within a consonant cluster (Grayson p. 214-215)
-  // "the voicing of the entire cluster is that of the final member"
-  assimilateClusterVoicing(cluster: string[]): string[] {
-    // Find the last non-sonorant, non-/v/ consonant - this is the "agent"
-    let agentIndex = -1;
-    for (let i = cluster.length - 1; i >= 0; i--) {
-      const seg = cluster[i];
-      if (this.sonorantIPA.has(seg)) continue;
-      // /v/ is not an agent; ⟨ф⟩ is (подфарник, Grayson p. 214): here [f] comes only from ⟨ф⟩, ⟨в⟩ is still [v]
-      if (seg === 'v' || seg === 'vʲ') continue;
-      agentIndex = i;
-      break;
-    }
-
-    // No agent found (all sonorants or /v/) - no assimilation
-    if (agentIndex === -1) return cluster;
-
-    const agent = cluster[agentIndex];
-    const agentIsVoiced = this.voicedObstruents.has(agent);
-
-    // Apply voicing/devoicing backwards from agent — sonorants block the chain
-    const result = [...cluster];
-    for (let i = agentIndex - 1; i >= 0; i--) {
-      const seg = result[i];
-
-      // Sonorants block assimilation — stop here (Grayson p. 213-214)
-      if (this.sonorantIPA.has(seg)) break;
-
-      if (agentIsVoiced) {
-        // Voice the consonant if it's voiceless
-        if (this.voicelessToVoiced[seg]) {
-          result[i] = this.voicelessToVoiced[seg];
-        }
-      } else {
-        // Devoice the consonant if it's voiced
-        if (this.voicedToVoiceless[seg]) {
-          result[i] = this.voicedToVoiceless[seg];
-        }
-      }
-    }
-
-    return result;
-  },
-
-  // Apply final devoicing to IPA string
-  applyFinalDevoicing(ipa: string): string {
-    // Find the final consonant segment (may include palatalization marker)
-    // Sonorants (ɫ, lʲ, m, mʲ, n, ɲ, r, rʲ, j) are never devoiced
-    const sonorantPattern = /[ɫmnrj]ʲ?$/;
-    if (sonorantPattern.test(ipa)) {
-      return ipa; // Sonorants don't devoice
-    }
-
-    // Remove any trailing spaces for matching
-    const trimmedIpa = ipa.trimEnd();
-
-    // Check for voiced consonants at end and replace
-    for (const [voiced, voiceless] of Object.entries(this.voicedToVoiceless)) {
-      if (trimmedIpa.endsWith(voiced)) {
-        // The whole final cluster devoices: въезд /vjɛst/ (Grayson pp. 194, 201, 214); a vowel or sonorant stops it.
-        const head = this.parseIPASegments(trimmedIpa.slice(0, -voiced.length));
-        for (let k = head.length - 1; k >= 0 && !(this.isIPAVowel(head[k]) || head[k] === 'ˈ' || this.sonorantIPA.has(head[k])); k--) head[k] = this.voicedToVoiceless[head[k]] ?? head[k];
-        return head.join('') + voiceless;
-      }
-    }
-
-    return ipa;
-  },
-
   transcribe(
     word: string,
     stressIndex: number = -1,
@@ -1521,7 +1239,7 @@ export const GraysonEngine = {
     });
 
     // Step 2 (Grayson p. 247): Apply regressive voicing assimilation
-    ipa = agaAspirate(cleanWord, lexicalGk(cleanWord, this.applyRegressiveVoicing(ipa), transcriptionLog), transcriptionLog); // мягк-, лёгк-: г before к is [x] (lexical-gk.ts); ага: г is [h] (common-exceptions.ts)
+    ipa = agaAspirate(cleanWord, lexicalGk(cleanWord, applyRegressiveVoicing(ipa), transcriptionLog), transcriptionLog); // мягк-, лёгк-: г before к is [x] (lexical-gk.ts); ага: г is [h] (common-exceptions.ts)
 
     // Sync syllable IPAs with word-level assimilation (v5.10.20)
     // Cross-syllable clusters (e.g., кз in вок-зал) are only caught at word level
@@ -1530,10 +1248,10 @@ export const GraysonEngine = {
     // segments drifts where [t] + [s] re-parses as one [ts] (подсказка, lane 169). By segments only if the length moved.
     const flat = ipa.replace(/ˈ/g, '');
     const byLength = flat.length === syllableData.reduce((n, syl) => n + syl.ipa.length, 0);
-    const assimilatedSegments = this.parseIPASegments(flat);
+    const assimilatedSegments = parseIPASegments(flat);
     let at = 0;
     syllableData.forEach(syl => {
-      const n = byLength ? syl.ipa.length : this.parseIPASegments(syl.ipa).length;
+      const n = byLength ? syl.ipa.length : parseIPASegments(syl.ipa).length;
       syl.ipa = byLength ? flat.slice(at, at + n) : assimilatedSegments.slice(at, at + n).join('');
       at += n;
     });
@@ -1551,9 +1269,9 @@ export const GraysonEngine = {
       }
     }
 
-    followVoicing(transcriptionLog, syllableData, this.voicelessToVoiced, this.voicedToVoiceless); // the log was built before voicing (log-assimilation.ts)
+    followVoicing(transcriptionLog, syllableData, voicelessToVoiced, voicedToVoiceless); // the log was built before voicing (log-assimilation.ts)
     // Lane 166: settle each voiced log entry against its agent, so the card names it (voicing-agent.ts).
-    settleVoicingAgents(transcriptionLog, cleanWord, this.voicelessToVoiced, this.voicedToVoiceless);
+    settleVoicingAgents(transcriptionLog, cleanWord, voicelessToVoiced, voicedToVoiceless);
     // Final consonant devoicing (Grayson Ch. 4 Sec. 4, pp. 199-202)
     // For clitics, devoicing is deferred to cross-word stage (boundary-dependent)
     // For standalone words, apply devoicing now
@@ -1576,213 +1294,21 @@ export const GraysonEngine = {
           lastConsonantEntry.features.finalDevoicing = false; // Not standard devoicing
         }
       } else {
-        ipaSurface = this.applyFinalDevoicing(ipa);
+        ipaSurface = applyFinalDevoicing(ipa);
       }
     }
 
     return { ipa: ipaSurface, ipaUnderlying: ipa, syllables: syllableData, transcriptionLog };
   },
 
-  // --- CROSS-WORD BOUNDARY ASSIMILATION — Grayson p. 248-257 ---
-  // Voiceless → Voiced (for cross-boundary voicing)
-  crossWordVoicingMap: {
-    'p': 'b', 'pʲ': 'bʲ',
-    'f': 'v', 'fʲ': 'vʲ',
-    't': 'd', 'tʲ': 'dʲ',
-    's': 'z', 'sʲ': 'zʲ',
-    'ʃ': 'ʒ',
-    'k': 'ɡ', 'kʲ': 'ɡʲ',
-    'x': 'ɣ', 'xʲ': 'ɣʲ',      // Cross-boundary allophone
-    'ts': 'dz',                 // Cross-boundary allophone
-    'tʃʲ': 'dʒʲ'                // Cross-boundary allophone
-  } as Record<string, string>,
-
-  // Voiced → Voiceless (for cross-boundary devoicing)
-  crossWordDevoicingMap: {
-    'b': 'p', 'bʲ': 'pʲ',
-    'v': 'f', 'vʲ': 'fʲ',
-    'd': 't', 'dʲ': 'tʲ',
-    'z': 's', 'zʲ': 'sʲ',
-    'ʒ': 'ʃ',
-    'ɡ': 'k', 'ɡʲ': 'kʲ',
-    'g': 'k', 'gʲ': 'kʲ'        // Handle both ɡ and g
-  } as Record<string, string>,
-
-  // Consonant sets for cross-word assimilation
-  crossWordVoicelessSet: new Set(['p', 'pʲ', 'f', 'fʲ', 't', 'tʲ', 's', 'sʲ', 'ʃ', 'ʃʲ', 'k', 'kʲ', 'x', 'xʲ', 'ts', 'tʲsʲ', 'tʃʲ', 'ʃʲʃʲ']),
-  crossWordVoicedObstruentSet: new Set(['b', 'bʲ', 'd', 'dʲ', 'g', 'gʲ', 'ɡ', 'ɡʲ', 'z', 'zʲ', 'ʒ', 'ʒʲ']),
-  crossWordSonorantSet: new Set(['m', 'mʲ', 'n', 'nʲ', 'ɲ', 'l', 'lʲ', 'ɫ', 'r', 'rʲ', 'j']),
-  crossWordVSet: new Set(['v', 'vʲ']),
-
-  /**
-   * Extract final consonant(s) from IPA string.
-   * Returns null if word ends in vowel.
-   */
-  getFinalConsonant(ipa: string): string | null {
-    // Remove stress marks first
-    const clean = ipa.replace(/[ˈˌ]/g, '');
-    // Match final consonant cluster (including affricates and palatalization)
-    // Order matters: try longer sequences first
-    const patterns = [
-      'ʃʲʃʲ', 'tʲsʲ', 'tʃʲ', 'dʒʲ', 'ts', 'dz',  // Affricates
-      'bʲ', 'pʲ', 'vʲ', 'fʲ', 'dʲ', 'tʲ', 'gʲ', 'ɡʲ', 'kʲ', 'zʲ', 'sʲ', 'ʒʲ', 'ʃʲ', 'xʲ', 'mʲ', 'nʲ', 'lʲ', 'rʲ',  // Palatalized
-      'b', 'p', 'v', 'f', 'd', 't', 'g', 'ɡ', 'k', 'z', 's', 'ʒ', 'ʃ', 'x', 'm', 'n', 'ɲ', 'l', 'ɫ', 'r', 'j'  // Plain
-    ];
-
-    for (const pat of patterns) {
-      if (clean.endsWith(pat)) {
-        return pat;
-      }
-    }
-    return null;
-  },
-
-  /**
-   * Extract initial consonant(s) from IPA string.
-   * Returns null if word starts with vowel.
-   */
-  getInitialConsonant(ipa: string): string | null {
-    // Remove stress marks first
-    const clean = ipa.replace(/[ˈˌ]/g, '');
-    // Match initial consonant cluster
-    const patterns = [
-      'ʃʲʃʲ', 'tʲsʲ', 'tʃʲ', 'dʒʲ', 'ts', 'dz',
-      'bʲ', 'pʲ', 'vʲ', 'fʲ', 'dʲ', 'tʲ', 'gʲ', 'ɡʲ', 'kʲ', 'zʲ', 'sʲ', 'ʒʲ', 'ʃʲ', 'xʲ', 'mʲ', 'nʲ', 'lʲ', 'rʲ',
-      'b', 'p', 'v', 'f', 'd', 't', 'g', 'ɡ', 'k', 'z', 's', 'ʒ', 'ʃ', 'x', 'm', 'n', 'ɲ', 'l', 'ɫ', 'r', 'j'
-    ];
-
-    for (const pat of patterns) {
-      if (clean.startsWith(pat)) {
-        return pat;
-      }
-    }
-    return null;
-  },
-
-  /** Check if consonant is voiceless. */
-  isVoicelessConsonant(c: string): boolean {
-    return this.crossWordVoicelessSet.has(c);
-  },
-
-  /** Check if consonant is voiced obstruent (can trigger voicing). */
-  isVoicedObstruent(c: string): boolean {
-    return this.crossWordVoicedObstruentSet.has(c);
-  },
-
-  /** Check if consonant is sonorant (neutral for voicing). */
-  isSonorantConsonant(c: string): boolean {
-    return this.crossWordSonorantSet.has(c);
-  },
-
-  /** Check if consonant is /v/ (special: no assimilative influence per Grayson). */
-  isVPhoneme(c: string): boolean {
-    return this.crossWordVSet.has(c);
-  },
-
-  /** Apply voicing to final consonant of IPA string. */
-  applyVoicingToFinal(ipa: string, finalC: string): string {
-    const voiced = this.crossWordVoicingMap[finalC];
-    if (!voiced) return ipa; const head = ipa.slice(0, -finalC.length), prev = /[ˈˌ\s]$/.test(head) ? null : this.getFinalConsonant(head); // гость бы /gozʲdʲ bɨ/: the whole final cluster voices (p. 252)
-    return (prev && this.crossWordVoicingMap[prev] ? this.applyVoicingToFinal(head, prev) : head) + voiced;
-  },
-
-  /** Apply devoicing to final consonant of IPA string. */
-  applyDevoicingToFinal(ipa: string, finalC: string): string {
-    const devoiced = this.crossWordDevoicingMap[finalC];
-    if (!devoiced) return ipa;
-    return ipa.slice(0, -finalC.length) + devoiced;
-  },
-
-  /**
-   * Apply cross-word voicing assimilation to a line of words.
-   * Modifies word objects in place, setting ipaSurface.
-   *
-   * Grayson p. 248-257:
-   * - Voicing determined by RIGHTMOST consonant (regressive)
-   * - Only crosses 'soft' or 'clitic' boundaries
-   * - Sonorants and /v/ are neutral (don't trigger, but DO undergo)
-   */
-  applyCrossWordAssimilation(words: BoundaryWord[]): void {
-    // Initialize: copy ipaUnderlying to ipaSurface, set skipFinalDevoicing
-    words.forEach(word => {
-      word.ipaSurface = word.ipaUnderlying;
-      word.skipFinalDevoicing = word.retainedVoicing = false; word.voicedBy = undefined;
-    });
-
-    // Process each boundary
-    for (let i = 0; i < words.length - 1; i++) {
-      const leftWord = words[i];
-      const rightWord = words[i + 1];
-
-      // Skip hard boundaries
-      if (leftWord.rightBoundary === 'hard') continue;
-
-      const leftFinal = this.getFinalConsonant(leftWord.ipaSurface);
-      const rightInitial = this.getInitialConsonant(rightWord.ipaSurface);
-
-      // Skip if left word has no final consonant
-      if (!leftFinal) continue;
-
-      // Rule 2 (Grayson p. 251): before a vowel or sonorant only boundary #4 (preposition, б, ж) keeps
-      // a final's voicing. в is ignored where it would influence, for a voiceless final too (row 157): "look to the next letter in line".
-      const viaV = rightInitial !== null && this.isVPhoneme(rightInitial);
-      const effInitial = viaV ? initialPastV(words, i, (ipa) => this.getInitialConsonant(ipa)) : rightInitial;
-      if (!rightInitial || !effInitial || this.isSonorantConsonant(effInitial)) {
-        if (this.isVoicedObstruent(leftFinal) && keepsVoicingAtBoundary4(leftWord, this.proclitics)) {
-          leftWord.skipFinalDevoicing = true; if (!viaV) leftWord.retainedVoicing = true; // row 157: the Inspector says why; not through в
-        }
-        continue;
-      }
-
-      // Before voicing assimilation (sibilant-merger.ts): с шумом /ˈʃːu mʌm/ (Grayson pp. 235-236), and под шапкой /pɑtʃ‿ˈʃɑp kʌj/ (p. 237)
-      if (mergeSibilants(leftWord, rightWord, leftFinal, rightInitial) || affricatePrepositionFinal(leftWord, leftFinal, rightInitial, this.proclitics)) continue;
-
-      // Determine assimilation direction
-      if (this.isVoicedObstruent(effInitial) && this.isVoicelessConsonant(leftFinal)) {
-        // Voice the left final: слух был → sɫuɣ bɨɫ
-        leftWord.ipaSurface = this.applyVoicingToFinal(leftWord.ipaSurface, leftFinal);
-        leftWord.skipFinalDevoicing = true; leftWord.voicedBy = effInitial; // the card names the agent (voicing-log.ts; lane 169)
-      } else if (this.isVoicelessConsonant(effInitial) && this.isVoicedObstruent(leftFinal)) {
-        // Devoice the left final: друг там → druk tam
-        leftWord.ipaSurface = this.applyDevoicingToFinal(leftWord.ipaSurface, leftFinal);
-        leftWord.skipFinalDevoicing = true;  // Already handled
-      } else if (this.isVoicelessConsonant(effInitial) && this.isVPhoneme(leftFinal)) {
-        // Special case: /v/ devoices before voiceless consonants (в шутку → f ʃutku)
-        // Grayson: /v/ doesn't TRIGGER voicing, but DOES UNDERGO devoicing
-        leftWord.ipaSurface = this.applyDevoicingToFinal(leftWord.ipaSurface, leftFinal);
-        leftWord.skipFinalDevoicing = true;
-      } else if (this.isVoicedObstruent(effInitial) && this.isVoicedObstruent(leftFinal)) {
-        // N.13. Voiced obstruent before voiced obstruent: муж дома, нож брата,
-        // дождь был. Nothing changes segmentally, but the following voiced
-        // obstruent blocks the categorical final devoicing applied below.
-        // Without this the fall-through left skipFinalDevoicing false and
-        // :2221 devoiced a consonant that regressive assimilation protects.
-        leftWord.skipFinalDevoicing = true;
-      }
-    }
-
-    // A preposition's final softened by the next word (Grayson pp. 249-250), after voicing: из села softens the [s] it sings
-    softenPrepositionFinals(words, (ipa) => this.getFinalConsonant(ipa), (ipa) => this.getInitialConsonant(ipa), this.proclitics);
-
-    // Final devoicing (Grayson pp. 199-202) for words that did not undergo cross-word assimilation; only clitic boundaries suppress it.
-    words.forEach((word) => {
-      if (!word.skipFinalDevoicing && word.rightBoundary !== 'clitic') word.ipaSurface = this.applyFinalDevoicing(word.ipaSurface);
-    });
-    finishBog(words, (ipa) => this.getInitialConsonant(ipa), (c) => this.isVoicedObstruent(c)); applyCrossWordI(words); // Grayson 2012, pp. 103, 131 (cross-word и)
-  }
+  // Voicing, inside a word (`word-voicing.ts`) and across words (`cross-word-voicing.ts`)
+  voicedToVoiceless,
+  voicelessToVoiced,
+  parseIPASegments,
+  getFinalConsonant,
+  getInitialConsonant,
+  applyCrossWordAssimilation,
 };
-
-// Initialize derived clitic Sets from cliticData (DRY - single source of truth)
-GraysonEngine.proclitics = new Set(
-  [...GraysonEngine.cliticData.entries()]
-    .filter(([_, d]) => d.type === 'proclitic')
-    .map(([k, _]) => k)
-);
-GraysonEngine.enclitics = new Set(
-  [...GraysonEngine.cliticData.entries()]
-    .filter(([_, d]) => d.type === 'enclitic')
-    .map(([k, _]) => k)
-);
 
 // ─────────────────────────────────────────────────────────────────────
 // CONVENIENCE API
