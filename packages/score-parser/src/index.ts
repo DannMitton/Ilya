@@ -57,8 +57,9 @@ export {
 	WITHHELD_SIGLA_WIDTH_PX,
 	METER_RUN_IN_SP,
 	type StaffRenderOptions,
-	type UnderlayChannels,
 } from './staff-renderer';
+export type { UnderlayChannels } from './underlay-channels';
+export { INK, IPA_INK, STAVE_INK } from './ink';
 export { estimateCyrillicWidthPx } from './underlay-widths';
 export { placeholderMark, rotatedEllipseHeight, PLACEHOLDER_DASH, PLACEHOLDER_HOLLOW_STROKE_SP, type HollowHead, type PlaceholderStyle } from './placeholder-mark';
 export { stemLegendDrawing, turningHeadLegendDrawing, TURNING_LEGEND_LINE_GAP, type StemLegendDirection, type StemLegendDrawing, type TurningHeadLegendKind } from './stem-legend';

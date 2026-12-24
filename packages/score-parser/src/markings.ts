@@ -25,6 +25,7 @@
  * the mark between the notehead and the slur. Every number below that carries no
  * rule is JUDGEMENT, marked so.
  */
+import { INK } from './ink';
 import type { Articulation, ParsedScore, Pitch, VocalLineEvent } from './types';
 import type { PreparedSmuflFont, RequiredGlyphName, SmuflGlyphMetrics } from './smufl-metadata';
 import { primitiveMark } from './primitive-marks';
@@ -166,8 +167,6 @@ export interface MarkingsResult {
   lowest: number;
   highest: number;
 }
-
-const INK = '#1a1612';
 
 export function drawMarkings(c: MarkingsContext): MarkingsResult {
   const out: MarkingsResult = { parts: [], top: new Map(), bottom: new Map(), lowest: -Infinity, highest: Infinity };

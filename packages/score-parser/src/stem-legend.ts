@@ -16,6 +16,7 @@
  * renderer's do.
  */
 
+import { INK } from './ink';
 import { headNameOf, inkMetrics, STEM_LENGTH_SP, TURNING_COLOUR, TURNING_HEAD_SCALE, type StaffRenderOptions } from './staff-renderer';
 import { placeholderMark, rotatedEllipseHeight } from './placeholder-mark';
 import type { NoteBase } from './types';
@@ -31,7 +32,6 @@ export interface StemLegendDrawing {
 }
 
 /** The renderer's ink for heads, stems, and beams (`staff-renderer.ts`, `#1a1612` throughout). */
-const STAFF_INK = '#1a1612';
 /** The stave's own space in px, which the primitive shapes are sized for. */
 const STAVE_LINE_GAP = 12;
 
@@ -76,26 +76,26 @@ export function stemLegendDrawing(direction: StemLegendDirection, options: Staff
     if (smufl) {
       const g = smufl.glyph(name);
       parts.push(
-        `<text x="${round2(x - sp(g.widthSp / 2))}" y="${y}" font-size="${4 * L}px" font-family="${options.fontFamily ?? 'Bravura'}" fill="${STAFF_INK}">${g.char}</text>`,
+        `<text x="${round2(x - sp(g.widthSp / 2))}" y="${y}" font-size="${4 * L}px" font-family="${options.fontFamily ?? 'Bravura'}" fill="${INK}">${g.char}</text>`,
       );
     } else {
       const rx = 6.2 * k;
       const ry = 4.6 * k;
       parts.push(
         base === 'half'
-          ? `<ellipse cx="${x}" cy="${y}" rx="${round2(rx)}" ry="${round2(ry)}" fill="none" stroke="${STAFF_INK}" stroke-width="${round2(1.6 * k)}" transform="rotate(-18 ${x} ${y})"/>`
-          : `<ellipse cx="${x}" cy="${y}" rx="${round2(rx)}" ry="${round2(ry)}" fill="${STAFF_INK}" transform="rotate(-18 ${x} ${y})"/>`,
+          ? `<ellipse cx="${x}" cy="${y}" rx="${round2(rx)}" ry="${round2(ry)}" fill="none" stroke="${INK}" stroke-width="${round2(1.6 * k)}" transform="rotate(-18 ${x} ${y})"/>`
+          : `<ellipse cx="${x}" cy="${y}" rx="${round2(rx)}" ry="${round2(ry)}" fill="${INK}" transform="rotate(-18 ${x} ${y})"/>`,
       );
     }
     const anchors = smufl ? smufl.glyph(name).anchors : undefined;
     const contactY = smufl ? y - sp((up ? anchors?.stemUpSE?.[1] : anchors?.stemDownNW?.[1]) ?? 0) : up ? y - k : y + k;
     const tipY = round2(up ? y - stemLen : y + stemLen);
     const sx = stemX(x);
-    parts.push(`<line x1="${sx}" y1="${round2(contactY)}" x2="${sx}" y2="${tipY}" stroke="${STAFF_INK}" stroke-width="${stemT}"/>`);
+    parts.push(`<line x1="${sx}" y1="${round2(contactY)}" x2="${sx}" y2="${tipY}" stroke="${INK}" stroke-width="${stemT}"/>`);
     // The two eighths share a beam at the stem tips, which replaces flags (as the stave's beam pass does).
     if (i === 1) {
       const beamY = round2(up ? tipY + beamT / 2 : tipY - beamT / 2);
-      parts.push(`<line x1="${stemX(xs[0])}" y1="${beamY}" x2="${sx}" y2="${beamY}" stroke="${STAFF_INK}" stroke-width="${round2(beamT)}"/>`);
+      parts.push(`<line x1="${stemX(xs[0])}" y1="${beamY}" x2="${sx}" y2="${beamY}" stroke="${INK}" stroke-width="${round2(beamT)}"/>`);
     }
   });
 

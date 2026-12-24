@@ -12,6 +12,7 @@
  * Everything here returns SVG parts and the ink it adds, so the renderer's
  * `lowestInk` and `highestInk` stay the renderer's.
  */
+import { INK } from './ink';
 import type { AnalyzedScore } from './analysis-types';
 import { arcOutline, slurArcOutline } from './arc-outline';
 import { slurCurve, slurInsets, slurLawSp, slurShapeAt, SLUR_RISE_CAP_SP, SLUR_RISE_PER_H, SLUR_SKEWS } from './slur-curve';
@@ -196,7 +197,7 @@ export function drawTies(c: ArcCtx, slurredIdx: ReadonlySet<number>, slurredBelo
        `textTie`, which is the lyric elision character. SMuFL has none either,
        so ties stay drawn geometry and there was never a second option. */
     parts.push(
-      `<path d="${arcOutline(x1, x2, ey, depth, arcInk.tieMid, arcInk.tieEnd)}" fill="#1a1612" data-tie${nxt ? '' : '-runon'}="${escAttr(e.id)}"/>`,
+      `<path d="${arcOutline(x1, x2, ey, depth, arcInk.tieMid, arcInk.tieEnd)}" fill="${INK}" data-tie${nxt ? '' : '-runon'}="${escAttr(e.id)}"/>`,
     );
     lowestInk = Math.max(lowestInk, ey + Math.max(0, depth));
     highestInk = Math.min(highestInk, ey + Math.min(0, depth));
@@ -265,7 +266,7 @@ export function drawDerivedSlurs(c: ArcCtx, melismaSpans: readonly ArcMelismaSpa
          `last.x` at `sy`. `data-slur` stays: N.141 and N.142 both read this
          attribute to tell a slur from a tie. */
       parts.push(
-        `<path d="${slurArcOutline(first.x, sy, last.x, sy, -rise / SLUR_RISE_PER_H, arcInk.slurMid, arcInk.slurEnd)}" fill="#1a1612" data-slur="${escAttr(s.id)}"/>`,
+        `<path d="${slurArcOutline(first.x, sy, last.x, sy, -rise / SLUR_RISE_PER_H, arcInk.slurMid, arcInk.slurEnd)}" fill="${INK}" data-slur="${escAttr(s.id)}"/>`,
       );
     }
   }
@@ -651,7 +652,7 @@ export function drawPrintedSlurs(c: ArcCtx, plans: readonly PrintedSlurPlan[]): 
   const loupe = !!c.o.runOnTieSp && c.o.runOnTieSp > 0;
   for (const p of plans) {
     const handle = `data-slur-printed="${escAttr(p.id)}"${p.half ? ` data-slur-half="${p.half}"` : ''}${(p.half === 'out' || p.half === 'through') && loupe ? ` data-slur-runon="${escAttr(p.id)}"` : ''}`;
-    parts.push(`<path d="${slurArcOutline(p.x1, p.y1, p.x2, p.y2, p.depth, c.arcInk.slurMid, c.arcInk.slurEnd, p.skew)}" fill="#1a1612" ${handle}/>`);
+    parts.push(`<path d="${slurArcOutline(p.x1, p.y1, p.x2, p.y2, p.depth, c.arcInk.slurMid, c.arcInk.slurEnd, p.skew)}" fill="${INK}" ${handle}/>`);
     // The curve's own outermost point and both ends (A8 step 4), not a control point.
     const apex = slurCurve({ x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, h: p.depth, skew: p.skew }).apex;
     highestInk = Math.min(highestInk, p.y1, p.y2, apex);

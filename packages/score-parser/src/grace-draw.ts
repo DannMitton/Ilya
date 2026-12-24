@@ -13,6 +13,7 @@
  * calls it. The room a group takes (`graceRoom`) is computed here and used by BOTH `layoutColumns`
  * (so `sliceWidth` and the drawing agree) and the draw loop, from the same marks, so the two cannot differ.
  */
+import { INK, STAVE_INK } from './ink';
 import type { GraceNote } from './grace';
 import type { NoteBase } from './types';
 import { escAttr } from './printed-marks';
@@ -117,15 +118,15 @@ export function drawGrace(
     // ledger lines, where the head stands off the stave
     const ledgerHalf = s.head / 2 + m.lineGap * 0.3;
     for (let ly = d.staffTop - m.lineGap; ly >= y - 0.01 && y < d.staffTop - 0.01; ly -= m.lineGap)
-      out.push(`<line x1="${round(cx - ledgerHalf)}" y1="${round(ly)}" x2="${round(cx + ledgerHalf)}" y2="${round(ly)}" stroke="#3a352f" stroke-width="1"/>`);
+      out.push(`<line x1="${round(cx - ledgerHalf)}" y1="${round(ly)}" x2="${round(cx + ledgerHalf)}" y2="${round(ly)}" stroke="${STAVE_INK}" stroke-width="1"/>`);
     for (let ly = d.staffBottom + m.lineGap; ly <= y + 0.01 && y > d.staffBottom + 0.01; ly += m.lineGap)
-      out.push(`<line x1="${round(cx - ledgerHalf)}" y1="${round(ly)}" x2="${round(cx + ledgerHalf)}" y2="${round(ly)}" stroke="#3a352f" stroke-width="1"/>`);
+      out.push(`<line x1="${round(cx - ledgerHalf)}" y1="${round(ly)}" x2="${round(cx + ledgerHalf)}" y2="${round(ly)}" stroke="${STAVE_INK}" stroke-width="1"/>`);
     if (marks[i]) {
       const acc = d.acc(g.pitch.alter, round(x), y);
       if (acc) out.push(acc.replace(/^<(\w+) /, (_m, tag: string) => `<${tag} data-of-event="${escAttr(g.id)}" `)); // a function, so a `$` in an id is literal
     }
     if (d.font) out.push(d.glyph('noteheadBlack', round(cx - s.head / 2), y, true));
-    else out.push(`<ellipse cx="${round(cx)}" cy="${round(y)}" rx="${round(6.2 * GRACE_SCALE)}" ry="${round(4.6 * GRACE_SCALE)}" fill="#1a1612" transform="rotate(-18 ${round(cx)} ${round(y)})"/>`);
+    else out.push(`<ellipse cx="${round(cx)}" cy="${round(y)}" rx="${round(6.2 * GRACE_SCALE)}" ry="${round(4.6 * GRACE_SCALE)}" fill="${INK}" transform="rotate(-18 ${round(cx)} ${round(y)})"/>`);
     const sx = round(cx + stemHalf - d.stemT / 2);
     tips.push({ sx, tip: y - stemLen, y, g });
     centres.push({ cx, y });
@@ -137,18 +138,18 @@ export function drawGrace(
   // stems, flags, beam or stroke
   if (lone) {
     const t = tips[0];
-    out.push(`<line x1="${t.sx}" y1="${round(t.y)}" x2="${t.sx}" y2="${round(t.tip)}" stroke="#1a1612" stroke-width="${d.stemT}"/>`);
+    out.push(`<line x1="${t.sx}" y1="${round(t.y)}" x2="${t.sx}" y2="${round(t.tip)}" stroke="${INK}" stroke-width="${d.stemT}"/>`);
     if (flagged(t.g.base)) {
       const name = t.g.base === 'eighth' ? 'flag8thUp' : 'flag16thUp';
       if (d.font) out.push(d.glyph(name, round(t.sx - d.stemT / 2), t.tip, true));
-      else for (let f = 0; f < (t.g.base === 'eighth' ? 1 : 2); f++) out.push(`<path d="M${t.sx} ${round(t.tip + f * 6 * GRACE_SCALE)} q${round(8 * GRACE_SCALE)} ${round(3 * GRACE_SCALE)} ${round(7 * GRACE_SCALE)} ${round(12 * GRACE_SCALE)}" fill="none" stroke="#1a1612" stroke-width="${round(1.4 * GRACE_SCALE)}"/>`);
+      else for (let f = 0; f < (t.g.base === 'eighth' ? 1 : 2); f++) out.push(`<path d="M${t.sx} ${round(t.tip + f * 6 * GRACE_SCALE)} q${round(8 * GRACE_SCALE)} ${round(3 * GRACE_SCALE)} ${round(7 * GRACE_SCALE)} ${round(12 * GRACE_SCALE)}" fill="none" stroke="${INK}" stroke-width="${round(1.4 * GRACE_SCALE)}"/>`);
       // The stroke through the flag: up to the right across the stem, at a slant. JUDGEMENT on length and angle.
       if (t.g.slash ?? d.slashDefault) {
         const x0 = t.sx - m.lineGap * 0.45 * GRACE_SCALE * 1.4;
         const x1 = t.sx + m.lineGap * 0.95 * GRACE_SCALE * 1.4;
         const y0 = t.tip + m.lineGap * 1.1 * GRACE_SCALE * 1.4;
         const y1 = t.tip + m.lineGap * 0.2 * GRACE_SCALE * 1.4;
-        out.push(`<line x1="${round(x0)}" y1="${round(y0)}" x2="${round(x1)}" y2="${round(y1)}" stroke="#1a1612" stroke-width="${round(d.stemT)}" data-grace-slash=""/>`);
+        out.push(`<line x1="${round(x0)}" y1="${round(y0)}" x2="${round(x1)}" y2="${round(y1)}" stroke="${INK}" stroke-width="${round(d.stemT)}" data-grace-slash=""/>`);
       }
     }
   } else {
@@ -157,11 +158,11 @@ export function drawGrace(
     const z = tips[tips.length - 1];
     const slope = z.sx === a.sx ? 0 : (z.tip - a.tip) / (z.sx - a.sx);
     const beamAt = (sx: number): number => a.tip + slope * (sx - a.sx);
-    for (const t of tips) out.push(`<line x1="${t.sx}" y1="${round(t.y)}" x2="${t.sx}" y2="${round(beamAt(t.sx))}" stroke="#1a1612" stroke-width="${d.stemT}"/>`);
+    for (const t of tips) out.push(`<line x1="${t.sx}" y1="${round(t.y)}" x2="${t.sx}" y2="${round(beamAt(t.sx))}" stroke="${INK}" stroke-width="${d.stemT}"/>`);
     const levels = Math.max(...group.map((g) => (g.base === '16th' ? 2 : g.base === 'eighth' ? 1 : g.base === '32nd' ? 3 : 1)));
     for (let k = 0; k < levels; k++) {
       const off = k * m.lineGap * 0.5;
-      out.push(`<line x1="${a.sx - d.stemT / 2}" y1="${round(beamAt(a.sx) + off)}" x2="${z.sx + d.stemT / 2}" y2="${round(beamAt(z.sx) + off)}" stroke="#1a1612" stroke-width="${d.beamT}" data-grace-beam=""/>`);
+      out.push(`<line x1="${a.sx - d.stemT / 2}" y1="${round(beamAt(a.sx) + off)}" x2="${z.sx + d.stemT / 2}" y2="${round(beamAt(z.sx) + off)}" stroke="${INK}" stroke-width="${d.beamT}" data-grace-beam=""/>`);
     }
   }
   // One slur per group, below, notehead to notehead: first head to the principal's for a before-group, the principal's to the last head for an after-group.
@@ -174,7 +175,7 @@ export function drawGrace(
   const depth = Math.min(m.lineGap * 1.2, Math.max(m.lineGap * 0.6, Math.abs(x2 - x1) * 0.25));
   const cxm = (x1 + x2) / 2;
   const cym = Math.max(y1, y2) + depth;
-  out.push(`<path d="M${round(x1)} ${round(y1)} Q ${round(cxm)} ${round(cym)} ${round(x2)} ${round(y2)}" fill="none" stroke="#1a1612" stroke-width="${round(d.slurT)}" data-grace-slur=""/>`);
+  out.push(`<path d="M${round(x1)} ${round(y1)} Q ${round(cxm)} ${round(cym)} ${round(x2)} ${round(y2)}" fill="none" stroke="${INK}" stroke-width="${round(d.slurT)}" data-grace-slur=""/>`);
   lowest = Math.max(lowest, (y1 + y2) / 2 + depth);
   out.push('</g>');
   return { markup: out, highest, lowest };

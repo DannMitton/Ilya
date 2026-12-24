@@ -9,6 +9,7 @@
  * The markup is character for character what the pass built in place, so every
  * approved SVG that carries a `data-tuplet` group comes out identical.
  */
+import { INK } from './ink';
 export interface BracketRec {
   /** The placed indices of the run's first and last event (a rest inside the run belongs to it). */
   from: number;
@@ -67,14 +68,14 @@ export function bracketSpan(
 
 export function bracketMarkup(b: BracketRec): string {
   const { xa, xb, midX, yBr, thickness: tupletT } = b;
-  const numeral = `<text x="${midX}" y="${yBr + 3.5}" text-anchor="middle" font-size="11" font-style="italic" fill="#1a1612">${b.n}</text>`;
+  const numeral = `<text x="${midX}" y="${yBr + 3.5}" text-anchor="middle" font-size="11" font-style="italic" fill="${INK}">${b.n}</text>`;
   if (b.bare) return `<g data-tuplet="${b.n}">${numeral}</g>`;
   return (
     `<g data-tuplet="${b.n}">` +
-    `<line x1="${xa}" y1="${yBr + 5}" x2="${xa}" y2="${yBr}" stroke="#1a1612" stroke-width="${tupletT}"/>` +
-    `<line x1="${xa}" y1="${yBr}" x2="${midX - 7}" y2="${yBr}" stroke="#1a1612" stroke-width="${tupletT}"/>` +
-    `<line x1="${midX + 7}" y1="${yBr}" x2="${xb}" y2="${yBr}" stroke="#1a1612" stroke-width="${tupletT}"/>` +
-    `<line x1="${xb}" y1="${yBr}" x2="${xb}" y2="${yBr + 5}" stroke="#1a1612" stroke-width="${tupletT}"/>` +
+    `<line x1="${xa}" y1="${yBr + 5}" x2="${xa}" y2="${yBr}" stroke="${INK}" stroke-width="${tupletT}"/>` +
+    `<line x1="${xa}" y1="${yBr}" x2="${midX - 7}" y2="${yBr}" stroke="${INK}" stroke-width="${tupletT}"/>` +
+    `<line x1="${midX + 7}" y1="${yBr}" x2="${xb}" y2="${yBr}" stroke="${INK}" stroke-width="${tupletT}"/>` +
+    `<line x1="${xb}" y1="${yBr}" x2="${xb}" y2="${yBr + 5}" stroke="${INK}" stroke-width="${tupletT}"/>` +
     numeral +
     `</g>`
   );

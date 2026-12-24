@@ -20,11 +20,9 @@
  *
  * The string's `viewBox` is never touched: the mark is one more child.
  */
-import { CYR_FONT_SIZE, HYPHEN_HALF, LINE_END_HYPHEN_OFFSET_PX, estimateCyrillicWidthPx } from '@ilya/score-parser';
+import { CYR_FONT_SIZE, HYPHEN_HALF, INK, LINE_END_HYPHEN_OFFSET_PX, estimateCyrillicWidthPx } from '@ilya/score-parser';
 import type { LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
 
-/** The renderer's hyphen stroke (`staff-renderer.ts`, every `data-hyphen` line). */
-const HYPHEN_STROKE = '#1a1612';
 /** The renderer's hyphen height, above the Cyrillic baseline (`hyphenY = cyrY - 4`). */
 const HYPHEN_RAISE_PX = 4;
 
@@ -67,7 +65,7 @@ export function withLeadingHyphen(svg: string, bundle: LoupeRenderBundle, m: num
 	const left = t[3] === 'start' ? x : x - estimateCyrillicWidthPx(first.cyr, CYR_FONT_SIZE) / 2;
 	const hx = Math.max(left - LINE_END_HYPHEN_OFFSET_PX, HYPHEN_HALF);
 	const hy = y - HYPHEN_RAISE_PX;
-	const line = `<line x1="${round2(hx - HYPHEN_HALF)}" y1="${hy}" x2="${round2(hx + HYPHEN_HALF)}" y2="${hy}" stroke="${HYPHEN_STROKE}" stroke-width="1" data-hyphen="${first.id.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"/>`;
+	const line = `<line x1="${round2(hx - HYPHEN_HALF)}" y1="${hy}" x2="${round2(hx + HYPHEN_HALF)}" y2="${hy}" stroke="${INK}" stroke-width="1" data-hyphen="${first.id.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;')}"/>`;
 	const close = svg.lastIndexOf('</svg>');
 	return close < 0 ? svg : svg.slice(0, close) + line + svg.slice(close);
 }
