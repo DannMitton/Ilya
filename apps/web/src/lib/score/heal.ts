@@ -53,6 +53,7 @@
  * and never mutated.
  */
 
+import { glossAnchorForm } from '$lib/text/gloss-survival';
 import type { LineData } from '$lib/types';
 import { buildSlotQueue, type PairingMap, type Slot } from './pairings';
 
@@ -102,11 +103,6 @@ export interface HealPlan {
 	counts: Record<HealKind, number>;
 	/** In note order; seats on no note of this score come last. */
 	cases: HealCase[];
-}
-
-/** Case and ё folded, as `glossAnchorForm` folds them. */
-export function foldLetters(word: string): string {
-	return word.toLowerCase().replace(/ё/g, 'е');
 }
 
 /** A word of the current poem that owns at least one note. */
@@ -164,7 +160,7 @@ export function planHeal(
 			owners.push({
 				line: o.lineIndex,
 				word: o.wordIndex,
-				letters: foldLetters(o.word),
+				letters: glossAnchorForm(o.word),
 				slots: [],
 			});
 		}
@@ -228,7 +224,7 @@ export function planHeal(
 		}
 		seatedWords.push({
 			cases: [c],
-			letters: foldLetters(c.word ?? ''),
+			letters: glossAnchorForm(c.word ?? ''),
 			fixedAt,
 			match: null,
 		});
