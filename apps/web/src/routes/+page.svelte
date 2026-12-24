@@ -1408,11 +1408,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	/* SWIPE DOWN, from anywhere on either, sends both away together (`loupe-swipe.svelte.ts`, moved out of this file in row 181 step 6, with the pointer count a pinch on the print strip needs). */
 	const swipe = new LoupeSwipe({ phone: () => isPhone, open: () => loupeOpen, dismiss: () => dismissLoupe() });
 
-	/* The loupe cannot stand without something to hold. Leaving the phone, the
-	   score document, or the selection closes it, so it never survives into a
-	   state where it would be drawing a measure nobody is working on. */
+	/* The loupe cannot stand without something to hold: leaving the score document
+	   or the selection closes it. Leaving the score document drops the selection
+	   too, or the arrow keys stay claimed on every page and a ring waits on MELODY. */
 	$effect(() => {
-		if (!loupeAvailable || !cursor) loupeOpen = false;
+		if (!loupeAvailable && cursor) dismissLoupe();
+		else if (!cursor) loupeOpen = false;
 	});
 
 	/* ONE SURFACE AT A TIME. Ruled by Dann 2026-08-26 on the deploy walk:
@@ -1839,10 +1840,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			lines = result;
 			// Update selected word to reflect new pipeline results
 			if (selectedWord) {
-				// On a derived poem the selection lives in `derivedLines`, which
-				// has already recomputed from the marks this run was asked for.
-				const shown = result.length > 0 ? result : derivedLines;
-				const newWord = shown[selectedWord.lineIndex]?.words?.[selectedWord.wordIndex];
+				// The Poem's word is read from the Poem. On a derived poem the selection lives
+				// in `derivedLines`, already recomputed from the marks this run was asked for.
+				const from = shown === 'poem' ? poemLines : result.length > 0 ? result : derivedLines;
+				const newWord = from[selectedWord.lineIndex]?.words?.[selectedWord.wordIndex];
 				if (newWord) selectedWord = newWord;
 			}
 		} catch (e: unknown) {
@@ -1874,6 +1875,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 */
 	function resetSessionState() {
 		resetTranscriptionView();
+		setCursor(null); // the outgoing song's note
 		lyricsMarks.clear();
 		transcribedGrid = [];
 	}
@@ -5490,14 +5492,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		padding: 0.2rem;
 	}
 
-	/* N.53 raised the toast to clear the fixed tab bar it was sitting on:
-	   the bar was bottom 0, height 56px, z-index 50, and the toast at bottom
-	   1.25rem covered its upper 36px. N.73 S1 deleted the bar, so the
-	   clearance has nothing left to clear and the toast sits where the phone
-	   has room for it. */
+	/* The phone's DRAWER pull is fixed at the bottom, 44 px tall (`Drawer.svelte`
+	   `.drawer-pull`): the toast stands clear above it. */
 	@media (max-width: 767px) {
 		.update-toast {
-			bottom: 0.75rem;
+			bottom: calc(44px + 0.75rem);
 		}
 	}
 
