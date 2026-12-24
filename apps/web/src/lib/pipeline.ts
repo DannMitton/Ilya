@@ -46,7 +46,7 @@ import { markLatinWords } from './latin';
 import { adoptOldEnding, lookupOnlyTwinFor, stripForLookup } from './old-spelling';
 
 import type { WordStackData, LineData, ProcessTextOptions, UserStressOverride, YoToggle } from './types';
-import { joinAfterNe } from './ne-join'; import { applyContextReadings, withContextYo } from './context-reading'; import { settleStress } from './settled-stress'; import { restoreVse, vseGloss, type VseMark } from './vse-yo';
+import { joinAfterNe } from './ne-join'; import { applyContextReadings, withContextYo } from './context-reading'; import { printedStress, settleStress, withPrintedStress } from './settled-stress'; import { restoreVse, vseGloss, type VseMark } from './vse-yo';
 import { applyYoToggles } from './yo-swap';
 import { rhymeReading, stampRhymePartner } from './rhyme-reading'; import { keepRhymingE } from './rhyme-yo';
 import { autoDetectBoundaries } from './boundaries';
@@ -568,11 +568,11 @@ const toClean: ToClean = (s) => s.replace(PUNCTUATION_REGEX, '').replace(/^[\u20
 // `cyrillic` is still what was typed (hyphens back in); `typedBreaks` are where the engine's syllables are cut.
 function buildPreTranscribeWord(rawWord: string, suppressYoRestore: boolean = false, prev?: string): PreTranscribeWord {
   const typed = resolveTypedHyphens(rawWord.normalize('NFC').replace(/\u0301/g, ''), knownForm, toClean);
-  const word = buildResolvedWord(typed.spelling, suppressYoRestore, prev);
+  const word = buildResolvedWord(typed.spelling, suppressYoRestore || printedStress(rawWord) >= 0, prev); // «е́» is not a ё
   const breaks = carryBreaks(typed.breaks, toClean(typed.spelling), word.cleanWord);
   return {
     ...word,
-    ...(word.stress >= 0 && !twoYo(word.cleanWord) ? {} : compoundFields(compoundParts(rawWord.normalize('NFC').replace(/\u0301/g, ''), word.cleanWord, (p) => { const w = buildResolvedWord(p, suppressYoRestore); return { letters: w.cleanWord, stress: GraysonEngine.proclitics.has(w.cleanWord.toLowerCase()) ? -1 : w.stress }; }, toClean))), // «баю-баю», «он-то»
+    ...(word.stress >= 0 && !twoYo(word.cleanWord) ? {} : compoundFields(compoundParts(rawWord.normalize('NFC').replace(/\u0301/g, ''), word.cleanWord, (p) => { const w = buildResolvedWord(p, suppressYoRestore); return { letters: w.cleanWord, stress: GraysonEngine.proclitics.has(w.cleanWord.toLowerCase()) ? -1 : w.stress }; }, toClean))), ...withPrintedStress(rawWord, word), // «баю-баю», «он-то»; «поу́тру»
     cyrillic: reinsertBreaks(word.cyrillic, breaks, toClean),
     typedBreaks: settleBreaks(word.cleanWord, breaks).kept,
     originalInput: word.originalInput === null ? null : rawWord,

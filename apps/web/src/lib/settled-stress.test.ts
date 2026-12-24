@@ -4,7 +4,8 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { countModernVowelLetters, EXACT_WORDS, lookupFullEntry, normalizePoetic, wordTwin } from '@ilya/dictionary';
 import { GraysonEngine } from '@ilya/phonology';
 import { processText } from './pipeline';
-import { loadShippedDictionary } from './shipped-dictionary.support';
+import { printedStress } from './settled-stress';
+import { loadShippedDictionary, shippedPoems } from './shipped-dictionary.support';
 
 /**
  * Every word that has been on the exact list, and some the rules answer, with its stress marked. An entry leaves `exact-words.ts`
@@ -56,4 +57,33 @@ describe('a word nothing general finds a stress for', () => {
 	it('gives the parts of a hyphenated word their stresses', () => {
 		expect(read('Приютно-мирный')[0].ipaDisplay).toBe('prʲi ˈjut nʌ ˈmʲir nɨj');
 	});
+});
+
+describe("the print's own accent", () => {
+	it.each([['До\u0301лжно', 0], ['Поу\u0301тру', 1], ['пропа\u0301стями', 1], ['Коро\u0301тать', 1], ['смогу\u0301т', 1]])('%s is stressed where the edition marks it', (w, stress) => {
+		expect(read(w)[0].stressIndex).toBe(stress);
+	});
+
+	it('picks the reading of a homograph, and its meaning', () => {
+		const [castle, lock] = [read('за\u0301мок')[0], read('замо\u0301к')[0]];
+		expect([castle.stressIndex, lock.stressIndex]).toEqual([0, 1]);
+		expect(castle.gloss).not.toBe(lock.gloss);
+	});
+
+	it('says an е is not a ё', () => {
+		expect(read('облече\u0301нных')[0].cyrillic).toBe('облеченных');
+	});
+
+	it('is not read from a word with two, with a hyphen, or with one vowel', () => {
+		for (const w of ['до\u0301со\u0301чкам', 'кра\u0301сно-синий', 'до\u0301м', 'замок']) expect(printedStress(w), w).toBe(-1);
+	});
+});
+
+describe('the poem library', () => {
+	it('holds no word without a stress, but for the clitics and the two undecided words', () => {
+		const bare = shippedPoems().flatMap((p) => read(p.textModern))
+			.filter((w) => !w.isProclitic && !w.isEnclitic && countModernVowelLetters(w.cyrillic) > 1 && !w.ipaDisplay.includes('ˈ'))
+			.map((w) => w.cyrillic.toLowerCase().replace(/[^\p{L}-]/gu, ''));
+		expect([...new Set(bare)].sort()).toEqual(['возговорит', 'по-над', 'смотрючи', 'утеса-великана']);
+	}, 60_000);
 });

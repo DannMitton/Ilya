@@ -9,7 +9,7 @@
  * about, never the "is this a word?" probe that typed hyphens and scan repairs use (`knownForm`), so what those decide does not move.
  */
 import { GraysonEngine, type StressLookupResult } from '@ilya/phonology';
-import { exactWord, hasAbolishedLetter, lookupFullEntry, restoreCasing, wordTwin } from '@ilya/dictionary';
+import { countModernVowelLetters, exactWord, hasAbolishedLetter, lookupFullEntry, restoreCasing, wordTwin } from '@ilya/dictionary';
 
 interface Reading {
 	bareWord: string;
@@ -43,4 +43,29 @@ export function settleStress<T extends Reading>(read: T): T {
 		lookup: { ...listed, stress: twin.stress, source: 'dictionary', isHomograph: false, allEntries: undefined, canonicalForm: word },
 		normalizedToForm: restoreCasing(printed, twin.form),
 	};
+}
+
+const ACUTE = '\u0301';
+const VOWEL_WITH_ACUTE = /[аеиоуыэюя]\u0301/giu;
+
+/**
+ * THE PRINT'S OWN ACCENT. An edition sets an acute where the poet wants a stress the reader would not expect («До́лжно смириться»,
+ * «Поу́тру», «пропа́стями»), and until 2026-12-24 Ilya dropped it and read the everyday one: 8 of the library's 10 were wrong.
+ * The syllable it marks, counted from 0, or -1: one acute, on a word of two vowels or more, with no hyphen (whose parts have their own).
+ */
+export function printedStress(token: string): number {
+	const text = token.normalize('NFC');
+	const marks = text.match(VOWEL_WITH_ACUTE) ?? [];
+	if (marks.length !== 1 || /\p{L}\u0301?[-‐‑]\p{L}/u.test(text) || /ё/iu.test(text) || countModernVowelLetters(text) < 2) return -1;
+	return countModernVowelLetters(text.slice(0, text.indexOf(ACUTE))) - 1;
+}
+
+/** What a printed accent changes in a word already built: its stress, and for a homograph the meaning that goes with that stress. */
+export function withPrintedStress<W extends { cleanWord: string; stress: number; gloss: unknown; pos: string; lemma: string }>(token: string, word: W): Partial<W> {
+	const stress = printedStress(token);
+	if (stress < 0 || stress === word.stress) return {};
+	const found = lookupFullEntry(word.cleanWord);
+	const entry = (Array.isArray(found) ? found : []).find((e) => (e.s ?? e.stress) === stress);
+	const meaning = entry ? { gloss: entry.g ?? entry.gloss, pos: entry.p ?? entry.pos ?? '', lemma: entry.l ?? entry.lemma ?? '' } : {};
+	return { ...meaning, stress, stressSource: 'dictionary', originalStress: stress, originalStressSource: 'dictionary' } as unknown as Partial<W>;
 }
