@@ -47,3 +47,10 @@ describe('a vowel is never sung in fry (Dann 2026-12-20: "intone", never "sing")
 		expect(guide).not.toMatch(/chante[zr] (chaque|la|vos) voyelles? en friture/i);
 	});
 });
+
+describe('the voice-type values are values, not a staff (Dann 2026-12-16: "research-based values")', () => {
+	it('English and French', () => {
+		expect(lineWith('When Ilya has not yet heard your voice')).not.toMatch(/staff|staves/);
+		expect(lineWith('Tant qu’Ilya n’a pas entendu votre voix')).not.toMatch(/portée/);
+	});
+});
