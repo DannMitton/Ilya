@@ -216,6 +216,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { createCorrectionKeys } from '$lib/score/correction-keys';
 	import { CorrectionVerbs } from '$lib/score/correction-verbs.svelte';
 	import { TupletRow } from '$lib/score/tuplet-row.svelte';
+	import { paperSize } from '$lib/paper-size.svelte';
 	import { pitchLabel } from '$lib/voice/note-picker';
 	import { scanNotice, readerNoticeKey, type IngestedScore, type ScanNoticeKey } from '$lib/score/ingestion/ingest';
 	import type { LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
@@ -4288,7 +4289,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			     document. -->
 			{#snippet transcriptionPaper()}
 				{#if witnessDiffer}<TextSourceLine {language} witness={shown} />{/if}
-				<Paper lines={effectiveLines} witness={shown} {notationPrefs} {language} metadata={doc.metadata} pageSize="letter" {isMobile} {showStressDiacritics} spotReconstitution={spotInverts} glossOverrides={shownGlosses} {mutedWords} onwordclick={handleWordClick} selectedKey={selectedWordKey} emptyNotice={emptyTextNotice(shownText, loaderState)} onopeninput={openInput} />
+				<Paper lines={effectiveLines} witness={shown} {notationPrefs} {language} metadata={doc.metadata} pageSize={paperSize.current} {isMobile} {showStressDiacritics} spotReconstitution={spotInverts} glossOverrides={shownGlosses} {mutedWords} onwordclick={handleWordClick} selectedKey={selectedWordKey} emptyNotice={emptyTextNotice(shownText, loaderState)} onopeninput={openInput} />
 			{/snippet}
 			{#if isMobile}
 				<!-- N.73 portrait C. The stage holds both views. The one that is
@@ -4329,7 +4330,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			     singer's pairings and transcription, the active voice), so the
 			     findings it names are the marks that page draws. -->
 			<InsightsPane
-				{isMobile}
+				{isMobile} pageSize={paperSize.current}
 				formants={voiceFormants}
 				characteristics={voiceCharacteristics}
 				intake={voiceIntake}
@@ -4362,7 +4363,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			     applies its own open syllabification, so the display view would
 			     be sliced twice. Lane 180: the card over it names the next step for a score with no words (`WordlessHint`). -->{#if noLyricsFile && !scanBanners.isDismissed(noLyricsKey, noLyricsFile) && (noLyricsKey.startsWith('upload.banner.wordsPartlyRead') || (doc.inputText.trim() === '' && doc.publishedPoem.trim() === ''))}<WordlessHint {language} noticeKey={noLyricsKey} arg={noLyricsFile} onpoem={() => { inputViews.show('poem'); openInput(); }} onbar={(bar) => loupePrint.goto(bar)} ondismiss={() => scanBanners.dismiss(noLyricsKey, noLyricsFile!)} />{/if}
 			<MarkupPane
-				{isMobile}
+				{isMobile} pageSize={paperSize.current}
 				transcribedLines={lines}
 				pairings={shownPairings}
 				{drawnUnderlay}

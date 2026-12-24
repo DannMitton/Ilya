@@ -154,10 +154,6 @@
 
 </script>
 
-<svelte:head>
-	{@html `<style id="ilya-print-page">@page { size: ${pageSize === 'a4' ? '210mm 297mm' : '8.5in 11in'}; margin: 0; }</style>`}
-</svelte:head>
-
 <PageFit fit={isMobile} pageWidth={PAGE_SIZES[pageSize].width}>
 	{#snippet content()}
 <div class="paper-container" role="region" aria-label={t('a11y.paper', language)}>

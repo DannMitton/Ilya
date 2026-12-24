@@ -398,9 +398,9 @@ body {
 		background: transparent !important;
 	}
 
+	/* The page's size is the singer's paper size, written by `routes/+layout.svelte` (`paper-size.svelte.ts`). */
 	@page {
 		margin: 0;
-		size: letter;
 	}
 }
 

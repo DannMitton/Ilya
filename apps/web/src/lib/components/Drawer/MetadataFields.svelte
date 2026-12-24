@@ -15,6 +15,7 @@
 	import { COMPOSERS, POETS, type PersonEntry } from '$lib/composers-poets';
 	import type { SongMetadata } from '$lib/types';
 	import SearchableSelect from './SearchableSelect.svelte';
+	import PaperSizeRow from './PaperSizeRow.svelte';
 
 	interface Props {
 		metadata: SongMetadata;
@@ -170,6 +171,7 @@
 			{t('meta.reset', language)}
 		</button>
 	</div>
+	<PaperSizeRow {language} />
 </div>
 
 <style>

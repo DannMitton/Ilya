@@ -434,10 +434,10 @@
 	}
 
 	/* The page the print dialogue gets (`print-sheet.ts` mounts the sheet on the body and marks the body). The app's own
-	   print rules hide the drawer and set the page to letter with no margin (`app.css`, `@media print`), so this sheet carries
+	   print rules hide the drawer and set the page to the singer's paper size with no margin (`routes/+layout.svelte`), so this sheet carries
 	   its own half-inch margin, prints white, and keeps its colours on paper. Nothing interactive is drawn (`forPrint`). */
 	.vowel-sheet.for-print {
-		width: 8.5in;
+		width: var(--sheet-width, 8.5in);
 		padding: 0.35in 0.5in;
 		gap: 0.35rem;
 		background: #ffffff;
@@ -478,7 +478,7 @@
 		}
 		:global(.vowel-sheet-print-root) {
 			display: block;
-			width: 8.5in;
+			width: var(--sheet-width, 8.5in);
 			margin: 0;
 			padding: 0;
 		}

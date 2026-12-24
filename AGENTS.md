@@ -76,7 +76,7 @@ Check the version marker on line 1 of any reference document before citing it. A
 
 - **Finale Maestro** is the default music font for all renderings.
 - **Acceptance criterion:** a document legible to a singer, marked up as a traditional score, **never page-count minimization.** Correct information a human cannot read accurately is worthless. This criterion outranks density, elegance, and convenience.
-- **Letter portrait** is the default page. A4 is available at the print-dialogue level.
+- **The paper size is the singer's**, Letter or A4 portrait: one choice in PIECE for all three documents, opening on her browser's locale (Dann 2026-11-21 22:26; `apps/web/src/lib/paper-size.svelte.ts`).
 - **Measure the live render. Never infer visual values from source CSS.**
 
 ## Scholarly integrity
