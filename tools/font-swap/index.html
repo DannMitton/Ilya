@@ -1,0 +1,69 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Font swap check</title>
+<!--
+  Does this browser swap the music signs of a typeset PDF for other letters? (lane 195)
+
+  From the repository's root: python3 -m http.server 8195
+  In each browser: http://localhost:8195/tools/font-swap/  then choose the PDF and the page.
+
+  The page is drawn twice at 400 dpi on an OffscreenCanvas, as apps/web/src/lib/reader/page-pdf.ts draws it for the reader: with the
+  browser's fonts (before ef18d264), and from the PDF's own outlines (since). The two differ by edge pixels alone where the browser took the
+  fonts. The verdict looks for ink in one picture with none near it in the other.
+-->
+<style>
+	body { font: 16px system-ui; margin: 24px; }
+	img { width: 48%; border: 1px solid #999; vertical-align: top; }
+	#verdict { font-weight: 700; }
+</style>
+<p><input id="file" type="file" accept="application/pdf" /> <label>page <input id="page" type="number" value="2" min="1" /></label></p>
+<p id="verdict"></p>
+<p>Left: the browser's fonts (before). Right: the PDF's own outlines (after).</p>
+<div id="out"></div>
+<script type="module">
+	import * as pdfjs from '../../apps/web/node_modules/pdfjs-dist/build/pdf.mjs';
+	pdfjs.GlobalWorkerOptions.workerSrc = new URL('../../apps/web/node_modules/pdfjs-dist/build/pdf.worker.mjs', import.meta.url).href;
+	const $ = (id) => document.getElementById(id);
+
+	async function draw(bytes, n, disableFontFace) {
+		const task = pdfjs.getDocument({ data: bytes.slice(), disableFontFace });
+		const page = await (await task.promise).getPage(n);
+		const viewport = page.getViewport({ scale: 400 / 72 });
+		const canvas = new OffscreenCanvas(Math.round(viewport.width), Math.round(viewport.height));
+		const ctx = canvas.getContext('2d', { willReadFrequently: true });
+		ctx.fillStyle = '#FFFFFF';
+		ctx.fillRect(0, 0, canvas.width, canvas.height);
+		await page.render({ canvas, canvasContext: ctx, viewport }).promise;
+		const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+		const ink = new Uint8Array(canvas.width * canvas.height);
+		for (let i = 0; i < ink.length; i++) ink[i] = data[i * 4] < 128 ? 1 : 0;
+		const url = URL.createObjectURL(await canvas.convertToBlob({ type: 'image/png' }));
+		await task.destroy();
+		return { ink, url, width: canvas.width, height: canvas.height };
+	}
+
+	/** Ink of `a` with no ink of `b` within `r` pixels. */
+	function alone(a, b, r = 3) {
+		let n = 0;
+		for (let y = r; y < a.height - r; y++)
+			for (let x = r; x < a.width - r; x++) {
+				if (!a.ink[y * a.width + x]) continue;
+				let near = false;
+				for (let v = -r; v <= r && !near; v++) for (let u = -r; u <= r && !near; u++) near = b.ink[(y + v) * a.width + x + u] === 1;
+				if (!near) n++;
+			}
+		return n;
+	}
+
+	$('file').onchange = async () => {
+		$('verdict').textContent = 'Drawing…';
+		$('out').replaceChildren();
+		const bytes = new Uint8Array(await $('file').files[0].arrayBuffer());
+		const n = Number($('page').value);
+		const [before, after] = [await draw(bytes, n, false), await draw(bytes, n, true)];
+		const total = after.ink.reduce((s, v) => s + v, 0);
+		const share = (100 * (alone(before, after) + alone(after, before))) / total;
+		$('verdict').textContent = `${share > 2 ? 'SWAPPED' : 'Not swapped'}: ink out of place is ${share.toFixed(2)} percent of the page's. ${navigator.userAgent}`;
+		for (const p of [before, after]) $('out').append(Object.assign(new Image(), { src: p.url }));
+	};
+</script>
