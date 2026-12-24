@@ -6,7 +6,8 @@
  * This file is where the app supplies them. `isKnownWord` is the pipeline's own
  * first lookup (`pipeline.ts`); the modern form of a pre-reform word is tried
  * after the word as read, as the stage 1 harness did (decision 1 of 4.3), with
- * `modernisePreReform`; the cut is `GraysonEngine.syllabify`.
+ * `modernisePreReform`; the cut is `divideSyllables`, the one divider TEXT and
+ * a file's arrival use too, which reads the old spelling's vowels.
  *
  * `pipeline.ts` names itself the only importer of `@ilya/dictionary`, and it is
  * not (`old-spelling.ts`, `text/poem-compare.ts`, `loader.ts`, and others import
@@ -18,7 +19,7 @@
  * `READY_MS` so that a page whose dictionary never loads answers null and not
  * "not Russian".
  */
-import { GraysonEngine } from '@ilya/phonology';
+import { divideSyllables } from '@ilya/phonology';
 import { modernisePreReform } from '@ilya/dictionary';
 import { isKnownWord, processText } from './pipeline';
 import type { CliticCall } from './omr/underlay-clitics';
@@ -78,5 +79,5 @@ export async function loadSeams(ready: () => boolean = () => isKnownWord(PROBE),
 		if (waited >= READY_MS) throw new Error('the dictionary did not load');
 		await wait(POLL_MS);
 	}
-	return makeSeams(isKnownWord, (word) => GraysonEngine.syllabify(word), (word) => modernisePreReform(word), (words) => cliticCalls(words, undefined, (word) => modernisePreReform(word)));
+	return makeSeams(isKnownWord, divideSyllables, (word) => modernisePreReform(word), (words) => cliticCalls(words, undefined, (word) => modernisePreReform(word)));
 }
