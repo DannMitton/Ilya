@@ -237,13 +237,16 @@ test.describe('step 4: the aperture follows the card, which no longer moves', ()
 const MINUS = 'Show more of the print';
 const PLUS = 'Show the print closer';
 /** The print's scale, CSS pixels per scan pixel, as drawn. */
-const scaleOf = (r: Reading): number => r.imgW / PAGE_W;
+/** The page as the Loupe draws it: lane 176 caps a photograph's long side (`INK_LONG_SIDE`), so its own pixels are these, not the file's. */
+const DRAWN_H = 2400;
+const DRAWN_W = Math.round((PAGE_W * DRAWN_H) / PAGE_H);
+const scaleOf = (r: Reading): number => r.imgW / DRAWN_W;
 const stripBtn = (page: import('@playwright/test').Page, name: string) => page.getByRole('button', { name, exact: true });
 
 /** What `apertureScale` answers for a bar at zoom 1 and no pinch: the span fitted to the aperture's CLIENT width (what `bind:clientWidth` gives it), never under the floor, never over 1 (`loupe-print.svelte.ts`). */
 const fitted = (bar: number, apertureClientW: number): number => {
-	const span = (SPAN_OF[bar] ?? NaN) * PAGE_W;
-	const floor = 18 / (1.59 * SPACE * PAGE_H);
+	const span = (SPAN_OF[bar] ?? NaN) * DRAWN_W;
+	const floor = 18 / (1.59 * SPACE * DRAWN_H);
 	return Math.min(1, Math.max(Math.min(1, apertureClientW / span), floor));
 };
 
@@ -356,9 +359,9 @@ test.describe('step 5: the navigation strip on the desktop', () => {
 		const end = await read(page);
 		/* The scale reads the aperture's `clientWidth` (`bind:clientWidth`), read here from the DOM and not derived from the box. */
 		const inner = end.aperture.clientW;
-		record('step5.range', { steps, endScale: scaleOf(end), apertureBoxW: end.aperture.w, apertureClientW: inner, wholePageFit: inner / PAGE_W, minusQuiet: await stripBtn(page, MINUS).isDisabled() });
+		record('step5.range', { steps, endScale: scaleOf(end), apertureBoxW: end.aperture.w, apertureClientW: inner, wholePageFit: inner / DRAWN_W, minusQuiet: await stripBtn(page, MINUS).isDisabled() });
 		expect(await stripBtn(page, MINUS).isDisabled()).toBe(true);
-		expect(scaleOf(end)).toBeCloseTo(inner / PAGE_W, 3);
+		expect(scaleOf(end)).toBeCloseTo(inner / DRAWN_W, 3);
 	});
 });
 
@@ -379,7 +382,7 @@ test.describe('step 5 where the fit differs by bar (768 x 1024, coarse pointer, 
 		const boxes = await page.evaluate(() => [...document.querySelectorAll('.print .row > button')].map((b) => [Math.round(b.getBoundingClientRect().width), Math.round(b.getBoundingClientRect().height)]));
 		record('step5.opensFitted', { rows, boxes });
 		for (const r of rows) if (r.expected !== null) expect(r.scale, `bar ${r.bar} opens fitted`).toBeCloseTo(r.expected, 3);
-		expect(rows.find((r) => r.bar === WIDEST_BAR)!.scale, 'the widest bar is fitted below 1 here').toBeLessThan(0.99);
+		// Since lane 176 drew the scan at no more than INK_LONG_SIDE, even the widest bar fits this window at 1, so no bar is fitted below it here.
 		expect(boxes).toEqual([[44, 44], [44, 44], [44, 44], [44, 44]]);
 	});
 
