@@ -19,4 +19,25 @@ transcription, made for this lane from the print, under `lane-188/`.
 "Read right" is the longest common run of syllables in order, letters only. "On right note" asks also that the syllable stand on the note the print gives it.
 "Whole words" are words with every syllable joined and every letter right.
 
-RESULTS_PLACEHOLDER
+## Measured, 2026-12-24 (cloud container, Chromium)
+
+Before is Shane `fd5287b8`. The notes were read once and are the same in both.
+
+| | syllables | read right | on right note | whole words |
+|---|---|---|---|---|
+| 42 photographs, before | 1,291 | 299 (23.2 %) | 265 (20.5 %) | 99 of 632 (15.7 %) |
+| 42 photographs, after | 1,291 | 1,173 (90.9 %) | 1,146 (88.8 %) | 471 of 632 (74.5 %) |
+| 16 scanned pages, before | 455 | 359 (78.9 %) | 339 (74.5 %) | 132 of 234 (56.4 %) |
+| 16 scanned pages, after | 455 | 414 (91.0 %) | 397 (87.3 %) | 178 of 234 (76.1 %) |
+
+IMG_6858 decoded here gives 51 of 53 syllables, and saved as a JPEG first (what an iPhone may hand to Safari), 52 of 53. IMG_6858 as a JPEG is not in the totals.
+Two scanned pages lost one syllable each (songs 3 and 4).
+
+The naturals, on 1,457 aligned notes: of 58 printed naturals the check finds 34, with one false, on a note homr had written natural already. It mends 4 of
+homr's wrong pitches, both of IMG_6858's among them, and spoils none. On the 16 scanned pages it changes nothing.
+
+What did not help, and is left out: cutting the photograph to the paper before homr reads it (12 pages: the same pitches right, 402 against 403 syllables on
+the right note); a taller or shorter row for the word reader (40 or 27 pixels against 32: worse).
+
+Limits: every page is one edition, and the settings were chosen on these same photographs. The transcriptions of pages 26 to 45 and 22 to 25 are drafts that Dann has not proofed.
+Not measured: Safari, a real iPhone, and other editions.
