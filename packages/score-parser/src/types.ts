@@ -600,14 +600,13 @@ export interface TupletInfo {
   /** How many notes are in this tuplet group. e.g., 3 for a triplet. */
   actualNotes: number;
 
-  /**
-   * What duration those notes occupy in normal time. e.g., 2 for an
-   * eighth-note triplet, which is 3 notes in the time of 2.
-   */
+  /** What duration those notes occupy in normal time. e.g., 2 for an eighth-note triplet, 3 notes in the time of 2. */
   normalNotes: number;
 
   /** The base value of `normalNotes`. e.g., `'eighth'` for an eighth-triplet. */
   normalType: NoteBase;
+  /** The number printed, and how many notes stand under it, where that is not `actualNotes`: two halves for three quarters are 4:3 in quarters and print 2 (MusicXML `<tuplet-actual>`). */
+  printed?: number;
 }
 
 export interface TieInfo {

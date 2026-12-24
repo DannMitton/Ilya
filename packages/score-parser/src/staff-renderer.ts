@@ -2215,7 +2215,7 @@ export function renderAnalyzedStaff(
         highestInk = Math.min(highestInk, yBr);
         const { xa, xb, midX, bare } = bracketSpan(run, beamStemById);
         const from = placed.indexOf(run[0]);
-        brackets.push({ from, to: from + run.length - 1, xa, xb, midX, yBr, n: t.actualNotes, thickness: tupletT, bare });
+        brackets.push({ from, to: from + run.length - 1, xa, xb, midX, yBr, n: t.printed ?? t.actualNotes, thickness: tupletT, bare });
       }
       run = [];
       runKey = '';
@@ -2227,7 +2227,7 @@ export function renderAnalyzedStaff(
       if (key !== runKey) emit();
       runKey = key;
       run.push(p);
-      if (run.length === t.actualNotes) emit();
+      if (run.length === (t.printed ?? t.actualNotes)) emit();
     }
     emit();
   }

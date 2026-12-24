@@ -122,3 +122,12 @@ describe('row 129: the slur has only the numeral to clear', () => {
 		expect(g.x).toBeCloseTo(560.72, 1);
 	});
 });
+
+describe('a duplet printed 2 whose ratio is 4:3 (two halves for three quarters, lane 195)', () => {
+	it('is drawn as one group of two notes under a 2', async () => {
+		const tm = '<time-modification><actual-notes>4</actual-notes><normal-notes>3</normal-notes><normal-type>quarter</normal-type></time-modification>';
+		const two = '<tuplet><tuplet-actual><tuplet-number>2</tuplet-number></tuplet-actual></tuplet>';
+		const g = groups(await render(doc(note('E', 4, 'half', 36, tm, two) + note('E', 4, 'half', 36, tm, two) + '<note><rest/><duration>24</duration><type>quarter</type></note>')));
+		expect(g.map((x) => x.n)).toEqual([2]);
+	});
+});

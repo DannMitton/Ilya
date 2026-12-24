@@ -187,7 +187,7 @@ export const decodeRegionInBrowser: DecodeRegion = async (image, region) => {
 const LOOK_MARGIN = 640;
 
 /** What the page shows over one bar, in page pixels: as `joinPages`'s `look` answers. */
-type Seen = { numbers: { n: number; m: number | null; x: number }[]; centres: number[] };
+type Seen = { numbers: { n: number; m: number | null; x: number }[]; centres: number[]; wide: number[] };
 
 /**
  * Joins the pages, looking at the page images for printed tuplet numbers
@@ -242,7 +242,7 @@ export async function joinLookingAtPages(
 				continue;
 			}
 			const over = lookOverNotes(part, q.notes.map((n) => ({ x: n.x - dx, y: n.y - dy })), known);
-			answers.set(k, over.space === null ? null : { numbers: over.numbers.map((n) => ({ ...n, x: n.x + dx })), centres: over.centres.map((c) => c + dx) });
+			answers.set(k, over.space === null ? null : { numbers: over.numbers.map((n) => ({ ...n, x: n.x + dx })), centres: over.centres.map((c) => c + dx), wide: over.wide.map((c) => c + dx) });
 		}
 	}
 	const all = [...answers.values()].filter((a): a is Seen => a !== null);

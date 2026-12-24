@@ -349,7 +349,18 @@ describe('lookOverNotes', () => {
 		expect(over.centres).toHaveLength(1);
 	});
 
+	it('says where a sloping 2 joined to the top line stands, without reading it (Blumenfeld op. 42 no. 2, bar 16)', () => {
+		// 46 wide and 36 tall: a slanting stroke with its foot along the staff's top line.
+		const two = Array.from({ length: 36 }, (_, y) => (y < 28 ? ' '.repeat(38 - y) + '#######' : '#'.repeat(46)).padEnd(46));
+		const over = lookOverNotes(page(28, 300, [{ art: two, x: 434, y: 270 }]), NOTES, TEMPLATES);
+		expect(over.wide).toHaveLength(1);
+		expect(Math.abs(over.wide[0] - 457)).toBeLessThan(3);
+		expect(over.numbers).toEqual([]);
+		// Below the staff, where the lyric stands, it is nothing.
+		expect(lookOverNotes(page(28, 300, [{ art: two, x: 434, y: 440 }]), NOTES, TEMPLATES).wide).toEqual([]);
+	});
+
 	it('reads nothing where nothing is printed', () => {
-		expect(lookOverNotes(page(28, 300, []), NOTES, TEMPLATES)).toEqual({ numbers: [], centres: [], space: 28 });
+		expect(lookOverNotes(page(28, 300, []), NOTES, TEMPLATES)).toEqual({ numbers: [], centres: [], wide: [], space: 28 });
 	});
 });

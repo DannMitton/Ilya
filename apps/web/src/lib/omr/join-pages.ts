@@ -60,7 +60,8 @@
  */
 
 import { completeTriplets, readMetre, type PageLook } from './triplets';
-import { barFacts, barOfWindow, labelOf, timeElement, witness, type MetreSeen, type Proposal } from './metre-witness';
+import { barTicks, lengthOf, withMissedDot, withMissedLastRest, withoutExtraFlag, withoutSignReadAsNote } from './misread-bar';
+import { barFacts, barOfWindow, labelOf, agreed, staffLengths, settleMetres, twoReaders, timeElement, witness, type MetreSeen, type Proposal, type Q } from './metre-witness';
 
 /** One element found in a fragment of XML, with its place in that fragment. */
 interface Span {
@@ -176,6 +177,15 @@ function firstPart(xml: string, pageNumber: number): PagePart {
 	return { scorePart: whole(listInner, scorePartSpan), measures, head };
 }
 
+/** Every part's measures on a page, the voice's first. */
+function partsOf(xml: string): string[][] {
+	const root = childElements(xml).find((c) => c.name === 'score-partwise');
+	const body = root ? inner(xml, root) : '';
+	return childElements(body)
+		.filter((c) => c.name === 'part')
+		.map((c) => childElements(inner(body, c)).filter((m) => m.name === 'measure').map((m) => whole(inner(body, c), m)));
+}
+
 /** The staff a measure child belongs to: a note's `<staff>`, 1 when absent. */
 function staffOf(xml: string): string {
 	return childText(xml, 'staff') ?? '1';
@@ -209,7 +219,7 @@ interface Plan {
  * measure of a later page) no restatement of what is already in force.
  * Updates `state` with what the measure states.
  */
-function rewriteMeasure(measure: string, number: number, state: InForce, firstOfPage: boolean, dropRestatements: boolean, look?: PageLook, plan: Plan = {}): string {
+function rewriteMeasure(measure: string, number: number, state: InForce, firstOfPage: boolean, dropRestatements: boolean, look?: PageLook, plan: Plan = {}, others: readonly Q[] = []): string {
 	if (plan.start) {
 		state.forced = squash(plan.start);
 		state.time = state.forced;
@@ -273,7 +283,21 @@ function rewriteMeasure(measure: string, number: number, state: InForce, firstOf
 	// Under a signature the reader saw and the bars confirmed, the metre is the printed one,
 	// so the tuplet checks run under it, in its first bar too.
 	const statesMetre = state.forced === null && (printsMetre || children.some((t) => /^<attributes>[\s\S]*<time[\s>]/.test(t)));
-	const triplets = completeTriplets(children, readMetre(state.time), state.divisions, statesMetre, look);
+	const full = statesMetre ? null : barTicks(readMetre(state.time), state.divisions);
+	const signed = full === null ? null : withoutSignReadAsNote(children, full);
+	const fills = (len: Q) => len.n * (state.divisions ?? 0) === (full ?? -1) * len.d;
+	const pianoFills = others.length > 0 && others.every(fills);
+	const tuplets = (bar: readonly string[]) => completeTriplets(bar, readMetre(state.time), state.divisions, statesMetre, look, pianoFills);
+	let triplets = tuplets(signed ?? children);
+	// The bar without the sign stands only where it is then full, as it is or as tuplets.
+	if (signed && triplets.rule === null && lengthOf(signed) !== full) triplets = tuplets(children);
+	// The piano fills the bar and no tuplet does: a slip in one note or rest is what is left (`misread-bar.ts`).
+	// A missed last rest moves no sung note, so one staff of the piano is enough for it.
+	if (triplets.rule === null && full !== null && others.some(fills)) {
+		const bar = triplets.children;
+		const slip = pianoFills ? (withMissedDot(bar, full) ?? withoutExtraFlag(bar, full)) : null;
+		triplets = { ...triplets, children: slip ?? withMissedLastRest(bar, full, state.divisions ?? 1) ?? bar };
+	}
 	if (triplets.divisions !== null) state.restoreDivisions = state.divisions;
 	state.lastRule = triplets.rule;
 	return `${open}${triplets.children.join('')}</measure>`;
@@ -450,7 +474,7 @@ export function placeOf(note: string): { x: number; y: number } | null {
 export type LookAtPage = (
 	page: number,
 	notes: readonly { x: number; y: number }[],
-) => { numbers: { n: number; m: number | null; x: number }[]; centres: number[] } | null;
+) => { numbers: { n: number; m: number | null; x: number }[]; centres: number[]; wide?: number[] } | null;
 
 /**
  * Every note's place, a note homr gave no place taking one between its placed
@@ -528,10 +552,13 @@ export function joinPages(pages: readonly string[], look?: LookAtPage, metres?: 
 	if (pages.length === 0) throw new JoinPagesError('no pages');
 	const parts = pages.map((p, i) => firstPart(p, i + 1));
 	const tacet = pianoAlonePages(pages);
+	/** For each bar of the song, the lengths of the staves below the voice's. */
+	const others = pages.flatMap((p, i) => (tacet[i] ? parts[i].measures.map(() => []) : staffLengths(partsOf(p))));
 	const build = (stated: ReadonlyMap<number, string>, ends: ReadonlySet<number>) => {
 		const state: InForce = { key: null, time: null, clef: null, divisions: null, restoreDivisions: null, homrTime: null, forced: null, lastRule: null };
 		const measures: string[] = [];
 		const timeBefore: (string | null)[] = [];
+		const timeIn: (string | null)[] = [];
 		/** Bars the tuplet checks changed from homr's notes alone (rules 1 to 3), with no printed number read. */
 		const guessed = new Set<number>();
 		parts.forEach((part, pageIndex) => {
@@ -548,6 +575,7 @@ export function joinPages(pages: readonly string[], look?: LookAtPage, metres?: 
 							return {
 								numbers: seen.numbers.map((n) => ({ n: n.n, m: n.m, at: notesAt(xs, n.x) })),
 								marksAt: seen.centres.map((c) => notesAt(xs, c)),
+								wideAt: seen.wide?.map((c) => notesAt(xs, c)),
 							};
 						}
 					: undefined;
@@ -555,14 +583,17 @@ export function joinPages(pages: readonly string[], look?: LookAtPage, metres?: 
 				const lab = stated.get(n);
 				const plan: Plan = lab ? { start: timeElement(lab) } : ends.has(n) && state.forced !== null ? { resume: true } : {};
 				timeBefore.push(state.time);
-				measures.push(rewriteMeasure(m, n + 1, state, mIndex === 0, dropRestatements, onPage, plan));
+				measures.push(rewriteMeasure(m, n + 1, state, mIndex === 0, dropRestatements, onPage, plan, others[n]));
+				timeIn.push(state.time);
 				if (state.lastRule !== null && state.lastRule !== 'page') guessed.add(n);
 			});
 		});
-		return { measures, timeBefore, guessed };
+		return { measures, timeBefore, timeIn, guessed };
 	};
 	const proposals = metres ? proposalsOf(parts.map((p) => p.measures), metres) : [];
 	const ends = new Set(proposals.map((p) => p.bar));
+	/** The lower figure of a time signature homr itself read in the bar. */
+	const lower = parts.flatMap((p) => p.measures.map((m, i) => (i === 0 ? null : Number(/<beat-type>\s*(\d+)/.exec(m)?.[1]) || null)));
 	const stated = new Map<number, string>();
 	proposals.forEach((p, i) => {
 		const trial = build(new Map([...stated, [p.bar, p.lab]]), ends);
@@ -570,13 +601,31 @@ export function joinPages(pages: readonly string[], look?: LookAtPage, metres?: 
 		const end = proposals[i + 1]?.bar ?? bars.length;
 		const span = Array.from({ length: Math.max(0, end - p.bar) }, (_, k) => p.bar + k);
 		const next = proposals[i + 1]?.bar === p.bar + 1 ? proposals[i + 1].lab : null;
-		const v = witness(bars, span, p.lab, labelOf(trial.timeBefore[p.bar] ?? null), next, trial.guessed);
+		const said = witness(bars, span, p.lab, labelOf(trial.timeBefore[p.bar] ?? null), next, trial.guessed);
+		const v = said.stated ? said : (twoReaders(p.lab, lower[p.bar], bars[p.bar]) ?? said);
 		if (v.stated) stated.set(p.bar, p.lab);
 		// A return the reader did not see: homr's metre takes over again at that bar (`metre-witness.ts`).
 		if (v.stated && v.until !== undefined) ends.add(v.until);
 		metres?.log?.push(`bar ${p.bar + 1} (page ${p.page + 1}): ${p.lab} ${v.stated ? 'stated' : 'not stated'}: ${v.why}`);
 	});
-	const { measures } = build(stated, ends);
+	// Then the bars that still do not fit, by the piano's staves (`settleMetres`).
+	const seenAt = new Map(proposals.map((p) => [p.bar, p.lab]));
+	let last = build(stated, ends);
+	for (let from = 0, before: string | null = null; ; ) {
+		const facts = barFacts(last.measures);
+		const now = last;
+		const found = settleMetres(facts.map((b, i) => ({ ...b, lab: labelOf(now.timeIn[i]), other: agreed(others[i]), seen: seenAt.get(i) ?? null, stated: stated.has(i), lower: lower[i], guessed: now.guessed.has(i) })), from, before);
+		if (!found) break;
+		before = labelOf(last.timeIn[found.bar]);
+		stated.set(found.bar, found.lab);
+		// homr's own next change ends it, as it ended the metre homr had.
+		const next = lower.findIndex((l, i) => i > found.bar && l !== null);
+		if (next >= 0) ends.add(next);
+		from = found.bar + 1;
+		last = build(stated, ends);
+		metres?.log?.push(`bar ${found.bar + 1}: ${found.lab} stated: ${found.why}`);
+	}
+	const { measures } = last;
 	dropBarsAfterTheEnd(measures, parts.flatMap((part) => part.measures));
 	const scorePart = parts[0].scorePart;
 	const id = attr(scorePart, 'id') ?? 'P1';
