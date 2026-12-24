@@ -142,10 +142,7 @@ export function withHyphens(words: readonly WordBox[], bars: readonly Bar[] | un
 	if (!bars || bars.length === 0) return out;
 	for (const bar of hyphensAmong(bars)) {
 		const at = middle(bar);
-		// The reader's own mark at that place comes first: a letter's box is often stretched over it («вн» over «и -»), and the mark is not that word's.
-		const there = (w: WordBox): boolean => at >= w.x0 - 1 && at <= w.x1 + 1;
-		const mark = out.findIndex((w) => there(w) && !LETTER.test(w.text));
-		const here = mark >= 0 ? mark : out.findIndex(there);
+		const here = out.findIndex((w) => at >= w.x0 - 1 && at <= w.x1 + 1);
 		if (here < 0) {
 			out.push({ text: '-', ...bar, hyphen: true });
 			continue;
