@@ -176,7 +176,7 @@
 		border: 1px solid #ddd9d4;
 		border-radius: 6px;
 		overflow-x: auto;
-		background: var(--paper-cream, #f0ebe0);
+		background: var(--paper-cream);
 	}
 
 	.lab-score :global(svg) {

@@ -167,7 +167,7 @@
 
 <style>
 	.grid line {
-		stroke: var(--stone-300, #d6d3d1);
+		stroke: var(--stone-300);
 		stroke-width: 1;
 	}
 	.hull {
@@ -185,7 +185,7 @@
 		stroke-linecap: round;
 	}
 	.ghost {
-		fill: var(--paper-light, #f5f1e8);
+		fill: var(--paper-light);
 		stroke: var(--rose-jewel);
 		stroke-width: 1.5;
 		stroke-dasharray: 2.5 2;
@@ -197,7 +197,7 @@
 	}
 	.dot {
 		fill: var(--rose-jewel);
-		stroke: var(--paper-light, #f5f1e8);
+		stroke: var(--paper-light);
 		stroke-width: 1.5;
 	}
 	.sym {
@@ -214,7 +214,7 @@
 		fill: var(--ink-tertiary);
 		font-family: var(--font-sans);
 		paint-order: stroke;
-		stroke: color-mix(in srgb, var(--paper-light, #f5f1e8) 85%, transparent);
+		stroke: color-mix(in srgb, var(--paper-light) 85%, transparent);
 		stroke-width: 3px;
 	}
 	/* The subscript R1 or R2 is one tspan, so the R and the numeral share one size (Titze et al. 2015, Table I; Dann 2026-11-13 15:44). */
@@ -225,7 +225,7 @@
 		fill: var(--ink-tertiary);
 		font-family: var(--font-sans);
 		paint-order: stroke;
-		stroke: color-mix(in srgb, var(--paper-light, #f5f1e8) 75%, transparent);
+		stroke: color-mix(in srgb, var(--paper-light) 75%, transparent);
 		stroke-width: 3px;
 	}
 </style>
