@@ -1492,7 +1492,7 @@
     },
     "peterburgian:щ": {
       "en": {
-        "template": "In the Peterburgian style, ⟨{char}⟩ is pronounced as the affricate sequence [{ipa}].",
+        "template": "In the Peterburgian style, ⟨{char}⟩ is pronounced as the sequence [{ipa}], which ends in an affricate.",
         "citation": "p. 172"
       },
       "fr": {
