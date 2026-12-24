@@ -63,12 +63,12 @@
 
 		for (let i = 0; i < chars.length; i++) {
 			if (vowels.includes(chars[i])) {
-				if (vowelCount === word.stressIndex) {
+				if (vowelCount === (word.governingStress?.[vowelCount] ?? word.stressIndex)) {
 					// ё and Ё are inherently stressed — never add acute accent
 					if (chars[i] !== 'ё' && chars[i] !== 'Ё') {
 						chars[i] = chars[i] + '\u0301';
 					}
-					break;
+					if (!word.governingStress) break;
 				}
 				vowelCount++;
 			}
