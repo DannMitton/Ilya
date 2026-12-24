@@ -13,7 +13,7 @@ import type { assignToVoice } from './profileStore';
 
 /**
  * What the page asks the wizard. `record` and `summary` are the pane's doors. `leave` (N.203 lane 61) is a link pressed over the takeover
- * ("Add your range", L1, L6): the wizard answers it by calling `onLeave`, never by landing on a screen, and refuses it over the capture screen.
+ * ("Add your range", L1, L6): the wizard answers it by calling `onLeave`, never by landing on a screen, from every screen of the takeover.
  * "sing" is not a name here: it is the modal part of a take only (Dann 2026-11-16 01:13).
  */
 export type VoiceRequestKind = 'record' | 'summary' | 'leave';
@@ -68,10 +68,14 @@ export function landingFor(kind: OpenKind, hasReadings: boolean): Landing {
 }
 
 /**
- * A request is refused only when it would break into a screen the singer is looking at: INSIGHTS' "Add your range" pressed while the
- * capture screen is showing (today's rule for that link). A request from rest is never refused: the pane is not on screen beside the
- * takeover. A refused request is dropped, never answered later; nothing moves by itself after a take.
+ * A door is refused only when it would break into a screen the singer is looking at: `record` or `summary` asked for while the capture
+ * screen is showing. A request from rest is never refused: the pane is not on screen beside the takeover. A refused request is dropped,
+ * never answered later; nothing moves by itself after a take.
+ *
+ * `leave` is never refused (lane 201). It was dropped over the capture screen, so INSIGHTS' "Add your range" did nothing at all when
+ * pressed there. It is the ← Back button's own act, and as safe: a take in progress ends, the takeover is put away as it stands, and
+ * the vowels recorded so far are there when the singer returns.
  */
-export function requestRefused(phase: string, req: Pick<VoiceRequest, 'fromRest'>): boolean {
-	return phase === 'capture' && !req.fromRest;
+export function requestRefused(phase: string, req: Pick<VoiceRequest, 'phase' | 'fromRest'>): boolean {
+	return req.phase !== 'leave' && phase === 'capture' && !req.fromRest;
 }

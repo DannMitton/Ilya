@@ -1669,7 +1669,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * N.203 lane 61, Step 2: a link that opens a pane or station (INSIGHTS' "Add your range", and the links of Steps 3 and 4). N.164 (Dann
 	 * 2026-09-25: "so the singer does not have to hunt") brought the Range fields up in the takeover; they are a station now, and Dann
 	 * 2026-11-16 20:13 ruled that such a link scrolls the Drawer to what it opens (`reveal-scroll.ts`). With the takeover up the press goes to
-	 * the wizard as `leave`: over the capture screen it is dropped and never answered later; otherwise the wizard calls `onLeave` and `action` runs.
+	 * the wizard as `leave`: the wizard calls `onLeave`, which puts the takeover away as ← Back does, and `action` runs (lane 201: over the capture screen too).
 	 */
 	let afterLeave: (() => void) | null = null;
 	let revealTarget = $state('');
@@ -1678,7 +1678,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		afterLeave = action;
 		calibrationRequest = { phase: 'leave', n: (calibrationRequest?.n ?? 0) + 1, fromRest: false };
 	}
-	/** L6, and lane 78's VOICE link: a band's head, from a link in a page's sentence. Same path as `openStation`: dropped over the capture screen, else the takeover is left. `openVoice` is not this: for a saved voice it enters the takeover, and the blank pages ask for a voice the singer has not set. */
+	/** L6, and lane 78's VOICE link: a band's head, from a link in a page's sentence. Same path as `openStation`: the takeover is left. `openVoice` is not this: for a saved voice it enters the takeover, and the blank pages ask for a voice the singer has not set. */
 	function openBand(id: string) {
 		leaveThen(() => {
 			if (isMobile) drawerRaised = true;
