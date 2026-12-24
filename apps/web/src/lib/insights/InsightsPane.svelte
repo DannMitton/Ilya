@@ -73,7 +73,7 @@
 	} from '$lib/insights/insights';
 	import { cycleDoseSplit } from '$lib/insights/singing-measures';
 	import { firstOutsideRange, longestAboveSecondo, vowelTurns } from '$lib/insights/singer-page';
-	import { suggestKeys } from '$lib/insights/key-suggest';
+	import { suggestKeys } from '$lib/insights/key-suggest'; import { primoLoad } from './primo-load';
 	import { keyWords, type KeyWords } from '$lib/insights/key-lines';
 	import { phonationHeadline } from '$lib/insights/phonation-headline';
 	import { withSingerTempo } from '$lib/tempo/singer-tempo';
@@ -322,7 +322,7 @@
 				noneFlagged,
 				transposed: !!keyRuler?.header(language),
 				held: longestAboveSecondo(facts, analysisScore, verses.tag),
-				outside: firstOutsideRange(analysisScore, adapted.snapshot, (id) => vowelResolver?.({ id } as never), verses.tag),
+				outside: firstOutsideRange(analysisScore, adapted.snapshot, (id) => vowelResolver?.({ id } as never), verses.tag), load: primoLoad(analysisScore, model, adapted.snapshot, voiceType?.voiceType, verses),
 				keys,
 				comments: renderedComments.shown,
 				more: renderedComments.more, folded: renderedComments.folded,

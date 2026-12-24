@@ -47,6 +47,14 @@ export const ROWS: Record<string, CitedRow> = {
 		heading: null,
 		quote: 'singers should work towards pronouncing consonantal clusters quickly and lightly.',
 	},
+	// DL-40, read again on the library PDF for the observation on time above the primo, 2026-12-24 (printed p. 18 is PDF p. 33).
+	'SAE16-018': {
+		id: 'SAE16-018',
+		work: 'saenger1916',
+		pages: [18, 18],
+		heading: null,
+		quote: 'It is staying long in one position, if that position be not natural to the voice, that is both fatiguing and dangerous.',
+	},
 	'MIL04-028': {
 		id: 'MIL04-028',
 		work: 'miller2004',

@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,492 keys.
+   This file holds 1,498 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -45,7 +45,7 @@
    group.          3  the drawer's band names: lib/components/Drawer/Drawer.svelte (LEGACY KEY: `group.scoreMarkup`)
    guide.          5  lib/components/Reading/GuideSources.svelte, lib/components/Drawer/Drawer.svelte
    input.          8  lib/components/Drawer/IntakePanel.svelte
-   insights.     237  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
+   insights.     243  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/primo-load.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
    inspector.     62  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
    intake.        54  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           38  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
@@ -2147,6 +2147,14 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.r2.unlikely.shareHeld': { en: 'In this key, {n} percent of the singing lies above your primo passaggio, {primo}, and bar {bar} holds {a} {pitch} {vowel} for about {s} seconds, above your secondo passaggio, {secondo}.', fr: 'Dans cette tonalité, {n} % du chant se situe au-dessus de votre *primo passaggio*, {primo}, et la mesure {bar} prolonge un {vowel} sur {pitch} pendant environ {s} secondes, au-dessus de votre *secondo passaggio*, {secondo}.' },
 	// insights.r2.unlikely.together and .alone: English and French RULED by Dann, 2026-12-08 22:15 Toronto (project thread), his redraft.
 	'insights.r2.unlikely.together': { en: 'These features make this song an unlikely fit for your voice as written.', fr: 'Ces éléments font que cette pièce, telle qu’écrite, a peu de chances de convenir à votre voix.' },
+	// TIME ABOVE THE PRIMO (`primo-load.ts`): `.suits` and `.rest` are one paragraph, RULED by Dann in English and French, 2026-12-24 20:34 UTC
+	// (project chat). `.alone` and `.noShare` are the same words cut short, for a verdict that says something else.
+	'insights.load.suits':         { en: 'This song seems to suit your range. That being said, about {n} percent of your sung time lies above your primo passaggio, and you can see the longest stretch without a rest {where}.', fr: 'Cette pièce semble convenir à votre étendue. Cela dit, environ {n}\u00a0% de votre temps chanté se situe au-dessus de votre *primo passaggio*, et le plus long passage sans silence se trouve {where}.' },
+	'insights.load.alone':         { en: 'About {n} percent of your sung time lies above your primo passaggio, and you can see the longest stretch without a rest {where}.', fr: 'Environ {n}\u00a0% de votre temps chanté se situe au-dessus de votre *primo passaggio*, et le plus long passage sans silence se trouve {where}.' },
+	'insights.load.noShare':       { en: 'You can see the longest stretch without a rest {where}.', fr: 'Le plus long passage sans silence se trouve {where}.' },
+	'insights.load.rest':          { en: 'Staying long in this part of the voice can tire some singers {citation}. It may be useful to plan where you can release and renew your breath along the way.', fr: 'Rester longtemps dans cette partie de la voix peut fatiguer certaines voix {citation}. Il peut être utile de prévoir où vous pourrez relâcher et renouveler votre souffle en cours de route.' },
+	'insights.load.where.one':     { en: 'in bar {to}', fr: 'à la mesure {to}' },
+	'insights.load.where.many':    { en: 'in bars {from} to {to}', fr: 'aux mesures {from} à {to}' },
 	// The "unlikely" paragraph when only one reason, or a note out of range, exists: the next five, French RATIFIED by Dann 2026-10-12 11:48 (`docs/sessions/draft-french-owed_r1_2026-10-12.md`, section A); primo and secondo passaggio in full, 11:49 (`PRODUCT.md`).
 	'insights.r2.unlikely.share':  { en: 'In this key, {n} percent of the singing lies above your primo passaggio, {primo}.', fr: 'Dans cette tonalité, {n} % du chant se situe au-dessus de votre *primo passaggio*, {primo}.' },
 	'insights.r2.unlikely.held':   { en: 'In this key, bar {bar} holds {a} {pitch} {vowel} for about {s} seconds, above your secondo passaggio, {secondo}.', fr: 'Dans cette tonalité, la mesure {bar} prolonge un {vowel} sur {pitch} pendant environ {s} secondes, au-dessus de votre *secondo passaggio*, {secondo}.' },

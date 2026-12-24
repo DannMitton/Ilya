@@ -19,6 +19,7 @@ import type { RenderedComment } from './comment-text';
 import { readingList } from './further-reading';
 import { readingTopics, type EventPage } from './acoustic-event-text';
 import { learnPointers } from './learn-pointers';
+import { PRIMO_LOAD_ROW, primoLoadText, type PrimoLoad } from './primo-load';
 import type { InsightsModel, TessituragramModel, VerdictLine } from './insights';
 import { formatCycles, doseValue, type CycleDose, type CycleDoseSplit } from './singing-measures';
 import type { KeyLine, KeyWords } from './key-lines';
@@ -50,6 +51,8 @@ export type Block =
 			heading: string;
 			/** The verdict paragraph, or null when the range offer stands in its place. */
 			paragraph: string | null;
+			/** Time above the primo (`primo-load.ts`), its own paragraph where the verdict says something other than "this suits you". */
+			load?: string;
 			offer: boolean;
 			/**
 			 * The way forward (N.182, row 71): one to three key lines, each with its "Try this key" stop, or the one-line
@@ -129,6 +132,8 @@ export interface BlockInputs {
 	method?: string;
 	/** Lane 120: the acoustic-event notes, item 9's joins, and item 6's share line. Absent prints none. */
 	events?: EventPage | null;
+	/** More than half of the singing above the primo, for a voice whose primo *Ilya* measures. Absent prints none. */
+	load?: PrimoLoad | null;
 	footnote?: string | null;
 }
 
@@ -171,6 +176,7 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 	const unlikely = isUnlikely(model);
 
 	let paragraph: string | null = null;
+	let load: string | null = null;
 	let forward: Extract<Block, { kind: 'conclusion' }>['forward'] = null;
 	const keys = i.keys ?? null;
 	// Walk 5 (RULED by Dann 2026-12-09 09:26 Toronto): « Rien … n’est signalé » does not stand beside places named under
@@ -204,6 +210,14 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 		else if (reasons === 1) parts.push(T(`insights.r2.unlikely.alone${inKey}`));
 		else if (i.verdict?.kind === 'verdict') parts.push(T(i.verdict.key));
 		paragraph = parts.join(' ');
+		if (i.load) load = primoLoadText(i.load, shareOk ? 'noShare' : 'alone', language);
+	} else if (i.load) {
+		// « Rien … n’est signalé » does not stand beside it, as it does not beside a named place (walk 5).
+		if (model.verdict === 'fit' || model.verdict === 'range-only') paragraph = primoLoadText(i.load, 'suits', language);
+		else {
+			if (i.verdict?.kind === 'verdict') paragraph = T(i.verdict.key);
+			load = primoLoadText(i.load, 'alone', language);
+		}
 	} else if (i.verdict?.kind === 'verdict') {
 		paragraph = T(i.verdict.key) + (noneFlagged ? ` ${T('insights.findings.none')}` : '');
 	} else if (noneFlagged && i.verdict?.kind !== 'offer') {
@@ -260,7 +274,7 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 
 	out.push({
 		group: 'free',
-		block: { kind: 'conclusion', heading: T('insights.verdict.heading'), paragraph, offer: i.verdict?.kind === 'offer', forward, reasons },
+		block: { kind: 'conclusion', heading: T('insights.verdict.heading'), paragraph, ...(load ? { load } : {}), offer: i.verdict?.kind === 'offer', forward, reasons },
 	});
 	if (keys?.reveal) out.push({ group: 'free', screenOnly: true, block: { kind: 'keyreveal', label: keys.reveal.label, lines: keys.reveal.lines } });
 
@@ -435,7 +449,10 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 	if (i.method) out.push({ group: 'free', block: notesBlock(i.method, i.footnote ?? null, language) });
 
 	// ── Squircle 3, Further reading: one endnote per work, in `worksCited` order ──
-	const list = readingList(i.comments, { language, pitchOf: i.pitchOf, barOf: i.barOf }, i.events ? readingTopics(i.events, language) : []);
+	const list = readingList(i.comments, { language, pitchOf: i.pitchOf, barOf: i.barOf }, [
+		...(i.load ? [{ key: 'primo-load', label: T('insights.event.readingTopic.song'), rows: [PRIMO_LOAD_ROW] }] : []),
+		...(i.events ? readingTopics(i.events, language) : []),
+	]);
 	const notes: Block[] = list.works.map((w) => ({ kind: 'endnote', ...w }));
 	if (notes.length > 0) {
 		const first = notes[0] as Extract<Block, { kind: 'endnote' }>;
