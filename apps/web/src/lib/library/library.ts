@@ -133,6 +133,32 @@ function copyBarAnswers(answers: BarAnswers): BarAnswers {
 }
 
 /**
+ * The optional song fields. `validateRecord` checks them one by one, so a key named here is never carried through raw (any other unnamed
+ * key is: the rollback patch); `recordFromFields` drops the stored copy of each and writes it back only while it says something.
+ *
+ * A field missing here does not compile. A new one also needs its line in `validateRecord`, `SongFields`, `fieldsFromRecord`,
+ * `recordFromFields`, and `document.svelte.ts`; `record-round-trip.test.ts` fails until it has them all (N.204, entry 10).
+ */
+type OptionalField = { [K in keyof SongRecord]-?: Record<never, never> extends Pick<SongRecord, K> ? K : never }[keyof SongRecord];
+const OPTIONAL_FIELDS = Object.keys({
+	seatedText: true,
+	transposition: true,
+	octaveReading: true,
+	clefChipShown: true,
+	tempo: true,
+	publishedPoem: true,
+	publishedGlosses: true,
+	poemSource: true,
+	barAnswers: true,
+	wordMarks: true,
+} satisfies Record<OptionalField, true>) as OptionalField[];
+
+/** A gloss row worth keeping: its key, its text, and the word it was made on, which is never blank. */
+function isGlossRow(row: unknown): row is GlossRow {
+	return Array.isArray(row) && typeof row[0] === 'string' && typeof row[1] === 'string' && typeof row[2] === 'string' && row[2] !== '';
+}
+
+/**
  * The rows are built the way `persistGlosses` builds them in `+page.svelte`,
  * including the missing-anchor fallback to the empty string, so what step 0
  * writes is what today writes.
@@ -143,7 +169,8 @@ export function recordFromFields(base: SongRecord, fields: SongFields): SongReco
 	// N.94, the same shape: stored only while the singer has chosen a key.
 	// Row 47, the same shape: stored only while the singer has chosen as written. Row 144's chip flag likewise, only while true.
 	// N.135 stage 3, the same shape: stored only while the poem is not empty.
-	const { seatedText: _stored, transposition: _key, octaveReading: _octave, clefChipShown: _chip, tempo: _tempo, publishedPoem: _published, publishedGlosses: _poemGlosses, poemSource: _poemSource, barAnswers: _barAnswers, wordMarks: _wordMarks, ...rest } = base;
+	const rest = { ...base };
+	for (const field of OPTIONAL_FIELDS) delete rest[field];
 	const glosses = rowsFromEdits(fields.glossOverrides, fields.glossAnchors);
 	return {
 		...rest,
@@ -179,16 +206,6 @@ export function recordFromFields(base: SongRecord, fields: SongFields): SongReco
 			: {}),
 	};
 }
-
-/**
- * The optional song fields `validateRecord` checks one by one. A key named here
- * is never carried through raw; any other unnamed key is (the rollback patch).
- * A new optional field must be added here as well as to `validateRecord`.
- */
-const VALIDATED_OPTIONAL_FIELDS = [
-	'seatedText', 'transposition', 'octaveReading', 'clefChipShown', 'tempo', 'publishedPoem',
-	'publishedGlosses', 'poemSource', 'barAnswers', 'wordMarks',
-] as const;
 
 /* ── Validation ─────────────────────────────────────────────────── */
 
@@ -249,14 +266,7 @@ export function validateRecord(value: unknown, id: string, now: string): LoadRes
 	} else if (value.fromScore !== undefined) malformed();
 
 	if (Array.isArray(value.glosses)) {
-		record.glosses = value.glosses.filter(
-			(row): row is GlossRow =>
-				Array.isArray(row) &&
-				typeof row[0] === 'string' &&
-				typeof row[1] === 'string' &&
-				typeof row[2] === 'string' &&
-				row[2] !== '',
-		);
+		record.glosses = value.glosses.filter(isGlossRow);
 	} else if (value.glosses !== undefined) malformed();
 
 	if (typeof value.openSyllabification === 'boolean') record.openSyllabification = value.openSyllabification;
@@ -310,10 +320,7 @@ export function validateRecord(value: unknown, id: string, now: string): LoadRes
 	else if (value.publishedPoem !== undefined) malformed();
 	// Row 109, additive, default ABSENCE: the glosses' own row shape and filter.
 	if (Array.isArray(value.publishedGlosses)) {
-		record.publishedGlosses = value.publishedGlosses.filter(
-			(row): row is GlossRow =>
-				Array.isArray(row) && typeof row[0] === 'string' && typeof row[1] === 'string' && typeof row[2] === 'string' && row[2] !== '',
-		);
+		record.publishedGlosses = value.publishedGlosses.filter(isGlossRow);
 		if (record.publishedGlosses.length === 0) delete record.publishedGlosses;
 	} else if (value.publishedGlosses !== undefined) malformed();
 	// Poem library, build 1, additive, default ABSENCE (the poem is the singer's own). The one shape it has,
@@ -394,7 +401,7 @@ export function validateRecord(value: unknown, id: string, now: string): LoadRes
 	// next save writes it back untouched and the newer Ilya finds it again.
 	// On this branch the fields above that `emptySongRecord` leaves absent are
 	// named too, so their validated copies are never replaced by the raw value.
-	const known = new Set([...Object.keys(fallback), ...VALIDATED_OPTIONAL_FIELDS]);
+	const known = new Set([...Object.keys(fallback), ...OPTIONAL_FIELDS]);
 	for (const key of Object.keys(value)) {
 		if (!known.has(key)) (record as unknown as Record<string, unknown>)[key] = value[key];
 	}
