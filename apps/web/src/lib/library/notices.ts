@@ -218,6 +218,18 @@ export function drawerNotices(input: {
 }
 
 /**
+ * Which lines must be seen now, and which can wait in the drawer.
+ *
+ * A failed save tells the singer that work on screen will be lost. It stood at the foot of the VOICE band, and a closed
+ * band drew nothing, so the one sentence that matters most was the easiest to miss (2026-12-24). Every line is urgent
+ * except the browser's general habit of deleting old storage, which is true every day and stays where it was.
+ */
+export function splitNotices(lines: readonly NoticeLine[]): { urgent: NoticeLine[]; quiet: NoticeLine[] } {
+	const isQuiet = (line: NoticeLine): boolean => line.key === 'storage.evictionRisk';
+	return { urgent: lines.filter((line) => !isQuiet(line)), quiet: lines.filter(isQuiet) };
+}
+
+/**
  * Fill a notice's `%s` slots, in order.
  *
  * HERE RATHER THAN IN THE PAGE because `String.prototype.replace` takes the

@@ -21,6 +21,7 @@ import {
 	saveNotice,
 	songNotice,
 	type PointerState,
+	splitNotices,
 } from './notices';
 import type { KeyValueStore } from './driver';
 
@@ -276,5 +277,14 @@ describe('filling the slots', () => {
 		expect(fillNotice('Nothing can be saved in this browsing mode.')).toBe(
 			'Nothing can be saved in this browsing mode.',
 		);
+	});
+});
+
+describe('what must be seen now', () => {
+	it('keeps every line a singer could lose work over out of the drawer, and leaves only the daily one there', () => {
+		const lines = [{ key: 'storage.none' }, { key: 'storage.evictionRisk' }, { key: 'storage.quotaFull' }, { key: 'storage.saveFailed.generic' }];
+		const { urgent, quiet } = splitNotices(lines);
+		expect(urgent.map((l) => l.key)).toEqual(['storage.none', 'storage.quotaFull', 'storage.saveFailed.generic']);
+		expect(quiet.map((l) => l.key)).toEqual(['storage.evictionRisk']);
 	});
 });
