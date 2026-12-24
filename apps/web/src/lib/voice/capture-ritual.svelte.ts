@@ -266,6 +266,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 			onComplete: (formant) => {
 				if (id !== takeId || phase === 'idle' || phase === 'landing') return;
 				pending = formant;
+				if (phase === 'listening') startSweep(id); // a session that never said its fry was stable still finishes the take
 				maybeDeliver(id, v);
 			},
 			onError: (error) => {

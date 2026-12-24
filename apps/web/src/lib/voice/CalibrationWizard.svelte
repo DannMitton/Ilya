@@ -68,7 +68,9 @@
 	import {
 		loadStore,
 		saveStore,
-		duplicateVoice, newVoiceId,
+		duplicateVoice,
+		freeVoiceName,
+		voiceAfterDelete, newVoiceId,
 		// N.73 S3: lifted out of this file so the drawer's voice anchor and
 		// this wizard cannot disagree about whether a voice is calibrated.
 		hasAnyReadings,
@@ -84,23 +86,6 @@
 		VoiceCharacteristics
 	} from '$lib/voice/engine/types';
 
-	// ── Locked upstream (spec v1 §1, §2) ──────────────────────────────────────
-	// The seven default vowels, in the spec's fixed counterclockwise order.
-	// The other three are offered afterward from the summary and are not
-	// required to finish (spec v1 §2 Phase 2, "the remaining two default vowels
-	// and the optional three extend a bespoke profile but are not required").
-	//
-	// RENAMED 2026-08-04 on Dann's ruling, and the word mattered enough to move
-	// an identifier: **none of the ten vowels is optional.** All ten are
-	// necessary for sung Russian. Five are the floor the four derivations
-	// consume (`FLOOR_ANCHORS`, formerly in the deleted wheel); seven are what the tour asks;
-	// these three are simply the hardest for a new singer to produce on demand,
-	// so Ilya derives them as an assistance until the singer chooses to sing
-	// them. **`OPTIONAL_VOWELS` encoded a claim about importance that is false,
-	// and a singer reading the surface it fed would have inherited it.**
-	const DEFAULT_VOWELS: Vowel[] = ['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u'];
-	const CHALLENGING_VOWELS: Vowel[] = ['ɨ', 'ɪ', 'ʌ'];
-	const ALL_VOWELS: Vowel[] = [...DEFAULT_VOWELS, ...CHALLENGING_VOWELS];
 	// The default-name base ("Voice 1", "Voice 2", …), Kimi's ruling:
 	// domain-appropriate, scales to variants and guests without special
 	// pleading. N.22: DEFAULT_NAME_BASE moved below the props destructure
@@ -388,7 +373,8 @@
 		const working = $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>;
 		if (!isPersonal(working) && isPersonal(v.formants ?? {}) === false && Object.keys(working).length > 0) return;
 		v.formants = $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>;
-		v.updatedAt = v.calibratedAt = new Date().toISOString();
+		v.updatedAt = new Date().toISOString();
+		v.calibratedAt = hasAnyReadings(v.formants) ? v.updatedAt : undefined; // Start over leaves no readings, so no date
 		persistStore();
 	}
 
@@ -410,7 +396,7 @@
 
 	function createVoice(name: string) {
 		const now = new Date().toISOString();
-		addVoice({ id: newVoiceId(), name, createdAt: now, updatedAt: now, formants: {} });
+		addVoice({ id: newVoiceId(), name: freeVoiceName(name, store.voices), createdAt: now, updatedAt: now, formants: {} });
 	}
 
 	function addVoice(v: StoredVoice) {
@@ -425,7 +411,7 @@
 		// A duplicate serves Dann's cases 2 and 3: a style variant you re-take
 		// a few vowels on, or a progress snapshot you leave alone.
 		const v = store.voices.find((x) => x.id === store.activeId);
-		if (v) addVoice(duplicateVoice($state.snapshot(v) as StoredVoice, name, $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>));
+		if (v) addVoice(duplicateVoice($state.snapshot(v) as StoredVoice, freeVoiceName(name, store.voices), $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>));
 	}
 
 	function selectVoice(id: string) {
@@ -439,7 +425,7 @@
 	}
 
 	function renameActiveVoice(name: string) {
-		if (activeVoice) { activeVoice.name = name; persistStore(); }
+		if (activeVoice) { activeVoice.name = freeVoiceName(name, store.voices, activeVoice.id); persistStore(); }
 	}
 
 	function deleteActiveVoice() {
@@ -449,7 +435,7 @@
 		const idx = store.voices.findIndex((v) => v.id === store.activeId);
 		if (idx === -1) return;
 		store.voices.splice(idx, 1);
-		const next = store.voices[0];
+		const next = voiceAfterDelete(store.voices, idx);
 		store.activeId = next.id;
 		profile = { ...next.formants };
 		resetFlow(hasAnyReadings(profile) ? 'summary' : 'welcome');
@@ -685,7 +671,7 @@
 			$state.snapshot(activeVoice?.characteristics) as VoiceCharacteristics | undefined,
 			// `updatedAt` is read so every write re-publishes; the value sent is the
 			// readings' own date, `calibratedAt`, which Insights prints (desk, 2026-09-30).
-			activeVoice?.updatedAt && (activeVoice.calibratedAt ?? activeVoice.updatedAt),
+			activeVoice?.updatedAt && (activeVoice.calibratedAt ?? (hasAnyReadings(activeVoice.formants) ? activeVoice.updatedAt : undefined)),
 			$state.snapshot(activeVoice?.intake) as IntakeAnswers | undefined,
 			{ voiceType, voiceTypeSpecific: activeVoice?.voiceTypeSpecific, voiceTypeOther: activeVoice?.voiceTypeOther }
 		);

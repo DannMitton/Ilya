@@ -30,6 +30,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
+import { detect } from './detector';
 import {
 	assessReadiness,
 	bandPower,
@@ -249,6 +250,18 @@ describe('assessReadiness end to end, on synthetic audio', () => {
  * built from room noise contains no voice, so the only honest verdict about its
  * fry is that there was not one.
  */
+describe('the fry rate is the one the detector judges (N.204 unit i, D1)', () => {
+	it('reads a normal fry as normal though some pulses were too weak to pick', () => {
+		const sr = 44100, n = Math.floor(sr * 2.0);
+		const fry = fryPulses(n, sr, 30, 1);
+		for (let i = Math.floor(sr * 0.8); i < Math.floor(sr * 1.12); i++) fry[i] *= 0.02;
+		const det = detect(add(fry, noise(n, 1e-4)), sr);
+		expect(det.accept).toBe(true);
+		expect(det.rateHz!).toBeGreaterThan(28);
+		expect(classifyFryRate(det.rateHz)).toBe('clear');
+	});
+});
+
 describe('the presence veto: a room is not a fry', () => {
 	it('classifyFryPresence reads the placeholder floor, and abstains above nothing', () => {
 		expect(classifyFryPresence(null)).toBeNull();
