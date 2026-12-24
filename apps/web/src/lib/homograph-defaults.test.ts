@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { loadRealDictionary } from './french-gloss-repertoire.measure';
+import { resolveCardGloss } from './gloss-resolve';
 import { processText } from './pipeline';
 
 let dictionary: Record<string, any>;
@@ -35,6 +36,15 @@ describe('the default reading', () => {
 		for (const [word, d] of Object.entries(DEFAULTS as Record<string, { s: number; l: string }>)) {
 			const first = dictionary[word][0];
 			expect([word, first.s, first.l]).toEqual([word, d.s, d.l]);
+		}
+	});
+
+	it('lane 183: вина́, guilt, has its French, and so do вину́ and вине́, whose headword it is', () => {
+		const guilt = dictionary['вина'].find((e: any) => e.s === 1 && e.l === 'вина');
+		expect([guilt.f, guilt.F]).toEqual(['culpabilité, faute', 'culpabilité, faute']);
+		for (const form of ['вину', 'вине']) {
+			const entry = dictionary[form].find((e: any) => e.s === 1 && e.l === 'вина');
+			expect(resolveCardGloss(entry, form, 'fr')?.text).toBe('culpabilité, faute');
 		}
 	});
 });

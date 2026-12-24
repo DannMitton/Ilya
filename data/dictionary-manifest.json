@@ -17,12 +17,12 @@
     "format": 1,
     "entries": 943106,
     "core": {
-      "file": "dictionary.core.100832bc.bin",
-      "bytes": 20119084,
-      "gzBytes": 3320932
+      "file": "dictionary.core.5bd1cbd9.bin",
+      "bytes": 20119136,
+      "gzBytes": 3320940
     },
     "gloss": {
-      "file": "dictionary.gloss.e8fda9e9.bin",
+      "file": "dictionary.gloss.5a8ef6fd.bin",
       "bytes": 15694044,
       "gzBytes": 2565917
     }
