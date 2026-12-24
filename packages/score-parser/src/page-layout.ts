@@ -28,10 +28,9 @@ import {
 	systemHead,
 	renderAnalyzedStaff,
 	layoutColumns,
-	tacetRuns,
 	type StaffRenderOptions,
 } from './staff-renderer';
-import { unitEnd } from './tacet-run';
+import { tacetRuns, unitEnd } from './tacet-run';
 import { keepGraceNotes } from './grace';
 import { keyDeclaredAt, outgoingKeyAfter } from './accidental-carry';
 import { chooseClef } from './clef-select';

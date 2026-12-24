@@ -41,12 +41,10 @@ import {
   CYR_FONT_SIZE,
   HYPHEN_HALF,
   layoutColumns,
-  meterDeclaredAt,
   METER_BARLINE_CLEAR_SP,
   METER_KEY_CLEAR_SP,
   METER_RUN_IN_SP,
   renderAnalyzedStaff,
-  tacetRuns,
   TURNING_CLEARANCE_SP,
   TURNING_COLOUR,
   TURNING_HEAD_SCALE,
@@ -59,6 +57,7 @@ import {
   TURNING_TRAIL_SP,
   type StaffRenderOptions,
 } from './staff-renderer';
+import { meterDeclaredAt, tacetRuns } from './tacet-run';
 
 // ── N.11: a hyphen's ink stays inside the gap ────────────────────────
 //
