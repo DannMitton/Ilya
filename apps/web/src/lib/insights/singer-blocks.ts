@@ -18,6 +18,7 @@ import type { Run } from './comment-sources';
 import type { RenderedComment } from './comment-text';
 import { readingList } from './further-reading';
 import { readingTopics, type EventPage } from './acoustic-event-text';
+import { learnPointers } from './learn-pointers';
 import type { InsightsModel, TessituragramModel, VerdictLine } from './insights';
 import { formatCycles, doseValue, type CycleDose, type CycleDoseSplit } from './singing-measures';
 import type { KeyLine, KeyWords } from './key-lines';
@@ -269,6 +270,8 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 		placeholders.has(c.comment.vowel) && (!!c.comment.resonance || !!c.comment.turn || (c.comment.challenges ?? []).some((ch) => ch === 'resonance' || ch === 'turn' || ch === 'closedU'));
 	// QUEUE row 130: the vowels each finding's placeholder sentence names, so the page prints each sentence once (below).
 	const phVowels = new Map<object, readonly string[]>();
+	/** What each observation is about, for its pointer to LEARN. */
+	const pointsTo = new Map<object, { vowels?: readonly string[]; cluster?: boolean }>();
 	const moment = (c: RenderedComment) => {
 		const m = {
 			tag: i.tagOf(c),
@@ -281,6 +284,7 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 			...(i.events?.joins.has(c.comment.eventId) ? { extra: i.events.joins.get(c.comment.eventId)! } : {}),
 		};
 		if ('placeholder' in m && m.placeholder) phVowels.set(m, [c.comment.vowel]);
+		pointsTo.set(m, { vowels: [c.comment.vowel] });
 		return m;
 	};
 	// Lane 120: the acoustic-event notes sit among the comments in performance order, each at its first place.
@@ -289,11 +293,13 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 			const m = moment(c);
 			const block = { kind: 'comment', ...m } as Block;
 			if (phVowels.has(m)) phVowels.set(block, phVowels.get(m)!);
+			pointsTo.set(block, pointsTo.get(m)!);
 			return { order: c.comment.order, block };
 		}),
 		...(i.events?.notes ?? []).map((n) => {
 			const block = { kind: 'event', paragraphs: n.paragraphs, ...(n.placeholder ? { placeholder: n.placeholder, dashed: true } : {}), ...(n.close ? { close: n.close } : {}) } as Block;
 			if (n.placeholder) phVowels.set(block, n.placeholderVowels ?? []);
+			pointsTo.set(block, { vowels: n.vowels, cluster: n.softCluster });
 			return { order: n.order, block };
 		}),
 	];
@@ -308,6 +314,20 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 		if (!vowels) continue;
 		if (vowels.length > 0 && vowels.every((v) => named.has(v))) delete (b as { placeholder?: string }).placeholder;
 		else vowels.forEach((v) => named.add(v));
+	}
+	// THE POINTERS TO LEARN, in the same walk: each passage once, on the first observation it serves (`learn-pointers.ts`).
+	const pointers = learnPointers(language);
+	for (const b of [...moments, ...moreMoments] as object[]) {
+		const about = pointsTo.get(b);
+		const pointer = about?.cluster ? pointers.forCluster() : pointers.forVowels(about?.vowels ?? []);
+		if (!pointer) continue;
+		if ('paragraphs' in b) {
+			const paras = (b as { paragraphs: Run[][] }).paragraphs;
+			(b as { paragraphs: Run[][] }).paragraphs = [...paras.slice(0, -1), [...paras[paras.length - 1], { text: ' ' }, ...pointer]];
+		} else {
+			const m = b as { extra?: Run[] };
+			m.extra = m.extra ? [...m.extra, { text: ' ' }, ...pointer] : pointer;
+		}
 	}
 	const hiddenNotes = i.hiddenBySettings + (i.events?.hidden ?? 0);
 	if (hiddenNotes > 0) {

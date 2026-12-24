@@ -15,6 +15,8 @@ import { COMMENT_DEFAULTS, isTreble, noteComments, noteFacts, selectComments, ty
 import { acousticEvents, withoutReplaced } from './acoustic-events';
 import { eventPage, type EventPage } from './acoustic-event-text';
 import { demandKey } from './explain-once';
+import type { SungSyllable } from '$lib/analysis/sung-syllables';
+import { consonantClusters } from './clusters';
 
 export interface CommentsWithEventsInput {
 	notes: readonly NoteCondition[];
@@ -29,6 +31,8 @@ export interface CommentsWithEventsInput {
 	barOf: (measureIndex: number) => string;
 	placeholders?: readonly string[];
 	generic?: boolean;
+	/** The song's syllables as sung (`analysis/sung-syllables.ts`), for the cluster note; absent prints none. */
+	syllables?: readonly SungSyllable[];
 	/** Which comments the page keeps (today: not treble, and spoken). */
 	keep: (c: NoteComment) => boolean;
 }
@@ -51,6 +55,7 @@ export function commentsWithEvents(o: CommentsWithEventsInput): { selection: Com
 		commentIds: new Set(pool.filter((c) => c.kinds.length > 0).map((c) => c.eventId)),
 		placeholders: new Set(o.placeholders ?? []),
 		generic: o.generic,
+		clusters: consonantClusters(o.syllables ?? []),
 	});
 	const budget = Math.max(0, COMMENT_DEFAULTS.budget - events.budgetSlots);
 	const selection = selectComments(pool, { phraseCount: new Set(o.notes.map((n) => n.phrase.index)).size, defaults: { ...COMMENT_DEFAULTS, budget }, groupBy: demandKey });

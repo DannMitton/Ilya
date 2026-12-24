@@ -43,6 +43,9 @@
  * shares and seconds move. No other string moved. Checked by `LANE120_DUMP` on the tree and on the tree with those two files at 8fdba4b6.
  * LANE 181 (homograph defaults, 2026-12-22) moved 16 hashes, 8 (b) and 8 (c), the four Tchaikovsky op. 38 no. 3 scores only: моря now
  * reads мо́ря, so vowel time shares and seconds move. Checked by `LANE120_DUMP` on base 9fb9ddce and the tree.
+ * LANE 197 (2026-12-24) moved 48 hashes, 24 (b) and 24 (c), by additions only: a pointer to LEARN at the end of a note (`learn-pointers.ts`),
+ * and, in the Tchaikovsky op. 38 no. 3 scores, the consonant-cluster note (`clusters.ts`) with Grayson 2012 in Further reading. No other string
+ * moved, and every (a) hash held. Checked by `LANE120_DUMP` on base fd5287b8 and the tree.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
@@ -63,6 +66,7 @@ import { commentsWithEvents } from './acoustic-event-page';
 import { renderComments, songSeed, speaks, type RenderedComment } from './comment-text';
 import { explainOnce } from './explain-once';
 import { sungReading, sungWatchList, verseBars } from '$lib/analysis/sung-reading';
+import { sungSyllables } from '$lib/analysis/sung-syllables';
 import { buildInsights, formatSeconds, formatSecondsFine, formatTempo, printsNoFindingsLine, secondsPerQuaver, verdictLine, type PhonationSection } from './insights';
 import { cycleDoseSplit } from './singing-measures';
 import { firstOutsideRange, longestAboveSecondo, vowelTurns } from './singer-page';
@@ -161,6 +165,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 		barOf: (k) => verses.tag(analysisScore.measures[k]?.number || String(k + 1), k),
 		placeholders,
 		generic: adapted.generic,
+		syllables: sungSyllables(sung),
 		keep: (c) => !c.treble && speaks(c),
 	});
 	const selection = run.selection;

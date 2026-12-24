@@ -4344,7 +4344,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				{drawnUnderlay}
 				openSyllabification={doc.openSyllabification}
 				onaddrange={() => openStation('describe', 'range')}
-				links={{ shares: voiceSeam?.voices.length ? () => openStation('insights') : undefined, record: () => openVoice('record'), recordKey: recordDoorKey(usableReadingCount(voiceFormants)), input: openInput, voice: openVoiceBand }}
+				links={{ shares: voiceSeam?.voices.length ? () => openStation('insights') : undefined, record: () => openVoice('record'), recordKey: recordDoorKey(usableReadingCount(voiceFormants)), input: openInput, voice: openVoiceBand, learn: (id) => { handleTabChange('learn'); handleHeadingNavigate(id); } }}
 				{keyRuler}
 				octaveReading={doc.octaveReading}
 				ontoggleoctave={clefUi.toggle}

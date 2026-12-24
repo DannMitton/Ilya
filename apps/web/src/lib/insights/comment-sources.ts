@@ -39,6 +39,14 @@ export interface CitedRow {
 }
 
 export const ROWS: Record<string, CitedRow> = {
+	// Read from the library PDF for the cluster note, 2026-12-24 (printed p. 310 is PDF p. 326). "Pushed to the right" is Grayson's own quoted phrase.
+	'GRL-310': {
+		id: 'GRL-310',
+		work: 'grayson2012',
+		pages: [310, 310],
+		heading: null,
+		quote: 'singers should work towards pronouncing consonantal clusters quickly and lightly.',
+	},
 	'MIL04-028': {
 		id: 'MIL04-028',
 		work: 'miller2004',

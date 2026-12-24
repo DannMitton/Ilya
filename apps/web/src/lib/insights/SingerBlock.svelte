@@ -70,7 +70,7 @@
 
 <!-- Lane 151: a run with `jump` is "bar 11", a link to the observation it names (`observation-jump.ts`). A span with the link role, not an
      <a href>: no URL can name the entry (the pane draws it more than once), and print must gain no link. It prints as plain text. -->
-{#snippet runs(list: Run[])}{#each list as r, j (j)}{#if r.jump}<span class="jump-link" role="link" tabindex="0" onclick={(e) => jumpToObservation(e.currentTarget, r.jump!)} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); jumpToObservation(e.currentTarget, r.jump!); } }}>{@render prose(r.text)}</span>{:else if r.title}<em>{r.text}</em>{:else if r.sub}<sub>{r.text}</sub>{:else}{@render prose(r.text)}{/if}{/each}{/snippet}
+{#snippet runs(list: Run[])}{#each list as r, j (j)}{#if r.jump}<span class="jump-link" role="link" tabindex="0" onclick={(e) => jumpToObservation(e.currentTarget, r.jump!)} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); jumpToObservation(e.currentTarget, r.jump!); } }}>{@render prose(r.text)}</span>{:else if r.learn}<a class="learn-link" href="#{r.learn}" onclick={(e) => { if (links?.learn) { e.preventDefault(); links.learn(r.learn!); } }}>{@render prose(r.text)}</a>{:else if r.title}<em>{r.text}</em>{:else if r.sub}<sub>{r.text}</sub>{:else}{@render prose(r.text)}{/if}{/each}{/snippet}
 
 {#snippet keyLine(l: { text: string; stop?: KeyChoice })}<p class="forward">{@render rich(l.text)}{#if l.stop && ontry}{' '}<button type="button" class="try-key" onclick={() => ontry?.(l.stop!)}>{T('insights.tryKey')}</button>{/if}</p>{/snippet}
 
@@ -601,12 +601,14 @@
 		cursor: pointer;
 	}
 	/* Lane 151: "bar 11", the pointer's link. No padding or border, so the measured lines and the pages are the same. */
-	.jump-link {
+	.jump-link,
+	.learn-link {
 		color: var(--rose-ink);
 		text-decoration: underline;
 		cursor: pointer;
 	}
-	.jump-link:focus-visible {
+	.jump-link:focus-visible,
+	.learn-link:focus-visible {
 		outline: 2px solid var(--rose-ink);
 		outline-offset: 2px;
 		border-radius: 3px;
@@ -704,7 +706,8 @@
 		}
 
 		.offer-link,
-		.jump-link {
+		.jump-link,
+		.learn-link {
 			text-decoration: none;
 			color: inherit;
 		}

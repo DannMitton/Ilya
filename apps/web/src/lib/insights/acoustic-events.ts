@@ -69,7 +69,8 @@ export const ON_TURN_CENTS = CROSSING_TOLERANCE_CENTS;
 
 // ── Voice types ──────────────────────────────────────────────────────
 
-export type EventItem = 'whoop' | 'handoff' | 'mezzoPlace' | 'colour' | 'tenorClose' | 'leap';
+/** `cluster` is not acoustic: the consonant-cluster note (`clusters.ts`) prints among these, so it shares their page and Further reading. */
+export type EventItem = 'cluster' | 'whoop' | 'handoff' | 'mezzoPlace' | 'colour' | 'tenorClose' | 'leap';
 export type WhoopCue = 'treble' | 'men' | 'none';
 
 export interface Landmarks {
@@ -112,6 +113,7 @@ export function landmarksFor(voiceType: string | undefined, profile: VoiceProfil
 
 /** Which Q6 topic hides each item (DESK, answer 5 to Step 0). The whoop note and item 8 answer to none, as comment 3. */
 export const EVENT_TOPIC: Record<EventItem, IntakeTopic | null> = {
+	cluster: null,
 	whoop: null,
 	handoff: 'passaggi',
 	mezzoPlace: 'passaggi',

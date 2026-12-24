@@ -16,6 +16,7 @@ import { shortCitations, type Run } from './comment-sources';
 import { EVENT_CITATIONS, type EventLine } from './acoustic-event-sources';
 import { ACOUSTIC_CLOSE_VOWELS, EVENT_TOPIC, type AcousticEvents, type EventItem, type Place } from './acoustic-events';
 import { MEZZO_ZONE_PITCHES } from './acoustic-events';
+import type { Cluster } from './clusters';
 
 /** One printed note: its item, where it sits in performance order, and its paragraphs. */
 export interface EventNote {
@@ -28,6 +29,9 @@ export interface EventNote {
 	placeholderVowels?: string[];
 	/** The pointer and the pencil, once per section, on the last note: drawn after its placeholder sentence and outside its dashed rule, since they close the section, not the finding. */
 	close?: Run[];
+	/** The vowels the note is about, for its pointer to LEARN; a cluster note has none and sets `softCluster` where a soft consonant is in one. */
+	vowels?: string[];
+	softCluster?: true;
 	/** Every row the note cites, for Further reading. */
 	rows: string[];
 	/** The bars it names, for its Further reading topic. */
@@ -63,6 +67,8 @@ export interface EventPageInputs {
 	/** Vowels whose fR1 is a placeholder on this page. */
 	placeholders?: ReadonlySet<string>;
 	generic?: boolean;
+	/** The song's long consonant clusters (`clusters.ts`), which print as one note. */
+	clusters?: readonly Cluster[];
 }
 
 const fill = (s: string, vars: Record<string, string | number>) => Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s);
@@ -171,7 +177,7 @@ export function eventPage(i: EventPageInputs): EventPage {
 		placesPrinted += places.reduce((n, p) => n + p.heads.length, 0);
 		const ph = placeholderOf(places, i);
 		const paragraphs = [...(lead.length ? [space(onceCited(lead))] : []), space(onceCited(sentences))];
-		notes.push({ item, order: places[0].order, paragraphs, ...(ph ? { placeholder: ph, placeholderVowels: placeholderVowelsOf(places, i) } : {}), rows: [...lead, ...sentences].flatMap((s) => [...s.rows]), bars });
+		notes.push({ item, order: places[0].order, paragraphs, vowels: [...new Set(places.flatMap((p) => p.vowels))], ...(ph ? { placeholder: ph, placeholderVowels: placeholderVowelsOf(places, i) } : {}), rows: [...lead, ...sentences].flatMap((s) => [...s.rows]), bars });
 	};
 	const line = (key: string, slot: EventLine | null, bars: string[] | null, vars: Record<string, string> = {}, question = false): Sentence => {
 		const text = bars ? placed(key, bars, language, vars) : fill(T(key), vars);
@@ -252,6 +258,32 @@ export function eventPage(i: EventPageInputs): EventPage {
 		]);
 	}
 
+	// THE CLUSTER NOTE: one for the song, at its first cluster, each distinct cluster named once with its bars.
+	if (i.clusters?.length) {
+		const named = new Map<string, { c: Cluster; bars: string[] }>();
+		for (const c of i.clusters) {
+			const words = c.words.join(' ');
+			const seen = named.get(`${c.ipa} ${words.toLowerCase()}`);
+			const bar = i.barOf(c.measureIndex);
+			if (!seen) named.set(`${c.ipa} ${words.toLowerCase()}`, { c, bars: [bar] });
+			else if (!seen.bars.includes(bar)) seen.bars.push(bar);
+		}
+		const places = [...named.values()].map(({ c, bars }) =>
+			fill(T(bars.length > 1 ? 'insights.event.cluster.place.many' : 'insights.event.cluster.place.one'), { ipa: c.ipa, words: c.words.join(' '), bars: joinList(bars, language) }),
+		);
+		const sentences = [line([...named.values()].reduce((n, p) => n + p.bars.length, 0) === 1 ? 'insights.event.cluster.lead.once' : 'insights.event.cluster.lead.many', null, null, { places: joinList(places, language) }), line('insights.event.cluster.fact', 'cluster.fact', null), line('insights.event.cluster.question', null, null, {}, true)];
+		questions++;
+		placesPrinted += i.clusters.length;
+		notes.push({
+			item: 'cluster',
+			order: i.clusters[0].order,
+			paragraphs: [space(sentences.map((s) => s.runs))],
+			...(i.clusters.some((c) => c.soft) ? { softCluster: true as const } : {}),
+			rows: sentences.flatMap((s) => [...s.rows]),
+			bars: [...new Set([...named.values()].flatMap((n) => n.bars))],
+		});
+	}
+
 	notes.sort((a, b) => a.order - b.order);
 	if (notes.length > 0) {
 		const close: Run[][] = [];
@@ -266,7 +298,7 @@ export function eventPage(i: EventPageInputs): EventPage {
 		const ids = new Set(ringedPlaces.flatMap((p) => p.heads.map((h) => h.f.note.eventId)));
 		ringed = { ids, ...(ids.size === 1 ? { one: { vowel: ringedPlaces[0].vowels[0], bar: barsOf(ringedPlaces, i)[0] } } : {}) };
 	}
-	const budgetSlots = notes.filter((n) => n.item !== 'whoop').length;
+	const budgetSlots = notes.filter((n) => n.item !== 'whoop' && n.item !== 'cluster').length;
 	return { notes, joins, hidden, budgetSlots, ...(ringed ? { ringed } : {}) };
 }
 

@@ -80,7 +80,7 @@
 	import type { OctaveReading, TempoChoice } from '$lib/library/types';
 	import { readingClef } from '$lib/score/clef-choice';
 	import { noScoreBlocks, notesBlock, singerBlocks, type PlacedBlock } from '$lib/insights/singer-blocks';
-	import type { InsightsLinks } from '$lib/insights/links'; import { partFocus } from './part-focus'; // a cut block's clipped copies take no Tab stop (lane 148)
+	import type { InsightsLinks } from '$lib/insights/links'; import { partFocus } from './part-focus'; import { sungSyllables } from '$lib/analysis/sung-syllables'; // a cut block's clipped copies take no Tab stop (lane 148)
 	import { breakOffsets, lineBoxes } from '$lib/insights/line-breaks';
 	import { chargeRiders, ridingSegment } from '$lib/insights/insights-geometry';
 	import { paginate, type Segment } from '$lib/insights/paginate';
@@ -219,7 +219,7 @@
 	/* Lane 120: the comments and the acoustic-event notes are chosen together (`acoustic-event-page.ts`): one cue per place, and the event notes share the budget. */
 	const commentRun = $derived(
 		commentNotes && analysisScore
-			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, score: analysisScore, language, barOf: (k) => verses.tag(analysisScore.measures[k]?.number || String(k + 1), k), placeholders, generic: adapted.generic, keep: (c) => !c.treble && speaks(c) })
+			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, score: analysisScore, language, barOf: (k) => verses.tag(analysisScore.measures[k]?.number || String(k + 1), k), placeholders, generic: adapted.generic, syllables: sung ? sungSyllables(sung, pairings, drawnUnderlay) : [], keep: (c) => !c.treble && speaks(c) })
 			: null,
 	);
 	const commentSelection = $derived(commentRun?.selection ?? null);

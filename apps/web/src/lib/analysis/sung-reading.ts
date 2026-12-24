@@ -35,7 +35,7 @@ import {
 	type VowelForEvent,
 } from '@ilya/score-parser';
 import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
-import { withPairedVowel, type DrawnUnderlay, type PairingMap } from '$lib/score/pairings';
+import { withPairedVowel, type DrawnUnderlay, type Pairing, type PairingMap } from '$lib/score/pairings';
 import { verseResolvers } from './verse-resolvers';
 import { resolveAdvice } from './advice-resolver';
 import { buildWatchList, type WatchList } from './watchlist';
@@ -58,6 +58,10 @@ export interface SungReading {
 	analysisScore: ParsedScore;
 	/** Each event's vowel, routed by its id to its verse. */
 	vowelResolver: VowelForEvent;
+	/** Each syllable's IPA from the score's words, at its onset, routed the same way; `placedAt` outranks it where the singer placed a syllable. */
+	ipaResolver: VowelForEvent;
+	/** The syllable the singer placed on an event, or undefined; a later verse has none. */
+	placedAt: (id: string, pairings?: PairingMap) => Extract<Pairing, { kind: 'syllable' }> | undefined;
 }
 
 /** A later pass's place, read from a derived id (`render-score.ts`, `derivedId`); 1 for a bare id. */
@@ -70,23 +74,28 @@ export function sungReading(readingScore: ParsedScore, o: SungReadingOptions): S
 		...(o.transcribedLines ? { transcribedLines: o.transcribedLines } : {}),
 	});
 	const first = withPairedVowel(verse1.vowel, o.pairings, o.drawnUnderlay);
-	const places = new Map<number, VowelForEvent>();
+	const places = new Map<number, { vowel: VowelForEvent; ipa: VowelForEvent }>();
 	for (let place = 2; place <= render.verses.length; place++) {
-		places.set(place, verseResolvers(readingScore, render.verses[place - 1], o.openSyllabification).resolvers.vowel);
+		places.set(place, verseResolvers(readingScore, render.verses[place - 1], o.openSyllabification).resolvers);
 	}
-	const vowelResolver: VowelForEvent = (ev) => {
+	const routed = (verse1Of: VowelForEvent, kind: 'vowel' | 'ipa'): VowelForEvent => (ev) => {
 		const place = PLACE.exec(ev.id);
-		if (!place) return first(ev);
+		if (!place) return verse1Of(ev);
 		const bare = { ...ev, id: ev.id.replace(/~v\d+/, '') };
-		if (render.liveVerse1Ids.has(ev.id)) return first(bare);
+		if (render.liveVerse1Ids.has(ev.id)) return verse1Of(bare);
 		const own = places.get(Number(place[1]));
-		return own ? own(bare) : first(bare);
+		return own ? own[kind](bare) : verse1Of(bare);
 	};
 	return {
 		render,
 		score: render.score,
 		analysisScore: scoreInPerformanceOrder(render.score).score,
-		vowelResolver: render.path === 'notated' ? first : vowelResolver,
+		vowelResolver: render.path === 'notated' ? first : routed(first, 'vowel'),
+		ipaResolver: render.path === 'notated' ? verse1.ipa : routed(verse1.ipa, 'ipa'),
+		placedAt: (id, pairings) => {
+			const p = pairings?.[PLACE.test(id) && render.liveVerse1Ids.has(id) ? id.replace(PLACE, '') : id];
+			return p?.kind === 'syllable' ? p : undefined;
+		},
 	};
 }
 

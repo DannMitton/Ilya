@@ -26,7 +26,8 @@ export type EventLine =
 	| 'tenorClose.fact'
 	| 'tenorClose.question'
 	| 'leap.fact'
-	| 'leap.question';
+	| 'leap.question'
+	| 'cluster.fact';
 
 /**
  * The rows each line cites, by row id in `ROWS`, from the desk's file `docs/sessions/citations-lane-120_r1_2026-12-09.md`.
@@ -64,6 +65,7 @@ export const EVENT_CITATIONS: Record<EventLine, readonly string[]> = {
 	'tenorClose.question': ['L120-MIL93-042', 'L120-MIL93-045', 'L120-MIL93-046', 'L120-MIL93-047'],
 	'leap.fact': ['L120-BOZ10-295-leap'],
 	'leap.question': ['L120-BOZ10-295-leap'],
+	'cluster.fact': ['GRL-310'],
 };
 
 /** Slots still waiting for a row, with what they wait for. Empty since the desk's citation file (2026-12-09). */

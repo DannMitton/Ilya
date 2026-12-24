@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,484 keys.
+   This file holds 1,492 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -45,7 +45,7 @@
    group.          3  the drawer's band names: lib/components/Drawer/Drawer.svelte (LEGACY KEY: `group.scoreMarkup`)
    guide.          5  lib/components/Reading/GuideSources.svelte, lib/components/Drawer/Drawer.svelte
    input.          8  lib/components/Drawer/IntakePanel.svelte
-   insights.     229  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
+   insights.     237  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
    inspector.     62  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
    intake.        54  lib/components/Drawer/IntakePanel.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           38  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
@@ -2267,6 +2267,15 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.event.readingTopic.one': { en: 'Bar {bars}:', fr: 'Mesure {bars}\u00a0:' }, // DESK DRAFT: an event note's topic in Further reading
 	'insights.event.readingTopic.many': { en: 'Bars {bars}:', fr: 'Mesures {bars}\u00a0:' }, // DESK DRAFT
 	'insights.event.readingTopic.song': { en: 'This song:', fr: 'Cette pièce\u00a0:' }, // DESK DRAFT: the topic of the mezzo share line when it prints alone
+	// The consonant-cluster note (`insights/clusters.ts`) and the pointers to LEARN (`insights/learn-pointers.ts`), lane 197. DRAFTS, NOT RULED.
+	'insights.event.cluster.lead.once': { en: 'In this song, four or more consonants sound in a row in one place: {places}.', fr: 'Dans cette pièce, quatre consonnes ou plus se suivent à un seul endroit\u00a0: {places}.' }, // DRAFT
+	'insights.event.cluster.lead.many': { en: 'In this song, four or more consonants sound in a row in more than one place: {places}.', fr: 'Dans cette pièce, quatre consonnes ou plus se suivent à plusieurs endroits\u00a0: {places}.' }, // DRAFT
+	'insights.event.cluster.place.one': { en: '[{ipa}] in {words} (bar {bars})', fr: '[{ipa}] dans {words} (mesure {bars})' }, // DRAFT
+	'insights.event.cluster.place.many': { en: '[{ipa}] in {words} (bars {bars})', fr: '[{ipa}] dans {words} (mesures {bars})' }, // DRAFT
+	'insights.event.cluster.fact':      { en: 'Grayson advises working toward quick, light clusters, as close to the next vowel as possible, with enough time to sound clearly as the legato line continues.', fr: 'Grayson conseille de viser des groupes de consonnes rapides et légers, le plus près possible de la voyelle suivante, avec assez de temps pour sonner clairement, tout en gardant la ligne vocale liée.' }, // DRAFT, paraphrasing Grayson 2012, p. 310
+	'insights.event.cluster.question':  { en: 'What helps your line carry through these consonants?', fr: 'Qu\u2019est-ce qui aide votre ligne à traverser ces consonnes?' }, // DRAFT
+	'insights.learn.vowel':             { en: 'For more on {vowels}, see “{heading}” in LEARN.', fr: 'Pour en savoir plus sur {vowels}, voyez «\u00a0{heading}\u00a0» dans les LEÇONS.' }, // DRAFT
+	'insights.learn.cluster':           { en: 'For more on soft consonants in clusters, see “{heading}” in LEARN.', fr: 'Pour en savoir plus sur les consonnes molles dans les groupes, voyez «\u00a0{heading}\u00a0» dans les LEÇONS.' }, // DRAFT
 	// Rows 22 and 23.
 	'insights.r2.pieceTessitura':  { en: 'this piece’s tessitura',   fr: 'la tessiture de la pièce' },
 	'insights.r2.yourTessitura':   { en: 'your comfortable working zone, typed',         fr: 'votre zone de travail confortable, telle que vous l’avez indiquée' },
