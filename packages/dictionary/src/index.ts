@@ -37,6 +37,12 @@ export {
   restoreCasing,
 } from './poetic-normalizer';
 
+// Old and poetic forms that take their stress from the listed form they stand for
+export { wordTwin } from './word-twins';
+
+// The exact-word list: stresses nothing general finds, each with its source
+export { exactWord, EXACT_WORDS } from './exact-words';
+
 // Pre-1918 orthography normalisation (N.12)
 // `modernisePreReform` is the intake entry point and returns one form or null.
 export {

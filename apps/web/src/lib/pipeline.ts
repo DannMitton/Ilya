@@ -46,7 +46,7 @@ import { markLatinWords } from './latin';
 import { adoptOldEnding, lookupOnlyTwinFor, stripForLookup } from './old-spelling';
 
 import type { WordStackData, LineData, ProcessTextOptions, UserStressOverride, YoToggle } from './types';
-import { joinAfterNe } from './ne-join'; import { applyContextReadings, withContextYo } from './context-reading'; import { restoreVse, vseGloss, type VseMark } from './vse-yo';
+import { joinAfterNe } from './ne-join'; import { applyContextReadings, withContextYo } from './context-reading'; import { settleStress } from './settled-stress'; import { restoreVse, vseGloss, type VseMark } from './vse-yo';
 import { applyYoToggles } from './yo-swap';
 import { rhymeReading, stampRhymePartner } from './rhyme-reading'; import { keepRhymingE } from './rhyme-yo';
 import { autoDetectBoundaries } from './boundaries';
@@ -582,7 +582,7 @@ function buildPreTranscribeWord(rawWord: string, suppressYoRestore: boolean = fa
 function buildResolvedWord(rawWord: string, suppressYoRestore: boolean = false, prev?: string): PreTranscribeWord {
   // Normalize NFC so precomposed ё is preserved, then strip combining acutes
   const rawNormalized = rawWord.normalize('NFC').replace(/\u0301/g, '');
-  const { modernisedCandidate, modernisedForm, word, bareWord, lookup, twin, normalizedToForm } = withContextYo(readSpelling(rawNormalized), prev, (w) => GraysonEngine.lookupStress(w)); // «в моем» reads моём (`context-reading.ts`)
+  const { modernisedCandidate, modernisedForm, word, bareWord, lookup, twin, normalizedToForm } = settleStress(withContextYo(readSpelling(rawNormalized), prev, (w) => GraysonEngine.lookupStress(w))); // «в моем» reads моём (`context-reading.ts`)
   const preReformSource = modernisedForm !== null ? rawNormalized : null;
 
   //   AND WHEN THE GATE DECLINES, ABSTAIN. Dann ruled on 2026-08-08 that a printed

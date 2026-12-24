@@ -1,0 +1,59 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { beforeAll, describe, expect, it } from 'vitest';
+import { countModernVowelLetters, EXACT_WORDS, lookupFullEntry, normalizePoetic, wordTwin } from '@ilya/dictionary';
+import { GraysonEngine } from '@ilya/phonology';
+import { processText } from './pipeline';
+import { loadShippedDictionary } from './shipped-dictionary.support';
+
+/**
+ * Every word that has been on the exact list, and some the rules answer, with its stress marked. An entry leaves `exact-words.ts`
+ * when a general rule or a larger dictionary takes the word over; its line HERE stays, so the word can never go wrong again.
+ */
+const WORDS = readFileSync(join(__dirname, 'settled-stress.words.txt'), 'utf8').trim().split('\n');
+const plain = (w: string) => w.replaceAll('\u0301', '');
+const markOf = (w: string) => countModernVowelLetters(w.slice(0, w.includes('\u0301') ? w.indexOf('\u0301') : w.toLowerCase().indexOf('ё') + 1)) - 1;
+const read = (text: string) => processText(text).flatMap((l) => l.words);
+
+beforeAll(() => { loadShippedDictionary(); });
+
+describe('a word nothing general finds a stress for', () => {
+	it('prints its stress, for every word ever settled', () => {
+		const wrong = WORDS.map((w) => ({ w, got: read(plain(w))[0] }))
+			.filter(({ w, got }) => got.stressIndex !== markOf(w) || !got.ipaDisplay.includes('ˈ'))
+			.map(({ w, got }) => `${w}: ${got.stressIndex} ${got.ipaDisplay}`);
+		expect(wrong).toEqual([]);
+	});
+
+	it('has every exact entry in that record', () => {
+		expect(EXACT_WORDS.map(([w]) => w).filter((w) => !WORDS.includes(w))).toEqual([]);
+	});
+
+	it('is on the exact list only while the dictionary and the rules cannot answer it', () => {
+		const idle = EXACT_WORDS.map(([w]) => w).filter((entry) => {
+			const w = plain(entry).toLowerCase();
+			const spellings = [w, w.replaceAll('ё', 'е')];
+			// A rule that would answer WRONGLY is a reason to keep the entry (гнуся́, from гнусить, not from гнусь).
+			return spellings.some((s) => (GraysonEngine.lookupStress(s)?.stress ?? -1) >= 0 || wordTwin(s, lookupFullEntry)?.stress === markOf(entry))
+				|| normalizePoetic(w).some((s) => GraysonEngine.lookupStress(s));
+		});
+		expect(idle).toEqual([]);
+	});
+
+	it('restores a ё the print leaves out, and shows it as restored', () => {
+		const [word] = read('Залетных');
+		expect([word.cyrillic, word.stressSource, word.stressIndex]).toEqual(['Залётных', 'yo-restored', 1]);
+	});
+
+	it('takes the meaning of the listed form', () => {
+		expect(read('счастием')[0].gloss).toBe(read('счастьем')[0].gloss);
+	});
+
+	it('leaves a clitic, an unknown word, and an undecided word as they were', () => {
+		for (const w of ['передо', 'подо', 'возговорит', 'бармаглотами']) expect(read(w)[0].ipaDisplay, w).not.toContain('ˈ');
+	});
+
+	it('gives the parts of a hyphenated word their stresses', () => {
+		expect(read('Приютно-мирный')[0].ipaDisplay).toBe('prʲi ˈjut nʌ ˈmʲir nɨj');
+	});
+});
