@@ -19,6 +19,7 @@
  * file is evidence of anything.
  */
 
+import { SWEEP_MS } from './clock';
 import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers } from './session';
 import type { Vowel, VoiceType, CalibratedFormant } from './types';
 import {
@@ -157,7 +158,7 @@ export class StubCaptureSession implements CaptureSession {
 		this.active = true;
 
 		const stableDelay = 500 + Math.random() * 500; // 500 to 1000 ms to stable fry
-		const completeDelay = stableDelay + 3000; // plus the fixed 3.0 s sweep
+		const completeDelay = stableDelay + SWEEP_MS; // plus the fixed sweep
 		const outcome = this.outcomeFor?.(vowel) ?? this.forced ?? defaultOutcome(vowel);
 
 		this.timers.push(

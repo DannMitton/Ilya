@@ -54,7 +54,7 @@ describe('the sound stays on this device', () => {
 		const text = readFileSync(join(LIB, 'voice', 'engine', 'live.ts'), 'utf8');
 		const from = [...text.matchAll(/^(?:import|export)[^;]*?from\s+'([^']+)'/gms)].map((m) => m[1]);
 		const bare = [...text.matchAll(/^import\s+'([^']+)'/gm)].map((m) => m[1]);
-		expect([...from, ...bare].sort()).toEqual(['./analyze', './capture-file', './detector', './errors', './extract', './readiness', './session', './types']);
+		expect([...from, ...bare].sort()).toEqual(['./analyze', './capture-file', './clock', './detector', './errors', './extract', './readiness', './session', './types']);
 	});
 
 	it('the session’s contract and the take’s record name no audio type: the session hands out numbers, never audio', () => {

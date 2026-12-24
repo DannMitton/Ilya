@@ -97,18 +97,16 @@ import {
 } from './readiness';
 import { runCapture, type CaptureOutcome, type Picker } from './analyze';
 import { captureFileEnabled, holdCapture } from './capture-file';
+import { GATE_WINDOW_MS, MIC_FAILURES, SWEEP_MS } from './clock';
 import type { ExtractTrace } from './extract';
 
 /** Preferred capture rate; the engine's FFT constants assume 44.1/48 kHz. */
 const TARGET_SR = 48000;
-/** Live-gate analysis window: 8 pulses at the 20 Hz floor need 0.4 s; 1.0 s gives margin. */
-const GATE_WINDOW_S = 1.0;
+const GATE_WINDOW_S = GATE_WINDOW_MS / 1000;
 /** Live-gate evaluation cadence. */
 const GATE_HOP_MS = 250;
 /** Audio kept from before the stable-fry confirm (the gate-settling window, spec §2). */
 const PREROLL_S = 0.5;
-/** The fixed sweep the capture screen's bar paces (spec §2). */
-const SWEEP_S = 3.0;
 /** Fixed trim from each end of the recorded buffer at analysis time (spec §2). */
 const TRIM_S = 0.5;
 /** Rolling retention while listening; keeps the 5 s ceiling unreachable. */
@@ -179,9 +177,6 @@ function dbg(...args: unknown[]): void {
 function fmt(x: number | null, digits = 2): string {
 	return x === null || Number.isNaN(x) ? 'n/a' : x.toFixed(digits);
 }
-
-/** The failures that release the microphone even inside a visit: there is nothing live to keep. */
-const MIC_FAILURES: readonly string[] = ['MIC_PERMISSION_DENIED', 'MIC_NOT_FOUND', 'NO_AUDIO_INPUT'];
 
 /** Map a getUserMedia rejection onto the locked CaptureError vocabulary. */
 function mapMicError(e: unknown): CaptureError {
@@ -593,7 +588,7 @@ export class LiveCaptureSession implements CaptureSession {
 		this.trimToTail(Math.floor(PREROLL_S * this.sampleRate));
 		dbg('stable fry confirmed; sweep started');
 		this.handlers?.onStableFry();
-		this.stopTimer = setTimeout(() => this.finish(gen, vowel, voiceType), SWEEP_S * 1000);
+		this.stopTimer = setTimeout(() => this.finish(gen, vowel, voiceType), SWEEP_MS);
 	}
 
 	/**
