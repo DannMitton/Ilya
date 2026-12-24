@@ -31,6 +31,7 @@
  */
 
 import { greyscaleCanvasToPng } from './page-image';
+import { printedWords, type PrintedWord, type TextItemLike } from './printed-words';
 
 /** Thrown where the PDF cannot be opened or has no pages. */
 export class PdfUnreadableError extends Error {
@@ -122,6 +123,25 @@ function canvasIsBlank(
 	return true;
 }
 
+type Pdfjs = typeof import('pdfjs-dist');
+type PdfPage = import('pdfjs-dist').PDFPageProxy;
+
+/** The page's words as the PDF's own text, in the picture's pixels; none where the page holds a picture or invisible text, or cannot say. */
+async function wordsOnPage(pdfjs: Pdfjs, page: PdfPage, viewport: ReturnType<PdfPage['getViewport']>): Promise<PrintedWord[]> {
+	try {
+		const { OPS } = pdfjs;
+		const ops = await page.getOperatorList();
+		const pictures = new Set<number>([OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintImageMaskXObject, OPS.paintImageXObjectRepeat, OPS.paintImageMaskXObjectGroup, OPS.paintImageMaskXObjectRepeat, OPS.paintInlineImageXObjectGroup]);
+		const INVISIBLE = 3;
+		if (ops.fnArray.some((fn, i) => pictures.has(fn) || (fn === OPS.setTextRenderingMode && ops.argsArray[i]?.[0] === INVISIBLE))) return [];
+		const { items } = await page.getTextContent();
+		return printedWords(items.filter((i) => 'str' in i) as TextItemLike[], (x, y) => viewport.convertToViewportPoint(x, y) as number[]);
+	} catch (err) {
+		console.info(`[omr] the PDF's own text was not read: ${err instanceof Error ? err.message : String(err)}`);
+		return [];
+	}
+}
+
 /**
  * Rasterize a PDF to greyscale PNG ink, in page order.
  *
@@ -139,11 +159,14 @@ function canvasIsBlank(
  * cover-page search (`score/ingestion/first-staved-page.ts`) look at one page
  * at a time without opening the PDF again for each, and without rendering
  * pages after the one it wanted.
+ *
+ * `onWords`, when given, is told the words each page holds as text (`printed-words.ts`): none for a scan.
  */
 export async function rasterizePdf(
 	file: File,
 	maxPages?: number,
-	stop?: (ink: ArrayBuffer, page: number) => boolean | Promise<boolean>
+	stop?: (ink: ArrayBuffer, page: number) => boolean | Promise<boolean>,
+	onWords?: (page: number, words: PrintedWord[]) => void
 ): Promise<ArrayBuffer[]> {
 	const bytes = new Uint8Array(await file.arrayBuffer());
 
@@ -180,7 +203,12 @@ export async function rasterizePdf(
 	// fails the fallback `import()` too, and paints NOTHING: a correctly sized,
 	// entirely white page with no error thrown anywhere the app can see it. The
 	// trailing slash is required, because pdf.js appends filenames directly.
-	const task = pdfjs.getDocument({ data: bytes, wasmUrl: '/pdfjs-wasm/' });
+	//
+	// disableFontFace (lane 195): pdf.js draws an embedded font's letters from the outlines in the PDF, and never hands the font to the
+	// browser. In a typeset score the clefs, sharps, rests, flags, and noteheads are such letters. Where a browser does not take the
+	// font, it draws letters of a font of its own in their place, with no error, and the reader is given a page of the wrong signs. A scan holds none, so
+	// its picture is the same to the byte (25 pages of 11 songs compared).
+	const task = pdfjs.getDocument({ data: bytes, wasmUrl: '/pdfjs-wasm/', disableFontFace: true });
 	let doc: Awaited<typeof task.promise>;
 	try {
 		doc = await task.promise;
@@ -229,6 +257,7 @@ export async function rasterizePdf(
 					);
 				}
 				pages.push(await greyscaleCanvasToPng(canvas, ctx));
+				if (onWords) onWords(n, await wordsOnPage(pdfjs, page, viewport));
 				if (stop && (await stop(pages[pages.length - 1], n))) return pages;
 			} finally {
 				page.cleanup();

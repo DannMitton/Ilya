@@ -64,8 +64,10 @@ export const UNDERLAY_READER = 'underlay@9';
  * turned upright from its staff lines (`reader/page-orientation.ts`), and its long side is capped at 2,400 pixels. The band strip is cut
  * from the page as it is drawn NOW, so a reading kept from the unturned page would point at the wrong place on it: a reading kept
  * before `ink@1` is read again once. Lane 175's reader bump (`0.2.0-ilya.8`) spends the same re-read where both ship together.
+ * `ink@2` is lane 195: a typeset PDF's signs are drawn from its own outlines (`reader/page-pdf.ts`) and its words are taken from its own text
+ * (`reader/printed-words.ts`), so a reading kept before it is read again once.
  */
-export const PAGE_INK = 'ink@1';
+export const PAGE_INK = 'ink@2';
 
 /**
  * How a bar that does not add up is settled before the reading is kept (`join-pages.ts`). `bars@1` is lane 195: a metre change the piano's

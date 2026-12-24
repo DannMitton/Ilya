@@ -210,6 +210,8 @@ export interface UnderlayPage {
 	 * (lane 1, `carried-words.ts`). Absent where there are none, so the record of a page with none is as it was.
 	 */
 	carried?: LeftOutWord[];
+	/** A hyphen stands after the page's last syllable: its word goes on over the page turn (`page-turn-words.ts`). */
+	goesOn?: true;
 	/** The layout's `naturals`, for `applyUnderlay` to write. */
 	naturals?: number[];
 	stats: UnderlayStats;
@@ -482,11 +484,11 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			...(footOf !== null ? { foot: footOf } : {}),
 		});
 	});
-	const { words, leftOut } = sewWordsAndLeftOut(joinGaps(seats, verse, apart).seats);
+	const { words, leftOut, goesOn } = sewWordsAndLeftOut(joinGaps(seats, verse, apart).seats);
 	// Step 6's check on the page's sewn words, as written, now over EVERY sung note of the seated systems (N.135 step 5):
 	// a note with no syllable that is not a continuation is `no-syllable`. Counted, never repaired.
 	const textOf = new Map<number, string>();
 	for (const w of words) for (const y of w.syllables) if (!textOf.has(y.note)) textOf.set(y.note, y.text);
 	stats.counted.breaches = vowelsPerNote(sung.map((n) => ({ id: n.id, text: textOf.get(n.id) ?? null, continuation: n.continuation })));
-	return { systems, words, ...(leftOut.length > 0 ? { carried: leftOut } : {}), ...(layout.naturals ? { naturals: layout.naturals } : {}), stats };
+	return { systems, words, ...(goesOn ? { goesOn } : {}), ...(leftOut.length > 0 ? { carried: leftOut } : {}), ...(layout.naturals ? { naturals: layout.naturals } : {}), stats };
 }

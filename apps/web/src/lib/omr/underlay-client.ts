@@ -14,6 +14,7 @@ import { recognizeRow } from './underlay-recognize';
 import { extenderArm, looksOn } from './underlay-switch';
 import type { LookRows, UnderlayRequest, UnderlayResponse } from './underlay.worker';
 import type { Look } from './underlay-looks';
+import { printedWordsOf } from '../reader/printed-words';
 
 let worker: Worker | null = null;
 let nextId = 0;
@@ -71,6 +72,7 @@ export const readUnderlayInWorker: ReadUnderlay = makeUnderlayReader<Blob>({
 	prepare: prepareInWorker,
 	looks: looksInWorker,
 	recognize: recognizeRow,
+	printed: printedWordsOf,
 	seams,
 	arm: () => extenderArm(),
 	looksOn: () => looksOn(),
