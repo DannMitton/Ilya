@@ -3,7 +3,7 @@
  * refusals, and mutants on the tier order and the bracket rule. The dictionary and the slot count are stubs.
  */
 import { describe, expect, it } from 'vitest';
-import { applyProposals, crossCheck, distance, isClose, joinPieces, planJoin, type By, type JoinInput, type JoinRun, type SlotLike } from './poem-join';
+import { applyProposals, crossCheck, distance, isClose, joinPieces, mendStretches, planJoin, type By, type JoinInput, type JoinRun, type SlotLike } from './poem-join';
 
 const REAL = new Set(['мыла', 'средь', 'шумного', 'бала', 'в', 'тревоге', 'мирской', 'или', 'иль', 'дума', 'мысль', 'весел', 'день', 'тебя', 'люблю', 'грустно']);
 const VOWELS = /[аеёиоуыэюя]/giu;
@@ -236,5 +236,30 @@ describe('joinPieces: one printed word read as several (song trial, 2026-12-24)'
 	it('changes nothing where no letters add up', () => {
 		const r = joinedText('Не пой, красавица', 'Не пой, красавица, при мне');
 		expect(r).toEqual({ text: 'Не пой, красавица', joined: [], newIndex: [0, 1, 2] });
+	});
+});
+
+describe('mendStretches: spaces in the wrong places (song trial, 2026-12-24)', () => {
+	const words = new Set('в тревоге мирской суеты случайно тень безответная дума люблю ли я не знаю но кажется стан твой понравился мне тонкий грустный и звонкий с тех пор тебя'.split(' '));
+	const mend = (lyrics: string, poem: string, extra: Partial<JoinInput> = {}) => mendStretches({ lyrics, poem, slotsOf, isWord: (w) => words.has(w), ...extra });
+
+	it('parts words run together, and puts a misread word back together, note for note', () => {
+		const r = mend('случайно, вътревогемирской суеты', 'Случайно, в тревоге\nмирской суеты');
+		expect(r.text).toBe('случайно, в тревоге мирской суеты');
+		expect(r.joined.map((j) => [j.token, j.to])).toEqual([[1, 'в'], [2, 'тревоге'], [3, 'мирской']]);
+		expect(r.newIndex).toEqual([0, 3, 4]);
+		const q = mend('тень безъ ветот на. я; дума', 'тень безответная; дума');
+		expect(q.text).toBe('тень безответная; дума');
+		expect(q.newIndex).toEqual([0, 1, 1, 1, 1, 2]);
+	});
+	it('leaves a stretch whose vowels would move by a note, and one that adds a bare preposition', () => {
+		expect(mend('тебя Оя незна ю кажется', 'тебя я не знаю, но кажется').joined).toEqual([]);
+		expect(mend('и ввонкій тех пор', 'и звонкий с тех пор').joined).toEqual([]);
+	});
+	it('leaves the composer\'s own real word, a hand-typed piece, and a stretch a blank run cuts', () => {
+		expect(mend('стан суеты понра вился', 'стан твой понравился').text).toContain('суеты');
+		expect(mend('мне нон равил ся тонкий', 'мне понравился тонкий', { by: () => 'hand' as By }).joined).toEqual([]);
+		expect(mend('мне нон равил ся тонкий', 'мне понравился тонкий', { runs: [run({ afterWord: 1, beforeWord: 2 })] }).joined).toEqual([]);
+		expect(mend('мне нон равил ся тонкий', 'мне понравился тонкий').text).toBe('мне понравился тонкий');
 	});
 });

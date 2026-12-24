@@ -37,7 +37,7 @@ import type { LineData } from '$lib/types';
 import type { PairingMap } from '$lib/score/pairings';
 import type { BarRange } from '$lib/omr/unread-bars';
 import { tokenize } from './poem-compare';
-import { applyProposals, crossCheck, joinPieces, planJoin, type JoinInput, type JoinResult, type JoinRun, type SlotLike } from './poem-join';
+import { applyProposals, crossCheck, joinPieces, mendStretches, planJoin, type JoinInput, type JoinResult, type JoinRun, type SlotLike } from './poem-join';
 import { buildRuns, byFromScan, describeFailure, joinIsWord, slotsFor, tokenMapReport, tokensIn, type RunEvent } from './poem-join-wire';
 
 /** The quiet pause, as Lyrics typing has it. */
@@ -131,16 +131,35 @@ export class PoemJoin {
 		const by = byFromScan(lyrics, state.scanText, mine);
 		const slotsOf = deps.slotsOf ?? slotsFor;
 		// The words the scan read in pieces come first: every tier after them compares word with word.
-		const pieced = joinPieces({ lyrics, poem, by, slotsOf });
+		const isWord = deps.isWord ?? joinIsWord;
+		const pieces = joinPieces({ lyrics, poem, by, slotsOf });
+		const place = (index: readonly number[], text: string) => (token: number): number => index[token] ?? (token < 0 ? token : token - index.length + tokenize(text).length);
+		const fromPieces = place(pieces.newIndex, pieces.text);
+		const whole = new Map(pieces.joined.map((j) => [j.token, j]));
+		const printed = new Map(pieces.newIndex.map((to, from) => [to, from]));
+		const mended = mendStretches({
+			lyrics: pieces.text,
+			poem,
+			by: (i) => (whole.has(i) ? 'poem' : by(printed.get(i) ?? i)),
+			slotsOf,
+			isWord,
+			runs: runs.runs.map((r) => ({ ...r, afterWord: fromPieces(r.afterWord), beforeWord: fromPieces(r.beforeWord) })),
+		});
+		// Both passes as one: the joined words of the first moved to where the second left them.
+		const pieced = {
+			text: mended.text,
+			joined: [...pieces.joined.map((j) => ({ ...j, token: mended.newIndex[j.token] })), ...mended.joined].sort((a, b) => a.token - b.token),
+			newIndex: pieces.newIndex.map((i) => mended.newIndex[i]),
+		};
 		const oldIndex = new Map(pieced.newIndex.map((to, from) => [to, from]));
 		const rejoined = new Set(pieced.joined.map((j) => j.token));
-		const moved = (token: number): number => pieced.newIndex[token] ?? (token < 0 ? token : token - pieced.newIndex.length + tokenize(pieced.text).length);
+		const moved = place(pieced.newIndex, pieced.text);
 		const input: JoinInput = {
 			lyrics: pieced.text,
 			poem,
 			by: (i) => (rejoined.has(i) ? 'poem' : by(oldIndex.get(i) ?? i)),
 			slotsOf,
-			isWord: deps.isWord ?? joinIsWord,
+			isWord,
 			runs: runs.runs.map((r) => ({ ...r, afterWord: moved(r.afterWord), beforeWord: moved(r.beforeWord) })),
 		};
 		const plan = planJoin(input);

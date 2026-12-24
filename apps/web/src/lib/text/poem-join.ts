@@ -394,6 +394,130 @@ export function joinPieces(input: Pick<JoinInput, 'lyrics' | 'poem' | 'by' | 'sl
 	return { text: text + input.lyrics.slice(at), joined, newIndex };
 }
 
+/** The furthest a misread stretch may stand from the poem's words: edits over the longer side's letters. JUDGEMENT, set on the trial's readings. */
+export const STRETCH = 0.4;
+/** The longest stretch tried, in words, on either side, and the fewest letters one must hold: a short one agrees by chance. */
+const STRETCH_WORDS = 7;
+const STRETCH_LETTERS = 6;
+/** The share of the poem's vowels the reading must have, each in its own place. JUDGEMENT, as `STRETCH`. */
+const VOWELS_KEPT = 0.6;
+const VOWEL = /[аеиоуыэюя]/gu;
+
+/**
+ * A STRETCH READ WITH ITS SPACES IN THE WRONG PLACES (song trial, 2026-12-24): «вътревогѣмірской» for «в тревоге мирской»,
+ * «безъ ветот на. я» for «безответная». Between two words that match the poem, the reading and the poem hold different numbers of
+ * words, so word cannot be set against word and `planJoin`'s first tier does not reach them. The stretch as a whole can be: it
+ * takes the poem's words where
+ *  1. both hold the SAME NUMBER OF SLOTS, so every note keeps its syllable (the run rule: a fill only where the count settles);
+ *  2. their letters stand within `STRETCH` of each other;
+ *  3. the reading holds a word the dictionary lacks, the poem's are all words, and no real word of four letters or more in the
+ *     reading is missing from the poem's letters, since that may be the composer's own change (tier 2);
+ *  4. most vowels stand in the same place in both, so a note's vowel is not moved to its neighbour;
+ *  5. every piece came from the print, and no piece of the same words is left standing beside it.
+ * Exact joins have already been made (`joinPieces`), and equal numbers of words are left to the tiers.
+ * WHEN IT FAILS: a composer's change is written over by the poet's words. It is marked as a repair, and Restore undoes it.
+ */
+export function mendStretches(input: Pick<JoinInput, 'lyrics' | 'poem' | 'by' | 'slotsOf' | 'isWord' | 'runs'>): JoinedText {
+	const cmp = comparePoem(input.lyrics, input.poem);
+	const identity: JoinedText = { text: input.lyrics, joined: [], newIndex: tokenize(input.lyrics).map((_, i) => i) };
+	if (!cmp) return identity;
+	const letters = (s: string): string => s.replace(/[^\p{L}]|ъ/gu, '');
+	const lyricsOf = (i: number): string => coreOf(rawOf(input.lyrics, cmp.lyrics[i]));
+	const poemOf = (j: number): string => coreOf(rawOf(input.poem, cmp.poem[j]));
+	const bounds: [number, number][] = [[-1, -1], ...cmp.pairs, [cmp.lyrics.length, cmp.poem.length]];
+	/** A run of notes with no word that ends inside the stretch, or on its one word: the notes would no longer be where they were. */
+	const cutsRun = (from: number, to: number): boolean =>
+		(input.runs ?? []).some((r) => (r.afterWord >= from && r.beforeWord <= to) || (from === to && (r.afterWord === from || r.beforeWord === from)));
+
+	type Mend = { from: number; to: number; first: number; last: number; far: number };
+	const best = (l: number[], p: number[]): Mend | null => {
+		let found: Mend | null = null;
+		for (let a = 0; a < l.length; a++) {
+			for (let b = a; b < l.length && b < a + STRETCH_WORDS; b++) {
+				const read = l.slice(a, b + 1);
+				const word = letters(read.map((i) => cmp.lyrics[i].folded).join(''));
+				if (word.length < STRETCH_LETTERS || cutsRun(l[a], l[b])) continue;
+				if (read.some((i) => (input.by?.(i) ?? 'print') !== 'print') || read.every((i) => input.isWord(cmp.lyrics[i].folded))) continue;
+				for (let c = 0; c < p.length; c++) {
+					for (let d = c; d < p.length && d < c + STRETCH_WORDS; d++) {
+						if (d - c === b - a) continue;
+						const meant = p.slice(c, d + 1);
+						const line = letters(meant.map((j) => cmp.poem[j].folded).join(''));
+						if (Math.abs(line.length - word.length) > STRETCH * Math.max(line.length, word.length)) continue;
+						const far = normalized(word, line);
+						// Closest first; between two as close, the longer stretch, which leaves less unread beside it.
+						if (far > STRETCH || (found && (far > found.far || (far === found.far && b - a <= found.to - found.from)))) continue;
+						if (read.some((i) => cmp.lyrics[i].folded.length >= 4 && input.isWord(cmp.lyrics[i].folded) && !line.includes(cmp.lyrics[i].folded))) continue;
+						if (!meant.every((j) => input.isWord(cmp.poem[j].folded))) continue;
+						// Note by note: the vowels must stand where the poem has them, or the words are the right ones a note out of place.
+						const [heard, sung] = [word.match(VOWEL) ?? [], line.match(VOWEL) ?? []];
+						if (heard.length !== sung.length || heard.filter((v, k) => v === sung[k]).length < VOWELS_KEPT * sung.length) continue;
+						// Its first and last notes above all, since a stretch slides by its ends; -ыя is the old -ые.
+						const [ends, meantEnds] = [heard, sung].map((v) => v[0] + v[v.length - 1].replace('я', 'е'));
+						if (ends !== meantEnds) continue;
+						// The stretch's ends: a word left out beside it that is the poem words' own first or last letters belongs inside
+						// («у» before «яз вле на», «ю» after «незна»), and a preposition with no vowel at the end is no one's reading.
+						const [before, after] = [cmp.lyrics[l[a] - 1]?.folded ?? '', cmp.lyrics[l[b] + 1]?.folded ?? ''];
+						if ((before && line.startsWith(before)) || (after && line.endsWith(after))) continue;
+						if (input.slotsOf([poemOf(p[d])]).length === 0 || (input.slotsOf([poemOf(p[c])]).length === 0 && word[0] !== line[0])) continue;
+						const slots = input.slotsOf(meant.map(poemOf)).length;
+						if (slots === 0 || slots !== input.slotsOf(read.map(lyricsOf)).length) continue;
+						found = { from: l[a], to: l[b], first: p[c], last: p[d], far };
+					}
+				}
+			}
+		}
+		return found;
+	};
+	const mends: Mend[] = [];
+	const seek = (l: number[], p: number[]): void => {
+		if (l.length === 0 || p.length === 0) return;
+		const m = best(l, p);
+		if (!m) return;
+		seek(l.filter((i) => i < m.from), p.filter((j) => j < m.first));
+		mends.push(m);
+		seek(l.filter((i) => i > m.to), p.filter((j) => j > m.last));
+	};
+	for (let k = 0; k + 1 < bounds.length; k++) {
+		const [i, p] = bounds[k];
+		const [j, q] = bounds[k + 1];
+		const between = (n: number, tokens: Comparison['lyrics'], from: number): number[] => Array.from({ length: Math.max(0, n - from - 1) }, (_, x) => from + 1 + x).filter((x) => tokens[x].folded !== '');
+		seek(between(j, cmp.lyrics, i), between(q, cmp.poem, p));
+	}
+	if (mends.length === 0) return identity;
+
+	const joined: JoinedWord[] = [];
+	const newIndex: number[] = [];
+	let text = '';
+	let at = 0;
+	let shift = 0;
+	let next = 0;
+	for (const m of mends) {
+		for (; next < m.from; next++) newIndex[next] = next + shift;
+		const [a, b] = [cmp.lyrics[m.from], cmp.lyrics[m.to]];
+		const start = a.start + rawOf(input.lyrics, a).indexOf(lyricsOf(m.from));
+		const end = b.start + rawOf(input.lyrics, b).indexOf(lyricsOf(m.to)) + lyricsOf(m.to).length;
+		const was = Array.from({ length: m.to - m.from + 1 }, (_, k) => lyricsOf(m.from + k)).join(' ');
+		const words = Array.from({ length: m.last - m.first + 1 }, (_, k) => m.first + k).filter((j) => cmp.poem[j].folded !== '');
+		const written = words.map((j, k) => {
+			const word = poemOf(j);
+			// The poem's capital is its line's: the first word takes the print's case, a later one loses a line's capital.
+			const lower = k === 0 ? /^\p{Ll}/u.test(was) : /\n\s*$/.test(input.poem.slice(0, cmp.poem[j].start));
+			return lower ? word[0].toLowerCase() + word.slice(1) : word;
+		});
+		text += input.lyrics.slice(at, start) + words.map((j, k) => {
+			const raw = rawOf(input.poem, cmp.poem[j]);
+			return written[k] + (k === words.length - 1 ? '' : raw.slice(raw.indexOf(poemOf(j)) + poemOf(j).length));
+		}).join(' ');
+		at = end;
+		words.forEach((j, k) => joined.push({ token: m.from + shift + k, poemToken: j, was, to: written[k] }));
+		for (; next <= m.to; next++) newIndex[next] = m.from + shift + (next === m.to ? words.length - 1 : Math.min(next - m.from, words.length - 1));
+		shift += words.length - (m.to - m.from + 1);
+	}
+	for (; next < cmp.lyrics.length; next++) newIndex[next] = next + shift;
+	return { text: text + input.lyrics.slice(at), joined, newIndex };
+}
+
 /** A word the join wrote into LYRICS, where it stands in the text `applyProposals` returned: for the dotted underline. */
 export interface Written {
 	start: number;
