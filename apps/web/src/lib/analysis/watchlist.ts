@@ -46,13 +46,12 @@
 
 import {
 	centsBetween,
+	isLongSustain,
 	pitchToHz,
 	pitchToMidi,
 	suggestTranspositions,
 	type AnalyzedScore,
-	type NoteBase,
 	type ParsedScore,
-	type TempoMarking,
 	type TranspositionSuggestion,
 	type VocalLineEvent,
 	type VoiceProfileSnapshot,
@@ -81,9 +80,6 @@ const PASSAGGIO_EDGE_WINDOW_CENTS = 100;
  * range, `RANGE_EPSILON_CENTS`.
  */
 const PASSAGGIO_FLOAT_GUARD_CENTS = 1;
-
-/** Sustain threshold in seconds. SOURCED §A.117 (≥ 2.5 s OR a fermata). */
-const SUSTAIN_SECONDS_THRESHOLD = 2.5;
 
 /**
  * Rarity ceiling for a markup-visible kind (crossing, timbre turn): a kind
@@ -208,80 +204,6 @@ export interface WatchTranspositionInput {
 	profile: VoiceProfileSnapshot;
 	/** The id-keyed vowel resolver. */
 	resolver: VowelResolver;
-}
-
-// ── Rhythm → seconds (for the sustain test) ─────────────────────────
-
-/** Whole-note value of each note base. SOURCED: MusicXML `<type>` semantics. */
-const BASE_WHOLE_NOTES: Record<NoteBase, number> = {
-	breve: 2,
-	whole: 1,
-	half: 1 / 2,
-	quarter: 1 / 4,
-	eighth: 1 / 8,
-	'16th': 1 / 16,
-	'32nd': 1 / 32,
-	'64th': 1 / 64,
-	'128th': 1 / 128
-};
-
-/** Dot multiplier: 1 dot = 1.5, 2 = 1.75, n = 2 − 2^−n. */
-function dotMultiplier(dots: number): number {
-	return 2 - Math.pow(2, -dots);
-}
-
-/** aPos ≤ bPos over (measureIndex, fraction), fraction by cross-multiply (types.ts:26). */
-function positionLE(
-	aMeasure: number,
-	aFrac: { numerator: number; denominator: number },
-	bMeasure: number,
-	bFrac: { numerator: number; denominator: number }
-): boolean {
-	if (aMeasure !== bMeasure) return aMeasure < bMeasure;
-	return aFrac.numerator * bFrac.denominator <= bFrac.numerator * aFrac.denominator;
-}
-
-/**
- * The tempo marking active AT this note: the latest marking whose position is
- * ≤ the note's own (measureIndex, rhythmicPosition). No helper for this exists
- * in the repo, so the generator owns it (audit §5). Null when no marking
- * precedes the note (then a duration-sustain cannot be asserted; only a
- * fermata flags, which is honest — no tempo was given).
- */
-function activeTempoAt(tempos: TempoMarking[], ev: VocalLineEvent): TempoMarking | null {
-	let best: TempoMarking | null = null;
-	for (const t of tempos) {
-		if (!positionLE(t.measureIndex, t.rhythmicPosition.fraction, ev.measureIndex, ev.rhythmicPosition.fraction))
-			continue;
-		if (
-			best === null ||
-			positionLE(
-				best.measureIndex,
-				best.rhythmicPosition.fraction,
-				t.measureIndex,
-				t.rhythmicPosition.fraction
-			)
-		)
-			best = t;
-	}
-	return best;
-}
-
-/** The note's sounding length in seconds, or null when no tempo is active. */
-function noteSeconds(ev: VocalLineEvent, tempos: TempoMarking[]): number | null {
-	const t = activeTempoAt(tempos, ev);
-	if (t === null) return null;
-	const beatWholeNotes = BASE_WHOLE_NOTES[t.beatUnit] * dotMultiplier(t.beatUnitDots);
-	const durWholeNotes = ev.duration.fraction.numerator / ev.duration.fraction.denominator;
-	const beats = durWholeNotes / beatWholeNotes;
-	return beats * (60 / t.bpm);
-}
-
-/** A long sustain: a fermata, or ≥ 2.5 s by the active tempo (§A.117). */
-function isLongSustain(ev: VocalLineEvent, tempos: TempoMarking[]): boolean {
-	if (ev.fermata !== undefined) return true;
-	const s = noteSeconds(ev, tempos);
-	return s !== null && s >= SUSTAIN_SECONDS_THRESHOLD;
 }
 
 // ── The adaptive dial (§A.149) ──────────────────────────────────────
