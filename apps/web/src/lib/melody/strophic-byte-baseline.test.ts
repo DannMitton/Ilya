@@ -20,6 +20,9 @@
  * barline no longer draws its sign inside a system (Dann's ruling; Gould rule 119, p. 81, recommends it, not requires).
  * Checked by rendering R, Y, k02, and k10 on the tree and on HEAD: R loses four ♮, k02 one ♭; in k10 and Y the tied note
  * loses its sign and a re-struck note of that pitch later in the bar gains one, which in Y moves one system break.
+ * LANE 199 (2026-12-24) retook it for the audit's engraving faults: 125 pages moved. Every page was drawn before and
+ * after and compared by element. The moves are ties (halves over a line break, clear of signs), 3/8 beamed by the bar,
+ * tuplet brackets on whole groups, syllable widths for Latin and old letters, and a second voice's own event id.
  *
  * `FIXTURES_ADDED_BY_THE_LANE` names, by path, the only files the baseline
  * does not hold: the lane's own new fixtures (Step 1). Any other file the
