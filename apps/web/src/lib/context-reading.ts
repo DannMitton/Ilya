@@ -109,10 +109,33 @@ function readNado(line: ContextReadingWord[], i: number): void {
 	word.gloss = { en: en ?? '', fr: NADO_FR };
 }
 
+/**
+ * «ТО» STANDING APART IS THE WORD (lane 186). The particle is written with a hyphen («кто-то», `hyphen-compound.ts`); то with
+ * spaces around it is "that", or the то of «то … то», and both are stressed: «в то утро», «одно и то же», «всё не то!», «простая
+ * песня то была». The engine's clitic list knows only the particle, so 34 of them in the library printed with no stress.
+ * It stays the particle in two places, where old print and typed text drop the hyphen: after a question word or a personal
+ * pronoun («кто то», «он то»), and closing its clause after a word that does not lead into it («во раздолье то, душа просится»).
+ */
+const TAKES_TO = new Set(['кто', 'кого', 'кому', 'кем', 'ком', 'что', 'чего', 'чему', 'чем', 'чём', 'чей', 'где', 'куда', 'откуда', 'когда', 'как', 'какой', 'какая', 'какое', 'какие', 'каким', 'какую', 'какого', 'почему', 'зачем', 'отчего', 'я', 'ты', 'он', 'она', 'оно', 'мы', 'вы', 'они', 'мне', 'тебе', 'ему', 'ей', 'нам', 'вам', 'им', 'его', 'её', 'их', 'вот']);
+const LEADS_TO = new Set(['в', 'во', 'на', 'за', 'про', 'о', 'об', 'под', 'через', 'и', 'а', 'но', 'да', 'или', 'иль', 'не', 'ни', 'это', 'даже', 'только', 'лишь', 'всё', 'все']);
+
+function readTo(line: ContextReadingWord[], i: number): void {
+	const word = line[i];
+	const prev = line[i - 1];
+	if (!prev || prev.punctuation || word.promotedFromClitic || word.stress < 0) return;
+	const before = prev.cleanWord.toLowerCase();
+	if (TAKES_TO.has(before)) return;
+	const next = line[i + 1]?.cleanWord.toLowerCase();
+	const closes = next === undefined || (!!word.punctuation && !(word.punctuation === ',' && /^(что|чего|чему|чем|о|как|кто)$/u.test(next)));
+	if (closes && !LEADS_TO.has(before)) return;
+	word.promotedFromClitic = true;
+}
+
 /** Applies the rules to one line, in place. */
 export function applyContextReadings(line: ContextReadingWord[], lookup: HomographLookup): void {
 	line.forEach((word, i) => {
 		if (word.cleanWord.toLowerCase() === 'надо') return readNado(line, i);
+		if (word.cleanWord.toLowerCase() === 'то') return readTo(line, i);
 		const locative = NOT_LOCATIVE.has(word.cleanWord.toLowerCase()) ? undefined : SECOND_LOCATIVE[word.cleanWord.toLowerCase()];
 		if (locative && word.stressSource === 'dictionary' && afterLocativePreposition(line, i)) {
 			word.stress = locative[0];

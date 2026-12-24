@@ -83,3 +83,24 @@ describe('context reading: the second locative', () => {
 		expect(w.stressedCyrillic).toBe('са́ду');
 	});
 });
+
+/** Lane 186: «то» with spaces around it is the word, stressed; the particle is written with a hyphen. */
+describe('context reading: то', () => {
+	const to = (text: string) => processText(text)[0].words.find((w) => w.cleanWord.toLowerCase() === 'то')!;
+
+	it.each([
+		['В то утро был небесный свод', 'ˈfto'],
+		['Одно и то же надо вам твердить', 'ˈto ʒɨ'],
+		['Нет, всё не то! Начну сначала!', 'ɲɪ ˈto'],
+		['Пусть будет то, что быть должно со мной!', 'ˈto'],
+		['Простая песня то была,', 'ˈto'],
+		['Ведь на то и власть!', 'nɑ ˈto'],
+	])('«%s» stresses it', (line, ipa) => {
+		const w = to(line);
+		expect([w.ipaDisplay, w.gloss, w.isEnclitic]).toEqual([ipa, 'that', false]);
+	});
+
+	it.each(['Во раздолье то, душа просится!', 'Кто то пришёл', 'он то знает', 'где то'])('«%s» keeps the particle', (line) => {
+		expect(to(line).isEnclitic).toBe(true);
+	});
+});
