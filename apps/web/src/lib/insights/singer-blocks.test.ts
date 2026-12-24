@@ -90,6 +90,19 @@ describe('the round 2 page, block by block', () => {
 		expect((out[0].block as Extract<Block, { kind: 'frame' }>).text).toBe(t('insights.r2.frame', 'en'));
 	});
 
+	it('ends the moments by asking for the passaggi while either is blank, after "more", or alone under the heading; and never once both are typed', () => {
+		const { passaggio: _both, ...blank } = profile;
+		const moments = (over: Partial<BlockInputs>) => singerBlocks(inputs(fitting, over), String).filter((b) => b.group === 'moments').map((b) => b.block);
+		for (const language of ['en', 'fr'] as const) {
+			const text = t('insights.r2.needPassaggi', language);
+			const full = moments({ language, profile: blank, comments: [comment('a', true)], more: [comment('b', true)] });
+			expect(full.map((b) => b.kind)).toEqual(['comment', 'more', 'ask']);
+			expect(full[2]).toEqual({ kind: 'ask', text });
+			expect(moments({ language, profile: blank })).toEqual([{ kind: 'ask', heading: t('insights.r2.moments', language), text }]);
+			expect(moments({ language })).toEqual([]);
+		}
+	});
+
 	it('puts teacher line A on a comment that suggests an approach, and on no comment that only describes', () => {
 		const out = singerBlocks(inputs(fitting, { comments: [comment('a', true), comment('b', false)] }), String);
 		const cs = out.map((b) => b.block).filter((b): b is Extract<Block, { kind: 'comment' }> => b.kind === 'comment');

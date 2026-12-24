@@ -1,0 +1,4 @@
+327 poems, median 136 syllables
+3 or more: median 6, most 335, none in 6
+4 or more: median 1, most 31, none in 157
+5 or more: median 0, most 3, none in 316

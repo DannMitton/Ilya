@@ -24,7 +24,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,549 keys.
+   This file holds 1,556 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -54,7 +54,7 @@
    group.          3  the drawer's band names: lib/components/Drawer/Drawer.svelte (LEGACY KEY: `group.scoreMarkup`)
    guide.          5  lib/components/Reading/GuideSources.svelte, lib/guide-outline.ts
    input.          8  lib/components/Drawer/IntakePanel.svelte
-   insights.     234  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/primo-load.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
+   insights.     241  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/primo-load.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
    inspector.     65  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/TakeoverFrame.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
    install.        9  lib/components/InstallPrompt.svelte
    intake.        70  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/BroughtTextCard.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/components/Drawer/PoemQuestionCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
@@ -2319,6 +2319,15 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.event.readingTopic.one': { en: 'Bar {bars}:', fr: 'Mesure {bars}\u00a0:' }, // DESK DRAFT: an event note's topic in Further reading
 	'insights.event.readingTopic.many': { en: 'Bars {bars}:', fr: 'Mesures {bars}\u00a0:' }, // DESK DRAFT
 	'insights.event.readingTopic.song': { en: 'This song:', fr: 'Cette pièce\u00a0:' }, // DESK DRAFT: the topic of the mezzo share line when it prints alone
+	// The consonant-cluster note (`insights/clusters.ts`) and the pointers to LEARN (`insights/learn-pointers.ts`), English and French RULED by Dann 2026-12-28 07:21 UTC. A song with several places lists them after the colon.
+	'insights.event.cluster.lead':      { en: 'Four or more consonants sound in a row here: {places}.', fr: 'Quatre consonnes ou plus se suivent ici\u00a0: {places}.' },
+	'insights.event.cluster.place.one': { en: '[{ipa}] in {words} (bar {bars})', fr: '[{ipa}] dans {words} (mesure {bars})' },
+	'insights.event.cluster.place.many': { en: '[{ipa}] in {words} (bars {bars})', fr: '[{ipa}] dans {words} (mesures {bars})' },
+	'insights.event.cluster.fact':      { en: 'Grayson advises singing such clusters quickly and lightly, as close to the next vowel as possible, as the legato line continues.', fr: 'Grayson conseille de chanter ces groupes avec rapidité et légèreté, le plus près possible de la voyelle suivante, tout en maintenant la ligne *legato*.' }, // Grayson 2012, p. 310
+	'insights.learn.vowel':             { en: 'For more on {vowels}, see “{heading}” in LEARN.', fr: 'Pour en savoir plus sur {vowels}, voyez «\u00a0{heading}\u00a0» dans les LEÇONS.' },
+	'insights.learn.cluster':           { en: 'For more on soft consonants in clusters, see “{heading}” in LEARN.', fr: 'Pour en savoir plus sur les consonnes molles dans les groupes, voyez «\u00a0{heading}\u00a0» dans les LEÇONS.' },
+	// At the end of “Where this piece meets your voice” while either passaggio is blank (`singer-blocks.ts`); VOICE is the link. English and French RULED by Dann 2026-12-28 07:22 UTC.
+	'insights.r2.needPassaggi':    { en: 'To see which notes sit near your passaggi, please add both in VOICE. If you don’t know them yet, your teacher can help you find them.', fr: 'Pour voir quelles notes se situent près de vos *passaggi*, veuillez les indiquer tous les deux dans VOIX. Si vous ne les connaissez pas encore, votre professeure ou professeur peut vous aider à les trouver.' },
 	// Rows 22 and 23.
 	'insights.r2.pieceTessitura':  { en: 'this piece’s tessitura',   fr: 'la tessiture de la pièce' },
 	'insights.r2.yourTessitura':   { en: 'your comfortable working zone, typed',         fr: 'votre zone de travail confortable, telle que vous l’avez indiquée' },

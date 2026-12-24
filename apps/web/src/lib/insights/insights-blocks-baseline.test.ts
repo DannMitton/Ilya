@@ -29,6 +29,7 @@ import { commentsWithEvents } from './acoustic-event-page';
 import { renderComments, songSeed, speaks, type RenderedComment } from './comment-text';
 import { explainOnce } from './explain-once';
 import { sungReading, sungWatchList, verseBars } from '$lib/analysis/sung-reading';
+import { sungSyllables } from '$lib/analysis/sung-syllables';
 import { buildInsights } from './insights';
 import { formatSeconds, formatSecondsFine, secondsPerQuaver } from './seconds';
 import { printsNoFindingsLine, verdictLine } from './verdict';
@@ -134,6 +135,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 		barOf: barName,
 		placeholders,
 		generic: adapted.generic,
+		syllables: sungSyllables(sung),
 		keep: (c) => !c.treble && speaks(c),
 	});
 	const selection = run.selection;

@@ -90,7 +90,7 @@
 			<p class="dv-note" role="status">{T('calib.characteristics.tessituraInvertedNote')}</p>
 		{/if}
 	</div>
-	<div class="dv-group">
+	<div class="dv-group" data-describe="passaggi">
 		<h4 class="dv-heading"><Italics text={T('calib.characteristics.passaggioHeading')} /></h4>
 		<p class="intake-hint"><Italics text={T('calib.characteristics.passaggioHint')} /></p>
 		{@render picker('passaggioSecondary', 'calib.characteristics.passaggioSecondaryLabel')}

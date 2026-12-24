@@ -20,6 +20,7 @@ import type { Run } from '../italics';
 import type { RenderedComment } from './comment-text';
 import { readingList } from './further-reading';
 import { readingTopics, type EventPage } from './acoustic-event-text';
+import { learnPointers } from './learn-pointers';
 import type { InsightsModel } from './insights';
 import type { TessituragramModel } from './tessituragram';
 import type { VerdictLine } from './verdict';
@@ -74,6 +75,8 @@ export type Block =
 	/** An acoustic-event note (`acoustic-event-text.ts`), its paragraphs in order. */
 	| { kind: 'event'; heading?: string; paragraphs: Run[][]; placeholder?: string; dashed?: true; close?: Run[] }
 	| { kind: 'note'; heading?: string; text: string }
+	/** What the page still needs, and where to add it: VOICE in `text` is the link (`links.passaggi`). */
+	| { kind: 'ask'; heading?: string; text: string }
 	| { kind: 'cycles'; heading?: string; sentence: string; bar: { under: number; within: number; above: number } | null; legend: string[] }
 	| { kind: 'pitches'; heading?: string; caption: string; figure: TessituragramModel; typedTessitura: { low: Pitch; high: Pitch } | null }
 	| { kind: 'vowels'; heading?: string; caption: string; sub: string; turns: VowelTurns; ring: string | null; ringPlaceholder?: true; rows: Array<{ vowel: string; before: number; past: number; text: string; turn: string; placeholder?: true }>; placeholder?: string }
@@ -279,6 +282,8 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 		placeholders.has(c.comment.vowel) && (!!c.comment.resonance || !!c.comment.turn || (c.comment.challenges ?? []).some((ch) => ch === 'resonance' || ch === 'turn' || ch === 'closedU'));
 	// QUEUE row 130: the vowels each finding's placeholder sentence names, so the page prints each sentence once (below).
 	const phVowels = new Map<object, readonly string[]>();
+	/** What each observation is about, for its pointer to LEARN. */
+	const pointsTo = new Map<object, { vowels?: readonly string[]; cluster?: boolean }>();
 	const moment = (c: RenderedComment) => {
 		const m = {
 			tag: i.tagOf(c),
@@ -291,6 +296,7 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 			...(i.events?.joins.has(c.comment.eventId) ? { extra: i.events.joins.get(c.comment.eventId)! } : {}),
 		};
 		if ('placeholder' in m && m.placeholder) phVowels.set(m, [c.comment.vowel]);
+		pointsTo.set(m, { vowels: [c.comment.vowel] });
 		return m;
 	};
 	// The acoustic-event notes sit among the comments in performance order, each at its first place.
@@ -299,11 +305,13 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 			const m = moment(c);
 			const block = { kind: 'comment', ...m } as Block;
 			if (phVowels.has(m)) phVowels.set(block, phVowels.get(m)!);
+			pointsTo.set(block, pointsTo.get(m)!);
 			return { order: c.comment.order, block };
 		}),
 		...(i.events?.notes ?? []).map((n) => {
 			const block = { kind: 'event', paragraphs: n.paragraphs, ...(n.placeholder ? { placeholder: n.placeholder, dashed: true } : {}), ...(n.close ? { close: n.close } : {}) } as Block;
 			if (n.placeholder) phVowels.set(block, n.placeholderVowels ?? []);
+			pointsTo.set(block, { vowels: n.vowels, cluster: n.softCluster });
 			return { order: n.order, block };
 		}),
 	];
@@ -318,6 +326,20 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 		if (!vowels) continue;
 		if (vowels.length > 0 && vowels.every((v) => named.has(v))) delete (b as { placeholder?: string }).placeholder;
 		else vowels.forEach((v) => named.add(v));
+	}
+	// THE POINTERS TO LEARN, in the same walk: each passage once, on the first observation it serves (`learn-pointers.ts`).
+	const pointers = learnPointers(language);
+	for (const b of [...moments, ...moreMoments] as object[]) {
+		const about = pointsTo.get(b);
+		const pointer = about?.cluster ? pointers.forCluster() : pointers.forVowels(about?.vowels ?? []);
+		if (!pointer) continue;
+		if ('paragraphs' in b) {
+			const paras = (b as { paragraphs: Run[][] }).paragraphs;
+			(b as { paragraphs: Run[][] }).paragraphs = [...paras.slice(0, -1), [...paras[paras.length - 1], { text: ' ' }, ...pointer]];
+		} else {
+			const m = b as { extra?: Run[] };
+			m.extra = m.extra ? [...m.extra, { text: ' ' }, ...pointer] : pointer;
+		}
 	}
 	const hiddenNotes = i.hiddenBySettings + (i.events?.hidden ?? 0);
 	if (hiddenNotes > 0) {
@@ -341,6 +363,8 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 			},
 		});
 	}
+	// With no passaggi typed, the notes near them can't be named: the section ends by asking for both, or holds the ask alone. It prints, as MELODY's own ask does (DESK DEFAULT).
+	if (!profile.passaggio) out.push({ group: 'moments', block: { kind: 'ask', ...(moments.length === 0 ? { heading: T('insights.r2.moments') } : {}), text: T('insights.r2.needPassaggi') } });
 
 	// ── Squircle 2, the totals ────────────────────────────────────────
 	const totals: Block[] = [];
