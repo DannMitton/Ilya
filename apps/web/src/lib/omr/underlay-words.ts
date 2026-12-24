@@ -53,6 +53,16 @@ const HYPHEN_AT_START = /^[-–—‐‑]/u;
 const HYPHEN_AT_END = /[-–—‐‑]$/u;
 const HYPHENS_AT_ENDS = /^[-–—‐‑]+|[-–—‐‑]+$/gu;
 
+/**
+ * Does the print end a word here, whatever hyphen was seen between the two? A comma, «!», or «?» after letters ends a word, and a full
+ * stop, colon, or semicolon does where a capital follows: «рѣчь,» + «груст» is two words, not one sung [rʲedʒʲɡrus]. A full stop
+ * before a small letter is nearly always a speck («ка.» + «чать»), so it ends nothing. (Song trial, 2026-12-24: Tchaikovsky op. 38
+ * no. 3, Borodin's «Спящая княжна».)
+ */
+function endsWord(before: string, after: string): boolean {
+	return /\p{L}{2}[,!?]$/u.test(before) || (/\p{L}{2}[.:;…]+$/u.test(before) && /^\p{Lu}/u.test(after));
+}
+
 /** The text of a token without the hyphens that join it to its neighbours. */
 function core(text: string): string {
 	return text.trim().replace(HYPHENS_AT_ENDS, '');
@@ -169,7 +179,7 @@ export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: Lef
 			held = null;
 			open = [syllable];
 			words.push({ syllables: open });
-		} else if (continues && open) open.push(syllable);
+		} else if (continues && open && !(pending === '' && endsWord(open[open.length - 1].text, text))) open.push(syllable);
 		else {
 			flush();
 			open = [syllable];
