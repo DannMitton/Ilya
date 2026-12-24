@@ -19,17 +19,16 @@
  *
  * Pure.
  */
-import { setMiscField } from './unread-bars';
+import { readMiscField, setMiscField } from './misc-field';
 
 /** The `name` of the `<miscellaneous-field>` that says this file's `<extend>` elements are Ilya's. */
 export const EXTEND_FIELD = 'ilya-extenders';
 
 const LYRIC_EXTEND = /<lyric[\s>][\s\S]*?<extend\b[^>]*\btype="(?:start|continue)"[^>]*\/?>[\s\S]*?<\/lyric>/;
-const FIELD_PRESENT = new RegExp(`<miscellaneous-field\\s+name="${EXTEND_FIELD}"\\s*>`);
 
 /** True where the file says its `<extend>` elements are Ilya's (`markExtenders` wrote the field). */
 export function hasExtenders(xml: string): boolean {
-	return xml.includes(EXTEND_FIELD) && FIELD_PRESENT.test(xml);
+	return readMiscField(xml, EXTEND_FIELD) !== undefined;
 }
 
 /** The MusicXML with the field added when it holds an `<extend>` inside a `<lyric>`; the text as it was otherwise. */

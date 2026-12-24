@@ -25,7 +25,7 @@
  * `readCarriedField` is the reader: plain data, so ingestion reads it without loading the OMR reader or the pipeline (the same rule as
  * `unread-bars.ts`). `ingest.ts` (`withUnseatedWords`) turns each entry into a `ScoreWord` of the shape `CarriedWord` states.
  */
-import { setMiscField } from './unread-bars';
+import { readMiscField, setMiscField } from './misc-field';
 
 /** The `name` of the `<miscellaneous-field>` that holds the left-out words. */
 export const CARRIED_FIELD = 'ilya-unseated-words';
@@ -84,13 +84,10 @@ export function markCarriedWords(xml: string, carried: SongCarried | undefined):
 	return { xml: setMiscField(xml, CARRIED_FIELD, encodeCarried(carried.words)), line: `${n} unseated word${n === 1 ? '' : 's'} carried in the file` };
 }
 
-const FIELD_PATTERN = new RegExp(`<miscellaneous-field\\s+name="${CARRIED_FIELD}"\\s*>([^<]*)</miscellaneous-field>`);
-
 /** The words a MusicXML text carries, in the order written; nothing where it carries none or the field is not an encoding. */
 export function readCarriedField(xml: string): LeftOutAt[] {
-	if (!xml.includes(CARRIED_FIELD)) return [];
-	const m = FIELD_PATTERN.exec(xml);
-	return m ? decodeCarried(m[1]) : [];
+	const value = readMiscField(xml, CARRIED_FIELD);
+	return value === undefined ? [] : decodeCarried(value);
 }
 
 /**
