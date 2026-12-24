@@ -12,9 +12,8 @@
  *   syllable joins its host.
  * The mechanisms differ, the rule is the same one: `hasVowelLetter`.
  *
- * WHICH LETTERS ARE VOWELS is `VOWEL` (`underlay-units.ts`), held equal to
- * `score/vowel-resolver.ts`'s `CYRILLIC_VOWEL` by `underlay-units.test.ts`. «й»
- * is a consonant. ѣ, і, and ѵ are vowels in a word that holds other letters.
+ * WHICH LETTERS ARE VOWELS is `VOWEL` (`underlay-units.ts`), the one list
+ * (`vowel-letters.ts` of `@ilya/dictionary`). «й» is a consonant. ѣ, і, and ѵ are vowels in a word that holds other letters.
  *
  * A STRAY MARK is the one case where a vowel letter is not a vowel: a unit that
  * is its whole token and whose only letter is one і, ѣ, or ѵ is a bar line or a

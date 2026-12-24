@@ -10,6 +10,7 @@
  *
  * @module @ilya/phonology
  */
+import { MODERN_VOWEL_LETTERS } from '@ilya/dictionary'; import { isIpaVowel } from './ipa-vowels';
 import { settleVoicingAgents } from './voicing-agent';
 import { lexicalSoftIndices } from './lexical-palatalization';
 import { lexicalSoftRIndices } from './lexical-r';
@@ -238,7 +239,7 @@ export const GraysonEngine = {
     }
   }),
 
-  vowels: new Set(['а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я']),
+  vowels: new Set(MODERN_VOWEL_LETTERS),
   consonants: new Set(['б', 'в', 'г', 'д', 'ж', 'з', 'й', 'к', 'л', 'м', 'н', 'п', 'р', 'с', 'т', 'ф', 'х', 'ц', 'ч', 'ш', 'щ']),
   alwaysSoft: new Set(['ч', 'щ', 'й']),
   alwaysHard: new Set(['ж', 'ш', 'ц']),
@@ -1042,8 +1043,7 @@ export const GraysonEngine = {
 
   // Check if IPA segment is a vowel
   isIPAVowel(seg: string): boolean {
-    const ipaVowels = new Set(['ɑ', 'a', 'o', 'ɛ', 'e', 'i', 'ɪ', 'ɨ', 'u', 'ʊ', 'ʌ']);
-    return ipaVowels.has(seg);
+    return isIpaVowel(seg);
   },
 
   // Assimilate voicing within a consonant cluster (Grayson p. 214-215)
