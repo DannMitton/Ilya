@@ -27,6 +27,8 @@ export interface LoupeRenderBundle {
 	cyrPreview: Record<string, string> | undefined;
 	sylTypePreview: Record<string, 'whole' | 'start' | 'middle' | 'end'> | undefined;
 	melismaPreview: ReadonlySet<string> | undefined;
+	/** The verse the singer tapped, by its printed place, where `bundleForVerse` made this for a later one. */
+	place?: number;
 	/** The channels and the analysis the pages were drawn from, a later verse's under its derived ids (`melody-pages.ts`). */
 	pages?: { channels: Channels; analyzed: AnalyzedScore };
 }
@@ -41,5 +43,5 @@ export function bundleForVerse(bundle: LoupeRenderBundle | null, place: number):
 	const verse = renderScoreOf(bundle.readingScore).verses[place - 1];
 	if (verse === undefined) return bundle;
 	const { ipaPreview, withheldIpa, cyrPreview, sylTypePreview, melismaPreview, events } = channelsOfPlace({ ...bundle.pages.channels, events: bundle.pages.analyzed.events }, place);
-	return { ...bundle, readingScore: verseView(bundle.readingScore, verse), analyzed: { ...bundle.analyzed, events: events ?? {} }, ipaPreview, withheldIpa, cyrPreview, sylTypePreview, melismaPreview };
+	return { ...bundle, place, readingScore: verseView(bundle.readingScore, verse), analyzed: { ...bundle.analyzed, events: events ?? {} }, ipaPreview, withheldIpa, cyrPreview, sylTypePreview, melismaPreview };
 }

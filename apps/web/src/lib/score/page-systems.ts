@@ -6,7 +6,8 @@
  * (`render-seam.ts`) and holds no notated bar, so it takes the range -1 to -1, which no measure falls in. It is still a
  * system on the page, so S and T count it. `loupe.ts` owns `parseSystemRange` and `systemIndexOf`, which read these ranges.
  */
-import { parseSystemRange, type SystemRange } from './loupe';
+import { parseSystemRange, systemIndexOf, type SystemRange } from './loupe';
+import type { LoupeRenderBundle } from './loupe-render-bundle';
 
 /** One entry per system element, each given as its `data-system` value, or null where it has none (a later-pass-only system). */
 export function pageSystemRanges(systems: ReadonlyArray<string | null>): SystemRange[] {
@@ -16,4 +17,22 @@ export function pageSystemRanges(systems: ReadonlyArray<string | null>): SystemR
 		if (r) out.push(r);
 	}
 	return out;
+}
+
+/**
+ * Which system holds the measure in the verse being corrected, zero-based: a later verse's copies carry `data-verse-hit`, often on
+ * another system than verse 1's notes. A measure with no copy in that verse is where it is notated.
+ */
+export function pageSystemOf(
+	page: Pick<Element, 'querySelectorAll'>,
+	ranges: readonly SystemRange[],
+	measureIndex: number,
+	bundle: Pick<LoupeRenderBundle, 'place' | 'readingScore'> | null,
+): number {
+	if ((bundle?.place ?? 1) > 1) {
+		const copies = new Set(bundle!.readingScore.vocalLine.filter((ev) => ev.measureIndex === measureIndex).map((ev) => `${ev.id}~v${bundle!.place}`));
+		const at = [...page.querySelectorAll('[data-system], [data-verse-system]')].findIndex((s) => [...s.querySelectorAll('[data-verse-hit]')].some((h) => copies.has(h.getAttribute('data-verse-hit')!)));
+		if (at >= 0) return at;
+	}
+	return systemIndexOf(ranges, measureIndex);
 }
