@@ -136,6 +136,17 @@ export const DEFAULTS = {
   пустите: { s: 1, l: 'пустить', e: 'to let', f: 'laisser', demotedF: 'laisser' },
   научите: { s: 2, l: 'научить', e: 'to teach', f: 'enseigner', demotedF: 'enseigner' },
   научитесь: { s: 2, l: 'научиться', e: 'to learn', f: 'apprendre', demotedF: 'apprendre' },
+  // Lane 187: виде́ние, an apparition, in every library line; ви́дение is eyesight. The verse spellings (виденье, виденья)
+  // read these entries. Evidence: docs/sessions/table-lane-187-videnie_r1_2026-12-24.md.
+  видение: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
+  видения: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
+  видений: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
+  видению: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
+  видением: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
+  видении: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
+  видениям: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
+  видениями: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
+  видениях: { s: 1, l: 'видение', e: 'apparition, vision', f: 'apparition, vision', demotedF: 'vision, vue' },
 };
 
 /**
