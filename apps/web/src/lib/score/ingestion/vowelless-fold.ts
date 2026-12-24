@@ -62,19 +62,19 @@
  *
  * Pure and non-destructive: the input is never mutated, and a score with nothing to repair comes back BY REFERENCE.
  */
+import { NBSP } from '$lib/text/break-glue';
 import { GraysonEngine } from '@ilya/phonology';
 import { modernisePreReform } from '@ilya/dictionary';
 import { verseEntryOf, type ParsedScore, type SyllableInfo, type VocalLineEvent } from '@ilya/score-parser';
 import { VOWEL as CYRILLIC_VOWEL } from '$lib/omr/underlay-units';
 import { evidenceFor, scopeOf, type Evidence } from './melisma-evidence';
 
-const NBSP = ' ';
 const ELISION = '‿';
 const LETTERS = /\p{L}/gu;
 const CYRILLIC = /[Ѐ-ӿ]/u;
 const VOWELS = new RegExp(CYRILLIC_VOWEL.source, 'giu');
 const LETTER_RUN = /^[\p{L}\p{M}]+$/u;
-const EDGES = /^([^\p{L}\p{M}]*)([\p{L}\p{M}\s \-‐‑]*[\p{L}\p{M}])([^\p{L}\p{M}]*)$/u;
+const EDGES = /^([^\p{L}\p{M}]*)([\p{L}\p{M}\s\u00A0\-‐‑]*[\p{L}\p{M}])([^\p{L}\p{M}]*)$/u;
 
 type Type = SyllableInfo['type'];
 

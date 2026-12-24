@@ -32,6 +32,7 @@
  * leave a note undecided (Dann, E.46).
  */
 
+import { NBSP } from '$lib/text/break-glue';
 import type { LineData, SyllableOverride, WordStackData } from '$lib/types';
 import { CYRILLIC_VOWEL, vowelOfSyllable } from '$lib/score/vowel-resolver';
 import { applyReconstitution } from '$lib/reconstitution';
@@ -61,7 +62,6 @@ const STRESS_MARK = '\u02C8';
  * Dann, E.47, catching that this code dropped the clitic's Cyrillic
  * altogether rather than spacing it.
  */
-const NBSP = '\u00A0';
 
 /** The localStorage key. Interim until N.67; migrated wholesale then (R5). */
 export const PAIRINGS_KEY = 'ilya:pairings';

@@ -44,6 +44,7 @@
  * nothing there rather than the file's stale cell.
  */
 
+import { NBSP } from '$lib/text/break-glue';
 import { processText } from '$lib/pipeline';
 import {
 	collectScoreWords,
@@ -63,7 +64,6 @@ import { GLUED_MARK } from '$lib/text/break-glue';
  * imported because that constant is private to that module; it is asserted
  * against the queue's own output in `clitic-seat.test.ts`.
  */
-const NBSP = '\u00A0';
 
 /** One vowelless clitic the file seated alone, and the seat that repairs it. */
 export interface CliticFold {

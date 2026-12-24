@@ -66,7 +66,7 @@ const CRLF = '\r\n';
 export function plainText(html: string): string {
 	return html
 		.replace(/<[^>]*>/g, '')
-		.replace(/&nbsp;/g, ' ')
+		.replace(/&nbsp;/g, '\u00A0')
 		.replace(/&amp;/g, '&')
 		.replace(/&lt;/g, '<')
 		.replace(/&gt;/g, '>')

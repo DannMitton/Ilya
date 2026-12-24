@@ -175,5 +175,5 @@ export function doseValue(d: CycleDose): number {
 export function formatCycles(n: number, language: 'en' | 'fr'): string {
 	const rounded = Number(n.toPrecision(2));
 	const s = new Intl.NumberFormat(language === 'fr' ? 'fr-CA' : 'en-CA', { maximumFractionDigits: 0 }).format(rounded);
-	return language === 'fr' ? s.replace(/[\s ]/g, ' ') : s;
+	return language === 'fr' ? s.replace(/[\s\u202F]/g, '\u00A0') : s;
 }

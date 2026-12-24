@@ -167,8 +167,8 @@ export const ROWS: Record<string, CitedRow> = {
 export function pagesText(row: CitedRow, language: 'en' | 'fr'): string {
 	if (!row.pages) return row.locator ?? '';
 	const [a, b] = row.pages;
-	if (a === b) return `p. ${a}`;
-	return language === 'fr' ? `p. ${a}-${b}` : `pp. ${a} to ${b}`;
+	if (a === b) return `p.\u00A0${a}`;
+	return language === 'fr' ? `p.\u00A0${a}-${b}` : `pp.\u00A0${a} to ${b}`;
 }
 
 /**

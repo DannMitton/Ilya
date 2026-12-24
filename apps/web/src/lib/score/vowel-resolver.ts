@@ -86,6 +86,7 @@
  * and resolve both vowels onto the one note; that is not built here.
  */
 
+import { NBSP } from '$lib/text/break-glue';
 import { processText } from '$lib/pipeline';
 import { openSyllabify } from '$lib/syllable-utils';
 import { SYNTACTIC_BREAK } from '$lib/syntactic-break';
@@ -326,8 +327,6 @@ export function collectScoreWords(parsed: ParsedScore, verseNumber: number): Sco
 	const carried = verseNumber === 1 ? (parsed as ScoreWithUnseatedWords).unseatedWords : undefined;
 	return carried && carried.length > 0 ? withCarried(words, carried) : words;
 }
-
-const NBSP = '\u00a0';
 
 /**
  * The reading's words with the carried words among them. A carried word's `at` is the number of words that stand before it, where each

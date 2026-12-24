@@ -65,7 +65,7 @@ export function phonationHeadline(ph: PhonationSection, d: HeadlineDeps): string
 		return fill(T('insights.phonation.headlineYours'), {
 			phonation: formatSeconds(ph.phonation.seconds),
 			length: formatSeconds(ph.length ?? ph.phonation.seconds),
-			tempo: `${beatGlyph(tempo.beatUnit, tempo.beatUnitDots)} = ${number(tempo.bpm)}`,
+			tempo: `${beatGlyph(tempo.beatUnit, tempo.beatUnitDots)}\u00A0=\u00A0${number(tempo.bpm)}`,
 		});
 	}
 	return fill(T('insights.phonation.headline'), {
