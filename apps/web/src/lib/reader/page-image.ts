@@ -87,6 +87,9 @@ function pageCanvas(
 	const canvas = new OffscreenCanvas(w, h);
 	const ctx = canvas.getContext('2d', { willReadFrequently: true });
 	if (!ctx) throw new ImageUndecodableError('no 2d context for the page canvas');
+	// Paper first: a picture with a transparent background would otherwise turn black when its alpha is dropped.
+	ctx.fillStyle = '#ffffff';
+	ctx.fillRect(0, 0, w, h);
 	if (scale < 1) {
 		ctx.imageSmoothingEnabled = true;
 		ctx.imageSmoothingQuality = 'high';

@@ -64,7 +64,6 @@
 		buildInsights,
 		formatSeconds,
 		formatSecondsFine,
-		formatTempo,
 		secondsPerQuaver,
 		verdictLine,
 		printsNoFindingsLine,
@@ -280,7 +279,7 @@
 	const P = (p: Pitch) => pitchName(p, language);
 
 	/* The phonation sentence, by where the tempo came from (`phonation-headline.ts`, row 48). */
-	const headlineOf = (ph: PhonationSection): string => phonationHeadline(ph, { language, T, fill, formatSeconds, formatTempo });
+	const headlineOf = (ph: PhonationSection): string => phonationHeadline(ph, { language, T, fill, formatSeconds });
 
 	// ── The range offer (N.164) ────────────────────────────────────────
 	/* Read once per mount; the decline holds for every song and every reload. */

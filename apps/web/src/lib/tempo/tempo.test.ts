@@ -10,15 +10,17 @@ import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { MusicXmlScoreParser, resolveTempo, type ParsedScore, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { render } from 'svelte/server';
 import { t } from '$lib/i18n';
-import { buildInsights, formatSeconds, formatTempo, secondsPerQuaver } from '$lib/insights/insights';
+import TempoReceipt from './TempoReceipt.svelte';
+import { buildInsights, formatSeconds, secondsPerQuaver } from '$lib/insights/insights';
 import { cycleDose } from '$lib/insights/singing-measures';
 import { phonationHeadline, type HeadlineDeps } from '$lib/insights/phonation-headline';
 import { richParts } from '$lib/insights/text-parts';
 import { buildProvenanceLegend, TEMPO_ESTIMATED } from '$lib/provenance';
 import { beatGlyph, beatName, DOT } from './beat-glyph';
-import { beatChips, clampBpm, convertBpm, resetLabelKey, tempoSource, withSingerTempo } from './singer-tempo';
-import { TempoUi } from './tempo-ui.svelte';
+import { beatChips, clampBpm, convertBpm, resetLabelKey, tempoFigure, tempoSource, withSingerTempo } from './singer-tempo';
+import { TempoUi, tempoUi } from './tempo-ui.svelte';
 
 async function load(name: string): Promise<ParsedScore> {
 	const xml = readFileSync(fileURLToPath(new URL(`../score/ingestion/fixtures/${name}`, import.meta.url)), 'utf8');
@@ -38,7 +40,6 @@ const deps = (language: 'en' | 'fr' = 'en'): HeadlineDeps => ({
 	T: (k) => t(k, language),
 	fill: (s, vars) => Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s),
 	formatSeconds,
-	formatTempo,
 });
 
 describe('a song with no printed tempo (Tchaikovsky, 3/8)', async () => {
@@ -232,5 +233,33 @@ describe('the pieces the sentence and the receipt are made of', () => {
 		expect(t('tempo.usePrinted', 'fr')).toBe('Utiliser le tempo imprimé');
 		expect(['intake.tempo.label', 'intake.tempo.estimated', 'intake.tempo.printed', 'intake.tempo.yours'].map((k) => t(k, 'en'))).toEqual(['TEMPO', 'estimated', 'printed', 'your tempo']);
 		expect(['intake.tempo.estimated', 'intake.tempo.printed', 'intake.tempo.yours'].map((k) => t(k, 'fr'))).toEqual(['estimé', 'imprimé', 'votre tempo']);
+	});
+});
+
+describe('a tempo printed as a word or as a figure (N.204 unit l, D3 and D9)', async () => {
+	const score = await load('tchaikovsky-op38-3-voice.musicxml');
+	const at = { measureIndex: 0, rhythmicPosition: { fraction: { numerator: 0, denominator: 1 } } };
+	const worded = { ...score, tempoWords: [{ ...at, text: 'Andante con moto' }] } as unknown as ParsedScore;
+	const marked = { ...score, tempoMarkings: [{ ...at, bpm: 80, beatUnit: 'half', beatUnitDots: 0 }] } as unknown as ParsedScore;
+	const receipt = (s: ParsedScore) => {
+		tempoUi.bind(() => ({ tempo: null }), () => s);
+		return render(TempoReceipt, { props: { language: 'en' } }).body.replace(/<!--.*?-->/gs, '').replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+	};
+
+	it('gives a word a band, never one figure, and leads the receipt with the word', () => {
+		const r = resolveTempo(worded)!;
+		expect(tempoFigure(r)).toMatch(/^\d+–\d+$/);
+		expect(receipt(worded)).toContain(`Andante con moto (${beatGlyph(r.beatUnit, r.beatUnitDots)} = ${tempoFigure(r)}) printed`);
+	});
+
+	it('gives a printed figure as it is printed', () => {
+		expect(receipt(marked)).toContain(`${beatGlyph('half', 0)} = 80 printed`);
+	});
+
+	it('draws a printed mark in the notation face, on one line, as it draws the singer\'s', () => {
+		const printed = phonationHeadline(buildInsights({ analysisScore: marked, profile, watchList: null }).phonation, deps('en'));
+		expect(printed).toContain(`at ${beatGlyph('half', 0)}\u00a0=\u00a080.`);
+		const mine = withSingerTempo(marked, { bpm: 90, beatUnit: 'half', beatUnitDots: 0 });
+		expect(phonationHeadline(buildInsights({ analysisScore: mine, profile, watchList: null }).phonation, deps('en'))).toContain(`at ${beatGlyph('half', 0)}\u00a0=\u00a090, your tempo.`);
 	});
 });

@@ -31,8 +31,6 @@ export interface HeadlineDeps {
 	T: (key: string) => string;
 	fill: (s: string, vars: Record<string, string | number>) => string;
 	formatSeconds: (seconds: number) => string;
-	/** `♩ = 72` as text, for the printed-mark sentences. */
-	formatTempo: (tempo: NonNullable<PhonationSection['tempo']>, language: Language) => string;
 }
 
 /** The sentence, or the empty string where there is nothing to say (nothing sung, no price). */
@@ -41,6 +39,8 @@ export function phonationHeadline(ph: PhonationSection, d: HeadlineDeps): string
 	if (!ph.phonation || !ph.tempo) return '';
 	const tempo = ph.tempo;
 	const number = (n: number) => new Intl.NumberFormat(d.language === 'fr' ? 'fr-CA' : 'en-CA', { maximumFractionDigits: 1 }).format(n);
+	/** The mark, held on one line: the note in the notation face, for the printed and the singer's tempo alike. */
+	const mark = `${beatGlyph(tempo.beatUnit, tempo.beatUnitDots)}\u00a0=\u00a0${number(tempo.bpm)}`;
 
 	if (ph.phonation.kind === 'range') {
 		if (tempo.provenance === 'estimated') {
@@ -71,6 +71,6 @@ export function phonationHeadline(ph: PhonationSection, d: HeadlineDeps): string
 	return fill(T('insights.phonation.headline'), {
 		phonation: formatSeconds(ph.phonation.seconds),
 		length: formatSeconds(ph.length ?? ph.phonation.seconds),
-		tempo: d.formatTempo(tempo, d.language),
+		tempo: mark,
 	});
 }

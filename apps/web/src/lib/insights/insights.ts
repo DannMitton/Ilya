@@ -673,21 +673,6 @@ export function formatSeconds(seconds: number): string {
 	return s === 0 ? `${m}\u00a0min` : `${m}\u00a0min\u00a0${s}\u00a0s`;
 }
 
-const BEAT_GLYPH: Record<string, string> = {
-	whole: '\u{1D15D}',
-	half: '\u{1D15E}',
-	quarter: '\u2669',
-	eighth: '\u266A',
-	'16th': '\u{1D161}',
-};
-
-/** The tempo as a metronome mark, `♩ = 72`, from the resolution's own beat. */
-export function formatTempo(tempo: TempoResolution, language: 'en' | 'fr'): string {
-	const glyph = (BEAT_GLYPH[tempo.beatUnit] ?? tempo.beatUnit) + (tempo.beatUnitDots > 0 ? '.'.repeat(tempo.beatUnitDots) : '');
-	const bpm = new Intl.NumberFormat(language === 'fr' ? 'fr-CA' : 'en-CA', { maximumFractionDigits: 1 }).format(tempo.bpm);
-	return `${glyph}\u00a0=\u00a0${bpm}`;
-}
-
 /** Build page one's model from seams that already exist. Pure and deterministic. */
 export function buildInsights({ analysisScore, profile, watchList, vowelForEvent, analyzed, readingScore, barTag }: InsightsInputs): InsightsModel {
 	const line = pitched(analysisScore);

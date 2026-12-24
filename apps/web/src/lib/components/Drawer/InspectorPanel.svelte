@@ -1858,7 +1858,7 @@
 
 	.yo-chooser-wrapper {
 		padding: 8px 0 4px;
-		border-top: 1px solid var(--stone-200, #e7e5e4);
+		border-top: 1px solid var(--stone-200);
 		margin-top: 8px;
 	}
 
@@ -1879,7 +1879,7 @@
 
 	.stress-chooser-wrapper {
 		padding: 8px 0 4px;
-		border-top: 1px solid var(--stone-200, #e7e5e4);
+		border-top: 1px solid var(--stone-200);
 		margin-top: 8px;
 	}
 
@@ -2103,7 +2103,7 @@
 		height: 100px;
 		padding: 10px 0;
 		background: transparent;
-		border: 1px solid var(--stone-200, #e7e5e4);
+		border: 1px solid var(--stone-200);
 		border-radius: 4px;
 		cursor: default;
 		display: flex;

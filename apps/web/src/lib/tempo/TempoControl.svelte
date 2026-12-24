@@ -26,7 +26,7 @@
 	import { centredViewBox, commonInkBox, type InkBox } from '$lib/score/loupe';
 	import { MEASURE_PX, measureGlyphInkInBrowser } from '$lib/score/loupe-ink';
 	import { beatGlyph, beatName } from './beat-glyph';
-	import { beatChips, BPM_MAX, BPM_MIN, clampBpm, convertBpm, resetLabelKey, type Beat } from './singer-tempo';
+	import { beatChips, BPM_MAX, BPM_MIN, clampBpm, convertBpm, resetLabelKey, tempoFigure, type Beat } from './singer-tempo';
 	import { tempoUi } from './tempo-ui.svelte';
 	import { loadNotationFont } from '$lib/score/notation-fonts';
 
@@ -42,9 +42,11 @@
 	const cur = $derived(tempoUi.current);
 	const beat = $derived<Beat | null>(cur ? { unit: cur.beatUnit as Beat['unit'], dots: cur.beatUnitDots } : null);
 	const chips = $derived(tempoUi.score && beat ? beatChips(tempoUi.score, beat) : []);
-	const estimated = $derived(cur?.provenance === 'estimated');
-	const band = $derived(estimated && cur?.range ? `${cur.range[0]}–${cur.range[1]}` : '');
-	const shown = $derived(estimated ? '' : cur ? String(Math.round(cur.bpm)) : '');
+	/* A printed word or no tempo at all gives a band, which stands as the field's placeholder: only a printed figure or the singer's own fills it. */
+	const figure = $derived(cur ? tempoFigure(cur) : '');
+	const banded = $derived(cur?.provenance === 'estimated' || figure.includes('–'));
+	const band = $derived(figure.includes('–') ? figure : '');
+	const shown = $derived(banded ? '' : figure);
 
 	/* THE CHIPS DRAW THEIR NOTE BY ITS MEASURED INK, as Corrections' duration
 	   cells do (`CorrectionSurface.svelte`, row 128; Dann 2026-10-19: the notes
