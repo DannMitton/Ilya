@@ -35,6 +35,8 @@ export interface SurfaceWord {
 	voicedBy?: string;
 	/** Set by the cross-word pass where с/з merged into this word's first ш/ж (`sibilant-merger.ts`, Grayson pp. 235-236). */
 	mergedInitial?: { from: string; to: string };
+	/** Set by the cross-word pass where this preposition's final т/д became the affricate before ш/ж (`sibilant-merger.ts`, Grayson p. 237). */
+	affricatedFinal?: { ipa: string; before: string };
 }
 
 /**
@@ -68,7 +70,11 @@ export function writeSurfaceToWord(tw: SurfaceWord): void {
 					const entry = tw.transcriptionLog[i];
 					if (entry.features && entry.features.type === 'consonant') {
 						const devoicingMap = GraysonEngine.voicedToVoiceless;
-						if (tw.softenedFinal) {
+						if (tw.affricatedFinal) {
+							// под шапкой [pɑtʃ ˈʃɑp kʌj]: the card shows the note of the cluster the two letters make (дш, p. 237)
+							entry.ipa = tw.affricatedFinal.ipa;
+							entry.features.crossWordCluster = (entry.char ?? '').toLowerCase() + tw.affricatedFinal.before;
+						} else if (tw.softenedFinal) {
 							// A preposition's final softened by the next word (Grayson pp. 249-250, cross-word-palatalization.ts)
 							const final = GraysonEngine.getFinalConsonant(tw.ipaSurface);
 							if (final && devoicingMap[entry.ipa] === final.replace('ʲ', '')) entry.features.voicingAssimilation = entry.features.devoiced = true;

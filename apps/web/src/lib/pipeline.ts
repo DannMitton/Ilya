@@ -615,7 +615,7 @@ function buildResolvedWord(rawWord: string, suppressYoRestore: boolean = false, 
     dictionaryForm = normalizedToForm;
   }
 
-  const yoSyllable = GraysonEngine.findYoSyllable(displayWord);
+  const yoSyllable = GraysonEngine.findYoSyllable(displayWord, lookup?.source === 'yo-normalized' ? null : lookup?.stress);
 
   let stress: number;
   let stressSource: string;
