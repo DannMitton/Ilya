@@ -20,6 +20,9 @@
  * barline no longer draws its sign inside a system (Dann's ruling; Gould rule 119, p. 81, recommends it, not requires).
  * Checked by rendering R, Y, k02, and k10 on the tree and on HEAD: R loses four ♮, k02 one ♭; in k10 and Y the tied note
  * loses its sign and a re-struck note of that pitch later in the bar gains one, which in Y moves one system break.
+ * LANE 198 (2026-12-24) retook 89: this test draws WITHOUT the music font, and that drawing now keeps its fermatas, breath
+ * marks, articulations, and lone grace flags (c-D6). The 89 are the 86 scores that print a marking and three with a lone grace
+ * note. Drawn with the font, no score moved.
  *
  * `FIXTURES_ADDED_BY_THE_LANE` names, by path, the only files the baseline
  * does not hold: the lane's own new fixtures (Step 1). Any other file the
