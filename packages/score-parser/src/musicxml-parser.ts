@@ -77,6 +77,7 @@ import type {
 	WorkMetadata,
 } from './types';
 import { adoptPickupMeter } from './pickup';
+import { accountForLength, assignWordContexts, chooseVocalPart, keepVerses, syllableId } from './parser-core';
 import { addFrac, frac, fracCompare, subFrac, ZERO } from './fraction';
 import { isNoteBase, NOTE_VALUES } from './note-values';
 import { isStep } from './pitch';
@@ -213,17 +214,6 @@ function baseFromFraction(f: Fraction): NoteBase {
 	return best;
 }
 
-function syllableId(): string {
-	try {
-		if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-			return crypto.randomUUID();
-		}
-	} catch {
-		// fall through
-	}
-	return `syl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
 function pitchKey(p: Pitch): string {
 	return `${p.step}${p.alter}/${p.octave}`;
 }
@@ -281,23 +271,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 		}
 
 		// 2. Vocal-part identification: the first part whose notes carry lyrics.
-		const lyricParts: number[] = [];
-		for (let i = 0; i < parts.length; i++) {
-			if (descendants(parts[i], 'lyric').length > 0) lyricParts.push(i);
-		}
-		let vocalIndex: number;
-		if (lyricParts.length === 0) {
-			vocalIndex = 0;
-			warnings.push({ code: 'no-lyrics-found', message: 'No part carries lyrics; using the first part as the vocal line.' });
-		} else {
-			vocalIndex = lyricParts[0];
-			if (lyricParts.length > 1) {
-				warnings.push({
-					code: 'multiple-vocal-parts',
-					message: `${lyricParts.length} parts carry lyrics; using the first (index ${vocalIndex}).`,
-				});
-			}
-		}
+		const vocalIndex = chooseVocalPart(parts.map((p) => descendants(p, 'lyric').length > 0), warnings);
 		const vocalPart = parts[vocalIndex];
 		const partId = vocalPart.getAttribute('id') ?? `P${vocalIndex + 1}`;
 		const partName = resolvePartName(scorePartwise, partId) ?? partId;
@@ -559,19 +533,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 				...(measureEnding ? { ending: measureEnding } : {}),
 				...(measureJump ? { jump: measureJump } : {}),
 			};
-			// Pickup / mismatch accounting.
-			const cmp = fracCompare(cursor, expected);
-			if (cmp !== 0 && cursor.numerator > 0) {
-				if (mi === 0 && cmp < 0) {
-					measure.isPickup = true;
-				} else {
-					warnings.push({
-						code: 'measure-duration-mismatch',
-						message: `Measure ${mi} content lasts ${cursor.numerator}/${cursor.denominator} whole notes against an expected ${expected.numerator}/${expected.denominator}.`,
-						location: { measureIndex: mi, partId },
-					});
-				}
-			}
+			accountForLength(measure, mi, cursor, partId, warnings);
 			measures.push(measure);
 		}
 
@@ -786,11 +748,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 				};
 			}
 			if (primary) {
-				if (verseData.size > 1) {
-					const sorted = [...verseData.entries()].sort((a, b) => a[0] - b[0]);
-					primary.versesInfo = sorted.map(([verseNumber, d]) => ({ verseNumber, text: d.text, type: d.type }));
-					primary.verses = sorted.map(([, d]) => d.text);
-				}
+				keepVerses(primary, verseData);
 				syllable = primary;
 			}
 		}
@@ -1057,52 +1015,6 @@ function resolveOrigin(
 	if (software.includes('pdftomusic')) return { origin: 'pdftomusic-pro-musicxml-from-vector-pdf', fidelity: 'high' };
 	if (software.includes('musescore')) return { origin: 'musescore-cli-musicxml-from-mscz', fidelity: 'high' };
 	return { origin: 'musicxml-direct', fidelity: 'native' };
-}
-
-/**
- * The wordContext pass (identical logic to the MNX parser): per verse,
- * contiguous start/middle syllables buffer until the word's end syllable,
- * then the concatenation is assigned to every syllable in the word. `whole`
- * syllables are their own word.
- */
-function assignWordContexts(vocalLine: VocalLineEvent[], warnings: ParseWarning[]): void {
-	const open = new Map<number, SyllableInfo[]>();
-	const flush = (verse: number, malformed: boolean): void => {
-		const buffer = open.get(verse);
-		if (!buffer || buffer.length === 0) return;
-		const word = buffer.map((s) => s.text).join('');
-		for (const s of buffer) s.wordContext = word;
-		open.delete(verse);
-		if (malformed) {
-			warnings.push({
-				code: 'unrecognised-element',
-				message: `A lyric word in verse ${verse} was interrupted before its end syllable; context assigned from the partial word.`,
-			});
-		}
-	};
-	for (const event of vocalLine) {
-		const s = event.syllable;
-		if (!s) continue;
-		switch (s.type) {
-			case 'whole':
-				flush(s.verseNumber, true);
-				s.wordContext = s.text;
-				break;
-			case 'start':
-				flush(s.verseNumber, true);
-				open.set(s.verseNumber, [s]);
-				break;
-			case 'middle':
-			case 'end': {
-				const buffer = open.get(s.verseNumber);
-				if (buffer) buffer.push(s);
-				else open.set(s.verseNumber, [s]);
-				if (s.type === 'end') flush(s.verseNumber, false);
-				break;
-			}
-		}
-	}
-	for (const verse of [...open.keys()]) flush(verse, true);
 }
 
 function emptyScore(input: MusicXmlScoreInput): ParsedScore {

@@ -70,7 +70,8 @@ import type {
 	VocalLineEvent,
 } from './types';
 import { adoptPickupMeter } from './pickup';
-import { addFrac, frac, fracCompare, mulFrac, ZERO } from './fraction';
+import { accountForLength, assignWordContexts, chooseVocalPart, keepVerses, syllableId } from './parser-core';
+import { addFrac, frac, mulFrac, ZERO } from './fraction';
 import { isNoteBase, noteLength } from './note-values';
 import { isStep } from './pitch';
 
@@ -187,17 +188,6 @@ const MARKING_TO_ARTICULATION: Record<string, Articulation> = {
 	unstress: 'unstress',
 };
 
-function syllableId(): string {
-	try {
-		if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-			return crypto.randomUUID();
-		}
-	} catch {
-		// fall through to the fallback
-	}
-	return `syl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
-
 /** Internal note-side bookkeeping for the tie-resolution pass. */
 interface TieBookkeeping {
 	/** MNX note id → the VocalLineEvent id that carries the note. */
@@ -262,26 +252,7 @@ export class MnxScoreParser implements ScoreParser {
 		//    `lyrics.lines`. More than one candidate warns and takes the
 		//    first (spec TODO order); none falls back to the first part
 		//    with a `'no-lyrics-found'` warning.
-		const lyricParts: number[] = [];
-		for (let i = 0; i < parts.length; i++) {
-			if (partHasLyrics(parts[i])) lyricParts.push(i);
-		}
-		let vocalPartIndex: number;
-		if (lyricParts.length === 0) {
-			vocalPartIndex = 0;
-			warnings.push({
-				code: 'no-lyrics-found',
-				message: 'No part carries lyrics; using the first part as the vocal line.',
-			});
-		} else {
-			vocalPartIndex = lyricParts[0];
-			if (lyricParts.length > 1) {
-				warnings.push({
-					code: 'multiple-vocal-parts',
-					message: `${lyricParts.length} parts carry lyrics; using the first (index ${vocalPartIndex}).`,
-				});
-			}
-		}
+		const vocalPartIndex = chooseVocalPart(parts.map(partHasLyrics), warnings);
 		const vocalPart = parts[vocalPartIndex];
 		const partId = typeof vocalPart.id === 'string' ? vocalPart.id : `P${vocalPartIndex + 1}`;
 		const partName = typeof vocalPart.name === 'string' && vocalPart.name.length > 0 ? vocalPart.name : partId;
@@ -627,22 +598,7 @@ export class MnxScoreParser implements ScoreParser {
 				verseLabelOf,
 			});
 
-			// Duration accounting: a measure whose content does not fill its
-			// time signature is either the anacrusis (measure 0, flagged as
-			// pickup below) or a source inconsistency worth a warning.
-			const expected = measures[mi].expectedDuration;
-			const cmp = fracCompare(cursor, expected);
-			if (cmp !== 0 && cursor.numerator > 0) {
-				if (mi === 0 && cmp < 0) {
-					measures[0].isPickup = true;
-				} else {
-					warnings.push({
-						code: 'measure-duration-mismatch',
-						message: `Measure ${mi} content lasts ${cursor.numerator}/${cursor.denominator} whole notes against an expected ${expected.numerator}/${expected.denominator}.`,
-						location: { measureIndex: mi, partId },
-					});
-				}
-			}
+			accountForLength(measures[mi], mi, cursor, partId, warnings);
 		}
 
 		// A pickup that arrives carrying its own length as a meter (`pickup.ts`).
@@ -711,7 +667,7 @@ export class MnxScoreParser implements ScoreParser {
 			vocalLine,
 		};
 
-		if (vocalLine.length > 0 && !vocalLine.some((e) => e.syllable) && lyricParts.length > 0) {
+		if (vocalLine.length > 0 && !vocalLine.some((e) => e.syllable) && partHasLyrics(vocalPart)) {
 			// Defensive: a lyric part whose syllables all failed to parse.
 			warnings.push({ code: 'no-lyrics-found', message: 'The vocal part produced no syllables.' });
 		}
@@ -939,11 +895,7 @@ export class MnxScoreParser implements ScoreParser {
 					};
 				}
 				if (primary) {
-					if (verseData.size > 1) {
-						const sorted = [...verseData.entries()].sort((a, b) => a[0] - b[0]);
-						primary.versesInfo = sorted.map(([verseNumber, d]) => ({ verseNumber, text: d.text, type: d.type }));
-						primary.verses = sorted.map(([, d]) => d.text);
-					}
+					keepVerses(primary, verseData);
 					syllable = primary;
 				}
 			}
@@ -1014,59 +966,6 @@ function forEachEvent(part: MnxPart, visit: (item: MnxContentItem) => void): voi
 			walk(seq?.content);
 		}
 	}
-}
-
-/**
- * The wordContext pass: for each verse, buffer contiguous start/middle
- * syllables until the word's end syllable arrives, then assign the
- * concatenation to every syllable in the word. `whole` syllables are
- * their own word. A `start` arriving while a word is open flushes the
- * open word first (malformed source; the flush keeps every syllable
- * carrying the best available context rather than dropping any).
- */
-function assignWordContexts(vocalLine: VocalLineEvent[], warnings: ParseWarning[]): void {
-	const open = new Map<number, SyllableInfo[]>();
-
-	const flush = (verse: number, malformed: boolean): void => {
-		const buffer = open.get(verse);
-		if (!buffer || buffer.length === 0) return;
-		const word = buffer.map((s) => s.text).join('');
-		for (const s of buffer) s.wordContext = word;
-		open.delete(verse);
-		if (malformed) {
-			warnings.push({
-				code: 'unrecognised-element',
-				message: `A lyric word in verse ${verse} was interrupted before its end syllable; context assigned from the partial word.`,
-			});
-		}
-	};
-
-	for (const event of vocalLine) {
-		const s = event.syllable;
-		if (!s) continue;
-		switch (s.type) {
-			case 'whole':
-				flush(s.verseNumber, true);
-				s.wordContext = s.text;
-				break;
-			case 'start':
-				flush(s.verseNumber, true);
-				open.set(s.verseNumber, [s]);
-				break;
-			case 'middle':
-			case 'end': {
-				const buffer = open.get(s.verseNumber);
-				if (buffer) {
-					buffer.push(s);
-				} else {
-					open.set(s.verseNumber, [s]);
-				}
-				if (s.type === 'end') flush(s.verseNumber, false);
-				break;
-			}
-		}
-	}
-	for (const verse of [...open.keys()]) flush(verse, true);
 }
 
 /**
