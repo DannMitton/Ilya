@@ -85,4 +85,10 @@ describe('rowLanguage', () => {
 		// «cop» is Latin letters; the dictionary does not hold it.
 		expect(rowLanguage(['cop', 'ec', 'pa'], isWord)).toBe('other');
 	});
+
+	it('does not take a row of piano chords, read as «яъ яъ яъ», for Russian, whatever the dictionary makes of «я»', () => {
+		const old = (w: string) => ['я', 'миръ', 'съ'].includes(w) || w.replace(/ъ$/, '') === 'я';
+		expect(rowLanguage(['яъ', 'яъ', 'яъ', 'явъ', 'Уч'], old)).toBe('other');
+		expect(rowLanguage(['миръ', 'съ'], old)).toBe('russian');
+	});
 });
