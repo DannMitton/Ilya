@@ -60,7 +60,7 @@
 				accent="var(--sage)"
 				ink="var(--sage-ink)"
 				{frame}
-				paragraphs={emptyNotice === 'loading' ? [t('dict.loading', language)] : [t('paper.blank', language), t('paper.blank.ask', language)]}
+				paragraphs={emptyNotice === 'loading' ? [t('dict.loading', language)] : emptyNotice === 'notCyrillic' ? [t('paper.notCyrillic', language)] : [t('paper.blank', language), t('paper.blank.ask', language)]}
 				links={emptyNotice === 'enter' ? { input: onopeninput } : {}}
 			/>
 		{/if}

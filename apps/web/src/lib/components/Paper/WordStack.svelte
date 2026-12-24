@@ -1,5 +1,7 @@
 <script lang="ts">
 	import type { WordStackData } from '$lib/types';
+	import { wordKey } from '$lib/text-diff';
+	import { VOWEL_LETTER } from '@ilya/dictionary';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n';
 	import { hasProvenanceIcon } from './provenance-icon';
@@ -60,11 +62,10 @@
 		if (isClitic || word.stressSource === 'inferred') return word.cyrillic;
 
 		const chars = [...word.cyrillic];
-		const vowels = 'аеёиоуыэюяѣіѵАЕЁИОУЫЭЮЯѢІѴ'; // a kept old spelling (однѣхъ) counts its old vowels too
 		let vowelCount = 0;
 
 		for (let i = 0; i < chars.length; i++) {
-			if (vowels.includes(chars[i])) {
+			if (VOWEL_LETTER.test(chars[i])) { // a kept old spelling (однѣхъ) counts its old vowels too
 				if (vowelCount === (word.governingStress?.[vowelCount] ?? word.stressIndex)) {
 					// ё and Ё are inherently stressed — never add acute accent
 					if (chars[i] !== 'ё' && chars[i] !== 'Ё') {
@@ -85,11 +86,10 @@
 	// Lane 149: the gloss-end sigil, a circled T for a machine translation (French), the torso for the singer's own gloss.
 	const glossSigil = $derived(glossSigilFor(word, language, glossOverride !== undefined ? { text: glossOverride, source: glossSource ?? 'song' } : undefined));
 
-	// Show provenance icon only for non-standard sources (not dictionary, supplement, clitic)
+	// Show provenance icon only for non-standard sources (not dictionary, supplement)
 	const showProvenance = $derived(
 		word.stressSource !== 'dictionary' &&
 		word.stressSource !== 'supplement' &&
-		word.stressSource !== 'clitic' &&
 		word.stressSource !== undefined &&
 		!word.latin
 	);
@@ -130,7 +130,7 @@
 	role="button"
 	tabindex={word.latin ? -1 : 0}
 	aria-disabled={word.latin || undefined}
-	data-word-index={probe ? undefined : `${word.lineIndex}-${word.wordIndex}`}
+	data-word-index={probe ? undefined : wordKey(word.lineIndex, word.wordIndex)}
 	onclick={handleClick}
 	onkeydown={handleKeydown}
 >

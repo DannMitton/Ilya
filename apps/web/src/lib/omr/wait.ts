@@ -18,6 +18,7 @@
  * while the next page reads, so they are no wait. The fill only rises.
  */
 import type { OmrProgress } from './homr-reader';
+import { fill } from '$lib/phrasing';
 import { t, tv, type Language } from '$lib/i18n';
 import type { TabId } from '$lib/destinations';
 import type { LinePart } from '$lib/components/progress-line';
@@ -211,7 +212,7 @@ export function completeWait(prev: WaitState): WaitState {
 /** "Reading your score · page 2 of 3", in the language now, or null before the first page. */
 export function readingLine(s: WaitState, language: Language): string | null {
 	if (s.phase !== 'reading') return null;
-	return t('wait.reading', language).replace('{page}', String(s.page)).replace('{pages}', String(s.pages));
+	return fill(t('wait.reading', language), { page: s.page, pages: s.pages });
 }
 
 /** The line for the Paper's squircle and the drawer's echo: the preparing text until a page starts. */

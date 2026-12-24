@@ -5,6 +5,19 @@
  * curated glosses, and Cyrillic display helpers.
  */
 
+// Which letters are vowels: the one list
+export {
+  VOWEL_LETTERS,
+  MODERN_VOWEL_LETTERS,
+  VOWEL_LETTER,
+  countVowelLetters,
+  isModernVowelLetter,
+  countModernVowelLetters,
+} from './vowel-letters';
+
+// The marks around a word: the one list
+export { stripMarks, stripDashes, isMark, endsInMark, TRAILING_MARKS } from './word-marks';
+
 // Gloss pipeline
 export {
   extractGloss,

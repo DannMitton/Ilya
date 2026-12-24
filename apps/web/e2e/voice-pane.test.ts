@@ -316,7 +316,7 @@ test.describe('INSIGHTS "Add your range" and the seam', () => {
 	};
 	const offer = (page: Page) => page.getByRole('button', { name: 'Add your range' });
 
-	test('refused over the capture screen and dropped: nothing follows when the singer leaves; from rest it opens the Describe station at the Range', async ({ page }) => {
+	test('over the capture screen and from rest alike it opens the Describe station at the Range, and the vowel screen is there on the way back', async ({ page }) => {
 		test.setTimeout(90_000);
 		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'bass', formants: SEVEN }]);
 		await loadScoreAndInsights(page);
@@ -324,14 +324,15 @@ test.describe('INSIGHTS "Add your range" and the seam', () => {
 		await page.locator('.vp-door').filter({ hasText: /^carry on recording$/i }).click(); // INSIGHTS may offer the same words as a link, so the pane's door is named by its class
 		await expect(page.locator('.capture')).toBeVisible();
 		await offer(page).click(); // INSIGHTS' link, pressed while the capture screen is showing
-		await page.waitForTimeout(1500);
-		await expect(page.locator('.capture'), 'the capture screen is not broken into').toBeVisible();
-		await expect(page.locator('#describe-voice-body')).toHaveCount(0);
+		const describeHead = page.getByRole('button', { name: /^describe your voice$/i });
+		await expect(page.locator('.takeover-back'), 'the takeover is put away, as ← Back puts it away').toBeHidden();
+		await expect(describeHead).toHaveAttribute('aria-expanded', 'true');
+		await expect(page.locator('[data-describe="range"]')).toBeInViewport();
+		await page.locator('.vp-door').filter({ hasText: /^carry on recording$/i }).click();
+		await expect(page.locator('.capture')).toBeVisible();
 		await page.locator('.takeover-back').click();
-		await expect(sentence(page)).toBeVisible();
-		await page.waitForTimeout(1500);
-		await expect(page.locator('#describe-voice-body'), 'a refused request is dropped, never answered later').toHaveCount(0);
-		await expect(page.getByRole('button', { name: /^describe your voice$/i })).toHaveAttribute('aria-expanded', 'false');
+		await describeHead.click();
+		await expect(describeHead).toHaveAttribute('aria-expanded', 'false');
 		// The same link from rest opens the Describe station at the Range, in place: the takeover does not open.
 		await offer(page).click();
 		await expect(page.getByRole('button', { name: /^describe your voice$/i })).toHaveAttribute('aria-expanded', 'true');

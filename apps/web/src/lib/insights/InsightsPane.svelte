@@ -26,6 +26,7 @@
 	 * moments here are the marks the score page draws.
 	 */
 	import { flushSync, tick, untrack } from 'svelte';
+	import { fillMarks } from '$lib/phrasing';
 	import TitleHeader from '$lib/components/Paper/TitleHeader.svelte';
 	import RunningHeader from '$lib/components/Paper/RunningHeader.svelte';
 	import PageFooter from '$lib/components/Paper/PageFooter.svelte';
@@ -235,7 +236,7 @@
 	});
 
 	function commentTag(r: RenderedComment): string {
-		return [T('loupe.measureTagShort').replace('%m', commentBar(r)), commentPitch(r)].filter(Boolean).join(' · ');
+		return [fillMarks(T('loupe.measureTagShort'), { m: commentBar(r) }), commentPitch(r)].filter(Boolean).join(' · ');
 	}
 
 	const commentPitch = (r: RenderedComment): string => { const p = analysisScore?.vocalLine.find((e) => e.id === r.comment.eventId)?.pitch; return p ? P(p) : ''; };

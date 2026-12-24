@@ -273,15 +273,17 @@ export function buildWatchList(
 		for (const id of w.slots.flat()) wordByEvent.set(id, w.raw);
 		// Representative timbre per syllable = its onset (first analysed) note.
 		const onsets = w.slots
-			.map((slot) => {
+			.map((slot, at) => {
 				for (const id of slot) {
 					const a = analyzed.events[id];
-					if (a) return { id, timbre: a.timbre };
+					if (a) return { id, at, timbre: a.timbre };
 				}
 				return null;
 			})
-			.filter((o): o is { id: string; timbre: 'open' | 'close' } => o !== null);
+			.filter((o): o is { id: string; at: number; timbre: 'open' | 'close' } => o !== null);
 		for (let k = 0; k < onsets.length - 1; k++) {
+			// A syllable no note took stands between them: they are not neighbours, and a turn between them is not heard.
+			if (w.slots.slice(onsets[k].at + 1, onsets[k + 1].at).some((slot) => slot.length === 0)) continue;
 			if (onsets[k].timbre !== onsets[k + 1].timbre) {
 				timbreTurnAt.set(onsets[k + 1].id, {
 					word: w.raw,

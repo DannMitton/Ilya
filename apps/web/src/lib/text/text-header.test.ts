@@ -64,7 +64,7 @@ describe('the label is driven from `shown`, through one prop, and from nothing e
 
 	it('+page passes `shown`, the value textLines branches on, to Paper', () => {
 		expect(page).toContain('const shown = $derived(shownWitness(');
-		expect(page).toMatch(/const textLines = \$derived\(shown === 'poem'/);
+		expect(page).toMatch(/const textLines = \$derived\(notCyrillic\(shownText\) \? \[\] : shown === 'poem'/);
 		expect(page).toMatch(/<Paper lines=\{effectiveLines\} witness=\{shown\}/);
 	});
 

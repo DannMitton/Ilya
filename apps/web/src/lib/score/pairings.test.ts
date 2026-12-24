@@ -646,8 +646,7 @@ describe('stressAcutedCyrillic', () => {
 		expect(run(pair('да', MARK + 'da', 'вода'), linesOf(word({ stressIndex: -1 })))).toBe('да');
 		expect(run(pair('да', MARK + 'da', 'вода'), linesOf(word({ stressIndex: undefined as unknown as number })))).toBe('да');
 	});
-	it('suppresses a clitic, by source or by flag', () => {
-		expect(run(pair('да', MARK + 'da', 'вода'), linesOf(word({ stressSource: 'clitic' })))).toBe('да');
+	it('suppresses a clitic', () => {
 		expect(run(pair('да', MARK + 'da', 'вода'), linesOf(word({ isProclitic: true })))).toBe('да');
 		expect(run(pair('да', MARK + 'da', 'вода'), linesOf(word({ isEnclitic: true })))).toBe('да');
 	});

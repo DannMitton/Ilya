@@ -14,6 +14,7 @@
  * Session state only. Nothing here is stored.
  */
 import { t, type Language } from '$lib/i18n';
+import { fill, fillMarks } from '$lib/phrasing';
 import { measurePage, renderScanPage } from '$lib/omr/band-strip';
 import { placeBar, type KeptSystem, type Placement } from '$lib/omr/kept-bands';
 
@@ -119,12 +120,12 @@ export class LoupePrint {
 	tagFor(label: string | null, language: Language): string | null {
 		if (label === null) return null;
 		const at = this.position(Number.parseInt(this.readingLabelOf(label) ?? label, 10));
-		return at ? t('loupe.measureTagCheck', language).replace('%m', label).replace('%s', String(at.index)).replace('%t', String(at.total)) : null;
+		return at ? fillMarks(t('loupe.measureTagCheck', language), { m: label, s: at.index, t: at.total }) : null;
 	}
 
 	/** The alt text of the strip: what it is, and no pretence to read it. */
 	altFor(bar: number, language: Language): string {
-		return t('loupe.printAlt', language).replace('{bar}', String(bar));
+		return fill(t('loupe.printAlt', language), { bar });
 	}
 
 	/** The bar's page and where to open it, from the stored scan; the page is made once and kept for the session. Null where there is none to show. */

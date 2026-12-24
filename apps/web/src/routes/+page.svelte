@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
+	import { fillSlots } from '$lib/phrasing';
 	import { updated } from '$app/state';
 	import { startUpdateChecks, refreshToNewVersion } from '$lib/update-check';
 	import type { NotationPreferences } from '@ilya/phonology';
@@ -24,6 +25,7 @@
 		shiftToNextOpenNote,
 		placeSyllable,
 		nextOpenSyllableTarget,
+		slotKey,
 		type PairingMap,
 		type ShiftDirection,
 		type Slot,
@@ -170,12 +172,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import StationHeader from '$lib/components/Drawer/StationHeader.svelte';
 	import Loupe from '$lib/score/Loupe.svelte';
 	import CorrectionSurface from '$lib/score/CorrectionSurface.svelte';
-	import { QUIET_MS, emptyTextNotice, poemWaitsForPause, transcribeVerdict, type TextArrival } from '$lib/one-action';
+	import { QUIET_MS, emptyTextNotice, notCyrillic, poemWaitsForPause, transcribeVerdict, type TextArrival } from '$lib/one-action';
 	import { scrollToAnchor, readingArrival } from '$lib/scroll-to-anchor';
 	import {
 		diffWordGrid,
 		emptyDiff,
 		rekeyByWord,
+		wordKey as keyOfWord,
 		type TextDiff,
 	} from '$lib/text-diff';
 	import { reseatByDiff } from '$lib/score/reseat';
@@ -224,7 +227,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import type { PageProvenance } from '$lib/library/types';
 	import { storedWithReading, type KeptReading } from '$lib/omr/restore';
 	import type { Vowel, CalibratedFormant, VoiceCharacteristics } from '$lib/voice/engine/types';
-	import { isReadScan, type IntakeAnswers } from '@ilya/score-parser';
+	import { isReadScan, sourceIdOf, type IntakeAnswers } from '@ilya/score-parser';
 	import { lineWithGraceStops } from '$lib/score/grace-layer';
 	import { heldMeasureReads } from '$lib/score/held-measure';
 	// Dictionary loading state
@@ -496,7 +499,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		untrack(() => { selectedWord = null; lastFocusedWord = null; });
 	});
 	/** What Text shows: the shown witness's transcription. */
-	const textLines = $derived(shown === 'poem' ? poemLines : lines.length > 0 ? lines : derivedLines);
+	const textLines = $derived(notCyrillic(shownText) ? [] : shown === 'poem' ? poemLines : lines.length > 0 ? lines : derivedLines);
 	/* N.55b: the pairing layer, wired. `refreshPairings` brings a re-divided
 	   word's TEXT forward: the nucleus the singer paired is still the same
 	   nucleus, so its text is stale rather than wrong.
@@ -523,11 +526,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		const placed = new Set<string>();
 		for (const p of Object.values(shownPairings)) {
 			if (p.kind === 'syllable') {
-				placed.add(`${p.origin.lineIndex}-${p.origin.wordIndex}-${p.origin.slotIndex}`);
+				placed.add(slotKey(p.origin));
 			}
 		}
 		return slotQueue.filter(
-			(s) => placed.has(`${s.origin.lineIndex}-${s.origin.wordIndex}-${s.origin.slotIndex}`),
+			(s) => placed.has(slotKey(s.origin)),
 		).length;
 	});
 
@@ -1093,7 +1096,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			const name = gapAnchorName;
 			return name === null
 				? t('loupe.gapHead', language)
-				: t('loupe.gap', language).replace('%s', name);
+				: fillSlots(t('loupe.gap', language), [name]);
 		}
 		/* A REST LEADS WITH THE WORD AND SHOWS NO PITCH, and the readout names the
 		   dot STATE in words ("Dotted quarter", row 133), which is what makes the
@@ -1140,8 +1143,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		const beat = !b
 			? undefined
 			: b.pulse === undefined
-				? t('loupe.beat', language).replace('%b', String(b.beat))
-				: t('loupe.beatPulse', language).replace('%b', String(b.beat)).replace('%p', String(b.pulse));
+				? fillSlots(t('loupe.beat', language), [b.beat])
+				: fillSlots(t('loupe.beatPulse', language), [b.beat, b.pulse]);
 		const parts = valueParts({ isRest: selectedIsRest, label: selectedLabel, base: selectedBase, dots: selectedDots, language, word: durationWord, beat });
 		return parts.join(' \u00b7 ');
 	});
@@ -1384,7 +1387,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		const targets = [...sheet.querySelectorAll('[data-hit], [data-verse-hit]')].map((el) => {
 			const r = el.getBoundingClientRect();
 			return {
-				id: (el.getAttribute('data-hit') ?? el.getAttribute('data-verse-hit') ?? '').replace(/~v\d+/, ''), // a later-pass copy names its source note
+				id: sourceIdOf(el.getAttribute('data-hit') ?? el.getAttribute('data-verse-hit') ?? ''), // a later-pass copy names its source note
 				cx: r.left + r.width / 2,
 				cy: r.top + r.height / 2,
 				...tapBand(r.top, r.height, spaces),
@@ -1672,7 +1675,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * N.203 lane 61, Step 2: a link that opens a pane or station (INSIGHTS' "Add your range", and the links of Steps 3 and 4). N.164 (Dann
 	 * 2026-09-25: "so the singer does not have to hunt") brought the Range fields up in the takeover; they are a station now, and Dann
 	 * 2026-11-16 20:13 ruled that such a link scrolls the Drawer to what it opens (`reveal-scroll.ts`). With the takeover up the press goes to
-	 * the wizard as `leave`: over the capture screen it is dropped and never answered later; otherwise the wizard calls `onLeave` and `action` runs.
+	 * the wizard as `leave`: the wizard calls `onLeave`, which puts the takeover away as ← Back does, and `action` runs (lane 201: over the capture screen too).
 	 */
 	let afterLeave: (() => void) | null = null;
 	let revealTarget = $state('');
@@ -1681,7 +1684,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		afterLeave = action;
 		calibrationRequest = { phase: 'leave', n: (calibrationRequest?.n ?? 0) + 1, fromRest: false };
 	}
-	/** L6, and lane 78's VOICE link: a band's head, from a link in a page's sentence. Same path as `openStation`: dropped over the capture screen, else the takeover is left. `openVoice` is not this: for a saved voice it enters the takeover, and the blank pages ask for a voice the singer has not set. */
+	/** L6, and lane 78's VOICE link: a band's head, from a link in a page's sentence. Same path as `openStation`: the takeover is left. `openVoice` is not this: for a saved voice it enters the takeover, and the blank pages ask for a voice the singer has not set. */
 	function openBand(id: string) {
 		leaveThen(() => {
 			if (isMobile) drawerRaised = true;
@@ -2229,8 +2232,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   the word Text shows. A mark that changes the sound re-runs the shown text:
 	   Lyrics through `runPipeline`, the poem through its derived lines, from
 	   which the selected word is read afresh. */
-	const selectedKey = () => `${selectedWord!.lineIndex}-${selectedWord!.wordIndex}`;
-	const selectedWordKey = $derived(selectedWord ? `${selectedWord.lineIndex}-${selectedWord.wordIndex}` : null); // the page and the reading view mark the same word (lane 164)
+	const selectedKey = () => keyOfWord(selectedWord!.lineIndex, selectedWord!.wordIndex);
+	const selectedWordKey = $derived(selectedWord ? keyOfWord(selectedWord.lineIndex, selectedWord.wordIndex) : null); // the page and the reading view mark the same word (lane 164)
 	function rerunShown(): void {
 		if (shown === 'lyrics') return runPipeline();
 		const word = selectedWord && poemLines[selectedWord.lineIndex]?.words?.[selectedWord.wordIndex];
@@ -2279,7 +2282,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 	// ── Per-word syllable override handler, and its removal (a null override) ──
 	function handleSyllableOverride(lineIndex: number, wordIndex: number, override: SyllableOverride | null) {
-		marks.setSyllable(`${lineIndex}-${wordIndex}`, override);
+		marks.setSyllable(keyOfWord(lineIndex, wordIndex), override);
 	}
 	// ── Per-word gloss override handler ───────────────────────────
 	function handleGlossOverride(gloss: string | null) {
@@ -2678,7 +2681,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			pendingArrival = { ingested, file, orphaned, total: stored.length };
 			void askToReplace(
 				t('replace.title', language),
-				t('replace.body', language).replace('%s', String(orphaned)).replace('%s', String(stored.length)),
+				fillSlots(t('replace.body', language), [orphaned, stored.length]),
 				[
 					{
 						label: t('replace.replace', language),
@@ -2982,7 +2985,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			binderError = t(result.unread > 0 ? 'song.readFailed' : 'binder.err.damaged', language);
 			return;
 		}
-		if (result.unread > 0) binderNotice = t(result.unread === 1 ? 'binder.unreadOne' : 'binder.unreadMany', language).replace('%s', String(result.unread));
+		if (result.unread > 0) binderNotice = fillSlots(t(result.unread === 1 ? 'binder.unreadOne' : 'binder.unreadMany', language), [result.unread]);
 		const url = URL.createObjectURL(new Blob([result.bytes as BlobPart], { type: 'application/zip' }));
 		const anchor = document.createElement('a');
 		anchor.href = url;
@@ -3040,8 +3043,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		return new Promise((resolve) => {
 			collisionResolve = resolve;
 			void askToReplace(
-				t(`${prefix}.title`, language).replace('%s', name),
-				t(`${prefix}.body`, language).replace('%s', mineAt.slice(0, 10)).replace('%s', theirsAt.slice(0, 10)),
+				fillSlots(t(`${prefix}.title`, language), [name]),
+				fillSlots(t(`${prefix}.body`, language), [mineAt.slice(0, 10), theirsAt.slice(0, 10)]),
 				[
 					{ label: k('take'), destructive: true, run: () => settleCollision('take') },
 					{ label: k('both'), run: () => settleCollision('both') },
@@ -3094,7 +3097,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// Ilya 2027: then the voices, glossary, and IPA preferences, by `backup.ts`'s rules (it adds and never quietly overwrites).
 		const kept = await restoreSettings({ settings: read.settings, storage: deviceStorage(), ask: askVoiceCollision, newId: newVoiceId });
 		if (outcome.failed || kept.failed) binderError = t('songs.err.write', language);
-		const said = [importNoticeKey(outcome), voiceNoticeKey(kept)].flatMap((n) => (n ? [t(n.key, language).replace('%s', String(n.count))] : []));
+		const said = [importNoticeKey(outcome), voiceNoticeKey(kept)].flatMap((n) => (n ? [fillSlots(t(n.key, language), [n.count])] : []));
 		binderNotice = said.length > 0 ? said.join(' ') : binderError ? null : t('binder.importedPlain', language);
 		if (kept.glossaryAdded > 0) glossary.reload();
 		if (kept.voicesChanged) voiceEpoch += 1; // the voice panel reads its store once, so it is remounted on the new one
@@ -3263,7 +3266,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		if (!row) return;
 		void askToReplace(
 			t('songs.deleteTitle', language),
-			t('songs.deleteBody', language).replace('%s', row.label),
+			fillSlots(t('songs.deleteBody', language), [row.label]),
 			[
 				{ label: t('songs.deleteConfirm', language), destructive: true, run: () => void commitDelete(id) },
 				{ label: t('binder.exportFirst', language), run: () => void handleExport(id), keepOpen: true },
@@ -3952,7 +3955,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					{language}
 					onexport={() => void handleExport()}
 					onimport={() => importInputEl?.click()}
-					onexportall={() => void handleExportAll()}
+					onexportall={() => void handleExportAll()} notices={[binderError, binderNotice].filter((n) => n !== null)}
 					holdsMore={voiceName !== undefined || glossary.size > 0}
 					{songLibrary}
 					{sections}
@@ -4079,7 +4082,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				<AnalysisStation {loaderState} {language} {showInspector}>
 				{#snippet consoleContent()}
 					{#if selectedWord}
-						{@const wordKey = `${selectedWord.lineIndex}-${selectedWord.wordIndex}`}
+						{@const wordKey = keyOfWord(selectedWord.lineIndex, selectedWord.wordIndex)}
 						{@const wordYoToggles = (() => {
 							const prefix = `${wordKey}-`;
 							const m = new Map<number, import('$lib/types').YoToggle>();
@@ -4202,12 +4205,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     `.group-notices` is that inset and the 6px column
 					     `.shane-panel` used to give them, and nothing else.
 
-					     WHERE A NOTICE BELONGS IN A THREE-GROUP MAP IS NOT RULED,
-					     and two of these are not the Score markup group's at all:
-					     `binderError` and `binderNotice` report on Export and
-					     import, which is in Piece. This ship keeps them together
-					     where they were rather than splitting them across two
-					     groups on its own authority. -->
+					     `binderError` and `binderNotice` LEFT THIS BLOCK (lane 201):
+					     they answer Export and Import, which are in REPERTOIRE, and
+					     while VOICE was closed an import seemed to do nothing. They
+					     stand under those buttons now (`RootPanel.svelte`). -->
 					<div class="group-notices">
 					{#if ingestedScore}
 						<!-- N.97. A correction whose event id no longer resolves after a
@@ -4217,21 +4218,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 						     palette this re-cut replaces. -->
 						{#if orphanCount > 0}
 							<p>
-								{t('notation.orphans', language).replace('%s', String(orphanCount))}
+								{fillSlots(t('notation.orphans', language), [orphanCount])}
 							</p>
 						{/if}
-					{/if}
-					{#if binderError}
-						<!-- N.67 step 5. The file is untouched in every failure, which is
-						     why all three sentences end the same way. -->
-						<p>{binderError}</p>
-					{/if}
-					{#if binderNotice}
-						<!-- N.67 step 5, the remainder. What an import ADDED. A "take the
-						     one in this file" adds nothing, so it says nothing: the song it
-						     overwrote moves to the top of the list, which is the change
-						     the singer can see. -->
-						<p>{binderNotice}</p>
 					{/if}
 					{#if orphanedCount > 0}
 						<!-- N.67 step 3. Reported, not acted on: the placements are
@@ -4239,7 +4228,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 						     the score just uploaded. Twins the drift surface in
 						     restraint, and unstyled on purpose like its neighbours. -->
 						<p>
-							{t('station.orphaned', language).replace('%s', String(orphanedCount))}
+							{fillSlots(t('station.orphaned', language), [orphanedCount])}
 						</p>
 					{/if}
 					<!-- START PLACEMENT OVER LEFT THIS BLOCK, N.114b item 3, RULED BY
@@ -4358,7 +4347,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			<!-- N.10 (Dann, 7 August): Markup consumes Transcription's output.
 			     `lines` is passed RAW, not `effectiveLines` — the Markup resolver
 			     applies its own open syllabification, so the display view would
-			     be sliced twice. Lane 180: the card over it names the next step for a score with no words (`WordlessHint`). -->{#if noLyricsFile && !scanBanners.isDismissed(noLyricsKey, noLyricsFile) && (noLyricsKey.startsWith('upload.banner.wordsPartlyRead') || (doc.inputText.trim() === '' && doc.publishedPoem.trim() === ''))}<WordlessHint {language} noticeKey={noLyricsKey} arg={noLyricsFile} onpoem={() => { inputViews.show('poem'); openInput(); }} onbar={(bar) => loupePrint.goto(bar)} ondismiss={() => scanBanners.dismiss(noLyricsKey, noLyricsFile!)} />{/if}
+			     be sliced twice. Lane 180: the card over it names the next step for a score with no words (`WordlessHint`). -->{#if noLyricsFile && !scanBanners.isDismissed(noLyricsKey, noLyricsFile) && (noLyricsKey.startsWith('upload.banner.wordsPartlyRead') || noLyricsKey.startsWith('upload.banner.page') || (doc.inputText.trim() === '' && doc.publishedPoem.trim() === ''))}<WordlessHint {language} noticeKey={noLyricsKey} arg={noLyricsFile} onpoem={() => { inputViews.show('poem'); openInput(); }} onbar={(bar) => loupePrint.goto(bar)} ondismiss={() => scanBanners.dismiss(noLyricsKey, noLyricsFile!)} />{/if}
 			<MarkupPane
 				{isMobile}
 				transcribedLines={lines}
@@ -5389,7 +5378,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		}
 
 		.main-content {
-			height: 100vh;
+			height: 100%; /* Lane 192: was 100vh, which ran one header past the window and left PRINT under the pull. */
 			overflow: auto;
 			/* N.73 C2: the horizontal padding IS the gutter, so the page below
 			   fills what is left and lands on the viewport width less twice

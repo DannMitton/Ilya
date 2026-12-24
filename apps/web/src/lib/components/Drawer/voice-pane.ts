@@ -12,7 +12,7 @@
 import { t, type Language } from '$lib/i18n';
 import { PERSONAL_CORE_MIN } from '$lib/voice/engine/sung';
 import type { Vowel } from '$lib/voice/engine/types';
-import { vowelList } from '$lib/phrasing';
+import { fill, vowelList } from '$lib/phrasing';
 import { hasPlaceholderProfile } from '$lib/voice/engine/stand-ins';
 import { chosenTypeLabel, fillVoiceType, isTier1, voiceTypePrint } from '$lib/voice/voiceTypes';
 
@@ -56,7 +56,7 @@ export function paneSentence(i: PaneSentenceInput, language: Language): string {
 	const state = paneState(i);
 	if (state === 'some-fills' || state === 'some-works-out') {
 		const synthetic = i.synthetic ?? [];
-		return t(synthetic.length === 1 ? 'calib.pane.fillsOne' : 'calib.pane.fills', language).replace('{vowels}', vowelList(synthetic, language));
+		return fill(t(synthetic.length === 1 ? 'calib.pane.fillsOne' : 'calib.pane.fills', language), { vowels: vowelList(synthetic, language) });
 	}
 	const text = t(KEY[state], language);
 	if (state === 'typed-generic') {

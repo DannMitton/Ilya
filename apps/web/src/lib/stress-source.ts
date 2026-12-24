@@ -1,8 +1,7 @@
 /**
  * Where a word's stress can come from, listed once (N.204, entry 6). `word.stressSource` holds one of these names.
  *
- * `clitic`, `yo-rule`, and `unknown` are not here: nothing writes them. The checks for `'clitic'` that remain beside
- * `isProclitic` and `isEnclitic` never fire.
+ * `clitic`, `yo-rule`, and `unknown` are not here: nothing writes them. A clitic is known by `isProclitic` or `isEnclitic`.
  */
 
 /** The singer's own choices. A saved song stores these names (`library/word-mark-rows.ts`), so a name is never removed. */

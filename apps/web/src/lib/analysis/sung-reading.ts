@@ -36,6 +36,7 @@ import {
 	type VoiceProfileSnapshot,
 	type VowelForEvent,
 } from '@ilya/score-parser';
+import { fillMarks } from '$lib/phrasing';
 import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
 import { withPairedVowel, type DrawnUnderlay, type PairingMap } from '$lib/score/pairings';
 import { verseResolvers } from './verse-resolvers';
@@ -117,7 +118,7 @@ export function verseBars(render: RenderScore | null | undefined, language: Lang
 		place,
 		tag: (bar, index) => {
 			const k = place(index);
-			return k > 1 ? template.replace('%m', bar).replace('%v', String(k)) : bar;
+			return k > 1 ? fillMarks(template, { m: bar, v: k }) : bar;
 		},
 	};
 }

@@ -34,6 +34,7 @@
 
 import { wordKey } from '$lib/text-diff';
 import { NBSP } from '$lib/text/break-glue';
+import { isModernVowelLetter } from '@ilya/dictionary';
 import type { LineData, SyllableOverride, WordStackData } from '$lib/types';
 import { CYRILLIC_VOWEL, vowelOfSyllable } from '$lib/score/vowel-resolver';
 import { applyReconstitution } from '$lib/reconstitution';
@@ -762,16 +763,15 @@ export function stressAcutedCyrillic(
  *  so the two cannot disagree. */
 function wordTakesAcute(word: WordStackData): boolean {
 	if (word.stressIndex === undefined || word.stressIndex < 0) return false;
-	if (word.stressSource === 'clitic' || word.isProclitic || word.isEnclitic) return false;
+	if (word.isProclitic || word.isEnclitic) return false;
 	return word.stressSource !== 'inferred';
 }
 
 /** The syllable half: the acute on the one vowel letter of `text`, or
  *  undefined where there is not exactly one, or where it is `ё`. */
 function withAcute(text: string): string | undefined {
-	const vowels = 'аеёиоуыэюяАЕЁИОУЫЭЮЯ';
 	const chars = [...text];
-	const at = chars.flatMap((c, i) => (vowels.includes(c) ? [i] : []));
+	const at = chars.flatMap((c, i) => (isModernVowelLetter(c) ? [i] : []));
 	if (at.length !== 1) return undefined;
 		if (chars[at[0]] === 'ё' || chars[at[0]] === 'Ё') return undefined;
 		chars[at[0]] += '\u0301';

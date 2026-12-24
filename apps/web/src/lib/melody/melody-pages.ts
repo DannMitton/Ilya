@@ -17,7 +17,7 @@
  * (the derived id form `<id>~v<k>`), and `render-seam.ts` (what the page does to
  * a later pass's markup).
  */
-import { fillSlots } from '$lib/phrasing';
+import { fillSlots, fillMarks } from '$lib/phrasing';
 import {
 	analyzeScore,
 	derivedId,
@@ -159,7 +159,7 @@ export function paginateMelody(i: MelodyPagesInput): MelodyPages {
 		breakRunsAt: render.boundaries,
 		seam: systemSeam(render.bars, {
 			label: (place) => fillSlots(t('markup.verseLabel', lang), [place]),
-			tag: (bar, place) => t('markup.verseTag', lang).replace('%m', bar).replace('%v', String(place)),
+			tag: (bar, place) => fillMarks(t('markup.verseTag', lang), { m: bar, v: place }),
 		}, render.liveIds),
 	});
 	return { ...out, render, analyzed: { ...i.analyzed, events }, withheld: withheld.size > 0 ? withheld : undefined };

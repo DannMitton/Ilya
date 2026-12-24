@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,487 keys.
+   This file holds 1,490 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -58,7 +58,7 @@
    notePicker.    10  lib/voice/NotePicker.svelte, lib/analysis/watchlist.ts
    octave.         8  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
    pacifier.      16  lib/voice/capture-ritual.svelte.ts
-   paper.          4  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
+   paper.          5  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
    placeholder.    8  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
    portrait.       2  lib/components/ReadingAid.svelte, routes/+page.svelte
    profile.       31  lib/melody/MarkupPane.svelte, lib/melody/profile-status.ts, lib/analysis/placeholder-line.ts, lib/melody/subtitle.ts
@@ -76,14 +76,14 @@
    source.         1  lib/components/Drawer/IntakePanel.svelte, lib/score/ingestion/ingest.ts
    station.        1  routes/+page.svelte
    storage.        8  lib/library/notices.ts, lib/library/library.ts, lib/components/Drawer/SongList.svelte
-   stress.         9  `stressSourceLabel`, at the foot of this file
+   stress.         9  no reader: `stressSourceLabel` was removed in N.204, entry 6
    tab.            5  lib/components/DeskHead.svelte, lib/components/Paper/RunningHeader.svelte, lib/insights/InsightsPane.svelte (LEGACY KEY: `tab.markedScore`)
    tempo.          4  lib/tempo/TempoControl.svelte, lib/tempo/TempoReceipt.svelte
    text.           2  lib/components/TextSourceLine.svelte
    toc.           78  the tables of contents: lib/components/Drawer/Drawer.svelte
    underlay.       1  read only by lib/names.ts, the record of names; no component reads it
    update.         4  routes/+page.svelte
-   upload.        51  lib/score/ScoreUploader.svelte, lib/score/format-label.ts, lib/score/ingestion/ingest.ts, lib/omr/scan.ts
+   upload.        53  lib/score/ScoreUploader.svelte, lib/score/format-label.ts, lib/score/ingestion/ingest.ts, lib/omr/scan.ts
    verify.         1  lib/components/Paper/WordStack.svelte
    voice.          2  lib/components/Drawer/bandState.ts, lib/components/Drawer/Drawer.svelte
    voiceIntake.   60  lib/voice/DescribeVoice.svelte, lib/voice/InsightsShares.svelte, lib/voice/IntakeScale.svelte, lib/voice/VoiceTypeIntake.svelte
@@ -1076,6 +1076,9 @@ const strings: Record<string, Record<Language, string>> = {
 	// The ask, split from the blurb at the sentence boundary (2026-11-21), so TEXT draws two paragraphs as MELODY and INSIGHTS do. INPUT is the link.
 	'paper.blank.ask': { en: 'Add your score\u2019s words as LYRICS, or its source poem as POEM, in INPUT to begin.', fr: 'Ajoutez le texte chanté de votre partition comme PAROLES, ou son poème source comme POÈME, dans ENTRÉE pour commencer.' },
 
+	// Text with no Cyrillic letter in it (a transliteration, a translation): one paragraph in the same squircle. RULED by Dann 2026-12-24 20:24, EN and FR (lane 201).
+	'paper.notCyrillic': { en: '*Ilya* reads Russian in Cyrillic letters, not in transliteration. Can you paste the original text?', fr: '*Ilya* lit le russe en caractères cyrilliques, et non en translittération. Pouvez-vous coller le texte original?' },
+
 	// ── Provenance: VERIFY label ─────────────────────────────
 	'verify.label':                { en: 'verify',                       fr: 'à vérifier' },
 
@@ -1637,6 +1640,9 @@ const strings: Record<string, Record<Language, string>> = {
 	// print may well carry words that Ilya does not read. Chosen by
 	// noLyricsNoticeKey (lib/score/ingestion/ingest.ts).
 	'upload.banner.noLyricsScan': { en: 'Ilya read the notes, but not the lyrics underneath. Paste the poem into POEM, and Ilya places its words under the notes. To move a syllable, use the Loupe’s SYLLABLES controls.', fr: 'Ilya a lu les notes, mais pas les paroles en dessous. Collez le poème dans le champ POÈME, et Ilya place ses paroles sous les notes. Pour déplacer une syllabe, utilisez les commandes SYLLABES de la loupe.' },
+	// DRAFT, EN AND FR, NOT RULED (N.204, k-D3): a page homr could not read, twice, while the others were.
+	'upload.banner.pageUnread': { en: 'Ilya could not read page {pages} of your scan, so its music and words are missing here. The other pages are in place. To try again, add the file once more.', fr: 'Ilya n’a pas pu lire la page {pages} de votre partition numérisée : sa musique et ses paroles manquent ici. Les autres pages sont en place. Pour réessayer, ajoutez le fichier de nouveau.' },
+	'upload.banner.pagesUnread': { en: 'Ilya could not read pages {pages} of your scan, so their music and words are missing here. The other pages are in place. To try again, add the file once more.', fr: 'Ilya n’a pas pu lire les pages {pages} de votre partition numérisée : leur musique et leurs paroles manquent ici. Les autres pages sont en place. Pour réessayer, ajoutez le fichier de nouveau.' },
 	// N.135 stage 2b, brief r5 step 2: a scan whose printed words were read on
 	// some systems and not others. RATIFIED by Dann, EN and FR, 2026-10-28 23:12;
 	// the single bar 2026-10-29 00:00 (`docs/sessions/ratified-banner-words-partly-read_2026-10-28.md`).
@@ -3017,22 +3023,4 @@ export function tOrEnglish(key: string, lang: Language): string {
 /** True when the key carries a value in this language. `comment-text.ts` uses it to fall back between registers. */
 export function hasString(key: string, lang: Language): boolean {
 	return !!strings[key]?.[lang];
-}
-
-/**
- * Map a stressSource value to its translated label.
- */
-export function stressSourceLabel(source: string, lang: Language): string {
-	switch (source) {
-		case 'dictionary':       return t('stress.dictionary', lang);
-		case 'supplement':       return t('stress.supplement', lang);
-		case 'yo-rule':          return t('stress.yoRule', lang);
-		case 'yo-restored':      return t('stress.yoRestored', lang);
-		case 'inferred':         return t('stress.inferred', lang);
-		case 'unknown':          return t('stress.unknown', lang);
-		case 'user-dictionary':  return t('stress.userDictionary', lang);
-		case 'user-composer':    return t('stress.userComposer', lang);
-		case 'user-override':    return t('stress.userOverride', lang);
-		default:                 return source;
-	}
 }

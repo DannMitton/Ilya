@@ -125,8 +125,6 @@ export interface WordStackData {
   isVowellessClitic: boolean;
   /** True if word contains ё. */
   hasYo: boolean;
-  /** True if word is о used as interjection (not preposition). */
-  isOInterjection: boolean;
 
   /** Right boundary type: hard, soft, clitic. */
   rightBoundary: string | null;

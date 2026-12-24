@@ -18,6 +18,7 @@ import { maybeMeasureStrips } from './band-strip';
 import { scanStamp } from './underlay-switch';
 import { readingWait, type WaitHooks } from '$lib/score/reading-wait.svelte';
 import { describeError } from './underlay-reader';
+import { readerDown } from './reader-down';
 
 export type { OmrProgress, OmrReadResult };
 /** The app's one wait, re-exported for the component that echoes it in the drawer. */
@@ -64,17 +65,6 @@ export interface ScanHooks {
 	fail: () => void;
 	/** The reader itself could not load (its models did not download, or it did not start): say so, so the singer can retry. */
 	readerDown: () => void;
-}
-
-/**
- * Lane 180: homr's codes for a reader that never ran. `engine_missing` is a model that could not be downloaded,
- * verified, or opened (homr-web's `result.d.ts`); `start_failed` is a recognizer that did not start (`homr-reader.ts`).
- */
-export const READER_DOWN: ReadonlySet<string> = new Set(['engine_missing', 'start_failed']);
-
-/** A read that failed because the reader could not load: its codes above, or a model fetch that failed mid-read (`engine_failed`, measured 2026-12-21 with the models blocked: "TypeError: Failed to fetch"). */
-export function readerDown(result: { error: string; log: string }): boolean {
-	return READER_DOWN.has(result.error) || (result.error === 'engine_failed' && /failed to fetch|networkerror|load failed/i.test(result.log));
 }
 
 /**

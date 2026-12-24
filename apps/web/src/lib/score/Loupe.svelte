@@ -19,6 +19,7 @@
 
 	   IT PRINTS NOTHING, like the selection mark it carries. ------------- */
 	import { onMount, tick, type Snippet } from 'svelte';
+	import { fillMarks } from '$lib/phrasing';
 	import { t, type Language } from '$lib/i18n';
 	import { loadNotationFont, type LoadedNotationFont } from '$lib/score/notation-fonts';
 	import { caretRingBox, entryGroup, hasUnderlay, RING_RADIUS, RING_REACH, RING_STROKE, ringBox } from '$lib/score/selection-ring';
@@ -2108,26 +2109,15 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		   which way decides `short` or `over`. Over carries no alarm: a
 		   sextuplet under construction reads over the meter until it binds. */
 		if (fill && frame.system > 0 && frame.systems > 0) {
-			return `${T('loupe.measureTagBoth')
-				.replace('%m', measureLabel)
-				.replace('%s', String(frame.system))
-				.replace('%t', String(frame.systems))
-				.replace('%a', String(fill.actual))
-				.replace('%e', String(fill.expected))}, ${T(fill.actual < fill.expected ? 'loupe.fill.short' : 'loupe.fill.over')}`;
+			return `${fillMarks(T('loupe.measureTagBoth'), { m: measureLabel, s: frame.system, t: frame.systems, a: fill.actual, e: fill.expected })}, ${T(fill.actual < fill.expected ? 'loupe.fill.short' : 'loupe.fill.over')}`;
 		}
 		if (fill) {
-			return `${T('loupe.measureTagFill')
-				.replace('%m', measureLabel)
-				.replace('%a', String(fill.actual))
-				.replace('%e', String(fill.expected))}, ${T(fill.actual < fill.expected ? 'loupe.fill.short' : 'loupe.fill.over')}`;
+			return `${fillMarks(T('loupe.measureTagFill'), { m: measureLabel, a: fill.actual, e: fill.expected })}, ${T(fill.actual < fill.expected ? 'loupe.fill.short' : 'loupe.fill.over')}`;
 		}
 		if (frame.system > 0 && frame.systems > 0) {
-			return T('loupe.measureTag')
-				.replace('%m', measureLabel)
-				.replace('%s', String(frame.system))
-				.replace('%t', String(frame.systems));
+			return fillMarks(T('loupe.measureTag'), { m: measureLabel, s: frame.system, t: frame.systems });
 		}
-		return T('loupe.measureTagShort').replace('%m', measureLabel);
+		return fillMarks(T('loupe.measureTagShort'), { m: measureLabel });
 	});
 
 	/**

@@ -35,6 +35,7 @@
 -->
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { slotKey } from '$lib/score/pairings';
 	import type { Slot, PairingMap } from '$lib/score/pairings';
 	import type { PlacementControls } from '$lib/score/placement-scope';
 	import type { Language } from '$lib/i18n';
@@ -58,7 +59,7 @@
 	}
 	let { slots, pairings, selectedEventId, isPhone, onplace, id, placement, language = 'en' }: Props = $props();
 
-	const keyOf = (s: Slot) => `${s.origin.lineIndex}-${s.origin.wordIndex}-${s.origin.slotIndex}`;
+	const keyOf = (s: Slot) => slotKey(s.origin);
 
 	/* A slot counts as placed when SOME note carries a pairing that came from
 	   it, the same rule `SyllableStation` kept: keyed by origin rather than by
@@ -68,7 +69,7 @@
 	const placedKeys = $derived.by(() => {
 		const s = new Set<string>();
 		for (const p of Object.values(pairings)) {
-			if (p.kind === 'syllable') s.add(`${p.origin.lineIndex}-${p.origin.wordIndex}-${p.origin.slotIndex}`);
+			if (p.kind === 'syllable') s.add(slotKey(p.origin));
 		}
 		return s;
 	});
@@ -83,7 +84,7 @@
 	const selectedKey = $derived.by(() => {
 		if (!selectedEventId) return null;
 		const p = pairings[selectedEventId];
-		return p?.kind === 'syllable' ? `${p.origin.lineIndex}-${p.origin.wordIndex}-${p.origin.slotIndex}` : null;
+		return p?.kind === 'syllable' ? slotKey(p.origin) : null;
 	});
 
 	/* THE READING ORDER, `SyllableStation`'s own grouping carried over
