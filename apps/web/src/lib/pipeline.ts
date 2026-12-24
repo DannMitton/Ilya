@@ -53,6 +53,7 @@ import { joinAfterNe } from './ne-join'; import { applyContextReadings, withCont
 import { applyYoToggles } from './yo-swap';
 import { rhymeReading, stampRhymePartner } from './rhyme-reading'; import { keepRhymingE } from './rhyme-yo';
 import { autoDetectBoundaries } from './boundaries';
+import { wordKey } from './text-diff';
 import { unitWordsFromPre } from './text/syntactic-break-adapters';
 import { carryBreaks, cutAlongTypedBreaks, expandHyphenatedParticles, reinsertBreaks, resolveTypedHyphens, resolvesToWord, settleBreaks } from './typed-hyphens';
 import type { KnownForm, ToClean } from './typed-hyphens';
@@ -269,11 +270,11 @@ export function processText(
   if (userStressOverrides?.size || yoToggles?.size) {
     preLines.forEach((line, lineIdx) => {
       for (let wordIdx = 0; wordIdx < line.length; wordIdx++) {
-        const wordKey = `${lineIdx}-${wordIdx}`;
+        const key = wordKey(lineIdx, wordIdx);
 
         // Apply character-level yo toggles first (changes individual е ↔ ё)
         if (yoToggles?.size) {
-          const prefix = `${wordKey}-`;
+          const prefix = `${key}-`;
           const wordToggles = new Map<number, YoToggle['to']>();
           for (const [key, toggle] of yoToggles) {
             if (key.startsWith(prefix)) {
@@ -291,7 +292,7 @@ export function processText(
         }
 
         // Apply stress override on top of current form
-        const override = userStressOverrides?.get(wordKey);
+        const override = userStressOverrides?.get(key);
         if (override) {
           line[wordIdx].stress = override.stressIndex;
           line[wordIdx].stressSource = override.stressSource;
@@ -418,7 +419,7 @@ export function processText(
           originalStressSource: tw.wordData.originalStressSource,
           yoAlternation: tw.wordData.yoAlternation,
           yoAlternateForm: tw.wordData.yoAlternateForm,
-          rhymePartner: rhyme.get(`${lineIdx}-${wordIdx}`),
+          rhymePartner: rhyme.get(wordKey(lineIdx, wordIdx)),
           result: tw.engineResult,
           ipaDisplay: tw.ipaDisplay ?? tw.ipaContent ?? '',
           ipaReconstituted: tw.ipaReconstituted ?? tw.ipaDisplay ?? tw.ipaContent ?? '',
@@ -761,8 +762,8 @@ function transcribeWords(
       const effectiveStress = unstressed ? -1 : wordData.stress;
 
       // Call the engine; a matched line end reads under 'literary' and names its partner on the ⟨и⟩ entry, unless the singer set the rhyme aside
-      const partner = rhyme.get(`${lineIdx}-${wordIdx}`);
-      const literary = partner !== undefined && !setAside?.has(`${lineIdx}-${wordIdx}`);
+      const partner = rhyme.get(wordKey(lineIdx, wordIdx));
+      const literary = partner !== undefined && !setAside?.has(wordKey(lineIdx, wordIdx));
       const compound = wordData.stressSource === 'dictionary' ? wordData.compound : undefined; // a stress the singer set makes it one word again
       const engineResult = compound ? transcribeCompound(compound, { transcribe: (w, s, u) => GraysonEngine.transcribe(w, s, u, null, engineConfig), assimilate: (ws) => GraysonEngine.applyCrossWordAssimilation(ws), writeSurface: writeSurfaceToWord }) : GraysonEngine.transcribe(
         cleanWord, effectiveStress, unstressed, procliticPosition,

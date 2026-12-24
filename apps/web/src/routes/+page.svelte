@@ -25,6 +25,7 @@
 		placeSyllable,
 		nextOpenSyllableTarget,
 		type PairingMap,
+		slotKey,
 		type ShiftDirection,
 		type Slot,
 	} from '$lib/score/pairings';
@@ -175,6 +176,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		emptyDiff,
 		rekeyByWord,
 		type TextDiff,
+		wordKey as keyOfWord,
 	} from '$lib/text-diff';
 	import { reseatByDiff } from '$lib/score/reseat';
 	import {
@@ -521,11 +523,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		const placed = new Set<string>();
 		for (const p of Object.values(shownPairings)) {
 			if (p.kind === 'syllable') {
-				placed.add(`${p.origin.lineIndex}-${p.origin.wordIndex}-${p.origin.slotIndex}`);
+				placed.add(slotKey(p.origin));
 			}
 		}
 		return slotQueue.filter(
-			(s) => placed.has(`${s.origin.lineIndex}-${s.origin.wordIndex}-${s.origin.slotIndex}`),
+			(s) => placed.has(slotKey(s.origin)),
 		).length;
 	});
 
@@ -2225,8 +2227,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   the word Text shows. A mark that changes the sound re-runs the shown text:
 	   Lyrics through `runPipeline`, the poem through its derived lines, from
 	   which the selected word is read afresh. */
-	const selectedKey = () => `${selectedWord!.lineIndex}-${selectedWord!.wordIndex}`;
-	const selectedWordKey = $derived(selectedWord ? `${selectedWord.lineIndex}-${selectedWord.wordIndex}` : null); // the page and the reading view mark the same word (lane 164)
+	const selectedKey = () => keyOfWord(selectedWord!.lineIndex, selectedWord!.wordIndex);
+	const selectedWordKey = $derived(selectedWord ? keyOfWord(selectedWord.lineIndex, selectedWord.wordIndex) : null); // the page and the reading view mark the same word (lane 164)
 	function rerunShown(): void {
 		if (shown === 'lyrics') return runPipeline();
 		const word = selectedWord && poemLines[selectedWord.lineIndex]?.words?.[selectedWord.wordIndex];
@@ -2275,7 +2277,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 	// ── Per-word syllable override handler, and its removal (a null override) ──
 	function handleSyllableOverride(lineIndex: number, wordIndex: number, override: SyllableOverride | null) {
-		marks.setSyllable(`${lineIndex}-${wordIndex}`, override);
+		marks.setSyllable(keyOfWord(lineIndex, wordIndex), override);
 	}
 	// ── Per-word gloss override handler ───────────────────────────
 	function handleGlossOverride(gloss: string | null) {
@@ -4076,7 +4078,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				<AnalysisStation {loaderState} {language} {showInspector}>
 				{#snippet consoleContent()}
 					{#if selectedWord}
-						{@const wordKey = `${selectedWord.lineIndex}-${selectedWord.wordIndex}`}
+						{@const wordKey = keyOfWord(selectedWord.lineIndex, selectedWord.wordIndex)}
 						{@const wordYoToggles = (() => {
 							const prefix = `${wordKey}-`;
 							const m = new Map<number, import('$lib/types').YoToggle>();

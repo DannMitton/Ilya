@@ -374,7 +374,7 @@ describe('the pages take the fit from the measurement, not from constants (a gua
 		const verse = read('./components/Paper/VerseLine.svelte');
 		expect(probe).toMatch(/<VerseLine[^>]*\bprobe\b[^>]*\/>/);
 		expect(verse).toContain('{probe}');
-		expect(stack).toContain('data-word-index={probe ? undefined : `${word.lineIndex}-${word.wordIndex}`}');
+		expect(stack).toContain('data-word-index={probe ? undefined : wordKey(word.lineIndex, word.wordIndex)}');
 		expect(probe).toContain('aria-hidden="true" inert');
 	});
 

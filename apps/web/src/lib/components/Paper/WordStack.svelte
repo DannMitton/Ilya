@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { WordStackData } from '$lib/types';
+	import { wordKey } from '$lib/text-diff';
 	import { isModernVowelLetter } from '@ilya/dictionary';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n';
@@ -148,7 +149,7 @@
 	role="button"
 	tabindex={word.latin ? -1 : 0}
 	aria-disabled={word.latin || undefined}
-	data-word-index={probe ? undefined : `${word.lineIndex}-${word.wordIndex}`}
+	data-word-index={probe ? undefined : wordKey(word.lineIndex, word.wordIndex)}
 	onclick={handleClick}
 	onkeydown={handleKeydown}
 >
