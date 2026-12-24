@@ -59,6 +59,12 @@ describe('joinGaps', () => {
 		expect(read('о.', 'ни')).toEqual(['они']);
 	});
 
+	it('keeps «и» apart from a syllable that makes three letters with it', () => {
+		const three = (w: string) => ['иле', 'лаи', 'его'].includes(w);
+		const read = (...texts: string[]) => sewWords(joinGaps(seats(...texts), three).seats).length;
+		expect([read('и', 'ле'), read('ла', 'и'), read('е', 'го')]).toEqual([2, 2, 1]);
+	});
+
 	it('moves no seat and counts its joins', () => {
 		const given = seats('за', 'ря');
 		const { seats: out, joined } = joinGaps(given, isWord);

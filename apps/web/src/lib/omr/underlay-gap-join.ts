@@ -132,15 +132,19 @@ export function joinGaps(seats: readonly Seat[], isWord: (word: string) => boole
 		let chosen = { known: -1, witness: 0, take: 1 };
 		let word = '';
 		let witness = 0;
+		let bare = false;
 		for (let k = 1; k <= GAP_MAX_JOIN && i + k <= n; k++) {
 			if (k > 1) {
 				const gap = gaps[i + k - 2];
 				if (gap === 'closed') break;
 				witness += gap === 'period' ? 1 : -1;
+				bare ||= gap === 'empty';
 			}
 			word += pieces[i + k - 1].letters;
 			const here = knownLetters(word, isWord);
 			if (k > 1 && here === 0) continue;
+			// «и» before a syllable, or after one, makes a word of three letters by chance («и лѣ» of «и лѣсу»), and nothing printed says it does.
+			if (k > 1 && bare && here <= 3 && pieces.slice(i, i + k).some((p) => ONE_LETTER_WORDS.has(p.letters.toLowerCase()))) continue;
 			const known = here + best[i + k].known;
 			const total = witness + best[i + k].witness;
 			if (known > chosen.known || (known === chosen.known && total > chosen.witness)) chosen = { known, witness: total, take: k };
