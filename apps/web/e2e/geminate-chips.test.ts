@@ -35,6 +35,7 @@ test('бесшумно: chips and IPA in both positions of the geminate toggle',
 	// Drag ⟨с⟩ back into the first syllable: the pair is split, two symbols even with length marks; drag it back and ː returns
 	const drag = async (dx: number) => {
 		const chip = page.locator('.ribbon-body .atom').nth(2);
+		await chip.scrollIntoViewIfNeeded(); // the mouse reaches only what is on screen
 		const box = (await chip.boundingBox())!;
 		await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 		await page.mouse.down();
