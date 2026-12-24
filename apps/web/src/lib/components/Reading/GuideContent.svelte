@@ -233,7 +233,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-controls" class="run-in">Ouvrir et fermer LES COMMANDES.</h4>
-							<p>Sur un ordinateur, LES COMMANDES se trouvent à gauche de la page et restent ouvertes. Sur un téléphone, touchez LES COMMANDES au bas de l’écran pour les faire monter. La même barre nomme alors la vue qui se trouve derrière, par exemple TEXTE : touchez-la pour revenir à votre chant.</p>
+							<p>Sur un ordinateur, LES COMMANDES se trouvent à gauche de la page et restent ouvertes. Sur un téléphone, touchez LES COMMANDES au bas de l’écran pour les faire monter. La même barre nomme alors la vue qui se trouve derrière, par exemple TEXTE : touchez-la pour revenir à cette vue.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-install-ilya" class="run-in">Installer <em>Ilya</em>.</h4>
@@ -498,7 +498,7 @@
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
 							<h4 id="guide-do-learn" class="run-in">Apprendre les règles de la transcription.</h4>
-							<p>Ouvrez LEÇONS pour suivre un cours de diction lyrique russe qui cite Grayson tout au long, afin de comprendre pourquoi TEXTE transcrit chaque mot comme il le fait. Huit sections mènent des lettres aux inclassables; deux notes suivent. La table des matières du cours figure dans LES COMMANDES.</p>
+							<p>Ouvrez LEÇONS pour suivre un cours de diction lyrique russe qui cite Grayson tout au long, afin de comprendre pourquoi TEXTE transcrit chaque mot comme il le fait. Huit sections mènent des lettres aux inclassables; un court exercice et une note sur la notation suivent. La table des matières du cours figure dans LES COMMANDES.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-microphone" class="run-in">Permettre à <em>Ilya</em> de vous entendre.</h4>
@@ -998,7 +998,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-controls" class="run-in">Open and close CONTROLS.</h4>
-							<p>On a computer, CONTROLS sits to the left of the page and stays open. On a phone, tap CONTROLS at the bottom of the screen to raise it. The same bar then names the view behind it, such as TEXT: tap it to return to your song.</p>
+							<p>On a computer, CONTROLS sits to the left of the page and stays open. On a phone, tap CONTROLS at the bottom of the screen to raise it. The same bar then names the view behind it, such as TEXT: tap it to return to that view.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-install-ilya" class="run-in">Install <em>Ilya</em>.</h4>
@@ -1264,7 +1264,7 @@
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
 							<h4 id="guide-do-learn" class="run-in">Learn the rules behind the transcription.</h4>
-							<p>Open LEARN for a course in Russian lyric diction, which cites Grayson throughout, so that you can see why TEXT transcribes each word as it does. Eight sections run from the letters to what the rules do not teach; two notes follow. The course’s table of contents appears in CONTROLS.</p>
+							<p>Open LEARN for a course in Russian lyric diction, which cites Grayson throughout, so that you can see why TEXT transcribes each word as it does. Eight sections run from the letters to what the rules do not teach; a short exercise and a note on notation follow. The course’s table of contents appears in CONTROLS.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-microphone" class="run-in">Let <em>Ilya</em> hear you.</h4>

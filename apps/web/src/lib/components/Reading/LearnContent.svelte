@@ -1928,7 +1928,7 @@
 						</table>
 
 						<!-- DRAFT, NOT RULED (lane 201). -->
-						<p>Le tableau donne ces mots tels que Grayson les transcrit. Pour ⟨-ский⟩, <em>Ilya</em> écrit <code>/skɨj/</code>, la lecture décrite à la Section 6&#160;: TEXTE affiche donc голландский <code>[ɡɑ ˈɫɑns kɨj]</code>.</p>
+						<p>Le tableau donne ces mots tels que Grayson les transcrit. Pour ⟨-ский⟩, <em>Ilya</em> écrit <code>/skɨj/</code>, la lecture décrite à la section 6&#160;: TEXTE affiche donc голландский <code>[ɡɑ ˈɫɑns kɨj]</code>.</p>
 						<p><strong>сердце</strong> [ˈsʲɛrtsɨ] (<em>cœur</em>)&#160;: le ⟨д⟩ est muet.</p>
 						<p><strong>поздно</strong> [ˈpoznʌ] (<em>tard</em>)&#160;: le ⟨д⟩ est muet.</p>
 						<p><strong>солнце</strong> [ˈsontsɨ] (<em>soleil</em>)&#160;: le ⟨л⟩ est muet.</p>
