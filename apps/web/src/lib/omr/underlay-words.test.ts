@@ -40,6 +40,13 @@ const shape = (words: Word[]) => words.map((w) => w.syllables.map((s) => [s.text
 const noteless = (words: Word[]) => words.map((w) => (w.noteless ?? []).map((s) => [s.before, s.text]));
 
 describe('sewWords', () => {
+	// N.204, row k-D-delta2: the dash after an unseated first syllable glued the rest of its word onto the word before.
+	it('keeps a word whole where its first syllable has no note and a dash the page joins follows it', () => {
+		const words = sewWords([seat('мой', 0), seat('ра'), seat('-'), seat('дость', 1)]);
+		expect(shape(words)).toEqual([[['мой', 'single', 0]], [['дость', 'single', 1]]]);
+		expect(noteless(words)).toEqual([[], [[0, 'ра']]]);
+	});
+
 	it('gives a word of one syllable the role single', () => {
 		expect(shape(sewWords([seat('Средь', 0)]))).toEqual([[['Средь', 'single', 0]]]);
 	});
