@@ -39,5 +39,9 @@ homr's wrong pitches, both of IMG_6858's among them, and spoils none. On the 16 
 What did not help, and is left out: cutting the photograph to the paper before homr reads it (12 pages: the same pitches right, 402 against 403 syllables on
 the right note); a taller or shorter row for the word reader (40 or 27 pixels against 32: worse).
 
-Limits: every page is one edition, and the settings were chosen on these same photographs. The transcriptions of pages 26 to 45 and 22 to 25 are drafts that Dann has not proofed.
-Not measured: Safari, a real iPhone, and other editions.
+A check on pages the settings never saw: three pages from other prints (Sunless no. 2, Cui op. 62 no. 12, and Rachmaninoff op. 14 no. 2), as *simulated* photographs
+made by another lane. Of 123 syllables, 17 were read right before and 110 after (89 %); on the right note, 8 and 100; whole words, 4 and 43 of 61.
+The Cui page, in the old spelling, is the weakest: 24 of 39 on the right note. All 123 pitches were right, and the naturals check wrote nothing.
+
+Limits: the 42 photographs are one edition, and the settings were chosen on them. The transcriptions of pages 22 to 45 are drafts that Dann has not proofed.
+Not measured: Safari, a real iPhone, and real photographs of other editions.
