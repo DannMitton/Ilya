@@ -10,7 +10,7 @@
  *
  * @module @ilya/phonology
  */
-import { MODERN_VOWEL_LETTERS } from '@ilya/dictionary'; import { isIpaVowel } from './ipa-vowels';
+import { MODERN_VOWEL_LETTERS, stripMarks, TRAILING_MARKS } from '@ilya/dictionary'; import { isIpaVowel } from './ipa-vowels';
 import { settleVoicingAgents } from './voicing-agent';
 import { lexicalSoftIndices } from './lexical-palatalization';
 import { lexicalSoftRIndices } from './lexical-r';
@@ -407,20 +407,20 @@ export const GraysonEngine = {
 
   // Check for vowel override in exception words
   getVowelOverride(word: string, charIndex: number, lookup: Parameters<typeof appendixFVowel>[2] = null): string | null {
-    const cleanWord = word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase();
+    const cleanWord = stripMarks(word).toLowerCase();
     return lexicalExceptionVowelIndex(cleanWord) === charIndex ? 'ɑ' : commonExceptionVowel(cleanWord, charIndex) ?? appendixFVowel(cleanWord, charIndex, lookup); // сейчас, танцевать (common-exceptions.ts); loanwords (appendix-f.ts)
   },
 
   // -ая/-яя keeps /ɑ jɑ/ (Grayson pp. 124, 266; unstressed-a-endings.ts)
   isAyaSuffixVowel(word: string, charIndex: number, lookup: StressLookupResult | null = null): boolean {
-    return isAyaSuffixVowel(word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase(), charIndex, lookup, (w) => GraysonEngine.lookupStress(w));
+    return isAyaSuffixVowel(stripMarks(word).toLowerCase(), charIndex, lookup, (w) => GraysonEngine.lookupStress(w));
   },
 
   // Check for Old Muscovite adjectival suffix -кий/-гий/-хий (Grayson p. 301-303)
   // When profile is 'stage': velars stay hard, и → [ɨ], й → [j]
   // Returns: { isVelarAdjectival: bool, charRole: 'velar'|'i'|'j'|null }
   checkVelarAdjectival(word: string, charIndex: number): { isVelarAdjectival: boolean; charRole: string | null } {
-    const cleanWord = word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase();
+    const cleanWord = stripMarks(word).toLowerCase();
     const len = cleanWord.length;
 
     // Check if this word is an exception (e.g., русский uses modern -кий)
@@ -453,7 +453,7 @@ export const GraysonEngine = {
   // Check for genitive ending -ого/-его where г → /v/ (Grayson p. 243)
   // Exception: много, строго, etc. where -ого is NOT a genitive ending
   checkGenitiveEnding(word: string, charIndex: number): boolean {
-    const cleanWord = word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase();
+    const cleanWord = stripMarks(word).toLowerCase();
     const len = cleanWord.length;
 
     // Exceptions: words where -ого/-его is NOT a genitive ending
@@ -482,7 +482,7 @@ export const GraysonEngine = {
   // Look up stress from dictionary
   // Handles both old format and new kaikki format (including homographs)
   lookupStress(word: string): StressLookupResult | null {
-    const cleanWord = word.normalize('NFC').replace(/\u0301/g, '').replace(/[.,!?;:"""''–—\u2026()\u201C\u201D\u201E]/g, '').replace(/^[\u2018\u2019]+|[\u2018\u2019]+$/g, '').toLowerCase();
+    const cleanWord = stripMarks(word.normalize('NFC').replace(/\u0301/g, '')).toLowerCase();
 
     // Helper to normalize entry format
     const normalizeEntry = (entry: any, source: string = 'dictionary'): StressLookupResult | null => {
@@ -561,7 +561,7 @@ export const GraysonEngine = {
   // Preserves uppercase/lowercase pattern when restoring ё
   applyCasePattern(original: string, canonical: string): string {
     // Strip punctuation from original to get just letters
-    const origLetters = original.replace(/[.,!?;:"""''–—]/g, '');
+    const origLetters = stripMarks(original);
     const canonLetters = canonical;
 
     // If lengths don't match, just return canonical (shouldn't happen with е→ё)
@@ -585,7 +585,7 @@ export const GraysonEngine = {
     }
 
     // Re-append any trailing punctuation from original
-    const trailingPunct = original.match(/[.,!?;:"""''–—]+$/);
+    const trailingPunct = original.match(TRAILING_MARKS);
     return result.join('') + (trailingPunct ? trailingPunct[0] : '');
   },
 
@@ -669,7 +669,7 @@ export const GraysonEngine = {
   },
 
   syllabify(word: string): string[] {
-    const cleanWord = word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase();
+    const cleanWord = stripMarks(word).toLowerCase();
 
     // STEP 1: Check for protected suffixes and replace with placeholders
     let processedWord = cleanWord;
@@ -771,12 +771,12 @@ export const GraysonEngine = {
 
   // The stressed syllable of a word with ё, or -1: the ё, or a compound's later stress, четырёхкратный (yo-stress.ts; Grayson p. 50)
   findYoSyllable(word: string, stress: number | null = null): number {
-    return yoStress(this.syllabify(word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase()), stress);
+    return yoStress(this.syllabify(stripMarks(word).toLowerCase()), stress);
   },
 
   // Check if word contains ё (for UI decisions)
   hasYo(word: string): boolean {
-    const cleanWord = word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase();
+    const cleanWord = stripMarks(word).toLowerCase();
     return cleanWord.includes('ё');
   },
 
@@ -1122,7 +1122,7 @@ export const GraysonEngine = {
     procliticPosition: ProcliticPosition = null,
     config: EngineConfig = DEFAULT_ENGINE_CONFIG,
   ): TranscriptionResult {
-    const cleanWord = word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase();
+    const cleanWord = stripMarks(word).toLowerCase();
 
     // Check for isolated clitic — use canonical form from registry
     // (Phrase-context clitics have procliticPosition set by the caller)
@@ -1583,59 +1583,6 @@ export const GraysonEngine = {
     return { ipa: ipaSurface, ipaUnderlying: ipa, syllables: syllableData, transcriptionLog };
   },
 
-  /**
-   * Auto-detect boundary types for a line of words.
-   * Called after initial transcription, before cross-word assimilation.
-   *
-   * Rules (in priority order):
-   * 1. User-set boundaries are never overwritten
-   * 2. Final word → always 'hard'
-   * 3. Punctuation after word → 'hard'
-   * 4. Current word is proclitic → 'clitic'
-   * 5. Next word is enclitic → 'clitic'
-   * 6. Otherwise → 'soft' (assimilation happens automatically)
-   */
-  autoDetectBoundaries(words: BoundaryWord[]): void {
-    const punctuationRegex = /[.,!?;:"""''–—]$/;
-
-    words.forEach((word, i) => {
-      // Rule 1: Preserve user-set boundaries
-      if (word.boundarySource === 'user') return;
-
-      const isLastWord = (i === words.length - 1);
-      const cleanWord = word.cyrillic.replace(/[.,!?;:"""''–—]/g, '').toLowerCase();
-      const hasPunctuation = punctuationRegex.test(word.cyrillic);
-      const isProclitic = this.proclitics.has(cleanWord);
-
-      // Check if next word is enclitic
-      const nextWord = words[i + 1];
-      const nextCleanWord = nextWord
-        ? nextWord.cyrillic.replace(/[.,!?;:"""''–—]/g, '').toLowerCase()
-        : null;
-      const nextIsEnclitic = nextCleanWord ? this.enclitics.has(nextCleanWord) : false;
-
-      // Apply rules in priority order
-      if (isLastWord) {
-        word.rightBoundary = 'hard';
-        word.boundarySource = 'auto';
-      } else if (hasPunctuation) {
-        word.rightBoundary = 'hard';
-        word.boundarySource = 'punctuation';
-      } else if (isProclitic) {
-        word.rightBoundary = 'clitic';
-        word.boundarySource = 'auto';
-      } else if (nextIsEnclitic) {
-        word.rightBoundary = 'clitic';
-        word.boundarySource = 'auto';
-      } else {
-        // Default: SOFT — assimilation happens automatically
-        // User can insert barriers when music has rests
-        word.rightBoundary = 'soft';
-        word.boundarySource = 'auto';
-      }
-    });
-  },
-
   // --- CROSS-WORD BOUNDARY ASSIMILATION — Grayson p. 248-257 ---
   // Voiceless → Voiced (for cross-boundary voicing)
   crossWordVoicingMap: {
@@ -1850,7 +1797,7 @@ GraysonEngine.enclitics = new Set(
  * @returns Full transcription result with surface IPA, underlying IPA, syllable breakdown, and log
  */
 export function transcribeWord(word: string, config?: EngineConfig): TranscriptionResult {
-  const cleanWord = word.replace(/[.,!?;:"""''–—]/g, '').toLowerCase();
+  const cleanWord = stripMarks(word).toLowerCase();
   const isProclitic = GraysonEngine.proclitics.has(cleanWord);
   const isEnclitic = GraysonEngine.enclitics.has(cleanWord);
   const isClitic = isProclitic || isEnclitic;
