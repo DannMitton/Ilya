@@ -51,7 +51,7 @@ import { smuflFontSizePx, type PreparedSmuflFont, type RequiredGlyphName } from 
 import { chooseClef, type RenderClef } from './clef-select';
 import { drawMarkings, type MarkingsResult } from './markings';
 import { escAttr, escText, isReadScan } from './printed-marks';
-import { bracketMarkup, bracketSpan, type BracketRec } from './tuplet-bracket';
+import { bracketMarkup, bracketSpan, tupletGroups, type BracketRec } from './tuplet-bracket';
 import { clipRun } from './tacet-run';
 import { drawDerivedSlurs, drawPrintedSlurs, drawTies, planPrintedSlurs, type ArcCtx } from './ties-and-slurs';
 import { estimateCyrillicWidthPx, estimateIpaWidthPx } from './underlay-widths';
@@ -1269,6 +1269,13 @@ function dotGeometry(
   return { first, right: first + (dotCount - 1) * (M.dotW + M.dotClear) + M.dotW };
 }
 
+/** A rest's dots: each one's left edge from the rest's centre, and the rest's right ink edge with them. */
+function restDotsAt(M: InkMetrics, d: { base: NoteBase; dots?: number }): { at: number[]; right: number } {
+  const edge = M.restHalfW(d.base);
+  const at = Array.from({ length: d.dots ?? 0 }, (_, i) => edge + M.dotClear + i * (M.dotW + M.dotClear));
+  return { at, right: at.length ? at[at.length - 1] + M.dotW : edge };
+}
+
 /**
  * The sung unit's right ink edge, as an offset from the notehead centre: the
  * notehead, its dots where it has any, and an UP-stem, which stands on the
@@ -1358,7 +1365,7 @@ export function columnInk(
 
   if (ev.type === 'rest' || !ev.pitch) {
     const half = M.restHalfW(ev.duration.base);
-    return { left: half, right: half, turningDisplaced: false };
+    return { left: half, right: restDotsAt(M, ev.duration).right, turningDisplaced: false };
   }
 
   const pitch = ev.pitch;
@@ -2179,15 +2186,13 @@ export function renderAnalyzedStaff(
   }
 
   // ── Tuplet pass: bracket runs of identical tuplet info ──
-  // Chunked by `actualNotes` (adjacent same-ratio groups split correctly);
+  // Grouped by the time under each number (`tupletGroups`);
   // rests inside a tuplet belong to its bracket. Standard black ink: the
   // appendix sample's blue is engraving cosmetics (Dann, 2026-07-12).
   const brackets: BracketRec[] = [];
   {
-    let run: Placed[] = [];
-    let runKey = '';
     const tupletT = smufl ? round2(sp(ed!.tupletBracketThickness)) : 1;
-    const emit = (): void => {
+    for (const run of tupletGroups(placed)) {
       if (run.length >= 2) {
         const t = run[0].ev.duration.tuplet!;
         // The bracket clears ALL ink above the run (Dann's collision fix,
@@ -2217,19 +2222,7 @@ export function renderAnalyzedStaff(
         const from = placed.indexOf(run[0]);
         brackets.push({ from, to: from + run.length - 1, xa, xb, midX, yBr, n: t.printed ?? t.actualNotes, thickness: tupletT, bare });
       }
-      run = [];
-      runKey = '';
-    };
-    for (const p of placed) {
-      const t = p.ev.duration.tuplet;
-      if (!t) { emit(); continue; }
-      const key = `${p.ev.measureIndex}|${t.actualNotes}:${t.normalNotes}:${t.normalType}`;
-      if (key !== runKey) emit();
-      runKey = key;
-      run.push(p);
-      if (run.length === (t.printed ?? t.actualNotes)) emit();
     }
-    emit();
   }
 
   // ── Draw ──
@@ -2612,6 +2605,11 @@ export function renderAnalyzedStaff(
         parts.push(glyphAt(rest, nx, ry, '#3a352f'));
       } else {
         parts.push(`<rect x="${nx - 5}" y="${o.staffMidY - 3}" width="10" height="6" rx="1.5" fill="#3a352f"/>`);
+      }
+      // A dotted rest prints its dot, in the third space whatever the rest (lane 195: it was left out, so a dotted quarter rest read as a quarter).
+      for (const dx of restDotsAt(M, ev.duration).at) {
+        const dotY = o.staffMidY - half;
+        parts.push(smufl ? glyphAt('augmentationDot', nx + dx, dotY, '#3a352f', true) : `<circle cx="${round2(nx + dx + M.dotW / 2)}" cy="${round2(dotY)}" r="${round2(M.dotW / 2)}" fill="#3a352f"/>`);
       }
       parts.push(`</g>`);
       continue;

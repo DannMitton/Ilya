@@ -189,12 +189,13 @@ describe('a song with no key change renders as it did before this lane', () => {
 		// Lane 118: n188's lone accent on stem-down D5 centres in the space above the stave (1.80 to 2.04 sp up); was 1a0b909e.
 		'./fixtures/n188-markings.musicxml': 'a88d02a5140209ed3a97e950bdd5890c',
 		'./fixtures/row126-song1-bars-9-10.musicxml': 'a4bb06ba02033eb5568936abbb23934b',
-		'../../../apps/web/src/lib/omr/fixtures/tch-1.musicxml': '3e523ca9bb240e13b9f3feb5682a793c',
+		// Lane 195: tch-1's seven dotted rests and tch-2's one print their dots, and sun3-2's halves and quarters stand under their 3s; were 3e523ca9, 42ceb9e5, and 6a0c13b1.
+		'../../../apps/web/src/lib/omr/fixtures/tch-1.musicxml': 'b8b3dcc9d171a1d74fd0af9947d0f65e',
 		// A7 (lane 111): tch-2 and sun3-2 each draw one courtesy, now one glyph rather than three; were 09fa6380 and f416ffd7.
 		// `printed-accidentals.test.ts` holds sun3-2's glyph sequence, the same as on the cut but for that one glyph.
-		'../../../apps/web/src/lib/omr/fixtures/tch-2.musicxml': '42ceb9e5877a1cc2674ae7135e69a1b5',
+		'../../../apps/web/src/lib/omr/fixtures/tch-2.musicxml': '3466c51018b35c8ca69fb7b3630bd3da',
 		'../../../apps/web/src/lib/omr/fixtures/barline-clean-4-4.musicxml': 'cb185997556cb0a3cd58f89cd78e3bef',
-		'../../../apps/web/src/lib/omr/fixtures/sun3-2.musicxml': '6a0c13b15c9aad18af40a505eb7c3f7d',
+		'../../../apps/web/src/lib/omr/fixtures/sun3-2.musicxml': '2991af14b6ea899fe11129543f6fde7e',
 	};
 	for (const [path, expected] of Object.entries(BASELINE)) {
 		it(`${path.split('/').pop()} is byte-identical`, async () => {
