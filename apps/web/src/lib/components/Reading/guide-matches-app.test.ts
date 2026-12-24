@@ -30,3 +30,13 @@ describe('Read INSIGHTS: Try this key opens MELODY, so the step says to come bac
 		expect(guide).toContain('CHANT s’ouvre dans cette tonalité. Revenez à APERÇUS pour voir ce qui change.');
 	});
 });
+
+describe('GUIDE and LEARN count LEARN the same way', () => {
+	const learn = readFileSync(new URL('./LearnContent.svelte', import.meta.url), 'utf8');
+	it('eight sections, in English and French', () => {
+		expect(learn).toContain('organized into eight sections');
+		expect(guide).toContain('Eight sections run from the letters to what the rules do not teach; two notes follow.');
+		expect(learn).toContain('organisé en huit sections');
+		expect(guide).toContain('Huit sections mènent des lettres aux inclassables; deux notes suivent.');
+	});
+});

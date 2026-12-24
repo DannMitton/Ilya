@@ -498,7 +498,7 @@
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
 							<h4 id="guide-do-learn" class="run-in">Apprendre les règles de la transcription.</h4>
-							<p>Ouvrez LEÇONS pour suivre un cours de diction lyrique russe qui cite Grayson tout au long, afin de comprendre pourquoi TEXTE transcrit chaque mot comme il le fait. Sept unités mènent des lettres à l’assimilation et aux frontières, et trois sections suivent, dont une nomme ce que les règles n’enseignent pas. La table des matières du cours figure dans LES COMMANDES.</p>
+							<p>Ouvrez LEÇONS pour suivre un cours de diction lyrique russe qui cite Grayson tout au long, afin de comprendre pourquoi TEXTE transcrit chaque mot comme il le fait. Huit sections mènent des lettres aux inclassables; deux notes suivent. La table des matières du cours figure dans LES COMMANDES.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-microphone" class="run-in">Permettre à <em>Ilya</em> de vous entendre.</h4>
@@ -1264,7 +1264,7 @@
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
 							<h4 id="guide-do-learn" class="run-in">Learn the rules behind the transcription.</h4>
-							<p>Open LEARN for a course in Russian lyric diction, which cites Grayson throughout, so that you can see why TEXT transcribes each word as it does. Seven units run from the letters to assimilation and boundaries, and three sections follow, one of which names what the rules do not teach. The course’s table of contents appears in CONTROLS.</p>
+							<p>Open LEARN for a course in Russian lyric diction, which cites Grayson throughout, so that you can see why TEXT transcribes each word as it does. Eight sections run from the letters to what the rules do not teach; two notes follow. The course’s table of contents appears in CONTROLS.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-microphone" class="run-in">Let <em>Ilya</em> hear you.</h4>
