@@ -46,6 +46,7 @@ import { listZipEntries, readZipEntry, ZipReadError, type ZipFailureKind } from 
 import { t, type Language } from '$lib/i18n';
 import { foldVowelessSyllables } from './vowelless-fold';
 import { countUnderlay, type UnderlayCount } from './underlay-count';
+import { cyrillicLinesOnly, hasOtherLines } from '$lib/omr/other-lines';
 import { decodeBars, encodeBars, mergeRanges, readUnreadBars, type BarRange } from '$lib/omr/unread-bars';
 import { extenderMelismaIds } from '$lib/omr/extend-convention';
 import { isCarriable, readCarriedField } from '$lib/omr/carried-words';
@@ -93,7 +94,7 @@ export const noLyricsNoticeKey = (p: IngestProvenance, origin: SourceOrigin): No
  * read on some systems and not others (`ratified-banner-words-partly-read_2026-10-28.md`),
  * one naming several bars and one naming a single bar.
  */
-export type ScanNoticeKey = NoLyricsNoticeKey | 'upload.banner.wordsPartlyRead' | 'upload.banner.wordsPartlyReadOne' | 'upload.banner.reader';
+export type ScanNoticeKey = NoLyricsNoticeKey | 'upload.banner.wordsPartlyRead' | 'upload.banner.wordsPartlyReadOne' | 'upload.banner.reader' | 'upload.banner.otherLines';
 
 /**
  * INTEGRATION STEP 10 (desk, 2026-11-10): the banner that says a score is Ilya's synthesis from an image, ratified by Dann
@@ -105,6 +106,9 @@ export type ScanNoticeKey = NoLyricsNoticeKey | 'upload.banner.wordsPartlyRead' 
  * the score that is open. It relates to `scanNotice` (the other banners) and `ScanBanner.svelte`.
  */
 export const readerNoticeKey = (origin: SourceOrigin | undefined): 'upload.banner.reader' | null => (origin === 'homr-musicxml-from-image' ? 'upload.banner.reader' : null);
+
+/** Row 227: the banner that names the line Ilya transcribed, where the score prints words in another script too (`omr/other-lines.ts`). */
+export const otherLinesKey = (warnings: readonly ParseWarning[] | undefined): 'upload.banner.otherLines' | null => (warnings?.some((w) => w.code === 'other-lines-left-out') ? 'upload.banner.otherLines' : null);
 
 /**
  * The message a parse earns, and the text its `%s`-or-bars slot is filled
@@ -152,6 +156,12 @@ function withUnreadBars(result: ParseResult, text: string): ParseResult {
 	if (bars.length === 0 || result.warnings.some((w) => w.code === 'words-partly-read')) return result;
 	const message = `Printed words were not read in bars ${encodeBars(bars)}.`;
 	return { ...result, warnings: [...result.warnings, { code: 'words-partly-read', message, bars }] };
+}
+
+/** The parse with a warning where lines of words in another script were left out (`omr/other-lines.ts`), of a scan or of a file. */
+function withOtherLines(result: ParseResult, text: string): ParseResult {
+	if (!hasOtherLines(text)) return result;
+	return { ...result, warnings: [...result.warnings, { code: 'other-lines-left-out', message: 'Lines of words that are not in Cyrillic were left out.' }] };
 }
 
 /**
@@ -337,13 +347,14 @@ async function parseMnxText(
 }
 
 async function parseMusicXmlText(
-	text: string,
+	file: string,
 	fileName: string,
 	parser: ScoreParser,
 	provenance: IngestProvenance
 ): Promise<IngestOutcome> {
+	const text = cyrillicLinesOnly(file);
 	return toOutcome(
-		withUnseatedWords(withExtenders(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text), text),
+		withUnseatedWords(withExtenders(withOtherLines(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text), text), text),
 		fileName,
 		provenance
 	);
