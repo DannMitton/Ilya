@@ -40,3 +40,28 @@ test('below 1,024 px the pull at the foot is the one way in', async ({ page }) =
 	await expect(page.locator('.drawer-pull')).toBeVisible();
 	await expect(page.locator('.controls-toggle')).toHaveCount(0);
 });
+
+/* The merge with lane 184, 2026-12-24: a song that cannot be read is an empty page, and only its row in REPERTOIRE says why. */
+test('a song that cannot be read brings a hidden CONTROLS back, and the kept choice stands', async ({ page }) => {
+	await page.addInitScript(() => {
+		if (sessionStorage.getItem('refuse') !== '1') return;
+		const get = IDBObjectStore.prototype.get;
+		IDBObjectStore.prototype.get = function (key) {
+			if (this.name === 'songs') throw new DOMException('Failed to read large IndexedDB value', 'DataError');
+			return get.call(this, key);
+		};
+	});
+	await page.goto('/');
+	const field = page.locator('textarea.text-input');
+	await expect(field).toBeEnabled({ timeout: 60_000 });
+	await field.fill('Я тебя любил');
+	await page.waitForTimeout(3000); // the save is debounced
+	await page.locator('.controls-toggle').click();
+	await expect.poll(() => drawerWidth(page)).toBe(0);
+
+	await page.evaluate(() => sessionStorage.setItem('refuse', '1'));
+	await page.reload();
+	await expect(page.getByText('Ilya could not read this song.')).toBeInViewport({ timeout: 20_000 });
+	await expect(page.locator('.controls-toggle')).toHaveAttribute('aria-expanded', 'true');
+	expect(await page.evaluate(() => localStorage.getItem('ilya:controlsHidden'))).toBe('true');
+});
