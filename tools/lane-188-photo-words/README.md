@@ -74,16 +74,19 @@ DO NOT run the sealed pages again, and tune nothing more on the others, until Da
 ### The hyphens found in the picture (`underlay-hyphens.ts`)
 
 Where every syllable of a word was right and the word still split, or ran into its neighbour, the cause was nearly always a printed hyphen that the word reader skipped, or took for a dash,
-a period, or a colon. The hyphen is plain in the row's ink, so it is now found there. Measured on lane 190 (`fe38e85f`), open pages only:
+a period, or a colon. The hyphen is plain in the row's ink, so it is now found there. Measured on lane 190 (`fe38e85f`), on the first file and IMG_6858 only:
 
 | | read right | on right note | whole words |
 |---|---|---|---|
 | 22 photographs, before | 606 of 643 | 587 | 234 of 292 |
-| 22 photographs, after | 608 | 589 | 252 |
+| 22 photographs, after | 607 | 588 | 254 |
 | 16 scanned pages, before | 417 of 455 | 402 | 186 of 234 |
-| 16 scanned pages, after | 419 | 404 | 195 |
+| 16 scanned pages, after | 419 | 404 | 196 |
 
-No page lost a syllable. One photograph (IMG_6488) has one whole word fewer. The size limits of a hyphen were chosen on all 42 photographs.
+One photograph (IMG_6487) lost a syllable. The size limits of a hyphen were chosen on all 42 photographs.
+
+On pages nothing in this lane was tuned on, the gain is small. Four songs in other editions (15 pages of clean scans: Sunless no. 1, Tchaikovsky op. 38 nos. 2 and 4, and
+Rachmaninoff op. 4 no. 4), against the poem in the library: 163 of 272 words before, and 166 after. Sunless no. 1 lost two. No real photograph of another edition has been measured.
 
 Limits: the 42 photographs are one edition, and the settings were chosen on them. The transcriptions of pages 22 to 45 are drafts that Dann has not proofed.
 Not measured: Safari, a real iPhone, and real photographs of other editions.
