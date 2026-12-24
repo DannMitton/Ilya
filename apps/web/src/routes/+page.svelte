@@ -225,7 +225,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import type { PageProvenance } from '$lib/library/types';
 	import { storedWithReading, type KeptReading } from '$lib/omr/restore';
 	import type { Vowel, CalibratedFormant, VoiceCharacteristics } from '$lib/voice/engine/types';
-	import { isReadScan, type IntakeAnswers } from '@ilya/score-parser';
+	import { isReadScan, sourceIdOf, type IntakeAnswers } from '@ilya/score-parser';
 	import { lineWithGraceStops } from '$lib/score/grace-layer';
 	import { heldMeasureReads } from '$lib/score/held-measure';
 	// Dictionary loading state
@@ -1385,7 +1385,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		const targets = [...sheet.querySelectorAll('[data-hit], [data-verse-hit]')].map((el) => {
 			const r = el.getBoundingClientRect();
 			return {
-				id: (el.getAttribute('data-hit') ?? el.getAttribute('data-verse-hit') ?? '').replace(/~v\d+/, ''), // a later-pass copy names its source note
+				id: sourceIdOf(el.getAttribute('data-hit') ?? el.getAttribute('data-verse-hit') ?? ''), // a later-pass copy names its source note
 				cx: r.left + r.width / 2,
 				cy: r.top + r.height / 2,
 				...tapBand(r.top, r.height, spaces),
