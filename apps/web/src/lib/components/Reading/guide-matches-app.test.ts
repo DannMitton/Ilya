@@ -23,3 +23,10 @@ describe('Build your resonance profile: the vowels come first, and the chart is 
 		expect(lineWith('Choisissez ← Retour, puis ouvrez Votre espace vocalique dans VOIX.')).toMatch(/^6/);
 	});
 });
+
+describe('Read INSIGHTS: Try this key opens MELODY, so the step says to come back', () => {
+	it('English and French', () => {
+		expect(guide).toContain('MELODY opens in that key. Return to INSIGHTS to see what changes.');
+		expect(guide).toContain('CHANT s’ouvre dans cette tonalité. Revenez à APERÇUS pour voir ce qui change.');
+	});
+});
