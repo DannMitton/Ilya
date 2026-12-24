@@ -3567,5 +3567,75 @@
     "pos": "verb",
     "lemma": "подсевать",
     "source": "supplement"
+  },
+  "следа": {
+    "stress": 1,
+    "gloss": {
+      "en": "track, trail",
+      "fr": "piste, trace"
+    },
+    "pos": "noun",
+    "lemma": "след",
+    "source": "supplement"
+  },
+  "наводишь": {
+    "stress": 1,
+    "gloss": {
+      "en": "to direct, to bring",
+      "fr": "diriger, viser"
+    },
+    "pos": "verb",
+    "lemma": "наводить",
+    "source": "supplement"
+  },
+  "наводит": {
+    "stress": 1,
+    "gloss": {
+      "en": "to direct, to bring",
+      "fr": "diriger, viser"
+    },
+    "pos": "verb",
+    "lemma": "наводить",
+    "source": "supplement"
+  },
+  "наводим": {
+    "stress": 1,
+    "gloss": {
+      "en": "to direct, to bring",
+      "fr": "diriger, viser"
+    },
+    "pos": "verb",
+    "lemma": "наводить",
+    "source": "supplement"
+  },
+  "наводят": {
+    "stress": 1,
+    "gloss": {
+      "en": "to direct, to bring",
+      "fr": "diriger, viser"
+    },
+    "pos": "verb",
+    "lemma": "наводить",
+    "source": "supplement"
+  },
+  "буди": {
+    "stress": 1,
+    "gloss": {
+      "en": "to wake up",
+      "fr": "réveiller"
+    },
+    "pos": "verb",
+    "lemma": "будить",
+    "source": "supplement"
+  },
+  "будите": {
+    "stress": 1,
+    "gloss": {
+      "en": "to wake up",
+      "fr": "réveiller"
+    },
+    "pos": "verb",
+    "lemma": "будить",
+    "source": "supplement"
   }
 }
