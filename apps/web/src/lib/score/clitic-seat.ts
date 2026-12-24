@@ -53,7 +53,7 @@ import {
 	spellsAs,
 	type ScoreWord,
 } from './vowel-resolver';
-import { buildSlotQueue, type PairingMap, type Slot } from './pairings';
+import { buildSlotQueue, pairingFromSlot, type PairingMap, type Slot } from './pairings';
 import type { LineData, WordStackData } from '$lib/types';
 import type { ParsedScore } from '@ilya/score-parser';
 import { GLUED_MARK } from '$lib/text/break-glue';
@@ -382,13 +382,7 @@ export function carryPunctuation(slotText: string, fileText: string | undefined)
 export function applyCliticSeat(map: PairingMap, fold: CliticFold): PairingMap {
 	const next: PairingMap = { ...map };
 	for (const { eventId, slot, cyrillic } of fold.seat) {
-		next[eventId] = {
-			kind: 'syllable',
-			cyrillic,
-			ipa: slot.ipa,
-			vowel: slot.vowel,
-			origin: slot.origin,
-		};
+		next[eventId] = pairingFromSlot(slot, cyrillic);
 	}
 	return next;
 }

@@ -48,7 +48,7 @@
  */
 
 import { align, carryPunctuation } from './clitic-seat';
-import { buildSlotQueue, type PairingMap } from './pairings';
+import { buildSlotQueue, pairingFromSlot, type PairingMap } from './pairings';
 import { collectScoreWords, CYRILLIC_VOWEL } from './vowel-resolver';
 import type { LineData } from '$lib/types';
 import type { ParsedScore } from '@ilya/score-parser';
@@ -142,16 +142,9 @@ export function seatScoreWords(
 			const slot = queue[row.firstSlot + k];
 			const cell = nuclei[k];
 			if (next[cell.eventId] !== undefined || blocked(slot)) continue;
-			next[cell.eventId] = {
-				kind: 'syllable',
-				// The file's own punctuation, where the text is the same word
-				// (Dann 2026-09-04). This seat writes over the file's own cell, so
-				// without it every comma the file printed would leave the page.
-				cyrillic: carryPunctuation(slot.cyrillic, cell.text),
-				ipa: slot.ipa,
-				vowel: slot.vowel,
-				origin: slot.origin,
-			};
+			// The file's own punctuation, where the text is the same word (Dann 2026-09-04). This seat writes over the file's own cell, so
+			// without it every comma the file printed would leave the page.
+			next[cell.eventId] = pairingFromSlot(slot, carryPunctuation(slot.cyrillic, cell.text));
 			placed.set(flatSlotKey(slot.origin, starts), slot.origin.word);
 			seated++;
 		}

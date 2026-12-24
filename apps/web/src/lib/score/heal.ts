@@ -56,7 +56,7 @@
 import { wordKey } from '$lib/text-diff';
 import { glossAnchorForm } from '$lib/text/gloss-survival';
 import type { LineData } from '$lib/types';
-import { buildSlotQueue, slotKey, type PairingMap, type Slot } from './pairings';
+import { buildSlotQueue, pairingFromSlot, slotKey, type PairingMap, type Slot } from './pairings';
 
 /** The five outcomes. Every seated note lands in exactly one. */
 export type HealKind = 'address' | 'anchor' | 'joined' | 'rejected' | 'unfound';
@@ -463,13 +463,7 @@ export function applyHeal(
 		const slot = bySlot.get(slotKey({ lineIndex: c.to.line, wordIndex: c.to.word, slotIndex: c.to.slot }));
 		if (slot === undefined || map[c.eventId]?.kind !== 'syllable') continue;
 		next ??= { ...map };
-		next[c.eventId] = {
-			kind: 'syllable',
-			cyrillic: slot.cyrillic,
-			ipa: slot.ipa,
-			vowel: slot.vowel,
-			origin: slot.origin,
-		};
+		next[c.eventId] = pairingFromSlot(slot);
 		wrote.push(c);
 	}
 	return { map: next ?? map, wrote };

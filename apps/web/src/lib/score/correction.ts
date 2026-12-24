@@ -486,6 +486,16 @@ export function settleAgainstRead(
 	return withCorrection({ ...map, [id]: next }, id, {});
 }
 
+/** The map with one field of an entry's record set, or removed where `value` is undefined; a record left saying nothing is dropped. */
+export function withField<K extends keyof NoteCorrection>(map: CorrectionMap, id: string, field: K, value: NoteCorrection[K] | undefined): CorrectionMap {
+	const next: NoteCorrection = { ...map[id] };
+	if (value === undefined) delete next[field];
+	else next[field] = value;
+	if (Object.values(next).some((v) => v !== undefined)) return { ...map, [id]: next };
+	const { [id]: _gone, ...others } = map;
+	return others;
+}
+
 /** Whether a record says anything about the NOTE, beyond the bar's own marks. */
 export function amendsNote(c: NoteCorrection | undefined): boolean {
 	if (!c) return false;

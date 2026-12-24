@@ -21,9 +21,10 @@
  * The seats survive: a note after a tie start takes no syllable (`pairings.ts`), so the syllable stays on the first part.
  */
 import { addFrac, frac, fracCompare, subFrac, ZERO, type Fraction, type NoteBase, type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
-import { applyCorrections, madeGrace, currentPitch, durationFraction, type CorrectionMap, type NoteCorrection } from './correction';
+import { currentPitch, durationFraction, withField, type CorrectionMap, type NoteCorrection } from './correction';
 import { currentTie, currentType, nextEnteredId } from './entry';
 import { effectiveMarks, mergeBlocked, sameSignature } from './rebar';
+import { leftTheLine, standingEntries } from './standing';
 import { heldBar, setSignature, type Through } from './time-signature';
 
 const isZero = (a: Fraction) => a.numerator === 0;
@@ -62,43 +63,19 @@ function sameTuplet(a: VocalLineEvent, b: VocalLineEvent): boolean {
 	return !!x && !!y && x.actualNotes === y.actualNotes && x.normalNotes === y.normalNotes && x.normalType === y.normalType;
 }
 
-/** The record with its `barline` set or removed; a record left saying nothing is dropped. */
-function withBarlineMark(map: CorrectionMap, id: string, value: 'before' | 'none' | undefined): CorrectionMap {
-	const { barline: _was, ...rest } = map[id] ?? {};
-	const next = value === undefined ? rest : { ...rest, barline: value };
-	if (!Object.values(next).some((v) => v !== undefined)) {
-		const { [id]: _gone, ...others } = map;
-		return others;
-	}
-	return { ...map, [id]: next };
-}
-
 /**
  * `map` with the `barline` taken off every DELETED record whose mark would carry (`rebar.ts`, `effectiveMarks`) to a standing entry strictly between
  * `from` and `to` in `line`. The rebar replaces the barlines in its scope, so a deleted note's barline, which the layer carries to the next entry
  * standing, goes with them (lane 47, amendment 5).
  */
 function withoutDeletedBarlines(read: ParsedScore, line: VocalLineEvent[], map: CorrectionMap, from: number, to: number): CorrectionMap {
-	if (!Object.values(map).some((c) => (c.deleted || madeGrace(c)) && c.barline !== undefined)) return map;
-	const kept: CorrectionMap = {};
-	for (const [id, c] of Object.entries(map)) {
-		if (c.deleted || madeGrace(c)) {
-			// N.187: a note made a grace note leaves the line as a deleted one does, so its marks pass on the same way.
-			const { deleted: _d, grace: _g, ...rest } = c;
-			kept[id] = rest;
-		} else kept[id] = c;
-	}
+	if (!Object.values(map).some((c) => leftTheLine(c) && c.barline !== undefined)) return map;
 	const place = new Map(line.map((e, i) => [e.id, i] as const));
 	let next = map;
-	let pending: string[] = [];
-	for (const ev of applyCorrections(read.vocalLine, kept, read.graceNotes)) {
-		if (map[ev.id]?.deleted || madeGrace(map[ev.id])) {
-			if (map[ev.id].barline !== undefined) pending.push(ev.id);
-			continue;
-		}
-		const i = place.get(ev.id);
-		if (i !== undefined && i > from && i < to) for (const id of pending) next = withBarlineMark(next, id, undefined);
-		pending = [];
+	for (const { id, left } of standingEntries(read.vocalLine, map, read.graceNotes)) {
+		const i = place.get(id);
+		if (i === undefined || i <= from || i >= to) continue;
+		for (const gone of left) if (map[gone].barline !== undefined) next = withField(next, gone, 'barline', undefined);
 	}
 	return next;
 }
@@ -221,17 +198,17 @@ export function rebarNotes(
 
 	/* ── Write it. The barlines in scope are replaced; the opener of the held bar keeps its own. */
 	let next = withoutDeletedBarlines(read, line, signed, start, stop);
-	for (let i = start + 1; i < stop; i++) if (next[line[i].id]?.barline !== undefined) next = withBarlineMark(next, line[i].id, undefined);
+	for (let i = start + 1; i < stop; i++) if (next[line[i].id]?.barline !== undefined) next = withField(next, line[i].id, 'barline', undefined);
 	for (let i = start + 1; i < stop; i++) {
 		const parts = plan.get(i);
 		if (!parts) continue;
 		// Only where the reading has no barline is one written; at a blocked barline the reading's own stays and no mark is written on the entry after it.
 		const before = barlineBefore(i);
-		if (parts[0].opens && before === 'none') next = withBarlineMark(next, line[i].id, 'before');
-		else if (!parts[0].opens && before === 'removable') next = withBarlineMark(next, line[i].id, 'none');
+		if (parts[0].opens && before === 'none') next = withField(next, line[i].id, 'barline', 'before');
+		else if (!parts[0].opens && before === 'removable') next = withField(next, line[i].id, 'barline', 'none');
 	}
 	// The bar after the scope opens where the scope ended, so the short bar before it closes there.
-	if (stop < line.length && barlineBefore(stop) === 'none' && next[line[stop].id]?.barline !== 'before') next = withBarlineMark(next, line[stop].id, 'before');
+	if (stop < line.length && barlineBefore(stop) === 'none' && next[line[stop].id]?.barline !== 'before') next = withField(next, line[stop].id, 'barline', 'before');
 
 	for (const [i, parts] of plan) {
 		if (parts.length < 2) continue;
@@ -254,7 +231,7 @@ export function rebarNotes(
 			};
 			working = { ...working, [id]: rec };
 			ids.push(id);
-			if (p.opens) working = withBarlineMark(working, id, 'before');
+			if (p.opens) working = withField(working, id, 'barline', 'before');
 		});
 		working = { ...working, [ev.id]: { ...working[ev.id], base: parts[0].base, dots: parts[0].dots, ...(isNote ? { tied: 'start' as const } : {}) } };
 		next = working;

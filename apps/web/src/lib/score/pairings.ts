@@ -267,6 +267,14 @@ export function buildSlotQueue(lines: readonly LineData[]): Slot[] {
 export { syllableTargetIds, type TieAwareEvent } from './sung-notes';
 
 /**
+ * The seat a slot makes on a note: every seat is written here, so a slot's letters, IPA, and vowel always travel together (N.204, entry 8).
+ * `cyrillic` is given only where the seat prints more than the slot holds: the file's own comma, or a clitic read with its host.
+ */
+export function pairingFromSlot(slot: Slot, cyrillic: string = slot.cyrillic): Pairing & { kind: 'syllable' } {
+	return { kind: 'syllable', cyrillic, ipa: slot.ipa, vowel: slot.vowel, origin: slot.origin };
+}
+
+/**
  * One slot per note, in document order, until one side runs out.
  *
  * IT NEVER CREATES A MELISMA (Dann, E.46). The ordinary outcome on a
@@ -291,13 +299,7 @@ export function firstPass(eventIds: readonly string[], queue: readonly Slot[]): 
 	const n = Math.min(eventIds.length, queue.length);
 	for (let i = 0; i < n; i++) {
 		const slot = queue[i];
-		map[eventIds[i]] = {
-			kind: 'syllable',
-			cyrillic: slot.cyrillic,
-			ipa: slot.ipa,
-			vowel: slot.vowel,
-			origin: slot.origin,
-		};
+		map[eventIds[i]] = pairingFromSlot(slot);
 	}
 	return map;
 }
@@ -429,13 +431,7 @@ export function refreshPairings(map: PairingMap, queue: readonly Slot[]): Pairin
 		   `slot.ipa` (`firstPass`, `placeSyllable`, `reseat.ts`,
 		   `clitic-seat.ts`), so the slot's is the current one. */
 		if (sameWord && (current.cyrillic !== p.cyrillic || current.ipa !== p.ipa)) {
-			next[eventId] = {
-				kind: 'syllable',
-				cyrillic: current.cyrillic,
-				ipa: current.ipa,
-				vowel: current.vowel,
-				origin: current.origin,
-			};
+			next[eventId] = pairingFromSlot(current);
 			continue;
 		}
 		next[eventId] = p;
@@ -1284,13 +1280,7 @@ export function placeSyllable(
 	if (!eventIds.includes(eventId)) return null;
 	return {
 		...map,
-		[eventId]: {
-			kind: 'syllable',
-			cyrillic: slot.cyrillic,
-			ipa: slot.ipa,
-			vowel: slot.vowel,
-			origin: slot.origin,
-		},
+		[eventId]: pairingFromSlot(slot),
 	};
 }
 
