@@ -260,7 +260,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// switching is `close()` then `open()`, at step 4, not a prop change.
 	const opened = untrack(() => data.opened);
 	const library = opened?.library ?? new Library(createMemoryDriver());
-	const libraryClosed = !!opened?.vaultError && opened.loaded.reason !== 'no-storage'; // Lane 185: this tab keeps one song, without its score (`storage.none` speaks where nothing is kept).
 	// N.67 step 4b. A SLOT, no longer a constant. The comment above still holds
 	// for `data`, which is read once: rebuilding the document because a PROP
 	// changed identity would throw away unsaved edits. What changes here is that
@@ -3215,7 +3214,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	/** A song that could not be read is an empty page, and its row is what says so: open the band the row is in. */
-	const revealUnread = (): void => { if (libraryClosed || doc.loadFailure === 'read-failed') sections.reveal(BAND_IDS.repertoire); };
+	const revealUnread = (): void => { if (opened?.libraryClosed || doc.loadFailure === 'read-failed') sections.reveal(BAND_IDS.repertoire); };
 
 	async function handleNewSong(): Promise<void> {
 		// WRITTEN BEFORE IT IS OPENED, so a reload between the two finds a song
@@ -3297,7 +3296,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		activeId: doc.id,
 		// Six localStorage keys have no room for a second song and are not being
 		// given one, so on the legacy driver New song and Delete do not render.
-		plural: library.plural !== undefined, closed: libraryClosed,
+		plural: library.plural !== undefined, closed: !!opened?.libraryClosed,
 		error: libraryError,
 		// N.67 step 6. The two sentences a row may have to say about itself,
 		// looked up here because the list holds no dictionary: `SongList.svelte`

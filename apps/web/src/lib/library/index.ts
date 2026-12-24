@@ -12,7 +12,6 @@ import {
 	createLegacyDriver,
 	globalStore,
 	openLibraryDatabase,
-	readLegacySync,
 	readMigrationFlag,
 	writeMigrationFlag,
 	type KeyValueStore,
@@ -20,6 +19,8 @@ import {
 } from './driver';
 import { Library } from './library';
 import { migrateFromLocalStorage } from './migration';
+import { forgetMoved, openFallbackSong } from './moved-song';
+import { holdLock, LOCK_WAIT_MS, songLock } from './locks';
 import { readStorageEstimate, type StorageReading } from './quota';
 import { LEGACY_SONG_ID } from './document.svelte';
 import { listSongs, nameFor } from './songs';
@@ -51,6 +52,8 @@ export interface OpenedLibrary {
 	storage: StorageReading;
 	/** Set when the vault could not be opened and the app fell back. */
 	vaultError: string | null;
+	/** Lane 185: this tab keeps one song, without its score. False where nothing is kept at all, which `storage.none` says. */
+	libraryClosed: boolean;
 	/**
 	 * N.67 step 6, the three facts `storage.partialLoss` is decided from. They
 	 * are read here because this is the only place that has all three at once:
@@ -115,6 +118,15 @@ function pointAtFirstSave(driver: StorageDriver, songId: string, store: KeyValue
 	};
 }
 
+/** This tab's own storage, or null where it is blocked. */
+function tabStore(): KeyValueStore | null {
+	try {
+		return sessionStorage;
+	} catch {
+		return null;
+	}
+}
+
 async function withTimeout<T>(work: Promise<T>, ms: number): Promise<T> {
 	let timer: ReturnType<typeof setTimeout>;
 	const timeout = new Promise<never>((_, reject) => {
@@ -142,8 +154,8 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 	}
 
 	if (!db) {
-		const driver = createLegacyDriver(store);
-		const loaded = readLegacySync(LEGACY_SONG_ID, store);
+		const { loaded, lineage } = await openFallbackSong(store, tabStore(), LEGACY_SONG_ID, newId);
+		const driver = createLegacyDriver(store, lineage);
 		return {
 			library: new Library(driver),
 			songId: LEGACY_SONG_ID,
@@ -151,6 +163,7 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 			source: null,
 			storage: await readStorageEstimate(),
 			vaultError,
+			libraryClosed: loaded.reason !== 'no-storage',
 			// The legacy driver holds exactly one song under a constant id, so
 			// there is no pointer to be stale and nothing for it to have lost.
 			pointer: { stored: true, found: true, songCount: 1 },
@@ -164,7 +177,9 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 		driver,
 		newId,
 		now: () => new Date().toISOString(),
+		...(navigator.locks ? { lockSong: (id: string) => holdLock(songLock(id), 'exclusive', LOCK_WAIT_MS) } : {}),
 	});
+	if (migration.kind === 'nothing-to-move') await forgetMoved(store);
 
 	if (migration.kind === 'migrated') {
 		writeActiveSongId(store, migration.record.id);
@@ -206,6 +221,7 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 		source,
 		storage: await readStorageEstimate(),
 		vaultError: null,
+		libraryClosed: false,
 		pointer: {
 			stored: pointerWasStored,
 			found: stored.some((song) => song.id === songId),
