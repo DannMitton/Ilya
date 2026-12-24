@@ -1459,7 +1459,7 @@
 		border: 1.5px solid var(--stone-400, #a8a29e);
 		border-radius: 6px;
 		padding: 0.5rem 0.75rem;
-		background: var(--paper-cream);
+		background: var(--drawer-bg);
 		position: relative;
 	}
 
@@ -1566,7 +1566,7 @@
 	}
 
 	.dict-panel {
-		background: var(--paper-cream, #FDFBF7);
+		background: var(--drawer-bg);
 		border: 2px solid var(--sage);
 		border-top: none;
 		border-radius: 0 0 6px 6px;
@@ -1913,7 +1913,7 @@
 		width: 32px;
 		height: 100px;
 		padding: 18px 0 4px;
-		background: var(--paper-cream);
+		background: var(--drawer-bg);
 		border: 1px solid var(--stone-300);
 		border-radius: 6px;
 		cursor: pointer;
@@ -1923,7 +1923,7 @@
 	}
 
 	.atom:hover {
-		background: #faf8f4;
+		background: var(--sage-wash);
 		border-color: var(--sage);
 	}
 
@@ -1974,7 +1974,7 @@
 
 	.atom.drag-highlight {
 		border-color: var(--sage);
-		background: #faf8f4;
+		background: var(--sage-wash);
 		box-shadow: 0 0 0 1px color-mix(in srgb, var(--sage) 25%, transparent);
 	}
 
@@ -2009,7 +2009,7 @@
 		width: 32px;
 		height: 100px;
 		padding: 18px 0 4px;
-		background: var(--paper-cream);
+		background: var(--drawer-bg);
 		border: 1.5px solid var(--sage);
 		border-radius: 6px;
 		opacity: 0.4;
@@ -2325,7 +2325,7 @@
 
 	   It was 3 px, the one control radius nothing else in the tree spent. */
 	.provenance-choice {
-		background: var(--paper-cream);
+		background: var(--drawer-bg);
 		border: 1px solid var(--stone-300);
 		border-radius: 999px;
 		font-family: var(--font-sans);
@@ -2339,7 +2339,7 @@
 
 	.provenance-choice:hover {
 		border-color: var(--sage);
-		background: #faf8f4;
+		background: var(--sage-wash);
 		color: var(--ink-primary);
 	}
 
@@ -2361,7 +2361,7 @@
 		height: 22px;
 		border: 1px solid var(--stone-400, #a8a29e);
 		border-radius: 50%;
-		background: var(--paper-cream);
+		background: var(--drawer-bg);
 		color: var(--ink-secondary);
 		cursor: pointer;
 		padding: 0;
