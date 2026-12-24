@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import Ru from '$lib/components/Ru.svelte';
 	import { t, type Language } from '$lib/i18n';
 	import IlyaName from '$lib/components/IlyaName.svelte';
 	import { poemOffer } from '$lib/text/poem-offer.svelte';
@@ -88,10 +89,10 @@
 {#if card && naming}
 	<div class="card" role="group" aria-labelledby="poem-library-card-heading" data-testid="poem-library-card">
 		<p class="heading" id="poem-library-card-heading"><IlyaName text={t('intake.poemLibrary.cardHeading', language)} /></p>
-		<p class="name">{naming.title}</p>
-		{#if naming.opera}<p class="line" data-testid="poem-library-opera">{naming.opera}</p>{/if}
-		{#if naming.line}<p class="line">{naming.line}</p>{/if}
-		<p class="poet">{naming.poet}</p>
+		<p class="name"><Ru text={naming.title} /></p>
+		{#if naming.opera}<p class="line" data-testid="poem-library-opera"><Ru text={naming.opera} /></p>{/if}
+		{#if naming.line}<p class="line"><Ru text={naming.line} /></p>{/if}
+		<p class="poet"><Ru text={naming.poet} /></p>
 		<p class="small">{naming.source.before}<a class="site-link" href={naming.source.url} target="_blank" rel="noopener noreferrer">{naming.source.site}</a>{naming.source.after}</p>
 		<p class="small">{t('intake.poemLibrary.cardColours', language)}</p>
 		<div class="actions">

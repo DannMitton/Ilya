@@ -437,6 +437,6 @@ describe('showsLine: the title is not printed twice (step 8, part 5)', () => {
 	});
 	it('the card omits the paragraph, not just empties it', () => {
 		const card = readFileSync(join(ROOT, 'apps/web/src/lib/components/Drawer/PoemLibraryCard.svelte'), 'utf8');
-		expect(card).toContain('{#if naming.line}<p class="line">{naming.line}</p>{/if}');
+		expect(card).toContain('{#if naming.line}<p class="line"><Ru text={naming.line} /></p>{/if}');
 	});
 });

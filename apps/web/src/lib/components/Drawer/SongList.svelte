@@ -18,6 +18,7 @@
 	 * is only one song left, because there would be no survivor to open.
 	 */
 	import { tick } from 'svelte';
+	import Ru from '$lib/components/Ru.svelte';
 	import { t, type Language } from '$lib/i18n';
 	import type { SongRow } from '$lib/library/songs';
 
@@ -141,7 +142,7 @@
 						aria-label={t('songs.openAria', language).replace('%s', song.label)}
 						onclick={() => onopen(song.id)}
 					>
-						{song.label}
+						<Ru text={song.label} />
 					</button>
 					<!-- N.201: Rename and Delete show on the song in hand only; the
 					     other rows read as titles. A row that cannot be read keeps
