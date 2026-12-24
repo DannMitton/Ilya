@@ -11369,7 +11369,7 @@ SOFTWARE.
 ==============================================================================
 Tesseract Russian language data (@tesseract.js-data/rus 1.0.0, from naptha/tessdata)
 Licence: Apache-2.0
-In Ilya: Reads a photographed poem (/omr/models/underlay/rus.traineddata.gz, unchanged). The npm package’s licence field says MIT and it carries no licence file; the data comes from naptha/tessdata, whose licence follows.
+In Ilya: Reads a photographed poem in the modern spelling (/omr/models/underlay/rus.traineddata.gz, unchanged). The npm package’s licence field says MIT and it carries no licence file; the data comes from naptha/tessdata, whose licence follows.
 ==============================================================================
 
                                  Apache License
@@ -11578,7 +11578,7 @@ In Ilya: Reads a photographed poem (/omr/models/underlay/rus.traineddata.gz, unc
 ==============================================================================
 Tesseract tessdata_best, Cyrillic
 Licence: Apache-2.0
-In Ilya: Ilya’s own model for the words under the notes (/omr/models/underlay/rus_prereform_r2_29000.traineddata) was fine-tuned from Tesseract’s Cyrillic.traineddata, changed by Ilya to read pre-reform Russian.
+In Ilya: Ilya’s own model for the words under the notes and for photographed poems (/omr/models/underlay/rus_prereform_r2_29000.traineddata) was fine-tuned from Tesseract’s Cyrillic.traineddata, changed by Ilya to read pre-reform Russian.
 ==============================================================================
 
                                  Apache License
