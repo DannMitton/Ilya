@@ -52,6 +52,8 @@ export function transpositionRulerState(
 	toMarkup: () => void,
 	/** True on a phone, where the ruler docks at the bottom edge (plate 4). */
 	phone: () => boolean,
+	/** Lowers CONTROLS where it covers the page (a phone), so the ruler it opened is in sight (lane 201). */
+	uncover: () => void = () => {},
 ) {
 	let open = $state(false);
 	/** A key "Try this key" asked for, which the next opening commits. */
@@ -89,6 +91,7 @@ export function transpositionRulerState(
 	function show(): void {
 		if (!inMarkup()) toMarkup();
 		open = true;
+		uncover();
 	}
 
 	/** Writes the stop to the song and to the selection, together. */

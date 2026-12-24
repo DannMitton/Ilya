@@ -993,6 +993,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		() => destination === 'studio' && studioDocument === 'markup',
 		() => handleTabChange('markup'),
 		() => isPhone,
+		() => { if (isPhone) loupeOpen = false; stepAside(); }, // lane 201: on a phone the Loupe lies over the ruler's own keys
 	);
 	// Row 48: the tempo control reads and writes the song's own tempo; the Insights sentence and the Input receipt open it.
 	tempoUi.bind(() => doc, () => correctedScore?.result.score);
@@ -1353,7 +1354,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   synthesized at the end of a swipe can carry a target that is already
 		   the page, so the gesture that produced it is remembered on
 		   `pointerdown` and consulted here. */
-		if ((e.target as Element | null)?.closest?.('.loupe, .dock, .surface')) return;
+		if ((e.target as Element | null)?.closest?.('.loupe, .dock, .surface, .drawer, [data-transposition-ribbon]')) return; // and CONTROLS and the key ruler, which close on a tap the same way (lane 201)
 		if (swipe.onSurface) return;
 		/* THE SHEET IS FOUND AT THE POINT, NOT FROM `e.target`, and both halves
 		   of that are measured requirements rather than preferences.

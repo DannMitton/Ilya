@@ -319,6 +319,10 @@
 						{t('key.ruler.undo', language)}
 					</button>
 				{/if}
+				{#if docked}
+					<!-- A tap on the page closes the ruler too, and nothing on the phone says so (lane 201). -->
+					<button type="button" class="undo" onclick={() => keyRuler.close()}>{t('loupe.close', language)}</button>
+				{/if}
 			</div>
 		{/if}
 	</div>
@@ -677,6 +681,7 @@
 	.undo-row {
 		display: flex;
 		justify-content: flex-end;
+		gap: 12px;
 		min-height: 28px;
 	}
 
