@@ -45,6 +45,7 @@
 	// longer called from here; the legacy driver writes the same key.
 	import { isDeskLayout } from '$lib/components/Drawer/layout';
 	import { calculateDrawerWidth } from '$lib/components/Drawer/drawer-width';
+	import { innerWidth } from 'svelte/reactivity/window';
 	import { SongDocument, LEGACY_SONG_ID } from '$lib/library/document.svelte';
 	import { Library } from '$lib/library/library';
 	import { createMemoryDriver, globalStore } from '$lib/library/driver';
@@ -1595,7 +1596,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   widen a reading drawer. MEASURED both ways; the numbers are in the
 	   ship-two memo. */
 	const drawerWidth = $derived(
-		destination === 'studio' && selectedWord ? calculateDrawerWidth(selectedWord) : 520
+		destination === 'studio' && selectedWord ? calculateDrawerWidth(selectedWord, innerWidth.current) : 520
 	);
 	/* WHAT THE LOUPE MUST STAND CLEAR OF, on each modality.
 
@@ -3173,12 +3174,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		if (id === doc.id || switching) return;
 		switching = true;
 		try {
+			// The next song is read while this one is still open: what the singer typed meanwhile used to go to a closed document.
+			const next = await SongDocument.open(library, id), bytes = await library.loadSource(id);
 			await doc.flush(); // A song whose last write was refused stays open: its work is nowhere but on this page (N.204 unit m, D6).
-			if (doc.saveFailure && leaving === 'saved') { libraryError = t('songs.err.write', language); sections.reveal(BAND_IDS.repertoire); return; }
+			if (doc.saveFailure && leaving === 'saved') { await next.close(); libraryError = t('songs.err.write', language); sections.reveal(BAND_IDS.repertoire); return; }
 			libraryError = null; undoHistory.clear(); await doc.close();
 			writeActiveSongId(localStorage, id);
-			const next = await SongDocument.open(library, id);
-			const bytes = await library.loadSource(id);
 			// Everything belonging to the OUTGOING song, dropped before the new
 			// document lands, so nothing of one song is ever drawn against the
 			// other's music.
@@ -3985,7 +3986,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					{wordCount}
 					lineCount={poemLineCount}
 					{hasResults}
-					isMobile={isPhone}
 					score={ingestedScore ? { fileName: ingestedScore.fileName } : null}
 					poemFromScore={poemFromScore || derivedPoem !== ''}
 					onfile={(file) => void uploaderEl?.take(file)}

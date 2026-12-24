@@ -307,6 +307,12 @@
 		white-space: nowrap;
 	}
 
+	@media (pointer: coarse) {
+		.pill {
+			min-height: 44px;
+		}
+	}
+
 	.copy {
 		margin: 104px 40px 0 auto;
 		width: min(420px, calc(100% - 80px));

@@ -976,6 +976,18 @@
 		padding-bottom: 4px;
 	}
 
+	/* A person list open in PIECE hangs past the card, over the next one: clipped, it showed one name of the
+	   translators (N.204 g-4.1). The band keeps the corners the clip gave it. */
+	.group:has(:global(.select-dropdown)) {
+		position: relative;
+		z-index: 1;
+		overflow: visible;
+	}
+
+	.group:has(:global(.select-dropdown)) .group-band {
+		border-radius: 20px 20px 0 0;
+	}
+
 	/* ── THE GROUP BAND ───────────────────────────────────────
 	   Option A of `drawing-n108-group-headers_r1_2026-09-02.png` (Dann
 	   2026-09-02), re-ruled 2026-10-30 (row 165): the family's HEAD tint, one
@@ -1536,18 +1548,6 @@
 		}
 	}
 
-	/* ── THE PLACEHOLDER PANELS ARE GONE (N.108 increment 3) ─────────
-	   `.placeholder-panel` and `.placeholder-text` had no markup in this
-	   component and had not had any for some time. THEY WERE MASKED BY THE
-	   TAB SLIDE, and the mechanism is worth recording because it can hide
-	   anything: `.drawer-content` carried `class="drawer-content
-	   {tabTransitionClass}"`, and a class attribute with a dynamic part
-	   makes Svelte treat that element as possibly carrying ANY class, so
-	   every bare class selector in the file counted as reachable. Removing
-	   the slide's class removed the mask and `svelte-check` named them the
-	   same minute. Deleted rather than disclosed, so gate 3 returns to its
-	   recorded 7 warnings in 4 files. */
-
 	/* N.65 ship one. RENAMED FROM `.section-label`, VALUES UNCHANGED, and
 	   the rename is the point. This heads the table of contents in Learn and
 	   Guide. It is NOT a station label and cannot be folded into
@@ -1901,9 +1901,10 @@
 
 	@media (prefers-reduced-motion: reduce) {
 		.drawer {
-			transition: none;
+			transition: none !important; /* the phone's slide is `!important` too */
 		}
 
+		.band-chevron,
 		.toc-children {
 			transition: none;
 		}

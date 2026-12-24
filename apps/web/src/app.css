@@ -89,7 +89,9 @@
 	/* ── Stone palette (UI chrome) ────────────────────────── */
 	--stone-200: #e7e5e4;
 	--stone-300: #d6d3d1;
+	--stone-400: #a8a29e;
 	--stone-500: #78716c;
+	--stone-600: #57534e;
 
 	/* ── Surfaces ─────────────────────────────────────────── */
 	--paper-cream: #F0EBE0;       /* Paper — primary reading surface */

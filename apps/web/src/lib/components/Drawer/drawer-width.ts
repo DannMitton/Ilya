@@ -6,11 +6,13 @@
  * ruler's wiring and stay at its size ceiling (`ARCHITECTURE.md` invariant 12).
  */
 import type { WordStackData } from '$lib/types';
+import { DESK_PADDING, DRAWER_WIDTH, SHEET_WIDTH } from './layout';
 
 // ── Dynamic drawer width: pure calculation from ribbon content ──
 // Atoms are fixed 32px. Gaps, borders, and padding are constants.
 // Width is computed before render (no DOM measurement, no flicker).
-export function calculateDrawerWidth(word: WordStackData): number {
+// It widens only into the room the sheet leaves: past that the sheet was cut off, and the ribbon wraps anyway (N.204 g-4.10).
+export function calculateDrawerWidth(word: WordStackData, viewportWidth = Infinity): number {
 	const ATOM_W = 32;
 	const ATOM_GAP = 2;
 	const MOL_PAD_BORDER = 9; // 3px padding × 2 + 1.5px border × 2
@@ -36,5 +38,6 @@ export function calculateDrawerWidth(word: WordStackData): number {
 	// Clitic arrow columns (standalone, outside molecules)
 	if (word.isProclitic) ribbonWidth += CLITIC_COL_W + SYLLABLE_GAP;
 	if (word.isEnclitic) ribbonWidth += CLITIC_COL_W + SYLLABLE_GAP;
-	return Math.max(520, Math.min(720, ribbonWidth + OVERHEAD));
+	const room = viewportWidth - SHEET_WIDTH - DESK_PADDING * 2;
+	return Math.max(DRAWER_WIDTH, Math.min(720, room, ribbonWidth + OVERHEAD));
 }

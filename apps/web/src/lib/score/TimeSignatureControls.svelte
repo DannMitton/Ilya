@@ -87,7 +87,10 @@
 
 	$effect(() => {
 		const query = window.matchMedia('(pointer: coarse)');
-		const sync = () => (coarse = query.matches);
+		const sync = () => {
+			coarse = query.matches;
+			schedule(); // the tap areas are sized by the pointer
+		};
 		sync();
 		query.addEventListener('change', sync);
 		return () => query.removeEventListener('change', sync);

@@ -376,9 +376,7 @@
 			console.error('[ScoreUploader] the picture could not be recognised:', err);
 			ui = {
 				kind: 'error',
-				message: language === 'en'
-					? 'OCR processing failed.'
-					: 'Échec du traitement OCR.',
+				message: T('intake.picture.failed'),
 			};
 			return;
 		}

@@ -1414,7 +1414,6 @@
 	}
 
 	/* ═══ Word-change breath (sections 2–5) ══════════════════════ */
-
 	.word-content {
 		animation: breathIn 300ms cubic-bezier(0.4, 0, 0.2, 1);
 	}
@@ -1422,12 +1421,6 @@
 	@keyframes breathIn {
 		from { opacity: 0; transform: translateY(-2px); }
 		to   { opacity: 1; transform: translateY(0); }
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.word-content {
-			animation: none;
-		}
 	}
 
 	/* ═══ 2. Word header ═════════════════════════════════════════ */
@@ -1544,12 +1537,6 @@
 		to {
 			opacity: 1;
 			transform: translateY(0);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.dict-expansion {
-			animation: none;
 		}
 	}
 
@@ -2227,6 +2214,16 @@
 		z-index: 1;
 		overflow: visible;
 		transition: left 200ms ease;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.blurb-wrapper, .blurb-caret {
+			transition: none;
+		}
+
+		.word-content, .dict-expansion, .yo-chooser, .stress-chooser, .blurb-container {
+			animation: none;
+		}
 	}
 
 	.blurb-lip {

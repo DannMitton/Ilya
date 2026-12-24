@@ -1031,8 +1031,7 @@
 	.back {
 		min-width: 44px;
 		min-height: 44px;
-		/* The floor every control here keeps; the pull-in leaves the label's line where a 32 px button had it. */
-		margin: -6px -4px -6px -6px;
+		margin: -6px -4px -6px -6px; /* the label's line stays where a 32 px button had it */
 		padding: 0;
 		border: none;
 		background: none;
