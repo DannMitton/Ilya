@@ -39,7 +39,12 @@
  *    clause 2 already keeps it soft. This is the archaic first person
  *    (моюся, боюся, молюся, томлюся). It applies p. 284 to a shape the
  *    dictionary does not list; it is not Grayson's own sentence.
- * 5. Any other unknown word ending in vowel + ся (Дуся, Маруся, клянуся) is
+ * 4a. An unknown word in vowel + ся whose modern spelling in -сь the dictionary
+ *    knows (улыбалася, покатилися, клянуся, for улыбалась, покатились,
+ *    клянусь) is read by that spelling's entry, under clause 2
+ *    (`modernReflexive`; song trial, 2026-12-24). This is the fuller ending of
+ *    the older poets, about 90 words in the poem library.
+ * 5. Any other unknown word ending in vowel + ся (Дуся, Маруся) is
  *    NOT reflexive. Nothing in the word tells it from a diminutive name, so
  *    it stays soft. A supplement entry is the road for a word this leaves
  *    wrong.
@@ -69,6 +74,11 @@ function entriesOf(lookup: ReflexiveLookup): Array<{ lemma: string; pos: string 
     ? lookup.allEntries.map((e) => ({ lemma: e.lemma ?? e.l ?? '', pos: e.pos ?? e.p ?? '' }))
     : [{ lemma: lookup.lemma ?? '', pos: lookup.pos ?? '' }];
   return raw.filter((e) => e.lemma);
+}
+
+/** The modern -сь spelling of a word in vowel + ся (улыбалася: улыбалась), or null for any other word. */
+export function modernReflexive(word: string): string | null {
+  return /[аеёиоуыэюя]ся$/i.test(word) ? `${word.slice(0, -1)}ь` : null;
 }
 
 /**
