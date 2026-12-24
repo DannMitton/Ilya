@@ -48,7 +48,6 @@ import { t, type Language } from '$lib/i18n';
 import { foldVowelessSyllables } from './vowelless-fold';
 import { countUnderlay, type UnderlayCount } from './underlay-count';
 import { decodeBars, encodeBars, mergeRanges, readUnreadBars, type BarRange } from '$lib/omr/unread-bars';
-import { extenderMelismaIds } from '$lib/omr/extend-convention';
 import { isCarriable, readCarriedField } from '$lib/omr/carried-words';
 import { cleanForAlignment, type CarriedWord, type ScoreWithUnseatedWords } from '$lib/score/vowel-resolver';
 
@@ -156,27 +155,9 @@ function withUnreadBars(result: ParseResult, text: string): ParseResult {
 }
 
 /**
- * The parse with the notes a scan's printed extender sustains, if the MusicXML says so (`omr/extend-convention.ts`): an
- * `extender-notes` warning carrying their event ids. The parser reads no `<extend>`, so this is the one reader, at the same
- * seam as `withUnreadBars`. A kept reading reopened from its stored text passes through here again and the warning returns.
- * An authored score does not carry the convention's field and is not read BY THIS READER. Since item 1 of the arrival seam
- * (cloud-lane-88) the parser itself reads `<extend>` in every MusicXML file and warns first; where it has, this returns at
- * once, so THE PARSER'S READING WINS where a file Ilya wrote carries both (both name the same notes: `extend-convention.test.ts`).
- * This reader keeps its work for a file the parser's pass found nothing in, and for the bars it could not line up, which are
- * named in the message, so a loss is reported and never silent.
- */
-function withExtenders(result: ParseResult, text: string): ParseResult {
-	if (result.warnings.some((w) => w.code === 'extender-notes')) return result;
-	const found = extenderMelismaIds(text, result.score.vocalLine);
-	if (found.ids.length === 0 && found.unaligned === 0) return result;
-	const message = `A printed extender sustains ${found.ids.length} note(s)${found.unaligned ? `; ${found.unaligned} bar(s) holding one could not be lined up with the notes and mark nothing` : ''}.`;
-	return { ...result, warnings: [...result.warnings, { code: 'extender-notes', message, eventIds: found.ids }] };
-}
-
-/**
  * The parse with the words the reader left out, if the MusicXML says so (`omr/carried-words.ts`): they ride ON the score as
- * `unseatedWords`, a property the package type does not declare, and `collectScoreWords` reads them for verse 1. The third reader
- * at this seam, beside `withUnreadBars` and `withExtenders`. A file with no field comes back BY REFERENCE.
+ * `unseatedWords`, a property the package type does not declare, and `collectScoreWords` reads them for verse 1. The second reader
+ * at this seam, beside `withUnreadBars`. A file with no field comes back BY REFERENCE.
  */
 function withUnseatedWords(result: ParseResult, text: string): ParseResult {
 	const field = readCarriedField(text);
@@ -344,7 +325,7 @@ async function parseMusicXmlText(
 	provenance: IngestProvenance
 ): Promise<IngestOutcome> {
 	return toOutcome(
-		withUnseatedWords(withExtenders(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text), text),
+		withUnseatedWords(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text),
 		fileName,
 		provenance
 	);
