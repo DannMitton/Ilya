@@ -84,23 +84,6 @@
 		VoiceCharacteristics
 	} from '$lib/voice/engine/types';
 
-	// ── Locked upstream (spec v1 §1, §2) ──────────────────────────────────────
-	// The seven default vowels, in the spec's fixed counterclockwise order.
-	// The other three are offered afterward from the summary and are not
-	// required to finish (spec v1 §2 Phase 2, "the remaining two default vowels
-	// and the optional three extend a bespoke profile but are not required").
-	//
-	// RENAMED 2026-08-04 on Dann's ruling, and the word mattered enough to move
-	// an identifier: **none of the ten vowels is optional.** All ten are
-	// necessary for sung Russian. Five are the floor the four derivations
-	// consume (`FLOOR_ANCHORS`, formerly in the deleted wheel); seven are what the tour asks;
-	// these three are simply the hardest for a new singer to produce on demand,
-	// so Ilya derives them as an assistance until the singer chooses to sing
-	// them. **`OPTIONAL_VOWELS` encoded a claim about importance that is false,
-	// and a singer reading the surface it fed would have inherited it.**
-	const DEFAULT_VOWELS: Vowel[] = ['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u'];
-	const CHALLENGING_VOWELS: Vowel[] = ['ɨ', 'ɪ', 'ʌ'];
-	const ALL_VOWELS: Vowel[] = [...DEFAULT_VOWELS, ...CHALLENGING_VOWELS];
 	// The default-name base ("Voice 1", "Voice 2", …), Kimi's ruling:
 	// domain-appropriate, scales to variants and guests without special
 	// pleading. N.22: DEFAULT_NAME_BASE moved below the props destructure
@@ -270,10 +253,7 @@
 	// ── The plausibility guard, wizard boundary (amendment LOCKED 2026-07-11) ─
 	// One session id per wizard mount, so the console evidence (ruled schema)
 	// can group a sitting's extractions for manual audit.
-	const guardSessionId =
-		typeof crypto !== 'undefined' && 'randomUUID' in crypto
-			? crypto.randomUUID()
-			: `s-${Date.now().toString(36)}`;
+	const guardSessionId = newVoiceId();
 	/**
 	 * Runs the vowel-aware fR1 window check on a just-captured reading and returns a clone carrying the verdict
 	 * as a description. It never changes the reading's status, which comes from its own evidence: the neighbourhood
@@ -360,7 +340,7 @@
 	 * skipped and analyzeScore's per-dimension defaults apply cleanly.
 	 */
 	function setCharacteristic(field: CharacteristicField, p: Pitch | undefined) {
-		const v = store.voices.find((x) => x.id === store.activeId);
+		const v = activeVoice;
 		if (!v) return;
 		const next: VoiceCharacteristics = {
 			...(v.characteristics ?? { source: 'manual' }),
@@ -375,13 +355,13 @@
 
 	/** N.172 and voice type slice A: the singer's own answers save on every change, like the characteristics. */
 	function setOwn(patch: Parameters<typeof assignToVoice>[1]) {
-		const v = store.voices.find((x) => x.id === store.activeId);
+		const v = activeVoice;
 		if (v) { assignToVoice(v, patch); persistStore(); }
 	}
 
 	/** Write the working profile into the active voice and save (failure-silent). */
 	function persist() {
-		const v = store.voices.find((x) => x.id === store.activeId);
+		const v = activeVoice;
 		if (!v) return;
 		// LANE 162 (Dann 2026-12-16 05:16 UTC): an unfinished intake is not saved. Below seven core vowels the working profile stays in this visit
 		// only, unless the voice already holds a complete profile (a re-take then replaces one reading of it) or the singer is clearing it.
@@ -552,7 +532,7 @@
 	 * means "we do not know what the room was like", never "the room was fine".
 	 */
 	function recordReadiness(record: ReadinessRecord) {
-		const v = store.voices.find((x) => x.id === store.activeId);
+		const v = activeVoice;
 		if (!v) return;
 		v.readiness = record;
 		touchVoice(v);
@@ -561,7 +541,7 @@
 
 	// N.199 Step 5: a take's record, written as `recordReadiness` writes (not `persist()`, which moves the calibration date).
 	function recordTake(rec: TakeRecord) {
-		const v = store.voices.find((x) => x.id === store.activeId);
+		const v = activeVoice;
 		if (v) { addTake(v, rec); persistStore(); }
 	}
 
@@ -644,7 +624,7 @@
 
 	/** Lane 162: leave the intake before the seventh core vowel. Nothing from this sitting is kept: the working profile returns to what is saved. */
 	function leaveIntake() {
-		const v = store.voices.find((x) => x.id === store.activeId);
+		const v = activeVoice;
 		profile = (v?.formants ? structuredClone($state.snapshot(v.formants)) : {}) as Partial<Record<Vowel, CalibratedFormant>>;
 		finish();
 	}
@@ -656,7 +636,7 @@
 
 	// ── Start over: clears the active voice's readings, keeps its name ──────
 	function confirmReset() {
-		const v = store.voices.find((x) => x.id === store.activeId);
+		const v = activeVoice;
 		if (v) delete v.takes; // Start over clears the take record with the readings
 		profile = {};
 		persist();

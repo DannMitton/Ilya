@@ -19,8 +19,7 @@ import type { Pitch } from '@ilya/score-parser';
  * is the wizard's to reorder. The ten belong to the domain, so they live where
  * the type is declared.
  *
- * THE WIZARD IS NOT REWIRED. Its `DEFAULT_VOWELS` and `CHALLENGING_VOWELS`
- * keep their own order, which drives the roster and the summary's invitation; this array
+ * The order the tour asks them in is `TOUR_ORDER` (`voice/chart/tour.ts`); this array
  * is the type's order and is only ever counted, never walked for display.
  */
 export const VOWELS = ['i', 'e', 'ɪ', 'ɨ', 'ɛ', 'a', 'ɑ', 'ʌ', 'o', 'u'] as const;
