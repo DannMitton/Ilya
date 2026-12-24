@@ -96,6 +96,7 @@
 	import IntakePanel from '$lib/components/Drawer/IntakePanel.svelte';
 	import InspectorPanel from '$lib/components/Drawer/InspectorPanel.svelte';
 	import Paper from '$lib/components/Paper/Paper.svelte';
+	import IlyaName from '$lib/components/IlyaName.svelte';
 	import ReadingAid from '$lib/components/ReadingAid.svelte';
 import InstallPrompt from '$lib/components/InstallPrompt.svelte';
 	import { firstLanguage } from '$lib/first-language'; import { FIRST_SUCCESS_KEY, pastFirstSuccess, recordFirstSuccess } from '$lib/first-success'; import { arrivals, closesDrawer } from '$lib/arrival-close.svelte'; import { attachAppHistory, writeTab, writeHeading, pushDrawerEntry, consumeDrawerEntry } from '$lib/reading-screens.svelte'; import { ReadingViewChoice } from '$lib/reading-view.svelte';
@@ -115,7 +116,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import TempoControl from '$lib/tempo/TempoControl.svelte';
 	import { tempoUi } from '$lib/tempo/tempo-ui.svelte';
 	import { clefUi } from '$lib/score/clef-ui.svelte';
-	import PieceKeyLine from '$lib/melody/PieceKeyLine.svelte';
 	import { currentGuideAnchor } from '$lib/guide-anchors';
 	import CalibrationWizard from '$lib/voice/CalibrationWizard.svelte';
 	import VoicePane from '$lib/components/Drawer/VoicePane.svelte';
@@ -145,6 +145,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		pieceStateLine,
 		repertoireStateLine, repertoireCount,
 		analysisStateLine,
+		verifyCountLine,
 		inputStateLine,
 		notationStateLine,
 		scoreStateLine,
@@ -186,6 +187,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { rekeySeatsToLines, seatScoreWords } from '$lib/score/score-seat';
 	import { musicPhraseEnds, phraseEndsKey, shouldRerunForPhraseEnds } from '$lib/score/phrase-ends';
 	import { reseatOnReplace } from '$lib/score/replace-seat';
+	import { seatAgain } from '$lib/score/saved-scan-seat';
 	import { shouldFoldOnArrival, shouldSeatFirstTranscription } from '$lib/score/first-seat';
 	import { rekeyOnArrival } from '$lib/score/old-reader-seats';
 	import { seatWaitingScore } from '$lib/score/waiting-seat';
@@ -984,14 +986,15 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// (`score/rebar.ts`), so the loupe, the dock, and the page all look at one line and one list of bars.
 		return { ...ing, result: { ...ing.result, score: layer.score ?? ing.result.score } };
 	});
-	/* N.94, the Transposition ruler: the Piece band opens it and it floats over
+	/* N.94, the Transposition ruler: the KEY receipt opens it and it floats over
 	   Markup. Its state and wiring are `transposition-ruler-state.svelte.ts`. */
 	const keyRuler = transpositionRulerState(
 		() => doc,
 		() => correctedScore?.result.score,
 		() => destination === 'studio' && studioDocument === 'markup',
-		() => handleTabChange('markup'),
+		() => { if (!(destination === 'studio' && studioDocument === 'markup')) handleTabChange('markup'); },
 		() => isPhone,
+		() => { if (isPhone) loupeOpen = false; stepAside(); }, // QUEUE 223: on a phone the drawer lowers, so the page shows. Lane 201: the Loupe lies over the ruler's own keys
 	);
 	// Row 48: the tempo control reads and writes the song's own tempo; the Insights sentence and the Input receipt open it.
 	tempoUi.bind(() => doc, () => correctedScore?.result.score);
@@ -1352,7 +1355,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   synthesized at the end of a swipe can carry a target that is already
 		   the page, so the gesture that produced it is remembered on
 		   `pointerdown` and consulted here. */
-		if ((e.target as Element | null)?.closest?.('.loupe, .dock, .surface')) return;
+		if ((e.target as Element | null)?.closest?.('.loupe, .dock, .surface, .drawer, [data-transposition-ribbon]')) return; // and CONTROLS and the key ruler, which close on a tap the same way (lane 201)
 		if (swipe.onSurface) return;
 		/* THE SHEET IS FOUND AT THE POINT, NOT FROM `e.target`, and both halves
 		   of that are measured requirements rather than preferences.
@@ -2825,17 +2828,16 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   `handleInput` transcribes in this same tick when the dictionary is
 		   ready (a paste's verdict is `now`), so both see this poem's queue.
 
-		   AN UPLOAD ONLY. DESK DEFAULT, 2026-09-14: a restore is the song's own
-		   score coming back and "must never be questioned", and a song saved
-		   before this shipped with an empty box and a full set of placements
-		   (Dann's own Without Sun no. 1 is one) would otherwise have its poem
-		   written on boot without the singer doing anything. Dropping the file
-		   onto that song again fills it, because that is the singer's act. */
+		   AN UPLOAD, NOT A RESTORE (DESK DEFAULT, 2026-09-14): a restore is the song's own score coming back and "must never be
+		   questioned". ONE EXCEPTION, N.204: a scan read again whose words nobody has touched is seated as a new one (`saved-scan-seat.ts`). */
+		const again = seatAgain({ text: doc.inputText, poem: doc.publishedPoem, pairings: doc.pairings, marked: doc.lyricsMarked }, ingested.before, ingested.result);
+		if (again) doc.pairings = {};
 		const fillText =
-			origin === 'upload' && !noLyrics && doc.inputText.trim() === ''
+			again || (origin === 'upload' && !noLyrics && doc.inputText.trim() === '')
 				? scoreWordsText(collectScoreWords(ingested.result.score, 1))
 				: '';
-		if (fillText !== '') { handleInput(fillText); inputViews.land('lyrics', doc.publishedPoem.trim() === ''); void poemOffer.offer(fillText); /* POEM LIBRARY: a file's or a scan's words are an arrival */ }
+		if (again) handleInput(again.words);
+		else if (fillText !== '') { handleInput(fillText); inputViews.land('lyrics', doc.publishedPoem.trim() === ''); void poemOffer.offer(fillText); /* POEM LIBRARY: a file's or a scan's words are an arrival */ }
 		// ROW 109 B: a score with no words onto an empty Lyrics takes the poem's text, and the seat below runs on it.
 		else if (lyricsTakesPoem(origin === 'upload' && noLyrics, doc.inputText, doc.publishedPoem, 0)) handleInput(doc.publishedPoem, 'paste');
 		// N.67 step 3, design §2.6. THE MERGE RULE, and where N.68 closed: an
@@ -2892,6 +2894,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			if (transcribedText === fillText && lines.length > 0) { seatFilledPoem(ingested); adoptPoemLines('paste'); }
 			else scoreSeatWaiting = ingested;
 		}
+		if (again) { adoptPoemLines('paste'); handleInput(again.corrected(doc.inputText)); } // the poem's lines, then its corrections
 	}
 
 	/* ── N.67 step 5: the binder ────────────────────────────────────── */
@@ -3751,7 +3754,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	     two handlers and the Cmd-Z pair are untouched; only the place changed,
 	     and `Drawer` below is given the same two labels and the same two
 	     handlers. -->
-	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} />
+	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} covered={isMobile && drawerRaised} />
 	<!-- The first-visit welcome sheet (cloud-lane-57): portaled to <body>, stands over everything, never prints. Its flag is `ilya:welcomeSeen`. -->
 	<WelcomeSheet {language} onlanguagechange={handleLanguageChange} />
 <!-- N.67 step 4a. A NATIVE <dialog>, Dann's ruling 2026-08-16: bits-ui's
@@ -3812,8 +3815,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	aria-labelledby="replace-title"
 >
 	{#if pendingConfirm}
-		<h2 id="replace-title">{pendingConfirm.title}</h2>
-		<p>{pendingConfirm.body}</p>
+		<h2 id="replace-title"><IlyaName text={pendingConfirm.title} /></h2>
+		<p><IlyaName text={pendingConfirm.body} /></p>
 		<!-- DOM ORDER IS THE VISUAL ORDER. It used to be reversed in CSS, which
 		     told a screen reader one order and showed a sighted singer another.
 		     Keep is last, so it is rightmost where a tired hand goes, and it is
@@ -3865,6 +3868,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		pieceFromScore={doc.fromScoreFields.has('title')}
 		inputState={inputStateText}
 		analysisState={analysisStateText}
+		analysisOpenState={verifyCountLine(countVerifyWords(effectiveLines), language)}
 		scoreState={scoreStateText}
 		ontogglepull={handlePullToggle}
 		{revealRequest}
@@ -3897,7 +3901,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     component that authors the markup. -->
 					<p class="markup-provenance" title={arrangerProvenance}>{arrangerProvenance}</p>
 				{/if}
-				{#if INCLUDE_MARKUP_INSIGHTS}<PieceKeyLine {keyRuler} {language} />{/if}
 			{/snippet}
 			<!-- THE CALIBRATION TAKEOVER (N.73 S3 ship one). The wizard MOVED
 			     here from the old shane panel; not one line of it is rewritten. Its
@@ -3987,6 +3990,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					poemFromScore={poemFromScore || derivedPoem !== ''}
 					onfile={(file) => void uploaderEl?.take(file)}
 					onclearscore={handleClearScore}
+					keyRuler={INCLUDE_MARKUP_INSIGHTS ? keyRuler : undefined}
 				>
 					{#snippet sourceScore()}
 						{#if INCLUDE_MARKUP_INSIGHTS}
@@ -4574,7 +4578,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	.takeover-panel :global(:focus-visible) {
-		outline-color: var(--rose);
+		outline-color: var(--rose-jewel);
 	}
 
 	/* The Q4 provenance line: tertiary, one quiet line beneath the Metadata
@@ -4841,7 +4845,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		--desk-fill: var(--desk-surface, #D8D4C8);
 		background-color: var(--desk-fill);
 	}
-	.main-content {
+	.main-content { scroll-padding-bottom: 64px; /* Lane 192: a control reached by Tab stops above the CONTROLS pull, not under it. */
 		flex: 1;
 		overflow-y: auto;
 		padding: 2rem;

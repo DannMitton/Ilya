@@ -88,5 +88,24 @@ One photograph (IMG_6487) lost a syllable. The size limits of a hyphen were chos
 On pages nothing in this lane was tuned on, the gain is small. Four songs in other editions (15 pages of clean scans: Sunless no. 1, Tchaikovsky op. 38 nos. 2 and 4, and
 Rachmaninoff op. 4 no. 4), against the poem in the library: 170 of 272 words before, and 173 after. Sunless no. 1 lost two. No real photograph of another edition has been measured.
 
+### Words set close, and «и» read as «н» (on `cloud-lane-207`, `ca406d53`)
+
+`underlay-close-set.ts` puts «вътѣ-нн березъто» right as «въ тѣни березъ то». Whole words right against the library's poems, on ordinary scans of other
+editions. All five songs helped to shape the rules, op. 38 no. 3 only at the end, so NONE is a fair test of them. Homr's notes were read once.
+
+| | words | before | after |
+|---|---|---|---|
+| Sunless no. 1 | 37 | 32 | 32 |
+| Tchaikovsky op. 38 no. 2 | 109 | 59 | 99 |
+| Tchaikovsky op. 38 no. 4 | 58 | 27 | 44 |
+| Rachmaninoff op. 4 no. 4 | 68 | 52 | 52 |
+| Tchaikovsky op. 38 no. 3 | 94 | 39 | 65 |
+
+The gain is all in one engraving, Jurgenson's op. 38. On 22 of the photographs above, measured and not tuned on: 234 to 239 of 292 whole words; on the 16 scans, 186 to 191 of 234. No page lost a word.
+
+What did not help, and is left out: not following a bent staff on a scan (23 fewer words over 20 pages), or following it across the whole page (9 fewer); reading each page both ways and keeping
+the one with more known words (no gain). A cut after any vowel made two words of 229 right ones the dictionary lacks. Known and not mended: a syllable misread at the end of a
+row whose word goes on in the next («ка-» + «кнмъ»), and a grey scan taken for a photograph (Varlamov, «Скажи, зачем»: 2 words worse and 3 better than Shane `21510d64`).
+
 Limits: the 42 photographs are one edition, and the settings were chosen on them. The transcriptions of pages 22 to 45 are drafts that Dann has not proofed.
 Not measured: Safari, a real iPhone, and real photographs of other editions.

@@ -143,7 +143,7 @@ describe('the 83-word paragraph moved to the Guide, whole, in both languages (br
 	it('appears once in each language, as the first paragraph after the "What does Ilya do?" heading', () => {
 		expect(guide.split(`<p>${EN}</p>`)).toHaveLength(2);
 		expect(guide.split(`<p>${FR}</p>`)).toHaveLength(2);
-		expect(guide).toMatch(/<h4 id="guide-what">What does Ilya do\?<\/h4>\s*<p><em>Ilya<\/em> bundles a live IPA/);
-		expect(guide).toMatch(/<h4 id="guide-what">Que fait Ilya\?<\/h4>\s*<p><em>Ilya<\/em> réunit un moteur/);
+		expect(guide).toMatch(/<h4 id="guide-what">What does <em>Ilya<\/em> do\?<\/h4>\s*<p><em>Ilya<\/em> bundles a live IPA/);
+		expect(guide).toMatch(/<h4 id="guide-what">Que fait <em>Ilya<\/em>\?<\/h4>\s*<p><em>Ilya<\/em> réunit un moteur/);
 	});
 });

@@ -56,8 +56,9 @@ export const OMR_MODEL = '465';
  * (`misread-vowels.ts`); a reading kept as `underlay@7` is read again once. `underlay@9` is lane 188: a photograph's page is levelled, its bands follow
  * the staff (`underlay-photo.ts`), syllables are joined where the hyphen was misread (`underlay-gap-join.ts`) or stands in the picture (`underlay-hyphens.ts`), and a printed natural homr missed
  * is written (`natural-signs.ts`), so a reading kept as `underlay@8`, most of all a photograph's, is read again once.
+ * `underlay@10` is lane 188 again: words printed with no space are put apart, and «и» read as «н» is put right (`underlay-close-set.ts`).
  */
-export const UNDERLAY_READER = 'underlay@9';
+export const UNDERLAY_READER = 'underlay@10';
 
 /**
  * The page a photograph becomes before it is read (`toGreyscalePng`, `reader/page-image.ts`). `ink@1` is lane 176: a photograph is
@@ -67,8 +68,14 @@ export const UNDERLAY_READER = 'underlay@9';
  */
 export const PAGE_INK = 'ink@1';
 
-/** What a kept reading is stamped with: the homr reader, the underlay reader, and the page ink together (`homr-web@V/model+underlay@N+ink@N`). */
-export const READER_STAMP = `homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}+${PAGE_INK}`;
+/**
+ * How a bar that does not add up is settled before the reading is kept (`join-pages.ts`). `bars@1` is lane 195: a metre change the piano's
+ * staves show, a duplet by the mark over it, a sign read as a note, and a missed dot. A reading kept before it is read again once.
+ */
+export const BAR_READER = 'bars@1';
+
+/** What a kept reading is stamped with: the homr reader, the underlay reader, the page ink, and the bar reader together (`homr-web@V/model+underlay@N+ink@N+bars@N`). */
+export const READER_STAMP = `homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}+${PAGE_INK}+${BAR_READER}`;
 
 /** A scan's reading, kept with the song: homr's joined MusicXML and the reader that made it. */
 export interface KeptReading {

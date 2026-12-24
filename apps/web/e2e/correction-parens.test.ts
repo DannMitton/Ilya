@@ -58,12 +58,10 @@ test('in another key the cell reads the drawn line: lit on the rule\'s courtesy,
 	await page.locator('#tab-markup').click();
 	await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached', timeout: 30_000 });
 	await page.getByRole('button', { name: 'As written', exact: true }).last().click({ timeout: 4_000 }).catch(() => {});
-	const piece = page.locator('.piece-key');
-	if (!(await piece.isVisible())) await page.getByRole('button', { name: /^piece/i }).first().click();
 	expect(await glyphsOn(page, BAR3)).toEqual([]);
-	await page.locator('.piece-key-pill').first().click();
+	await page.locator('.receipt-key .receipt-btn').click();
 	await page.locator('[data-transposition-ribbon] .node-hit[data-semitones="-2"]').click();
-	await expect(page.locator('.piece-key span').first()).toHaveText('Key: C major, transposed');
+	await expect(page.locator('.receipt-key .line')).toHaveText('C major transposed');
 	await page.keyboard.press('Escape');
 	await expect.poll(() => glyphsOn(page, BAR3)).toEqual([0xf5d6]);
 	const hit = page.locator(`.score-page [data-hit="${BAR3}"]`).first();

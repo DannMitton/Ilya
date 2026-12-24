@@ -149,3 +149,17 @@ describe('splitTokens, each part placed by its own vowel\'s ink', () => {
 		expect(splitTokens([withSyms('мир', 0, 50, syms)])).toEqual([withSyms('мир', 0, 50, syms)]);
 	});
 });
+
+describe('splitTokens, a mark that ends a word inside one box', () => {
+	const texts = (text: string) => splitTokens([{ text, x0: 0, x1: 100 }]).map((t) => t.text);
+
+	it('keeps the mark, and joins nothing over it: «вомъ,какъ» is two words', () => {
+		expect(texts('вомъ,какъ')).toEqual(['вомъ,', 'какъ']);
+		expect(texts('лѣсъ!О')).toEqual(['лѣсъ!', 'О']);
+	});
+
+	it('takes a period or a dash there for the hyphen, as before', () => {
+		expect(texts('бо.ка')).toEqual(['бо-', 'ка']);
+		expect(texts('су–е')).toEqual(['су-', 'е']);
+	});
+});
