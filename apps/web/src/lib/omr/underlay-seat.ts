@@ -81,6 +81,8 @@ export interface Token {
 	 * The token was a hyphen-only box wider than half the row's ink height (`splitTokens`): a long dash, an empty mark for the row's
 	 * words, and a joint for the page's words where `dashJoins` (`underlay-dash-join.ts`) passes it. Read by that test and counted.
 	 */
+	/** A printed hyphen found in the row's ink (`underlay-hyphens.ts`): a joint whatever its width. */
+	hyphen?: true;
 	longDash?: boolean;
 	/** The top and foot of a letterless token's box, in the framed row's pixels (`pageTokens`), for the long-dash log. Absent on a token with letters. */
 	y0?: number;

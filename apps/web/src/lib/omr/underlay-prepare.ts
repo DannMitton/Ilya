@@ -32,6 +32,7 @@ import { topLineBelow } from './underlay-below';
 import { frameRow, type FramedCrop } from './underlay-frame';
 import type { PageLayout, RowLayout, SystemLayout } from './underlay-page';
 import { bandInk, cutRows, PAD, PHOTO_PAD } from './underlay-rows';
+import { barsOf } from './underlay-hyphens';
 import { lookWindow, stretchBand, type Look } from './underlay-looks';
 import { bandAlongStaff, columnsOf, levelPage, staffDrift, type CutBand } from './underlay-photo';
 import { naturalsBeside, pitchedNotes } from './natural-signs';
@@ -260,7 +261,7 @@ export function prepareUnderlay(given: Grey, musicXml: string, staves: readonly 
 			ink = bandInk(band, space);
 			for (const row of cutRows(band, space, page !== given ? PHOTO_PAD : PAD)) {
 				const framed = frameRow(crop(band, 0, band.width, row.y0, row.y1), space);
-				layoutRows.push({ id: rows.length, transform: framed.transform, offsetX: band.x0, offsetY: y0 + row.y0 });
+				layoutRows.push({ id: rows.length, transform: framed.transform, offsetX: band.x0, offsetY: y0 + row.y0, bars: barsOf(framed.crop) });
 				rows.push(framed.crop);
 			}
 		}
@@ -302,7 +303,7 @@ export function prepareSystemIn(page: Grey, placed: readonly PlacedStaff[], syst
 	const layoutRows: RowLayout[] = [];
 	for (const row of cutRows(band, space, photo ? PHOTO_PAD : PAD)) {
 		const framed = frameRow(crop(band, 0, band.width, row.y0, row.y1), space);
-		layoutRows.push({ id: rows.length, transform: framed.transform, offsetX: cut.x0, offsetY: y0 + row.y0 });
+		layoutRows.push({ id: rows.length, transform: framed.transform, offsetX: cut.x0, offsetY: y0 + row.y0, bars: barsOf(framed.crop) });
 		rows.push(framed.crop);
 	}
 	return { rows, layoutRows };
