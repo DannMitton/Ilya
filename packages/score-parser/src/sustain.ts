@@ -18,9 +18,9 @@
  * build-time default, Dann rules).
  */
 
-import { fracCompare, fractionToNumber } from './fraction';
+import { fracCompare, fractionToNumber, ZERO } from './fraction';
 import { noteLength } from './note-values';
-import type { TempoMarking, VocalLineEvent } from './types';
+import type { ParsedScore, TempoMarking, VocalLineEvent } from './types';
 
 /** Sustain threshold in seconds. SOURCED §A.117 (≥ 2.5 s OR a fermata). */
 export const SUSTAIN_SECONDS_THRESHOLD = 2.5;
@@ -78,9 +78,21 @@ function noteSeconds(ev: VocalLineEvent, tempos: TempoMarking[]): number | null 
   return beats * (60 / t.bpm);
 }
 
-/** A long sustain: a fermata, or ≥ 2.5 s by the active tempo (§A.117). */
-export function isLongSustain(ev: VocalLineEvent, tempos: TempoMarking[]): boolean {
+/**
+ * A long sustain: a fermata, or ≥ 2.5 s by the tempo in force (§A.117).
+ *
+ * THE SINGER'S OWN TEMPO TOPS THE PRINTED MARKS, as it does in the tempo seam
+ * (`tempo-seam.ts`, precedence 1): the control tells her "Your tempo. Every
+ * figure follows." The whole score is asked for, not its marks alone, so no
+ * caller can leave her tempo out (N.204, entry 15, step 2). Until then the cover
+ * advice and the watch list read the printed marks, and could be silent about a
+ * note INSIGHTS called sustained.
+ */
+export function isLongSustain(ev: VocalLineEvent, score: Pick<ParsedScore, 'tempoMarkings' | 'singerTempo'>): boolean {
   if (ev.fermata !== undefined) return true;
+  const tempos: TempoMarking[] = score.singerTempo
+    ? [{ ...score.singerTempo, measureIndex: 0, rhythmicPosition: { fraction: ZERO } }]
+    : score.tempoMarkings;
   const s = noteSeconds(ev, tempos);
   return s !== null && s >= SUSTAIN_SECONDS_THRESHOLD;
 }

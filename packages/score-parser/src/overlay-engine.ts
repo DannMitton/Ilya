@@ -176,7 +176,7 @@ export function analyzeScore(
     } else {
       const atOrAboveCeiling = centsBetween(rangeHighHz, pitchHz) >= -RANGE_EPSILON_CENTS;
       sustainedCeilingExposure =
-        timbre === 'close' && atOrAboveCeiling && isLongSustain(ev, parsed.tempoMarkings);
+        timbre === 'close' && atOrAboveCeiling && isLongSustain(ev, parsed);
     }
 
     events[ev.id] = {

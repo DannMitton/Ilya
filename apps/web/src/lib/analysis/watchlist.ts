@@ -345,7 +345,7 @@ export function buildWatchList(
 
 		// Tier 5 — a long sustain parked on its own turning pitch. JUDGEMENT:
 		// "on its turning pitch" = the same semitone (enharmonic-safe via MIDI).
-		if (isLongSustain(ev, parsed.tempoMarkings) && pitchToMidi(ev.pitch) === pitchToMidi(a.turningPitch))
+		if (isLongSustain(ev, parsed) && pitchToMidi(ev.pitch) === pitchToMidi(a.turningPitch))
 			kinds.push('sustain');
 
 		// Clause 3 (§A.149; §A.185; §A.190) — the exposed-sustain hazards: the

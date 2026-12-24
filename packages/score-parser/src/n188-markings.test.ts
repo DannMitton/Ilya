@@ -178,7 +178,7 @@ describe('N.188 parser: fermatas on rests', () => {
 		const without = await parseText(quarters([N('C'), REST(), N('E'), N('F')]));
 		const { isLongSustain } = await import('./sustain');
 		const tempos = [{ measureIndex: 0, rhythmicPosition: { fraction: { numerator: 0, denominator: 1 } }, bpm: 60, beatUnit: 'quarter' as const, beatUnitDots: 0 }];
-		const held = (s: ParsedScore): boolean[] => s.vocalLine.filter((e) => e.type === 'note').map((e) => isLongSustain(e, tempos));
+		const held = (s: ParsedScore): boolean[] => s.vocalLine.filter((e) => e.type === 'note').map((e) => isLongSustain(e, { tempoMarkings: tempos }));
 		expect(held(withFermata.score)).toEqual(held(without.score));
 	});
 });

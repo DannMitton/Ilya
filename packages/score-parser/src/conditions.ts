@@ -314,12 +314,12 @@ export function noteConditions(
         duration: { ...head.duration, fraction },
         ...(fermata && !head.fermata ? { fermata: members.find((m) => m.ev.fermata)!.ev.fermata } : {}),
       };
-      held = isLongSustain(spanning, parsed.tempoMarkings);
+      held = isLongSustain(spanning, parsed);
       basis = 'is-long-sustain';
     } else if (tempo === 'stated') {
-      // THE SINGER'S OWN TEMPO (row 48): a point with no printed mark behind it, which
-      // `isLongSustain` cannot read (it reads `parsed.tempoMarkings` alone), so the
-      // seam's seconds decide, as they do for a band.
+      // THE SINGER'S OWN TEMPO (row 48): the seam's seconds decide, as they do for a
+      // band, over the length each bar was found to hold. `isLongSustain` reads the
+      // same tempo off the score for the advice and the watch list.
       const s = secondsOfWholes(wholes);
       held = fermata || (s !== undefined && s >= SUSTAIN_SECONDS_THRESHOLD);
       basis = 'singer-tempo';
