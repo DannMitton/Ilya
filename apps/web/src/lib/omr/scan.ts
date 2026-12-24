@@ -25,6 +25,11 @@ export type { OmrProgress, OmrReadResult };
 export { readingWait };
 export { photoWorkerArgs } from './underlay-recognize';
 
+/** The error of a PDF whose printed signs this browser could not draw (`reader/pdf-fonts-drawn.ts`): no page of it is read. */
+export const SIGNS_UNDRAWN = 'signs_undrawn';
+/** The message a failed read shows, where it is not the usual one. */
+export const failKey = (error: string): 'upload.err.pdfSigns' | 'upload.err.parseFailed' => (error === SIGNS_UNDRAWN ? 'upload.err.pdfSigns' : 'upload.err.parseFailed');
+
 /** Reads every page of the scan with homr. Never rejects. */
 export async function readScan(
 	file: File,
@@ -40,7 +45,7 @@ export async function readScan(
 			inks = [await toGreyscalePng(file)];
 		}
 	} catch (err) {
-		return { ok: false, error: 'bad_input', log: describeError(err) };
+		return { ok: false, error: (err as { code?: unknown } | null)?.code === 'PDF_SIGNS_UNDRAWN' ? SIGNS_UNDRAWN : 'bad_input', log: describeError(err) };
 	}
 	const { readScanPages } = await import('./homr-reader');
 	return readScanPages(
@@ -61,8 +66,8 @@ export interface ScanHooks {
 	ingest: (musicXml: File, reading: KeptReading) => Promise<void>;
 	/** homr found no music on any page, or (a picture) could not read it at all: try the poem route instead. */
 	poem: () => Promise<void>;
-	/** homr could not read a PDF for any other reason. */
-	fail: () => void;
+	/** homr could not read a PDF for any other reason, named by its message's key (`failKey`). */
+	fail: (key: ReturnType<typeof failKey>) => void;
 	/** The reader itself could not load (its models did not download, or it did not start): say so, so the singer can retry. */
 	readerDown: () => void;
 }
@@ -99,9 +104,9 @@ export async function readScanAsScore(
 		// score photo the reader failed gets the OCR attempt and its refusal. Lane 180: but a picture the light check
 		// sees staves on is music, and OCR made a "poem" of its noteheads: it takes the failure instead, as a PDF does,
 		// and a reader that never loaded says so.
-		if (result.error !== 'not_music' && (kind === 'pdf' || (await showsStaves(file)))) return readerDown(result) ? hooks.readerDown() : hooks.fail();
+		if (result.error !== 'not_music' && (kind === 'pdf' || (await showsStaves(file)))) return readerDown(result) ? hooks.readerDown() : hooks.fail(failKey(result.error));
 		if (result.error === 'not_music' || kind === 'image') return hooks.poem();
-		return hooks.fail();
+		return hooks.fail(failKey(result.error));
 	}
 	wait.complete();
 	logRead(file, result);

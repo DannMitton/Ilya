@@ -31,6 +31,7 @@
  */
 
 import { greyscaleCanvasToPng } from './page-image';
+import { undrawnFont } from './pdf-fonts-drawn';
 
 /** Thrown where the PDF cannot be opened or has no pages. */
 export class PdfUnreadableError extends Error {
@@ -46,6 +47,11 @@ export class PdfUnreadableError extends Error {
  */
 export class PdfJbig2UndecodedError extends Error {
 	readonly code = 'PDF_JBIG2_UNDECODED';
+}
+
+/** Thrown where a letter of the PDF's fonts could not be drawn. In a typeset score the clefs, rests, and noteheads are such letters, so the picture is not the page. */
+export class PdfSignsUndrawnError extends Error {
+	readonly code = 'PDF_SIGNS_UNDRAWN';
 }
 
 /** Ruling E's raster resolution. PDF user space is 72 units to the inch. */
@@ -122,6 +128,76 @@ function canvasIsBlank(
 	return true;
 }
 
+type Pdfjs = typeof import('pdfjs-dist');
+type PdfPage = import('pdfjs-dist').PDFPageProxy;
+
+type PdfDocument = import('pdfjs-dist').PDFDocumentProxy;
+
+/** A PDF opened by pdf.js in a worker of its own. `close` ends both. */
+interface OpenPdf {
+	pdfjs: Pdfjs;
+	doc: PdfDocument;
+	close: () => Promise<void>;
+}
+
+/**
+ * Opens a PDF with pdf.js's LEGACY build, on the page and in the worker.
+ *
+ * The modern build calls functions that browsers gained only lately, and carries nothing for a browser without them. The one that
+ * matters most is `Math.sumPrecise` (Chrome and Edge 147, Firefox 137, Safari 26.2). Without it, the worker fails on every embedded
+ * font, catches its own error, and paints nothing for that font: in a typeset score that is every clef, sharp, rest, notehead, and
+ * flag, with no error thrown. The desk found this in Chromium 145, 2026-12-24. The legacy build brings its own copy of each such
+ * function but two, and `pdf-shims.ts` brings those.
+ *
+ * The worker is a module of ours (`pdf-worker.ts`), so the shims stand in it before pdf.js does. pdf.js does not watch a worker it was
+ * handed, so a worker that does not load is watched here.
+ *
+ * `disableFontFace`: the letters of an embedded font are drawn from the outlines in the PDF, and the browser is never handed the font.
+ * `fontExtraProperties`: the outlines stay in reach after the page is drawn, so `undrawnFont` can see that none is missing.
+ * `stopAtErrors`, for a page that is drawn: one that pdf.js would leave half drawn, with a line in the console, is an error instead.
+ * `useSystemFonts` is pdf.js's own default for a browser, which `disableFontFace` would turn off.
+ */
+async function openPdf(bytes: Uint8Array, stopAtErrors: boolean): Promise<OpenPdf> {
+	let pdfjs: Pdfjs;
+	try {
+		await import('./pdf-shims');
+		pdfjs = await (import('pdfjs-dist/legacy/build/pdf.mjs') as Promise<Pdfjs>);
+	} catch (err) {
+		throw new PdfUnreadableError(`the PDF reader could not be loaded: ${messageOf(err)}`);
+	}
+	const port = new Worker(new URL('./pdf-worker.ts', import.meta.url), { type: 'module' });
+	const lost = new Promise<never>((_, reject) => (port.onerror = (e) => reject(new Error(`the PDF worker did not load: ${e.message ?? ''}`))));
+	const worker = new pdfjs.PDFWorker({ port } as unknown as ConstructorParameters<Pdfjs['PDFWorker']>[0]); // its own types say `null`
+	const task = pdfjs.getDocument({ data: bytes, worker, wasmUrl: '/pdfjs-wasm/', disableFontFace: true, fontExtraProperties: true, stopAtErrors, useSystemFonts: true });
+	const end = () => {
+		worker.destroy();
+		port.terminate();
+	};
+	try {
+		const doc = await Promise.race([task.promise, lost]);
+		return { pdfjs, doc, close: () => task.destroy().finally(end) };
+	} catch (err) {
+		end();
+		throw new PdfUnreadableError(messageOf(err));
+	}
+}
+
+const messageOf = (err: unknown): string => (err instanceof Error ? err.message : String(err));
+
+/**
+ * The page's text items. pdf.js's own `getTextContent` walks its stream with `for await`, which Safari learned only in version 27,
+ * and the legacy build does not fill that gap; a reader of the same stream works in every browser Ilya runs in.
+ */
+async function textItems(page: PdfPage): Promise<Awaited<ReturnType<PdfPage['getTextContent']>>['items']> {
+	const reader = page.streamTextContent().getReader();
+	const items: Awaited<ReturnType<PdfPage['getTextContent']>>['items'] = [];
+	for (;;) {
+		const { done, value } = await reader.read();
+		if (done) return items;
+		items.push(...value.items);
+	}
+}
+
 /**
  * Rasterize a PDF to greyscale PNG ink, in page order.
  *
@@ -147,19 +223,6 @@ export async function rasterizePdf(
 ): Promise<ArrayBuffer[]> {
 	const bytes = new Uint8Array(await file.arrayBuffer());
 
-	let pdfjs: typeof import('pdfjs-dist');
-	let workerSrc: string;
-	try {
-		[pdfjs, workerSrc] = await Promise.all([
-			import('pdfjs-dist'),
-			import('pdfjs-dist/build/pdf.worker.mjs?url').then((m) => m.default as string),
-		]);
-	} catch (err) {
-		throw new PdfUnreadableError(
-			`the PDF reader could not be loaded: ${err instanceof Error ? err.message : String(err)}`
-		);
-	}
-	pdfjs.GlobalWorkerOptions.workerSrc = workerSrc;
 
 	// SCANNED BEFORE `getDocument`, AND THE ORDER IS THE WHOLE POINT. pdf.js
 	// TRANSFERS this buffer to its worker, which DETACHES it: after that call
@@ -180,14 +243,7 @@ export async function rasterizePdf(
 	// fails the fallback `import()` too, and paints NOTHING: a correctly sized,
 	// entirely white page with no error thrown anywhere the app can see it. The
 	// trailing slash is required, because pdf.js appends filenames directly.
-	const task = pdfjs.getDocument({ data: bytes, wasmUrl: '/pdfjs-wasm/' });
-	let doc: Awaited<typeof task.promise>;
-	try {
-		doc = await task.promise;
-	} catch (err) {
-		await task.destroy();
-		throw new PdfUnreadableError(err instanceof Error ? err.message : String(err));
-	}
+	const { doc, close } = await openPdf(bytes, true);
 
 	try {
 		if (doc.numPages < 1) throw new PdfUnreadableError('this PDF has no pages');
@@ -209,11 +265,16 @@ export async function rasterizePdf(
 				// ink over the whole page. Paint the paper white first.
 				ctx.fillStyle = '#FFFFFF';
 				ctx.fillRect(0, 0, canvas.width, canvas.height);
-				await page.render({
-					canvas: canvas as unknown as HTMLCanvasElement,
-					canvasContext: ctx as unknown as CanvasRenderingContext2D,
-					viewport,
-				}).promise;
+				try {
+					await page.render({
+						canvas: canvas as unknown as HTMLCanvasElement,
+						canvasContext: ctx as unknown as CanvasRenderingContext2D,
+						viewport,
+					}).promise;
+				} catch (err) {
+					if (hasJbig2) throw new PdfJbig2UndecodedError(`page ${n}: ${messageOf(err)}`);
+					throw new PdfSignsUndrawnError(`page ${n} was not drawn whole: ${messageOf(err)}`);
+				}
 				// N.96: pdf.js's JBIG2 decoder can fail without throwing, leaving
 				// the page blank. Caught here, not at the render call, because
 				// blank-and-silent is the only symptom -- there is no error to
@@ -228,6 +289,8 @@ export async function rasterizePdf(
 						`page ${n} rendered blank and this PDF contains a /JBIG2Decode stream`
 					);
 				}
+				const undrawn = undrawnFont(page.commonObjs);
+				if (undrawn) throw new PdfSignsUndrawnError(`page ${n}: ${undrawn}`);
 				pages.push(await greyscaleCanvasToPng(canvas, ctx));
 				if (stop && (await stop(pages[pages.length - 1], n))) return pages;
 			} finally {
@@ -236,7 +299,7 @@ export async function rasterizePdf(
 		}
 		return pages;
 	} finally {
-		await task.destroy();
+		await close();
 	}
 }
 
@@ -262,36 +325,13 @@ export async function rasterizePdf(
  * inside a line are joined with nothing, because their own `str` values carry
  * the spacing a PDF writer emitted.
  *
- * SAME LOADING DANCE AS `rasterizePdf` ABOVE, and deliberately not factored
- * out of it: the two differ in `wasmUrl` (the image decoders are pointless for
- * text), in what they do with the document, and in what they throw. A shared
- * loader would be three lines saved and one more thing to keep in step.
+ * It stays lenient where `rasterizePdf` is strict (`stopAtErrors`): a flaw in a page's drawing leaves its words readable.
  */
 export async function extractPdfText(file: File): Promise<string> {
 	const bytes = new Uint8Array(await file.arrayBuffer());
 
-	let pdfjs: typeof import('pdfjs-dist');
-	let workerSrc: string;
-	try {
-		[pdfjs, workerSrc] = await Promise.all([
-			import('pdfjs-dist'),
-			import('pdfjs-dist/build/pdf.worker.mjs?url').then((m) => m.default as string),
-		]);
-	} catch (err) {
-		throw new PdfUnreadableError(
-			`the PDF reader could not be loaded: ${err instanceof Error ? err.message : String(err)}`
-		);
-	}
-	pdfjs.GlobalWorkerOptions.workerSrc = workerSrc;
 
-	const task = pdfjs.getDocument({ data: bytes });
-	let doc: Awaited<typeof task.promise>;
-	try {
-		doc = await task.promise;
-	} catch (err) {
-		await task.destroy();
-		throw new PdfUnreadableError(err instanceof Error ? err.message : String(err));
-	}
+	const { doc, close } = await openPdf(bytes, false);
 
 	try {
 		if (doc.numPages < 1) throw new PdfUnreadableError('this PDF has no pages');
@@ -299,10 +339,9 @@ export async function extractPdfText(file: File): Promise<string> {
 		for (let n = 1; n <= doc.numPages; n++) {
 			const page = await doc.getPage(n);
 			try {
-				const content = await page.getTextContent();
 				let line = '';
 				const lines: string[] = [];
-				for (const item of content.items) {
+				for (const item of await textItems(page)) {
 					if (!('str' in item)) continue;
 					line += item.str;
 					if (item.hasEOL) {
@@ -321,6 +360,6 @@ export async function extractPdfText(file: File): Promise<string> {
 		// they would arrive in the field as an empty first line.
 		return pages.join('\n\n').replace(/^\s+|\s+$/g, '');
 	} finally {
-		await task.destroy();
+		await close();
 	}
 }

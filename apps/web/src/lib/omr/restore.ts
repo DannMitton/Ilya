@@ -15,7 +15,7 @@ import type { KeptReading } from './stamp';
 import { maybeMeasureStrips } from './band-strip';
 import { scanStamp } from './underlay-switch';
 import type { OmrProgress, OmrReadResult } from './homr-reader';
-import { logRead, readingFile, readScan } from './scan';
+import { failKey, logRead, readingFile, readScan } from './scan';
 import { readingWait, type WaitHooks } from '$lib/score/reading-wait.svelte';
 import type { SongSource } from '$lib/library/types';
 import type { SourceBytes } from '$lib/library/driver';
@@ -69,7 +69,7 @@ export interface RestoreHooks {
 	/** Ingest the reading as a dropped MusicXML file is ingested; true where it arrived. `before`: the kept reading this one replaces. */
 	ingest: (musicXml: File, before: string | null) => Promise<boolean>;
 	/** homr could not read the scan: the song and its scan are still stored. */
-	fail: () => void;
+	fail: (key: ReturnType<typeof failKey>) => void;
 	/** The scan was read again now: keep this reading with the song. */
 	keep: (reading: KeptReading) => void;
 }
@@ -102,7 +102,7 @@ export async function restoreStoredScan(
 	if (!restored.ok) {
 		wait.cancel();
 		console.error(`[omr] homr did not read ${file.name}: ${restored.error}`, restored.log);
-		return hooks.fail();
+		return hooks.fail(failKey(restored.error));
 	}
 	wait.complete();
 	if (restored.result) logRead(file, restored.result);
