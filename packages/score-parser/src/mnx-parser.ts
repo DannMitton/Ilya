@@ -54,7 +54,6 @@ import type {
 	KeySignatureChange,
 	Measure,
 	MnxScoreInput,
-	NoteBase,
 	ParseError,
 	ParseResult,
 	ParseWarning,
@@ -71,6 +70,8 @@ import type {
 	VocalLineEvent,
 } from './types';
 import { adoptPickupMeter } from './pickup';
+import { addFrac, frac, fracCompare, mulFrac, ZERO } from './fraction';
+import { isNoteBase, noteLength } from './note-values';
 
 // ── Loose raw shapes for the incoming JSON ─────────────────────────
 // These deliberately model only what the parser reads. Every access is
@@ -162,69 +163,8 @@ interface MnxNote {
 	ties?: Array<{ target?: unknown }>;
 }
 
-// ── Exact rational arithmetic ──────────────────────────────────────
-// Durations and positions are exact fractions of a whole note
-// (types.ts `Fraction`); float arithmetic would drift on dotted values
-// and tuplets, which is precisely where analysis needs exactness.
-
-function gcd(a: number, b: number): number {
-	let x = Math.abs(a);
-	let y = Math.abs(b);
-	while (y !== 0) {
-		const t = y;
-		y = x % y;
-		x = t;
-	}
-	return x === 0 ? 1 : x;
-}
-
-function frac(numerator: number, denominator: number): Fraction {
-	const g = gcd(numerator, denominator);
-	const sign = denominator < 0 ? -1 : 1;
-	return { numerator: (sign * numerator) / g, denominator: (sign * denominator) / g };
-}
-
-function addFrac(a: Fraction, b: Fraction): Fraction {
-	return frac(a.numerator * b.denominator + b.numerator * a.denominator, a.denominator * b.denominator);
-}
-
-function mulFrac(a: Fraction, b: Fraction): Fraction {
-	return frac(a.numerator * b.numerator, a.denominator * b.denominator);
-}
-
-function fracCompare(a: Fraction, b: Fraction): number {
-	return a.numerator * b.denominator - b.numerator * a.denominator;
-}
-
-const ZERO: Fraction = { numerator: 0, denominator: 1 };
+/** The tuplet ratio outside any tuplet. Lengths and positions are exact fractions of a whole note (`fraction.ts`). */
 const ONE: Fraction = { numerator: 1, denominator: 1 };
-
-/** Whole-note value of each note base (MusicXML/MNX shared vocabulary). */
-const BASE_VALUES: Record<NoteBase, Fraction> = {
-	breve: { numerator: 2, denominator: 1 },
-	whole: { numerator: 1, denominator: 1 },
-	half: { numerator: 1, denominator: 2 },
-	quarter: { numerator: 1, denominator: 4 },
-	eighth: { numerator: 1, denominator: 8 },
-	'16th': { numerator: 1, denominator: 16 },
-	'32nd': { numerator: 1, denominator: 32 },
-	'64th': { numerator: 1, denominator: 64 },
-	'128th': { numerator: 1, denominator: 128 },
-};
-
-function isNoteBase(x: unknown): x is NoteBase {
-	return typeof x === 'string' && x in BASE_VALUES;
-}
-
-/**
- * Sounding length of a base + dots, in whole notes. Dots follow the
- * standard geometric sum: n dots multiply by (2^(n+1) - 1) / 2^n.
- */
-function baseDotsFraction(base: NoteBase, dots: number): Fraction {
-	const b = BASE_VALUES[base];
-	const pow = 2 ** dots;
-	return frac(b.numerator * (2 * pow - 1), b.denominator * pow);
-}
 
 // ── Markings → articulations ───────────────────────────────────────
 // MNX marking keys mapped onto the canonical `Articulation` union.
@@ -839,8 +779,8 @@ export class MnxScoreParser implements ScoreParser {
 				) {
 					const innerDots = typeof item.inner?.duration?.dots === 'number' ? item.inner.duration.dots : 0;
 					const outerDots = typeof item.outer?.duration?.dots === 'number' ? item.outer.duration.dots : 0;
-					const innerTotal = mulFrac(frac(innerMultiple, 1), baseDotsFraction(innerBase, innerDots));
-					const outerTotal = mulFrac(frac(outerMultiple, 1), baseDotsFraction(outerBase, outerDots));
+					const innerTotal = mulFrac(frac(innerMultiple, 1), noteLength(innerBase, innerDots));
+					const outerTotal = mulFrac(frac(outerMultiple, 1), noteLength(outerBase, outerDots));
 					const ratio = frac(outerTotal.numerator * innerTotal.denominator, outerTotal.denominator * innerTotal.numerator);
 					const info: TupletInfo = {
 						actualNotes: innerMultiple,
@@ -895,7 +835,7 @@ export class MnxScoreParser implements ScoreParser {
 			}
 			const dotsRaw = (durationRaw as { dots?: unknown }).dots;
 			const dots = typeof dotsRaw === 'number' && dotsRaw > 0 ? Math.min(3, Math.floor(dotsRaw)) : 0;
-			const soundingFraction = mulFrac(baseDotsFraction(base, dots), scale);
+			const soundingFraction = mulFrac(noteLength(base, dots), scale);
 			const duration: Duration = {
 				base,
 				dots,

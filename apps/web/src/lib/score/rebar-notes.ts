@@ -20,24 +20,12 @@
  * carries the tie the read note had. A REST that crosses is split with no tie. A length no single value holds (five sixteenths) is a chain.
  * The seats survive: a note after a tie start takes no syllable (`pairings.ts`), so the syllable stays on the first part.
  */
-import type { Fraction, NoteBase, ParsedScore, VocalLineEvent } from '@ilya/score-parser';
+import { addFrac, frac, fracCompare, subFrac, ZERO, type Fraction, type NoteBase, type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
 import { applyCorrections, madeGrace, currentPitch, durationFraction, type CorrectionMap, type NoteCorrection } from './correction';
 import { currentTie, currentType, nextEnteredId } from './entry';
 import { effectiveMarks, mergeBlocked, sameSignature } from './rebar';
 import { heldBar, setSignature, type Through } from './time-signature';
 
-const ZERO: Fraction = { numerator: 0, denominator: 1 };
-
-function gcd(a: number, b: number): number {
-	return b === 0 ? Math.abs(a) || 1 : gcd(b, a % b);
-}
-function frac(n: number, d: number): Fraction {
-	const g = gcd(n, d);
-	return { numerator: n / g, denominator: d / g };
-}
-const add = (a: Fraction, b: Fraction) => frac(a.numerator * b.denominator + b.numerator * a.denominator, a.denominator * b.denominator);
-const sub = (a: Fraction, b: Fraction) => frac(a.numerator * b.denominator - b.numerator * a.denominator, a.denominator * b.denominator);
-const cmp = (a: Fraction, b: Fraction) => a.numerator * b.denominator - b.numerator * a.denominator;
 const isZero = (a: Fraction) => a.numerator === 0;
 function summable(f: Fraction | undefined): f is Fraction {
 	return !!f && Number.isFinite(f.numerator) && Number.isFinite(f.denominator) && f.denominator > 0 && f.numerator > 0;
@@ -46,17 +34,17 @@ function summable(f: Fraction | undefined): f is Fraction {
 /** Every single note value, longest first, with its length: a whole down to a 64th, each undotted, dotted, and double-dotted. */
 const VALUES: ReadonlyArray<{ base: NoteBase; dots: number; length: Fraction }> = (['whole', 'half', 'quarter', 'eighth', '16th', '32nd', '64th'] as const).flatMap((base) =>
 	[0, 1, 2].map((dots) => ({ base, dots, length: durationFraction(base, dots) })),
-).sort((a, b) => cmp(b.length, a.length));
+).sort((a, b) => fracCompare(b.length, a.length));
 
 /** `length` as a chain of single note values, longest first, or null where the 64th cannot reach it. */
 export function notatable(length: Fraction): Array<{ base: NoteBase; dots: number }> | null {
 	const out: Array<{ base: NoteBase; dots: number }> = [];
 	let left = length;
 	while (!isZero(left)) {
-		const v = VALUES.find((x) => cmp(x.length, left) <= 0);
+		const v = VALUES.find((x) => fracCompare(x.length, left) <= 0);
 		if (!v || out.length > 16) return null;
 		out.push({ base: v.base, dots: v.dots });
-		left = sub(left, v.length);
+		left = subFrac(left, v.length);
 	}
 	return out;
 }
@@ -179,7 +167,7 @@ export function rebarNotes(
 		}
 		// A reading barline the layer keeps stays, whatever the fill: the bar before it may be short and flagged, and the next bar starts here.
 		if (i > start && barlineBefore(i) === 'blocked') fill = ZERO;
-		const remaining = sub(length, fill);
+		const remaining = subFrac(length, fill);
 		if (ev.duration.tuplet && i >= groupEnd) {
 			// The head of a group. A tuplet is never split across a barline: it fits whole into the bar it falls in, or it is left exactly as read
 			// (no plan, no record, no barline of ours), and the fill starts again after it, as at a blocked barline. The bar that holds it is short
@@ -190,35 +178,35 @@ export function rebarNotes(
 			for (let k = i; k < Math.min(i + members, stop) && sameTuplet(line[k], ev); k++) {
 				const f = line[k].duration.fraction;
 				if (!summable(f)) break;
-				total = add(total, f);
+				total = addFrac(total, f);
 				end = k + 1;
 			}
 			groupEnd = end;
-			if (cmp(total, remaining) > 0) {
+			if (fracCompare(total, remaining) > 0) {
 				fill = ZERO;
 				i = end - 1;
 				continue;
 			}
 		}
 		const chunks: Array<{ length: Fraction; opens: boolean }> = [];
-		if (cmp(d, remaining) <= 0) {
+		if (fracCompare(d, remaining) <= 0) {
 			chunks.push({ length: d, opens: isZero(fill) });
-			fill = cmp(d, remaining) === 0 ? ZERO : add(fill, d);
+			fill = fracCompare(d, remaining) === 0 ? ZERO : addFrac(fill, d);
 		} else {
 			chunks.push({ length: remaining, opens: isZero(fill) });
-			let left = sub(d, remaining);
+			let left = subFrac(d, remaining);
 			fill = ZERO;
 			while (!isZero(left)) {
-				const c = cmp(left, length) < 0 ? left : length;
+				const c = fracCompare(left, length) < 0 ? left : length;
 				chunks.push({ length: c, opens: true });
-				left = sub(left, c);
-				fill = cmp(c, length) === 0 ? ZERO : c;
+				left = subFrac(left, c);
+				fill = fracCompare(c, length) === 0 ? ZERO : c;
 			}
 		}
 		const parts: Part[] = [];
 		for (const chunk of chunks) {
 			// An entry that stays one chunk of its own length is not re-valued, so it needs no notatable chain: a triplet member (1/6) never has one.
-			if (chunks.length === 1 && cmp(chunk.length, d) === 0) {
+			if (chunks.length === 1 && fracCompare(chunk.length, d) === 0) {
 				parts.push({ base: ev.duration.base, dots: ev.duration.dots, opens: chunk.opens });
 				continue;
 			}

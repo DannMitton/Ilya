@@ -48,6 +48,7 @@
  */
 
 /** A window of the voice staff, read: where it is on its page image and what it states. */
+import { gcd } from '@ilya/score-parser';
 import { isChordTone, isCue, isGrace } from './note-kinds';
 
 export interface MetreSeen {
@@ -80,9 +81,8 @@ export interface Q {
 	d: number;
 }
 
-const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
 const q = (n: number, d: number): Q => {
-	const g = gcd(n, d) || 1;
+	const g = gcd(n, d);
 	return d < 0 ? { n: -n / g, d: -d / g } : { n: n / g, d: d / g };
 };
 const qAdd = (a: Q, b: Q): Q => q(a.n * b.d + b.n * a.d, a.d * b.d);

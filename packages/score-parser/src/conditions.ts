@@ -34,12 +34,11 @@ import type { AnalyzedEvent, VoiceProfileSnapshot } from './analysis-types';
 import { CROSSING_TOLERANCE_CENTS, centsBetween, pitchToHz, pitchToMidi } from './overlay-engine';
 import {
   aggregatePhonation,
-  fractionToNumber,
-  normalizeFraction,
   secondsFor,
   soundingFromFraction,
   soundingFromNotation,
 } from './phonation';
+import { addFrac, fractionToNumber, normalizeFraction } from './fraction';
 import { resolveTempo, type ResolveTempoOptions } from './tempo-seam';
 import { isLongSustain, SUSTAIN_SECONDS_THRESHOLD } from './sustain';
 
@@ -300,14 +299,8 @@ export function noteConditions(
     let wholes: Fraction = { numerator: 0, denominator: 1 };
     for (const m of members) {
       const f = m.ev.duration.fraction;
-      fraction = normalizeFraction({
-        numerator: fraction.numerator * f.denominator + f.numerator * fraction.denominator,
-        denominator: fraction.denominator * f.denominator,
-      });
-      wholes = normalizeFraction({
-        numerator: wholes.numerator * m.wholes.denominator + m.wholes.numerator * wholes.denominator,
-        denominator: wholes.denominator * m.wholes.denominator,
-      });
+      fraction = addFrac(fraction, f);
+      wholes = addFrac(wholes, m.wholes);
     }
     const fermata = members.some((m) => m.ev.fermata !== undefined);
     const head = members[0].ev;

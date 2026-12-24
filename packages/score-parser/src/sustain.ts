@@ -18,28 +18,12 @@
  * build-time default, Dann rules).
  */
 
-import type { NoteBase, TempoMarking, VocalLineEvent } from './types';
+import { fracCompare, fractionToNumber } from './fraction';
+import { noteLength } from './note-values';
+import type { TempoMarking, VocalLineEvent } from './types';
 
 /** Sustain threshold in seconds. SOURCED §A.117 (≥ 2.5 s OR a fermata). */
 export const SUSTAIN_SECONDS_THRESHOLD = 2.5;
-
-/** Whole-note value of each note base. SOURCED: MusicXML `<type>` semantics. */
-const BASE_WHOLE_NOTES: Record<NoteBase, number> = {
-  breve: 2,
-  whole: 1,
-  half: 1 / 2,
-  quarter: 1 / 4,
-  eighth: 1 / 8,
-  '16th': 1 / 16,
-  '32nd': 1 / 32,
-  '64th': 1 / 64,
-  '128th': 1 / 128,
-};
-
-/** Dot multiplier: 1 dot = 1.5, 2 = 1.75, n = 2 − 2^−n. */
-function dotMultiplier(dots: number): number {
-  return 2 - Math.pow(2, -dots);
-}
 
 /** aPos ≤ bPos over (measureIndex, fraction), fraction by cross-multiply (types.ts). */
 function positionLE(
@@ -49,7 +33,7 @@ function positionLE(
   bFrac: { numerator: number; denominator: number },
 ): boolean {
   if (aMeasure !== bMeasure) return aMeasure < bMeasure;
-  return aFrac.numerator * bFrac.denominator <= bFrac.numerator * aFrac.denominator;
+  return fracCompare(aFrac, bFrac) <= 0;
 }
 
 /**
@@ -88,8 +72,8 @@ function activeTempoAt(tempos: TempoMarking[], ev: VocalLineEvent): TempoMarking
 function noteSeconds(ev: VocalLineEvent, tempos: TempoMarking[]): number | null {
   const t = activeTempoAt(tempos, ev);
   if (t === null) return null;
-  const beatWholeNotes = BASE_WHOLE_NOTES[t.beatUnit] * dotMultiplier(t.beatUnitDots);
-  const durWholeNotes = ev.duration.fraction.numerator / ev.duration.fraction.denominator;
+  const beatWholeNotes = fractionToNumber(noteLength(t.beatUnit, t.beatUnitDots));
+  const durWholeNotes = fractionToNumber(ev.duration.fraction);
   const beats = durWholeNotes / beatWholeNotes;
   return beats * (60 / t.bpm);
 }

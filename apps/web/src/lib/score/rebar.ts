@@ -33,19 +33,24 @@
  * said so.
  */
 
-import type {
-	ClefChange,
-	Fraction,
-	GraceNote,
-	KeySignatureChange,
-	Measure,
-	MetricModulation,
-	ParsedScore,
-	TempoMarking,
-	TempoWord,
-	TimeSignature,
-	TimeSignatureChange,
-	VocalLineEvent,
+import {
+	addFrac,
+	frac,
+	fracCompare,
+	subFrac,
+	ZERO,
+	type ClefChange,
+	type Fraction,
+	type GraceNote,
+	type KeySignatureChange,
+	type Measure,
+	type MetricModulation,
+	type ParsedScore,
+	type TempoMarking,
+	type TempoWord,
+	type TimeSignature,
+	type TimeSignatureChange,
+	type VocalLineEvent,
 } from '@ilya/score-parser';
 import { applyCorrections, madeGrace, type CorrectionMap, type NoteCorrection } from './correction';
 
@@ -81,24 +86,6 @@ export interface Rebarred {
 	applied: boolean;
 }
 
-const ZERO: Fraction = { numerator: 0, denominator: 1 };
-
-function gcd(a: number, b: number): number {
-	return b === 0 ? a || 1 : gcd(b, a % b);
-}
-function frac(n: number, d: number): Fraction {
-	const g = gcd(Math.abs(n), Math.abs(d)) || 1;
-	return { numerator: n / g, denominator: d / g };
-}
-function add(a: Fraction, b: Fraction): Fraction {
-	return frac(a.numerator * b.denominator + b.numerator * a.denominator, a.denominator * b.denominator);
-}
-function sub(a: Fraction, b: Fraction): Fraction {
-	return add(a, { numerator: -b.numerator, denominator: b.denominator });
-}
-function cmp(a: Fraction, b: Fraction): number {
-	return a.numerator * b.denominator - b.numerator * a.denominator;
-}
 function sum(f: Fraction | undefined): f is Fraction {
 	return !!f && Number.isFinite(f.numerator) && Number.isFinite(f.denominator) && f.denominator > 0;
 }
@@ -303,7 +290,7 @@ export function rebar(score: ParsedScore, line: VocalLineEvent[], map: Correctio
 		bar.pieces.forEach((piece, pi) => {
 			piece.offset = pi > 0 ? end : piece.first ? piece.origStart : ZERO;
 			for (const ev of piece.events) {
-				const onset = add(sub(ev.rhythmicPosition.fraction, piece.origStart), piece.offset);
+				const onset = addFrac(subFrac(ev.rhythmicPosition.fraction, piece.origStart), piece.offset);
 				const was = ev.rhythmicPosition.fraction;
 				const same = onset.numerator * was.denominator === was.numerator * onset.denominator;
 				out.push(
@@ -312,8 +299,8 @@ export function rebar(score: ParsedScore, line: VocalLineEvent[], map: Correctio
 						: { ...ev, measureIndex: s, rhythmicPosition: { ...ev.rhythmicPosition, fraction: onset } },
 				);
 				if (sum(ev.duration.fraction)) {
-					const e = add(onset, ev.duration.fraction);
-					if (cmp(e, end) > 0) end = e;
+					const e = addFrac(onset, ev.duration.fraction);
+					if (fracCompare(e, end) > 0) end = e;
 				}
 			}
 		});
@@ -391,8 +378,8 @@ export function rebar(score: ParsedScore, line: VocalLineEvent[], map: Correctio
 		const ps = piecesOf.get(r);
 		if (!ps || ps.length === 0) return { bar: r, pos };
 		let chosen = ps[0];
-		for (const p of ps) if (p.events.length > 0 && cmp(p.origStart, pos) <= 0) chosen = p;
-		return { bar: chosen.bar, pos: add(sub(pos, chosen.origStart), chosen.offset) };
+		for (const p of ps) if (p.events.length > 0 && fracCompare(p.origStart, pos) <= 0) chosen = p;
+		return { bar: chosen.bar, pos: addFrac(subFrac(pos, chosen.origStart), chosen.offset) };
 	};
 	const timeSignatures: TimeSignatureChange[] = [];
 	sigs.forEach((sig, b) => {

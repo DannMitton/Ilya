@@ -77,6 +77,8 @@ import type {
 	WorkMetadata,
 } from './types';
 import { adoptPickupMeter } from './pickup';
+import { addFrac, frac, fracCompare, subFrac, ZERO } from './fraction';
+import { isNoteBase, NOTE_VALUES } from './note-values';
 import { isUnprinted, pairSlurs, readNoteNotations, readPrintedAccidental, unmarkUnprintedPart, unprintedNotesWarning } from './notations';
 import { markDoubleBars } from './barline-style';
 import { extendHoldsLine, extenderNotes } from './extender-span';
@@ -194,55 +196,12 @@ function directionHasPrintedJumpMark(direction: XmlEl): boolean {
 	return false;
 }
 
-// ── Exact rational arithmetic (mirrors mnx-parser.ts) ──────────────
-
-function gcd(a: number, b: number): number {
-	let x = Math.abs(a);
-	let y = Math.abs(b);
-	while (y !== 0) {
-		const t = y;
-		y = x % y;
-		x = t;
-	}
-	return x === 0 ? 1 : x;
-}
-function frac(numerator: number, denominator: number): Fraction {
-	if (denominator === 0) return { numerator: 0, denominator: 1 };
-	const g = gcd(numerator, denominator);
-	const sign = denominator < 0 ? -1 : 1;
-	return { numerator: (sign * numerator) / g, denominator: (sign * denominator) / g };
-}
-function addFrac(a: Fraction, b: Fraction): Fraction {
-	return frac(a.numerator * b.denominator + b.numerator * a.denominator, a.denominator * b.denominator);
-}
-function subFrac(a: Fraction, b: Fraction): Fraction {
-	return frac(a.numerator * b.denominator - b.numerator * a.denominator, a.denominator * b.denominator);
-}
-function fracCompare(a: Fraction, b: Fraction): number {
-	return a.numerator * b.denominator - b.numerator * a.denominator;
-}
-const ZERO: Fraction = { numerator: 0, denominator: 1 };
-
-const BASE_VALUES: Record<NoteBase, Fraction> = {
-	breve: { numerator: 2, denominator: 1 },
-	whole: { numerator: 1, denominator: 1 },
-	half: { numerator: 1, denominator: 2 },
-	quarter: { numerator: 1, denominator: 4 },
-	eighth: { numerator: 1, denominator: 8 },
-	'16th': { numerator: 1, denominator: 16 },
-	'32nd': { numerator: 1, denominator: 32 },
-	'64th': { numerator: 1, denominator: 64 },
-	'128th': { numerator: 1, denominator: 128 },
-};
-function isNoteBase(x: unknown): x is NoteBase {
-	return typeof x === 'string' && x in BASE_VALUES;
-}
 /** Nearest note base for a sounding fraction, when `<type>` is absent. */
 function baseFromFraction(f: Fraction): NoteBase {
 	let best: NoteBase = 'quarter';
 	let bestDiff = Infinity;
-	for (const b of Object.keys(BASE_VALUES) as NoteBase[]) {
-		const bf = BASE_VALUES[b];
+	for (const b of Object.keys(NOTE_VALUES) as NoteBase[]) {
+		const bf = NOTE_VALUES[b];
 		const diff = Math.abs(bf.numerator / bf.denominator - f.numerator / f.denominator);
 		if (diff < bestDiff) {
 			bestDiff = diff;

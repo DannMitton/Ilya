@@ -155,6 +155,8 @@ export {
  * losing the "sehr" that makes it adagio. That order is load-bearing.
  */
 
+export { addFrac, frac, fracCompare, fractionToNumber, gcd, mulFrac, normalizeFraction, subFrac, ZERO } from './fraction';
+export { isNoteBase, NOTE_VALUES, noteLength } from './note-values';
 export {
   aggregatePhonation,
   secondsFor,
@@ -162,8 +164,6 @@ export {
   nominalOscillations,
   soundingFromNotation,
   soundingFromFraction,
-  normalizeFraction,
-  fractionToNumber,
   midiOf,
   hzOf,
   type PhonationOptions,
