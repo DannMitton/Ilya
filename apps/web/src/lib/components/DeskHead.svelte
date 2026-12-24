@@ -202,7 +202,7 @@
 		align-items: center;
 		justify-content: space-between;
 		gap: 1rem;
-		padding: 0.25rem 0 0.5rem;
+		padding: 0.35rem 0 0.6rem; /* ruled 2026-12-14: 42 px stuck, and 44 px tap boxes inside it */
 		background-color: var(--desk-fill, var(--desk-surface, #D8D4C8));
 		box-shadow: 0 0 0 100vmax var(--desk-fill, var(--desk-surface, #D8D4C8));
 		/* 24 px of headroom above the band, so lane 148's 44 px tap boxes around the
@@ -251,7 +251,7 @@
 	   14 px of reading back. The page's position at rest does not move. */
 	@media (max-width: 767px) {
 		.desk-head {
-			padding-bottom: 0.5rem;
+			padding-bottom: 0.6rem;
 			margin-bottom: calc(var(--portrait-gutter, 24px) - 0.6rem);
 		}
 	}
@@ -287,7 +287,7 @@
 		text-transform: uppercase;
 		/* 0.5 rem, not 0.7, N.132: ruled by Dann 2026-09-13 and on screen
 		   2026-09-21. ONE value at every width, so no media query touches it. */
-		padding: 0.25rem 0.5rem;
+		padding: 0.3rem 0.5rem;
 		cursor: pointer;
 	}
 

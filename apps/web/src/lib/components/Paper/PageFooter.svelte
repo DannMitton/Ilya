@@ -180,6 +180,7 @@
 		display: block;
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
+		line-height: calc(19 / 13); /* 19 px: three lines keep the divider at 114 from the sheet's foot, on every document */
 		color: var(--ink-secondary);
 		font-variant-caps: all-small-caps;
 		letter-spacing: 1px;
@@ -230,6 +231,7 @@
 	.page-number {
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
+		line-height: calc(19 / 13);
 		font-variant-caps: all-small-caps;
 		letter-spacing: 1px;
 		color: var(--ink-secondary);

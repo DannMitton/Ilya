@@ -88,7 +88,7 @@
 		text-transform: uppercase;
 		/* 0.5 rem, not 0.7, N.132: ruled by Dann 2026-09-13 and on screen
 		   2026-09-21. ONE value at every width. */
-		padding: 0.25rem 0.5rem;
+		padding: 0.3rem 0.5rem;
 		cursor: pointer;
 	}
 

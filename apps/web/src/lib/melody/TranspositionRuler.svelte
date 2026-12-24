@@ -613,6 +613,7 @@
 		background: transparent;
 		font: inherit;
 		font-size: var(--text-1);
+		letter-spacing: -0.02em; /* « sol bémol » at the ruler's end stays inside the card */
 		line-height: 14px;
 		white-space: nowrap;
 		color: var(--ink-tertiary);
