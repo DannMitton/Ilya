@@ -1225,7 +1225,7 @@
 							{t('inspector.stressAssign.myAssignment', language)}
 						</button>
 						{#if showRevertOption}
-							<button class="provenance-choice revert-choice" onclick={handleRevert}>
+							<button class="provenance-choice" onclick={handleRevert}>
 								{t('inspector.stressAssign.default', language)}
 							</button>
 						{/if}
@@ -1693,10 +1693,6 @@
 		margin-right: 0.25rem;
 	}
 
-	.revert-choice {
-		border-style: dashed;
-	}
-
 	/* ── Atoms (glyph cells) ─────────────────────────────────── */
 
 	.atom {
@@ -1779,7 +1775,8 @@
 		width: 6px;
 		height: 80px;
 		align-self: center;
-		border: 1px dashed var(--stone-300, #d6d3d1);
+		border: 1px solid var(--sage);
+		background: var(--sage-wash);
 		border-radius: 6px;
 		opacity: 0.7;
 		flex-shrink: 0;
@@ -1789,7 +1786,6 @@
 
 	.atom.is-dragging {
 		opacity: 0.3;
-		border-style: dashed;
 	}
 
 	/* ── Drag ghost (follows cursor) ────────────────────────── */

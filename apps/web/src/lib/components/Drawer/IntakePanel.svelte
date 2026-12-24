@@ -297,11 +297,11 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	     It was two: a textarea for the poem and a drop zone for the score,
 	     side by side under one heading since N.73 S2. It is one now, and the
 	     kind is decided by what arrives rather than by which box it was put
-	     in. The frame is Design's r2 prototype at `:190`, a neutral dashed
-	     rule around the whole intake; the field inside it is the textarea,
+	     in. The frame is Design's r2 prototype at `:190`, a neutral
+	     rule, solid since the ruling of 2026-10-09 against dashed borders, around the whole intake; the field inside it is the textarea,
 	     unchanged in font, size and behaviour.
 
-	     THE DASHED RULE IS THE DROP AFFORDANCE, and it is neutral on purpose.
+	     THE RULE IS THE DROP AFFORDANCE, and it is neutral on purpose.
 	     "Hue names place" ruled sage for the text intake and lavender for the
 	     score intake (Dann, 2026-07-13, ratified since). There is one place
 	     now, so there is one hue and it is neither of theirs. Design drew it
@@ -574,7 +574,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	   as it held the watermark and the OCR button before it. */
 	.intake {
 		position: relative;
-		border: 1px dashed rgba(26, 22, 18, 0.28);
+		border: 1px solid rgba(26, 22, 18, 0.28);
 		border-radius: 6px;
 		background: var(--paper-light);
 		padding: 12px;

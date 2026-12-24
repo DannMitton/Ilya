@@ -718,7 +718,7 @@
 	     is the same ruling applied to the field that survived.
 	   - Lavender names the score intake and sage names the text intake
 	     (2026-07-13, ratified since): SPENT, not reversed. Hue names place, and
-	     there is one place. The one field takes the neutral dashed frame Design
+	     there is one place. The one field takes the neutral frame Design
 	     drew for it in the r2 prototype at `:190`; the memo says so and it is
 	     Dann's to rule on the walk.
 
