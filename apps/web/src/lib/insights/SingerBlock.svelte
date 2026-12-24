@@ -105,7 +105,7 @@
 		{#if block.offer}
 			<p class="verdict">{T('insights.offer.before')}{' '}<button type="button" class="offer-link" onclick={() => onaddrange?.()}>{T('insights.offer.link')}</button>{T('insights.offer.after')}{' '}<button type="button" class="offer-decline" onclick={() => ondecline?.()}>{T('insights.offer.decline')}</button></p>
 		{/if}
-		{#if block.paragraph}<p class="verdict">{@render rich(block.paragraph)}</p>{/if}
+		{#if block.paragraph}<p class="verdict">{@render rich(block.paragraph)}</p>{/if}{#if block.load}<p class="verdict">{@render rich(block.load)}</p>{/if}
 		{#if block.forward}
 			{#each block.forward.lines as l (l.text)}{@render keyLine(l)}{/each}
 			{#if block.forward.note}<p class="verdict">{@render rich(block.forward.note)}</p>{/if}
