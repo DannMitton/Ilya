@@ -144,3 +144,14 @@ describe('the old spelling under the notes', () => {
 		expect(parsed.vocalLine.filter((e) => r.withheld(e))).toEqual([]);
 	});
 });
+
+describe('a word no dictionary holds, in the old spelling', () => {
+	it.each([
+		['зацѣлуетъ', 'zɑ tsɛ ɫu jɛt'],
+		['сѣрень', 'sʲe rʲeɲ'],
+	])('%s keeps every syllable, and the letters as printed', (word, ipa) => {
+		const w = processText(word)[0].words[0];
+		expect(w.ipaDisplay).toBe(ipa);
+		expect(w.syllables.map((s) => s.cyrillic).join('')).toBe(word);
+	});
+});

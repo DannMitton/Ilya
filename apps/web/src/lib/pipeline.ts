@@ -42,7 +42,7 @@ import { writeSurfaceToWord } from './voicing-log';
 import { hasVowel, mergeCliticDisplay } from './clitic-merge';
 import { peelSyntacticBreaks, tokenSpans, type TokenSpan } from './syntactic-break';
 import { markLatinWords } from './latin';
-import { adoptOldEnding, lookupOnlyTwinFor, stripForLookup } from './old-spelling';
+import { hearOldLetters, adoptOldEnding, lookupOnlyTwinFor, stripForLookup } from './old-spelling';
 
 import type { WordStackData, LineData, ProcessTextOptions, UserStressOverride, YoToggle } from './types';
 import { joinAfterNe } from './ne-join'; import { applyContextReadings, withContextYo } from './context-reading';
@@ -786,7 +786,7 @@ function transcribeWords(
       const config: EngineConfig = literary ? { ...engineConfig, adjectival: 'literary' } : engineConfig;
       const engineResult = wordData.pair && wordData.stressSource === 'dictionary'
         ? transcribePair(cleanWord, wordData.pair, (half, stress) => GraysonEngine.transcribe(half, stress, false, null, config))
-        : GraysonEngine.transcribe(cleanWord, effectiveStress, unstressed, procliticPosition, config);
+        : hearOldLetters(cleanWord, (letters) => GraysonEngine.transcribe(letters, effectiveStress, unstressed, procliticPosition, config));
       if (literary) stampRhymePartner(engineResult.transcriptionLog, partner);
       // Row 106: the engine's own syllables are cut along the typed hyphens, before anything reads them.
       if (wordData.typedBreaks.length > 0) {
