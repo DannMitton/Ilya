@@ -19,3 +19,11 @@ describe('⟨и⟩ keeps its [i] without the stress (LEARN, Section 4; Grayson 2
 		for (const form of forms) expect(form.replace('ˈ', '')).toBe(text(word).replace('ˈ', ''));
 	});
 });
+
+describe('⟨-ский⟩: LEARN says beside Grayson\u2019s forms what TEXT prints', () => {
+	it('names the reading TEXT gives голландский, in English and French', () => {
+		const shown = processText('голландский', { language: 'en' })[0].words[0].ipaDisplay;
+		expect(learn).toContain(`TEXT shows голландский as [${shown}]`);
+		expect(learn).toContain(`TEXTE affiche donc голландский [${shown}]`);
+	});
+});
