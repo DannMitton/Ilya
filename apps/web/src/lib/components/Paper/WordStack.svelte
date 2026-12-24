@@ -48,6 +48,8 @@
 	// Row 163: a typed # is drawn as its own element a word space after its host, not fused to it.
 	const ipaParts = $derived(splitBreakMark(displayIpa));
 
+	const isClitic = $derived(isCliticWord(word));
+
 	// Apply combining acute accent to the stressed vowel in Cyrillic
 	const displayCyrillic = $derived.by(() => {
 		if (!showStressDiacritics || !word.cyrillic) return word.cyrillic;
@@ -58,7 +60,7 @@
 		if (isClitic || word.stressSource === 'inferred') return word.cyrillic;
 
 		const chars = [...word.cyrillic];
-		const vowels = 'аеёиоуыэюяАЕЁИОУЫЭЮЯ';
+		const vowels = 'аеёиоуыэюяѣіѵАЕЁИОУЫЭЮЯѢІѴ'; // a kept old spelling (однѣхъ) counts its old vowels too
 		let vowelCount = 0;
 
 		for (let i = 0; i < chars.length; i++) {
@@ -77,29 +79,8 @@
 		return chars.join('');
 	});
 
-	// Strip leading subject pronouns from verb glosses, but ONLY when
-	// 2+ words remain after stripping (preserves conjugation signal).
-	// "we will descend" → "will descend" ✓
-	// "I love" → "I love" (kept: single word after strip looks like infinitive)
-	const displayGloss = $derived.by(() => {
-		// Gloss override from Dictionary panel takes precedence
-		const raw = glossOverride ?? word.gloss;
-		if (!raw) return '';
-		const pronouns = ['i ', 'you ', 'he ', 'she ', 'it ', 'we ', 'they ', 'one '];
-		const lower = raw.toLowerCase();
-		for (const p of pronouns) {
-			if (lower.startsWith(p)) {
-				const remainder = raw.slice(p.length);
-				// Only strip if remainder is multi-word (has a space)
-				if (remainder.includes(' ')) {
-					return remainder;
-				}
-			}
-		}
-		return raw;
-	});
-
-	const isClitic = $derived(isCliticWord(word));
+	// The gloss prints whole, in both languages, the singer's own included ("one hundred", "I love you").
+	const displayGloss = $derived(glossOverride ?? word.gloss ?? '');
 
 	// Lane 149: the gloss-end sigil, a circled T for a machine translation (French), the torso for the singer's own gloss.
 	const glossSigil = $derived(glossSigilFor(word, language, glossOverride !== undefined ? { text: glossOverride, source: glossSource ?? 'song' } : undefined));
@@ -140,6 +121,7 @@
 <div
 	class="word-stack"
 	class:is-clitic={isClitic}
+	class:is-enclitic={isClitic && word.isEnclitic}
 	class:has-top-right-icon={hasTopRightIcon}
 	class:is-inferred={isInferred}
 	class:is-latin={word.latin}
@@ -330,10 +312,14 @@
 		font-style: italic;
 	}
 
-	/* Reduced gap for clitics to visually connect with host */
+	/* Reduced gap for clitics to visually connect with host. A proclitic keeps the full inset on its left, where no host
+	   stands, so a line that begins with one starts at the same edge as every other line. */
 	.is-clitic {
 		padding-left: 1px;
 		padding-right: 1px;
+	}
+	.is-clitic:not(.is-enclitic) {
+		padding-left: 4px;
 	}
 
 	/* ── Top-right icon area ──────────────────────────────── */
@@ -351,14 +337,11 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 1px;
-		color: #78716c;
-		opacity: 0.4;
-		transition: opacity 150ms ease;
+		color: #78716c; /* at full strength: touch and print have no hover, and at 0.4 it drew at 1.7 to 1 on white */
 		font-size: 12px;
 	}
 
 	.word-stack:hover .icon-area {
-		opacity: 1;
 		color: var(--ink-secondary);
 	}
 

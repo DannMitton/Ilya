@@ -1512,7 +1512,7 @@ export const GraysonEngine = {
             ipa: consonantIpa,
             features: {
               type: 'consonant',
-              soft: consonantIpa.includes('ʲ') || consonantIpa === 'ɲ',
+              soft: pal.soft, // the map's verdict, so й says soft too
               palReason: pal.reason,
               genitiveEnding: isGenitiveG, ...(mergedDz && { mergedDz: true }),
               ...(globalIndex === reflexiveS && { reflexive: true })
