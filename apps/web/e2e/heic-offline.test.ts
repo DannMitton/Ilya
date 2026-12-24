@@ -36,7 +36,13 @@ test.beforeAll(async () => {
 		res.writeHead(200, { 'content-type': TYPES[extname(file)] ?? 'application/octet-stream' });
 		res.end(readFileSync(file));
 	});
-	await new Promise<void>((ok) => server.listen(PORT, HOST, ok));
+	const refused = await new Promise<NodeJS.ErrnoException | null>((done) => {
+		server.once('error', done);
+		server.listen(PORT, HOST, () => done(null));
+	});
+	// Linux answers on all of 127.0.0.0/8. macOS has only 127.0.0.1 until `sudo ifconfig lo0 alias 127.0.0.2`.
+	test.skip(refused?.code === 'EADDRNOTAVAIL', `this computer has no ${HOST}, the second local address this test needs`);
+	if (refused) throw refused;
 });
 test.afterAll(() => server?.close());
 

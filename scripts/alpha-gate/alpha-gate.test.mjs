@@ -4,14 +4,17 @@
  */
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, utimesSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeEach, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
-import { agreedIds, openFindings, openRulings, readPlaywright } from './alpha-gate.mjs';
+import { agreedIds, holdsMarkup, openFindings, openRulings, readPlaywright } from './alpha-gate.mjs';
 
 const GATE = fileURLToPath(new URL('./alpha-gate.mjs', import.meta.url));
+const SUPPLEMENT = 'data/singer-supplement.json';
+const DATA_TEST = 'apps/web/src/lib/words.test.ts';
 let work;
 let env;
 
@@ -41,10 +44,11 @@ const allowed = (run) => assert.equal(run.status, 0, run.text);
 /** A stand-in for pnpm: unit gates pass unless FAIL_UNIT names one; Playwright writes a report with FAIL_TESTS failing. */
 const FAKE_PNPM = `#!${process.execPath}
 const args = process.argv.slice(2);
+require('fs').appendFileSync(process.env.HOME + '/pnpm.log', args.join(' ') + '\\n');
 if (!args.includes('playwright')) process.exit(args.includes(process.env.FAIL_UNIT) ? 1 : 0);
-if (process.env.BREAK_RUN) process.exit(1);
+if (process.env.BREAK_RUN || process.env.CI !== '1' || !args.includes('--retries=0')) process.exit(1);
 const failing = (process.env.FAIL_TESTS ?? '').split(',');
-const specs = ['one', 'two'].map((title) => ({ title, ok: !failing.includes(title) }));
+const specs = ['one', 'two'].map((title) => ({ title, ok: !failing.includes(title), tests: [{ status: process.env.SKIP_TESTS === title ? 'skipped' : 'expected' }] }));
 require('fs').writeFileSync(process.env.PLAYWRIGHT_JSON_OUTPUT_NAME, JSON.stringify({ suites: [{ file: 'a.test.ts', specs }], errors: [] }));
 process.exit(specs.every((s) => s.ok) ? 0 : 1);
 `;
@@ -63,10 +67,11 @@ beforeEach(() => {
 	mkdirSync(work);
 	mkdirSync(bin);
 	writeFileSync(join(bin, 'pnpm'), FAKE_PNPM, { mode: 0o755 });
-	env = { PATH: `${bin}:${process.env.PATH}`, HOME: root, ALPHA_GATE_STORE: join(root, 'store'), GIT_CONFIG_GLOBAL: '/dev/null', GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' };
+	env = { PATH: `${bin}:${process.env.PATH}`, HOME: root, GIT_CONFIG_GLOBAL: '/dev/null', GIT_AUTHOR_NAME: 't', GIT_AUTHOR_EMAIL: 't@example.com', GIT_COMMITTER_NAME: 't', GIT_COMMITTER_EMAIL: 't@example.com' };
 	spawnSync('git', ['init', '-q', '--bare', join(root, 'remote.git')]);
 	git('init', '-q', '-b', 'Shane');
 	git('remote', 'add', 'origin', join(root, 'remote.git'));
+	commit(SUPPLEMENT, '{"вода": "water"}');
 	commit('app/a.txt', 'shipped');
 	git('push', '-q', 'origin', 'Shane');
 	allowed(gate('install'));
@@ -175,7 +180,7 @@ test('a file that cannot be read as rulings or a ledger is refused, never taken 
 
 test('nested Playwright suites are all read', () => {
 	const report = { suites: [{ file: 'f.ts', specs: [], suites: [{ title: 'group', specs: [{ title: 't', ok: false }] }] }] };
-	assert.deepEqual(readPlaywright(report), [{ id: 'f.ts › group › t', ok: false }]);
+	assert.deepEqual(readPlaywright(report), [{ id: 'f.ts › group › t', ok: false, skipped: false }]);
 });
 
 test('install leaves another hook alone', () => {
@@ -183,4 +188,140 @@ test('install leaves another hook alone', () => {
 	writeFileSync(hook, '#!/bin/sh\n');
 	refused(gate('install'), /Another pre-push hook/);
 	assert.equal(readFileSync(hook, 'utf8'), '#!/bin/sh\n');
+});
+
+test('a run is refused while another server answers on the app port', async () => {
+	for (const host of ['127.0.0.1', '::1']) {
+		const server = createServer();
+		const error = await new Promise((done) => server.once('error', done).listen(5173, host, () => done(null)));
+		if (error?.code === 'EAFNOSUPPORT' || error?.code === 'EADDRNOTAVAIL') continue; // This computer has no IPv6.
+		assert.equal(error, null);
+		refused(gate('run', 'browser'), /Something already answers on localhost:5173/);
+		refused(gate('run', 'phone'), /Something already answers/);
+		await new Promise((closed) => server.close(closed));
+	}
+	gate('run', 'browser');
+	assert.match(gate('status').text, /browser: 2 tests, 0 failing/);
+});
+
+test('the browser suite builds this code first, and a failed build is refused', () => {
+	env.FAIL_UNIT = 'build';
+	refused(gate('run', 'browser'), /production build failed/);
+});
+
+test('a skipped test is named, and skipping does not clear a failure', () => {
+	env.FAIL_TESTS = 'two';
+	gate('run', 'browser');
+	delete env.FAIL_TESTS;
+	env.SKIP_TESTS = 'two';
+	assert.match(gate('run', 'browser', 'a.test.ts').text, /still failing: a\.test\.ts › two/);
+	assert.match(gate('run', 'browser').text, /skipped: a\.test\.ts › two/);
+});
+
+test('a record outside the default store says so, and a push does not read it', () => {
+	env.ALPHA_GATE_STORE = join(env.HOME, 'elsewhere');
+	verify();
+	refused(gate('status'), /This record is in .*elsewhere\. A push reads only .*\.ilya-alpha-gate/);
+	refused(push('Shane'), /have not been run/);
+});
+
+/** A verified commit, then the given change on top of it. */
+const dataChange = (files) => {
+	allowed(verify());
+	for (const [file, text] of Object.entries(files)) commit(file, text);
+	return gate('run', 'data');
+};
+const lookAgain = () => {
+	const picture = join(env.HOME, 'again.png');
+	writeFileSync(picture, 'png');
+	return gate('look', '--opened', 'the word', '--saw', 'the new meaning', '--picture', picture);
+};
+
+test('a data edit with its unit test passes on the short check, which still needs a look', () => {
+	allowed(dataChange({ [SUPPLEMENT]: '{"вода": "the water"}', [DATA_TEST]: 'x' }));
+	refused(push('Shane'), /Nobody has recorded looking/);
+	allowed(lookAgain());
+	const run = push('Shane');
+	allowed(run);
+	assert.match(run.text, /Data check: .*singer-supplement\.json[\s\S]*tested on [0-9a-f]{8}, not again/);
+	const log = readFileSync(join(env.HOME, 'pnpm.log'), 'utf8');
+	assert.match(log, /dict:compact:check/);
+	assert.match(log, /e2e\/core-loop\.test\.ts/);
+});
+
+test('the short check fails when a gate, the dictionary, or a browser test fails', () => {
+	allowed(verify());
+	commit(SUPPLEMENT, '{}');
+	for (const [name, value, why] of [['FAIL_UNIT', 'test:blurb', /"blurb" failed/], ['FAIL_UNIT', 'dict:compact:check', /compact dictionary does not match/], ['FAIL_TESTS', 'two', /data: still failing/]]) {
+		env[name] = value;
+		refused(gate('run', 'data'), why);
+		lookAgain();
+		refused(push('Shane'), why);
+		delete env[name];
+	}
+});
+
+test('code cannot use the short check, whatever it is called', () => {
+	const data = { [SUPPLEMENT]: '{"вода": "the water"}' };
+	allowed(verify());
+	const verified = git('rev-parse', 'HEAD');
+	const tries = {
+		'app/a.txt': 'code',
+		'data/script.js': 'code',
+		'data/homographs.json': '{}',
+		'data/nested/singer-supplement.json': '{}',
+		'apps/web/src/lib/words.ts': 'code',
+		'apps/web/src/lib/words.test.ts.svelte': 'code',
+		'apps/web/e2e/words.test.ts': 'a browser test',
+		'apps/web/playwright.config.ts': 'code',
+		'scripts/alpha-gate/alpha-gate.mjs': 'code',
+		'package.json': '{}',
+	};
+	for (const [file, text] of Object.entries(tries)) {
+		git('reset', '-q', '--hard', verified);
+		commit(SUPPLEMENT, data[SUPPLEMENT]);
+		commit(file, text);
+		const run = gate('run', 'data');
+		refused(run, /more than a data change/);
+		assert.ok(run.text.includes(`${file} is not on the data list`), run.text);
+		lookAgain();
+		refused(push('Shane'), /browser suite has not been run/);
+	}
+});
+
+test('a data file that is removed, made a link, broken, or holding markup needs the full run', () => {
+	allowed(verify());
+	const verified = git('rev-parse', 'HEAD');
+	const attempt = (change, why) => {
+		git('reset', '-q', '--hard', verified);
+		change();
+		git('add', '-A');
+		git('commit', '-qm', 'try');
+		refused(gate('run', 'data'), why);
+	};
+	const path = join(work, SUPPLEMENT);
+	attempt(() => rmSync(path), /added, removed, or changed in kind/);
+	attempt(() => (rmSync(path), symlinkSync('../app/a.txt', path)), /added, removed, or changed in kind/);
+	attempt(() => writeFileSync(path, '{'), /not valid JSON/);
+	attempt(() => writeFileSync(path, '{"вода": "\\u003cimg onerror=x>"}'), /could run as markup/);
+	attempt(() => writeFileSync(join(work, 'apps.txt'), 'x'), /No data file changed/);
+});
+
+test('data checks do not build on each other, so code between two of them is found', () => {
+	dataChange({ [SUPPLEMENT]: '{"вода": "one"}' });
+	allowed(lookAgain());
+	commit('app/a.txt', 'code');
+	commit(SUPPLEMENT, '{"вода": "two"}');
+	refused(gate('run', 'data'), /app\/a\.txt is not on the data list/);
+});
+
+test('the short check needs a full record somewhere before it', () => {
+	commit(SUPPLEMENT, '{"вода": "one"}');
+	refused(gate('run', 'data'), /No earlier commit in this branch has a full record/);
+});
+
+test('markup is found in keys, lists, and nested values', () => {
+	assert.equal(holdsMarkup({ a: [{ b: '<i>' }] }), true);
+	assert.equal(holdsMarkup({ '<b>': 1 }), true);
+	assert.equal(holdsMarkup({ a: [1, null, 'plain'] }), false);
 });
