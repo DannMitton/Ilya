@@ -10,6 +10,9 @@
  * splinter that ends in «ь» closes a syllable («ди шь»), so it goes to the left, and from further (`NEAR_SOFT`).
  * A capital is never joined to the token on its left.
  *
+ * A lone «н» that belongs to no syllable on its left, before a consonant it cannot open a word with, is the word «и», misread: «рѣчь, н грустно» is
+ * «рѣчь, и грустно» (Tchaikovsky op. 38 no. 3). It then has its note again, where before it was lost or stuck to the next word.
+ *
  * WHAT FOLLOWS when it is wrong: a letter stands on the wrong side of a space. Without it the letter was lost.
  *
  * Pure.
@@ -28,6 +31,10 @@ const LETTERS_AND_CLOSING = /^[\p{L}\p{M}]+[\p{P}]*$/u;
 const ENDS_LETTER = /[\p{L}\p{M}]$/u;
 const OPENS_LETTER = /^\p{Ll}/u;
 const OWN_WORDS = /^(?:[вскжб]|[вск]ъ|[жб]ъ)$/iu;
+
+/** «и» and «н» are one shape on a worn page. No Russian word opens with «н» and another consonant but «р» («нрав»), and none is «н» alone: before one, it is «и». */
+const LONE_N = /^н$/iu;
+const NO_ONSET = /^[бвгджзйклмнпстфхцчшщ]/iu;
 
 function splinter(text: string): boolean {
 	const letters = text.replace(/[^\p{L}\p{M}]/gu, '');
@@ -49,6 +56,11 @@ export function joinSplinters(tokens: readonly Token[], inkHeight: number): Toke
 		const after = row[i + 1];
 		const left = before && ENDS_LETTER.test(before.text.trim()) && OPENS_LETTER.test(text) ? row[i].x0 - before.x1 : Infinity;
 		const right = !soft && after && LETTERS_ONLY.test(text) && OPENS_LETTER.test(after.text.trim()) ? after.x0 - row[i].x1 : Infinity;
+		if (left > NEAR * inkHeight && after && LONE_N.test(text) && NO_ONSET.test(after.text.trim())) {
+			const read = text === 'Н' ? 'И' : 'и';
+			row[i] = { ...row[i], text: read, ...(row[i].syms ? { syms: row[i].syms!.map((y) => ({ ...y, c: read })) } : {}) };
+			continue;
+		}
 		if (Math.min(left, right) > (soft ? NEAR_SOFT : NEAR) * inkHeight) continue;
 		if (left <= right) {
 			row.splice(i - 1, 2, join(before, row[i]));

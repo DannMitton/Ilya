@@ -14,6 +14,14 @@ const row = (gap: number, ...texts: string[]) => {
 const read = (gap: number, ...texts: string[]) => joinSplinters(row(gap, ...texts), 32).map((t) => t.text);
 
 describe('joinSplinters', () => {
+	it('reads a lone «н» before a consonant as «и», and leaves one that closes or opens a syllable', () => {
+		expect(read(18, 'рѣчь,', 'н', 'груст')).toEqual(['рѣчь,', 'и', 'груст']);
+		expect(read(60, 'твой', 'н', 'весь')).toEqual(['твой', 'и', 'весь']);
+		expect(read(18, 'зво', 'н', 'ги')).toEqual(['звон', 'ги']);
+		expect(read(18, 'да,', 'н', 'о')).toEqual(['да,', 'но']);
+		expect(read(18, 'да,', 'н', 'рав')).toEqual(['да,', 'нрав']);
+	});
+
 	it('joins one that carries the misread hyphen before it: «мо .р я»', () => {
 		expect(read(18, 'мо', '.р', 'я')).toEqual(['мо', '.ря']);
 	});

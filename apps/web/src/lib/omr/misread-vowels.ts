@@ -35,6 +35,7 @@ import type { Token } from './underlay-seat';
 import { rowWordSpans } from './underlay-tokens';
 import { wordKnown } from './underlay-language';
 import { colonsAsStops, endsWord } from './word-ends';
+import { misreadEnding } from './misread-endings';
 import RUNS from './letter-runs.json';
 
 const LETTER = /\p{L}/u;
@@ -285,6 +286,23 @@ export function repairMisreadVowels(tokens: readonly Token[], free: number | rea
 	const marks = now.map((t) => t.text.trim());
 	const startsMid = HYPHEN_AT_START.test(marks[0] ?? '') || now[0]?.longDash === true;
 	const endsMid = HYPHEN_AT_END.test(marks[marks.length - 1] ?? '') || now[now.length - 1]?.longDash === true;
+	// An ending that can be nothing else needs no count of notes (`misread-endings.ts`).
+	{
+		const spans = rowWordSpans(now);
+		const words = spans.map((w) => lettersOf(w.text));
+		spans.forEach((span, i) => {
+			if ((i === 0 && startsMid) || (i === spans.length - 1 && endsMid)) return;
+			if ((i > 0 && dashBetween(now, spans[i - 1], span)) || (i + 1 < spans.length && dashBetween(now, span, spans[i + 1]))) return;
+			const at = lettersAt(now, span.tokens);
+			if (at.length === 0 || (i > 0 && at[0].shown !== at[0].c)) return; // a capital inside the line is a name
+			const found = misreadEnding(words[i], isWord);
+			if (!found || (i > 0 && wordKnown(words[i - 1] + words[i], isWord) === true) || (i + 1 < words.length && wordKnown(words[i] + words[i + 1], isWord) === true)) return;
+			const l = at[found.index];
+			const repair: LetterRepair = { from: words[i], to: found.to, token: l.token, char: l.char, letter: found.letter };
+			now = withLetter(now, repair);
+			repairs.push(repair);
+		});
+	}
 	const excessAtFirst = excessNow();
 	if (excessAtFirst !== 0) {
 		const pieced = sewHalves(now, isWord, (span, word) => roundRepair(now, span, word, excessAtFirst, isWord));
