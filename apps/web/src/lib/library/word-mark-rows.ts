@@ -61,7 +61,7 @@ function validValue(kind: MarkKind, value: unknown): value is MarkValue {
 				(value.promotedFromClitic === undefined || typeof value.promotedFromClitic === 'boolean')
 			);
 		case 'yo':
-			return isObject(value) && typeof value.source === 'string' && SOURCES.includes(value.source);
+			return isObject(value) && typeof value.source === 'string' && SOURCES.includes(value.source) && (value.to === undefined || value.to === 'е' || value.to === 'ё');
 		case 'syllables':
 			return isObject(value) && Array.isArray(value.boundaries) && value.boundaries.every(isIndex);
 		case 'spot':

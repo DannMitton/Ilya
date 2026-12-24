@@ -63,12 +63,12 @@ export function lexicalGk(word: string, ipa: string, log: TranscriptionLogEntry[
   return mark(ipa.replace(/[kɡ]ʲ?(?=ˈ?k(ʲ?))/, (_m, soft: string) => (soft ? 'xʲ' : 'x')), ipa, log, 'lexicalGk');
 }
 
-/** The rewritten IPA, with the log's ⟨г⟩ entry made [x] and flagged, or the IPA untouched where nothing was rewritten. */
+/** The rewritten IPA, with the log's ⟨г⟩ entry given the same [x] or [xʲ] and flagged, or the IPA untouched where nothing was rewritten. */
 function mark(out: string, ipa: string, log: TranscriptionLogEntry[], flag: 'lexicalGk' | 'lexicalGch'): string {
   if (out === ipa) return ipa;
   const entry = log.find((e) => e.char === 'г');
   if (entry) {
-    entry.ipa = 'x';
+    entry.ipa = /xʲ(?=ˈ?k)/.test(out) ? 'xʲ' : 'x'; // мягкие, лёгким: [xʲ] before the soft [kʲ], as the line prints it (p. 240)
     entry.features[flag] = true;
   }
   return out;

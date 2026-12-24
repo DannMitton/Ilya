@@ -45,7 +45,7 @@ const storedWords = (page: Page) =>
 
 const field = (page: Page) => page.locator('textarea.text-input');
 
-/** LYRICS and not POEM: the one-song fallback has no key for the published poem. */
+/** POEM in the one-song fallback is `fallback-song.test.ts`'s. */
 const lyrics = (page: Page) => page.getByRole('tab', { name: 'LYRICS' }).click();
 
 test('the library is rebuilt on arrival, and the song typed next is there after a reload', async ({ page }) => {
