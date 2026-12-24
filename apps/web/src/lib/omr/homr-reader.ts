@@ -44,7 +44,7 @@ import type { ReadUnderlay, UnderlayPage } from './underlay-page';
 import { applyUnderlay } from './underlay-song';
 import { markUnreadBars, type BarRange } from './unread-bars';
 import { markExtenders } from './extend-convention';
-import { markCarriedWords, type SongCarried } from './carried-words';
+import { markCarriedWords, markNoteless, type SongCarried } from './carried-words';
 import type { KeptSystem } from './kept-bands';
 import { choosePathFor, type GpuLike, type PathChoice, type PreferredBackend } from './path-choice';
 import { describeError } from './underlay-reader';
@@ -482,6 +482,9 @@ export function makeReader(deps: ReaderDeps): Reader {
 			const marked = markCarriedWords(musicXml, carried); // and so do the words no note took (`carried-words.ts`)
 			musicXml = marked.xml;
 			if (marked.line) console.info(`[omr] underlay: ${marked.line}`);
+			const noteless = markNoteless(musicXml, carried);
+			musicXml = noteless.xml;
+			if (noteless.line) console.info(`[omr] underlay: ${noteless.line}`);
 		} catch (err) {
 			return { ok: false, error: 'join_failed', log: message(err) };
 		}

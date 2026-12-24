@@ -86,6 +86,7 @@
  * and resolve both vowels onto the one note; that is not built here.
  */
 
+import { VOWEL_LETTER as CYRILLIC_VOWEL } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
 import { openSyllabify } from '$lib/syllable-utils';
 import { SYNTACTIC_BREAK } from '$lib/syntactic-break';
@@ -135,6 +136,9 @@ export interface ScoreWord {
 	 * ones backward, leading ones forward), which is what such a syllable
 	 * does musically — it sustains its neighbour's vowel. This keeps slot
 	 * counts aligned with the engine's syllabification, which counts nuclei.
+	 *
+	 * An EMPTY slot is a syllable of the word that no note took (`NotelessSyllable`): the word keeps its count, so its other
+	 * syllables still resolve, and nothing is drawn for it.
 	 */
 	slots: string[][];
 	/**
@@ -172,10 +176,21 @@ export interface CarriedWord {
  * because `packages/score-parser/src/types.ts` is at its 1,000-line limit. It survives every function that derives a score by spread, the
  * way `dictionMarks` does (`types.ts`, of `dictionMarks`: "which spread the score and so keep this field").
  */
-export type ScoreWithUnseatedWords = ParsedScore & { unseatedWords?: readonly CarriedWord[] };
+export type ScoreWithUnseatedWords = ParsedScore & { unseatedWords?: readonly CarriedWord[]; notelessSyllables?: readonly NotelessSyllable[] };
+
+/**
+ * A syllable the print has and no note took, in a word whose other syllables are seated (N.204, row K-B1). It stands in its word just
+ * `before` the syllable on `eventId`, or just after it. It is in the word's `raw`, holds an empty slot, and has no cell.
+ */
+export interface NotelessSyllable {
+	eventId: string;
+	before: boolean;
+	text: string;
+}
 
 // QUEUE row 25: ѣ, і, and ѵ are vowels too, so a score printed in the old spelling («гѣ», «мір») counts the syllables the modern word has.
-export const CYRILLIC_VOWEL = /[аеёиоуыэюяѣіѵ]/iu;
+// The one list is `vowel-letters.ts` of `@ilya/dictionary`; this is the name this file's readers know it by.
+export { VOWEL_LETTER as CYRILLIC_VOWEL } from '@ilya/dictionary';
 
 export function cleanForAlignment(s: string): string {
 	// Letters and combining marks only (a score syllable can carry a
@@ -256,7 +271,7 @@ export function collectScoreWords(parsed: ParsedScore, verseNumber: number): Sco
 		// TAKEN BEFORE THE MERGE BELOW, which unshifts a vowelless syllable's
 		// events onto a neighbour's array and would otherwise put a borrowed
 		// event id at the head of the wrong cell.
-		const cells = cur.syls.map((s) => ({ eventId: s.events[0], text: s.text }));
+		const cells = cur.syls.filter((s) => s.events.length > 0).map((s) => ({ eventId: s.events[0], text: s.text }));
 		const slots: string[][] = [];
 		let leading: string[] = []; // events from vowelless syllables awaiting a nucleus
 		for (const s of cur.syls) {
@@ -280,6 +295,17 @@ export function collectScoreWords(parsed: ParsedScore, verseNumber: number): Sco
 		return word;
 	};
 
+	// The syllables no note took, for verse 1 alone, as `unseatedWords` are.
+	const noteless = verseNumber === 1 ? ((parsed as ScoreWithUnseatedWords).notelessSyllables ?? []) : [];
+	/** The syllable an event carries, with any that no note took on either side of it. */
+	const sylsAt = (ev: VocalLineEvent, text: string): { all: OpenWord['syls']; own: string[] } => {
+		const own = [ev.id];
+		const beside = (before: boolean) => noteless.filter((s) => s.eventId === ev.id && s.before === before).map((s) => ({ text: s.text, events: [] as string[] }));
+		return noteless.length === 0 ? { all: [{ text, events: own }], own } : { all: [...beside(true), { text, events: own }, ...beside(false)], own };
+	};
+	/** The last slot of a closed word that a note took: what a held note sustains. */
+	const lastSung = (w: ScoreWord | null): string[] | null => w?.slots.findLast((slot) => slot.length > 0) ?? null;
+
 	for (const ev of parsed.vocalLine) {
 		if (ev.type === 'rest') {
 			// Phonation stops; a melisma cannot cross a rest.
@@ -294,34 +320,33 @@ export function collectScoreWords(parsed: ParsedScore, verseNumber: number): Sco
 			if (sustain) sustain.push(ev.id);
 			continue;
 		}
+		const { all, own } = sylsAt(ev, syl.text);
 		switch (syl.type) {
 			case 'whole': {
 				close(); // defensive: an unterminated word ends here
-				cur = { syls: [{ text: syl.text, events: [ev.id] }] };
-				const w = close();
-				sustain = w && w.slots.length > 0 ? w.slots[w.slots.length - 1] : null;
+				cur = { syls: all };
+				sustain = lastSung(close());
 				break;
 			}
 			case 'start':
 				close(); // defensive: two starts in a row
-				cur = { syls: [{ text: syl.text, events: [ev.id] }] };
-				sustain = cur.syls[0].events;
+				cur = { syls: all };
+				sustain = own;
 				break;
 			case 'middle':
 			case 'end': {
 				if (!cur) {
 					// Defensive: a continuation with no open word starts one.
-					cur = { syls: [{ text: syl.text, events: [ev.id] }] };
+					cur = { syls: all };
 				} else {
-					cur.syls.push({ text: syl.text, events: [ev.id] });
+					cur.syls.push(...all);
 				}
-				sustain = cur.syls[cur.syls.length - 1].events;
+				sustain = own;
 				if (syl.type === 'end') {
-					const w = close();
 					// Point the sustain at the word's LAST surviving slot: a
 					// vowelless final syllable merged backward, so its events
 					// array is the one melisma notes must join.
-					sustain = w && w.slots.length > 0 ? w.slots[w.slots.length - 1] : null;
+					sustain = lastSung(close());
 				}
 				break;
 			}

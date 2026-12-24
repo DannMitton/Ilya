@@ -37,7 +37,7 @@ import { measureCount, voiceNotes } from './underlay-prepare';
 import { writeLyrics } from './underlay-words';
 import { mergeRanges, type BarRange } from './unread-bars';
 import type { KeptSystem, SystemWhy } from './kept-bands';
-import type { LeftOutAt, SongCarried } from './carried-words';
+import type { LeftOutAt, NotelessAt, SongCarried } from './carried-words';
 
 /** A part of the song that took no words: for the console, and the desk's measure. */
 export interface Unread {
@@ -125,14 +125,24 @@ export function applyUnderlay(xmls: readonly string[], pages: readonly (Underlay
 	// plus the no-break spaces it holds. A page of the piano alone, and a page not read, add none.
 	// Two running numbers: `weighted` offsets a place; `given` stays the raw count of words, because the guard compares it with
 	// `countLyricWords`, which counts a fused pair once (`carried-words.ts`).
-	const weight = (w: UnderlayPage['words'][number]) => 1 + w.syllables.reduce((n, s) => n + s.text.split(NBSP).length - 1, 0);
+	const weight = (w: UnderlayPage['words'][number]) => 1 + [...w.syllables, ...(w.noteless ?? [])].reduce((n, s) => n + s.text.split(NBSP).length - 1, 0);
 	const carried: LeftOutAt[] = [];
 	let given = 0;
+	// The syllables no note took, each beside a syllable that has one, by that syllable's place among the song's lyrics (`NotelessAt`).
+	const noteless: NotelessAt[] = [];
+	let lyrics = 0;
 	let weighted = 0;
 	pages.forEach((page, i) => {
 		if (!page || alone[i]) return;
 		for (const c of page.carried ?? []) carried.push({ at: weighted + page.words.slice(0, c.at).reduce((n, w) => n + weight(w), 0), text: c.text, far: c.far });
 		given += page.words.length;
+		// Lyrics are written on the notes in the notes' order, so a syllable's place is its note's place among the page's sung notes.
+		const order = new Map(page.words.flatMap((w) => w.syllables.map((s) => s.note)).sort((a, b) => a - b).map((note, k) => [note, lyrics + k]));
+		for (const w of page.words) {
+			const last = w.syllables.length - 1;
+			for (const s of w.noteless ?? []) noteless.push(s.before <= last ? { at: order.get(w.syllables[s.before].note)!, before: true, text: s.text } : { at: order.get(w.syllables[last].note)!, before: false, text: s.text });
+		}
+		lyrics += order.size;
 		weighted += page.words.reduce((n, w) => n + weight(w), 0);
 	});
 	const left = unread.length ? `; no words in ${unread.map((u) => `page ${u.page}${u.system === null ? '' : ` system ${u.system}`} (${range(u.bars)}, ${u.why})`).join(', ')}` : '';
@@ -145,6 +155,6 @@ export function applyUnderlay(xmls: readonly string[], pages: readonly (Underlay
 		unread,
 		unreadBars: writtenSystems > 0 ? mergeRanges(unread.map((u) => u.bars)) : [],
 		systems: kept,
-		...(carried.length > 0 ? { carried: { words: carried, given } } : {}),
+		...(carried.length > 0 || noteless.length > 0 ? { carried: { words: carried, given, ...(noteless.length > 0 ? { noteless, syllables: lyrics } : {}) } } : {}),
 	};
 }

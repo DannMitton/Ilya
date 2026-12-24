@@ -111,11 +111,23 @@ describe('foldVowelessSyllables: dividing the tokens of two vowels or more', () 
 		expect(texts(out.score).slice(0, 2)).toEqual(['Те', 'ни,']);
 	});
 
-	it('divides NOTHING where the named call finds fewer pieces than the vowels: «тѣни» has two nuclei to this test and one to the engine, so it keeps its note and the place is counted', () => {
-		const score = scoreOf(note('a', syl('тѣни')), note('b', syl('я')));
-		const out = foldVowelessSyllables(score);
-		expect(out.score).toBe(score);
-		expect(out.verses[0].undivided.map((p) => p.text)).toEqual(['тѣни']);
+	// Until N.204's row K-B1 «тѣни» kept its two vowels on one note, because the engine was shown the ѣ and does not count it.
+	it('divides a word in the old spelling: «тѣни» has two vowels, and takes two notes', () => {
+		const out = foldVowelessSyllables(scoreOf(note('a', syl('тѣни')), note('b', syl('я'))));
+		expect(texts(out.score)).toEqual(['тѣ', 'ни']);
+		expect(out.verses[0].overflow.map((p) => p.text)).toEqual(['я']);
+		expect(out.verses[0].undivided).toEqual([]);
+	});
+
+	it('moves nothing in a score read from a print: the first syllable keeps the note, and the rest have none', () => {
+		const events = [note('a', syl('ющем', 1, { type: 'middle' })), note('b', syl('ся', 1, { type: 'end' })), note('c', syl('серд', 1, { type: 'start' })), note('d', syl('це', 1, { type: 'end' }))];
+		const typed = foldVowelessSyllables(scoreOf(...events));
+		expect(texts(typed.score)).toEqual(['ю', 'щем', 'ся', 'серд']);
+		const print = foldVowelessSyllables(scoreOf(...events), new Set(), true);
+		expect(texts(print.score)).toEqual(['ю', 'ся', 'серд', 'це']);
+		expect(types(print.score)).toEqual(['middle', 'end', 'start', 'end']);
+		expect(print.noteless).toEqual([{ eventId: 'a', text: 'щем' }]);
+		expect(print.verses[0].overflow).toEqual([]);
 	});
 
 	it('counts on NFC: «й» written as two code points is no second vowel, so «мой» is one syllable and nothing moves', () => {
