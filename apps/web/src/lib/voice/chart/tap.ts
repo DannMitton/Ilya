@@ -9,10 +9,8 @@
  */
 import type { Vowel } from '../engine/types';
 import { VOWELS } from '../engine/types';
-import { project, type View } from './geometry';
+import { project, SEMITONE, type View } from './geometry';
 import type { PlaceholderDot, SungDot, Zone } from './zones';
-
-const SEMITONE = Math.log(2) / 12;
 
 /**
  * The reach of a tap around a dot, in CSS pixels (N.204 item 6). DESK DEFAULT, Dann's to strike. It derives from the 44 px touch floor (the same floor as

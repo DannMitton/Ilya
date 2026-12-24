@@ -55,6 +55,7 @@
 	import { readingClef } from '$lib/score/clef-choice';
 	import { t, type Language } from '$lib/i18n';
 	import { isPersonal, isSung, stableCore } from '$lib/voice/engine/sung';
+	import { TOUR_ORDER } from '$lib/voice/chart/tour';
 	import type { Vowel, CalibratedFormant, VoiceCharacteristics } from '$lib/voice/engine/types';
 	import { buildMarkupLegend } from '$lib/melody/legend';
 	import {
@@ -438,17 +439,13 @@
 	// dodge elision: a bare "de {voice}" breaks on a vowel-initial name
 	// ("d’Anne", not "de Anne"). Dann's ruling, 2026-08-11.
 
-	// The roster's canonical display order (wizard spec v1 §2: the seven
-	// defaults in the fixed counterclockwise order, then the three optional
-	// vowels), so the trio lists provisional vowels in the same order the
-	// singer sees them in the workshop roster.
-	const ROSTER_ORDER: Vowel[] = ['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u', 'ɨ', 'ɪ', 'ʌ'];
+	// Every roster list below is in the tour's order (`TOUR_ORDER`), the one the singer meets.
 
 	// The provisional roster still reads capture STATUS: it names which vowels
 	// the singer may want to re-take. That is a different question from what
 	// the singer sampled, which the status line counts (`sampledVowels`, §B.2).
 	let provisionalVowels = $derived(
-		ROSTER_ORDER.filter((g) => isSung(formants[g]) && formants[g]?.reading === 'provisional')
+		TOUR_ORDER.filter((g) => isSung(formants[g]) && formants[g]?.reading === 'provisional')
 	);
 
 	/**
@@ -561,7 +558,7 @@
 	 * values the singer never gave. This line prints on a page with no score, where
 	 * no marks are drawn for the count to match.
 	 */
-	const sampledVowels = $derived(ROSTER_ORDER.filter((g) => isSung(formants[g])));
+	const sampledVowels = $derived(TOUR_ORDER.filter((g) => isSung(formants[g])));
 
 	// ── Vocal reading octave (denigma treble-8vb repair) ─────────────────
 	// A treble-notated lower-voice line arrives an octave too high (denigma flattens the octave clef). The

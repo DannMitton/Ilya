@@ -15,7 +15,7 @@
 	import type { PlaceholderDot, SungDot, Zone } from './zones';
 	import { zoneColour } from './colours';
 	import { placeLabels, type LabelAnchor } from './labels';
-	import { barAcross } from './tap';
+	import { barAcross, zoneEllipse } from './tap';
 
 	let {
 		view,
@@ -49,19 +49,14 @@
 	} = $props();
 
 	const r1 = (n: number) => Math.round(n * 10) / 10;
-	const SEMITONE = Math.log(2) / 12;
 	const PERSONAL: readonly Vowel[] = ['ɪ', 'ɨ', 'a', 'ʌ'];
 
 	const ellipses = $derived(
 		zones.map((z) => {
-			const c = project(view, width, height, Math.sqrt(z.f1Low * z.f1High), z.f2Centre);
-			const spanU = view.u0 - view.u1;
-			const spanV = view.v1 - view.v0;
-			const rx = (width * z.f2HalfSpanSemitones * SEMITONE) / spanU;
-			const ry = (height * (Math.log(z.f1High) - Math.log(z.f1Low))) / 2 / spanV;
+			const { cx, cy, rx, ry } = zoneEllipse(z, view, width, height);
 			// Board D's opacities: 0.24 for a Bozeman zone, 0.30 for a personal one on the guard's window, 0.15 on a placeholder; 0.5 when active.
 			const op = z.vowel === active ? 0.5 : PERSONAL.includes(z.vowel) ? (z.basis === 'guard' ? 0.3 : 0.15) : 0.24;
-			return { vowel: z.vowel, cx: r1(c.x), cy: r1(c.y), rx: r1(rx), ry: r1(ry), fill: zoneColour(z.vowel), op };
+			return { vowel: z.vowel, cx: r1(cx), cy: r1(cy), rx: r1(rx), ry: r1(ry), fill: zoneColour(z.vowel), op };
 		})
 	);
 	// The lines stay as dense as `gridTicks` makes them; a number that would run into another, an axis word, or the frame is not drawn (Step 2).
