@@ -5378,7 +5378,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		}
 
 		.main-content {
-			height: 100vh;
+			height: 100%; /* Lane 192: was 100vh, which ran one header past the window and left PRINT under the pull. */
 			overflow: auto;
 			/* N.73 C2: the horizontal padding IS the gutter, so the page below
 			   fills what is left and lands on the viewport width less twice
