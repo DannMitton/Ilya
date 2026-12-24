@@ -37,10 +37,10 @@
 	.speaking {
 		margin-bottom: 0.6rem;
 		padding: 0.6rem 0.9rem;
-		border: 1px solid var(--ink-primary, #1a1612);
+		border: 1px solid var(--ink-primary);
 		border-radius: 4px;
-		background: var(--paper-cream, #f0ebe0);
-		color: var(--ink-primary, #1a1612);
+		background: var(--paper-cream);
+		color: var(--ink-primary);
 		font-size: 0.85rem;
 		line-height: 1.4;
 	}
