@@ -9,12 +9,12 @@
  */
 import { describe, expect, it } from 'vitest';
 import { extenderArm, looksOn, scanStamp } from './underlay-switch';
-import { PAGE_INK, READER_STAMP, UNDERLAY_READER } from './stamp';
+import { BAR_READER, PAGE_INK, READER_STAMP, UNDERLAY_READER } from './stamp';
 import { isCurrent, restoreScan } from './restore';
 import type { OmrReadResult } from './homr-reader';
 
 /** The stamp every scan stored before step 8a carries: the homr reader alone. */
-const HOMR_ONLY = READER_STAMP.replace(`+${UNDERLAY_READER}+${PAGE_INK}`, '');
+const HOMR_ONLY = READER_STAMP.replace(`+${UNDERLAY_READER}+${PAGE_INK}+${BAR_READER}`, '');
 
 describe('extenderArm (row 181 step 8a)', () => {
 	it('is off unless the address says ?extender=a or ?extender=b', () => {
@@ -37,7 +37,7 @@ describe('looksOn (row 181: the measure switch for the second look)', () => {
 describe('scanStamp', () => {
 	it('is the one stamp, naming both readers, whatever the address says', () => {
 		expect(scanStamp()).toBe(READER_STAMP);
-		expect(scanStamp()).toBe(`${HOMR_ONLY}+${UNDERLAY_READER}+${PAGE_INK}`);
+		expect(scanStamp()).toBe(`${HOMR_ONLY}+${UNDERLAY_READER}+${PAGE_INK}+${BAR_READER}`);
 		expect(HOMR_ONLY).not.toBe(READER_STAMP);
 	});
 });

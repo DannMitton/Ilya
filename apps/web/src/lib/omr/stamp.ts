@@ -67,8 +67,14 @@ export const UNDERLAY_READER = 'underlay@9';
  */
 export const PAGE_INK = 'ink@1';
 
-/** What a kept reading is stamped with: the homr reader, the underlay reader, and the page ink together (`homr-web@V/model+underlay@N+ink@N`). */
-export const READER_STAMP = `homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}+${PAGE_INK}`;
+/**
+ * How a bar that does not add up is settled before the reading is kept (`join-pages.ts`). `bars@1` is lane 195: a metre change the piano's
+ * staves show, a duplet by the mark over it, a sign read as a note, and a missed dot. A reading kept before it is read again once.
+ */
+export const BAR_READER = 'bars@1';
+
+/** What a kept reading is stamped with: the homr reader, the underlay reader, the page ink, and the bar reader together (`homr-web@V/model+underlay@N+ink@N+bars@N`). */
+export const READER_STAMP = `homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}+${PAGE_INK}+${BAR_READER}`;
 
 /** A scan's reading, kept with the song: homr's joined MusicXML and the reader that made it. */
 export interface KeptReading {

@@ -116,7 +116,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import TempoControl from '$lib/tempo/TempoControl.svelte';
 	import { tempoUi } from '$lib/tempo/tempo-ui.svelte';
 	import { clefUi } from '$lib/score/clef-ui.svelte';
-	import PieceKeyLine from '$lib/melody/PieceKeyLine.svelte';
 	import { currentGuideAnchor } from '$lib/guide-anchors';
 	import CalibrationWizard from '$lib/voice/CalibrationWizard.svelte';
 	import VoicePane from '$lib/components/Drawer/VoicePane.svelte';
@@ -987,15 +986,15 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// (`score/rebar.ts`), so the loupe, the dock, and the page all look at one line and one list of bars.
 		return { ...ing, result: { ...ing.result, score: layer.score ?? ing.result.score } };
 	});
-	/* N.94, the Transposition ruler: the Piece band opens it and it floats over
+	/* N.94, the Transposition ruler: the KEY receipt opens it and it floats over
 	   Markup. Its state and wiring are `transposition-ruler-state.svelte.ts`. */
 	const keyRuler = transpositionRulerState(
 		() => doc,
 		() => correctedScore?.result.score,
 		() => destination === 'studio' && studioDocument === 'markup',
-		() => handleTabChange('markup'),
+		() => { if (!(destination === 'studio' && studioDocument === 'markup')) handleTabChange('markup'); },
 		() => isPhone,
-		() => { if (isPhone) loupeOpen = false; stepAside(); }, // lane 201: on a phone the Loupe lies over the ruler's own keys
+		() => { if (isPhone) loupeOpen = false; stepAside(); }, // QUEUE 223: on a phone the drawer lowers, so the page shows. Lane 201: the Loupe lies over the ruler's own keys
 	);
 	// Row 48: the tempo control reads and writes the song's own tempo; the Insights sentence and the Input receipt open it.
 	tempoUi.bind(() => doc, () => correctedScore?.result.score);
@@ -3902,7 +3901,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     component that authors the markup. -->
 					<p class="markup-provenance" title={arrangerProvenance}>{arrangerProvenance}</p>
 				{/if}
-				{#if INCLUDE_MARKUP_INSIGHTS}<PieceKeyLine {keyRuler} {language} />{/if}
 			{/snippet}
 			<!-- THE CALIBRATION TAKEOVER (N.73 S3 ship one). The wizard MOVED
 			     here from the old shane panel; not one line of it is rewritten. Its
@@ -3992,6 +3990,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					poemFromScore={poemFromScore || derivedPoem !== ''}
 					onfile={(file) => void uploaderEl?.take(file)}
 					onclearscore={handleClearScore}
+					keyRuler={INCLUDE_MARKUP_INSIGHTS ? keyRuler : undefined}
 				>
 					{#snippet sourceScore()}
 						{#if INCLUDE_MARKUP_INSIGHTS}
