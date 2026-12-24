@@ -45,22 +45,23 @@
  */
 
 import { closingBarlineStrokeX } from './barline-geometry';
-import type { Fraction, NoteBase, ParsedScore, Pitch, TimeSignature, VocalLineEvent } from './types';
+import type { NoteBase, ParsedScore, Pitch, TimeSignature, VocalLineEvent } from './types';
 import type { AnalyzedEvent, AnalyzedScore } from './analysis-types';
 import { smuflFontSizePx, type PreparedSmuflFont, type RequiredGlyphName } from './smufl-metadata';
 import { chooseClef, type RenderClef } from './clef-select';
 import { drawMarkings, type MarkingsResult } from './markings';
-import { escAttr, escText, isReadScan } from './printed-marks';
-import { bracketMarkup, bracketSpan, type BracketRec } from './tuplet-bracket';
+import { escAttr, escText, isReadScan, type TieAcross } from './printed-marks';
+import { bracketMarkup, bracketSpan, tupletIsFull, type BracketRec } from './tuplet-bracket';
 import { clipRun } from './tacet-run';
 import { drawDerivedSlurs, drawPrintedSlurs, drawTies, planPrintedSlurs, type ArcCtx } from './ties-and-slurs';
 import { estimateCyrillicWidthPx, estimateIpaWidthPx } from './underlay-widths';
 import { breakText, splitBreak, underlayHalves } from './break-mark';
 import { placeholderMark, rotatedEllipseHeight } from './placeholder-mark';
 import { CROSSING_RING_HEADROOM, CROSSING_RING_REACH } from './ring-geometry';
-import { drawGrace, graceGroupsOf, graceRoom, GRACE_SCALE, type GraceMetrics } from './grace-draw';
+import { beatIndexOf } from './beam-beats';
+import { drawGrace, graceGroupsOf, graceRoom, GRACE_SCALE, type GraceFlag, type GraceMetrics } from './grace-draw';
 import { keyChangeLayout, keyChangeMarkup, keyChangeRoom, doubleBarExtraPx, thinBarPx, KEY_CHANGE_CLEAR_SP, type KeyChangeGlyph, type KeyChangeLayout } from './key-change';
-import { outgoingKeyAfter, accidentalDrawn, accidentalStateAtEndOf, advanceAccidentalState, carryIntoMeasure, FLAT_ORDER, keyDeclaredAt, keyInForce, keySignatureAlter, newAccidentalCarry, SHARP_ORDER, type AccidentalCarry } from './accidental-carry';
+import { outgoingKeyAfter, accidentalDrawn, accidentalStateAtEndOf, carryIntoMeasure, graceAccidentalDrawn, FLAT_ORDER, keyDeclaredAt, keyInForce, keySignatureAlter, newAccidentalCarry, SHARP_ORDER, type AccidentalCarry, type AccidentalDrawn } from './accidental-carry';
 export { accidentalKey, accidentalStateAtEndOf, advanceAccidentalState, carryIntoMeasure, newAccidentalCarry, type AccidentalCarry, type AccidentalMark } from './accidental-carry';
 
 /**
@@ -411,12 +412,14 @@ export interface StaffRenderOptions {
    * it with no end of their own on it (`slursThrough`); named by their start event.
    */
   slurThrough?: ReadonlyArray<{ id: string; placement?: 'above' | 'below' }>;
+  /** The notes on the systems either side that this slice's first and last notes are tied to (`tiesAcross`). */
+  tieAcross?: TieAcross;
 }
 
 // `finalBarline` joins font/clef/ipaPreview in the Omit: it is read straight
 // off `options` rather than defaulted here, and leaving it out of the Omit
 // makes `Required` demand a default that would be meaningless.
-const DEFAULTS: Required<Omit<StaffRenderOptions, 'font' | 'clef' | 'ipaPreview' | 'withheldIpa' | 'cyrPreview' | 'sylTypePreview' | 'melismaPreview' | 'finalBarline' | 'breakRunsAt' | 'targetWidth' | 'incomingAccidentals' | 'incomingTimeSignature' | 'outgoingKeySignature' | 'outgoingDoubleBar' | 'runOnTieSp' | 'printedSlurs' | 'slurAcross' | 'slurThrough'>> = {
+const DEFAULTS: Required<Omit<StaffRenderOptions, 'font' | 'clef' | 'ipaPreview' | 'withheldIpa' | 'cyrPreview' | 'sylTypePreview' | 'melismaPreview' | 'finalBarline' | 'breakRunsAt' | 'targetWidth' | 'incomingAccidentals' | 'incomingTimeSignature' | 'outgoingKeySignature' | 'outgoingDoubleBar' | 'runOnTieSp' | 'printedSlurs' | 'slurAcross' | 'slurThrough' | 'tieAcross'>> = {
   staffMidY: 96,
   lineGap: 12,
   // N.139: the stave's own left edge, flush with the system's. DESK DEFAULT.
@@ -854,7 +857,7 @@ function keyStepFor(options: StaffRenderOptions): (kind: KeyChangeGlyph['kind'])
 /** N.187: the widths grace notes need, from the same metrics the sung notes use. */
 function graceMetricsFor(options: StaffRenderOptions): GraceMetrics {
   const M = inkMetrics(options);
-  return { lineGap: M.lineGap, headW: 2 * M.headHalfW('quarter'), accW: M.accidentalW, accGap: ACC_GAP_PX };
+  return { lineGap: M.lineGap, headW: 2 * M.headHalfW('quarter'), accW: (alter, drawn) => (drawn === 'parens' ? M.parensW(alter) : M.accidentalW(alter)), accGap: ACC_GAP_PX };
 }
 
 /** N.192: the px a system ending at `toMeasure` adds for its courtesy key signature (0 where its next bar keeps the key). `sliceWidth` adds it. */
@@ -1612,7 +1615,7 @@ export function layoutColumns(
     let beforeRoom = 0;
     if (gg?.before.length) {
       carryIntoMeasure(carry, turningAcc, ev.measureIndex);
-      beforeRoom = graceRoom(gg.before, gg.before.map((g) => advanceAccidentalState(g.pitch, carry.fifths, carry.measureAcc, carry.prevMeasureAcc) !== 'none'), gm);
+      beforeRoom = graceRoom(gg.before, gg.before.map((g) => graceAccidentalDrawn(g, carry)), gm);
     }
     /* MEASURED BEFORE THE ADVANCE IS SPENT, and every column is measured even
        where its advance is not: the carry has to see every note in order or the
@@ -1632,7 +1635,7 @@ export function layoutColumns(
       advance = 0;
     }
     let afterRoom = 0;
-    if (gg?.after.length) afterRoom = graceRoom(gg.after, gg.after.map((g) => advanceAccidentalState(g.pitch, carry.fifths, carry.measureAcc, carry.prevMeasureAcc) !== 'none'), gm);
+    if (gg?.after.length) afterRoom = graceRoom(gg.after, gg.after.map((g) => graceAccidentalDrawn(g, carry)), gm);
     // The first column has the head's run-in to spend (at least a space, the loupe's own); a later one takes the room whole, and a bar's barline stands that much further left.
     const first = columns.length === 0 && owedByTacet === 0 && !prevEv;
     if (beforeRoom) {
@@ -1690,21 +1693,6 @@ const BEAM_GAP = 7;      // primitive-mode spacing between beam levels
 const BEAM_STUB = 9;     // length of a partial (stub) beam
 const MAX_BEAM_SLOPE = 0.18; // px of rise per px of run, clamped
 
-/**
- * Beat length in whole-note units, for beam grouping. Compound metres
- * (6/8, 9/8, 12/8) group by the dotted beat; simple metres by denominator.
- */
-function beatFraction(ts: TimeSignature): Fraction {
-  const compound = ts.beatType >= 8 && ts.beats % 3 === 0 && ts.beats > 3;
-  return { numerator: compound ? 3 : 1, denominator: ts.beatType };
-}
-
-/** 0-based index of the beat containing a rhythmic position. */
-function beatIndexOf(pos: Fraction, ts: TimeSignature): number {
-  const b = beatFraction(ts);
-  return Math.floor((pos.numerator * b.denominator) / (pos.denominator * b.numerator));
-}
-
 /** Render the analysed vocal line to a standalone SVG string. */
 export function renderAnalyzedStaff(
   parsed: ParsedScore,
@@ -1741,6 +1729,17 @@ export function renderAnalyzedStaff(
     const g = smufl!.glyph(name);
     const gx = anchorLeft ? x : x - sp(g.widthSp / 2) * scale;
     return `<text x="${round2(gx)}" y="${round2(y)}" font-size="${scale === 1 ? glyphSize : round2(glyphSize * scale)}px" font-family="${escAttr(o.fontFamily)}" fill="${fill}">${g.char}</text>`;
+  };
+  /** A7: an accidental in parentheses, its left edge at `x`: the face's one glyph, else the sign between the registry parentheses, abutting. */
+  const parensAt = (alter: number, x: number, y: number, scale = 1): string[] => {
+    const one = smufl!.parens?.(alter);
+    if (one) return [`<text x="${round2(x)}" y="${round2(y)}" font-size="${scale === 1 ? glyphSize : round2(glyphSize * scale)}px" font-family="${escAttr(o.fontFamily)}" fill="#1a1612">${one.char}</text>`];
+    let left = x;
+    return (['accidentalParensLeft', ACCIDENTAL_SMUFL[alter], 'accidentalParensRight'] as const).map((name) => {
+      const at = left;
+      left += sp(smufl!.glyph(name).widthSp) * scale;
+      return glyphAt(name, at, y, '#1a1612', true, scale);
+    });
   };
   const headNameFor = headNameOf;
 
@@ -2179,7 +2178,7 @@ export function renderAnalyzedStaff(
   }
 
   // ── Tuplet pass: bracket runs of identical tuplet info ──
-  // Chunked by `actualNotes` (adjacent same-ratio groups split correctly);
+  // Closed when its written values fill it (`tupletIsFull`), so a quarter and an eighth are a whole triplet;
   // rests inside a tuplet belong to its bracket. Standard black ink: the
   // appendix sample's blue is engraving cosmetics (Dann, 2026-07-12).
   const brackets: BracketRec[] = [];
@@ -2223,11 +2222,11 @@ export function renderAnalyzedStaff(
     for (const p of placed) {
       const t = p.ev.duration.tuplet;
       if (!t) { emit(); continue; }
-      const key = `${p.ev.measureIndex}|${t.actualNotes}:${t.normalNotes}:${t.normalType}`;
+      const key = `${p.ev.measureIndex}|${t.actualNotes}:${t.normalNotes}`;
       if (key !== runKey) emit();
       runKey = key;
       run.push(p);
-      if (run.length === t.actualNotes) emit();
+      if (tupletIsFull(run)) emit();
     }
     emit();
   }
@@ -2533,11 +2532,13 @@ export function renderAnalyzedStaff(
     yFor,
     staffTop,
     staffBottom,
-    glyph: (name: 'noteheadBlack' | 'flag8thUp' | 'flag16thUp', x: number, y: number, anchorLeft: boolean) => glyphAt(name, x, y, '#1a1612', anchorLeft, GRACE_SCALE),
-    acc: (alter: number, x: number, y: number) =>
-      smufl
-        ? ACCIDENTAL_SMUFL[alter] && glyphAt(ACCIDENTAL_SMUFL[alter], x, y, '#1a1612', true, GRACE_SCALE)
-        : ACCIDENTAL_GLYPH[alter] && `<text x="${x}" y="${round2(y + 4 * GRACE_SCALE)}" font-size="${round2(15 * GRACE_SCALE)}" fill="#1a1612">${ACCIDENTAL_GLYPH[alter]}</text>`,
+    glyph: (name: 'noteheadBlack' | GraceFlag, x: number, y: number, anchorLeft: boolean) => glyphAt(name, x, y, '#1a1612', anchorLeft, GRACE_SCALE),
+    acc: (alter: number, x: number, y: number, drawn: AccidentalDrawn): string[] => {
+      const name = ACCIDENTAL_SMUFL[alter];
+      if (smufl && name) return drawn === 'parens' ? parensAt(alter, x, y, GRACE_SCALE) : [glyphAt(name, x, y, '#1a1612', true, GRACE_SCALE)];
+      const g = smufl ? undefined : ACCIDENTAL_GLYPH[alter];
+      return g ? [`<text x="${x}" y="${round2(y + 4 * GRACE_SCALE)}" font-size="${round2(15 * GRACE_SCALE)}" fill="#1a1612">${drawn === 'parens' ? `(${g})` : g}</text>`] : [];
+    },
     stemT: smufl ? round2(sp(ed!.stemThickness)) : 1.5,
     beamT: smufl ? round2(sp(ed!.beamThickness) * GRACE_SCALE) : 2.8,
     slurT: smufl ? round2(sp(ed!.slurMidpointThickness) * 0.5) : 1.2,
@@ -2547,13 +2548,14 @@ export function renderAnalyzedStaff(
     headHalfH: smufl ? sp((smufl.glyph('noteheadBlack').bBoxNE[1] - smufl.glyph('noteheadBlack').bBoxSW[1]) / 2) * GRACE_SCALE : 4.6 * GRACE_SCALE,
   };
   const drawGraces = (list: typeof parsed.graceNotes & object, after: boolean, anchor: number, nx: number, ny: number): void => {
-    const marks = list.map((g) => advanceAccidentalState(g.pitch, carry.fifths, carry.measureAcc, carry.prevMeasureAcc) !== 'none');
+    const marks = list.map((g) => graceAccidentalDrawn(g, carry));
     const drawn = drawGrace(list, marks, after, anchor, { x: nx, y: ny }, graceDraw);
     parts.push(...drawn.markup);
     highestInk = Math.min(highestInk, drawn.highest);
     lowestInk = Math.max(lowestInk, drawn.lowest);
   };
   let afterGrace: (() => void) | null = null;
+  let openAccLeft: number | undefined; // the first note's own accidental, left edge: a tie from the system before stops short of it
   for (const { ev, x: nx, newMeasure, meter, meterRoom, key, graceLeft, graceRight } of placed) {
     afterGrace?.();
     afterGrace = null;
@@ -2680,6 +2682,7 @@ export function renderAnalyzedStaff(
          the same pixel it always did. */
       const accW = M.accidentalW(pitch.alter);
       const gx = Math.max(nx - headHalfW - ACC_GAP_PX - accW, newMeasure ? (smufl ? nx - 16 : nx - 13) : -Infinity);
+      if (ev === placed[0].ev) openAccLeft = gx;
       if (smufl) {
         const name = ACCIDENTAL_SMUFL[pitch.alter];
         if (name) parts.push(partOfEvent(glyphAt(name, gx, y, '#1a1612', true), ev.id));
@@ -2711,14 +2714,8 @@ export function renderAnalyzedStaff(
       if (smufl && name) {
         const w = M.parensW(pitch.alter);
         const gx = Math.max(nx - headHalfW - ACC_GAP_PX - w, newMeasure ? nx - 16 : -Infinity);
-        const one = smufl.parens?.(pitch.alter);
-        if (one) parts.push(partOfEvent(`<text x="${round2(gx)}" y="${round2(y)}" font-size="${glyphSize}px" font-family="${escAttr(o.fontFamily)}" fill="#1a1612">${one.char}</text>`, ev.id));
-        else {
-          const wL = sp(smufl.glyph('accidentalParensLeft').widthSp);
-          parts.push(partOfEvent(glyphAt('accidentalParensLeft', gx, y, '#1a1612', true), ev.id));
-          parts.push(partOfEvent(glyphAt(name, gx + wL, y, '#1a1612', true), ev.id));
-          parts.push(partOfEvent(glyphAt('accidentalParensRight', gx + wL + sp(smufl.glyph(name).widthSp), y, '#1a1612', true), ev.id));
-        }
+        if (ev === placed[0].ev) openAccLeft = gx;
+        for (const part of parensAt(pitch.alter, gx, y)) parts.push(partOfEvent(part, ev.id));
       } else if (!smufl) {
         // Primitive mode has no font to measure, so it brackets with the
         // ordinary parentheses it already draws text with.
@@ -3066,6 +3063,7 @@ export function renderAnalyzedStaff(
     }
   }
 
+  (afterGrace as (() => void) | null)?.(); // N.187: the last note's after-grace, before the words' height is settled
   // ── Markings, printed slurs, ties, derived slur (N.188) ──
   // Markings first: a slur lifts over a mark standing between it and its head
   // (Gould r70, as the project's extraction words it), so it must see them.
@@ -3085,6 +3083,8 @@ export function renderAnalyzedStaff(
     staffTop,
     staffBottom,
     contentLeft: head.contentLeft,
+    headRight: head.meterInk ? head.meterRight : head.ksEnd,
+    openAccLeft,
     contentRight,
     arcInk,
     lowestInk,
@@ -3126,7 +3126,7 @@ export function renderAnalyzedStaff(
   const slurredBelowIdx = new Set<number>();
   const printedPlans = planPrintedSlurs(arcCtx, options.slurAcross ?? new Set<string>(), options.slurThrough ?? [], marks, brackets, beamLow, slurredIdx, slurredBelowIdx);
 
-  const tiesOut = drawTies(arcCtx, slurredIdx, slurredBelowIdx);
+  const tiesOut = drawTies(arcCtx, slurredIdx, slurredBelowIdx, options.tieAcross);
   parts.push(...tiesOut.parts);
   widen(tiesOut);
   const derivedOut = drawDerivedSlurs(arcCtx, melismaSpans);
@@ -3279,7 +3279,6 @@ export function renderAnalyzedStaff(
     highestInk = Math.min(highestInk, b.yBr);
   }
 
-  (afterGrace as (() => void) | null)?.(); // N.187: the last note's after-grace
   // Final barline.
   // The right-hand barline, at the stave's end. Ordinary weight on every
   // system; the thin-plus-thick pair of Gould r96 only where the piece ends,

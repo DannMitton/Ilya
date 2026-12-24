@@ -13,6 +13,7 @@
  * calls it. The room a group takes (`graceRoom`) is computed here and used by BOTH `layoutColumns`
  * (so `sliceWidth` and the drawing agree) and the draw loop, from the same marks, so the two cannot differ.
  */
+import type { AccidentalDrawn } from './accidental-carry';
 import type { GraceNote } from './grace';
 import type { NoteBase } from './types';
 import { escAttr } from './printed-marks';
@@ -49,8 +50,8 @@ export interface GraceMetrics {
   lineGap: number;
   /** Full-size black notehead's width. */
   headW: number;
-  /** A full-size accidental's width (0 where the alteration has no glyph). */
-  accW: (alter: number) => number;
+  /** A full-size accidental's width, its parentheses included where it draws in them (0 where the alteration has no glyph). */
+  accW: (alter: number, drawn: AccidentalDrawn) => number;
   /** The accidental-to-head gap, as full-size notes use. */
   accGap: number;
 }
@@ -58,19 +59,22 @@ export interface GraceMetrics {
 const flagged = (b: NoteBase): boolean => b !== 'whole' && b !== 'breve' && b !== 'half' && b !== 'quarter';
 
 /** One grace note's slot: its accidental (where one draws), its head, and a flag's room where it is a lone flagged note. */
-function slotOf(g: GraceNote, mark: boolean, lone: boolean, m: GraceMetrics): { acc: number; head: number; width: number } {
-  const acc = mark ? (m.accW(g.pitch.alter) + m.accGap) * GRACE_SCALE : 0;
+function slotOf(g: GraceNote, mark: AccidentalDrawn, lone: boolean, m: GraceMetrics): { acc: number; head: number; width: number } {
+  const acc = mark !== 'none' ? (m.accW(g.pitch.alter, mark) + m.accGap) * GRACE_SCALE : 0;
   const head = m.headW * GRACE_SCALE;
   const flag = lone && flagged(g.base) ? m.lineGap * 0.8 * GRACE_SCALE : 0;
   return { acc, head, width: acc + head + flag + m.lineGap * GRACE_GAP_SP };
 }
 
 /** The room a group takes, in px, from the left of its first slot to its principal's ink. 0 for no group. */
-export function graceRoom(group: readonly GraceNote[], marks: readonly boolean[], m: GraceMetrics): number {
+export function graceRoom(group: readonly GraceNote[], marks: readonly AccidentalDrawn[], m: GraceMetrics): number {
   if (group.length === 0) return 0;
   const lone = group.length === 1;
   return group.reduce((t, g, i) => t + slotOf(g, marks[i], lone, m).width, 0) + m.lineGap * GRACE_CLEAR_SP;
 }
+
+/** The flags a lone grace note can carry, stem up. */
+export type GraceFlag = 'flag8thUp' | 'flag16thUp' | 'flag32ndUp';
 
 /** What the draw loop supplies: positions, markers, and the page's own glyph and ink helpers. */
 export interface GraceDraw {
@@ -79,9 +83,9 @@ export interface GraceDraw {
   staffTop: number;
   staffBottom: number;
   /** One glyph at grace size, `x` its left edge. */
-  glyph: (name: 'noteheadBlack' | 'flag8thUp' | 'flag16thUp', x: number, y: number, anchorLeft: boolean) => string;
-  /** An accidental at grace size, its left edge at `x`: a SMuFL glyph, or the primitive text run where no font is loaded. */
-  acc: (alter: number, x: number, y: number) => string | undefined;
+  glyph: (name: 'noteheadBlack' | GraceFlag, x: number, y: number, anchorLeft: boolean) => string;
+  /** An accidental at grace size, its left edge at `x`: a SMuFL glyph, or the primitive text run where no font is loaded; empty where the alteration has no glyph. */
+  acc: (alter: number, x: number, y: number, drawn: AccidentalDrawn) => string[];
   stemT: number;
   beamT: number;
   slurT: number;
@@ -109,7 +113,7 @@ export interface GraceDrawn {
  */
 export function drawGrace(
   group: readonly GraceNote[],
-  marks: readonly boolean[],
+  marks: readonly AccidentalDrawn[],
   after: boolean,
   anchorX: number,
   principal: { x: number; y: number },
@@ -141,9 +145,8 @@ export function drawGrace(
       out.push(`<line x1="${round(cx - ledgerHalf)}" y1="${round(ly)}" x2="${round(cx + ledgerHalf)}" y2="${round(ly)}" stroke="#3a352f" stroke-width="1"/>`);
     for (let ly = d.staffBottom + m.lineGap; ly <= y + 0.01 && y > d.staffBottom + 0.01; ly += m.lineGap)
       out.push(`<line x1="${round(cx - ledgerHalf)}" y1="${round(ly)}" x2="${round(cx + ledgerHalf)}" y2="${round(ly)}" stroke="#3a352f" stroke-width="1"/>`);
-    if (marks[i]) {
-      const acc = d.acc(g.pitch.alter, round(x), y);
-      if (acc) out.push(acc.replace(/^<(\w+) /, (_m, tag: string) => `<${tag} data-of-event="${escAttr(g.id)}" `)); // a function, so a `$` in an id is literal
+    if (marks[i] !== 'none') {
+      for (const acc of d.acc(g.pitch.alter, round(x), y, marks[i])) out.push(acc.replace(/^<(\w+) /, (_m, tag: string) => `<${tag} data-of-event="${escAttr(g.id)}" `)); // a function, so a `$` in an id is literal
     }
     if (d.font) out.push(d.glyph('noteheadBlack', round(cx - s.head / 2), y, true));
     else out.push(`<ellipse cx="${round(cx)}" cy="${round(y)}" rx="${round(6.2 * GRACE_SCALE)}" ry="${round(4.6 * GRACE_SCALE)}" fill="#1a1612" transform="rotate(-18 ${round(cx)} ${round(y)})"/>`);
@@ -160,7 +163,7 @@ export function drawGrace(
     const t = tips[0];
     out.push(`<line x1="${t.sx}" y1="${round(t.y)}" x2="${t.sx}" y2="${round(t.tip)}" stroke="#1a1612" stroke-width="${d.stemT}"/>`);
     if (flagged(t.g.base)) {
-      const name = t.g.base === 'eighth' ? 'flag8thUp' : 'flag16thUp';
+      const name: GraceFlag = t.g.base === 'eighth' ? 'flag8thUp' : t.g.base === '16th' ? 'flag16thUp' : 'flag32ndUp'; // three flags at most, as full-size notes
       if (d.font) out.push(d.glyph(name, round(t.sx - d.stemT / 2), t.tip, true));
       // The stroke through the flag: up to the right across the stem, at a slant. JUDGEMENT on length and angle.
       if (t.g.slash ?? d.slashDefault) {

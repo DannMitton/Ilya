@@ -649,7 +649,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 		const carriesPrintedSlurs = pairSlurs(vocalLine, warnings);
 
 		// 6. wordContext per verse (mirrors the MNX pass).
-		assignWordContexts(vocalLine, warnings); unmarkUnprintedPart(vocalLine); // A7: a part that prints no sign keeps no mark
+		assignWordContexts(vocalLine, warnings); unmarkUnprintedPart(vocalLine, graces); // A7: a part that prints no sign keeps no mark
 
 		// 7. Provenance and work metadata (§A.6/§A.16).
 		const software = readSoftware(scorePartwise);

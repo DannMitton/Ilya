@@ -20,7 +20,7 @@
  * `resolveGraces` gives each its principal once the whole line is read.
  */
 import type { NoteBase, ParsedScore, ParseWarning, Pitch, SlurEnd, VocalLineEvent } from './types';
-import { readSlurEnds } from './notations';
+import { readPrintedAccidental, readSlurEnds, type PrintedAccidental } from './notations';
 
 /** One grace note. */
 export interface GraceNote {
@@ -48,6 +48,8 @@ export interface GraceNote {
 	slash?: boolean;
 	/** A slur starts on the grace note. The slur itself is carried onto the next kept note, as before. */
 	slurred?: true;
+	/** A7: the sign the score prints on it, or `'none'`; absent where the part prints none, and in a page set in another key. */
+	print?: PrintedAccidental;
 }
 
 /** What `keepGrace` reads off one `<note>`, before the line is complete and a principal can be named. */
@@ -59,6 +61,7 @@ export interface RawGrace {
 	base: NoteBase;
 	slash?: boolean;
 	slurred?: true;
+	print?: PrintedAccidental;
 }
 
 interface XmlEl {
@@ -111,6 +114,7 @@ export function keepGrace(
 		base: BASES.has(typeText) ? (typeText as NoteBase) : 'eighth',
 		...(slash === 'yes' ? { slash: true } : slash === 'no' ? { slash: false } : {}),
 		...(ends.some((e) => e.type === 'start') ? { slurred: true as const } : {}),
+		print: readPrintedAccidental(note, ctx.warnings, measureIndex, undefined),
 	});
 }
 
@@ -157,6 +161,7 @@ export function resolveGraces(raw: readonly RawGrace[], line: readonly VocalLine
 			base: g.base,
 			...(g.slash !== undefined ? { slash: g.slash } : {}),
 			...(g.slurred ? { slurred: true as const } : {}),
+			...(g.print !== undefined ? { print: g.print } : {}),
 		});
 	}
 	return out;

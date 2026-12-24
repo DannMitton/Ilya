@@ -220,6 +220,16 @@ export function accidentalDrawn(
   return drawn;
 }
 
+/**
+ * What a grace note's accidental draws (N.204 unit c, D9): `accidentalDrawn`'s order without the tie and without the
+ * singer's record, which a grace note does not take. The one decision `layoutColumns` and the draw loop share.
+ */
+export function graceAccidentalDrawn(g: { pitch: Pitch; print?: { alter: number; parens: boolean } | 'none' }, c: AccidentalCarry): AccidentalDrawn {
+  const mark = advanceAccidentalState(g.pitch, c.fifths, c.measureAcc, c.prevMeasureAcc);
+  if (typeof g.print === 'object' && g.print.alter === g.pitch.alter) return g.print.parens ? 'parens' : 'bare';
+  return mark === 'required' ? 'bare' : mark === 'courtesy' && g.print === undefined ? 'parens' : 'none';
+}
+
 /** A7: the event with the print's mark dropped and the singer's record kept, for a drawing in another key (step 4). */
 export function withoutPrint<E extends Pick<VocalLineEvent, 'accidentalDisplay'>>(ev: E): E {
   if (ev.accidentalDisplay?.print === undefined) return ev;

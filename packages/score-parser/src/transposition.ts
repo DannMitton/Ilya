@@ -222,7 +222,7 @@ export function transposeScore(parsed: ParsedScore, semitones: number): ParsedSc
     vocalLine: parsed.vocalLine.map((e: VocalLineEvent) =>
       e.pitch ? { ...withoutPrint(e), pitch: transposePitch(e.pitch, semitones) } : e, // A7: a page in another key takes the rule whole
     ),
-    ...(parsed.graceNotes ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, pitch: transposePitch(g.pitch, semitones) })) } : {}),
+    ...(parsed.graceNotes ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, print: undefined, pitch: transposePitch(g.pitch, semitones) })) } : {}),
   };
 }
 
@@ -352,7 +352,7 @@ export function engraveInKey(parsed: ParsedScore, choice: KeyChoice): ParsedScor
     }),
     // N.187: a grace note is a sung pitch and moves with the rest.
     ...(parsed.graceNotes
-      ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, pitch: fewerAccidentals(carrySpelling(g.pitch, letters, pitchToMidi(g.pitch) + choice.semitones)) })) }
+      ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, print: undefined, pitch: fewerAccidentals(carrySpelling(g.pitch, letters, pitchToMidi(g.pitch) + choice.semitones)) })) }
       : {}),
   };
 }

@@ -9,6 +9,8 @@
  * The markup is character for character what the pass built in place, so every
  * approved SVG that carries a `data-tuplet` group comes out identical.
  */
+import type { Duration, NoteBase } from './types';
+
 export interface BracketRec {
   /** The placed indices of the run's first and last event (a rest inside the run belongs to it). */
   from: number;
@@ -24,6 +26,23 @@ export interface BracketRec {
   thickness: number;
   /** Row 129: a beamed triplet is drawn as the publisher draws it, the numeral alone, no line. */
   bare?: boolean;
+}
+
+const WRITTEN: Readonly<Record<NoteBase, number>> = { '128th': 1 / 128, '64th': 1 / 64, '32nd': 1 / 32, '16th': 1 / 16, eighth: 1 / 8, quarter: 1 / 4, half: 1 / 2, whole: 1, breve: 2 };
+
+/**
+ * Whether a run of tuplet notes fills its tuplet: the written values, dots included, make `actualNotes` of the
+ * tuplet's own note value. A tuplet is a span of time and not a count of notes, so a triplet of a quarter and an
+ * eighth is full at two notes (N.204 unit c, D3). A file that leaves the value out has each note name its own, and the
+ * smallest is the tuplet's; where a smaller one turns up late, the run closes at the next doubling that fits.
+ */
+export function tupletIsFull(run: ReadonlyArray<{ ev: { duration: Duration } }>): boolean {
+  const first = run[0]?.ev.duration.tuplet;
+  if (!first) return false;
+  const unit = Math.min(...run.map((p) => WRITTEN[p.ev.duration.tuplet?.normalType ?? p.ev.duration.base]));
+  const written = run.reduce((t, { ev: { duration: d } }) => t + WRITTEN[d.base] * (2 - 0.5 ** d.dots), 0);
+  const doublings = Math.log2(written / (first.actualNotes * unit));
+  return doublings >= 0 && Number.isInteger(doublings);
 }
 
 /** The numeral's font size in px, and the half-gap the line leaves around it. */

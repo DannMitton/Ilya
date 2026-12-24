@@ -64,7 +64,7 @@ describe('step 2b: a half slur whose free end sits beside a rest', () => {
 		expect(halves(svg)).toEqual(['through']);
 	});
 
-	it('control: a half whose free end sits beside a note draws the same markup as before the fix (hashes taken at the base, a15baeb4)', async () => {
+	it('control: a half whose free end sits beside a note draws the same markup as before the fix (hashes taken at the base, a15baeb4; the two that arrive re-taken in N.204 c-D1, which starts them after the head)', async () => {
 		const score = await parse([[N('C', 'start'), N('D'), N('E'), N('F')], [N('G'), N('A'), N('B'), N('C')], [N('D', 'stop'), N('E'), N('F'), N('G')]]);
 		const sha = (s: string): string => createHash('sha256').update(s).digest('hex');
 		const out = slice(score, 0, 0);
@@ -73,8 +73,8 @@ describe('step 2b: a half slur whose free end sits beside a rest', () => {
 		expect([halves(out), halves(through), halves(inn)]).toEqual([['out'], ['through'], ['in']]);
 		expect([sha(out), sha(through), sha(inn)]).toEqual([
 			'44b9247d3153bd17cf2b52dad65ab73dc728235f78c03d3414feab5ab175f0e8',
-			'79f6c701b64ef3813857a99c89df0dba26d82eae8af2cf0b5b996fc6d5f59591',
-			'a087a22a0f2f5a7341e24c3354282fd0252ff3176eaec4bb0c3e280b5fdf3beb',
+			'2de27af14e489c9f5b765740ad9900f118aa374c105d3afd3b44a2fd213e10e4',
+			'7786bfb13eab0657f2d9755b740d7b4025b6a08feb4a881645fae3f647a9e9e9',
 		]);
 	});
 });
