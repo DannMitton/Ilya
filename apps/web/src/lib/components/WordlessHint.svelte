@@ -77,7 +77,7 @@
 		color: var(--ink-primary, #2a2622);
 		border: 1px solid var(--lavender, #b9b0d4);
 		border-left: 4px solid var(--lavender-ink, #4d4378);
-		border-radius: 8px;
+		border-radius: 12px;
 		box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
 		font-size: var(--text-3);
 		line-height: 1.45;
@@ -111,7 +111,7 @@
 		color: #fff;
 		background: var(--lavender-ink, #4d4378);
 		border: none;
-		border-radius: 6px;
+		border-radius: 999px;
 		padding: 0.4rem 0.85rem;
 		min-height: 2.25rem;
 		cursor: pointer;
@@ -131,7 +131,7 @@
 		color: var(--ink-tertiary, #777);
 		background: transparent;
 		border: none;
-		border-radius: 3px;
+		border-radius: 6px;
 		padding: 0;
 		cursor: pointer;
 	}

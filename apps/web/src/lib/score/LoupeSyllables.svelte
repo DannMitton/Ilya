@@ -220,7 +220,7 @@
 		background: #ffffff;
 		outline: 1.4px solid var(--lavender);
 		outline-offset: -1.4px;
-		border-radius: 4px;
+		border-radius: 6px;
 	}
 	/* Row 163 step 4: THE # OF A SYNTACTIC BREAK, beside its unit's last syllable and outside the button, so a tap on it
 	   places nothing. One word space of the IPA font (256/1000 em) before it, as on Text and Markup (Dann 2026-10-30 14:17).

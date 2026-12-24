@@ -263,11 +263,11 @@
 	.pair {
 		display: inline-flex;
 		border: 1px solid var(--ink-primary, #1a1612);
-		border-radius: 4px;
+		border-radius: 6px;
 	}
-	.pair-member:first-child { border-radius: 3px 0 0 3px; }
-	.pair-member:last-child { border-radius: 0 3px 3px 0; }
-	.pair-member:only-child { border-radius: 3px; }
+	.pair-member:first-child { border-radius: 5px 0 0 5px; /* shape: inside a chip's 1 px edge */ }
+	.pair-member:last-child { border-radius: 0 5px 5px 0; /* shape: inside a chip's 1 px edge */ }
+	.pair-member:only-child { border-radius: 5px; /* shape: inside a chip's 1 px edge */ }
 
 	/* Wall closed: no track, no divider, no pair. */
 	.pair.single {
@@ -319,7 +319,7 @@
 
 	.pair.single .pair-member.active {
 		border: 1px solid var(--ink-primary, #1a1612);
-		border-radius: 4px;
+		border-radius: 6px;
 	}
 
 	.pair-member:not(.active):hover {

@@ -971,7 +971,7 @@
 	   ruled set is now 0, 4 (control), 20 (surface), and full-round. */
 	.group {
 		background: var(--drawer-bg);
-		border-radius: 20px;
+		border-radius: 20px; /* shape: the drawer's surface, 20 px (Dann, 2026-09-02) */
 		overflow: hidden;
 		padding-bottom: 4px;
 	}
@@ -1018,12 +1018,12 @@
 	   meeting the band's foot 8 px in and its side 24 px down), drawn a hair
 	   outside that circle, so while the clip works nothing on screen changes. */
 	.group-band {
-		border-radius: 20px 20px 0 0;
+		border-radius: 20px 20px 0 0; /* shape: the drawer's surface, 20 px (Dann, 2026-09-02) */
 	}
 
 	.group-band:last-child {
-		border-bottom-left-radius: 8px 16px;
-		border-bottom-right-radius: 8px 16px;
+		border-bottom-left-radius: 8px 16px; /* shape: the group's own corner, cut across the band */
+		border-bottom-right-radius: 8px 16px; /* shape: the group's own corner, cut across the band */
 	}
 
 	.band-name {
@@ -1328,7 +1328,7 @@
 		flex: 1;
 		min-height: 0;
 		background: var(--drawer-bg);
-		border-radius: 20px;
+		border-radius: 20px; /* shape: the drawer's surface, 20 px (Dann, 2026-09-02) */
 		overflow: hidden;
 		animation: bodyIn var(--motion) both;
 	}
@@ -1617,7 +1617,7 @@
 	.toc-link:focus-visible {
 		outline: 2px solid var(--sage-jewel);
 		outline-offset: -2px;
-		border-radius: 2px;
+		border-radius: 6px;
 	}
 
 	/* ── Active heading indicator ─────────────────────────── */
@@ -1752,7 +1752,7 @@
 	.toc-chevron:focus-visible {
 		outline: 2px solid var(--sage-jewel);
 		outline-offset: -2px;
-		border-radius: 2px;
+		border-radius: 6px;
 	}
 
 	.chevron-icon {

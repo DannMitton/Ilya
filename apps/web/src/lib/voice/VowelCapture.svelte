@@ -628,7 +628,7 @@
 		width: min(13.75rem, 43cqw);
 		aspect-ratio: 1;
 		box-sizing: border-box;
-		border-radius: 24%;
+		border-radius: 24%; /* shape: a squircle in proportion, because the drawing is sized by its container */
 		background: #ffffff;
 		border: 2px solid var(--rose-jewel);
 		overflow: hidden;
@@ -707,7 +707,7 @@
 		min-height: 44px;
 		height: 44px;
 		padding: 0;
-		border-radius: 22px;
+		border-radius: 999px;
 		box-sizing: border-box;
 		font-family: 'IPA Vowel Sans', 'Source Sans 3', sans-serif;
 		font-size: var(--text-4);
@@ -748,7 +748,7 @@
 	.see-space,
 	.return {
 		min-height: 44px;
-		border-radius: 22px;
+		border-radius: 999px;
 		font: inherit;
 		font-size: var(--text-3);
 		font-weight: 600;

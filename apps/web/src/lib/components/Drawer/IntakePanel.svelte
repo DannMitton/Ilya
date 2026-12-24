@@ -571,7 +571,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 	.intake {
 		position: relative;
 		border: 1px dashed rgba(26, 22, 18, 0.28);
-		border-radius: 4px;
+		border-radius: 6px;
 		background: var(--paper-light);
 		padding: 12px;
 		/* `.dropzone`'s own value, kept so the frame tints at the speed the

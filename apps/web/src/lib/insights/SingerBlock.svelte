@@ -400,7 +400,7 @@
 	.tempo-link:focus-visible {
 		outline: 2px solid var(--lavender);
 		outline-offset: 2px;
-		border-radius: 3px;
+		border-radius: 6px;
 	}
 
 	sub {
@@ -609,13 +609,13 @@
 	.jump-link:focus-visible {
 		outline: 2px solid var(--rose-ink);
 		outline-offset: 2px;
-		border-radius: 3px;
+		border-radius: 6px;
 	}
 	/* The entry it lands on: lit once it arrives, then gone (`FLASH_MS`); a static tint under reduced motion. Layout-neutral: a
 	   background only, no spread, which a cut entry's part would clip. Set from script, so the selector is global. */
 	:global(.insights-container .comment[data-jump-flash]) {
 		background: color-mix(in srgb, var(--rose) 24%, transparent);
-		border-radius: 4px;
+		border-radius: 6px;
 		animation: jump-fade 1.6s ease-in forwards;
 	}
 	:global(.insights-container .comment:focus) {
@@ -624,7 +624,7 @@
 	:global(.insights-container .comment:focus-visible) {
 		outline: 2px solid var(--rose-ink);
 		outline-offset: 3px;
-		border-radius: 4px;
+		border-radius: 6px;
 	}
 	@keyframes jump-fade {
 		0%,

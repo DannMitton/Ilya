@@ -286,7 +286,7 @@
 		overflow-y: auto;
 		background: var(--drawer-bg);
 		color: var(--ink-primary);
-		border-radius: 10px;
+		border-radius: var(--float-radius);
 		box-shadow: 0 12px 40px rgba(26, 22, 18, 0.28);
 		padding: 22px 24px 20px;
 		font-family: var(--font-sans);
@@ -310,7 +310,7 @@
 	.report-title:focus-visible {
 		outline: 2px solid var(--ink-secondary);
 		outline-offset: 3px;
-		border-radius: 3px;
+		border-radius: 6px;
 	}
 
 	.report-label {
@@ -436,7 +436,7 @@
 		.report-panel {
 			width: 100%;
 			max-height: 92dvh;
-			border-radius: 14px 14px 0 0;
+			border-radius: var(--float-radius) var(--float-radius) 0 0;
 			padding: 18px 16px calc(16px + env(safe-area-inset-bottom));
 		}
 

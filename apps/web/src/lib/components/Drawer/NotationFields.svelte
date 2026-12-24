@@ -304,7 +304,7 @@
 		position: relative;
 		width: 32px;
 		height: 18px;
-		border-radius: 9px;
+		border-radius: 999px;
 		border: none;
 		background: var(--stone-300);
 		cursor: pointer;

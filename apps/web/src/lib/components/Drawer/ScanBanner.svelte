@@ -72,7 +72,7 @@
 		color: var(--ink-tertiary);
 		background: transparent;
 		border: none;
-		border-radius: 3px;
+		border-radius: 6px;
 		padding: 0;
 		cursor: pointer;
 	}

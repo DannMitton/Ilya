@@ -102,7 +102,7 @@
 						<h4 id="learn-u1-song">La chanson de l’alphabet russe</h4>
 
 						<figure>
-							<img src="/images/russian-alphabet-song.png" alt="Chanson de l’alphabet russe, arrangement Dann Mitton 2017. Voix de basse en si bémol majeur, Moderato. Les trente-trois lettres cyrilliques dans l’ordre du dictionnaire avec transcription API sous chaque nom de lettre." style="width: 100%; height: auto; border-radius: 4px;" />
+							<img src="/images/russian-alphabet-song.png" alt="Chanson de l’alphabet russe, arrangement Dann Mitton 2017. Voix de basse en si bémol majeur, Moderato. Les trente-trois lettres cyrilliques dans l’ordre du dictionnaire avec transcription API sous chaque nom de lettre." style="width: 100%; height: auto; border-radius: 0;" />
 							<figcaption>Chanson de l’alphabet russe, arr. Dann Mitton 2017. D’après Ken Griffiths.</figcaption>
 						</figure>
 
@@ -2136,7 +2136,7 @@
 						<h4 id="learn-u1-song">The Russian Alphabet Song</h4>
 
 						<figure>
-							<img src="/images/russian-alphabet-song.png" alt="Russian Alphabet Song, arranged by Dann Mitton 2017. Bass voice in B-flat major, Moderato. All thirty-three Cyrillic letters set in dictionary order with IPA transcription beneath each letter-name." style="width: 100%; height: auto; border-radius: 4px;" />
+							<img src="/images/russian-alphabet-song.png" alt="Russian Alphabet Song, arranged by Dann Mitton 2017. Bass voice in B-flat major, Moderato. All thirty-three Cyrillic letters set in dictionary order with IPA transcription beneath each letter-name." style="width: 100%; height: auto; border-radius: 0;" />
 							<figcaption>Russian Alphabet Song, arr. Dann Mitton 2017. After Ken Griffiths.</figcaption>
 						</figure>
 
@@ -4101,7 +4101,7 @@
 		display: inline-block;
 		width: 18px;
 		height: 18px;
-		border-radius: 3px;
+		border-radius: 0;
 		background: var(--rose-desk);
 		border: 1.5px solid var(--rose);
 		flex-shrink: 0;
@@ -4111,7 +4111,7 @@
 		overflow: auto;
 		max-height: 70vh;
 		border: 2px solid #3c3a36;
-		border-radius: 4px;
+		border-radius: 0;
 		margin-bottom: 1.5rem;
 	}
 </style>

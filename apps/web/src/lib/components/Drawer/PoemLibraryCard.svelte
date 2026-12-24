@@ -112,7 +112,7 @@
 		margin-bottom: 8px;
 		padding: 0.6rem 0.7rem;
 		border: 1px solid var(--sage-head);
-		border-radius: 4px;
+		border-radius: 12px;
 		background: var(--sage-wash);
 	}
 
@@ -172,7 +172,7 @@
 		min-height: 32px;
 		padding: 0 12px;
 		border: 1px solid var(--sage);
-		border-radius: 4px;
+		border-radius: 999px;
 		background: transparent;
 		font-family: var(--font-sans);
 		font-size: var(--text-2);

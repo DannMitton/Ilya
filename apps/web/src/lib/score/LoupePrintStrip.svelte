@@ -311,7 +311,7 @@
 		position: relative;
 		overflow: hidden;
 		border: 1px solid var(--ink-tertiary);
-		border-radius: 3px;
+		border-radius: 0;
 		background: #fff;
 		touch-action: none;
 		cursor: grab;
@@ -359,7 +359,7 @@
 		cursor: ns-resize;
 		touch-action: none;
 		background: linear-gradient(var(--ink-tertiary), var(--ink-tertiary)) center / 36px 3px no-repeat;
-		border-radius: 3px;
+		border-radius: 999px;
 	}
 
 	.handle:focus-visible {
@@ -392,7 +392,7 @@
 		color: var(--sage-ink);
 		background: none;
 		border: 1px solid var(--sage);
-		border-radius: 4px;
+		border-radius: 999px;
 		min-height: 32px;
 		min-width: 32px;
 		padding: 0 8px;

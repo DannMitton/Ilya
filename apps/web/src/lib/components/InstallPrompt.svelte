@@ -223,7 +223,7 @@
     width: min(480px, calc(100vw - 32px));
     background: var(--paper, #f5f0e8);
     border: 1px solid var(--sage);
-    border-radius: 8px;
+    border-radius: 12px;
     box-shadow: 0 4px 24px rgba(0,0,0,0.12);
     padding: 20px 24px;
     z-index: 9000;

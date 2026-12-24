@@ -263,7 +263,7 @@
 	.reading-inner :global(a:focus-visible) {
 		outline: 3px solid var(--cobalt-jewel);
 		outline-offset: 3px;
-		border-radius: 4px;
+		border-radius: 6px;
 	}
 
 	:global(.tab-learn) .reading-inner :global(a:focus-visible) {
@@ -296,7 +296,7 @@
 		font-size: 0.95em; /* type: IPA in a sentence, matched to the letters beside it */
 		background: color-mix(in srgb, var(--ink-primary) 6%, transparent);
 		padding: 0.1em 0.35em;
-		border-radius: 3px;
+		border-radius: 0;
 		/* A transcription stays on one line: never broken after its opening slash. */
 		white-space: nowrap;
 	}
@@ -368,7 +368,7 @@
 	.reading-inner :global(img) {
 		max-width: 100%;
 		height: auto;
-		border-radius: 4px;
+		border-radius: 0;
 		margin: 1.5rem 0;
 	}
 
@@ -428,7 +428,7 @@
 		font-size: 0.9em; /* type: IPA in a table, matched to the letters beside it */
 		background: color-mix(in srgb, var(--ink-primary) 6%, transparent);
 		padding: 0.1em 0.3em;
-		border-radius: 2px;
+		border-radius: 0;
 	}
 
 	/* ── The menu beside GUIDE and LEARN (lane 136) ───────────

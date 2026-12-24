@@ -196,7 +196,7 @@
 		font-size: var(--text-2);
 		padding: 0.375rem 0.625rem;
 		border: 1px solid var(--stone-300);
-		border-radius: 0.5rem;
+		border-radius: 6px;
 		color: var(--ink-primary);
 		background: #ffffff;
 	}

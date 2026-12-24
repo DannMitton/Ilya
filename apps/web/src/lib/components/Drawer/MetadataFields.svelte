@@ -220,7 +220,7 @@
 		color: var(--ink-primary);
 		background: white;
 		border: 1px solid var(--stone-300);
-		border-radius: 3px;
+		border-radius: 6px;
 		padding: 0.2rem 0.4rem;
 		box-sizing: border-box;
 	}

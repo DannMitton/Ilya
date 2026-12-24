@@ -263,7 +263,7 @@
 		padding: 0.25rem 0.4rem;
 		background: white;
 		border: 1px solid var(--stone-300);
-		border-radius: 3px;
+		border-radius: 6px;
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-primary);
@@ -323,7 +323,7 @@
 		flex-direction: column;
 		background: white;
 		border: 1px solid var(--stone-300);
-		border-radius: 4px;
+		border-radius: 6px;
 		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
 		z-index: 200;
 	}

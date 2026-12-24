@@ -359,7 +359,7 @@
 		overflow: hidden;
 		background: rgba(250, 248, 243, 0.97);
 		border: 1.4px solid var(--ink-primary);
-		border-radius: 12px;
+		border-radius: var(--float-radius);
 		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
 		padding: 10px 18.75px;
 		font-family: var(--font-sans);
@@ -427,7 +427,7 @@
 		position: absolute;
 		top: 30px;
 		height: 6px;
-		border-radius: 3px;
+		border-radius: 999px;
 	}
 
 	.rail {
@@ -453,7 +453,7 @@
 		width: 100%;
 		padding: 0;
 		border: none;
-		border-radius: 8px;
+		border-radius: 6px;
 		background: transparent;
 		font: inherit;
 		color: var(--ink-tertiary);
@@ -476,7 +476,7 @@
 	.spell:focus-visible span {
 		outline: 2px solid var(--lavender-ink);
 		outline-offset: 1px;
-		border-radius: 3px;
+		border-radius: 6px;
 		opacity: 1;
 	}
 
@@ -495,7 +495,7 @@
 		bottom: 46px;
 		left: 0;
 		border: 2px solid var(--lavender-ink);
-		border-radius: 8px;
+		border-radius: 6px;
 		pointer-events: none;
 	}
 
@@ -609,7 +609,7 @@
 		height: 46px;
 		padding: 2px 5px 0;
 		border: none;
-		border-radius: 8px;
+		border-radius: 6px;
 		background: transparent;
 		font: inherit;
 		font-size: var(--text-1);
@@ -691,7 +691,7 @@
 		min-height: 28px;
 		padding: 0 6px;
 		border: none;
-		border-radius: 6px;
+		border-radius: 999px;
 		background: transparent;
 		font: inherit;
 		font-size: var(--text-2);

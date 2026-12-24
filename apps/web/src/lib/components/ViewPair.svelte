@@ -73,7 +73,7 @@
 	.pair {
 		display: inline-flex;
 		border: 1px solid var(--ink-primary, #1a1612);
-		border-radius: 4px;
+		border-radius: 6px;
 	}
 
 	.pair-member {
@@ -93,11 +93,11 @@
 	}
 
 	.pair-member:first-child {
-		border-radius: 3px 0 0 3px;
+		border-radius: 5px 0 0 5px; /* shape: inside a chip's 1 px edge */
 	}
 
 	.pair-member:last-child {
-		border-radius: 0 3px 3px 0;
+		border-radius: 0 5px 5px 0; /* shape: inside a chip's 1 px edge */
 	}
 
 	/* THE DIVIDER, at the track's weight and full ink. */

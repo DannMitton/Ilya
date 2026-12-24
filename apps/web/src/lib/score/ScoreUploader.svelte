@@ -772,7 +772,7 @@
 		padding: 0.6rem 0.7rem;
 		border-left: 3px solid var(--lavender); /* lavender, denigma tier (Round 9 Item 1) */
 		background: color-mix(in srgb, var(--lavender) 8%, transparent);
-		border-radius: 3px;
+		border-radius: 12px;
 	}
 
 	.banner-text {
@@ -804,7 +804,7 @@
 		gap: 0.5rem;
 		align-items: flex-start;
 		padding: 0.7rem;
-		border-radius: 4px;
+		border-radius: 12px;
 	}
 
 	.note {

@@ -162,7 +162,7 @@
 		gap: 8px;
 		background: var(--paper-light);
 		border: 1.5px solid var(--ink-tertiary);
-		border-radius: 12px;
+		border-radius: 6px;
 		padding: 0 6px 0 12px;
 		color: var(--ink-secondary);
 	}
@@ -195,7 +195,7 @@
 		width: 32px;
 		height: 32px;
 		border: 0;
-		border-radius: 8px;
+		border-radius: 6px;
 		background: transparent;
 		color: inherit;
 		cursor: pointer;
@@ -249,7 +249,7 @@
 	.reading-find.reading-find a {
 		display: block;
 		padding: 8px 6px;
-		border-radius: 8px;
+		border-radius: 6px;
 		color: var(--ink-primary);
 		text-decoration: none;
 		transition: none;
@@ -278,7 +278,7 @@
 	.reading-find.reading-find mark {
 		background: var(--find-mark);
 		color: inherit;
-		border-radius: 3px;
+		border-radius: 0;
 		box-shadow: 0 1px 0 var(--find-jewel);
 	}
 

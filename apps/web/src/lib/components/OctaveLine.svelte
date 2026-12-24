@@ -97,7 +97,7 @@
 	.octave-tap:focus-visible {
 		outline: 2px solid var(--lavender);
 		outline-offset: 2px;
-		border-radius: 3px;
+		border-radius: 6px;
 	}
 
 	.octave-paper {

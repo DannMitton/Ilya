@@ -1562,7 +1562,7 @@
 	.dict-lip {
 		height: 6px;
 		background: var(--sage);
-		border-radius: 3px 3px 0 0;
+		border-radius: 6px 6px 0 0;
 	}
 
 	.dict-panel {
@@ -1591,7 +1591,7 @@
 		color: var(--sage-ink);
 		padding: 0.3rem 0.4rem;
 		border: 1px solid var(--sage);
-		border-radius: 3px;
+		border-radius: 6px;
 		background: #fff;
 		outline: none;
 		box-sizing: border-box;
@@ -1641,7 +1641,7 @@
 		color: inherit;
 		padding: 0.25rem;
 		margin: -0.25rem;
-		border-radius: 3px;
+		border-radius: 6px;
 		cursor: pointer;
 	}
 
@@ -1685,7 +1685,7 @@
 		letter-spacing: 0.08em;
 		color: var(--ink-tertiary);
 		border: 1px solid var(--ink-tertiary);
-		border-radius: 3px;
+		border-radius: 6px;
 		padding: 0 0.3em;
 		margin-right: 0.45em;
 		vertical-align: 0.08em;
@@ -1915,7 +1915,7 @@
 		padding: 18px 0 4px;
 		background: var(--paper-cream);
 		border: 1px solid var(--stone-300);
-		border-radius: 4px;
+		border-radius: 6px;
 		cursor: pointer;
 		font-family: inherit;
 		transition: border-color 150ms ease, background-color 150ms ease;
@@ -1985,7 +1985,7 @@
 		height: 80px;
 		align-self: center;
 		border: 1px dashed var(--stone-300, #d6d3d1);
-		border-radius: 2px;
+		border-radius: 6px;
 		opacity: 0.7;
 		flex-shrink: 0;
 	}
@@ -2011,7 +2011,7 @@
 		padding: 18px 0 4px;
 		background: var(--paper-cream);
 		border: 1.5px solid var(--sage);
-		border-radius: 4px;
+		border-radius: 6px;
 		opacity: 0.4;
 		pointer-events: none;
 		z-index: 10;
@@ -2104,7 +2104,7 @@
 		padding: 10px 0;
 		background: transparent;
 		border: 1px solid var(--stone-200, #e7e5e4);
-		border-radius: 4px;
+		border-radius: 6px;
 		cursor: default;
 		display: flex;
 		align-items: center;
@@ -2232,7 +2232,7 @@
 	.blurb-lip {
 		height: 6px;
 		background: var(--sage);
-		border-radius: 3px 3px 0 0;
+		border-radius: 6px 6px 0 0;
 	}
 
 	.blurb-box {

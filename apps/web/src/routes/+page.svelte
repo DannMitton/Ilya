@@ -4629,7 +4629,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		max-width: 32rem;
 		padding: 1.25rem 1.5rem;
 		border: 1px solid var(--stone-600, #57534e);
-		border-radius: 6px;
+		border-radius: var(--float-radius);
 		background: var(--paper-cream, #f5f0e6);
 		color: var(--ink-primary, #1a1612);
 		font-family: var(--font-sans);

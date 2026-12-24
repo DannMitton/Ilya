@@ -364,7 +364,7 @@
 		line-height: 1.5;
 		padding: 0.5rem 0.6rem;
 		border: 1px solid var(--sage);
-		border-radius: 4px;
+		border-radius: 6px;
 		box-sizing: border-box;
 		white-space: pre-wrap;
 		overflow-wrap: break-word;

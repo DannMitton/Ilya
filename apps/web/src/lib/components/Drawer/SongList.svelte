@@ -234,7 +234,7 @@
 		color: var(--ink-primary, #1a1612);
 		background: none;
 		border: 1px solid transparent;
-		border-radius: 4px;
+		border-radius: 6px;
 		cursor: pointer;
 	}
 
@@ -251,7 +251,7 @@
 		font-weight: 600;
 		color: var(--ink-primary, #1a1612);
 		border-left: 3px solid var(--sage);
-		border-radius: 0 4px 4px 0;
+		border-radius: 0 6px 6px 0;
 		background: rgb(0 0 0 / 0.03);
 	}
 
@@ -264,7 +264,7 @@
 		color: var(--ink-primary, #1a1612);
 		background: white;
 		border: 1px solid var(--stone-600, #57534e);
-		border-radius: 4px;
+		border-radius: 6px;
 	}
 
 	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the

@@ -131,7 +131,7 @@
 	.track {
 		position: relative;
 		height: 8px;
-		border-radius: 4px;
+		border-radius: 999px;
 		background: var(--pl-track);
 		overflow: hidden;
 	}

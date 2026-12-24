@@ -45,7 +45,7 @@
 	.pair {
 		display: inline-flex;
 		border: 1px solid var(--ink-primary);
-		border-radius: 4px;
+		border-radius: 6px;
 	}
 
 	.member {
@@ -60,11 +60,11 @@
 	}
 
 	.member:first-child {
-		border-radius: 3px 0 0 3px;
+		border-radius: 5px 0 0 5px; /* shape: inside a chip's 1 px edge */
 	}
 
 	.member:last-child {
-		border-radius: 0 3px 3px 0;
+		border-radius: 0 5px 5px 0; /* shape: inside a chip's 1 px edge */
 		border-left: 1px solid var(--ink-primary);
 	}
 

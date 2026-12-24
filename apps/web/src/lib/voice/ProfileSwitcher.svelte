@@ -364,7 +364,7 @@
 		padding: 0.375rem 0.5rem;
 		cursor: pointer;
 		color: var(--ink-secondary);
-		border-radius: 0.5rem;
+		border-radius: 6px;
 	}
 	.ps-header:hover {
 		background: var(--drawer-bg);
@@ -382,7 +382,7 @@
 		margin-top: 0.375rem;
 		padding: 0.625rem 0.75rem;
 		border: 1px solid var(--stone-300);
-		border-radius: 0.75rem;
+		border-radius: var(--float-radius);
 		background: var(--drawer-bg);
 		display: flex;
 		flex-direction: column;
@@ -404,7 +404,7 @@
 		width: 100%;
 		background: transparent;
 		border: none;
-		border-radius: 0.375rem;
+		border-radius: 6px;
 		padding: 0.375rem 0.5rem;
 		cursor: pointer;
 		font-family: inherit;
@@ -479,7 +479,7 @@
 		font-size: var(--text-2);
 		padding: 0.375rem 0.625rem;
 		border: 1px solid var(--stone-300);
-		border-radius: 0.5rem;
+		border-radius: 6px;
 		color: var(--ink-primary);
 		background: #ffffff;
 	}

@@ -1022,7 +1022,7 @@
 		align-items: center;
 		gap: 0.5rem;
 		padding: 0.75rem 1rem;
-		border-radius: 0.75rem;
+		border-radius: 12px;
 		background: var(--drawer-bg);
 		border: 1px solid var(--stone-300);
 		width: 100%;
@@ -1059,7 +1059,7 @@
 		align-items: center;
 		gap: 0.75rem;
 		padding: 0.625rem 0.875rem;
-		border-radius: 0.75rem;
+		border-radius: 12px;
 		background: var(--drawer-bg);
 		border: 1px solid var(--prep-amber);
 		max-width: 26rem;

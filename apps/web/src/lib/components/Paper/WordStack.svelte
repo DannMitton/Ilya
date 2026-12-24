@@ -214,7 +214,7 @@
 		position: relative;
 		cursor: pointer;
 		padding: 2px 4px;
-		border-radius: 2px;
+		border-radius: 6px;
 		transition: background-color 150ms ease;
 		line-height: 1.15;
 		box-sizing: border-box;
@@ -250,7 +250,7 @@
 		right: -2px;
 		bottom: -5px;
 		border: 1.5px dashed #78716c;
-		border-radius: 3px;
+		border-radius: 6px;
 		pointer-events: none;
 	}
 

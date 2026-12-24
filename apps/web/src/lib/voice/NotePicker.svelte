@@ -367,7 +367,7 @@
 		color: var(--ink-primary);
 		background: #ffffff;
 		border: 1px solid var(--stone-300);
-		border-radius: 0.375rem;
+		border-radius: 6px;
 		padding: 0.25rem 0.375rem;
 	}
 	.np-staff {

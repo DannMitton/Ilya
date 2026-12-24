@@ -143,7 +143,7 @@
 		color: var(--wait-ink);
 		background: var(--wait-fill);
 		border: 0;
-		border-radius: var(--float-radius, 10px);
+		border-radius: var(--float-radius);
 		box-shadow: var(--float-shadow);
 		transition:
 			top 240ms ease,

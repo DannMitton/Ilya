@@ -183,7 +183,7 @@
 		border: 0;
 		background: transparent;
 		cursor: pointer;
-		border-radius: 8px;
+		border-radius: 6px;
 	}
 
 	.ts-hit:focus-visible {
@@ -216,7 +216,7 @@
 		transform: translate(-50%, -50%);
 		width: min(380px, calc(100vw - 16px));
 		padding: 0.8rem 0.9rem 0.9rem;
-		border-radius: 12px;
+		border-radius: var(--float-radius);
 	}
 
 	/* On a phone the card opens from the foot of the screen, clear of the home bar. */
@@ -227,7 +227,7 @@
 		max-height: 88vh;
 		overflow-y: auto;
 		padding: 0.9rem 1rem calc(0.9rem + env(safe-area-inset-bottom, 0px));
-		border-radius: 16px 16px 0 0;
+		border-radius: var(--float-radius) var(--float-radius) 0 0;
 	}
 
 	.title {
@@ -252,12 +252,17 @@
 		padding: 0 0.7rem;
 		box-sizing: border-box;
 		border: 1px solid var(--lavender);
-		border-radius: 10px;
+		border-radius: 6px;
 		background: transparent;
 		color: inherit;
 		font: inherit;
 		font-size: var(--text-2);
 		cursor: pointer;
+	}
+
+	.apply,
+	.cancel {
+		border-radius: 999px;
 	}
 
 	.chip.on,
@@ -291,7 +296,7 @@
 		box-sizing: border-box;
 		padding: 0 0.5rem;
 		border: 1px solid var(--lavender);
-		border-radius: 8px;
+		border-radius: 6px;
 		background: #fff;
 		color: var(--ink-primary, #1a1612);
 		font: inherit;

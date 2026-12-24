@@ -359,7 +359,7 @@
 .find-arrived {
 	outline: 2px solid var(--cobalt-jewel);
 	outline-offset: 4px;
-	border-radius: 4px;
+	border-radius: 6px;
 }
 .find-arrived-learn {
 	outline-color: var(--ochre-jewel);
@@ -440,9 +440,9 @@
 	.reading-paper .reading-inner .stress-map table { border-spacing: 2px 0; }
 	.reading-paper .reading-inner .stress-map th,
 	.reading-paper .reading-inner .stress-map td { padding: 0.4rem 0.1rem; }
-	.reading-paper .reading-inner .stress-map thead th { font-size: var(--text-1); border-radius: 8px 8px 0 0; }
-	.reading-paper .reading-inner .stress-map .row-other td { border-radius: 0 0 8px 8px; font-size: var(--text-2); }
-	.reading-paper .reading-inner .stress-map table.ru-only .row-ru td { border-radius: 0 0 8px 8px; }
+	.reading-paper .reading-inner .stress-map thead th { font-size: var(--text-1); border-radius: 12px 12px 0 0; }
+	.reading-paper .reading-inner .stress-map .row-other td { border-radius: 0 0 12px 12px; font-size: var(--text-2); }
+	.reading-paper .reading-inner .stress-map table.ru-only .row-ru td { border-radius: 0 0 12px 12px; }
 	.reading-paper .reading-inner .stress-map .corner,
 	.reading-paper .reading-inner .stress-map tbody th { width: 0; padding: 0; font-size: 0; }
 	.reading-paper .reading-inner .stress-map .syl { font-size: var(--text-4); }
