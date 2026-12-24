@@ -19,14 +19,15 @@ const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8'
 
 const text1 = read('./TitlePage.svelte');
 const textN = read('./SubsequentPage.svelte');
+const textSheet = read('./VerseSheet.svelte');
 const markup = read('../../melody/MarkupPane.svelte');
 const insights = read('../../insights/InsightsPane.svelte');
 
 describe('one running head for all three tabs', () => {
 	it('names the tab on every page from page 2 on', () => {
-		// Text's tab name follows the text the page prints (step 7, part 2), through one derived name on each Text page.
+		// Text's tab name follows the text the page prints (step 7, part 2), through one derived name on the sheet both Text pages share.
 		expect(textN).toMatch(/<RunningHeader[^>]*\{tabName\}/);
-		expect(textN).toContain('const tabName = $derived(t(textTabKey(witness, documentHasLines), language));');
+		expect(textSheet).toContain('const tabName = $derived(t(textTabKey(witness, documentHasLines), language));');
 		expect(markup).toMatch(/<RunningHeader headerText=\{runningHeader\} \{tabName\} accent="var\(--lavender\)"/);
 		expect(markup).toContain("const tabName = $derived(T('tab.markedScore'));");
 		// Insights draws its pages in one loop since QUEUE row 66, so one call serves every page from 2 on.
@@ -35,7 +36,6 @@ describe('one running head for all three tabs', () => {
 
 	it('names the tab on page 1, alone', () => {
 		expect(text1).toMatch(/<RunningHeader headerText="" \{tabName\} tabOnly \/>/);
-		expect(text1).toContain('const tabName = $derived(t(textTabKey(witness, documentHasLines), language));');
 		// Markup's score page and its empty envelope both.
 		expect(markup.match(/<RunningHeader headerText="" \{tabName\} accentInk="var\(--lavender-ink\)" tabOnly \/>/g)).toHaveLength(2);
 		expect(insights).toMatch(/<RunningHeader headerText="" tabName=\{T\('tab\.insights'\)\} accentInk="var\(--rose-ink\)" tabOnly \/>/);

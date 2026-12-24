@@ -50,11 +50,17 @@ describe('the sound stays on this device', () => {
 		expect(found).toEqual([]);
 	});
 
-	it('live.ts imports only these modules, all under voice/engine/', () => {
-		const text = readFileSync(join(LIB, 'voice', 'engine', 'live.ts'), 'utf8');
-		const from = [...text.matchAll(/^(?:import|export)[^;]*?from\s+'([^']+)'/gms)].map((m) => m[1]);
-		const bare = [...text.matchAll(/^import\s+'([^']+)'/gm)].map((m) => m[1]);
-		expect([...from, ...bare].sort()).toEqual(['./analyze', './capture-file', './clock', './detector', './errors', './extract', './readiness', './session', './types']);
+	it('live.ts and the modules it was split into import only these modules, all under voice/engine/', () => {
+		const importsOf = (file: string): string[] => {
+			const text = readFileSync(join(LIB, 'voice', 'engine', file), 'utf8');
+			const from = [...text.matchAll(/^(?:import|export)[^;]*?from\s+'([^']+)'/gms)].map((m) => m[1]);
+			const bare = [...text.matchAll(/^import\s+'([^']+)'/gm)].map((m) => m[1]);
+			return [...from, ...bare].sort();
+		};
+		expect(importsOf('live.ts')).toEqual(['./analyze', './capture-file', './clock', './detector', './errors', './extract', './live-debug', './mic-graph', './readiness', './session', './take-buffer', './types']);
+		expect(importsOf('mic-graph.ts')).toEqual(['./errors', './live-debug']);
+		expect(importsOf('take-buffer.ts')).toEqual([]);
+		expect(importsOf('live-debug.ts')).toEqual([]);
 	});
 
 	it('the session’s contract and the take’s record name no audio type: the session hands out numbers, never audio', () => {
