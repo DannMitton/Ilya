@@ -29,6 +29,10 @@ export {
 export { applyCrossWordI, endsInHardConsonant, isUnstressedConjunction } from './cross-word-i';
 export type { CrossWordIWord } from './cross-word-i';
 
+// The one divider of a printed word into syllables, and the one list of IPA vowels
+export { divideSyllables } from './divide-syllables';
+export { IPA_VOWELS, isIpaVowel } from './ipa-vowels';
+
 // Clitic chain resolution
 export { resolveCliticChain } from './clitics';
 export type { ChainWord, CliticChainResult } from './clitics';

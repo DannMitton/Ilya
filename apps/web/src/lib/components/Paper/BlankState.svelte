@@ -21,6 +21,7 @@
 	import type { Snippet } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import type { BlankFrame } from '$lib/page-config';
+	import Italics from '$lib/components/Italics.svelte';
 	import { linkParts, type BlankPart, type SectionName } from './blank-state';
 
 	interface Props {
@@ -46,7 +47,7 @@
 	const available = $derived((['input', 'voice'] as const).filter((k) => !!links[k]));
 </script>
 
-{#snippet runs(parts: readonly BlankPart[])}{#each parts as p, j (j)}{#if p.kind === 'link'}<button type="button" class="link" data-link={p.to} onclick={() => links[p.to]?.()}>{p.text}</button>{:else if p.kind === 'ipa'}<span class="ipa" aria-hidden="true">{p.text}</span>{:else}{p.text}{/if}{/each}{/snippet}
+{#snippet runs(parts: readonly BlankPart[])}{#each parts as p, j (j)}{#if p.kind === 'link'}<button type="button" class="link" data-link={p.to} onclick={() => links[p.to]?.()}>{p.text}</button>{:else if p.kind === 'ipa'}<span class="ipa" aria-hidden="true">{p.text}</span>{:else}<Italics text={p.text} />{/if}{/each}{/snippet}
 
 <div
 	class="blank-window"

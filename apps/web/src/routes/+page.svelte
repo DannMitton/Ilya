@@ -71,7 +71,7 @@
 		type Collision,
 		type CollisionAnswer,
 	} from '$lib/library/exchange';
-	import { newId, writeActiveSongId } from '$lib/library';
+	import { newId, writeActiveSongId } from '$lib/library'; import { announced } from '$lib/library/channel';
 	// Ilya 2027: Export everything carries the voices, glossary, and IPA preferences too; the rules are in `backup.ts`.
 	import { collectSettings, restoreSettings, voiceNoticeKey, NOTATION_PREFS_KEY, STRESS_DIACRITICS_KEY, type VoiceCollision } from '$lib/library/backup';
 	import { newVoiceId } from '$lib/voice/profileStore'; import { deviceStorage } from '$lib/text/glossary';
@@ -168,7 +168,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import StationHeader from '$lib/components/Drawer/StationHeader.svelte';
 	import Loupe from '$lib/score/Loupe.svelte';
 	import CorrectionSurface from '$lib/score/CorrectionSurface.svelte';
-	import { QUIET_MS, emptyTextNotice, poemWaitsForPause, transcribeVerdict, type TextArrival } from '$lib/one-action';
+	import { QUIET_MS, emptyTextNotice, notCyrillic, poemWaitsForPause, transcribeVerdict, type TextArrival } from '$lib/one-action';
 	import { scrollToAnchor, readingArrival } from '$lib/scroll-to-anchor';
 	import {
 		diffWordGrid,
@@ -261,7 +261,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// switching is `close()` then `open()`, at step 4, not a prop change.
 	const opened = untrack(() => data.opened);
 	const library = opened?.library ?? new Library(createMemoryDriver());
-	const libraryClosed = !!opened?.vaultError && opened.loaded.reason !== 'no-storage'; // Lane 185: this tab keeps one song, without its score (`storage.none` speaks where nothing is kept).
 	// N.67 step 4b. A SLOT, no longer a constant. The comment above still holds
 	// for `data`, which is read once: rebuilding the document because a PROP
 	// changed identity would throw away unsaved edits. What changes here is that
@@ -496,7 +495,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		untrack(() => { selectedWord = null; lastFocusedWord = null; });
 	});
 	/** What Text shows: the shown witness's transcription. */
-	const textLines = $derived(shown === 'poem' ? poemLines : lines.length > 0 ? lines : derivedLines);
+	const textLines = $derived(notCyrillic(shownText) ? [] : shown === 'poem' ? poemLines : lines.length > 0 ? lines : derivedLines);
 	/* N.55b: the pairing layer, wired. `refreshPairings` brings a re-divided
 	   word's TEXT forward: the nucleus the singer paired is still the same
 	   nucleus, so its text is stale rather than wrong.
@@ -1671,7 +1670,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * N.203 lane 61, Step 2: a link that opens a pane or station (INSIGHTS' "Add your range", and the links of Steps 3 and 4). N.164 (Dann
 	 * 2026-09-25: "so the singer does not have to hunt") brought the Range fields up in the takeover; they are a station now, and Dann
 	 * 2026-11-16 20:13 ruled that such a link scrolls the Drawer to what it opens (`reveal-scroll.ts`). With the takeover up the press goes to
-	 * the wizard as `leave`: over the capture screen it is dropped and never answered later; otherwise the wizard calls `onLeave` and `action` runs.
+	 * the wizard as `leave`: the wizard calls `onLeave`, which puts the takeover away as ← Back does, and `action` runs (lane 201: over the capture screen too).
 	 */
 	let afterLeave: (() => void) | null = null;
 	let revealTarget = $state('');
@@ -1680,7 +1679,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		afterLeave = action;
 		calibrationRequest = { phase: 'leave', n: (calibrationRequest?.n ?? 0) + 1, fromRest: false };
 	}
-	/** L6, and lane 78's VOICE link: a band's head, from a link in a page's sentence. Same path as `openStation`: dropped over the capture screen, else the takeover is left. `openVoice` is not this: for a saved voice it enters the takeover, and the blank pages ask for a voice the singer has not set. */
+	/** L6, and lane 78's VOICE link: a band's head, from a link in a page's sentence. Same path as `openStation`: the takeover is left. `openVoice` is not this: for a saved voice it enters the takeover, and the blank pages ask for a voice the singer has not set. */
 	function openBand(id: string) {
 		leaveThen(() => {
 			if (isMobile) drawerRaised = true;
@@ -1959,7 +1958,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   With no score attached the re-seat cannot run, so a song that still
 		   holds seats keeps the older text, and the next transcription with the
 		   score present diffs from it. */
-		if (followed) doc.seatedText = doc.inputText;
+		if (followed) doc.seatedText = doc.inputText; poemJoin.retry(); // a join asked for before this transcription existed
 		/* N.134. A SCORE'S SEAT THAT ARRIVED BEFORE THE DICTIONARY is spent here,
 		   now that `lines` is this poem's. See `scoreSeatWaiting`. */
 		if (scoreSeatWaiting) {
@@ -3079,12 +3078,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			// an absent id yields an empty record rather than an error, so a check
 			// written on it would report "no collision" for every song in the file.
 			existing: await listSongsOrNull(library.plural),
-			save: (record, source) => library.save(record, source),
+			save: (record, source) => announced(record.id, library.save(record, source)),
 			// N.67 step 6. A song that could not be read in the origin it left is
 			// written back EXACTLY AS THE FILE CARRIES IT, with no stamp and no
 			// rebuild, or the round trip would repair what design §4 promised to
 			// leave untouched.
-			salvage: (raw, id, source) => library.salvage(raw, id, source),
+			salvage: (raw, id, source) => announced(id, library.salvage(raw, id, source)),
 			ask: askCollision,
 			newId,
 			openId: doc.id,
@@ -3168,12 +3167,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * down BEFORE the next document exists, so two documents never share an
 	 * effect and a switch cannot cross-write one song's work into another's.
 	 */
-	async function switchSong(id: string): Promise<void> {
+	async function switchSong(id: string, leaving: 'saved' | 'deleted' = 'saved'): Promise<void> {
 		if (id === doc.id || switching) return;
 		switching = true;
-		undoHistory.clear();
 		try {
-			await doc.close();
+			await doc.flush(); // A song whose last write was refused stays open: its work is nowhere but on this page (N.204 unit m, D6).
+			if (doc.saveFailure && leaving === 'saved') { libraryError = t('songs.err.write', language); sections.reveal(BAND_IDS.repertoire); return; }
+			libraryError = null; undoHistory.clear(); await doc.close();
 			writeActiveSongId(localStorage, id);
 			const next = await SongDocument.open(library, id);
 			const bytes = await library.loadSource(id);
@@ -3214,7 +3214,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	/** A song that could not be read is an empty page, and its row is what says so: open the band the row is in. */
-	const revealUnread = (): void => { if (libraryClosed || doc.loadFailure === 'read-failed') sections.reveal(BAND_IDS.repertoire); };
+	const revealUnread = (): void => { if (opened?.libraryClosed || doc.loadFailure === 'read-failed') sections.reveal(BAND_IDS.repertoire); };
 
 	async function handleNewSong(): Promise<void> {
 		// WRITTEN BEFORE IT IS OPENED, so a reload between the two finds a song
@@ -3284,7 +3284,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				libraryError = t('songs.err.write', language);
 				return;
 			}
-			await switchSong(survivor.id);
+			await switchSong(survivor.id, 'deleted');
 		}
 		const outcome = await deleteSong(library.plural, id);
 		libraryError = outcome.ok ? null : t('songs.err.write', language);
@@ -3296,7 +3296,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		activeId: doc.id,
 		// Six localStorage keys have no room for a second song and are not being
 		// given one, so on the legacy driver New song and Delete do not render.
-		plural: library.plural !== undefined, closed: libraryClosed,
+		plural: library.plural !== undefined, closed: !!opened?.libraryClosed,
 		error: libraryError,
 		// N.67 step 6. The two sentences a row may have to say about itself,
 		// looked up here because the list holds no dictionary: `SongList.svelte`
@@ -3949,7 +3949,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					{language}
 					onexport={() => void handleExport()}
 					onimport={() => importInputEl?.click()}
-					onexportall={() => void handleExportAll()}
+					onexportall={() => void handleExportAll()} notices={[binderError, binderNotice].filter((n) => n !== null)}
 					holdsMore={voiceName !== undefined || glossary.size > 0}
 					{songLibrary}
 					{sections}
@@ -4199,12 +4199,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     `.group-notices` is that inset and the 6px column
 					     `.shane-panel` used to give them, and nothing else.
 
-					     WHERE A NOTICE BELONGS IN A THREE-GROUP MAP IS NOT RULED,
-					     and two of these are not the Score markup group's at all:
-					     `binderError` and `binderNotice` report on Export and
-					     import, which is in Piece. This ship keeps them together
-					     where they were rather than splitting them across two
-					     groups on its own authority. -->
+					     `binderError` and `binderNotice` LEFT THIS BLOCK (lane 201):
+					     they answer Export and Import, which are in REPERTOIRE, and
+					     while VOICE was closed an import seemed to do nothing. They
+					     stand under those buttons now (`RootPanel.svelte`). -->
 					<div class="group-notices">
 					{#if ingestedScore}
 						<!-- N.97. A correction whose event id no longer resolves after a
@@ -4217,18 +4215,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 								{t('notation.orphans', language).replace('%s', String(orphanCount))}
 							</p>
 						{/if}
-					{/if}
-					{#if binderError}
-						<!-- N.67 step 5. The file is untouched in every failure, which is
-						     why all three sentences end the same way. -->
-						<p>{binderError}</p>
-					{/if}
-					{#if binderNotice}
-						<!-- N.67 step 5, the remainder. What an import ADDED. A "take the
-						     one in this file" adds nothing, so it says nothing: the song it
-						     overwrote moves to the top of the list, which is the change
-						     the singer can see. -->
-						<p>{binderNotice}</p>
 					{/if}
 					{#if orphanedCount > 0}
 						<!-- N.67 step 3. Reported, not acted on: the placements are
@@ -4361,7 +4347,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			<!-- N.10 (Dann, 7 August): Markup consumes Transcription's output.
 			     `lines` is passed RAW, not `effectiveLines` — the Markup resolver
 			     applies its own open syllabification, so the display view would
-			     be sliced twice. Lane 180: the card over it names the next step for a score with no words (`WordlessHint`). -->{#if noLyricsFile && !scanBanners.isDismissed(noLyricsKey, noLyricsFile) && (noLyricsKey.startsWith('upload.banner.wordsPartlyRead') || (doc.inputText.trim() === '' && doc.publishedPoem.trim() === ''))}<WordlessHint {language} noticeKey={noLyricsKey} arg={noLyricsFile} onpoem={() => { inputViews.show('poem'); openInput(); }} onbar={(bar) => loupePrint.goto(bar)} ondismiss={() => scanBanners.dismiss(noLyricsKey, noLyricsFile!)} />{/if}
+			     be sliced twice. Lane 180: the card over it names the next step for a score with no words (`WordlessHint`). -->{#if noLyricsFile && !scanBanners.isDismissed(noLyricsKey, noLyricsFile) && (noLyricsKey.startsWith('upload.banner.wordsPartlyRead') || noLyricsKey.startsWith('upload.banner.page') || (doc.inputText.trim() === '' && doc.publishedPoem.trim() === ''))}<WordlessHint {language} noticeKey={noLyricsKey} arg={noLyricsFile} onpoem={() => { inputViews.show('poem'); openInput(); }} onbar={(bar) => loupePrint.goto(bar)} ondismiss={() => scanBanners.dismiss(noLyricsKey, noLyricsFile!)} />{/if}
 			<MarkupPane
 				{isMobile} pageSize={paperSize.current}
 				transcribedLines={lines}
@@ -5387,7 +5373,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		}
 
 		.main-content {
-			height: 100vh;
+			height: 100%; /* Lane 192: was 100vh, which ran one header past the window and left PRINT under the pull. */
 			overflow: auto;
 			/* N.73 C2: the horizontal padding IS the gutter, so the page below
 			   fills what is left and lands on the viewport width less twice

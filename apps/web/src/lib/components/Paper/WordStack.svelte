@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { WordStackData } from '$lib/types';
+	import { isModernVowelLetter } from '@ilya/dictionary';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n';
 	import { hasProvenanceIcon } from './provenance-icon';
@@ -58,11 +59,10 @@
 		if (isClitic || word.stressSource === 'inferred') return word.cyrillic;
 
 		const chars = [...word.cyrillic];
-		const vowels = 'аеёиоуыэюяАЕЁИОУЫЭЮЯ';
 		let vowelCount = 0;
 
 		for (let i = 0; i < chars.length; i++) {
-			if (vowels.includes(chars[i])) {
+			if (isModernVowelLetter(chars[i])) {
 				if (vowelCount === (word.governingStress?.[vowelCount] ?? word.stressIndex)) {
 					// ё and Ё are inherently stressed — never add acute accent
 					if (chars[i] !== 'ё' && chars[i] !== 'Ё') {

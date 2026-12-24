@@ -52,8 +52,10 @@ export const OMR_MODEL = '465';
  * current under `underlay@5`) is read again once. RULED by Dann 2026-11-11 23:37. `underlay@7` is lane 105: a long dash between two
  * syllables joins the word where the print and the dictionary both witness it (`underlay-dash-join.ts`), a tie going to the joined word
  * (DESK RULING 2026-12-04; `underlay@7` had not shipped, so it was kept); a reading kept as `underlay@6` is read again once.
+ * `underlay@8` is N.204, row K-B1: no syllable is glued to its neighbour, and a misread letter is put right where that is certain
+ * (`misread-vowels.ts`); a reading kept as `underlay@7` is read again once.
  */
-export const UNDERLAY_READER = 'underlay@7';
+export const UNDERLAY_READER = 'underlay@8';
 
 /**
  * The page a photograph becomes before it is read (`toGreyscalePng`, `reader/page-image.ts`). `ink@1` is lane 176: a photograph is

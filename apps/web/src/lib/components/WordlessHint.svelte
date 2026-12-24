@@ -22,7 +22,7 @@
 	}
 	let { language, noticeKey, arg, onpoem, onbar, ondismiss }: Props = $props();
 
-	const partly = $derived(noticeKey === 'upload.banner.wordsPartlyRead' || noticeKey === 'upload.banner.wordsPartlyReadOne');
+	const partly = $derived(noticeKey === 'upload.banner.pageUnread' || noticeKey === 'upload.banner.pagesUnread' || noticeKey === 'upload.banner.wordsPartlyRead' || noticeKey === 'upload.banner.wordsPartlyReadOne');
 
 	/* Desk review (2026-12-21): centred on the window, the card ran under CONTROLS at 1440 px. It is centred on the column it
 	   sits over: MELODY's first page sheet, or failing that the documents' column (right of CONTROLS on a wide screen; the whole

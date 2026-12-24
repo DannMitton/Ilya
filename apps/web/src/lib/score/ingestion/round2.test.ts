@@ -138,8 +138,9 @@ describe('fix 6: the record says what happened', () => {
 	it('names a token the engine was never asked to divide for what it is', () => {
 		const out = foldVowelessSyllables(scoreOf(note('a', 'в мире'), note('b', 'дом')));
 		expect(out.verses[0].undivided).toMatchObject([{ why: 'shape' }]);
-		const engine = foldVowelessSyllables(scoreOf(note('a', 'тѣни'), note('b', 'я')));
-		expect(engine.verses[0].undivided).toMatchObject([{ why: 'engine' }]);
+		// «тѣни» was not divided until N.204's row K-B1: the call now reads the old spelling's vowels.
+		const old = foldVowelessSyllables(scoreOf(note('a', 'тѣни'), note('b', 'я')));
+		expect(old.verses[0].undivided).toEqual([]);
 	});
 });
 

@@ -379,6 +379,11 @@ describe('N.97 the correction id migration', () => {
 		expect(migrateCorrectionIds(migrateCorrectionIds(once))).toEqual(once);
 	});
 
+	it('leaves a file’s own four-part note id alone, so a correction to that note survives a reload', () => {
+		const map: CorrectionMap = { 'P1-m3-v1-n2': { dots: 1 }, 'note-1-2-3': { deleted: true }, 'r3-a-4-9': { dots: 1 } };
+		expect(migrateCorrectionIds(map)).toBe(map);
+	});
+
 	it('leaves a collision-suffixed new id alone, three segments and all', () => {
 		const map: CorrectionMap = { 'r2-804-2': { base: 'half' }, 'r2-804-3': { base: 'whole' } };
 		expect(migrateCorrectionIds(map)).toBe(map);

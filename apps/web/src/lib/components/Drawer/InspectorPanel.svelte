@@ -1,6 +1,7 @@
 <script lang="ts">
 	import type { WordStackData, YoToggle, SyllableOverride } from '$lib/types';
 	import type { DisplayLogEntry } from '@ilya/blurb';
+	import { isModernVowelLetter } from '@ilya/dictionary';
 	import { applyNotationPreferences } from '@ilya/phonology';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
@@ -538,11 +539,10 @@
 	}
 
 	// ── Character classification for drag eligibility ────────────
-	const CY_VOWELS_DRAG = new Set('аеёиоуыэюяАЕЁИОУЫЭЮЯ'.split(''));
 	const CY_SIGNS_SET = new Set(['ь', 'ъ', 'Ь', 'Ъ']);
 
 	function isCyVowelChar(ch: string): boolean {
-		return CY_VOWELS_DRAG.has(ch);
+		return isModernVowelLetter(ch);
 	}
 
 	function isCySignChar(ch: string): boolean {
