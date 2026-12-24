@@ -590,16 +590,20 @@ export const SAVE_MAX_WAIT_MS = 5000;
 export interface SaveScheduler {
 	/** Something changed. */
 	schedule(): void;
-	/** Write now if anything is pending, and wait for it. */
+	/**
+	 * Write now if anything is unwritten, and wait until nothing is: an edit made during a
+	 * write is waited for too, and a write that was refused is tried once more.
+	 */
 	flush(): Promise<void>;
-	/** Is there unwritten work? The two-tab rule turns on this answer. */
+	/** Is there unwritten work, a refused write's included? The two-tab rule turns on this answer. */
 	isPending(): boolean;
 	/** Drop pending timers without writing. */
 	dispose(): void;
 }
 
 export function createSaveScheduler(
-	run: () => Promise<void>,
+	/** Writes. An answer of `false` means the write was refused, so the work is still unwritten. */
+	run: () => Promise<unknown>,
 	options: {
 		delayMs?: number;
 		maxWaitMs?: number;
@@ -615,7 +619,8 @@ export function createSaveScheduler(
 	let trailing: ReturnType<typeof setTimeout> | null = null;
 	let ceiling: ReturnType<typeof setTimeout> | null = null;
 	let dirty = false;
-	let running: Promise<void> | null = null;
+	let refused = false;
+	let running: Promise<unknown> | null = null;
 
 	function clearTimers(): void {
 		if (trailing !== null) clearTimer(trailing);
@@ -635,7 +640,7 @@ export function createSaveScheduler(
 		dirty = false;
 		running = run();
 		try {
-			await running;
+			refused = (await running) === false;
 		} finally {
 			running = null;
 		}
@@ -652,14 +657,15 @@ export function createSaveScheduler(
 			ceiling ??= setTimer(() => void fire(), maxWaitMs);
 		},
 		async flush(): Promise<void> {
-			await fire();
+			if (refused) dirty = true;
+			while (dirty || running) await (running ?? fire());
 		},
 		isPending(): boolean {
-			return dirty || running !== null;
+			return dirty || refused || running !== null;
 		},
 		dispose(): void {
 			clearTimers();
-			dirty = false;
+			dirty = refused = false;
 		},
 	};
 }

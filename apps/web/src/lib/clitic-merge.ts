@@ -7,16 +7,12 @@
  * and `ipaReconstituted` carry the fused string the page prints.
  */
 
+import { isModernVowelLetter } from '@ilya/dictionary';
 import { applyReconstitution } from './reconstitution';
 import { SYNTACTIC_BREAK } from './syntactic-break';
 
-const CYRILLIC_VOWELS = new Set([
-  'а', 'е', 'ё', 'и', 'о', 'у', 'ы', 'э', 'ю', 'я',
-  'А', 'Е', 'Ё', 'И', 'О', 'У', 'Ы', 'Э', 'Ю', 'Я',
-]);
-
 export function hasVowel(word: string): boolean {
-  return Array.from(word).some((char) => CYRILLIC_VOWELS.has(char));
+  return Array.from(word).some(isModernVowelLetter);
 }
 
 /** What the merge reads and writes of `pipeline.ts`'s `TranscribedWord`. */

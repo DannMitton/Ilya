@@ -74,7 +74,10 @@ test('two tabs arriving together both open, and both songs are kept', async ({ c
 	await field(page).fill(WORDS);
 	await expect.poll(() => storedWords(page)).toContain(WORDS);
 
-	// The two may be in one song, so the second tab starts another before it types.
+	// The second tab starts another song before it types. The reload puts it in the first tab's
+	// song, so that an empty field below can only mean that the new song has opened.
+	await other.reload();
+	await expect(field(other)).toHaveValue(WORDS, { timeout: 45_000 });
 	await other.getByRole('button', { name: 'REPERTOIRE' }).click();
 	await other.locator('.new-btn').click();
 	await expect(field(other)).toHaveValue('');

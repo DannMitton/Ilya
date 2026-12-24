@@ -18,8 +18,7 @@
  * pipeline nor `score/`.
  *
  * WHICH LETTERS MAKE A WORD VOWELLESS is `VOWEL` (`underlay-units.ts`, with ѣ,
- * і, and ѵ, held equal to `score/vowel-resolver.ts`'s `CYRILLIC_VOWEL` by
- * `underlay-units.test.ts`), the set `cutUnits` already uses. It is not
+ * і, and ѵ, from the one list, `vowel-letters.ts` of `@ilya/dictionary`), the set `cutUnits` already uses. It is not
  * `hasVowel` (`clitic-merge.ts`), which the pipeline uses at `pipeline.ts` for
  * the same question and which lacks those three letters: `omr/` cannot import
  * it, and the seats must agree with the cut beside them. They differ only for a

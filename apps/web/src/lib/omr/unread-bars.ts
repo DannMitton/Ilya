@@ -31,6 +31,9 @@ export type BarRange = readonly [number, number];
 /** The `name` of the `<miscellaneous-field>` that holds the bars. */
 export const UNREAD_FIELD = 'ilya-words-unread-bars';
 
+/** The `name` of the `<miscellaneous-field>` that holds the pages of the scan homr could not read at all (N.204, rows k-D3 and k-O2), counted from 1 as the file has them. */
+export const UNREAD_PAGES_FIELD = 'ilya-unread-pages';
+
 /** Ranges sorted, with those that overlap or touch joined: 44 to 46 and 47 to 51 make 44 to 51. */
 export function mergeRanges(ranges: readonly BarRange[]): BarRange[] {
 	const sorted = ranges.filter(([a, b]) => Number.isInteger(a) && Number.isInteger(b) && a <= b).sort((x, y) => x[0] - y[0] || x[1] - y[1]);
@@ -61,15 +64,25 @@ export function decodeBars(text: string): BarRange[] {
 	return mergeRanges(out);
 }
 
-/** The bars a MusicXML text carries, merged; nothing where it carries none. */
-export function readUnreadBars(xml: string): BarRange[] {
-	const value = readMiscField(xml, UNREAD_FIELD);
+function readRanges(xml: string, name: string): BarRange[] {
+	const value = readMiscField(xml, name);
 	return value === undefined ? [] : decodeBars(value);
 }
+
+/** The bars a MusicXML text carries, merged; nothing where it carries none. */
+export const readUnreadBars = (xml: string): BarRange[] => readRanges(xml, UNREAD_FIELD);
+
+/** The pages a MusicXML text says were not read, merged; nothing where it says none. */
+export const readUnreadPages = (xml: string): BarRange[] => readRanges(xml, UNREAD_PAGES_FIELD);
 
 /** The MusicXML with the bars written into its `<identification>`; the text as it was where there are none. A field already there is replaced. */
 export function markUnreadBars(xml: string, ranges: readonly BarRange[]): string {
 	const merged = mergeRanges(ranges);
 	if (merged.length === 0) return xml;
 	return setMiscField(xml, UNREAD_FIELD, encodeBars(merged));
+}
+
+/** The MusicXML with the pages homr could not read written the same way; the text as it was where every page was read. */
+export function markUnreadPages(xml: string, pages: readonly number[]): string {
+	return pages.length === 0 ? xml : setMiscField(xml, UNREAD_PAGES_FIELD, encodeBars(pages.map((p) => [p, p] as const)));
 }

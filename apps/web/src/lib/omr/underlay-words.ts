@@ -19,6 +19,7 @@
  * Pure. No DOM; the XML is edited as text so that every byte that is not an
  * inserted `<lyric>` stays as it was.
  */
+import { VOWEL_LETTER } from '@ilya/dictionary';
 import { firstPartSpan } from './first-part';
 import type { Seat } from './underlay-seat';
 
@@ -35,8 +36,21 @@ export interface Syllable {
 	sustained: boolean;
 }
 
+/**
+ * A syllable of a word that the print has and no note took: the word is longer than the notes the reader found for it.
+ * Its letters stay with the word, for LYRICS and the transcription, and never go under a neighbour's note (`CONTRACT.md` §0.1).
+ */
+export interface NotelessSyllable {
+	/** The place in the word: before the seated syllable of this index; the number of seated syllables where it ends the word. */
+	before: number;
+	text: string;
+}
+
 export interface Word {
+	/** The seated syllables, one to a note, one vowel to a syllable. */
 	syllables: Syllable[];
+	/** The syllables of the word no note took, in order. Absent where there are none. */
+	noteless?: NotelessSyllable[];
 }
 
 /**
@@ -64,8 +78,8 @@ function core(text: string): string {
  * 14:27, a second vowel under one note is never accepted as a reading). Of the
  * syllable seats that share a note, the first in x order keeps it; each other
  * becomes an unseated token (`note: null`, `unseated: true`), and `sewWords` treats
- * it as it treats any unseated piece: its letters join the open word where a hyphen
- * says the word goes on, and a whole unseated word is left out. Until step 5 the
+ * it as it treats any unseated piece: it stays with the open word, with no note, where
+ * a hyphen says the word goes on, and a whole unseated word is left out. Until step 5 the
  * texts of all of them were joined into one syllable, which wrote a note of two
  * vowels («тере»). The refusals are counted by `underlay-counts.ts`
  * (`manyVowelsMerged`, shown as refused in the console line).
@@ -94,12 +108,15 @@ function oneToANote(seats: Seat[]): Seat[] {
  * and is unseated (`oneToANote`).
  *
  * A syllable token with no note (`unseated`) never loses its letters inside a
- * word. Where the word is open, its text joins the NEXT syllable of the word
- * when the token's hyphen says the word goes on («ны-» then «е» gives «ные»),
- * and the LAST syllable when the word ends at it. Where no word is open and the
- * token ends in a hyphen, it is held and prepended to the next syllable, which
- * then opens the word. Any other unseated token is a whole unseated word and is
- * left out: stage 2b counts those. It is never merged into a neighbouring word.
+ * word, and NEVER GOES UNDER A NEIGHBOUR'S NOTE. It is kept on the word as a
+ * syllable no note took (`Word.noteless`), at its own place. Until N.204's row
+ * K-B1 its text was joined to the next syllable or the last one («ны-» then «е»
+ * gave «ные» on one note). That is what put two vowels under a note, and the
+ * arrival, finding two, divided them again and dealt every later syllable of the
+ * song one note late. Where no word is open and the token ends in a hyphen, it is
+ * held for the word the next syllable opens. A piece with no vowel is no
+ * syllable, and joins its neighbour as before. Any other unseated token is a
+ * whole unseated word and is left out: stage 2b counts those.
  */
 export function sewWords(seats: Seat[]): Word[] {
 	return sewWordsAndLeftOut(seats).words;
@@ -109,22 +126,24 @@ export function sewWords(seats: Seat[]): Word[] {
  * `sewWords`, and the tokens it leaves out of every word, which is the one place that knows them (lane 1, step 1). Exactly the
  * syllable tokens no word takes, and no other: a token no branch of the `note === null` arm takes (a whole unseated word); a held
  * run that ends on an unseated token; and a token still held when the walk ends. A token the fold takes (joined into the open word,
- * through `pending` or directly) is NOT left out: its letters are already in a `<lyric>`. The tokens of one printed word that are
+ * as a syllable with no note or as letters) is NOT left out: its letters are on the word. The tokens of one printed word that are
  * all left out come back as one word, joined as the print's hyphens join them, with the hyphens at the ends of each token off.
  */
 export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: LeftOutWord[] } {
 	const words: Word[] = [];
 	const leftOut: LeftOutWord[] = [];
 	let open: Syllable[] | null = null;
+	let word: Word | null = null;
 	let glue = false;
-	// Unseated text inside the open word, waiting for the next syllable of it.
+	// Unseated letters with no vowel inside the open word, waiting for the next syllable of it.
 	let pending = '';
-	// An unseated token that began a word of its own: its text, and whether a hyphen carries it on.
-	let held: { text: string; goes: boolean; at: number; far: boolean } | null = null;
+	// Unseated tokens that began a word of their own: their texts, and whether a hyphen carries the word on.
+	let held: { parts: string[]; goes: boolean; at: number; far: boolean } | null = null;
 	const flush = () => {
 		if (open && pending) open[open.length - 1].text += pending;
 		pending = '';
 	};
+	const noteless = (w: Word, text: string) => void (w.noteless ??= []).push({ before: w.syllables.length, text });
 	for (const seat of oneToANote(seats)) {
 		if (seat.kind === 'mark') continue;
 		if (seat.kind === 'joint') {
@@ -142,13 +161,17 @@ export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: Lef
 		const continues = open !== null && (glue || HYPHEN_AT_START.test(raw));
 		if (seat.note === null) {
 			if (held) {
-				held.text += text;
+				held.parts.push(text);
 				held.goes = endsHyphen;
 				held.far = held.far && seat.far === true;
 				if (!endsHyphen) {
-					leftOut.push({ text: held.text, at: held.at, far: held.far });
+					leftOut.push({ text: held.parts.join(''), at: held.at, far: held.far });
 					held = null;
 				}
+			} else if (continues && open && word && VOWEL_LETTER.test(text)) {
+				noteless(word, pending + text);
+				pending = '';
+				glue = endsHyphen;
 			} else if (continues && open) {
 				if (endsHyphen) pending += text;
 				else {
@@ -158,30 +181,40 @@ export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: Lef
 				}
 			} else if (endsHyphen) {
 				flush();
-				held = { text, goes: true, at: words.length, far: seat.far === true };
+				held = { parts: [text], goes: true, at: words.length, far: seat.far === true };
 				glue = false;
 			} else leftOut.push({ text, at: words.length, far: seat.far === true });
 			continue;
 		}
 		const syllable: Syllable = { note: seat.note, text: pending + text, syllabic: 'single', sustained: false };
 		if (held) {
-			// The held token carried the word on; this syllable opens it, with the held text before its own.
-			syllable.text = held.text + syllable.text;
+			// The held tokens carried the word on; this syllable opens it. Those with a vowel are its syllables with no note, and letters with none join the next.
+			let letters = '';
+			const before: NotelessSyllable[] = [];
+			for (const part of held.parts) {
+				letters += part;
+				if (!VOWEL_LETTER.test(part)) continue;
+				before.push({ before: 0, text: letters });
+				letters = '';
+			}
+			syllable.text = letters + syllable.text;
 			held = null;
-			open = [syllable];
-			words.push({ syllables: open });
+			word = { syllables: [syllable], ...(before.length > 0 ? { noteless: before } : {}) };
+			open = word.syllables;
+			words.push(word);
 		} else if (continues && open) open.push(syllable);
 		else {
 			flush();
-			open = [syllable];
-			words.push({ syllables: open });
+			word = { syllables: [syllable] };
+			open = word.syllables;
+			words.push(word);
 		}
 		pending = '';
 		glue = endsHyphen;
 	}
 	flush();
 	// A token still held when the walk ends was carried by neither `flush` nor a syllable.
-	if (held) leftOut.push({ text: held.text, at: held.at, far: held.far });
+	if (held) leftOut.push({ text: held.parts.join(''), at: held.at, far: held.far });
 	for (const word of words) {
 		const n = word.syllables.length;
 		word.syllables.forEach((s, i) => {

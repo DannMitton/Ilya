@@ -12,20 +12,19 @@ describe('where a request from the pane lands (N.203 lane 60, Step 1)', () => {
 });
 
 describe('which requests are refused', () => {
-	it('"Add your range" while the capture screen is showing is refused', () => {
-		expect(requestRefused('capture', { fromRest: false })).toBe(true);
+	it('a door asked for while the capture screen is showing is refused', () => {
+		for (const phase of ['record', 'summary'] as const) expect(requestRefused('capture', { phase, fromRest: false })).toBe(true);
 	});
 	it('a request from rest lands on the asked screen even when the wizard is stowed on the capture screen', () => {
-		expect(requestRefused('capture', { fromRest: true })).toBe(false);
+		expect(requestRefused('capture', { phase: 'record', fromRest: true })).toBe(false);
 	});
-	it('a `leave` request is refused over the capture screen exactly as "Add your range" was, and answered from every other screen, the test fry included', () => {
-		expect(requestRefused('capture', { fromRest: false })).toBe(true);
-		for (const phase of ['welcome', 'readiness', 'summary']) expect(requestRefused(phase, { fromRest: false })).toBe(false);
+	it('a `leave` request ("Add your range") is answered from every screen, the capture screen and the test fry included', () => {
+		for (const phase of ['capture', 'welcome', 'readiness', 'summary']) expect(requestRefused(phase, { phase: 'leave', fromRest: false })).toBe(false);
 	});
 	it('every other phase answers every request', () => {
 		for (const phase of ['welcome', 'readiness', 'summary']) {
-			expect(requestRefused(phase, { fromRest: false })).toBe(false);
-			expect(requestRefused(phase, { fromRest: true })).toBe(false);
+			expect(requestRefused(phase, { phase: 'record', fromRest: false })).toBe(false);
+			expect(requestRefused(phase, { phase: 'record', fromRest: true })).toBe(false);
 		}
 	});
 });

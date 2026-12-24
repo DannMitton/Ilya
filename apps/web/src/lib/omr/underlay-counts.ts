@@ -17,9 +17,8 @@
  * Pure.
  */
 import { isContinuation, type NotePlace, type Seat, type Token } from './underlay-seat';
-import { VOWEL } from './underlay-units';
+import { countVowelLetters } from '@ilya/dictionary';
 
-const VOWELS = new RegExp(VOWEL.source, 'giu');
 
 export interface ManyVowels {
 	text: string;
@@ -34,7 +33,7 @@ export interface ManyVowelCounts {
 	merged: ManyVowels[];
 }
 
-const vowelsIn = (text: string): number => (text.match(VOWELS) ?? []).length;
+const vowelsIn = (text: string): number => countVowelLetters(text);
 
 /**
  * The x of each free note: not a continuation (`isContinuation`), as `seatTokens` takes them. These are also the notes

@@ -38,10 +38,22 @@ export interface LeftOutAt {
 	far: boolean;
 }
 
-/** What `applyUnderlay` hands on: the left-out words, and the number of words the pages gave that reach the joined text. */
+/**
+ * A syllable of a seated word that no note took (`Word.noteless`, `underlay-words.ts`), placed beside a syllable that has one: `at` is the
+ * ordinal, from 0, of a `<lyric>` of the joined text, and the syllable stands `before` it or after it. Its word is that lyric's word.
+ */
+export interface NotelessAt {
+	at: number;
+	before: boolean;
+	text: string;
+}
+
+/** What `applyUnderlay` hands on: the left-out words, the number of words the pages gave that reach the joined text, the syllables no note took, and the number of syllables that reach it. */
 export interface SongCarried {
 	words: LeftOutAt[];
 	given: number;
+	noteless?: NotelessAt[];
+	syllables?: number;
 }
 
 const ESCAPED = /[%|:&<>\u0000-\u001f\u007f]/g;
@@ -59,9 +71,24 @@ export function decodeCarried(value: string): LeftOutAt[] {
 	for (const entry of value.split('|')) {
 		const m = /^(\d+):([fu]):(.+)$/.exec(entry);
 		if (!m) return [];
-		out.push({ at: Number(m[1]), far: m[2] === 'f', text: m[3].replace(/%([0-9A-F]{2})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16))) });
+		out.push({ at: Number(m[1]), far: m[2] === 'f', text: unescape(m[3]) });
 	}
 	return out;
+}
+
+/** The `name` of the `<miscellaneous-field>` that holds the syllables no note took. Its own field, so that a build which reads only the first keeps reading it. */
+export const NOTELESS_FIELD = 'ilya-noteless-syllables';
+
+const unescape = (text: string): string => text.replace(/%([0-9A-F]{2})/g, (_, h: string) => String.fromCharCode(parseInt(h, 16)));
+
+/** `at:K:text`, joined by `|`; `K` is `b` for a syllable before the lyric and `a` for one after it. The escapes are THE ENCODING's. */
+export const encodeNoteless = (syllables: readonly NotelessAt[]): string => syllables.map((s) => `${s.at}:${s.before ? 'b' : 'a'}:${s.text.replace(ESCAPED, hex)}`).join('|');
+
+/** The syllables an `encodeNoteless` value holds; nothing where it is not one. */
+export function decodeNoteless(value: string): NotelessAt[] {
+	if (value === '') return [];
+	const found = value.split('|').map((entry) => /^(\d+):([ab]):(.+)$/.exec(entry));
+	return found.some((m) => m === null) ? [] : found.map((m) => ({ at: Number(m![1]), before: m![2] === 'b', text: unescape(m![3]) }));
 }
 
 /** The words in a MusicXML text's `<lyric>` elements: one for each syllable that is `single` or `begin`. */
@@ -82,6 +109,22 @@ export function markCarriedWords(xml: string, carried: SongCarried | undefined):
 		return { xml, line: `${n} unseated word${n === 1 ? '' : 's'} not carried: the joined text holds ${here} word${here === 1 ? '' : 's'} and the pages gave ${carried.given}` };
 	}
 	return { xml: setMiscField(xml, CARRIED_FIELD, encodeCarried(carried.words)), line: `${n} unseated word${n === 1 ? '' : 's'} carried in the file` };
+}
+
+/** The joined MusicXML with the syllables no note took written beside the words: `markCarriedWords`' twin, with its guard on the count of `<lyric>` elements. */
+export function markNoteless(xml: string, carried: SongCarried | undefined): { xml: string; line: string | null } {
+	const noteless = carried?.noteless ?? [];
+	if (noteless.length === 0) return { xml, line: null };
+	const n = noteless.length;
+	const here = (xml.match(/<lyric\b/g) ?? []).length;
+	if (here !== carried!.syllables) return { xml, line: `${n} syllable${n === 1 ? '' : 's'} with no note not carried: the joined text holds ${here} syllables and the pages gave ${carried!.syllables}` };
+	return { xml: setMiscField(xml, NOTELESS_FIELD, encodeNoteless(noteless)), line: `${n} syllable${n === 1 ? '' : 's'} with no note carried in the file` };
+}
+
+/** The syllables no note took that a MusicXML text carries; nothing where it carries none, or where it holds fewer lyrics than they name. */
+export function readNotelessField(xml: string): NotelessAt[] {
+	const value = readMiscField(xml, NOTELESS_FIELD);
+	return value === undefined ? [] : decodeNoteless(value);
 }
 
 /** The words a MusicXML text carries, in the order written; nothing where it carries none or the field is not an encoding. */

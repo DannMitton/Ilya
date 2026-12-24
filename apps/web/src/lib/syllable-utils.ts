@@ -13,21 +13,12 @@
 
 import { wordKey } from './text-diff';
 import { geminateOnset, letterIpas, lettersOf } from './geminate-letters';
-import { VOWEL } from './omr/underlay-units';
 import type { SyllableData } from '@ilya/phonology';
 import type { LineData, WordStackData, SyllableOverride } from './types';
+import { isModernVowelLetter, VOWEL_LETTER as VOWEL } from '@ilya/dictionary';
+import { isIpaVowel } from '@ilya/phonology';
 import { applyReconstitution } from './reconstitution';
 import { SYNTACTIC_BREAK } from './syntactic-break';
-
-// ── Character classification ────────────────────────────────────
-
-const CY_VOWELS = new Set(
-	'аеёиоуыэюяАЕЁИОУЫЭЮЯ'.split('')
-);
-
-const IPA_VOWELS = new Set(
-	'aɑɛeiɪoɔuʊɨʌə'.split('')
-);
 
 function lastVowelIndex(chars: string | undefined, isVowel: (ch: string) => boolean): number {
 	if (!chars) return -1;
@@ -69,14 +60,14 @@ export function openSyllabify(syllables: SyllableData[], typedBreaks?: readonly 
 		if (!left || !right || !left.cyrillic || !right.cyrillic) continue;
 
 		// Find the last Cyrillic vowel in the left syllable
-		const cyVowelPos = lastVowelIndex(left.cyrillic, ch => CY_VOWELS.has(ch));
+		const cyVowelPos = lastVowelIndex(left.cyrillic, isModernVowelLetter);
 		if (cyVowelPos < 0) continue;              // No vowel (shouldn't happen)
 		if (cyVowelPos === left.cyrillic.length - 1) continue; // Already ends with vowel
 
 		// Cyrillic: move everything after the last vowel, except a ⟨й⟩ right after it while a consonant still follows:
 		// Grayson's open syllable ends "in a vowel or /j/" (2012, p. 207), so здравствуйте divides здра|ствуй|те.
 		// A ⟨й⟩ with only a vowel after it still moves on, as the next syllable's onset.
-		const nextIsVowel = CY_VOWELS.has(right.cyrillic[0]);
+		const nextIsVowel = isModernVowelLetter(right.cyrillic[0]);
 		const keepsJ = left.cyrillic[cyVowelPos + 1] === 'й' && (cyVowelPos + 2 < left.cyrillic.length || !nextIsVowel);
 		const cyCut = cyVowelPos + 1 + (keepsJ ? 1 : 0);
 		if (cyCut === left.cyrillic.length) continue; // only the ⟨й⟩ followed the vowel: nothing moves
@@ -86,7 +77,7 @@ export function openSyllabify(syllables: SyllableData[], typedBreaks?: readonly 
 
 		// IPA: find the corresponding split point (after the last IPA vowel, and its /j/ where the ⟨й⟩ stayed)
 		if (left.ipa) {
-			const ipaVowelPos = lastVowelIndex(left.ipa, ch => IPA_VOWELS.has(ch));
+			const ipaVowelPos = lastVowelIndex(left.ipa, isIpaVowel);
 			if (ipaVowelPos >= 0) {
 				const ipaCut = ipaVowelPos + 1 + (keepsJ && left.ipa[ipaVowelPos + 1] === 'j' ? 1 : 0);
 				const ipaTail = left.ipa.slice(ipaCut);
@@ -157,7 +148,7 @@ export function applySyllableOverride(
 	for (const syl of syllables) {
 		if (syl.isStressed && syl.cyrillic) {
 			for (let ci = 0; ci < syl.cyrillic.length; ci++) {
-				if (CY_VOWELS.has(syl.cyrillic[ci])) {
+				if (isModernVowelLetter(syl.cyrillic[ci])) {
 					stressedCharIdx = charOffset + ci;
 					break;
 				}

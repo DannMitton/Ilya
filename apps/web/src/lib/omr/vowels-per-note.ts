@@ -25,10 +25,8 @@
  *   («я #»), never a note of its own (Dann 2026-10-29 01:44: "An isolated
  *   octothrope is not possible or permissible."). No entry here allows a lone `#`.
  *
- * THE VOWEL LETTERS are `VOWEL` (`underlay-units.ts`: а е ё и о у ы э ю я and
- * ѣ і ѵ), held equal to `CYRILLIC_VOWEL` (`score/vowel-resolver.ts`) by
- * `underlay-units.test.ts`. No new set. Every other copy of the question agrees
- * with it on every letter but ѣ, і, ѵ (see the step 6 report).
+ * THE VOWEL LETTERS are the one list (`vowel-letters.ts` of `@ilya/dictionary`):
+ * а е ё и о у ы э ю я and ѣ і ѵ.
  *
  * The caller runs the vowel count on a verse that holds a Cyrillic letter, and
  * the mark check on every verse (`isCyrillicVerse`): an IPA syllable has letters
@@ -36,9 +34,8 @@
  *
  * Pure.
  */
-import { VOWEL } from './underlay-units';
+import { countVowelLetters } from '@ilya/dictionary';
 
-const VOWELS = new RegExp(VOWEL.source, 'giu');
 const LETTER = /\p{L}/u;
 const CYRILLIC = /[Ѐ-ӿ]/u;
 /** Text that is only joints: hyphens and underscores, with spaces. */
@@ -87,7 +84,7 @@ export function vowelsPerNote(notes: readonly NoteText[], options: { vowelCount?
 			continue;
 		}
 		if (!vowelCount) continue;
-		const vowels = (text.match(VOWELS) ?? []).length;
+		const vowels = countVowelLetters(text);
 		if (vowels >= 2) out.push({ id: note.id, text, kind: 'many-vowels', vowels });
 		else if (vowels === 0) out.push({ id: note.id, text, kind: 'no-vowel', vowels });
 	}
