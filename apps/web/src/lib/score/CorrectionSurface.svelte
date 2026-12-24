@@ -1029,9 +1029,10 @@
 	/* The back chevron is a NAVIGATION MARK: it leaves the definition row and
 	   changes nothing in the music, so it carries no box. */
 	.back {
-		min-width: 32px;
-		min-height: 32px;
-		margin-right: 2px;
+		min-width: 44px;
+		min-height: 44px;
+		/* The floor every control here keeps; the pull-in leaves the label's line where a 32 px button had it. */
+		margin: -6px -4px -6px -6px;
 		padding: 0;
 		border: none;
 		background: none;

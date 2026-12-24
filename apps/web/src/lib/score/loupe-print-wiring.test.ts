@@ -56,8 +56,7 @@ describe('printDeps', () => {
 		expect(show).toHaveBeenCalledTimes(1);
 	});
 
-	/* Lane A step 8, BLOCKED (see `firstNoteOfBar`): a bar of rests opens nothing, because the Loupe cannot draw one. The bars list is the song's all the same. */
-	it('opens nothing on a bar of rests, and says what the song\'s bars are', () => {
+	it('opens a bar of rests on its rest, and says what the song\'s bars are', () => {
 		const withRests: IngestedLend = {
 			result: {
 				score: { vocalLine: [{ id: 'r1', type: 'rest', measureIndex: 0 }, { id: 'r2', type: 'rest', measureIndex: 1 }, { id: 'n3', type: 'note', measureIndex: 2 }] as never, measures: [{ index: 0, number: '1' }, { index: 1, number: '2' }, { index: 2, number: '3' }] },
@@ -67,7 +66,7 @@ describe('printDeps', () => {
 		const show = vi.fn();
 		const deps = printDeps(print({ show, ingested: () => withRests, line: () => withRests.result.score.vocalLine as never }));
 		deps.openAt(2);
-		expect(show).not.toHaveBeenCalled();
+		expect(show).toHaveBeenCalledWith('r2');
 		deps.openAt(3);
 		expect(show).toHaveBeenCalledWith('n3');
 		expect(deps.bars()).toEqual([1, 2, 3]);

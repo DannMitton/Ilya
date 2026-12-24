@@ -239,11 +239,9 @@ describe('firstNoteOfBar', () => {
 		expect(firstNoteOfBar(measures, [], 2)).toBeNull();
 	});
 
-	/* LANE A STEP 8, BLOCKED: this records the current fact, not the wish. A bar of rests has no sung note, and the Loupe cannot draw it
-	   (`firstNoteOfBar`'s comment). When the Loupe can, this test changes with it. */
-	it('is null for a bar of rests, because the Loupe cannot yet draw one', () => {
-		expect(firstNoteOfBar(measures, line, 1)).toBeNull();
-		expect(firstNoteOfBar(measures, line, 4)).toBeNull();
+	it('is the first rest of a bar of rests, so Next and Previous can pass through it', () => {
+		expect(firstNoteOfBar(measures, line, 1)).toBe('r0');
+		expect(firstNoteOfBar(measures, line, 4)).toBe('r3a');
 	});
 });
 
