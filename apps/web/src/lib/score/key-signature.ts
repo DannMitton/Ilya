@@ -18,8 +18,9 @@
  */
 import type { GraceNote, ParsedScore, Pitch, VocalLineEvent } from '@ilya/score-parser';
 import { keySignatureAlter } from '@ilya/score-parser';
-import { applyCorrections, madeGrace, type CorrectionMap, type NoteCorrection } from './correction';
+import { withField, type CorrectionMap, type NoteCorrection } from './correction';
 import { rebar } from './rebar';
+import { leftTheLine, standingEntries } from './standing';
 
 export type KeyMark = NonNullable<NoteCorrection['keySignature']>;
 export type KeyThrough = 'next' | 'end';
@@ -53,8 +54,7 @@ interface Placed {
  */
 function marksIn(line: readonly VocalLineEvent[], map: CorrectionMap, read?: ParsedScore): Placed[] {
 	const out: Placed[] = [];
-	const left = (c: NoteCorrection | undefined): boolean => !!c && (!!c.deleted || madeGrace(c));
-	const carries = !!read && Object.values(map).some((c) => c.keySignature !== undefined && left(c));
+	const carries = !!read && Object.values(map).some((c) => c.keySignature !== undefined && leftTheLine(c));
 	if (!carries) {
 		for (const [id, c] of Object.entries(map)) {
 			if (c.keySignature === undefined || c.deleted) continue;
@@ -63,28 +63,17 @@ function marksIn(line: readonly VocalLineEvent[], map: CorrectionMap, read?: Par
 		}
 		return out.sort((a, b) => a.bar - b.bar);
 	}
-	// The line with the deletions and the made-grace notes undone, so each one's place is known.
-	const kept: CorrectionMap = {};
-	for (const [id, c] of Object.entries(map)) {
-		if (left(c)) {
-			const { deleted: _d, grace: _g, ...rest } = c;
-			kept[id] = rest;
-		} else kept[id] = c;
-	}
-	const full = applyCorrections(read!.vocalLine, kept, read!.graceNotes);
 	const inLine = new Map(line.map((e) => [e.id, e] as const));
-	let pending: { id: string; mark: KeyMark }[] = [];
-	for (const ev of full) {
-		const c = map[ev.id];
-		if (left(c)) {
-			if (c!.keySignature !== undefined) pending.push({ id: ev.id, mark: c!.keySignature });
-			continue;
-		}
-		const here = inLine.get(ev.id);
+	let pending: string[] = [];
+	for (const { id, left } of standingEntries(read!.vocalLine, map, read!.graceNotes)) {
+		pending.push(...left);
+		const here = inLine.get(id);
 		if (!here) continue;
-		for (const p of pending) out.push({ bar: here.measureIndex, id: p.id, mark: p.mark });
+		for (const src of [...pending, id]) {
+			const mark = map[src]?.keySignature;
+			if (mark !== undefined) out.push({ bar: here.measureIndex, id: src, mark });
+		}
 		pending = [];
-		if (c?.keySignature !== undefined) out.push({ bar: here.measureIndex, id: ev.id, mark: c.keySignature });
 	}
 	return out.sort((a, b) => a.bar - b.bar);
 }
@@ -184,20 +173,11 @@ export function heldKey(read: ParsedScore, line: VocalLineEvent[], map: Correcti
 	return { bar, openerId: opener.id, fifths, reading: here.keySignature.fifths, ...(before !== undefined ? { before } : {}), ...(mine ? { mine } : {}), canRemove: bar > 0 && before !== undefined && before !== fifths };
 }
 
-function withoutKey(map: CorrectionMap, id: string): CorrectionMap {
-	const { keySignature: _k, ...rest } = map[id] ?? {};
-	if (!Object.values(rest).some((v) => v !== undefined)) {
-		const { [id]: _gone, ...others } = map;
-		return others;
-	}
-	return { ...map, [id]: rest };
-}
-
 /** The map after the singer's marks in this bar (and, for 'end', every later bar) are cleared. */
 function cleared(read: ParsedScore, line: VocalLineEvent[], map: CorrectionMap, bar: number, through: KeyThrough | 'bar'): CorrectionMap {
 	const r = rebar(read, line, map);
 	let next = map;
-	for (const p of marksIn(r.line, map, read)) if (p.bar === bar || (through === 'end' && p.bar > bar)) next = withoutKey(next, p.id);
+	for (const p of marksIn(r.line, map, read)) if (p.bar === bar || (through === 'end' && p.bar > bar)) next = withField(next, p.id, 'keySignature', undefined);
 	return next;
 }
 

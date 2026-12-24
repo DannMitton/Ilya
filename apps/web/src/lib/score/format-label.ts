@@ -1,4 +1,4 @@
-import type { SourceOrigin } from '@ilya/score-parser';
+import { READ_SCAN_ORIGIN, type SourceOrigin } from '@ilya/score-parser';
 import type { IngestProvenance } from './ingestion/ingest';
 
 /**
@@ -23,7 +23,7 @@ export type FormatLabelKey =
 
 export function formatLabelKey(p: IngestProvenance, origin: SourceOrigin, scanKind?: 'image' | 'pdf'): FormatLabelKey {
 	if (p.via === 'direct') {
-		if (origin === 'homr-musicxml-from-image' && scanKind) {
+		if (origin === READ_SCAN_ORIGIN && scanKind) {
 			return scanKind === 'pdf' ? 'upload.format.pdfReader' : 'upload.format.imageReader';
 		}
 		return p.format === 'mnx' ? 'upload.format.mnxDirect' : 'upload.format.musicxmlDirect';

@@ -12,6 +12,7 @@ import type {
   EngineConfig,
 } from '@ilya/phonology';
 import type { DisplayLogEntry } from '@ilya/blurb';
+import type { UserStressSource } from './stress-source';
 import type { GlossLanguage, DictionaryEntry } from '@ilya/dictionary';
 
 // ── User overrides ───────────────────────────────────────────────
@@ -19,14 +20,16 @@ import type { GlossLanguage, DictionaryEntry } from '@ilya/dictionary';
 /** User stress override for a specific word (keyed by "lineIndex-wordIndex"). */
 export interface UserStressOverride {
   stressIndex: number;
-  stressSource: 'user-dictionary' | 'user-composer' | 'user-override';
+  stressSource: UserStressSource;
   /** True when a clitic has been silently promoted to independent word status. */
   promotedFromClitic?: boolean;
 }
 
 /** Character-level ё toggle (keyed by "lineIndex-wordIndex-charIndex"). */
 export interface YoToggle {
-  source: 'user-dictionary' | 'user-composer' | 'user-override';
+  source: UserStressSource;
+  /** The letter the singer chose. Absent on marks saved before lane 186, which only say "switched". */
+  to?: 'е' | 'ё';
 }
 
 /** Per-word syllable boundary override (keyed by "lineIndex-wordIndex"). */
@@ -53,13 +56,18 @@ export interface WordStackData {
    * open-syllables switch leaves these boundaries alone.
    */
   typedBreaks?: number[];
+  /**
+   * Only on a hyphenated word read by its parts («Баю-баю», `hyphen-compound.ts`): for each syllable, the stressed syllable of its own
+   * part (-1 where the part has none). `stressIndex` is then the last part's stress, the main one.
+   */
+  governingStress?: number[];
   /** Trailing punctuation stripped from the word. */
   punctuation: string;
   /** Row 139: the singer typed a # after this word (`syntactic-break.ts`). Absent where none did. Never in `punctuation` or `cyrillic`. */
   syntacticBreak?: boolean;
   /** Stress index (0-based syllable). -1 = clitic, -2 = unknown. */
   stressIndex: number;
-  /** Where stress came from: dictionary, supplement, yo-rule, yo-restored, inferred. */
+  /** Where stress came from: one of `STRESS_SOURCES` (`stress-source.ts`). */
   stressSource: string;
   /** Cyrillic with combining acute on stressed vowel. */
   stressedCyrillic: string;

@@ -60,6 +60,7 @@
 	homr (`$lib/omr/scan.ts`) and nowhere else.
 -->
 <script lang="ts">
+	import { fillSlots } from '$lib/phrasing';
 	import { onDestroy, onMount, untrack } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import type { LoaderState } from '$lib/loader';
@@ -563,7 +564,7 @@
 						return {
 							soon: false,
 							message: f.rootElement
-								? `${base} ${T('upload.err.xmlRootIs').replace('%s', f.rootElement)}`
+								? `${base} ${fillSlots(T('upload.err.xmlRootIs'), [f.rootElement])}`
 								: base,
 						};
 					}

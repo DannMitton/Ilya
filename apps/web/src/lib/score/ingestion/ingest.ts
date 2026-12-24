@@ -25,6 +25,7 @@
  * sandbox-runnable default and always arrive from the caller.
  */
 
+import { fillSlots, joinList } from '$lib/phrasing';
 import {
 	foldDictionMarks,
 	MnxScoreParser,
@@ -32,9 +33,11 @@ import {
 	type ParseError,
 	type ParseResult,
 	type ParseWarning,
+	READ_SCAN_ORIGIN,
 	type ScoreParser,
 	type SourceOrigin,
 } from '@ilya/score-parser';
+import { messageOf } from '$lib/error-message';
 import type { ScoreReader } from '$lib/reader/score-reader';
 import type { DenigmaError, ResourceError } from '$lib/reader/errors';
 import {
@@ -47,7 +50,6 @@ import { t, type Language } from '$lib/i18n';
 import { foldVowelessSyllables } from './vowelless-fold';
 import { countUnderlay, type UnderlayCount } from './underlay-count';
 import { decodeBars, encodeBars, mergeRanges, readUnreadBars, type BarRange } from '$lib/omr/unread-bars';
-import { extenderMelismaIds } from '$lib/omr/extend-convention';
 import { isCarriable, readCarriedField } from '$lib/omr/carried-words';
 import { cleanForAlignment, type CarriedWord, type ScoreWithUnseatedWords } from '$lib/score/vowel-resolver';
 
@@ -85,7 +87,7 @@ export const fidelityBanner = (p: IngestProvenance): 'denigma' | null => {
 export type NoLyricsNoticeKey = 'upload.banner.noLyrics' | 'upload.banner.noLyricsScan';
 
 export const noLyricsNoticeKey = (p: IngestProvenance, origin: SourceOrigin): NoLyricsNoticeKey =>
-	origin === 'homr-musicxml-from-image' ? 'upload.banner.noLyricsScan' : 'upload.banner.noLyrics';
+	origin === READ_SCAN_ORIGIN ? 'upload.banner.noLyricsScan' : 'upload.banner.noLyrics';
 
 /**
  * N.135 stage 2b, brief r5 step 2. The drawer's message for a scan, which is
@@ -104,7 +106,7 @@ export type ScanNoticeKey = NoLyricsNoticeKey | 'upload.banner.wordsPartlyRead' 
  * no-words and partly-read banners, in the same slot, and it is shown again for each scan because the origin is read from
  * the score that is open. It relates to `scanNotice` (the other banners) and `ScanBanner.svelte`.
  */
-export const readerNoticeKey = (origin: SourceOrigin | undefined): 'upload.banner.reader' | null => (origin === 'homr-musicxml-from-image' ? 'upload.banner.reader' : null);
+export const readerNoticeKey = (origin: SourceOrigin | undefined): 'upload.banner.reader' | null => (origin === READ_SCAN_ORIGIN ? 'upload.banner.reader' : null);
 
 /**
  * The message a parse earns, and the text its `%s`-or-bars slot is filled
@@ -127,17 +129,14 @@ export function scanNotice(warnings: readonly ParseWarning[], p: IngestProvenanc
 export function barsText(ranges: readonly BarRange[], language: Language): string {
 	const to = language === 'fr' ? ' à ' : ' to ';
 	const parts = ranges.map(([a, b]) => (a === b ? `${a}` : `${a}${to}${b}`));
-	if (parts.length <= 1) return parts.join('');
-	if (language === 'fr') return `${parts.slice(0, -1).join(', ')} et ${parts[parts.length - 1]}`;
-	if (parts.length === 2) return `${parts[0]} and ${parts[1]}`;
-	return `${parts.slice(0, -1).join(', ')}, and ${parts[parts.length - 1]}`;
+	return joinList(parts, language);
 }
 
 /** The text of a `scanNotice`: the key's string, with the file or the bars in its slot. */
 export function noticeText(key: ScanNoticeKey, language: Language, arg: string): string {
 	if (key === 'upload.banner.wordsPartlyRead') return t('upload.banner.wordsPartlyRead', language).replace('{bars}', barsText(decodeBars(arg), language));
 	if (key === 'upload.banner.wordsPartlyReadOne') return t('upload.banner.wordsPartlyReadOne', language).replace('{bar}', barsText(decodeBars(arg), language));
-	return t(key, language).replace('%s', arg);
+	return fillSlots(t(key, language), [arg]);
 }
 
 /**
@@ -155,27 +154,9 @@ function withUnreadBars(result: ParseResult, text: string): ParseResult {
 }
 
 /**
- * The parse with the notes a scan's printed extender sustains, if the MusicXML says so (`omr/extend-convention.ts`): an
- * `extender-notes` warning carrying their event ids. The parser reads no `<extend>`, so this is the one reader, at the same
- * seam as `withUnreadBars`. A kept reading reopened from its stored text passes through here again and the warning returns.
- * An authored score does not carry the convention's field and is not read BY THIS READER. Since item 1 of the arrival seam
- * (cloud-lane-88) the parser itself reads `<extend>` in every MusicXML file and warns first; where it has, this returns at
- * once, so THE PARSER'S READING WINS where a file Ilya wrote carries both (both name the same notes: `extend-convention.test.ts`).
- * This reader keeps its work for a file the parser's pass found nothing in, and for the bars it could not line up, which are
- * named in the message, so a loss is reported and never silent.
- */
-function withExtenders(result: ParseResult, text: string): ParseResult {
-	if (result.warnings.some((w) => w.code === 'extender-notes')) return result;
-	const found = extenderMelismaIds(text, result.score.vocalLine);
-	if (found.ids.length === 0 && found.unaligned === 0) return result;
-	const message = `A printed extender sustains ${found.ids.length} note(s)${found.unaligned ? `; ${found.unaligned} bar(s) holding one could not be lined up with the notes and mark nothing` : ''}.`;
-	return { ...result, warnings: [...result.warnings, { code: 'extender-notes', message, eventIds: found.ids }] };
-}
-
-/**
  * The parse with the words the reader left out, if the MusicXML says so (`omr/carried-words.ts`): they ride ON the score as
- * `unseatedWords`, a property the package type does not declare, and `collectScoreWords` reads them for verse 1. The third reader
- * at this seam, beside `withUnreadBars` and `withExtenders`. A file with no field comes back BY REFERENCE.
+ * `unseatedWords`, a property the package type does not declare, and `collectScoreWords` reads them for verse 1. The second reader
+ * at this seam, beside `withUnreadBars`. A file with no field comes back BY REFERENCE.
  */
 function withUnseatedWords(result: ParseResult, text: string): ParseResult {
 	const field = readCarriedField(text);
@@ -343,7 +324,7 @@ async function parseMusicXmlText(
 	provenance: IngestProvenance
 ): Promise<IngestOutcome> {
 	return toOutcome(
-		withUnseatedWords(withExtenders(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text), text),
+		withUnseatedWords(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text),
 		fileName,
 		provenance
 	);
@@ -531,5 +512,5 @@ function asConverterError(e: unknown): IngestError {
 			return e as DenigmaError | ResourceError;
 		}
 	}
-	return { code: 'CONVERSION_FAILED', message: e instanceof Error ? e.message : String(e) };
+	return { code: 'CONVERSION_FAILED', message: messageOf(e) };
 }

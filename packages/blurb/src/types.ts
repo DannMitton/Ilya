@@ -108,6 +108,8 @@ export interface TranscriptionFeatures {
   devoices?: boolean;
   receivesLength?: boolean;
   geminateSimplified?: boolean;
+  /** The two letters a preposition's final and the next word's first consonant make (под шапкой: дш; Grayson p. 237). */
+  crossWordCluster?: string;
   jGlideMerged?: boolean;
   [key: string]: unknown;
 }

@@ -22,12 +22,11 @@ import { GraysonEngine } from '@ilya/phonology';
 import { moveBreaksToUnitEnds } from '../boundaries';
 import { splitIntoPreLines } from '../pipeline';
 import { tokenSpans } from '../syntactic-break';
+import { GLUED_MARK } from './break-glue';
 import { BREAK_MARK } from './break-text';
 
-/** Every # with the no-break spaces standing immediately before it. */
-const MARKS = / *#/g;
 /** A line that opens with a #: the break of the line before. */
-const LINE_INITIAL = /^ ?#/;
+const LINE_INITIAL = /^\u00A0?#/;
 
 /** The text with every typed # moved to the end of its unit as `BREAK_MARK`. Idempotent. */
 export function tidyBreaks(text: string): string {
@@ -54,7 +53,7 @@ export function tidyBreaks(text: string): string {
 		let cursor = 0;
 		let leading = true; // nothing kept yet: a dropped first token takes the whitespace after it too
 		for (const token of tokenSpans(line)) {
-			const bare = token.text.replace(MARKS, '');
+			const bare = token.text.replace(GLUED_MARK, '');
 			if (bare !== '') tidy += (leading && cursor > 0 ? '' : line.slice(cursor, token.start)) + bare;
 			if (breaks?.has(token.start)) tidy += BREAK_MARK;
 			if (bare !== '') leading = false;

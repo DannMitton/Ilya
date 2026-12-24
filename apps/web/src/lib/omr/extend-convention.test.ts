@@ -10,7 +10,7 @@ import { parseXml } from '$lib/score/ingestion/mini-dom';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
 import { withExtenderMelismas } from '$lib/score/slur-seat';
 import type { PairingMap } from '$lib/score/pairings';
-import { EXTEND_FIELD, extenderMelismaIds, hasExtenders, markExtenders } from './extend-convention';
+import { EXTEND_FIELD, hasExtenders, markExtenders } from './extend-convention';
 import { voiceNotes } from './underlay-prepare';
 import { markUnreadBars } from './unread-bars';
 import { writeLyrics, type Word } from './underlay-words';
@@ -93,35 +93,6 @@ describe('the reader, through the ingestion that every MusicXML passes', () => {
 		const authored = writeLyrics(fixture, one(syl(2, 'Средь', true), syl(5, 'шум', false)));
 		expect(hasExtenders(authored)).toBe(false);
 		expect((await arrive(authored)).result.warnings.some((w) => w.code === 'extender-notes')).toBe(true);
-	});
-
-	it('WHICH READING WINS where Ilya wrote the file: the parser\'s, and the two name the same notes', async () => {
-		// `withExtenders` returns at once where the parser has already warned (`ingest.ts`), so the parser's reading is the one the page gets.
-		// This pins that the convention reader, run on the same text, would have named the same notes.
-		for (const text of [written, markExtenders(writeLyrics(fixture, one(syl(0, 'Средь', true))))]) {
-			const ingested = await arrive(text);
-			const parsed = ingested.result.warnings.find((w) => w.code === 'extender-notes')?.eventIds;
-			const convention = extenderMelismaIds(text, ingested.result.score.vocalLine).ids;
-			expect(parsed).toEqual(convention);
-		}
-	});
-
-	it('marks nothing across a rest, and names no note a tie already continues', () => {
-		const events = [
-			{ id: 'a', type: 'note' as const, measureIndex: 0 },
-			{ id: 'b', type: 'note' as const, measureIndex: 0, tied: { type: 'stop' as const } },
-			{ id: 'r', type: 'rest' as const, measureIndex: 0 },
-			{ id: 'c', type: 'note' as const, measureIndex: 0 },
-		];
-		const note = (lyric: string, rest = false) => `<note>${rest ? '<rest/>' : '<pitch><step>C</step><octave>4</octave></pitch>'}${lyric}</note>`;
-		const xml = `<score-partwise><identification><miscellaneous><miscellaneous-field name="${EXTEND_FIELD}">1</miscellaneous-field></miscellaneous></identification><part id="P1"><measure number="1">${note('<lyric><syllabic>single</syllabic><text>ты</text><extend type="start"/></lyric>')}${note('')}${note('', true)}${note('')}</measure></part></score-partwise>`;
-		expect(extenderMelismaIds(xml, events)).toEqual({ ids: [], unaligned: 0 });
-	});
-
-	it('counts a bar it could not line up with the events, so a loss is reported and never silent', () => {
-		const xml = `<score-partwise><identification><miscellaneous><miscellaneous-field name="${EXTEND_FIELD}">1</miscellaneous-field></miscellaneous></identification><part id="P1"><measure number="1"><note><pitch><step>C</step><octave>4</octave></pitch><lyric><text>ты</text><extend type="start"/></lyric></note><note><pitch><step>D</step><octave>4</octave></pitch></note></measure></part></score-partwise>`;
-		const got = extenderMelismaIds(xml, [{ id: 'a', type: 'note', measureIndex: 0 }]);
-		expect(got).toEqual({ ids: [], unaligned: 1 });
 	});
 });
 

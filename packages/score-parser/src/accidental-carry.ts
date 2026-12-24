@@ -12,7 +12,8 @@
  * system's first key.
  */
 import type { ParsedScore, Pitch, VocalLineEvent } from './types';
-import { graceGroupsOf } from './grace-draw';
+import { graceGroupsOf } from './grace';
+import { diatonicOf } from './pitch';
 
 /**
  * The key signature's fifths at a bar, from the measure's own snapshot, else
@@ -141,11 +142,10 @@ export function continuesTie(ev: { tied?: { type: string } }): boolean {
    note. The last sung note is kept in the bar's state under these two keys (the next bar reads it from `prevMeasureAcc`). */
 const LAST_POS = 'last:pos';
 const LAST_ALTER = 'last:alter';
-const STEPS = 'CDEFGAB';
 
 /** Records a sung note (not a grace note) as the last one of the line, for the next note's tie check. */
 export function noteSung(pitch: Pitch, measureAcc: Record<string, number>): void {
-  measureAcc[LAST_POS] = pitch.octave * 7 + STEPS.indexOf(pitch.step);
+  measureAcc[LAST_POS] = diatonicOf(pitch);
   measureAcc[LAST_ALTER] = pitch.alter ?? 0;
 }
 
@@ -157,7 +157,7 @@ export function tiedFromSamePitch(
 ): boolean {
   if (!continuesTie(ev)) return false;
   const from = LAST_POS in measureAcc ? measureAcc : prevMeasureAcc;
-  return from[LAST_POS] === ev.pitch.octave * 7 + STEPS.indexOf(ev.pitch.step) && from[LAST_ALTER] === (ev.pitch.alter ?? 0);
+  return from[LAST_POS] === diatonicOf(ev.pitch) && from[LAST_ALTER] === (ev.pitch.alter ?? 0);
 }
 
 /** A tied-over note's step of the carry: nothing stated in this bar; its alteration kept for the next bar's courtesy. */

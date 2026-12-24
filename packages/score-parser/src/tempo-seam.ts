@@ -78,7 +78,8 @@
  */
 
 import type { Fraction, NoteBase, ParsedScore, TempoMarking, TimeSignature } from './types';
-import { fractionToNumber, normalizeFraction } from './phonation';
+import { addFrac, fracCompare, fractionToNumber, mulFrac, normalizeFraction } from './fraction';
+import { NOTE_VALUES, withDots } from './note-values';
 import { resolveTempoTerm, TEMPO_TIER_BANDS, type TempoTier } from './tempo-terms';
 import { lookupTempoLexicon, type TempoLanguage } from './tempo-lexicon';
 
@@ -222,16 +223,6 @@ export interface FeltBeat {
 	ambiguous?: boolean;
 }
 
-const BEAT_IN_WHOLES: Record<string, Fraction> = {
-	breve: { numerator: 2, denominator: 1 },
-	whole: { numerator: 1, denominator: 1 },
-	half: { numerator: 1, denominator: 2 },
-	quarter: { numerator: 1, denominator: 4 },
-	eighth: { numerator: 1, denominator: 8 },
-	'16th': { numerator: 1, denominator: 16 },
-	'32nd': { numerator: 1, denominator: 32 },
-};
-
 /**
  * Duration of a felt beat in whole-note units, EXACT, dots included.
  *
@@ -241,11 +232,9 @@ const BEAT_IN_WHOLES: Record<string, Fraction> = {
  * becomes exactly 48 rather than 48 within rounding.
  */
 export function feltBeatInWholes(b: { unit: NoteBase; dots: number }): Fraction {
-	const base = BEAT_IN_WHOLES[b.unit];
+	const base = NOTE_VALUES[b.unit];
 	if (!base) throw new RangeError(`Unknown beat unit ${JSON.stringify(b.unit)}`);
-	return b.dots
-		? normalizeFraction({ numerator: base.numerator * 3, denominator: base.denominator * 2 })
-		: base;
+	return withDots(base, b.dots);
 }
 
 /**
@@ -340,16 +329,6 @@ const MODIFIERS: Array<{ re: RegExp; delta: Fraction; label: string }> = [
 	{ re: uw('poco|un\\s+poco|etwas|un\\s+peu|немного'), delta: { numerator: -1, denominator: 10 }, label: 'poco' },
 ];
 
-const addFr = (a: Fraction, b: Fraction): Fraction =>
-	normalizeFraction({
-		numerator: a.numerator * b.denominator + b.numerator * a.denominator,
-		denominator: a.denominator * b.denominator,
-	});
-const mulFr = (a: Fraction, b: Fraction): Fraction =>
-	normalizeFraction({ numerator: a.numerator * b.numerator, denominator: a.denominator * b.denominator });
-/** Sign of a - b, exact. */
-const cmpFr = (a: Fraction, b: Fraction): number => a.numerator * b.denominator - b.numerator * a.denominator;
-
 export interface ModifierEffect {
 	/** Which modifiers were recognised, for display and for attestation. */
 	found: string[];
@@ -367,7 +346,7 @@ export function readModifiers(text: string): ModifierEffect {
 	for (const m of MODIFIERS) {
 		if (m.re.test(text)) {
 			found.push(m.label);
-			delta = addFr(delta, m.delta);
+			delta = addFrac(delta, m.delta);
 		}
 	}
 	return { found, delta: fractionToNumber(delta), deltaExact: delta };
@@ -592,10 +571,10 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 			positioned = whole(r.bpm);
 		} else {
 			const natural: Fraction = normalizeFraction({ numerator: r.bpm - band[0], denominator: width });
-			const p = addFr(natural, mods.deltaExact);
-			if (cmpFr(p, { numerator: 0, denominator: 1 }) <= 0) positioned = whole(band[0]);
-			else if (cmpFr(p, { numerator: 1, denominator: 1 }) >= 0) positioned = whole(band[1]);
-			else positioned = addFr(whole(r.bpm), mulFr(mods.deltaExact, whole(width)));
+			const p = addFrac(natural, mods.deltaExact);
+			if (fracCompare(p, { numerator: 0, denominator: 1 }) <= 0) positioned = whole(band[0]);
+			else if (fracCompare(p, { numerator: 1, denominator: 1 }) >= 0) positioned = whole(band[1]);
+			else positioned = addFrac(whole(r.bpm), mulFrac(mods.deltaExact, whole(width)));
 		}
 		const exact = scale(positioned);
 		return {

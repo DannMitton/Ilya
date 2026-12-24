@@ -27,18 +27,15 @@ export { MusicXmlScoreParser } from './musicxml-parser';
 export {
   analyzeScore,
   scoreContentId,
-  pitchToHz,
-  pitchToMidi,
-  hzToPitch,
-  centsBetween,
   CROSSING_TOLERANCE_CENTS,
   type VowelResolver,
   type AnalyzeOptions,
 } from './overlay-engine';
 export { modificationTarget, type ModificationTarget } from './modification-engine';
 export { isLongSustain, SUSTAIN_SECONDS_THRESHOLD } from './sustain';
-export { sungVerseNumbers, verseView, verseGapBars } from './verses';
-export { renderScoreOf, derivedId, type RenderScore, type RenderBar } from './render-score';
+export { barNumberOf } from './bar-number';
+export { sungVerseNumbers, verseEntryOf, verseView, verseGapBars } from './verses';
+export { renderScoreOf, derivedId, sourceIdOf, versePlaceOf, type RenderScore, type RenderBar } from './render-score';
 export { systemSeam, renameLaterPassAttributes, type SystemSeam, type SeamText } from './render-seam';
 export {
   resolveTempoTerm,
@@ -61,6 +58,8 @@ export {
 	METER_RUN_IN_SP,
 	type StaffRenderOptions,
 } from './staff-renderer';
+export type { UnderlayChannels } from './underlay-channels';
+export { INK, IPA_INK, STAVE_INK } from './ink';
 export { estimateCyrillicWidthPx } from './underlay-widths';
 export { placeholderMark, rotatedEllipseHeight, PLACEHOLDER_DASH, PLACEHOLDER_HOLLOW_STROKE_SP, type HollowHead, type PlaceholderStyle } from './placeholder-mark';
 export { stemLegendDrawing, turningHeadLegendDrawing, TURNING_LEGEND_LINE_GAP, type StemLegendDirection, type StemLegendDrawing, type TurningHeadLegendKind } from './stem-legend';
@@ -155,6 +154,9 @@ export {
  * losing the "sehr" that makes it adagio. That order is load-bearing.
  */
 
+export { addFrac, frac, fracCompare, fractionToNumber, gcd, mulFrac, normalizeFraction, subFrac, ZERO } from './fraction';
+export { centsBetween, diatonicOf, hzOf, hzToPitch, midiOf, nearestMidi, pitchToHz, pitchToMidi, STEP_INDEX, STEPS } from './pitch';
+export { isNoteBase, NOTE_VALUES, noteLength } from './note-values';
 export {
   aggregatePhonation,
   secondsFor,
@@ -162,10 +164,6 @@ export {
   nominalOscillations,
   soundingFromNotation,
   soundingFromFraction,
-  normalizeFraction,
-  fractionToNumber,
-  midiOf,
-  hzOf,
   type PhonationOptions,
   type PhonationTotals,
   type PhonationTrust,
@@ -226,5 +224,5 @@ export {
   type TempoLanguage,
 } from './tempo-lexicon';
 export * from './ring-geometry';
-export { isReadScan, drawsKindOn, drawsOnEvent } from './printed-marks';
+export { READ_SCAN_ORIGIN, isReadScan, drawsKindOn, drawsOnEvent } from './printed-marks';
 export { keySignatureAlter, accidentalDrawn, advanceAccidentalState, carryIntoMeasure, newAccidentalCarry, type AccidentalDrawn } from './accidental-carry';

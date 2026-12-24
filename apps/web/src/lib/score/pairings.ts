@@ -32,6 +32,8 @@
  * leave a note undecided (Dann, E.46).
  */
 
+import { wordKey } from '$lib/text-diff';
+import { NBSP } from '$lib/text/break-glue';
 import type { LineData, SyllableOverride, WordStackData } from '$lib/types';
 import { CYRILLIC_VOWEL, vowelOfSyllable } from '$lib/score/vowel-resolver';
 import { applyReconstitution } from '$lib/reconstitution';
@@ -61,7 +63,6 @@ const STRESS_MARK = '\u02C8';
  * Dann, E.47, catching that this code dropped the clitic's Cyrillic
  * altogether rather than spacing it.
  */
-const NBSP = '\u00A0';
 
 /** The localStorage key. Interim until N.67; migrated wholesale then (R5). */
 export const PAIRINGS_KEY = 'ilya:pairings';
@@ -99,6 +100,14 @@ export interface SlotOrigin {
 	 * words can carry the same vowel sequence.
 	 */
 	word: string;
+}
+
+/**
+ * A slot's identity in the queue: its word's key (`wordKey`), then its ordinal in the word. The one place it is written, because every seat
+ * is found again by it (N.204, entry 7). `score-seat.ts` alone keys by the word's flat place instead, so a seat survives a new line layout.
+ */
+export function slotKey(o: Pick<SlotOrigin, 'lineIndex' | 'wordIndex' | 'slotIndex'>): string {
+	return `${wordKey(o.lineIndex, o.wordIndex)}-${o.slotIndex}`;
 }
 
 /**
@@ -258,6 +267,14 @@ export function buildSlotQueue(lines: readonly LineData[]): Slot[] {
 export { syllableTargetIds, type TieAwareEvent } from './sung-notes';
 
 /**
+ * The seat a slot makes on a note: every seat is written here, so a slot's letters, IPA, and vowel always travel together (N.204, entry 8).
+ * `cyrillic` is given only where the seat prints more than the slot holds: the file's own comma, or a clitic read with its host.
+ */
+export function pairingFromSlot(slot: Slot, cyrillic: string = slot.cyrillic): Pairing & { kind: 'syllable' } {
+	return { kind: 'syllable', cyrillic, ipa: slot.ipa, vowel: slot.vowel, origin: slot.origin };
+}
+
+/**
  * One slot per note, in document order, until one side runs out.
  *
  * IT NEVER CREATES A MELISMA (Dann, E.46). The ordinary outcome on a
@@ -282,13 +299,7 @@ export function firstPass(eventIds: readonly string[], queue: readonly Slot[]): 
 	const n = Math.min(eventIds.length, queue.length);
 	for (let i = 0; i < n; i++) {
 		const slot = queue[i];
-		map[eventIds[i]] = {
-			kind: 'syllable',
-			cyrillic: slot.cyrillic,
-			ipa: slot.ipa,
-			vowel: slot.vowel,
-			origin: slot.origin,
-		};
+		map[eventIds[i]] = pairingFromSlot(slot);
 	}
 	return map;
 }
@@ -398,7 +409,7 @@ export function mergeOnUpload(
 export function refreshPairings(map: PairingMap, queue: readonly Slot[]): PairingMap {
 	const byOrigin = new Map<string, Slot>();
 	for (const s of queue) {
-		byOrigin.set(`${s.origin.lineIndex}-${s.origin.wordIndex}-${s.origin.slotIndex}`, s);
+		byOrigin.set(slotKey(s.origin), s);
 	}
 	const next: PairingMap = {};
 	for (const [eventId, p] of Object.entries(map)) {
@@ -406,7 +417,7 @@ export function refreshPairings(map: PairingMap, queue: readonly Slot[]): Pairin
 			next[eventId] = p;
 			continue;
 		}
-		const key = `${p.origin.lineIndex}-${p.origin.wordIndex}-${p.origin.slotIndex}`;
+		const key = slotKey(p.origin);
 		const current = byOrigin.get(key);
 		const sameWord =
 			current !== undefined &&
@@ -420,13 +431,7 @@ export function refreshPairings(map: PairingMap, queue: readonly Slot[]): Pairin
 		   `slot.ipa` (`firstPass`, `placeSyllable`, `reseat.ts`,
 		   `clitic-seat.ts`), so the slot's is the current one. */
 		if (sameWord && (current.cyrillic !== p.cyrillic || current.ipa !== p.ipa)) {
-			next[eventId] = {
-				kind: 'syllable',
-				cyrillic: current.cyrillic,
-				ipa: current.ipa,
-				vowel: current.vowel,
-				origin: current.origin,
-			};
+			next[eventId] = pairingFromSlot(current);
 			continue;
 		}
 		next[eventId] = p;
@@ -885,20 +890,20 @@ export function drawPairings(
 				switches.openSyllabification,
 			);
 			const recut = cut ? { ...w, syllables: cut } : w;
-			const spot = switches.spotReconstitution?.has(`${w.lineIndex}-${w.wordIndex}`) ?? false;
+			const spot = switches.spotReconstitution?.has(wordKey(w.lineIndex, w.wordIndex)) ?? false;
 			const recon = spot ? !switches.reconstitution : switches.reconstitution;
 			return recon ? reconstitutedWord(recut) : recut;
 		}),
 	}));
 	const byOrigin = new Map<string, Slot>();
 	for (const s of buildSlotQueue(drawnLines)) {
-		byOrigin.set(`${s.origin.lineIndex}-${s.origin.wordIndex}-${s.origin.slotIndex}`, s);
+		byOrigin.set(slotKey(s.origin), s);
 	}
 	const out: DrawnUnderlay = {};
 	for (const [eventId, p] of Object.entries(map)) {
 		if (p.kind !== 'syllable') continue;
 		const o = p.origin;
-		const slot = byOrigin.get(`${o.lineIndex}-${o.wordIndex}-${o.slotIndex}`);
+		const slot = byOrigin.get(slotKey(o));
 		const word = lines[o.lineIndex]?.words[o.wordIndex];
 		if (
 			slot === undefined ||
@@ -1275,13 +1280,7 @@ export function placeSyllable(
 	if (!eventIds.includes(eventId)) return null;
 	return {
 		...map,
-		[eventId]: {
-			kind: 'syllable',
-			cyrillic: slot.cyrillic,
-			ipa: slot.ipa,
-			vowel: slot.vowel,
-			origin: slot.origin,
-		},
+		[eventId]: pairingFromSlot(slot),
 	};
 }
 

@@ -14,6 +14,7 @@
  * 01:35): numbers in words from two to nine, "the last one" for one, and the vowels listed in brackets in `VOWELS` order with an Oxford comma in English and
  * none in French. Nothing is composed here beyond filling them.
  */
+import { vowelList } from '$lib/phrasing';
 import { t, tv, type Language } from '$lib/i18n';
 import { VOWELS, type CalibratedFormant, type Vowel } from '../engine/types';
 import { resolveVowelValues } from '../engine/resolve-values';
@@ -41,15 +42,8 @@ export function finishEarlyState(profile: Partial<Record<Vowel, CalibratedForman
 /** The number in a word, two to nine: the counted forms' rule ("words (one to nine)"; one is "the last one"). */
 export const numberWord = (n: number, language: Language): string => t(`capture.number.${n}`, language);
 
-/** Vowels in brackets, listed as the language lists: "[ɪ], [ɨ], and [ʌ]" with an Oxford comma, « [ɪ], [ɨ] et [ʌ] » with none. */
-export function vowelList(vowels: readonly Vowel[], language: Language): string {
-	const items = vowels.map((v) => `[${v}]`);
-	if (items.length <= 1) return items.join('');
-	const and = t('capture.list.and', language);
-	if (items.length === 2) return `${items[0]} ${and} ${items[1]}`;
-	const head = items.slice(0, -1).join(', ');
-	return language === 'en' ? `${head}, ${and} ${items[items.length - 1]}` : `${head} ${and} ${items[items.length - 1]}`;
-}
+/** Re-exported for `VowelCapture.svelte`. */
+export { vowelList };
 
 /** The control's words: the link, and the caption (null where it is not printed). */
 export function finishEarlyText(state: FinishEarly, language: Language): { link: string; caption: string | null } {

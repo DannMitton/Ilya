@@ -44,22 +44,27 @@
  * editable bindings.
  */
 
-import { closingBarlineStrokeX } from './barline-geometry';
-import type { NoteBase, ParsedScore, Pitch, TimeSignature, VocalLineEvent } from './types';
+import { INK, IPA_INK, STAVE_INK } from './ink';
+import { closingBarlineStrokes, closingBarlineStrokeX } from './barline-geometry';
+import type { Fraction, NoteBase, ParsedScore, Pitch, TimeSignature, VocalLineEvent } from './types';
 import type { AnalyzedEvent, AnalyzedScore } from './analysis-types';
-import { smuflFontSizePx, type PreparedSmuflFont, type RequiredGlyphName } from './smufl-metadata';
+import { accidentalClearance, smuflFontSizePx, type PreparedSmuflFont, type RequiredGlyphName } from './smufl-metadata';
 import { chooseClef, type RenderClef } from './clef-select';
+import { diatonicOf } from './pitch';
+import { hasStem } from './note-values';
 import { drawMarkings, type MarkingsResult } from './markings';
 import { escAttr, escText, isReadScan, type TieAcross } from './printed-marks';
 import { bracketMarkup, bracketSpan, tupletIsFull, type BracketRec } from './tuplet-bracket';
-import { clipRun } from './tacet-run';
+import { clipRun, meterDeclaredAt, tacetRuns, type TacetRun } from './tacet-run';
 import { drawDerivedSlurs, drawPrintedSlurs, drawTies, planPrintedSlurs, type ArcCtx } from './ties-and-slurs';
+import { joinsWord, wordRunsOn, wordUnder, type UnderlayChannels } from './underlay-channels';
 import { estimateCyrillicWidthPx, estimateIpaWidthPx } from './underlay-widths';
 import { breakText, splitBreak, underlayHalves } from './break-mark';
 import { placeholderMark, rotatedEllipseHeight } from './placeholder-mark';
 import { CROSSING_RING_HEADROOM, CROSSING_RING_REACH } from './ring-geometry';
 import { beatIndexOf } from './beam-beats';
-import { drawGrace, graceGroupsOf, graceRoom, GRACE_SCALE, type GraceFlag, type GraceMetrics } from './grace-draw';
+import { graceGroupsOf } from './grace';
+import { drawGrace, graceRoom, GRACE_SCALE, type GraceFlag, type GraceMetrics } from './grace-draw';
 import { keyChangeLayout, keyChangeMarkup, keyChangeRoom, doubleBarExtraPx, thinBarPx, KEY_CHANGE_CLEAR_SP, type KeyChangeGlyph, type KeyChangeLayout } from './key-change';
 import { outgoingKeyAfter, accidentalDrawn, accidentalStateAtEndOf, carryIntoMeasure, graceAccidentalDrawn, FLAT_ORDER, keyDeclaredAt, keyInForce, keySignatureAlter, newAccidentalCarry, SHARP_ORDER, type AccidentalCarry, type AccidentalDrawn } from './accidental-carry';
 export { accidentalKey, accidentalStateAtEndOf, advanceAccidentalState, carryIntoMeasure, newAccidentalCarry, type AccidentalCarry, type AccidentalMark } from './accidental-carry';
@@ -208,7 +213,7 @@ export const METER_BARLINE_CLEAR_SP = 1;
  */
 export const TURNING_CLEARANCE_SP = 0.25;
 
-export interface StaffRenderOptions {
+export interface StaffRenderOptions extends UnderlayChannels {
   staffMidY?: number;   // y of the middle staff line
   lineGap?: number;     // px between adjacent staff lines
   leftMargin?: number;  // x where the stave's lines begin; the head is laid out forwards from it (N.139)
@@ -227,93 +232,6 @@ export interface StaffRenderOptions {
   font?: PreparedSmuflFont;
   /** CSS font-family for SMuFL glyph text (must match the loaded FontFace). */
   fontFamily?: string;
-  /**
-   * Per event id, the full syllable IPA for the underlay's NEAR line, the
-   * one closest to the stave since the 2026-08-05 swap
-   * (Dann, 2026-07-17: every lyric Markup underlays gets two lines, IPA then
-   * Cyrillic; "one vowel per syllable per rhythmic value" is the rule,
-   * consonants included, never just the acoustic vowel). Verbatim from
-   * Ilya's GraysonEngine; the renderer never synthesizes IPA (Dann's
-   * tethering requirement, 2026-07-12). In production this is built by
-   * `buildUnderlayResolvers` (`apps/web/.../vowel-resolver.ts`) walking
-   * every event through its `.ipa` resolver; the demo fixture supplies its
-   * own placeholder strings for the font lab instead. Not to be confused
-   * with `SyllableInfo.verses`, which carries real sung text for OTHER
-   * verses (§A.86) and must never be read as an IPA source (the two were
-   * conflated here until a 2026-07-17 fix). WIRED since N.5:
-   * `MarkupPane.svelte` passes it into `paginateScore`, and
-   * `renderDemo` populates it too. This comment claimed the opposite until
-   * N.10 corrected it on 8 August 2026.
-   */
-  ipaPreview?: Record<string, string>;
-  /**
-   * N.10b: the events whose syllable the resolver DECLINED to transcribe.
-   *
-   * Dann's ruling of 7 August, E.29 §5.1 ruled A: a withheld syllable
-   * carries a mark at the syllable itself. `vowel-resolver.ts` abstains
-   * where the score's per-note syllable count and the engine's per-word
-   * count disagree, and that abstention is correct. What it was not, until
-   * now, is visible: the syllable keeps its Cyrillic and simply has nothing
-   * above it, which is why `RULE-the-page-walk.md` needed an item to catch
-   * it and why Dann found it with a checklist rather than with his eye.
-   *
-   * The mark is drawn only where no IPA reached the column by any path, so
-   * it can never displace a transcription, and it is fed into
-   * `underlayHalfWidth` below, because ink the spacing engine cannot see is
-   * ink that collides.
-   */
-  withheldIpa?: ReadonlySet<string>;
-  /**
-   * N.113. The notes the SINGER marked as a melisma continuation.
-   *
-   * WHY THE RENDERER NEEDS TELLING AT ALL. Its own melisma detection reads the
-   * FILE: a note carrying `ev.syllable` followed by notes carrying none opens a
-   * run. That is right for the engraving and blind to the singer, because on a
-   * lyric-bearing score every note carries a syllable, so no run is ever found,
-   * and on a score with no underlay none is. `{ kind: 'melisma' }` has existed
-   * in the pairing map since N.55b and nothing has ever drawn it.
-   *
-   * IT IS NOT THE SAME AS A BLANK, and keeping the two apart is the whole
-   * reason this is a set of its own rather than an inference from empty text.
-   * A blanked note (N.111's seated run, and rider 0's vacated tail) draws
-   * nothing and extends nothing: the singer removed the word. A marked note
-   * draws nothing and DOES extend: the singer is sustaining the word. Read off
-   * an empty cell the two are identical, and one of them would grow an extender
-   * it has no business having.
-   *
-   * A marked note draws no Cyrillic, no IPA and no withheld siglum, and this
-   * file enforces that itself rather than trusting the caller to have blanked
-   * it, so the two facts cannot come apart.
-   */
-  melismaPreview?: ReadonlySet<string>;
-  /**
-   * N.55b, R6 (Dann, E.47). Per event id, the Cyrillic the SINGER paired
-   * to this note, overriding `ev.syllable?.text`. A score that arrived
-   * with no lyric underlay carries no Cyrillic at all by the data model
-   * (`types.ts:470-479`), so without this channel a pairing can put IPA
-   * under a note and never the word it transcribes. Fed into
-   * `underlayHalfWidth` for the same reason `withheldIpa` is: ink the
-   * spacing engine cannot see is ink that collides.
-   */
-  cyrPreview?: Record<string, string>;
-  /**
-   * N.113b item 3. Per event id, WHERE INSIDE ITS WORD the syllable the singer
-   * paired to this note stands, overriding `ev.syllable?.type`.
-   *
-   * WHY IT HAS TO EXIST: `cyrPreview` above overrides the TEXT and nothing
-   * overrode the word position, so this file drew hyphens and extenders from
-   * the file's own word division while drawing the singer's words. The two
-   * agree only while every seat sits where the publisher's underlay put it.
-   * The moment one moves, which is what a melisma mark does to every seat after
-   * it, the file says `start` under a syllable that ends a word.
-   *
-   * WHAT IT COST, Dann's eye on the page 2026-09-07 late: he marked a melisma
-   * on the B♭3 of measure 7 of Without Sun no. 1, whose sustain belongs to the
-   * word-final «ня» of «песня», and the page drew a raised HYPHEN, which says
-   * the word continues, where the baseline extender belonged. `pairings.ts`'s
-   * `pairedSyllableType` is the canonical statement of the rule that fills this.
-   */
-  sylTypePreview?: Record<string, 'whole' | 'start' | 'middle' | 'end'>;
   /**
    * True only for the system that ends the PIECE. Gould r96 gives the
    * beam-thick-plus-thin final barline to the end of a movement, and r224
@@ -416,10 +334,10 @@ export interface StaffRenderOptions {
   tieAcross?: TieAcross;
 }
 
-// `finalBarline` joins font/clef/ipaPreview in the Omit: it is read straight
+// `finalBarline` joins font, clef, and the underlay channels in the Omit: it is read straight
 // off `options` rather than defaulted here, and leaving it out of the Omit
 // makes `Required` demand a default that would be meaningless.
-const DEFAULTS: Required<Omit<StaffRenderOptions, 'font' | 'clef' | 'ipaPreview' | 'withheldIpa' | 'cyrPreview' | 'sylTypePreview' | 'melismaPreview' | 'finalBarline' | 'breakRunsAt' | 'targetWidth' | 'incomingAccidentals' | 'incomingTimeSignature' | 'outgoingKeySignature' | 'outgoingDoubleBar' | 'runOnTieSp' | 'printedSlurs' | 'slurAcross' | 'slurThrough' | 'tieAcross'>> = {
+const DEFAULTS: Required<Omit<StaffRenderOptions, 'font' | 'clef' | keyof UnderlayChannels | 'finalBarline' | 'breakRunsAt' | 'targetWidth' | 'incomingAccidentals' | 'incomingTimeSignature' | 'outgoingKeySignature' | 'outgoingDoubleBar' | 'runOnTieSp' | 'printedSlurs' | 'slurAcross' | 'slurThrough' | 'tieAcross'>> = {
   staffMidY: 96,
   lineGap: 12,
   // N.139: the stave's own left edge, flush with the system's. DESK DEFAULT.
@@ -431,21 +349,15 @@ const DEFAULTS: Required<Omit<StaffRenderOptions, 'font' | 'clef' | 'ipaPreview'
   measureOffset: 0,
 };
 
-const DIATONIC: Record<Pitch['step'], number> = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
-
 /** Diatonic number of the middle staff line, per clef (bass D3, treble B4). */
 const MIDDLE_LINE: Record<RenderClef, number> = {
-  bass: 3 * 7 + DIATONIC.D,
-  treble: 4 * 7 + DIATONIC.B,
+  bass: diatonicOf({ step: 'D', alter: 0, octave: 3 }),
+  treble: diatonicOf({ step: 'B', alter: 0, octave: 4 }),
   // Sounding pitches: under the 8 below, the middle line B4 sounds B3. The
   // line arrives at sounding pitch (`vocal-octave.ts`), so it is placed an
   // octave above where treble would put it, as the edition prints it.
-  'treble-8vb': 3 * 7 + DIATONIC.B,
+  'treble-8vb': diatonicOf({ step: 'B', alter: 0, octave: 3 }),
 };
-
-function diatonicNumber(p: Pitch): number {
-  return p.octave * 7 + DIATONIC[p.step];
-}
 
 /** Two decimals, the file's rounding for every coordinate it prints. */
 function round2px(v: number): number {
@@ -594,27 +506,6 @@ export function meterInk(sig: TimeSignature | undefined, options: StaffRenderOpt
 }
 
 /**
- * N.139. The meter a measure declares, or undefined where it declares none.
- *
- * A DECLARATION IS A CHANGE OF VALUE from the measure before. The parsers' own
- * `timeSignatures` list would be the more literal reading, but `sliceScore`
- * replaces that list with the slice's opening snapshot, so a system could not
- * see a change inside itself. The per-measure snapshot survives slicing, and
- * `layoutColumns` has to give the same answer on a slice and on the whole
- * score or pagination and rendering part company. DESK DEFAULT: a restatement
- * of the meter already in force draws nothing.
- *
- * Measure 0 declares nothing here: the opening signature is a header symbol,
- * laid out by the renderer's head and not by a column.
- */
-export function meterDeclaredAt(parsed: ParsedScore, measureIndex: number): TimeSignature | undefined {
-  const here = parsed.measures[measureIndex]?.timeSignature;
-  const before = parsed.measures[measureIndex - 1]?.timeSignature;
-  if (!here || !before) return undefined;
-  return here.beats !== before.beats || here.beatType !== before.beatType ? here : undefined;
-}
-
-/**
  * THE RUN-IN FROM A CLEF OR KEY SIGNATURE TO THE MUSIC, in stave-spaces. Gould
  * rule 240, p. 42, the clef and key-signature rows: two and a half spaces to a
  * first note that carries no accidental
@@ -710,46 +601,6 @@ export function systemHead(
   const contentLeft = (mi ? meterRight + sp(options.meterRunInSp ?? METER_RUN_IN_SP) : ksEnd + sp(HEAD_RUN_IN_SP)) + M.headHalfW('quarter');
 
   return { staveLeft, clefGlyphName, clefX, clefW, ksGlyphName, ksCount, ksStep, ksStart, ksEnd, meterInk: mi, meterLeft, meterRight, contentLeft };
-}
-
-/** A run of consecutive measures the vocal part is silent in. */
-export interface TacetRun {
-  /** First and last measure index of the run, inclusive. */
-  fromMeasure: number;
-  toMeasure: number;
-  /** How many measures are tacet, which is what the numeral prints. */
-  count: number;
-}
-
-/**
- * The measures the singer counts and does not sing in, grouped into runs.
- *
- * A measure is tacet when the score declares it and the vocal line puts no
- * event in it. That is the whole test, and it is why the piano-only opening
- * bar of Without Sun song 1 counts: `<measure number="1">` of the Bass part
- * carries 0 notes, 0 rests and 0 lyrics while the piano's carries 5.
- *
- * A score whose `measures` array is empty yields no runs, so a caller that
- * renders a bare vocal line gets exactly the layout it got before N.104.
- */
-export function tacetRuns(parsed: ParsedScore, breakAt?: ReadonlySet<number>, offset = 0): TacetRun[] {
-  if (parsed.measures.length === 0) return [];
-  const sung = new Set<number>();
-  for (const ev of parsed.vocalLine) sung.add(ev.measureIndex);
-  const runs: TacetRun[] = [];
-  for (const m of parsed.measures) {
-    if (sung.has(m.index)) continue;
-    const open = runs[runs.length - 1];
-    // N.139: a change of meter opens a new run, so the change draws at its own
-    // barline rather than vanishing inside a consolidated rest. DESK DEFAULT. N.192: so does a change of key.
-    if (open && open.toMeasure === m.index - 1 && !meterDeclaredAt(parsed, m.index) && !keyDeclaredAt(parsed, m.index) && !breakAt?.has(m.index + offset)) { // strophic lane A, D7: a pass boundary ends the run
-      open.toMeasure = m.index;
-      open.count += 1;
-    } else {
-      runs.push({ fromMeasure: m.index, toMeasure: m.index, count: 1 });
-    }
-  }
-  return runs;
 }
 
 /** SMuFL flag glyphs [up, down] by flag count (clamped at 3 for v1). */
@@ -915,26 +766,11 @@ interface Placed {
  * here, because the columns following a melisma opening carry no syllable at
  * all by the data model, so there is nothing for it to collide with.
  */
-/**
- * Whether `ev` continues the word `prevEv` opened or carried: the same test the
- * hyphen loop applies to consecutive underlay entries, on the same text and
- * syllable-type sources the drawing reads.
- */
-function joinsWord(prevEv: VocalLineEvent, ev: VocalLineEvent, options: StaffRenderOptions): boolean {
-  const a = options.sylTypePreview?.[prevEv.id] ?? prevEv.syllable?.type;
-  const b = options.sylTypePreview?.[ev.id] ?? ev.syllable?.type;
-  const aText = options.cyrPreview?.[prevEv.id] ?? prevEv.syllable?.text ?? '';
-  const bText = options.cyrPreview?.[ev.id] ?? ev.syllable?.text ?? '';
-  return (
-    (a === 'start' || a === 'middle') && (b === 'middle' || b === 'end') && aText !== '' && bText !== ''
-  );
-}
-
 function underlayHalfWidth(ev: VocalLineEvent, options: StaffRenderOptions, side: 'left' | 'right'): number {
   // N.55b R6: a pairing's Cyrillic outranks the score's, because a score
   // with no underlay has none and the singer's decision is the only text
   // there is.
-  const cyr = options.cyrPreview?.[ev.id] ?? ev.syllable?.text ?? '';
+  const cyr = wordUnder(ev, options);
   // N.10b: the withheld sigla occupies the IPA line's slot, so it is ink this
   // function must measure exactly as it measures a transcription. Ink the
   // spacing engine cannot see is ink that collides.
@@ -1076,7 +912,7 @@ export const BAR_NUMBER = {
    * The stave's ink, the tacet count's own fill: two numerals above one stave
    * in two greys would need a reason. DESK DEFAULT, sourced from the tree.
    */
-  fill: '#3a352f',
+  fill: STAVE_INK,
   /** A courtesy number follows a rest of at least this many bars. "Multibar". */
   courtesyAfterBars: 2,
 } as const;
@@ -1162,7 +998,7 @@ const TURNING_OFFSET_PX = 1.6;
  * turning unit is displaced.
  */
 function staveSteps(a: Pitch, b: Pitch): number {
-  return Math.abs(diatonicNumber(a) - diatonicNumber(b));
+  return Math.abs(diatonicOf(a) - diatonicOf(b));
 }
 
 /**
@@ -1256,6 +1092,22 @@ export function inkMetrics(options: StaffRenderOptions = {}): InkMetrics {
   };
 }
 
+/** Where an augmentation dot sits: beside a head in a space, and in the space above a head on a line (an even number of half-spaces from the middle line). */
+function dotSeatY(y: number, staffMidY: number, lineGap: number): number {
+  const steps = (y - staffMidY) / (lineGap / 2);
+  const onLine = Math.abs(steps - Math.round(steps)) < 0.01 && Math.round(steps) % 2 === 0;
+  return onLine ? y - lineGap / 2 : y;
+}
+
+/** The width of the accidental a turning pitch prints, 0 where what is in force already says it. Records in `state` the accidental it prints. */
+function turningAccidentalW(M: InkMetrics, tp: Pitch, fifths: number, state: Record<string, number>): number {
+  const key = `${tp.step}${tp.octave}`;
+  const inForce = key in state ? state[key] : keySignatureAlter(tp.step, fifths);
+  const w = tp.alter !== inForce ? M.turningAccW(tp.alter) : 0;
+  if (w > 0) state[key] = tp.alter;
+  return w;
+}
+
 /**
  * The x of each augmentation dot and the right ink edge of the last one, as
  * offsets from the notehead centre. Gould r111: half a stave space clear of the
@@ -1284,9 +1136,8 @@ function sungRightEdge(
   stemUp: boolean,
   dotsRight: number,
 ): number {
-  const stemmed = base !== 'whole' && base !== 'breve';
   let right = M.headHalfW(base);
-  if (stemmed && stemUp) right = Math.max(right, M.stemHalfUp + M.stemT / 2);
+  if (hasStem(base) && stemUp) right = Math.max(right, M.stemHalfUp + M.stemT / 2);
   return Math.max(right, dotsRight);
 }
 
@@ -1368,7 +1219,7 @@ export function columnInk(
   const base = ev.duration.base;
   const staffMidY = options.staffMidY ?? DEFAULTS.staffMidY;
   const clef: RenderClef = options.clef ?? 'treble';
-  const y = staffMidY - (diatonicNumber(pitch) - MIDDLE_LINE[clef]) * (M.lineGap / 2);
+  const y = staffMidY - (diatonicOf(pitch) - MIDDLE_LINE[clef]) * (M.lineGap / 2);
 
   // ── Left: the head, then whatever accidental the rule says draws ──
   let left = M.headHalfW(base);
@@ -1381,9 +1232,7 @@ export function columnInk(
   const dotCount = ev.duration.dots ?? 0;
   let dotsRight = -Infinity;
   if (dotCount > 0) {
-    const steps = (y - staffMidY) / (M.lineGap / 2);
-    const onLine = Math.abs(steps - Math.round(steps)) < 0.01 && Math.round(steps) % 2 === 0;
-    const dotY = onLine ? y - M.lineGap / 2 : y;
+    const dotY = dotSeatY(y, staffMidY, M.lineGap);
     dotsRight = dotGeometry(M, base, dotCount, Math.abs(dotY - staffMidY) > 2 * M.lineGap).right;
   }
   const stemUp = a ? a.timbre === 'close' : y > staffMidY;
@@ -1393,10 +1242,7 @@ export function columnInk(
   let turningDisplaced = false;
   if (a) {
     const tp = a.turningPitch;
-    const tKey = `${tp.step}${tp.octave}`;
-    const tInEffect = tKey in turningState ? turningState[tKey] : keySignatureAlter(tp.step, accState.fifths);
-    const accW = tp.alter !== tInEffect ? M.turningAccW(tp.alter) : 0;
-    if (accW > 0) turningState[tKey] = tp.alter;
+    const accW = turningAccidentalW(M, tp, accState.fifths, turningState);
     if (staveSteps(tp, pitch) > 1) {
       // Aligned: the accidental hangs left of the sung head's own position.
       if (accW > 0) left = Math.max(left, M.turningHeadW / 2 + ACC_GAP_PX + accW);
@@ -1716,7 +1562,7 @@ export function renderAnalyzedStaff(
   // temporal dead zone and every render throws. `tsc` cannot see it, because
   // it cannot prove when a nested arrow runs; only the suite caught it.
   let highestInk = staffTop;
-  const yFor = (p: Pitch): number => o.staffMidY - (diatonicNumber(p) - MIDDLE_LINE[clef]) * half;
+  const yFor = (p: Pitch): number => o.staffMidY - (diatonicOf(p) - MIDDLE_LINE[clef]) * half;
 
   const fifths = parsed.keySignatures[0]?.signature.fifths ?? 0;
 
@@ -1733,12 +1579,12 @@ export function renderAnalyzedStaff(
   /** A7: an accidental in parentheses, its left edge at `x`: the face's one glyph, else the sign between the registry parentheses, abutting. */
   const parensAt = (alter: number, x: number, y: number, scale = 1): string[] => {
     const one = smufl!.parens?.(alter);
-    if (one) return [`<text x="${round2(x)}" y="${round2(y)}" font-size="${scale === 1 ? glyphSize : round2(glyphSize * scale)}px" font-family="${escAttr(o.fontFamily)}" fill="#1a1612">${one.char}</text>`];
+    if (one) return [`<text x="${round2(x)}" y="${round2(y)}" font-size="${scale === 1 ? glyphSize : round2(glyphSize * scale)}px" font-family="${escAttr(o.fontFamily)}" fill="${INK}">${one.char}</text>`];
     let left = x;
     return (['accidentalParensLeft', ACCIDENTAL_SMUFL[alter], 'accidentalParensRight'] as const).map((name) => {
       const at = left;
       left += sp(smufl!.glyph(name).widthSp) * scale;
-      return glyphAt(name, at, y, '#1a1612', true, scale);
+      return glyphAt(name, at, y, INK, true, scale);
     });
   };
   const headNameFor = headNameOf;
@@ -1760,9 +1606,9 @@ export function renderAnalyzedStaff(
       for (const { name, width } of gs) {
         if (smufl) {
           const g = smufl.glyph(name);
-          out.push(`<text x="${round2(x - sp(g.bBoxSW[0]))}" y="${round2(baseline)}" font-size="${glyphSize}px" font-family="${escAttr(o.fontFamily)}" fill="#3a352f">${g.char}</text>`);
+          out.push(`<text x="${round2(x - sp(g.bBoxSW[0]))}" y="${round2(baseline)}" font-size="${glyphSize}px" font-family="${escAttr(o.fontFamily)}" fill="${STAVE_INK}">${g.char}</text>`);
         } else {
-          out.push(`<text x="${round2(x + width / 2)}" y="${round2(baseline + sp(0.8))}" text-anchor="middle" font-size="${round2(sp(2.4))}" font-weight="bold" fill="#3a352f">${name.slice(-1)}</text>`);
+          out.push(`<text x="${round2(x + width / 2)}" y="${round2(baseline + sp(0.8))}" text-anchor="middle" font-size="${round2(sp(2.4))}" font-weight="bold" fill="${STAVE_INK}">${name.slice(-1)}</text>`);
         }
         x += width;
       }
@@ -1849,6 +1695,7 @@ export function renderAnalyzedStaff(
   // curve is in force). Stretch only: `columnAdvance` already returned the
   // minimum each column needs, and compressing would undo r235's floor.
   const thin = thinBarPx(o.lineGap, smufl?.engravingDefaults.thinBarlineThickness);
+  const closingWeights = { thin: smufl ? round2(sp(ed!.thinBarlineThickness)) : 1, thick: smufl ? round2(sp(ed!.thickBarlineThickness)) : 1.6, halfSpace: sp(0.5) };
   const keyStep = keyStepFor(options);
   /* N.192. A change of key that falls at a system break closes THIS system with a courtesy signature after
      its barline (a double barline, drawn inside the width as the final pair is). The columns justify to the
@@ -1973,7 +1820,7 @@ export function renderAnalyzedStaff(
             i = j + 1;
             continue;
           }
-          beamParts.push(`<line x1="${xa}" y1="${round2(beamY(xa) + yOff)}" x2="${xb}" y2="${round2(beamY(xb) + yOff)}" stroke="#1a1612" stroke-width="${beamT}" data-beam-level="${level}"/>`);
+          beamParts.push(`<line x1="${xa}" y1="${round2(beamY(xa) + yOff)}" x2="${xb}" y2="${round2(beamY(xb) + yOff)}" stroke="${INK}" stroke-width="${beamT}" data-beam-level="${level}"/>`);
           i = j + 1;
         }
       }
@@ -2058,7 +1905,7 @@ export function renderAnalyzedStaff(
   const staffLineT = smufl ? round2(sp(ed!.staffLineThickness)) : 1;
   for (let i = -2; i <= 2; i++) {
     const y = o.staffMidY + i * o.lineGap;
-    parts.push(`<line x1="${staveLeft}" y1="${y}" x2="${width}" y2="${y}" stroke="#3a352f" stroke-width="${staffLineT}"/>`);
+    parts.push(`<line x1="${staveLeft}" y1="${y}" x2="${width}" y2="${y}" stroke="${STAVE_INK}" stroke-width="${staffLineT}"/>`);
   }
 
   // Clef at the head: SMuFL glyph on its reference line (treble winds
@@ -2067,28 +1914,28 @@ export function renderAnalyzedStaff(
   parts.push(`<g data-clef="${clef}">`);
   // Primitive mode's clef shapes carry absolute coordinates drawn around the
   // old fixed x of 34, so they are translated as a group rather than rewritten;
-  // primitive mode is the sandbox and font-lab path, not production.
+  // primitive mode is what a singer sees until the music font arrives.
   const primitiveShift = round2(clefX - 34);
   if (clef === 'bass') {
     const fLineY = o.staffMidY - o.lineGap;
     if (smufl) {
-      parts.push(glyphAt('fClef', round2(clefX), fLineY, '#3a352f', true));
+      parts.push(glyphAt('fClef', round2(clefX), fLineY, STAVE_INK, true));
     } else {
       parts.push(`<g transform="translate(${primitiveShift},0)">`);
-      parts.push(`<path d="M40 ${fLineY - 5} q10 -2 10 8 q0 12 -14 16" fill="none" stroke="#3a352f" stroke-width="2.2"/>`);
-      parts.push(`<circle cx="54" cy="${fLineY - 3}" r="1.7" fill="#3a352f"/><circle cx="54" cy="${fLineY + 3}" r="1.7" fill="#3a352f"/>`);
+      parts.push(`<path d="M40 ${fLineY - 5} q10 -2 10 8 q0 12 -14 16" fill="none" stroke="${STAVE_INK}" stroke-width="2.2"/>`);
+      parts.push(`<circle cx="54" cy="${fLineY - 3}" r="1.7" fill="${STAVE_INK}"/><circle cx="54" cy="${fLineY + 3}" r="1.7" fill="${STAVE_INK}"/>`);
       parts.push('</g>');
     }
   } else {
     const gLineY = o.staffMidY + o.lineGap;
     if (smufl) {
-      parts.push(glyphAt(clef === 'treble-8vb' ? 'gClef8vb' : 'gClef', round2(clefX), gLineY, '#3a352f', true));
+      parts.push(glyphAt(clef === 'treble-8vb' ? 'gClef8vb' : 'gClef', round2(clefX), gLineY, STAVE_INK, true));
     } else {
       parts.push(`<g transform="translate(${primitiveShift},0)">`);
-      parts.push(`<line x1="46" y1="${staffTop - 8}" x2="46" y2="${gLineY + 10}" stroke="#3a352f" stroke-width="2.2"/>`);
-      parts.push(`<circle cx="46" cy="${gLineY}" r="4" fill="none" stroke="#3a352f" stroke-width="1.6"/>`);
+      parts.push(`<line x1="46" y1="${staffTop - 8}" x2="46" y2="${gLineY + 10}" stroke="${STAVE_INK}" stroke-width="2.2"/>`);
+      parts.push(`<circle cx="46" cy="${gLineY}" r="4" fill="none" stroke="${STAVE_INK}" stroke-width="1.6"/>`);
       if (clef === 'treble-8vb') {
-        parts.push(`<text x="46" y="${gLineY + 22}" text-anchor="middle" font-size="9" fill="#3a352f">8</text>`);
+        parts.push(`<text x="46" y="${gLineY + 22}" text-anchor="middle" font-size="9" fill="${STAVE_INK}">8</text>`);
       }
       parts.push('</g>');
     }
@@ -2112,9 +1959,9 @@ export function renderAnalyzedStaff(
     const step = order[i];
     const ky = yFor({ step, octave: ksTable[step] - (clef === 'treble-8vb' ? 1 : 0), alter: 0 });
     if (smufl) {
-      parts.push(keyGlyph(glyphAt(ksGlyphName, round2(ksX), ky, '#3a352f', true)));
+      parts.push(keyGlyph(glyphAt(ksGlyphName, round2(ksX), ky, STAVE_INK, true)));
     } else {
-      parts.push(keyGlyph(`<text x="${round2(ksX)}" y="${ky + 4}" font-size="15" fill="#3a352f">${glyph}</text>`));
+      parts.push(keyGlyph(`<text x="${round2(ksX)}" y="${ky + 4}" font-size="15" fill="${STAVE_INK}">${glyph}</text>`));
     }
     ksX += ksStep;
   }
@@ -2124,11 +1971,11 @@ export function renderAnalyzedStaff(
      stamped `data-key-change`, never `data-key-signature` (the Loupe's head bound reads that one). */
   const keyChangeMarks = (key: KeyChangeLayout, left: number): string =>
     keyChangeMarkup(key, left, keyStep, (g) => yFor({ step: g.step, octave: ksClef[g.table][g.step] - (clef === 'treble-8vb' ? 1 : 0), alter: 0 }), (kind, x, y) =>
-      smufl ? glyphAt(ACCIDENTAL_SMUFL[kind === 'sharp' ? 1 : kind === 'flat' ? -1 : 0], round2(x), y, '#3a352f', true) : `<text x="${round2(x)}" y="${y + 4}" font-size="15" fill="#3a352f">${ACCIDENTAL_GLYPH[kind === 'sharp' ? 1 : kind === 'flat' ? -1 : 0]}</text>`);
+      smufl ? glyphAt(ACCIDENTAL_SMUFL[kind === 'sharp' ? 1 : kind === 'flat' ? -1 : 0], round2(x), y, STAVE_INK, true) : `<text x="${round2(x)}" y="${y + 4}" font-size="15" fill="${STAVE_INK}">${ACCIDENTAL_GLYPH[kind === 'sharp' ? 1 : kind === 'flat' ? -1 : 0]}</text>`);
   /** The barline at `barX` and what a bar that declares a key or a meter draws after it: for a key, a light double barline, the signature, then `METER_KEY_CLEAR_SP` and the digits. */
   const barAndChange = (barX: number, meter: TimeSignature | undefined, key: KeyChangeLayout | undefined): void => {
     const barT = smufl ? round2(sp(ed!.thinBarlineThickness)) : 1;
-    const stroke = (x: number): string => `<line x1="${round2(x)}" y1="${staffTop}" x2="${round2(x)}" y2="${staffBottom}" stroke="#3a352f" stroke-width="${barT}"/>`;
+    const stroke = (x: number): string => `<line x1="${round2(x)}" y1="${staffTop}" x2="${round2(x)}" y2="${staffBottom}" stroke="${STAVE_INK}" stroke-width="${barT}"/>`;
     parts.push(stroke(barX));
     let at = barX + sp(METER_BARLINE_CLEAR_SP);
     if (key) {
@@ -2192,7 +2039,7 @@ export function renderAnalyzedStaff(
         // The bracket clears ALL ink above the run (Dann's collision fix,
         // 2026-07-12): noteheads, the turning layer AND its accidentals,
         // and up-stem tips (beamed or flagged), not noteheads alone.
-        const accClear = smufl ? Math.max(6, sp(smufl.glyph('accidentalSharp').bBoxNE[1])) : 12;
+        const accClear = accidentalClearance(smufl, sp);
         let minY = staffTop;
         for (const p of run) {
           const ev = p.ev;
@@ -2205,7 +2052,7 @@ export function renderAnalyzedStaff(
           // it, measured or not. Before N.4 only a close-timbre note could
           // stem up, so this was gated on `a`; unmeasured pages now stem up
           // positionally too and the old gate would let a bracket collide.
-          if (ev.duration.base !== 'whole' && ev.duration.base !== 'breve' && stemUpFor(ev, y)) {
+          if (hasStem(ev.duration.base) && stemUpFor(ev, y)) {
             const beamed = beamStemById.get(ev.id);
             minY = Math.min(minY, beamed ? beamed.tipY : y - stemLen);
           }
@@ -2278,7 +2125,7 @@ export function renderAnalyzedStaff(
   // DRAWS a word and continues over notes that draw none. `drawnWord` is the single reading, the pairing's Cyrillic over the file's, as the
   // underlay and the hyphen loop read it, so this loop and the singer's loop below cannot drift. A run's syllable left-aligns at its first
   // notehead; single-note syllables stay centred. (Gould extraction rules 4 to 6.)
-  const drawnWord = (ev: VocalLineEvent): string => options.cyrPreview?.[ev.id] ?? ev.syllable?.text ?? '';
+  const drawnWord = (ev: VocalLineEvent): string => wordUnder(ev, options);
   const melismaStart = new Set<string>();
   const melismaEndX = new Map<string, number>(); // start id → last continuation notehead x
   interface MelismaSpan { startIdx: number; endIdx: number; id: string; slur: boolean }
@@ -2399,7 +2246,7 @@ export function renderAnalyzedStaff(
        column's usual one, which `layoutColumns` placed the run-in past the
        digits. A run that opens the system is bounded by the head's last symbol. */
     const left = newMeasure ? tx - BARLINE_TO_COLUMN_PX : headMeter ? meterRight + sp(Math.max(0, o.meterRunInSp - TACET_REST.barInsetSp)) : ksEnd;
-    const right = nextX === undefined ? closingBarlineStrokeX(contentRight, !!options.finalBarline, { thin: smufl ? round2(sp(ed!.thinBarlineThickness)) : 1, thick: smufl ? round2(sp(ed!.thickBarlineThickness)) : 1.6, halfSpace: sp(0.5) }) : nextX - BARLINE_TO_COLUMN_PX - nextMeterRoom; // QUEUE row 36: the nearest stroke's centre, as a mid-system barline gives
+    const right = nextX === undefined ? closingBarlineStrokeX(contentRight, !!options.finalBarline, closingWeights) : nextX - BARLINE_TO_COLUMN_PX - nextMeterRoom; // QUEUE row 36: the nearest stroke's centre, as a mid-system barline gives
     const centre = (left + right) / 2;
     if (newMeasure) barAndChange(left - meterRoom, meter, key);
     const runFrom = run.fromMeasure + o.measureOffset;
@@ -2409,9 +2256,9 @@ export function renderAnalyzedStaff(
       // One bar of silence is a whole-measure rest, hanging under the second
       // line from the top, exactly as `REST_SMUFL` already draws a whole rest.
       if (smufl) {
-        parts.push(glyphAt('restWhole', centre, o.staffMidY - o.lineGap, '#3a352f'));
+        parts.push(glyphAt('restWhole', centre, o.staffMidY - o.lineGap, STAVE_INK));
       } else {
-        parts.push(`<rect x="${round2(centre - sp(0.64))}" y="${round2(o.staffMidY - o.lineGap - sp(0.29))}" width="${round2(sp(1.28))}" height="${round2(sp(0.29))}" fill="#3a352f"/>`);
+        parts.push(`<rect x="${round2(centre - sp(0.64))}" y="${round2(o.staffMidY - o.lineGap - sp(0.29))}" width="${round2(sp(1.28))}" height="${round2(sp(0.29))}" fill="${STAVE_INK}"/>`);
       }
     } else {
       const inset = sp(TACET_REST.barInsetSp);
@@ -2439,29 +2286,29 @@ export function renderAnalyzedStaff(
           const lap = sp(0.2); // overlap into each terminal, so no seam opens
           const bodyLeft = barLeft + sp(L.bBoxNE[0]) - lap;
           const bodyRight = barRight - wR + lap;
-          parts.push(glyphAt('restHBarLeft', barLeft - sp(L.bBoxSW[0]), o.staffMidY, '#3a352f', true));
+          parts.push(glyphAt('restHBarLeft', barLeft - sp(L.bBoxSW[0]), o.staffMidY, STAVE_INK, true));
           if (bodyRight > bodyLeft) {
             const mInk = sp(M.bBoxNE[0] - M.bBoxSW[0]);
             const scaleX = (bodyRight - bodyLeft) / mInk;
             parts.push(
               `<g transform="translate(${round2(bodyLeft)} 0) scale(${round2(scaleX)} 1)">` +
-              `<text x="${round2(-sp(M.bBoxSW[0]))}" y="${round2(o.staffMidY)}" font-size="${glyphSize}px" font-family="${escAttr(o.fontFamily)}" fill="#3a352f">${M.char}</text>` +
+              `<text x="${round2(-sp(M.bBoxSW[0]))}" y="${round2(o.staffMidY)}" font-size="${glyphSize}px" font-family="${escAttr(o.fontFamily)}" fill="${STAVE_INK}">${M.char}</text>` +
               `</g>`,
             );
           }
-          parts.push(glyphAt('restHBarRight', barRight - sp(R.bBoxNE[0]), o.staffMidY, '#3a352f', true));
+          parts.push(glyphAt('restHBarRight', barRight - sp(R.bBoxNE[0]), o.staffMidY, STAVE_INK, true));
         } else {
           // Too narrow to compose. The complete fixed-width H-bar, centred,
           // which overhangs rather than distorting the face's proportion.
-          parts.push(glyphAt('restHBar', centre, o.staffMidY, '#3a352f'));
+          parts.push(glyphAt('restHBar', centre, o.staffMidY, STAVE_INK));
         }
       } else {
         const half = round2(sp(0.36));
         const capHalf = round2(sp(1.028));
         const capT = round2(sp(0.25));
-        parts.push(`<rect x="${round2(barLeft)}" y="${round2(o.staffMidY - half)}" width="${round2(barRight - barLeft)}" height="${round2(half * 2)}" fill="#3a352f"/>`);
+        parts.push(`<rect x="${round2(barLeft)}" y="${round2(o.staffMidY - half)}" width="${round2(barRight - barLeft)}" height="${round2(half * 2)}" fill="${STAVE_INK}"/>`);
         for (const cx of [barLeft, barRight - capT]) {
-          parts.push(`<rect x="${round2(cx)}" y="${round2(o.staffMidY - capHalf)}" width="${capT}" height="${round2(capHalf * 2)}" fill="#3a352f"/>`);
+          parts.push(`<rect x="${round2(cx)}" y="${round2(o.staffMidY - capHalf)}" width="${capT}" height="${round2(capHalf * 2)}" fill="${STAVE_INK}"/>`);
         }
       }
 
@@ -2483,14 +2330,14 @@ export function renderAnalyzedStaff(
         for (let i = 0; i < digits.length; i++) {
           const g = metrics[i];
           parts.push(
-            `<text x="${round2(dx - sp(g.bBoxSW[0]) * scale)}" y="${round2(baseline)}" font-size="${round2(glyphSize * scale)}px" font-family="${escAttr(o.fontFamily)}" fill="#3a352f">${g.char}</text>`,
+            `<text x="${round2(dx - sp(g.bBoxSW[0]) * scale)}" y="${round2(baseline)}" font-size="${round2(glyphSize * scale)}px" font-family="${escAttr(o.fontFamily)}" fill="${STAVE_INK}">${g.char}</text>`,
           );
           dx += widths[i];
         }
         highestInk = Math.min(highestInk, baseline - rise);
       } else {
         const baseline = staffTop - sp(TACET_REST.numeralClearanceSp);
-        parts.push(`<text x="${round2(centre)}" y="${round2(baseline)}" text-anchor="middle" font-size="${round2(sp(2))}" fill="#3a352f">${digits}</text>`);
+        parts.push(`<text x="${round2(centre)}" y="${round2(baseline)}" text-anchor="middle" font-size="${round2(sp(2))}" fill="${STAVE_INK}">${digits}</text>`);
         highestInk = Math.min(highestInk, baseline - sp(2));
       }
     }
@@ -2532,12 +2379,12 @@ export function renderAnalyzedStaff(
     yFor,
     staffTop,
     staffBottom,
-    glyph: (name: 'noteheadBlack' | GraceFlag, x: number, y: number, anchorLeft: boolean) => glyphAt(name, x, y, '#1a1612', anchorLeft, GRACE_SCALE),
+    glyph: (name: 'noteheadBlack' | GraceFlag, x: number, y: number, anchorLeft: boolean) => glyphAt(name, x, y, INK, anchorLeft, GRACE_SCALE),
     acc: (alter: number, x: number, y: number, drawn: AccidentalDrawn): string[] => {
       const name = ACCIDENTAL_SMUFL[alter];
-      if (smufl && name) return drawn === 'parens' ? parensAt(alter, x, y, GRACE_SCALE) : [glyphAt(name, x, y, '#1a1612', true, GRACE_SCALE)];
+      if (smufl && name) return drawn === 'parens' ? parensAt(alter, x, y, GRACE_SCALE) : [glyphAt(name, x, y, INK, true, GRACE_SCALE)];
       const g = smufl ? undefined : ACCIDENTAL_GLYPH[alter];
-      return g ? [`<text x="${x}" y="${round2(y + 4 * GRACE_SCALE)}" font-size="${round2(15 * GRACE_SCALE)}" fill="#1a1612">${drawn === 'parens' ? `(${g})` : g}</text>`] : [];
+      return g ? [`<text x="${x}" y="${round2(y + 4 * GRACE_SCALE)}" font-size="${round2(15 * GRACE_SCALE)}" fill="${INK}">${drawn === 'parens' ? `(${g})` : g}</text>`] : [];
     },
     stemT: smufl ? round2(sp(ed!.stemThickness)) : 1.5,
     beamT: smufl ? round2(sp(ed!.beamThickness) * GRACE_SCALE) : 2.8,
@@ -2611,9 +2458,9 @@ export function renderAnalyzedStaff(
       if (smufl) {
         const rest = REST_SMUFL[ev.duration.base];
         const ry = rest === 'restWhole' ? o.staffMidY - o.lineGap : o.staffMidY;
-        parts.push(glyphAt(rest, nx, ry, '#3a352f'));
+        parts.push(glyphAt(rest, nx, ry, STAVE_INK));
       } else {
-        parts.push(`<rect x="${nx - 5}" y="${o.staffMidY - 3}" width="10" height="6" rx="1.5" fill="#3a352f"/>`);
+        parts.push(`<rect x="${nx - 5}" y="${o.staffMidY - 3}" width="10" height="6" rx="1.5" fill="${STAVE_INK}"/>`);
       }
       parts.push(`</g>`);
       continue;
@@ -2663,7 +2510,7 @@ export function renderAnalyzedStaff(
       for (let ly = o.staffMidY + 3 * o.lineGap; ly <= ly0 + 1; ly += o.lineGap) out.push(line(ly));
       return out;
     };
-    parts.push(...drawLedgerLines(nx, y, '#3a352f', 1));
+    parts.push(...drawLedgerLines(nx, y, STAVE_INK, 1));
 
     // Accidental, if the note's alter differs from what's in effect.
     // Measure-opening notes nudge the accidental right so it clears the
@@ -2685,13 +2532,13 @@ export function renderAnalyzedStaff(
       if (ev === placed[0].ev) openAccLeft = gx;
       if (smufl) {
         const name = ACCIDENTAL_SMUFL[pitch.alter];
-        if (name) parts.push(partOfEvent(glyphAt(name, gx, y, '#1a1612', true), ev.id));
+        if (name) parts.push(partOfEvent(glyphAt(name, gx, y, INK, true), ev.id));
       } else {
         const g = ACCIDENTAL_GLYPH[pitch.alter] ?? '';
         if (g)
           parts.push(
             partOfEvent(
-              `<text x="${round2(gx)}" y="${y + 4}" font-size="15" fill="#1a1612">${g}</text>`,
+              `<text x="${round2(gx)}" y="${y + 4}" font-size="15" fill="${INK}">${g}</text>`,
               ev.id,
             ),
           );
@@ -2708,7 +2555,7 @@ export function renderAnalyzedStaff(
          `nx - 16` floor at once, as a required sign does; Gould v7 rule 124:
          accidentals sit "always entirely to the right of a barline".
 
-         INK, NOT A CONFIDENCE MARK: `#1a1612`, as every required accidental. The
+         INK, NOT A CONFIDENCE MARK: `${INK}`, as every required accidental. The
          turning layer keeps its own state and draws no courtesy (N.106). */
       const name = ACCIDENTAL_SMUFL[pitch.alter];
       if (smufl && name) {
@@ -2723,7 +2570,7 @@ export function renderAnalyzedStaff(
         if (g)
           parts.push(
             partOfEvent(
-              `<text x="${newMeasure ? nx - 16 : nx - 25}" y="${y + 4}" font-size="15" fill="#1a1612">(${g})</text>`,
+              `<text x="${newMeasure ? nx - 16 : nx - 25}" y="${y + 4}" font-size="15" fill="${INK}">(${g})</text>`,
               ev.id,
             ),
           );
@@ -2772,10 +2619,7 @@ export function renderAnalyzedStaff(
        nothing. */
     let dotsRight = -Infinity; // an OFFSET from `nx`, as `sungRightEdge` reads it
     if (dotCount > 0) {
-      const steps = (y - o.staffMidY) / half;
-      /* An even number of half-spaces from the middle line is a LINE. */
-      const onLine = Math.abs(steps - Math.round(steps)) < 0.01 && Math.round(steps) % 2 === 0;
-      const dotY = onLine ? y - o.lineGap / 2 : y;
+      const dotY = dotSeatY(y, o.staffMidY, o.lineGap);
       /* Placement and extent from one function since N.103, so the dot the
          spacer allows for is the dot this loop draws. */
       const geo = dotGeometry(M, ev.duration.base, dotCount, Math.abs(dotY - o.staffMidY) > 2 * o.lineGap);
@@ -2788,8 +2632,8 @@ export function renderAnalyzedStaff(
         parts.push(
           partOfEvent(
             smufl
-              ? glyphAt('augmentationDot', dx, dotY, '#1a1612', true)
-              : `<circle cx="${round2(dx + dotW / 2)}" cy="${round2(dotY)}" r="${round2(dotW / 2)}" fill="#1a1612"/>`,
+              ? glyphAt('augmentationDot', dx, dotY, INK, true)
+              : `<circle cx="${round2(dx + dotW / 2)}" cy="${round2(dotY)}" r="${round2(dotW / 2)}" fill="${INK}"/>`,
             ev.id,
           ),
         );
@@ -2839,8 +2683,6 @@ export function renderAnalyzedStaff(
     if (a) {
       const tp = a.turningPitch;
       const ty = yFor(tp);
-      const tKey = `${tp.step}${tp.octave}`;
-      const tInEffect = tKey in turningAcc ? turningAcc[tKey] : keySignatureAlter(tp.step, carry.fifths);
 
       /* ── THE TURNING UNIT KEEPS TO THE RIGHT OF THE SUNG UNIT ────────────
          N.106, ruled by Dann at the page on 2026-09-02, and the principle is
@@ -2890,8 +2732,7 @@ export function renderAnalyzedStaff(
       const tHeadW = M.turningHeadW;
       const accName = smufl ? ACCIDENTAL_SMUFL[tp.alter] : undefined;
       const accChar = smufl ? '' : ACCIDENTAL_GLYPH[tp.alter] ?? '';
-      const drawsAcc = tp.alter !== tInEffect && (smufl ? !!accName : !!accChar);
-      const tAccW = drawsAcc ? M.turningAccW(tp.alter) : 0;
+      const tAccW = turningAccidentalW(M, tp, carry.fifths, turningAcc);
       const tAccGap = tAccW > 0 ? ACC_GAP_PX : 0; // the sung line's head-to-accidental clearance
 
       /* THE INTERVAL AND THE PLACEMENT ARE BOTH SHARED SINCE N.103. `staveSteps`
@@ -2923,7 +2764,7 @@ export function renderAnalyzedStaff(
         parts.push(placeholderMark(a.placeholder, analysisMark(l, 'turning-ledger'), 'tag'));
       }
 
-      if (drawsAcc) {
+      if (tAccW > 0) {
         // The measure-opening floor still holds the mark off the barline at
         // `nx - 18`. It can only bind in the ALIGNED case; a displaced unit is
         // far right of it, so the `Math.max` is a no-op there.
@@ -2933,7 +2774,6 @@ export function renderAnalyzedStaff(
         } else {
           parts.push(placeholderMark(a.placeholder, `<text data-analysis="turning-accidental" x="${round2(gx)}" y="${ty + 4}" font-size="14" fill="${TURNING_COLOUR}">${accChar}</text>`, 'tag'));
         }
-        turningAcc[tKey] = tp.alter;
       }
       if (smufl) {
         parts.push(placeholderMark(a.placeholder, analysisMark(glyphAt('noteheadBlack', tx, ty, TURNING_COLOUR, false, TURNING_HEAD_SCALE), 'turning-notehead'), { cx: tx, cy: ty, d: sp(smufl!.glyph('noteheadHalf').bBoxNE[1] - smufl!.glyph('noteheadHalf').bBoxSW[1]) * TURNING_HEAD_SCALE, space: o.lineGap }));
@@ -2947,11 +2787,11 @@ export function renderAnalyzedStaff(
     // Sung notehead: open for half and longer, filled otherwise.
     const openHead = ev.duration.base === 'half' || ev.duration.base === 'whole' || ev.duration.base === 'breve';
     if (smufl) {
-      parts.push(glyphAt(headName, nx, y, '#1a1612'));
+      parts.push(glyphAt(headName, nx, y, INK));
     } else {
       parts.push(openHead
-        ? `<ellipse cx="${nx}" cy="${y}" rx="6.2" ry="4.6" fill="none" stroke="#1a1612" stroke-width="1.6" transform="rotate(-18 ${nx} ${y})"/>`
-        : `<ellipse cx="${nx}" cy="${y}" rx="6.2" ry="4.6" fill="#1a1612" transform="rotate(-18 ${nx} ${y})"/>`);
+        ? `<ellipse cx="${nx}" cy="${y}" rx="6.2" ry="4.6" fill="none" stroke="${INK}" stroke-width="1.6" transform="rotate(-18 ${nx} ${y})"/>`
+        : `<ellipse cx="${nx}" cy="${y}" rx="6.2" ry="4.6" fill="${INK}" transform="rotate(-18 ${nx} ${y})"/>`);
     }
 
     // Stem direction, in precedence order. SEMANTICS FIRST, and the order
@@ -2974,7 +2814,7 @@ export function renderAnalyzedStaff(
     // turning pitch. Whole notes and breves excepted.
     const beamed = beamStemById.get(ev.id);
     const stemUp = stemUpFor(ev, y);
-    if (ev.duration.base !== 'whole' && ev.duration.base !== 'breve') {
+    if (hasStem(ev.duration.base)) {
       // Stem contact y: from the notehead's anchor in SMuFL mode.
       const anchors = smufl ? smufl.glyph(headName).anchors : undefined;
       const contactY = smufl
@@ -2982,7 +2822,7 @@ export function renderAnalyzedStaff(
         : stemUp ? y - 1 : y + 1;
       if (beamed) {
         // The stem meets the beam; the beam replaces flags.
-        parts.push(`<line x1="${round2(beamed.sx)}" y1="${round2(contactY)}" x2="${round2(beamed.sx)}" y2="${round2(beamed.tipY)}" stroke="#1a1612" stroke-width="${stemT}"/>`);
+        parts.push(`<line x1="${round2(beamed.sx)}" y1="${round2(contactY)}" x2="${round2(beamed.sx)}" y2="${round2(beamed.tipY)}" stroke="${INK}" stroke-width="${stemT}"/>`);
         lowestInk = Math.max(lowestInk, beamed.tipY + beamT / 2);
         highestInk = Math.min(highestInk, beamed.tipY - beamT / 2);
       } else {
@@ -2990,17 +2830,17 @@ export function renderAnalyzedStaff(
         const sy2 = stemUp ? y - stemLen : y + stemLen;
         lowestInk = Math.max(lowestInk, sy2);
         highestInk = Math.min(highestInk, sy2);
-        parts.push(`<line x1="${round2(sx)}" y1="${round2(contactY)}" x2="${round2(sx)}" y2="${sy2}" stroke="#1a1612" stroke-width="${stemT}"/>`);
+        parts.push(`<line x1="${round2(sx)}" y1="${round2(contactY)}" x2="${round2(sx)}" y2="${sy2}" stroke="${INK}" stroke-width="${stemT}"/>`);
         // Flags for unbeamed short notes.
         const flags = flagCount(ev.duration.base);
         if (flags > 0) {
           if (smufl) {
             const fg = FLAG_SMUFL[Math.min(flags, 3)];
-            parts.push(glyphAt(stemUp ? fg[0] : fg[1], sx - stemT / 2, sy2, '#1a1612', true));
+            parts.push(glyphAt(stemUp ? fg[0] : fg[1], sx - stemT / 2, sy2, INK, true));
           } else {
             for (let f = 0; f < flags; f++) {
               const fy = sy2 + f * 6 * (stemUp ? 1 : -1);
-              parts.push(`<path d="M${sx} ${fy} q8 3 7 12" fill="none" stroke="#1a1612" stroke-width="1.4"/>`);
+              parts.push(`<path d="M${sx} ${fy} q8 3 7 12" fill="none" stroke="${INK}" stroke-width="1.4"/>`);
             }
           }
         }
@@ -3038,7 +2878,7 @@ export function renderAnalyzedStaff(
     // trusting the caller to have blanked it. The sound is sustained, not
     // re-articulated, so there is no syllable and no onset to transcribe.
     const marked = options.melismaPreview?.has(ev.id) === true;
-    const cyr = marked ? '' : (options.cyrPreview?.[ev.id] ?? syl?.text ?? '');
+    const cyr = marked ? '' : wordUnder(ev, options);
     const { ipa, brk } = splitBreak(marked ? '' : (options.ipaPreview?.[ev.id] ?? a?.vowel ?? ''));
     // N.10b. Withheld ONLY where nothing supplied ink, so the mark can never
     // displace a transcription, not even the degraded single-vowel one. A
@@ -3096,31 +2936,30 @@ export function renderAnalyzedStaff(
     arcCtx = { ...arcCtx, lowestInk, highestInk };
   };
   const marks: Pick<MarkingsResult, 'top' | 'bottom'> = { top: new Map(), bottom: new Map() };
-  if (smufl) {
-    const drawn = drawMarkings({
-      parsed,
-      font: smufl,
-      fontFamily: escAttr(o.fontFamily),
-      glyphSize,
-      lineGap: o.lineGap,
-      staffMidY: o.staffMidY,
-      placed,
-      yFor,
-      headOf: (ev, y) => {
-        const g = smufl.glyph(headNameFor(ev.duration.base));
-        return { top: y - sp(g.bBoxNE[1]), bottom: y - sp(g.bBoxSW[1]), halfW: M.headHalfW(ev.duration.base) };
-      },
-      stemOf: (ev, y) => {
-        const up = stemUpFor(ev, y);
-        const stemmed = ev.duration.base !== 'whole' && ev.duration.base !== 'breve';
-        return { up, tipY: stemmed ? (beamStemById.get(ev.id)?.tipY ?? y + (up ? -stemLen : stemLen)) : null };
-      },
-    });
-    parts.push(...drawn.parts);
-    marks.top = drawn.top;
-    marks.bottom = drawn.bottom;
-    widen({ lowestInk: drawn.lowest, highestInk: drawn.highest });
-  }
+  const markings = drawMarkings({
+    parsed,
+    font: smufl,
+    fontFamily: escAttr(o.fontFamily),
+    glyphSize,
+    lineGap: o.lineGap,
+    staffMidY: o.staffMidY,
+    placed,
+    yFor,
+    headOf: (ev, y) => {
+      // The primitive head is an ellipse 4.6 px high each way, as the draw loop has it.
+      if (!smufl) return { top: y - 4.6, bottom: y + 4.6, halfW: M.headHalfW(ev.duration.base) };
+      const g = smufl.glyph(headNameFor(ev.duration.base));
+      return { top: y - sp(g.bBoxNE[1]), bottom: y - sp(g.bBoxSW[1]), halfW: M.headHalfW(ev.duration.base) };
+    },
+    stemOf: (ev, y) => {
+      const up = stemUpFor(ev, y);
+      return { up, tipY: hasStem(ev.duration.base) ? (beamStemById.get(ev.id)?.tipY ?? y + (up ? -stemLen : stemLen)) : null };
+    },
+  });
+  parts.push(...markings.parts);
+  marks.top = markings.top;
+  marks.bottom = markings.bottom;
+  widen({ lowestInk: markings.lowest, highestInk: markings.highest });
   let beamLow = lowestInk;
   for (const s of beamStemById.values()) beamLow = Math.max(beamLow, s.tipY + beamT / 2);
   const slurredBelowIdx = new Set<number>();
@@ -3160,7 +2999,7 @@ export function renderAnalyzedStaff(
   const ipaY = Math.max(staffBottom + 28, Math.ceil(lowestInk) + 14);
   const cyrY = ipaY + IPA_TO_CYR_BASELINE;
   for (const u of underlay) {
-    if (u.cyr) parts.push(`<text x="${u.x}" y="${cyrY}" text-anchor="${u.align}" font-size="${CYR_FONT_SIZE}" font-family="${CYR_FONT_FAMILY}" fill="#1a1612">${escText(u.cyr)}</text>`);
+    if (u.cyr) parts.push(`<text x="${u.x}" y="${cyrY}" text-anchor="${u.align}" font-size="${CYR_FONT_SIZE}" font-family="${CYR_FONT_FAMILY}" fill="${INK}">${escText(u.cyr)}</text>`);
     // IPA is ALWAYS upright, in the app's 'IPA Vowel Sans' subset (Mitton 2020
     // §§4.6.6–4.6.7 via Grayson): italics flatten double-storey [a] toward
     // single-storey, destroying the bright-a / dark-a contrast that sung
@@ -3170,7 +3009,7 @@ export function renderAnalyzedStaff(
     // note AND its IPA syllable, so it has to find the syllable that belongs to
     // the note; the column's x is not a safe key, because a melisma's syllable
     // is left-anchored rather than centred. Same stamping as `data-withheld`.
-    if (u.ipa) parts.push(`<text data-ipa-of="${escAttr(u.evId)}" x="${u.x}" y="${ipaY}" text-anchor="${u.align}" font-size="${IPA_FONT_SIZE}" fill="#6a655f" font-family="${IPA_FONT_FAMILY}">${escText(u.ipa)}</text>`);
+    if (u.ipa) parts.push(`<text data-ipa-of="${escAttr(u.evId)}" x="${u.x}" y="${ipaY}" text-anchor="${u.align}" font-size="${IPA_FONT_SIZE}" fill="${IPA_INK}" font-family="${IPA_FONT_FAMILY}">${escText(u.ipa)}</text>`);
     // N.10b: the withheld sigla, standing in the IPA line's slot, sitting on
     // the same baseline as the transcription it replaces. Tagged
     // `data-withheld` with the event id, matching `data-hyphen` and
@@ -3202,7 +3041,7 @@ export function renderAnalyzedStaff(
   }
   // Phonation breaks: [#] on the IPA line, in full ink for attention.
   for (const bx of breaks) {
-    parts.push(`<text data-analysis="phonation-break" x="${bx}" y="${ipaY}" text-anchor="middle" font-size="12" fill="#1a1612" font-family="'IPA Vowel Sans', sans-serif">[#]</text>`);
+    parts.push(`<text data-analysis="phonation-break" x="${bx}" y="${ipaY}" text-anchor="middle" font-size="12" fill="${INK}" font-family="'IPA Vowel Sans', sans-serif">[#]</text>`);
   }
 
   // ── Hyphens and extenders (melisma build 2; Dann's Gould extraction,
@@ -3226,11 +3065,12 @@ export function renderAnalyzedStaff(
     // Hyphens: between consecutive syllables of one word (start|middle
     // followed by middle|end). One per gap; wide gaps fill at intervals;
     // a hyphen never sits directly under a note column (nudged clear).
-    for (let i = 0; i < underlay.length - 1; i++) {
-      const a = underlay[i];
-      const b = underlay[i + 1];
-      const joins = (a.sylType === 'start' || a.sylType === 'middle') && (b.sylType === 'middle' || b.sylType === 'end');
-      if (!joins || !a.cyr || !b.cyr) continue;
+    // An entry with IPA alone sits inside a syllable, so it is no neighbour here (c-D4).
+    const words = underlay.filter((u) => u.cyr);
+    for (let i = 0; i < words.length - 1; i++) {
+      const a = words[i];
+      const b = words[i + 1];
+      if (!wordRunsOn(a.sylType, b.sylType)) continue;
       const from = rightEdgeOf(a) + HYPHEN_PAD;
       const to = leftEdgeOf(b) - HYPHEN_PAD;
       // N.129 step 2: never omitted (Dann, 2026-09-14). A gap narrower than the
@@ -3240,7 +3080,7 @@ export function renderAnalyzedStaff(
         let hx = from + ((to - from) * k) / (count + 1);
         if (noteXs.some((x2) => Math.abs(x2 - hx) < 7)) hx += 8; // clear of note columns
         hx = clampHyphenX(hx, from, to); // N.11: the nudge above is unbounded
-        parts.push(`<line x1="${round2(hx - HYPHEN_HALF)}" y1="${hyphenY}" x2="${round2(hx + HYPHEN_HALF)}" y2="${hyphenY}" stroke="#1a1612" stroke-width="1" data-hyphen="${escAttr(a.evId)}"/>`);
+        parts.push(`<line x1="${round2(hx - HYPHEN_HALF)}" y1="${hyphenY}" x2="${round2(hx + HYPHEN_HALF)}" y2="${hyphenY}" stroke="${INK}" stroke-width="1" data-hyphen="${escAttr(a.evId)}"/>`);
       }
     }
 
@@ -3254,10 +3094,10 @@ export function renderAnalyzedStaff(
     // in one call), the result is one spurious hyphen and nothing worse.
     // The last entry that CARRIES Cyrillic: a melisma's continuation notes are
     // entries too (IPA only, no Cyrillic), and they trail the syllable they hold.
-    const lastU = [...underlay].reverse().find((u) => u.cyr);
+    const lastU = words[words.length - 1];
     if (lastU && (lastU.sylType === 'start' || lastU.sylType === 'middle')) {
       const hx = rightEdgeOf(lastU) + LINE_END_HYPHEN_OFFSET_PX;
-      parts.push(`<line x1="${round2(hx - HYPHEN_HALF)}" y1="${hyphenY}" x2="${round2(hx + HYPHEN_HALF)}" y2="${hyphenY}" stroke="#1a1612" stroke-width="1" data-hyphen="${escAttr(lastU.evId)}"/>`);
+      parts.push(`<line x1="${round2(hx - HYPHEN_HALF)}" y1="${hyphenY}" x2="${round2(hx + HYPHEN_HALF)}" y2="${hyphenY}" stroke="${INK}" stroke-width="1" data-hyphen="${escAttr(lastU.evId)}"/>`);
     }
 
     // Extenders: word-final syllable (whole|end) opening a melisma.
@@ -3266,7 +3106,7 @@ export function renderAnalyzedStaff(
         const x1 = rightEdgeOf(u) + 3;
         const x2 = melismaEndX.get(u.evId)! + 6;
         if (x2 > x1) {
-          parts.push(`<line x1="${round2(x1)}" y1="${cyrY}" x2="${round2(x2)}" y2="${cyrY}" stroke="#1a1612" stroke-width="${staffLineT}" data-extender="${escAttr(u.evId)}"/>`);
+          parts.push(`<line x1="${round2(x1)}" y1="${cyrY}" x2="${round2(x2)}" y2="${cyrY}" stroke="${INK}" stroke-width="${staffLineT}" data-extender="${escAttr(u.evId)}"/>`);
         }
       }
     }
@@ -3284,20 +3124,13 @@ export function renderAnalyzedStaff(
   // system; the thin-plus-thick pair of Gould r96 only where the piece ends,
   // with the thin line half a stave-space before the thick one, both inside
   // the width already committed to above.
-  const endBarT = smufl ? round2(sp(ed!.thinBarlineThickness)) : 1;
-  const endBarX = round2(contentRight - endBarT / 2);
-  if (options.finalBarline) {
-    const thickT = smufl ? round2(sp(ed!.thickBarlineThickness)) : 1.6;
-    const thickX = round2(contentRight - thickT / 2);
-    const thinX = round2(thickX - sp(0.5) - thickT / 2);
-    parts.push(`<line x1="${thinX}" y1="${staffTop}" x2="${thinX}" y2="${staffBottom}" stroke="#3a352f" stroke-width="${endBarT}"/>`);
-    parts.push(`<line x1="${thickX}" y1="${staffTop}" x2="${thickX}" y2="${staffBottom}" stroke="#3a352f" stroke-width="${thickT}"/>`);
-  } else {
-    parts.push(`<line x1="${endBarX}" y1="${staffTop}" x2="${endBarX}" y2="${staffBottom}" stroke="#3a352f" stroke-width="${endBarT}"/>`);
+  const strokes = closingBarlineStrokes(contentRight, !!options.finalBarline, closingWeights);
+  const barStroke = (x: number, weight: number): string => `<line x1="${x}" y1="${staffTop}" x2="${x}" y2="${staffBottom}" stroke="${STAVE_INK}" stroke-width="${weight}"/>`;
+  for (const b of strokes) parts.push(barStroke(b.x, b.weight));
+  if (!options.finalBarline) {
     // N.192: before a change of key at the next system, the closing barline is a light double, inside the width, and the courtesy follows it.
     if (courtesy) {
-      const x1 = round2(endBarX - doubleBarExtraPx(o.lineGap, thin));
-      if (options.outgoingDoubleBar) parts.push(`<line x1="${x1}" y1="${staffTop}" x2="${x1}" y2="${staffBottom}" stroke="#3a352f" stroke-width="${endBarT}"/>`);
+      if (options.outgoingDoubleBar) parts.push(barStroke(round2(strokes[0].x - doubleBarExtraPx(o.lineGap, thin)), strokes[0].weight));
       parts.push(keyChangeMarks(courtesy, contentRight + sp(KEY_CHANGE_CLEAR_SP)));
     }
   }

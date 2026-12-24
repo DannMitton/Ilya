@@ -22,6 +22,7 @@
  * D) and the tree's own habit at `inspector.unknownStress`.
  */
 
+import { fillSlots } from '$lib/phrasing';
 import { t, tv, type Language } from '$lib/i18n';
 import { COMPOSERS, formatNameForPaper } from '$lib/composers-poets';
 
@@ -94,7 +95,7 @@ export function inputStateLine(
 export function countText(n: number, noun: 'line' | 'word', language: Language): string {
 	const singular = language === 'fr' ? n <= 1 : n === 1;
 	const key = singular ? (noun === 'line' ? 'intake.line' : 'intake.word') : noun === 'line' ? 'intake.lines' : 'intake.words';
-	return t(key, language).replace('%s', String(n));
+	return fillSlots(t(key, language), [n]);
 }
 
 /**
@@ -106,9 +107,7 @@ export function countText(n: number, noun: 'line' | 'word', language: Language):
  * spaces around the solidus are the tree's own, from the rows this replaces.
  */
 export function placedLine(placed: number, total: number, language: Language): string {
-	return t('intake.placed', language)
-		.replace('%s', String(placed))
-		.replace('%s', String(total));
+	return fillSlots(t('intake.placed', language), [placed, total]);
 }
 
 /**
@@ -171,9 +170,7 @@ export const NOTATION_TOGGLE_COUNT = 7;
 export function notationStateLine(state: NotationToggleState, language: Language): string {
 	const changed = notationDepartures(state);
 	if (changed === 0) return '';
-	return t('notation.state.changed', language)
-		.replace('%s', String(changed))
-		.replace('%s', String(NOTATION_TOGGLE_COUNT));
+	return fillSlots(t('notation.state.changed', language), [changed, NOTATION_TOGGLE_COUNT]);
 }
 
 /**
@@ -211,7 +208,7 @@ export function stackActions(
 		return {
 			kind,
 			verb: t(key, language).replace(/[\s:]*%s\s*$/, ''),
-			sentence: t(key, language).replace('%s', clause),
+			sentence: fillSlots(t(key, language), [clause]),
 		};
 	};
 	const out: StackAction[] = [];
@@ -251,9 +248,7 @@ export function scoreStateLine(
 	return joinParts([
 		named ? t('calib.anchor.named', language).replace('{voice}', voiceName) : null,
 		named && sampledVowels > 0
-			? t('voice.state.count', language)
-					.replace('%s', String(sampledVowels))
-					.replace('%s', String(totalVowels))
+			? fillSlots(t('voice.state.count', language), [sampledVowels, totalVowels])
 			: null,
 	]);
 }

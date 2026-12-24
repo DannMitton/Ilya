@@ -19,6 +19,7 @@
  * Pure. No DOM; the XML is edited as text so that every byte that is not an
  * inserted `<lyric>` stays as it was.
  */
+import { firstPartSpan } from './first-part';
 import type { Seat } from './underlay-seat';
 
 export type Syllabic = 'single' | 'begin' | 'middle' | 'end';
@@ -190,7 +191,6 @@ export function sewWordsAndLeftOut(seats: Seat[]): { words: Word[]; leftOut: Lef
 	return { words, leftOut };
 }
 
-const PART = /<part(?=[\s>])[^>]*>/;
 const NOTE = /<note(?=[\s>])[^>]*>/g;
 const EXTEND = '<extend type="start"/>';
 const REST = /<rest[\s/>]/;
@@ -232,15 +232,14 @@ function lyricFor(body: string, s: Syllable): { at: number; text: string } {
 export function writeLyrics(musicXml: string, words: Word[]): string {
 	const byNote = new Map<number, Syllable>();
 	for (const word of words) for (const s of word.syllables) if (!byNote.has(s.note)) byNote.set(s.note, s);
-	const part = PART.exec(musicXml);
+	const part = firstPartSpan(musicXml);
 	if (byNote.size === 0 || !part) return musicXml;
 
-	const partEnd = musicXml.indexOf('</part>', part.index);
-	const stop = partEnd < 0 ? musicXml.length : partEnd;
+	const stop = part.to;
 	let out = '';
 	let copied = 0;
 	let ordinal = 0;
-	NOTE.lastIndex = part.index + part[0].length;
+	NOTE.lastIndex = part.from;
 	for (let m = NOTE.exec(musicXml); m && m.index < stop; m = NOTE.exec(musicXml)) {
 		const sung = byNote.get(ordinal++);
 		if (m[0].endsWith('/>')) continue;

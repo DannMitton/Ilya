@@ -104,7 +104,7 @@ describe('a clitic fold and a carried word', () => {
 
 	it('THROUGH THE ARRIVAL, as every file reaches the page: the lone «в» is fused into its host, so there is no fold to refuse, with or without a carried word', async () => {
 		const { ingestScoreFile } = await import('$lib/score/ingestion/ingest');
-		const { setMiscField } = await import('./unread-bars');
+		const { setMiscField } = await import('./misc-field');
 		const { CARRIED_FIELD, encodeCarried } = await import('./carried-words');
 		const musicxmlParser = { canParse: () => true, parse: (input: Record<string, unknown>) => new MusicXmlScoreParser().parse({ ...input, data: parseXml(input.data as string) as unknown as Document } as never) };
 		const deps = { scoreReader: { convert: async () => { throw new Error('not reached'); }, dispose: () => {} }, musicxmlParser } as never;

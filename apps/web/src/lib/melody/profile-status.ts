@@ -44,17 +44,3 @@ export function statusLineFor(
 		? T('profile.statusSetPlain')
 		: T('profile.statusSetMeasuredPlural').replace('{count}', countWord(sampledCount, language).toLowerCase());
 }
-
-/**
- * The separator before item `idx` in a natural-language list. N.34: the
- * joins are dictionary keys, because English takes the Oxford comma
- * ("a, b, and c") and French does not ("a, b et c"), which collapses the
- * French pair and final joins onto the same word.
- */
-export function listSep(idx: number, len: number, language: Language): string {
-	if (idx === 0) return '';
-	if (len === 2) return t('profile.provisional.listSepPair', language);
-	return idx === len - 1
-		? t('profile.provisional.listSepFinal', language)
-		: t('profile.provisional.listSepMedial', language);
-}

@@ -17,7 +17,7 @@
  * from it), so there is nothing to hand back.
  */
 
-import { firstPass, type PairingMap, type Slot } from './pairings';
+import { firstPass, slotKey, type PairingMap, type Slot } from './pairings';
 
 /** The scopes Clear offers, in the order the pill opens them. */
 export type ClearScope = 'measure' | 'toEnd' | 'all';
@@ -92,10 +92,9 @@ export function clearPlacements(
 
 /** The tray's remaining syllables: the slots no note's pairing came from, in the queue's order. */
 export function unplacedSlots(slots: readonly Slot[], map: PairingMap): Slot[] {
-	const key = (o: Slot['origin']) => `${o.lineIndex}-${o.wordIndex}-${o.slotIndex}`;
 	const placed = new Set<string>();
-	for (const p of Object.values(map)) if (p.kind === 'syllable') placed.add(key(p.origin));
-	return slots.filter((s) => !placed.has(key(s.origin)));
+	for (const p of Object.values(map)) if (p.kind === 'syllable') placed.add(slotKey(p.origin));
+	return slots.filter((s) => !placed.has(slotKey(s.origin)));
 }
 
 /**

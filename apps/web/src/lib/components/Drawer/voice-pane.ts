@@ -12,7 +12,7 @@
 import { t, type Language } from '$lib/i18n';
 import { PERSONAL_CORE_MIN } from '$lib/voice/engine/sung';
 import type { Vowel } from '$lib/voice/engine/types';
-import { vowelList } from '$lib/analysis/placeholder-line';
+import { vowelList } from '$lib/phrasing';
 import { hasPlaceholderProfile } from '$lib/voice/engine/stand-ins';
 import { chosenTypeLabel, fillVoiceType, isTier1, voiceTypePrint } from '$lib/voice/voiceTypes';
 

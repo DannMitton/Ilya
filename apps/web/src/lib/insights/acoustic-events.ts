@@ -12,7 +12,7 @@
  *
  * Tags: SOURCED (a ruling or a page), DESK (the desk's call, Dann's to change), JUDGEMENT (unsourced taste).
  */
-import { aggregatePhonation, CROSSING_TOLERANCE_CENTS, fractionToNumber, pitchToMidi, transposePitch, type IntakeTopic, type ParsedScore, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
+import { aggregatePhonation, CROSSING_TOLERANCE_CENTS, fractionToNumber, hzOf, pitchToMidi, transposePitch, type IntakeTopic, type ParsedScore, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import { CLOSE_VOWELS, COMMENT_DEFAULTS, OPEN_VOWELS, isTreble, type CommentKind, type NoteComment, type NoteFacts } from './comments';
 
 // ── The numbers ──────────────────────────────────────────────────────
@@ -171,7 +171,7 @@ export function entersAboveOnCloseVowel(heads: readonly Head[], h: Head): boolea
 export function leapCrossesBoundary(h: Head): boolean {
 	const a = h.f.note.approach;
 	if (!a || a.band !== 'leap-up' || a.semitones < COMMENT_DEFAULTS.leapSemitones || h.f.fR1Hz === undefined) return false;
-	const fromHz = 440 * 2 ** ((h.f.note.midi - a.semitones - 69) / 12);
+	const fromHz = hzOf(h.f.note.midi - a.semitones);
 	return [h.f.fR1Hz / 2, h.f.fR1Hz].some((b) => fromHz < b && h.f.foHz >= b);
 }
 

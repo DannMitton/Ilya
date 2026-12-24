@@ -9,11 +9,12 @@
  * so no second engine is needed: `processText` is a pure function over the
  * module-level engine (`pipeline.ts`), as `derivedLines` already relies on.
  */
+import { glossesStillAt } from './gloss-survival';
 import { processText, wordGrid } from '$lib/pipeline';
 import type { LineData, UserStressOverride, YoToggle } from '$lib/types';
 import type { Language } from '$lib/i18n';
 import { comparePoem, tokenize } from './poem-compare';
-import { diffWordGrid, emptyDiff, rekeyByWord } from '$lib/text-diff';
+import { diffWordGrid, emptyDiff, rekeyByWord, wordKey } from '$lib/text-diff';
 import type { WordMarks as Marks } from './word-marks.svelte';
 import type { InputView } from './input-views.svelte';
 
@@ -81,7 +82,7 @@ export function unsetPoemWords(lyrics: string, poem: string, lines: readonly Lin
 			const idx = byLine.get(rawLine)!;
 			if (!words || words.length !== idx.length) return;
 			idx.forEach((tokenIndex, wordIndex) => {
-				if (!cmp.poemMatched[tokenIndex]) out.add(`${lineIndex}-${wordIndex}`);
+				if (!cmp.poemMatched[tokenIndex]) out.add(wordKey(lineIndex, wordIndex));
 			});
 		});
 	return out;
@@ -94,20 +95,8 @@ export function survivingGlosses<G>(
 	text: string,
 ): { glosses: Map<string, G>; anchors: Map<string, string> } | null {
 	const grid = wordGrid(text);
-	const fold = (w: string) => w.toLowerCase().replace(/ё/g, 'е');
-	const nextGloss = new Map<string, G>();
-	const nextAnchor = new Map<string, string>();
-	for (const [key, gloss] of glosses) {
-		const anchor = anchors.get(key);
-		if (!anchor) continue;
-		const [line, word] = key.split('-').map(Number);
-		const standing = grid[line]?.[word];
-		if (standing !== undefined && fold(standing) === fold(anchor)) {
-			nextGloss.set(key, gloss);
-			nextAnchor.set(key, anchor);
-		}
-	}
-	return nextGloss.size === glosses.size && nextAnchor.size === anchors.size ? null : { glosses: nextGloss, anchors: nextAnchor };
+	const kept = glossesStillAt(glosses, anchors, (line, word) => grid[line]?.[word]);
+	return kept && { glosses: kept[0], anchors: kept[1] };
 }
 
 /**

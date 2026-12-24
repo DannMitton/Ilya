@@ -36,7 +36,7 @@
 		text-align: right;
 		font-size: 0.7rem;
 		letter-spacing: 0.04em;
-		color: var(--ink-secondary, #5a5249);
+		color: var(--ink-secondary);
 	}
 
 	@media print {

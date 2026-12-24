@@ -35,7 +35,7 @@
  * (a build-time default, Dann rules). The thresholds below are JUDGEMENT.
  */
 
-import { pitchToMidi } from './overlay-engine';
+import { pitchToMidi } from './pitch';
 import type { ParsedScore, Pitch } from './types';
 
 /**

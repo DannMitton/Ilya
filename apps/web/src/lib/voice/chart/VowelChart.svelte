@@ -78,7 +78,7 @@
 		user-select: none;
 	}
 	.ground {
-		fill: var(--paper-light, #f5f1e8);
+		fill: var(--paper-light);
 	}
 	.tap-layer {
 		fill: transparent;

@@ -23,6 +23,9 @@
  * LANE 199 (2026-12-24) retook it for the audit's engraving faults: 125 pages moved. Every page was drawn before and
  * after and compared by element. The moves are ties (halves over a line break, clear of signs), 3/8 beamed by the bar,
  * tuplet brackets on whole groups, syllable widths for Latin and old letters, and a second voice's own event id.
+ * LANE 198 (2026-12-24) retook 89: this test draws WITHOUT the music font, and that drawing now keeps its fermatas, breath
+ * marks, articulations, and lone grace flags (c-D6). The 89 are the 86 scores that print a marking and three with a lone grace
+ * note. Drawn with the font, no score moved.
  *
  * `FIXTURES_ADDED_BY_THE_LANE` names, by path, the only files the baseline
  * does not hold: the lane's own new fixtures (Step 1). Any other file the

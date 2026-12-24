@@ -9,7 +9,7 @@
  * drawn once its measured accuracy on Dann's proofed pages earns it, so a
  * detection error is not drawn as the composer's.
  */
-import type { Articulation, ParsedScore, SlurEnd, VocalLineEvent } from './types';
+import type { Articulation, ParsedScore, SlurEnd, SourceOrigin, VocalLineEvent } from './types';
 
 /**
  * N.204 lane 125, step 3: the one attribute escaper. An attribute value escapes `&`, `<`, `>`, `"`, and `'`, so a
@@ -20,7 +20,7 @@ export const escText = (s: string): string => s.replace(/&/g, '&amp;').replace(/
 export const escAttr = (s: string): string => escText(s).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 
 /** `ScoreSource.origin` of a score the page reader (homr) read from an image. */
-export const READ_SCAN_ORIGIN = 'homr-musicxml-from-image';
+export const READ_SCAN_ORIGIN = 'homr-musicxml-from-image' satisfies SourceOrigin;
 
 /** Every kind of printed mark Markup can draw. */
 export type MarkKind = 'slur' | 'fermata' | Articulation;

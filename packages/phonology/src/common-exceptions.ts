@@ -16,7 +16,9 @@
  *          makes it [ɑ] "in this word, and any derivatives where the -це- spelling is in an unstressed position". Matched by the
  *          stem танцев- (танцевать, танцевала, танцевальный, станцевать, протанцевать), where the stress never falls on that ⟨е⟩.
  *
- * The derivatives of что (p. 240) are listed here too, as `CHTO_DERIVATIVES`, and spread into `engine.ts` `wordSpecificClusters`.
+ * Three loanwords he prints elsewhere with a full vowel are here too (`PRINTED_LOAN_VOWELS`): Чарльстон, пиццикато, пиччикато.
+ *
+ * The words whose ⟨чн⟩ is [ʃn] (p. 239, "the скучно rule") are `chnAsShn`. The derivatives of что (p. 240) are listed here too, as `CHTO_DERIVATIVES`, and spread into `engine.ts` `wordSpecificClusters`.
  *
  * WHEN IT FAILS: one of these words prints the rules' reading again ([n] in ангел, [ɡ] in ага, [sʲ] or [j] in сейчас, [ɨ] in
  * танцевать), or a word outside the stems changes. `tests/common-exceptions.test.ts` pins each to Grayson's printed form.
@@ -58,15 +60,30 @@ export function commonExceptionHard(word: string): number[] {
   return isSeychas(word) ? [0] : [];
 }
 
+/**
+ * Loanwords outside Appendix F that Grayson prints with an unstressed vowel in full: Чарльстон /tʃɑrʲlʲ ˈston/, "not" reduced
+ * (p. 113), and пиццикато /pʲi tːsɨ ˈkɑ to/, пиччикато /pʲi tːʃʲi ˈkɑ to/ (p. 235). [stem, letter index, vowel, page]
+ */
+const PRINTED_LOAN_VOWELS: ReadonlyArray<readonly [string, number, string, 113 | 235]> = [
+  ['чарльстон', 1, 'ɑ', 113],
+  ['пиццикато', 8, 'o', 235],
+  ['пиччикато', 8, 'o', 235],
+];
+const printedLoan = (word: string) => PRINTED_LOAN_VOWELS.find(([stem]) => lower(word).startsWith(stem));
+
 /** The vowel these words read against the rules, at `charIndex`, or null. */
 export function commonExceptionVowel(word: string, charIndex: number): string | null {
   if (isSeychas(word) && charIndex === 1) return 'i';
   if (tantsevatEIndex(word) === charIndex) return 'ɑ';
+  const loan = printedLoan(word);
+  if (loan && loan[1] === charIndex) return loan[2];
   return null;
 }
 
-/** The name the vowel's log entry carries for its note (`blurb-composer.json`: seychas:е, tantsevat:е). */
-export function commonExceptionVowelName(word: string): 'seychas' | 'tantsevat' {
+/** The name the vowel's log entry carries for its note (`blurb-composer.json`: seychas:е, tantsevat:е, loanword-113, loanword-235). */
+export function commonExceptionVowelName(word: string): 'seychas' | 'tantsevat' | 'loanword-113' | 'loanword-235' {
+  const loan = printedLoan(word);
+  if (loan) return `loanword-${loan[3]}`;
   return isSeychas(word) ? 'seychas' : 'tantsevat';
 }
 
@@ -95,3 +112,18 @@ export function agaAspirate(word: string, ipa: string, log: TranscriptionLogEntr
 export const CHTO_DERIVATIVES: Readonly<Record<string, Record<string, string>>> = Object.fromEntries(
   ['что-то', 'что-нибудь', 'что-либо', 'кое-что'].flatMap((w) => [w, w.replace(/-/g, '')]).map((w) => [w, { 'чт': 'ʃt' }]),
 );
+
+/**
+ * The words whose ⟨чн⟩ is [ʃn] (Grayson p. 239): скучный, скучно, конечно, and "more examples can be found". He also prints булочную
+ * /ˈbu ɫʌ ʃnu ju/ (p. 294). Every form of the word reads the same way, so the test is the stem: скучная, скучны, прескучно.
+ *   - конечно and нарочно are listed whole: the adjectives конечный (p. 239, "BUT") and нарочный keep [tʃʲn], as does бесконечно.
+ *   - булочник (baker) is left to the rules: Grayson prints only булочную.
+ *   - нарочно and яичница are not in Grayson; they were on the engine's list before this module and stay.
+ */
+const CHN_AS_SHN = /^(конечно|нарочно)$|скучн|^булочн(?!и[кц])|^яичниц/;
+
+/** The word's ⟨чн⟩ override, for `engine.ts` `findSpecialClusters`; undefined where ⟨чн⟩ is read by the rules. */
+export function chnAsShn(word: string): Record<string, string> | undefined {
+  if (!CHN_AS_SHN.test(lower(word))) return undefined;
+  return { 'чн': /чн[еёиюя]/.test(word.toLowerCase()) ? 'ʃɲ' : 'ʃn' }; // яичница, скучнее: a soft ⟨н⟩
+}

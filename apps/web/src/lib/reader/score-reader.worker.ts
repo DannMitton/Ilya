@@ -22,6 +22,7 @@
  * discarded, so nothing leaks that outlives the Worker.
  */
 
+import { messageOf } from '../error-message';
 import type { DenigmaError, ResourceError } from './errors';
 
 /** main thread to Worker. */
@@ -176,8 +177,4 @@ function convert(M: DenigmaModule, bytes: Uint8Array): string {
 	M._denigma_free(outputSizePtr);
 	M._denigma_free(errorPtrPtr);
 	return mnx;
-}
-
-function messageOf(err: unknown): string {
-	return err instanceof Error ? err.message : String(err);
 }

@@ -20,7 +20,7 @@
  */
 import { correctedGraceNotes } from './grace-layer';
 import { applyKeyLayer, heldKey, removeKey, setKey, type HeldKey, type KeySpec } from './key-signature';
-import type { Measure, ParsedScore, VocalLineEvent } from '@ilya/score-parser';
+import { barNumberOf, type Measure, type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
 import { applyCorrections, type CorrectionMap } from './correction';
 import { barlineVerb, type BarlineVerb } from './barline-marks';
 import { IDENTITY_BARS, rebar, type BarMap } from './rebar';
@@ -96,8 +96,7 @@ export class BarLayer {
 
 	/** The bar's own display number, the index being the fallback (a pickup is `'0'` or `''`, `types.ts:225`). */
 	labelOf(songBar: number): string {
-		const m = this.measureAt(songBar);
-		return m && m.number.trim() ? m.number : String(songBar + 1);
+		return barNumberOf(this.#get().score, songBar);
 	}
 
 	/** The printed bar's number for a bar named by its number as the singer reads it (the Loupe's tag); the label itself where no mark moved a barline. */
@@ -142,8 +141,6 @@ export class BarLayer {
 
 	/** The number the PRINTED bar carries: the reading's, for the strip and the banner's list. */
 	readingLabelOf(songBar: number): string {
-		const r = this.bars.toReading(songBar);
-		const m = this.#d.score()?.measures.find((x) => x.index === r);
-		return m && m.number.trim() ? m.number : String(r + 1);
+		return barNumberOf(this.#d.score(), this.bars.toReading(songBar));
 	}
 }

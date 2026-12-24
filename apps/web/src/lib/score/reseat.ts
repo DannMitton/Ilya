@@ -40,13 +40,8 @@
  *   `displaced` count `ReseatResult` used to carry is gone rather than left
  *   reading zero for ever.
  */
-import { type PairingMap, type Slot, type SlotOrigin } from './pairings';
+import { pairingFromSlot, slotKey, type PairingMap, type Slot, type SlotOrigin } from './pairings';
 import { wordKey, type TextDiff } from '$lib/text-diff';
-
-/** `"lineIndex-wordIndex-slotIndex"`, the queue's own identity for one slot. */
-function slotKey(o: SlotOrigin): string {
-	return `${o.lineIndex}-${o.wordIndex}-${o.slotIndex}`;
-}
 
 export interface ReseatResult {
 	map: PairingMap;
@@ -213,13 +208,7 @@ export function reseatByDiff(
 			removed++;
 			continue;
 		}
-		next[id] = {
-			kind: 'syllable',
-			cyrillic: slot.cyrillic,
-			ipa: slot.ipa,
-			vowel: slot.vowel,
-			origin: slot.origin,
-		};
+		next[id] = pairingFromSlot(slot);
 		refreshed++;
 	}
 
@@ -311,13 +300,7 @@ export function reseatByDiff(
 			unseated++;
 			continue;
 		}
-		next[eventIds[target]] = {
-			kind: 'syllable',
-			cyrillic: slot.cyrillic,
-			ipa: slot.ipa,
-			vowel: slot.vowel,
-			origin: slot.origin,
-		};
+		next[eventIds[target]] = pairingFromSlot(slot);
 		seated++;
 		/* A SLOT THIS PASS JUST SEATED IS AN ANCHOR LIKE ANY OTHER, and saying
 		   so is what keeps a multi-syllable insert in order. Without it every

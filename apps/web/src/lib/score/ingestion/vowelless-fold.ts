@@ -62,19 +62,19 @@
  *
  * Pure and non-destructive: the input is never mutated, and a score with nothing to repair comes back BY REFERENCE.
  */
+import { NBSP } from '$lib/text/break-glue';
 import { GraysonEngine } from '@ilya/phonology';
 import { modernisePreReform } from '@ilya/dictionary';
-import type { ParsedScore, SyllableInfo, VocalLineEvent } from '@ilya/score-parser';
+import { verseEntryOf, type ParsedScore, type SyllableInfo, type VocalLineEvent } from '@ilya/score-parser';
 import { VOWEL as CYRILLIC_VOWEL } from '$lib/omr/underlay-units';
 import { evidenceFor, scopeOf, type Evidence } from './melisma-evidence';
 
-const NBSP = ' ';
 const ELISION = '‿';
 const LETTERS = /\p{L}/gu;
 const CYRILLIC = /[Ѐ-ӿ]/u;
 const VOWELS = new RegExp(CYRILLIC_VOWEL.source, 'giu');
 const LETTER_RUN = /^[\p{L}\p{M}]+$/u;
-const EDGES = /^([^\p{L}\p{M}]*)([\p{L}\p{M}\s \-‐‑]*[\p{L}\p{M}])([^\p{L}\p{M}]*)$/u;
+const EDGES = /^([^\p{L}\p{M}]*)([\p{L}\p{M}\s\u00A0\-‐‑]*[\p{L}\p{M}])([^\p{L}\p{M}]*)$/u;
 
 type Type = SyllableInfo['type'];
 
@@ -137,15 +137,6 @@ interface Unit {
 	type: Type;
 	/** The entry this unit's text began on, for the record where it goes nowhere. */
 	from: number;
-}
-
-/** One verse's entry on a syllable, or undefined where the syllable has none for it. */
-function entryOf(syl: SyllableInfo, verse: number): { text: string; type: Type } | undefined {
-	if (syl.versesInfo && syl.versesInfo.length > 0) {
-		const found = syl.versesInfo.find((v) => v.verseNumber === verse);
-		return found ? { text: found.text, type: found.type } : undefined;
-	}
-	return syl.verseNumber === verse ? { text: syl.text, type: syl.type } : undefined;
 }
 
 /** The syllable with the changed verses applied (`null` removes a verse's entry); null where it is left with no verse. */
@@ -311,7 +302,7 @@ export function foldVowelessSyllables(parsed: ParsedScore, extenderIds: Readonly
 	for (const verse of [...verses].sort((a, b) => a - b)) {
 		const entries: Entry[] = [];
 		parsed.vocalLine.forEach((ev, eventIndex) => {
-			const entry = ev.syllable ? entryOf(ev.syllable, verse) : undefined;
+			const entry = ev.syllable ? verseEntryOf(ev.syllable, verse) : undefined;
 			if (entry) entries.push({ eventIndex, text: entry.text, type: entry.type });
 		});
 		// Only a Cyrillic verse: an IPA verse is Latin letters, none of them a Cyrillic vowel, and is not under this rule's reading.

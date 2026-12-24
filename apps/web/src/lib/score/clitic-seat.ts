@@ -44,6 +44,7 @@
  * nothing there rather than the file's stale cell.
  */
 
+import { NBSP } from '$lib/text/break-glue';
 import { processText } from '$lib/pipeline';
 import {
 	collectScoreWords,
@@ -52,7 +53,7 @@ import {
 	spellsAs,
 	type ScoreWord,
 } from './vowel-resolver';
-import { buildSlotQueue, type PairingMap, type Slot } from './pairings';
+import { buildSlotQueue, pairingFromSlot, type PairingMap, type Slot } from './pairings';
 import type { LineData, WordStackData } from '$lib/types';
 import type { ParsedScore } from '@ilya/score-parser';
 import { GLUED_MARK } from '$lib/text/break-glue';
@@ -63,7 +64,6 @@ import { GLUED_MARK } from '$lib/text/break-glue';
  * imported because that constant is private to that module; it is asserted
  * against the queue's own output in `clitic-seat.test.ts`.
  */
-const NBSP = '\u00A0';
 
 /** One vowelless clitic the file seated alone, and the seat that repairs it. */
 export interface CliticFold {
@@ -382,13 +382,7 @@ export function carryPunctuation(slotText: string, fileText: string | undefined)
 export function applyCliticSeat(map: PairingMap, fold: CliticFold): PairingMap {
 	const next: PairingMap = { ...map };
 	for (const { eventId, slot, cyrillic } of fold.seat) {
-		next[eventId] = {
-			kind: 'syllable',
-			cyrillic,
-			ipa: slot.ipa,
-			vowel: slot.vowel,
-			origin: slot.origin,
-		};
+		next[eventId] = pairingFromSlot(slot, cyrillic);
 	}
 	return next;
 }

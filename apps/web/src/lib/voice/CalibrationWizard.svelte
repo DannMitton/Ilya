@@ -44,7 +44,7 @@
 	import { spokenName } from '$lib/voice/vowel-names';
 	// N.199: the capture screen and the sheet on the summary, for every singer.
 	import { captureSessionFor } from '$lib/voice/chart/stub-switch';
-	import SummarySheet from '$lib/voice/chart/SummarySheet.svelte';
+	import VowelSpaceSheet from '$lib/voice/chart/VowelSpaceSheet.svelte';
 	import { printVowelSheet } from '$lib/voice/chart/print-sheet';
 	import VowelCapture from '$lib/voice/VowelCapture.svelte';
 	import MicBefore from '$lib/voice/MicBefore.svelte';
@@ -62,7 +62,6 @@
 	import type { CaptureSession } from '$lib/voice/engine/session';
 	import type { ReadinessResult } from '$lib/voice/engine/readiness';
 	import type { IntakeAnswers, Pitch } from '@ilya/score-parser';
-		import { applyIghDivergence } from '$lib/voice/engine/divergence';
 	import { anchorF1sFor, checkPlausibility, buildPlausibilityEvent } from '$lib/voice/engine/plausibility';
 	import { isPersonal } from '$lib/voice/engine/sung';
 	import {
@@ -224,48 +223,16 @@
 		return `${DEFAULT_NAME_BASE} ${n}`;
 	});
 
-	/**
-	 * The profile-level [ɨ] divergence pass, wired 2026-07-11 (it existed in
-	 * divergence.ts since the batch core landed but was called by nothing, so
-	 * a directly sampled [ɨ] skipped the check entirely — the standing
-	 * correctness gap). Engine spec §7, relocation Option A: a sampled [ɨ] is
-	 * checked against the expectation built from the singer's own [i] and
-	 * [u]. Since lane 64 the pass describes the divergence and never changes
-	 * the reading's status, which stays what its own evidence left it, a
-	 * missing or divergent [i] or [u] included (Dann 2026-11-13,
-	 * `docs/memory/PRODUCT.md:1269-1270`). Runs on every profile
-	 * mutation; a no-op unless a direct [ɨ] sample exists. The pass mutates,
-	 * so it runs on a clone, and the internal isDivergent flag is stripped:
-	 * the §9 boundary keeps that flag internal.
-	 *
-	 * The capture screen reads the profile this pass returns, so an [ɨ] is
-	 * drawn as the profile holds it.
-	 */
-	function withIghPass(
-		map: Partial<Record<Vowel, CalibratedFormant>>
-	): Partial<Record<Vowel, CalibratedFormant>> {
-		const igh = map['ɨ'];
-		if (!igh) return map;
-		const clone = { ...map, ɨ: { ...igh } };
-		applyIghDivergence(clone);
-		delete (clone['ɨ'] as { isDivergent?: boolean | null }).isDivergent;
-		return clone;
-	}
-
 	// ── The plausibility guard, wizard boundary (amendment LOCKED 2026-07-11) ─
 	// One session id per wizard mount, so the console evidence (ruled schema)
 	// can group a sitting's extractions for manual audit.
-	const guardSessionId =
-		typeof crypto !== 'undefined' && 'randomUUID' in crypto
-			? crypto.randomUUID()
-			: `s-${Date.now().toString(36)}`;
+	const guardSessionId = newVoiceId();
 	/**
 	 * Runs the vowel-aware fR1 window check on a just-captured reading and returns a clone carrying the verdict
 	 * as a description. It never changes the reading's status, which comes from its own evidence: the neighbourhood
 	 * "never demotes" (Dann 2026-11-13, `docs/memory/PRODUCT.md:1269-1270`). Before lane 64 an `implausible` Captured
 	 * reading became Provisional here; `plausibility` now stays beside it as information, and `confidence` is untouched
-	 * (orthogonal facts, Kimi's ruling). The guard sits at this boundary because the profile (the anchors) lives here,
-	 * as with withIghPass. The structured console event is emitted for EVERY extraction (ruled): the distance-to-edge
+	 * (orthogonal facts, Kimi's ruling). The guard sits at this boundary because the profile (the anchors) lives here. The structured console event is emitted for EVERY extraction (ruled): the distance-to-edge
 	 * distribution of honest readings is the evidence base for any future margin tightening.
 	 */
 	function withPlausibility(vowel: Vowel, formant: CalibratedFormant): CalibratedFormant {
@@ -345,7 +312,7 @@
 	 * skipped and analyzeScore's per-dimension defaults apply cleanly.
 	 */
 	function setCharacteristic(field: CharacteristicField, p: Pitch | undefined) {
-		const v = store.voices.find((x) => x.id === store.activeId);
+		const v = activeVoice;
 		if (!v) return;
 		const next: VoiceCharacteristics = {
 			...(v.characteristics ?? { source: 'manual' }),
@@ -360,21 +327,20 @@
 
 	/** N.172 and voice type slice A: the singer's own answers save on every change, like the characteristics. */
 	function setOwn(patch: Parameters<typeof assignToVoice>[1]) {
-		const v = store.voices.find((x) => x.id === store.activeId);
+		const v = activeVoice;
 		if (v) { assignToVoice(v, patch); persistStore(); }
 	}
 
 	/** Write the working profile into the active voice and save (failure-silent). */
 	function persist() {
-		const v = store.voices.find((x) => x.id === store.activeId);
+		const v = activeVoice;
 		if (!v) return;
 		// LANE 162 (Dann 2026-12-16 05:16 UTC): an unfinished intake is not saved. Below seven core vowels the working profile stays in this visit
 		// only, unless the voice already holds a complete profile (a re-take then replaces one reading of it) or the singer is clearing it.
 		const working = $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>;
 		if (!isPersonal(working) && isPersonal(v.formants ?? {}) === false && Object.keys(working).length > 0) return;
 		v.formants = $state.snapshot(profile) as Partial<Record<Vowel, CalibratedFormant>>;
-		v.updatedAt = new Date().toISOString();
-		v.calibratedAt = hasAnyReadings(v.formants) ? v.updatedAt : undefined; // Start over leaves no readings, so no date
+		v.updatedAt = new Date().toISOString(); v.calibratedAt = hasAnyReadings(v.formants) ? v.updatedAt : undefined; // Start over leaves no readings, so no date
 		persistStore();
 	}
 
@@ -536,7 +502,7 @@
 	 * means "we do not know what the room was like", never "the room was fine".
 	 */
 	function recordReadiness(record: ReadinessRecord) {
-		const v = store.voices.find((x) => x.id === store.activeId);
+		const v = activeVoice;
 		if (!v) return;
 		v.readiness = record;
 		touchVoice(v);
@@ -545,7 +511,7 @@
 
 	// N.199 Step 5: a take's record, written as `recordReadiness` writes (not `persist()`, which moves the calibration date).
 	function recordTake(rec: TakeRecord) {
-		const v = store.voices.find((x) => x.id === store.activeId);
+		const v = activeVoice;
 		if (v) { addTake(v, rec); persistStore(); }
 	}
 
@@ -606,7 +572,7 @@
 	// A reading into the profile (guard, [ɨ] pass, save, announcement): the capture screen's `onCaptured`.
 	function commitReading(vowel: Vowel, formant: CalibratedFormant): CalibratedFormant {
 		const checked = withPlausibility(vowel, formant);
-		profile = withIghPass({ ...profile, [vowel]: checked });
+		profile = { ...profile, [vowel]: checked };
 		persist();
 		// The announcement uses the post-pass reading, as the profile holds it
 		// (the pass never changes a status, so it is the reading's own).
@@ -628,7 +594,7 @@
 
 	/** Lane 162: leave the intake before the seventh core vowel. Nothing from this sitting is kept: the working profile returns to what is saved. */
 	function leaveIntake() {
-		const v = store.voices.find((x) => x.id === store.activeId);
+		const v = activeVoice;
 		profile = (v?.formants ? structuredClone($state.snapshot(v.formants)) : {}) as Partial<Record<Vowel, CalibratedFormant>>;
 		finish();
 	}
@@ -640,7 +606,7 @@
 
 	// ── Start over: clears the active voice's readings, keeps its name ──────
 	function confirmReset() {
-		const v = store.voices.find((x) => x.id === store.activeId);
+		const v = activeVoice;
 		if (v) delete v.takes; // Start over clears the take record with the readings
 		profile = {};
 		persist();
@@ -805,7 +771,7 @@
 			{:else if phase === 'summary'}
 				<!-- YOUR VOWEL SPACE (N.203 lane 60, Step 5; plan r4 section 4.5). The sheet is the whole summary: the notes (`SummaryNotes.svelte`: the far-off [ɨ]'s, the unstable readings', and lane 107's on readings outside their ovals), then the chart, the one table with the roster's marks in it, the legend, and the sources. Finish is filled and leads, with Print this sheet after it (the wizard's own button, N.204 item 7); the way back to the ten vowels and Start over are quiet (Dann 2026-09-10, "Filled Finish ... in that order"). Finish writes nothing: every reading was saved when it was captured, so a singer who only looked must not re-date them. -->
 				<div class="wizard-phase">
-					<SummarySheet {profile} {voiceType} {language} voiceName={activeVoice?.name} {onOpenLearnNote} />
+					<VowelSpaceSheet {profile} {voiceType} {language} voiceName={activeVoice?.name} onLearnNote={onOpenLearnNote} />
 					<button type="button" class="wizard-primary" onclick={finish}>{T('calib.summary.finishButton')}</button>
 					<button type="button" class="wizard-secondary" onclick={() => printVowelSheet({ profile, voiceType, language, voiceName: activeVoice?.name })}>{T('sheet.print')}</button>
 					<button type="button" class="wizard-secondary" onclick={backToTen}>{T('calib.summary.backToTen')}</button>

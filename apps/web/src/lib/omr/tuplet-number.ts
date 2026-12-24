@@ -43,14 +43,10 @@
 
 import { paperTone } from './underlay-frame';
 import { INK_BELOW_PAPER } from './underlay-rows';
+import type { GreyPage } from './grey-page';
 import { readDigit, type MarkMask, type TemplateMark } from './tuplet-digits';
 
-/** A greyscale page: one byte a pixel, 0 black, 255 white. */
-export interface GreyPage {
-	width: number;
-	height: number;
-	data: Uint8Array;
-}
+export type { GreyPage };
 
 /** A mark the size of a numeral, found in the band. */
 export interface Candidate {

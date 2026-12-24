@@ -17,18 +17,21 @@
  * (the derived id form `<id>~v<k>`), and `render-seam.ts` (what the page does to
  * a later pass's markup).
  */
+import { fillSlots } from '$lib/phrasing';
 import {
 	analyzeScore,
 	derivedId,
 	paginateScore,
 	renderScoreOf,
 	scoreInPerformanceOrder,
+	sourceIdOf,
 	systemSeam,
 	type AnalyzedScore,
 	type PaginatedScore,
 	type ParsedScore,
 	type RenderScore,
 	type StaffRenderOptions,
+	type UnderlayChannels,
 	type VoiceProfileSnapshot,
 } from '@ilya/score-parser';
 import { applyNotationPreferences, type NotationPreferences } from '@ilya/phonology';
@@ -36,15 +39,6 @@ import { verseResolvers } from '$lib/analysis/verse-resolvers';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
 import type { EngravingValues } from '$lib/score/engraving';
 import { t, type Language } from '$lib/i18n';
-
-/** Verse 1's five channels to the renderer, as `MarkupPane.svelte` derives them. */
-export interface MelodyChannels {
-	ipaPreview?: Record<string, string>;
-	withheldIpa?: ReadonlySet<string>;
-	cyrPreview?: Record<string, string>;
-	sylTypePreview?: Record<string, 'whole' | 'start' | 'middle' | 'end'>;
-	melismaPreview?: ReadonlySet<string>;
-}
 
 /** What a later verse is built from. */
 export interface VerseBuild {
@@ -63,7 +57,7 @@ export interface MelodyPagesInput {
 	pageHeight: number;
 	laterPageHeight: number;
 	engraving: EngravingValues;
-	channels: MelodyChannels;
+	channels: UnderlayChannels;
 	font?: { prepared: StaffRenderOptions['font']; family: string };
 	/** Present when the page can build later verses; absent, a later pass would carry no vowel. */
 	verses?: VerseBuild;
@@ -124,11 +118,7 @@ export function paginateMelody(i: MelodyPagesInput): MelodyPages {
 	if (render.path === 'notated' || !i.verses) {
 		const out = paginateScore(i.score, i.analyzed, {
 			...base,
-			...(c.ipaPreview ? { ipaPreview: c.ipaPreview } : {}),
-			...(c.withheldIpa ? { withheldIpa: c.withheldIpa } : {}),
-			...(c.cyrPreview ? { cyrPreview: c.cyrPreview } : {}),
-			...(c.sylTypePreview ? { sylTypePreview: c.sylTypePreview } : {}),
-			...(c.melismaPreview ? { melismaPreview: c.melismaPreview } : {}),
+			...c,
 		});
 		return { ...out, render, analyzed: i.analyzed, withheld: c.withheldIpa };
 	}
@@ -149,7 +139,7 @@ export function paginateMelody(i: MelodyPagesInput): MelodyPages {
 	const sylType = c.sylTypePreview ? { ...c.sylTypePreview } : undefined;
 	const melisma = c.melismaPreview ? new Set(c.melismaPreview) : undefined;
 	for (const id of render.liveVerse1Ids) {
-		const bare = id.replace(/~v\d+/, '');
+		const bare = sourceIdOf(id);
 		delete ipa[id];
 		delete cyr[id];
 		withheld.delete(id);
@@ -164,11 +154,11 @@ export function paginateMelody(i: MelodyPagesInput): MelodyPages {
 		ipaPreview: ipa,
 		cyrPreview: cyr,
 		...(withheld.size > 0 ? { withheldIpa: withheld } : {}),
-		...(sylType ? { sylTypePreview: sylType } : {}),
-		...(melisma ? { melismaPreview: melisma } : {}),
+		sylTypePreview: sylType,
+		melismaPreview: melisma,
 		breakRunsAt: render.boundaries,
 		seam: systemSeam(render.bars, {
-			label: (place) => t('markup.verseLabel', lang).replace('%s', String(place)),
+			label: (place) => fillSlots(t('markup.verseLabel', lang), [place]),
 			tag: (bar, place) => t('markup.verseTag', lang).replace('%m', bar).replace('%v', String(place)),
 		}, render.liveIds),
 	});

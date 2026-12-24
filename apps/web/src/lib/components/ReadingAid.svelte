@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { fillSlots } from '$lib/phrasing';
 	import type { ResolvedGloss } from '$lib/text/gloss-edit';
 	/**
 	 * The reading aid (N.73 portrait C, ruled by Dann 2026-08-18, rulings 4
@@ -90,7 +91,7 @@
 			{/each}
 
 			<p class="aid-end">
-				{t('aid.endOfVerse', language).replace('%s', String(verseIndex + 1))}
+				{fillSlots(t('aid.endOfVerse', language), [verseIndex + 1])}
 			</p>
 
 			{#if verseIndex < verses.length - 1}
@@ -106,7 +107,7 @@
 	   apart without reading a word. */
 	.reading-aid {
 		width: 100%;
-		background: var(--paper-light, #F5F1E8);
+		background: var(--paper-light);
 		display: flex;
 		flex-direction: column;
 	}
@@ -120,8 +121,8 @@
 		border-radius: 0;
 		/* Sage, TEXT's own hue (lane 158; Dann 2026-12-15 found the black band too heavy): the jewel tier, the language pill's
 		   fill, with cream at 5.29:1. */
-		background: var(--sage-jewel, #45693C);
-		color: var(--paper-cream, #F0EBE0);
+		background: var(--sage-jewel);
+		color: var(--paper-cream);
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
 		font-size: 0.85rem;
 		font-weight: 600;
@@ -154,7 +155,7 @@
 	}
 
 	.aid-return:focus-visible {
-		outline: 2px solid var(--paper-cream, #F0EBE0);
+		outline: 2px solid var(--paper-cream);
 		outline-offset: -4px;
 	}
 
@@ -165,7 +166,7 @@
 		font-size: 0.7rem;
 		letter-spacing: 0.22em;
 		text-transform: uppercase;
-		color: var(--ink-tertiary, #6A655F);
+		color: var(--ink-tertiary);
 		text-align: center;
 		margin: 0;
 		padding: 0.75rem 1rem 0.25rem;
@@ -187,7 +188,7 @@
 
 	.aid-rule {
 		border: 0;
-		border-top: 1px solid var(--color-border, #d6d3d1);
+		border-top: 1px solid var(--color-border);
 		margin: 0 0 1.25rem;
 	}
 
@@ -196,7 +197,7 @@
 		font-size: 0.7rem;
 		letter-spacing: 0.14em;
 		text-transform: uppercase;
-		color: var(--ink-tertiary, #6A655F);
+		color: var(--ink-tertiary);
 		text-align: center;
 		margin: 0;
 		padding: 0.5rem 0 1rem;

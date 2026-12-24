@@ -339,3 +339,7 @@ export function prepareSmuflFont(raw: unknown, fallback?: PreparedSmuflFont): Pr
     warnings,
   };
 }
+
+/** How far above a turning notehead a bracket or a slur stands, in px, so that it clears the head's accidental: the sharp's own height, and never under 6. */
+export const accidentalClearance = (font: PreparedSmuflFont | undefined, sp: (v: number) => number): number =>
+  font ? Math.max(6, sp(font.glyph('accidentalSharp').bBoxNE[1])) : 12;

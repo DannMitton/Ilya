@@ -9,8 +9,9 @@
  * the quaver, and with the phonation-time section's tempo.
  */
 
-import type { Pitch } from '@ilya/score-parser';
-import type { FigureRow, SecondsFigure } from './insights';
+import { hzOf, type Pitch } from '@ilya/score-parser';
+import type { FigureRow } from './tessituragram';
+import type { SecondsFigure } from './seconds';
 
 /** The half-mass band: the lowest and highest sounding pitch of the run, MIDI. */
 export interface HalfMassBand {
@@ -120,7 +121,7 @@ export function cycleDose(rows: readonly FigureRow[], price: ((quavers: number) 
 	let high = 0;
 	let point = true;
 	for (const r of rows) {
-		const hz = 440 * 2 ** ((r.midi - 69) / 12);
+		const hz = hzOf(r.midi);
 		const s = price(r.quavers);
 		if (s.kind === 'point') {
 			low += hz * s.seconds;
@@ -175,5 +176,5 @@ export function doseValue(d: CycleDose): number {
 export function formatCycles(n: number, language: 'en' | 'fr'): string {
 	const rounded = Number(n.toPrecision(2));
 	const s = new Intl.NumberFormat(language === 'fr' ? 'fr-CA' : 'en-CA', { maximumFractionDigits: 0 }).format(rounded);
-	return language === 'fr' ? s.replace(/[\s ]/g, ' ') : s;
+	return language === 'fr' ? s.replace(/[\s\u202F]/g, '\u00A0') : s;
 }

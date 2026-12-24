@@ -11,6 +11,7 @@
  * not a phonological rule. No phonotactic validation is applied.
  */
 
+import { wordKey } from './text-diff';
 import { geminateOnset, letterIpas, lettersOf } from './geminate-letters';
 import { VOWEL } from './omr/underlay-units';
 import type { SyllableData } from '@ilya/phonology';
@@ -308,7 +309,7 @@ export function reslicedSyllables(
 	if (!word.syllables || word.syllables.length <= 1) return undefined;
 
 	// Check for per-word override
-	const overrideKey = `${word.lineIndex}-${word.wordIndex}`;
+	const overrideKey = wordKey(word.lineIndex, word.wordIndex);
 	const override = syllableOverrides?.get(overrideKey);
 
 	if (override) {

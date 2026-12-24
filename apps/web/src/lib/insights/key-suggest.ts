@@ -45,6 +45,7 @@
  * PURE: a score, a voice, the declared type, and the intake in; the keys out.
  */
 import {
+	barNumberOf,
 	fractionToNumber,
 	pitchToMidi,
 	soundingFromNotation,
@@ -170,10 +171,6 @@ export interface KeySearchInput {
 
 const setKey = (s: ChallengeSet) => `${s.range}|${s.primo ?? '-'}|${s.secondo ?? '-'}|${s.sustained ?? '-'}`;
 
-function barLabel(score: ParsedScore, index: number): string {
-	return score.measures[index]?.number || String(index + 1);
-}
-
 /** The challenge set's stakes: each challenge weighed by the answer to its own question (brief rules 5 and 8). */
 export function stakesOf(set: ChallengeSet, intake: IntakeAnswers | undefined): number {
 	let s = 0;
@@ -232,8 +229,8 @@ function passagesOf(score: ParsedScore, hits: Array<{ bar: number; time: number 
 	return runs
 		.sort((a, b) => b.time - a.time || a.from - b.from)
 		.map((r) => {
-			const to = verses ? verses.tag(barLabel(score, r.to), r.to) : barLabel(score, r.to);
-			return { from: r.from === r.to ? to : barLabel(score, r.from), to, time: r.time };
+			const to = verses ? verses.tag(barNumberOf(score, r.to), r.to) : barNumberOf(score, r.to);
+			return { from: r.from === r.to ? to : barNumberOf(score, r.from), to, time: r.time };
 		});
 }
 
@@ -283,7 +280,7 @@ export function measureKey(input: KeySearchInput, semitones: number): KeyOption 
 			if (!f.chainHead || !f.note.held || f.toSecondo === undefined || f.toSecondo + semitones <= 0) continue;
 			if (!best || (f.chainSeconds ?? 0) > (best.chainSeconds ?? 0)) best = f;
 		}
-		if (best) sustained = { bar: verses ? verses.tag(barLabel(score, best.note.measureIndex), best.note.measureIndex) : barLabel(score, best.note.measureIndex) };
+		if (best) sustained = { bar: verses ? verses.tag(barNumberOf(score, best.note.measureIndex), best.note.measureIndex) : barNumberOf(score, best.note.measureIndex) };
 	}
 
 	// Vowels past their turn: sung and derived vowels only (rule 6).

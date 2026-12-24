@@ -33,21 +33,27 @@
  * said so.
  */
 
-import type {
-	ClefChange,
-	Fraction,
-	GraceNote,
-	KeySignatureChange,
-	Measure,
-	MetricModulation,
-	ParsedScore,
-	TempoMarking,
-	TempoWord,
-	TimeSignature,
-	TimeSignatureChange,
-	VocalLineEvent,
+import {
+	addFrac,
+	frac,
+	fracCompare,
+	subFrac,
+	ZERO,
+	type ClefChange,
+	type Fraction,
+	type GraceNote,
+	type KeySignatureChange,
+	type Measure,
+	type MetricModulation,
+	type ParsedScore,
+	type TempoMarking,
+	type TempoWord,
+	type TimeSignature,
+	type TimeSignatureChange,
+	type VocalLineEvent,
 } from '@ilya/score-parser';
-import { applyCorrections, madeGrace, type CorrectionMap, type NoteCorrection } from './correction';
+import type { CorrectionMap, NoteCorrection } from './correction';
+import { leftTheLine, standingEntries } from './standing';
 
 /** The two layer fields of one record, as the layer reads them. */
 export interface LayerMarks {
@@ -81,24 +87,6 @@ export interface Rebarred {
 	applied: boolean;
 }
 
-const ZERO: Fraction = { numerator: 0, denominator: 1 };
-
-function gcd(a: number, b: number): number {
-	return b === 0 ? a || 1 : gcd(b, a % b);
-}
-function frac(n: number, d: number): Fraction {
-	const g = gcd(Math.abs(n), Math.abs(d)) || 1;
-	return { numerator: n / g, denominator: d / g };
-}
-function add(a: Fraction, b: Fraction): Fraction {
-	return frac(a.numerator * b.denominator + b.numerator * a.denominator, a.denominator * b.denominator);
-}
-function sub(a: Fraction, b: Fraction): Fraction {
-	return add(a, { numerator: -b.numerator, denominator: b.denominator });
-}
-function cmp(a: Fraction, b: Fraction): number {
-	return a.numerator * b.denominator - b.numerator * a.denominator;
-}
 function sum(f: Fraction | undefined): f is Fraction {
 	return !!f && Number.isFinite(f.numerator) && Number.isFinite(f.denominator) && f.denominator > 0;
 }
@@ -135,7 +123,7 @@ export function effectiveMarks(
 	graceNotes?: readonly GraceNote[],
 ): Map<string, LayerMarks> {
 	const out = new Map<string, LayerMarks>();
-	const carries = Object.values(map).some((c) => (c.deleted || madeGrace(c)) && hasLayer(c));
+	const carries = Object.values(map).some((c) => leftTheLine(c) && hasLayer(c));
 	if (!carries) {
 		for (const ev of line) {
 			const m = marksOf(map[ev.id]);
@@ -143,26 +131,9 @@ export function effectiveMarks(
 		}
 		return out;
 	}
-	// The line with the deletions undone, so a deleted entry's place is known.
-	const kept: CorrectionMap = {};
-	for (const [id, c] of Object.entries(map)) {
-		if (c.deleted || madeGrace(c)) {
-			// N.187: a note made a grace note leaves the line as a deleted one does, so its marks pass on the same way.
-			const { deleted: _d, grace: _g, ...rest } = c;
-			kept[id] = rest;
-		} else kept[id] = c;
-	}
-	const full = applyCorrections(read, kept, graceNotes);
-	let pending: LayerMarks = {};
-	for (const ev of full) {
-		const c = map[ev.id];
-		if (c?.deleted || madeGrace(c)) {
-			pending = { ...pending, ...marksOf(c) };
-			continue;
-		}
-		const merged = { ...pending, ...marksOf(c) };
-		pending = {};
-		if (merged.barline !== undefined || merged.timeSignature !== undefined) out.set(ev.id, merged);
+	for (const { id, left } of standingEntries(read, map, graceNotes)) {
+		const merged: LayerMarks = Object.assign({}, ...[...left, id].map((src) => marksOf(map[src])));
+		if (merged.barline !== undefined || merged.timeSignature !== undefined) out.set(id, merged);
 	}
 	return out;
 }
@@ -303,7 +274,7 @@ export function rebar(score: ParsedScore, line: VocalLineEvent[], map: Correctio
 		bar.pieces.forEach((piece, pi) => {
 			piece.offset = pi > 0 ? end : piece.first ? piece.origStart : ZERO;
 			for (const ev of piece.events) {
-				const onset = add(sub(ev.rhythmicPosition.fraction, piece.origStart), piece.offset);
+				const onset = addFrac(subFrac(ev.rhythmicPosition.fraction, piece.origStart), piece.offset);
 				const was = ev.rhythmicPosition.fraction;
 				const same = onset.numerator * was.denominator === was.numerator * onset.denominator;
 				out.push(
@@ -312,8 +283,8 @@ export function rebar(score: ParsedScore, line: VocalLineEvent[], map: Correctio
 						: { ...ev, measureIndex: s, rhythmicPosition: { ...ev.rhythmicPosition, fraction: onset } },
 				);
 				if (sum(ev.duration.fraction)) {
-					const e = add(onset, ev.duration.fraction);
-					if (cmp(e, end) > 0) end = e;
+					const e = addFrac(onset, ev.duration.fraction);
+					if (fracCompare(e, end) > 0) end = e;
 				}
 			}
 		});
@@ -391,8 +362,8 @@ export function rebar(score: ParsedScore, line: VocalLineEvent[], map: Correctio
 		const ps = piecesOf.get(r);
 		if (!ps || ps.length === 0) return { bar: r, pos };
 		let chosen = ps[0];
-		for (const p of ps) if (p.events.length > 0 && cmp(p.origStart, pos) <= 0) chosen = p;
-		return { bar: chosen.bar, pos: add(sub(pos, chosen.origStart), chosen.offset) };
+		for (const p of ps) if (p.events.length > 0 && fracCompare(p.origStart, pos) <= 0) chosen = p;
+		return { bar: chosen.bar, pos: addFrac(subFrac(pos, chosen.origStart), chosen.offset) };
 	};
 	const timeSignatures: TimeSignatureChange[] = [];
 	sigs.forEach((sig, b) => {

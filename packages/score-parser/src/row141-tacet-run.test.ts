@@ -11,7 +11,8 @@ import { MusicXmlScoreParser } from './musicxml-parser';
 import { parseXml } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { paginateScore, renderSystemSlice, sliceWidth } from './page-layout';
-import { layoutColumns, tacetRuns } from './staff-renderer';
+import { layoutColumns } from './staff-renderer';
+import { tacetRuns } from './tacet-run';
 import { chooseClef } from './clef-select';
 
 const EMPTY = new Set<number>([

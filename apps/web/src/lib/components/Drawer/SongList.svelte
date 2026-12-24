@@ -270,7 +270,7 @@
 		font-size: 0.8rem;
 		color: var(--ink-primary, #1a1612);
 		background: white;
-		border: 1px solid var(--stone-600, #57534e);
+		border: 1px solid var(--stone-600);
 		border-radius: 4px;
 	}
 
@@ -296,7 +296,7 @@
 	}
 
 	.song-btn:hover {
-		border-color: var(--stone-600, #57534e);
+		border-color: var(--stone-600);
 	}
 
 	/* RootPanel's .button-row / .action-btn / .btn-ghost are scoped to RootPanel,
@@ -321,7 +321,7 @@
 		font-weight: 500;
 		color: var(--stone-500);
 		background: transparent;
-		border: 1px solid var(--stone-600, #57534e);
+		border: 1px solid var(--stone-600);
 		border-radius: 999px;
 		cursor: pointer;
 		transition: opacity 0.12s;

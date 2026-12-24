@@ -8,10 +8,10 @@
  * the ruled sentence's opening "Here" becomes "In bars 15, 31, 39," naming the places, and the rest stays as ruled.
  * THE POINTER AND THE PENCIL print once per section (ruled 15:40).
  */
+import { fill, joinList, vowelList } from '$lib/phrasing';
 import type { IntakeAnswers } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import { pitchName } from '$lib/voice/note-picker';
-import { vowelList } from '$lib/analysis/placeholder-line';
 import { shortCitations, type Run } from './comment-sources';
 import { EVENT_CITATIONS, type EventLine } from './acoustic-event-sources';
 import { ACOUSTIC_CLOSE_VOWELS, EVENT_TOPIC, type AcousticEvents, type EventItem, type Place } from './acoustic-events';
@@ -63,15 +63,6 @@ export interface EventPageInputs {
 	/** Vowels whose fR1 is a placeholder on this page. */
 	placeholders?: ReadonlySet<string>;
 	generic?: boolean;
-}
-
-const fill = (s: string, vars: Record<string, string | number>) => Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s);
-
-/** "11, 18, and 64"; « 11, 18 et 64 ». */
-function joinList(items: readonly string[], language: Language): string {
-	if (items.length <= 1) return items.join('');
-	if (items.length === 2) return items.join(language === 'fr' ? ' et ' : ' and ');
-	return `${items.slice(0, -1).join(', ')}${language === 'fr' ? ' et ' : ', and '}${items[items.length - 1]}`;
 }
 
 /** The places' bars, each once, in performance order: "15", or "14 to 16" for a place that spans bars. */

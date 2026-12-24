@@ -20,6 +20,13 @@ describe('which sigil a gloss carries', () => {
 	it('a song edit shows the torso, not the T', () => {
 		expect(glossSigilFor(machineWord, 'fr', { text: 'éphémère', source: 'song' })).toBe('own');
 	});
+	it('a meaning chosen in the card is the dictionary’s: no torso, and T where it is machine French (lane 183)', () => {
+		const card = (over: object) => ({ cleanWord: 'месяц', stressIndex: 0, gloss: 'mois', allDictEntries: [{ s: 0, l: 'месяц', p: 'noun', E: 'month; moon', F: 'mois; Lune', ...over }] as never });
+		expect(glossSigilFor({ ...card({}), gloss: 'month' }, 'en', { text: 'moon', source: 'song' })).toBeNull();
+		expect(glossSigilFor(card({}), 'fr', { text: 'lune', source: 'song' })).toBeNull();
+		expect(glossSigilFor(card({ T: 1 }), 'fr', { text: 'lune', source: 'song' })).toBe('machine');
+		expect(glossSigilFor(card({}), 'fr', { text: 'astre', source: 'song' })).toBe('own');
+	});
 	it('a glossary gloss shows the torso', () => {
 		expect(glossSigilFor(machineWord, 'fr', { text: 'éphémère', source: 'glossary' })).toBe('own');
 	});

@@ -41,7 +41,7 @@ describe('the field is read whole and the text takes only the carriable', () => 
 	it('brings a Cyrillic word into scoreWordsText and keeps a Latin word, a digit, and a mark between letters out of it', async () => {
 		const { ingestScoreFile } = await import('$lib/score/ingestion/ingest');
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-		const { setMiscField } = await import('./unread-bars');
+		const { setMiscField } = await import('./misc-field');
 		const { CARRIED_FIELD, encodeCarried } = await import('./carried-words');
 		const field = encodeCarried([
 			{ at: 1, text: 'лѣсъ', far: false },

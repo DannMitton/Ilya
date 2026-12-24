@@ -14,35 +14,19 @@
  *
  * PURE: an analysis and a language in, strings out.
  */
+import { vowelList } from '$lib/phrasing';
 import type { AnalyzedScore } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
+import { TOUR_ORDER } from '$lib/voice/chart/tour';
 import { isPersonal } from '$lib/voice/engine/sung';
-
-/** Grayson's ten, in the roster's order (as `MarkupPane.svelte` lists them). */
-const ROSTER_ORDER = ['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u', 'ɨ', 'ɪ', 'ʌ'];
 
 /** The vowels the page uses whose fR1 is a placeholder, in roster order. */
 export function placeholderVowels(analyzed: AnalyzedScore | null | undefined): string[] {
 	if (!analyzed) return [];
 	const used = new Set(Object.values(analyzed.events).filter((e) => e.placeholder).map((e) => e.vowel));
-	return [...ROSTER_ORDER.filter((v) => used.has(v)), ...[...used].filter((v) => !ROSTER_ORDER.includes(v)).sort()];
-}
-
-/** "[ɛ], [o], and [u]"; « [ɛ], [o] et [u] », on the profile's own separators. */
-export function vowelList(vowels: readonly string[], language: Language): string {
-	return vowels
-		.map((v, i) => {
-			if (i === 0) return `[${v}]`;
-			const sep =
-				vowels.length === 2
-					? 'profile.provisional.listSepPair'
-					: i === vowels.length - 1
-						? 'profile.provisional.listSepFinal'
-						: 'profile.provisional.listSepMedial';
-			return `${t(sep, language)}[${v}]`;
-		})
-		.join('');
+	const ten: readonly string[] = TOUR_ORDER; // Grayson's ten, in the order the tour asks them
+	return [...ten.filter((v) => used.has(v)), ...[...used].filter((v) => !ten.includes(v)).sort()];
 }
 
 /**

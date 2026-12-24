@@ -17,6 +17,7 @@
  *
  * Pure.
  */
+import { NBSP } from '$lib/text/break-glue';
 import { hasVowelLetter } from '$lib/omr/assert-vowel-per-note';
 
 const STRESS_MARK = 'ˈ';
@@ -33,8 +34,6 @@ export interface Rider {
 	cyrillic: string;
 	ipa: string;
 }
-
-const NBSP = '\u00A0';
 
 /**
  * The word's pieces with the vowelless ones folded. `cyr(k)` and `ipa(k)` are the

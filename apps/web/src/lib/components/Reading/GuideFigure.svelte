@@ -53,12 +53,12 @@
 		height: auto;
 		max-height: 70vh;
 		width: auto;
-		border: 1px solid var(--cobalt-head, #B9CBEB);
+		border: 1px solid var(--cobalt-head);
 		border-radius: 10px;
 		box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 	}
 	.guide-figure a:focus-visible {
-		outline: 3px solid var(--cobalt-jewel, #2953A6);
+		outline: 3px solid var(--cobalt-jewel);
 		outline-offset: 3px;
 	}
 </style>

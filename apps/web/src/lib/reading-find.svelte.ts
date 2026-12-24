@@ -46,7 +46,7 @@ export interface FindResult {
 
 /* ── Folding ──────────────────────────────────────────── */
 
-const SPACE = /[\s   ]/;
+const SPACE = /[\s\u00A0\u202F\u2009]/;
 
 /** One character's folded form: may be empty (a combining mark) or two letters (œ). */
 function foldChar(c: string): string {

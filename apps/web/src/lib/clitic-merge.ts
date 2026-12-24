@@ -72,6 +72,15 @@ export function mergeCliticDisplay(transcribedWords: CliticMergeWord[]): void {
       // idx now points to the host (or end of array)
       const hostWord = idx < transcribedWords.length ? transcribedWords[idx] : null;
 
+      // No host on this line («я не / знаю»): an arrow would point at nothing and the sounds would print nowhere (N.204, row n-D9),
+      // so each proclitic prints its own.
+      if (!hostWord) {
+        for (const p of transcribedWords.slice(chainStart, idx)) {
+          p.ipaDisplay = p.ipaContent ?? '';
+          p.ipaReconstituted = applyReconstitution(p.ipaContent ?? '', p.transcriptionLog);
+        }
+      }
+
       if (hostWord) {
         // Merge proclitics in reverse order (closest to host first).
         // This ensures vowelless proclitics tuck into the stressed syllable

@@ -12,12 +12,14 @@
  * Everything here returns SVG parts and the ink it adds, so the renderer's
  * `lowestInk` and `highestInk` stay the renderer's.
  */
+import { INK } from './ink';
 import type { AnalyzedScore } from './analysis-types';
 import { arcOutline, slurArcOutline } from './arc-outline';
 import { slurCurve, slurInsets, slurLawSp, slurShapeAt, SLUR_RISE_CAP_SP, SLUR_RISE_PER_H, SLUR_SKEWS } from './slur-curve';
 import { escAttr, slurEndKey, type TieAcross } from './printed-marks';
 import { numeralBox, type BracketRec } from './tuplet-bracket';
-import type { PreparedSmuflFont, RequiredGlyphName } from './smufl-metadata';
+import { accidentalClearance, type PreparedSmuflFont, type RequiredGlyphName } from './smufl-metadata';
+import { hasStem } from './note-values';
 import type { NoteBase, Pitch, SlurEnd, VocalLineEvent } from './types';
 
 /**
@@ -199,7 +201,7 @@ export function drawTies(c: ArcCtx, slurredIdx: ReadonlySet<number>, slurredBelo
        `FinaleMaestro.json` for `tie` or `slur` returns only articulations and
        `textTie`, which is the lyric elision character. SMuFL has none either,
        so ties stay drawn geometry and there was never a second option. */
-    parts.push(`<path d="${arcOutline(x1, x2, ey, depth, arcInk.tieMid, arcInk.tieEnd)}" fill="#1a1612" ${handle}/>`);
+    parts.push(`<path d="${arcOutline(x1, x2, ey, depth, arcInk.tieMid, arcInk.tieEnd)}" fill="${INK}" ${handle}/>`);
     lowestInk = Math.max(lowestInk, ey + Math.max(0, depth));
     highestInk = Math.min(highestInk, ey + Math.min(0, depth));
   };
@@ -241,7 +243,7 @@ export function drawDerivedSlurs(c: ArcCtx, melismaSpans: readonly ArcMelismaSpa
   // never sit inside a span (detection breaks at rests), so the r70
   // suppression case cannot arise. Deeper than ties by design.
   {
-    const accClearSlur = smufl ? Math.max(6, sp(smufl.glyph('accidentalSharp').bBoxNE[1])) : 12;
+    const accClearSlur = accidentalClearance(smufl, sp);
     for (const s of melismaSpans) {
       if (!s.slur) continue;
       const first = placed[s.startIdx];
@@ -264,7 +266,7 @@ export function drawDerivedSlurs(c: ArcCtx, melismaSpans: readonly ArcMelismaSpa
         // close timbre, so an unmeasured page's positional up-stems never
         // pushed the slur clear, and the fallback was a hardcoded 30 px that
         // ignored the stave size.
-        if (ev2.duration.base !== 'whole' && ev2.duration.base !== 'breve' && stemUpFor(ev2, y2)) {
+        if (hasStem(ev2.duration.base) && stemUpFor(ev2, y2)) {
           sy = Math.min(sy, (beamStemById.get(ev2.id)?.tipY ?? y2 - stemLen) - sp(SLUR_CLEAR_SP));
         }
       }
@@ -290,7 +292,7 @@ export function drawDerivedSlurs(c: ArcCtx, melismaSpans: readonly ArcMelismaSpa
          `last.x` at `sy`. `data-slur` stays: N.141 and N.142 both read this
          attribute to tell a slur from a tie. */
       parts.push(
-        `<path d="${slurArcOutline(first.x, sy, last.x, sy, -rise / SLUR_RISE_PER_H, arcInk.slurMid, arcInk.slurEnd)}" fill="#1a1612" data-slur="${escAttr(s.id)}"/>`,
+        `<path d="${slurArcOutline(first.x, sy, last.x, sy, -rise / SLUR_RISE_PER_H, arcInk.slurMid, arcInk.slurEnd)}" fill="${INK}" data-slur="${escAttr(s.id)}"/>`,
       );
     }
   }
@@ -334,7 +336,7 @@ interface SlurGeometryCtx {
   numeralClear: number;
 }
 
-const stemless = (ev: VocalLineEvent): boolean => ev.duration.base === 'whole' || ev.duration.base === 'breve';
+const stemless = (ev: VocalLineEvent): boolean => !hasStem(ev.duration.base);
 
 /** One slur's geometry in one direction and skew: the clearing order, lifted out of `planPrintedSlurs` with its behaviour unchanged. */
 function slurGeometryAt(
@@ -569,7 +571,7 @@ export function planPrintedSlurs(
   const { placed, smufl, sp } = c;
   const plans: PrintedSlurPlan[] = [];
   const indexOf = new Map(placed.map((p, i) => [p.ev.id, i] as const));
-  const accClear = smufl ? Math.max(6, sp(smufl.glyph('accidentalSharp').bBoxNE[1])) : 12;
+  const accClear = accidentalClearance(smufl, sp);
   const anchor = sp(SLUR_HEAD_ANCHOR_SP);
   const clear = sp(SLUR_CLEAR_SP);
   const markClear = sp(MARK_SLUR_CLEAR_SP);
@@ -677,7 +679,7 @@ export function drawPrintedSlurs(c: ArcCtx, plans: readonly PrintedSlurPlan[]): 
   const loupe = !!c.o.runOnTieSp && c.o.runOnTieSp > 0;
   for (const p of plans) {
     const handle = `data-slur-printed="${escAttr(p.id)}"${p.half ? ` data-slur-half="${p.half}"` : ''}${(p.half === 'out' || p.half === 'through') && loupe ? ` data-slur-runon="${escAttr(p.id)}"` : ''}`;
-    parts.push(`<path d="${slurArcOutline(p.x1, p.y1, p.x2, p.y2, p.depth, c.arcInk.slurMid, c.arcInk.slurEnd, p.skew)}" fill="#1a1612" ${handle}/>`);
+    parts.push(`<path d="${slurArcOutline(p.x1, p.y1, p.x2, p.y2, p.depth, c.arcInk.slurMid, c.arcInk.slurEnd, p.skew)}" fill="${INK}" ${handle}/>`);
     // The curve's own outermost point and both ends (A8 step 4), not a control point.
     const apex = slurCurve({ x1: p.x1, y1: p.y1, x2: p.x2, y2: p.y2, h: p.depth, skew: p.skew }).apex;
     highestInk = Math.min(highestInk, p.y1, p.y2, apex);

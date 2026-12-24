@@ -18,28 +18,12 @@
  * build-time default, Dann rules).
  */
 
-import type { NoteBase, TempoMarking, VocalLineEvent } from './types';
+import { fracCompare, fractionToNumber, ZERO } from './fraction';
+import { noteLength } from './note-values';
+import type { ParsedScore, TempoMarking, VocalLineEvent } from './types';
 
 /** Sustain threshold in seconds. SOURCED §A.117 (≥ 2.5 s OR a fermata). */
 export const SUSTAIN_SECONDS_THRESHOLD = 2.5;
-
-/** Whole-note value of each note base. SOURCED: MusicXML `<type>` semantics. */
-const BASE_WHOLE_NOTES: Record<NoteBase, number> = {
-  breve: 2,
-  whole: 1,
-  half: 1 / 2,
-  quarter: 1 / 4,
-  eighth: 1 / 8,
-  '16th': 1 / 16,
-  '32nd': 1 / 32,
-  '64th': 1 / 64,
-  '128th': 1 / 128,
-};
-
-/** Dot multiplier: 1 dot = 1.5, 2 = 1.75, n = 2 − 2^−n. */
-function dotMultiplier(dots: number): number {
-  return 2 - Math.pow(2, -dots);
-}
 
 /** aPos ≤ bPos over (measureIndex, fraction), fraction by cross-multiply (types.ts). */
 function positionLE(
@@ -49,7 +33,7 @@ function positionLE(
   bFrac: { numerator: number; denominator: number },
 ): boolean {
   if (aMeasure !== bMeasure) return aMeasure < bMeasure;
-  return aFrac.numerator * bFrac.denominator <= bFrac.numerator * aFrac.denominator;
+  return fracCompare(aFrac, bFrac) <= 0;
 }
 
 /**
@@ -88,15 +72,27 @@ function activeTempoAt(tempos: TempoMarking[], ev: VocalLineEvent): TempoMarking
 function noteSeconds(ev: VocalLineEvent, tempos: TempoMarking[]): number | null {
   const t = activeTempoAt(tempos, ev);
   if (t === null) return null;
-  const beatWholeNotes = BASE_WHOLE_NOTES[t.beatUnit] * dotMultiplier(t.beatUnitDots);
-  const durWholeNotes = ev.duration.fraction.numerator / ev.duration.fraction.denominator;
+  const beatWholeNotes = fractionToNumber(noteLength(t.beatUnit, t.beatUnitDots));
+  const durWholeNotes = fractionToNumber(ev.duration.fraction);
   const beats = durWholeNotes / beatWholeNotes;
   return beats * (60 / t.bpm);
 }
 
-/** A long sustain: a fermata, or ≥ 2.5 s by the active tempo (§A.117). */
-export function isLongSustain(ev: VocalLineEvent, tempos: TempoMarking[]): boolean {
+/**
+ * A long sustain: a fermata, or ≥ 2.5 s by the tempo in force (§A.117).
+ *
+ * THE SINGER'S OWN TEMPO TOPS THE PRINTED MARKS, as it does in the tempo seam
+ * (`tempo-seam.ts`, precedence 1): the control tells her "Your tempo. Every
+ * figure follows." The whole score is asked for, not its marks alone, so no
+ * caller can leave her tempo out (N.204, entry 15, step 2). Until then the cover
+ * advice and the watch list read the printed marks, and could be silent about a
+ * note INSIGHTS called sustained.
+ */
+export function isLongSustain(ev: VocalLineEvent, score: Pick<ParsedScore, 'tempoMarkings' | 'singerTempo'>): boolean {
   if (ev.fermata !== undefined) return true;
+  const tempos: TempoMarking[] = score.singerTempo
+    ? [{ ...score.singerTempo, measureIndex: 0, rhythmicPosition: { fraction: ZERO } }]
+    : score.tempoMarkings;
   const s = noteSeconds(ev, tempos);
   return s !== null && s >= SUSTAIN_SECONDS_THRESHOLD;
 }

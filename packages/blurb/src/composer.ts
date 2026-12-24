@@ -481,6 +481,9 @@ export function lookupBlurb(entry: TranscriptionLogEntry): BlurbResult {
   // Lane 169: a cluster read as one sound (-ться [tːs], сч [ʃʲʃʲ], тш [tʃː], тц [tːs]; Grayson pp. 198, 235-238, 284)
   const clusterNote = entry.features?.type === 'cluster' ? clusterProcessNote(entry.char ?? '', entry.ipa ?? '') : null;
   if (clusterNote) return clusterNote;
+  // под шапкой: the preposition's final and the next word's ш or ж make the cluster (Grayson p. 237); the same note as inside a word
+  const acrossWords = entry.features?.crossWordCluster ? clusterProcessNote(entry.features.crossWordCluster, entry.ipa ?? '') : null;
+  if (acrossWords) return acrossWords;
   // ль, the shortened ли (Grayson p. 294): a vowelless clitic logged whole
   if (entry.features?.source === 'isolated-clitic' && (entry.char ?? '').length > 1) { const c = clusterProcessNote(entry.char ?? '', '', 'clitic'); if (c) return c; }
   const composed = composeBlurb(entry);
@@ -650,7 +653,7 @@ export function buildDisplayLog(
 ): DisplayLogEntry[] {
   const expandedLog: DisplayLogEntry[] = [];
 
-  transcriptionLog.forEach((entry) => {
+  transcriptionLog.forEach((entry, at) => {
     // Check if this is a cluster that should be expanded
     if (
       entry.features?.type === 'cluster' &&
@@ -686,7 +689,10 @@ export function buildDisplayLog(
         });
       } else {
         // Standard array format (silent letter clusters, etc.)
-        breakdown.forEach((charEntry, idx) => {
+        breakdown.forEach((member, idx) => {
+          // яичница [ʃɲ]: the ⟨н⟩ is soft before its vowel, as anywhere else, and says so
+          const softN = member.char === 'н' && entry.ipa.endsWith('ɲ');
+          const charEntry: ClusterCharEntry = softN ? { char: 'н', ipa: 'ɲ', features: { type: 'consonant', soft: true, palReason: 'agent-vowel', baseIpa: 'n', trigger: transcriptionLog[at + 1]?.char ?? '' } } : member;
           expandedLog.push({
             char: charEntry.char,
             ipa: charEntry.ipa,

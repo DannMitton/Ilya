@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import { MusicXmlScoreParser } from './musicxml-parser';
 import { parseXml } from './mini-xml.test-support';
 import { sungVerseNumbers } from './verses';
-import { tacetRuns } from './staff-renderer';
+import { tacetRuns } from './tacet-run';
 import type { ParsedScore } from './types';
 
 async function load(name: string): Promise<ParsedScore> {

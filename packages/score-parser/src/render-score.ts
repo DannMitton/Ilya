@@ -61,6 +61,17 @@ export interface RenderScore {
 /** The derived id of an event in verse place `k`. */
 export const derivedId = (id: string, k: number): string => `${id}~v${k}`;
 
+const VERSE_TAG = /~v(\d+)/;
+
+/** The verse place a derived id carries; undefined for a bare id, which is the first pass. */
+export const versePlaceOf = (id: string): number | undefined => {
+	const k = VERSE_TAG.exec(id)?.[1];
+	return k === undefined ? undefined : Number(k);
+};
+
+/** The id of the note in the file that `id` is a copy of; a bare id is its own. A grace note's own tag (`~g1`) stays. */
+export const sourceIdOf = (id: string): string => id.replace(VERSE_TAG, '');
+
 const notated = (parsed: ParsedScore, flags: UnfoldFlag[] = [], declined?: 'id-shape'): RenderScore => ({
 	score: parsed,
 	bars: parsed.measures.map((m) => ({ source: m.index, place: 1, later: false })),

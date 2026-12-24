@@ -22,7 +22,8 @@ import {
 	type VowelResolver
 } from '@ilya/score-parser';
 import { t } from '$lib/i18n';
-import { buildWatchList, watchBandLines, watchEntryLine, type WatchEntry, type WatchOpener } from './watchlist';
+import { buildWatchList, type WatchEntry } from './watchlist';
+import { watchBandLines, watchEntryLine, type WatchOpener } from './watch-copy';
 import { resolveAdvice } from './advice-resolver';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });

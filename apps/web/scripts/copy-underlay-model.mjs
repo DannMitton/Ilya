@@ -30,7 +30,7 @@
  * IT FAILS LOUDLY, for copy-metre-model.mjs's reason: a missing file is a reader
  * that cannot load, in a build that otherwise looks healthy.
  */
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,6 +52,7 @@ const FILES = [
 	[join(core, 'LICENSE'), 'LICENSE-tesseract.js-core.txt'],
 ];
 
+rmSync(DEST, { recursive: true, force: true }); // so a file a past version copied is not served for ever
 mkdirSync(DEST, { recursive: true });
 for (const [from, name] of FILES) {
 	try {

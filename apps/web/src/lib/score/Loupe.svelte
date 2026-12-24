@@ -2538,10 +2538,10 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		touch-action: none;
 		box-sizing: border-box;
 		padding: 0 10px 12px;
-		border: 1.4px solid var(--ink-secondary, #4a4540);
+		border: 1.4px solid var(--ink-secondary);
 		border-radius: var(--float-radius, 10px);
 		/* Hung from its top since N.149; see `anchorTop` in the script. */
-		background: var(--paper-light, #f5f1e8);
+		background: var(--paper-light);
 		/* ── THREE LAYERS, TO SELL THE LIFT ──────────────────────────────
 		   Ruled by Dann 2026-08-28, out of §15's proposal. The geometry of
 		   that same round is the precondition: while the frame matched the
@@ -2611,7 +2611,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		font-size: 0.6875rem;
 		font-weight: 600;
 		letter-spacing: 0.06em;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	/* The second line, N.113b item 2. The measure tag says WHERE the loupe is
@@ -2624,7 +2624,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		font-family: var(--font-sans, system-ui, sans-serif);
 		font-size: 0.6875rem;
 		font-weight: 400;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	/* The window is a constant height and the drawing is centred in it, so a
@@ -2688,7 +2688,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	.loupe-pair {
 		display: inline-flex;
 		flex: none;
-		border: 1px solid var(--ink-primary, #1a1612);
+		border: 1px solid var(--ink-primary);
 		border-radius: 4px;
 		overflow: hidden;
 	}
@@ -2696,7 +2696,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	.loupe-pair-member {
 		border: none;
 		background: transparent;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		font-family: var(--font-sans, system-ui, sans-serif);
 		font-size: 0.6875rem;
 		font-weight: 600;
@@ -2707,7 +2707,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	}
 
 	.loupe-pair-member + .loupe-pair-member {
-		border-left: 1px solid var(--ink-primary, #1a1612);
+		border-left: 1px solid var(--ink-primary);
 	}
 
 	/* N.149 r2: the fill marks an OPEN panel and which one it is, so it is
@@ -2725,7 +2725,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 	.loupe-pair-member:focus-visible,
 	.loupe-action:focus-visible,
 	.loupe-syl-toggle:focus-visible {
-		outline: 2px solid var(--ink-primary, #1a1612);
+		outline: 2px solid var(--ink-primary);
 		outline-offset: 2px;
 	}
 
@@ -2786,7 +2786,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		font-weight: 600;
 		letter-spacing: 0.06em;
 		text-transform: uppercase;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	.loupe-zoom {
@@ -2863,7 +2863,7 @@ import LoupeHeader from '$lib/score/LoupeHeader.svelte';
 		flex-shrink: 0;
 		transform: rotate(90deg);
 		transition: transform 150ms ease;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	.loupe-syl-chevron.expanded {

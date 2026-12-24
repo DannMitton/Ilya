@@ -13,13 +13,13 @@
 import { describe, expect, it } from 'vitest';
 import {
 	aggregatePhonation,
-	fractionToNumber,
-	midiOf,
 	nominalOscillations,
 	secondsFor,
 	soundingFromFraction,
 	soundingFromNotation,
 } from './phonation';
+import { fractionToNumber } from './fraction';
+import { midiOf } from './pitch';
 import type { Duration, Measure, ParsedScore, VocalLineEvent } from './types';
 
 // ── minimal synthetic score ─────────────────────────────────────────

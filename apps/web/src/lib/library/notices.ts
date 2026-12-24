@@ -217,15 +217,5 @@ export function drawerNotices(input: {
 	return lines.filter((line) => (seen.has(line.key) ? false : (seen.add(line.key), true)));
 }
 
-/**
- * Fill a notice's `%s` slots, in order.
- *
- * HERE RATHER THAN IN THE PAGE because `String.prototype.replace` takes the
- * FIRST match only, so a two-slot string needs two calls and a page that
- * forgets the second draws a raw `%s` at the singer. One loop, one place.
- */
-export function fillNotice(sentence: string, args: readonly string[] = []): string {
-	let filled = sentence;
-	for (const arg of args) filled = filled.replace('%s', arg);
-	return filled;
-}
+/** Fill a notice's `%s` slots, in order. The page's name for `fillSlots`. */
+export { fillSlots as fillNotice } from '$lib/phrasing';

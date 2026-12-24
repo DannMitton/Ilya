@@ -17,6 +17,7 @@
  * WHY. The same [u] explained six times over, behind "4 more observations", read as canned (Dann 2026-10-14 03:10).
  * Pure, so the rules have tests.
  */
+import { fill, joinList } from '$lib/phrasing';
 import { t, type Language } from '$lib/i18n';
 import type { NoteComment } from './comments';
 import { SUGGESTIONS, renderComments, runsText, type RenderedComment } from './comment-text';
@@ -51,14 +52,6 @@ export interface ExplainedComments {
 	more: RenderedComment[];
 	/** Later notes that print no entry: named in their full entry's bars, and still counted where the page counts notes. */
 	folded: RenderedComment[];
-}
-
-const fill = (s: string, vars: Record<string, string>) => Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, v), s);
-
-function joinList(items: readonly string[], language: Language): string {
-	if (items.length <= 1) return items.join('');
-	if (items.length === 2) return items.join(language === 'fr' ? ' et ' : ' and ');
-	return `${items.slice(0, -1).join(', ')}${language === 'fr' ? ' et ' : ', and '}${items[items.length - 1]}`;
 }
 
 /** The word that names a bar, and the bar: "bar {bar}", « mesure {bar} ». */

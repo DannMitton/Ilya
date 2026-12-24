@@ -20,6 +20,7 @@
  */
 import type { SyllableOverride, UserStressOverride, YoToggle } from '$lib/types';
 import { glossAnchorForm } from '$lib/text/gloss-survival';
+import { USER_STRESS_SOURCES } from '$lib/stress-source';
 import { boundariesKeepOneVowel } from '$lib/syllable-utils';
 import { diffWordGrid, rekeyByWord, rekeyByWordChar } from '$lib/text-diff';
 import type { MarkKind, MarkRow, MarkValue } from './types';
@@ -38,7 +39,6 @@ export interface MarkMaps {
 export type WordMarkRows = { lyrics?: MarkRow[]; poem?: MarkRow[] };
 
 export const MARK_KINDS: readonly MarkKind[] = ['stress', 'yo', 'syllables', 'spot', 'rhyme'];
-const SOURCES: readonly string[] = ['user-dictionary', 'user-composer', 'user-override'];
 const WORD_KEY = /^\d+-\d+$/;
 const CHAR_KEY = /^\d+-\d+-\d+$/;
 
@@ -47,6 +47,7 @@ export function markMapsEmpty(maps: MarkMaps): boolean {
 }
 
 const isObject = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
+const isUserSource = (v: unknown): boolean => (USER_STRESS_SOURCES as readonly unknown[]).includes(v);
 const isIndex = (n: unknown): n is number => Number.isInteger(n) && (n as number) >= 0;
 
 /** Does this value fit this kind? The three checks are the types' own (`$lib/types`: `UserStressOverride`, `YoToggle`, `SyllableOverride`). */
@@ -56,12 +57,11 @@ function validValue(kind: MarkKind, value: unknown): value is MarkValue {
 			return (
 				isObject(value) &&
 				isIndex(value.stressIndex) &&
-				typeof value.stressSource === 'string' &&
-				SOURCES.includes(value.stressSource) &&
+				isUserSource(value.stressSource) &&
 				(value.promotedFromClitic === undefined || typeof value.promotedFromClitic === 'boolean')
 			);
 		case 'yo':
-			return isObject(value) && typeof value.source === 'string' && SOURCES.includes(value.source);
+			return isObject(value) && isUserSource(value.source) && (value.to === undefined || value.to === 'е' || value.to === 'ё');
 		case 'syllables':
 			return isObject(value) && Array.isArray(value.boundaries) && value.boundaries.every(isIndex);
 		case 'spot':

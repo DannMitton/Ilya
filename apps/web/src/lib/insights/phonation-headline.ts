@@ -23,7 +23,7 @@
  */
 import type { Language } from '$lib/i18n';
 import { beatGlyph } from '$lib/tempo/beat-glyph';
-import type { PhonationSection } from './insights';
+import type { PhonationSection } from './phonation-section';
 
 export interface HeadlineDeps {
 	language: Language;
@@ -65,7 +65,7 @@ export function phonationHeadline(ph: PhonationSection, d: HeadlineDeps): string
 		return fill(T('insights.phonation.headlineYours'), {
 			phonation: formatSeconds(ph.phonation.seconds),
 			length: formatSeconds(ph.length ?? ph.phonation.seconds),
-			tempo: `${beatGlyph(tempo.beatUnit, tempo.beatUnitDots)} = ${number(tempo.bpm)}`,
+			tempo: `${beatGlyph(tempo.beatUnit, tempo.beatUnitDots)}\u00A0=\u00A0${number(tempo.bpm)}`,
 		});
 	}
 	return fill(T('insights.phonation.headline'), {

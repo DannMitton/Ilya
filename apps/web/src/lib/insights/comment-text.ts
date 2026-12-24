@@ -28,6 +28,7 @@
  * desk correction). `speaks()` keeps it off the page. DESK DEFAULT.
  */
 
+import { deBefore, fill } from '$lib/phrasing';
 import { hzToPitch, type Pitch } from '@ilya/score-parser';
 import { hasString, t, type Language } from '$lib/i18n';
 import { pitchName } from '$lib/voice/note-picker';
@@ -283,14 +284,6 @@ export function partKey(register: Register, part: string, language: Language): s
 	return hasString(own, language) ? own : `comment.working.${part}`;
 }
 
-const fill = (s: string, vars: Record<string, string | number>) =>
-	Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s);
-
-/** « de » before an infinitive, elided before a vowel or a mute h. */
-function de(action: string): string {
-	return /^[aeiouhâàéèêîôû]/i.test(action) ? 'd’' : 'de ';
-}
-
 /** Stands in for "(fR1)" until the text becomes runs. */
 const FR1 = '\u0001';
 
@@ -430,7 +423,7 @@ export function suggestionRuns(
 	const vars = { vowel: c.vowel, pitch: pitch ? pitchName(pitch, language) : '' };
 	const action = fill(t(partKey(register, `try.${s.id}.action`, language), language), vars);
 	const author = authorIn(WORKS[ROWS[s.row].work].author, language);
-	const lead = opener === 'own' ? action : fill(t(`comment.opener.${opener}`, language), { action, author, de: de(action) });
+	const lead = opener === 'own' ? action : fill(t(`comment.opener.${opener}`, language), { action, author, de: deBefore(action) });
 	const closer = withCloser && s.closer ? fill(t(partKey(register, `try.${s.id}.closer`, language), language), vars) : '';
 	if (s.cite === false) return toRuns(`${lead}${closer}.`, language);
 	return [...toRuns(`${lead}${closer} `, language), ...shortCitation(s.row, language, false, true), { text: '.' }];

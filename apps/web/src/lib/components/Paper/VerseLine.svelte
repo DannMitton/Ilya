@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { wordKey } from '$lib/text-diff';
 	import type { ResolvedGloss } from '$lib/text/gloss-edit';
 	import type { WordStackData } from '$lib/types';
 	import type { NotationPreferences } from '@ilya/phonology';
@@ -39,19 +40,19 @@
 
 <div class="verse-line">
 	{#each displayWords as word, i (word.wordIndex)}
-		{@const wordKey = `${word.lineIndex}-${word.wordIndex}`}
+		{@const key = wordKey(word.lineIndex, word.wordIndex)}
 		<WordStack
 			{word}
 			{notationPrefs}
 			{showStressDiacritics}
 			{language}
-			spotReconstituted={spotReconstitution?.has(wordKey) ?? false}
+			spotReconstituted={spotReconstitution?.has(key) ?? false}
 			adjacentCliticReconstituted={adjacentCliticReconFlags[i] ?? false}
-			glossOverride={glossOverrides?.get(wordKey)?.text}
-			glossSource={glossOverrides?.get(wordKey)?.source}
-			muted={mutedWords?.has(wordKey) ?? false}
+			glossOverride={glossOverrides?.get(key)?.text}
+			glossSource={glossOverrides?.get(key)?.source}
+			muted={mutedWords?.has(key) ?? false}
 			{onwordclick}
-			selected={selectedKey === wordKey}
+			selected={selectedKey === key}
 			{probe}
 		/>
 	{/each}

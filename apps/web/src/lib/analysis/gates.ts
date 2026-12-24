@@ -46,7 +46,8 @@ import {
 	type VoiceProfileSnapshot,
 } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
-import { isRare, watchEntryLine, WATCH_OPENERS, type WatchEntry, type WatchKind, type WatchList, type WatchOpener } from './watchlist';
+import { isRare, type WatchEntry, type WatchKind, type WatchList } from './watchlist';
+import { watchEntryLine, WATCH_OPENERS, type WatchOpener } from './watch-copy';
 import { placeholderCommentSentence } from './placeholder-line';
 
 // ── The numbers ──────────────────────────────────────────────────────

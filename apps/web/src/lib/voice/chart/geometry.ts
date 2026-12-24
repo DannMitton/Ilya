@@ -53,7 +53,8 @@ const WIDEN_MARGIN = 0.1;
 const MIN_SPAN = 0.25;
 
 const L = Math.log;
-const semitone = Math.log(2) / 12;
+/** A semitone in the chart's log units: the one place it is written. */
+export const SEMITONE = Math.log(2) / 12;
 
 const clamp = (x: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, x));
 
@@ -96,7 +97,7 @@ export function fullView(zones: readonly Zone[], points: readonly ChartPoint[] =
 		take(L(EXTRACTOR_FR2_HZ.high), L(EXTRACTOR_FR1_HZ.high));
 	}
 	for (const z of zones) {
-		const h = z.f2HalfSpanSemitones * semitone;
+		const h = z.f2HalfSpanSemitones * SEMITONE;
 		take(L(z.f2Centre) - h, L(z.f1Low));
 		take(L(z.f2Centre) + h, L(z.f1High));
 	}
@@ -121,7 +122,7 @@ export function fullView(zones: readonly Zone[], points: readonly ChartPoint[] =
  * held to the usual limits otherwise.
  */
 export function zoomTarget(full: View, zone: Zone, readings: readonly ChartPoint[] = []): View {
-	const hu = zone.f2HalfSpanSemitones * semitone;
+	const hu = zone.f2HalfSpanSemitones * SEMITONE;
 	const vLo = L(zone.f1Low), vHi = L(zone.f1High);
 	const hv = (vHi - vLo) / 2;
 	const uc = L(zone.f2Centre), vc = (vLo + vHi) / 2;

@@ -17,6 +17,7 @@
  * English). Nothing migrates; the row is written tagged on the song's next
  * ordinary save.
  */
+import { wordKey } from '../text-diff';
 import type { Language } from '$lib/i18n';
 import type { GlossRow } from '$lib/library/types';
 
@@ -87,7 +88,7 @@ export function rowsFromEdits(edits: ReadonlyMap<string, GlossEdit>, anchors: Re
 export function sameWordKeys(lines: ReadonlyArray<{ words?: ReadonlyArray<{ cleanWord: string; lineIndex: number; wordIndex: number }> }>, cleanWord: string): string[] {
 	const want = cleanWord.toLowerCase();
 	const keys: string[] = [];
-	for (const line of lines) for (const w of line.words ?? []) if (w.cleanWord.toLowerCase() === want) keys.push(`${w.lineIndex}-${w.wordIndex}`);
+	for (const line of lines) for (const w of line.words ?? []) if (w.cleanWord.toLowerCase() === want) keys.push(wordKey(w.lineIndex, w.wordIndex));
 	return keys;
 }
 
@@ -154,7 +155,7 @@ export function resolvedGlosses(
 	if (!glossary) return out;
 	for (const line of lines) {
 		for (const word of line.words ?? []) {
-			const key = `${word.lineIndex}-${word.wordIndex}`;
+			const key = wordKey(word.lineIndex, word.wordIndex);
 			if (out.has(key)) continue;
 			const resolved = glossFor(word, language, edits.get(key), glossary);
 			if (resolved.source === 'glossary') out.set(key, resolved);

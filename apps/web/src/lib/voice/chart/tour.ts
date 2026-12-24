@@ -1,13 +1,14 @@
 /**
  * Which vowel comes next (N.199 Step 1; ruling 11, Dann 2026-11-12 22:39 and 22:43). Ilya's linear order stays: the seven
- * the tour has always asked, [i e ɛ a ɑ o u], then the three hardest for a new singer to produce on demand, [ɨ ɪ ʌ]
- * (`CalibrationWizard.svelte`'s `DEFAULT_VOWELS` and `CHALLENGING_VOWELS`). After a manual pick Ilya carries on from
+ * the tour has always asked, [i e ɛ a ɑ o u], then the three hardest for a new singer to produce on demand, [ɨ ɪ ʌ].
+ * None of the ten is optional (Dann, 2026-08-04): Ilya derives the three as an assistance until the singer chooses to sing them. After a manual pick Ilya carries on from
  * the singer's lead: round the seven from the vowel just sung, wrapping, and only then the three. It never starts a
  * take; the screen moves its selection and waits.
  */
+import { CORE_VOWELS } from '../engine/sung';
 import type { Vowel } from '../engine/types';
 
-export const TOUR_SEVEN: readonly Vowel[] = ['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u'];
+export const TOUR_SEVEN: readonly Vowel[] = CORE_VOWELS;
 export const TOUR_HARDEST: readonly Vowel[] = ['ɨ', 'ɪ', 'ʌ'];
 export const TOUR_ORDER: readonly Vowel[] = [...TOUR_SEVEN, ...TOUR_HARDEST];
 

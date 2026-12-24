@@ -30,6 +30,7 @@
  * stated as a boundary and not as a fix.
  */
 
+import { messageOf } from '../error-message';
 import { greyscaleCanvasToPng } from './page-image';
 
 /** Thrown where the PDF cannot be opened or has no pages. */
@@ -123,6 +124,36 @@ function canvasIsBlank(
 }
 
 /**
+ * Open a PDF: load pdf.js (never statically, see the head of this file), start its worker, and wait for the document. A PDF
+ * that will not open is a `PdfUnreadableError`, with its worker released. The caller owns the rest of the teardown: it lives on
+ * the LOADING TASK, not on the document proxy, which has only `cleanup()`, so holding the task is the only way to release the
+ * worker. pdf.js TRANSFERS `data` to that worker, so nothing may read the bytes afterwards.
+ */
+async function openPdf(source: { data: Uint8Array; wasmUrl?: string }) {
+	let pdfjs: typeof import('pdfjs-dist');
+	let workerSrc: string;
+	try {
+		[pdfjs, workerSrc] = await Promise.all([
+			import('pdfjs-dist'),
+			import('pdfjs-dist/build/pdf.worker.mjs?url').then((m) => m.default as string),
+		]);
+	} catch (err) {
+		throw new PdfUnreadableError(
+			`the PDF reader could not be loaded: ${messageOf(err)}`
+		);
+	}
+	pdfjs.GlobalWorkerOptions.workerSrc = workerSrc;
+
+	const task = pdfjs.getDocument(source);
+	try {
+		return { doc: await task.promise, task };
+	} catch (err) {
+		await task.destroy();
+		throw new PdfUnreadableError(messageOf(err));
+	}
+}
+
+/**
  * Rasterize a PDF to greyscale PNG ink, in page order.
  *
  * The pages come back as an array because `envelope.run` is ctx-chained across
@@ -147,21 +178,7 @@ export async function rasterizePdf(
 ): Promise<ArrayBuffer[]> {
 	const bytes = new Uint8Array(await file.arrayBuffer());
 
-	let pdfjs: typeof import('pdfjs-dist');
-	let workerSrc: string;
-	try {
-		[pdfjs, workerSrc] = await Promise.all([
-			import('pdfjs-dist'),
-			import('pdfjs-dist/build/pdf.worker.mjs?url').then((m) => m.default as string),
-		]);
-	} catch (err) {
-		throw new PdfUnreadableError(
-			`the PDF reader could not be loaded: ${err instanceof Error ? err.message : String(err)}`
-		);
-	}
-	pdfjs.GlobalWorkerOptions.workerSrc = workerSrc;
-
-	// SCANNED BEFORE `getDocument`, AND THE ORDER IS THE WHOLE POINT. pdf.js
+	// SCANNED BEFORE `openPdf`, AND THE ORDER IS THE WHOLE POINT. pdf.js
 	// TRANSFERS this buffer to its worker, which DETACHES it: after that call
 	// `bytes.length` is 0 and any scan of it finds nothing. Reading the marker
 	// afterwards reported every PDF as carrying no JBIG2, so the named failure
@@ -170,9 +187,6 @@ export async function rasterizePdf(
 	// blank, as it should, under the generic message rather than the JBIG2 one.
 	const hasJbig2 = hasJbig2Marker(bytes);
 
-	// Teardown lives on the LOADING TASK, not on the document proxy, which has
-	// only `cleanup()`. Holding the task is the only way to release the worker.
-	//
 	// wasmUrl per N.96: pdf.js's own JBIG2 and JPEG 2000 decoders are WASM
 	// modules it fetches lazily from this directory, which
 	// `scripts/copy-pdfjs-wasm.mjs` fills at dev and build. Without the option
@@ -180,14 +194,7 @@ export async function rasterizePdf(
 	// fails the fallback `import()` too, and paints NOTHING: a correctly sized,
 	// entirely white page with no error thrown anywhere the app can see it. The
 	// trailing slash is required, because pdf.js appends filenames directly.
-	const task = pdfjs.getDocument({ data: bytes, wasmUrl: '/pdfjs-wasm/' });
-	let doc: Awaited<typeof task.promise>;
-	try {
-		doc = await task.promise;
-	} catch (err) {
-		await task.destroy();
-		throw new PdfUnreadableError(err instanceof Error ? err.message : String(err));
-	}
+	const { doc, task } = await openPdf({ data: bytes, wasmUrl: '/pdfjs-wasm/' });
 
 	try {
 		if (doc.numPages < 1) throw new PdfUnreadableError('this PDF has no pages');
@@ -262,36 +269,13 @@ export async function rasterizePdf(
  * inside a line are joined with nothing, because their own `str` values carry
  * the spacing a PDF writer emitted.
  *
- * SAME LOADING DANCE AS `rasterizePdf` ABOVE, and deliberately not factored
- * out of it: the two differ in `wasmUrl` (the image decoders are pointless for
- * text), in what they do with the document, and in what they throw. A shared
- * loader would be three lines saved and one more thing to keep in step.
+ * Opened as `rasterizePdf` opens it (`openPdf`), without `wasmUrl`: the image
+ * decoders are pointless for text.
  */
 export async function extractPdfText(file: File): Promise<string> {
 	const bytes = new Uint8Array(await file.arrayBuffer());
 
-	let pdfjs: typeof import('pdfjs-dist');
-	let workerSrc: string;
-	try {
-		[pdfjs, workerSrc] = await Promise.all([
-			import('pdfjs-dist'),
-			import('pdfjs-dist/build/pdf.worker.mjs?url').then((m) => m.default as string),
-		]);
-	} catch (err) {
-		throw new PdfUnreadableError(
-			`the PDF reader could not be loaded: ${err instanceof Error ? err.message : String(err)}`
-		);
-	}
-	pdfjs.GlobalWorkerOptions.workerSrc = workerSrc;
-
-	const task = pdfjs.getDocument({ data: bytes });
-	let doc: Awaited<typeof task.promise>;
-	try {
-		doc = await task.promise;
-	} catch (err) {
-		await task.destroy();
-		throw new PdfUnreadableError(err instanceof Error ? err.message : String(err));
-	}
+	const { doc, task } = await openPdf({ data: bytes });
 
 	try {
 		if (doc.numPages < 1) throw new PdfUnreadableError('this PDF has no pages');

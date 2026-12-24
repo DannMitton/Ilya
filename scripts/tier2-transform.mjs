@@ -38,6 +38,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import readline from 'node:readline';
 import crypto from 'node:crypto';
+import { withShards } from './dictionary-manifest.mjs';
 
 // ── Capitalization rule ─────────────────────────────────────────────
 
@@ -118,12 +119,23 @@ export function splitEntry(entry) {
   return { core, gloss };
 }
 
+/**
+ * This transform splits one-tier shards, whose entries hold their full glosses. The shipped shards are already split: their glosses stand in
+ * `glossFiles`, which this script does not read, so running it again would write empty gloss files and lose every full gloss (N204-o-O1).
+ */
+export function refuseSplitDictionary(manifest) {
+  if (manifest.glossFiles?.length > 0) {
+    throw new Error('This dictionary is already in two tiers. Running this again would erase every full gloss. Nothing written.');
+  }
+}
+
 // ── Main ────────────────────────────────────────────────────────────
 
 async function main() {
   const dataDir = path.join(process.cwd(), 'data');
   const manifestPath = path.join(dataDir, 'dictionary-manifest.json');
   const oldManifest = JSON.parse(fs.readFileSync(manifestPath, 'utf-8'));
+  refuseSplitDictionary(oldManifest);
   const inputFiles = oldManifest.files.map((f) => path.join(dataDir, f));
 
   const coreLines = [];
@@ -211,12 +223,11 @@ async function main() {
     console.log(`written  ${name}  ${(size / 1024 / 1024).toFixed(1)} MB  (${lines.length.toLocaleString()} lines)`);
   }
 
-  const manifest = {
-    version: new Date().toISOString().slice(0, 10),
+  const manifest = withShards(oldManifest, {
     hash,
     files: [`dictionary.${hash}-a.json`, `dictionary.${hash}-b.json`],
     glossFiles: [`dictionary.${hash}-gloss-a.json`, `dictionary.${hash}-gloss-b.json`]
-  };
+  });
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf-8');
   console.log('written  dictionary-manifest.json');
 
