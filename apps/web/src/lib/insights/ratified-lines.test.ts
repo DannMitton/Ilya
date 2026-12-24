@@ -606,12 +606,12 @@ describe('ratified Guide paragraphs (lane 87, resonance)', () => {
 
 	it('paragraph 1, English: how Ilya reads your vowel', () => {
 		expect(seated(en, 'guide-markup-how-ilya-reads')).toBe(
-			'How Ilya reads your vowel. You sing each vowel in vocal fry, maintaining the shape of your vocal tract, and Ilya reads the resonances that shape makes. From your takes it builds your resonance profile. Ilya reads each take fifteen times over, each one made for a different length of vocal tract, and keeps the reading whose resonances stay steadiest from the beginning of the note to the end.',
+			'How Ilya reads your vowel. You intone each vowel in vocal fry, maintaining the shape of your vocal tract, and Ilya reads the resonances that shape makes. From your takes it builds your resonance profile. Ilya reads each take fifteen times over, each one made for a different length of vocal tract, and keeps the reading whose resonances stay steadiest from the beginning of the note to the end.',
 		);
 	});
 	it('paragraph 1, French: the same, in his rewrite', () => {
 		expect(seated(fr, 'guide-markup-how-ilya-reads')).toBe(
-			'Comment Ilya lit votre voyelle. Vous chantez chaque voyelle en friture vocale, en gardant la forme de votre conduit vocal, et Ilya lit les résonances que cette forme produit. À partir de vos prises, Ilya établit votre profil de résonances. Ilya lit chaque prise quinze fois, chaque lecture étant faite pour une longueur de conduit vocal différente, et retient celle dont les résonances restent les plus stables du début à la fin de la note.',
+			'Comment Ilya lit votre voyelle. Vous produisez chaque voyelle en friture vocale, en gardant la forme de votre conduit vocal, et Ilya lit les résonances que cette forme produit. À partir de vos prises, Ilya établit votre profil de résonances. Ilya lit chaque prise quinze fois, chaque lecture étant faite pour une longueur de conduit vocal différente, et retient celle dont les résonances restent les plus stables du début à la fin de la note.',
 		);
 	});
 	it('paragraph 2, English: the method is published work, with a U+2019 apostrophe', () => {

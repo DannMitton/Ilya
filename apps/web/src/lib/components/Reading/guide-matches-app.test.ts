@@ -40,3 +40,10 @@ describe('GUIDE and LEARN count LEARN the same way', () => {
 		expect(guide).toContain('Huit sections mènent des lettres aux inclassables; deux notes suivent.');
 	});
 });
+
+describe('a vowel is never sung in fry (Dann 2026-12-20: "intone", never "sing")', () => {
+	it('English and French', () => {
+		expect(guide).not.toMatch(/sing (each|the|your) vowels? in (vocal )?fry/i);
+		expect(guide).not.toMatch(/chante[zr] (chaque|la|vos) voyelles? en friture/i);
+	});
+});
