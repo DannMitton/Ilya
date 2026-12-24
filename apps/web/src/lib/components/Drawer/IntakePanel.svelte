@@ -614,7 +614,7 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		display: flex;
 		align-items: center;
 		flex-wrap: wrap; /* on a phone the verbs take a second line: « Remplacer » ran past the edge */
-		gap: 0.5rem;
+		gap: 0 0.5rem;
 		min-height: 44px;
 		border-bottom: 1px solid rgba(26, 22, 18, 0.08);
 	}
@@ -634,6 +634,10 @@ import ClefReceipt from '$lib/score/ClefReceipt.svelte';
 		   Where every tag fits, the column holds, and both receipts' lines
 		   start at one x. */
 		min-width: 62px;
+		/* The first line keeps the row's height when the verbs wrap under it. */
+		display: flex;
+		align-items: center;
+		min-height: 44px;
 	}
 
 	/* The file name can be long and the drawer is 520px. It takes the room
