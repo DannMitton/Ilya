@@ -1034,8 +1034,8 @@
 		cursor: pointer;
 	}
 	.wizard-hold-actions button:hover {
-		border-color: var(--sage);
-		color: var(--sage-ink);
+		border-color: var(--rose);
+		color: var(--rose-ink);
 	}
 
 	.wizard-toast {

@@ -450,8 +450,8 @@
 		cursor: pointer;
 	}
 	.ps-verbs button:hover {
-		border-color: var(--sage);
-		color: var(--sage-ink);
+		border-color: var(--rose);
+		color: var(--rose-ink);
 	}
 	.ps-confirm p {
 		margin: 0 0 0.25rem;
@@ -484,7 +484,7 @@
 		background: #ffffff;
 	}
 	.ps-input:focus {
-		outline: 2px solid var(--sage);
+		outline: 2px solid var(--rose-jewel);
 		outline-offset: 1px;
 	}
 	/* ROSE since lane 127 (VOICE is rose, Dann 2026-12-10); LAVENDER before, N.73 S3, third repair. This is the `Start` button Dann named
