@@ -46,7 +46,7 @@ import { listZipEntries, readZipEntry, ZipReadError, type ZipFailureKind } from 
 import { t, type Language } from '$lib/i18n';
 import { foldVowelessSyllables } from './vowelless-fold';
 import { countUnderlay, type UnderlayCount } from './underlay-count';
-import { decodeBars, encodeBars, mergeRanges, readUnreadBars, type BarRange } from '$lib/omr/unread-bars';
+import { decodeBars, encodeBars, mergeRanges, readUnreadBars, readUnreadPages, type BarRange } from '$lib/omr/unread-bars';
 import { extenderMelismaIds } from '$lib/omr/extend-convention';
 import { isCarriable, readCarriedField, readNotelessField } from '$lib/omr/carried-words';
 import { cleanForAlignment, type CarriedWord, type NotelessSyllable, type ScoreWithUnseatedWords } from '$lib/score/vowel-resolver';
@@ -93,7 +93,7 @@ export const noLyricsNoticeKey = (p: IngestProvenance, origin: SourceOrigin): No
  * read on some systems and not others (`ratified-banner-words-partly-read_2026-10-28.md`),
  * one naming several bars and one naming a single bar.
  */
-export type ScanNoticeKey = NoLyricsNoticeKey | 'upload.banner.wordsPartlyRead' | 'upload.banner.wordsPartlyReadOne' | 'upload.banner.reader';
+export type ScanNoticeKey = NoLyricsNoticeKey | 'upload.banner.pageUnread' | 'upload.banner.pagesUnread' | 'upload.banner.wordsPartlyRead' | 'upload.banner.wordsPartlyReadOne' | 'upload.banner.reader';
 
 /**
  * INTEGRATION STEP 10 (desk, 2026-11-10): the banner that says a score is Ilya's synthesis from an image, ratified by Dann
@@ -116,6 +116,9 @@ export const readerNoticeKey = (origin: SourceOrigin | undefined): 'upload.banne
  * `noLyricsNoticeKey`).
  */
 export function scanNotice(warnings: readonly ParseWarning[], p: IngestProvenance, origin: SourceOrigin, fileName: string): { key: ScanNoticeKey; arg: string } | null {
+	// A page homr could not read outranks the rest: its bars are not in the score at all, so nothing else on the page can tell the singer.
+	const pages = warnings.find((w) => w.code === 'pages-not-read')?.bars;
+	if (pages && pages.length > 0) return { key: pages.length === 1 && pages[0][0] === pages[0][1] ? 'upload.banner.pageUnread' : 'upload.banner.pagesUnread', arg: encodeBars(pages) };
 	if (warnings.some((w) => w.code === 'no-lyrics-found')) return { key: noLyricsNoticeKey(p, origin), arg: fileName };
 	const bars = warnings.find((w) => w.code === 'words-partly-read')?.bars;
 	if (!bars || bars.length === 0) return null;
@@ -137,6 +140,7 @@ export function barsText(ranges: readonly BarRange[], language: Language): strin
 export function noticeText(key: ScanNoticeKey, language: Language, arg: string): string {
 	if (key === 'upload.banner.wordsPartlyRead') return t('upload.banner.wordsPartlyRead', language).replace('{bars}', barsText(decodeBars(arg), language));
 	if (key === 'upload.banner.wordsPartlyReadOne') return t('upload.banner.wordsPartlyReadOne', language).replace('{bar}', barsText(decodeBars(arg), language));
+	if (key === 'upload.banner.pageUnread' || key === 'upload.banner.pagesUnread') return t(key, language).replace('{pages}', barsText(decodeBars(arg), language));
 	return t(key, language).replace('%s', arg);
 }
 
@@ -152,6 +156,13 @@ function withUnreadBars(result: ParseResult, text: string): ParseResult {
 	if (bars.length === 0 || result.warnings.some((w) => w.code === 'words-partly-read')) return result;
 	const message = `Printed words were not read in bars ${encodeBars(bars)}.`;
 	return { ...result, warnings: [...result.warnings, { code: 'words-partly-read', message, bars }] };
+}
+
+/** The parse with the pages of the scan homr could not read, if the MusicXML says so (`markUnreadPages`): a `pages-not-read` warning, whose `bars` are pages. */
+function withUnreadPages(result: ParseResult, text: string): ParseResult {
+	const pages = readUnreadPages(text);
+	if (pages.length === 0) return result;
+	return { ...result, warnings: [...result.warnings, { code: 'pages-not-read', message: `Pages not read: ${encodeBars(pages)}.`, bars: pages }] };
 }
 
 /**
@@ -367,7 +378,7 @@ async function parseMusicXmlText(
 	provenance: IngestProvenance
 ): Promise<IngestOutcome> {
 	return toOutcome(
-		withNoteless(withUnseatedWords(withExtenders(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text), text), text),
+		withNoteless(withUnseatedWords(withExtenders(withUnreadPages(withUnreadBars(await parser.parse({ format: 'musicxml', data: text, sourcePath: fileName }), text), text), text), text), text),
 		fileName,
 		provenance,
 		isPrintRead(text)
