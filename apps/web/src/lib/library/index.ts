@@ -114,8 +114,8 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 		db = await withTimeout(openLibraryDatabase(), OPEN_TIMEOUT_MS);
 	} catch (err) {
 		// Private browsing, a blocked upgrade from another tab, or no IndexedDB
-		// at all. The app keeps running on the six legacy keys, exactly as it did
-		// before step 1, and says so rather than pretending it saved.
+		// at all. The app keeps running on the legacy keys, which hold one whole song
+		// without its score, and `storage.libraryClosed` says so.
 		vaultError = err instanceof Error ? err.message : String(err);
 	}
 
@@ -138,19 +138,9 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 	const driver = createIndexedDbDriver(db);
 	const library = new Library(driver);
 
-	let alreadyMigrated = false;
-	try {
-		alreadyMigrated = await readMigrationFlag(db);
-	} catch {
-		// Unreadable flag: treat as not migrated. The migration itself is
-		// idempotent in effect, because it only runs where legacy work exists,
-		// and it removes those keys when it succeeds.
-	}
-
 	const migration = await migrateFromLocalStorage({
 		store,
 		driver,
-		alreadyMigrated,
 		newId,
 		now: () => new Date().toISOString(),
 	});
@@ -160,10 +150,11 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 	}
 	if (migration.kind === 'migrated' || migration.kind === 'nothing-to-move') {
 		try {
-			await writeMigrationFlag(db);
+			// Kept for an older Ilya, which reads it (a rollback). This one moves
+			// whatever is there on every boot, so it never decides by it.
+			if (!(await readMigrationFlag(db))) await writeMigrationFlag(db);
 		} catch {
-			// An unset flag costs one more attempted migration next boot, which
-			// will find nothing to move and stop. It cannot cost a song.
+			// It cannot cost a song.
 		}
 	}
 

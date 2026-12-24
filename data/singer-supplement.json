@@ -1337,7 +1337,7 @@
     "source": "supplement"
   },
   "забвенный": {
-    "stress": 0,
+    "stress": 1,
     "gloss": {
       "en": "forgotten",
       "fr": "oublié"
@@ -3566,6 +3566,276 @@
     },
     "pos": "verb",
     "lemma": "подсевать",
+    "source": "supplement"
+  },
+  "дуэлист": {
+    "stress": 2,
+    "gloss": {
+      "en": "duellist",
+      "fr": "duelliste"
+    },
+    "pos": "noun",
+    "lemma": "дуэлист",
+    "source": "supplement"
+  },
+  "отъюлить": {
+    "stress": 2,
+    "gloss": {
+      "en": "to scurry away",
+      "fr": "s’éloigner en se faufilant"
+    },
+    "pos": "verb",
+    "lemma": "отъюлить",
+    "source": "supplement"
+  },
+  "цявловский": {
+    "stress": 1,
+    "gloss": {
+      "en": "Tsyavlovsky (surname)",
+      "fr": "Tsiavlovski (nom de famille)"
+    },
+    "pos": "name",
+    "lemma": "Цявловский",
+    "source": "supplement"
+  },
+  "цюрупинск": {
+    "stress": 1,
+    "gloss": {
+      "en": "Tsiurupinsk (town in Ukraine)",
+      "fr": "Tsiouroupinsk (ville d’Ukraine)"
+    },
+    "pos": "name",
+    "lemma": "Цюрупинск",
+    "source": "supplement"
+  },
+  "подтыкать": {
+    "stress": 2,
+    "gloss": {
+      "en": "to tuck in",
+      "fr": "border, rentrer (un tissu)"
+    },
+    "pos": "verb",
+    "lemma": "подтыкать",
+    "source": "supplement"
+  },
+  "отгадка": {
+    "stress": 1,
+    "gloss": {
+      "en": "answer (to a riddle)",
+      "fr": "réponse (d’une devinette)"
+    },
+    "pos": "noun",
+    "lemma": "отгадка",
+    "source": "supplement"
+  },
+  "отзимовать": {
+    "stress": 3,
+    "gloss": {
+      "en": "to get through the winter",
+      "fr": "passer l’hiver"
+    },
+    "pos": "verb",
+    "lemma": "отзимовать",
+    "source": "supplement"
+  },
+  "леггорн": {
+    "stress": 1,
+    "gloss": {
+      "en": "Leghorn (hen)",
+      "fr": "leghorn (poule)"
+    },
+    "pos": "noun",
+    "lemma": "леггорн",
+    "source": "supplement"
+  },
+  "роббер": {
+    "stress": 0,
+    "gloss": {
+      "en": "rubber (in bridge)",
+      "fr": "robre (au bridge)"
+    },
+    "pos": "noun",
+    "lemma": "роббер",
+    "source": "supplement"
+  },
+  "кокки": {
+    "stress": 0,
+    "gloss": {
+      "en": "cocci (bacteria)",
+      "fr": "coques (bactéries)"
+    },
+    "pos": "noun",
+    "lemma": "кокк",
+    "source": "supplement"
+  },
+  "мокко": {
+    "stress": 0,
+    "gloss": {
+      "en": "mocha",
+      "fr": "moka"
+    },
+    "pos": "noun",
+    "lemma": "мокко",
+    "source": "supplement"
+  },
+  "эллинизм": {
+    "stress": 2,
+    "gloss": {
+      "en": "Hellenism",
+      "fr": "hellénisme"
+    },
+    "pos": "noun",
+    "lemma": "эллинизм",
+    "source": "supplement"
+  },
+  "лазурен": {
+    "stress": 1,
+    "gloss": {
+      "en": "azure",
+      "fr": "azuré"
+    },
+    "pos": "adj",
+    "lemma": "лазурный",
+    "source": "supplement"
+  },
+  "пиццикато": {
+    "stress": 2,
+    "gloss": {
+      "en": "pizzicato",
+      "fr": "pizzicato"
+    },
+    "pos": "noun",
+    "lemma": "пиццикато",
+    "source": "supplement"
+  },
+  "пиччикато": {
+    "stress": 2,
+    "gloss": {
+      "en": "pizzicato",
+      "fr": "pizzicato"
+    },
+    "pos": "noun",
+    "lemma": "пиччикато",
+    "source": "supplement"
+  },
+  "громоздче": {
+    "stress": 1,
+    "gloss": {
+      "en": "bulkier",
+      "fr": "plus encombrant"
+    },
+    "pos": "adj",
+    "lemma": "громоздкий",
+    "source": "supplement"
+  },
+  "отжил": {
+    "stress": 0,
+    "gloss": {
+      "en": "lived out (his life)",
+      "fr": "a fini de vivre"
+    },
+    "pos": "verb",
+    "lemma": "отжить",
+    "source": "supplement"
+  },
+  "разгрызть": {
+    "stress": 1,
+    "gloss": {
+      "en": "to crack with the teeth",
+      "fr": "casser avec les dents"
+    },
+    "pos": "verb",
+    "lemma": "разгрызть",
+    "source": "supplement"
+  },
+  "квадрильон": {
+    "stress": 2,
+    "gloss": {
+      "en": "quadrillion",
+      "fr": "mille billions"
+    },
+    "pos": "noun",
+    "lemma": "квадрильон",
+    "source": "supplement"
+  },
+  "сандрильона": {
+    "stress": 2,
+    "gloss": {
+      "en": "Cinderella",
+      "fr": "Cendrillon"
+    },
+    "pos": "name",
+    "lemma": "сандрильона",
+    "source": "supplement"
+  },
+  "шампиньон": {
+    "stress": 2,
+    "gloss": {
+      "en": "champignon mushroom",
+      "fr": "champignon de Paris"
+    },
+    "pos": "noun",
+    "lemma": "шампиньон",
+    "source": "supplement"
+  },
+  "шиньон": {
+    "stress": 1,
+    "gloss": {
+      "en": "chignon",
+      "fr": "chignon"
+    },
+    "pos": "noun",
+    "lemma": "шиньон",
+    "source": "supplement"
+  },
+  "чюмина": {
+    "stress": 0,
+    "gloss": {
+      "en": "Chyumina (surname)",
+      "fr": "Tchioumina (nom de famille)"
+    },
+    "pos": "name",
+    "lemma": "Чюмина",
+    "source": "supplement"
+  },
+  "чарльстон": {
+    "stress": 1,
+    "gloss": {
+      "en": "Charleston",
+      "fr": "charleston"
+    },
+    "pos": "noun",
+    "lemma": "чарльстон",
+    "source": "supplement"
+  },
+  "иканье": {
+    "stress": 0,
+    "gloss": {
+      "en": "ikanye (reading unstressed vowels as [i])",
+      "fr": "ikanié (lecture des voyelles atones comme [i])"
+    },
+    "pos": "noun",
+    "lemma": "иканье",
+    "source": "supplement"
+  },
+  "еканье": {
+    "stress": 0,
+    "gloss": {
+      "en": "ekanye (reading unstressed vowels as [e])",
+      "fr": "ékanié (lecture des voyelles atones comme [e])"
+    },
+    "pos": "noun",
+    "lemma": "еканье",
+    "source": "supplement"
+  },
+  "четырёхкратный": {
+    "stress": 3,
+    "gloss": {
+      "en": "fourfold, quadruple",
+      "fr": "quadruple"
+    },
+    "pos": "adj",
+    "lemma": "четырёхкратный",
     "source": "supplement"
   }
 }
