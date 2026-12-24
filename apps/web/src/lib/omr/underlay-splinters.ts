@@ -22,7 +22,8 @@ export const NEAR = 0.85;
 /** The same, for a splinter that ends in a soft sign, which can only close the syllable on its left. */
 export const NEAR_SOFT = 1.6;
 
-const LETTERS_ONLY = /^[\p{L}\p{M}]+$/u;
+/** A period in front is the hyphen before the syllable, misread: «мо .р я» is «мо-ря». It stays, for `joinGaps` to judge. */
+const LETTERS_ONLY = /^\.?[\p{L}\p{M}]+$/u;
 const LETTERS_AND_CLOSING = /^[\p{L}\p{M}]+[\p{P}]*$/u;
 const ENDS_LETTER = /[\p{L}\p{M}]$/u;
 const OPENS_LETTER = /^\p{Ll}/u;
@@ -30,7 +31,7 @@ const OWN_WORDS = /^(?:[вскжб]|[вск]ъ|[жб]ъ)$/iu;
 
 function splinter(text: string): boolean {
 	const letters = text.replace(/[^\p{L}\p{M}]/gu, '');
-	return LETTERS_AND_CLOSING.test(text) && !VOWEL.test(letters) && !OWN_WORDS.test(letters);
+	return (LETTERS_AND_CLOSING.test(text) || LETTERS_ONLY.test(text)) && !VOWEL.test(letters) && !OWN_WORDS.test(letters);
 }
 
 function join(a: Token, b: Token): Token {

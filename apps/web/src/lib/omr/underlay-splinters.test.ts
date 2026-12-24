@@ -14,6 +14,10 @@ const row = (gap: number, ...texts: string[]) => {
 const read = (gap: number, ...texts: string[]) => joinSplinters(row(gap, ...texts), 32).map((t) => t.text);
 
 describe('joinSplinters', () => {
+	it('joins one that carries the misread hyphen before it: «мо .р я»', () => {
+		expect(read(18, 'мо', '.р', 'я')).toEqual(['мо', '.ря']);
+	});
+
 	it('joins a consonant to the vowel after it, and to the one before it', () => {
 		expect(read(18, 'м', 'и')).toEqual(['ми']);
 		expect(read(18, 'ра', 'з')).toEqual(['раз']);

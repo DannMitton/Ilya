@@ -36,7 +36,8 @@
 import type { LineData } from '$lib/types';
 import type { PairingMap } from '$lib/score/pairings';
 import type { BarRange } from '$lib/omr/unread-bars';
-import { tokenize } from './poem-compare';
+import { layOutLikePoem, tokenize } from './poem-compare';
+import { lyricsInPoemLines } from './relining';
 import { applyProposals, crossCheck, joinPieces, mendStretches, planJoin, type JoinInput, type JoinResult, type JoinRun, type SlotLike } from './poem-join';
 import { buildRuns, byFromScan, describeFailure, joinIsWord, slotsFor, tokenMapReport, tokensIn, type RunEvent } from './poem-join-wire';
 
@@ -81,6 +82,17 @@ interface Applied {
 
 /** The words of a text, folded and in order, as one string: what stays the same through a change of line breaks. */
 export const wordKey = (text: string): string => tokenize(text).map((t) => t.folded).filter((f) => f !== '').join('|');
+
+/**
+ * The Lyrics after the repairs, in the poem's lines again. The lines were laid out when the poem arrived, from the words as the scan read
+ * them (`relining.ts`), and a word the poem did not have then stood on a line of its own: «его» / «зе леные» / «ук. лоны». Repaired, it is
+ * the poem's word and belongs on the poem's line. Lines she broke herself stay hers, and only the white space changes, so no token moves.
+ */
+export function inPoemLines(before: string, after: string, poem: string): string {
+	if (before.trim().includes('\n') && layOutLikePoem(before, poem) !== before) return after;
+	const line = after.replace(/\s*\n\s*/gu, ' ');
+	return lyricsInPoemLines(line, poem, '', line) ?? after;
+}
 
 export class PoemJoin {
 	#deps: JoinDeps | null = null;
@@ -195,13 +207,14 @@ export class PoemJoin {
 			const t = after.findIndex((x) => x.start <= w.start && x.end >= w.end);
 			if (t >= 0) wasOf.set(t, w.was);
 		}
-		this.#applied = { songId: doc.id, before: lyrics, key: wordKey(applied.text), marks: marked.map((token) => ({ token, was: wasOf.get(token) ?? '' })), syllables, words: marked.length };
-		this.#last = `${doc.id}|${poem}|${applied.text}`;
+		const text = inPoemLines(lyrics, applied.text, poem);
+		this.#applied = { songId: doc.id, before: lyrics, key: wordKey(text), marks: marked.map((token) => ({ token, was: wasOf.get(token) ?? '' })), syllables, words: marked.length };
+		this.#last = `${doc.id}|${poem}|${text}`;
 		const before = this.#placed();
-		deps.setLyrics(applied.text);
+		deps.setLyrics(text);
 		const filled = plan.proposals.reduce((n, p) => n + (p.kind === 'fill' ? p.slots : 0), 0);
 		const fills = plan.proposals.flatMap((p) => (p.kind === 'fill' ? [runs.runs.find((r) => r.id === p.run)?.bars] : []));
-		this.#checkSeated(applied.text, marked, syllables, `bar${fills.length === 1 ? '' : 's'} ${fills.map((b) => (b ? (b[0] === b[1] ? `${b[0]}` : `${b[0]} to ${b[1]}`) : '?')).join(', ') || 'repairs only'}`, before + filled);
+		this.#checkSeated(text, marked, syllables, `bar${fills.length === 1 ? '' : 's'} ${fills.map((b) => (b ? (b[0] === b[1] ? `${b[0]}` : `${b[0]} to ${b[1]}`) : '?')).join(', ') || 'repairs only'}`, before + filled);
 	}
 
 	/** How many syllables have a note now. */

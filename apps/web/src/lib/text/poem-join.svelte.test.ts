@@ -7,7 +7,8 @@ import type { LineData } from '$lib/types';
 import type { Pairing, PairingMap, Slot } from '$lib/score/pairings';
 import { reseatByDiff } from '$lib/score/reseat';
 import { diffWordGrid } from '$lib/text-diff';
-import { PoemJoin, JOIN_PAUSE_MS, wordKey, type JoinState } from './poem-join.svelte';
+import { inPoemLines, PoemJoin, JOIN_PAUSE_MS, wordKey, type JoinState } from './poem-join.svelte';
+import { layOutLikePoem } from './poem-compare';
 import type { RunEvent } from './poem-join-wire';
 import type { SlotLike } from './poem-join';
 
@@ -361,5 +362,18 @@ describe('a join that came before the transcription, and a fill the one-vowel ch
 		expect(join.canFill(1)).toBe(false);
 		expect(join.fillBar(1)).toBe(false);
 		expect(r.sets).toEqual([]);
+	});
+});
+
+describe('the lines after a repair (song trial, 2026-12-24, «Островок»)', () => {
+	const poem = 'Из моря смотрит островок,\nЕго зелёные уклоны\nУкрасил трав густых венок';
+	const read = 'Из моря смотрит островок,\nего\nзе леные ук. лоны\nукрасил трав густых венок';
+	const mended = 'Из моря смотрит островок,\nего\nзелёные уклоны\nукрасил трав густых венок';
+	it('are the poem’s lines again, once its words are', () => {
+		expect(inPoemLines(layOutLikePoem(read, poem) ?? read, mended, poem)).toBe('Из моря смотрит островок,\nего зелёные уклоны\nукрасил трав густых венок');
+		expect(inPoemLines('Из моря смотрит островок, его зе леные', 'Из моря смотрит островок, его зелёные', poem)).toBe('Из моря смотрит островок,\nего зелёные');
+	});
+	it('stay hers where she broke them herself', () => {
+		expect(inPoemLines('Из моря\nсмотрит островок, его зе леные', 'Из моря\nсмотрит островок, его зелёные', poem)).toBe('Из моря\nсмотрит островок, его зелёные');
 	});
 });
