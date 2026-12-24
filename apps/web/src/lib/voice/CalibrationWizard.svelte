@@ -305,7 +305,7 @@
 	let profile = $state<Partial<Record<Vowel, CalibratedFormant>>>({ ...initialFormants });
 	let phase = $state<Phase>(hasAnyReadings(initialFormants) ? 'summary' : 'welcome');
 
-	/* N.164: answer each new `openRequest` once. Refused only for "Add your range" pressed over the capture screen (`requestRefused`); a
+	/* N.164: answer each new `openRequest` once. Refused only for a door asked for over the capture screen (`requestRefused`); a
 	   refused request is dropped. A `record` request meets a fresh capture screen: `captureKey` remounts it on the vowel `openTour` names. */
 	let answeredRequest = 0;
 	let captureKey = $state(0);

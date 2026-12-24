@@ -168,7 +168,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import StationHeader from '$lib/components/Drawer/StationHeader.svelte';
 	import Loupe from '$lib/score/Loupe.svelte';
 	import CorrectionSurface from '$lib/score/CorrectionSurface.svelte';
-	import { QUIET_MS, emptyTextNotice, poemWaitsForPause, transcribeVerdict, type TextArrival } from '$lib/one-action';
+	import { QUIET_MS, emptyTextNotice, notCyrillic, poemWaitsForPause, transcribeVerdict, type TextArrival } from '$lib/one-action';
 	import { scrollToAnchor, readingArrival } from '$lib/scroll-to-anchor';
 	import {
 		diffWordGrid,
@@ -494,7 +494,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		untrack(() => { selectedWord = null; lastFocusedWord = null; });
 	});
 	/** What Text shows: the shown witness's transcription. */
-	const textLines = $derived(shown === 'poem' ? poemLines : lines.length > 0 ? lines : derivedLines);
+	const textLines = $derived(notCyrillic(shownText) ? [] : shown === 'poem' ? poemLines : lines.length > 0 ? lines : derivedLines);
 	/* N.55b: the pairing layer, wired. `refreshPairings` brings a re-divided
 	   word's TEXT forward: the nucleus the singer paired is still the same
 	   nucleus, so its text is stale rather than wrong.
@@ -1669,7 +1669,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * N.203 lane 61, Step 2: a link that opens a pane or station (INSIGHTS' "Add your range", and the links of Steps 3 and 4). N.164 (Dann
 	 * 2026-09-25: "so the singer does not have to hunt") brought the Range fields up in the takeover; they are a station now, and Dann
 	 * 2026-11-16 20:13 ruled that such a link scrolls the Drawer to what it opens (`reveal-scroll.ts`). With the takeover up the press goes to
-	 * the wizard as `leave`: over the capture screen it is dropped and never answered later; otherwise the wizard calls `onLeave` and `action` runs.
+	 * the wizard as `leave`: the wizard calls `onLeave`, which puts the takeover away as ← Back does, and `action` runs (lane 201: over the capture screen too).
 	 */
 	let afterLeave: (() => void) | null = null;
 	let revealTarget = $state('');
@@ -1678,7 +1678,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		afterLeave = action;
 		calibrationRequest = { phase: 'leave', n: (calibrationRequest?.n ?? 0) + 1, fromRest: false };
 	}
-	/** L6, and lane 78's VOICE link: a band's head, from a link in a page's sentence. Same path as `openStation`: dropped over the capture screen, else the takeover is left. `openVoice` is not this: for a saved voice it enters the takeover, and the blank pages ask for a voice the singer has not set. */
+	/** L6, and lane 78's VOICE link: a band's head, from a link in a page's sentence. Same path as `openStation`: the takeover is left. `openVoice` is not this: for a saved voice it enters the takeover, and the blank pages ask for a voice the singer has not set. */
 	function openBand(id: string) {
 		leaveThen(() => {
 			if (isMobile) drawerRaised = true;
@@ -3948,7 +3948,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					{language}
 					onexport={() => void handleExport()}
 					onimport={() => importInputEl?.click()}
-					onexportall={() => void handleExportAll()}
+					onexportall={() => void handleExportAll()} notices={[binderError, binderNotice].filter((n) => n !== null)}
 					holdsMore={voiceName !== undefined || glossary.size > 0}
 					{songLibrary}
 					{sections}
@@ -4199,12 +4199,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     `.group-notices` is that inset and the 6px column
 					     `.shane-panel` used to give them, and nothing else.
 
-					     WHERE A NOTICE BELONGS IN A THREE-GROUP MAP IS NOT RULED,
-					     and two of these are not the Score markup group's at all:
-					     `binderError` and `binderNotice` report on Export and
-					     import, which is in Piece. This ship keeps them together
-					     where they were rather than splitting them across two
-					     groups on its own authority. -->
+					     `binderError` and `binderNotice` LEFT THIS BLOCK (lane 201):
+					     they answer Export and Import, which are in REPERTOIRE, and
+					     while VOICE was closed an import seemed to do nothing. They
+					     stand under those buttons now (`RootPanel.svelte`). -->
 					<div class="group-notices">
 					{#if ingestedScore}
 						<!-- N.97. A correction whose event id no longer resolves after a
@@ -4217,18 +4215,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 								{t('notation.orphans', language).replace('%s', String(orphanCount))}
 							</p>
 						{/if}
-					{/if}
-					{#if binderError}
-						<!-- N.67 step 5. The file is untouched in every failure, which is
-						     why all three sentences end the same way. -->
-						<p>{binderError}</p>
-					{/if}
-					{#if binderNotice}
-						<!-- N.67 step 5, the remainder. What an import ADDED. A "take the
-						     one in this file" adds nothing, so it says nothing: the song it
-						     overwrote moves to the top of the list, which is the change
-						     the singer can see. -->
-						<p>{binderNotice}</p>
 					{/if}
 					{#if orphanedCount > 0}
 						<!-- N.67 step 3. Reported, not acted on: the placements are

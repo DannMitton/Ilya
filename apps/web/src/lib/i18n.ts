@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,488 keys.
+   This file holds 1,489 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -58,7 +58,7 @@
    notePicker.    10  lib/voice/NotePicker.svelte, lib/analysis/watchlist.ts
    octave.         8  lib/score/clef-ui.svelte.ts, lib/components/OctaveLine.svelte, lib/score/ClefReceipt.svelte, lib/score/ClefControls.svelte
    pacifier.      16  lib/voice/capture-ritual.svelte.ts
-   paper.          4  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
+   paper.          5  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
    placeholder.    8  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
    portrait.       2  lib/components/ReadingAid.svelte, routes/+page.svelte
    profile.       31  lib/melody/MarkupPane.svelte, lib/melody/profile-status.ts, lib/analysis/placeholder-line.ts, lib/melody/subtitle.ts
@@ -1074,6 +1074,9 @@ const strings: Record<string, Record<Language, string>> = {
 	'paper.blank': { en: 'TEXT transcribes the words you give it, syllable by syllable, into IPA.', fr: 'Le TEXTE transcrit en API, syllabe par syllabe, les mots que vous lui donnez.' },
 	// The ask, split from the blurb at the sentence boundary (2026-11-21), so TEXT draws two paragraphs as MELODY and INSIGHTS do. INPUT is the link.
 	'paper.blank.ask': { en: 'Add your score\u2019s words as LYRICS, or its source poem as POEM, in INPUT to begin.', fr: 'Ajoutez le texte chanté de votre partition comme PAROLES, ou son poème source comme POÈME, dans ENTRÉE pour commencer.' },
+
+	// Text with no Cyrillic letter in it (a transliteration, a translation): one paragraph in the same squircle. RULED by Dann 2026-12-24 20:24, EN and FR (lane 201).
+	'paper.notCyrillic': { en: '*Ilya* reads Russian in Cyrillic letters, not in transliteration. Can you paste the original text?', fr: '*Ilya* lit le russe en caractères cyrilliques, et non en translittération. Pouvez-vous coller le texte original?' },
 
 	// ── Provenance: VERIFY label ─────────────────────────────
 	'verify.label':                { en: 'verify',                       fr: 'à vérifier' },
