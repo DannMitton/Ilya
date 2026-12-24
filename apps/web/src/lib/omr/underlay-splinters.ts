@@ -1,0 +1,61 @@
+/**
+ * Puts a splinter back on its syllable (lane 188, 2026-12-24).
+ *
+ * Widely set type makes the reader see a space inside a syllable: «м и», «ра з», «те м». The splinter has no vowel, so it
+ * takes no note, and `assertVowelPerNote` drops it: «ми-ло-го» was written «и-ло-го». Here a token of consonants alone is joined to the token beside it,
+ * before anything else reads the row.
+ *
+ * WHAT IT CHECKS. The token holds letters only and no vowel letter; it is no word by itself (`OWN_WORDS`: «в», «с», «к», and the particles «ж» and «б», which are
+ * `foldClitics`'s to judge); and the token beside it touches it with a letter and stands within `NEAR` of the row's ink height. Where both neighbours do, the nearer takes it. A
+ * splinter that ends in «ь» closes a syllable («ди шь»), so it goes to the left, and from further (`NEAR_SOFT`).
+ * A capital is never joined to the token on its left.
+ *
+ * WHAT FOLLOWS when it is wrong: a letter stands on the wrong side of a space. Without it the letter was lost.
+ *
+ * Pure.
+ */
+import type { Token } from './underlay-seat';
+import { VOWEL } from './underlay-units';
+
+/** The widest space a splinter is joined across, in ink heights of the row. The spaces between words start at about the same width, which is why only a token that is no word is joined. */
+export const NEAR = 0.85;
+/** The same, for a splinter that ends in a soft sign, which can only close the syllable on its left. */
+export const NEAR_SOFT = 1.6;
+
+const LETTERS_ONLY = /^[\p{L}\p{M}]+$/u;
+const LETTERS_AND_CLOSING = /^[\p{L}\p{M}]+[\p{P}]*$/u;
+const ENDS_LETTER = /[\p{L}\p{M}]$/u;
+const OPENS_LETTER = /^\p{Ll}/u;
+const OWN_WORDS = /^(?:[вскжб]|[вск]ъ|[жб]ъ)$/iu;
+
+function splinter(text: string): boolean {
+	const letters = text.replace(/[^\p{L}\p{M}]/gu, '');
+	return LETTERS_AND_CLOSING.test(text) && !VOWEL.test(letters) && !OWN_WORDS.test(letters);
+}
+
+function join(a: Token, b: Token): Token {
+	return { text: a.text.trim() + b.text.trim(), x0: Math.min(a.x0, b.x0), x1: Math.max(a.x1, b.x1), ...(a.syms && b.syms ? { syms: [...a.syms, ...b.syms] } : {}) };
+}
+
+/** The row's tokens, in x order, with each splinter joined to its syllable. `inkHeight` is the row's, in the pixels the boxes are in. */
+export function joinSplinters(tokens: readonly Token[], inkHeight: number): Token[] {
+	const row = [...tokens].sort((a, b) => a.x0 - b.x0);
+	for (let i = 0; i < row.length; i++) {
+		const text = row[i].text.trim();
+		if (!splinter(text)) continue;
+		const soft = text.replace(/[^\p{L}\p{M}]/gu, '').toLowerCase().endsWith('ь');
+		const before = row[i - 1];
+		const after = row[i + 1];
+		const left = before && ENDS_LETTER.test(before.text.trim()) && OPENS_LETTER.test(text) ? row[i].x0 - before.x1 : Infinity;
+		const right = !soft && after && LETTERS_ONLY.test(text) && OPENS_LETTER.test(after.text.trim()) ? after.x0 - row[i].x1 : Infinity;
+		if (Math.min(left, right) > (soft ? NEAR_SOFT : NEAR) * inkHeight) continue;
+		if (left <= right) {
+			row.splice(i - 1, 2, join(before, row[i]));
+			i--;
+		} else {
+			row.splice(i, 2, join(row[i], after));
+			i--;
+		}
+	}
+	return row;
+}

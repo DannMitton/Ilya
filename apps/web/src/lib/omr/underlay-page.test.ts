@@ -180,11 +180,11 @@ describe('seatPage, the row fallback (dictionary sewing)', () => {
 	const spaced = (...texts: string[]) => texts.map((t, i) => box(t, 40 + i * 60, 80 + i * 60));
 	const print = spaced('тейской', 'ме', 'ло', 'чи', 'неза.', 'глу.', 'шимый', 'шо', 'пот,');
 
-	it('seats the row of a system where no row is Russian, its tokens as they are, and counts the system', () => {
+	it('seats the row of a system where no row is Russian, its low marks read as hyphens where the dictionary joins, and counts the system', () => {
 		const page = seatPage(layout(system(notes(...print.map((b) => b.x0 - 16)), [row(0)])), [print], sewing);
 		expect(page.systems).toEqual([{ written: true, bars: [1, 1], why: null, foot: FOOT }]);
 		expect(page.stats).toMatchObject({ fallback: 1, russianRows: 0, systemsRussian: 0, seated: 9 });
-		expect(page.words.flatMap((w) => w.syllables.map((y) => y.text))).toEqual(['тейской', 'ме', 'ло', 'чи', 'неза.', 'глу.', 'шимый', 'шо', 'пот,']);
+		expect(page.words.flatMap((w) => w.syllables.map((y) => y.text))).toEqual(['тейской', 'ме', 'ло', 'чи', 'неза', 'глу', 'шимый', 'шо', 'пот,']);
 	});
 
 	it('leaves the banner: the system is written, so applyUnderlay does not name its bars', () => {

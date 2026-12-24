@@ -92,7 +92,7 @@ const OPENS_CAPITAL = /^\p{Lu}/u;
 const LETTERS = /\p{L}/gu;
 
 /** The unit's text split at its no-break spaces: the clitics folded in front and behind, and the host between. */
-function parts(text: string): { front: boolean; back: boolean; host: string } {
+export function parts(text: string): { front: boolean; back: boolean; host: string } {
 	const p = text.trim().split(NBSP);
 	if (p.length === 1) return { front: false, back: false, host: p[0] };
 	const front = !VOWEL.test(p[0]);
@@ -100,7 +100,7 @@ function parts(text: string): { front: boolean; back: boolean; host: string } {
 	return { front, back, host: p.filter((x, i) => !((i === 0 && front) || (i === p.length - 1 && back))).join('') };
 }
 
-const lettersOf = (text: string): string => (parts(text).host.match(LETTERS) ?? []).join('');
+export const lettersOf = (text: string): string => (parts(text).host.match(LETTERS) ?? []).join('');
 
 /**
  * The long dashes of one seated row that join. `units` are the row's units before `assertVowelPerNote` (after `foldClitics`);

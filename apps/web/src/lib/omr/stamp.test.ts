@@ -37,8 +37,13 @@ describe('READER_STAMP', () => {
 	/* Lane 105: a long dash between two syllables joins the word, so the same page sews different words. A scan kept under `underlay@6` is
 	   read again once. If it were left at 6, a scan kept before this build would keep «те» and «бя» apart for good. */
 	it('is the seventh underlay reader, the long dash that joins, and a scan kept under the sixth is stale', () => {
-		expect(UNDERLAY_READER).toBe('underlay@7');
 		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+underlay@6`);
+	});
+
+	/* Lane 188: a photograph's page is levelled before its words are cut. A photograph kept under `underlay@7` holds few of its words, or none. */
+	it('is the eighth underlay reader, the photograph levelled, and a scan kept under the seventh is stale', () => {
+		expect(UNDERLAY_READER).toBe('underlay@9');
+		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+underlay@7+${PAGE_INK}`);
 	});
 
 	it('carries the underlay reader: joining them re-reads every stored scan once', () => {
