@@ -22,6 +22,7 @@
  * WHEN IT FAILS: a chip shows [ʃː] with the toggle on doubled, or the paper shows [ˈvɑn nɑ] for ванна with no drag, or dragging
  * one half of бесшумно changes nothing. `geminate-letters.test.ts` pins these.
  */
+import { isModernVowelLetter } from '@ilya/dictionary';
 import { isLongPair, renderGeminates, splitLong, type GeminateNotation } from '@ilya/phonology';
 import type { SyllableData } from '@ilya/phonology';
 
@@ -41,7 +42,6 @@ interface LoggedWord {
 }
 
 const SIGN = /^[ьъ]$/i;
-const VOWEL = /^[аеёиоуыэюя]$/i;
 
 /** The word's letters, each with its share of the IPA; null where the log does not line up with the letters (numbers, symbols). */
 export function lettersOf(word: LoggedWord): Letter[] | null {
@@ -68,7 +68,7 @@ export function lettersOf(word: LoggedWord): Letter[] | null {
 	for (let i = 0; i + 1 < out.length; i++) {
 		const [a, b] = [out[i], out[i + 1]];
 		if (a.pairWith !== undefined || b.pairWith !== undefined || a.logIndex === b.logIndex) continue;
-		const halves = a.ipa === '' && !SIGN.test(a.char) && !VOWEL.test(a.char) ? splitLong(b.ipa) : null;
+		const halves = a.ipa === '' && !SIGN.test(a.char) && !isModernVowelLetter(a.char) ? splitLong(b.ipa) : null;
 		if (halves) [a.ipa, b.ipa] = halves; // бесшумно: ⟨с⟩ silent, ⟨ш⟩ [ʃː]
 		if (halves || isLongPair(a.ipa, b.ipa)) [a.pairWith, b.pairWith] = [i + 1, i];
 	}

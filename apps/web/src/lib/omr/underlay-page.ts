@@ -39,6 +39,7 @@ import { rowWordSpans, splitTokens } from './underlay-tokens';
 import type { Look } from './underlay-looks';
 import { barExtents, rowsFoot, bandFractions, type BandFractions, type BarExtent } from './kept-bands';
 import { markExtenderNotes, NO_EXTENDERS, type ExtenderArm, type ExtenderCounts } from './underlay-extender';
+import { repairMisreadVowels } from './misread-vowels';
 import { cutUnits, noVowelBoxes, type CutCounts, type VowelBoxCounts } from './underlay-units';
 import { sewWordsAndLeftOut, type LeftOutWord, type Word } from './underlay-words';
 import { dashJoins, type DashEntry, type DashRun } from './underlay-dash-join';
@@ -167,6 +168,8 @@ export interface UnderlayStats {
 		perSystem: { system: number; free: number; slurFree: number; units: number; slurReading: boolean; /** The extender marks were taken for the system (step 8b). */ extender?: boolean }[];
 		breaches: Breach[];
 	};
+	/** The letters `repairMisreadVowels` put right, each as the word was read and as it is now: for the console and the desk's measure. */
+	letterRepairs: { system: number; from: string; to: string }[];
 	/** Every long dash of the seated rows, judged (`underlay-dash-join.ts`), and the runs whose segments the dictionary refused to join: for the console only. */
 	longDashes?: { entries: DashEntry[]; runs: DashRun[] };
 }
@@ -268,6 +271,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 		vowelBoxes: noVowelBoxes(),
 		counted: { ownNote: [], manyVowels: { cut: [], merged: [] }, perSystem: [], breaches: [] },
 		longDashes: { entries: [], runs: [] },
+		letterRepairs: [],
 	};
 	const seats: Seat[] = [];
 	const sung: { id: number; continuation: boolean }[] = [];
@@ -316,7 +320,8 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 		const rescue = free.length > 0 && !read.some((p) => rowLanguage(p.words, seams.isWord) === 'russian') ? fallbackRow(read.map((p) => p.words), seams.isWord) : null;
 		for (const [r, row] of system.rows.entries()) {
 			stats.rows++;
-			const { tokens, spans, words } = read[r];
+			const { tokens } = read[r];
+			let { spans, words } = read[r];
 			stats.tokens += tokens.length;
 			if (r === rescue) stats.fallback++;
 			else if (rowLanguage(words, seams.isWord) !== 'russian') continue;
@@ -331,7 +336,14 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			}
 			if (seated) continue;
 			seated = true;
-			const cutRow = cutUnits(tokens, seams.cut);
+			// A misread letter that makes one vowel too many or too few is put right first, where the dictionary and the count of notes agree (`misread-vowels.ts`).
+			// Every way the slurs and the extender lines can be read is offered: a melisma the gate below will take is not a vowel short.
+			const readingsOfNotes = [notes, ext.notes].flatMap((list) => [list, list.map((n) => (n.inSlur ? { ...n, inSlur: false } : n))]).map((list) => freeNoteXs(list).length);
+			const letters = repairMisreadVowels(tokens, readingsOfNotes, seams.isWord);
+			stats.letterRepairs.push(...letters.repairs.map((x) => ({ system: s + 1, from: x.from, to: x.to })), ...letters.sewn.map((to) => ({ system: s + 1, from: 'two halves', to })));
+			spans = rowWordSpans(letters.tokens);
+			words = spans.map((w) => w.text);
+			const cutRow = cutUnits(letters.tokens, seams.cut);
 			const { counts } = cutRow;
 			// Where this row's boxes came from, counted for the row that is seated only: the split (`pageTokens`) and the cut (`cutUnits`).
 			for (const k of ['placed', 'fallbackNoMatch', 'fallbackNoVowel'] as const) stats.vowelBoxes[k] += read[r].boxes[k] + cutRow.boxes[k];

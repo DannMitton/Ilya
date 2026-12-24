@@ -14,10 +14,10 @@
  *
  * Pure: the dictionary and the engine are passed in, because `pipeline.ts` is the one file that imports the engine.
  */
+import { countModernVowelLetters } from '@ilya/dictionary';
 import type { SyllableData } from '@ilya/phonology';
 
 const HYPHEN = /[-‐‑]/u;
-const VOWELS = /[аеёиоуыэюя]/giu;
 /** Particles written after a hyphen. They take no stress and lean on the part before them. */
 export const PARTICLES = new Set(['то', 'ка', 'таки', 'де', 'от', 'тка']);
 /** First elements that take no stress and lean on the part after them: по-осеннему, во-первых, кое-какой, по-над. */
@@ -32,7 +32,7 @@ export interface CompoundPart {
 /** What is known of a part on its own: its letters as the page will print them, and its stress; null where it is no word. */
 export type ReadPart = (part: string) => { letters: string; stress: number } | null;
 
-export const vowelsIn = (letters: string): number => (letters.match(VOWELS) ?? []).length;
+export const vowelsIn = countModernVowelLetters;
 
 /** Two ё in one word: «Лёли-лёли». ё is always stressed, so such a word has two stresses whatever its dictionary entry says. */
 export const twoYo = (letters: string): boolean => (letters.match(/ё/giu) ?? []).length > 1;

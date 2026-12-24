@@ -58,6 +58,8 @@
  * not one sentence of Grayson's.
  */
 
+import { isModernVowelLetter } from '@ilya/dictionary';
+
 /** The shape of `GraysonEngine.lookupStress()`'s result that this module reads. */
 export interface ReflexiveLookup {
   lemma?: string;
@@ -66,7 +68,6 @@ export interface ReflexiveLookup {
   allEntries?: Array<{ lemma?: string; l?: string; pos?: string; p?: string }>;
 }
 
-const VOWELS = 'аеёиоуыэюя';
 
 /** Each entry's lemma and part of speech: every entry for a homograph, one otherwise. */
 function entriesOf(lookup: ReflexiveLookup): Array<{ lemma: string; pos: string }> {
@@ -107,5 +108,5 @@ export function reflexiveParticleAt(word: string, lookup: ReflexiveLookup | null
   if (w === 'вся') return -1;
   if (w.endsWith('юся')) return at;
   const before = w[at - 1];
-  return before !== undefined && !VOWELS.includes(before) ? at : -1;
+  return before !== undefined && !isModernVowelLetter(before) ? at : -1;
 }

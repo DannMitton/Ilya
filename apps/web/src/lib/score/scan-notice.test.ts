@@ -4,8 +4,10 @@
  * the unread bars said as Dann ratified them (EN and FR).
  */
 import { describe, expect, it } from 'vitest';
-import type { ParseWarning } from '@ilya/score-parser';
-import { barsText, noticeText, scanNotice, type IngestProvenance } from './ingestion/ingest';
+import { MusicXmlScoreParser, type ParseWarning, type ScoreParser } from '@ilya/score-parser';
+import { markUnreadPages } from '$lib/omr/unread-bars';
+import { parseXml } from './ingestion/mini-dom';
+import { barsText, ingestScoreFile, noticeText, scanNotice, type IngestDeps, type IngestProvenance } from './ingestion/ingest';
 
 const direct: IngestProvenance = { format: 'musicxml', via: 'direct' };
 const partly = (...bars: [number, number][]): ParseWarning => ({ code: 'words-partly-read', message: 'm', bars });
@@ -45,6 +47,19 @@ describe('scanNotice', () => {
 	});
 	it('keeps the wordless message where a score has both, and changes no other banner', () => {
 		expect(scanNotice([noLyrics, partly([1, 2])], direct, 'homr-musicxml-from-image', 'a.pdf')?.key).toBe('upload.banner.noLyricsScan');
+	});
+	it('names a page that was not read before anything else, one page or several', () => {
+		const lost = (...bars: [number, number][]): ParseWarning => ({ code: 'pages-not-read', message: 'm', bars });
+		expect(scanNotice([noLyrics, partly([1, 2]), lost([3, 3])], direct, 'homr-musicxml-from-image', 'a.pdf')).toEqual({ key: 'upload.banner.pageUnread', arg: '3' });
+		expect(scanNotice([lost([2, 3], [5, 5])], direct, 'homr-musicxml-from-image', 'a.pdf')).toEqual({ key: 'upload.banner.pagesUnread', arg: '2-3,5' });
+		expect(noticeText('upload.banner.pageUnread', 'en', '3')).toContain('page 3 of');
+		expect(noticeText('upload.banner.pagesUnread', 'fr', '2-3,5')).toContain('pages 2 à 3 et 5 de');
+	});
+	it('gets the pages from the file a reading wrote, so the message returns when the song is opened again', async () => {
+		const xml = (await import('node:fs')).readFileSync(new URL('../omr/fixtures/tch-1.musicxml', import.meta.url), 'utf8');
+		const parser: ScoreParser = { canParse: () => true, parse: (i) => new MusicXmlScoreParser().parse({ ...i, data: parseXml(i.data as string) as unknown as Document }) };
+		const out = await ingestScoreFile(new File([markUnreadPages(xml, [2])], 'a.musicxml'), { musicxmlParser: parser } as unknown as IngestDeps);
+		expect(out.ok && scanNotice(out.ingested.result.warnings, out.ingested.provenance, 'homr-musicxml-from-image', 'a.pdf')).toEqual({ key: 'upload.banner.pageUnread', arg: '2' });
 	});
 });
 
