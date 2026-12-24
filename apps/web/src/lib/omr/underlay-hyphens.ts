@@ -84,6 +84,7 @@ export function barsOf(crop: { width: number; height: number; data: Uint8Array; 
 	return bars;
 }
 
+const HYPHEN = /^[-–—‐‑]$/u;
 const LETTER = /[\p{L}\p{M}]/u;
 /** The marks that end a word in print; a hyphen is never read as one of them. */
 const ENDS_A_WORD = /[,;!?…]/u;
@@ -120,6 +121,10 @@ function hyphenInside(word: WordBox, bar: Bar): WordBox | null {
 	const marks: typeof symbols = [];
 	while (after.length > 0 && !LETTER.test(after[0].text)) marks.push(after.shift()!);
 	if (marks.some((m) => ENDS_A_WORD.test(m.text))) return null;
+	// The reader wrote this bar already, and one side of it has no vowel because its letters stand in two boxes («про-к» and «о»): its own mark stays.
+	const wide = bar.x1 - bar.x0 + 1;
+	const written = symbols.some((s) => HYPHEN.test(s.text) && s.x1 >= bar.x0 - wide && s.x0 <= bar.x1 + wide);
+	if (written && before.length > 0 && after.length > 0 && !(sings(before, -1) && sings(after, 1))) return word;
 	// Both sides of a hyphen are syllables. A piece with no vowel means that the letters' boxes are a letter out, so the piece goes over the bar;
 	// and a mark on its other side is this bar, which the reader has written already.
 	while (before.length > 0 && after.length > 0 && !sings(before, -1)) {

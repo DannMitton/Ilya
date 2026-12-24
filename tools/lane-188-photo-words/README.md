@@ -63,5 +63,25 @@ One scanned page (song 3, page 4) still stands one syllable under the base: a ro
 the photographs stay at 1,181, so the test's floor does no harm to photographs. When the two lanes meet in `seatPage`, `countedRow`, `most` (the scrap share),
 and `fallbackRow` must all be given the Cyrillic rows only.
 
+### The hyphens found in the picture (`underlay-hyphens.ts`)
+
+At `2a7b06c6`, 156 of the 632 words on photographs were wrong. Causes: letters misread, 59; every syllable right and the word split, 33, or run into its neighbour, 18;
+part of the word not seated, 18; nothing seated, 16; other text among it, 12. The split and the run-together words, 51 together, are nearly all a printed hyphen the word reader skipped or
+took for a dash, a period, or a colon. The hyphen is plain in the row's ink, so it is now found there.
+
+Measured on lane 196's merge (`8015c8e6`, which holds `2a7b06c6`), alone and with this added:
+
+| | read right | on right note | whole words |
+|---|---|---|---|
+| 42 photographs, `8015c8e6` | 1,181 of 1,291 | 1,153 | 476 of 632 |
+| 42 photographs, with the hyphens | 1,185 | 1,158 | 518 (82.0 %) |
+| 16 scanned pages, `8015c8e6` | 421 of 455 | 404 | 186 of 234 |
+| 16 scanned pages, with the hyphens | 423 | 408 | 198 (84.6 %) |
+| 3 simulated photographs, other prints, `8015c8e6` | 110 of 123 | 100 | 43 of 61 |
+| the same, with the hyphens | 110 | 100 | 44 |
+
+One photograph lost a syllable (IMG_6487, 33 to 32), and one word is newly wrong («бы» on IMG_6503). The size limits of a hyphen were chosen on the 42 photographs. The gain on the prints
+never tuned on is one word of 61, so the gain on the photographs says little yet about other editions.
+
 Limits: the 42 photographs are one edition, and the settings were chosen on them. The transcriptions of pages 22 to 45 are drafts that Dann has not proofed.
 Not measured: Safari, a real iPhone, and real photographs of other editions.

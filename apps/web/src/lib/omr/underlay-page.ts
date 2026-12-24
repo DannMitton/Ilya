@@ -270,6 +270,14 @@ export function pageTokens(row: RowLayout, words: readonly WordBox[], boxes?: Vo
 }
 
 /**
+ * The row's words without the hyphens found in its picture, for telling the row's language and never for seating. A hyphen joins the pieces of a
+ * word that the row's edge cut short («о за рен» is «озарен»), which no dictionary holds, and a row must not stop being Russian for that.
+ */
+export function looseWords(row: RowLayout, words: readonly WordBox[]): string[] {
+	return row.bars?.length ? rowWordSpans(pageTokens({ ...row, bars: undefined }, words)).map((w) => w.text) : [];
+}
+
+/**
  * The page's words from its layout and the reader's answer for each row
  * (`reads[id]`, the boxes of the row `id`).
  */
@@ -320,12 +328,18 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			const boxes = noVowelBoxes();
 			const tokens = pageTokens(row, reads[row.id] ?? [], boxes);
 			const spans = rowWordSpans(tokens);
-			return { tokens, spans, words: spans.map((w) => w.text), boxes };
+			const loose = looseWords(row, reads[row.id] ?? []);
+			return { tokens, spans, words: spans.map((w) => w.text), loose, boxes };
 		});
 		// A ROW IN ANOTHER SCRIPT IS NOT READ (row 227, `underlay-script.ts`): neither Russian nor a candidate of the fallback. The first
 		// Russian row of those that stay is the one seated, as before.
 		const cyrillic = cyrillicRows(system.rows.map((row) => reads[row.id] ?? []));
 		const isRussian = (r: number): boolean => cyrillic[r] && rowLanguage(read[r].words, seams.isWord) === 'russian';
+		/** The first row that is Russian without the hyphens found in its picture, or null. Asked last. */
+		const looselyRussian = (): number | null => {
+			const r = read.findIndex((p, i) => cyrillic[i] && rowLanguage(p.loose, seams.isWord) === 'russian');
+			return r < 0 ? null : r;
+		};
 		// The extender marks are CANDIDATES (step 8b): `ext` holds them, `notes` does not. They are taken below, after the units exist,
 		// for a system where they bring the free notes and the syllable units to equal and nothing else does (the slur gate's rule,
 		// Dann 2026-10-20 03:37), and for no other. `notes` is the layout's, which the extender has not touched.
@@ -352,7 +366,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 		const free = freeNoteXs(tiesOnly);
 		// Only where no row is Russian, and the system has a note to seat on: the row the dictionary sews into words.
 		const rows = read.map((p, r) => (cyrillic[r] ? p.words : [])); // a row in another script is no candidate, and no measure of a scrap
-		const rescue = free.length > 0 && !read.some((_, r) => isRussian(r)) ? (fallbackRow(rows, seams.isWord) ?? countedRow(rows, read.map((p) => p.tokens.filter((t) => VOWEL.test(t.text)).length), free.length, seams.isWord)) : null;
+		const rescue = free.length > 0 && !read.some((_, r) => isRussian(r)) ? (fallbackRow(rows, seams.isWord) ?? countedRow(rows, read.map((p) => p.tokens.filter((t) => VOWEL.test(t.text)).length), free.length, seams.isWord) ?? looselyRussian()) : null;
 		// A scrap of a slur or a tempo mark can read as one word the dictionary holds, and stand above the words themselves (lane 188).
 		const most = Math.max(0, ...rows.map((w) => knownWords(w, seams.isWord)));
 		for (const [r, row] of system.rows.entries()) {
