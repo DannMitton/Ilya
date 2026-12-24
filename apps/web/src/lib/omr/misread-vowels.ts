@@ -32,7 +32,7 @@ import { countVowelLetters, VOWEL_LETTER } from '@ilya/dictionary';
 import type { Token } from './underlay-seat';
 import { rowWordSpans } from './underlay-tokens';
 import { wordKnown } from './underlay-language';
-import { endsWord } from './underlay-words';
+import { colonsAsStops, endsWord } from './word-ends';
 import RUNS from './letter-runs.json';
 
 const LETTER = /\p{L}/u;
@@ -247,7 +247,7 @@ function readings(tokens: readonly Token[], at: readonly At[], word: string, opt
  * agree with any of them. `sewn` is the words `sewHalves` made of two halves.
  */
 export function repairMisreadVowels(tokens: readonly Token[], free: number | readonly number[], isWord: (word: string) => boolean): { tokens: Token[]; repairs: LetterRepair[]; sewn: string[] } {
-	const { tokens: whole, sewn } = sewHalves(tokens, isWord);
+	const { tokens: whole, sewn } = sewHalves(colonsAsStops(tokens), isWord);
 	let now = whole;
 	const repairs: LetterRepair[] = [];
 	const counts = typeof free === 'number' ? [free] : free;

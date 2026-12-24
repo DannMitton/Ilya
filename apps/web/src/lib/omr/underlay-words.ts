@@ -21,6 +21,7 @@
  */
 import { VOWEL_LETTER } from '@ilya/dictionary';
 import type { Seat } from './underlay-seat';
+import { endsWord } from './word-ends';
 
 export type Syllabic = 'single' | 'begin' | 'middle' | 'end';
 
@@ -66,23 +67,6 @@ export interface LeftOutWord {
 const HYPHEN_AT_START = /^[-–—‐‑]/u;
 const HYPHEN_AT_END = /[-–—‐‑]$/u;
 const HYPHENS_AT_ENDS = /^[-–—‐‑]+|[-–—‐‑]+$/gu;
-
-/** The marks that end a word in print. A full stop is not one by itself: see `endsWord`. */
-const ENDS_A_WORD = /[,;:!?…»)]/u;
-/** What stands after the last letter. */
-const AFTER_LETTERS = /(?<=\p{L}\p{M}*)[^\p{L}\p{M}]+$/u;
-
-/**
- * Does the print end a word between these two texts, whatever hyphen was seen there? The ONE rule for it, used where syllables are sewn
- * (`sewWords`) and where lost halves are rejoined (`misread-vowels.ts`): «рѣчь,» + «груст» is two words, not one sung [rʲedʒʲɡrus], and
- * «люблю, как» holds no «люка». A comma or another mark of `ENDS_A_WORD` ends a word. A full stop ends one only where a capital
- * follows: before a small letter it is a speck («ка.» + «чать») or a hyphen misread («встре . чал»). (Song trial, 2026-12-24:
- * Tchaikovsky op. 38 no. 3, Borodin's «Спящая княжна».)
- */
-export function endsWord(before: string, after: string): boolean {
-	const marks = AFTER_LETTERS.exec(before)?.[0] ?? '';
-	return ENDS_A_WORD.test(marks) || (marks.includes('.') && /^\p{Lu}/u.test(after));
-}
 
 /** What was read last in the open word: its last syllable, or the syllable no note took after it. */
 function lastText(word: Word | null, open: Syllable[]): string {

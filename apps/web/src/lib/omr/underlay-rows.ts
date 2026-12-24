@@ -66,6 +66,11 @@ export const MERGE_GAP = 0.3;
 export const MIN_ROW = 0.4;
 /** Padding on each side of a row's core, in staff spaces. */
 export const PAD = 0.3;
+/**
+ * The same on a photograph (lane 188). Its ink is thin and grey at the top of a letter, so the core starts lower and `PAD`
+ * cuts the arm off «б», which is then read «о». Measured on photographs only, so a scan keeps `PAD`.
+ */
+export const PHOTO_PAD = 0.5;
 /** A core taller than this many staff spaces is looked at for a valley. */
 export const SPLIT_ABOVE = 1.6;
 /** A valley is not searched this close, in staff spaces, to either end of a core. */
@@ -157,9 +162,9 @@ function splitAtValleys(profile: number[], from: number, to: number, space: numb
 /**
  * The text rows of a band, top to bottom. `staffSpace` is the staff space of
  * the voice staff above the band, in the band's pixels. Band rows count from 0
- * at the band's top.
+ * at the band's top. `pad` is in staff spaces.
  */
-export function cutRows(band: GreyBandLike, staffSpace: number): RowBox[] {
+export function cutRows(band: GreyBandLike, staffSpace: number, pad = PAD): RowBox[] {
 	const profile = inkProfile(band, staffSpace);
 	const lineMin = LINE_SHARE * band.width;
 	const on = profile.map((count) => count > lineMin);
@@ -182,8 +187,8 @@ export function cutRows(band: GreyBandLike, staffSpace: number): RowBox[] {
 			while (z >= a && !on[z]) z--;
 			if (a > to) continue;
 			rows.push({
-				y0: Math.max(0, Math.trunc(a - PAD * staffSpace)),
-				y1: Math.min(band.height, Math.trunc(z + 1 + PAD * staffSpace)),
+				y0: Math.max(0, Math.trunc(a - pad * staffSpace)),
+				y1: Math.min(band.height, Math.trunc(z + 1 + pad * staffSpace)),
 				core: [a, z],
 			});
 		}

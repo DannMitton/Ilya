@@ -34,6 +34,7 @@ import { pianoAlonePages } from './join-pages';
 import { NBSP } from './underlay-clitics';
 import type { UnderlayPage } from './underlay-page';
 import { measureCount, voiceNotes } from './underlay-prepare';
+import { writeNaturals } from './natural-signs';
 import { writeLyrics } from './underlay-words';
 import { mergeRanges, type BarRange } from './unread-bars';
 import type { KeptSystem, SystemWhy } from './kept-bands';
@@ -87,7 +88,9 @@ const whyOf = (why: string | null): SystemWhy => (why === null ? null : why === 
  * @param scanPages the 0-based page of the stored scan each of `xmls` came from (a cover left out of the song makes them differ
  * from the pages' own order); absent, the pages' own order.
  */
-export function applyUnderlay(xmls: readonly string[], pages: readonly (UnderlayPage | null)[], scanPages?: readonly number[]): SongUnderlay {
+export function applyUnderlay(read: readonly string[], pages: readonly (UnderlayPage | null)[], scanPages?: readonly number[]): SongUnderlay {
+	// The printed naturals homr missed on a photograph are written first, whether or not the page's words are.
+	const xmls = read.map((xml, i) => writeNaturals(xml, pages[i]?.naturals ?? []));
 	const unseated = pages.reduce((n, p) => n + (p?.stats.unseated ?? 0), 0);
 	const alone = pianoAlonePages(xmls);
 	// The count of bars on every earlier page: a page's bar plus this is the song's bar.
