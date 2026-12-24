@@ -12,6 +12,9 @@
  * the page draws. Before lane 161 it did exactly that, and the extra ː pushed the host's syllables out of line: с шумом printed
  * [ˈʃu umʌm], из жизни [i ˈʒɨzʲ ʲɲi].
  *
+ * The left word records `mergedFinal` ({ before }), so that its last letter's card shows no sound of its own and names the cluster,
+ * as ⟨с⟩ does inside бесшумно. Before lane 202 the card still showed [s] for a sound the line had given to the next word.
+ *
  * Where the right word's consonant is already long (нос жжёт, ʒʒ), the left final is absorbed and nothing is added. DESK INFERENCE:
  * Grayson gives no such example; a triple [ʒʒʒ] is not a Russian consonant.
  *
@@ -43,6 +46,7 @@ export function mergeSibilants(left: BoundaryWord, right: BoundaryWord, leftFina
     right.ipaSurface = stress + long + after;
     right.mergedInitial = { from: rightInitial, to: long };
   }
+  left.mergedFinal = { before: rightInitial === 'ʃ' ? 'ш' : 'ж' }; // both letters' cards name the cluster (apps/web voicing-log.ts)
   left.skipFinalDevoicing = true;
   return true;
 }

@@ -16,6 +16,7 @@ import { lexicalSoftRIndices } from './lexical-r';
 import { annotatePalatalization, computePalatalization, softAt } from './palatalization';
 import { SHCHA_CLUSTERS } from './shcha-clusters'; import { isVelarAdjective } from './velar-adjectival'; import { yoStress } from './yo-stress';
 import { lexicalExceptionVowelIndex } from './lexical-exception'; import { lexicalGk } from './lexical-gk';
+import { followVoicing } from './log-assimilation';
 import { reflexiveParticleAt } from './reflexive';
 import { silentLetters } from './consonant-deletion'; import { softenPrepositionFinals } from './cross-word-palatalization'; import { chaReduced, isAyaSuffixVowel } from './unstressed-a-endings'; import { adjustLongClusters, LONG_CLUSTERS } from './long-clusters'; import { appendixFHard, appendixFNoGlide, appendixFPlainL, appendixFSilent, appendixFVowel } from './appendix-f'; import { agaAspirate, chnAsShn, CHTO_DERIVATIVES, commonExceptionHard, commonExceptionSilent, commonExceptionSoft, commonExceptionVowel, commonExceptionVowelName } from './common-exceptions';
 import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2'; import { applyCrossWordI } from './cross-word-i'; import { findYoSpelling, yieldsToYo } from './yo-restoration'; import { affricatePrepositionFinal, mergeSibilants } from './sibilant-merger'; import { renderGeminates } from './geminate-notation';
@@ -1550,39 +1551,7 @@ export const GraysonEngine = {
       }
     }
 
-    // The log was built before assimilation, so consonant entries may have stale IPA
-    transcriptionLog.forEach(entry => {
-      if (entry.features?.type === 'consonant') {
-        const originalIpa = entry.ipa;
-        // Check if this consonant was devoiced
-        if (this.voicedToVoiceless[originalIpa]) {
-          // Look at what's in the syllable data to see if it changed
-          const sylData = syllableData[entry.syllableIndex];
-          if (sylData && !sylData.ipa.includes(originalIpa)) {
-            // The original voiced consonant is not in the syllable anymore
-            // Check if the devoiced version is there
-            const devoiced = this.voicedToVoiceless[originalIpa];
-            if (sylData.ipa.includes(devoiced)) {
-              entry.ipa = devoiced;
-              entry.features.voicingAssimilation = true;
-              entry.features.devoiced = true;
-            }
-          }
-        }
-        // Check if this consonant was voiced
-        if (this.voicelessToVoiced[originalIpa]) {
-          const sylData = syllableData[entry.syllableIndex];
-          if (sylData && !sylData.ipa.includes(originalIpa)) {
-            const voiced = this.voicelessToVoiced[originalIpa];
-            if (sylData.ipa.includes(voiced)) {
-              entry.ipa = voiced;
-              entry.features.voicingAssimilation = true;
-              entry.features.voiced = true;
-            }
-          }
-        }
-      }
-    });
+    followVoicing(transcriptionLog, syllableData, this.voicelessToVoiced, this.voicedToVoiceless); // the log was built before voicing (log-assimilation.ts)
     // Lane 166: settle each voiced log entry against its agent, so the card names it (voicing-agent.ts).
     settleVoicingAgents(transcriptionLog, cleanWord, this.voicelessToVoiced, this.voicedToVoiceless);
     // Final consonant devoicing (Grayson Ch. 4 Sec. 4, pp. 199-202)
