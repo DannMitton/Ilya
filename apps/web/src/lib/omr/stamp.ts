@@ -53,6 +53,7 @@ export const OMR_MODEL = '465';
  * syllables joins the word where the print and the dictionary both witness it (`underlay-dash-join.ts`), a tie going to the joined word
  * (DESK RULING 2026-12-04; `underlay@7` had not shipped, so it was kept); a reading kept as `underlay@6` is read again once. `underlay@8` is lane 196, row 227: a row in another script than Cyrillic is never
  * seated (`underlay-script.ts`), so a German or Italian line written under the notes by `underlay@7` is read again once.
+ * The same version folds verses written out as their own systems into one music (`written-verses.ts`).
  */
 export const UNDERLAY_READER = 'underlay@8';
 

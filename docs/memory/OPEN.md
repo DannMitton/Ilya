@@ -5036,6 +5036,17 @@ Built from the file's own French: sentences one and three are his ratified Frenc
 
 **The occasion, and the desk looked at the page itself** (`CONTRACT.md` section 0.3): page 4 of `~/Downloads/IMSLP952372-PMLP60466-Nightingale.pdf`, Jurgenson's 1901 Alyabyev «Соловей», read by eye 2026-11-25. Ilya's strophic machinery is built on repeats and voltas; this print has neither.
 
+### BUILT 2026-12-24, lane 196 (`cloud-lane-196`). Not yet checked by the desk
+
+`apps/web/src/lib/omr/verse-labels.ts` reads the labels and knows the bracketed line; `written-verses.ts` folds the verses. Steps 1 to 4 and 6 are built as written. Step 5 is QUEUE row 227: the Russian line is transcribed, and drawing the other line is not built.
+
+- **How it goes.** Once the pages are joined, the systems whose music comes again are found, the margin left of each is read, and the bars from label to label are the verses. Where each later verse carries the first one's opening music, the song becomes that music with a numbered lyric line for each verse and a repeat. MELODY's own strophic code then prints, labels, and tags the verses.
+- **Measured on page 4 of the Nightingale, whole page, in the app:** seven of seven labels read; seven verses of 16 bars, refrain bars 17 to 33 after each. The bracketed line is found under five of the six later verses (row reads of the same page, taken outside the app).
+- **DESK DEFAULTS, his to strike:** the mark counts where half of the later verses or more end with one; the music is the same where nine pitches in ten and eight lengths in ten agree and every bar has as many notes; a verse whose rhythm the composer varied is left as printed.
+- **Left as printed, with a line in the console:** labels out of order, music that differs, a repeat printed inside a verse, or a bar where the first verse has words and no later verse has. The last would show verse 1's words under a later verse.
+- **What it costs.** LYRICS then holds verse 1 and the refrain, as for every strophic song Ilya reads. Each later verse's words are in MELODY only, so they cannot be corrected in LYRICS. The strip of the scan shown for a bar is verse 1's.
+- **The «7» over the closing bar of verse 1 is a rest of seven bars.** homr reads it as one bar.
+
 ### What the page prints
 
 - **Sixteen staves, no piano.** A voice staff alone in every system.

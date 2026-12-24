@@ -48,6 +48,8 @@ import { markOtherLines } from './other-lines';
 import { markExtenders } from './extend-convention';
 import { markCarriedWords, type SongCarried } from './carried-words';
 import type { KeptSystem } from './kept-bands';
+import { marginOf, readMarginsInBrowser, verseLabel, type ReadMargins } from './verse-labels';
+import { foldVerses, recurringStarts, verseBlocks } from './written-verses';
 import { choosePathFor, type GpuLike, type PathChoice, type PreferredBackend } from './path-choice';
 import { describeError } from './underlay-reader';
 import { readBytesFor } from './model-bytes';
@@ -113,6 +115,8 @@ export interface ReaderDeps {
 	metres?: ReadMetres;
 	/** Reads the words printed under a page's voice staff (`underlay-page.ts`). Absent: the song is joined without words, as before N.135. Wired only with the hidden switch on. */
 	underlay?: ReadUnderlay;
+	/** Reads the margins left of a page's staves, for the labels of written-out verses (`verse-labels.ts`). Absent: such a song is left as printed. */
+	margins?: ReadMargins;
 }
 
 /** A recognizer, with why it is not on WebGPU if it was not asked to be. */
@@ -277,6 +281,40 @@ export interface Reader {
 }
 
 const WASM: PreferredBackend = 'wasm-threads';
+
+/**
+ * Verses written out as their own systems, made one music with numbered verses (`written-verses.ts`). The margins of the systems whose
+ * music comes again are read, page by page. Never rejects: where the margins cannot be read, the song stays as printed.
+ */
+async function foldWrittenVerses(
+	xml: string,
+	systems: KeptSystem[],
+	marks: ReadonlySet<number>,
+	song: readonly { image: Blob; scanPage: number; boxes?: readonly StaffBoxLike[] }[],
+	read: ReadMargins,
+): Promise<{ xml: string; systems: KeptSystem[] }> {
+	try {
+		const labels = new Map<number, { verse: number | null }>();
+		const starts = recurringStarts(xml, systems);
+		for (const page of song) {
+			const at = starts.flatMap((i) => {
+				const margin = systems[i].page === page.scanPage + 1 && marginOf(systems[i], page.boxes ?? []);
+				return margin ? [{ i, margin }] : [];
+			});
+			if (at.length === 0) continue;
+			(await read(page.image, at.map((a) => a.margin))).forEach((text, k) => {
+				const label = verseLabel(text);
+				if (label) labels.set(at[k].i, label);
+			});
+		}
+		const folded = foldVerses(xml, systems, verseBlocks(systems, labels, marks));
+		if (folded.line) console.info(`[omr] verses: ${folded.line}`);
+		return folded;
+	} catch (err) {
+		console.info(`[omr] verses: the margins were not read (${describeError(err)})`);
+		return { xml, systems };
+	}
+}
 
 /**
  * One page's underlay read, which never rejects: a reader that throws answers
@@ -470,6 +508,7 @@ export function makeReader(deps: ReaderDeps): Reader {
 		let otherLines = false;
 		let carried: SongCarried | undefined;
 		let bands: KeptSystem[] | undefined;
+		let marks: number[] = [];
 		if (deps.underlay) {
 			const applied = applyUnderlay(pages, await Promise.all(song.map((p) => p.underlay)), song.map((p) => p.scanPage));
 			bands = applied.systems;
@@ -477,6 +516,7 @@ export function makeReader(deps: ReaderDeps): Reader {
 			pages = applied.xmls;
 			unreadBars = applied.unreadBars;
 			otherLines = applied.otherLines;
+			marks = applied.marks;
 			carried = applied.carried;
 		}
 		let musicXml: string;
@@ -492,6 +532,7 @@ export function makeReader(deps: ReaderDeps): Reader {
 			const marked = markCarriedWords(musicXml, carried); // and so do the words no note took (`carried-words.ts`)
 			musicXml = marked.xml;
 			if (marked.line) console.info(`[omr] underlay: ${marked.line}`);
+			if (deps.margins && bands) ({ xml: musicXml, systems: bands } = await foldWrittenVerses(musicXml, bands, new Set(marks), song, deps.margins));
 		} catch (err) {
 			return { ok: false, error: 'join_failed', log: message(err) };
 		}
@@ -537,6 +578,7 @@ const reader = makeReader({
 		typeof Worker !== 'undefined' && typeof OffscreenCanvas !== 'undefined'
 			? (image, xml, staves) => import('./underlay-client').then(({ readUnderlayInWorker }) => readUnderlayInWorker(image, xml, staves))
 			: undefined,
+	margins: typeof OffscreenCanvas === 'undefined' ? undefined : readMarginsInBrowser,
 });
 
 /**
