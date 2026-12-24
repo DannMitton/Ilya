@@ -21,6 +21,7 @@
 import type { BilingualGloss, GlossLanguage, StressDictionary, DictionaryEntry } from './types';
 import { CURATED_GLOSSES } from './curated-glosses';
 import { CURATED_FORM_GLOSSES } from './curated-form-glosses';
+import { LIBRARY_GLOSSES } from './library-glosses';
 import { normalizePoetic } from './poetic-normalizer';
 
 // ---------------------------------------------------------------------------
@@ -523,6 +524,10 @@ export function formatGlossWithSource(
     return plain(extractGloss(CURATED_GLOSSES.get(lemma.toLowerCase())!, language));
   }
 
+  // Lane 187: the headword's reviewed opening meaning, for every form without a meaning of its own.
+  const opening = openingGloss(gloss, lemma, word);
+  if (opening) return { text: extractGloss(opening, language), machine: isMachine(opening, language) };
+
   // Keep raw English gloss for lemma extraction (grammatical patterns
   // and Cyrillic lemma references are always in English from kaikki.org)
   const rawEnglishGloss =
@@ -579,6 +584,22 @@ export function formatGlossWithSource(
 
   // Clean, semantic gloss — truncate to 5 words max for PDF display
   return { text: truncateGloss(cleanedGloss, 5), machine: isMachine(gloss, language) };
+}
+
+/**
+ * Lane 187: the LIBRARY_GLOSSES entry that speaks for this form, or undefined. It speaks for the headword itself, and
+ * for a form whose own English is its headword's or only a grammar label. A form with a meaning of its own keeps it:
+ * тучка, "cloudlet", beside туча; стать, "build", beside стать, "to become"; ласок, "weasel", beside ласка.
+ */
+function openingGloss(gloss: string | BilingualGloss | null | undefined, lemma: string | null | undefined, word: string | null | undefined): BilingualGloss | undefined {
+  const key = (lemma || word || '').toLowerCase();
+  const opening = LIBRARY_GLOSSES.get(key);
+  if (!opening) return undefined;
+  const own = extractGloss(gloss, 'en');
+  if (opening.all || !own || isGrammatical(extractCleanGloss(own))) return opening;
+  const entry = _dictionary[key];
+  const head = Array.isArray(entry) ? entry.find((e) => (e.l ?? '').toLowerCase() === key) : entry;
+  return head && extractGloss(head.gloss ?? head.g, 'en') === own ? opening : undefined;
 }
 
 /** The French of this gloss object is machine-translated (its entry carries `t`). */

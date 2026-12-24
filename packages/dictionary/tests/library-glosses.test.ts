@@ -1,0 +1,63 @@
+/**
+ * Lane 187: the meaning a headword opens on. One reviewed gloss per headword, for every form that has no meaning of
+ * its own. Evidence for each word: docs/sessions/table-lane-187-opening-meanings_r1_2026-12-24.md.
+ */
+import { describe, it, expect, beforeAll } from 'vitest';
+import { formatGlossWithSource, setGlossDictionary, CURATED_FORM_GLOSSES, CURATED_GLOSSES, LIBRARY_GLOSSES } from '../src';
+
+const entry = (en: string, fr: string, p: string, l: string) => ({ s: 0, p, l, g: { en, fr } }) as any;
+const page = (e: any, word: string, lang: 'en' | 'fr', curated = true) => formatGlossWithSource(e.g, e.p, e.l, word, lang, curated);
+
+const caress = entry('caress, endearment', 'belette', 'noun', 'ласка');
+const cloud = entry('rain cloud; dark,…', 'nuage de pluie,…', 'noun', 'туча');
+const deaf = entry('deaf', 'sourd', 'adj', 'глухой');
+const stand = entry('to stand', 'se mettre à,…', 'verb', 'стать');
+
+describe('LIBRARY_GLOSSES', () => {
+  beforeAll(() => setGlossDictionary({ ласка: caress, туча: cloud, стать: stand, глухой: deaf } as any));
+
+  it('speaks for the headword and its forms, in both languages', () => {
+    expect(page(caress, 'ласка', 'fr').text).toBe('caresse');
+    expect(page(caress, 'ласкою', 'fr').text).toBe('caresse');
+    expect(page(cloud, 'тучами', 'en').text).toBe('cloud, storm cloud');
+    expect(page(stand, 'стал', 'en').text).toBe('to become, to begin');
+    expect(page(stand, 'стал', 'fr').text).toBe('devenir, se mettre à');
+  });
+
+  it('speaks for a form whose own gloss is only a grammar label, or missing', () => {
+    expect(page(entry('comparative degree of ти́хий', '', 'adj', 'тихий'), 'тише', 'en').text).toBe('quiet, still');
+    expect(formatGlossWithSource('', 'noun', 'туча', 'тучею', 'fr').text).toBe('nuage, nuée');
+  });
+
+  it('leaves a form its own meaning: another word, or a derived one', () => {
+    expect(page(entry('build', 'stature', 'noun', 'стать'), 'статью', 'en').text).toBe('build');
+    expect(page(entry('diminutive of струя́: trickle', 'filet', 'noun', 'струя'), 'струйка', 'en').text).toBe('trickle');
+  });
+
+  it('lets the exact-form glosses come first', () => {
+    expect(page(entry('wicked, evil,…', 'mal', 'adj', 'злой'), 'зло', 'en').text).toBe('evil');
+    expect(page(cloud, 'тучка', 'fr').text).toBe('petit nuage');
+  });
+
+  it('keeps the circled T on French that is a machine translation', () => {
+    expect(page(deaf, 'глухом', 'fr')).toEqual({ text: 'sourd, reculé', machine: true });
+    expect(page(caress, 'ласки', 'fr').machine).toBe(false);
+  });
+
+  it('leaves the everyday words that wait on a ruling as they were', () => {
+    for (const w of ['месяц', 'образ', 'доля', 'чистый', 'нога']) expect(LIBRARY_GLOSSES.has(w), w).toBe(false);
+  });
+
+  it('keeps every gloss within the page column, and no key in two lists', () => {
+    for (const [k, g] of LIBRARY_GLOSSES) {
+      expect(k).toBe(k.toLowerCase());
+      for (const text of [g.en, g.fr]) {
+        expect(text, k).toBe(text.trim());
+        expect(text.length, k).toBeGreaterThan(0);
+        expect(text.length, `${k} ${text}`).toBeLessThanOrEqual(20);
+      }
+      expect(CURATED_GLOSSES.has(k), k).toBe(false);
+      expect(CURATED_FORM_GLOSSES.has(k), k).toBe(false);
+    }
+  });
+});

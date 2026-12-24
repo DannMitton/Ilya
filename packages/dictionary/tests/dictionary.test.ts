@@ -38,6 +38,7 @@ const TEST_DICTIONARY = {
   силок: { stress: 1, gloss: 'snare, trap', pos: 'noun', lemma: '' },
   // Grammatical lemma (should NOT be returned by getLemmaGloss)
   бежать: { stress: 1, gloss: 'inflection of лететь', pos: 'verb', lemma: 'лететь' },
+  мчаться: { stress: 0, gloss: 'inflection of нестись', pos: 'verb', lemma: 'нестись' },
   // Homograph (array entry)
   замок: [
     { stress: 0, gloss: 'castle', pos: 'noun', lemma: '' },
@@ -676,9 +677,9 @@ describe('formatGlossForDisplay', () => {
     });
 
     it('returns empty when lemma fallback finds no semantic gloss', () => {
-      // бежать's gloss is itself grammatical — no semantic gloss available
+      // мчаться's gloss is itself grammatical, and it has no library gloss (бежать has one, lane 187)
       expect(
-        formatGlossForDisplay('inflection of бежать', null, 'бежать', null, 'en')
+        formatGlossForDisplay('inflection of мчаться', null, 'мчаться', null, 'en')
       ).toBe('');
     });
 

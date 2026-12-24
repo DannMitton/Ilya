@@ -49,6 +49,7 @@ export {
 // Curated glosses
 export { CURATED_GLOSSES } from './curated-glosses';
 export { CURATED_FORM_GLOSSES } from './curated-form-glosses';
+export { LIBRARY_GLOSSES } from './library-glosses';
 
 // Cyrillic display helpers
 export {

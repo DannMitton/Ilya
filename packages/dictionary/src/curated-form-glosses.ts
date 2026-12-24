@@ -207,4 +207,27 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['широко', { en: 'widely', fr: 'largement' }],  // FR: generally; adverb means widely
   ['ширь', { en: 'expanse', fr: 'vaste étendue' }],  // EN: to widen; noun means expanse
   ['ярка', { en: 'bright', fr: 'éclatant' }],  // FR: ewe lamb; means bright
+  // Lane 187: forms of the poem library's most-sung headwords. Evidence: docs/sessions/table-lane-187-*.md.
+  ['зло', { en: 'evil', fr: 'mal' }],  // EN and FR: adjective; the noun means evil
+  ['зла', { en: 'evil', fr: 'mal' }],  // The noun, evil, in every library line
+  ['злу', { en: 'evil', fr: 'mal' }],  // The noun, as зла
+  ['зол', { en: 'evil', fr: 'mal' }],  // Genitive plural of зло in most library lines
+  ['ласок', { en: 'caress, endearment', fr: 'caresse' }],  // EN: weasel; poems mean caresses
+  ['косичка', { en: 'plait, pigtail', fr: 'tresse' }],  // FR: scythe
+  ['тучка', { en: 'little cloud', fr: 'petit nuage' }],  // EN truncated: cloudlet, small
+  ['светик', { en: 'darling', fr: 'chéri' }],  // Term of endearment; EN truncated: Used as a term of
+  ['ребята', { en: 'lads, fellows', fr: 'les gars' }],  // Address to soldiers or friends, not children
+  ['пускай', { en: 'let', fr: 'que' }],  // Particle, as пусть; not to let go
+  ['прощай', { en: 'farewell', fr: 'adieu' }],  // The parting word, not to forgive
+  ['прощайте', { en: 'farewell', fr: 'adieu' }],  // The parting word, not to forgive
+  ['смотри', { en: 'to look, to gaze', fr: 'regarder' }],  // EN: "see, v., q.v., refer"
+  ['чти', { en: 'to honor, to revere', fr: 'honorer' }],  // Imperative of чтить; EN: to read
+  ['милу', { en: 'dear/sweet', fr: 'cher/doux' }],  // EN: angular mil; the short adjective милый
+  ['горько', { en: 'bitterly', fr: 'amèrement' }],  // Adverb, as легко
+  ['светила', { en: 'luminary, star', fr: 'astre' }],  // EN: to shine; the noun, as светило
+  ['больше', { en: 'more', fr: 'plus' }],  // EN: big; comparative of много
+  ['лучше', { en: 'better', fr: 'mieux' }],  // EN: good; comparative
+  ['лучший', { en: 'best', fr: 'meilleur' }],  // EN: good; superlative
+  ['скорей', { en: 'quickly', fr: 'vite' }],  // EN: fast; the adverb of haste
+  ['скорее', { en: 'quickly', fr: 'vite' }],  // EN: fast; the adverb of haste
 ]);
