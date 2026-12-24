@@ -6,7 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Measure, ParsedScore, Pitch, VocalLineEvent, VoiceProfileSnapshot } from '@ilya/score-parser';
 import { stringKeys, t } from '$lib/i18n';
-import { buildInsights, verdictLine } from './insights';
+import { buildInsights } from './insights';
+import { verdictLine } from './verdict';
 import { joinList } from '$lib/phrasing';
 import { singerBlocks, type BlockInputs, type Block } from './singer-blocks';
 import type { KeyWords } from './key-lines';

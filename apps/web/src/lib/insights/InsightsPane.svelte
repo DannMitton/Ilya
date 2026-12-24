@@ -60,17 +60,10 @@
 	import { sungReading, sungWatchList, verseBars } from '$lib/analysis/sung-reading';
 	import { placeholderLine, placeholderVowels } from '$lib/analysis/placeholder-line';
 	import { pitchName } from '$lib/voice/note-picker';
-	import {
-		buildInsights,
-		formatSeconds,
-		formatSecondsFine,
-		formatTempo,
-		secondsPerQuaver,
-		verdictLine,
-		printsNoFindingsLine,
-		type PhonationSection,
-		type SungKey,
-	} from '$lib/insights/insights';
+	import { buildInsights, type SungKey } from '$lib/insights/insights';
+	import { formatSeconds, formatSecondsFine, formatTempo, secondsPerQuaver } from '$lib/insights/seconds';
+	import { verdictLine, printsNoFindingsLine } from '$lib/insights/verdict';
+	import type { PhonationSection } from '$lib/insights/phonation-section';
 	import { cycleDoseSplit } from '$lib/insights/singing-measures';
 	import { firstOutsideRange, longestAboveSecondo, vowelTurns } from '$lib/insights/singer-page';
 	import { suggestKeys } from '$lib/insights/key-suggest';

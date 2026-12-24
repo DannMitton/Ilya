@@ -10,7 +10,8 @@
  */
 
 import { hzOf, type Pitch } from '@ilya/score-parser';
-import type { FigureRow, SecondsFigure } from './insights';
+import type { FigureRow } from './tessituragram';
+import type { SecondsFigure } from './seconds';
 
 /** The half-mass band: the lowest and highest sounding pitch of the run, MIDI. */
 export interface HalfMassBand {

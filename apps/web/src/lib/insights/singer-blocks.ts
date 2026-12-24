@@ -19,7 +19,9 @@ import type { Run } from './comment-sources';
 import type { RenderedComment } from './comment-text';
 import { readingList } from './further-reading';
 import { readingTopics, type EventPage } from './acoustic-event-text';
-import type { InsightsModel, TessituragramModel, VerdictLine } from './insights';
+import type { InsightsModel } from './insights';
+import type { TessituragramModel } from './tessituragram';
+import type { VerdictLine } from './verdict';
 import { formatCycles, doseValue, type CycleDose, type CycleDoseSplit } from './singing-measures';
 import type { KeyLine, KeyWords } from './key-lines';
 import {

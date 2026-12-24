@@ -5,7 +5,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { Pitch } from '@ilya/score-parser';
-import type { FigureRow, SecondsFigure } from './insights';
+import type { FigureRow } from './tessituragram';
+import type { SecondsFigure } from './seconds';
 import { centreOfGravity, cycleDose, formatCycles, halfMassBand } from './singing-measures';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });

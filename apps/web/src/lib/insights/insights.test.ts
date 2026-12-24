@@ -24,21 +24,11 @@ import {
 	type VoiceProfileSnapshot,
 } from '@ilya/score-parser';
 import { t } from '$lib/i18n';
-import {
-	buildInsights,
-	formatSeconds,
-	formatSecondsFine,
-	formatTempo,
-	groupFindings,
-	wholePercents,
-	tessituragram,
-	verdictOf,
-	verdictLine,
-	printsNoFindingsLine,
-	type Finding,
-	type RangeRow,
-	type TessituraRow,
-} from './insights';
+import { buildInsights, type RangeRow, type TessituraRow } from './insights';
+import { formatSeconds, formatSecondsFine, formatTempo, wholePercents } from './seconds';
+import { groupFindings, type Finding } from './findings';
+import { tessituragram } from './tessituragram';
+import { verdictOf, verdictLine, printsNoFindingsLine } from './verdict';
 import { buildWatchList, type WatchEntry } from '$lib/analysis/watchlist';
 import { gateBand, gatedLines } from '$lib/analysis/gates';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';

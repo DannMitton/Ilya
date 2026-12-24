@@ -23,7 +23,7 @@
  */
 import type { Language } from '$lib/i18n';
 import { beatGlyph } from '$lib/tempo/beat-glyph';
-import type { PhonationSection } from './insights';
+import type { PhonationSection } from './phonation-section';
 
 export interface HeadlineDeps {
 	language: Language;

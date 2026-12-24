@@ -36,7 +36,7 @@ import {
 	type VowelResolver,
 } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
-import { keyName, keyTonic } from '$lib/analysis/watchlist';
+import { keyName, keyTonic } from '$lib/analysis/key-name';
 
 /**
  * The printed key the ruler moves from: its signature, and its mode when the source declares one.

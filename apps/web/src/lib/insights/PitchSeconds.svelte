@@ -18,7 +18,7 @@
 	import { t, type Language } from '$lib/i18n';
 	import { italicRuns, withoutItalics } from '$lib/italics';
 	import { pitchName } from '$lib/voice/note-picker';
-	import type { TessituragramModel } from '$lib/insights/insights';
+	import type { TessituragramModel } from '$lib/insights/tessituragram';
 
 	interface Props {
 		figure: TessituragramModel;

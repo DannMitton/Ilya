@@ -19,7 +19,8 @@ import {
 	type Pitch,
 	type VoiceProfileSnapshot,
 } from '@ilya/score-parser';
-import { secondsPerQuaver, type InsightsModel, type SecondsFigure } from './insights';
+import { secondsPerQuaver, type SecondsFigure } from './seconds';
+import type { InsightsModel } from './insights';
 import type { NoteFacts } from './comments';
 import { VOWELS } from '$lib/voice/engine/types';
 import type { VowelForEvent } from '@ilya/score-parser';
