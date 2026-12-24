@@ -53,6 +53,11 @@ export interface WordStackData {
    * open-syllables switch leaves these boundaries alone.
    */
   typedBreaks?: number[];
+  /**
+   * Only on a hyphenated word read by its parts («Баю-баю», `hyphen-compound.ts`): for each syllable, the stressed syllable of its own
+   * part (-1 where the part has none). `stressIndex` is then the last part's stress, the main one.
+   */
+  governingStress?: number[];
   /** Trailing punctuation stripped from the word. */
   punctuation: string;
   /** Row 139: the singer typed a # after this word (`syntactic-break.ts`). Absent where none did. Never in `punctuation` or `cyrillic`. */

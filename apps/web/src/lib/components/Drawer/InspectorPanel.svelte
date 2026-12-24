@@ -261,7 +261,7 @@
 			if (!currentGroup || currentGroup.syllableIndex !== re.syllableIndex) {
 				currentGroup = {
 					syllableIndex: re.syllableIndex,
-					positionKey: getGraysonPositionKey(re.syllableIndex, word.stressIndex),
+					positionKey: getGraysonPositionKey(re.syllableIndex, word.governingStress?.[re.syllableIndex] ?? word.stressIndex),
 					entries: [],
 				};
 				groups.push(currentGroup);
@@ -1148,7 +1148,7 @@
 							<!-- Molecule (syllable bounding box) -->
 							<div
 								class="molecule"
-								class:is-stressed={group.syllableIndex === word.stressIndex && !isClitic}
+								class:is-stressed={group.syllableIndex === (word.governingStress?.[group.syllableIndex] ?? word.stressIndex) && !isClitic}
 								class:breathing-source={breathingActive && group.syllableIndex === breathingSource}
 								class:breathing-dest={breathingActive && group.syllableIndex === breathingDest}
 							>
@@ -1215,7 +1215,7 @@
 								<span class="ordinal-num">{group.syllableIndex + 1}</span>
 								{#if canAssignStress}
 									<!-- Lane 178: a clitic's circle is never filled or pressed (no stress mark on clitics, Dann 2026-08-06); it still promotes the word. -->
-									{@const circleStressed = group.syllableIndex === word.stressIndex && !isClitic}
+									{@const circleStressed = group.syllableIndex === (word.governingStress?.[group.syllableIndex] ?? word.stressIndex) && !isClitic}
 									<button
 										class="stress-circle"
 										class:is-stressed={circleStressed}
