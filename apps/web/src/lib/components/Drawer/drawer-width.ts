@@ -6,6 +6,7 @@
  * ruler's wiring and stay at its size ceiling (`ARCHITECTURE.md` invariant 12).
  */
 import type { WordStackData } from '$lib/types';
+import { DRAWER_WIDTH } from './layout';
 
 // ── Dynamic drawer width: pure calculation from ribbon content ──
 // Atoms are fixed 32px. Gaps, borders, and padding are constants.
@@ -36,5 +37,5 @@ export function calculateDrawerWidth(word: WordStackData): number {
 	// Clitic arrow columns (standalone, outside molecules)
 	if (word.isProclitic) ribbonWidth += CLITIC_COL_W + SYLLABLE_GAP;
 	if (word.isEnclitic) ribbonWidth += CLITIC_COL_W + SYLLABLE_GAP;
-	return Math.max(520, Math.min(720, ribbonWidth + OVERHEAD));
+	return Math.max(DRAWER_WIDTH, Math.min(720, ribbonWidth + OVERHEAD));
 }
