@@ -24,7 +24,7 @@
 	import { CORE_VOWELS, coreCount, isPersonal, isSung } from './engine/sung';
 	import { createCaptureRitual, GLIDE_MS, type RitualCue } from './capture-ritual.svelte';
 	import TakeLine from './TakeLine.svelte';
-	import { TAKE_PART_IDS, TAKE_WEIGHTS } from './take-line';
+	import { takeDots, TAKE_PART_IDS, TAKE_WEIGHTS } from './take-line';
 	import { createVisit, leaveScreen, type Visit } from './visit';
 	import MicBefore from './MicBefore.svelte';
 	import { primeAtTap, type MicPermission } from './mic-permission';
@@ -405,6 +405,7 @@
 		holding={ritual.take?.holding ?? false}
 		label={tv('capture.bar', language)}
 		{reducedMotion}
+		dots={takeDots(ritual.take)}
 	/>
 	<p class="cue" aria-hidden="true">{cue.eye}</p>
 	{#if stuckKind}

@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
 	import ProgressLine from '$lib/components/ProgressLine.svelte';
+	import type { LineDots } from '$lib/components/progress-line';
 	import type { TakePart } from './take-line';
 
 	let {
@@ -15,7 +16,8 @@
 		holding = false,
 		label,
 		reducedMotion = false,
-		beats
+		beats,
+		dots
 	}: {
 		parts: readonly TakePart[];
 		/** The id of the part the take is in, or null before it begins. */
@@ -29,7 +31,9 @@
 		reducedMotion?: boolean;
 		/** Lane 170: a counted part (the test fry's Breathe): dots above its track, lit with the clicks. */
 		beats?: { part: string; count: number; lit: number };
+		/** The vowel take's dots, one a second in every part (`take-line.ts` `takeDots`). */
+		dots?: Readonly<Record<string, LineDots>>;
 	} = $props();
 </script>
 
-<ProgressLine {parts} {current} {within} pulse={holding} {label} {reducedMotion} tone="rose" columns="whole" kind="take-line" {beats} />
+<ProgressLine {parts} {current} {within} pulse={holding} {label} {reducedMotion} tone="rose" columns="whole" kind="take-line" {beats} {dots} />

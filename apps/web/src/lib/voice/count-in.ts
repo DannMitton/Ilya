@@ -1,36 +1,47 @@
 /**
- * The take's first eight seconds, before the fry: Breathe (2 s, silent), Sing (4 s, four soft ticks), Shape (2 s, silent). Then the fry
- * begins and the session listens. N.203 lane 59 Step 3, replacing the sung count of 2026-09-30 ("Three. Two. One.", then a 3 s pause).
+ * The take's first eight seconds, before the fry: Breathe (2 s), Sing (4 s), Shape (2 s), with a tick at the start of each second. Then the fry
+ * begins, with no tick, and the session listens. N.203 lane 59 Step 3, replacing the sung count of 2026-09-30 ("Three. Two. One.", then a 3 s pause).
  *
  * Dann's words: 2026-11-15 18:54, "Can the Breath and Keep the shape segments be the same shorter length while the Sing and Fry match a
  * lottle longer?" (DESK DEFAULT 2, 4, 2, 4 s); 2026-11-16 00:42, "The three two one coun tdown is misleading" (the spoken count leaves the
- * take; Breathe is silent and named). The sung vowel still sets the vocal tract; nothing is captured until the fry step.
+ * take; Breathe is named). 2026-12-02 20:35: the pulse sounds in every phase except the fry, and the progress dots run through all four. The sung vowel still sets the vocal tract; nothing is captured until the fry step.
  *
  * Kept out of the component so the order and the intervals are testable without mounting it.
  */
 
-/** DESK DEFAULT 2026-11-16: the breath before the sung vowel. Silent. */
+/** DESK DEFAULT 2026-11-16: the breath before the sung vowel. */
 export const BREATHE_MS = 2000;
-/** The sung vowel. Four soft ticks sound at the start of each of its seconds. */
+/** The sung vowel. */
 export const SING_MS = 4000;
-/** The silent moment between the sung vowel and the fry (was 3 s; the pause line is shorter now, "Stop. Maintain that shape, silently."). */
+/** The moment between the sung vowel and the fry: the singer is silent, the ticks go on (was 3 s; the pause line is shorter now, "Stop. Maintain that shape, silently."). */
 export const SHAPE_MS = 2000;
-/** One tick a second through Sing. */
+/** One tick a second through Breathe, Sing, and Shape. */
 export const TICK_MS = 1000;
+
+/**
+ * The seconds in each part of the take: the ticks and the dots both read these, so a dot always lights with a tick. Fry has dots and NO tick:
+ * capture begins at the fry, and 660 Hz lies inside the band where the engine looks for fR1, so a tick there could be read as the singer's voice.
+ * Fry's four are its 1 s wait for steady fry and its 3 s sweep (`capture-ritual.svelte.ts`; a test holds the two together).
+ */
+export const TAKE_SECONDS = { breathe: BREATHE_MS / TICK_MS, sing: SING_MS / TICK_MS, shape: SHAPE_MS / TICK_MS, fry: 4 } as const;
 
 export type CountInStep = 'breathe' | 'sing' | 'tick' | 'shape' | 'fry';
 
-/** When each step fires, in ms from the tap. `fry` is where capture begins. A `tick` fires at the start of each second of Sing (2, 3, 4, and 5 s). */
+const ticksFrom = (start: number, count: number) => Array.from({ length: count }, (_, k) => ({ at: start + k * TICK_MS, step: 'tick' as const }));
+
+/** When each step fires, in ms from the tap. `fry` is where capture begins. A `tick` fires at the start of each second before the fry (0 to 7 s), after its part's own step. */
 export const COUNT_IN: readonly { at: number; step: CountInStep }[] = [
 	{ at: 0, step: 'breathe' },
+	...ticksFrom(0, TAKE_SECONDS.breathe),
 	{ at: BREATHE_MS, step: 'sing' },
-	...[0, 1, 2, 3].map((k) => ({ at: BREATHE_MS + k * TICK_MS, step: 'tick' as const })),
+	...ticksFrom(BREATHE_MS, TAKE_SECONDS.sing),
 	{ at: BREATHE_MS + SING_MS, step: 'shape' },
+	...ticksFrom(BREATHE_MS + SING_MS, TAKE_SECONDS.shape),
 	{ at: BREATHE_MS + SING_MS + SHAPE_MS, step: 'fry' }
 ];
 
 /**
- * Runs the count-in. The first step fires at once, as the tap's own answer; the rest go through `after`, so whoever owns the timers can
+ * Runs the count-in. Breathe and its first tick fire at once, as the tap's own answer; the rest go through `after`, so whoever owns the timers can
  * cancel them all.
  */
 export function runCountIn(onStep: (step: CountInStep) => void, after: (ms: number, fn: () => void) => void): void {
