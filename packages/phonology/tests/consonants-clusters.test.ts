@@ -400,9 +400,9 @@ describe('Task 7b: Consonants and Clusters', () => {
     });
 
     it('merges \u043D\u0438\u0447\u0442 in nichto', () => {
-      // ничто -> ɲiʃtˈo
+      // ничто -> ɲiʃˈto: the т opens the stressed syllable, as in Grayson's /ɲɪ ˈʃto/ (p. 240)
       const result = transcribeWord('\u043D\u0438\u0447\u0442\u043E');
-      expect(result.ipa).toBe('\u0272i\u0283t\u02C8o');
+      expect(result.ipa).toBe('\u0272i\u0283\u02C8to');
     });
 
   });

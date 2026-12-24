@@ -15,7 +15,15 @@
  * Where the right word's consonant is already long (нос жжёт, ʒʒ), the left final is absorbed and nothing is added. DESK INFERENCE:
  * Grayson gives no such example; a triple [ʒʒʒ] is not a Russian consonant.
  *
- * WHEN IT FAILS: one of the phrases above prints a repeated vowel, a stray ʲ, or a short [ʃ]. `tests/sibilant-merger.test.ts`
+ * A PREPOSITION'S Т, Д + Ш, Ж (p. 237): the preposition's final becomes the affricate, and the next word keeps its own consonant, so
+ * the two together are the long /tʃː/ and [dʒː] of `long-clusters.ts` (ветшать, поджёг):
+ *
+ *   под шапкой /pɑtʃ‿ˈʃɑp kʌj/, под жакет /pʌdʒ‿ʒɑ ˈkɛt/
+ *
+ * Prepositions only. Between other words Grayson prints two sounds: тот же /ˈtod‿ʒɨ/ (p. 221), уносит жениха /u ˈno sʲid ʒɨ ɲi ˈxɑ/
+ * (p. 254).
+ *
+ * WHEN IT FAILS: под шапкой prints [pɑt], or тот же prints [dʒ]; or one of the phrases above prints a repeated vowel, a stray ʲ, or a short [ʃ]. `tests/sibilant-merger.test.ts`
  * and apps/web `sibilant-merger-pipeline.test.ts` pin them.
  */
 import type { BoundaryWord } from './engine';
@@ -35,6 +43,19 @@ export function mergeSibilants(left: BoundaryWord, right: BoundaryWord, leftFina
     right.ipaSurface = stress + long + after;
     right.mergedInitial = { from: rightInitial, to: long };
   }
+  left.skipFinalDevoicing = true;
+  return true;
+}
+
+const STOP_FINALS = new Set(['t', 'd']);
+const AFFRICATE_BEFORE: Readonly<Record<string, { ipa: string; letter: string }>> = { 'ʃ': { ipa: 'tʃ', letter: 'ш' }, 'ʒ': { ipa: 'dʒ', letter: 'ж' } };
+
+/** Make a preposition's final т/д the affricate before ш/ж (под шапкой, под жакет). Returns whether it did. */
+export function affricatePrepositionFinal(left: BoundaryWord, leftFinal: string, rightInitial: string, proclitics: ReadonlySet<string>): boolean {
+  const to = STOP_FINALS.has(leftFinal) ? AFFRICATE_BEFORE[rightInitial] : undefined;
+  if (!to || !(left.isProclitic ?? proclitics.has((left.cleanWord ?? left.cyrillic).toLowerCase()))) return false;
+  left.ipaSurface = left.ipaSurface.slice(0, -leftFinal.length) + to.ipa;
+  left.affricatedFinal = { ipa: to.ipa, before: to.letter }; // the word card names the cluster (apps/web voicing-log.ts)
   left.skipFinalDevoicing = true;
   return true;
 }
