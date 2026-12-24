@@ -66,8 +66,7 @@ function stubFormant(vowel: Vowel, outcome: Exclude<StubOutcome, 'error-no-audio
 	}
 	if (outcome === 'provisional-divergent') {
 		// A scripted state the engine no longer produces: a divergent velar-i
-		// used to resolve to provisional, and since lane 64 it does not (the
-		// divergence pass describes only). The stub keeps it as [ɨ]'s default
+		// used to resolve to provisional, and since lane 64 it does not. The stub keeps it as [ɨ]'s default
 		// so the screens that show a Provisional reading still have one to show.
 		return { ...base, reading: 'provisional' };
 	}

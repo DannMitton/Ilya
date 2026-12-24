@@ -62,7 +62,6 @@
 	import type { CaptureSession } from '$lib/voice/engine/session';
 	import type { ReadinessResult } from '$lib/voice/engine/readiness';
 	import type { IntakeAnswers, Pitch } from '@ilya/score-parser';
-		import { applyIghDivergence } from '$lib/voice/engine/divergence';
 	import { anchorF1sFor, checkPlausibility, buildPlausibilityEvent } from '$lib/voice/engine/plausibility';
 	import { isPersonal } from '$lib/voice/engine/sung';
 	import {
@@ -222,34 +221,6 @@
 		return `${DEFAULT_NAME_BASE} ${n}`;
 	});
 
-	/**
-	 * The profile-level [ɨ] divergence pass, wired 2026-07-11 (it existed in
-	 * divergence.ts since the batch core landed but was called by nothing, so
-	 * a directly sampled [ɨ] skipped the check entirely — the standing
-	 * correctness gap). Engine spec §7, relocation Option A: a sampled [ɨ] is
-	 * checked against the expectation built from the singer's own [i] and
-	 * [u]. Since lane 64 the pass describes the divergence and never changes
-	 * the reading's status, which stays what its own evidence left it, a
-	 * missing or divergent [i] or [u] included (Dann 2026-11-13,
-	 * `docs/memory/PRODUCT.md:1269-1270`). Runs on every profile
-	 * mutation; a no-op unless a direct [ɨ] sample exists. The pass mutates,
-	 * so it runs on a clone, and the internal isDivergent flag is stripped:
-	 * the §9 boundary keeps that flag internal.
-	 *
-	 * The capture screen reads the profile this pass returns, so an [ɨ] is
-	 * drawn as the profile holds it.
-	 */
-	function withIghPass(
-		map: Partial<Record<Vowel, CalibratedFormant>>
-	): Partial<Record<Vowel, CalibratedFormant>> {
-		const igh = map['ɨ'];
-		if (!igh) return map;
-		const clone = { ...map, ɨ: { ...igh } };
-		applyIghDivergence(clone);
-		delete (clone['ɨ'] as { isDivergent?: boolean | null }).isDivergent;
-		return clone;
-	}
-
 	// ── The plausibility guard, wizard boundary (amendment LOCKED 2026-07-11) ─
 	// One session id per wizard mount, so the console evidence (ruled schema)
 	// can group a sitting's extractions for manual audit.
@@ -259,8 +230,7 @@
 	 * as a description. It never changes the reading's status, which comes from its own evidence: the neighbourhood
 	 * "never demotes" (Dann 2026-11-13, `docs/memory/PRODUCT.md:1269-1270`). Before lane 64 an `implausible` Captured
 	 * reading became Provisional here; `plausibility` now stays beside it as information, and `confidence` is untouched
-	 * (orthogonal facts, Kimi's ruling). The guard sits at this boundary because the profile (the anchors) lives here,
-	 * as with withIghPass. The structured console event is emitted for EVERY extraction (ruled): the distance-to-edge
+	 * (orthogonal facts, Kimi's ruling). The guard sits at this boundary because the profile (the anchors) lives here. The structured console event is emitted for EVERY extraction (ruled): the distance-to-edge
 	 * distribution of honest readings is the evidence base for any future margin tightening.
 	 */
 	function withPlausibility(vowel: Vowel, formant: CalibratedFormant): CalibratedFormant {
@@ -602,7 +572,7 @@
 	// A reading into the profile (guard, [ɨ] pass, save, announcement): the capture screen's `onCaptured`.
 	function commitReading(vowel: Vowel, formant: CalibratedFormant): CalibratedFormant {
 		const checked = withPlausibility(vowel, formant);
-		profile = withIghPass({ ...profile, [vowel]: checked });
+		profile = { ...profile, [vowel]: checked };
 		persist();
 		// The announcement uses the post-pass reading, as the profile holds it
 		// (the pass never changes a status, so it is the reading's own).

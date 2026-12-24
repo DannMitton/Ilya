@@ -72,8 +72,7 @@ export const DERIVE_ANCHORS: Partial<Record<Vowel, Vowel[]>> = {
  * before this lane. Until lane 66 an anchor judged implausible and not kept
  * derived nothing (N.109, carrying §B.4's rule inward); that rule is gone.
  *
- * No pass demotes an [ɨ] for a missing, Provisional, or divergent [i] or [u]:
- * `applyIghDivergence` (`divergence.ts`) describes and changes no status
+ * No pass demotes an [ɨ] for a missing, Provisional, or divergent [i] or [u]
  * (Dann 2026-11-13, `docs/memory/PRODUCT.md:1269-1270`). A derived value
  * stays labelled Estimated on the roster and unlabelled in the forecast.
  */

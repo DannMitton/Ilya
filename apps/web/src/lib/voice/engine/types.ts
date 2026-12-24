@@ -73,7 +73,7 @@ export interface CalibratedFormant {
 	plausibilityOverride?: true;
 	/**
 	 * The singer chose "Use Ilya's estimate for now" for this reading (lane 67, Step 7; Dann 2026-11-13 15:13, `docs/memory/OPEN.md:3800`): [ɨ] only, at the summary,
-	 * when a sung [ɨ] sits far from where the singer's [i] and [u] place it (`voice/engine/divergence.ts`). The reading stays stored, and in the take record; `isSung`
+	 * when a sung [ɨ] sits far from where the singer's [i] and [u] place it. The reading stays stored, and in the take record; `isSung`
 	 * (`voice/engine/sung.ts`) returns false for it, so every site (the count, the chart, INSIGHTS, the resolution) shows Ilya's estimate. A fresh take replaces the
 	 * reading object, so it carries no mark; an unclear re-take is not stored, so the reading and its mark stay.
 	 */
