@@ -270,8 +270,8 @@ export function feltBeat(ts: TimeSignature | undefined, tier?: TempoTier): FeltB
 	const DOTTED_Q = { unit: 'quarter' as NoteBase, dots: 1, glyph: '\u2669.' };
 	const EIGHTH = { unit: 'eighth' as NoteBase, dots: 0, glyph: '\u266A' };
 
-	if (beatType === 2) return { unit: 'half', dots: 0, glyph: '\u{1D15D}' };
-	if (beatType === 1) return { unit: 'whole', dots: 0, glyph: '\u{1D15D}\u{1D15D}' };
+	if (beatType === 2) return { unit: 'half', dots: 0, glyph: GLYPH_OF.half };
+	if (beatType === 1) return { unit: 'whole', dots: 0, glyph: GLYPH_OF.whole };
 	if (beatType === 8) {
 		// 6/8, 9/8, 12/8: the eighths group in threes, unambiguously.
 		if (beats % 3 === 0 && beats > 3) return { ...DOTTED_Q };
@@ -544,7 +544,7 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 		// The LEXICON is consulted first, then the native resolver.
 		//
 		// Order matters and it is not the obvious one. `resolveTempoTerm` carries
-		// a bounded fuzzy match (Levenshtein <= 2) and a few of its own foreign
+		// a bounded fuzzy match (`editsAllowed`) and a few of its own foreign
 		// aliases, so it will happily resolve "Sehr langsam" via "langsam" alone
 		// and return *lento* — losing the "sehr" that makes it *adagio*. The
 		// lexicon matches longest-form-first, so it sees the whole marking. An
