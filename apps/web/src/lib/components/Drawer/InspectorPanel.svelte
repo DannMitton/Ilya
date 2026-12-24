@@ -5,7 +5,7 @@
 	import { applyNotationPreferences } from '@ilya/phonology';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
-	import { resolveCardGloss } from '$lib/gloss-resolve'; import { glossToWrite, type ResolvedGloss } from '$lib/text/gloss-edit'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
+	import { resolveCardGloss } from '$lib/gloss-resolve'; import { glossToWrite, type ResolvedGloss } from '$lib/text/gloss-edit'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import YoSigil from './YoSigil.svelte'; import { markRussian } from '$lib/russian-spans.js'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
 
 	import { openSyllabify, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils'; import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
 
@@ -317,6 +317,12 @@
 	function handleRibbonKeydown(e: KeyboardEvent) {
 		const len = ribbonEntries.length;
 		if (len === 0) return;
+		if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { // lane 192: the consonant drag, from the keyboard
+			const info = dragEligibility.get(focusedCellIndex), dir = e.key === 'ArrowLeft' ? 'left' : 'right';
+			e.preventDefault();
+			if (dir === 'left' ? info?.canDragLeft : info?.canDragRight) { commitDrag(focusedCellIndex, dir, info!); focusCellByIndex(focusedCellIndex); }
+			return;
+		}
 
 		switch (e.key) {
 			case 'ArrowRight': {
@@ -353,6 +359,9 @@
 			}
 		}
 	}
+
+	/** The keys that move this letter to the syllable beside it, for a screen reader to say. */
+	const consonantKeys = (index: number) => { const d = dragEligibility.get(index); return d ? [d.canDragLeft && 'Shift+ArrowLeft', d.canDragRight && 'Shift+ArrowRight'].filter(Boolean).join(' ') : undefined; };
 
 	function focusCellByIndex(index: number) {
 		requestAnimationFrame(() => {
@@ -987,7 +996,7 @@
 <div
 	class="inspector-panel"
 	role="region"
-	aria-label={displayCyrillic}
+	aria-labelledby="inspector-word"
 	tabindex="-1"
 >
 	<!-- ═══ Word content (breathes on word change) ═══ -->
@@ -998,7 +1007,7 @@
 	<div class="word-header">
 		<div class="word-header-group">
 			<div class="word-stack">
-				<h2 class="word-cyrillic">{displayCyrillic}</h2>
+				<h2 class="word-cyrillic" id="inspector-word" lang="ru">{displayCyrillic}</h2>
 				<p class="word-ipa">{headerIpa.replace(/#$/, '')}{#if headerIpa.endsWith('#')}<span class="ipa-break">#</span>{/if}</p>
 				<button
 					class="dict-button"
@@ -1061,11 +1070,11 @@
 							     reduce to the new stress and the gloss follows it (pipeline.ts:270). -->
 							{#snippet dictEntryBody(entry: DictionaryEntry)}
 								{@const fullGloss = resolveCardGloss(entry, word.cleanWord, language)}
-								<span class="dict-lemma">{getStressedLemma(entry)}</span>
+								<span class="dict-lemma" lang="ru">{getStressedLemma(entry)}</span>
 								<span class="dict-pos">{formatPos(entry.p || '')}</span>
 								{#if fullGloss}
 									<span class="dict-senses">
-										{#if fullGloss.fallback}<span class="gloss-lang-chip" aria-label={t(fullGloss.source === 'en' ? 'inspector.glossFallbackEN' : 'inspector.glossFallbackFR', language)}>{fullGloss.source === 'en' ? 'EN' : 'FR'}</span>{/if}{#if fullGloss.machine}<span class="dict-machine-sigil"><GlossSigil kind="machine" size={11} /></span>{/if}{fullGloss.text}
+										{#if fullGloss.fallback}<span class="gloss-lang-chip" role="img" aria-label={t(fullGloss.source === 'en' ? 'inspector.glossFallbackEN' : 'inspector.glossFallbackFR', language)}>{fullGloss.source === 'en' ? 'EN' : 'FR'}</span>{/if}{#if fullGloss.machine}<span class="dict-machine-sigil"><GlossSigil kind="machine" size={11} /></span>{/if}{fullGloss.text}
 									</span>
 								{:else}
 									<span class="dict-entry-missing">{t('inspector.dictEntryMissing', language)}</span>
@@ -1078,9 +1087,9 @@
 										class="dict-entry dict-entry-option"
 										class:stress-matched={ei === stressMatchedIdx}
 										aria-current={ei === stressMatchedIdx ? 'true' : undefined}
-										aria-label={t('inspector.dictChoose', language) + ' ' + getStressedLemma(entry)}
 										onclick={() => handleDictEntryClick(entry)}
 									>
+										<span class="sr-only">{t('inspector.dictChoose', language)}</span>
 										{@render dictEntryBody(entry)}
 									</button>
 								{:else}
@@ -1161,6 +1170,7 @@
 									{/if}
 									{#each group.entries as re, ai}
 										{@const isDraggable = dragEligibility.has(re.index)}
+										<span class="atom-cell">
 										<button
 											class="atom"
 											class:stressed-vowel={re.entry?.features?.stressed && !isClitic}
@@ -1171,7 +1181,7 @@
 											class:is-dragging={isDragging && hoverDragIndices.has(re.index)}
 											aria-pressed={selectedCellIndex === re.index}
 											tabindex={focusedCellIndex === re.index ? 0 : -1}
-											data-cell-id="{word.lineIndex}-{word.wordIndex}-{re.index}" aria-label={re.ipa ? undefined : `${re.char}, ${t('inspector.noSound', language)}`}
+											aria-keyshortcuts={consonantKeys(re.index)} data-cell-id="{word.lineIndex}-{word.wordIndex}-{re.index}"
 											onclick={() => handleCellClick(re.index)}
 											onmouseenter={isDraggable ? () => handleDragAtomEnter(re.index) : undefined}
 											onmouseleave={isDraggable ? handleDragAtomLeave : undefined}
@@ -1180,26 +1190,14 @@
 											onpointerup={isDraggable ? handleDragPointerUp : undefined}
 											onpointercancel={isDraggable ? handleDragPointerCancel : undefined}
 										>
-											<span class="atom-char">{re.char}</span>
+											<span class="atom-char" lang="ru">{re.char}</span>
 											<span class="atom-arrow" aria-hidden="true">↓</span>
-											<span class="atom-ipa" style:color={re.ipa ? undefined : 'var(--ink-tertiary)'}>{re.ipa || '–'}</span><!-- a letter with no sound of its own: a muted en dash, never ∅, which reads as [ø] (Dann, 2026-12-17) -->
-											{#if shouldShowYoSigil(re)}
-												<!-- svelte-ignore a11y_no_static_element_interactions -->
-												<span
-													class="yo-sigla"
-													class:pending={yoTogglePending === re.displayLogIndex}
-													class:toggled={yoCharToggles.has(re.displayLogIndex)}
-													class:is-yo={isYoActive(re)}
-													role="button"
-													tabindex={-1}
-													aria-label={isYoActive(re) ? 'ё → е' : 'е → ё'}
-													onclick={(e) => { e.stopPropagation(); handleYoSigilClick(re); }}
-													onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); handleYoSigilClick(re); } }}
-												>
-													<span class="sigil-yo-char">ё</span>
-												</span>
-											{/if}
+											<span class="atom-ipa" aria-hidden={re.ipa ? undefined : 'true'} style:color={re.ipa ? undefined : 'var(--ink-tertiary)'}>{re.ipa || '–'}</span>{#if !re.ipa}<span class="sr-only">, {t('inspector.noSound', language)}</span>{/if}<!-- a letter with no sound of its own: a muted en dash, never ∅, which reads as [ø] (Dann, 2026-12-17) -->
 										</button>
+											{#if shouldShowYoSigil(re)}
+												<YoSigil isYo={isYoActive(re)} toggled={yoCharToggles.has(re.displayLogIndex)} pending={yoTogglePending === re.displayLogIndex} tabindex={focusedCellIndex === re.index ? 0 : -1} onpress={() => handleYoSigilClick(re)} />
+											{/if}
+										</span>
 									{/each}
 									<!-- Drag preview: ghost slot at end (atom dragging left INTO this group) -->
 									{#if hoverPreview?.leftTargetGroup === gi}
@@ -1246,12 +1244,12 @@
 										class:has-blurb={re.entry ? hasBlurb(re.entry) : false}
 										aria-pressed={selectedCellIndex === re.index}
 										tabindex={focusedCellIndex === re.index ? 0 : -1}
-										data-cell-id="{word.lineIndex}-{word.wordIndex}-{re.index}" aria-label={re.ipa ? undefined : `${re.char}, ${t('inspector.noSound', language)}`}
+										data-cell-id="{word.lineIndex}-{word.wordIndex}-{re.index}"
 										onclick={() => handleCellClick(re.index)}
 									>
-										<span class="atom-char">{re.char}</span>
+										<span class="atom-char" lang="ru">{re.char}</span>
 										<span class="atom-arrow" aria-hidden="true">↓</span>
-										<span class="atom-ipa" style:color={re.ipa ? undefined : 'var(--ink-tertiary)'}>{re.ipa || '–'}</span><!-- a letter with no sound of its own: a muted en dash, never ∅, which reads as [ø] (Dann, 2026-12-17) -->
+										<span class="atom-ipa" aria-hidden={re.ipa ? undefined : 'true'} style:color={re.ipa ? undefined : 'var(--ink-tertiary)'}>{re.ipa || '–'}</span>{#if !re.ipa}<span class="sr-only">, {t('inspector.noSound', language)}</span>{/if}<!-- a letter with no sound of its own: a muted en dash, never ∅, which reads as [ø] (Dann, 2026-12-17) -->
 									</button>
 								</div>
 							</div>
@@ -1372,12 +1370,12 @@
 								{/if}
 								{#if selectedRibbonEntry.entry}
 									<p class="blurb-header">
-										<span class="blurb-char">{selectedRibbonEntry.char}</span>
+										<span class="blurb-char" lang="ru">{selectedRibbonEntry.char}</span>
 										<span class="blurb-arrow-sep">→</span>
 										{#if selectedRibbonEntry.ipa}<span class="blurb-ipa">{selectedRibbonEntry.ipa}</span>{:else}<span class="blurb-no-text">{t('inspector.noSound', language)}</span>{/if}
 									</p>
 									{#if hasBlurb(selectedRibbonEntry.entry)}
-										<p class="blurb-text">{@html getBlurbText(selectedRibbonEntry.entry, language)}</p>
+										<p class="blurb-text">{@html markRussian(getBlurbText(selectedRibbonEntry.entry, language))}</p>
 										{#if getBlurbCitation(selectedRibbonEntry.entry)}
 											<p class="blurb-citation">{getBlurbCitation(selectedRibbonEntry.entry)}</p>
 										{/if}
@@ -1794,65 +1792,7 @@
 		gap: 2px;
 	}
 
-	/* ── Yo sigla (ejected from bottom of atom) ────────────────── */
-
-	.yo-sigla {
-		margin-top: auto;
-		width: 16px;
-		height: 16px;
-		border-radius: 50%;
-		border: 1px solid var(--stone-500, #78716c);
-		background: transparent;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-		opacity: 0.25;
-		cursor: pointer;
-		transition: opacity 150ms ease, background-color 150ms ease, border-color 150ms ease;
-		pointer-events: auto;
-	}
-
-	.yo-sigla:hover {
-		opacity: 1;
-	}
-
-	.yo-sigla:focus-visible {
-		outline: 2px solid var(--sage-jewel);
-		outline-offset: 1px;
-		opacity: 1;
-	}
-
-	.yo-sigla.pending {
-		opacity: 0.8;
-		border-color: var(--sage);
-	}
-
-	.yo-sigla.is-yo {
-		opacity: 0.4;
-		background: var(--sage-jewel);
-		border-color: var(--sage-jewel);
-	}
-
-	.yo-sigla.is-yo .sigil-yo-char {
-		color: white;
-	}
-
-	.yo-sigla.is-yo:hover {
-		opacity: 1;
-	}
-
-	.yo-sigla.toggled {
-		opacity: 0.6;
-		border-color: var(--sage);
-	}
-
-	.sigil-yo-char {
-		font-family: var(--font-sans);
-		font-size: 9px;
-		font-weight: 700;
-		line-height: 1;
-		color: var(--ink-secondary, #4a4540);
-	}
+	.atom-cell { position: relative; display: flex; }
 
 	/* ── Yo provenance chooser (inside organism) ─────────────── */
 
@@ -1960,7 +1900,7 @@
 	}
 
 	/* Suppress blurb dot when yo sigla is present */
-	.atom:has(.yo-sigla).has-blurb::after {
+	.atom.has-blurb:has(+ :global(.yo-sigla))::after {
 		display: none;
 	}
 
@@ -2307,7 +2247,6 @@
 		font-family: var(--font-sans);
 		font-size: 0.75rem;
 		color: var(--ink-tertiary);
-		opacity: 0.7;
 		margin-top: 0.35rem;
 		line-height: 1.4;
 	}

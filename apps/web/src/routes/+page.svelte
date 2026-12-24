@@ -3751,7 +3751,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	     two handlers and the Cmd-Z pair are untouched; only the place changed,
 	     and `Drawer` below is given the same two labels and the same two
 	     handlers. -->
-	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} />
+	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} covered={isMobile && drawerRaised} />
 	<!-- The first-visit welcome sheet (cloud-lane-57): portaled to <body>, stands over everything, never prints. Its flag is `ilya:welcomeSeen`. -->
 	<WelcomeSheet {language} onlanguagechange={handleLanguageChange} />
 <!-- N.67 step 4a. A NATIVE <dialog>, Dann's ruling 2026-08-16: bits-ui's
@@ -4587,7 +4587,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	.takeover-panel :global(:focus-visible) {
-		outline-color: var(--rose);
+		outline-color: var(--rose-jewel);
 	}
 
 	/* The Q4 provenance line: tertiary, one quiet line beneath the Metadata
@@ -4854,7 +4854,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		--desk-fill: var(--desk-surface, #D8D4C8);
 		background-color: var(--desk-fill);
 	}
-	.main-content {
+	.main-content { scroll-padding-bottom: 64px; /* Lane 192: a control reached by Tab stops above the CONTROLS pull, not under it. */
 		flex: 1;
 		overflow-y: auto;
 		padding: 2rem;

@@ -9,6 +9,7 @@
 	 * The labels are the outline's plain text, with *Ilya* set in italics as everywhere in user-facing copy.
 	 */
 	import type { Language } from '$lib/i18n';
+	import Ru from '$lib/components/Ru.svelte';
 	import { guideLabel, guideNodes, type GuideNode } from '$lib/guide-outline';
 
 	let { parent, language, variant }: { parent: string; language: Language; variant: 'rows' | 'index' } = $props();
@@ -20,7 +21,7 @@
 <ul class={variant === 'rows' ? 'screen-rows' : 'screen-index'}>
 	{#each children as node (node.id)}
 		<li>
-			<a href="#{node.id}">{#each parts(guideLabel(node, language)) as part, i (i)}{#if part === 'Ilya'}<em>Ilya</em>{:else}{part}{/if}{/each}{#if variant === 'rows'}<span class="arrow" aria-hidden="true"> →</span>{/if}</a>
+			<a href="#{node.id}">{#each parts(guideLabel(node, language)) as part, i (i)}{#if part === 'Ilya'}<em>Ilya</em>{:else}<Ru text={part} />{/if}{/each}{#if variant === 'rows'}<span class="arrow" aria-hidden="true"> →</span>{/if}</a>
 		</li>
 	{/each}
 </ul>
