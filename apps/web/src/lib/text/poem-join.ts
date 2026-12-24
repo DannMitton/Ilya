@@ -331,6 +331,14 @@ const MAX_PIECES = 8;
 /** A mark that ends a word or a phrase: no printed word runs on across it. A full stop does not count, because the reader often takes a syllable's hyphen for one («ук. лоны»). */
 const CLOSES = /[,;:!?…»)]$/u;
 
+/** A prefix in -з before a voiceless consonant, as the old spelling wrote it: «разсказать», now «рассказать». */
+const OLD_PREFIX = /^(ра|ро|во|в|и|ни|бе|чре|чере)з(?=[кпстфхцчшщ])/u;
+/** The modern spellings that put-together letters may stand for: the endings, the prefixes, and a hard sign read after a soft one. */
+function modernForms(letters: string): string[] {
+	const plain = letters.replace(/ьъ$/u, 'ь');
+	return [plain, plain.replace(OLD_PREFIX, '$1с'), ...oldEndingCandidates(letters).map(fold)];
+}
+
 /**
  * SYLLABLES PRINTED APART, READ AS WORDS (song trial, 2026-12-24). A score prints a word in syllables, and where the reader
  * misses the hyphens they arrive as words: «Комнат ка тесна я» for «Комнатка тесная», with the ending read as «я», "I".
@@ -361,7 +369,7 @@ export function joinPieces(input: Pick<JoinInput, 'lyrics' | 'poem' | 'by' | 'sl
 			if (next === '' || CLOSES.test(raw(k - 1)) || (input.by?.(k) ?? 'print') !== 'print') break;
 			letters += next;
 			if (letters.length > longest) break;
-			const word = whole.get(letters) ?? oldEndingCandidates(letters).map((c) => whole.get(fold(c))).find((j) => j !== undefined);
+			const word = whole.get(letters) ?? modernForms(letters).map((c) => whole.get(c)).find((j) => j !== undefined);
 			if (word !== undefined && !(k === i + 1 && apart.has(`${tokens[i].folded} ${next}`))) best = { end: k, word };
 		}
 		return best;
