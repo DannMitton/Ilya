@@ -90,7 +90,7 @@ export const fidelityBanner = (p: IngestProvenance): 'denigma' | null => {
  */
 export type NoLyricsNoticeKey = 'upload.banner.noLyrics' | 'upload.banner.noLyricsScan';
 
-export const noLyricsNoticeKey = (p: IngestProvenance, origin: SourceOrigin): NoLyricsNoticeKey =>
+export const noLyricsNoticeKey = (origin: SourceOrigin): NoLyricsNoticeKey =>
 	origin === READ_SCAN_ORIGIN ? 'upload.banner.noLyricsScan' : 'upload.banner.noLyrics';
 
 /**
@@ -124,11 +124,11 @@ export const otherLinesKey = (warnings: readonly ParseWarning[] | undefined): 'u
  * is inert under vitest, so the choice is a pure function (as for
  * `noLyricsNoticeKey`).
  */
-export function scanNotice(warnings: readonly ParseWarning[], p: IngestProvenance, origin: SourceOrigin, fileName: string): { key: ScanNoticeKey; arg: string } | null {
+export function scanNotice(warnings: readonly ParseWarning[], origin: SourceOrigin, fileName: string): { key: ScanNoticeKey; arg: string } | null {
 	// A page homr could not read outranks the rest: its bars are not in the score at all, so nothing else on the page can tell the singer.
 	const pages = warnings.find((w) => w.code === 'pages-not-read')?.bars;
 	if (pages && pages.length > 0) return { key: pages.length === 1 && pages[0][0] === pages[0][1] ? 'upload.banner.pageUnread' : 'upload.banner.pagesUnread', arg: encodeBars(pages) };
-	if (warnings.some((w) => w.code === 'no-lyrics-found')) return { key: noLyricsNoticeKey(p, origin), arg: fileName };
+	if (warnings.some((w) => w.code === 'no-lyrics-found')) return { key: noLyricsNoticeKey(origin), arg: fileName };
 	const bars = warnings.find((w) => w.code === 'words-partly-read')?.bars;
 	if (!bars || bars.length === 0) return null;
 	const one = bars.length === 1 && bars[0][0] === bars[0][1];

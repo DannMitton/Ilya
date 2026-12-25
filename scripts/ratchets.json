@@ -5,7 +5,7 @@
     "apps/web/src/lib/i18n.ts": "The bilingual string table. It is data, and it grows with every ruled string."
   },
   "ceilings": {
-    "apps/web/src/routes/+page.svelte": 5459,
+    "apps/web/src/routes/+page.svelte": 5448,
     "apps/web/src/lib/components/Reading/LearnContent.svelte": 4123,
     "apps/web/src/lib/components/Reading/GuideContent.svelte": 1638,
     "apps/web/src/lib/score/Loupe.svelte": 343,
@@ -16,7 +16,7 @@
     "apps/web/src/lib/melody/MarkupPane.svelte": 1071,
     "apps/web/src/lib/score/pairings.ts": 37,
     "apps/web/src/lib/insights/InsightsPane.svelte": 635,
-    "apps/web/src/lib/score/ScoreUploader.svelte": 862,
+    "apps/web/src/lib/score/ScoreUploader.svelte": 447,
     "apps/web/src/lib/score/CorrectionSurface.svelte": 842,
     "packages/score-parser/src/mnx-parser.ts": 277,
     "packages/score-parser/src/musicxml-parser.ts": 334,

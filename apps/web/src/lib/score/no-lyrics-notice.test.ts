@@ -15,11 +15,11 @@ const file: SourceOrigin = 'musicxml-direct';
 
 describe('row 95: which wordless message an arrival draws', () => {
 	it('a MusicXML file with no lyrics draws 1a', () => {
-		expect(noLyricsNoticeKey(direct, file)).toBe('upload.banner.noLyrics');
+		expect(noLyricsNoticeKey(file)).toBe('upload.banner.noLyrics');
 	});
 	it('a compressed or converted file is still a file, not a picture', () => {
-		expect(noLyricsNoticeKey({ format: 'musicxml', via: 'mxl' }, file)).toBe('upload.banner.noLyrics');
-		expect(noLyricsNoticeKey({ format: 'mnx', via: 'direct' }, file)).toBe('upload.banner.noLyrics');
+		expect(noLyricsNoticeKey(file)).toBe('upload.banner.noLyrics');
+		expect(noLyricsNoticeKey(file)).toBe('upload.banner.noLyrics');
 	});
 });
 
@@ -40,12 +40,12 @@ describe('row 121: a scan the singer drops is known as a scan by its origin', ()
 		const got = await arrive(readingFile(new File([''], 'song.pdf'), homrReading));
 		expect(got.provenance.via).toBe('direct');
 		expect(got.result.score.source.origin).toBe('homr-musicxml-from-image');
-		expect(noLyricsNoticeKey(got.provenance, got.result.score.source.origin)).toBe('upload.banner.noLyricsScan');
+		expect(noLyricsNoticeKey(got.result.score.source.origin)).toBe('upload.banner.noLyricsScan');
 	});
 	it('the same notes from a plain MusicXML file draw 1a', async () => {
 		const got = await arrive(new File([homrReading.replace('<software>homr</software>', '<software>MuseScore</software>')], 'song.musicxml'));
 		expect(got.result.score.source.origin).not.toBe('homr-musicxml-from-image');
-		expect(noLyricsNoticeKey(got.provenance, got.result.score.source.origin)).toBe('upload.banner.noLyrics');
+		expect(noLyricsNoticeKey(got.result.score.source.origin)).toBe('upload.banner.noLyrics');
 	});
 });
 

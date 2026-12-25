@@ -51,7 +51,7 @@
 	import { calculateDrawerWidth } from '$lib/components/Drawer/drawer-width';
 	import { innerWidth } from 'svelte/reactivity/window';
 	import { SongDocument } from '$lib/library/document.svelte';
-	import { LEGACY_SONG_ID, emptySongRecord, type PageProvenance } from '$lib/library/types';
+	import { LEGACY_SONG_ID, emptySongRecord } from '$lib/library/types';
 	import { Library } from '$lib/library/library';
 	import { createMemoryDriver, globalStore } from '$lib/library/driver';
 	import { readStorageEstimate, type StorageReading } from '$lib/library/quota';
@@ -2136,7 +2136,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		ingestedScore = null;
 		noLyricsFile = null; scanBanners.reset();
 		orphanedCount = 0;
-		arrivalPage = null;
 		restoreSource = null;
 		doc.detachSource();
 		/* THE HEADER FIELDS GO WITH THE SCORE. RULED BY DANN 2026-09-03 on his
@@ -2462,9 +2461,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 * never made for (measured at `5c9c7f3`). Now Ilya can tell that a different
 	 * piece has arrived, and says so before anything is lost.
 	 */
-	/** N.59 step 7: the page provenance of the arrival currently being applied. */
-	let arrivalPage: PageProvenance | null = null;
-
 	/**
 	 * N.108-5, WIDENED BY DANN 2026-09-07: whenever text is present, the
 	 * transcription exists.
@@ -2596,14 +2592,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		ingested: IngestedScore,
 		file: File,
 		origin: 'upload' | 'restore',
-		page?: PageProvenance,
 		scan?: { file: File; reading: KeptReading; poem?: string },
 	): Promise<void> {
 		const home = doc;
 		// The singer opened another song in this very moment: it waits for its own (`late-arrival.ts`).
 		const leftHome = (): boolean => origin === 'upload' && (switching || doc !== home) && (void arriveLate(home.id, { kind: 'score', file: scan?.file ?? file, reading: scan?.reading, poem: scan?.poem }, nextDrop(), true), true);
 		if (leftHome()) return;
-		arrivalPage = page ?? null;
 		arrivalScan = scan ?? null;
 		/* N.108-5. CONTINUE TO ANALYSIS ALSO TRANSCRIBES, and this is the one
 		   site that does it, so an upload, a drop that reaches accept and a
@@ -2764,7 +2758,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// is caught here and the arrival continues without a stored source.
 		if (origin === 'upload') {
 			try {
-				await attachUploadedSource(ingested, file, arrivalPage ?? undefined);
+				await attachUploadedSource(ingested, file);
 			} catch (err) {
 				console.error('[Ilya] score kept, but its source could not be attached:', err);
 			}
@@ -2780,7 +2774,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// overturned: a score carrying words seats them on its own notes, from the
 		// file's own mapping, below.
 		const noLyrics = ingested.result.warnings.some((w) => w.code === 'no-lyrics-found');
-		const notice = scanNotice(ingested.result.warnings, ingested.provenance, ingested.result.score.source.origin, ingested.fileName); noLyricsFile = notice?.arg ?? null; noLyricsKey = notice?.key ?? 'upload.banner.noLyrics'; scanBanners.reset();
+		const notice = scanNotice(ingested.result.warnings, ingested.result.score.source.origin, ingested.fileName); noLyricsFile = notice?.arg ?? null; noLyricsKey = notice?.key ?? 'upload.banner.noLyrics'; scanBanners.reset();
 		// A new score arrives: clear whatever the previous score filled, then
 		// fill the blanks from this score's header if it carries one. A score
 		// with no header still clears, and that case is the whole point: at E.23,
@@ -3354,12 +3348,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	async function attachUploadedSource(
 		ingested: IngestedScore,
 		file: File,
-		page?: PageProvenance,
 	): Promise<void> {
-		// N.59 step 7: on the reader route `file` is already the GREYSCALE INK,
-		// so these bytes are the ones the retention ruling keeps and the ones a
-		// re-read reproduces exactly. The picture the singer supplied is recorded
-		// by name and hash inside `page` rather than kept twice.
 		const scan = arrivalScan;
 		arrivalScan = null; if (scan?.reading.bands) loupePrint.dropped(doc.id, scan.file, scan.reading.bands);
 		if (scan) file = scan.file;
@@ -3387,7 +3376,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				importedAt,
 				contentHash,
 				fingerprint,
-				page: page ?? null,
+				page: null, // what the old page reader recorded; a scan keeps its `reading` instead
 			},
 		);
 	}
@@ -3998,8 +3987,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 									bind:this={uploaderEl}
 									{language}
 									restore={restoreSource}
-									oningested={(ingested, file, origin, page, scan) => {
-										void handleArrival(ingested, file, origin, page, scan);
+									oningested={(ingested, file, origin, scan) => {
+										void handleArrival(ingested, file, origin, scan);
 										if (origin === 'upload') { succeeded(); stepAside(); } // lane 148 fixes 1 and 3: a read that succeeded
 									}}
 									onreading={(reading) => restoreSource && doc.keepReading(storedWithReading(doc.id, restoreSource, doc.source, reading), reading)}

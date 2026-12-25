@@ -68,7 +68,7 @@ describe('the page draws it first', () => {
 	});
 	it('with the other scan banner still earned alongside it (no words read)', () => {
 		const warn = [{ code: 'no-lyrics-found', message: 'm' }] as never;
-		expect(scanNotice(warn, { format: 'musicxml', via: 'direct' }, 'homr-musicxml-from-image', 'a.png')?.key).toBe('upload.banner.noLyricsScan');
+		expect(scanNotice(warn, 'homr-musicxml-from-image', 'a.png')?.key).toBe('upload.banner.noLyricsScan');
 		expect(readerNoticeKey('homr-musicxml-from-image')).not.toBeNull();
 	});
 });

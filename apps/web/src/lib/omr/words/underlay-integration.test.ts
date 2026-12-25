@@ -165,7 +165,7 @@ describe('a system that cannot be read loses only itself (brief r5 step 2)', () 
 		const w = got.result.warnings.find((x) => x.code === 'words-partly-read');
 		expect(w?.bars).toEqual([song]);
 		expect(got.result.warnings.map((x) => x.code)).not.toContain('no-lyrics-found');
-		const notice = scanNotice(got.result.warnings, got.provenance, got.result.score.source.origin, 'song.pdf');
+		const notice = scanNotice(got.result.warnings, got.result.score.source.origin, 'song.pdf');
 		expect(notice).toEqual({ key: 'upload.banner.wordsPartlyRead', arg: `${song[0]}-${song[1]}` });
 		expect(noticeText(notice!.key, 'en', notice!.arg)).toContain(`it could not read the words in bars ${song[0]} to ${song[1]}.`);
 	});
