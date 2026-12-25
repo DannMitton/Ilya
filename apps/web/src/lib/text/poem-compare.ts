@@ -125,7 +125,7 @@ export function tokenize(text: string): Token[] {
  * Only a common prefix is trimmed, for that reason; trimming a common suffix
  * would hand the match to the LAST copy.
  */
-function align(a: Token[], b: Token[]): [number, number][] | null {
+function alignTokens(a: Token[], b: Token[]): [number, number][] | null {
 	let lo = 0;
 	while (lo < a.length && lo < b.length && same(a[lo], b[lo])) lo += 1;
 	const n = a.length - lo;
@@ -167,7 +167,7 @@ export function comparePoem(lyricsText: string, poemText: string): Comparison | 
 	const lw = lyrics.filter((x) => x.folded !== '');
 	const pw = poem.filter((x) => x.folded !== '');
 	if (lw.length === 0 || pw.length === 0) return null;
-	const pairs = align(lw, pw);
+	const pairs = alignTokens(lw, pw);
 	if (!pairs) return null;
 	const lyricsMatched = lyrics.map((x) => x.folded === '');
 	const poemMatched = poem.map((x) => x.folded === '');

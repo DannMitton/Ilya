@@ -4,7 +4,7 @@
  * a vowel, so a unit whose letters hold no vowel letter takes no note.
  *
  * Every path that writes text under a note passes through this file:
- * - the scan, in `seatPage` (`underlay-page.ts`), on the row's units before
+ * - the scan, in `seatPage` (`omr/underlay-page.ts`), on the row's units before
  *   `seatTokens`, where the unit is dropped and counted;
  * - typed text and every re-seat, in `buildSlotQueue` (`score/pairings.ts`),
  *   where a vowelless piece joins the neighbouring piece of its word;
@@ -12,8 +12,7 @@
  *   syllable joins its host.
  * The mechanisms differ, the rule is the same one: `hasVowelLetter`.
  *
- * WHICH LETTERS ARE VOWELS is `VOWEL` (`underlay-units.ts`), the one list
- * (`vowel-letters.ts` of `@ilya/dictionary`). «й» is a consonant. ѣ, і, and ѵ are vowels in a word that holds other letters.
+ * WHICH LETTERS ARE VOWELS is the one list (`vowel-letters.ts` of `@ilya/dictionary`). «й» is a consonant. ѣ, і, and ѵ are vowels in a word that holds other letters.
  *
  * A STRAY MARK is the one case where a vowel letter is not a vowel: a unit that
  * is its whole token and whose only letter is one і, ѣ, or ѵ is a bar line or a
@@ -22,7 +21,7 @@
  *
  * Pure. No DOM.
  */
-import { VOWEL } from './underlay-units';
+import { VOWEL_LETTER as VOWEL } from '@ilya/dictionary';
 
 const LETTER = /\p{L}/u;
 const LETTERS = /\p{L}/gu;

@@ -165,7 +165,7 @@ async function openPdf(source: { data: Uint8Array; wasmUrl?: string }) {
  * page score twice. Omitted, every page is rendered, which is what the read
  * itself always asks for.
  *
- * `stop`, when given, sees each page's ink as it is rendered and returns true
+ * `stop`, when given, sees each page's ink and pixels as it is rendered and returns true
  * to end the render there (that page is the last one returned). It lets the
  * cover-page search (`score/ingestion/first-staved-page.ts`) look at one page
  * at a time without opening the PDF again for each, and without rendering
@@ -174,7 +174,7 @@ async function openPdf(source: { data: Uint8Array; wasmUrl?: string }) {
 export async function rasterizePdf(
 	file: File,
 	maxPages?: number,
-	stop?: (ink: ArrayBuffer, page: number) => boolean | Promise<boolean>
+	stop?: (ink: ArrayBuffer, page: number, pixels: () => ImageData) => boolean | Promise<boolean>
 ): Promise<ArrayBuffer[]> {
 	const bytes = new Uint8Array(await file.arrayBuffer());
 
@@ -236,7 +236,7 @@ export async function rasterizePdf(
 					);
 				}
 				pages.push(await greyscaleCanvasToPng(canvas, ctx));
-				if (stop && (await stop(pages[pages.length - 1], n))) return pages;
+				if (stop && (await stop(pages[pages.length - 1], n, () => ctx.getImageData(0, 0, canvas.width, canvas.height)))) return pages;
 			} finally {
 				page.cleanup();
 			}

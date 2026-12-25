@@ -38,8 +38,7 @@ import type { TakeRecord } from './takes';
 import type { Vowel, CalibratedFormant, VoiceCharacteristics, VoiceType } from './engine/types';
 import type { FryRangeVerdict } from './engine/readiness';
 import { isSung } from './engine/sung';
-import { storageFailure } from '$lib/library/storage-failure';
-import type { Outcome } from '$lib/library/types';
+import { storageFailure, type Outcome } from '$lib/storage-outcome';
 import { profileSave } from './profile-save.svelte';
 
 /**

@@ -19,13 +19,25 @@
  */
 import { wordKey } from '../text-diff';
 import type { Language } from '$lib/i18n';
-import type { GlossRow } from '$lib/library/types';
 
 /** What the singer has typed on one word of one song, by language. `''` is her "no gloss here". */
 export interface GlossEdit {
 	en?: string;
 	fr?: string;
 }
+
+/**
+ * One stored gloss: the word key, the gloss, and the word the gloss was
+ * written for. Exactly today's serialized row, the object literal
+ * `persistGlosses` passes to `doc.save` in `+page.svelte`, which is what keeps
+ * step 0 byte-compatible.
+ *
+ * ROW 179: a fourth element names the language the singer typed it in. It is
+ * ABSENT on every row written before then, and any value that is not `'en'` or
+ * `'fr'` reads as absent, never as malformed; an absent one reads as English
+ * (`editsFromRows`). An older Ilya reads the row unchanged.
+ */
+export type GlossRow = [key: string, gloss: string, anchorWord: string, language?: Language];
 
 /** Where the gloss a word shows came from. */
 export type GlossSource = 'song' | 'glossary' | 'dictionary' | 'none';

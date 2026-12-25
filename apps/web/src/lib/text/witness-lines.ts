@@ -89,7 +89,7 @@ export function unsetPoemWords(lyrics: string, poem: string, lines: readonly Lin
 }
 
 /** The glosses whose anchor word is still the word standing at their key in this text, or null when none fell away. */
-export function survivingGlosses<G>(
+export function glossesStillInText<G>(
 	glosses: ReadonlyMap<string, G>,
 	anchors: ReadonlyMap<string, string>,
 	text: string,
@@ -132,7 +132,7 @@ export function carryPoemEdit<G>(
 	marks.carry(diff);
 	if (glosses.size === 0) return null;
 	const moved = diff.unchanged ? { glosses: new Map(glosses), anchors: new Map(anchors) } : { glosses: rekeyByWord(glosses, diff), anchors: rekeyByWord(anchors, diff) };
-	const kept = survivingGlosses(moved.glosses, moved.anchors, after);
+	const kept = glossesStillInText(moved.glosses, moved.anchors, after);
 	if (kept) return kept;
 	return diff.unchanged ? null : moved;
 }

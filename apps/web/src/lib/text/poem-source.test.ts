@@ -5,10 +5,9 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { PoemSource } from '$lib/library/types';
+import { type PoemSource, bodyStanzas, cardLine, cutFor, edited, LONG_POEM_RATIO, PASSAGE_COVERAGE, passageLine, showsLine, heldForGuard, kept, lineAt, replacesLibraryPoem, resolveSource, RUN, stanzaCut, stanzas } from '$lib/text/poem-source';
 import type { PoemEntry } from './poem-library';
 import { foldLetters, matchPoem } from './poem-match';
-import { bodyStanzas, cardLine, cutFor, edited, LONG_POEM_RATIO, PASSAGE_COVERAGE, passageLine, showsLine, heldForGuard, kept, lineAt, replacesLibraryPoem, resolveSource, RUN, stanzaCut, stanzas } from './poem-source';
 import { fixture, library } from './poem-fixtures.support';
 
 const ROOT = join(__dirname, '../../../../..');

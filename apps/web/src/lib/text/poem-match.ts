@@ -57,7 +57,7 @@ export const ENTRY_TIE = 0.01;
 
 const MATCH = 2;
 const MISMATCH = -1;
-const GAP = 2;
+const GAP_PENALTY = 2;
 
 /** The reference's fold: ѣ→е, і→и, ѳ→ф, ѵ→и, ё→е, й→и; ъ dropped; the rest of the text is dropped below. */
 const FOLD: ReadonlyMap<string, string> = new Map([
@@ -101,7 +101,7 @@ export interface Alignment {
  * of the table is kept; with each cell goes where its alignment began, so the
  * best cell names its own stretch.
  */
-export function align(query: Uint16Array, poem: Uint16Array): Alignment {
+export function alignLetters(query: Uint16Array, poem: Uint16Array): Alignment {
 	const m = query.length;
 	const n = poem.length;
 	let hPrev = new Int32Array(n + 1);
@@ -124,12 +124,12 @@ export function align(query: Uint16Array, poem: Uint16Array): Alignment {
 			const diagBase = hPrev[j - 1];
 			let h = diagBase + (c === poem[j - 1] ? MATCH : MISMATCH);
 			let from = 0;
-			const up = hPrev[j] - GAP;
+			const up = hPrev[j] - GAP_PENALTY;
 			if (up > h) {
 				h = up;
 				from = 1;
 			}
-			const left = hCur[j - 1] - GAP;
+			const left = hCur[j - 1] - GAP_PENALTY;
 			if (left > h) {
 				h = left;
 				from = 2;
@@ -241,7 +241,7 @@ export function rankWorks(queryLetters: string, library: PoemLibrary): WorkScore
 	const ranked: WorkScore[] = [];
 	for (const [work, entries] of shortlist(queryLetters, library)) {
 		const scored = entries.map((entry) => {
-			const alignment = align(q, prepare(entry).codes);
+			const alignment = alignLetters(q, prepare(entry).codes);
 			return { entry, alignment, score: alignment.score / (MATCH * q.length) };
 		});
 		const top = Math.max(...scored.map((s) => s.score));

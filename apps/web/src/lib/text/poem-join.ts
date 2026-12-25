@@ -42,11 +42,11 @@
  * dropped and counted (`dropped`). `crossCheck` runs the word-level tiers a second time on the plan's own output; a second
  * pass that finds anything to repair is a FAULT, counted and reported, never looped further (Dann 10:36, item 7).
  *
- * NUMBERS THAT ARE JUDGEMENT, not measured (row 114 sets them): `NEAR`, `GAP`, and the confusion table. Each is named where
+ * NUMBERS THAT ARE JUDGEMENT, not measured (row 114 sets them): `NEAR`, `GAP_COST`, and the confusion table. Each is named where
  * it stands. Pure.
  */
 import { oldEndingCandidates } from '@ilya/dictionary';
-import { vowelsPerNote } from '$lib/omr/vowels-per-note';
+import { vowelsPerNote } from '$lib/vowels-per-note';
 import { comparePoem, fold, tokenize, type Comparison } from './poem-compare';
 
 /** Who placed a word: the print (a scan's reader), the poem (this join), the singer's hand, or a score file. */
@@ -106,7 +106,7 @@ export interface JoinResult {
  */
 export const NEAR = 0.5;
 /** The cost of leaving a word unaligned in the gap's alignment, against a distance in 0..1. JUDGEMENT. */
-export const GAP = 0.5;
+export const GAP_COST = 0.5;
 
 /**
  * OCR confusions of Cyrillic print, symmetric, substitutions only (the list never holds a deletion: «иль» from «или» is not
@@ -166,15 +166,15 @@ function alignGap(cmp: Comparison, l: number[], p: number[]): [number, number][]
 	if (l.length === 0 || p.length === 0) return [];
 	if (l.length === p.length) return l.map((li, k) => [li, p[k]] as [number, number]);
 	const cost = (a: number, b: number): number => normalized(cmp.lyrics[a].folded, cmp.poem[b].folded);
-	// Monotone alignment by dynamic programming: match at the distance, or leave a word out at GAP.
+	// Monotone alignment by dynamic programming: match at the distance, or leave a word out at GAP_COST.
 	const n = l.length;
 	const m = p.length;
 	const t: number[][] = Array.from({ length: n + 1 }, () => new Array<number>(m + 1).fill(0));
 	for (let i = n; i >= 0; i--) {
 		for (let j = m; j >= 0; j--) {
-			if (i === n) t[i][j] = (m - j) * GAP;
-			else if (j === m) t[i][j] = (n - i) * GAP;
-			else t[i][j] = Math.min(t[i + 1][j + 1] + cost(l[i], p[j]), t[i + 1][j] + GAP, t[i][j + 1] + GAP);
+			if (i === n) t[i][j] = (m - j) * GAP_COST;
+			else if (j === m) t[i][j] = (n - i) * GAP_COST;
+			else t[i][j] = Math.min(t[i + 1][j + 1] + cost(l[i], p[j]), t[i + 1][j] + GAP_COST, t[i][j + 1] + GAP_COST);
 		}
 	}
 	const out: [number, number][] = [];
@@ -186,7 +186,7 @@ function alignGap(cmp: Comparison, l: number[], p: number[]): [number, number][]
 			if (cost(l[i], p[j]) <= NEAR) out.push([l[i], p[j]]);
 			i++;
 			j++;
-		} else if (Math.abs(here - (t[i + 1][j] + GAP)) < 1e-9) i++;
+		} else if (Math.abs(here - (t[i + 1][j] + GAP_COST)) < 1e-9) i++;
 		else j++;
 	}
 	return out;
@@ -221,7 +221,7 @@ function alignWords(cmp: Comparison): Map<number, { poem: number; how: 'pair' | 
 }
 
 /** The slots of each word, from one call: `perWord[k]` are the slots of `words[k]`, and `okWord[k]` that none of them breaks the one-vowel check (`vowelsPerNote`). */
-function slotsFor(input: JoinInput, words: readonly string[]): { perWord: SlotLike[][]; okWord: boolean[]; ok: boolean } {
+function slotsOfRun(input: JoinInput, words: readonly string[]): { perWord: SlotLike[][]; okWord: boolean[]; ok: boolean } {
 	const slots = input.slotsOf(words);
 	const perWord: SlotLike[][] = words.map(() => []);
 	for (const s of slots) perWord[s.word]?.push(s);
@@ -259,7 +259,7 @@ export function planJoin(input: JoinInput): JoinResult {
 			continue;
 		}
 		if (!scanKnown && poemKnown) {
-			const { perWord, okWord } = slotsFor(input, [lw, pw]);
+			const { perWord, okWord } = slotsOfRun(input, [lw, pw]);
 			if (perWord[0].length !== perWord[1].length) result.proposals.push({ kind: 'offer', lyricsToken: i, poemToken: j, why: 'count' });
 			else if (!okWord[1] || perWord[1].length === 0) result.dropped.repair++;
 			else result.proposals.push({ kind: 'repair', lyricsToken: i, poemToken: j, from: lw, to: pw });
@@ -298,7 +298,7 @@ export function planJoin(input: JoinInput): JoinResult {
 		const to = b.poem - 1;
 		const words: number[] = [];
 		for (let x = from; x <= to; x++) if (cmp.poem[x].folded !== '') words.push(x);
-		const { perWord, ok } = slotsFor(input, words.map(poemOf));
+		const { perWord, ok } = slotsOfRun(input, words.map(poemOf));
 		const count = perWord.reduce((n, s) => n + s.length, 0);
 		if (!run.needs.includes(count)) offer('count-refused', { poemFrom: from, poemTo: to });
 		else if (!ok || count === 0) {

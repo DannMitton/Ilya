@@ -13,10 +13,10 @@
  *
  * On LEARN and GUIDE the title stays the static one (`app.html`), DESK DEFAULT.
  */
-import { COMPOSERS, formatNameForPaper } from './composers-poets';
+import { COMPOSERS, formatNameForPaper, extractSurnameCased } from './composers-poets';
 import { TAB_NAME_KEY, type StudioDocument } from './destinations';
 import { t, type Language } from './i18n';
-import { nameTail } from './library/songs';
+import { nameTail, safeFileName } from './file-name';
 
 /**
  * Lane 178 (Dann's VoiceOver walk, 2026-12-21): WITH NOTHING AT ALL, THE APP'S NAME STANDS IN. The chain used to end at
@@ -24,9 +24,6 @@ import { nameTail } from './library/songs';
  * not exist. The page name still follows, so the three documents keep three names. The app's name is never translated.
  */
 const APP_NAME = 'Ilya';
-import { safeFileName } from './library/binder';
-import { extractSurnameCased } from './page-config';
-
 /** What a name is built from: plain strings, so a test needs no document. */
 export interface PageNameInput {
 	composer: string;

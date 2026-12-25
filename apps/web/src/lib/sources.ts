@@ -13,6 +13,7 @@
  * A work the app cites without enough to reference it (no title) is not here:
  * it is on `OWED`, so the registry test can tell a known gap from a new one.
  */
+import type { Run } from './italics';
 import type { Language } from '$lib/i18n';
 
 /** The Guide's three groups (ratified 2026-09-27 01:02). */
@@ -558,18 +559,6 @@ export const WORKS: Record<string, Work> = {
 		// Read from: Library, Insights Research/Maxfield_L et al (2017), JOV 031_02 149-156.pdf: NIH author manuscript, "Published in final edited form as: J Voice. 2017 March; 31(2): 149-156."
 	},
 };
-
-/**
- * A run of text; `title` sets in italics (a title, or a term of art such as
- * *whoop*); `sub` sets as a subscript, for the R1 of *f*<sub>R1</sub>.
- */
-export interface Run {
-	text: string;
-	title?: boolean;
-	sub?: boolean;
-	/** Lane 151: on screen, the run is a link that jumps to the observation with this event id (`insights/observation-jump.ts`). Print draws plain text. */
-	jump?: string;
-}
 
 /** The works of one group, alphabetical by author then year, as the Guide lists them. */
 export function worksIn(group: SourceGroup): string[] {

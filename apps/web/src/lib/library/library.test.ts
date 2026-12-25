@@ -18,7 +18,8 @@ import {
 	type SongFields,
 } from './library';
 import { createMemoryDriver, type StorageDriver } from './driver';
-import { emptySongRecord, RECORD_SCHEMA, type GlossRow, type SongRecord } from './types';
+import { emptySongRecord, RECORD_SCHEMA, type SongRecord } from './types';
+import type { GlossRow } from '../text/gloss-edit';
 
 const NOW = '2026-08-16T00:00:00.000Z';
 const LATER = '2026-08-16T01:00:00.000Z';

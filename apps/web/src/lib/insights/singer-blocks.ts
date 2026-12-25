@@ -15,7 +15,7 @@ import { t, type Language } from '$lib/i18n';
 import { pitchName } from '$lib/voice/note-picker';
 import { fillVoiceType } from '$lib/voice/voiceTypes';
 import { placeholderCommentSentence, placeholderTurnsSentence } from '$lib/analysis/placeholder-line';
-import type { Run } from './comment-sources';
+import type { Run } from '../italics';
 import type { RenderedComment } from './comment-text';
 import { readingList } from './further-reading';
 import { readingTopics, type EventPage } from './acoustic-event-text';

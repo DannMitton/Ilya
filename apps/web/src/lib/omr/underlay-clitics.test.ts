@@ -5,7 +5,7 @@
  * host's box stands.
  */
 import { describe, expect, it } from 'vitest';
-import { assertVowelPerNote, wholeTokenOf } from './assert-vowel-per-note';
+import { assertVowelPerNote, wholeTokenOf } from '../assert-vowel-per-note';
 import { foldClitics, NBSP, type CliticCall } from './underlay-clitics';
 import type { Token } from './underlay-seat';
 import { rowWordSpans } from './underlay-tokens';

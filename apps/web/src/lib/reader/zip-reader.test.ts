@@ -10,7 +10,7 @@
 
 import { describe, it, expect } from 'vitest';
 import { listZipEntries, readZipEntry, ZipReadError } from './zip-reader';
-import { buildZip, utf8 } from './zip-fixture';
+import { buildZip, utf8 } from '../library/zip-writer';
 
 const kindOf = async (fn: () => unknown): Promise<string> => {
 	try {
@@ -22,6 +22,11 @@ const kindOf = async (fn: () => unknown): Promise<string> => {
 };
 
 // ── Tests ────────────────────────────────────────────────────────
+
+/** Write a falsehood into the first member's entry in the central directory, which follows the member's own header, name, and data. */
+function spoil(zip: Uint8Array, nameAndData: number, write: (entry: DataView) => void): void {
+	write(new DataView(zip.buffer, zip.byteOffset + 30 + nameAndData));
+}
 
 describe('listZipEntries', () => {
 	it('lists members with names, sizes, and methods', async () => {
@@ -92,7 +97,8 @@ describe('readZipEntry', () => {
 	});
 
 	it('refuses an unsupported compression method', async () => {
-		const zip = await buildZip([{ name: 'weird.bin', data: utf8('payload'), lieAboutMethod: 99 }]);
+		const zip = await buildZip([{ name: 'weird.bin', data: utf8('payload') }]);
+		spoil(zip, 'weird.bin'.length + 'payload'.length, (entry) => entry.setUint16(10, 99, true));
 		expect(await kindOf(() => readZipEntry(zip, 'weird.bin'))).toBe('unsupported-compression');
 	});
 
@@ -100,18 +106,14 @@ describe('readZipEntry', () => {
 		const zip = await buildZip([{ name: 'a.txt', data: utf8('hello world') }]);
 		const entries = listZipEntries(zip);
 		expect(entries[0].compressedSize).toBe('hello world'.length);
-		// Corrupt entry 0's compressed-size field in the central directory
-		// (offset +20 within the entry), sending reads past the file's end.
-		const centralStart = 30 + 'a.txt'.length + 'hello world'.length;
-		const dv = new DataView(zip.buffer, zip.byteOffset);
-		dv.setUint32(centralStart + 20, 10_000, true);
+		// The compressed size, sending reads past the file's end.
+		spoil(zip, 'a.txt'.length + 'hello world'.length, (entry) => entry.setUint32(20, 10_000, true));
 		expect(await kindOf(() => readZipEntry(zip, 'a.txt'))).toBe('truncated');
 	});
 
 	it('refuses a deflated member whose size disagrees with the central directory', async () => {
-		const zip = await buildZip([
-			{ name: 'score.xml', data: utf8('<score-partwise/>'), method: 8, lieAboutSize: 5 }
-		]);
+		const zip = await buildZip([{ name: 'score.xml', data: utf8('<score-partwise/>'), method: 8 }]);
+		spoil(zip, 'score.xml'.length + listZipEntries(zip)[0].compressedSize, (entry) => entry.setUint32(24, 5, true));
 		expect(await kindOf(() => readZipEntry(zip, 'score.xml'))).toBe('decompress-failed');
 	});
 });

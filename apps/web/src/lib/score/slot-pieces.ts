@@ -8,7 +8,7 @@
  * slot from the queue (`firstPass`, `refreshPairings`, `placeSyllable`,
  * `applyCliticSeat`, `reseatByDiff`, `seatScoreWords`, `applyHeal`, and the
  * rest), so a piece that never becomes a slot never reaches a note. The check is
- * `hasVowelLetter`, the shared one (`omr/assert-vowel-per-note.ts`).
+ * `hasVowelLetter`, the shared one (`assert-vowel-per-note.ts`).
  *
  * `slotIndex` counts the slots emitted, not the engine's piece index `k`: they
  * agree wherever nothing folded, so `begin` and `end` still read from it
@@ -18,7 +18,7 @@
  * Pure.
  */
 import { NBSP } from '$lib/text/break-glue';
-import { hasVowelLetter } from '$lib/omr/assert-vowel-per-note';
+import { hasVowelLetter } from '$lib/assert-vowel-per-note';
 
 const STRESS_MARK = 'ˈ';
 

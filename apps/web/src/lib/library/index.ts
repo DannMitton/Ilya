@@ -23,11 +23,11 @@ import { migrateFromLocalStorage } from './migration';
 import { forgetMoved, openFallbackSong } from './moved-song';
 import { holdLock, LOCK_WAIT_MS, songLock } from './locks';
 import { readStorageEstimate, type StorageReading } from './quota';
-import { LEGACY_SONG_ID } from './document.svelte';
+import { LEGACY_SONG_ID, mustNotWrite, type LoadResult, type SongRecord } from './types';
 import { listSongs, nameFor } from './songs';
 import type { SongSummary, StorageDriver } from './driver';
 import type { PointerState } from './notices';
-import { mustNotWrite, type FailureReason, type LoadResult, type SongRecord } from './types';
+import type { FailureReason } from '../storage-outcome';
 
 /**
  * A pointer, not data. Losing it loses nothing but which song opens first,

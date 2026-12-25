@@ -46,27 +46,21 @@ import type { KeptReading } from '$lib/omr/stamp';
 import {
 	emptyMetadata,
 	mustNotWrite,
-	type FailureReason,
 	type LoadResult,
 	type MarkRow,
 	type OctaveReading,
 	type TempoChoice,
-	type PoemSource,
 	type SongRecord,
 	type SongSource,
+	LEGACY_SONG_ID,
 } from './types';
+import type { FailureReason } from '../storage-outcome';
+import type { PoemSource } from '../text/poem-source';
 
 export type SaveState =
 	| { status: 'saved' }
 	| { status: 'saving' }
 	| { status: 'failed'; reason: FailureReason };
-
-/**
- * Step 0 is single-song. The id is a constant rather than a `randomUUID`
- * because nothing persists it yet: the six legacy keys have no room for a
- * second song. Step 1's migration mints the real, permanent id (design §3).
- */
-export const LEGACY_SONG_ID = 'legacy-single-song';
 
 export class SongDocument {
 	/* The per-song state. These names are `+page.svelte`'s own names, so that

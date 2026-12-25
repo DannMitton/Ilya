@@ -9,7 +9,7 @@ import {
 	carryPoemEdit,
 	lyricsTakesPoem,
 	shownWitness,
-	survivingGlosses,
+	glossesStillInText,
 	unsetPoemWords,
 	witnessLines,
 	witnessesDiffer,
@@ -118,8 +118,8 @@ describe('a Poem edit carries the poem\'s marks and glosses (test l)', () => {
 		expect(carryPoemEdit(POEM, POEM, marks, glosses, anchors)).toBeNull();
 	});
 
-	it('survivingGlosses keeps a gloss through a ё toggle of its word', () => {
-		expect(survivingGlosses(new Map([['0-0', 'all']]), new Map([['0-0', 'Все']]), 'всё')).toBeNull();
+	it('glossesStillInText keeps a gloss through a ё toggle of its word', () => {
+		expect(glossesStillInText(new Map([['0-0', 'all']]), new Map([['0-0', 'Все']]), 'всё')).toBeNull();
 	});
 });
 

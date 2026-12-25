@@ -99,16 +99,10 @@ export function detectStavesLight(
 	return false;
 }
 
-/**
- * Decode a greyscale PNG, the shape `toGreyscalePng` and `rasterizePdf`
- * (page-image.ts, page-pdf.ts) both hand back, and answer the same question
- * for a caller that only has the encoded bytes. The decode is a real cost
- * named rather than hidden: `rasterizePdf` already held this page as pixels
- * before it encoded them, and this decodes them straight back. Avoiding that
- * round trip would mean changing what `rasterizePdf` and `toGreyscalePng`
- * return, which every OTHER caller of those two functions would then carry
- * too; this is the smaller cost of the two, and it is once per drop.
- */
+/** The same question of a page already drawn (`rasterizePdf`). */
+export const showsStaves = (page: ImageData): boolean => detectStavesLight(page.data, page.width, page.height);
+
+/** The same question of a picture's ink, for the caller that has only the encoded PNG (`toGreyscalePng`, `page-image.ts`). */
 export async function hasStaves(png: ArrayBuffer, options?: StaffDetectOptions): Promise<boolean> {
 	const bitmap = await createImageBitmap(new Blob([png], { type: 'image/png' }));
 	try {

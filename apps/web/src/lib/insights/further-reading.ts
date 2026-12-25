@@ -24,7 +24,8 @@
  */
 import { fill } from '$lib/phrasing';
 import { t, type Language } from '$lib/i18n';
-import { ROWS, fullReference, passageText, worksCited, type Run } from './comment-sources';
+import { ROWS, fullReference, passageText, worksCited } from './comment-sources';
+import type { Run } from '../italics';
 import type { RenderedComment } from './comment-text';
 
 export interface ReadingInputs {

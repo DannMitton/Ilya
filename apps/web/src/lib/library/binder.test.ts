@@ -10,12 +10,12 @@ import { describe, it, expect } from 'vitest';
 import {
 	autoName,
 	binderFileName,
-	sanitizeFileName,
 	buildBinder,
 	readBinder,
 	BINDER_FORMAT,
 	MANIFEST_NAME,
 } from './binder';
+import { sanitizeFileName } from '../file-name';
 import { listZipEntries, readZipEntry } from '$lib/reader/zip-reader';
 import { buildZip, utf8 } from './zip-writer';
 import { emptySongRecord, type MarkRow, type SongRecord } from './types';

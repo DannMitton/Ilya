@@ -18,6 +18,7 @@
  * that it has no distribution surface to misuse. If a future change adds one,
  * it is not a feature, it is a change to the legal character of the product.
  */
+import { capFileNameBytes, sanitizeFileName } from '$lib/file-name';
 import { listZipEntries, readEntryData } from '$lib/reader/zip-reader';
 import { buildZip, utf8, type ZipMember } from './zip-writer';
 import { validateRecord } from './library';
@@ -94,39 +95,6 @@ export function autoName(record: SongRecord, today: string, untitled = 'Untitled
 	// here is the date fallback, which only the binder needs: the door shows an
 	// unnamed song a placeholder it never stores.
 	return proposeName(record) || `${untitled}, ${today}`;
-}
-
-/**
- * A file name a filesystem will accept, on every platform the singer might use.
- *
- * Windows refuses `\\ / : * ? " < > |`, macOS refuses `:` in the Finder, and
- * every platform dislikes a leading dot or a trailing space. Cyrillic, accents,
- * and spaces are all KEPT: they are the singer's own words, and every modern
- * filesystem takes them. Length is capped well under the 255-byte limit that
- * most enforce, counting BYTES rather than characters because Cyrillic is two
- * apiece.
- */
-export function sanitizeFileName(name: string): string {
-	return name
-		.replace(/[\\/:*?"<>|]/g, ' ')
-		// Control characters would be legal on some systems and awful on all.
-		.replace(/[\u0000-\u001f\u007f]/g, ' ')
-		.replace(/\s+/g, ' ')
-		.trim()
-		.replace(/^\.+/, '')
-		.trim();
-}
-
-/** The byte cap: 180, well under the 255 most filesystems enforce. Trims from the END. */
-function capFileNameBytes(safe: string): string {
-	const encoder = new TextEncoder();
-	while (encoder.encode(safe).length > 180) safe = safe.slice(0, -1).trim();
-	return safe;
-}
-
-/** Both together: what a name becomes before it is a file name, empty allowed. Row 137 shares this with the page name. */
-export function safeFileName(name: string): string {
-	return capFileNameBytes(sanitizeFileName(name));
 }
 
 export function binderFileName(name: string, today: string, untitled = 'Untitled'): string {

@@ -8,7 +8,17 @@
  * that carries user data cannot inject markup through it.
  */
 
-import type { Run } from '$lib/sources';
+/**
+ * A run of text; `title` sets in italics (a title, or a term of art such as
+ * *whoop*); `sub` sets as a subscript, for the R1 of *f*<sub>R1</sub>.
+ */
+export interface Run {
+	text: string;
+	title?: boolean;
+	sub?: boolean;
+	/** Lane 151: on screen, the run is a link that jumps to the observation with this event id (`insights/observation-jump.ts`). Print draws plain text. */
+	jump?: string;
+}
 
 /** `a *b* c` → "a ", italic "b", " c". A lone asterisk stays a character. */
 export function italicRuns(text: string): Run[] {

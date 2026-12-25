@@ -14,7 +14,7 @@
  * a word whose stress still comes from the dictionary, so it never undoes a
  * singer's mark. The reading it sets is the page's default, so the original
  * stress moves with it, and a reset returns here. The dictionary is reached
- * through `lookup`, because `pipeline.ts` is the one file that imports the engine.
+ * through `lookup`, so that this file can be tested without the engine.
  */
 
 import { correctedWord } from '@ilya/dictionary';

@@ -12,7 +12,7 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { PoemEntry } from './poem-library';
-import { align, evaluate, foldLetters, matchPoem, rankWorks } from './poem-match';
+import { alignLetters, evaluate, foldLetters, matchPoem, rankWorks } from './poem-match';
 import { fixture, library } from './poem-fixtures.support';
 
 const arias = library.entries.filter((e) => e.kind === 'libretto');
@@ -90,7 +90,7 @@ describe('forward: a Lyrics made from an aria’s own text fills that aria', () 
 				const q = foldLetters(a.textModern);
 				for (const b of list) {
 					if (a.id === b.id) continue;
-					const score = align(Uint16Array.from([...q].map((c) => c.charCodeAt(0))), Uint16Array.from([...b.letters].map((c) => c.charCodeAt(0)))).score / (2 * q.length);
+					const score = alignLetters(Uint16Array.from([...q].map((c) => c.charCodeAt(0))), Uint16Array.from([...b.letters].map((c) => c.charCodeAt(0)))).score / (2 * q.length);
 					if (score > worst) {
 						worst = score;
 						worstPair = `${a.id} against ${b.id}`;

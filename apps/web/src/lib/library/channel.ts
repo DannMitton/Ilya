@@ -17,7 +17,7 @@
  *
  * `BroadcastChannel` is a platform API and weighs nothing.
  */
-import type { Outcome } from './types';
+import type { Outcome } from '../storage-outcome';
 
 export const LIBRARY_CHANNEL = 'ilya-library';
 

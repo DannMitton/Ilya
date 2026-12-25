@@ -20,7 +20,7 @@
  */
 import type { KeyValueStore } from './driver';
 import { formatBytes, type StorageReading } from './quota';
-import type { FailureReason } from './types';
+import type { FailureReason } from '../storage-outcome';
 
 /**
  * One sentence to draw, named by its dictionary key.

@@ -41,7 +41,7 @@ export function scrollToAnchor(id: string, smoothFirst = true) {
 		// target after the first scroll. Instant, so they only close
 		// the residual gap rather than re-animating.
 		[120, 300, 600].forEach((ms) => setTimeout(() => snap('auto'), ms));
-		if (typeof document !== 'undefined' && 'fonts' in document) {
+		if ('fonts' in document) {
 			document.fonts.ready.then(() => snap('auto')).catch(() => {});
 		}
 	};

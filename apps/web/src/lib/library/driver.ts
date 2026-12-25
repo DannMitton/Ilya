@@ -22,16 +22,9 @@ import { getAllByIndex, getAllFrom, getFrom, getIndexKeys, getKeysFrom, openData
 // validator in this codebase. A type-only import runs the other way, so this
 // adds no runtime cycle.
 import { validateRecord } from './library';
-import {
-	emptySongRecord,
-	type FailureReason,
-	type GlossRow,
-	type LoadResult,
-	type Outcome,
-	type SongRecord,
-} from './types';
-import { storageFailure } from './storage-failure';
-
+import { emptySongRecord, type LoadResult, type SongRecord } from './types';
+import { type FailureReason, type Outcome, storageFailure } from '../storage-outcome';
+import type { GlossRow } from '../text/gloss-edit';
 /** The slice of the `Storage` interface this file uses. */
 export interface KeyValueStore {
 	getItem(key: string): string | null;

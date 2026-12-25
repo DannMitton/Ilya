@@ -18,10 +18,11 @@
 
 import type { Language } from '$lib/i18n';
 import { joinList } from '$lib/phrasing';
-import { WORKS, authorIn, fullReference, type Run } from '$lib/sources';
+import { WORKS, authorIn, fullReference } from '$lib/sources';
+import type { Run } from '$lib/italics';
 
 /** The works themselves are in `$lib/sources.ts`, which the Guide's Sources reads too (2026-09-30). */
-export { WORKS, fullReference, type Work, type Run } from '$lib/sources';
+export { WORKS, fullReference, type Work } from '$lib/sources';
 
 export interface CitedRow {
 	/** The extraction row. */

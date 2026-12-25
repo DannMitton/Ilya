@@ -20,6 +20,9 @@
 /** How many pages the search looks at, from the first. DESK DEFAULT. */
 export const COVER_SEARCH_PAGES = 4;
 
+/** A page as it is shown to the search: the ink as a PNG, and its pixels, read only when asked for. */
+type Pixels = () => ImageData;
+
 export interface StavedSearch {
 	/** Page 1's ink, which the poem route takes if no page has staves. */
 	ink: ArrayBuffer;
@@ -30,7 +33,7 @@ export interface StavedSearch {
 /** The pages a render yields to a `stop` callback; `rasterizePdf`'s shape. */
 export type Rasterize = (
 	limit: number,
-	stop: (ink: ArrayBuffer, page: number) => Promise<boolean>
+	stop: (ink: ArrayBuffer, page: number, pixels: Pixels) => Promise<boolean>
 ) => Promise<ArrayBuffer[]>;
 
 /**
@@ -41,15 +44,15 @@ export type Rasterize = (
  */
 export async function searchForStaves(
 	rasterize: Rasterize,
-	has: (ink: ArrayBuffer) => Promise<boolean>,
+	has: (pixels: Pixels) => boolean,
 	limit: number = COVER_SEARCH_PAGES
 ): Promise<StavedSearch | null> {
 	let first: ArrayBuffer | null = null;
 	let stavedPage: number | null = null;
 	try {
-		const pages = await rasterize(limit, async (ink, n) => {
+		const pages = await rasterize(limit, async (ink, n, pixels) => {
 			if (n === 1) first = ink;
-			if (await has(ink)) {
+			if (has(pixels)) {
 				stavedPage = n;
 				return true;
 			}
@@ -98,8 +101,8 @@ export interface PdfIntake {
 
 /** The search and the decision on a real PDF. Null when the PDF has no pages. */
 export async function routePdf(file: File): Promise<PdfIntake | null> {
-	const [{ rasterizePdf, extractPdfText }, { hasStaves }] = await Promise.all([import('$lib/reader/page-pdf'), import('$lib/reader/staff-detect')]);
-	const found = await searchForStaves((limit, stop) => rasterizePdf(file, limit, stop), (ink) => hasStaves(ink));
+	const [{ rasterizePdf, extractPdfText }, { showsStaves }] = await Promise.all([import('$lib/reader/page-pdf'), import('$lib/reader/staff-detect')]);
+	const found = await searchForStaves((limit, stop) => rasterizePdf(file, limit, stop), (pixels) => showsStaves(pixels()));
 	if (!found) return null;
 	let text: string | null = null;
 	if (found.stavedPage === null) {

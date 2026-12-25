@@ -264,7 +264,7 @@ export class PoemJoin {
 
 	#say(line: string): void {
 		this.lastLine = line;
-		console.info(`[ilya] poem join: ${line}`);
+		console.info(`[Ilya] poem join: ${line}`);
 	}
 
 	/** The join as it stands on this song, while the Lyrics are still the words it left; else null. */

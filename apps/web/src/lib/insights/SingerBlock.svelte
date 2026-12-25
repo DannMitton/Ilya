@@ -12,7 +12,7 @@
 	 */
 	import type { KeyChoice } from '@ilya/score-parser';
 	import { t, type Language } from '$lib/i18n';
-	import type { Run } from '$lib/insights/comment-sources';
+	import type { Run } from '$lib/italics';
 	import type { RenderedComment } from '$lib/insights/comment-text';
 	import { richParts, textParts } from '$lib/insights/text-parts';
 	import type { Block } from '$lib/insights/singer-blocks';

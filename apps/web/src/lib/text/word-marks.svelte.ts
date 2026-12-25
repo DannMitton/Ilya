@@ -19,7 +19,17 @@
 import type { UserStressSource } from '$lib/stress-source';
 import type { SyllableOverride, UserStressOverride, YoToggle } from '$lib/types';
 import { rekeyByWord, rekeyByWordChar, type TextDiff } from '$lib/text-diff';
-import type { MarkMaps } from '$lib/library/word-mark-rows';
+
+/** The four maps one witness holds, as plain Maps. */
+export interface MarkMaps {
+	stress: ReadonlyMap<string, UserStressOverride>;
+	yo: ReadonlyMap<string, YoToggle>;
+	syllables: ReadonlyMap<string, SyllableOverride>;
+	/** The singer's choice for the word: true reconstituted, false reduced. */
+	spot: ReadonlyMap<string, boolean>;
+	/** The words whose -кий rhyme reading the singer set aside (value `true`; the word then reads stage). */
+	rhyme: ReadonlyMap<string, boolean>;
+}
 
 export class WordMarks {
 	/** Keyed by `"lineIndex-wordIndex"`. Saved with the song. */

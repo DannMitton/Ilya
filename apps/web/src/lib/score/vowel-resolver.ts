@@ -90,7 +90,7 @@ import { VOWEL_LETTER } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
 import { openSyllabify } from '$lib/syllable-utils';
 import { SYNTACTIC_BREAK } from '$lib/syntactic-break';
-import { modernSyllables } from '$lib/typed-hyphens';
+import { modernSyllables } from '$lib/old-spelling';
 import { cleanForAlignment, collectScoreWords, scoreWordsText, type ScoreWord } from './score-words';
 import { flattenTranscribedWords, matchDonors } from './underlay-donor';
 import type { SyllableData } from '@ilya/phonology';

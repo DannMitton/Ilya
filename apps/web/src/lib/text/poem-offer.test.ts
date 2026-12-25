@@ -8,7 +8,7 @@
  */
 import { join } from 'node:path';
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { PoemSource } from '$lib/library/types';
+import type { PoemSource } from '$lib/text/poem-source';
 import { routePoemPage } from './poem-page';
 import type { LoadedPoemLibrary } from './poem-library';
 import { PoemOffer, type OfferDoc } from './poem-offer.svelte';

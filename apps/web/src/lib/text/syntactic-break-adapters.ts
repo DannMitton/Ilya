@@ -16,9 +16,13 @@
  * A spaced dash («слово – слово») is a token with no letters, dropped before any word is built, so no
  * word carries it and neither door ever sees it (Dann 2026-10-25 23:53: it stays a non-boundary).
  */
-import type { CliticSets } from '../boundaries';
 import { isOExclamation } from './o-exclamation';
 import type { UnitWord } from './syntactic-break-unit';
+
+export interface CliticSets {
+	proclitics: { has(word: string): boolean };
+	enclitics: { has(word: string): boolean };
+}
 
 const JOINING_HYPHEN = /^[-\u2010\u2011]$/;
 

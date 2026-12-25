@@ -48,6 +48,26 @@ const stemOf = (file: File): string => file.name.replace(/\.[^.]+$/, '') || 'pag
  * weight cost is real and is the retention ruling's own trade.
  */
 export async function toGreyscalePng(file: File): Promise<ArrayBuffer> {
+	let ink = inkOf.get(file);
+	if (!ink) {
+		ink = drawGreyscalePng(file);
+		inkOf.set(file, ink);
+		ink.catch(() => inkOf.delete(file));
+	}
+	return (await ink).slice(0);
+}
+
+/**
+ * One decode per picture. The score routes each ask for the ink of the same File
+ * (the staff check, the reader, the poem route), and a decode draws a phone's
+ * 12-megapixel photograph whole, or costs seconds for a HEIC, so the ink (a few
+ * megabytes of PNG) is kept for as long as the File is. In memory only, keyed by
+ * the File object, never written anywhere. Each caller gets a copy, because a
+ * caller may transfer its buffer to a Worker and detach it.
+ */
+const inkOf = new WeakMap<File, Promise<ArrayBuffer>>();
+
+async function drawGreyscalePng(file: File): Promise<ArrayBuffer> {
 	let bitmap: ImageBitmap;
 	try {
 		bitmap = await createImageBitmap(file);
@@ -101,27 +121,12 @@ function pageCanvas(
 	return { canvas, ctx };
 }
 
-/**
- * One decode per picture. The score routes each ask for the ink of the same File
- * (the reader, the clef and key probe, the poem route), and a HEIC costs seconds
- * to decode, so the fallback's ink is kept for as long as the File is. In memory
- * only, keyed by the File object, never written anywhere. Each caller gets a copy,
- * because a caller may transfer its buffer to a Worker and detach it.
- */
-const heifInk = new WeakMap<File, Promise<ArrayBuffer>>();
-
 /** The fallback for a picture the browser would not decode: HEIF only, else the original refusal. */
 async function heifToGreyscalePng(file: File, cause: unknown): Promise<ArrayBuffer> {
 	if (!isHeifImage(new Uint8Array(await file.slice(0, 12).arrayBuffer()))) {
 		throw new ImageUndecodableError(messageOf(cause));
 	}
-	let ink = heifInk.get(file);
-	if (!ink) {
-		ink = decodeHeifToGreyscalePng(file);
-		heifInk.set(file, ink);
-		ink.catch(() => heifInk.delete(file));
-	}
-	return (await ink).slice(0);
+	return decodeHeifToGreyscalePng(file);
 }
 
 async function decodeHeifToGreyscalePng(file: File): Promise<ArrayBuffer> {

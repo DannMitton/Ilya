@@ -7,9 +7,8 @@
  * NOT ESTABLISHED by this file.
  */
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { COMPOSERS, formatEntryForDisplay, personNameForDisplay } from './composers-poets';
-import { extractSurname, extractSurnameCased } from './page-config';
-import { nameTail } from './library/songs';
+import { COMPOSERS, formatEntryForDisplay, personNameForDisplay, extractSurname, extractSurnameCased } from './composers-poets';
+import { nameTail } from './file-name';
 import type { StudioDocument } from './destinations';
 import { pageName, type PageNameInput } from './page-name';
 import type { Language } from './i18n';

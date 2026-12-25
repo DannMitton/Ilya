@@ -144,7 +144,7 @@ export class LoupePrint {
 			   draws none. WHY: the loss was silent, so a singer's missing print could not be told from a scan with no band.
 			   It relates to `renderScanPage` and `measurePage`, whose failures it names, and to the cache below, which forgets a null. */
 			const lost = (what: string): null => {
-				console.info(`[ilya] print strip: page ${system.page}, bar ${bar}: ${what}`);
+				console.info(`[Ilya] print strip: page ${system.page}, bar ${bar}: ${what}`);
 				return null;
 			};
 			made = (deps.render ?? renderScanPage)(scan.file, scan.kind, system.page)

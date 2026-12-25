@@ -14,12 +14,14 @@
  * a `doc.` and changes in no other way. The facade converts between the two,
  * in one place, and its conversion is where the tests are.
  */
-import type { Language } from '$lib/i18n';
 import type { SongMetadata, SyllableOverride, UserStressOverride, YoToggle } from '$lib/types';
 import type { MetadataField } from '$lib/metadata-provenance';
 import type { PairingMap } from '$lib/score/pairings';
 import type { CorrectionMap } from '$lib/score/correction';
 import type { BarAnswers } from '$lib/score/bar-answers';
+import type { FailureReason } from '$lib/storage-outcome';
+import type { GlossRow } from '$lib/text/gloss-edit';
+import type { PoemSource } from '$lib/text/poem-source';
 import type { KeyChoice, NoteBase } from '@ilya/score-parser';
 
 /**
@@ -40,19 +42,6 @@ export interface TempoChoice {
  * an 8 below (what each choice draws on each printed clef is `score/clef-choice.ts`'s table).
  */
 export type OctaveReading = 'as-written' | 'bass' | 'ottava';
-
-/**
- * One stored gloss: the word key, the gloss, and the word the gloss was
- * written for. Exactly today's serialized row, the object literal
- * `persistGlosses` passes to `doc.save` in `+page.svelte`, which is what keeps
- * step 0 byte-compatible.
- *
- * ROW 179: a fourth element names the language the singer typed it in. It is
- * ABSENT on every row written before then, and any value that is not `'en'` or
- * `'fr'` reads as absent, never as malformed; an absent one reads as English
- * (`text/gloss-edit.ts`). An older Ilya reads the row unchanged.
- */
-export type GlossRow = [key: string, gloss: string, anchorWord: string, language?: Language];
 
 /**
  * ROW 184 (WORD MARKS), THE INSPECTOR'S WORD MARKS ON THE SONG, RULED BY DANN 2026-11-09 20:44. One mark on one word:
@@ -262,32 +251,6 @@ export interface SongRecord {
 	source: SongSource | null;
 }
 
-/** Where a library poem on a song came from (`SongRecord.poemSource`). */
-export interface PoemSource {
-	id: string;
-	work: string;
-	poemHash: string;
-	start: number;
-	end: number;
-	answered: boolean;
-	edited: boolean;
-}
-
-/**
- * Why a save or a load did not do what it was asked to.
- *
- * `quota-exceeded` and `write-failed` are `savePairings`' own two reasons
- * (in `pairings.ts`), kept verbatim so the drawer's existing quota
- * branch, `handleExport` in `+page.svelte`, keeps working unchanged.
- */
-export type FailureReason =
-	| 'no-storage'
-	| 'quota-exceeded'
-	| 'write-failed'
-	| 'read-failed'
-	| 'malformed'
-	| 'newer-schema';
-
 /**
  * Why a stored song may NOT BE WRITTEN TO, or false where a write is allowed.
  *
@@ -304,6 +267,13 @@ export function mustNotWrite(
 }
 
 /**
+ * Step 0 is single-song. The id is a constant rather than a `randomUUID`
+ * because nothing persists it yet: the six legacy keys have no room for a
+ * second song. Step 1's migration mints the real, permanent id (design §3).
+ */
+export const LEGACY_SONG_ID = 'legacy-single-song';
+
+/**
  * The record's own format version, which is what `schema` counts.
  *
  * N.67 step 6. NOTHING READ `schema` BEFORE THIS STEP. `validateRecord`
@@ -314,8 +284,6 @@ export function mustNotWrite(
  * (`binder.ts`), and that is a different number about a different object.
  */
 export const RECORD_SCHEMA = 1;
-
-export type Outcome = { ok: true } | { ok: false; reason: FailureReason };
 
 /**
  * A load always yields a usable record. A failure is REPORTED beside it, never

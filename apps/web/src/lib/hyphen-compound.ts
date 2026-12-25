@@ -12,7 +12,7 @@
  *
  * THE TOKEN STAYS ONE WORD. Its place in the line is what a singer's saved marks are keyed on, so it is never split into two.
  *
- * Pure: the dictionary and the engine are passed in, because `pipeline.ts` is the one file that imports the engine.
+ * Pure: the dictionary and the engine are passed in, so that this file can be tested without them.
  */
 import { countModernVowelLetters } from '@ilya/dictionary';
 import type { SyllableData } from '@ilya/phonology';

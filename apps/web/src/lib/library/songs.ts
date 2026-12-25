@@ -14,9 +14,11 @@
  * NOTHING HERE THROWS TO A CALLER AND NOTHING HERE SWALLOWS, which is
  * `library.ts`'s contract and N.27's prohibition kept by construction.
  */
+import { nameTail } from '$lib/file-name';
 import { announced } from './channel';
 import type { Library } from './library';
-import type { FailureReason, Outcome, SongRecord } from './types';
+import type { SongRecord } from './types';
+import type { FailureReason, Outcome } from '../storage-outcome';
 import { emptySongRecord, mustNotWrite } from './types';
 import type { PluralStore, SongSummary } from './driver';
 import { GLUED_MARK } from '../text/break-glue';
@@ -49,33 +51,6 @@ export function proposeName(record: SongRecord): string {
 	if (title) return title;
 	if (composer) return composer;
 	return nameTail(record.source?.fileName ?? '', record.publishedPoem ?? '', record.poem);
-}
-
-/**
- * The tail of `proposeName`'s chain, as its own function so a page's name (row 137, `page-name.ts`) draws on the same
- * rule and not a copy: the source file's base name, then the poem's first four words, or the empty string.
- */
-export function nameTail(fileName: string, publishedPoem: string, poem: string): string {
-	const fromFile = fileBaseName(fileName);
-	if (fromFile) return fromFile;
-	// N.135 stage 3, DESK DEFAULT: the poet's text names an unnamed song before the sung words do.
-	// Row 139: Poem is not ruled for a typed #, so a title ignores it as it ignores punctuation.
-	return (publishedPoem.trim() ? publishedPoem : poem).replace(GLUED_MARK, '').trim().split(/\s+/).filter(Boolean).slice(0, 4).join(' ');
-}
-
-/**
- * A file name with its last extension removed and whitespace trimmed, or the
- * empty string when nothing usable remains.
- *
- * Only the LAST extension is stripped, so `Op. 45 no. 2.musicxml` loses only
- * `.musicxml`. No allowlist of extensions: a score arrives as one of the
- * formats Ilya reads today, and a future format needs no change here.
- */
-function fileBaseName(fileName: string): string {
-	const trimmed = fileName.trim();
-	const dot = trimmed.lastIndexOf('.');
-	const base = dot > 0 ? trimmed.slice(0, dot) : trimmed;
-	return base.trim();
 }
 
 /**

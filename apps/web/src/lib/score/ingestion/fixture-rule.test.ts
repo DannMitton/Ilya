@@ -27,7 +27,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { type ParsedScore } from '@ilya/score-parser';
-import { isCyrillicVerse, vowelsPerNote } from '$lib/omr/vowels-per-note';
+import { isCyrillicVerse, vowelsPerNote } from '$lib/vowels-per-note';
 import { EXTEND_FIELD, hasExtenders } from '$lib/omr/extend-convention';
 import type { ScoreReader } from '$lib/reader/score-reader';
 import { ingestScoreFile, type IngestDeps } from './ingest';

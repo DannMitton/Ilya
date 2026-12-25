@@ -89,8 +89,6 @@
 			sheetEl
 				? [...sheetEl.querySelectorAll<HTMLElement>('button, a[href], [tabindex]:not([tabindex="-1"])')].filter((el) => el.getClientRects().length > 0)
 				: [];
-		/** Where focus lives: the dialog itself, which is the scroll container, so the keys that scroll work at once. */
-		const home = (): HTMLElement | undefined => sheetEl;
 		const onKey = (e: KeyboardEvent) => {
 			if (e.key === 'Escape') {
 				e.preventDefault();
@@ -117,11 +115,12 @@
 			}
 		};
 		const onFocusIn = (e: FocusEvent) => {
-			if (sheetEl && e.target instanceof Node && !sheetEl.contains(e.target)) home()?.focus();
+			if (sheetEl && e.target instanceof Node && !sheetEl.contains(e.target)) sheetEl.focus();
 		};
 		window.addEventListener('keydown', onKey, true);
 		document.addEventListener('focusin', onFocusIn, true);
-		queueMicrotask(() => home()?.focus());
+		// Focus lives on the dialog itself, which is the scroll container, so the keys that scroll work at once.
+		queueMicrotask(() => sheetEl?.focus());
 		return () => {
 			window.removeEventListener('keydown', onKey, true);
 			document.removeEventListener('focusin', onFocusIn, true);

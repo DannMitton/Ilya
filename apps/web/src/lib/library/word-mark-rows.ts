@@ -23,18 +23,8 @@ import { glossAnchorForm } from '$lib/text/gloss-survival';
 import { USER_STRESS_SOURCES } from '$lib/stress-source';
 import { boundariesKeepOneVowel } from '$lib/syllable-utils';
 import { diffWordGrid, rekeyByWord, rekeyByWordChar } from '$lib/text-diff';
+import type { MarkMaps } from '$lib/text/word-marks.svelte';
 import type { MarkKind, MarkRow, MarkValue } from './types';
-
-/** The four maps one witness holds, as plain Maps. */
-export interface MarkMaps {
-	stress: ReadonlyMap<string, UserStressOverride>;
-	yo: ReadonlyMap<string, YoToggle>;
-	syllables: ReadonlyMap<string, SyllableOverride>;
-	/** The singer's choice for the word: true reconstituted, false reduced. */
-	spot: ReadonlyMap<string, boolean>;
-	/** The words whose -кий rhyme reading the singer set aside (value `true`; the word then reads stage). */
-	rhyme: ReadonlyMap<string, boolean>;
-}
 
 export type WordMarkRows = { lyrics?: MarkRow[]; poem?: MarkRow[] };
 

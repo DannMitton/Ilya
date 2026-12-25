@@ -184,3 +184,18 @@ export function formatNameForPaper(raw: string, list: PersonEntry[], language?: 
 	return trimmed;
 }
 
+/**
+ * The surname in a display name, in the case the name was written in (row 137): a page's file name reads `Mussorgsky - Sunless 1 - MELODY`.
+ *
+ * - Strips parenthesized content (dates, birth/death years)
+ * - If name contains a comma, text before the comma is the surname
+ * - Otherwise, the last word is the surname
+ */
+export function extractSurnameCased(name: string): string {
+	const stripped = name.replace(/\s*\([^)]*\)/g, '').trim();
+	const [surname, ...rest] = stripped.split(',');
+	return rest.length > 0 ? surname.trim() : (stripped.split(/\s+/).pop() ?? '');
+}
+
+/** The surname in uppercase, as the running header prints it (`one-head-one-foot.test.ts`). */
+export const extractSurname = (name: string): string => extractSurnameCased(name).toUpperCase();

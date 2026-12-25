@@ -22,15 +22,15 @@
  * With no `phraseEnds` this is the rule set the pipeline always had, so a line
  * end is a phrase end wherever no score places the word.
  *
- * The clitic sets are the engine's, passed in by `pipeline.ts`, which is the
- * one file that imports the engine (the `typed-hyphens.ts` pattern).
+ * The clitic sets are the engine's, passed in by `pipeline.ts`, so that this
+ * file can be tested without the engine (the `typed-hyphens.ts` pattern).
  */
 
 import { endsInMark } from '@ilya/dictionary';
 import type { BoundarySource, RightBoundary } from '@ilya/phonology';
 import { wordKey } from './text-diff';
 import { unitEnd } from './text/syntactic-break-unit';
-import { unitWordsFromPre } from './text/syntactic-break-adapters';
+import { unitWordsFromPre, type CliticSets } from './text/syntactic-break-adapters';
 
 export interface BoundaryWordIn {
 	cyrillic: string;
@@ -40,11 +40,6 @@ export interface BoundaryWordIn {
 	syntacticBreak?: boolean;
 	rightBoundary: RightBoundary;
 	boundarySource: BoundarySource;
-}
-
-export interface CliticSets {
-	proclitics: { has(word: string): boolean };
-	enclitics: { has(word: string): boolean };
 }
 
 /**

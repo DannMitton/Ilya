@@ -3,7 +3,8 @@
  * it is opened, by the one rule (`songs.ts`, `nameTail`). It is drawn and never stored, so the song still names itself when the reading lands, and a
  * score's own title or composer still comes first then.
  */
-import { nameTail, uniqueName } from '$lib/library/songs';
+import { uniqueName } from '$lib/library/songs';
+import { nameTail } from '$lib/file-name';
 import type { SongSummary } from '$lib/library/driver';
 
 /** By song: the waiting score's file name, and the waiting poem. */

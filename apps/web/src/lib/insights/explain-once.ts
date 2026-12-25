@@ -21,7 +21,7 @@ import { fill, joinList } from '$lib/phrasing';
 import { t, type Language } from '$lib/i18n';
 import type { NoteComment } from './comments';
 import { SUGGESTIONS, renderComments, runsText, type RenderedComment } from './comment-text';
-import type { Run } from './comment-sources';
+import type { Run } from '../italics';
 
 /**
  * The demand a comment makes, or null when it makes none the page explains. The turn's consequence and its

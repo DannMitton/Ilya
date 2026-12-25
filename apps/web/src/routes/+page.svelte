@@ -50,10 +50,10 @@
 	import { DRAWER_WIDTH, isDeskLayout } from '$lib/components/Drawer/layout';
 	import { calculateDrawerWidth } from '$lib/components/Drawer/drawer-width';
 	import { innerWidth } from 'svelte/reactivity/window';
-	import { SongDocument, LEGACY_SONG_ID } from '$lib/library/document.svelte';
+	import { SongDocument } from '$lib/library/document.svelte';
+	import { LEGACY_SONG_ID, emptySongRecord, type PageProvenance } from '$lib/library/types';
 	import { Library } from '$lib/library/library';
 	import { createMemoryDriver, globalStore } from '$lib/library/driver';
-	import { emptySongRecord } from '$lib/library/types';
 	import { readStorageEstimate, type StorageReading } from '$lib/library/quota';
 	// N.67 step 6, the sweep. WHICH SENTENCE, AND WHETHER, is decided in plain
 	// TypeScript where a gate can reach it. What is left in this file is looking
@@ -231,7 +231,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { pitchLabel } from '$lib/voice/note-picker';
 	import { scanNotice, readerNoticeKey, type IngestedScore, type ScanNoticeKey } from '$lib/score/ingestion/ingest';
 	import type { LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
-	import type { PageProvenance } from '$lib/library/types';
 	import { storedWithReading, type KeptReading } from '$lib/omr/restore';
 	import type { Vowel, CalibratedFormant, VoiceCharacteristics } from '$lib/voice/engine/types';
 	import { isReadScan, sourceIdOf, type IntakeAnswers } from '@ilya/score-parser';

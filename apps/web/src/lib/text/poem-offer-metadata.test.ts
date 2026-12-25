@@ -5,7 +5,7 @@
  * on the song's SongMetadata (in the page, `handleMetadataChange`); here a plain object stands in.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import type { PoemSource } from '$lib/library/types';
+import type { PoemSource } from '$lib/text/poem-source';
 import type { SongMetadata } from '$lib/types';
 import type { PoemEntry } from './poem-library';
 import { emptyWhatWasPut, entryFields, fillEmpty, operaLine, poetKeyOf, putBack } from './poem-metadata';

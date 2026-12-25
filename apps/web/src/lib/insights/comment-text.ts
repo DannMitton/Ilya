@@ -33,7 +33,8 @@ import { hzToPitch, type Pitch } from '@ilya/score-parser';
 import { hasString, t, type Language } from '$lib/i18n';
 import { pitchName } from '$lib/voice/note-picker';
 import { COMMENT_DEFAULTS, STAKES_ORDER, type Challenge, type NoteComment, type Register } from './comments';
-import { ROWS, WORKS, shortCitation, type Run } from './comment-sources';
+import { ROWS, WORKS, shortCitation } from './comment-sources';
+import type { Run } from '../italics';
 import { authorIn } from '$lib/sources';
 
 // ── The suggestions ──────────────────────────────────────────────────

@@ -7,7 +7,7 @@
  * made, the `Outcome` says why, and the offer stays open (brief, step 3).
  */
 import type { Language } from '$lib/i18n';
-import type { Outcome } from '$lib/library/types';
+import type { Outcome } from '$lib/storage-outcome';
 import type { GlossaryLookup } from './gloss-edit';
 import { deviceStorage, glossaryKey, readGlossary, writeGlossary } from './glossary';
 
