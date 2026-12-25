@@ -7,6 +7,7 @@
  * whose strips were 14 spaces wide on deskewed pages. Pure.
  */
 import { paperTone, toneAt, type GreyPage } from './grey-page';
+import { median } from '$lib/median';
 
 /** homr's box for one staff, page-normalised (`third_party/homr-web/src/result.ts`, `StaffBox`). */
 export interface StaffBoxLike {
@@ -112,12 +113,6 @@ export function fives(rows: [number, number][]): { c: number[]; s: number; th: n
 		}
 	}
 	return out;
-}
-
-function median(v: number[]): number {
-	const s = [...v].sort((a, b) => a - b);
-	const m = s.length >> 1;
-	return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
 }
 
 function interp(x: number, xs: readonly number[], ys: readonly number[]): number {

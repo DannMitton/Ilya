@@ -91,18 +91,13 @@ import { processText } from '$lib/pipeline';
 import { openSyllabify } from '$lib/syllable-utils';
 import { SYNTACTIC_BREAK } from '$lib/syntactic-break';
 import { modernSyllables } from '$lib/old-spelling';
+import { STRESS_MARK } from './slot-pieces';
 import { cleanForAlignment, collectScoreWords, scoreWordsText, type ScoreWord } from './score-words';
 import { flattenTranscribedWords, matchDonors } from './underlay-donor';
 import type { SyllableData } from '@ilya/phonology';
 import type { LineData, WordStackData } from '$lib/types';
 import type { ParsedScore, VocalLineEvent, VowelResolver } from '@ilya/score-parser';
 import { verseEntryOf, vowelResolverAbstentions } from '@ilya/score-parser';
-
-/**
- * The IPA primary-stress mark, U+02C8, as the engine writes it
- * (`transcribe.ts` in the phonology package).
- */
-const STRESS_MARK = 'ˈ';
 
 /** The ten Russian sung vowels (engine/types.ts `Vowel`), as a lookup set. */
 const TEN_VOWELS: ReadonlySet<string> = new Set([

@@ -35,6 +35,8 @@
  *
  * Pure. No DOM, no dictionary, no IPA.
  */
+import { median } from '$lib/median';
+
 
 /**
  * A syllable token is not a lyric of the voice when its nearest free note is
@@ -51,10 +53,7 @@ export const FAR_FACTOR = 2;
 
 /** The median gap between consecutive values of `xs` (sorted ascending); 0 where there are fewer than two. */
 export function medianGap(xs: readonly number[]): number {
-	if (xs.length < 2) return 0;
-	const gaps = xs.slice(1).map((x, i) => x - xs[i]).sort((a, b) => a - b);
-	const mid = gaps.length >> 1;
-	return gaps.length % 2 ? gaps[mid] : (gaps[mid - 1] + gaps[mid]) / 2;
+	return xs.length < 2 ? 0 : median(xs.slice(1).map((x, i) => x - xs[i]));
 }
 
 /** One reader token: its text, and the box it stands in on the page (pixels). */

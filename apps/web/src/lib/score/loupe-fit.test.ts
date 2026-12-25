@@ -11,7 +11,6 @@ import {
 	floorFactor,
 	LEGIBLE_STAVE_SPACE_PX,
 	measureHold,
-	median,
 	singingMeasures,
 	songKey,
 	zoomFactor,
@@ -44,12 +43,6 @@ describe('the zoom', () => {
 });
 
 describe('which measures are dense', () => {
-	it('median of odd and even lists', () => {
-		expect(median([3, 1, 2])).toBe(2);
-		expect(median([4, 1, 3, 2])).toBe(2.5);
-		expect(median([])).toBe(0);
-	});
-
 	it('calls a strip wider than 1.6 times the median dense, and nothing under three strips', () => {
 		expect(denseMeasures([100, 100, 100, 100, 161])).toEqual([false, false, false, false, true]);
 		expect(denseMeasures([100, 100, 100, 100, 160])).toEqual([false, false, false, false, false]);

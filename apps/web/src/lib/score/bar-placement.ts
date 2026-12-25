@@ -2,6 +2,7 @@
  * Where the Loupe's aperture opens on the stored scan for a bar of the song, from the numbers the reading kept (`library/kept-reading.ts`).
  * The whole page is kept and shown, and nothing is cut. Pure.
  */
+import { median } from '$lib/median';
 import type { KeptSystem } from '$lib/library/kept-reading';
 import { MARGIN } from '$lib/omr/words/underlay-band';
 
@@ -60,11 +61,6 @@ export function stripRect(system: KeptSystem, bar: number): Placement | null {
 	const before = xs.filter((x) => x.bar < bar).sort((p, q) => q.bar - p.bar)[0];
 	return { ...v, x0: before ? before.x0 : b.x0, x1: before ? before.x1 : b.x1, how: 'borrowed' };
 }
-
-const median = (xs: number[]): number => {
-	const s = [...xs].sort((p, q) => p - q);
-	return s.length === 0 ? 0 : s.length % 2 ? s[(s.length - 1) / 2] : (s[s.length / 2 - 1] + s[s.length / 2]) / 2;
-};
 
 /**
  * The system and placement for any song bar (lane A step 4's table). Mechanism: a system is kept only where it holds a sounding note

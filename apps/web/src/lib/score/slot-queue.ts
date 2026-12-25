@@ -7,16 +7,9 @@ import { NBSP } from '$lib/text/break-glue';
 import type { LineData, WordStackData } from '$lib/types';
 import { vowelOfSyllable } from '$lib/score/vowel-resolver';
 import { VOWEL_LETTER } from '@ilya/dictionary';
-import { closeSyllable, foldVowellessPieces } from './slot-pieces';
+import { closeSyllable, foldVowellessPieces, STRESS_MARK } from './slot-pieces';
 import { graftBreak } from '$lib/syntactic-break';
 import { syllableTargetIds, type TieAwareEvent } from './sung-notes';
-
-/**
- * The engine's stress mark (`transcribe.ts` in the phonology package).
- * Written as an escape rather than the literal so this file stays ASCII.
- * U+02C8 MODIFIER LETTER VERTICAL LINE.
- */
-export const STRESS_MARK = '\u02C8';
 
 /** The localStorage key. Interim until N.67; migrated wholesale then (R5). */
 export const PAIRINGS_KEY = 'ilya:pairings';

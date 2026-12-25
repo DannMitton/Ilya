@@ -31,6 +31,7 @@
  * Pure: pixels in, boxes out. No DOM, no canvas.
  */
 import type { GreyPage } from '../grey-page';
+import { median } from '$lib/median';
 
 /** A strip of a greyscale page. */
 export interface GreyBand extends GreyPage {
@@ -77,13 +78,6 @@ export const VALLEY_EDGE = 0.7;
 export const VALLEY_RATIO = 0.45;
 /** A core is split again at most this many times (to four pieces). */
 export const SPLIT_DEPTH = 3;
-
-/** The median, taking the mean of the middle two where the count is even (numpy's). */
-function median(values: number[]): number {
-	const sorted = [...values].sort((a, b) => a - b);
-	const n = sorted.length;
-	return n % 2 ? sorted[(n - 1) / 2] : (sorted[n / 2 - 1] + sorted[n / 2]) / 2;
-}
 
 /** The paper tone: the caller's, else the median of a grid one staff space apart over the band itself. */
 function paperOf(band: GreyBand, staffSpace: number): number {

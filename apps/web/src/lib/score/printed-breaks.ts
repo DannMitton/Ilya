@@ -37,6 +37,7 @@ import type { Slot } from './pairings';
 import { matchDonors } from './underlay-donor';
 import { collectScoreWords, type ScoreWord } from './score-words';
 import { printedSpelling } from './vowel-resolver';
+import { wordKey } from '$lib/text-diff';
 
 /** The most pipeline words one printed word can stand for: a clitic on either side, and a split particle. */
 const MAX_JOINED = 4;
@@ -54,8 +55,6 @@ interface Placed {
 	/** The spelling the match reads. */
 	spelled: string;
 }
-
-const wordKey = (o: { lineIndex: number; wordIndex: number }): string => `${o.lineIndex}-${o.wordIndex}`;
 
 /**
  * For each score word, the run of transcribed words it prints, or null. The
@@ -126,7 +125,7 @@ function cutsOf(scoreWord: ScoreWord, run: readonly Placed[]): number[][] | null
 /** The print's cuts for each transcribed word, keyed `lineIndex-wordIndex`. */
 function printedCuts(parsed: ParsedScore, lines: readonly LineData[]): Map<string, number[]> {
 	const placed: Placed[] = lines.flatMap((line, lineIndex) =>
-		line.words.map((word, wordIndex) => ({ key: wordKey({ lineIndex, wordIndex }), word, spelled: matchKey(printedSpelling(word)) })),
+		line.words.map((word, wordIndex) => ({ key: wordKey(lineIndex, wordIndex), word, spelled: matchKey(printedSpelling(word)) })),
 	);
 	const scoreWords = collectScoreWords(parsed, 1);
 	const out = new Map<string, number[]>();
@@ -187,10 +186,11 @@ export function slotsAsPrinted(queue: readonly Slot[], parsed: ParsedScore | nul
 	const out: Slot[] = [];
 	for (let i = 0; i < queue.length; ) {
 		const { origin } = queue[i];
+		const here = wordKey(origin.lineIndex, origin.wordIndex);
 		let end = i + 1;
-		while (end < queue.length && wordKey(queue[end].origin) === wordKey(origin)) end++;
+		while (end < queue.length && wordKey(queue[end].origin.lineIndex, queue[end].origin.wordIndex) === here) end++;
 		const slots = queue.slice(i, end);
-		const own = cuts.get(wordKey(origin));
+		const own = cuts.get(here);
 		out.push(...(own ? recut(slots, own, text[origin.lineIndex]?.words[origin.wordIndex]?.typedBreaks ?? []) : slots));
 		i = end;
 	}

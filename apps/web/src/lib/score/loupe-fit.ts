@@ -11,6 +11,7 @@
  *   again after each lowering, up to `FIT_PASSES` times.
  * - The zoom belongs to the phone's pair of buttons, which moves the print and not the notation. It ignores the legibility floor.
  */
+import { median } from '$lib/median';
 import type { ParsedScore, VocalLineEvent } from '@ilya/score-parser';
 import { positionsInMeasure, type Cursor } from '$lib/score/entry';
 
@@ -27,12 +28,6 @@ export function zoomFactor(steps: number): number {
 	return ZOOM_STEP ** Math.max(-ZOOM_LIMIT, Math.min(ZOOM_LIMIT, steps));
 }
 
-export function median(xs: readonly number[]): number {
-	if (xs.length === 0) return 0;
-	const s = [...xs].sort((a, b) => a - b);
-	const mid = s.length >> 1;
-	return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
-}
 
 /** Which strips are dense: wider than `DENSE_OVER_MEDIAN` times the median. Under three, none is. */
 export function denseMeasures(widths: readonly number[]): boolean[] {

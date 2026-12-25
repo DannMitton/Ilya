@@ -7,7 +7,8 @@ import { takesAcute } from '$lib/stress-source';
 import type { LineData, SyllableOverride, WordStackData } from '$lib/types';
 import { applyReconstitution } from '$lib/reconstitution';
 import { reslicedSyllables } from '$lib/syllable-utils';
-import { STRESS_MARK, type SlotOrigin, slotKey, type Slot, type PairingMap, buildSlotQueue } from './slot-queue';
+import { STRESS_MARK } from './slot-pieces';
+import { type SlotOrigin, slotKey, type Slot, type PairingMap, buildSlotQueue } from './slot-queue';
 import { applyBlank } from './shift-lyrics';
 
 /* -- The override layer (R7) ------------------------------------- */

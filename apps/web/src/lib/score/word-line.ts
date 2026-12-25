@@ -36,6 +36,7 @@ import {
 	type UnderlayChannels,
 } from '@ilya/score-parser';
 import { type PairingMap, type Slot } from './pairings';
+import { slotKey } from './slot-queue';
 import { collectScoreWords, scoreWordsText, type ScoreWord } from './score-words';
 import type { CarriedWord, ScoreWithUnseatedWords } from './unseated-words';
 
@@ -170,11 +171,10 @@ export const placesOf = (ids: readonly string[]): number[] => [...new Set(ids.ma
  * where nothing of this verse is placed.
  */
 export function slotsOfPlace(slots: readonly Slot[], pairings: PairingMap, place: number): readonly Slot[] {
-	const key = (o: Slot['origin']) => `${o.lineIndex}-${o.wordIndex}-${o.slotIndex}`;
 	const at = new Map<string, number>();
-	for (const [id, p] of Object.entries(pairings)) if (p.kind === 'syllable') at.set(key(p.origin), placeOf(id));
+	for (const [id, p] of Object.entries(pairings)) if (p.kind === 'syllable') at.set(slotKey(p.origin), placeOf(id));
 	if (![...at.values()].some((k) => k > 1) || ![...at.values()].includes(place)) return slots;
-	const own = slots.map((s) => at.get(key(s.origin)));
+	const own = slots.map((s) => at.get(slotKey(s.origin)));
 	const after = [...own];
 	for (let i = after.length - 2; i >= 0; i--) after[i] ??= after[i + 1];
 	let before: number | undefined;

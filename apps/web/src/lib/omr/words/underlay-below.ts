@@ -31,6 +31,7 @@
 import type { GreyPage } from '../grey-page';
 import { fives, lineRows, type InkLevels } from '../staff-geometry';
 import { MARGIN, type PlacedStaff } from './underlay-band';
+import { median } from '$lib/median';
 
 /** A group counts at a space within these shares of A's. */
 export const SPACE_MIN = 0.8;
@@ -39,12 +40,6 @@ export const SPACE_MAX = 1.25;
 export const SHARE = 0.1;
 /** The median is taken over the top lines from the shared one down this many spaces. */
 export const WITHIN = 2;
-
-const median = (v: number[]): number => {
-	const s = [...v].sort((a, b) => a - b);
-	const m = s.length >> 1;
-	return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2;
-};
 
 /** B's top line from the top line each strip found, in page pixels; null where none found. */
 export function topFromColumns(tops: readonly number[], space: number): number | null {

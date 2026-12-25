@@ -20,7 +20,8 @@
 import { NBSP } from '$lib/text/break-glue';
 import { hasVowelLetter } from '$lib/assert-vowel-per-note';
 
-const STRESS_MARK = 'ˈ';
+/** The IPA primary-stress mark, U+02C8, as the engine writes it (`transcribe.ts` in the phonology package). */
+export const STRESS_MARK = '\u02C8';
 
 /** One piece that may own a slot: the engine's piece `k`, with any vowelless piece folded in. */
 export interface Piece {
