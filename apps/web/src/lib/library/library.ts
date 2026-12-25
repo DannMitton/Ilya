@@ -449,6 +449,8 @@ export class Library {
 	readonly #requestPersistence: () => Promise<unknown>;
 	#persistenceAsked = false;
 	#lastSavedAt: string | null = null;
+	/** The stamp of the last save begun, landed or not: a page that goes may never hear (`unsaved.ts`). */
+	lastTriedAt: string | null = null;
 
 	constructor(
 		driver: StorageDriver,
@@ -520,6 +522,7 @@ export class Library {
 	 */
 	async save(record: SongRecord, source?: SourceBytes | null): Promise<Outcome> {
 		const stamped = { ...record, updatedAt: this.#now() };
+		this.lastTriedAt = stamped.updatedAt;
 		let outcome: Outcome;
 		try {
 			outcome = await this.#driver.save(stamped, source);

@@ -23,6 +23,8 @@ import { forgetMoved, openFallbackSong } from './moved-song';
 import { holdLock, LOCK_WAIT_MS, songLock } from './locks';
 import { readStorageEstimate, type StorageReading } from './quota';
 import { LEGACY_SONG_ID } from './document.svelte';
+import { announceWrite } from './channel';
+import { restoreUnsaved } from './unsaved';
 import { followName, isOneLetterName, listSongs, withWholeName } from './songs';
 import type { SongSummary, StorageDriver } from './driver';
 import type { PointerState } from './notices';
@@ -172,13 +174,8 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 
 	const driver = createIndexedDbDriver(db);
 
-	const migration = await migrateFromLocalStorage({
-		store,
-		driver,
-		newId,
-		now: () => new Date().toISOString(),
-		...(navigator.locks ? { lockSong: (id: string) => holdLock(songLock(id), 'exclusive', LOCK_WAIT_MS) } : {}),
-	});
+	const alone = (name: string) => holdLock(name, 'exclusive', LOCK_WAIT_MS);
+	const migration = await migrateFromLocalStorage({ store, driver, newId, now: () => new Date().toISOString(), ...(navigator.locks ? { lockSong: (id: string) => alone(songLock(id)) } : {}) });
 	if (migration.kind === 'nothing-to-move') await forgetMoved(store);
 
 	if (migration.kind === 'migrated') {
@@ -193,6 +190,10 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 			// It cannot cost a song.
 		}
 	}
+
+	// What the last page could not save as it went, before anything reads the library. Its song opens where no other is named.
+	const restored = await restoreUnsaved({ store, library: new Library(driver), driver, newId, announce: announceWrite, ...(navigator.locks ? { lockPage: alone } : {}) });
+	if (restored && !readActiveSongId(store)) writeActiveSongId(store, restored);
 
 	// Which song opens: the one the pointer names, the one just migrated, or a
 	// new one. A pointer naming a song that is not there yields an empty record
@@ -303,5 +304,6 @@ async function backfillName(
 	// the name in the same paint as the song rather than one save later.
 	record.name = named.name;
 	record.namedBy = named;
-	await library.save(record);
+	const outcome = await library.save(record);
+	if (outcome.ok && library.lastSavedAt) record.updatedAt = library.lastSavedAt;
 }
