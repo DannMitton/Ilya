@@ -146,7 +146,7 @@
 		width: 2px;
 		height: 8px;
 		margin-left: -1px;
-		background: var(--paper, #fff);
+		background: var(--control-surface);
 		opacity: 0.85;
 	}
 	.name {

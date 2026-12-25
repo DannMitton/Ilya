@@ -218,7 +218,7 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-primary);
-		background: white;
+		background: var(--control-surface);
 		border: 1px solid var(--stone-300);
 		border-radius: 6px;
 		padding: 0.25rem 0.5rem;

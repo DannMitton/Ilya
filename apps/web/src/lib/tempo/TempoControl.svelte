@@ -239,7 +239,7 @@
 
 	.chip.on {
 		background: var(--lavender-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 	}
 
 	.chip:focus-visible,
@@ -282,7 +282,7 @@
 		padding: 0 0.5rem;
 		border: 1px solid var(--lavender);
 		border-radius: 6px;
-		background: #fff;
+		background: var(--control-surface);
 		color: inherit;
 		font: inherit;
 		font-variant-numeric: tabular-nums;

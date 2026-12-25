@@ -217,7 +217,7 @@
 	   already draws OUTSIDE at `+2px`; this one is deliberately the other
 	   way, per the brief. */
 	.loupe-syl-slot.is-selected {
-		background: #ffffff;
+		background: var(--control-surface);
 		outline: 1.4px solid var(--lavender);
 		outline-offset: -1.4px;
 		border-radius: 6px;

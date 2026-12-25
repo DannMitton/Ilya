@@ -198,7 +198,7 @@
 		padding: 0.25rem 0.5rem;
 		border: 1px solid var(--sage-jewel);
 		border-radius: 6px;
-		background: #fff;
+		background: var(--control-surface);
 		cursor: pointer;
 		overflow-wrap: anywhere;
 		-webkit-tap-highlight-color: transparent; /* a tap shows as the pressed fill, not the phone's own blue */
@@ -210,7 +210,7 @@
 
 	.dict-meaning[aria-pressed='true'] {
 		background: var(--sage-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 	}
 
 	/* What 20 characters leave of the meaning, so she sees it before she chooses it. */
@@ -222,7 +222,7 @@
 	}
 
 	.dict-meaning[aria-pressed='true'] .dict-meaning-prints {
-		color: #fff;
+		color: var(--ink-on-jewel);
 	}
 
 	/* A touch target is at least 44 px, as in `GlossOffer.svelte`. */

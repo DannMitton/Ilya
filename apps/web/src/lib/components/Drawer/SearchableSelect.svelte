@@ -261,7 +261,7 @@
 	.select-trigger {
 		width: 100%;
 		padding: 0.25rem 0.5rem;
-		background: white;
+		background: var(--control-surface);
 		border: 1px solid var(--stone-300);
 		border-radius: 6px;
 		font-family: var(--font-sans);
@@ -321,7 +321,7 @@
 		max-height: 220px;
 		display: flex;
 		flex-direction: column;
-		background: white;
+		background: var(--control-surface);
 		border: 1px solid var(--stone-300);
 		border-radius: 6px;
 		box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);

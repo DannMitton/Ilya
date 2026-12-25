@@ -850,7 +850,7 @@
 
 	.btn-secondary {
 		color: var(--ink-secondary);
-		background: white;
+		background: var(--control-surface);
 		border: 1px solid var(--stone-300);
 	}
 

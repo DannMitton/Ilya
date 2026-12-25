@@ -208,7 +208,7 @@
 		border: 1px solid var(--stone-300);
 		border-radius: 6px;
 		color: var(--ink-primary);
-		background: #ffffff;
+		background: var(--control-surface);
 	}
 	.vt-text:focus {
 		outline: 2px solid var(--sage);

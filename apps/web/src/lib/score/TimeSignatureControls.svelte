@@ -268,7 +268,7 @@
 	.chip.on,
 	.apply:not(:disabled) {
 		background: var(--lavender-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 	}
 
 	.apply:disabled {
@@ -297,7 +297,7 @@
 		padding: 0 0.5rem;
 		border: 1px solid var(--lavender);
 		border-radius: 6px;
-		background: #fff;
+		background: var(--control-surface);
 		color: var(--ink-primary, #1a1612);
 		font: inherit;
 		font-size: var(--text-3);

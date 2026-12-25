@@ -629,7 +629,7 @@
 		aspect-ratio: 1;
 		box-sizing: border-box;
 		border-radius: 24%; /* shape: a squircle in proportion, because the drawing is sized by its container */
-		background: #ffffff;
+		background: var(--control-surface);
 		border: 2px solid var(--rose-jewel);
 		overflow: hidden;
 	}

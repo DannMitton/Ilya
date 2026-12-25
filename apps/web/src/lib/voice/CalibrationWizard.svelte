@@ -1041,7 +1041,7 @@
 		padding: 0.5rem 1rem;
 		border-radius: 999px;
 		border: 1px solid var(--stone-300);
-		background: #ffffff;
+		background: var(--control-surface);
 		color: var(--ink-secondary);
 		cursor: pointer;
 	}

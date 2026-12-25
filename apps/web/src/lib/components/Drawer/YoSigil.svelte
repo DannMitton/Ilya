@@ -67,7 +67,7 @@
 	}
 
 	.yo-sigla.is-yo .sigil-yo-char {
-		color: white;
+		color: var(--ink-on-jewel);
 	}
 
 	.yo-sigla.is-yo:hover {

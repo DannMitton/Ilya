@@ -125,7 +125,7 @@
 	.sigil-bracket {
 		font-family: var(--font-mono, 'SF Mono', 'Fira Code', 'Cascadia Code', monospace);
 		font-size: var(--text-5);
-		color: white;
+		color: var(--ink-on-jewel);
 		font-weight: 400;
 	}
 
@@ -133,7 +133,7 @@
 		font-family: var(--font-serif);
 		font-size: var(--text-5);
 		font-style: italic;
-		color: white;
+		color: var(--ink-on-jewel);
 		font-weight: 400;
 	}
 
@@ -159,7 +159,7 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 500;
-		color: white;
+		color: var(--ink-on-jewel);
 		border: none;
 		cursor: pointer;
 		transition: background-color 300ms ease;
@@ -203,7 +203,7 @@
 	}
 
 	.lang-pill:focus-visible {
-		outline: 2px solid white;
+		outline: 2px solid var(--ink-on-jewel);
 		outline-offset: 2px;
 	}
 

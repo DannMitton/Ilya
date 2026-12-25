@@ -338,7 +338,7 @@
 
 	.choice.on {
 		background: var(--lavender-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 	}
 
 	.choice:focus-visible {

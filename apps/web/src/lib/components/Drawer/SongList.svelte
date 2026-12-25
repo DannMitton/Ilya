@@ -270,7 +270,7 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		color: var(--ink-primary, #1a1612);
-		background: white;
+		background: var(--control-surface);
 		border: 1px solid var(--stone-600, #57534e);
 		border-radius: 6px;
 	}

@@ -4669,7 +4669,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-secondary);
-		background: white;
+		background: var(--control-surface);
 		border: 1px solid var(--stone-600, #57534e);
 		border-radius: 999px;
 		cursor: pointer;
@@ -4822,7 +4822,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	:global(.gt-obsolete .gt-num) { color: #96918a !important; }
 
 	:global(.gt-divider td) {
-		background: #fff !important;
+		background: #fff !important; /* white: the glyph table is a plate with its own near-whites */
 		border-bottom: 2px solid #a0a09b !important;
 		padding: 0.5rem 8px !important;
 		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
@@ -5464,7 +5464,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		border-radius: 999px;
 		padding: 0.25rem 1rem;
 		background: var(--sage-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 		font-family: inherit;
 		font-size: var(--text-2);
 		cursor: pointer;

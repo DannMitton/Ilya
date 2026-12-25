@@ -414,7 +414,7 @@
 		text-align: left;
 	}
 	.ps-voice:hover {
-		background: #ffffff;
+		background: var(--control-surface);
 	}
 	.ps-voice[aria-current='true'] {
 		color: var(--ink-primary);
@@ -446,7 +446,7 @@
 		padding: 0.25rem 0.75rem;
 		border-radius: 999px;
 		border: 1px solid var(--stone-300);
-		background: #ffffff;
+		background: var(--control-surface);
 		color: var(--ink-secondary);
 		cursor: pointer;
 	}
@@ -482,7 +482,7 @@
 		border: 1px solid var(--stone-300);
 		border-radius: 6px;
 		color: var(--ink-primary);
-		background: #ffffff;
+		background: var(--control-surface);
 	}
 	.ps-input:focus {
 		outline: 2px solid var(--sage);

@@ -104,6 +104,12 @@
 	--stone-300: #d6d3d1;
 	--stone-500: #78716c;
 
+	/* ── White, by its job (Dann, 2026-11-21 20:59: "Yes Ilya needs a white token") ──
+	   Two names, because a skin may need one of them not to be white. Print and artwork keep plain white: a printer's
+	   paper is white whatever the skin. `white-token.test.ts` holds every other stylesheet to these. */
+	--ink-on-jewel: #ffffff;      /* words and marks on a filled colour: buttons, pills, the header band */
+	--control-surface: #ffffff;   /* the ground of a control a singer types in, chooses from, or drags */
+
 	/* ── Surfaces ─────────────────────────────────────────── */
 	--paper-cream: #F0EBE0;       /* Paper — primary reading surface */
 	--paper-light: #F5F1E8;       /* Paper Light — alternate/secondary backgrounds */

@@ -436,18 +436,18 @@
 			case 'supplement':
 			case 'user-dictionary':
 				// Open book: two pages with visible spine crease
-				return '<path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" fill="none" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="white" stroke-width="1"/>';
+				return '<path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" fill="none" stroke="var(--ink-on-jewel)" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="var(--ink-on-jewel)" stroke-width="1"/>';
 			case 'user-composer':
 				// Beamed eighth notes: two noteheads, two stems, one beam
-				return '<ellipse cx="4" cy="13" rx="2.5" ry="1.8" transform="rotate(-20 4 13)" fill="white"/><ellipse cx="11.5" cy="12" rx="2.5" ry="1.8" transform="rotate(-20 11.5 12)" fill="white"/><rect x="5.5" y="1.5" width="1.3" height="11.5" fill="white"/><rect x="12.5" y="1.5" width="1.3" height="10.5" fill="white"/><rect x="5.5" y="1.5" width="8.3" height="2" rx="0.3" fill="white"/>';
+				return '<ellipse cx="4" cy="13" rx="2.5" ry="1.8" transform="rotate(-20 4 13)" fill="var(--ink-on-jewel)"/><ellipse cx="11.5" cy="12" rx="2.5" ry="1.8" transform="rotate(-20 11.5 12)" fill="var(--ink-on-jewel)"/><rect x="5.5" y="1.5" width="1.3" height="11.5" fill="var(--ink-on-jewel)"/><rect x="12.5" y="1.5" width="1.3" height="10.5" fill="var(--ink-on-jewel)"/><rect x="5.5" y="1.5" width="8.3" height="2" rx="0.3" fill="var(--ink-on-jewel)"/>';
 			case 'user-override':
 				// Genderless torso (same path as WordStack)
-				return '<path d="M8 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 14s-1 0-1-1 1-5 6-5 6 4 6 5-1 1-1 1H3z" fill="white"/>';
+				return '<path d="M8 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 14s-1 0-1-1 1-5 6-5 6 4 6 5-1 1-1 1H3z" fill="var(--ink-on-jewel)"/>';
 			case 'inferred':
 				// Question mark
-				return '<text x="8" y="12" text-anchor="middle" font-size="12" font-weight="700" font-family="var(--font-sans)" fill="white">?</text>';
+				return '<text x="8" y="12" text-anchor="middle" font-size="12" font-weight="700" font-family="var(--font-sans)" fill="var(--ink-on-jewel)">?</text>';
 			default:
-				return '<path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" fill="none" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="white" stroke-width="1"/>';
+				return '<path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" fill="none" stroke="var(--ink-on-jewel)" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="var(--ink-on-jewel)" stroke-width="1"/>';
 		}
 	}
 
@@ -1377,7 +1377,7 @@
 		padding: 0.5rem 0.75rem;
 		margin-top: 0.25rem;
 		background: var(--sage-jewel);
-		color: #fff;
+		color: var(--ink-on-jewel);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 500;
@@ -1460,7 +1460,7 @@
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
-		background: #fff;
+		background: var(--control-surface);
 	}
 
 	.dict-gloss-field { display: flex; align-items: center; gap: 4px; color: #78716c; }
@@ -1473,7 +1473,7 @@
 		padding: 0.25rem 0.5rem;
 		border: 1px solid var(--sage);
 		border-radius: 6px;
-		background: #fff;
+		background: var(--control-surface);
 		outline: none;
 		box-sizing: border-box;
 		transition: border-color 150ms ease, box-shadow 150ms ease;

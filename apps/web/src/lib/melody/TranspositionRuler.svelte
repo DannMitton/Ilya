@@ -537,7 +537,7 @@
 	}
 
 	.dot.travelled {
-		background: #fff;
+		background: var(--ink-on-jewel);
 	}
 
 	.dot.ring {
@@ -549,7 +549,7 @@
 	}
 
 	.dot.ring.travelled {
-		border-color: #fff;
+		border-color: var(--ink-on-jewel);
 	}
 
 	.thumb {
@@ -557,7 +557,7 @@
 		width: 24px;
 		height: 24px;
 		box-sizing: border-box;
-		border: 2px solid #fff;
+		border: 2px solid var(--control-surface);
 		border-radius: 50%;
 		background: var(--lavender-jewel);
 	}

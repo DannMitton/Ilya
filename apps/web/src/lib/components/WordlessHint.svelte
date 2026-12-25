@@ -108,7 +108,7 @@
 	.wordless-open {
 		font: inherit;
 		font-weight: 600;
-		color: #fff;
+		color: var(--ink-on-jewel);
 		background: var(--lavender-ink, #4d4378);
 		border: none;
 		border-radius: 999px;

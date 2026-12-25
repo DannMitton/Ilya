@@ -328,7 +328,7 @@
 		padding: 8px 0.75rem;
 		border: 1.5px solid var(--stone-500);
 		border-radius: 6px;
-		background: #fff;
+		background: var(--control-surface);
 		color: var(--ink-primary);
 		/* 16 px keeps iOS Safari from zooming the page when the box takes focus. */
 		font: 16px/1.45 var(--font-sans);

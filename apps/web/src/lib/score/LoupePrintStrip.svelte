@@ -312,7 +312,7 @@
 		overflow: hidden;
 		border: 1px solid var(--ink-tertiary);
 		border-radius: 0;
-		background: #fff;
+		background: var(--control-surface);
 		touch-action: none;
 		cursor: grab;
 		line-height: 0;

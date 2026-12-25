@@ -289,7 +289,7 @@
     font-size: var(--text-2);
     font-weight: 600;
     background: var(--sage-jewel);
-    color: #fff;
+    color: var(--ink-on-jewel);
     border: none;
     border-radius: 999px;
     padding: 0.5rem 1rem;

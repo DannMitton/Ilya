@@ -144,7 +144,7 @@
 		border: 1px solid var(--ink-tertiary);
 		border-radius: 999px;
 		padding: 3px 10px;
-		background: #fff;
+		background: var(--control-surface);
 		font-size: var(--text-1);
 		color: var(--ink-primary);
 		white-space: nowrap;
