@@ -58,9 +58,10 @@ export const OMR_MODEL = '465';
  * is written (`natural-signs.ts`), so a reading kept as `underlay@8`, most of all a photograph's, is read again once. `underlay@9` is lane 196
  * too: a row in another script than Cyrillic is never seated (`underlay-script.ts`).
  * `underlay@10` is lane 188 again: words printed with no space are put apart, and «и» read as «н» is put right (`underlay-close-set.ts`). The same version
- * folds verses written out as their own systems into one music (`written-verses.ts`).
+ * folds verses written out as their own systems into one music (`written-verses.ts`). `underlay@11` is lane 214: the notes stand in the order they are
+ * sung (`underlay-note-order.ts`), and one misread letter is put right in a word that came back in pieces (`underlay-piece-mends.ts`).
  */
-export const UNDERLAY_READER = 'underlay@10';
+export const UNDERLAY_READER = 'underlay@11';
 
 /**
  * The page a photograph becomes before it is read (`toGreyscalePng`, `reader/page-image.ts`). `ink@1` is lane 176: a photograph is

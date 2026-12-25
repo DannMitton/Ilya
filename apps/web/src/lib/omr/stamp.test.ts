@@ -47,8 +47,13 @@ describe('READER_STAMP', () => {
 
 	/* Lane 188: words printed with no space are put apart. A scan kept under `underlay@9` holds «вътѣ-березъ-то» for «въ тѣни берёзъ то». */
 	it('is the tenth underlay reader, the close-set words apart, and a scan kept under the ninth is stale', () => {
-		expect(UNDERLAY_READER).toBe('underlay@10');
 		expect(READER_STAMP).not.toContain('underlay@9');
+	});
+
+	/* Lane 214: the notes stand in the order they are sung. A scan kept under `underlay@10` holds «и ручь» for «ручьи». */
+	it('is the eleventh underlay reader, the notes in order, and a scan kept under the tenth is stale', () => {
+		expect(UNDERLAY_READER).toBe('underlay@11');
+		expect(READER_STAMP).not.toContain('underlay@10');
 	});
 
 	it('carries the underlay reader: joining them re-reads every stored scan once', () => {

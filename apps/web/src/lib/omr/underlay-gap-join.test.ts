@@ -81,4 +81,10 @@ describe('verseWord', () => {
 		expect(verse('затмилася')).toBe(true);
 		expect(verse('молчать')).toBe(false);
 	});
+
+	it('knows a word by its prefix, whose hard sign the old spelling kept: «безъотвѣтная»', () => {
+		const verse = verseWord((w) => ['безотвѣтная', 'сума'].includes(w));
+		expect(verse('безъотвѣтная')).toBe(true);
+		expect(verse('съума')).toBe(false);
+	});
 });

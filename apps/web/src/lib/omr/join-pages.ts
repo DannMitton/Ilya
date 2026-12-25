@@ -65,7 +65,7 @@ import type { BeamCount } from './beam-count';
 import { nestedTriplet, valuesByBeams } from './beamed-bar';
 import { isGrace } from './note-kinds';
 import { nestSlurs } from './nested-slurs';
-import { barFacts, barOfWindow, labelOf, agreed, staffLengths, settleMetres, twoReaders, timeElement, witness, type MetreSeen, type Proposal, type Q } from './metre-witness';
+import { barFacts, barOfWindow, labelOf, agreed, staffLengths, settleMetres, printedOnEveryStaff, twoReaders, timeElement, witness, type MetreSeen, type Proposal, type Q } from './metre-witness';
 
 /** One element found in a fragment of XML, with its place in that fragment. */
 interface Span {
@@ -545,7 +545,7 @@ function proposalsOf(pageMeasures: readonly (readonly string[])[], metres: SeenM
 				metres.log?.push(`page ${page + 1}: ${w.lab} seen where no bar of the voice begins, set aside`);
 				continue;
 			}
-			if (!out.has(offset + bar)) out.set(offset + bar, { bar: offset + bar, lab: w.lab, page });
+			if (!out.has(offset + bar)) out.set(offset + bar, { bar: offset + bar, lab: w.lab, page, ...(w.prints ? { prints: w.prints } : {}) });
 		}
 		offset += measures.length;
 	});
@@ -615,7 +615,7 @@ export function joinPages(pages: readonly string[], look?: LookAtPage, metres?: 
 		const span = Array.from({ length: Math.max(0, end - p.bar) }, (_, k) => p.bar + k);
 		const next = proposals[i + 1]?.bar === p.bar + 1 ? proposals[i + 1].lab : null;
 		const said = witness(bars, span, p.lab, labelOf(trial.timeBefore[p.bar] ?? null), next, trial.guessed);
-		const v = said.stated ? said : (twoReaders(p.lab, lower[p.bar], bars[p.bar]) ?? said);
+		const v = said.stated ? said : (twoReaders(p.lab, lower[p.bar], bars[p.bar]) ?? printedOnEveryStaff(bars, span, p.lab, p.prints ?? 0, trial.guessed) ?? said);
 		if (v.stated) stated.set(p.bar, p.lab);
 		// A return the reader did not see: homr's metre takes over again at that bar (`metre-witness.ts`).
 		if (v.stated && v.until !== undefined) ends.add(v.until);

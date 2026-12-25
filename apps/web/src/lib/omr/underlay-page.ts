@@ -43,6 +43,9 @@ import { barExtents, rowsFoot, bandFractions, type BandFractions, type BarExtent
 import { markExtenderNotes, NO_EXTENDERS, type ExtenderArm, type ExtenderCounts } from './underlay-extender';
 import { mendCloseSet, pageInOldSpelling } from './underlay-close-set';
 import { repairMisreadVowels } from './misread-vowels';
+import { notesInOrder } from './underlay-note-order';
+import { mendPieces } from './underlay-piece-mends';
+import { hyphensAsStops } from './word-ends';
 import { cutUnits, noVowelBoxes, type CutCounts, type VowelBoxCounts, VOWEL } from './underlay-units';
 import { sewWordsAndLeftOut, type LeftOutWord, type Word } from './underlay-words';
 import { dashJoins, type DashEntry, type DashRun } from './underlay-dash-join';
@@ -355,7 +358,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 		// grouping, its band, its bars, `barExtents`, and `silent` read all of them, as measured), so no ordinal moves; `writeLyrics`
 		// counts every `<note>`. Cue notes and voice 2 are counted (`stats.skippedNotes.wouldSkip`) and not skipped: N.191 and the poem
 		// join (`text/poem-join-wire.ts`, `buildRuns`) must read `skip` before they join it.
-		const live = system.notes.filter((n) => !n.skip);
+		const live = notesInOrder(system.notes.filter((n) => !n.skip));
 		const ext = markExtenderNotes(live, read.map((p) => p.tokens), arm);
 		for (const k of ['extender', 'joint', 'longDash'] as const) stats.extenders[k] += ext.counts[k];
 		const notes = live;
@@ -394,7 +397,9 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			// Every way the slurs and the extender lines can be read is offered: a melisma the gate below will take is not a vowel short.
 			const readingsOfNotes = [notes, ext.notes].flatMap((list) => [list, list.map((n) => (n.inSlur ? { ...n, inSlur: false } : n))]).map((list) => freeNoteXs(list).length);
 			// Words printed with no space, and «и» read as «н», come before that: a syllable without its vowel would be dropped.
-			const apartWords = mendCloseSet(stopInsideWord(tokens, seams.isWord), seams.isWord, oldPage);
+			const pieces = mendPieces(hyphensAsStops(stopInsideWord(tokens, seams.isWord)), seams.isWord, !oldPage);
+			stats.letterRepairs.push(...pieces.mended.map((x) => ({ system: s + 1, ...x })));
+			const apartWords = mendCloseSet(pieces.tokens, seams.isWord, oldPage);
 			stats.letterRepairs.push(...apartWords.mended.map((x) => ({ system: s + 1, ...x })));
 			const letters = repairMisreadVowels(apartWords.tokens, readingsOfNotes, seams.isWord);
 			stats.letterRepairs.push(...letters.repairs.map((x) => ({ system: s + 1, from: x.from, to: x.to })), ...letters.sewn.map((to) => ({ system: s + 1, from: 'two halves', to })));

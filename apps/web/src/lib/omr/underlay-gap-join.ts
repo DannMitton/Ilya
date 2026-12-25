@@ -99,10 +99,15 @@ function gapAfter(a: Piece, b: Piece): Gap {
 /**
  * The dictionary's test, asked also for the form it lists where verse writes another: «молчанье» for «молчание», «затмилася» for
  * «затмилась». The dictionary holds the prose form of such a word and seldom the verse form.
+ *
+ * And for the old spelling of a prefix before а, о, у, or э: «безъотвѣтная» is «безответная» there. This says only that the pieces are ONE
+ * word. The hard sign stays in it as it was printed: the text's own reader never touches a hard sign inside a word (Dann, 2026-07-16).
  */
 export function verseWord(isWord: (word: string) => boolean): (word: string) => boolean {
 	return (word) => {
 		if (isWord(word)) return true;
+		const prefix = /^(без|из|под|над|об|от|пред|раз)ъ([аоуэ].*)$/u.exec(word);
+		if (prefix && isWord(prefix[1] + prefix[2])) return true;
 		const noun = /^(.*[нтлдсз])ь([еяю]|ем|ям|ями|ях)$/u.exec(word);
 		if (noun && noun[1].length >= 3 && isWord(`${noun[1]}и${noun[2]}`)) return true;
 		const verb = /^(.*[аеиоуыюя]с)я$/u.exec(word);
