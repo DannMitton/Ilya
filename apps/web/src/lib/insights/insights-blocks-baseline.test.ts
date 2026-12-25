@@ -224,7 +224,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 			tempoLink: null,
 			octave: null,
 			untrustedLine: untrusted ? fill(T(untrusted.length === 1 ? 'insights.phonation.untrustedOne' : 'insights.phonation.untrustedMany'), { measures: untrusted.join(', ') }) : null,
-			split: model.figure && typedTess ? cycleDoseSplit(model.figure.rows, pricing ? pricing.price : null, { low: pitchToMidi(typedTess.low), high: pitchToMidi(typedTess.high) }) : null,
+			split: model.figure && typedTess ? cycleDoseSplit(model.figure.rows, pricing.price, { low: pitchToMidi(typedTess.low), high: pitchToMidi(typedTess.high) }) : null,
 			cycles: model.figure?.cycles ?? null,
 			turns: vowelTurns(analysisScore, adapted.snapshot, vowelResolver),
 			placeholders,

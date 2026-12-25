@@ -168,7 +168,7 @@ export function firstOutsideRange(
 export interface VowelTurn {
 	vowel: string;
 	/** Seconds sung on this vowel, and those past its turn; null without a tempo. */
-	seconds: SecondsFigure | null;
+	seconds: SecondsFigure;
 	past: SecondsFigure | null;
 	/** Shares of all vowel time, for drawing without a tempo too. */
 	share: number;
@@ -226,8 +226,8 @@ export function vowelTurns(score: ParsedScore, profile: VoiceProfileSnapshot, vo
 		}
 		return {
 			vowel,
-			seconds: pricing ? pricing.price(q) : null,
-			past: pricing && turn ? pricing.price(p) : null,
+			seconds: pricing.price(q),
+			past: turn ? pricing.price(p) : null,
 			share: q / total,
 			pastShare: p / total,
 			turn,

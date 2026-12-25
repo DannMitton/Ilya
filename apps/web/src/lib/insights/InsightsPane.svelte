@@ -332,7 +332,7 @@
 					: null,
 				split:
 					model.figure && typed
-						? cycleDoseSplit(model.figure.rows, pricing ? pricing.price : null, { low: pitchToMidi(typed.low), high: pitchToMidi(typed.high) })
+						? cycleDoseSplit(model.figure.rows, pricing.price, { low: pitchToMidi(typed.low), high: pitchToMidi(typed.high) })
 						: null,
 				cycles: model.figure?.cycles ?? null,
 				turns: vowelResolver ? vowelTurns(analysisScore, adapted.snapshot, vowelResolver) : null,

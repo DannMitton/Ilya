@@ -70,7 +70,7 @@ export type PhrasePosition = 'first' | 'middle' | 'last' | 'only';
 export type PhraseBoundary = 'rest' | 'silence' | 'breath-mark' | 'caesura' | 'end';
 
 /** The tempo the seconds were computed from. */
-export type TempoState = 'stated' | 'inferred' | 'none';
+export type TempoState = 'stated' | 'inferred';
 
 export interface NoteCondition {
   eventId: string;
@@ -96,10 +96,9 @@ export interface NoteCondition {
    * `isLongSustain` where the score states a metronome mark, which is the
    * overlay's own test. `inferred-tempo` where the tempo was read from a word:
    * `isLongSustain` sees only metronome marks and would flag fermatas alone, so
-   * the same §A.117 threshold is applied to the seconds below. `fermata-only`
-   * where the score has no tempo at all. JUDGEMENT.
+   * the same §A.117 threshold is applied to the seconds below. JUDGEMENT.
    */
-  heldBasis: 'is-long-sustain' | 'inferred-tempo' | 'singer-tempo' | 'fermata-only';
+  heldBasis: 'is-long-sustain' | 'inferred-tempo' | 'singer-tempo';
 
   // ── The five new dimensions.
   /** n in {3, 4, 5} with n·fo within 50 cents of fR1; `null` none; `undefined` not assessed. */
@@ -112,18 +111,17 @@ export interface NoteCondition {
     index: number;
     position: PhrasePosition;
     quavers: number;
-    /** Absent when the score has no tempo. */
-    seconds?: number;
+    seconds: number;
   };
 
   /** Sounding length of this event, in quaver-equivalents. */
   quavers: number;
-  /** Sounding length in seconds. Absent when the score has no tempo. */
-  seconds?: number;
+  /** Sounding length in seconds. */
+  seconds: number;
   /** Phonation before this note's onset, in quaver-equivalents. */
   onsetPhonationQuavers: number;
-  /** Phonation before this note's onset, in seconds. Absent when no tempo. */
-  onsetPhonationSeconds?: number;
+  /** Phonation before this note's onset, in seconds. */
+  onsetPhonationSeconds: number;
 }
 
 export interface NoteConditionsResult {
@@ -181,11 +179,8 @@ export function noteConditions(
   const tempoOptions = options.tempo ?? {};
   const resolution = resolveTempo(parsed, tempoOptions);
   // DESK DEFAULT (row 48): an estimate is a band like a printed word's, so the held-note flags treat it as 'inferred'.
-  const tempo: TempoState = !resolution
-    ? 'none'
-    : resolution.provenance === 'inferred' || resolution.provenance === 'estimated'
-      ? 'inferred'
-      : 'stated';
+  const tempo: TempoState =
+    resolution.provenance === 'inferred' || resolution.provenance === 'estimated' ? 'inferred' : 'stated';
 
   // Each bar's sounding length is read the way `aggregatePhonation` chose.
   const chosen = new Map<number, 'notation' | 'fraction'>();
@@ -197,10 +192,9 @@ export function noteConditions(
 
   // Seconds by `secondsFor`'s arithmetic. An inferred tempo's band gives the
   // midpoint of the band (brief, "The weighting").
-  const secondsOfWholes = (wholes: Fraction): number | undefined => {
+  const secondsOfWholes = (wholes: Fraction): number => {
     const quavers = normalizeFraction({ numerator: wholes.numerator * QUAVERS_PER_WHOLE, denominator: wholes.denominator });
     const s = secondsFor(quavers, parsed, tempoOptions);
-    if (!s) return undefined;
     return s.secondsRange ? (s.secondsRange[0] + s.secondsRange[1]) / 2 : s.seconds;
   };
 
@@ -302,7 +296,7 @@ export function noteConditions(
     const head = members[0].ev;
     let held: boolean;
     let basis: NoteCondition['heldBasis'];
-    if (tempo === 'stated' && resolution?.provenance !== 'user') {
+    if (tempo === 'stated' && resolution.provenance !== 'user') {
       // The overlay's own test, over the note at the length it sounds.
       held = isLongSustain(sounded.get(head.id) ?? head, parsed);
       basis = 'is-long-sustain';
@@ -311,15 +305,12 @@ export function noteConditions(
       // band, over the length each bar was found to hold. `isLongSustain` reads the
       // same tempo off the score for the advice and the watch list.
       const s = secondsOfWholes(wholes);
-      held = fermata || (s !== undefined && s >= SUSTAIN_SECONDS_THRESHOLD);
+      held = fermata || s >= SUSTAIN_SECONDS_THRESHOLD;
       basis = 'singer-tempo';
-    } else if (tempo === 'inferred') {
-      const s = secondsOfWholes(wholes);
-      held = fermata || (s !== undefined && s >= SUSTAIN_SECONDS_THRESHOLD);
-      basis = 'inferred-tempo';
     } else {
-      held = fermata;
-      basis = 'fermata-only';
+      const s = secondsOfWholes(wholes);
+      held = fermata || s >= SUSTAIN_SECONDS_THRESHOLD;
+      basis = 'inferred-tempo';
     }
     heldByChain.set(start, { held, basis });
     start = end + 1;
@@ -357,7 +348,7 @@ export function noteConditions(
 
     const p = phraseOf[i];
     phraseQuavers.set(p, (phraseQuavers.get(p) ?? 0) + quavers);
-    if (seconds !== undefined) phraseSeconds.set(p, (phraseSeconds.get(p) ?? 0) + seconds);
+    phraseSeconds.set(p, (phraseSeconds.get(p) ?? 0) + seconds);
     phraseSize.set(p, (phraseSize.get(p) ?? 0) + 1);
 
     notes.push({
@@ -383,14 +374,14 @@ export function noteConditions(
             },
           }
         : {}),
-      phrase: { index: p, position: 'first', quavers: 0 },
+      phrase: { index: p, position: 'first', quavers: 0, seconds: 0 },
       quavers,
-      ...(seconds !== undefined ? { seconds } : {}),
+      seconds,
       onsetPhonationQuavers: onsetQuavers,
-      ...(tempo !== 'none' ? { onsetPhonationSeconds: onsetSeconds } : {}),
+      onsetPhonationSeconds: onsetSeconds,
     });
     onsetQuavers += quavers;
-    if (seconds !== undefined) onsetSeconds += seconds;
+    onsetSeconds += seconds;
   });
 
   // Phrase totals and positions, once every phrase is summed.
@@ -405,7 +396,7 @@ export function noteConditions(
       index: p,
       position,
       quavers: phraseQuavers.get(p)!,
-      ...(phraseSeconds.has(p) ? { seconds: phraseSeconds.get(p)! } : {}),
+      seconds: phraseSeconds.get(p)!,
     };
   });
 

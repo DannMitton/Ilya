@@ -19,7 +19,7 @@ export interface VowelTime {
 	/** Share of total phonation time, 0 to 1. */
 	share: number;
 	/** Null when the score states no tempo. */
-	seconds: SecondsFigure | null;
+	seconds: SecondsFigure;
 	/** True when a finding anywhere in Insights names this vowel. */
 	flagged: boolean;
 }
@@ -31,19 +31,17 @@ export interface VowelTime {
 export interface PhonationSection {
 	/**
 	 * `point` for an encoded or singer-set tempo, `range` for a tempo inferred
-	 * from a word or estimated from the metre (row 48), `none` only where no
-	 * price can be made (since row 48 the seam always answers, so a score with
-	 * notes never reads `none`).
+	 * from a word or estimated from the metre (row 48).
 	 */
-	timing: 'point' | 'range' | 'none';
-	/** Total sounding time. Null when `timing` is `none`. */
+	timing: 'point' | 'range';
+	/** Total sounding time. Null when nothing is sung. */
 	phonation: SecondsFigure | null;
 	/**
 	 * Elapsed length, rests included, at the same tempo. A point only: where the
 	 * tempo is inferred the headline drops the length (brief §3, DESK DEFAULT).
 	 */
 	length: number | null;
-	tempo: TempoResolution | null;
+	tempo: TempoResolution;
 	/** Null without both typed passaggi, or when nothing is sung. */
 	zones: PassaggioZones | null;
 	/** Most phonation time first. Null when no resolver was supplied. */
@@ -81,8 +79,8 @@ export function phonationSection(
 	const totals = aggregatePhonation(score, vowelForEvent ? { vowelForEvent } : {});
 	const pricing = secondsPerQuaver(score);
 	// Row 48: an estimate is a band, as a printed word's tempo is, so it is a 'range' too.
-	const timing = !pricing ? 'none' : pricing.tempo.provenance === 'inferred' || pricing.tempo.provenance === 'estimated' ? 'range' : 'point';
-	const tempo = pricing?.tempo ?? null;
+	const timing = pricing.tempo.provenance === 'inferred' || pricing.tempo.provenance === 'estimated' ? 'range' : 'point';
+	const tempo = pricing.tempo;
 	const total = fractionToNumber(totals.total);
 	const untrustedMeasures =
 		totals.trust.untrustedBars > 0 ? [...new Set(totals.trust.untrustedMeasureIndices.map((i) => barNumberOf(score, i)))] : null; // A9 row 7: each printed bar once, however many verses sing it
@@ -90,8 +88,8 @@ export function phonationSection(
 		return { timing, tempo, phonation: null, length: null, zones: null, vowels: null, untrustedMeasures, nothingSung: true };
 	}
 
-	const phonation = pricing ? pricing.price(total) : null;
-	const lengthFigure = pricing && timing === 'point' ? pricing.price(fractionToNumber(totals.elapsed)) : null;
+	const phonation = pricing.price(total);
+	const lengthFigure = timing === 'point' ? pricing.price(fractionToNumber(totals.elapsed)) : null;
 	const length = lengthFigure?.kind === 'point' ? lengthFigure.seconds : null;
 
 	let zones: PassaggioZones | null = null;
@@ -114,7 +112,7 @@ export function phonationSection(
 		vowels = [...totals.byVowel]
 			.map(([vowel, q]) => {
 				const n = fractionToNumber(q);
-				return { vowel, share: n / total, seconds: pricing ? pricing.price(n) : null, flagged: flagged.has(vowel) };
+				return { vowel, share: n / total, seconds: pricing.price(n), flagged: flagged.has(vowel) };
 			})
 			.sort((a, b) => b.share - a.share);
 	}

@@ -96,12 +96,12 @@ export interface ScoreMetrics {
 	phonation: PhonationTotals;
 	/** Pacheco's half-maximum band. Absent when nothing was sung. */
 	tessitura?: TessituraResult;
-	/** The tempo in force, with provenance. Absent when the score states none. */
-	tempo?: TempoResolution;
-	/** Total sung time in seconds. Absent wherever a tempo is. */
-	seconds?: SecondsResult;
-	/** Nominal vocal-fold cycles over the whole line. Absent wherever `seconds` is. */
-	foldCycles?: FoldCycleResult;
+	/** The tempo in force, with provenance. */
+	tempo: TempoResolution;
+	/** Total sung time in seconds. */
+	seconds: SecondsResult;
+	/** Nominal vocal-fold cycles over the whole line. */
+	foldCycles: FoldCycleResult;
 }
 
 /**
@@ -128,8 +128,8 @@ export function scoreMetrics(parsed: ParsedScore, options: ScoreMetricsOptions =
 	return {
 		phonation,
 		...(tessitura ? { tessitura } : {}),
-		...(tempo ? { tempo } : {}),
-		...(seconds ? { seconds } : {}),
-		...(foldCycles ? { foldCycles } : {})
+		tempo,
+		seconds,
+		foldCycles
 	};
 }

@@ -155,7 +155,7 @@ export function noteFacts(notes: readonly NoteCondition[], profile: VoiceProfile
 	notes.forEach((n, i) => heads.push(n.approach?.band === 'tie' && i > 0 ? heads[i - 1] : i));
 	const chainSeconds = new Map<number, number>();
 	notes.forEach((n, i) => {
-		if (n.seconds !== undefined) chainSeconds.set(heads[i], (chainSeconds.get(heads[i]) ?? 0) + n.seconds);
+		chainSeconds.set(heads[i], (chainSeconds.get(heads[i]) ?? 0) + n.seconds);
 	});
 
 	return notes.map((n, i) => {

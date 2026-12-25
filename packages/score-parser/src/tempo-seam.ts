@@ -471,10 +471,9 @@ function steadyTerm(text: string): { r: NonNullable<ReturnType<typeof resolveTem
  *
  * Never returns `undefined` since row 48 (2026-10-15): where the score states
  * no tempo and the singer set none, rung 4 estimates one from the metre and
- * says so (`provenance: 'estimated'`, a band). The return type keeps
- * `undefined` for callers written before then.
+ * says so (`provenance: 'estimated'`, a band).
  */
-export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions = {}): TempoResolution | undefined {
+export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions = {}): TempoResolution {
 	if (!parsed || typeof parsed !== 'object') {
 		throw new TypeError('resolveTempo needs a ParsedScore');
 	}

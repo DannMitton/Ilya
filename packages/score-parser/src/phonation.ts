@@ -367,9 +367,8 @@ export interface SecondsResult {
  *
  * `seconds = wholeNoteUnits ÷ beatUnitInWholes × 60 ÷ bpm`.
  *
- * Returns `undefined` when the score states no tempo. It does NOT assume a
- * bpm: a fabricated tempo would make every seconds figure and every
- * oscillation count downstream of it a guess wearing a number's confidence.
+ * Where the score states no tempo, the seam's metre estimate prices it (row 48),
+ * labelled and as a band, so the answer is a range and never a bare number.
  *
  * Four caveats belong beside any seconds figure a UI shows, and none of them
  * is this function's to hide (E.19 handover §6): it is nominal, not a measured
@@ -383,12 +382,11 @@ export function secondsFor(
 	quavers: Fraction,
 	parsed: ParsedScore,
 	options: ResolveTempoOptions = {},
-): SecondsResult | undefined {
+): SecondsResult {
 	// Reads THE SEAM, not `parsed.tempoMarkings` directly. Reading the markings
 	// bypasses the designed precedence and would never see a tier default or a
 	// singer's override, which is exactly the defect this call site had.
 	const tempo = resolveTempo(parsed, options);
-	if (!tempo) return undefined;
 
 	// "dotted-quarter = 60" is a different beat from "quarter = 60" by half
 	// again, and 6/8 songs state it that way. Ignoring `beatUnitDots` would
@@ -429,8 +427,7 @@ export function secondsFor(
  * Nominal vocal-fold oscillations over a span of phonation, at equal
  * temperament with A4 = 440.
  *
- * `oscillations = f₀ × seconds`. Returns `undefined` wherever `secondsFor`
- * does. Nominal, never measured: it counts the oscillations a perfectly
+ * `oscillations = f₀ × seconds`. Nominal, never measured: it counts the oscillations a perfectly
  * in-tune, perfectly metronomic performance of the notated page would
  * produce, which is a property of the score, not of a singer.
  */
@@ -439,10 +436,8 @@ export function nominalOscillations(
 	quavers: Fraction,
 	parsed: ParsedScore,
 	options: ResolveTempoOptions = {},
-): number | undefined {
-	const s = secondsFor(quavers, parsed, options);
-	if (!s) return undefined;
-	return hzOf(midi) * s.seconds;
+): number {
+	return hzOf(midi) * secondsFor(quavers, parsed, options).seconds;
 }
 
 export interface FoldCycleResult {
@@ -461,7 +456,7 @@ export interface FoldCycleResult {
  * Total nominal vocal-fold cycles for a whole aggregation.
  *
  * Sums pitch by pitch, because frequency differs per pitch and the total is not
- * `f(total duration)`. Returns `undefined` wherever the tempo is unresolvable.
+ * `f(total duration)`.
  *
  * Nominal throughout: it counts the cycles a perfectly in-tune, perfectly
  * metronomic performance of the notated page would produce. It is a property of
@@ -472,16 +467,13 @@ export function totalFoldCycles(
 	totals: PhonationTotals,
 	parsed: ParsedScore,
 	options: ResolveTempoOptions = {},
-): FoldCycleResult | undefined {
+): FoldCycleResult {
 	const whole = secondsFor(totals.total, parsed, options);
-	if (!whole) return undefined;
 
 	const cyclesAtTempo = (): number => {
 		let sum = 0;
 		for (const [midi, q] of totals.byPitch) {
-			const s = secondsFor(q, parsed, options);
-			if (!s) continue;
-			sum += hzOf(midi) * s.seconds;
+			sum += hzOf(midi) * secondsFor(q, parsed, options).seconds;
 		}
 		return sum;
 	};

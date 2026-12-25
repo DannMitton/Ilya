@@ -94,13 +94,12 @@ describe('sustained (DESK answer 3)', () => {
 		expect(isSustained(head({ midi: 60, vowel: 'a', held: false, quavers: SUSTAINED_QUAVERS_NO_TEMPO * 4 }))).toBe(false);
 	});
 	it('is a dotted quarter or longer where the score gives no metronome mark', () => {
-		for (const basis of ['inferred-tempo', 'fermata-only'] as const) {
-			expect(isSustained(head({ midi: 60, vowel: 'a', basis, quavers: SUSTAINED_QUAVERS_NO_TEMPO }))).toBe(true);
-			expect(isSustained(head({ midi: 60, vowel: 'a', basis, quavers: SUSTAINED_QUAVERS_NO_TEMPO - 0.5 }))).toBe(false);
-		}
+		const basis = 'inferred-tempo';
+		expect(isSustained(head({ midi: 60, vowel: 'a', basis, quavers: SUSTAINED_QUAVERS_NO_TEMPO }))).toBe(true);
+		expect(isSustained(head({ midi: 60, vowel: 'a', basis, quavers: SUSTAINED_QUAVERS_NO_TEMPO - 0.5 }))).toBe(false);
 	});
 	it('sums the tie chain', () => {
-		const facts = noteFacts(notes([{ midi: 60, vowel: 'a', basis: 'fermata-only', quavers: SUSTAINED_QUAVERS_NO_TEMPO - 1 }, { midi: 60, vowel: 'a', basis: 'fermata-only', quavers: 1 }]), TREBLE);
+		const facts = noteFacts(notes([{ midi: 60, vowel: 'a', basis: 'inferred-tempo', quavers: SUSTAINED_QUAVERS_NO_TEMPO - 1 }, { midi: 60, vowel: 'a', basis: 'inferred-tempo', quavers: 1 }]), TREBLE);
 		facts[1].chainHead = false;
 		facts[1].headIndex = 0;
 		expect(isSustained(headsOf(facts)[0])).toBe(true);

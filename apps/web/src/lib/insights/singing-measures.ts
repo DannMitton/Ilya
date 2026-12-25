@@ -111,12 +111,11 @@ export type CycleDose = { kind: 'point'; cycles: number } | { kind: 'range'; low
  * pitch at A4 = 440 Hz, equal temperament.
  *
  * `price` is the phonation-time section's own (`secondsPerQuaver`), so the
- * dose follows the tempo the page prints: a point, a range when the tempo is
- * inferred, and null when there is no tempo (DESK DEFAULT: a count without
- * time is not a count).
+ * dose follows the tempo the page prints: a point, or a range when the tempo is
+ * inferred or estimated.
  */
-export function cycleDose(rows: readonly FigureRow[], price: ((quavers: number) => SecondsFigure) | null): CycleDose | null {
-	if (!price || rows.length === 0) return null;
+export function cycleDose(rows: readonly FigureRow[], price: (quavers: number) => SecondsFigure): CycleDose | null {
+	if (rows.length === 0) return null;
 	let low = 0;
 	let high = 0;
 	let point = true;
@@ -146,11 +145,11 @@ export interface CycleDoseSplit {
  * THE CYCLE DOSE SPLIT BY THE TYPED TESSITURA (QUEUE row 66; Dann's look of
  * 2026-10-11 03:42: the bar runs low to high, under, within, then above your
  * tessitura). A row ON either edge of the tessitura is within it. Null without
- * a tempo or a typed tessitura: a split against nothing is no split.
+ * a typed tessitura: a split against nothing is no split.
  */
 export function cycleDoseSplit(
 	rows: readonly FigureRow[],
-	price: ((quavers: number) => SecondsFigure) | null,
+	price: (quavers: number) => SecondsFigure,
 	tessitura: { low: number; high: number } | null,
 ): CycleDoseSplit | null {
 	const whole = cycleDose(rows, price);

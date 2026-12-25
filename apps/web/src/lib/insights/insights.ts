@@ -215,10 +215,9 @@ export function buildInsights({ analysisScore, profile, watchList, vowelForEvent
 	const phonation = phonationSection(analysisScore, profile, grouped, vowelForEvent);
 
 	/* Option 2, "only as a complement to option 1's claims" (Dann, 2026-09-22):
-	   a finding carries seconds at the tempo the section prints, and none
-	   where the section prints none. */
+	   a finding carries seconds at the tempo the section prints. */
 	const pricing = secondsPerQuaver(analysisScore);
-	const findings = pricing ? grouped.map((f) => ({ ...f, seconds: pricing.price(f.massQuavers) })) : grouped;
+	const findings = grouped.map((f) => ({ ...f, seconds: pricing.price(f.massQuavers) }));
 
 	return {
 		range,

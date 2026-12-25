@@ -119,9 +119,8 @@ describe('the cycle dose, split by the typed tessitura', () => {
 		expect(whole.kind === 'point' && Math.abs(whole.cycles - sum) < 1e-6).toBe(true);
 	});
 
-	it('prints zero for an empty part, and nothing without a tempo or a typed tessitura', () => {
+	it('prints zero for an empty part, and nothing without a typed tessitura', () => {
 		expect(cycleDoseSplit([row(55, 8)], price, { low: 50, high: 60 })!.under).toEqual({ kind: 'point', cycles: 0 });
-		expect(cycleDoseSplit(rows, null, { low: 50, high: 60 })).toBeNull();
 		expect(cycleDoseSplit(rows, price, null)).toBeNull();
 	});
 });

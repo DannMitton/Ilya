@@ -79,10 +79,6 @@ describe('the cycle dose', () => {
 			expect(d.high).toBeCloseTo(1320, 9);
 		}
 	});
-
-	it('is absent without a tempo', () => {
-		expect(cycleDose([row(57, 10)], null)).toBeNull();
-	});
 });
 
 describe('the count as printed', () => {

@@ -136,11 +136,10 @@ export function headsOf(facts: readonly NoteFacts[]): Head[] {
 	return facts.filter((f) => f.chainHead).map((f, k) => ({ f, quavers: quavers.get(f.headIndex) ?? 0, k }));
 }
 
-/** Sustained: `held` where the score states a tempo; a dotted quarter or longer where it states none (answer 3). */
+/** Sustained: `held` where the score states a tempo; a dotted quarter or longer where the tempo is Ilya's reading (answer 3). */
 export function isSustained(h: Head): boolean {
 	if (h.f.note.held) return true;
-	const noMark = h.f.note.heldBasis === 'inferred-tempo' || h.f.note.heldBasis === 'fermata-only';
-	return noMark && h.quavers >= SUSTAINED_QUAVERS_NO_TEMPO - 1e-9;
+	return h.f.note.heldBasis === 'inferred-tempo' && h.quavers >= SUSTAINED_QUAVERS_NO_TEMPO - 1e-9;
 }
 
 /** Item 4: the ring's own test, read from the overlay (`fR1Band === 'crossing'` is `AnalyzedEvent.crossing`). */

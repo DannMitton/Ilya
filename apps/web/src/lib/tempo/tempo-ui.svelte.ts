@@ -39,13 +39,13 @@ export class TempoUi {
 	/** The tempo in force: the singer's, else a printed mark or word, else Ilya's estimate. Null with no score. */
 	get current(): TempoResolution | null {
 		const s = this.score;
-		return s ? (resolveTempo(withSingerTempo(s, this.choice)) ?? null) : null;
+		return s ? resolveTempo(withSingerTempo(s, this.choice)) : null;
 	}
 
 	/** What the tempo would be with no choice of the singer's: printed, or the estimate. */
 	get withoutChoice(): TempoResolution | null {
 		const s = this.score;
-		return s ? (resolveTempo(s) ?? null) : null;
+		return s ? resolveTempo(s) : null;
 	}
 
 	/** Sets the singer's tempo, or clears it with null ("Use the printed tempo" or "Use Ilya's estimate", by `resetLabelKey`). */

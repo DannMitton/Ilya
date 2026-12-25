@@ -46,7 +46,7 @@ export interface TessituragramModel {
 	rows: FigureRow[];
 	compass: PitchSpan;
 	/** The longest bar, whose end carries the axis's only number. */
-	longest: { midi: number; quavers: number; share: number; seconds: SecondsFigure | null };
+	longest: { midi: number; quavers: number; share: number; seconds: SecondsFigure };
 	/** Seconds when the tempo is a point; quavers when it is a range or absent. */
 	scale: 'seconds' | 'quavers';
 	/** No finding at all: the bars draw quietly. */
@@ -140,9 +140,9 @@ export function tessituragram(
 			midi: longest.midi,
 			quavers: longest.quavers,
 			share: longest.quavers / total,
-			seconds: pricing ? pricing.price(longest.quavers) : null,
+			seconds: pricing.price(longest.quavers),
 		},
-		scale: pricing && pricing.tempo.provenance !== 'inferred' && pricing.tempo.provenance !== 'estimated' ? 'seconds' : 'quavers',
+		scale: pricing.tempo.provenance !== 'inferred' && pricing.tempo.provenance !== 'estimated' ? 'seconds' : 'quavers',
 		quiet: findings.length === 0,
 		tessitura: tessitura.measured ? { low: tessitura.measured.low, high: tessitura.measured.high } : null,
 		passaggio: profile.passaggio ? { primo: profile.passaggio.primo, secondo: profile.passaggio.secondo } : null,
@@ -150,6 +150,6 @@ export function tessituragram(
 		zones: shares && zones ? { below: shares[0], between: shares[1], above: shares[2] } : null,
 		halfMass: halfMassBand(rows),
 		centre: centreOfGravity(rows),
-		cycles: cycleDose(rows, pricing ? pricing.price : null),
+		cycles: cycleDose(rows, pricing.price),
 	};
 }

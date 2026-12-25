@@ -16,9 +16,8 @@ export type SecondsFigure = { kind: 'point'; seconds: number } | { kind: 'range'
  * so one call to `secondsFor` for a single quaver prices every figure on the
  * page, and the section and the findings cannot disagree about the tempo.
  */
-export function secondsPerQuaver(score: ParsedScore): { tempo: TempoResolution; price: (q: number) => SecondsFigure } | null {
+export function secondsPerQuaver(score: ParsedScore): { tempo: TempoResolution; price: (q: number) => SecondsFigure } {
 	const one = secondsFor({ numerator: 1, denominator: 1 }, score);
-	if (!one) return null;
 	const range = one.secondsRange;
 	return {
 		tempo: one.tempo,

@@ -66,10 +66,11 @@ function song(rows: Row[]) {
 			held: held === 'held',
 			heldBasis: 'is-long-sustain',
 			...(band === 'first' ? {} : { approach: { semitones: semis, band, afterRest: false } }),
-			phrase: { index: phrase, position: 'middle', quavers: 0 },
+			phrase: { index: phrase, position: 'middle', quavers: 0, seconds: 0 },
 			quavers: 1,
 			seconds,
 			onsetPhonationQuavers: i,
+			onsetPhonationSeconds: 0,
 		};
 	});
 	return { notes, pitchOf: (id: string) => pitches.get(id) };
