@@ -1927,8 +1927,8 @@
 						</tbody>
 						</table>
 
-						<!-- DRAFT, NOT RULED (lane 201). -->
-						<p>Le tableau donne ces mots tels que Grayson les transcrit. Pour ⟨-ский⟩, <em>Ilya</em> écrit <code>/skɨj/</code>, la lecture décrite à la section 6&#160;: TEXTE affiche donc голландский <code>[ɡɑ ˈɫɑns kɨj]</code>.</p>
+						<!-- RULED by Dann, 2026-12-25 (04:04 UTC): the English in Dann's own words, the French approved. -->
+						<p>Le tableau termine голландский par <code>/sʲkʲij/</code>, mais TEXTE affiche <code>[s kɨj]</code>. Les deux formes sont valables. En diction lyrique, il est plus sage de préparer la terminaison plus guindée, <code>[kɨj]</code>, mais restez souple si votre coach vous demande plutôt <code>[kʲij]</code> (Grayson 2012, p. 303).</p>
 						<p><strong>сердце</strong> [ˈsʲɛrtsɨ] (<em>cœur</em>)&#160;: le ⟨д⟩ est muet.</p>
 						<p><strong>поздно</strong> [ˈpoznʌ] (<em>tard</em>)&#160;: le ⟨д⟩ est muet.</p>
 						<p><strong>солнце</strong> [ˈsontsɨ] (<em>soleil</em>)&#160;: le ⟨л⟩ est muet.</p>
@@ -3949,8 +3949,8 @@
 						</tbody>
 						</table>
 
-						<!-- DRAFT, NOT RULED (lane 201). -->
-						<p>The table gives these words as Grayson prints them. For ⟨-ский⟩, <em>Ilya</em> writes <code>/skɨj/</code>, the reading described in Section 6, so TEXT shows голландский as <code>[ɡɑ ˈɫɑns kɨj]</code>.</p>
+						<!-- RULED by Dann, 2026-12-25 (04:04 UTC): the English in Dann's own words, the French approved. -->
+						<p>The table ends голландский in <code>/sʲkʲij/</code>, but TEXT shows it as <code>[s kɨj]</code>. Both forms are valid. In lyric diction it is wiser to prepare the stuffier <code>[kɨj]</code> ending, but please remain flexible if your coach should ask you for <code>[kʲij]</code> instead (Grayson 2012, p. 303).</p>
 						<p><strong>сердце</strong> [ˈsʲɛrtsɨ] (<em>heart</em>): the ⟨д⟩ is silent.</p>
 						<p><strong>поздно</strong> [ˈpoznʌ] (<em>late</em>): the ⟨д⟩ is silent.</p>
 						<p><strong>солнце</strong> [ˈsontsɨ] (<em>sun</em>): the ⟨л⟩ is silent.</p>

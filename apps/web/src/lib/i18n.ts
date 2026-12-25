@@ -331,9 +331,9 @@ const strings: Record<string, Record<Language, string>> = {
 	// The row's name, IPA / « API » since lane 112 (Dann's ruling of 2026-11-25
 	// 01:54, `OPEN.md`, "THE IPA ROW"); it read NOTATION in both languages.
 	'cosmetic.heading':            { en: 'IPA',                          fr: 'API' },
-	// Lane 201, DRAFT, NOT RULED: « No stress marks » read as a setting for the IPA, whose ˈ it never touches.
-	'cosmetic.stressAcutes.left':  { en: 'Russian without accents',     fr: 'Russe sans accents' },
-	'cosmetic.stressAcutes.right': { en: 'Russian with accents (а́)',    fr: 'Russe avec accents (а́)' },
+	// RULED by Dann, 2026-12-25 (04:15 UTC), English and French. Lane 201: « No stress marks » read as a setting for the IPA, whose ˈ it never touches.
+	'cosmetic.stressAcutes.left':  { en: 'Russian without stress shown', fr: 'Russe sans accentuation affichée' },
+	'cosmetic.stressAcutes.right': { en: 'Russian with stress diacritics (а́)', fr: 'Russe avec diacritiques d’accentuation (а́)' },
 	'cosmetic.reducedVowel.left':  { en: 'Default [ʌ]',                 fr: 'Par défaut [ʌ]' },
 	'cosmetic.reducedVowel.right': { en: 'Display [ə] instead',         fr: 'Afficher [ə]' },
 	'cosmetic.palatalNasal.left':  { en: 'Palatal nasal [ɲ]',           fr: 'Nasale palatale [ɲ]' },
@@ -349,8 +349,8 @@ const strings: Record<string, Record<Language, string>> = {
 
 	// ── Legacy display keys (backward compatibility) ─────────
 	'display.heading':             { en: 'Display',                      fr: 'Affichage' },
-	'display.stressDiacritics.left':  { en: 'Russian without accents',  fr: 'Russe sans accents' },
-	'display.stressDiacritics.right': { en: 'Russian with accents (а́)', fr: 'Russe avec accents (а́)' },
+	'display.stressDiacritics.left':  { en: 'Russian without stress shown', fr: 'Russe sans accentuation affichée' },
+	'display.stressDiacritics.right': { en: 'Russian with stress diacritics (а́)', fr: 'Russe avec diacritiques d’accentuation (а́)' },
 
 	// ── Legacy notation keys (kept for backward compatibility) ──
 	'notation.reducedVowel':       { en: 'Reduced vowel',               fr: 'Voyelle réduite' },
