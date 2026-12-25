@@ -21,7 +21,7 @@ export interface MnxGlobalMeasure {
 	id?: unknown;
 	key?: { fifths?: unknown; mode?: unknown };
 	time?: { count?: unknown; unit?: unknown };
-	tempos?: Array<{ bpm?: unknown; value?: { base?: unknown; dots?: unknown } }>;
+	tempos?: Array<{ bpm?: unknown; value?: { base?: unknown; dots?: unknown }; location?: { fraction?: unknown } }>;
 	// ── Control flow (W3C MNX global-measure objects) ──────────────────
 	// Verified against the MNX reference (w3c-cg.github.io/mnx, 2026-07-17):
 	// `repeatStart`/`repeatEnd` are objects (empty for a bare barline; the
@@ -29,8 +29,8 @@ export interface MnxGlobalMeasure {
 	// on ONE measure with a bar-count `duration` and a `numbers` pass array;
 	// `segno`/`fine` are marker objects with a `location`; `jump` carries a
 	// `type` whose enum is exactly `'segno'` and `'dsalfine'` (no Da Capo, no
-	// coda family: the MNX format ceiling, §A.78). Intra-measure `location`
-	// is not read here, matching the MusicXML parser's measure-level capture.
+	// coda family: the MNX format ceiling, §A.78). The `location` of a jump
+	// or a marker is not read here, matching the MusicXML parser's measure-level capture.
 	repeatStart?: unknown;
 	repeatEnd?: { times?: unknown } | unknown;
 	ending?: { numbers?: unknown; duration?: unknown; open?: unknown } | unknown;

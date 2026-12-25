@@ -9,7 +9,7 @@ import { accountForLength } from './parser-core';
 import type {
 	Clef, ClefChange, Fraction, KeySignature, KeySignatureChange, Measure, MetricModulation, TempoMarking, TempoWord, TimeSignature, TimeSignatureChange,
 } from './types';
-import { childText, directChildren, firstChild, kids, positiveInt, type XmlEl } from './xml-el';
+import { childText, directChildren, firstChild, kids, positiveInt, textOf, type XmlEl } from './xml-el';
 
 /** What is in force as the part is read, and what the whole score collects from it. */
 export interface PartWalk {
@@ -148,7 +148,16 @@ function readClef(attributes: XmlEl, mi: number, walk: PartWalk): Clef | null {
 	return { sign, line: line && line <= 5 ? line : usual, ...(octaveChange ? { octaveChange } : {}) };
 }
 
-function readDirection(el: XmlEl, mi: number, cursor: Fraction, walk: PartWalk, marks: BarMarks): void {
+/** Where a direction takes hold. Its `<offset>` moves the print alone unless it says `sound="yes"` (MusicXML 4.0, `offset`). */
+function takesHoldAt(direction: XmlEl, cursor: Fraction, divisions: number): Fraction {
+	const offset = directChildren(direction, 'offset').find((o) => o.getAttribute('sound') === 'yes');
+	const by = offset ? Math.round(parseFloat(textOf(offset))) : 0;
+	const at = Number.isFinite(by) ? addFrac(cursor, frac(by, divisions * 4)) : cursor;
+	return at.numerator < 0 ? cursor : at;
+}
+
+function readDirection(el: XmlEl, mi: number, at: Fraction, walk: PartWalk, marks: BarMarks): void {
+	const cursor = takesHoldAt(el, at, walk.divisions);
 	const tempo = readTempo(el, mi, cursor);
 	if (tempo) walk.tempoMarkings.push(tempo);
 	const modulation = readMetricModulation(el, mi, cursor);

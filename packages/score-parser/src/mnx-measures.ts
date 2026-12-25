@@ -119,6 +119,12 @@ function readKey(key: MnxGlobalMeasure['key']): KeySignature | null {
 	return { fifths: key.fifths, ...(key.mode === 'major' || key.mode === 'minor' ? { mode: key.mode } : {}) };
 }
 
+/** Where in its bar a mark stands: MNX states it as a fraction of a whole note (`rhythmic-position`), and leaves it out at the start of the bar. */
+function placeInBar(fraction: unknown): Fraction {
+	const [n, d] = Array.isArray(fraction) ? fraction : [];
+	return Number.isInteger(n) && Number.isInteger(d) && n > 0 && d > 0 ? frac(n, d) : ZERO;
+}
+
 function readTempos(tempos: MnxGlobalMeasure['tempos'], measureIndex: number, warn: Warn): TempoMarking[] {
 	const markings: TempoMarking[] = [];
 	for (const t of Array.isArray(tempos) ? tempos : []) {
@@ -131,7 +137,7 @@ function readTempos(tempos: MnxGlobalMeasure['tempos'], measureIndex: number, wa
 		const dots = t.value?.dots;
 		markings.push({
 			measureIndex,
-			rhythmicPosition: { fraction: ZERO },
+			rhythmicPosition: { fraction: placeInBar(t.location?.fraction) },
 			bpm,
 			beatUnit: base,
 			beatUnitDots: typeof dots === 'number' && dots > 0 ? Math.floor(dots) : 0,

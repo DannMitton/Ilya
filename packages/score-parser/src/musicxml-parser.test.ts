@@ -387,6 +387,22 @@ describe('MusicXmlScoreParser: diagnostics and degraded sources', () => {
 		expect(r.score.vocalLine.filter((e) => e.type === 'note')).toHaveLength(1);
 	});
 
+	it('puts a tempo where its offset says it sounds, and leaves an offset that moves only the print', async () => {
+		const doc = (offset: string) => `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list>
+      <part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>
+        <direction><direction-type><words>Adagio</words></direction-type>${offset}<sound tempo="50"/></direction>
+        <note><rest/><duration>8</duration><type>half</type></note>
+      </measure></part></score-partwise>`;
+		const at = async (offset: string) => {
+			const { score } = await parser.parse(xmlInput(doc(offset)));
+			return [score.tempoMarkings[0], score.tempoWords![0]].map((t) => t.rhythmicPosition.fraction);
+		};
+		const [start, second] = [{ numerator: 0, denominator: 1 }, { numerator: 1, denominator: 4 }];
+		expect(await at('<offset sound="yes">4</offset>')).toEqual([second, second]);
+		expect(await at('<offset>4</offset>')).toEqual([start, start]);
+		expect(await at('<offset sound="yes">-4</offset>')).toEqual([start, start]);
+	});
+
 	it('reads tempo from <sound> when <metronome> is absent', async () => {
 		const doc = `<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list>
       <part id="P1"><measure number="1"><attributes><divisions>4</divisions><time><beats>2</beats><beat-type>4</beat-type></time></attributes>

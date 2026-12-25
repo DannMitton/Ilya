@@ -114,6 +114,14 @@ describe('MnxScoreParser: the main fixture', () => {
 		expect(score.keySignatures).toHaveLength(1);
 	});
 
+	it('puts a tempo inside its bar where the file states a place', async () => {
+		const doc = structuredClone(mainFixture()) as { global: { measures: { tempos?: { location?: unknown }[] }[] } };
+		const tempo = doc.global.measures.flatMap((m) => m.tempos ?? [])[0];
+		tempo.location = { fraction: [2, 4] };
+		const { score } = await parser.parse(mnxInput(doc));
+		expect(score.tempoMarkings[0].rhythmicPosition.fraction).toEqual({ numerator: 1, denominator: 2 });
+	});
+
 	it('maps the tempo marking', async () => {
 		const { score } = await parseMain();
 		expect(score.tempoMarkings).toEqual([
