@@ -2,7 +2,7 @@
  * brought-text.svelte.ts: what became of a text the singer brought to INPUT, by a paste or a file. `keep-russian.ts` says what stays, and
  * `page-names.ts` who is named. For this session only, and never stored.
  *
- * NOTHING IS DROPPED IN SILENCE. The field takes the Russian, and the card (`BroughtTextCard.svelte`) says how much was left out, offers the
+ * NOTHING IS DROPPED IN SILENCE. The field takes the Russian, and the card (`BroughtTextCard.svelte`) says that the rest was left out, offers the
  * poem alone, and gives everything back. It stands while the field still holds what it speaks of: an edit is hers, and ends it.
  *
  * A text with no Cyrillic at all goes in as it came. PAPER then says what to do (`paper.notCyrillic`, ratified).
@@ -23,7 +23,6 @@ export interface Brought {
 	all: string;
 	/** Each poem, and the field with it alone in the place of what came. */
 	poems: { poem: string; field: string }[];
-	left: number;
 	holding: Holding;
 }
 
@@ -72,7 +71,7 @@ export class BroughtText {
 		const place = (text: string) => after.slice(0, head) + text + (tail > 0 && came.endsWith('\n') && !text.endsWith('\n') ? '\n' : '') + after.slice(after.length - tail);
 		const russian = place(kept.text);
 		if (kept.left === 0) return russian;
-		this.#held = { songId, view, russian, all: after, poems: kept.poems.map((poem) => ({ poem, field: place(poem) })), left: kept.left, holding: 'russian' };
+		this.#held = { songId, view, russian, all: after, poems: kept.poems.map((poem) => ({ poem, field: place(poem) })), holding: 'russian' };
 		this.#name(songId, came);
 		return russian;
 	}

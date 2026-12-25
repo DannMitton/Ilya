@@ -1,7 +1,8 @@
 <script lang="ts">
 	/*
 	 * BroughtTextCard.svelte: what became of a text brought to INPUT (`text/brought-text.svelte.ts`). It stands above the field, where the
-	 * poem library's card stands, and wears its look. Each line gives the reason first, then what she can do (Dann, 2026-12-25). DRAFT wording.
+	 * poem library's card stands, and wears its look. Its words are ruled (`i18n.ts`). Once she chooses a poem, or everything, she
+	 * sees what the field has, so the card keeps its buttons and says nothing: the open tab, POEM or LYRICS, then names it.
 	 */
 	import { t, type Language } from '$lib/i18n';
 	import { COMPOSERS, POETS, formatNameForPaper } from '$lib/composers-poets';
@@ -34,9 +35,8 @@
 	const said = $derived.by(() => {
 		if (link) return t('intake.brought.link', language);
 		if (!brought) return '';
-		if (brought.holding === 'all') return t('intake.brought.all', language);
-		if (brought.holding !== 'russian') return t('intake.brought.poem', language);
-		return t(brought.poems.length > 0 ? 'intake.brought.russianPoems' : 'intake.brought.russian', language).replace('{lines}', countText(brought.left, 'line', language));
+		if (brought.holding !== 'russian') return '';
+		return t(brought.poems.length > 0 ? 'intake.brought.russianPoems' : 'intake.brought.russian', language);
 	});
 	const filled = $derived(people ? Object.entries(people.put).map(([which, value]) => nameOf(which, value)) : []);
 
@@ -52,9 +52,9 @@
 
 <div class="visually-hidden" aria-live="polite" aria-atomic="true">{said}</div>
 
-{#if said}
-	<div class="card" role="group" aria-labelledby="brought-text-said" data-testid="brought-text-card">
-		<p id="brought-text-said"><IlyaName text={said} /></p>
+{#if link || brought}
+	<div class="card" role="group" aria-labelledby={said ? 'brought-text-said' : `intake-tab-${view}`} data-testid="brought-text-card">
+		{#if said}<p id="brought-text-said"><IlyaName text={said} /></p>{/if}
 		<div class="actions">
 			{#if link}
 				<a class="btn" href={link.href} target="_blank" rel="noopener noreferrer">{t('intake.brought.open', language).replace('{site}', link.hostname)}</a>

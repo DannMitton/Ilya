@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,504 keys.
+   This file holds 1,502 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -47,7 +47,7 @@
    input.          8  lib/components/Drawer/IntakePanel.svelte
    insights.     229  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
    inspector.     63  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
-   intake.        70  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
+   intake.        68  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           34  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/KeyReceipt.svelte, lib/melody/KeySignatureTap.svelte, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         8  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
    loupe.        142  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
@@ -1016,19 +1016,17 @@ const strings: Record<string, Record<Language, string>> = {
 	// reads it. Change one and change the other.
 	'intake.caption':     { en: 'A score or a photograph can go here too, or you can choose a file.', fr: 'Une partition ou une photographie peut aussi aller ici, ou vous pouvez choisir un fichier.' },
 	'intake.captionLink': { en: 'choose a file', fr: 'choisir un fichier' },
-	// A text brought to INPUT (`components/Drawer/BroughtTextCard.svelte`). DRAFT, NOT RULED (2026-12-25): the reason first, then the options.
-	'intake.brought.link': { en: 'Browsers do not let Ilya read another website, so a link is not enough. You can open the page, copy all of it, and paste it here: Ilya will keep the Russian.', fr: 'Les navigateurs ne laissent pas Ilya lire un autre site, et un lien ne suffit donc pas. Vous pouvez ouvrir la page, la copier en entier et la coller ici : Ilya conservera le russe.' },
+	// A text brought to INPUT (`components/Drawer/BroughtTextCard.svelte`). Ruled by Dann 2026-12-25 05:01 UTC, EN and FR; the link line's English is Dann's own, and its French is a draft.
+	'intake.brought.link': { en: 'While Ilya can’t read a website’s contents natively, you can copy a page’s contents and paste them here. Ilya filters out everything except the Russian.', fr: 'Ilya ne peut pas lire directement le contenu d’un site Web, mais vous pouvez copier celui de la page et le coller ici. Ilya n’en garde que le russe.' },
 	'intake.brought.open': { en: 'Open {site}', fr: 'Ouvrir {site}' },
-	'intake.brought.russian': { en: 'Ilya reads Russian in Cyrillic letters, so it left out the Latin letters in {lines}. You can put everything back.', fr: 'Ilya lit le russe en caractères cyrilliques et a donc laissé de côté les lettres latines de {lines}. Vous pouvez tout remettre.' },
-	'intake.brought.russianPoems': { en: 'Ilya reads Russian in Cyrillic letters, so it left out the Latin letters in {lines}. Titles and names in Russian are still here. You can keep only a poem, or put everything back.', fr: 'Ilya lit le russe en caractères cyrilliques et a donc laissé de côté les lettres latines de {lines}. Les titres et les noms en russe sont encore là. Vous pouvez conserver seulement un poème ou tout remettre.' },
-	'intake.brought.poem': { en: 'Only the poem you chose is here now. You can go back to all the Russian, or put everything back.', fr: 'Seul le poème que vous avez choisi est ici maintenant. Vous pouvez revenir à tout le russe ou tout remettre.' },
-	'intake.brought.all': { en: 'Everything you brought is here again, Latin letters included. You can go back to the Russian alone.', fr: 'Tout ce que vous avez apporté est de nouveau ici, lettres latines comprises. Vous pouvez revenir au russe seul.' },
+	'intake.brought.russian': { en: 'Ilya only keeps Russian text. To restore the rest, you can choose Put everything back.', fr: 'Ilya ne garde que le texte russe. Pour rétablir le reste, vous pouvez choisir Tout remettre.' },
+	'intake.brought.russianPoems': { en: 'Ilya keeps all Russian text, including titles and names. To keep only the poem, you can choose it here.', fr: 'Ilya garde tout le texte russe, y compris les titres et les noms. Pour ne garder que le poème, vous pouvez le choisir ici.' },
 	'intake.brought.keepRussian': { en: 'Keep all the Russian', fr: 'Conserver tout le russe' },
 	'intake.brought.keepAll': { en: 'Put everything back', fr: 'Tout remettre' },
 	'intake.brought.done': { en: 'Done', fr: 'Terminé' },
-	'intake.brought.named': { en: 'Your text gives details that PIECE did not have, so Ilya added them. You can change them in PIECE.', fr: 'Votre texte donne des renseignements qui manquaient à PIÈCE, et Ilya les a donc ajoutés. Vous pouvez les modifier dans PIÈCE.' },
-	'intake.brought.composers': { en: 'Your text names more than one composer. You can choose yours for PIECE, or leave the field empty.', fr: 'Votre texte mentionne plus d’une personne pour la musique. Vous pouvez choisir la vôtre pour PIÈCE ou laisser le champ vide.' },
-	'intake.brought.poets': { en: 'Your text names more than one poet. You can choose yours for PIECE, or leave the field empty.', fr: 'Votre texte mentionne plus d’une personne pour le poème. Vous pouvez choisir la vôtre pour PIÈCE ou laisser le champ vide.' },
+	'intake.brought.named': { en: 'Ilya added these to PIECE:', fr: 'Ilya a ajouté ceci à PIÈCE :' },
+	'intake.brought.composers': { en: 'Your text names more than one composer. Please choose the one for this song.', fr: 'Votre texte nomme plusieurs personnes pour la musique. Veuillez choisir celle de ce chant.' },
+	'intake.brought.poets': { en: 'Your text names more than one poet. Please choose the one for this song.', fr: 'Votre texte nomme plusieurs personnes pour le poème. Veuillez choisir celle de ce chant.' },
 	// The camera glyph in the field's top-right corner, its accessible name and
 	// tooltip (row 2e). RATIFIED BY DANN 2026-09-30 20:34 ("yes"), as the desk
 	// drafted it from the tree's own term, "photograph".

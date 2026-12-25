@@ -31,11 +31,12 @@ test('a whole page keeps its Russian, its poem alone at one press, and comes bac
 	const whole = webPage(`${PINE}\n\n${PALM}`, [RIMSKY]);
 	await paste(page, whole);
 	await expect(field(page)).toHaveValue(`На севере тихом\nРусский\n\n${PINE}\n\n${PALM}\n\n"Сосна"`);
-	await expect(card(page)).toContainText('Latin letters');
+	await expect(card(page)).toContainText('Ilya keeps all Russian text, including titles and names.');
 	await expect(page.getByTestId('brought-text-names')).toContainText('Nikolai Rimsky-Korsakov (1844–1908)');
 	await card(page).getByRole('button', { name: /На севере тихом стоит/ }).click();
 	await expect(field(page)).toHaveValue(`${PINE}\n\n${PALM}`);
 	await expect(page.locator('[data-word-index="0-1"]').first()).toContainText('севере');
+	await expect(page.getByRole('group', { name: 'POEM' }).and(card(page))).toHaveText(/^\s*Keep all the Russian/);
 	await card(page).getByRole('button', { name: 'Put everything back' }).click();
 	await expect(field(page)).toHaveValue(whole);
 	await card(page).getByRole('button', { name: 'Keep all the Russian' }).click();
