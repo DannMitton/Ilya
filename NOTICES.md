@@ -98,7 +98,8 @@ text in one file, `/licences/third-party.txt`, written by
 - **pdf.js** (`pdfjs-dist` 6.2.108), Mozilla, <https://github.com/mozilla/pdf.js>.
   Apache License 2.0. Opens a PDF score. Its WebAssembly decoders (OpenJPEG, JBIG2,
   qcms, QuickJS) are copied unchanged to `/pdfjs-wasm/` with their own licence files
-  (`scripts/copy-pdfjs-wasm.mjs`).
+  (`scripts/copy-pdfjs-wasm.mjs`). So are Adobe's character tables (the CMap resources,
+  BSD 3-Clause), to `/pdfjs-cmaps/`, for a PDF that names one and does not carry it.
 - **webmscore** 1.2.1, the LibreScore project's WebAssembly build of MuseScore,
   <https://github.com/LibreScore/webmscore>. GNU General Public License version 3
   (the npm package's licence field says only "GPL"; the project's `LICENSE.GPL` names

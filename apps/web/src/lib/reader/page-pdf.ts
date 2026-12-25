@@ -159,6 +159,7 @@ interface OpenPdf {
  * unless `browserDraws` asks for the browser's own letters (`browserLetters`).
  * `fontExtraProperties`: the outlines stay in reach after the page is drawn, so `undrawnFont` can see that none is missing.
  * `stopAtErrors`, for a page that is drawn: one that pdf.js would leave half drawn, with a line in the console, is an error instead.
+ * `cMapUrl`: the character tables a PDF may name and not carry (`scripts/copy-pdfjs-wasm.mjs`); without them such a PDF is refused.
  * `useSystemFonts` is pdf.js's own default for a browser, which `disableFontFace` would turn off.
  */
 async function openPdf(bytes: Uint8Array, stopAtErrors: boolean, browserDraws = false): Promise<OpenPdf> {
@@ -172,7 +173,7 @@ async function openPdf(bytes: Uint8Array, stopAtErrors: boolean, browserDraws = 
 	const port = new Worker(new URL('./pdf-worker.ts', import.meta.url), { type: 'module' });
 	const lost = new Promise<never>((_, reject) => (port.onerror = (e) => reject(new Error(`the PDF worker did not load: ${e.message ?? ''}`))));
 	const worker = new pdfjs.PDFWorker({ port } as unknown as ConstructorParameters<Pdfjs['PDFWorker']>[0]); // its own types say `null`
-	const task = pdfjs.getDocument({ data: bytes, worker, wasmUrl: '/pdfjs-wasm/', disableFontFace: !browserDraws, fontExtraProperties: true, stopAtErrors, useSystemFonts: true });
+	const task = pdfjs.getDocument({ data: bytes, worker, wasmUrl: '/pdfjs-wasm/', cMapUrl: '/pdfjs-cmaps/', disableFontFace: !browserDraws, fontExtraProperties: true, stopAtErrors, useSystemFonts: true });
 	const end = () => {
 		worker.destroy();
 		port.terminate();
