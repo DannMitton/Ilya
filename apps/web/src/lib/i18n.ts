@@ -1272,8 +1272,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'upload.err.msczWasmLoadFailed':   { en: 'The MuseScore converter could not load. Reload Ilya and try again.', fr: 'Le convertisseur MuseScore n’a pas pu se charger. Rechargez Ilya et réessayez.' },
 	'upload.err.tooLarge':         { en: 'This score is too large to process on this device.', fr: 'Cette partition est trop volumineuse pour être traitée sur cet appareil.' },
 	'upload.err.parseFailed':      { en: 'This score could not be read. It may be incomplete or use unsupported features.', fr: 'Cette partition n’a pas pu être lue. Elle est peut-être incomplète ou utilise des fonctions non prises en charge.' },
-	// Lane 201, DRAFT, NOT RULED: the second sentence. A poem dropped as a .txt or .docx was refused with no way on.
-	'upload.err.unrecognised':     { en: 'This file was not recognized as a score. To add a poem, paste its text.', fr: 'Ce fichier n’a pas été reconnu comme une partition. Pour ajouter un poème, collez son texte.' },
+	// DRAFT, NOT RULED (2026-12-25): a poem's text file is read now, so what is left here is neither a score nor a poem.
+	'upload.err.unrecognised':     { en: 'This file was not recognized as a score or a poem. To add a poem, paste its text.', fr: 'Ce fichier n’a été reconnu ni comme une partition ni comme un poème. Pour ajouter un poème, collez son texte.' },
 
 	// ── The voice anchor (N.73 S3) ───────────────────────────
 	//    The drawer's pinned bottom line: a lavender dot, the voice's
