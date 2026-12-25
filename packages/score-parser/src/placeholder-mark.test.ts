@@ -12,7 +12,8 @@ import { describe, expect, it } from 'vitest';
 import { placeholderMark, rotatedEllipseHeight, PLACEHOLDER_DASH, PLACEHOLDER_HOLLOW_STROKE_SP } from './placeholder-mark';
 import { analyzeScore } from './overlay-engine';
 import { TURNING_HEAD_SCALE } from './ink-metrics';
-import { renderAnalyzedStaff, type StaffRenderOptions } from './staff-renderer';
+import { renderAnalyzedStaff } from './staff-renderer';
+import type { StaffRenderOptions } from './staff-options';
 import { demoProfile, demoResolver, demoScore, syntheticSmuflFont } from './demo-fixture';
 import type { VoiceProfileSnapshot } from './analysis-types';
 

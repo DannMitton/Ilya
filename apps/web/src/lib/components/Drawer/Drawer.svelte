@@ -986,7 +986,7 @@
 	}
 
 	.group:has(:global(.select-dropdown)) .group-band {
-		border-radius: 20px 20px 0 0;
+		border-radius: 20px 20px 0 0; /* shape: the drawer's surface, 20 px (Dann, 2026-09-02) */
 	}
 
 	/* ── THE GROUP BAND ───────────────────────────────────────

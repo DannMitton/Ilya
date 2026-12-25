@@ -8,11 +8,11 @@ import { countVowelLetters } from '@ilya/dictionary';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
 import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
 import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
-import { decodeNoteless, encodeNoteless, markNoteless, readNotelessField, type NotelessAt } from './carried-words';
+import { decodeNoteless, encodeNoteless, markNoteless, readNotelessField, type NotelessAt } from './words/carried-words';
 import { joinPages } from './join-pages';
-import { applyUnderlay } from './underlay-song';
-import type { UnderlayPage } from './underlay-page';
-import type { Word } from './underlay-words';
+import { applyUnderlay } from './words/underlay-song';
+import type { UnderlayPage } from './words/underlay-page';
+import type { Word } from './words/underlay-words';
 import { musicxmlParser } from '../score/ingestion/parse-score.support';
 
 const deps = { scoreReader: { convert: async () => '', dispose: () => {} }, musicxmlParser } as unknown as IngestDeps;

@@ -1,6 +1,6 @@
 /**
  * The line a verse carries when its slur gate fails (cloud-lane-88, round 3), RATIFIED by Dann 2026-11-24 21:43 in both languages
- * and pinned character for character, as `insights/ratified-lines.test.ts` pins its own. The key is `upload.banner.slurEvidenceUnchecked`.
+ * and pinned character for character, as `approval/ratified-lines.test.ts` pins its own. The key is `upload.banner.slurEvidenceUnchecked`.
  * `{n}` is the verse's syllables and `{m}` its sung notes: the two counts a singer can make on her own page, never a derived figure.
  * The French apostrophes are U+2019.
  */

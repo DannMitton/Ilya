@@ -28,7 +28,7 @@
  * PURE, and given the UNSHIFTED score: the source clef is read off `parsed`, never
  * off the shifted reading, whose clef list `shiftVocalOctave` clears.
  */
-import { clefFromSource, resolveVocalReadingOctave, type ParsedScore, type Pitch, type RenderClef } from '@ilya/score-parser';
+import { clefFromSource, resolveVocalReadingOctave, shiftVocalOctave, type ParsedScore, type Pitch, type RenderClef } from '@ilya/score-parser';
 import type { OctaveReading } from '$lib/library/types';
 
 /** What the Clef choices offer, and the stored value each stands for (`'range'` is `null`: "for your range"). */
@@ -73,6 +73,24 @@ export function readingClef(parsed: ParsedScore | null | undefined, range: Range
 	if (reading === 'as-written') return { shift: 0, suggestedShift, clef: source, shown, basis };
 	if (reading === 'ottava') return { shift: source === 'treble' ? -1 : 0, suggestedShift, clef: 'treble-8vb', shown, basis };
 	return { shift: source === 'treble' ? -1 : 0, suggestedShift, clef: 'bass', shown, basis };
+}
+
+export interface SingersReading extends ClefReading {
+	/** The score at the octave it is read at; `parsed` itself where nothing shifts it. */
+	printedReading: ParsedScore | null;
+	/** Row 47's quiet line, shown wherever a shift WOULD apply (Dann, 2026-10-08): which way, whether it is applied, and what asked for it. */
+	octaveLine: { shift: -1 | 1; applied: boolean; basis: ClefReading['basis'] } | null;
+}
+
+/** The score as the singer reads it, for every page that draws or measures it: MELODY and INSIGHTS both start here. Non-destructive. */
+export function singersReading(parsed: ParsedScore | null, range: Range, reading: OctaveReading | null, voiceType?: string): SingersReading {
+	const clef = readingClef(parsed, range, reading, voiceType);
+	const { shift, suggestedShift, basis } = clef;
+	return {
+		...clef,
+		printedReading: parsed && shift !== 0 ? shiftVocalOctave(parsed, shift) : parsed,
+		octaveLine: suggestedShift === 0 ? null : { shift: suggestedShift < 0 ? -1 : 1, applied: shift !== 0, basis },
+	};
 }
 
 export interface ClefOptions {

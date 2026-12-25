@@ -2,11 +2,8 @@
  * The accidental rule and its carry (N.102, N.103), and, from N.192, the key in
  * force at each bar.
  *
- * MOVED OUT OF `staff-renderer.ts` (which is at its ratchet ceiling) so that the
- * key-change drawing could be added without raising it. `staff-renderer.ts`
- * re-exports every name here, so the package's surface is unchanged. The code
- * moved as it was, except for the key: where the renderer once read one
- * `keySignatures[0]` for the whole piece, the carry now takes the key of each
+ * The spacing (`column-ink.ts`), the drawing (`draw-note.ts`), the pagination, and the
+ * transposition all ask here, so they agree on what draws. The carry takes the key of each
  * bar from the measure's own snapshot (`Measure.keySignature`), as
  * `meterDeclaredAt` does for the meter, because `sliceScore` keeps only a
  * system's first key.

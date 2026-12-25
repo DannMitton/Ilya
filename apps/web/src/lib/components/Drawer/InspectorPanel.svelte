@@ -1866,7 +1866,7 @@
 
 	.stress-icon {
 		display: block;
-		color: white;
+		color: var(--ink-on-jewel);
 	}
 
 	/* ═══ Blurb (inside organism, below ribbon body) ══════════════ */

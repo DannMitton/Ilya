@@ -52,7 +52,7 @@
 	import type { LineData, PageSize } from '$lib/types';
 	import { withSingerTempo } from '$lib/tempo/singer-tempo';
 	import type { OctaveReading, TempoChoice } from '$lib/library/types';
-	import { readingClef } from '$lib/score/clef-choice';
+	import { singersReading } from '$lib/score/clef-choice';
 	import { t, tv, type Language } from '$lib/i18n';
 	import { isPersonal, isSung, stableCore } from '$lib/voice/engine/sung';
 	import { TOUR_ORDER } from '$lib/voice/chart/tour';
@@ -60,7 +60,6 @@
 	import { buildMarkupLegend } from '$lib/melody/legend';
 	import {
 		analyzeScore,
-		shiftVocalOctave,
 		renderScoreOf, sourceIdOf,
 		scoreInPerformanceOrder,
 		chooseClef,
@@ -76,27 +75,18 @@
 	import type { LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
 	import type { IngestedScore } from '$lib/score/ingestion/ingest';
 	import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
-	import {
-		withPairedVowel,
-		pairedCyrillic,
-		stressAcutedCyrillic,
-		pairedSyllableType,
-		applyBlank,
-		melismaIds,
-		drawnAcutedCyrillic,
-		type PairingMap,
-		type DrawnUnderlay,
-	} from '$lib/score/pairings';
-	import { applyNotationPreferences, type NotationPreferences } from '@ilya/phonology';
+	import { withPairedVowel, type PairingMap, type DrawnUnderlay } from '$lib/score/pairings';
+	import type { NotationPreferences } from '@ilya/phonology';
 	import { resolveAdvice } from '$lib/analysis/advice-resolver';
-	import { buildVoiceProfileSnapshot, composeBroadNote, isBroadAnalysis } from '$lib/analysis/analyze-score-adapter';
+	import { buildVoiceProfileSnapshot, isBroadAnalysis } from '$lib/analysis/analyze-score-adapter';
+	import { composeBroadNote } from '$lib/analysis/broad-note';
 	import { placeholderLine, placeholderVowels } from '$lib/analysis/placeholder-line';
 	import { profileSubtitle } from './subtitle';
 	import { loadNotationFont, type LoadedNotationFont } from '$lib/score/notation-fonts';
 	import { drawCrossingRings, selectionAnchor } from '$lib/score/crossing-ring';
 	import { entryGroup, RING_RADIUS, ringBox } from '$lib/score/selection-ring';
-	import { wordLine } from '$lib/score/word-line';
 	import { ENGRAVING_DEFAULTS, type EngravingValues } from '$lib/score/engraving';
+	import { verseOneChannels } from './verse-words';
 	import { melodyWatch, sungSearchScore } from '$lib/analysis/sung-reading';
 	import { createNoteKeys, noteNames, seatNotes } from './note-keys';
 	import { gateBand, gatedLines } from '$lib/analysis/gates';
@@ -456,8 +446,8 @@
 	 * ONCE PER DOCUMENT, on the first page. Deliberately NOT the same placement
 	 * rule as `broadNote`, which repeats because it qualifies the analysis
 	 * printed on each sheet.
-	 * DECLARED BELOW, beside `withheldIpa`, not here: the entry depends on the
-	 * render, and `withheldIpa` cannot be computed until `readingScore` and the
+	 * DECLARED BELOW, after `channels`, not here: the entry depends on the
+	 * render, and the withheld onsets cannot be known until `readingScore` and the
 	 * resolvers exist. A `$derived` reading a `const` declared later is a
 	 * temporal dead zone, and `svelte-check` does not see one.
 	 */
@@ -564,16 +554,10 @@
 	// A treble-notated lower-voice line arrives an octave too high (denigma flattens the octave clef). The
 	// song's stored choice and the singer's range decide the octave and the clef, in `clef-choice.ts`
 	// (rows 47, 127, 144): the analysis and the render read the same place. Non-destructive.
-	const reading = $derived(readingClef(parsed, adapted.snapshot.range, octaveReading, voiceType));
-	const { suggestedShift, shift: octaveShift } = $derived(reading);
-	const printedReading = $derived(parsed && octaveShift !== 0 ? shiftVocalOctave(parsed, octaveShift) : parsed);
+	const reading = $derived(singersReading(parsed, adapted.snapshot.range, octaveReading, voiceType));
+	const { printedReading, octaveLine } = $derived(reading);
 	// N.94: the key, at the same seam, over the octave (`transposition-ruler-state.svelte.ts`).
 	const readingScore = $derived(printedReading && (keyRuler?.draw(printedReading) ?? printedReading));
-	// ROW 47: the long notice (`profile.octaveNotice`, approved by Dann 2026-07-18) is retired;
-	// the quiet line replaces it, shown wherever a shift WOULD apply (Dann, 2026-10-08).
-	const octaveLine = $derived(
-		suggestedShift !== 0 ? { shift: suggestedShift < 0 ? (-1 as const) : (1 as const), applied: octaveShift !== 0, basis: reading.basis } : null,
-	);
 
 	// ── Performance order for the analysis path (M0 jump-family wiring) ───
 	// analyzeScore and the watch list should see the score as it is actually
@@ -610,114 +594,11 @@
 		underlayResolvers ? withPairedVowel(underlayResolvers.vowel, pairings, drawnUnderlay) : null,
 	);
 
-	// N.5: the printed IPA line. Every string is Ilya's own, read from the
-	// engine's syllable transcription (`vowel-resolver.ts:265-266`), then
-	// spelled to the singer's preferences so the score pages agree with the
-	// transcription pages. Markup synthesizes nothing, per
-	// `DIRECTIVE-all-ipa-through-ilya.md`; where the engine resolves no
-	// syllable the event is simply absent and the renderer prints no IPA for
-	// it, which is the correct abstention rather than a guess.
-	const ipaPreview = $derived.by(() => {
-		if (!readingScore || !underlayResolvers) return undefined;
-		const out: Record<string, string> = {};
-		for (const ev of readingScore.vocalLine) {
-			// N.55b R7: the pairing's IPA outranks the resolver's, and outranks
-			// its abstention too.
-			const paired = pairings?.[ev.id];
-			/* N.111: a blanked note draws nothing at all, so its IPA goes with its
-			   Cyrillic. The resolver is not consulted for it; `applyBlank` below
-			   then writes the empty string that makes the renderer draw nothing. */
-			/* N.113: a MELISMA pairing blanks this line too. The guard used to
-			   ask only whether the note was unpaired, so a marked note fell
-			   through to the resolver and drew a vowel over a bare Cyrillic
-			   cell, which is the same shape as the `c574cf8` finding this
-			   channel exists to prevent. A sustained vowel is not
-			   re-articulated, so there is no onset to transcribe. */
-			if (paired?.kind !== 'syllable' && blankUnderlay?.has(ev.id)) continue;
-			/* N.159: the DRAWN IPA, so Reconstitution and Open syllables reach
-			   the note. The four spelling switches still apply on the line below. */
-			const ipa =
-				paired?.kind === 'syllable'
-					? (drawnUnderlay?.[ev.id]?.ipa ?? paired.ipa)
-					: underlayResolvers.ipa(ev);
-			if (ipa) out[ev.id] = applyNotationPreferences(ipa, notationPrefs, true);
-		}
-		/* AN EXPLICIT EMPTY STRING, NOT AN OMISSION, and the walk finding on
-		   `c574cf8` is why. Skipping the event above is not enough on its own:
-		   `staff-renderer.ts:2463` reads
-		   `options.ipaPreview?.[ev.id] ?? a?.vowel`, so an omitted id falls
-		   through to the ANALYSIS's single sustained vowel and the note drew a
-		   stray `ɑ` over a bare Cyrillic cell. `applyBlank` is the same call the
-		   Cyrillic channel makes, so the two lines cannot drift apart. */
-		applyBlank(out, blankUnderlay);
-		return Object.keys(out).length > 0 ? out : undefined;
-	});
-	// N.10b: the onsets the resolver declined to transcribe (Dann's ruling of
-	// 7 August, E.29 §5.1 ruled A). Undefined when the page carries none, so
-	// the renderer and the legend both take their existing no-op path and an
-	// unaffected score is byte-for-byte what it was.
-	const withheldIpa = $derived.by(() => {
-		if (!readingScore || !underlayResolvers) return undefined;
-		const out = new Set<string>();
-		for (const ev of readingScore.vocalLine) {
-			// N.55b R7: a paired event is no longer withheld, or the page would
-			// draw the withheld siglum and the paired syllable at the same time.
-			if (pairings?.[ev.id]?.kind === 'syllable') continue;
-			// N.111: nothing is withheld on a note that draws nothing. The siglum
-			// says Ilya declined to transcribe a syllable that is there; on a
-			// blanked note there is no syllable to decline.
-			if (blankUnderlay?.has(ev.id)) continue;
-			if (underlayResolvers.withheld(ev)) out.add(ev.id);
-		}
-		return out.size > 0 ? out : undefined;
-	});
-
-	// N.55b R6: the Cyrillic channel. A score that arrived with no lyric
-	// underlay has no other source for the word under the note.
-	const cyrPreview = $derived.by(() => {
-		/* QUEUE row 25: a word the score spells the old way prints its modern
-		   spelling, as Text shows it; the singer's pairing still wins. */
-		const modern: Record<string, string> = {};
-		for (const ev of readingScore?.vocalLine ?? []) {
-			const m = underlayResolvers?.cyrillic?.(ev);
-			if (m !== undefined) modern[ev.id] = m;
-		}
-		const paired = pairedCyrillic(pairings, blankUnderlay);
-		const cyr = paired || Object.keys(modern).length ? { ...modern, ...(paired ?? {}) } : paired;
-		if (!cyr || !showStressDiacritics) return cyr;
-		// N.159: the drawing step has already found each seat's word.
-		return drawnUnderlay
-			? drawnAcutedCyrillic(cyr, drawnUnderlay)
-			: stressAcutedCyrillic(cyr, pairings, transcribedLines);
-	});
-
-	/* N.113b item 3: the word division of the words the page is drawing. It
-	   travels with `cyrPreview` because it describes the same text: the
-	   renderer takes the singer's Cyrillic over the file's, and until this
-	   channel existed it took the FILE's word position under it, so a syllable
-	   that ended a word could reach the hyphen loop wearing a `start`. Derived
-	   here for `cyrPreview`'s own reason: this component holds `pairings`, and
-	   a prop carrying a projection of that map could go stale against it. */
-	const sylTypePreview = $derived(
-		pairedSyllableType(pairings, readingScore ? wordLine(readingScore).vocalLine.map((ev) => ev.id) : undefined),
+	/** The five channels of the words under the notes, as the page and the Loupe both take them (`verse-words.ts`). */
+	const placedWords = $derived({ notationPrefs, pairings, drawnUnderlay, blankUnderlay });
+	const channels = $derived<UnderlayChannels>(
+		readingScore && underlayResolvers ? verseOneChannels(readingScore, underlayResolvers, { ...placedWords, showStressDiacritics, transcribedLines }) : {},
 	);
-
-	/* N.113. THE SINGER'S MELISMA, as its own channel to the renderer.
-	   Derived here rather than passed in, because this component already holds
-	   `pairings` and a second prop carrying a projection of it could go stale
-	   against the map it projects.
-
-	   IT IS NOT THE SAME AS `blankUnderlay`, and that is the point. Both make a
-	   note draw nothing; only this one makes the syllable before it reach
-	   across. Read off an empty cell the two are identical, and a vacated note
-	   would grow an extender it has no business having. */
-	const melismaPreview = $derived.by(() => {
-		const out = melismaIds(pairings ?? {});
-		return out.size > 0 ? out : undefined;
-	});
-
-	/** The five together, as the page and the Loupe both take them. */
-	const channels = $derived<UnderlayChannels>({ ipaPreview, withheldIpa, cyrPreview, sylTypePreview, melismaPreview });
 
 	// N.94: where the ruler opens, against the printed key's sung order.
 	// Must-fix 5 (2026-12-14): it searches every verse, as INSIGHTS does, through the sung reading's resolver.
@@ -752,7 +633,7 @@
 	// dimension was left blank. A notation-only render (no marks) has nothing
 	// to qualify, so the note stays silent there.
 	const hasAcousticMarks = $derived(!!analyzed && Object.keys(analyzed.events).length > 0);
-	// The Markup legend (N.10b, N.176): the withheld sigla needs `withheldIpa`, and the stems key
+	// The Markup legend (N.10b, N.176): the withheld sigla needs `channels.withheldIpa`, and the stems key
 	// needs a note with a timbre analysis, so it sits here, after both.
 	const showBroadNote = $derived(hasAcousticMarks && isBroadAnalysis(adapted.completeness));
 
@@ -810,13 +691,13 @@
 					engraving,
 					channels,
 					font: notationFont ? { prepared: notationFont.prepared, family: notationFont.family } : undefined,
-					verses: { profile: adapted.snapshot, notationPrefs, openSyllabification, pairings, drawnUnderlay, blankUnderlay }, language,
+					verses: { profile: adapted.snapshot, openSyllabification, ...placedWords }, language,
 				})
 			: null,
 	);
 	// Row 78b: the turning-head entries; the hollow one only when a placeholder head is drawn.
 	const hollowHeads = $derived(!!analyzed && Object.values((paginated?.analyzed ?? analyzed).events).some((e) => e.placeholder));
-	let markupLegend = $derived(buildMarkupLegend(language, { withheldSyllables: !!(paginated ? paginated.withheld : withheldIpa), stems: hasAcousticMarks, turningHeads: hasAcousticMarks, hollowHeads, filledHeads: !adapted.generic }));
+	let markupLegend = $derived(buildMarkupLegend(language, { withheldSyllables: !!(paginated ? paginated.withheld : channels.withheldIpa), stems: hasAcousticMarks, turningHeads: hasAcousticMarks, hollowHeads, filledHeads: !adapted.generic }));
 	const scorePages = $derived(paginated?.pages ?? null);
 
 	// The commentary (octave notice, watch list, withheld statement) follows the score (Dann 2026-07-18)

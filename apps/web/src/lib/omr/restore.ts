@@ -11,17 +11,17 @@
  * Nothing here touches the browser, the library, or the screen. `read` stands
  * in for `readScan`, so every branch is a unit test.
  */
-import type { KeptReading } from './stamp';
+import type { KeptReading } from '$lib/library/kept-reading';
 import { maybeMeasureStrips } from './band-strip';
-import { scanStamp } from './underlay-switch';
+import { scanStamp } from './words/underlay-switch';
 import type { OmrProgress, OmrReadResult } from './homr-reader';
-import { failKey, logRead, readingFile, readScan } from './scan';
-import { readingWait, type WaitHooks } from '$lib/score/reading-wait.svelte';
+import { failKey, followRead, logRead, readingFile, readScan } from './scan';
+import { readingWait, type WaitHooks } from './reading-wait.svelte';
 import type { SongSource } from '$lib/library/types';
 import type { SourceBytes } from '$lib/library/driver';
-export type { KeptReading } from './stamp';
 
-export type ScanKind = 'image' | 'pdf';
+
+type ScanKind = 'image' | 'pdf';
 
 export type Restored =
 	| {
@@ -102,18 +102,9 @@ export async function restoreStoredScan(
 	const older = kept?.musicXml;
 	const behind = !isCurrent(kept) && !!older && (await hooks.show(readingFile(file, older)));
 	if (hooks.stale()) return;
-	if (!isCurrent(kept)) {
-		hooks.busy('upload.status.preparingReader');
-		wait.begin(behind);
-	}
-	let reading = false;
+	const follow = isCurrent(kept) ? null : followRead(hooks.busy, wait, behind);
 	const restored = await restoreScan(file, kind, kept, read, (p) => {
-		if (hooks.stale()) return; // the wait is one for the whole app, and belongs to whatever came after
-		wait.progress(p);
-		if (!reading && p.stage !== 'models') {
-			reading = true;
-			hooks.busy('upload.status.readingPage');
-		}
+		if (!hooks.stale()) follow?.(p); // the wait is one for the whole app, and belongs to whatever came after
 	});
 	if (hooks.stale()) return;
 	if (!restored.ok) {

@@ -13,8 +13,6 @@
  * that is installed, so a bump of the dependency cannot leave it behind.
  */
 
-import type { KeptSystem } from './kept-bands';
-
 /** The `version` of the installed `homr-web` package. */
 export const HOMR_WEB_VERSION = '0.2.0-ilya.13';
 
@@ -81,14 +79,3 @@ export const BAR_READER = 'bars@1';
 
 /** What a kept reading is stamped with: the homr reader, the underlay reader, the page ink, and the bar reader together (`homr-web@V/model+underlay@N+ink@N+bars@N`). */
 export const READER_STAMP = `homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+${UNDERLAY_READER}+${PAGE_INK}+${BAR_READER}`;
-
-/** A scan's reading, kept with the song: homr's joined MusicXML and the reader that made it. */
-export interface KeptReading {
-	musicXml: string;
-	stamp: string;
-	/**
-	 * Row 181 step 3, ADDITIVE: where each voice system's lyric band stood on the scan's pages, as fractions (`kept-bands.ts`).
-	 * A reading without it reads as before. The band's picture is not kept; it is cut from the stored scan when it is asked for.
-	 */
-	bands?: KeptSystem[];
-}

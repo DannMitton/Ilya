@@ -14,27 +14,24 @@
  *     the same projection `MarkupPane` hands `analyzeScore`;
  *   - the tessitura is `pachecoTessitura` over `aggregatePhonation`'s
  *     `byPitch`, and `PhonationTrust` decides whether it may print;
- *   - the findings are `buildWatchList`'s entries, grouped and weighed.
+ *   - what is flagged is `buildWatchList`'s entries, past the gates.
  *
- * N.123, the aggregation layer, is NOT built here (brief §6). This file calls
- * `aggregatePhonation` directly, as `score-metrics.ts` already does.
+ * The sung time is added up once, by `aggregatePhonation`, and every figure is
+ * cut from that one count.
  *
  * ABSENCE IS NULL, NEVER A DEFAULT. A row whose reference the singer did not
  * type carries `reference: null` and `flag: null`, and the page says so in
  * words. No estimate, no guess, and no placeholder number is produced.
  */
 
-import { barNumberOf, aggregatePhonation, pachecoTessitura, pitchToMidi, type AnalyzedScore, type KeyChoice, type ParsedScore, type Pitch, type TessituraBasis, type VocalLineEvent, type VoiceProfileSnapshot, type VowelForEvent } from '@ilya/score-parser';
-import type { BarName } from './bar-name';
+import { barNumberOf, aggregatePhonation, pachecoTessitura, pitchToMidi, type AnalyzedScore, type KeyChoice, type ParsedScore, type PhonationTotals, type Pitch, type TessituraBasis, type VocalLineEvent, type VoiceProfileSnapshot, type VowelForEvent } from '@ilya/score-parser';
 import { bandStableUnderDoubt } from './tessitura-robust';
 import type { WatchList, WatchTransposition } from '$lib/analysis/watchlist';
 import { gateBand, gatedWatchList } from '$lib/analysis/gates';
 import type { Language } from '$lib/i18n';
 import { type Verdict, verdictOf } from './verdict';
-import { type Finding, groupFindings, barsNearPassaggio } from './findings';
 import { type PhonationSection, phonationSection } from './phonation-section';
 import { type TessituragramModel, pitched, tessituragram } from './tessituragram';
-import { secondsPerQuaver } from './seconds';
 
 /**
  * The song's chosen key, as Insights uses it (N.94 slice 2). The page shell
@@ -89,8 +86,8 @@ export interface InsightsModel {
 	range: RangeRow;
 	tessitura: TessituraRow;
 	verdict: Verdict;
-	/** Heaviest first. Empty is a finding: nothing fired. */
-	findings: Finding[];
+	/** True where anything on the gated watch list is flagged. */
+	flagged: boolean;
 	phonation: PhonationSection;
 	/** Null when nothing pitched is sung. */
 	figure: TessituragramModel | null;
@@ -100,6 +97,8 @@ export interface InsightsModel {
 	 * sit near your passaggio"). Empty without a watch list.
 	 */
 	passaggioBars: string[];
+	/** The song's sung time, which every figure here is cut from; with vowels where a resolver was given. */
+	time: PhonationTotals;
 }
 
 export interface InsightsInputs {
@@ -109,11 +108,11 @@ export interface InsightsInputs {
 	profile: VoiceProfileSnapshot;
 	/** The watch list built over the same analysis, or null when none was built. */
 	watchList: WatchList | null;
-	/** The resolver the analysis used. Omit it and the per-vowel list is absent. */
+	/** The resolver the analysis used. Omit it and `time` counts no vowels. */
 	vowelForEvent?: VowelForEvent;
 	/**
 	 * The analysis the watch list was built over. With it and `vowelForEvent`,
-	 * the findings pass through the same gates as Markup's box (`gateBand`;
+	 * the watch list passes through the same gates as Markup's box (`gateBand`;
 	 * Dann 2026-09-28 16:28, one set of gates for both documents). WITHOUT
 	 * them the watch list is read as it stands, ungated: the pane always passes
 	 * both, and a watch list cannot exist without them, so this is the seam for
@@ -122,8 +121,6 @@ export interface InsightsInputs {
 	analyzed?: AnalyzedScore | null;
 	/** The notated score, which arbitrates each bar's sounding length (`noteConditions`). */
 	readingScore?: ParsedScore;
-	/** How a finding names its bar. Absent, as printed. */
-	barName?: BarName;
 }
 
 function containment(measured: { low: number; high: number }, reference: { low: number; high: number }): Containment {
@@ -160,9 +157,9 @@ function tessituraRow(
 	score: ParsedScore,
 	line: Array<VocalLineEvent & { pitch: Pitch }>,
 	profile: VoiceProfileSnapshot,
+	totals: PhonationTotals,
 ): TessituraRow {
 	const reference = profile.tessitura ? { low: profile.tessitura.low, high: profile.tessitura.high } : null;
-	const totals = aggregatePhonation(score);
 
 	/* TRUST FIRST. `aggregatePhonation` includes an untrusted bar's time in
 	   `byPitch` and says so rather than dropping it. The band is cut from
@@ -172,7 +169,7 @@ function tessituraRow(
 	   again with each doubtful bar at 0 to twice its written time, and prints
 	   only if it is the same band at every one (`tessitura-robust.ts`). */
 	const doubtful = totals.trust.untrustedBars > 0 ? new Set(totals.trust.untrustedMeasureIndices) : null;
-	const stable = doubtful ? bandStableUnderDoubt(score, doubtful) : undefined;
+	const stable = doubtful ? bandStableUnderDoubt(score, totals, doubtful) : undefined;
 	if (doubtful && !stable) {
 		return {
 			measured: null,
@@ -203,32 +200,35 @@ function tessituraRow(
 	return { measured, withheldFor: null, reference, flag };
 }
 
+/** The bars of the watch list's passaggio entries, each once, in bar order. */
+export function barsNearPassaggio(watchList: WatchList | null): string[] {
+	const bars = new Set((watchList?.entries ?? []).filter((e) => e.kinds.includes('passaggio')).map((e) => e.bar));
+	const n = (b: string) => (Number.isFinite(parseFloat(b)) ? parseFloat(b) : Infinity);
+	return [...bars].sort((a, b) => n(a) - n(b) || a.localeCompare(b));
+}
+
 /** Build page one's model from seams that already exist. Pure and deterministic. */
-export function buildInsights({ analysisScore, profile, watchList, vowelForEvent, analyzed, readingScore, barName }: InsightsInputs): InsightsModel {
+export function buildInsights({ analysisScore, profile, watchList, vowelForEvent, analyzed, readingScore }: InsightsInputs): InsightsModel {
 	const line = pitched(analysisScore);
 	const range = rangeRow(line, profile, (analysisScore.graceNotes ?? []).map((g) => g.pitch));
-	const tessitura = tessituraRow(analysisScore, line, profile);
+	const time = aggregatePhonation(analysisScore, vowelForEvent ? { vowelForEvent } : {});
+	const tessitura = tessituraRow(analysisScore, line, profile, time);
 	const gated =
 		watchList && analyzed && vowelForEvent
 			? gatedWatchList(watchList, gateBand({ watchList, analysisScore, ...(readingScore ? { readingScore } : {}), analyzed, profile, vowelForEvent }))
 			: watchList;
-	const grouped = groupFindings(gated, analysisScore, barName);
-	const phonation = phonationSection(analysisScore, profile, grouped, vowelForEvent);
-
-	/* Option 2, "only as a complement to option 1's claims" (Dann, 2026-09-22):
-	   a finding carries seconds at the tempo the section prints. */
-	const pricing = secondsPerQuaver(analysisScore);
-	const findings = grouped.map((f) => ({ ...f, seconds: pricing.price(f.massQuavers) }));
+	const phonation = phonationSection(analysisScore, profile, time);
 
 	return {
 		range,
 		tessitura,
 		verdict: verdictOf(range, tessitura),
-		findings,
+		flagged: (gated?.entries.length ?? 0) > 0,
 		phonation,
 		figure: phonation.nothingSung
 			? null
-			: tessituragram(analysisScore, profile, findings, tessitura, range, phonation.zones),
+			: tessituragram(analysisScore, profile, tessitura, range, phonation.zones, time),
 		passaggioBars: barsNearPassaggio(gated),
+		time,
 	};
 }

@@ -19,7 +19,7 @@
  * every branch is a unit test.
  */
 
-import { describeError } from './underlay-reader';
+import { describeError } from './words/underlay-reader';
 
 /** The values of homr-web's `prefer` that this app uses. */
 export type PreferredBackend = 'webgpu' | 'wasm-threads';
@@ -35,7 +35,7 @@ export interface GpuLike {
 }
 
 /** What the browser answered when asked for an adapter. */
-export interface AdapterProbe {
+interface AdapterProbe {
 	/** `navigator.gpu` exists. */
 	hasGpu: boolean;
 	/** The adapter, or null when the browser granted none. */

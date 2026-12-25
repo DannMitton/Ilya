@@ -2,7 +2,7 @@
  * copy-metre-model.mjs: put the time-signature reader's network where the
  * score reader fetches it (QUEUE row 57).
  *
- * The network that reads a printed time signature (`src/lib/omr/metre-model.ts`)
+ * The network that reads a printed time signature (`src/lib/omr/metre/metre-model.ts`)
  * is fetched from `/omr/models/metre/`, beside homr's models, only when a
  * window of the voice staff is read. `/omr/` is git-ignored and never
  * intercepted by the service worker, so the browser's own HTTP cache keeps

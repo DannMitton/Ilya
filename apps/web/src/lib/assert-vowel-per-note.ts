@@ -4,7 +4,7 @@
  * a vowel, so a unit whose letters hold no vowel letter takes no note.
  *
  * Every path that writes text under a note passes through this file:
- * - the scan, in `seatPage` (`omr/underlay-page.ts`), on the row's units before
+ * - the scan, in `seatPage` (`omr/words/underlay-page.ts`), on the row's units before
  *   `seatTokens`, where the unit is dropped and counted;
  * - typed text and every re-seat, in `buildSlotQueue` (`score/pairings.ts`),
  *   where a vowelless piece joins the neighbouring piece of its word;

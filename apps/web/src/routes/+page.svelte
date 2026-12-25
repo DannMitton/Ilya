@@ -234,7 +234,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import { pitchLabel } from '$lib/voice/note-picker';
 	import { scanNotice, readerNoticeKey, otherLinesKey, type IngestedScore, type ScanNoticeKey } from '$lib/score/ingestion/ingest';
 	import { bundleForVerse, type LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
-	import { storedWithReading, type KeptReading } from '$lib/omr/restore';
+	import { storedWithReading } from '$lib/omr/restore';
+	import type { KeptReading } from '$lib/library/kept-reading';
 	import type { Vowel, CalibratedFormant, VoiceCharacteristics } from '$lib/voice/engine/types';
 	import { isReadScan, type IntakeAnswers, type ParsedScore } from '@ilya/score-parser';
 	import { lineWithGraceStops } from '$lib/score/grace-layer';
@@ -2403,7 +2404,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		cancelQuietTimer(); settledPoem = held;
 		quietTimer = setTimeout(() => { quietTimer = null; settledPoem = null; joinText('paste'); }, QUIET_MS);
 	}
-	function handlePoemPage(text: string): void {
+	function handlePoemPage(text: string, where: 'poem' | 'both' = 'poem'): void {
 		if (switching) return void arriveLate(doc.id, { kind: 'poem', text }, nextDrop(), true);
 		const say = (key: string) => tOrEnglish(key, language);
 		routePoemPage(text, {
@@ -2415,7 +2416,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					{ label: say('intake.poemReplace.replace'), destructive: true, run: replace },
 					{ label: say('intake.poemReplace.keep') },
 				]),
-		});
+		}, where);
 	}
 
 	/* ── N.67 step 4a: a different piece has arrived ───────────────── */
@@ -2886,7 +2887,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			else scoreSeatWaiting = ingested;
 		}
 		if (again) { adoptPoemLines('paste'); handleInput(again.corrected(doc.inputText)); } // the poem's lines, then its corrections
-		if (poem) handlePoemPage(poem);
+		if (poem) handlePoemPage(poem, fillText === '' ? 'poem' : 'both');
 	}
 
 	/* ── N.67 step 5: the binder ────────────────────────────────────── */
@@ -4021,7 +4022,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 										if (origin === 'upload') { succeeded(); stepAside(); } // lane 148 fixes 1 and 3: a read that succeeded
 									}}
 									onreading={(reading) => restoreSource && doc.keepReading(storedWithReading(doc.id, restoreSource, doc.source, reading), reading)}
-									onpoem={handlePoemPage}
+									onpoem={(text) => handlePoemPage(text)}
 									{loaderState}
 									{loupeOpen}
 									songId={doc.id}

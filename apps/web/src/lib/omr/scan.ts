@@ -14,20 +14,20 @@
 import { toGreyscalePng } from '$lib/reader/page-image';
 import { keepPrintedWords, type PrintedWord } from '$lib/reader/printed-words';
 import type { OmrProgress, OmrReadResult } from './homr-reader';
-import type { KeptReading } from './stamp';
+import type { KeptReading } from '$lib/library/kept-reading';
 import { maybeMeasureStrips } from './band-strip';
-import { scanStamp } from './underlay-switch';
-import { readingWait, type WaitHooks } from '$lib/score/reading-wait.svelte';
-import { describeError } from './underlay-reader';
+import { scanStamp } from './words/underlay-switch';
+import { readingWait, type WaitHooks } from './reading-wait.svelte';
+import { describeError } from './words/underlay-reader';
 import { readerDown } from './reader-down';
 
 export type { OmrProgress, OmrReadResult };
 /** The app's one wait, re-exported for the component that echoes it in the drawer. */
 export { readingWait };
-export { readPhoto } from './underlay-recognize';
+export { readPhoto } from './words/underlay-recognize';
 
 /** A read, with the page pictures it was made from (none where a page could not be drawn, or a test gave none). */
-export type ScanRead = OmrReadResult & { images?: readonly Blob[] };
+type ScanRead = OmrReadResult & { images?: readonly Blob[] };
 
 /** The error of a PDF whose printed signs this browser could not draw (`reader/pdf-fonts-drawn.ts`): no page of it is read. */
 export const SIGNS_UNDRAWN = 'signs_undrawn';
@@ -79,14 +79,28 @@ export interface ScanHooks {
 	readerDown: () => void;
 }
 
-type FindPoem = typeof import('./poem-finder').findPoemInBrowser;
+/**
+ * Begins the wait for a read, and gives what follows the read's progress: the wait drawn on the Paper, and the line in the drawer, which
+ * says the reader is preparing until homr reports its first stage after the models. `behind`: the song is on the page meanwhile.
+ */
+export function followRead(busy: ScanHooks['busy'], wait: WaitHooks, behind = false): (p: OmrProgress) => void {
+	busy('upload.status.preparingReader');
+	wait.begin(behind);
+	let reading = false;
+	return (p) => {
+		wait.progress(p);
+		if (reading || p.stage === 'models') return;
+		reading = true;
+		busy('upload.status.readingPage');
+	};
+}
+
+type FindPoem = typeof import('./poem/poem-finder').findPoemInBrowser;
 
 /**
  * Reads a scan with homr and hands the joined MusicXML to `hooks.ingest` as
  * a file named after the scan (`song.pdf` becomes `song.musicxml`). The wait
- * is named `upload.status.preparingReader` until homr reports its first
- * stage after the models, then `upload.status.readingPage`. The wait drawn on
- * the Paper follows the same progress (`wait`). `read` is `readScan` and `wait`
+ * follows the read (`followRead`). `read` is `readScan` and `wait`
  * is the app's one wait, except in tests; so is `find`, `poem-finder.ts`.
  */
 export async function readScanAsScore(
@@ -95,18 +109,9 @@ export async function readScanAsScore(
 	hooks: ScanHooks,
 	read: typeof readScan = readScan,
 	wait: WaitHooks = readingWait,
-	find: FindPoem = async (...args) => (await import('./poem-finder')).findPoemInBrowser(...args),
+	find: FindPoem = async (...args) => (await import('./poem/poem-finder')).findPoemInBrowser(...args),
 ): Promise<void> {
-	hooks.busy('upload.status.preparingReader');
-	wait.begin();
-	let reading = false;
-	const result = await read(file, kind, (p) => {
-		wait.progress(p);
-		if (!reading && p.stage !== 'models') {
-			reading = true;
-			hooks.busy('upload.status.readingPage');
-		}
-	});
+	const result = await read(file, kind, followRead(hooks.busy, wait));
 	if (!result.ok) {
 		wait.cancel();
 		console.error(`[omr] homr did not read ${file.name}: ${result.error}`, result.log);

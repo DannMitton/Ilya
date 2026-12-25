@@ -25,7 +25,7 @@
  * sandbox-runnable default and always arrive from the caller.
  */
 
-import { fill, fillSlots, joinList } from '$lib/phrasing';
+import { fill, fillSlots } from '$lib/phrasing';
 import { joinElidedClitics } from './elided-clitic';
 import {
 	foldDictionMarks,
@@ -50,9 +50,10 @@ import { listZipEntries, readZipEntry, ZipReadError, type ZipFailureKind } from 
 import { t, type Language } from '$lib/i18n';
 import { earlierCut, foldVowellessSyllables } from './vowelless-fold';
 import { countUnderlay, type UnderlayCount, type VerseCount } from './underlay-count';
-import { cyrillicLinesOnly, hasOtherLines } from '$lib/omr/other-lines';
-import { decodeBars, encodeBars, mergeRanges, readUnreadBars, readUnreadPages, type BarRange } from '$lib/omr/unread-bars';
-import { isCarriable, readCarriedField, readNotelessField } from '$lib/omr/carried-words';
+import { cyrillicLinesOnly, hasOtherLines } from '$lib/omr/words/other-lines';
+import { decodeBars, encodeBars, mergeRanges, readUnreadBars, readUnreadPages } from '$lib/omr/unread-bars';
+import { barsText, type BarRange } from '$lib/score/bar-ranges';
+import { isCarriable, readCarriedField, readNotelessField } from '$lib/omr/words/carried-words';
 import { cleanForAlignment } from '$lib/score/score-words';
 import { withNotelessSyllables, withUnseatedWords, type CarriedWord } from '$lib/score/unseated-words';
 
@@ -111,7 +112,7 @@ export type ScanNoticeKey = NoLyricsNoticeKey | 'upload.banner.pageUnread' | 'up
  */
 export const readerNoticeKey = (origin: SourceOrigin | undefined): 'upload.banner.reader' | null => (origin === READ_SCAN_ORIGIN ? 'upload.banner.reader' : null);
 
-/** Row 227: the banner that names the line Ilya transcribed, where the score prints words in another script too (`omr/other-lines.ts`). */
+/** Row 227: the banner that names the line Ilya transcribed, where the score prints words in another script too (`omr/words/other-lines.ts`). */
 export const otherLinesKey = (warnings: readonly ParseWarning[] | undefined): 'upload.banner.otherLines' | null => (warnings?.some((w) => w.code === 'other-lines-left-out') ? 'upload.banner.otherLines' : null);
 
 /**
@@ -132,13 +133,6 @@ export function scanNotice(warnings: readonly ParseWarning[], p: IngestProvenanc
 	if (!bars || bars.length === 0) return null;
 	const one = bars.length === 1 && bars[0][0] === bars[0][1];
 	return { key: one ? 'upload.banner.wordsPartlyReadOne' : 'upload.banner.wordsPartlyRead', arg: encodeBars(bars) };
-}
-
-/** «4, 9 to 12, and 39» or «4, 9 à 12 et 39»: a range of one bar is the bar alone; no comma before «et». */
-export function barsText(ranges: readonly BarRange[], language: Language): string {
-	const to = language === 'fr' ? ' à ' : ' to ';
-	const parts = ranges.map(([a, b]) => (a === b ? `${a}` : `${a}${to}${b}`));
-	return joinList(parts, language);
 }
 
 /** The text of a `scanNotice`: the key's string, with the file or the bars in its slot. */
@@ -163,7 +157,7 @@ function withUnreadBars(result: ParseResult, text: string): ParseResult {
 	return { ...result, warnings: [...result.warnings, { code: 'words-partly-read', message, bars }] };
 }
 
-/** The parse with a warning where lines of words in another script were left out (`omr/other-lines.ts`), of a scan or of a file. */
+/** The parse with a warning where lines of words in another script were left out (`omr/words/other-lines.ts`), of a scan or of a file. */
 function withOtherLines(result: ParseResult, text: string): ParseResult {
 	if (!hasOtherLines(text)) return result;
 	return { ...result, warnings: [...result.warnings, { code: 'other-lines-left-out', message: 'Lines of words that are not in Cyrillic were left out.' }] };
@@ -177,7 +171,7 @@ function withUnreadPages(result: ParseResult, text: string): ParseResult {
 }
 
 /**
- * The parse with the words the reader left out, if the MusicXML says so (`omr/carried-words.ts`): they ride ON the score as
+ * The parse with the words the reader left out, if the MusicXML says so (`omr/words/carried-words.ts`): they ride ON the score as
  * `unseatedWords` (`score/unseated-words.ts`), and `collectScoreWords` reads them for verse 1. The second reader
  * at this seam, beside `withUnreadBars`. A file with no field comes back BY REFERENCE.
  */

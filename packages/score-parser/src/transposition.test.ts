@@ -19,7 +19,7 @@ import {
   transpositionRulerStops,
   type TranspositionCandidate,
 } from './transposition';
-import { advanceAccidentalState } from './staff-renderer';
+import { advanceAccidentalState } from './accidental-carry';
 import type { VowelResolver } from './overlay-engine';
 import { pitchToMidi } from './pitch';
 import type { Fraction, Measure, ParsedScore, Pitch, VocalLineEvent } from './types';

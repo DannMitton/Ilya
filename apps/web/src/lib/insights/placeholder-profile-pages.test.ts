@@ -80,7 +80,7 @@ describe('step 5: the vowels block\'s ring on song 1', () => {
 			{
 				language: 'en', model, profile: adapted.snapshot, verdict: verdictLine(model, false), noneFlagged: true, held: null, outside: null, keys: null,
 				comments: [], more: [], hiddenBySettings: 0, tagOf: () => '', barOf: () => '1', pitchOf: () => '', phonationHeadline: null, untrustedLine: null,
-				split: null, cycles: null, turns: vowelTurns(score, adapted.snapshot, resolvers.vowel), placeholders: placeholderVowels(analyzed),
+				split: null, cycles: null, turns: vowelTurns(score, adapted.snapshot, model.time), placeholders: placeholderVowels(analyzed),
 			},
 			String,
 		);

@@ -1,7 +1,5 @@
 /**
- * The tapered arc a tie and a syllabic slur draw. MOVED OUT OF `staff-renderer.ts`
- * by the loupe remainder brief, item 2, 2026-10-02, to make room under that file's
- * ratchet ceiling without raising it. A move, not a change.
+ * The tapered arc a tie and a syllabic slur draw.
  */
 
 import { round2 } from './round2';

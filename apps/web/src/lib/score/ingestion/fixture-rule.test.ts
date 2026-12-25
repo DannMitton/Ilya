@@ -28,7 +28,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { type ParsedScore } from '@ilya/score-parser';
 import { isCyrillicVerse, vowelsPerNote } from '$lib/vowels-per-note';
-import { EXTEND_FIELD, hasExtenders } from '$lib/omr/extend-convention';
+import { EXTEND_FIELD, hasExtenders } from '$lib/omr/words/extend-convention';
 import type { ScoreReader } from '$lib/reader/score-reader';
 import { ingestScoreFile, type IngestDeps } from './ingest';
 import { musicxmlParser } from './parse-score.support';
@@ -83,7 +83,7 @@ export function lyricNotes(file: string, xml: string): LyricNote[] {
  */
 export function noSyllableCount(xml: string, verse = 1): { sung: number; noSyllable: number } {
 	const notes: { text: string | null; continuation: boolean }[] = [];
-	// Row 181 step 1 (review amendments 1 and 16): in a file that carries Ilya's extender convention (`omr/extend-convention.ts`), a note
+	// Row 181 step 1 (review amendments 1 and 16): in a file that carries Ilya's extender convention (`omr/words/extend-convention.ts`), a note
 	// after a lyric with `<extend>` and before the next lyric is a continuation too, as the join reads it. Not across a rest.
 	const ilya = hasExtenders(xml);
 	for (const part of xml.matchAll(/<part\b[^>]*>([\s\S]*?)<\/part>/g)) {

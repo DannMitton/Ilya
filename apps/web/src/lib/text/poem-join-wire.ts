@@ -16,7 +16,7 @@ import type { LineData } from '$lib/types';
 import { isKnownWord, processText } from '$lib/pipeline';
 import { buildSlotQueue, type PairingMap } from '$lib/score/pairings';
 import { slurContinuationIds } from '$lib/score/sung-notes';
-import type { BarRange } from '$lib/omr/unread-bars';
+import type { BarRange } from '$lib/score/bar-ranges';
 import { comparePoem, fold, tokenize, type Token } from './poem-compare';
 import type { By, JoinRun, SlotLike } from './poem-join';
 
@@ -188,6 +188,6 @@ export function byFromScan(lyrics: string, scanText: string, written: ReadonlySe
 
 /** The indices of the LYRICS tokens that lie inside any of the ranges. */
 export function tokensIn(text: string, ranges: readonly { start: number; end: number }[]): number[] {
-	const tokens: Token[] = tokenize(text);
+	const tokens = tokenize(text);
 	return tokens.flatMap((t, i) => (t.folded !== '' && ranges.some((r) => t.start < r.end && t.end > r.start) ? [i] : []));
 }

@@ -18,7 +18,8 @@
  */
 
 import { analyzeScore, type VowelResolver } from './overlay-engine';
-import { renderAnalyzedStaff, type StaffRenderOptions } from './staff-renderer';
+import { renderAnalyzedStaff } from './staff-renderer';
+import type { StaffRenderOptions } from './staff-options';
 import { PARENS_GLYPHS, prepareSmuflFont, REQUIRED_GLYPHS, type PreparedSmuflFont } from './smufl-metadata';
 import { NOTE_VALUES } from './note-values';
 import type { Fraction, NoteBase, ParsedScore, Pitch, TieInfo, TupletInfo, VocalLineEvent } from './types';

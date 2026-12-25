@@ -1,7 +1,8 @@
 /** The wait for the reader: the fill, the line, and the colours. Expected values are written out by hand from the brief. */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { advanceWait, completeWait, megabytes, readingLine, stepLine, waitColours, waitLine, waitParts, WAIT_START } from './wait';
+import { advanceWait, completeWait, megabytes, readingLine, stepLine, waitLine, waitParts, WAIT_START } from './wait';
+import { waitColours } from '$lib/components/wait-colours';
 import type { OmrProgress } from './homr-reader';
 
 const p = (page: number, pages: number, stage: string, done: number, total: number) =>

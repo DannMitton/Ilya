@@ -3,9 +3,6 @@
  * articulation marks, and the slur ends, plus the pass that pairs the slur ends
  * over the whole vocal line.
  *
- * MOVED OUT OF `musicxml-parser.ts` (the articulation map and the notations
- * block) to make room under that file's ratchet ceiling without raising it.
- *
  * The reader (`XmlEl`) is the parser's own structural interface, restated here
  * because the parser keeps it module-private. Anything a W3C DOM Element or the
  * test mini-DOM satisfies satisfies this.

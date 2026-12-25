@@ -156,8 +156,8 @@ export function singerBlocks(i: BlockInputs, formatFine: (seconds: number) => st
 	out.push({ group: 'free', block: { kind: 'frame', text: T('insights.r2.frame') } });
 
 	// ── The conclusion ────────────────────────────────────────────────
-	const share = shareAtOrAbovePrimo(model);
-	const above = shareAboveSecondo(model);
+	const share = shareAtOrAbovePrimo(model.phonation.zones);
+	const above = shareAboveSecondo(model.phonation.zones);
 	const primo = profile.passaggio?.primo;
 	const secondo = profile.passaggio?.secondo;
 	const unlikely = isUnlikely(model);

@@ -12,7 +12,7 @@
  *
  * Tags: SOURCED (a ruling or a page), DESK (the desk's call, Dann's to change), JUDGEMENT (unsourced taste).
  */
-import { aggregatePhonation, centsBetween, CROSSING_TOLERANCE_CENTS, fractionToNumber, hzOf, pitchToMidi, transposePitch, type IntakeTopic, type ParsedScore, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
+import { centsBetween, CROSSING_TOLERANCE_CENTS, fractionToNumber, hzOf, pitchToMidi, transposePitch, type IntakeTopic, type PhonationTotals, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import type { Tier1Id } from '$lib/voice/voiceTypes';
 import { CLOSE_VOWELS, COMMENT_DEFAULTS, OPEN_VOWELS, isTreble, type CommentKind, type NoteComment, type NoteFacts } from './comments';
 
@@ -198,8 +198,7 @@ export function mezzoZone(profile: VoiceProfileSnapshot): MezzoZone {
 }
 
 /** The share of sung time in [low, high], from the phonation totals by sounding pitch (as `PassaggioZones` measures shares). */
-function zoneShare(score: ParsedScore, zone: { low: number; high: number }): number {
-	const totals = aggregatePhonation(score);
+function zoneShare(totals: PhonationTotals, zone: { low: number; high: number }): number {
 	const total = fractionToNumber(totals.total);
 	if (total <= 0) return 0;
 	let inside = 0;
@@ -248,8 +247,8 @@ export interface EventsInput {
 	facts: readonly NoteFacts[];
 	profile: VoiceProfileSnapshot;
 	voiceType: string | undefined;
-	/** The performance-order score the facts were read from, for item 6's share. */
-	score: ParsedScore;
+	/** The sung time of the score the facts were read from, for item 6's share. */
+	time: PhonationTotals;
 }
 
 /**
@@ -282,7 +281,7 @@ export function acousticEvents(input: EventsInput): AcousticEvents {
 
 	let mezzoShare: AcousticEvents['mezzoShare'] = null;
 	if (landmarks.mezzo) {
-		const share = zoneShare(input.score, zone);
+		const share = zoneShare(input.time, zone);
 		if (share >= MEZZO_ZONE_SHARE_THRESHOLD - 1e-12) mezzoShare = { share, zone };
 	}
 

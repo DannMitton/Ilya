@@ -9,7 +9,7 @@
 	   shorthand for 'Ilya is talking'". Sage, because INPUT is sage. `WordlessHint` is a card already, so it takes the box off. */
 	import { t, type Language } from '$lib/i18n';
 	import { noticeText, type ScanNoticeKey } from '$lib/score/ingestion/ingest';
-	import { barPieces } from '$lib/omr/banner-bars';
+	import { barPieces } from '$lib/score/bar-ranges';
 	import { decodeBars } from '$lib/omr/unread-bars';
 
 	interface Props {

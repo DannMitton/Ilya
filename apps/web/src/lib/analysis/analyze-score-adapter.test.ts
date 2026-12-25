@@ -17,7 +17,8 @@
 import { describe, expect, it } from 'vitest';
 import { analyzeScore } from '@ilya/score-parser';
 import type { ParsedScore, Pitch, VocalLineEvent, VowelResolver } from '@ilya/score-parser';
-import { buildVoiceProfileSnapshot, completenessOf, composeBroadNote, isBroadAnalysis } from './analyze-score-adapter';
+import { composeBroadNote } from './broad-note';
+import { buildVoiceProfileSnapshot, completenessOf, isBroadAnalysis } from './analyze-score-adapter';
 import type { CalibratedFormant, VoiceCharacteristics } from '$lib/voice/engine/types';
 import { scoreWith } from '../score/empty-score.support';
 

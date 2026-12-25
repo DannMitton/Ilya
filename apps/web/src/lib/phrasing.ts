@@ -37,6 +37,9 @@ export function listSep(idx: number, len: number, language: Language): string {
 	return idx === len - 1 ? t('profile.provisional.listSepFinal', language) : t('profile.provisional.listSepMedial', language);
 }
 
+/** The word between the two ends of a range: "9 to 12"; « 9 à 12 ». */
+export const rangeWord = (language: Language): string => (language === 'fr' ? ' à ' : ' to ');
+
 /** "11, 18, and 64"; « 11, 18 et 64 ». */
 export function joinList(items: readonly string[], language: Language): string {
 	return items.map((item, i) => listSep(i, items.length, language) + item).join('');

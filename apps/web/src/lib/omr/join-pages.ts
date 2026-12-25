@@ -59,97 +59,17 @@
  * writes. It does not read CDATA sections.
  */
 
-import { completeTriplets, readMetre, type PageLook } from './triplets';
-import { barTicks, lengthOf, withMissedDot, withMissedLastRest, withoutExtraFlag, withoutSignReadAsNote } from './misread-bar';
-import type { BeamCount } from './beam-count';
-import { nestedTriplet, valuesByBeams } from './beamed-bar';
-import { isGrace } from './note-kinds';
-import { nestSlurs } from './nested-slurs';
-import { barFacts, barOfWindow, labelOf, agreed, staffLengths, settleMetres, twoReaders, timeElement, witness, type MetreSeen, type Proposal, type Q } from './metre-witness';
+import { completeTriplets, readMetre, type Metre, type PageLook, type TripletResult } from './notes/triplets';
+import { barTicks, lengthOf, withMissedDot, withMissedLastRest, withoutExtraFlag, withoutSignReadAsNote } from './notes/misread-bar';
+import type { BeamCount } from './notes/beam-count';
+import { nestedTriplet, valuesByBeams } from './notes/beamed-bar';
+import { isGrace } from './notes/note-kinds';
+import { nestSlurs } from './notes/nested-slurs';
+import { attr, childElements, childText, inner, isNote, isTimed, ScoreXmlError, squash, whole, type Span } from './score-xml';
+import { barFacts, barOfWindow, labelOf, agreed, staffLengths, settleMetres, twoReaders, timeElement, witness, type MetreSeen, type Proposal, type Q } from './metre/metre-witness';
 
-/** One element found in a fragment of XML, with its place in that fragment. */
-interface Span {
-	name: string;
-	/** The whole opening tag, `<measure number="3">`. */
-	open: string;
-	/** Start of the opening tag. */
-	start: number;
-	/** One past the end of the closing tag (or of the self-closing tag). */
-	end: number;
-	/** Start and end of the content between the tags; equal when self-closing. */
-	innerStart: number;
-	innerEnd: number;
-}
-
-export class JoinPagesError extends Error {}
-
-/** The child elements of a fragment, at its top level, in order. */
-function childElements(xml: string): Span[] {
-	const out: Span[] = [];
-	let i = 0;
-	let depth = 0;
-	let current: { name: string; open: string; start: number; innerStart: number } | null = null;
-	while (i < xml.length) {
-		const lt = xml.indexOf('<', i);
-		if (lt < 0) break;
-		if (xml.startsWith('<!--', lt)) {
-			const close = xml.indexOf('-->', lt + 4);
-			if (close < 0) throw new JoinPagesError('unclosed comment');
-			i = close + 3;
-			continue;
-		}
-		if (xml.startsWith('<?', lt) || xml.startsWith('<!', lt)) {
-			const close = xml.indexOf('>', lt);
-			if (close < 0) throw new JoinPagesError('unclosed declaration');
-			i = close + 1;
-			continue;
-		}
-		const gt = xml.indexOf('>', lt);
-		if (gt < 0) throw new JoinPagesError('unclosed tag');
-		const tag = xml.slice(lt, gt + 1);
-		if (tag.startsWith('</')) {
-			depth -= 1;
-			if (depth < 0) throw new JoinPagesError(`unexpected ${tag}`);
-			if (depth === 0 && current) {
-				out.push({
-					name: current.name,
-					open: current.open,
-					start: current.start,
-					end: gt + 1,
-					innerStart: current.innerStart,
-					innerEnd: lt,
-				});
-				current = null;
-			}
-		} else {
-			const name = /^<([^\s/>]+)/.exec(tag)?.[1] ?? '';
-			const selfClosing = tag.endsWith('/>');
-			if (depth === 0) {
-				if (selfClosing) {
-					out.push({ name, open: tag, start: lt, end: gt + 1, innerStart: gt + 1, innerEnd: gt + 1 });
-				} else {
-					current = { name, open: tag, start: lt, innerStart: gt + 1 };
-				}
-			}
-			if (!selfClosing) depth += 1;
-		}
-		i = gt + 1;
-	}
-	if (depth !== 0) throw new JoinPagesError('unbalanced tags');
-	return out;
-}
-
-const inner = (xml: string, s: Span): string => xml.slice(s.innerStart, s.innerEnd);
-const whole = (xml: string, s: Span): string => xml.slice(s.start, s.end);
-const attr = (open: string, name: string): string | null =>
-	new RegExp(`\\s${name}="([^"]*)"`).exec(open)?.[1] ?? null;
-/** The trimmed text of the first child element called `name`, or null. */
-function childText(xml: string, name: string): string | null {
-	const s = childElements(xml).find((c) => c.name === name);
-	return s ? inner(xml, s).trim() : null;
-}
-/** A comparable form of an element's text: no whitespace between tags. */
-const squash = (s: string): string => s.replace(/>\s+</g, '><').trim();
+/** A page cannot be joined: it has no part to take, or its text is not well formed (`ScoreXmlError`). */
+export class JoinPagesError extends ScoreXmlError {}
 
 interface PagePart {
 	scorePart: string;
@@ -218,52 +138,48 @@ interface Plan {
 	resume?: boolean;
 }
 
+/** One measure as homr wrote it, and what the join knows about the bar it becomes. */
+interface RawBar {
+	text: string;
+	/** The song's number for it, from 1. */
+	number: number;
+	firstOfPage: boolean;
+	/** The bar opens a later page, so what is already in force is not stated again. */
+	dropRestatements: boolean;
+	/** What the page shows over its notes, where the page can be read. */
+	look?: PageLook;
+	plan: Plan;
+	/** The lengths of the staves below the voice's in this bar. */
+	others: readonly Q[];
+}
+
 /**
  * Rewrites one measure: its number, the first staff only, and (on the first
  * measure of a later page) no restatement of what is already in force.
- * Updates `state` with what the measure states.
+ * `before` is what is in force where it begins; `after` is what is in force where it ends.
  */
-function rewriteMeasure(measure: string, number: number, state: InForce, firstOfPage: boolean, dropRestatements: boolean, look?: PageLook, plan: Plan = {}, others: readonly Q[] = []): string {
+function rewriteMeasure(bar: RawBar, before: InForce): { text: string; after: InForce } {
+	const { plan, dropRestatements } = bar;
+	let state = { ...before };
 	if (plan.start) {
 		state.forced = squash(plan.start);
 		state.time = state.forced;
 	} else if (plan.resume) state.forced = null;
-	const span = childElements(measure)[0];
-	const body = inner(measure, span);
+	const span = childElements(bar.text)[0];
+	const body = inner(bar.text, span);
 	const kids = childElements(body);
-	const writersTime = firstOfPage ? writersTimeIndex(body, kids, state, dropRestatements) : -1;
-	const multiStaff = kids.some(
-		(k) => (k.name === 'note' && staffOf(inner(body, k)) !== '1') || k.name === 'attributes' && /<staves>/.test(inner(body, k))
-	);
+	const writersTime = bar.firstOfPage ? writersTimeIndex(body, kids, state, dropRestatements) : -1;
 	const kept: string[] = [];
-	// For a measure with more than one staff: a <backup> or <forward> is kept
-	// only where the notes on both sides of it are on staff 1.
-	const noteStaff = kids.map((k) => (k.name === 'note' ? staffOf(inner(body, k)) : null));
-	const neighbourStaff = (from: number, step: number): string | null => {
-		for (let j = from + step; j >= 0 && j < kids.length; j += step) if (noteStaff[j] !== null) return noteStaff[j];
-		return null;
-	};
-	kids.forEach((k, idx) => {
-		const text = whole(body, k);
-		if (k.name === 'note') {
-			if (!multiStaff || noteStaff[idx] === '1') kept.push(text);
-			return;
+	for (const k of firstStaffOf(body, kids)) {
+		if (k.name !== 'attributes') {
+			kept.push(whole(body, k));
+			continue;
 		}
-		if (multiStaff && (k.name === 'backup' || k.name === 'forward')) {
-			if (neighbourStaff(idx, -1) === '1' && neighbourStaff(idx, 1) === '1') kept.push(text);
-			return;
-		}
-		if (k.name === 'attributes') {
-			const a = rewriteAttributes(inner(body, k), state, dropRestatements, idx === writersTime);
-			if (a !== null) kept.push(`<attributes>${a}</attributes>`);
-			return;
-		}
-		kept.push(text);
-	});
-	// An empty bar may come self-closed, `<measure number="3" />`: it is opened here,
-	// because the measure is written back with a closing tag.
-	const open = span.open.replace(/\snumber="[^"]*"/, ` number="${number}"`).replace(/\s*\/>$/, '>');
-	const children = silent(kept) ? kept.filter((t) => !TIMED.test(t)) : kept;
+		const a = rewriteAttributes(inner(body, k), state, dropRestatements, kids.indexOf(k) === writersTime);
+		state = a.after;
+		if (a.text !== null) kept.push(`<attributes>${a.text}</attributes>`);
+	}
+	const children = silent(kept) ? kept.filter((t) => !isTimed(t)) : kept;
 	if (plan.start) children.unshift(`<attributes>${plan.start}</attributes>`);
 	// A stated signature ends here: homr's metre in force takes over again, stated where it differs.
 	if (plan.resume && state.homrTime !== null && labelOf(state.time) !== labelOf(state.homrTime)) {
@@ -272,12 +188,10 @@ function rewriteMeasure(measure: string, number: number, state: InForce, firstOf
 	}
 	// The bar before ran in three times the divisions for its triplets: put them back,
 	// unless this bar states its own before its first note.
-	const restore = state.restoreDivisions;
-	state.restoreDivisions = null;
-	if (restore !== null) {
-		const firstTimed = children.findIndex((t) => TIMED.test(t));
-		const before = firstTimed < 0 ? children : children.slice(0, firstTimed);
-		if (!before.some((t) => /^<attributes>[\s\S]*<divisions>/.test(t))) children.unshift(`<attributes><divisions>${restore}</divisions></attributes>`);
+	if (state.restoreDivisions !== null) {
+		const firstTimed = children.findIndex(isTimed);
+		const opening = firstTimed < 0 ? children : children.slice(0, firstTimed);
+		if (!opening.some((t) => /^<attributes>[\s\S]*<divisions>/.test(t))) children.unshift(`<attributes><divisions>${state.restoreDivisions}</divisions></attributes>`);
 	}
 	// homr read a time signature printed in this bar when an <attributes> other than the
 	// writer's own holds a <time>, even one the join drops above as the metre already in
@@ -287,35 +201,55 @@ function rewriteMeasure(measure: string, number: number, state: InForce, firstOf
 	// Under a signature the reader saw and the bars confirmed, the metre is the printed one,
 	// so the tuplet checks run under it, in its first bar too.
 	const statesMetre = state.forced === null && (printsMetre || children.some((t) => /^<attributes>[\s\S]*<time[\s>]/.test(t)));
-	const full = statesMetre ? null : barTicks(readMetre(state.time), state.divisions);
-	const signed = full === null ? null : withoutSignReadAsNote(children, full);
-	const fills = (len: Q) => len.n * (state.divisions ?? 0) === (full ?? -1) * len.d;
-	const pianoFills = others.length > 0 && others.every(fills);
-	const tuplets = (bar: readonly string[]) => completeTriplets(bar, readMetre(state.time), state.divisions, statesMetre, look, pianoFills);
-	let triplets = tuplets(signed ?? children);
-	// The bar without the sign stands only where it is then full, as it is or as tuplets.
-	if (signed && triplets.rule === null && lengthOf(signed) !== full) triplets = tuplets(children);
-	// The piano fills the bar and no tuplet does: a slip in one note or rest is what is left (`misread-bar.ts`).
-	// The piano fills it and the page's beams say what was misread (`beamed-bar.ts`).
-	if (triplets.rule === null && full !== null && pianoFills && lengthOf(children) !== full && look) {
-		const page = look(children.filter((t) => /^<note[\s>]/.test(t) && !isGrace(t)));
-		const values = valuesByBeams(children, page, full);
-		const nested = values ? { children: values, divisions: null } : nestedTriplet(children, page, full, state.divisions ?? 1);
-		if (nested) triplets = { ...nested, rule: 'page' };
-	}
-	// A missed last rest moves no sung note, so one staff of the piano is enough for it.
-	if (triplets.rule === null && full !== null && others.some(fills)) {
-		const bar = triplets.children;
-		const slip = pianoFills ? (withMissedDot(bar, full) ?? withoutExtraFlag(bar, full)) : null;
-		triplets = { ...triplets, children: slip ?? withMissedLastRest(bar, full, state.divisions ?? 1) ?? bar };
-	}
-	if (triplets.divisions !== null) state.restoreDivisions = state.divisions;
-	state.lastRule = triplets.rule;
-	return `${open}${triplets.children.join('')}</measure>`;
+	const settled = fillBar(children, readMetre(state.time), state.divisions, statesMetre, bar.look, bar.others);
+	// An empty bar may come self-closed, `<measure number="3" />`: it is opened here,
+	// because the measure is written back with a closing tag.
+	const open = span.open.replace(/\snumber="[^"]*"/, ` number="${bar.number}"`).replace(/\s*\/>$/, '>');
+	return {
+		text: `${open}${settled.children.join('')}</measure>`,
+		after: { ...state, restoreDivisions: settled.divisions === null ? null : state.divisions, lastRule: settled.rule },
+	};
 }
 
-/** A kept child that takes up time in the measure: a note, a rest, or a move of the cursor. */
-const TIMED = /^<(note|backup|forward)[\s>]/;
+/**
+ * The children of a measure that are the first staff's. In a measure with more than one staff, a `<backup>` or a
+ * `<forward>` is kept only where the notes on both sides of it are on staff 1.
+ */
+function firstStaffOf(body: string, kids: readonly Span[]): Span[] {
+	const noteStaff = kids.map((k) => (k.name === 'note' ? staffOf(inner(body, k)) : null));
+	const multiStaff = kids.some((k, i) => (noteStaff[i] ?? '1') !== '1' || (k.name === 'attributes' && /<staves>/.test(inner(body, k))));
+	if (!multiStaff) return [...kids];
+	return kids.filter((k, i) => {
+		if (k.name === 'note') return noteStaff[i] === '1';
+		if (k.name !== 'backup' && k.name !== 'forward') return true;
+		return noteStaff.slice(0, i).findLast((s) => s !== null) === '1' && noteStaff.slice(i + 1).find((s) => s !== null) === '1';
+	});
+}
+
+/** The bar's children made to fit the metre, where the page, the tuplet rules, or the piano's staves say how; else as they were. */
+function fillBar(children: readonly string[], metre: Metre | null, divisions: number | null, statesMetre: boolean, look: PageLook | undefined, others: readonly Q[]): TripletResult {
+	const full = statesMetre ? null : barTicks(metre, divisions);
+	const signed = full === null ? null : withoutSignReadAsNote(children, full);
+	const fills = (len: Q) => len.n * (divisions ?? 0) === (full ?? -1) * len.d;
+	const pianoFills = others.length > 0 && others.every(fills);
+	const tuplets = (bar: readonly string[]) => completeTriplets(bar, metre, divisions, statesMetre, look, pianoFills);
+	const first = tuplets(signed ?? children);
+	// The bar without the sign stands only where it is then full, as it is or as tuplets.
+	const read = signed && first.rule === null && lengthOf(signed) !== full ? tuplets(children) : first;
+	if (read.rule !== null || full === null) return read;
+	// The piano fills the bar and no tuplet does: a slip in one note or rest is what is left (`misread-bar.ts`).
+	// The piano fills it and the page's beams say what was misread (`beamed-bar.ts`).
+	if (pianoFills && lengthOf(children) !== full && look) {
+		const page = look(children.filter((t) => isNote(t) && !isGrace(t)));
+		const values = valuesByBeams(children, page, full);
+		const nested = values ? { children: values, divisions: null } : nestedTriplet(children, page, full, divisions ?? 1);
+		if (nested) return { ...nested, rule: 'page' };
+	}
+	// A missed last rest moves no sung note, so one staff of the piano is enough for it.
+	if (!others.some(fills)) return read;
+	const slip = pianoFills ? (withMissedDot(read.children, full) ?? withoutExtraFlag(read.children, full)) : null;
+	return { ...read, children: slip ?? withMissedLastRest(read.children, full, divisions ?? 1) ?? read.children };
+}
 
 /**
  * True where the voice has rests and no pitched note in the measure.
@@ -328,7 +262,7 @@ const TIMED = /^<(note|backup|forward)[\s>]/;
  * arrives empty, which is how Dann's own engraving of a piano-only bar arrives.
  */
 function silent(kept: readonly string[]): boolean {
-	const notes = kept.filter((t) => /^<note[\s>]/.test(t));
+	const notes = kept.filter(isNote);
 	// N.188: a rest that carries a fermata is a printed mark, not silence to consolidate. The bar keeps
 	// its one rest and the fermata over it, and so is not part of a multirest.
 	if (notes.some((t) => /<fermata[\s/>]/.test(t))) return false;
@@ -350,8 +284,9 @@ function writersTimeIndex(body: string, kids: readonly Span[], state: InForce, l
 	return printedAfter || (laterPage && state.time !== null) ? at : -1;
 }
 
-/** One `<attributes>` body rewritten, or null where nothing is left in it. */
-function rewriteAttributes(body: string, state: InForce, dropRestatements: boolean, dropTime: boolean): string | null {
+/** One `<attributes>` body rewritten, or null where nothing is left in it, and what is in force after it. */
+function rewriteAttributes(body: string, before: InForce, dropRestatements: boolean, dropTime: boolean): { text: string | null; after: InForce } {
+	const state = { ...before };
 	const out: string[] = [];
 	for (const k of childElements(body)) {
 		const text = whole(body, k);
@@ -389,7 +324,7 @@ function rewriteAttributes(body: string, state: InForce, dropRestatements: boole
 		}
 		out.push(text);
 	}
-	return out.length === 0 ? null : out.join('');
+	return { text: out.length === 0 ? null : out.join(''), after: state };
 }
 
 /**
@@ -524,7 +459,7 @@ function notesAt(xs: readonly number[], x: number): number {
 }
 
 /** What the time-signature reader saw on each page, in the order of `pages` (null where it read nothing), and where the join says what it did. */
-export interface SeenMetres {
+interface SeenMetres {
 	pages: readonly (readonly MetreSeen[] | null)[];
 	log?: string[];
 }
@@ -566,7 +501,7 @@ export function joinPages(pages: readonly string[], look?: LookAtPage, metres?: 
 	/** For each bar of the song, the lengths of the staves below the voice's. */
 	const others = pages.flatMap((p, i) => (tacet[i] ? parts[i].measures.map(() => []) : staffLengths(partsOf(p))));
 	const build = (stated: ReadonlyMap<number, string>, ends: ReadonlySet<number>) => {
-		const state: InForce = { key: null, time: null, clef: null, divisions: null, restoreDivisions: null, homrTime: null, forced: null, lastRule: null };
+		let state: InForce = { key: null, time: null, clef: null, divisions: null, restoreDivisions: null, homrTime: null, forced: null, lastRule: null };
 		const measures: string[] = [];
 		const timeBefore: (string | null)[] = [];
 		const timeIn: (string | null)[] = [];
@@ -575,7 +510,6 @@ export function joinPages(pages: readonly string[], look?: LookAtPage, metres?: 
 		parts.forEach((part, pageIndex) => {
 			part.measures.forEach((raw, mIndex) => {
 				const m = tacet[pageIndex] ? withoutNotes(raw) : raw;
-				const dropRestatements = pageIndex > 0 && mIndex === 0;
 				const onPage: PageLook | undefined = look
 					? (notes) => {
 							const at = fillPlaces(notes.map(placeOf));
@@ -596,7 +530,9 @@ export function joinPages(pages: readonly string[], look?: LookAtPage, metres?: 
 				const lab = stated.get(n);
 				const plan: Plan = lab ? { start: timeElement(lab) } : ends.has(n) && state.forced !== null ? { resume: true } : {};
 				timeBefore.push(state.time);
-				measures.push(rewriteMeasure(m, n + 1, state, mIndex === 0, dropRestatements, onPage, plan, others[n]));
+				const bar = rewriteMeasure({ text: m, number: n + 1, firstOfPage: mIndex === 0, dropRestatements: pageIndex > 0 && mIndex === 0, look: onPage, plan, others: others[n] ?? [] }, state);
+				state = bar.after;
+				measures.push(bar.text);
 				timeIn.push(state.time);
 				if (state.lastRule !== null && state.lastRule !== 'page') guessed.add(n);
 			});

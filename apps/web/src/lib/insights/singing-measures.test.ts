@@ -10,7 +10,7 @@ import type { SecondsFigure } from './seconds';
 import { centreOfGravity, cycleDose, formatCycles, halfMassBand } from './singing-measures';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
-const row = (midi: number, quavers: number, spellings: Pitch[] = []): FigureRow => ({ midi, quavers, spellings, tags: [] });
+const row = (midi: number, quavers: number, spellings: Pitch[] = []): FigureRow => ({ midi, quavers, spellings });
 
 describe('the half-mass band', () => {
 	it('is the narrowest run holding at least half the time', () => {

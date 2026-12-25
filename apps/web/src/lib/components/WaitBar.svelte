@@ -9,7 +9,7 @@
 	import ProgressLine from './ProgressLine.svelte';
 	import { placeFill } from './progress-line';
 	import { stepLine, waitLine, waitParts } from '$lib/omr/wait';
-	import { readingWait } from '$lib/score/reading-wait.svelte';
+	import { readingWait } from '$lib/omr/reading-wait.svelte';
 
 	let {
 		language,

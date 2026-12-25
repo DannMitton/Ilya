@@ -139,7 +139,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 	const watchList = sungWatchList(sung, analyzed, adapted.snapshot);
 	const measured = adapted.completeness.formants;
 	const model = measured
-		? buildInsights({ analysisScore, profile: adapted.snapshot, watchList, barName, vowelForEvent: vowelResolver, analyzed, readingScore: sung.score })
+		? buildInsights({ analysisScore, profile: adapted.snapshot, watchList, vowelForEvent: vowelResolver, analyzed, readingScore: sung.score })
 		: null;
 
 	const typed = adapted.completeness.range || adapted.completeness.tessitura || adapted.completeness.passaggio;
@@ -162,7 +162,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 		notes: commentNotes,
 		profile: adapted.snapshot,
 		voiceType,
-		score: analysisScore,
+		time: model.time,
 		language,
 		barOf: barName,
 		placeholders,
@@ -196,7 +196,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 	const commentTag = (r: RenderedComment) => [T('loupe.measureTagShort').replace('%m', commentBar(r)), commentPitch(r)].filter(Boolean).join(' · ');
 
 	const verdict = verdictLine(model, false);
-	const noneFlagged = model.findings.length === 0 && printsNoFindingsLine(model.verdict);
+	const noneFlagged = !model.flagged && printsNoFindingsLine(model.verdict);
 	const facts = noteFacts(commentNotes, adapted.snapshot);
 	const found = suggestKeys({ score: analysisScore, profile: adapted.snapshot, voiceType, facts, vowelForEvent: vowelResolver, intake: undefined, verses, barName });
 	// No key ruler in this chain, so no stop: the pane's callback then answers `{}`.
@@ -229,7 +229,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 			untrustedLine: untrusted ? fill(T(untrusted.length === 1 ? 'insights.phonation.untrustedOne' : 'insights.phonation.untrustedMany'), { measures: untrusted.join(', ') }) : null,
 			split: model.figure && typedTess ? cycleDoseSplit(model.figure.rows, pricing.price, { low: pitchToMidi(typedTess.low), high: pitchToMidi(typedTess.high) }) : null,
 			cycles: model.figure?.cycles ?? null,
-			turns: vowelTurns(analysisScore, adapted.snapshot, vowelResolver),
+			turns: vowelTurns(analysisScore, adapted.snapshot, model.time),
 			placeholders,
 			generic: adapted.generic,
 			events: run.events,

@@ -7,7 +7,7 @@
  * The whole page is drawn, and the window shows part of it, so a frame that opens imperfectly costs a drag and not the music.
  * Pure: numbers in, numbers out. Every length here is a CSS pixel unless it says it is a scan's.
  */
-import type { Placement } from '$lib/omr/kept-bands';
+import type { Placement } from './bar-placement';
 import { ZOOM_STEP } from '$lib/score/loupe-fit';
 
 /** Where the page's top-left corner stands in the window, in CSS pixels: `x` and `y` are zero or negative once the page is larger than the window. */

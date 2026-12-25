@@ -4,7 +4,7 @@
 import { describe, expect, it } from 'vitest';
 import { breakExtentPx, breakText, splitBreak, underlayHalves } from './break-mark';
 import { estimateIpaWidthPx } from './underlay-widths';
-import { columnAdvance } from './staff-renderer';
+import { columnAdvance } from './staff-columns';
 import { demoScore } from './demo-fixture';
 
 describe('splitBreak', () => {

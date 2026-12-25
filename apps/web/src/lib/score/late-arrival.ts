@@ -11,10 +11,10 @@
  * refusal is let go once anything dropped later has landed: the page would call the file it shows unread.
  */
 import type { OmrProgress } from '$lib/omr/homr-reader';
-import type { KeptReading } from '$lib/omr/stamp';
+import type { KeptReading } from '$lib/library/kept-reading';
 import { getAllFrom, openDatabase, writeAcross } from '$lib/library/idb';
 import { nameTaken, nameWaits } from './waiting-names.svelte';
-import { readingWait, type WaitHooks } from './reading-wait.svelte';
+import { readingWait, type WaitHooks } from '$lib/omr/reading-wait.svelte';
 
 export type LateArrival =
 	/** A score file, or a scan with the reading homr made of it and the poem printed in it ('' or absent where there is none). */

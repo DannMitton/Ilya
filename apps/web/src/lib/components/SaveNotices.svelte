@@ -38,10 +38,10 @@
 		margin-bottom: 0.6rem;
 		padding: 0.6rem 0.9rem;
 		border: 1px solid var(--ink-primary);
-		border-radius: 4px;
+		border-radius: 12px;
 		background: var(--paper-cream);
 		color: var(--ink-primary);
-		font-size: 0.85rem;
+		font-size: var(--text-2);
 		line-height: 1.4;
 	}
 	p {

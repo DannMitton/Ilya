@@ -20,12 +20,11 @@
 import type { OmrProgress } from './homr-reader';
 import { fill } from '$lib/phrasing';
 import { t, tv, type Language } from '$lib/i18n';
-import type { TabId } from '$lib/destinations';
 import type { LinePart } from '$lib/components/progress-line';
 import { DOWNLOAD_STEP_MAX } from './model-bytes';
 
 /** The step under way, named on the line under the bar. */
-export type WaitStep = 'download' | 'staves' | 'staff' | 'words' | 'metre';
+type WaitStep = 'download' | 'staves' | 'staff' | 'words' | 'metre';
 type Tail = 'words' | 'metre';
 
 /** The measured share of a page's time per homr-web stage (see the head of this file). */
@@ -254,23 +253,4 @@ export function waitParts(s: WaitState, language: Language): { parts: LinePart[]
 		return { parts: Array.from({ length: s.pages }, (_, i) => ({ id: `page-${i + 1}`, label: tv('wait.part.page', language, { n: i + 1 }), weight: 1 })), ticks: [] };
 	}
 	return { parts: [{ id: 'all', label: '', weight: 1 }], ticks: Array.from({ length: s.pages - 1 }, (_, i) => (i + 1) / s.pages) };
-}
-
-/** The tab's own wash (its band at 20 percent over white) and label ink (`app.css`), for the three documents; null elsewhere. */
-export function waitColours(tab: TabId): { fill: string; ink: string } | null {
-	switch (tab) {
-		case 'text':
-			return { fill: 'var(--sage-wash)', ink: 'var(--sage-ink)' };
-		case 'markup':
-			return { fill: 'var(--lavender-wash)', ink: 'var(--lavender-ink)' };
-		case 'insights':
-			return { fill: 'var(--rose-wash)', ink: 'var(--rose-ink)' };
-		default:
-			return null;
-	}
-}
-
-/** The line's hue on each document, matching its squircle; sage on the drawer. */
-export function waitTone(tab: TabId | null): 'sage' | 'lavender' | 'rose' {
-	return tab === 'markup' ? 'lavender' : tab === 'insights' ? 'rose' : 'sage';
 }

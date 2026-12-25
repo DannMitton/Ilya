@@ -8,7 +8,8 @@ import { createHash } from 'node:crypto';
 import { scoreFromText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { maestro } from './notation-fonts.test-support';
-import { renderAnalyzedStaff, type StaffRenderOptions } from './staff-renderer';
+import { renderAnalyzedStaff } from './staff-renderer';
+import type { StaffRenderOptions } from './staff-options';
 import { renderSystemSlice } from './page-layout';
 import type { ParsedScore } from './types';
 

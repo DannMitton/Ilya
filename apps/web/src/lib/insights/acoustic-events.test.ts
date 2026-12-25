@@ -10,7 +10,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CROSSING_TOLERANCE_CENTS, type NoteCondition, type ParsedScore, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
+import { aggregatePhonation, CROSSING_TOLERANCE_CENTS, type NoteCondition, type ParsedScore, type Pitch, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import { t } from '$lib/i18n';
 import { COMMENT_DEFAULTS, noteFacts, type NoteComment } from './comments';
 import {
@@ -81,7 +81,7 @@ function notes(rows: N[]): NoteCondition[] {
 }
 
 function run(rows: N[], voiceType: string | undefined, profile: VoiceProfileSnapshot = voiceType && ['tenor', 'baritone', 'bass', 'bass-baritone'].includes(voiceType) ? MEN : TREBLE): AcousticEvents {
-	return acousticEvents({ facts: noteFacts(notes(rows), profile), profile, voiceType, score: SCORE });
+	return acousticEvents({ facts: noteFacts(notes(rows), profile), profile, voiceType, time: aggregatePhonation(SCORE) });
 }
 const items = (e: AcousticEvents): EventItem[] => e.places.map((p) => p.item);
 

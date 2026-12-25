@@ -27,6 +27,7 @@ import type { PairingMap } from '$lib/score/pairings';
 import type { CorrectionMap } from '$lib/score/correction';
 import { emptyBarAnswers, type BarAnswers } from '$lib/score/bar-answers';
 import type { KeyChoice } from '@ilya/score-parser';
+import { rememberLast } from '$lib/text/remember-last';
 import { WordMarks } from '$lib/text/word-marks.svelte';
 import { wordGrid } from '$lib/pipeline';
 import { mapsFromRows, markMapsEmpty, rowsFromMaps, type WordMarkRows } from './word-mark-rows';
@@ -42,7 +43,7 @@ import {
 import { createLibraryChannel, type LibraryAnnouncement, type LibraryChannel } from './channel';
 import type { SongSummary, SourceBytes } from './driver';
 import { holdLock, songLock } from './locks';
-import type { KeptReading } from '$lib/omr/stamp';
+import type { KeptReading } from './kept-reading';
 import {
 	emptyMetadata,
 	mustNotWrite,
@@ -166,7 +167,6 @@ export class SongDocument {
 	get lyricsMarked(): boolean {
 		return this.glossOverrides.size > 0 || this.#heldLyricsRows.length > 0 || Object.values(this.lyricsMarks.maps()).some((m) => m.size > 0);
 	}
-	#gridMemo: [text: string, grid: string[][]][] = [];
 
 	/** What the drawer's storage notice renders. Replaces `pairingsSaveError`. */
 	saveState = $state<SaveState>({ status: 'saved' });
@@ -350,14 +350,8 @@ export class SongDocument {
 		};
 	}
 
-	/** `wordGrid` of a text, remembered for the last two texts asked about, since the save effect asks on every keystroke. */
-	#gridOf(text: string): string[][] {
-		const hit = this.#gridMemo.find(([t]) => t === text);
-		if (hit) return hit[1];
-		const grid = wordGrid(text);
-		this.#gridMemo = [[text, grid] as [string, string[][]], ...this.#gridMemo].slice(0, 2);
-		return grid;
-	}
+	/** `wordGrid` of a text: the save effect asks on every keystroke. */
+	readonly #gridOf = rememberLast(wordGrid, 2);
 
 	/**
 	 * The marks as rows, read through `$state` so the effect tracks every map. Lyrics' keys describe `lyricsMarksGrid`

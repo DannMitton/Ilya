@@ -19,8 +19,9 @@
  */
 import { round2 } from './round2';
 import type { RenderBar } from './render-score';
+import { BAR_NUMBER } from './draw-head';
+import { CYR_FONT_FAMILY, CYR_FONT_SIZE } from './underlay-metrics';
 import { INK } from './ink';
-import { BAR_NUMBER, CYR_FONT_FAMILY, CYR_FONT_SIZE } from './staff-renderer';
 import { escAttr, escText } from './printed-marks';
 
 interface SeamResult {

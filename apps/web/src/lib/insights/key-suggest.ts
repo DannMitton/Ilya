@@ -45,6 +45,7 @@
  * PURE: a score, a voice, the declared type, and the intake in; the keys out.
  */
 import {
+	aggregatePhonation,
 	barNumberOf,
 	fractionToNumber,
 	pitchToMidi,
@@ -57,7 +58,7 @@ import {
 	type VowelForEvent,
 } from '@ilya/score-parser';
 import { barNamer, type BarName } from './bar-name';
-import { buildInsights } from './insights';
+import { passaggioZones } from './phonation-section';
 import type { NoteFacts } from './comments';
 import { KEY_SEARCH_WINDOW, shareAboveSecondo, shareAtOrAbovePrimo, vowelTurns } from './singer-page';
 
@@ -270,10 +271,11 @@ export function measureKey(input: KeySearchInput, semitones: number): KeyOption 
 
 	// Passaggio time, as the page's own zones count it, in this key.
 	const shifted = semitones === 0 ? score : transposeScore(score, semitones);
-	const model = buildInsights({ analysisScore: shifted, profile, watchList: null });
+	const totals = aggregatePhonation(shifted, vowelForEvent ? { vowelForEvent } : {});
+	const zones = passaggioZones(totals, profile.passaggio);
 	const hasPrimo = !!profile.passaggio && primoApplies(voiceType);
-	const primoShare = hasPrimo ? shareAtOrAbovePrimo(model) : null;
-	const secondoShare = profile.passaggio ? shareAboveSecondo(model) : null;
+	const primoShare = hasPrimo ? shareAtOrAbovePrimo(zones) : null;
+	const secondoShare = shareAboveSecondo(zones);
 
 	// A sustained note above the secondo: the facts' own sustain test, moved by `semitones`.
 	let sustained: { bar: string } | null = null;
@@ -289,7 +291,7 @@ export function measureKey(input: KeySearchInput, semitones: number): KeyOption 
 	// Vowels past their turn: sung and derived vowels only (rule 6).
 	let pastTurn: number | null = null;
 	if (vowelForEvent) {
-		const turns = vowelTurns(shifted, profile, vowelForEvent);
+		const turns = vowelTurns(shifted, profile, totals);
 		const counts = (v: string) => profile.fR1Source?.[v] !== 'surrogate';
 		const rows = turns?.rows.filter((r) => r.turn && counts(r.vowel)) ?? [];
 		const time = rows.reduce((a, r) => a + r.share, 0);

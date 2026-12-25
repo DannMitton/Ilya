@@ -3,7 +3,7 @@
  * files where the page fetches them (N.135 stage 2b).
  *
  * WIRED: `dev` and `build` in package.json run it after `copy-metre-model.mjs`
- * (a unit test, `src/lib/omr/underlay-wired.test.ts`, fails if either lacks it), so
+ * (a unit test, `src/lib/omr/words/underlay-wired.test.ts`, fails if either lacks it), so
  * the files below are served, and the page's fetch of them succeeds. Before
  * this, none was built into the site, and every scan was read with no words and no
  * error. The model itself is committed (`omr-underlay/`); the other two files and

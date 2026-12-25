@@ -35,7 +35,7 @@
  */
 import type { LineData } from '$lib/types';
 import type { PairingMap } from '$lib/score/pairings';
-import type { BarRange } from '$lib/omr/unread-bars';
+import type { BarRange } from '$lib/score/bar-ranges';
 import { layOutLikePoem, tokenize } from './poem-compare';
 import { lyricsInPoemLines } from './relining';
 import { applyProposals, crossCheck, joinPieces, mendStretches, planJoin, type JoinInput, type JoinResult, type JoinRun, type SlotLike } from './poem-join';
@@ -81,7 +81,7 @@ interface Applied {
 }
 
 /** The words of a text, folded and in order, as one string: what stays the same through a change of line breaks. */
-export const wordKey = (text: string): string => tokenize(text).map((t) => t.folded).filter((f) => f !== '').join('|');
+export const wordsOnly = (text: string): string => tokenize(text).map((t) => t.folded).filter((f) => f !== '').join('|');
 
 /**
  * The Lyrics after the repairs, in the poem's lines again. The lines were laid out when the poem arrived, from the words as the scan read
@@ -152,7 +152,7 @@ export class PoemJoin {
 		this.#last = sig;
 		const tokens = tokenize(lyrics);
 		const runs = buildRuns(state.events, state.pairings, map, state.unreadBars, tokens.length);
-		const mine = this.#applied && this.#applied.songId === doc.id && this.#applied.key === wordKey(lyrics) ? new Set(this.#applied.marks.map((m) => m.token)) : new Set<number>();
+		const mine = this.#applied && this.#applied.songId === doc.id && this.#applied.key === wordsOnly(lyrics) ? new Set(this.#applied.marks.map((m) => m.token)) : new Set<number>();
 		const by = byFromScan(lyrics, state.scanText, mine);
 		const slotsOf = deps.slotsOf ?? slotsFor;
 		// The words the scan read in pieces come first: every tier after them compares word with word.
@@ -210,7 +210,7 @@ export class PoemJoin {
 			if (t >= 0) wasOf.set(t, w.was);
 		}
 		const text = inPoemLines(lyrics, applied.text, poem);
-		this.#applied = { songId: doc.id, before: lyrics, key: wordKey(text), marks: marked.map((token) => ({ token, was: wasOf.get(token) ?? '' })), syllables, words: marked.length };
+		this.#applied = { songId: doc.id, before: lyrics, key: wordsOnly(text), marks: marked.map((token) => ({ token, was: wasOf.get(token) ?? '' })), syllables, words: marked.length };
 		this.#last = `${doc.id}|${poem}|${text}`;
 		const before = this.#placed();
 		deps.setLyrics(text);
@@ -270,7 +270,7 @@ export class PoemJoin {
 	/** The join as it stands on this song, while the Lyrics are still the words it left; else null. */
 	#current(songId: string, lyrics: string): Applied | null {
 		const a = this.#applied;
-		return a && a.songId === songId && a.key === wordKey(lyrics) ? a : null;
+		return a && a.songId === songId && a.key === wordsOnly(lyrics) ? a : null;
 	}
 
 	/** The receipt's counts, or null. */
@@ -332,7 +332,7 @@ export class PoemJoin {
 		this.#applied = {
 			songId: doc.id,
 			before: earlier?.before ?? doc.inputText,
-			key: wordKey(applied.text),
+			key: wordsOnly(applied.text),
 			marks: [...shifted, ...marked.map((token) => ({ token, was: '' }))].sort((a, b) => a.token - b.token),
 			syllables: (earlier?.syllables ?? 0) + slots,
 			words: (earlier?.words ?? 0) + marked.length,
