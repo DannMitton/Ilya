@@ -61,7 +61,7 @@ const repertoire = async (page: Page) => {
 };
 
 /** A scan is dropped into a song with no score, and another song is opened while it is read. Returns the first song's id. */
-async function leftReading(page: Page): Promise<string> {
+async function leftReading(page: Page, file = 'src/lib/reader/fixtures/staff-page.png', started: () => Promise<unknown> = () => reading(page)): Promise<string> {
 	await page.route(/\/lib\/omr\/homr-reader\.ts/, (route) => route.fulfill({ contentType: 'text/javascript', body: STUB }));
 	await page.goto('/');
 	await waitForDictionary(page);
@@ -70,8 +70,8 @@ async function leftReading(page: Page): Promise<string> {
 	await expect.poll(() => active(page)).not.toBeNull();
 	await page.waitForTimeout(500);
 	const first = (await active(page))!;
-	await page.locator('input.hidden-input').setInputFiles('src/lib/reader/fixtures/staff-page.png');
-	await reading(page);
+	await page.locator('input.hidden-input').setInputFiles(file);
+	await started();
 	await repertoire(page);
 	await page.locator('.new-btn').click();
 	await expect.poll(() => active(page)).not.toBe(first);
@@ -134,4 +134,48 @@ test('where the reader could not start, its own song says so', async ({ page }) 
 	await expect(page.locator('.uploader')).toHaveText('');
 	await openSong(page, first);
 	await expect(page.locator('.uploader')).not.toHaveText('');
+});
+
+/** The refusal of a PDF whose signs could not be drawn (`reader/pdf-fonts-drawn.ts`): said in the song it was dropped into, once, and nowhere else. */
+const SIGNS = 'Some of the printed signs in this PDF could not be drawn';
+async function refusedInItsOwnSong(page: Page, first: string): Promise<void> {
+	const other = (await active(page))!;
+	await page.waitForTimeout(1500);
+	await expect(page.locator('.uploader')).toHaveText('');
+	await page.reload();
+	await waitForDictionary(page);
+	await page.waitForTimeout(1000);
+	expect(await active(page)).toBe(other);
+	await expect(page.locator('.uploader')).toHaveText('');
+	await openSong(page, first);
+	await expect(page.locator('.uploader')).toContainText(SIGNS);
+	expect(await stored(page)).toBeNull();
+	await openSong(page, other);
+	await expect(page.locator('.uploader')).toHaveText('');
+	await openSong(page, first);
+	await page.waitForTimeout(1000);
+	await expect(page.locator('.uploader')).toHaveText('');
+}
+
+test('a PDF refused before it is read, because its signs were not drawn, says so in its own song', async ({ page }) => {
+	let letGo = () => {};
+	const left = new Promise<void>((resolve) => (letGo = resolve));
+	let asked = () => {};
+	const opening = new Promise<void>((resolve) => (asked = resolve));
+	// pdf.js's worker answers only once the other song is open, and then cannot build a font.
+	await page.route(/\/lib\/reader\/pdf-worker\.ts/, async (route) => {
+		asked();
+		await left;
+		const response = await route.fetch();
+		await route.fulfill({ response, body: `${await response.text()}\nMath.sumPrecise = () => { throw new Error('no fonts today'); };` });
+	});
+	const first = await leftReading(page, 'e2e/fixtures/typeset-staves.pdf', () => opening);
+	letGo();
+	await refusedInItsOwnSong(page, first);
+});
+
+test('a PDF refused at a later page, while it is being read, says so in its own song', async ({ page }) => {
+	const first = await leftReading(page, 'e2e/fixtures/typeset-staves.pdf');
+	await answer(page, 'signs_undrawn');
+	await refusedInItsOwnSong(page, first);
 });
