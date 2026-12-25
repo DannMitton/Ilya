@@ -23,7 +23,7 @@ import { forgetMoved, openFallbackSong } from './moved-song';
 import { holdLock, LOCK_WAIT_MS, songLock } from './locks';
 import { readStorageEstimate, type StorageReading } from './quota';
 import { LEGACY_SONG_ID } from './document.svelte';
-import { isOneLetterName, listSongs, mendedName, nameFor } from './songs';
+import { followName, isOneLetterName, listSongs, withWholeName } from './songs';
 import type { SongSummary, StorageDriver } from './driver';
 import type { PointerState } from './notices';
 import { mustNotWrite, type FailureReason, type LoadResult, type SongRecord } from './types';
@@ -237,8 +237,8 @@ export const NAMES_MENDED_KEY = 'ilya:oneLetterNamesMended';
  * Songs that their first typed letter named get their whole name, ONCE in a browser's life.
  *
  * Until 2026-12-25 the name was written at the first key press and then left alone, so a poem typed by hand was listed as «Н».
- * The record does not say who wrote a name, so this touches only a single letter that begins the song's own title, file name, or
- * poem (`mendedName`), and never runs again: a singer who then wants a one-letter name keeps it. The date of the last save is kept,
+ * Those records do not say who gave a name, so this touches only a single letter that begins the song's own title, file name, or
+ * poem (`withWholeName`), and never runs again: a singer who then wants a one-letter name keeps it. The date of the last save is kept,
  * so the list does not change its order. A song that cannot be read is left as it is.
  */
 export async function mendOneLetterNames(
@@ -255,9 +255,9 @@ export async function mendOneLetterNames(
 			if (!isOneLetterName(song.name)) continue;
 			const { record, reason } = await library.load(song.id);
 			if (mustNotWrite(reason ?? null)) continue;
-			const name = mendedName(record, out);
-			if (name === null) continue;
-			if ((await driver.save({ ...record, name })).ok) out[i] = { ...song, name };
+			const whole = withWholeName(record, out);
+			if (whole === record) continue;
+			if ((await driver.save(whole)).ok) out[i] = { ...song, name: whole.name };
 			else done = false;
 		}
 		if (done) store.setItem(NAMES_MENDED_KEY, '1');
@@ -297,10 +297,11 @@ async function backfillName(
 	// have been destroyed at boot, before the singer touched anything.
 	if (mustNotWrite(reason)) return;
 	if (record.name !== '') return;
-	const named = nameFor(record, others);
-	if (named === '') return;
+	const named = followName(record, others);
+	if (!named) return;
 	// Mutated before the document is built FROM this record, so the page shows
 	// the name in the same paint as the song rather than one save later.
-	record.name = named;
+	record.name = named.name;
+	record.namedBy = named;
 	await library.save(record);
 }

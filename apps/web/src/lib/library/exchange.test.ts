@@ -244,6 +244,27 @@ describe('importBinder', () => {
 		expect(v.sources.get('fresh')!.songId).toBe('fresh');
 	});
 
+	it('gives a one-letter name from an old backup its whole name, and leaves one the singer chose', async () => {
+		const v = vault([record('mine', { name: 'Выхожу один я на' })]);
+		const poem = 'Выхожу один я на дорогу';
+		const damaged = { ...binderSong(record('d', { name: 'В', poem })), raw: { name: 'В' } };
+		await importBinder({
+			songs: [
+				binderSong(record('a', { name: 'В', poem })),
+				binderSong(record('b', { name: 'В', poem, namedBy: { name: 'В', by: 'singer' } })),
+				binderSong(record('c', { name: 'Моя песня', poem })),
+				damaged,
+			],
+			existing: v.existing(),
+			save: v.save,
+			ask: never,
+			newId: ids(),
+			openId: 'open',
+		});
+		expect(['a', 'b', 'c', 'd'].map((id) => v.songs.get(id)!.name)).toEqual(['Выхожу один я на (2)', 'В', 'Моя песня', 'В']);
+		expect(v.songs.get('a')!.namedBy).toEqual({ name: 'Выхожу один я на (2)', by: 'poem' });
+	});
+
 	it('ASKS when the id is already in the library, and shows both songs', async () => {
 		// This is the defect the step closes. Before it, the save below ran
 		// unconditionally and the singer was never told.
