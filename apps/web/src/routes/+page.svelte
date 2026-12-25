@@ -2688,7 +2688,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			pendingArrival = { ingested, file, orphaned, total: stored.length };
 			void askToReplace(
 				t('replace.title', language),
-				t('replace.body', language).replace('%s', String(orphaned)).replace('%s', String(stored.length)),
+				orphaned === 1 ? t(stored.length === 1 ? 'replace.bodyOnly' : 'replace.bodyOne', language).replace('%s', String(stored.length)) : t('replace.body', language).replace('%s', String(orphaned)).replace('%s', String(stored.length)),
 				[
 					{
 						label: t('replace.replace', language),
@@ -2937,11 +2937,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	const exportFromNotice = async () => { await handleExport(); noticeExportError = binderError; };
 	/* Everything said over the page. Another tab's change (N.67 step 1: last write wins, WITH the notice) stood in VOICE, where a closed
 	   band hid it. Lost placements speak here once, when the score arrives: VOICE keeps the count, or every opening would say it again. */
+	const orphanedLine = $derived(t(orphanedCount === 1 ? 'station.orphanedOne' : 'station.orphaned', language).replace('%s', String(orphanedCount)));
 	const overPage = $derived([
 		...(refusedSaveClosed ? [] : refusedSave),
 		...(noticeExportError ? [noticeExportError] : []),
 		...(doc.remoteChange ? [t('storage.otherTab', language)] : []),
-		...(newlyLost && orphanedCount > 0 ? [t('station.orphaned', language).replace('%s', String(orphanedCount))] : []),
+		...(newlyLost && orphanedCount > 0 ? [orphanedLine] : []),
 	]);
 	function closeOverPage(): void {
 		refusedSaveClosed = refusedSave.length > 0;
@@ -2951,9 +2952,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	$effect(() => {
 		// A REAL FIGURE OR NONE: the numbers worth showing are from the moment a write refused.
 		if (doc.saveFailure !== 'quota-exceeded' && profileSave.failure !== 'quota-exceeded') return;
-		void readStorageEstimate().then((reading) => {
-			storageReading = reading;
-		});
+		void readStorageEstimate().then((reading) => (storageReading = reading));
 	});
 
 	/** A date a singer would write, in their own language. */
@@ -4254,7 +4253,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 						     the score just uploaded. Twins the drift surface in
 						     restraint, and unstyled on purpose like its neighbours. -->
 						<p>
-							{t('station.orphaned', language).replace('%s', String(orphanedCount))}
+							{orphanedLine}
 						</p>
 					{/if}
 					<!-- START PLACEMENT OVER LEFT THIS BLOCK, N.114b item 3, RULED BY

@@ -75,7 +75,7 @@ test('after one visit online, every part of Ilya opens offline', async ({ contex
 	});
 	await test.step('a Finale file', async () => {
 		await intake(page).setInputFiles({ name: 'song.musx', mimeType: 'application/zip', buffer: NOT_FINALE });
-		await expect(answer(page)).toContainText('This Finale file could not be converted.', { timeout: 60_000 });
+		await expect(answer(page)).toContainText('Ilya can usually read .musx files, but it can’t read this one.', { timeout: 60_000 });
 	});
 	await test.step('the first score from a photo: Ilya says what it needs', async () => {
 		await intake(page).setInputFiles(`${FIXTURES}/staff-page.heic`);

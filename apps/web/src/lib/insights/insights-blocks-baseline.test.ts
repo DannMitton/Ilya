@@ -38,6 +38,7 @@
  * LANE 169 (Grayson rulings, 2026-12-18) moved 24 hashes, the Tchaikovsky and Sunless scores only: vowel time shares and their
  * seconds ("4 s to 4 s" to "3 s to 4 s"), because post-stress я, -ся, and ча now read [ɪ] or [ɑ]. No other string moved.
  * Checked by `LANE120_DUMP` on base 3c484a08 and the tree.
+ * 2026-12-25: exactly the 426 `none` hashes moved, by the new `insights.method.silent` line.
  * LANE 180 (2026-12-21) moved 28 hashes, 22 (b) and 6 (c): the bass's "These notes also sit near the top of your range" (and
  * its French) drops where no range is typed, and the pre-1918 «въ моемъ» in the Tchaikovsky scores now reads моём, so their vowel time
  * shares and seconds move. No other string moved. Checked by `LANE120_DUMP` on the tree and on the tree with those two files at 8fdba4b6.

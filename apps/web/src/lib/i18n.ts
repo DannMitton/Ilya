@@ -4,6 +4,13 @@
    Missing keys show [MISSING: key] to enforce 100% parity.
    ═══════════════════════════════════════════════════════════ */
 
+/* THE SINGER'S-QUESTION MESSAGES, 2026-12-25. BUILT, WORDING OPEN TO CHANGE: Dann said to go ahead with the page that held them and did not
+   rule them line by line, so a "RULED" note beside one of these keys, dated earlier, is about the sentence it replaced. The keys:
+   `upload.err.` mxlUnreadable, mxlNoRootfile, msczUnreadable, msczConversionFailed, conversionFailed, readerLoadFailed, pdfSigns,
+   wordsUnread, mus; `song.` readFailed, readFailed.open, unreadable, unreadable.other, newerIlya; `storage.` none, evictionRisk, partialLoss,
+   otherTab; `update.offline`; `binder.` err.notIlya, err.newer, err.damaged, err.notMade, unread*, imported*; `replace.body*`; `recognize.body`;
+   `station.orphaned*`; `calib.readiness.noMic`; `pacifier.error.` micPermission, micNotFound, default; `profile.withheld.*`; `insights.method.silent`. */
+
 /* ═══════════════════════════════════════════════════════════
    THE KEY PREFIXES ARE THE FEATURE INDEX.
 
@@ -16,7 +23,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,496 keys.
+   This file holds 1,497 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -62,20 +69,20 @@
    paper.          5  lib/components/Paper/TitlePage.svelte, lib/components/Paper/SubsequentPage.svelte, lib/text/text-header.ts, lib/one-action.ts
    placeholder.    8  lib/analysis/placeholder-line.ts, lib/insights/acoustic-event-text.ts
    portrait.       2  lib/components/ReadingAid.svelte, routes/+page.svelte
-   profile.       31  lib/melody/MarkupPane.svelte, lib/melody/profile-status.ts, lib/analysis/placeholder-line.ts, lib/melody/subtitle.ts
+   profile.       27  lib/melody/MarkupPane.svelte, lib/melody/profile-status.ts, lib/analysis/placeholder-line.ts, lib/melody/subtitle.ts
    provenance.     5  no literal consumer found
    recognize.      4  routes/+page.svelte
-   replace.        4  routes/+page.svelte
+   replace.        6  routes/+page.svelte
    report.        31  the Report link and panel: lib/report.ts, lib/components/ReportLink.svelte, lib/components/ReportPanel.svelte
    result.         1  no literal consumer found
    ribbon.         6  lib/components/Drawer/InspectorPanel.svelte
    select.         5  lib/components/Drawer/SearchableSelect.svelte
    sheet.         19  the vowel-space sheet and the capture screen's readings list: lib/voice/chart/VowelSpaceSheet.svelte, lib/voice/VowelCapture.svelte
    shiftLyrics.    5  lib/score/CorrectionSurface.svelte
-   song.           4  lib/omr/scan.ts, lib/library/notices.ts, routes/+page.svelte
+   song.           5  lib/omr/scan.ts, lib/library/notices.ts, routes/+page.svelte
    songs.         15  routes/+page.svelte, lib/components/Drawer/SongList.svelte, lib/components/Drawer/bandState.ts
    source.         1  lib/components/Drawer/IntakePanel.svelte, lib/score/ingestion/ingest.ts
-   station.        1  routes/+page.svelte
+   station.        2  routes/+page.svelte
    storage.        8  lib/library/notices.ts, lib/library/library.ts, lib/components/Drawer/SongList.svelte
    stress.         9  `stressSourceLabel`, at the foot of this file
    tab.            5  lib/components/DeskHead.svelte, lib/components/Paper/RunningHeader.svelte, lib/insights/InsightsPane.svelte (LEGACY KEY: `tab.markedScore`)
@@ -84,7 +91,7 @@
    toc.           78  the tables of contents: lib/components/Drawer/Drawer.svelte
    underlay.       1  read only by lib/names.ts, the record of names; no component reads it
    update.         4  routes/+page.svelte
-   upload.        57  lib/score/ScoreUploader.svelte, lib/score/format-label.ts, lib/score/ingestion/ingest.ts, lib/omr/scan.ts
+   upload.        58  lib/score/ScoreUploader.svelte, lib/score/format-label.ts, lib/score/ingestion/ingest.ts, lib/omr/scan.ts
    verify.         1  lib/components/Paper/WordStack.svelte
    voice.          2  lib/components/Drawer/bandState.ts, lib/components/Drawer/Drawer.svelte
    voiceIntake.   60  lib/voice/DescribeVoice.svelte, lib/voice/InsightsShares.svelte, lib/voice/IntakeScale.svelte, lib/voice/VoiceTypeIntake.svelte
@@ -1128,7 +1135,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// `reader` is the score reader before its first read, whose models are too large to keep unasked.
 	'offline.part':   { en: 'This part of Ilya is not on this device yet. Check your connection and try again. After that, it works offline.', fr: 'Cette partie d’Ilya n’est pas encore sur cet appareil. Vérifiez votre connexion et réessayez. Ensuite, elle fonctionnera hors ligne.' },
 	'offline.reader': { en: 'The first time Ilya reads a score from a photo or a PDF on this device, it needs a connection. Connect to the internet and try again. After that, it reads scores offline too.', fr: 'La première fois qu’Ilya lit une partition à partir d’une photo ou d’un PDF sur cet appareil, il lui faut une connexion. Connectez-vous à Internet et réessayez. Ensuite, la lecture des partitions fonctionne aussi hors ligne.' },
-	'update.offline':              { en: 'The new version could not be loaded. Check your connection, then press Refresh again.', fr: 'La nouvelle version n\u2019a pas pu \u00eatre charg\u00e9e. V\u00e9rifiez votre connexion, puis appuyez de nouveau sur Actualiser.' },
+	'update.offline': { en: 'Ilya can’t load its new version. Please check your connection, then choose Refresh again.', fr: 'Ilya ne peut pas charger sa nouvelle version. Veuillez vérifier votre connexion, puis choisir Actualiser de nouveau.' },
 	'update.action':               { en: 'Refresh',                      fr: 'Actualiser' },
 	'update.dismiss':              { en: 'Dismiss',                      fr: 'Ignorer' },
 	'footer.of':                   { en: 'of',                           fr: 'sur' },
@@ -1247,36 +1254,38 @@ const strings: Record<string, Record<Language, string>> = {
 	'upload.ask.clefBass':         { en: 'Bass', fr: 'Clé de fa' },
 	'upload.ask.cancel':           { en: 'Cancel', fr: 'Annuler' },
 
-	'upload.err.readerLoadFailed': { en: 'The score reader could not be loaded. Check your connection and try again.', fr: 'Le lecteur de partitions n’a pas pu être chargé. Vérifiez votre connexion et réessayez.' },
+	'upload.err.readerLoadFailed': { en: 'Ilya can’t load its score reader, so it hasn’t read your score yet. Please check your connection, then add the file again.', fr: 'Ilya ne peut pas charger son lecteur de partitions : il n’a donc pas encore lu votre partition. Veuillez vérifier votre connexion, puis ajouter de nouveau le fichier.' },
 	'upload.err.imageUndecodable': { en: 'This browser cannot open that picture. A JPEG or a PNG will work.', fr: 'Ce navigateur ne peut pas ouvrir cette image. Un JPEG ou un PNG fonctionnera.' },
 	// Both RATIFIED by Dann 2026-09-24 20:37 to 20:38 (brief-code-photo-messages_r1).
 	// `imageHeic` replaces `imageUndecodable` only where the picture sniffs as
 	// HEIC or HEIF; `pictureUnclear` is every refusal of a picture the poem
 	// route could not read, the Russian guard's included.
 	'upload.err.imageHeic':        { en: 'Ilya could not open this iPhone photo. On a Mac, open the photo in Preview and choose File, then Export, then JPEG, and try again.', fr: 'Ilya n’a pas pu ouvrir cette photo d’iPhone. Sur un Mac, ouvrez la photo dans Aperçu et choisissez Fichier, puis Exporter, puis JPEG, et réessayez.' },
-	// The word reader did not load, or stopped. Typed into `ScoreUploader.svelte` before ("OCR processing failed."). DRAFT, NOT RULED.
-	'upload.err.wordsUnread':     { en: 'Ilya can’t read the words in this picture. Please add the picture again, or type the poem into POEM.', fr: 'Ilya ne peut pas lire les mots de cette image. Veuillez ajouter de nouveau l’image, ou taper le poème dans POÈME.' },
+	// The word reader did not load, or stopped: a better photo would not help, so this line does not ask for one.
+	'upload.err.wordsUnread': { en: 'Ilya can’t read the words in this picture. Please add the picture again, or type the poem into POEM.', fr: 'Ilya ne peut pas lire les mots de cette image. Veuillez ajouter de nouveau l’image, ou taper le poème dans POÈME.' },
+	// A photo with no music on it, whose words did not come out. English RULED BY DANN 2026-12-25 04:45 UTC in Dann's own words ("type or paste" for "type/paste"); French proposed.
+	// `pictureUnclear` keeps the scanned PDF and the page that has music on it.
+	'upload.err.wordsUnclear': { en: 'Ilya can’t make out the words in this photograph. Can you try a higher resolution, or type or paste the poem into POEM?', fr: 'Ilya n’arrive pas à distinguer les mots de cette photo. Pouvez-vous essayer une meilleure résolution, ou bien taper ou coller le poème dans POÈME?' },
 	'upload.err.pictureUnclear':   { en: 'Ilya could not read this picture clearly. A flat scan or a PDF works best.', fr: 'Ilya n’a pas pu lire cette image clairement. Une numérisation à plat ou un PDF donne de meilleurs résultats.' },
 	'upload.err.pdfUnreadable':    { en: 'Ilya could not open that PDF. If it is password protected, save an unlocked copy and try again.', fr: 'Ilya n’a pas pu ouvrir ce PDF. S’il est protégé par un mot de passe, enregistrez-en une copie déverrouillée et réessayez.' },
-	// N.96. Both strings are Dann's own wording, the French ruled 2026-08-24
-	// and transcribed verbatim, straight apostrophe included.
-	'upload.err.pdfJbig2':         { en: 'This PDF stores its pages in JBIG2-compressed images, and they could not be decoded.', fr: "Ce PDF enregistre ses pages en images compressées JBIG2, qui n'ont pas pu être décodées." },
-	// Lane 195. English RULED by Dann 2026-12-25 (02:50 UTC, card and message). French ruled in the same card but for « plutôt », added to match Dann's "instead" (coordinator's proposal, put to Dann the same minute): a letter of the PDF's own fonts could not be drawn, so the page is not read (`reader/pdf-fonts-drawn.ts`).
-	'upload.err.pdfSigns':         { en: 'Some of the printed signs in this PDF could not be drawn, so Ilya stopped before reading it. Open it in the newest version of your browser, or add photos of the pages instead.', fr: 'Certains des signes imprimés de ce PDF n’ont pas pu être dessinés, et Ilya s’est donc arrêté avant de le lire. Ouvrez-le dans la version la plus récente de votre navigateur, ou ajoutez plutôt des photos des pages.' },
+	// JBIG2 pages that will not decode (N.96). RULED BY DANN 2026-12-25: the English 04:43 UTC, in Dann's own words, the French 04:44 UTC.
+	'upload.err.pdfJbig2': { en: 'Ilya can’t read this PDF. Consider printing it, then scanning it into a new PDF to try again.', fr: 'Ilya ne peut pas lire ce PDF. Vous pourriez l’imprimer, puis le numériser dans un nouveau PDF pour réessayer.' },
+	// Lane 195: a letter of the PDF's own fonts could not be drawn, so the page is not read (`reader/pdf-fonts-drawn.ts`). It asks for one PDF, not photos: INPUT takes one file at a time.
+	'upload.err.pdfSigns': { en: 'Your browser can’t draw some of the musical symbols in this PDF. Ilya stopped, because it would have misread them. Please update your browser and try again. If that doesn’t help, please print the PDF, scan all of the pages into a single new PDF, and try that one.', fr: 'Votre navigateur ne peut pas dessiner certains symboles musicaux de ce PDF. Ilya s’est arrêté, car il les aurait mal lus. Veuillez mettre votre navigateur à jour et réessayer. Si cela ne suffit pas, veuillez imprimer le PDF, numériser toutes les pages dans un seul nouveau PDF, puis essayer celui-ci.' },
 
-	'upload.err.mus':              { en: 'This is a pre-2014 Finale file (.mus). This closed format cannot be read directly. Resave it as .musx in Finale 2014 or later, or export it to MusicXML, then upload again.', fr: 'Ceci est un fichier Finale antérieur à 2014 (.mus). Ce format fermé ne peut pas être lu directement. Réenregistrez-le en .musx dans Finale 2014 ou ultérieur, ou exportez-le en MusicXML, puis téléversez-le à nouveau.' },
+	'upload.err.mus': { en: 'Ilya can’t read .mus files. Finale used them before 2014. If you have Finale 2014 or later, please open the file there, export it as MusicXML, and try the new file. If you don’t, please add a PDF of the score instead.', fr: 'Ilya ne peut pas lire les fichiers .mus. Finale les utilisait avant 2014. Si vous avez Finale 2014 ou une version ultérieure, veuillez y ouvrir le fichier, l’exporter en MusicXML, puis essayer le nouveau fichier. Sinon, veuillez plutôt ajouter un PDF de la partition.' },
 	'upload.err.midi':             { en: 'This is a MIDI file, which Ilya cannot read. If it came from notation software, export MusicXML from the same program, then upload that.', fr: 'Ceci est un fichier MIDI, qu’Ilya ne peut pas lire. S’il provient d’un logiciel de notation, exportez-le en MusicXML depuis le même logiciel, puis téléversez-le.' },
 	'upload.err.invalidMnxJson':   { en: 'This .mnx file is not valid MNX JSON.', fr: 'Ce fichier .mnx n’est pas un MNX JSON valide.' },
 	'upload.err.jsonNotMnx':       { en: 'This JSON file is not an MNX score.', fr: 'Ce fichier JSON n’est pas une partition MNX.' },
 	'upload.err.xmlNotMusicxml':   { en: 'This XML file is not MusicXML.', fr: 'Ce fichier XML n’est pas du MusicXML.' },
 	'upload.err.xmlRootIs':        { en: 'The root element is %s.',      fr: 'L’élément racine est %s.' },
 	'upload.err.zipUnrecognised':  { en: 'This ZIP file is not a recognised score container.', fr: 'Ce fichier ZIP n’est pas un conteneur de partition reconnu.' },
-	'upload.err.mxlUnreadable':    { en: 'This .mxl file could not be opened. It may be corrupt.', fr: 'Ce fichier .mxl n’a pas pu être ouvert. Il est peut-être corrompu.' },
-	'upload.err.mxlNoRootfile':    { en: 'No score was found inside this .mxl archive.', fr: 'Aucune partition n’a été trouvée dans cette archive .mxl.' },
-	'upload.err.msczUnreadable':   { en: 'This .mscz file could not be opened. It may be corrupt.', fr: 'Ce fichier .mscz n’a pas pu être ouvert. Il est peut-être corrompu.' },
-	'upload.err.conversionFailed': { en: 'This Finale file could not be converted.', fr: 'Ce fichier Finale n’a pas pu être converti.' },
+	'upload.err.mxlUnreadable': { en: 'Ilya can’t open this .mxl file. It may be damaged. Please export the score again as MusicXML from your notation program, and try the new file.', fr: 'Ilya ne peut pas ouvrir ce fichier .mxl. Il est peut-être endommagé. Veuillez exporter de nouveau la partition en MusicXML depuis votre logiciel de notation, puis essayer le nouveau fichier.' },
+	'upload.err.mxlNoRootfile': { en: 'Ilya opened this .mxl file, but found no score inside. Please export the score again as MusicXML from your notation program, and try the new file.', fr: 'Ilya a ouvert ce fichier .mxl, mais n’y a trouvé aucune partition. Veuillez exporter de nouveau la partition en MusicXML depuis votre logiciel de notation, puis essayer le nouveau fichier.' },
+	'upload.err.msczUnreadable': { en: 'Ilya can’t read this MuseScore file. Please open it in MuseScore, export it as MusicXML, and try the new file.', fr: 'Ilya ne peut pas lire ce fichier MuseScore. Veuillez l’ouvrir dans MuseScore, l’exporter en MusicXML, puis essayer le nouveau fichier.' },
+	'upload.err.conversionFailed': { en: 'Ilya can usually read .musx files, but it can’t read this one. If you have Finale, please open the file there, export it as MusicXML, and try the new file. If you don’t have Finale, please add a PDF of the score instead.', fr: 'Ilya lit habituellement les fichiers .musx, mais il ne peut pas lire celui-ci. Si vous avez Finale, veuillez y ouvrir le fichier, l’exporter en MusicXML, puis essayer le nouveau fichier. Si vous n’avez pas Finale, veuillez plutôt ajouter un PDF de la partition.' },
 	'upload.err.wasmLoadFailed':   { en: 'The Finale converter could not load. Reload Ilya and try again.', fr: 'Le convertisseur Finale n’a pas pu se charger. Rechargez Ilya et réessayez.' },
-	'upload.err.msczConversionFailed': { en: 'This MuseScore file could not be converted.', fr: 'Ce fichier MuseScore n’a pas pu être converti.' },
+	'upload.err.msczConversionFailed': { en: 'Ilya can’t read this MuseScore file. Please open it in MuseScore, export it as MusicXML, and try the new file.', fr: 'Ilya ne peut pas lire ce fichier MuseScore. Veuillez l’ouvrir dans MuseScore, l’exporter en MusicXML, puis essayer le nouveau fichier.' },
 	'upload.err.msczWasmLoadFailed':   { en: 'The MuseScore converter could not load. Reload Ilya and try again.', fr: 'Le convertisseur MuseScore n’a pas pu se charger. Rechargez Ilya et réessayez.' },
 	'upload.err.tooLarge':         { en: 'This score is too large to process on this device.', fr: 'Cette partition est trop volumineuse pour être traitée sur cet appareil.' },
 	// THE WORDS BELOW ARE DANN'S OWN, 2026-12-25 04:07 UTC, and the French is approved by Dann.
@@ -1401,7 +1410,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'calib.readiness.countOne': { en: 'One.', fr: 'Un.' },
 	'calib.readiness.captureLede': { en: 'Fry now, until the line fills.', fr: 'Faites la friture maintenant, jusqu\u2019à ce que la ligne se remplisse.' },
 	'calib.readiness.captureAria': { en: 'Recording your test fry', fr: 'Enregistrement de votre friture d\u2019essai' },
-	'calib.readiness.noMic': { en: 'Ilya could not reach your microphone, so nothing was measured.', fr: 'Ilya n\u2019a pas pu accéder à votre microphone, donc rien n\u2019a été mesuré.' },
+	'calib.readiness.noMic': { en: 'Ilya can’t reach your microphone, so it can’t hear you yet. Please check that the microphone is connected, and that your browser lets Ilya use it.', fr: 'Ilya n’a pas accès à votre microphone : il ne vous entend donc pas encore. Veuillez vérifier que le microphone est branché et que votre navigateur permet à Ilya de l’utiliser.' },
 	'calib.readiness.noFry': { en: 'Ilya heard the room, but no vocal fry. Try again, or continue: each vowel listens for fry on its own.', fr: 'Ilya a entendu la pièce, mais pas de friture vocale. Réessayez, ou continuez\u00a0: chaque voyelle vérifie la friture à son tour.' },
 	// UNUSED SINCE N.203 lane 60 Step 4 (each vowel no longer asks for the microphone again: it is one visit, and line 13's own clause replaces this). Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'calib.readiness.guidance': { en: 'You can carry on; each vowel asks for the microphone again.', fr: 'Vous pouvez poursuivre\u00a0: chaque voyelle redemande le microphone.' },
@@ -1496,11 +1505,11 @@ const strings: Record<string, Record<Language, string>> = {
 	'pacifier.cancelled': { en: 'Capture cancelled.', fr: 'Capture annulée.' },
 	// UNUSED SINCE N.199 (Step 8, Dann 2026-11-14 21:03): the vowel wheel is deleted and nothing reads this key. Kept and marked in place, with its ratified French, the way this file's other retired strings are.
 	'pacifier.skipped': { en: '{v} skipped.', fr: 'Capture ignorée pour {v}.' },
-	'pacifier.error.micPermission': { en: 'Microphone access is needed to hear your fry. Can you allow it and try again?', fr: 'L\u2019accès au microphone est nécessaire pour entendre votre friture. Pouvez-vous l\u2019autoriser et réessayer?' },
-	'pacifier.error.micNotFound': { en: 'No microphone was found. Can you connect one and try again?', fr: 'Aucun microphone n\u2019a été trouvé. Pouvez-vous en brancher un et réessayer?' },
+	'pacifier.error.micPermission': { en: 'Ilya needs your microphone to hear your vocal fry. Please allow the microphone in your browser, then try again.', fr: 'Ilya a besoin de votre microphone pour entendre votre friture vocale. Veuillez autoriser le microphone dans votre navigateur, puis réessayer.' },
+	'pacifier.error.micNotFound': { en: 'Ilya can’t find a microphone. Please connect one, then try again.', fr: 'Ilya ne trouve aucun microphone. Veuillez en brancher un, puis réessayer.' },
 	'pacifier.error.noAudio': { en: 'No sound came through. Can you check the microphone and try again?', fr: 'Aucun son n\u2019est parvenu. Pouvez-vous vérifier le microphone et réessayer?' },
 	'pacifier.error.tooShort': { en: 'That sample was a little short. Can you sustain the fry a moment longer?', fr: 'Cet échantillon était un peu court. Pouvez-vous soutenir la friture un instant de plus?' },
-	'pacifier.error.default': { en: 'That sample could not be read. Can you try that again?', fr: 'Cet échantillon n\u2019a pas pu être lu. Pouvez-vous réessayer?' },
+	'pacifier.error.default': { en: 'Ilya couldn’t read that take. Please record it again.', fr: 'Ilya n’a pas pu lire cette prise. Veuillez la capter de nouveau.' },
 	// One tap begins (row 2d part 3). Both strings drafted by Code in
 	// report-code-sing-first-then-fry_r1_2026-09-30.md and RATIFIED by Dann
 	// 2026-09-30 22:16. `pacifier.ready` (UNUSED SINCE N.199) was the wheel's pointer caption; {v}
@@ -1620,11 +1629,8 @@ const strings: Record<string, Record<Language, string>> = {
 	'profile.scorePageAria': { en: 'Score page {n} of {total}', fr: 'Page {n} sur {total} de la partition' },
 	'profile.notesPageAria': { en: 'Analysis notes', fr: 'Notes d\u2019analyse' },
 	'profile.emptyStateAria': { en: 'Voice profile', fr: 'Profil vocal' },
-	'profile.withheld.heading': { en: 'Nothing is claimed about your voice', fr: 'Rien n’est affirmé sur votre voix' },
-	'profile.withheld.lede': { en: 'Ilya has read your score, but no voice has been measured, so there is nothing to compare this line against.', fr: 'Ilya a lu votre partition, mais aucune voix n’a été mesurée, donc il n’y a rien à quoi comparer cette ligne.' },
-	'profile.withheld.item1': { en: 'Every acoustic mark: no crossings, no timbre turns.', fr: 'Toute marque acoustique\u00a0: aucun croisement, aucun changement de timbre.' },
-	'profile.withheld.item2': { en: 'The watch list, entirely. An empty list is the truthful output here.', fr: 'La liste des points à surveiller, entièrement. Une liste vide est ici la réponse honnête.' },
-	'profile.withheld.item3': { en: 'Any reading of your range, your comfortable working zone, or your passaggio.', fr: 'Toute lecture de votre étendue, de votre zone de travail confortable ou de votre *passaggio*.' },
+	'profile.withheld.heading': { en: 'Ilya doesn’t know your voice yet', fr: 'Ilya ne connaît pas encore votre voix' },
+	'profile.withheld.lede': { en: 'Ilya has read your score, but it hasn’t heard you. It can’t yet say how the vocal line fits your voice. To begin, please choose a voice type in VOICE, or record your seven core vowels.', fr: 'Ilya a lu votre partition, mais n’a pas encore entendu votre voix. Il ne peut pas encore dire dans quelle mesure la ligne vocale convient à votre voix. Pour commencer, veuillez choisir un type de voix dans VOIX, ou capter vos sept voyelles de base.' },
 	// ── NotePicker (N.50) ─────────────────
 	//    Scope B, ruled by Dann E.43: the three aria-labels, Clear, the
 	//    empty readout, and the five accidental options. The accidental
@@ -1738,29 +1744,31 @@ const strings: Record<string, Record<Language, string>> = {
 	// Design §4 is honest about what detection can do: a full eviction takes
 	// localStorage, IndexedDB, and the Cache API together, so nothing survives
 	// to detect it with. This is the warning BEFORE, not a report after.
-	'storage.evictionRisk': { en: 'This browser may delete Ilya’s storage after a period of disuse. Export your songs to keep them safe.', fr: 'Ce navigateur peut supprimer le stockage d’Ilya après une période d’inactivité. Exportez vos chants pour les garder en sécurité.' },
+	'storage.evictionRisk': { en: 'Your browser may delete your songs if you don’t open Ilya for a while. To keep them safe, please export them.', fr: 'Votre navigateur pourrait supprimer vos chants si vous n’ouvrez pas Ilya pendant un certain temps. Pour les mettre à l’abri, veuillez les exporter.' },
 	// The partial-loss oddity: the pointer in localStorage names a song the
 	// vault does not hold, while the vault holds others. Design §4's "plain
 	// notice naming what happened".
-	'storage.partialLoss': { en: 'Ilya’s storage looks incomplete: the last open song is not in the library. If you have an exported file, import it to bring your songs back.', fr: 'Le stockage d’Ilya semble incomplet\u00a0: le dernier chant ouvert n’est pas dans la bibliothèque. Si vous avez un fichier exporté, importez-le pour retrouver vos chants.' },
+	'storage.partialLoss': { en: 'Ilya can’t find the last song you had open. Your browser may have deleted it. If you exported your songs, please import your export file to bring them back.', fr: 'Ilya ne trouve pas le dernier chant que vous aviez ouvert. Votre navigateur l’a peut-être supprimé. Si vous avez exporté vos chants, veuillez importer votre fichier d’exportation pour les retrouver.' },
 	// A record that fails validation. NEVER OVERWRITTEN AND NEVER DELETED: the
 	// third sentence is the salvage path, and it is the whole reason the other
 	// two can be said honestly.
-	'song.unreadable': { en: 'This song could not be read. It has been left untouched. You can still export it.', fr: 'Ce chant n’a pas pu être lu. Il a été laissé intact. Vous pouvez tout de même l’exporter.' },
+	'song.unreadable': { en: 'Ilya can’t read this song. Ilya hasn’t changed anything in it. To keep a copy of what is there, please choose Export this song.', fr: 'Ilya ne peut pas lire ce chant. Ilya n’y a rien changé. Pour garder une copie de ce qu’il contient, veuillez choisir Exporter ce chant.' },
+	// The same, under a song that is not the open one: Export this song exports the open one, so it says to open it. DRAFT, not shown to Dann.
+	'song.unreadable.other': { en: 'Ilya can’t read this song. Ilya hasn’t changed anything in it. To keep a copy of what is there, please open the song, then choose Export this song.', fr: 'Ilya ne peut pas lire ce chant. Ilya n’y a rien changé. Pour garder une copie de ce qu’il contient, veuillez ouvrir le chant, puis choisir Exporter ce chant.' },
 	// A record the BROWSER refused to read (lane 184, 2026-12-23; it replaces
 	// 'storage.loadFailed', which named syllable placements only). The page shows
 	// an empty song and saves nothing over the stored one. The first line
 	// is drawn under the song's row in REPERTOIRE; '.open' follows it there while
 	// that song is the one on screen. RULED BY DANN 2026-12-23.
-	'song.readFailed': { en: 'Ilya could not read this song. It has been left untouched. Reload Ilya to try again.', fr: 'Ilya n’a pas pu lire ce chant. Il a été laissé intact. Rechargez Ilya pour réessayer.' },
-	'song.readFailed.open': { en: 'The page is empty, and anything you add to it will not be saved. To keep working, start a new song or open another one.', fr: 'La page est vide, et ce que vous y ajouterez ne sera pas enregistré. Pour continuer, créez un nouveau chant ou ouvrez-en un autre.' },
+	'song.readFailed': { en: 'Ilya can’t read this song just now. Ilya hasn’t changed anything in it. Please reload Ilya to try again.', fr: 'Ilya ne peut pas lire ce chant pour l’instant. Ilya n’y a rien changé. Veuillez recharger Ilya pour réessayer.' },
+	'song.readFailed.open': { en: 'Ilya couldn’t read your song, so this page is empty. To protect the song, Ilya won’t save anything you add here. To keep working, please start a new song or open another one.', fr: 'Ilya n’a pas pu lire votre chant : cette page est donc vide. Pour protéger le chant, Ilya n’enregistrera rien de ce que vous y ajouterez. Pour continuer, veuillez créer un nouveau chant ou en ouvrir un autre.' },
 	// A record whose `schema` exceeds what this code knows. Read-never, written
 	// never. Unlike 'binder.err.newer', a reload CAN deliver a newer Ilya here,
 	// because this is the app's own origin rather than a file from elsewhere.
-	'song.newerIlya': { en: 'This song was saved by a newer Ilya. Reload the app to update, then try again.', fr: 'Ce chant a été enregistré par une version plus récente d’Ilya. Rechargez l’application pour la mettre à jour, puis réessayez.' },
+	'song.newerIlya': { en: 'You saved this song in a newer version of Ilya than this one. Please reload Ilya to get the newer version, then open the song again.', fr: 'Vous avez enregistré ce chant dans une version d’Ilya plus récente que celle-ci. Veuillez recharger Ilya pour obtenir la version plus récente, puis ouvrir de nouveau le chant.' },
 	// No storage at all: neither IndexedDB nor localStorage would answer. Ilya
 	// runs in memory and says so rather than pretending it saved.
-	'storage.none': { en: 'Nothing can be saved in this browsing mode. Your work will not survive closing this tab. You can still export your songs.', fr: 'Rien ne peut être enregistré dans ce mode de navigation. Votre travail ne survivra pas à la fermeture de cet onglet. Vous pouvez tout de même exporter vos chants.' },
+	'storage.none': { en: 'WARNING: Ilya can’t save in this browsing mode. If you close this tab, you will lose your work. To keep it, please export your songs first. Next time, please open Ilya in a regular window.', fr: 'ATTENTION : Ilya ne peut pas enregistrer dans ce mode de navigation. Si vous fermez cet onglet, vous perdrez votre travail. Pour le garder, veuillez d’abord exporter vos chants. La prochaine fois, veuillez ouvrir Ilya dans une fenêtre ordinaire.' },
 	// The library would not open (another Ilya tab holds it, or the browser refused),
 	// so this tab keeps one song without its score (lane 185). RULED BY DANN
 	// 2026-12-24, English and French.
@@ -1770,7 +1778,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// the notice, because the failure it replaces was silence.
 	// French written 2026-08-16 and shown to Dann before this shipped.
 	// 'onglet' and 'chant' are both adopted, ordinary words; nothing is coined.
-	'storage.otherTab': { en: 'This song was changed in another Ilya tab. Your work here has been kept.', fr: 'Ce chant a été modifié dans un autre onglet d’Ilya. Votre travail ici a été conservé.' },
+	'storage.otherTab': { en: 'You changed this song in another Ilya tab too. The next time Ilya saves here, this tab’s version will replace the other one. To keep all your changes together, please work on a song in one tab at a time.', fr: 'Vous avez aussi modifié ce chant dans un autre onglet d’Ilya. Au prochain enregistrement ici, la version de cet onglet remplacera l’autre. Pour que vos modifications restent ensemble, veuillez travailler chaque chant dans un seul onglet à la fois.' },
 	// N.67 step 3, design §2.6. The singer's own destructive act, and the only
 	// one: an upload never rebuilds. 'Recommencer' and not 'Reprendre', which
 	// also means to RESUME and would read as the opposite of what this does.
@@ -1795,14 +1803,11 @@ const strings: Record<string, Record<Language, string>> = {
 	// archive that is not Ilya's" are one situation, and "no songs" and
 	// "damaged" are another. All three end the same way, so that none of them
 	// invites the reader to infer their file was harmed by the others.
-	'binder.err.notIlya': { en: 'This file was not made by Ilya. Nothing has changed.', fr: 'Ce fichier n’a pas été créé par Ilya. Rien n’a été modifié.' },
-	// NOT "reload to update": measured 2026-08-16 that a reload cannot deliver
-	// a newer Ilya here. `sw.js` ships byte-identical every deploy so no new
-	// worker is ever installed, it has no skipWaiting or clients.claim, its
-	// catch-all serves stale, and every deployment is its own frozen origin.
-	// That finding is N.72. An instruction that might not work must not ship.
-	'binder.err.newer': { en: 'This file was made by a newer version of Ilya than this one, which cannot read it. Open it in the newest Ilya. Nothing has changed.', fr: 'Ce fichier a été créé par une version d’Ilya plus récente que celle-ci, qui ne peut pas le lire. Ouvrez-le dans la version la plus récente. Rien n’a été modifié.' },
-	'binder.err.damaged': { en: 'This file is damaged and could not be read. Nothing has changed.', fr: 'Ce fichier est endommagé et n’a pas pu être lu. Rien n’a été modifié.' },
+	'binder.err.notIlya': { en: 'Ilya can import only the .ilya files it exports, and this isn’t one. Your songs haven’t changed. To add a score or a poem, please use INPUT.', fr: 'Ilya ne peut importer que les fichiers .ilya qu’il exporte, et celui-ci n’en est pas un. Vos chants n’ont pas changé. Pour ajouter une partition ou un poème, veuillez utiliser ENTRÉE.' },
+	// It asks for a reload since the worker fetches the page from the network first (`networkFirstPage`, `static/sw.js`). Before that a
+	// reload could bring back the same Ilya (N.72, measured 2026-08-16), and this line did not offer one.
+	'binder.err.newer': { en: 'A newer version of Ilya made this file, so this version can’t read it. Your songs haven’t changed. Please reload Ilya to get the newer version, then import the file again.', fr: 'Une version plus récente d’Ilya a créé ce fichier : celle-ci ne peut donc pas le lire. Vos chants n’ont pas changé. Veuillez recharger Ilya pour obtenir la version plus récente, puis importer de nouveau le fichier.' },
+	'binder.err.damaged': { en: 'Ilya can’t read this file, because it’s damaged. Your songs here haven’t changed. If the songs are still on the device you exported them from, please export them again there and import the new file.', fr: 'Ilya ne peut pas lire ce fichier, car il est endommagé. Ici, vos chants n’ont pas changé. Si les chants se trouvent encore sur l’appareil d’où vous les avez exportés, veuillez les exporter de nouveau à partir de cet appareil, puis importer le nouveau fichier.' },
 	// A file Ilya could not MAKE; it said `damaged` before, about a file that did not exist. DRAFT, NOT RULED.
 	'binder.err.notMade': { en: 'Ilya couldn’t make your export file, so you don’t have a copy yet. Your songs are still here. Please keep this tab open, and export again.', fr: 'Ilya n’a pas pu créer votre fichier d’exportation : vous n’avez donc pas encore de copie. Vos chants sont toujours ici. Veuillez garder cet onglet ouvert et exporter de nouveau.' },
 	// N.67 step 5, the remainder. Dann's ruling 2026-08-18: AN IMPORT ADDS SONGS
@@ -1825,8 +1830,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// (`library/backup.ts`), so "all songs" undersold it. RULED BY DANN
 	// 2026-12-10; it was 'Export all songs' / 'Exporter tous les chants'.
 	// Lane 184: songs the browser refused to read, left out of the file. RULED BY DANN 2026-12-23.
-	'binder.unreadOne': { en: 'One song could not be read, so it is not in this file.', fr: 'Un chant n’a pas pu être lu; il n’est donc pas dans ce fichier.' },
-	'binder.unreadMany': { en: '%s songs could not be read, so they are not in this file.', fr: '%s chants n’ont pas pu être lus; ils ne sont donc pas dans ce fichier.' },
+	'binder.unreadOne': { en: 'Ilya couldn’t read one of your songs, so this file leaves it out. To include every song, please reload Ilya and export again.', fr: 'Ilya n’a pas pu lire un de vos chants : ce fichier ne le contient donc pas. Pour inclure tous vos chants, veuillez recharger Ilya et exporter de nouveau.' },
+	'binder.unreadMany': { en: 'Ilya couldn’t read %s of your songs, so this file leaves them out. To include every song, please reload Ilya and export again.', fr: 'Ilya n’a pas pu lire %s de vos chants : ce fichier ne les contient donc pas. Pour inclure tous vos chants, veuillez recharger Ilya et exporter de nouveau.' },
 	'binder.exportAll': { en: 'Export everything', fr: 'Tout exporter' },
 	// REVISED for N.67 step 6, walk finding W1, approved by Dann 2026-08-18. The
 	// dialog never named the song it was asking about, so two collisions in a
@@ -1851,17 +1856,17 @@ const strings: Record<string, Record<Language, string>> = {
 	// and this step does not invent one. Picked on `n === 1`, which is correct
 	// in French and correct in English except at zero, and zero cannot occur:
 	// a binder with no songs is refused as `no-songs` before it gets here.
-	'binder.importedOne': { en: 'One song was added.', fr: 'Un chant a été ajouté.' },
-	'binder.importedMany': { en: '%s songs were added.', fr: '%s chants ont été ajoutés.' },
+	'binder.importedOne': { en: 'Ilya added one song. You’ll find it in REPERTOIRE.', fr: 'Ilya a ajouté un chant. Vous le trouverez dans RÉPERTOIRE.' },
+	'binder.importedMany': { en: 'Ilya added %s songs. You’ll find them in REPERTOIRE.', fr: 'Ilya a ajouté %s chants. Vous les trouverez dans RÉPERTOIRE.' },
 	// ILYA 2027: the voices an import added, said after the songs' sentence,
 	// on the same two-key pattern. RULED BY DANN 2026-12-10.
-	'binder.importedVoiceOne': { en: 'One voice was added.', fr: 'Une voix a été ajoutée.' },
-	'binder.importedVoiceMany': { en: '%s voices were added.', fr: '%s voix ont été ajoutées.' },
+	'binder.importedVoiceOne': { en: 'Ilya added one voice. You’ll find it in VOICE.', fr: 'Ilya a ajouté une voix. Vous la trouverez dans VOIX.' },
+	'binder.importedVoiceMany': { en: 'Ilya added %s voices. You’ll find them in VOICE.', fr: 'Ilya a ajouté %s voix. Vous les trouverez dans VOIX.' },
 	// ILYA 2027, Fable's review 2026-12-10: said only when neither sentence
 	// above is and nothing failed, so an import that brought glossary words or
 	// IPA preferences, or replaced a voice, is not answered by silence. It names
 	// nothing new. RULED BY DANN 2026-12-10.
-	'binder.importedPlain': { en: 'This file was imported.', fr: 'Ce fichier a été importé.' },
+	'binder.importedPlain': { en: 'Ilya imported your file. It had no new songs or voices to add.', fr: 'Ilya a importé votre fichier. Il ne contenait aucun nouveau chant ni aucune nouvelle voix à ajouter.' },
 	// The count of placements whose note the new score does not contain. They
 	// are KEPT; this only says how many no longer have a note to sit on. %s is
 	// the number. Twins 'station.textChanged' in restraint: a count, not alarm.
@@ -1875,10 +1880,14 @@ const strings: Record<string, Record<Language, string>> = {
 	// Nothing coined: 'chant', 'partition', and 'placement' are all already
 	// ratified elsewhere in this file.
 	'replace.title': { en: 'This is not the same music.', fr: 'Ce n’est pas la même musique.' },
-	'replace.body': { en: 'This score is not the one this song was built on. %s of your %s syllable placements have no note in it. Continuing replaces the whole song, its title, its score file, and every placement. Ilya cannot undo that. Export this song first if you want to keep it.', fr: 'Cette partition n’est pas celle sur laquelle ce chant a été construit. %s de vos %s placements de syllabes n’y ont aucune note. Continuer remplace le chant entier, son titre, son fichier de partition et tous ses placements. Ilya ne peut pas annuler cette action. Exportez ce chant d’abord si vous voulez le conserver.' },
+	'replace.body': { en: 'You built this song on a different score. In the new one, %s of your %s syllable placements have no note. If you continue, Ilya will replace the whole song: its title, its score, and every placement. Ilya can’t bring them back. To save a copy first, please choose Keep this song, export it, then add your score again.', fr: 'Vous avez construit ce chant sur une autre partition. Dans la nouvelle, %s de vos %s placements de syllabes n’ont aucune note. Si vous continuez, Ilya remplacera le chant entier : son titre, sa partition et tous ses placements. Ilya ne pourra pas les rétablir. Pour en garder d’abord une copie, veuillez choisir Conserver ce chant, l’exporter, puis ajouter de nouveau votre partition.' },
+	// One placement without a note, and the only placement there is.
+	'replace.bodyOne': { en: 'You built this song on a different score. In the new one, one of your %s syllable placements has no note. If you continue, Ilya will replace the whole song: its title, its score, and every placement. Ilya can’t bring them back. To save a copy first, please choose Keep this song, export it, then add your score again.', fr: 'Vous avez construit ce chant sur une autre partition. Dans la nouvelle, un de vos %s placements de syllabes n’a aucune note. Si vous continuez, Ilya remplacera le chant entier : son titre, sa partition et tous ses placements. Ilya ne pourra pas les rétablir. Pour en garder d’abord une copie, veuillez choisir Conserver ce chant, l’exporter, puis ajouter de nouveau votre partition.' },
+	'replace.bodyOnly': { en: 'You built this song on a different score. In the new one, the syllable you placed has no note. If you continue, Ilya will replace the whole song: its title, its score, and your placement. Ilya can’t bring them back. To save a copy first, please choose Keep this song, export it, then add your score again.', fr: 'Vous avez construit ce chant sur une autre partition. Dans la nouvelle, la syllabe que vous avez placée n’a aucune note. Si vous continuez, Ilya remplacera le chant entier : son titre, sa partition et votre placement. Ilya ne pourra pas les rétablir. Pour en garder d’abord une copie, veuillez choisir Conserver ce chant, l’exporter, puis ajouter de nouveau votre partition.' },
 	'replace.keep': { en: 'Keep this song', fr: 'Conserver ce chant' },
 	'replace.replace': { en: 'Replace this song', fr: 'Remplacer ce chant' },
-	'station.orphaned': { en: '%s placements have no note in this score. They have been kept.', fr: '%s placements n’ont plus de note dans cette partition. Ils ont été conservés.' },
+	'station.orphaned': { en: 'This score has no note for %s of the syllables you placed. Ilya has kept them for you. To place them again, please use SYLLABLES in the Loupe.', fr: 'Cette partition n’a aucune note pour %s des syllabes que vous avez placées. Ilya les a gardées pour vous. Pour les replacer, veuillez utiliser SYLLABES dans la loupe.' },
+	'station.orphanedOne': { en: 'This score has no note for one of the syllables you placed. Ilya has kept it for you. To place it again, please use SYLLABLES in the Loupe.', fr: 'Cette partition n’a aucune note pour une des syllabes que vous avez placées. Ilya l’a gardée pour vous. Pour la replacer, veuillez utiliser SYLLABES dans la loupe.' },
 	// N.67 step 4b, THE LIBRARY DOOR. The surface that makes songs plural.
 	// Every French word below is ADOPTED, not coined: 'chant', 'partition', and
 	// 'placement' are ratified across upload.*, binder.*, and replace.*, and
@@ -1932,10 +1941,9 @@ const strings: Record<string, Record<Language, string>> = {
 	// dangerous one. Staying put is the default, because it keeps the singer
 	// where they chose to be. %s is the matched song's name.
 	'recognize.title': { en: 'Ilya has met this music before.', fr: 'Ilya a d\u00e9j\u00e0 rencontr\u00e9 cette musique.' },
-	'recognize.body': { en: 'This score is the one %s was built on. You can open that song and keep the work already in it, or put this file in the song you are in.', fr: 'Cette partition est celle sur laquelle %s a \u00e9t\u00e9 construit. Vous pouvez ouvrir ce chant et conserver le travail qu\u2019il contient d\u00e9j\u00e0, ou placer ce fichier dans le chant o\u00f9 vous \u00eates.' },
+	'recognize.body': { en: 'You already built %s on this score. To carry on with that work, please open that song. To start fresh, please put this score in the song you have open now.', fr: 'Vous avez déjà construit %s sur cette partition. Pour poursuivre ce travail, veuillez ouvrir ce chant. Pour repartir à neuf, veuillez placer cette partition dans le chant ouvert en ce moment.' },
 	'recognize.open': { en: 'Open that song', fr: 'Ouvrir ce chant' },
 	'recognize.here': { en: 'Put it in this song', fr: 'Le placer dans ce chant' },
-	'profile.withheld.close': { en: 'The stave carries no marks because none can be earned.', fr: 'La portée ne porte aucune marque, car aucune ne peut être fondée.' },
 
 	// ── N.127 Insights, increment 1 ─────────────────────────────
 	//    FRENCH IS OWED ON EVERY KEY IN THIS BLOCK. The English stands in both
@@ -2047,7 +2055,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.citationUnverified': { en: 'CITATION NOT YET VERIFIED',    fr: 'CITATION NON ENCORE VÉRIFIÉE' },
 	'insights.method.typed':       { en: 'Method: computed from your calibration of {date}, the voice characteristics you typed, and the score as sung, including repeats.', fr: 'Méthode\u00a0: calculé à partir de votre calibration du {date}, des caractéristiques vocales que vous avez indiquées et de la partition telle que chantée, reprises comprises.' },
 	'insights.method.untyped':     { en: 'Method: computed from your calibration of {date} and the score as sung, including repeats.', fr: 'Méthode\u00a0: calculé à partir de votre calibration du {date} et de la partition telle que chantée, reprises comprises.' },
-	'insights.method.silent':      { en: 'Method: no voice has been measured, so nothing on this page is computed from one.', fr: 'Méthode\u00a0: aucune voix n\u2019a été mesurée, donc rien sur cette page n\u2019en est calculé.' },
+	'insights.method.silent': { en: 'Method: Ilya hasn’t heard your voice yet, so this page describes the song alone. To see how the song fits your voice, please record your seven core vowels in VOICE.', fr: 'Méthode : Ilya n’a pas encore entendu votre voix. Cette page décrit donc le chant seul. Pour voir comment le chant convient à votre voix, veuillez capter vos sept voyelles de base dans VOIX.' },
 	// QUEUE row 166. RATIFIED: the lede, Dann 2026-11-09 16:13, cut to its first sentence by Dann 2026-11-10 12:56 (pinned in `ratified-lines.test.ts`). It is shown only for a
 	// voice declared as one of eight types and not calibrated (`analyze-score-adapter.ts`, `generic`); {voiceType} is the staff the values came from (`borrowedStaffLabel`, `voiceTypes.ts`, on the Tier 1 id alone), so a bass who typed octavist reads "bass" (lane 74, item 3).
 	'insights.generic.lede':       { en: 'INSIGHTS is using research-based values for a {voiceType} voice, not your own samples. Sample the seven core vowels in vocal fry, in VOICE, to make these findings yours.', fr: 'Les APERÇUS utilisent des valeurs fondées sur la recherche pour le type de voix {voiceType}, et non vos propres échantillons. Échantillonnez les sept voyelles de base en friture vocale, dans VOIX, pour que ces constats deviennent les vôtres.' },

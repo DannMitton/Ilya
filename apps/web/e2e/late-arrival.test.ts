@@ -137,7 +137,7 @@ test('where the reader could not start, its own song says so', async ({ page }) 
 });
 
 /** The refusal of a PDF whose signs could not be drawn (`reader/pdf-fonts-drawn.ts`): said in the song it was dropped into, once, and nowhere else. */
-const SIGNS = 'Some of the printed signs in this PDF could not be drawn';
+const SIGNS = 'Your browser can’t draw some of the musical symbols in this PDF';
 async function refusedInItsOwnSong(page: Page, first: string): Promise<void> {
 	const other = (await active(page))!;
 	await page.waitForTimeout(1500);

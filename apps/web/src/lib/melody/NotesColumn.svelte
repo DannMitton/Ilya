@@ -22,8 +22,6 @@
 	interface Withheld {
 		heading: string;
 		lede: string;
-		items: string[];
-		close: string;
 	}
 
 	interface Props {
@@ -89,12 +87,6 @@
 		<aside class="withheld" aria-label={withheld.heading}>
 			<p class="withheld-heading">{withheld.heading}</p>
 			<p class="withheld-lede">{withheld.lede}</p>
-			<ul class="withheld-list">
-				{#each withheld.items as item (item)}
-					<li class="withheld-line"><Italics text={item} /></li>
-				{/each}
-			</ul>
-			<p class="withheld-close">{withheld.close}</p>
 		</aside>
 	{/if}
 	{#if octave && share.octave}
@@ -169,9 +161,7 @@
 	/* Item 1.8, the withheld statement. Twinned on .watch-band deliberately:
 	   it stands in the place the watch list would have stood, so it should
 	   carry the same weight rather than read as a warning. Same squircle, same
-	   lavender, same small-caps header. The only departure is the closing line,
-	   which is italic serif to match .octave-notice, because it is a remark
-	   about the page rather than an item in a list. */
+	   lavender, same small-caps header. */
 	.withheld,
 	.watch-band {
 		box-sizing: border-box;
@@ -200,33 +190,15 @@
 	}
 
 	.withheld-lede {
-		margin: 0 0 0.5rem;
-		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 0.9rem;
-		line-height: 1.45;
-		color: var(--ink-secondary, #4a4540);
-	}
-
-	.withheld-list {
-		margin: 0 0 0.5rem;
-		padding-left: 1.1rem;
-		display: flex;
-		flex-direction: column;
-		gap: 0.2rem;
-	}
-
-	.withheld-line,
-	.watch-band-line {
-		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-size: 0.9rem;
-		line-height: 1.45;
-		color: var(--ink-secondary, #4a4540);
-	}
-
-	.withheld-close {
 		margin: 0;
 		font-family: var(--font-serif, 'Source Serif 4', serif);
-		font-style: italic;
+		font-size: 0.9rem;
+		line-height: 1.45;
+		color: var(--ink-secondary, #4a4540);
+	}
+
+	.watch-band-line {
+		font-family: var(--font-serif, 'Source Serif 4', serif);
 		font-size: 0.9rem;
 		line-height: 1.45;
 		color: var(--ink-secondary, #4a4540);

@@ -484,7 +484,7 @@
 		// accepts. Ruled 2026-09-24: one honest refusal for all of it, the
 		// guard's included, since "no text" was false where OCR found text
 		// the guard refused.
-		ui = { kind: 'error', message: T('upload.err.pictureUnclear') };
+		ui = { kind: 'error', message: T(textLayer === null && !stavesFound ? 'upload.err.wordsUnclear' : 'upload.err.pictureUnclear') };
 		return null;
 	}
 

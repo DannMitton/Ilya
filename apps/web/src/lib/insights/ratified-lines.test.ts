@@ -373,13 +373,13 @@ describe('row 97: the forecast heading', () => {
 
 /* The three ratified passages (docs/sessions/ratified-guide-abc_2026-10-14.md,
    ratified by Dann 2026-10-14 21:40), pinned by their opening and closing words
-   as the Guide writes them: U+2019 apostrophes, U+00A0 before French colons. */
+   as the Guide writes them: U+2019 apostrophes, U+00A0 before French colons. A's opening is the 2026-12-25 one (wording open to change). */
 describe('row 97: the three ratified Guide passages are seated', () => {
 	const pins: Array<[string, 'en' | 'fr', string]> = [
-		['A', 'en', 'From a handful of fry samples on a consumer mic, <em>Ilya</em> measures your resonances, and INSIGHTS forecasts how a piece of repertoire is likely to meet your voice'],
+		['A', 'en', 'INSIGHTS forecasts what a song is likely to ask of your voice'],
 		['A', 'en', 'equipping you with specific challenges to bring to your teacher.</p>'],
-		['A', 'fr', 'À partir d’une poignée d’échantillons en friture vocale sur un micro grand public, <em>Ilya</em> mesure vos résonances, et les APERÇUS prévoient comment'],
-		['A', 'fr', 'le rapport de la pièce à votre <em>zona di passaggio</em>'],
+		['A', 'fr', 'Les APERÇUS prévoient ce qu’un chant demandera sans doute à votre voix'],
+		['A', 'fr', 'comment le chant se situe par rapport à votre <em>zona di passaggio</em>'],
 		['A', 'fr', 'des défis précis à aborder avec votre professeure ou professeur.</p>'],
 		['B', 'en', 'MELODY draws its notation conventions from Mitton (2020, Appendices B and C).'],
 		['B', 'en', 'The text underlay offers the same IPA values imported from TEXT that correspond with the Cyrillic lyrics.</p>'],
@@ -394,7 +394,7 @@ describe('row 97: the three ratified Guide passages are seated', () => {
 		expect(branches[lang]).toContain(text);
 	});
 	it('the French colons in A and B take U+00A0 before them', () => {
-		expect(branches.fr).toContain('susceptible de solliciter votre voix\u00A0: où le timbre');
+		expect(branches.fr).toContain('demandera sans doute à votre voix\u00A0: où le timbre');
 		expect(branches.fr).toContain('est sémantique\u00A0: hampe vers le bas');
 		expect(branches.fr).toContain('pour certaines voix\u00A0: <em>Ilya</em> les calcule');
 	});
