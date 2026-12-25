@@ -191,7 +191,6 @@
 					analysisScore,
 					profile: adapted.snapshot,
 					watchList,
-					barName,
 					...(vowelResolver ? { vowelForEvent: vowelResolver, analyzed, ...(sung ? { readingScore: sung.score } : {}) } : {}),
 				})
 			: null,
@@ -212,8 +211,8 @@
 	);
 	/* Lane 120: the comments and the acoustic-event notes are chosen together (`acoustic-event-page.ts`): one cue per place, and the event notes share the budget. */
 	const commentRun = $derived(
-		commentNotes && analysisScore
-			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, score: analysisScore, language, barOf: barName, placeholders, generic: adapted.generic, keep: (c) => !c.treble && speaks(c) })
+		commentNotes && model
+			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, time: model.time, language, barOf: barName, placeholders, generic: adapted.generic, keep: (c) => !c.treble && speaks(c) })
 			: null,
 	);
 	const commentSelection = $derived(commentRun?.selection ?? null);
@@ -284,7 +283,7 @@
 		offerDeclined = true;
 	}
 	const verdict = $derived(model ? verdictLine(model, offerDeclined) : null);
-	const noneFlagged = $derived(!!model && model.findings.length === 0 && printsNoFindingsLine(model.verdict));
+	const noneFlagged = $derived(!!model && !model.flagged && printsNoFindingsLine(model.verdict));
 
 	// ── The blocks ─────────────────────────────────────────────────────
 	const facts = $derived(commentNotes ? noteFacts(commentNotes, adapted.snapshot) : null);
@@ -335,7 +334,7 @@
 						? cycleDoseSplit(model.figure.rows, pricing.price, { low: pitchToMidi(typed.low), high: pitchToMidi(typed.high) })
 						: null,
 				cycles: model.figure?.cycles ?? null,
-				turns: vowelResolver ? vowelTurns(analysisScore, adapted.snapshot, vowelResolver) : null,
+				turns: vowelTurns(analysisScore, adapted.snapshot, model.time),
 				placeholders, generic: adapted.generic, voiceTypeLabel: placeholderLabel(adapted.generic, voiceType, language), events: commentRun?.events ?? null,
 				method: methodLine,
 				footnote: model.tessitura.measured ? T('insights.footnote.tessitura') : null,

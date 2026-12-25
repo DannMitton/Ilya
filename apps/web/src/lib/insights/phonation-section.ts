@@ -1,9 +1,8 @@
 /**
- * The phonation-time section (N.123): how long the voice sings, where, and on which
- * vowels.
+ * The phonation-time section (N.123): how long the voice sings, and where. How long on
+ * each vowel is `vowelTurns` (`singer-page.ts`).
  */
-import { barNumberOf, aggregatePhonation, pitchToMidi, fractionToNumber, type ParsedScore, type TempoResolution, type VoiceProfileSnapshot, type VowelForEvent } from '@ilya/score-parser';
-import type { Finding } from './findings';
+import { barNumberOf, pitchToMidi, fractionToNumber, type ParsedScore, type PhonationTotals, type TempoResolution, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import { type SecondsFigure, secondsPerQuaver } from './seconds';
 
 /** The three zones of the singer's own passaggi, as shares of phonation time, 0 to 1. */
@@ -11,17 +10,6 @@ export interface PassaggioZones {
 	below: number;
 	between: number;
 	above: number;
-}
-
-export interface VowelTime {
-	/** IPA verbatim from the resolver. */
-	vowel: string;
-	/** Share of total phonation time, 0 to 1. */
-	share: number;
-	/** Null when the score states no tempo. */
-	seconds: SecondsFigure;
-	/** True when a finding anywhere in Insights names this vowel. */
-	flagged: boolean;
 }
 
 /**
@@ -44,8 +32,6 @@ export interface PhonationSection {
 	tempo: TempoResolution;
 	/** Null without both typed passaggi, or when nothing is sung. */
 	zones: PassaggioZones | null;
-	/** Most phonation time first. Null when no resolver was supplied. */
-	vowels: VowelTime[] | null;
 	/**
 	 * The printed numbers of bars `PhonationTrust` cannot vouch for. Their time
 	 * is INCLUDED in every figure, as written, and the page names them.
@@ -56,12 +42,31 @@ export interface PhonationSection {
 }
 
 /**
- * The phonation-time section (N.123, the first figure).
+ * How the sung time falls about the singer's passaggi, or null without both of
+ * them or with nothing sung.
  *
  * ZONE BOUNDARIES, DESK DEFAULT (brief 2026-09-23 §1.2): below means a MIDI
  * number under the primo; above means one over the secondo; between is
  * everything else, both passaggi included. A note ON a passaggio is counted
  * between, so a zone asks where the voice sits.
+ */
+export function passaggioZones(time: PhonationTotals, passaggio: VoiceProfileSnapshot['passaggio']): PassaggioZones | null {
+	const total = fractionToNumber(time.total);
+	if (!passaggio || total <= 0) return null;
+	const primo = pitchToMidi(passaggio.primo);
+	const secondo = pitchToMidi(passaggio.secondo);
+	let below = 0;
+	let above = 0;
+	for (const [midi, q] of time.byPitch) {
+		if (midi < primo) below += fractionToNumber(q);
+		else if (midi > secondo) above += fractionToNumber(q);
+	}
+	return { below: below / total, between: (total - below - above) / total, above: above / total };
+}
+
+/**
+ * The phonation-time section (N.123, the first figure). `time` is the score's
+ * own sung time.
  *
  * TRUST, DESK DEFAULT, and deliberately NOT the tessitura row's. An untrusted
  * bar is counted as written and named, never dropped (`PhonationTrust`). The
@@ -73,10 +78,8 @@ export interface PhonationSection {
 export function phonationSection(
 	score: ParsedScore,
 	profile: VoiceProfileSnapshot,
-	findings: readonly Finding[],
-	vowelForEvent?: VowelForEvent,
+	totals: PhonationTotals,
 ): PhonationSection {
-	const totals = aggregatePhonation(score, vowelForEvent ? { vowelForEvent } : {});
 	const pricing = secondsPerQuaver(score);
 	// Row 48: an estimate is a band, as a printed word's tempo is, so it is a 'range' too.
 	const timing = pricing.tempo.provenance === 'inferred' || pricing.tempo.provenance === 'estimated' ? 'range' : 'point';
@@ -85,37 +88,12 @@ export function phonationSection(
 	const untrustedMeasures =
 		totals.trust.untrustedBars > 0 ? [...new Set(totals.trust.untrustedMeasureIndices.map((i) => barNumberOf(score, i)))] : null; // A9 row 7: each printed bar once, however many verses sing it
 	if (total <= 0) {
-		return { timing, tempo, phonation: null, length: null, zones: null, vowels: null, untrustedMeasures, nothingSung: true };
+		return { timing, tempo, phonation: null, length: null, zones: null, untrustedMeasures, nothingSung: true };
 	}
 
 	const phonation = pricing.price(total);
 	const lengthFigure = timing === 'point' ? pricing.price(fractionToNumber(totals.elapsed)) : null;
 	const length = lengthFigure?.kind === 'point' ? lengthFigure.seconds : null;
 
-	let zones: PassaggioZones | null = null;
-	if (profile.passaggio) {
-		const primo = pitchToMidi(profile.passaggio.primo);
-		const secondo = pitchToMidi(profile.passaggio.secondo);
-		let below = 0;
-		let above = 0;
-		for (const [midi, q] of totals.byPitch) {
-			if (midi < primo) below += fractionToNumber(q);
-			else if (midi > secondo) above += fractionToNumber(q);
-		}
-		zones = { below: below / total, between: (total - below - above) / total, above: above / total };
-	}
-
-	let vowels: VowelTime[] | null = null;
-	if (totals.byVowel) {
-		const flagged = new Set(findings.map((f) => f.vowel));
-		// Array.prototype.sort is stable, so equal times keep first-sung order.
-		vowels = [...totals.byVowel]
-			.map(([vowel, q]) => {
-				const n = fractionToNumber(q);
-				return { vowel, share: n / total, seconds: pricing.price(n), flagged: flagged.has(vowel) };
-			})
-			.sort((a, b) => b.share - a.share);
-	}
-
-	return { timing, tempo, phonation, length, zones, vowels, untrustedMeasures, nothingSung: false };
+	return { timing, tempo, phonation, length, zones: passaggioZones(totals, profile.passaggio), untrustedMeasures, nothingSung: false };
 }

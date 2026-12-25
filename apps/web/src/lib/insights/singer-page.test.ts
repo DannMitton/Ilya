@@ -6,7 +6,7 @@
  * way `insights.test.ts` builds them.
  */
 import { describe, expect, it } from 'vitest';
-import { pitchToMidi, type Measure, type ParsedScore, type Pitch, type VocalLineEvent, type VoiceProfileSnapshot } from '@ilya/score-parser';
+import { aggregatePhonation, pitchToMidi, type Measure, type ParsedScore, type Pitch, type VocalLineEvent, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import { type InsightsModel } from './insights';
 import { firstOutsideRange } from './singer-page';
 import { cycleDose, cycleDoseSplit } from './singing-measures';
@@ -92,7 +92,7 @@ describe('the longest note held above the secondo', () => {
 });
 
 describe('the cycle dose, split by the typed tessitura', () => {
-	const row = (midi: number, quavers: number) => ({ midi, spellings: [], quavers, tags: [] });
+	const row = (midi: number, quavers: number) => ({ midi, spellings: [], quavers });
 	const price = (q: number) => ({ kind: 'point' as const, seconds: q * 0.25 });
 	const rows = [row(48, 8), row(50, 8), row(55, 8), row(60, 8), row(62, 8)];
 
@@ -129,7 +129,8 @@ describe('time per vowel against where it turns', () => {
 	const vowelOf: Record<string, string> = { a: 'a', b: 'a', c: 'i', d: 'i', e: 'i', f: 'i', g: 'u', h: 'u', i: 'u', j: 'i' };
 	// Turns: [a] 650/2 = 325 Hz; [i] 300/2 = 150 Hz; [u] 350/2 = 175 Hz.
 	const profile: VoiceProfileSnapshot = { fR1: { a: 650, i: 300, u: 350 } };
-	const turns = vowelTurns(score(line), profile, (ev) => vowelOf[ev.id])!;
+	const turnsOf = (voice: VoiceProfileSnapshot) => vowelTurns(score(line), voice, aggregatePhonation(score(line), { vowelForEvent: (ev) => vowelOf[ev.id] }));
+	const turns = turnsOf(profile)!;
 
 	it('lists the vowels in the order of Mitton (2020) Figure 4.2, every one of them', () => {
 		expect(turns.rows.map((r) => r.vowel)).toEqual([...VOWELS]);
@@ -148,7 +149,7 @@ describe('time per vowel against where it turns', () => {
 	});
 
 	it('draws a vowel with no fR1 without a turn', () => {
-		const t2 = vowelTurns(score(line), { fR1: { a: 650, i: 300 } }, (ev) => vowelOf[ev.id])!;
+		const t2 = turnsOf({ fR1: { a: 650, i: 300 } })!;
 		expect(t2.rows.find((r) => r.vowel === 'u')!.turn).toBeNull();
 		expect(t2.rows.find((r) => r.vowel === 'u')!.pastShare).toBe(0);
 	});

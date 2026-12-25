@@ -13,7 +13,7 @@ import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
 import { withPairedVowel, type PairingMap } from '$lib/score/pairings';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
 import { buildWatchList, type WatchList } from '$lib/analysis/watchlist';
-import { barsNearPassaggio, groupFindings } from './findings';
+import { barsNearPassaggio } from './insights';
 import { phonationSection } from './phonation-section';
 import { firstOutsideRange } from './singer-page';
 import { measureKey } from './key-suggest';
@@ -80,13 +80,13 @@ describe('done-when 2: the elapsed length counts every pass MELODY prints', () =
 		const readingScore = await parserFixtureScore('strophic-repeat.musicxml');
 		const old = todaysChain(readingScore);
 		const s = sungReading(readingScore, { openSyllabification: false });
-		expect(phonationSection(old.analysisScore, VOICE, [], old.vowelResolver).length).toBe(68);
-		expect(phonationSection(s.analysisScore, VOICE, [], s.vowelResolver).length).toBe(92);
+		expect(phonationSection(old.analysisScore, VOICE, aggregatePhonation(old.analysisScore)).length).toBe(68);
+		expect(phonationSection(s.analysisScore, VOICE, aggregatePhonation(s.analysisScore)).length).toBe(92);
 	});
 	it('states no length on the two fixtures with no tempo mark', async () => {
 		for (const name of ['strophic-stacked.musicxml', 'strophic-volta-23.musicxml']) {
 			const s = sungReading(await parserFixtureScore(name), { openSyllabification: false });
-			expect(phonationSection(s.analysisScore, VOICE, [], s.vowelResolver).length).toBeNull();
+			expect(phonationSection(s.analysisScore, VOICE, aggregatePhonation(s.analysisScore)).length).toBeNull();
 		}
 	});
 });
@@ -126,13 +126,6 @@ describe('done-when 4: a later pass names its verse; place 1 and the counts do n
 		expect(verseBars(s.render, 'fr').tag('6', at('m5-1-4~v3'))).toBe('6 · couplet 3');
 		expect(verseBars(s.render, 'en').tag('6', at('m5-1-4'))).toBe('6');
 	});
-	it('a finding on a later-pass event carries the tag; on a place-1 event, none', async () => {
-		const s = sungReading(await parserFixtureScore('strophic-repeat.musicxml'), { openSyllabification: false });
-		const barName = barNamer(s.analysisScore, verseBars(s.render, 'en').tag);
-		const entry = (eventId: string): WatchList => ({ entries: [{ eventId, tier: 1, kinds: ['range'], rangeDirection: 'above', bar: '6', vowel: 'o', density: 1 }] });
-		expect(groupFindings(entry('m5-1-4~v2'), s.analysisScore, barName)[0].measure).toBe('6 · verse 2');
-		expect(groupFindings(entry('m5-1-4'), s.analysisScore, barName)[0].measure).toBe('6');
-	});
 	it('the first note outside the range, read in a later pass, names its verse', async () => {
 		const s = sungReading(await parserFixtureScore('strophic-repeat.musicxml'), { openSyllabification: false });
 		const barName = barNamer(s.analysisScore, verseBars(s.render, 'fr').tag);
@@ -171,7 +164,7 @@ describe('row 7: an untrusted bar is listed once, however many verses sing it', 
 		const vocalLine = s.analysisScore.vocalLine.map((e) =>
 			e.id.startsWith('m5-3-4') ? { ...e, duration: { ...e.duration, dots: 1, fraction: { numerator: 1, denominator: 64 } } } : e,
 		);
-		const ph = phonationSection({ ...s.analysisScore, vocalLine }, VOICE, [], s.vowelResolver);
+		const ph = phonationSection({ ...s.analysisScore, vocalLine }, VOICE, aggregatePhonation({ ...s.analysisScore, vocalLine }));
 		expect(ph.untrustedMeasures).toEqual(['6']);
 	});
 });

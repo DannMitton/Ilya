@@ -10,7 +10,7 @@
  *    (`GuideContent.svelte:407`); each other event note that prints on its own takes one of the comments' slots.
  */
 import type { BarName } from './bar-name';
-import { pitchToMidi as pitchMidi, type IntakeAnswers, type NoteCondition, type ParsedScore, type VoiceProfileSnapshot } from '@ilya/score-parser';
+import { pitchToMidi as pitchMidi, type IntakeAnswers, type NoteCondition, type PhonationTotals, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import type { Language } from '$lib/i18n';
 import { COMMENT_DEFAULTS, isTreble, noteComments, noteFacts, selectComments, type CommentsSelection, type NoteComment } from './comments';
 import { acousticEvents, withoutReplaced } from './acoustic-events';
@@ -23,8 +23,8 @@ export interface CommentsWithEventsInput {
 	intake?: IntakeAnswers;
 	/** The declared Tier 1 id, or undefined. */
 	voiceType?: string;
-	/** The performance-order score the notes were read from. */
-	score: ParsedScore;
+	/** The sung time of the score the notes were read from. */
+	time: PhonationTotals;
 	language: Language;
 	/** The printed bar of a measure index. */
 	barOf: BarName;
@@ -42,7 +42,7 @@ export function commentsWithEvents(o: CommentsWithEventsInput): { selection: Com
 		treble: isTreble(o.profile),
 		...(o.profile.range ? { ceilingMidi: pitchMidi(o.profile.range.highest) } : {}),
 	});
-	const acoustic = acousticEvents({ facts, profile: o.profile, voiceType: o.voiceType, score: o.score });
+	const acoustic = acousticEvents({ facts, profile: o.profile, voiceType: o.voiceType, time: o.time });
 	const pool = withoutReplaced(fired, acoustic.replaces).filter(o.keep);
 	const events = eventPage({
 		events: acoustic,

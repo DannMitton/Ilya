@@ -26,8 +26,6 @@ import {
 import { t } from '$lib/i18n';
 import { buildInsights, type RangeRow, type TessituraRow } from './insights';
 import { formatSeconds, formatSecondsFine, wholePercents } from './seconds';
-import { groupFindings, type Finding } from './findings';
-import { tessituragram } from './tessituragram';
 import { verdictOf, verdictLine, printsNoFindingsLine } from './verdict';
 import { buildWatchList, type WatchEntry } from '$lib/analysis/watchlist';
 import { gateBand, gatedLines } from '$lib/analysis/gates';
@@ -222,19 +220,6 @@ describe('N.123 phonation time', () => {
 		expect(buildInsights({ analysisScore: score(line, 3), profile: bare, watchList: null }).phonation.zones).toBeNull();
 	});
 
-	it('orders vowels by phonation time and marks the ones a finding names', () => {
-		const vowelOf: Record<string, string> = { a: 'a', b: 'a', c: 'i', d: 'i', e: 'i', f: 'i', g: 'u', h: 'u', i: 'u', j: 'i' };
-		const ph = buildInsights({
-			analysisScore: score(line, 3),
-			profile,
-			watchList: null,
-			vowelForEvent: (ev) => vowelOf[ev.id],
-		}).phonation;
-		// Quarters are 2 quavers, halves 4. a: 2 + 2 = 4; i: 4 x 2 + 4 = 12; u: 2 + 2 + 4 = 8.
-		expect(ph.vowels?.map((v) => v.vowel)).toEqual(['i', 'u', 'a']);
-		expect(ph.vowels?.every((v) => !v.flagged)).toBe(true);
-	});
-
 	it('counts an untrusted bar as written and names it, never dropping it', () => {
 		const bad = line.map((ev) =>
 			ev.id === 'e' ? { ...ev, duration: { ...HALF, fraction: { numerator: 3, denominator: 4 } } } : ev,
@@ -256,16 +241,6 @@ describe('N.123 phonation time', () => {
 });
 
 describe('N.123 the tessituragram', () => {
-	const finding = (pitch: Pitch, vowel: string, measure = '1'): Finding => ({
-		key: `k-${vowel}-${measure}`,
-		kind: 'sustain',
-		measure,
-		pitch,
-		vowel,
-		instances: 1,
-		massQuavers: 1,
-	});
-
 	it('gives each sounding pitch one row, named by every spelling the line sings there', () => {
 		// B♭3 (half), B3, and A♯3: B♭3 and A♯3 sound alike and share a row.
 		const spelled = [
@@ -284,20 +259,12 @@ describe('N.123 the tessituragram', () => {
 		expect(f.rows[0].spellingQuavers).toEqual([2, 4]);
 	});
 
-	it('hangs each finding on its pitch in list order, and follows the typed range for the clef', () => {
+	it('counts each row’s time, and follows the typed range for the clef', () => {
 		const sc = score(line, 3);
 		const m = buildInsights({ analysisScore: sc, profile, watchList: null });
-		const findings = [finding(P('D', 3), 'i', '1'), finding(P('E', 4, -1), 'u', '3'), finding(P('D', 3), 'a', '2')];
-		const f = tessituragram(sc, profile, findings, m.tessitura, m.range, m.phonation.zones)!;
+		const f = m.figure!;
 		const d3 = f.rows.find((r) => r.midi === 50)!;
 		expect(d3.quavers).toBe(12);
-		expect(d3.tags).toEqual([
-			{ measure: '1', vowel: 'i' },
-			{ measure: '2', vowel: 'a' },
-		]);
-		expect(f.rows.find((r) => r.midi === 63)!.tags).toEqual([{ measure: '3', vowel: 'u' }]);
-		expect(f.rows[0].tags).toEqual([]);
-		expect(f.quiet).toBe(false);
 		// Typed G2 to F4: steps 18 and 31, midpoint floored to 24, which is F3: bass.
 		expect(f.clef).toBe('bass');
 		// Shares 16, 4, 4 of 24 as whole percents.
@@ -321,10 +288,9 @@ describe('N.123 the tessituragram', () => {
 		expect(f.compass).toEqual({ low: P('A', 2), high: P('E', 4, -1) });
 	});
 
-	it('draws quietly with no findings, prices the longest bar at a tempo, and keeps a decimal under a second', () => {
+	it('prices the longest bar at a tempo, and keeps a decimal under a second', () => {
 		const bare: VoiceProfileSnapshot = { fR1: profile.fR1 };
 		const f = buildInsights({ analysisScore: withTempo(score(line, 3), quarter60), profile: bare, watchList: null }).figure!;
-		expect(f.quiet).toBe(true);
 		expect(f.zones).toBeNull();
 		// No typed range: the compass A2 to E♭4 decides, steps 19 and 30, midpoint 24, F3: bass.
 		expect(f.clef).toBe('bass');
@@ -355,65 +321,20 @@ describe('N.127 the verdict', () => {
 	});
 });
 
-describe('N.127 the findings', () => {
-	function entry(eventId: string, kinds: WatchEntry['kinds'], extra: Partial<WatchEntry> = {}): WatchEntry {
-		return { eventId, tier: 1, kinds, bar: '1', vowel: 'a', density: 1, ...extra };
-	}
-
-	it('keeps one entry per hazard, anchored by its longest instance, heaviest hazard first', () => {
-		const s = score(line, 3);
-		const watch = {
-			entries: [
-				// Two crossings: 'a' is a quarter (2 quavers), 'i' a half (4).
-				entry('a', ['crossing'], { bar: '1' }),
-				entry('i', ['crossing'], { bar: '3', vowel: 'u', word: 'глубокая' }),
-				// One passaggio entry, a half: 4 quavers against the crossings' 6.
-				entry('j', ['passaggio'], { bar: '3' }),
-			],
-		};
-		const f = groupFindings(watch, s);
-		expect(f.map((x) => x.key)).toEqual(['crossing', 'passaggio']);
-		expect(f[0]).toMatchObject({ measure: '3', vowel: 'u', word: 'глубокая', instances: 2, massQuavers: 6 });
-		expect(f[0].pitch).toEqual(P('E', 4, -1));
-		expect(f[1]).toMatchObject({ instances: 1, massQuavers: 4 });
-	});
-
-	it('splits range by direction, because rising above and dropping below are two findings', () => {
-		const watch = {
-			entries: [
-				entry('i', ['range'], { rangeDirection: 'above' }),
-				entry('a', ['range'], { rangeDirection: 'below' }),
-			],
-		};
-		expect(groupFindings(watch, score(line, 3)).map((x) => x.key)).toEqual(['range-above', 'range-below']);
-	});
-
-	it('reads real watch-list output and says nothing when nothing fired', () => {
+describe('N.127 what is flagged', () => {
+	it('reads real watch-list output, and says nothing when nothing fired', () => {
 		const s = score(line, 3);
 		const resolver = () => 'a';
 		const analyzed = resolveAdvice(analyzeScore(s, profile, resolver));
 		const watch = buildWatchList(s, analyzed, 1, { analysisScore: s, profile, resolver });
 		const m = buildInsights({ analysisScore: s, profile, watchList: watch });
-		// The passaggio tier fires within ±1 semitone of EITHER typed edge,
-		// inclusive (watchlist.ts, PASSAGGIO_EDGE_WINDOW_CENTS = 100). The two F3
-		// quarters in bar 2 sit on the primo, and the E♭4 half in bar 3 sits
-		// exactly one semitone above the secondo (D4), so all three fire: one
-		// hazard, three instances, anchored by the longest, the E♭4 half.
-		// Mass: 2 + 2 + 4 = 8 quavers. Corrected on the audit branch 2026-09-26:
-		// the original expectation (two instances, F3) missed the secondo edge.
-		// CORRECTED 2026-09-27: the old expectation passed on Dann's Mac and
-		// failed on Linux, because exactly one semitone measured just over 100
-		// cents on one and just under on the other. watchlist.ts now carries a
-		// float guard, so the E♭4 counts on every machine.
-		const passaggio = m.findings.find((f) => f.key === 'passaggio');
-		expect(passaggio).toMatchObject({ measure: '3', pitch: P('E', 4, -1), instances: 3, massQuavers: 8 });
-		// Every finding names a measure the line has and a pitch it sings.
-		for (const f of m.findings) {
-			expect(['1', '2', '3']).toContain(f.measure);
-			expect(line.some((ev) => JSON.stringify(ev.pitch) === JSON.stringify(f.pitch))).toBe(true);
-		}
-		expect(groupFindings({ entries: [] }, s)).toEqual([]);
-		expect(groupFindings(null, s)).toEqual([]);
+		// The passaggio tier fires within ±1 semitone of EITHER typed edge, inclusive (watchlist.ts, PASSAGGIO_EDGE_WINDOW_CENTS = 100). The
+		// two F3 quarters in bar 2 sit on the primo, and the E♭4 half in bar 3 sits exactly one semitone above the secondo (D4), so all three
+		// fire. One semitone measured just over 100 cents on Linux and just under on a Mac until watchlist.ts carried a float guard (2026-09-27).
+		expect(m.flagged).toBe(true);
+		expect(m.passaggioBars).toEqual(['2', '3']);
+		expect(buildInsights({ analysisScore: s, profile, watchList: { entries: [] } }).flagged).toBe(false);
+		expect(buildInsights({ analysisScore: s, profile, watchList: null }).flagged).toBe(false);
 	});
 });
 
@@ -494,15 +415,14 @@ describe('N.94 slice 2: Insights in the key the singer will sing', () => {
 	/* A2 to E flat 4 against G2 to D4: the E flat rises a semitone above. */
 	const narrow: VoiceProfileSnapshot = { ...profile, range: { lowest: P('G', 2), highest: P('D', 4) } };
 	const resolver = () => 'a';
-	const findingsOf = (s: ParsedScore) => {
+	const readIn = (s: ParsedScore) => {
 		const analyzed = resolveAdvice(analyzeScore(s, narrow, resolver));
 		const watch = buildWatchList(s, analyzed, 1, { analysisScore: s, profile: narrow, resolver });
-		return buildInsights({ analysisScore: s, profile: narrow, watchList: watch });
+		return { watch, model: buildInsights({ analysisScore: s, profile: narrow, watchList: watch }) };
 	};
 
-	it('a range finding carries the watch list\'s transposition, named as a key', () => {
-		const m = findingsOf(keyed(line));
-		const above = m.findings.find((f) => f.key === 'range-above');
+	it('a note above the range carries a transposition, named as a key', () => {
+		const above = readIn(keyed(line)).watch.entries.find((e) => e.kinds[0] === 'range' && e.rangeDirection === 'above');
 		// Down a semitone (G sharp 2 to D4) and down a whole tone (G2 to D flat
 		// 4) both fit inside G2 to D4; the smaller move leads. B flat major
 		// down a semitone is A major, down a whole tone A flat major.
@@ -512,25 +432,10 @@ describe('N.94 slice 2: Insights in the key the singer will sing', () => {
 		});
 	});
 
-	it('after the move, Insights reads the transposed score: the compass moves and the finding goes', () => {
-		const m = findingsOf(engraveInKey(keyed(line), { semitones: -1, fifths: 3 }));
-		expect(m.range.measured).toEqual({ low: P('G', 2, 1), high: P('D', 4) });
-		expect(m.findings.filter((f) => f.kind === 'range')).toEqual([]);
-	});
-
-	it('groupFindings keeps the anchor\'s transposition, and a finding with none carries none', () => {
-		const tr = { semitones: [-3], keys: [{ fifths: 5, mode: 'major' as const }] };
-		const f = groupFindings(
-			{
-				entries: [
-					{ eventId: 'i', tier: 1, kinds: ['range'], bar: '3', vowel: 'a', density: 1, rangeDirection: 'above', transposition: tr },
-					{ eventId: 'j', tier: 1, kinds: ['passaggio'], bar: '3', vowel: 'a', density: 1 },
-				],
-			},
-			score(line, 3),
-		);
-		expect(f.find((x) => x.kind === 'range')?.transposition).toEqual(tr);
-		expect(f.find((x) => x.kind === 'passaggio')).not.toHaveProperty('transposition');
+	it('after the move, Insights reads the transposed score: the compass moves and the range entry goes', () => {
+		const { watch, model } = readIn(engraveInKey(keyed(line), { semitones: -1, fifths: 3 }));
+		expect(model.range.measured).toEqual({ low: P('G', 2, 1), high: P('D', 4) });
+		expect(watch.entries.filter((e) => e.kinds.includes('range'))).toEqual([]);
 	});
 });
 
@@ -551,10 +456,10 @@ describe('Insights says what Markup says', () => {
 	const insights = (w: typeof watch) => buildInsights({ analysisScore: s, profile, watchList: w, vowelForEvent: resolver, analyzed });
 
 	it('is silent on a rare kind with nothing sourced to try, in both documents (gate 2)', () => {
-		// The control: the ungated grouping still finds the hazard, so it is the gate that is silent.
-		expect(groupFindings(watch, s).map((f) => f.key)).toEqual(['passaggio']);
+		// The control: the ungated list still holds the hazard, so it is the gate that is silent.
+		expect(watch.entries.map((e) => e.kinds[0])).toEqual(['passaggio', 'passaggio', 'passaggio']);
 		expect(markupLines(watch)).toEqual([]);
-		expect(insights(watch).findings).toEqual([]);
+		expect(insights(watch).flagged).toBe(false);
 	});
 
 	it('speaks once, at the same place, when there is something to try (gates 2 and 3)', () => {
@@ -562,14 +467,13 @@ describe('Insights says what Markup says', () => {
 		// Markup's box: one line, bar 3. The two F3 quarters on the primo carry one demand and no weight, under the threshold.
 		expect(markupLines(advised)).toHaveLength(1);
 		expect(markupLines(advised)[0]).toMatch(/^Bar 3:/);
-		// Insights: the same one place, not the three instances the ungated list holds.
-		const found = insights(advised).findings;
-		expect(found.map((f) => [f.key, f.measure, f.instances])).toEqual([['passaggio', '3', 1]]);
-		expect(groupFindings(advised, s)[0].instances).toBe(3);
+		// Insights: the same one bar, not the two bars the ungated list holds.
+		expect(insights(advised).flagged).toBe(true);
+		expect(insights(advised).passaggioBars).toEqual(['3']);
 	});
 
 	it('without the analysis it reads the watch list as it stands, as before', () => {
 		const ungated = buildInsights({ analysisScore: s, profile, watchList: watch });
-		expect(ungated.findings.map((f) => f.key)).toEqual(['passaggio']);
+		expect(ungated.passaggioBars).toEqual(['2', '3']);
 	});
 });

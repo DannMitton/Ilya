@@ -2,10 +2,9 @@
  * The figure's model: the time each pitch is sung, against the singer's range,
  * passaggi, and the findings.
  */
-import { diatonicOf, aggregatePhonation, chooseClefForSpan, pitchToMidi, soundingFromNotation, fractionToNumber, type KeySignature, type ParsedScore, type Pitch, type VocalLineEvent, type VoiceProfileSnapshot } from '@ilya/score-parser';
+import { diatonicOf, chooseClefForSpan, pitchToMidi, soundingFromNotation, fractionToNumber, type KeySignature, type ParsedScore, type PhonationTotals, type Pitch, type VocalLineEvent, type VoiceProfileSnapshot } from '@ilya/score-parser';
 import { centreOfGravity, cycleDose, halfMassBand, type CentreOfGravity, type CycleDose, type HalfMassBand } from './singing-measures';
 import type { PitchSpan, RangeRow, TessituraRow } from './insights';
-import type { Finding } from './findings';
 import { type SecondsFigure, secondsPerQuaver, wholePercents } from './seconds';
 import type { PassaggioZones } from './phonation-section';
 
@@ -32,8 +31,6 @@ export interface FigureRow {
 	spellingQuavers?: number[];
 	/** Sung time at this pitch, quaver-equivalents, repeats counted. */
 	quavers: number;
-	/** The findings anchored on this pitch, in the findings list's order. */
-	tags: Array<{ measure: string; vowel: string }>;
 }
 
 /**
@@ -49,8 +46,6 @@ export interface TessituragramModel {
 	longest: { midi: number; quavers: number; share: number; seconds: SecondsFigure };
 	/** Seconds when the tempo is a point; quavers when it is a range or absent. */
 	scale: 'seconds' | 'quavers';
-	/** No finding at all: the bars draw quietly. */
-	quiet: boolean;
 	tessitura: PitchSpan | null;
 	passaggio: { primo: Pitch; secondo: Pitch } | null;
 	/** The piece's first key signature (lane 82): it spells the semitones PitchSeconds draws between and beyond the sung rows. Absent or null: spelled with no key. */
@@ -77,13 +72,12 @@ export interface TessituragramModel {
 export function tessituragram(
 	score: ParsedScore,
 	profile: VoiceProfileSnapshot,
-	findings: readonly Finding[],
 	tessitura: TessituraRow,
 	range: RangeRow,
 	zones: PassaggioZones | null,
+	totals: PhonationTotals,
 ): TessituragramModel | null {
 	if (!range.measured) return null;
-	const totals = aggregatePhonation(score);
 	const total = fractionToNumber(totals.total);
 	if (total <= 0) return null;
 
@@ -116,7 +110,6 @@ export function tessituragram(
 			spellings: names,
 			spellingQuavers: names.map((p) => written.get(spellKey(p)) ?? 0),
 			quavers: fractionToNumber(q),
-			tags: findings.filter((f) => pitchToMidi(f.pitch) === midi).map((f) => ({ measure: f.measure, vowel: f.vowel })),
 		}))
 		.filter((r) => r.quavers > 0)
 		.sort((a, b) => a.midi - b.midi);
@@ -143,7 +136,6 @@ export function tessituragram(
 			seconds: pricing.price(longest.quavers),
 		},
 		scale: pricing.tempo.provenance !== 'inferred' && pricing.tempo.provenance !== 'estimated' ? 'seconds' : 'quavers',
-		quiet: findings.length === 0,
 		tessitura: tessitura.measured ? { low: tessitura.measured.low, high: tessitura.measured.high } : null,
 		passaggio: profile.passaggio ? { primo: profile.passaggio.primo, secondo: profile.passaggio.secondo } : null,
 		key: score.keySignatures[0]?.signature ?? null,

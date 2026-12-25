@@ -9,21 +9,22 @@
  */
 import type { Language } from '$lib/i18n';
 import {
-	aggregatePhonation,
 	fractionToNumber,
 	pitchToMidi,
 	spellPitch,
 	hzOf,
 	nearestMidi,
 	type ParsedScore,
+	type PhonationTotals,
 	type Pitch,
 	type VoiceProfileSnapshot,
+	type VowelForEvent,
 } from '@ilya/score-parser';
 import { secondsPerQuaver, type SecondsFigure } from './seconds';
 import type { InsightsModel } from './insights';
+import type { PassaggioZones } from './phonation-section';
 import type { NoteFacts } from './comments';
 import { VOWELS } from '$lib/voice/engine/types';
-import type { VowelForEvent } from '@ilya/score-parser';
 import { barNamer, type BarName } from './bar-name';
 
 // ── The thresholds, each in one place ────────────────────────────────
@@ -49,14 +50,13 @@ export const KEY_SEARCH_WINDOW = 6;
 // ── Shares ───────────────────────────────────────────────────────────
 
 /** Share of phonation at or above the primo (the zones' "between" and "above"), or null without both passaggi. */
-export function shareAtOrAbovePrimo(model: Pick<InsightsModel, 'phonation'>): number | null {
-	const z = model.phonation.zones;
+export function shareAtOrAbovePrimo(z: PassaggioZones | null): number | null {
 	return z ? z.between + z.above : null;
 }
 
 /** Share of phonation above the secondo, or null without both passaggi. */
-export function shareAboveSecondo(model: Pick<InsightsModel, 'phonation'>): number | null {
-	return model.phonation.zones?.above ?? null;
+export function shareAboveSecondo(z: PassaggioZones | null): number | null {
+	return z?.above ?? null;
 }
 
 /** A share as a whole percent. */
@@ -195,8 +195,7 @@ export interface VowelTurns {
  * (2020) Figure 4.2, every vowel printed and an unsung one at zero (Dann
  * 2026-09-24 09:53); a vowel outside `VOWELS` follows, most time first.
  */
-export function vowelTurns(score: ParsedScore, profile: VoiceProfileSnapshot, vowelForEvent: VowelForEvent): VowelTurns | null {
-	const totals = aggregatePhonation(score, { vowelForEvent });
+export function vowelTurns(score: ParsedScore, profile: VoiceProfileSnapshot, totals: PhonationTotals): VowelTurns | null {
 	if (!totals.byPitchByVowel) return null;
 	const pricing = secondsPerQuaver(score);
 	const time = new Map<string, number>();
