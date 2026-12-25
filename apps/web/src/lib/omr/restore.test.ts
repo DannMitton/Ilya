@@ -3,7 +3,7 @@
  * homr is not run here; `read` stands in for `readScan`.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { isCurrent, restoreScan } from './restore';
+import { isCurrent, restoreScan, restoreStoredScan, type RestoreHooks } from './restore';
 import { READER_STAMP, type KeptReading } from './stamp';
 import type { OmrReadResult } from './homr-reader';
 
@@ -64,5 +64,57 @@ describe('restoreScan', () => {
 		expect(isCurrent(kept, 'a')).toBe(true);
 		expect(isCurrent(kept, 'b')).toBe(false);
 		expect(isCurrent(null, 'a')).toBe(false);
+	});
+});
+
+describe('restoreStoredScan: a scan read again behind the song it was saved as', () => {
+	const older: KeptReading = { musicXml: '<older/>', stamp: 'an-earlier-reader' };
+	/** What reached the page, in order. */
+	function page(over: Partial<RestoreHooks> = {}) {
+		const log: string[] = [];
+		const hooks: RestoreHooks = {
+			busy: () => {},
+			show: async (f) => (log.push(`show ${await f.text()}`), true),
+			settled: async () => void log.push('settled'),
+			stale: () => false,
+			leave: () => void log.push('leave'),
+			ingest: async (f, before) => (log.push(`ingest ${await f.text()} before ${before}`), true),
+			fail: () => void log.push('fail'),
+			keep: (r) => void log.push(`keep ${r.musicXml}`),
+			...over,
+		};
+		const wait = { begin: vi.fn(), progress: vi.fn(), complete: vi.fn(), cancel: vi.fn() };
+		return { log, hooks, wait };
+	}
+	const failing = async (): Promise<OmrReadResult> => ({ ok: false, error: 'engine_missing', log: '' });
+
+	it('shows the kept reading, then puts the new one in its place, and keeps it', async () => {
+		const { log, hooks, wait } = page();
+		await restoreStoredScan(scan, 'pdf', older, hooks, homr('<newer/>'), wait);
+		expect(log).toEqual(['show <older/>', 'settled', 'ingest <newer/> before <older/>', 'keep <newer/>']);
+		expect(wait.begin).toHaveBeenCalledWith(true);
+	});
+	it('leaves the kept reading where the read fails, or gives no score', async () => {
+		vi.spyOn(console, 'error').mockImplementation(() => {});
+		const a = page();
+		await restoreStoredScan(scan, 'pdf', older, a.hooks, failing, a.wait);
+		expect(a.log).toEqual(['show <older/>', 'leave']);
+		const b = page({ ingest: async () => false });
+		await restoreStoredScan(scan, 'pdf', older, b.hooks, homr('<newer/>'), b.wait);
+		expect(b.log).toEqual(['show <older/>', 'settled', 'leave']);
+	});
+	it('says the read failed where there was no reading to show', async () => {
+		const { log, hooks, wait } = page();
+		await restoreStoredScan(scan, 'pdf', null, hooks, failing, wait);
+		expect(log).toEqual(['fail']);
+		expect(wait.begin).toHaveBeenCalledWith(false);
+	});
+	it('puts nothing on the page, and keeps nothing, once the singer has moved on', async () => {
+		let stale = false;
+		const { log, hooks, wait } = page({ stale: () => stale });
+		const read = async () => ((stale = true), homr('<newer/>')());
+		await restoreStoredScan(scan, 'pdf', older, hooks, read, wait);
+		expect(log).toEqual(['show <older/>']);
+		expect(wait.complete).not.toHaveBeenCalled();
 	});
 });

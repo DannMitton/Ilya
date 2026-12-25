@@ -37,6 +37,8 @@ The Russian dictionary with stress markings is derived from
 [Kaikki.org](https://kaikki.org/) extractions of
 [English Wiktionary](https://en.wiktionary.org/) and
 [French Wiktionnaire](https://fr.wiktionary.org/).
+The stresses of about 400 further words (`packages/dictionary/src/exact-words.ts`) are read from its
+extraction of [Russian Wiktionary](https://ru.wiktionary.org/), and each entry names its page.
 Per kaikki.org, this data is made available under the same licences as
 Wiktionary: the [Creative Commons Attribution-ShareAlike 4.0 International
 License](https://creativecommons.org/licenses/by-sa/4.0/) and the
