@@ -10,7 +10,7 @@ import { synthFry, SYNTH_SR } from './fry-synth';
 import { runCapture } from './analyze';
 import { extractFormants } from './extract';
 import { closedPhaseF1 } from './closed-phase';
-import { measurePicker } from '../chart/measure-switch';
+import { measurePicker } from '../measure-switch';
 import { readingTake } from '../takes';
 import { crossCheck, extractPath, ladder, L15, L9, scoreCeilings, PATH_DEFAULTS, type CeilingTracks } from './path-extract';
 import type { ExtractTrace } from './extraction';

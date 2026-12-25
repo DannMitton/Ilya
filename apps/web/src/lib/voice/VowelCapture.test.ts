@@ -19,7 +19,7 @@ const html = (props: Record<string, unknown> = {}) =>
 	render(VowelCapture, {
 		props: {
 			session: new StubCaptureSession(), language: 'en', voiceType: 'bass', profile: {}, startVowel: 'i',
-			onCaptured: () => {}, onReturn: () => {}, onClearAll: () => {}, ...props
+			visit: { open: false, sync() {}, resume() {}, destroy() {} }, onCaptured: () => {}, onReturn: () => {}, onClearAll: () => {}, ...props
 		} as never
 	}).body.replace(/&#39;/g, "'");
 const text = (h: string) => h.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ');
@@ -146,7 +146,7 @@ describe('the screen at rest', () => {
 
 	it('speaks the vowel by its name in the live region and shows the bracketed symbol to the eye', () => {
 		const h = html({ profile: pick('i') , startVowel: 'e' });
-		expect(h).toMatch(/class="visually-hidden[^"]*"[^>]*role="status"[^>]*>Ready for the close-e vowel\./);
+		expect(h).toMatch(/class="sr-only[^"]*"[^>]*role="status"[^>]*>Ready for the close-e vowel\./);
 		expect(h).toMatch(/class="cue[^"]*"[^>]*aria-hidden="true"[^>]*>Ready for \[e\]\./);
 	});
 

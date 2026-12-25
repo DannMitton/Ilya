@@ -163,16 +163,13 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 
 	/** The tick (`soft-tick.ts`): its own audio context, made and resumed inside the Start tap; optional, and a failure never blocks the take. */
 	const ticks = createSoftTicks(() => deps.ticks !== false);
-	const prepareTicks = () => ticks.prepare();
-	const closeTicks = () => ticks.close();
-	const tick = () => ticks.tick();
 
-	/** The take line and the sweep's progress, from the clock. One timer runs from the tap to the delivery of the reading. */
 	/** Assigns the take line only when it changed: the hold at the first quarter of Fry, which can last 10 s, would otherwise rewrite an equal value 20 times a second. */
 	function setTake(next: TakeProgress) {
 		if (take && take.part === next.part && take.within === next.within && take.holding === next.holding) return;
 		take = next;
 	}
+	/** The take line and the sweep's progress, from the clock. One timer runs from the tap to the delivery of the reading. */
 	function update(id: number) {
 		if (id !== takeId) return;
 		const now = Date.now();
@@ -205,7 +202,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 	function begin(v: Vowel): boolean {
 		if (destroyed || phase !== 'idle') return false;
 		const id = ++takeId;
-		prepareTicks();
+		ticks.prepare();
 		vowel = v;
 		progress = 0;
 		sessionStarted = false;
@@ -243,7 +240,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		runCountIn((step: CountInStep) => {
 			if (id !== takeId) return;
 			if (step === 'fry') return startListening(id, v);
-			if (step === 'tick') return tick();
+			if (step === 'tick') return ticks.tick();
 			if (step === 'breathe') return enter('breathe', 'capture.cue.breathe');
 			if (step === 'sing') return enter('sing', 'pacifier.singFirst');
 			enter('shape', 'pacifier.pause');
@@ -346,7 +343,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		takeId++;
 		toIdle();
 		if (hadSession) deps.session.cancel();
-		closeTicks();
+		ticks.close();
 	}
 
 	return {
@@ -371,7 +368,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		begin,
 		cancel,
 		endDwell,
-		closeTicks,
+		closeTicks: () => ticks.close(),
 		destroy
 	};
 }

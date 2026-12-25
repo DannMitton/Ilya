@@ -24,24 +24,24 @@
 	import { createCaptureRitual, GLIDE_MS, type RitualCue } from './capture-ritual.svelte';
 	import TakeLine from './TakeLine.svelte';
 	import { TAKE_PART_IDS, TAKE_WEIGHTS } from './take-line';
-	import { createVisit, leaveScreen, type Visit } from './visit';
+	import type { Visit } from './visit';
 	import MicBefore from './MicBefore.svelte';
 	import { primeAtTap, type MicPermission } from './mic-permission';
 	import { resetScrollAncestors } from './scroll-top';
-	import { finishEarlyState, finishEarlyText, vowelList } from './chart/finish-early';
+	import { finishEarlyState, finishEarlyText, vowelList } from './finish-early';
 	import { spokenName } from './vowel-names';
 	import FrSym from './FrSym.svelte';
 	import VowelChart from './chart/VowelChart.svelte';
 	import { buildChartModel } from './chart/model';
 	import { readingListRows } from './chart/readings';
-	import { nextVowel } from './chart/tour';
+	import { nextVowel } from './tour';
 	import { zoomTarget, type View } from './chart/geometry';
 	import { createViewMotion } from './chart/view-motion';
 	import { creditLine } from './chart/drawings';
 	import SagittalDrawing from './chart/SagittalDrawing.svelte';
 	import { failedTake, readingTake, type TakeRecord, type TakeVisibility } from './takes';
 	import {
-		GLYPH_NUDGE, bracket, buttonLabel, buttonStates, cueText, firstTimeExplanation, hintText, hintsFor, idleCue, mainButton, staysAfterTake, stopLabel, tapEffect, clearTapEffect, focusFromDwell
+		GLYPH_NUDGE, bracket, buttonLabel, buttonStates, cueText, firstTimeExplanation, hintText, hintsFor, mainButton, staysAfterTake, stopLabel, tapEffect, clearTapEffect, cueShown
 	} from './chart/screen-logic';
 
 	let {
@@ -50,15 +50,13 @@
 		voiceType,
 		profile,
 		startVowel,
-		pass,
 		onCaptured,
 		onTake,
 		onReturn,
 		onClearAll,
 		onLeave,
 		savedComplete = false,
-		takeoverVisible = true,
-		visit: sharedVisit = undefined,
+		visit,
 		onVisitHooks
 	}: {
 		session: CaptureSession;
@@ -68,8 +66,6 @@
 		profile: Partial<Record<Vowel, CalibratedFormant>>;
 		/** The vowel the screen opens on. */
 		startVowel: Vowel;
-		/** A list to walk, then return to the summary (a re-take from the summary). Absent: Ilya's order. */
-		pass?: Vowel[];
 		onCaptured: (vowel: Vowel, formant: CalibratedFormant) => void;
 		/** Every take's record, for the voice's take record (Step 5; written for every singer). */
 		onTake?: (record: TakeRecord) => void;
@@ -81,14 +77,12 @@
 		onLeave?: () => void;
 		/** The voice already has a complete profile saved, so leaving loses nothing. */
 		savedComplete?: boolean;
-		/** Whether the takeover this screen sits in is showing. The microphone is held open only while it is (`visit.ts`). */
-		takeoverVisible?: boolean;
 		/**
 		 * The wizard's one visit, which spans the test fry and this screen, so the microphone is announced once on a first journey and a
-		 * remount of this screen (`captureKey`) does not close and reopen it. When given, this screen creates no helper of its own, never syncs or destroys the
-		 * shared one (the wizard does), and hands the wizard the two things only it can do: end a take, and close the tick context.
+		 * remount of this screen (`captureKey`) does not close and reopen it. This screen never syncs or destroys it (the wizard does), and hands the
+		 * wizard the two things only it can do: end a take, and close the tick context.
 		 */
-		visit?: Visit;
+		visit: Visit;
 		/** Hands the wizard this screen's hooks (one object, for the screen's life), and on unmount passes the same object back with `null` so the wizard clears only its own: a remount mounts the new screen before the old one unmounts. */
 		onVisitHooks?: (hooks: { endTake(): void; closeTicks(): void } | null, was?: { endTake(): void; closeTicks(): void }) => void;
 	} = $props();
@@ -104,8 +98,6 @@
 	let listOpen = $state(false);
 	/** Whether a take has begun on this screen: the first-time explanation shows until one has. */
 	let tookAny = $state(false);
-	/** A pass ended with the last capture: return to the summary when the landing is over. */
-	let returnWhenIdle = $state(false);
 	let reducedMotion = $state(false);
 	/** The microphone's permission, read by `MicBefore`. Not `granted`, and this visit has not asked: Start asks inside the tap. */
 	let micState = $state<MicPermission>('pending');
@@ -152,17 +144,9 @@
 		}
 	});
 
-	// The microphone is open once per visit to this screen: while it is mounted and the takeover is showing (Step 1).
-	const shared = untrack(() => sharedVisit);
-	const visit = shared ?? createVisit({
-		session: untrack(() => session),
-		endTake: () => ritual.cancel(),
-		closeTicks: () => ritual.closeTicks(),
-		wanted: () => takeoverVisible
-	});
+	// What the wizard's visit asks of this screen when it closes (Back, or the page hidden).
 	const hooks = { endTake: () => ritual.cancel(), closeTicks: () => ritual.closeTicks() };
-	if (shared) untrack(() => onVisitHooks?.(hooks));
-	$effect(() => { if (!shared) visit.sync(); });
+	untrack(() => onVisitHooks?.(hooks));
 
 	/** The ritual has just set its cue for the take that ended: keep it on the screen if the singer needs to read it, else let the invitation take over. */
 	function keepNotice() {
@@ -172,16 +156,14 @@
 	/** After a take that ended with a reading: carry on from the vowel just sung, and wait. Nothing starts by itself. */
 	function advanceFrom(v: Vowel) {
 		const after = new Set<Vowel>([...sungSet, v, ...skipped]);
-		let next = nextVowel(after, v, pass);
+		let next = nextVowel(after, v);
 		// Once every other vowel the tour asks for is recorded, the skipped core vowels come back.
 		const back = skipped.filter((x) => x !== v);
 		if (back.length > 0 && (next === null || (CORE_VOWELS.every((c) => after.has(c)) && !CORE_VOWELS.includes(next)))) {
 			next = back[0];
 			skippedReturned = true;
 		}
-		if (next !== null) pendingSelected = next;
-		else if (pass && !notice) returnWhenIdle = true; // a take that leaves a notice to read (a rollback, an uncertain reading) stays until the singer returns
-		// all ten sung, no pass: the screen rests where it is
+		if (next !== null) pendingSelected = next; // with all ten sung, the screen rests where it is
 	}
 
 	// ── The chart's view: it rests on the focused vowel and glides on every change of focus (N.203 Step 4) ────────
@@ -219,23 +201,18 @@
 		return () => {
 			mq.removeEventListener('change', change);
 			motion.stop();
-			if (shared) { ritual.destroy(); ritual.closeTicks(); onVisitHooks?.(null, hooks); } // the wizard's visit outlives this screen
-			else leaveScreen(visit, ritual); // the ritual ends silently, then the visit closes: no CANCELLED take record is written on the way out
+			// Silent, unlike `cancel()`: by now another voice may be active, and a CANCELLED take must not land in its record.
+			ritual.destroy();
+			onVisitHooks?.(null, hooks);
 		};
 	});
 
-	// The selection moves when the landing is over, and a pass that has run out returns to the summary then.
+	// The selection moves when the landing is over.
 	$effect(() => {
 		if (ritual.phase === 'idle' && pendingSelected !== null) {
 			selected = pendingSelected;
 			pendingSelected = null;
 			wide = false;
-		}
-	})
-	$effect(() => {
-		if (returnWhenIdle && ritual.phase === 'idle') {
-			returnWhenIdle = false;
-			onReturn();
 		}
 	});
 
@@ -248,15 +225,14 @@
 	// During intake the chart draws no hollow dot, yet every vowel she has not recorded still reads "not yet recorded" where the
 	// chart has zones; once personal, a vowel with a hollow dot reads "synthetic value".
 	const states = $derived(buttonStates(sungSet, !personalNow && model.zones.length > 0 ? undefined : new Set(model.placeholders.map((p) => p.vowel))));
-	const cue = $derived(running && ritual.phase !== 'asking' ? cueText(ritual.cue, language) : cueText(notice ?? idleCue(selected, sungSet), language));
+	const cue = $derived(cueText(cueShown(ritual, notice, selected, sungSet), language));
 	const hint = $derived(hintText(hintsFor({ active, confirmingClear, selected, sung: sungSet, voiceType, zoned: new Set(model.zones.map((z) => z.vowel)) }), language));
 	const main = $derived(mainButton(running, sungSet, selected, language));
 	const showExplain = $derived(!tookAny && sungSet.size === 0);
 	/** The vowel the chart and the readout are about: the take's, while one is running or landing; else the selection. */
 	const subject = $derived(ritual.vowel ?? selected);
-	const reading = $derived(profile[subject]);
-	/** The readout shows at rest and in the landing, and not while a notice is being read: the cue then has the whole row (Step 7, the pause line on a phone). */
-	const showReading = $derived((ritual.phase === 'idle' || ritual.phase === 'landing') && !!reading && !(ritual.phase === 'idle' && notice));
+	/** The readout: at rest and in the landing, and not while a notice is being read, when the cue has the whole row. */
+	const reading = $derived(active || (ritual.phase === 'idle' && notice) ? undefined : profile[subject]);
 	const hz = $derived(t('calib.common.hz', language));
 	const takeParts = $derived(TAKE_PART_IDS.map((id) => ({ id, label: tv(`capture.part.${id}`, language), weight: TAKE_WEIGHTS[id] })));
 
@@ -274,20 +250,18 @@
 		visit.resume(); // the Start tap is a gesture: a context the system suspended between takes resumes here
 		ritual.begin(v);
 	}
+	/** A tap on the chart, clear of every dot: the focus stays, and the view goes wide. */
+	function tapClear() {
+		if (clearTapEffect(ritual.phase) === 'widen') wide = true;
+	}
 	/** A tap focuses a vowel and never records (Dann 2026-11-15 19:23). During a take it does nothing; during the dwell on a new dot it ends the dwell at once (DESK DEFAULT). */
-	function tapVowel(v: Vowel | null) {
-		if (v === null) {
-			if (clearTapEffect(ritual.phase) === 'widen') wide = true; // a tap clear of every dot: the focus stays, the view goes wide
-			return;
-		}
+	function tapVowel(v: Vowel) {
 		const effect = tapEffect(ritual.phase);
 		if (effect === 'ignore') return;
 		wide = false; // a dot or a chip, including the vowel already selected, brings the view back in
 		if (effect === 'endDwellAndFocus') {
 			ritual.endDwell();
-			// The dwell's queued moves go with it: the next vowel and, at the end of a re-take pass, the return to the summary.
-			({ selected, pendingSelected, returnWhenIdle } = focusFromDwell(v));
-			return;
+			pendingSelected = null; // the vowel Ilya's order would have moved to goes with the dwell
 		}
 		selected = v;
 	}
@@ -329,7 +303,7 @@
 		misses = { ...misses, [v]: 0 };
 		stuck = null;
 		notice = null;
-		const next = nextVowel(new Set<Vowel>([...sungSet, ...skipped]), v, pass);
+		const next = nextVowel(new Set<Vowel>([...sungSet, ...skipped]), v);
 		if (next !== null) selected = next;
 	}
 	function tryStuckAgain() {
@@ -350,7 +324,7 @@
 	}
 	const coreToGo = $derived(CORE_VOWELS.filter((c) => !isSung(profile[c])).length);
 
-	/** The quiet control at the foot, from the fifth core vowel (`isPersonal`, `engine/sung.ts`) to the ninth recorded, at rest: what it offers and what it says (`chart/finish-early.ts`). */
+	/** The quiet control at the foot, from the seventh core vowel (`isPersonal`, `engine/sung.ts`) to the ninth recorded, at rest: what it offers and what it says (`finish-early.ts`). */
 	const finishWords = $derived.by(() => {
 		const state = ritual.phase === 'idle' && isPersonal(profile) && !finished ? finishEarlyState(profile, voiceType) : null;
 		return state ? finishEarlyText(state, language) : null;
@@ -363,7 +337,7 @@
 
 <div class="capture" bind:this={root}>
 	<!-- The cue, spoken: the vowel by its name, never the bare glyph (§4.6). The eye reads the bracketed symbol below. -->
-	<p class="visually-hidden" role="status" aria-live="polite">{cue.ear}</p>
+	<p class="sr-only" role="status" aria-live="polite">{cue.ear}</p>
 
 	<header class="head">
 		<h2>{tv('capture.title', language)}</h2>
@@ -378,7 +352,7 @@
 		<div class="glyph-words">
 			<p class="vowel-name">{spokenName(selected, language)}</p>
 			<p class="credit">{creditLine(selected, language)}</p>
-			{#if showReading && reading && !hiding}
+			{#if reading}
 				<div class="readout" aria-hidden="true">
 					<div class="readout-line"><FrSym n={1} /><span>{Math.round(reading.f1)} {hz}</span></div>
 					<div class="readout-line">
@@ -460,7 +434,7 @@
 		{#if hiding}
 			<p class="hidden-note">{tv('capture.hidden', language)}</p>
 		{:else}
-			<VowelChart {model} {view} {language} active={running ? subject : null} onFocus={tapVowel} />
+			<VowelChart {model} {view} {language} active={running ? subject : null} onFocus={tapVowel} onClear={tapClear} />
 		{/if}
 	</div>
 
@@ -487,7 +461,7 @@
 								<circle cx="6" cy="6" r={r.kind === 'sung' ? 4.5 : 4} class={r.kind === 'sung' ? 'mark-sung' : 'mark-placed'} />
 							</svg>
 							<span class="row-sym" aria-hidden="true">{r.vowel}</span>
-							<span class="visually-hidden">{buttonLabel(r.vowel, r.kind, false, language, personalNow)}</span>
+							<span class="sr-only">{buttonLabel(r.vowel, r.kind, false, language, personalNow)}</span>
 						</th>
 						<td><span class="num">{r.fR1.hzText} {hz}</span> <span class="note">{r.fR1.text}</span></td>
 						<td>
@@ -547,17 +521,6 @@
 		text-align: left;
 		color: var(--ink-primary);
 		font-family: var(--font-sans);
-	}
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		margin: -1px;
-		overflow: hidden;
-		clip: rect(0 0 0 0);
-		white-space: nowrap;
-		border: 0;
 	}
 	.head {
 		display: flex;

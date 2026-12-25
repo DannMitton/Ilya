@@ -1,6 +1,6 @@
 /**
  * A CaptureSession with no microphone: timers and made-up numbers, so that the
- * capture screens can be driven in a browser test (`chart/stub-switch.ts` puts it
+ * capture screens can be driven in a browser test (`capture-session.ts` puts it
  * in, never in a singer's build). It scripts each outcome a screen must show.
  *
  * The formant values are illustrative: NOT measured, and NOT Mitton (2020)'s

@@ -10,10 +10,10 @@
  * The query knows nothing of an operating system's own dialogue (macOS asks the first time a browser uses the microphone), so the line
  * cannot promise one prompt; it says what the page knows.
  *
- * THE STUB: under `?capture=stub` (development server only, `chart/stub-switch.ts`) the answer is `granted`, so the browser tests that use the
+ * THE STUB: under `?capture=stub` (development server only, `capture-session.ts`) the answer is `granted`, so the browser tests that use the
  * stub see the screens as a granted singer does, and need no edit.
  */
-import { captureStubOn } from './chart/stub-switch';
+import { captureStubOn } from './capture-session';
 
 export type MicPermission = 'pending' | 'granted' | 'prompt' | 'denied' | 'unknown';
 

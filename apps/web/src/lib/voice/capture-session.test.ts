@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { captureSessionFor, captureStubOn } from './stub-switch';
-import { StubCaptureSession } from '../engine/stub';
-import { LiveCaptureSession } from '../engine/live';
+import { captureSessionFor, captureStubOn } from './capture-session';
+import { StubCaptureSession } from './engine/stub';
+import { LiveCaptureSession } from './engine/live';
 
 afterEach(() => vi.unstubAllGlobals());
 

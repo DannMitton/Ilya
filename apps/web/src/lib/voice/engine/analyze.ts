@@ -19,7 +19,7 @@ import { extractPath } from './path-extract';
  * alone, by a ladder of ceilings (`path-extract.ts`), so no vowel, no voice type, and no other singer's values reach into the measurement
  * (Dann 2026-11-13, `docs/memory/PRODUCT.md`, "ILYA ENCOUNTERS THE VOICE AS IT IS"). `shipped` is the picker the app used until then: it looks for the asked vowel's expected peaks
  * (`extract.ts`, `MITTON`), and `?measure=shipped` selects it. `open` takes no vowel (`open-extract.ts`), and `?measure=open` selects it
- * (`chart/measure-switch.ts`). Every reading carries the picker that took it, `picker: 'shipped' | 'open' | 'path'`.
+ * (`measure-switch.ts`). Every reading carries the picker that took it, `picker: 'shipped' | 'open' | 'path'`.
  */
 export type Picker = 'shipped' | 'open' | 'path';
 

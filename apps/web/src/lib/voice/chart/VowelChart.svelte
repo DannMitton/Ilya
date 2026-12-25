@@ -21,15 +21,18 @@
 		view,
 		language,
 		active = null,
-		onFocus
+		onFocus,
+		onClear
 	}: {
 		model: ChartModel;
 		view: View;
 		language: Language;
 		/** The vowel being measured: its zone takes a deeper saturation. */
 		active?: Vowel | null;
-		/** A tap focuses the vowel whose dot is nearest, within the tap radius; a tap clear of every dot answers null (`tap.ts`). Absent: the chart takes no taps. */
-		onFocus?: (vowel: Vowel | null) => void;
+		/** A tap within the tap radius of a dot: the vowel whose dot is nearest (`tap.ts`). */
+		onFocus?: (vowel: Vowel) => void;
+		/** A tap clear of every dot. */
+		onClear?: () => void;
 	} = $props();
 
 	// The chart scales to the width it is given, so a symbol sized in its own units shrinks on a phone. The grid's numbers and the axis words are sized
@@ -39,12 +42,13 @@
 
 	/** A tap (a `click`, never `pointerdown` or `touchstart`: the chart sits where a thumb scrolls, and a scroll that starts on it must not change the focus). */
 	function tapped(ev: MouseEvent) {
-		if (!onFocus) return;
 		const box = (ev.currentTarget as SVGRectElement).ownerSVGElement!.getBoundingClientRect();
 		const p = chartPoint(ev.clientX, ev.clientY, box, CHART_W, CHART_H);
 		if (!p) return;
 		// Read against the view as it stands at this instant: it may be mid-glide. The radius is in CSS pixels, so it is turned into chart units here, where the box is known.
-		onFocus(vowelForTap(p.x, p.y, view, CHART_W, CHART_H, model.zones, model.sung, model.placeholders, TAP_RADIUS_PX / chartScale(box, CHART_W, CHART_H)));
+		const vowel = vowelForTap(p.x, p.y, view, CHART_W, CHART_H, model.zones, model.sung, model.placeholders, TAP_RADIUS_PX / chartScale(box, CHART_W, CHART_H));
+		if (vowel) onFocus?.(vowel);
+		else onClear?.();
 	}
 </script>
 

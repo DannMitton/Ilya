@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import type { Vowel } from '../engine/types';
-import { TOUR_HARDEST, TOUR_ORDER, TOUR_SEVEN, nextVowel } from './tour';
+import type { CalibratedFormant, Vowel } from './engine/types';
+import { capturedReading } from './captured-reading.support';
+import { TOUR_HARDEST, TOUR_ORDER, TOUR_SEVEN, firstVowel, nextVowel } from './tour';
 
 describe('Ilya’s linear order', () => {
 	it('is the seven, then the three hardest, and matches the wizard’s lists', () => {
@@ -51,16 +52,13 @@ describe('after a manual pick, Ilya carries on from the singer’s lead', () => 
 	});
 });
 
-describe('a pass', () => {
-	it('walks the given list after the last vowel, then returns null', () => {
-		const pass: Vowel[] = ['e', 'o', 'ʌ'];
-		expect(nextVowel(TOUR_ORDER, null, pass)).toBe('e');
-		expect(nextVowel(TOUR_ORDER, 'e', pass)).toBe('o');
-		expect(nextVowel(TOUR_ORDER, 'o', pass)).toBe('ʌ');
-		expect(nextVowel(TOUR_ORDER, 'ʌ', pass)).toBeNull();
-	});
-	it('starts at the first when the last vowel is not in the list, and is null for an empty one', () => {
-		expect(nextVowel([], 'i', ['u', 'o'])).toBe('u');
-		expect(nextVowel([], null, [])).toBeNull();
+describe('where the capture screen opens', () => {
+	const f = capturedReading(300, 1700);
+	const has = (...vs: Vowel[]) => Object.fromEntries(vs.map((v) => [v, f])) as Partial<Record<Vowel, CalibratedFormant>>;
+	it('on the first vowel Ilya’s order lacks, and on [i] with all ten recorded', () => {
+		expect(firstVowel({})).toBe('i');
+		expect(firstVowel(has('i', 'e'))).toBe('ɛ');
+		expect(firstVowel(has('i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u'))).toBe('ɨ');
+		expect(firstVowel(has(...TOUR_ORDER))).toBe('i');
 	});
 });

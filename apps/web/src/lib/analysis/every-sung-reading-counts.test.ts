@@ -11,7 +11,7 @@ import { VOWELS } from '$lib/voice/engine/types';
 import { resolveVowelValues } from '$lib/voice/engine/resolve-values';
 import { checkPlausibility, keepReading } from '$lib/voice/engine/plausibility';
 import { computeZones } from '$lib/voice/chart/zones';
-import { finishEarlyState } from '$lib/voice/chart/finish-early';
+import { finishEarlyState } from '$lib/voice/finish-early';
 import { summaryRows } from '$lib/voice/chart/readings';
 import { usableReadingCount } from '$lib/voice/profileStore';
 import { isSung } from '$lib/voice/engine/sung';

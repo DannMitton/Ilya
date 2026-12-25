@@ -11,7 +11,7 @@
     "apps/web/src/lib/score/Loupe.svelte": 2888,
     "apps/web/src/lib/components/Drawer/InspectorPanel.svelte": 1716,
     "packages/phonology/src/engine.ts": 57,
-    "apps/web/src/lib/voice/CalibrationWizard.svelte": 930,
+    "apps/web/src/lib/voice/CalibrationWizard.svelte": 616,
     "apps/web/src/lib/components/Drawer/Drawer.svelte": 1923,
     "apps/web/src/lib/melody/MarkupPane.svelte": 1071,
     "apps/web/src/lib/score/pairings.ts": 37,
@@ -126,7 +126,7 @@
     {
       "file": "apps/web/src/lib/voice/engine/capture-file.ts",
       "importedOnlyBy": [
-        "apps/web/src/lib/voice/chart/stub-switch.ts",
+        "apps/web/src/lib/voice/capture-session.ts",
         "apps/web/src/lib/voice/engine/live.ts"
       ],
       "why": "The recorder is for the desk. No other file may bring it into the app."

@@ -74,7 +74,7 @@ const QUIET_S = 1.0;
  */
 const QUIET_SETTLE_S = 0.25;
 export class LiveCaptureSession implements CaptureSession {
-	/** Which picker reads the take: `path` unless the address says `?measure=shipped` or `?measure=open` (`chart/measure-switch.ts`). */
+	/** Which picker reads the take: `path` unless the address says `?measure=shipped` or `?measure=open` (`measure-switch.ts`). */
 	constructor(private readonly picker: Picker = 'path') {}
 	/** Generation counter: every async continuation checks it, so a cancel or a
 	 * superseding start silences the callbacks of the run before. */

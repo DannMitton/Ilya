@@ -155,7 +155,7 @@ describe('MicBefore on both screens', () => {
 	it('sits after the readiness intro on the `before` state, and after the Start row on the capture screen', () => {
 		const wizard = src('./CalibrationWizard.svelte');
 		expect(wizard).toMatch(/\{T\('calib\.readiness\.intro'\)\}<\/p> <MicBefore session=\{captureSession\} \{language\} place="readiness" \/>/);
-		const before = wizard.slice(wizard.indexOf("{#if readinessStep === 'before'}"), wizard.indexOf('{:else if fryRunning}'));
+		const before = wizard.slice(wizard.indexOf("{#if fry.step === 'before'}"), wizard.indexOf('{:else if fry.running}'));
 		expect(before).toContain('<MicBefore');
 		const capture = src('./VowelCapture.svelte');
 		const actionsEnd = capture.indexOf('</div>', capture.indexOf('<div class="actions">'));

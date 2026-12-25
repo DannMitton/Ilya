@@ -4,10 +4,10 @@
  * microphone. A production build replaces `import.meta.env.DEV` with false and drops this, as `engine/capture-file.ts` does for its
  * own switch. A test scripts a take through `window.__ilyaStubNext`, an array of outcomes taken one per take.
  */
-import { StubCaptureSession, type StubOutcome, type StubReadinessOutcome } from '../engine/stub';
-import { LiveCaptureSession } from '../engine/live';
-import type { CaptureSession } from '../engine/session';
-import { captureFileEnabled, mountRecorderPanel } from '../engine/capture-file';
+import { StubCaptureSession, type StubOutcome, type StubReadinessOutcome } from './engine/stub';
+import { LiveCaptureSession } from './engine/live';
+import type { CaptureSession } from './engine/session';
+import { captureFileEnabled, mountRecorderPanel } from './engine/capture-file';
 import { measurePicker } from './measure-switch';
 
 const here = (): string => (typeof location === 'undefined' ? '' : location.search);

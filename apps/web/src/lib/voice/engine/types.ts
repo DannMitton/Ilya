@@ -14,7 +14,7 @@ import type { Pitch } from '@ilya/score-parser';
  *
  * The type is derived from the list, so the two cannot differ. This is Grayson's
  * inventory order, and rows and lists follow it; the order the tour asks for them
- * in is `TOUR_ORDER` (`chart/tour.ts`).
+ * in is `TOUR_ORDER` (`tour.ts`).
  */
 export const VOWELS = ['i', 'e', 'ɪ', 'ɨ', 'ɛ', 'a', 'ɑ', 'ʌ', 'o', 'u'] as const;
 

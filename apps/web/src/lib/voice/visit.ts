@@ -2,10 +2,8 @@
  * THE VISIT HELPER (Dann 2026-11-16 00:44: "keep the microphone open for as long as you are on the screen with the ten vowels, and close it when you leave"). One rule, in one place: the microphone is held open exactly while the screen wants it AND the
  * page is visible. Chrome on iOS then announces it once per visit, not once per take.
  *
- * It takes the session, a way to end a take, a way to close the take's tick context, and a `wanted()` predicate. The capture screen's
- * predicate is "the takeover is visible" (the screen is mounted for as long as the helper lives). LANE 60 widens the predicate where it
- * creates its own helper, so one visit spans the test fry and the first vowel (the microphone is then announced once on a first
- * journey); it does not re-implement the rule.
+ * It takes the session, a way to end a take, a way to close the take's tick context, and a `wanted()` predicate. The wizard makes the one helper, and
+ * wants the microphone from the test fry's Start to the last vowel, so it is announced once on a first journey.
  *
  * When wanted turns false: the take ends first (nothing is kept), then the session's visit closes, then the tick's context closes.
  * When it turns true: the visit opens. `resume()` is for the Start tap, a user gesture: it opens the visit again (idempotent) and resumes
@@ -84,14 +82,4 @@ export function createVisit(deps: VisitDeps): Visit {
 			close();
 		}
 	};
-}
-
-/**
- * What the capture screen does when it unmounts (follow-up fix 7). The ritual ends first, silently (`destroy()` fires no event), and the visit closes after:
- * `visit.destroy()` ends a take through `ritual.cancel()`, which reports a CANCELLED take, and an unmounting screen may already belong to another voice, so a
- * take record written then could land on the wrong voice. Closing the visit with Back keeps the cancel as built: that is the same voice and the same screen.
- */
-export function leaveScreen(visit: Visit, ritual: { destroy(): void }): void {
-	ritual.destroy();
-	visit.destroy();
 }

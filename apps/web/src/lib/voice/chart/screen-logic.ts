@@ -112,19 +112,10 @@ export function tapEffect(phase: RitualPhase): 'focus' | 'endDwellAndFocus' | 'i
 
 /**
  * What a tap clear of every dot does (N.204 item 6): at rest it widens the view to all ten; in the landing and during a take it does nothing, so a stray tap
- * neither ends the dwell (which would send the screen to the summary at once, the hazard `focusFromDwell`'s comment names) nor moves the queue. DESK DEFAULT.
+ * neither ends the dwell nor moves the queue. DESK DEFAULT.
  */
 export function clearTapEffect(phase: RitualPhase): 'widen' | 'ignore' {
 	return phase === 'idle' ? 'widen' : 'ignore';
-}
-
-/**
- * What a tap on a vowel during the dwell leaves behind (follow-up fix 4): the focus is the tapped vowel, and both things the dwell had queued are cleared, the
- * vowel Ilya's rule would have moved to, and the return to the summary that ends a re-take pass. Cleared together, so the screen does not leave under a
- * singer who has just chosen a vowel.
- */
-export function focusFromDwell(tapped: Vowel): { selected: Vowel; pendingSelected: null; returnWhenIdle: false } {
-	return { selected: tapped, pendingSelected: null, returnWhenIdle: false };
 }
 
 /** What the secondary button reads: Stop while a take runs, "Clear all" once Start over is tapped, "Start over" otherwise. */
@@ -146,6 +137,11 @@ export function cueText(cue: RitualCue, language: Language): { eye: string; ear:
 export function idleCue(selected: Vowel, sung: ReadonlySet<Vowel>): RitualCue {
 	if (sung.size === VOWELS.length) return { key: 'capture.cue.allTen', vowel: null };
 	return { key: sung.has(selected) ? 'capture.cue.isCaptured' : 'capture.cue.ready', vowel: selected };
+}
+
+/** Whose words the cue says: the take's while one runs (not while the browser asks for the microphone), else the last take's notice, else Ilya's invitation. */
+export function cueShown(ritual: { phase: RitualPhase; cue: RitualCue }, notice: RitualCue | null, selected: Vowel, sung: ReadonlySet<Vowel>): RitualCue {
+	return ritual.phase === 'idle' || ritual.phase === 'asking' ? (notice ?? idleCue(selected, sung)) : ritual.cue;
 }
 
 /** Cues that stay on the screen after a take ends because the singer needs to read them: everything but a plain capture. */

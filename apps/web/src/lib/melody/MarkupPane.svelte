@@ -55,7 +55,7 @@
 	import { singersReading } from '$lib/score/clef-choice';
 	import { t, tv, type Language } from '$lib/i18n';
 	import { isPersonal, isSung, stableCore } from '$lib/voice/engine/sung';
-	import { TOUR_ORDER } from '$lib/voice/chart/tour';
+	import { TOUR_ORDER } from '$lib/voice/tour';
 	import type { Vowel, CalibratedFormant, VoiceCharacteristics } from '$lib/voice/engine/types';
 	import { buildMarkupLegend } from '$lib/melody/legend';
 	import {

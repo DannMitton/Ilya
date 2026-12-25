@@ -6,8 +6,8 @@
 import { describe, expect, it } from 'vitest';
 import { finishEarlyState, finishEarlyText, numberWord, vowelList, type FinishEarly } from './finish-early';
 import { TOUR_SEVEN } from './tour';
-import { VOWELS, type CalibratedFormant, type Vowel } from '../engine/types';
-import { capturedReading } from '../captured-reading.support';
+import { VOWELS, type CalibratedFormant, type Vowel } from './engine/types';
+import { capturedReading } from './captured-reading.support';
 
 const R = (f1: number, f2: number | undefined, extra: Partial<CalibratedFormant> = {}): CalibratedFormant =>
 	capturedReading(f1, f2, { plausibility: 'plausible', ...extra });

@@ -8,7 +8,7 @@ import { describe, it, expect, beforeEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { crc32, zipBytes, takeBase, holdCapture, heldCount, heldZip, clearHeld, setSungVowel, sungVowel, captureFileEnabled, panelFace, panelPickerLine, panelLastTakeLine, panelAddressLine, lastHeldPicker, PANEL_TAB_WIDTH_PX, PANEL_TAB_BOTTOM_PX } from './capture-file';
-import { measurePicker } from '../chart/measure-switch';
+import { measurePicker } from '../measure-switch';
 import { SYNTH_SR, synthFry } from './fry-synth';
 
 const here = (f: string) => join(__dirname, f);
@@ -107,7 +107,7 @@ describe('privacy: nothing leaves the browser', () => {
 
 describe('the recorder is out of every build that does not set the flag', () => {
 	it('each use in live.ts and stub-switch.ts sits behind `__ILYA_RECORDER__ &&` on its own line', () => {
-		for (const f of ['live.ts', '../chart/stub-switch.ts']) {
+		for (const f of ['live.ts', '../capture-session.ts']) {
 			const lines = read(f).split('\n');
 			lines.forEach((l, i) => {
 				if (/^\s*(\/\/|\*|\/\*)/.test(l) || /^import\b/.test(l)) return;
@@ -160,7 +160,7 @@ describe('the recorder panel on a phone (lane 65, Step 3)', () => {
 		expect(code).not.toMatch(/right:12px;bottom:12px/);
 		expect(code).toMatch(/mountRecorderPanel\(picker: Picker = 'path'\)/);
 		expect(code).toMatch(/let panelPicker: Picker = 'path'/);
-		const line = read('../chart/stub-switch.ts').split('\n').find((l) => /mountRecorderPanel\(/.test(l) && !/^\s*(\/\/|\*|import)/.test(l))!;
+		const line = read('../capture-session.ts').split('\n').find((l) => /mountRecorderPanel\(/.test(l) && !/^\s*(\/\/|\*|import)/.test(l))!;
 		expect(line).toMatch(/__ILYA_RECORDER__\s*&&\s*captureFileEnabled\(\)\)\s*mountRecorderPanel\(measurePicker\(search\)\)/);
 	});
 });

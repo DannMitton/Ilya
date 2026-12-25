@@ -166,14 +166,9 @@
 	}
 
 	function fmtDate(iso: string): string {
-		try {
-			return new Date(iso).toLocaleDateString(language === 'fr' ? 'fr-CA' : 'en-CA', {
-				month: 'short',
-				day: 'numeric'
-			});
-		} catch {
-			return '';
-		}
+		const at = new Date(iso);
+		if (Number.isNaN(at.getTime())) return ''; // a damaged date would print as "Invalid Date"
+		return at.toLocaleDateString(language === 'fr' ? 'fr-CA' : 'en-CA', { month: 'short', day: 'numeric' });
 	}
 </script>
 

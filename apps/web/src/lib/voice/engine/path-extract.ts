@@ -1,6 +1,6 @@
 /**
  * The path picker (N.200 plan step P2, `docs/sessions/brief-code-n200-path-picker_r3_2026-11-16.md`, section 3.2). Read by default since lane 64 Step 5:
- * with no `measure` in the address (`chart/measure-switch.ts`). It reads each take from the take alone: no vowel, no voice type, and no table of anyone's values reach it.
+ * with no `measure` in the address (`measure-switch.ts`). It reads each take from the take alone: no vowel, no voice type, and no table of anyone's values reach it.
  * `path-extract.test.ts` reads this file's code and fails on those words.
  *
  * THE METHOD, from the published descriptions (Dann, 2026-11-16 16:46: build from them, never from Praat's code):

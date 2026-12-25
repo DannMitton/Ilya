@@ -1,9 +1,8 @@
 /**
  * THE SEAM between the VOICE pane at rest and the wizard that holds the voices.
  *
- * The voices and every write to them live in `CalibrationWizard.svelte` (`store`). The wizard is mounted whenever Studio is up, so the
- * page can hand the pane one published object and one request. Pure, so the rules are tested here and the wizard (at its line ceiling)
- * carries a line for each.
+ * The voices and every write to them live in `voices.svelte.ts`, which `CalibrationWizard.svelte` makes. The wizard is mounted whenever Studio is up,
+ * so the page can hand the pane one published object and one request.
  *
  * No take-running flag crosses this seam: the takeover stows the whole Drawer content while it is up, so the pane is
  * never on screen beside the capture screen, and every command below that changes the voice ends the flow (`resetFlow`).
@@ -56,11 +55,14 @@ export interface VoiceSeam {
 	setCharacteristic(field: CharacteristicField, pitch: Pitch | undefined): void;
 }
 
-export type Landing = 'welcome' | 'capture' | 'summary';
+/** The wizard's screens. */
+export type WizardPhase = 'welcome' | 'readiness' | 'capture' | 'summary';
+/** The ones a request can land on. */
+export type Landing = Exclude<WizardPhase, 'readiness'>;
 
 /**
  * Where a request lands. `record` opens Welcome for a voice with no stored reading (`hasAnyReadings`, the wizard's own test), else the
- * capture screen on the next vowel Ilya's order has not got (`openTour`, which gives [i] at ten recorded).
+ * capture screen on the next vowel Ilya's order has not got (`firstVowel` in `tour.ts`, which gives [i] at ten recorded).
  */
 export function landingFor(kind: OpenKind, hasReadings: boolean): Landing {
 	if (kind === 'record') return hasReadings ? 'capture' : 'welcome';
@@ -76,6 +78,6 @@ export function landingFor(kind: OpenKind, hasReadings: boolean): Landing {
  * pressed there. It is the ← Back button's own act, and as safe: a take in progress ends, the takeover is put away as it stands, and
  * the vowels recorded so far are there when the singer returns.
  */
-export function requestRefused(phase: string, req: Pick<VoiceRequest, 'phase' | 'fromRest'>): boolean {
+export function requestRefused(phase: WizardPhase, req: Pick<VoiceRequest, 'phase' | 'fromRest'>): boolean {
 	return req.phase !== 'leave' && phase === 'capture' && !req.fromRest;
 }

@@ -15,9 +15,9 @@
  */
 import { vowelList } from '$lib/phrasing';
 import { t, tv, type Language } from '$lib/i18n';
-import { VOWELS, type CalibratedFormant, type Vowel } from '../engine/types';
-import { resolveVowelValues } from '../engine/resolve-values';
-import { isSung } from '../engine/sung';
+import { VOWELS, type CalibratedFormant, type Vowel } from './engine/types';
+import { resolveVowelValues } from './engine/resolve-values';
+import { isSung } from './engine/sung';
 
 export interface FinishEarly {
 	kind: 'work-out' | 'use-recorded';

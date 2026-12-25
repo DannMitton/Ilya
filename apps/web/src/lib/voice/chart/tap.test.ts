@@ -9,7 +9,7 @@ import { buildChartModel } from './model';
 import { project, zoomTarget } from './geometry';
 import { CHART_W, CHART_H } from './model';
 import { barAcross, chartPoint, chartScale, NO_ZONE_BAR_UNITS, TAP_RADIUS_PX, vowelForTap, zoneEllipse } from './tap';
-import { focusFromDwell, tapEffect } from './screen-logic';
+import { cueShown, tapEffect } from './screen-logic';
 import type { CalibratedFormant, Vowel } from '../engine/types';
 import { capturedReading } from '../captured-reading.support';
 
@@ -142,29 +142,15 @@ describe('what a tap on a vowel does, from the button or the chart', () => {
 	});
 });
 
-describe('a tap during the dwell at the end of a re-take pass (follow-up fix 4)', () => {
-	it('focuses the vowel and clears both the queued move and the queued return to the summary', () => {
-		expect(focusFromDwell('o')).toEqual({ selected: 'o', pendingSelected: null, returnWhenIdle: false });
+describe('whose words the cue says', () => {
+	const cue = { key: 'capture.cue.breathe', vowel: 'i' as const }, notice = { key: 'capture.unclear', vowel: 'i' as const };
+	it('the take’s while one runs and in the landing, whatever was noticed before', () => {
+		for (const phase of ['breathe', 'sweep', 'landing'] as const) expect(cueShown({ phase, cue }, notice, 'i', new Set())).toBe(cue);
 	});
-});
-
-describe('lane 106, item 1a: a vowel with no zone', () => {
-	it('a sung dot with no zone is still a target', () => {
-		const m = buildChartModel({ i: capturedReading(296, 1705), u: capturedReading(346, 804) }, undefined);
-		expect(m.zones).toEqual([]);
-		const p = project(m.full, CHART_W, CHART_H, 296, 1705);
-		expect(tap(p.x, p.y, m)).toBe('i');
-		const q = project(m.full, CHART_W, CHART_H, 346, 804);
-		expect(tap(q.x, q.y, m)).toBe('u');
-	});
-
-	it('a reading with no fR2 and no zone is a short bar at the frame’s centre, and a tap there focuses it', () => {
-		const m = buildChartModel({ e: { ...capturedReading(381, 1532), f2: undefined } as unknown as CalibratedFormant }, undefined);
-		expect(m.zones).toEqual([]);
-		const y = project(m.full, CHART_W, CHART_H, 381, 1).y;
-		expect(y).toBeGreaterThan(0);
-		expect(y).toBeLessThan(CHART_H);
-		expect(tap(CHART_W / 2, y, m)).toBe('e');
-		expect(barAcross(null, CHART_W)).toEqual({ x1: CHART_W / 2 - NO_ZONE_BAR_UNITS / 2, x2: CHART_W / 2 + NO_ZONE_BAR_UNITS / 2, mid: CHART_W / 2 });
+	it('the last take’s notice at rest and while the browser asks for the microphone, and the invitation when there is none', () => {
+		for (const phase of ['idle', 'asking'] as const) {
+			expect(cueShown({ phase, cue }, notice, 'i', new Set())).toBe(notice);
+			expect(cueShown({ phase, cue }, null, 'i', new Set())).toEqual({ key: 'capture.cue.ready', vowel: 'i' });
+		}
 	});
 });

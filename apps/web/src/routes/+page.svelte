@@ -129,7 +129,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import VoicePane from '$lib/components/Drawer/VoicePane.svelte';
 	import { recordDoorKey } from '$lib/components/Drawer/voice-pane';
 	import type { VoiceRequest, OpenKind, VoiceSeam } from '$lib/voice/seam';
-	import { finishEarlyState } from '$lib/voice/chart/finish-early';
+	import { finishEarlyState } from '$lib/voice/finish-early';
 	import MetadataFields from '$lib/components/Drawer/MetadataFields.svelte';
 	import {
 		SectionSet,

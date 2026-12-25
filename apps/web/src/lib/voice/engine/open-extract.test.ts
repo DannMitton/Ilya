@@ -9,7 +9,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { synthFry, SYNTH_SR } from './fry-synth';
 import { runCapture } from './analyze';
-import { measurePicker } from '../chart/measure-switch';
+import { measurePicker } from '../measure-switch';
 import { readingTake } from '../takes';
 import type { Vowel } from './types';
 

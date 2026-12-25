@@ -18,7 +18,7 @@ import { fill, vowelList } from '$lib/phrasing';
 import type { AnalyzedScore } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
-import { TOUR_ORDER } from '$lib/voice/chart/tour';
+import { TOUR_ORDER } from '$lib/voice/tour';
 import { isPersonal } from '$lib/voice/engine/sung';
 
 /** The vowels the page uses whose fR1 is a placeholder, in roster order. */
