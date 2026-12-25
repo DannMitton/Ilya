@@ -261,4 +261,6 @@ export const LIBRARY_GLOSSES: Map<string, LibraryGloss> = new Map([
   ['тугой', { en: 'tight, taut', fr: 'tendu, serré' }],
   ['сводить', { en: 'to lead, to avert', fr: 'mener, détourner' }],
   ['носиться', { en: 'to rush, to float', fr: 'courir, flotter' }],
+  ['отстоять', { en: 'to defend', fr: 'défendre' }],
+  ['хватать', { en: 'to grab, to suffice', fr: 'saisir, suffire' }],
 ]);
