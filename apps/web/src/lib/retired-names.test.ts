@@ -28,7 +28,7 @@ import { CONCEPTS, type RetiredWord, type WordSurface } from './names';
  * constant, adds the `guide` surface, and reads every pattern.
  *
  * The ratified Guide passages this file once pinned now live in
- * `insights/ratified-lines.test.ts`, with the Guide pins already there.
+ * `approval/ratified-lines.test.ts`, with the Guide pins already there.
  *
  * METHOD for a Svelte component: read it as source (as `french-italics.test.ts`
  * and `i18n.test.ts` do; rendering is not how this tree tests prose), strip

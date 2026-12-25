@@ -84,7 +84,7 @@ const MARKUP_WITHHELD_COPY: Record<Language, string> = {
  * draws at least one note with a timbre analysis (the condition under which
  * the stave's stems are semantic, `staff-renderer.ts`, `a ? a.timbre === 'close'`),
  * so the footer never explains a mark that is not there. The flags come from
- * the render (`withheldIpa` and `analyzed` in `MarkupPane`), which is the only
+ * the render (`channels.withheldIpa` and `analyzed` in `MarkupPane`), which is the only
  * place that knows.
  *
  * The withheld entry carries its circle, and `PageFooter` draws it from

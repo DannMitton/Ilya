@@ -34,23 +34,18 @@ import {
 	type UnderlayChannels,
 	type VoiceProfileSnapshot,
 } from '@ilya/score-parser';
-import { applyNotationPreferences, type NotationPreferences } from '@ilya/phonology';
 import { verseResolvers } from '$lib/analysis/verse-resolvers';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
 import { mirroredIds } from '$lib/score/word-line';
-import { withPairedVowel, type DrawnUnderlay, type PairingMap } from '$lib/score/pairings';
+import { withPairedVowel } from '$lib/score/pairings';
+import { verseWords, type PlacedWords } from './verse-words';
 import type { EngravingValues } from '$lib/score/engraving';
 import { t, type Language } from '$lib/i18n';
 
 /** What a later verse is built from. */
-export interface VerseBuild {
+export interface VerseBuild extends PlacedWords {
 	profile: VoiceProfileSnapshot;
-	notationPrefs: NotationPreferences;
 	openSyllabification: boolean;
-	/** The placements, every verse's, with what each draws and the notes that draw nothing: MELODY's own, for verse 1 and here alike. */
-	pairings?: PairingMap;
-	drawnUnderlay?: DrawnUnderlay;
-	blankUnderlay?: ReadonlySet<string>;
 }
 
 export interface MelodyPagesInput {
@@ -90,25 +85,7 @@ function laterVerse(score: ParsedScore, lyricNumber: number, place: number, buil
 	const analysed = resolveAdvice(analyzeScore(analysisScore, build.profile, (ev) => vowel({ id: derivedId(ev.id, place), own: ev })));
 	const events: AnalyzedScore['events'] = {};
 	for (const [id, ev] of Object.entries(analysed.events)) events[derivedId(id, place)] = { ...ev, eventId: derivedId(id, place) };
-	const ipa: Record<string, string> = {};
-	const cyr: Record<string, string> = {};
-	const withheld = new Set<string>();
-	for (const ev of view.vocalLine) {
-		const id = derivedId(ev.id, place);
-		// The singer's syllable outranks the reading, its withholding included (R7); its Cyrillic is already in MELODY's own channel.
-		const placed = build.pairings?.[id];
-		if (placed?.kind === 'syllable') {
-			ipa[id] = applyNotationPreferences(build.drawnUnderlay?.[id]?.ipa ?? placed.ipa, build.notationPrefs, true);
-			continue;
-		}
-		if (build.blankUnderlay?.has(id)) continue; // it draws nothing: the empty strings are in MELODY's own channels
-		const sound = resolvers.ipa(ev);
-		if (sound) ipa[id] = applyNotationPreferences(sound, build.notationPrefs, true);
-		const modern = resolvers.cyrillic?.(ev);
-		if (modern !== undefined) cyr[id] = modern;
-		if (resolvers.withheld(ev)) withheld.add(id);
-	}
-	return { events, ipa, cyr, withheld };
+	return { events, ...verseWords(view, resolvers, build, (id) => derivedId(id, place)) };
 }
 
 export function paginateMelody(i: MelodyPagesInput): MelodyPages {

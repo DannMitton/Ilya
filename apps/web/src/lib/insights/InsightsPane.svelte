@@ -22,7 +22,7 @@
 	 * offer (N.164), "Try this key" (N.94 slice 2), and the comments behind
 	 * "more observations" (N.168). None of them prints.
 	 *
-	 * THE ANALYSIS CHAIN IS `MarkupPane`'S, repeated rather than shared, so the
+	 * MELODY and INSIGHTS read one score, `singersReading` in the song's key, so the
 	 * moments here are the marks the score page draws.
 	 */
 	import { flushSync, tick, untrack } from 'svelte';
@@ -47,7 +47,6 @@
 		noteConditions,
 		keyAfterTransposition,
 		pitchToMidi,
-		shiftVocalOctave,
 		type IntakeAnswers,
 		type KeyChoice,
 		type Pitch,
@@ -73,7 +72,7 @@
 	import { phonationHeadline } from '$lib/insights/phonation-headline';
 	import { withSingerTempo } from '$lib/tempo/singer-tempo';
 	import type { OctaveReading, TempoChoice } from '$lib/library/types';
-	import { readingClef } from '$lib/score/clef-choice';
+	import { singersReading } from '$lib/score/clef-choice';
 	import { noScoreBlocks, notesBlock, singerBlocks, type PlacedBlock } from '$lib/insights/singer-blocks';
 	import type { InsightsLinks } from '$lib/insights/links'; import { partFocus } from './part-focus'; // a cut block's clipped copies take no Tab stop (lane 148)
 	import { breakOffsets, lineBoxes } from '$lib/insights/line-breaks';
@@ -163,10 +162,9 @@
 	const parsed = $derived(withSingerTempo(ingested?.result.score ?? null, tempoChoice));
 	/* ROW 47. What the typed range asks for, and what is applied: the singer's
 	   "as written" turns the shift off for this song, and every readout below
-	   follows `octaveShift` with no second switch. */
-	const reading = $derived(readingClef(parsed, adapted.snapshot.range, octaveReading, voiceType?.voiceType));
-	const { suggestedShift, shift: octaveShift } = $derived(reading);
-	const printedReading = $derived(parsed && octaveShift !== 0 ? shiftVocalOctave(parsed, octaveShift) : parsed);
+	   follows `printedReading` with no second switch. */
+	const reading = $derived(singersReading(parsed, adapted.snapshot.range, octaveReading, voiceType?.voiceType));
+	const printedReading = $derived(reading.printedReading);
 	const readingScore = $derived(printedReading && (keyRuler?.draw(printedReading) ?? printedReading));
 	/* A9 (Dann 2026-12-07 22:05): the song as MELODY prints it, every pass with its own verse's words, in one analysis (`sung-reading.ts`).
 	   `sung.score` stands where the chain read the notated score; a one-verse song's is `readingScore` itself. */
@@ -325,7 +323,7 @@
 				pitchOf: commentPitch,
 				phonationHeadline: model.phonation.nothingSung ? null : headlineOf(model.phonation),
 				tempoLink: ontempo ? T('tempo.change') : null,
-				octave: suggestedShift !== 0 ? { shift: suggestedShift < 0 ? -1 : 1, applied: octaveShift !== 0, basis: reading.basis } : null,
+				octave: reading.octaveLine,
 				untrustedLine: untrusted
 					? fill(T(untrusted.length === 1 ? 'insights.phonation.untrustedOne' : 'insights.phonation.untrustedMany'), { measures: untrusted.join(', ') })
 					: null,

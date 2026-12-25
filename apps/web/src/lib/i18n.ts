@@ -559,7 +559,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// N.194 (QUEUE row 152), the Loupe's break button. The pill's labels RULED by Dann 2026-10-21 13:42 and the
 	// undo sentences RATIFIED 20:30 ("yes"); « frontière » is the ratified Guide paragraph's term, « placée » is
 	// adopted from `loupe.undo.placed`, « retirée » from `loupe.undo.cleared`. The reason under an off pill RULED
-	// 2026-10-26 14:56 and RATIFIED 14:57 ("yes"). Pinned in `insights/ratified-lines.test.ts`.
+	// 2026-10-26 14:56 and RATIFIED 14:57 ("yes"). Pinned in `approval/ratified-lines.test.ts`.
 	'loupe.place.breakAfter':      { en: 'Break after this word',        fr: 'Frontière après ce mot' },
 	'loupe.place.breakRemove':     { en: 'Remove break',                 fr: 'Retirer la frontière' },
 	'loupe.place.breakImplied':    { en: 'A break is already implied here.', fr: 'Une frontière est déjà implicite ici.' },
