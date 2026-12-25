@@ -10,20 +10,11 @@
  * because the parser keeps it module-private. Anything a W3C DOM Element or the
  * test mini-DOM satisfies satisfies this.
  */
+import { directChildren, kids, type XmlEl } from './xml-el';
 import type { Articulation, FermataInfo, ParseWarning, SlurEnd, VocalLineEvent } from './types';
 
 /** A7 (N.190): what one note prints for its accidental, as `VocalLineEvent.accidentalDisplay.print` holds it. */
 export type PrintedAccidental = NonNullable<NonNullable<VocalLineEvent['accidentalDisplay']>['print']>;
-
-interface XmlEl {
-	readonly tagName: string;
-	getAttribute(name: string): string | null;
-	readonly children: ArrayLike<XmlEl>;
-	readonly textContent: string | null;
-}
-
-const kids = (el: XmlEl): XmlEl[] => Array.from(el.children);
-const directChildren = (el: XmlEl, tag: string): XmlEl[] => kids(el).filter((c) => c.tagName === tag);
 
 /**
  * N.204 lane 125, step 1: a `<note>` the file does not print (`print-object="no"`) or prints as a cue (`<cue/>`).

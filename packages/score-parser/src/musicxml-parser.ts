@@ -89,23 +89,7 @@ import { markDoubleBars } from './barline-style';
 import { extendHoldsLine, extenderNotes } from './extender-span';
 import { graceField, keepGrace, type RawGrace } from './grace';
 import { freeEventId } from './event-id';
-
-// ── Minimal DOM surface the parser reads ───────────────────────────
-
-interface XmlEl {
-	readonly tagName: string;
-	getAttribute(name: string): string | null;
-	getElementsByTagName(name: string): ArrayLike<XmlEl>;
-	readonly children: ArrayLike<XmlEl>;
-	readonly textContent: string | null;
-}
-
-function kids(el: XmlEl): XmlEl[] {
-	return Array.from(el.children);
-}
-function directChildren(el: XmlEl, tag: string): XmlEl[] {
-	return kids(el).filter((c) => c.tagName === tag);
-}
+import { childText, directChildren, firstChild, kids, textOf, type XmlEl } from './xml-el';
 
 /** Parse an <ending number> attribute ("1" or "1,2") into a pass-set; defaults to [1]. */
 function parseEndingNumbers(attr: string | null): number[] {
@@ -115,20 +99,11 @@ function parseEndingNumbers(attr: string | null): number[] {
 		.filter((x) => Number.isFinite(x) && x > 0);
 	return out.length > 0 ? out : [1];
 }
-function firstChild(el: XmlEl, tag: string): XmlEl | undefined {
-	return kids(el).find((c) => c.tagName === tag);
-}
 function descendants(el: XmlEl, tag: string): XmlEl[] {
 	return Array.from(el.getElementsByTagName(tag));
 }
 function firstDesc(el: XmlEl, tag: string): XmlEl | undefined {
 	return descendants(el, tag)[0];
-}
-function textOf(el: XmlEl | undefined): string {
-	return (el?.textContent ?? '').trim();
-}
-function childText(el: XmlEl, tag: string): string {
-	return textOf(firstChild(el, tag));
 }
 function intAttr(el: XmlEl, name: string): number | undefined {
 	const v = el.getAttribute(name);
