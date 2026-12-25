@@ -1132,10 +1132,10 @@ const strings: Record<string, Record<Language, string>> = {
 
 	// ── Update notice ─────────────────────────────────────────
 	'update.notice':               { en: 'A new version of Ilya is ready.', fr: 'Une nouvelle version d\u2019Ilya est pr\u00eate.' },
-	// NOT RULED: drafts of the offline lane, 2026-12-24, both languages (offline.ts). `part` is a part the worker has not kept yet;
+	// Ruled by Dann on 25 December (05:04), English and French (offline.ts). `part` is a part the worker has not kept yet;
 	// `reader` is the score reader before its first read, whose models are too large to keep unasked.
-	'offline.part':   { en: 'This part of Ilya is not on this device yet. Check your connection and try again. After that, it works offline.', fr: 'Cette partie d’Ilya n’est pas encore sur cet appareil. Vérifiez votre connexion et réessayez. Ensuite, elle fonctionnera hors ligne.' },
-	'offline.reader': { en: 'The first time Ilya reads a score from a photo or a PDF on this device, it needs a connection. Connect to the internet and try again. After that, it reads scores offline too.', fr: 'La première fois qu’Ilya lit une partition à partir d’une photo ou d’un PDF sur cet appareil, il lui faut une connexion. Connectez-vous à Internet et réessayez. Ensuite, la lecture des partitions fonctionne aussi hors ligne.' },
+	'offline.part': { en: 'This part of Ilya isn’t on your device yet. Please reconnect to the internet and try again. From then on, it works offline.', fr: 'Cette partie d’Ilya n’est pas encore sur votre appareil. Veuillez vous reconnecter à Internet, puis réessayer. Elle fonctionnera ensuite hors ligne.' },
+	'offline.reader': { en: 'Ilya needs the internet to read your first photo or PDF on this device. Please reconnect and try again. From then on, it reads them offline too.', fr: 'Ilya a besoin d’Internet pour lire votre première photo ou votre premier PDF sur cet appareil. Veuillez vous reconnecter, puis réessayer. Il les lira ensuite hors ligne aussi.' },
 	'update.offline': { en: 'Ilya can’t load its new version. Please check your connection, then choose Refresh again.', fr: 'Ilya ne peut pas charger sa nouvelle version. Veuillez vérifier votre connexion, puis choisir Actualiser de nouveau.' },
 	'update.action':               { en: 'Refresh',                      fr: 'Actualiser' },
 	'update.dismiss':              { en: 'Dismiss',                      fr: 'Ignorer' },
