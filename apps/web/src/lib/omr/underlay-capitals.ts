@@ -10,7 +10,9 @@
  *
  * Pure.
  */
+import { runsOf } from './underlay-close-set';
 import { wordKnown } from './underlay-language';
+import type { Token } from './underlay-seat';
 import type { Word } from './underlay-words';
 
 /** Where a small word folded onto its host ends: «с Отъ» is two words on one note. */
@@ -49,4 +51,24 @@ export function smallInsideWords(words: readonly Word[], isWord: (word: string) 
 			...(word.noteless ? { noteless: noteless.map((y, i) => ({ ...y, text: textOf(false, i) })) } : {}),
 		};
 	});
+}
+
+/**
+ * A hyphen read as a period before a syllable read with a capital: «мгно.Ве - нье» is «мгно-ве-нье» (lane 188, 2026-12-25). A period and a
+ * capital end a word (`word-ends.ts`), so the two halves would be two words. They are one only where neither half is a word and the
+ * dictionary holds the whole. The capital is left for `smallInsideWords`.
+ */
+export function stopInsideWord(tokens: readonly Token[], isWord: (word: string) => boolean): Token[] {
+	const now = [...tokens];
+	const textOf = (run: readonly number[]): string => run.map((t) => tokens[t].text.replace(/[^\p{L}]/gu, '')).join('');
+	const runs = runsOf(tokens);
+	for (let i = 0; i + 1 < runs.length; i++) {
+		const last = runs[i][runs[i].length - 1];
+		const next = runs[i + 1][0];
+		if (next !== last + 1 || !/\p{L}\.$/u.test(tokens[last].text) || !/^\p{Lu}/u.test(tokens[next].text)) continue;
+		const [a, b] = [textOf(runs[i]), textOf(runs[i + 1])];
+		if (wordKnown(a, isWord) !== false || wordKnown(b, isWord) !== false || wordKnown(a + b, isWord) !== true) continue;
+		now[last] = { ...tokens[last], text: tokens[last].text.replace(/\.$/u, '-') };
+	}
+	return now;
 }

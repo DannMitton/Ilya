@@ -47,9 +47,9 @@ import { sewWordsAndLeftOut, type LeftOutWord, type Word } from './underlay-word
 import { dashJoins, type DashEntry, type DashRun } from './underlay-dash-join';
 import { joinGaps, verseWord } from './underlay-gap-join';
 import { dropDoubles } from './underlay-doubles';
-import { smallInsideWords } from './underlay-capitals';
+import { smallInsideWords, stopInsideWord } from './underlay-capitals';
 import { joinSplinters } from './underlay-splinters';
-import { boxesApart, splitAfterShortI } from './underlay-run-together';
+import { boxesApart, lineApart, splitAfterShortI } from './underlay-run-together';
 
 /** A word box the reader returned for a framed row, in the framed row's pixels. */
 export interface WordBox {
@@ -263,7 +263,7 @@ export function pageTokens(row: RowLayout, words: readonly WordBox[], boxes?: Vo
 	});
 	// The row's ink height on the page, for the dash that is a mark and not a joint.
 	const inkHeight = DEFAULT_INK_HEIGHT / row.transform.scale;
-	return splitTokens(joinSplinters(boxesApart(raw), inkHeight).map(dropDoubles).flatMap(splitAfterShortI), { inkHeight, ...(boxes ? { boxes } : {}) });
+	return splitTokens(joinSplinters(lineApart(boxesApart(raw), inkHeight), inkHeight).map(dropDoubles).flatMap(splitAfterShortI), { inkHeight, ...(boxes ? { boxes } : {}) });
 }
 
 /**
@@ -389,7 +389,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			// Every way the slurs and the extender lines can be read is offered: a melisma the gate below will take is not a vowel short.
 			const readingsOfNotes = [notes, ext.notes].flatMap((list) => [list, list.map((n) => (n.inSlur ? { ...n, inSlur: false } : n))]).map((list) => freeNoteXs(list).length);
 			// Words printed with no space, and «и» read as «н», come before that: a syllable without its vowel would be dropped.
-			const apartWords = mendCloseSet(tokens, seams.isWord, oldPage);
+			const apartWords = mendCloseSet(stopInsideWord(tokens, seams.isWord), seams.isWord, oldPage);
 			stats.letterRepairs.push(...apartWords.mended.map((x) => ({ system: s + 1, ...x })));
 			const letters = repairMisreadVowels(apartWords.tokens, readingsOfNotes, seams.isWord);
 			stats.letterRepairs.push(...letters.repairs.map((x) => ({ system: s + 1, from: x.from, to: x.to })), ...letters.sewn.map((to) => ({ system: s + 1, from: 'two halves', to })));

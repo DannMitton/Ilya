@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { smallInside, smallInsideWords } from './underlay-capitals';
+import { smallInside, smallInsideWords, stopInsideWord } from './underlay-capitals';
 
 const known = new Set(['долетает', 'каждой', 'душою', 'ночь', 'без', 'отъ', 'романс']);
 const isWord = (w: string) => known.has(w);
@@ -35,5 +35,21 @@ describe('smallInsideWords', () => {
 	it('hands back the word itself where nothing changes', () => {
 		const word = { syllables: [syllable(1, 'ночь')] };
 		expect(smallInsideWords([word], isWord)[0]).toBe(word);
+	});
+});
+
+describe('stopInsideWord', () => {
+	const row = (...texts: string[]) => texts.map((text, i) => ({ text, x0: i * 20, x1: i * 20 + 10 }));
+	const holds = (...words: string[]) => (w: string) => words.includes(w.toLowerCase());
+	const texts = (tokens: { text: string }[]) => tokens.map((t) => t.text);
+
+	it('gives a word in the dictionary back its hyphen: «мгно. Ве-нье» is «мгно-Ве-нье»', () => {
+		expect(texts(stopInsideWord(row('мгно.', 'Ве-', 'нье;'), holds('мгновенье')))).toEqual(['мгно-', 'Ве-', 'нье;']);
+	});
+
+	it('leaves the end of a sentence alone where either side is a word, or the whole is none', () => {
+		expect(texts(stopInsideWord(row('мгно.', 'Ве-', 'нье;'), holds('мгновенье', 'мгно')))[0]).toBe('мгно.');
+		expect(texts(stopInsideWord(row('мгно.', 'Ве-', 'нье;'), holds('мгновенье', 'венье')))[0]).toBe('мгно.');
+		expect(texts(stopInsideWord(row('мгно.', 'Ве-', 'нье;'), holds('другое')))[0]).toBe('мгно.');
 	});
 });

@@ -115,6 +115,21 @@ describe('repairMisreadVowels: certain, or nothing', () => {
 		expect(repairMisreadVowels([t('теое', 0)], 2, (w) => w === 'тесе').repairs).toHaveLength(1);
 	});
 
+	it('reads «б» for an «о» whose arm was lost, and small: «Ое-рег» is «бе-рег»', () => {
+		const known = (w: string) => ['берег', 'мама'].includes(w);
+		const row = [t('мама', 0), t('Ое-', 20), t('рег', 40)];
+		expect(repairMisreadVowels(row, 4, known).tokens.map((x) => x.text)).toEqual(['мама', 'бе-', 'рег']);
+		expect(repairMisreadVowels(row, 5, known).repairs).toEqual([]); // the notes agree with the letters as read
+		expect(repairMisreadVowels(row, 4, (w) => ['берег', 'уерег', 'мама'].includes(w)).repairs).toEqual([]); // another word is as near
+		expect(repairMisreadVowels(row, 4, (w) => ['берег', 'серег', 'мама'].includes(w)).repairs).toHaveLength(1); // «с» is not so tall
+	});
+
+	it('asks the pieces on the two sides of a wide hyphen as one word: «Ое ― рег» is «берег»', () => {
+		const dash = { ...t('', 30), longDash: true };
+		const { tokens } = repairMisreadVowels([t('мама', 0), t('Ое', 20), dash, t('рег', 40)], 4, (w) => ['берег', 'мама'].includes(w));
+		expect(tokens.map((x) => x.text)).toEqual(['мама', 'бе', '', 'рег']);
+	});
+
 	it('leaves a long dash to the page, on either side of it', () => {
 		const dash = { ...t('', 20), longDash: true };
 		expect(repairMisreadVowels([t('встре', 0), dash, t('чал', 40)], 2, isWord).sewn).toEqual([]);
