@@ -32,7 +32,7 @@ export const OMR_MODEL = '465';
  * (`underlay@6`, RULED by Dann 2026-11-11 23:37: the reader's files had not been served). What each version changed is in the commits
  * that moved this line.
  */
-export const UNDERLAY_READER = 'underlay@10';
+export const UNDERLAY_READER = 'underlay@11';
 
 /**
  * The page a photograph becomes before it is read (`toGreyscalePng`, `reader/page-image.ts`). `ink@1`: a photograph is

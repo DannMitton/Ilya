@@ -24,6 +24,7 @@
  *
  * Pure.
  */
+import { inPrintedOrder } from './note-order';
 import { DEFAULT_INK_HEIGHT, unframeBox, type FrameTransform } from './underlay-frame';
 import { rowLanguage, wordKnown } from './underlay-language';
 import { countedRow, fallbackRow, MIN_WORDS } from './underlay-fallback';
@@ -314,7 +315,7 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 		// grouping, its band, its bars, `barExtents`, and `silent` read all of them, as measured), so no ordinal moves; `writeLyrics`
 		// counts every `<note>`. Cue notes and voice 2 are counted (`stats.skippedNotes.wouldSkip`) and not skipped: N.191 and the poem
 		// join (`text/poem-join-wire.ts`, `buildRuns`) must read `skip` before they join it.
-		const notes = system.notes.filter((n) => !n.skip);
+		const notes = inPrintedOrder(system.notes.filter((n) => !n.skip));
 		// The extender marks are CANDIDATES until the row's syllables are counted (`readNotes`).
 		const ext = markExtenderNotes(notes, read.map((r) => r.tokens), arm);
 		tally.extenders(ext.counts);

@@ -45,10 +45,10 @@ describe('READER_STAMP', () => {
 		expect(READER_STAMP).not.toBe(`homr-web@${HOMR_WEB_VERSION}/${OMR_MODEL}+underlay@7+${PAGE_INK}`);
 	});
 
-	/* Words printed with no space are put apart. A scan kept under `underlay@9` holds «вътѣ-березъ-то» for «въ тѣни берёзъ то». */
-	it('is the tenth underlay reader, the close-set words apart, and a scan kept under the ninth is stale', () => {
-		expect(UNDERLAY_READER).toBe('underlay@10');
-		expect(READER_STAMP).not.toContain('underlay@9');
+	/* The notes are seated in printed order. A scan kept under `underlay@10` can hold «ничего» inside «сказал» (Sunless 2, bar 3). */
+	it('is the eleventh underlay reader, the notes in printed order, and a scan kept under the tenth is stale', () => {
+		expect(UNDERLAY_READER).toBe('underlay@11');
+		expect(READER_STAMP).not.toContain('underlay@10');
 	});
 
 	it('carries the underlay reader: joining them re-reads every stored scan once', () => {
