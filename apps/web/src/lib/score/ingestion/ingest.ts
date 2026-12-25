@@ -480,6 +480,9 @@ function barNumbers(score: ParseResult['score']): (id: string) => number {
 	return (id) => barOf.get(id) ?? 0;
 }
 
+/** Whether the verse holds more syllables than sung notes, or fewer: the difference the ratified slur line speaks of. */
+const countDiffers = (v: VerseCount): boolean => v.syllables !== v.notes;
+
 /**
  * What one verse's count has to say: the notes the resolver must leave blank, every note named, and the sentence naming them (none where
  * there is nothing to name). `failed`: the verse's slur gate failed.
@@ -492,8 +495,10 @@ function verseRecord(v: VerseCount, failed: boolean, bar: (id: string) => number
 	// Round 4, step 2 (DESK DEFAULT): the notes Ilya ITSELF emptied (`v.vacated`, the close-up's tail) keep their abstention even then, so
 	// the resolver does not sustain a vowel onto a note no print supports. Only `v.unexplained` is dropped in a failed verse.
 	const noteless = [...new Set([...v.vacated.map((p) => p.eventId), ...(failed ? [] : v.unexplained)])];
-	const named = [...noteless];
-	if (noteless.length > 0) parts.push(`${noteless.length} note(s) with no syllable in bar(s) ${[...new Set(noteless.map(bar))].sort((a, b) => a - b).join(', ')}`);
+	// Row 208: where the count is even all the same, there is no difference for `uncheckedSlurs` to speak of, so the notes are named here and left as they are.
+	const bare = failed && !countDiffers(v) ? v.unexplained.filter((id) => !noteless.includes(id)) : [];
+	const named = [...noteless, ...bare];
+	if (named.length > 0) parts.push(`${named.length} note(s) with no syllable in bar(s) ${[...new Set(named.map(bar))].sort((a, b) => a - b).join(', ')}`);
 	for (const [label, places] of [
 		['text with no note', [...v.overflow, ...v.orphans]],
 		['a token the engine could not divide', v.undivided.filter((p) => p.why === 'engine')],
@@ -515,7 +520,7 @@ function verseRecord(v: VerseCount, failed: boolean, bar: (id: string) => number
  * emptied one (a clean verse with an ordinary phrasing slur) has no difference to say its slurs do not account for, so no record is written.
  */
 const uncheckedSlurs = (count: UnderlayCount): ParseWarning[] =>
-	count.verses.filter((v) => count.unchecked.includes(v.verse) && (v.unexplained.length > 0 || v.vacated.length > 0)).map(slurUnchecked);
+	count.verses.filter((v) => count.unchecked.includes(v.verse) && countDiffers(v) && (v.unexplained.length > 0 || v.vacated.length > 0)).map(slurUnchecked);
 
 /** The score with these notes among those the resolver leaves blank, each once. The same score where all are there already. */
 function withBlankNotes(score: ParseResult['score'], blank: ReadonlyArray<{ eventId: string; verseNumber: number }>): ParseResult['score'] {

@@ -96,3 +96,25 @@ describe('the leftover is recorded (item 4)', () => {
 		for (const id of w!.eventIds!) expect(buildUnderlayResolvers(score, 1).vowel(score.vocalLine.find((e) => e.id === id)!)).toBeUndefined();
 	});
 });
+
+describe('a verse whose count comes out even around a note with no syllable (row 208)', () => {
+	/* The second bar's rest of the line is one note short of a syllable, and the first bar has a syllable on a note tied into the one
+	   before, which no count of sung notes holds. Seven syllables, seven notes, and nothing was said. */
+	const note = (step: string, text: string | null, tie = '', slur = '') =>
+		`<note><pitch><step>${step}</step><octave>4</octave></pitch><duration>1</duration>${tie && `<tie type="${tie}"/>`}<type>quarter</type>${tie || slur ? `<notations>${tie && `<tied type="${tie}"/>`}${slur && `<slur type="${slur}" number="1"/>`}</notations>` : ''}${text ? `<lyric number="1"><syllabic>single</syllabic><text>${text}</text></lyric>` : ''}</note>`;
+	const song = (second: string) =>
+		`<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>V</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>${note('C', 'я')}${note('D', 'вас', 'start')}${note('D', 'он', 'stop')}${note('E', 'там')}</measure><measure number="2">${second}</measure></part></score-partwise>`;
+
+	it('names the note and leaves it blank', async () => {
+		const { score, warnings } = await arrive('even.musicxml', song(note('F', 'был') + note('G', null) + note('A', 'сон') + note('F', 'мой')));
+		const bare = score.vocalLine[5].id;
+		expect(warnings.find((x) => x.code === 'underlay-count')).toMatchObject({ bars: [[2, 2]], eventIds: [bare] });
+		expect(buildUnderlayResolvers(score, 1).vowel(score.vocalLine[5])).toBeUndefined();
+	});
+
+	it('under a slur the count could not check, names the note, and never speaks of a difference that is not there', async () => {
+		const { score, warnings } = await arrive('even-slur.musicxml', song(note('F', 'был', '', 'start') + note('G', 'он', '', 'stop') + note('A', null) + note('F', 'мой')));
+		expect(warnings.find((x) => x.code === 'underlay-count')?.eventIds).toEqual([score.vocalLine[6].id]);
+		expect(warnings.some((x) => x.code === 'slur-evidence-unchecked')).toBe(false);
+	});
+});

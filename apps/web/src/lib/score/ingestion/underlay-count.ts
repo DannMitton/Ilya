@@ -65,6 +65,7 @@ export function countUnderlay(fold: VowellessFold): UnderlayCount {
 			slurGate: gate,
 		};
 	});
-	const damaged = verses.some((v) => !v.agrees || LEFTOVERS.some((k) => v[k].length > 0));
+	// A note with no text is damage even where the count comes out even: a syllable on a note tied into the one before stands outside the scope, and evens it.
+	const damaged = verses.some((v) => !v.agrees || v.unexplained.length > 0 || LEFTOVERS.some((k) => v[k].length > 0));
 	return { verses, damaged, unchecked: verses.filter((v) => v.slurGate === 'failed').map((v) => v.verse) };
 }
