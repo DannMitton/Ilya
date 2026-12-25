@@ -237,7 +237,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-install-ilya" class="run-in">Installer <em>Ilya</em>.</h4>
-							<p>Choisissez Installer lorsqu’<em>Ilya</em> vous le propose, pour qu’il puisse s’ouvrir comme une application sur votre téléphone ou votre ordinateur, sans onglet de navigateur. <em>Ilya</em> fonctionne hors ligne dans les deux cas. Sur un iPhone, touchez Partager, puis « Sur l’écran d’accueil ». Si vous choisissez Plus tard, <em>Ilya</em> vous le propose de nouveau au bout de trente jours.</p>
+							<p>Choisissez Installer lorsqu’<em>Ilya</em> vous le propose, pour qu’il puisse s’ouvrir comme une application sur votre téléphone ou votre ordinateur, sans onglet de navigateur. <em>Ilya</em> fonctionne hors ligne dans les deux cas. <em>Ilya</em> télécharge son lecteur de partitions la première fois que vous ajoutez une partition. Si vous prévoyez de travailler hors ligne, veuillez ajouter vos partitions avant de vous déconnecter. Sur un iPhone, touchez Partager, puis « Sur l’écran d’accueil ». Si vous choisissez Plus tard, <em>Ilya</em> vous le propose de nouveau au bout de trente jours.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-songs" class="run-in">Créer, renommer ou supprimer un chant.</h4>
@@ -1002,7 +1002,7 @@
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-install-ilya" class="run-in">Install <em>Ilya</em>.</h4>
-							<p>Choose Install when <em>Ilya</em> offers it, so that <em>Ilya</em> can open like an app on your phone or computer, without a browser tab. <em>Ilya</em> works offline either way. On an iPhone, tap Share, then Add to Home Screen. If you choose Not now, <em>Ilya</em> offers it again after thirty days.</p>
+							<p>Choose Install when <em>Ilya</em> offers it, so that <em>Ilya</em> can open like an app on your phone or computer, without a browser tab. <em>Ilya</em> works offline either way. <em>Ilya</em> downloads its score reader the first time you add a score. If you plan to work offline, please add your scores before you disconnect. On an iPhone, tap Share, then Add to Home Screen. If you choose Not now, <em>Ilya</em> offers it again after thirty days.</p>
 						</div>
 						<div class="guide-entry">
 							<h4 id="guide-do-songs" class="run-in">Start, rename, or delete a song.</h4>
