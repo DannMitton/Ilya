@@ -14,7 +14,7 @@
 import {
   GraysonEngine,
   DEFAULT_ENGINE_CONFIG,
-  resolveCliticChain, isUnstressedConjunction,
+  resolveCliticChain, isUnstressedConjunction, UNKNOWN_STRESS,
 } from '@ilya/phonology';
 import type {
   EngineConfig,
@@ -629,7 +629,7 @@ function buildResolvedWord(rawWord: string, suppressYoRestore: boolean = false, 
     // Abstention, and it outranks ё detection: whatever the stress would have
     // been, the transcription below is built from a spelling the engine cannot
     // read, so no mark on it would be honest.
-    stress = -2;
+    stress = UNKNOWN_STRESS;
     stressSource = 'inferred';
     yoSource = null;
   } else if (yoSyllable !== -1) {
@@ -643,9 +643,9 @@ function buildResolvedWord(rawWord: string, suppressYoRestore: boolean = false, 
     stressSource = suppressYoRestore && lookup.source === 'yo-restored' ? 'dictionary' : lookup.source; // the singer switched the ё back (lane 160)
     yoSource = null;
   } else {
-    // No stress data: -2 signals unknown. All vowels render cardinal,
+    // No stress data. All vowels render cardinal,
     // no stress mark displayed. VERIFY badge shows via stressSource 'inferred'.
-    stress = -2;
+    stress = UNKNOWN_STRESS;
     stressSource = 'inferred';
     yoSource = null;
   }

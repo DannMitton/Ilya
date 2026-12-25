@@ -15,6 +15,7 @@ import { CLITIC_DATA, ENCLITICS, PROCLITICS } from './clitic-data';
 import { applyCrossWordAssimilation, getFinalConsonant, getInitialConsonant } from './cross-word-voicing';
 import { applyFinalDevoicing, applyRegressiveVoicing, parseIPASegments, voicedToVoiceless, voicelessToVoiced } from './word-voicing';
 import { settleVoicingAgents } from './voicing-agent';
+import { NO_STRESS, UNKNOWN_STRESS } from './stress-values';
 import { lexicalSoftIndices } from './lexical-palatalization';
 import { lexicalSoftRIndices } from './lexical-r';
 import { ALWAYS_HARD, ALWAYS_SOFT, annotatePalatalization, computePalatalization, INDICATORS, IOTATED, softAt } from './palatalization';
@@ -724,8 +725,8 @@ export const GraysonEngine = {
 
   getSyllablePosition(index: number, stressIndex: number): VowelPosition {
     if (index === stressIndex) return 'stressed';
-    if (stressIndex === -2) return 'stressed'; // Unknown stress: all vowels cardinal
-    if (stressIndex === -1) return 'unstressed';
+    if (stressIndex === UNKNOWN_STRESS) return 'stressed'; // all vowels cardinal
+    if (stressIndex === NO_STRESS) return 'unstressed';
     if (index === stressIndex - 1) return 'pretonic';
     // Grayson p. 266, fn. 306: immediate post-tonic а stays /ɑ/ to distinguish from о
     if (index === stressIndex + 1) return 'posttonic-immediate';
@@ -816,7 +817,7 @@ export const GraysonEngine = {
 
   transcribe(
     word: string,
-    stressIndex: number = -1,
+    stressIndex: number = NO_STRESS,
     isClitic: boolean = false,
     procliticPosition: ProcliticPosition = null,
     config: EngineConfig = DEFAULT_ENGINE_CONFIG,
@@ -1302,7 +1303,7 @@ export function transcribeWord(word: string, config?: EngineConfig): Transcripti
 
   // Look up stress from dictionary
   const lookup = GraysonEngine.lookupStress(cleanWord);
-  const stressIndex = lookup ? lookup.stress : -2; // -2 = unknown stress (VERIFY cascade)
+  const stressIndex = lookup ? lookup.stress : UNKNOWN_STRESS; // VERIFY cascade
 
   return GraysonEngine.transcribe(cleanWord, stressIndex, isClitic, null, config);
 }

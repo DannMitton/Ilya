@@ -20,6 +20,7 @@
  * @module @ilya/phonology
  */
 
+import { UNKNOWN_STRESS } from './stress-values';
 import { GraysonEngine } from './engine';
 import type { ProcliticPosition } from './engine';
 
@@ -40,7 +41,7 @@ export interface ChainWord {
 export interface CliticChainResult {
   /** Index of the host word in the line, or null if no host found. */
   hostIndex: number | null;
-  /** Stress position of the host word, or -2 if unknown. */
+  /** Stress position of the host word, or `UNKNOWN_STRESS`. */
   hostStress: number;
   /** ProcliticPosition for the engine's vowel reduction rules. */
   position: ProcliticPosition;
@@ -92,7 +93,7 @@ export function resolveCliticChain(
   // If we hit the bound or end of line, treat whatever is at hostIdx
   // as the host (best-effort) or null if past the array
   if (hostIdx >= line.length) {
-    return { hostIndex: null, hostStress: -2, position: null };
+    return { hostIndex: null, hostStress: UNKNOWN_STRESS, position: null };
   }
 
   const hostStress = line[hostIdx].stress;

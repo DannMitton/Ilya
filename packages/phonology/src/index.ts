@@ -33,6 +33,9 @@ export type { CrossWordIWord } from './cross-word-i';
 export { divideSyllables } from './divide-syllables';
 export { IPA_VOWELS, isIpaVowel } from './ipa-vowels';
 
+// What a stress index says where it names no syllable
+export { NO_STRESS, UNKNOWN_STRESS } from './stress-values';
+
 // Clitic chain resolution
 export { resolveCliticChain } from './clitics';
 export type { ChainWord, CliticChainResult } from './clitics';
