@@ -7,7 +7,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import type { Recognizer } from 'homr-web';
-import { joinLookingAtPages, makeReader, wideStaves, withoutCovers, type ReaderDeps } from './homr-reader';
+import { wideStaves, withoutCovers } from './assemble-song';
+import { makeReader, type ReaderDeps } from './homr-reader';
+import { joinLookingAtPages } from './look-over-pages';
 import { joinPages } from './join-pages';
 import type { PathChoice, PreferredBackend } from './path-choice';
 import { readUnreadPages } from './unread-bars';
