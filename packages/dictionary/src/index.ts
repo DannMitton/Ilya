@@ -28,6 +28,7 @@ export {
   formatGlossWithSource,
   isLetterNameGloss,
   setGlossDictionary,
+  dictionaryInUse,
   lookupFullEntry,
 } from './gloss';
 
