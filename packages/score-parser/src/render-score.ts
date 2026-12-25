@@ -214,10 +214,10 @@ export function renderScoreOf(parsed: ParsedScore): RenderScore {
 		path = 'stacked';
 	}
 	if (!plan) return notated(parsed, fromRepeats.flags);
-	return build(parsed, sung, plan, path, fromRepeats.flags);
+	return build(parsed, sung, byBar, plan, path, fromRepeats.flags);
 }
 
-function build(parsed: ParsedScore, sung: number[], plan: Plan, path: RenderScore['path'], flags: UnfoldFlag[]): RenderScore {
+function build(parsed: ParsedScore, sung: number[], wordsByBar: Map<number, Set<number>>, plan: Plan, path: RenderScore['path'], flags: UnfoldFlag[]): RenderScore {
 	const { printed } = plan;
 	const places = Math.max(...printed.map((p) => p.place));
 	const views = new Map<number, Map<number, VocalLineEvent[]>>();
@@ -307,7 +307,8 @@ function build(parsed: ParsedScore, sung: number[], plan: Plan, path: RenderScor
 			} else if (tie.type === 'start') {
 				delete ev.tied;
 			} else {
-				ev.tied = { type: 'stop', ...(tie.partnerEventId && partnerCopy(f.bar, tie.partnerEventId) ? { partnerEventId: partnerCopy(f.bar, tie.partnerEventId) } : {}) };
+				const copy = tie.partnerEventId && partnerCopy(f.bar, tie.partnerEventId);
+				ev.tied = { type: 'stop', ...(copy ? { partnerEventId: copy } : {}) };
 			}
 		} else if (tie.partnerEventId) {
 			const copy = partnerCopy(f.bar, tie.partnerEventId);
@@ -362,7 +363,6 @@ function build(parsed: ParsedScore, sung: number[], plan: Plan, path: RenderScor
 		return true;
 	});
 	const liveIds = new Set(flat.filter((f) => liveBar[f.bar]).map((f) => f.ev.id));
-	const wordsByBar = sungVersesByBar(parsed, new Set(sung));
 	const oneLine = (source: number): boolean => [...(wordsByBar.get(source) ?? [])].every((v) => v === sung[0]);
 	const liveVerse1Ids = new Set(flat.filter((f) => liveBar[f.bar] && oneLine(printed[f.bar].source)).map((f) => f.ev.id));
 	const firstOf = new Map<number, string>();
