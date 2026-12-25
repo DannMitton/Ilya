@@ -17,7 +17,7 @@ const browserScheduler: Scheduler = {
 	cancel: (id) => cancelAnimationFrame(id)
 };
 
-export interface ViewMotion {
+interface ViewMotion {
 	/** Move to `target` over `ms` (0, or less: at once). */
 	to(target: View, ms: number): void;
 	/** Set the view with no motion, and end any move. */

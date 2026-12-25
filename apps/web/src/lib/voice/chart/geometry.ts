@@ -18,7 +18,7 @@ export interface View {
 }
 
 /** A reading or placeholder to hold in view. `f2` is optional because a reading may have none (`CalibratedFormant.f2`). */
-export interface ChartPoint {
+interface ChartPoint {
 	f1: number;
 	f2?: number;
 }

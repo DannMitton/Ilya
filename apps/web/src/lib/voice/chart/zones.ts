@@ -52,7 +52,7 @@ import { WIDE_MARK_VOWEL } from '../engine/synthesis';
 export const FR2_HALF_SPAN_SEMITONES = 2.5;
 
 /** What a zone's fR1 extent rests on: the guard's own window, or the desk's placeholder around a placeholder value. */
-export type ZoneBasis = 'guard' | 'placeholder';
+type ZoneBasis = 'guard' | 'placeholder';
 
 export interface Zone {
 	vowel: Vowel;

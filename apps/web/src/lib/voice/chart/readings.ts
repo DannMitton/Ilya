@@ -44,7 +44,7 @@ export function noteReading(hz: number, language: Language = 'en'): NoteReading 
 }
 
 /** One line of the capture screen's readings list: a sung vowel's stored reading, or the placeholder the chart draws for one not yet sung. */
-export interface ListRow {
+interface ListRow {
 	vowel: Vowel;
 	/** `sung`: the stored reading; `placed`: the chart's placeholder (`ZoneSet.placeholders`), the same number as its hollow dot. */
 	kind: 'sung' | 'placed';
@@ -79,14 +79,14 @@ export function readingListRows(
 }
 
 /** The roster's marks, kept in the summary's one table (sheet line 26). Each is true only where it applies. */
-export interface RowMarks {
+interface RowMarks {
 	/** The reading is Provisional: its own evidence left it so (a stored reading the old guard or the old [ɨ] pass demoted keeps that status until sung again). */
 	provisional: boolean;
 	/** The room's noise floor could not be measured for this reading. */
 	noiseFloorUnmeasured: boolean;
 }
 
-export interface SummaryRow extends ListRow {
+interface SummaryRow extends ListRow {
 	marks: RowMarks;
 }
 

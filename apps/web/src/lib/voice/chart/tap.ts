@@ -19,7 +19,7 @@ import type { PlaceholderDot, SungDot, Zone } from './zones';
  */
 export const TAP_RADIUS_PX = 30;
 
-export interface Ellipse {
+interface Ellipse {
 	cx: number;
 	cy: number;
 	rx: number;

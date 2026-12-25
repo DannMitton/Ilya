@@ -18,7 +18,7 @@ export const bracket = (v: Vowel): string => `[${v}]`;
  * A vowel's button: sung (a stored reading), placed (a placeholder stands for it), or open (neither: no placeholder is drawn for it),
  * each with `selected` on top.
  */
-export type ButtonState = 'sung' | 'placed' | 'open';
+type ButtonState = 'sung' | 'placed' | 'open';
 
 /** `placed`: the vowels the chart draws a placeholder for (`ZoneSet.placeholders`). Absent: every vowel not sung has one. */
 export function buttonStates(sung: ReadonlySet<Vowel>, placed?: ReadonlySet<Vowel>): Record<Vowel, ButtonState> {
@@ -34,7 +34,7 @@ export function buttonLabel(v: Vowel, state: ButtonState, selected: boolean, lan
 	return parts.join(', ');
 }
 
-export interface HintInput {
+interface HintInput {
 	/** The ritual is mid-take (any phase but idle and landing). */
 	active: boolean;
 	/** The singer has tapped Start over once. */
@@ -47,7 +47,7 @@ export interface HintInput {
 	zoned?: ReadonlySet<Vowel>;
 }
 
-export interface Hint {
+interface Hint {
 	key: string;
 	vars: Record<string, string | number>;
 }
@@ -90,7 +90,7 @@ export function sheetProvenance(voiceType: string | undefined, language: Languag
 	return staff === undefined ? tv('sheet.provenance.undeclared', language) : fillVoiceType(tv('sheet.provenance', language), staff, language, 'borrowed');
 }
 
-export type MainButton = { kind: 'start' | 'retake' | 'inProgress'; label: string; disabled: boolean };
+type MainButton = { kind: 'start' | 'retake' | 'inProgress'; label: string; disabled: boolean };
 
 /** The main button: Start for the focused vowel, Re-take once it is recorded (all ten included: the way on is "See your vowel space"), or "in progress" (disabled). */
 export function mainButton(active: boolean, sung: ReadonlySet<Vowel>, selected: Vowel, language: Language): MainButton {

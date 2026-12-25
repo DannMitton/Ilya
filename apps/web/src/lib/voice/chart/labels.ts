@@ -14,9 +14,9 @@ export interface LabelAnchor {
 	r: number;
 }
 
-export type LabelSide = 'NE' | 'SE' | 'NW' | 'SW';
+type LabelSide = 'NE' | 'SE' | 'NW' | 'SW';
 
-export interface PlacedLabel {
+interface PlacedLabel {
 	id: string;
 	/** The centre of the symbol's box. */
 	x: number;
