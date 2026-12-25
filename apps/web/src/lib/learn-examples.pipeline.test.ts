@@ -23,7 +23,8 @@ describe('⟨и⟩ keeps its [i] without the stress (LEARN, Section 4; Grayson 2
 describe('⟨-ский⟩: LEARN says beside Grayson\u2019s forms what TEXT prints', () => {
 	it('names the reading TEXT gives голландский, in English and French', () => {
 		const shown = processText('голландский', { language: 'en' })[0].words[0].ipaDisplay;
-		expect(learn).toContain(`TEXT shows голландский as [${shown}]`);
-		expect(learn).toContain(`TEXTE affiche donc голландский [${shown}]`);
+		expect(shown.endsWith('s kɨj')).toBe(true); // the ending the two lines name
+		expect(learn).toContain('TEXT shows it as [s kɨj].');
+		expect(learn).toContain('TEXTE affiche [s kɨj].');
 	});
 });

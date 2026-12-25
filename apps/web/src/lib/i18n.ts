@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,502 keys.
+   This file holds 1,504 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -84,7 +84,7 @@
    toc.           78  the tables of contents: lib/components/Drawer/Drawer.svelte
    underlay.       1  read only by lib/names.ts, the record of names; no component reads it
    update.         4  routes/+page.svelte
-   upload.        55  lib/score/ScoreUploader.svelte, lib/score/format-label.ts, lib/score/ingestion/ingest.ts, lib/omr/scan.ts
+   upload.        57  lib/score/ScoreUploader.svelte, lib/score/format-label.ts, lib/score/ingestion/ingest.ts, lib/omr/scan.ts
    verify.         1  lib/components/Paper/WordStack.svelte
    voice.          2  lib/components/Drawer/bandState.ts, lib/components/Drawer/Drawer.svelte
    voiceIntake.   60  lib/voice/DescribeVoice.svelte, lib/voice/InsightsShares.svelte, lib/voice/IntakeScale.svelte, lib/voice/VoiceTypeIntake.svelte
@@ -332,9 +332,9 @@ const strings: Record<string, Record<Language, string>> = {
 	// The row's name, IPA / « API » since lane 112 (Dann's ruling of 2026-11-25
 	// 01:54, `OPEN.md`, "THE IPA ROW"); it read NOTATION in both languages.
 	'cosmetic.heading':            { en: 'IPA',                          fr: 'API' },
-	// Lane 201, DRAFT, NOT RULED: « No stress marks » read as a setting for the IPA, whose ˈ it never touches.
-	'cosmetic.stressAcutes.left':  { en: 'Russian without accents',     fr: 'Russe sans accents' },
-	'cosmetic.stressAcutes.right': { en: 'Russian with accents (а́)',    fr: 'Russe avec accents (а́)' },
+	// RULED by Dann, 2026-12-25 (04:15 UTC), English and French. Lane 201: « No stress marks » read as a setting for the IPA, whose ˈ it never touches.
+	'cosmetic.stressAcutes.left':  { en: 'Russian without stress shown', fr: 'Russe sans accentuation affichée' },
+	'cosmetic.stressAcutes.right': { en: 'Russian with stress diacritics (а́)', fr: 'Russe avec diacritiques d’accentuation (а́)' },
 	'cosmetic.reducedVowel.left':  { en: 'Default [ʌ]',                 fr: 'Par défaut [ʌ]' },
 	'cosmetic.reducedVowel.right': { en: 'Display [ə] instead',         fr: 'Afficher [ə]' },
 	'cosmetic.palatalNasal.left':  { en: 'Palatal nasal [ɲ]',           fr: 'Nasale palatale [ɲ]' },
@@ -350,8 +350,8 @@ const strings: Record<string, Record<Language, string>> = {
 
 	// ── Legacy display keys (backward compatibility) ─────────
 	'display.heading':             { en: 'Display',                      fr: 'Affichage' },
-	'display.stressDiacritics.left':  { en: 'Russian without accents',  fr: 'Russe sans accents' },
-	'display.stressDiacritics.right': { en: 'Russian with accents (а́)', fr: 'Russe avec accents (а́)' },
+	'display.stressDiacritics.left':  { en: 'Russian without stress shown', fr: 'Russe sans accentuation affichée' },
+	'display.stressDiacritics.right': { en: 'Russian with stress diacritics (а́)', fr: 'Russe avec diacritiques d’accentuation (а́)' },
 
 	// ── Legacy notation keys (kept for backward compatibility) ──
 	'notation.reducedVowel':       { en: 'Reduced vowel',               fr: 'Voyelle réduite' },
@@ -1275,8 +1275,11 @@ const strings: Record<string, Record<Language, string>> = {
 	'upload.err.msczWasmLoadFailed':   { en: 'The MuseScore converter could not load. Reload Ilya and try again.', fr: 'Le convertisseur MuseScore n’a pas pu se charger. Rechargez Ilya et réessayez.' },
 	'upload.err.tooLarge':         { en: 'This score is too large to process on this device.', fr: 'Cette partition est trop volumineuse pour être traitée sur cet appareil.' },
 	'upload.err.parseFailed':      { en: 'This score could not be read. It may be incomplete or use unsupported features.', fr: 'Cette partition n’a pas pu être lue. Elle est peut-être incomplète ou utilise des fonctions non prises en charge.' },
-	// Lane 201, DRAFT, NOT RULED: the second sentence. A poem dropped as a .txt or .docx was refused with no way on.
-	'upload.err.unrecognised':     { en: 'This file was not recognized as a score. To add a poem, paste its text.', fr: 'Ce fichier n’a pas été reconnu comme une partition. Pour ajouter un poème, collez son texte.' },
+	// RULED by Dann, all three (2026-12-25, 03:46 to 03:50 UTC): the English in Dann's own words, the French approved. Poems' text files and
+	// documents are read now (`score/ingestion/poem-file.ts`). `document` is one locked, damaged, or without words; `gdoc` is Google Drive's link.
+	'upload.err.document':         { en: 'Ilya can’t read the words in this document. Please open it manually, copy the poem, and paste it here.', fr: 'Ilya ne peut pas lire les mots de ce document. Veuillez l’ouvrir vous-même, copier le poème et le coller ici.' },
+	'upload.err.gdoc':             { en: 'This file only links to your Google Doc, so Ilya can’t see the poem. Please open your document, copy the poem, and paste it here.', fr: 'Ce fichier renvoie seulement à votre document Google\u00a0: Ilya ne peut pas voir le poème. Veuillez ouvrir votre document, copier le poème et le coller ici.' },
+	'upload.err.unrecognised':     { en: 'Ilya doesn’t recognize this file. For a poem, please paste the text here. For a score, please check that you have a MusicXML or a PDF, then try it again.', fr: 'Ilya ne reconnaît pas ce fichier. Pour un poème, veuillez coller le texte ici. Pour une partition, veuillez vérifier que vous avez un fichier MusicXML ou PDF, puis réessayer.' },
 
 	// ── The voice anchor (N.73 S3) ───────────────────────────
 	//    The drawer's pinned bottom line: a lavender dot, the voice's

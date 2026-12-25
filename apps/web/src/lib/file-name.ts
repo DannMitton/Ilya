@@ -43,8 +43,11 @@ export function nameTail(fileName: string, publishedPoem: string, poem: string):
 	if (fromFile) return fromFile;
 	// N.135 stage 3, DESK DEFAULT: the poet's text names an unnamed song before the sung words do.
 	// Row 139: Poem is not ruled for a typed #, so a title ignores it as it ignores punctuation.
-	return (publishedPoem.trim() ? publishedPoem : poem).replace(GLUED_MARK, '').trim().split(/\s+/).filter(Boolean).slice(0, 4).join(' ');
+	return (publishedPoem.trim() ? publishedPoem : poem).replace(GLUED_MARK, '').trim().split(/\s+/).filter(Boolean).slice(0, 4).join(' ').replace(LEADS_ON, '');
 }
+
+/** What leads on to words the name does not have: a comma, a semicolon, a colon, or a dash at its end. A «?», a «!», and an ellipsis stay. */
+const LEADS_ON = /[\s,;:\u2010-\u2015-]+$/u;
 
 /**
  * A file name with its last extension removed and whitespace trimmed, or the

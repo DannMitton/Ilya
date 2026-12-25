@@ -31,6 +31,7 @@
  */
 
 import { messageOf } from '../error-message';
+import { pdfLines, type PdfTextItem } from './pdf-lines';
 import { greyscaleCanvasToPng } from './page-image';
 import { undrawnFont } from './pdf-fonts-drawn';
 import { printedWords, type PrintedWord, type TextItemLike } from './printed-words';
@@ -398,6 +399,8 @@ export async function rasterizePdf(
  * inside a line are joined with nothing, because their own `str` values carry
  * the spacing a PDF writer emitted.
  *
+ * The blank lines between stanzas are read from the gaps on the page (`pdf-lines.ts`).
+ *
  * It stays lenient where `rasterizePdf` is strict (`stopAtErrors`): a flaw in a page's drawing leaves its words readable.
  */
 export async function extractPdfText(file: File): Promise<string> {
@@ -411,18 +414,7 @@ export async function extractPdfText(file: File): Promise<string> {
 		for (let n = 1; n <= doc.numPages; n++) {
 			const page = await doc.getPage(n);
 			try {
-				let line = '';
-				const lines: string[] = [];
-				for (const item of await textItems(page)) {
-					if (!('str' in item)) continue;
-					line += item.str;
-					if (item.hasEOL) {
-						lines.push(line);
-						line = '';
-					}
-				}
-				if (line !== '') lines.push(line);
-				pages.push(lines.join('\n'));
+				pages.push(pdfLines((await textItems(page)).filter((item) => 'str' in item) as PdfTextItem[]).join('\n'));
 			} finally {
 				page.cleanup();
 			}

@@ -8,7 +8,7 @@ const names = (songs: SongSummary[]) => withWaitingNames(songs).map((s) => s.nam
 describe('an unnamed song that a finished reading waits for', () => {
 	it('goes by the file’s name, before the poem’s first words, and by nothing once it is taken', () => {
 		nameWaits('a', { poem: 'Я помню чудное мгновенье, передо мной' });
-		expect(names([song('a'), song('b')])).toEqual(['Я помню чудное мгновенье,', '']);
+		expect(names([song('a'), song('b')])).toEqual(['Я помню чудное мгновенье', '']);
 		nameWaits('a', { file: 'Op. 45 no. 2.pdf' });
 		expect(names([song('a'), song('b')])).toEqual(['Op. 45 no. 2', '']);
 		nameTaken('a');
