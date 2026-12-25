@@ -74,6 +74,12 @@ describe('a block that is a poem', () => {
 		expect(poemText(lines.join('\n'), { lines: 5, stanzas: [2] }, known)).toBe(lines.join('\n'));
 	});
 
+	it('takes ь where the reader gave ъ and only ь makes a word', () => {
+		const heard = [...lines.slice(0, 2), 'Как мимолётное видънье', 'Как объятья чистой красоты'];
+		const knows = (w: string) => known(w) || w === 'видьнье' || w === 'объятья';
+		expect(poemText(heard.join('\n'), { lines: 4, stanzas: [] }, knows)).toBe([...lines.slice(0, 2), 'Как мимолётное видьнье', heard[3]].join('\n'));
+	});
+
 	it('is not German or English, which the reader answers in Cyrillic letters', () => {
 		expect(poemText('ТсП ререпкКе Чез\nРаз зсПбпе УЛог\nУоп аПеп Чепеп\nОп Биз да мог', { lines: 4, stanzas: [] }, known)).toBeNull();
 	});

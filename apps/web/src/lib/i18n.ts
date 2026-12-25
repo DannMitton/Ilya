@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,491 keys.
+   This file holds 1,492 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -47,7 +47,7 @@
    input.          8  lib/components/Drawer/IntakePanel.svelte
    insights.     229  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
    inspector.     63  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
-   intake.        58  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
+   intake.        59  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           34  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/KeyReceipt.svelte, lib/melody/KeySignatureTap.svelte, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         8  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
    loupe.        142  lib/score/CorrectionSurface.svelte, lib/score/Loupe.svelte, lib/score/correction-verbs.svelte.ts, routes/+page.svelte
@@ -954,6 +954,8 @@ const strings: Record<string, Record<Language, string>> = {
 	// Row 163 step 7: REPLACED, RATIFIED by Dann 2026-10-30 20:38 ("I ratify both"), one line in the same place. It shows under
 	// Poem while Poem is empty and Lyrics holds the score's words (`text/input-line.ts`).
 	'intake.view.landedLyrics':  { en: 'Your score supplied the words in LYRICS. Add the whole published poem here to see where the song departs from it.', fr: 'Votre partition a fourni les paroles du champ PAROLES. Ajoutez ici le poème publié en entier pour voir où la mise en musique s\u2019en écarte.' },
+	// A page that holds a poem and its score (row 112). Both languages in Dann's words, 2026-12-25 04:12 to 04:13 UTC.
+	'intake.view.landedBoth':    { en: 'Ilya found both a poem and a score in your file. The full poem itself now sits in POEM, while the lyrics actually set under each note appear in LYRICS.', fr: 'Ilya a trouvé à la fois un poème et une partition dans votre fichier. Le poème complet se trouve maintenant dans POÈME, tandis que les paroles placées sous chaque note figurent dans PAROLES.' },
 	'intake.view.landedPoem':    { en: 'This page read as a poem and is in POEM. The sung words in LYRICS may differ from it.', fr: 'Cette page a été lue comme un poème; elle est dans le champ POÈME. Les paroles chantées, dans le champ PAROLES, peuvent en différer.' },
 	// THE LYRICS PLACEHOLDER: the line ratified 2026-10-16 01:18 told the singer
 	// to type hyphens, which this slice cannot read (a typed hyphen reaches the

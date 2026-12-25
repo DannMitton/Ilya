@@ -5,6 +5,7 @@
 	import type { TextArrival } from '$lib/one-action';
 	import { comparePoem, lyricsSegments, poemSegments } from '$lib/text/poem-compare';
 	import { inputViews, type InputView } from '$lib/text/input-views.svelte';
+	import IlyaName from '$lib/components/IlyaName.svelte';
 	import { fillLibraryLine, introLine, libraryLineOf } from '$lib/text/input-line';
 	import { poemOffer } from '$lib/text/poem-offer.svelte';
 	import { poemJoin } from '$lib/text/poem-join.svelte';
@@ -265,7 +266,7 @@
 </div>
 
 <div class="views-lines" aria-live="polite">
-	<p class="views-line">{line}</p>
+	<p class="views-line"><IlyaName text={line} /></p>
 	{#if omitted > 0}
 		<p class="views-line">{t('intake.view.omittedLine', language)}</p>
 	{/if}

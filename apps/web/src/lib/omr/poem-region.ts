@@ -201,6 +201,10 @@ export function poemBlocks(page: Grey, strip: Strip): Block[] {
 	});
 }
 
+/** «бъющемся» is «бьющемся»: the two signs differ by a serif, so a word nobody knows with ъ and the dictionary knows with ь takes the ь. */
+const softSigned = (line: string, isKnownWord: (word: string) => boolean): string =>
+	line.replace(/\p{L}*ъ\p{L}+/gu, (w) => (!isKnownWord(w) && isKnownWord(w.replace('ъ', 'ь')) ? w.replace('ъ', 'ь') : w));
+
 /** The block's words as a poem, or null where they are not one: a list, or not Russian. A blank line stands between stanzas where the reader gave the block's own number of lines. */
 export function poemText(read: string, block: Pick<Block, 'lines' | 'stanzas'>, isKnownWord: (word: string) => boolean): string | null {
 	const lines = read.split('\n').map((l) => l.trim()).filter((l) => /\p{L}/u.test(l));
@@ -208,5 +212,5 @@ export function poemText(read: string, block: Pick<Block, 'lines' | 'stanzas'>, 
 	if (lines.filter((l) => /\p{N}|№/u.test(l)).length > MAX_NUMBERED * lines.length) return null;
 	if ((lines.join('\n').match(/\p{L}{3,}/gu) ?? []).length < MIN_WORDS * lines.length) return null;
 	if ((unknownWordShare(lines.join('\n'), isKnownWord) ?? 1) > MAX_UNKNOWN) return null;
-	return lines.map((l, i) => (lines.length === block.lines && block.stanzas.includes(i) ? `\n${l}` : l)).join('\n');
+	return lines.map((l) => softSigned(l, isKnownWord)).map((l, i) => (lines.length === block.lines && block.stanzas.includes(i) ? `\n${l}` : l)).join('\n');
 }
