@@ -48,6 +48,7 @@ export interface PrintDeps {
 	/** The size of a rendered page in its own pixels; null where it cannot be told. */
 	measure?: (page: Blob) => Promise<{ width: number; height: number } | null>;
 	url?: (blob: Blob) => string;
+	release?: (url: string) => void;
 }
 
 /** The stored scan page as the Loupe's aperture draws it (lane A step 3): the WHOLE page, and where to put it. */
@@ -64,8 +65,9 @@ export interface PrintStrip {
 
 export class LoupePrint {
 	#deps: PrintDeps | null = null;
-	/** A page, rendered, measured and given its address once for the session: every bar of the page shares it. */
-	#drawn = new Map<string, Promise<{ url: string; width: number; height: number } | null>>();
+	/** The open song's pages, each rendered and measured once: every bar of a page shares it. */
+	#drawn = new Map<number, Promise<{ url: string; width: number; height: number } | null>>();
+	#drawnSong: string | null = null;
 	#shown = new Set<string>();
 	#dropped: { songId: string; scan: PrintScan } | null = null;
 	#returnTo: Element | null = null;
@@ -81,6 +83,14 @@ export class LoupePrint {
 	/** The scan a drop just read, with the file it was cut from, for the session: the stored copy is not in memory until the song is opened again. */
 	dropped(songId: string, file: File, systems: readonly KeptSystem[]): void {
 		this.#dropped = { songId, scan: printScan(file, systems) };
+		this.#forgetPages();
+	}
+
+	/** Let the rendered pages go, and the memory their addresses hold: they are another song's, or a scan's that this song no longer has. */
+	#forgetPages(): void {
+		const release = this.#deps?.release ?? ((url: string) => URL.revokeObjectURL(url));
+		for (const page of this.#drawn.values()) void page.then((made) => made && release(made.url));
+		this.#drawn.clear();
 	}
 
 	/** The scan of the open song: the one just dropped, else the stored one the page lends. */
@@ -140,8 +150,12 @@ export class LoupePrint {
 		const placed = placeBar(scan.systems, bar);
 		if (!placed) return Promise.resolve(null);
 		const { system, placement: focus } = placed;
-		const pageKey = `${deps.songId()}|${system.page}`;
-		let made = this.#drawn.get(pageKey);
+		if (this.#drawnSong !== deps.songId()) {
+			this.#forgetPages();
+			this.#drawnSong = deps.songId();
+		}
+		const drawn = this.#drawn;
+		let made = drawn.get(system.page);
 		if (!made) {
 			/* WHEN THE PAGE CANNOT BE SHOWN (integration step 7f). It checks the two places a page can be lost, the render and the
 			   measure, and says which in one console line naming the page and the bar; the page then resolves to null and the Loupe
@@ -159,8 +173,9 @@ export class LoupePrint {
 					if (!size) return lost('the page could not be measured');
 					return { url: (deps.url ?? URL.createObjectURL)(blob), width: size.width, height: size.height };
 				});
-			made.then((m) => m === null && this.#drawn.delete(pageKey));
-			this.#drawn.set(pageKey, made);
+			const page = made;
+			void page.then((m) => m === null && drawn.get(system.page) === page && drawn.delete(system.page));
+			drawn.set(system.page, page);
 		}
 		return made.then((page) => (page ? { ...page, spacePx: focus.space * page.height, focus } : null));
 	}

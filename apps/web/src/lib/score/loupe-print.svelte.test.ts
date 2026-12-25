@@ -40,6 +40,33 @@ function rig(over: Partial<PrintDeps> = {}) {
 	return { p, opened, measures, renders, setSong: (s: string) => (id = s) };
 }
 
+describe('the pages kept for the open song', () => {
+	const addressed = () => {
+		let n = 0;
+		const released: string[] = [];
+		return { released, over: { url: () => `blob:${++n}`, release: (url: string) => void released.push(url) } };
+	};
+
+	it('shows the new print when another scan takes the place of the song\'s own, and lets the old page go', async () => {
+		const { released, over } = addressed();
+		const { p } = rig(over);
+		expect((await p.strip(10))?.url).toBe('blob:1');
+		expect((await p.strip(11))?.url).toBe('blob:1');
+		p.dropped('song-1', new File(['y'], 'b.png'), [sys()]);
+		expect((await p.strip(10))?.url).toBe('blob:2');
+		expect(released).toEqual(['blob:1']);
+	});
+
+	it('lets the pages go when another song opens', async () => {
+		const { released, over } = addressed();
+		const { p, setSong } = rig(over);
+		await p.strip(10);
+		setSong('song-2');
+		expect((await p.strip(10))?.url).toBe('blob:2');
+		expect(released).toEqual(['blob:1']);
+	});
+});
+
 describe('the list the Loupe steps through', () => {
 	it('places a bar in the banner\'s list, which is what the tag reports', () => {
 		const { p } = rig();
