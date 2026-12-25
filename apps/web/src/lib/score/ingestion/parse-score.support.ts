@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
 import { MusicXmlScoreParser, type ParsedScore, type ScoreParser } from '@ilya/score-parser';
-import { parseXml } from './mini-dom';
+import { parseXml } from '@ilya/score-parser/src/mini-xml.test-support';
 
 /** The app's MusicXML parser, as `ingestScoreFile` takes it: it is handed the file's text. */
 export const musicxmlParser: ScoreParser = {

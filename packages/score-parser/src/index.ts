@@ -4,7 +4,7 @@
  * Public API for the score-parser package.
  *
  * Exports:
- *   - All canonical types from `./types` (`ParsedScore`, `VocalLineEvent`,
+ *   - The types the app uses from `./types` (`ParsedScore`, `VocalLineEvent`,
  *     `SyllableInfo`, `Pitch`, `Measure`, `TempoMarking`, etc.).
  *   - `MnxScoreParser` and `MusicXmlScoreParser`, the two `ScoreParser`
  *     implementations.
@@ -18,9 +18,36 @@
  * specification for design rationale.
  */
 
-export * from './types';
-export * from './grace';
-export * from './analysis-types';
+export type {
+	Articulation,
+	ClefChange,
+	Fraction,
+	KeySignature,
+	KeySignatureChange,
+	Measure,
+	MetricModulation,
+	NoteBase,
+	ParsedScore,
+	ParseError,
+	ParseResult,
+	ParseWarning,
+	Pitch,
+	ScoreInput,
+	ScoreParser,
+	SlurEnd,
+	SourceOrigin,
+	SyllableInfo,
+	TempoMarking,
+	TempoWord,
+	TimeSignature,
+	TimeSignatureChange,
+	TupletInfo,
+	VerseSyllable,
+	VocalLineEvent,
+	WorkMetadata,
+} from './types';
+export { graceGroupsOf, type GraceNote } from './grace';
+export type { AnalyzedEvent, AnalyzedScore, IntakeAnswers, IntakePoint, IntakeTopic, VoiceProfileSnapshot } from './analysis-types';
 
 export { MnxScoreParser } from './mnx-parser';
 export { MusicXmlScoreParser } from './musicxml-parser';
@@ -71,7 +98,6 @@ export {
 } from './transposition';
 
 export { prepareSmuflFont, spToPx, smuflFontSizePx, type PreparedSmuflFont, type RequiredGlyphName } from './smufl-metadata';
-export { demoScore, demoProfile, renderDemo } from './demo-fixture';
 export { paginateScore, renderSystemSlice, type PaginatedScore } from './page-layout';
 
 /*
@@ -133,6 +159,19 @@ export {
   type ResolveTempoOptions,
 } from './tempo-seam';
 
-export * from './ring-geometry';
+export {
+	CROSSING_INK,
+	CROSSING_RING_HEADROOM,
+	CROSSING_RING_OFFSET,
+	CROSSING_RING_RADIUS,
+	CROSSING_RING_REACH,
+	CROSSING_STROKE,
+	RING_MIN_W,
+	RING_PAD_X,
+	RING_PAD_Y,
+	RING_RADIUS,
+	RING_REACH,
+	RING_STROKE,
+} from './ring-geometry';
 export { READ_SCAN_ORIGIN, isReadScan, drawsKindOn } from './printed-marks';
 export { keySignatureAlter, accidentalDrawn, advanceAccidentalState, carryIntoMeasure, newAccidentalCarry, type AccidentalDrawn } from './accidental-carry';

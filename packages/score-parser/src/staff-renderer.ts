@@ -48,7 +48,7 @@ import { round2 } from './round2';
 import { INK, IPA_INK, STAVE_INK, TURNING_COLOUR } from './ink';
 import { ACCIDENTAL_GLYPH, ACCIDENTAL_SMUFL, headNameOf, inkMetrics, REST_SMUFL, STAVE_LINE_GAP, STEM_LENGTH_SP, TURNING_HEAD_SCALE, type InkMetrics } from './ink-metrics';
 import { closingBarlineStrokes, closingBarlineStrokeX } from './barline-geometry';
-import type { Fraction, NoteBase, ParsedScore, Pitch, TimeSignature, VocalLineEvent } from './types';
+import type { NoteBase, ParsedScore, Pitch, TimeSignature, VocalLineEvent } from './types';
 import type { AnalyzedEvent, AnalyzedScore } from './analysis-types';
 import { accidentalClearance, smuflFontSizePx, type PreparedSmuflFont, type RequiredGlyphName } from './smufl-metadata';
 import { chooseClef, type RenderClef } from './clef-select';

@@ -19,7 +19,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MusicXmlScoreParser } from '@ilya/score-parser';
-import { parseXml, type MiniEl } from '$lib/score/ingestion/mini-dom';
+import { parseXml, type MiniEl } from '@ilya/score-parser/src/mini-xml.test-support';
 import { joinPages, JoinPagesError, placeOf } from './join-pages';
 import { scoreFromText } from '../score/ingestion/parse-score.support';
 

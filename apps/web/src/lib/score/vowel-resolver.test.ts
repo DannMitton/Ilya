@@ -13,7 +13,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { demoScore } from '@ilya/score-parser';
+import { demoScore } from '@ilya/score-parser/src/demo-fixture';
 import type { ParsedScore, Pitch, VocalLineEvent } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
 import { buildVowelResolver, buildUnderlayResolvers } from './vowel-resolver';

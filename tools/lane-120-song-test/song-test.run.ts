@@ -42,7 +42,7 @@ import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
 import { setGlossDictionary } from '@ilya/dictionary';
 import { setBlurbData } from '@ilya/blurb';
 import { installHomographEntries } from '$lib/loader';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { parseXml } from '@ilya/score-parser/src/mini-xml.test-support';
 import { buildVoiceProfileSnapshot } from '$lib/analysis/analyze-score-adapter';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
 import { sungReading } from '$lib/insights/sung-reading';

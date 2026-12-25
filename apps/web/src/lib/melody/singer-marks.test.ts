@@ -12,7 +12,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { analyzeScore, demoProfile, isReadScan, noteConditions, prepareSmuflFont, type ParsedScore, type PreparedSmuflFont, type VocalLineEvent } from '@ilya/score-parser';
+import { analyzeScore, isReadScan, noteConditions, prepareSmuflFont, type ParsedScore, type PreparedSmuflFont, type VocalLineEvent } from '@ilya/score-parser';
+import { demoProfile } from '@ilya/score-parser/src/demo-fixture';
 import { ENGRAVING_DEFAULTS } from '$lib/score/engraving';
 import { paginateMelody } from './melody-pages';
 import { buildWatchList } from '$lib/analysis/watchlist';

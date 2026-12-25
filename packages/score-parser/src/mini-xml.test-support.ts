@@ -5,8 +5,7 @@
  * itself rather than guessing: "String MusicXML needs a DOM parser; pass a
  * pre-parsed Document in this environment." This implements only the small
  * structural surface the parser reads. It is the one copy: this package's
- * tests import it here, and the app's tests reach it through
- * `apps/web/src/lib/score/ingestion/mini-dom.ts`.
+ * tests import it here, and the app's tests by its path.
  */
 import { readFileSync } from 'node:fs';
 import { MusicXmlScoreParser } from './musicxml-parser';

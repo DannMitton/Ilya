@@ -4,7 +4,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { analyzeScore, chooseClef, type ParsedScore } from '@ilya/score-parser';
-import { demoProfileUnmeasured } from '../../../../../packages/score-parser/src/demo-fixture';
+import { demoProfileUnmeasured } from '@ilya/score-parser/src/demo-fixture';
 import { ENGRAVING_DEFAULTS as E } from './engraving';
 import { renderLoupeMeasure } from './loupe-render';
 import { firstSungSyllable, withLeadingHyphen } from './loupe-lead-hyphen';

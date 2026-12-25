@@ -7,7 +7,6 @@
 
 // Which letters are vowels: the one list
 export {
-  VOWEL_LETTERS,
   MODERN_VOWEL_LETTERS,
   VOWEL_LETTER,
   countVowelLetters,
@@ -29,7 +28,6 @@ export {
   truncateGloss,
   formatGlossForDisplay,
   formatGlossWithSource,
-  isLetterNameGloss,
   setGlossDictionary,
   lookupFullEntry,
 } from './gloss';
@@ -60,14 +58,11 @@ export {
 // '@ilya/dictionary/src/compact' there, not from here.
 export {
   CompactDictionary,
-  isCompactDictionary,
   compactDictionaryRecord,
-  COMPACT_FORMAT_VERSION,
 } from './compact';
 
 // Curated glosses
 export { CURATED_GLOSSES } from './curated-glosses';
-export { CURATED_FORM_GLOSSES } from './curated-form-glosses';
 
 // Cyrillic display helpers
 export {
@@ -75,14 +70,9 @@ export {
   withAcute,
 } from './cyrillic';
 
-// Types
-export type { DisplayedGloss } from './gloss';
 export type {
   BilingualGloss,
   GlossLanguage,
   DictionaryEntry,
-  StressDictionary,
-  SingerSupplement,
 } from './types';
 
-export type { SyllableInfo } from './cyrillic';

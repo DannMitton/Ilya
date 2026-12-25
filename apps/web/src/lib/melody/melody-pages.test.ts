@@ -4,7 +4,8 @@
  * that need a browser (`pageMetrics`, the Loupe) are `e2e/strophic-melody.test.ts`.
  */
 import { describe, expect, it } from 'vitest';
-import { analyzeScore, demoProfile, paginateScore, verseView, type ParsedScore } from '@ilya/score-parser';
+import { analyzeScore, paginateScore, verseView, type ParsedScore } from '@ilya/score-parser';
+import { demoProfile } from '@ilya/score-parser/src/demo-fixture';
 import { ENGRAVING_DEFAULTS } from '$lib/score/engraving';
 import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
 import { paginateMelody, type MelodyPages } from './melody-pages';

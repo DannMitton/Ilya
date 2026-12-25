@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { analyzeScore, paginateScore, type ParsedScore } from '@ilya/score-parser';
-import { demoProfileUnmeasured } from '../../../../../packages/score-parser/src/demo-fixture';
+import { demoProfileUnmeasured } from '@ilya/score-parser/src/demo-fixture';
 import {
 	findCliticFolds,
 	applyCliticSeat,

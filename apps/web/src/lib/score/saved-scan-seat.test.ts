@@ -1,7 +1,7 @@
 /** A song saved from a scan before N.204: seated again only where every word stands where the earlier Ilya put it. */
 import { describe, expect, it } from 'vitest';
 import type { ParseResult } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { parseXml } from '@ilya/score-parser/src/mini-xml.test-support';
 import { ingestReadingAsBefore, ingestScoreFile } from './ingestion/ingest';
 import { processText } from '$lib/pipeline';
 import { collectScoreWords, scoreWordsText } from './vowel-resolver';

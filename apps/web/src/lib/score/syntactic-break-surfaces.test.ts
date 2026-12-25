@@ -6,7 +6,8 @@
  * a separate field (`IntakeViews.svelte:72-73`), so Poem has no test here.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { analyzeScore, demoProfile, renderAnalyzedStaff, type ParsedScore } from '@ilya/score-parser';
+import { analyzeScore, renderAnalyzedStaff, type ParsedScore } from '@ilya/score-parser';
+import { demoProfile } from '@ilya/score-parser/src/demo-fixture';
 import { processText } from '$lib/pipeline';
 import { ingestScoreFile, type IngestDeps } from '$lib/score/ingestion/ingest';
 import type { ScoreReader } from '$lib/reader/score-reader';

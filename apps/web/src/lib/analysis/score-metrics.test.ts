@@ -22,7 +22,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { demoScore, type Fraction, type VocalLineEvent } from '@ilya/score-parser';
+import type { Fraction, VocalLineEvent } from '@ilya/score-parser';
+import { demoScore } from '@ilya/score-parser/src/demo-fixture';
 import { scoreMetrics } from './score-metrics';
 
 /** Local, so no assertion is checked against the package's own arithmetic. */

@@ -15,10 +15,7 @@
  * The no-DOM-in-node fix: `MusicXmlScoreParser.parse` needs a global
  * `DOMParser` for string input (musicxml-parser.ts:863-872) and none
  * exists under vitest/node, so this test uses `parseXml` from
- * `$lib/score/ingestion/mini-dom.ts`, the app's own dependency-free XML
- * reader, exactly as `score-seat.test.ts`, `waiting-seat.test.ts`, and
- * five other test files in this app already do (grep
- * `from './ingestion/mini-dom'` under `src/lib/score`).
+ * the score parser's own `mini-xml.test-support.ts`, a dependency-free XML reader.
  *
  * The vowel resolver is NOT `buildVowelResolver`
  * (`$lib/score/vowel-resolver.ts`): that function runs the fixture's
@@ -49,7 +46,8 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { analyzeScore, demoProfile, renderAnalyzedStaff, type ParsedScore, type VowelResolver } from '@ilya/score-parser';
+import { analyzeScore, renderAnalyzedStaff, type ParsedScore, type VowelResolver } from '@ilya/score-parser';
+import { demoProfile } from '@ilya/score-parser/src/demo-fixture';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { scoreFromText } from '../score/ingestion/parse-score.support';
