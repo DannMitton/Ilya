@@ -35,7 +35,7 @@
 	import SingerBlock from '$lib/insights/SingerBlock.svelte';
 	import PageFit from '$lib/components/Paper/PageFit.svelte';
 	import BlankState from '$lib/components/Paper/BlankState.svelte';
-	import { askKey } from '$lib/components/Paper/blank-state';
+	import { askKey } from '$lib/blank-state';
 	import { PAGE_SIZES, FOOTER_FALLBACK, HEADER_HEIGHTS_AT_LETTER, blankFrame, pageFrame, formatRunningHeader } from '$lib/page-config';
 	import type { LineData, PageSize } from '$lib/types';
 	import { t, type Language } from '$lib/i18n';

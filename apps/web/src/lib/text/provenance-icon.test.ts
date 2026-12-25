@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { processText } from '$lib/pipeline';
 import { hasProvenanceIcon, ICONED_SOURCES } from './provenance-icon';
 import type { WordStackData } from '$lib/types';
-import { loadShardDictionary } from '../../shipped-dictionary.support';
+import { loadShardDictionary } from '../shipped-dictionary.support';
 
 
 beforeAll(() => void loadShardDictionary(), 60_000);

@@ -1,27 +1,19 @@
 <script module lang="ts">
-	import type { ResolvedGloss } from '$lib/text/gloss-edit';
-	import type { WordStackData, PageSize, LineData } from '$lib/types';
-	import type { NotationPreferences } from '@ilya/phonology';
+	import type { PageSize, LineData } from '$lib/types';
 	import type { Language } from '$lib/i18n';
 	import type { InputView } from '$lib/text/input-views.svelte';
 	import type { LegendItem } from '$lib/provenance';
+	import type { WordDrawing } from './VerseLine.svelte';
 
 	/** What every Text page is handed, page 1 and the pages after it. */
 	export interface VerseSheetProps {
 		lines: LineData[];
-		notationPrefs: NotationPreferences;
 		language: Language;
+		/** How every word on the sheet is drawn. */
+		drawing: WordDrawing;
 		pageSize: PageSize;
 		totalPages: number;
 		legendItems: LegendItem[];
-		showStressDiacritics?: boolean;
-		spotReconstitution?: Map<string, boolean>;
-		glossOverrides?: Map<string, ResolvedGloss>;
-		/** Rows 109 and 110: the poem's words the song does not set, as `"lineIndex-wordIndex"`, drawn grey. */
-		mutedWords?: ReadonlySet<string>;
-		onwordclick?: (word: WordStackData) => void;
-		/** N.201: the word the singer tapped, as `"lineIndex-wordIndex"`. The page marks it on screen only; the mark never prints. */
-		selectedKey?: string | null;
 		/** Which text the page prints, `shown` in `+page.svelte`; the running head's tab name follows it (`text/text-header.ts`). */
 		witness?: InputView;
 		/** Whether the document prints any line at all; with none the tab name is the bare `tab.text`. */
@@ -56,18 +48,12 @@
 
 	let {
 		lines,
-		notationPrefs,
 		language,
+		drawing,
 		pageSize,
 		pageNumber,
 		totalPages,
 		legendItems,
-		showStressDiacritics = false,
-		spotReconstitution,
-		glossOverrides,
-		mutedWords,
-		onwordclick,
-		selectedKey = null,
 		witness = 'lyrics',
 		documentHasLines = true,
 		contentTop,
@@ -104,7 +90,7 @@
 	>
 		{#each lines as line (line.lineNumber)}
 			<div class="verse-row">
-				<VerseLine words={line.words} {notationPrefs} {showStressDiacritics} {language} {spotReconstitution} {glossOverrides} {mutedWords} {onwordclick} {selectedKey} />
+				<VerseLine words={line.words} {...drawing} />
 			</div>
 		{/each}
 	</div>

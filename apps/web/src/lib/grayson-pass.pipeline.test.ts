@@ -11,7 +11,7 @@ import { readFileSync } from 'node:fs';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { composeBlurb, lookupBlurb, setBlurbData } from '@ilya/blurb';
 import { processText } from '$lib/pipeline';
-import { shownIpa, displayedWords, adjacentCliticReconFlags } from '$lib/components/Paper/shown-ipa';
+import { shownIpa, displayedWords, adjacentCliticReconFlags } from '$lib/text/shown-ipa';
 import { loadWholeDictionary } from './shipped-dictionary.support';
 
 beforeAll(() => loadWholeDictionary());

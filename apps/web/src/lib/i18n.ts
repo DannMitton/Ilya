@@ -16,7 +16,7 @@
    tree on 2026-11-02 (consistency batch 2). Paths are under `apps/web/src/`;
    a prefix is listed with the files that use it most and its key count.
 
-   This file holds 1,490 keys.
+   This file holds 1,500 keys.
 
    A key built at run time (`watch.key.letter.${letter}`, `comment.<register>.<part>`)
    has no literal reference, so a search for the whole key can come back empty
@@ -26,7 +26,7 @@
    aid.            3  lib/components/ReadingAid.svelte
    analysis.       7  lib/analysis/analyze-score-adapter.ts (the broad-analysis note), lib/components/Drawer/bandState.ts (ANALYSIS's closed line)
    app.            2  the page's hidden heading, lib/components/HeaderBar.svelte (`app.subtitle` has no literal consumer)
-   binder.        15  lib/library/exchange.ts, lib/library/backup.ts, lib/components/Drawer/RootPanel.svelte
+   binder.        15  lib/library/exchange.ts, lib/library/backup.ts, lib/components/Drawer/RepertoirePanel.svelte
    calib.        115  lib/voice/CalibrationWizard.svelte, lib/voice/ProfileSwitcher.svelte, lib/components/Drawer/VoicePane.svelte
    capture.       67  the calibration screen: lib/voice/VowelCapture.svelte, lib/voice/chart/screen-logic.ts, lib/voice/chart/VowelChart.svelte
    clitic.         3  no literal consumer found (lib/score/clitic-seat.ts does the seating)
@@ -46,7 +46,8 @@
    guide.          5  lib/components/Reading/GuideSources.svelte, lib/components/Drawer/Drawer.svelte
    input.          8  lib/components/Drawer/IntakePanel.svelte
    insights.     229  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
-   inspector.     63  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
+   inspector.     64  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
+   install.        9  lib/components/InstallPrompt.svelte
    intake.        59  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           34  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/KeyReceipt.svelte, lib/melody/KeySignatureTap.svelte, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
    legend.         8  the legends: lib/provenance.ts, lib/melody/MarkupPane.svelte, lib/tempo/TempoReceipt.svelte
@@ -842,6 +843,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'inspector.ribbon':            { en: 'Character breakdown',          fr: 'Décomposition par caractère' },
 	'inspector.blurbs':            { en: 'Phonological notes',           fr: 'Notes phonologiques' },
 	// Ruled 2026-12-17: a letter with no sound of its own shows a muted en dash in its cell (∅ read as the vowel [ø]); tapped, it reads this.
+	'inspector.promotedFromClitic': { en: 'This word was originally identified as an unstressed clitic. Independent stress has been assigned, and the word now receives its own phonological treatment.', fr: 'Ce mot a été identifié comme un clitique atone. Un accent indépendant lui a été attribué, et il reçoit désormais son propre traitement phonologique.' },
 	'inspector.noSound':           { en: 'no sound of its own', fr: 'aucun son propre' },
 	'inspector.noBlurb':           { en: 'No phonological note for this character.', fr: 'Aucune note phonologique pour ce caractère.' },
 	'inspector.notationDefault': { en: 'Notation: default (Grayson)', fr: 'Notation\u00a0: par défaut (Grayson)' },
@@ -2933,6 +2935,18 @@ const strings: Record<string, Record<Language, string>> = {
 	// not leave the sheet. Dann's dissertation title carries `class="nowrap"` where the board carries `style="white-space: nowrap"`, so the phone layout can lift it. The licence
 	// name links to gnu.org (DESK DEFAULT; the board's `#licences` is a mockup placeholder). Begin reuses `calib.welcome.beginButton` (en "Begin", fr "Commencer"). The flag of
 	// Canada is drawn by the component after `welcome.madeIn`. The 83-word paragraph (`welcome.body`) left the sheet by Dann's ruling of 2026-12-03 21:38 and now lives in the Guide's How Ilya Works as markup.
+	// ── The install banner ───────────────────────────────────────
+	// The Chrome line was ratified by Dann 2026-11-09 23:14; `phoneReason`, why installing helps, 2026-12-14 (lane 148, shown on a phone only).
+	'install.heading': { en: 'Make <em>Ilya</em> yours', fr: 'Faites d’<em>Ilya</em> le vôtre' },
+	'install.body': { en: 'Install <em>Ilya</em> on this device for your own persistent workspace. It works offline too.', fr: 'Installez <em>Ilya</em> sur cet appareil pour disposer de votre propre espace de travail persistant. <em>Ilya</em> fonctionne aussi hors ligne.' },
+	'install.button': { en: 'Install', fr: 'Installer' },
+	'install.later': { en: 'Not now', fr: 'Plus tard' },
+	'install.iosHeading': { en: 'Add <em>Ilya</em> to your Home Screen', fr: 'Ajoutez <em>Ilya</em> à votre écran d’accueil' },
+	'install.iosSafari': { en: 'Tap the <strong>Share</strong> button below, then choose <strong>Add to Home Screen</strong>.', fr: 'Appuyez sur le bouton <strong>Partager</strong> en bas, puis choisissez <strong>Sur l’écran d’accueil</strong>.' },
+	'install.iosChrome': { en: 'In Chrome, tap the <strong>Share</strong> button at the right inside the address bar, tap <strong>View More</strong>, then choose <strong>Add to Home Screen</strong>.', fr: 'Dans Chrome, appuyez sur le bouton <strong>Partager</strong>, à droite dans la barre d’adresse, puis sur <strong>Afficher plus</strong>, et choisissez <strong>Sur l’écran d’accueil</strong>.' },
+	'install.iosClose': { en: 'Got it', fr: 'Compris' },
+	'install.phoneReason': { en: 'It helps keep your songs and your voice profile on this phone.', fr: 'Cela aide à garder vos chants et votre profil vocal sur ce téléphone.' },
+
 	'welcome.beta': { en: 'Public beta', fr: 'Bêta publique' },
 	'welcome.title': { en: 'Sung Russian made easier.', fr: 'Le russe chanté, simplifié.' },
 	'welcome.lead': { en: '<em>Ilya</em> can make mistakes.', fr: '<em>Ilya</em> peut se tromper.' },

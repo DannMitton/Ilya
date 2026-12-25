@@ -5,10 +5,10 @@
 	import { takesAcute } from '$lib/stress-source';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n';
-	import { hasProvenanceIcon } from './provenance-icon';
+	import { hasProvenanceIcon, provenanceGlyph } from '$lib/text/provenance-icon';
 	import { splitBreakMark } from '$lib/syntactic-break';
-	import { shownIpa, reconActiveFor } from './shown-ipa';
-	import { isCliticWord, isVerifyWord } from './verify-words';
+	import { shownIpa, reconActiveFor } from '$lib/text/shown-ipa';
+	import { isCliticWord, isVerifyWord } from '$lib/text/verify-words';
 	import GlossSigil from './GlossSigil.svelte';
 	import { glossSigilFor } from './gloss-sigil';
 
@@ -119,15 +119,7 @@
 		<span class="icon-area" aria-hidden="true">
 			{#if iconed}
 				<span class="provenance-icon">
-					{#if word.stressSource === 'user-dictionary'}
-						<svg viewBox="0 0 16 16" class="prov-svg"><path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="currentColor" stroke-width="1"/></svg>
-					{:else if word.stressSource === 'user-composer'}
-						<svg viewBox="0 0 16 16" class="prov-svg"><ellipse cx="4" cy="13" rx="2.5" ry="1.8" transform="rotate(-20 4 13)" fill="currentColor"/><ellipse cx="11.5" cy="12" rx="2.5" ry="1.8" transform="rotate(-20 11.5 12)" fill="currentColor"/><rect x="5.5" y="1.5" width="1.3" height="11.5" fill="currentColor"/><rect x="12.5" y="1.5" width="1.3" height="10.5" fill="currentColor"/><rect x="5.5" y="1.5" width="8.3" height="2" rx="0.3" fill="currentColor"/></svg>
-					{:else if word.stressSource === 'user-override'}
-						<svg viewBox="0 0 16 16" class="prov-svg"><path d="M8 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 14s-1 0-1-1 1-5 6-5 6 4 6 5-1 1-1 1H3z" fill="currentColor"/></svg>
-					{:else if word.stressSource === 'yo-restored'}
-						<svg viewBox="0 0 16 16" class="prov-svg"><circle cx="5.5" cy="2.5" r="1.3" fill="currentColor"/><circle cx="10.5" cy="2.5" r="1.3" fill="currentColor"/><path d="M4 10h8c0-3-2-4.5-4-4.5S4 7 4 10c0 2.5 1.5 4.5 4 4.5 1.5 0 3-.5 4-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-					{/if}
+					<svg viewBox="0 0 16 16" class="prov-svg">{@html provenanceGlyph(word.stressSource)}</svg>
 				</span>
 			{/if}
 			{#if spotReconstituted}

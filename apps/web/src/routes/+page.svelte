@@ -47,7 +47,7 @@
 	// N.67 step 0: the song document owns the per-song state and is the only
 	// thing that talks to storage. `savePairings` / `loadPairings` are no
 	// longer called from here; the legacy driver writes the same key.
-	import { isDeskLayout } from '$lib/components/Drawer/layout';
+	import { DRAWER_WIDTH, isDeskLayout } from '$lib/components/Drawer/layout';
 	import { calculateDrawerWidth } from '$lib/components/Drawer/drawer-width';
 	import { innerWidth } from 'svelte/reactivity/window';
 	import { SongDocument, LEGACY_SONG_ID } from '$lib/library/document.svelte';
@@ -97,12 +97,13 @@
 	import type { SourceBytes } from '$lib/library/driver';
 	import { ILYA_VERSION, ILYA_BUILD } from '$lib/version';
 	import type { OpenedLibrary } from '$lib/library';
-	import RootPanel from '$lib/components/Drawer/RootPanel.svelte';
+	import RepertoirePanel from '$lib/components/Drawer/RepertoirePanel.svelte';
 	import IntakePanel from '$lib/components/Drawer/IntakePanel.svelte';
 	import InspectorPanel from '$lib/components/Drawer/InspectorPanel.svelte';
 	import Paper from '$lib/components/Paper/Paper.svelte';
 	import IlyaName from '$lib/components/IlyaName.svelte';
 	import ReadingAid from '$lib/components/ReadingAid.svelte';
+import ReadingWait from '$lib/components/ReadingWait.svelte';
 import InstallPrompt from '$lib/components/InstallPrompt.svelte';
 	import { firstLanguage } from '$lib/first-language'; import { FIRST_SUCCESS_KEY, pastFirstSuccess, recordFirstSuccess } from '$lib/first-success'; import { arrivals, closesDrawer } from '$lib/arrival-close.svelte'; import { attachAppHistory, writeTab, writeHeading, pushDrawerEntry, consumeDrawerEntry } from '$lib/reading-screens.svelte'; import { ReadingViewChoice } from '$lib/reading-view.svelte';
 import TextSourceLine from '$lib/components/TextSourceLine.svelte';
@@ -171,8 +172,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		type MetadataState,
 	} from '$lib/metadata-provenance';
 	import NotationFields from '$lib/components/Drawer/NotationFields.svelte';
-	import { countVerifyWords } from '$lib/components/Paper/verify-words';
-	import { shownIpaAt } from '$lib/components/Paper/shown-ipa';
+	import { countVerifyWords } from '$lib/text/verify-words';
+	import { shownIpaAt } from '$lib/text/shown-ipa';
 	import AnalysisStation from '$lib/components/Drawer/AnalysisStation.svelte';
 	import StationHeader from '$lib/components/Drawer/StationHeader.svelte';
 	import Loupe from '$lib/score/Loupe.svelte';
@@ -1597,7 +1598,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   widen a reading drawer. MEASURED both ways; the numbers are in the
 	   ship-two memo. */
 	const drawerWidth = $derived(
-		destination === 'studio' && selectedWord ? calculateDrawerWidth(selectedWord, innerWidth.current) : 520
+		destination === 'studio' && selectedWord ? calculateDrawerWidth(selectedWord, innerWidth.current) : DRAWER_WIDTH
 	);
 	/* WHAT THE LOUPE MUST STAND CLEAR OF, on each modality.
 
@@ -3936,7 +3937,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			     import. It was the Piece group's contents; REPERTOIRE is the
 			     first band now. -->
 			{#snippet repertoireGroup()}
-				<RootPanel
+				<RepertoirePanel
 					{language}
 					onexport={() => void handleExport()}
 					onimport={() => importInputEl?.click()}
@@ -4253,6 +4254,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		     above the sheet, on every display. It is the cure for audit finding
 		     F4: with the tab bar living inside the drawer, closing the drawer
 		     took every destination with it. -->
+		<ReadingWait {activeTab} {language} />
 		<DeskHead {activeTab} {language} ontabchange={handleTabChange} />
 		<!-- `storage.otherTab` (N.67 step 1, socket §4.1): last write wins WITH the notice. A clean tab reloads silently; only the tab that had unsaved work, kept, says so. -->
 		<SaveNotices {language} lines={doc.remoteChange ? [...storageLines.urgent, { key: 'storage.otherTab' }] : storageLines.urgent} />

@@ -8,6 +8,7 @@
 	import { t, tv, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
 	import { glossToWrite, type GlossEdit, type ResolvedGloss } from '$lib/text/gloss-edit'; import DictionaryEntries from './DictionaryEntries.svelte'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import YoSigil from './YoSigil.svelte'; import { markRussian } from '$lib/russian-spans.js'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
 
+	import { stressCircleGlyph } from '$lib/text/provenance-icon';
 	import { openSyllabify, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils'; import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
 
 	interface Props {
@@ -433,26 +434,6 @@
 	}
 
 	// ── Stress circle icon SVGs (match WordStack provenance icons) ──
-	function getStressIconSvg(stressSource: string): string {
-		switch (stressSource) {
-			case 'dictionary':
-			case 'supplement':
-			case 'user-dictionary':
-				// Open book: two pages with visible spine crease
-				return '<path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" fill="none" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="white" stroke-width="1"/>';
-			case 'user-composer':
-				// Beamed eighth notes: two noteheads, two stems, one beam
-				return '<ellipse cx="4" cy="13" rx="2.5" ry="1.8" transform="rotate(-20 4 13)" fill="white"/><ellipse cx="11.5" cy="12" rx="2.5" ry="1.8" transform="rotate(-20 11.5 12)" fill="white"/><rect x="5.5" y="1.5" width="1.3" height="11.5" fill="white"/><rect x="12.5" y="1.5" width="1.3" height="10.5" fill="white"/><rect x="5.5" y="1.5" width="8.3" height="2" rx="0.3" fill="white"/>';
-			case 'user-override':
-				// Genderless torso (same path as WordStack)
-				return '<path d="M8 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 14s-1 0-1-1 1-5 6-5 6 4 6 5-1 1-1 1H3z" fill="white"/>';
-			case 'inferred':
-				// Question mark
-				return '<text x="8" y="12" text-anchor="middle" font-size="12" font-weight="700" font-family="var(--font-sans)" fill="white">?</text>';
-			default:
-				return '<path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" fill="none" stroke="white" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="white" stroke-width="1"/>';
-		}
-	}
 
 	// ── Blurb helpers ───────────────────────────────────────────
 	function hasBlurb(entry: DisplayLogEntry): boolean {
@@ -1103,7 +1084,7 @@
 									>
 										{#if circleStressed}
 											<svg class="stress-icon" viewBox="0 0 16 16" width="9" height="9" aria-hidden="true">
-												{@html getStressIconSvg(word.stressSource)}
+												{@html stressCircleGlyph(word.stressSource)}
 											</svg>
 										{/if}
 									</button>
@@ -1242,9 +1223,7 @@
 							<div class="blurb-box" aria-live="polite">
 								{#if promotedFromClitic}
 									<p class="blurb-promotion">
-										{language === 'en'
-											? 'This word was originally identified as an unstressed clitic. Independent stress has been assigned, and the word now receives its own phonological treatment.'
-											: 'Ce mot a été identifié comme un clitique atone. Un accent indépendant lui a été attribué, et il reçoit désormais son propre traitement phonologique.'}
+										{t('inspector.promotedFromClitic', language)}
 									</p>
 									<div class="blurb-promotion-divider"></div>
 								{/if}
@@ -1891,6 +1870,7 @@
 
 	.stress-icon {
 		display: block;
+		color: white;
 	}
 
 	/* ═══ Blurb (inside organism, below ribbon body) ══════════════ */

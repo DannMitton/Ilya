@@ -71,7 +71,7 @@
 	import { rulerOpening } from './transposition-ruler';
 	import type { TranspositionRulerState } from './transposition-ruler-state.svelte';
 	import BlankState from '$lib/components/Paper/BlankState.svelte';
-	import { askKey } from '$lib/components/Paper/blank-state';
+	import { askKey } from '$lib/blank-state';
 	import { melodyAsk, melodyNotes } from './blank-notes';
 	import type { LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
 	import type { IngestedScore } from '$lib/score/ingestion/ingest';

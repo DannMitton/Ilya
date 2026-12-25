@@ -15,6 +15,13 @@ import { wordKey } from './text-diff';
 
 // ── Legend item ───────────────────────────────────────────────────
 
+/**
+ * The withheld entry's type, which `LegendItems.svelte` compares against to draw its
+ * sigla. `LegendItem.type` is a plain string, so one constant, imported on
+ * both sides, is what keeps the two from drifting apart (N.174 D.2.2).
+ */
+export const MARKUP_WITHHELD_TYPE = 'markup-withheld';
+
 export interface LegendItem {
 	/** The provenance type key (e.g. 'yo-restored', 'user-override'). */
 	type: string;

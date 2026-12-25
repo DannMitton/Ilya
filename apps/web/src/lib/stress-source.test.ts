@@ -1,7 +1,7 @@
 /** Every stress source the pipeline writes is on the one list (N.204, entry 6). */
 import { describe, expect, it } from 'vitest';
 import { processText } from './pipeline';
-import { hasProvenanceIcon } from './components/Paper/provenance-icon';
+import { hasProvenanceIcon } from '$lib/text/provenance-icon';
 import { showProvenance } from './provenance';
 import { MARKED_STRESS_SOURCES, STRESS_SOURCES, USER_STRESS_SOURCES } from './stress-source';
 

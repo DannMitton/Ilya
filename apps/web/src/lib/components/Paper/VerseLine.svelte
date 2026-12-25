@@ -1,23 +1,31 @@
-<script lang="ts">
-	import { wordKey } from '$lib/text-diff';
+<script module lang="ts">
 	import type { ResolvedGloss } from '$lib/text/gloss-edit';
 	import type { WordStackData } from '$lib/types';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import type { Language } from '$lib/i18n';
-	import WordStack from './WordStack.svelte';
-	import { adjacentCliticReconFlags as adjacentReconFlags, displayedWords } from './shown-ipa';
 
-	interface Props {
-		words: WordStackData[];
+	/** How the words of a line are drawn. `Paper.svelte` hands it whole to every page, and to the probe that measures the lines. */
+	export interface WordDrawing {
 		notationPrefs: NotationPreferences;
-		showStressDiacritics?: boolean;
 		language?: Language;
+		showStressDiacritics?: boolean;
 		spotReconstitution?: Map<string, boolean>;
 		glossOverrides?: Map<string, ResolvedGloss>;
+		/** Rows 109 and 110: the poem's words the song does not set, as `"lineIndex-wordIndex"`, drawn grey. */
 		mutedWords?: ReadonlySet<string>;
 		onwordclick?: (word: WordStackData) => void;
-		/** N.201: the tapped word's `"lineIndex-wordIndex"`; its stack draws the screen-only mark. */
+		/** N.201: the word the singer tapped, as `"lineIndex-wordIndex"`. The page marks it on screen only; the mark never prints. */
 		selectedKey?: string | null;
+	}
+</script>
+
+<script lang="ts">
+	import { wordKey } from '$lib/text-diff';
+	import WordStack from './WordStack.svelte';
+	import { adjacentCliticReconFlags, displayedWords } from '$lib/text/shown-ipa';
+
+	interface Props extends WordDrawing {
+		words: WordStackData[];
 		/** The page-fit probe's copy of the line: its stacks carry no identity (`WordStack.svelte`). */
 		probe?: boolean;
 	}
@@ -33,9 +41,7 @@
 	// N.201: the rule moved to `shown-ipa.ts`, which the closed ANALYSIS line
 	// also reads, so the stack and the line cannot disagree. A derived, so it
 	// updates when `spotReconstitution` or `notationPrefs` change.
-	const adjacentCliticReconFlags = $derived(
-		adjacentReconFlags(displayWords, notationPrefs, spotReconstitution)
-	);
+	const besideReconstituted = $derived(adjacentCliticReconFlags(displayWords, notationPrefs, spotReconstitution));
 </script>
 
 <div class="verse-line">
@@ -47,7 +53,7 @@
 			{showStressDiacritics}
 			{language}
 			spotReconstituted={spotReconstitution?.has(key) ?? false}
-			adjacentCliticReconstituted={adjacentCliticReconFlags[i] ?? false}
+			adjacentCliticReconstituted={besideReconstituted[i] ?? false}
 			glossOverride={glossOverrides?.get(key)?.text}
 			glossSource={glossOverrides?.get(key)?.source}
 			muted={mutedWords?.has(key) ?? false}

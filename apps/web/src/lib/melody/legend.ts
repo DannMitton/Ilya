@@ -32,14 +32,7 @@
  */
 
 import type { Language } from '../i18n';
-import type { LegendItem } from '../provenance';
-
-/**
- * The withheld entry's type, which `PageFooter` compares against to draw its
- * sigla. `LegendItem.type` is a plain string, so one constant, imported on
- * both sides, is what keeps the two from drifting apart (N.174 D.2.2).
- */
-export const MARKUP_WITHHELD_TYPE = 'markup-withheld';
+import { MARKUP_WITHHELD_TYPE, type LegendItem } from '../provenance';
 
 /**
  * The two stems entries (N.176, ruled by Dann 2026-10-01 01:51; French

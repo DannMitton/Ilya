@@ -1,7 +1,7 @@
 <script lang="ts">
-	import type { LegendItem } from '$lib/provenance';
+	import { MARKUP_WITHHELD_TYPE, type LegendItem } from '$lib/provenance';
 	import { WITHHELD_SIGLA, stemLegendDrawing, turningHeadLegendDrawing, type PreparedSmuflFont } from '@ilya/score-parser';
-	import { MARKUP_WITHHELD_TYPE } from '$lib/melody/legend';
+	import { hasProvenanceIcon, provenanceGlyph } from '$lib/text/provenance-icon';
 	import GlossSigil from './GlossSigil.svelte';
 
 	/**
@@ -37,18 +37,8 @@
 			<GlossSigil kind="machine" size={16} />
 		{:else}
 			<span class="legend-circle" aria-hidden="true">
-			{#if item.type === 'user-dictionary'}
-				<!-- Dictionary (open book with spine) -->
-				<svg aria-hidden="true" viewBox="0 0 16 16" class="legend-icon" fill="none"><path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="currentColor" stroke-width="1"/></svg>
-			{:else if item.type === 'user-composer'}
-				<!-- Composer (beamed eighth notes) -->
-				<svg aria-hidden="true" viewBox="0 0 16 16" class="legend-icon" fill="currentColor"><ellipse cx="4" cy="13" rx="2.5" ry="1.8" transform="rotate(-20 4 13)"/><ellipse cx="11.5" cy="12" rx="2.5" ry="1.8" transform="rotate(-20 11.5 12)"/><rect x="5.5" y="1.5" width="1.3" height="11.5"/><rect x="12.5" y="1.5" width="1.3" height="10.5"/><rect x="5.5" y="1.5" width="8.3" height="2" rx="0.3"/></svg>
-			{:else if item.type === 'user-override'}
-				<!-- User (head + shoulders) -->
-				<svg aria-hidden="true" viewBox="0 0 16 16" class="legend-icon" fill="currentColor"><path d="M8 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 14s-1 0-1-1 1-5 6-5 6 4 6 5-1 1-1 1H3z"/></svg>
-			{:else if item.type === 'yo-restored'}
-				<!-- ё (two dots + curved e) -->
-				<svg aria-hidden="true" viewBox="0 0 16 16" class="legend-icon" fill="currentColor" stroke="currentColor"><circle cx="5.5" cy="2.5" r="1.3" stroke="none"/><circle cx="10.5" cy="2.5" r="1.3" stroke="none"/><path d="M4 10h8c0-3-2-4.5-4-4.5S4 7 4 10c0 2.5 1.5 4.5 4 4.5 1.5 0 3-.5 4-2" fill="none" stroke-width="1.5" stroke-linecap="round"/></svg>
+			{#if hasProvenanceIcon(item.type)}
+				<svg aria-hidden="true" viewBox="0 0 16 16" class="legend-icon">{@html provenanceGlyph(item.type)}</svg>
 			{:else if item.type === MARKUP_WITHHELD_TYPE}
 				<!-- N.10b: the withheld sigla, drawn from the SAME constant
 				     the renderer puts on the stave, so the legend and the

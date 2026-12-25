@@ -7,6 +7,8 @@ import type { SongRow } from '$lib/library/songs';
 import { STATION_IDS, type SectionSet } from './sections.svelte';
 
 	/*
+	 * REPERTOIRE's contents: the song list, and EXPORT AND IMPORT. Older comments name it `RootPanel`, from when it held the whole drawer.
+	 *
 	 * N.108 INCREMENT 1. THIS PANEL IS THE PIECE GROUP'S CONTENTS AND NOTHING
 	 * ELSE. It held four things and now holds three, and it holds them without
 	 * a wrapper.
@@ -122,20 +124,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 <!-- ── REPERTOIRE'S BODY, N.201: this panel is the first band's contents, the
      song list and then EXPORT AND IMPORT as a station inside it. The band head
      above is the boundary, so the list draws no rule of its own. -->
-<SongList
-	{language}
-	songs={songLibrary.songs}
-	activeId={songLibrary.activeId}
-	plural={songLibrary.plural}
-	closed={songLibrary.closed}
-	error={songLibrary.error}
-	unreadable={songLibrary.unreadable}
-	newerIlya={songLibrary.newerIlya}
-	onopen={songLibrary.onopen}
-	onnew={songLibrary.onnew}
-	onrename={songLibrary.onrename}
-	ondelete={songLibrary.ondelete}
-/>
+<SongList {language} {...songLibrary} />
 
 
 <!-- ── EXPORT AND IMPORT. N.108: the binder row is a STATION in Piece now,

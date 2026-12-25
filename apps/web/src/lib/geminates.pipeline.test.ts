@@ -9,7 +9,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { processText } from '$lib/pipeline';
 import { applyOpenSyllabificationToLines, applySyllableOverride, reslicedSyllables } from '$lib/syllable-utils';
-import { shownIpa, displayedWords, adjacentCliticReconFlags } from '$lib/components/Paper/shown-ipa';
+import { shownIpa, displayedWords, adjacentCliticReconFlags } from '$lib/text/shown-ipa';
 import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
 import type { SyllableOverride } from '$lib/types';
 import { loadWholeDictionary } from './shipped-dictionary.support';

@@ -9,9 +9,9 @@
 	never changes the Paper's layout: it is `position: fixed`, placed from the
 	desk's own rectangle.
 
-	It is mounted by `DeskHead`, which every destination already draws inside
-	the desk, because `+page.svelte` and `ScoreUploader.svelte` sit at their
-	line ceilings (`scripts/ratchets.json`).
+	`+page.svelte` mounts it once inside the desk, before the head: the head
+	measures what slides beneath it from its own next sibling. It stands one
+	step above the head and below every dialog.
 
 	The words are translated here, at render, from numbers held in
 	`readingWait` (N.167), so a language switch mid-wait changes the line.
@@ -128,7 +128,7 @@
 	}
 	.reading-wait {
 		position: fixed;
-		z-index: 9000;
+		z-index: 4;
 		box-sizing: border-box;
 		width: 26rem;
 		min-height: 44px;

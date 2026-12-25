@@ -69,7 +69,7 @@ describe('L4, the record link, follows the three generic Method lines (N.203 lan
 
 describe('L6, INPUT and VOICE in the blank page\u2019s squircle (lane 78)', () => {
 	/* The equality test that stood here (`line === T('insights.silence.noScore')` in `SingerBlock.svelte`) found one link in one string. `BlankState` finds every
-	   section name in a sentence by position (`components/Paper/blank-state.ts`), so the sentence may carry INPUT and VOICE, and it is replaced, not added to. */
+	   section name in a sentence by position (`blank-state.ts`), so the sentence may carry INPUT and VOICE, and it is replaced, not added to. */
 	const html = (language: 'en' | 'fr', key: string, links?: InsightsLinks) =>
 		render(BlankState, { props: { language, accent: 'var(--rose)', ink: 'var(--rose-ink)', frame: blankFrame(0, 0), paragraphs: [t(key, language)], links } as never }).body;
 	const text = (h: string) => h.replace(/<!--.*?-->/gs, '').replace(/<[^>]*>/g, '').trim();

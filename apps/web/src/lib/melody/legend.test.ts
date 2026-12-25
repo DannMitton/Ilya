@@ -10,7 +10,8 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { buildMarkupLegend, MARKUP_WITHHELD_TYPE, MARKUP_STEMS_UP_TYPE, MARKUP_STEMS_DOWN_TYPE, MARKUP_TURN_FILLED_TYPE, MARKUP_TURN_HOLLOW_TYPE } from './legend';
+import { buildMarkupLegend, MARKUP_STEMS_UP_TYPE, MARKUP_STEMS_DOWN_TYPE, MARKUP_TURN_FILLED_TYPE, MARKUP_TURN_HOLLOW_TYPE } from './legend';
+import { MARKUP_WITHHELD_TYPE } from '../provenance';
 import { WITHHELD_SIGLA } from '@ilya/score-parser';
 
 describe('the withheld-syllable entry (N.10b)', () => {

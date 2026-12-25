@@ -11,11 +11,11 @@
  *
  * The provisional sentence on an incomplete profile is a DESK DEFAULT: MELODY drew it at any count before this lane, and dropping it would stop
  * telling a singer with three vowels that one of them is provisional. The sentence names VOICE and no direction, and VOICE is a link
- * (`components/Paper/blank-state.ts`).
+ * (`blank-state.ts`).
  */
 import type { Language } from '$lib/i18n';
 import type { Vowel } from '$lib/voice/engine/types';
-import { linkParts, type BlankAsk, type BlankPart } from '$lib/components/Paper/blank-state';
+import { linkParts, type BlankAsk, type BlankPart } from '$lib/blank-state';
 import { statusLineFor } from './profile-status';
 
 /** MELODY with no score asks for the voice too when it has none, because marking is what MELODY is for (Dann 2026-11-19 09:35). */
