@@ -35,12 +35,11 @@ export function scoreLook(candidate: LookRead, seams: Seams): LookScore {
 	return { russian: false, known: 0 };
 }
 
-/** The index in `candidates` of the look to keep, or null where none passes. */
-export function chooseLook(candidates: readonly LookRead[], seams: Seams): number | null {
+/** The index of the look to keep, by its score, or null where none passes. */
+export function chooseLook(scores: readonly LookScore[]): number | null {
 	let best: number | null = null;
 	let most = -1;
-	candidates.forEach((c, i) => {
-		const score = scoreLook(c, seams);
+	scores.forEach((score, i) => {
 		if (score.russian && score.known > most) {
 			best = i;
 			most = score.known;

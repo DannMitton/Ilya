@@ -62,18 +62,20 @@ const w = (text: string, x0: number, x1: number): WordBox => ({ text, x0: x0 + 1
 const look = (name: LookRead['look'], ...rows: WordBox[][]): LookRead => ({ look: name, layoutRows: rows.map((_, i) => row(i)), reads: rows });
 
 describe('chooseLook', () => {
+	const kept = (looks: LookRead[]) => chooseLook(looks.map((l) => scoreLook(l, seams)));
+
 	it('keeps the look whose first Russian row holds the most dictionary words', () => {
-		const got = chooseLook([look('down', [w('мир', 0, 40), w('qq', 80, 120)]), look('up', [w('мир', 0, 40), w('ты', 80, 120), w('бала', 160, 200)]), look('wide', [w('мир', 0, 40), w('ты', 80, 120)])], seams);
+		const got = kept([look('down', [w('мир', 0, 40), w('qq', 80, 120)]), look('up', [w('мир', 0, 40), w('ты', 80, 120), w('бала', 160, 200)]), look('wide', [w('мир', 0, 40), w('ты', 80, 120)])]);
 		expect(got).toBe(1);
 	});
 
 	it('keeps none where no look passes rowLanguage, and the system stays unread', () => {
-		expect(chooseLook([look('down', [w('Wohl', 0, 40), w('dem', 80, 120)]), look('up')], seams)).toBeNull();
-		expect(chooseLook([], seams)).toBeNull();
+		expect(kept([look('down', [w('Wohl', 0, 40), w('dem', 80, 120)]), look('up')])).toBeNull();
+		expect(kept([])).toBeNull();
 	});
 
 	it('takes the earlier look on a tie', () => {
-		expect(chooseLook([look('down', [w('мир', 0, 40), w('ты', 80, 120)]), look('up', [w('мир', 0, 40), w('ты', 80, 120)])], seams)).toBe(0);
+		expect(kept([look('down', [w('мир', 0, 40), w('ты', 80, 120)]), look('up', [w('мир', 0, 40), w('ты', 80, 120)])])).toBe(0);
 	});
 
 	it('scores a look by its first Russian row, the row seatPage would seat, not by a later one', () => {
