@@ -3,7 +3,7 @@
  *
  * Print drops the dots, so слезы is two forms of one noun: слёзы, tears (plural), and слезы́, of a tear (genitive singular). The
  * dictionary lists both, and the printed е won: «Перед тобою слезы лью» read слезы́, and «Чтоб не лить мне горьких слез» read слез,
- * "climbed down". Over the 356 poems the plural is meant in all but five places, and those five show the genitive's own signs.
+ * "climbed down". Over the 356 poems the plural is meant in all but four places, and those four show the genitive's own signs.
  *
  * THE RULE. слезы, звезды, and щеки read as the plural, with ё, unless the line shows a genitive singular:
  *  1. a numeral two to four stands up to two words before (две слезы, «Три далекие звезды»); or
