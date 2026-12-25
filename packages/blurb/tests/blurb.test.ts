@@ -992,7 +992,7 @@ describe('@ilya/blurb', () => {
       );
       expect(result.notable).toBe(true);
       expect(result.blurb as string).toContain('⟨сч⟩');
-      expect(result.blurb as string).toContain('/ʃʲʃʲ/');
+      expect(result.blurb as string).toContain('[ʃʲʃʲ]');
     });
 
     // --- Cluster assimilation: зч ---
@@ -1004,7 +1004,7 @@ describe('@ilya/blurb', () => {
       );
       expect(result.notable).toBe(true);
       expect(result.blurb as string).toContain('⟨зч⟩');
-      expect(result.blurb as string).toContain('/ʃʲʃʲ/');
+      expect(result.blurb as string).toContain('[ʃʲʃʲ]');
     });
 
     // --- Sibilant mergers ---

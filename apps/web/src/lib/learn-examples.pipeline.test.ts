@@ -9,7 +9,7 @@ beforeAll(() => loadRealDictionary());
 const learn = readFileSync(new URL('./components/Reading/LearnContent.svelte', import.meta.url), 'utf8').replace(/<[^>]+>/g, '');
 const text = (word: string) => processText(word, { language: 'en' })[0].words[0].ipaDisplay.replace(/ /g, '');
 /** The IPA LEARN gives for `word`, spaces out, in each place it gives one: twice per example, French and English. */
-const given = (word: string) => [...learn.matchAll(new RegExp(`${word} /([^/]+)/`, 'g'))].map((m) => m[1].replace(/ /g, ''));
+const given = (word: string) => [...learn.matchAll(new RegExp(`${word} \\[([^\\]]+)\\]`, 'g'))].map((m) => m[1].replace(/ /g, ''));
 
 describe('⟨и⟩ keeps its [i] without the stress (LEARN, Section 4; Grayson 2012, p. 101)', () => {
 	it.each(['мальчик', 'ничто'])('%s', (word) => {

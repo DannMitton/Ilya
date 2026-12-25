@@ -2718,7 +2718,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'toc.learn.u2-try': { en: 'Try this', fr: 'Essayez' },
 	'toc.learn.unit-3': { en: '3 \u00b7 Stressed Vowels', fr: '3 \u00b7 Les voyelles accentu\u00e9es' },
 	'toc.learn.u3-inventory': { en: 'Stressed vowels are the targets', fr: 'Ce sont les voyelles accentu\u00e9es qui constituent les cibles' },
-	'toc.learn.u3-note-o': { en: 'A note on /o/', fr: 'Un mot sur le /o/' },
+	'toc.learn.u3-note-o': { en: 'A note on [o]', fr: 'Un mot sur le [o]' },
 	'toc.learn.u3-interpalatal': { en: 'Two vowels change colour near soft consonants', fr: 'Deux voyelles changent de couleur au voisinage des consonnes molles' },
 	'toc.learn.u3-iotated': { en: 'Four vowel letters carry a hidden consonant', fr: 'Quatre lettres vocaliques portent une consonne cach\u00e9e' },
 	'toc.learn.u3-yo': { en: '\u27E8\u0451\u27E9 is almost always stressed', fr: '\u27E8\u0451\u27E9 est presque toujours accentu\u00e9' },
