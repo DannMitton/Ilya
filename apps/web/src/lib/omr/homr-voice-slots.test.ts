@@ -29,6 +29,11 @@ describe('joinPianosBelowVoices', () => {
 	it('joins the piano found apart to the voices above it', () => {
 		expect(shape(joinPianosBelowVoices([chorus(), system(piano(500)), ...songSystems()]))).toEqual(['voice voice voice voice piano', 'voice piano', 'voice piano']);
 	});
+	it('allows for a chorus staff homr missed, whose place is empty above the piano', () => {
+		// The Indian Guest's page 1 as poppler draws it: the fourth chorus staff is not detected.
+		const systems = [system(voice(100), voice(200), voice(300)), system(piano(500)), system(voice(780), piano(880))];
+		expect(shape(joinPianosBelowVoices(systems))).toEqual(['voice voice voice piano', 'voice piano']);
+	});
 	it('leaves a piano that stands nearer the next system: the voice rests there', () => {
 		const systems = [chorus(), system(piano(740)), ...songSystems()];
 		expect(joinPianosBelowVoices(systems)).toEqual(systems);
@@ -53,14 +58,20 @@ describe('joinPianosBelowVoices', () => {
 describe('voiceSlots', () => {
 	it('keeps the tenor at the top and his piano with the piano', () => {
 		const systems = joinPianosBelowVoices([chorus(), system(piano(500)), ...songSystems()]);
-		expect(voiceSlots(systems, 5)).toEqual([[0, 1, 2, 3, 4], [0, 4], [0, 4]]);
+		expect(voiceSlots(systems)).toEqual([[0, 1, 2, 3, 4], [0, 4], [0, 4]]);
+	});
+	it('never makes a piano alone the voice, whatever the page’s largest system', () => {
+		expect(voiceSlots([system(voice(100), voice(200), voice(300)), system(piano(740)), system(voice(900), piano(1000))])).toEqual([[0, 1, 2], [3], [0, 3]]);
+	});
+	it('keeps homr’s order where a staff stands below a piano', () => {
+		expect(voiceSlots([system(voice(100), piano(200), voice(400)), system(voice(900), piano(1000), voice(1200))])).toEqual([[0, 1, 2], [0, 1, 2]]);
 	});
 	it('is homr’s own order on a page of one layout, and for model 396', () => {
-		expect(voiceSlots(songSystems(), 2)).toEqual([[0, 1], [0, 1]]);
+		expect(voiceSlots(songSystems())).toEqual([[0, 1], [0, 1]]);
 		setActiveModel('396');
-		expect(voiceSlots([system(voice(100), voice(200), piano(300)), system(voice(900), piano(1000))], 3)).toEqual([[0, 1, 2], [0, 1]]);
+		expect(voiceSlots([system(voice(100), voice(200), piano(300)), system(voice(900), piano(1000))])).toEqual([[0, 1, 2], [0, 1]]);
 	});
 	it('a system of the piano alone still leaves the voice at rest', () => {
-		expect(voiceSlots([system(voice(100), piano(200)), system(piano(500))], 2)).toEqual([[0, 1], [1]]);
+		expect(voiceSlots([system(voice(100), piano(200)), system(piano(500))])).toEqual([[0, 1], [1]]);
 	});
 });

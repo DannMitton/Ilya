@@ -80,7 +80,7 @@ All homr paths are at commit `560ca5c` unless said otherwise.
 | `README.md`, `package.json` (0.2.0-ilya.12) | version `0.2.0-ilya.12` | none |
 | `src/models/store.ts` (0.2.0-ilya.13) | `anySignal`, in place of `AbortSignal.any` where a browser lacks it | none (browser support) |
 | `README.md`, `package.json` (0.2.0-ilya.13) | version `0.2.0-ilya.13` | none |
-| `src/pipeline/parse-staffs.ts` (0.2.0-ilya.14) | the new `joinPianosBelowVoices` (a grand staff detected alone, directly below a system of single staffs, joins it) and `voiceSlots` (a system of fewer voices keeps its piano with the piano; the voices it leaves out rest) | none: a departure from homr main, `homr/staff_parsing.py` `parse_staffs` |
+| `src/pipeline/parse-staffs.ts` (0.2.0-ilya.14) | the new `joinPianosBelowVoices` (a grand staff detected alone, directly below a system of single staffs, joins it) and `voiceSlots` (the piano is a part of its own, and the voices a system leaves out rest) | none: a departure from homr main, `homr/staff_parsing.py` `parse_staffs` |
 | `README.md`, `package.json` (0.2.0-ilya.14) | version `0.2.0-ilya.14` | none |
 
 ## Not ported
@@ -375,10 +375,17 @@ followed the first system's in the voice's part, as bars 8 to 14. Now, on a
 page that prints a voice above a piano in some system, a grand staff detected
 alone is joined to the single staffs directly above it, where it stands no
 farther from them than from the next system (`joinPianosBelowVoices`).
+Where homr missed the lowest of the chorus staves, which it did on the same
+page drawn by another program, the hole that staff leaves is allowed for.
 
 **A system with fewer voices.** homr gives each system's staffs to the parts
 from the top, so the tenor's piano went to the second voice of the chorus.
-Now such a system's piano goes to the page's piano part, and the voices it
-leaves out rest for its bars (`voiceSlots`).
+Now, on a page with a voice above a piano and nothing below any piano, the
+piano is a part of its own, below the largest number of voices a system
+prints, and the voices a system leaves out rest for its bars (`voiceSlots`).
+
+Checked on the staff grouping of 155 pages of 38 scores: three pages change,
+two of *Sadko* and one of Zhitomirsky, op. 6 no. 2 (page 4, a first system
+whose piano was detected apart).
 
 A page whose systems all hold the same staffs reads as before.

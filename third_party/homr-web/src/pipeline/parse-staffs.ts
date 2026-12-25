@@ -226,6 +226,27 @@ export function joinUnbracedPianos(
   });
 }
 
+/** Whether a system prints a voice directly above its piano. */
+const isOverPiano = (system: MultiStaff): boolean =>
+  system.staffs.some(
+    (staff, i) =>
+      !staff.isGrandstaff && system.staffs[i + 1]?.isGrandstaff === true
+  );
+
+/** How far down the page a staff homr missed would reach, between the voices above and the piano; 0 where none fits. */
+function missedStaff(above: MultiStaff, piano: Staff): number {
+  const steps = above.staffs
+    .slice(1)
+    .map((staff, i) => staff.minY - (above.staffs[i]?.minY ?? staff.minY));
+  const lowest = above.staffs.at(-1);
+  if (steps.length === 0 || lowest === undefined) {
+    return 0;
+  }
+  const step = Math.max(...steps);
+  const space = step - (lowest.maxY - lowest.minY);
+  return piano.minY - lowest.maxY >= step + space ? step : 0;
+}
+
 /**
  * Added by the Ilya project (0.2.0-ilya.14). The piano that homr detected as a
  * system of its own, joined to the voices printed above it.
@@ -244,17 +265,16 @@ export function joinUnbracedPianos(
  * a system of one grand staff alone is joined to a system of single staffs
  * directly above it, where it stands no farther from those than from the next
  * system. Farther than that, it is a system of the piano alone, and the voice
- * rests (`systemOffsets`).
+ * rests (`voiceSlots`).
+ *
+ * homr may also miss the chorus's lowest staff, which leaves a hole above the
+ * piano. Where the staffs above stand at a regular distance, and one more of
+ * them fits in the hole, the piano is measured from there.
  */
 export function joinPianosBelowVoices(
   multiStaffs: readonly MultiStaff[]
 ): readonly MultiStaff[] {
-  const overPiano = (system: MultiStaff): boolean =>
-    system.staffs.some(
-      (staff, i) =>
-        !staff.isGrandstaff && system.staffs[i + 1]?.isGrandstaff === true
-    );
-  if (!followsHomrMain() || !multiStaffs.some(overPiano)) {
+  if (!followsHomrMain() || !multiStaffs.some(isOverPiano)) {
     return multiStaffs;
   }
   const joined: MultiStaff[] = [];
@@ -274,7 +294,7 @@ export function joinPianosBelowVoices(
       continue;
     }
     const next = multiStaffs[index + 1]?.staffs[0];
-    const gapAbove = piano.minY - lowest.maxY;
+    const gapAbove = piano.minY - lowest.maxY - missedStaff(above, piano);
     const gapBelow =
       next === undefined ? Number.POSITIVE_INFINITY : next.minY - piano.maxY;
     if (gapAbove < 0 || gapAbove > gapBelow) {
@@ -293,35 +313,40 @@ export function joinPianosBelowVoices(
  * Added by the Ilya project (0.2.0-ilya.14). For each system, the voice each
  * of its staffs is.
  *
- * The staffs go to the voices from the top, moved down by `systemOffsets`
- * where the system leaves out the voice. And where a system prints fewer
- * voices above its piano than the page's layout does, its piano goes to the
- * layout's piano: homr's order gave the tenor's piano to the second voice of
- * the chorus.
+ * On a page where a voice is printed above a piano, and no system has more
+ * than its piano below its voices, the piano is a part of its own, below the
+ * largest number of voices any system prints. So a tenor's piano is not the
+ * second voice of a chorus, and a piano alone is never the voice, however many
+ * staffs the page's other systems have. On any other page the staffs go to
+ * the voices from the top, moved down by `systemOffsets` where the system
+ * leaves out the voice.
  */
-export function voiceSlots(
-  systems: readonly MultiStaff[],
-  voiceCount: number
-): number[][] {
-  const offsets = systemOffsets(systems, voiceCount);
-  const grandAt = (system: MultiStaff | undefined): number =>
-    system?.staffs.findIndex((staff) => staff.isGrandstaff) ?? -1;
-  const layout = grandAt(
-    systems.find((system) => system.staffs.length === voiceCount)
+export function voiceSlots(systems: readonly MultiStaff[]): number[][] {
+  const pianoAt = (system: MultiStaff): number =>
+    system.staffs.findIndex((staff) => staff.isGrandstaff);
+  const pianoLast = (system: MultiStaff): boolean =>
+    pianoAt(system) === -1 || pianoAt(system) === system.staffs.length - 1;
+  if (
+    followsHomrMain() &&
+    systems.some(isOverPiano) &&
+    systems.every(pianoLast)
+  ) {
+    const piano = Math.max(
+      ...systems.map(
+        (system) => system.staffs.filter((staff) => !staff.isGrandstaff).length
+      )
+    );
+    return systems.map((system) =>
+      system.staffs.map((staff, i) => (staff.isGrandstaff ? piano : i))
+    );
+  }
+  const offsets = systemOffsets(
+    systems,
+    Math.max(0, ...systems.map((system) => system.staffs.length))
   );
-  return systems.map((system, index) => {
-    const offset = offsets[index] ?? 0;
-    const grand = grandAt(system);
-    const down =
-      followsHomrMain() &&
-      offset === 0 &&
-      grand > 0 &&
-      grand < layout &&
-      system.staffs.length - grand + layout <= voiceCount
-        ? layout - grand
-        : 0;
-    return system.staffs.map((_, i) => i + offset + (i >= grand ? down : 0));
-  });
+  return systems.map((system, index) =>
+    system.staffs.map((_, i) => i + (offsets[index] ?? 0))
+  );
 }
 
 const WHOLE_BAR_RESTS: readonly (readonly [Ratio, string])[] = [
@@ -396,12 +421,12 @@ export async function parseStaffs(
   // number of voices, because a page whose systems are kept as detected
   // (regroupingCutsASystem in staff-image.ts) may hold systems of different
   // sizes. With systems of one size this is homr's own count.
-  const voiceCount = Math.max(0, ...systems.map((system) => system.staffs.length));
   // Changed by the Ilya project (0.2.0-ilya.4): a system that leaves out the
   // voice's staff moves down (systemOffsets), and the voice gets rests there.
   // 0.2.0-ilya.14: a system of fewer voices keeps its piano with the piano,
   // and the voices it leaves out get rests (voiceSlots).
-  const slots = voiceSlots(systems, voiceCount);
+  const slots = voiceSlots(systems);
+  const voiceCount = 1 + Math.max(-1, ...slots.flat());
   const total = systems.reduce(
     (sum, system) => sum + Math.min(system.staffs.length, voiceCount),
     0

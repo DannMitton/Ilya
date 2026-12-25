@@ -749,7 +749,7 @@ packages:
     resolution: {integrity: sha512-Y8T4vYhEfwJOTbouREvG+3XDsjr8E3kIr7uf+JZ0BYloFsttiHU0WfvANVsR7TxNUJa/WpCnw/Ino/p+DeBhBQ==}
 
   homr-web@file:third_party/homr-web/homr-web-0.2.0-ilya.14.tgz:
-    resolution: {integrity: sha512-Aoj2PIYWEWd2F9bateT+yG3k0YJh02TPAVqCL5NbmGggHN+p4OpcA3wZ66v18MJUDIJwxQ3ZETsdd3MIVwT1fA==, tarball: file:third_party/homr-web/homr-web-0.2.0-ilya.14.tgz}
+    resolution: {integrity: sha512-C6lpKHDGpkd2Bebn1etzuI6JDRxl/AkNEJdRUGXy7tIo+xfHfUylrQ+ku9a3Fnms4XN5dgFreblbzSMpXIMqQg==, tarball: file:third_party/homr-web/homr-web-0.2.0-ilya.14.tgz}
     version: 0.2.0-ilya.14
     engines: {node: '>=22'}
 
