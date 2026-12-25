@@ -83,7 +83,7 @@
  */
 
 import type { Vowel, VoiceType } from './types';
-import type { CaptureError } from './errors';
+import { MIC_FAILURES, type CaptureError } from './errors';
 import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers } from './session';
 import { detect } from './detector';
 import {
@@ -179,9 +179,6 @@ function dbg(...args: unknown[]): void {
 function fmt(x: number | null, digits = 2): string {
 	return x === null || Number.isNaN(x) ? 'n/a' : x.toFixed(digits);
 }
-
-/** The failures that release the microphone even inside a visit: there is nothing live to keep. */
-const MIC_FAILURES: readonly string[] = ['MIC_PERMISSION_DENIED', 'MIC_NOT_FOUND', 'NO_AUDIO_INPUT'];
 
 /** Map a getUserMedia rejection onto the locked CaptureError vocabulary. */
 function mapMicError(e: unknown): CaptureError {

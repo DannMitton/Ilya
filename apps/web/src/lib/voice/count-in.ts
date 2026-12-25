@@ -23,7 +23,10 @@ export const TICK_MS = 1000;
  * capture begins at the fry, and 660 Hz lies inside the band where the engine looks for fR1, so a tick there could be read as the singer's voice.
  * Fry's four are its 1 s wait for steady fry and its 3 s sweep (`capture-ritual.svelte.ts`; a test holds the two together).
  */
-export const TAKE_SECONDS = { breathe: BREATHE_MS / TICK_MS, sing: SING_MS / TICK_MS, shape: SHAPE_MS / TICK_MS, fry: 4 } as const;
+export const TAKE_SECONDS = {
+	breathe: BREATHE_MS / TICK_MS, sing: SING_MS / TICK_MS, shape: SHAPE_MS / TICK_MS, fry: 4,
+	rest2: SHAPE_MS / TICK_MS, fry2: 4, rest3: SHAPE_MS / TICK_MS, fry3: 4
+} as const;
 
 export type CountInStep = 'breathe' | 'sing' | 'tick' | 'shape' | 'fry';
 
@@ -49,6 +52,13 @@ export function runCountIn(onStep: (step: CountInStep) => void, after: (ms: numb
 		if (at === 0) onStep(step);
 		else after(at, () => onStep(step));
 	}
+}
+
+/** The silence between two fry samples of one take: Shape again, as long and with the same ticks. The first tick fires at once, `fry` when she begins again. */
+export function runRest(onStep: (step: 'tick' | 'fry') => void, after: (ms: number, fn: () => void) => void): void {
+	onStep('tick');
+	for (let ms = TICK_MS; ms < SHAPE_MS; ms += TICK_MS) after(ms, () => onStep('tick'));
+	after(SHAPE_MS, () => onStep('fry'));
 }
 
 /**

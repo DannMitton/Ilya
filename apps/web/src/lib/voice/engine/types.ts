@@ -107,6 +107,11 @@ export interface CalibratedFormant {
 	 * every reading taken by the wheel. A record of how the reading was taken, never a judgement of it.
 	 */
 	visibility?: 'hidden' | 'zone';
+	/**
+	 * How many clear fry samples this reading is the middle of (`combine.ts`): 2 or 3. Optional and additive: absent on every reading taken before a take
+	 * held three samples, which rests on one. Such a reading stays as it is; a new take of the vowel replaces it.
+	 */
+	samples?: number;
 	source:
 		| 'measured-user'
 		| 'derived-retracted-i'

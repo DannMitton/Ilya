@@ -22,9 +22,9 @@
 	import type { CalibratedFormant, Vowel } from './engine/types';
 	import { VOWELS } from './engine/types';
 	import { CORE_VOWELS, coreCount, isPersonal, isSung } from './engine/sung';
-	import { createCaptureRitual, GLIDE_MS, type RitualCue } from './capture-ritual.svelte';
+	import { createCaptureRitual, GLIDE_MS, type RitualCue, type TakeSample } from './capture-ritual.svelte';
 	import TakeLine from './TakeLine.svelte';
-	import { takeDots, TAKE_PART_IDS, TAKE_WEIGHTS } from './take-line';
+	import { takeDots, takePartKey, takePartSpoken, TAKE_PART_IDS, TAKE_WEIGHTS } from './take-line';
 	import { createVisit, leaveScreen, type Visit } from './visit';
 	import MicBefore from './MicBefore.svelte';
 	import { primeAtTap, type MicPermission } from './mic-permission';
@@ -132,8 +132,8 @@
 		previous: (v) => profile[v],
 		reducedMotion: () => reducedMotion,
 		primeFirst: () => primeAtTap(micState, session.micRequested),
-		onCaptured: (v, f) => {
-			onTake?.(readingTake(takeContext(v), f));
+		onCaptured: (v, f, samples) => {
+			recordSamples(v, samples);
 			onCaptured(v, { ...f, visibility: takeVisible }); // the reading carries how it was taken
 			misses = { ...misses, [v]: 0 };
 			skipped = skipped.filter((x) => x !== v);
@@ -142,8 +142,8 @@
 			advanceFrom(v);
 		},
 		// Lane 162: a take that is not stored (A2, A3). The screen stays on the vowel: "Try once more". Two in a row bring the stuck panel (A4a, A4b, A4d).
-		onRolledBack: (v, f) => {
-			onTake?.(readingTake(takeContext(v), f, true));
+		onRolledBack: (v, samples) => {
+			recordSamples(v, samples);
 			keepNotice();
 			const n = (misses[v] ?? 0) + 1;
 			misses = { ...misses, [v]: n };
@@ -262,11 +262,22 @@
 	/** The readout shows at rest and in the landing, and not while a notice is being read: the cue then has the whole row (Step 7, the pause line on a phone). */
 	const showReading = $derived((ritual.phase === 'idle' || ritual.phase === 'landing') && !!reading && !(ritual.phase === 'idle' && notice));
 	const hz = $derived(t('calib.common.hz', language));
-	const takeParts = $derived(TAKE_PART_IDS.map((id) => ({ id, label: tv(`capture.part.${id}`, language), weight: TAKE_WEIGHTS[id] })));
+	const takeParts = $derived(TAKE_PART_IDS.map((id) => ({ id, label: ((key) => (key ? tv(key, language) : ''))(takePartKey(id)), weight: TAKE_WEIGHTS[id] })));
+	const takeSpoken = $derived.by(() => {
+		if (!ritual.take) return undefined;
+		const { key, vars } = takePartSpoken(ritual.take.part);
+		return tv(key, language, vars);
+	});
 
 	// ── Gestures ───────────────────────────────────────────────────────────
 	/** What the singer could see from the tap to the reading: the toggle as it stood at the tap. */
 	let takeVisible: TakeVisibility = 'zone';
+	/** One record for each fry sample of a take that ran to its end. */
+	const recordSamples = (vowel: Vowel, samples: readonly TakeSample[]) =>
+		samples.forEach((s, i) => {
+			const c = { ...takeContext(vowel), now: s.at, sample: i + 1 };
+			onTake?.('error' in s ? failedTake(c, s.error) : readingTake(c, s.formant, !s.used));
+		});
 	const takeContext = (vowel: Vowel) => ({ vowel, voiceType, visible: takeVisible });
 	function startTake(v: Vowel) {
 		takeVisible = hideWhileSinging ? 'hidden' : 'zone';
@@ -406,6 +417,7 @@
 		label={tv('capture.bar', language)}
 		{reducedMotion}
 		dots={takeDots(ritual.take)}
+		valueText={takeSpoken}
 	/>
 	<p class="cue" aria-hidden="true">{cue.eye}</p>
 	{#if stuckKind}

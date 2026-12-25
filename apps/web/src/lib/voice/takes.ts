@@ -6,7 +6,7 @@
  * a judgement of a take.
  *
  * Written the way `recordReadiness` writes (`CalibrationWizard.svelte`), never through `persist()`, which moves the calibration date.
- * Fifty takes a vowel, the oldest dropped. Start over clears it. A full store drops it before it refuses the profile (`saveStore`).
+ * Fifty records a vowel (a take of three fry samples writes three), the oldest dropped. Start over clears it. A full store drops it before it refuses the profile (`saveStore`).
  * Duplicating a voice copies formants only, so a copy keeps none of it.
  */
 import type { CaptureError } from './engine/errors';
@@ -29,6 +29,11 @@ export interface TakeRecord {
 	/** The declared voice type at the time; null when none. */
 	voiceType: string | null;
 	visible: TakeVisibility;
+	/**
+	 * Which of the take's three fry samples this record is (1 to 3). A take that ended with samples writes one record for each; a sample that no stored
+	 * reading rests on is `rolled-back`. Absent on a record from before a take held three, and on a take that was cancelled or failed whole.
+	 */
+	sample?: number;
 }
 
 const rawOf = (f: CalibratedFormant): NonNullable<TakeRecord['raw']> => ({
@@ -44,6 +49,7 @@ interface Context {
 	voiceType?: string;
 	visible: TakeVisibility;
 	now?: Date;
+	sample?: number;
 }
 
 /** The record for a take that ended with a reading: Captured, or Provisional by the engine's own reading. */
@@ -54,7 +60,8 @@ export function readingTake(c: Context, formant: CalibratedFormant, rolledBack =
 		outcome: rolledBack ? 'rolled-back' : formant.reading === 'provisional' ? 'provisional' : 'captured',
 		raw: rawOf(formant),
 		voiceType: c.voiceType ?? null,
-		visible: c.visible
+		visible: c.visible,
+		...(c.sample ? { sample: c.sample } : {})
 	};
 }
 
@@ -66,7 +73,8 @@ export function failedTake(c: Context, error: CaptureError): TakeRecord {
 		outcome: error.code === 'CANCELLED' ? 'cancelled' : 'failed',
 		...(error.code === 'CANCELLED' ? {} : { errorCode: error.code }),
 		voiceType: c.voiceType ?? null,
-		visible: c.visible
+		visible: c.visible,
+		...(c.sample ? { sample: c.sample } : {})
 	};
 }
 

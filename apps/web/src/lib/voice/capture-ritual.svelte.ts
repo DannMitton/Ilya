@@ -1,7 +1,7 @@
 /**
  * THE CAPTURE RITUAL, WRITTEN FRESH (N.199 Step 3), RESHAPED BY N.203 lane 59 Step 3. One vowel's take, from the Start tap to the reading, in
  * four named parts: Breathe (2 s), Sing (4 s), Shape (2 s), each with a tick a second, then Fry (no tick; the session's wait for steady fry, up to 10 s,
- * then the 3.0 s sweep), then the reading and a dwell on the new dot. It is written against `CaptureSession` (`engine/session.ts`) and `count-in.ts`.
+ * then the 3.0 s sweep), then two more fry samples, each after 2 s of silence in the same shape, then the reading and a dwell on the new dot. It is written against `CaptureSession` (`engine/session.ts`) and `count-in.ts`.
  *
  * WHAT IT HOLDS: the phase, the vowel, the take line's part and how far through it (`take`), the sweep's progress, and the cue. It holds no formant
  * map and emits no profile; the screen draws from the wizard's `profile`. It never calls `t`: the cue is a key and a vowel, and the screen words it.
@@ -10,7 +10,13 @@
  *   - TIMING is `count-in.ts`'s: 2 s, 4 s, 2 s, then the fry. The line holds at the first quarter of Fry while the session waits for steady fry
  *     (the quarter fills over 1.0 s, the gate's window) and the cue stays; the sweep fills the other three quarters. Under reduced motion the line
  *     still advances, in coarser steps.
- *   - WHAT IS STORED (lane 162): a clear take inside an adult voice's resonances, which replaces any earlier one. Anything else is not stored.
+ *   - THREE FRY SAMPLES A TAKE (Dann 2026-12-16 05:07, 2026-12-25 04:37 UTC). She sings the vowel once; the fry follows three times. Each sample is a
+ *     session run of its own. What is stored is the middle value of the clear ones (`engine/combine.ts`), and two clear samples are enough.
+ *     ONE sample may be missed: the take goes on. At the second miss it ends at once, since two clear samples are out of reach. A FIRST sample
+ *     with no reading at all (no fry heard) ends the take with its own message, as before: there is nothing yet to carry on from. A microphone failure
+ *     ends it at any sample.
+ *   - WHAT IS STORED (lane 162): a clear reading inside an adult voice's resonances, which replaces any earlier one, so a re-take is a whole new set of
+ *     samples and never mixes with the old. Anything else is not stored.
  *   - CANCEL: Stop, Escape, and the visit's close call `cancel()`, which works in every phase up to the moment the reading is DELIVERED
  *     (`onCaptured` or `onRolledBack`). After that the take cannot be cancelled, so "Nothing is saved from it" stays true through the dwell.
  *   - A TAP ON A VOWEL is the screen's: it focuses and never records, so `begin()` is called only by Start, and during a take it returns false.
@@ -22,10 +28,11 @@
  * ONE CHOICE BEYOND THE BRIEF, from N.199: a cancelled take is reported through `onFailed` with the `CaptureError` code `CANCELLED`, once, whether
  * the singer cancelled or the session did, so the take record can note cancels without a fourth event. A real failure is any other code.
  */
-import { runCountIn, BREATHE_MS, SING_MS, SHAPE_MS, type CountInStep } from './count-in';
-import type { TakePartId } from './take-line';
+import { runCountIn, runRest, BREATHE_MS, SING_MS, SHAPE_MS, type CountInStep } from './count-in';
+import { FRY_PARTS, REST_PARTS, type TakePartId } from './take-line';
+import { combineSamples, CLEAR_SAMPLES_NEEDED, SAMPLES_PER_TAKE } from './engine/combine';
 import type { CaptureSession } from './engine/session';
-import type { CaptureError } from './engine/errors';
+import { MIC_FAILURES, type CaptureError } from './engine/errors';
 import type { CalibratedFormant, Vowel } from './engine/types';
 import { checkPlausibility } from './engine/plausibility';
 import { createSoftTicks, TAKE_TICK_PEAK } from './soft-tick';
@@ -54,7 +61,10 @@ export const PROGRESS_STEP_MS = 50;
 export const PROGRESS_STEP_REDUCED_MS = 250;
 
 /** `asking` (lane 117): the take's first Start of a visit, at a permission that is not `granted`, waits here on the browser's prompt before the count-in. */
-export type RitualPhase = 'idle' | 'asking' | 'breathe' | 'sing' | 'shape' | 'listening' | 'sweep' | 'landing';
+export type RitualPhase = 'idle' | 'asking' | 'breathe' | 'sing' | 'shape' | 'listening' | 'sweep' | 'rest' | 'landing';
+
+/** One fry sample of a take, as it ended. `used`: a stored reading rests on it. */
+export type TakeSample = { at: Date; formant: CalibratedFormant; used: boolean } | { at: Date; error: CaptureError };
 
 /** What the take line shows: the part the take is in, how far through it (0 to 1), and whether it is holding for steady fry. */
 export interface TakeProgress {
@@ -89,9 +99,10 @@ export interface CaptureRitualDeps {
 	 * visit has not asked yet.
 	 */
 	primeFirst?: () => boolean;
-	onCaptured?: (vowel: Vowel, formant: CalibratedFormant) => void;
-	/** Lane 162: a take that is not stored (unclear, or outside any adult voice). The reading goes to the take record only. */
-	onRolledBack?: (vowel: Vowel, rejected: CalibratedFormant) => void;
+	/** The take's one reading, the middle of its clear samples, and the samples themselves for the take record. */
+	onCaptured?: (vowel: Vowel, formant: CalibratedFormant, samples: readonly TakeSample[]) => void;
+	/** Lane 162: a take that is not stored (fewer than two clear samples). Its samples go to the take record only. */
+	onRolledBack?: (vowel: Vowel, samples: readonly TakeSample[]) => void;
 	/** A take that ended without a reading: a real failure, or `{ code: 'CANCELLED' }`. */
 	onFailed?: (vowel: Vowel, error: CaptureError) => void;
 }
@@ -147,6 +158,9 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 	let fryStartedAt = 0;
 	let sweepStartedAt = 0;
 	let destroyed = false;
+	/** The take's samples so far, and which one is running (0 to 2). */
+	let samples: TakeSample[] = [];
+	let sample = 0;
 
 	const after = (ms: number, fn: () => void) => {
 		timers.push(setTimeout(fn, ms));
@@ -183,10 +197,12 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 			setTake({ part: phase, within: Math.min(1, Math.max(0, (now - partStartedAt) / PART_MS[phase])), holding: false });
 		} else if (phase === 'listening') {
 			const within = Math.min(WAIT_QUARTER, ((now - fryStartedAt) / WAIT_FILL_MS) * WAIT_QUARTER);
-			setTake({ part: 'fry', within, holding: within >= WAIT_QUARTER });
+			setTake({ part: FRY_PARTS[sample], within, holding: within >= WAIT_QUARTER });
 		} else if (phase === 'sweep') {
 			progress = Math.min(1, (now - sweepStartedAt) / SWEEP_MS);
-			setTake({ part: 'fry', within: WAIT_QUARTER + (1 - WAIT_QUARTER) * progress, holding: false });
+			setTake({ part: FRY_PARTS[sample], within: WAIT_QUARTER + (1 - WAIT_QUARTER) * progress, holding: false });
+		} else if (phase === 'rest') {
+			setTake({ part: REST_PARTS[sample], within: Math.min(1, Math.max(0, (now - partStartedAt) / SHAPE_MS)), holding: false });
 		}
 	}
 	function startTicker(id: number) {
@@ -203,6 +219,8 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		sessionStarted = false;
 		clockDone = false;
 		pending = null;
+		samples = [];
+		sample = 0;
 	}
 
 	function begin(v: Vowel): boolean {
@@ -257,63 +275,102 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 	}
 
 	function startListening(id: number, v: Vowel) {
+		const n = sample;
+		/** This sample is still the one running: a callback from an earlier take or an earlier sample is dropped, a late `CANCELLED` above all. */
+		const current = () => id === takeId && n === sample && (phase === 'listening' || phase === 'sweep');
 		phase = 'listening';
+		clockDone = false;
+		pending = null;
+		progress = 0;
 		fryStartedAt = Date.now();
-		take = { part: 'fry', within: 0, holding: false };
+		take = { part: FRY_PARTS[n], within: 0, holding: false };
 		say('pacifier.beginPhonating', v);
 		sessionStarted = true;
 		deps.session.start(v, deps.voiceType(), {
 			onStableFry: () => {
-				if (id === takeId) startSweep(id);
+				if (current()) startSweep(id, v);
 			},
 			onComplete: (formant) => {
-				if (id !== takeId || phase === 'idle' || phase === 'landing') return;
+				if (!current()) return;
 				pending = formant;
-				maybeDeliver(id, v);
+				maybeEndSample(id, v);
 			},
 			onError: (error) => {
-				if (id !== takeId || phase === 'idle' || phase === 'landing') return; // a late CANCELLED from an earlier take is dropped here
-				fail(v, error);
+				if (!current()) return;
+				if (n === 0 || error.code === 'CANCELLED' || MIC_FAILURES.includes(error.code)) return fail(v, error);
+				endSample(id, v, { at: new Date(), error });
 			}
 		});
 	}
 
-	function startSweep(id: number) {
+	function startSweep(id: number, v: Vowel) {
 		if (phase !== 'listening') return;
+		const n = sample;
 		phase = 'sweep';
-		say('pacifier.nowSustain', vowel);
+		say('pacifier.nowSustain', v);
 		sweepStartedAt = Date.now();
 		progress = 0;
-		take = { part: 'fry', within: WAIT_QUARTER, holding: false };
-		// The line is a fixed 3.0 s clock that never stalls, independent of the engine's delivery time; delivery waits on both.
+		take = { part: FRY_PARTS[n], within: WAIT_QUARTER, holding: false };
+		// The line is a fixed 3.0 s clock that never stalls, independent of the engine's delivery time; the sample ends when both are done.
 		after(SWEEP_MS, () => {
-			if (id !== takeId || phase !== 'sweep') return;
+			if (id !== takeId || n !== sample || phase !== 'sweep') return;
 			clockDone = true;
 			progress = 1;
-			take = { part: 'fry', within: 1, holding: false };
+			take = { part: FRY_PARTS[n], within: 1, holding: false };
 			stopTicker();
-			maybeDeliver(id, vowel!);
+			maybeEndSample(id, v);
 		});
 	}
 
-	function maybeDeliver(id: number, v: Vowel) {
+	function maybeEndSample(id: number, v: Vowel) {
 		if (id !== takeId || !clockDone || pending === null) return;
 		const formant = pending;
+		endSample(id, v, { at: new Date(), formant, used: isClear(v, formant) });
+	}
+
+	/**
+	 * LANE 162 (Dann 2026-12-16 05:05 UTC), asked of each sample: it is clear, and inside the resonances of an adult voice. Unclear is 'provisional':
+	 * no stable window, a rejected detection, or a low signal.
+	 */
+	const isClear = (v: Vowel, f: CalibratedFormant) => f.reading !== 'provisional' && !outsideAdultVoice(v, f.f1);
+
+	/** A sample is in: on to the next one, or to the end of the take when all three are in or two clear ones are out of reach. */
+	function endSample(id: number, v: Vowel, s: TakeSample) {
 		pending = null;
-		sessionStarted = false; // the session has completed; there is nothing of it left to cancel
+		sessionStarted = false; // the session has completed this sample; there is nothing of it left to cancel
+		samples = [...samples, s];
+		const clear = samples.filter((x) => 'used' in x && x.used).length;
+		const left = SAMPLES_PER_TAKE - samples.length;
+		if (left === 0 || clear + left < CLEAR_SAMPLES_NEEDED) return deliver(id, v);
+		sample += 1;
+		phase = 'rest';
+		progress = 0;
+		partStartedAt = Date.now();
+		take = { part: REST_PARTS[sample], within: 0, holding: false };
+		say('pacifier.pause', v);
+		startTicker(id);
+		runRest((step) => {
+			if (id !== takeId) return;
+			if (step === 'fry') return startListening(id, v);
+			tick();
+			update(id);
+		}, after);
+	}
+
+	function deliver(id: number, v: Vowel) {
+		stopTicker();
 		phase = 'landing';
 		progress = 1;
-		take = { part: 'fry', within: 1, holding: false };
-		// LANE 162 (Dann 2026-12-16 05:05 UTC): a take is stored only when it is clear and inside the resonances of an adult voice. An unclear take
-		// ('provisional': no stable window, a rejected detection, or a low signal) is not stored: "Try once more" (A2). A take outside every adult
-		// voice's bands is flagged and set aside (A3). A clear take replaces the earlier one: keep means keep.
-		const unstorable = formant.reading === 'provisional' ? 'capture.unclear' : outsideAdultVoice(v, formant.f1) ? 'capture.outsideAdult' : null;
-		if (unstorable) {
-			say(unstorable, v);
-			deps.onRolledBack?.(v, formant);
-		} else {
+		const readings = samples.flatMap((x) => ('formant' in x ? [x] : []));
+		const reading = combineSamples(readings.filter((x) => x.used).map((x) => x.formant));
+		if (reading) {
 			say('pacifier.captured', v);
-			deps.onCaptured?.(v, formant);
+			deps.onCaptured?.(v, reading, samples);
+		} else {
+			// Not stored: "Try once more". Every sample that gave a clear signal outside any adult voice says so (A3); any other mix is unclear (A2).
+			const outside = readings.every((x) => x.formant.reading !== 'provisional' && outsideAdultVoice(v, x.formant.f1));
+			say(outside ? 'capture.outsideAdult' : 'capture.unclear', v);
+			deps.onRolledBack?.(v, samples.map((x) => ('used' in x ? { ...x, used: false } : x)));
 		}
 		// The dwell holds under reduced motion too: only the glide goes (the screen's).
 		after(DWELL_MS, () => id === takeId && toIdle());
