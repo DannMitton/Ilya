@@ -1,15 +1,12 @@
 <script lang="ts">
 	import type { UserStressSource } from '$lib/stress-source';
 	import type { WordStackData, YoToggle, SyllableOverride } from '$lib/types';
-	import type { DisplayLogEntry } from '@ilya/blurb';
-	import { isModernVowelLetter } from '@ilya/dictionary';
-	import { applyNotationPreferences } from '@ilya/phonology';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, tv, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
 	import { glossToWrite, type GlossEdit, type ResolvedGloss } from '$lib/text/gloss-edit'; import DictionaryEntries from './DictionaryEntries.svelte'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import YoSigil from './YoSigil.svelte'; import { markRussian } from '$lib/russian-spans.js'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
 
 	import { stressCircleGlyph } from '$lib/text/provenance-icon';
-	import { openSyllabify, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils'; import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
+	import { blurbText, boundariesAfterDrag, dragsOf, effectiveSyllablesOf, hasBlurb, headerIpaOf, isYo, ribbonEntriesOf, showsYoSigil, syllableGroupsOf, type DragInfo, type RibbonEntry, type RibbonReading } from './inspector-ribbon';
 
 	interface Props {
 		word: WordStackData;
@@ -86,31 +83,6 @@
 		...(word.rhymePartner !== undefined ? [{ id: 'rhyme' as const, label: t('inspector.rhyme.stage', language), note: tv(rhymeSetAside ? 'inspector.rhyme.setAside' : 'inspector.rhyme.inForce', language, { word: word.rhymePartner }), checked: rhymeSetAside, onchange: () => onrhymetoggle?.() }] : []),
 	]);
 
-	// Per-entry reconstituted IPA map (index → reconstituted IPA for entries that differ)
-	const reconstitutedIpaMap = $derived.by((): Map<number, string> => {
-		if (!word.ipaContent || !word.ipaOwnReconstituted) return new Map();
-		if (word.ipaContent === word.ipaOwnReconstituted) return new Map();
-
-		const strip = (s: string) => s.replace(/[\sˈ]/g, '');
-		const orig = strip(word.ipaContent);
-		const recon = strip(word.ipaOwnReconstituted);
-
-		if (orig.length !== recon.length) return new Map();
-
-		const map = new Map<number, string>();
-		let pos = 0;
-		for (let i = 0; i < word.displayLog.length; i++) {
-			const entryIpa = word.displayLog[i].ipa ?? '';
-			if (entryIpa.length === 0) continue;
-			const reconIpa = recon.substring(pos, pos + entryIpa.length);
-			if (reconIpa !== entryIpa) {
-				map.set(i, reconIpa);
-			}
-			pos += entryIpa.length;
-		}
-		return map;
-	});
-
 	// Cyrillic display: respect stress diacritics toggle (mirrors Paper WordStack pattern).
 	// Acute accent is a confidence signal: suppress for clitics (no independent stress)
 	// and inferred/VERIFY words (stress uncertain).
@@ -120,40 +92,10 @@
 			: word.cleanWord
 	);
 
-	// Header IPA: use ipaContent (pre-merge) for analysis, not ipaDisplay (fused clitic)
-	const headerIpa = $derived.by(() => {
-		const useReconstituted = reconActive && word.ipaOwnReconstituted;
-
-		if (!useReconstituted && word.syllables?.length > 0) {
-			if (syllableOverride) {
-				const resliced = applySyllableOverride(word.syllables, letterIpas(word), syllableOverride);
-				const base = rebuildIpaFromSyllables(resliced);
-				return applyNotationPreferences(base, notationPrefs, true);
-			}
-			// With neither, the page's default keeps a long consonant whole in the later syllable (geminate-letters.ts)
-			const resliced = openSyllabification ? openSyllabify(word.syllables, word.typedBreaks) : geminateOnset(word.syllables, lettersOf(word), word.typedBreaks);
-			if (resliced) return applyNotationPreferences(rebuildIpaFromSyllables(resliced), notationPrefs, true);
-		}
-
-		const base = useReconstituted ? word.ipaOwnReconstituted : word.ipaContent;
-		return base ? applyNotationPreferences(base, notationPrefs, true) : '';
-	});
-
-	// ── Open syllabification: compute effective syllables for Ribbon ──
-	// Priority: per-word override > global open syllabification > engine default
-	const effectiveSyllables = $derived.by(() => {
-		if (!word.syllables || word.syllables.length <= 1) return word.syllables;
-		if (syllableOverride) return applySyllableOverride(word.syllables, letterIpas(word), syllableOverride);
-		if (openSyllabification) {
-			return openSyllabify(word.syllables, word.typedBreaks);
-		}
-		return geminateOnset(word.syllables, lettersOf(word), word.typedBreaks) ?? word.syllables;
-	});
-
-	const charToSyllableRemap = $derived.by((): Map<number, number> | null => {
-		if (effectiveSyllables === word.syllables || !word.syllables || word.syllables.length <= 1) return null;
-		return buildCharToSyllableMap(effectiveSyllables);
-	});
+	/** How the word card reads the word: every setting that changes what the ribbon shows. */
+	const reading = $derived<RibbonReading>({ notationPrefs, reconstituted: reconActive, syllableOverride, openSyllabification, showStress: showStressDiacritics });
+	const headerIpa = $derived(headerIpaOf(word, reading));
+	const effectiveSyllables = $derived(effectiveSyllablesOf(word, reading));
 
 	// ── Ribbon interaction state ────────────────────────────────
 	let selectedCellIndex = $state(-1);
@@ -172,113 +114,8 @@
 		dictPanelOpen = false;
 	});
 
-	// ── Ribbon entries with clitic arrows ────────────────────────
-	interface RibbonEntry {
-		type: 'character' | 'clitic-arrow';
-		entry?: DisplayLogEntry;
-		char: string;
-		ipa: string;
-		index: number;
-		/** Index in word.displayLog / cleanWord chars. -1 for clitic arrows. */
-		displayLogIndex: number;
-		direction?: 'proclitic' | 'enclitic';
-		syllableIndex: number;
-	}
-
-	const ribbonEntries = $derived.by((): RibbonEntry[] => {
-		const entries: RibbonEntry[] = [];
-		let idx = 0;
-
-		if (word.isEnclitic) {
-			entries.push({
-				type: 'clitic-arrow',
-				char: '←',
-				ipa: '',
-				index: idx,
-				displayLogIndex: -1,
-				direction: 'enclitic',
-				syllableIndex: -1,
-			});
-			idx++;
-		}
-
-		// One chip per letter, each half of a long consonant on its own letter, shown as the geminate toggle writes it
-		for (const { entry, logIndex: li, charIndex: di, ipa: baseIpa } of ribbonCells(word, notationPrefs.geminate ? 'mark' : 'doubled', effectiveSyllables)) {
-			const displayIpa = reconActive && reconstitutedIpaMap.has(li) ? reconstitutedIpaMap.get(li)! : baseIpa;
-			const originalSi = entry.syllableIndex ?? 0;
-			const si = charToSyllableRemap ? (charToSyllableRemap.get(di) ?? originalSi) : originalSi;
-			// Apply combining acute accent to stressed vowel (ё/Ё are inherently stressed, never marked).
-			// Suppress for clitics (no independent stress) and inferred/VERIFY words (stress uncertain).
-			let displayChar = entry.char;
-			if (showStressDiacritics && !isClitic && word.stressSource !== 'inferred' && entry.features?.type === 'vowel' && entry.features?.position === 'stressed' && entry.char !== 'ё' && entry.char !== 'Ё') {
-				displayChar = entry.char + '\u0301';
-			}
-			entries.push({
-				type: 'character',
-				entry,
-				char: displayChar,
-				ipa: applyNotationPreferences(displayIpa, notationPrefs),
-				index: idx,
-				displayLogIndex: di,
-				syllableIndex: si,
-			});
-			idx++;
-		}
-
-		if (word.isProclitic) {
-			entries.push({
-				type: 'clitic-arrow',
-				char: '→',
-				ipa: '',
-				index: idx,
-				displayLogIndex: -1,
-				direction: 'proclitic',
-				syllableIndex: -1,
-			});
-			idx++;
-		}
-
-		return entries;
-	});
-
-	// ── Syllable groups for Grayson positional headers ──────────
-	interface SyllableGroup {
-		syllableIndex: number;
-		positionKey: string | null;
-		entries: RibbonEntry[];
-	}
-
-	function getGraysonPositionKey(syllableIndex: number, stressIndex: number): string | null {
-		if (stressIndex < 0) return null;
-		if (syllableIndex === stressIndex) return 'ribbon.stressed';
-		if (syllableIndex === stressIndex - 1) return 'ribbon.immediatePre';
-		if (syllableIndex < stressIndex - 1) return 'ribbon.remotePre';
-		if (syllableIndex === stressIndex + 1) return 'ribbon.immediatePost';
-		return 'ribbon.remotePost';
-	}
-
-	const syllableGroups = $derived.by((): SyllableGroup[] => {
-		const charEntries = ribbonEntries.filter(re => re.type === 'character');
-		if (charEntries.length === 0) return [];
-
-		const groups: SyllableGroup[] = [];
-		let currentGroup: SyllableGroup | null = null;
-
-		for (const re of charEntries) {
-			if (!currentGroup || currentGroup.syllableIndex !== re.syllableIndex) {
-				currentGroup = {
-					syllableIndex: re.syllableIndex,
-					positionKey: getGraysonPositionKey(re.syllableIndex, word.governingStress?.[re.syllableIndex] ?? word.stressIndex),
-					entries: [],
-				};
-				groups.push(currentGroup);
-			}
-			currentGroup.entries.push(re);
-		}
-
-		return groups;
-	});
-
+	const ribbonEntries = $derived(ribbonEntriesOf(word, reading));
+	const syllableGroups = $derived(syllableGroupsOf(word, ribbonEntries));
 	const showSyllableGroups = $derived(syllableGroups.length > 0);
 
 	const selectedRibbonEntry = $derived(
@@ -434,63 +271,10 @@
 
 	// ── Stress circle icon SVGs (match WordStack provenance icons) ──
 
-	// ── Blurb helpers ───────────────────────────────────────────
-	function hasBlurb(entry: DisplayLogEntry): boolean {
-		if (!entry.blurbData?.blurb) return false;
-		const b = entry.blurbData.blurb;
-		if (typeof b === 'string') return b.length > 0;
-		return !!(b.en || b.fr);
-	}
-
-	function getBlurbText(entry: DisplayLogEntry, lang: Language): string {
-		if (!entry.blurbData?.blurb) return '';
-		const b = entry.blurbData.blurb;
-		let text: string;
-		if (typeof b === 'string') {
-			text = b;
-		} else {
-			text = b[lang] ?? b.en ?? '';
-		}
-		// Apply notation preferences to IPA symbols in blurb text
-		text = applyNotationPreferences(text, notationPrefs);
-		// Prevent IPA notation from breaking across lines
-		text = text.replace(/\/[^/]+\//g, m => `<span style="white-space:nowrap">${m}</span>`);
-		text = text.replace(/\[[^\]]+\]/g, m => `<span style="white-space:nowrap">${m}</span>`);
-		text = text.replace(/⟨[^⟩]+⟩/g, m => `<span style="white-space:nowrap">${m}</span>`);
-		return text;
-	}
-
-	function getBlurbCitation(entry: DisplayLogEntry): string | null {
-		return entry.blurbData?.citation ?? null;
-	}
-
 	// The Report link's email: the word, its reading, and the open letter's rule and source when one is open (`lib/report.ts`).
-	const reportSubject = $derived({ kind: 'word' as const, song, word: displayCyrillic, reading: headerIpa.replace(/#$/, ''), rule: selectedRibbonEntry?.entry ? { letter: selectedRibbonEntry.char, sound: selectedRibbonEntry.ipa, note: hasBlurb(selectedRibbonEntry.entry) ? getBlurbText(selectedRibbonEntry.entry, language) : '', source: getBlurbCitation(selectedRibbonEntry.entry) } : undefined });
+	const reportSubject = $derived({ kind: 'word' as const, song, word: displayCyrillic, reading: headerIpa.replace(/#$/, ''), rule: selectedRibbonEntry?.entry ? { letter: selectedRibbonEntry.char, sound: selectedRibbonEntry.ipa, note: hasBlurb(selectedRibbonEntry.entry) ? blurbText(selectedRibbonEntry.entry, language, notationPrefs) : '', source: selectedRibbonEntry.entry.blurbData?.citation ?? null } : undefined });
 
 	// ── ё sigil interaction ──────────────────────────────────────
-
-	const YO_CANDIDATES = new Set(['е', 'Е']); // Only е can be toggled TO ё
-
-	/**
-	 * Whether a sigil should appear for this entry.
-	 * - е characters are candidates (could become ё)
-	 * - User-toggled positions always show sigil (for undo)
-	 * - Pipeline-confirmed ё characters do NOT show sigil, except a ё read from its context
-	 */
-	function shouldShowYoSigil(re: RibbonEntry): boolean {
-		if (re.type !== 'character') return false;
-		if (yoCharToggles.has(re.displayLogIndex)) return true;
-		// Use raw entry char (not display char which may have combining acute)
-		const rawChar = re.entry?.char ?? re.char; // a ё read from its context (`vse-yo.ts`, `context-reading.ts`) switches back: its е spelling is a word too
-		if (word.yoSource === 'yo-restored' && /^(всё|моём|нём|чём)$/i.test(word.cleanWord)) return rawChar === 'ё' || rawChar === 'Ё';
-		return YO_CANDIDATES.has(rawChar);
-	}
-
-	/** Whether a character position is currently ё (filled circle). */
-	function isYoActive(re: RibbonEntry): boolean {
-		const rawChar = re.entry?.char ?? re.char;
-		return rawChar === 'ё' || rawChar === 'Ё';
-	}
 
 	/** Pending yo toggle: charIndex of sigil awaiting provenance confirmation. */
 	let yoTogglePending = $state<number | null>(null);
@@ -524,120 +308,7 @@
 		yoTogglePending = null;
 	}
 
-	// ── Character classification for drag eligibility ────────────
-	const CY_SIGNS_SET = new Set(['ь', 'ъ', 'Ь', 'Ъ']);
-
-	function isCyVowelChar(ch: string): boolean {
-		return isModernVowelLetter(ch);
-	}
-
-	function isCySignChar(ch: string): boolean {
-		return CY_SIGNS_SET.has(ch);
-	}
-
-	// ── Drag eligibility (boundary consonants only) ──────────────
-
-	interface DragInfo {
-		canDragLeft: boolean;
-		canDragRight: boolean;
-		/** All ribbon entry indices in this drag unit (self + tethered sign/host). */
-		dragUnitIndices: number[];
-		/** Syllable group index the atom would land in if dragged left. */
-		leftTargetGroup?: number;
-		/** Syllable group index the atom would land in if dragged right. */
-		rightTargetGroup?: number;
-	}
-
-	const dragEligibility = $derived.by((): Map<number, DragInfo> => {
-		const map = new Map<number, DragInfo>();
-		if (isClitic || syllableGroups.length <= 1) return map;
-
-		for (let gi = 0; gi < syllableGroups.length; gi++) {
-			const group = syllableGroups[gi];
-			const entries = group.entries;
-			if (entries.length === 0) continue;
-
-			const hasPrev = gi > 0;
-			const hasNext = gi < syllableGroups.length - 1;
-
-			// RIGHT boundary: last entry(ies) can drag right if next syllable exists
-			if (hasNext) {
-				const lastIdx = entries.length - 1;
-				const lastChar = entries[lastIdx].char;
-
-				if (!isCyVowelChar(lastChar)) {
-					let unitIndices: number[];
-					if (isCySignChar(lastChar) && lastIdx > 0) {
-						// Sign at end: tethered pair with host consonant
-						unitIndices = [entries[lastIdx - 1].index, entries[lastIdx].index];
-					} else if (!isCySignChar(lastChar)) {
-						// Consonant at end
-						unitIndices = [entries[lastIdx].index];
-					} else {
-						continue; // Sign at position 0 with no host: skip
-					}
-
-					for (const idx of unitIndices) {
-						const existing = map.get(idx);
-						if (existing) {
-							existing.canDragRight = true;
-							existing.rightTargetGroup = gi + 1;
-							for (const ui of unitIndices) {
-								if (!existing.dragUnitIndices.includes(ui)) {
-									existing.dragUnitIndices.push(ui);
-								}
-							}
-						} else {
-							map.set(idx, {
-								canDragLeft: false,
-								canDragRight: true,
-								dragUnitIndices: [...unitIndices],
-								rightTargetGroup: gi + 1,
-							});
-						}
-					}
-				}
-			}
-
-			// LEFT boundary: first entry(ies) can drag left if previous syllable exists
-			if (hasPrev) {
-				const firstChar = entries[0].char;
-
-				if (!isCyVowelChar(firstChar) && !isCySignChar(firstChar)) {
-					// Consonant at start
-					let unitIndices: number[];
-					if (entries.length > 1 && isCySignChar(entries[1].char)) {
-						// Consonant followed by sign: tethered pair
-						unitIndices = [entries[0].index, entries[1].index];
-					} else {
-						unitIndices = [entries[0].index];
-					}
-
-					for (const idx of unitIndices) {
-						const existing = map.get(idx);
-						if (existing) {
-							existing.canDragLeft = true;
-							existing.leftTargetGroup = gi - 1;
-							for (const ui of unitIndices) {
-								if (!existing.dragUnitIndices.includes(ui)) {
-									existing.dragUnitIndices.push(ui);
-								}
-							}
-						} else {
-							map.set(idx, {
-								canDragLeft: true,
-								canDragRight: false,
-								dragUnitIndices: [...unitIndices],
-								leftTargetGroup: gi - 1,
-							});
-						}
-					}
-				}
-			}
-		}
-
-		return map;
-	});
+	const dragEligibility = $derived(isClitic ? new Map<number, DragInfo>() : dragsOf(syllableGroups));
 
 	// ── Hover preview state ─────────────────────────────────────
 	let hoverDragIndices = $state<Set<number>>(new Set());
@@ -791,42 +462,16 @@
 
 	function commitDrag(ribbonIndex: number, direction: 'left' | 'right', info: DragInfo) {
 		const re = ribbonEntries[ribbonIndex];
-		if (!re || re.type !== 'character') return;
-
-		const currentBoundaries = computeBoundaries(effectiveSyllables);
-		if (currentBoundaries.length === 0) return;
-
-		const dragUnitDisplayLogIndices = info.dragUnitIndices
-			.map(idx => ribbonEntries[idx]?.displayLogIndex)
-			.filter(di => di >= 0)
-			.sort((a, b) => a - b);
-
-		if (dragUnitDisplayLogIndices.length === 0) return;
-
-		const currentGroupIdx = re.syllableIndex;
-		const newBoundaries = [...currentBoundaries];
-
-		if (direction === 'right' && currentGroupIdx < newBoundaries.length) {
-			newBoundaries[currentGroupIdx] -= dragUnitDisplayLogIndices.length;
-		} else if (direction === 'left' && currentGroupIdx > 0) {
-			newBoundaries[currentGroupIdx - 1] += dragUnitDisplayLogIndices.length;
-		} else {
-			return;
-		}
-
-		// Validate: boundaries must be strictly ascending and non-negative
-		for (let i = 0; i < newBoundaries.length; i++) {
-			if (newBoundaries[i] < 0) return;
-			if (i > 0 && newBoundaries[i] <= newBoundaries[i - 1]) return;
-		}
+		const boundaries = re && boundariesAfterDrag(effectiveSyllables, re, direction, info);
+		if (!boundaries) return;
 
 		// Trigger breathing animation on the affected molecules
-		breathingSource = currentGroupIdx;
-		breathingDest = direction === 'right' ? currentGroupIdx + 1 : currentGroupIdx - 1;
+		breathingSource = re.syllableIndex;
+		breathingDest = direction === 'right' ? re.syllableIndex + 1 : re.syllableIndex - 1;
 		breathingActive = true;
 		setTimeout(() => { breathingActive = false; }, 300);
 
-		onsyllableoverride?.({ boundaries: newBoundaries });
+		onsyllableoverride?.({ boundaries });
 	}
 
 	// ── Breathing animation state (post-drag) ───────────────────
@@ -1054,8 +699,8 @@
 											<span class="atom-arrow" aria-hidden="true">↓</span>
 											<span class="atom-ipa" aria-hidden={re.ipa ? undefined : 'true'} style:color={re.ipa ? undefined : 'var(--ink-tertiary)'}>{re.ipa || '–'}</span>{#if !re.ipa}<span class="sr-only">, {t('inspector.noSound', language)}</span>{/if}<!-- a letter with no sound of its own: a muted en dash, never ∅, which reads as [ø] (Dann, 2026-12-17) -->
 										</button>
-											{#if shouldShowYoSigil(re)}
-												<YoSigil isYo={isYoActive(re)} toggled={yoCharToggles.has(re.displayLogIndex)} pending={yoTogglePending === re.displayLogIndex} tabindex={focusedCellIndex === re.index ? 0 : -1} onpress={() => handleYoSigilClick(re)} />
+											{#if showsYoSigil(word, re, yoCharToggles.has(re.displayLogIndex))}
+												<YoSigil isYo={isYo(re)} toggled={yoCharToggles.has(re.displayLogIndex)} pending={yoTogglePending === re.displayLogIndex} tabindex={focusedCellIndex === re.index ? 0 : -1} onpress={() => handleYoSigilClick(re)} />
 											{/if}
 										</span>
 									{/each}
@@ -1233,9 +878,9 @@
 										{#if selectedRibbonEntry.ipa}<span class="blurb-ipa">{selectedRibbonEntry.ipa}</span>{:else}<span class="blurb-no-text">{t('inspector.noSound', language)}</span>{/if}
 									</p>
 									{#if hasBlurb(selectedRibbonEntry.entry)}
-										<p class="blurb-text">{@html markRussian(getBlurbText(selectedRibbonEntry.entry, language))}</p>
-										{#if getBlurbCitation(selectedRibbonEntry.entry)}
-											<p class="blurb-citation">{getBlurbCitation(selectedRibbonEntry.entry)}</p>
+										<p class="blurb-text">{@html markRussian(blurbText(selectedRibbonEntry.entry, language, notationPrefs))}</p>
+										{#if selectedRibbonEntry.entry.blurbData?.citation}
+											<p class="blurb-citation">{selectedRibbonEntry.entry.blurbData?.citation}</p>
 										{/if}
 									{:else}
 										<p class="blurb-no-text">{t('inspector.noBlurb', language)}</p>

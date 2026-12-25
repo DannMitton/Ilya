@@ -60,3 +60,28 @@ test('ванна on the page: the long consonant whole in the later syllable, in
 	await page.getByRole('switch', { name: 'Length markers [tː]' }).click();
 	await expect(word).toContainText('ˈvɑ nːɑ');
 });
+
+test('радость with the stress marks shown: the stressed vowel stays in its syllable, and the consonant after it still crosses', async ({ page }) => {
+	await page.addInitScript(() => localStorage.setItem('ilya:showStressDiacritics', 'true'));
+	await page.goto('/');
+	await waitForDictionary(page);
+	await transcribe(page, 'радость');
+	await page.locator('[data-word-index="0-0"]').click();
+	await expandStation(page, 'Analysis');
+	const chips = page.locator('.ribbon-body .atom');
+	await expect(chips.nth(1)).toContainText('а\u0301');
+	const drag = async (n: number, dx: number) => {
+		await chips.nth(n).scrollIntoViewIfNeeded();
+		const box = (await chips.nth(n).boundingBox())!;
+		const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
+		await page.mouse.move(x, y);
+		await page.mouse.down();
+		for (let i = 1; i <= 8; i++) await page.mouse.move(x + (dx * i) / 8, y);
+		await page.mouse.up();
+	};
+	const syllables = () => page.locator('.ribbon-body .molecule').evaluateAll((els) => els.map((e) => [...e.querySelectorAll('.atom-char')].map((c) => c.textContent).join('')));
+	await drag(1, 80);
+	expect(await syllables()).toEqual(['ра\u0301', 'дость']);
+	await drag(2, -80);
+	await expect.poll(syllables).toEqual(['ра\u0301д', 'ость']);
+});
