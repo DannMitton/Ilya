@@ -10,7 +10,7 @@
  * or more in it standing right of the system's middle, with a bracket in it. The reader reads Cyrillic only, so a German or a French
  * line comes back as nonsense, and its brackets come back as brackets.
  */
-import type { StaffBoxLike } from './metre-windows';
+import type { StaffBoxLike } from './staff-geometry';
 import type { KeptSystem } from '$lib/library/kept-reading';
 import type { RowLayout, WordBox } from './underlay-page';
 import { unframeBox } from './underlay-frame';

@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { prepareLooks, prepareSystem, prepareUnderlay, slurSpans, voiceNotes } from './underlay-prepare';
 import { inkExtent } from './underlay-frame';
 import { seatPage, type Seams, type WordBox } from './underlay-page';
-import type { StaffBoxLike } from './metre-windows';
+import type { StaffBoxLike } from './staff-geometry';
 
 const W = 1200;
 const H = 1100;

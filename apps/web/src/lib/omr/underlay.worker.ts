@@ -13,7 +13,7 @@ import { decodeGreyPage } from './grey-page';
 import { prepareLooks, prepareUnderlay } from './underlay-prepare';
 import type { Look } from './underlay-looks';
 import type { PageLayout, RowLayout } from './underlay-page';
-import type { StaffBoxLike } from './metre-windows';
+import type { StaffBoxLike } from './staff-geometry';
 import { describeError } from './underlay-reader';
 
 export interface UnderlayRequest {

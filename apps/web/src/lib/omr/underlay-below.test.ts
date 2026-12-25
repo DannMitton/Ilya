@@ -6,7 +6,7 @@
  */
 import type { GreyPage } from './grey-page';
 import { describe, expect, it } from 'vitest';
-import { inkLevels, staffIn } from './metre-windows';
+import { inkLevels, staffIn } from './staff-geometry';
 import { lyricBand, MARGIN, systemsOf, type PlacedStaff } from './underlay-band';
 import { SHARE, topFromColumns, topLineBelow } from './underlay-below';
 

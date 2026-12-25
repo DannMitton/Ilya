@@ -15,13 +15,13 @@
  * Which staff is the voice's: the staff nearest the voice notes' `imgpos`, by
  * the height of its middle line at the note's column. Every unit here is page
  * pixels: `imgpos` is in page pixels (`join-pages.ts`, `placeOf`), and a staff
- * is a `Staff` found in the ink (`metre-windows.ts`, `staffIn`), whose lines are
+ * is a `Staff` found in the ink (`staff-geometry.ts`, `staffIn`), whose lines are
  * page pixels; homr's page-normalised boxes are converted by the caller
  * (`underlay-prepare.ts`) before they reach this file.
  *
  * Pure. No pixels are read here.
  */
-import { linesAt, type Staff, type StaffBoxLike } from './metre-windows';
+import { linesAt, type Staff, type StaffBoxLike } from './staff-geometry';
 
 /** The band starts this many staff spaces under A's bottom line, and ends this many over B's top line. */
 export const MARGIN = 1.5;

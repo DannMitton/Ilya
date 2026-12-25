@@ -1,7 +1,7 @@
 /** A printed natural sign known by its shape, on a page drawn by hand (lane 188). */
 import type { GreyPage } from './grey-page';
 import { describe, expect, it } from 'vitest';
-import type { Staff } from './metre-windows';
+import type { Staff } from './staff-geometry';
 import { naturalsBeside, pitchedNotes, writeNaturals } from './natural-signs';
 
 const S = 12;

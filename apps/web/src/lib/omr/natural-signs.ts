@@ -22,7 +22,7 @@
  */
 import type { GreyPage } from './grey-page';
 import { firstPartSpan, firstPartText } from './first-part';
-import { linesAt, type Staff } from './metre-windows';
+import { linesAt, type Staff } from './staff-geometry';
 
 /** The sign's measures, in staff spaces, but for the shares. */
 export const SIGN = {

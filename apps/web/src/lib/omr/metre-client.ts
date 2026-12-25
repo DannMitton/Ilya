@@ -8,7 +8,7 @@
  * next read starts another.
  */
 import type { MetreRequest, MetreResponse } from './metre.worker';
-import type { StaffBoxLike } from './metre-windows';
+import type { StaffBoxLike } from './staff-geometry';
 import type { MetreSeen } from './metre-witness';
 import { describeError } from './underlay-reader';
 import { workerClient } from './worker-client';

@@ -11,7 +11,7 @@
  */
 import { firstChannel } from './grey-page';
 import { isOldSpelling } from '$lib/score/ingestion/ocr-guard';
-import type { StaffBoxLike } from './metre-windows';
+import type { StaffBoxLike } from './staff-geometry';
 import { clearEdges, leanOf, unlean } from './poem-level';
 import { freeStrips, LOOK_ROWS, poemBlocks, poemText, type Block } from './poem-region';
 import { levelPage } from './underlay-photo';

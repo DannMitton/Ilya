@@ -4,7 +4,7 @@
  *
  * homr gives the piano's grand staff as ONE box, about fifteen staff spaces
  * tall (B01 page 1: box 3 runs 2585 to 3063 against 139 px for the voice
- * staff's box), and `staffIn` (`metre-windows.ts`) keeps the staff most of its
+ * staff's box), and `staffIn` (`staff-geometry.ts`) keeps the staff most of its
  * candidates fall on, which is often the lower. B is "the next staff below A in
  * the page's order" (`underlay-band.ts`), so B's top line was often the lower
  * piano staff's and the band ran over the upper one.
@@ -29,7 +29,7 @@
  * Reads pixels; the arithmetic is `topFromColumns`, pure.
  */
 import type { GreyPage } from './grey-page';
-import { fives, lineRows, type InkLevels } from './metre-windows';
+import { fives, lineRows, type InkLevels } from './staff-geometry';
 import { MARGIN, type PlacedStaff } from './underlay-band';
 
 /** A group counts at a space within these shares of A's. */

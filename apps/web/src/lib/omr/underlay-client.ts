@@ -6,7 +6,7 @@
  * file with a dynamic `import()`, so that no Worker starts and nothing is fetched where
  * the browser has no Worker.
  */
-import type { StaffBoxLike } from './metre-windows';
+import type { StaffBoxLike } from './staff-geometry';
 import type { PageLayout, ReadUnderlay } from './underlay-page';
 import { makeUnderlayReader, type UnderlayParts } from './underlay-reader';
 import { recognizeRow } from './underlay-recognize';

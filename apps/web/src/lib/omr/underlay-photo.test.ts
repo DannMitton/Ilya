@@ -1,7 +1,7 @@
 /** A photograph's page levelled, and a band cut along a staff that climbs (lane 188). */
 import { paperTone, type GreyPage } from './grey-page';
 import { describe, expect, it } from 'vitest';
-import type { Staff } from './metre-windows';
+import type { Staff } from './staff-geometry';
 import { bandAlongStaff, columnsOf, levelPage, staffDrift } from './underlay-photo';
 
 const box = { cx: 0.5, cy: 0.5, w: 0.5, h: 0.5, index: 0 };

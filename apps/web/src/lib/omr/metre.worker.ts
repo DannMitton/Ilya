@@ -10,7 +10,7 @@
  */
 import { decodeGreyPage } from './grey-page';
 import { loadMetreNet, readPageMetres } from './metre-model';
-import { linesBeyond, type StaffBoxLike } from './metre-windows';
+import { linesBeyond, type StaffBoxLike } from './staff-geometry';
 import type { MetreSeen } from './metre-witness';
 import { describeError } from './underlay-reader';
 

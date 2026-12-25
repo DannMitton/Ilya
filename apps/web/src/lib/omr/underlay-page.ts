@@ -31,7 +31,7 @@ import { rowLanguage, wordKnown } from './underlay-language';
 import { countedRow, fallbackRow, MIN_WORDS } from './underlay-fallback';
 import { cyrillicRows } from './underlay-script';
 import { isSetApart } from './verse-labels';
-import type { StaffBoxLike } from './metre-windows';
+import type { StaffBoxLike } from './staff-geometry';
 import { isContinuation, seatTokens, type NotePlace, type Seat, type Token } from './underlay-seat';
 import { joinVowellessPieces } from './underlay-fragments';
 import { assertVowelPerNote, wholeTokenOf } from '../assert-vowel-per-note';

@@ -18,7 +18,7 @@
  * Lengths are in staff spaces or shares of the page, never in fixed pixels. Pure.
  */
 import { paperTone, type GreyPage } from './grey-page';
-import { type Staff, type StaffBoxLike } from './metre-windows';
+import type { Staff, StaffBoxLike } from './staff-geometry';
 
 /** The page is judged in tiles, this many across its width. */
 export const TILES = 40;

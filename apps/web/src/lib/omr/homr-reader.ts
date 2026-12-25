@@ -41,7 +41,7 @@ import { loadTemplates, type TemplateMark } from './tuplet-digits';
 import { OMR_MODEL } from './stamp';
 import type { ReadMetres } from './metre-client';
 import type { MetreSeen } from './metre-witness';
-import type { StaffBoxLike } from './metre-windows';
+import type { StaffBoxLike } from './staff-geometry';
 import type { ReadUnderlay, UnderlayPage } from './underlay-page';
 import { applyUnderlay } from './underlay-song';
 import { markUnreadBars, markUnreadPages } from './unread-bars';

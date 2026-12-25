@@ -9,7 +9,7 @@
  * 1. The voice notes: the notes of the first part of the page's MusicXML with
  *    their `imgpos` (`placeOf`), their bar, whether a tie stops on them, and
  *    whether they lie after the first note of a printed slur (`slurSpans`).
- * 2. The staves: `staffIn` (`metre-windows.ts`) once for each staff box homr
+ * 2. The staves: `staffIn` (`staff-geometry.ts`) once for each staff box homr
  *    gave, the box kept with the staff found in it. This is a second call of
  *    what the metre worker does on the same boxes (`metre.worker.ts`, by way of
  *    `readPageMetres`); neither reads the other's output. Homr's boxes are
@@ -28,7 +28,7 @@
 import type { GreyPage } from './grey-page';
 import { firstPartText } from './first-part';
 import { placeOf } from './join-pages';
-import { inkLevels, staffIn, type StaffBoxLike } from './metre-windows';
+import { inkLevels, staffIn, type StaffBoxLike } from './staff-geometry';
 import { systemsOf, type PlacedStaff } from './underlay-band';
 import { topLineBelow } from './underlay-below';
 import { frameRow, type FramedCrop } from './underlay-frame';

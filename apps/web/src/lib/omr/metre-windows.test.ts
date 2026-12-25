@@ -5,7 +5,8 @@
  */
 import type { GreyPage } from './grey-page';
 import { describe, expect, it } from 'vitest';
-import { bandOf, barLines, inkLevels, isCourtesyPlace, linesAt, placesOf, staffIn, windowsOf } from './metre-windows';
+import { bandOf, barLines, isCourtesyPlace, placesOf, windowsOf } from './metre-windows';
+import { inkLevels, linesAt, staffIn } from './staff-geometry';
 import { barGaps, halves, voiceBoxes } from './metre-model';
 
 const W = 1600;

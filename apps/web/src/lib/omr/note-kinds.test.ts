@@ -8,7 +8,7 @@ import { isChordTone, isCue, isGrace, skipOf, voiceOf, wouldSkipOf } from './not
 import { barFacts } from './metre-witness';
 import { prepareUnderlay, voiceNotes } from './underlay-prepare';
 import { seatPage, type PageLayout, type Seams, type SystemLayout, type WordBox } from './underlay-page';
-import type { StaffBoxLike } from './metre-windows';
+import type { StaffBoxLike } from './staff-geometry';
 import { writeLyrics } from './underlay-words';
 
 const n = (extra = '', voice = '') => `<note>${extra}<pitch><step>C</step><octave>5</octave></pitch><duration>4</duration>${voice}</note>`;

@@ -22,7 +22,7 @@
  */
 import type { GreyPage } from './grey-page';
 import { unknownWordShare } from '$lib/score/ingestion/ocr-guard';
-import type { StaffBoxLike } from './metre-windows';
+import type { StaffBoxLike } from './staff-geometry';
 
 /** A strip of the page, as fractions of its height, all columns. */
 export interface Strip {

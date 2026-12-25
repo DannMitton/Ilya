@@ -16,7 +16,8 @@
 import type { GreyPage } from './grey-page';
 import { firstPartText } from './first-part';
 import { decide, readWindow, type Classify, type MetreSettings, type ShapeReference, type Verdict, CLASSES, CROP, FEAT } from './metre-reader';
-import { bandOf, inkLevels, isCourtesyPlace, linesAt, placesOf, staffIn, windowsOf, type MetreWindow, type Staff, type StaffBoxLike } from './metre-windows';
+import { bandOf, isCourtesyPlace, placesOf, windowsOf, type MetreWindow } from './metre-windows';
+import { inkLevels, linesAt, staffIn, type Staff, type StaffBoxLike } from './staff-geometry';
 import { placeOf } from './join-pages';
 
 export const METRE_BASE = '/omr/models/metre/';

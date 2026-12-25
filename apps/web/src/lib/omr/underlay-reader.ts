@@ -14,7 +14,7 @@
  * `console.info` line saying why, and the song is joined as it was before this
  * stage existed (`underlay-song.ts`).
  */
-import type { StaffBoxLike } from './metre-windows';
+import type { StaffBoxLike } from './staff-geometry';
 import type { ExtenderArm } from './underlay-extender';
 import { chooseLook, scoreLook, type LookRead } from './underlay-choose';
 import { LOOKS, type Look } from './underlay-looks';
