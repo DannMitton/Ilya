@@ -43,6 +43,7 @@ import {
 } from '@ilya/score-parser';
 import { withForm } from './accidental-brackets';
 import { saysNothing, withCorrection, type CorrectionMap, type NoteCorrection } from './correction-record';
+import { gracesByPrincipal } from './grace-sides';
 import { withMarks } from './singer-marks';
 
 export { withCorrection, type CorrectionMap, type NoteCorrection };
@@ -353,13 +354,8 @@ export function applyCorrections(
 	   the line, immediately before it (after it, for an after-grace). Where the
 	   principal is itself gone (deleted, or made a grace note) it passes to the
 	   next note that stands. */
-	const madeFull = new Map<string, { before: GraceNote[]; after: GraceNote[] }>();
-	for (const g of graceNotes ?? []) {
-		if (map[g.id]?.grace !== 'none' || map[g.id]?.deleted) continue;
-		const e = madeFull.get(g.principalId) ?? { before: [], after: [] };
-		(g.after ? e.after : e.before).push(g);
-		madeFull.set(g.principalId, e);
-	}
+	const stillRead = (graceNotes ?? []).filter((g) => !map[g.id]?.deleted);
+	const madeFull = gracesByPrincipal(stillRead.filter((g) => map[g.id]?.grace === 'none'));
 	let carried: GraceNote[] = [];
 	const asEvent = (g: GraceNote, host: VocalLineEvent): VocalLineEvent => {
 		const c = map[g.id]!;
@@ -376,13 +372,7 @@ export function applyCorrections(
 	const standsAsGrace = madeGrace;
 	/* An entry the singer made in the gap after a READ grace note hangs on that grace note's id, which is in no line: it
 	   stands where the grace note stands, before its principal (after it, for an after-grace), seated in the principal's bar. */
-	const readGraces = new Map<string, { before: GraceNote[]; after: GraceNote[] }>();
-	for (const g of graceNotes ?? []) {
-		if (map[g.id]?.deleted || map[g.id]?.grace === 'none') continue;
-		const e = readGraces.get(g.principalId) ?? { before: [], after: [] };
-		(g.after ? e.after : e.before).push(g);
-		readGraces.set(g.principalId, e);
-	}
+	const readGraces = gracesByPrincipal(stillRead.filter((g) => map[g.id]?.grace !== 'none'));
 	const stubAt = (host: VocalLineEvent): VocalLineEvent => ({ ...host, duration: { ...host.duration, fraction: { numerator: 0, denominator: 1 } } });
 
 	/* N.92 slice 3. Hand-entered entries, gathered by the entry they follow so

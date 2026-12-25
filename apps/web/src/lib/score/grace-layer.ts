@@ -18,6 +18,7 @@
  */
 import type { GraceNote, Pitch, VocalLineEvent } from '@ilya/score-parser';
 import { madeGrace, type CorrectionMap } from './correction';
+import { gracesByPrincipal } from './grace-sides';
 
 /** One item of the sung sequence: a note that stands in the line, or a grace note. */
 interface Item {
@@ -44,19 +45,12 @@ function sequence(read: readonly GraceNote[] | undefined, map: CorrectionMap, re
 		return { id: g.id, grace: { slash: gc ? gc.slash : g.slash, pitch: c?.pitch ?? g.pitch, base: c?.base ?? g.base, ...(g.slurred ? { slurred: true as const } : {}), read: g } };
 	};
 	const seq: Item[] = [];
-	const homeless: GraceNote[] = [];
-	const before = new Map<string, GraceNote[]>();
-	const after = new Map<string, GraceNote[]>();
-	for (const g of kept) {
-		if (!standing.has(g.principalId)) { homeless.push(g); continue; }
-		const m = g.after ? after : before;
-		m.set(g.principalId, [...(m.get(g.principalId) ?? []), g]);
-	}
+	const homeless = kept.filter((g) => !standing.has(g.principalId));
+	const sides = gracesByPrincipal(kept);
 	for (const ev of line) {
 		if (ev.type !== 'note') continue;
-		for (const g of before.get(ev.id) ?? []) seq.push(asItem(g));
-		seq.push({ id: ev.id });
-		for (const g of after.get(ev.id) ?? []) seq.push(asItem(g));
+		const mine = sides.get(ev.id);
+		seq.push(...(mine?.before ?? []).map(asItem), { id: ev.id }, ...(mine?.after ?? []).map(asItem));
 	}
 	/* Where an item's place is, for an insertion: after the nearest item before it in the READ that still stands in `seq`, or at the head. */
 	const readOrder = readLine.map((e) => e.id);
@@ -160,20 +154,14 @@ export function selectionOrder(
 	map: CorrectionMap,
 ): string[] {
 	const live = (id: string): boolean => !map[id]?.deleted;
-	const before = new Map<string, string[]>();
-	const after = new Map<string, string[]>();
-	for (const g of graceNotes ?? []) {
-		const m = g.after ? after : before;
-		m.set(g.principalId, [...(m.get(g.principalId) ?? []), g.id]);
-	}
-	const out: string[] = [];
-	for (const ev of line) {
-		if (ev.type === 'rest') continue;
-		out.push(...(before.get(ev.id) ?? []).filter(live));
-		if (live(ev.id)) out.push(ev.id);
-		out.push(...(after.get(ev.id) ?? []).filter(live));
-	}
-	return out;
+	const sides = gracesByPrincipal(graceNotes);
+	return line
+		.filter((ev) => ev.type !== 'rest')
+		.flatMap((ev) => {
+			const mine = sides.get(ev.id);
+			return [...(mine?.before ?? []).map((g) => g.id), ev.id, ...(mine?.after ?? []).map((g) => g.id)];
+		})
+		.filter(live);
 }
 
 const ZERO = { numerator: 0, denominator: 1 };
@@ -190,17 +178,9 @@ function stopFor(g: GraceNote, host: VocalLineEvent): VocalLineEvent {
  */
 export function lineWithGraceStops(line: VocalLineEvent[], graces: readonly GraceNote[] | undefined): VocalLineEvent[] {
 	if (!graces || graces.length === 0) return line;
-	const before = new Map<string, GraceNote[]>();
-	const after = new Map<string, GraceNote[]>();
-	for (const g of graces) {
-		const m = g.after ? after : before;
-		m.set(g.principalId, [...(m.get(g.principalId) ?? []), g]);
-	}
-	const out: VocalLineEvent[] = [];
-	for (const ev of line) {
-		for (const g of before.get(ev.id) ?? []) out.push(stopFor(g, ev));
-		out.push(ev);
-		for (const g of after.get(ev.id) ?? []) out.push(stopFor(g, ev));
-	}
-	return out;
+	const sides = gracesByPrincipal(graces);
+	return line.flatMap((ev) => {
+		const mine = sides.get(ev.id);
+		return [...(mine?.before ?? []).map((g) => stopFor(g, ev)), ev, ...(mine?.after ?? []).map((g) => stopFor(g, ev))];
+	});
 }
