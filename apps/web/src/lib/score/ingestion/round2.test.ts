@@ -144,13 +144,7 @@ describe('fix 6: the record says what happened', () => {
 	});
 });
 
-describe('fix 5: the seam does not load the pipeline', () => {
-	it.each(['vowelless-fold.ts', 'underlay-count.ts', 'melisma-evidence.ts', '../sung-notes.ts'])('%s imports nothing that reaches $lib/pipeline', (f) => {
-		const text = readFileSync(fileURLToPath(new URL(f, import.meta.url)), 'utf8');
-		const imports = [...text.matchAll(/^import[^;]*?from\s+'([^']+)'/gms)].map((m) => m[1]);
-		for (const spec of imports) expect(spec).not.toMatch(/pipeline|vowel-resolver|pairings|slur-seat/);
-	});
-});
+// Fix 5, the seam does not load the pipeline, is a rule in `scripts/ratchets.json` (`importRules`).
 
 // ── Round 3 ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
