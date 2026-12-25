@@ -22,8 +22,8 @@ export function show(w: string) {
   let e = dict[w] ?? dict[w.replace(/ё/g,'е')];
   if (!e) return null;
   const one = Array.isArray(e) ? e[0] : e;
-  const en = formatGlossWithSource(one.g, one.p, one.l, w, 'en');
-  const fr = formatGlossWithSource(one.g, one.p, one.l, w, 'fr');
+  const en = formatGlossWithSource(one.g, one.l, w, 'en');
+  const fr = formatGlossWithSource(one.g, one.l, w, 'fr');
   return { one, en: en.text, fr: fr.text, frT: fr.machine, n: Array.isArray(e) ? e.length : 1 };
 }
 export const poems = JSON.parse(fs.readFileSync(D+'dictionary.poems.eb81f8fc.json','utf8')).entries;

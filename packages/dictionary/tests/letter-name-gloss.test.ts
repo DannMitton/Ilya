@@ -21,11 +21,11 @@ describe('the page prints nothing for a letter-name entry (lane 155)', () => {
 	});
 	for (const lang of ['en', 'fr'] as const) {
 		it(`ти and ха print blank in ${lang}`, () => {
-			expect(formatGlossWithSource({ en: 'T, t', fr: 'T', t: 1 } as any, 'noun', 'ти', 'ти', lang).text).toBe('');
-			expect(formatGlossWithSource({ en: 'The Cyrillic…', fr: 'lettre kha', t: 1 } as any, 'noun', 'ха', 'ха', lang).text).toBe('');
+			expect(formatGlossWithSource({ en: 'T, t', fr: 'T', t: 1 } as any, 'ти', 'ти', lang).text).toBe('');
+			expect(formatGlossWithSource({ en: 'The Cyrillic…', fr: 'lettre kha', t: 1 } as any, 'ха', 'ха', lang).text).toBe('');
 		});
 	}
 	it('a truncated "the name of the…" that the full gloss shows is a city still prints', () => {
-		expect(formatGlossWithSource({ en: 'the name of the…', fr: 'Erevan' } as any, 'name', 'эривань', 'эривань', 'fr').text).toBe('Erevan');
+		expect(formatGlossWithSource({ en: 'the name of the…', fr: 'Erevan' } as any, 'эривань', 'эривань', 'fr').text).toBe('Erevan');
 	});
 });

@@ -19,8 +19,7 @@ import {
 import type {
   EngineConfig,
   BoundarySource, RightBoundary, TranscriptionLogEntry, TranscriptionResult,
-  SyllableData,
-  ProcliticPosition,
+  SyllableData, ProcliticPosition,
 } from '@ilya/phonology';
 
 import {
@@ -35,6 +34,7 @@ import {
   stripDashes,
   stripMarks,
   TRAILING_MARKS,
+  CLITIC_GLOSSES,
 } from '@ilya/dictionary';
 import type { GlossLanguage, BilingualGloss, DictionaryEntry } from '@ilya/dictionary';
 
@@ -336,9 +336,9 @@ export function processText(
         if (ownO) {
           gloss = ownO[language];
         } else if (sense || tw.isProclitic || tw.isEnclitic) {
-          gloss = extractGloss(sense ?? GraysonEngine.cliticData.get(tw.cleanWord.toLowerCase())?.gloss ?? null, language);
+          gloss = extractGloss(sense ?? CLITIC_GLOSSES.get(tw.cleanWord.toLowerCase()) ?? null, language);
         } else {
-          ({ text: gloss, machine: glossMachine } = formatGlossWithSource(tw.wordData.gloss, tw.wordData.pos, tw.wordData.lemma, tw.cleanWord, language));
+          ({ text: gloss, machine: glossMachine } = formatGlossWithSource(tw.wordData.gloss, tw.wordData.lemma, tw.cleanWord, language));
         }
 
         const stressedCyrillic = addStressMarkToCyrillic(tw.cleanWord, tw.syllables);
@@ -407,7 +407,7 @@ export function processText(
           !tw.isProclitic &&
           !tw.isEnclitic
         ) {
-          ({ text: gloss, machine: glossMachine } = formatGlossWithSource(matchedEntry.g ?? matchedEntry.gloss, matchedEntry.p ?? '', matchedEntry.l ?? '', tw.cleanWord, language, false));
+          ({ text: gloss, machine: glossMachine } = formatGlossWithSource(matchedEntry.g ?? matchedEntry.gloss, matchedEntry.l ?? '', tw.cleanWord, language, false));
         }
 
         return {

@@ -28,7 +28,7 @@ export function compoundGloss(token: string, lookup: (word: string) => PartReadi
 	// Each part as the page prints that word alone: the French often lives on the part's lemma, which the joined word does not carry.
 	const of = (part: string, lang: Language): string => {
 		const r = lookup(part);
-		return r ? formatGlossWithSource(r.gloss as string, r.pos, r.lemma, part, lang).text : '';
+		return r ? formatGlossWithSource(r.gloss as string, r.lemma, part, lang).text : '';
 	};
 	const meaning = (lang: Language): string => {
 		const all = parts.map((p) => of(p, lang));

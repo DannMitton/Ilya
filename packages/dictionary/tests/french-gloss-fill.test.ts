@@ -25,7 +25,7 @@ describe('A0: isGrammatical reads a short gloss cut with a trailing ellipsis', (
 			собакой: { s: 1, e: 'dog', f: 'instrumental…', p: 'noun', l: 'собака', g: { en: 'dog', fr: 'instrumental…' } },
 		};
 		setGlossDictionary(dict);
-		expect(formatGlossForDisplay({ en: 'dog', fr: 'instrumental…' }, 'noun', 'собака', 'собакой', 'fr')).toBe('chien, chienne');
+		expect(formatGlossForDisplay({ en: 'dog', fr: 'instrumental…' }, 'собака', 'собакой', 'fr')).toBe('chien, chienne');
 	});
 });
 
@@ -59,19 +59,19 @@ describe('the machine flag travels with the text (formatGlossWithSource)', () =>
 		} as unknown as StressDictionary);
 	});
 	it('the form’s own machine French is marked', () => {
-		expect(formatGlossWithSource({ en: 'fleeting', fr: 'fugace', t: 1 }, 'adj', 'мимолётный', 'мимолётный', 'fr')).toEqual({ text: 'fugace', machine: true });
+		expect(formatGlossWithSource({ en: 'fleeting', fr: 'fugace', t: 1 }, 'мимолётный', 'мимолётный', 'fr')).toEqual({ text: 'fugace', machine: true });
 	});
 	it('French inherited from a machine-translated lemma is marked', () => {
-		expect(formatGlossWithSource({ en: 'fleeting', fr: '' }, 'adj', 'мимолётный', 'мимолётное', 'fr')).toEqual({ text: 'fugace', machine: true });
+		expect(formatGlossWithSource({ en: 'fleeting', fr: '' }, 'мимолётный', 'мимолётное', 'fr')).toEqual({ text: 'fugace', machine: true });
 	});
 	it('English is never marked', () => {
-		expect(formatGlossWithSource({ en: 'fleeting', fr: 'fugace', t: 1 }, 'adj', 'мимолётный', 'мимолётный', 'en')).toEqual({ text: 'fleeting', machine: false });
+		expect(formatGlossWithSource({ en: 'fleeting', fr: 'fugace', t: 1 }, 'мимолётный', 'мимолётный', 'en')).toEqual({ text: 'fleeting', machine: false });
 	});
 	it('Wiktionnaire French is not marked', () => {
-		expect(formatGlossWithSource({ en: 'forest', fr: 'forêt' }, 'noun', 'лес', 'лес', 'fr')).toEqual({ text: 'forêt', machine: false });
+		expect(formatGlossWithSource({ en: 'forest', fr: 'forêt' }, 'лес', 'лес', 'fr')).toEqual({ text: 'forêt', machine: false });
 	});
 	it('a curated gloss is never marked, and formatGlossForDisplay keeps its text', () => {
-		expect(formatGlossWithSource({ en: 'to report', fr: 'x', t: 1 }, 'verb', 'явиться', 'явилась', 'fr')).toEqual({ text: 'apparaître', machine: false });
-		expect(formatGlossForDisplay({ en: 'to report', fr: 'x' }, 'verb', 'явиться', 'явилась', 'en')).toBe('to appear');
+		expect(formatGlossWithSource({ en: 'to report', fr: 'x', t: 1 }, 'явиться', 'явилась', 'fr')).toEqual({ text: 'apparaître', machine: false });
+		expect(formatGlossForDisplay({ en: 'to report', fr: 'x' }, 'явиться', 'явилась', 'en')).toBe('to appear');
 	});
 });

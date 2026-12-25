@@ -105,7 +105,7 @@ export interface PageGloss {
 export function pageGlossFor(word: { cleanWord: string; stressIndex: number; gloss?: string; glossMachine?: boolean; allDictEntries?: DictionaryEntry[] | null }, entry: DictionaryEntry, lang: GlossLanguage): PageGloss {
 	const entries = word.allDictEntries ?? [];
 	if (entries.length < 2 || entry === (entries.find((e) => e.s === word.stressIndex) ?? entries[0])) return { text: word.gloss ?? '', machine: word.glossMachine === true };
-	return formatGlossWithSource(entry.g ?? entry.gloss, entry.p, entry.l, word.cleanWord, lang, false);
+	return formatGlossWithSource(entry.g ?? entry.gloss, entry.l, word.cleanWord, lang, false);
 }
 
 /**

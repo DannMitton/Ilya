@@ -8,7 +8,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { GraysonEngine } from '@ilya/phonology';
+import { CLITIC_GLOSSES } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
 import type { WordStackData } from '$lib/types';
 import { loadShardDictionary } from './shipped-dictionary.support';
@@ -43,8 +43,8 @@ describe('«Ну-те ж все разом»: the gloss under «Ну-те»', ()
 		});
 	});
 
-	it('«ж» keeps its own gloss, read from the engine\u2019s clitic table', () => {
-		const clitic = GraysonEngine.cliticData.get('ж')!.gloss as { en: string; fr: string };
+	it('«ж» keeps its own gloss, read from the table of clitic meanings', () => {
+		const clitic = CLITIC_GLOSSES.get('ж')!;
 		expect(clitic).toEqual({ en: '(emphasis)', fr: '(emphase)' });
 		expect(glossOf('en', 'ж')).toBe(clitic.en);
 		expect(glossOf('fr', 'ж')).toBe(clitic.fr);

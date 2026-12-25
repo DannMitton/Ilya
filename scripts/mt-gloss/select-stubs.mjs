@@ -20,7 +20,7 @@ const { core, gloss } = loadPayload(path.join(ROOT, 'data'));
 const dict = {};
 for (const [w, x] of core) { const e = { ...x }; e.g = { en: e.e || '', fr: e.f || '', ...(e.t ? { t: 1 } : {}) }; dict[w] = e; }
 G.setGlossDictionary(dict);
-const blank = (w) => { const e = dict[w]; return !!G.formatGlossForDisplay(e.g, e.p, e.l, w, 'en') && !G.formatGlossForDisplay(e.g, e.p, e.l, w, 'fr'); };
+const blank = (w) => { const e = dict[w]; return !!G.formatGlossForDisplay(e.g, e.l, w, 'en') && !G.formatGlossForDisplay(e.g, e.l, w, 'fr'); };
 const rd = (f) => fs.readFileSync(f, 'utf8').trim().split('\n').filter(Boolean).map(JSON.parse);
 const p1 = [], p1skip = [];
 for (const r of rd(path.join(W, 'pointers.ndjson'))) {

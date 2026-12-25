@@ -444,7 +444,6 @@ export function truncateGloss(
  * 6. Truncate to display limits
  *
  * @param gloss - Raw gloss from dictionary (string or BilingualGloss)
- * @param pos - Part of speech
  * @param lemma - Lemma (base form) from dictionary
  * @param word - The actual word form being displayed
  * @param language - Target display language ('en' or 'fr')
@@ -452,12 +451,11 @@ export function truncateGloss(
  */
 export function formatGlossForDisplay(
   gloss: string | BilingualGloss | null | undefined,
-  pos: string | null | undefined,
   lemma: string | null | undefined,
   word: string | null | undefined,
   language: GlossLanguage = 'en'
 ): string {
-  return formatGlossWithSource(gloss, pos, lemma, word, language).text;
+  return formatGlossWithSource(gloss, lemma, word, language).text;
 }
 
 /**
@@ -501,7 +499,6 @@ export interface DisplayedGloss {
  */
 export function formatGlossWithSource(
   gloss: string | BilingualGloss | null | undefined,
-  pos: string | null | undefined,
   lemma: string | null | undefined,
   word: string | null | undefined,
   language: GlossLanguage = 'en',

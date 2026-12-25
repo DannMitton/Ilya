@@ -32,6 +32,9 @@ export {
   lookupFullEntry,
 } from './gloss';
 
+// The short meanings of the little words that lean on a neighbour
+export { CLITIC_GLOSSES } from './clitic-glosses';
+
 // Poetic form normalisation
 export {
   normalizePoetic,

@@ -594,39 +594,39 @@ describe('formatGlossForDisplay', () => {
 
   describe('curated gloss priority', () => {
     it('returns curated gloss for тебе in English (regression 1.7)', () => {
-      expect(formatGlossForDisplay(null, null, null, 'тебе', 'en')).toBe('you');
+      expect(formatGlossForDisplay(null, null, 'тебе', 'en')).toBe('you');
     });
 
     it('returns curated gloss for тебе in French (regression 1.7)', () => {
-      expect(formatGlossForDisplay(null, null, null, 'тебе', 'fr')).toBe('à toi');
+      expect(formatGlossForDisplay(null, null, 'тебе', 'fr')).toBe('à toi');
     });
 
     it('returns curated gloss for сердце', () => {
-      expect(formatGlossForDisplay(null, null, null, 'сердце', 'en')).toBe('heart');
+      expect(formatGlossForDisplay(null, null, 'сердце', 'en')).toBe('heart');
     });
 
     it('returns curated gloss for душа ("soul", not "shower") (regression 2.2)', () => {
-      expect(formatGlossForDisplay(null, null, null, 'душа', 'en')).toBe('soul');
+      expect(formatGlossForDisplay(null, null, 'душа', 'en')).toBe('soul');
     });
 
     it('curated gloss overrides dictionary gloss', () => {
       // даже if a dictionary gloss is provided, curated takes priority
       expect(
-        formatGlossForDisplay('some dictionary gloss', 'noun', null, 'сердце', 'en')
+        formatGlossForDisplay('some dictionary gloss', null, 'сердце', 'en')
       ).toBe('heart');
     });
 
     it('looks up by lemma when word form not curated', () => {
       // "душой" is not in CURATED_GLOSSES, but lemma "душа" is
-      expect(formatGlossForDisplay(null, null, 'душа', 'душой', 'en')).toBe('soul');
+      expect(formatGlossForDisplay(null, 'душа', 'душой', 'en')).toBe('soul');
     });
 
     it('is case-insensitive on word lookup', () => {
-      expect(formatGlossForDisplay(null, null, null, 'Тебе', 'en')).toBe('you');
+      expect(formatGlossForDisplay(null, null, 'Тебе', 'en')).toBe('you');
     });
 
     it('is case-insensitive on lemma lookup', () => {
-      expect(formatGlossForDisplay(null, null, 'Душа', 'душой', 'en')).toBe('soul');
+      expect(formatGlossForDisplay(null, 'Душа', 'душой', 'en')).toBe('soul');
     });
   });
 
@@ -637,24 +637,24 @@ describe('formatGlossForDisplay', () => {
   describe('bilingual object routing (regression 1.4)', () => {
     it('resolves bilingual object and applies cleaning', () => {
       const gloss = { en: 'heart; soul; core', fr: 'cœur; âme' };
-      expect(formatGlossForDisplay(gloss, null, null, null, 'en')).toBe('heart');
+      expect(formatGlossForDisplay(gloss, null, null, 'en')).toBe('heart');
     });
 
     it('resolves French from bilingual object', () => {
       const gloss = { en: 'heart; soul', fr: 'cœur; âme' };
-      expect(formatGlossForDisplay(gloss, null, null, null, 'fr')).toBe('cœur');
+      expect(formatGlossForDisplay(gloss, null, null, 'fr')).toBe('cœur');
     });
 
     it('applies truncation after bilingual resolution', () => {
       const gloss = { en: 'a very long verbose English translation that exceeds limits', fr: 'long' };
-      const result = formatGlossForDisplay(gloss, null, null, null, 'en');
+      const result = formatGlossForDisplay(gloss, null, null, 'en');
       expect(result.split(/\s+/).length).toBeLessThanOrEqual(5);
       expect(result.length).toBeLessThanOrEqual(20);
     });
 
     it('bilingual grammatical gloss triggers lemma fallback', () => {
       const gloss = { en: 'genitive singular of стол', fr: 'génitif singulier de стол' };
-      expect(formatGlossForDisplay(gloss, null, 'стол', null, 'en')).toBe('table');
+      expect(formatGlossForDisplay(gloss, 'стол', null, 'en')).toBe('table');
     });
   });
 
@@ -665,45 +665,45 @@ describe('formatGlossForDisplay', () => {
   describe('grammatical detection and lemma fallback', () => {
     it('falls back to lemma semantic gloss via lemma parameter', () => {
       expect(
-        formatGlossForDisplay('genitive singular of ходить', null, 'ходить', null, 'en')
+        formatGlossForDisplay('genitive singular of ходить', 'ходить', null, 'en')
       ).toBe('to walk');
     });
 
     it('extracts lemma from gloss text when lemma parameter is absent', () => {
       expect(
-        formatGlossForDisplay('genitive singular of ходить', null, null, null, 'en')
+        formatGlossForDisplay('genitive singular of ходить', null, null, 'en')
       ).toBe('to walk');
     });
 
     it('returns empty when lemma fallback finds no semantic gloss', () => {
       // бежать's gloss is itself grammatical — no semantic gloss available
       expect(
-        formatGlossForDisplay('inflection of бежать', null, 'бежать', null, 'en')
+        formatGlossForDisplay('inflection of бежать', 'бежать', null, 'en')
       ).toBe('');
     });
 
     it('returns empty when no lemma can be found or extracted', () => {
       expect(
-        formatGlossForDisplay('short form of something', null, null, null, 'en')
+        formatGlossForDisplay('short form of something', null, null, 'en')
       ).toBe('');
     });
 
     it('cleans and truncates the lemma fallback gloss', () => {
       // дом's gloss is "house, building, dwelling place" — should truncate
       expect(
-        formatGlossForDisplay('genitive singular of дом', null, 'дом', null, 'en')
+        formatGlossForDisplay('genitive singular of дом', 'дом', null, 'en')
       ).toBe('house, building');
     });
 
     it('performs lemma fallback for "alternative spelling of" (regression 1.2)', () => {
       expect(
-        formatGlossForDisplay('alternative spelling of силок', null, 'силок', null, 'en')
+        formatGlossForDisplay('alternative spelling of силок', 'силок', null, 'en')
       ).toBe('snare, trap');
     });
 
     it('lemma fallback resolves bilingual lemma gloss to correct language', () => {
       expect(
-        formatGlossForDisplay('inflection of любить', null, 'любить', null, 'fr')
+        formatGlossForDisplay('inflection of любить', 'любить', null, 'fr')
       ).toBe('aimer');
     });
   });
@@ -714,22 +714,22 @@ describe('formatGlossForDisplay', () => {
 
   describe('clean semantic glosses', () => {
     it('passes through simple gloss', () => {
-      expect(formatGlossForDisplay('beautiful', null, null, null, 'en')).toBe('beautiful');
+      expect(formatGlossForDisplay('beautiful', null, null, 'en')).toBe('beautiful');
     });
 
     it('applies semicolon splitting (regression 1.3)', () => {
-      expect(formatGlossForDisplay('heart; soul; core', null, null, null, 'en')).toBe('heart');
+      expect(formatGlossForDisplay('heart; soul; core', null, null, 'en')).toBe('heart');
     });
 
     it('truncates long glosses to word/char limits', () => {
       expect(
-        formatGlossForDisplay('a very long verbose English translation', null, null, null, 'en')
+        formatGlossForDisplay('a very long verbose English translation', null, null, 'en')
       ).toBe('a very long verbose');
     });
 
     it('strips parenthetical content before display', () => {
       expect(
-        formatGlossForDisplay('birch (tree or wood)', null, null, null, 'en')
+        formatGlossForDisplay('birch (tree or wood)', null, null, 'en')
       ).toBe('birch');
     });
   });
@@ -740,20 +740,20 @@ describe('formatGlossForDisplay', () => {
 
   describe('missing and empty glosses', () => {
     it('returns empty for null gloss', () => {
-      expect(formatGlossForDisplay(null, null, null, null, 'en')).toBe('');
+      expect(formatGlossForDisplay(null, null, null, 'en')).toBe('');
     });
 
     it('returns empty for undefined gloss', () => {
-      expect(formatGlossForDisplay(undefined, null, null, null, 'en')).toBe('');
+      expect(formatGlossForDisplay(undefined, null, null, 'en')).toBe('');
     });
 
     it('returns empty for empty string gloss', () => {
-      expect(formatGlossForDisplay('', null, null, null, 'en')).toBe('');
+      expect(formatGlossForDisplay('', null, null, 'en')).toBe('');
     });
 
     it('returns empty for bilingual object with empty en (English mode)', () => {
       expect(
-        formatGlossForDisplay({ en: '', fr: '' }, null, null, null, 'en')
+        formatGlossForDisplay({ en: '', fr: '' }, null, null, 'en')
       ).toBe('');
     });
   });
@@ -764,11 +764,11 @@ describe('formatGlossForDisplay', () => {
 
   describe('default language parameter', () => {
     it('defaults to English', () => {
-      expect(formatGlossForDisplay('heart', null, null, null)).toBe('heart');
+      expect(formatGlossForDisplay('heart', null, null)).toBe('heart');
     });
 
     it('curated glosses default to English', () => {
-      expect(formatGlossForDisplay(null, null, null, 'сердце')).toBe('heart');
+      expect(formatGlossForDisplay(null, null, 'сердце')).toBe('heart');
     });
   });
 });
