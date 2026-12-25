@@ -13,7 +13,7 @@ Import anything in `packages/` by its package name (`@ilya/score-parser`, `@ilya
 | `packages/score-parser/src/pitch.ts` | `pitchToMidi`, `midiToPitch`, `hzOf`, `pitchToHz`, `centsBetween` | Pitch arithmetic |
 | `packages/score-parser/src/fraction.ts` | `addFrac`, `subFrac`, `mulFrac`, `fracCompare`, `fractionToNumber` | Exact lengths and positions |
 | `packages/score-parser/src/note-values.ts` | `NOTE_VALUES`, `noteLength`, `hasStem` | Note values and dots |
-| `packages/score-parser/src/sustain.ts` | `isLongSustain` | When a note counts as sustained |
+| `packages/score-parser/src/sustain.ts` | `isLongSustain`, `soundedNotes` | When a note counts as sustained, and a tied note at its whole length |
 | `packages/score-parser/src/bar-number.ts` | `barNumberOf` | The bar number a singer reads |
 | `packages/score-parser/src/tacet-run.ts` | `tacetRuns` | A run of silent bars |
 | `packages/score-parser/src/grace.ts` | `graceGroupsOf` | Which grace notes belong to which note |
