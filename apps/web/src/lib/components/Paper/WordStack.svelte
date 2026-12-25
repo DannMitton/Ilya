@@ -380,16 +380,10 @@
 		opacity: 0.45;
 	}
 
+	/* The tint and the cursor are taken off on paper by `app.css`, for every word. */
 	@media print {
 		.word-stack.selected {
 			outline: none;
-		}
-		.word-stack {
-			cursor: default;
-			background: transparent !important;
-		}
-		.word-stack:hover {
-			background: transparent;
 		}
 		.verify-label {
 			background: white;
