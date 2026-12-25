@@ -102,7 +102,8 @@
 	import IntakePanel from '$lib/components/Drawer/IntakePanel.svelte';
 	import InspectorPanel from '$lib/components/Drawer/InspectorPanel.svelte';
 	import Paper from '$lib/components/Paper/Paper.svelte';
-	import IlyaName from '$lib/components/IlyaName.svelte';
+	import QuestionDialog from '$lib/components/QuestionDialog.svelte';
+	import { Questions } from '$lib/questions.svelte';
 	import ReadingAid from '$lib/components/ReadingAid.svelte';
 import ReadingWait from '$lib/components/ReadingWait.svelte';
 import InstallPrompt from '$lib/components/InstallPrompt.svelte';
@@ -2386,67 +2387,15 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			put: (t) => { poemOffer.onReplace(); handlePoemEdit(t); },
 			land: (where) => inputViews.land(where),
 			ask: (replace) =>
-				void askToReplace(say('intake.poemReplace.title'), say('intake.poemReplace.body'), [
+				void questions.ask(say('intake.poemReplace.title'), say('intake.poemReplace.body'), [
 					{ label: say('intake.poemReplace.replace'), destructive: true, run: replace },
 					{ label: say('intake.poemReplace.keep') },
 				]),
 		}, where);
 	}
 
-	/* ── N.67 step 4a: a different piece has arrived ───────────────── */
+	const questions = new Questions();
 
-	// The upload waiting on the singer's answer. NOTHING is mutated while this
-	// is set: not the score, not the metadata, not the placements, not the
-	// stored source. So "Keep this song" has nothing to undo.
-	let pendingArrival = $state<{
-		ingested: IngestedScore;
-		file: File;
-		orphaned: number;
-		total: number;
-	} | null>(null);
-	let replaceDialogEl = $state<HTMLDialogElement | undefined>(undefined);
-	let keepButtonEl = $state<HTMLButtonElement | undefined>(undefined);
-
-	/**
-	 * N.67 step 5. ONE dialog serves both warnings, because they are the same
-	 * act: something is about to replace this song and cannot be undone.
-	 *
-	 * `title` and `body` are already-resolved strings, so the template holds no
-	 * copy decisions, and `replace` is what the destructive button does.
-	 */
-	/**
-	 * One button on the confirmation dialog. THE LAST ANSWER IS THE SAFE ONE.
-	 *
-	 * `keepOpen` is for the escape hatch: exporting first is not an answer, it is
-	 * something you do before answering, so it must not close the dialog.
-	 */
-	type Answer = { label: string; run?: () => void; destructive?: boolean; keepOpen?: boolean };
-	let pendingConfirm = $state<{ title: string; body: string; answers: Answer[] } | null>(null);
-	const safeAnswer = $derived(pendingConfirm?.answers.at(-1) ?? null);
-
-	async function askToReplace(title: string, body: string, answers: Answer[]): Promise<void> {
-		pendingConfirm = { title, body, answers };
-		// RENDERED BEFORE THE DIALOG OPENS. Without this tick the buttons do not
-		// exist yet, so `showModal()`'s own focus algorithm settles on the dialog
-		// and the explicit focus below reaches nothing. The safe answer is last
-		// in the DOM, which is `keepButtonEl`.
-		await tick();
-		replaceDialogEl?.showModal();
-		// Focus the SAFE answer. Done here rather than with `autofocus`, which
-		// raises `a11y_autofocus` and would move the web-check gate; and the DOM
-		// order is the visual order, so nothing a singer sees disagrees with
-		// what a screen reader is told (Dann, 2026-08-16).
-		keepButtonEl?.focus();
-	}
-
-	/**
-	 * Every accepted score comes through here first.
-	 *
-	 * Before this existed, a second score overwrote the song's title and file in
-	 * place while the first song's placements survived onto music they were
-	 * never made for (measured at `5c9c7f3`). Now Ilya can tell that a different
-	 * piece has arrived, and says so before anything is lost.
-	 */
 	/**
 	 * N.108-5, WIDENED BY DANN 2026-09-07: whenever text is present, the
 	 * transcription exists.
@@ -2619,7 +2568,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			if (leftHome()) return;
 			const match = matches[0];
 			if (match) {
-				void askToReplace(
+				void questions.ask(
 					t('recognize.title', language),
 					t('recognize.body', language).replace(
 						'%s',
@@ -2635,18 +2584,14 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		}
 
 		if (decision === 'ask') {
-			pendingArrival = { ingested, file, orphaned, total };
-			void askToReplace(
+			void questions.ask(
 				t('replace.title', language),
 				fillSlots(t('replace.body', language), [orphaned, total]),
 				[
 					{
 						label: t('replace.replace', language),
 						destructive: true,
-						run: () => {
-							const pending = pendingArrival;
-							if (pending) applyArrival(pending.ingested, pending.file, 'upload', true);
-						},
+						run: () => applyArrival(ingested, file, 'upload', true),
 					},
 					{ label: t('binder.exportFirst', language), run: () => void handleExport(), keepOpen: true },
 					{ label: t('replace.keep', language) },
@@ -2655,19 +2600,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			return;
 		}
 		applyArrival(ingested, file, origin, false);
-	}
-
-	/**
-	 * Answer the dialog. Closed FIRST, then acted on, so an act that opens
-	 * another dialog is never fighting this one for the modal.
-	 */
-	function answerWith(answer: Answer): void {
-		if (answer.keepOpen) {
-			answer.run?.();
-			return;
-		}
-		replaceDialogEl?.close();
-		answer.run?.();
 	}
 
 	/**
@@ -2957,63 +2889,27 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	const handleExportAll = (): Promise<void> => writeBinder(songRows.map((row) => row.id), true);
 
 	/**
-	 * Raise design §5's three answers for one colliding song, and wait.
-	 *
-	 * PROMISE-SHAPED RATHER THAN CALLBACK-SHAPED, because the songs in a binder
-	 * are asked about one at a time and each answer must land before the next is
-	 * asked.
-	 *
-	 * **THE PRESS SETTLES IT, NOT THE CLOSE EVENT.** Measured 2026-08-18: in the
-	 * browser this walk ran in, `close()` fires NO `close` event at all, on a
-	 * bare `<dialog>` with no framework anywhere near it. An answer that waited
-	 * for that event waited forever and the import hung on the first collision.
-	 * `answerWith` closes before it runs, so the dialog is already shut when
-	 * this resolves and the next `showModal()` is safe.
-	 *
-	 * Escape settles to Keep mine, because closing without answering changes
-	 * nothing: nothing is mutated before the answer. Both `cancel` and `close`
-	 * are listened for, and whichever arrives first wins; the rest are no-ops,
-	 * because a question can only be answered once.
+	 * Two copies of one song, or of one voice, in an imported file: take the file's, keep both, or keep this device's. They are asked
+	 * about one at a time, and each question names its song or voice. Closing without an answer keeps this device's. A voice has its
+	 * own words, because French agrees with « voix ».
 	 */
-	let collisionResolve: ((answer: CollisionAnswer) => void) | null = null;
-
-	function settleCollision(answer: CollisionAnswer): void {
-		const resolve = collisionResolve;
-		collisionResolve = null;
-		resolve?.(answer);
-	}
-
-	function askCollision(collision: Collision): Promise<CollisionAnswer> {
-		// N.67 step 6, walk finding W1. The title names the song being asked
-		// about, so two collisions in a row are two questions rather than one
-		// stubborn dialog. The name comes from `exchange.ts`, which knows the
-		// placeholder rule for a song that was never named.
-		const name = collisionName(collision, t('songs.untitled', language));
-		return askThree('collide', name, collision.mine.updatedAt, collision.incoming.record.updatedAt);
-	}
-	/** Ilya 2027: the same three answers for a voice; its own keys, because French agrees with « voix ». */
+	const askCollision = (c: Collision): Promise<CollisionAnswer> =>
+		askWhichCopy('collide', collisionName(c, t('songs.untitled', language)), c.mine.updatedAt, c.incoming.record.updatedAt);
 	const askVoiceCollision = (c: VoiceCollision): Promise<CollisionAnswer> =>
-		askThree('collide.voice', c.mine.name, c.mine.updatedAt, c.incoming.updatedAt);
-	function askThree(prefix: string, name: string, mineAt: string, theirsAt: string): Promise<CollisionAnswer> {
-		// ISO, YYYY-MM-DD: it reads the same in both languages and cannot be
-		// misread as a different day (`placeholderName` sets the precedent).
-		const k = (key: string) => t(key === 'both' ? 'collide.both' : `${prefix}.${key}`, language);
-		return new Promise((resolve) => {
-			collisionResolve = resolve;
-			void askToReplace(
-				fillSlots(t(`${prefix}.title`, language), [name]),
-				fillSlots(t(`${prefix}.body`, language), [mineAt.slice(0, 10), theirsAt.slice(0, 10)]),
-				[
-					{ label: k('take'), destructive: true, run: () => settleCollision('take') },
-					{ label: k('both'), run: () => settleCollision('both') },
-					{ label: k('mine'), run: () => settleCollision('mine') },
-				],
-			).then(() => {
-				// A dialog that never opened must not hang the import forever.
-				// Nothing was asked, so nothing is taken.
-				if (!replaceDialogEl?.open) settleCollision('mine');
-			});
-		});
+		askWhichCopy('collide.voice', c.mine.name, c.mine.updatedAt, c.incoming.updatedAt);
+
+	function askWhichCopy(prefix: string, name: string, mineAt: string, theirsAt: string): Promise<CollisionAnswer> {
+		return questions.choose<CollisionAnswer>(
+			fillSlots(t(`${prefix}.title`, language), [name]),
+			// Year first, which no reader takes for another day.
+			fillSlots(t(`${prefix}.body`, language), [mineAt.slice(0, 10), theirsAt.slice(0, 10)]),
+			[
+				{ label: t(`${prefix}.take`, language), value: 'take', destructive: true },
+				{ label: t('collide.both', language), value: 'both' },
+				{ label: t(`${prefix}.mine`, language), value: 'mine' },
+			],
+			'mine',
+		);
 	}
 
 	/**
@@ -3221,7 +3117,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	function handleDeleteSong(id: string): void {
 		const row = songRows.find((candidate) => candidate.id === id);
 		if (!row) return;
-		void askToReplace(
+		void questions.ask(
 			t('songs.deleteTitle', language),
 			fillSlots(t('songs.deleteBody', language), [row.label]),
 			[
@@ -3705,20 +3601,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} covered={isMobile && drawerRaised} />
 	<!-- The first-visit welcome sheet (cloud-lane-57): portaled to <body>, stands over everything, never prints. Its flag is `ilya:welcomeSeen`. -->
 	<WelcomeSheet {language} onlanguagechange={handleLanguageChange} />
-<!-- N.67 step 4a. A NATIVE <dialog>, Dann's ruling 2026-08-16: bits-ui's
-     AlertDialog measured +18.7 KB gzipped for this one thing, against about
-     8 KB budgeted for the whole of N.67, and showModal() gives the modality,
-     the focus trap, Escape, and the backdrop for nothing.
-
-     THE SAFE ANSWER IS LAST IN THE DOM, which is both where Tab reaches it
-     last and where it is drawn rightmost, which is where macOS puts the default
-     and where a tired hand goes (Dann's ruling 2026-08-16, after he met this
-     dialog at half past four in the morning). It is focused programmatically on
-     open, so keyboard and mouse both land on it. This comment said `row-reverse`
-     until N.67 step 5: the CSS reversal was removed when DOM order was made the
-     visual order, and the actions row below has said so since. Escape resolves
-     to the safe answer, because closing without answering changes nothing:
-     nothing is mutated before the answer. -->
 <!-- N.67 step 5. ONE hidden input serves both tabs' Import controls.
      `accept` is dropped on mobile for N.70's reason exactly: iOS matches by
      registered type and knows nothing of `.ilya`, so it would grey out every
@@ -3747,46 +3629,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}}
 />
 
-<dialog
-	class="replace-dialog"
-	bind:this={replaceDialogEl}
-	oncancel={() => settleCollision('mine')}
-	onclose={() => {
-		// GUARDED ON THE DIALOG BEING SHUT. One collision's close event can arrive
-		// after the next collision's dialog has already opened, and unguarded it
-		// would blank the question now on screen and answer it for the singer.
-		if (replaceDialogEl?.open) return;
-		pendingArrival = null;
-		pendingConfirm = null;
-		settleCollision('mine');
-	}}
-	aria-labelledby="replace-title"
->
-	{#if pendingConfirm}
-		<h2 id="replace-title"><IlyaName text={pendingConfirm.title} /></h2>
-		<p><IlyaName text={pendingConfirm.body} /></p>
-		<!-- DOM ORDER IS THE VISUAL ORDER. It used to be reversed in CSS, which
-		     told a screen reader one order and showed a sighted singer another.
-		     Keep is last, so it is rightmost where a tired hand goes, and it is
-		     focused programmatically on open. -->
-		<div class="replace-actions">
-			{#each pendingConfirm.answers.slice(0, -1) as answer (answer.label)}
-				<button
-					type="button"
-					class:replace-destructive={answer.destructive}
-					onclick={() => answerWith(answer)}
-				>
-					{answer.label}
-				</button>
-			{/each}
-			{#if safeAnswer}
-				<button type="button" bind:this={keepButtonEl} onclick={() => answerWith(safeAnswer)}>
-					{safeAnswer.label}
-				</button>
-			{/if}
-		</div>
-	{/if}
-</dialog>
+<QuestionDialog {questions} />
 
 <InstallPrompt {language} ready={firstSuccess} phone={isPhone && phonePortrait} busy={isMobile && drawerRaised} />
 </div>
@@ -4551,82 +4394,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		opacity: 0;
 		pointer-events: none;
 	}
-	/* N.67 step 4a. The replace dialog. Unstyled beyond what modality needs,
-	   matching the drawer's register rather than inventing a look. The
-	   ::backdrop is the browser's own, dimmed a little. */
-	.replace-dialog {
-		/* The reset in `app.css` sets margin to 0 on every element, which overrides
-		   the user-agent's `dialog { margin: auto }` and drops a modal at the
-		   viewport's top-left corner. Measured on the deploy: (0, 0), 512 wide,
-		   `:modal` true. Restoring the centring the browser already intended. */
-		margin: auto;
-		max-width: 32rem;
-		padding: 1.25rem 1.5rem;
-		border: 1px solid var(--stone-600);
-		border-radius: var(--float-radius);
-		background: var(--paper-cream);
-		color: var(--ink-primary);
-		font-family: var(--font-sans);
-	}
-	.replace-dialog::backdrop {
-		background: rgb(0 0 0 / 0.45);
-	}
-	.replace-dialog h2 {
-		margin: 0 0 0.5rem;
-		font-size: var(--text-3);
-		font-weight: 600;
-	}
-	.replace-dialog p {
-		margin: 0 0 1rem;
-		font-size: var(--text-2);
-		line-height: 1.5;
-	}
-	.replace-actions {
-		display: flex;
-		/* No `row-reverse` any more: the DOM order IS this order, so nothing a
-		   singer sees disagrees with what a screen reader is told. */
-		justify-content: flex-end;
-		gap: 0.5rem;
-	}
-	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
-	   calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
-	   `.wizard-primary` and `.wizard-secondary`, `border-radius: 999px`):
-	   "The buttons shown here can form the template. Can we make other
-	   buttons share its rounded ends?" Only the corners move; the fill, the
-	   border, the type and the padding are untouched.
-
-	   The confirm panel's answers. `.replace-destructive` sets colour only and
-	   inherits the ends. */
-	.replace-actions button {
-		padding: 0.5rem 0.75rem;
-		font-family: var(--font-sans);
-		font-size: var(--text-2);
-		font-weight: 600;
-		color: var(--ink-secondary);
-		background: var(--control-surface);
-		border: 1px solid var(--stone-600);
-		border-radius: 999px;
-		cursor: pointer;
-	}
-	/* The destructive one is not the pretty one, and it is not the loud one
-	   either: no border, no fill, just the word in the colour of the warning.
-	   It has to be findable, not inviting. */
-	.replace-actions .replace-destructive {
-		color: #7f1d1d;
-		background: transparent;
-		border-color: transparent;
-		font-weight: 500;
-	}
-	/* N.67 step 3. Sits inline rather than full width: it is the destructive
-	   control on this panel and should not be the loudest thing on it. It was
-	   twinned on .shane-print-btn, which N.73 S2 deleted; the values are the
-	   same ones RootPanel's .action-btn carries. */
-	/* `.start-over` IS GONE, N.114b item 3, with the pill it drew. The verb is
-	   a `.receipt-btn` on the syllable line's own row now (`IntakePanel`), so
-	   the pill ends N.108 increment 4 gave it are not its shape any more.
-	   Deleted rather than left, because `svelte-check` counts an unused
-	   selector as a warning and gate 3's baseline is 7. */
-
 	/* ── Glyph Table (LEARN Section 1) ─────────────────── */
 
 	:global(.gt-table) {
