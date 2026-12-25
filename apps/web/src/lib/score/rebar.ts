@@ -142,6 +142,13 @@ export function sameSignature(a: TimeSignature, b: TimeSignature): boolean {
 	return a.beats === b.beats && a.beatType === b.beatType && a.symbol === b.symbol;
 }
 
+/** Whether two entries are in tuplets of one kind: false where either is in none. */
+export function sameTuplet(a: VocalLineEvent, b: VocalLineEvent): boolean {
+	const x = a.duration.tuplet;
+	const y = b.duration.tuplet;
+	return !!x && !!y && x.actualNotes === y.actualNotes && x.normalNotes === y.normalNotes && x.normalType === y.normalType;
+}
+
 /**
  * Whether the reading's barline between `prev` and `m` may be removed: not where
  * the second bar opens a change of signature, key, or clef, not a repeat, not an

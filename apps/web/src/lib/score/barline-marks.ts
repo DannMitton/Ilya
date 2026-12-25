@@ -25,7 +25,7 @@
  */
 import type { ParsedScore, VocalLineEvent } from '@ilya/score-parser';
 import { withField, type CorrectionMap } from './correction';
-import { rebar } from './rebar';
+import { rebar, sameTuplet } from './rebar';
 
 export interface BarlineVerb {
 	kind: 'add' | 'remove';
@@ -39,18 +39,12 @@ export interface BarlineVerb {
 function insideTuplet(line: readonly VocalLineEvent[], i: number): boolean {
 	const a = line[i];
 	const b = line[i + 1];
-	const ta = a?.duration.tuplet;
-	const tb = b?.duration.tuplet;
-	if (!ta || !tb) return false;
-	if (ta.actualNotes !== tb.actualNotes || ta.normalNotes !== tb.normalNotes || ta.normalType !== tb.normalType) return false;
+	const group = a?.duration.tuplet;
+	if (!group || !b || !sameTuplet(a, b)) return false;
 	// How many of the same group's members end at `a`, counting back to a change of tuplet or of bar.
 	let run = 1;
-	for (let k = i - 1; k >= 0; k--) {
-		const t = line[k].duration.tuplet;
-		if (!t || t.actualNotes !== ta.actualNotes || t.normalNotes !== ta.normalNotes || t.normalType !== ta.normalType) break;
-		run++;
-	}
-	return run % ta.actualNotes !== 0;
+	for (let k = i - 1; k >= 0 && sameTuplet(line[k], a); k--) run++;
+	return run % group.actualNotes !== 0;
 }
 
 /**

@@ -23,7 +23,7 @@
 import { addFrac, frac, fracCompare, subFrac, ZERO, type Fraction, type NoteBase, type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
 import { currentPitch, durationFraction, withField, type CorrectionMap, type NoteCorrection } from './correction';
 import { currentTie, currentType, nextEnteredId } from './entry';
-import { effectiveMarks, mergeBlocked, sameSignature } from './rebar';
+import { effectiveMarks, mergeBlocked, sameSignature, sameTuplet } from './rebar';
 import { leftTheLine, standingEntries } from './standing';
 import { heldBar, setSignature, type Through } from './time-signature';
 
@@ -55,12 +55,6 @@ interface Part {
 	dots: number;
 	/** The part opens a bar of the new time signature. */
 	opens: boolean;
-}
-
-function sameTuplet(a: VocalLineEvent, b: VocalLineEvent): boolean {
-	const x = a.duration.tuplet;
-	const y = b.duration.tuplet;
-	return !!x && !!y && x.actualNotes === y.actualNotes && x.normalNotes === y.normalNotes && x.normalType === y.normalType;
 }
 
 /**
