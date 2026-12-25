@@ -174,39 +174,14 @@ export interface ScoreSource {
   /** Which native format the parser consumed. */
   format: 'mnx' | 'musicxml';
 
-  /** Coarse fidelity tier. Drives high-level UI decisions. */
-  fidelity: FidelityLevel;
-
   /**
    * Specific origin path. Drives Round 9 banner copy (spec §2 Item 1)
    * and the metadata-line format text ("Format: Finale .musx → MNX", etc.).
-   * Separate from `fidelity` because Round 9 distinguishes sources at
-   * the same fidelity level: native MNX gets silent acceptance, while
-   * denigma-derived MNX gets a transparency banner, even though both
-   * are high-fidelity.
+   * Native MNX gets silent acceptance, while denigma-derived MNX gets a
+   * transparency banner.
    */
   origin: SourceOrigin;
-
-  /**
-   * ISO 639-3 language hint (`'rus'`, `'fra'`, `'deu'`, `'ita'`)
-   * detected from source metadata or specified by the user. The analysis
-   * layer routes per-syllable transcription to the engine matching this
-   * hint. v1 only ships the Russian engine.
-   */
-  languageHint?: string;
 }
-
-/**
- * Coarse fidelity tier. Architecture spec §Layer 1 source table.
- *
- * - `'native'`: direct MNX or MusicXML, no conversion.
- * - `'high'`: lossless conversion from a structured source (denigma
- *   `.musx`, MuseScore CLI `.mscz`, PDFtoMusic Pro vector PDF).
- * - `'medium'`: lossy conversion (homr OMR on raster PDF, MIDI).
- * - `'medium-low'`: image OMR with significant error rate
- *   (photographs, scans).
- */
-export type FidelityLevel = 'native' | 'high' | 'medium' | 'medium-low';
 
 /**
  * Specific source-and-tool combination. Used by Round 9 UI to choose
@@ -820,7 +795,7 @@ export interface SyllableSegment {
   type: 'whole' | 'start' | 'middle' | 'end';
 
   /**
-   * IPA vowel for this segment, from Ilya via `languageHint`, post-routing.
+   * IPA vowel for this segment, from Ilya.
    * Populated by the analysis layer, not the parser; absent at parse time.
    */
   vowelIdentity?: string;

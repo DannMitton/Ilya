@@ -302,22 +302,17 @@ describe('MusicXmlScoreParser: the main fixture', () => {
 		expect(score.vocalLine.find((e) => e.id === 'm1-3-8')!.articulations).toEqual(['breath-mark']);
 	});
 
-	it('detects Russian from Cyrillic verse-1 text', async () => {
+	it('defaults provenance to musicxml-direct', async () => {
 		const { score } = await parseMain();
-		expect(score.source.languageHint).toBe('rus');
-	});
-
-	it('defaults provenance to musicxml-direct / native', async () => {
-		const { score } = await parseMain();
-		expect(score.source).toMatchObject({ format: 'musicxml', origin: 'musicxml-direct', fidelity: 'native' });
+		expect(score.source).toMatchObject({ format: 'musicxml', origin: 'musicxml-direct' });
 	});
 });
 
 describe('MusicXmlScoreParser: provenance from the software stamp', () => {
 	it('reads homr, PDFtoMusic, and MuseScore origins', async () => {
-		expect((await parseMain({ software: 'homr 0.6' })).score.source).toMatchObject({ origin: 'homr-musicxml-from-image', fidelity: 'medium' });
-		expect((await parseMain({ software: 'PDFtoMusic Pro 1.7' })).score.source).toMatchObject({ origin: 'pdftomusic-pro-musicxml-from-vector-pdf', fidelity: 'high' });
-		expect((await parseMain({ software: 'MuseScore 4.2' })).score.source).toMatchObject({ origin: 'musescore-cli-musicxml-from-mscz', fidelity: 'high' });
+		expect((await parseMain({ software: 'homr 0.6' })).score.source).toMatchObject({ origin: 'homr-musicxml-from-image' });
+		expect((await parseMain({ software: 'PDFtoMusic Pro 1.7' })).score.source).toMatchObject({ origin: 'pdftomusic-pro-musicxml-from-vector-pdf' });
+		expect((await parseMain({ software: 'MuseScore 4.2' })).score.source).toMatchObject({ origin: 'musescore-cli-musicxml-from-mscz' });
 	});
 });
 

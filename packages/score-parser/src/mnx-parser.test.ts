@@ -268,16 +268,11 @@ describe('MnxScoreParser: the main fixture', () => {
 		expect(tieStart.articulations).toEqual(['breath-mark']);
 	});
 
-	it('detects Russian from Cyrillic verse-1 text', async () => {
-		const { score } = await parseMain();
-		expect(score.source.languageHint).toBe('rus');
-	});
-
-	it('derives origin and fidelity from the source path', async () => {
+	it('derives the origin from the source path', async () => {
 		const direct = await parseMain('song.mnx');
-		expect(direct.score.source).toMatchObject({ origin: 'mnx-direct', fidelity: 'native' });
+		expect(direct.score.source).toMatchObject({ origin: 'mnx-direct' });
 		const viaDenigma = await parseMain('Song_from_Finale.musx');
-		expect(viaDenigma.score.source).toMatchObject({ origin: 'denigma-mnx-from-musx', fidelity: 'high' });
+		expect(viaDenigma.score.source).toMatchObject({ origin: 'denigma-mnx-from-musx' });
 	});
 });
 
@@ -530,7 +525,6 @@ if (t08Path.length > 0) {
 		expect(withLyrics).toHaveLength(140);
 		expect(withLyrics.every((e) => e.syllable!.verseNumber === 1)).toBe(true);
 		expect(withLyrics[0].syllable!.verseLabel).toBe('Verse 1');
-		expect(score.source.languageHint).toBe('rus');
 	});
 
 	it('reads the opening signatures and tempo', async () => {
@@ -551,7 +545,6 @@ if (t08Path.length > 0) {
 	it('marks the denigma provenance from the .musx source path', async () => {
 		const { score } = await parseT08();
 		expect(score.source.origin).toBe('denigma-mnx-from-musx');
-		expect(score.source.fidelity).toBe('high');
 	});
 });
 

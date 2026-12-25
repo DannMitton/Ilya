@@ -66,7 +66,7 @@ function measure(index: number): Measure {
 
 function score(events: VocalLineEvent[], measures: number): ParsedScore {
 	return {
-		source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct' },
+		source: { format: 'mnx', origin: 'mnx-direct' },
 		vocalPart: { partId: 'P1', partName: 'Voice' },
 		measures: Array.from({ length: measures }, (_, i) => measure(i)),
 		keySignatures: [],
@@ -318,7 +318,7 @@ describe('N.123 the tessituragram', () => {
 		const raw = score([note('a', 0, 0, P('A', 2)), note('b', 0, 1, P('C', 3, 1)), note('c', 0, 2, P('E', 4, -1), HALF)], 1);
 		const parsed = {
 			...raw,
-			source: { format: 'musicxml', fidelity: 'native', origin: 'musicxml-direct' },
+			source: { format: 'musicxml', origin: 'musicxml-direct' },
 			clefs: [{ measureIndex: 0, clef: { sign: 'G', line: 2, octaveChange: -1 } }],
 		} as unknown as ParsedScore;
 		const shift = resolveVocalReadingOctave(parsed, profile.range);

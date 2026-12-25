@@ -66,6 +66,7 @@ import type {
 	ScoreInput,
 	ScoreParser,
 	SlurEnd,
+	SourceOrigin,
 	SyllableInfo,
 	SyllableSegment,
 	TempoMarking,
@@ -237,7 +238,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 
 		const fail = (code: ParseError['code'], message: string): ParseResult => {
 			errors.push({ code, message, fatal: true });
-			return { score: emptyScore(xmlInput), warnings, errors };
+			return { score: emptyScore(), warnings, errors };
 		};
 
 		// 1. Resolve the document root to an XmlEl.
@@ -576,17 +577,14 @@ export class MusicXmlScoreParser implements ScoreParser {
 
 		// 7. Provenance and work metadata (§A.6/§A.16).
 		const software = readSoftware(scorePartwise);
-		const { origin, fidelity } = resolveOrigin(software);
+		const origin = resolveOrigin(software);
 		const workMetadata = readWorkMetadata(scorePartwise);
-		const cyrillic = vocalLine.some((e) => e.syllable && e.syllable.verseNumber === 1 && /[Ѐ-ӿ]/.test(e.syllable.text));
 
 		markDoubleBars(measureEls, measures);
 		const score: ParsedScore = {
 			source: {
 				format: 'musicxml',
-				fidelity,
 				origin,
-				...(cyrillic ? { languageHint: 'rus' } : {}),
 			},
 			vocalPart: { partId, partName },
 			...(workMetadata ? { workMetadata } : {}),
@@ -1005,19 +1003,16 @@ function readWorkMetadata(scorePartwise: XmlEl): WorkMetadata | undefined {
 	return Object.keys(meta).length > 0 ? meta : undefined;
 }
 
-function resolveOrigin(
-	software: string,
-): { origin: ParsedScore['source']['origin']; fidelity: ParsedScore['source']['fidelity'] } {
-	if (software.includes('homr')) return { origin: READ_SCAN_ORIGIN, fidelity: 'medium' };
-	if (software.includes('pdftomusic')) return { origin: 'pdftomusic-pro-musicxml-from-vector-pdf', fidelity: 'high' };
-	if (software.includes('musescore')) return { origin: 'musescore-cli-musicxml-from-mscz', fidelity: 'high' };
-	return { origin: 'musicxml-direct', fidelity: 'native' };
+function resolveOrigin(software: string): SourceOrigin {
+	if (software.includes('homr')) return READ_SCAN_ORIGIN;
+	if (software.includes('pdftomusic')) return 'pdftomusic-pro-musicxml-from-vector-pdf';
+	if (software.includes('musescore')) return 'musescore-cli-musicxml-from-mscz';
+	return 'musicxml-direct';
 }
 
-function emptyScore(input: MusicXmlScoreInput): ParsedScore {
-	const { origin, fidelity } = resolveOrigin('');
+function emptyScore(): ParsedScore {
 	return {
-		source: { format: 'musicxml', fidelity, origin },
+		source: { format: 'musicxml', origin: resolveOrigin('') },
 		vocalPart: { partId: '', partName: '' },
 		measures: [],
 		keySignatures: [],

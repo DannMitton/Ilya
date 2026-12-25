@@ -57,9 +57,7 @@
     }
   ],
   "source": {
-    "fidelity": "native",
     "format": "mnx",
-    "languageHint": "rus",
     "origin": "mnx-direct"
   },
   "tempoMarkings": [

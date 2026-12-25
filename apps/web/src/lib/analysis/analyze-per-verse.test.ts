@@ -51,7 +51,7 @@ function note(
 
 function scoreOf(events: VocalLineEvent[]): ParsedScore {
 	return {
-		source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct' },
+		source: { format: 'mnx', origin: 'mnx-direct' },
 		vocalPart: { partId: 'P1', partName: 'Voice' },
 		measures: [],
 		keySignatures: [],

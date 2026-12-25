@@ -26,7 +26,7 @@ function score(pitches: Pitch[]): ParsedScore {
 		pitch: p,
 	}));
 	return {
-		source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct' },
+		source: { format: 'mnx', origin: 'mnx-direct' },
 		vocalPart: { partId: 'P1', partName: 'Voice' },
 		measures: Array.from({ length: Math.ceil(pitches.length / 4) }, (_, i) => ({ index: i, number: String(i + 1), timeSignature: { beats: 4, beatType: 4 }, expectedDuration: { numerator: 1, denominator: 1 } })) as Measure[],
 		keySignatures: [],

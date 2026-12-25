@@ -648,13 +648,8 @@ export class MnxScoreParser implements ScoreParser {
 
 		// 8. Provenance. The origin rule follows the spec TODO: a sourcePath
 		//    that names a `.musx` file marks the denigma path; everything
-		//    else is direct MNX. languageHint: Cyrillic anywhere in verse 1
-		//    marks Russian; v1 ships only the Russian engine, so no
-		//    other hint is emitted.
+		//    else is direct MNX.
 		const fromMusx = typeof mnxInput.sourcePath === 'string' && mnxInput.sourcePath.toLowerCase().endsWith('.musx');
-		const cyrillic = vocalLine.some(
-			(e) => e.syllable && e.syllable.verseNumber === 1 && /[Ѐ-ӿ]/.test(e.syllable.text),
-		);
 
 		// No workMetadata: the MNX format defines no work-title or creator
 		// fields anywhere in its document model (spec root and global
@@ -663,9 +658,7 @@ export class MnxScoreParser implements ScoreParser {
 		const score: ParsedScore = {
 			source: {
 				format: 'mnx',
-				fidelity: fromMusx ? 'high' : 'native',
 				origin: fromMusx ? 'denigma-mnx-from-musx' : 'mnx-direct',
-				...(cyrillic ? { languageHint: 'rus' } : {}),
 			},
 			vocalPart: { partId, partName },
 			measures,
@@ -988,7 +981,6 @@ function emptyScore(input: MnxScoreInput): ParsedScore {
 	return {
 		source: {
 			format: 'mnx',
-			fidelity: fromMusx ? 'high' : 'native',
 			origin: fromMusx ? 'denigma-mnx-from-musx' : 'mnx-direct'
 		},
 		vocalPart: { partId: '', partName: '' },

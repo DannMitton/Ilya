@@ -400,7 +400,7 @@ describe('page layout: the ink term reaches pagination (N.103)', () => {
       }
     }
     return {
-      source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct' },
+      source: { format: 'mnx', origin: 'mnx-direct' },
       vocalPart: { partId: 'P1', partName: 'Voice' },
       measures: Array.from({ length: bars }, (_, index) => ({
         index,

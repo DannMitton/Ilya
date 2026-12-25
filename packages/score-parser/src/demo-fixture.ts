@@ -123,7 +123,7 @@ export function demoScore(): ParsedScore {
   ];
   const m = (index: number) => ({ index, number: String(index + 1), timeSignature: { beats: 3, beatType: 4 }, keySignature: { fifths: -1 }, expectedDuration: frac(3, 4) });
   return {
-    source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct' },
+    source: { format: 'mnx', origin: 'mnx-direct' },
     vocalPart: { partId: 'P1', partName: 'Voice' },
     measures: [m(0), m(1), m(2), m(3), m(4)],
     keySignatures: [{ measureIndex: 0, signature: { fifths: -1 } }],

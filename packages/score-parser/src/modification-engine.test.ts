@@ -97,7 +97,7 @@ function scoreOf(events: VocalLineEvent[]): ParsedScore {
     expectedDuration: { numerator: 1, denominator: 1 },
   };
   return {
-    source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct' },
+    source: { format: 'mnx', origin: 'mnx-direct' },
     vocalPart: { partId: 'P1', partName: 'Voice' },
     measures: [measure],
     keySignatures: [{ measureIndex: 0, signature: { fifths: 0 } }],

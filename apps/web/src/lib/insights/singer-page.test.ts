@@ -35,7 +35,7 @@ function note(id: string, measureIndex: number, pos: number, pitch: Pitch, durat
 function score(events: VocalLineEvent[]): ParsedScore {
 	const bars = Math.max(...events.map((e) => e.measureIndex)) + 1;
 	return {
-		source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct' },
+		source: { format: 'mnx', origin: 'mnx-direct' },
 		vocalPart: { partId: 'P1', partName: 'Voice' },
 		measures: Array.from({ length: bars }, (_, i) => ({
 			index: i,

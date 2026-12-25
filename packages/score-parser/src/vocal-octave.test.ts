@@ -25,7 +25,7 @@ function note(id: string, pitch: Pitch): VocalLineEvent {
 
 function scoreOf(events: VocalLineEvent[], clef?: Clef): ParsedScore {
   return {
-    source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct' },
+    source: { format: 'mnx', origin: 'mnx-direct' },
     vocalPart: { partId: 'P1', partName: 'Voice' },
     measures: [],
     keySignatures: [],
@@ -153,7 +153,7 @@ describe('resolveVocalReadingOctave', () => {
     const direct = scoreOf([note('n1', P('A', 2)), note('n2', P('E', 4, -1))], { sign: 'G', line: 2, octaveChange: -1 });
     const denigma = {
       ...direct,
-      source: { ...direct.source, fidelity: 'high' as const, origin: 'denigma-mnx-from-musx' as const },
+      source: { ...direct.source, origin: 'denigma-mnx-from-musx' as const },
     };
     expect(resolveVocalReadingOctave(denigma)).toBe(0);
     expect(resolveVocalReadingOctave(denigma, BASS_RANGE)).toBe(0);
