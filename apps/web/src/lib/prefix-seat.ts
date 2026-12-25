@@ -12,6 +12,9 @@
  *    syllable whole. отцветать /ɑ tʲ‿ːsʲvʲɪ ˈtɑtʲ/ (p. 238), as отца /ɑ ˈtːsɑ/ on the same page, which `geminateOnset` seats.
  *  - ⟨т⟩ or ⟨д⟩ of a prefix before ⟨с⟩: "/t–s/", two sounds and not the one of ⟨ц⟩, so the syllable ends between them.
  *    отстоять /ɑt stɑ ˈjatʲ/, подсказка /pɑt ˈskɑ skɑ/, отсюда /ɑtʲ ˈsʲu dɑ/, подсевать /pɑtʲ sʲɪ ˈvɑtʲ/ (p. 238).
+ *  - a prefix before two or more consonants (`clusterSeams`): the syllable ends with the prefix. открытая /ɑt ˈkrɨ tɑ jɑ/ (p. 342),
+ *    открываемая /ɑt krɨ ˈvɑ jɛ mɑ jɑ/ (p. 341), разгрызть /rɑz ˈgrɨsʲtʲ/ (p. 338), воскрес /vɑs ˈkrʲɛs/ (p. 292), расцвёл
+ *    /rɑsʲ tʲ‿sʲvʲoɫ/ (p. 168), бездна /ˈbʲɛz dnɑ/ and безвозмездный /bʲɪz vɑz ˈmʲɛz dnɨj/ (p. 244).
  *
  * A DISPLAY SEAT, like `geminateOnset`: the engine's syllables, sounds, and softness are untouched, and so are the score's own
  * hyphens. TEXT, the word card, and MELODY's notes share it through `pageDivision` (syllable-utils.ts). A break the singer typed
@@ -26,6 +29,30 @@ import type { Letter } from './geminate-letters';
 /** The first parts, beyond the prefixes `prefixBoundary` reads through, that the dictionary sets before пред-. */
 const FIRST_PART = /^(?:со|зам|спец)(?=пред)/;
 const CONSONANT = /[бвгджзклмнпрстфхцчшщ]/;
+
+/** Prefixes that end in a consonant and have a vowel. мез- is Grayson's, p. 244: безмездный, возмездный. Longest first. */
+const CLOSED_PREFIX = /^(?:через|черес|чрез|обез|обес|пред|без|бес|воз|вос|низ|нис|раз|рас|роз|рос|мез(?=дн)|под|над|от|об|из|ис)/;
+/** What can stand before one of them. Longest first. */
+const OPEN_PREFIX = /^(?:недо|пере|наи|при|про|не|за|до|по|на|со)/;
+/** The prefix's last consonant and the root's first are one long consonant: Grayson prints those both ways (pp. 227, 233, 238), so they stay. */
+const LONG = /^(?:[сз][сзшжчщ]|[тд][тдц]|[бп][бп])/;
+/** Words that begin with a prefix's letters and do not have it: искра, искренний, вострый, бестселлер, общность, росток, возрастной, расист. */
+const LOOK_ALIKE = /^(?:искр(?!ив.|омс|ош)|востр(?!еб|еп|уб)|бестселлер|общн|рос[тл]|растн|расис)/;
+
+/** The seams after a prefix that two or more consonants follow (see above). Several can stand in one word: безвозмездный. */
+function clusterSeams(w: string): number[] {
+	const seams: number[] = [];
+	for (let at = 0; at < w.length; ) {
+		const rest = w.slice(at);
+		if (LOOK_ALIKE.test(rest) || prefixBoundary(rest)?.kind === 'look-alike') break;
+		const closed = rest.match(CLOSED_PREFIX)?.[0];
+		const prefix = closed ?? rest.match(OPEN_PREFIX)?.[0];
+		if (!prefix) break;
+		at += prefix.length;
+		if (closed && CONSONANT.test(w[at] ?? '') && CONSONANT.test(w[at + 1] ?? '') && !LONG.test(w.slice(at - 1))) seams.push(at);
+	}
+	return seams;
+}
 
 /** Where Grayson starts a syllable at a prefix: the index of that syllable's first letter. */
 export function prefixSeams(word: string): number[] {
@@ -44,6 +71,7 @@ export function prefixSeams(word: string): number[] {
 		if (w[root] === 'с') seams.push(root);
 		if (w[root] === 'ц' && CONSONANT.test(w[root + 1] ?? '')) seams.push(root - 1);
 	}
+	for (const seam of clusterSeams(w)) if (!seams.includes(seam)) seams.push(seam);
 	return seams;
 }
 

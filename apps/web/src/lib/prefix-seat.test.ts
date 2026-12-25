@@ -81,6 +81,38 @@ describe('[t] and [s] stay two sounds at a prefix (Grayson p. 238, “/t–s/”
 	});
 });
 
+describe('a prefix before two or more consonants ends its syllable (Grayson pp. 168, 244, 292, 338, 341, 342)', () => {
+	it.each([
+		['открытая', 'ɑt ˈkrɨ tɑ jɑ', 'ɑt ˈkrɨ tɑ jɑ'], // p. 342
+		['открываемая', 'ɑt krɨ ˈvɑ jɪ mɑ jɑ', 'ɑt krɨ ˈvɑ jɪ mɑ jɑ'], // p. 341
+		['разгрызть', 'rɑz ˈɡrɨsʲtʲ', 'rɑz ˈɡrɨsʲtʲ'], // p. 338
+		['воскрес', 'vɑs ˈkrʲɛs', 'vɑs ˈkrʲɛs'], // p. 292
+		['расцвёл', 'rɑsʲ ˈtʲsʲvʲoɫ', 'rɑsʲ ˈtʲsʲvʲoɫ'], // p. 168
+		['бездна', 'ˈbʲɛz dnɑ', 'ˈbʲɛz dnɑ'], // p. 244
+		['невозвратно', 'ɲɪ vɑz ˈvrɑt nʌ', 'ɲɪ vɑz ˈvrɑ tnʌ'],
+	])('%s', (word, page, open) => {
+		expect(shown(word)).toBe(page);
+		expect(shown(word, true)).toBe(open);
+	});
+	it('several prefixes, several seams', () => {
+		expect(cyrillic('безмездный')).toBe('без|мез|дный'); // p. 244
+		expect(cyrillic('безвозмездный')).toBe('без|воз|мез|дный'); // p. 244
+		expect(prefixSeams('воспроизвёл')).toEqual([3]); // one consonant after the second
+	});
+	it.each(['обрадовать', 'облегчать', 'изменять', 'разум', 'возить', 'история'])('%s: one consonant, or none, sets no seam', (word) => {
+		expect(prefixSeams(word)).toEqual([]);
+	});
+	it.each(['воззрение', 'беззлобие', 'рассмешить', 'бесстрашие', 'рассвет', 'расчленить', 'подтвердить', 'оттрепать'])('%s: a long consonant is left as it was', (word) => {
+		expect(prefixSeams(word)).toEqual([]);
+	});
+	it.each(['искренний', 'искра', 'искрились', 'вострый', 'навострю', 'бестселлер', 'общность', 'сообщник', 'ростка', 'подростка', 'ростбиф', 'возрастной', 'расистка', 'подвиг'])('%s only looks prefixed', (word) => {
+		expect(prefixSeams(word)).toEqual([]);
+	});
+	it.each([['искривить', 2], ['искромсать', 2], ['востребовать', 3], ['распря', 3], ['подвластный', 3]] as const)('%s is prefixed', (word, seam) => {
+		expect(prefixSeams(word)).toEqual([seam]);
+	});
+});
+
 describe('what the seat leaves alone', () => {
 	it.each(['весна', 'обедать', 'семья', 'письмо', 'ванна', 'обвить', 'любовь'])('%s has no seam', (word) => {
 		expect(prefixSeams(word)).toEqual([]);
