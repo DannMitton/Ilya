@@ -149,7 +149,9 @@ function doseText(d: CycleDose, language: Language): string {
 
 function secondsText(s: { kind: 'point'; seconds: number } | { kind: 'range'; low: number; high: number } | null, language: Language, fine: (n: number) => string): string {
 	if (!s) return '';
-	return s.kind === 'point' ? fine(s.seconds) : fill(t('insights.fit.span', language), { low: fine(s.low), high: fine(s.high) });
+	if (s.kind === 'point') return fine(s.seconds);
+	const [low, high] = [fine(s.low), fine(s.high)];
+	return low === high ? low : fill(t('insights.fit.span', language), { low, high }); // "3 s", never "3 s to 3 s" (beta check, 2026-12-17, item 5)
 }
 
 /** The blocks, in reading order, each with its squircle. */
