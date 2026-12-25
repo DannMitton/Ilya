@@ -324,12 +324,15 @@ export interface StaffRenderOptions extends UnderlayChannels {
   tieAcross?: TieAcross;
 }
 
+/** The stave space, in px, that every size is drawn for unless `lineGap` says otherwise. */
+export const STAVE_LINE_GAP = 12;
+
 // `finalBarline` joins font, clef, and the underlay channels in the Omit: it is read straight
 // off `options` rather than defaulted here, and leaving it out of the Omit
 // makes `Required` demand a default that would be meaningless.
 const DEFAULTS: Required<Omit<StaffRenderOptions, 'font' | 'clef' | keyof UnderlayChannels | 'finalBarline' | 'breakRunsAt' | 'targetWidth' | 'incomingAccidentals' | 'incomingTimeSignature' | 'outgoingKeySignature' | 'outgoingDoubleBar' | 'runOnTieSp' | 'printedSlurs' | 'slurAcross' | 'slurThrough' | 'tieAcross'>> = {
   staffMidY: 96,
-  lineGap: 12,
+  lineGap: STAVE_LINE_GAP,
   // N.139: the stave's own left edge, flush with the system's. DESK DEFAULT.
   leftMargin: 0,
   pxPerWhole: 240,

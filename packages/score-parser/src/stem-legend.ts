@@ -18,7 +18,7 @@
 
 import { round2 } from './round2';
 import { INK } from './ink';
-import { headNameOf, inkMetrics, STEM_LENGTH_SP, TURNING_COLOUR, TURNING_HEAD_SCALE, type StaffRenderOptions } from './staff-renderer';
+import { headNameOf, inkMetrics, STAVE_LINE_GAP, STEM_LENGTH_SP, TURNING_COLOUR, TURNING_HEAD_SCALE, type StaffRenderOptions } from './staff-renderer';
 import { placeholderMark, rotatedEllipseHeight } from './placeholder-mark';
 import type { NoteBase } from './types';
 
@@ -32,13 +32,9 @@ interface StemLegendDrawing {
   inner: string;
 }
 
-/** The renderer's ink for heads, stems, and beams (`staff-renderer.ts`, `#1a1612` throughout). */
-/** The stave's own space in px, which the primitive shapes are sized for. */
-const STAVE_LINE_GAP = 12;
-
 /** Stave spaces between neighbouring heads' centres. */
 const NOTE_SPACING_SP = 2.6;
-/** The staff-space the legend is drawn at, in px (the stave's own is 12). */
+/** The staff-space the legend is drawn at, in px (the stave's own is `STAVE_LINE_GAP`). */
 const STEM_LEGEND_LINE_GAP = 3.5;
 
 
