@@ -132,10 +132,10 @@ export function makeUnderlayReader<Row>(parts: UnderlayParts<Row>): ReadUnderlay
 			const read: WordBox[][] = [];
 			for (const row of made.rows) read.push(await parts.recognize(row));
 			const layoutRows = made.layout.systems.flatMap((s) => s.rows).sort((a, b) => a.id - b.id);
-			const reads = rowsFromPrint(layoutRows, read, printed);
 			const t2 = now();
 			stage = 'the dictionary';
 			const seams = await parts.seams();
+			const reads = rowsFromPrint(layoutRows, read, printed, seams.isWord);
 			stage = 'the seating';
 			const options = { extenderArm: parts.arm?.() ?? 'off' } as const;
 			let seated = seatPage(made.layout, reads, seams, options);
@@ -157,7 +157,7 @@ export function makeUnderlayReader<Row>(parts: UnderlayParts<Row>): ReadUnderlay
 						const t4 = now();
 						const read: WordBox[][] = [];
 						for (const row of g.rows) read.push(await parts.recognize(row));
-						candidates.push({ look: g.look, layoutRows: g.layoutRows, reads: rowsFromPrint(g.layoutRows, read, printed), ms: Math.round(now() - t4) });
+						candidates.push({ look: g.look, layoutRows: g.layoutRows, reads: rowsFromPrint(g.layoutRows, read, printed, seams.isWord), ms: Math.round(now() - t4) });
 					}
 					const best = chooseLook(candidates, seams);
 					for (const [i, c] of candidates.entries()) {

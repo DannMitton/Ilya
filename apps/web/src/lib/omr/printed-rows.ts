@@ -57,15 +57,44 @@ function asBox(row: RowLayout, w: PrintedWord): WordBox {
  * dash at a word's end is the head of the line that carries its last syllable on («не—»), and joins nothing.
  *
  * A hyphen inside a word keeps its place and not its width: the reader called it a hyphen, and gives it the paper up to the next
- * letter, so standing alone it would pass for a long dash (`underlay-tokens.ts`), and «чаль-ной» came apart.
+ * letter, so standing alone it would pass for a long dash (`underlay-tokens.ts`), and «чаль-ной» came apart. That holds where the next
+ * syllable follows at once. Where the paper after it is bare, it is the head of such a line after all («по-ешь—», then «и»).
  */
-function marksOf(read: readonly WordBox[]): WordBox[] {
-	const narrow = (s: WordBox): WordBox => ({ ...s, x0: (s.x0 + s.x1) / 2 - 1, x1: (s.x0 + s.x1) / 2 + 1 });
+function marksOf(read: readonly WordBox[], pieces: readonly WordBox[]): WordBox[] {
+	const narrow = (s: WordBox): WordBox => {
+		const middle = (s.x0 + s.x1) / 2;
+		const next = pieces.find((p) => p.x1 > s.x1);
+		return next && next.x0 - s.x1 <= s.x1 - s.x0 ? { ...s, x0: middle - 1, x1: middle + 1 } : s;
+	};
 	return read.flatMap((w) => (/\p{L}/u.test(w.text) ? (w.symbols ?? []).filter((s) => s.text === '-').map(narrow) : [w]));
 }
 
+/**
+ * The hyphens the reader passed over. Where the print is tight, «мо-ре» is read as «море»: its letters are the print's, and the hyphen
+ * is gone. The two pieces are then a word by the reader's own witness, which saw one word there, and by the dictionary, which has it.
+ * Both are asked: a reader also runs words together that the print keeps apart. A piece with no vowel is a word of its own («в нас»).
+ * A hyphen the reader did see, but placed on a letter, is put back too: there the reader's word has its pieces at the print's.
+ */
+function hyphensPassedOver(pieces: readonly WordBox[], read: readonly WordBox[], isWord: (word: string) => boolean): WordBox[] {
+	const middle = (b: WordBox) => (b.x0 + b.x1) / 2;
+	const spelled = (run: readonly WordBox[]) => run.map((p) => p.text).join('').toLowerCase().replace(/[^\p{L}]/gu, '');
+	return read.flatMap((token) => {
+		const run = pieces.filter((p) => middle(p) > token.x0 && middle(p) < token.x1);
+		const whole = spelled(run);
+		if (run.length < 2) return [];
+		// «сто-я.»: the reader's own hyphens part the token as the print parts it.
+		const parted = token.text.split('-').map(letters).join('|') === run.map((p) => letters(p.text)).join('|');
+		const seen = /^\p{L}+[^\p{L}]*$/u.test(token.text) && letters(token.text).length > whole.length / 2;
+		if (!parted && (!seen || run.some((p) => !/[аеёиоуыэюяѣі]/iu.test(p.text)) || !isWord(whole))) return [];
+		return run.slice(1).map((p, i) => {
+			const x = (run[i].x1 + p.x0) / 2;
+			return { text: '-', x0: x - 1, x1: x + 1, y0: p.y0, y1: p.y1 };
+		});
+	});
+}
+
 /** Each row's words from the print, where the page has them and the reader's agree; the reader's own otherwise. */
-export function rowsFromPrint(rows: readonly RowLayout[], reads: readonly (readonly WordBox[])[], words: readonly PrintedWord[]): WordBox[][] {
+export function rowsFromPrint(rows: readonly RowLayout[], reads: readonly (readonly WordBox[])[], words: readonly PrintedWord[], isWord: (word: string) => boolean): WordBox[][] {
 	const asRead = reads.map((r) => [...r]);
 	if (words.length === 0) return asRead;
 	const printed = rows.map((row) => inRow(row, words));
@@ -77,12 +106,18 @@ export function rowsFromPrint(rows: readonly RowLayout[], reads: readonly (reado
 	});
 	if (all === 0 || found < AGREE * all) return asRead;
 	return rows.map((row, i) => {
+		const pieces = printed[i].map((w) => asBox(row, w));
 		// A mark that stands on a printed word is a piece of its letters, or its punctuation, which the text already has.
-		const free = marksOf(asRead[i]).filter((m) => {
+		const free = marksOf(asRead[i], pieces).filter((m) => {
 			const box = unframeBox(row.transform, m);
 			const x = (box.x0 + box.x1) / 2 + row.offsetX;
 			return !printed[i].some((w) => x >= w.x0 && x <= w.x1);
 		});
-		return [...printed[i].map((w) => asBox(row, w)), ...free].sort((a, b) => a.x0 - b.x0);
+		const between = (a: WordBox, b: WordBox) => free.some((m) => m.text === '-' && m.x0 >= a.x0 && m.x1 <= b.x1);
+		const missed = hyphensPassedOver(pieces, asRead[i], isWord).filter((h) => {
+			const next = pieces.findIndex((p) => p.x0 > h.x0);
+			return !between(pieces[next - 1], pieces[next]);
+		});
+		return [...pieces, ...free, ...missed].sort((a, b) => a.x0 - b.x0);
 	});
 }
