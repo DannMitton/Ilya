@@ -1,6 +1,7 @@
-import type { CalibratedFormant, Vowel, VoiceType } from './types';
+import type { CalibratedFormant, Vowel } from './types';
 import type { CaptureError } from './errors';
-import { detect } from './detector';
+import { detect, type DetectorResult } from './detector';
+import { round3 } from './dsp';
 import { guard, type GuardResult } from './guard';
 import { extractFormants } from './extract';
 import type { ExtractResult, ExtractTrace } from './extraction';
@@ -59,17 +60,21 @@ export interface Steadiness {
 /** JUDGEMENT, illustrative: fR2 is read from a weaker peak than fR1, so its halves are held to a wider bar. */
 const T_HALVES_F2 = 0.12;
 
-export function f1Steadiness(y: Float64Array, sr: number, vowel: Vowel, picker: Picker = 'path'): Steadiness {
-	const mid = y.length >> 1;
-	const ra = extractWith(picker, y.subarray(0, mid), sr, vowel), rb = extractWith(picker, y.subarray(mid), sr, vowel);
-	const a = ra.f1, b = rb.f1;
-	const spread = a && b ? Math.abs(a - b) / ((a + b) / 2) : null;
-	const a2 = ra.f2, b2 = rb.f2;
-	const spread2 = a2 && b2 ? Math.abs(a2 - b2) / ((a2 + b2) / 2) : null;
+/** The two halves' readings compared. The path picker gives them from the one fit's frame tracks (`PathEvidence.halves`); the other two read each half again. */
+function steadiness(halvesF1: Steadiness['halvesF1'], halvesF2: Steadiness['halvesF2']): Steadiness {
+	const apart = ([a, b]: [number | null, number | null]) => (a && b ? Math.abs(a - b) / ((a + b) / 2) : null);
+	const spread = apart(halvesF1), spread2 = apart(halvesF2);
 	return {
-		halvesF1: [a, b], spread: spread === null ? null : Math.round(spread * 1000) / 1000, steady: spread !== null && spread < T_HALVES_F1,
-		halvesF2: [a2, b2], spread2: spread2 === null ? null : Math.round(spread2 * 1000) / 1000, steady2: spread2 === null ? null : spread2 < T_HALVES_F2
+		halvesF1, spread: spread === null ? null : round3(spread), steady: spread !== null && spread < T_HALVES_F1,
+		halvesF2, spread2: spread2 === null ? null : round3(spread2), steady2: spread2 === null ? null : spread2 < T_HALVES_F2
 	};
+}
+
+function steadinessOf(ex: ExtractResult, y: Float64Array, sr: number, vowel: Vowel, picker: Picker): Steadiness {
+	if (picker === 'path') return steadiness(ex.path?.halves.f1 ?? [null, null], ex.path?.halves.f2 ?? [null, null]);
+	const mid = y.length >> 1;
+	const a = extractWith(picker, y.subarray(0, mid), sr, vowel), b = extractWith(picker, y.subarray(mid), sr, vowel);
+	return steadiness([a.f1, b.f1], [a.f2, b.f2]);
 }
 
 // SILENCE_RMS recalibrated 2026-07-01 on Dann's ACCEPT, from live iMac console
@@ -109,21 +114,6 @@ function openF2Quality(ex: ExtractResult, st: Steadiness): CalibratedFormant['f2
 	return 'marginal';
 }
 
-/**
- * The path picker's steadiness, from the halves of the one fit's frame tracks (`PathEvidence.halves`): the picker runs once, not twice.
- * Held to the same bars as the split-half check of the other pickers.
- */
-function pathSteadiness(ex: ExtractResult): Steadiness {
-	const h = ex.path?.halves ?? { f1: [null, null], f2: [null, null] } as const;
-	const [a, b] = h.f1, [a2, b2] = h.f2;
-	const spread = a && b ? Math.abs(a - b) / ((a + b) / 2) : null;
-	const spread2 = a2 && b2 ? Math.abs(a2 - b2) / ((a2 + b2) / 2) : null;
-	return {
-		halvesF1: [a, b], spread: spread === null ? null : Math.round(spread * 1000) / 1000, steady: spread !== null && spread < T_HALVES_F1,
-		halvesF2: [a2, b2], spread2: spread2 === null ? null : Math.round(spread2 * 1000) / 1000, steady2: spread2 === null ? null : spread2 < T_HALVES_F2
-	};
-}
-
 /** fR2's quality under the path picker: `absent` when fR2 is null (not found, or not kept by the cross-check); `clear` in case (a) when the halves agree; otherwise `marginal`. */
 function pathF2Quality(ex: ExtractResult, st: Steadiness): CalibratedFormant['f2Quality'] {
 	if (ex.f2 === null) return 'absent';
@@ -131,24 +121,13 @@ function pathF2Quality(ex: ExtractResult, st: Steadiness): CalibratedFormant['f2
 }
 
 /**
- * §9 batch core: samples + vowel -> CalibratedFormant. Pure; the [ɨ] pass is separate.
- *
- * N.80: `outerGuard` carries the verdict the caller already computed on the WHOLE
- * capture, when `y` is only the best steady stretch of it. It exists for one field,
- * `fullWindow`. Re-running the guard on a 1.5 s slice would report `fullWindow: true`
- * for that slice and promote a sub-window take to `high`, which is a claim about
- * steadiness the singer never made. Absent the parameter the guard runs on `y` as
- * it always has. The picker defaults to `path` (lane 64, Step 5); a caller that needs the earlier picker passes `'shipped'`.
+ * The reading of a stretch the detector accepted, and the grade it earns. `det` is the detector's verdict on `y`. `g` is the guard's verdict
+ * on the WHOLE capture, of which `y` may be only the steady part: asked again of the part alone, the guard would call it whole, and a take
+ * steady for part of its length would be graded as if it had been steady throughout.
  */
-export function analyze(y: Float64Array, sr: number, vowel: Vowel, _voiceType?: VoiceType, outerGuard?: GuardResult, trace?: Partial<ExtractTrace>, picker: Picker = 'path'): CalibratedFormant {
-	return grade(y, sr, vowel, outerGuard, trace, picker).formant;
-}
-
-function grade(y: Float64Array, sr: number, vowel: Vowel, outerGuard?: GuardResult, trace?: Partial<ExtractTrace>, picker: Picker = 'path'): { formant: CalibratedFormant; steadiness: Steadiness } {
-	const det = detect(y, sr);
-	const g = outerGuard ?? guard(y, sr);
+export function grade(y: Float64Array, sr: number, vowel: Vowel, det: DetectorResult, g: GuardResult, trace?: Partial<ExtractTrace>, picker: Picker = 'path'): { formant: CalibratedFormant; steadiness: Steadiness } {
 	const ex = extractWith(picker, y, sr, vowel, trace);
-	const st = picker === 'path' ? pathSteadiness(ex) : f1Steadiness(y, sr, vowel, picker);
+	const st = steadinessOf(ex, y, sr, vowel, picker);
 	// Confidence tiers recalibrated 2026-07-01 on Dann's ACCEPT: the old flat
 	// (snrDb < 20 -> low) rule stamped every real-room capture Provisional even
 	// when the gate passed it. Graded on the same evidence as the c8 recalibration:
@@ -195,7 +174,7 @@ export type CaptureOutcome =
 
 /** The capture pipeline: structural checks, the live gate, then the §9 core. */
 /** `trace`, when passed, is filled with what the extractor saw and chose (the dev-only capture file). */
-export function runCapture(y: Float64Array, sr: number, vowel: Vowel, _voiceType?: VoiceType, trace?: Partial<ExtractTrace>, picker: Picker = 'path'): CaptureOutcome {
+export function runCapture(y: Float64Array, sr: number, vowel: Vowel, trace?: Partial<ExtractTrace>, picker: Picker = 'path'): CaptureOutcome {
 	const durMs = (y.length / sr) * 1000;
 	if (durMs < MIN_BUFFER_S * 1000)
 		return { outcome: 'error', error: { code: 'SAMPLE_TOO_SHORT', message: 'buffer too short', actualMs: durMs, minimumMs: MIN_BUFFER_S * 1000 } };
@@ -214,7 +193,7 @@ export function runCapture(y: Float64Array, sr: number, vowel: Vowel, _voiceType
 	const yw = g.segmentS ? y.subarray(Math.round(g.segmentS[0] * sr), Math.round(g.segmentS[1] * sr)) : y;
 	const det = detect(yw, sr);
 	if (!det.accept) return { outcome: 'reprompt', reason: 'not-fry', failed: det.failed, guard: g };
-	const { formant: cf, steadiness } = grade(yw, sr, vowel, g, trace, picker);
+	const { formant: cf, steadiness } = grade(yw, sr, vowel, det, g, trace, picker);
 	if (!cf.f1) return { outcome: 'error', error: { code: 'EXTRACTION_FAILED', message: 'no formants recovered' }, guard: g };
 	return { outcome: 'reading', formant: cf, guard: g, steadiness };
 }

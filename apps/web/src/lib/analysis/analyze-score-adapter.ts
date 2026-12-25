@@ -5,7 +5,7 @@
  * `analyzeScore` reads one minimal shape, `VoiceProfileSnapshot`
  * (analysis-types.ts): per-vowel fR1, plus an OPTIONAL singer range,
  * tessitura, and passaggio. The app stores those across two places: measured
- * resonances in `VoiceProfile.calibratedFormants` (engine/types.ts) and the
+ * resonances in `StoredVoice.formants` (`voice/profileStore.ts`) and the
  * typed edges in `VoiceCharacteristics`, every field of which is optional
  * because the wizard's Voice characteristics phase is skippable (§A.31).
  * This adapter is the one seam that reconciles the two.

@@ -76,10 +76,6 @@ export interface RitualCue {
 
 export interface CaptureRitualDeps {
 	session: CaptureSession;
-	/** The declared voice type, read when the take starts. */
-	voiceType: () => string | undefined;
-	/** The wizard's GUARDED stored reading for a vowel. Unused since lane 162 (a clear take always replaces); kept for the screen's call. */
-	previous: (vowel: Vowel) => CalibratedFormant | undefined;
 	reducedMotion: () => boolean;
 	/** The audio tick on the seconds of Sing (default true). */
 	ticks?: boolean;
@@ -260,7 +256,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 		take = { part: 'fry', within: 0, holding: false };
 		say('pacifier.beginPhonating', v);
 		sessionStarted = true;
-		deps.session.start(v, deps.voiceType(), {
+		deps.session.start(v, {
 			onStableFry: () => {
 				if (id === takeId) startSweep(id);
 			},

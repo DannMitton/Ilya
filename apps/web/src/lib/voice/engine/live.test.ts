@@ -123,7 +123,7 @@ function run(): Run {
 }
 const ctxNow = () => FakeCtx.all[FakeCtx.all.length - 1];
 const startAndSettle = async (s: LiveCaptureSession, r: Run) => {
-	s.start('i', 'bass', r.handlers);
+	s.start('i', r.handlers);
 	await vi.advanceTimersByTimeAsync(10);
 };
 /** One whole take: audio until the gate accepts, then the sweep, then the end. */
@@ -252,7 +252,7 @@ describe('one microphone per visit', () => {
 		FakeCtx.startSuspended = true;
 		FakeCtx.holdResume = true;
 		const first = run();
-		s.start('i', 'bass', first.handlers);
+		s.start('i', first.handlers);
 		await vi.advanceTimersByTimeAsync(10); // getUserMedia is in, the context is made, resume() is pending
 		expect(FakeCtx.releaseResume).not.toBeNull();
 		s.cancel();

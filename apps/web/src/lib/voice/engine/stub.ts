@@ -21,7 +21,7 @@
 
 import { SWEEP_MS } from './clock';
 import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers } from './session';
-import type { Vowel, VoiceType, CalibratedFormant } from './types';
+import type { Vowel, CalibratedFormant } from './types';
 import {
 	classifyFryPresence,
 	classifyFryRate,
@@ -150,7 +150,7 @@ export class StubCaptureSession implements CaptureSession {
 		handlers.onReady();
 	}
 
-	start(vowel: Vowel, _voiceType: VoiceType | undefined, handlers: CaptureHandlers): void {
+	start(vowel: Vowel, handlers: CaptureHandlers): void {
 		this.starts += 1;
 		this.micRequested = true;
 		this.cancel(); // clear any prior session cleanly

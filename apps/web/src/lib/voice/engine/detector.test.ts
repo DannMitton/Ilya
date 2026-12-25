@@ -29,7 +29,8 @@
 
 import { describe, it, expect } from 'vitest';
 import { detect } from './detector';
-import { analyze } from './analyze';
+import { grade } from './analyze';
+import { guard } from './guard';
 
 /** Deterministic uniform noise. xorshift32, fixed seed, so fixtures never drift. */
 function noise(n: number, amp: number, seed = 0x5ade1a7): Float64Array {
@@ -147,12 +148,14 @@ describe('the abstention reaches the reading a singer keeps', () => {
 	// exists to stop. What is asserted is the propagation, which is the change.
 	it('marks the noise floor unmeasured when the band collapsed', () => {
 		const sr = 8000;
-		expect(analyze(sample(sr), sr, 'a', undefined, undefined, undefined, 'shipped').noiseFloor).toBe('unmeasured');
+		const y = sample(sr);
+		expect(grade(y, sr, 'a', detect(y, sr), guard(y, sr), undefined, 'shipped').formant.noiseFloor).toBe('unmeasured');
 	});
 
 	it('marks it measured when the band was formed', () => {
 		const sr = 48000;
-		expect(analyze(sample(sr), sr, 'a', undefined, undefined, undefined, 'shipped').noiseFloor).toBe('measured');
+		const y = sample(sr);
+		expect(grade(y, sr, 'a', detect(y, sr), guard(y, sr), undefined, 'shipped').formant.noiseFloor).toBe('measured');
 	});
 });
 

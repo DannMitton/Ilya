@@ -25,11 +25,11 @@ describe('the stub’s per-take script', () => {
 		const s = captureSessionFor('?capture=stub');
 		const seen: string[] = [];
 		const handlers = { onStableFry: () => {}, onComplete: (f: { reading: string }) => seen.push(f.reading), onError: (e: { code: string }) => seen.push(e.code) };
-		s.start('i', 'bass', handlers);
+		s.start('i', handlers);
 		vi.advanceTimersByTime(5000);
-		s.start('i', 'bass', handlers);
+		s.start('i', handlers);
 		vi.advanceTimersByTime(5000);
-		s.start('i', 'bass', handlers);
+		s.start('i', handlers);
 		vi.advanceTimersByTime(5000);
 		vi.useRealTimers();
 		expect(seen).toEqual(['NO_AUDIO_INPUT', 'provisional', 'captured']);

@@ -27,13 +27,6 @@ export const VOWELS = ['i', 'e', 'ɪ', 'ɨ', 'ɛ', 'a', 'ɑ', 'ʌ', 'o', 'u'] as
 export type Vowel = (typeof VOWELS)[number];
 
 /**
- * Voice type is a routing key to Bozeman value-sets and type-aware logic, not a
- * label imposed on the singer. The exact bucket set is settled with the
- * voice-type and synthesis work; left open here rather than guessed.
- */
-export type VoiceType = string;
-
-/**
  * A per-vowel formant reading with provenance (engine spec v1 §1).
  *
  * Provenance (§A.164): `f1`/`f2` are fry-derived vocal-tract RESONANCE
@@ -112,15 +105,6 @@ export interface CalibratedFormant {
 		| 'derived-interpolated'
 		| 'bozeman-table'
 		| 'external-measurement';
-}
-
-/** A complete calibration profile (engine spec v1 §1). */
-export interface VoiceProfile {
-	presetId: string;
-	isCalibrated: boolean;
-	calibratedFormants?: Record<Vowel, CalibratedFormant>;
-	calibrationDate?: Date;
-	version: 1;
 }
 
 /**

@@ -23,7 +23,7 @@ const CLOSED_PHASE_AGREE = 0.3;
 /** The fit that answers where the envelope has no peak. Its limit keeps every pole narrower than 1,600 Hz, four times what the closed phase admits (`MAX_BW`). */
 const LPC_SR = 8000, LPC_ORDER = 18, LPC_MAX_BW = 1600;
 
-export function lpcFormants(y: Float64Array, sr: number, vowel: Vowel): { f1: number | null; f2: number | null } {
+function lpcFormants(y: Float64Array, sr: number, vowel: Vowel): { f1: number | null; f2: number | null } {
 	const a = windowedPredictor(resampleTo(preemph(y, PREEMPH), sr, LPC_SR), LPC_ORDER);
 	if (!a) return { f1: null, f2: null };
 	const cand = polesOf(a, LPC_SR).filter((p) => p.f > 150 && p.f < 3000 && p.bw < LPC_MAX_BW).map((p) => p.f);

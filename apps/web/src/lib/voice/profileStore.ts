@@ -12,7 +12,7 @@
  */
 import type { IntakeAnswers } from '@ilya/score-parser';
 import type { TakeRecord } from './takes';
-import type { Vowel, CalibratedFormant, VoiceCharacteristics, VoiceType } from './engine/types';
+import type { Vowel, CalibratedFormant, VoiceCharacteristics } from './engine/types';
 import type { FryRangeVerdict } from './engine/readiness';
 import { isSung } from './engine/sung';
 import { storageFailure, type Outcome } from '$lib/storage-outcome';
@@ -75,9 +75,11 @@ export interface StoredVoice {
 	 * routing key to Bozeman value-sets and template pre-fill, never a
 	 * label imposed on the singer). Optional and additive — voices saved
 	 * before the Q5 build simply lack it, and validVoice() deliberately
-	 * does not require it (same version-2 shape, no migration).
+	 * does not require it (same version-2 shape, no migration). A string and
+	 * not `Tier1Id`, because another build may have stored an id this one does
+	 * not know: `bucketFor` and `isTier1` say what an id means here.
 	 */
-	voiceType?: VoiceType;
+	voiceType?: string;
 	/**
 	 * Voice type slice A (Dann, 2026-09-30): `voiceType` above holds the Tier 1
 	 * id (`voiceTypes.ts`); these two hold the optional finer choice, a Tier 2

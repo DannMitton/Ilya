@@ -26,7 +26,7 @@
  *      captures), 500 ms is trimmed from each end (spec §2, the fixed
  *      trims), and the roughly 2.5 s interior (clearing the 2.0 s target)
  *      goes through runCapture(): structural checks, the post-hoc detector
- *      pass, then the §9 analyze().
+ *      pass, then `grade()`.
  *
  * Shape of a readiness run (item 1.4a; wizard spec v1 §2 Phase 1), added
  * 2026-08-04 on Dann's Option A ruling. Same acquisition, different driver:
@@ -82,7 +82,7 @@
  *     change; noted here, not built.
  */
 
-import type { Vowel, VoiceType } from './types';
+import type { Vowel } from './types';
 import type { CaptureError } from './errors';
 import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers } from './session';
 import { detect } from './detector';
@@ -173,13 +173,13 @@ export class LiveCaptureSession implements CaptureSession {
 	/** That window's `fryCandidateRank`; 0 while nothing usable has been seen. */
 	private fryRank: 0 | 1 | 2 = 0;
 
-	start(vowel: Vowel, voiceType: VoiceType | undefined, handlers: CaptureHandlers): void {
+	start(vowel: Vowel, handlers: CaptureHandlers): void {
 		// A new start supersedes any prior capture silently, matching the
 		// stub; CANCELLED is reserved for the explicit cancel() gesture.
 		this.reset();
 		this.active = true;
 		this.handlers = handlers;
-		void this.run(this.gen, vowel, voiceType);
+		void this.run(this.gen, vowel);
 	}
 
 	/**
@@ -277,9 +277,9 @@ export class LiveCaptureSession implements CaptureSession {
 		return false;
 	}
 
-	private async run(gen: number, vowel: Vowel, voiceType: VoiceType | undefined): Promise<void> {
+	private async run(gen: number, vowel: Vowel): Promise<void> {
 		if (!(await this.acquire(gen))) return;
-		this.gateTimer = setInterval(() => this.gateTick(gen, vowel, voiceType), GATE_HOP_MS);
+		this.gateTimer = setInterval(() => this.gateTick(gen, vowel), GATE_HOP_MS);
 		this.listenTimer = setTimeout(() => {
 			if (gen !== this.gen || !this.active || this.recording) return;
 			this.fail(gen, {
@@ -348,7 +348,7 @@ export class LiveCaptureSession implements CaptureSession {
 	}
 
 	/** The live stable-fry gate: engine spec §3 on the trailing window. */
-	private gateTick(gen: number, vowel: Vowel, voiceType: VoiceType | undefined): void {
+	private gateTick(gen: number, vowel: Vowel): void {
 		if (gen !== this.gen || !this.active || this.recording) return;
 		const win = Math.floor(GATE_WINDOW_S * this.mic.sampleRate);
 		if (this.take.samples < win) {
@@ -390,7 +390,7 @@ export class LiveCaptureSession implements CaptureSession {
 		this.take.trimToTail(Math.floor(PREROLL_S * this.mic.sampleRate));
 		dbg('stable fry confirmed; sweep started');
 		this.handlers?.onStableFry();
-		this.stopTimer = setTimeout(() => this.finish(gen, vowel, voiceType), SWEEP_MS);
+		this.stopTimer = setTimeout(() => this.finish(gen, vowel), SWEEP_MS);
 	}
 
 	/**
@@ -468,7 +468,7 @@ export class LiveCaptureSession implements CaptureSession {
 	}
 
 	/** Sweep over: release the microphone, trim, and run the §9 core. */
-	private finish(gen: number, vowel: Vowel, voiceType: VoiceType | undefined): void {
+	private finish(gen: number, vowel: Vowel): void {
 		if (gen !== this.gen || !this.active) return;
 		const handlers = this.handlers;
 		const sr = this.mic.sampleRate;
@@ -498,7 +498,7 @@ export class LiveCaptureSession implements CaptureSession {
 		const t0 = performance.now();
 		let analysisMs = 0;
 		try {
-			outcome = runCapture(y, sr, vowel, voiceType, trace, this.picker);
+			outcome = runCapture(y, sr, vowel, trace, this.picker);
 			analysisMs = Math.round(performance.now() - t0);
 		} catch (e) {
 			if (__ILYA_RECORDER__ && trace) holdCapture(y, { vowel, sampleRate: sr, trimS: TRIM_S, picker: this.picker, analysisMs: Math.round(performance.now() - t0), outcome: { outcome: 'threw', message: String(e) }, trace: null });

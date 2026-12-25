@@ -127,8 +127,6 @@
 	const ritual = createCaptureRitual({
 		// The session is the wizard's for the life of this screen; it is read once.
 		session: untrack(() => session),
-		voiceType: () => voiceType,
-		previous: (v) => profile[v],
 		reducedMotion: () => reducedMotion,
 		primeFirst: () => primeAtTap(micState, session.micRequested),
 		onCaptured: (v, f) => {

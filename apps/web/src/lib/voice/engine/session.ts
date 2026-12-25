@@ -21,7 +21,7 @@
  * capture path below is unchanged.
  */
 
-import type { Vowel, VoiceType, CalibratedFormant } from './types';
+import type { Vowel, CalibratedFormant } from './types';
 import type { CaptureError } from './errors';
 import type { ReadinessResult } from './readiness';
 
@@ -67,7 +67,7 @@ export interface ReadinessHandlers {
 }
 
 export interface CaptureSession {
-	start(vowel: Vowel, voiceType: VoiceType | undefined, handlers: CaptureHandlers): void;
+	start(vowel: Vowel, handlers: CaptureHandlers): void;
 	/**
 	 * The readiness gate (item 1.4a): one quiet second for the ambient noise
 	 * floor, then a throwaway fry for the mic check, the 20-80 Hz range check,
