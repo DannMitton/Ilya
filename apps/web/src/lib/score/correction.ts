@@ -268,7 +268,8 @@ export function clearCorrection(map: CorrectionMap, id: string): CorrectionMap {
  * the exact alternative, comparing with what the note would draw after the key
  * layer, was ruled too large a change at the centre of the model.
  */
-export type SettleField = 'pitch' | 'base' | 'dots' | 'type' | 'tied';
+export const SETTLE_FIELDS = ['pitch', 'base', 'dots', 'type', 'tied'] as const;
+export type SettleField = (typeof SETTLE_FIELDS)[number];
 
 export function settleAgainstRead(
 	map: CorrectionMap,

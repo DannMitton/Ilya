@@ -44,7 +44,7 @@ import {
 	stepAllowed,
 	stepPitch,
 	settleAgainstRead,
-	type SettleField,
+	SETTLE_FIELDS,
 	withCorrection,
 	type CorrectionMap,
 } from './correction';
@@ -295,7 +295,7 @@ export class CorrectionVerbs {
 	#correct(change: Parameters<typeof withCorrection>[2]): void {
 		const id = this.#d.selectedEventId();
 		if (!id) return;
-		const written = Object.keys(change).filter((k): k is SettleField => ['pitch', 'base', 'dots', 'type', 'tied'].includes(k));
+		const written = SETTLE_FIELDS.filter((k) => k in change);
 		this.#d.setCorrections(settleAgainstRead(withCorrection(this.#d.corrections(), id, change), id, this.#readOf(id), written));
 	}
 
