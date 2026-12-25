@@ -31,9 +31,9 @@ describe('what was dropped into a song lands in that song', () => {
 
 	it('waits through a closed page: the scan, its reading, and its kind', async () => {
 		const before = await opened();
-		await before.arriveLate(songId, { kind: 'score', file: scan(), reading, scanKind: 'pdf' }, before.nextDrop());
+		await before.arriveLate(songId, { kind: 'score', file: scan(), reading, scanKind: 'pdf', poem: 'Я помню чудное мгновенье' }, before.nextDrop());
 		const [found] = await (await opened()).takeLate(songId);
-		expect(found).toMatchObject({ kind: 'score', reading, scanKind: 'pdf' });
+		expect(found).toMatchObject({ kind: 'score', reading, scanKind: 'pdf', poem: 'Я помню чудное мгновенье' });
 		expect(found.kind === 'score' && [found.file.name, await found.file.text()]).toEqual(['song.pdf', 'the scan']);
 		expect(await (await opened()).takeLate(songId)).toEqual([]);
 	});

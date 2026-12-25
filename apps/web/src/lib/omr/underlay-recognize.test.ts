@@ -102,6 +102,23 @@ describe('makeRecognizer', () => {
 	});
 });
 
+describe('a block of lines (row 112)', () => {
+	it('is read with the worker the rows are read with, which goes back to one line, and a row waits for it', async () => {
+		const calls: string[] = [];
+		const read = makeRecognizer(async () => ({
+			setParameters: async (p) => void calls.push(`mode ${p.tessedit_pageseg_mode}`),
+			recognize: async (image) => (calls.push(await (image as Blob).text()), { data: { blocks: [block('мир'), block('вам')] } }),
+			terminate: async () => void calls.push('end'),
+		}));
+		const [text] = await Promise.all([read.block(new Blob(['block'])), read(new Blob(['row']))]);
+		expect(text).toBe('мир\nвам');
+		expect(calls).toEqual(['mode 7', 'mode 6', 'block', 'mode 7', 'row']);
+		await read.end();
+		await read(new Blob(['row']));
+		expect(calls.slice(5)).toEqual(['end', 'mode 7', 'row']);
+	});
+});
+
 describe('startTesseract', () => {
 	const worker = { setParameters: async () => {}, recognize: async () => ({ data: { blocks: null } }), terminate: async () => {} };
 
@@ -134,10 +151,17 @@ describe('startTesseract', () => {
 	});
 });
 
-/* Closing polish lane, step 6: the photo path's arguments are Ilya's own, and name the model the photo path read from the CDN before. */
+/* Closing polish lane, step 6: the photo path's arguments are Ilya's own. */
 describe('photoWorkerArgs', () => {
-	it('is the rus model at Ilya\u2019s own paths, LSTM only, with no gzip or cacheMethod set', () => {
-		const [lang, oem, options] = photoWorkerArgs('https://ilya.example');
+	it('is the pre-1918 model of the scan reader, which is not gzipped (Dann 2026-11-22 20:03)', () => {
+		const [lang, oem, options] = photoWorkerArgs('https://ilya.example', 'pre1918');
+		expect(lang).toBe(UNDERLAY_LANG);
+		expect(oem).toBe(1);
+		expect(options).toEqual({ ...recognizerPaths('https://ilya.example'), gzip: false });
+	});
+
+	it('for a poem in the modern spelling is the rus model at Ilya\u2019s own paths, LSTM only, with no gzip or cacheMethod set', () => {
+		const [lang, oem, options] = photoWorkerArgs('https://ilya.example', 'modern');
 		expect(lang).toBe('rus');
 		expect(oem).toBe(1);
 		expect(options).toEqual({

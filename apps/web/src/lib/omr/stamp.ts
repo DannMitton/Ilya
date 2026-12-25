@@ -55,9 +55,12 @@ export const OMR_MODEL = '465';
  * `underlay@8` is N.204, row K-B1: no syllable is glued to its neighbour, and a misread letter is put right where that is certain
  * (`misread-vowels.ts`); a reading kept as `underlay@7` is read again once. `underlay@9` is lane 188: a photograph's page is levelled, its bands follow
  * the staff (`underlay-photo.ts`), syllables are joined where the hyphen was misread (`underlay-gap-join.ts`), and a printed natural homr missed
- * is written (`natural-signs.ts`), so a reading kept as `underlay@8`, most of all a photograph's, is read again once.
+ * is written (`natural-signs.ts`), so a reading kept as `underlay@8`, most of all a photograph's, is read again once. `underlay@9` is lane 196
+ * too: a row in another script than Cyrillic is never seated (`underlay-script.ts`).
+ * `underlay@10` is lane 188 again: words printed with no space are put apart, and «и» read as «н» is put right (`underlay-close-set.ts`). The same version
+ * folds verses written out as their own systems into one music (`written-verses.ts`).
  */
-export const UNDERLAY_READER = 'underlay@9';
+export const UNDERLAY_READER = 'underlay@10';
 
 /**
  * The page a photograph becomes before it is read (`toGreyscalePng`, `reader/page-image.ts`). `ink@1` is lane 176: a photograph is

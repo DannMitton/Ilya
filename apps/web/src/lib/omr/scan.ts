@@ -24,7 +24,10 @@ import { readerDown } from './reader-down';
 export type { OmrProgress, OmrReadResult };
 /** The app's one wait, re-exported for the component that echoes it in the drawer. */
 export { readingWait };
-export { photoWorkerArgs } from './underlay-recognize';
+export { readPhoto } from './underlay-recognize';
+
+/** A read, with the page pictures it was made from (none where a page could not be drawn, or a test gave none). */
+export type ScanRead = OmrReadResult & { images?: readonly Blob[] };
 
 /** The error of a PDF whose printed signs this browser could not draw (`reader/pdf-fonts-drawn.ts`): no page of it is read. */
 export const SIGNS_UNDRAWN = 'signs_undrawn';
@@ -36,7 +39,7 @@ export async function readScan(
 	file: File,
 	kind: 'image' | 'pdf',
 	onProgress?: (p: OmrProgress) => void,
-): Promise<OmrReadResult> {
+): Promise<ScanRead> {
 	let inks: ArrayBuffer[];
 	const texts: { words: PrintedWord[]; picture: ArrayBuffer | null }[] = [];
 	try {
@@ -53,7 +56,7 @@ export async function readScan(
 	const png = (ink: ArrayBuffer) => new Blob([ink], { type: 'image/png' });
 	const pages = inks.map(png);
 	pages.forEach((page, i) => texts[i] && keepPrintedWords(page, texts[i].words, texts[i].picture ? png(texts[i].picture) : page));
-	return readScanPages(pages, onProgress);
+	return { ...(await readScanPages(pages, onProgress)), images: pages };
 }
 
 /** What `readScanAsScore` asks of the component that owns the screen. */
@@ -63,9 +66,11 @@ export interface ScanHooks {
 	/**
 	 * Ingest this MusicXML file as a dropped MusicXML file is ingested. `reading`
 	 * is the same MusicXML with the reader's stamp, for the caller to keep with
-	 * the song (`stamp.ts`).
+	 * the song (`stamp.ts`). `poem` is the poem printed in the score, '' where there is none or none was looked for.
 	 */
-	ingest: (musicXml: File, reading: KeptReading) => Promise<void>;
+	ingest: (musicXml: File, reading: KeptReading, poem: string) => Promise<void>;
+	/** The dictionary, once it has loaded or failed. Given, a poem printed outside the systems is looked for (row 112); absent (a stored scan read again), none is, because the song's Poem is the singer's. */
+	knownWord?: () => Promise<(word: string) => boolean>;
 	/** homr found no music on any page, or (a picture) could not read it at all: try the poem route instead. */
 	poem: () => Promise<void>;
 	/** homr could not read a PDF for any other reason, named by its message's key (`failKey`). */
@@ -74,13 +79,15 @@ export interface ScanHooks {
 	readerDown: () => void;
 }
 
+type FindPoem = typeof import('./poem-finder').findPoemInBrowser;
+
 /**
  * Reads a scan with homr and hands the joined MusicXML to `hooks.ingest` as
  * a file named after the scan (`song.pdf` becomes `song.musicxml`). The wait
  * is named `upload.status.preparingReader` until homr reports its first
  * stage after the models, then `upload.status.readingPage`. The wait drawn on
  * the Paper follows the same progress (`wait`). `read` is `readScan` and `wait`
- * is the app's one wait, except in tests.
+ * is the app's one wait, except in tests; so is `find`, `poem-finder.ts`.
  */
 export async function readScanAsScore(
 	file: File,
@@ -88,6 +95,7 @@ export async function readScanAsScore(
 	hooks: ScanHooks,
 	read: typeof readScan = readScan,
 	wait: WaitHooks = readingWait,
+	find: FindPoem = async (...args) => (await import('./poem-finder')).findPoemInBrowser(...args),
 ): Promise<void> {
 	hooks.busy('upload.status.preparingReader');
 	wait.begin();
@@ -110,9 +118,10 @@ export async function readScanAsScore(
 		if (result.error === 'not_music' || kind === 'image') return hooks.poem();
 		return hooks.fail(failKey(result.error));
 	}
+	const poem = hooks.knownWord && result.images && result.pageStaves ? await find(result.images, result.pageStaves, hooks.knownWord) : '';
 	wait.complete();
 	logRead(file, result);
-	await hooks.ingest(readingFile(file, result.musicXml), { musicXml: result.musicXml, stamp: scanStamp(), ...(result.bands ? { bands: result.bands } : {}) });
+	await hooks.ingest(readingFile(file, result.musicXml), { musicXml: result.musicXml, stamp: scanStamp(), ...(result.bands ? { bands: result.bands } : {}) }, poem);
 	maybeMeasureStrips(file, kind, result.bands);
 }
 

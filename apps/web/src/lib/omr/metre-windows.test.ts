@@ -5,7 +5,7 @@
  */
 import { describe, expect, it } from 'vitest';
 import { bandOf, barLines, inkLevels, isCourtesyPlace, linesAt, placesOf, staffIn, windowsOf, type Grey } from './metre-windows';
-import { halves, voiceBoxes } from './metre-model';
+import { barGaps, halves, voiceBoxes } from './metre-model';
 
 const W = 1600;
 const H = 400;
@@ -51,6 +51,35 @@ describe('barLines and windowsOf', () => {
 			['bar', 803, 892],
 		]);
 		expect(isCourtesyPlace(ws[1])).toBe(false);
+	});
+});
+
+/** Rachmaninoff op. 14 no. 2, bar 6: its bar line runs more than half a space past the staff, as a stem does, and a 2/4 stands after it. */
+describe('a bar line that looks like a stem', () => {
+	const past = (): Grey => {
+		const g = page();
+		for (let y = TOP; y <= TOP + 4 * SPACE + 14; y++) for (let x = 1100; x < 1104; x++) g.data[y * W + x] = 0;
+		return g;
+	};
+	const note = (x: number, y = TOP + SPACE) => `<note><!-- imgpos: ${x}, ${y} --><pitch/></note>`;
+	const song = (...bars: string[]) => `<score-partwise><part id="P1">${bars.map((b, i) => `<measure number="${i + 1}">${b}</measure>`).join('')}</part></score-partwise>`;
+
+	it('is one where homr ends a bar there, and the stem at x 500 is still a stem', () => {
+		const g = past();
+		const ink = inkLevels(g);
+		const st = staffIn(g, box, ink)!;
+		expect(barLines(g, st, ink)).toEqual([{ x0: 800, x1: 802 }]);
+		const gaps = barGaps(song(note(300) + note(490), note(850) + note(1000), note(1250)), st);
+		expect(gaps).toEqual([[490, 850], [1000, 1250]]);
+		expect(barLines(g, st, ink, gaps)).toEqual([{ x0: 800, x1: 802 }, { x0: 1100, x1: 1103 }]);
+	});
+
+	it('takes no stroke at a note, and no boundary from another staff or across a bar with no note on this one', () => {
+		const g = past();
+		const ink = inkLevels(g);
+		const st = staffIn(g, box, ink)!;
+		expect(barLines(g, st, ink, [[1000, 1110]])).toHaveLength(1);
+		expect(barGaps(song(note(300), note(500, TOP + 400), note(900)), st)).toEqual([]);
 	});
 });
 
@@ -121,6 +150,22 @@ describe('voiceBoxes', () => {
 			{ cx: 0.5, cy: 330 / H, w: 0.8, h: 0.2, index: 1 },
 		];
 		expect(voiceBoxes(xml, staves, H)).toEqual([0]);
+	});
+
+	/* QUEUE row 226: a page homr reads as one part, the voice resting over the piano's grand staves (song 3, page 6). */
+	const onePart = `<score-partwise><part id="P1"><measure><attributes><staves>2</staves></attributes>${[100, 200, 300].map((y) => `<note><!-- imgpos: 300, ${y} --></note>`).join('')}</measure></part></score-partwise>`;
+	const box = (y: number, h: number, index: number) => ({ cx: 0.5, cy: y / H, w: 0.8, h, index });
+
+	it('leaves the piano out where one part covers the voice staff and the grand staves', () => {
+		expect(voiceBoxes(onePart, [box(100, 0.025, 0), box(200, 0.087, 1), box(300, 0.087, 2)], H)).toEqual([0]);
+	});
+
+	it('finds no voice on a page of grand staves alone', () => {
+		expect(voiceBoxes(onePart, [box(100, 0.087, 0), box(200, 0.085, 1), box(300, 0.088, 2)], H)).toEqual([]);
+	});
+
+	it('keeps every staff of a page that prints the voice alone', () => {
+		expect(voiceBoxes(onePart.replace('<staves>2</staves>', ''), [box(100, 0.025, 0), box(200, 0.024, 1), box(300, 0.026, 2)], H)).toEqual([0, 1, 2]);
 	});
 });
 

@@ -22,6 +22,7 @@ import type { ScanNoticeKey } from '$lib/score/ingestion/ingest';
 const BARS = encodeBars([[3, 4]]);
 const BANNERS: ReadonlyArray<readonly [ScanNoticeKey, string]> = [
 	['upload.banner.reader', ''],
+	['upload.banner.otherLines', ''],
 	['upload.banner.noLyricsScan', 'a.pdf'],
 	['upload.banner.noLyrics', 'a.xml'],
 	['upload.banner.wordsPartlyRead', BARS],

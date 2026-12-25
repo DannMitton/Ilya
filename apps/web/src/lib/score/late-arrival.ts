@@ -16,14 +16,14 @@ import { getAllFrom, openDatabase, writeAcross } from '$lib/library/idb';
 import { readingWait, type WaitHooks } from './reading-wait.svelte';
 
 export type LateArrival =
-	/** A score file, or a scan with the reading homr made of it. */
-	| { kind: 'score'; file: File; reading?: KeptReading; scanKind?: 'image' | 'pdf' }
+	/** A score file, or a scan with the reading homr made of it and the poem printed in it ('' or absent where there is none). */
+	| { kind: 'score'; file: File; reading?: KeptReading; scanKind?: 'image' | 'pdf'; poem?: string }
 	| { kind: 'poem'; text: string }
 	/** The read ended in a refusal: the sentence the drawer shows. */
 	| { kind: 'refused'; message: string };
 
 type Row = { key: string; songId: string } & (
-	| { kind: 'score'; name: string; bytes: ArrayBuffer; reading?: KeptReading; scanKind?: 'image' | 'pdf' }
+	| { kind: 'score'; name: string; bytes: ArrayBuffer; reading?: KeptReading; scanKind?: 'image' | 'pdf'; poem?: string }
 	| Exclude<LateArrival, { kind: 'score' }>
 );
 
@@ -117,6 +117,7 @@ export async function arriveLate(songId: string, arrival: LateArrival, drop: num
 						bytes: await arrival.file.arrayBuffer(),
 						...(arrival.reading && { reading: arrival.reading }),
 						...(arrival.scanKind && { scanKind: arrival.scanKind }),
+						...(arrival.poem && { poem: arrival.poem }),
 					}
 				: { key, songId, ...arrival };
 		const db = await database();
@@ -142,7 +143,7 @@ export async function takeLate(songId: string): Promise<LateArrival[]> {
 		if (rows.length > 0) await writeAcross(db, [STORE], (store) => rows.forEach((row) => store(STORE).delete(row.key)));
 		for (const row of rows) {
 			if (found.has(row.key)) continue;
-			if (row.kind === 'score') found.set(row.key, { kind: 'score', file: new File([row.bytes], row.name), reading: row.reading, scanKind: row.scanKind });
+			if (row.kind === 'score') found.set(row.key, { kind: 'score', file: new File([row.bytes], row.name), reading: row.reading, scanKind: row.scanKind, poem: row.poem });
 			else found.set(row.key, row.kind === 'poem' ? { kind: 'poem', text: row.text } : { kind: 'refused', message: row.message });
 		}
 	} catch {

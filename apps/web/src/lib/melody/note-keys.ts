@@ -27,14 +27,14 @@ import { t, type Language } from '$lib/i18n';
 import { spokenPitchLabel } from '$lib/voice/note-picker';
 
 /** The selector for a note's rectangle on a MELODY page. A later pass's copy (`data-verse-hit`) picks its source note, so it is left to the pointer. */
-export const NOTE_HIT = '.score-page [data-hit]';
+export const NOTE_HIT = '.score-page :is([data-hit], [data-verse-hit])'; // a later verse's note is a note too (strophic lane B)
 
 export interface NoteKeysDeps {
 	/** Takes the note; `open` asks the page to raise the Loupe on it. */
 	pick: (id: string, open: boolean) => void;
 }
 
-const idOf = (el: Element) => el.getAttribute('data-hit') ?? '';
+const idOf = (el: Element) => el.getAttribute('data-hit') ?? el.getAttribute('data-verse-hit') ?? '';
 
 /**
  * Each note's accessible name, by id: its bar, in a later pass its verse, and its pitch, or Rest. `score` is
@@ -61,7 +61,7 @@ const attr = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').rep
  */
 export function seatNotes(svg: string, names: ReadonlyMap<string, string>, firstPage: boolean): string {
 	let first = firstPage;
-	return hideGlyphs(svg).replace(/<rect data-hit="([^"]+)"/g, (whole, id: string) => {
+	return hideGlyphs(svg).replace(/<rect data-(?:verse-)?hit="([^"]+)"/g, (whole, id: string) => {
 		const name = names.get(id.replace(/&quot;/g, '"').replace(/&amp;/g, '&'));
 		if (!name) return whole;
 		const stop = first ? '0' : '-1';
@@ -109,7 +109,7 @@ function focusLoupe(tries = 6): void {
 export function createNoteKeys(root: HTMLElement, d: NoteKeysDeps) {
 	let returnTo: string | null = null;
 	const onKey = (e: KeyboardEvent) => {
-		const el = (e.target as Element | null)?.closest?.('[data-hit]');
+		const el = (e.target as Element | null)?.closest?.('[data-hit], [data-verse-hit]');
 		if (!el || !root.contains(el) || e.metaKey || e.ctrlKey || e.altKey) return;
 		const hits = [...root.querySelectorAll(NOTE_HIT)].filter((h) => h.hasAttribute('role'));
 		const at = hits.indexOf(el);
@@ -147,7 +147,7 @@ export function createNoteKeys(root: HTMLElement, d: NoteKeysDeps) {
 	   in too: it takes the note, opens the Loupe, and moves focus into it, as Enter does. A pointer's click changes nothing. */
 	const onClick = (e: MouseEvent) => {
 		if (e.detail !== 0) return;
-		const el = (e.target as Element | null)?.closest?.('[data-hit]');
+		const el = (e.target as Element | null)?.closest?.('[data-hit], [data-verse-hit]');
 		if (!el || !root.contains(el) || !el.hasAttribute('role')) return;
 		returnTo = idOf(el);
 		d.pick(returnTo, true);

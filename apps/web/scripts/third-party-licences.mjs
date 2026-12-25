@@ -78,8 +78,8 @@ export const SHIPPED = [
 	npm('tesseract.js', null, 'Reads the words under the notes and in a photographed poem. Also served as /omr/models/underlay/worker.min.js.'),
 	npm('tesseract.js-core', 'tesseract.js', 'Tesseract itself, compiled to WebAssembly (/omr/models/underlay/tesseract-core-simd-lstm.wasm.js).'),
 	npm('regenerator-runtime', 'tesseract.js', 'Used by tesseract.js.'),
-	vendored('Tesseract Russian language data (@tesseract.js-data/rus 1.0.0, from naptha/tessdata)', 'Apache-2.0', 'tessdata-naptha-LICENSE.txt', 'Reads a photographed poem (/omr/models/underlay/rus.traineddata.gz, unchanged). The npm package’s licence field says MIT and it carries no licence file; the data comes from naptha/tessdata, whose licence follows.'),
-	vendored('Tesseract tessdata_best, Cyrillic', 'Apache-2.0', 'tessdata_best-LICENSE.txt', 'Ilya’s own model for the words under the notes (/omr/models/underlay/rus_prereform_r2_29000.traineddata) was fine-tuned from Tesseract’s Cyrillic.traineddata, changed by Ilya to read pre-reform Russian.'),
+	vendored('Tesseract Russian language data (@tesseract.js-data/rus 1.0.0, from naptha/tessdata)', 'Apache-2.0', 'tessdata-naptha-LICENSE.txt', 'Reads a photographed poem in the modern spelling (/omr/models/underlay/rus.traineddata.gz, unchanged). The npm package’s licence field says MIT and it carries no licence file; the data comes from naptha/tessdata, whose licence follows.'),
+	vendored('Tesseract tessdata_best, Cyrillic', 'Apache-2.0', 'tessdata_best-LICENSE.txt', 'Ilya’s own model for the words under the notes and for photographed poems (/omr/models/underlay/rus_prereform_r2_29000.traineddata) was fine-tuned from Tesseract’s Cyrillic.traineddata, changed by Ilya to read pre-reform Russian.'),
 	npm('libheif-js', null, 'Opens a HEIC photograph (/heif/libheif.wasm, its licence served beside it).'),
 ];
 
