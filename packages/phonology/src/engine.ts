@@ -100,6 +100,12 @@ export type ProcliticPosition =
   | { type: 'remote' };     // Not adjacent to host stress
   // Future: | { type: 'distance'; syllables: number }
 
+/**
+ * Where a vowel stands from the stress, as the rules read it and the word card names it. 'initial': an а or о that begins the word away
+ * from the stress (p. 97). 'unstressed': a word known to have no stress of its own.
+ */
+export type VowelPosition = 'stressed' | 'pretonic' | 'initial' | 'posttonic-immediate' | 'remote' | 'unstressed';
+
 /** Special cluster match info */
 export interface SpecialClusterInfo {
   startIndex: number;
@@ -716,7 +722,7 @@ export const GraysonEngine = {
     return cleanWord.includes('ё');
   },
 
-  getSyllablePosition(index: number, stressIndex: number, total: number): string {
+  getSyllablePosition(index: number, stressIndex: number): VowelPosition {
     if (index === stressIndex) return 'stressed';
     if (stressIndex === -2) return 'stressed'; // Unknown stress: all vowels cardinal
     if (stressIndex === -1) return 'unstressed';
@@ -732,7 +738,7 @@ export const GraysonEngine = {
   // These are separate code paths per Grayson Ch. 3 §4, pp. 104–107.
   transcribeVowel(
     vowel: string,
-    position: string,
+    position: VowelPosition,
     isPrecededByPalatalized: boolean,
     isFollowedByPalatalized: boolean,
     precedingConsonant: string | null,
@@ -744,7 +750,6 @@ export const GraysonEngine = {
     // Note: For word-initial position, the /j/ glide counts as "preceded by soft"
     const isInterpalatal = isPrecededByPalatalized && isFollowedByPalatalized;
 
-    if (vowel === 'ё') return 'o'; // with or without the main stress: трёх- of трёхколёсный keeps its [o]
     // Always-hard consonants ж, ш, ц (Grayson p. 102-103)
     const isAfterAlwaysHard = ALWAYS_HARD.has(precedingConsonant as string);
 
@@ -776,40 +781,16 @@ export const GraysonEngine = {
       // "-э- shifts from /ɛ/ to [e] when followed by a palatalized consonant"
       // (Note: -э- cannot follow soft consonants orthographically)
       if (vowel === 'э') return isFollowedByPalatalized ? 'e' : 'ɛ';
-    } else if (position === 'pretonic' || position === 'initial') { // 'initial': а, о that begin the word (p. 97)
-      if (vowel === 'а' || vowel === 'о') return 'ɑ';
-      // е after ж/ш/ц → ɨ (Grayson p. 102-103)
-      // Interpalatal: /ɪ/ fronts to /i/ (Grayson p. 125, Ch. 3.7)
-      if (vowel === 'е') return isAfterAlwaysHard ? 'ɨ' : (isInterpalatal ? 'i' : 'ɪ');
-      if (vowel === 'я' || vowel === 'э') return isInterpalatal ? 'i' : 'ɪ';
-      // и after ж/ш/ц → ɨ (Grayson p. 102)
-      if (vowel === 'и') return isAfterAlwaysHard ? 'ɨ' : 'i';
-      if (vowel === 'ы') return 'ɨ';
-      if (vowel === 'у' || vowel === 'ю') return 'u';
-    } else if (position === 'posttonic-immediate') {
-      // Grayson p. 266, footnote 306: "This guide suggests that -а- in
-      // the immediate-post-stress position be read as /ɑ/ in order to
-      // aurally differentiate from words that have the letter -о- in
-      // the same position."
-      // Example: блюдa /ˈblʲu dɑ/ (platters) vs блюдо /ˈblʲu dʌ/ (a platter)
-      if (vowel === 'а') return 'ɑ';
-      // Unstressed я is [ɪ] (/i/ interpalatal), word-final too (Grayson pp. 266, 271-272, 285-286; reconstitution restores [ɑ])
-      if (vowel === 'я') return isInterpalatal ? 'i' : 'ɪ';
-      if (vowel === 'о') return 'ʌ';
-      // Other vowels follow remote patterns
-      // Interpalatal: /ɪ/ fronts to /i/ (Grayson p. 125, Ch. 3.7)
-      if (vowel === 'е') return isAfterAlwaysHard ? 'ɨ' : (isInterpalatal ? 'i' : 'ɪ');
-      if (vowel === 'э') return isInterpalatal ? 'i' : 'ɪ';
-      if (vowel === 'и') return isAfterAlwaysHard ? 'ɨ' : 'i';
-      if (vowel === 'ы') return 'ɨ';
-      if (vowel === 'у' || vowel === 'ю') return 'u';
     } else {
-      // Remote unstressed positions (Grayson p. 109-112)
-      if (vowel === 'а') return 'ʌ';
-      if (vowel === 'о') return 'ʌ';
+      // а and о alone read the place. 'initial': they begin the word (p. 97). Right after the stress а stays [ɑ], so that блюда
+      // /ˈblʲu dɑ/ is told from блюдо /ˈblʲu dʌ/ (p. 266, fn. 306); further away both are [ʌ] (pp. 109-112).
+      const nearBefore = position === 'pretonic' || position === 'initial';
+      if (vowel === 'а') return nearBefore || position === 'posttonic-immediate' ? 'ɑ' : 'ʌ';
+      if (vowel === 'о') return nearBefore ? 'ɑ' : 'ʌ';
       // е after ж/ш/ц → ɨ (Grayson p. 102-103)
       // Interpalatal: /ɪ/ fronts to /i/ (Grayson p. 125, Ch. 3.7)
       if (vowel === 'е') return isAfterAlwaysHard ? 'ɨ' : (isInterpalatal ? 'i' : 'ɪ');
+      // я is [ɪ] word-final too (Grayson pp. 266, 271-272, 285-286; reconstitution restores [ɑ])
       if (vowel === 'я' || vowel === 'э') return isInterpalatal ? 'i' : 'ɪ';
       // и after ж/ш/ц → ɨ (Grayson p. 102)
       if (vowel === 'и') return isAfterAlwaysHard ? 'ɨ' : 'i';
@@ -925,11 +906,11 @@ export const GraysonEngine = {
     syllables.forEach((syl, sylIdx) => {
       // For proclitics with host-stress-aware reduction, use procliticPosition
       // This overrides the default 'unstressed' position for accurate vowel reduction
-      let position: string;
+      let position: VowelPosition;
       if (isClitic && procliticPosition) {
         position = procliticPosition.type;  // 'pretonic' or 'remote' based on host word stress
       } else {
-        position = this.getSyllablePosition(sylIdx, effectiveStress, syllables.length);
+        position = this.getSyllablePosition(sylIdx, effectiveStress);
       }
       let sylIpa = '';
       const chars = [...syl];
