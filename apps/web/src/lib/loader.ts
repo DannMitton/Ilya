@@ -148,15 +148,34 @@ function openDB(): Promise<IDBDatabase> {
 	});
 }
 
+/** One transaction on a connection of its own, closed once the transaction ends: an open one would block a later version's upgrade. */
+async function inStore<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore, tx: IDBTransaction) => Promise<T>): Promise<T> {
+	const db = await openDB();
+	try {
+		const tx = db.transaction(STORE_NAME, mode);
+		return await work(tx.objectStore(STORE_NAME), tx);
+	} finally {
+		db.close();
+	}
+}
+
+/** Whether the transaction was kept. */
+const kept = (tx: IDBTransaction) =>
+	new Promise<boolean>((resolve) => {
+		tx.oncomplete = () => resolve(true);
+		tx.onerror = () => resolve(false);
+		tx.onabort = () => resolve(false);
+	});
+
 async function getStored<T>(key: string): Promise<T | null> {
 	try {
-		const db = await openDB();
-		return await new Promise<T | null>((resolve) => {
-			const tx = db.transaction(STORE_NAME, 'readonly');
-			const req = tx.objectStore(STORE_NAME).get(key);
-			req.onsuccess = () => resolve((req.result as T | undefined) ?? null);
-			req.onerror = () => resolve(null);
-		});
+		return await inStore('readonly', (store) =>
+			new Promise<T | null>((resolve) => {
+				const req = store.get(key);
+				req.onsuccess = () => resolve((req.result as T | undefined) ?? null);
+				req.onerror = () => resolve(null);
+			}),
+		);
 	} catch {
 		return null;
 	}
@@ -164,13 +183,9 @@ async function getStored<T>(key: string): Promise<T | null> {
 
 async function setStored(key: string, value: unknown): Promise<boolean> {
 	try {
-		const db = await openDB();
-		return await new Promise<boolean>((resolve) => {
-			const tx = db.transaction(STORE_NAME, 'readwrite');
-			tx.objectStore(STORE_NAME).put(value, key);
-			tx.oncomplete = () => resolve(true);
-			tx.onerror = () => resolve(false);
-			tx.onabort = () => resolve(false);
+		return await inStore('readwrite', (store, tx) => {
+			store.put(value, key);
+			return kept(tx);
 		});
 	} catch {
 		return false;
@@ -201,31 +216,19 @@ async function cleanLegacyCache(manifest: DictionaryManifest): Promise<void> {
 	const keep = new Set([manifest.compact?.core.file, manifest.compact?.gloss?.file].filter((f): f is string => !!f).map(binKey));
 	const poemHash = manifest.poemHash;
 	try {
-		const db = await openDB();
-		const tx = db.transaction(STORE_NAME, 'readwrite');
-		const store = tx.objectStore(STORE_NAME);
-
-		for (const key of LEGACY_CACHE_KEYS) {
-			store.delete(key);
-		}
-
-		const keysReq = store.getAllKeys();
-		keysReq.onsuccess = () => {
-			for (const key of keysReq.result) {
-				if (typeof key !== 'string') continue;
-				const chunk = key.startsWith('dict-') || key.startsWith('gloss-');
-				const staleBinary = key.startsWith(BIN_KEY_PREFIX) && !keep.has(key);
-				const stalePoems = key.startsWith(POEM_KEY_PREFIX) && (poemHash === undefined || key !== poemStoreKey(poemHash));
-				if (chunk || staleBinary || stalePoems) {
-					store.delete(key);
+		await inStore('readwrite', (store, tx) => {
+			for (const key of LEGACY_CACHE_KEYS) store.delete(key);
+			const keysReq = store.getAllKeys();
+			keysReq.onsuccess = () => {
+				for (const key of keysReq.result) {
+					if (typeof key !== 'string') continue;
+					const chunk = key.startsWith('dict-') || key.startsWith('gloss-');
+					const staleBinary = key.startsWith(BIN_KEY_PREFIX) && !keep.has(key);
+					const stalePoems = key.startsWith(POEM_KEY_PREFIX) && (poemHash === undefined || key !== poemStoreKey(poemHash));
+					if (chunk || staleBinary || stalePoems) store.delete(key);
 				}
-			}
-		};
-
-		await new Promise<void>((resolve) => {
-			tx.oncomplete = () => resolve();
-			tx.onerror = () => resolve();
-			tx.onabort = () => resolve();
+			};
+			return kept(tx);
 		});
 	} catch {
 		// Non-critical cleanup — silently skip

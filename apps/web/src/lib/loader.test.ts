@@ -103,8 +103,7 @@ describe('installHomographEntries (N.14)', () => {
  *
  * These drive the exported `loadDictionary` with a mocked global `fetch` and
  * `fake-indexeddb` on `globalThis`; `openDB` and the other internals are not
- * exported and are not reached around. A fresh `IDBFactory` per test: the loader
- * never closes its connections, so deleting a database would block.
+ * exported and are not reached around. A fresh `IDBFactory` per test.
  */
 describe('loadDictionary without a connection (N.195)', () => {
 	const fixtures = new Map<string, CompactFixture>();
