@@ -23,13 +23,13 @@ import { round2 } from './round2';
 import type { ParsedScore } from './types';
 import type { AnalyzedScore } from './analysis-types';
 import {
-	accidentalStateAtEndOf,
-	headMeterSignature,
-	keyCourtesyRoom,
-	systemHead,
-	renderAnalyzedStaff,
-	layoutColumns,
-	type StaffRenderOptions,
+  accidentalStateAtEndOf,
+  headMeterSignature,
+  keyCourtesyRoom,
+  systemHead,
+  renderAnalyzedStaff,
+  layoutColumns,
+  type StaffRenderOptions,
 } from './staff-renderer';
 import { tacetRuns, unitEnd } from './tacet-run';
 import { keepGraceNotes } from './grace';
