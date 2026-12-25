@@ -1102,18 +1102,20 @@ function turningAccidentalW(M: InkMetrics, tp: Pitch, fifths: number, state: Rec
 
 /**
  * The x of each augmentation dot and the right ink edge of the last one, as
- * offsets from the notehead centre. Gould r111: half a stave space clear of the
+ * offsets from the notehead centre, and the y they all sit at. Gould r111: half a stave space clear of the
  * head, and clear of the ledger lines where the note sits outside the stave.
  */
 function dotGeometry(
   M: InkMetrics,
   base: NoteBase,
   dotCount: number,
-  outsideStave: boolean,
-): { first: number; right: number } {
+  y: number,
+  staffMidY: number,
+): { first: number; right: number; y: number } {
+  const dotY = dotSeatY(y, staffMidY, M.lineGap);
   let first = M.headHalfW(base) + M.dotClear;
-  if (outsideStave) first = Math.max(first, M.ledgerHalf(base) + M.dotClear);
-  return { first, right: first + (dotCount - 1) * (M.dotW + M.dotClear) + M.dotW };
+  if (Math.abs(dotY - staffMidY) > 2 * M.lineGap) first = Math.max(first, M.ledgerHalf(base) + M.dotClear);
+  return { first, right: first + (dotCount - 1) * (M.dotW + M.dotClear) + M.dotW, y: dotY };
 }
 
 /** A rest's dots: each one's left edge from the rest's centre, and the rest's right ink edge with them. */
@@ -1231,8 +1233,7 @@ export function columnInk(
   const dotCount = ev.duration.dots ?? 0;
   let dotsRight = -Infinity;
   if (dotCount > 0) {
-    const dotY = dotSeatY(y, staffMidY, M.lineGap);
-    dotsRight = dotGeometry(M, base, dotCount, Math.abs(dotY - staffMidY) > 2 * M.lineGap).right;
+    dotsRight = dotGeometry(M, base, dotCount, y, staffMidY).right;
   }
   const stemUp = a ? a.timbre === 'close' : y > staffMidY;
   let right = sungRightEdge(M, base, stemUp, dotsRight);
@@ -2606,10 +2607,10 @@ export function renderAnalyzedStaff(
        nothing. */
     let dotsRight = -Infinity; // an OFFSET from `nx`, as `sungRightEdge` reads it
     if (dotCount > 0) {
-      const dotY = dotSeatY(y, o.staffMidY, o.lineGap);
       /* Placement and extent from one function since N.103, so the dot the
          spacer allows for is the dot this loop draws. */
-      const geo = dotGeometry(M, ev.duration.base, dotCount, Math.abs(dotY - o.staffMidY) > 2 * o.lineGap);
+      const geo = dotGeometry(M, ev.duration.base, dotCount, y, o.staffMidY);
+      const dotY = geo.y;
       const clear = M.dotClear;
       const dotX = nx + geo.first;
       const dotW = M.dotW;
