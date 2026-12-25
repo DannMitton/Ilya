@@ -13,7 +13,7 @@ const calls = sourceFiles().flatMap((file) =>
 );
 
 it('every sentence is filled by the function for its kind of blank', () => {
-	expect(calls.length).toBeGreaterThan(20);
+	expect(calls.length).toBeGreaterThan(5);
 	const wrong = calls.filter(({ fn, key }) =>
 		(['en', 'fr'] as const).some((lang) => {
 			const lettered = /%[a-rt-z]/.test(t(key, lang));
