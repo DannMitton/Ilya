@@ -93,7 +93,7 @@ test.describe('the VOICE pane at rest', () => {
 	});
 	test('a type her vowels sit clearly away from: she keeps hers, or changes it', async ({ page }) => {
 		await open(page, [{ id: 'v', name: 'Dann', voiceType: 'soprano', formants: SEVEN }]);
-		await expect(heard(page)).toContainText('You chose soprano, and your resonances sit closer to a bass voice.');
+		await expect(heard(page)).toContainText('closer to a bass voice than to the soprano you chose earlier.');
 		await expect(heard(page).getByRole('button', { name: 'Change to bass', exact: true })).toBeVisible();
 		await heard(page).getByRole('button', { name: 'Keep soprano', exact: true }).click();
 		await expect(heard(page)).toHaveCount(0);
