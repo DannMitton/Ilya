@@ -32,30 +32,14 @@ import type { PreparedSmuflFont } from './smufl-metadata';
 import { estimateCyrillicWidthPx } from './underlay-widths';
 import { paginateScore, sliceScore, sliceWidth } from './page-layout';
 import { slurInkOf } from './slur-path.test-support';
-import {
-  accidentalStateAtEndOf,
-  BARLINE_ROOM,
-  columnAdvance,
-  clampHyphenX,
-  HYPHEN_GAP_PX,
-  HYPHEN_PAD,
-  LINE_END_HYPHEN_OFFSET_PX,
-  CYR_FONT_SIZE,
-  HYPHEN_HALF,
-  layoutColumns,
-  METER_BARLINE_CLEAR_SP,
-  METER_KEY_CLEAR_SP,
-  METER_RUN_IN_SP,
-  renderAnalyzedStaff,
-  TURNING_CLEARANCE_SP,
-  WITHHELD_SIGLA,
-  columnInk,
-  newAccidentalCarry,
-  INK_CLEAR_SP,
-  IPA_TO_CYR_BASELINE,
-  TURNING_TRAIL_SP,
-  type StaffRenderOptions,
-} from './staff-renderer';
+import { accidentalStateAtEndOf, newAccidentalCarry } from './accidental-carry';
+import { BARLINE_ROOM, columnAdvance, layoutColumns } from './staff-columns';
+import { clampHyphenX, HYPHEN_GAP_PX, HYPHEN_PAD, LINE_END_HYPHEN_OFFSET_PX, CYR_FONT_SIZE, HYPHEN_HALF, WITHHELD_SIGLA, IPA_TO_CYR_BASELINE } from './underlay-metrics';
+import { METER_BARLINE_CLEAR_SP, METER_KEY_CLEAR_SP } from './system-head';
+import { METER_RUN_IN_SP } from './staff-options';
+import { renderAnalyzedStaff } from './staff-renderer';
+import { TURNING_CLEARANCE_SP, columnInk, INK_CLEAR_SP, TURNING_TRAIL_SP } from './column-ink';
+import type { StaffRenderOptions } from './staff-options';
 import { meterDeclaredAt, tacetRuns } from './tacet-run';
 import { scoreWith } from './empty-score.test-support';
 

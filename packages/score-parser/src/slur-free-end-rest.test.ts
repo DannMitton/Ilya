@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 import { scoreFromText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { maestro } from './notation-fonts.test-support';
-import type { StaffRenderOptions } from './staff-renderer';
+import type { StaffRenderOptions } from './staff-options';
 import { renderSystemSlice } from './page-layout';
 import type { ParsedScore } from './types';
 import type { AnalyzedScore } from './analysis-types';

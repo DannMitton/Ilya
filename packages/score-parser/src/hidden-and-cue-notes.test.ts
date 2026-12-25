@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 import { parseScoreText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { maestro } from './notation-fonts.test-support';
-import type { StaffRenderOptions } from './staff-renderer';
+import type { StaffRenderOptions } from './staff-options';
 import { paginateScore } from './page-layout';
 import type { ParseResult } from './types';
 

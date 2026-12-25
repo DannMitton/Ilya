@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { fixtureScore } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { paginateScore } from './page-layout';
-import { layoutColumns, TACET_REST } from './staff-renderer';
+import { layoutColumns, TACET_REST } from './staff-columns';
 import { renderScoreOf, derivedId } from './render-score';
 import { systemSeam } from './render-seam';
 import type { ParsedScore } from './types';

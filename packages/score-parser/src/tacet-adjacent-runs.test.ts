@@ -6,7 +6,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { scoreFromText } from './mini-xml.test-support';
-import { layoutColumns, TACET_REST } from './staff-renderer';
+import { layoutColumns, TACET_REST } from './staff-columns';
 
 const ROOT = new URL('../../../', import.meta.url);
 const FILES = [

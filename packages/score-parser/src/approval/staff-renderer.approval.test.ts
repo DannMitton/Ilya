@@ -42,7 +42,7 @@ import {
 	renderDemoUnmeasured,
 	syntheticSmuflFont,
 } from '../demo-fixture';
-import type { StaffRenderOptions } from '../staff-renderer';
+import type { StaffRenderOptions } from '../staff-options';
 
 const font = syntheticSmuflFont();
 

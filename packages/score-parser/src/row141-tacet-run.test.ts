@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { parseScoreText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
 import { paginateScore, renderSystemSlice, sliceWidth } from './page-layout';
-import { layoutColumns } from './staff-renderer';
+import { layoutColumns } from './staff-columns';
 import { tacetRuns } from './tacet-run';
 import { chooseClef } from './clef-select';
 

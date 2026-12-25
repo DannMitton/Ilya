@@ -22,15 +22,11 @@
 import { round2 } from './round2';
 import type { ParsedScore } from './types';
 import type { AnalyzedScore } from './analysis-types';
-import {
-  accidentalStateAtEndOf,
-  headMeterSignature,
-  keyCourtesyRoom,
-  systemHead,
-  renderAnalyzedStaff,
-  layoutColumns,
-  type StaffRenderOptions,
-} from './staff-renderer';
+import { accidentalStateAtEndOf } from './accidental-carry';
+import { headMeterSignature, systemHead } from './system-head';
+import { keyCourtesyRoom, layoutColumns } from './staff-columns';
+import { renderAnalyzedStaff } from './staff-renderer';
+import type { StaffRenderOptions } from './staff-options';
 import { tacetRuns, unitEnd } from './tacet-run';
 import { keepGraceNotes } from './grace';
 import { keyDeclaredAt, outgoingKeyAfter } from './accidental-carry';
