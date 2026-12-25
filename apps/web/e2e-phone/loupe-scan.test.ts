@@ -71,12 +71,12 @@ async function loadFixture(page: Page, lines: { type: string; text: string; step
 	/* THE SEAT IS NO LONGER THE LAST DRAWING. MEASURED 2026-12-25: the seat line
 	   now comes first, and the page is drawn 0.8 s and again 0.9 s after it, so a
 	   note found between the two is gone before it can be tapped. Wait until the
-	   first note has stayed the same element for half a second. */
+	   first note has stayed the same element for 1.5 s: the two drawings can be 0.7 s apart. */
 	await page.waitForFunction(() => {
 		const w = window as unknown as { __firstNote?: { el: Element | null; since: number } };
 		const el = document.querySelector('.score-page [data-hit]');
 		if (!w.__firstNote || w.__firstNote.el !== el) w.__firstNote = { el, since: performance.now() };
-		return el !== null && performance.now() - w.__firstNote.since > 500;
+		return el !== null && performance.now() - w.__firstNote.since > 1_500;
 	});
 }
 
