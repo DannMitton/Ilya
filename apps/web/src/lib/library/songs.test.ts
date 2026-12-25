@@ -13,7 +13,10 @@ import {
 	deleteSong,
 	libraryRows,
 	listSongs,
+	followName,
+	mendedName,
 	nameFor,
+	type GivenName,
 	placeholderName,
 	proposeName,
 	recognize,
@@ -366,5 +369,61 @@ describe('summarize', () => {
 		expect(summarize(song('a')).fingerprint).toBeNull();
 		expect(summarize(withFingerprint('a', '')).fingerprint).toBeNull();
 		expect(summarize(withFingerprint('a', 'fp-90')).fingerprint).toBe('fp-90');
+	});
+});
+
+describe('followName: a name grows with the words it was built from', () => {
+	const typed = (words: string, over: Partial<SongRecord> = {}, others: SongSummary[] = []) => {
+		let given: GivenName | null = null;
+		const names: string[] = [];
+		for (let i = 1; i <= words.length; i++) {
+			given = followName(song('a', { ...over, poem: words.slice(0, i), name: given?.name ?? '' }), others, given);
+			names.push(given?.name ?? '');
+		}
+		return { given, names };
+	};
+	it('names a poem typed letter by letter by its first four words, not its first letter', () => {
+		const { names } = typed('На заре ты её не буди');
+		expect(names[0]).toBe('Н');
+		expect(names.at(-1)).toBe('На заре ты её');
+	});
+	it('grows a typed title, and joins the composer chosen after it', () => {
+		const meta = (title: string, composer = '') => ({ ...song('a').metadata, title, composer });
+		let given = followName(song('a', { metadata: meta('Р') }), [], null);
+		given = followName(song('a', { metadata: meta('Романс'), name: 'Р' }), [], given);
+		expect(given?.name).toBe('Романс');
+		given = followName(song('a', { metadata: meta('Романс', 'Глинка'), name: 'Романс' }), [], given);
+		expect(given?.name).toBe('Глинка, Романс');
+	});
+	it('numbers the whole name, not its first letter', () => {
+		expect(typed('Я вас любил', {}, [summary({ id: 'b', name: 'Я' }), summary({ id: 'c', name: 'Я вас любил' })]).names.at(-1)).toBe('Я вас любил (2)');
+	});
+	it('never touches a name the singer chose', () => {
+		const { given } = typed('На заре');
+		// Chosen while typing: the page drops `given`, and the name no longer matches it either way.
+		expect(followName(song('a', { poem: 'На заре ты', name: 'Моя песня' }), [], given)).toBeNull();
+		expect(followName(song('a', { poem: 'На заре ты', name: 'На заре' }), [], null)).toBeNull();
+		// Another song's name is never carried over.
+		expect(followName(song('b', { poem: 'Я вас любил', name: 'На заре' }), [], given)).toBeNull();
+	});
+	it('keeps to its own source: a title typed later leaves the poem\'s name, and a cleared poem leaves it too', () => {
+		const { given } = typed('На заре ты её не буди');
+		const later = song('a', { poem: 'На заре ты её не буди', name: 'На заре ты её', metadata: { ...song('a').metadata, title: 'Р' } });
+		expect(followName(later, [], given)?.name).toBe('На заре ты её');
+		expect(followName(song('a', { name: 'На заре ты её' }), [], given)?.name).toBe('На заре ты её');
+	});
+});
+
+describe('mendedName: a song its first letter named', () => {
+	it('gets the whole name, from the source the letter began', () => {
+		expect(mendedName(song('a', { name: 'Н', publishedPoem: 'На заре ты её не буди' }), [])).toBe('На заре ты её');
+		expect(mendedName(song('a', { name: 'Р', metadata: { ...song('a').metadata, title: 'Романс', composer: 'Глинка' } }), [])).toBe('Глинка, Романс');
+		expect(mendedName(song('a', { name: 'В (2)', poem: 'Выхожу один я на дорогу' }), [summary({ id: 'b', name: 'Выхожу один я на' })])).toBe('Выхожу один я на (2)');
+	});
+	it('leaves every other name', () => {
+		expect(mendedName(song('a', { name: 'На', poem: 'На заре' }), [])).toBeNull();
+		expect(mendedName(song('a', { name: 'Ж', poem: 'На заре' }), [])).toBeNull();
+		expect(mendedName(song('a', { name: 'Я', poem: 'Я' }), [])).toBeNull();
+		expect(mendedName(song('a', { name: 'Моя песня', poem: 'На заре' }), [])).toBeNull();
 	});
 });
