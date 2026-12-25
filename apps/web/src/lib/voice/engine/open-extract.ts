@@ -11,7 +11,7 @@
  *   - a pole's bandwidth between `MIN_BW` and `MAX_BW` (`closed-phase.ts`);
  *   - a cap on how many resonances a tract shows in the band: `COMB_MAX` (a 17 cm tract has about three resonances under 3 kHz; more
  *     than about six 3 dB envelope peaks under 3.5 kHz means the envelope is showing the source's harmonics, not the tract).
- * NOT ALLOWED: any per-vowel or per-type centre, band, or nearest-to pick.
+ * NOT ALLOWED: any per-vowel or per-type centre, band, or nearest-to pick. `open-extract.test.ts` reads this file's code and fails on the words.
  *
  * THE PICKER
  *   1. Candidates come from two estimators: the closed-phase fit's poles (bandwidth within the limits), and the cepstral envelope's peaks.

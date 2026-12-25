@@ -1,22 +1,11 @@
 /**
- * Port-time stub CaptureSession.
+ * A CaptureSession with no microphone: timers and made-up numbers, so that the
+ * capture screens can be driven in a browser test (`chart/stub-switch.ts` puts it
+ * in, never in a singer's build). It scripts each outcome a screen must show.
  *
- * No microphone, no Pulse-Register Detector, no extraction: that is the
- * analytical engine, milestone 3, built after this port. The stub drives the
- * pacifier's capture sequence with timers and canned per-vowel formants, and
- * exercises the captured, provisional, and divergent paths deterministically so
- * the reset-sigla flow is testable. The real session replaces this file behind
- * the same CaptureSession interface.
- *
- * The formant values below are throwaway illustrative numbers, NOT measured and
- * NOT the dissertation's Table 5.3 values; they exist only to render the UI.
- *
- * The readiness half (added 2026-08-04 for item 1.4a) works the same way: it is
- * timed, not measured, and its numbers are illustrative. It exists so the
- * wizard stays clickable end to end without a microphone, which is the same
- * reason the capture half exists. The REAL readiness measurements are in
- * `readiness.ts` and are tested by synthetic injection there; nothing in this
- * file is evidence of anything.
+ * The formant values are illustrative: NOT measured, and NOT Mitton (2020)'s
+ * Table 5.3. Nothing in this file is evidence of anything about the engine; the
+ * measurements are tested in `readiness.test.ts` and `analyze.test.ts`.
  */
 
 import { SWEEP_MS } from './clock';
@@ -65,9 +54,8 @@ function stubFormant(vowel: Vowel, outcome: Exclude<StubOutcome, 'error-no-audio
 		return { ...base, confidence: 'low', reading: 'provisional' };
 	}
 	if (outcome === 'provisional-divergent') {
-		// A scripted state the engine no longer produces: a divergent velar-i
-		// used to resolve to provisional, and since lane 64 it does not. The stub keeps it as [ɨ]'s default
-		// so the screens that show a Provisional reading still have one to show.
+		// Scripted: the engine does not produce this state. It gives the screens
+		// that show a Provisional reading at high confidence one to show.
 		return { ...base, reading: 'provisional' };
 	}
 	return base;

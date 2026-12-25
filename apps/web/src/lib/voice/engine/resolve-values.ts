@@ -2,20 +2,11 @@
  * ONE SET OF VALUES PER VOWEL (N.199 Step 1; `CONTRACT.md` section 4). The adapter's resolution of a voice's
  * stored readings into a fR1 and a fR2 for every vowel it can give one. Lane 162: with all seven core vowels recorded (`sung.ts`), every
  * recorded reading, and the rest synthesized from her own seven (Barreda and Nearey 2018, `synthesis.ts`); below seven, the research-based
- * values for the voice type she chose, whole (`stand-ins.ts`). It stood inline in `analysis/analyze-score-adapter.ts`
- * (`buildVoiceProfileSnapshot`, from QUEUE row 11 through row 17 and row 166); it lives here so the forecast and the
- * calibration chart read one function, not two copies. Pure: no store, no DOM, nothing written to the stored profile.
+ * values for the voice type she chose, whole (`stand-ins.ts`). The forecast (`analysis/analyze-score-adapter.ts`) and the vowel chart
+ * both read it, so one vowel has one value everywhere. Pure: no store, no DOM, nothing written to the stored profile.
  *
- * What depends on its agreeing with the other sites that compute these numbers: the wizard's roster and the
- * forecast showing one value for one vowel (N.109, `derivations.ts`); the chart's zone and the guard applying one
- * window (`plausibility.ts`, `windowFor`); the chart's placeholder and the forecast's stand-in being one number
- * (`stand-ins.ts`, `researchValues`).
- *
- * THE FLAG. The adapter withholds stand-ins from a voice that has sung nothing unless its declared type is one of
- * the eight that have a placeholder profile (QUEUE rows 166 and 167, `hasPlaceholderProfile`; ruling of 2026-11-19,
- * sections 1 and 8): "Not sure" and no type keep the page that says nothing was measured. The calibration chart has no
- * such page to keep and shows a placeholder for every unsung vowel for every voice, so it asks for `'always'`. The
- * adapter asks for `'declared-types'`, today's rule, and its output is unchanged (`adapter-golden.test.ts`).
+ * THE TWO DIFFER IN ONE THING (`placeholders`). A voice with no recordings and no declared type gets nothing in the forecast, which then says
+ * that nothing was measured (Dann 2026-11-19). The chart has no such page, and draws a placeholder for every vowel, so it asks for `'always'`.
  */
 import type { CalibratedFormant, Vowel } from './types';
 import { REFERENCE, speakerTerm, synthesize } from './synthesis';

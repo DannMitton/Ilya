@@ -186,7 +186,7 @@
 		if (formant.source !== 'measured-user') return formant;
 		const res = checkPlausibility(formant.f1, vowel, voiceType, anchorF1sFor(profile));
 		const out: CalibratedFormant = { ...formant, plausibility: res.plausibility };
-		// No re-prompt is ever shown now (2026-09-30, `outside.ts`); the field stays in the ruled schema.
+		// No re-prompt is ever shown now (2026-09-30); the field stays in the ruled schema.
 		const rePromptShown = false;
 		if (voiceLogOn()) console.info('[voice] plausibility', JSON.stringify(buildPlausibilityEvent(vowel, formant.f1, res, rePromptShown, guardSessionId, voiceType)));
 		return out;

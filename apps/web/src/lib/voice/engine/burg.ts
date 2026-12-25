@@ -12,7 +12,7 @@
  * (`burg.test.ts`) is what checks the recursion; it does not rest on the citation.
  * Not opened, and not copied from: Praat's source, Praat's repository, and parselmouth's source (Praat is GPL-3.0-or-later; Ilya is AGPL-3.0-only).
  *
- * THE ANALYSIS RECIPE is `tools/i-extractor-check/burg.py:66-89`, the repository's own independent reading, with the ceiling a parameter:
+ * THE ANALYSIS RECIPE is `tools/i-extractor-check/burg.py`, the repository's own independent reading, with the ceiling a parameter:
  * resample to twice the ceiling (`resampleTo`, `dsp.ts`); pre-emphasis from 50 Hz; a Gaussian window 50 ms long (25 ms effective);
  * a 6.25 ms step; ten coefficients; roots kept between 50 Hz and the ceiling minus 50 Hz, sorted ascending.
  * 6.25 ms is a DESK DEFAULT: the step P0b's path ran at and the step the plan costed (Weenink 2015 uses 2.5 ms, Weenink 2023's form shows 5 ms).

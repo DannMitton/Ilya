@@ -10,7 +10,7 @@
  * the whole-buffer inter-pulse-interval CV and never reaches the extractor.
  *
  * `guard()` already finds the longest passing stretch of at least MIN_STABLE_S
- * (`guard.ts:3`, 1.5 s) and returns it as `segmentS` (`guard.ts:91`). Nothing used
+ * (`MIN_STABLE_S`, 1.5 s) and returns it as `segmentS`. Nothing used
  * it for the fry check. Now `runCapture` shows the detector and the extractor that
  * stretch instead of the whole buffer.
  *
@@ -22,7 +22,7 @@
  *     `detect()`;
  *   - the 300 Hz that `f1` must land within 30 Hz of is the resonator this file
  *     puts in the signal, not a value the extractor reported;
- *   - 1.5 s is `MIN_STABLE_S`, quoted from `guard.ts:3`.
+ *   - 1.5 s is `MIN_STABLE_S`, quoted from `guard.ts`.
  *
  * Control run, performed while this file was written, with the pre-N.80
  * `analyze.ts` swapped back in and this same fixture:
@@ -38,9 +38,9 @@ import { guard } from './guard';
 import { grade, runCapture } from './analyze';
 
 const SR = 48000;
-/** `guard.ts:3`. Quoted, not imported, so a silent move there fails a test here. */
+/** `MIN_STABLE_S` in `guard.ts`. Quoted, not imported, so a silent move there fails a test here. */
 const MIN_STABLE_S = 1.5;
-/** `guard.ts:4`, the four thresholds the guard tests a window against. Same rule. */
+/** `guard.ts`'s `T_` constants, the four thresholds the guard tests a window against. Same rule. */
 const T_FR1_CV = 0.08, T_FR2_CV = 0.12, T_ENVCORR = 0.92, T_RATE_CV = 0.25;
 /** The two resonances the fixture puts in the signal. A dark bass [u]. */
 const FR1 = 300, FR2 = 750, RESONATOR_BW = 80;
@@ -142,7 +142,7 @@ const rateWanderBuffer = buildBuffer(rateWanderIntervals(TOTAL_S, 0x9a1), TOTAL_
 
 describe('the fixture is what it claims to be, by arithmetic on its own schedule', () => {
 	it('gives the whole buffer an inter-pulse-interval CV above the detector 1.0 ceiling', () => {
-		// c5's threshold is `cv <= 1.0` (`detector.ts:100`). This number is the
+		// c5's threshold is in `detector.ts`. This number is the
 		// standard deviation over the mean of the schedule this file wrote.
 		expect(cv(twoPhase)).toBeGreaterThan(1.0);
 	});
@@ -300,7 +300,7 @@ describe('the guard says which of its four tests refused a take, and by how much
 	});
 
 	it('rides out on the capture outcome, which is what the console prints', () => {
-		// Confirmed, not assumed: `live.ts:684` stringifies the whole outcome, so
+		// Confirmed, not assumed: `live.ts` stringifies the whole outcome, so
 		// `diag` reaches the console only if it is reachable from here.
 		const out = runCapture(twoPhaseBuffer, SR, 'u', undefined, 'shipped');
 		if (out.outcome !== 'reading') throw new Error(`expected a reading, got ${out.outcome}`);

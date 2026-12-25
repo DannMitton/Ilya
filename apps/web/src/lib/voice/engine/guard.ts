@@ -1,3 +1,9 @@
+/**
+ * The stationarity guard: which stretch of a take is steady? It follows a coarse
+ * fR1 and fR2, the spectrum's shape, and the pulse rate from frame to frame, and
+ * names the longest stretch of at least `MIN_STABLE_S` in which all four hold.
+ * `analyze.ts` reads that stretch; the guard's own numbers are never a reading.
+ */
 import { mean, polesOf, resampleTo, round3, std, welchPSD, windowedPredictor } from './dsp';
 import { pulseEnvelope, pulsePeaks } from './pulses';
 
@@ -62,8 +68,7 @@ function adjacentCorrelations(envs: Float64Array[]): number[] {
 
 interface WindowStats { cv1: number; cv2: number; mincor: number; cvr: number; }
 
-/** The four quantities the guard tests. Arithmetic unchanged from the single
- *  boolean this replaced; `windowPasses` is now the same test read off these. */
+/** The four quantities the guard tests, on one window. */
 function measure(fr1: number[], fr2: number[], cor: number[], rates: number[], lo: number, hi: number): WindowStats {
 	const cv1 = cv(fr1.slice(lo, hi)), cv2 = cv(fr2.slice(lo, hi)), cvr = cv(rates.slice(lo, hi));
 	let mincor = 1;
@@ -72,7 +77,7 @@ function measure(fr1: number[], fr2: number[], cor: number[], rates: number[], l
 }
 
 /** Names of the tests this window failed. Written as negations so a NaN, which
- *  compares false against everything, counts as a failure exactly as it did. */
+ *  compares false against everything, counts as a failure. */
 function failedIn(m: WindowStats, frames: number): string[] {
 	const out: string[] = [];
 	if (frames < 2) out.push('frames');
@@ -96,9 +101,8 @@ function shown(x: number): number | null {
 }
 
 /**
- * What the guard measured on one window. N.80 step 2: the guard used to answer
- * yes or no, and a [u] take that came back `Provisional` said nothing about which
- * of the four tests refused it or by how much.
+ * What the guard measured on one window, for the capture log: which of the four
+ * tests refused it, and by how much.
  */
 interface GuardWindowDiag {
 	spanS: number;
@@ -129,9 +133,7 @@ export function guard(y: Float64Array, sr: number): GuardResult {
 		const [f1, f2] = coarseFormants(fr, sr);
 		fr1.push(f1); fr2.push(f2); envs.push(envBands(fr, sr)); rates.push(pulseRate(fr, sr));
 	}
-	// Under two frames there is no window to test and never was: `windowPasses`
-	// refused on `hi - lo < 2` and the sub-window loop could not run. Same verdict,
-	// stated up front so the diagnostic below can index `idx` safely.
+	// Under two frames there is no window to test.
 	if (nf < 2)
 		return {
 			reading: 'Provisional', fullWindow: false, segmentS: null, spanS: 0,

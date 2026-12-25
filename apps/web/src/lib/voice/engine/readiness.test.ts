@@ -25,7 +25,7 @@
  *   - Mutant A, `measureRoom` returns 20·log10 of the power ratio instead of
  *     10·log10 (the classic amplitude-versus-power slip).
  *   - Mutant B, `bandPower` returns 0 instead of null on a short buffer (the
- *     `detector.ts:24` shape, inventing a stand-in instead of abstaining).
+ *     `detector.ts` shape before item 1.4b, inventing a stand-in instead of abstaining).
  * The counts each produced are in the episode record.
  */
 

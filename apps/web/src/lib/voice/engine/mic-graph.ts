@@ -158,7 +158,7 @@ export class MicGraph {
 		return 'ready';
 	}
 
-	/** AudioWorklet tap, with a ScriptProcessorNode fallback. */
+	/** AudioWorklet tap, with a ScriptProcessorNode fallback. The worklet loads from a `blob:` address, which the site's `script-src` must allow (`vercel.json`). */
 	private async buildTap(ctx: AudioContext): Promise<AudioNode> {
 		if (typeof AudioWorkletNode === 'function' && ctx.audioWorklet) {
 			try {

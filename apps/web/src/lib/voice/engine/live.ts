@@ -1,85 +1,35 @@
 /**
- * Live CaptureSession: the real auditory input behind the capture screen.
+ * The live CaptureSession (`session.ts`): when to listen, what to keep, and when
+ * to measure. The microphone and its graph are `mic-graph.ts`; the samples are
+ * `take-buffer.ts`; the measuring is `analyze.ts` and `readiness.ts`.
  *
- * Implements the CaptureSession contract (session.ts; Phase 3a brief and
- * Kimi's review §2.2/§2.5, 2026-06-09) over getUserMedia and the §9 batch
- * core. The stub (stub.ts) drove this seam with timers; this class replaces
- * it behind the same interface, per the locked port order (wizard spec v1
- * §2, step 2, capture side).
+ * A TAKE (engine spec v1 §2)
+ *   1. Acquire the microphone, or go on with the one the visit holds open.
+ *   2. Listen: the detector reads the last 1.0 s every 250 ms. Only the last
+ *      2.0 s is kept, so a slow start cannot reach the 5 s recording ceiling.
+ *   3. A stable fry: onStableFry(), and the screen's 3.0 s bar begins. The 0.5 s
+ *      before it is kept, so about 3.5 s is recorded.
+ *   4. The sweep ends: outside a visit the microphone is released; 0.5 s is
+ *      trimmed from each end; the 2.5 s left goes to runCapture().
  *
- * Shape of a capture (engine spec v1 §2):
- *   1. Acquire the microphone with all voice processing disabled
- *      (echoCancellation, noiseSuppression, autoGainControl all off:
- *      processing designed for speech calls would smear the glottal pulses
- *      the Pulse-Register Detector reads).
- *   2. Listen. The detector (engine spec §3, eight conditions, all must
- *      pass) runs on the trailing 1.0 s of audio every 250 ms. While
- *      listening, only the trailing 2.0 s is retained, so a slow start can
- *      never overflow the 5 s recording ceiling.
- *   3. Stable fry confirmed -> onStableFry() (the second beat of the
- *      two-beat split; the capture screen starts its 3.0 s bar), and recording
- *      proper begins: the 0.5 s already buffered before the confirm is kept
- *      (the gate-settling window in the spec's §2 arithmetic) plus the
- *      3.0 s sweep, about 3.5 s recorded in all.
- *   4. Sweep ends -> the microphone is released immediately (tracks
- *      stopped, context closed: the mic indicator goes dark between
- *      captures), 500 ms is trimmed from each end (spec §2, the fixed
- *      trims), and the roughly 2.5 s interior (clearing the 2.0 s target)
- *      goes through runCapture(): structural checks, the post-hoc detector
- *      pass, then `grade()`.
+ * A READINESS RUN (wizard spec v1 §2 Phase 1)
+ *   1. Acquire the microphone, as above.
+ *   2. Let it settle, then bank one quiet second as the noise floor. onQuiet().
+ *   3. Wait READINESS_PREP_MS while the singer is counted in, and discard it.
+ *   4. Listen for exactly READINESS_CAPTURE_MS and keep the best window
+ *      (`fryCandidateRank`). It never ends early, because the wizard draws this
+ *      time as a bar.
+ *   5. Measure through readiness.ts. The rate check guides and never blocks
+ *      (spec §2, "flag, do not block"): a fry at 15 Hz gets a verdict. Only a
+ *      window in which nothing was heard is a failure.
  *
- * Shape of a readiness run (item 1.4a; wizard spec v1 §2 Phase 1), added
- * 2026-08-04 on Dann's Option A ruling. Same acquisition, different driver:
- *   1. Acquire the microphone exactly as above.
- *   2. Bank one quiet second, after a short settling discard, as the ambient
- *      noise floor. Then onQuiet(), and the wizard asks for the fry.
- *   3. Hold for READINESS_PREP_MS while the wizard counts the singer in, then
- *      discard that audio: a recording of someone reading a prompt is not a
- *      sample of their voice.
- *   4. Collect for exactly READINESS_CAPTURE_MS, running the same detector on
- *      the same trailing window every hop, and keep the best window seen
- *      (`fryCandidateRank`). A window is only a candidate at all once it
- *      carries something above the banked quiet second (E.26). **The run does
- *      not end early when the detector is satisfied**, because the wizard is
- *      drawing that window as a bar and a bar that empties early is worse than
- *      no bar. Only a window that never carried anything is an honest failure.
+ * A take gives up after 10 s without a stable fry, counted from the microphone
+ * being live so that a permission prompt costs the singer nothing. That, and a
+ * recording runCapture() judges not to be fry, are both EXTRACTION_FAILED: the
+ * list of codes is fixed (`errors.ts`), and `cause` says which it was.
  *
- *      Both of those came from walks rather than readings, on 2026-08-04, and
- *      the second came from Dann as a user rather than as an author. First: the
- *      detector accepted a window of his SILENT room, reported 23.1 Hz, and
- *      ended the run about a second after the prompt appeared, so the presence
- *      test in step 4 exists. Then, with that fixed, a real fry ended the run
- *      1.3 s after the prompt, and he wrote: *"It is too rapid. A new user will
- *      assume there was an error ... A human being will expect 3-5 seconds."*
- *      **The range check is still guidance and not gatekeeping** (spec §2 Phase
- *      1, "flag, do not block"): a fry at 15 Hz yields a verdict, not a failure,
- *      which is why rank 1 exists.
- *   5. Release the microphone, then measure through readiness.ts. No formant
- *      extraction and no vowel are involved at any point.
- *
- * Engineering decisions taken in this file (raised once at build time,
- * recorded in the handover):
- *   - AudioWorklet first, inlined as a Blob URL so this stays one file with
- *     no static-asset placement; ScriptProcessorNode fallback if the
- *     worklet path is unavailable (older Safari, restrictive CSP). Both are
- *     routed through a zero-gain node, so the microphone is never audible.
- *   - The AudioContext requests 48 kHz and falls back to the device
- *     default. The engine's FFT constants (4096-point, engine spec §5)
- *     assume 44.1/48 kHz; requesting 48 kHz keeps unusual device rates
- *     (96 kHz interfaces) from coarsening the bins.
- *   - A 10 s listening timeout, counted from mic-live so a permission
- *     prompt never eats it. No stable fry inside it resolves to
- *     EXTRACTION_FAILED with the last failed detector conditions carried in
- *     `cause`. Likewise a post-hoc 'reprompt' outcome (runCapture judged
- *     the recorded sample not-fry) maps to EXTRACTION_FAILED: the error
- *     vocabulary is locked (errors.ts, no invented codes), and the
- *     capture screen's default error cue reads honestly for both. Wiring
- *     the engine spec §3 re-prompt line ("...more like a sung tone than
- *     vocal fry...") to these cases is a copy decision, deferred to Dann.
- *   - Analysis (runCapture) runs on the main thread: one blocking call of
- *     roughly 100-300 ms at sweep end, after the arc has finished. If real
- *     devices show jank, moving it behind a Worker is a contained v1.x
- *     change; noted here, not built.
+ * runCapture() runs on the main thread, in one blocking call after the bar has
+ * finished. How long it blocks on a phone has not been measured.
  */
 
 import type { Vowel } from './types';
@@ -123,20 +73,11 @@ const QUIET_S = 1.0;
  * cap below is 2.0 s and this plus QUIET_S is 1.25 s.
  */
 const QUIET_SETTLE_S = 0.25;
-/*
- * The throwaway-fry step's two clocks live in `readiness.ts` so the wizard and
- * this driver read one source: READINESS_PREP_MS (the countdown, during which
- * nothing is collected) and READINESS_CAPTURE_MS (the fixed window that the
- * wizard draws as a bar). Their sum replaces the old ten-second listening
- * timeout, which was indeterminate and therefore undrawable.
- */
-
 export class LiveCaptureSession implements CaptureSession {
 	/** Which picker reads the take: `path` unless the address says `?measure=shipped` or `?measure=open` (`chart/measure-switch.ts`). */
 	constructor(private readonly picker: Picker = 'path') {}
-	/** Generation counter: every async continuation checks it, so a cancel
-	 * or a superseding start silences stale callbacks (same pattern as the
-	 * stub's `active` flag, extended to real async boundaries). */
+	/** Generation counter: every async continuation checks it, so a cancel or a
+	 * superseding start silences the callbacks of the run before. */
 	private gen = 0;
 	private active = false;
 	/** A visit is open (`openVisit()`): the stream and the context outlive a run. */
@@ -306,7 +247,7 @@ export class LiveCaptureSession implements CaptureSession {
 				this.quietTimer = null;
 			}
 			this.quietBuf = this.take.tail(want);
-			// The reference for every presence test below (E.26). Measured once
+			// The reference for every presence test in the ticks. Measured once
 			// here rather than per hop, because this buffer never changes again.
 			this.quietPower = bandPower(this.quietBuf, this.mic.sampleRate);
 			// Start the fry side from an empty buffer, so no ambient audio can
@@ -369,7 +310,7 @@ export class LiveCaptureSession implements CaptureSession {
 			'| dispersion', fmt(det.dispersion),
 			'| decay', fmt(det.decay),
 			'| flatness', det.flatness.toFixed(3),
-			// fmt() rather than toFixed(): snrDb is nullable since item 1.4b, and
+			// fmt() rather than toFixed(): snrDb is nullable and
 			// a null here means the device's sample rate collapsed the noise band.
 			'| snr', fmt(det.snrDb, 1), 'dB',
 			'|', det.accept ? 'ACCEPT' : 'refused: ' + det.failed.join(', '),
@@ -396,8 +337,7 @@ export class LiveCaptureSession implements CaptureSession {
 	/**
 	 * The readiness gate's listening tick. Deliberately NOT the capture gate:
 	 * it keeps every window that yielded an inter-pulse rate, so a fry outside
-	 * the 20-80 Hz band still produces a range verdict rather than a timeout.
-	 * An accepting window ends the run at once.
+	 * the 20-80 Hz band still produces a range verdict rather than a failure.
 	 */
 	private readinessTick(gen: number): void {
 		if (gen !== this.gen || !this.active) return;
@@ -409,11 +349,8 @@ export class LiveCaptureSession implements CaptureSession {
 		const y = this.take.tail(win);
 		const det = detect(y, this.mic.sampleRate);
 		this.lastFailed = det.failed;
-		// Is anything happening at all? (E.26.) The detector answers "at what
-		// rate", never "is there a voice", and on 2026-08-04 it answered the
-		// first question about a silent room and was believed. The room ratio
-		// is the instrument for the second question, and we already hold both
-		// sides of it here.
+		// The detector answers "at what rate", never "is there a voice"; the room
+		// ratio answers that.
 		const snr = roomSnrDb(this.quietPower, bandPower(y, this.mic.sampleRate));
 		const heard = classifyFryPresence(snr);
 		dbg(
@@ -423,15 +360,8 @@ export class LiveCaptureSession implements CaptureSession {
 			'| heard', heard === null ? 'n/a' : heard,
 			'|', det.accept ? 'ACCEPT' : 'refused: ' + det.failed.join(', ')
 		);
-		// Keep the best window seen, and DO NOT end the run early. The capture
-		// window is a fixed clock the wizard is drawing as a bar, so finishing
-		// the instant the detector is satisfied would empty the bar's meaning
-		// and take the step away from the singer mid-phonation. Ties go to the
-		// later window, which is why the comparison is >= rather than >.
-		//
-		// `heard === false` scores zero: that window is a second reading of the
-		// room. `heard === null` does not, because an unmeasurable ratio is not
-		// evidence of silence.
+		// Keep the best window and let the clock run out: the wizard draws it as a
+		// bar. A tie goes to the later window, hence >=.
 		const rank = fryCandidateRank(heard, det.rateHz, det.accept);
 		if (rank > 0 && rank >= this.fryRank) {
 			this.fryRank = rank;
@@ -439,7 +369,7 @@ export class LiveCaptureSession implements CaptureSession {
 		}
 	}
 
-	/** Release the microphone, then measure. Terminal for a readiness run. */
+	/** The listening is over: end the run, then measure. */
 	private finishReadiness(gen: number): void {
 		if (gen !== this.gen || !this.active) return;
 		const handlers = this.readinessHandlers;
@@ -467,7 +397,7 @@ export class LiveCaptureSession implements CaptureSession {
 		handlers?.onComplete(result);
 	}
 
-	/** Sweep over: release the microphone, trim, and run the §9 core. */
+	/** The sweep is over: end the run (which releases the microphone outside a visit), trim, and measure. */
 	private finish(gen: number, vowel: Vowel): void {
 		if (gen !== this.gen || !this.active) return;
 		const handlers = this.handlers;

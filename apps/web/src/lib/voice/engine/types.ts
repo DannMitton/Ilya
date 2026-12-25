@@ -2,8 +2,9 @@
  * Capture engine schema.
  *
  * Source of record: shane-extraction-engine-spec_v1_2026-06-09.md §1. These
- * types are shared by the calibration UI now and the analytical engine later,
- * so they live at the engine boundary rather than inside the capture component.
+ * types are STORED, in a singer's voice profile and in the voice file they save:
+ * a field may be added as optional, but never renamed, removed, or given a new
+ * meaning, and a value no code writes any more must still be readable.
  */
 
 import type { Pitch } from '@ilya/score-parser';
@@ -11,16 +12,9 @@ import type { Pitch } from '@ilya/score-parser';
 /**
  * The ten Russian sung vowels (Mitton 2020, Fig 4.2).
  *
- * N.115 MADE THE LIST A VALUE AND DERIVED THE TYPE FROM IT. Score markup's
- * closed state line reads "Voice: Dann · 10 of 10", and the denominator is
- * "how many vowels there are to sample". That number existed only inside
- * `CalibrationWizard.svelte`, as `ALL_VOWELS.length`; reading it from there
- * would make the drawer's state line depend on the ritual's own queue, which
- * is the wizard's to reorder. The ten belong to the domain, so they live where
- * the type is declared.
- *
- * The order the tour asks them in is `TOUR_ORDER` (`voice/chart/tour.ts`); this array
- * is the type's order and is only ever counted, never walked for display.
+ * The type is derived from the list, so the two cannot differ. This is Grayson's
+ * inventory order, and rows and lists follow it; the order the tour asks for them
+ * in is `TOUR_ORDER` (`chart/tour.ts`).
  */
 export const VOWELS = ['i', 'e', 'ɪ', 'ɨ', 'ɛ', 'a', 'ɑ', 'ʌ', 'o', 'u'] as const;
 
@@ -50,22 +44,19 @@ export interface CalibratedFormant {
 	 * unavailable), not an error. Orthogonal to `confidence` (signal
 	 * quality) by ruling. The verdict describes a reading and never changes
 	 * its status or its confidence (Dann 2026-11-13,
-	 * `docs/memory/PRODUCT.md:1269-1270`). Optional:
+	 * `docs/memory/PRODUCT.md`, "ILYA ENCOUNTERS THE VOICE AS IT IS"). Optional:
 	 * absent on values predating the guard and on derived/estimated values.
 	 */
 	plausibility?: 'plausible' | 'implausible' | 'unchecked';
 	/**
-	 * The singer kept a reading (Dann, 2026-09-28 15:38 to 15:40,
-	 * `brief-code-voice-intake-order-and-keep-reading_r1`, which first kept a
-	 * reading the guard judged implausible; since lane 67 the summary's note is on
-	 * an unstable take, `outside.ts`, and Keep quiets it). The field keeps its
-	 * name and now means "kept". A record of the singer's decision, not a derived
-	 * value (CONTRACT §6). The verdict, where one is stored, stays as it was, so
-	 * the record keeps both facts. A re-take is a new reading and carries no flag.
+	 * The singer kept a reading that a note had questioned (Dann, 2026-09-28 15:38
+	 * to 15:40). A record of the singer's decision, not a derived value (CONTRACT
+	 * §6); the verdict beside it stays as it was. Nothing sets it now, because an
+	 * unclear take is never stored (lane 162), but stored voices hold it.
 	 */
 	plausibilityOverride?: true;
 	/**
-	 * The singer chose "Use Ilya's estimate for now" for this reading (lane 67, Step 7; Dann 2026-11-13 15:13, `docs/memory/OPEN.md:3800`): [ɨ] only, at the summary,
+	 * The singer chose "Use Ilya's estimate for now" for this reading (lane 67, Step 7; Dann 2026-11-13 15:13): [ɨ] only, at the summary,
 	 * when a sung [ɨ] sits far from where the singer's [i] and [u] place it. The reading stays stored, and in the take record; `isSung`
 	 * (`voice/engine/sung.ts`) returns false for it, so every site (the count, the chart, INSIGHTS, the resolution) shows Ilya's estimate. A fresh take replaces the
 	 * reading object, so it carries no mark; an unclear re-take is not stored, so the reading and its mark stay.
@@ -78,19 +69,10 @@ export interface CalibratedFormant {
 	 */
 	picker?: 'shipped' | 'open' | 'path';
 	/**
-	 * Whether the room's noise floor could be measured for this sample (item
-	 * 1.4b; engine spec §3's c8 condition, `detector.ts`).
-	 *
-	 * Follows the `plausibility` precedent above exactly, and for the same
-	 * reason: `'unmeasured'` is a valid outcome, not an error, and it is
-	 * ORTHOGONAL to both `confidence` and `reading`. We can hear the singer
-	 * perfectly and still be unable to measure their room, which happens on any
-	 * device whose sample rate collapses the detector's noise band. Recording
-	 * it separately is what stops an unmeasurable floor from being reported to
-	 * a singer as a fault in their voice.
-	 *
-	 * Optional: absent on values predating item 1.4b, and on derived or
-	 * estimated values, which were never measured in a room at all.
+	 * Whether the take's noise floor could be measured (`detector.ts`, c8). Like
+	 * `unchecked`, `'unmeasured'` is a valid outcome and says nothing against the
+	 * reading: a device with a low sample rate has no band to measure it in.
+	 * Absent on older and on derived values.
 	 */
 	noiseFloor?: 'measured' | 'unmeasured';
 	/**

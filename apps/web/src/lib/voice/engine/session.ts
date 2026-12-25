@@ -4,21 +4,13 @@
  * Engine spec v1 §9 is a batch boundary: an AudioBuffer goes in, a
  * CalibratedFormant comes out. The v11 two-beat capture flow needs a live beat
  * that the batch signature does not carry, the "stable fry detected" moment that
- * starts the 3.0 s arc. This session wraps the §9 boundary (getUserMedia, the
- * Pulse-Register Detector, and the §9 extraction) and surfaces that beat.
+ * starts the 3.0 s arc. This session wraps the whole (getUserMedia, the
+ * Pulse-Register Detector, and the extraction) and surfaces that beat.
  *
- * Source: Phase 3a brief and Kimi's review §2.2 and §2.5 (2026-06-09). The
- * capture screen is written against this interface; the port injects a stub
- * implementation, and the real engine drops in behind the same interface later.
- *
- * WIDENED 2026-08-04 for item 1.4a, on Dann's Option A ruling
- * (`claude/e25-ruling-request-1.4a-contract.md`): the readiness gate needs a
- * noise-floor reading with no vowel involved and a fry-range result with no
- * formant extraction, and neither was expressible through `start()`. Rather
- * than stand up a second `getUserMedia` owner, the contract gains a readiness
- * mode, so one implementation keeps the microphone lifecycle, the abort and
- * teardown discipline of Kimi §2.5, and the typed error surface. The vowel
- * capture path below is unchanged.
+ * `live.ts` implements it over the microphone and `stub.ts` with timers (Phase 3a
+ * brief and Kimi's review §2.2 and §2.5, 2026-06-09). The readiness gate is a
+ * second mode of the same session, so that one class owns the microphone (Dann's
+ * Option A, 2026-08-04).
  */
 
 import type { Vowel, CalibratedFormant } from './types';
@@ -29,7 +21,7 @@ export interface CaptureHandlers {
 	/**
 	 * The second beat of the two-beat split: a stable M0 fry was confirmed, so
 	 * start the arc. A bare beat by design: the Pulse-Register Detector (engine
-	 * spec §3) is an eight-condition, all-must-pass binary gate, so it carries no
+	 * spec §3) is a yes-or-no gate, so it carries no
 	 * graded confidence at this instant. The graded reading confidence arrives on
 	 * onComplete in CalibratedFormant.confidence.
 	 */
@@ -37,8 +29,7 @@ export interface CaptureHandlers {
 	/**
 	 * Extraction complete. CalibratedFormant.reading already encodes the
 	 * captured or provisional outcome, which comes from the take's own evidence
-	 * alone. A velar-i far from where [i] and [u] place it does not change it
-	 * (Dann 2026-11-13).
+	 * alone (Dann 2026-11-13).
 	 */
 	onComplete(formant: CalibratedFormant): void;
 	onError(error: CaptureError): void;
@@ -103,7 +94,7 @@ export interface CaptureSession {
 	/** Ends the visit: silently supersedes any run, then releases the tracks and the context. Idempotent. */
 	closeVisit(): void;
 	/**
-	 * THE MICROPHONE STEP (lane 117, brief `brief-code-microphone-step_r2_2026-12-08.md` step 1). Asks for the microphone now, inside the
+	 * THE MICROPHONE STEP (`brief-code-microphone-step_r2_2026-12-08.md` step 1). Asks for the microphone now, inside the
 	 * Start tap, so the browser's prompt follows the tap and not the fry eight seconds later. No run starts: on success the stream is held
 	 * as a run's would be (kept inside a visit, released outside one) and `onReady` fires; on a failure `onError` fires with the same codes
 	 * a run reports (`MIC_PERMISSION_DENIED` above all). It supersedes any run in flight, and a `cancel()` before it settles ends it with
