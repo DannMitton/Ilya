@@ -42,8 +42,8 @@
  * by side where both made one, so a bar can carry `note` and `runs` together.
  */
 
-import type { NoteBase, Pitch, VocalLineEvent, ParsedScore } from '@ilya/score-parser';
-import type { Metre, Ratio } from '../omr/triplets';
+import { addFrac, frac, fracCompare, subFrac, ZERO, type Fraction, type NoteBase, type ParsedScore, type Pitch, type VocalLineEvent } from '@ilya/score-parser';
+import { compound, type Metre, type Ratio } from '../omr/triplets';
 import { durationFraction } from './correction';
 import { TUPLET_VALUES } from './entry';
 import type { BarToConfirm } from './bars-to-confirm';
@@ -76,34 +76,7 @@ export interface BarOffers {
 	rejected: string[];
 }
 
-interface Frac {
-	n: number;
-	d: number;
-}
-
-const gcd = (a: number, b: number): number => (b === 0 ? a : gcd(b, a % b));
-const frac = (n: number, d: number): Frac => {
-	const g = gcd(Math.abs(n), d) || 1;
-	return { n: n / g, d: d / g };
-};
-const add = (a: Frac, b: Frac): Frac => frac(a.n * b.d + b.n * a.d, a.d * b.d);
-const sub = (a: Frac, b: Frac): Frac => frac(a.n * b.d - b.n * a.d, a.d * b.d);
-const mul = (a: Frac, b: Frac): Frac => frac(a.n * b.n, a.d * b.d);
-const equal = (a: Frac, b: Frac): boolean => a.n * b.d === b.n * a.d;
-const ZERO: Frac = { n: 0, d: 1 };
-
-/** The whole-note value of a printed type, undotted, via the app's own table. */
-const valueOf = (base: NoteBase): Frac => {
-	const f = durationFraction(base, 0);
-	return { n: f.numerator, d: f.denominator };
-};
-const lengthOf = (base: NoteBase, dots: number): Frac => {
-	const f = durationFraction(base, dots);
-	return { n: f.numerator, d: f.denominator };
-};
-
-/** `triplets.ts:190`, copied: that file is being changed and is not imported from. */
-const compound = (metre: Metre): boolean => metre.beats % 3 === 0 && metre.beats >= 6;
+const equal = (a: Fraction, b: Fraction): boolean => fracCompare(a, b) === 0;
 
 /** The ratios a run may read as, by metre (see the header). */
 function ratiosFor(metre: Metre): Ratio[] {
@@ -131,8 +104,8 @@ export function offersForABar(score: Pick<ParsedScore, 'measures' | 'vocalLine'>
 		rejected.push(`bar ${bar.number}: an event has no length, so the bar cannot be summed`);
 		return none();
 	}
-	const lens: Frac[] = events.map((e) => frac(e.duration.fraction.numerator, e.duration.fraction.denominator));
-	const total = lens.reduce(add, ZERO);
+	const lens: Fraction[] = events.map((e) => frac(e.duration.fraction.numerator, e.duration.fraction.denominator));
+	const total = lens.reduce(addFrac, ZERO);
 	const expected = frac(metre.beats, metre.beatType);
 
 	// ── Kind 1: one note's length ────────────────────────────────────
@@ -151,7 +124,7 @@ export function offersForABar(score: Pick<ParsedScore, 'measures' | 'vocalLine'>
 		if (rung >= 0 && rung + 1 < TUPLET_VALUES.length) tries.push({ index, what: 'longer', to: TUPLET_VALUES[rung + 1], dots });
 		if (rung > 0) tries.push({ index, what: 'shorter', to: TUPLET_VALUES[rung - 1], dots });
 		for (const t of tries) {
-			if (equal(add(sub(total, lens[index]), lengthOf(t.to, t.dots)), expected)) fits.push(t);
+			if (equal(addFrac(subFrac(total, lens[index]), durationFraction(t.to, t.dots)), expected)) fits.push(t);
 		}
 	});
 	const describe = (c: Candidate): string => `${c.what} event ${c.index} (${name(events[c.index])}) to ${c.to}${'.'.repeat(c.dots)}`;
@@ -170,35 +143,36 @@ export function offersForABar(score: Pick<ParsedScore, 'measures' | 'vocalLine'>
 	// ── Kind 2: a tuplet ─────────────────────────────────────────────
 	interface Run extends Omit<OfferedRun, 'label'> {
 		/** What the bar's length changes by if this run is read as a tuplet. */
-		delta: Frac;
-		span: Frac;
-		at: Frac;
+		delta: Fraction;
+		span: Fraction;
+		at: Fraction;
 	}
 	const eligible = (e: VocalLineEvent): boolean => !e.duration.tuplet && e.duration.dots === 0;
-	const starts: Frac[] = [];
+	const starts: Fraction[] = [];
 	let clock = ZERO;
 	for (const len of lens) {
 		starts.push(clock);
-		clock = add(clock, len);
+		clock = addFrac(clock, len);
 	}
 
 	// A whole number of spans from the bar's start, so the run straddles no beat.
-	const aligned = (at: Frac, span: Frac): boolean => (at.n * span.d) % (at.d * span.n) === 0;
+	const aligned = (at: Fraction, span: Fraction): boolean => (at.numerator * span.denominator) % (at.denominator * span.numerator) === 0;
 	const shaped: Run[] = [];
 	for (const ratio of ratiosFor(metre)) {
 		for (let i = 0; i + ratio.n <= events.length; i++) {
 			const slice = events.slice(i, i + ratio.n);
 			const base = slice[0].duration.base;
 			if (!slice.every((e) => eligible(e) && e.duration.base === base)) continue;
-			const span = mul(valueOf(base), frac(ratio.m, 1));
-			const written = slice.reduce((s, _e, k) => add(s, lens[i + k]), ZERO);
-			shaped.push({ start: i, n: ratio.n, ratio, span, at: starts[i], delta: sub(span, written) });
+			const value = durationFraction(base, 0);
+			const span = frac(value.numerator * ratio.m, value.denominator);
+			const written = slice.reduce((s, _e, k) => addFrac(s, lens[i + k]), ZERO);
+			shaped.push({ start: i, n: ratio.n, ratio, span, at: starts[i], delta: subFrac(span, written) });
 		}
 	}
 	shaped.sort((a, b) => a.start - b.start || a.n - b.n);
 	const runs = shaped.filter((r) => aligned(r.at, r.span));
 
-	const single = runs.filter((r) => equal(add(total, r.delta), expected));
+	const single = runs.filter((r) => equal(addFrac(total, r.delta), expected));
 	let offeredRuns: OfferedRun[] | undefined;
 	if (single.length === 1 || single.length === 2) {
 		offeredRuns = single.map((r, k) => ({ label: k === 0 ? 'A' : 'B', start: r.start, n: r.n, ratio: r.ratio }));
@@ -207,7 +181,7 @@ export function offersForABar(score: Pick<ParsedScore, 'measures' | 'vocalLine'>
 	} else {
 		// One run at a time. Say so where two runs together would have fitted.
 		const pair = runs.some((a) =>
-			shaped.some((b) => b.start >= a.start + a.n && aligned(add(b.at, a.delta), b.span) && equal(add(add(total, a.delta), b.delta), expected)),
+			shaped.some((b) => b.start >= a.start + a.n && aligned(addFrac(b.at, a.delta), b.span) && equal(addFrac(addFrac(total, a.delta), b.delta), expected)),
 		);
 		if (pair) rejected.push('the bar fits only under two tuplet runs together, so no tuplet is offered');
 	}
