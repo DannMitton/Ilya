@@ -152,7 +152,7 @@ export function barOfWindow(measures: readonly string[], w: MetreSeen): number |
 }
 
 /** What witness 5 needs of one joined bar. */
-export interface BarFacts {
+interface BarFacts {
 	len: Q;
 	notes: number;
 	/** The bar ends at or holds a double bar line or a repeat. */
@@ -315,7 +315,7 @@ export function sameBeat(lab: string, len: Q, printedLower: number | null): stri
 }
 
 /** What `settleMetres` weighs on one bar of the join, as it now stands. */
-export interface BarStanding extends BarFacts {
+interface BarStanding extends BarFacts {
 	/** The metre the bar runs in. */
 	lab: string | null;
 	/** The other staves' length (`agreed`). */

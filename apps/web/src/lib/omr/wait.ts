@@ -24,7 +24,7 @@ import type { LinePart } from '$lib/components/progress-line';
 import { DOWNLOAD_STEP_MAX } from './model-bytes';
 
 /** The step under way, named on the line under the bar. */
-export type WaitStep = 'download' | 'staves' | 'staff' | 'words' | 'metre';
+type WaitStep = 'download' | 'staves' | 'staff' | 'words' | 'metre';
 type Tail = 'words' | 'metre';
 
 /** The measured share of a page's time per homr-web stage (see the head of this file). */

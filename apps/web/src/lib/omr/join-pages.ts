@@ -459,7 +459,7 @@ function notesAt(xs: readonly number[], x: number): number {
 }
 
 /** What the time-signature reader saw on each page, in the order of `pages` (null where it read nothing), and where the join says what it did. */
-export interface SeenMetres {
+interface SeenMetres {
 	pages: readonly (readonly MetreSeen[] | null)[];
 	log?: string[];
 }

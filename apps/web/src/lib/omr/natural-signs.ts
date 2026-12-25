@@ -56,7 +56,7 @@ const CLEF_STEP: Record<string, number> = { G: 4 * 7 + 4, F: 3 * 7 + 3, C: 4 * 7
 const SIGN_INK = 170;
 
 /** One note as the MusicXML writes it, with its place on the page. */
-export interface PitchedNote {
+interface PitchedNote {
 	/** Its ordinal among the notes of the first part, rests counted, as `writeLyrics` counts. */
 	ordinal: number;
 	step: number;

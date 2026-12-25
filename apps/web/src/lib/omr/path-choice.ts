@@ -35,7 +35,7 @@ export interface GpuLike {
 }
 
 /** What the browser answered when asked for an adapter. */
-export interface AdapterProbe {
+interface AdapterProbe {
 	/** `navigator.gpu` exists. */
 	hasGpu: boolean;
 	/** The adapter, or null when the browser granted none. */

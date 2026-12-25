@@ -10,6 +10,7 @@ import type { FrameTransform } from './underlay-frame';
 import { kindOf, type Seat } from './underlay-seat';
 import { applyUnderlay } from './underlay-song';
 import { sewWords, sewWordsAndLeftOut, writeLyrics } from './underlay-words';
+import { noStats } from './underlay-tally';
 
 /** A seat made by hand, as `underlay-words.test.ts` makes one; `far` set where the alignment left it out as FAR. */
 function seat(text: string, note: number | null = null, far = false): Seat {
@@ -117,7 +118,7 @@ describe('seatPage records the words it leaves out', () => {
 const xml = (bars: number) => `<score-partwise><part id="P1">${Array.from({ length: bars }, (_, i) => `<measure number="${i + 1}"><note><pitch/></note><note><pitch/></note></measure>`).join('')}</part></score-partwise>`;
 const pianoAlone = (bars: number) => `<score-partwise><part id="P1"><staves>2</staves>${Array.from({ length: bars }, (_, i) => `<measure number="${i + 1}"><note><pitch/><staff>2</staff></note></measure>`).join('')}</part></score-partwise>`;
 const withPiano = (bars: number) => `<score-partwise><part id="P1">${Array.from({ length: bars }, (_, i) => `<measure number="${i + 1}"><note><pitch/></note></measure>`).join('')}</part><part id="P2"><staves>2</staves><measure number="1"><note><pitch/><staff>2</staff></note></measure></part></score-partwise>`;
-const statsOf = (): UnderlayPage['stats'] => ({ systems: 1, banded: 1, rows: 1, russianRows: 1, systemsRussian: 1, fallback: 0, tokens: 1, units: 1, cuts: { cut: 0, whole: 1, mismatched: 0 }, seated: 1, unseated: 0, words: 1, known: 1, clitics: { folded: 0, left: 0, ownNote: 0 }, dropped: { vowelless: 0, stray: 0 }, extenders: { extender: 0, joint: 0, longDash: 0, marked: 0 }, inkBands: [], skippedNotes: { grace: 0, chord: 0, wouldSkip: { cue: 0, voice2: 0 } }, vowelBoxes: { placed: 0, fallbackNoMatch: 0, fallbackNoVowel: 0 }, counted: { ownNote: [], manyVowels: { cut: [], merged: [] }, perSystem: [], breaches: [] }, letterRepairs: [] });
+const statsOf = () => noStats(1);
 const pageOf = (texts: string[], carried?: UnderlayPage['carried']): UnderlayPage => ({
 	systems: [{ written: true, bars: [1, 2], why: null }],
 	words: texts.map((text, i) => ({ syllables: [{ note: i, text, syllabic: 'single' as const, sustained: false }] })),

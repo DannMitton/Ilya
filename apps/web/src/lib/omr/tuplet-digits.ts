@@ -23,7 +23,7 @@ export interface MarkMask {
 }
 
 /** What a mark looks like to the reader. */
-export interface MarkFeatures {
+interface MarkFeatures {
 	holes: number;
 	/** log(height / width). */
 	aspect: number;
@@ -174,7 +174,7 @@ const MAX_DISTANCE = 0.6;
 export const MIN_MARGIN = 1.8;
 
 /** What the reader makes of one mark. */
-export interface DigitRead {
+interface DigitRead {
 	/** The digit read, or null. */
 	digit: string | null;
 	/** The nearest known mark's answer and distance, and the nearest non-digit's distance. */

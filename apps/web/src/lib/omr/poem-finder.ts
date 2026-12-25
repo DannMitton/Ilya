@@ -18,7 +18,7 @@ import { levelPage } from './underlay-photo';
 import { describeError } from './underlay-reader';
 
 /** A block's place on its page, cut out as a picture. */
-export interface PoemPicture extends Pick<Block, 'lines' | 'stanzas'> {
+interface PoemPicture extends Pick<Block, 'lines' | 'stanzas'> {
 	image: Blob;
 }
 
@@ -75,7 +75,7 @@ export async function findPoem(
 }
 
 /** The real `look`: the page drawn small, its blocks found, and each cut out of the page at its full size. */
-export async function lookInBrowser(page: Blob, staves: readonly StaffBoxLike[] | null): Promise<PoemPicture[]> {
+async function lookInBrowser(page: Blob, staves: readonly StaffBoxLike[] | null): Promise<PoemPicture[]> {
 	const strips = freeStrips(staves);
 	if (strips.length === 0) return [];
 	const bitmap = await createImageBitmap(page);

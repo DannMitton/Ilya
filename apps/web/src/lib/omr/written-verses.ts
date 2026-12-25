@@ -118,7 +118,7 @@ export function verseBlocks(systems: readonly KeptSystem[], labels: ReadonlyMap<
 	return out;
 }
 
-export interface Folded {
+interface Folded {
 	xml: string;
 	systems: KeptSystem[];
 	/** One line for the console; null where the song has no labelled verses. */

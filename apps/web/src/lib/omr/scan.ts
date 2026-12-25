@@ -27,7 +27,7 @@ export { readingWait };
 export { readPhoto } from './underlay-recognize';
 
 /** A read, with the page pictures it was made from (none where a page could not be drawn, or a test gave none). */
-export type ScanRead = OmrReadResult & { images?: readonly Blob[] };
+type ScanRead = OmrReadResult & { images?: readonly Blob[] };
 
 /** The error of a PDF whose printed signs this browser could not draw (`reader/pdf-fonts-drawn.ts`): no page of it is read. */
 export const SIGNS_UNDRAWN = 'signs_undrawn';

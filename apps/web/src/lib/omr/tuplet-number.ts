@@ -57,7 +57,7 @@ export interface Candidate {
 }
 
 /** What was looked at and what it gave, for the console and the tests. */
-export interface Looked {
+interface Looked {
 	/** The number printed, or null (none, or none clearly). */
 	number: number | null;
 	space: number | null;
@@ -478,7 +478,7 @@ export function isThree(shape: Shape, heightInSpaces: number): boolean {
 }
 
 /** A number read over notes: n, the space m where the page prints a ratio (n:m), and where it stands (its centre). */
-export interface ReadNumber {
+interface ReadNumber {
 	n: number;
 	m: number | null;
 	x: number;
@@ -486,7 +486,7 @@ export interface ReadNumber {
 }
 
 /** What the page shows over a bar's notes. */
-export interface OverNotes {
+interface OverNotes {
 	/** The numbers read, each clearly. */
 	numbers: ReadNumber[];
 	/** The centres of every mark there the size of a numeral, whatever it reads as. */

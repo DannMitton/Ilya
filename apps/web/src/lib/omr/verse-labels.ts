@@ -49,7 +49,7 @@ export function isSetApart(row: RowLayout, words: readonly WordBox[], middle: nu
 }
 
 /** A rectangle of a page, in fractions of it. */
-export interface MarginBox {
+interface MarginBox {
 	x0: number;
 	x1: number;
 	y0: number;

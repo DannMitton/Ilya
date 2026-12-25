@@ -61,7 +61,7 @@ function notRussianAt(word: string, i: number): boolean {
 }
 
 /** One letter changed (`to`), or taken out (`to` is ''), in a token of the row. */
-export interface LetterRepair {
+interface LetterRepair {
 	from: string;
 	to: string;
 	token: number;

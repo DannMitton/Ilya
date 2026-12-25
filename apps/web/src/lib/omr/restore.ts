@@ -21,7 +21,7 @@ import type { SongSource } from '$lib/library/types';
 import type { SourceBytes } from '$lib/library/driver';
 
 
-export type ScanKind = 'image' | 'pdf';
+type ScanKind = 'image' | 'pdf';
 
 export type Restored =
 	| {

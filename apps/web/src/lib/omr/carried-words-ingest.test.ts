@@ -18,6 +18,7 @@ import { markCarriedWords, markNoteless } from './carried-words';
 import { seatPage, type PageLayout, type RowLayout, type Seams, type UnderlayPage, type WordBox } from './underlay-page';
 import { writeLyrics } from './underlay-words';
 import { setMiscField } from './misc-field';
+import { noStats } from './underlay-tally';
 import { musicxmlParser } from '../score/ingestion/parse-score.support';
 
 const ingestDeps = { scoreReader: { convert: async () => { throw new Error('not reached'); }, dispose: () => {} }, musicxmlParser } as unknown as IngestDeps;
@@ -174,7 +175,7 @@ describe('the place holds through the arrival\'s deal', () => {
 describe('the place holds through the join', () => {
 	const fixture = (name: string) => readFileSync(new URL(`./fixtures/${name}.musicxml`, import.meta.url), 'utf8');
 	const word = (note: number, text: string) => ({ syllables: [{ note, text, syllabic: 'single' as const, sustained: false }] });
-	const stats = { systems: 1, banded: 1, rows: 1, russianRows: 1, systemsRussian: 1, fallback: 0, tokens: 1, units: 1, cuts: { cut: 0, whole: 1, mismatched: 0 }, seated: 1, unseated: 0, words: 1, known: 1, clitics: { folded: 0, left: 0, ownNote: 0 }, dropped: { vowelless: 0, stray: 0 }, extenders: { extender: 0, joint: 0, longDash: 0, marked: 0 }, inkBands: [], skippedNotes: { grace: 0, chord: 0, wouldSkip: { cue: 0, voice2: 0 } }, vowelBoxes: { placed: 0, fallbackNoMatch: 0, fallbackNoVowel: 0 }, counted: { ownNote: [], manyVowels: { cut: [], merged: [] }, perSystem: [], breaches: [] }, letterRepairs: [] } as UnderlayPage['stats'];
+	const stats = noStats(1);
 	const pageOf = (xml: string, texts: string[], carried?: UnderlayPage['carried']): UnderlayPage => {
 		const notes = voiceNotes(xml).filter((n) => !n.rest);
 		return { systems: [{ written: true, bars: [1, 1], why: null }], words: texts.map((t, i) => word(notes[i].ordinal, t)), ...(carried ? { carried } : {}), stats, ms: { prepare: 0, read: 0, seat: 0 } };

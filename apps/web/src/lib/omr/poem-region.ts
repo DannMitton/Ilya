@@ -43,16 +43,16 @@ export interface Block {
 }
 
 /** A poem has this many lines or more. */
-export const MIN_LINES = 4;
+const MIN_LINES = 4;
 /** A strip shorter than this share of the page is not looked at: four lines of a poem need about a tenth. */
-export const MIN_STRIP = 0.08;
+const MIN_STRIP = 0.08;
 /** What a system reaches past its staves, in staff spaces: tempo words and high notes over it, two lines of words under it. */
-export const REACH_OVER = 4;
-export const REACH_UNDER = 7;
+const REACH_OVER = 4;
+const REACH_UNDER = 7;
 /** More than this share of lines with a numeral is a list. */
-export const MAX_NUMBERED = 0.3;
+const MAX_NUMBERED = 0.3;
 /** The most of a block's words the dictionary may not know. Stricter than the photograph's guard (`ocr-guard.ts`): nobody asked for this poem. */
-export const MAX_UNKNOWN = 0.4;
+const MAX_UNKNOWN = 0.4;
 /** A poem's lines hold at least this many words of three letters or more, on average. */
 export const MIN_WORDS = 1.5;
 /** Two lines share a left edge within this much of a line's height. */

@@ -53,7 +53,7 @@ export async function cutBandStrip(page: Blob, band: BandFractions): Promise<Str
 	}
 }
 
-export interface StripMeasure {
+interface StripMeasure {
 	page: number;
 	system: number;
 	/** The system took words (`why` null) or not. */
@@ -64,12 +64,12 @@ export interface StripMeasure {
 	cutMs: number;
 }
 
-export interface PageMeasure {
+interface PageMeasure {
 	page: number;
 	renderMs: number;
 }
 
-export interface StripsMeasured {
+interface StripsMeasured {
 	pages: PageMeasure[];
 	strips: StripMeasure[];
 	/** (b): the strips of the systems that took no words, in bytes, per page and over the song. */

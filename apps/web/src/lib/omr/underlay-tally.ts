@@ -91,7 +91,8 @@ export interface SeatedRow {
 	dashes: { entries: readonly DashEntry[]; refusedRuns: readonly DashRun[] };
 }
 
-const noStats = (systems: number): UnderlayStats => ({
+/** A page's counts before any row is read. */
+export const noStats = (systems: number): UnderlayStats => ({
 	systems,
 	banded: 0,
 	rows: 0,
