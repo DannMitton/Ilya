@@ -563,10 +563,11 @@ export function applyCorrections(
 	};
 	const standsAsGrace = madeGrace;
 	/* An entry the singer made in the gap after a READ grace note hangs on that grace note's id, which is in no line: it
-	   stands where the grace note stands, before its principal (after it, for an after-grace), seated in the principal's bar. */
+	   stands where the grace note stands, before its principal (after it, for an after-grace), seated in the principal's bar.
+	   A grace note the singer deleted keeps its place here, so what they entered after it stands, as it does after any deleted note. */
 	const readGraces = new Map<string, { before: GraceNote[]; after: GraceNote[] }>();
 	for (const g of graceNotes ?? []) {
-		if (map[g.id]?.deleted || map[g.id]?.grace === 'none') continue;
+		if (map[g.id]?.grace === 'none' && !map[g.id]?.deleted) continue;
 		const e = readGraces.get(g.principalId) ?? { before: [], after: [] };
 		(g.after ? e.after : e.before).push(g);
 		readGraces.set(g.principalId, e);
@@ -603,9 +604,9 @@ export function applyCorrections(
 		);
 		for (const id of ids) {
 			const c = map[id];
-			if (!c || c.deleted) continue;
-			// N.187: a hand-added grace note is not in the line; what hangs on it still is.
-			if (standsAsGrace(c)) {
+			if (!c) continue;
+			// One the singer deleted, or made a grace note (N.187), is not in the line; what they entered after it still is.
+			if (c.deleted || standsAsGrace(c)) {
 				emitEntered(id, anchor, depth + 1);
 				continue;
 			}
@@ -615,19 +616,26 @@ export function applyCorrections(
 		}
 	};
 
+	/** A grace note made a full note, and what the singer entered after it. */
+	const emitFull = (g: GraceNote, host: VocalLineEvent): void => {
+		const ev = asEvent(g, host);
+		out.push(ev);
+		emitEntered(g.id, ev, 0);
+	};
+
 	emitEntered(HEAD, null, 0);
 	for (const ev of vocalLine) {
 		const c = map[ev.id];
 		const standing = !c || !(c.deleted || standsAsGrace(c));
 		const mine = madeFull.get(ev.id);
 		if (standing) {
-			for (const g of [...carried, ...(mine?.before ?? [])]) out.push(asEvent(g, ev));
+			for (const g of [...carried, ...(mine?.before ?? [])]) emitFull(g, ev);
 			carried = [];
 			for (const g of readGraces.get(ev.id)?.before ?? []) emitEntered(g.id, stubAt(ev), 0);
 		} else if (mine) carried.push(...mine.before, ...mine.after);
 		if (!c) {
 			out.push(ev);
-			if (mine) for (const g of mine.after) out.push(asEvent(g, ev));
+			if (mine) for (const g of mine.after) emitFull(g, ev);
 			emitEntered(ev.id, ev, 0);
 			for (const g of readGraces.get(ev.id)?.after ?? []) emitEntered(g.id, ev, 0);
 			continue;
@@ -644,10 +652,13 @@ export function applyCorrections(
 			continue;
 		}
 		out.push(amend(ev, c));
-		if (mine) for (const g of mine.after) out.push(asEvent(g, ev));
+		if (mine) for (const g of mine.after) emitFull(g, ev);
 		emitEntered(ev.id, ev, 0);
 		for (const g of readGraces.get(ev.id)?.after ?? []) emitEntered(g.id, ev, 0);
 	}
+	// No later note stands to take them: they close the line where the last note was.
+	const last = vocalLine[vocalLine.length - 1];
+	if (last) for (const g of carried) emitFull(g, last);
 	return reflowOnsets(vocalLine, out, map);
 }
 

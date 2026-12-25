@@ -63,8 +63,8 @@ function sequence(read: readonly GraceNote[] | undefined, map: CorrectionMap, re
 	}
 	/* Where an item's place is, for an insertion: after the nearest item before it in the READ that still stands in `seq`, or at the head. */
 	const readOrder = readLine.map((e) => e.id);
-	const insertAt = (anchorId: string | null): number => {
-		if (anchorId === null) return 0;
+	const insertAt = (anchorId: string | null, depth = 0): number => {
+		if (anchorId === null || depth > 512) return 0;
 		const here = seq.findIndex((x) => x.id === anchorId);
 		if (here >= 0) {
 			let i = here + 1;
@@ -72,10 +72,19 @@ function sequence(read: readonly GraceNote[] | undefined, map: CorrectionMap, re
 			while (i < seq.length && seq[i].grace?.read?.after && seq[i].grace?.read?.principalId === anchorId) i++;
 			return i;
 		}
+		// An entry the singer deleted: where the entry it followed stands.
+		const entered = map[anchorId]?.entered;
+		if (entered) return insertAt(entered.after, depth + 1);
+		// A read grace note they deleted: before its principal, where that stands and the grace note led into it; else after it.
+		const gone = readGrace.get(anchorId);
+		if (gone) {
+			const at = gone.after ? -1 : seq.findIndex((x) => x.id === gone.principalId);
+			return at >= 0 ? at : insertAt(gone.principalId, depth + 1);
+		}
 		const r = readOrder.indexOf(anchorId);
 		for (let k = r - 1; k >= 0; k--) {
 			const at = seq.findIndex((x) => x.id === readOrder[k]);
-			if (at >= 0) return insertAt(readOrder[k]);
+			if (at >= 0) return insertAt(readOrder[k], depth + 1);
 		}
 		return 0;
 	};
