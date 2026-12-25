@@ -68,12 +68,7 @@ export function toggleMelisma(
 	let base = map;
 	let displaced: Pairing[] = [];
 	if (current?.kind === 'syllable') {
-		const at = eventIds.indexOf(eventId);
-		if (at !== -1) {
-			const shifted = shiftToEndOfLyric(map, eventIds, at, 'forward');
-			base = shifted.map;
-			displaced = shifted.displaced;
-		}
+		({ map: base, displaced } = shiftToEndOfLyric(map, eventIds, eventIds.indexOf(eventId), 'forward'));
 	}
 	return { map: { ...base, [eventId]: { kind: 'melisma' } }, set: true, displaced };
 }
