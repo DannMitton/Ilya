@@ -263,11 +263,8 @@ export function computePalatalization(input: PalInput): PalMap {
       if (cls.has(nx)) reason = 'regressive-homorganic';
       else if (LABIALS.has(c) && LABIAL_FULL_CLUSTER.has(nx)) reason = 'regressive-full-cluster';
       else { soft = false; reason = VELARS.has(c) ? 'blocked-velar' : 'blocked-labial'; }
-    } else if (c === 'т' || c === 'д' || c === 'с' || c === 'з') {
+    } else { // т, д, с, з: every other consonant was decided in pass 1 or by a branch before this one
       reason = DP_DIFFERS.has(nx) ? 'regressive-dental-dp-differs' : 'regressive-dental';
-    } else {
-      soft = false;
-      reason = 'no-soft-follower';
     }
     // The prefix boundary (p. 249): not crossed, unless the same consonant stands on both sides.
     // A dental before a soft dental crosses it too: отсюда /ɑtʲ ˈsʲu dɑ/, подсевать (p. 238), отзимовать (p. 221); Dann 2026-12-18.
