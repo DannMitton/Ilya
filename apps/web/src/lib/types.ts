@@ -12,6 +12,7 @@ import type {
   EngineConfig,
 } from '@ilya/phonology';
 import type { DisplayLogEntry } from '@ilya/blurb';
+import type { BoundarySource, RightBoundary } from '@ilya/phonology';
 import type { UserStressSource } from './stress-source';
 import type { GlossLanguage, DictionaryEntry } from '@ilya/dictionary';
 
@@ -126,10 +127,10 @@ export interface WordStackData {
   /** True if word contains ё. */
   hasYo: boolean;
 
-  /** Right boundary type: hard, soft, clitic. */
-  rightBoundary: string | null;
-  /** How boundary was determined: auto, punctuation, user. */
-  boundarySource: string | null;
+  /** What stands after the word. */
+  rightBoundary: RightBoundary;
+  /** Who set it. */
+  boundarySource: BoundarySource;
 
   /** Part of speech from dictionary lookup. */
   pos: string;

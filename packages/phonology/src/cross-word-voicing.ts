@@ -8,13 +8,18 @@ import { affricatePrepositionFinal, mergeSibilants } from './sibilant-merger';
 import { finishBog, initialPastV, keepsVoicingAtBoundary4 } from './voicing-rule2';
 import { applyFinalDevoicing, sonorantIPA, voicedToVoiceless, voicelessToVoiced } from './word-voicing';
 
+/** What stands after a word: `clitic` binds it to the next, `soft` lets the two meet, and `hard` keeps them apart. */
+export type RightBoundary = 'hard' | 'soft' | 'clitic';
+/** Who set that boundary: the singer, Ilya's own reading, the punctuation, or the score. */
+export type BoundarySource = 'user' | 'auto' | 'punctuation' | 'score';
+
 /** Word object for cross-word assimilation */
 export interface BoundaryWord {
   cyrillic: string;
   ipaSurface: string;
   ipaUnderlying: string;
-  rightBoundary: 'hard' | 'soft' | 'clitic';
-  boundarySource: 'user' | 'auto' | 'punctuation' | 'score';
+  rightBoundary: RightBoundary;
+  boundarySource: BoundarySource;
   skipFinalDevoicing: boolean;
   cleanWord?: string; isProclitic?: boolean; retainedVoicing?: boolean;
   [key: string]: any;

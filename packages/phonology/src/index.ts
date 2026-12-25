@@ -52,7 +52,7 @@ export type {
   SpecialClusterInfo,
 } from './engine';
 export type { CliticEntry } from './clitic-data';
-export type { BoundaryWord } from './cross-word-voicing';
+export type { BoundarySource, BoundaryWord, RightBoundary } from './cross-word-voicing';
 
 // Palatalization map with reasons, prefix boundary, lexical exceptions (row 175)
 export { computePalatalization, softAt, softnessOfReason, SOFT_REASONS, HARD_REASONS } from './palatalization';

@@ -18,7 +18,7 @@ import {
 } from '@ilya/phonology';
 import type {
   EngineConfig,
-  TranscriptionLogEntry, TranscriptionResult,
+  BoundarySource, RightBoundary, TranscriptionLogEntry, TranscriptionResult,
   SyllableData,
   ProcliticPosition,
 } from '@ilya/phonology';
@@ -98,8 +98,8 @@ interface PreTranscribeWord {
   preReformSource: string | null;
   yoSource: string | null;
   hasYo: boolean;
-  rightBoundary: 'hard' | 'soft' | 'clitic';
-  boundarySource: 'user' | 'auto' | 'punctuation' | 'score';
+  rightBoundary: RightBoundary;
+  boundarySource: BoundarySource;
   /** Engine's original stress (before any user override). */
   originalStress: number;
   /** Engine's original stress source (before any user override). */
@@ -138,8 +138,8 @@ interface TranscribedWord {
    * else in the pipeline reads it, so the placeholder itself is never observed. */
   ipaSurface: string;
   skipFinalDevoicing: boolean;
-  rightBoundary: 'hard' | 'soft' | 'clitic';
-  boundarySource: 'user' | 'auto' | 'punctuation' | 'score';
+  rightBoundary: RightBoundary;
+  boundarySource: BoundarySource;
   ipaContent?: string;
   ipaDisplay?: string;
   ipaReconstituted?: string;

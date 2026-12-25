@@ -26,8 +26,9 @@
  *
  * The conjunction и is unstressed (p. 103 /ˌbrɑt ɨ .../, p. 254 /... nɑs i ˈvʲi .../), unless the singer stresses it.
  *
- * This file imports nothing from the engine; `engine.ts` is at its line ceiling (`scripts/ratchets.json`).
+ * This file imports one type and no code; `engine.ts` is at its line ceiling (`scripts/ratchets.json`).
  */
+import type { RightBoundary } from './cross-word-voicing';
 
 /** Consonant symbols the engine prints without a palatalization mark that are hard. [j] and [ɲ] are soft. */
 const HARD_CONSONANTS: ReadonlySet<string> = new Set([...'bpvfdtɡgkzsʒʃxɣmnlɫr']);
@@ -53,7 +54,7 @@ export function isUnstressedConjunction(cleanWord: string, stressSource?: string
 export interface CrossWordIWord {
   ipaSurface: string;
   ipaUnderlying: string;
-  rightBoundary: 'hard' | 'soft' | 'clitic';
+  rightBoundary: RightBoundary;
   syllables?: Array<{ ipa: string }>;
   transcriptionLog?: Array<{ ipa: string; features?: { type?: string; [key: string]: any } }>;
 }

@@ -12,6 +12,7 @@
  * They live here and not in `engine.ts`, which is at its line ceiling
  * (`scripts/ratchets.json`). This file imports nothing from the engine.
  */
+import type { RightBoundary } from './cross-word-voicing';
 
 /**
  * Voiced-final prepositions outside the engine's clitic list, ruled by Dann
@@ -52,7 +53,7 @@ export function keepsVoicingAtBoundary4(word: LeftWordFacts, proclitics: Readonl
 
 interface RightWordFacts {
   ipaSurface: string;
-  rightBoundary: string;
+  rightBoundary: RightBoundary;
 }
 
 /**
@@ -95,7 +96,7 @@ export function initialPastV(
  * is [box] (the bare в already reads [f] by then, which is voiceless).
  */
 export function finishBog(
-  words: ReadonlyArray<{ cyrillic: string; cleanWord?: string; ipaSurface: string; rightBoundary: string }>,
+  words: ReadonlyArray<{ cyrillic: string; cleanWord?: string; ipaSurface: string; rightBoundary: RightBoundary }>,
   initialOf: (ipa: string) => string | null,
   isVoicedObstruent: (c: string) => boolean,
 ): void {

@@ -27,6 +27,7 @@
  */
 
 import { endsInMark } from '@ilya/dictionary';
+import type { BoundarySource, RightBoundary } from '@ilya/phonology';
 import { wordKey } from './text-diff';
 import { unitEnd } from './text/syntactic-break-unit';
 import { unitWordsFromPre } from './text/syntactic-break-adapters';
@@ -37,8 +38,8 @@ export interface BoundaryWordIn {
 	punctuation: string;
 	promotedFromClitic?: boolean;
 	syntacticBreak?: boolean;
-	rightBoundary: 'hard' | 'soft' | 'clitic';
-	boundarySource: 'user' | 'auto' | 'punctuation' | 'score';
+	rightBoundary: RightBoundary;
+	boundarySource: BoundarySource;
 }
 
 export interface CliticSets {
