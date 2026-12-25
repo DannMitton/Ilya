@@ -4,7 +4,7 @@
  * models); `read` stands in for it.
  */
 import { describe, expect, it, vi } from 'vitest';
-import { readScanAsScore, type ScanHooks } from './scan';
+import { failKey, readScanAsScore, SIGNS_UNDRAWN, type ScanHooks } from './scan';
 import type { OmrReadResult } from './homr-reader';
 
 // Lane 180: the light staff check, stubbed. `staves.found` is what it says of the picture.
@@ -94,6 +94,16 @@ describe('readScanAsScore', () => {
 		const { h, calls } = hooks();
 		await readScanAsScore(scan, 'pdf', h, async () => ({ ok: false, error: 'bad_input', log: '' }) as OmrReadResult);
 		expect(calls).toEqual(['busy upload.status.preparingReader', 'fail']);
+	});
+
+	it('a PDF whose printed signs were not drawn says so, and is never read or taken for a poem', async () => {
+		quiet();
+		const { h, calls } = hooks();
+		const keys: string[] = [];
+		await readScanAsScore(scan, 'pdf', { ...h, fail: (key) => void keys.push(key) }, async () => ({ ok: false, error: SIGNS_UNDRAWN, log: '' }) as OmrReadResult);
+		expect(calls).toEqual(['busy upload.status.preparingReader']);
+		expect(keys).toEqual(['upload.err.pdfSigns']);
+		expect(failKey('bad_input')).toBe('upload.err.parseFailed');
 	});
 
 	it('lane 180: a PDF whose reader did not load says so', async () => {

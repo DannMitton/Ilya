@@ -40,6 +40,7 @@ import {
 	type Outcome,
 	type PageProvenance,
 	type PoemSource,
+	type NamedBy,
 	type SongRecord,
 } from './types';
 
@@ -80,6 +81,8 @@ export interface SongFields {
 	poemSource: PoemSource | null;
 	/** Corrections slice 3: what the singer answered about the bars to confirm. Never absent on the page; empty means none (`SongRecord.barAnswers`). */
 	barAnswers: BarAnswers;
+	/** Who gave the song its name, or null where nobody knows (`SongRecord.namedBy`). */
+	namedBy: NamedBy | null;
 	/** Row 184 (word marks): the Inspector's word marks of both witnesses, as stored rows (`SongRecord.wordMarks`). Empty means none. */
 	wordMarks: WordMarkRows;
 }
@@ -113,6 +116,7 @@ export function fieldsFromRecord(record: SongRecord): SongFields {
 		publishedGlossAnchors,
 		poemSource: record.poemSource ? { ...record.poemSource } : null,
 		barAnswers: record.barAnswers ? copyBarAnswers(record.barAnswers) : emptyBarAnswers(),
+		namedBy: record.namedBy ? { ...record.namedBy } : null,
 		wordMarks: {
 			...(record.wordMarks?.lyrics ? { lyrics: record.wordMarks.lyrics } : {}),
 			...(record.wordMarks?.poem ? { poem: record.wordMarks.poem } : {}),
@@ -143,7 +147,7 @@ export function recordFromFields(base: SongRecord, fields: SongFields): SongReco
 	// N.94, the same shape: stored only while the singer has chosen a key.
 	// Row 47, the same shape: stored only while the singer has chosen as written. Row 144's chip flag likewise, only while true.
 	// N.135 stage 3, the same shape: stored only while the poem is not empty.
-	const { seatedText: _stored, transposition: _key, octaveReading: _octave, clefChipShown: _chip, tempo: _tempo, publishedPoem: _published, publishedGlosses: _poemGlosses, poemSource: _poemSource, barAnswers: _barAnswers, wordMarks: _wordMarks, ...rest } = base;
+	const { seatedText: _stored, transposition: _key, octaveReading: _octave, clefChipShown: _chip, tempo: _tempo, publishedPoem: _published, publishedGlosses: _poemGlosses, poemSource: _poemSource, barAnswers: _barAnswers, wordMarks: _wordMarks, namedBy: _namedBy, ...rest } = base;
 	const glosses = rowsFromEdits(fields.glossOverrides, fields.glossAnchors);
 	return {
 		...rest,
@@ -167,6 +171,8 @@ export function recordFromFields(base: SongRecord, fields: SongFields): SongReco
 		...(fields.poemSource ? { poemSource: { ...fields.poemSource } } : {}),
 		// Corrections slice 3, the same shape: stored only while there is an answer, or the line is put away.
 		...(barAnswersEmpty(fields.barAnswers) ? {} : { barAnswers: copyBarAnswers(fields.barAnswers) }),
+		// Stored only while it speaks of the name the song has.
+		...(fields.namedBy && fields.namedBy.name === base.name ? { namedBy: { ...fields.namedBy } } : {}),
 		// Row 184 (word marks), the same shape: stored only while a witness has a row. `base`'s copy was dropped above, so a song whose marks
 		// were all removed does not keep the old rows (Fable's amendment 7).
 		...(fields.wordMarks.lyrics?.length || fields.wordMarks.poem?.length
@@ -187,13 +193,15 @@ export function recordFromFields(base: SongRecord, fields: SongFields): SongReco
  */
 const VALIDATED_OPTIONAL_FIELDS = [
 	'seatedText', 'transposition', 'octaveReading', 'clefChipShown', 'tempo', 'publishedPoem',
-	'publishedGlosses', 'poemSource', 'barAnswers', 'wordMarks',
+	'publishedGlosses', 'poemSource', 'barAnswers', 'wordMarks', 'namedBy',
 ] as const;
 
 /* ── Validation ─────────────────────────────────────────────────── */
 
 /** The beat units `resolveTempo` knows (`feltBeatInWholes`), which a stored tempo may name. */
 const TEMPO_UNITS: readonly string[] = ['whole', 'half', 'quarter', 'eighth', '16th', '32nd'];
+
+const NAME_GIVERS: readonly NamedBy['by'][] = ['singer', 'piece', 'file', 'poem'];
 
 function isStringRecord(value: unknown): value is Record<string, unknown> {
 	return !!value && typeof value === 'object' && !Array.isArray(value);
@@ -353,6 +361,11 @@ export function validateRecord(value: unknown, id: string, now: string): LoadRes
 	// (`word-mark-rows.ts`), never the song, so this field never calls `malformed()`.
 	const wordMarks = validateWordMarks(value.wordMarks);
 	if (wordMarks) record.wordMarks = wordMarks;
+	// Who gave the name, additive, default ABSENCE (nobody knows). Not well formed: dropped alone, never the song.
+	if (isStringRecord(value.namedBy)) {
+		const { name, by } = value.namedBy as Record<string, unknown>;
+		if (typeof name === 'string' && NAME_GIVERS.includes(by as NamedBy['by'])) record.namedBy = { name, by: by as NamedBy['by'] };
+	}
 
 	// THE SOURCE WAS NEVER CARRIED THROUGH, and had not been since N.67 step 1.
 	// This function rebuilds the record field by field from `emptySongRecord`,

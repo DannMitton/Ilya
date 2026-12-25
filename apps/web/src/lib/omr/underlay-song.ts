@@ -30,6 +30,7 @@
  *
  * Pure.
  */
+import { overTheTurn, turnsThePage } from './page-turn-words';
 import { pianoAlonePages } from './join-pages';
 import { NBSP } from './underlay-clitics';
 import type { UnderlayPage } from './underlay-page';
@@ -88,7 +89,7 @@ const whyOf = (why: string | null): SystemWhy => (why === null ? null : why === 
  * @param scanPages the 0-based page of the stored scan each of `xmls` came from (a cover left out of the song makes them differ
  * from the pages' own order); absent, the pages' own order.
  */
-export function applyUnderlay(read: readonly string[], pages: readonly (UnderlayPage | null)[], scanPages?: readonly number[]): SongUnderlay {
+export function applyUnderlay(read: readonly string[], pages: readonly (UnderlayPage | null)[], scanPages?: readonly number[], isWord?: (word: string) => boolean): SongUnderlay {
 	// The printed naturals homr missed on a photograph are written first, whether or not the page's words are.
 	const xmls = read.map((xml, i) => writeNaturals(xml, pages[i]?.naturals ?? []));
 	const unseated = pages.reduce((n, p) => n + (p?.stats.unseated ?? 0), 0);
@@ -135,8 +136,14 @@ export function applyUnderlay(read: readonly string[], pages: readonly (Underlay
 	const noteless: NotelessAt[] = [];
 	let lyrics = 0;
 	let weighted = 0;
+	// Page `i`'s last word goes on as page `i + 1`'s first: one word of the song, counted once.
+	const turns = pages.map((page, i) => !alone[i] && !alone[i + 1] && turnsThePage(page, pages[i + 1], isWord));
 	pages.forEach((page, i) => {
 		if (!page || alone[i]) return;
+		if (turns[i - 1]) {
+			given--;
+			weighted--;
+		}
 		for (const c of page.carried ?? []) carried.push({ at: weighted + page.words.slice(0, c.at).reduce((n, w) => n + weight(w), 0), text: c.text, far: c.far });
 		given += page.words.length;
 		// Lyrics are written on the notes in the notes' order, so a syllable's place is its note's place among the page's sung notes.
@@ -150,7 +157,7 @@ export function applyUnderlay(read: readonly string[], pages: readonly (Underlay
 	});
 	const left = unread.length ? `; no words in ${unread.map((u) => `page ${u.page}${u.system === null ? '' : ` system ${u.system}`} (${range(u.bars)}, ${u.why})`).join(', ')}` : '';
 	return {
-		xmls: xmls.map((xml, i) => (pages[i] ? writeLyrics(xml, pages[i]!.words) : xml)),
+		xmls: xmls.map((xml, i) => (pages[i] ? writeLyrics(xml, overTheTurn(pages[i]!.words, turns[i - 1] === true, turns[i])) : xml)),
 		written: true,
 		line: `${syllables} syllables written on ${pages.filter((p, i) => p && !alone[i] && p.words.length > 0).length} of ${pages.length} pages${unseated ? `, ${unseated} units left unseated` : ''}${left}`,
 		syllables,
