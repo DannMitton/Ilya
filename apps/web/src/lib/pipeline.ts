@@ -45,7 +45,7 @@ import { peelSyntacticBreaks, tokenSpans, type TokenSpan } from './syntactic-bre
 import { markLatinWords } from './latin'; import { hearOldLetters, adoptOldEnding, lookupOnlyTwinFor, stripForLookup } from './old-spelling';
 
 import type { WordStackData, LineData, ProcessTextOptions, UserStressOverride, YoToggle } from './types';
-import { joinAfterNe } from './ne-join'; import { applyContextReadings, withContextYo } from './context-reading'; import { colourHead, printedStress, readByPart, restoredCompound, settleStress, withPrintedStress } from './settled-stress'; import { restoreVse, vseGloss, type VseMark } from './vse-yo'; import { restoreFromLine } from './plural-yo';
+import { joinAfterNe } from './ne-join'; import { applyContextReadings, withContextYo } from './context-reading'; import { colourHead, printedStress, readByPart, restoredCompound, settleStress, withPrintedStress } from './settled-stress'; import { restoreVse, vseGloss, type VseMark } from './vse-yo'; import { restoreFromLine } from './plural-yo'; import { restoreLineYo } from './line-readings';
 import { applyYoToggles } from './yo-swap';
 import { rhymeReading, stampRhymePartner } from './rhyme-reading'; import { keepRhymingE } from './rhyme-yo';
 import { autoDetectBoundaries } from './boundaries';
@@ -63,7 +63,7 @@ const DASH_REGEX = /[-\u2010\u2011–—]/g;
 
 /** Word data after stress lookup, before engine transcription. */
 interface PreTranscribeWord {
-  vse?: VseMark;
+  vse?: VseMark; lineYo?: boolean; printedAccent?: boolean; lineGloss?: { en: string; fr: string };
   cyrillic: string;
   cleanWord: string;
   /** The resolved spelling, punctuation and dashes out but a lexical hyphen kept: the Dictionary panel's key. */
@@ -258,7 +258,7 @@ export function processText(
   const preEntries = splitIntoPreLines(allRawLines);
 
   const preLines: PreTranscribeWord[][] = preEntries.map((entry) => entry.words);
-  restoreVse(preLines, (w) => lookupFullEntry(w), buildRestoredVse); restoreFromLine(preLines, (s, was) => buildRestoredVse(was.cyrillic.replace(new RegExp(was.cleanWord), GraysonEngine.applyCasePattern(was.cleanWord, s)), was)); // «Все спит» reads всё (`vse-yo.ts`, lane 186); «слезы лью» reads слёзы (`plural-yo.ts`)
+  restoreVse(preLines, (w) => lookupFullEntry(w), buildRestoredVse); restoreFromLine(preLines, (s, was) => buildRestoredVse(was.cyrillic.replace(new RegExp(was.cleanWord), GraysonEngine.applyCasePattern(was.cleanWord, s)), was)); restoreLineYo(preLines, buildRestoredVse); // «Все спит» reads всё (`vse-yo.ts`, lane 186); «слезы лью» reads слёзы (`plural-yo.ts`), «ангелов полет» полёт (`line-readings.ts`)
 
   /** True where the singer's next raw line is blank. Nothing else is read. */
   const endsStanza: boolean[] = preEntries.map((entry) => {
@@ -287,7 +287,7 @@ export function processText(
             // Swap е ↔ ё at specified character positions in the cyrillic string,
             // then rebuild the PreTranscribeWord with yo-restoration suppressed
             // so the pipeline doesn't auto-restore ё on top of a user's toggle.
-            const modified = applyYoToggles(line[wordIdx].cyrillic, wordToggles, line[wordIdx].vse?.restored);
+            const modified = applyYoToggles(line[wordIdx].cyrillic, wordToggles, line[wordIdx].vse?.restored || line[wordIdx].lineYo);
             line[wordIdx] = { ...buildPreTranscribeWord(modified, true), ...(line[wordIdx].syntacticBreak ? { syntacticBreak: true } : {}) };
           }
         }
@@ -332,7 +332,7 @@ export function processText(
 
         // Gloss: clitics use their canonical gloss; regular words use the pipeline (lane 149: with its machine flag)
         let gloss: string, glossMachine = false; const ownO = oGloss(transcribedWords.map((w) => w.wordData), wordIdx, tw.isOInterjection);
-        const sense = vseGloss(tw.wordData); // всё the adverb: "still"
+        const sense = vseGloss(tw.wordData) ?? tw.wordData.lineGloss; // всё the adverb: "still"; a meaning its line gives (`line-readings.ts`)
         if (ownO) {
           gloss = ownO[language];
         } else if (sense || tw.isProclitic || tw.isEnclitic) {

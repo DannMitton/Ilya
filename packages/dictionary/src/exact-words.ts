@@ -23,7 +23,7 @@
  *
  * Collected 2026-12-24 from the 327 poems of the library, each word read in its line, and 2026-12-25 from the 27 added that day.
  */
-import { FROM_A_MISCOUNT, FROM_THE_COMPARISON, FROM_THE_LIKELIER_WORD } from './exact-words-corrected';
+import { FROM_A_MISCOUNT, FROM_THE_COMPARISON, FROM_THE_LIKELIER_WORD, FROM_THE_SCAN } from './exact-words-corrected';
 import { isModernVowelLetter } from './vowel-letters';
 
 type Entry = readonly [word: string, source: string, only?: 'lower'];
@@ -714,7 +714,7 @@ export function exactWord(printed: string): { word: string; stress: number } | n
 
 /** The second part, one row for each form: `[stressed word, headword]`. */
 export const CORRECTED_WORDS: readonly (readonly [word: string, headword: string])[] =
-	[...FROM_THE_COMPARISON, ...FROM_A_MISCOUNT, ...FROM_THE_LIKELIER_WORD].flatMap(([headword, forms]) => forms.split(' ').map((form) => [form, headword] as const));
+	[...FROM_THE_COMPARISON, ...FROM_A_MISCOUNT, ...FROM_THE_LIKELIER_WORD, ...FROM_THE_SCAN].flatMap(([headword, forms]) => forms.split(' ').map((form) => [form, headword] as const));
 
 const CORRECTED: ReadonlyMap<string, { stress: number; headword: string }> = new Map(CORRECTED_WORDS.flatMap(([form, headword]) => {
 	const word = form.replaceAll(ACUTE, '').toLowerCase();
