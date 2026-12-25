@@ -42,7 +42,7 @@ import {
 	type VocalLineEvent
 } from '@ilya/score-parser';
 import { withForm } from './accidental-brackets';
-import { withCorrection, type CorrectionMap, type NoteCorrection } from './correction-record';
+import { saysNothing, withCorrection, type CorrectionMap, type NoteCorrection } from './correction-record';
 import { withMarks } from './singer-marks';
 
 export { withCorrection, type CorrectionMap, type NoteCorrection };
@@ -311,7 +311,7 @@ export function withField<K extends keyof NoteCorrection>(map: CorrectionMap, id
 	const next: NoteCorrection = { ...map[id] };
 	if (value === undefined) delete next[field];
 	else next[field] = value;
-	if (Object.values(next).some((v) => v !== undefined)) return { ...map, [id]: next };
+	if (!saysNothing(next)) return { ...map, [id]: next };
 	const { [id]: _gone, ...others } = map;
 	return others;
 }
@@ -320,7 +320,7 @@ export function withField<K extends keyof NoteCorrection>(map: CorrectionMap, id
 export function amendsNote(c: NoteCorrection | undefined): boolean {
 	if (!c) return false;
 	const { barline: _b, timeSignature: _t, keySignature: _k, ...rest } = c;
-	return Object.values(rest).some((v) => v !== undefined);
+	return !saysNothing(rest);
 }
 
 /**

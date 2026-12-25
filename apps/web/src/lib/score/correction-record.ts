@@ -158,6 +158,9 @@ export interface NoteCorrection {
 /** Corrections by event id, the shape `PairingMap` already established. */
 export type CorrectionMap = Record<string, NoteCorrection>;
 
+/** Whether every field of a record is absent, so that a field added to `NoteCorrection` is counted without being named here. */
+export const saysNothing = (c: NoteCorrection): boolean => Object.values(c).every((v) => v === undefined);
+
 /**
  * Fold one change into the map without disturbing the rest of that note's
  * correction. Returns a NEW map; nothing here mutates, so Svelte's own
@@ -178,21 +181,7 @@ export function withCorrection(
 	   amendment and an empty amendment is worth nothing, but here the record is
 	   the entry's whole existence: pruning it would delete the note. */
 	if (entry.entered) return next;
-	if (
-		entry.deleted === undefined &&
-		entry.pitch === undefined &&
-		entry.base === undefined &&
-		entry.dots === undefined &&
-		entry.type === undefined &&
-		entry.tied === undefined &&
-		entry.tuplet === undefined &&
-		entry.barline === undefined &&
-		entry.timeSignature === undefined &&
-		entry.grace === undefined &&
-		entry.keySignature === undefined &&
-		entry.noteMarks === undefined &&
-		entry.accidentalForm === undefined
-	) {
+	if (saysNothing(entry)) {
 		const { [id]: _dropped, ...rest } = next;
 		return rest;
 	}
