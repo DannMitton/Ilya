@@ -624,12 +624,6 @@ describe('@ilya/blurb', () => {
 
     // --- Consonant rules ---
 
-    it('returns "final-devoicing" for consonant with finalDevoicing', () => {
-      expect(
-        deriveRuleStandard({ type: 'consonant', finalDevoicing: true }, 'д')
-      ).toBe('final-devoicing');
-    });
-
     it('returns "always-soft" for ч', () => {
       expect(deriveRuleStandard({ type: 'consonant' }, 'ч')).toBe('always-soft');
     });

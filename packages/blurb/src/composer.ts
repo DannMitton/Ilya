@@ -204,9 +204,6 @@ export function deriveRuleStandard(
   if (features.type === 'consonant') {
     const lowerChar = char?.toLowerCase();
 
-    // Final devoicing takes precedence (v5.5.1)
-    if (features.finalDevoicing) return 'final-devoicing';
-
     // A ц, ш, or р that a lemma softens (lexical-palatalization.ts, lexical-r.ts) is not "always hard"
     if (features.palReason === 'lexical-soft') return 'lexical-soft';
     // Always-soft consonants (ч, щ)
