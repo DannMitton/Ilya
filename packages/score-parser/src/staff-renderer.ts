@@ -142,18 +142,6 @@ export const WITHHELD_SIGLA = {
 const WITHHELD_SIGLA_WIDTH_PX = WITHHELD_SIGLA.diameterPx;
 
 /**
- * Underlay type sizes. Both are still absolute px that do NOT scale with
- * `lineGap`, which `claude/e18-thread-opener_v1_2026-07-29.md` §3.2 recorded
- * on 29 July as one of eight such sites; the correct value against Gould r12
- * (lyric x-height about one stave-space) has never been measured and is held
- * pending a render at three `lineGap` values. Named here so the drawing sites
- * and the width measurement cannot disagree, and so that when they are
- * finally scaled there is one place to change. The Cyrillic size is
- * `CYR_FONT_SIZE`, exported below, and is both the drawn and the measured size.
- */
-const IPA_FONT_PX = 12;
-
-/**
  * Extra room at a barline. `page-layout.ts` does not read this constant: it
  * calls `layoutColumns`, which adds it to each advance, so the estimate sees it
  * through the shared walk (read 2026-09-16, N.139).
@@ -777,7 +765,7 @@ function underlayHalfWidth(ev: VocalLineEvent, options: StaffRenderOptions, side
   const { ipa, brk } = splitBreak(options.ipaPreview?.[ev.id] ?? '');
   const sigla = !ipa && !brk && options.withheldIpa?.has(ev.id) === true;
   if (!cyr && !ipa && !brk && !sigla) return 0;
-  return underlayHalves(cyr ? estimateCyrillicWidthPx(cyr, CYR_FONT_SIZE) : 0, ipa ? estimateIpaWidthPx(ipa, IPA_FONT_PX) : 0, sigla ? WITHHELD_SIGLA_WIDTH_PX : 0, brk, IPA_FONT_PX)[side];
+  return underlayHalves(cyr ? estimateCyrillicWidthPx(cyr, CYR_FONT_SIZE) : 0, ipa ? estimateIpaWidthPx(ipa, IPA_FONT_SIZE) : 0, sigla ? WITHHELD_SIGLA_WIDTH_PX : 0, brk, IPA_FONT_SIZE)[side];
 }
 
 /**
@@ -822,7 +810,12 @@ export const HYPHEN_GAP_PX = HYPHEN_HALF * 2 + HYPHEN_PAD * 2;
  */
 export const LINE_END_HYPHEN_OFFSET_PX = HYPHEN_PAD + HYPHEN_HALF;
 
-/** The IPA row's size, in page units, and its face. */
+/**
+ * The IPA row's size and its face. It and `CYR_FONT_SIZE` are absolute px that do NOT scale with
+ * `lineGap`: the correct value against Gould r12 (lyric x-height about one stave-space) has never
+ * been measured, and is held pending a render at three `lineGap` values. Each is both the drawn
+ * and the measured size, so when they are scaled there is one place to change.
+ */
 export const IPA_FONT_SIZE = 12;
 export const IPA_FONT_FAMILY = "'IPA Vowel Sans', sans-serif";
 /**
@@ -3035,7 +3028,7 @@ export function renderAnalyzedStaff(
   }
   // Phonation breaks: [#] on the IPA line, in full ink for attention.
   for (const bx of breaks) {
-    parts.push(`<text data-analysis="phonation-break" x="${bx}" y="${ipaY}" text-anchor="middle" font-size="12" fill="${INK}" font-family="'IPA Vowel Sans', sans-serif">[#]</text>`);
+    parts.push(`<text data-analysis="phonation-break" x="${bx}" y="${ipaY}" text-anchor="middle" font-size="${IPA_FONT_SIZE}" fill="${INK}" font-family="${IPA_FONT_FAMILY}">[#]</text>`);
   }
 
   // ── Hyphens and extenders (melisma build 2; Dann's Gould extraction,
