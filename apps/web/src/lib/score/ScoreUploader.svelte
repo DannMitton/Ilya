@@ -300,7 +300,7 @@
 				poem: async () => {
 					found = await (kind === 'pdf' ? readPdfAsPoem(file, ink, stavesFound, stavesFound ? false : null) : readAsPoemByOcr(inkPng(file, ink), null, false, null));
 				},
-				fail: () => (ui = { kind: 'error', message: T('upload.err.parseFailed') }),
+				fail: (key) => (ui = { kind: 'error', message: T(key) }),
 				readerDown: () => (ui = { kind: 'error', message: T('upload.err.readerLoadFailed') }), // lane 180: no "poem" of a music page
 			},
 			readScan,
@@ -360,15 +360,15 @@
 				return { errorMessage: await undecodablePictureMessage(file, T) };
 			}
 		}
-		const { PdfUnreadableError, PdfJbig2UndecodedError } = await import('$lib/reader/page-pdf');
+		const { PdfUnreadableError, PdfJbig2UndecodedError, PdfSignsUndrawnError } = await import('$lib/reader/page-pdf');
 		try {
 			const found = await routePdf(file);
 			if (!found) throw new PdfUnreadableError('this PDF has no pages');
 			return found;
 		} catch (err) {
 			if (err instanceof PdfJbig2UndecodedError) return { errorMessage: T('upload.err.pdfJbig2') };
-			if (err instanceof PdfUnreadableError) return { errorMessage: T('upload.err.pdfUnreadable') };
-			console.error('[ScoreUploader] the PDF could not be rasterized:', err);
+			if (err instanceof PdfSignsUndrawnError) return { errorMessage: T('upload.err.pdfSigns') };
+			if (!(err instanceof PdfUnreadableError)) console.error('[ScoreUploader] the PDF could not be rasterized:', err);
 			return { errorMessage: T('upload.err.pdfUnreadable') };
 		}
 	}
@@ -589,7 +589,7 @@
 					if (ui.kind === 'arrived' && kept) [ui.ingested.before] = await Promise.all([ingestReadingAsBefore(kept), waitForDictionaryGuard()]);
 					return ui.kind === 'arrived';
 				},
-				fail: () => (ui = { kind: 'error', message: T('upload.err.parseFailed') }),
+				fail: (key) => (ui = { kind: 'error', message: T(key) }),
 				keep: (reading) => onreading?.(reading),
 			});
 		} else {

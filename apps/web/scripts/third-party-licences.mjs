@@ -61,6 +61,7 @@ export const SHIPPED = [
 	npm('esm-env', 'svelte', 'Used by Svelte and SvelteKit.'),
 	npm('vite', null, 'A small loader Vite writes into the built pages.'),
 	npm('pdfjs-dist', null, 'Opens a PDF score (pdf.js, Mozilla). Its WebAssembly decoders are served with their own licence files in /pdfjs-wasm/.'),
+	vendored('core-js 3.49.0 (inside pdf.js’s legacy build)', 'MIT', 'core-js-LICENSE.txt', 'Gives an older browser the functions pdf.js calls.'),
 	npm('webmscore', null, 'Opens a MuseScore file (.mscz). The npm package carries no licence file; the text below is the project’s own.'),
 	vendored('denigma', 'MIT', 'denigma-LICENSE.txt', 'Opens a Finale file (/denigma_wasm_mnx.wasm), by Robert G. Patterson and Chris Roode.'),
 	vendored('musxdom (linked into denigma)', 'MIT', 'musxdom-LICENSE.txt', 'Reads Finale’s document model.'),
