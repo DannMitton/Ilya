@@ -12,7 +12,7 @@
 	import { t, type Language } from '$lib/i18n';
 	import { savedFlag, settle } from '$lib/components/Field/settle-field';
 	import SavedNote from '$lib/components/Field/SavedNote.svelte';
-	import { COMPOSERS, POETS, type PersonEntry } from '$lib/composers-poets';
+	import { COMPOSERS, POETS } from '$lib/composers-poets';
 	import type { SongMetadata } from '$lib/types';
 	import SearchableSelect from './SearchableSelect.svelte';
 
@@ -60,25 +60,19 @@
 		onchange({ ...metadata, [field]: value });
 	}
 
-	function handleComposerSelect(value: string, _entry: PersonEntry | null) {
-		handleMetaField('composer', value);
-	}
+	/** The three people, each picked from a list. A translator is picked from the poets. */
+	const PEOPLE = [
+		{ field: 'composer', entries: COMPOSERS },
+		{ field: 'poet', entries: POETS },
+		{ field: 'translator', entries: POETS },
+	] as const;
 
-	function handlePoetSelect(value: string, _entry: PersonEntry | null) {
-		handleMetaField('poet', value);
-	}
+	const EMPTY = { title: '', opus: '', composer: '', poet: '', translator: '' } as const;
 
-	function handleTranslatorSelect(value: string, _entry: PersonEntry | null) {
-		handleMetaField('translator', value);
-	}
-
-	const hasMetadata = $derived(
-		metadata.title !== '' || metadata.opus !== '' ||
-		metadata.composer !== '' || metadata.poet !== '' || metadata.translator !== ''
-	);
+	const hasMetadata = $derived((Object.keys(EMPTY) as (keyof typeof EMPTY)[]).some((field) => metadata[field] !== ''));
 
 	function resetMetadata() {
-		onchange({ ...metadata, title: '', opus: '', composer: '', poet: '', translator: '' });
+		onchange({ ...metadata, ...EMPTY });
 	}
 </script>
 
@@ -120,41 +114,18 @@
 			{#if fromScore?.has('opus')}<span class="meta-from-score">{t('meta.fromScore', language)}</span>{/if}
 		</div>
 
-		<!-- Composer: searchable dropdown -->
-		<div class="meta-field-wrap">
-			<SearchableSelect
-				entries={COMPOSERS}
-				value={metadata.composer}
-				placeholder={t('meta.composer', language)}
-				{language}
-				onchange={handleComposerSelect}
-			/>
-			{#if fromScore?.has('composer')}<span class="meta-from-score meta-from-score-select">{t('meta.fromScore', language)}</span>{/if}
-		</div>
-
-		<!-- Poet: searchable dropdown -->
-		<div class="meta-field-wrap">
-			<SearchableSelect
-				entries={POETS}
-				value={metadata.poet}
-				placeholder={t('meta.poet', language)}
-				{language}
-				onchange={handlePoetSelect}
-			/>
-			{#if fromScore?.has('poet')}<span class="meta-from-score meta-from-score-select">{t('meta.fromScore', language)}</span>{/if}
-		</div>
-
-		<!-- Translator: searchable dropdown (shares poet data source) -->
-		<div class="meta-field-wrap">
-			<SearchableSelect
-				entries={POETS}
-				value={metadata.translator}
-				placeholder={t('meta.translator', language)}
-				{language}
-				onchange={handleTranslatorSelect}
-			/>
-			{#if fromScore?.has('translator')}<span class="meta-from-score meta-from-score-select">{t('meta.fromScore', language)}</span>{/if}
-		</div>
+		{#each PEOPLE as { field, entries } (field)}
+			<div class="meta-field-wrap">
+				<SearchableSelect
+					{entries}
+					value={metadata[field]}
+					placeholder={t(`meta.${field}`, language)}
+					{language}
+					onchange={(value) => handleMetaField(field, value)}
+				/>
+				{#if fromScore?.has(field)}<span class="meta-from-score meta-from-score-select">{t('meta.fromScore', language)}</span>{/if}
+			</div>
+		{/each}
 	</div>
 	<div class="meta-reset-row">
 		{#if onrevert}
