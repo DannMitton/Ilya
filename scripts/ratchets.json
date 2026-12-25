@@ -22,7 +22,7 @@
     "packages/score-parser/src/mnx-parser.ts": 1008,
     "packages/score-parser/src/musicxml-parser.ts": 1000,
     "apps/web/src/lib/pipeline.ts": 859,
-    "scripts/build-dictionary.ts": 1300
+    "scripts/build-dictionary.ts": 1256
   },
   "importRules": [
     {

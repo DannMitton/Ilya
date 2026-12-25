@@ -8,7 +8,6 @@ import { expandStation, openIlya, voiceStore } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
-const NOW = '2026-11-01T10:00:00.000Z';
 const R = (f1: number, f2: number) => ({ f1, f2, confidence: 'high', f2Quality: 'clear', reading: 'captured', source: 'measured-user', plausibility: 'plausible' });
 const FOUR = { i: R(296, 1705), e: R(381, 1532), u: R(346, 804), a: R(600, 1250) };
 const FIXTURE = path.resolve(process.cwd(), 'src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml');

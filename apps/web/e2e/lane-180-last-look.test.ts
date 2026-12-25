@@ -11,7 +11,6 @@ import { addScore, openIlya, voiceStore, waitForDictionary } from './helpers';
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
-const NOW = '2026-11-01T10:00:00.000Z';
 const FIXTURE = path.resolve(process.cwd(), 'src/lib/score/ingestion/fixtures/tchaikovsky-op38-3-voice.musicxml');
 
 async function openWithBass(page: Page) {
