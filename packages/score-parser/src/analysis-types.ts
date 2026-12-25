@@ -161,9 +161,6 @@ export interface AnalyzedGlobal {
   /** The song's demands: its lowest and highest sung pitch. */
   range: { lowest: Pitch; highest: Pitch };
 
-  /** Where the melody mostly sits (a percentile band of the sung pitches). */
-  tessitura: { low: Pitch; high: Pitch };
-
   /**
    * The singer's forecast passaggio band, carried from the profile for
    * overlay display. Absent when the profile carried no passaggio.

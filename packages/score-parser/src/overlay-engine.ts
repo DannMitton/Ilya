@@ -48,14 +48,6 @@ import { isLongSustain, soundedNotes } from './sustain';
 /** Resolves the operative sung vowel (IPA) for an event, or undefined if none applies. */
 export type VowelResolver = (event: VocalLineEvent) => string | undefined;
 
-// ── Percentile helper (for the song's tessitura band) ──────────────
-
-function percentilePitch(sortedMidi: number[], p: number): number {
-  if (sortedMidi.length === 0) return 0;
-  const idx = Math.min(sortedMidi.length - 1, Math.max(0, Math.round((p / 100) * (sortedMidi.length - 1))));
-  return sortedMidi[idx];
-}
-
 // ── Content-addressable id (deterministic; for cache + stale-detect) ─
 
 /**
@@ -211,16 +203,12 @@ function buildGlobal(parsed: ParsedScore, profile: VoiceProfileSnapshot, sungMid
   const sorted = [...sungMidis].sort((a, b) => a - b);
   const lowestMidi = sorted[0] ?? 60;
   const highestMidi = sorted[sorted.length - 1] ?? 60;
-  // Tessitura: the central band where the melody mostly sits (15th–85th percentile).
-  const tessLowMidi = percentilePitch(sorted, 15);
-  const tessHighMidi = percentilePitch(sorted, 85);
 
   const firstTime = parsed.timeSignatures[0]?.signature;
   const firstKey = parsed.keySignatures[0]?.signature;
 
   return {
     range: { lowest: midiToPitch(lowestMidi), highest: midiToPitch(highestMidi) },
-    tessitura: { low: midiToPitch(tessLowMidi), high: midiToPitch(tessHighMidi) },
     ...(profile.passaggio
       ? { passaggio: { primo: { ...profile.passaggio.primo }, secondo: { ...profile.passaggio.secondo } } }
       : {}),
