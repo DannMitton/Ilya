@@ -215,7 +215,7 @@ function cutBand(page: GreyPage, photo: boolean, staff: PlacedStaff['staff'], x0
 	return bandAlongStaff(page, drift, Math.max(x0, from), Math.min(x1, to), y0, y1);
 }
 
-/** The staves found in the page and the systems that hold voice notes, as `prepareUnderlay` and `prepareSystem` both take them. */
+/** The staves found in the page and the systems that hold voice notes, as `prepareUnderlay` and `prepareLooks` both take them. */
 function systemsOfPage(page: GreyPage, musicXml: string, staves: readonly StaffBoxLike[]) {
 	const notes = voiceNotes(musicXml).filter((n) => !n.rest && n.at !== null);
 	const placed: PlacedStaff[] = [];
@@ -273,19 +273,11 @@ export interface PreparedSystem {
 }
 
 /**
- * One system, one look (row 181; review amendment 14): the system's band cut again as `look` says
- * (`underlay-looks.ts`), its rows cut by `cutRows` and framed by `frameRow` exactly as `prepareUnderlay` does them. Null where
- * the page has no system `system` (the index `prepareUnderlay` gave it), the system has no band, or the look leaves no row.
+ * One system, one look: the system's band cut again as `look` says (`underlay-looks.ts`), its rows cut by `cutRows` and framed by
+ * `frameRow` exactly as `prepareUnderlay` does them. Null where the page has no such system, the system has no band, or no window is left.
  * Row ids are from 0; the caller renumbers them into the page's rows.
  */
-export function prepareSystem(given: GreyPage, musicXml: string, staves: readonly StaffBoxLike[], system: number, look: Look): PreparedSystem | null {
-	const page = levelPage(given, staves);
-	const found = systemsOfPage(page, musicXml, staves);
-	return prepareSystemIn(page, found.placed, found.systems[system], look, page !== given);
-}
-
-/** `prepareSystem` over systems already found, so a caller that looks at several systems finds them once. */
-export function prepareSystemIn(page: GreyPage, placed: readonly PlacedStaff[], system: ReturnType<typeof systemsOfPage>['systems'][number] | undefined, look: Look, photo = false): PreparedSystem | null {
+function prepareSystemIn(page: GreyPage, placed: readonly PlacedStaff[], system: ReturnType<typeof systemsOfPage>['systems'][number] | undefined, look: Look, photo = false): PreparedSystem | null {
 	if (!system || !system.band) return null;
 	const space = placed[system.staff].staff.space;
 	const { x0, x1 } = system.band;

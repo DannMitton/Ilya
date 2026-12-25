@@ -2,7 +2,7 @@
  * vowelsPerNote (brief r5 step 6): one vowel per note, no more and no less.
  */
 import { describe, expect, it } from 'vitest';
-import { isCyrillicVerse, vowelsPerNote, type NoteText } from './vowels-per-note';
+import { vowelsPerNote, type NoteText } from './vowels-per-note';
 
 const NBSP = ' ';
 const of = (...texts: (string | null)[]): NoteText[] => texts.map((text, id) => ({ id, text }));
@@ -51,10 +51,8 @@ describe('vowelsPerNote', () => {
 	it('does not report «я#» fused to its syllable with a no-break space', () => {
 		expect(kinds(of(`я${NBSP}#`))).toEqual([]);
 	});
-	it('applies the vowel count to a Cyrillic verse only; the mark check applies to every verse', () => {
+	it('leaves the vowel count out where it is told to; the mark check applies to every verse', () => {
 		const ipa = of('ˈko', 'mnɑ', '#');
-		expect(isCyrillicVerse(ipa.map((n) => n.text))).toBe(false);
 		expect(vowelsPerNote(ipa, { vowelCount: false }).map((b) => [b.id, b.kind])).toEqual([[2, 'mark-alone']]);
-		expect(isCyrillicVerse(['Ком', null])).toBe(true);
 	});
 });

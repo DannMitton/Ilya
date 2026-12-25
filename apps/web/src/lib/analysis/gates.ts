@@ -307,8 +307,8 @@ export function gatedLines(shown: readonly GatedEntry[], language: Language, pla
 		const one = fill(t('watch.lead.one', language), { bar: g.entry.bar });
 		return line.startsWith(one) ? fill(t('watch.lead.many', language), { bars: list.format(g.bars) }) + line.slice(one.length) : line;
 	};
-	// No duplicate line (Dann's look, 2026-09-28), compared at one opener as
-	// `watchBandLines` compares; then the openers rotate as they do there.
+	// No duplicate line (Dann's look, 2026-09-28): the first, hardest one stays. They are compared at one opener, before the openers rotate,
+	// since two identical findings would otherwise differ by their opener and both print.
 	const seen = new Set<string>();
 	const unique = shown.filter((g) => {
 		const key = render(g, 2);

@@ -21,7 +21,7 @@
  *   long dash, wider than half the row's ink height, is an empty mark, with `longDash: true` and its box unchanged. It ends the
  *   row's words; the page's words join across it where `dashJoins` passes it (`underlay-dash-join.ts`).
  *
- * `rowWords` sews a row's tokens into the words `rowLanguage` judges.
+ * `rowWordSpans` sews a row's tokens into the words `rowLanguage` judges.
  *
  * Pure.
  */
@@ -127,9 +127,4 @@ function asSeats(tokens: readonly Token[], order: readonly number[]): Seat[] {
 export function rowWordSpans(tokens: readonly Token[]): { text: string; tokens: number[] }[] {
 	const order = byCentre(tokens);
 	return sewWords(asSeats(tokens, order)).map((w) => ({ text: w.syllables.map((s) => s.text).join(''), tokens: w.syllables.map((s) => order[s.note]) }));
-}
-
-/** The words a row's tokens make: see `rowWordSpans`. */
-export function rowWords(tokens: readonly Token[]): string[] {
-	return rowWordSpans(tokens).map((w) => w.text);
 }

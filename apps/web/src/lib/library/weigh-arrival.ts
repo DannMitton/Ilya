@@ -10,17 +10,14 @@ import { arrivalDecision } from './library';
 export interface ArrivalWeight {
 	/** The arriving line's fingerprint, or '' where none could be made. */
 	incoming: string;
-	/** How many stored pairings sit on a note that the arriving score does not hold, and how many there are in all. */
-	orphaned: number;
-	total: number;
 	decision: ReturnType<typeof arrivalDecision>;
 }
 
 /** `words` is the line the song's words are seated on (`score/word-line.ts`); the fingerprint is always the printed line's. */
 export async function weighArrival(printed: readonly VocalLineEvent[], words: readonly VocalLineEvent[], song: { readonly pairings: PairingMap; readonly source: { fingerprint: string } | null }): Promise<ArrivalWeight> {
 	const present = new Set(words.filter((ev) => ev.type !== 'rest').map((ev) => ev.id));
-	const stored = Object.keys(song.pairings);
-	const orphaned = stored.filter((id) => !present.has(id)).length;
+	/** Stored pairings on a note that the arriving score does not hold. */
+	const orphanCount = Object.keys(song.pairings).filter((id) => !present.has(id)).length;
 	// No fingerprint means no evidence, and an unprovable suspicion must not stand between a singer and their score.
 	let incoming = '';
 	try {
@@ -28,6 +25,6 @@ export async function weighArrival(printed: readonly VocalLineEvent[], words: re
 	} catch {
 		// As above: '' says so, and the score attaches.
 	}
-	const decision = incoming ? arrivalDecision({ storedFingerprint: song.source?.fingerprint, incomingFingerprint: incoming, orphanCount: orphaned }) : 'attach';
-	return { incoming, orphaned, total: stored.length, decision };
+	const decision = incoming ? arrivalDecision({ storedFingerprint: song.source?.fingerprint, incomingFingerprint: incoming, orphanCount }) : 'attach';
+	return { incoming, decision };
 }

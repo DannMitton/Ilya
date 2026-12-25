@@ -28,15 +28,13 @@
  * а е ё и о у ы э ю я and ѣ і ѵ.
  *
  * The vowel count is for Cyrillic text alone: an IPA syllable has letters and no
- * Cyrillic vowel. `isCyrillicVerse` says which a verse is; only the tests ask it,
- * because the app hands in Russian and nothing else.
+ * Cyrillic vowel. The app hands in Russian and nothing else.
  *
  * Pure.
  */
 import { countVowelLetters } from '@ilya/dictionary';
 
 const LETTER = /\p{L}/u;
-const CYRILLIC = /[Ѐ-ӿ]/u;
 /** Text that is only joints: hyphens and underscores, with spaces. */
 const JOINT_ONLY = /^[\s\u00A0\-–—‐‑_]*$/u;
 
@@ -58,11 +56,6 @@ export interface Breach {
 	kind: BreachKind;
 	/** The vowel letters counted (0 for a mark). */
 	vowels: number;
-}
-
-/** True where the text holds a Cyrillic letter: a verse the vowel count applies to. */
-export function isCyrillicVerse(texts: readonly (string | null | undefined)[]): boolean {
-	return texts.some((t) => !!t && CYRILLIC.test(t));
 }
 
 /** Each note whose text breaks the rule, in the order given. */

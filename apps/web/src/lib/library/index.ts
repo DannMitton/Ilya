@@ -8,7 +8,6 @@
  * resolves. Every failure degrades to a working app plus a reported reason.
  */
 import { recall, remember } from '$lib/device-store';
-import { messageOf } from '$lib/error-message';
 import {
 	createIndexedDbDriver,
 	createLegacyDriver,
@@ -54,8 +53,6 @@ export interface OpenedLibrary {
 	loaded: LoadResult;
 	source: SourceBytes | null;
 	storage: StorageReading;
-	/** Set when the vault could not be opened and the app fell back. */
-	vaultError: string | null;
 	/** This tab keeps one song, without its score. False where nothing is kept at all, which `storage.none` says. */
 	libraryClosed: boolean;
 	/**
@@ -137,14 +134,12 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 	const store = globalStore();
 
 	let db: IDBDatabase | null = null;
-	let vaultError: string | null = null;
 	try {
 		db = await withTimeout(openLibraryDatabase(), OPEN_TIMEOUT_MS);
-	} catch (err) {
+	} catch {
 		// Private browsing, a blocked upgrade from another tab, or no IndexedDB
 		// at all. The app keeps running on the legacy keys, which hold one whole song
 		// without its score, and `storage.libraryClosed` says so.
-		vaultError = messageOf(err);
 	}
 
 	if (!db) {
@@ -156,7 +151,6 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 			loaded,
 			source: null,
 			storage: await readStorageEstimate(),
-			vaultError,
 			libraryClosed: loaded.reason !== 'no-storage',
 			// The legacy driver holds exactly one song under a constant id, so
 			// there is no pointer to be stale and nothing for it to have lost.
@@ -213,7 +207,6 @@ export async function openLibrary(): Promise<OpenedLibrary> {
 		loaded,
 		source,
 		storage: await readStorageEstimate(),
-		vaultError: null,
 		libraryClosed: false,
 		pointer: {
 			stored: pointerWasStored,

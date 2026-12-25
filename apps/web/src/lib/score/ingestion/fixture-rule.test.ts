@@ -26,7 +26,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { type ParsedScore } from '@ilya/score-parser';
-import { isCyrillicVerse, vowelsPerNote } from '$lib/vowels-per-note';
+import { vowelsPerNote } from '$lib/vowels-per-note';
 import { EXTEND_FIELD, hasExtenders } from '$lib/omr/words/extend-convention';
 import type { ScoreReader } from '$lib/reader/score-reader';
 import { ingestScoreFile, type IngestDeps } from './ingest';
@@ -104,6 +104,9 @@ export function noSyllableCount(xml: string, verse = 1): { sung: number; noSylla
 	const found = vowelsPerNote(notes.map((n, id) => ({ id, ...n })), { vowelCount: false });
 	return { sung: notes.length, noSyllable: found.filter((b) => b.kind === 'no-syllable').length };
 }
+
+/** True where the text holds a Cyrillic letter: a verse the vowel count applies to. */
+const isCyrillicVerse = (texts: readonly (string | null | undefined)[]) => texts.some((t) => !!t && /[Ѐ-ӿ]/u.test(t));
 
 /** The breaches of a list of lyric notes, as `file | bar | verse | text | kind`. */
 function breachesOf(notes: LyricNote[]): Breach[] {

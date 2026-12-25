@@ -42,13 +42,6 @@ async function queryStatus(env: MicPermissionEnv): Promise<PermissionStatus | nu
 	}
 }
 
-/** Reads the permission once. Never `pending`: that is the caller's state until this settles. */
-export async function readMicPermission(env: MicPermissionEnv = browserEnv()): Promise<Exclude<MicPermission, 'pending'>> {
-	if (env.stub ?? captureStubOn()) return 'granted';
-	const status = await queryStatus(env);
-	return status ? (status.state as 'granted' | 'prompt' | 'denied') : 'unknown';
-}
-
 /**
  * Reads the permission now, again when the page becomes visible, and on the status's `change` event where the browser offers it. Calls
  * `onState` with each answer. Returns the way to stop. Does nothing on the server, where the caller's state stays `pending`.

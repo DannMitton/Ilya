@@ -1,12 +1,13 @@
 /**
- * splitTokens and rowWords. The first is the harness's `tokens_of` (parts of a
+ * splitTokens and rowWordSpans. The first is the harness's `tokens_of` (parts of a
  * box shared by their letters), and the check against the harness's own word
  * lists is in `docs/sessions/measure-n135-stage2b_2026-10-27/`.
  */
 import { describe, expect, it } from 'vitest';
-import { rowWords, splitTokens } from './underlay-tokens';
+import { rowWordSpans, splitTokens } from './underlay-tokens';
 import { kindOf, type Token } from './underlay-seat';
 
+const rowWords = (tokens: readonly Token[]) => rowWordSpans(tokens).map((w) => w.text);
 const t = (text: string, x0: number, x1: number): Token => ({ text, x0, x1 });
 
 describe('splitTokens', () => {
@@ -84,7 +85,7 @@ describe('splitTokens', () => {
 	});
 });
 
-describe('rowWords', () => {
+describe('rowWordSpans', () => {
 	it('sews a row into the words a hyphen makes', () => {
 		const tokens = [t('Ком-', 0, 40), t('нат', 40, 80), t('ка', 100, 130), t('тес-', 140, 170), t('-', 171, 175), t('ная', 176, 220)];
 		expect(rowWords(tokens)).toEqual(['Комнат', 'ка', 'тесная']);

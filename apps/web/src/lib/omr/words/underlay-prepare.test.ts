@@ -3,9 +3,10 @@
  * staves (the voice's, the piano's two), a row of text under the voice staff,
  * and a MusicXML whose notes carry `imgpos` over the voice staff.
  */
+import type { Look } from './underlay-looks';
 import type { GreyPage } from '../grey-page';
 import { describe, expect, it } from 'vitest';
-import { prepareLooks, prepareSystem, prepareUnderlay, slurSpans, voiceNotes } from './underlay-prepare';
+import { prepareLooks, prepareUnderlay, slurSpans, voiceNotes } from './underlay-prepare';
 import { inkExtent } from './underlay-frame';
 import { seatPage, type Seams, type WordBox } from './underlay-page';
 import type { StaffBoxLike } from '../staff-geometry';
@@ -242,11 +243,12 @@ describe('a printed slur, from the MusicXML to the words under the notes (row 17
 	});
 });
 
-describe('prepareSystem, the second look (row 181 step 2)', () => {
+describe('prepareLooks, the second look (row 181 step 2)', () => {
 	const first = prepareUnderlay(page(), music, boxes);
+	const oneLook = (given: ReturnType<typeof page>, system: number, look: Look) => prepareLooks(given, music, boxes, [{ system, looks: [look] }])[0].prepared;
 
 	it('cuts the same text row from a widened band as the first look does, and lets its padding reach above the first band (ink starts at 270, pad 0.3 of a space is 9 rows)', () => {
-		const wide = prepareSystem(page(), music, boxes, 0, 'wide');
+		const wide = oneLook(page(), 0, 'wide');
 		expect(wide?.rows).toHaveLength(1);
 		// The first look's band starts at 265 and clips the row's padding there; the widened band does not.
 		expect(first.layout.systems[0].rows[0].offsetY).toBe(265);
@@ -255,7 +257,7 @@ describe('prepareSystem, the second look (row 181 step 2)', () => {
 	});
 
 	it('shifts the cut by half a staff space: the band for \'down\' starts 15 rows lower, so a row begins no higher than that', () => {
-		const down = prepareSystem(page(), music, boxes, 0, 'down');
+		const down = oneLook(page(), 0, 'down');
 		expect(down?.layoutRows[0].offsetY).toBeGreaterThanOrEqual(265 + SPACE / 2);
 	});
 
@@ -263,11 +265,11 @@ describe('prepareSystem, the second look (row 181 step 2)', () => {
 		const pale = page();
 		for (let y = 270; y < 298; y++) for (let x = 160; x < 160 + 13 * 70; x++) if (pale.data[y * W + x] === 20) pale.data[y * W + x] = 215;
 		expect(prepareUnderlay(pale, music, boxes).layout.systems[0].rows).toHaveLength(0);
-		expect(prepareSystem(pale, music, boxes, 0, 'stretch')?.rows).toHaveLength(1);
+		expect(oneLook(pale, 0, 'stretch')?.rows).toHaveLength(1);
 	});
 
 	it('gives null for a system the page does not have, and one look for each wanted look of each wanted system', () => {
-		expect(prepareSystem(page(), music, boxes, 5, 'wide')).toBeNull();
+		expect(oneLook(page(), 5, 'wide')).toBeNull();
 		const got = prepareLooks(page(), music, boxes, [{ system: 0, looks: ['down', 'up', 'wide', 'stretch'] }]);
 		expect(got.map((g) => g.look)).toEqual(['down', 'up', 'wide', 'stretch']);
 		expect(got.every((g) => g.system === 0)).toBe(true);

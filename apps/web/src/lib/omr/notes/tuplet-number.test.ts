@@ -5,7 +5,7 @@
  * text, `#` for ink.
  */
 import { describe, expect, it } from 'vitest';
-import { isThree, lookForTupletNumber, lookOverNotes, readWord, shapeOf, type GreyPage, type Mark, type Word } from './tuplet-number';
+import { isThree, lookOverNotes, readWord, shapeOf, type GreyPage, type Mark, type Word } from './tuplet-number';
 import { unpack, type PackedTemplate } from './tuplet-digits';
 import packed from './tuplet-digit-templates.json';
 import { BRAVURA_1, BRAVURA_2, BRAVURA_5, BRAVURA_7 } from './tuplet-digits.test';
@@ -285,10 +285,19 @@ function page(space: number, top: number, marks: { art: readonly string[]; x: nu
 }
 const NOTES = [{ x: 380, y: 340 }, { x: 450, y: 352 }, { x: 520, y: 340 }];
 
-describe('lookForTupletNumber', () => {
+/** The one 3 that `lookOverNotes` finds between the halfway points to these notes' neighbours, or null, and how many marks stand there. */
+function threeOver(p: GreyPage): { number: number | null; candidates: number } {
+	const over = lookOverNotes(p, NOTES, TEMPLATES);
+	const pad = 0.3 * (over.space ?? 0);
+	const within = (x: number) => x >= (NOTES[0].x + NOTES[1].x) / 2 - pad && x <= (NOTES[1].x + NOTES[2].x) / 2 + pad;
+	const threes = over.numbers.filter((n) => n.n === 3 && within(n.x));
+	return { number: threes.length === 1 ? 3 : null, candidates: over.centres.filter(within).length };
+}
+
+describe('lookOverNotes, a 3 over one group', () => {
 	it('finds the 3 printed under the middle note of the group', () => {
 		const p = page(28, 300, [{ art: JURGENSON_3, x: 434, y: 440 }]);
-		expect(lookForTupletNumber(p, NOTES, TEMPLATES).number).toBe(3);
+		expect(threeOver(p).number).toBe(3);
 	});
 
 	it('finds the 3 on a pale scan, whose ink is lighter than the fixed level (N.204 k-D6)', () => {
@@ -298,14 +307,14 @@ describe('lookForTupletNumber', () => {
 	});
 
 	it('finds nothing where nothing is printed, and says no mark stood there', () => {
-		const looked = lookForTupletNumber(page(28, 300, []), NOTES, TEMPLATES);
+		const looked = threeOver(page(28, 300, []));
 		expect(looked.number).toBeNull();
 		expect(looked.candidates).toBe(0);
 	});
 
 	it('does not take a 3 printed over a neighbouring group', () => {
 		const p = page(28, 300, [{ art: JURGENSON_3, x: 600, y: 440 }]);
-		expect(lookForTupletNumber(p, NOTES, TEMPLATES).number).toBeNull();
+		expect(threeOver(p).number).toBeNull();
 	});
 
 	it('does not take a 3-shaped mark that stands in a word (a letter з beside a)', () => {
@@ -313,7 +322,7 @@ describe('lookForTupletNumber', () => {
 			{ art: JURGENSON_3, x: 434, y: 440 },
 			{ art: JURGENSON_3.map((r) => [...r].reverse().join('')), x: 470, y: 440 },
 		]);
-		expect(lookForTupletNumber(p, NOTES, TEMPLATES).number).toBeNull();
+		expect(threeOver(p).number).toBeNull();
 	});
 });
 

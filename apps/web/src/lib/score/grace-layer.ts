@@ -154,26 +154,6 @@ export function correctedGraceNotes(
 	return out.length ? out : undefined;
 }
 
-/**
- * The ids a selection can stand on, in the order the arrow keys walk them: each grace note before its principal, an after-grace after
- * it, rests left out (a note or a grace note only), deleted ones left out.
- */
-export function selectionOrder(
-	graceNotes: readonly GraceNote[] | undefined,
-	line: readonly VocalLineEvent[],
-	map: CorrectionMap,
-): string[] {
-	const live = (id: string): boolean => !map[id]?.deleted;
-	const sides = gracesByPrincipal(graceNotes);
-	return line
-		.filter((ev) => ev.type !== 'rest')
-		.flatMap((ev) => {
-			const mine = sides.get(ev.id);
-			return [...(mine?.before ?? []).map((g) => g.id), ev.id, ...(mine?.after ?? []).map((g) => g.id)];
-		})
-		.filter(live);
-}
-
 const ZERO = { numerator: 0, denominator: 1 };
 
 /** A grace note as a stop the Loupe's cursor can stand on: an entry of no length, in its principal's bar and at its onset. */
@@ -182,7 +162,7 @@ function stopFor(g: GraceNote, host: VocalLineEvent): VocalLineEvent {
 }
 
 /**
- * The corrected line with each grace note standing in it as a zero-length entry, in the selection order: the line the Loupe's cursor,
+ * The corrected line with each grace note standing in it as a zero-length entry, each before its principal and an after-grace after it: the line the Loupe's cursor,
  * the carets, the hit list of a held bar, and the verbs walk, so a grace note is a place the bar can stand exactly as a note is. The
  * page's drawing, the bar sums, and the underlay keep the line without them. The line itself where there are none.
  */

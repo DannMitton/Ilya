@@ -46,8 +46,8 @@ describe('cutUnits', () => {
 	});
 
 	it('sews into the word it came from', async () => {
-		const { rowWords } = await import('./underlay-tokens');
-		expect(rowWords(cutUnits([t('шумного', 0, 70), t('бала', 80, 120)], cut).units)).toEqual(['шумного', 'бала']);
+		const { rowWordSpans } = await import('./underlay-tokens');
+		expect(rowWordSpans(cutUnits([t('шумного', 0, 70), t('бала', 80, 120)], cut).units).map((w) => w.text)).toEqual(['шумного', 'бала']);
 	});
 
 	it('leaves a token whole where the engine\'s pieces are as long as it is but are other letters', () => {

@@ -62,7 +62,7 @@ function bareWord(word: string | undefined): string {
  * The rendered line for an entry, leading with the bar (§7.5). Uses the most
  * severe kind's template; the stacking count still lifts the entry in the sort.
  * A note that carries several kinds is named once by its hardest. `opener`
- * leads the advice, when the entry carries one; `watchBandLines` rotates it.
+ * leads the advice, when the entry carries one; `gatedLines` (`gates.ts`) rotates it.
  */
 export function watchEntryLine(entry: WatchEntry, language: Language, opener: WatchOpener = 2): string {
 	const vars = { bar: entry.bar, vowel: `[${entry.vowel}]`, word: bareWord(entry.word) };
@@ -97,30 +97,4 @@ export function watchEntryLine(entry: WatchEntry, language: Language, opener: Wa
 		case 'sustain': // CLOSED §A.150 ("pitch of turning"; "sustain", never "held")
 			return line('sustain');
 	}
-}
-
-/**
- * Every line on the band, in order. The advice openers rotate so no two advice
- * sentences on the page share one, as Insights' page rule does
- * (`insights/comment-text.ts`, `rotate`); the band sits on one page, so the
- * rotation runs down the whole list. DESK DEFAULT: it starts at opener 2, and
- * a fourth advice line repeats the first, since the pool holds three
- * (`WATCH_OPENERS`).
- *
- * NO DUPLICATE LINE (Dann's look, 2026-09-28): two entries that would print
- * the same sentence for the same bar are one, the first (hardest) kept. The
- * line leads with its bar, so "same sentence, same bar" is "same text". It is
- * compared at opener 2, before the rotation, since otherwise two identical
- * findings would differ only by their opener and both print.
- */
-export function watchBandLines(entries: readonly WatchEntry[], language: Language): string[] {
-	const seen = new Set<string>();
-	const unique = entries.filter((e) => {
-		const key = watchEntryLine(e, language, 2);
-		if (seen.has(key)) return false;
-		seen.add(key);
-		return true;
-	});
-	let k = 0;
-	return unique.map((e) => watchEntryLine(e, language, e.advice ? WATCH_OPENERS[k++ % WATCH_OPENERS.length] : 2));
 }

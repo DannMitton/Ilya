@@ -56,14 +56,6 @@ export interface Candidate {
 	y1: number;
 }
 
-/** What was looked at and what it gave, for the console and the tests. */
-interface Looked {
-	/** The number printed, or null (none, or none clearly). */
-	number: number | null;
-	space: number | null;
-	candidates: number;
-}
-
 const INK = 140;
 
 /** The staff space near (x, y): the commonest distance between thin black runs in a few columns, or null. */
@@ -587,20 +579,4 @@ export function lookOverNotes(page: GreyPage, notes: readonly { x: number; y: nu
 		return under ? [middle(a)] : [];
 	});
 	return { numbers, centres, wide, nested, beams: countBeams(page, notes, space), space };
-}
-
-/**
- * Row 54's question, kept: is a 3 printed over the middle of these three
- * notes (between the halfway points to its neighbours, with 0.3 of a space to
- * spare)? `candidates` counts the numeral-sized marks over the group.
- */
-export function lookForTupletNumber(page: GreyPage, notes: readonly { x: number; y: number }[], templates: readonly TemplateMark[] = []): Looked {
-	const over = lookOverNotes(page, notes, templates);
-	if (over.space === null) return { number: null, space: null, candidates: 0 };
-	const xs = notes.map((n) => n.x).sort((a, b) => a - b);
-	const [lo, hi] = xs.length === 3 ? [(xs[0] + xs[1]) / 2, (xs[1] + xs[2]) / 2] : [xs[0], xs[xs.length - 1]];
-	const pad = 0.3 * over.space;
-	const within = (x: number) => x >= lo - pad && x <= hi + pad;
-	const threes = over.numbers.filter((n) => n.n === 3 && within(n.x));
-	return { number: threes.length === 1 ? 3 : null, space: over.space, candidates: over.centres.filter(within).length };
 }
