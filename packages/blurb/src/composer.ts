@@ -329,36 +329,11 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
     return null;
   }
 
-  // Process lookup (required unless Identity is self-sufficient)
+  // Process lookup (required unless Identity is self-sufficient, when the identity is the whole note)
   // A process is keyed by rule and letter; the palatalization comments are one string per reason,
   // so a rule-wide key serves every letter.
-  const process = _data.processes[processKey] ?? _data.processes[rule];
-  if (!process) {
-    if (identity.selfSufficient || IDENTITY_ONLY_RULES.has(rule)) {
-      // Identity tells the whole story — return it alone
-      const vars = {
-        char: lowerChar,
-        ipa: ipa || '',
-        base_ipa: '',
-        trigger: '',
-        cluster: features?.clusterSource || '',
-      };
-      const blurb: BilingualBlurb = {};
-      const allCitations: string[] = [];
-      for (const lang of ['en', 'fr'] as const) {
-        const idEntry = identity[lang] || identity.en;
-        if (!idEntry) return null;
-        blurb[lang] = substituteVars(idEntry.template, vars);
-        if (lang === 'en' && idEntry.citation) {
-          allCitations.push(idEntry.citation);
-        }
-      }
-      return {
-        blurb,
-        citation: formatCitations(allCitations),
-        notable: false,
-      };
-    }
+  const process = _data.processes[processKey] ?? _data.processes[rule] ?? null;
+  if (!process && !identity.selfSufficient && !IDENTITY_ONLY_RULES.has(rule)) {
     console.warn(`[BlurbComposer] Missing process: "${processKey}"`);
     return null;
   }
@@ -371,7 +346,7 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
   // Lane 169: a consonant that changes voicing AND softens (сделать [zʲdʲ], сделка p. 220) does not keep "only the voicing changes".
   const voicingSoft = (rule === 'regressive-voicing' || rule === 'regressive-devoicing') && features?.soft === true;
   const softBy = features?.palReason === 'agent-soft-sign' ? 'voicing-soft-sign' : String(features?.palReason ?? '').startsWith('regressive') ? 'voicing-soft-regressive' : '';
-  const implication = reducedOnly ? null : voicingSoft ? (softBy ? _data.implications?.[softBy] ?? null : null) : _data.implications?.[processKey] || null;
+  const implication = !process || reducedOnly ? null : voicingSoft ? (softBy ? _data.implications?.[softBy] ?? null : null) : _data.implications?.[processKey] || null;
 
   // Template variables available for substitution
   const vars = {
@@ -386,44 +361,45 @@ export function composeBlurb(entry: TranscriptionLogEntry): BlurbResult | null {
     root: features?.root || '',
   };
 
+  // Lane 166: an agent whose sound merged into a cluster is named by its letters; a note never prints an empty [].
+  const agentLetter = rule === 'regressive-voicing' ? features?.voicingTriggerLetter : features?.triggerLetter;
+  const causeText = (template: string): string =>
+    substituteVars(!vars.trigger && agentLetter ? template.split('[{trigger}]').join(`⟨${agentLetter}⟩`) : template, vars);
+
   // Assemble for each language. A French layer that is missing reads as English here; french-parity.test.ts is what refuses it.
   const blurb: BilingualBlurb = {};
   const allCitations: string[] = [];
 
   for (const lang of ['en', 'fr'] as const) {
     const idEntry = identity[lang] || identity.en;
-    const procEntry = process[lang] || process.en;
+    const procEntry = process && (process[lang] || process.en);
     const implEntry = implication
       ? implication[lang] || implication.en
       : null;
 
-    if (!idEntry || !procEntry) return null;
+    if (!idEntry || (process && !procEntry)) return null;
 
     // Assemble: Identity + Process + Implication (if present)
     // Standalone processes skip the Identity sentence
-    // Lane 166: an agent whose sound merged into a cluster is named by its letters; a note never prints an empty [].
-    const agentLetter = rule === 'regressive-voicing' ? features?.voicingTriggerLetter : features?.triggerLetter;
-    const procTemplate = !vars.trigger && agentLetter
-      ? procEntry.template.split('[{trigger}]').join(`⟨${agentLetter}⟩`)
-      : procEntry.template;
-    const procText = substituteVars(procTemplate, vars);
-    if (procText.includes('[]')) return null;
-    let text = process.standalone
-      ? procText
-      : substituteVars(idEntry.template, vars) + ' ' + procText;
+    const sentences: string[] = process?.standalone ? [] : [substituteVars(idEntry.template, vars)];
+    if (procEntry) {
+      const procText = causeText(procEntry.template);
+      if (procText.includes('[]')) return null;
+      sentences.push(procText);
+    }
     if (implEntry?.template) {
-      const implText = substituteVars(!vars.trigger && agentLetter ? implEntry.template.split('[{trigger}]').join(`⟨${agentLetter}⟩`) : implEntry.template, vars);
-      if (!implText.includes('[]')) text += ' ' + implText;
+      const implText = causeText(implEntry.template);
+      if (!implText.includes('[]')) sentences.push(implText);
     }
 
-    blurb[lang] = text;
+    blurb[lang] = sentences.join(' ');
 
     // Collect citations once (from English pass)
     if (lang === 'en') {
-      if (!process.standalone && idEntry.citation) {
+      if (!process?.standalone && idEntry.citation) {
         allCitations.push(idEntry.citation);
       }
-      if (procEntry.citation) allCitations.push(procEntry.citation);
+      if (procEntry?.citation) allCitations.push(procEntry.citation);
       if (implEntry?.citation) allCitations.push(implEntry.citation);
     }
   }
