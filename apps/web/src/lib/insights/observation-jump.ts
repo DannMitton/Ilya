@@ -56,11 +56,10 @@ export function scrollDelta(target: DOMRect, scroller: DOMRect, topInset = 0): n
 	return target.top + target.height / 2 - (top + room / 2);
 }
 
-/** How far the sticky desk head, and a save notice stuck under it, reach into the scroller from its top, plus `HEAD_GAP`; 0 with no head. Measured, so a taller row is met. */
+/** How far the sticky desk head reaches into the scroller from its top, plus `HEAD_GAP`; 0 with no head. Measured, so a taller row is met. */
 function headInset(scroller: Element, scrollerTop: number): number {
-	const boxes = [...scroller.querySelectorAll('.desk-head, .save-notices')].map((el) => el.getBoundingClientRect()).filter((box) => box.height > 0);
-	if (boxes.length === 0) return 0;
-	return Math.max(0, ...boxes.map((box) => box.bottom - scrollerTop)) + HEAD_GAP;
+	const box = scroller.querySelector('.desk-head')?.getBoundingClientRect();
+	return box && box.height > 0 ? Math.max(0, box.bottom - scrollerTop) + HEAD_GAP : 0;
 }
 
 const reducedMotion = () => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;

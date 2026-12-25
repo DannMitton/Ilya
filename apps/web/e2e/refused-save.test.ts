@@ -47,6 +47,6 @@ for (const lang of ['en', 'fr'] as const) {
 	test(`with VOICE closed, the singer is told, can export, and is told no more once a save lands (${lang})`, async ({ page }) => {
 		await page.addInitScript((l) => localStorage.setItem('ilya:language', l), lang);
 		await page.goto('/');
-		await walkRefusedSave(page, lang, (words) => field(page).fill(words), () => page.getByRole('button', { name: /^R[EÉ]PERTOIRE$/ }).click());
+		await walkRefusedSave(page, lang, (words) => field(page).fill(words), () => page.getByRole('button', { name: /^R[eé]pertoire$/i }).click());
 	});
 }
