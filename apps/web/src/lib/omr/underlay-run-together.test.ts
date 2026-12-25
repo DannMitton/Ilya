@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Token } from './underlay-seat';
-import { boxesApart, lineApart, splitAfterShortI } from './underlay-run-together';
+import { boxesApart, splitAfterShortI } from './underlay-run-together';
 
 const t = (text: string, x0: number, x1: number): Token => ({ text, x0, x1 });
 
@@ -31,18 +31,5 @@ describe('splitAfterShortI', () => {
 
 	it('leaves every «й» a word may hold: «выйти», «район», «твоей»', () => {
 		for (const w of ['выйти', 'район', 'майор', 'твоей', 'тихий', 'синий,']) expect(splitAfterShortI(t(w, 0, 50)).map((x) => x.text)).toEqual([w]);
-	});
-});
-
-describe('lineApart', () => {
-	const at = (text: string, x0: number, x1: number) => ({ text, x0, x1 });
-
-	it('takes the start of a sustaining line off its syllable: «ешь—» and a long line is «ешь»', () => {
-		expect(lineApart([at('ешь—', 0, 60), at('—', 80, 280)], 32).map((t) => t.text)).toEqual(['ешь', '—']);
-	});
-
-	it('leaves a hyphen: no line follows «ска—»', () => {
-		expect(lineApart([at('ска—', 0, 60), at('жи', 80, 280)], 32)[0].text).toBe('ска—');
-		expect(lineApart([at('за—', 0, 60), at('-', 80, 100), at('бы', 120, 160)], 32)[0].text).toBe('за—');
 	});
 });

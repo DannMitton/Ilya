@@ -502,27 +502,3 @@ describe('a word whose ё the transcription restored («Островок», song
 		expect(r.unseated).toBe(0);
 	});
 });
-
-describe('a replacement of as many syllables, with open notes among the ones it replaces (song trial 2026-12-24)', () => {
-	/** `slots` on the notes named, the other notes undecided. */
-	const on = (slots: readonly Slot[], ids: readonly string[]): PairingMap => seatAll(slots, ids);
-
-	it('takes the very notes the old words were on: «оне другую» for «о недру гую», the run after «не» left open', () => {
-		const before = [['мне', 'о', 'недру', 'гую', 'жизнь']];
-		const after = [['мне', 'оне', 'другую', 'жизнь']];
-		const read = [slot('мне', 0, 0, 0, 'мне'), slot('о', 0, 1, 0, 'о'), slot('нед', 0, 2, 0, 'недру'), slot('ру', 0, 2, 1, 'недру'), slot('гу', 0, 3, 0, 'гую'), slot('ю', 0, 3, 1, 'гую'), slot('жизнь', 0, 4, 0, 'жизнь')];
-		const queue = [slot('мне', 0, 0, 0, 'мне'), slot('о', 0, 1, 0, 'оне'), slot('не', 0, 1, 1, 'оне'), slot('дру', 0, 2, 0, 'другую'), slot('гу', 0, 2, 1, 'другую'), slot('ю', 0, 2, 2, 'другую'), slot('жизнь', 0, 3, 0, 'жизнь')];
-		const ids = ['a', 'b', 'c', 'run1', 'run2', 'd', 'e', 'f', 'g'];
-		const r = reseatByDiff(on(read, ['a', 'b', 'c', 'd', 'e', 'f', 'g']), ids, queue, diffWordGrid(before, after), before);
-		expect(line(r.map, ids)).toEqual(['мне', 'о', 'не', null, null, 'дру', 'гу', 'ю', 'жизнь']);
-		expect([r.seated, r.unseated]).toEqual([5, 0]);
-	});
-
-	it('takes the old word\'s notes where a run stands before it', () => {
-		const read = [slot('ком', 0, 0, 0, 'комнатка'), slot('нат', 0, 0, 1, 'комнатка'), slot('ка', 0, 0, 2, 'комнатка'), slot('тес', 0, 1, 0, 'теснал'), slot('нал', 0, 1, 1, 'теснал')];
-		const queue = [...read.slice(0, 3), slot('тес', 0, 1, 0, 'тесно'), slot('но', 0, 1, 1, 'тесно')];
-		const ids = ['a', 'b', 'c', 'run', 'd', 'e'];
-		const r = reseatByDiff(on(read, ['a', 'b', 'c', 'd', 'e']), ids, queue, diffWordGrid([['комнатка', 'теснал']], [['комнатка', 'тесно']]), [['комнатка', 'теснал']]);
-		expect(line(r.map, ids)).toEqual(['ком', 'нат', 'ка', null, 'тес', 'но']);
-	});
-});

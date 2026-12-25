@@ -80,7 +80,7 @@ interface Writing {
 }
 
 /** The tokens of each word. A wide hyphen comes back as a long dash, which ends a word for `rowWordSpans`; here the pieces on its two sides are one. */
-export function runsOf(tokens: readonly Token[]): number[][] {
+function runsOf(tokens: readonly Token[]): number[][] {
 	const runs: number[][] = [];
 	for (const span of rowWordSpans(tokens)) {
 		const before = runs[runs.length - 1];

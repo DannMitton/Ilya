@@ -19,6 +19,10 @@ describe('introLine', () => {
 		expect(introLine('poem', 'lyrics', true, 'Я на правду')).toBe('intake.view.poemLine');
 		expect(introLine('poem', null, false, '')).toBe('intake.view.poemLine');
 	});
+	it('names both fields where one file filled both, in either view', () => {
+		expect(introLine('lyrics', 'both', true, 'x')).toBe('intake.view.landedBoth');
+		expect(introLine('poem', 'both', true, 'x')).toBe('intake.view.landedBoth');
+	});
 	it('keeps the page-read-as-a-poem line in either view', () => {
 		expect(introLine('poem', 'poem', false, 'x')).toBe('intake.view.landedPoem');
 		expect(introLine('lyrics', 'poem', false, '')).toBe('intake.view.landedPoem');

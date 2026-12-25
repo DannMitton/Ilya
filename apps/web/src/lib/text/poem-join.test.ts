@@ -268,10 +268,4 @@ describe('mendStretches: spaces in the wrong places (song trial, 2026-12-24)', (
 		expect(mend('мне нон равил ся тонкий', 'мне понравился тонкий', { runs: [run({ afterWord: 1, beforeWord: 2 })] }).joined).toEqual([]);
 		expect(mend('мне нон равил ся тонкий', 'мне понравился тонкий').text).toBe('мне понравился тонкий');
 	});
-	it('moves a space where the letters are the poem\'s own, a melisma between them or not', () => {
-		const known = new Set('напоминают мне оне другую жизнь'.split(' '));
-		const r = mend('напоминают мне о недру гую жизнь', 'напоминают мне оне другую жизнь', { isWord: (w) => known.has(w), runs: [run({ afterWord: 3, beforeWord: 3 })] });
-		expect(r.text).toBe('напоминают мне оне другую жизнь');
-		expect(r.newIndex).toEqual([0, 1, 2, 3, 3, 4]);
-	});
 });

@@ -11,7 +11,7 @@
  * already holds text, the page's one replace dialog is asked first, safe
  * answer last (`askToReplace`, `+page.svelte`).
  */
-import type { InputView } from './input-views.svelte';
+import type { Landing } from './input-views.svelte';
 
 export interface PoemPageDeps {
 	/** The text the Poem field holds now. */
@@ -21,13 +21,14 @@ export interface PoemPageDeps {
 	/** Ask before replacing, and call `replace` only on the destructive answer. */
 	ask: (replace: () => void) => void;
 	/** Say where the content went. */
-	land: (where: InputView) => void;
+	land: (where: Landing) => void;
 }
 
-export function routePoemPage(text: string, deps: PoemPageDeps): void {
+/** `where` is 'both' for the poem printed in a score whose words have gone to Lyrics. */
+export function routePoemPage(text: string, deps: PoemPageDeps, where: Landing = 'poem'): void {
 	const replace = () => {
 		deps.put(text);
-		deps.land('poem');
+		deps.land(where);
 	};
 	if (deps.held.trim() === '') replace();
 	else deps.ask(replace);

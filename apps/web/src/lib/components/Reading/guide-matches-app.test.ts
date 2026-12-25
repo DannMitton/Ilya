@@ -16,18 +16,18 @@ const lineWith = (mark: string) => {
 describe('Build your resonance profile: the vowels come first, and the chart is opened from VOICE, after Back', () => {
 	it('English', () => {
 		expect(lineWith('Record the seven core vowels, in any order')).toMatch(/^5/);
-		expect(lineWith('Choose ← Back, then open Your vowel space in VOICE.')).toMatch(/^6/);
+		expect(lineWith('To see your vowels on a chart, choose ← Back, then open Your vowel space in VOICE.')).toMatch(/^6/);
 	});
 	it('French', () => {
 		expect(lineWith('Captez les sept voyelles de base, dans l’ordre')).toMatch(/^5/);
-		expect(lineWith('Choisissez ← Retour, puis ouvrez Votre espace vocalique dans VOIX.')).toMatch(/^6/);
+		expect(lineWith('Pour voir vos voyelles sur un graphique, choisissez ← Retour, puis ouvrez Votre espace vocalique dans VOIX.')).toMatch(/^6/);
 	});
 });
 
 describe('Read INSIGHTS: Try this key opens MELODY, so the step says to come back', () => {
 	it('English and French', () => {
-		expect(guide).toContain('MELODY opens in that key. Return to INSIGHTS to see what changes.');
-		expect(guide).toContain('CHANT s’ouvre dans cette tonalité. Revenez à APERÇUS pour voir ce qui change.');
+		expect(guide).toContain('Your song opens in that key, in MELODY. Return to INSIGHTS to find out what the new key changes.');
+		expect(guide).toContain('Votre chant s’ouvre dans cette tonalité, dans CHANT. Revenez à APERÇUS pour découvrir ce que la nouvelle tonalité change.');
 	});
 });
 
