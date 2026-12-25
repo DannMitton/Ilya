@@ -50,7 +50,7 @@ import {
 	collectScoreWords,
 	CYRILLIC_VOWEL,
 	scoreWordsText,
-	spellsAs,
+	wordsSpelling,
 	type ScoreWord,
 } from './vowel-resolver';
 import { buildSlotQueue, pairingFromSlot, type PairingMap, type Slot } from './pairings';
@@ -170,9 +170,8 @@ export function findCliticFolds(parsed: ParsedScore, verseNumber = 1): CliticFol
  * Pair each score word with its pipeline word or words and its span of the
  * queue, or null where the walk lost sync.
  *
- * THE JOIN RULE IS THE RESOLVER'S, not a new one: one pipeline word, or two
- * where the two together clean to what the file printed
- * (`vowel-resolver.ts`'s move 3). That tolerance is what lets this run at all
+ * THE JOIN RULE IS THE RESOLVER'S OWN (`wordsSpelling`): one pipeline word, or
+ * two where the two together clean to what the file printed. That tolerance is what lets this run at all
  * on a CORRECTLY engraved score, where the engraver has already put «в бью» in
  * a single cell and the pipeline still reads two words there.
  *
@@ -205,17 +204,10 @@ export function align(
 	let offset = 0;
 	let j = 0;
 	for (const w of words) {
-		const one = pipelineWords[j];
-		const two = pipelineWords[j + 1];
-		let matched: number[] | null = null;
-		if (one && spellsAs([one], w.clean)) {
-			matched = [j];
-			j += 1;
-		} else if (one && two && spellsAs([one, two], w.clean)) {
-			matched = [j, j + 1];
-			j += 2;
-		}
-		if (!matched) return null;
+		const taken = wordsSpelling(pipelineWords, j, w.clean);
+		if (taken === 0) return null;
+		const matched = taken === 1 ? [j] : [j, j + 1];
+		j += taken;
 		let owned = 0;
 		for (const index of matched) owned += slotsOf(index);
 		offset += w.cells.length - owned;

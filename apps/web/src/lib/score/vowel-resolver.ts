@@ -222,6 +222,16 @@ export function spellsAs(words: readonly WordStackData[], clean: string): boolea
 	return keys.some((parts) => cleanForAlignment(parts.join('')) === clean);
 }
 
+/**
+ * How many pipeline words, from `at`, one score word is: 1, or 2 where the pipeline split a word the score joins (a hyphenated
+ * particle, «в бью» in one cell). 0 where neither spells it, and the walk has lost its place.
+ */
+export function wordsSpelling(pipelineWords: readonly WordStackData[], at: number, clean: string): 0 | 1 | 2 {
+	const [one, two] = [pipelineWords[at], pipelineWords[at + 1]];
+	if (one && spellsAs([one], clean)) return 1;
+	return one && two && spellsAs([one, two], clean) ? 2 : 0;
+}
+
 // `modernSyllables` moved to `$lib/typed-hyphens` (row 106) so the pipeline can use it; re-exported for its callers.
 export { modernSyllables };
 
@@ -573,18 +583,10 @@ export function buildUnderlayResolvers(
 			// pipeline split a hyphenated particle.
 			let matched: WordStackData[] | null = null;
 			if (!localLost) {
-				const one = pipelineWords[j];
-				if (one && spellsAs([one], sw.clean)) {
-					matched = [one];
-					j += 1;
-				} else {
-					const two = pipelineWords[j + 1];
-					if (one && two && spellsAs([one, two], sw.clean)) {
-						matched = [one, two];
-						j += 2;
-					}
-				}
-				if (!matched) localLost = true;
+				const taken = wordsSpelling(pipelineWords, j, sw.clean);
+				if (taken > 0) matched = pipelineWords.slice(j, j + taken);
+				else localLost = true;
+				j += taken;
 			}
 			// N.10, Path C (E.31 §1.5). Where the singer has transcribed this
 			// word, THEIR transcription wins: `pipeline.ts:270-277` writes the
