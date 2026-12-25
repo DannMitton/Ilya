@@ -25,4 +25,10 @@ describe('readPoemPicture', () => {
 		const text = await readPoemPicture(async (m) => (m === 'modern' ? 'Как' : ' \n'), async () => { throw new Error('asked'); });
 		expect(text).toBe('Как');
 	});
+	it('keeps the reading of the one model it has, and rejects where it has neither', async () => {
+		const only = (has: PoemModel | null) => (m: PoemModel) => (m === has ? Promise.resolve('Как мимолетное виденье') : Promise.reject(new Error('offline')));
+		expect(await readPoemPicture(only('pre1918'), known)).toBe('Как мимолетное виденье');
+		expect(await readPoemPicture(only('modern'), known)).toBe('Как мимолетное виденье');
+		await expect(readPoemPicture(only(null), known)).rejects.toThrow('offline');
+	});
 });

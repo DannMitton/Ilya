@@ -12,7 +12,7 @@
  * corePath NAMES THE SIMD CORE FILE"). The call follows the desk's harness
  * (`measure-row82-retrain_2026-10-15/harness/chrome-load-d.mjs`): `gzip: false`
  * (the model is not gzipped), `cacheMethod: 'none'` (the service worker
- * keeps it from the first scan on, `static/sw.js`), `workerBlobURL: false`.
+ * keeps it, `static/sw.js`), `workerBlobURL: false`.
  *
  * `createWorker` runs in THE PAGE'S THREAD, and makes its own Worker. It is not
  * nested inside `underlay.worker.ts`: the brief asks that it not be unless
@@ -48,9 +48,16 @@ export function photoWorkerArgs(origin: string, model: 'pre1918' | 'modern'): [s
 	return model === 'pre1918' ? [UNDERLAY_LANG, 1, { ...recognizerPaths(origin), gzip: false }] : [PHOTO_LANG, 1, recognizerPaths(origin)];
 }
 
-/** A photographed page read with one model, its reader ended before the answer. */
+/**
+ * A photographed page read with one model, its reader ended before the answer. tesseract.js never settles `createWorker` where a model cannot
+ * be fetched (`createWorker.js` ends its chain in an empty `catch`), and tells only `errorHandler`, so offline the wait had no end.
+ */
 export async function readPhoto(file: File, model: 'pre1918' | 'modern'): Promise<string> {
-	const worker = await (await import('tesseract.js')).createWorker(...photoWorkerArgs(location.origin, model));
+	const { createWorker } = await import('tesseract.js');
+	const [lang, engine, options] = photoWorkerArgs(location.origin, model);
+	const worker = await new Promise<Awaited<ReturnType<typeof createWorker>>>((resolve, reject) => {
+		createWorker(lang, engine, { ...options, errorHandler: reject }).then(resolve, reject);
+	});
 	try {
 		return (await worker.recognize(file)).data.text;
 	} finally {

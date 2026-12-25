@@ -104,6 +104,15 @@ test('a part that never arrived says so, in French, and the page stays', async (
 	expect(loads, 'a page that loads again drops the singer’s file').toBe(0);
 });
 
+test('a photo of a poem says so where neither model that reads it arrived, and does not wait for ever', async ({ context }) => {
+	test.setTimeout(240_000);
+	ilya = await serveBuiltIlya(/\.traineddata(\.gz)?$/);
+	const page = await visitOnce(context, 'en', ['/omr/models/underlay/rus.traineddata.gz', '/omr/models/underlay/rus_prereform_r2_29000.traineddata']);
+	await goOffline(context, page);
+	await intake(page).setInputFiles(`${FIXTURES}/poem-page.heic`);
+	await expect(answer(page)).toContainText('This part of Ilya is not on this device yet.', { timeout: 60_000 });
+});
+
 test('on a cellular connection, Ilya keeps words and music, and leaves the rest for wifi', async ({ context }) => {
 	test.setTimeout(240_000);
 	ilya = await serveBuiltIlya();

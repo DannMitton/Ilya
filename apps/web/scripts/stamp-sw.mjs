@@ -58,9 +58,10 @@ const NOT_KEPT = [
 ];
 const SCAN = [
 	/^\/omr\/ort\//,
-	/^\/omr\/models\/metre\//,
-	/^\/omr\/models\/underlay\/rus_prereform/
+	/^\/omr\/models\/metre\//
 ];
+/** Read first for every photographed poem (`poem-picture.ts`), not for scores alone, so it is kept from the first visit. */
+const POEM_MODEL = /^\/omr\/models\/underlay\/rus_prereform/;
 /** Kept even where data is dear: what a page of words, IPA, and music is drawn with, or Ilya shows blanks offline. */
 const LIGHT = [
 	/^\/fonts\/google-families\.css$/,
@@ -92,7 +93,8 @@ const shell = all.filter(isShell);
 const scan = all.filter(isScan);
 const files = all.filter((f) => !isShell(f) && !isScan(f));
 for (const [name, group] of Object.entries({ shell, files, scan })) if (group.length === 0) fail(`the build holds no ${name} files`);
-for (const [name, rule] of [['ort', SCAN[0]], ['metre', SCAN[1]], ['underlay', SCAN[2]]]) {
+if (!files.some(({ url }) => POEM_MODEL.test(url))) fail('the build holds no pre-1918 model for a photographed poem');
+for (const [name, rule] of [['ort', SCAN[0]], ['metre', SCAN[1]]]) {
 	if (!scan.some(({ url }) => rule.test(url))) fail(`the build holds no ${name} file for the score reader`);
 }
 
