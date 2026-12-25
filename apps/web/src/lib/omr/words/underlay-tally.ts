@@ -183,3 +183,5 @@ export function startTally(layout: PageLayout) {
 		},
 	};
 }
+
+export type Tally = ReturnType<typeof startTally>;
