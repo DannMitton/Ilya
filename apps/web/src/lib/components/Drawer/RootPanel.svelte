@@ -78,6 +78,9 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 			error: string | null;
 			/** N.67 step 6: what a row says when its record cannot be read. */
 			unreadable: string;
+			/** The same, under a song that is not the open one. */
+			/** What this browser may do to the library. */
+			notes: readonly string[];
 			/** N.67 step 6: what a row says when a newer Ilya wrote it. */
 			newerIlya: string;
 			onopen: (id: string) => void;
@@ -130,6 +133,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 	closed={songLibrary.closed}
 	error={songLibrary.error}
 	unreadable={songLibrary.unreadable}
+	notes={songLibrary.notes}
 	newerIlya={songLibrary.newerIlya}
 	onopen={songLibrary.onopen}
 	onnew={songLibrary.onnew}

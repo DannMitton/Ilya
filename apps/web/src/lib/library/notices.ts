@@ -64,48 +64,29 @@ export interface BootFacts {
 }
 
 /**
- * Everything storage has to say at boot, in the order the drawer draws it.
+ * What storage says at boot. A browser that can save nothing is not here: the first save it refuses says `storage.none` over the page
+ * (`refusedSaveNotices`), when there is work to lose and beside the button that keeps it.
  *
- * **THIS FUNCTION WRITES.** "Once" needs somewhere to remember, and the write
- * happens at the moment the notice is decided rather than after it is drawn, so
- * that a singer who reloads before reading it still sees it exactly once. The
- * write is the whole reason the store is a parameter: a null store means the
- * flag cannot be kept, and the honest consequence is that the notice repeats
- * rather than that it is withheld.
+ * `overPage` is said over the page, and `library` in REPERTOIRE, above Export. Both stood in VOICE, where a singer looking for a song
+ * does not look.
  */
-export function bootNotices(facts: BootFacts, store: KeyValueStore | null): NoticeLine[] {
-	const lines: NoticeLine[] = [];
-
-	// NOTHING CAN BE SAVED AT ALL. Not "IndexedDB refused": the app falls back
-	// to localStorage when the vault will not open, and localStorage keeps a
-	// song perfectly well, so saying "nothing can be saved" there would be a
-	// lie. This fires only where the fallback found no store either, which is
-	// the one state in which the sentence is true.
-	if (facts.loadFailure === 'no-storage') {
-		lines.push({ key: 'storage.none' });
-		// Nothing to evict, and nowhere to keep the flag. Saying both would be
-		// two warnings about the same absence.
-		return lines;
-	}
-
-	if (facts.persisted === false && !evictionNoticeShown(store)) {
-		markEvictionNoticeShown(store);
-		lines.push({ key: 'storage.evictionRisk' });
-	}
-
-	// THE PARTIAL-LOSS ODDITY. The pointer was read from this device, the vault
-	// answers for other songs, and the one it names is not among them.
-	//
-	// The empty-vault case is DELIBERATELY EXCLUDED, and design §4 is the
-	// reason: with no songs at all, a wiped origin is indistinguishable from a
-	// first visit, so the notice would fire on a singer who opened Ilya once,
-	// typed nothing, and came back. A vault holding other songs is what makes
-	// the absence of this one evidence rather than a guess.
-	if (facts.pointer.stored && !facts.pointer.found && facts.pointer.songCount > 0) {
-		lines.push({ key: 'storage.partialLoss' });
-	}
-
-	return lines;
+export function bootNotices(facts: BootFacts, store: KeyValueStore | null): { overPage: NoticeLine[]; library: NoticeLine[] } {
+	const { pointer } = facts;
+	if (facts.loadFailure === 'no-storage') return { overPage: [], library: [] };
+	return {
+		// THE PARTIAL-LOSS ODDITY. The pointer was read from this device, the vault
+		// answers for other songs, and the one it names is not among them.
+		//
+		// The empty-vault case is DELIBERATELY EXCLUDED, and design §4 is the
+		// reason: with no songs at all, a wiped origin is indistinguishable from a
+		// first visit, so the notice would fire on a singer who opened Ilya once,
+		// typed nothing, and came back. A vault holding other songs is what makes
+		// the absence of this one evidence rather than a guess.
+		overPage: pointer.stored && !pointer.found && pointer.songCount > 0 ? [{ key: 'storage.partialLoss' }] : [],
+		// Only with songs to lose, and not under a song Ilya can't read: that line comes first, and an export wouldn't help it. It waits
+		// for another visit. `markEvictionNoticeShown` is the page's to call, once the line is in sight.
+		library: !facts.loadFailure && facts.persisted === false && pointer.songCount > 0 && !evictionNoticeShown(store) ? [{ key: 'storage.evictionRisk' }] : [],
+	};
 }
 
 function evictionNoticeShown(store: KeyValueStore | null): boolean {
@@ -117,26 +98,13 @@ function evictionNoticeShown(store: KeyValueStore | null): boolean {
 	}
 }
 
-function markEvictionNoticeShown(store: KeyValueStore | null): void {
+/** The eviction line is said once per device. */
+export function markEvictionNoticeShown(store: KeyValueStore | null): void {
 	try {
 		store?.setItem(EVICTION_NOTICE_KEY, '1');
 	} catch {
 		// Same trade: the notice comes back next boot rather than never.
 	}
-}
-
-/**
- * What the open song's failed load says, or null when it came back whole.
- *
- * `no-storage` is answered at boot by `bootNotices` and is not repeated here:
- * one absence, one sentence. `read-failed` is not repeated either: the song's own
- * row in REPERTOIRE says it, and the page opens that band (`libraryRows`). Here, at
- * the foot of the drawer, it would sit under VOICE, or be folded away with it.
- */
-export function songNotice(reason: FailureReason | null | undefined): NoticeLine | null {
-	if (reason === 'malformed') return { key: 'song.unreadable' };
-	if (reason === 'newer-schema') return { key: 'song.newerIlya' };
-	return null;
 }
 
 /**
@@ -166,24 +134,6 @@ export function saveNotice(
 	return lines;
 }
 
-/**
- * Every sentence the drawer's notice position shows, in the order it shows them.
- *
- * A failed SAVE is not here: it speaks wherever the singer is working (`refusedSaveNotices`), and a failed
- * LOAD keeps quiet meanwhile, or the singer reads two losses where there is one.
- *
- * The boot lines come first because they are about the browser rather than
- * about this song.
- */
-export function drawerNotices(input: {
-	boot: readonly NoticeLine[];
-	saveFailure: FailureReason | null;
-	loadFailure: FailureReason | null;
-}): NoticeLine[] {
-	const song = input.saveFailure ? null : songNotice(input.loadFailure);
-	return song ? [...input.boot, song] : [...input.boot];
-}
-
 /** What a save this browser refused says, the song's or the voice profile's. Empty once a save lands. */
 export function refusedSaveNotices(input: {
 	saveFailure: FailureReason | null;
@@ -195,8 +145,8 @@ export function refusedSaveNotices(input: {
 	// THE VOICE SPEAKS ONLY FOR SPACE. A full origin is the one profile failure
 	// with a ratified sentence that fits, and the song's own `storage.quotaFull`
 	// is the same sentence, so the dedupe below says it once whichever hit first.
-	// `no-storage` adds nothing: `bootNotices` already says `storage.none` when
-	// the song side has no storage, and a browser that keeps songs in IndexedDB
+	// `no-storage` adds nothing: the song's own refused save already says
+	// `storage.none` when the song side has no storage, and a browser that keeps songs in IndexedDB
 	// while refusing `localStorage` would make "Nothing can be saved in this
 	// browsing mode" untrue. `write-failed` adds nothing either: no ratified
 	// sentence names the voice, and `storage.saveFailed.generic` names syllable

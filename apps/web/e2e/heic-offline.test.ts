@@ -75,11 +75,11 @@ test('after one visit online, every part of Ilya opens offline', async ({ contex
 	});
 	await test.step('a Finale file', async () => {
 		await intake(page).setInputFiles({ name: 'song.musx', mimeType: 'application/zip', buffer: NOT_FINALE });
-		await expect(answer(page)).toContainText('This Finale file could not be converted.', { timeout: 60_000 });
+		await expect(answer(page)).toContainText('Ilya can usually read .musx files, but it can’t read this one.', { timeout: 60_000 });
 	});
 	await test.step('the first score from a photo: Ilya says what it needs', async () => {
 		await intake(page).setInputFiles(`${FIXTURES}/staff-page.heic`);
-		await expect(answer(page)).toContainText('The first time Ilya reads a score from a photo or a PDF on this device, it needs a connection.', { timeout: 60_000 });
+		await expect(answer(page)).toContainText('Ilya needs the internet to read your first photo or PDF on this device.', { timeout: 60_000 });
 	});
 	await test.step('GUIDE and LEARN', async () => {
 		for (const [name, first] of [['GUIDE', 'guide-start'], ['LEARN', 'learn-title']]) {
@@ -98,7 +98,7 @@ test('a part that never arrived says so, in French, and the page stays', async (
 	page.on('load', () => loads++);
 	for (const file of [`${FIXTURES}/staff-page.heic`, { name: 'song.musx', mimeType: 'application/zip', buffer: NOT_FINALE }]) {
 		await intake(page).setInputFiles(file);
-		await expect(answer(page)).toContainText('Cette partie d’Ilya n’est pas encore sur cet appareil.', { timeout: 60_000 });
+		await expect(answer(page)).toContainText('Cette partie d’Ilya n’est pas encore sur votre appareil.', { timeout: 60_000 });
 		await answer(page).getByRole('button').click();
 	}
 	expect(loads, 'a page that loads again drops the singer’s file').toBe(0);
@@ -170,7 +170,7 @@ test('on an iPhone, which never names its connection, Ilya keeps what the singer
 	await intake(page).setInputFiles(`${FIXTURES}/one-bar.mscz`);
 	await expect(answer(page)).toContainText('Format: MuseScore', { timeout: 60_000 });
 	await intake(page).setInputFiles({ name: 'song.musx', mimeType: 'application/zip', buffer: NOT_FINALE });
-	await expect(answer(page)).toContainText('This part of Ilya is not on this device yet.', { timeout: 60_000 });
+	await expect(answer(page)).toContainText('This part of Ilya isn’t on your device yet.', { timeout: 60_000 });
 	await context.close();
 });
 
@@ -211,6 +211,6 @@ for (const language of ['en', 'fr'] as const) {
 		const page = await context.newPage();
 		await open(page);
 		await page.getByRole('button', { name: 'GUIDE', exact: true }).or(page.getByRole('tab', { name: 'GUIDE', exact: true })).or(page.getByRole('link', { name: 'GUIDE', exact: true })).first().click();
-		await expect(page.getByText(language === 'en' ? 'is not on this device yet' : 'n’est pas encore sur cet appareil')).toBeVisible();
+		await expect(page.getByText(language === 'en' ? 'isn’t on your device yet' : 'n’est pas encore sur votre appareil')).toBeVisible();
 	});
 }

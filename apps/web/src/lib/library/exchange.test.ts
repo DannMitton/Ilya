@@ -277,6 +277,26 @@ describe('importBinder', () => {
 		expect(v.songs.get('a')!.namedBy).toEqual({ name: 'Выхожу один я на (2)', by: 'poem' });
 	});
 
+	it('puts a good copy in the place of a song Ilya can\'t read, without a question', async () => {
+		const v = vault([record('same', { name: 'Mine' })]);
+		const run = (readFailure: 'malformed' | 'newer-schema', raw?: unknown) => {
+			const ask = vi.fn(async () => 'mine' as const);
+			const existing = v.existing().map((song) => ({ ...song, readFailure }));
+			const song = { ...binderSong(record('same', { name: 'Mine', poem: 'back' })), ...(raw === undefined ? {} : { raw }) };
+			return importBinder({ songs: [song], existing, save: v.save, ask, newId: ids(), openId: 'same' }).then((outcome) => ({ outcome, ask }));
+		};
+
+		// Neither copy reads, or a newer Ilya wrote the stored one: the singer is asked.
+		expect((await run('malformed', { id: 'same' })).ask).toHaveBeenCalled();
+		expect((await run('newer-schema')).ask).toHaveBeenCalled();
+		expect(v.songs.get('same')!.poem).not.toBe('back');
+
+		const { outcome, ask } = await run('malformed');
+		expect(ask).not.toHaveBeenCalled();
+		expect(outcome).toEqual({ added: 1, replaced: 0, skipped: 0, replacedOpen: true, failed: false });
+		expect(v.songs.get('same')!.poem).toBe('back');
+	});
+
 	it('ASKS when the id is already in the library, and shows both songs', async () => {
 		// This is the defect the step closes. Before it, the save below ran
 		// unconditionally and the singer was never told.
@@ -619,6 +639,11 @@ describe('binderFailureKey', () => {
 		// must not be told it is damaged.
 		expect(binderFailureKey('not-a-zip')).toBe('binder.err.notIlya');
 		expect(binderFailureKey('not-a-binder')).toBe('binder.err.notIlya');
+	});
+
+	it('calls a file named .ilya that does not open damaged: it is a backup cut short', () => {
+		expect(binderFailureKey('not-a-zip', 'Ilya songs.ilya')).toBe('binder.err.damaged');
+		expect(binderFailureKey('not-a-zip', 'poem.txt')).toBe('binder.err.notIlya');
 	});
 
 	it('says the same sentence for "no songs" and "damaged"', () => {

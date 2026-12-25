@@ -213,7 +213,7 @@ export interface ImportDeps {
 }
 
 export interface ImportOutcome {
-	/** Songs the library did not have before: fresh arrivals and kept-both copies. */
+	/** Songs the library did not have before: fresh arrivals, kept-both copies, and songs that came back over a stored one Ilya couldn't read. */
 	added: number;
 	/** Songs whose stored version was overwritten by the file's. */
 	replaced: number;
@@ -302,6 +302,16 @@ export async function importBinder(deps: ImportDeps): Promise<ImportOutcome> {
 			continue;
 		}
 
+		// The stored one can't be read, and this one can: there is nothing to choose between, and `song.unreadable` sent the
+		// singer here to bring the song back. A copy that can't be read either, or a song a newer Ilya wrote, is still asked about.
+		if (mine.readFailure === 'malformed' && incoming.raw === undefined) {
+			if (await write(incoming.record, incoming.source)) {
+				outcome.added++;
+				if (incoming.record.id === deps.openId) outcome.replacedOpen = true;
+			}
+			continue;
+		}
+
 		let answer: CollisionAnswer;
 		try {
 			answer = await deps.ask({ incoming, mine });
@@ -370,7 +380,7 @@ export function keepBoth(
 /* ── What the singer is told ────────────────────────────────────── */
 
 /**
- * FIVE CONDITIONS, THREE SENTENCES.
+ * FIVE CONDITIONS, THREE SENTENCES. A file named .ilya that does not open is a backup cut short, so it is damaged, not somebody else's.
  *
  * To a singer, "not an archive" and "an archive that is not Ilya's" are one
  * situation, and "no songs" and "damaged" are another. All three sentences end
@@ -398,7 +408,8 @@ export function collisionName(collision: Collision, untitled: string): string {
 	return placeholderName(collision.mine.createdAt, untitled);
 }
 
-export function binderFailureKey(reason: BinderFailure): string {
+export function binderFailureKey(reason: BinderFailure, fileName = ''): string {
+	if (reason === 'not-a-zip' && /\.ilya$/i.test(fileName)) return 'binder.err.damaged';
 	if (reason === 'newer-schema') return 'binder.err.newer';
 	if (reason === 'not-a-zip' || reason === 'not-a-binder') return 'binder.err.notIlya';
 	return 'binder.err.damaged';

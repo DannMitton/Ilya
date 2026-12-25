@@ -778,7 +778,8 @@
 					<TakeLine parts={fryParts} current={readinessStep} within={fryLine.within} holding={readinessStep === 'quiet' && fryLine.waiting} label={T('calib.readiness.captureAria')} {reducedMotion} beats={fryBeats} />
 				{:else if readinessStep === 'unmeasured'}
 					<!-- No microphone: it states what happened, assigns no fault, and names the next action. The gate makes no claim about the room or the fry, and does not block. -->
-					<p class="wizard-lede">{T('calib.readiness.noMic')}</p>
+					<p class="wizard-lede"><Italics text={ilyaItalic(T('calib.readiness.noMic'))} /></p>
+					<button type="button" class="wizard-secondary" onclick={startFry}>{T('calib.roster.tryAgain')}</button>
 					<button type="button" class="wizard-primary" onclick={beginCapture}>{T('calib.common.continue')}</button>
 				{:else if readinessStep === 'refused'}
 					<!-- No fry heard (sheet lines 13 and 14). Try again is quiet and first, Continue filled and last: the gate never blocks, and a strict verdict must not trap a singer in a loop (DESK DEFAULT). -->
