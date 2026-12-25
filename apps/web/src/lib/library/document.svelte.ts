@@ -49,6 +49,7 @@ import {
 	type FailureReason,
 	type LoadResult,
 	type MarkRow,
+	type NamedBy,
 	type OctaveReading,
 	type TempoChoice,
 	type PoemSource,
@@ -145,6 +146,9 @@ export class SongDocument {
 	 * it would be rebuilt away on the first autosave.
 	 */
 	barAnswers = $state<BarAnswers>(emptyBarAnswers());
+
+	/** Who gave the song `name` (`SongRecord.namedBy`). Whoever writes the one writes the other. */
+	namedBy = $state<NamedBy | null>(null);
 
 	/**
 	 * Row 184 (word marks), RULED BY DANN 2026-11-09 20:44: THE INSPECTOR'S WORD MARKS ARE ON THE SONG, one instance per witness. The
@@ -347,6 +351,7 @@ export class SongDocument {
 			publishedGlossAnchors: this.publishedGlossAnchors,
 			poemSource: this.poemSource,
 			barAnswers: this.barAnswers,
+			namedBy: this.namedBy,
 			wordMarks: this.#markRows(),
 		};
 	}
@@ -490,6 +495,7 @@ export class SongDocument {
 		this.publishedGlossAnchors = fields.publishedGlossAnchors as Map<string, string>;
 		this.poemSource = fields.poemSource;
 		this.barAnswers = fields.barAnswers;
+		this.namedBy = fields.namedBy;
 		this.#loadMarks(record);
 		// Cleared on the next microtask, after the effect this apply triggered
 		// has run and returned early.
