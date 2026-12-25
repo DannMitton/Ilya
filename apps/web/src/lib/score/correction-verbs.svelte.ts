@@ -26,6 +26,7 @@
  * because `score/` may not import `voice/` or the page's language state.
  */
 import type { GraceNote, NoteBase, ParsedScore, Pitch, SpellingContext, VocalLineEvent } from '@ilya/score-parser';
+import { sameCorrections } from './correction-record';
 import { addGrace, isGraceId, toggleGrace, toggleSlash } from './grace-verbs';
 import {
 	amendsNote,
@@ -592,7 +593,7 @@ export class CorrectionVerbs {
 	handleKeySignature = (spec: KeySpec | 'remove', entryId?: string): void => {
 		const id = entryId ?? this.#d.selectedEventId();
 		const next = id ? this.#d.keySignature?.write(id, spec) : null;
-		if (!next || JSON.stringify(next) === JSON.stringify(this.#d.corrections())) return;
+		if (!next || sameCorrections(next, this.#d.corrections())) return;
 		this.#d.pushUndo({ kind: 'text', key: spec === 'remove' ? 'loupe.undo.keyRemoved' : 'loupe.undo.keyChanged' });
 		this.#d.setCorrections(next);
 	};
@@ -601,7 +602,7 @@ export class CorrectionVerbs {
 	handleTimeSignature = (sig: { beats: number; beatType: number }, through: Through, entryId?: string, rebar = false): void => {
 		const id = entryId ?? this.#d.selectedEventId();
 		const next = id ? this.#d.timeSignature?.write(id, sig, through, rebar) : null;
-		if (!next || JSON.stringify(next) === JSON.stringify(this.#d.corrections())) return;
+		if (!next || sameCorrections(next, this.#d.corrections())) return;
 		this.#d.pushUndo({ kind: 'text', key: 'loupe.undo.timeSignature' });
 		this.#d.setCorrections(next);
 	};

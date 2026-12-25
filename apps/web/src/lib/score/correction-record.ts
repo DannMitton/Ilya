@@ -187,3 +187,15 @@ export function withCorrection(
 	}
 	return next;
 }
+
+/** Whether two values of a correction say the same thing, whatever order their fields were written in. An `undefined` field is a field not there. */
+function sameValue(a: unknown, b: unknown): boolean {
+	if (a === b) return true;
+	if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;
+	const x = a as Record<string, unknown>;
+	const y = b as Record<string, unknown>;
+	return [...new Set([...Object.keys(x), ...Object.keys(y)])].every((k) => sameValue(x[k], y[k]));
+}
+
+/** Whether two maps hold the same corrections, so a verb that changed nothing leaves no step for Undo. */
+export const sameCorrections = (a: CorrectionMap, b: CorrectionMap): boolean => sameValue(a, b);

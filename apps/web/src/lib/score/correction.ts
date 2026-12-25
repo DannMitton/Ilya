@@ -85,7 +85,6 @@ export const LENGTH_CELLS: ReadonlyArray<{ base: NoteBase; glyph: string; key: s
 	{ base: 'whole', glyph: '\uE1D2', key: 'correct.lenWhole' },
 ];
 
-/** Whole-note units of each base, before dots. */
 /**
  * The sounding length of `base` with `dots`, in whole-note units, reduced.
  *
