@@ -83,6 +83,13 @@ search, page layout, and `staff-renderer.ts`, which engraves a staff as SVG.
   (`routes/notation-font-lab/` is a development page the app does not link to.)
 - `src/lib/pipeline.ts` turns text into a transcription by calling the
   packages. `src/lib/loader.ts` loads the dictionary into IndexedDB in chunks.
+- `src/lib/syllable-utils.ts` (`pageDivision`) decides where a syllable ends on
+  the page, on the word card, and under MELODY's notes. `prefix-seat.ts` keeps
+  a prefix whole there, as Grayson (2012) prints it. For a prefix before two or
+  more consonants, his own examples show от, под, раз, без, воз, and мез
+  (pp. 168, 238, 244, 292, 338, 341, 342). Над, пред, об, из, низ, and через
+  are Claude's inference from those examples (2026-12-25): Grayson prints no
+  such word with them.
 - `src/lib/i18n.ts` holds the interface's words, in both languages. The LEARN
   and GUIDE texts are written in each language in `components/Reading/`, and
   the word explanations come from `data/blurb-composer.json`. That file is at

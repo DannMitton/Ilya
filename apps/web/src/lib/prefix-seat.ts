@@ -30,7 +30,7 @@ import type { Letter } from './geminate-letters';
 const FIRST_PART = /^(?:со|зам|спец)(?=пред)/;
 const CONSONANT = /[бвгджзклмнпрстфхцчшщ]/;
 
-/** Prefixes that end in a consonant and have a vowel. мез- is Grayson's, p. 244: безмездный, возмездный. Longest first. */
+/** Prefixes that end in a consonant and have a vowel. мез- is Grayson's, p. 244: безмездный, безвозмездный. Longest first. */
 const CLOSED_PREFIX = /^(?:через|черес|чрез|обез|обес|пред|без|бес|воз|вос|низ|нис|раз|рас|роз|рос|мез(?=дн)|под|над|от|об|из|ис)/;
 /** What can stand before one of them. Longest first. */
 const OPEN_PREFIX = /^(?:недо|пере|наи|при|про|не|за|до|по|на|со)/;
