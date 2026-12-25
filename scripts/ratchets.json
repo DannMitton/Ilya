@@ -1,26 +1,135 @@
 {
-  "_what": "Ceilings for scripts/ratchets.mjs. A ratchet lets a number fall and never rise. Lower a ceiling whenever a file shrinks; the script prints the new number to write. Raising one is allowed only on purpose: change the number here, in the same commit, and say why in the commit message.",
+  "_what": "Ceilings for scripts/ratchets.mjs. A ratchet lets a number fall and never rise. Lower a ceiling whenever a file shrinks; the script prints the new number to write, and fails once a file is more than 25 lines under. Raising one is allowed only on purpose: change the number here, in the same commit, and say why in the commit message.",
   "newFileMaxLines": 1000,
   "exempt": {
     "apps/web/src/lib/i18n.ts": "The bilingual string table. It is data, and it grows with every ruled string."
   },
   "ceilings": {
-    "apps/web/src/routes/+page.svelte": 5503,
-    "apps/web/src/lib/components/Reading/LearnContent.svelte": 4127,
-    "apps/web/src/lib/components/Reading/GuideContent.svelte": 1639,
-    "packages/score-parser/src/staff-renderer.ts": 3324,
-    "apps/web/src/lib/score/Loupe.svelte": 2962,
-    "apps/web/src/lib/components/Drawer/InspectorPanel.svelte": 2116,
-    "packages/phonology/src/engine.ts": 1863,
-    "apps/web/src/lib/voice/CalibrationWizard.svelte": 1079,
-    "apps/web/src/lib/components/Drawer/Drawer.svelte": 1924,
-    "apps/web/src/lib/melody/MarkupPane.svelte": 1193,
-    "apps/web/src/lib/score/pairings.ts": 1318,
-    "apps/web/src/lib/insights/InsightsPane.svelte": 645,
-    "apps/web/src/lib/score/ScoreUploader.svelte": 865,
-    "apps/web/src/lib/score/CorrectionSurface.svelte": 1056,
-    "packages/score-parser/src/mnx-parser.ts": 1170,
-    "packages/score-parser/src/musicxml-parser.ts": 1162,
-    "apps/web/src/lib/pipeline.ts": 879
-  }
+    "apps/web/src/routes/+page.svelte": 1913,
+    "apps/web/src/lib/components/Reading/LearnContent.svelte": 4115,
+    "apps/web/src/lib/components/Reading/GuideContent.svelte": 1630,
+    "apps/web/src/lib/score/Loupe.svelte": 343,
+    "apps/web/src/lib/components/Drawer/InspectorPanel.svelte": 1716,
+    "packages/phonology/src/engine.ts": 57,
+    "apps/web/src/lib/voice/CalibrationWizard.svelte": 581,
+    "apps/web/src/lib/components/Drawer/Drawer.svelte": 495,
+    "apps/web/src/lib/melody/MelodyPane.svelte": 698,
+    "apps/web/src/lib/score/pairings.ts": 37,
+    "apps/web/src/lib/insights/InsightsPane.svelte": 635,
+    "apps/web/src/lib/score/ScoreUploader.svelte": 447,
+    "apps/web/src/lib/score/CorrectionSurface.svelte": 842,
+    "packages/score-parser/src/mnx-parser.ts": 277,
+    "packages/score-parser/src/musicxml-parser.ts": 334,
+    "apps/web/src/lib/pipeline.ts": 336,
+    "scripts/build-dictionary.ts": 1220
+  },
+  "importRules": [
+    {
+      "file": "apps/web/src/lib/score/ingestion/vowelless-fold.ts",
+      "never": [
+        "apps/web/src/lib/pipeline.ts",
+        "apps/web/src/lib/score/vowel-resolver.ts",
+        "apps/web/src/lib/score/pairings.ts",
+        "apps/web/src/lib/score/slot-queue.ts",
+        "apps/web/src/lib/score/melisma-runs.ts",
+        "apps/web/src/lib/score/drawn-underlay.ts",
+        "apps/web/src/lib/score/shift-lyrics.ts",
+        "apps/web/src/lib/score/slur-seat.ts"
+      ],
+      "why": "The arrival step must not load the pipeline."
+    },
+    {
+      "file": "apps/web/src/lib/score/ingestion/underlay-count.ts",
+      "never": [
+        "apps/web/src/lib/pipeline.ts",
+        "apps/web/src/lib/score/vowel-resolver.ts",
+        "apps/web/src/lib/score/pairings.ts",
+        "apps/web/src/lib/score/slot-queue.ts",
+        "apps/web/src/lib/score/melisma-runs.ts",
+        "apps/web/src/lib/score/drawn-underlay.ts",
+        "apps/web/src/lib/score/shift-lyrics.ts",
+        "apps/web/src/lib/score/slur-seat.ts"
+      ],
+      "why": "The arrival step must not load the pipeline."
+    },
+    {
+      "file": "apps/web/src/lib/score/ingestion/melisma-evidence.ts",
+      "never": [
+        "apps/web/src/lib/pipeline.ts",
+        "apps/web/src/lib/score/vowel-resolver.ts",
+        "apps/web/src/lib/score/pairings.ts",
+        "apps/web/src/lib/score/slot-queue.ts",
+        "apps/web/src/lib/score/melisma-runs.ts",
+        "apps/web/src/lib/score/drawn-underlay.ts",
+        "apps/web/src/lib/score/shift-lyrics.ts",
+        "apps/web/src/lib/score/slur-seat.ts"
+      ],
+      "why": "The arrival step must not load the pipeline."
+    },
+    {
+      "file": "apps/web/src/lib/score/sung-notes.ts",
+      "never": [
+        "apps/web/src/lib/pipeline.ts",
+        "apps/web/src/lib/score/vowel-resolver.ts",
+        "apps/web/src/lib/score/pairings.ts",
+        "apps/web/src/lib/score/slot-queue.ts",
+        "apps/web/src/lib/score/melisma-runs.ts",
+        "apps/web/src/lib/score/drawn-underlay.ts",
+        "apps/web/src/lib/score/shift-lyrics.ts",
+        "apps/web/src/lib/score/slur-seat.ts"
+      ],
+      "why": "The arrival step must not load the pipeline."
+    },
+    {
+      "file": "apps/web/src/lib/voice/engine/live.ts",
+      "only": [
+        "apps/web/src/lib/voice/engine/analyze.ts",
+        "apps/web/src/lib/voice/engine/capture-file.ts",
+        "apps/web/src/lib/voice/engine/clock.ts",
+        "apps/web/src/lib/voice/engine/detector.ts",
+        "apps/web/src/lib/voice/engine/errors.ts",
+        "apps/web/src/lib/voice/engine/extraction.ts",
+        "apps/web/src/lib/voice/engine/live-debug.ts",
+        "apps/web/src/lib/voice/engine/mic-graph.ts",
+        "apps/web/src/lib/voice/engine/readiness.ts",
+        "apps/web/src/lib/voice/engine/session.ts",
+        "apps/web/src/lib/voice/engine/take-buffer.ts",
+        "apps/web/src/lib/voice/engine/types.ts"
+      ],
+      "why": "The sound stays on this device (`calib.mic.before`): the files that hold the microphone's audio import only these."
+    },
+    {
+      "file": "apps/web/src/lib/voice/engine/mic-graph.ts",
+      "only": [
+        "apps/web/src/lib/voice/engine/errors.ts",
+        "apps/web/src/lib/voice/engine/live-debug.ts"
+      ],
+      "why": "The sound stays on this device (`calib.mic.before`): the files that hold the microphone's audio import only these."
+    },
+    {
+      "file": "apps/web/src/lib/voice/engine/take-buffer.ts",
+      "only": [],
+      "why": "The sound stays on this device (`calib.mic.before`): the files that hold the microphone's audio import only these."
+    },
+    {
+      "file": "apps/web/src/lib/voice/engine/live-debug.ts",
+      "only": [
+        "apps/web/src/lib/voice/engine/voice-log.ts"
+      ],
+      "why": "The sound stays on this device (`calib.mic.before`): the files that hold the microphone's audio import only these."
+    },
+    {
+      "file": "apps/web/src/lib/voice/engine/voice-log.ts",
+      "only": [],
+      "why": "The sound stays on this device (`calib.mic.before`): the files that hold the microphone's audio import only these."
+    },
+    {
+      "file": "apps/web/src/lib/voice/engine/capture-file.ts",
+      "importedOnlyBy": [
+        "apps/web/src/lib/voice/capture-session.ts",
+        "apps/web/src/lib/voice/engine/live.ts"
+      ],
+      "why": "The recorder is for the desk. No other file may bring it into the app."
+    }
+  ]
 }

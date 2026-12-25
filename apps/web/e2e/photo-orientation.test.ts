@@ -90,6 +90,24 @@ test('a 12 megapixel photograph comes back no larger than 2,400 pixels on its lo
 	expect(size).toEqual([2400, 1800]);
 });
 
+/* N.204 unit n, D7: the grey step drops the alpha, so a picture with a transparent background came back a black page. */
+test('a picture with a transparent background comes back on white paper', async ({ page }) => {
+	await page.goto('/');
+	const [paper, ink] = await page.evaluate(async () => {
+		const { toGreyscalePng } = await import('/src/lib/reader/page-image.ts');
+		const c = new OffscreenCanvas(400, 300);
+		const g = c.getContext('2d')!;
+		g.fillStyle = '#000000';
+		g.fillRect(200, 100, 50, 50);
+		const png = await toGreyscalePng(new File([await c.convertToBlob({ type: 'image/png' })], 'clear.png', { type: 'image/png' }));
+		const bitmap = await createImageBitmap(new Blob([png], { type: 'image/png' }));
+		const out = new OffscreenCanvas(bitmap.width, bitmap.height).getContext('2d')!;
+		out.drawImage(bitmap, 0, 0);
+		return [out.getImageData(20, 20, 1, 1).data[0], out.getImageData(225, 125, 1, 1).data[0]];
+	});
+	expect([paper, ink]).toEqual([255, 0]);
+});
+
 test('a photograph inside a PDF is set upright too, and an ornamental frame is not turned', async ({ page }) => {
 	test.setTimeout(120_000);
 	await page.goto('/');

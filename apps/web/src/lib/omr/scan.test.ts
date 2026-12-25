@@ -7,7 +7,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { failKey, readScanAsScore, SIGNS_UNDRAWN, type ScanHooks } from './scan';
 import type { OmrReadResult } from './homr-reader';
 
-// Lane 180: the light staff check, stubbed. `staves.found` is what it says of the picture.
+// The light staff check, stubbed. `staves.found` is what it says of the picture.
 const staves = vi.hoisted(() => ({ found: false }));
 vi.mock('$lib/reader/page-image', () => ({ toGreyscalePng: async () => new ArrayBuffer(8) }));
 vi.mock('$lib/reader/staff-detect', () => ({ hasStaves: async () => staves.found }));

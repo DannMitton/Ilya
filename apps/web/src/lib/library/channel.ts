@@ -1,23 +1,12 @@
 /**
- * channel.ts — two tabs on the same song.
+ * channel.ts: two tabs on the same song (the socket addendum, §4.1).
  *
- * N.67 step 1, socket addendum §4.1. Today is silent last-write-wins: nothing
- * in the app listens for anything (`grep -rn "BroadcastChannel\|'storage'\|
- * navigator.locks" src` returned zero hits before this file). Whole-record
- * writes make that worse, because two tabs interleaving lose entire click
- * sessions rather than single keys.
- *
- * SO: LAST-WRITE-WINS, WITH THE NOTICE. Not a merge, not a lock. A tab with no
- * unsaved changes reloads the record and the two simply stay current; a tab
- * mid-debounce KEEPS THE SINGER'S WORK and shows one sentence. A singer racing
- * themselves across two tabs is rare, and the honest failure is a sentence
- * rather than a subsystem. `navigator.locks` is the named escalation if real
- * conflicts ever show up in practice; a problem smaller than the work is not a
- * finding.
- *
- * `BroadcastChannel` is a platform API and weighs nothing.
+ * LAST WRITE WINS, WITH A NOTICE. Not a merge, not a lock. A tab with nothing
+ * unsaved reloads the record and stays current; a tab in the middle of a change
+ * KEEPS THE SINGER'S WORK and shows one sentence. Records are written whole, so
+ * without this two tabs would undo each other's changes in silence.
  */
-import type { Outcome } from './types';
+import type { Outcome } from '../storage-outcome';
 
 export const LIBRARY_CHANNEL = 'ilya-library';
 

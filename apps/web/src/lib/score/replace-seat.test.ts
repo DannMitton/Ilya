@@ -28,15 +28,15 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { type ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
-import { collectScoreWords, scoreWordsText } from './vowel-resolver';
+import { collectScoreWords, scoreWordsText } from './score-words';
 import { seatCliticFolds } from './clitic-seat';
 import { buildSlotQueue, mergeOnUpload, type PairingMap } from './pairings';
 import { seatScoreWords } from './score-seat';
 import { reseatOnReplace } from './replace-seat';
 import type { LineData } from '$lib/types';
+import { scoreFromText } from './ingestion/parse-score.support';
 
 const original = readFileSync(
 	fileURLToPath(new URL('./ingestion/fixtures/sunless-01-finale-lone-v.musicxml', import.meta.url)),
@@ -44,12 +44,7 @@ const original = readFileSync(
 );
 
 async function parse(xml: string): Promise<ParsedScore> {
-	const res = await new MusicXmlScoreParser().parse({
-		format: 'musicxml',
-		data: parseXml(xml) as unknown as Document,
-		sourcePath: 'sunless-01-engraved.musicxml',
-	});
-	return res.score;
+	return scoreFromText(xml, 'sunless-01-engraved.musicxml');
 }
 
 /** The nth `<note>` of the vocal part (`P1`) is the nth event of its `vocalLine`, rests included. */
@@ -89,7 +84,7 @@ function poemLines(score: ParsedScore): LineData[] {
 	return processText(scoreWordsText(collectScoreWords(score, 1)), { language: 'en' });
 }
 
-/** What `applyArrival` did to the original on its first arrival: the clitic seat, then the score's. */
+/** The original's first arrival: the clitic seat, then the score's. */
 function arrive(score: ParsedScore, lines: LineData[]): PairingMap {
 	return seatScoreWords(score, seatCliticFolds(score, {}), lines).map;
 }
@@ -184,7 +179,7 @@ describe('N.157 reseatOnReplace, on the corrected Sunless no. 1', () => {
 
 	it('with a poem that does not match the file, seats nothing and still refreshes and keeps the live seats', async () => {
 		const { after, afterLines, placed } = await setup();
-		// One word's letters changed in the poem: the file's word no longer matches, so `align` gives up.
+		// One word's letters changed in the poem: the file's word no longer matches, so `pairWithPipeline` gives up.
 		const text = scoreWordsText(collectScoreWords(after, 1)).replace('Комнатка', 'Комнотка');
 		const other = processText(text, { language: 'en' });
 		expect(other).not.toEqual(afterLines);

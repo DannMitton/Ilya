@@ -1,5 +1,5 @@
 /**
- * THE TEST FRY'S LINE (lane 170, out of `CalibrationWizard.svelte`, which is at its size ceiling). The clock behind the Quiet, Breathe, Fry line on
+ * THE TEST FRY'S LINE (out of `CalibrationWizard.svelte`, which is at its size ceiling). The clock behind the Quiet, Breathe, Fry line on
  * the Getting ready screen: how far through the current part (`within`), the dots lit on Breathe (`beatsLit`), and the count-in's clicks. It owns
  * no step: the wizard says when each part begins.
  *
@@ -12,8 +12,8 @@ import { READINESS_CLICK_TIMES, readinessDotsLit } from './count-in';
 import { createSoftTicks, type SoftTicks } from './soft-tick';
 
 /** Quiet fills toward this, then pulses: the engine's 0.25 s settle and 1.0 s room window (`engine/live.ts` QUIET_SETTLE_S, QUIET_S). */
-export const QUIET_FILL_TO = 0.9;
-export const QUIET_FILL_MS = 1250;
+const QUIET_FILL_TO = 0.9;
+const QUIET_FILL_MS = 1250;
 
 export interface ReadinessLine {
 	readonly within: number;

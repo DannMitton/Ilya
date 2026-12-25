@@ -1,18 +1,20 @@
 /**
- * The two counts of lane 66 (`lane66-core.ts`), on small profiles built by hand. Not a gate: this tool's tests live beside it (`vitest.config.ts`).
+ * The two counts of lane 66 (`lane66-core.ts`), on small profiles built by hand. This tool's tests live beside it (`vitest.config.ts`).
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { TIER1 } from '$lib/voice/voiceTypes';
+import { isPersonal } from '$lib/voice/engine/sung';
 import type { CalibratedFormant } from '$lib/voice/engine/types';
 import { DECLARED, counted, judge, judgeGroups, judgedOutside, ownKey, resolve, setAside, subsetOf, type Profile } from './lane66-core';
 import { folderProfile, outDirFor, stampOf, takeOf } from './lane66-folder';
 
 const fm = (f1: number, f2: number | undefined, extra: Partial<CalibratedFormant> = {}): CalibratedFormant =>
 	({ f1, ...(f2 === undefined ? {} : { f2 }), f2Quality: f2 === undefined ? 'absent' : 'clear', confidence: 'high', reading: 'captured', source: 'measured-user', ...extra }) as CalibratedFormant;
-const BASS: Profile = { i: fm(296, 1705), e: fm(381, 1532), ɛ: fm(577, 1311), ɑ: fm(617, 1013), o: fm(489, 826), u: fm(346, 804) };
+/** The seven core vowels: with fewer, nothing recorded is used (lane 162, `voice/engine/sung.ts`, `isPersonal`). */
+const BASS: Profile = { i: fm(296, 1705), e: fm(381, 1532), ɛ: fm(577, 1311), a: fm(640, 1180), ɑ: fm(617, 1013), o: fm(489, 826), u: fm(346, 804) };
 
 describe('the voice types a profile is judged under', () => {
 	it('DECLARED is the picker\'s own list', () => {
@@ -48,9 +50,9 @@ describe('the two counts', () => {
 		// Since lane 66, Step 5 every sung reading counts, so an outside reading is not set aside, kept or not.
 		expect(setAside(bad, resolve(bad, 'bass'))).toEqual([]);
 		expect(setAside(counted(bad, ['i']), resolve(counted(bad, ['i']), 'bass'))).toEqual([]);
-		// What is set aside is a sung vowel whose number comes from elsewhere: a stored take that placed no first resonance.
+		// A take that placed no first resonance is not sung. That leaves six of the seven core vowels, so nothing recorded is used and the six are set aside.
 		const none = judge({ ...BASS, e: fm(0, 1532) }, 'bass');
-		expect(setAside(none, resolve(none, 'bass'))).toEqual([]);
+		expect(setAside(none, resolve(none, 'bass'))).toEqual(['i', 'ɛ', 'a', 'ɑ', 'o', 'u']);
 	});
 	it('a sung vowel whose value comes from the fit or a derivation would be named (the count has teeth)', () => {
 		const p = judge(BASS, 'bass');
@@ -109,23 +111,25 @@ describe('a folder of the recorder\'s files', () => {
 	});
 });
 
-describe('the grid, today (Step 5): judged outside is unchanged, set aside is zero, and a plain case equals its kept twin', () => {
+describe('the grid, today (Step 5): judged outside is counted, only a profile short of a core vowel is set aside, and a plain case equals its kept twin', () => {
 	it('on the path picker\'s golden', async () => {
 		const rows = (JSON.parse(readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '__golden__', 'path-600.json'), 'utf8')) as { rows: import('./lane66-core').GoldenRow[] }).rows;
 		const { countsTable, profilesFromGolden, outsideCases, moveCases } = await import('./lane66-core');
 		const profiles = profilesFromGolden(rows);
 		const ct = countsTable(profiles);
-		expect(ct.outside).toBe(72);
-		expect(ct.aside).toBe(0);
+		// 72 until lane 106 (e3b99d22) gave the countertenor the tenor's and mezzo's staff.
+		expect(ct.outside).toBe(70);
+		const short = profiles.filter((p) => !isPersonal(p.formants));
+		expect(short.length).toBeGreaterThan(0);
+		expect(ct.aside).toBe(judgeGroups().length * short.reduce((n, p) => n + Object.keys(p.formants).length, 0));
 		const { cases } = outsideCases(profiles);
 		const mc = moveCases(profiles, cases);
 		expect(mc.cross.length).toBe(198);
 		expect(mc.bass1063.length).toBe(45);
 		const all = [...mc.cross, ...mc.bass1063];
-		// Lane 67: a cut of fewer than five core vowels resolves as a voice with nothing recorded (`voice/engine/sung.ts`, `isPersonal`), so every sung vowel of it is
-		// "set aside" by the threshold, and by nothing to do with the verdict. The claim of lane 66 holds for the cuts that are personal.
+		// The cuts hold six vowels at most, and a voice needs seven core vowels (`isPersonal`), so every sung vowel of a cut is set aside by that threshold,
+		// and by nothing to do with the verdict.
 		expect(all.every((c) => c.plainEqualsCounted)).toBe(true);
-		expect(all.filter((c) => c.n >= 5).every((c) => c.setAsidePlain.length === 0)).toBe(true);
-		expect(all.filter((c) => c.n < 5).every((c) => c.setAsidePlain.length === c.n)).toBe(true);
+		expect(all.every((c) => c.setAsidePlain.length === c.n)).toBe(true);
 	});
 });

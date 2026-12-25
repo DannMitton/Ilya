@@ -12,13 +12,9 @@
  *
  * `page-pdf.ts` passes `wasmUrl: '/pdfjs-wasm/'`, which is this directory.
  *
- * THE COPIES ARE GENERATED, NEVER EDITED, AND NEVER COMMITTED, for
- * the reason the old page reader's copy was (`apps/web/static/reader/`):
- * `apps/web/static/pdfjs-wasm/` is gitignored,
- * because an untracked file blocks the ship script, and because a second copy
- * of a dependency's binaries in the repository is a copy that can drift from
- * the pinned version in the lockfile. `pdfjs-dist` is pinned exactly, so the
- * lockfile is the source of truth for these bytes.
+ * THE COPIES ARE GENERATED, NEVER EDITED, AND NEVER COMMITTED: a committed
+ * copy could drift from the version the lockfile pins.
+ * `apps/web/static/pdfjs-wasm/` is gitignored.
  *
  * THE WHOLE DIRECTORY IS COPIED, not only `jbig2.*`. The other codecs fail the
  * identical way on the identical code path, so shipping a subset would leave

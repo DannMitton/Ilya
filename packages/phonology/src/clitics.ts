@@ -10,9 +10,8 @@
  * to determine vowel reduction quality for each clitic relative to
  * the actual host word's stress position.
  *
- * The clitic inventory itself lives in GraysonEngine.cliticData
- * (the authoritative single source of truth). This module imports
- * the derived Sets for O(1) classification lookups.
+ * The clitic inventory itself lives in `CLITIC_DATA` (clitic-data.ts).
+ * This module reads its `PROCLITICS`: only a word that leans forward makes a chain.
  *
  * Sources: Grayson 2012 "Russian Lyric Diction" pp. 248-257,
  * standard Russian pedagogical grammars.
@@ -20,8 +19,9 @@
  * @module @ilya/phonology
  */
 
-import { GraysonEngine } from './engine';
-import type { ProcliticPosition } from './engine';
+import { UNKNOWN_STRESS } from './stress-values';
+import { PROCLITICS } from './clitic-data';
+import type { ProcliticPosition } from './engine-types';
 
 // ── Chain resolution ────────────────────────────────────────────
 
@@ -40,7 +40,7 @@ export interface ChainWord {
 export interface CliticChainResult {
   /** Index of the host word in the line, or null if no host found. */
   hostIndex: number | null;
-  /** Stress position of the host word, or -2 if unknown. */
+  /** Stress position of the host word, or `UNKNOWN_STRESS`. */
   hostStress: number;
   /** ProcliticPosition for the engine's vowel reduction rules. */
   position: ProcliticPosition;
@@ -83,7 +83,7 @@ export function resolveCliticChain(
   while (
     hostIdx < line.length &&
     scanCount < MAX_CHAIN_SCAN &&
-    GraysonEngine.proclitics.has(line[hostIdx].cleanWord.toLowerCase())
+    PROCLITICS.has(line[hostIdx].cleanWord.toLowerCase())
   ) {
     hostIdx++;
     scanCount++;
@@ -92,7 +92,7 @@ export function resolveCliticChain(
   // If we hit the bound or end of line, treat whatever is at hostIdx
   // as the host (best-effort) or null if past the array
   if (hostIdx >= line.length) {
-    return { hostIndex: null, hostStress: -2, position: null };
+    return { hostIndex: null, hostStress: UNKNOWN_STRESS, position: null };
   }
 
   const hostStress = line[hostIdx].stress;

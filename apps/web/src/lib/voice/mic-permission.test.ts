@@ -3,11 +3,12 @@
  * announces the browser's prompt. The module is driven with a fake `navigator.permissions`; the line is rendered on the server with each state passed
  * in (on the server nothing is read, so the state is the one given).
  */
+import type { Language } from '$lib/i18n';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { render } from 'svelte/server';
-import { micLineShows, primeAtTap, readMicPermission, watchMicPermission, type MicPermission } from './mic-permission';
+import { micLineShows, primeAtTap, watchMicPermission, type MicPermission, type MicPermissionEnv } from './mic-permission';
 import MicBefore from './MicBefore.svelte';
 import VowelCapture from './VowelCapture.svelte';
 import { StubCaptureSession } from './engine/stub';
@@ -33,33 +34,42 @@ const envWith = (query: () => Promise<unknown>) => ({ permissions: { query } as 
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe('readMicPermission: the five states', () => {
+/** The first answer the watch gives. */
+const firstAnswer = (env: MicPermissionEnv) =>
+	new Promise<string>((resolve) => {
+		const stop = watchMicPermission((state) => {
+			resolve(state);
+			queueMicrotask(() => stop());
+		}, env);
+	});
+
+describe('watchMicPermission: what it answers first', () => {
 	it.each(['granted', 'prompt', 'denied'] as const)('answers the browser’s own %s', async (state) => {
-		expect(await readMicPermission(envWith(async () => fakeStatus(state)))).toBe(state);
+		expect(await firstAnswer(envWith(async () => fakeStatus(state)))).toBe(state);
 	});
 	it('answers unknown when the API is missing (the server, an old browser)', async () => {
-		expect(await readMicPermission({ permissions: undefined, stub: false })).toBe('unknown');
+		expect(await firstAnswer({ permissions: undefined, stub: false })).toBe('unknown');
 	});
 	it('answers unknown when query throws', async () => {
-		expect(await readMicPermission(envWith(() => { throw new TypeError('microphone is not a valid PermissionName'); }))).toBe('unknown');
+		expect(await firstAnswer(envWith(() => { throw new TypeError('microphone is not a valid PermissionName'); }))).toBe('unknown');
 	});
 	it('answers unknown when query rejects (older Firefox)', async () => {
-		expect(await readMicPermission(envWith(() => Promise.reject(new TypeError('no'))))).toBe('unknown');
+		expect(await firstAnswer(envWith(() => Promise.reject(new TypeError('no'))))).toBe('unknown');
 	});
 	it('answers unknown for a state it does not know', async () => {
-		expect(await readMicPermission(envWith(async () => ({ state: 'something-new' })))).toBe('unknown');
+		expect(await firstAnswer(envWith(async () => ({ state: 'something-new' })))).toBe('unknown');
 	});
 	it('answers granted under the stub, without asking the browser', async () => {
 		const query = vi.fn();
-		expect(await readMicPermission({ permissions: { query } as never, stub: true })).toBe('granted');
+		expect(await firstAnswer({ permissions: { query } as never, stub: true })).toBe('granted');
 		expect(query).not.toHaveBeenCalled();
 	});
 	it('reads `captureStubOn()` by default: off on a page with no `?capture=stub`', async () => {
 		vi.stubGlobal('location', { search: '?capture=stub' });
 		// The switch is a development-server switch: vitest runs with `import.meta.env.DEV` true, so the address alone turns it on here.
-		expect(await readMicPermission({ permissions: { query: async () => fakeStatus('prompt') } as never })).toBe('granted');
+		expect(await firstAnswer({ permissions: { query: async () => fakeStatus('prompt') } as never })).toBe('granted');
 		vi.stubGlobal('location', { search: '' });
-		expect(await readMicPermission({ permissions: { query: async () => fakeStatus('prompt') } as never })).toBe('prompt');
+		expect(await firstAnswer({ permissions: { query: async () => fakeStatus('prompt') } as never })).toBe('prompt');
 	});
 });
 
@@ -120,7 +130,7 @@ describe('when the line shows, and when the first Start asks at the tap', () => 
 	});
 });
 
-const line = (props: { permission?: MicPermission; asked?: boolean; place?: 'readiness' | 'capture'; language?: 'en' | 'fr' }) => {
+const line = (props: { permission?: MicPermission; asked?: boolean; place?: 'readiness' | 'capture'; language?: Language }) => {
 	const session = { micRequested: props.asked ?? false };
 	return render(MicBefore, { props: { session, language: props.language ?? 'en', place: props.place ?? 'readiness', ...(props.permission ? { permission: props.permission } : {}) } as never }).body.replace(/&#39;/g, "'");
 };
@@ -154,7 +164,7 @@ describe('MicBefore on both screens', () => {
 	it('sits after the readiness intro on the `before` state, and after the Start row on the capture screen', () => {
 		const wizard = src('./CalibrationWizard.svelte');
 		expect(wizard).toMatch(/\{T\('calib\.readiness\.intro'\)\}<\/p> <MicBefore session=\{captureSession\} \{language\} place="readiness" \/>/);
-		const before = wizard.slice(wizard.indexOf("{#if readinessStep === 'before'}"), wizard.indexOf('{:else if fryRunning}'));
+		const before = wizard.slice(wizard.indexOf("{#if fry.step === 'before'}"), wizard.indexOf('{:else if fry.running}'));
 		expect(before).toContain('<MicBefore');
 		const capture = src('./VowelCapture.svelte');
 		const actionsEnd = capture.indexOf('</div>', capture.indexOf('<div class="actions">'));

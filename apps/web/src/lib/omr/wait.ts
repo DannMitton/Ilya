@@ -1,13 +1,12 @@
 /**
- * The wait for the reader, as numbers and words (`brief-code-wait-on-the-paper_r1_2026-10-07.md`; lane 147,
- * `brief-code-shared-progress-line_r2_2026-12-14.md`).
+ * The wait for the reader, as numbers and words (`brief-code-wait-on-the-paper_r1_2026-10-07.md`; `brief-code-shared-progress-line_r2_2026-12-14.md`).
  *
  * Pure: no DOM, no timers, no store. `reading-wait.svelte.ts` holds the state
  * and the timers; `ReadingWait.svelte` and `WaitBar.svelte` draw it. Everything
  * a test needs to decide is here. The state holds stage ids and numbers, never
  * words, so a language switch mid-wait changes every line (N.167).
  *
- * WHERE THE FILL COMES FROM (lane 147). Every page is an equal span. Inside a
+ * WHERE THE FILL COMES FROM. Every page is an equal span. Inside a
  * page, homr-web's stages count by their measured share of a page's time on
  * the recorded read (`recorded-events_2026-12-14.json`, 2-page scan, desktop
  * CPU): segment 0.43, detect 0.02, staff 0.55; dewarp, xml, and ocr take no
@@ -18,23 +17,23 @@
  * while the next page reads, so they are no wait. The fill only rises.
  */
 import type { OmrProgress } from './homr-reader';
+import { fill } from '$lib/phrasing';
 import { t, tv, type Language } from '$lib/i18n';
-import type { TabId } from '$lib/destinations';
 import type { LinePart } from '$lib/components/progress-line';
 import { DOWNLOAD_STEP_MAX } from './model-bytes';
 
 /** The step under way, named on the line under the bar. */
-export type WaitStep = 'download' | 'staves' | 'staff' | 'words' | 'metre';
+type WaitStep = 'download' | 'staves' | 'staff' | 'words' | 'metre';
 type Tail = 'words' | 'metre';
 
 /** The measured share of a page's time per homr-web stage (see the head of this file). */
-export const STAGE_SHARE = { segment: 0.43, detect: 0.02, staff: 0.55 } as const;
+const STAGE_SHARE = { segment: 0.43, detect: 0.02, staff: 0.55 } as const;
 /** Page 1's share for a first-time download, by bytes. The network sets the real time; this keeps the bar moving while bytes do. */
-export const DOWNLOAD_SHARE = 0.1;
+const DOWNLOAD_SHARE = 0.1;
 /** The closing span after the last page's notes, as a share of the whole (the recording's tail was 6 percent of the read). */
 export const CLOSING = 0.06;
 /** Up to this many pages each page is a named part; past it, one track with ticks (Dann 2026-12-14 05:46 UTC). */
-export const MAX_NAMED_PAGES = 6;
+const MAX_NAMED_PAGES = 6;
 
 /** One pass over the pages: what has been counted on the page being read. */
 interface PassState {
@@ -211,7 +210,7 @@ export function completeWait(prev: WaitState): WaitState {
 /** "Reading your score · page 2 of 3", in the language now, or null before the first page. */
 export function readingLine(s: WaitState, language: Language): string | null {
 	if (s.phase !== 'reading') return null;
-	return t('wait.reading', language).replace('{page}', String(s.page)).replace('{pages}', String(s.pages));
+	return fill(t('wait.reading', language), { page: s.page, pages: s.pages });
 }
 
 /** The line for the Paper's squircle and the drawer's echo: the preparing text until a page starts. */
@@ -253,23 +252,4 @@ export function waitParts(s: WaitState, language: Language): { parts: LinePart[]
 		return { parts: Array.from({ length: s.pages }, (_, i) => ({ id: `page-${i + 1}`, label: tv('wait.part.page', language, { n: i + 1 }), weight: 1 })), ticks: [] };
 	}
 	return { parts: [{ id: 'all', label: '', weight: 1 }], ticks: Array.from({ length: s.pages - 1 }, (_, i) => (i + 1) / s.pages) };
-}
-
-/** The tab's own wash (its band at 20 percent over white) and label ink (`app.css`), for the three documents; null elsewhere. */
-export function waitColours(tab: TabId): { fill: string; ink: string } | null {
-	switch (tab) {
-		case 'text':
-			return { fill: 'var(--sage-wash)', ink: 'var(--sage-ink)' };
-		case 'markup':
-			return { fill: 'var(--lavender-wash)', ink: 'var(--lavender-ink)' };
-		case 'insights':
-			return { fill: 'var(--rose-wash)', ink: 'var(--rose-ink)' };
-		default:
-			return null;
-	}
-}
-
-/** The line's hue on each document, matching its squircle; sage on the drawer. */
-export function waitTone(tab: TabId | null): 'sage' | 'lavender' | 'rose' {
-	return tab === 'markup' ? 'lavender' : tab === 'insights' ? 'rose' : 'sage';
 }

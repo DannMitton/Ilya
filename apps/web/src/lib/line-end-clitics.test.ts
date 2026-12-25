@@ -1,21 +1,10 @@
 /** N.204, ledger row n-D9: a word at the end of a line never prints as an arrow alone, and «надо» is read as the word it is. */
-import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { setSingerSupplement, setStressDictionary } from '@ilya/phonology';
-import { CompactDictionary, compactDictionaryRecord, setGlossDictionary } from '@ilya/dictionary';
 import { processText } from './pipeline';
+import { loadShippedDictionary } from './shipped-dictionary.support';
 
-const DATA = join(__dirname, '../../static/data');
 
-beforeAll(() => {
-	const manifest = JSON.parse(readFileSync(join(DATA, 'dictionary-manifest.json'), 'utf8'));
-	const buf = readFileSync(join(DATA, manifest.compact.core.file));
-	const dict = compactDictionaryRecord(CompactDictionary.open(new Uint8Array(buf.buffer, buf.byteOffset, buf.byteLength)));
-	setStressDictionary(dict);
-	setGlossDictionary(dict);
-	setSingerSupplement(JSON.parse(readFileSync(join(DATA, 'singer-supplement.json'), 'utf8')));
-});
+beforeAll(() => void loadShippedDictionary());
 
 const words = (line: string, language: 'en' | 'fr' = 'en') => processText(line, { language })[0].words;
 const ipa = (line: string) => words(line).map((w) => w.ipaDisplay);
@@ -35,6 +24,13 @@ describe('«надо»', () => {
 			expect(ipa(line)[0], line).toBe('→');
 			expect(ipa(line)[1], line).toMatch(/^nɑ dɑ /);
 		}
+	});
+
+	it('is the preposition where a scan misread мной by one letter, and only where that makes no word', () => {
+		expect(ipa('надо мнорй')[0]).toBe('→');
+		expect(ipa('надо мнои')[0]).toBe('→');
+		expect(ipa('надо иной')[0]).toBe('ˈnɑ dʌ');
+		expect(ipa('надо зной')[0]).toBe('ˈnɑ dʌ');
 	});
 
 	it('is the word again where punctuation parts it from мной', () => {

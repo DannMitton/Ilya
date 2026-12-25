@@ -19,17 +19,16 @@ test.describe('opening a score', () => {
 	test('opening a MusicXML score through the upload UI shows the score and its transcription', async ({ page }) => {
 		// REUSED FIXTURE: apps/web/src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml,
 		// already in the tree for the score-parser/ingestion package.
-		// THE ONE PICKER: the intake's hidden file input, IntakePanel.svelte:499-505,
+		// THE ONE PICKER: the intake's hidden file input, IntakePanel.svelte,
 		// class `hidden-input`, `accept` is N.70's list (.mnx, .json, .xml,
 		// .musicxml, .mxl, .musx, .mscz, .pdf, image/*).
 		const fixture = path.resolve(process.cwd(), 'src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml');
 		await page.locator('input[type="file"].hidden-input').setInputFiles(fixture);
 
-		// The score's receipt (IntakePanel.svelte:469-473, tag `upload.watermark` = "score").
+		// The score's receipt (IntakePanel.svelte, tag `upload.watermark` = "score").
 		await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 10_000 });
 
-		// The score's own words fill the poem field and transcribe themselves,
-		// via `flushText()` (+page.svelte's ingestion path).
+		// The score's own words fill Lyrics and transcribe themselves.
 		await page.waitForSelector('[data-word-index="0-0"]', { timeout: 10_000 });
 		const wordCount = await page.locator('[data-word-index]').count();
 		expect(wordCount).toBeGreaterThan(1);
@@ -47,12 +46,12 @@ test.describe('correcting a word', () => {
 
 	test('correcting a word\'s gloss in the Inspector sticks', async ({ page }) => {
 		// The editable gloss cell lives in the Inspector's dictionary
-		// expansion, InspectorPanel.svelte:1038-1043 (`.dict-gloss-input`),
+		// expansion, InspectorPanel.svelte (`.dict-gloss-input`),
 		// reached through the `.dict-button` (t('inspector.dictionary')).
-		// `handleGlossInput` (InspectorPanel.svelte:849-857) calls
+		// `handleGlossInput` (InspectorPanel.svelte) calls
 		// `onglossoverride` on every keystroke, which +page.svelte wires to
 		// `doc.glossOverrides`, and `WordStack.svelte`'s `displayGloss`
-		// (WordStack.svelte:87-89) prefers the override over the dictionary
+		// (WordStack.svelte) prefers the override over the dictionary
 		// gloss.
 		await transcribe(page, 'молоко');
 		const wordStack = page.locator('[data-word-index="0-0"]');
@@ -105,9 +104,9 @@ test.describe('bilingual Markup and Insights', () => {
 	test('switching EN/FR updates the Insights pane\'s uncalibrated message', async ({ page }) => {
 		await page.getByRole('tab', { name: 'INSIGHTS' }).click();
 
-		// `insights.identityUncalibrated` (i18n.ts:1466) fills "Insights for
+		// `insights.identityUncalibrated` (i18n.ts) fills "Insights for
 		// {voice} · not calibrated", but the string arrives at this header as
-		// the `poet` prop, and TitleHeader.svelte:60 uppercases every poet
+		// the `poet` prop, and TitleHeader.svelte uppercases every poet
 		// line it draws (`poet.trim().toUpperCase()`), so the DOM text is
 		// genuinely all caps: a real rendering step, not a stale expectation.
 		await page.waitForTimeout(500);
@@ -130,7 +129,7 @@ test.describe('the library', () => {
 		// no explicit Save: every song autosaves as the singer types (the
 		// legacy single-song driver has no New song button; the current
 		// driver does, once there is more than one song,
-		// SongList.svelte:190-192, `plural`).
+		// SongList.svelte, `plural`).
 		await transcribe(page, 'молоко');
 		await expandStation(page, 'Repertoire');
 

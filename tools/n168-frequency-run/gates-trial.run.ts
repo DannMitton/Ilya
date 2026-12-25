@@ -3,7 +3,7 @@
  * voice on the six Sunless songs, and what each gate dropped. Revision r5:
  * gate 2 strict, no page limit.
  *
- * The chain is `MarkupPane.svelte`'s: the reading octave, the vowel resolver on
+ * The chain is `MelodyPane.svelte`'s: the reading octave, the vowel resolver on
  * verse 1, the analysis on the performance-order score with the advice
  * post-pass, `buildWatchList`, then `applyGates` and `gatedLines`. Brief:
  * `docs/sessions/brief-code-watch-band-says-less_r1_2026-09-28.md`.

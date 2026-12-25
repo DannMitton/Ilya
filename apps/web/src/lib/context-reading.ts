@@ -14,12 +14,13 @@
  * a word whose stress still comes from the dictionary, so it never undoes a
  * singer's mark. The reading it sets is the page's default, so the original
  * stress moves with it, and a reset returns here. The dictionary is reached
- * through `lookup`, because `pipeline.ts` is the one file that imports the engine.
+ * through `lookup`, so that this file can be tested without the engine.
  */
 
 import { correctedWord } from '@ilya/dictionary';
 import { applyLineReadings } from './line-readings';
 import SECOND_LOCATIVE_DATA from './second-locative.json';
+import { distance } from './text/poem-join';
 
 /** form -> [the stressed syllable, the lemma] (`second-locative.json`). */
 const SECOND_LOCATIVE = SECOND_LOCATIVE_DATA as unknown as Record<string, [number, string]>;
@@ -49,9 +50,9 @@ export type HomographLookup = (word: string) => { stress?: number | null; allEnt
 const GENITIVE = ['из', 'изо', 'у', 'до', 'от', 'ото', 'для', 'без', 'безо', 'около', 'возле', 'из-за', 'из-под', 'изза', 'изпод']; // `cleanWord` drops the hyphen
 
 /** word -> the words before it that select a reading, and that reading (its stress and lemma). */
-export const CONTEXT_READINGS: Record<string, { after: string[]; s: number; l: string }> = {
+const CONTEXT_READINGS: Record<string, { after: string[]; s: number; l: string }> = {
 	горе: { after: ['по', 'к', 'ко'], s: 1, l: 'гора' },
-	// Lane 169 (Grayson 2012): a pronoun subject names the verb; a genitive preposition names the genitive singular.
+	// A pronoun subject names the verb; a genitive preposition names the genitive singular.
 	берегу: { after: ['я'], s: 2, l: 'беречь' }, // я берегу́, I keep (not бе́регу, to the shore)
 	начал: { after: ['он'], s: 0, l: 'начать' }, // он на́чал /on ˈnɑ tʃʲɑɫ/ p. 271
 	начало: { after: ['оно'], s: 0, l: 'начать' }, // оно на́чало p. 271
@@ -187,14 +188,22 @@ function afterLocativePreposition(line: ContextReadingWord[], i: number): boolea
  * list knows only the first, so на́до printed unstressed with the preposition's meaning, or as a bare arrow where nothing followed.
  * The preposition is read only where one of these words follows with no punctuation between. The dictionary's French for the entry
  * is the preposition's, so the French is written here.
+ *
+ * A SCAN CAN MISREAD «мной». «надо мнорй» is «надо мной» with a letter too many (Musorgsky, Sunless 5, bar 17), so a next word that
+ * is no word at all and stands one letter away from мной or мною is read as that pronoun here. Its own letters stay as they were read.
  */
 const AFTER_NADO_PREPOSITION = new Set(['мной', 'мною', 'всем', 'всеми', 'всей', 'всею', 'всём', 'лбом', 'льдом', 'ртом', 'рвом', 'мхом', 'льном', 'рожью']);
 const NADO_FR = 'il faut';
 
-function readNado(line: ContextReadingWord[], i: number): void {
+function followsNadoPreposition(next: string, lookup: HomographLookup): boolean {
+	if (AFTER_NADO_PREPOSITION.has(next)) return true;
+	return ['мной', 'мною'].some((pronoun) => distance(next, pronoun) === 1) && !lookup(next);
+}
+
+function readNado(line: ContextReadingWord[], i: number, lookup: HomographLookup): void {
 	const word = line[i];
 	const next = line[i + 1]?.cleanWord.toLowerCase();
-	if (word.promotedFromClitic || word.stress < 0 || (next !== undefined && !word.punctuation && AFTER_NADO_PREPOSITION.has(next))) return;
+	if (word.promotedFromClitic || word.stress < 0 || (next !== undefined && !word.punctuation && followsNadoPreposition(next, lookup))) return;
 	word.promotedFromClitic = true;
 	const en = typeof word.gloss === 'string' ? word.gloss : (word.gloss as { en?: string } | null)?.en;
 	word.gloss = { en: en ?? '', fr: NADO_FR };
@@ -205,7 +214,7 @@ export function applyContextReadings(line: ContextReadingWord[], lookup: Homogra
 	const settled = applyLineReadings(line, lookup);
 	line.forEach((word, i) => {
 		if (settled.has(i)) return;
-		if (word.cleanWord.toLowerCase() === 'надо') return readNado(line, i);
+		if (word.cleanWord.toLowerCase() === 'надо') return readNado(line, i, lookup);
 		const locative = NOT_LOCATIVE.has(word.cleanWord.toLowerCase()) ? undefined : SECOND_LOCATIVE[word.cleanWord.toLowerCase()];
 		if (locative && word.stressSource === 'dictionary' && afterLocativePreposition(line, i)) {
 			// дали opens on the verb, "they gave": a preposition rules it out, so в дали́ takes the noun's meaning (lane 217).
@@ -256,7 +265,7 @@ export function applyContextReadings(line: ContextReadingWord[], lookup: Homogra
 }
 
 /**
- * Ё READ FROM THE PREPOSITION BEFORE IT (lane 163, 2026-12-17). Three printed spellings are each two words,
+ * Ё READ FROM THE PREPOSITION BEFORE IT (2026-12-17). Three printed spellings are each two words,
  * and the dictionary keeps the е-word: моем is мо́ем (we wash) or моём (my), нем is нем (mute) or нём (him, it),
  * чем is чем (with what; than) or чём (what). After в, во, о, об, обо, на, or при, only the ё-word can stand:
  * those prepositions take the prepositional case, and моём, нём, and чём are the prepositional forms. Neither a
@@ -268,7 +277,7 @@ export function applyContextReadings(line: ContextReadingWord[], lookup: Homogra
  * Only the word straight after the preposition; не and an adjective between are not read.
  */
 const PREPOSITIONAL_ONLY = new Set(['в', 'во', 'о', 'об', 'обо', 'на', 'при']);
-export const YO_AFTER_PREPOSITION: Record<string, string> = { моем: 'моём', нем: 'нём', чем: 'чём', сем: 'сём' };
+const YO_AFTER_PREPOSITION: Record<string, string> = { моем: 'моём', нем: 'нём', чем: 'чём', сем: 'сём' };
 
 /** `readSpelling`'s result with the lookup swapped for the ё-word's, marked restored, where the rule applies. */
 export function withContextYo<L extends object, T extends { bareWord: string; lookup: L | null; twin?: unknown; modernisedForm?: unknown }>(
@@ -277,7 +286,7 @@ export function withContextYo<L extends object, T extends { bareWord: string; lo
 	lookup: (word: string) => L | null,
 ): T {
 	// A score printed before 1918 sets въ, объ, моемъ: the hard sign closing a word is dropped before the
-	// match, as intake modernisation drops it from the word itself (lane 180, «въ моемъ сердцѣ», op. 38 no. 3).
+	// match, as intake modernisation drops it from the word itself («въ моемъ сердцѣ», op. 38 no. 3).
 	const prevWord = prev?.replace(/[^\p{L}]/gu, '').toLowerCase().replace(/ъ$/u, '');
 	const yo = YO_AFTER_PREPOSITION[read.bareWord.replace(/[^\p{L}]/gu, '').toLowerCase()];
 	if (!yo || !prevWord || !PREPOSITIONAL_ONLY.has(prevWord) || /[^\p{L}]$/u.test(prev ?? '')) return read;

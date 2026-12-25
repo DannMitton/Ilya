@@ -11,8 +11,8 @@ import type { CalibratedFormant, Vowel } from '../engine/types';
 import { holdStaticTitle, releaseStaticTitle, sheetName } from '$lib/page-name';
 import VowelSpaceSheet from './VowelSpaceSheet.svelte';
 
-export const PRINT_ROOT_CLASS = 'vowel-sheet-print-root';
-export const PRINTING_BODY_CLASS = 'printing-vowel-sheet';
+const PRINT_ROOT_CLASS = 'vowel-sheet-print-root';
+const PRINTING_BODY_CLASS = 'printing-vowel-sheet';
 
 export interface PrintSheetInput {
 	profile: Partial<Record<Vowel, CalibratedFormant>>;
@@ -28,7 +28,7 @@ export function printVowelSheet(input: PrintSheetInput): void {
 	document.body.appendChild(root);
 	const app = mount(VowelSpaceSheet, { target: root, props: { ...input, forPrint: true } });
 	document.body.classList.add(PRINTING_BODY_CLASS);
-	// Row 137: a page about her voice proposes the sheet's own name, not a song's. Counted, so a second press cannot read the song's name as the static one.
+	// A page about her voice proposes the sheet's own name, not a song's. Counted, so a second press cannot read the song's name as the static one.
 	holdStaticTitle(sheetName(input.language));
 	let cleaned = false;
 	const cleanUp = () => {

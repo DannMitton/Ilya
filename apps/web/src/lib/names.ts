@@ -19,7 +19,7 @@
  *
  * Written by consistency batch 1, step 2 (2026-11-01), from the consistency
  * audit (`docs/sessions/report-desk-consistency-audit_r1_2026-11-01.md`,
- * A.2, A.3, A2.3) and Fable's review of the batch brief (amendment 13). The
+ * A.2, A.3, A2.3) and Fable's review of the batch brief. The
  * shape is the review's, verbatim. A name in `retired` is a SCREEN word;
  * `retiredIdentifiers` is for the machine and is empty until batch 3.
  *
@@ -29,6 +29,7 @@
  * pattern, « poignée » meaning a handful does not pass a bare « poignée »,
  * and « Transcrire » as a heading is a verb a phrase must name in context.
  */
+import type { Language } from '$lib/i18n';
 
 /**
  * A name as a singer sees it. `i18n.ts` stores the names in mixed case and the chrome sets their capitals in CSS (ruled
@@ -36,7 +37,8 @@
  */
 export const inCapitals = (name: string, language: 'en' | 'fr'): string => name.toLocaleUpperCase(language);
 
-export type Surface = 'i18n' | 'guide' | 'learn' | 'legend';
+/** Where a singer can meet a word. */
+export type WordSurface = 'i18n' | 'guide' | 'learn' | 'legend';
 export type Store = 'localStorage' | 'indexedDB' | 'bandId' | 'tabId' | 'anchor' | 'i18nKey';
 
 /** A retired word or phrase a singer must never read again. */
@@ -44,11 +46,11 @@ export interface RetiredWord {
 	/** RegExp source, Unicode (`u`), case-sensitive. A bare word is `\\bMarkup\\b`; a phrase is `click Transcribe`. */
 	pattern: string;
 	kind: 'bare' | 'phrase';
-	language: 'en' | 'fr';
+	language: Language;
 	/** One sentence: the ordinary-word collision a phrase avoids, or why the bare word is safe. */
 	why: string;
 	/** Surfaces the guard reads it on; all four when omitted. */
-	surfaces?: readonly Surface[];
+	surfaces?: readonly WordSurface[];
 }
 
 /** A name the machine uses. Checked as an exact token in source and in `git ls-files` paths. */
@@ -77,7 +79,7 @@ export interface Concept {
 	folder?: Identifier;
 	persisted?: readonly Persisted[];
 	retired: readonly RetiredWord[];
-	/** Retired identifiers (`MarkupPane`, `scoreMarkup`): exact tokens, not prose. Empty until batch 3. */
+	/** Retired identifiers (`MelodyPane`, `scoreMarkup`): exact tokens, not prose. Empty until batch 3. */
 	retiredIdentifiers: readonly string[];
 }
 
@@ -111,7 +113,7 @@ export const CONCEPTS: readonly Concept[] = [
 		gender: 'm',
 		identifiers: [
 			{ today: 'markup', after: 'melody' },
-			{ today: 'MarkupPane', after: 'MelodyPane' },
+			{ today: 'MelodyPane', after: 'MelodyPane' },
 		],
 		folder: { today: 'apps/web/src/lib/melody/', after: 'apps/web/src/lib/melody/' },
 		persisted: [

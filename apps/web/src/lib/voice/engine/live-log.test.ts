@@ -14,7 +14,7 @@ async function logged(search: string): Promise<string[]> {
 	const info = vi.spyOn(console, 'info').mockImplementation(() => {});
 	const { LiveCaptureSession } = await import('./live');
 	const code = await new Promise((resolve) => {
-		void new LiveCaptureSession().start('a', 'bass', { onError: (e: { code: string }) => resolve(e.code) } as never);
+		void new LiveCaptureSession().start('a', { onError: (e: { code: string }) => resolve(e.code) } as never);
 	});
 	expect(code).toBeTruthy();
 	return info.mock.calls.map((c) => String(c[0]));

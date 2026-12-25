@@ -25,7 +25,7 @@
  * ends; there is no homograph fetch any more. `homographsReady` turns true in
  * the same state change that ends loading.
  *
- * IndexedDB (lane 146b): each binary is ONE uncompressed ArrayBuffer under
+ * IndexedDB: each binary is ONE uncompressed ArrayBuffer under
  * `bin-<file>` (the file name carries its hash). The v3 chunk keys (`dict-`,
  * `gloss-`) and binaries of other builds are deleted before the new core is
  * stored, and the manifest record is written only after the core is (N.195),
@@ -45,10 +45,10 @@
  * - Gloss binary unavailable → short glosses remain; the next open retries
  */
 
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary, CompactDictionary, compactDictionaryRecord } from '@ilya/dictionary';
+import { CompactDictionary, compactDictionaryRecord, setDictionary, setSingerSupplement, type StressDictionary } from '@ilya/dictionary';
 import { setBlurbData } from '@ilya/blurb';
 import type { BlurbData } from '@ilya/blurb';
+import { messageOf } from './error-message';
 import { loadPoemLibrary, POEM_KEY_PREFIX, poemStoreKey, type LoadedPoemLibrary } from './text/poem-library';
 
 // -------------------------------------------------------------------
@@ -98,7 +98,7 @@ interface DictionaryManifest {
 	/** The NDJSON shards (the source of truth; kept deployed for old clients). */
 	files?: string[];
 	glossFiles?: string[];
-	/** Lane 146a: the compiled binaries the app reads. */
+	/** The compiled binaries the app reads. */
 	compact?: { format: number; entries: number; core: CompactFile; gloss?: CompactFile };
 	/** The poem library (build 1): one file, named by its content hash, fetched after interactive. */
 	poemFiles?: string[];
@@ -115,7 +115,7 @@ export interface LoaderState {
 	 * from 0 to 1 at once. The gloss binary loads in the background and does not move it.
 	 */
 	progress: number;
-	/** Compressed bytes of the core binary received so far (lane 146b, for the shared progress line). */
+	/** Compressed bytes of the core binary received so far (for the shared progress line). */
 	receivedBytes: number;
 	/** Compressed bytes of the core binary in all: `Content-Length`, else the manifest's size; null when neither is known. */
 	totalBytes: number | null;
@@ -148,15 +148,34 @@ function openDB(): Promise<IDBDatabase> {
 	});
 }
 
+/** One transaction on a connection of its own, closed once the transaction ends: an open one would block a later version's upgrade. */
+async function inStore<T>(mode: IDBTransactionMode, work: (store: IDBObjectStore, tx: IDBTransaction) => Promise<T>): Promise<T> {
+	const db = await openDB();
+	try {
+		const tx = db.transaction(STORE_NAME, mode);
+		return await work(tx.objectStore(STORE_NAME), tx);
+	} finally {
+		db.close();
+	}
+}
+
+/** Whether the transaction was kept. */
+const kept = (tx: IDBTransaction) =>
+	new Promise<boolean>((resolve) => {
+		tx.oncomplete = () => resolve(true);
+		tx.onerror = () => resolve(false);
+		tx.onabort = () => resolve(false);
+	});
+
 async function getStored<T>(key: string): Promise<T | null> {
 	try {
-		const db = await openDB();
-		return await new Promise<T | null>((resolve) => {
-			const tx = db.transaction(STORE_NAME, 'readonly');
-			const req = tx.objectStore(STORE_NAME).get(key);
-			req.onsuccess = () => resolve((req.result as T | undefined) ?? null);
-			req.onerror = () => resolve(null);
-		});
+		return await inStore('readonly', (store) =>
+			new Promise<T | null>((resolve) => {
+				const req = store.get(key);
+				req.onsuccess = () => resolve((req.result as T | undefined) ?? null);
+				req.onerror = () => resolve(null);
+			}),
+		);
 	} catch {
 		return null;
 	}
@@ -164,13 +183,9 @@ async function getStored<T>(key: string): Promise<T | null> {
 
 async function setStored(key: string, value: unknown): Promise<boolean> {
 	try {
-		const db = await openDB();
-		return await new Promise<boolean>((resolve) => {
-			const tx = db.transaction(STORE_NAME, 'readwrite');
-			tx.objectStore(STORE_NAME).put(value, key);
-			tx.oncomplete = () => resolve(true);
-			tx.onerror = () => resolve(false);
-			tx.onabort = () => resolve(false);
+		return await inStore('readwrite', (store, tx) => {
+			store.put(value, key);
+			return kept(tx);
 		});
 	} catch {
 		return false;
@@ -201,31 +216,19 @@ async function cleanLegacyCache(manifest: DictionaryManifest): Promise<void> {
 	const keep = new Set([manifest.compact?.core.file, manifest.compact?.gloss?.file].filter((f): f is string => !!f).map(binKey));
 	const poemHash = manifest.poemHash;
 	try {
-		const db = await openDB();
-		const tx = db.transaction(STORE_NAME, 'readwrite');
-		const store = tx.objectStore(STORE_NAME);
-
-		for (const key of LEGACY_CACHE_KEYS) {
-			store.delete(key);
-		}
-
-		const keysReq = store.getAllKeys();
-		keysReq.onsuccess = () => {
-			for (const key of keysReq.result) {
-				if (typeof key !== 'string') continue;
-				const chunk = key.startsWith('dict-') || key.startsWith('gloss-');
-				const staleBinary = key.startsWith(BIN_KEY_PREFIX) && !keep.has(key);
-				const stalePoems = key.startsWith(POEM_KEY_PREFIX) && (poemHash === undefined || key !== poemStoreKey(poemHash));
-				if (chunk || staleBinary || stalePoems) {
-					store.delete(key);
+		await inStore('readwrite', (store, tx) => {
+			for (const key of LEGACY_CACHE_KEYS) store.delete(key);
+			const keysReq = store.getAllKeys();
+			keysReq.onsuccess = () => {
+				for (const key of keysReq.result) {
+					if (typeof key !== 'string') continue;
+					const chunk = key.startsWith('dict-') || key.startsWith('gloss-');
+					const staleBinary = key.startsWith(BIN_KEY_PREFIX) && !keep.has(key);
+					const stalePoems = key.startsWith(POEM_KEY_PREFIX) && (poemHash === undefined || key !== poemStoreKey(poemHash));
+					if (chunk || staleBinary || stalePoems) store.delete(key);
 				}
-			}
-		};
-
-		await new Promise<void>((resolve) => {
-			tx.oncomplete = () => resolve();
-			tx.onerror = () => resolve();
-			tx.onabort = () => resolve();
+			};
+			return kept(tx);
 		});
 	} catch {
 		// Non-critical cleanup — silently skip
@@ -365,7 +368,7 @@ function mapSingleEntry(entry: any): void {
 		entry.g = {
 			en: entry.e || '',
 			fr: entry.f || '',
-			// Lane 149: the short French is a machine translation (the circled T).
+			// The short French is a machine translation (the circled T).
 			...(entry.t === 1 ? { t: 1 } : {})
 		};
 	}
@@ -428,6 +431,12 @@ async function loadGlossBinary(ref: CompactFile, reader: CompactDictionary): Pro
 	if (fetched) void setStored(binKey(ref.file), bytes);
 }
 
+/** Run `start` once the app is interactive: on an idle callback (5 s at most), or after 1.5 s in a browser with none. */
+function whenIdle(start: () => void): void {
+	if (typeof requestIdleCallback === 'function') requestIdleCallback(start, { timeout: 5000 });
+	else setTimeout(start, 1500);
+}
+
 let settleGloss: () => void = () => {};
 const glossSettled: Promise<void> = new Promise((resolve) => {
 	settleGloss = resolve;
@@ -437,19 +446,13 @@ function scheduleGlossBinary(manifest: DictionaryManifest, reader: CompactDictio
 	const ref = manifest.compact?.gloss;
 	if (!ref) return settleGloss();
 
-	const start = () => {
+	whenIdle(() => {
 		loadGlossBinary(ref, reader)
 			.catch((err) => {
 				console.warn('[Ilya] Gloss tier load failed (short glosses remain in use):', err);
 			})
 			.finally(settleGloss);
-	};
-
-	if (typeof requestIdleCallback === 'function') {
-		requestIdleCallback(start, { timeout: 5000 });
-	} else {
-		setTimeout(start, 1500);
-	}
+	});
 }
 
 /**
@@ -473,15 +476,9 @@ export const everythingLoaded: Promise<unknown> = Promise.all([glossSettled, poe
  * failure answers `null` and is not an error.
  */
 function schedulePoemTier(manifest: DictionaryManifest): void {
-	const start = () => {
+	whenIdle(() => {
 		loadPoemLibrary(manifest, { fetchFile: (url) => fetch(url), getStored, setStored }).then(settlePoemLibrary, () => settlePoemLibrary(null));
-	};
-
-	if (typeof requestIdleCallback === 'function') {
-		requestIdleCallback(start, { timeout: 5000 });
-	} else {
-		setTimeout(start, 1500);
-	}
+	});
 }
 
 // -------------------------------------------------------------------
@@ -508,7 +505,8 @@ export async function loadDictionary(callbacks: LoaderCallbacks): Promise<void> 
 		totalBytes: null,
 		homographsReady: false
 	};
-	callbacks.onStateChange({ ...state });
+	const emit = () => callbacks.onStateChange({ ...state });
+	emit();
 
 	try {
 		// Step 1: Fetch manifest for current content hash
@@ -548,13 +546,13 @@ export async function loadDictionary(callbacks: LoaderCallbacks): Promise<void> 
 			state.progress = 1;
 			state.receivedBytes = core.gzBytes;
 			state.totalBytes = core.gzBytes;
-			callbacks.onStateChange({ ...state });
+			emit();
 		} else {
 			coreBytes = await fetchBinary(core, (received, total) => {
 				state.receivedBytes = received;
 				state.totalBytes = total;
 				state.progress = total ? Math.min(received / total, 1) : -1;
-				callbacks.onStateChange({ ...state });
+				emit();
 			});
 		}
 		const reader = CompactDictionary.open(coreBytes);
@@ -575,35 +573,39 @@ export async function loadDictionary(callbacks: LoaderCallbacks): Promise<void> 
 
 		const [supplementData, blurbData] = await Promise.all([
 			loadJsonFile(SUPPLEMENT_URL, SUPPLEMENT_STORE_KEY),
-			loadJsonFile<BlurbData>(BLURB_URL, BLURB_STORE_KEY)
+			// The notes on a word's card are worth less than the dictionary: without them the readings stand (N.204 n-D6). The
+			// supplement is not caught, because it holds stresses, and a reading made without it could be wrong with no sign.
+			loadJsonFile<BlurbData>(BLURB_URL, BLURB_STORE_KEY).catch((error: unknown) => {
+				console.warn('[Ilya] The card notes did not load:', error);
+				return null;
+			})
 		]);
 
-		// Step 4: Inject into Phase 1 packages. One record over the reader, held
-		// by both packages, as the one plain object was.
+		// Step 4: Inject into Phase 1 packages. One record over the reader, held once,
+		// in the dictionary package (dictionary-store.ts).
 		const dictionary = compactDictionaryRecord(reader);
-		setStressDictionary(dictionary);
-		setSingerSupplement(supplementData);
-		setGlossDictionary(dictionary);
-		setBlurbData(blurbData);
+		setDictionary(dictionary);
+		setSingerSupplement(supplementData as StressDictionary);
+		if (blurbData) setBlurbData(blurbData);
 
 		state.isLoading = false;
 		state.entryCount = reader.size;
 		state.durationMs = Math.round(performance.now() - start);
 		state.progress = 1;
 		state.homographsReady = true;
-		callbacks.onStateChange({ ...state });
+		emit();
 
 		// Full glosses in idle time, then the poem library. Non-blocking; failures are non-fatal.
 		scheduleGlossBinary(manifest, reader);
 		schedulePoemTier(manifest);
 	} catch (error: unknown) {
-		const message = error instanceof Error ? error.message : String(error);
+		const message = messageOf(error);
 		console.error('[Ilya] Dictionary loading failed:', message);
 
 		state.isLoading = false;
 		state.error = message;
 		state.progress = 0;
-		callbacks.onStateChange({ ...state });
+		emit();
 		settleGloss();
 		settlePoemLibrary(null);
 	}

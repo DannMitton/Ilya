@@ -1,8 +1,8 @@
 /**
  * The words of N.182's key lines (QUEUE row 71; brief r3, review A3 to A6, Dann
  * 2026-10-11 23:14 to 23:20 and 2026-11-01 22:39). PURE: a suggestion, the
- * singer's answers, and a way to name a key in; lines out. Every string is
- * PROPOSED and its French owed (`i18n.ts`, `insights.key.*`).
+ * singer's answers, and a way to name a key in; lines out. The strings
+ * are Dann's, ratified in both languages (`i18n.ts`, `insights.key.*`).
  *
  * WHAT A LINE SAYS: the key, the move, and only what differs from the key the
  * singer is reading in, for this singer (Dann's two tests: "no line that is
@@ -22,6 +22,7 @@
  * points 4 to 5 take the terse form where one exists. The passaggi are named in
  * the Q7 register. The answers never change which keys are shown.
  */
+import { fill } from '$lib/phrasing';
 import type { IntakeAnswers, KeyChoice } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import { intakeBand, registerFor } from './comments';
@@ -48,9 +49,6 @@ export interface KeyWords {
 
 /** How a key is named: the key it lands in (the ruler's own naming), and the stop to try, when the score names its key. */
 export type NameKey = (semitones: number) => { keyName?: string; stop?: KeyChoice };
-
-const fill = (s: string, vars: Record<string, string | number>) =>
-	Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s);
 
 /** An interval word starts lower case inside a sentence: English already does, French capitals do not. */
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);

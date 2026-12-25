@@ -40,8 +40,10 @@
  * and never greyed. Its pieces stay coloured in Lyrics, where the word is to
  * be repaired.
  */
+import { glossAnchorForm } from './gloss-survival';
 import { modernisePreReform, oldEndingCandidates } from '@ilya/dictionary';
 import { WORD_TOKEN } from './break-glue';
+import { rememberLast } from './remember-last';
 
 /* A word, or a line break. The word pattern is `break-glue.ts`'s, so Ilya's own «я\u00A0#» stays one token (N.194, Dann 2026-10-25 23:52). */
 const WORD_OR_NEWLINE = new RegExp(`${WORD_TOKEN.source}|\n`, 'g');
@@ -61,8 +63,8 @@ export interface Token {
 }
 
 export interface Comparison {
-	lyrics: Token[];
-	poem: Token[];
+	lyrics: readonly Token[];
+	poem: readonly Token[];
 	/** Per Lyrics token: true when it matches a poem word. Punctuation-only tokens read true (never coloured). */
 	lyricsMatched: boolean[];
 	/** Per Poem token: true when a Lyrics word matches it. Punctuation-only tokens read true. `poemSung` adds the words in pieces. */
@@ -96,9 +98,10 @@ const MAX_CELLS = 4_000_000;
 const EDGE = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
 
 export function fold(word: string): string {
-	const stripped = word.replace(EDGE, '').replace(/[-‐‑]/g, '').toLowerCase().replace(/ё/g, 'е');
+	const stripped = glossAnchorForm(word.replace(EDGE, '').replace(/[-‐‑]/g, ''));
 	if (stripped === '') return '';
-	return modernisePreReform(stripped)?.toLowerCase().replace(/ё/g, 'е') ?? stripped;
+	const modern = modernisePreReform(stripped);
+	return modern == null ? stripped : glossAnchorForm(modern);
 }
 
 /** The old genitive endings' modern spellings, folded. */
@@ -109,7 +112,8 @@ function altsOf(word: string): string[] {
 
 const same = (a: Token, b: Token): boolean => a.folded === b.folded || a.alts.includes(b.folded) || b.alts.includes(a.folded);
 
-export function tokenize(text: string): Token[] {
+/** A text's words, folded. LYRICS and POEM are each read several times on one keystroke, so the last four texts are remembered. */
+export const tokenize = rememberLast((text): readonly Token[] => {
 	const out: Token[] = [];
 	let line = 0;
 	let at = 0;
@@ -122,7 +126,7 @@ export function tokenize(text: string): Token[] {
 		out.push({ start: at, end: at + m[0].length, folded: fold(m[0]), line, alts: altsOf(m[0]) });
 	}
 	return out;
-}
+}, 4);
 
 /**
  * Pairs [lyricsIndex, poemIndex] of the longest common subsequence of the folded
@@ -132,7 +136,7 @@ export function tokenize(text: string): Token[] {
  * Only a common prefix is trimmed, for that reason; trimming a common suffix
  * would hand the match to the LAST copy.
  */
-function align(a: Token[], b: Token[]): [number, number][] | null {
+function alignTokens(a: readonly Token[], b: readonly Token[]): [number, number][] | null {
 	let lo = 0;
 	while (lo < a.length && lo < b.length && same(a[lo], b[lo])) lo += 1;
 	const n = a.length - lo;
@@ -168,7 +172,7 @@ function align(a: Token[], b: Token[]): [number, number][] | null {
  * «не» for «непроглядная не»: the poem's «не» takes the first copy). Where another copy of that word is free on the far side, the
  * match moves to it, in `pairs`, and the piece is given back.
  */
-function wordsInPieces(a: Token[], b: Token[], pairs: [number, number][]): [number, number, number][] {
+function wordsInPieces(a: readonly Token[], b: readonly Token[], pairs: [number, number][]): [number, number, number][] {
 	const out: [number, number, number][] = [];
 	const taken = new Set(pairs.map(([i]) => i));
 	const poemTaken = new Set(pairs.map(([, j]) => j));
@@ -216,7 +220,7 @@ export function comparePoem(lyricsText: string, poemText: string): Comparison | 
 	const lw = lyrics.filter((x) => x.folded !== '');
 	const pw = poem.filter((x) => x.folded !== '');
 	if (lw.length === 0 || pw.length === 0) return null;
-	const pairs = align(lw, pw);
+	const pairs = alignTokens(lw, pw);
 	if (!pairs) return null;
 	const pieces = wordsInPieces(lw, pw, pairs);
 	const lyricsMatched = lyrics.map((x) => x.folded === '');
@@ -244,7 +248,7 @@ export function comparePoem(lyricsText: string, poemText: string): Comparison | 
 }
 
 /** The text cut into plain and marked pieces. Joined, the pieces are the text exactly. */
-function cut(text: string, tokens: Token[], matched: boolean[], mark: 'differs' | 'omitted'): Segment[] {
+function cut(text: string, tokens: readonly Token[], matched: boolean[], mark: 'differs' | 'omitted'): Segment[] {
 	const out: Segment[] = [];
 	let at = 0;
 	tokens.forEach((tok, i) => {

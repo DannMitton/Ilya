@@ -1,5 +1,5 @@
 /**
- * The bytes of the models a score read actually fetches (lane 147). homr-web's `models` stage counts against every model a page can need
+ * The bytes of the models a score read actually fetches. homr-web's `models` stage counts against every model a page can need
  * (189,231,827 bytes), the three OCR models included, which a read with `ocr: false` never opens; so its total never arrives. A read opens three:
  * segnet, the encoder, and the decoder, and which files depends on the backend (`homr-web/internal`'s `MODEL_465_CATALOG` and `resolveRole`:
  * fp16 on WebGPU except the decoder, which stays fp32 on WebAssembly; fp32 everywhere else). The numbers are written here, not imported, so the

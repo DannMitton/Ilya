@@ -11,18 +11,18 @@ import {
   transposePitch,
   transposeScore,
   spellPitch,
-  intervalName,
   keyAfterTransposition,
-  keyNameAfterTransposition,
   engraveInKey,
   doubleAccidentalsDrawn,
   transpositionRulerStops,
   type TranspositionCandidate,
 } from './transposition';
-import { advanceAccidentalState } from './staff-renderer';
-import { pitchToMidi, type VowelResolver } from './overlay-engine';
+import { advanceAccidentalState } from './accidental-carry';
+import type { VowelResolver } from './overlay-engine';
+import { pitchToMidi } from './pitch';
 import type { Fraction, Measure, ParsedScore, Pitch, VocalLineEvent } from './types';
 import type { VoiceProfileSnapshot } from './analysis-types';
+import { scoreWith } from './empty-score.test-support';
 
 const QUARTER: Fraction = { numerator: 1, denominator: 4 };
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
@@ -49,15 +49,12 @@ function buildScore(events: VocalLineEvent[]): ParsedScore {
     keySignature: { fifths: 0 },
     expectedDuration: { numerator: 1, denominator: 1 },
   };
-  return {
-    source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
-    vocalPart: { partId: 'P1', partName: 'Voice' },
+  return scoreWith({
     measures: [measure],
     keySignatures: [{ measureIndex: 0, signature: { fifths: 0 } }],
     timeSignatures: [{ measureIndex: 0, signature: { beats: 4, beatType: 4 } }],
-    tempoMarkings: [],
     vocalLine: events,
-  };
+  });
 }
 
 const bySyllable: VowelResolver = (e) => e.syllable?.text;
@@ -89,14 +86,6 @@ describe('transposeScore', () => {
   });
 });
 
-describe('intervalName', () => {
-  it('names direction and interval', () => {
-    expect(intervalName(-2)).toBe('down a whole tone');
-    expect(intervalName(3)).toBe('up a minor third');
-    expect(intervalName(-4)).toBe('down a major third');
-  });
-});
-
 describe('suggestTranspositions', () => {
   it('suggests the smallest downward shift that resolves a high out-of-range note', () => {
     // E5 (76) is above C5 (72); C4 (60) is comfortably within C3..C5.
@@ -108,7 +97,6 @@ describe('suggestTranspositions', () => {
     for (const c of out.suggestions) expect(c.outOfRange).toBeLessThan(out.currentOutOfRange);
     expect(out.suggestions[0].resolvesRange).toBe(true);
     expect(out.suggestions[0].semitones).toBe(-4); // E5 -> C5, smallest fully-resolving move
-    expect(out.suggestions[0].intervalName).toBe('down a major third');
   });
 
   it('suggests an upward shift for a low out-of-range note', () => {
@@ -155,7 +143,7 @@ describe('suggestTranspositions', () => {
     const cMajor = inKey(buildScore([note('n1', P('C', 4), 'a'), note('n2', P('E', 5), 'a')]), 0, 'major');
     const out = suggestTranspositions(cMajor, profile, bySyllable);
     expect(out.suggestions[0].semitones).toBe(-4);
-    expect(out.suggestions[0].targetKey).toBe('A flat major');
+    expect(out.suggestions[0].targetKeySignature).toEqual({ fifths: -4, mode: 'major' });
     expect(out.suggestions[0].targetKeySignature).toEqual({ fifths: -4, mode: 'major' });
   });
 
@@ -164,7 +152,7 @@ describe('suggestTranspositions', () => {
     const score = buildScore([note('n1', P('C', 4), 'a'), note('n2', P('E', 5), 'a')]);
     const out = suggestTranspositions(score, profile, bySyllable);
     expect(out.suggestions.length).toBeGreaterThan(0);
-    for (const c of out.suggestions) expect(c.targetKey).toBeUndefined();
+    for (const c of out.suggestions) expect(c.targetKeySignature).toBeUndefined();
     for (const c of out.suggestions) expect(c.targetKeySignature).toBeUndefined();
   });
 });
@@ -177,26 +165,26 @@ function inKey(score: ParsedScore, fifths: number, mode?: 'major' | 'minor'): Pa
   };
 }
 
-describe('keyNameAfterTransposition', () => {
+describe('keyAfterTransposition', () => {
   it('names major targets on the circle of fifths', () => {
     const cMaj = { fifths: 0, mode: 'major' as const };
-    expect(keyNameAfterTransposition(cMaj, -4)).toBe('A flat major'); // down a major third
-    expect(keyNameAfterTransposition(cMaj, 7)).toBe('G major'); // up a perfect fifth
-    expect(keyNameAfterTransposition(cMaj, 1)).toBe('D flat major'); // up a semitone
-    expect(keyNameAfterTransposition(cMaj, 5)).toBe('F major'); // up a perfect fourth
+    expect(keyAfterTransposition(cMaj, -4)).toEqual({ fifths: -4, mode: 'major' }); // down a major third
+    expect(keyAfterTransposition(cMaj, 7)).toEqual({ fifths: 1, mode: 'major' }); // up a perfect fifth
+    expect(keyAfterTransposition(cMaj, 1)).toEqual({ fifths: -5, mode: 'major' }); // up a semitone
+    expect(keyAfterTransposition(cMaj, 5)).toEqual({ fifths: -1, mode: 'major' }); // up a perfect fourth
   });
 
   it('names minor targets from the same signature table', () => {
     const aMin = { fifths: 0, mode: 'minor' as const };
-    expect(keyNameAfterTransposition(aMin, -4)).toBe('F minor'); // down a major third
-    expect(keyNameAfterTransposition(aMin, 2)).toBe('B minor'); // up a whole tone
+    expect(keyAfterTransposition(aMin, -4)).toEqual({ fifths: -4, mode: 'minor' }); // down a major third
+    expect(keyAfterTransposition(aMin, 2)).toEqual({ fifths: 2, mode: 'minor' }); // up a whole tone
   });
 
   it('respells beyond seven accidentals to a normal key', () => {
     // C sharp major up a whole tone is D sharp major (nine sharps) -> E flat major.
-    expect(keyNameAfterTransposition({ fifths: 7, mode: 'major' }, 2)).toBe('E flat major');
+    expect(keyAfterTransposition({ fifths: 7, mode: 'major' }, 2)).toEqual({ fifths: -3, mode: 'major' });
     // C flat major down a whole tone is B double-flat major -> A major.
-    expect(keyNameAfterTransposition({ fifths: -7, mode: 'major' }, -2)).toBe('A major');
+    expect(keyAfterTransposition({ fifths: -7, mode: 'major' }, -2)).toEqual({ fifths: 3, mode: 'major' });
   });
 
   it('gives the same key as numbers for the app to name (N.82)', () => {
@@ -207,8 +195,8 @@ describe('keyNameAfterTransposition', () => {
   });
 
   it('returns null when there is no mode to trust', () => {
-    expect(keyNameAfterTransposition({ fifths: -1 }, -4)).toBeNull();
-    expect(keyNameAfterTransposition(undefined, -4)).toBeNull();
+    expect(keyAfterTransposition({ fifths: -1 }, -4)).toBeNull();
+    expect(keyAfterTransposition(undefined, -4)).toBeNull();
   });
 });
 

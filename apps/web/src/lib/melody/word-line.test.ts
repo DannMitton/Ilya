@@ -1,25 +1,27 @@
 /** Strophic lane B: every written-out verse's words, seated and corrected as verse 1's are. */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { analyzeScore, demoProfile, renderScoreOf, type ParsedScore } from '@ilya/score-parser';
+import { analyzeScore, renderScoreOf, sourceIdOf, type ParsedScore } from '@ilya/score-parser';
+import { demoProfile } from '@ilya/score-parser/src/demo-fixture';
 import { processText } from '$lib/pipeline';
 import { ENGRAVING_DEFAULTS } from '$lib/score/engraving';
 import { paginateMelody } from './melody-pages';
 import { sungReading } from '$lib/analysis/sung-reading';
 import { diffWordGrid } from '$lib/text-diff';
 import { wordGrid } from '$lib/pipeline';
-import { alignVerses, seatCliticFolds } from '$lib/score/clitic-seat';
+import { pairVersesWithPipeline, seatCliticFolds } from '$lib/score/clitic-seat';
 import { bundleForVerse } from '$lib/score/loupe-render-bundle';
 import { firstSungSyllable } from '$lib/score/loupe-lead-hyphen';
 import { buildSlotQueue, pairedCyrillic, type PairingMap } from '$lib/score/pairings';
 import { musicPhraseEnds } from '$lib/score/phrase-ends';
 import { reseatByDiff } from '$lib/score/reseat';
-import { loadFixture as loadFrom, loadRealDictionary } from '$lib/score/row108.support';
+import { loadFixture as loadFrom } from '$lib/score/row108.support';
+import { loadShardDictionary } from '$lib/shipped-dictionary.support';
 import { seatScoreWords } from '$lib/score/score-seat';
 import { syllableTargetIds } from '$lib/score/sung-notes';
-import { collectScoreWords, scoreWordsText } from '$lib/score/vowel-resolver';
-import { bareId, mirroredIds, pairingsOfPlace, placeOf, slotsOfPlace, wordLine, wordLineText, wordScoreFor } from '$lib/score/word-line';
+import { collectScoreWords, scoreWordsText } from '$lib/score/score-words';
+import { mirroredIds, pairingsOfPlace, placeOf, slotsOfPlace, wordLine, wordLineText, wordScoreFor } from '$lib/score/word-line';
 
-beforeAll(loadRealDictionary, 60_000);
+beforeAll(() => void loadShardDictionary(), 60_000);
 
 /** The score package's strophic fixtures. */
 const loadFixture = (name: string) => loadFrom(`../../../../../../../packages/score-parser/src/fixtures/${name}`);
@@ -43,7 +45,7 @@ function pages(score: ParsedScore, pairings: PairingMap) {
 	});
 }
 
-/** The page after one word of LYRICS is changed: the diff and the re-seat `transcribeText` runs. */
+/** The page after one word of LYRICS is changed: the diff and the re-seat `SeatKeeper.follow` runs. */
 function edit(line: ParsedScore, map: PairingMap, from: string, to: string): { text: string; map: PairingMap } {
 	const old = wordLineText(line);
 	expect(old).toContain(from);
@@ -131,10 +133,10 @@ describe('a word corrected in a later verse', () => {
 		const mirrored = [...mirroredIds(score, renderScoreOf(score))];
 		const line = wordLine(score);
 		const map = seat(line);
-		const copy = mirrored.find((id) => map[bareId(id)]?.kind === 'syllable');
+		const copy = mirrored.find((id) => map[sourceIdOf(id)]?.kind === 'syllable');
 		if (!copy) return; // this fixture's later passes print no bar of one line
-		const held = map[bareId(copy)];
-		const after = { ...map, [bareId(copy)]: { ...held, cyrillic: 'Ю' } as never };
+		const held = map[sourceIdOf(copy)];
+		const after = { ...map, [sourceIdOf(copy)]: { ...held, cyrillic: 'Ю' } as never };
 		expect(pages(score, after).channels.cyrPreview?.[copy]).toBe('Ю');
 	});
 
@@ -142,7 +144,7 @@ describe('a word corrected in a later verse', () => {
 		const line = wordLine(await loadFixture(REPEAT));
 		const words = collectScoreWords(line, 1);
 		const lines = processText(wordLineText(line).replace('тепел', 'тёплый тепел'));
-		const rows = alignVerses(words, lines.flatMap((l) => l.words), buildSlotQueue(lines), lines.map((l) => l.words.length))!;
+		const rows = pairVersesWithPipeline(words, lines.flatMap((l) => l.words), buildSlotQueue(lines), lines.map((l) => l.words.length))!;
 		const places = new Set(rows.map((r) => placeOf(r.word.cells[0].eventId)));
 		expect([...places].sort()).toEqual([1, 3]);
 	});
@@ -165,14 +167,14 @@ describe('the Loupe on a later verse', () => {
 		const drawn = pages(score, map);
 		const bundle = { readingScore: score, analyzed: drawn.analyzed, pages: drawn } as never;
 		const second = line.vocalLine.find((ev) => placeOf(ev.id) === 2 && ev.syllable)!;
-		const bar = score.vocalLine.find((ev) => ev.id === bareId(second.id))!.measureIndex;
+		const bar = score.vocalLine.find((ev) => ev.id === sourceIdOf(second.id))!.measureIndex;
 		expect(firstSungSyllable(bundleForVerse(bundle, 2)!, bar)?.cyr).toBe('День');
 		expect(bundleForVerse(bundle, 1)).toBe(bundle);
 
 		const slots = buildSlotQueue(processText(wordLineText(line)));
 		expect(slotsOfPlace(slots, map, 2).map((s) => s.cyrillic).join(' ')).toBe(wordsOn(line, map, 2));
 		const seen = pairingsOfPlace(map, 2, new Set(line.vocalLine.map((ev) => ev.id)));
-		expect(seen[bareId(second.id)]).toBe(map[second.id]);
+		expect(seen[sourceIdOf(second.id)]).toBe(map[second.id]);
 		expect(Object.keys(seen)).toHaveLength(Object.keys(map).length);
 	});
 });

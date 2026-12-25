@@ -12,19 +12,19 @@
  * (`burg.test.ts`) is what checks the recursion; it does not rest on the citation.
  * Not opened, and not copied from: Praat's source, Praat's repository, and parselmouth's source (Praat is GPL-3.0-or-later; Ilya is AGPL-3.0-only).
  *
- * THE ANALYSIS RECIPE is `tools/i-extractor-check/burg.py:66-89`, the repository's own independent reading, with the ceiling a parameter:
+ * THE ANALYSIS RECIPE is `tools/i-extractor-check/burg.py`, the repository's own independent reading, with the ceiling a parameter:
  * resample to twice the ceiling (`resampleTo`, `dsp.ts`); pre-emphasis from 50 Hz; a Gaussian window 50 ms long (25 ms effective);
  * a 6.25 ms step; ten coefficients; roots kept between 50 Hz and the ceiling minus 50 Hz, sorted ascending.
  * 6.25 ms is a DESK DEFAULT: the step P0b's path ran at and the step the plan costed (Weenink 2015 uses 2.5 ms, Weenink 2023's form shows 5 ms).
  */
-import { polyRoots, resampleTo } from './dsp';
+import { polesOf, resampleTo, type Resonance } from './dsp';
 
-export const BURG_ORDER = 10;
-export const WIN_EFFECTIVE_S = 0.025;
+const BURG_ORDER = 10;
+const WIN_EFFECTIVE_S = 0.025;
 export const STEP_S = 0.00625;
 export const PREEMPH_HZ = 50;
 /** Roots kept from this frequency to the ceiling minus this margin, in Hz. */
-export const ROOT_MARGIN_HZ = 50;
+const ROOT_MARGIN_HZ = 50;
 
 /** Burg's method: predictor coefficients a[0..order], a[0] = 1, so that A(z) = Σ a[i] z^-i. */
 export function burgCoefficients(x: ArrayLike<number>, order: number): number[] {
@@ -52,19 +52,6 @@ export function burgCoefficients(x: ArrayLike<number>, order: number): number[] 
 	return a;
 }
 
-export interface Pole { f: number; bw: number }
-
-/** Poles of 1/A(z) in the upper half plane, as frequency and bandwidth in Hz, sorted ascending by frequency. */
-export function polesOf(a: number[], sr: number): Pole[] {
-	const out: Pole[] = [];
-	for (const r of polyRoots(a)) {
-		if (r.im <= 0) continue;
-		const mag = Math.hypot(r.re, r.im);
-		out.push({ f: (Math.atan2(r.im, r.re) * sr) / (2 * Math.PI), bw: (-Math.log(mag) * sr) / Math.PI });
-	}
-	return out.sort((p, q) => p.f - q.f);
-}
-
 /** The Gaussian window of the recipe: exp(-12 (t/n)²) with its edge removed, n samples, centred. */
 export function gaussianWindow(n: number): Float64Array {
 	const w = new Float64Array(n), edge = Math.exp(-12 * 0.25);
@@ -79,10 +66,10 @@ export interface BurgFrame {
 	/** Frame centre, seconds from the start of the analysed stretch. */
 	t: number;
 	/** Poles kept (50 Hz to ceiling minus 50 Hz), ascending: the first three are F1 to F3. */
-	poles: Pole[];
+	poles: Resonance[];
 }
 
-export interface BurgOptions { stepS?: number; order?: number }
+interface BurgOptions { stepS?: number; order?: number }
 
 /** Every frame of a stretch analysed at one ceiling. */
 export function burgFrames(y: Float64Array, sr: number, ceiling: number, opts: BurgOptions = {}): BurgFrame[] {

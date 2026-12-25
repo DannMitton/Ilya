@@ -3,14 +3,13 @@
  * (`LINE_READINGS` in context-reading.ts). Every line is from a poem in the library, except the genitives marked as made up.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
-import { setGlossDictionary } from '@ilya/dictionary';
-import { loadRealDictionary } from './french-gloss-repertoire.measure';
+import { setDictionary, setSingerSupplement } from '@ilya/dictionary';
+import { loadWholeDictionary } from './shipped-dictionary.support';
 import { processText } from '$lib/pipeline';
 import type { YoToggle } from '$lib/types';
 
-beforeAll(() => { loadRealDictionary(); }, 100_000);
-afterAll(() => { setStressDictionary({}); setGlossDictionary({}); setSingerSupplement({}); });
+beforeAll(() => { loadWholeDictionary(); }, 100_000);
+afterAll(() => { setDictionary({}); setSingerSupplement({}); });
 
 const words = (text: string) => processText(text).flatMap((l) => l.words);
 const word = (text: string, printed: string) => words(text).find((w) => (w.originalInput ?? w.cleanWord).toLowerCase() === printed || w.cleanWord.toLowerCase() === printed)!;

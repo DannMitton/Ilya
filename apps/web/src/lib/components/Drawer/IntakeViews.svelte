@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { noteInput } from '$lib/arrival-close.svelte';
+	import { fill } from '$lib/phrasing';
 	import type { Snippet } from 'svelte';
 	import { t, tIfPresent, type Language } from '$lib/i18n';
 	import type { TextArrival } from '$lib/one-action';
@@ -21,8 +22,8 @@
 	 * "N.135 STAGE 3", defaults 1, 5, 6, 11), strings ratified 01:18.
 	 *
 	 * The pair above the field's top right corner is `DeskHead.svelte`'s pair,
-	 * member for member and rule for rule (the markup is `:113-128` there, the
-	 * styles `:179-226`), so the two look the same on the page; its two members
+	 * member for member and rule for rule (its markup and its
+	 * styles), so the two look the same on the page; its two members
 	 * are Poem and Lyrics. Under it one line always says which view this is.
 	 *
 	 * ONE TEXT SHOWS AT A TIME, in ONE textarea. Poem is the poet's published
@@ -90,7 +91,7 @@
 	   receipt with Revert. They stand while Lyrics still have the words the join left (`text/poem-join.svelte.ts`). */
 	const written = $derived(view === 'lyrics' ? poemJoin.marks(songId, lyricsText) : []);
 	const receipt = $derived(view === 'lyrics' ? poemJoin.receipt(songId, lyricsText) : null);
-	const receiptText = $derived(receipt ? (receipt.syllables === 1 ? t('lyrics.receipt.fromPoemOne', language) : t('lyrics.receipt.fromPoem', language).replace('{n}', String(receipt.syllables))) : '');
+	const receiptText = $derived(receipt ? (receipt.syllables === 1 ? t('lyrics.receipt.fromPoemOne', language) : fill(t('lyrics.receipt.fromPoem', language), { n: receipt.syllables })) : '');
 	let caret = $state<number | null>(null);
 	const noted = $derived(caret === null ? null : (written.find((m) => m.was !== '' && caret! >= m.start && caret! <= m.end) ?? null));
 	function onCaret(): void {
@@ -231,7 +232,7 @@
 			el.setSelectionRange(at, at);
 		}
 		inputViews.edited();
-		noteInput(e, text, value); // lane 148 fix 1: a real paste closes CONTROLS on a phone
+		noteInput(e, text, value); // A real paste closes CONTROLS on a phone
 		if (view === 'poem') onpoemedit(value, arrivalOf(e));
 		else oninput(value, arrivalOf(e));
 	}
@@ -251,7 +252,7 @@
 		oninput(tidy, 'paste');
 	}
 
-	/* N.145, 2026-09-16: Cmd+Enter skips the quiet pause (`flushText`). */
+	/* Cmd+Enter skips the quiet pause. */
 	function onKeydown(e: KeyboardEvent): void {
 		if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
 			e.preventDefault();
@@ -281,7 +282,7 @@
 		<p class="views-line receipt">{receiptText} <button type="button" class="revert" onclick={() => poemJoin.revert()}>{t('loupe.restore', language)}</button></p>
 	{/if}
 	{#if noted}
-		<p class="views-line">{t('lyrics.filled.note', language).replace('{scan}', noted.was)}</p>
+		<p class="views-line">{fill(t('lyrics.filled.note', language), { scan: noted.was })}</p>
 	{/if}
 </div>
 
@@ -310,12 +311,12 @@
 </div>
 
 <style>
-	/* ── The pair, DeskHead's own (`DeskHead.svelte:179-226`) ────────────── */
+	/* ── The pair, DeskHead's own (`DeskHead.svelte`) ────────────── */
 	.views-head {
 		display: flex;
 		justify-content: flex-end;
 		align-items: center;
-		/* The 44px floor (`PRODUCT.md:595`) is met by the members' hit areas
+		/* The 44px floor (`PRODUCT.md`) is met by the members' hit areas
 		   below, not by the drawn pair, so the row holds the room they need. */
 		min-height: 24px;
 		margin-bottom: 0.5rem;

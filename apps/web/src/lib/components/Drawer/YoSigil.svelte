@@ -1,9 +1,8 @@
 <script lang="ts">
 	/**
 	 * The small ⟨ё⟩ at the foot of a letter's tile in the word card: press it to read a printed ⟨е⟩ as ⟨ё⟩, or back.
-	 * Moved out of `InspectorPanel.svelte` in lane 192. It was a span inside the letter's own button, which a keyboard could
-	 * not reach and a screen reader does not look into; it stands beside that button now, at the same place on the tile, and
-	 * takes the Tab stop after its letter.
+	 * It stands beside the letter's button and not inside it, where a keyboard could not reach it and a screen reader would
+	 * not look, and it takes the Tab stop after its letter.
 	 */
 	interface Props {
 		/** The letter is read as ⟨ё⟩ now. */
@@ -35,7 +34,7 @@
 		width: 16px;
 		height: 16px;
 		border-radius: 50%;
-		border: 1px solid var(--stone-500, #78716c);
+		border: 1px solid var(--stone-500);
 		background: transparent;
 		display: flex;
 		align-items: center;
@@ -84,7 +83,13 @@
 		font-size: 9px; /* type: a letter drawn inside a ring, sized by the ring */
 		font-weight: 700;
 		line-height: 1;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
+	}
+
+	/* A finger's floor, 44 px (audit g-4.3): the area covers the foot of the letter's box, which the word card widens to 44 px. */
+	@media (pointer: coarse) {
+		.yo-sigla { left: 14px; opacity: 0.7; } /* centred in that box; no hover to raise it */
+		.yo-sigla::before { inset: auto -15px -6px; height: 44px; }
 	}
 
 	/* A finger's floor, 44 px: the foot of the letter's tile, which InspectorPanel widens to 44 px for it. The mark keeps its size. */

@@ -10,13 +10,12 @@
  *   - golden-master.json (categories: jGlideInitial, jGlideAfterVowel,
  *     jGlideAfterHardSign, jGlideAfterSoftSign, suffixVelarAdj, suffixAya)
  */
+import { setDictionary, setSingerSupplement } from '@ilya/dictionary';
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import {
   GraysonEngine,
   transcribeWord,
   applyNotationPreferences,
-  setStressDictionary,
-  setSingerSupplement,
   DEFAULT_ENGINE_CONFIG,
 } from '../src/index';
 import type { NotationPreferences, EngineConfig } from '../src/index';
@@ -73,12 +72,12 @@ const TEST_SUPPLEMENT: Record<string, any> = {};
 describe('Task 7c: Notation and Edge Cases', () => {
 
   beforeEach(() => {
-    setStressDictionary(TEST_DICTIONARY);
+    setDictionary(TEST_DICTIONARY);
     setSingerSupplement(TEST_SUPPLEMENT);
   });
 
   afterEach(() => {
-    setStressDictionary({});
+    setDictionary({});
     setSingerSupplement({});
   });
 
@@ -137,7 +136,7 @@ describe('Task 7c: Notation and Edge Cases', () => {
       expect(applyNotationPreferences('ɲɑɲ', prefs)).toBe('nʲɑnʲ');
     });
 
-    // geminate: a whole long consonant → length mark (lane 161, geminate-notation.ts). Split by a syllable space it stays two
+    // geminate: a whole long consonant → length mark (geminate-notation.ts). Split by a syllable space it stays two
     // symbols: a length mark cannot straddle a boundary (Dann, 2026-12-16)
     it('simplifies plain geminate nn to nː when geminate is true and includeGeminates is true', () => {
       const prefs = { ...defaultPrefs, geminate: true };
@@ -243,7 +242,7 @@ describe('Task 7c: Notation and Edge Cases', () => {
   describe('j-glide: after ъ (hard sign)', () => {
 
     it('adds j-glide after ъ in объявить', () => {
-      // объявить (stress=2): ɑbjiˈvʲitʲ. The word-initial о is [ɑ] however far from the stress (Grayson 2012, p. 97; lane 157)
+      // объявить (stress=2): ɑbjiˈvʲitʲ. The word-initial о is [ɑ] however far from the stress (Grayson 2012, p. 97)
       // Note: pretonic я after j-glide (from ъ) and before soft в:
       // transcribeVowel sees isPrecededByPal=true, isFollowedByPal=true
       // → interpalatal internally → pretonic я → i
@@ -360,7 +359,7 @@ describe('Task 7c: Notation and Edge Cases', () => {
 
     it('leaves русский unchanged under all three values', () => {
       for (const adjectival of ['stage', 'modern', 'literary'] as const) {
-        expect(transcribeWord('русский', { adjectival }).ipa).toBe('ˈrusʲkʲij'); // lane 156: one soft /s/, Grayson p. 233
+        expect(transcribeWord('русский', { adjectival }).ipa).toBe('ˈrusʲkʲij'); // One soft /s/, Grayson p. 233
       }
     });
 
@@ -369,7 +368,7 @@ describe('Task 7c: Notation and Edge Cases', () => {
   describe('velar adjectival: русский exception', () => {
 
     it('uses modern (soft) -кий for русский despite stage config', () => {
-      // русский (stress=0): ˈrusʲkʲij (exception: skipVelarAdjectival; one soft /s/, Grayson p. 233, lane 156)
+      // русский (stress=0): ˈrusʲkʲij (exception: skipVelarAdjectival; one soft /s/, Grayson p. 233)
       const result = transcribeWord('русский');
       expect(result.ipa).toBe('ˈrusʲkʲij');
     });

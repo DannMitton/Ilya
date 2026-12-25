@@ -343,3 +343,13 @@ describe('what the build stamps is still there', () => {
 		expect(code).not.toMatch(/skipWaiting|clients\.claim/);
 	});
 });
+
+describe('the files the app keeps itself', () => {
+	const left = (path: string) => boot(async () => basic('x')).ask(page(path, 'cors')).answer === undefined;
+
+	it('are left alone: the dictionary, the poems, and the score reader\'s models', () => {
+		for (const path of ['/data/dictionary.0123abcd-a.json', '/data/dictionary.core.0123abcd.bin', '/data/dictionary.gloss.0123abcd.bin.gz', '/data/dictionary.poems.0123abcd.json', `/omr/models/${'a'.repeat(64)}/x.onnx`]) expect(left(path), path).toBe(true);
+	});
+
+	it('and the manifest that names them is not', () => expect(left('/data/dictionary-manifest.json')).toBe(false));
+});

@@ -5,14 +5,14 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { applyNotationPreferences, type NotationPreferences } from '@ilya/phonology';
-import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { buildSlotQueue, drawPairings, firstPass } from './score/pairings';
 import { processText } from './pipeline';
 import { prefixSeams } from './prefix-seat';
+import { loadShardDictionary } from './shipped-dictionary.support';
 import { applyOpenSyllabificationToLines, pageDivision } from './syllable-utils';
 import type { SyllableOverride } from './types';
 
-beforeAll(() => loadRealDictionary());
+beforeAll(() => loadShardDictionary());
 
 const shown = (word: string, open = false, overrides?: Map<string, SyllableOverride>) =>
 	applyOpenSyllabificationToLines(processText(word), overrides, open)[0].words[0].ipaDisplay;

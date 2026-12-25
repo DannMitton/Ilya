@@ -1,5 +1,5 @@
 /**
- * moved-song.ts: one identity for a song that moves in from the fallback (lane 204).
+ * moved-song.ts: one identity for a song that moves in from the fallback.
  *
  * A tab whose library will not open keeps its song in localStorage (`driver.ts`) and goes
  * on saving there after a normal tab has moved the song into the library. Each move used
@@ -19,9 +19,9 @@ import { isIlyasName } from './songs';
 import type { LoadResult, SongRecord } from './types';
 
 /** What the last move put into the library. It holds a copy of the song, so `forgetMoved` clears it once its tab is gone. */
-export const MOVED_KEY = 'ilya:songMoved';
+const MOVED_KEY = 'ilya:songMoved';
 /** In sessionStorage, which a reload keeps and another tab does not see. */
-export const TAB_LINEAGE_KEY = 'ilya:fallbackLineage';
+const TAB_LINEAGE_KEY = 'ilya:fallbackLineage';
 
 export interface MovedSong {
 	lineage: string;

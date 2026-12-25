@@ -1,8 +1,7 @@
 <script lang="ts">
 	/**
 	 * INSIGHTS, Studio's third document (N.127), as Design round 2 draws it
-	 * (QUEUE row 66; accepted by Dann 2026-10-11 03:50; brief
-	 * `docs/sessions/brief-code-insights-for-the-singer_r1_2026-10-11.md`).
+	 * (QUEUE row 66; accepted by Dann 2026-10-11 03:50).
 	 *
 	 * The purpose, ratified 2026-10-10 23:17: a singer learns how this piece
 	 * meets their voice in this key, to decide whether to sing it as written,
@@ -22,10 +21,12 @@
 	 * offer (N.164), "Try this key" (N.94 slice 2), and the comments behind
 	 * "more observations" (N.168). None of them prints.
 	 *
-	 * THE ANALYSIS CHAIN IS `MarkupPane`'S, repeated rather than shared, so the
+	 * MELODY and INSIGHTS read one score, `singersReading` in the song's key, so the
 	 * moments here are the marks the score page draws.
 	 */
 	import { flushSync, tick, untrack } from 'svelte';
+	import { barNamer } from './bar-name';
+	import { fill, fillMarks } from '$lib/phrasing';
 	import TitleHeader from '$lib/components/Paper/TitleHeader.svelte';
 	import RunningHeader from '$lib/components/Paper/RunningHeader.svelte';
 	import PageFooter from '$lib/components/Paper/PageFooter.svelte';
@@ -33,7 +34,7 @@
 	import SingerBlock from '$lib/insights/SingerBlock.svelte';
 	import PageFit from '$lib/components/Paper/PageFit.svelte';
 	import BlankState from '$lib/components/Paper/BlankState.svelte';
-	import { askKey } from '$lib/components/Paper/blank-state';
+	import { askKey } from '$lib/blank-state';
 	import { PAGE_SIZES, FOOTER_FALLBACK, HEADER_HEIGHTS_AT_LETTER, blankFrame, pageFrame, formatRunningHeader } from '$lib/page-config';
 	import type { LineData, PageSize } from '$lib/types';
 	import { t, type Language } from '$lib/i18n';
@@ -45,7 +46,6 @@
 		noteConditions,
 		keyAfterTransposition,
 		pitchToMidi,
-		shiftVocalOctave,
 		type IntakeAnswers,
 		type KeyChoice,
 		type Pitch,
@@ -60,17 +60,10 @@
 	import { sungReading, sungWatchList, verseBars } from '$lib/analysis/sung-reading';
 	import { placeholderLine, placeholderVowels } from '$lib/analysis/placeholder-line';
 	import { pitchName } from '$lib/voice/note-picker';
-	import {
-		buildInsights,
-		formatSeconds,
-		formatSecondsFine,
-		formatTempo,
-		secondsPerQuaver,
-		verdictLine,
-		printsNoFindingsLine,
-		type PhonationSection,
-		type SungKey,
-	} from '$lib/insights/insights';
+	import { buildInsights, type SungKey } from '$lib/insights/insights';
+	import { formatSeconds, formatSecondsFine, secondsPerQuaver } from '$lib/insights/seconds';
+	import { verdictLine, printsNoFindingsLine } from '$lib/insights/verdict';
+	import type { PhonationSection } from '$lib/insights/phonation-section';
 	import { cycleDoseSplit } from '$lib/insights/singing-measures';
 	import { firstOutsideRange, longestAboveSecondo, vowelTurns } from '$lib/insights/singer-page';
 	import { suggestKeys } from '$lib/insights/key-suggest';
@@ -78,13 +71,13 @@
 	import { phonationHeadline } from '$lib/insights/phonation-headline';
 	import { withSingerTempo } from '$lib/tempo/singer-tempo';
 	import type { OctaveReading, TempoChoice } from '$lib/library/types';
-	import { readingClef } from '$lib/score/clef-choice';
-	import { noScoreBlocks, singerBlocks, type PlacedBlock } from '$lib/insights/singer-blocks';
+	import { singersReading } from '$lib/score/clef-choice';
+	import { noScoreBlocks, notesBlock, singerBlocks, type PlacedBlock } from '$lib/insights/singer-blocks';
 	import type { InsightsLinks } from '$lib/insights/links'; import { partFocus } from './part-focus'; // a cut block's clipped copies take no Tab stop (lane 148)
 	import { breakOffsets, lineBoxes } from '$lib/insights/line-breaks';
 	import { chargeRiders, ridingSegment } from '$lib/insights/insights-geometry';
 	import { paginate, type Segment } from '$lib/insights/paginate';
-	import { browserStore, rangeOfferDeclined, recordRangeOfferDecline } from '$lib/insights/range-offer-decline';
+	import { rangeOfferDeclined, recordRangeOfferDecline } from '$lib/insights/range-offer-decline';
 	import { composeIdentityLine, genericLede, isGenericMethodKey, methodLineKey, placeholderLabel, restsOnSamples } from '$lib/insights/identity';
 	import { isSung } from '$lib/voice/engine/sung';
 	import type { VoiceTypeChoice } from '$lib/voice/profileStore';
@@ -112,16 +105,16 @@
 		 *  the marks Score markup draws. */
 		drawnUnderlay?: DrawnUnderlay;
 		openSyllabification?: boolean;
-		isMobile?: boolean;
-		/** The sheet, as `Paper` and `MarkupPane` take it; the page shell passes letter today (lane 80). */
+		phoneLayout?: boolean;
+		/** The sheet, as `Paper` and `MelodyPane` take it; the page shell passes letter today. */
 		pageSize?: PageSize;
 		/** N.164, lane 61: "Add your range" opens "Describe your voice" at the Range. */
 		onaddrange?: () => void;
-		/** N.203 lane 61: the notes block's links to the VOICE pane (`links.ts`). */
+		/** The notes block's links to the VOICE pane (`links.ts`). */
 		links?: InsightsLinks;
 		/** N.94 slice 2: the chosen key, which Insights reads (curation rule 3), and "Try this key". */
 		keyRuler?: SungKey;
-		/** Rows 47, 127, 144: the singer's octave and clef choice (`SongRecord.octaveReading`). Insights reads its octave from `readingClef`, as Markup does. */
+		/** Rows 47, 127, 144: the singer's octave and clef choice (`SongRecord.octaveReading`). Insights reads its octave from `readingClef`, as MELODY does. */
 		octaveReading?: OctaveReading | null;
 		/** Row 48: the singer's tempo for this song (`SongRecord.tempo`); the score reads it as the override that tops every other tempo. */
 		tempoChoice?: TempoChoice | null;
@@ -147,7 +140,7 @@
 		pairings = undefined,
 		drawnUnderlay = undefined,
 		openSyllabification = false,
-		isMobile = false,
+		phoneLayout = false,
 		onaddrange = undefined,
 		links = undefined,
 		keyRuler = undefined,
@@ -159,21 +152,18 @@
 	}: Props = $props();
 
 	const T = (key: string) => t(key, language);
-	const fill = (s: string, vars: Record<string, string | number>) =>
-		Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s);
 
 	const dims = $derived(PAGE_SIZES[pageSize]);
 
-	// ── The chain, as `MarkupPane` runs it ───────────────────────
+	// ── The chain, as `MelodyPane` runs it ───────────────────────
 	const adapted = $derived(buildVoiceProfileSnapshot(formants, characteristics, voiceName, intake, voiceType?.voiceType));
 	// Row 48: the singer's tempo rides on the score, so every readout below that prices time follows it.
 	const parsed = $derived(withSingerTempo(ingested?.result.score ?? null, tempoChoice));
 	/* ROW 47. What the typed range asks for, and what is applied: the singer's
 	   "as written" turns the shift off for this song, and every readout below
-	   follows `octaveShift` with no second switch. */
-	const reading = $derived(readingClef(parsed, adapted.snapshot.range, octaveReading, voiceType?.voiceType));
-	const { suggestedShift, shift: octaveShift } = $derived(reading);
-	const printedReading = $derived(parsed && octaveShift !== 0 ? shiftVocalOctave(parsed, reading.byBar ?? octaveShift) : parsed);
+	   follows `printedReading` with no second switch. */
+	const reading = $derived(singersReading(parsed, adapted.snapshot.range, octaveReading, voiceType?.voiceType));
+	const printedReading = $derived(reading.printedReading);
 	const readingScore = $derived(printedReading && (keyRuler?.draw(printedReading) ?? printedReading));
 	/* A9 (Dann 2026-12-07 22:05): the song as MELODY prints it, every pass with its own verse's words, in one analysis (`sung-reading.ts`).
 	   `sung.score` stands where the chain read the notated score; a one-verse song's is `readingScore` itself. */
@@ -181,13 +171,14 @@
 	const analysisScore = $derived(sung?.analysisScore ?? null);
 	const vowelResolver = $derived(sung?.vowelResolver ?? null);
 	const verses = $derived(verseBars(sung?.render, language)); // a later pass's bar names its verse, « %m · couplet %v »
+	const barName = $derived(barNamer(analysisScore, verses.tag));
 	const analyzed = $derived(sung ? resolveAdvice(analyzeScore(sung.analysisScore, adapted.snapshot, sung.vowelResolver)) : null);
 	// QUEUE row 69: the vowels the page rests on that the singer never sampled.
 	const placeholders = $derived(placeholderVowels(analyzed));
 	const watchList = $derived(sung && analyzed ? sungWatchList(sung, analyzed, adapted.snapshot) : null);
 
 	/* THE CONDITION IS THE MEASURED VOICE, as it is for the score page's
-	   withheld statement (`MarkupPane.svelte`, `showWithheld`). With no
+	   withheld statement (`MelodyPane.svelte`, `showWithheld`). With no
 	   measured resonance nothing about this voice can be forecast, so the page
 	   prints no number at all (brief §7), even where a typed range exists, unless a declared type gives it placeholders (ROW 166, `generic`). */
 	const measured = $derived(adapted.completeness.formants);
@@ -197,7 +188,6 @@
 					analysisScore,
 					profile: adapted.snapshot,
 					watchList,
-					barTag: verses.tag,
 					...(vowelResolver ? { vowelForEvent: vowelResolver, analyzed, ...(sung ? { readingScore: sung.score } : {}) } : {}),
 				})
 			: null,
@@ -216,10 +206,10 @@
 				}).notes
 			: null,
 	);
-	/* Lane 120: the comments and the acoustic-event notes are chosen together (`acoustic-event-page.ts`): one cue per place, and the event notes share the budget. */
+	/* The comments and the acoustic-event notes are chosen together (`acoustic-event-page.ts`): one cue per place, and the event notes share the budget. */
 	const commentRun = $derived(
-		commentNotes && analysisScore
-			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, score: analysisScore, language, barOf: (k) => verses.tag(analysisScore.measures[k]?.number || String(k + 1), k), placeholders, generic: adapted.generic, keep: (c) => !c.treble && speaks(c) })
+		commentNotes && model
+			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, time: model.time, language, barOf: barName, placeholders, generic: adapted.generic, keep: (c) => !c.treble && speaks(c) })
 			: null,
 	);
 	const commentSelection = $derived(commentRun?.selection ?? null);
@@ -227,7 +217,7 @@
 	   fR1 is not a measured value for rule 1 of r2 §0. */
 	const measuredVowels = $derived(
 		new Set(
-			Object.entries(formants) // lane 68: every sampled vowel, at any count
+			Object.entries(formants) // Every sampled vowel, at any count
 				.filter(([, f]) => isSung(f))
 				.map(([v]) => v),
 		),
@@ -242,14 +232,14 @@
 	});
 
 	function commentTag(r: RenderedComment): string {
-		return [T('loupe.measureTagShort').replace('%m', commentBar(r)), commentPitch(r)].filter(Boolean).join(' · ');
+		return [fillMarks(T('loupe.measureTagShort'), { m: commentBar(r) }), commentPitch(r)].filter(Boolean).join(' · ');
 	}
 
 	const commentPitch = (r: RenderedComment): string => { const p = analysisScore?.vocalLine.find((e) => e.id === r.comment.eventId)?.pitch; return p ? P(p) : ''; };
 
 	/** The printed bar a comment sits in. */
 	function commentBar(r: RenderedComment): string {
-		return verses.tag(analysisScore?.measures[r.comment.measureIndex]?.number || String(r.comment.measureIndex + 1), r.comment.measureIndex);
+		return barName(r.comment.measureIndex);
 	}
 
 	// ── The identity head (composed in `identity.ts`, voice type slice A) ──
@@ -259,7 +249,7 @@
 
 	let headerHeight = $state(0);
 	let runningHeight = $state(0);
-	/* The footer the page reserves: the drawn footer of page 1, as MELODY measures it (lane 80). The clear space above it is the frame's `HEADER_GAP`, the same as
+	/* The footer the page reserves: the drawn footer of page 1, as MELODY measures it. The clear space above it is the frame's `HEADER_GAP`, the same as
 	   TEXT's and MELODY's; the closed disclosures that used to ride in INSIGHTS' own 40 px are charged to their pages (`insights-geometry.ts`). */
 	let footHeight = $state(0);
 	const footer = $derived(footHeight || FOOTER_FALLBACK);
@@ -280,17 +270,17 @@
 	const P = (p: Pitch) => pitchName(p, language);
 
 	/* The phonation sentence, by where the tempo came from (`phonation-headline.ts`, row 48). */
-	const headlineOf = (ph: PhonationSection): string => phonationHeadline(ph, { language, T, fill, formatSeconds, formatTempo });
+	const headlineOf = (ph: PhonationSection): string => phonationHeadline(ph, { language, T, fill, formatSeconds });
 
 	// ── The range offer (N.164) ────────────────────────────────────────
 	/* Read once per mount; the decline holds for every song and every reload. */
-	let offerDeclined = $state(rangeOfferDeclined(browserStore()));
+	let offerDeclined = $state(rangeOfferDeclined());
 	function declineOffer() {
-		recordRangeOfferDecline(browserStore());
+		recordRangeOfferDecline();
 		offerDeclined = true;
 	}
 	const verdict = $derived(model ? verdictLine(model, offerDeclined) : null);
-	const noneFlagged = $derived(!!model && model.findings.length === 0 && printsNoFindingsLine(model.verdict));
+	const noneFlagged = $derived(!!model && !model.flagged && printsNoFindingsLine(model.verdict));
 
 	// ── The blocks ─────────────────────────────────────────────────────
 	const facts = $derived(commentNotes ? noteFacts(commentNotes, adapted.snapshot) : null);
@@ -298,7 +288,7 @@
 	   octave reading, so every move is from the key INSIGHTS reads; the lines name the key it lands in by the ruler's own naming. */
 	const keys = $derived.by((): KeyWords | null => {
 		if (!model || !analysisScore) return null;
-		const found = suggestKeys({ score: analysisScore, profile: adapted.snapshot, voiceType: voiceType?.voiceType, facts, vowelForEvent: vowelResolver ?? undefined, intake, verses });
+		const found = suggestKeys({ score: analysisScore, profile: adapted.snapshot, voiceType: voiceType?.voiceType, facts, vowelForEvent: vowelResolver ?? undefined, intake, verses, barName });
 		const source = analysisScore.keySignatures[0]?.signature;
 		return found && keyWords(found, (semitones) => {
 			// A source with no mode moves by interval (walk 5): the signature moves alike in either mode, so read it as major for the fifths alone.
@@ -321,8 +311,8 @@
 				verdict,
 				noneFlagged,
 				transposed: !!keyRuler?.header(language),
-				held: longestAboveSecondo(facts, analysisScore, verses.tag),
-				outside: firstOutsideRange(analysisScore, adapted.snapshot, (id) => vowelResolver?.({ id } as never), verses.tag),
+				held: longestAboveSecondo(facts, analysisScore, barName),
+				outside: firstOutsideRange(analysisScore, adapted.snapshot, vowelResolver ?? undefined, barName),
 				keys,
 				comments: renderedComments.shown,
 				more: renderedComments.more, folded: renderedComments.folded,
@@ -332,16 +322,16 @@
 				pitchOf: commentPitch,
 				phonationHeadline: model.phonation.nothingSung ? null : headlineOf(model.phonation),
 				tempoLink: ontempo ? T('tempo.change') : null,
-				octave: suggestedShift !== 0 ? { shift: suggestedShift < 0 ? -1 : 1, applied: octaveShift !== 0, basis: reading.basis, part: reading.part } : null,
+				octave: reading.octaveLine,
 				untrustedLine: untrusted
 					? fill(T(untrusted.length === 1 ? 'insights.phonation.untrustedOne' : 'insights.phonation.untrustedMany'), { measures: untrusted.join(', ') })
 					: null,
 				split:
 					model.figure && typed
-						? cycleDoseSplit(model.figure.rows, pricing ? pricing.price : null, { low: pitchToMidi(typed.low), high: pitchToMidi(typed.high) })
+						? cycleDoseSplit(model.figure.rows, pricing.price, { low: pitchToMidi(typed.low), high: pitchToMidi(typed.high) })
 						: null,
 				cycles: model.figure?.cycles ?? null,
-				turns: vowelResolver ? vowelTurns(analysisScore, adapted.snapshot, vowelResolver) : null,
+				turns: vowelTurns(analysisScore, adapted.snapshot, model.time),
 				placeholders, generic: adapted.generic, voiceTypeLabel: placeholderLabel(adapted.generic, voiceType, language), events: commentRun?.events ?? null,
 				method: methodLine,
 				footnote: model.tessitura.measured ? T('insights.footnote.tessitura') : null,
@@ -531,7 +521,7 @@
 
 
 <!-- INSIGHTS draws the page and `PageFit` scales it under 1400 px, as Text and the marked score do. Ruled by Dann, 2026-11-18 23:36. -->
-<PageFit fit={isMobile} pageWidth={dims.width}>
+<PageFit fit={phoneLayout} pageWidth={dims.width}>
 	{#snippet content()}
 		<div class="insights-container">
 			{#each pages as page, n (n)}
@@ -550,7 +540,7 @@
 							{#each page as s, j (j)}{@render segment(s, COLUMN, INSIDE)}{/each}
 						</div>
 					{:else if headerHeight > 0 && footHeight > 0}
-						<!-- Lane 78, 79: the blank state, one squircle anchored below the title rule in the one shared frame, drawn once both are measured. Its NOTES are this page's own notes block. -->
+						<!-- The blank state, one squircle anchored below the title rule in the one shared frame, drawn once both are measured. Its NOTES are this page's own notes block. -->
 						<BlankState {language} accent="var(--rose)" ink="var(--rose-ink)" frame={blankFrame(headerHeight, footHeight)} paragraphs={[T('insights.blank'), T(askKey(adapted.completeness.formants ? 'score' : 'both'))]} links={{ input: links?.input, voice: links?.voice }} underneath={blocks.length > 0}>
 							{#if blocks.length}{@render blockAt(0, COLUMN)}{/if}
 						</BlankState>
@@ -564,7 +554,7 @@
 </PageFit>
 
 <style>
-	/* The page stack: `MarkupPane`'s `.markup-paper-container`, whose
+	/* The page stack: `MelodyPane`'s `.markup-paper-container`, whose
 	   declarations are byte-identical to `Paper.svelte`'s `.paper-container`. */
 	.insights-container {
 		display: flex;
@@ -578,7 +568,7 @@
 		position: relative;
 		box-sizing: border-box;
 		background: var(--paper-cream);
-		box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+		box-shadow: var(--sheet-shadow);
 		flex-shrink: 0;
 	}
 

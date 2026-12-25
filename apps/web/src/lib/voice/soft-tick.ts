@@ -1,10 +1,10 @@
 /**
- * THE SOFT TICK (lane 170, out of `capture-ritual.svelte.ts`). One short 660 Hz sine, the sound of the vowel take's Sing and of the test fry's
+ * THE SOFT TICK (out of `capture-ritual.svelte.ts`). One short 660 Hz sine, the sound of the vowel take's Sing and of the test fry's
  * count-in. Its own audio context (never the capture session's), made and resumed inside a tap, because a context made later, from a timer,
  * may not run on iOS. Audio is optional: a failure anywhere here never blocks a take.
  */
 
-/** The tick's pitch and envelope, as the vowel take has sounded them since N.203 lane 59. */
+/** The tick's pitch and envelope, as the vowel take has sounded them. */
 const TICK_HZ = 660;
 const TICK_PEAK = 0.12;
 

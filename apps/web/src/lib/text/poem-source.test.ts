@@ -1,19 +1,16 @@
 /**
  * What fills Poem and how the stored source changes (poem library, build 1, step 4),
- * on the real library and the real fixtures where they can be.
+ * on the real library and the real fixtures where they can be. `PoemLibraryCard.svelte` is read as text.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { PoemSource } from '$lib/library/types';
-import type { LoadedPoemLibrary, PoemEntry } from './poem-library';
+import { type PoemSource, bodyStanzas, cardLine, cutFor, edited, LONG_POEM_RATIO, PASSAGE_COVERAGE, passageLine, showsLine, heldForGuard, kept, lineAt, replacesLibraryPoem, resolveSource, RUN, stanzaCut, stanzas } from '$lib/text/poem-source';
+import type { PoemEntry } from './poem-library';
 import { foldLetters, matchPoem } from './poem-match';
-import { bodyStanzas, cardLine, cutFor, edited, LONG_POEM_RATIO, PASSAGE_COVERAGE, passageLine, showsLine, heldForGuard, kept, lineAt, replacesLibraryPoem, resolveSource, RUN, stanzaCut, stanzas } from './poem-source';
+import { fixture, library } from './poem-fixtures.support';
 
 const ROOT = join(__dirname, '../../../../..');
-const manifest = JSON.parse(readFileSync(join(ROOT, 'data/dictionary-manifest.json'), 'utf8'));
-const library: LoadedPoemLibrary = { ...JSON.parse(readFileSync(join(ROOT, 'data', manifest.poemFiles[0]), 'utf8')), hash: manifest.poemHash };
-const fixture = (name: string): string => readFileSync(join(ROOT, 'tools/poems/fixtures', `${name}.lyrics.txt`), 'utf8');
 const entry = (title: string): PoemEntry => library.entries.find((e) => e.title === title)!;
 
 const POEM = 'Один раз\nДва раза\n\nТри раза\nЧетыре раза\n\nПять раз\nШесть раз\n\nСемь раз\nВосемь раз';

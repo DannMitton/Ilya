@@ -1,14 +1,7 @@
 /**
- * clef-ui.svelte.ts: the Clef choice the Input band's row, the chip on Markup's
- * page 1, and the clef button share (QUEUE rows 127 and 144).
- *
- * The same shape as `tempo-ui.svelte.ts`, for the same reason: the row sits in the
- * drawer, which has no song, and `+page.svelte` is at its ceiling, so the page
- * calls `bind` once with closures over the song, the score it shows, and the
- * singer's range. One state, every door: the select, the chip, the clef button's
- * menu, and the octave line's tap all write `SongRecord.octaveReading`.
- *
- * Under vitest the runes are inert (`document.svelte.ts` records why).
+ * The clef choice that INPUT's row, the chip on MELODY's page 1, the clef button's menu, and the octave line's tap share. All
+ * write `SongRecord.octaveReading`. The row sits in the drawer, which has no song, so the page calls `attach` once with
+ * closures over the song, the score it shows, and the singer's range (as `tempo-ui.svelte.ts` does).
  */
 import type { ParsedScore, Pitch } from '@ilya/score-parser';
 import type { OctaveReading } from '$lib/library/types';
@@ -18,7 +11,7 @@ type Range = { lowest: Pitch; highest: Pitch } | undefined;
 type Song = { octaveReading: OctaveReading | null; clefChipShown: boolean };
 
 /** The ratified string behind each choice (`upload.ask.clef*` and `octave.*`; none is new). */
-export const CLEF_CHOICE_KEY: Record<ClefChoice, string> = {
+const CLEF_CHOICE_KEY: Record<ClefChoice, string> = {
 	range: 'octave.toForRange',
 	ottava: 'upload.ask.clefTrebleOttava',
 	bass: 'upload.ask.clefBass',
@@ -38,14 +31,14 @@ export class ClefUi {
 	/** The menu (or the phone's sheet) is open, from the clef button. */
 	menuOpen = $state(false);
 
-	bind(song: () => Song, score: () => ParsedScore | null | undefined, range: () => Range, voiceType: () => string | undefined = () => undefined): void {
+	attach(song: () => Song, score: () => ParsedScore | null | undefined, range: () => Range, voiceType: () => string | undefined = () => undefined): void {
 		this.#song = song;
 		this.#score = score;
 		this.#range = range;
 		this.#voiceType = voiceType;
 	}
 
-	/** The label of a choice: "for your range" names the voice type where no range is typed (lane 180). */
+	/** The label of a choice: "for your range" names the voice type where no range is typed. */
 	labelKey = (c: ClefChoice): string => (c === 'range' && this.reading.basis === 'voiceType' ? 'octave.toForVoiceType' : CLEF_CHOICE_KEY[c]);
 
 	get choice(): ClefChoice {
@@ -79,7 +72,7 @@ export class ClefUi {
 	};
 
 	/**
-	 * Raises the chip the first time a song is drawn in Markup, and stores that it was shown with the
+	 * Raises the chip the first time a song is drawn in MELODY, and stores that it was shown with the
 	 * song. A different score than the last call starts clean. Returns whether the chip is up.
 	 */
 	raiseChip = (): boolean => {

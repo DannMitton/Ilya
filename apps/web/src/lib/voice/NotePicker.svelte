@@ -23,7 +23,7 @@
 	 * C, treble from middle C up, by sounding pitch). A note the type's clef
 	 * could not show takes the pitch rule's clef. A bass's low D2 and a
 	 * soprano's high C6 each sit near their staff. The preview's box sizes to
-	 * what it draws (`previewBox`, lane 113), so no legal note from C1 to B6
+	 * what it draws (`previewBox`), so no legal note from C1 to B6
 	 * (the octave controls' span) ever clips, and the controls stay put at the
 	 * row's top when a note changes the box's height.
 	 *
@@ -38,6 +38,7 @@
 	import { smuflFontSizePx, spToPx } from '@ilya/score-parser';
 	import type { LoadedNotationFont } from '$lib/score/notation-fonts';
 	import {
+		ALTER_GLYPH,
 		STEPS,
 		clefFor,
 		emptyPickerStart,
@@ -64,7 +65,7 @@
 		 */
 		voiceType?: string | undefined;
 		/**
-		 * Which of the six fields this picker sets, so an empty bass-clef picker opens on the field's octave (`emptyPickerStart`, lane 113).
+		 * Which of the six fields this picker sets, so an empty bass-clef picker opens on the field's octave (`emptyPickerStart`).
 		 * Optional: a picker that names none opens as before.
 		 */
 		field?: CharacteristicField | undefined;
@@ -123,8 +124,7 @@
 
 	// ── Staff preview geometry ────────────────────────────────────────
 	// lineGap 8, the middle line at y=68 in the drawing's own coordinates,
-	// 150 wide. THE BOX'S HEIGHT SIZES TO WHAT IT DRAWS (lane 113, brief A1 r2
-	// item 2, DESK DEFAULT; `previewBox`): the stave, the clef, and the note
+	// 150 wide. THE BOX'S HEIGHT SIZES TO WHAT IT DRAWS (DESK DEFAULT; `previewBox`): the stave, the clef, and the note
 	// with its ledger lines and accidental, plus one staff space above and
 	// below. That supersedes, for this box, the reserved-space discipline it
 	// kept before (a fixed 150×136 for C1 to B6): choosing a note may change
@@ -159,13 +159,6 @@
 		1: 'accidentalSharp',
 		2: 'accidentalDoubleSharp'
 	};
-	// Primitive-fallback accidental text (Unicode, not SMuFL).
-	// N.52: 'x' for the double sharp. Two adjacent sharps is the wrong form,
-	// and this path exists precisely when the notation font cannot draw the
-	// right one. 'x' is the conventional plain-text double sharp and carries
-	// no font-coverage risk, which U+1D12A would.
-	const ACC_TEXT: Record<number, string> = { [-2]: '♭♭', [-1]: '♭', 1: '♯', 2: 'x' };
-
 	const extent = (name: RequiredGlyphName) => {
 		const g = prepared?.glyph(name);
 		return g ? { ne: g.bBoxNE[1], sw: g.bBoxSW[1] } : { ne: 0, sw: 0 };
@@ -295,7 +288,7 @@
 							y={noteY}
 							font-size="{glyphSize}px"
 							font-family={font.family}
-							fill="#1a1612">{prepared.glyph(ACC_GLYPH[value.alter]).char}</text
+							fill="var(--ink-primary)">{prepared.glyph(ACC_GLYPH[value.alter]).char}</text
 						>
 					{/if}
 					<text
@@ -303,15 +296,15 @@
 						y={noteY}
 						font-size="{glyphSize}px"
 						font-family={font.family}
-						fill="#1a1612">{prepared.glyph('noteheadWhole').char}</text
+						fill="var(--ink-primary)">{prepared.glyph('noteheadWhole').char}</text
 					>
 				{:else}
 					{#if value.alter !== 0}
-						<text x={ACC_X} y={noteY + 4} text-anchor="middle" font-size="12" fill="#1a1612"
-							>{ACC_TEXT[value.alter]}</text
+						<text x={ACC_X} y={noteY + 4} text-anchor="middle" font-size="12" fill="var(--ink-primary)"
+							>{ALTER_GLYPH[value.alter]}</text
 						>
 					{/if}
-					<ellipse cx={NOTE_X} cy={noteY} rx="5.5" ry="3.6" fill="none" stroke="#1a1612" stroke-width="1.6" />
+					<ellipse cx={NOTE_X} cy={noteY} rx="5.5" ry="3.6" fill="none" stroke="var(--ink-primary)" stroke-width="1.6" />
 				{/if}
 			{/if}
 		</svg>
@@ -325,11 +318,11 @@
 				     carries the accidental, and a picker is never blocked on a font.
 				     One line deliberately: a newline inside .np-name is text. -->
 				<span class="np-name" aria-hidden="true">{value.step}{#if prepared && font && value.alter !== 0}<span class="np-acc" style="font-family: {font.family};">{prepared.glyph(ACC_GLYPH[value.alter]).char}</span>{/if}{value.octave}</span>
-				<span class="visually-hidden">{spokenPitchLabel(value, language)}</span>
+				<span class="sr-only">{spokenPitchLabel(value, language)}</span>
 				<button type="button" class="np-clear" onclick={clear}>{T('notePicker.clear')}</button>
 			{:else}
 				<span class="np-name np-name-empty" aria-hidden="true">—</span>
-				<span class="visually-hidden">{T('notePicker.empty')}</span>
+				<span class="sr-only">{T('notePicker.empty')}</span>
 			{/if}
 		</div>
 	</div>
@@ -344,13 +337,13 @@
 	}
 	.np-legend {
 		padding: 0;
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		font-weight: 600;
 		color: var(--ink-primary);
 		margin-bottom: 0.25rem;
 	}
-	/* Lane 113: top-aligned, not centred, so the controls stay where they are when a note changes the preview's height. */
+	/* Top-aligned, not centred, so the controls stay where they are when a note changes the preview's height. */
 	.np-row {
 		display: flex;
 		align-items: flex-start;
@@ -362,7 +355,7 @@
 		gap: 0.25rem;
 	}
 	.np-select {
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		color: var(--ink-primary);
 		background: var(--control-surface);
@@ -392,7 +385,7 @@
 		vertical-align: baseline;
 	}
 	.np-name {
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-3);
 		font-weight: 600;
 		color: var(--ink-primary);
@@ -403,7 +396,7 @@
 		font-weight: 400;
 	}
 	.np-clear {
-		font-family: var(--font-ui, var(--font-sans));
+		font-family: var(--font-ui);
 		font-size: var(--text-2);
 		color: var(--ink-tertiary);
 		background: transparent;
@@ -414,16 +407,5 @@
 	}
 	.np-clear:hover {
 		color: var(--ink-secondary);
-	}
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		padding: 0;
-		margin: -1px;
-		overflow: hidden;
-		clip: rect(0 0 0 0);
-		white-space: nowrap;
-		border: 0;
 	}
 </style>

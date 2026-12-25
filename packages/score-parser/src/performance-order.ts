@@ -6,23 +6,19 @@
  * after a Fine (or jumped over) absent, so a note contributes an acoustic
  * forecast only where the singer actually reaches it. The engraved score, by
  * contrast, stays in NOTATED order, with repeats and jumps drawn as written.
- * That boundary is deliberate: whether the render itself expands repeats is the
- * open strophic ruling's to settle (D3, the reprint-per-verse bundle), not this
- * layer's. So the app derives TWO views from one parse: this performance-order
+ * That boundary is deliberate: "Do not unspool a repeat whose text does not
+ * vary" (`docs/memory/CONTRACT.md`, section 8). So the app derives TWO views from one parse: this performance-order
  * projection for analysis, and the untouched `ParsedScore` for the renderer.
  *
  * This module owns the projection so the wiring in `apps/web` stays a one-liner
- * and the reordering logic is unit-testable in the sandbox, exactly like the
- * unfolder it builds on. It runs the existing `unfold` (increment 1 repeats and
- * voltas, plus increment 2 jumps) over the score's measure markers, then rebuilds
+ * and the reordering logic is unit-testable, like the unfolder it builds on. It runs `unfold` (repeats, voltas, and jumps) over the score's measure markers, then rebuilds
  * the vocal line by concatenating each sung measure's events in performance order.
  *
  * Honesty over guessing: when `unfold` cannot compute an order (an unsupported or
  * ambiguous structure), it returns a flag and this projection falls back to the
  * score AS WRITTEN (identity), carrying the flag so a later notice UI can read it.
  * The as-written no-op is also the fast path for the common score with no repeats
- * or jumps: the input is returned by reference, so nothing changes for the scores
- * that dominate today, and every existing analysis result is preserved exactly.
+ * or jumps: the input is returned by reference.
  *
  * Event identity: a measure sung more than once contributes its events more than
  * once, keeping the SAME `VocalLineEvent.id` (and the same event object) on every
@@ -40,7 +36,7 @@
 import type { ParsedScore, VocalLineEvent } from './types';
 import { markersFromMeasures, unfold, type UnfoldFlag } from './unfold';
 
-export interface PerformanceOrderScore {
+interface PerformanceOrderScore {
   /**
    * The score whose `vocalLine` is in sung performance order. When unfolding was
    * a no-op (as-written) or fell back on a flag, this is the input by reference,

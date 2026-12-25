@@ -12,10 +12,11 @@
  * JSON-native structure, and a stable lyric subset). MusicXML differences
  * are normalised inside the `MusicXmlScoreParser`, not exposed in the type.
  *
- * Status: Phase 1 draft for review. Authoritative references are
- * `ARCHITECTURE_SPEC_dual_canonical.md` and Round 9 spec §3.8 (multi-verse
- * data-model policy) and §4.2 (data-attribute mandates).
+ * A saved song stores a `ParsedScore` as it stands here, so a field that
+ * changes its meaning changes what an old song says.
  */
+
+import type { ParseError, ParseWarning } from './parse-diagnostics';
 
 // ── Utility types ──────────────────────────────────────────────────
 
@@ -172,46 +173,14 @@ export interface ScoreSource {
   /** Which native format the parser consumed. */
   format: 'mnx' | 'musicxml';
 
-  /** Coarse fidelity tier. Drives high-level UI decisions. */
-  fidelity: FidelityLevel;
-
   /**
    * Specific origin path. Drives Round 9 banner copy (spec §2 Item 1)
    * and the metadata-line format text ("Format: Finale .musx → MNX", etc.).
-   * Separate from `fidelity` because Round 9 distinguishes sources at
-   * the same fidelity level: native MNX gets silent acceptance, while
-   * denigma-derived MNX gets a transparency banner, even though both
-   * are high-fidelity.
+   * Native MNX gets silent acceptance, while denigma-derived MNX gets a
+   * transparency banner.
    */
   origin: SourceOrigin;
-
-  /**
-   * ISO 639-3 language hint (`'rus'`, `'fra'`, `'deu'`, `'ita'`)
-   * detected from source metadata or specified by the user. The analysis
-   * layer routes per-syllable transcription to the engine matching this
-   * hint. v1 only ships the Russian engine.
-   */
-  languageHint?: string;
-
-  /**
-   * Non-fatal parser observations: dropped elements, dialect quirks,
-   * unrecognised structures. User-facing for advanced inspection;
-   * these do not block analysis.
-   */
-  sourceWarnings: string[];
 }
-
-/**
- * Coarse fidelity tier. Architecture spec §Layer 1 source table.
- *
- * - `'native'`: direct MNX or MusicXML, no conversion.
- * - `'high'`: lossless conversion from a structured source (denigma
- *   `.musx`, MuseScore CLI `.mscz`, PDFtoMusic Pro vector PDF).
- * - `'medium'`: lossy conversion (homr OMR on raster PDF, MIDI).
- * - `'medium-low'`: image OMR with significant error rate
- *   (photographs, scans).
- */
-export type FidelityLevel = 'native' | 'high' | 'medium' | 'medium-low';
 
 /**
  * Specific source-and-tool combination. Used by Round 9 UI to choose
@@ -252,7 +221,7 @@ export interface VocalPart {
 // ── Measures ──────────────────────────────────────────────────────
 
 export interface Measure {
-  /** 0-based sequential index. The canonical reference used by events. */
+  /** 0-based, and always this measure's own place in `measures`, in a whole score and in a slice (`sliceScore` counts again from 0). Events name their bar by it. */
   index: number;
   /**
    * Display number from the source. Usually `String(index + 1)` but may
@@ -267,7 +236,7 @@ export interface Measure {
 
   /** Active key signature for this measure, snapshotted from changes. */
   keySignature: KeySignature;
-  doubleBarBefore?: true; // N.192: the source prints a light-light double barline before this bar
+  doubleBarBefore?: true; // The source prints a light-light double barline before this bar
   /**
    * Active printed clef for this measure, snapshotted from `clefs`.
    * Undefined when the source carries no clef information.
@@ -308,10 +277,9 @@ export interface Measure {
   };
 
   /**
-   * Jump-family navigation for this measure, read from MusicXML `<sound>` control
-   * flow only (never printed `<direction-type>` glyphs or words), per §A.78. Drives
-   * performance-order unfolding; source-agnostic (an MNX or OMR front end that learns
-   * to express jumps would populate the same shape). `segno`/`coda` are destination
+   * Jump-family navigation for this measure. In MusicXML it comes from `<sound>` alone,
+   * never from printed glyphs or words (§A.78); MNX states its own. Drives
+   * performance-order unfolding. `segno`/`coda` are destination
    * tokens; `dalSegno`/`toCoda` are origin tokens matched to them by string equality.
    */
   jump?: {
@@ -414,18 +382,6 @@ export interface ClefChange {
 // ── Tempo markings ────────────────────────────────────────────────
 
 /**
- * A verbal tempo direction as printed, with no number attached.
- *
- * Kept SEPARATE from `TempoMarking`, which requires a `bpm`. A word like
- * "Andante tranquillo" states a tempo without stating a number, and inventing a
- * bpm for it at parse time would bury an inference inside a parse result. The
- * tempo seam resolves these against Quantz's tiers and labels the outcome
- * `inferred`; until then they are exactly what the page says and no more.
- *
- * MEASURED 2026-07-30: five of the six Sunless scores carry a verbal tempo and
- * no metronome mark, so this is the common case in this repertoire, not an edge.
- */
-/**
  * A metric modulation: "♩ = ♩." — the note on the left, in the OLD tempo, lasts
  * as long as the note on the right in the new one.
  *
@@ -444,6 +400,18 @@ export interface MetricModulation {
   to: { base: NoteBase; dots: number };
 }
 
+/**
+ * A verbal tempo direction as printed, with no number attached.
+ *
+ * Kept SEPARATE from `TempoMarking`, which requires a `bpm`. A word like
+ * "Andante tranquillo" states a tempo without stating a number, and inventing a
+ * bpm for it at parse time would bury an inference inside a parse result. The
+ * tempo seam resolves these against Quantz's tiers and labels the outcome
+ * `inferred`; until then they are exactly what the page says and no more.
+ *
+ * MEASURED 2026-07-30: five of the six Sunless scores carry a verbal tempo and
+ * no metronome mark, so this is the common case in this repertoire, not an edge.
+ */
 export interface TempoWord {
   measureIndex: number;
   rhythmicPosition: RhythmicPosition;
@@ -476,11 +444,10 @@ export interface TempoMarking {
 
 export interface VocalLineEvent {
   /**
-   * Stable identifier for this event. Generated by the parser as a UUID v4
-   * or a deterministic composite key like
-   * `m{measureIndex}-{numerator}-{denominator}-{voice}`. Used as
-   * `data-note-id` on the rendered SVG (Round 9 §4.2) and as the anchor
-   * for the v1.x cross-tab jump feature.
+   * Stable identifier for this event. Each parser builds it from
+   * the event's place, `m{measureIndex}-{numerator}-{denominator}`, or keeps
+   * the file's own `<note id>` where every one is unique. It is `data-note-id`
+   * on the page, and saved corrections and pairings name notes by it.
    */
   id: string;
 
@@ -528,7 +495,13 @@ export interface VocalLineEvent {
 
   /** N.188. Slur ends printed on this note, in document order (MusicXML only; never on a rest). */
   slurs?: SlurEnd[];
-  accidentalDisplay?: { print?: { alter: number; parens: boolean } | 'none'; form?: 'parens' | 'bare' }; // A7 (N.190): `print`, where the MusicXML part prints signs, the sign this note prints ('none': none); `form`, the singer's bracket record. `accidental-carry.ts`, `accidentalDrawn`
+  /** How this note's accidental is drawn (A7, N.190; `accidentalDrawn` in `accidental-carry.ts`). */
+  accidentalDisplay?: {
+    /** Where the MusicXML part prints signs: the sign that this note prints, or `'none'`. */
+    print?: { alter: number; parens: boolean } | 'none';
+    /** The singer's own choice of brackets. */
+    form?: 'parens' | 'bare';
+  };
 }
 
 // ── Sub-event detail ─────────────────────────────────────────────
@@ -605,7 +578,11 @@ export interface TupletInfo {
 
   /** The base value of `normalNotes`. e.g., `'eighth'` for an eighth-triplet. */
   normalType: NoteBase;
-  /** The number printed, and how many notes stand under it, where that is not `actualNotes`: two halves for three quarters are 4:3 in quarters and print 2 (MusicXML `<tuplet-actual>`). */
+  /**
+   * The number printed, and how many notes stand under it, where that is not
+   * `actualNotes`: two halves for three quarters are 4:3 in quarters and print
+   * 2 (MusicXML `<tuplet-actual>`).
+   */
   printed?: number;
 }
 
@@ -690,9 +667,7 @@ export interface SyllableInfo {
   type: 'whole' | 'start' | 'middle' | 'end';
 
   /**
-   * Verse this syllable belongs to. 1-indexed. v1 UI shows only verse 1
-   * (Round 9 spec §3.8), but the data model preserves all verses for
-   * v1.x multi-verse analysis.
+   * Verse this syllable belongs to. 1-indexed.
    *
    * For MNX: assigned from `global.lyrics.lineOrder` when present
    * (canonical), falling back to document-order of first appearance
@@ -702,7 +677,8 @@ export interface SyllableInfo {
    * verses appear when at least one event carries multiple syllables
    * (Patterson correction, 2026-05-15).
    *
-   * For MusicXML: assigned directly from `<lyric number="N">`.
+   * For MusicXML: from `<lyric number="N">`, counted again from 1 in
+   * ascending order.
    */
   verseNumber: number;
 
@@ -757,18 +733,15 @@ export interface SyllableInfo {
    * not, and only a self-describing per-verse record recovers it losslessly.
    * `verses` equals `versesInfo.map((v) => v.text)`.
    *
-   * Each entry carries `text` and the syllabic `type`. `type` was
-   * previously kept only for the primary verse, which is exactly what
-   * blocked reconstructing any verse but verse 1 (§A.95). Per-verse
-   * `wordContext`, elision `segments`, and `verseLabel` are deliberately
-   * not stored here yet; they are follow-ons for when multi-verse
-   * reconstruction and rendering consume this.
+   * Each entry carries `text` and the syllabic `type`. Per-verse
+   * `wordContext`, elision `segments`, and `verseLabel` are not stored here.
    */
   versesInfo?: VerseSyllable[];
 
   /**
    * Elision segments for the *primary* verse: the two-or-more syllables a
-   * composer set on this one note (commoner in Italian, real in Russian).
+   * composer set on this one note (ordinary in Italian; in Russian the print does it and sung Russian
+   * keeps one vowel to a note, so the words are placed again on arrival).
    * `text` holds the concatenated printed pair; `segments` holds the split
    * (Kimi's ruling, 2026-07-12). For v1 this describes verse 1 only; a
    * future per-verse split (`versesSegments?: SyllableSegment[][]`) has
@@ -825,7 +798,7 @@ export interface SyllableSegment {
   type: 'whole' | 'start' | 'middle' | 'end';
 
   /**
-   * IPA vowel for this segment, from Ilya via `languageHint`, post-routing.
+   * IPA vowel for this segment, from Ilya.
    * Populated by the analysis layer, not the parser; absent at parse time.
    */
   vowelIdentity?: string;
@@ -915,6 +888,8 @@ export interface MusicXmlScoreInput {
   sourcePath?: string;
 }
 
+export type * from './parse-diagnostics';
+
 export interface ParseResult {
   /**
    * The parsed score. Always present, even when warnings or non-fatal
@@ -933,67 +908,3 @@ export interface ParseResult {
    */
   errors: ParseError[];
 }
-
-// ── Parse diagnostics ────────────────────────────────────────────
-
-export interface ParseWarning {
-  code: ParseWarningCode;
-  message: string;
-  location?: ParseLocation;
-  /** `words-partly-read`: the song's bars, first and last, whose printed words were not read. `pages-not-read`: the scan's pages. */
-  bars?: ReadonlyArray<readonly [number, number]>;
-  eventIds?: ReadonlyArray<string>; verse?: number; counts?: readonly [number, number]; // `slur-evidence-unchecked`: the verse, and its [syllables, sung notes]. Next, `eventIds`: `extender-notes` only: the sung notes a printed extender sustains
-}
-
-export interface ParseError {
-  code: ParseErrorCode;
-  message: string;
-  location?: ParseLocation;
-
-  /**
-   * True if parsing did not complete and the resulting score is partial
-   * or unusable. False for recoverable errors where the parser dropped
-   * a single element but continued.
-   */
-  fatal: boolean;
-}
-
-export interface ParseLocation {
-  measureIndex?: number;
-  eventId?: string;
-  partId?: string;
-}
-
-export type ParseWarningCode =
-  | 'unrecognised-element'
-  | 'multiple-vocal-parts'
-  | 'no-lyrics-found' | 'pages-not-read' // the second, N.204: pages of a scan the reader could not read at all; `bars` holds the page numbers
-  | 'verse-count-mismatch'
-  | 'lineorder-missing'
-  | 'tuplet-without-normal-type'
-  | 'measure-duration-mismatch'
-  | 'unsupported-articulation'
-  | 'slur-ends-unpaired' // N.188: a slur end abandoned, dropped, or never closed
-  | 'mnx-experimental-feature'
-  | 'musicxml-pre-3-1-feature'
-  /**
-   * MusicXML only, N.97b: the file supplies `<note id>` attributes the parser
-   * cannot honour (two notes share one, or one is shaped like a generated id),
-   * so the whole vocal line falls back to generated ids.
-   */
-  | 'duplicate-note-ids'
-  /**
-   * N.135 stage 2b, set by the application's ingestion and not by the parser:
-   * a scanned song whose printed words were read on some systems and not
-   * others. `ParseWarning.bars` names the bars of the others.
-   */
-  | 'words-partly-read' | 'other-lines-left-out' // the second, row 227, set by ingestion too: words in another script were not read
-  | 'extender-notes' // a printed extender; `eventIds` names the sustained notes (the parser reads `<extend>`; ingestion reads a scan's)
-  | 'underlay-count' | 'slur-evidence-unchecked'; // cloud-lane-88, set by ingestion: syllables and sung notes do not come out even (`bars`, `eventIds`); or a verse's slur gate failed, one record per verse
-
-export type ParseErrorCode =
-  | 'invalid-mnx-json'
-  | 'invalid-musicxml'
-  | 'no-vocal-part-identified'
-  | 'no-measures'
-  | 'incompatible-format-version';

@@ -43,6 +43,7 @@
 	 * has room to centre (`slideWindow`).
 	 */
 	import { untrack } from 'svelte';
+	import { fill } from '$lib/phrasing';
 	import type { KeyChoice } from '@ilya/score-parser';
 	import { t, type Language } from '$lib/i18n';
 	import {
@@ -103,7 +104,7 @@
 			...(isHome(stop, printed) ? [t('key.band.backToPrinted', language)] : []),
 		].join('. ');
 	const respell = (stop: KeyChoice) =>
-		t('key.ruler.respell', language).replace('{tonic}', stopLabel(stop, printed, language));
+		fill(t('key.ruler.respell', language), { tonic: stopLabel(stop, printed, language) });
 
 	/** The readout, with "Ilya's recommendation" set apart as the drawing sets it. */
 	const line = $derived.by(() => {
@@ -320,7 +321,7 @@
 					</button>
 				{/if}
 				{#if docked}
-					<!-- A tap on the page closes the ruler too, and nothing on the phone says so (lane 201). -->
+					<!-- A tap on the page closes the ruler too, and nothing on the phone says so. -->
 					<button type="button" class="ruler-close" onclick={() => keyRuler.close()}>{t('loupe.close', language)}</button>
 				{/if}
 			</div>
@@ -361,7 +362,7 @@
 		left: 0;
 		right: 0;
 		overflow: hidden;
-		background: rgba(250, 248, 243, 0.97);
+		background: rgba(var(--ribbon-rgb), 0.97);
 		border: 1.4px solid var(--ink-primary);
 		border-radius: var(--float-radius);
 		box-shadow: 0 6px 18px rgba(0, 0, 0, 0.18);
@@ -669,12 +670,12 @@
 
 	.fade.l {
 		left: 0;
-		background: linear-gradient(to right, rgba(250, 248, 243, 1), rgba(250, 248, 243, 0));
+		background: linear-gradient(to right, rgba(var(--ribbon-rgb), 1), rgba(var(--ribbon-rgb), 0));
 	}
 
 	.fade.r {
 		right: 0;
-		background: linear-gradient(to left, rgba(250, 248, 243, 1), rgba(250, 248, 243, 0));
+		background: linear-gradient(to left, rgba(var(--ribbon-rgb), 1), rgba(var(--ribbon-rgb), 0));
 	}
 
 	/* Bottom right, as `mockup-ribbon-no-buttons_r2` draws it, on its own row so

@@ -1,52 +1,16 @@
 /**
- * The INSIGHTS byte baseline (lane 120, Step 0 item 8; brief
- * `docs/sessions/brief-code-insights-acoustic-events_r3_2026-12-08.md`).
- *
- * No INSIGHTS baseline existed: `melody/strophic-byte-baseline.test.ts` hashes MELODY. This test hashes the
- * list of blocks INSIGHTS paginates (`singerBlocks`, `singer-blocks.ts`) for every tracked one-verse
- * `.musicxml`, in English and French, for two voices:
+ * The INSIGHTS byte baseline (`melody/strophic-byte-baseline.test.ts` is MELODY's). It hashes the list of blocks INSIGHTS
+ * paginates (`singerBlocks`, `singer-blocks.ts`) for every tracked one-verse `.musicxml`, in English and French, for three voices:
  *
  * - (a) `none`: no voice type and no samples. The pane then has no measured voice and prints its silence.
  * - (b) `bass`: the bass placeholder profile (declared type, nothing sung, nothing typed).
  * - (c) `sung`: ten sung vowels (the set `placeholder-profile-pages.test.ts` uses), no voice type, nothing typed.
- *   Added by the desk's answer to Step 0 (2026-12-08) and hashed on the merged base (`3c58db1c`) before any change.
  *
- * The chain is `InsightsPane.svelte`'s ("The chain, as `MarkupPane` runs it", and "The blocks"), with no
- * intake, no key ruler, no octave or tempo choice, and the shipped dictionary loaded. The committed file is
- * `insights-blocks-baseline.json`, written on the lane's base commit (`974eee9e`, `Shane`) by running this test
- * with `UPDATE_INSIGHTS_BASELINE=1`. After the acoustic-events build, every (a) hash is unchanged; a (b) hash
- * may move only where the new items print, and the lane lists each one.
+ * The chain is `InsightsPane.svelte`'s, with no intake, no key ruler, no octave or tempo choice, and the shipped dictionary
+ * loaded. The committed file is `insights-blocks-baseline.json`; `UPDATE_INSIGHTS_BASELINE=1` writes it again.
  *
- * LANE 148 (2026-12-14) retook the file for fix 4 (Dann's ruled line for a page with no measured voice): exactly the 426 `none`
- * hashes moved, and every other hash held.
- * STEP 1 (lane 120, 2026-12-09) retook the file after the build. Every (a) hash held; 24 (b) and 24 (c) hashes
- * moved, each by added `event` blocks only (no comment left, none moved behind "more"). The Step 1 report lists
- * them with the added text. `LANE120_DUMP=<dir>` writes each key's blocks as JSON, for such a comparison.
- *
- * QUEUE ROW 130 (lane 142, 2026-12-14) retook the file. Every (a) hash held; 24 (b) and 10 (c) hashes moved, all in
- * acoustic-event notes: a question whose citation repeats the sentence before it prints it once (item D), each such
- * note carries `dashed`, and two (b) notes drop a placeholder sentence an earlier note had printed for the same
- * vowels. None of these voices types passaggi, so no note comment fires here: the explain-once change to the
- * comments themselves is shown by the lane's own probe (`insights/row-130/` in the project files).
- *
- * LANE 162 (2026-12-16, VOICE seven core vowels) retook the file. All 426 `none` hashes moved by the no-voice line (C14, RATIFIED
- * 18:37 UTC); all 426 `bass` hashes moved by the voice-type view's ratified strings (C1 lede, C13 caption "where each vowel changes timbre
- * in a bass voice", no synthetic-value sentence in a voice-type view); 26 `sung` hashes moved by the caption alone (C13 complete form,
- * "where each vowel changes timbre in your voice"). Checked by `LANE120_DUMP` on the tree.
- * Then the French range sweep (« étendue » for her range, « ambitus » for the score's; Dann 2026-12-16 18:34 UTC) moved 11 `bass` French
- * hashes, each by « près du sommet de votre étendue » alone. Checked by `LANE120_DUMP` against the dump before the sweep.
- * LANE 169 (Grayson rulings, 2026-12-18) moved 24 hashes, the Tchaikovsky and Sunless scores only: vowel time shares and their
- * seconds ("4 s to 4 s" to "3 s to 4 s"), because post-stress я, -ся, and ча now read [ɪ] or [ɑ]. No other string moved.
- * Checked by `LANE120_DUMP` on base 3c484a08 and the tree.
- * 2026-12-25: exactly the 426 `none` hashes moved, because a page with no voice no longer prints NOTES: its one line repeated the opening.
- * LANE 180 (2026-12-21) moved 28 hashes, 22 (b) and 6 (c): the bass's "These notes also sit near the top of your range" (and
- * its French) drops where no range is typed, and the pre-1918 «въ моемъ» in the Tchaikovsky scores now reads моём, so their vowel time
- * shares and seconds move. No other string moved. Checked by `LANE120_DUMP` on the tree and on the tree with those two files at 8fdba4b6.
- * LANE 181 (homograph defaults, 2026-12-22) moved 16 hashes, 8 (b) and 8 (c), the four Tchaikovsky op. 38 no. 3 scores only: моря now
- * reads мо́ря, so vowel time shares and seconds move. Checked by `LANE120_DUMP` on base 9fb9ddce and the tree.
- *
- * RETAKEN 2026-12-25: a time whose two ends read the same prints one figure ("3 s", not "3 s to 3 s"), so the vowel rows'
- * text moves there and nowhere else. Checked by `LANE120_DUMP` on base a49f4846 and the tree.
+ * Before writing it again, list each hash that moves and why: `LANE120_DUMP=<dir>` writes each key's blocks as JSON, on the
+ * tree and on its base, for the comparison. The commit that writes the file says what moved.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createHash } from 'node:crypto';
@@ -54,10 +18,8 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { MusicXmlScoreParser, analyzeScore, noteConditions, pitchToMidi, type ParsedScore } from '@ilya/score-parser';
+import { analyzeScore, noteConditions, pitchToMidi, type ParsedScore } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
-import { loadRealDictionary } from '$lib/score/row108.support';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
 import { buildVoiceProfileSnapshot } from '$lib/analysis/analyze-score-adapter';
 import { placeholderVowels } from '$lib/analysis/placeholder-line';
@@ -67,8 +29,12 @@ import { commentsWithEvents } from './acoustic-event-page';
 import { renderComments, songSeed, speaks, type RenderedComment } from './comment-text';
 import { explainOnce } from './explain-once';
 import { sungReading, sungWatchList, verseBars } from '$lib/analysis/sung-reading';
-import { buildInsights, formatSeconds, formatSecondsFine, formatTempo, printsNoFindingsLine, secondsPerQuaver, verdictLine, type PhonationSection } from './insights';
+import { buildInsights } from './insights';
+import { formatSeconds, formatSecondsFine, secondsPerQuaver } from './seconds';
+import { printsNoFindingsLine, verdictLine } from './verdict';
+import type { PhonationSection } from './phonation-section';
 import { cycleDoseSplit } from './singing-measures';
+import { barNamer } from './bar-name';
 import { firstOutsideRange, longestAboveSecondo, vowelTurns } from './singer-page';
 import { suggestKeys } from './key-suggest';
 import { keyWords } from './key-lines';
@@ -76,6 +42,9 @@ import { phonationHeadline } from './phonation-headline';
 import { noScoreBlocks, singerBlocks, type PlacedBlock } from './singer-blocks';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
 import { isGenericMethodKey, methodLineKey, placeholderLabel, restsOnSamples } from './identity';
+import { loadShardDictionary } from '../shipped-dictionary.support';
+import { scoreFromText } from '../score/ingestion/parse-score.support';
+import { capturedReading } from '../voice/captured-reading.support';
 
 const ROOT = fileURLToPath(new URL('../../../../../', import.meta.url));
 const BASELINE = fileURLToPath(new URL('./insights-blocks-baseline.json', import.meta.url));
@@ -96,7 +65,7 @@ const STROPHIC_FIXTURES: readonly string[] = [
 
 const FORMANTS: Record<string, [number, number]> = { i: [280, 2250], e: [400, 2100], 'ɪ': [330, 1900], 'ɨ': [350, 1500], 'ɛ': [520, 1800], a: [700, 1300], 'ɑ': [650, 1000], 'ʌ': [600, 1200], o: [450, 900], u: [320, 800] };
 const SUNG_TEN = Object.fromEntries(
-	Object.entries(FORMANTS).map(([v, [f1, f2]]) => [v, { f1, f2, f2Quality: 'clear', confidence: 'high', reading: 'captured', plausibility: 'plausible', source: 'measured-user' }]),
+	Object.entries(FORMANTS).map(([v, [f1, f2]]) => [v, capturedReading(f1, f2, { plausibility: 'plausible' })]),
 ) as unknown as Partial<Record<Vowel, CalibratedFormant>>;
 
 interface Voice {
@@ -118,7 +87,7 @@ function oneVerseScores(): string[] {
 
 async function parse(rel: string): Promise<ParsedScore> {
 	const xml = readFileSync(join(ROOT, rel), 'utf8');
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: rel })).score;
+	return scoreFromText(xml, rel);
 }
 
 const fill = (s: string, vars: Record<string, string | number>) => Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s);
@@ -132,12 +101,13 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 	const analysisScore = sung.analysisScore;
 	const vowelResolver = sung.vowelResolver;
 	const verses = verseBars(sung.render, language);
+	const barName = barNamer(analysisScore, verses.tag);
 	const analyzed = resolveAdvice(analyzeScore(analysisScore, adapted.snapshot, vowelResolver));
 	const placeholders = placeholderVowels(analyzed);
 	const watchList = sungWatchList(sung, analyzed, adapted.snapshot);
 	const measured = adapted.completeness.formants;
 	const model = measured
-		? buildInsights({ analysisScore, profile: adapted.snapshot, watchList, barTag: verses.tag, vowelForEvent: vowelResolver, analyzed, readingScore: sung.score })
+		? buildInsights({ analysisScore, profile: adapted.snapshot, watchList, vowelForEvent: vowelResolver, analyzed, readingScore: sung.score })
 		: null;
 
 	const typed = adapted.completeness.range || adapted.completeness.tessitura || adapted.completeness.passaggio;
@@ -154,14 +124,14 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 	}
 
 	const commentNotes = noteConditions(analysisScore, adapted.snapshot, analyzed.events, { vowelForEvent: vowelResolver, barsFrom: sung.score }).notes;
-	// Lane 120 Step 1: the pane's own chain (`InsightsPane.svelte`, `commentRun`).
+	// The pane's own chain (`InsightsPane.svelte`, `commentRun`).
 	const run = commentsWithEvents({
 		notes: commentNotes,
 		profile: adapted.snapshot,
 		voiceType,
-		score: analysisScore,
+		time: model.time,
 		language,
-		barOf: (k) => verses.tag(analysisScore.measures[k]?.number || String(k + 1), k),
+		barOf: barName,
 		placeholders,
 		generic: adapted.generic,
 		keep: (c) => !c.treble && speaks(c),
@@ -178,7 +148,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 		pitchOf: (id) => pitchById.get(id),
 	});
 	const P = (p: NonNullable<ParsedScore['vocalLine'][number]['pitch']>) => pitchName(p, language);
-	const commentBar = (r: RenderedComment) => verses.tag(analysisScore.measures[r.comment.measureIndex]?.number || String(r.comment.measureIndex + 1), r.comment.measureIndex);
+	const commentBar = (r: RenderedComment) => barName(r.comment.measureIndex);
 	const commentPitch = (r: RenderedComment) => {
 		const p = analysisScore.vocalLine.find((e) => e.id === r.comment.eventId)?.pitch;
 		return p ? P(p) : '';
@@ -193,15 +163,15 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 	const commentTag = (r: RenderedComment) => [T('loupe.measureTagShort').replace('%m', commentBar(r)), commentPitch(r)].filter(Boolean).join(' · ');
 
 	const verdict = verdictLine(model, false);
-	const noneFlagged = model.findings.length === 0 && printsNoFindingsLine(model.verdict);
+	const noneFlagged = !model.flagged && printsNoFindingsLine(model.verdict);
 	const facts = noteFacts(commentNotes, adapted.snapshot);
-	const found = suggestKeys({ score: analysisScore, profile: adapted.snapshot, voiceType, facts, vowelForEvent: vowelResolver, intake: undefined, verses });
+	const found = suggestKeys({ score: analysisScore, profile: adapted.snapshot, voiceType, facts, vowelForEvent: vowelResolver, intake: undefined, verses, barName });
 	// No key ruler in this chain, so no stop: the pane's callback then answers `{}`.
 	const keys = found && keyWords(found, () => ({}), language, undefined);
 	const pricing = secondsPerQuaver(analysisScore);
 	const typedTess = adapted.snapshot.tessitura;
 	const untrusted = model.phonation.untrustedMeasures;
-	const headline = (ph: PhonationSection) => phonationHeadline(ph, { language, T, fill, formatSeconds, formatTempo });
+	const headline = (ph: PhonationSection) => phonationHeadline(ph, { language, T, fill, formatSeconds });
 
 	return singerBlocks(
 		{
@@ -210,8 +180,8 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 			profile: adapted.snapshot,
 			verdict,
 			noneFlagged,
-			held: longestAboveSecondo(facts, analysisScore, verses.tag),
-			outside: firstOutsideRange(analysisScore, adapted.snapshot, (id) => vowelResolver({ id } as never), verses.tag),
+			held: longestAboveSecondo(facts, analysisScore, barName),
+			outside: firstOutsideRange(analysisScore, adapted.snapshot, vowelResolver, barName),
 			keys,
 			comments: shown,
 			more,
@@ -224,9 +194,9 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 			tempoLink: null,
 			octave: null,
 			untrustedLine: untrusted ? fill(T(untrusted.length === 1 ? 'insights.phonation.untrustedOne' : 'insights.phonation.untrustedMany'), { measures: untrusted.join(', ') }) : null,
-			split: model.figure && typedTess ? cycleDoseSplit(model.figure.rows, pricing ? pricing.price : null, { low: pitchToMidi(typedTess.low), high: pitchToMidi(typedTess.high) }) : null,
+			split: model.figure && typedTess ? cycleDoseSplit(model.figure.rows, pricing.price, { low: pitchToMidi(typedTess.low), high: pitchToMidi(typedTess.high) }) : null,
 			cycles: model.figure?.cycles ?? null,
-			turns: vowelTurns(analysisScore, adapted.snapshot, vowelResolver),
+			turns: vowelTurns(analysisScore, adapted.snapshot, model.time),
 			placeholders,
 			generic: adapted.generic,
 			events: run.events,
@@ -252,7 +222,7 @@ async function hashOf(rel: string, voice: VoiceKey, language: Language): Promise
 const keyOf = (rel: string, voice: VoiceKey, language: Language) => `${rel} | ${voice} | ${language}`;
 
 describe('lane 120: the INSIGHTS blocks are byte-identical to the base commit', () => {
-	beforeAll(() => loadRealDictionary());
+	beforeAll(() => loadShardDictionary());
 	const files = oneVerseScores();
 	const baseline: Record<string, string> = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {};
 

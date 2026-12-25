@@ -1,6 +1,6 @@
 <script lang="ts">
 	/**
-	 * The Find field (lane 138): one field that searches the GUIDE and LEARN together. It sits at the top of the
+	 * The Find field: one field that searches the GUIDE and LEARN together. It sits at the top of the
 	 * drawer's table of contents, and on phones at the top of each document's opening (the slot lane 136 left). Every
 	 * copy shares `findState`, so the query and its results survive a trip to a result and Back.
 	 * Wording RATIFIED by Dann, 2026-12-14 01:02 UTC.

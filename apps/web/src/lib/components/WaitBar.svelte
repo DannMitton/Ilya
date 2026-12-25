@@ -1,5 +1,5 @@
 <!--
-	WaitBar (lane 147): the score reader's wait as the shared progress line (`ProgressLine.svelte`), with the step under way named beneath it.
+	WaitBar: the score reader's wait as the shared progress line (`ProgressLine.svelte`), with the step under way named beneath it.
 	Drawn twice from the one `readingWait` state: on the Paper's squircle (`ReadingWait.svelte`, decorative there, because the squircle is a
 	button on Text and hidden elsewhere) and in the CONTROLS drawer (`ScoreUploader.svelte`, the one exposed progressbar, with the reading line
 	above it). Words come from numbers at render, so a language switch mid-wait changes them (N.167).
@@ -9,7 +9,7 @@
 	import ProgressLine from './ProgressLine.svelte';
 	import { placeFill } from './progress-line';
 	import { stepLine, waitLine, waitParts } from '$lib/omr/wait';
-	import { readingWait } from '$lib/score/reading-wait.svelte';
+	import { readingWait } from '$lib/omr/reading-wait.svelte';
 
 	let {
 		language,
@@ -62,7 +62,7 @@
 		min-height: 1.2em;
 		font-size: var(--text-2);
 		line-height: 1.3;
-		color: var(--ink-secondary, var(--ink-primary));
+		color: var(--ink-secondary);
 	}
 	.dot {
 		flex: none;

@@ -1,12 +1,18 @@
 <script lang="ts">
+	/**
+	 * One word as TEXT prints it: IPA over Cyrillic over its meaning, with the marks for a stress somebody chose. The IPA string is decided
+	 * in `shown-ipa.ts`, where a test can reach it.
+	 */
 	import type { WordStackData } from '$lib/types';
-	import { isModernVowelLetter } from '@ilya/dictionary';
+	import { wordKey } from '$lib/text-diff';
+	import { VOWEL_LETTER, withAcute } from '@ilya/dictionary';
+	import { takesAcute } from '$lib/stress-source';
 	import type { NotationPreferences } from '@ilya/phonology';
 	import { t, type Language } from '$lib/i18n';
-	import { hasProvenanceIcon } from './provenance-icon';
+	import { hasProvenanceIcon, provenanceGlyph } from '$lib/text/provenance-icon';
 	import { splitBreakMark } from '$lib/syntactic-break';
-	import { shownIpa, reconActiveFor } from './shown-ipa';
-	import { isCliticWord, isVerifyWord } from './verify-words';
+	import { shownIpa, reconActiveFor } from '$lib/text/shown-ipa';
+	import { isCliticWord, isVerifyWord } from '$lib/text/verify-words';
 	import GlossSigil from './GlossSigil.svelte';
 	import { glossSigilFor } from './gloss-sigil';
 
@@ -18,19 +24,17 @@
 		spotReconstituted?: boolean;
 		adjacentCliticReconstituted?: boolean;
 		glossOverride?: string;
-		/** Lane 149: where `glossOverride` came from (`ResolvedGloss.source`), so the gloss-end sigil knows whose it is. */
+		/** Where `glossOverride` came from (`ResolvedGloss.source`), so the gloss-end sigil knows whose it is. */
 		glossSource?: string;
-		/** Rows 109 and 110: a poem word the song does not set, drawn grey as Input's Poem view draws it. */
+		/** A poem word the song does not set, drawn grey as Input's Poem view draws it. */
 		muted?: boolean;
 		onwordclick?: (word: WordStackData) => void;
-		/** N.201: the singer tapped this word. A screen-only mark, never printed, never on the probe's copy. */
+		/** The singer tapped this word. A screen-only mark, never printed, never on the probe's copy. */
 		selected?: boolean;
 		/**
-		 * THE COPY THE PAGE-FIT PROBE MEASURES (`TextFitProbe.svelte`, step 7, part 1): the same stack, drawn the same, with no
-		 * `data-word-index`, so nothing that looks a word up by it (a test's locator, `[data-word-index="0-0"]`) can find the
-		 * probe's copy beside the page's own while it is in the document. The probe's container is `aria-hidden` and `inert`,
-		 * which keeps it from a screen reader, the tab order, and a click. (The role stays static: Svelte's a11y check
-		 * needs to see it.)
+		 * The copy the page-fit probe measures (`TextFitProbe.svelte`): drawn the same, with no `data-word-index`, so nothing that looks a word up by
+		 * it finds the probe's copy. The probe's container keeps it from a screen reader, the Tab order, and a click. The role stays static
+		 * because Svelte's accessibility check needs to see it.
 		 */
 		probe?: boolean;
 	}
@@ -42,73 +46,32 @@
 	// Matches InspectorPanel's reconActive logic exactly.
 	const reconActive = $derived(reconActiveFor(spotReconstituted, notationPrefs));
 
-	// The IPA the stack draws (`shown-ipa.ts`, N.201: the four cases moved there
-	// unchanged, because the closed ANALYSIS line reads the same string).
+	// The IPA the stack draws (`shown-ipa.ts`); the closed ANALYSIS line reads the
+	// same string.
 	const displayIpa = $derived(shownIpa(word, notationPrefs, spotReconstituted, adjacentCliticReconstituted));
 
-	// Row 163: a typed # is drawn as its own element a word space after its host, not fused to it.
+	// A typed # is drawn as its own element a word space after its host, not fused to it.
 	const ipaParts = $derived(splitBreakMark(displayIpa));
-
-	// Apply combining acute accent to the stressed vowel in Cyrillic
-	const displayCyrillic = $derived.by(() => {
-		if (!showStressDiacritics || !word.cyrillic) return word.cyrillic;
-		if (word.stressIndex === undefined || word.stressIndex < 0) return word.cyrillic;
-		// Acute accent is a confidence signal: suppress for clitics (no independent stress)
-		// and inferred/VERIFY words (stress uncertain). Unreduced cardinal vowels may
-		// still display — that is a vowel quality question, not a confidence question.
-		if (isClitic || word.stressSource === 'inferred') return word.cyrillic;
-
-		const chars = [...word.cyrillic];
-		let vowelCount = 0;
-
-		for (let i = 0; i < chars.length; i++) {
-			if (isModernVowelLetter(chars[i])) {
-				if (vowelCount === (word.governingStress?.[vowelCount] ?? word.stressIndex)) {
-					// ё and Ё are inherently stressed — never add acute accent
-					if (chars[i] !== 'ё' && chars[i] !== 'Ё') {
-						chars[i] = chars[i] + '\u0301';
-					}
-					if (!word.governingStress) break;
-				}
-				vowelCount++;
-			}
-		}
-
-		return chars.join('');
-	});
-
-	// Strip leading subject pronouns from verb glosses, but ONLY when
-	// 2+ words remain after stripping (preserves conjugation signal).
-	// "we will descend" → "will descend" ✓
-	// "I love" → "I love" (kept: single word after strip looks like infinitive)
-	const displayGloss = $derived.by(() => {
-		// Gloss override from Dictionary panel takes precedence
-		const raw = glossOverride ?? word.gloss;
-		if (!raw) return '';
-		const pronouns = ['i ', 'you ', 'he ', 'she ', 'it ', 'we ', 'they ', 'one '];
-		const lower = raw.toLowerCase();
-		for (const p of pronouns) {
-			if (lower.startsWith(p)) {
-				const remainder = raw.slice(p.length);
-				// Only strip if remainder is multi-word (has a space)
-				if (remainder.includes(' ')) {
-					return remainder;
-				}
-			}
-		}
-		return raw;
-	});
 
 	const isClitic = $derived(isCliticWord(word));
 
-	// Lane 149: the gloss-end sigil, a circled T for a machine translation (French), the torso for the singer's own gloss.
+	// The acute on each stressed vowel of the word as printed: a compound has one in each part, and a kept old spelling (однѣхъ) counts its old vowels too.
+	const displayCyrillic = $derived(
+		showStressDiacritics && word.cyrillic && takesAcute(word)
+			? withAcute(word.cyrillic, (nth) => nth === (word.governingStress?.[nth] ?? word.stressIndex), (c) => VOWEL_LETTER.test(c))
+			: word.cyrillic,
+	);
+
+	// The gloss prints whole, in both languages, the singer's own included ("one hundred", "I love you").
+	const displayGloss = $derived(glossOverride ?? word.gloss ?? '');
+
+	// The gloss-end sigil, a circled T for a machine translation (French), the torso for the singer's own gloss.
 	const glossSigil = $derived(glossSigilFor(word, language, glossOverride !== undefined ? { text: glossOverride, source: glossSource ?? 'song' } : undefined));
 
-	// Show provenance icon only for non-standard sources (not dictionary, supplement, clitic)
+	// Show provenance icon only for non-standard sources (not dictionary, supplement)
 	const showProvenance = $derived(
 		word.stressSource !== 'dictionary' &&
 		word.stressSource !== 'supplement' &&
-		word.stressSource !== 'clitic' &&
 		word.stressSource !== undefined &&
 		!word.latin
 	);
@@ -123,8 +86,7 @@
 	// R sigla shows whenever spot inverts the global, in either direction
 	const hasTopRightIcon = $derived(iconed || spotReconstituted);
 
-	// A Latin word opens no Inspector: nothing there applies to it, and a stress
-	// set there would print a stress mark the brief forbids.
+	// A Latin word opens no word card: nothing there applies to it, and a stress set there would print a mark it must not have.
 	function handleClick() {
 		if (!word.latin) onwordclick?.(word);
 	}
@@ -140,6 +102,7 @@
 <div
 	class="word-stack"
 	class:is-clitic={isClitic}
+	class:is-enclitic={isClitic && word.isEnclitic}
 	class:has-top-right-icon={hasTopRightIcon}
 	class:is-inferred={isInferred}
 	class:is-latin={word.latin}
@@ -148,7 +111,7 @@
 	role="button"
 	tabindex={word.latin ? -1 : 0}
 	aria-disabled={word.latin || undefined}
-	data-word-index={probe ? undefined : `${word.lineIndex}-${word.wordIndex}`}
+	data-word-index={probe ? undefined : wordKey(word.lineIndex, word.wordIndex)}
 	onclick={handleClick}
 	onkeydown={handleKeydown}
 >
@@ -157,15 +120,7 @@
 		<span class="icon-area" aria-hidden="true">
 			{#if iconed}
 				<span class="provenance-icon">
-					{#if word.stressSource === 'user-dictionary'}
-						<svg viewBox="0 0 16 16" class="prov-svg"><path d="M8 2C6.5 1 4 .5 1 1v11c3 0 5.5.5 7 2 1.5-1.5 4-2 7-2V1c-3-.5-5.5 0-7 1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><line x1="8" y1="2" x2="8" y2="14" stroke="currentColor" stroke-width="1"/></svg>
-					{:else if word.stressSource === 'user-composer'}
-						<svg viewBox="0 0 16 16" class="prov-svg"><ellipse cx="4" cy="13" rx="2.5" ry="1.8" transform="rotate(-20 4 13)" fill="currentColor"/><ellipse cx="11.5" cy="12" rx="2.5" ry="1.8" transform="rotate(-20 11.5 12)" fill="currentColor"/><rect x="5.5" y="1.5" width="1.3" height="11.5" fill="currentColor"/><rect x="12.5" y="1.5" width="1.3" height="10.5" fill="currentColor"/><rect x="5.5" y="1.5" width="8.3" height="2" rx="0.3" fill="currentColor"/></svg>
-					{:else if word.stressSource === 'user-override'}
-						<svg viewBox="0 0 16 16" class="prov-svg"><path d="M8 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 14s-1 0-1-1 1-5 6-5 6 4 6 5-1 1-1 1H3z" fill="currentColor"/></svg>
-					{:else if word.stressSource === 'yo-restored'}
-						<svg viewBox="0 0 16 16" class="prov-svg"><circle cx="5.5" cy="2.5" r="1.3" fill="currentColor"/><circle cx="10.5" cy="2.5" r="1.3" fill="currentColor"/><path d="M4 10h8c0-3-2-4.5-4-4.5S4 7 4 10c0 2.5 1.5 4.5 4 4.5 1.5 0 3-.5 4-2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-					{/if}
+					<svg viewBox="0 0 16 16" class="prov-svg">{@html provenanceGlyph(word.stressSource)}</svg>
 				</span>
 			{/if}
 			{#if spotReconstituted}
@@ -174,7 +129,7 @@
 		</span>
 	{/if}
 
-	<!-- THE SPOKEN ORDER (lane 172, screen-reader pass). A screen reader names the word from its rows in document order, so the
+	<!-- THE SPOKEN ORDER (screen-reader pass). A screen reader names the word from its rows in document order, so the
 	     Cyrillic comes first, then the IPA, then the gloss; CSS `order` keeps the drawn order (IPA on top). The Cyrillic carries
 	     lang="ru" so a reader with a Russian voice speaks it as Russian. No aria-label: the name is what is printed (WCAG 2.5.3). -->
 	<!-- Cyrillic row: fixed height, anchor row -->
@@ -249,15 +204,13 @@
 		left: -2px;
 		right: -2px;
 		bottom: -5px;
-		border: 1.5px dashed #78716c;
+		border: 1.5px dashed var(--stone-500);
 		border-radius: 6px;
 		pointer-events: none;
 	}
 
-	/* N.201: THE TAPPED WORD'S MARK, on screen only. The focus outline's own
-	   2 px sage, kept on a pointer tap (`:focus-visible` hides it there), and
-	   5 px out on a VERIFY word so the dashed box stays in view. It is not the
-	   rule below, which hides the box. Dann rules its look on his walk. */
+	/* The tapped word's mark, on screen only: the focus outline's own ring, kept after a pointer tap, and 5 px out on a VERIFY word so the
+	   dashed box stays in view. */
 	.word-stack.selected {
 		outline: 2px solid var(--sage);
 		outline-offset: 2px;
@@ -311,7 +264,7 @@
 		min-height: 1.04rem;
 	}
 
-	/* Lane 149: the gloss-end sigil sits 2px after the gloss, in flow, so the page-fit probe measures it. */
+	/* The gloss-end sigil sits 2px after the gloss, in flow, so the page-fit probe measures it. */
 	.gloss-row :global(.gloss-sigil) {
 		margin-left: 2px;
 	}
@@ -330,10 +283,14 @@
 		font-style: italic;
 	}
 
-	/* Reduced gap for clitics to visually connect with host */
+	/* Reduced gap for clitics to visually connect with host. A proclitic keeps the full inset on its left, where no host
+	   stands, so a line that begins with one starts at the same edge as every other line. */
 	.is-clitic {
 		padding-left: 1px;
 		padding-right: 1px;
+	}
+	.is-clitic:not(.is-enclitic) {
+		padding-left: 4px;
 	}
 
 	/* ── Top-right icon area ──────────────────────────────── */
@@ -351,14 +308,11 @@
 		flex-direction: column;
 		align-items: center;
 		gap: 1px;
-		color: #78716c;
-		opacity: 0.4;
-		transition: opacity 150ms ease;
+		color: var(--stone-500); /* at full strength: touch and print have no hover, and at 0.4 it drew at 1.7 to 1 on white */
 		font-size: var(--text-2);
 	}
 
 	.word-stack:hover .icon-area {
-		opacity: 1;
 		color: var(--ink-secondary);
 	}
 
@@ -404,7 +358,7 @@
 		font-size: var(--text-1);
 		font-variant-caps: small-caps;
 		letter-spacing: 0.04em;
-		color: #78716c;
+		color: var(--stone-500);
 		background: var(--paper-cream);
 		padding: 0 4px;
 		white-space: nowrap;
@@ -417,16 +371,10 @@
 		opacity: 0.45;
 	}
 
+	/* The tint and the cursor are taken off on paper by `app.css`, for every word. */
 	@media print {
 		.word-stack.selected {
 			outline: none;
-		}
-		.word-stack {
-			cursor: default;
-			background: transparent !important;
-		}
-		.word-stack:hover {
-			background: transparent;
 		}
 		.verify-label {
 			background: white;

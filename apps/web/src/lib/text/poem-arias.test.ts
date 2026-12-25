@@ -1,7 +1,7 @@
 /**
  * The threshold, both ways, with the arias in the library (row 182, step 7; brief `brief-code-poem-library-arias_r2_2026-11-09.md`).
  *
- * THE LIBRARY IS THE COMMITTED FILE (`data/dictionary.poems.<hash8>.json`): 267 poems of 266 works (the 14 first, the 224 harvested, lane 45, and the 29 of lane 190) and 89 arias of 29 operas (a libretto's
+ * THE LIBRARY IS THE COMMITTED FILE (`data/dictionary.poems.<hash8>.json`): 267 poems of 266 works (the 14 first, the 224 harvested, and the 29 of lane 190) and 89 arias of 29 operas (a libretto's
  * `work` is its opera). The matcher is unchanged. This file asks two things of it:
  *   - FORWARD, from the arias: a Lyrics made from an aria's own text fills that aria, and no other. Nothing is asked of the margin
  *     between two arias of one opera, because they share a `work` and `rankWorks` scores a work by its best entry (so siblings never
@@ -9,16 +9,12 @@
  *   - BACK, from the songs: the twelve read Lyrics of `tools/poems/fixtures/` answer as `expected_r3.txt` says, and none fills from an
  *     aria by mistake.
  */
-import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import type { PoemEntry, PoemLibrary } from './poem-library';
-import { align, evaluate, foldLetters, matchPoem, rankWorks } from './poem-match';
+import type { PoemEntry } from './poem-library';
+import { alignLetters, evaluate, foldLetters, matchPoem, rankWorks } from './poem-match';
+import { fixture, library } from './poem-fixtures.support';
 
-const ROOT = join(__dirname, '../../../../..');
-const manifest = JSON.parse(readFileSync(join(ROOT, 'data/dictionary-manifest.json'), 'utf8'));
-const library: PoemLibrary = JSON.parse(readFileSync(join(ROOT, 'data', manifest.poemFiles[0]), 'utf8'));
-const fixture = (name: string): string => readFileSync(join(ROOT, 'tools/poems/fixtures', `${name}.lyrics.txt`), 'utf8');
 const arias = library.entries.filter((e) => e.kind === 'libretto');
 
 const FIXTURES = ['P', 'S', 'T', 'U1', 'U4', 'U5', 'U6', 'r114-song1', 'r114-song2', 'r114-song3', 'r114-song4', 'r114-song5'];
@@ -94,7 +90,7 @@ describe('forward: a Lyrics made from an aria’s own text fills that aria', () 
 				const q = foldLetters(a.textModern);
 				for (const b of list) {
 					if (a.id === b.id) continue;
-					const score = align(Uint16Array.from([...q].map((c) => c.charCodeAt(0))), Uint16Array.from([...b.letters].map((c) => c.charCodeAt(0)))).score / (2 * q.length);
+					const score = alignLetters(Uint16Array.from([...q].map((c) => c.charCodeAt(0))), Uint16Array.from([...b.letters].map((c) => c.charCodeAt(0)))).score / (2 * q.length);
 					if (score > worst) {
 						worst = score;
 						worstPair = `${a.id} against ${b.id}`;

@@ -1,6 +1,6 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
-	import type { Language } from '$lib/i18n';
+	/* About twenty tests read this file as text: its French, its figures, its links, and paragraphs by their ids (`ratified-lines.test.ts`, `guide-outline.test.ts`). */
+	import { onMount } from 'svelte'; import type { Language } from '$lib/i18n';
 	import { ILYA_VERSION, ILYA_BUILD, ILYA_VERSION_YEAR } from '$lib/version';
 	import GuideSources from './GuideSources.svelte';
 	import GuideSchematic from './GuideSchematic.svelte';
@@ -18,16 +18,16 @@
 
 	let { language, onready }: Props = $props();
 
-	/* Lane 136: one screen at a time; the browser's Back and Forward move between screens. */
+	/* One screen at a time; the browser's Back and Forward move between screens. */
 	onMount(() => {
 		onready?.();
 		return onReadingPopstate('guide', (id) => scrollToAnchor(currentGuideAnchor(id)));
 	});
 
-	/* Lane 132: the privacy statement's two Report controls. Since lane 167 they open the Report panel (`ReportPanel.svelte`). */
+	/* The privacy statement's two Report controls. Since lane 167 they open the Report panel (`ReportPanel.svelte`). */
 	const privacySubject = $derived<ReportSubject>({ kind: 'general', place: language === 'fr' ? 'Votre vie privée' : 'Your privacy' });
 
-	/* Lane 132: a link to another part of the GUIDE ("→ Correct Ilya’s reading", "Go further") scrolls as the
+	/* A link to another part of the GUIDE ("→ Correct Ilya’s reading", "Go further") scrolls as the
 	   table of contents does, and writes the anchor to the address bar. */
 	function followGuideLink(event: MouseEvent) {
 		const a = (event.target as HTMLElement | null)?.closest('a[href^="#guide-"]');
@@ -42,12 +42,12 @@
 <svelte:document onclick={followGuideLink} />
 
 						{#if language === 'fr'}
-						<h1 class="visually-hidden">Guide</h1>
+						<h1 class="sr-only">Guide</h1>
 
 						<section class="screen screen-home" data-screen="guide-start" hidden={screenHidden('guide-start')}>
 						<div class="find-slot"><ReadingFind {language} doc="guide" /></div>
 						<div class="chapter-band band-guide band-jewel" tabindex="-1">
-							<h2 id="guide-start" class="visually-hidden">Commencer ici</h2>
+							<h2 id="guide-start" class="sr-only">Commencer ici</h2>
 							<div class="band-deck"><em>Ilya</em> transcrit le russe chanté, le place sous les notes de votre partition et montre comment un chant se situe dans une voix.</div>
 						</div>
 
@@ -337,7 +337,6 @@
 						</div>
 						<GuideScreenLinks parent="guide-do-underlay" {language} variant="index" />
 
-
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE: MuseScore] -->
 							<h4 id="guide-do-bring-score" class="run-in">Importer une partition.</h4>
@@ -396,7 +395,6 @@
 						</div>
 						<GuideScreenLinks parent="guide-do-voice" {language} variant="index" />
 
-
 						<div class="guide-entry">
 							<h4 id="guide-do-choose-a-voice-type" class="run-in">Choisir un type de voix.</h4>
 							<p>→ <a href="#guide-qs-profile"><em>Construire votre profil de résonances</em></a>, étape 2.</p>
@@ -448,7 +446,6 @@
 						</div>
 						<GuideScreenLinks parent="guide-do-suits" {language} variant="index" />
 
-
 						<div class="guide-entry">
 							<h4 id="guide-do-read-insights" class="run-in">Lire APERÇUS.</h4>
 							<p>→ <a href="#guide-qs-insights"><em>Lire APERÇUS</em></a>.</p>
@@ -492,7 +489,6 @@
 							<h3 id="guide-do-help">Comprendre <em>Ilya</em> et trouver de l’aide</h3>
 						</div>
 						<GuideScreenLinks parent="guide-do-help" {language} variant="index" />
-
 
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
@@ -806,12 +802,12 @@
 						<div class="guide-spacer"></div>
 
 						{:else}
-						<h1 class="visually-hidden">Guide</h1>
+						<h1 class="sr-only">Guide</h1>
 
 						<section class="screen screen-home" data-screen="guide-start" hidden={screenHidden('guide-start')}>
 						<div class="find-slot"><ReadingFind {language} doc="guide" /></div>
 						<div class="chapter-band band-guide band-jewel" tabindex="-1">
-							<h2 id="guide-start" class="visually-hidden">Start here</h2>
+							<h2 id="guide-start" class="sr-only">Start here</h2>
 							<div class="band-deck"><em>Ilya</em> transcribes sung Russian, places it under the notes of your score, and shows how a song sits in a voice.</div>
 						</div>
 
@@ -1035,7 +1031,6 @@
 						</div>
 						<GuideScreenLinks parent="guide-do-pronounce" {language} variant="index" />
 
-
 						<div class="guide-entry">
 							<h4 id="guide-do-paste-a-poem" class="run-in">Paste a poem.</h4>
 							<p>→ <a href="#guide-qs-transcribe"><em>Transcribe a Russian text</em></a>, steps 2 to 4.</p>
@@ -1104,7 +1099,6 @@
 						</div>
 						<GuideScreenLinks parent="guide-do-underlay" {language} variant="index" />
 
-
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE: MuseScore] -->
 							<h4 id="guide-do-bring-score" class="run-in">Bring in a score.</h4>
@@ -1163,7 +1157,6 @@
 						</div>
 						<GuideScreenLinks parent="guide-do-voice" {language} variant="index" />
 
-
 						<div class="guide-entry">
 							<h4 id="guide-do-choose-a-voice-type" class="run-in">Choose a voice type.</h4>
 							<p>→ <a href="#guide-qs-profile"><em>Build your resonance profile</em></a>, step 2.</p>
@@ -1215,7 +1208,6 @@
 						</div>
 						<GuideScreenLinks parent="guide-do-suits" {language} variant="index" />
 
-
 						<div class="guide-entry">
 							<h4 id="guide-do-read-insights" class="run-in">Read INSIGHTS.</h4>
 							<p>→ <a href="#guide-qs-insights"><em>Read INSIGHTS</em></a>.</p>
@@ -1259,7 +1251,6 @@
 							<h3 id="guide-do-help">Understand <em>Ilya</em> and get help</h3>
 						</div>
 						<GuideScreenLinks parent="guide-do-help" {language} variant="index" />
-
 
 						<div class="guide-entry">
 							<!-- [CHECK AT FREEZE] -->
@@ -1362,7 +1353,7 @@
 						<p>Extending <em>Ilya</em>’s future scholarly reach might include improved accessibility features, or reverse-engineering how other Russian lyric authorities arrive at their signature transcriptions, to offer comparative transcriptions “in the style of” Russian lyric diction greats whose output differs from Grayson. The hope is not to assert Grayson’s superiority over older models, but rather to use direct comparison to highlight points of divergence in transcription, allowing users to register the phonological issues that matter most. <em>Ilya</em> could be the model template for a series of robust next-gen transcription apps centring sung Arabic, English, Finnish, French, German, Italian, Korean, Mandarin, Spanish, Swedish, or Swahili. Because <em>Ilya</em> is free and open source, the improvements it will undergo are limited only by the interest of its users and their ability to enhance <em>Ilya</em> with meaningful modernizations over time.</p>
 
 						<!-- The forecast philosophy (Dann's copy, 2026-07-12): the
-							     statement of what the Markup page is and is not. Its own findable
+							     statement of what the MELODY page is and is not. Its own findable
 							     heading, per Dann. FR flagged for the deferred calibration-UI
 							     French pass. -->
 							<h4 id="guide-markup-forecast">What INSIGHTS forecasts</h4>
@@ -1589,10 +1580,10 @@
 	/* Lane 132. A How do I… or Why entry is a heading for screen readers and the table of contents, shown run-in:
 	   its bold title, with Dann's ratified closing period, leads straight into its paragraph. */
 	:global(.reading-inner .guide-entry) {
-		font-family: var(--font-serif, 'Source Serif 4', serif);
+		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		line-height: 1.75;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 		margin: 0 0 1.25rem 0;
 	}
 	/* Written with .main-content so it outranks the GUIDE's h4 landmark size in +page.svelte; the title keeps the
@@ -1620,7 +1611,7 @@
 		display: grid;
 		grid-template-columns: max-content 1fr;
 		gap: 0.5rem 1.25rem;
-		font-family: var(--font-serif, 'Source Serif 4', serif);
+		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		line-height: 1.6;
 		margin: 0 0 1.5rem 0;
@@ -1628,10 +1619,10 @@
 	:global(.reading-inner dl.guide-map dt) {
 		font-weight: 600;
 	}
-	/* Lane 134: each number matches a marker on the "Where things live" picture (Dann's ruling, lane 134). */
+	/* Each number matches a marker on the "Where things live" picture (Dann's ruling). */
 	:global(.reading-inner dl.guide-map .map-num) {
 		display: inline-block; min-width: 1.4em; height: 1.4em; margin-right: 0.5em; border-radius: 50%; text-align: center; vertical-align: 0.1em;
-		background: var(--ink-primary); color: var(--paper-light); font: 700 0.75em/1.4em var(--font-sans, 'Source Sans 3', sans-serif);
+		background: var(--ink-primary); color: var(--paper-light); font: 700 0.75em/1.4em var(--font-sans);
 	}
 	:global(.reading-inner dl.guide-map dd) {
 		margin: 0;

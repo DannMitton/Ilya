@@ -25,7 +25,7 @@
  * `capture-file.test.ts` checks that.
  */
 import type { CaptureOutcome, Picker } from './analyze';
-import type { ExtractTrace } from './extract';
+import type { ExtractTrace } from './extraction';
 
 export function captureFileEnabled(): boolean {
 	if (!__ILYA_RECORDER__ || typeof location === 'undefined') return false;
@@ -101,7 +101,7 @@ export interface CaptureRecord {
 	sampleRate: number;
 	/** Seconds trimmed from each end of the sweep before this buffer. */
 	trimS: number;
-	/** Which picker made the reading (`?measure=open` selects `open`, `?measure=shipped` selects `shipped`, and anything else, no `measure` included, selects `path`: `chart/measure-switch.ts`), from N.200 Step 3. */
+	/** Which picker made the reading (`?measure=open` selects `open`, `?measure=shipped` selects `shipped`, and anything else, no `measure` included, selects `path`: `measure-switch.ts`), from N.200 Step 3. */
 	picker?: Picker;
 	/** Milliseconds `runCapture` took on this take, whole, for every picker (N.200 path picker, Step 4). Set by `live.ts`; absent from a record made elsewhere. */
 	analysisMs?: number;
@@ -110,7 +110,7 @@ export interface CaptureRecord {
 }
 
 /** What the panel holds for one take: the two files. */
-export interface HeldTake { base: string; wav: Uint8Array; json: string }
+interface HeldTake { base: string; wav: Uint8Array; json: string }
 
 const held: HeldTake[] = [];
 let savedCount = 0;
@@ -170,7 +170,7 @@ export function heldZip(): Uint8Array {
 }
 
 /** One download, called from the Save button's tap. Returns how many takes it holds. */
-export function saveAllCaptures(): number {
+function saveAllCaptures(): number {
 	if (!held.length) return 0;
 	const stamp = new Date().toISOString().replace(/[:.]/g, '-');
 	const url = URL.createObjectURL(new Blob([heldZip() as BlobPart], { type: 'application/zip' }));

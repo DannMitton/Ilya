@@ -1,5 +1,5 @@
 /**
- * fallback-song.test.ts: the one-song fallback keeps the WHOLE song (lane 185).
+ * fallback-song.test.ts: the one-song fallback keeps the WHOLE song.
  *
  * The fallback is what Ilya runs on while `ilya-library` cannot open. It had six keys and
  * wrote six fields, so POEM and every field added since step 0 were dropped and the save

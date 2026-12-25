@@ -1,5 +1,5 @@
 /**
- * Lane 83: an extender is drawn from what the page draws, never from where the
+ * An extender is drawn from what the page draws, never from where the
  * words came (Dann, 2026-11-22 04:49). The file loop in `renderAnalyzedStaff`
  * that decides a melisma reads `cyrPreview ?? syllable.text`, the same
  * expression the underlay and the singer's own loop read.
@@ -9,27 +9,20 @@
  */
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser } from './musicxml-parser';
-import { parseXml } from './mini-xml.test-support';
+import { fixtureText, scoreFromText } from './mini-xml.test-support';
 import { analyzeScore } from './overlay-engine';
-import { prepareSmuflFont } from './smufl-metadata';
+import { maestro } from './notation-fonts.test-support';
 import { renderSystemSlice } from './page-layout';
 import type { ParsedScore } from './types';
 
-const fonts = new URL('../../../apps/web/static/fonts/', import.meta.url);
-const readJson = (p: string): unknown => JSON.parse(readFileSync(new URL(p, fonts), 'utf8'));
-const maestro = prepareSmuflFont(readJson('finale-maestro/FinaleMaestro.json'), prepareSmuflFont(readJson('bravura/bravura_metadata.json')));
 const OPTS = { font: maestro, fontFamily: 'Finale Maestro', lineGap: 12, staffMidY: 60 };
 
-async function parseXmlText(xml: string): Promise<ParsedScore> {
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document } as never)).score;
-}
-const gap = (): Promise<ParsedScore> => parseXmlText(readFileSync(new URL('./fixtures/underlay-gap.musicxml', import.meta.url), 'utf8'));
+const gap = (): Promise<ParsedScore> => scoreFromText(fixtureText('underlay-gap.musicxml'));
 const tchaikovsky = (): Promise<ParsedScore> =>
-	parseXmlText(readFileSync(new URL('../../../docs/sessions/measure-phase1_r1_2026-10-02/tchaikovsky-op38-3-voice.musicxml', import.meta.url), 'utf8'));
+	scoreFromText(readFileSync(new URL('../../../docs/sessions/measure-phase1_r1_2026-10-02/tchaikovsky-op38-3-voice.musicxml', import.meta.url), 'utf8'));
 const draw = (s: ParsedScore, extra: Record<string, unknown> = {}): string => {
 	const a = analyzeScore(s, { fR1: {} }, () => undefined, { generatedAt: '2026-10-20T00:00:00.000Z' });
-	return renderSystemSlice(s, a, { ...OPTS, ...extra }, 0, s.measures.length - 1, { finalBarline: true });
+	return renderSystemSlice(s, a, { ...OPTS, ...extra }, 0, s.measures.length - 1, { finalBarline: true }).svg;
 };
 const extenders = (svg: string): string[] => [...svg.matchAll(/data-extender="([^"]*)"/g)].map((m) => m[1]);
 const notes = (s: ParsedScore): string[] => s.vocalLine.filter((e) => e.type === 'note').map((e) => e.id);

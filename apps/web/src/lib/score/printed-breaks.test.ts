@@ -9,17 +9,17 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
-import { MusicXmlScoreParser, type ParsedScore } from '@ilya/score-parser';
+import type { ParsedScore } from '@ilya/score-parser';
 import { processText } from '$lib/pipeline';
 import { loadShippedDictionary } from '$lib/shipped-dictionary.support';
 import type { LineData } from '$lib/types';
-import { parseXml } from './ingestion/mini-dom';
+import { musicxmlParser } from './ingestion/parse-score.support';
 import { findCliticFolds, isCliticSeated, seatCliticFolds } from './clitic-seat';
 import { buildSlotQueue, drawPairings, placeSyllable, refreshPairings, type PairingMap } from './pairings';
 import { rawSlotOf, slotsAsPrinted } from './printed-breaks';
 import { rekeySeatsToLines, seatScoreWords } from './score-seat';
 import { wordLineText, wordScoreFor } from './word-line';
-import { cleanForAlignment, collectScoreWords, scoreWordsText } from './vowel-resolver';
+import { cleanForAlignment, collectScoreWords, scoreWordsText } from './score-words';
 
 const ROOT = execFileSync('git', ['rev-parse', '--show-toplevel']).toString().trim();
 const FIXTURES = 'apps/web/src/lib/score/ingestion/fixtures';
@@ -32,8 +32,8 @@ const TCHAIKOVSKY = `${FIXTURES}/tchaikovsky-op38-3-voice.musicxml`;
 beforeAll(() => void loadShippedDictionary(), 60_000);
 
 async function load(file: string): Promise<ParsedScore> {
-	const data = parseXml(readFileSync(join(ROOT, file), 'utf8')) as unknown as Document;
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data, sourcePath: file })).score;
+	const data = readFileSync(join(ROOT, file), 'utf8');
+	return (await musicxmlParser.parse({ format: 'musicxml', data, sourcePath: file })).score;
 }
 
 /** What `+page.svelte` seats when the score arrives. */
@@ -164,7 +164,7 @@ it('breaks a later verse where the score breaks it', async () => {
 			.map(([syllabic, text], i) => `<lyric number="${i + 1}"><syllabic>${syllabic}</syllabic><text>${text}</text></lyric>`)
 			.join('')}</note>`;
 	const xml = `<?xml version="1.0"?><score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Voice</part-name></score-part></part-list><part id="P1"><measure number="1"><attributes><divisions>4</divisions><key><fifths>0</fifths></key><time><beats>3</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>${note('E', ['begin', 'го'], ['begin', 'по'])}${note('F', ['middle', 'ло'], ['middle', 'кры'])}${note('G', ['end', 'ва'], ['end', 'ла'])}</measure></part></score-partwise>`;
-	const { score } = await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: 'two-verses.musicxml' });
+	const { score } = await musicxmlParser.parse({ format: 'musicxml', data: xml, sourcePath: 'two-verses.musicxml' });
 	const line = wordScoreFor(score, '', {});
 	const lines = processText(wordLineText(line));
 	const queue = buildSlotQueue(lines);

@@ -22,20 +22,29 @@
  * Agrees with: `render-score.ts` (the derived id form and the printed order),
  * `melody/melody-pages.ts` and `analysis/sung-reading.ts` (the same mirrored ids).
  */
-import { renderScoreOf, sungVerseNumbers, sungVersesByBar, type AnalyzedScore, type ParsedScore, type ParseWarning, type RenderScore } from '@ilya/score-parser';
+import {
+	renderScoreOf,
+	sourceIdOf,
+	derivedId,
+	sungVerseNumbers,
+	sungVersesByBar,
+	versePlaceOf,
+	type AnalyzedScore,
+	type ParsedScore,
+	type ParseWarning,
+	type RenderScore,
+	type UnderlayChannels,
+} from '@ilya/score-parser';
 import { type PairingMap, type Slot } from './pairings';
-import { collectScoreWords, scoreWordsText, type CarriedWord, type ScoreWithUnseatedWords, type ScoreWord } from './vowel-resolver';
-
-const LATER = /~v(\d+)/;
+import { slotKey } from './slot-queue';
+import { collectScoreWords, scoreWordsText, type ScoreWord } from './score-words';
+import type { CarriedWord, ScoreWithUnseatedWords } from './unseated-words';
 
 /** The verse place an event id names: k for `<id>~v<k>`, else 1. */
-export function placeOf(id: string): number {
-	const k = LATER.exec(id)?.[1];
-	return k ? Number(k) : 1;
-}
+export const placeOf = (id: string): number => versePlaceOf(id) ?? 1;
 
-/** The notated note an event id names. */
-export const bareId = (id: string): string => id.replace(LATER, '');
+/** Whether an id names a later verse's copy of a note. */
+const isLater = (id: string): boolean => versePlaceOf(id) !== undefined;
 
 /** The derived ids of a render score whose words are verse 1's, printed once: a refrain's copies, and a second ending of one line. */
 export function mirroredIds(parsed: ParsedScore, render: RenderScore): ReadonlySet<string> {
@@ -43,7 +52,7 @@ export function mirroredIds(parsed: ParsedScore, render: RenderScore): ReadonlyS
 	const once = barsOfOneLine(parsed);
 	const out = new Set<string>(render.liveVerse1Ids);
 	for (const ev of render.score.vocalLine) {
-		if (LATER.test(ev.id) && once.has(render.bars[ev.measureIndex].source)) out.add(ev.id);
+		if (isLater(ev.id) && once.has(render.bars[ev.measureIndex].source)) out.add(ev.id);
 	}
 	return out;
 }
@@ -73,7 +82,7 @@ function build(parsed: ParsedScore): ParsedScore {
 	const vocalLine = render.score.vocalLine.flatMap((ev) => {
 		if (!mirrored.has(ev.id)) return [ev];
 		// A second ending of one line is printed as a later pass only, so its first copy stands here under the notated id.
-		return render.liveVerse1Ids.has(ev.id) && !printed.has(bareId(ev.id)) ? [{ ...ev, id: bareId(ev.id) }] : [];
+		return render.liveVerse1Ids.has(ev.id) && !printed.has(sourceIdOf(ev.id)) ? [{ ...ev, id: sourceIdOf(ev.id) }] : [];
 	});
 	const line: ScoreWithUnseatedWords = { ...render.score, vocalLine };
 	if (line.unseatedWords) line.unseatedWords = movedPast(line.unseatedWords, line);
@@ -135,7 +144,7 @@ export function wordScoreFor(parsed: ParsedScore, lyrics: string, pairings: Pair
 	const line = wordLine(parsed);
 	if (line === parsed) return parsed;
 	const placed = Object.keys(pairings);
-	if (placed.some((id) => LATER.test(id))) return line;
+	if (placed.some(isLater)) return line;
 	if (lyrics.trim() === '') return placed.length === 0 ? line : parsed;
 	const first = count(scoreWordsText(collectScoreWords(parsed, 1)));
 	const all = count(wordLineText(line));
@@ -144,10 +153,10 @@ export function wordScoreFor(parsed: ParsedScore, lyrics: string, pairings: Pair
 
 /** The parser's extender notes with each later verse's copy that begins no syllable: the print's line is one line for them all. */
 export function withLaterExtenders(warnings: readonly ParseWarning[], line: ParsedScore): readonly ParseWarning[] {
-	const at = warnings.findIndex((w) => w.code === 'extender-notes');
-	const ids = new Set(at < 0 ? [] : warnings[at].eventIds);
-	const more = line.vocalLine.filter((ev) => LATER.test(ev.id) && !ev.syllable && ids.has(bareId(ev.id))).map((ev) => ev.id);
-	return more.length === 0 ? warnings : warnings.map((w, i) => (i === at ? { ...w, eventIds: [...ids, ...more] } : w));
+	const printed = warnings.find((w) => w.code === 'extender-notes');
+	const ids = new Set(printed?.eventIds);
+	const more = line.vocalLine.filter((ev) => isLater(ev.id) && !ev.syllable && ids.has(sourceIdOf(ev.id))).map((ev) => ev.id);
+	return more.length === 0 ? warnings : warnings.map((w) => (w === printed ? { ...printed, eventIds: [...ids, ...more] } : w));
 }
 
 /** The ids of one verse, in the order they are sung. */
@@ -162,11 +171,10 @@ export const placesOf = (ids: readonly string[]): number[] => [...new Set(ids.ma
  * where nothing of this verse is placed.
  */
 export function slotsOfPlace(slots: readonly Slot[], pairings: PairingMap, place: number): readonly Slot[] {
-	const key = (o: Slot['origin']) => `${o.lineIndex}-${o.wordIndex}-${o.slotIndex}`;
 	const at = new Map<string, number>();
-	for (const [id, p] of Object.entries(pairings)) if (p.kind === 'syllable') at.set(key(p.origin), placeOf(id));
+	for (const [id, p] of Object.entries(pairings)) if (p.kind === 'syllable') at.set(slotKey(p.origin), placeOf(id));
 	if (![...at.values()].some((k) => k > 1) || ![...at.values()].includes(place)) return slots;
-	const own = slots.map((s) => at.get(key(s.origin)));
+	const own = slots.map((s) => at.get(slotKey(s.origin)));
 	const after = [...own];
 	for (let i = after.length - 2; i >= 0; i--) after[i] ??= after[i + 1];
 	let before: number | undefined;
@@ -176,28 +184,25 @@ export function slotsOfPlace(slots: readonly Slot[], pairings: PairingMap, place
 	});
 }
 
-/** The channels a Loupe drawing reads by note id. */
-export interface Channels {
-	ipaPreview?: Record<string, string>;
-	cyrPreview?: Record<string, string>;
-	withheldIpa?: ReadonlySet<string>;
-	sylTypePreview?: Record<string, 'whole' | 'start' | 'middle' | 'end'>;
-	melismaPreview?: ReadonlySet<string>;
-	events?: AnalyzedScore['events'];
-}
-
 /**
- * The pages' channels as one verse's notated bar carries them: the verse's own
+ * The pages' channels and events as one verse's notated bar carries them: the verse's own
  * entries under the notated ids. Handed to the Loupe, whose bar is the notated one.
  */
-export function channelsOfPlace(c: Channels, place: number): Channels {
-	const suffix = `~v${place}`;
-	const record = <T,>(from: Record<string, T> | undefined): Record<string, T> | undefined =>
-		from && Object.fromEntries(Object.entries(from).filter(([id]) => id.endsWith(suffix)).map(([id, v]) => [bareId(id), v]));
-	const set = (from: ReadonlySet<string> | undefined) => from && new Set([...from].filter((id) => id.endsWith(suffix)).map(bareId));
-	const events = record(c.events);
-	for (const id in events) events[id] = { ...events[id], eventId: id };
-	return { events, ipaPreview: record(c.ipaPreview), cyrPreview: record(c.cyrPreview), withheldIpa: set(c.withheldIpa), sylTypePreview: record(c.sylTypePreview), melismaPreview: set(c.melismaPreview) };
+export function channelsOfPlace(c: UnderlayChannels, events: AnalyzedScore['events'], place: number): { channels: UnderlayChannels; events: AnalyzedScore['events'] } {
+	const own = (id: string): boolean => versePlaceOf(id) === place;
+	const record = <T,>(from: Record<string, T>): Record<string, T> =>
+		Object.fromEntries(Object.entries(from).filter(([id]) => own(id)).map(([id, v]) => [sourceIdOf(id), v]));
+	const set = (from: ReadonlySet<string> | undefined) => from && new Set([...from].filter(own).map(sourceIdOf));
+	return {
+		events: Object.fromEntries(Object.entries(record(events)).map(([id, ev]) => [id, { ...ev, eventId: id }])),
+		channels: {
+			ipaPreview: c.ipaPreview && record(c.ipaPreview),
+			cyrPreview: c.cyrPreview && record(c.cyrPreview),
+			withheldIpa: set(c.withheldIpa),
+			sylTypePreview: c.sylTypePreview && record(c.sylTypePreview),
+			melismaPreview: set(c.melismaPreview),
+		},
+	};
 }
 
 /**
@@ -209,8 +214,8 @@ export function pairingsOfPlace(map: PairingMap, place: number, ids: ReadonlySet
 	if (place <= 1) return map;
 	const out: PairingMap = {};
 	for (const [id, p] of Object.entries(map)) {
-		if (placeOf(id) === place) out[bareId(id)] = p;
-		else out[!LATER.test(id) && ids.has(`${id}~v${place}`) ? `${id}~v1` : id] = p;
+		if (placeOf(id) === place) out[sourceIdOf(id)] = p;
+		else out[!isLater(id) && ids.has(derivedId(id, place)) ? derivedId(id, 1) : id] = p;
 	}
 	return out;
 }

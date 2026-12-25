@@ -13,14 +13,13 @@
  * reported to exhaust memory, onnxruntime issue 26827). QUEUE row 102 had
  * dropped the plain pair when nothing named it.
  *
- * THE COPIES ARE GENERATED, NEVER EDITED, AND NEVER COMMITTED, for
- * copy-pdfjs-wasm.mjs's reason: `static/omr/` is git-ignored, and the
- * lockfile's onnxruntime-web is the source of truth for these bytes.
+ * THE COPIES ARE GENERATED, NEVER EDITED, AND NEVER COMMITTED: a committed
+ * copy could drift from the version the lockfile pins. `static/omr/` is git-ignored.
  *
- * IT FAILS LOUDLY, for copy-pdfjs-wasm.mjs's reason: a missing file here is a
+ * IT FAILS LOUDLY: a missing file here is a
  * scan that cannot be read, in a build that otherwise looks healthy.
  */
-import { copyFileSync, existsSync, mkdirSync, realpathSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, realpathSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -30,7 +29,7 @@ const fail = (why) => {
 };
 
 // The files are homr-web's onnxruntime-web. The app's own (for the time
-// signature reader, `src/lib/omr/metre-model.ts`) is pinned to the same
+// signature reader, `src/lib/omr/metre/metre-model.ts`) is pinned to the same
 // version, so these files serve both. They are looked for beside homr-web's
 // real folder (pnpm's layout) and inside it (npm's
 // layout when not hoisted). Neither package exports its package.json, so the
@@ -54,6 +53,7 @@ const FILES = [
 	'ort-wasm-simd-threaded.wasm',
 ];
 
+rmSync(DEST, { recursive: true, force: true }); // so a file a past version copied is not served for ever
 mkdirSync(DEST, { recursive: true });
 for (const name of FILES) {
 	try {

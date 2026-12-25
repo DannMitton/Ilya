@@ -4,7 +4,8 @@
  * with a reason. Measured through the app's own path (`french-gloss-repertoire.measure.ts`).
  */
 import { beforeAll, describe, expect, it } from 'vitest';
-import { loadRealDictionary, measureRepertoire, type RepertoireMeasure } from './french-gloss-repertoire.measure';
+import { measureRepertoire, type RepertoireMeasure } from './french-gloss-repertoire.measure';
+import { loadWholeDictionary } from './shipped-dictionary.support';
 
 /** Page blanks that stay, each with its reason (desk to review with Dann). */
 const PAGE_EXCEPTIONS: Record<string, string> = {
@@ -14,7 +15,7 @@ const PAGE_EXCEPTIONS: Record<string, string> = {
 
 let m: RepertoireMeasure;
 beforeAll(() => {
-	loadRealDictionary();
+	loadWholeDictionary();
 	m = measureRepertoire();
 }, 120_000);
 

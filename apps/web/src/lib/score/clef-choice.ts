@@ -18,14 +18,14 @@
  * that same rule: the renderer's clef rule, which is treble for a line that
  * fits the range as printed (a decision, row 144's report says so).
  *
- * A MAN'S VOICE TYPE WITH NO RANGE (lane 180, 2026-12-21; NOT YET RULED, Dann's to rule). With no range typed,
+ * A MAN'S VOICE TYPE WITH NO RANGE (2026-12-21; NOT YET RULED, Dann's to rule). With no range typed,
  * a plain treble line was read as written for every voice, so a baritone with a voice type and no range read
  * Tchaikovsky op. 38 no. 3 at B3 to E5, an octave above where he sings it. A tenor, baritone, bass-baritone, or
  * bass voice type now asks for the line an octave lower, the convention for a man singing from a treble part
  * (the countertenor sings it as written). A typed range still decides wherever there is one, and the singer's
  * choice still overrides both. `basis` says which one asked, so the octave line names it.
  *
- * A SONG THAT CHANGES CLEF (lane 195, 2026-12-24) is answered clef by clef. In the vocal score of *Sadko*, the Varangian
+ * A SONG THAT CHANGES CLEF is answered clef by clef. In the vocal score of *Sadko*, the Varangian
  * Guest's aria stands in bass clef and the chorus after it in treble; one answer for the whole line read the aria an octave
  * low because the chorus needed it. Each clef's notes now go through the table on their own, `byBar` gives each bar its
  * octave where the answers differ, and the line is drawn in the clef that holds the most notes.
@@ -146,6 +146,24 @@ function readingUnderOneClef(parsed: ParsedScore | null | undefined, range: Rang
 	return { shift: source === 'treble' ? -1 : 0, suggestedShift, clef: 'bass', shown, basis };
 }
 
+export interface SingersReading extends ClefReading {
+	/** The score at the octave it is read at; `parsed` itself where nothing shifts it. */
+	printedReading: ParsedScore | null;
+	/** Row 47's quiet line, shown wherever a shift WOULD apply (Dann, 2026-10-08): which way, whether it is applied, and what asked for it. */
+	octaveLine: { shift: -1 | 1; applied: boolean; basis: ClefReading['basis']; part?: OctavePart } | null;
+}
+
+/** The score as the singer reads it, for every page that draws or measures it: MELODY and INSIGHTS both start here. Non-destructive. */
+export function singersReading(parsed: ParsedScore | null, range: Range, reading: OctaveReading | null, voiceType?: string): SingersReading {
+	const clef = readingClef(parsed, range, reading, voiceType);
+	const { shift, suggestedShift, basis, byBar, part } = clef;
+	return {
+		...clef,
+		printedReading: parsed && shift !== 0 ? shiftVocalOctave(parsed, byBar ?? shift) : parsed,
+		octaveLine: suggestedShift === 0 ? null : { shift: suggestedShift < 0 ? -1 : 1, applied: shift !== 0, basis, ...(part ? { part } : {}) },
+	};
+}
+
 export interface ClefOptions {
 	/** The choices to offer, in menu order. */
 	options: ClefChoice[];
@@ -159,8 +177,7 @@ export interface ClefOptions {
  * your range" is offered when the stored value is not `null` and there is a range (or a
  * voice type that asks for the octave) to read for, and when `null`'s own drawing
  * matches none of the others (so the select can say what is in force). With neither,
- * its words name a range the singer never gave, and it draws what "As written" does
- * (lane 201).
+ * its words name a range the singer never gave, and it draws what "As written" does.
  */
 export function clefOptions(parsed: ParsedScore | null | undefined, range: Range, stored: OctaveReading | null, voiceType?: string): ClefOptions {
 	if (!parsed) return { options: ['as-written'], current: 'as-written' };
@@ -171,10 +188,15 @@ export function clefOptions(parsed: ParsedScore | null | undefined, range: Range
 	};
 	const candidates: OctaveReading[] = source === null ? ['as-written'] : ['ottava', 'bass', 'as-written'];
 	// Equal drawings collapse onto "As written", else onto the first of them.
-	const kept = candidates.filter((c) => c === 'as-written' || !candidates.some((o) => o !== c && drawing(o) === drawing(c) && (o === 'as-written' || candidates.indexOf(o) < candidates.indexOf(c))));
+	const speaksFor = (c: OctaveReading): OctaveReading | undefined => {
+		const same = candidates.filter((o) => drawing(o) === drawing(c));
+		return same.includes('as-written') ? 'as-written' : same[0];
+	};
+	const kept = candidates.filter((c) => speaksFor(c) === c);
 	const equivalent = (r: OctaveReading | null): ClefChoice | null => kept.find((k) => drawing(k) === drawing(r)) ?? null;
 	const inForce = equivalent(stored) ?? 'range';
-	const readsForSinger = range !== undefined || readingClef(parsed, range, null, voiceType).basis === 'voiceType' || equivalent(null) === null;
-	const options: ClefChoice[] = [...((stored !== null && readsForSinger) || inForce === 'range' ? (['range'] as const) : []), ...kept];
-	return { options, current: inForce };
+	const readsForSinger =
+		range !== undefined || readingClef(parsed, range, null, voiceType).basis === 'voiceType' || equivalent(null) === null;
+	const offersRange = inForce === 'range' || (stored !== null && readsForSinger);
+	return { options: offersRange ? ['range', ...kept] : kept, current: inForce };
 }

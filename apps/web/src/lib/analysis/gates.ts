@@ -2,7 +2,7 @@
  * N.173, the gates: what the watch band says, and what it leaves to the staff.
  *
  * Source: `docs/sessions/draft-curation-rules_r1_2026-09-24.md`, "Revision r4
- * … THE GATES" (ruled 2026-09-28 16:28: ONE set of gates serves Markup's box
+ * … THE GATES" (ruled 2026-09-28 16:28: ONE set of gates serves MELODY's box
  * and Insights) as amended by "Revision r5" (Dann, 20:22 and 20:24): the box
  * is not a data dump; it points out what may need coaching and lets accurate
  * but unhelpful facts pass unsaid. Briefs:
@@ -13,20 +13,20 @@
  *   1. The piece fits. If not, the box leads with the transposition, and no
  *      list of notes follows (curation rule 2, Dann's wording).
  *   2. There is something real to offer: a sourced thing to try, or a rare
- *      interaction worth noticing (rules 4 and 5). STRICT (r5): a place whose
+ *      interaction worth noticing (rules 4 and 5). STRICT: a place whose
  *      kind has no sourced advice in Ilya yet is not said.
  *   3. The stakes clear a threshold: the size of the demand for this singer
  *      times its musical weight (rule 7, the six demands of 2026-09-24 23:48).
- *      Weight ranks advice; it never earns a line on its own (r5).
+ *      Weight ranks advice; it never earns a line on its own.
  *   4. Patterns fold: the same vowel on the same pitch is one entry naming
  *      every bar (rule 6; Dann 2026-09-25 02:44).
  *   5. Silence is the default: nothing passes, nothing prints (rule 10).
- * r4's page limit is withdrawn (r5): no count per page or per song. A song
+ * r4's page limit is withdrawn: no count per page or per song. A song
  * may carry none, or several on a page.
  * The survivors print in performance order (`PRODUCT.md`, "COMMENTS APPEAR IN
  * THE ORDER THE SINGER MEETS THEM": select by stakes, show in order).
  *
- * Pure and framework-free. Markup's box and Insights both call it: Insights
+ * Pure and framework-free. MELODY's box and Insights both call it: Insights
  * groups its findings from the entries that passed (`gatedWatchList`,
  * `insights.ts`, the 2026-10-02 build of QUEUE row 7), so the two documents
  * cannot disagree about what is worth saying.
@@ -45,8 +45,10 @@ import {
 	type VocalLineEvent,
 	type VoiceProfileSnapshot,
 } from '@ilya/score-parser';
+import { fill } from '$lib/phrasing';
 import { t, type Language } from '$lib/i18n';
-import { isRare, watchEntryLine, WATCH_OPENERS, type WatchEntry, type WatchKind, type WatchList, type WatchOpener } from './watchlist';
+import { isRare, type WatchEntry, type WatchKind, type WatchList } from './watchlist';
+import { watchEntryLine, WATCH_OPENERS, type WatchOpener } from './watch-copy';
 import { placeholderCommentSentence } from './placeholder-line';
 
 // ── The numbers ──────────────────────────────────────────────────────
@@ -64,7 +66,7 @@ export const GATE_DEFAULTS = {
 	/**
 	 * A leap, for the transition demand: a minor sixth. Ruled by Dann
 	 * 2026-09-23 00:27: "a 'large' or 'wide' leap is a minor sixth or greater"
-	 * (`method-leaps_r1_2026-09-22.md:254`). It was a fifth, a build default.
+	 * (`method-leaps_r1_2026-09-22.md`). It was a fifth, a build default.
 	 * Insights' `COMMENT_DEFAULTS.leapSemitones` carries the same value, so the
 	 * two documents agree. It is written twice because `analysis/` may not
 	 * import `insights/` (`scripts/ratchets.mjs`); change both together.
@@ -73,8 +75,7 @@ export const GATE_DEFAULTS = {
 	/** DESK DEFAULT: the range-edge demand fires within this many semitones of the declared top or bottom. */
 	rangeEdgeSemitones: 1,
 	/**
-	 * Gate 2's rare path (DESK DEFAULT, `STATE.md` 2026-09-29 00:25; brief
-	 * `brief-code-insights-uses-the-gates_r1_2026-09-30.md`): a kind rare in this
+	 * Gate 2's rare path (DESK DEFAULT, `STATE.md` 2026-09-29 00:25): a kind rare in this
 	 * score earns a line only if it carries a notable sentence, one that says why
 	 * it matters (`PRODUCT.md`, "What Ilya is for, and why a data dump defeats it").
 	 * The sentence is read from here, by kind. EMPTY FOR EVERY KIND TODAY, so
@@ -196,7 +197,7 @@ function weightsById(notes: readonly NoteCondition[]): Map<string, { note: NoteC
 // ── The gates ────────────────────────────────────────────────────────
 
 /**
- * Gate 2, strict (r5): a sourced thing to try (`advice-resolver.ts`, today
+ * Gate 2, strict: a sourced thing to try (`advice-resolver.ts`, today
  * the crossing and the three exposed hazards), or a kind rare in this score
  * that carries a notable sentence (`GATE_DEFAULTS.notableRare`, empty today, so
  * the rare path is silent). Nothing else: weight is not an offer, so a climax
@@ -284,31 +285,30 @@ export function applyGates(input: GateInput): GateResult {
 	return result;
 }
 
+/** The watch kinds computed from a vowel's fR1 (`overlay-engine.ts`); range, passaggio, and sustain are not. */
+const FROM_FR1: ReadonlySet<WatchKind> = new Set(['crossing', 'cover', 'tracking', 'turnover', 'timbre']);
+
 /**
  * The box's lines, in the order given. A folded entry names every bar: its
  * line is rendered at its anchor, then the singular lead every `watch.line.*`
  * template opens with (`watch.lead.one`) becomes the plural, the bars joined
  * by the language's own list ("3, 7, and 9"; « 3, 7 et 9 »). It drops the
  * word, since its bars may carry different words (gate 4).
- */
-/** The watch kinds computed from a vowel's fR1 (`overlay-engine.ts`); range, passaggio, and sustain are not. */
-const FROM_FR1: ReadonlySet<WatchKind> = new Set(['crossing', 'cover', 'tracking', 'turnover', 'timbre']);
-
-/**
+ *
  * `placeholderAt`: whether a note's fR1 is a placeholder (QUEUE row 69). A line
  * whose kinds read that fR1 says so in a sentence of its own after it.
- * `generic` (step 8): the voice has only placeholder values, so the sentence leaves out its remedy.
+ * `generic`: the voice has only placeholder values, so the sentence leaves out its remedy.
  */
 export function gatedLines(shown: readonly GatedEntry[], language: Language, placeholderAt?: (eventId: string) => boolean, generic = false): string[] {
 	const list = new Intl.ListFormat(language, { type: 'conjunction' });
 	const render = (g: GatedEntry, opener: WatchOpener) => {
 		if (g.bars.length < 2) return watchEntryLine(g.entry, language, opener);
 		const line = watchEntryLine({ ...g.entry, word: undefined }, language, opener);
-		const one = t('watch.lead.one', language).replace('{bar}', g.entry.bar);
-		return line.startsWith(one) ? t('watch.lead.many', language).replace('{bars}', list.format(g.bars)) + line.slice(one.length) : line;
+		const one = fill(t('watch.lead.one', language), { bar: g.entry.bar });
+		return line.startsWith(one) ? fill(t('watch.lead.many', language), { bars: list.format(g.bars) }) + line.slice(one.length) : line;
 	};
-	// No duplicate line (Dann's look, 2026-09-28), compared at one opener as
-	// `watchBandLines` compares; then the openers rotate as they do there.
+	// No duplicate line (Dann's look, 2026-09-28): the first, hardest one stays. They are compared at one opener, before the openers rotate,
+	// since two identical findings would otherwise differ by their opener and both print.
 	const seen = new Set<string>();
 	const unique = shown.filter((g) => {
 		const key = render(g, 2);
@@ -320,7 +320,7 @@ export function gatedLines(shown: readonly GatedEntry[], language: Language, pla
 	const flagged = (g: GatedEntry) => !!placeholderAt?.(g.entry.eventId) && g.entry.kinds.some((kind) => FROM_FR1.has(kind));
 	return unique.map((g) => {
 		const line = render(g, g.entry.advice ? WATCH_OPENERS[k++ % WATCH_OPENERS.length] : 2);
-		// Lane 162 (C9 retired): a voice-type view says it once, in its lede (C1).
+		// A voice-type view says it once, in its lede (C1).
 		return flagged(g) && !generic ? `${line} ${placeholderCommentSentence(g.entry.vowel, language)}` : line;
 	});
 }
@@ -328,7 +328,7 @@ export function gatedLines(shown: readonly GatedEntry[], language: Language, pla
 /**
  * The watch list as the gates left it: the entries that passed, with the
  * instances gate 4 folded into them, in the watch list's own order. Insights
- * groups its findings from this, so its page and Markup's box cannot disagree
+ * groups its findings from this, so its page and MELODY's box cannot disagree
  * about what is worth saying (Dann 2026-09-28 16:28, ONE set of gates).
  *
  * Gate 1 failing is the one case the rule differs: the box leads with the
@@ -343,7 +343,7 @@ export function gatedWatchList(watchList: WatchList, result: GateResult): WatchL
 	return { ...watchList, entries: watchList.entries.filter((e) => keep.has(e)) };
 }
 
-/** What Markup's box (and Insights) hands the gates: the analysis it already holds. */
+/** What MELODY's box (and Insights) hands the gates: the analysis it already holds. */
 export interface BandInput {
 	watchList: WatchList;
 	/** The performance-order score the analysis read. */

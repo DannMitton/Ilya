@@ -1,6 +1,6 @@
 <!--
-	THE PROGRESS LINE (lane 147; Dann 2026-12-14 05:46 UTC, "Named parts"). One pill for every wait, in named parts, in proportion. It began as
-	VOICE's take line (N.203 lane 59 Step 3), whose look it keeps exactly: Breathe, Sing, Shape, Fry for a vowel (2, 4, 2, 4). A score read gives
+	THE PROGRESS LINE (Dann 2026-12-14 05:46 UTC, "Named parts"). One pill for every wait, in named parts, in proportion. It began as
+	VOICE's take line, whose look it keeps exactly: Breathe, Sing, Shape, Fry for a vowel (2, 4, 2, 4). A score read gives
 	it one part per page up to six, and from seven pages one track with a tick at each page's edge (`ticks`); the dictionary's first load gives it
 	one part. It is presentational: it owns no clock and reads no state.
 
@@ -48,7 +48,7 @@
 		/** The root's class, for a caller's tests and styles: `take-line` for VOICE. */
 		kind?: string;
 		/**
-		 * A counted wait inside one part (lane 170, the test fry's three clicks): while that part is current, `count` dots sit directly above its
+		 * A counted wait inside one part (the test fry's three clicks): while that part is current, `count` dots sit directly above its
 		 * track, `lit` of them lit, and notches divide the track into `count` beats. Decorative: the cue carries the words.
 		 */
 		beats?: { part: string; count: number; lit: number };
@@ -107,7 +107,7 @@
 		position: relative;
 		min-width: 0;
 	}
-	/* Lane 170: the counted wait's dots, in the gap above the track (the wizard's column gap is 0.875rem), so nothing below moves. */
+	/* The counted wait's dots, in the gap above the track (the wizard's column gap is 0.875rem), so nothing below moves. */
 	.beats {
 		position: absolute;
 		left: 0;

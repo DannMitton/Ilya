@@ -4,19 +4,17 @@
  */
 import { test, expect, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
+import { addScore, openIlya } from './helpers';
 
 const FIXTURE = 'src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml';
 const row = (page: Page) => page.locator('.receipt-key');
 const ruler = (page: Page) => page.locator('[data-transposition-ribbon]');
 
 async function load(page: Page, { lang = 'en', fifths = 2, mode = true }: { lang?: 'en' | 'fr'; fifths?: number; mode?: boolean } = {}) {
-	await page.addInitScript((l) => localStorage.setItem('ilya:language', l), lang);
-	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await openIlya(page, { language: lang });
 	let xml = readFileSync(FIXTURE, 'utf8').replace('<fifths>2</fifths>', `<fifths>${fifths}</fifths>`);
 	if (!mode) xml = xml.replace(/<mode>.*?<\/mode>/g, '');
-	await page.locator('input[type="file"].hidden-input').setInputFiles({ name: 'sunless.musicxml', mimeType: 'application/xml', buffer: Buffer.from(xml) });
-	await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 20_000 });
+	await addScore(page, { name: 'sunless.musicxml', mimeType: 'application/xml', buffer: Buffer.from(xml) });
 }
 
 test('the row stands in INPUT under CLEF, PIECE carries no key line, and the way back is one press', async ({ page }) => {

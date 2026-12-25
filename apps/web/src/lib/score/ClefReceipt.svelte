@@ -3,7 +3,7 @@
 	 * THE CLEF RECEIPT (QUEUE row 127, ruled by Dann 2026-10-19 22:49 and 22:50; row 144,
 	 * 2026-10-20 03:15 and 03:44): one row in the Input band under the TEMPO receipt, a
 	 * native select, as text. It is the permanent home of the choice; the chip on
-	 * Markup's page 1 speaks once and the drawn clef brings the same choices back
+	 * MELODY's page 1 speaks once and the drawn clef brings the same choices back
 	 * (`ClefControls.svelte`). It shows on every song with a voice line, and offers the
 	 * choices `clefUi.menu` names for this song's printed clef. Every string is a
 	 * ratified one (`upload.ask.clef*`, `octave.*`).
@@ -37,7 +37,7 @@
 		align-items: center;
 		gap: 0.5rem;
 		min-height: 44px;
-		border-bottom: 1px solid rgba(26, 22, 18, 0.08);
+		border-bottom: 1px solid rgba(var(--ink-primary-rgb), 0.08);
 	}
 
 	.intake-receipt .tag {

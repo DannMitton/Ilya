@@ -203,18 +203,8 @@ describe('N.108 the open set migrates once', () => {
 });
 
 /**
- * N.108 increment 1a: THE RESET, AND THE MARK THAT MAKES IT HAPPEN ONCE.
- *
- * Ruled by Dann 2026-09-02 on his walk of `2c1cecf`: the migration "lands
- * every singer on the opening state once: drop the old set, write the empty
- * array, so nothing is open except the intake; keep the id mapping code for a
- * singer whose set is already new."
- *
- * `SectionSet.restore` is where the two branches meet, and it holds `$state`
- * and a `localStorage` write, neither of which this repository's `node`
- * environment has. What is testable is the READER: whether a stored value
- * announces itself as pre-1a or post-1a is the whole of the decision, and
- * `readStoredOpenSet` is that decision.
+ * The reset, and the mark that makes it happen once (Dann 2026-09-02): the migration "lands every singer on the opening state
+ * once". Whether a stored value announces itself as old or new is the whole of the decision, and `readStoredOpenSet` makes it.
  */
 describe('N.108 increment 1a the stored shape says who wrote it', () => {
 	it('reads a bare array as version 1, which is every build before 1a', () => {
@@ -370,27 +360,29 @@ describe('N.201 the version 3 set is carried, never reset', () => {
 	});
 });
 
+const KEY = 'ilya:openStations';
+const make = (open: string[], exclusive: boolean) => {
+	const set = new SectionSet({ open, storageKey: KEY, unpersisted: UNPERSISTED_STATIONS });
+	set.exclusive = exclusive;
+	return set;
+};
+
+/** A `localStorage` in memory, set on the page's global, with what it holds. */
+function stub(): Map<string, string> {
+	const store = new Map<string, string>();
+	(globalThis as { localStorage?: unknown }).localStorage = {
+		getItem: (k: string) => store.get(k) ?? null,
+		setItem: (k: string, v: string) => void store.set(k, v),
+	};
+	return store;
+}
+
 /* `SectionSet` itself. Its header says vitest's `node` environment has no
    `$state` and no `localStorage`; the module compiles in server mode, where
    `$state` is a plain assignment and `#write` swallows the missing storage,
    so the class runs here. The localStorage double below lets the writes be
    read back. */
 describe('N.201 SectionSet: reveal, fold, restore', () => {
-	function stub() {
-		const store = new Map<string, string>();
-		(globalThis as { localStorage?: unknown }).localStorage = {
-			getItem: (k: string) => store.get(k) ?? null,
-			setItem: (k: string, v: string) => void store.set(k, v),
-		};
-		return store;
-	}
-	const KEY = 'ilya:openStations';
-	const make = (open: string[], exclusive: boolean) => {
-		const set = new SectionSet({ open, storageKey: KEY, unpersisted: UNPERSISTED_STATIONS });
-		set.exclusive = exclusive;
-		return set;
-	};
-
 	it('reveal opens a closed id and does nothing to an open one', () => {
 		const store = stub();
 		const set = make(['input'], false);
@@ -489,23 +481,9 @@ describe('N.201 REPERTOIRE on arrival', () => {
 	});
 });
 
-/* N.203 lane 61, Step 1: the VOICE pane's two stations open in place, closed on arrival, never stored open, and on a phone one at a time across
+/* The VOICE pane's two stations open in place, closed on arrival, never stored open, and on a phone one at a time across
    the whole station tier (so opening one shuts the other, and NOTATION). The ruled behaviour (brief r3, Step 1). */
 describe('N.203 lane 61: the two VOICE stations', () => {
-	const KEY = 'ilya:openStations';
-	const stub = () => {
-		const store = new Map<string, string>();
-		(globalThis as { localStorage?: unknown }).localStorage = {
-			getItem: (k: string) => store.get(k) ?? null,
-			setItem: (k: string, v: string) => void store.set(k, v),
-		};
-		return store;
-	};
-	const make = (open: string[], exclusive: boolean) => {
-		const set = new SectionSet({ open, storageKey: KEY, unpersisted: UNPERSISTED_STATIONS });
-		set.exclusive = exclusive;
-		return set;
-	};
 	it('are stations, not bands, and are never on first run', () => {
 		for (const id of [STATION_IDS.voiceType, STATION_IDS.describeVoice, STATION_IDS.insightsShares]) {
 			expect(tierOf(id)).toBe('station');

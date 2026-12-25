@@ -1,77 +1,40 @@
 <script lang="ts">
-	/* ── THE CORRECTION SURFACE (N.92, slices 2 to 4) ────────────────────
-	   The four correction stations, in the ruled order: DURATION, PITCH,
-	   ACCIDENTAL · ENTRY, LYRIC. Durations lead because N.95 measured
-	   durations as the broken channel, 0 of 28 confident before re-derivation,
-	   and pitch as nearly fine.
+	/* The Corrections panel, in the Loupe: lengths, then pitch, then accidentals and entry, then the lyric.
 
-	   ONE SURFACE, THE DRAWER'S SCROLLING TENANT. The phone's fixed dock
-	   variant, which this component once drew from the same implementation,
-	   was removed in lane 123 (N.204): nothing mounted it. Every station,
-	   every label, every verb and every string stays one implementation.
-
-	   THE VERBS ARE THE SHIPPED VERBS RE-HOMED. Nothing here is new function.
-	   Every one of them calls `+page.svelte`'s own handler, the same handler
-	   the desktop `CorrectionControls` calls, so the phone and the desk cannot
-	   drift. Three cells render DISABLED and carry no behaviour at all:
-	   tuplet, Rest, and Tie are slice 3's.
-
-	   ONE DISTINCTION, DRAWN EVERYWHERE. A verb sits in a box, because a box
-	   says something happens to the score when you touch it. A navigation mark
-	   is bare: the stepper arrows and the dismissal chevron carry no box,
-	   because they move the singer around rather than change the music.
-
-	   44 PX FLOOR, unconditional, on every control here. The page's own glyphs
-	   are the ruled exemption and this surface takes none. -------------- */
+	   Every control calls the page's own handler, which the keys call too, so touch and keyboard cannot drift. A control that changes the
+	   music sits in a box; one that only moves the singer around has none. Every control is at least 44 px. */
 	import { t, type Language } from '$lib/i18n'; import Ru from '$lib/components/Ru.svelte';
+	import { fillSlots } from '$lib/phrasing';
 	import { MEASURE_PX, measureGlyphInkInBrowser } from '$lib/score/loupe-ink';
+	import { NOTATION_FACE } from '$lib/score/notation-fonts';
 	import { centredViewBox, commonInkBox, type InkBox } from '$lib/score/loupe';
 	import type { NoteBase } from '@ilya/score-parser';
 	import type { ShiftDirection } from '$lib/score/pairings';
 	import { LENGTH_CELLS } from '$lib/score/correction';
 	import { barlineUi } from '$lib/score/barline-ui';
-	import { tsUi } from '$lib/score/time-signature-ui.svelte';
+	import { timeSignatureUi } from '$lib/score/time-signature-ui.svelte';
 	import GraceCells, { type GraceCellsModel } from '$lib/score/GraceCells.svelte';
+	import KeySignatureCell from '$lib/score/KeySignatureCell.svelte';
 	import MarkCells, { type MarkCellsModel } from '$lib/score/MarkCells.svelte';
-	import ParensCell from '$lib/score/ParensCell.svelte';
-	import {
-		stepCount,
-		stepValue,
-		type TupletDefinition,
-	} from '$lib/score/entry';
+	import ParensCell, { type ParensCellModel } from '$lib/score/ParensCell.svelte';
+	import { stepCount, stepValue, type TupletDefinition } from '$lib/score/entry';
 	import { onMount, type Snippet } from 'svelte';
 
 	interface Props {
 		language: Language;
-		/**
-		 * The syllabified text, first under the LYRIC label. Dann's N.65 ship B
-		 * arrangement, kept: the boxed text, then the shift rows. Passed only by
-		 * the container that has room for it, which is the drawer; the dock's
-		 * stations are sized to fit a phone and the queue is not a verb.
-		 */
+		/** The syllabified text, first under the LYRIC label. */
 		syllables?: Snippet;
-		/* N.111's `seat` SNIPPET IS GONE, N.108-5. It rendered `CliticSeat`
-		   at the foot of the LYRIC station in both shells. RULED BY DANN
-		   2026-09-04 on his walk of `c574cf8`: the sentence about the seated
-		   clitic and its Undo leave Corrections and the loupe dock entirely,
-		   and Ilya seats and says nothing. Nothing else ever passed this
-		   snippet, so the prop went with the component. */
 		/** `F3 · quarter · на`, composed by the caller from the taken entry. */
 		readout: string;
-		/* `undoLabel` AND `redoLabel` ARE GONE, N.114a. The two sentences are
-		   `HeaderBar`'s now, composed from the same `stackLabel` in
-		   `+page.svelte`; this surface never held the stack and no longer names
-		   it. */
 		selectedBase: NoteBase | null;
 		selectedDotted: boolean;
 		/** True when the station cursor's syllable sits on no note. */
 		shiftDisabled: boolean;
-		/** N.113. True when the taken note already carries the melisma mark. */
+		/** True when the taken note already carries the melisma mark. */
 		selectedMelisma: boolean;
-		/** N.113. True when there is no taken note for Melisma to act on. */
+		/** True when there is no taken note for Melisma to act on. */
 		melismaDisabled: boolean;
 
-		/* ── N.92 slice 3 ─────────────────────────────────────────────────── */
 		/** Whether the loupe is up, which is what the panel's chevron can act on. */
 		open?: boolean;
 		/** The bar stands between two entries rather than on one. */
@@ -88,13 +51,15 @@
 		tieAvailable: boolean;
 		onrest: () => void;
 		ontie: () => void;
-		/** Clear every correction on the taken entry, back by ruling 2026-08-27. */
+		/** Clear every correction on the taken entry. */
 		onrestore: () => void;
 		restoreAvailable: boolean;
 		grace?: GraceCellsModel;
 		/** A6: the four singer's marks, after Dot. */
 		marks?: MarkCellsModel;
-		/** N.65's counter, on the LYRIC label. Drawn only where there are slots. */
+		/** A7: the bracket cell of the ACCIDENTAL row. */
+		parens?: ParensCellModel;
+		/** The counter on the LYRIC label. Drawn only where there are slots. */
 		placed?: number;
 		total?: number;
 		/** The Nolet row, disclosed in place of the DURATION station. */
@@ -106,8 +71,6 @@
 		ontupletdef: (next: TupletDefinition) => void;
 		/** Press and hold repeats a stepper arrow or a pitch verb while held. */
 		onhold: (fire: () => void) => (e: PointerEvent) => void;
-		/* `onundo` AND `onredo` LEFT WITH THE ROW, N.114a. `handleUndo` and
-		   `handleRedo` are unchanged; `HeaderBar` calls them now. */
 		ondismiss: () => void;
 		/** The stepper: entry by entry, across barlines. */
 		onwalk: (direction: 1 | -1) => void;
@@ -119,7 +82,7 @@
 		onaccidental: (kind: 'flat' | 'natural' | 'sharp') => void;
 		ondelete: () => void;
 		onshift: (scope: 'end' | 'nextOpen', direction: ShiftDirection) => void;
-		/** N.113. Press Melisma on the taken note. */
+		/** Press Melisma on the taken note. */
 		onmelisma: () => void;
 	}
 
@@ -156,6 +119,7 @@
 		onrestore,
 		grace,
 		marks,
+		parens,
 		restoreAvailable,
 		placed = 0,
 		total = 0,
@@ -170,29 +134,13 @@
 
 	const T = (key: string) => t(key, language);
 
-	/* THE NOTATION FACE, AND IT IS THE PAGE'S OWN. Finale Maestro is the
-	   product default for every rendering (Dann, 2026-07-12 and 2026-07-13),
-	   registered as a document-wide FontFace by `notation-fonts.ts:53`, and
-	   the score's glyphs are drawn from it by `staff-renderer.ts:505`. These
-	   cells set the same family, so a duration on this surface and the same
-	   duration on the page are one object at two sizes, which is what the
-	   design handoff's own NOT ESTABLISHED note asks for.
+	/* The cells draw their notes in the page's own notation face, so a length here and on the page are one object at two sizes.
 
-	   THE CODEPOINTS ARE WRITTEN HERE rather than read from the package's
-	   `SMUFL_CODEPOINTS`, and that duplication has a reason. The package's
-	   registry (`smufl-metadata.ts:71`) carries the glyphs the RENDERER needs,
-	   which is noteheads, flags, and stems drawn separately; it carries no
-	   combined duration glyph, because a staff never draws one. Adding five
-	   entries to `REQUIRED_GLYPHS` changes what `prepareSmuflFont` validates
-	   and reaches gate 5, and slice 3 needs those glyphs' METRICS rather than
-	   only their characters, so that is where it belongs. Finale Maestro
-	   carries all five (`FinaleMaestro.json`, `glyphBBoxes`).
+	   The characters are written here because the package's registry (`smufl-metadata.ts`) has only the parts a staff is drawn from, and a staff
+	   never draws a whole note with its stem as one glyph.
 
-	   THE WORD IS THE NAME, the shipped `CorrectionControls` discipline: the
-	   glyph is `aria-hidden` and a screen reader hears "Eighth", never a
-	   codepoint. Where the font has not loaded, the word is drawn instead, so
-	   nobody ever meets a row of empty boxes. */
-	const DURATIONS = LENGTH_CELLS; // the table lives in `correction.ts` since N.183, so its test can read it
+	   The word is the name: the glyph is hidden from a screen reader, which hears "Eighth". Where the font has not loaded, the word is drawn. */
+	const DURATIONS = LENGTH_CELLS;
 	/** SMuFL `augmentationDot`, the one duration glyph the renderer draws too. */
 	const DOT_GLYPH = '\uE1E7';
 
@@ -206,56 +154,16 @@
 	];
 
 	/* ── CENTRING THE GLYPH, NOT THE CHARACTER ───────────────────────────
-	   Dann, 2026-08-26, at the walk: the noteheads look centred and the notes
-	   do not, and the margin inside the cell is not consistent.
+	   A SMuFL note's origin is its notehead, so notes set as text line up by their heads and hang off the centre of their cells. Here each
+	   glyph's ink is measured and centred, in a box shared by its set (`glyphBox` in `loupe.ts`), so a row has one scale and one margin. The
+	   accidentals are a second set, because a sharp is not as tall as a sixteenth.
 
-	   HE IS DESCRIBING SMuFL'S ORIGIN. A duration glyph's origin is its
-	   NOTEHEAD, and the stem and flag run out of the character's advance
-	   width, so a row of characters laid out as text lines up the noteheads
-	   and leaves every note hanging off its own centre by a different amount.
-	   A whole note, which has no stem at all, is the only one that looks
-	   right.
-
-	   SO THE INK IS MEASURED AND THE INK IS CENTRED. Each glyph is drawn once
-	   into a hidden SVG, `getBBox` gives its real inked box, and every glyph in
-	   a set is then drawn through a viewBox of one size with its own ink
-	   centred inside it. One box for the set gives one scale for the set, so a
-	   whole note does not swell to the height of a sixteenth, and one box size
-	   gives the same margin inside every cell of that row.
-
-	   THREE SETS, NOT ONE, because they are three different sizes of thing: a
-	   sharp is not as tall as a sixteenth and an augmentation dot is not as
-	   tall as either. Each set is internally consistent, which is what the eye
-	   reads along a row.
-
-	   MEASURED RATHER THAN DECLARED. The numbers could be read out of
-	   `FinaleMaestro.json`'s `glyphBBoxes` instead, and then they would be
-	   right for exactly one face and cost a second parse of a 386 KB file on a
-	   phone. Measuring what the browser actually drew is right for whichever
-	   face is loaded, including the day someone chooses Bravura or Leland.
-
-	   THE MEASUREMENT IS CANVAS, NOT `getBBox`, and that is a correction rather
-	   than a preference. `getBBox` on an SVG `<text>` returns its LAYOUT box,
-	   which is the advance width by the font's own ascent and descent: every
-	   one of these nine glyphs measured 402 units tall at 100 px, which is the
-	   em box and not the note. `measureText`'s `actualBoundingBox*` are the
-	   inked bounds, and they are relative to the same origin and the same
-	   baseline that `<text x="0" y="0">` uses, so the numbers carry across
-	   without conversion. Measured through it, `noteQuarterUp` runs from 88.9
-	   above the baseline to 13.2 below: the notehead sits AT the origin and the
-	   stem is all of the rest, which is exactly the offset Dann saw. */
+	   The ink is measured from what the browser drew, so it is right for whichever face is loaded. Canvas measures it: `measureText`'s
+	   `actualBoundingBox*` is the ink, where `getBBox` on SVG text returns the box of the line. Both count from the same origin. */
 	const NOTE_H = 26;
 	const ACCIDENTAL_H = 22;
 
-	/* THE DOT IS DRAWN IN ENGRAVING PROPORTION, ruled by Dann 2026-08-27 after
-	   his desktop walk found it oversized against its siblings.
-
-	   IT JOINS THE NOTES' OWN SET, which is the whole fix: one common box means
-	   one scale, so the augmentation dot is drawn at the size it has beside a
-	   notehead rather than at a size chosen to make it easy to see. It had its
-	   own set and its own target height, 10 px against the notes' 26, which is
-	   about four times its engraving proportion; the measurement that fixes it
-	   is the one every other cell already uses. */
+	/* The dot belongs to the notes' set, so it is drawn at the size it has beside a notehead (Dann 2026-08-27). */
 	const NOTE_GLYPHS = DURATIONS.map((d) => d.glyph);
 	const ACCIDENTAL_GLYPHS = ACCIDENTALS.map((a) => a.glyph);
 	const ALL_GLYPHS = [...NOTE_GLYPHS, DOT_GLYPH, ...ACCIDENTAL_GLYPHS];
@@ -307,7 +215,7 @@
 	const pitchLine = $derived(
 		arrivalName === null
 			? T('loupe.station.pitchMiddle')
-			: T('loupe.station.pitchTakes').replace('%s', arrivalName),
+			: fillSlots(T('loupe.station.pitchTakes'), [arrivalName]),
 	);
 </script>
 
@@ -322,9 +230,7 @@
 			aria-hidden="true"
 			focusable="false"
 		>
-			<text x="0" y="0" font-family="Finale Maestro" font-size={MEASURE_PX} fill="currentColor"
-				>{glyph}</text
-			>
+			<text x="0" y="0" font-family={NOTATION_FACE} font-size={MEASURE_PX} fill="currentColor">{glyph}</text>
 		</svg>
 	{:else}
 		{word}
@@ -362,25 +268,9 @@
 	</button>
 {/snippet}
 
-<!-- The surface carries NO accessible name of its own: the drawer's `<aside>`
-     already says `Controls` / « Commandes » (N.62, ratified 2026-08-23), and a
-     nested region repeating it would be one landmark announced twice. -->
+<!-- The surface has no accessible name of its own: the Loupe around it is already named. -->
 <section class="surface panel">
-	<!-- ONE HEADER OVER THE WHOLE SURFACE, ruled by Dann 2026-08-27. DURATION,
-	     PITCH and ACCIDENTAL · ENTRY had a label each and the three of them said
-	     less together than one word does: they named the ROWS, which a singer
-	     can already tell apart by the shapes in them, and they crowded the one
-	     thing worth naming, which is what this surface is for.
-
-	     LYRIC KEEPS ITS LABEL because it is the one row a singer cannot tell by
-	     shape: two lines of prose and four arrows look like prose and arrows.
-	     It rides inside Corrections as a labelled row, which is the ruling.
-
-	     N.108 INCREMENT 1: THIS SURFACE DRAWS NO HEADER. In the drawer,
-	     Corrections is a station in the Score markup group and the drawer's own
-	     `StationHeader` says its name, with the retraction chevron the
-	     three-frame map gives every station. Two headers reading CORRECTIONS,
-	     one above the other, is what this avoids. -->
+	<!-- The rows have no label of their own, except LYRIC: a singer can tell the others by their shapes (Dann 2026-08-27). -->
 	<!-- THE CONTEXTUAL LINE, one sentence, and only one shows at a time.
 
 	     WHAT IT SAYS AND WHY THAT ONE. The three state sentences this surface
@@ -396,27 +286,14 @@
 	     not move when the bar steps in and out of a gap. -->
 	<p class="surface-context" class:idle={!inGap}>{inGap ? pitchLine : ''}</p>
 
-	<!-- THE UNDO ROW IS GONE, N.114a, RULED BY DANN 2026-09-09 from the user's
-	     side: "the button is hard to find." Undo and Redo are at the right end
-	     of the top bar now (`HeaderBar.svelte`), which is the one strip that
-	     does not move when the dock, the drawer or the loupe does.
-
-	     WHAT WENT WITH THEM. The row, its reservation (ruled 2026-08-26 so an
-	     absent pill could not shorten the dock and jump the loupe), the
-	     absent-rather-than-disabled rule, and this surface's `undoLabel`,
-	     `redoLabel`, `onundo` and `onredo` props. ONE UNDO, ONE PLACE: the
-	     reservation existed to stop the dock's height moving, and a row that no
-	     longer exists cannot move it. The dock closes up by 44 px and the
-	     loupe's anchor moves with it; the two numbers are in the N.114a memo.
-
-	     `handleUndo` and `handleRedo` in `+page.svelte` are untouched, and so
-	     are the Cmd-Z and Shift-Cmd-Z hotkeys that call them. One stack, as
-	     N.111-3b required. -->
+	<!-- Undo and Redo are at the right end of the top bar (`HeaderBar.svelte`),
+	     RULED BY DANN 2026-09-09: "the button is hard to find." One undo, one
+	     place. -->
 
 	<!-- The stepper flanks the readout, and both marks are BARE: they walk the
 	     singer along the line and change nothing in the score. A coarse tap on
 	     the page chooses the measure; these are the fine step. -->
-	<div class="dock-row dock-row-readout">
+	<div class="stepper-row">
 		<button
 			type="button"
 			class="mark"
@@ -457,12 +334,8 @@
 		{/if}
 	</div>
 
-	<!-- DURATION, first, because N.95 measured it as the broken channel.
-
-	     IN A GAP THE ROW STILL ACTS. A value entered there enters an entry at
-	     the ruled arrival pitch rather than re-timing one, and the cell that
-	     reads engaged is the ARMED value, which is what Rest enters and what
-	     the next duration will be. -->
+	<!-- LENGTH. In a gap the row still acts: a press enters a note there, at the arrival pitch. The cell that reads engaged is then the length that Rest
+	     enters and the next note will have. -->
 	<section class="station">
 		{#if tupletOpen}
 			<!-- THE NOLET ROW, disclosed IN PLACE. Nothing opens over anything and
@@ -517,26 +390,12 @@
 		{/if}
 	</section>
 
-	<!-- PITCH. The semitone verbs were retired by Dann's ruling of 2026-08-24:
-	     a B natural cannot become B flat, and down a semitone respells as A
-	     sharp, which is what the spelling policy is for. RULED BY DANN
-	     2026-09-17, REVERSING THAT: a singer on a phone has no way to nudge a
-	     semitone at all, and a phone is the surface Ilya is built for. The
-	     cells return below, calling the same `handleSemitone` the keys
-	     already called; the spelling policy still does the respelling. -->
+	<!-- PITCH. The semitone is here because a phone has no keys to nudge with (Dann 2026-09-17). The key decides how it is spelled. -->
 	<!-- PITCH. In a gap the LABEL carries the state and the greying only agrees
 	     with it, which is principle 8: the sentence says the note will arrive at
 	     the previous entry's pitch, and the verbs finish it once it exists. -->
-	<!-- A GRID OF SIX, RULED BY DANN 2026-09-17, walking `0eb0a95`: the first
-	     ship's semitone cells read their full spoken sentence ("Up a
-	     semitone") because they had no short word, and came out
-	     disproportionately wide beside step and octave. Column is distance,
-	     row is direction: semitone, step, octave left to right; up, then
-	     down. `loupe.pitch.semitone` supplies the missing word
-	     (`i18n.ts`); the spoken names (`correct.semitoneUp` and its five
-	     neighbours) are UNCHANGED, on the `aria-label` only. DOM order is
-	     the grid's own reading order, row by row, so tab order needs no
-	     separate ruling. -->
+	<!-- Six cells: semitone, step, and octave across; up, then down (Dann 2026-09-17). The face is a short word, and the full name ("Up a semitone") is the
+	     accessible one. -->
 	<section class="station">
 		<div class="cells pitch-grid">
 			<button
@@ -611,7 +470,7 @@
 					{@render cell(a.glyph, accidentalCommon, ACCIDENTAL_H, T(a.key))}
 				</button>
 			{/each}
-			<ParensCell cell={marks?.parens} {language} />
+			<ParensCell cell={parens} {language} />
 			<!-- REST is lit in a gap, where it enters one, and on an entry, where
 			     it converts both ways. It is the one cell in this station that a
 			     gap does not disable. -->
@@ -628,13 +487,13 @@
 				disabled={!tieAvailable && !selectedTied}
 				onclick={ontie}>{T('loupe.tie')}</button
 			>
-			<!-- BARLINE (QUEUE row 138): Add after the held note, or Remove the one that follows it; hidden where neither is offered
-			     (the last entry, inside a tuplet, a removal the layer would not honour). The face is one word beside Rest and Tie, the
-			     accessible name says which. -->
+			<!-- BARLINE: Add after the held note, or Remove the one that follows it. Hidden where neither is offered: after the last entry, inside a
+			     tuplet, and where a removal would not be honoured. The face is one word, and the accessible name says which. -->
 			{#if barlineUi.mode || inGap}<button type="button" class="cell" class:engaged={barlineUi.mode === 'remove'} data-barline={barlineUi.mode ?? 'none'} disabled={inGap} aria-label={T(barlineUi.mode === 'remove' ? 'correct.barlineRemove' : 'correct.barlineAdd')} onclick={() => barlineUi.act()}>{T('loupe.barline')}</button>{/if}
-			<GraceCells cells={grace} {inGap} {language} />
-			<!-- TIME SIGNATURE (QUEUE row 138, T1): opens the card, which changes it from the bar held to the next change or the end. -->
-			<button type="button" class="cell" data-ts-open disabled={inGap || !tsUi.held} aria-haspopup="dialog" aria-label={T('correct.tsChange')} onclick={(e) => tsUi.show(e.currentTarget)}>{T('loupe.timeSignature')}</button>
+			<GraceCells cells={grace} {language} />
+			<KeySignatureCell {inGap} {language} />
+			<!-- TIME SIGNATURE: opens the card, which changes it from the bar held to the next change or the end. -->
+			<button type="button" class="cell" data-ts-open disabled={inGap || !timeSignatureUi.held} aria-haspopup="dialog" aria-label={T('correct.tsChange')} onclick={(e) => timeSignatureUi.show(e.currentTarget)}>{T('loupe.timeSignature')}</button>
 			<!-- RESTORE clears every correction on ONE entry, which the Undo pill cannot do: the pill reverses the last verb and this reverses all
 			     of them here. It is offered only where the READ still carries the entry, because a hand-entered one has nothing to be restored to and Delete is the verb that removes it. -->
 			<button
@@ -647,35 +506,16 @@
 		</div>
 	</section>
 
-	<!-- LYRIC. The shipped Shift Lyrics verbs, on the same surface as the note
-	     verbs rather than in a separate place, and named for what they touch
-	     rather than for Finale's scope.
-
-	     THE MELISMA IS HERE NOW, N.113. This comment read "the melisma pair
-	     drawn in the schematic is NOT here: it was never ruled" until Dann
-	     numbered it on 2026-09-06 and ruled it on 2026-09-07. It is ONE
-	     toggle rather than the schematic's pair, because a toggle is what a
-	     singer means by it: this note sustains the syllable, or it does not.
-
-	     IT SITS IN LYRIC RATHER THAN WITH THE NOTE VERBS because a melisma is
-	     a fact about the WORD, not about the pitch or the duration. The
-	     schematic put it here and the reason holds. -->
+	<!-- LYRIC. Named for what the verbs touch. Melisma is here and not with the notes, because it is a fact about the word: this note sustains the
+	     syllable, or it does not. -->
 	<section class="station">
 		<h3 class="station-label">
 			{inGap ? T('loupe.station.lyricTake') : T('loupe.station.lyric')}
-			<!-- N.65 ship B's COUNTER, on the label its verbs now live under. Two
-			     numbers rather than a formatted string, so the thin-space numeral
-			     pair is drawn once and needs no translation. Drawn only where
-			     `total` is above zero, which is that ship's own rule: an
-			     unconditional counter would say `0 / 0` on an empty drawer,
-			     before a singer has pasted anything. -->
+			<!-- Two numbers and not a sentence, so it needs no translation. Drawn only when there are syllables: `0 / 0` would say nothing. -->
 			{#if total > 0}<span class="station-count">{placed}&thinsp;/&thinsp;{total}</span>{/if}
 		</h3>
 		{#if syllables}
-			<!-- N.65 ship B, kept whole: the boxed syllabified text is the first
-			     element under this label, then the shift rows. Dann ruled that
-			     arrangement on his walk of `2238e8b` and the station it lived in
-			     is the one this replaces, so the arrangement comes with it. -->
+			<!-- The syllabified text comes first, then the rows that shift it. -->
 			<div class="lyric-syllables">{@render syllables()}</div>
 		{/if}
 		<!-- THE MELISMA TOGGLE. `aria-pressed` carries the state, as the tie
@@ -736,45 +576,29 @@
 		display: flex;
 		flex-direction: column;
 		gap: 6px;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 	}
 
-	/* THE PANEL ADDS NOTHING BUT ITS SEAT. It is a tenant of the drawer's
-	   scroll, so it takes the station rule every other tenant carries and no
-	   position of its own.
-
-	   LAVENDER, ruled by Dann 2026-08-28. It was sage, on the reasoning that
-	   sage is Studio's accent for the score document; the ruling is that
-	   lavender codes music and voice and this is a MUSIC station, and that
-	   this rule is what completes the drawer's gradient — sage text stations
-	   at the top, lavender music stations at the foot. The token is the one
-	   the voice anchor and the loupe's insertion bar already carry. */
+	/* The panel adds only its place in the scroll. Lavender, because this is a music station (Dann 2026-08-28). */
 	.surface.panel {
 		border-top: 2px solid var(--lavender);
 		padding-top: 6px;
 	}
 
-	.dock-row {
+	.stepper-row {
 		display: flex;
 		align-items: center;
 		gap: 6px;
 	}
 
-	/* The row the pill sits on, reserved whether it is there or not. 44 px is
-	   the pill's own floor. `.dock-row-undo` AND `.undo-pill` ARE GONE, N.114a,
-	   with the row and the two pills they drew: the reservation was there so an
-	   absent pill could not shorten the dock, and there is no row left to
-	   reserve. They are deleted rather than left, because `svelte-check` counts
-	   an unused selector as a warning and gate 3's baseline is 7. */
-
 	.readout {
 		flex: 1 1 auto;
 		margin: 0;
 		text-align: center;
-		font-family: var(--font-sans, system-ui, sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 	}
 
 	/* A NAVIGATION MARK IS BARE. No border and no fill, and the 44 px floor is
@@ -786,7 +610,7 @@
 		padding: 0;
 		border: none;
 		background: none;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 		font-size: var(--text-4);
 		line-height: 1;
 		cursor: pointer;
@@ -804,12 +628,12 @@
 		min-height: 1.15rem;
 		font-size: var(--text-2);
 		line-height: 1.15rem;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	.station-label {
 		margin: 8px 0 4px;
-		font-family: var(--font-sans, system-ui, sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.08em;
@@ -825,7 +649,7 @@
 		margin-left: 0.5em;
 		font-weight: 400;
 		letter-spacing: 0.02em;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	.cells {
@@ -834,16 +658,8 @@
 		gap: 4px;
 	}
 
-	/* THE PITCH GRID, N.92, RULED BY DANN 2026-09-17: three columns (distance)
-	   by two rows (direction), so the six cells line up as a table rather
-	   than wrap as a sentence. `1fr` for every column, unconditionally, is
-	   what keeps the three columns aligned across both rows AND across the
-	   phone/desktop width difference: a column's width is never read off
-	   its own cell's text, only off the track. `gap` is one value for both
-	   axes, the same 4px `.cells` already spends everywhere else on this
-	   surface; the row gap is Dann's to move, this is only where it sits
-	   today. `min-width: 44px` on `.cell` is the floor a shrinking column
-	   still cannot cross. */
+	/* The pitch grid: three columns by distance and two rows by direction, so the six cells line up as a table (Dann 2026-09-17). `1fr` keeps the columns
+	   aligned at every width, and the 44 px floor on `.cell` still holds. */
 	.pitch-grid {
 		display: grid;
 		grid-template-columns: repeat(3, 1fr);
@@ -852,16 +668,7 @@
 
 	/* A VERB SITS IN A BOX. 44 px is a floor and not a target: a cell grows
 	   with its text and never shrinks below it. */
-	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
-	   calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
-	   `.wizard-primary` and `.wizard-secondary`, `border-radius: 999px`):
-	   "The buttons shown here can form the template. Can we make other
-	   buttons share its rounded ends?" Only the corners move; the fill, the
-	   border, the type and the padding are untouched.
-
-	   THE GRID FEELS THIS MOST. A cell is 44 px tall at its floor, so 999 px
-	   draws a 22 px end and the correction grid reads as a row of pills. That
-	   is the ruling applied where it shows, and it is Dann's to wave off. */
+	/* Pill ends, as on the app's other buttons (Dann 2026-09-03). */
 	.cell, :global(.cell-g) {
 		/* A flex box so a drawn glyph centres on both axes. The gap is what puts
 		   the space back between a pitch cell's triangle and its word: inside a
@@ -875,10 +682,10 @@
 		min-width: 44px;
 		min-height: 44px;
 		padding: 6px 8px;
-		border: 1px solid var(--stone-300, #d6d3d1);
+		border: 1px solid var(--stone-300);
 		border-radius: 999px;
-		background: var(--paper-light, #f5f1e8);
-		color: var(--ink-primary, #1a1612);
+		background: var(--paper-light);
+		color: var(--ink-primary);
 		font: inherit;
 		font-size: var(--text-2);
 		line-height: 1.15;
@@ -886,7 +693,7 @@
 	}
 
 	.cell:disabled, :global(.cell-g:disabled) {
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 		opacity: 0.5;
 		cursor: default;
 	}
@@ -902,10 +709,7 @@
 		font-weight: 600;
 	}
 
-	/* THE RING SITS OUTSIDE THE CELL, not on it: `outline-offset` puts all 2 px
-	   of it on the surface behind, so the contrast that decides whether it can
-	   be seen is against the surface rather than against the cell's own fill.
-	   MEASURED on both, before and after, in §21 of the memo. */
+	/* The focus ring sits outside the cell, so its contrast is with the surface behind and not with the cell's own fill. */
 	.cell:focus-visible, :global(.cell-g:focus-visible),
 	.mark:focus-visible {
 		outline: 2px solid var(--lavender-ink);
@@ -928,15 +732,7 @@
 		gap: 4px;
 	}
 
-	/* N.113a. THE ROWS TAKE THE GAP THE DOCK'S OTHER ROWS HAVE. Dann's walk of
-	   `e1bcb67`, 2026-09-07: "the dock's Melisma pill sits on the two
-	   shift-arrow pairs with no gap, and the arrow pairs touch each other."
-
-	   FOUR PIXELS, AND IT IS NOT A CHOICE. It is the same 4 px `.cells` puts
-	   between the correction grid's pills, which is what a wrapped row of that
-	   grid already shows vertically, so the LYRIC station's three rows now read
-	   on the same rhythm as the station above them. The rows had `gap` for
-	   their own contents and nothing at all between one row and the next. */
+	/* The same 4 px that stands between the cells, so the lyric rows keep the rhythm of the rows above them. */
 	.lyric-row + .lyric-row {
 		margin-top: 4px;
 	}
@@ -945,7 +741,7 @@
 		flex: 1 1 auto;
 		font-size: var(--text-2);
 		line-height: 1.2;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	/* ── THE NOLET ROW ───────────────────────────────────────────────────
@@ -976,18 +772,8 @@
 		align-items: center;
 	}
 
-	/* THE TARGETS ARE 44 PX EACH AND STACKED TO 88, which the schematic states
-	   and the standing 44 px floor requires. The MARK inside each one is small
-	   and sits toward the number, so the pair reads as belonging to the figure
-	   between them rather than overhanging it.
-
-	   THIS IS THE ONE PLACE ON THIS SURFACE WHERE THE TARGET AND THE MARK ARE
-	   NOT THE SAME RECTANGLE, and it is deliberate: the schematic says so in
-	   its own words. Everywhere else a box is exactly what it accepts.
-
-	   MEASURED and then corrected: the first pass drew 22 px targets, which
-	   made the pair 60 px against the ruled 88 and broke the floor on the only
-	   control in this slice that could break it. */
+	/* The stepper's two targets are 44 px each, stacked to 88. The mark inside each is small and sits toward the number, so the pair reads as belonging to
+	   the figure between them. */
 	.tri {
 		display: flex;
 		align-items: center;
@@ -1008,17 +794,17 @@
 	}
 
 	.nolet-number {
-		font-family: var(--font-sans, system-ui, sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-3);
 		font-weight: 600;
 		line-height: 1;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 	}
 
 	.nolet-word {
 		font-size: var(--text-2);
 		font-style: italic;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	.nolet-value {
@@ -1029,9 +815,9 @@
 	/* The back chevron is a NAVIGATION MARK: it leaves the definition row and
 	   changes nothing in the music, so it carries no box. */
 	.back {
-		min-width: 32px;
-		min-height: 32px;
-		margin-right: 2px;
+		min-width: 44px;
+		min-height: 44px;
+		margin: -6px -4px -6px -6px; /* the label's line stays where a 32 px button had it */
 		padding: 0;
 		border: none;
 		background: none;

@@ -2,14 +2,14 @@
 	/* THE SCAN'S BANNER, with the bar numbers as links (row 181 step 6; Dann 2026-11-04 12:02 item 8, strings ratified 14:33).
 	   It replaces the plain `<p>` the page drew for `noticeText` (the courtesy message of N.55a, in the drawer and not on the page
 	   because it names the FILE). Only the two partly-read banners have bars; every other key is the same sentence as before.
-	   A tap on a bar number opens the Loupe on that bar (`loupePrint.goto`): the page switches to Markup, lowers the drawer on a
+	   A tap on a bar number opens the Loupe on that bar (`loupePrint.goto`): the page switches to MELODY, lowers the drawer on a
 	   phone, sets the cursor, and then opens it, in that order, or the drawer's one-surface rule closes it at once. A bar number is a
 	   button, so a keyboard and a screen reader reach it; its name is the bar number and nothing else, the sentence names the rest.
 	   It stands in a SAGE SQUIRCLE (Dann, 2026-11-29 20:09): "this message should be in a sage squircle. The squircle is our
 	   shorthand for 'Ilya is talking'". Sage, because INPUT is sage. `WordlessHint` is a card already, so it takes the box off. */
 	import { t, type Language } from '$lib/i18n';
 	import { noticeText, type ScanNoticeKey } from '$lib/score/ingestion/ingest';
-	import { barPieces } from '$lib/omr/banner-bars';
+	import { barPieces } from '$lib/score/bar-ranges';
 	import { decodeBars } from '$lib/omr/unread-bars';
 
 	interface Props {

@@ -16,6 +16,7 @@
  * `[MISSING` is asserted separately from the values because it is the failure
  * `t()` prints for an absent key or an absent language variant, and an
  * `a11y.*` slot with no French would be spoken aloud as that literal string.
+ * Reads `GuideContent.svelte` and `LearnContent.svelte` as text too, for the spaces in their French.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -41,7 +42,7 @@ describe('N.62 accessible names', () => {
 });
 
 /**
- * Lane 112: the control surface's visible name and the IPA row's name. Copied from Dann's rulings, not read
+ * The control surface's visible name and the IPA row's name. Copied from Dann's rulings, not read
  * back out of `i18n.ts`: CONTROLS and « LES COMMANDES », ruled 2026-11-18 23:41 and 23:55 (`docs/memory/OPEN.md`,
  * "THE NAME OF THE CONTROL SURFACE"), and the row that was NOTATION, IPA and « API », ruled 2026-11-25 01:54
  * (`OPEN.md`, "THE IPA ROW"). The two aria-labels' French is a desk default, his to overrule (brief r5, section 2).

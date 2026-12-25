@@ -3,7 +3,8 @@
  * Row 175 step 1.
  */
 import { describe, expect, it } from 'vitest';
-import { LOOK_ALIKE_ROOTS, STOP_PREFIXES, VZS_PREFIXES, prefixBoundary, transcribeWord } from '../src/index';
+import { transcribeWord } from '../src/index';
+import { LOOK_ALIKE_ROOTS, STOP_PREFIXES, VZS_PREFIXES, prefixBoundary } from '../src/prefix-boundary';
 
 describe('the lists', () => {
   it('stop prefixes are the ten the brief names', () => {
@@ -35,12 +36,12 @@ describe('prefixBoundary', () => {
     expect(prefixBoundary('смерть')).toMatchObject({ kind: 'vzs', prefix: 'с' });
   });
   it('look-alike roots are checked before the stop prefixes', () => {
-    expect(prefixBoundary('подвиг')).toMatchObject({ kind: 'look-alike', look: 'под', root: 'двиг', end: 2 });
-    expect(prefixBoundary('подвижный')).toMatchObject({ kind: 'look-alike', look: 'под', root: 'движ' });
-    expect(prefixBoundary('подвинуть')).toMatchObject({ kind: 'look-alike', look: 'под', root: 'двин' });
-    expect(prefixBoundary('подвизаться')).toMatchObject({ kind: 'look-alike', look: 'под', root: 'двиз' });
-    expect(prefixBoundary('отчий')).toMatchObject({ kind: 'look-alike', look: 'от', root: 'отч', end: 1 });
-    expect(prefixBoundary('отчим')).toMatchObject({ kind: 'look-alike', look: 'от', root: 'отч' });
+    expect(prefixBoundary('подвиг')).toMatchObject({ kind: 'look-alike', prefix: 'под', root: 'двиг', end: 2 });
+    expect(prefixBoundary('подвижный')).toMatchObject({ kind: 'look-alike', prefix: 'под', root: 'движ' });
+    expect(prefixBoundary('подвинуть')).toMatchObject({ kind: 'look-alike', prefix: 'под', root: 'двин' });
+    expect(prefixBoundary('подвизаться')).toMatchObject({ kind: 'look-alike', prefix: 'под', root: 'двиз' });
+    expect(prefixBoundary('отчий')).toMatchObject({ kind: 'look-alike', prefix: 'от', root: 'отч', end: 1 });
+    expect(prefixBoundary('отчим')).toMatchObject({ kind: 'look-alike', prefix: 'от', root: 'отч' });
   });
   it('отчёт is prefixed (Grayson p. 250), not a look-alike: the ruling\'s отч- is narrowed to four stems', () => {
     expect(prefixBoundary('отчёт')!.kind).toBe('stop');

@@ -29,12 +29,15 @@ import {
 	analyzeScore,
 	renderScoreOf,
 	scoreInPerformanceOrder,
+	sourceIdOf,
+	versePlaceOf,
 	type AnalyzedScore,
 	type ParsedScore,
 	type RenderScore,
 	type VoiceProfileSnapshot,
 	type VowelForEvent,
 } from '@ilya/score-parser';
+import { fillMarks } from '$lib/phrasing';
 import { buildUnderlayResolvers } from '$lib/score/vowel-resolver';
 import { withPairedVowel, type DrawnUnderlay, type PairingMap } from '$lib/score/pairings';
 import { mirroredIds } from '$lib/score/word-line';
@@ -62,9 +65,6 @@ export interface SungReading {
 	vowelResolver: VowelForEvent;
 }
 
-/** A later pass's place, read from a derived id (`render-score.ts`, `derivedId`); 1 for a bare id. */
-const PLACE = /~v(\d+)/;
-
 export function sungReading(readingScore: ParsedScore, o: SungReadingOptions): SungReading {
 	const render = renderScoreOf(readingScore);
 	const verse1 = buildUnderlayResolvers(readingScore, 1, {
@@ -83,11 +83,11 @@ export function sungReading(readingScore: ParsedScore, o: SungReadingOptions): S
 		o.drawnUnderlay,
 	);
 	const vowelResolver: VowelForEvent = (ev) => {
-		const place = PLACE.exec(ev.id);
-		if (!place) return first(ev);
-		const bare = { ...ev, id: ev.id.replace(/~v\d+/, '') };
+		const place = versePlaceOf(ev.id);
+		if (place === undefined) return first(ev);
+		const bare = { ...ev, id: sourceIdOf(ev.id) };
 		if (mirrored.has(ev.id)) return first(bare);
-		const own = places.get(Number(place[1]));
+		const own = places.get(place);
 		return own ? later({ id: ev.id, own: () => own(bare) }) : first(bare);
 	};
 	return {
@@ -126,7 +126,7 @@ export function verseBars(render: RenderScore | null | undefined, language: Lang
 		place,
 		tag: (bar, index) => {
 			const k = place(index);
-			return k > 1 ? template.replace('%m', bar).replace('%v', String(k)) : bar;
+			return k > 1 ? fillMarks(template, { m: bar, v: k }) : bar;
 		},
 	};
 }

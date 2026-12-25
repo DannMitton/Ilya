@@ -5,6 +5,7 @@
  * used to take the second off the page with it, and nothing said so.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { openMelody } from './helpers';
 
 const FIXTURE = 'src/lib/score/ingestion/fixtures/tchaikovsky-op38-3-voice.musicxml';
 const drawn = (page: Page) => page.locator('.score-page [data-event-id^="hand"], .score-page [data-hit^="hand"]').evaluateAll((els) => [...new Set(els.map((e) => e.getAttribute('data-event-id') ?? e.getAttribute('data-hit')))]);
@@ -15,11 +16,7 @@ const press = async (page: Page, key: string) => {
 
 test('two notes entered in one gap: deleting the first leaves the second on the page', async ({ page }) => {
 	test.setTimeout(120_000);
-	await page.goto('/');
-	await page.locator('input.hidden-input').setInputFiles(FIXTURE);
-	await page.getByRole('tab', { name: 'MELODY' }).click();
-	await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached' });
-	await page.waitForTimeout(6_000); // the page redraws the score once its poem is seated
+	await openMelody(page, FIXTURE, { settle: 6_000 });
 	const hit = page.locator('.score-page [data-hit]').nth(12);
 	await hit.scrollIntoViewIfNeeded();
 	await hit.click();

@@ -25,7 +25,7 @@
 import { describe, it, expect } from 'vitest';
 import { synthFry, SYNTH_SR, type FryCase } from './fry-synth';
 import { runCapture } from './analyze';
-import { ltasFormants, type ExtractTrace } from './extract';
+import type { ExtractTrace } from './extraction';
 import { wavBytes, captureFileEnabled } from './capture-file';
 
 /** Bandwidths for five resonances: narrow at the bottom, as in a closed-glottis fry pulse. */
@@ -44,7 +44,7 @@ const SOURCES: Partial<FryCase>[] = [{ jitter: 0.02 }, { jitter: 0.12 }, { jitte
 const RATES = [35, 50, 70], LEVELS = [0, -15, -30];
 
 function f1Of(y: Float64Array, vowel: 'i' | 'u' | 'ɑ', trace?: Partial<ExtractTrace>): number {
-	const o = runCapture(y, SYNTH_SR, vowel, undefined, trace, 'shipped');
+	const o = runCapture(y, SYNTH_SR, vowel, trace, 'shipped');
 	if (o.outcome !== 'reading') throw new Error(`no reading: ${JSON.stringify(o).slice(0, 200)}`);
 	return o.formant.f1;
 }
@@ -54,8 +54,9 @@ describe('the instrument shows the defect it was built for', () => {
 	// read it correctly and the tests below would prove nothing.
 	it('the cepstral route alone reads a 290 Hz [i] more than 5% low', () => {
 		const y = synthFry({ formants: CASES[1].formants, bandwidths: BW, rate: 50, jitter: 0.02, seed: 7 });
-		const f1 = ltasFormants(y, SYNTH_SR, 'i').f1!;
-		expect(f1).toBeLessThan(290 * 0.95);
+		const trace: Partial<ExtractTrace> = {};
+		f1Of(y, 'i', trace);
+		expect(trace.envelopeF1!).toBeLessThan(290 * 0.95);
 	});
 });
 
@@ -84,7 +85,7 @@ describe('the closed phase gives way when it disagrees with the envelope', () =>
 		const y = synthFry({ formants: [450, 800, 2400, 3100, 3800], bandwidths: BW, rate: 70, levelDb: -30, seed: 792,
 			jitter: 0.1, breath: 1, pairMs: 5, pairRatio: 0.6, highpassHz: 150, humRms: 0.002 });
 		const trace: Partial<ExtractTrace> = {};
-		const o = runCapture(y, SYNTH_SR, 'o', undefined, trace, 'shipped');
+		const o = runCapture(y, SYNTH_SR, 'o', trace, 'shipped');
 		expect(o.outcome).toBe('reading');
 		if (o.outcome !== 'reading') return;
 		expect(trace.closedPhaseSetAside).toBe(true);

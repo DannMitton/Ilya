@@ -1,7 +1,9 @@
 /**
- * stamp-sw.mjs — give every build its own service worker.
+ * stamp-sw.mjs: two things a build must write into its service worker, after `vite
+ * build`: the build's own version, and the names of the HEIC decoder's two files,
+ * which the worker keeps for an offline singer (row 113).
  *
- * N.72. `static/sw.js` is copied verbatim by the static adapter, so nothing in
+ * THE VERSION (N.72). `static/sw.js` is copied verbatim by the static adapter, so nothing in
  * the normal build pipeline can vary it. This runs after `vite build` and
  * replaces `__BUILD_VERSION__` with SvelteKit's own per-build version, which it
  * already writes to `_app/version.json`. It also writes `offline-files.json`,

@@ -2,11 +2,8 @@
  * copy-underlay-model.mjs: put the underlay reader's model and its tesseract.js
  * files where the page fetches them (N.135 stage 2b).
  *
- * WIRED: `dev` and `build` in package.json run it after `copy-metre-model.mjs`
- * (a unit test, `src/lib/omr/underlay-wired.test.ts`, fails if either lacks it), so
- * the files below are served, and the page's fetch of them succeeds. Before
- * this, none was built into the site, and every scan was read with no words and no
- * error. The model itself is committed (`omr-underlay/`); the other two files and
+ * `dev` and `build` run it (`underlay-wired.test.ts` fails if either does not):
+ * without these files a scan is read with no words and no error. The model itself is committed (`omr-underlay/`); the other two files and
  * the licences are copied from the installed packages.
  *
  * `/omr/` is git-ignored and never intercepted by the service worker
@@ -27,10 +24,10 @@
  *   licence file, copied as it is, because Ilya serves those two packages' code
  *   from its own origin (both state Apache-2.0).
  *
- * IT FAILS LOUDLY, for copy-metre-model.mjs's reason: a missing file is a reader
+ * IT FAILS LOUDLY: a missing file is a reader
  * that cannot load, in a build that otherwise looks healthy.
  */
-import { copyFileSync, mkdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, rmSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -52,6 +49,7 @@ const FILES = [
 	[join(core, 'LICENSE'), 'LICENSE-tesseract.js-core.txt'],
 ];
 
+rmSync(DEST, { recursive: true, force: true }); // so a file a past version copied is not served for ever
 mkdirSync(DEST, { recursive: true });
 for (const [from, name] of FILES) {
 	try {

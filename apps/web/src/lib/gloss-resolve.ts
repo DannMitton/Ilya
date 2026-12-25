@@ -9,7 +9,7 @@
  * the other's coverage on equal terms; neither is a default.
  *
  * The marker signals language substitution only. Machine-translation origin
- * is a separate fact carried by a separate mark: the circled T (lane 149),
+ * is a separate fact carried by a separate mark: the circled T,
  * from the entry's `T` flag, shown before the senses.
  *
  * Lane 149 (French gloss fill): before falling back to the other language, the
@@ -23,7 +23,7 @@ import type { DictionaryEntry } from '@ilya/dictionary';
 export type GlossLanguage = 'en' | 'fr';
 
 /**
- * Lane 183 (1c): a full gloss that names a letter of the alphabet ("The tenth letter of the Russian alphabet",
+ * A full gloss that names a letter of the alphabet ("The tenth letter of the Russian alphabet",
  * "alternative letter-case form of я", « vé : troisième lettre … de l’alphabet »), or the abbreviation it stands for
  * («в», "abbreviation of восто́к"). Never the meaning of a sung word. A letter one writes (письмо, « lettre, missive ») is not one.
  */
@@ -31,7 +31,7 @@ export function namesALetter(gloss: string | null | undefined): boolean {
 	return /\bletter of the .*\balphabet\b|\bletter-case form of\b|^abbreviation of\b|\blettre\b.*\balphabet\b/i.test(gloss ?? '');
 }
 
-/** Lane 183 (1b): a full gloss that only labels the form (« datif de я; Prépositionnel de я »), with no meaning in any part. */
+/** A full gloss that only labels the form (« datif de я; Prépositionnel de я »), with no meaning in any part. */
 function onlyLabels(gloss: string): boolean {
 	const parts = gloss.split(';').map((part) => part.trim()).filter(Boolean);
 	return parts.length > 0 && parts.every(isGrammatical);
@@ -47,9 +47,9 @@ export interface ResolvedFullGloss {
 	source: GlossLanguage;
 	/** True when source differs from the interface language. */
 	fallback: boolean;
-	/** Lane 149: the text is a machine translation (the supplying entry's `T`). */
+	/** The text is a machine translation (the supplying entry's `T`). */
 	machine?: boolean;
-	/** Lane 149: the text is the lemma's, not the form's own. */
+	/** The text is the lemma's, not the form's own. */
 	fromLemma?: boolean;
 }
 
@@ -69,7 +69,7 @@ export function resolveFullGloss(
 ): ResolvedFullGloss | null {
 	const own = lang === 'fr' ? entry.F : entry.E;
 	const other = lang === 'fr' ? entry.E : entry.F;
-	// Lane 183 (1b): in French a form's own row is often a label (« génitif singulier de окно »); the headword's meaning (« fenêtre ») comes first.
+	// In French a form's own row is often a label (« génitif singulier de окно »); the headword's meaning (« fenêtre ») comes first.
 	const headword = lang === 'fr' && own && !means(own) && means(lemmaEntry?.F);
 	if (own && !headword) {
 		return { text: own, source: lang, fallback: false, ...(lang === 'fr' && entry.T === 1 ? { machine: true } : {}) };
@@ -78,7 +78,7 @@ export function resolveFullGloss(
 	if (lemmaOwn) {
 		return { text: lemmaOwn, source: lang, fallback: false, fromLemma: true, ...(lang === 'fr' && lemmaEntry!.T === 1 ? { machine: true } : {}) };
 	}
-	// Lane 180: the entry's own short gloss in the interface language comes before the other language's
+	// The entry's own short gloss in the interface language comes before the other language's
 	// full gloss. A homograph's full glosses belong to the headword, not to each reading, so the English
 	// card showed за́мок "FR serrure" and мука́ "FR supplice" (the other reading's sense) over "castle" and
 	// "flour, fine meal", which the reading itself carries.
@@ -110,7 +110,7 @@ export interface PageGloss {
 export function pageGlossFor(word: { cleanWord: string; stressIndex: number; gloss?: string; glossMachine?: boolean; allDictEntries?: DictionaryEntry[] | null }, entry: DictionaryEntry, lang: GlossLanguage): PageGloss {
 	const entries = word.allDictEntries ?? [];
 	if (entries.length < 2 || entry === (entries.find((e) => e.s === word.stressIndex) ?? entries[0])) return { text: word.gloss ?? '', machine: word.glossMachine === true };
-	return formatGlossWithSource(entry.g ?? entry.gloss, entry.p, entry.l, word.cleanWord, lang, false);
+	return formatGlossWithSource(entry.g ?? entry.gloss, entry.l, word.cleanWord, lang, false);
 }
 
 /**

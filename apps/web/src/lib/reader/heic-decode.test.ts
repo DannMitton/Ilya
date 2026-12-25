@@ -127,7 +127,7 @@ describe('decodeHeic on files that are not whole', () => {
 });
 
 const REAL = process.env.ILYA_HEIC_REAL;
-describe.skipIf(!REAL)('decodeHeic on the real iPhone photograph (ILYA_HEIC_REAL)', () => {
+describe.skipIf(!REAL)('decodeHeic on a real iPhone photograph (needs ILYA_HEIC_REAL, a file that is not committed)', () => {
 	it('is upright: row-to-row variation of the page exceeds column-to-column', async () => {
 		const page = await decode(new Uint8Array(readFileSync(REAL!)));
 		// A photograph is not binary, so the lines are judged by how much the mean grey of a row

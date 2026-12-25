@@ -12,7 +12,7 @@
 	 */
 	import type { KeyChoice } from '@ilya/score-parser';
 	import { t, type Language } from '$lib/i18n';
-	import type { Run } from '$lib/insights/comment-sources';
+	import type { Run } from '$lib/italics';
 	import type { RenderedComment } from '$lib/insights/comment-text';
 	import { richParts, textParts } from '$lib/insights/text-parts';
 	import type { Block } from '$lib/insights/singer-blocks';
@@ -68,13 +68,13 @@
 
 {#snippet prose(text: string)}{#each textParts(text) as part, j (j)}{#if part.ipa}<span class="ipa">{part.text}</span>{:else if part.acc}<span class="acc">{part.text}</span>{:else}{part.text}{/if}{/each}{/snippet}
 
-<!-- Lane 151: a run with `jump` is "bar 11", a link to the observation it names (`observation-jump.ts`). A span with the link role, not an
+<!-- A run with `jump` is "bar 11", a link to the observation it names (`observation-jump.ts`). A span with the link role, not an
      <a href>: no URL can name the entry (the pane draws it more than once), and print must gain no link. It prints as plain text. -->
 {#snippet runs(list: Run[])}{#each list as r, j (j)}{#if r.jump}<span class="jump-link" role="link" tabindex="0" onclick={(e) => jumpToObservation(e.currentTarget, r.jump!)} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); jumpToObservation(e.currentTarget, r.jump!); } }}>{@render prose(r.text)}</span>{:else if r.title}<em>{r.text}</em>{:else if r.sub}<sub>{r.text}</sub>{:else}{@render prose(r.text)}{/if}{/each}{/snippet}
 
 {#snippet keyLine(l: { text: string; stop?: KeyChoice })}<p class="forward">{@render rich(l.text)}{#if l.stop && ontry}{' '}<button type="button" class="try-key" onclick={() => ontry?.(l.stop!)}>{T('insights.tryKey')}</button>{/if}</p>{/snippet}
 
-{#snippet heading(text: string | undefined)}{#if text}<p class="section-head" role="heading" aria-level="2">{text}</p>{/if}{/snippet}
+{#snippet heading(text: string | undefined)}{#if text}<p class="section-head sheet-label" role="heading" aria-level="2">{text}</p>{/if}{/snippet}
 
 {#snippet comment(tag: string, c: RenderedComment, teacher: string | undefined, placeholder: string | undefined, extra: Run[] | undefined, dashed: boolean | undefined)}
 	<!-- QUEUE row 69: a comment resting on a placeholder fR1 is ruled dashed. Row 130: its sentence prints once per vowel on the page, so the rule reads its own flag. -->
@@ -85,7 +85,7 @@
 		{#if c.alsoAt}<p class="body also-at">{@render runs(c.alsoAt)}</p>{/if}
 		<!-- The other approaches: a plain second paragraph of the same observation, same type, no label (2026-11-03). -->
 		{#if c.hidden.length}<p class="body other-approaches">{@render runs(c.otherApproaches)}{#each c.hidden as s (s.id)}{' '}{@render runs(s.runs)}{/each}</p>{/if}
-		<!-- Lane 120, item 9: the leap's own fact and question, where it arrives on this note. -->
+		<!-- The leap's own fact and question, where it arrives on this note. -->
 		{#if extra}<p class="body event-extra">{@render runs(extra)}</p>{/if}
 		{#if placeholder}<p class="placeholder-note">{@render prose(placeholder)}</p>{/if}
 		{#if teacher}<p class="teacher">{teacher}</p>{/if}
@@ -123,7 +123,7 @@
 		{@render heading(block.heading)}
 		{@render comment(block.tag, block.comment, block.teacher, block.placeholder, block.extra, block.dashed)}
 	{:else if block.kind === 'event'}
-		<!-- Lane 120: an acoustic-event note, drawn as a comment's body is (the same type and rule), with no tag: it names its own bars. -->
+		<!-- An acoustic-event note, drawn as a comment's body is (the same type and rule), with no tag: it names its own bars. -->
 		{@render heading(block.heading)}
 		<div class="comment event" class:on-placeholder={!!block.dashed} data-placeholder={block.dashed ? 'true' : undefined}>
 			{#each block.paragraphs as para, j (j)}<p class="body">{@render runs(para)}{#if song !== undefined && j === block.paragraphs.length - 1}{' '}<ReportLink subject={{ kind: 'claim', song, place: '', claim: said(...block.paragraphs) }} {language} />{/if}</p>{/each}
@@ -226,14 +226,9 @@
 		margin: 0;
 	}
 
-	/* `TitleHeader`'s metadata line in rose, as the page's section heads were. */
 	.section-head {
-		font-family: var(--font-sans);
 		font-size: var(--text-3);
-		font-weight: 600;
-		letter-spacing: 1.5px;
 		line-height: 1.5;
-		font-variant-caps: all-small-caps;
 		color: var(--rose-ink);
 		margin-bottom: 2px !important;
 	}
@@ -325,7 +320,7 @@
 		font-size: var(--text-1);
 		font-weight: 600;
 		letter-spacing: 0.06em;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	.comment {
@@ -351,7 +346,7 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	.sub-caption {
@@ -359,7 +354,7 @@
 		font-size: var(--text-1);
 		font-weight: 500;
 		letter-spacing: 0.02em;
-		color: var(--ink-tertiary, #6a655f);
+		color: var(--ink-tertiary);
 	}
 
 	.ipa {
@@ -372,7 +367,7 @@
 
 	/* A metronome note in the notation face (row 48), the page's own Finale Maestro. */
 	.mus {
-		font-family: 'Finale Maestro', serif;
+		font-family: var(--font-notation);
 		font-style: normal;
 		font-size: 1.15em; /* type: a music glyph sits by the text it is in */
 		line-height: 1;
@@ -448,7 +443,7 @@
 	.comment.on-placeholder {
 		border-left: 1.5px dashed var(--rose-ink);
 		padding-left: 9px;
-		/* The marker hangs in the squircle's padding (measured: the 1.5px border draws as 1px, so 1 + 9 = 10 px) so the comment's text starts where every other block's does, at 123 (lane 81). */
+		/* The marker hangs in the squircle's padding (measured: the 1.5px border draws as 1px, so 1 + 9 = 10 px) so the comment's text starts where every other block's does, at 123. */
 		margin-left: -10px;
 	}
 
@@ -596,7 +591,7 @@
 		font: inherit;
 		cursor: pointer;
 	}
-	/* Lane 151: "bar 11", the pointer's link. No padding or border, so the measured lines and the pages are the same. */
+	/* "bar 11", the pointer's link. No padding or border, so the measured lines and the pages are the same. */
 	.jump-link {
 		color: var(--rose-ink);
 		text-decoration: underline;
@@ -645,7 +640,7 @@
 		text-decoration: underline;
 	}
 
-	/* Lane 148 fix 4: the empty page's way to VOICE. It opens the VOICE band (`links.voice`), never the takeover, and does not print. */
+	/* The empty page's way to VOICE. It opens the VOICE band (`links.voice`), never the takeover, and does not print. */
 	.voice-door {
 		font: 600 0.85rem var(--font-sans);
 		color: var(--ink-primary);

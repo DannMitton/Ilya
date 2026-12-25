@@ -1,3 +1,6 @@
+/**
+ * The poem library's build (`scripts/build-poem-library.mjs`), on the real `tools/poems/library.json`. Reads the shipped manifest.
+ */
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -159,10 +162,8 @@ describe('poem library build: the committed data matches a fresh build', () => {
 		expect(manifest.glossFiles).not.toContain(built.name);
 	});
 
-	it('the service worker leaves the file alone (sw.js:100)', () => {
-		const sw = read('apps/web/static/sw.js');
-		expect(sw).toContain("if (url.pathname.includes('dictionary.') && url.pathname.endsWith('.json')) return;");
-		expect(built.name.includes('dictionary.') && built.name.endsWith('.json')).toBe(true);
+	it('the file has the name the service worker leaves alone (`sw-shell.test.ts` asks the worker for one)', () => {
+		expect(built.name).toMatch(/^dictionary\.poems\.[0-9a-f]{8}\.json$/);
 	});
 });
 

@@ -1,7 +1,6 @@
 /**
- * The Markup legend's stems: what a stem's direction means, drawn the way
- * the stave draws it (QUEUE row 10, brief
- * `brief-code-markup-legend-stems_r1_2026-10-01.md`; Dann 2026-10-01 01:51,
+ * The MELODY legend's stems: what a stem's direction means, drawn the way
+ * the stave draws it (Dann 2026-10-01 01:51,
  * "We need to include a legend on Markup with this information").
  *
  * Source: Mitton 2020, Appendix B (the capture Dann sent; the page is not
@@ -10,19 +9,20 @@
  *
  * This module draws no mark of its own. The heads, the stem thickness, the
  * stem's side of the head, the stem length, the beam, and the ink colour are
- * the staff renderer's (`inkMetrics`, `headNameOf`, `STEM_LENGTH_SP`,
- * and the renderer's ink), so the legend and the stave cannot disagree. Where the music
+ * the staff renderer's (`ink-metrics.ts` and `ink.ts`). Where the music
  * font has not loaded, the renderer's primitive ellipses stand in, as the
  * renderer's do.
  */
 
-import { headNameOf, inkMetrics, STEM_LENGTH_SP, TURNING_COLOUR, TURNING_HEAD_SCALE, type StaffRenderOptions } from './staff-renderer';
+import { round2 } from './round2';
+import { INK, TURNING_COLOUR } from './ink';
+import { headNameOf, inkMetrics, STAVE_LINE_GAP, STEM_LENGTH_SP, TURNING_HEAD_SCALE, type InkOptions } from './ink-metrics';
 import { placeholderMark, rotatedEllipseHeight } from './placeholder-mark';
 import type { NoteBase } from './types';
 
-export type StemLegendDirection = 'up' | 'down';
+type StemLegendDirection = 'up' | 'down';
 
-export interface StemLegendDrawing {
+interface StemLegendDrawing {
   /** The drawing's own box, in px: it is an `<svg>` of this width and height. */
   width: number;
   height: number;
@@ -30,17 +30,11 @@ export interface StemLegendDrawing {
   inner: string;
 }
 
-/** The renderer's ink for heads, stems, and beams (`staff-renderer.ts`, `#1a1612` throughout). */
-const STAFF_INK = '#1a1612';
-/** The stave's own space in px, which the primitive shapes are sized for. */
-const STAVE_LINE_GAP = 12;
-
 /** Stave spaces between neighbouring heads' centres. */
 const NOTE_SPACING_SP = 2.6;
-/** The staff-space the legend is drawn at, in px (the stave's own is 12). */
-export const STEM_LEGEND_LINE_GAP = 3.5;
+/** The staff-space the legend is drawn at, in px (the stave's own is `STAVE_LINE_GAP`). */
+const STEM_LEGEND_LINE_GAP = 3.5;
 
-const round2 = (v: number): number => Math.round(v * 100) / 100;
 
 /**
  * The four notes of the capture, in its order: two beamed eighths, a quarter,
@@ -48,7 +42,7 @@ const round2 = (v: number): number => Math.round(v * 100) / 100;
  * `options.fontFamily` are the page's own notation font; omit them for the
  * primitive shapes.
  */
-export function stemLegendDrawing(direction: StemLegendDirection, options: StaffRenderOptions = {}): StemLegendDrawing {
+export function stemLegendDrawing(direction: StemLegendDirection, options: InkOptions = {}): StemLegendDrawing {
   const L = STEM_LEGEND_LINE_GAP;
   const sp = (v: number): number => v * L;
   const smufl = options.font;
@@ -76,26 +70,26 @@ export function stemLegendDrawing(direction: StemLegendDirection, options: Staff
     if (smufl) {
       const g = smufl.glyph(name);
       parts.push(
-        `<text x="${round2(x - sp(g.widthSp / 2))}" y="${y}" font-size="${4 * L}px" font-family="${options.fontFamily ?? 'Bravura'}" fill="${STAFF_INK}">${g.char}</text>`,
+        `<text x="${round2(x - sp(g.widthSp / 2))}" y="${y}" font-size="${4 * L}px" font-family="${options.fontFamily ?? 'Bravura'}" fill="${INK}">${g.char}</text>`,
       );
     } else {
       const rx = 6.2 * k;
       const ry = 4.6 * k;
       parts.push(
         base === 'half'
-          ? `<ellipse cx="${x}" cy="${y}" rx="${round2(rx)}" ry="${round2(ry)}" fill="none" stroke="${STAFF_INK}" stroke-width="${round2(1.6 * k)}" transform="rotate(-18 ${x} ${y})"/>`
-          : `<ellipse cx="${x}" cy="${y}" rx="${round2(rx)}" ry="${round2(ry)}" fill="${STAFF_INK}" transform="rotate(-18 ${x} ${y})"/>`,
+          ? `<ellipse cx="${x}" cy="${y}" rx="${round2(rx)}" ry="${round2(ry)}" fill="none" stroke="${INK}" stroke-width="${round2(1.6 * k)}" transform="rotate(-18 ${x} ${y})"/>`
+          : `<ellipse cx="${x}" cy="${y}" rx="${round2(rx)}" ry="${round2(ry)}" fill="${INK}" transform="rotate(-18 ${x} ${y})"/>`,
       );
     }
     const anchors = smufl ? smufl.glyph(name).anchors : undefined;
     const contactY = smufl ? y - sp((up ? anchors?.stemUpSE?.[1] : anchors?.stemDownNW?.[1]) ?? 0) : up ? y - k : y + k;
     const tipY = round2(up ? y - stemLen : y + stemLen);
     const sx = stemX(x);
-    parts.push(`<line x1="${sx}" y1="${round2(contactY)}" x2="${sx}" y2="${tipY}" stroke="${STAFF_INK}" stroke-width="${stemT}"/>`);
+    parts.push(`<line x1="${sx}" y1="${round2(contactY)}" x2="${sx}" y2="${tipY}" stroke="${INK}" stroke-width="${stemT}"/>`);
     // The two eighths share a beam at the stem tips, which replaces flags (as the stave's beam pass does).
     if (i === 1) {
       const beamY = round2(up ? tipY + beamT / 2 : tipY - beamT / 2);
-      parts.push(`<line x1="${stemX(xs[0])}" y1="${beamY}" x2="${sx}" y2="${beamY}" stroke="${STAFF_INK}" stroke-width="${round2(beamT)}"/>`);
+      parts.push(`<line x1="${stemX(xs[0])}" y1="${beamY}" x2="${sx}" y2="${beamY}" stroke="${INK}" stroke-width="${round2(beamT)}"/>`);
     }
   });
 
@@ -104,7 +98,7 @@ export function stemLegendDrawing(direction: StemLegendDirection, options: Staff
   return { width, height, inner: parts.join('') };
 }
 
-export type TurningHeadLegendKind = 'filled' | 'hollow';
+type TurningHeadLegendKind = 'filled' | 'hollow';
 
 /**
  * The staff space the turning-head entries are drawn at, in px. JUDGEMENT (row 78b): at the stems key's 3.5 px a lone
@@ -114,12 +108,12 @@ export type TurningHeadLegendKind = 'filled' | 'hollow';
 export const TURNING_LEGEND_LINE_GAP = 7;
 
 /**
- * The Markup legend's turning-head entries (QUEUE row 78b; Dann 2026-10-11 19:56 to 20:04, entries RATIFIED 20:01):
+ * The MELODY legend's turning-head entries (QUEUE row 78b; Dann 2026-10-11 19:56 to 20:04, entries RATIFIED 20:01):
  * the stave's own turning head, lavender, stemless, filled for a value from the singer's voice and hollow for a
  * placeholder. Filled is the renderer's head at its size and full opacity; hollow is `placeholderMark`'s circle, the same call the
  * stave makes, so the legend and the page cannot disagree.
  */
-export function turningHeadLegendDrawing(kind: TurningHeadLegendKind, options: StaffRenderOptions = {}): StemLegendDrawing {
+export function turningHeadLegendDrawing(kind: TurningHeadLegendKind, options: InkOptions = {}): StemLegendDrawing {
   const L = TURNING_LEGEND_LINE_GAP;
   const smufl = options.font;
   const k = L / STAVE_LINE_GAP;

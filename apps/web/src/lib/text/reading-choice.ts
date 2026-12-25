@@ -1,5 +1,5 @@
 /**
- * CHOOSING A READING OR A MEANING IN THE WORD CARD (lane 181, 2026-12-22; meanings, lane 183).
+ * CHOOSING A READING OR A MEANING IN THE WORD CARD (2026-12-22; meanings).
  *
  * The page prints the first reading that carries the word's stress, so a reading behind it (вина́, guilt, behind вина́,
  * of wine) could be seen in the word card and not chosen. Choosing it writes its gloss, in English and in French, as the
@@ -23,8 +23,8 @@ export interface ReadingWord extends CardWord {
 }
 
 /** The gloss the page prints for one reading, as `pipeline.ts` prints the reading a singer chose. */
-export function readingGloss(entry: DictionaryEntry, word: string, language: Lang): string {
-	return formatGlossWithSource(entry.g ?? entry.gloss, entry.p, entry.l, word, language, false).text;
+function readingGloss(entry: DictionaryEntry, word: string, language: Lang): string {
+	return formatGlossWithSource(entry.g ?? entry.gloss, entry.l, word, language, false).text;
 }
 
 /**
@@ -108,7 +108,7 @@ export function glossesForTap(
 	if (meaning === undefined) return next;
 	// What the page prints here with no edit: the word's own gloss, or, on a new stress, that of its first reading.
 	const first = entries.find((e) => e.s === moved) ?? entry;
-	const page = step === 'none' ? { text: word.gloss ?? '', machine: word.glossMachine === true } : formatGlossWithSource(first.g ?? first.gloss, first.p, first.l, word.cleanWord, language, step === 'revert');
+	const page = step === 'none' ? { text: word.gloss ?? '', machine: word.glossMachine === true } : formatGlossWithSource(first.g ?? first.gloss, first.l, word.cleanWord, language, step === 'revert');
 	const fills = !!glossaryText && (!page.text || page.machine);
 	return withGlossEdit(next[0], next[1], key, language, meaning === page.text && !fills ? null : meaning, word.cleanWord);
 }

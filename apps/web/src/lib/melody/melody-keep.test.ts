@@ -5,8 +5,8 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { analyzeScore, MusicXmlScoreParser, prepareSmuflFont, transposeScore, type ParsedScore } from '@ilya/score-parser';
-import { parseXml } from '$lib/score/ingestion/mini-dom';
+import { analyzeScore, prepareSmuflFont, transposeScore, type ParsedScore } from '@ilya/score-parser';
+import { musicxmlParser } from '$lib/score/ingestion/parse-score.support';
 import { ENGRAVING_DEFAULTS } from '$lib/score/engraving';
 import { loadShippedDictionary } from '$lib/shipped-dictionary.support';
 import { paginateMelody, type MelodyPages, type MelodyPagesInput } from './melody-pages';
@@ -14,7 +14,7 @@ import { keptPages } from './melody-keep';
 
 const FIX = fileURLToPath(new URL('../../../../../packages/score-parser/src/fixtures/', import.meta.url));
 const read = async (name: string): Promise<ParsedScore> =>
-	(await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(readFileSync(FIX + name, 'utf8')) as never } as never)).score;
+	(await musicxmlParser.parse({ format: 'musicxml', data: readFileSync(FIX + name, 'utf8'), sourcePath: name })).score;
 
 const strophic = await read('strophic-repeat.musicxml');
 const PREFS = { reducedVowel: false, geminate: false, shcha: false, palatalNasal: false, reconstitution: false };

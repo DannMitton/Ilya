@@ -14,7 +14,7 @@
 	 * The chips sit above the readout. DESK DEFAULT, carried from plate 4 of
 	 * drawing r4.
 	 *
-	 * IT LEAVES THE PAGE STACK FOR THE BODY (`toBody`): on a phone the sheet is
+	 * IT LEAVES THE PAGE STACK FOR THE BODY (`portal`): on a phone the sheet is
 	 * scaled by a transform (`PageFit.svelte`), and a fixed box inside a
 	 * transformed one is fixed to that box, not to the screen.
 	 *
@@ -25,7 +25,9 @@
 	 *
 	 * NEVER PRINTED (`CONTRACT.md` §6): the print rule hides it.
 	 */
+	import { portal } from '$lib/portal';
 	import type { Snippet } from 'svelte';
+	import { fill } from '$lib/phrasing';
 	import type { KeyChoice } from '@ilya/score-parser';
 	import { t, type Language } from '$lib/i18n';
 	import { homeStop, stopLabel } from './transposition-ruler';
@@ -45,13 +47,7 @@
 	const pick = $derived(keyRuler.ruler!.pick);
 	const home = $derived(homeStop(printed));
 	const chip = (key: string, stop: KeyChoice) =>
-		t(key, language).replace('{tonic}', stopLabel(stop, printed, language));
-
-	/** Out of the transformed page stack, onto the body (see the header). */
-	function toBody(node: HTMLElement) {
-		document.body.appendChild(node);
-		return { destroy: () => node.remove() };
-	}
+		fill(t(key, language), { tonic: stopLabel(stop, printed, language) });
 
 	/** The nearest ancestor that scrolls vertically: the page's scroller. */
 	function scroller(from: HTMLElement | null): HTMLElement | null {
@@ -85,7 +81,7 @@
 </script>
 
 <div class="dock-host" bind:this={host}>
-	<div class="dock" use:toBody bind:this={dock} role="dialog" aria-label={t('key.band.try', language)} data-transposition-ribbon>
+	<div class="dock" use:portal bind:this={dock} role="dialog" aria-label={t('key.band.try', language)} data-transposition-ribbon>
 		<div class="chips">
 			<button type="button" class="chip" onclick={() => keyRuler.commit(home)}>
 				<span class="chip-face">{chip('key.dock.asPrinted', home)}</span>
@@ -113,7 +109,7 @@
 		right: 0;
 		bottom: 0;
 		z-index: 9050;
-		background: rgba(250, 248, 243, 0.98);
+		background: rgba(var(--ribbon-rgb), 0.98);
 		border-top: 1.4px solid var(--ink-primary);
 		border-radius: var(--float-radius) var(--float-radius) 0 0;
 		box-shadow: 0 -6px 16px rgba(0, 0, 0, 0.15);

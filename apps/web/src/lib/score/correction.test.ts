@@ -7,18 +7,7 @@
  * is a constraint rather than a feature, so it is asserted rather than assumed.
  */
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
-import {
-	MusicXmlScoreParser,
-	renderAnalyzedStaff,
-	type AnalyzedScore,
-	type Fraction,
-	type NoteBase,
-	type Pitch,
-	type VocalLineEvent
-} from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { renderAnalyzedStaff, type AnalyzedScore, type Fraction, type NoteBase, type Pitch, type VocalLineEvent } from '@ilya/score-parser';
 import { t } from '$lib/i18n';
 import {
 	applyCorrections,
@@ -29,7 +18,6 @@ import {
 	DIGIT_BASE,
 	durationFraction,
 	LENGTH_CELLS,
-	firstNoteId,
 	flatPitch,
 	migrateCorrectionIds,
 	naturalPitch,
@@ -44,6 +32,7 @@ import {
 	withCorrection,
 	type CorrectionMap
 } from './correction';
+import { fixtureScore } from './ingestion/parse-score.support';
 
 const P = (step: Pitch['step'], octave: number, alter = 0): Pitch => ({ step, octave, alter });
 
@@ -346,12 +335,6 @@ describe('N.92 moving along the line', () => {
 	it('returns null for an id the line does not carry', () => {
 		expect(neighbourId(line, {}, 'nope', 1)).toBeNull();
 	});
-
-	it('finds the first selectable note, skipping rests and deletions', () => {
-		expect(firstNoteId(line, {})).toBe('a');
-		expect(firstNoteId(line, { a: { deleted: true } })).toBe('b');
-		expect(firstNoteId([note('r', undefined)], {})).toBeNull();
-	});
 });
 
 /**
@@ -540,15 +523,7 @@ describe('N.128 a corrected duration moves the notes after it in its measure', (
 	   measure 2 are the same figure on the same beat, so the page must mark
 	   them the same way: two beams, one each. */
 	it('marks « на–я » and « ла–я » in system 1 of Sunless no. 1 the same way', async () => {
-		const xml = readFileSync(
-			fileURLToPath(new URL('./ingestion/fixtures/sunless-01-engraved.musicxml', import.meta.url)),
-			'utf8'
-		);
-		const { score } = await new MusicXmlScoreParser().parse({
-			format: 'musicxml',
-			data: parseXml(xml) as unknown as Document,
-			sourcePath: 'sunless-01-engraved.musicxml'
-		});
+				const score = await fixtureScore('sunless-01-engraved.musicxml');
 		// Found by syllable and measure, never by id: an id names the onset the
 		// file gave, not the one the page draws.
 		const inMeasure = (mi: number, text: string) => {

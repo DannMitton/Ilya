@@ -1,23 +1,31 @@
 <!--
-  LoupePlacementRow.svelte
+  The quiet row under the syllables: Clear placements, which opens its three scopes in place; Place from here; and the break button.
 
-  N.179 (QUEUE row 14; Dann 2026-10-01 02:42 and 02:43): the two verbs that
-  replace the retired Start placement over. DESK DEFAULT PLACEMENT, reversible,
-  for Dann's walk (the brief, item 4): a quiet row under the tray, a
-  `Clear placements` pill that opens its three scopes in place, and a
-  `Place from here` pill. Rounded ends, per the 2026-09-03 button ruling.
-
-  It decides nothing: the page owns the presses (`+page.svelte`,
-  `handleClearPlacements` and `handlePlaceFromHere`), pushes the undo entry,
-  and writes. What a scope covers is `placement-scope.ts`'s.
-
-  N.194 adds a third pill, the break button, whose state and press are
-  `text/break-here.ts`'s. While it is off because the unit already ends in a
-  break the engine took for itself, one line of reason shows beside it.
+  It decides nothing. The page owns the presses, pushes the undo entry, and writes. What a scope covers is `placement-scope.ts`'s, and the break
+  button's state is `text/break-here.ts`'s. While that button is off because Ilya already breaks there, one line beside it says so.
 -->
+<script module lang="ts">
+	import type { BreakControl } from '$lib/text/break-here';
+	import type { ClearScope } from '$lib/score/placement-scope';
+
+	/** What the loupe's placement row needs from the page. */
+	export interface PlacementControls {
+		onclear: (scope: ClearScope) => void;
+		onfromhere: () => void;
+		/** A note is selected, which the two narrow scopes need. */
+		hasSelection: boolean;
+		/** Something is placed, so there is something to clear. */
+		canClear: boolean;
+		/** A note is selected and the tray still holds a syllable. */
+		canFromHere: boolean;
+		/** The break button, whose state `text/break-here.ts` reads from the unit's last word. */
+		break: BreakControl;
+	}
+</script>
+
 <script lang="ts">
 	import { t, type Language } from '$lib/i18n';
-	import { CLEAR_SCOPES, type PlacementControls } from '$lib/score/placement-scope';
+	import { CLEAR_SCOPES } from '$lib/score/placement-scope';
 
 	let { placement, language }: { placement: PlacementControls; language: Language } = $props();
 
@@ -29,7 +37,8 @@
 	}
 </script>
 
-<div class="loupe-place-row" role="group" aria-label={t('loupe.place.clear', language)}>
+<!-- No group name: each button names itself, and the row once took Clear's name for all three. -->
+<div class="loupe-place-row">
 	<button
 		type="button"
 		class="loupe-place-pill"
@@ -70,11 +79,11 @@
 		margin-top: 8px;
 	}
 	.loupe-place-pill {
-		border: 1px solid rgba(74, 69, 64, 0.35);
+		border: 1px solid rgba(var(--ink-secondary-rgb), 0.35);
 		border-radius: 999px;
 		background: transparent;
-		color: #4a4540;
-		font-family: var(--font-sans, system-ui, sans-serif);
+		color: var(--ink-secondary);
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		line-height: 1;
 		padding: 7px 12px;
@@ -87,11 +96,11 @@
 		opacity: 0.4;
 		cursor: default;
 	}
-	/* N.194 addendum: one line of reason beside the off break pill. Inside the row, so it is not part of the printed page. */
+	/* One line of reason beside the break button when it is off. It is inside the row, so it does not print. */
 	.loupe-place-reason {
 		align-self: center;
-		color: #4a4540;
-		font-family: var(--font-sans, system-ui, sans-serif);
+		color: var(--ink-secondary);
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		line-height: 1.2;
 	}

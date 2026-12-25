@@ -1,4 +1,4 @@
-/** Lane 147: the shared progress line's arithmetic and its rendered forms (named pages, ticks, decorative, tones). */
+/** The shared progress line's arithmetic and its rendered forms (named pages, ticks, decorative, tones). */
 import { describe, expect, it } from 'vitest';
 import { render } from 'svelte/server';
 import ProgressLine from './ProgressLine.svelte';

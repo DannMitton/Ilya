@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { openIlya, voiceStore } from './helpers';
 
 /*
  * Lane 69 Step 3, rewritten by lane 162: MELODY with no score attached. Its page draws a squircle, and under it NOTES, whose first line says where the voice stands.
@@ -13,14 +14,7 @@ test.use({ viewport: { width: 1440, height: 1000 } });
 const READING = (f1: number, f2: number) => ({ f1, f2, confidence: 'high', f2Quality: 'clear', reading: 'captured', source: 'measured-user', plausibility: 'plausible' });
 
 async function openMelodyWithNoScore(page: Page, formants: Record<string, unknown>) {
-	const now = new Date().toISOString();
-	const store = { version: 2, activeId: 'v', voices: [{ id: 'v', name: 'Dann', createdAt: now, updatedAt: now, calibratedAt: now, formants, voiceType: 'soprano' }] };
-	await page.addInitScript(([lang, s]) => {
-		localStorage.setItem('ilya:language', lang);
-		localStorage.setItem('shane.profiles.v2', s);
-	}, ['en', JSON.stringify(store)] as const);
-	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
+	await openIlya(page, { store: voiceStore({ formants, voiceType: 'soprano' }) });
 	await page.locator('#tab-markup').click();
 	await expect(page.locator('[data-blank-state]').first()).toBeVisible({ timeout: 20_000 });
 }

@@ -1,5 +1,5 @@
 /**
- * Lane 162: the seven-core-vowel strings (Dann 2026-12-16, rows A to C of `messaging-seven-core_r4`; the remaining lines finished under his
+ * The seven-core-vowel strings (Dann 2026-12-16, rows A to C of `messaging-seven-core_r4`; the remaining lines finished under his
  * delegation at 18:38 UTC and Fable-reviewed). The retired keys are gone in both languages (Dann's one yes, 18:43 UTC), and the new ones are
  * seated in English and French with U+00A0 before each French colon and typographic apostrophes.
  */

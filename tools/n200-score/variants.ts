@@ -10,8 +10,8 @@
  *
  * `L15|off` is the lane 62 picker. Since Step 4 the engine's default is `L15|R125+DP+P3` (`PATH_DEFAULTS`), and the runners check that this variant equals the default run.
  */
-import { pathTracks, checkInputs, pathFinish, type PathOptions, type PathEvidence } from '$lib/voice/engine/path-extract';
-import type { ExtractResult } from '$lib/voice/engine/extract';
+import { pathTracks, checkInputs, pathFinish, type PathOptions } from '$lib/voice/engine/path-extract';
+import type { ExtractResult, PathEvidence } from '$lib/voice/engine/extraction';
 
 export const LADDERS = ['L15', 'L3188', 'L3387'] as const;
 export type LadderName = (typeof LADDERS)[number];

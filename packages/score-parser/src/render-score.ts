@@ -1,5 +1,5 @@
 /**
- * The render score (strophic lane A, brief r5, D3 and D4).
+ * The render score: the score as MELODY prints it.
  *
  * MELODY prints a strophic song in the order it is sung, as one continuous line
  * of music. This module returns the `ParsedScore` MELODY paginates in place of
@@ -58,8 +58,28 @@ export interface RenderScore {
 	declined?: 'id-shape';
 }
 
-/** The derived id of an event in verse place `k`. */
+/** The id of a note on a later pass. The suffix is read back in `render-seam.ts` and by whatever looks a drawn note up in the score. */
 export const derivedId = (id: string, k: number): string => `${id}~v${k}`;
+
+const VERSE_TAG = /~v(\d+)/;
+
+/** The verse place a derived id carries; undefined for a bare id, which is the first pass. */
+export const versePlaceOf = (id: string): number | undefined => {
+	const k = VERSE_TAG.exec(id)?.[1];
+	return k === undefined ? undefined : Number(k);
+};
+
+/** A grace note's own tag, at the end of its id (`grace.ts`). */
+const GRACE_TAG = /(?:~[ga]\d+)?$/;
+
+/** The id of the note a grace note hangs on; any other id is its own. */
+export const principalIdOf = (id: string): string => id.replace(GRACE_TAG, '');
+
+/** The id verse place `k`'s copy of a note goes by: a grace note keeps its own tag last, after its principal's verse. */
+export const copyIdOf = (id: string, k: number): string => id.replace(GRACE_TAG, (tag) => derivedId('', k) + tag);
+
+/** The id of the note in the file that `id` is a copy of; a bare id is its own. A grace note's own tag (`~g1`) stays. */
+export const sourceIdOf = (id: string): string => id.replace(VERSE_TAG, '');
 
 const notated = (parsed: ParsedScore, flags: UnfoldFlag[] = [], declined?: 'id-shape'): RenderScore => ({
 	score: parsed,
@@ -92,8 +112,8 @@ function repeatSpans(markers: ReturnType<typeof markersFromMeasures>): Array<{ s
 	const spans: Array<{ start: number; end: number }> = [];
 	let start = 0;
 	markers.forEach((m, i) => {
-		if (m.startRepeat) start = i;
-		if (m.endRepeat) {
+		if (m.repeatStart) start = i;
+		if (m.repeatEnd) {
 			spans.push({ start, end: i });
 			start = 0;
 		}
@@ -105,20 +125,20 @@ function repeatSpans(markers: ReturnType<typeof markersFromMeasures>): Array<{ s
 function planFromRepeats(parsed: ParsedScore, sung: number[], byBar: Map<number, Set<number>>): { plan?: Plan; flags: UnfoldFlag[] } {
 	const markers = markersFromMeasures(parsed.measures);
 	const hasEndings = markers.some((m) => m.endingPasses && m.endingPasses.length > 0);
-	const hasForward = markers.some((m) => m.startRepeat);
+	const hasForward = markers.some((m) => m.repeatStart);
 	const spans = repeatSpans(markers);
 	const wordsIn = (from: number, to: number, verse: number): boolean => {
 		for (let b = from; b <= to; b++) if (byBar.get(b)?.has(verse)) return true;
 		return false;
 	};
 	if (!hasEndings) {
-		// The pass count comes from the verses: a backward repeat plays `times` (default 2) at least.
+		// The pass count comes from the verses: a backward repeat plays `repeatTimes` (default 2) at least.
 		for (const sp of spans) {
 			const count = sung.filter((v) => wordsIn(sp.start, sp.end, v)).length;
-			markers[sp.end].times = Math.max(markers[sp.end].times ?? 2, count);
+			markers[sp.end].repeatTimes = Math.max(markers[sp.end].repeatTimes ?? 2, count);
 		}
 	} else if (!hasForward) {
-		markers[0].startRepeat = true; // a repeat from the top with endings: bar 0 takes the forward repeat (unfold.ts:215)
+		markers[0].repeatStart = true; // a repeat from the top with endings: bar 0 takes the forward repeat (`unfold.ts`)
 	}
 	const result = unfold(markers);
 	if (!result.ok) return { flags: [result.flag] };
@@ -203,14 +223,20 @@ export function renderScoreOf(parsed: ParsedScore): RenderScore {
 		path = 'stacked';
 	}
 	if (!plan) return notated(parsed, fromRepeats.flags);
-	return build(parsed, sung, plan, path, fromRepeats.flags);
+	return build(parsed, sung, byBar, plan, path, fromRepeats.flags);
 }
 
-function build(parsed: ParsedScore, sung: number[], plan: Plan, path: RenderScore['path'], flags: UnfoldFlag[]): RenderScore {
-	const { printed } = plan;
-	const places = Math.max(...printed.map((p) => p.place));
+/** One event as it is printed: a copy of the source event `srcId`, in printed bar `bar`. */
+interface Copy {
+	ev: VocalLineEvent;
+	srcId: string;
+	bar: number;
+}
+
+/** The events of a source bar as one verse place sings them. */
+function eventsByPlace(parsed: ParsedScore, sung: number[]): (place: number, bar: number) => VocalLineEvent[] {
 	const views = new Map<number, Map<number, VocalLineEvent[]>>();
-	const eventsOf = (place: number, bar: number): VocalLineEvent[] => {
+	return (place, bar) => {
 		let byBar = views.get(place);
 		if (!byBar) {
 			byBar = new Map();
@@ -223,11 +249,13 @@ function build(parsed: ParsedScore, sung: number[], plan: Plan, path: RenderScor
 		}
 		return byBar.get(bar) ?? [];
 	};
+}
 
-	// The measures.
-	const measures: Measure[] = printed.map((p, index) => {
+/** The printed measures, without the repeats and endings that the print has carried out. */
+function copyMeasures(parsed: ParsedScore, { printed, unfolded, stripEndings }: Plan): Measure[] {
+	return printed.map((p, index) => {
 		const m: Measure = { ...parsed.measures[p.source], index };
-		if (plan.unfolded.has(p.source)) {
+		if (unfolded.has(p.source)) {
 			if (parsed.measures[p.source].repeatStart) delete m.repeatStart;
 			if (parsed.measures[p.source].repeatEnd) {
 				delete m.repeatEnd;
@@ -235,20 +263,16 @@ function build(parsed: ParsedScore, sung: number[], plan: Plan, path: RenderScor
 				delete m.repeatAfterJump;
 			}
 		}
-		if (plan.stripEndings) delete m.ending;
+		if (stripEndings) delete m.ending;
 		return m;
 	});
+}
 
-	// The events, copied; partner pointers still name source ids.
-	const flat: Array<{ ev: VocalLineEvent; srcId: string; bar: number }> = [];
-	printed.forEach((p, bar) => {
-		for (const ev of eventsOf(p.place, p.source)) {
-			flat.push({ ev: { ...ev, id: p.later ? derivedId(ev.id, p.place) : ev.id, measureIndex: bar }, srcId: ev.id, bar });
-		}
-	});
-
-	// Partner pointers (D4): a pointer survives only where the partner is printed in the contiguous run of source bars that
-	// holds the event, and then it names that copy.
+/**
+ * Partner pointers (D4): a pointer survives only where the partner is printed in the contiguous run of source bars that
+ * holds the event, and then it names that copy.
+ */
+function repointPartners(parsed: ParsedScore, printed: Printed[], flat: Copy[]): void {
 	const srcBarOf = new Map(parsed.vocalLine.map((e) => [e.id, e.measureIndex]));
 	const srcNext = new Map<string, string>();
 	parsed.vocalLine.forEach((e, i) => {
@@ -296,7 +320,8 @@ function build(parsed: ParsedScore, sung: number[], plan: Plan, path: RenderScor
 			} else if (tie.type === 'start') {
 				delete ev.tied;
 			} else {
-				ev.tied = { type: 'stop', ...(tie.partnerEventId && partnerCopy(f.bar, tie.partnerEventId) ? { partnerEventId: partnerCopy(f.bar, tie.partnerEventId) } : {}) };
+				const copy = tie.partnerEventId && partnerCopy(f.bar, tie.partnerEventId);
+				ev.tied = { type: 'stop', ...(copy ? { partnerEventId: copy } : {}) };
 			}
 		} else if (tie.partnerEventId) {
 			const copy = partnerCopy(f.bar, tie.partnerEventId);
@@ -305,6 +330,55 @@ function build(parsed: ParsedScore, sung: number[], plan: Plan, path: RenderScor
 			ev.tied = copy ? { ...rest, partnerEventId: copy } : rest;
 		}
 	});
+}
+
+/** Grace notes ride with their principal's copy. */
+function copyGraceNotes(graceNotes: GraceNote[], flat: readonly Copy[]): GraceNote[] {
+	const byPrincipal = new Map<string, GraceNote[]>();
+	for (const g of graceNotes) byPrincipal.set(g.principalId, [...(byPrincipal.get(g.principalId) ?? []), g]);
+	return flat.flatMap((f) =>
+		(byPrincipal.get(f.srcId) ?? []).map((g) => (f.ev.id === f.srcId ? g : { ...g, id: f.ev.id + g.id.slice(f.srcId.length), principalId: f.ev.id }))
+	);
+}
+
+/**
+ * Which printed bars are live: a later pass of a bar that no first pass prints.
+ * Only the FIRST copy of such a bar is live: an ending sung on two later passes ("2, 3") would otherwise make two sets of identical handles.
+ */
+function liveBarsOf(printed: readonly Printed[]): boolean[] {
+	const printedLive = new Set(printed.filter((p) => !p.later).map((p) => p.source));
+	const liveSeen = new Set<number>();
+	return printed.map((p) => {
+		if (!p.later || printedLive.has(p.source) || liveSeen.has(p.source)) return false;
+		liveSeen.add(p.source);
+		return true;
+	});
+}
+
+/** The printed bars that do not follow on from the bar before them. */
+function boundariesOf(printed: readonly Printed[]): Set<number> {
+	const boundaries = new Set<number>();
+	printed.forEach((p, i) => {
+		const before = printed[i - 1];
+		if (before && (p.source !== before.source + 1 || p.place !== before.place || p.later !== before.later)) boundaries.add(i);
+	});
+	return boundaries;
+}
+
+function build(parsed: ParsedScore, sung: number[], wordsByBar: Map<number, Set<number>>, plan: Plan, path: RenderScore['path'], flags: UnfoldFlag[]): RenderScore {
+	const { printed } = plan;
+	const places = Math.max(...printed.map((p) => p.place));
+	const eventsOf = eventsByPlace(parsed, sung);
+
+	// The events, copied; partner pointers still name source ids.
+	const flat: Copy[] = [];
+	printed.forEach((p, bar) => {
+		for (const ev of eventsOf(p.place, p.source)) {
+			flat.push({ ev: { ...ev, id: p.later ? derivedId(ev.id, p.place) : ev.id, measureIndex: bar }, srcId: ev.id, bar });
+		}
+	});
+
+	repointPartners(parsed, printed, flat);
 
 	// Lists keyed by bar: one entry per printed copy of the source bar.
 	const bySource = new Map<number, number[]>();
@@ -315,22 +389,9 @@ function build(parsed: ParsedScore, sung: number[], plan: Plan, path: RenderScor
 			.flatMap((entry) => (bySource.get(entry.measureIndex) ?? []).map((i) => ({ ...entry, measureIndex: i })))
 			.sort((a, b) => a.measureIndex - b.measureIndex);
 
-	// Grace notes ride with their principal's copy.
-	let graceNotes: GraceNote[] | undefined;
-	if (parsed.graceNotes) {
-		const byPrincipal = new Map<string, GraceNote[]>();
-		for (const g of parsed.graceNotes) byPrincipal.set(g.principalId, [...(byPrincipal.get(g.principalId) ?? []), g]);
-		graceNotes = [];
-		for (const f of flat) {
-			for (const g of byPrincipal.get(f.srcId) ?? []) {
-				graceNotes.push(f.ev.id === f.srcId ? g : { ...g, id: f.ev.id + g.id.slice(f.srcId.length), principalId: f.ev.id });
-			}
-		}
-	}
-
 	const score: ParsedScore = {
 		...parsed,
-		measures,
+		measures: copyMeasures(parsed, plan),
 		vocalLine: flat.map((f) => f.ev),
 		keySignatures: remap(parsed.keySignatures) ?? [],
 		timeSignatures: remap(parsed.timeSignatures) ?? [],
@@ -338,35 +399,22 @@ function build(parsed: ParsedScore, sung: number[], plan: Plan, path: RenderScor
 		...(parsed.clefs ? { clefs: remap(parsed.clefs) ?? [] } : {}),
 		...(parsed.tempoWords ? { tempoWords: remap(parsed.tempoWords) ?? [] } : {}),
 		...(parsed.metricModulations ? { metricModulations: remap(parsed.metricModulations) ?? [] } : {}),
-		...(graceNotes ? { graceNotes } : {}),
+		...(parsed.graceNotes ? { graceNotes: copyGraceNotes(parsed.graceNotes, flat) } : {}),
 	};
 	delete score.accompaniment; // not drawn by MELODY, and keyed by notated bars
 
-	const printedLive = new Set(printed.filter((p) => !p.later).map((p) => p.source));
-	// Only the FIRST copy of such a bar is live: an ending sung on two later passes ("2, 3") would otherwise make two sets of identical handles.
-	const liveSeen = new Set<number>();
-	const liveBar = printed.map((p) => {
-		if (!p.later || printedLive.has(p.source) || liveSeen.has(p.source)) return false;
-		liveSeen.add(p.source);
-		return true;
-	});
+	const liveBar = liveBarsOf(printed);
 	const liveIds = new Set(flat.filter((f) => liveBar[f.bar]).map((f) => f.ev.id));
-	const wordsByBar = sungVersesByBar(parsed, new Set(sung));
 	const oneLine = (source: number): boolean => [...(wordsByBar.get(source) ?? [])].every((v) => v === sung[0]);
 	const liveVerse1Ids = new Set(flat.filter((f) => liveBar[f.bar] && oneLine(printed[f.bar].source)).map((f) => f.ev.id));
 	const firstOf = new Map<number, string>();
 	for (const f of flat) if (!firstOf.has(f.bar)) firstOf.set(f.bar, f.ev.id);
-	const boundaries = new Set<number>();
-	printed.forEach((p, i) => {
-		const before = printed[i - 1];
-		if (before && (p.source !== before.source + 1 || p.place !== before.place || p.later !== before.later)) boundaries.add(i);
-	});
 	return {
 		score,
 		bars: printed.map((p, i) => ({ source: p.source, place: p.place, later: p.later, ...(p.label ? { label: p.label } : {}), ...(liveBar[i] ? { live: true as const } : {}), ...(firstOf.has(i) ? { first: firstOf.get(i) } : {}) })),
 		verses: sung.slice(0, places),
 		path,
-		boundaries,
+		boundaries: boundariesOf(printed),
 		liveIds,
 		liveVerse1Ids,
 		flags,

@@ -4,7 +4,7 @@
  * Nothing in the app imports it. It lives under `tools/`, because it reads the recorder's `wavBytes` and `capture-file.test.ts` allows no file of the app's source to import the recorder.
  */
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { rng, synthFry, SYNTH_SR, type FryCase } from '$lib/voice/engine/fry-synth';
@@ -13,6 +13,7 @@ import { wavBytes } from '$lib/voice/engine/capture-file';
 import { cells, caseFor, PRIMARY } from './fidelity-set';
 
 export const BURG_REF = path.join(__dirname, 'burg_ref.py');
+const BURG_PY = path.join(__dirname, '../i-extractor-check/burg.py');
 
 /** Python with numpy and scipy, and `burg.py` present. NOT RUN where it is not. */
 export const havePython = spawnSync('python3', ['-c', 'import numpy, scipy'], { encoding: 'utf8' }).status === 0;
@@ -102,3 +103,51 @@ export function percentile(v: number[], p: number): number {
 	return s[lo] + (s[hi] - s[lo]) * (k - lo);
 }
 export const quartiles = (v: number[]) => [25, 50, 75].map((p) => percentile(v, p));
+
+/** One windowed, pre-emphasized frame of the first take: `hz` is the pre-emphasis corner, and `window` the taper of `n` samples. */
+export function fryFrame(hz: number, window: (n: number) => ArrayLike<number>): Float64Array {
+	const { x } = rounded10k(thirteenTakes()[0].y);
+	const alpha = Math.exp((-2 * Math.PI * hz) / 10000), n = 500, w = window(n), s = 5000, fr = new Float64Array(n);
+	for (let i = 0; i < n; i++) fr[i] = (x[s + i] - alpha * x[s + i - 1]) * w[i];
+	return fr;
+}
+
+/** What `burg.py` answers to the questions `burg.test.ts` asks. */
+export interface BurgReference {
+	/** Its coefficients and its roots' frequencies, on seed 1's noise and on one frame of the first take. */
+	noise: { a: number[]; freqs: number[] };
+	fry: { a: number[]; freqs: number[] };
+	/** Per take: its frames and their quartiles at 10 kHz, and the median fR1 of its whole pipeline. */
+	takes: { seed: number; frames: number; f1: number[]; f2: number[]; wholeF1: number }[];
+}
+
+const REFERENCE = path.join(__dirname, 'burg-reference.json');
+
+/**
+ * `burg.py`'s answers, KEPT, so that the comparison runs on a machine with no numpy. Where Python is present the test
+ * also asks it again. To write the file anew: `BURG_WRITE=1` and the test, on a machine with numpy and scipy.
+ */
+export const burgReference = (): BurgReference => JSON.parse(readFileSync(REFERENCE, 'utf8')) as BurgReference;
+export const writeBurgReference = (ref: BurgReference): void => writeFileSync(REFERENCE, JSON.stringify(ref, null, '\t') + '\n');
+
+/** The same answers, asked of Python now. */
+export function askBurg(fry: Float64Array): BurgReference {
+	const py = (args: string[]) => {
+		const r = spawnSync('python3', ['-B', ...args], { encoding: 'utf8' });
+		if (r.status !== 0) throw new Error(r.stderr);
+		return JSON.parse(r.stdout);
+	};
+	return {
+		noise: pyCoeffs(noiseRecord(1), 10, KNOWN_SR),
+		fry: pyCoeffs(fry, 10, 10000),
+		takes: thirteenTakes().map((t) =>
+			withTmp((dir) => {
+				const f = path.join(dir, 'take.wav');
+				writeFileSync(f, rounded10k(t.y).wav);
+				const { frames, f1, f2 } = py([BURG_REF, 'frames', f]);
+				writeFileSync(f, wavBytes(t.y, SYNTH_SR));
+				return { seed: t.seed, frames, f1, f2, wholeF1: py([BURG_PY, f, '--json']).f1[1] };
+			}),
+		),
+	};
+}

@@ -1,5 +1,5 @@
 /**
- * Row 163 step 7 (review amendment 16): which line stands under Input's view pair.
+ * Row 163: which line stands under Input's view pair.
  *
  * `intake.view.landedLyrics` ("Add the whole published poem here") points at the Poem field, so it shows only while
  * Poem is the view, Poem is empty, and Lyrics holds the score's words (Dann 2026-10-30 14:46: save the singer from
@@ -11,11 +11,12 @@
  * POEM LIBRARY, BUILD 1 (2026-11-03, walk items 3 and 6): where the poem on the song is one Ilya filled from its
  * library and the singer has answered the card, Poem's line is the quiet line naming where it came from
  * (`libraryPoem`: kept as it was), or the based-on line (`libraryPoemEdited`: she has changed it, and the source still
- * shows, since attribution is never dropped silently). POEM ONLY: under LYRICS `lyricsLine` stands (review amendment 15).
+ * shows, since attribution is never dropped silently). POEM ONLY: under LYRICS `lyricsLine` stands.
  * `library` is null while the card is unanswered (the card says it), where the song's poem is her own, and where the
  * library has no entry for the stored work (the file is not loaded, or a later library dropped it): then `poemLine` stands.
  */
 import type { InputView, Landing } from './input-views.svelte';
+import { fill } from '$lib/phrasing';
 
 /** What the singer has done with a library poem: kept it as it was, or edited it. */
 export type LibraryLine = 'kept' | 'edited' | null;
@@ -43,5 +44,5 @@ export interface LibraryNaming {
 
 /** Fill `{author}`, `{title}`, and `{site}` in a library line. The data's words go in as they are; nothing is derived. */
 export function fillLibraryLine(template: string, naming: LibraryNaming): string {
-	return template.replace('{author}', () => naming.author).replace('{title}', () => naming.title).replace('{site}', () => naming.site);
+	return fill(template, { author: naming.author, title: naming.title, site: naming.site });
 }

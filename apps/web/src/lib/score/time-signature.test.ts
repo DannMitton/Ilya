@@ -1,16 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { MusicXmlScoreParser, type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
-import { parseXml } from './ingestion/mini-dom';
+import { type ParsedScore, type VocalLineEvent } from '@ilya/score-parser';
 import { applyCorrections, withCorrection, type CorrectionMap } from './correction';
 import { measureFill } from './entry';
 import { rebar } from './rebar';
 import { heldBar, setSignature, validSignature } from './time-signature';
+import { scanFixtureScore } from './ingestion/parse-score.support';
 
-async function load(name: string): Promise<ParsedScore> {
-	const xml = readFileSync(new URL(`../omr/fixtures/${name}.musicxml`, import.meta.url), 'utf8');
-	return (await new MusicXmlScoreParser().parse({ format: 'musicxml', data: parseXml(xml) as unknown as Document, sourcePath: `${name}.musicxml` })).score;
-}
 const inBar = (line: VocalLineEvent[], bar: number) => line.filter((e) => e.measureIndex === bar);
 const line = (s: ParsedScore, m: CorrectionMap) => applyCorrections(s.vocalLine, m);
 const sigs = (s: ParsedScore, m: CorrectionMap) => rebar(s, line(s, m), m).score.measures.map((x) => `${x.timeSignature.beats}/${x.timeSignature.beatType}`);
@@ -27,7 +22,7 @@ describe('the time signature card (QUEUE row 138, T1)', () => {
 	});
 
 	it('4/8 to 3/4 from the first bar to the end, keeping the barlines: every bar adds up', async () => {
-		const s = await load('time-signature-wrong');
+		const s = await scanFixtureScore('time-signature-wrong.musicxml');
 		const m = set(s, {}, s.vocalLine[0].id, 3, 4, 'end');
 		expect(m).toEqual({ [s.vocalLine[0].id]: { timeSignature: { beats: 3, beatType: 4, through: 'end' } } });
 		const r = rebar(s, line(s, m), m);
@@ -35,7 +30,7 @@ describe('the time signature card (QUEUE row 138, T1)', () => {
 	});
 
 	it('"to the end" removes her own later marks, in the one write', async () => {
-		const s = await load('time-signature-wrong');
+		const s = await scanFixtureScore('time-signature-wrong.musicxml');
 		const later = inBar(s.vocalLine, 3)[0].id;
 		let m = set(s, {}, later, 6, 8, 'next');
 		expect(Object.keys(m)).toEqual([later]);
@@ -45,7 +40,7 @@ describe('the time signature card (QUEUE row 138, T1)', () => {
 	});
 
 	it('a change she makes afterwards on a later bar bounds the earlier one, in either order', async () => {
-		const s = await load('time-signature-wrong');
+		const s = await scanFixtureScore('time-signature-wrong.musicxml');
 		const bar2 = inBar(s.vocalLine, 2)[0].id;
 		const a = set(s, set(s, {}, s.vocalLine[0].id, 3, 4, 'end'), bar2, 6, 8, 'next');
 		expect(sigs(s, a)).toEqual(['3/4', '3/4', '6/8', '6/8', '6/8', '6/8', '6/8', '6/8']);
@@ -58,7 +53,7 @@ describe('the time signature card (QUEUE row 138, T1)', () => {
 	});
 
 	it('one mark stands in a bar: a second change there replaces the first', async () => {
-		const s = await load('time-signature-wrong');
+		const s = await scanFixtureScore('time-signature-wrong.musicxml');
 		const bar2 = inBar(s.vocalLine, 2);
 		const m = set(s, set(s, {}, bar2[0].id, 3, 4, 'next'), bar2[1].id, 2, 4, 'next');
 		expect(Object.keys(m)).toHaveLength(1);
@@ -66,7 +61,7 @@ describe('the time signature card (QUEUE row 138, T1)', () => {
 	});
 
 	it('choosing the reading\'s own signature "to next" is the way back: it removes her mark', async () => {
-		const s = await load('time-signature-wrong');
+		const s = await scanFixtureScore('time-signature-wrong.musicxml');
 		const m = set(s, {}, s.vocalLine[0].id, 3, 4, 'next');
 		expect(Object.keys(m)).toHaveLength(1);
 		expect(set(s, m, s.vocalLine[0].id, 4, 8, 'next')).toEqual({});
@@ -75,7 +70,7 @@ describe('the time signature card (QUEUE row 138, T1)', () => {
 	});
 
 	it('a record that held other corrections keeps them when the mark goes', async () => {
-		const s = await load('time-signature-wrong');
+		const s = await scanFixtureScore('time-signature-wrong.musicxml');
 		const id = s.vocalLine[0].id;
 		let m = withCorrection({}, id, { dots: 1 });
 		m = set(s, m, id, 3, 4, 'next');
@@ -84,13 +79,13 @@ describe('the time signature card (QUEUE row 138, T1)', () => {
 	});
 
 	it('refuses a pair that is not a time signature', async () => {
-		const s = await load('time-signature-wrong');
+		const s = await scanFixtureScore('time-signature-wrong.musicxml');
 		expect(setSignature(s, s.vocalLine, {}, s.vocalLine[0].id, { beats: 3, beatType: 5 }, 'end')).toBeNull();
 		expect(setSignature(s, s.vocalLine, {}, 'nope', { beats: 3, beatType: 4 }, 'end')).toBeNull();
 	});
 
 	it('names the held bar, its opener, both signatures, and her own mark', async () => {
-		const s = await load('time-signature-wrong');
+		const s = await scanFixtureScore('time-signature-wrong.musicxml');
 		const bar2 = inBar(s.vocalLine, 2);
 		const m = set(s, {}, bar2[1].id, 3, 4, 'end');
 		const h = heldBar(s, line(s, m), m, bar2[1].id)!;
@@ -104,7 +99,7 @@ describe('the time signature card (QUEUE row 138, T1)', () => {
 	});
 
 	it('after a bar is divided the held bar is the half, and the mark goes on its own opener', async () => {
-		const s = await load('barline-fused');
+		const s = await scanFixtureScore('barline-fused.musicxml');
 		const fused = inBar(s.vocalLine, 3);
 		const cut: CorrectionMap = withCorrection({}, fused[4].id, { barline: 'before' });
 		const h = heldBar(s, line(s, cut), cut, fused[5].id)!;
@@ -115,7 +110,7 @@ describe('the time signature card (QUEUE row 138, T1)', () => {
 	});
 
 	it('a mark on a deleted opener is found for the bar, and a new one replaces it', async () => {
-		const s = await load('time-signature-wrong');
+		const s = await scanFixtureScore('time-signature-wrong.musicxml');
 		const bar2 = inBar(s.vocalLine, 2);
 		let m = set(s, {}, bar2[0].id, 3, 4, 'next');
 		m = withCorrection(m, bar2[0].id, { deleted: true });

@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { t } from '$lib/i18n';
 import { OWED, SOURCE_GROUPS, WORKS, fullReference, worksIn } from './sources';
 import { ROWS } from './insights/comment-sources';
+import { withoutComments } from './source-files.support';
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 
@@ -45,9 +46,7 @@ const CITE =
 function citedPairs(): Set<string> {
 	const out = new Set<string>();
 	for (const f of CITING) {
-		const text = read(f)
-			.replace(/<!--[\s\S]*?-->/g, '')
-			.replace(/^\s*\/\/.*$/gm, '');
+		const text = withoutComments(read(f));
 		for (const m of text.matchAll(CITE)) out.add(`${m[1]} ${m[2]}`);
 	}
 	return out;

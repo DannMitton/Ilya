@@ -29,6 +29,7 @@ import {
 	wordedTonic,
 	type NamedKey,
 } from './transposition-ruler';
+import { scoreWith } from '../score/empty-score.support';
 
 const D_MAJOR: NamedKey = { fifths: 2, mode: 'major' };
 const B_MAJOR = { semitones: -3, fifths: 5 };
@@ -36,11 +37,9 @@ const C_FLAT_MAJOR = { semitones: -3, fifths: -7 };
 
 const candidate = (semitones: number, fifths: number): TranspositionCandidate => ({
 	semitones,
-	intervalName: '',
 	outOfRange: 0,
 	crossings: 0,
 	resolvesRange: true,
-	targetKey: '',
 	targetKeySignature: { fifths, mode: 'major' },
 });
 
@@ -121,15 +120,11 @@ describe('the twins (slice 2, Dann 2026-09-28 21:41)', () => {
 			duration: QUARTER,
 			pitch,
 		}));
-		return {
-			source: { format: 'mnx', fidelity: 'native', origin: 'mnx-direct', sourceWarnings: [] },
-			vocalPart: { partId: 'P1', partName: 'Voice' },
+		return scoreWith({
 			measures: [{ index: 0, number: '1', timeSignature: { beats: 4, beatType: 4 }, expectedDuration: { numerator: 1, denominator: 1 }, keySignature: key }],
 			keySignatures: [{ measureIndex: 0, signature: key }],
-			timeSignatures: [],
-			tempoMarkings: [],
 			vocalLine,
-		} as unknown as ParsedScore;
+		});
 	}
 	/* Sunless 1, bar 2: A3 and the flat sixth, B flat 3, in D major. */
 	const sunless = keyed([P('A', 3), P('B', 3, -1)], D_MAJOR);

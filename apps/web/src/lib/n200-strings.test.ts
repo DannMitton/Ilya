@@ -43,7 +43,7 @@ describe('the fRn and Fn sentence in the Guide (OPEN.md line 3792, ratified 2026
 	});
 	it('sets F and f in italics with upright subscripts, and « qu’Ilya » with U+2019', () => {
 		for (const s of [EN, FR]) {
-			// Dann's fix 4 (RATIFIED 2026-12-10 03:22 UTC, lane 132) names the formants in words; only the resonances keep symbols.
+			// Dann's fix 4 (RATIFIED 2026-12-10 03:22 UTC) names the formants in words; only the resonances keep symbols.
 			expect(s).not.toContain('<em>F</em><sub>1</sub>');
 			expect(s).toContain('<em>f</em><sub>R2</sub>');
 		}

@@ -1,19 +1,14 @@
 /**
- * witness-lines.ts: the pure half of "Text shows the witness there is". ROWS
- * 109 AND 110 (N.186), `brief-code-rows109-110-poem-and-lyrics-feed-text_r4`
- * with review r2 amendment 1.
- *
- * Text can transcribe either of the song's two texts: Lyrics (the sung words,
- * which seat) or Poem (the published poem, which seats nothing). `+page.svelte`
- * keeps Lyrics' transcription as `lines` and runs this beside it for the poem,
- * so no second engine is needed: `processText` is a pure function over the
- * module-level engine (`pipeline.ts`), as `derivedLines` already relies on.
+ * Which of the song's two texts TEXT transcribes, and its lines: Lyrics (the sung words, which seat on the notes) or Poem
+ * (the published poem, which seats nothing). `processText` is a pure function over the one engine (`pipeline.ts`), so the
+ * poem's transcription runs beside Lyrics' with no second engine.
  */
+import { glossesStillAt } from './gloss-survival';
 import { processText, wordGrid } from '$lib/pipeline';
 import type { LineData, UserStressOverride, YoToggle } from '$lib/types';
 import type { Language } from '$lib/i18n';
 import { comparePoem, poemSung, tokenize } from './poem-compare';
-import { diffWordGrid, emptyDiff, rekeyByWord } from '$lib/text-diff';
+import { diffWordGrid, emptyDiff, rekeyByWord, wordKey } from '$lib/text-diff';
 import type { WordMarks as Marks } from './word-marks.svelte';
 import type { InputView } from './input-views.svelte';
 
@@ -24,7 +19,7 @@ export interface WitnessMarks {
 	rhyme: ReadonlyMap<string, boolean>;
 }
 
-/** The text transcribed, or no lines where it is empty or the pipeline throws (as `derivedLines` does). */
+/** The text transcribed, or no lines where it is empty or the pipeline throws. */
 export function witnessLines(text: string, language: Language, marks: WitnessMarks): LineData[] {
 	if (text.trim() === '') return [];
 	try {
@@ -82,33 +77,21 @@ export function unsetPoemWords(lyrics: string, poem: string, lines: readonly Lin
 			const idx = byLine.get(rawLine)!;
 			if (!words || words.length !== idx.length) return;
 			idx.forEach((tokenIndex, wordIndex) => {
-				if (!sung[tokenIndex]) out.add(`${lineIndex}-${wordIndex}`);
+				if (!sung[tokenIndex]) out.add(wordKey(lineIndex, wordIndex));
 			});
 		});
 	return out;
 }
 
 /** The glosses whose anchor word is still the word standing at their key in this text, or null when none fell away. */
-export function survivingGlosses<G>(
+export function glossesStillInText<G>(
 	glosses: ReadonlyMap<string, G>,
 	anchors: ReadonlyMap<string, string>,
 	text: string,
 ): { glosses: Map<string, G>; anchors: Map<string, string> } | null {
 	const grid = wordGrid(text);
-	const fold = (w: string) => w.toLowerCase().replace(/ё/g, 'е');
-	const nextGloss = new Map<string, G>();
-	const nextAnchor = new Map<string, string>();
-	for (const [key, gloss] of glosses) {
-		const anchor = anchors.get(key);
-		if (!anchor) continue;
-		const [line, word] = key.split('-').map(Number);
-		const standing = grid[line]?.[word];
-		if (standing !== undefined && fold(standing) === fold(anchor)) {
-			nextGloss.set(key, gloss);
-			nextAnchor.set(key, anchor);
-		}
-	}
-	return nextGloss.size === glosses.size && nextAnchor.size === anchors.size ? null : { glosses: nextGloss, anchors: nextAnchor };
+	const kept = glossesStillAt(glosses, anchors, (line, word) => grid[line]?.[word]);
+	return kept && { glosses: kept[0], anchors: kept[1] };
 }
 
 /**
@@ -123,8 +106,7 @@ export function shownWitness(lyricsHas: boolean, poemHas: boolean, differ: boole
 }
 
 /**
- * A Poem edit carries the poem's marks and glosses with their words, as an edit
- * to Lyrics does (`carryOverridesAcross`, review r2 amendment 6): the diff is
+ * A Poem edit carries the poem's marks and glosses with their words, as an edit to Lyrics does: the diff is
  * from the poem as it was to the poem now, so a mark on a word follows it when
  * a line is inserted above. The marks are carried in place; the glosses come
  * back as new maps, with any whose anchor word no longer stands there dropped,
@@ -144,18 +126,15 @@ export function carryPoemEdit<G>(
 	marks.carry(diff);
 	if (glosses.size === 0) return null;
 	const moved = diff.unchanged ? { glosses: new Map(glosses), anchors: new Map(anchors) } : { glosses: rekeyByWord(glosses, diff), anchors: rekeyByWord(anchors, diff) };
-	const kept = survivingGlosses(moved.glosses, moved.anchors, after);
+	const kept = glossesStillInText(moved.glosses, moved.anchors, after);
 	if (kept) return kept;
 	return diff.unchanged ? null : moved;
 }
 
 /**
- * ROW 109 B (review r2 amendment 7): does Lyrics take the poem's text now? A
- * score that carries no words seats from Lyrics (N.55b's first pass, every scan
- * today), so where Lyrics is empty, no note carries a syllable yet, and a poem
- * is there to take, Lyrics takes it and the no-lyrics seat runs on it. The
- * caller passes `wordlessScore` false for a restore (a restore never refills,
- * the 2026-09-14 reason in `applyArrival`) and for a poem typed key by key.
+ * Does Lyrics take the poem's text now? A score that carries no words seats from Lyrics, so where Lyrics is empty, no note
+ * carries a syllable yet, and a poem is there to take, Lyrics takes it. The caller passes `wordlessScore` false for a restore,
+ * which never refills what the singer cleared, and for a poem typed key by key.
  */
 export function lyricsTakesPoem(wordlessScore: boolean, lyrics: string, poem: string, placements: number): boolean {
 	return wordlessScore && lyrics.trim() === '' && poem.trim() !== '' && placements === 0;

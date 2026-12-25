@@ -28,7 +28,9 @@
 	import { t, type Language } from '$lib/i18n';
 	import { clefUi } from './clef-ui.svelte';
 	import type { ClefChoice } from './clef-choice';
-	import { watchLayout } from './layout-watch';
+	import { TAP_FLOOR_PX, watchCoarsePointer } from '$lib/input-modality';
+	import { portal } from '$lib/portal';
+	import { followPage } from './follow-page.svelte';
 
 	let { language, pages }: { language: Language; pages: readonly string[] | null } = $props();
 
@@ -43,18 +45,16 @@
 
 	let anchors = $state<Anchor[]>([]);
 	let coarse = $state(false);
-	let frame = 0;
 	let menuAnchor = $state(0);
 	let menuEl: HTMLElement | undefined = $state();
 	let opener: HTMLElement | null = null;
 
 	const viewportH = () => (typeof window === 'undefined' ? 0 : window.innerHeight);
-	const MIN_HIT = 44;
 
 	/** Reads every drawn clef's place on screen. The clef's group is `data-clef` (`staff-renderer.ts`). */
 	function measure(): void {
 		const els = [...document.querySelectorAll<SVGGElement>('.markup-paper-container .score-page [data-clef]')];
-		const min = coarse ? MIN_HIT : 24;
+		const min = coarse ? TAP_FLOOR_PX : 24;
 		anchors = els.map((el) => {
 			const r = el.getBoundingClientRect();
 			const width = Math.max(r.width + 8, min);
@@ -75,43 +75,21 @@
 		   away mid-scroll would move the page under the singer. A choice or Escape still puts it away. */
 	}
 
-	function schedule(): void {
-		if (frame) return;
-		frame = requestAnimationFrame(() => {
-			frame = 0;
-			measure();
-		});
-	}
-
-	$effect(() => {
-		const query = window.matchMedia('(pointer: coarse)');
-		const sync = () => {
-			coarse = query.matches;
-			schedule();
-		};
-		sync();
-		query.addEventListener('change', sync);
-		const unwatch = watchLayout(schedule); // a scroll, a resize, or the end of a slide or a fade (lane 154)
-		return () => {
-			query.removeEventListener('change', sync);
-			unwatch();
-			if (frame) cancelAnimationFrame(frame);
-		};
-	});
+	// The pages were redrawn, or the voice line arrived: read the clefs again, then raise the chip once.
+	const schedule = followPage(
+		measure,
+		() => {
+			void pages;
+			void language;
+		},
+		() => {
+			if (anchors.length > 0) clefUi.raiseChip();
+		},
+	);
+	$effect(() => watchCoarsePointer((c) => { coarse = c; schedule(); })); // the tap areas are sized by the pointer
 
 	// The chip sits in the page flow (lane 148 fix 9), so its coming and going moves the pages: read the clefs again after it.
 	$effect(() => { void clefUi.chipOpen; schedule(); });
-
-	// The pages were redrawn, or the voice line arrived: read the clefs again, then raise the chip once.
-	$effect(() => {
-		void pages;
-		void language;
-		const id = setTimeout(() => {
-			measure();
-			if (anchors.length > 0) clefUi.raiseChip();
-		}, 0);
-		return () => clearTimeout(id);
-	});
 
 	$effect(() => {
 		if (!clefUi.chipOpen && !clefUi.menuOpen) return;
@@ -160,12 +138,6 @@
 		e.preventDefault();
 	}
 
-	/** The overlay is moved to `<body>`, out of every stacking context the page's layout makes, so its z-index means what it says. */
-	function portal(node: HTMLElement) {
-		document.body.appendChild(node);
-		return { destroy: () => node.remove() };
-	}
-
 	const label = (c: ClefChoice) => t(clefUi.labelKey(c), language);
 	const buttonName = $derived(`${t('upload.ask.clef', language)}: ${label(clefUi.menu.current)}`);
 	const visible = (a: Anchor) => a.top + a.height > 0 && a.top < viewportH();
@@ -194,7 +166,7 @@
 	</div>
 {/snippet}
 
-<!-- THE CHIP IN THE PAGE FLOW (lane 148 fix 9, Dann 2026-12-14): under the tabs, above page 1, not floating over them. `MarkupPane` mounts
+<!-- THE CHIP IN THE PAGE FLOW (lane 148 fix 9, Dann 2026-12-14): under the tabs, above page 1, not floating over them. `MelodyPane` mounts
      these controls before its pages; the hit areas, the menu, and the sheet stay in the overlay. -->
 {#if clefUi.shown && anchors.length > 0 && clefUi.chipOpen}
 	<div class="chip" data-clef-chip data-clef-surface role="group" aria-label={t('upload.ask.clef', language)}>
@@ -266,10 +238,10 @@
 		z-index: 80;
 		box-sizing: border-box;
 		pointer-events: auto;
-		background: var(--paper-cream, #f6f1e6);
-		color: var(--ink-primary, #1a1612);
+		background: var(--paper-cream);
+		color: var(--ink-primary);
 		border: 1px solid var(--lavender);
-		box-shadow: 0 6px 24px rgba(26, 22, 18, 0.18);
+		box-shadow: var(--menu-shadow);
 		font-family: var(--font-sans);
 	}
 
@@ -281,8 +253,8 @@
 		margin: 0 auto 16px;
 		padding: 0.5rem 0.75rem 0.75rem;
 		border-radius: var(--float-radius);
-		background: var(--paper-cream, #f6f1e6);
-		color: var(--ink-primary, #1a1612);
+		background: var(--paper-cream);
+		color: var(--ink-primary);
 		border: 1px solid var(--lavender);
 		font-family: var(--font-sans);
 	}
@@ -306,7 +278,7 @@
 		margin: 0 0 0.5rem;
 		font-size: var(--text-2);
 		font-style: italic;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	.choices {

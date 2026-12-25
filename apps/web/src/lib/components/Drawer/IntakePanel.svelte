@@ -6,6 +6,7 @@
 	import IntakeCamera, { pointer } from './IntakeCamera.svelte';
 	import IntakeViews from './IntakeViews.svelte';
 	import { inputViews } from '$lib/text/input-views.svelte';
+	import { verseLineCount } from '$lib/text/line-ends';
 	import type { TextArrival } from '$lib/one-action';
 	import TempoReceipt from '$lib/tempo/TempoReceipt.svelte';
 	import ClefReceipt from '$lib/score/ClefReceipt.svelte';
@@ -13,34 +14,16 @@
 	import KeyReceipt from '$lib/melody/KeyReceipt.svelte';
 	import type { TranspositionRulerState } from '$lib/melody/transposition-ruler-state.svelte';
 	/*
-	 * IntakePanel.svelte — THE INPUT GROUP'S CONTENTS AND NOTHING ELSE.
+	 * IntakePanel.svelte: THE INPUT BAND'S CONTENTS AND NOTHING ELSE.
 	 *
-	 * N.108-5, RULED BY DANN 2026-09-07: "The intake becomes its own group band
+	 * RULED BY DANN 2026-09-07: "The intake becomes its own group band
 	 * between Piece and Text, named INPUT, painted sage like Text (hue names
 	 * place: it is text); it holds the whole intake frame (field, receipts,
 	 * Choose a file, the drop hint, the button) and nothing else; Piece keeps
 	 * the name, metadata, repertoire, and export and import."
 	 *
-	 * EXTRACTED FROM `RootPanel.svelte`, NOT WRITTEN FRESH. Every line of the
-	 * markup, every rule and every comment on both came across verbatim. A band
-	 * cannot be drawn around part of one component's output, so the part had to
-	 * become a component; nothing about what it draws changed.
-	 *
-	 * IT IS STILL HEADERLESS AND STILL NEVER CLOSED, the 2026-09-02 ruling: the
-	 * intake has no station row and no id in the drawer's open set. That is
-	 * also why the migration Dann asked for has nothing to add. A station with
-	 * no id cannot be stored shut, so INPUT stands open for every singer,
-	 * returning or new, by construction rather than by a stored value.
-	 * Recorded as a DESK DEFAULT in the N.108-5 memo.
-	 *
-	 * WHAT `RootPanel` KEPT: Repertoire and the binder, which are Piece's.
-	 *
-	 * THE BUTTON FAMILY IS NOT DECLARED HERE. It was copied from
-	 * `RootPanel.svelte` value for value, because Svelte scopes a rule to the
-	 * file that writes the markup, and this file's copy was removed in lane 123
-	 * when no button in it wore the classes any more. `SongList.svelte`,
-	 * `VoiceAnchor.svelte` and `CalibrationWizard` each say the same thing in
-	 * their own headers, so keep the copies those files use in step.
+	 * Its band opens and closes like every other (`Drawer.svelte`); inside it
+	 * nothing has a header of its own.
 	 */
 	interface Props {
 		inputText: string;
@@ -60,13 +43,7 @@
 		poemText: string;
 		onpoemedit: (text: string, how: TextArrival) => void;
 		onclearpoem: () => void;
-		/**
-		 * The score engine's answers, rendered under the frame. A snippet
-		 * rather than props, so the uploader's wiring (its restore source, its
-		 * `{#key}` on the open song, its arrival handler and the
-		 * `INCLUDE_MARKUP_INSIGHTS` gate) stays in `+page.svelte` where the rest of it
-		 * lives and nothing is drilled through here.
-		 */
+		/** The score engine's answers, drawn under the frame. A snippet, so the uploader's wiring stays in the page. */
 		sourceScore?: Snippet;
 		/**
 		 * N.108-5, RULED BY DANN 2026-09-07. The second argument is HOW the
@@ -77,25 +54,15 @@
 		 */
 		oninput: (text: string, how: TextArrival) => void;
 		/**
-		 * N.145, 2026-09-16, REPLACES `ontranscribe`. Transcribe and fit is
-		 * removed (Dann: "yes, remove the button"); text already transcribes
-		 * on paste and after a typing pause (`oninput`'s own `TextArrival`),
-		 * so the one thing this field still needs its own verb for is
-		 * Cmd+Enter, which skips the pause. Maps to `+page.svelte`'s
-		 * `flushText`.
+		 * Cmd+Enter: transcribe now, without waiting for the typing pause.
+		 * There is no button for it (Dann, 2026-09-16: "yes, remove the
+		 * button"); text transcribes on paste and after a pause (`oninput`).
 		 */
 		onflush: () => void;
 		onclear: () => void;
-		/** N.70's ruling arrives with the picker it governs; see `acceptList`. */
-		isMobile?: boolean;
 		/** The transcription's own count, shown once there has been one. */
 		wordCount: number;
-		/**
-		 * N.115. The poem's own measure, for its receipt. IT CAME FROM HERE and
-		 * went up to `+page.svelte`: Input's closed state line needs the same
-		 * number, and two derivations of one count are two answers waiting to
-		 * disagree. Blank lines are not lines of verse.
-		 */
+		/** How many lines of verse LYRICS shows, counted once in `+page.svelte`, whose state line says the same number. */
 		lineCount: number;
 		hasResults: boolean;
 		/** The ACCEPTED score, or null. Not a file mid-flight. */
@@ -107,9 +74,8 @@
 		 */
 		poemFromScore?: boolean;
 		/**
-		 * The poem shown is the score's words, derived and not stored
-		 * (`+page.svelte`, `derivedPoem`). DESK DEFAULT 2026-09-24: its receipt
-		 * offers Replace but not Clear, because there is nothing stored to clear.
+		 * The poem shown is the score's words, lent and not stored (`ShownText.lent`). Its receipt offers Replace but not Clear,
+		 * because there is nothing stored to clear.
 		 */
 		poemDerived?: boolean;
 		/** A file arrived at the one field, by drop or by picker. */
@@ -118,14 +84,10 @@
 		onclearscore: () => void;
 		/** The song's key and its ruler, for the KEY receipt. Absent where MELODY is walled off. */
 		keyRuler?: TranspositionRulerState;
-		/* N.147, RULED BY DANN 2026-09-17: THE SYLLABLE LINE THAT LIVED HERE
-		   (N.114, 2026-09-07 and 2026-09-09; `syllableLine`, `syllablesPlaced`,
-		   `syllablesTotal`, `onstartover`) IS GONE, collapsed row and all. His
-		   reason: two copies of the syllabified text confuse the singer, and
-		   moving between drawer and loupe to place syllables is inconvenient,
-		   worst on a phone. This band keeps the source text only now; the row
-		   lives in the loupe (`LoupeSyllables.svelte`, rendered by
-		   `Loupe.svelte`), beside the notes it places onto. */
+		/* NO SYLLABLE LINE HERE, RULED BY DANN 2026-09-17: two copies of the
+		   syllabified text confuse the singer, and moving between drawer and
+		   Loupe to place syllables is inconvenient, worst on a phone. The row
+		   stands in the Loupe (`LoupeSyllables.svelte`), beside its notes. */
 	}
 
 	let {
@@ -141,7 +103,6 @@
 		oninput,
 		onflush,
 		onclear,
-		isMobile = false,
 		wordCount,
 		lineCount,
 		hasResults,
@@ -153,14 +114,11 @@
 		keyRuler,
 	}: Props = $props();
 
-	/* ONE OWNER FOR "THE SOURCE FIELD IS EMPTY". It bound the watermark and
-	   the sage hover together by Dann's ruling of 2026-08-20; the watermark
-	   was retired 2026-09-03 and the hover is the one reader left. The name
-	   stays, because the poem's receipt reads it too. */
+	/* Whether the field holds nothing: the sage hover and the poem's receipt both ask it. */
 	const view = $derived(inputViews.view);
 	const shownText = $derived(view === 'poem' ? poemText : inputText);
 	const sourceIsEmpty = $derived(shownText === '');
-	const shownLines = $derived(view === 'poem' ? poemText.split('\n').filter((l) => l.trim() !== '').length : lineCount);
+	const shownLines = $derived(view === 'poem' ? verseLineCount(poemText) : lineCount);
 
 	const charCount = $derived(inputText.length);
 	const showWarning = $derived(charCount > 5000);
@@ -186,9 +144,8 @@
 	 * every refusal is named. This only changes which files the picker will let
 	 * a singer point at.
 	 *
-	 * NAMED CONSEQUENCE: `isMobile` is a WIDTH test, not an iOS test, so a
-	 * narrow desktop window also gets the unfiltered picker. Accepted rather
-	 * than inventing a second detector.
+	 * The test is the POINTER, the one `IntakeCamera` reads. It was a width, so
+	 * every laptop under 1400 px got the unfiltered picker (N.204 g-4.12).
 	 *
 	 * N.108 increment 4: THERE IS ONE PICKER NOW and this rule governs it, as
 	 * it governed the two before. The photograph picker that carried the same
@@ -197,7 +154,7 @@
 	 * a coarse one, which is the whole of N.70.
 	 */
 	const ACCEPT = `.mnx,.json,.xml,.musicxml,.mxl,.musx,.mscz,.pdf,image/*,${POEM_ACCEPT}`;
-	const acceptList = $derived(isMobile ? undefined : ACCEPT);
+	const acceptList = $derived(pointer.coarse ? undefined : ACCEPT);
 
 	let dragging = $state(false);
 	let views = $state<ReturnType<typeof IntakeViews> | undefined>(undefined);
@@ -242,55 +199,23 @@
 	function replacePoem(): void {
 		views?.selectAll();
 	}
-	/* `dictReady` IS GONE with `.root-panel`. It set a `status-ok` class on
-	   that wrapper, and nothing in this file or any other ever declared a rule
-	   for it, so the wrapper's removal took its only reader and left a derived
-	   value that computed an answer nobody asked. Deleted rather than moved.
-	   N.108 increment 1. */
 
-	/* ── THE OCR MOVED OUT, N.108 increment 4 ───────────────
-	   The camera icon that stood in the field's top-right corner went with
-	   the photograph button beside it, ruled by Dann 2026-09-03: the icon,
-	   Choose a file, and Read a score from a photograph "all serve the same
-	   function". THE ICON RETURNED 2026-09-30 (row 2e) as a different control:
-	   it opens the phone's camera, which nothing else does, and on a phone
-	   only (`IntakeCamera.svelte`). What the old icon did has not gone
-	   anywhere. A picture picked or
-	   dropped now asks in place which it is, and the poem answer runs exactly
-	   the same Tesseract read, in `ScoreUploader.svelte`, beside the PDF
-	   question it now shares. The two failure messages went with it, word for
-	   word in both languages.
-
-	   THIS PANEL KEEPS NO OCR STATE, so the field is no longer disabled by a
-	   read it cannot see: the wait and the refusal both appear under the field,
-	   where `ScoreUploader` renders every other answer about a file. */
+	/* A PICTURE PICKED OR DROPPED asks in place whether it is a poem or a score,
+	   and `ScoreUploader.svelte` reads it and says what it found, under the field.
+	   The camera glyph in the field's corner (row 2e) is for a phone only: it
+	   opens the phone's camera, which nothing else does (`IntakeCamera.svelte`). */
 
 	/* WHETHER AN INPUT WAS TYPED OR ARRIVED WHOLE (`arrivalOf`, `WHOLE`, N.108-5)
 	   AND CMD+ENTER (`onflush`, N.145) MOVED WITH THE TEXTAREA to
 	   `IntakeViews.svelte`, unchanged. */
 </script>
 
-<!-- ── THE INTAKE. N.108, ruled 2026-09-02: it has NO STATION ROW and it is
-     never closed. Source's header, its chevron and its id are gone with the
-     retraction; `source` is the one old wire value the migration drops,
-     because a station that cannot close has nothing to store.
-
-     ITS OWN CONTENTS ARE UNTOUCHED IN INCREMENT 1. Two intakes, the textarea
-     above and the score drop below, exactly as they ship. Unifying them into
-     one field is increment 2, and this ship deliberately does not begin it.
-
-     WHAT SOURCE'S HEADER USED TO DO, the label, is done by an accessible name
-     instead. It is not drawn: the intake is the only unlabelled thing in the
-     drawer and it is unlabelled because it is always there, which is the
-     whole of the ruling. `source.heading` is a ratified string with ratified
-     French, so nothing new is written for it.
-
-     THE DICTIONARY ERROR CAME HERE. It was first in `.root-panel`, above
-     everything; there is no "above everything" any more, and what it reports
-     is the dictionary that Transcribe needs, so it reports where that button
-     is. -->
+<!-- ── THE INTAKE. It draws no label: an accessible name says what it is
+     (`source.heading`). The dictionary's failure is told here, because this
+     is where a poem waits for the dictionary. -->
 <div class="station station-intake">
-	<h3 class="visually-hidden">{t('source.heading', language)}</h3>
+	<!-- INPUT's band already names the intake on the screen; this heading keeps it from being an unnamed region (N.108). -->
+	<h3 class="sr-only">{t('source.heading', language)}</h3>
 	<div class="station-body">
 	{#if loaderState.error}
 		<div class="dict-status">
@@ -303,8 +228,8 @@
 	     It was two: a textarea for the poem and a drop zone for the score,
 	     side by side under one heading since N.73 S2. It is one now, and the
 	     kind is decided by what arrives rather than by which box it was put
-	     in. The frame is Design's r2 prototype at `:190`, a neutral
-	     rule, solid since the ruling of 2026-10-09 against dashed borders, around the whole intake; the field inside it is the textarea,
+	     in. The frame is Design's r2 prototype, a neutral solid
+	     rule around the whole intake; the field inside it is the textarea,
 	     unchanged in font, size and behaviour.
 
 	     THE RULE IS THE DROP AFFORDANCE, and it is neutral on purpose.
@@ -326,18 +251,9 @@
 		role="group"
 		aria-label={t('source.heading', language)}
 	>
-		<!-- THE WATERMARK IS RETIRED. Ruled by Dann 2026-09-03 on his walk of
-		     `cedf246`, amending N.65 (his own ruling of 2026-08-20, which put
-		     a large centred word inside each of the two intake fields). The
-		     component is deleted, not merely unmounted: `IntakeWatermark.svelte`
-		     is gone from the tree.
-
-		     `input.watermark` AND `upload.watermark` STAY IN `i18n.ts`. They
-		     are the receipt tags now, and `input.watermark` reads `poem` since
-		     Dann's ruling of 2026-09-07 (N.111-3b), because TEXT was also the
-		     name of the band this field sits in. `upload.watermark` is still
-		     `score` and still ratified in both languages; the poem's French is
-		     owed. -->
+		<!-- `input.watermark` and `upload.watermark` are the receipts' tags. (Dann
+		     ruled the watermark itself out of the field on 2026-09-03, and the
+		     poem's tag to `poem` on 2026-09-07.) -->
 		<!-- THE FIELD, AS TWO VIEWS (N.135 stage 3, ruled 2026-10-16): the pair
 		     Poem | Lyrics above its top right corner, a line under it that says
 		     which view this is, and the one textarea, which shows the active
@@ -372,13 +288,8 @@
 			{/snippet}
 		</IntakeViews>
 
-		<!-- ── THE HINT IS THE FIELD'S CAPTION. N.114a, RULED BY DANN
-		     2026-09-09 walking `3765314`: it moves from the foot of the frame,
-		     under Choose a file, to sit directly under the textarea and above
-		     the receipts. The copy is `intake.dropHint` unchanged in both
-		     languages, and so is its type: it says what a file dropped on the
-		     field will do, so it reads where the field is rather than three
-		     controls later. Choose a file did not move. -->
+		<!-- The hint is the field's caption, under the textarea and above the receipts (Dann 2026-09-09): it says what a file
+		     dropped on the field will do, so it reads where the field is. -->
 		{#if score}
 			<p class="intake-drop-hint">{t('intake.dropHint', language)}</p>
 		{/if}
@@ -422,7 +333,7 @@
 			</p>
 		{/if}
 
-		<!-- ── THE RECEIPTS, one line per kind (the prototype `:362-:374`).
+		<!-- ── THE RECEIPTS, one line per kind (the prototype's).
 		     Each carries its own Clear and its own Replace, and neither
 		     handler can reach the other's material: the poem's Clear is
 		     `onclear`, which empties `inputText`, and the score's is
@@ -466,26 +377,10 @@
 			{#if keyRuler}<KeyReceipt {keyRuler} {language} />{/if}
 		{/if}
 
-		<!-- THE SYLLABLE LINE THAT STOOD HERE (N.114, 2026-09-07 and
-		     2026-09-09) IS GONE, N.147, RULED BY DANN 2026-09-17, collapsed
-		     row and all: two copies of the syllabified text confused the
-		     singer, and moving between drawer and loupe to place syllables
-		     was inconvenient, worst on a phone. This band shows the source
-		     text only now. The row lives in the loupe
-		     (`LoupeSyllables.svelte`, rendered by `Loupe.svelte`), beside the
-		     notes it places onto. -->
-
-		<!-- ── THE CHOOSE A FILE PILL IS STRUCK. N.115, ruled by Dann
-		     2026-09-10: the verb is the link in the field's caption above and
-		     the pill is gone, so the empty drawer has one filled thing on it
-		     and no ghost pill competing for the same act. `intake.choose` is
-		     deleted from `i18n.ts` with it; nothing else read the key.
-
-		     THE PHONE STILL HAS A WAY IN, which is what the pill was protecting
-		     (a phone cannot drop a file): the caption's link calls the same
-		     `chooseFile()`, and it is drawn in exactly the state a phone singer
-		     with no poem is in. Once there IS material, Replace on each receipt
-		     opens the same picker, which is what it always did. -->
+		<!-- NO CHOOSE A FILE PILL, ruled by Dann 2026-09-10: the verb is the link
+		     in the field's caption, which is also a phone's way in, since a phone
+		     cannot drop a file. Once there is material, Replace on each receipt
+		     opens the same picker. -->
 
 		<!-- THE ONE PICKER. N.70 governs it; see `acceptList`. -->
 		<input
@@ -498,7 +393,7 @@
 	</div>
 
 	{#if showWarning}
-		<p class="char-warning">{charCount.toLocaleString()} {t('input.warning', language)}</p>
+		<p class="char-warning">{charCount.toLocaleString(language === 'fr' ? 'fr-CA' : 'en-CA')} {t('input.warning', language)}</p>
 	{/if}
 
 	<!-- THE SCORE ENGINE'S ANSWERS, and nothing else: `ScoreUploader` draws
@@ -507,14 +402,6 @@
 	     the fidelity banner and every named refusal, and each of them is
 	     about a file that arrived at the frame directly above. -->
 	{@render sourceScore?.()}
-
-	<!-- NOTATION AND ANALYSIS LEFT THIS BAND, N.201: ANALYSIS is its own band
-	     after INPUT, with NOTATION at its foot (`Drawer.svelte`). -->
-
-	<!-- ── THE ONE TRANSCRIBE IS REMOVED, 2026-09-16 (N.145). Dann: "yes,
-	     remove the button." `input.transcribe` and `input.transcribeLoading`
-	     stay in `i18n.ts`, unused, the same way N.108 increment 2's dropzone
-	     strings did: a ratified string is not this ship's to delete. -->
 
 	{#if transcribeError}
 		<!-- The failure of Transcribe, so it reports inside the station whose
@@ -550,7 +437,7 @@
 		flex-shrink: 0;
 	}
 
-	.status-dot.error { background: #d97706; }
+	.status-dot.error { background: var(--alert); }
 
 	.status-text {
 		color: var(--ink-tertiary);
@@ -563,7 +450,7 @@
 	   textarea into the frame around the whole intake: the field, both
 	   receipts, the two buttons and the drop hint.
 
-	   THE PROTOTYPE'S OWN RULE, `:190`: a 1px DASHED neutral border at ink
+	   THE PROTOTYPE'S OWN RULE: a 1px DASHED neutral border at ink
 	   0.28, the tree's 4px control radius, `--paper-light` as the fill, 12px of
 	   padding. Dashed because the frame takes a drop; neutral because there is
 	   one intake and "hue names place" has one place to name. Design marked the
@@ -571,17 +458,13 @@
 	   inventing a different one: no hex is written here that `app.css` does not
 	   already hold.
 
-	   THE FILL IS ON THIS BOX AND THE FIELD INSIDE IT IS TRANSPARENT. That was
-	   the watermark's stacking once; the watermark was retired 2026-09-03 and
-	   the arrangement is kept because it is what the field looks like. Moving
-	   the fill back onto the textarea would change the frame, which this
-	   ruling did not ask for.
+	   THE FILL IS ON THIS BOX AND THE FIELD INSIDE IT IS TRANSPARENT.
 
 	   `position: relative` holds the camera's glyph, back 2026-09-30 (row 2e),
 	   as it held the watermark and the OCR button before it. */
 	.intake {
 		position: relative;
-		border: 1px solid rgba(26, 22, 18, 0.28);
+		border: 1px solid rgba(var(--ink-primary-rgb), 0.28);
 		border-radius: 6px;
 		background: var(--paper-light);
 		padding: 12px;
@@ -590,16 +473,10 @@
 		transition: background 0.15s ease;
 	}
 
-	/* ── THE SAGE HOVER (N.65), KEPT AND NARROWED ───────────
-	   Dann's ruling, 2026-08-20: "Can the text input field have a sage
-	   mouseover?" It is `--sage` at 6 percent, and it stays bound to
-	   `sourceIsEmpty`, which is his own correction of the same day: an
-	   unconditional hover would tint the singer's poem every time the cursor
-	   crossed it.
-
-	   THE LAVENDER TWIN IS GONE with the second box. `.dropzone:hover` was the
-	   same 6 percent in `--lavender`, and there is nothing left for it
-	   to describe. */
+	/* THE SAGE HOVER. Dann's ruling, 2026-08-20: "Can the text input field have a
+	   sage mouseover?" It is `--sage` at 6 percent, and only while the field is
+	   empty, his own correction of the same day: an unconditional hover would
+	   tint the singer's poem every time the cursor crossed it. */
 	.intake.empty:hover {
 		background: color-mix(in srgb, var(--sage) 6%, transparent);
 	}
@@ -612,20 +489,20 @@
 		background: color-mix(in srgb, var(--sage) 12%, transparent);
 	}
 
-	/* ── The receipts (the prototype `:192-:196`) ───────────
+	/* ── The receipts (the prototype's) ───────────
 	   One row per kind, tag then line then count then the two verbs. The
 	   44px minimum is the prototype's and is the thumb target; the hairline
 	   under each is the drawer's own station hairline value, so a receipt
 	   separates from what follows it the way a station does. Where a phone is
 	   too narrow for all of it, the verbs take a line of their own together:
-	   the LYRICS row ran past the drawer at 390px and cut Replace (lane 195). */
+	   the LYRICS row ran past the drawer at 390px and cut Replace. */
 	.intake-receipt {
 		display: flex;
 		flex-wrap: wrap;
 		align-items: center;
 		column-gap: 0.5rem;
 		min-height: 44px;
-		border-bottom: 1px solid rgba(26, 22, 18, 0.08);
+		border-bottom: 1px solid rgba(var(--ink-primary-rgb), 0.08);
 	}
 
 	.intake-receipt .tag {
@@ -680,18 +557,6 @@
 		flex: none;
 	}
 
-	/* N.134. The provenance tag, in the drawer's existing `from score` voice:
-	   `.band-state-tag`'s values in `Drawer.svelte`, which is where the same
-	   string already stands on a band head. Italic tertiary, so it reads as a
-	   note on the receipt rather than a second tag beside `poem`. */
-	.intake-receipt .from-score {
-		flex: none;
-		font-size: var(--text-2);
-		font-style: italic;
-		color: var(--ink-tertiary);
-		white-space: nowrap;
-	}
-
 	/* Clear and Replace. Quiet, because a receipt is a statement and these are
 	   its two afterthoughts; the 44px is the prototype's thumb target. */
 	.receipt-btn {
@@ -703,19 +568,13 @@
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 500;
-		color: var(--ink-tertiary); /* lane 172: 4.25 to 1 at 12 px before */
+		color: var(--ink-tertiary); /* 4.25 to 1 at 12 px before */
 		cursor: pointer;
 	}
 
 	.receipt-btn:hover {
 		color: var(--ink-primary);
 	}
-
-	/* THE SYLLABLE LINE'S OWN RULES (`.syl-box`, `.syl-row`, `.syl-preview`,
-	   `.syl-head`, `.syl-start-over`, `.syl-toggle`, `.syl-count`,
-	   `.syl-chevron`, and their `pointer: coarse` touch floor) ARE GONE, N.147,
-	   with the markup they drew. `--intake-row-gap` went with them: both its
-	   spends were inside this block. */
 
 	.intake-drop-hint {
 		margin: 0;
@@ -769,60 +628,13 @@
 
 	.char-warning {
 		font-size: var(--text-1);
-		color: #d97706;
+		color: var(--alert);
 		font-family: var(--font-sans);
 	}
 
 	.error-text {
 		font-size: var(--text-2);
-		color: #d97706;
+		color: var(--alert);
 		font-family: var(--font-sans);
-	}
-
-	/* ── The two action rows (N.65 ship one) ──────────────── */
-	/* `.button-row` and `.binder-row` are gone. They shared one
-	   `1fr 1fr 2fr` grid so a Clear-Print-Transcribe row and an
-	   Export-Import row would align column for column. Print left that row
-	   for Output, so there is no second row to align against and the grid
-	   has nothing left to do. */
-
-	/* `.intake-transcribe` IS REMOVED, 2026-09-16 (N.145), with the row it
-	   laid out: Transcribe and fit is gone. */
-
-	/* THE BUTTON FAMILY (`.action-btn`, `.btn-ghost`, `.btn-primary`) IS NO
-	   LONGER DECLARED HERE. N.147 left every button in this file wearing
-	   `.receipt-btn`, so the three rules stood unused, and lane 123 (N.204)
-	   removed them. `RootPanel.svelte` and the other files named in this
-	   file's header keep their own copies, which are in use. */
-
-	/* A station's contents, as a box the header is NOT inside. That is what
-	   makes the header's own 0.4rem the whole gap to the first entry, which
-	   is Dann's ruling 2. Put the header in the flex column instead and the
-	   column's gap adds to it, which is exactly how SONGS came to measure
-	   12.39px where every other station measured 6.39px. Twinned on
-	   SongList's `.station-body`. */
-	.station-body {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-	}
-
-	/* THE INTAKE'S NAME IS SPOKEN AND NOT DRAWN. N.108: the intake is the one
-	   station with no visible label, because it is the one station that is
-	   never closed, and a heading a screen reader can reach is what keeps it
-	   from being an unnamed region of controls. `source.heading` is the
-	   ratified string its drawn header used to carry, so no new French is
-	   written and none is owed. The clip recipe is the tree's own, copied
-	   value for value from `NotePicker.svelte`'s `.visually-hidden`. */
-	.visually-hidden {
-		position: absolute;
-		width: 1px;
-		height: 1px;
-		margin: -1px;
-		padding: 0;
-		overflow: hidden;
-		clip: rect(0 0 0 0);
-		white-space: nowrap;
-		border: 0;
 	}
 </style>

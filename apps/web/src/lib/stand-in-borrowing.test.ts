@@ -7,11 +7,12 @@
  * Replaces lane 71's test of QUEUE row 167, whose principle (a sentence never says the values are the singer's own type's when they are a
  * neighbour's) Dann superseded with this ruling. Lives at the root of `lib/`, outside the six modules, because it reads MELODY, INSIGHTS, the
  * VOICE pane, and the chart together (`scripts/ratchets.mjs`, MODULES).
+ * Reads `VoiceTypeIntake.svelte` and `VoiceTypeFirst.svelte` as text, for a borrowing line that came back.
  */
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { stringKeys, t, type Language } from '$lib/i18n';
-import { hasPlaceholderProfile, PLACEHOLDER_PROFILE_TYPES } from '$lib/voice/engine/stand-ins';
+import { hasPlaceholderProfile, PLACEHOLDER_PROFILE_TYPES, standInBucket } from '$lib/voice/engine/stand-ins';
 import { TIER1, OTHER, borrowedStaffLabel, chosenTypeLabel, fillVoiceType } from '$lib/voice/voiceTypes';
 import { profileSubtitle } from '$lib/melody/subtitle';
 import { genericLede, placeholderLabel } from '$lib/insights/identity';
@@ -98,6 +99,14 @@ describe('the borrowing lines are retired (Dann 2026-12-16 05:36 UTC)', () => {
 });
 
 describe('only the sheet’s sources note names the staff', () => {
+	it('and the staff it names is the one the values come from', () => {
+		for (const [borrows, from] of [['contralto', 'mezzo-soprano'], ['bass-baritone', 'bass']] as const) {
+			expect(borrowedStaffLabel(borrows, 'en')).toBe(t(`voiceType.staff.${from}`, 'en'));
+			expect(standInBucket(borrows)).toBe(standInBucket(from));
+		}
+		expect(borrowedStaffLabel('countertenor', 'en')).toBe(t('voiceType.staff.mezzo-tenor', 'en'));
+		for (const shared of ['mezzo-soprano', 'tenor']) expect(standInBucket('countertenor')).toBe(standInBucket(shared));
+	});
 	for (const language of LANGS) {
 		it(`${language}: a contralto's sources note names the mezzo-soprano staff; "Not sure" takes the undeclared form`, () => {
 			expect(borrowedStaffLabel('contralto', language)).toBe(t('voiceType.staff.mezzo-soprano', language));

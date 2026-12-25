@@ -247,7 +247,7 @@ describe('scoreFolder, on files in the recorder`s own format', () => {
 	});
 
 	const haveBurg = existsSync(BURG_PY) && spawnSync('python3', ['-c', 'import numpy, scipy'], { encoding: 'utf8' }).status === 0;
-	it.skipIf(!haveBurg)('reads an independent Burg reference near the generator`s own resonances', () => {
+	it.skipIf(!haveBurg)('reads an independent Burg reference near the generator`s own resonances (needs python3 with numpy and scipy)', () => {
 		const rows = scoreFolder(dir);
 		const right = rows.find((r) => kindOf(r) === 'right')!;
 		expect(right.reference.source).toBe('burg');

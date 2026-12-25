@@ -1,10 +1,7 @@
 /**
  * notices.ts — what storage tells the singer, and when.
  *
- * N.67 step 6, design §4. **Plain TypeScript**: no runes, no Svelte, no browser
- * API, so every rule below is gate-checked in node. Runes are inert under this
- * suite (`docs/memory/ENVIRONMENT.md`), which is why a decision written in
- * `+page.svelte` is a decision no gate can reach.
+ * Design §4. Plain TypeScript, so a test can reach every rule (see `library.ts`).
  *
  * KEYS AND NOT COPY. The dictionary stays out of this module, the way
  * `songs.ts` keeps it out by taking `untitled` as an argument and the way
@@ -20,7 +17,7 @@
  */
 import type { KeyValueStore } from './driver';
 import { formatBytes, type StorageReading } from './quota';
-import type { FailureReason } from './types';
+import type { FailureReason } from '../storage-outcome';
 
 /**
  * One sentence to draw, named by its dictionary key.
@@ -159,15 +156,5 @@ export function refusedSaveNotices(input: {
 	return lines.filter((line) => (seen.has(line.key) ? false : (seen.add(line.key), true)));
 }
 
-/**
- * Fill a notice's `%s` slots, in order.
- *
- * HERE RATHER THAN IN THE PAGE because `String.prototype.replace` takes the
- * FIRST match only, so a two-slot string needs two calls and a page that
- * forgets the second draws a raw `%s` at the singer. One loop, one place.
- */
-export function fillNotice(sentence: string, args: readonly string[] = []): string {
-	let filled = sentence;
-	for (const arg of args) filled = filled.replace('%s', arg);
-	return filled;
-}
+/** Fill a notice's `%s` slots, in order. The page's name for `fillSlots`. */
+export { fillSlots as fillNotice } from '$lib/phrasing';

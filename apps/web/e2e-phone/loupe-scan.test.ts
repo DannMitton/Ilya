@@ -20,6 +20,7 @@
  * centring; the gap's own squircle surrounds its caret and moves none). m. 0 carries no entry and opens no loupe; it is a reported row.
  */
 import { test, expect, type Page } from '@playwright/test';
+import { waitForSeats } from '../e2e/helpers';
 import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { probeLoupe, type Probe } from './loupe-probe';
@@ -54,22 +55,17 @@ async function loadFixture(page: Page, lines: { type: string; text: string; step
 	});
 	/* WAIT FOR THE SEAT BEFORE MEASURING ANYTHING. MEASURED 2026-09-21: the
 	   page first draws the score's raw underlay, and about four seconds later,
-	   once the poem's transcription exists, redraws it seated (the one line
-	   `+page.svelte` logs per song per load says so). The loupe's spacing
+	   once the poem's transcription exists, redraws it seated. The loupe's spacing
 	   reads the underlay, so a measure derived before the seat gets a
 	   different answer (m. 5: 82.78 before, 82.16 after) and the walk would
 	   mix the two drawings. */
-	const seated = page.waitForEvent('console', {
-		predicate: (m) => m.text().startsWith('[Ilya] N.160 seats:'),
-		timeout: 90_000,
-	});
 	await page.goto('/');
 	await page.locator('input.hidden-input').setInputFiles(FIXTURE);
 	await page.getByRole('tab', { name: 'MELODY' }).click();
 	await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached' });
-	await seated;
-	/* THE SEAT IS NO LONGER THE LAST DRAWING. MEASURED 2026-12-25: the seat line
-	   now comes first, and the page is drawn 0.8 s and again 0.9 s after it, so a
+	await waitForSeats(page);
+	/* THE SEAT IS NOT THE LAST DRAWING. MEASURED 2026-12-25: the syllables are
+	   seated first, and the page is drawn 0.8 s and again 0.9 s after it, so a
 	   note found between the two is gone before it can be tapped. Wait until the
 	   first note has stayed the same element for 1.5 s: the two drawings can be 0.7 s apart. */
 	await page.waitForFunction(() => {
@@ -148,7 +144,7 @@ function report(scan: Scan, rules: Record<string, string[]>, beams: string[], no
 	L.push('# N.153 stage 5: the whole-fixture scan at 390 x 844', '');
 	L.push(`Fixture \`${FIXTURE}\`. ${scan.states.length} selections walked. Measure numbers are the fixture's 0-based index; the loupe's tag prints each one higher.`, '');
 	L.push('`converged` is INFERRED as worst >= 44 less a 0.001 px float guard, not logged (`loupe-render.ts`, `deriveMinGap`).', '');
-	L.push('The walk starts after the page logs `[Ilya] N.160 seats:`, so every measure is derived on the seated underlay. "answers logged" lists every distinct `minGap` the console printed for the measure; more than one means the measure was re-derived on a different drawing during the walk.', '');
+	L.push('The walk starts once the song\'s syllables are under its notes, so every measure is derived on the seated underlay. "answers logged" lists every distinct `minGap` the console printed for the measure; more than one means the measure was re-derived on a different drawing during the walk.', '');
 	L.push('The last three measured columns are the rules\' own evidence, so a zero row is a measured zero: the nearest any caret\'s drawn mark came to the squircle, the largest distance any caret stood from the middle of its space, and the barlines the probe saw drawn and hidden.', '');
 	L.push('| m. | minGap (page) | renders | converged (inferred) | search worst px | drawn worst px | answers logged | offending pairs (search) | nearest squircle, lg | worst off-centre, px | barlines drawn / hidden | rules violated |');
 	L.push('|---|---|---|---|---|---|---|---|---|---|---|---|');

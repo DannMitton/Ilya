@@ -10,9 +10,10 @@ import { applyNotationPreferences } from '@ilya/phonology';
 import { processText, wordGrid } from '$lib/pipeline';
 import { applyOpenSyllabificationToLines } from '$lib/syllable-utils';
 import { peelSyntacticBreaks, splitBreakMark } from './syntactic-break';
-import { ipaOf, loadRealData, wordsOf } from './syntactic-break.support';
+import { ipaOf, wordsOf } from './syntactic-break.support';
+import { loadShardDictionary } from './shipped-dictionary.support';
 
-beforeAll(loadRealData, 60_000);
+beforeAll(loadShardDictionary, 60_000);
 
 const isWord = (t: string) => t.replace(/[.,!?;:"«»–—…()]/g, '').length > 0;
 const peel = (line: string) => {

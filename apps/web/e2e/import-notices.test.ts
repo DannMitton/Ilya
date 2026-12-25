@@ -16,7 +16,7 @@ for (const [language, band, station, voice, said] of [
 		await page.locator('input.binder-input').setInputFiles({ name: 'song.ilya', mimeType: 'application/zip', buffer: Buffer.from('not a song') });
 		const notice = page.locator('#station-binder [role="status"]').getByText(said);
 		await expect(notice).toBeInViewport();
-		const button = (await page.locator('#station-binder .action-btn').last().boundingBox())!;
+		const button = (await page.locator('#station-binder button').last().boundingBox())!;
 		expect((await notice.boundingBox())!.y).toBeGreaterThan(button.y + button.height);
 	});
 }

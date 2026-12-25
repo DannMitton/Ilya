@@ -16,6 +16,8 @@ Developed under the codename Shane; shown on screen as Fit until 2026-09. N.174 
 
 Naming on screen and in code: `docs/house-style/interface-text.md` and `docs/house-style/code-conventions.md`.
 
+Rules that are written once, to call and not to copy: `docs/shared-modules.md`. Read it before you write a helper.
+
 A pnpm workspace monorepo, Node 20+, TypeScript, SvelteKit with Svelte 5 runes, tested with vitest.
 
 - `apps/web` (`@ilya/web`): the application. Three destinations (Studio, LEARN, GUIDE); Studio holds three documents (TEXT, MELODY, INSIGHTS), named in `apps/web/src/lib/destinations.ts`. Their code is in six modules under `apps/web/src/lib/`: `reader/`, `score/`, `voice/`, `analysis/`, `melody/` (MELODY), and `insights/`.

@@ -1,5 +1,5 @@
 /**
- * The note markings and fermatas Markup draws as the file printed them (N.188):
+ * The note markings and fermatas MELODY draws as the file printed them (N.188):
  * accents, tenuti, staccati and their kin, breath marks, caesuras, and
  * fermatas on a note or a rest.
  *
@@ -12,21 +12,24 @@
  * MusicXML or MNX file, and on a score read from a scan only the kinds whose
  * measured accuracy has earned it.
  *
- * THE WORDS NEVER MOVE LOWER (brief item 6). A mark sits at the notehead on the
+ * THE WORDS NEVER MOVE LOWER. A mark sits at the notehead on the
  * side away from the stem only when that keeps its bottom at or above the
  * stave's bottom line; otherwise it goes above the stave. Either way it is ink,
  * so it widens the system's ink bounds; at the notehead it cannot lower the
  * underlay, and above the stave it can only raise the top of the viewBox.
  *
  * SOURCES, as the project's Gould extraction (`gould-vocal-engraving-rules_v7`,
- * SNIPPET ONLY, read by the desk as search results) words them: rule 74, an
+ * SNIPPET ONLY) words them: rule 74, an
  * articulation at the notehead or above the stave, moving above whenever it
  * would push the text lower; rule 70, a mark and a slur meeting at a note leave
  * the mark between the notehead and the slur. Every number below that carries no
  * rule is JUDGEMENT, marked so.
  */
+import { round2 } from './round2';
+import { INK } from './ink';
 import type { Articulation, ParsedScore, Pitch, VocalLineEvent } from './types';
-import type { PreparedSmuflFont, RequiredGlyphName } from './smufl-metadata';
+import type { PreparedSmuflFont, RequiredGlyphName, SmuflGlyphMetrics } from './smufl-metadata';
+import { primitiveMark } from './primitive-marks';
 import { drawsOnEvent } from './printed-marks';
 
 /** JUDGEMENT. Clear air between a notehead's edge and the first mark beside it, in stave spaces. */
@@ -51,9 +54,7 @@ const SNAP_TOL_SP = 0.05;
 const IN_SPACE: ReadonlySet<Articulation> = new Set<Articulation>(['staccato', 'staccatissimo', 'tenuto']);
 
 /**
- * TWO MARKS ON ONE NOTE (lane 118, brief `brief-code-mark-order_r3_2026-12-07.md`;
- * ruled by Dann 2026-12-07, "we follow Gould, we follow Finale, we follow
- * legibility", `OPEN.md`). Sources are the desk's page notes on *Behind Bars*
+ * TWO MARKS ON ONE NOTE (ruled by Dann 2026-12-07, "we follow Gould, we follow Finale, we follow legibility", `OPEN.md`). Sources are the desk's page notes on *Behind Bars*
  * pp. 117 to 122 (`gould-pp108-122-slurs-and-articulation_r1_2026-10-19.md`), a
  * session paraphrase and not the extraction.
  *
@@ -84,9 +85,8 @@ const CENTRES_ON_STAVE: ReadonlySet<Articulation> = new Set<Articulation>(['stac
 
 /**
  * The clear air between a mark and the next mark out, by pair (nearer, further),
- * in stave spaces. SOURCED to Finale Maestro's combined glyphs, measured by Fable
- * from `FinaleMaestro.otf` (`review-fable-combined-marks-critique_r1_2026-12-07.md`,
- * "The glyphs"): the gap between the parts of `articAccentStaccatoAbove` (0.124),
+ * in stave spaces. SOURCED to Finale Maestro's combined glyphs, measured in
+ * `FinaleMaestro.otf`: the gap between the parts of `articAccentStaccatoAbove` (0.124),
  * `articTenutoStaccatoAbove` (0.312), and `articTenutoAccentAbove` (0.208). The
  * table is Maestro's and is applied under all three fonts (`notation-fonts.ts`);
  * under Bravura and Leland it is JUDGEMENT. Every other pair keeps
@@ -138,10 +138,10 @@ const AFTER_NOTE: Partial<Record<Articulation, RequiredGlyphName>> = {
   caesura: 'caesura',
 };
 
-export interface MarkingsContext {
+interface MarkingsContext {
   parsed: ParsedScore;
-  /** The notation font. Without one (primitive mode) nothing is drawn. */
-  font: PreparedSmuflFont;
+  /** The notation font. Without one, `primitive-marks.ts` gives every mark a plain shape. */
+  font: PreparedSmuflFont | undefined;
   fontFamily: string;
   /** The glyph size in px (`smuflFontSizePx`). */
   glyphSize: number;
@@ -166,17 +166,22 @@ export interface MarkingsResult {
   highest: number;
 }
 
-const INK = '#1a1612';
+/** One mark where it is laid. */
+interface Laid { name: RequiredGlyphName; kind: string; x: number; y: number; top: number; bottom: number }
 
-export function drawMarkings(c: MarkingsContext): MarkingsResult {
-  const out: MarkingsResult = { parts: [], top: new Map(), bottom: new Map(), lowest: -Infinity, highest: Infinity };
+/** How a mark is measured, laid, and written, in the notation font or in the plain shapes that stand in for it. */
+function markPen(c: MarkingsContext) {
   const sp = (v: number): number => v * c.lineGap;
-  const r2 = (v: number): number => Math.round(v * 100) / 100;
   const staffTop = c.staffMidY - 2 * c.lineGap;
   const staffBottom = c.staffMidY + 2 * c.lineGap;
   const tol = sp(SNAP_TOL_SP);
 
-  interface Laid { name: RequiredGlyphName; kind: string; text: string; top: number; bottom: number }
+  const metricsOf = (name: RequiredGlyphName): Pick<SmuflGlyphMetrics, 'bBoxNE' | 'bBoxSW' | 'widthSp'> => c.font?.glyph(name) ?? primitiveMark(name);
+
+  const markup = (l: Laid): string => {
+    if (c.font) return `<text data-marking="${l.kind}" x="${l.x}" y="${l.y}" font-size="${c.glyphSize}px" font-family="${c.fontFamily}" fill="${INK}" pointer-events="none">${c.font.glyph(l.name).char}</text>`;
+    return `<g data-marking="${l.kind}" transform="translate(${l.x} ${l.y}) scale(${c.lineGap})" color="${INK}" pointer-events="none">${primitiveMark(l.name).markup}</g>`;
+  };
 
   /**
    * One glyph, centred on `cx`, with its INK edge at `edge` and growing away
@@ -184,7 +189,7 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
    * nearest space centre, so it never lands on a line.
    */
   const lay = (name: RequiredGlyphName, kind: string, cx: number, edge: number, dir: 'up' | 'down', inSpace: boolean): Laid => {
-    const g = c.font.glyph(name);
+    const g = metricsOf(name);
     const inkH = sp(g.bBoxNE[1] - g.bBoxSW[1]);
     let bottom = dir === 'up' ? edge : edge + inkH;
     if (inSpace) {
@@ -197,18 +202,17 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
     const top = bottom - inkH;
     const baseline = bottom + sp(g.bBoxSW[1]);
     const x = cx - sp((g.bBoxSW[0] + g.bBoxNE[0]) / 2);
-    return { name, kind, top, bottom, text: `<text data-marking="${kind}" x="${r2(x)}" y="${r2(baseline)}" font-size="${c.glyphSize}px" font-family="${c.fontFamily}" fill="${INK}" pointer-events="none">${g.char}</text>` };
+    return { name, kind, x: round2(x), y: round2(baseline), top, bottom };
   };
 
   /** The band from the top line's ink to the bottom line's ink. */
-  const lineHalf = sp(c.font.engravingDefaults.staffLineThickness) / 2;
+  const lineHalf = (c.font ? sp(c.font.engravingDefaults.staffLineThickness) : 1) / 2;
   const onStave = (l: { top: number; bottom: number }): boolean => l.bottom > staffTop - lineHalf && l.top < staffBottom + lineHalf;
 
   /** A laid mark moved outward (in `dir`) by `dy` px. */
   const shift = (l: Laid, dy: number): Laid => {
     if (dy === 0) return l;
-    const y = Number(/ y="([^"]*)"/.exec(l.text)![1]);
-    return { ...l, top: l.top + dy, bottom: l.bottom + dy, text: l.text.replace(/ y="[^"]*"/, ` y="${r2(y + dy)}"`) };
+    return { ...l, y: round2(l.y + dy), top: l.top + dy, bottom: l.bottom + dy };
   };
 
   /**
@@ -228,7 +232,7 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
   };
 
   /**
-   * A stack of marks laid outward from `edge`, first mark nearest (lane 118).
+   * A stack of marks laid outward from `edge`, first mark nearest.
    * The first mark keeps `lay`'s placement, snap included; an accent that lands
    * on the stave then centres in a space. Each further mark stands at its pair
    * gap from the ink of the mark beneath, unsnapped; if that ink is on the stave
@@ -252,9 +256,21 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
     return laid;
   };
 
+  return { sp, staffTop, staffBottom, tol, metricsOf, markup, lay, stack };
+}
+
+/**
+ * The printed articulations and fermatas, stacked clear of each note's own ink, the
+ * tuplet numerals, and one another. Returns the markup, and the ink the lines
+ * outside the stave must clear.
+ */
+export function drawMarkings(c: MarkingsContext): MarkingsResult {
+  const out: MarkingsResult = { parts: [], top: new Map(), bottom: new Map(), lowest: -Infinity, highest: Infinity };
+  const { sp, staffTop, staffBottom, tol, metricsOf, markup, lay, stack } = markPen(c);
+
   const record = (id: string, laid: readonly Laid[]): void => {
     for (const l of laid) {
-      out.parts.push(l.text);
+      out.parts.push(markup(l));
       out.top.set(id, Math.min(out.top.get(id) ?? Infinity, l.top));
       out.bottom.set(id, Math.max(out.bottom.get(id) ?? -Infinity, l.bottom));
       out.highest = Math.min(out.highest, l.top);
@@ -287,10 +303,10 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
       for (const a of ev.articulations ?? []) {
         const name = AFTER_NOTE[a];
         if (!name || !drawsOnEvent(c.parsed, ev, a)) continue;
-        const g = c.font.glyph(name);
+        const g = metricsOf(name);
         const cx = x + head.halfW + sp(BREATH_AFTER_SP) + sp(g.widthSp) / 2;
         const l = lay(name, a, cx, staffTop - sp(BREATH_ABOVE_STAFF_SP), 'up', false);
-        out.parts.push(l.text);
+        out.parts.push(markup(l));
         out.highest = Math.min(out.highest, l.top);
         out.lowest = Math.max(out.lowest, l.bottom);
       }

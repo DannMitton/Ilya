@@ -25,11 +25,12 @@
  *   - Mutant A, `measureRoom` returns 20·log10 of the power ratio instead of
  *     10·log10 (the classic amplitude-versus-power slip).
  *   - Mutant B, `bandPower` returns 0 instead of null on a short buffer (the
- *     `detector.ts:24` shape, inventing a stand-in instead of abstaining).
+ *     `detector.ts` shape before item 1.4b, inventing a stand-in instead of abstaining).
  * The counts each produced are in the episode record.
  */
 
 import { describe, it, expect } from 'vitest';
+import { detect } from './detector';
 import {
 	assessReadiness,
 	bandPower,
@@ -236,19 +237,24 @@ describe('assessReadiness end to end, on synthetic audio', () => {
 });
 
 /*
- * ── The presence veto (E.26) ──────────────────────────────────────────────
+ * ── The presence veto ──
  *
- * Added after a walk on the artifact, not after a code reading. On 2026-08-04,
- * build `a1d58e4`, Dann ran the readiness gate and did not fry. The gate
- * recovered 17 pulses from his silent room, called them 23.1 Hz, and printed
- * "your fry is reading near the edge of our range" while its own room ratio
- * read 0.708 dB. Every test in this file passed at the time, because every
- * fixture in it contained a fry.
- *
- * The expected values below are the construction, never the mechanism: a buffer
- * built from room noise contains no voice, so the only honest verdict about its
+ * A silent room can give pulses: 17 of them once read as a fry near 23 Hz (2026-08-04). The expected values below are the
+ * construction, never the mechanism: a buffer built from room noise contains no voice, so the only honest verdict about its
  * fry is that there was not one.
  */
+describe('the fry rate is the one the detector judges (N.204 unit i, D1)', () => {
+	it('reads a normal fry as normal though some pulses were too weak to pick', () => {
+		const sr = 44100, n = Math.floor(sr * 2.0);
+		const fry = fryPulses(n, sr, 30, 1);
+		for (let i = Math.floor(sr * 0.8); i < Math.floor(sr * 1.12); i++) fry[i] *= 0.02;
+		const det = detect(add(fry, noise(n, 1e-4)), sr);
+		expect(det.accept).toBe(true);
+		expect(det.rateHz!).toBeGreaterThan(28);
+		expect(classifyFryRate(det.rateHz)).toBe('clear');
+	});
+});
+
 describe('the presence veto: a room is not a fry', () => {
 	it('classifyFryPresence reads the placeholder floor, and abstains above nothing', () => {
 		expect(classifyFryPresence(null)).toBeNull();

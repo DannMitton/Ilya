@@ -1,5 +1,5 @@
 /**
- * GUIDE lines that sent a reader to something the app does not show, or said two things (the newcomer walk of 2026-12-24, lane 201).
+ * GUIDE lines that sent a reader to something the app does not show, or said two things (the newcomer walk of 2026-12-24).
  * Each test names what the app does; the words are DRAFTS until Dann rules them, so a new wording changes the line here with it.
  */
 import { readFileSync } from 'node:fs';

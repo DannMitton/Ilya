@@ -3,7 +3,7 @@
 	export interface ReadingBox {
 		id: 'spot' | 'rhyme';
 		label: string;
-		/** A line under the box saying why the word reads as it does (the rhyme box names its partner, lane 135). */
+		/** A line under the box saying why the word reads as it does (the rhyme box names its partner). */
 		note?: string;
 		checked: boolean;
 		onchange: () => void;
@@ -16,8 +16,7 @@
 
 	/**
 	 * The slot beside the word stack, tethered to its right edge: one checkbox for each way the singer may set the word's
-	 * reading aside, in the order given (spot reconstitution first, then the Stage reading of an -кий rhyme). Moved out of
-	 * `InspectorPanel.svelte`, which is at its ceiling, when the second box arrived (rhyme lane 49). The slot keeps its
+	 * reading aside, in the order given (spot reconstitution first, then the Stage reading of an -кий rhyme). The slot keeps its
 	 * height when empty, so the stack does not jump as the singer taps from word to word.
 	 */
 	let { boxes, word, language = 'en' }: { boxes: ReadingBox[]; word?: WordStackData; language?: Language } = $props();

@@ -6,6 +6,7 @@
  * (`render-seam.ts`) and holds no notated bar, so it takes the range -1 to -1, which no measure falls in. It is still a
  * system on the page, so S and T count it. `loupe.ts` owns `parseSystemRange` and `systemIndexOf`, which read these ranges.
  */
+import { derivedId } from '@ilya/score-parser';
 import { parseSystemRange, systemIndexOf, type SystemRange } from './loupe';
 import type { LoupeRenderBundle } from './loupe-render-bundle';
 
@@ -29,8 +30,9 @@ export function pageSystemOf(
 	measureIndex: number,
 	bundle: Pick<LoupeRenderBundle, 'place' | 'readingScore'> | null,
 ): number {
-	if ((bundle?.place ?? 1) > 1) {
-		const copies = new Set(bundle!.readingScore.vocalLine.filter((ev) => ev.measureIndex === measureIndex).map((ev) => `${ev.id}~v${bundle!.place}`));
+	const place = bundle?.place ?? 1;
+	if (bundle && place > 1) {
+		const copies = new Set(bundle.readingScore.vocalLine.filter((ev) => ev.measureIndex === measureIndex).map((ev) => derivedId(ev.id, place)));
 		const at = [...page.querySelectorAll('[data-system], [data-verse-system]')].findIndex((s) => [...s.querySelectorAll('[data-verse-hit]')].some((h) => copies.has(h.getAttribute('data-verse-hit')!)));
 		if (at >= 0) return at;
 	}

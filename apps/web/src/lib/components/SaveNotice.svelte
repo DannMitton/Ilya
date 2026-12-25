@@ -48,14 +48,14 @@
 		align-items: center;
 		gap: 0.5rem 0.75rem;
 		padding: 0.5rem 0.5rem 0.5rem 1rem;
-		background: var(--paper, #faf7f2);
-		border: 2px solid var(--stone-300, #d6d3d1);
+		background: #faf7f2;
+		border: 2px solid var(--stone-300);
 		border-radius: var(--float-radius);
 		box-shadow: 0 4px 16px rgba(40, 38, 35, 0.18);
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-3);
 		line-height: 1.35;
-		color: var(--ink-primary, #1a1612);
+		color: var(--ink-primary);
 	}
 	.save-notice p {
 		margin: 0;

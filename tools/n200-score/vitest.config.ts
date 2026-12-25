@@ -1,14 +1,13 @@
 /**
- * Vitest config for the N.200 scoring tool. Not a gate: it lives outside `apps/web/src`, as `tools/n168-frequency-run/` does,
- * so the web-test gate never counts its tests.
+ * Vitest config for the N.200 scoring tool. It lives outside `apps/web/src`, as `tools/n168-frequency-run/` does, so the web-test
+ * gate never counts its tests. `pnpm test` at the repository root runs them (`test:n200`), so CI does too; the runners below stay by hand.
  *
  * Run from the repository root. `<cfg>` below is `--config ../../tools/n200-score/vitest.config.ts`, and every command starts
  * `pnpm --filter @ilya/web exec vitest run <cfg>` (in a cloud workspace that hung once; `apps/web/node_modules/.bin/vitest run <cfg>`
  * from `apps/web` does the same).
  *
- * WHAT RUNS. With no file name, only the two tests: `fidelity-set.test.ts` and `score-core.test.ts`, on synthetic fry with known
- * resonances. A `*.run.ts` runner is included only when its file name is on the command line, written whole (a filter such as
- * `score` does not name it), or, for three of them, when its own variable is set (`RUNNERS` below). The measure pair is by file name
+ * WHAT RUNS. With no file name, only the tests in `TESTS`, on synthetic fry with known resonances. A `*.run.ts` runner is
+ * included only when its file name is on the command line, written whole (a filter such as `score` does not name it), or, for three of them, when its own variable is set (`RUNNERS` below). The measure pair is by file name
  * only, because both read `N200_SET` and `N200_OUT`. A runner that is not included is not loaded, so no bare command runs the
  * 468 s golden or needs Python.
  *
@@ -37,7 +36,8 @@ import { fileURLToPath } from 'node:url';
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '../..');
 
-const TESTS = ['fidelity-set.test.ts', 'score-core.test.ts', 'lane66-core.test.ts', 'lane67-core.test.ts'];
+/** Every test in this folder, so that a new one cannot be left out. */
+const TESTS = ['*.test.ts'];
 
 /** A runner and the variables that, when any is set, include it without its name on the command line (`[]`: by name only). */
 const RUNNERS: [file: string, variables: string[]][] = [

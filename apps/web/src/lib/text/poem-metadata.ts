@@ -1,5 +1,5 @@
 /**
- * poem-metadata.ts: the song's empty Title, Composer, and Poet fill from a library aria (row 182, step 5).
+ * poem-metadata.ts: the song's empty Title, Composer, and Poet fill from a library aria (row 182).
  *
  * PURE: plain objects in, plain objects out. `poem-offer.svelte.ts` calls it when Poem fills from a libretto entry and when
  * the singer declines or undoes the fill.

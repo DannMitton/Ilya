@@ -1,6 +1,6 @@
 /**
  * poem-offer.svelte.ts: Ilya fills Poem from its own library on a confident match
- * (poem library, build 1, step 4; brief
+ * (poem library, build 1; brief
  * `docs/sessions/brief-code-poem-library-build1_r3_2026-11-03.md`).
  *
  * THE SINGER'S WALK GOVERNS; THIS SERVES IT. She drops a scan, or pastes her
@@ -11,12 +11,9 @@
  * ask for happens later: no fill on typing, none when she reopens a stored song,
  * none over a Poem she filled, none for a cycle of several songs.
  *
- * WHERE IT HOOKS. `routes/+page.svelte` calls this at the arrival sites of Lyrics
- * (the file and scan fill, and a Lyrics paste into an empty field) and at the
- * Poem field's own edits, its Clear, and a poem page. It is NEVER called from
- * `handleInput`, which a keystroke reaches with `how` defaulting to `'paste'`
- * (review amendment 11). `+page.svelte` is held to its size ratchet, so this file
- * holds the logic and the page holds one short call at each site.
+ * WHERE IT IS CALLED. At the arrivals of Lyrics (the words of a file or scan in `+page.svelte`, and a paste into an empty
+ * field in `text-entry.svelte.ts`), and at an edit of Poem, its Clear, and a page that replaces it. Never from
+ * `TextEntry.setLyrics`, which every edit reaches.
  *
  * THE STATE. What outlives the session is `doc.poemSource` (stored, additive;
  * `library/types.ts`). What does not is here: the declines of this session (per
@@ -26,14 +23,12 @@
  * after a reload has no memory of the earlier Lyrics: Poem empties and Lyrics
  * stays as stored (the fill only ever changes Lyrics' line breaks, `relining.ts`).
  */
-import type { PoemSource } from '$lib/library/types';
+import { type PoemSource, edited, heldForGuard, kept, replacesLibraryPoem, resolveSource, cutFor, type ResolvedSource } from '$lib/text/poem-source';
 import type { SongMetadata } from '$lib/types';
 import type { LoadedPoemLibrary } from './poem-library';
 import { emptyWhatWasPut, entryFields, fillEmpty, putBack, type FieldValues } from './poem-metadata';
 import { foldLetters, matchPoem } from './poem-match';
 import { poemJoin } from './poem-join.svelte';
-import { edited, heldForGuard, kept, replacesLibraryPoem, resolveSource, cutFor, type ResolvedSource } from './poem-source';
-
 /** The part of the open song this reads and writes. `SongDocument` has all of it. */
 export interface OfferDoc {
 	readonly id: string;
@@ -48,9 +43,9 @@ export interface OfferDeps {
 	/** The song open now. It can be replaced (a song switch), so it is asked for each time. */
 	doc: () => OfferDoc;
 	library: Promise<LoadedPoemLibrary | null>;
-	/** Put text in Poem by the path a pasted poem takes (`handlePoemEdit(text, 'paste')`), so differences and omissions work unchanged. */
+	/** Put text in Poem by the path a pasted poem takes (`TextEntry.editPoem`), so differences and omissions work unchanged. */
 	put: (text: string) => void;
-	/** Set Lyrics whole, as an edit (`handleInput(text, 'paste')`). Not an arrival: nothing matches on it. */
+	/** Set Lyrics whole, as an edit (`TextEntry.setLyrics`). Not an arrival: nothing matches on it. */
 	setLyrics: (text: string) => void;
 	/** `lastLaid` in the page: the witness that Lyrics' line breaks are Ilya's. */
 	laid: { get: () => string; set: (value: string) => void };
@@ -134,7 +129,7 @@ export class PoemOffer {
 	}
 
 	/**
-	 * Row 182, step 5: an aria's text also fills the song's EMPTY Title, Composer, and Poet (`poem-metadata.ts`). What she typed stays.
+	 * Row 182: an aria's text also fills the song's EMPTY Title, Composer, and Poet (`poem-metadata.ts`). What she typed stays.
 	 * It is a write through the page's own metadata path (`handleMetadataChange`), as her edit is. A poem fills nothing here.
 	 */
 	#fillMetadata(deps: OfferDeps, songId: string, entry: Parameters<typeof entryFields>[0]): void {
@@ -154,11 +149,11 @@ export class PoemOffer {
 	/* ── What the singer does to Poem ──────────────────────────────── */
 
 	/**
-	 * The Poem field's text changed by the singer (`handlePoemEdit`, after it wrote `doc.publishedPoem`). An edit makes the
+	 * The Poem field's text changed by the singer (`TextEntry.editPoem`, after it wrote `doc.publishedPoem`). An edit makes the
 	 * poem hers: `edited` and `answered`. Emptying it, or pasting a poem that is not this one, ends the source.
 	 */
 	onPoemEdit(previous: string, next: string, how: 'boot' | 'paste' | 'typing'): void {
-		if (how !== 'boot') poemJoin.schedule(); // row 181 step 5: the join of Poem to a scan's Lyrics, after the pause (it checks everything again)
+		if (how !== 'boot') poemJoin.schedule(); // row 181: the join of Poem to a scan's Lyrics, after the pause (it checks everything again)
 		const doc = this.#deps?.doc();
 		if (!doc?.poemSource) return;
 		if (next.trim() === '' || (how === 'paste' && replacesLibraryPoem(previous, next, foldLetters))) this.#end(doc);

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { landingFor, requestRefused } from './seam';
+import { landingFor, requestRefused, type WizardPhase } from './seam';
 
 describe('where a request from the pane lands (N.203 lane 60, Step 1)', () => {
 	it('record: Welcome for a voice with no stored reading, the capture screen for one with', () => {
@@ -19,10 +19,10 @@ describe('which requests are refused', () => {
 		expect(requestRefused('capture', { phase: 'record', fromRest: true })).toBe(false);
 	});
 	it('a `leave` request ("Add your range") is answered from every screen, the capture screen and the test fry included', () => {
-		for (const phase of ['capture', 'welcome', 'readiness', 'summary']) expect(requestRefused(phase, { phase: 'leave', fromRest: false })).toBe(false);
+		for (const phase of ['capture', 'welcome', 'readiness', 'summary'] as WizardPhase[]) expect(requestRefused(phase, { phase: 'leave', fromRest: false })).toBe(false);
 	});
 	it('every other phase answers every request', () => {
-		for (const phase of ['welcome', 'readiness', 'summary']) {
+		for (const phase of ['welcome', 'readiness', 'summary'] as WizardPhase[]) {
 			expect(requestRefused(phase, { phase: 'record', fromRest: false })).toBe(false);
 			expect(requestRefused(phase, { phase: 'record', fromRest: true })).toBe(false);
 		}

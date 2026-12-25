@@ -8,7 +8,7 @@
 
 <script lang="ts">
 	/**
-	 * THE REPORT PANEL (lane 167, 2026-12-18). Report on a word's card, after an INSIGHTS observation, and in the
+	 * THE REPORT PANEL (2026-12-18). Report on a word's card, after an INSIGHTS observation, and in the
 	 * GUIDE's privacy statement opens this panel inside Ilya instead of handing a `mailto:` straight to the browser.
 	 * Dann's test (2026-12-17): Chrome passed the link to a mail service that demanded an account, and the old body's
 	 * instruction line was real text that his typing ran into. Here the box has a TRUE placeholder that disappears
@@ -34,6 +34,7 @@
 	 * Focus lands in the writing box on a wide screen; on a phone (under 700 px) it lands on the heading, so the
 	 * on-screen keyboard does not rise over the buttons before the singer chooses to type.
 	 */
+	import { portal } from '$lib/portal';
 	import { tick, untrack } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
 	import {
@@ -80,11 +81,6 @@
 	$effect(() => {
 		drafts.set(draftKey, words);
 	});
-
-	function portal(node: HTMLElement) {
-		document.body.appendChild(node);
-		return { destroy: () => node.remove() };
-	}
 
 	/** Nothing behind the panel takes a key or a tap while it stands. */
 	$effect(() => {
@@ -276,7 +272,7 @@
 		align-items: center;
 		justify-content: center;
 		padding: 24px;
-		background: rgba(26, 22, 18, 0.38);
+		background: rgba(var(--ink-primary-rgb), 0.38);
 	}
 
 	.report-panel {
@@ -287,7 +283,7 @@
 		background: var(--drawer-bg);
 		color: var(--ink-primary);
 		border-radius: var(--float-radius);
-		box-shadow: 0 12px 40px rgba(26, 22, 18, 0.28);
+		box-shadow: 0 12px 40px rgba(var(--ink-primary-rgb), 0.28);
 		padding: 1.5rem 24px 20px;
 		font-family: var(--font-sans);
 		font-size: var(--text-3);

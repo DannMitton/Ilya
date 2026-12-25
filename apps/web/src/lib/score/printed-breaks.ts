@@ -16,7 +16,7 @@
  * line follows the singer's syllable setting, the Cyrillic follows the print,
  * and the two may differ.
  *
- * SHOWN, NEVER STORED. The page applies this to the queue it draws from. The
+ * SHOWN, NEVER STORED. `placements.svelte.ts` applies this to the queue it draws from. The
  * writers of seats keep the raw queue, because `isCliticSeated` compares a
  * stored seat with the raw one. A song saved earlier is therefore mended when
  * it opens, and no saved seat changes.
@@ -29,14 +29,15 @@
 import type { LineData, WordStackData } from '$lib/types';
 import type { ParsedScore } from '@ilya/score-parser';
 import { boundariesKeepOneVowel } from '$lib/syllable-utils';
-import { modernSyllables } from '$lib/typed-hyphens';
+import { VOWEL_LETTER } from '@ilya/dictionary';
+import { NBSP } from '$lib/text/break-glue';
+import { modernSyllables } from '$lib/old-spelling';
 import { readScoreText } from './clitic-seat';
 import type { Slot } from './pairings';
 import { matchDonors } from './underlay-donor';
-import { collectScoreWords, CYRILLIC_VOWEL, printedSpelling, type ScoreWord } from './vowel-resolver';
-
-/** U+00A0, between a clitic and its host in one slot (`pairings.ts`). */
-const NBSP = '\u00A0';
+import { collectScoreWords, type ScoreWord } from './score-words';
+import { printedSpelling } from './vowel-resolver';
+import { wordKey } from '$lib/text-diff';
 
 /** The most pipeline words one printed word can stand for: a clitic on either side, and a split particle. */
 const MAX_JOINED = 4;
@@ -54,8 +55,6 @@ interface Placed {
 	/** The spelling the match reads. */
 	spelled: string;
 }
-
-const wordKey = (o: { lineIndex: number; wordIndex: number }): string => `${o.lineIndex}-${o.wordIndex}`;
 
 /**
  * For each score word, the run of transcribed words it prints, or null. The
@@ -99,7 +98,7 @@ function cutsOf(scoreWord: ScoreWord, run: readonly Placed[]): number[][] | null
 	// A piece with no vowel is not a syllable: it joins the one before it, or as the first piece, the one after.
 	for (const cell of scoreWord.cells) {
 		const text = lettersOf(cell.text);
-		if (CYRILLIC_VOWEL.test(text)) {
+		if (VOWEL_LETTER.test(text)) {
 			pieces.push(lead + text);
 			lead = '';
 		} else if (pieces.length > 0) pieces[pieces.length - 1] += text;
@@ -126,7 +125,7 @@ function cutsOf(scoreWord: ScoreWord, run: readonly Placed[]): number[][] | null
 /** The print's cuts for each transcribed word, keyed `lineIndex-wordIndex`. */
 function printedCuts(parsed: ParsedScore, lines: readonly LineData[]): Map<string, number[]> {
 	const placed: Placed[] = lines.flatMap((line, lineIndex) =>
-		line.words.map((word, wordIndex) => ({ key: wordKey({ lineIndex, wordIndex }), word, spelled: matchKey(printedSpelling(word)) })),
+		line.words.map((word, wordIndex) => ({ key: wordKey(lineIndex, wordIndex), word, spelled: matchKey(printedSpelling(word)) })),
 	);
 	const scoreWords = collectScoreWords(parsed, 1);
 	const out = new Map<string, number[]>();
@@ -174,23 +173,24 @@ function recut(slots: readonly Slot[], cuts: readonly number[], typedBreaks: rea
  * where the score cuts it. Order, count, IPA, vowel, and origin are the
  * queue's own, so a seat still finds its slot.
  *
- * @param queue the page's `slotQueue`
+ * @param queue the song's slots (`Placements.slots`)
  * @param parsed the score on the page, or null
  * @param lines the singer's transcription; where it holds no slot the queue
  *   came from the score's own words (`readScoreText`), and so do the words here
  */
 export function slotsAsPrinted(queue: readonly Slot[], parsed: ParsedScore | null | undefined, lines: readonly LineData[]): Slot[] {
 	if (!parsed || queue.length === 0) return [...queue];
-	const singersOwn = lines.some((l) => l.words.some((w) => CYRILLIC_VOWEL.test(w.cleanWord)));
+	const singersOwn = lines.some((l) => l.words.some((w) => VOWEL_LETTER.test(w.cleanWord)));
 	const text = singersOwn ? lines : (readScoreText(parsed, 1)?.lines ?? []);
 	const cuts = printedCuts(parsed, text);
 	const out: Slot[] = [];
 	for (let i = 0; i < queue.length; ) {
 		const { origin } = queue[i];
+		const here = wordKey(origin.lineIndex, origin.wordIndex);
 		let end = i + 1;
-		while (end < queue.length && wordKey(queue[end].origin) === wordKey(origin)) end++;
+		while (end < queue.length && wordKey(queue[end].origin.lineIndex, queue[end].origin.wordIndex) === here) end++;
 		const slots = queue.slice(i, end);
-		const own = cuts.get(wordKey(origin));
+		const own = cuts.get(here);
 		out.push(...(own ? recut(slots, own, text[origin.lineIndex]?.words[origin.wordIndex]?.typedBreaks ?? []) : slots));
 		i = end;
 	}

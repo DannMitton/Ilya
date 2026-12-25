@@ -1,4 +1,5 @@
 <script lang="ts">
+	import './learn-content.css';
 	import { onMount } from 'svelte';
 	import type { Language } from '$lib/i18n';
 	import CursiveGlyph from './CursiveGlyph.svelte'; import ReadingFind from './ReadingFind.svelte'; import LearnStressMap from './LearnStressMap.svelte';
@@ -12,8 +13,7 @@
 
 	let { language, onready }: Props = $props();
 
-	/* Lane 136: each section is one screen. A card or a back link opens its screen as the table of contents does, and
-	   writes the anchor to the address bar, so the browser's Back and Forward move between screens. */
+	/* Each section is one screen. A link opens its screen and writes the address, so Back and Forward move between screens. */
 	onMount(() => {
 		onready?.();
 		return onReadingPopstate('learn', (id) => scrollToAnchor(id));
@@ -32,12 +32,12 @@
 <svelte:document onclick={followLearnLink} />
 
 						{#if language === 'fr'}
-						<h1 class="visually-hidden">LEÇONS</h1>
+						<h1 class="sr-only">LEÇONS</h1>
 
 						<section class="screen screen-home" data-screen="learn-title" hidden={screenHidden('learn-title')}>
 						<div class="find-slot"><ReadingFind {language} doc="learn" /></div>
 						<div class="chapter-band band-learn band-open" tabindex="-1">
-							<h2 id="learn-title" class="visually-hidden">La diction lyrique russe pour chanteuses et chanteurs</h2>
+							<h2 id="learn-title" class="sr-only">La diction lyrique russe pour chanteuses et chanteurs</h2>
 							<div class="band-deck">Les règles de Grayson pour la diction lyrique russe, enseignées pour que vous puissiez aborder par vous-même le répertoire vocal russe.</div>
 						</div>
 
@@ -714,8 +714,6 @@
 						</table>
 						</div>
 
-
-
 						<p>Nous présentons chaque lettre sous plusieurs formes pour que vous puissiez la reconnaitre partout où vous la rencontrez. On rencontre le cyrillique dans les partitions imprimées (souvent en sérif), dans les éditions contemporaines (souvent en sans sérif), dans les ressources savantes (souvent en italique), et occasionnellement dans des annotations manuscrites ou des manuscrits historiques (cursive). Remarquez à quel point certaines formes de lettres changent radicalement entre les versions régulière, italique et cursive.</p>
 
 						<h4 id="learn-u1-try">Essayez</h4>
@@ -1220,9 +1218,7 @@
 
 						<p>Lorsque ⟨ь⟩ se trouve entre une consonne précédente et une voyelle iotée suivante (⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩), il palatalise dument la consonne précédente mais force également l’insertion d’un glide <code>[j]</code> audible entre le signe mou et la voyelle qui suit. Cette dynamique implique aussi une aspiration notable, particulièrement pour les occlusives ou sibilantes qui précèdent le signe mou. Le mot дьявол («&#160;diable&#160;»), par exemple, se prononce <code>[ˈdʲjɑ vʌɫ]</code>&#160;: le ⟨ь⟩ palatalise le ⟨д⟩ et introduit le glide <code>[j]</code> avant ⟨я⟩.</p>
 
-
 						<h5 id="learn-u5-hard">⟨ъ⟩ (твёрдый знак)&#160;: le signe dur</h5>
-
 
 						<p>⟨ъ⟩ (твёрдый знак <code>[ˈtʲvʲor dɨj ˈznɑk]</code>) dominait autrefois les pages cyrilliques comme lettre indicatrice terminale pour chaque mot se terminant par une consonne dure. Cette pratique a été abolie avec la réforme orthographique de 1918. Aujourd’hui, le signe dur apparait parfois entre un préfixe et une racine qui commence par une voyelle iotée. Il crée une frontière&#160;: la consonne avant ⟨ъ⟩ reste dure (sauf ⟨в⟩, ⟨с⟩ et ⟨з⟩; voir 6.3), et la voyelle iotée qui le suit commence par un glide <code>[j]</code>. Sans le signe dur, la voyelle iotée palataliserait la consonne précédente au lieu de produire un glide.</p>
 
@@ -1969,11 +1965,10 @@
 						<tr><td>⟨чт⟩</td><td><code>[ʃt]</code></td><td>что <code>[ˈʃto]</code>, чтобы <code>[ˈʃto bɨ]</code>, ничто <code>[ɲiʃ ˈto]</code></td></tr>
 						</tbody>
 						</table>
-						<!-- ничто: [i], not the [ɪ] of Grayson p. 240. ⟨и⟩ is /i/ stressed or not (p. 101), and the engine prints [i]. NOT RULED (lane 201). -->
+						<!-- ничто: [i], not the [ɪ] of Grayson p. 240. ⟨и⟩ is /i/ stressed or not (p. 101), and the engine prints [i]. NOT RULED. -->
 
 						<!-- конечный: [e], not Grayson p. 239’s [ɛ]. His interpalatal fronting rule (p. 125) fronts stressed /ɛ/ before a palatalized consonant, and he flags his exceptions; Dann ruled the p. 239 [ɛ] a slip (2026-12-14). The engine prints [e]. -->
 						<p>конечный conserve <code>[tʃʲ]</code>&#160;: <code>[kɑ ˈɲetʃʲ nɨj]</code>. нечто conserve <code>[tʃʲ]</code>&#160;: <code>[ˈɲetʃʲ tʌ]</code>. Chaque règle s’applique mot par mot.</p>
-
 
 						<h4 id="learn-u7-geminates">Deux fois plutôt qu’une&#160;: les géminées</h4>
 
@@ -2008,7 +2003,6 @@
 						<p><strong>Les cas particuliers.</strong> Transcrivez конечно (bien sûr) et что (quoi). Dans les deux mots, ⟨ч⟩ a perdu sa composante occlusive et s’est réduit à <code>[ʃ]</code>.</p>
 
 						<p><strong>Les géminées.</strong> Transcrivez русский (russe). La graphie montre deux ⟨сс⟩, mais la ligne API affiche un seul <code>[s]</code>. Ouvrez LES COMMANDES et repérez le basculeur de géminées, sous API.</p>
-
 
 						<p><em>Source Grayson&#160;: ch. 6 §§1–3 (pp. 213–257). Annexe F (pp. 344–353).</em></p>
 
@@ -2071,12 +2065,12 @@
 						</div>
 
 						{:else}
-						<h1 class="visually-hidden">LEARN</h1>
+						<h1 class="sr-only">LEARN</h1>
 
 						<section class="screen screen-home" data-screen="learn-title" hidden={screenHidden('learn-title')}>
 						<div class="find-slot"><ReadingFind {language} doc="learn" /></div>
 						<div class="chapter-band band-learn band-open" tabindex="-1">
-							<h2 id="learn-title" class="visually-hidden">Russian Lyric Diction for Singers</h2>
+							<h2 id="learn-title" class="sr-only">Russian Lyric Diction for Singers</h2>
 							<div class="band-deck">Grayson’s rules for Russian lyric diction, taught so you can access Russian vocal literature on your own.</div>
 						</div>
 
@@ -2753,8 +2747,6 @@
 						</table>
 						</div>
 
-
-
 						<p>We present every letter in several forms so that you can recognize it wherever you meet it. Singers encounter Cyrillic in printed scores (often serif), in contemporary editions (often sans serif), in scholarly resources (often italic), and occasionally in handwritten annotations or historical manuscripts (cursive). Notice how radically some letterforms change between regular, italic, and cursive forms.</p>
 
 						<h4 id="learn-u1-try">Try This</h4>
@@ -3257,9 +3249,7 @@
 
 						<p>When ⟨ь⟩ sits between a preceding consonant and a following iotated vowel (⟨я⟩, ⟨е⟩, ⟨ё⟩, ⟨ю⟩), it duly palatalizes the preceding consonant but also forces the insertion of an audible <code>[j]</code> glide between the soft sign and the vowel that follows. This dynamic also involves noticeable aspiration, particularly for stops or sibilants that precede the soft sign. The word дьявол (“devil”), for example, is pronounced <code>[ˈdʲjɑ vʌɫ]</code>: the ⟨ь⟩ palatalizes the ⟨д⟩ and introduces the <code>[j]</code> glide before ⟨я⟩.</p>
 
-
 						<h5 id="learn-u5-hard">⟨ъ⟩ (твёрдый знак): the hard sign</h5>
-
 
 						<p>⟨ъ⟩ (твёрдый знак <code>[ˈtʲvʲor dɨj ˈznɑk]</code>) once dominated Cyrillic pages as a terminal indicator letter for every word ending in a hard consonant. This practice was abolished with the 1918 orthographic reform. Today, the hard sign appears occasionally between a prefix and a root that begins with an iotated vowel. It creates a boundary: the consonant before ⟨ъ⟩ stays hard (except ⟨в⟩, ⟨с⟩, and ⟨з⟩; see 6.3), and the iotated vowel after it begins with a <code>[j]</code> glide. Without the hard sign, the iotated vowel would palatalize the preceding consonant instead of producing a glide.</p>
 
@@ -3993,11 +3983,10 @@
 						<tr><td>⟨чт⟩</td><td><code>[ʃt]</code></td><td>что <code>[ˈʃto]</code>, чтобы <code>[ˈʃto bɨ]</code>, ничто <code>[ɲiʃ ˈto]</code></td></tr>
 						</tbody>
 						</table>
-						<!-- ничто: [i], not the [ɪ] of Grayson p. 240. ⟨и⟩ is /i/ stressed or not (p. 101), and the engine prints [i]. NOT RULED (lane 201). -->
+						<!-- ничто: [i], not the [ɪ] of Grayson p. 240. ⟨и⟩ is /i/ stressed or not (p. 101), and the engine prints [i]. NOT RULED. -->
 
 						<!-- конечный: [e], not Grayson p. 239’s [ɛ]. His interpalatal fronting rule (p. 125) fronts stressed /ɛ/ before a palatalized consonant, and he flags his exceptions; Dann ruled the p. 239 [ɛ] a slip (2026-12-14). The engine prints [e]. -->
 						<p>конечный keeps <code>[tʃʲ]</code>: <code>[kɑ ˈɲetʃʲ nɨj]</code>. нечто keeps <code>[tʃʲ]</code>: <code>[ˈɲetʃʲ tʌ]</code>. Each rule applies word by word.</p>
-
 
 						<h4 id="learn-u7-geminates">Twice the Fun: Geminates</h4>
 
@@ -4032,7 +4021,6 @@
 						<p><strong>Rules-of-one.</strong> Transcribe конечно (of course) and что (what). In both words, ⟨ч⟩ has lost its stop component and reduced to <code>[ʃ]</code>.</p>
 
 						<p><strong>Geminates.</strong> Transcribe русский (Russian). The spelling shows two ⟨сс⟩, but the IPA line shows a single <code>[s]</code>. Open CONTROLS and look for the geminate toggle, under IPA.</p>
-
 
 						<p><em>Grayson source: Ch. 6 §§1–3 (pp. 213–257). Appendix F (pp. 344–353).</em></p>
 
@@ -4101,9 +4089,9 @@
 		display: flex;
 		align-items: center;
 		gap: 0.5rem;
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
+		font-family: var(--font-sans);
 		font-size: var(--text-2);
-		color: #8a8780;
+		color: var(--plate-note);
 		margin-bottom: 1rem;
 	}
 
@@ -4120,7 +4108,7 @@
 	.gt-scroll {
 		overflow: auto;
 		max-height: 70vh;
-		border: 2px solid #3c3a36;
+		border: 2px solid var(--plate-ink);
 		border-radius: 0;
 		margin-bottom: 1.5rem;
 	}

@@ -3,7 +3,7 @@
  *
  * Until `underlay@8`, a syllable with no note was glued onto its neighbour's note, and the arrival step then pushed every later
  * syllable one note late. A new scan no longer does that, but a saved song keeps the placements it was saved with, because a
- * restore must never question what the singer did (`+page.svelte`, `applyArrival`). So the saved song would stay wrong.
+ * restore must never question what the singer did (`ScoreArrival`). So the saved song would stay wrong.
  *
  * THE TEST: is anything in the words the singer's? The kept reading is still beside the song when the scan is read again, so the
  * earlier placements can be worked out again from it. Where the Lyrics are that reading's own words, no word carries the singer's
@@ -25,7 +25,8 @@ import { seatCliticFolds } from './clitic-seat';
 import type { PairingMap } from './pairings';
 import { rekeySeatsToLines, seatScoreWords } from './score-seat';
 import { withExtenderMelismas } from './slur-seat';
-import { collectScoreWords, scoreWordsText } from './vowel-resolver';
+import { collectScoreWords, scoreWordsText } from './score-words';
+import { wordKey } from '$lib/text-diff';
 
 export interface SavedScanSong {
 	/** The song's Lyrics. */
@@ -58,7 +59,7 @@ function sameSeats(saved: PairingMap, earlier: PairingMap, changed: ReadonlySet<
 		if (p.kind !== 'syllable' || q.kind !== 'syllable') return true;
 		const [a, b] = [p.origin, q.origin];
 		if (a.lineIndex !== b.lineIndex || a.wordIndex !== b.wordIndex || a.slotIndex !== b.slotIndex) return false;
-		return changed.has(`${a.lineIndex}-${a.wordIndex}`) || (lettersOf(p.cyrillic) === lettersOf(q.cyrillic) && a.word === b.word);
+		return changed.has(wordKey(a.lineIndex, a.wordIndex)) || (lettersOf(p.cyrillic) === lettersOf(q.cyrillic) && a.word === b.word);
 	});
 }
 

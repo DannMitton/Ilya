@@ -2,18 +2,13 @@
 	import Italics from '$lib/components/Italics.svelte';
 	import { MARGINS } from '$lib/page-config';
 	/**
-	 * The trailing notes sheet's column: the withheld statement (item 1.8), the
-	 * octave notice, and the "For your consideration" band, in that order (Dann's
-	 * placement ruling, 2026-07-18). Lifted out of `MarkupPane.svelte` with its
-	 * styles when the notes learned to run on to a further sheet (Dann's look,
-	 * 2026-09-28; `notes-pages.ts` says why and how).
+	 * The trailing notes' column: the withheld statement, the octave notice, and the "For your consideration" band, in that
+	 * order (Dann 2026-07-18).
 	 *
-	 * TWO MODES. Given a `sheet`, it draws that sheet's share inside the page's
-	 * content window. Given no `sheet`, it lays the whole column out unseen and
-	 * unbounded at the same text width, and reports each piece's place through
-	 * `onmeasure`, so the pane can pack the sheets. It measures with `offsetTop`
-	 * and `offsetHeight`, which are layout pixels: `PageFit`'s scaling
-	 * transform does not reach them, where it would reach a bounding rect.
+	 * Two modes. Given a `sheet`, it draws that sheet's share inside the page's content window. Given none, it lays the whole
+	 * column out unseen and unbounded at the same text width, and reports each piece's place through `onmeasure`, so the pane
+	 * can pack the sheets (`notes-pages.ts`). It measures with `offsetTop` and `offsetHeight`, which are layout pixels:
+	 * `PageFit`'s scaling does not reach them, where it would reach a bounding rect.
 	 */
 	import type { NotesMeasure, NotesSheet } from './notes-pages';
 	import IlyaName from '$lib/components/IlyaName.svelte';
@@ -87,7 +82,7 @@
 		     governs everything else on the sheet: if no voice has been
 		     measured, nothing below it could have been forecast. -->
 		<aside class="withheld" aria-label={withheld.heading}>
-			<p class="withheld-heading"><IlyaName text={withheld.heading} /></p>
+			<p class="withheld-heading sheet-label"><IlyaName text={withheld.heading} /></p>
 			<p class="withheld-lede"><IlyaName text={withheld.lede} /></p>
 		</aside>
 	{/if}
@@ -96,7 +91,7 @@
 	{/if}
 	{#if share.lines}
 		<aside class="watch-band" aria-label={bandHeader}>
-			<p class="watch-band-header">{bandHeader}</p>
+			<p class="watch-band-header sheet-label">{bandHeader}</p>
 			<ul class="watch-band-list">
 				{#each lines.slice(share.lines[0], share.lines[1]) as line (line)}
 					<li class="watch-band-line"><Italics text={line} /></li>
@@ -153,11 +148,11 @@
 
 	.octave-notice {
 		box-sizing: border-box;
-		font-family: var(--font-serif, 'Source Serif 4', serif);
+		font-family: var(--font-serif);
 		font-style: italic;
 		font-size: var(--text-3);
 		line-height: 1.5;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	/* Item 1.8, the withheld statement. Twinned on .watch-band deliberately:
@@ -173,37 +168,29 @@
 		background: var(--paper-cream);
 	}
 
-	/* The box's title (Dann's look, 2026-09-28: at 0.8rem in the outline
-	   lavender, the band token, he did not see it). Now Insights' `.section-head`,
-	   which is `TitleHeader.svelte`'s `.metadata-line` recipe, in lavender
-	   label ink: the same title the sister document puts on its boxes, and
-	   --lavender-ink clears 4.5 on cream where --lavender did not. The
-	   withheld heading moves with it, since the two are twins. */
+	/* The box's title, as INSIGHTS sets its own, in lavender ink: it clears 4.5:1 on the cream. */
 	.withheld-heading,
 	.watch-band-header {
 		margin: 0 0 0.25rem;
-		font-family: var(--font-sans, 'Source Sans 3', sans-serif);
 		font-size: var(--text-3);
-		font-weight: 600;
-		letter-spacing: 1.5px;
 		line-height: 1.6;
-		font-variant-caps: all-small-caps;
 		color: var(--lavender-ink);
 	}
 
 	.withheld-lede {
 		margin: 0;
-		font-family: var(--font-serif, 'Source Serif 4', serif);
+		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		line-height: 1.45;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	.watch-band-line {
-		font-family: var(--font-serif, 'Source Serif 4', serif);
+		margin: 0;
+		font-family: var(--font-serif);
 		font-size: var(--text-3);
 		line-height: 1.45;
-		color: var(--ink-secondary, #4a4540);
+		color: var(--ink-secondary);
 	}
 
 	/* Outline-only lavender squircle; an in-flow block below the score. */

@@ -2,7 +2,7 @@
  * The four singer's marks' strings, pinned (A6, brief r2, change 7).
  *
  * RATIFIED: the four cell labels. Dann ruled the group and the English 2026-11-29 21:48 and the French 2026-11-29 21:51
- * (`OPEN.md:5246-5264`). The French capital is the desk's, the Length row's convention applied to his words; it is
+ * (`OPEN.md`). The French capital is the desk's, the Length row's convention applied to his words; it is
  * shown to Dann at his next sitting, and this table changes with his answer.
  *
  * DRAFT, NOT RULED: the eight Undo labels in both languages, in the shape of `loupe.undo.dotOn` / `dotOff`, lowercase

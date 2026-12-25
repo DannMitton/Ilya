@@ -8,9 +8,10 @@
  * Half two: the token pairs that carry words clear WCAG 2.2 AA, computed from app.css and never from literals.
  */
 import { describe, expect, it } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { filesUnder } from './source-files.support';
 
 const ROOT = resolve(fileURLToPath(new URL('.', import.meta.url)), '../../../..');
 const SELF = fileURLToPath(import.meta.url);
@@ -35,19 +36,10 @@ const RETIRED_TRIPLETS = ['131,146,117', '171,127,127', '116,140,185', '149,133,
 function sourceFiles(): string[] {
 	const dirs = [join(ROOT, 'apps/web/src'), join(ROOT, 'apps/web/static')];
 	for (const p of readdirSync(join(ROOT, 'packages'))) dirs.push(join(ROOT, 'packages', p, 'src'));
-	const out: string[] = [];
-	const walk = (d: string) => {
-		let names: string[];
-		try { names = readdirSync(d); } catch { return; }
-		for (const n of names) {
-			if (n === 'node_modules' || n === '__approved__' || n === '.svelte-kit') continue;
-			const p = join(d, n);
-			if (statSync(p).isDirectory()) walk(p);
-			else if (EXT.test(n) && p !== SELF) out.push(p);
-		}
-	};
-	dirs.forEach(walk);
-	return out;
+	return dirs
+		.filter(existsSync)
+		.flatMap(filesUnder)
+		.filter((p) => EXT.test(p) && p !== SELF && !/\/(node_modules|__approved__|\.svelte-kit)\//.test(p));
 }
 
 const hexRe = new RegExp(`#(?:${RETIRED_HEX.join('|')})\\b`, 'i');

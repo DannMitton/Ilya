@@ -17,16 +17,16 @@ import { LENGTH_CELLS } from '$lib/score/correction';
 import { valueName } from '$lib/score/value-name';
 
 /** SMuFL `metAugmentationDot`. */
-export const DOT = '';
+export const DOT = '\uE1E7';
 
 /** The beat's glyphs: the stem-up metronome note, then one dot per dot. Empty for a unit the face has none for. */
-export function beatGlyph(unit: NoteBase | string, dots: number): string {
+export function beatGlyph(unit: NoteBase, dots: number): string {
 	const cell = LENGTH_CELLS.find((c) => c.base === unit);
 	return cell ? cell.glyph + DOT.repeat(Math.max(0, dots)) : '';
 }
 
 /** What a screen reader says for a beat: the note value, and the dot word after it where dotted. */
-export function beatName(unit: NoteBase | string, dots: number, language: Language): string {
+export function beatName(unit: NoteBase, dots: number, language: Language): string {
 	const phrase = valueName(unit, dots, false, language);
 	if (phrase !== null) return phrase;
 	const cell = LENGTH_CELLS.find((c) => c.base === unit);

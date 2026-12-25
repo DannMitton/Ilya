@@ -2,7 +2,7 @@
 	import { glossSigilInner, SIGIL_VIEWBOX, type GlossSigilKind } from './gloss-sigil';
 
 	/**
-	 * Lane 149: a gloss-end sigil, ring and mark in one SVG (`gloss-sigil.ts`).
+	 * A gloss-end sigil, ring and mark in one SVG (`gloss-sigil.ts`).
 	 * Always `aria-hidden`: on the page the legend decodes it, and on the word
 	 * card a visible line tied to the gloss field says what it means.
 	 */
@@ -21,14 +21,14 @@
 	.gloss-sigil {
 		display: inline-block;
 		flex-shrink: 0;
-		color: #78716c;
+		color: var(--stone-500);
 		opacity: 1;
 		vertical-align: -0.1em;
 	}
 
 	@media print {
 		.gloss-sigil {
-			color: #78716c;
+			color: var(--stone-500);
 			opacity: 1;
 		}
 	}

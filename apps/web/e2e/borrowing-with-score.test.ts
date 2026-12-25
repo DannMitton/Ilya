@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import path from 'path';
+import { addScore, openIlya, voiceStore } from './helpers';
 
 /*
  * LANE 75, ITEM 4 (QUEUE row 167), REWRITTEN BY LANE 162: A CONTRALTO WITH A SCORE, ON MELODY AND ON INSIGHTS. The borrowing line (`placeholder.borrowing`, ratified
@@ -20,16 +21,8 @@ const RETIRED = {
 const NAMED = { en: 'research-based values for a contralto voice', fr: 'valeurs fondées sur la recherche pour le type de voix contralto' } as const;
 
 async function openWithScore(page: Page, language: 'en' | 'fr') {
-	const now = new Date().toISOString();
-	const store = { version: 2, activeId: 'v', voices: [{ id: 'v', name: 'Dann', createdAt: now, updatedAt: now, calibratedAt: now, formants: {}, voiceType: 'contralto' }] };
-	await page.addInitScript(([lang, s]) => {
-		localStorage.setItem('ilya:language', lang);
-		localStorage.setItem('shane.profiles.v2', s);
-	}, [language, JSON.stringify(store)] as const);
-	await page.goto('/');
-	await expect(page.locator('textarea.text-input')).toBeEnabled({ timeout: 45_000 });
-	await page.locator('input[type="file"].hidden-input').setInputFiles(FIXTURE);
-	await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 20_000 });
+	await openIlya(page, { language, store: voiceStore({ voiceType: 'contralto' }) });
+	await addScore(page, FIXTURE);
 }
 /** The visible text of a page's container, every run of white space (a non-breaking space among them) read as one space. */
 const flat = async (page: Page, selector: string) => (await page.locator(selector).innerText()).replace(/\s+/g, ' ');

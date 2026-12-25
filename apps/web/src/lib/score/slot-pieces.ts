@@ -8,7 +8,7 @@
  * slot from the queue (`firstPass`, `refreshPairings`, `placeSyllable`,
  * `applyCliticSeat`, `reseatByDiff`, `seatScoreWords`, `applyHeal`, and the
  * rest), so a piece that never becomes a slot never reaches a note. The check is
- * `hasVowelLetter`, the shared one (`omr/assert-vowel-per-note.ts`).
+ * `hasVowelLetter`, the shared one (`assert-vowel-per-note.ts`).
  *
  * `slotIndex` counts the slots emitted, not the engine's piece index `k`: they
  * agree wherever nothing folded, so `begin` and `end` still read from it
@@ -17,9 +17,11 @@
  *
  * Pure.
  */
-import { hasVowelLetter } from '$lib/omr/assert-vowel-per-note';
+import { NBSP } from '$lib/text/break-glue';
+import { hasVowelLetter } from '$lib/assert-vowel-per-note';
 
-const STRESS_MARK = 'ˈ';
+/** The IPA primary-stress mark, U+02C8, as the engine writes it (`transcribe.ts` in the phonology package). */
+export const STRESS_MARK = '\u02C8';
 
 /** One piece that may own a slot: the engine's piece `k`, with any vowelless piece folded in. */
 export interface Piece {
@@ -34,13 +36,11 @@ export interface Rider {
 	ipa: string;
 }
 
-const NBSP = '\u00A0';
-
 /**
  * The word's pieces with the vowelless ones folded. `cyr(k)` and `ipa(k)` are the
  * engine's piece `k` (with the singer's case, with the stress mark); `punctuation`
  * rides on the word's last piece; `pending` is the proclitics waiting in the line,
- * which join the first piece behind the stress mark (`vowel-resolver.ts:547-551`).
+ * which join the first piece behind the stress mark (`vowel-resolver.ts`).
  * Where no piece holds a vowel letter, `carry` is what the next word takes up
  * instead (`pending` and the word's letters), and `pieces` is empty.
  */
@@ -68,4 +68,11 @@ export function foldVowellessPieces(count: number, cyr: (k: number) => string, i
 	}
 	if (pieces.length > 0 || !lead.cyrillic) return { pieces, carry: null };
 	return { pieces, carry: { cyrillic: pending.cyrillic ? pending.cyrillic + NBSP + lead.cyrillic : lead.cyrillic, ipa: pending.ipa + lead.ipa } };
+}
+
+/** Letters with no vowel close the syllable before them: a word that leans back, and whatever is left at the end of a line of the poem, where
+ * no nucleus follows (until N204-f-F4-3 those were lost). */
+export function closeSyllable(last: { cyrillic: string; ipa: string }, rest: { cyrillic: string; ipa: string }): void {
+	last.ipa += rest.ipa;
+	last.cyrillic += (/[-–—]$/.test(last.cyrillic) ? '' : NBSP) + rest.cyrillic;
 }

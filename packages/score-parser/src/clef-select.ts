@@ -7,7 +7,7 @@
  * Modern vocal music uses treble and bass clefs only; a tenor part is
  * written in treble sounding an octave lower, ideally treble-with-8,
  * and C clefs appear only to replicate original clefs in early-music
- * editions (Gould extraction v5, rule 76, p. 433). Markup therefore
+ * editions (Gould extraction v5, rule 76, p. 433). MELODY therefore
  * renders three clef passes — treble, treble-8vb, and bass — and maps
  * a source C clef through the heuristic rather than drawing one.
  *
@@ -19,17 +19,17 @@
  * `sliceScore`'s measure snapshots.
  */
 
+import { diatonicOf } from './pitch';
 import type { Clef, ParsedScore, Pitch, VocalLineEvent } from './types';
 
 /** The clef a rendered staff is drawn in. */
 export type RenderClef = 'treble' | 'treble-8vb' | 'bass';
 
-const DIATONIC: Record<Pitch['step'], number> = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
-const MIDDLE_C = 4 * 7 + DIATONIC.C; // C4
+const MIDDLE_C = diatonicOf({ step: 'C', alter: 0, octave: 4 });
 
 /**
  * Map a captured source clef to a render pass. Returns null for clefs
- * Markup does not draw (C clefs), routing the caller to the heuristic.
+ * MELODY does not draw (C clefs), routing the caller to the heuristic.
  */
 export function clefFromSource(clef: Clef): RenderClef | null {
   if (clef.sign === 'G') return (clef.octaveChange ?? 0) <= -1 ? 'treble-8vb' : 'treble';
@@ -93,10 +93,6 @@ export function chooseClef(parsed: ParsedScore): RenderClef {
     .sort((a, b) => a - b);
   if (nums.length === 0) return 'treble';
   return clefForMedian(nums[Math.floor(nums.length / 2)]);
-}
-
-function diatonicOf(p: Pitch): number {
-  return p.octave * 7 + DIATONIC[p.step];
 }
 
 /** The heuristic's one rule: at or above middle C reads best in treble. */

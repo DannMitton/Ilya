@@ -13,8 +13,8 @@
  * values the mechanism produced.
  */
 
+import { setDictionary } from '@ilya/dictionary';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { setStressDictionary } from '@ilya/phonology';
 import { processText } from './pipeline';
 
 const DICTIONARY = {
@@ -25,8 +25,8 @@ const DICTIONARY = {
 	ловко: { s: 0, e: 'deftly', p: 'adv', l: 'ловко' },
 };
 
-beforeAll(() => setStressDictionary(DICTIONARY));
-afterAll(() => setStressDictionary({}));
+beforeAll(() => setDictionary(DICTIONARY));
+afterAll(() => setDictionary({}));
 
 const wordsOf = (text: string) => processText(text)[0].words;
 
@@ -49,13 +49,13 @@ describe('a word printed apart from its «не»', () => {
 	});
 
 	it('control: with no joined entry the same text keeps the vowel cardinal, as the walk saw', () => {
-		setStressDictionary({});
+		setDictionary({});
 		try {
 			const apart = wordsOf('не проглядная')[1];
 			expect(apart.stressIndex).toBe(-2);
 			expect(apart.syllables[0].ipa).toContain('o');
 		} finally {
-			setStressDictionary(DICTIONARY);
+			setDictionary(DICTIONARY);
 		}
 	});
 

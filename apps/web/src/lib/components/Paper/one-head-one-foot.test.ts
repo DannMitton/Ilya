@@ -1,32 +1,28 @@
 /**
- * one-head-one-foot.test.ts: a guard on QUEUE row 64 (Dann 2026-10-11 03:22 to
- * 03:24, `OPEN.md` "ONE FOOTER FOR ALL THREE TABS").
+ * TEXT, MELODY, and INSIGHTS draw one running head and one footer, so a loose printed sheet names its piece and its tab (Dann 2026-10-11). A tab
+ * that draws its own fails here.
  *
- * Text, Markup, and Insights draw one running head and one footer, so a loose
- * printed sheet names its piece and its tab. The day a tab draws its own head or
- * foot again, the three drift apart without a test noticing, as they had before
- * this row: Insights drew both itself, and Markup's head named the title alone.
- * Svelte components do not render under this vitest setup, so the guard reads
- * the source and holds its shape; the pictures in
- * `docs/sessions/head-foot-shots/` and `e2e/insights-page.test.ts` hold the
- * render.
+ * MELODY and INSIGHTS draw a second page only once a browser has loaded the notation font and measured the page, so those two are read from the
+ * source; `e2e/insights-page.test.ts` holds their render.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { formatRunningHeader } from '$lib/page-config';
+import { t } from '$lib/i18n';
+import { firstPages, laterTextPage } from './draw-page.support';
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 
-const text1 = read('./TitlePage.svelte');
-const textN = read('./SubsequentPage.svelte');
-const markup = read('../../melody/MarkupPane.svelte');
+const markup = read('../../melody/MelodyPane.svelte');
 const insights = read('../../insights/InsightsPane.svelte');
 
 describe('one running head for all three tabs', () => {
 	it('names the tab on every page from page 2 on', () => {
-		// Text's tab name follows the text the page prints (step 7, part 2), through one derived name on each Text page.
-		expect(textN).toMatch(/<RunningHeader[^>]*\{tabName\}/);
-		expect(textN).toContain('const tabName = $derived(t(textTabKey(witness, documentHasLines), language));');
+		for (const language of ['en', 'fr'] as const) {
+			const page = laterTextPage(language, 'RUNNING HEAD');
+			expect(page).toContain('<span class="header-text sheet-label">RUNNING HEAD</span>');
+			expect(page).toContain(`<span class="header-text header-tab sheet-label">${t('paper.headerLyrics', language)}</span>`);
+		}
 		expect(markup).toMatch(/<RunningHeader headerText=\{runningHeader\} \{tabName\} accent="var\(--lavender\)"/);
 		expect(markup).toContain("const tabName = $derived(T('tab.markedScore'));");
 		// Insights draws its pages in one loop since QUEUE row 66, so one call serves every page from 2 on.
@@ -34,11 +30,14 @@ describe('one running head for all three tabs', () => {
 	});
 
 	it('names the tab on page 1, alone', () => {
-		expect(text1).toMatch(/<RunningHeader headerText="" \{tabName\} tabOnly \/>/);
-		expect(text1).toContain('const tabName = $derived(t(textTabKey(witness, documentHasLines), language));');
-		// Markup's score page and its empty envelope both.
-		expect(markup.match(/<RunningHeader headerText="" \{tabName\} accentInk="var\(--lavender-ink\)" tabOnly \/>/g)).toHaveLength(2);
-		expect(insights).toMatch(/<RunningHeader headerText="" tabName=\{T\('tab\.insights'\)\} accentInk="var\(--rose-ink\)" tabOnly \/>/);
+		const TABS = { TEXT: ['paper.headerLyrics', '--sage-ink'], MELODY: ['tab.markedScore', '--lavender-ink'], INSIGHTS: ['tab.insights', '--rose-ink'] } as const;
+		for (const [name, [key, ink]] of Object.entries(TABS)) {
+			for (const language of ['en', 'fr'] as const) {
+				const page = firstPages[name as keyof typeof firstPages](language);
+				expect(page.match(/<p class="tab-mark sheet-label"[^>]*>[^<]*<\/p>/g), name).toEqual([`<p class="tab-mark sheet-label" style="--tab-ink: var(${ink}); right: 96px;">${t(key, language)}</p>`]);
+				expect(page, name).not.toContain('running-header');
+			}
+		}
 	});
 
 	it('prints the piece as Text does, composer and poet before the title', () => {
@@ -47,7 +46,7 @@ describe('one running head for all three tabs', () => {
 		expect(formatRunningHeader('Modest Mussorgsky', 'Without Sun, no. 1', 'Arseny Golenishchev-Kutuzov')).toBe(
 			'MUSSORGSKY | GOLENISHCHEV-KUTUZOV | WITHOUT SUN, NO. 1',
 		);
-		// Lane 171: the French page prints the French spelling, as its title page does.
+		// The French page prints the French spelling, as its title page does.
 		expect(formatRunningHeader('Pyotr Tchaikovsky (1840–1893)', 'Серенада Дон-Жуана', '', 'fr')).toBe(
 			'TCHAÏKOVSKI | СЕРЕНАДА ДОН-ЖУАНА',
 		);
@@ -63,8 +62,9 @@ describe('one running head for all three tabs', () => {
 
 describe('one footer for all three tabs', () => {
 	it('Insights draws PageFooter, its line in rose; its notes are endnotes, not above the line (QUEUE row 79)', () => {
-		expect(insights).toContain('<PageFooter');
-		expect(insights).toContain('hairlineAccent="var(--rose)"');
+		const page = firstPages.INSIGHTS('en');
+		expect(page.match(/<footer class="page-footer/g)).toHaveLength(1);
+		expect(page).toContain('--footer-accent: var(--rose);');
 		expect(insights).not.toContain('{#snippet apparatus()}');
 		expect(insights).toContain('noScoreBlocks(methodLine');
 		expect(insights).toContain('method: methodLine');

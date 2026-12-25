@@ -73,10 +73,10 @@
 		box-sizing: border-box;
 		width: min(34rem, calc(100vw - 2rem));
 		padding: 0.75rem 2.25rem 0.75rem 1rem;
-		background: var(--paper, #fffdf8);
-		color: var(--ink-primary, #2a2622);
-		border: 1px solid var(--lavender, #b9b0d4);
-		border-left: 4px solid var(--lavender-ink, #4d4378);
+		background: #fffdf8;
+		color: var(--ink-primary);
+		border: 1px solid var(--lavender);
+		border-left: 4px solid var(--lavender-ink);
 		border-radius: 12px;
 		box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
 		font-size: var(--text-2); /* the chrome's body size; at 16 the card ran four lines on a phone and climbed under the Loupe */
@@ -85,7 +85,7 @@
 	/* Below 1400 px CONTROLS lowers to a 44 px pull at the screen's foot (Drawer.svelte); the hint sits just above it. */
 	@media (max-width: 1399px) {
 		.wordless-hint {
-			bottom: calc(44px + 0.75rem + env(safe-area-inset-bottom, 0px));
+			bottom: calc(var(--pull-height) + 0.75rem + env(safe-area-inset-bottom, 0px));
 		}
 	}
 	/* This card is the box here: the notice's own squircle (`ScanBanner`) comes off. */
@@ -109,7 +109,7 @@
 		font: inherit;
 		font-weight: 600;
 		color: var(--ink-on-jewel);
-		background: var(--lavender-ink, #4d4378);
+		background: var(--lavender-ink);
 		border: none;
 		border-radius: 999px;
 		padding: 0.5rem 0.75rem;
@@ -128,7 +128,7 @@
 		font: inherit;
 		font-size: var(--text-4);
 		line-height: 1;
-		color: var(--ink-tertiary, #777);
+		color: var(--ink-tertiary);
 		background: transparent;
 		border: none;
 		border-radius: 6px;

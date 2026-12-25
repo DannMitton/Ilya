@@ -61,11 +61,10 @@ describe('the label is driven from `shown`, through one prop, and from nothing e
 	const paper = read('../components/Paper/Paper.svelte');
 	const title = read('../components/Paper/TitlePage.svelte');
 	const next = read('../components/Paper/SubsequentPage.svelte');
+	const sheet = read('../components/Paper/VerseSheet.svelte');
 
-	it('+page passes `shown`, the value textLines branches on, to Paper', () => {
-		expect(page).toContain('const shown = $derived(shownWitness(');
-		expect(page).toMatch(/const textLines = \$derived\(notCyrillic\(shownText\) \? \[\] : shown === 'poem'/);
-		expect(page).toMatch(/<Paper lines=\{effectiveLines\} witness=\{shown\}/);
+	it('the page passes `shown.which`, which `shown.lines` follows (`shown-text.test.ts`), to Paper', () => {
+		expect(page).toMatch(/<Paper\s+lines=\{effectiveLines\}\s+witness=\{shown\.which\}/);
 	});
 
 	it('Paper hands it to both Text pages, with whether the document has any line', () => {
@@ -73,9 +72,11 @@ describe('the label is driven from `shown`, through one prop, and from nothing e
 		expect(paper.match(/documentHasLines=\{lines\.length > 0\}/g)).toHaveLength(2);
 	});
 
-	it('both pages derive the name from it, and neither reads INPUT’s view or the remembered choice', () => {
-		for (const src of [title, next]) {
-			expect(src).toContain('const tabName = $derived(t(textTabKey(witness, documentHasLines), language));');
+	it('the sheet both pages share derives the name from it and hands it to each head, and none reads INPUT’s view or the remembered choice', () => {
+		expect(sheet).toContain('const tabName = $derived(t(textTabKey(witness, documentHasLines), language));');
+		expect(sheet).toContain('{@render head(tabName)}');
+		for (const src of [title, next]) expect(src).toContain('{#snippet head(tabName)}');
+		for (const src of [title, next, sheet]) {
 			expect(src).not.toContain('inputViews');
 			expect(src).not.toContain('witnessChoice');
 		}

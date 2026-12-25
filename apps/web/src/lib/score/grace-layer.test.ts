@@ -5,7 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import type { GraceNote, Pitch, VocalLineEvent } from '@ilya/score-parser';
 import { applyCorrections, orphanIds, withCorrection, type CorrectionMap } from './correction';
-import { correctedGraceNotes, selectionOrder } from './grace-layer';
+import { correctedGraceNotes, lineWithGraceStops } from './grace-layer';
 
 const P = (step: Pitch['step'], octave = 4, alter = 0): Pitch => ({ step, octave, alter });
 const Q = { numerator: 1, denominator: 4 };
@@ -105,15 +105,15 @@ describe('a grace note added by hand', () => {
 	});
 });
 
-describe('the selection order', () => {
+describe('the line the cursor walks', () => {
 	it('walks each grace note before its principal and an after-grace after it', () => {
 		const r = apply({});
-		expect(selectionOrder(r.graces, r.line, {})).toEqual(['a', 'b~g1', 'b', 'c', 'd', 'd~a1']);
+		expect(ids(lineWithGraceStops(r.line, r.graces))).toEqual(['a', 'b~g1', 'b', 'c', 'd', 'd~a1']);
 	});
 	it('leaves a deleted note and a deleted grace note out', () => {
 		const m: CorrectionMap = { c: { deleted: true } };
 		const r = apply(m);
-		expect(selectionOrder(r.graces, r.line, m)).toEqual(['a', 'b~g1', 'b', 'd', 'd~a1']);
+		expect(ids(lineWithGraceStops(r.line, r.graces))).toEqual(['a', 'b~g1', 'b', 'd', 'd~a1']);
 	});
 });
 
