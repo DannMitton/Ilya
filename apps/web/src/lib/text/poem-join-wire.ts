@@ -188,6 +188,6 @@ export function byFromScan(lyrics: string, scanText: string, written: ReadonlySe
 
 /** The indices of the LYRICS tokens that lie inside any of the ranges. */
 export function tokensIn(text: string, ranges: readonly { start: number; end: number }[]): number[] {
-	const tokens: Token[] = tokenize(text);
+	const tokens = tokenize(text);
 	return tokens.flatMap((t, i) => (t.folded !== '' && ranges.some((r) => t.start < r.end && t.end > r.start) ? [i] : []));
 }

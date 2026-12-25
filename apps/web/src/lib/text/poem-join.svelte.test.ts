@@ -7,7 +7,7 @@ import type { LineData } from '$lib/types';
 import type { Pairing, PairingMap, Slot } from '$lib/score/pairings';
 import { reseatByDiff } from '$lib/score/reseat';
 import { diffWordGrid } from '$lib/text-diff';
-import { inPoemLines, PoemJoin, JOIN_PAUSE_MS, wordKey, type JoinState } from './poem-join.svelte';
+import { inPoemLines, PoemJoin, JOIN_PAUSE_MS, wordsOnly, type JoinState } from './poem-join.svelte';
 import { layOutLikePoem } from './poem-compare';
 import type { RunEvent } from './poem-join-wire';
 import type { SlotLike } from './poem-join';
@@ -162,9 +162,9 @@ describe('PoemJoin', () => {
 		expect(r.join.lastLine).toContain('0 fault(s) on the second pass');
 	});
 
-	it('wordKey is the same through a change of line breaks and different through a change of words', () => {
-		expect(wordKey('Средь шумного\nбала')).toBe(wordKey('Средь  шумного бала'));
-		expect(wordKey('Средь шумного бала')).not.toBe(wordKey('Средь шумного бал'));
+	it('wordsOnly is the same through a change of line breaks and different through a change of words', () => {
+		expect(wordsOnly('Средь шумного\nбала')).toBe(wordsOnly('Средь  шумного бала'));
+		expect(wordsOnly('Средь шумного бала')).not.toBe(wordsOnly('Средь шумного бал'));
 	});
 });
 

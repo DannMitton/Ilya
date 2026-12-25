@@ -32,7 +32,7 @@
 import { comparePoem, layOutLikePoem, type Token } from './poem-compare';
 import { sameWords } from './same-words';
 
-const distinct = (tokens: Token[]): number => new Set(tokens.filter((t) => t.folded !== '').map((t) => t.folded)).size;
+const distinct = (tokens: readonly Token[]): number => new Set(tokens.filter((t) => t.folded !== '').map((t) => t.folded)).size;
 
 export function lyricsInPoemLines(lyrics: string, poem: string, previousPoem: string, scoreText: string, lastLaid = ''): string | null {
 	if (scoreText === '' || poem.trim() === '' || !sameWords(lyrics, scoreText)) return null;
