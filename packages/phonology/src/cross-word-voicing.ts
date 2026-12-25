@@ -29,19 +29,16 @@ export interface BoundaryWord {
 // Voiceless → Voiced: the pairs inside a word, and the sounds that voice only across a boundary
 const crossWordVoicingMap: Readonly<Record<string, string>> = { ...voicelessToVoiced, 'kʲ': 'ɡʲ', 'x': 'ɣ', 'xʲ': 'ɣʲ' };
 
-// Voiced → Voiceless: the pairs inside a word, for both ways of writing [ɡ]
-const crossWordDevoicingMap: Readonly<Record<string, string>> = { ...voicedToVoiceless, 'g': 'k', 'gʲ': 'kʲ' };
-
 // Consonant sets for cross-word assimilation
 const crossWordVoicelessSet = new Set(['p', 'pʲ', 'f', 'fʲ', 't', 'tʲ', 's', 'sʲ', 'ʃ', 'ʃʲ', 'k', 'kʲ', 'x', 'xʲ', 'ts', 'tʲsʲ', 'tʃʲ', 'ʃʲʃʲ']);
-const crossWordVoicedObstruentSet = new Set(['b', 'bʲ', 'd', 'dʲ', 'g', 'gʲ', 'ɡ', 'ɡʲ', 'z', 'zʲ', 'ʒ', 'ʒʲ']);
+const crossWordVoicedObstruentSet = new Set(['b', 'bʲ', 'd', 'dʲ', 'ɡ', 'ɡʲ', 'z', 'zʲ', 'ʒ', 'ʒʲ']);
 const crossWordVSet = new Set(['v', 'vʲ']);
 
 /** Every consonant as the IPA writes it, longest first, so [tʃʲ] is not taken for [ʃʲ]. */
 const CONSONANT_SOUNDS = [
   'ʃʲʃʲ', 'tʲsʲ', 'tʃʲ', 'dʒʲ', 'ts', 'dz',  // Affricates
-  'bʲ', 'pʲ', 'vʲ', 'fʲ', 'dʲ', 'tʲ', 'gʲ', 'ɡʲ', 'kʲ', 'zʲ', 'sʲ', 'ʒʲ', 'ʃʲ', 'xʲ', 'mʲ', 'nʲ', 'lʲ', 'rʲ',  // Palatalized
-  'b', 'p', 'v', 'f', 'd', 't', 'g', 'ɡ', 'k', 'z', 's', 'ʒ', 'ʃ', 'x', 'm', 'n', 'ɲ', 'l', 'ɫ', 'r', 'j'  // Plain
+  'bʲ', 'pʲ', 'vʲ', 'fʲ', 'dʲ', 'tʲ', 'ɡʲ', 'kʲ', 'zʲ', 'sʲ', 'ʒʲ', 'ʃʲ', 'xʲ', 'mʲ', 'lʲ', 'rʲ',  // Palatalized
+  'b', 'p', 'v', 'f', 'd', 't', 'ɡ', 'k', 'z', 's', 'ʒ', 'ʃ', 'x', 'm', 'n', 'ɲ', 'l', 'ɫ', 'r', 'j'  // Plain
 ];
 
 /** The consonant an IPA string ends with, stress marks aside; null where it ends with a vowel. */
@@ -85,7 +82,7 @@ function applyVoicingToFinal(ipa: string, finalC: string): string {
 
 /** Apply devoicing to final consonant of IPA string. */
 function applyDevoicingToFinal(ipa: string, finalC: string): string {
-  const devoiced = crossWordDevoicingMap[finalC];
+  const devoiced = voicedToVoiceless[finalC];
   if (!devoiced) return ipa;
   return ipa.slice(0, -finalC.length) + devoiced;
 }

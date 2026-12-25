@@ -38,7 +38,7 @@ export const voicelessToVoiced = Object.freeze({
 // Sets for classification (Grayson Ch. 6 Sec. 1, pp. 213-214)
 // Sonorants: "do not influence the voicing of preceding, unvoiced consonants
 // and are never devoiced themselves in lyric diction"
-export const sonorantIPA = new Set(['ɫ', 'l', 'lʲ', 'm', 'mʲ', 'n', 'nʲ', 'ɲ', 'r', 'rʲ', 'j']);
+export const sonorantIPA = new Set(['ɫ', 'l', 'lʲ', 'm', 'mʲ', 'n', 'ɲ', 'r', 'rʲ', 'j']);
 
 // Voiced obstruents (can trigger voicing of preceding consonants)
 export const voicedObstruents = new Set(['b', 'bʲ', 'd', 'dʲ', 'ɡ', 'ɡʲ', 'z', 'zʲ', 'ʒ', 'ʒʲ', 'dʒː', 'dʒʲ', 'dz']);
@@ -48,7 +48,7 @@ export const voicedObstruents = new Set(['b', 'bʲ', 'd', 'dʲ', 'ɡ', 'ɡʲ', '
 // consonant member in the cluster and to determine the voicing of all the
 // consonants based upon the status of the last member of the cluster."
 export function applyRegressiveVoicing(ipa: string): string {
-  // Parse IPA into segments (consonants may be multi-char like tʃ, ʃtʃ, or have ʲ)
+  // Parse IPA into segments (consonants may be multi-char like tʃ, or have ʲ)
   const segments = parseIPASegments(ipa);
   if (segments.length < 2) return ipa;
 
@@ -113,10 +113,7 @@ export function parseIPASegments(ipa: string): string[] {
 
   while (i < ipa.length) {
     // Check for multi-char consonants first (longest match)
-    if (ipa.slice(i, i + 3) === 'ʃtʃ') {
-      segments.push('ʃtʃ');
-      i += 3;
-    } else if (ipa.startsWith('tʃ', i) || ipa.startsWith('dʒː', i)) { // with the length of тш, дш, чш, дж, тж (p. 237) kept on: tʃː, dʒː
+    if (ipa.startsWith('tʃ', i) || ipa.startsWith('dʒː', i)) { // with the length of тш, дш, чш, дж, тж (p. 237) kept on: tʃː, dʒː
       const n = ipa[i + 2] === 'ː' ? 3 : 2; segments.push(ipa.slice(i, i + n));
       i += n;
     } else if ((ipa.startsWith('ts', i) && ipa[i + 2] !== 'ʲ') || ipa.startsWith('tʲsʲ', i)) { // t+sʲ (отсюда, p. 238) is two sounds; tʲsʲ: lexical ц (Grayson pp. 163, 168, 283-284)
