@@ -4,6 +4,7 @@
  * One choice for TEXT, MELODY, INSIGHTS, and the vowel-space sheet, on screen and in print. It opens on the size her browser's
  * locale prints on, and it is remembered on this device once she chooses. `routes/+layout.svelte` writes the one `@page` rule.
  */
+import { recall, remember } from './device-store';
 import type { PageSize } from './types';
 
 export const PAPER_SIZE_KEY = 'ilya:paperSize';
@@ -33,12 +34,8 @@ export function defaultPaperSize(languages: readonly string[]): PageSize {
 
 function opening(): PageSize {
 	if (typeof window === 'undefined') return 'letter';
-	try {
-		const saved = localStorage.getItem(PAPER_SIZE_KEY);
-		if (saved === 'letter' || saved === 'a4') return saved;
-	} catch {
-		// localStorage unavailable: the locale decides
-	}
+	const saved = recall(PAPER_SIZE_KEY);
+	if (saved === 'letter' || saved === 'a4') return saved;
 	return defaultPaperSize(navigator.languages ?? [navigator.language]);
 }
 
@@ -50,11 +47,7 @@ export const paperSize = {
 	},
 	choose(size: PageSize): void {
 		current = size;
-		try {
-			localStorage.setItem(PAPER_SIZE_KEY, size);
-		} catch {
-			// localStorage unavailable: the choice lasts for this visit
-		}
+		remember(PAPER_SIZE_KEY, size);
 	},
 };
 

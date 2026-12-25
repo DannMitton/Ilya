@@ -6,6 +6,8 @@
  * Plain TypeScript, as `install-decline.ts` is: the component and the page read and write storage; this file rules.
  */
 
+import { recall, remember, type KeyStore } from './device-store';
+
 /** The stored key: the ISO time of the first success. Its presence is what counts. */
 export const FIRST_SUCCESS_KEY = 'ilya:firstSuccessAt';
 
@@ -15,12 +17,8 @@ export function pastFirstSuccess(stored: string | null, songCount: number): bool
 }
 
 /** Record the first success once. Storage that throws (private browsing) records nothing and the banner simply waits. */
-export function recordFirstSuccess(store: Pick<Storage, 'getItem' | 'setItem'>, now: Date): void {
-	try {
-		if (store.getItem(FIRST_SUCCESS_KEY) === null) store.setItem(FIRST_SUCCESS_KEY, now.toISOString());
-	} catch {
-		// localStorage unavailable
-	}
+export function recordFirstSuccess(store: KeyStore, now: Date): void {
+	if (recall(FIRST_SUCCESS_KEY, store) === null) remember(FIRST_SUCCESS_KEY, now.toISOString(), store);
 }
 
 /** The banner's accessible name: its heading with the markup taken out (the italic stays on screen only). */

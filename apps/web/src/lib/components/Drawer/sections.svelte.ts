@@ -30,6 +30,8 @@
  * below is a free function and this class holds fields and writes.
  */
 
+import { remember } from '$lib/device-store';
+
 /**
  * The one new key of ship B, `ilya:` namespaced like every other key this app
  * writes. It stores a JSON array of station ids.
@@ -512,13 +514,6 @@ export class SectionSet {
 	#write(): void {
 		if (this.#storageKey === null) return;
 		const ids = [...this.#open].filter((id) => !this.#unpersisted.has(id));
-		try {
-			localStorage.setItem(
-				this.#storageKey,
-				JSON.stringify({ v: OPEN_STATIONS_VERSION, open: ids })
-			);
-		} catch {
-			// localStorage unavailable. The open set still works for this visit.
-		}
+		remember(this.#storageKey, JSON.stringify({ v: OPEN_STATIONS_VERSION, open: ids }));
 	}
 }

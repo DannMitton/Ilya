@@ -78,7 +78,8 @@
 	import { breakOffsets, lineBoxes } from '$lib/insights/line-breaks';
 	import { chargeRiders, ridingSegment } from '$lib/insights/insights-geometry';
 	import { paginate, type Segment } from '$lib/insights/paginate';
-	import { browserStore, rangeOfferDeclined, recordRangeOfferDecline } from '$lib/insights/range-offer-decline';
+	import { browserStore } from '$lib/device-store';
+	import { rangeOfferDeclined, recordRangeOfferDecline } from '$lib/insights/range-offer-decline';
 	import { composeIdentityLine, genericLede, isGenericMethodKey, methodLineKey, placeholderLabel, restsOnSamples } from '$lib/insights/identity';
 	import { isSung } from '$lib/voice/engine/sung';
 	import type { VoiceTypeChoice } from '$lib/voice/profileStore';

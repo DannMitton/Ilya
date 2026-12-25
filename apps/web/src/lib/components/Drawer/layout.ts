@@ -37,11 +37,13 @@
  * in the browsers this ships to.
  */
 
+import { PAGE_SIZES } from '$lib/page-config';
+
 /** The drawer's ruled width on the desk. */
 export const DRAWER_WIDTH = 520;
 
 /** `PAGE_SIZES.letter.width`, which `TitlePage` sets in pixels. */
-export const SHEET_WIDTH = 816;
+export const SHEET_WIDTH = PAGE_SIZES.letter.width;
 
 /** `.main-content`'s `padding: 2rem`, one side. */
 export const DESK_PADDING = 32;

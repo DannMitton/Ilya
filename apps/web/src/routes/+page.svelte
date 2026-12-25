@@ -78,7 +78,8 @@
 	} from '$lib/library/exchange';
 	import { newId, writeActiveSongId } from '$lib/library'; import { announced } from '$lib/library/channel';
 	// Ilya 2027: Export everything carries the voices, glossary, and IPA preferences too; the rules are in `backup.ts`.
-	import { collectSettings, restoreSettings, voiceNoticeKey, NOTATION_PREFS_KEY, STRESS_DIACRITICS_KEY, type VoiceCollision } from '$lib/library/backup';
+	import { ACTIVE_TAB_KEY, LANGUAGE_KEY, NOTATION_PREFS_KEY, recall, remember, STRESS_DIACRITICS_KEY } from '$lib/device-store';
+	import { collectSettings, restoreSettings, voiceNoticeKey, type VoiceCollision } from '$lib/library/backup';
 	import { newVoiceId } from '$lib/voice/profileStore'; import { deviceStorage } from '$lib/text/glossary';
 	// N.67 step 4b, the library door. Every decision it makes is in this plain
 	// TypeScript module, where vitest can reach it; what is left below is wiring.
@@ -2182,11 +2183,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		if (destination !== 'studio' || studioDocument !== 'text') {
 			destination = 'studio';
 			studioDocument = 'text';
-			try {
-				localStorage.setItem('ilya:activeTab', 'text');
-			} catch {
-				// localStorage unavailable
-			}
+			remember(ACTIVE_TAB_KEY, 'text');
 		}
 		console.log('[Ilya] Selected:', word.cleanWord, word.ipaDisplay, {
 			stress: word.stressIndex,
@@ -2197,30 +2194,22 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 	function handleNotationChange(prefs: NotationPreferences) {
 		notationPrefs = prefs;
-		try {
-			localStorage.setItem(NOTATION_PREFS_KEY, JSON.stringify(prefs));
-		} catch {
-			// localStorage unavailable (private browsing)
-		}
+		remember(NOTATION_PREFS_KEY, JSON.stringify(prefs));
 	}
 	/** The IPA preferences as this device stores them: read at boot, and again after an import brings them in. */
 	function restoreIpaPrefs() {
 		try {
-			const savedPrefs = localStorage.getItem(NOTATION_PREFS_KEY);
+			const savedPrefs = recall(NOTATION_PREFS_KEY);
 			if (savedPrefs) notationPrefs = { ...notationPrefs, ...JSON.parse(savedPrefs) };
-			const savedDiacritics = localStorage.getItem(STRESS_DIACRITICS_KEY);
+			const savedDiacritics = recall(STRESS_DIACRITICS_KEY);
 			if (savedDiacritics) showStressDiacritics = JSON.parse(savedDiacritics);
 		} catch {
-			// localStorage unavailable, or a value it holds is not JSON: the defaults stand
+			// what is stored is not JSON: the defaults stand
 		}
 	}
 	function handleStressDiacriticsChange(value: boolean) {
 		showStressDiacritics = value;
-		try {
-			localStorage.setItem(STRESS_DIACRITICS_KEY, JSON.stringify(value));
-		} catch {
-			// localStorage unavailable
-		}
+		remember(STRESS_DIACRITICS_KEY, JSON.stringify(value));
 	}
 	function handleOpenSyllabificationChange(value: boolean) {
 		doc.openSyllabification = value;
@@ -3405,11 +3394,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	function handleLanguageChange(lang: Language) {
 		const doSwap = () => {
 			language = lang;
-			try {
-				localStorage.setItem('ilya:language', lang);
-			} catch {
-				// localStorage unavailable
-			}
+			remember(LANGUAGE_KEY, lang);
 			// Re-run pipeline to update glosses in the new language
 			if (hasResults && doc.inputText.trim().length > 0) {
 				runPipeline();
@@ -3510,11 +3495,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		   hand and an id read out of localStorage cannot disagree. */
 		({ destination, studioDocument } = surfaceFor(tab));
 		tabTransitionClass = direction;
-		try {
-			localStorage.setItem('ilya:activeTab', tab);
-		} catch {
-			// localStorage unavailable
-		}
+		remember(ACTIVE_TAB_KEY, tab);
 		// Clear animation class after it completes (175ms + buffer)
 		setTimeout(() => {
 			tabTransitionClass = '';
@@ -3646,7 +3627,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		}
 		checkMobile();
 		try {
-			language = firstLanguage(localStorage.getItem('ilya:language'), navigator.languages); // lane 148 fix 7: a French browser opens in French; never saved
+			language = firstLanguage(localStorage.getItem(LANGUAGE_KEY), navigator.languages); // lane 148 fix 7: a French browser opens in French; never saved
 			firstSuccess = pastFirstSuccess(localStorage.getItem(FIRST_SUCCESS_KEY), opened?.pointer.songCount ?? 0);
 			readingView.restore(localStorage); // lane 158
 			restoreIpaPrefs();
@@ -3656,7 +3637,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			   the ones that mean nothing, so a value this build does not know
 			   lands somewhere on purpose rather than by falling through a
 			   four-way string comparison. E.27 §3.4. */
-			({ destination, studioDocument } = restoreSurface(localStorage.getItem('ilya:activeTab')));
+			({ destination, studioDocument } = restoreSurface(localStorage.getItem(ACTIVE_TAB_KEY)));
 			/* N.65 ship B, §B.4. THE OPEN SET PERSISTS PER DEVICE, under
 			   `ilya:openStations`. An unrecognised or corrupt stored value
 			   falls back to the first-run default and does not throw, which

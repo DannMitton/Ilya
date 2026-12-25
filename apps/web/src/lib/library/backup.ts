@@ -28,32 +28,19 @@
  * NOTHING HERE THROWS. Every failure is a field on the outcome.
  */
 import type { BinderSettings } from './binder';
+import { NOTATION_PREFS_KEY, recall, STRESS_DIACRITICS_KEY, type KeyStore } from '$lib/device-store';
 import type { CollisionAnswer } from './exchange';
 import { uniqueName } from './songs';
 import { PROFILES_KEY, validVoice, type ProfileStore, type StoredVoice } from '$lib/voice/profileStore';
 import { GLOSSARY_KEY, parseGlossary, serializeGlossary } from '$lib/text/glossary';
-
-/** The page's two IPA keys, named once here so the page and the backup cannot drift apart. */
-export const NOTATION_PREFS_KEY = 'ilya:notationPrefs';
-export const STRESS_DIACRITICS_KEY = 'ilya:showStressDiacritics';
-
-type KeyValue = Pick<Storage, 'getItem' | 'setItem'>;
 
 export interface IpaSettings {
 	notationPrefs?: Record<string, boolean>;
 	showStressDiacritics?: boolean;
 }
 
-function readRaw(storage: KeyValue, key: string): string | null {
-	try {
-		return storage.getItem(key);
-	} catch {
-		return null;
-	}
-}
-
-function readJson(storage: KeyValue, key: string): unknown {
-	const raw = readRaw(storage, key);
+function readJson(storage: KeyStore, key: string): unknown {
+	const raw = recall(key, storage);
 	if (raw === null) return undefined;
 	try {
 		return JSON.parse(raw);
@@ -95,12 +82,12 @@ function readIpa(value: unknown): IpaSettings | null {
  * Each voice goes in AS STORED, every field kept, takes included: a backup that
  * dropped what it did not recognise would be a lossy copy of the singer's work.
  */
-export function collectSettings(storage: KeyValue | undefined): BinderSettings | undefined {
+export function collectSettings(storage: KeyStore | undefined): BinderSettings | undefined {
 	if (!storage) return undefined;
 	const settings: BinderSettings = {};
 	const voices = readVoices(readJson(storage, PROFILES_KEY));
 	if (voices && voices.voices.length > 0) settings.voices = voices;
-	const glossary = parseGlossary(readRaw(storage, GLOSSARY_KEY));
+	const glossary = parseGlossary(recall(GLOSSARY_KEY, storage));
 	if (glossary.size > 0) settings.glossary = JSON.parse(serializeGlossary(glossary));
 	const ipa = readIpa({
 		notationPrefs: readJson(storage, NOTATION_PREFS_KEY),
@@ -121,7 +108,7 @@ export interface VoiceCollision {
 
 export interface SettingsDeps {
 	settings: BinderSettings | undefined;
-	storage: KeyValue | undefined;
+	storage: KeyStore | undefined;
 	ask: (collision: VoiceCollision) => Promise<CollisionAnswer>;
 	newId: () => string;
 }
@@ -149,7 +136,7 @@ function canonical(value: unknown): string {
 	);
 }
 
-function write(storage: KeyValue, key: string, value: string): boolean {
+function write(storage: KeyStore, key: string, value: string): boolean {
 	try {
 		storage.setItem(key, value);
 		return true;
@@ -236,7 +223,7 @@ export async function restoreSettings(deps: SettingsDeps): Promise<SettingsOutco
 
 	if (settings.glossary !== undefined) {
 		const incoming = parseGlossary(JSON.stringify(settings.glossary));
-		const mine = parseGlossary(readRaw(storage, GLOSSARY_KEY));
+		const mine = parseGlossary(recall(GLOSSARY_KEY, storage));
 		let added = 0;
 		for (const [key, gloss] of incoming) {
 			if (mine.has(key)) continue;
@@ -252,7 +239,7 @@ export async function restoreSettings(deps: SettingsDeps): Promise<SettingsOutco
 	const ipa = readIpa(settings.ipa);
 	if (ipa) {
 		const take = (key: string, value: unknown): void => {
-			if (value === undefined || readRaw(storage, key) !== null) return;
+			if (value === undefined || recall(key, storage) !== null) return;
 			if (write(storage, key, JSON.stringify(value))) outcome.ipaApplied = true;
 			else outcome.failed = true;
 		};

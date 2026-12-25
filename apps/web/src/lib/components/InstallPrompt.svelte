@@ -3,6 +3,7 @@
 	import { t, type Language } from '$lib/i18n';
 	import { DEAD_IOS_KEY, DECLINE_KEY, declineIsFresh } from '$lib/install-decline';
 	import { installPlatform } from '$lib/install-platform';
+	import { recall, remember } from '$lib/device-store';
 	import { plainLabel } from '$lib/first-success';
 
 	interface Props {
@@ -71,22 +72,12 @@
 
 	/** May Ilya ask right now? Read at each decision point, never cached. */
 	function mayAsk(): boolean {
-		let stored: string | null = null;
-		try {
-			stored = localStorage.getItem(DECLINE_KEY);
-		} catch {
-			// localStorage unavailable (private browsing)
-		}
-		return !declineIsFresh(stored, new Date());
+		return !declineIsFresh(recall(DECLINE_KEY), new Date());
 	}
 
 	/** Record a decline. One key, one rule, both platforms. */
 	function recordDecline() {
-		try {
-			localStorage.setItem(DECLINE_KEY, new Date().toISOString());
-		} catch {
-			// localStorage unavailable (private browsing)
-		}
+		remember(DECLINE_KEY, new Date().toISOString());
 	}
 
 	onMount(() => {

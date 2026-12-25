@@ -47,6 +47,7 @@ Import anything in `packages/` by its package name (`@ilya/score-parser`, `@ilya
 | `apps/web/src/lib/text/gloss-survival.ts` | `glossAnchorForm`, `glossesStillAt` | Comparing words without case or ё |
 | `apps/web/src/lib/text/break-glue.ts` | `NBSP` | The no-break space |
 | `apps/web/src/lib/error-message.ts` | `messageOf` | The words of any error |
+| `apps/web/src/lib/device-store.ts` | `recall`, `remember`, `browserStore` | What this device remembers between visits, where storage may refuse |
 
 ## Corrections, scans, and the voice
 
