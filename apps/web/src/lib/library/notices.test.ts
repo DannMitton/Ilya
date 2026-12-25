@@ -64,6 +64,10 @@ describe('the eviction notice, once per device', () => {
 		expect(boot({ persisted: false, pointer: { stored: false, found: true, songCount: 0 } }).library).toEqual([]);
 	});
 
+	it('waits for another visit under a song Ilya can’t read', () => {
+		expect(boot({ persisted: false, loadFailure: 'read-failed' }).library).toEqual([]);
+	});
+
 	it('repeats rather than vanishes when there is nowhere to keep the flag', () => {
 		markEvictionNoticeShown(null);
 		expect(keys(boot({ persisted: false }, null).library)).toEqual(['storage.evictionRisk']);

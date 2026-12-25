@@ -83,8 +83,9 @@ export function bootNotices(facts: BootFacts, store: KeyValueStore | null): { ov
 		// typed nothing, and came back. A vault holding other songs is what makes
 		// the absence of this one evidence rather than a guess.
 		overPage: pointer.stored && !pointer.found && pointer.songCount > 0 ? [{ key: 'storage.partialLoss' }] : [],
-		// Only with songs to lose. `markEvictionNoticeShown` is the page's to call, once the line is in sight.
-		library: facts.persisted === false && pointer.songCount > 0 && !evictionNoticeShown(store) ? [{ key: 'storage.evictionRisk' }] : [],
+		// Only with songs to lose, and not under a song Ilya can't read: that line comes first, and an export wouldn't help it. It waits
+		// for another visit. `markEvictionNoticeShown` is the page's to call, once the line is in sight.
+		library: !facts.loadFailure && facts.persisted === false && pointer.songCount > 0 && !evictionNoticeShown(store) ? [{ key: 'storage.evictionRisk' }] : [],
 	};
 }
 
