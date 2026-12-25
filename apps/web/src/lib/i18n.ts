@@ -1828,7 +1828,7 @@ const strings: Record<string, Record<Language, string>> = {
 	// reload could bring back the same Ilya (N.72, measured 2026-08-16), and this line did not offer one.
 	'binder.err.newer': { en: 'This file needs a newer version of Ilya. Please reload Ilya, then import the file again.', fr: 'Ce fichier exige une version plus récente d’Ilya. Veuillez recharger Ilya, puis importer de nouveau le fichier.' },
 	'binder.err.damaged': { en: 'Ilya can’t read this file, because it’s damaged. If you still have the songs, please export them again.', fr: 'Ilya ne peut pas lire ce fichier, car il est endommagé. Si vous avez toujours les chants, veuillez les exporter de nouveau.' },
-	// A file Ilya could not MAKE; it said `damaged` before, about a file that did not exist. DRAFT, NOT RULED.
+	// A file Ilya could not MAKE; it said `damaged` before, about a file that did not exist.
 	'binder.err.notMade': { en: 'Ilya couldn’t make your export file. Please try again.', fr: 'Ilya n’a pas pu créer votre fichier d’exportation. Veuillez réessayer.' },
 	// N.67 step 5, the remainder. Dann's ruling 2026-08-18: AN IMPORT ADDS SONGS
 	// AND NEVER TOUCHES THE SONG YOU ARE IN, so `import.title` and `import.body`
