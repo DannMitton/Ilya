@@ -189,13 +189,7 @@ export function assimilateClusterVoicing(cluster: string[]): string[] {
 
 // Apply final devoicing to IPA string
 export function applyFinalDevoicing(ipa: string): string {
-  // Find the final consonant segment (may include palatalization marker)
-  // Sonorants (ɫ, lʲ, m, mʲ, n, ɲ, r, rʲ, j) are never devoiced
-  const sonorantPattern = /[ɫmnrj]ʲ?$/;
-  if (sonorantPattern.test(ipa)) {
-    return ipa; // Sonorants don't devoice
-  }
-
+  // A sonorant or a vowel at the end is in no pair, so nothing here touches it
   // Remove any trailing spaces for matching
   const trimmedIpa = ipa.trimEnd();
 
