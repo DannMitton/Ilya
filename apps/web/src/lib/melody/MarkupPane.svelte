@@ -252,7 +252,7 @@
 		 * scale this document's pages, so both Studio documents miniaturize
 		 * through one implementation rather than through two.
 		 */
-		isMobile?: boolean;
+		phoneLayout?: boolean;
 		/** N.94: the song's key, and the Transposition ruler that floats over this page. */
 		keyRuler?: TranspositionRulerState;
 		/** Rows 47 and 127: the singer's octave and clef choice for this song (`SongRecord.octaveReading`). */
@@ -288,7 +288,7 @@
 		blankUnderlay = undefined,
 		onnotepick = undefined,
 		selectedEventId = null,
-		isMobile = false,
+		phoneLayout = false,
 		keyRuler = undefined,
 		octaveReading = null,
 		tempoChoice = null,
@@ -774,7 +774,7 @@
 </script>
 
 <ScoreControls {language} pages={scorePages} />{#if keyRuler}<KeySignatureTap {keyRuler} {language} pages={scorePages} />{/if}
-<PageFit fit={isMobile} pageWidth={dims.width}>
+<PageFit fit={phoneLayout} pageWidth={dims.width}>
 	{#snippet content()}
 {#if scorePages && scorePages.length > 0}
 	<!-- Score state (live wiring slice 1): the uploaded score's systems,

@@ -1,239 +1,186 @@
+<!--
+  The app's one page. It holds the open song, the voice in use, and where the singer is, and hands them to the drawer, the paper, and the Loupe.
+  Each kind of work has its own file, joined here: the words (`text/`), the syllables and the corrections (`score/`), the songs (`library/`).
+  The page itself keeps what more than one of them reads.
+-->
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
-	import { fillSlots } from '$lib/phrasing';
-	import { updated } from '$app/state';
-	import { startUpdateChecks, refreshToNewVersion } from '$lib/update-check';
-	import type { NotationPreferences } from '@ilya/phonology';
-	import { loadDictionary, poemLibrary, type LoaderState } from '$lib/loader';
-	import { isDictionaryReady } from '$lib/dictionary-ready';
-	import { processText, wordGrid } from '$lib/pipeline';
-	import { applyOpenSyllabificationToLines } from '$lib/syllable-utils';
-	import type { LineData, WordStackData, SongMetadata } from '$lib/types';
-	import { t, type Language } from '$lib/i18n';
-	import HeaderBar from '$lib/components/HeaderBar.svelte';
-	import WelcomeSheet from '$lib/components/Welcome/WelcomeSheet.svelte';
-	import Drawer from '$lib/components/Drawer/Drawer.svelte';
-	import {
-		buildSlotQueue,
-		refreshPairings,
-		drawPairings,
-		melismaIds,
-		toggleMelisma,
-		vacatedNotes,
-		shiftToEndOfLyric,
-		shiftToNextOpenNote,
-		placeSyllable,
-		nextOpenSyllableTarget,
-		type PairingMap,
-		type ShiftDirection,
-		type Slot,
-	} from '$lib/score/pairings';
-	import { syllableTargetIds } from '$lib/score/sung-notes';
-	import { clearPlacements, placeFromHere, unplacedSlots, type ClearScope, type PlacementNote } from '$lib/score/placement-scope';
-	import type { PlacementControls } from '$lib/score/LoupePlacementRow.svelte';
-	import { inputViews } from '$lib/text/input-views.svelte'; import { verseLineCount } from '$lib/text/line-ends';
-	import { sameWords } from '$lib/text/same-words';
-	import { poemOffer } from '$lib/text/poem-offer.svelte'; import { scanBanners } from '$lib/score/scan-banner-state.svelte'; import { LoupeSwipe } from '$lib/score/loupe-swipe.svelte'; import { poemJoin } from '$lib/text/poem-join.svelte'; import { loupePrint } from '$lib/score/loupe-print.svelte'; import { joinDeps } from '$lib/text/poem-join-lend'; import { printDeps } from '$lib/score/loupe-print-wiring'; import ScanBanner from '$lib/components/Drawer/ScanBanner.svelte'; import WordlessHint from '$lib/components/WordlessHint.svelte';
-	import { resolvedGlosses } from '$lib/text/gloss-edit';
-	import { GlossaryStore } from '$lib/text/glossary.svelte';
-	import { spotInversions } from '$lib/text/spot-choice';
-	import { shownWitness, unsetPoemWords, witnessLines, witnessesDiffer } from '$lib/text/witness-lines';
-	// N.67 step 0: the song document owns the per-song state and is the only
-	// thing that talks to storage. `savePairings` / `loadPairings` are no
-	// longer called from here; the legacy driver writes the same key.
-	import { DRAWER_WIDTH, isDeskLayout } from '$lib/components/Drawer/layout';
-	import { calculateDrawerWidth } from '$lib/components/Drawer/drawer-width';
 	import { innerWidth } from 'svelte/reactivity/window';
-	import { SongDocument } from '$lib/library/document.svelte';
-	import { LEGACY_SONG_ID, emptySongRecord } from '$lib/library/types';
-	import { Library } from '$lib/library/library';
-	import { createMemoryDriver, globalStore } from '$lib/library/driver';
-	import { bootNotices, fillNotice } from '$lib/library/notices';
-	import { StorageNotices } from '$lib/library/storage-notices.svelte';
-	import { SongShelf } from '$lib/library/song-shelf.svelte';
-	import { saveThroughLink, SongExchange } from '$lib/library/song-exchange.svelte';
-	import { syncPageTitle } from '$lib/page-name';
-	import { ACTIVE_TAB_KEY, LANGUAGE_KEY, NOTATION_PREFS_KEY, recall, remember, STRESS_DIACRITICS_KEY } from '$lib/device-store';
-	import { followName, recognize, toRows } from '$lib/library/songs';
-	import type { SourceBytes } from '$lib/library/driver';
-	import type { OpenedLibrary } from '$lib/library';
-	import RepertoirePanel from '$lib/components/Drawer/RepertoirePanel.svelte';
-	import IntakePanel from '$lib/components/Drawer/IntakePanel.svelte';
-	import InspectorPanel from '$lib/components/Drawer/InspectorPanel.svelte';
-	import Paper from '$lib/components/Paper/Paper.svelte';
-	import QuestionDialog from '$lib/components/QuestionDialog.svelte';
-	import { Questions } from '$lib/questions.svelte';
-	import ReadingAid from '$lib/components/ReadingAid.svelte';
-import ReadingWait from '$lib/components/ReadingWait.svelte';
-import InstallPrompt from '$lib/components/InstallPrompt.svelte';
-	import { firstLanguage } from '$lib/first-language'; import { FIRST_SUCCESS_KEY, pastFirstSuccess, recordFirstSuccess } from '$lib/first-success'; import { arrivals, closesDrawer } from '$lib/arrival-close.svelte'; import { attachAppHistory, writeTab, writeHeading, pushDrawerEntry, consumeDrawerEntry } from '$lib/reading-screens.svelte'; import { ReadingViewChoice } from '$lib/reading-view.svelte';
-import TextSourceLine from '$lib/components/TextSourceLine.svelte';
-	import ReadingPaper from '$lib/components/Paper/ReadingPaper.svelte';
+	import { updated } from '$app/state';
+	import type { NotationPreferences } from '@ilya/phonology';
+	import { isReadScan, type ParsedScore } from '@ilya/score-parser';
+	import { arrivals, closesDrawer } from '$lib/arrival-close.svelte';
 	import DeskHead from '$lib/components/DeskHead.svelte';
-	import SaveNotices from '$lib/components/SaveNotices.svelte';
+	import AnalysisStation from '$lib/components/Drawer/AnalysisStation.svelte';
 	import {
-		tabIdFor,
-		surfaceFor,
-		restoreSurface,
-		type Destination,
-		type StudioDocument,
-		type TabId,
-	} from '$lib/destinations';
-	import { ChosenWord } from '$lib/text/chosen-word.svelte';
-	import { TextEntry } from '$lib/text/text-entry.svelte';
-	import { Transcriber } from '$lib/text/transcriber.svelte';
-	import { WordEdits } from '$lib/text/word-edits.svelte';
-	import { ScoreArrival } from '$lib/score/score-arrival.svelte';
-	import { SeatKeeper } from '$lib/score/seat-keeper.svelte';
-	import { INCLUDE_MARKUP_INSIGHTS } from '$lib/wall';
-	import { transpositionRulerState } from '$lib/melody/transposition-ruler-state.svelte';
-	import TempoControl from '$lib/tempo/TempoControl.svelte';
-	import { tempoUi } from '$lib/tempo/tempo-ui.svelte';
-	import { clefUi } from '$lib/score/clef-ui.svelte';
-	import { currentGuideAnchor } from '$lib/guide-anchors';
-	import CalibrationWizard from '$lib/voice/CalibrationWizard.svelte';
-	import VoicePane from '$lib/components/Drawer/VoicePane.svelte';
-	import { recordDoorKey } from '$lib/components/Drawer/voice-pane';
-	import { NO_VOICE, type ActiveVoice } from '$lib/voice/active-voice';
-	import { DrawerDoors } from '$lib/components/Drawer/drawer-doors.svelte';
-	import { finishEarlyState } from '$lib/voice/finish-early';
-	import MetadataFields from '$lib/components/Drawer/MetadataFields.svelte';
-	import {
-		SectionSet,
-		FIRST_RUN_STATIONS,
-		OPEN_STATIONS_KEY,
-		STATION_IDS,
-		BAND_IDS,
-		repertoireOpensOnArrival,
-		UNPERSISTED_STATIONS,
-	} from '$lib/components/Drawer/sections.svelte';
-	// N.73 S3: the one predicate for "is this voice calibrated", lifted out of
-	// the wizard so the voice anchor reads the same answer the wizard does.
-	import { hasAnyReadings, usableReadingCount } from '$lib/voice/profileStore';
-	import { isSung, stableCore } from '$lib/voice/engine/sung'; import { SYNTHETIC_VOWELS } from '$lib/voice/engine/synthesis';
-	// N.115: the ten sung vowels as a value, so Score markup's state line can
-	// count the denominator of "10 of 10" without reading the wizard's queue.
-	import { VOWELS } from '$lib/voice/engine/types';
-	// N.115: what a closed band says, pure and tested. See `bandState.ts`.
-	import {
-		pieceStateLine,
-		repertoireStateLine, repertoireCount,
 		analysisStateLine,
-		verifyCountLine,
 		inputStateLine,
 		notationStateLine,
+		pieceStateLine,
+		repertoireCount,
+		repertoireStateLine,
 		scoreStateLine,
+		verifyCountLine,
 	} from '$lib/components/Drawer/bandState';
-	import MarkupPane from '$lib/melody/MarkupPane.svelte';
-	import InsightsPane from '$lib/insights/InsightsPane.svelte';
-	import { forgetArrivals } from '$lib/score/late-arrival';
-	import { withWaitingNames } from '$lib/score/waiting-names.svelte';
-	import ScoreUploader from '$lib/score/ScoreUploader.svelte';
-	import { ENGRAVING_DEFAULTS, type EngravingValues } from '$lib/score/engraving';
-	import {
-		clearScoreFilled,
-		dropTagsForEdits,
-		onScoreIngested,
-		revertToScoreHeader,
-		type MetadataField,
-		type MetadataState,
-	} from '$lib/metadata-provenance';
+	import { DrawerDoors } from '$lib/components/Drawer/drawer-doors.svelte';
+	import { calculateDrawerWidth } from '$lib/components/Drawer/drawer-width';
+	import Drawer from '$lib/components/Drawer/Drawer.svelte';
+	import InspectorPanel from '$lib/components/Drawer/InspectorPanel.svelte';
+	import IntakePanel from '$lib/components/Drawer/IntakePanel.svelte';
+	import { DRAWER_WIDTH, isDeskLayout } from '$lib/components/Drawer/layout';
+	import MetadataFields from '$lib/components/Drawer/MetadataFields.svelte';
 	import NotationFields from '$lib/components/Drawer/NotationFields.svelte';
-	import { countVerifyWords } from '$lib/text/verify-words';
-	import { shownIpaAt } from '$lib/text/shown-ipa';
-	import AnalysisStation from '$lib/components/Drawer/AnalysisStation.svelte';
-	import Loupe from '$lib/score/Loupe.svelte';
-	import CorrectionSurface from '$lib/score/CorrectionSurface.svelte';
-	import { emptyTextNotice, notCyrillic } from '$lib/one-action';
-	import { scrollToAnchor, readingArrival } from '$lib/scroll-to-anchor';
+	import RepertoirePanel from '$lib/components/Drawer/RepertoirePanel.svelte';
+	import ScanBanner from '$lib/components/Drawer/ScanBanner.svelte';
 	import {
-		findCliticFolds,
-		isCliticSeated,
-		readScoreText,
-		seatCliticFolds,
-	} from '$lib/score/clitic-seat';
-	import { musicPhraseEnds, phraseEndsKey, shouldRerunForPhraseEnds } from '$lib/score/phrase-ends';
-	import { idsOfPlace, pairingsOfPlace, placeOf, placesOf, slotsOfPlace, wordLineText, wordScoreFor } from '$lib/score/word-line';
-	import { VersePlace } from '$lib/score/verse-place.svelte';
-	import {
-		beatOfEntry,
-		measureFill,
-	} from '$lib/score/entry';
-	import { orphanIds } from '$lib/score/correction';
+		BAND_IDS,
+		FIRST_RUN_STATIONS,
+		OPEN_STATIONS_KEY,
+		repertoireOpensOnArrival,
+		SectionSet,
+		STATION_IDS,
+		UNPERSISTED_STATIONS,
+	} from '$lib/components/Drawer/sections.svelte';
+	import { recordDoorKey } from '$lib/components/Drawer/voice-pane';
+	import VoicePane from '$lib/components/Drawer/VoicePane.svelte';
+	import HeaderBar from '$lib/components/HeaderBar.svelte';
+	import InstallPrompt from '$lib/components/InstallPrompt.svelte';
+	import Paper from '$lib/components/Paper/Paper.svelte';
+	import ReadingPaper from '$lib/components/Paper/ReadingPaper.svelte';
+	import QuestionDialog from '$lib/components/QuestionDialog.svelte';
+	import ReadingAid from '$lib/components/ReadingAid.svelte';
+	import ReadingWait from '$lib/components/ReadingWait.svelte';
+	import SaveNotices from '$lib/components/SaveNotices.svelte';
+	import TextSourceLine from '$lib/components/TextSourceLine.svelte';
+	import WelcomeSheet from '$lib/components/Welcome/WelcomeSheet.svelte';
+	import WordlessHint from '$lib/components/WordlessHint.svelte';
+	import { type Destination, restoreSurface, type StudioDocument, surfaceFor, type TabId, tabIdFor } from '$lib/destinations';
+	import { ACTIVE_TAB_KEY, LANGUAGE_KEY, NOTATION_PREFS_KEY, recall, remember, STRESS_DIACRITICS_KEY } from '$lib/device-store';
+	import { isDictionaryReady } from '$lib/dictionary-ready';
+	import { firstLanguage } from '$lib/first-language';
+	import { FIRST_SUCCESS_KEY, pastFirstSuccess, recordFirstSuccess } from '$lib/first-success';
+	import { currentGuideAnchor } from '$lib/guide-anchors';
+	import { type Language, t } from '$lib/i18n';
+	import InsightsPane from '$lib/insights/InsightsPane.svelte';
+	import type { OpenedLibrary } from '$lib/library';
+	import { SongDocument } from '$lib/library/document.svelte';
+	import { createMemoryDriver, globalStore, type SourceBytes } from '$lib/library/driver';
+	import { Library } from '$lib/library/library';
+	import { bootNotices, fillNotice } from '$lib/library/notices';
+	import { saveThroughLink, SongExchange } from '$lib/library/song-exchange.svelte';
+	import { SongShelf } from '$lib/library/song-shelf.svelte';
+	import { followName, recognize, toRows } from '$lib/library/songs';
+	import { StorageNotices } from '$lib/library/storage-notices.svelte';
+	import { emptySongRecord, LEGACY_SONG_ID } from '$lib/library/types';
+	import { loadDictionary, type LoaderState, poemLibrary } from '$lib/loader';
+	import MarkupPane from '$lib/melody/MarkupPane.svelte';
+	import { transpositionRulerState } from '$lib/melody/transposition-ruler-state.svelte';
+	import { clearScoreFilled, dropTagsForEdits, type MetadataState, onScoreIngested, revertToScoreHeader } from '$lib/metadata-provenance';
+	import { storedWithReading } from '$lib/omr/restore';
+	import { emptyTextNotice } from '$lib/one-action';
+	import { syncPageTitle } from '$lib/page-name';
+	import { paperSize } from '$lib/paper-size.svelte';
+	import { fillSlots } from '$lib/phrasing';
+	import { wordGrid } from '$lib/pipeline';
+	import { Questions } from '$lib/questions.svelte';
+	import { attachAppHistory, consumeDrawerEntry, pushDrawerEntry, writeHeading, writeTab } from '$lib/reading-screens.svelte';
+	import { ReadingViewChoice } from '$lib/reading-view.svelte';
 	import { BarLayer } from '$lib/score/bar-layer';
 	import { barlineUi } from '$lib/score/barline-ui';
-	import { timeSignatureUi } from '$lib/score/time-signature-ui.svelte';
-	import { keyUi } from '$lib/score/key-signature-ui.svelte';
-	import { stackLabel } from '$lib/score/undo-history.svelte';
-	import { createUndoHistory } from '$lib/score/undo-wiring.svelte';
-	import { breakControl } from '$lib/text/break-here';
+	import { clefUi } from '$lib/score/clef-ui.svelte';
+	import { orphanIds } from '$lib/score/correction';
 	import { CorrectionCursor } from '$lib/score/correction-cursor.svelte';
-	import { gapFollows, gapLine, headerLine, takenLine } from '$lib/score/loupe-readout';
-	import { clickLeavesLoupe, entryTapped } from '$lib/score/page-tap';
-	import { LoupePanel } from '$lib/score/loupe-panel.svelte';
-	import { createPressAndHold } from '$lib/score/press-and-hold';
 	import { createCorrectionKeys } from '$lib/score/correction-keys';
 	import { CorrectionVerbs } from '$lib/score/correction-verbs.svelte';
-	import { TupletRow } from '$lib/score/tuplet-row.svelte';
-	import { paperSize } from '$lib/paper-size.svelte';
-	import { pitchLabel } from '$lib/voice/note-picker';
-	import { readerNoticeKey, otherLinesKey, type IngestedScore } from '$lib/score/ingestion/ingest';
-	import { bundleForVerse, type LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
-	import { storedWithReading } from '$lib/omr/restore';
-	import { isReadScan, type ParsedScore } from '@ilya/score-parser';
+	import CorrectionSurface from '$lib/score/CorrectionSurface.svelte';
+	import { beatOfEntry, measureFill } from '$lib/score/entry';
 	import { lineWithGraceStops } from '$lib/score/grace-layer';
 	import { heldMeasureReads } from '$lib/score/held-measure';
-	// Dictionary loading state
+	import { otherLinesKey, readerNoticeKey, type ScanNoticeKey } from '$lib/score/ingestion/ingest';
+	import { keyUi } from '$lib/score/key-signature-ui.svelte';
+	import { forgetArrivals } from '$lib/score/late-arrival';
+	import { LoupePanel } from '$lib/score/loupe-panel.svelte';
+	import { printDeps } from '$lib/score/loupe-print-wiring';
+	import { loupePrint } from '$lib/score/loupe-print.svelte';
+	import { gapFollows, gapLine, headerLine, takenLine } from '$lib/score/loupe-readout';
+	import { bundleForVerse, type LoupeRenderBundle } from '$lib/score/loupe-render-bundle';
+	import { LoupeSwipe } from '$lib/score/loupe-swipe.svelte';
+	import Loupe from '$lib/score/Loupe.svelte';
+	import { clickLeavesLoupe, entryTapped } from '$lib/score/page-tap';
+	import { drawPairings } from '$lib/score/pairings';
+	import { musicPhraseEnds, phraseEndsKey, shouldRerunForPhraseEnds } from '$lib/score/phrase-ends';
+	import { Placements } from '$lib/score/placements.svelte';
+	import { createPressAndHold } from '$lib/score/press-and-hold';
+	import { scanBanners } from '$lib/score/scan-banner-state.svelte';
+	import { ScoreArrival } from '$lib/score/score-arrival.svelte';
+	import ScoreUploader from '$lib/score/ScoreUploader.svelte';
+	import { SeatKeeper } from '$lib/score/seat-keeper.svelte';
+	import { timeSignatureUi } from '$lib/score/time-signature-ui.svelte';
+	import { TupletRow } from '$lib/score/tuplet-row.svelte';
+	import { stackLabel } from '$lib/score/undo-history.svelte';
+	import { createUndoHistory } from '$lib/score/undo-wiring.svelte';
+	import { VersePlace } from '$lib/score/verse-place.svelte';
+	import { withWaitingNames } from '$lib/score/waiting-names.svelte';
+	import { wordLineText, wordScoreFor } from '$lib/score/word-line';
+	import { readingArrival, scrollToAnchor } from '$lib/scroll-to-anchor';
+	import { applyOpenSyllabificationToLines } from '$lib/syllable-utils';
+	import { tempoUi } from '$lib/tempo/tempo-ui.svelte';
+	import TempoControl from '$lib/tempo/TempoControl.svelte';
+	import { ChosenWord } from '$lib/text/chosen-word.svelte';
+	import { resolvedGlosses } from '$lib/text/gloss-edit';
+	import { GlossaryStore } from '$lib/text/glossary.svelte';
+	import { inputViews } from '$lib/text/input-views.svelte';
+	import { verseLineCount } from '$lib/text/line-ends';
+	import { joinDeps } from '$lib/text/poem-join-lend';
+	import { poemJoin } from '$lib/text/poem-join.svelte';
+	import { poemOffer } from '$lib/text/poem-offer.svelte';
+	import { shownIpaAt } from '$lib/text/shown-ipa';
+	import { ShownText } from '$lib/text/shown-text.svelte';
+	import { spotInversions } from '$lib/text/spot-choice';
+	import { TextEntry } from '$lib/text/text-entry.svelte';
+	import { Transcriber } from '$lib/text/transcriber.svelte';
+	import { countVerifyWords } from '$lib/text/verify-words';
+	import { WordEdits } from '$lib/text/word-edits.svelte';
+	import type { SongMetadata, WordStackData } from '$lib/types';
+	import { refreshToNewVersion, startUpdateChecks } from '$lib/update-check';
+	import { type ActiveVoice, NO_VOICE } from '$lib/voice/active-voice';
+	import CalibrationWizard from '$lib/voice/CalibrationWizard.svelte';
+	import { isSung, stableCore } from '$lib/voice/engine/sung';
+	import { SYNTHETIC_VOWELS } from '$lib/voice/engine/synthesis';
+	import { VOWELS } from '$lib/voice/engine/types';
+	import { finishEarlyState } from '$lib/voice/finish-early';
+	import { pitchLabel } from '$lib/voice/note-picker';
+	import { hasAnyReadings, usableReadingCount } from '$lib/voice/profileStore';
+	import { INCLUDE_MARKUP_INSIGHTS } from '$lib/wall';
+
+	let { data }: { data: { opened: OpenedLibrary | null } } = $props();
+
 	let loaderState = $state<LoaderState>({
 		isLoading: true,
 		error: null,
 		entryCount: 0,
 		durationMs: 0,
-		progress: 0, receivedBytes: 0, totalBytes: null, // lane 146b: the core's compressed bytes, for the progress line
-		homographsReady: false
+		progress: 0,
+		receivedBytes: 0,
+		totalBytes: null,
+		homographsReady: false,
 	});
-	// Language
 	let language = $state<Language>('en');
-	let { data }: { data: { opened: OpenedLibrary | null } } = $props();
 
-	// N.67 steps 0 and 1, the socket and the vault. The per-song state, all
-	// seven pieces of it, lives on this object and no longer on this component:
-	// the poem, the metadata and its provenance tags, the glosses and their
-	// anchors, the open-syllabification choice, and the pairing map. The page
-	// reads and writes `doc.<field>` and never touches storage again.
-	//
-	// LOADED BEFORE IT EXISTS, WHICH IS THE WHOLE POINT. `+page.ts`'s load
-	// function opened the vault, ran the migration, and read the record before
-	// this component existed, and the document is constructed FROM that result.
-	// There is no interval in which an unrestored default could be saved over
-	// real work, which is why `pairingsRestored` and its apology are gone
-	// rather than moved.
-	//
-	// The `?? ` fallback covers the prerender pass only, where there is no
-	// browser to read: it produces an empty in-memory song that is replaced the
-	// moment a real load lands.
-	// Read ONCE, on purpose, and said so with `untrack`: the document owns the
-	// song for the life of this component, and rebuilding it when `data`
-	// changed identity would throw away the singer's unsaved edits. Song
-	// switching is `close()` then `open()`, at step 4, not a prop change.
+	/* ── The open song ── */
+
+	/* `+page.ts` opened the library before this page existed, so there is no moment when an empty song could be saved over a real one. It is read
+	   once: a document made again would lose what is not saved yet. A prerender has no library, and gets an empty one in memory. */
 	const opened = untrack(() => data.opened);
 	const library = opened?.library ?? new Library(createMemoryDriver());
-	// N.67 step 4b. A SLOT, no longer a constant. The comment above still holds
-	// for `data`, which is read once: rebuilding the document because a PROP
-	// changed identity would throw away unsaved edits. What changes here is that
-	// the page may now put a DIFFERENT document in the slot on purpose, which is
-	// `switchSong` below, and which is close() then open() exactly as step 0
-	// promised. Measured 2026-08-18 before choosing: opening a song costs about
-	// 49 ms for a .musicxml and about 343 ms for a real 143 KB .musx, so the
-	// reload branch buys nothing and costs the drawer's whole state.
+	/** Everything that belongs to the song. The shelf puts another one here. */
 	let doc = $state(
-		SongDocument.fromLoaded(
-			library,
-			opened?.loaded ?? { record: emptySongRecord(LEGACY_SONG_ID, new Date().toISOString()) },
-		),
+		SongDocument.fromLoaded(library, opened?.loaded ?? { record: emptySongRecord(LEGACY_SONG_ID, new Date().toISOString()) }),
 	);
 	const questions = new Questions();
 	const chosen = new ChosenWord();
+
+	/* ── The words, the syllables under the notes, and a score's arrival ── */
 
 	const transcriber: Transcriber = new Transcriber({
 		doc: () => doc,
@@ -242,19 +189,17 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		phraseEnds: () => phraseEnds,
 		starting: () => (chosen.word = null),
 		// On words that the score lent, the chosen one is found in their own lines, which are made again already.
-		drawn: (made) => chosen.reread(shown === 'poem' ? poemLines : made.length > 0 ? made : derivedLines),
+		drawn: (made) => chosen.reread(shown.which === 'poem' ? shown.poemLines : made.length > 0 ? made : shown.lentLines),
 		seat: (first) => seats.follow(first),
 	});
-	/** Lyrics, transcribed. */
-	const lines = $derived(transcriber.lines);
 
 	const seats: SeatKeeper = new SeatKeeper({
 		doc: () => doc,
 		score: () => ingestedScore,
 		lines: () => transcriber.lines,
 		transcribedText: () => transcriber.text,
-		slots: () => slotQueue,
-		notes: () => eventIds,
+		slots: () => placements.slots,
+		notes: () => placements.targets,
 		scoreText: () => scoreText,
 		seated: () => poemJoin.retry(),
 		layInPoemLines: () => entry.layInPoemLines('paste'),
@@ -263,7 +208,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	const entry: TextEntry = new TextEntry(transcriber, chosen, questions, {
 		doc: () => doc,
 		language: () => language,
-		derivedPoem: () => derivedPoem,
+		derivedPoem: () => shown.lent,
 		scoreText: () => scoreText,
 		wordlessScore: () => arrival.notice !== null && ingestedScore !== null,
 		switching: () => shelf.switching,
@@ -273,11 +218,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	const edits = new WordEdits(chosen, {
 		doc: () => doc,
 		language: () => language,
-		shown: () => shown,
-		lines: () => textLines,
+		shown: () => shown.which,
+		lines: () => shown.lines,
 		reconstitution: () => notationPrefs.reconstitution,
 		claimScoreWords: () => entry.claimScoreWords(),
-		soundChanged: () => (shown === 'lyrics' ? transcriber.run() : chosen.reread(poemLines)),
+		soundChanged: () => (shown.which === 'lyrics' ? transcriber.run() : chosen.reread(shown.poemLines)),
 	});
 
 	const arrival: ScoreArrival = new ScoreArrival(seats, questions, {
@@ -293,7 +238,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		},
 		poemArrived: (text, where) => entry.poemPage(text, where),
 		fillHeader: (score) =>
-			commitMetadataState(onScoreIngested({ metadata: doc.metadata, fromScore: doc.fromScoreFields }, score.result.score.workMetadata)),
+			commitMetadata(onScoreIngested({ metadata: doc.metadata, fromScore: doc.fromScoreFields }, score.result.score.workMetadata)),
 		scanArrived: ({ file, reading }) => {
 			if (reading.bands) loupePrint.dropped(doc.id, file, reading.bands);
 		},
@@ -307,540 +252,142 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		openSong: (id) => void shelf.open(id),
 		exportSong: () => void exchange.export([doc.id]),
 	});
+	/** The score as it was read. The singer's corrections are kept apart, in `doc.corrections`. */
 	const ingestedScore = $derived(arrival.score);
-	// Drawer state
-	/**
-	 * PHONE ONLY: whether the drawer is up. N.108 increment 1a.
-	 *
-	 * It was `drawerCollapsed`, it was persisted under `ilya:drawerCollapsed`,
-	 * and both are retired by Dann's ruling of 2026-09-02: the desk has no
-	 * collapsed state, because at every width where the drawer and a whole
-	 * sheet both fit "the drawer is always present". Below that width the
-	 * layout is the phone's, where the drawer rises from the bottom, so the
-	 * state worth naming is `raised`.
-	 *
-	 * IT IS NOT PERSISTED, and that is the ruling read literally: the key is
-	 * retired, not renamed. THE ARRIVAL IS THE PAPER, which is both what the
-	 * phone did before (it defaulted to collapsed) and what N.73 portrait C
-	 * ruled on 2026-08-18, "the arrival view is the page". A singer who wants
-	 * the drawer is one press or one swipe from it.
-	 */
-	let drawerRaised = $state(false);
-	const doors = new DrawerDoors({ raise: () => { if (isMobile) drawerRaised = true; }, reveal: (id) => sections.reveal(id) });
-	// N.43: Notation collapse. Deliberately NOT persisted: a remembered
-	// collapse hides the toggles from a singer who forgot they exist.
-	//
-	// N.73 S3 ship one, on Dann's instruction of 2026-08-20 to build a ruling
-	// that was already made and never built. THE DEFAULT IS COLLAPSED, ruled
-	// 2026-08-18 (`fable-gui-session-record_2026-08-18.md:12-15`, ruling 2, and
-	// `fable-gui-audit-and-spec_r1_2026-08-18.md:124`). Dann's rationale, kept
-	// in his words: Ilya is already set to Grayson's defaults; the toggles are
-	// departures from Grayson's schema, permissible at the user's discretion,
-	// so they are something the user intentionally accesses, not screen real
-	// estate spent by default.
-	//
-	// The line above stands and is unchanged. What it guarantees has narrowed
-	// rather than reversed: non-persistence used to mean the toggles are
-	// visible on every arrival, and now it means the RULED default is what
-	// every arrival gets. Nothing else about the retract mechanism moved.
-	/* N.65 ship B. THE DRAWER'S OPEN SET, and `notationExpanded` is inside
-	   it rather than beside it. Every header in the drawer retracts now, so
-	   one state holds all six, and NOTATION is the one that does not reach
-	   storage. The reason above is unchanged and it is why: a remembered
-	   collapse hides the toggles from a singer who forgot they exist. The
-	   filter lives in `sections.svelte.ts` beside the key it writes.
 
-	   FIRST RUN IS PIECE AND SOURCE OPEN (§B.5). NOTATION's ruled
-	   collapsed-on-arrival default is that same list not naming it, so the
-	   two rulings agree without a second mechanism. */
+	/** A score as one line of words, every written-out verse of it. */
+	const wordsOf = (score: ParsedScore) => wordScoreFor(score, doc.inputText, doc.pairings);
+	const wordScore = $derived(ingestedScore ? wordsOf(ingestedScore.result.score) : null);
+	const scoreText = $derived(wordScore ? wordLineText(wordScore) : '');
+
+	const shown: ShownText = new ShownText({
+		doc: () => doc,
+		language: () => language,
+		dictionaryReady: () => isDictionaryReady(loaderState),
+		homographsReady: () => loaderState.homographsReady,
+		scoreText: () => scoreText,
+		lines: () => transcriber.lines,
+		settledPoem: () => transcriber.settledPoem,
+	});
+	/* Marks on the score's words are stored with the song, and are applied once those words are known. */
+	$effect(() => doc.syncLyricsMarks(shown.lent));
+	/* The words with two readings load last. Words that carry the singer's stress are read again then, so that замо́к shows its own meaning. */
+	$effect(() => {
+		if (!loaderState.homographsReady) return;
+		untrack(() => {
+			if (doc.lyricsMarks.stress.size > 0 && transcriber.lines.length > 0) transcriber.run();
+		});
+	});
+	$effect(() => {
+		void shown.which;
+		untrack(() => (chosen.word = null));
+	});
+
+	/* ── Where the singer is ── */
+
+	let destination = $state<Destination>('studio');
+	let studioDocument = $state<StudioDocument>('text');
+	/** The two as one id: what the tabs name and the device stores. MELODY's id is 'markup', which stored tabs hold. */
+	const activeTab = $derived(tabIdFor({ destination, studioDocument }));
+	const onMelody = $derived(destination === 'studio' && studioDocument === 'markup');
+
+	/**
+	 * The phone's layout: the drawer covers the paper and rises from the bottom, one band open at a time. It is a matter of room, so a small laptop
+	 * has it too (`layout.ts`).
+	 */
+	let phoneLayout = $state(false);
+	/** A phone in the hand, whichever way it is held: its shorter side is under 768. The Loupe and the file picker ask this. */
+	let isPhone = $state(false);
+	let phonePortrait = $state(true);
+	let mainContentEl: HTMLElement | undefined = $state(undefined);
+
+	/** In the phone's layout, whether the drawer is up. It is never stored: the paper is what a singer meets (Dann 2026-08-18). */
+	let drawerRaised = $state(false);
 	const sections = new SectionSet({
 		open: FIRST_RUN_STATIONS,
 		storageKey: OPEN_STATIONS_KEY,
 		unpersisted: UNPERSISTED_STATIONS,
 	});
-	/* N.73 S3 ship two. THE SPLIT. One `$state<TabId>` carried two questions
-	   at once: where the singer is, and which paper Studio has on the desk.
-	   S2 merged the two Studio drawers, which made the second question a
-	   property of the first rather than a peer of it, and `destinations.ts`
-	   has asked for this since S1. They are two values now.
+	const doors = new DrawerDoors({
+		raise: () => {
+			if (phoneLayout) drawerRaised = true;
+		},
+		reveal: (id) => sections.reveal(id),
+	});
 
-	   `activeTab` survives as a DERIVED wire id, not as state. It is what
-	   `ilya:activeTab` stores, what `HeaderBar` keys its four hues from
-	   (Dann's ruling of 2026-08-19: four working surfaces, four hues), and
-	   what `DeskHead` names. Nothing writes it; writing `destination` or
-	   `studioDocument` is what moves it. */
-	let destination = $state<Destination>('studio');
-	let studioDocument = $state<StudioDocument>('text');
-	const activeTab = $derived(tabIdFor({ destination, studioDocument }));
-	/** The voice the drawer is working on. VOICE owns the stored voices and writes this; the page and its documents read it. */
+	/** The voice in use. The calibration panel holds the stored voices and says which it is. */
 	let voice = $state<ActiveVoice>(NO_VOICE);
-	/* THE QUEUE, AND WHERE IT COMES FROM WHEN THE SINGER HAS TYPED NOTHING.
+	/** An import that changes the stored voices builds the panel again, since it reads them once. */
+	let voiceEpoch = $state(0);
 
-	   N.111 increment 3, ruled by Dann 2026-09-04: on a lyric-bearing score the
-	   singer gets "the same click surface the no-lyrics path already has ...
-	   N.55b's surface reaching the other path; do not build a second one."
+	/* ── The corrections and the Loupe ── */
 
-	   NOTHING IN THAT SURFACE WAS EVER GATED ON `noLyrics`. N.147 moved the
-	   drawing and the placement into the loupe itself (`LoupeSyllables.svelte`
-	   draws the queue, `placeSyllableOnSelected` places on the taken note),
-	   the two shifts move a run, and none of them asks whether the file
-	   carried words. THE QUEUE WAS THE WHOLE GAP: it is built from the
-	   singer's own transcription, and on a score that arrives with words
-	   there usually is none, so `slotQueue` was empty and there was nothing
-	   in the loupe's row to tap.
-
-	   So the fallback is the score's own words, read through the same pipeline
-	   (`readScoreText`, `clitic-seat.ts`). THE SINGER'S TEXT STILL WINS
-	   wherever they have typed any: that is N.10 and E.31 Path C, and this only
-	   fills a queue that would otherwise be empty.
-
-	   IT IS THE SAME QUEUE THE SEAT'S ORIGINS POINT INTO, which is not a
-	   coincidence and is worth keeping: `reconcilePairings` compares a stored
-	   pairing's origin against this queue, so the automatic seat reads as
-	   placed rather than as drift. */
-	/* STROPHIC LANE B: `wordScore` is the score as one line of words, every written-out verse of it (`score/word-line.ts`). */
-	const wordsOf = (score: ParsedScore) => wordScoreFor(score, doc.inputText, doc.pairings);
-	const wordScore = $derived(ingestedScore ? wordsOf(ingestedScore.result.score) : null);
-	const scoreTextQueue = $derived(wordScore ? (readScoreText(wordScore, 1)?.queue ?? []) : []);
-	/** The singer's OWN queue, from their transcription. Empty until it runs. */
-	const poemQueue = $derived(buildSlotQueue(lines));
-	const slotQueue = $derived(poemQueue.length > 0 ? poemQueue : scoreTextQueue);
-	/* N.134. THE SCORE'S OWN WORDS AS ONE LINE, the text an empty poem box is
-	   filled with when a score arrives carrying words (Dann 2026-09-10). Empty
-	   where there is no score or the score carries no words. */
-	const scoreText = $derived(wordScore ? wordLineText(wordScore) : '');
-	/* N.134. THE POEM RECEIPT'S `from score` TAG. DESK DEFAULT, 2026-09-14:
-	   DERIVED, NOT STORED. The poem is from the score exactly while it is the
-	   score's words verbatim, so the tag clears on the singer's first edit, as a
-	   Piece field's does, and it survives a reload because the poem and the
-	   score both come back and the comparison is made again. A stored flag
-	   would be a derived value written into the record, which CONTRACT §6 rules
-	   out, and it would need a new field on `SongRecord`. What this costs,
-	   stated rather than hidden: an edit that restores the exact text brings the
-	   tag back, and clearing the score takes the tag away while the words stay. */
-	const poemFromScore = $derived(scoreText !== '' && sameWords(doc.inputText, scoreText));
-	/* THE DERIVED POEM. RULED BY DANN 2026-09-24 09:57 and 09:59: "Text in the
-	   system must yield a transcription if that text populates Markup." DESK
-	   DEFAULT of the same day on how: SHOWN, DERIVED, NEVER STORED. With the
-	   poem box empty and a score carrying words, Text shows the score's words
-	   transcribed with `runPipeline`'s own options, and the drawer shows them
-	   as a poem from the score.
-
-	   KEPT OUT OF `lines` AND `doc.inputText`, and that is the point. `lines`
-	   feeds `poemQueue`, and a non-empty `poemQueue` takes `slotQueue` over
-	   from `scoreTextQueue` and could move placements. So nothing is written
-	   at startup, which keeps the 2026-09-14 reason for not filling on a
-	   restore (`applyArrival`), and CONTRACT §6 holds.
-
-	   THE SINGER'S FIRST ACT MAKES IT THEIRS (`claimScoreWords`) on a song
-	   with no stored placement: typing in the box, or a stress, ё, or gloss
-	   change on Text, first writes the score's words into the box exactly as
-	   an upload does, then applies the act. From then on it is an ordinary
-	   poem. A song that stores placements is never claimed; see there. */
-	const derivedPoem = $derived(doc.inputText.trim() === '' ? scoreText : '');
-	/* The word marks of each witness Text can transcribe (`word-marks.svelte.ts`), keyed by THAT text's words, owned and saved by the
-	   song document (row 184 (word marks)). Lyrics' are the ones every other surface reads. */
-	const lyricsMarks = $derived(doc.lyricsMarks);
-	const poemMarks = $derived(doc.poemMarks);
-	const derivedLines = $derived.by((): LineData[] => {
-		void loaderState.homographsReady; // read again once the late homograph tier lands
-		if (derivedPoem === '' || !isDictionaryReady(loaderState)) return [];
-		try {
-			return processText(derivedPoem, {
-				language,
-				userStressOverrides: lyricsMarks.stress.size > 0 ? lyricsMarks.stress : undefined,
-				yoToggles: lyricsMarks.yo.size > 0 ? lyricsMarks.yo : undefined,
-				rhymeSetAside: lyricsMarks.rhyme,
-			});
-		} catch (e: unknown) {
-			console.error('[Ilya] Transcription error (derived poem):', e);
-			return [];
-		}
-	});
-	/* ROWS 109 AND 110 (N.186), RULED BY DANN 2026-10-16 21:06: TEXT SHOWS THE
-	   WITNESS THERE IS, Lyrics where it holds text, else the Poem. THE SWITCH POINT
-	   IS `textLines`: it alone feeds `effectiveLines`, `Paper`, and `ReadingAid`;
-	   raw `lines` stays Lyrics' for the seats, Markup, and Insights. Every Text
-	   tool works on `marks`, the shown witness's. */
-	/** What the drawer shows in the poem box. */
-	const shownPoem = $derived(derivedPoem !== '' ? derivedPoem : doc.inputText);
-	const lyricsHas = $derived(doc.inputText.trim() !== '' || derivedPoem !== '');
-	const poemHas = $derived(doc.publishedPoem.trim() !== '');
-	const witnessDiffer = $derived(lyricsHas && poemHas && witnessesDiffer(shownPoem, doc.publishedPoem));
-	const shown = $derived(shownWitness(lyricsHas, poemHas, witnessDiffer, inputViews.witnessChoice[doc.id] ?? 'lyrics'));
-	const marks = $derived(shown === 'poem' ? poemMarks : lyricsMarks);
-	$effect(() => doc.syncLyricsMarks(derivedPoem)); // Lyrics that come from the score: their marks are applied once those words are known
-	const shownText = $derived(shown === 'poem' ? doc.publishedPoem : shownPoem);
-	const shownEdits = $derived(shown === 'poem' ? doc.publishedGlosses : doc.glossOverrides);
-	const poemLines = $derived(
-		shown === 'poem' && isDictionaryReady(loaderState) ? (void loaderState.homographsReady, witnessLines(transcriber.settledPoem ?? doc.publishedPoem, language, poemMarks)) : [], // read again once the late homograph tier lands
-	);
-	/* A saved stress on a homograph (замо́к) must print its own gloss after a reload: the first transcription runs before the homograph tier lands, so run once more when it does. */
-	$effect(() => { if (loaderState.homographsReady) untrack(() => { if (lyricsMarks.stress.size > 0 && lines.length > 0) transcriber.run(); }); });
-	const mutedWords = $derived(shown === 'poem' && lyricsHas ? unsetPoemWords(shownPoem, transcriber.settledPoem ?? doc.publishedPoem, poemLines) : new Set<string>());
-	$effect(() => {
-		void shown;
-		untrack(() => (chosen.word = null));
-	});
-	/** What Text shows: the shown witness's transcription. */
-	const textLines = $derived(notCyrillic(shownText) ? [] : shown === 'poem' ? poemLines : lines.length > 0 ? lines : derivedLines);
-	/* N.55b: the pairing layer, wired. `refreshPairings` brings a re-divided
-	   word's TEXT forward: the nucleus the singer paired is still the same
-	   nucleus, so its text is stale rather than wrong.
-
-	   N.112 TOOK THE DRIFT COUNT OUT OF THIS LINE. `reconcilePairings` returned
-	   a `drift` list beside the map and `driftCount` fed the Underlay station's
-	   "Text changed n". A seat can follow its word now (`reseat.ts`, run from
-	   `transcribeText`), so there is no population left for that count to
-	   describe.
-
-	   PROJECTED, NOT WRITTEN BACK. The refreshed map is derived from the live
-	   queue on every render, so nothing derived is stored (CONTRACT s6) and
-	   `pairings` stays the singer's own record. The re-seat is the opposite and
-	   deliberately so: it is a decision about the singer's score and is written
-	   into `doc.pairings` once, at the moment the text changes. */
-	const shownPairings = $derived(refreshPairings(doc.pairings, slotQueue));
-
-	/* MOVED ABOVE `blankUnderlay` BY N.113, and nothing else changed. Rider 0's
-	   gate asks whether the queue is exhausted, `blankUnderlay` asks rider 0,
-	   and a `$derived` declared below its reader is a TDZ error even where the
-	   closure would only run later. It reads `shownPairings` and `slotQueue`,
-	   both of which stand above this line. */
-	const placedSlotCount = $derived(slotQueue.length - unplacedSlots(slotQueue, shownPairings).length);
-
-	/* ── N.111, THE CLITIC SEAT ──────────────────────────────────────────
-	   A vowelless clitic the FILE seated alone on a sung pitch. Read off the
-	   score's own underlay, not off the singer's transcription, because this
-	   is the path a score that arrives WITH words takes and there may be no
-	   transcription at all.
-
-	   ILYA SEATS IT AUTOMATICALLY, AT INGEST. RULED BY DANN 2026-09-04 on his
-	   walk of `7875892`, amending the increment 2 build, which proposed the
-	   seat and waited for a press: "I swear to you: no vowelless word in
-	   Russian can carry its own duration. You are complicating things for the
-	   user with a situation that is impossible in music notation." A lone
-	   vowelless clitic cannot exist on the page, so nothing asks whether it may
-	   be repaired. The seat itself runs in `applyArrival`; this is what the
-	   Corrections station reports afterwards.
-
-	   IT OVERRIDES ONE INFERENCE, AND ONLY ONE. `applyArrival` runs the first
-	   pass only where the file carried no lyrics, on the reasoning that
-	   proposing over a score that already speaks would be Ilya claiming; that
-	   comment names itself an INFERENCE rather than a ruling. Dann's ruling of
-	   2026-09-03 overrides it for exactly this case, and his ruling of
-	   2026-09-04 keeps the limit around it: where the file and the
-	   transcription diverge for ANY other reason, Ilya withholds as today and
-	   seats nothing.
-
-	   DERIVED FROM THE INGESTED SCORE, so it costs one pipeline run per score
-	   rather than one per render. `buildUnderlayResolvers` already makes the
-	   same call on the same reconstruction. */
-	const cliticFolds = $derived(wordScore ? findCliticFolds(wordScore, 1) : []);
-	/* WHICH FOLDS ARE ACTUALLY ON THE PAGE. It reported a sentence until
-	   N.108-5 removed the sentence; what still reads it is `blankUnderlay`
-	   below, which must blank a run only where the seat really landed. A fold
-	   the singer has since undone by hand is not in this set, and its notes
-	   go back to drawing the file's own cells. */
-	const seatedCliticFolds = $derived(
-		cliticFolds.filter((fold) => isCliticSeated(doc.pairings, fold)),
-	);
-	/* THE NOTES A SEATED RUN LEFT WITH NOTHING TO SAY. Ruled by Dann 2026-09-04
-	   on the `ка ka` close he walked: inside a seated run an undecided note
-	   draws nothing, and must not draw the file's stale cell. A note the singer
-	   has since decided for themselves is not in this set, which is what makes
-	   the hand able to seat the fixture's lost final я onto exactly this note. */
-	const blankUnderlay = $derived.by(() => {
-		const out = new Set<string>();
-		for (const fold of seatedCliticFolds) {
-			for (const id of fold.blanked) if (!doc.pairings[id]) out.add(id);
-		}
-		/* N.113. A NOTE THE SINGER MARKED AS A MELISMA DRAWS NOTHING, on both
-		   lines, through this one channel rather than through a second rule in
-		   the renderer. The sound is sustained, not re-articulated.
-
-		   IT IS STILL A DECISION, not a blank: `melismaPreview` carries that
-		   half to the renderer, which is what makes the syllable before it
-		   reach across while a vacated note does not. */
-		for (const id of melismaMarks) out.add(id);
-		/* RIDER 0, RULED BY DANN 2026-09-07: a note the singer's own edit
-		   vacates draws nothing. N.113a widened it from the tail to the whole
-		   run, because his deletion ruling leaves the hole where the word was.
-		   The rule and its DESK DEFAULT gate are `vacatedNotes`', where a test
-		   can reach them. */
-		for (const place of placesOf(eventIds)) for (const id of vacatedNotes(doc.pairings, idsOfPlace(eventIds, place), queueExhausted)) out.add(id); // a verse at a time: one with no seat keeps the file's words
-		return out.size > 0 ? out : undefined;
-	});
-
-	/** The notes the singer marked as a melisma continuation. N.113. */
-	const melismaMarks = $derived(melismaIds(doc.pairings));
-
-	/** True when every slot of the poem is placed, so nothing is waiting. */
-	const queueExhausted = $derived(
-		slotQueue.length > 0 && placedSlotCount === slotQueue.length,
-	);
-
-	/* THE INGEST SEAT PUSHES NO UNDO ENTRY, and after N.108-5 it offers no
-	   Undo of its own either. RULED BY DANN 2026-09-04 on his walk of
-	   `c574cf8`: the sentence and its Undo leave Corrections and the loupe
-	   dock, and Ilya seats and says nothing. `handleCliticUndo` and
-	   `revertCliticSeat` went with them, because a seat no surface reports is
-	   a seat no surface can take back, and nothing else called either one.
-	   What a singer can still do is what N.111 increment 3 gave them: take any
-	   note with the hand and seat their own text on it. */
-
-	/* N.65 ship B's PLACED-SYLLABLE COUNT, back by Dann's ruling of 2026-08-27
-	   and re-homed onto the LYRIC station's own label, where both containers
-	   show it.
-
-	   THE RULE IS THAT COMPONENT'S OWN, unchanged and moved twice now: a slot
-	   counts as placed when SOME note carries a pairing that came from it,
-	   keyed by ORIGIN rather than by text, so two identical syllables in one
-	   line are still two slots. `shownPairings` rather than `doc.pairings`,
-	   because the counter and the grey on a placed syllable have to agree and
-	   they only agree if they read the same map. */
-
-	// N.55b Shift Lyrics (§8). Notes, in document order, one slot per note
-	// until one side runs out — the SAME order `firstPass` consumes them in,
-	// below. `shiftToEndOfLyric` / `shiftToNextOpenNote` (both in pairings.ts)
-	// index into this, not into `slotQueue`: they operate on notes
-	// already carrying a decision, not on the syllable queue.
-
-	/* THE LYRIC VERBS ANCHOR ON THE TAKEN ENTRY, on both modalities, and the
-	   station-cursor anchor that stood here is gone with slice 4.
-
-	   IT WAS RIGHT WHEN IT WAS WRITTEN. Confirmed with Dann 2026-08-14, the two
-	   scopes anchored on the note holding the syllable under the DRAWER's
-	   station cursor, because the drawer was the only surface and the cursor sat
-	   beside the verbs. Slice 3 moved the verbs onto a dock that carries no
-	   cursor control and measured what that cost: the cells read disabled in the
-	   ordinary flow. Dann ruled the taken entry for the phone and this slice
-	   ends the disagreement, so `dockShiftAnchor` is now the only anchor and
-	   both containers read it. The schematic said so in its own §4 all along:
-	   `LYRIC · TAKE A NOTE TO SHIFT ITS SYLLABLE`. */
-
-	/**
-	 * N.179 (QUEUE row 14), Dann 2026-10-01 02:42 and 02:43: "My instinct is to
-	 * replicate Finale's functionality inasmuch as this is possible in a
-	 * scaled-down form for Ilya." TWO VERBS REPLACE `handleStartPlacementOver`,
-	 * which N.147 had already left with no button. Whole-piece Clear followed by
-	 * Place from here on the first note covers it. What a scope covers and which
-	 * notes a press seats is `placement-scope.ts`'s; these are the presses.
-	 *
-	 * Clear touches `doc.pairings` only: the poem, the glosses, and the word
-	 * edits stay, and the cleared syllables return to the tray, which is derived
-	 * from the queue and the map. One undo entry, pushed AFTER the no-op return
-	 * so a press that cleared nothing leaves no pill that would undo nothing
-	 * (the rule `placeSyllableOnSelected` states).
-	 */
-	function handleClearPlacements(scope: ClearScope): void {
-		const next = clearPlacements(doc.pairings, placementNotes, wordNote, scope);
-		if (!next) return;
-		pushUndo({ kind: 'text', key: 'loupe.undo.cleared' });
-		doc.pairings = next;
-		if (scope === 'all') seats.orphaned = 0;
-	}
-
-	/**
-	 * Place from here: the tray's remaining syllables, one per open note in
-	 * order from the selected note, with the same `firstPass` and
-	 * `seatCliticFolds` the retired handler used (`placeFromHere`). A note that
-	 * already holds a syllable is skipped and melismas are left to the singer.
-	 *
-	 * WHERE THE BOX STILL HOLDS THE SCORE'S OWN WORDS VERBATIM it seats from the
-	 * score's own mapping instead, as the retired handler did (N.144): `firstPass`
-	 * counts notes and does not read the file's cells, so a melisma would take a
-	 * syllable. That path fills the open notes the file's words reach; it does
-	 * not start from the selected note, because each word already names its own
-	 * note. NOT ESTABLISHED on a real score; the test covers the pure half only.
-	 */
-	function handlePlaceFromHere(): void {
-		if (!ingestedScore || !selectedEventId) return;
-		transcriber.flush();
-		let next: PairingMap | null;
-		if (seats.holdsScoreWords) next = seats.openNotesFromScore(ingestedScore);
-		else {
-			const placed = placeFromHere(doc.pairings, placementNotes, wordNote, slotQueue);
-			next = placed && seatCliticFolds(wordsOf(ingestedScore.result.score), placed);
-		}
-		if (!next) return;
-		pushUndo({ kind: 'text', key: 'loupe.undo.placedFromHere' });
-		seats.describesCurrentText();
-		doc.pairings = next;
-	}
-
-	/**
-	 * N.147's placement: a tapped syllable lands on the SELECTED note, not on
-	 * whatever note is tapped next.
-	 *
-	 * REPLACES `placeArmedSyllable` (N.55b, lifted out of `handleNotePick` by
-	 * Dann's ruling of 2026-08-26), which read the armed syllable off
-	 * `slotQueue[pairingCursor]` and placed it on whichever note the singer
-	 * tapped next. RULED BY DANN 2026-09-17: a note tap in the loupe now only
-	 * selects (`handleLoupePick`, below), so there is no "next note clicked"
-	 * for an armed syllable to wait for, and `pairingCursor` is retired with
-	 * it. The gesture is inverted: the singer taps the SYLLABLE, in the
-	 * loupe's own row, and it lands on the note already selected.
-	 *
-	 * `placeSyllable` AND `nextOpenSyllableTarget` CARRY THE RULE, in
-	 * `pairings.ts` where a test can reach it (N.142's `eventIds` guard against
-	 * a rest or a tie's continuation, and the "stop at the end rather than
-	 * wrap" rule `pairingCursor`'s own advance used to carry). This function is
-	 * the press: it finds the selected note, pushes undo, writes, and moves
-	 * the selection on.
-	 */
-	function placeSyllableOnSelected(slot: Slot): void {
-		const eventId = wordNote;
-		if (!eventId) return;
-		const placed = placeSyllable(doc.pairings, eventIds, eventId, slot);
-		if (!placed) return;
-		/* N.111-3b. A PLACEMENT IS A CORRECTION VERB LIKE THE OTHERS and pushes
-		   like the others. RULED BY DANN 2026-09-07 on his walk of `d5a49ff`,
-		   which found a second click on the same note seating the cursor's next
-		   syllable over the first with no way back. */
-		pushUndo({ kind: 'text', key: 'loupe.undo.placed' });
-		doc.pairings = placed;
-		const next = nextOpenSyllableTarget(placed, eventIds, eventId);
-		if (next) setCursor({ kind: 'entry', id: versePlace.take(next) });
-	}
-
-	/**
-	 * A tap on the PAGE, through MarkupPane's delegated listener.
-	 *
-	 * N.92. A click SELECTS, always. Selection is display, so setting it here
-	 * disturbs nothing.
-	 *
-	 * IT NAVIGATES AND NOTHING MORE, on both modalities. Ruled for the phone by
-	 * Dann 2026-08-26 and for the desk by his ruling of 2026-08-27, which ends
-	 * the last difference between the two: the tap grammar gives a page click
-	 * one meaning, which is choose the measure. Slice 2 measured what a second
-	 * meaning cost: a tap meant to pick a measure silently spent a syllable and
-	 * moved the anchor off the note the lyric verbs act from.
-	 *
-	 * PLACEMENT LIVES INSIDE THE LOUPE, where the entry under the pointer is
-	 * legible at 2.18 times on a desk and 2.4 on a phone.
-	 *
-	 * REVERSIBLE IF REAL USE OBJECTS, recorded as such by the same ruling: the
-	 * line that went is `if (isPhone) return`, and putting it back restores the
-	 * desk's old behaviour exactly.
-	 */
-	function handleNotePick(eventId: string, open = false): void {
-		setCursor({ kind: 'entry', id: versePlace.take(eventId) }); if (open && loupeAvailable) loupeOpen = true; // Enter on a note opens the Loupe (must-fix 6, `melody/note-keys.ts`)
-	}
-
-	/** A tap on an entry in the Loupe takes it, and places nothing (Dann 2026-09-17). The Loupe names an entry as the cursor does, with no verse. */
-	function handleLoupePick(eventId: string): void {
-		setCursor({ kind: 'entry', id: eventId });
-	}
-
-	/**
-	 * A tap on a CARET inside the loupe (N.92, the carets): it stands the bar
-	 * in that gap, the same place the stepper would leave it. `setCursor` is
-	 * the one function that writes `selectedEventId` and `gapAfter` together,
-	 * so the readout, the armed duration cells and the PITCH station's
-	 * greying all agree with a caret tap exactly as they already agree with
-	 * the stepper.
-	 */
-	function handleLoupePickGap(after: string | null): void {
-		// The loupe is holding the measure whose carets were drawn (cause 1c).
-		setCursor({
-			kind: 'gap',
-			after,
-			...(heldMeasureIndex !== null ? { measureIndex: heldMeasureIndex } : {}),
-		});
-	}
-
-	/* ── N.92, the correction minimum ────────────────────────────────────
-	   ALTER and DELETE of the read's existing notes. Insertion is N.92 proper.
-
-	   THE CORRECTIONS ARE A DIFF, not an edited score, and `correction.ts`
-	   carries the reasoning: a page read is re-ingested from its stored BYTES
-	   on reload, so an in-place edit would be destroyed by the re-read. Keyed
-	   by event id, exactly as `doc.pairings` already is, and applied after the
-	   read on the way to the renderer. */
-	/* THE CURSOR, and the bar's two places to stand, live in
-	   `$lib/score/correction-cursor.svelte.ts` (audit phase 4, slice 3). The
-	   page keeps the names every verb, prop, and comment in this file already
-	   uses, each a `$derived` read of the class, so what depends on them
-	   re-runs exactly when it did before the move. */
 	const loupePanel = new LoupePanel(() => stationCursor.leaveGap());
 	const stationCursor = new CorrectionCursor(() => stopLine, () => loupePanel.caretsShown);
 	const selectedEventId = $derived(stationCursor.selectedEventId);
-	const gapAfter = $derived(stationCursor.gapAfter);
 	const cursor = $derived(stationCursor.cursor);
 	const inGap = $derived(stationCursor.inGap);
 	const { set: setCursor, move: handleMove } = stationCursor;
 
-	/** The line as the reader read it, before any hand correction. */
+	/** The line before any correction. */
 	const readLine = $derived(ingestedScore?.result.score.vocalLine ?? []);
-
-	/* THE LINE AS THE PAGE DRAWS IT, hand corrections applied and hand-entered
-	   entries in their places. N.92 slice 3 moved every selection and every
-	   walk onto this rather than onto `readLine`, and it had to: an entry the
-	   singer entered exists nowhere in the read, so a selection resolved
-	   against the read would find nothing the moment they made one. Applying a
-	   correction to an already-corrected event is idempotent, so `currentPitch`
-	   and `currentDuration` read the same answer off either line. */
 	const layer = new BarLayer({ score: () => ingestedScore?.result.score ?? null, corrections: () => doc.corrections });
+	/** The line as the page draws it: corrected, with the notes that the singer entered. */
 	const correctedLine = $derived(layer.line);
-	/** N.187: the line with each grace note standing in it as a stop, for the cursor, the carets, and the verbs (`grace-layer.ts`). */
+	/** The same with each grace note as a stop of its own, for the cursor and the verbs. */
 	const stopLine = $derived(lineWithGraceStops(layer.line, layer.score?.graceNotes));
-
-	const correctedCount = $derived(Object.keys(doc.corrections).length);
-
-	/* N.97. Corrections whose event id the current read no longer carries.
-	   DERIVED, never stored: whether a correction lands is a fact about this
-	   read, not about the correction, and storing it would freeze an answer the
-	   next re-read may change. Counted against the line as the READER produced
-	   it, so a note the singer deleted by hand is not counted as lost. */
+	/** Corrections of a note that this reading of the scan does not have. Counted afresh, since the next reading may have it. */
 	const orphanCount = $derived(orphanIds(readLine, doc.corrections, (ingestedScore?.result.score.graceNotes ?? []).map((g) => g.id)).length);
-
-	/** The clef in force, for the middle-line arrival where a part is empty. */
-	const scoreClef = $derived(
-		ingestedScore?.result.score.clefs?.[0]?.clef ??
-			ingestedScore?.result.score.measures[0]?.clef,
-	);
-
-	/* WHAT THE HELD MEASURE HOLDS against what its signature asks for, or null
-	   where they agree. Ruled by Dann 2026-08-26: entering into a full bar is
-	   not blocked and not re-timed, and the page stays silent about it; the
-	   measure tag carries the arithmetic instead, and only where there is a
-	   disagreement to carry.
-
-	   THE SIGNATURE IS THE MEASURE'S OWN, snapshotted per measure by the
-	   parsers (`types.ts:228`), so a mid-score change of metre is answered
-	   correctly rather than measured against the opening bar. */
-	const heldMeasure = $derived.by(() => {
-		if (heldMeasureIndex === null) return undefined;
-		return layer.measureAt(heldMeasureIndex);
+	/** The score as the page draws it. */
+	const correctedScore = $derived.by(() => {
+		if (!ingestedScore || Object.keys(doc.corrections).length === 0) return ingestedScore;
+		return { ...ingestedScore, result: { ...ingestedScore.result, score: layer.score ?? ingestedScore.result.score } };
 	});
-	const heldFill = $derived.by(() => {
-		if (heldMeasureIndex === null) return null;
-		return measureFill(correctedLine, heldMeasureIndex, heldMeasure?.timeSignature);
-	});
+	const scoreClef = $derived(ingestedScore?.result.score.clefs?.[0]?.clef ?? ingestedScore?.result.score.measures[0]?.clef);
 
-	/* N.138. THE METER THE LOUPE SUPPLIES, from the same per-measure snapshot,
-	   so it is the meter in effect in this measure and not the one its system
-	   last declared. Digits only, by desk default: the MNX path records no
-	   `symbol`, so a common-time C is a form only one reader could produce. */
-	const heldMeter = $derived(
-		heldMeasure
-			? { beats: heldMeasure.timeSignature.beats, beatType: heldMeasure.timeSignature.beatType }
-			: null,
-	);
+	const correctedWords = $derived(layer.score ? wordsOf(layer.score).vocalLine : correctedLine);
+	const versePlace = new VersePlace(() => correctedWords.map((ev) => ev.id));
 
-	/* ── THE NAMED UNDO (N.92 mobile slice 2) ────────────────────────────
-	   The stack, the snapshot, and the rules they keep live in
-	   `$lib/score/undo-history.svelte.ts` (audit phase 4, slice 1). What
-	   stays here is what the page owns: which state an entry saves, and the
-	   order it is written back in. The three names below are the ones every
-	   verb, prop, and comment in this file already uses. */
 	const undoHistory = createUndoHistory(() => doc, stationCursor, entry.setLyrics);
 	const { push: pushUndo, undo: handleUndo, redo: handleRedo } = undoHistory;
+	const undoLabel = $derived(stackLabel(undoHistory.undoStack, (key) => t(key, language)));
+	const redoLabel = $derived(stackLabel(undoHistory.redoStack, (key) => t(key, language)));
 
-	/* ── THE VERBS, and the readings of the taken entry they act on, live in
-	   `$lib/score/correction-verbs.svelte.ts` (audit phase 4, slice 5). The page
-	   hands in what it reads and the one function that writes the corrections, and keeps the
-	   names every prop, comment, and the keyboard below already use, each a `$derived` read of the class or a verb taken from it. */
+	/** Takes a note as the page or the word line names it, with its verse. */
+	const takeNote = (id: string): void => setCursor({ kind: 'entry', id: versePlace.take(id) });
+
+	const placements: Placements = new Placements(
+		{
+			doc: () => doc,
+			lines: () => transcriber.lines,
+			readWords: () => wordScore,
+			words: () => correctedWords,
+			selected: () => selectedEventId,
+			inGap: () => inGap,
+			take: takeNote,
+			pushUndo,
+			setLyrics: entry.setLyrics,
+			transcribeNow: () => transcriber.flush(),
+		},
+		seats,
+		versePlace,
+	);
+
+	/** The key slider over MELODY. On a phone the drawer goes down and the Loupe closes, since both would lie over it. */
+	const keyRuler = transpositionRulerState(
+		() => doc,
+		() => correctedScore?.result.score,
+		() => onMelody,
+		() => {
+			if (!onMelody) handleTabChange('markup');
+		},
+		() => isPhone,
+		() => {
+			if (isPhone) loupeOpen = false;
+			stepAside();
+		},
+	);
+
 	const verbs = new CorrectionVerbs({
 		corrections: () => doc.corrections,
 		setCorrections: (next) => (doc.corrections = next),
@@ -855,7 +402,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		setCursor,
 		selectEntry: (id) => (stationCursor.selectedEventId = id),
 		keyOf: (measureIndex) => layer.measureAt(measureIndex)?.keySignature,
-		inKey: (line) => { const s = layer.score && keyRuler.draw({ ...layer.score, vocalLine: line }); return s && s.vocalLine !== line ? s : null; }, // A7 r2: the key MELODY draws
+		inKey: (line) => (layer.score ? keyRuler.inOtherKey({ ...layer.score, vocalLine: line }) : null),
 		clef: () => scoreClef,
 		label: pitchLabel,
 		word: (key) => t(key, language),
@@ -865,19 +412,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		keySignature: { held: (id) => layer.heldKey(id), write: (id, spec) => layer.keyWrite(id, spec) },
 		timeSignature: { held: (id) => layer.heldBar(id), write: (id, sig, through, rebar) => layer.signatureWrite(id, sig, through, rebar) },
 	});
-	barlineUi.attach({ mode: () => verbs.barline?.kind ?? null, act: () => verbs.handleBarline() });
-	keyUi.attach({ held: (id) => (id ? layer.heldKey(id) : verbs.heldKey), commit: (spec, id) => verbs.handleKeySignature(spec, id) });
-	timeSignatureUi.attach({ held: (id) => (id ? layer.heldBar(id) : verbs.heldBar), commit: (sig, through, id, rebar) => verbs.handleTimeSignature(sig, through, id, rebar) });
-	const selectedEvent = $derived(verbs.selectedEvent);
-	const armedBase = $derived(verbs.armedBase);
-	const armedDots = $derived(verbs.armedDots);
-	const gapAnchor = $derived(verbs.gapAnchor);
-	const selectedBase = $derived(verbs.selectedBase);
-	const selectedDotted = $derived(verbs.selectedDotted);
-	const restoreAvailable = $derived(verbs.restoreAvailable);
-	const tieAvailable = $derived(verbs.tieAvailable);
-	const selectedIsRest = $derived(verbs.selectedIsRest);
-	const selectedTied = $derived(verbs.selectedTied);
 	const {
 		handleStep,
 		handleOctave,
@@ -890,18 +424,24 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		handleRest,
 		handleTie,
 	} = verbs;
+	barlineUi.attach({ mode: () => verbs.barline?.kind ?? null, act: () => verbs.handleBarline() });
+	keyUi.attach({ held: (id) => (id ? layer.heldKey(id) : verbs.heldKey), commit: (spec, id) => verbs.handleKeySignature(spec, id) });
+	timeSignatureUi.attach({
+		held: (id) => (id ? layer.heldBar(id) : verbs.heldBar),
+		commit: (sig, through, id, rebar) => verbs.handleTimeSignature(sig, through, id, rebar),
+	});
+	tempoUi.attach(() => doc, () => correctedScore?.result.score);
+	clefUi.attach(
+		() => doc,
+		() => correctedScore?.result.score,
+		() => {
+			const { rangeLow: lowest, rangeHigh: highest } = voice.characteristics ?? {};
+			return lowest && highest ? { lowest, highest } : undefined;
+		},
+		() => voice.type?.voiceType,
+	);
 
-	/* ── PRESS AND HOLD REPEATS (N.92 slice 3) ───────────────────────────
-	   The timers, the two delays, and the rules they keep live in
-	   `$lib/score/press-and-hold.ts` (audit phase 4, slice 2). Nothing here
-	   owns any of it: the surface takes `onhold` as a prop, and
-	   `dismissLoupe` calls `stopHold`. */
 	const { onhold, stopHold } = createPressAndHold();
-
-	/* ── THE NOLET ROW ───────────────────────────────────────────────────
-	   The definition row, its one-undo rule, and the fit test live in
-	   `$lib/score/tuplet-row.svelte.ts` (audit phase 4, slice 4). The page
-	   hands in what it reads and the one function that writes the corrections. */
 	const tuplet = new TupletRow({
 		corrections: () => doc.corrections,
 		setCorrections: (next) => (doc.corrections = next),
@@ -910,10 +450,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		inGap: () => inGap,
 		pushUndo,
 	});
-
-	/* THE KEYBOARD, active wherever the insertion bar stands, lives in
-	   `$lib/score/correction-keys.ts` (audit phase 4, slice 6), with the rulings
-	   that shape it. It calls every other slice, so the page wires them in. */
 	const handleCorrectionKey = createCorrectionKeys({
 		cursor: () => cursor,
 		inGap: () => inGap,
@@ -934,235 +470,57 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		dismiss: dismissLoupe,
 	});
 
-	/** The score the renderer sees: the read, with the hand corrections applied. */
-	const correctedScore = $derived.by(() => {
-		const ing = ingestedScore;
-		if (!ing) return null;
-		if (correctedCount === 0) return ing;
-		// `layer.score`, not a second application: the corrected line and the singer's barlines and time signatures
-		// (`score/rebar.ts`), so the loupe, the dock, and the page all look at one line and one list of bars.
-		return { ...ing, result: { ...ing.result, score: layer.score ?? ing.result.score } };
-	});
-	/* N.94, the Transposition ruler: the KEY receipt opens it and it floats over
-	   Markup. Its state and wiring are `transposition-ruler-state.svelte.ts`. */
-	const keyRuler = transpositionRulerState(
-		() => doc,
-		() => correctedScore?.result.score,
-		() => destination === 'studio' && studioDocument === 'markup',
-		() => { if (!(destination === 'studio' && studioDocument === 'markup')) handleTabChange('markup'); },
-		() => isPhone,
-		() => { if (isPhone) loupeOpen = false; stepAside(); }, // QUEUE 223: on a phone the drawer lowers, so the page shows. Lane 201: the Loupe lies over the ruler's own keys
-	);
-	// Row 48: the tempo control reads and writes the song's own tempo; the Insights sentence and the Input receipt open it.
-	tempoUi.attach(() => doc, () => correctedScore?.result.score);
-	clefUi.attach(() => doc, () => correctedScore?.result.score, () => (voice.characteristics?.rangeLow && voice.characteristics.rangeHigh ? { lowest: voice.characteristics.rangeLow, highest: voice.characteristics.rangeHigh } : undefined), () => voice.type?.voiceType);
-	/* N.92 mobile slice 2. A PHONE IS A SMALLEST-SIDE TEST, not a width test,
-	   and the two answer different questions. `isMobile` asks whether THIS
-	   frame is narrower than the page, which is what decides the fit and which
-	   rotation therefore flips. The loupe and the dock are ruled for a phone
-	   in BOTH orientations, and 932 by 430 is over the width breakpoint while
-	   still being the same hand holding the same glass. The smallest side is
-	   under 768 in both, and on a desk it is not. */
-	let isPhone = $state(false);
-	/** Portrait docks at the bottom edge, landscape at the left. */
-	let phonePortrait = $state(true);
-
-	/* ── THE LOUPE AND THE DOCK (N.92 mobile slice 2) ────────────────────
-	   Ruled by Dann 2026-08-25 and 2026-08-26. The page is the product and the
-	   loupe is surgery on one of its components: a coarse tap on the page
-	   chooses the measure, the loupe raises on it at 2.4 times, and the dock
-	   carries the four stations. The page then drops one step of ink and stops
-	   taking gestures until the loupe leaves.
-
-	   THE STATE LIVES HERE, with the verbs. `Loupe.svelte` reads the rendered
-	   page's own geometry and draws; `CorrectionDock.svelte` presents; neither
-	   owns a correction. That is the split `LoupeSyllables` and
-	   `ShiftLyricsControl` already keep. */
+	/* The Loupe magnifies one bar of the page. A tap on the page chooses the bar and changes nothing (Dann 2026-08-27); every change is made in the
+	   Loupe, and the page takes no taps until it closes. */
 	let loupeOpen = $state(false);
-	/* The loupe's mode and panel (N.147, N.149) live in `loupe-panel.svelte.ts`,
-	   with their rulings; declared beside the cursor, reset when the loupe closes. */
-	$effect(() => {
-		if (!loupeOpen) loupePanel.reset();
+	const loupeAvailable = $derived(INCLUDE_MARKUP_INSIGHTS && onMelody && ingestedScore !== null);
+
+	/**
+	 * The bar in the Loupe. The end of one bar and the start of the next are the same place between two notes, so a cursor there carries the bar it
+	 * was put in, and without one stands in the bar of the note before it.
+	 */
+	const heldMeasureIndex = $derived.by(() => {
+		if (verbs.selectedEvent) return verbs.selectedEvent.measureIndex;
+		if (!inGap) return null;
+		return stationCursor.gapMeasure ?? verbs.gapAnchor?.measureIndex ?? correctedLine[0]?.measureIndex ?? null;
 	});
-
-	/** The score document on a phone, in either orientation, with a read to correct. */
-	/* THE LOUPE IS ON BOTH MODALITIES NOW, slice 4. `isPhone` is gone from this
-	   test, and that one deletion is the whole of item 1's availability: the
-	   loupe was never a phone object, it was Finale Speedy's editing frame,
-	   and Dann's ruling of 2026-08-25 said it persists on desktop. What stays
-	   phone-only is the DOCK, which is the shell the surface sits in below
-	   768 px; the desktop's surface is the drawer's own tenant. */
-	/* N.127: `=== 'markup'` (`shane` until N.174 D.1), where this read a
-	   not-the-text test. That test meant the marked score while Studio held
-	   two documents, and a third would have raised the loupe over no staves. */
-	const loupeAvailable = $derived(
-		INCLUDE_MARKUP_INSIGHTS &&
-			destination === 'studio' &&
-			studioDocument === 'markup' &&
-			!!ingestedScore,
-	);
-
-	/* THE HELD MEASURE. In a gap it is the measure the bar was put in
-	   (`Cursor.measureIndex`, cause 1c), because the head gap of measure k and
-	   the tail gap of k − 1 are one place and the anchor cannot say which the
-	   singer is looking at. A gap that carries none falls back to the anchor's
-	   measure, as before: the entry it follows, the first measure at the head. */
-	const heldMeasureIndex = $derived(
-		selectedEvent
-			? selectedEvent.measureIndex
-			: inGap
-				? (stationCursor.gapMeasure ??
-					gapAnchor?.measureIndex ??
-					correctedLine[0]?.measureIndex ??
-					null)
-				: null,
-	);
-
-	/* The measure's own display number, which is what the tag prints. A pickup
-	   measure is `'0'` or `''` by publisher convention (`types.ts:225`), so the
-	   index is the fallback and never the first answer. */
+	const heldMeasure = $derived(heldMeasureIndex === null ? undefined : layer.measureAt(heldMeasureIndex));
+	/** What the bar holds against its own time signature, or null where they agree. The Loupe says so, and nothing is blocked (Dann 2026-08-26). */
+	const heldFill = $derived(heldMeasureIndex === null ? null : measureFill(correctedLine, heldMeasureIndex, heldMeasure?.timeSignature));
+	const heldMeter = $derived(heldMeasure ? { beats: heldMeasure.timeSignature.beats, beatType: heldMeasure.timeSignature.beatType } : null);
 	const heldMeasureLabel = $derived.by(() => {
-		const i = heldMeasureIndex;
-		if (i === null) return null;
-		return layer.labelOf(i);
+		const label = heldMeasureIndex === null ? null : layer.labelOf(heldMeasureIndex);
+		return label && placements.place > 1 ? t('markup.verseTag', language).replace('%m', label).replace('%v', String(placements.place)) : label;
 	});
+	const held = $derived(heldMeasureReads(stopLine, heldMeasureIndex));
 
-	const held = $derived(heldMeasureReads(stopLine, heldMeasureIndex)); // `held-measure.ts`: the held bar's ids, the next bar's, and its carets
-
-	/* THE DOCK'S LYRIC VERBS ANCHOR ON THE TAKEN ENTRY, ruled by Dann
-	   2026-08-26. The schematic said so in its own §4, labelling the station
-	   `LYRIC · TAKE A NOTE TO SHIFT ITS SYLLABLE`, and slice 2 measured what
-	   the shipped anchor cost on a phone: the two scopes anchored on whichever
-	   note held the syllable under the DRAWER's station cursor, and the dock
-	   carries no cursor control, so the cells read disabled in the ordinary
-	   flow.
-
-	   THE DRAWER'S OWN VERBS ARE UNTOUCHED. `shiftAnchorEventId` and
-	   `shiftDisabled` still drive `ShiftLyricsControl` from the station cursor,
-	   because desktop is not in this slice and that anchor is the one Dann
-	   confirmed on 2026-08-14. Two surfaces, two anchors, and each one says on
-	   its face which note it acts from: the drawer through the station cursor
-	   it sits beside, the dock through the entry in the loupe above it.
-
-	   `eventIds` EXCLUDES RESTS, and so does every hit rectangle on the page,
-	   so a taken entry always has an index here. */
-	/* THE LINE THE SHIFT VERBS WALK, and slice 4 moved it onto the CORRECTED
-	   line. It used to be the read's own, which was right while the only notes
-	   were the reader's; slice 3 let the singer enter notes, and an entered
-	   note is in no read. MEASURED on the desktop walk: with an entered entry
-	   taken, all four lyric cells read disabled, because the anchor test asked
-	   the read whether it had heard of a note the singer had just made.
-
-	   A syllable can sit on an entered note like any other, so the sequence the
-	   shift walks has to be the sequence the page draws.
-
-	   N.142, 2026-09-16: NARROWED TO SYLLABLE TARGETS, not merely non-rests.
-	   Every reader of this list (`vacatedNotes`, `toggleMelisma`,
-	   `shiftToEndOfLyric`, `shiftToNextOpenNote`, `reseatByDiff`, and
-	   `dockShiftAnchor` below) is about which note may hold or receive a
-	   syllable, and a tie's continuation may hold none (Dann, 2026-09-15: a
-	   tie is prolongation, not a new syllable target). Taking a tied
-	   continuation in the loupe still works (navigation reads `correctedLine`
-	   directly, `:1448-1461`, unaffected); only these placement-adjacent verbs
-	   now read it as unavailable there, which is the correct state for a note
-	   that can never carry a syllable of its own. */
-	const correctedWords = $derived(layer.score ? wordsOf(layer.score).vocalLine : correctedLine);
-	const eventIds = $derived(syllableTargetIds(correctedWords));
-	/** The verse being corrected, and the taken note as the placements name it there (strophic lane B, `score/verse-place.svelte.ts`). */
-	const versePlace = new VersePlace(() => correctedWords.map((ev) => ev.id));
-	const wordNote = $derived(versePlace.key(selectedEventId));
-	const loupePlace = $derived(wordNote ? placeOf(wordNote) : versePlace.place); // the verse whose words the Loupe shows
-
-	/* What the Loupe says of the taken note, or of the gap (`score/loupe-readout.ts`). The beat is counted in the note's own bar. */
-	const gapAnchorName = $derived(gapFollows(verbs.gapAnchor, shownPairings, doc.corrections, pitchLabel));
+	/* What the Loupe says of the taken note, or of the place between two notes. */
+	const gapAnchorName = $derived(gapFollows(verbs.gapAnchor, placements.shown, doc.corrections, pitchLabel));
 	const takenValue = $derived({ isRest: verbs.selectedIsRest, label: verbs.selectedLabel, base: verbs.selectedBase, dots: verbs.selectedDots });
-	const readoutLine = $derived(
-		inGap ? gapLine(gapAnchorName, language) : takenLine(takenValue, wordNote ? shownPairings[wordNote] : undefined, { language, word: verbs.durationWord }),
-	);
+	const readoutLine = $derived.by(() => {
+		if (inGap) return gapLine(gapAnchorName, language);
+		return takenLine(takenValue, placements.note ? placements.shown[placements.note] : undefined, { language, word: verbs.durationWord });
+	});
 	const loupeNoteLine = $derived.by(() => {
-		if (inGap || !selectedEvent) return '';
-		const { id, measureIndex } = selectedEvent;
+		if (inGap || !verbs.selectedEvent) return '';
+		const { id, measureIndex } = verbs.selectedEvent;
 		const beat = beatOfEntry(correctedLine, measureIndex, id, layer.measureAt(measureIndex)?.timeSignature);
 		return headerLine(takenValue, beat, { language, word: verbs.durationWord });
 	});
 
-	/* N.179: every sung note in order, for the scopes of Clear placements and for
-	   Place from here (`placement-scope.ts`). A tie's continuation is a note but
-	   not a syllable target. */
-	const placementNotes = $derived.by((): PlacementNote[] => {
-		const targets = new Set(eventIds);
-		return correctedWords.filter((ev) => ev.type !== 'rest').map((ev) => ({ id: ev.id, measureIndex: ev.measureIndex, target: targets.has(ev.id) }));
-	});
-	const placementControls = $derived<PlacementControls>({
-		onclear: handleClearPlacements,
-		onfromhere: handlePlaceFromHere,
-		hasSelection: selectedEventId !== null,
-		canClear: Object.keys(doc.pairings).length > 0,
-		canFromHere: selectedEventId !== null && unplacedSlots(slotQueue, doc.pairings).length > 0,
-		break: breakControl(
-			{ text: doc.inputText, lines, slots: slotQueue, pairings: doc.pairings, selectedEventId: wordNote, targetIds: eventIds },
-			{ push: pushUndo, write: entry.setLyrics, pairings: () => doc.pairings, select: (id) => setCursor({ kind: 'entry', id: versePlace.take(id) }) },
-		),
+	/** The score's banner over MELODY, where words are missing: from the scan, or from both text fields. It names the next step. */
+	const wordlessHint = $derived.by(() => {
+		const { notice } = arrival;
+		if (!notice || scanBanners.isDismissed(notice.key, notice.arg)) return null;
+		const partlyRead = notice.key.startsWith('upload.banner.wordsPartlyRead') || notice.key.startsWith('upload.banner.page');
+		return partlyRead || (doc.inputText.trim() === '' && !shown.hasPoem) ? notice : null;
 	});
 
-	const dockShiftAnchor = $derived(wordNote && eventIds.includes(wordNote) ? wordNote : null);
-	const dockShiftDisabled = $derived(dockShiftAnchor === null);
-
-	/**
-	 * Press Melisma on the taken note. N.113.
-	 *
-	 * THE RULE IS `toggleMelisma`'s, in `pairings.ts` where a test can reach
-	 * it: mark an undecided note, shift-then-mark a seated one, clear a marked
-	 * one back to undecided. What is here is the press.
-	 *
-	 * ONE UNDO ENTRY PER PRESS, on the existing stack, with Redo as N.111-3b
-	 * built it. No second stack: the stack is a SNAPSHOT stack, so a verb it
-	 * has never heard of costs it nothing, which is the property that let one
-	 * stack cover nine verbs and now covers eleven.
-	 *
-	 * THE ENTRY IS PUSHED BEFORE THE WRITE, so the snapshot is the state the
-	 * press replaces, and it names the direction the press went rather than
-	 * the control, because the pill reads what it will take back.
-	 */
-	function handleMelisma(): void {
-		const id = wordNote;
-		if (!id) return;
-		const result = toggleMelisma(doc.pairings, versePlace.reach(id, eventIds), id);
-		pushUndo({
-			kind: 'text',
-			key: result.set ? 'loupe.undo.melisma' : 'loupe.undo.melismaOff',
-		});
-		doc.pairings = result.map;
+	/** A note taken on the page: by a tap, or with the keyboard, where Enter opens the Loupe. */
+	function handleNotePick(eventId: string, open = false): void {
+		takeNote(eventId);
+		if (open && loupeAvailable) loupeOpen = true;
 	}
-
-	/** Whether the taken note already carries the mark, for the toggle's state. */
-	const selectedMelisma = $derived(wordNote ? doc.pairings[wordNote]?.kind === 'melisma' : false);
-
-	/**
-	 * Whether Melisma can act at all.
-	 *
-	 * IT NEEDS A TAKEN NOTE and nothing else. In a gap the bar stands between
-	 * two entries and there is no note to sustain, which is the same test every
-	 * other note verb on this surface makes.
-	 */
-	const melismaDisabled = $derived(selectedEventId === null || inGap);
-
-	function handleDockShift(scope: 'end' | 'nextOpen', direction: ShiftDirection): void {
-		const anchor = dockShiftAnchor;
-		if (anchor === null) return;
-		const reach = versePlace.reach(anchor, eventIds), fromIndex = reach.indexOf(anchor); // a shift stays in its verse
-		if (fromIndex === -1) return;
-		const result =
-			scope === 'end'
-				? shiftToEndOfLyric(doc.pairings, reach, fromIndex, direction)
-				: shiftToNextOpenNote(doc.pairings, reach, fromIndex, direction);
-		pushUndo({ kind: 'text', key: 'loupe.undo.lyrics' });
-		doc.pairings = result.map;
-	}
-
-	/* The pills' sentences, composed at render (`stackLabel`). */
-	const undoLabel = $derived(stackLabel(undoHistory.undoStack, (key) => t(key, language)));
-	const redoLabel = $derived(stackLabel(undoHistory.redoStack, (key) => t(key, language)));
 
 	function handlePageTap(e: MouseEvent): void {
 		if (!loupeAvailable) return;
@@ -1171,9 +529,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			return;
 		}
 		const id = entryTapped(e, swipe.onSurface, swipe.tapPoint(e));
-		if (!id) return;
-		setCursor({ kind: 'entry', id: versePlace.take(id) });
-		loupeOpen = true;
+		if (id) handleNotePick(id, true);
+	}
+
+	/** A tap between two notes in the Loupe, in the bar it shows. */
+	function handleLoupePickGap(after: string | null): void {
+		setCursor({ kind: 'gap', after, ...(heldMeasureIndex !== null ? { measureIndex: heldMeasureIndex } : {}) });
 	}
 
 	function dismissLoupe(): void {
@@ -1183,141 +544,92 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		stopHold();
 	}
 
-	/* SWIPE DOWN, from anywhere on either, sends both away together (`loupe-swipe.svelte.ts`, moved out of this file in row 181 step 6, with the pointer count a pinch on the print strip needs). */
 	const swipe = new LoupeSwipe({ phone: () => isPhone, open: () => loupeOpen, dismiss: () => dismissLoupe() });
 
-	/* The loupe cannot stand without something to hold: leaving the score document
-	   or the selection closes it. Leaving the score document drops the selection
-	   too, or the arrow keys stay claimed on every page and a ring waits on MELODY. */
+	$effect(() => {
+		if (!loupeOpen) loupePanel.reset();
+	});
+	/* The Loupe holds a note, so it closes without one. Leaving MELODY lets the note go too, or the arrow keys would stay the Loupe's elsewhere. */
 	$effect(() => {
 		if (!loupeAvailable && cursor) dismissLoupe();
 		else if (!cursor) loupeOpen = false;
 	});
-
-	/* ONE SURFACE AT A TIME. Ruled by Dann 2026-08-26 on the deploy walk:
-	   opening the drawer sends the loupe and the dock away, in the same one
-	   motion they leave by any other route.
-
-	   THE DRAWER AND THE DOCK ARE SIBLINGS, and the schematic's own answer to
-	   where the surface lives says only one of the two is open at a time. On a
-	   phone the drawer covers the whole screen, so without this the singer met
-	   three surfaces stacked on one another with the page under all of them.
-
-	   IT COSTS THE SELECTION, and that is the ruling rather than an oversight:
-	   this is the same leave the chevron performs, so the drawer's own
-	   correction station arrives idle.
-
-	   IT IS A PHONE RULE, and slice 4 says so out loud. On a phone the drawer
-	   covers the whole screen and three surfaces would stack; on a desk it is a
-	   side panel the loupe stands clear of by geometry, and both are meant to
-	   be up at once. MEASURED: without this gate the desktop loupe was
-	   dismissed the instant it rose, because a desk arrives with its drawer
-	   open. */
+	/* On a phone the raised drawer covers the screen, and one thing is open at a time (Dann 2026-08-26). A desk has room for both. */
 	$effect(() => {
 		if (isPhone && drawerRaised && loupeOpen) dismissLoupe();
 	});
 
-	// Markup engraving geometry: the fixed stave target (Kimi Q2, 2026-07-15).
-	// No user control; the Appendix-derived defaults are the product, and the
-	// renderer reads them as a constant. Kept as state for MarkupPane.
-	let engraving = $state<EngravingValues>({ ...ENGRAVING_DEFAULTS });
-	// THE Q3 RENDER COUNTER IS GONE, N.114b item 8. `scoreRenders`,
-	// `wizardCollapsed`, `renderCountedFor` and `handleScoreRendered` existed
-	// only to collapse the calibration wizard once a score had rendered, and
-	// the wizard has no collapse any more. `MarkupPane`'s `onrendered`
-	// prop STAYS: it is that component's own optional report and removing it
-	// is a wider ship than this ruling asks for. Nothing binds it now.
-
-	/* THE LOUPE'S INVALIDATION TOKEN, and the walk finding on `c574cf8` is what
-	   it is for.
-
-	   THE LOUPE CLONES THE PAGE'S OWN SVG (`Loupe.svelte`'s own doc: "a view
-	   transform, not a second renderer"), and re-clones when this changes. It
-	   used to be handed `correctedScore`, which is derived from the ingested
-	   score and the note corrections and NEVER READS `doc.pairings`. So seating
-	   a syllable from inside the loupe rebuilt the page behind it and left the
-	   loupe drawing the cell that had just moved, until it was dismissed and
-	   raised again. RULED BY DANN 2026-09-04: a change made from the dock must
-	   be reflected in the loupe at once.
-
-	   THE FIX IS AT THE SEAM, not a forced reopen: the pane reports every
-	   rebuild of its own SVG through `onpagesdrawn`, and this counts them. A
-	   token that says "the page was redrawn" cannot go stale for a fourth
-	   reason, which a list of the values that redraw it can and did. */
+	/* The Loupe draws from what MELODY last drew, and draws again when MELODY does. The function has one identity, because MELODY reads it inside
+	   the effect that calls it, and a new one on every render would never end. */
 	let pageRevision = $state(0);
-	/* N.153 stage 2: what the loupe will render a measure from. Raw, because it
-	   is a snapshot handed over whole and never mutated. Nothing reads it yet. */
 	let loupeBundle = $state.raw<LoupeRenderBundle | null>(null);
-	const verseBundle = $derived(bundleForVerse(loupeBundle, versePlace.place));
-	/* A FUNCTION DECLARATION, NOT AN INLINE ARROW. An arrow here is a new
-	   identity on every render of this file, and the pane reads this prop inside
-	   the effect that reports the rebuild, so a fresh identity would re-run that
-	   effect, bump this counter, and re-render: an unbounded loop, which is what
-	   `effect_update_depth_exceeded` was on the first build of this fix. The
-	   pane also calls it untracked; both ends are closed on purpose. */
 	function handlePagesDrawn(bundle: LoupeRenderBundle | null): void {
 		loupeBundle = bundle;
 		pageRevision += 1;
 	}
-	let updateDismissed = $state(false), updateOffline = $state(false);
-	onMount(() => startUpdateChecks({ check: updated.check, win: window, doc: document }));
-	// Active heading for TOC sync
-	let activeHeadingId = $state<string | null>(null);
-	// Tab transition animation
-	// Markup (id 'markup' since N.174 D.1) sits adjacent to Text; the
-	// slide-direction order matches the visible tab order (Dann, 2026-07-12).
-	// N.127: Insights is the pair's third member, so it slides between the
-	// marked score and Learn, in the order the desk head draws them.
-	const TAB_ORDER: TabId[] = ['text', 'markup', 'insights', 'learn', 'guide'];
-	let tabTransitionClass = $state('');
-	// Mobile awareness. A WIDTH test, which on a phone is also the portrait
-	// test: 390 by 844 is under the breakpoint and 844 by 390 is over it, so
-	// rotation switches the mode exactly as Dann's rotation ruling says.
-	let isMobile = $state(false);
-	let mainContentEl: HTMLElement | undefined = $state(undefined);
 
-	/* ── Portrait C: the page and the aid (ruled by Dann 2026-08-18) ──
-	   The arrival view is the page. `Read` swaps in the aid, `The page`
-	   swaps it back. Both stay mounted: the page has to survive the swap or
-	   printing from the aid would emit nothing, and remounting it would
-	   re-measure the title header from zero and re-paginate the document
-	   under the singer. */
+	/* ── The page and the reading view, in the phone's layout ── */
+
+	/* Both stay on the stage. The page must be there to be printed, and drawing it again would measure and break it anew. Each keeps its place. */
 	let portraitView = $state<'page' | 'aid'>('page');
-	/* One scroll position each, so neither view loses the singer's place. */
-	let pageScrollTop = 0;
-	let aidScrollTop = 0;
+	const scrollTops = { page: 0, aid: 0 };
 
 	async function showPortraitView(next: 'page' | 'aid') {
 		if (next === portraitView) return;
-		if (mainContentEl) {
-			if (portraitView === 'page') pageScrollTop = mainContentEl.scrollTop;
-			else aidScrollTop = mainContentEl.scrollTop;
-		}
+		if (mainContentEl) scrollTops[portraitView] = mainContentEl.scrollTop;
 		portraitView = next;
 		await tick();
-		if (mainContentEl) {
-			mainContentEl.scrollTop = next === 'page' ? pageScrollTop : aidScrollTop;
-		}
+		if (mainContentEl) mainContentEl.scrollTop = scrollTops[next];
 	}
 
-	/* Leaving portrait, or leaving Transcription, returns to the page. The aid
-	   is a portrait reading of the transcription and has no meaning anywhere
-	   else, and a singer who rotates back should meet the artefact. */
-	/* Lane 148 fix 2 and lane 158: on a phone held upright TEXT opens in the reading view; the singer's choice is kept (`reading-view.svelte.ts`). */
 	const readingView = new ReadingViewChoice();
-	const chooseView = (next: 'page' | 'aid') => { readingView.choose(next, isPhone && phonePortrait, localStorage); void showPortraitView(next); };
-	$effect(() => { portraitView = readingView.view(isMobile && destination === 'studio' && studioDocument === 'text', isPhone && phonePortrait, effectiveLines.length > 0); });
-	/* Lane 148 fixes 1 and 3: a real paste closes CONTROLS (`arrival-close.svelte.ts`); the first success lets the install banner rise. */
-	let firstSuccess = $state(false), seenPastes = 0;
-	function stepAside() { if (closesDrawer(isMobile, drawerRaised)) { drawerRaised = false; void tick().then(() => mainContentEl?.focus({ preventScroll: true })); } }
-	function succeeded() { if (!firstSuccess) { recordFirstSuccess(localStorage, new Date()); firstSuccess = true; } }
-	$effect(() => { if (arrivals.pastes !== seenPastes) { seenPastes = arrivals.pastes; untrack(stepAside); } });
-	$effect(() => { if (effectiveLines.length > 0) untrack(succeeded); });
-	/* Lane 148 fix 5: the raised drawer is one history entry, so Back lowers it; every other close consumes it (`reading-screens.svelte.ts`). */
+	function chooseView(next: 'page' | 'aid') {
+		readingView.choose(next, isPhone && phonePortrait, localStorage);
+		void showPortraitView(next);
+	}
+	$effect(() => {
+		portraitView = readingView.view(
+			phoneLayout && destination === 'studio' && studioDocument === 'text',
+			isPhone && phonePortrait,
+			effectiveLines.length > 0,
+		);
+	});
+
+	/* ── The first success, and the drawer stepping aside ── */
+
+	/** Something was transcribed or read at least once on this device: the offer to install Ilya waits for it. */
+	let firstSuccess = $state(false);
+	let seenPastes = 0;
+	function succeeded() {
+		if (firstSuccess) return;
+		recordFirstSuccess(localStorage, new Date());
+		firstSuccess = true;
+	}
+	/** The drawer goes down so that the result shows. */
+	function stepAside() {
+		if (!closesDrawer(phoneLayout, drawerRaised)) return;
+		drawerRaised = false;
+		void tick().then(() => mainContentEl?.focus({ preventScroll: true }));
+	}
+	$effect(() => {
+		if (arrivals.pastes === seenPastes) return;
+		seenPastes = arrivals.pastes;
+		untrack(stepAside);
+	});
+	$effect(() => {
+		if (effectiveLines.length > 0) untrack(succeeded);
+	});
+	/* The raised drawer is one entry in the browser's history, so Back lowers it. */
 	let drawerEntry = false;
-	$effect(() => { const up = drawerRaised && isMobile; if (up !== drawerEntry) { drawerEntry = up; untrack(up ? pushDrawerEntry : consumeDrawerEntry); } });
-	// Song metadata: `doc.metadata`, N.67 step 0.
-	// Notation preferences -- persisted to localStorage
+	$effect(() => {
+		const up = drawerRaised && phoneLayout;
+		if (up === drawerEntry) return;
+		drawerEntry = up;
+		untrack(up ? pushDrawerEntry : consumeDrawerEntry);
+	});
+
+	/* ── What the singer sees of the words ── */
+
 	let notationPrefs = $state<NotationPreferences>({
 		reducedVowel: false,
 		shcha: false,
@@ -1325,267 +637,76 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		geminate: false,
 		reconstitution: false,
 	});
-	/* A saved spot mark is the singer's choice; every surface reads the words whose choice differs from the setting now (`spot-choice.ts`). */
-	const spotInverts = $derived(spotInversions(marks.spot, notationPrefs.reconstitution));
-	const lyricsSpotInverts = $derived(spotInversions(lyricsMarks.spot, notationPrefs.reconstitution));
-	// Display preferences
 	let showStressDiacritics = $state(false);
-	let voiceEpoch = $state(0); // Ilya 2027: bumped when an import changes the stored voices, which remounts the voice panel
-	// The open-syllabification choice is `doc.openSyllabification`, N.67 step
-	// 0. Its localStorage key is unchanged, and stays the default for new
-	// songs when step 4 makes songs plural (design §2.2).
-	// Per-word gloss overrides are `doc.glossOverrides`, keyed by
-	// "lineIndex-wordIndex", cleared on every fresh transcription or clear
-	// action, and by per-word reset.
-	//
-	// N.57: `doc.glossAnchors` holds the Cyrillic word each gloss was written
-	// for, same keys. A gloss survives a re-transcription only where that word
-	// is still at that position; otherwise it falls away rather than
-	// re-attaching to whatever moved into the slot.
-	// Breath animation state
-	// viewBreathClass: animates entire app content (language toggle)
-	let viewBreathClass = $state('');
-	function triggerViewBreathCycle(callback: () => void) {
-		viewBreathClass = 'breath-out';
-		setTimeout(() => {
-			callback();
-			viewBreathClass = 'breath-in';
-			setTimeout(() => { viewBreathClass = ''; }, 300);
-		}, 150);
-	}
-	// Derived
-	const showInspector = $derived(chosen.word !== null);
-	// Reading mode means the long-form reading tabs. Markup is a
-	// paper-on-desk gallery like Transcription (Dann's consistency ruling,
-	// 2026-07-12): its page sits exactly where the transcription page
-	// sits, sharing the full 2rem desk padding rather than reading mode's
-	// trimmed 1rem.
-	const isReadingMode = $derived(destination !== 'studio');
-	/* N.73 S3 ship two. THE WIDTH FOLLOWS THE CONSOLE, AND THE CONSOLE IS
-	   STUDIO'S, NOT THE TRANSCRIPTION'S. This read `activeTab === 'text'` (the id was
-	   `transcription` until N.174 D.1), which was true while the two Studio documents had two drawers. S2 gave
-	   them one: `RootPanel` and its Word Console render on BOTH documents, so a
-	   word selected on the transcription is still shown on the marked score,
-	   and the old expression narrowed the drawer back to 520 with the widened
-	   word still in it. That contradicted S2's own invariant, "nothing in the
-	   drawer appears, disappears, or moves when the singer flips the pair."
-	   The guard on `destination` is still needed: Learn and Guide draw no
-	   console, and a word selected before the singer left Studio must not
-	   widen a reading drawer. MEASURED both ways; the numbers are in the
-	   ship-two memo. */
-	const drawerWidth = $derived(
-		destination === 'studio' && chosen.word ? calculateDrawerWidth(chosen.word, innerWidth.current) : DRAWER_WIDTH
-	);
-	/* WHAT THE LOUPE MUST STAND CLEAR OF, on each modality.
+	/** The words whose own choice of reduced or full vowels differs from the setting, in the shown text and in Lyrics. */
+	const spotInverts = $derived(spotInversions(shown.marks.spot, notationPrefs.reconstitution));
+	const lyricsSpotInverts = $derived(spotInversions(doc.lyricsMarks.spot, notationPrefs.reconstitution));
 
-	   On a phone, the dock: the bottom edge in portrait, the left edge in
-	   landscape. On a desk, the OPEN DRAWER, which the brief names: the loupe
-	   never overlaps it. A collapsed drawer takes nothing and the loupe has the
-	   whole desk. Declared here rather than beside the loupe's other state
-	   because `drawerWidth` is, and a derivation cannot read a const above it. */
-	/* N.108 increment 1a. `drawerCollapsed ? 0 : drawerWidth` became
-	   `isMobile ? 0 : drawerWidth`, and the change is the ruling: the desk's
-	   drawer is always present, so there is no collapsed case left to give the
-	   loupe the whole desk. In the PHONE'S LAYOUT the drawer is an overlay
-	   that covers everything, so the loupe stands clear of nothing; the
-	   `isPhone` branch above it is untouched and still carries the dock's
-	   ruled 380 in landscape. */
-	const loupeInset = $derived(
-		isPhone ? 0 : isMobile ? 0 : drawerWidth,
-	);
-
-	const hasResults = $derived(textLines.length > 0);
-	/**
-	 * N.73 S2. ONE Print button, in the Transcription drawer's button row,
-	 * guarded by whichever document is on the desk. Both expressions are the
-	 * ones the two buttons carried before the drawers merged, verbatim:
-	 * the transcription is printable once it has been transcribed, and the
-	 * marked score once a score is ingested or a formant exists. Nothing new
-	 * is invented, and neither behaviour is lost.
-	 */
-	/**
-	 * Whether the active voice holds a reading the app may use (closing polish
-	 * lane, 2026-11-12). `usableReadingCount` in `profileStore.ts` counts the
-	 * sung readings (`isSung`, lane 66), so the voice anchor's
-	 * button and the Voice band's count give one answer. The wizard's opening
-	 * phase keeps `hasAnyReadings`, the wider test, on purpose. The Print guard
-	 * this once served is gone (the note below).
-	 */
-	/* `printDisabled` IS GONE, N.65, Dann's ruling of 2026-08-21. It read
-	   `studioDocument === 'markup' ? !ingestedScore && !voiceCalibrated
-	   : !hasResults` (the id was `shane` until N.174 D.1), and it guarded a Print button inside the drawer. Print
-	   sits under the sheet now and IT IS ALWAYS LIVE ON TRANSCRIPTION AND
-	   MARKED SCORE: no disabled state, no greying. `voiceCalibrated` is gone
-	   with the voice anchor (N.203 lane 60); the pane reads `usableReadingCount`. */
-	/**
-	 * N.114b item 8 emptied this of everything but the flag. It used to expand
-	 * the wizard first, because the Q3 collapse could leave a takeover opening
-	 * onto a one-line header: a ritual with its own ritual hidden. There is no
-	 * collapse to undo now, so the takeover simply opens.
-	 */
-	const wordCount = $derived(
-		textLines.reduce((sum, l) => sum + l.words.length, 0)
-	);
-
-	/* Each closed band's state line (Dann 2026-09-10). `bandState.ts` words them; every count they take is already here, and INPUT's line and its
-	   receipt show the one line count. */
-	const poemLineCount = $derived(verseLineCount(shownPoem));
-
-	const pieceStateText = $derived(pieceStateLine(doc.metadata.title, doc.metadata.composer, language));
-
-	const inputStateText = $derived(
-		inputStateLine(
-			poemLineCount,
-			hasResults ? wordCount : 0,
-			placedSlotCount,
-			slotQueue.length,
-			ingestedScore !== null,
-			language,
-		)
-	);
-
-	/* N.115 increment 3: the phrase moved from the deleted Text fold to the
-	   Notation station's own header row, and the builder was renamed with it.
-	   The seven values are unchanged and still live here. */
-	const notationStateText = $derived(
-		notationStateLine(
-			{
-				reducedVowel: notationPrefs.reducedVowel,
-				geminate: notationPrefs.geminate,
-				shcha: notationPrefs.shcha,
-				palatalNasal: notationPrefs.palatalNasal,
-				reconstitution: notationPrefs.reconstitution,
-				showStressDiacritics,
-				openSyllabification: doc.openSyllabification,
-			},
-			language,
-		)
-	);
-
-	/* VOICE SAYS NOTHING BEHIND THE WALL. Its line is the voice, which is
-	   score-capability state, so a wall-closed build shows the band and
-	   nothing under it, which is the same answer an empty song gets. */
-	const scoreStateText = $derived(
-		INCLUDE_MARKUP_INSIGHTS
-			? scoreStateLine(
-					voice.name,
-					usableReadingCount(voice.formants),
-					VOWELS.length,
-					language,
-				)
-			: ''
-	);
-	// Apply open syllabification as a display-time transform (no pipeline re-run).
-	// Per-word syllable overrides take precedence when present. Always runs: with neither, it keeps a long consonant whole in
-	// the later syllable (lane 161, Dann 2026-12-16, `geminate-letters.ts`).
-	const effectiveLines = $derived(applyOpenSyllabificationToLines(textLines, marks.syllables, doc.openSyllabification));
-	/* ROW 179: what each word shows in the shown language: the song's edit, else the dictionary, else the personal glossary (`glossFor`, `text/gloss-edit.ts`, `text/glossary.ts`); the readers below take it. */ const glossary = new GlossaryStore(); const shownGlosses = $derived(resolvedGlosses(effectiveLines, shownEdits, language, glossary));
-	/* N.159. WHAT EACH SEATED NOTE DRAWS on Score markup and in Insights,
-	   worked out fresh from the live poem under Reconstitution, Open
-	   syllables, a spot reconstitution, and a moved boundary, so the score
-	   obeys the switches the moment Transcription does. It composes over
-	   `shownPairings` and is never written back: `doc.pairings` stays the
-	   singer's record, and nothing derived is stored (CONTRACT s6).
-
-	   It takes RAW `lines`, NEVER `effectiveLines` above. `drawPairings`
-	   re-cuts the engine's syllables itself, once; feeding it the display
-	   transform is the double slice N.10 ruled out. Declared here, below the
-	   switch state it reads, rather than beside `shownPairings`. */
+	/** The shown lines with their syllables as they print: the singer's own division of a word, the open-syllable setting, long consonants whole. */
+	const effectiveLines = $derived(applyOpenSyllabificationToLines(shown.lines, shown.marks.syllables, doc.openSyllabification));
+	const glossary = new GlossaryStore();
+	const shownGlosses = $derived(resolvedGlosses(effectiveLines, shown.glosses, language, glossary));
+	/** What each placed syllable draws in MELODY and INSIGHTS. `drawPairings` divides the words itself, so it takes them as they were transcribed. */
 	const drawnUnderlay = $derived(
-		drawPairings(shownPairings, lines, {
+		drawPairings(placements.shown, transcriber.lines, {
 			openSyllabification: doc.openSyllabification,
 			reconstitution: notationPrefs.reconstitution,
 			spotReconstitution: lyricsSpotInverts,
-			syllableOverrides: lyricsMarks.syllables,
+			syllableOverrides: doc.lyricsMarks.syllables,
 		}),
 	);
-	/** What belongs to the words on the page and not to the song: the chosen word, the taken note, and Lyrics' marks. */
-	function forgetWords() {
-		chosen.word = null;
-		setCursor(null);
-		lyricsMarks.clear();
-	}
-	function handleClear() {
-		doc.inputText = '';
-		transcriber.forget();
-		forgetWords();
-		doc.glossOverrides = new Map();
-		doc.glossAnchors = new Map();
-		// The document writes the cleared poem and the cleared glosses itself.
-		// Clearing used to REMOVE the gloss key and write an empty poem; it now
-		// writes an empty list and an empty poem, which restores identically.
-	}
-	/**
-	 * CLEAR ON THE SCORE'S RECEIPT (N.108 increment 2).
-	 *
-	 * The poem's Clear and this one cannot reach each other's material, which
-	 * is the ruling the build brief states as a gate: "Clear on one kind leaves
-	 * the other." `handleClear` above touches `doc.inputText`, the lines and
-	 * the glosses; this touches the score and the two things that only exist
-	 * because of one.
-	 *
-	 * THE PLACEMENTS SURVIVE, and `SongDocument.detachSource` carries the
-	 * reasoning: N.68 keys them positionally and only the singer destroys them,
-	 * on purpose. Putting the same score back brings them with it.
-	 *
-	 * `restoreSource` IS CLEARED TOO, because it is what the uploader re-ingests
-	 * on a remount. Left standing, a song switch away and back would bring the
-	 * cleared score home again.
-	 */
-	function handleClearScore(): void {
-		arrival.clear();
-		restoreSource = null;
-		doc.detachSource();
-		/* THE HEADER FIELDS GO WITH THE SCORE. RULED BY DANN 2026-09-03 on his
-		   walk of increment 2: Clear on the score empties every Metadata field
-		   still tagged "from score" and leaves the singer's own alone.
 
-		   `clearScoreFilled` IS THE RULE ALREADY WRITTEN, not a second copy of
-		   it. It is what an arriving score calls through `onScoreIngested` to
-		   drop the last score's identity, its transitions are covered by
-		   `metadata-provenance.test.ts`, and the Q1 refinement (Kimi,
-		   2026-07-13) is what makes it safe here: a tag fades on the field's
-		   first hand edit, so a field the singer has touched is not tagged and
-		   is not reached. A field they filled from blank was never tagged
-		   either.
+	/** The drawer widens for a long word, wherever in the three studio tabs the singer is, and not for the reading tabs, which show no word. */
+	const drawerWidth = $derived(destination === 'studio' && chosen.word ? calculateDrawerWidth(chosen.word, innerWidth.current) : DRAWER_WIDTH);
 
-		   IT ANSWERS THE SAME FAULT E.23 FOUND, from the other end. A score
-		   that arrives clears what the last one filled, so a printed page
-		   cannot name the wrong work; until now a score that LEFT cleared
-		   nothing, so the drawer and the page header kept the departed score's
-		   title and composer, still wearing a badge naming a file that is no
-		   longer here. */
-		commitMetadataState(
-			clearScoreFilled({ metadata: doc.metadata, fromScore: doc.fromScoreFields }),
-		);
-	}
+	/* Each closed band of the drawer says what it holds (Dann 2026-09-10). `bandState.ts` words them. */
+	const hasResults = $derived(shown.lines.length > 0);
+	const wordCount = $derived(shown.lines.reduce((sum, line) => sum + line.words.length, 0));
+	const poemLineCount = $derived(verseLineCount(shown.lyrics));
+	const pieceStateText = $derived(pieceStateLine(doc.metadata.title, doc.metadata.composer, language));
+	const inputStateText = $derived(
+		inputStateLine(poemLineCount, wordCount, placements.placedCount, placements.slots.length, ingestedScore !== null, language),
+	);
+	const notationStateText = $derived(
+		notationStateLine({ ...notationPrefs, showStressDiacritics, openSyllabification: doc.openSyllabification }, language),
+	);
+	const scoreStateText = $derived(
+		INCLUDE_MARKUP_INSIGHTS ? scoreStateLine(voice.name, usableReadingCount(voice.formants), VOWELS.length, language) : '',
+	);
+	/** A blank song that is not stored is not counted until it has words or a score. */
+	const repertoireStateText = $derived.by(() => {
+		const holdsWork = shown.hasLyrics || shown.hasPoem || doc.source != null;
+		return repertoireStateLine(repertoireCount(songRows.length, shelf.holdsOpenSong, holdsWork), language);
+	});
+	/** The chosen word and its IPA as the page shows it, else how many words on the page ask to be verified. */
+	const analysisStateText = $derived.by(() => {
+		const { word } = chosen;
+		const ipa = word && shownIpaAt(effectiveLines, word.lineIndex, word.wordIndex, notationPrefs, spotInverts);
+		return analysisStateLine(word, ipa, countVerifyWords(effectiveLines), language);
+	});
 
-	$effect(() => syncPageTitle(doc, activeTab, language)); // row 137: the tab's title is the page's name (page-name.ts)
 	function handleWordClick(word: WordStackData) {
 		chosen.word = word;
-		/* Raise the drawer when a word is clicked, so the Analysis station has
-		   somewhere to appear. PHONE ONLY: on the desk it is already up, and
-		   `drawerRaised` is not read there. This is the same behaviour the
-		   collapsed drawer had, under the state that replaced it. */
-		if (isMobile) drawerRaised = true;
-		/* N.201: a tap OPENS ANALYSIS IN VIEW (ratified 2026-10-31, built now).
-		   `reveal` shuts the other bands on a phone and nothing on a desk, and
-		   leaves ANALYSIS open on a second tap; the counter asks the Drawer to
-		   scroll (`Drawer.svelte`, `revealScrollTop`). */
+		if (phoneLayout) drawerRaised = true;
 		sections.reveal(BAND_IDS.analysis);
 		doors.scrollTo('');
-		// Switch to Transcription if clicking a word from another surface
-		if (destination !== 'studio' || studioDocument !== 'text') {
-			destination = 'studio';
-			studioDocument = 'text';
-			remember(ACTIVE_TAB_KEY, 'text');
-		}
 	}
+
 	function handleNotationChange(prefs: NotationPreferences) {
 		notationPrefs = prefs;
 		remember(NOTATION_PREFS_KEY, JSON.stringify(prefs));
 	}
-	/** The IPA preferences as this device stores them: read at boot, and again after an import brings them in. */
+	function handleStressDiacriticsChange(value: boolean) {
+		showStressDiacritics = value;
+		remember(STRESS_DIACRITICS_KEY, JSON.stringify(value));
+	}
+	/** The setting takes every word with it, so a word's own division goes. */
+	function handleOpenSyllabificationChange(value: boolean) {
+		doc.openSyllabification = value;
+		doc.lyricsMarks.syllables = new Map();
+		doc.poemMarks.syllables = new Map();
+	}
+	/** The IPA settings that this device stores: read at the start, and again after an import brings them. */
 	function restoreIpaPrefs() {
 		try {
 			const savedPrefs = recall(NOTATION_PREFS_KEY);
@@ -1596,19 +717,65 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			// what is stored is not JSON: the defaults stand
 		}
 	}
-	function handleStressDiacriticsChange(value: boolean) {
-		showStressDiacritics = value;
-		remember(STRESS_DIACRITICS_KEY, JSON.stringify(value));
+
+	/** What belongs to the words on the page and not to the song: the chosen word, the taken note, and Lyrics' marks. */
+	function forgetWords() {
+		chosen.word = null;
+		setCursor(null);
+		doc.lyricsMarks.clear();
 	}
-	function handleOpenSyllabificationChange(value: boolean) {
-		doc.openSyllabification = value;
-		// Spec requirement: toggling global in either direction clears all per-word overrides
-		lyricsMarks.syllables = new Map();
-		poemMarks.syllables = new Map();
+	/** Clears Lyrics. The score, its placements, and Poem stay. */
+	function handleClear() {
+		doc.inputText = '';
+		transcriber.forget();
+		forgetWords();
+		doc.glossOverrides = new Map();
+		doc.glossAnchors = new Map();
 	}
-	poemOffer.attach({ doc: () => doc, library: poemLibrary, put: entry.editPoem, setLyrics: entry.setLyrics, laid: { get: () => entry.lastLaid, set: (v) => (entry.lastLaid = v) }, metadata: { get: () => doc.metadata, set: (m) => handleMetadataChange(m) } });
-	poemJoin.attach(joinDeps({ doc: () => doc, setLyrics: entry.setLyrics, ingested: () => ingestedScore, scoreText: () => scoreText, lines: () => transcriber.lines, pairings: () => doc.pairings, ready: () => !loaderState.isLoading && loaderState.entryCount > 0, hasScan: () => loupePrint.hasScan() }));
-	loupePrint.attach(printDeps({ songId: () => doc.id, ingested: () => ingestedScore, stored: () => restoreSource, line: () => layer.preLine, readingLabel: (l) => layer.readingLabelOfLabel(l), markupOn: INCLUDE_MARKUP_INSIGHTS, show: (id) => { handleTabChange('markup'); if (isPhone) drawerRaised = false; setCursor({ kind: 'entry', id }); loupeOpen = true; } }));
+	/** Clears the score, and the header fields it filled that the singer has not edited (Dann 2026-09-03). The words and the placements stay. */
+	function handleClearScore(): void {
+		arrival.clear();
+		restoreSource = null;
+		doc.detachSource();
+		commitMetadata(clearScoreFilled({ metadata: doc.metadata, fromScore: doc.fromScoreFields }));
+	}
+
+	poemOffer.attach({
+		doc: () => doc,
+		library: poemLibrary,
+		put: entry.editPoem,
+		setLyrics: entry.setLyrics,
+		laid: { get: () => entry.lastLaid, set: (v) => (entry.lastLaid = v) },
+		metadata: { get: () => doc.metadata, set: (m) => handleMetadataChange(m) },
+	});
+	poemJoin.attach(
+		joinDeps({
+			doc: () => doc,
+			setLyrics: entry.setLyrics,
+			ingested: () => ingestedScore,
+			scoreText: () => scoreText,
+			lines: () => transcriber.lines,
+			pairings: () => doc.pairings,
+			ready: () => isDictionaryReady(loaderState),
+			hasScan: () => loupePrint.hasScan(),
+		}),
+	);
+	loupePrint.attach(
+		printDeps({
+			songId: () => doc.id,
+			ingested: () => ingestedScore,
+			stored: () => restoreSource,
+			line: () => layer.preLine,
+			readingLabel: (l) => layer.readingLabelOfLabel(l),
+			markupOn: INCLUDE_MARKUP_INSIGHTS,
+			show(id) {
+				handleTabChange('markup');
+				if (isPhone) drawerRaised = false;
+				setCursor({ kind: 'entry', id });
+				loupeOpen = true;
+			},
+		}),
+	);
 
 	/* Where the music ends a phrase, read from the transcribed text, never from the field, which changes with every key. The words are transcribed
 	   again where that changes, since a phrase's end changes how a word sounds. */
@@ -1618,7 +785,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	$effect(() => {
 		const key = phraseEndsKey(phraseEnds);
 		untrack(() => {
-			if (shouldRerunForPhraseEnds(lastPhraseEndsKey, key, transcriber.text, doc.inputText, lines.length > 0)) {
+			if (shouldRerunForPhraseEnds(lastPhraseEndsKey, key, transcriber.text, doc.inputText, transcriber.lines.length > 0)) {
 				transcriber.run();
 				seats.refresh();
 			}
@@ -1630,7 +797,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		if (isDictionaryReady(loaderState)) untrack(() => transcriber.dictionaryArrived());
 	});
 
-	/* ── Songs: the list, export and import, and what storage has to say ── */
+	/* ── The songs: the list, export and import, and what storage has to say ── */
 
 	let importInputEl = $state<HTMLInputElement | undefined>(undefined);
 	const storage = new StorageNotices(() => doc, opened?.storage);
@@ -1657,7 +824,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		forget: forgetArrivals,
 	});
 	const songRows = $derived(shelf.rows);
-	const songLibrary = $derived(shelf.list);
 
 	const exchange = new SongExchange(library, questions, {
 		doc: () => doc,
@@ -1665,384 +831,198 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		save: saveThroughLink,
 		settingsArrived(kept) {
 			if (kept.glossaryAdded > 0) glossary.reload();
-			if (kept.voicesChanged) voiceEpoch += 1; // the voice panel reads its store once, so it is built again on the new one
+			if (kept.voicesChanged) voiceEpoch += 1;
 			if (kept.ipaApplied) restoreIpaPrefs();
 		},
 		reload: () => location.reload(),
 		added: () => shelf.refresh(),
 	});
 
-	/** REPERTOIRE's closed line. A blank song that is not stored is not counted until it has words or a score (`repertoireCount`). */
-	const repertoireStateText = $derived(
-		repertoireStateLine(repertoireCount(songRows.length, shelf.holdsOpenSong, lyricsHas || poemHas || doc.source != null), language),
-	);
-	/** ANALYSIS's closed line: the chosen word and its IPA as the page shows it, else how many words on the page ask to be verified. */
-	const analysisStateText = $derived(
-		analysisStateLine(
-			chosen.word,
-			chosen.word ? shownIpaAt(effectiveLines, chosen.word.lineIndex, chosen.word.wordIndex, notationPrefs, spotInverts) : null,
-			countVerifyWords(effectiveLines),
-			language,
-		)
-	);
-
-	/* ── N.67 step 2: the source survives ──────────────────────────── */
-
-	// The stored score, handed to the uploader so it can re-ingest it once at
-	// boot. Read from the load result, not from the document: the document
-	// carries the score's provenance, never its bytes.
-	/**
-	 * What the uploader needs to bring a stored score back.
-	 *
-	 * The stored page's clef and key answers are no longer handed on: they were
-	 * the old page reader's (retired 2026-10-27), so the function takes no
-	 * `page`; `SongSource.page` still holds them for older songs.
-	 */
+	/** The stored score, which the uploader reads again once for each song that is opened. The document knows about its file and never holds it. */
 	function restoreFrom(source: SourceBytes | null) {
-		if (!source) return null;
-		return {
-			fileName: source.fileName,
-			bytes: source.bytes,
-			reading: source.reading ?? null,
-		};
+		return source && { fileName: source.fileName, bytes: source.bytes, reading: source.reading ?? null };
 	}
-
-	// N.67 step 4b: STATE, because a switch hands the uploader a different
-	// song's bytes. The uploader is keyed on `doc.id`, so it remounts and its
-	// own restore runs, which is the same path a reload takes and no other.
 	let restoreSource = $state(restoreFrom(opened?.source ?? null));
-
-	/**
-	 * N.108 increment 2. THE UPLOADER INSTANCE, so the one intake can hand it a
-	 * file. It is null with the Markup and Insights wall up, and the call site chains on that.
-	 *
-	 * `$state`, AND THE COMPILER ASKS FOR IT. `svelte-check` raises
-	 * `non_reactive_update` on a plain `let` that a `bind:this` writes, and it
-	 * is describing a real consequence rather than a style: the uploader is
-	 * inside `{#key doc.id}`, so a song switch unmounts and remounts it and this
-	 * binding has to be able to say so. `RootPanel`'s own file input carries the
-	 * same note for the same reason.
-	 */
+	/** It is built again for each song, and is absent where MELODY is left out of the build. */
 	let uploaderEl = $state<ScoreUploader | null>(null);
 
-	/* N.115's `transcribeActs` IS REMOVED, 2026-09-16 (N.145), along with the
-	   Transcribe and fit pill it filled: with no button there is nothing
-	   left to fill or leave a ghost. `uploaderEl` itself stays, still bound
-	   to `ScoreUploader` and still read by `onfile` below for `take()`. */
+	/* ── The song's header ── */
 
-	function handleLanguageChange(lang: Language) {
-		const doSwap = () => {
-			language = lang;
-			remember(LANGUAGE_KEY, lang);
-			// Re-run pipeline to update glosses in the new language
-			if (hasResults && doc.inputText.trim().length > 0) {
-				transcriber.run();
-			}
-		};
-		// If there's content visible, use breath cycle; otherwise swap immediately
-		if (hasResults) {
-			triggerViewBreathCycle(doSwap);
-		} else {
-			doSwap();
-		}
-	}
+	/** The singer's edit: a field they change is no longer marked as the score's. */
 	function handleMetadataChange(meta: SongMetadata) {
-		// A "from score" tag fades on the field's first edit (Kimi's Q1
-		// refinement, 2026-07-13). The callers below set the tags AFTER
-		// calling this, so their own writes do not clear them.
 		const kept = dropTagsForEdits(doc.metadata, meta, doc.fromScoreFields);
-		if (kept !== doc.fromScoreFields) setFromScoreFields(kept);
+		if (kept !== doc.fromScoreFields) doc.fromScoreFields = kept;
 		doc.metadata = meta;
 		nameIfUnnamed();
 	}
-
+	/** The score's: its marks are set after the fields, so this write does not take them off. */
+	function commitMetadata(next: MetadataState) {
+		handleMetadataChange(next.metadata);
+		doc.fromScoreFields = next.fromScore;
+	}
+	function handleRevertToScoreHeader() {
+		const header = ingestedScore?.result.score.workMetadata;
+		if (header) commitMetadata(revertToScoreHeader({ metadata: doc.metadata, fromScore: doc.fromScoreFields }, header));
+	}
 	/**
-	 * Design §2.3 layer 3, called where the singer's material arrives: the
-	 * metadata, whether typed or filled from a score header, and the poem.
-	 *
-	 * Not at creation, because a song made a moment ago has nothing to be named
-	 * after. A name Ilya gave follows the words as they are typed; a name the
-	 * singer chose is theirs. `followName` holds the rule.
+	 * Names a song after its header, its file, or its first words, as they arrive. A name that the singer chose is theirs (`followName`). A song that
+	 * cannot be written is not named.
 	 */
 	function nameIfUnnamed(): void {
-		// N.67 step 6. Naming is a WRITE, and a record that could not be read is
-		// never written to. Without this the page invents a name for a damaged
-		// song on the singer's first keystroke and nothing can ever store it.
 		if (doc.readOnly) return;
-		const named = followName({ ...doc.toRecord(), source: doc.source }, shelf.songs); // walk 5: the live source; toRecord's is the last save's, null on a new song
+		const named = followName({ ...doc.toRecord(), source: doc.source }, shelf.songs); // `toRecord` gives the file as last saved
 		if (named) Object.assign(doc, { name: named.name, namedBy: named });
 	}
 
-	// ── §A.6 metadata provenance ──
-	// The transitions live in $lib/metadata-provenance, where vitest can
-	// reach them; the document holds the state and the library persists it.
-	// Kimi's rulings, 2026-07-13, on filling blanks and fading a tag on a
-	// hand edit; Dann's ruling, 2026-08-04, on what a second score does to
-	// the first score's identity.
-	//
-	// The tags are persisted beside the values, in the same record now, so
-	// the provenance can no longer come back without its values or the values
-	// without their provenance.
-	function setFromScoreFields(next: ReadonlySet<MetadataField>) {
-		doc.fromScoreFields = next;
-	}
-
-	function commitMetadataState(next: MetadataState) {
-		handleMetadataChange(next.metadata);
-		setFromScoreFields(next.fromScore);
-	}
-
-	// Kimi's Q2 safety net: restore the header's fields verbatim (fields
-	// the header does not carry are left untouched).
-	function handleRevertToScoreHeader() {
-		const wm = ingestedScore?.result.score.workMetadata;
-		if (!wm) return;
-		commitMetadataState(revertToScoreHeader({ metadata: doc.metadata, fromScore: doc.fromScoreFields }, wm));
-	}
-
-	// Q4 provenance line (Kimi's §A.28 ruling, 2026-07-13): an arranger
-	// detected in the score header surfaces as a small line beneath the
-	// Metadata block — never a drawer field — and is omitted entirely when
-	// absent. The format label names where it was detected; in practice
-	// only MusicXML-parsed scores can carry one (MNX defines no work
-	// metadata anywhere, v38 §A.27).
-	const PROVENANCE_FORMAT_LABELS: Record<IngestedScore['provenance']['format'], string> = {
-		musicxml: 'MusicXML',
-		mnx: 'MNX'
-	};
-	let arrangerProvenance = $derived.by(() => {
-		const s = ingestedScore;
-		const name = s?.result.score.workMetadata?.arranger;
-		if (!s || !name) return null;
-		return `${t('meta.arrAbbr', language)} ${name} · ${t('meta.detectedFrom', language)} ${PROVENANCE_FORMAT_LABELS[s.provenance.format]}`;
+	/** An arranger in the score's header, and the format it was found in. */
+	const arrangerProvenance = $derived.by(() => {
+		const arranger = ingestedScore?.result.score.workMetadata?.arranger;
+		if (!ingestedScore || !arranger) return null;
+		const format = ingestedScore.provenance.format === 'mnx' ? 'MNX' : 'MusicXML';
+		return `${t('meta.arrAbbr', language)} ${arranger} · ${t('meta.detectedFrom', language)} ${format}`;
 	});
-	/* THE PULL'S PRESS, AND THE SWIPE'S. N.108 increment 1a: it writes nothing.
-	   `ilya:drawerCollapsed` is retired with the collapsed state it stored, so
-	   this is the one place in the app that had a save site and lost it. */
-	function handlePullToggle() {
-		drawerRaised = !drawerRaised;
+
+	/* ── The language ── */
+
+	/** The page fades out, changes, and fades in, where there are words to change. */
+	let viewBreathClass = $state('');
+	function breathe(change: () => void) {
+		viewBreathClass = 'breath-out';
+		setTimeout(() => {
+			change();
+			viewBreathClass = 'breath-in';
+			setTimeout(() => (viewBreathClass = ''), 300);
+		}, 150);
 	}
+	function handleLanguageChange(lang: Language) {
+		const change = () => {
+			language = lang;
+			remember(LANGUAGE_KEY, lang);
+			if (hasResults && doc.inputText.trim() !== '') transcriber.run(); // the meanings are in the chosen language
+		};
+		if (hasResults) breathe(change);
+		else change();
+	}
+	/* A screen reader reads the page in the language it names. The served page says English until the device's choice is known. */
+	$effect(() => {
+		document.documentElement.lang = language;
+	});
+
+	/* ── The tabs, and the headings of LEARN and GUIDE ── */
+
+	$effect(() => syncPageTitle(doc, activeTab, language));
+
+	const TAB_ORDER: TabId[] = ['text', 'markup', 'insights', 'learn', 'guide'];
+	/** A tab enters from the side it stands on. The class goes once the slide is over. */
+	let tabTransitionClass = $state('');
 	function handleTabChange(tab: TabId, fromHistory = false) {
 		if (!fromHistory) writeTab({ destination, tab: activeTab }, surfaceFor(tab).destination);
-		const oldIndex = TAB_ORDER.indexOf(activeTab);
-		const newIndex = TAB_ORDER.indexOf(tab);
-		// Compute direction: moving right in tab order → content enters from right
-		const direction = newIndex > oldIndex ? 'tab-enter-from-right' : 'tab-enter-from-left';
-		/* The desk head hands back a wire id, because it draws four names.
-		   `surfaceFor` is what turns it into the two values, and it is the
-		   same function the stored-tab migration uses, so an id chosen by
-		   hand and an id read out of localStorage cannot disagree. */
+		tabTransitionClass = TAB_ORDER.indexOf(tab) > TAB_ORDER.indexOf(activeTab) ? 'tab-enter-from-right' : 'tab-enter-from-left';
 		({ destination, studioDocument } = surfaceFor(tab));
-		tabTransitionClass = direction;
 		remember(ACTIVE_TAB_KEY, tab);
-		// Clear animation class after it completes (175ms + buffer)
-		setTimeout(() => {
-			tabTransitionClass = '';
-		}, 200);
+		setTimeout(() => (tabTransitionClass = ''), 200);
 	}
 
-	/* ── Heading navigation from Drawer TOC ────────────────── */
-
+	/** The heading in view, which the table of contents marks. */
+	let activeHeadingId = $state<string | null>(null);
+	/** LEARN and GUIDE load when they are opened. Each time one is ready, its headings are watched anew. */
+	let readingContentEpoch = $state(0);
 	function handleHeadingNavigate(id: string) {
 		activeHeadingId = id;
 		writeHeading(destination, id);
 		scrollToAnchor(id);
 	}
-
-	/* ── Lazy reading content: readiness signal ──────────── */
-
-	let readingContentEpoch = $state(0);
-
+	/** The address names a heading. An older name is read as its new one, and the address then shows the new one. */
+	function handleHashNavigation() {
+		const saved = window.location.hash.slice(1);
+		const hash = currentGuideAnchor(saved);
+		if (hash !== saved) history.replaceState(null, '', `#${hash}`);
+		if (!hash) return;
+		activeHeadingId = hash;
+		scrollToAnchor(hash);
+	}
 	function handleReadingContentReady() {
 		readingContentEpoch++;
 		handleHashNavigation();
 	}
-
-	/* ── N.40: mirror the language state onto <html lang> ────
-	   app.html:2 hardcodes lang="en" and nothing ever wrote the
-	   attribute afterwards, so a screen reader announced every French
-	   string with English pronunciation rules. It also governs
-	   hyphenation and quote rendering.
-
-	   This tracks `language` itself rather than its three writers (the
-	   initialiser, handleLanguageChange, and the onMount restore), so
-	   no path can miss it.
-
-	   RESIDUAL, stated rather than hidden: the served document is
-	   lang="en" until hydration, because the language is restored from
-	   localStorage on the client and the server cannot know it. */
 	$effect(() => {
-		document.documentElement.lang = language;
+		if (readingArrival.id) activeHeadingId = readingArrival.id;
 	});
-
-	$effect(() => { if (readingArrival.id) activeHeadingId = readingArrival.id; }); // a screen opened by a link or Back
-	/* ── IntersectionObserver for scroll-based active heading ─ */
-
 	$effect(() => {
-		void readingContentEpoch; // re-run when lazy reading content mounts
+		void readingContentEpoch;
 		if (destination === 'studio' || !mainContentEl) return;
-
-		// Collect all heading elements with ids inside main-content
 		const headings = mainContentEl.querySelectorAll('[id^="learn-"], [id^="guide-"]');
 		if (headings.length === 0) return;
-
 		const observer = new IntersectionObserver(
 			(entries) => {
-				// Find the topmost intersecting heading
-				const visible = entries
-					.filter(e => e.isIntersecting)
-					.sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-				if (visible.length > 0) {
-					activeHeadingId = visible[0].target.id;
-				}
+				const [topmost] = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+				if (topmost) activeHeadingId = topmost.target.id;
 			},
-			{
-				root: mainContentEl,
-				rootMargin: '-25% 0px -60% 0px',
-				threshold: 0,
-			}
+			{ root: mainContentEl, rootMargin: '-25% 0px -60% 0px', threshold: 0 },
 		);
-
-		headings.forEach(h => observer.observe(h));
+		headings.forEach((h) => observer.observe(h));
 		return () => observer.disconnect();
 	});
 
-	/* ── Handle URL hash on page load ──────────────────────── */
+	/* ── The start ── */
 
-	function handleHashNavigation() {
-		// An anchor renamed by N.174 D.3 is read as its new id, and the address shows the new one.
-		const saved = window.location.hash.slice(1), hash = currentGuideAnchor(saved);
-		if (hash !== saved) history.replaceState(null, '', `#${hash}`);
-		if (hash) { activeHeadingId = hash; scrollToAnchor(hash); }
-	}
+	let updateDismissed = $state(false);
+	let updateOffline = $state(false);
+	onMount(() => startUpdateChecks({ check: updated.check, win: window, doc: document }));
+
 	onMount(() => {
-		// N.67 step 6. Step 1's storage console line is GONE, not moved: it said
-		// it was there because "the storage COPY is step 6's work", and this is
-		// step 6. What it logged is now drawn, in both languages.
 		storage.boot = bootNotices(
 			{
 				loadFailure: doc.loadFailure,
 				persisted: opened?.storage.persisted ?? null,
-				// A prerender pass has no vault and nothing to have lost.
 				pointer: opened?.pointer ?? { stored: false, found: true, songCount: 0 },
 			},
 			globalStore(),
 		);
-		// N.67 step 4b. The library, read once at boot and refreshed after every
-		// act that changes it. Not awaited into the boot path: a slow list must
-		// not hold up the song the singer is already looking at.
 		void shelf.refresh();
-		// Restore persisted state.
-		//
-		// N.67 step 0: the six per-song keys are NOT read here any more. The
-		// document read them before this component rendered, which is why the
-		// pairings guard flag could be deleted rather than moved. What is left
-		// in this block is the device preferences, which are not a song and do
-		// not move (design §2.2).
-		/* MOBILE DETECTION, AND IT RUNS FIRST NOW. N.108 increment 1 moved it
-		   above the restores from below the dictionary load, because the open
-		   set's migration keeps one station on a phone and has to be told
-		   which display it is on. Nothing about the three measures changed;
-		   only when they are first taken.
 
-		   `sections.exclusive` IS SET ON THE SAME LINE AS `isMobile` AND IN
-		   THE SAME PLACE, which is the point: the drawer's one-station-at-a-
-		   time rule and the layout rule are the same rule, and this function is
-		   its one owner. Ruled 2026-09-02.
-
-		   N.108 INCREMENT 1a MOVED THE THRESHOLD AND NOT THE MEANING. It was
-		   `window.innerWidth < 768`, a round number with no relation to
-		   anything this app draws. It is `isDeskLayout` now (`layout.ts`),
-		   which is the arithmetic Dann's ruling states: the width at which the
-		   520 px drawer and a whole 816 px sheet stop both fitting. That is
-		   1400, and below it "the layout is the phone's", which is why this
-		   one assignment moves the drawer, the sheet's fit, the desk's padding
-		   and the one-station rule together. */
-		function checkMobile() {
-			isMobile = !isDeskLayout(window.innerWidth);
-			sections.exclusive = isMobile;
+		function measureWindow() {
+			phoneLayout = !isDeskLayout(window.innerWidth);
+			sections.exclusive = phoneLayout;
 			isPhone = Math.min(window.innerWidth, window.innerHeight) < 768;
 			phonePortrait = window.innerHeight >= window.innerWidth;
 		}
-		checkMobile();
+		measureWindow(); // before the open bands come back: the phone's layout keeps one of them
 		try {
-			language = firstLanguage(localStorage.getItem(LANGUAGE_KEY), navigator.languages); // lane 148 fix 7: a French browser opens in French; never saved
+			language = firstLanguage(localStorage.getItem(LANGUAGE_KEY), navigator.languages);
 			firstSuccess = pastFirstSuccess(localStorage.getItem(FIRST_SUCCESS_KEY), opened?.pointer.songCount ?? 0);
-			readingView.restore(localStorage); // lane 158
+			readingView.restore(localStorage);
 			restoreIpaPrefs();
-			/* `ilya:drawerCollapsed` is retired (N.108 increment 1a): not read, and not cleared from the singer's device. */
-			/* N.73 S3 ship two, THE STORED-TAB MIGRATION. Every stored value is
-			   named in `restoreSurface`, including the two that mean Studio and
-			   the ones that mean nothing, so a value this build does not know
-			   lands somewhere on purpose rather than by falling through a
-			   four-way string comparison. E.27 §3.4. */
 			({ destination, studioDocument } = restoreSurface(localStorage.getItem(ACTIVE_TAB_KEY)));
-			/* N.65 ship B, §B.4. THE OPEN SET PERSISTS PER DEVICE, under
-			   `ilya:openStations`. An unrecognised or corrupt stored value
-			   falls back to the first-run default and does not throw, which
-			   is the pattern `restoreSurface` above established for
-			   `ilya:activeTab`. NOTATION is never in the stored array, so a
-			   reload always returns it to its ruled collapsed default.
-
-			   N.108 INCREMENT 1: THIS CALL IS ALSO THE MIGRATION, and it is
-			   the only site that writes `ilya:openStations` at boot. It maps
-			   ship B's five ids onto the three-group drawer, drops what has no
-			   successor, keeps one station on a phone, and writes back only
-			   when something changed. `sections.svelte.ts` holds the whole of
-			   that decision; nothing about it is here, because a decision in a
-			   `.svelte` file is a decision no vitest in this repository can
-			   reach.
-
-			   `isMobile` IS ALREADY SET, which is why `checkMobile` moved
-			   above this block. The phone keeps one open station, so the
-			   migration has to know which display it landed on, and reading
-			   the width a second time here would put a second opinion about
-			   the layout rule in the tree. */
-			sections.restore(localStorage.getItem(OPEN_STATIONS_KEY), isMobile);
-			/* N.201 ARRIVAL: a desk opens REPERTOIRE at two or more songs, so the
-			   singer sees the files once; fewer, and the stored set stands (a
-			   first run opens INPUT alone). A phone never does. The list is
-			   still empty here, so the count is the pointer's, read at open. */
-			if (repertoireOpensOnArrival(isMobile, opened?.pointer.songCount ?? 0)) sections.open([BAND_IDS.repertoire]);
+			sections.restore(localStorage.getItem(OPEN_STATIONS_KEY), phoneLayout);
+			if (repertoireOpensOnArrival(phoneLayout, opened?.pointer.songCount ?? 0)) sections.open([BAND_IDS.repertoire]);
 		} catch {
-			// localStorage unavailable
+			// this browser keeps no storage: the defaults stand
 		}
 		shelf.revealUnread();
-		/* N.108-5 (Dann 2026-09-07): at boot, text in the field is transcribed once the dictionary is ready. `loadDictionary` is not awaited, so this
-		   usually returns `wait` and the effect on `loaderState` spends it; a dictionary already in IndexedDB can be ready inside this tick. */
 		transcriber.join('boot');
-		loadDictionary({
-			onStateChange(state) {
-				loaderState = state;
-			}
+		void loadDictionary({ onStateChange: (state) => (loaderState = state) });
+
+		window.addEventListener('resize', measureWindow);
+		const detachHistory = attachAppHistory({
+			destination: () => destination,
+			drawerRaised: () => drawerRaised,
+			lowerDrawer: () => {
+				drawerEntry = false;
+				drawerRaised = false;
+			},
+			showTab: (tab) => handleTabChange(tab, true),
 		});
-		window.addEventListener('resize', checkMobile);
-		const detachHistory = attachAppHistory({ destination: () => destination, drawerRaised: () => drawerRaised, lowerDrawer: () => { drawerEntry = false; drawerRaised = false; }, showTab: (tab) => handleTabChange(tab, true) });
-		// The phone's drawer default is declared (`drawerRaised = false`), not restored. N.108 increment 1a.
 		handleHashNavigation();
 		return () => {
-			window.removeEventListener('resize', checkMobile);
+			window.removeEventListener('resize', measureWindow);
 			detachHistory();
-			/* N.108-5. A pending quiet pause does not outlive the page. */
 			transcriber.cancelPause();
 		};
 	});
 </script>
 
-<!-- N.92. The correction keys, bound at the window because the score is
-     injected SVG with nothing to hang a handler on, the same reason
-     MarkupPane delegates its click. The handler stands down entirely
-     unless a note is selected, and inside any text field, so nothing else in
-     the app loses a key it already had. -->
-<!-- N.92 mobile slice 2. THREE LIVE GESTURES AND NO COLLISION, per the ruled
-     tap grammar: a tap chooses, the browser's own pinch reads, and a swipe
-     down dismisses. Double tap and drag are unassigned, and press-and-hold
-     stays reserved, because the platform trains it for text selection and for
-     context menus and neither belongs here.
 
-     Bound at the window for the reason the correction keys already are: the
-     score is injected SVG with nothing to hang a handler on. Each of the three
-     stands down entirely off a phone. -->
 <svelte:window
 	on:keydown={handleCorrectionKey}
 	on:click={handlePageTap}
@@ -2051,69 +1031,45 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	on:pointercancel={(e) => swipe.cancel(e)}
 />
 
-<!-- N.73 portrait C, ruling 4: THE INTERSTITIAL IS RETIRED. The gate that
-     stood here ("Ilya is designed for desktop / Continue anyway") met every
-     phone visit and is Fable's audit finding F5. A portrait visit now arrives
-     at the fitted page. Nothing replaced it: no residue, no toast, no
-     one-time note, because Dann has never ruled where a residue goes. -->
 <div class="screen-only">
-	<!-- N.115 increment 3, RULED BY DANN 2026-09-10 late: "I hate where they are
-	     placed." UNDO AND REDO LEAVE THIS BAR for the right end of the SCORE
-	     MARKUP band header, and the bar keeps the sigil and the language
-	     toggle. `drawerWidth` goes with them: N.114b added it only so the pair
-	     could stand flush with the drawer's edge. The stack, `pushUndo`, the
-	     two handlers and the Cmd-Z pair are untouched; only the place changed,
-	     and `Drawer` below is given the same two labels and the same two
-	     handlers. -->
-	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} covered={isMobile && drawerRaised} />
-	<!-- The first-visit welcome sheet (cloud-lane-57): portaled to <body>, stands over everything, never prints. Its flag is `ilya:welcomeSeen`. -->
+	<HeaderBar {language} {activeTab} onlanguagechange={handleLanguageChange} covered={phoneLayout && drawerRaised} />
 	<WelcomeSheet {language} onlanguagechange={handleLanguageChange} />
-<!-- N.67 step 5. ONE hidden input serves both tabs' Import controls.
-     `accept` is dropped on mobile for N.70's reason exactly: iOS matches by
-     registered type and knows nothing of `.ilya`, so it would grey out every
-     binder a singer owns, which would make the AirDrop half of the walk
-     impossible.
-
-     N.108 INCREMENT 1a: THE TEST IS `isPhone`, NOT `isMobile`, AND THE
-     BEHAVIOUR IS UNCHANGED BY THE SWAP. `isMobile` used to mean "narrower than
-     768" and now means "the layout is the phone's", which is true on a 1366
-     laptop; leaving this on it would have dropped the filter on a desktop file
-     picker, which is the opposite of what N.70 ruled ("filtered list on
-     desktop, no accept at all on mobile", walked by Dann on his own iPhone).
-     `isPhone` is the smallest-side test and it is true on exactly the devices
-     N.70 was walked on. Increment 2 replaces it with a coarse-pointer test,
-     which the build brief already names. -->
-<input
-	type="file"
-	accept={isPhone ? undefined : '.ilya'}
-	bind:this={importInputEl}
-	class="binder-input" tabindex="-1" aria-hidden="true"
-	onchange={(e) => {
-		const input = e.currentTarget;
-		const file = input.files?.[0];
-		input.value = '';
-		if (file) void exchange.import(file);
-	}}
-/>
-
-<QuestionDialog {questions} />
-
-<InstallPrompt {language} ready={firstSuccess} phone={isPhone && phonePortrait} busy={isMobile && drawerRaised} />
+	<!-- A phone gets no filter: iOS does not know `.ilya` and would grey out every file of the singer's. -->
+	<input
+		type="file"
+		accept={isPhone ? undefined : '.ilya'}
+		bind:this={importInputEl}
+		class="binder-input"
+		tabindex="-1"
+		aria-hidden="true"
+		onchange={(e) => {
+			const input = e.currentTarget;
+			const file = input.files?.[0];
+			input.value = '';
+			if (file) void exchange.import(file);
+		}}
+	/>
+	<QuestionDialog {questions} />
+	<InstallPrompt {language} ready={firstSuccess} phone={isPhone && phonePortrait} busy={phoneLayout && drawerRaised} />
 </div>
-<!-- ONE PAINTED DESK, UNDER THE DRAWER AND THE PAPER BOTH (N.108 increment
-     1a). It carries the tab class now, which `.main-content` below used to
-     carry alone, and the four per-destination surrounds moved up here with it.
+{#snippet scanBanner(key: ScanNoticeKey, arg: string)}
+	{#if !scanBanners.isDismissed(key, arg)}
+		<ScanBanner
+			noticeKey={key}
+			{arg}
+			{language}
+			onbar={(bar) => loupePrint.goto(bar)}
+			ondismiss={() => scanBanners.dismiss(key, arg)}
+		/>
+	{/if}
+{/snippet}
 
-     WHY IT MOVED. Dann ruled the slab away on 2026-09-02 so the three groups
-     float on the desk; that only works if the desk runs under them. Increment
-     1 had the drawer paint its own copy of the surround, and the copy showed
-     the wrong desk under the Score markup document, which is what he saw. Two
-     boxes agreeing by hand is the defect; one box cannot disagree with itself. -->
+<!-- The desk is painted once, under the drawer and the paper. -->
 <div class="app-content tab-{activeTab} {viewBreathClass}">
 	<Drawer
 		width={drawerWidth}
 		raised={drawerRaised}
-		{isMobile}
+		{phoneLayout}
 		{language}
 		{destination}
 		{activeTab}
@@ -2128,191 +1084,114 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		analysisState={analysisStateText}
 		analysisOpenState={verifyCountLine(countVerifyWords(effectiveLines), language)}
 		scoreState={scoreStateText}
-		ontogglepull={handlePullToggle}
+		ontogglepull={() => (drawerRaised = !drawerRaised)}
 		revealRequest={doors.scrollRequest}
 		revealTarget={doors.scrollTarget}
 		gesturesBlocked={loupeOpen}
 		ontabchange={handleTabChange}
 		onheadingnavigate={handleHeadingNavigate}
 	>
-			<!-- METADATA'S BODY (N.108 increment 1). It was `pieceAnchor`, the
-			     drawer's pinned top region; there is no pinned region now and
-			     no station row either. The Piece band carries the affordance,
-			     `Drawer.svelte` draws it, and this is what it opens. The props
-			     are unchanged except the two the header owned. -->
-			{#snippet metadataBody()}
-				<MetadataFields
-					metadata={doc.metadata}
-					{language}
-					onchange={handleMetadataChange}
-					fromScore={doc.fromScoreFields}
-					onrevert={ingestedScore?.result.score.workMetadata ? handleRevertToScoreHeader : undefined}
-				/>
-				{#if arrangerProvenance}
-					<!-- Q4 provenance line (Kimi §A.28): beneath the Metadata block,
-					     never a drawer field, omitted when absent. Clamped to one
-					     line (Dann's ruling, 2026-07-13, on the Gretchen IMSLP-blob
-					     evidence): verbatim, never parsed, but the drawer stays
-					     quiet; title carries the full string on hover. Its rule
-					     travels with it, N.73 S3, for the same reason it travelled
-					     into RootPanel at N.73 S2: Svelte scopes a rule to the
-					     component that authors the markup. -->
-					<p class="markup-provenance" title={arrangerProvenance}>{arrangerProvenance}</p>
-				{/if}
-			{/snippet}
-			<!-- THE CALIBRATION TAKEOVER (N.73 S3 ship one). The wizard MOVED
-			     here from the old shane panel; not one line of it is rewritten. Its
-			     props are the ones it already had, in the order it already had
-			     them. -->
-			{#snippet voiceTakeover()}
-				{#if INCLUDE_MARKUP_INSIGHTS}
-					<div class="takeover-panel">
-					<!-- N.114b item 8: `scoreRenders` and `bind:collapsed` are gone
-					     with the wizard's collapse. The takeover is the ritual's own
-					     surface, so a score rendering on the page behind it has
-					     nothing to ask of it. -->
-					{#key voiceEpoch}<CalibrationWizard
-						{language}
-						takeoverVisible={doors.calibrating}
-						openRequest={doors.request}
-						onComplete={doors.exit}
-						onSeamChange={(s) => (doors.seam = s)}
-						onLeave={doors.left}
-						onVoiceChange={(v) => (voice = v)}
-						onOpenLearnNote={() => {
-							// The sung-[o] glyph's deep link: Learn tab, then the
-							// note's anchor. handleHeadingNavigate already retries
-							// while the lazy Learn content mounts. The takeover is
-							// left first, because Learn is a different destination
-							// and a takeover held open behind it would be waiting
-							// on a drawer the singer is no longer in.
-							doors.exit();
-							handleTabChange('learn');
-							handleHeadingNavigate('learn-u3-note-o');
-						}}
-					/>{/key}
-					</div>
-				{/if}
-			{/snippet}
-			<!-- ═══ REPERTOIRE'S BODY (N.201): the song list, then Export and
-			     import. It was the Piece group's contents; REPERTOIRE is the
-			     first band now. -->
-			{#snippet repertoireGroup()}
-				<RepertoirePanel
-					{language}
-					onexport={() => void exchange.export([doc.id])}
-					onimport={() => importInputEl?.click()}
-					onexportall={() => void exchange.export(songRows.map((row) => row.id), true)} notices={exchange.notices}
-					holdsMore={voice.name !== undefined || glossary.size > 0}
-					{songLibrary}
-					{sections}
-				/>
-			{/snippet}
-			<!-- ═══ THE INPUT GROUP (N.108-5). RULED BY DANN 2026-09-07: the
-			     intake becomes its own group band between Piece and Text,
-			     named INPUT, painted sage like Text, and it "holds the whole
-			     intake frame (field, receipts, Choose a file, the drop hint,
-			     the button) and nothing else."
-
-			     THE WIRING IS THE SAME WIRING. Every prop below was on
-			     `RootPanel` an hour ago and is passed here unchanged, and the
-			     `sourceScore` snippet came across verbatim with its comments.
-			     Nothing about what the intake does changed; only which band it
-			     stands under. -->
-			{#snippet inputGroup()}
-				<IntakePanel
-					inputText={shownPoem}
-					songId={doc.id}
-					poemText={doc.publishedPoem}
-					onpoemedit={entry.editPoem}
-					onclearpoem={entry.clearPoem}
-					poemDerived={derivedPoem !== ''}
-					{loaderState}
-					transcribeError={transcriber.error}
-					{language}
-					oninput={entry.typeLyrics}
-					onflush={() => transcriber.flush()}
-					onclear={handleClear}
-					{wordCount}
-					lineCount={poemLineCount}
-					{hasResults}
-					score={ingestedScore ? { fileName: ingestedScore.fileName } : null}
-					poemFromScore={poemFromScore || derivedPoem !== ''}
-					onfile={(file) => void uploaderEl?.take(file)}
-					onclearscore={handleClearScore}
-					keyRuler={INCLUDE_MARKUP_INSIGHTS ? keyRuler : undefined}
-				>
-					{#snippet sourceScore()}
-						{#if INCLUDE_MARKUP_INSIGHTS}
-							<!-- The drop surface sits directly beneath the textarea it
-							     twins: N.73 S2 made text intake and score intake one
-							     Source region. The EngravingControls panel is removed
-							     and the stave target is fixed (Dann's ruling,
-							     2026-07-15; Kimi Q1 and Q2). -->
-							<!-- N.67 step 4b. KEYED ON THE OPEN SONG. A switch replaces
-							     the document, and this makes the uploader replace itself
-							     with it, so the new song's stored score comes back
-							     through the uploader's OWN restore: the same path a
-							     reload takes, and no second one. -->
-							<!-- N.108 increment 1a. `isMobile={isPhone}`, and the prop
-							     name is the uploader's, not this file's. It feeds
-							     `acceptList`, which is N.70's ruling and not a layout
-							     question; see the binder input above for the whole
-							     reason. -->
-							<!-- N.108 increment 2. `bind:this`, because the one intake
-							     hands files IN: `RootPanel`'s field takes the drop and
-							     the pick and calls `take()` on this instance, which
-							     sniffs and routes. `isMobile` left, because the picker
-							     N.70 governs left with it.
-
-							     THE BINDING IS OPTIONAL-CHAINED AT ITS ONE CALL SITE,
-							     which is not defensive tidying: this component is
-							     behind `INCLUDE_MARKUP_INSIGHTS`, so with the wall up there is
-							     no instance to call and the field's file handlers do
-							     nothing, which is what a walled-off score path should
-							     do. -->
-							{#key doc.id}
-								<ScoreUploader
-									bind:this={uploaderEl}
-									{language}
-									restore={restoreSource}
-									oningested={(ingested, file, origin, scan) => {
-										void arrival.receive(ingested, file, origin, scan);
-										if (origin === 'upload') { succeeded(); stepAside(); } // lane 148 fixes 1 and 3: a read that succeeded
-									}}
-									onreading={(reading) => restoreSource && doc.keepReading(storedWithReading(doc.id, restoreSource, doc.source, reading), reading)}
-									onpoem={(text) => entry.poemPage(text)}
-									{loaderState}
-									{loupeOpen}
-									songId={doc.id}
-								/>
-							{/key}
-							{#if readerNoticeKey(ingestedScore?.result.score.source.origin) && !scanBanners.isDismissed('upload.banner.reader', '')}<ScanBanner noticeKey="upload.banner.reader" arg="" {language} onbar={() => {}} ondismiss={() => scanBanners.dismiss('upload.banner.reader', '')} />{/if}{#if otherLinesKey(ingestedScore?.result.warnings) && !scanBanners.isDismissed('upload.banner.otherLines', '')}<ScanBanner noticeKey="upload.banner.otherLines" arg="" {language} onbar={() => {}} ondismiss={() => scanBanners.dismiss('upload.banner.otherLines', '')} />{/if}{#if arrival.notice}
-									{@const { key, arg } = arrival.notice}
-								<!-- N.55a's courtesy message (Dann, E.47). It lives in the
-								     DRAWER and not on the page because it names the FILE, and
-								     a file name dates a printed study sheet to an export
-								     rather than to a song. Unstyled on purpose for the first
-								     walk. -->
-								{#if !scanBanners.isDismissed(key, arg)}<ScanBanner noticeKey={key} {arg} {language} onbar={(bar) => loupePrint.goto(bar)} ondismiss={() => scanBanners.dismiss(key, arg)} />{/if}
-							{/if}
-						{/if}
-					{/snippet}
-					<!-- N.147, RULED BY DANN 2026-09-17: THE SYLLABLE LINE LEFT
-					     THIS DRAWER ENTIRELY, collapsed row and all. N.114
-					     (2026-09-07, 2026-09-09) had put it here, under the
-					     poem field; his reason for taking it out again is
-					     that two copies of the syllabified text confuse the
-					     singer, and moving between drawer and loupe to place
-					     syllables is inconvenient, worst on a phone. It lives
-					     in the loupe now (`LoupeSyllables.svelte`, rendered by
-					     `Loupe.svelte`), beside the notes it places onto. -->
-				</IntakePanel>
-			{/snippet}
-			<!-- ═══ ANALYSIS'S BODY (N.201): the chosen word's Inspector, then
-			     NOTATION. It moved out of `inputGroup` verbatim. -->
-			{#snippet analysisGroup()}
-				<AnalysisStation {loaderState} {language} {showInspector}>
+		{#snippet metadataBody()}
+			<MetadataFields
+				metadata={doc.metadata}
+				{language}
+				onchange={handleMetadataChange}
+				fromScore={doc.fromScoreFields}
+				onrevert={ingestedScore?.result.score.workMetadata ? handleRevertToScoreHeader : undefined}
+			/>
+			{#if arrangerProvenance}
+				<p class="markup-provenance" title={arrangerProvenance}>{arrangerProvenance}</p>
+			{/if}
+		{/snippet}
+		{#snippet voiceTakeover()}
+			{#if INCLUDE_MARKUP_INSIGHTS}
+				<div class="takeover-panel">
+					{#key voiceEpoch}
+						<CalibrationWizard
+							{language}
+							takeoverVisible={doors.calibrating}
+							openRequest={doors.request}
+							onComplete={doors.exit}
+							onSeamChange={(s) => (doors.seam = s)}
+							onLeave={doors.left}
+							onVoiceChange={(v) => (voice = v)}
+							onOpenLearnNote={() => {
+								doors.exit(); // first, since LEARN has another drawer
+								handleTabChange('learn');
+								handleHeadingNavigate('learn-u3-note-o');
+							}}
+						/>
+					{/key}
+				</div>
+			{/if}
+		{/snippet}
+		{#snippet repertoireGroup()}
+			<RepertoirePanel
+				{language}
+				onexport={() => void exchange.export([doc.id])}
+				onimport={() => importInputEl?.click()}
+				onexportall={() => void exchange.export(songRows.map((row) => row.id), true)}
+				notices={exchange.notices}
+				holdsMore={voice.name !== undefined || glossary.size > 0}
+				songLibrary={shelf.list}
+				{sections}
+			/>
+		{/snippet}
+		{#snippet inputGroup()}
+			<IntakePanel
+				inputText={shown.lyrics}
+				songId={doc.id}
+				poemText={doc.publishedPoem}
+				onpoemedit={entry.editPoem}
+				onclearpoem={entry.clearPoem}
+				poemDerived={shown.lent !== ''}
+				{loaderState}
+				transcribeError={transcriber.error}
+				{language}
+				oninput={entry.typeLyrics}
+				onflush={() => transcriber.flush()}
+				onclear={handleClear}
+				{wordCount}
+				lineCount={poemLineCount}
+				{hasResults}
+				score={ingestedScore ? { fileName: ingestedScore.fileName } : null}
+				poemFromScore={shown.lent !== '' || seats.holdsScoreWords}
+				onfile={(file) => void uploaderEl?.take(file)}
+				onclearscore={handleClearScore}
+				keyRuler={INCLUDE_MARKUP_INSIGHTS ? keyRuler : undefined}
+			>
+				{#snippet sourceScore()}
+					{#if INCLUDE_MARKUP_INSIGHTS}
+						{#key doc.id}
+							<ScoreUploader
+								bind:this={uploaderEl}
+								{language}
+								restore={restoreSource}
+								oningested={(ingested, file, origin, scan) => {
+									void arrival.receive(ingested, file, origin, scan);
+									if (origin === 'upload') {
+										succeeded();
+										stepAside();
+									}
+								}}
+								onreading={(reading) =>
+									restoreSource && doc.keepReading(storedWithReading(doc.id, restoreSource, doc.source, reading), reading)}
+								onpoem={(text) => entry.poemPage(text)}
+								{loaderState}
+								{loupeOpen}
+								songId={doc.id}
+							/>
+						{/key}
+						{@const origin = ingestedScore?.result.score.source.origin}
+						{#if readerNoticeKey(origin)}{@render scanBanner('upload.banner.reader', '')}{/if}
+						{#if otherLinesKey(ingestedScore?.result.warnings)}{@render scanBanner('upload.banner.otherLines', '')}{/if}
+						{#if arrival.notice}{@render scanBanner(arrival.notice.key, arrival.notice.arg)}{/if}
+					{/if}
+				{/snippet}
+			</IntakePanel>
+		{/snippet}
+		{#snippet analysisGroup()}
+			<AnalysisStation {loaderState} {language} showInspector={chosen.word !== null}>
 				{#snippet consoleContent()}
 					{#if chosen.word}
 						{@const wordKey = chosen.key!}
@@ -2322,12 +1201,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 							{notationPrefs}
 							openSyllabification={doc.openSyllabification}
 							{showStressDiacritics}
-							syllableOverride={marks.syllables.get(wordKey) ?? null}
+							syllableOverride={shown.marks.syllables.get(wordKey) ?? null}
 							spotReconstituted={spotInverts.has(wordKey)}
-							rhymeSetAside={marks.rhyme.has(wordKey)}
+							rhymeSetAside={shown.marks.rhyme.has(wordKey)}
 							onrhymetoggle={edits.toggleRhyme}
-							promotedFromClitic={marks.stress.get(wordKey)?.promotedFromClitic ?? false}
-							yoCharToggles={marks.yoOf(wordKey)}
+							promotedFromClitic={shown.marks.stress.get(wordKey)?.promotedFromClitic ?? false}
+							yoCharToggles={shown.marks.yoOf(wordKey)}
 							onspotrecontoggle={edits.toggleSpot}
 							onstressassign={edits.assignStress}
 							onstressrevert={() => edits.assignStress(null)}
@@ -2335,199 +1214,99 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 							onsyllableoverride={(override) => edits.setSyllables(chosen.word!.lineIndex, chosen.word!.wordIndex, override)}
 							onsyllableoverrideclear={() => edits.setSyllables(chosen.word!.lineIndex, chosen.word!.wordIndex, null)}
 							onreset={edits.reset}
-							onreading={edits.chooseReading} glossEdit={shownEdits.get(wordKey)}
-							gloss={shownGlosses.get(wordKey)} {glossary} offerScope={`${doc.id}|${wordKey}`} song={pieceStateText}
+							onreading={edits.chooseReading}
+							glossEdit={shown.glosses.get(wordKey)}
+							gloss={shownGlosses.get(wordKey)}
+							{glossary}
+							offerScope={`${doc.id}|${wordKey}`}
+							song={pieceStateText}
 							onglossoverride={edits.setGloss}
 						/>
 					{/if}
 				{/snippet}
-				</AnalysisStation>
-				<!-- NOTATION (item N.7), at ANALYSIS's foot (Dann, 2026-12-02 20:09): the
-				     analysis stands under the header, and NOTATION opens downward and never
-				     displaces the Inspector. A station, closed on arrival and never stored
-				     open; sage unconditionally (N.73 S3 ship two). -->
-				<NotationFields
-					{notationPrefs}
-					{showStressDiacritics}
-					openSyllabification={doc.openSyllabification}
-					{language}
-					accent="var(--sage)"
-					onnotationchange={handleNotationChange}
-					onstressdiacriticschange={handleStressDiacriticsChange}
-					onopensyllabificationchange={handleOpenSyllabificationChange}
-					expanded={sections.has(STATION_IDS.notation)}
-					onexpandedchange={() => sections.toggle(STATION_IDS.notation)}
-					changed={notationStateText}
-				/>
-			{/snippet}
-			<!-- ═══ THE VOICE GROUP (N.108 increment 1, renamed N.150 from Score
-			     markup; Corrections left it at N.149). It was `shanePanel`, a column of score
-			     work with the voice pinned below it in its own anchor.
-
-			     UNDERLAY IS GONE FROM THIS GROUP, N.114, RULED BY DANN
-			     2026-09-07: the queue and the SABB moved under the poem field,
-			     inside the Input band, where the text they belonged to was.
-			     The station is deleted rather than emptied, and `underlay` is
-			     out of `STATION_IDS` with it, so nothing here can be stored
-			     open. N.147, 2026-09-17, MOVED THE QUEUE AGAIN, out of the
-			     drawer entirely and into the loupe (`LoupeSyllables.svelte`);
-			     the Input band now keeps the source text only.
-
-			     The lyric VERBS never moved: they are in Corrections with the
-			     note they act on, because they render only when a paired note
-			     is selected, and their label and their placed-syllable counter
-			     stay with them. That is where N.65 ship B put the count and
-			     N.114 leaves it there.
-
-			     THE NOTICES SIT WHERE THEY SAT, between Corrections and the
-			     voice, in the order they had. Where a notice belongs in a
-			     three-group map is not ruled, and this ship does not decide it.
-
-			     CORRECTIONS KEEPS TODAY'S GATE: it is drawn only when a score
-			     has been read, which is what the score capability's own wall
-			     already did. -->
-			{#snippet scoreGroup()}
-				{#if INCLUDE_MARKUP_INSIGHTS}
-					<!-- CORRECTIONS ARE NOT IN THE DRAWER. N.149, RULED BY DANN
-					     2026-09-20 12:07: "it was always the plan to migrate
-					     Corrections from the Drawer to the Loup surface. Remove
-					     it." The loupe's Corrections panel (`loupeCorrections`,
-					     below) is the one surface, so the drawer's mount, its
-					     station, and `corrections` in `STATION_IDS` are gone.
-					     The corrected-count sentence went with them, RULED BY
-					     DANN 2026-09-20 12:09: deleted, not relocated.
-					     THIS BAND IS VOICE (N.150) and holds only the Voice
-					     station, so the station's own header retired below and
-					     the band carries the name once. -->
-					<!-- ── VOICE. N.108: the anchor line is inside a station now,
-					     and the station is the last one in Score markup. It was
-					     the drawer's pinned BOTTOM region, one line with its own
-					     lavender rule; the group's band carries that hue one step
-					     down, so the rule of 2026-08-19 survives in the band and
-					     no lavender is lost.
-
-					     THE VOICE STATION ITSELF DOES NOT RETRACT (N.114a, Dann 2026-09-09:
-					     it has nothing to collapse for), so it has no header and no id; the
-					     band carries the name. The wizard is the drawer's one takeover,
-					     rendered from the `voiceTakeover` snippet above, not here.
-
-					     THE PANE AT REST (N.203 lane 60) replaces the anchor: the voice, its
-					     three rows (the voice type and, from lane 61, the two stations), its
-					     sentence, then its doors (`VoicePane.svelte`).
-					     "Recorded" is `usableReadingCount`; the wizard's opening phase uses a
-					     wider test, on purpose. -->
-					<div class="station">
-						<div class="station-body">
-							<VoicePane {language} seam={doors.seam} voiceType={voice.type} usable={usableReadingCount(voice.formants)} core={stableCore(voice.formants)}
-								hasStoredReading={hasAnyReadings(voice.formants)} restWorkedOut={finishEarlyState(voice.formants, voice.type?.voiceType).kind === 'work-out'} synthetic={SYNTHETIC_VOWELS.filter((v) => !isSung(voice.formants[v]))} onopen={doors.voice} {sections} characteristics={voice.characteristics} intake={voice.intake} />
-						</div>
+</AnalysisStation>
+			<NotationFields
+				{notationPrefs}
+				{showStressDiacritics}
+				openSyllabification={doc.openSyllabification}
+				{language}
+				accent="var(--sage)"
+				onnotationchange={handleNotationChange}
+				onstressdiacriticschange={handleStressDiacriticsChange}
+				onopensyllabificationchange={handleOpenSyllabificationChange}
+				expanded={sections.has(STATION_IDS.notation)}
+				onexpandedchange={() => sections.toggle(STATION_IDS.notation)}
+				changed={notationStateText}
+			/>
+		{/snippet}
+		{#snippet scoreGroup()}
+			{#if INCLUDE_MARKUP_INSIGHTS}
+				<div class="station">
+					<div class="station-body">
+						<VoicePane
+							{language}
+							seam={doors.seam}
+							voiceType={voice.type}
+							usable={usableReadingCount(voice.formants)}
+							core={stableCore(voice.formants)}
+							hasStoredReading={hasAnyReadings(voice.formants)}
+							restWorkedOut={finishEarlyState(voice.formants, voice.type?.voiceType).kind === 'work-out'}
+							synthetic={SYNTHETIC_VOWELS.filter((v) => !isSung(voice.formants[v]))}
+							onopen={doors.voice}
+							{sections}
+							characteristics={voice.characteristics}
+							intake={voice.intake}
+						/>
 					</div>
-					<!-- ── THE NOTICES. Unstyled on purpose, as they have always
-					     been, and in the order they had among themselves.
-
-					     THEY ARE LAST IN THE GROUP, which is where they were:
-					     they sat at the foot of `.shane-panel`, and the voice
-					     that followed them was a PINNED anchor outside that
-					     panel, so "after the panel" and "last in the scroll" were
-					     the same place. The voice is a station in this group now,
-					     so keeping them physically before it would move them up.
-					     They keep the position they had.
-
-					     THE ALTERNATIVE WAS MEASURED AND REJECTED: before Voice,
-					     a first-run storage notice with no score read lands
-					     directly under the SCORE MARKUP band, where a station
-					     name belongs, and reads as the group's first entry. Seen
-					     at 430 x 932 on the built site.
-
-					     They are not stations, so they carry the group's inset
-					     themselves rather than borrowing the station box's;
-					     `.group-notices` is that inset and the 6px column
-					     `.shane-panel` used to give them, and nothing else.
-
-					     `binderError` and `binderNotice` LEFT THIS BLOCK (lane 201):
-					     they answer Export and Import, which are in REPERTOIRE, and
-					     while VOICE was closed an import seemed to do nothing. They
-					     stand under those buttons now (`RootPanel.svelte`). -->
-					<div class="group-notices">
-					{#if ingestedScore}
-						<!-- N.97. A correction whose event id no longer resolves after a
-						     re-read did not land, and a correction that fails to land must
-						     never fail silently. The DRAWER says so and the paper carries no
-						     mark, which is E.47's strike applied here. Kept verbatim from the
-						     palette this re-cut replaces. -->
-						{#if orphanCount > 0}
-							<p>
-								{fillSlots(t('notation.orphans', language), [orphanCount])}
-							</p>
-						{/if}
-					{/if}
-					{#if seats.orphaned > 0}
-						<!-- N.67 step 3. Reported, not acted on: the placements are
-						     KEPT and this only says how many have no note to sit on in
-						     the score just uploaded. Twins the drift surface in
-						     restraint, and unstyled on purpose like its neighbours. -->
-						<p>
-							{fillSlots(t('station.orphaned', language), [seats.orphaned])}
-						</p>
-					{/if}
-					<!-- START PLACEMENT OVER LEFT THIS BLOCK, N.114b item 3, RULED BY
-					     DANN 2026-09-10, for `IntakePanel`'s syllable row, beside the
-					     count it reset. N.147, 2026-09-17, DELETED THAT ROW WITH THE
-					     REST OF THE DRAWER'S SYLLABLE LINE, and named no new home for
-					     the pill. N.179 (2026-10-02) RETIRED `handleStartPlacementOver`:
-					     Clear placements and Place from here, a row under the loupe's
-					     tray (`LoupePlacementRow.svelte`), cover it. Whole-piece Clear,
-					     then Place from here on the first note. -->
-					<!-- R5, N.27: no save site is silent. N.67 step 0 made this the
-					     WHOLE song's report rather than the pairing map's alone, and
-					     N.67 step 6 finalized what it says: quota with its figures,
-					     eviction, no storage at all, the partial-loss oddity, an
-					     unreadable record, and a record from a newer Ilya. WHICH
-					     sentences and in WHAT ORDER is `notices.ts`, where a gate can
-					     reach it. Unstyled on purpose, matching its neighbours. -->
-					{#each storageLines.quiet as line}
-						<p>{fillNotice(t(line.key, language), line.args)}</p>
-					{/each}
-					</div>
-				{/if}
-			{/snippet}
+				</div>
+				<div class="group-notices">
+					{#if ingestedScore && orphanCount > 0}<p>{fillSlots(t('notation.orphans', language), [orphanCount])}</p>{/if}
+					{#if seats.orphaned > 0}<p>{fillSlots(t('station.orphaned', language), [seats.orphaned])}</p>{/if}
+					{#each storageLines.quiet as line}<p>{fillNotice(t(line.key, language), line.args)}</p>{/each}
+				</div>
+			{/if}
+		{/snippet}
 	</Drawer>
 	<main
 		class="main-content tab-{activeTab} {tabTransitionClass}"
-		class:reading-mode={isReadingMode}
+		class:reading-mode={destination !== 'studio'}
 		class:loupe-up={loupeOpen}
 		bind:this={mainContentEl}
 		tabindex="0"
-		inert={isMobile && drawerRaised}
-	><!-- Lane 178 (VoiceOver walk, 2026-12-21): the raised drawer covers the whole paper, so the paper leaves the tab order while it is covered; a keyboard went on into controls it could not see. -->
-		<!-- THE DESK HEAD (N.73 S1 §2.2). One line across the top of the desk,
-		     above the sheet, on every display. It is the cure for audit finding
-		     F4: with the tab bar living inside the drawer, closing the drawer
-		     took every destination with it. -->
+		inert={phoneLayout && drawerRaised}
+	>
 		<ReadingWait {activeTab} {language} />
 		<DeskHead {activeTab} {language} ontabchange={handleTabChange} />
-		<!-- `storage.otherTab` (N.67 step 1, socket §4.1): last write wins WITH the notice. A clean tab reloads silently; only the tab that had unsaved work, kept, says so. -->
 		<SaveNotices {language} lines={doc.remoteChange ? [...storageLines.urgent, { key: 'storage.otherTab' }] : storageLines.urgent} />
 		{#if destination === 'studio' && studioDocument === 'text'}
-			<!-- ONE Paper, rendered from one snippet in both branches. Two call
-			     sites for the same component drift, and a drifted prop list here
-			     would mean the phone and the desk stopped showing the same
-			     document. -->
 			{#snippet transcriptionPaper()}
-				{#if witnessDiffer}<TextSourceLine {language} witness={shown} />{/if}
-				<Paper lines={effectiveLines} witness={shown} {notationPrefs} {language} metadata={doc.metadata} pageSize={paperSize.current} {isMobile} {showStressDiacritics} spotReconstitution={spotInverts} glossOverrides={shownGlosses} {mutedWords} onwordclick={handleWordClick} selectedKey={chosen.key} emptyNotice={emptyTextNotice(shownText, loaderState)} onopeninput={doors.input} />
+				{#if shown.differ}<TextSourceLine {language} witness={shown.which} />{/if}
+				<Paper
+					lines={effectiveLines}
+					witness={shown.which}
+					{notationPrefs}
+					{language}
+					metadata={doc.metadata}
+					pageSize={paperSize.current}
+					{phoneLayout}
+					{showStressDiacritics}
+					spotReconstitution={spotInverts}
+					glossOverrides={shownGlosses}
+					mutedWords={shown.muted}
+					onwordclick={handleWordClick}
+					selectedKey={chosen.key}
+					emptyNotice={emptyTextNotice(shown.text, loaderState)}
+					onopeninput={doors.input}
+				/>
 			{/snippet}
-			{#if isMobile}
-				<!-- N.73 portrait C. The stage holds both views. The one that is
-				     not showing goes off-stage rather than to display:none,
-				     because TitleHeader measures itself with bind:offsetHeight
-				     and a display:none element measures 0, which would
-				     re-paginate the document on every tap. -->
+			{#if phoneLayout}
+				<!-- The view that is not shown leaves the stage and keeps its size: the header measures itself, and `display: none` measures 0. -->
 				<div class="portrait-stage">
 					<div class="stage-page" class:offstage={portraitView === 'aid'} inert={portraitView === 'aid'}>
 						{#if effectiveLines.length > 0}
-							<!-- ONE labelled action, ABOVE the page and never on it (lane 158): a singer who reopens on the page sees the way back. -->
-							<button class="portrait-action" type="button" onclick={() => chooseView('aid')}>{t('aid.label', language)}<span class="portrait-action-chevron" aria-hidden="true">&rsaquo;</span></button>
+							<button class="portrait-action" type="button" onclick={() => chooseView('aid')}
+								>{t('aid.label', language)}<span class="portrait-action-chevron" aria-hidden="true">&rsaquo;</span></button
+							>
 						{/if}
 						{@render transcriptionPaper()}
 					</div>
@@ -2542,7 +1321,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 								glossOverrides={shownGlosses}
 								onreturn={() => chooseView('page')}
 								phone={isPhone && phonePortrait}
-								onwordclick={handleWordClick} selectedKey={chosen.key}
+								onwordclick={handleWordClick}
+								selectedKey={chosen.key}
 							/>
 						</div>
 					{/if}
@@ -2551,12 +1331,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				{@render transcriptionPaper()}
 			{/if}
 		{:else if destination === 'studio' && studioDocument === 'insights'}
-			<!-- N.127 INSIGHTS, increment 1. Studio's third document, read-only.
-			     It reads what the marked score reads (the corrected score, the
-			     singer's pairings and transcription, the active voice), so the
-			     findings it names are the marks that page draws. -->
 			<InsightsPane
-				{isMobile} pageSize={paperSize.current}
+				{phoneLayout}
+				pageSize={paperSize.current}
 				formants={voice.formants}
 				characteristics={voice.characteristics}
 				intake={voice.intake}
@@ -2565,13 +1342,21 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				voiceType={voice.type}
 				{language}
 				ingested={correctedScore}
-				scoreTitle={doc.metadata.title} composer={doc.metadata.composer} poet={doc.metadata.poet}
-				transcribedLines={lines}
-				pairings={shownPairings}
+				scoreTitle={doc.metadata.title}
+				composer={doc.metadata.composer}
+				poet={doc.metadata.poet}
+				transcribedLines={transcriber.lines}
+				pairings={placements.shown}
 				{drawnUnderlay}
 				openSyllabification={doc.openSyllabification}
 				onaddrange={() => doors.station('describe', 'range')}
-				links={{ shares: doors.hasVoice ? () => doors.station('insights') : undefined, record: () => doors.voice('record'), recordKey: recordDoorKey(usableReadingCount(voice.formants)), input: doors.input, voice: doors.voiceBand }}
+				links={{
+					shares: doors.hasVoice ? () => doors.station('insights') : undefined,
+					record: () => doors.voice('record'),
+					recordKey: recordDoorKey(usableReadingCount(voice.formants)),
+					input: doors.input,
+					voice: doors.voiceBand,
+				}}
 				{keyRuler}
 				octaveReading={doc.octaveReading}
 				ontoggleoctave={clefUi.toggle}
@@ -2579,27 +1364,27 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				ontempo={tempoUi.openControl}
 			/>
 		{:else if destination === 'studio'}
-			<!-- The Voice Profile envelope (handover v30 §C.1, page furniture
-			     per Dann's review ruling): the interim main pane, a fixed
-			     letter page with the Paper system's header and footer. The
-			     wizard in the drawer publishes the active voice's readings
-			     and name into the state above. -->
-			<!-- N.10 (Dann, 7 August): Markup consumes Transcription's output.
-			     `lines` is passed RAW, not `effectiveLines` — the Markup resolver
-			     applies its own open syllabification, so the display view would
-			     be sliced twice. Lane 180: the card over it names the next step for a score with no words (`WordlessHint`). -->
-			{#if arrival.notice && !scanBanners.isDismissed(arrival.notice.key, arrival.notice.arg)}
-				{@const { key, arg } = arrival.notice}
-				{#if key.startsWith('upload.banner.wordsPartlyRead') || key.startsWith('upload.banner.page') || (doc.inputText.trim() === '' && doc.publishedPoem.trim() === '')}
-					<WordlessHint {language} noticeKey={key} {arg} onpoem={() => { inputViews.show('poem'); doors.input(); }} onbar={(bar) => loupePrint.goto(bar)} ondismiss={() => scanBanners.dismiss(key, arg)} />
-				{/if}
+			{#if wordlessHint}
+				{@const { key, arg } = wordlessHint}
+				<WordlessHint
+					{language}
+					noticeKey={key}
+					{arg}
+					onpoem={() => {
+						inputViews.show('poem');
+						doors.input();
+					}}
+					onbar={(bar) => loupePrint.goto(bar)}
+					ondismiss={() => scanBanners.dismiss(key, arg)}
+				/>
 			{/if}
 			<MarkupPane
-				{isMobile} pageSize={paperSize.current}
-				transcribedLines={lines}
-				pairings={shownPairings}
+				{phoneLayout}
+				pageSize={paperSize.current}
+				transcribedLines={transcriber.lines}
+				pairings={placements.shown}
 				{drawnUnderlay}
-				{blankUnderlay}
+				blankUnderlay={placements.blank}
 				onnotepick={handleNotePick}
 				selectedEventId={versePlace.pageId(selectedEventId)}
 				formants={voice.formants}
@@ -2607,8 +1392,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				characteristics={voice.characteristics}
 				{language}
 				ingested={correctedScore}
-				scoreTitle={doc.metadata.title} composer={doc.metadata.composer} poet={doc.metadata.poet} voiceType={voice.type?.voiceType} voiceTypeChoice={voice.type}
-				{engraving}
+				scoreTitle={doc.metadata.title}
+				composer={doc.metadata.composer}
+				poet={doc.metadata.poet}
+				voiceType={voice.type?.voiceType}
+				voiceTypeChoice={voice.type}
 				{notationPrefs}
 				openSyllabification={doc.openSyllabification}
 				{showStressDiacritics}
@@ -2616,7 +1404,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				{keyRuler}
 				octaveReading={doc.octaveReading}
 				ontoggleoctave={clefUi.toggle}
-				tempoChoice={doc.tempo} links={{ input: doors.input, voice: doors.voiceBand }}
+				tempoChoice={doc.tempo}
+				links={{ input: doors.input, voice: doors.voiceBand }}
 			/>
 		{:else}
 			<ReadingPaper {language}>
@@ -2636,30 +1425,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			</ReadingPaper>
 		{/if}
 		<TempoControl {language} />
-		<!-- PRINT, UNDER THE SHEET AND FLUSH WITH ITS LEFT EDGE. N.65, and it
-		     is Dann's amended ruling of 2026-08-21 rather than his first one.
-		     He first asked for it beside the pair: "I want it to float next to
-		     the Transcribe / Score Markup selector." Then he walked the desk
-		     head on a phone and found no room: "On mobile it looks like there
-		     is not enough room to insert a print button where i suggested.
-		     what if we add it under the WYSIWYG flush left? Visually it can
-		     parallel the Transcription button above the WYSIWYG." He was given
-		     four placements with a critique of each and chose this one KNOWING
-		     IT LOSES THE DESK HEAD'S STICKINESS.
-
-		     STUDIO ONLY, RULED BY DANN THE SAME DAY, reversing his own "always
-		     live on all four" of the night before: "we will simply not offer a
-		     Print button for the Learn or Guide sections." A singer can still
-		     print those pages from the browser's own menu; Ilya does not
-		     invite it. `destination === 'studio'` is the whole test, so it
-		     covers the transcription and the marked score and nothing else.
-
-		     ALWAYS LIVE WHERE IT APPEARS. No disabled state and no greying,
-		     which is why `printDisabled` left with it.
-
-		     CONTRACT §6's "do not put a control on the paper" GOVERNS THE
-		     SHEET. Below the sheet is the desk, which is where the desk head
-		     already stands. -->
 		{#if destination === 'studio'}
 			<div class="sheet-print">
 				<button class="sheet-print-btn" type="button" onclick={() => window.print()}>
@@ -2669,82 +1434,75 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		{/if}
 	</main>
 </div>
-<!-- N.92 mobile slice 2. THE LOUPE AND THE DOCK, siblings of the drawer and
-     of the desk, outside `.app-content` because they answer to the viewport
-     rather than to the desk's flow. The drawer's E.36 §1.4 anchors are
-     untouched: this is a second surface, not the drawer re-anchored.
-
-     THEY ARRIVE AS ONE MOTION AND LEAVE AS ONE, a single 180 ms fade on both,
-     which is what teaches the singer they are one object on the first raise
-     rather than on the first dismissal. -->
 {#snippet loupeCorrections()}
 	<CorrectionSurface
-			open={loupeOpen}
-			{language}
-			readout={readoutLine}
-			{selectedBase}
-			{selectedDotted}
-			shiftDisabled={dockShiftDisabled}
-			ondismiss={dismissLoupe}
-			onwalk={handleMove}
-			onbase={handleDurationCell}
-			ondot={handleDotCell}
-			onstep={handleStep}
-			onoctave={handleOctave}
-			onsemitone={handleSemitone}
-			onaccidental={handleAccidental}
-			ondelete={handleDeleteNote}
-			onshift={handleDockShift}
-			onmelisma={handleMelisma}
-			{selectedMelisma}
-			{melismaDisabled}
-			{inGap}
-			{armedBase}
-			armedDots={armedDots > 0}
-			arrivalName={gapAnchorName}
-			{selectedIsRest}
-			{selectedTied}
-			{tieAvailable}
-			onrest={handleRest}
-			ontie={handleTie}
-			onrestore={handleRestoreNote}
-			grace={verbs.graceCells}
-			marks={verbs.markCells}
-			parens={verbs.parensCell}
-			{restoreAvailable}
-			placed={placedSlotCount}
-			total={slotQueue.length}
-			tupletOpen={tuplet.open}
-			tupletDef={tuplet.def}
-			tupletFits={tuplet.fits}
-			onopentuplet={tuplet.openRow}
-			onclosetuplet={tuplet.close}
-			ontupletdef={tuplet.apply}
-			{onhold}
-		/>
+		open={loupeOpen}
+		{language}
+		readout={readoutLine}
+		selectedBase={verbs.selectedBase}
+		selectedDotted={verbs.selectedDotted}
+		shiftDisabled={placements.cannotShift}
+		ondismiss={dismissLoupe}
+		onwalk={handleMove}
+		onbase={handleDurationCell}
+		ondot={handleDotCell}
+		onstep={handleStep}
+		onoctave={handleOctave}
+		onsemitone={handleSemitone}
+		onaccidental={handleAccidental}
+		ondelete={handleDeleteNote}
+		onshift={placements.shift}
+		onmelisma={placements.sustain}
+		selectedMelisma={placements.isMelisma}
+		melismaDisabled={placements.cannotSustain}
+		{inGap}
+		armedBase={verbs.armedBase}
+		armedDots={verbs.armedDots > 0}
+		arrivalName={gapAnchorName}
+		selectedIsRest={verbs.selectedIsRest}
+		selectedTied={verbs.selectedTied}
+		tieAvailable={verbs.tieAvailable}
+		onrest={handleRest}
+		ontie={handleTie}
+		onrestore={handleRestoreNote}
+		grace={verbs.graceCells}
+		marks={verbs.markCells}
+		parens={verbs.parensCell}
+		restoreAvailable={verbs.restoreAvailable}
+		placed={placements.placedCount}
+		total={placements.slots.length}
+		tupletOpen={tuplet.open}
+		tupletDef={tuplet.def}
+		tupletFits={tuplet.fits}
+		onopentuplet={tuplet.openRow}
+		onclosetuplet={tuplet.close}
+		ontupletdef={tuplet.apply}
+		{onhold}
+	/>
 {/snippet}
 {#if loupeAvailable && loupeOpen && cursor}
 	<Loupe
 		open={loupeOpen}
-		measureLabel={loupePlace > 1 && heldMeasureLabel ? t('markup.verseTag', language).replace('%m', heldMeasureLabel).replace('%v', String(loupePlace)) : heldMeasureLabel}
+		measureLabel={heldMeasureLabel}
 		noteLine={loupeNoteLine}
 		measureIndex={heldMeasureIndex}
 		ownIds={held.ids}
-		{selectedEventId} {gapAfter}
+		{selectedEventId}
+		gapAfter={stationCursor.gapAfter}
 		revision={pageRevision}
-		bundle={verseBundle}
+		bundle={bundleForVerse(loupeBundle, versePlace.place)}
 		{language}
 		fill={heldFill}
 		meter={heldMeter}
-		onpick={handleLoupePick}
+		onpick={(id) => setCursor({ kind: 'entry', id })}
 		positions={held.positions}
 		onpickgap={handleLoupePickGap}
-		dockInset={loupeInset}
+		dockInset={isPhone || phoneLayout ? 0 : drawerWidth}
 		{isPhone}
-		slots={slotsOfPlace(slotQueue, shownPairings, loupePlace)}
-		pairings={pairingsOfPlace(shownPairings, loupePlace, new Set(eventIds))}
-		onplace={placeSyllableOnSelected}
-		placement={placementControls}
+		slots={placements.verseSlots}
+		pairings={placements.versePairings}
+		onplace={placements.put}
+		placement={placements.controls}
 		syllablesOpen={loupePanel.open}
 		ontogglesyllables={loupePanel.toggle}
 		mode={loupePanel.mode}
@@ -2760,41 +1518,15 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 {#if updated.current && !updateDismissed && !doors.calibrating}
 	<div class="update-toast screen-only" role="status">
 		<span class="update-toast-text">{t(updateOffline ? 'update.offline' : 'update.notice', language)}</span>
-		<!-- N.54: location.reload() alone lands the singer back on the OLD build.
-		     static/sw.js serves the app shell stale-while-revalidate, so a plain
-		     reload returns the cached document and only then fetches the new one.
-		     `refreshToNewVersion` (`$lib/update-check`) drops the caches that worker
-		     owns, but only after a probe of the host succeeds; offline it keeps them
-		     and the notice says so. The notice does not rise over the calibration takeover. -->
-		<button class="update-toast-action" onclick={async () => (updateOffline = (await refreshToNewVersion()) === 'offline')}>{t('update.action', language)}</button
-		>
+		<!-- A plain reload can bring back the stored old version, so the store is emptied first, once the site answers. -->
+		<button class="update-toast-action" onclick={async () => (updateOffline = (await refreshToNewVersion()) === 'offline')}>
+			{t('update.action', language)}
+		</button>
 		<button class="update-toast-dismiss" aria-label={t('update.dismiss', language)} onclick={() => (updateDismissed = true)}>×</button>
 	</div>
 {/if}
 
 <style>
-	/* ── `.shane-panel` IS GONE (N.108 increment 1) ──────────
-	   It was the Fit drawer's column, then the score work's column inside the
-	   one Studio drawer: 1rem sides, a 6px gap, and a 40px foot. All three are
-	   the Score markup GROUP's now, and the group is `Drawer.svelte`'s. The
-	   wrapper had to go rather than be restyled, because a box between the
-	   group and its stations puts the band's adjacency rule out of reach and
-	   the stations would lose their boundaries.
-
-	   ITS LAVENDER FOCUS RING SURVIVED THE MOVE. That rule was Dann's
-	   2026-07-13 arrangement, so a score field's focus ring mirrors the sage one
-	   in purple; it is declared on `.group-score` in `Drawer.svelte` now,
-	   which is the same set of surfaces under a name that describes them.
-
-	   `.group-notices` below is what is left of the column: the inset and the
-	   6px, for the notices, which are not stations and have no station box. */
-	/* NO PADDING, AND `:empty` CANNOT BE USED TO GIVE IT ANY. Svelte renders
-	   each `{#if}` as a comment node, so this box is never `:empty` even when
-	   it draws nothing, and a `:not(:empty)` rule spent 12px on every drawer
-	   that has no notices. MEASURED at 1366 x 768 before it was removed.
-	   Nothing needs the padding: the gap between the last notice and the
-	   station below it is that station's own header padding, above its
-	   hairline. */
 	.group-notices {
 		display: flex;
 		flex-direction: column;
@@ -2802,17 +1534,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		margin: 0 1rem;
 	}
 
-	/* N.73 S3 ship one. The takeover's own column, so the ritual keeps the
-	   drawer's left edge. The wizard drops its own outer padding in favour of
-	   this.
-
-	   THE PADDING MOVED OUT AT N.108 INCREMENT 3, and this is the second half
-	   of one change rather than a loss. `.takeover-body` in `Drawer.svelte`
-	   now spends the prototype's `4px 18px 16px`, which is the 18 px inset
-	   every station in the new dress takes; the `12px 1rem 40px` here was the
-	   old takeover's own copy of the same idea, and two boxes both padding
-	   would have set the ritual in from the frame twice. The column stays,
-	   because the 6 px gap between the wizard's parts is its own. */
 	.takeover-panel {
 		display: flex;
 		flex-direction: column;
@@ -2823,14 +1544,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		outline-color: var(--rose-jewel);
 	}
 
-	/* The Q4 provenance line: tertiary, one quiet line beneath the Metadata
-	   block, sharing the drawer's content edges. Clamped to a single line with
-	   an ellipsis (Dann's ruling, 2026-07-13): real headers carry IMSLP credit
-	   blobs and URLs; the text stays verbatim (no parsing of publisher habits)
-	   but never wraps. It came back here at N.73 S3 with the metadata block,
-	   for the reason it left at S2: Svelte scopes a rule to the component that
-	   authors the markup, so the rule travels or the line loses its style
-	   silently. */
+	/* One line whatever the header holds: some carry a site's whole credit (Dann 2026-07-13). */
 	.markup-provenance {
 		margin: 0;
 		font-family: var(--font-ui);
@@ -2841,8 +1555,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		text-overflow: ellipsis;
 	}
 
-	/* N.67 step 5. The import input is never seen: both Import controls click
-	   it. Not `display: none`, which some browsers refuse to activate. */
+	/* Not `display: none`: some browsers refuse to open a file input that has it. */
 	.binder-input {
 		position: absolute;
 		width: 1px;
@@ -2850,67 +1563,31 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		opacity: 0;
 		pointer-events: none;
 	}
-	/* THE DESK IS PAINTED HERE (N.108 increment 1a). It was
-	   `var(--drawer-bg)`, a fill nobody saw, because `.main-content` painted
-	   the desk over all of it and the drawer painted itself over the rest.
-	   Now the drawer paints nothing, so this is the desk, and the four
-	   per-destination rules below are its. */
+	/* `--desk-fill` is the desk's colour, one hue for each working surface (Dann 2026-08-19). The drawer inherits it on a phone. */
 	.app-content {
 		display: flex;
 		flex: 1;
 		overflow: hidden;
-		/* ONE NAME FOR THE DESK, DECLARED ONCE. The four rules below set
-		   `--desk-fill` and nothing else; this is the only place the value is
-		   spent as a colour, and the phone's drawer INHERITS the property
-		   rather than being given a second copy of the token. That is what
-		   makes "no corner can mismatch the desk" true by construction rather
-		   than by two boxes agreeing: there is one value, and everything that
-		   paints the desk reads it from here. */
 		--desk-fill: var(--desk-surface);
 		background-color: var(--desk-fill);
 	}
-	.main-content { scroll-padding-bottom: 64px; /* Lane 192: a control reached by Tab stops above the CONTROLS pull, not under it. */
+	.main-content {
+		scroll-padding-bottom: 64px; /* a control reached with Tab stops above the drawer's pull */
 		flex: 1;
 		overflow-y: auto;
 		padding: 2rem;
 		display: flex;
 		flex-direction: column;
 		align-items: center;
-		/* TRANSPARENT. The desk is `.app-content`'s, one box, so this one adds
-		   nothing and cannot disagree with it. */
 		background-color: transparent;
 		transform: none;
-		/* The desk head is flush with the SHEET's left edge, not the desk's
-		   (placement B, ruled by Dann, N.42 §1.3). The two sheets are not the
-		   same width, so the desk publishes the width of whichever one it is
-		   holding and DeskHead takes its max-width from it. 816px is
-		   PAGE_SIZES.letter.width in `$lib/page-config.ts`, which TitlePage
-		   and SubsequentPage set on `.paper-page`. Below the mobile
-		   breakpoint both sheets go full width and so does the head, so the
-		   edges still agree. */
+		/* The desk head and Print take the sheet's width, so all three share one left edge. */
 		--sheet-width: 816px;
-		/* The desk head sticks to the top of this scroll region, and the
-		   region's own top padding would otherwise leave a strip above the
-		   head where the sheet slides past in the open. The head pulls itself
-		   up by this much and pads itself back down by the same, so it covers
-		   the strip and nothing below it moves. Every rule that changes the
-		   desk's top padding sets this with it. */
+		/* The desk head covers this much above itself when it sticks, so it follows the top padding everywhere. */
 		--desk-pad-top: 2rem;
 	}
 
-	/* ── Print, under the sheet ──────────────────────────── */
-
-	/* FLUSH WITH THE SHEET'S LEFT EDGE, BY THE DESK HEAD'S OWN MECHANISM.
-	   `--sheet-width` is set per destination just above and `DeskHead` takes
-	   its `max-width` from it; this row takes the same one, so Print lands in
-	   the same column as the `TRANSCRIPTION` half of the pair above the sheet,
-	   which is what Dann asked for. `align-self` overrides `.main-content`'s
-	   `align-items`, which is `center` on the desk and `flex-start` on the
-	   phone.
-
-	   NOT STICKY, and Dann was told. The desk head is; this is not, because it
-	   sits below a sheet that can be several pages long. He chose this
-	   placement knowing that. */
+	/* Print stands on the desk under the sheet, flush with its left edge (Dann 2026-08-21), in the dress of the tabs over the sheet. */
 	.sheet-print {
 		align-self: center;
 		box-sizing: border-box;
@@ -2918,44 +1595,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		max-width: var(--sheet-width, 816px);
 		display: flex;
 		justify-content: flex-start;
-		/* The desk head's own gap to the sheet, spent on the other side of it.
-		   `.desk-head` is `padding: 0.35rem 0 0.6rem`, so 0.6rem is the ruled
-		   distance between the pair and the paper. */
 		padding-top: 0.5rem;
 	}
 
-	/* THE PAIR'S IDIOM, NOT THE ACTION BUTTONS'. The brief left this open and
-	   Dann's own words settle it: "Visually it can parallel the Transcription
-	   button above the WYSIWYG." Every value here is `.pair` and `.pair-member`
-	   from `DeskHead.svelte`, so the two read as one vocabulary and no new one
-	   enters. It is NOT drawn as a card, because the cream fill is how the pair
-	   says which document you are looking at, and Print is an act rather than a
-	   place.
-
-	   IT TAKES THE PAIR'S BOX ON A COARSE POINTER TOO, which is under the 44px
-	   floor, exactly as its twin `TRANSCRIPTION` is. Giving Print a floor its
-	   twin does not have would make it stop paralleling the twin, which is the
-	   thing Dann ruled. */
-	/* N.77 ship 4 part B. THE SIZE IS THE DRAWER'S QUIET-BUTTON MODEL,
-	   `.action-btn.btn-ghost` in `RootPanel.svelte:694` and `:705`: its
-	   `padding: 0.45rem 0.5rem` and its `font-size: 0.8rem`. Print measured
-	   26.59px tall against the model's 34.38px before this.
-
-	   ITS LOOK IS UNTOUCHED, AND THAT IS DANN'S RULING OF 2026-08-21 READ
-	   AS WRITTEN: the ruling governs Print's position and its idiom, not its
-	   size. So the uppercase, the 0.1em tracking, the 600 weight, the ink
-	   border, and the transparent fill all stay exactly as they were, and
-	   `.sheet-print`'s own layout rules were not opened. Only the two
-	   declarations that set the box changed. */
-	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
-	   calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
-	   `.wizard-primary` and `.wizard-secondary`, `border-radius: 999px`):
-	   "The buttons shown here can form the template. Can we make other
-	   buttons share its rounded ends?" Only the corners move; the fill, the
-	   border, the type and the padding are untouched.
-
-	   Its look was ruled untouched on 2026-08-21 as to POSITION and IDIOM; the
-	   corners are neither, and Dann's 2026-09-03 ruling reaches every button. */
 	.sheet-print-btn {
 		border: 1px solid var(--ink-primary);
 		border-radius: 999px;
@@ -2970,11 +1612,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		cursor: pointer;
 	}
 
-	/* GUARDED AT BIRTH. `.pair-member`'s own hover is not, and N.65 item 5
-	   leaves the unguarded ones alone this ship; this rule is new, so it is
-	   written with the guard rather than added to the list. A tap on iOS
-	   latches `:hover` until the next touch elsewhere, which would leave this
-	   button tinted after a singer printed. */
+	/* A tap on iOS leaves `:hover` on until the next tap elsewhere. */
 	@media (hover: hover) {
 		.sheet-print-btn:hover {
 			background: rgba(var(--ink-primary-rgb), 0.06);
@@ -2986,105 +1624,42 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		outline-offset: 2px;
 	}
 
-	/* IT IS CHROME, SO IT HIDES AT PRINT. `DeskHead.svelte` carries the same
-	   rule and the reasoning is its own: the page prints; the desk does not. */
 	@media print {
 		.sheet-print {
 			display: none;
 		}
 	}
 
-	/* On the phone the gutter is the ruled distance, the same one `.desk-head`
-	   spends above the sheet. N.108 increment 1a moved the query with the
-	   layout it belongs to: this row sits under the sheet, and the sheet is
-	   full width wherever the layout is the phone's. */
 	@media (max-width: 1399px) {
 		.sheet-print {
 			padding-top: var(--portrait-gutter);
 		}
 	}
 
-	/* N.73 S1b §4 deleted the override that stood here. It set --sheet-width
-	   to 720px for Learn and Guide because ReadingPaper's max-width was 720px;
-	   that max-width is now 816px, the same letter sheet the transcription
-	   draws, so all four destinations take the 816px above and the desk head
-	   lands on the sheet's left edge on every one of them. */
-
-	/* ── Floating Paper: tab-specific surrounds (Approach A) ── */
-	/* N.108 increment 1a: ON `.app-content`, NOT `.main-content`. The selector
-	   moved up one box so the desk runs under the drawer as well as under the
-	   paper; nothing else about these four rules changed, and the tokens are
-	   the same four. See the element's own comment. */
-
 	.app-content.tab-text {
 		--desk-fill: var(--sage-desk);
 	}
 
 	.app-content.tab-learn {
-		--desk-fill: var(--paper-cream); /* Lane 136: GUIDE and LEARN sit on cream, with no sheet. */
+		--desk-fill: var(--paper-cream);
 	}
 
 	.app-content.tab-guide {
 		--desk-fill: var(--paper-cream);
 	}
 
-	/* N.127: Insights' desk, rose, ruled by Dann 2026-09-11 as the document's
-	   governing colour. It reads rose's own desk token. Learn read it too until
-	   stage 4 of the colour story moved Learn to umber, 2026-09-14. */
 	.app-content.tab-insights {
 		--desk-fill: var(--rose-desk);
 	}
 
 	.app-content.tab-markup {
-		/* One hue per working surface. Ruled by Dann 2026-08-19 during the
-		   walk, superseding "one desk, many papers" (2026-07-12) and the S1
-		   sage desk that carried it: the Marked score is a distinct working
-		   surface, so it takes its own desk. --lavender-desk is
-		   --lavender tinted 60 percent toward white, parallel to the
-		   other three. It is not --surround-voice, which is the calibration
-		   wheel's band on white, which went with the wheel (N.199 Step 8). The bar moves with
-		   the desk (HeaderBar.svelte, .header-bar.tab-markup). */
 		--desk-fill: var(--lavender-desk);
 	}
 
-	/* ── Floating Paper: the shadow ────────────────────────── */
-
-	/* N.73 S1b §1 deleted three rules that stood here, one per destination,
-	   each with its own shadow. They were `.main-content.tab-X :global(.Y)`,
-	   which outweighs the sheets' own `.paper-page` and `.reading-paper` by
-	   two class selectors, so a sheet's declared shadow never reached the
-	   screen and changing it there would have done nothing. There is one
-	   ruled shadow now, 0 3px 12px rgba(0, 0, 0, 0.35), and each sheet
-	   component declares it. No per-destination differences: the sheet is
-	   the same sheet on every desk, and only the desk under it changes. */
-
-	/* ── Transcription mode: Paper centres naturally within flex ── */
-
-	/*
-	 * Reading mode: no translateX offset. The Reading Paper fills available
-	 * width naturally via flex. When the Drawer collapses, the flex container
-	 * grows and ReadingPaper's max-width centres it. Smooth width transition
-	 * handled by the Drawer's own 1000ms cubic-bezier.
-	 */
-	/* N.73 S3 ship two. READING MODE NO LONGER SETS VERTICAL POSITION.
-	   Ruled by Dann on the 63c2bb4 walk: the desk head takes ONE position on
-	   all four destinations, at Learn and Guide's lower placement.
-
-	   This rule carried `padding-top: 1rem` and `--desk-pad-top: 1rem`, and
-	   two classes outweigh the one class every other rule for this element
-	   uses, so it won in BOTH directions rather than one: on the desktop it
-	   pulled Learn and Guide 1rem ABOVE Studio's 2rem, and on the phone it
-	   pushed them 0.5rem BELOW Studio's 0.5rem. Deleting both declarations
-	   leaves one value per breakpoint, set in one place, and the phone
-	   breakpoint's base rises to 1rem to keep Learn and Guide where they
-	   already were. The transform and the justification stay: they are what
-	   this rule is actually for. */
 	.main-content.reading-mode {
 		transform: none;
 		justify-content: flex-start;
 	}
-
-	/* ── Tab transition animations ──────────────────────── */
 
 	@keyframes tabSlideFromRight {
 		from {
@@ -3116,26 +1691,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		animation: tabSlideFromLeft 175ms cubic-bezier(0.25, 0, 0.15, 1) both;
 	}
 
-	/* ── THE PAGE'S TWO STATES (N.92 mobile slice 2) ─────────────────────
-	   Before the loupe, the page is the navigation interface: full ink, and
-	   every measure takes a tap. While the loupe is up, the page stops taking
-	   gestures and becomes texture. It is still the object being worked on and
-	   it is no longer a control.
-
-	   ONLY THE INK CHANGES. No layout moves, nothing reflows, no measure
-	   changes place, so the geometry is identical pixel for pixel and the
-	   transition is a fade rather than a move. That is the motion rule
-	   satisfied exactly: opacity, and the paper never animates.
-
-	   THE STEP IS SMALL ON PURPOSE. Enough to say the page is not taking taps
-	   right now, and not enough to suggest it has been dismissed or disabled.
-	   The right amount is NOT ESTABLISHED: the schematic draws roughly one
-	   value of contrast and settles no number, so 0.78 is a first reading for
-	   Dann's eye and not a derivation.
-
-	   `.paper-fit` IS PageFit'S OWN ROOT, which both Studio documents share.
-	   Only the score document ever raises a loupe, so the transcription is
-	   reached by this rule and never matched by it. */
+	/* While the Loupe is up the page fades a little and takes no taps. Nothing moves. */
 	.main-content :global(.paper-fit) {
 		transition: opacity 180ms ease-out;
 	}
@@ -3151,20 +1707,14 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		}
 	}
 
-	/* THE PAGE PRINTS AT FULL INK, whatever is on screen. Print carries none of
-	   this slice's furniture. */
 	@media print {
 		.main-content :global(.paper-fit),
 		.main-content.loupe-up :global(.paper-fit) {
 			opacity: 1 !important;
-			/* The transition has to go with the opacity. Without this the print
-			   layout catches the fade mid-flight and the sheet prints at
-			   whatever value the animation had reached. Measured: 0.813. */
-			transition: none !important;
+			transition: none !important; /* else it prints in mid-fade */
 		}
 	}
 
-	/* screen-only wrappers: visible on screen, hidden in print */
 	.screen-only {
 		display: contents;
 	}
@@ -3184,7 +1734,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			transform: none;
 		}
 	}
-	/* Breath animation: two-phase CSS transitions for moments of meaning */
 	@keyframes breathOut {
 		from { opacity: 1; transform: translateY(0); }
 		to   { opacity: 0; transform: translateY(-2px); }
@@ -3199,7 +1748,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	:global(.breath-in) {
 		animation: breathIn 250ms cubic-bezier(0.4, 0, 0.2, 1) forwards;
 	}
-	/* Respect reduced motion preferences */
 	@media (prefers-reduced-motion: reduce) {
 		:global(.breath-out),
 		:global(.breath-in) {
@@ -3213,14 +1761,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			animation: none !important;
 		}
 	}
-	/* ── Portrait C: the stage (N.73, ruled by Dann 2026-08-18) ──
-
-	   The eleven rules that stood here dressed the interstitial. Ruling 4
-	   retired it, so they are gone with it.
-
-	   The stage exists on the phone and on the Transcription destination
-	   only: the desktop renders Paper as a direct child of .main-content, as
-	   it always has, and this wrapper is never in its DOM. */
 	.portrait-stage {
 		position: relative;
 		width: 100%;
@@ -3237,12 +1777,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		align-items: center;
 	}
 
-	/* NOT display:none. TitleHeader measures its own height with
-	   bind:offsetHeight and a display:none element measures 0, so hiding the
-	   page that way would collapse the row budget to its 9-row fallback,
-	   re-slice the document, and re-slice it again on the way back. Off-stage
-	   keeps the layout alive at a coordinate no scroll can reach: a left-to-
-	   right document does not scroll into negative space. */
+	/* No scroll reaches a negative place. */
 	.offstage {
 		position: absolute;
 		top: 0;
@@ -3250,27 +1785,17 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		width: 100%;
 	}
 
-	/* ── The one labelled action ───────────────────────────── */
-
-	/* PILL ENDS, N.108 increment 4. Ruled by Dann 2026-09-03 from the
-	   calibration ritual's own two buttons (`CalibrationWizard.svelte`'s
-	   `.wizard-primary` and `.wizard-secondary`, `border-radius: 999px`):
-	   "The buttons shown here can form the template. Can we make other
-	   buttons share its rounded ends?" Only the corners move; the fill, the
-	   border, the type and the padding are untouched. */
 	.portrait-action {
 		flex: 0 0 auto;
 		align-self: stretch;
 		margin: 0 0 1rem;
 		border: none;
 		border-radius: 0;
-		/* The reading view's band, THE PAGE (`ReadingAid.svelte`): sage jewel with cream at 5.29:1 (lane 158). */
 		background: var(--sage-jewel);
 		color: var(--paper-cream);
 		font-family: var(--font-sans);
 		font-size: var(--text-2);
 		font-weight: 600;
-		/* 0.9rem either side of a 0.85rem line clears the 44px floor. */
 		padding: 1rem 0;
 		cursor: pointer;
 		-webkit-tap-highlight-color: transparent;
@@ -3286,8 +1811,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		outline-offset: -4px;
 	}
 
-	/* PRINT EMITS THE PAGE. Whichever view the singer is looking at, the
-	   action and the aid leave the sheet, and the page comes back on stage. */
+	/* Whichever view is on the screen, the page is what prints. */
 	@media print {
 		.portrait-action {
 			display: none !important;
@@ -3302,16 +1826,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			left: auto !important;
 		}
 	}
-	/* ── THE PHONE'S LAYOUT (N.108 increment 1a) ─────────────
-	   THE BREAKPOINT IS 1400, NOT 768. `layout.ts` owns the arithmetic and
-	   the test beside it pins the sum; the literal is repeated here because
-	   there is no custom-media syntax. Dann's ruling of 2026-09-02: below the
-	   width where the 520 px drawer and a whole sheet both fit, "the layout is
-	   the phone's."
-
-	   THE WHOLE BLOCK IS UNCHANGED except the query and the bottom padding.
-	   Every value in it was ruled for a narrow screen and every one of them is
-	   still right at 1366, where the sheet is now the only thing on the desk. */
+	/* The phone's layout: `layout.ts` holds the sum behind 1400, since CSS cannot name a breakpoint. */
 	@media (max-width: 1399px) {
 		.app-content {
 			position: relative;
@@ -3320,20 +1835,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		}
 
 		.main-content {
-			height: 100%; /* Lane 192: was 100vh, which ran one header past the window and left PRINT under the pull. */
+			height: 100%;
 			overflow: auto;
-			/* N.73 C2: the horizontal padding IS the gutter, so the page below
-			   fills what is left and lands on the viewport width less twice
-			   this number. --desk-pad-top must match the top padding, and
-			   does. The clause that used to follow, "the vertical stays where
-			   portrait C left it", is struck: it stopped being true when this
-			   ruling raised the top. The BOTTOM is still portrait C's. */
-			/* N.73 S3 ship two raised the vertical from 0.5rem to 1rem, on
-			   Dann's ruling of the 63c2bb4 walk: Learn and Guide already sat
-			   at 1rem here, through a two-class override that has now been
-			   deleted, and this is the value that keeps them there and brings
-			   Studio's two documents down to meet them. The BOTTOM is
-			   unchanged: `padding-bottom` below re-sets it to 0.5rem. */
 			padding: 1rem var(--portrait-gutter);
 			width: 100%;
 			align-items: flex-start;
@@ -3341,31 +1844,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			transform: none;
 			--desk-pad-top: 1rem;
 
-			/* THE PULL IS FIXED FURNITURE AGAIN, N.108 increment 1a, and this
-			   is what reserves room for it. The paragraph that stood here
-			   recorded the opposite and it is kept because the history is the
-			   argument: 92px was reserved for a tab bar and a paper handle,
-			   N.73 S1 deleted both and gave the phone its 92px back, and the
-			   note ended "nothing is fixed to the bottom of the desk any more;
-			   the drawer's pull is on the side."
-
-			   THE PULL IS BACK ON THE BOTTOM, ruled by Dann 2026-09-02, and it
-			   is 44px rather than 92. `0.5rem` is portrait C's own bottom
-			   padding and it is kept, spent above the bar rather than at the
-			   viewport's edge, so the last line of a sheet still clears the
-			   pull by the ruled distance. */
 			padding-bottom: calc(var(--pull-height) + 0.5rem);
 		}
 	}
 
-	/* ── Update notice toast ─────────────────────────── */
-
-	/* N.53. The shape did not hold: a shrink-wrapped flex row with no width
-	   let the French string wrap to five lines, and border-radius 999px on a
-	   tall box is a squircle rather than a pill. Width is now determinate
-	   (left/right + margin auto + max-width) instead of shrink-to-fit, so the
-	   radius always resolves against a known height. Dann, E.43: keep the
-	   pill, bind it in a thicker lavender border. */
+	/* A set width, so that the pill keeps its shape when the French line wraps. */
 	.update-toast {
 		position: fixed;
 		bottom: 1.25rem;
@@ -3386,7 +1869,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		font-size: var(--text-2);
 		color: var(--ink-secondary);
 	}
-	/* The sentence takes the slack; the two controls never shrink. */
 	.update-toast-text {
 		flex: 1 1 auto;
 		min-width: 0;
@@ -3418,8 +1900,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		padding: 0.25rem;
 	}
 
-	/* The phone's DRAWER pull is fixed at the bottom, 44 px tall (`Drawer.svelte`
-	   `.drawer-pull`): the toast stands clear above it. */
+	/* Clear of the drawer's pull. */
 	@media (max-width: 767px) {
 		.update-toast {
 			bottom: calc(var(--pull-height) + 0.75rem);

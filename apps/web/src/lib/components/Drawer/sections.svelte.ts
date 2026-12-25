@@ -357,7 +357,7 @@ export class SectionSet {
 	 * A FIELD RATHER THAN A CONSTRUCTOR OPTION, because the answer changes
 	 * under the singer: a desk rotated, a window narrowed, and `+page.svelte`'s
 	 * `checkMobile` is the one owner of the 767 px rule. It sets this on the
-	 * same line it sets `isMobile`. The table of contents' instance never
+	 * same line it sets `phoneLayout`. The table of contents' instance never
 	 * touches it and stays at `false`, which is what it has always done.
 	 *
 	 * NARROWING DOES NOT CLOSE ANYTHING. A desktop singer with three stations

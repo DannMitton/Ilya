@@ -27,7 +27,7 @@
 		language: Language;
 		metadata: SongMetadata;
 		pageSize: PageSize;
-		isMobile?: boolean;
+		phoneLayout?: boolean;
 		showStressDiacritics?: boolean;
 		spotReconstitution?: Map<string, boolean>;
 		glossOverrides?: Map<string, ResolvedGloss>;
@@ -50,7 +50,7 @@
 		language,
 		metadata,
 		pageSize,
-		isMobile = false,
+		phoneLayout = false,
 		showStressDiacritics = false,
 		spotReconstitution = new Map(),
 		glossOverrides = new Map(),
@@ -159,7 +159,7 @@
 
 </script>
 
-<PageFit fit={isMobile} pageWidth={PAGE_SIZES[pageSize].width}>
+<PageFit fit={phoneLayout} pageWidth={PAGE_SIZES[pageSize].width}>
 	{#snippet content()}
 <div class="paper-container" role="region" aria-label={t('a11y.paper', language)}>
 	<div class="footer-probe" aria-hidden="true" inert style="width: {dims.width}px;">

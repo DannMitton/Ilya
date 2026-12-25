@@ -105,7 +105,7 @@
 		 *  the marks Score markup draws. */
 		drawnUnderlay?: DrawnUnderlay;
 		openSyllabification?: boolean;
-		isMobile?: boolean;
+		phoneLayout?: boolean;
 		/** The sheet, as `Paper` and `MarkupPane` take it; the page shell passes letter today. */
 		pageSize?: PageSize;
 		/** N.164, lane 61: "Add your range" opens "Describe your voice" at the Range. */
@@ -140,7 +140,7 @@
 		pairings = undefined,
 		drawnUnderlay = undefined,
 		openSyllabification = false,
-		isMobile = false,
+		phoneLayout = false,
 		onaddrange = undefined,
 		links = undefined,
 		keyRuler = undefined,
@@ -521,7 +521,7 @@
 
 
 <!-- INSIGHTS draws the page and `PageFit` scales it under 1400 px, as Text and the marked score do. Ruled by Dann, 2026-11-18 23:36. -->
-<PageFit fit={isMobile} pageWidth={dims.width}>
+<PageFit fit={phoneLayout} pageWidth={dims.width}>
 	{#snippet content()}
 		<div class="insights-container">
 			{#each pages as page, n (n)}

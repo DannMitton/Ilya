@@ -1,6 +1,6 @@
 /**
  * CONTROLS STEPS ASIDE AFTER AN ARRIVAL (phone fixes; Dann 2026-12-14). Wherever the CONTROLS pull
- * exists (`isMobile`), a real paste that changes the text, or a score read that succeeds, closes the drawer so the
+ * exists (`phoneLayout`), a real paste that changes the text, or a score read that succeeds, closes the drawer so the
  * open tab shows what arrived. Nothing closes on a failed read, on the desk, or on an edit that only looks like a
  * paste (autocorrect, a drop, undo and redo: all of them "whole" arrivals in `IntakeViews.svelte`'s `arrivalOf`).
  *
@@ -22,6 +22,6 @@ export function noteInput(e: Event, before: string, after: string): void {
 }
 
 /** Should this arrival close the drawer? Only where the pull exists and the drawer is up. */
-export function closesDrawer(isMobile: boolean, raised: boolean): boolean {
-	return isMobile && raised;
+export function closesDrawer(phoneLayout: boolean, raised: boolean): boolean {
+	return phoneLayout && raised;
 }

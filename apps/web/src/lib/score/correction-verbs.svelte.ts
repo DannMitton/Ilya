@@ -95,7 +95,7 @@ interface CorrectionVerbsDeps {
 	selectEntry: (id: string | null) => void;
 	/** The key in force in one measure, from the parsers' per-measure snapshot. */
 	keyOf: (measureIndex: number) => SpellingContext['key'];
-	/** A7 r2: the score MELODY draws for `line` in another key (`engraveInKey`), or null as printed. The bracket cell reads that drawing (DESK DEFAULT). */
+	/** The score MELODY draws for `line` in another key, or null where it keeps the printed one. The bracket cell reads that drawing. */
 	inKey?: (line: VocalLineEvent[]) => ParsedScore | null;
 	clef: () => Clef | undefined;
 	label: (p: Pitch) => string;
@@ -186,9 +186,8 @@ export class CorrectionVerbs {
 	}
 
 	/**
-	 * A7: what the taken note's accidental draws now, and with no bracket record (`accidental-brackets.ts`). A7 r2 (DESK DEFAULT): where MELODY
-	 * is drawn in another key, the walk is over THAT line, its print dropped and its keys moved (`inKey`), so the cell's lit state and one press
-	 * match what the singer sees. The record is kept by id, so it rides through `engraveInKey` (`withoutPrint` keeps the form).
+	 * What the taken note's accidental draws now, and what it would draw with no bracket record (`accidental-brackets.ts`). Where MELODY is drawn
+	 * in another key, that drawing is read (`inKey`), so the cell's lit state and one press match what the singer sees.
 	 */
 	#drawnHere(): ReturnType<typeof drawnAt> {
 		const id = this.#d.selectedEventId();

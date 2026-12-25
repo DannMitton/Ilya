@@ -7,15 +7,16 @@ import { createMemoryDriver } from './library/driver';
 import { Library } from './library/library';
 import { emptySongRecord } from './library/types';
 import { Questions } from './questions.svelte';
-import { readScoreText } from './score/clitic-seat';
 import { ingestScoreFile, type IngestDeps, type IngestedScore } from './score/ingestion/ingest';
 import { musicxmlParser } from './score/ingestion/parse-score.support';
-import { buildSlotQueue } from './score/pairings';
+import { Placements } from './score/placements.svelte';
 import { ScoreArrival, type ArrivingScan } from './score/score-arrival.svelte';
 import { SeatKeeper } from './score/seat-keeper.svelte';
-import { syllableTargetIds } from './score/sung-notes';
+import { UndoHistory, type UndoState } from './score/undo-history.svelte';
+import { VersePlace } from './score/verse-place.svelte';
 import { wordLineText, wordScoreFor } from './score/word-line';
 import { ChosenWord } from './text/chosen-word.svelte';
+import { ShownText } from './text/shown-text.svelte';
 import { TextEntry } from './text/text-entry.svelte';
 import { Transcriber } from './text/transcriber.svelte';
 import { WordEdits } from './text/word-edits.svelte';
@@ -39,6 +40,7 @@ export function songPage(id = 'song') {
 		doc: SongDocument.fromLoaded(library, { record: emptySongRecord(id, '2026-12-25T00:00:00.000Z') }),
 		dictionaryReady: true,
 		switching: false,
+		selected: null as string | null,
 		known: [] as { song: { id: string } & Record<string, unknown>; label: string }[],
 		log: [] as string[],
 	};
@@ -61,8 +63,8 @@ export function songPage(id = 'song') {
 		score: () => arrival.score,
 		lines: () => transcriber.lines,
 		transcribedText: () => transcriber.text,
-		slots: () => (transcriber.lines.length > 0 ? buildSlotQueue(transcriber.lines) : (line() && readScoreText(line()!, 1)?.queue) || []),
-		notes: () => (line() ? syllableTargetIds(line()!.vocalLine) : []),
+		slots: () => placements().slots,
+		notes: () => placements().targets,
 		scoreText,
 		seated: () => {},
 		layInPoemLines: () => entry.layInPoemLines('paste'),
@@ -70,7 +72,7 @@ export function songPage(id = 'song') {
 	const entry: TextEntry = new TextEntry(transcriber, chosen, questions, {
 		doc: () => page.doc,
 		language: () => 'en',
-		derivedPoem: () => (page.doc.inputText.trim() === '' ? scoreText() : ''),
+		derivedPoem: () => shown().lent,
 		scoreText,
 		wordlessScore: () => arrival.notice !== null && arrival.score !== null,
 		switching: () => page.switching,
@@ -79,8 +81,8 @@ export function songPage(id = 'song') {
 	const edits = new WordEdits(chosen, {
 		doc: () => page.doc,
 		language: () => 'en',
-		shown: () => 'lyrics',
-		lines: () => transcriber.lines,
+		shown: () => shown().which,
+		lines: () => shown().lines,
 		reconstitution: () => false as never,
 		claimScoreWords: () => entry.claimScoreWords(),
 		soundChanged: () => transcriber.run(),
@@ -106,7 +108,39 @@ export function songPage(id = 'song') {
 		openSong: (song) => void page.log.push(`open ${song}`),
 		exportSong: () => void page.log.push('export'),
 	});
+	const undo = new UndoHistory(
+		() => ({ pairings: page.doc.pairings }) as UndoState,
+		(state) => (page.doc.pairings = state.pairings),
+	);
+	/* Under vitest a `$derived` is worked out once and kept, so what the page would have now is a new object each time. */
+	const shown = (): ShownText =>
+		new ShownText({
+			doc: () => page.doc,
+			language: () => 'en',
+			dictionaryReady: () => page.dictionaryReady,
+			homographsReady: () => true,
+			scoreText,
+			lines: () => transcriber.lines,
+			settledPoem: () => transcriber.settledPoem,
+		});
+	const placements = (): Placements =>
+		new Placements(
+			{
+				doc: () => page.doc,
+				lines: () => transcriber.lines,
+				readWords: line,
+				words: () => line()?.vocalLine ?? [],
+				selected: () => page.selected,
+				inGap: () => false,
+				take: (note) => (page.selected = note),
+				pushUndo: undo.push,
+				setLyrics: entry.setLyrics,
+				transcribeNow: () => transcriber.flush(),
+			},
+			seats,
+			new VersePlace(() => (line()?.vocalLine ?? []).map((ev) => ev.id)),
+		);
 	/** The syllables under the notes, in the order of the notes. */
 	const seated = () => (line()?.vocalLine ?? []).map((ev) => page.doc.pairings[ev.id]).flatMap((p) => (p?.kind === 'syllable' ? [p.cyrillic] : []));
-	return { page, questions, chosen, transcriber, seats, entry, edits, arrival, seated };
+	return { page, questions, chosen, transcriber, seats, entry, edits, arrival, undo, shown, placements, seated };
 }

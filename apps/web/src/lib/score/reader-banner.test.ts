@@ -58,13 +58,10 @@ describe('a score that prints German over the Russian (row 227)', () => {
 
 describe('the page draws it first', () => {
 	const page = readFileSync(fileURLToPath(new URL('../../routes/+page.svelte', import.meta.url)), 'utf8');
-	it('before the wordless and partly-read banner, in the same slot', () => {
-		const reader = page.indexOf('readerNoticeKey(ingestedScore?.result.score.source.origin)');
-		const other = page.indexOf('{#if arrival.notice}');
-		expect(reader).toBeGreaterThan(0);
-		expect(other).toBeGreaterThan(reader);
-		expect(page.slice(reader, other)).toContain('upload.banner.reader');
-		expect(page.slice(reader, other)).not.toContain('\n');
+	it('before the banner of the other lines, and that before the one of missing words', () => {
+		const at = ['readerNoticeKey(origin)', 'otherLinesKey(ingestedScore', '{#if arrival.notice}'].map((text) => page.indexOf(text));
+		expect(at[0]).toBeGreaterThan(0);
+		expect(at).toEqual([...at].sort((a, b) => a - b));
 	});
 	it('with the other scan banner still earned alongside it (no words read)', () => {
 		const warn = [{ code: 'no-lyrics-found', message: 'm' }] as never;

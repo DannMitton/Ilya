@@ -200,6 +200,11 @@ export function transpositionRulerState(
 		draw(reading: ParsedScore): ParsedScore {
 			return drawInKey(reading, printed, drawn);
 		},
+		/** The score as the page draws it in another key, or null where the page keeps the printed one. */
+		inOtherKey(reading: ParsedScore): ParsedScore | null {
+			const score = drawInKey(reading, printed, drawn);
+			return score === reading ? null : score; // `drawInKey` gives back the very score it was given where nothing moves
+		},
 		/** The key `stop` lands in, named ("C minor", « do mineur »), or undefined as printed (QUEUE row 66). */
 		keyNameFor(stop: KeyChoice, language: Language): string | undefined {
 			// No mode, no key name: INSIGHTS's key lines then name the interval alone (walk 5, "by interval").

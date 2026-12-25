@@ -77,11 +77,11 @@ describe('a dismissal is for that banner and that score', () => {
 
 describe('the page wires it', () => {
 	const page = readFileSync(fileURLToPath(new URL('../../../routes/+page.svelte', import.meta.url)), 'utf8');
-	it('passes ondismiss to both mounts and hides a dismissed banner', () => {
-		expect(page).toContain("scanBanners.dismiss('upload.banner.reader', '')");
-		expect(page).toContain('scanBanners.dismiss(key, arg)');
-		expect(page).toContain("!scanBanners.isDismissed('upload.banner.reader', '')");
-		expect(page).toContain('!scanBanners.isDismissed(key, arg)');
+	it('draws the three banners of INPUT one way, hides a dismissed one, and hides it over MELODY too', () => {
+		expect(page.match(/@render scanBanner\(/g)).toHaveLength(3);
+		expect(page).toContain('{#if !scanBanners.isDismissed(key, arg)}');
+		expect(page.match(/scanBanners\.dismiss\(key, arg\)/g)).toHaveLength(2);
+		expect(page).toContain('scanBanners.isDismissed(notice.key, notice.arg)) return null;');
 	});
 	/* Which arrivals reset them is `score-arrival.test.ts`'s. */
 	it('resets them where the arrival asks', () => {

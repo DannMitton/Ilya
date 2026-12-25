@@ -93,7 +93,7 @@ describe('what the poem library is offered', () => {
 	it('is attached once by the page, which asks for the open song each time, since the song can be replaced', () => {
 		const page = readFileSync(join(__dirname, '../../routes/+page.svelte'), 'utf8');
 		expect(page.match(/poemOffer\.attach\(/g)).toHaveLength(1);
-		expect(page).toContain('poemOffer.attach({ doc: () => doc, library: poemLibrary');
+		expect(page).toMatch(/poemOffer\.attach\(\{\s+doc: \(\) => doc,\s+library: poemLibrary/);
 	});
 });
 

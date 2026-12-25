@@ -136,7 +136,9 @@ export class SeatKeeper {
 	}
 
 	/** The same for the notes that are still open, as a new map, or null where no word reaches one. */
-	openNotesFromScore(score: IngestedScore): PairingMap | null {
+	openNotesFromScore(): PairingMap | null {
+		const score = this.#page.score();
+		if (!score) return null;
 		const words = this.#wordsOf(score);
 		const seated = seatScoreWords(words, this.#page.doc().pairings, this.#page.lines());
 		return seated.seated > 0 ? rekeySeatsToLines(seatCliticFolds(words, seated.map), this.#page.lines()).map : null;

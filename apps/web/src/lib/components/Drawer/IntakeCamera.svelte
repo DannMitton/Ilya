@@ -5,7 +5,7 @@
 	 * WHERE THE CAMERA SHOWS: on a coarse primary pointer, read live (QUEUE row
 	 * 2k; Dann 2026-08-10, E.36's sixth clause, "Control geometry answers to
 	 * input modality, not to form factor or brand"). Row 2e had keyed it to
-	 * `isMobile`, a width, so an iPad in landscape lost it and a narrow desktop
+	 * `phoneLayout`, a width, so an iPad in landscape lost it and a narrow desktop
 	 * window gained it. One watcher for the page's life; `IntakePanel` reads it.
 	 */
 	export const pointer = $state({ coarse: false });

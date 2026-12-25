@@ -28,7 +28,7 @@
 		/** Phone only: whether the drawer is up. On a desk it is always there (Dann 2026-09-02). */
 		raised: boolean;
 		/** Whether the layout is the phone's: every width where a whole sheet does not fit beside the drawer, so a small laptop too (`layout.ts`). */
-		isMobile: boolean;
+		phoneLayout: boolean;
 		language: Language;
 		/** Where the singer is: Studio, LEARN, or the GUIDE. */
 		destination: Destination;
@@ -74,7 +74,7 @@
 	}
 
 	let {
-		width, raised, isMobile, language, destination, activeTab, activeHeadingId = null,
+		width, raised, phoneLayout, language, destination, activeTab, activeHeadingId = null,
 		repertoireGroup, metadataBody, inputGroup, analysisGroup, scoreGroup, sections,
 		repertoireState = '', pieceState = '', pieceFromScore = false, inputState = '', analysisState = '', analysisOpenState = '', scoreState = '',
 		voiceTakeover, takeoverActive = false, onexittakeover, ontogglepull, revealRequest = 0, revealTarget = '', gesturesBlocked = false,
@@ -82,7 +82,7 @@
 	}: Props = $props();
 
 	/* A swipe down anywhere on the drawer sends it away; the pull's own swipe brings it back. */
-	const swipe = drawerSwipe(() => gesturesBlocked, (way) => { if (way === 'down' && isMobile && raised) ontogglepull(); });
+	const swipe = drawerSwipe(() => gesturesBlocked, (way) => { if (way === 'down' && phoneLayout && raised) ontogglepull(); });
 
 	let scroller: HTMLElement | undefined = $state();
 
@@ -125,7 +125,7 @@
 			if (revealYieldsRestore(restoreQueued, !!head)) restoreYields = true;
 			const win = el.getBoundingClientRect(), box = head?.getBoundingClientRect();
 			const to = revealScrollTop({
-				phone: isMobile,
+				phone: phoneLayout,
 				link: !!revealTarget,
 				scrollTop: el.scrollTop,
 				window: { top: win.top, bottom: win.bottom },
@@ -137,23 +137,23 @@
 	});
 </script>
 
-{#if isMobile}
+{#if phoneLayout}
 	<DrawerPull {raised} {language} {activeTab} {gesturesBlocked} onpull={ontogglepull} />
 {/if}
 <!-- `inert` while it is lowered: a drawer moved off the screen is still in the page, and `aria-hidden` alone would leave its rows in the Tab order. -->
 <aside
 	class="drawer"
-	class:lowered={isMobile && !raised}
+	class:lowered={phoneLayout && !raised}
 	class:reading={destination !== 'studio'}
 	data-tab={activeTab}
-	style={isMobile ? '' : `width: ${width}px`}
+	style={phoneLayout ? '' : `width: ${width}px`}
 	aria-label={t('a11y.drawer', language)}
-	inert={isMobile && !raised}
+	inert={phoneLayout && !raised}
 	ontouchstart={swipe.begin}
 	ontouchend={swipe.end}
 >
 	<div class="drawer-clip">
-	<div class="drawer-body" id="drawer-body" style="{isMobile ? '' : `width: ${width}px`}">
+	<div class="drawer-body" id="drawer-body" style="{phoneLayout ? '' : `width: ${width}px`}">
 		<div class="drawer-content" class:stowed={takeoverActive} bind:this={scroller}>
 			{#if destination === 'studio'}
 				<!-- The whole 40 px band is the toggle, with a bare chevron at its right end. A div and not an h2, so VoiceOver says "button,

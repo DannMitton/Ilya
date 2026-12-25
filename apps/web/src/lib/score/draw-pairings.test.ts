@@ -140,13 +140,9 @@ describe('N.159 the drawing step', () => {
 			words: l.words.map((w) => ({ ...w, ipaDisplay: 'X', ipaReconstituted: 'X' })),
 		}));
 		expect(drawPairings(map, garbled, open)).toEqual(drawn);
-		// And the page hands it the raw `lines`.
-		const page = readFileSync(
-			fileURLToPath(new URL('../../routes/+page.svelte', import.meta.url)),
-			'utf8',
-		);
-		expect(page).toMatch(/drawPairings\(shownPairings, lines, \{/);
-		expect(page).not.toMatch(/drawPairings\([^)]*effectiveLines/);
+		// And the page hands it the lines as they were transcribed.
+		const page = readFileSync(fileURLToPath(new URL('../../routes/+page.svelte', import.meta.url)), 'utf8');
+		expect(page).toContain('drawPairings(placements.shown, transcriber.lines, {');
 	});
 
 	it('a hand-assigned stress redraws the note with no write to the map', () => {
