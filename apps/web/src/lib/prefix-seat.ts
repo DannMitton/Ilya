@@ -8,6 +8,8 @@
  *    разъярять /rʌz ji ˈrʲatʲ/ (p. 194), объект /ɑb ˈjɛkt/ (p. 117), отъезд /ɑt ˈjɛst/ (p. 201). His объект shows that the sign
  *    decides, not the prefix's origin, so адъютант, конъюнктура, and сверхъестественный follow. A prefix with no vowel of its own
  *    (с, в, вз) stays with its root, as his съесть does: несъеденный, киносъёмка, межсъездовский, невзъерошенный.
+ *  - ⟨т⟩ or ⟨д⟩ of a prefix before ⟨ц⟩ and another consonant: the two letters are one long consonant, and it opens the later
+ *    syllable whole. отцветать /ɑ tʲ‿ːsʲvʲɪ ˈtɑtʲ/ (p. 238), as отца /ɑ ˈtːsɑ/ on the same page, which `geminateOnset` seats.
  *
  * A DISPLAY SEAT, like `geminateOnset`: the engine's syllables, sounds, and softness are untouched, and so are the score's own
  * hyphens. TEXT, the word card, and MELODY's notes share it through `pageDivision` (syllable-utils.ts). A break the singer typed
@@ -16,10 +18,12 @@
  * WHEN IT FAILS: объять prints [ɑ ˈbjatʲ], or a word with no such seam moves. `prefix-seat.test.ts` pins both.
  */
 import { isModernVowelLetter } from '@ilya/dictionary';
-import type { SyllableData } from '@ilya/phonology';
+import { prefixBoundary, renderGeminates, type SyllableData } from '@ilya/phonology';
 import type { Letter } from './geminate-letters';
 
-/** The letters after which a syllable ends, given as the index of the next syllable's first letter. */
+const CONSONANT = /[бвгджзклмнпрстфхцчшщ]/;
+
+/** Where Grayson starts a syllable at a prefix: the index of that syllable's first letter. */
 export function prefixSeams(word: string): number[] {
 	const w = word.toLowerCase();
 	const seams: number[] = [];
@@ -28,6 +32,11 @@ export function prefixSeams(word: string): number[] {
 		// с, в, вз have no vowel to end a syllable on; транс- and дис- do
 		if (/(?:^|[^н])с$|в$|вз$/.test(before) && !/(?:транс|дис)$/.test(before)) continue;
 		seams.push(at + 1);
+	}
+	const prefix = prefixBoundary(w);
+	if (prefix?.kind === 'stop' && /[тд]/.test(w[prefix.end])) {
+		const root = prefix.end + 1;
+		if (w[root] === 'ц' && CONSONANT.test(w[root + 1] ?? '')) seams.push(prefix.end);
 	}
 	return seams;
 }
@@ -39,7 +48,11 @@ export function seatPrefixes(syllables: readonly SyllableData[], letters: readon
 	if (seams.length === 0) return undefined;
 	const typed = new Set(typedBreaks ?? []);
 	const out = syllables.map((s) => ({ ...s }));
-	const soundOf = (from: number, to: number) => letters.slice(from, to).map((l) => l.ipa).join('');
+	/** The sound of letters `from` to `to` as `ipa` writes it, long consonants doubled or with the length mark; undefined if it is not there. */
+	const soundOf = (from: number, to: number, isThere: (sound: string) => boolean) => {
+		const sound = letters.slice(from, to).map((l) => l.ipa).join('');
+		return [sound, renderGeminates(sound, 'mark')].find(isThere);
+	};
 	let edge = 0, moved = false;
 	for (let i = 0; i + 1 < out.length; i++) {
 		const left = out[i], right = out[i + 1];
@@ -49,13 +62,13 @@ export function seatPrefixes(syllables: readonly SyllableData[], letters: readon
 		if (seam === undefined) continue;
 		const [cyL, cyR] = [Array.from(left.cyrillic), Array.from(right.cyrillic)];
 		if (seam > edge) {
-			const sound = soundOf(edge, seam);
-			if (!right.ipa.startsWith(sound)) continue; // the sounds do not line up with the letters: leave the engine's division
+			const sound = soundOf(edge, seam, (x) => right.ipa.startsWith(x));
+			if (sound === undefined) continue; // the sounds do not line up with the letters: leave the engine's division
 			out[i] = { ...left, cyrillic: left.cyrillic + cyR.slice(0, seam - edge).join(''), ipa: left.ipa + sound };
 			out[i + 1] = { ...right, cyrillic: cyR.slice(seam - edge).join(''), ipa: right.ipa.slice(sound.length) };
 		} else {
-			const sound = soundOf(seam, edge);
-			if (!left.ipa.endsWith(sound)) continue;
+			const sound = soundOf(seam, edge, (x) => left.ipa.endsWith(x));
+			if (sound === undefined) continue;
 			out[i] = { ...left, cyrillic: cyL.slice(0, seam - edge).join(''), ipa: left.ipa.slice(0, left.ipa.length - sound.length) };
 			out[i + 1] = { ...right, cyrillic: cyL.slice(seam - edge).join('') + right.cyrillic, ipa: sound + right.ipa };
 		}

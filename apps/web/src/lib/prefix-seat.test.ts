@@ -4,6 +4,7 @@
  * WHEN IT FAILS: a word is cut inside its prefix, or a word with no seam has moved.
  */
 import { beforeAll, describe, expect, it } from 'vitest';
+import { applyNotationPreferences, type NotationPreferences } from '@ilya/phonology';
 import { loadRealDictionary } from './french-gloss-repertoire.measure';
 import { buildSlotQueue, drawPairings, firstPass } from './score/pairings';
 import { processText } from './pipeline';
@@ -44,6 +45,19 @@ describe('the syllable ends at the sign ⟨ъ⟩ (Grayson pp. 116-119, 194, 201)
 	it('a prefix with no vowel of its own stays with its root', () => {
 		for (const w of ['несъеденный', 'киносъёмка', 'межсъездовский', 'невзъерошенный', 'съесть', 'въезд']) expect(prefixSeams(w)).toEqual([]);
 		expect(prefixSeams('трансъевропейский')).toEqual([6]);
+	});
+});
+
+describe('the long consonant of отцвет- opens the later syllable (Grayson p. 238)', () => {
+	it.each([
+		['отцветать', 'о|тцве|тать', 'ɑ tʲːsʲvʲɪ ˈtɑtʲ'], // p. 238
+		['отцвёл', 'о|тцвёл', 'ɑ ˈtʲːsʲvʲoɫ'],
+		['отца', 'о|тца', 'ɑ ˈtːsɑ'], // p. 238, seated by `geminateOnset`
+	])('%s', (word, letters, page) => {
+		for (const open of [false, true]) {
+			expect(cyrillic(word, open)).toBe(letters);
+			expect(applyNotationPreferences(shown(word, open), { geminate: true } as NotationPreferences, true)).toBe(page);
+		}
 	});
 });
 

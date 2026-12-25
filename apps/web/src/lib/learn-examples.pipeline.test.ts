@@ -44,7 +44,6 @@ describe('every bracketed example is the form TEXT shows', () => {
 	/** LEARN follows Grayson, and TEXT does not yet: engine faults, listed in `rulings/row-52/learn-and-text_r1_2026-12-25.md`. */
 	const OWED: Record<string, string> = {
 		отстоять: 'ɑt stɑ ˈjatʲ', // p. 238: the [t] of the prefix and the [s] of the root stay apart
-		отцветать: 'ɑ tʲːsʲvʲɪ ˈtɑtʲ', // p. 238: the long consonant opens the later syllable
 	};
 	const prose = readFileSync(new URL('./components/Reading/LearnContent.svelte', import.meta.url), 'utf8')
 		.replace(/<!--[\s\S]*?-->/g, '').replace(/<\/t[dh]>/g, ' | ').replace(/<[^>]*>/g, '')
