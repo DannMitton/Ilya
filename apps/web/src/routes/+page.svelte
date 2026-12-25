@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { afterNavigate } from '$app/navigation';
 	import { onMount, tick, untrack } from 'svelte';
 	import { updated } from '$app/state';
 	import { startUpdateChecks, refreshToNewVersion } from '$lib/update-check';
@@ -3239,7 +3240,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 
 	/** A song that could not be read is an empty page, and its row is what says so: open the band the row is in. */
-	const revealUnread = (): void => { if (opened?.libraryClosed || (doc.loadFailure && doc.loadFailure !== 'no-storage')) sections.reveal(BAND_IDS.repertoire); };
+	const unread = (): boolean => !!opened?.libraryClosed || (!!doc.loadFailure && doc.loadFailure !== 'no-storage');
+	const revealUnread = (): void => { if (unread()) sections.reveal(BAND_IDS.repertoire); };
+	// A visit starts with a phone's CONTROLS lowered, which would hide that row. Raising it writes history, so it waits for the router.
+	afterNavigate(({ type }) => { if (type === 'enter' && isMobile && unread()) drawerRaised = true; });
 
 	async function handleNewSong(): Promise<void> {
 		// WRITTEN BEFORE IT IS OPENED, so a reload between the two finds a song
