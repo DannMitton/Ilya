@@ -62,16 +62,9 @@ describe('pageTokens, the dash that is the print\'s line', () => {
 });
 
 describe('seatPage', () => {
-	/* Lane 188: a hyphen found in the picture joins the pieces of a word cut short by the row's edge into one no dictionary holds. The row is still seated. */
-	it('seats a row that is Russian only without the hyphens found in its picture', () => {
-		const bars = [60, 160].map((x) => ({ x0: x + 10, x1: x + 21, y0: 38, y1: 41 }));
-		const page = seatPage(layout(system(notes(30, 120, 220), [{ ...row(0), bars }])), [[box('и', 20, 40), box('ты', 100, 140), box('мир', 200, 240)]], seams);
-		expect(shape(page)).toEqual([[['и', 'begin', 0], ['ты', 'middle', 1], ['мир', 'end', 2]]]);
-	});
-
 	it('seats the words of a row under the notes of its system, a word the engine cuts across several', () => {
 		const page = seatPage(layout(system(notes(100, 200, 300, 400, 500), [row(0)])), [[box('Средь', 90, 110), box('шумного', 180, 320), box('бала', 380, 520)]], seams);
-		expect(page.systems).toEqual([{ written: true, bars: [1, 1], why: null, foot: FOOT }]);
+		expect(page.systems).toEqual([{ written: true, bars: [1, 1], why: null, foot: FOOT, line: 0 }]);
 		// Six units for five notes: «но» is the one the least-cost alignment leaves out, and the word keeps it with no note.
 		expect(shape(page)).toEqual([
 			[['Средь', 'single', 0]],
@@ -107,10 +100,20 @@ describe('seatPage', () => {
 		expect(page.stats).toMatchObject({ rows: 3, russianRows: 2, systemsRussian: 1 });
 	});
 
+	it('never seats a row the reader was unsure of, though the dictionary holds its words, and says which row it read and that another stood there (row 227)', () => {
+		const sure = (conf: number, ...boxes: ReturnType<typeof box>[]) => boxes.map((b) => ({ ...b, conf }));
+		const german = sure(9, box('мир', 80, 120), box('бала', 180, 220), box('мир', 280, 320));
+		const under = seatPage(layout(system(notes(100, 200, 300), [row(0), row(1)])), [german, sure(80, box('мир', 80, 120))], seams);
+		expect(shape(under)).toEqual([[['мир', 'single', 0]]]);
+		expect(under.systems[0]).toMatchObject({ written: true, line: 1, otherLine: true });
+		const alone = seatPage(layout(system(notes(100, 200, 300), [row(0)])), [german], seams);
+		expect(alone.systems[0]).toMatchObject({ written: false, why: 'no Russian row', otherLine: true });
+	});
+
 	it('keeps the words of the system that has a Russian row where another of the page has none, and says which, with its bars', () => {
 		const page = seatPage(layout(system(notes(100), [row(0)]), system(notesFrom(10, 100, 200), [row(1)])), [[box('мир', 80, 120)], [box('qq', 80, 120)]], seams);
 		expect(page.systems).toEqual([
-			{ written: true, bars: [1, 1], why: null, foot: FOOT },
+			{ written: true, bars: [1, 1], why: null, foot: FOOT, line: 0 },
 			{ written: false, bars: [2, 2], why: 'no Russian row', foot: FOOT },
 		]);
 		expect(shape(page)).toEqual([[['мир', 'single', 0]]]);
@@ -190,7 +193,7 @@ describe('seatPage, the row fallback (dictionary sewing)', () => {
 
 	it('seats the row of a system where no row is Russian, its low marks read as hyphens where the dictionary joins, and counts the system', () => {
 		const page = seatPage(layout(system(notes(...print.map((b) => b.x0 - 16)), [row(0)])), [print], sewing);
-		expect(page.systems).toEqual([{ written: true, bars: [1, 1], why: null, foot: FOOT }]);
+		expect(page.systems).toEqual([{ written: true, bars: [1, 1], why: null, foot: FOOT, line: 0 }]);
 		expect(page.stats).toMatchObject({ fallback: 1, russianRows: 0, systemsRussian: 0, seated: 9 });
 		expect(page.words.flatMap((w) => w.syllables.map((y) => y.text))).toEqual(['тейской', 'ме', 'ло', 'чи', 'неза', 'глу', 'шимый', 'шо', 'пот,']);
 	});
@@ -544,5 +547,13 @@ describe('seatPage, words printed with no space (lane 188)', () => {
 		const p = seatPage(layout(system(notes(30, 90, 150, 220, 315, 415), [row(0)])), [boxes], near);
 		expect(p.words.map((w) => w.syllables.map((s) => s.text).join(''))).toEqual(['свѣжій', 'духъ', 'березы']);
 		expect(p.stats.letterRepairs).toContainEqual({ system: 1, from: 'свѣжійдухъберезы', to: 'свѣжій духъ березы' });
+	});
+
+	it('does not take a page for an old one by the letters a German row comes back in (row 227)', () => {
+		const sure = (conf: number, ...texts: string[]) => texts.map((t, i) => ({ ...box(t, 100 * i, 100 * i + 60), conf }));
+		const two: Seams = { isWord: (w) => ['печаль', 'моя'].includes(w), cut: (w) => ({ печаль: ['пе', 'чаль'], моя: ['мо', 'я'] })[w.toLowerCase()] ?? [w.toLowerCase()] };
+		const under = (conf: number) => seatPage(layout(system(notes(30, 130, 230), [row(0), row(1)])), [sure(80, 'печальмоя'), sure(conf, 'Ріеъ', 'Кіпйеъ', 'ѣіеъ')], two);
+		expect(under(9).stats.letterRepairs).toEqual([]);
+		expect(under(80).stats.letterRepairs).not.toEqual([]); // the same letters in a row that is Cyrillic do
 	});
 });

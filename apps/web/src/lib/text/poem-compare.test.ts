@@ -203,3 +203,41 @@ describe('sameWords', () => {
 		expect(sameWords('', ' \n ')).toBe(true);
 	});
 });
+
+/* QUEUE row 211 (Dann 2026-11-25 17:32): Mussorgsky's Sunless 1 as Dann's own file held it, two words broken in two. */
+describe('a word the Lyrics hold in pieces', () => {
+	const greyed = (poem: string, lyrics: string) =>
+		poemSegments(poem, comparePoem(lyrics, poem)).filter((s) => s.kind === 'omitted').map((s) => s.text);
+
+	it('is not an omission: it is listed with its pieces, uncounted and not greyed', () => {
+		const poem = 'Тень непроглядная, тень безответная, дума глубокая.';
+		const lyrics = 'Тень не проглядная, тень без ответная,';
+		const cmp = comparePoem(lyrics, poem)!;
+		expect(cmp.inPieces).toEqual([{ poem: 1, lyrics: [1, 2] }, { poem: 3, lyrics: [4, 5] }]);
+		expect(cmp.omitted).toBe(2);
+		expect(greyed(poem, lyrics)).toEqual(['дума', 'глубокая.']);
+	});
+
+	it('stays coloured in the Lyrics, where it is to be repaired', () => {
+		const cmp = comparePoem('Тень не проглядная', 'Тень непроглядная')!;
+		expect(cmp.lyricsMatched).toEqual([true, false, false]);
+		expect(cmp.differing).toBe(2);
+	});
+
+	it('may be in more than two pieces, and in the old spelling', () => {
+		expect(greyed('тень безотвѣтная', 'тень безъ отвѣт ная')).toEqual([]);
+	});
+
+	it('is seen where the alignment gave one of its pieces to the next word or to the one before', () => {
+		const next = comparePoem('не проглядная не она', 'непроглядная не она')!;
+		expect(next.inPieces).toEqual([{ poem: 0, lyrics: [0, 1] }]);
+		expect(next.pairs).toEqual([[2, 1], [3, 2]]);
+		expect(greyed('Она не непроглядная', 'Она не не проглядная')).toEqual([]);
+	});
+
+	it('leaves an omission an omission: pieces that are apart, partial, or matched elsewhere do not make a word', () => {
+		expect(greyed('тень непроглядная', 'тень не она проглядная')).toEqual(['непроглядная']);
+		expect(greyed('тень непроглядная', 'тень не прогляд')).toEqual(['непроглядная']);
+		expect(greyed('непроглядная не', 'не проглядная')).toEqual(['непроглядная']);
+	});
+});

@@ -52,7 +52,7 @@ export function splitTokens(tokens: readonly Token[], options: SplitOptions = {}
 	for (const token of [...tokens].sort((a, b) => a.x0 - b.x0)) {
 		const text = token.text.trim();
 		if (letters(text) === 0) {
-			const longDash = token.hyphen !== true && options.inkHeight !== undefined && kindOf(text) === 'joint' && token.x1 - token.x0 > 0.5 * options.inkHeight;
+			const longDash = options.inkHeight !== undefined && kindOf(text) === 'joint' && token.x1 - token.x0 > 0.5 * options.inkHeight;
 			// A LONG DASH IS A MARK FOR THE ROW'S WORDS AND A JOINT FOR THE PAGE'S WORDS WHERE THE JOIN TEST PASSES (lane 105,
 			// `docs/sessions/brief-code-long-dash-joins-the-word_r4_2026-12-04.md`). Here it checks nothing and decides one thing: a
 			// hyphen-only box wider than half the ink height keeps its box and its `longDash: true` flag, and its text is '' (an empty

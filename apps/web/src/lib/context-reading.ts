@@ -17,6 +17,7 @@
  * through `lookup`, because `pipeline.ts` is the one file that imports the engine.
  */
 
+import { correctedWord } from '@ilya/dictionary';
 import SECOND_LOCATIVE_DATA from './second-locative.json';
 
 /** form -> [the stressed syllable, the lemma] (`second-locative.json`). */
@@ -174,7 +175,8 @@ export function applyContextReadings(line: ContextReadingWord[], lookup: Homogra
 			return;
 		}
 		// The gloss stays: it is the same noun, and the entry of the inflected form only names the case.
-		const preposition = word.stressSource === 'dictionary' ? genitivePreposition(line, i) : undefined;
+		// The exact list outranks it: «для бармена» is ба́рмена, though the dictionary's own entry says барме́на.
+		const preposition = word.stressSource === 'dictionary' && !correctedWord(word.cleanWord) ? genitivePreposition(line, i) : undefined;
 		const genitive = preposition ? genitiveSingular(word, preposition, lookup) : undefined;
 		if (genitive) {
 			word.stress = (genitive.s ?? genitive.stress)!;

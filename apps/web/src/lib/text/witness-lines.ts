@@ -12,7 +12,7 @@
 import { processText, wordGrid } from '$lib/pipeline';
 import type { LineData, UserStressOverride, YoToggle } from '$lib/types';
 import type { Language } from '$lib/i18n';
-import { comparePoem, tokenize } from './poem-compare';
+import { comparePoem, poemSung, tokenize } from './poem-compare';
 import { diffWordGrid, emptyDiff, rekeyByWord } from '$lib/text-diff';
 import type { WordMarks as Marks } from './word-marks.svelte';
 import type { InputView } from './input-views.svelte';
@@ -66,6 +66,7 @@ export function unsetPoemWords(lyrics: string, poem: string, lines: readonly Lin
 	const out = new Set<string>();
 	const cmp = comparePoem(lyrics, poem);
 	if (!cmp) return out;
+	const sung = poemSung(cmp);
 	const tokens = tokenize(poem);
 	const byLine = new Map<number, number[]>();
 	tokens.forEach((tok, i) => {
@@ -81,7 +82,7 @@ export function unsetPoemWords(lyrics: string, poem: string, lines: readonly Lin
 			const idx = byLine.get(rawLine)!;
 			if (!words || words.length !== idx.length) return;
 			idx.forEach((tokenIndex, wordIndex) => {
-				if (!cmp.poemMatched[tokenIndex]) out.add(`${lineIndex}-${wordIndex}`);
+				if (!sung[tokenIndex]) out.add(`${lineIndex}-${wordIndex}`);
 			});
 		});
 	return out;

@@ -118,31 +118,11 @@ function knownLetters(word: string, isWord: (word: string) => boolean): number {
 }
 
 /**
- * The seats with no hyphen left between two syllables that a dropped piece stood between: «на мѳ-ня», with «мѳ» dropped, is «на» and
- * «ня», and never «наня». The hyphen was the dropped piece's.
- */
-function openOver(seats: readonly Seat[], apart: ReadonlySet<Seat>): { seats: Seat[]; apart: Set<Seat> } {
-	const out = [...seats];
-	const now = new Set<Seat>();
-	seats.forEach((seat, i) => {
-		if (!apart.has(seat)) return;
-		let k = i - 1;
-		while (k >= 0 && seats[k].kind !== 'syllable') k--;
-		for (let j = k + 1; j < i; j++) if (seats[j].kind === 'joint') out[j] = { ...seats[j], kind: 'mark', text: '' };
-		if (k >= 0) out[k] = { ...out[k], text: out[k].text.trim().replace(HYPHEN_AT_END, '') };
-		out[i] = { ...seat, text: seat.text.trim().replace(HYPHEN_AT_START, '') };
-		now.add(out[i]);
-	});
-	return { seats: out, apart: now };
-}
-
-/**
  * The seats with a joint put in wherever the dictionary joins two pieces, and how many were put in. A period that the join
- * shows to be a hyphen is taken off the syllable that carried it. `dropped` holds the seats that letters the page dropped
+ * shows to be a hyphen is taken off the syllable that carried it. `apart` holds the seats that letters the page dropped
  * stand before (`assertVowelPerNote`): a word joined over them would leave them out, so none is.
  */
-export function joinGaps(given: readonly Seat[], isWord: (word: string) => boolean, dropped: ReadonlySet<Seat> = new Set()): { seats: Seat[]; joined: number } {
-	const { seats, apart } = openOver(given, dropped);
+export function joinGaps(seats: readonly Seat[], isWord: (word: string) => boolean, apart: ReadonlySet<Seat> = new Set()): { seats: Seat[]; joined: number } {
 	const pieces = piecesOf(seats, apart);
 	const n = pieces.length;
 	const gaps: Gap[] = pieces.slice(1).map((b, i) => gapAfter(pieces[i], b));

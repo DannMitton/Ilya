@@ -161,15 +161,15 @@ function eventInk(
 	let left = Infinity;
 	let right = -Infinity;
 	const parts = [
-		...[...group.children].filter((c) => !c.hasAttribute('data-hit') && !c.hasAttribute('data-analysis')),
-		...(id ? [...scope.querySelectorAll(`[data-of-event="${CSS.escape(id)}"]`)] : []),
+		...[...group.children].filter((c) => !c.hasAttribute('data-hit') && !c.hasAttribute('data-verse-hit') && !c.hasAttribute('data-analysis')),
+		...(id ? [...scope.querySelectorAll(`[data-of-event="${CSS.escape(id)}"], [data-verse-of-event="${CSS.escape(id)}"]`)] : []),
 	];
 	for (const el of parts) {
 		const box = markBox(el);
 		if (!box) continue;
 		top = Math.min(top, box.top);
 		bottom = Math.max(bottom, box.bottom);
-		if (el.tagName === 'text' || el.hasAttribute('data-of-event')) {
+		if (el.tagName === 'text' || el.hasAttribute('data-of-event') || el.hasAttribute('data-verse-of-event')) {
 			left = Math.min(left, box.left);
 			right = Math.max(right, box.right);
 		}
@@ -231,10 +231,10 @@ function ipaFaceDescent(): number {
  * taken rest drew no ring on either surface.
  */
 export function entryGroup(hit: Element): Element | null {
-	const note = hit.closest('[data-event-id]');
+	const note = hit.closest('[data-event-id], [data-verse-event-id]'); // a later verse's copy carries the second (`render-seam.ts`)
 	if (note) return note;
 	const own = hit.parentElement;
-	return own && own.tagName === 'g' && own !== hit.closest('[data-system]') ? own : null;
+	return own && own.tagName === 'g' && own !== hit.closest('[data-system], [data-verse-system]') ? own : null;
 }
 
 /**
@@ -258,7 +258,7 @@ export function ringBox(hit: Element, group: Element, id: string): RingBox | nul
 	const staffTop = hitY + 3.5 * gap;
 	const staffBottom = staffTop + 4 * gap;
 
-	const sysEl = group.closest('[data-system]');
+	const sysEl = group.closest('[data-system], [data-verse-system]');
 	if (!sysEl) return null;
 
 	/* ── THE SQUIRCLE'S GRAMMAR, N.141 STEP 1 ───────────────────────────
@@ -296,7 +296,7 @@ export function ringBox(hit: Element, group: Element, id: string): RingBox | nul
 	let left = own.left;
 	let right = own.right;
 	for (const el of sysEl.querySelectorAll(
-		`[data-ipa-of="${CSS.escape(id)}"], [data-withheld="${CSS.escape(id)}"]`,
+		`[data-ipa-of="${CSS.escape(id)}"], [data-verse-ipa-of="${CSS.escape(id)}"], [data-withheld="${CSS.escape(id)}"]`,
 	)) {
 		const box = markBox(el);
 		if (!box) continue;

@@ -28,7 +28,8 @@
  */
 import { DEFAULT_INK_HEIGHT, unframeBox, type FrameTransform } from './underlay-frame';
 import { rowLanguage, wordKnown } from './underlay-language';
-import { countedRow, fallbackRow } from './underlay-fallback';
+import { countedRow, fallbackRow, MIN_WORDS } from './underlay-fallback';
+import { cyrillicRows } from './underlay-script';
 import type { StaffBoxLike } from './metre-windows';
 import { isContinuation, seatTokens, type NotePlace, type Seat, type Token } from './underlay-seat';
 import { assertVowelPerNote, wholeTokenOf } from './assert-vowel-per-note';
@@ -46,9 +47,9 @@ import { sewWordsAndLeftOut, type LeftOutWord, type Word } from './underlay-word
 import { dashJoins, type DashEntry, type DashRun } from './underlay-dash-join';
 import { joinGaps, verseWord } from './underlay-gap-join';
 import { dropDoubles } from './underlay-doubles';
-import { withHyphens, type Bar } from './underlay-hyphens';
+import { smallInsideWords, stopInsideWord } from './underlay-capitals';
 import { joinSplinters } from './underlay-splinters';
-import { boxesApart, splitAfterShortI } from './underlay-run-together';
+import { boxesApart, lineApart, splitAfterShortI } from './underlay-run-together';
 
 /** A word box the reader returned for a framed row, in the framed row's pixels. */
 export interface WordBox {
@@ -59,6 +60,8 @@ export interface WordBox {
 	y1: number;
 	/** The reader's letter boxes in the same pixels, where it gave them (`wordsOf`, row 181 B0 step 1). */
 	symbols?: { text: string; x0: number; y0: number; x1: number; y1: number }[];
+	/** How sure the reader was of the word, 0 to 100, where it said (`underlay-script.ts`). */
+	conf?: number;
 }
 
 /** What is kept of a framed row once its pixels have gone to the reader. */
@@ -69,8 +72,6 @@ export interface RowLayout {
 	/** Where the row's crop stands on the page, in page pixels. */
 	offsetX: number;
 	offsetY: number;
-	/** The row's flat bars of ink, in the framed row's pixels, among them its hyphens (`underlay-hyphens.ts`). */
-	bars?: Bar[];
 }
 
 export interface SystemLayout {
@@ -197,6 +198,10 @@ export interface SystemWords {
 	 * nothing to say, so it is not unread (Dann 2026-11-04 10:24, item 6 (c)) and `applyUnderlay` leaves it out of the banner.
 	 */
 	silent?: boolean;
+	/** Which of the system's rows the words were read from, 0-based, top to bottom (row 227); absent where none was. */
+	line?: number;
+	/** True where a row of `MIN_WORDS` words or more was left out because it is not in Cyrillic (`underlay-script.ts`). */
+	otherLine?: boolean;
 	/** The band as fractions of the page and the staff space as a fraction of its height (`kept-bands.ts`); absent where the system had none. */
 	band?: BandFractions;
 	/** Each bar's extent across the page (the page's own bar numbers), for the strip cut to the bar (`kept-bands.ts`). */
@@ -245,7 +250,7 @@ const knownWords = (words: readonly string[], isWord: (word: string) => boolean)
 
 /** A reader's answer for a row, back on the page: tokens in page pixels. */
 export function pageTokens(row: RowLayout, words: readonly WordBox[], boxes?: VowelBoxCounts): Token[] {
-	const raw = withHyphens(words, row.bars).map((w): Token => {
+	const raw = words.map((w): Token => {
 		const b = unframeBox(row.transform, w);
 		// The letter boxes are taken back to the page as the word's box is: `unframeBox`, then the row's offset (row 181 B0 step 1).
 		const syms = w.symbols?.map((y) => {
@@ -254,19 +259,11 @@ export function pageTokens(row: RowLayout, words: readonly WordBox[], boxes?: Vo
 		});
 		// A letterless box keeps its top and foot in the framed row's pixels, where the ink band is the same for every row (lane 105, the long-dash log).
 		const ys = /\p{L}/u.test(w.text) ? {} : { y0: w.y0, y1: w.y1 };
-		return { text: w.text, x0: b.x0 + row.offsetX, x1: b.x1 + row.offsetX, ...(syms ? { syms } : {}), ...ys, ...(w.hyphen ? { hyphen: true as const } : {}) };
+		return { text: w.text, x0: b.x0 + row.offsetX, x1: b.x1 + row.offsetX, ...(syms ? { syms } : {}), ...ys };
 	});
 	// The row's ink height on the page, for the dash that is a mark and not a joint.
 	const inkHeight = DEFAULT_INK_HEIGHT / row.transform.scale;
-	return splitTokens(joinSplinters(boxesApart(raw), inkHeight).map(dropDoubles).flatMap(splitAfterShortI), { inkHeight, ...(boxes ? { boxes } : {}) });
-}
-
-/**
- * The row's words without the hyphens found in its picture, for telling the row's language and never for seating. A hyphen joins the pieces of a
- * word that the row's edge cut short («о за рен» is «озарен»), which no dictionary holds, and a row must not stop being Russian for that.
- */
-export function looseWords(row: RowLayout, words: readonly WordBox[]): string[] {
-	return row.bars?.length ? rowWordSpans(pageTokens({ ...row, bars: undefined }, words)).map((w) => w.text) : [];
+	return splitTokens(joinSplinters(lineApart(boxesApart(raw), inkHeight), inkHeight).map(dropDoubles).flatMap(splitAfterShortI), { inkHeight, ...(boxes ? { boxes } : {}) });
 }
 
 /**
@@ -310,11 +307,13 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			const boxes = noVowelBoxes();
 			const tokens = pageTokens(row, reads[row.id] ?? [], boxes);
 			const spans = rowWordSpans(tokens);
-			const loose = looseWords(row, reads[row.id] ?? []);
-			return { tokens, spans, words: spans.map((w) => w.text), loose, boxes };
+			return { tokens, spans, words: spans.map((w) => w.text), boxes };
 		}),
 	);
-	const oldPage = pageInOldSpelling(readRows.flat().map((r) => r.tokens));
+	// A ROW IN ANOTHER SCRIPT IS NOT READ (row 227, `underlay-script.ts`): neither Russian nor a candidate of the fallback, nor a witness of
+	// the page's spelling, since a German row comes back in old letters. The first Russian row of those that stay is the one seated, as before.
+	const inCyrillic = layout.systems.map((system) => cyrillicRows(system.rows.map((row) => reads[row.id] ?? [])));
+	const oldPage = pageInOldSpelling(readRows.flatMap((rows, s) => rows.filter((_, r) => inCyrillic[s][r])).map((r) => r.tokens));
 	layout.systems.forEach((system, s) => {
 		if (system.hasBand) stats.banded++;
 		for (const n of system.notes) {
@@ -322,23 +321,22 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			else if (n.wouldSkip) stats.skippedNotes.wouldSkip[n.wouldSkip]++;
 		}
 		let seated = false;
+		let line: number | null = null;
 		// The rows are read first (row 181 step 1, review amendment 4): the extender flag has to exist before `tiesOnly` and
 		// `free` are made, because `free` feeds the rescue decision and `foldClitics`, and a syllable's seat is known only
 		// at `seatTokens`. The flag comes from the token's own box (`underlay-extender.ts`); no seat is consulted.
 		const read = readRows[s];
+		const cyrillic = inCyrillic[s];
+		const isRussian = (r: number): boolean => cyrillic[r] && rowLanguage(read[r].words, seams.isWord) === 'russian';
 		// A row printed with no spaces («свѣжійдухъбе-рёзы») holds no word the dictionary knows until its words are apart. Asked only where
 		// no row of the system is Russian as it was read, so that no other row is judged by letters nobody read.
-		if (!read.some((p) => rowLanguage(p.words, seams.isWord) === 'russian')) {
-			for (const p of read) {
+		if (!read.some((_, r) => isRussian(r))) {
+			for (const [r, p] of read.entries()) {
+				if (!cyrillic[r]) continue;
 				const { tokens, mended } = mendCloseSet(p.tokens, seams.isWord, oldPage);
 				if (mended.length > 0) p.words = rowWordSpans(tokens).map((w) => w.text);
 			}
 		}
-		/** The first row that is Russian without the hyphens found in its picture, or null. Asked last. */
-		const looselyRussian = (): number | null => {
-			const r = read.findIndex((p) => rowLanguage(p.loose, seams.isWord) === 'russian');
-			return r < 0 ? null : r;
-		};
 		// The extender marks are CANDIDATES (step 8b): `ext` holds them, `notes` does not. They are taken below, after the units exist,
 		// for a system where they bring the free notes and the syllable units to equal and nothing else does (the slur gate's rule,
 		// Dann 2026-10-20 03:37), and for no other. `notes` is the layout's, which the extender has not touched.
@@ -364,16 +362,17 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 		// and by the first `foldClitics`; after the gate, every number derived from the free set reads `seatFree`.
 		const free = freeNoteXs(tiesOnly);
 		// Only where no row is Russian, and the system has a note to seat on: the row the dictionary sews into words.
-		const rescue = free.length > 0 && !read.some((p) => rowLanguage(p.words, seams.isWord) === 'russian') ? (fallbackRow(read.map((p) => p.words), seams.isWord) ?? countedRow(read.map((p) => p.words), read.map((p) => p.tokens.filter((t) => VOWEL.test(t.text)).length), free.length, seams.isWord) ?? looselyRussian()) : null;
+		const rows = read.map((p, r) => (cyrillic[r] ? p.words : [])); // a row in another script is no candidate, and no measure of a scrap
+		const rescue = free.length > 0 && !read.some((_, r) => isRussian(r)) ? (fallbackRow(rows, seams.isWord) ?? countedRow(rows, read.map((p) => p.tokens.filter((t) => VOWEL.test(t.text)).length), free.length, seams.isWord)) : null;
 		// A scrap of a slur or a tempo mark can read as one word the dictionary holds, and stand above the words themselves (lane 188).
-		const most = Math.max(0, ...read.map((p) => knownWords(p.words, seams.isWord)));
+		const most = Math.max(0, ...rows.map((w) => knownWords(w, seams.isWord)));
 		for (const [r, row] of system.rows.entries()) {
 			stats.rows++;
 			const { tokens } = read[r];
 			let { spans, words } = read[r];
 			stats.tokens += tokens.length;
 			if (r === rescue) stats.fallback++;
-			else if (rowLanguage(words, seams.isWord) !== 'russian') continue;
+			else if (!isRussian(r)) continue;
 			else {
 				stats.russianRows++;
 				for (const w of words) {
@@ -385,11 +384,12 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			}
 			if (seated || (r !== rescue && knownWords(words, seams.isWord) < SCRAP_SHARE * most)) continue;
 			seated = true;
+			line = r;
 			// A misread letter that makes one vowel too many or too few is put right first, where the dictionary and the count of notes agree (`misread-vowels.ts`).
 			// Every way the slurs and the extender lines can be read is offered: a melisma the gate below will take is not a vowel short.
 			const readingsOfNotes = [notes, ext.notes].flatMap((list) => [list, list.map((n) => (n.inSlur ? { ...n, inSlur: false } : n))]).map((list) => freeNoteXs(list).length);
 			// Words printed with no space, and «и» read as «н», come before that: a syllable without its vowel would be dropped.
-			const apartWords = mendCloseSet(tokens, seams.isWord, oldPage);
+			const apartWords = mendCloseSet(stopInsideWord(tokens, seams.isWord), seams.isWord, oldPage);
 			stats.letterRepairs.push(...apartWords.mended.map((x) => ({ system: s + 1, ...x })));
 			const letters = repairMisreadVowels(apartWords.tokens, readingsOfNotes, seams.isWord);
 			stats.letterRepairs.push(...letters.repairs.map((x) => ({ system: s + 1, from: x.from, to: x.to })), ...letters.sewn.map((to) => ({ system: s + 1, from: 'two halves', to })));
@@ -511,12 +511,15 @@ export function seatPage(layout: PageLayout, reads: readonly (readonly WordBox[]
 			bars: bars.length ? [Math.min(...bars), Math.max(...bars)] : null,
 			why: seated ? null : system.hasBand ? (noInk ? 'no ink' : 'no Russian row') : 'no band',
 			...(silent ? { silent: true } : {}),
+			...(line === null ? {} : { line }),
+			...(read.some((p, r) => !cyrillic[r] && p.words.filter((w) => wordKnown(w, seams.isWord) !== null).length >= MIN_WORDS) ? { otherLine: true } : {}),
 			...(frac ? { band: frac } : {}),
 			...(frac && system.band ? { barXs: barExtents(system.notes, system.staffSpace, system.band, layout.width) } : {}),
 			...(footOf !== null ? { foot: footOf } : {}),
 		});
 	});
-	const { words, leftOut } = sewWordsAndLeftOut(joinGaps(seats, verse, apart).seats);
+	const { words: sewn, leftOut } = sewWordsAndLeftOut(joinGaps(seats, verse, apart).seats);
+	const words = smallInsideWords(sewn, seams.isWord);
 	// Step 6's check on the page's sewn words, as written, now over EVERY sung note of the seated systems (N.135 step 5):
 	// a note with no syllable that is not a continuation is `no-syllable`. Counted, never repaired.
 	const textOf = new Map<number, string>();

@@ -80,7 +80,7 @@ interface Writing {
 }
 
 /** The tokens of each word. A wide hyphen comes back as a long dash, which ends a word for `rowWordSpans`; here the pieces on its two sides are one. */
-function runsOf(tokens: readonly Token[]): number[][] {
+export function runsOf(tokens: readonly Token[]): number[][] {
 	const runs: number[][] = [];
 	for (const span of rowWordSpans(tokens)) {
 		const before = runs[runs.length - 1];
@@ -206,9 +206,12 @@ export function mendCloseSet(tokens: readonly Token[], isWord: (word: string) =>
 	const last = tokens[tokens.length - 1];
 	const endsMid = HYPHEN_AT_END.test(last?.text.trim() ?? '') || last?.longDash === true;
 	const runs = runsOf(tokens);
+	// A hyphen read with a speck beside it («кня .- жна») does not join its word, but it says the word goes on: neither piece is a word to mend.
+	const goesOn = (from: number | undefined, to: number | undefined): boolean => from !== undefined && to !== undefined && tokens.slice(from + 1, to).some((t) => /[-‐‑]/u.test(t.text));
 	runs.forEach((own, s) => {
 		if ((s === 0 && startsMid) || (s === runs.length - 1 && endsMid)) return;
 		const first = own[0];
+		if (goesOn(runs[s - 1]?.at(-1), first) || goesOn(own[own.length - 1], runs[s + 1]?.[0])) return;
 		const at: At[] = own.flatMap((t) => Array.from(tokens[t].text).flatMap((c, char) => (LETTER.test(c) ? [{ token: t, char, c: c.toLowerCase(), shown: c }] : [])));
 		const run = at.map((l) => l.c).join('');
 		if (at.length < 3 || wordKnown(run, isWord) !== false) return;

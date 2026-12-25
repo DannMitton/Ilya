@@ -71,14 +71,15 @@ describe('a hyphenated word the dictionary lacks', () => {
 
 describe('what is left as it was', () => {
 	it('a word with a part the dictionary lacks is still one to verify', () => {
-		const [w] = words('Углич-град');
+		const [w] = words('Брандахлыст-град');
 		expect(w.stressSource).toBe('inferred');
 		expect(w.governingStress).toBeUndefined();
 	});
 
 	it('a word divided into its syllables is not read as little words', () => {
-		// «раз», «гуль», and «но» are each in the dictionary; «разгульно» is not.
-		expect(words('раз-гуль-но')[0].stressSource).toBe('inferred');
+		// «раз», «гуль», and «но» are each in the dictionary; «разгульно» is not, and takes its one stress from the exact list.
+		const [w] = words('раз-гуль-но');
+		expect([w.stressIndex, w.governingStress]).toEqual([1, undefined]);
 	});
 
 	it('a word the dictionary holds with its hyphen, or without it, is read from its entry', () => {

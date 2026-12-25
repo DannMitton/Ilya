@@ -331,6 +331,14 @@ const MAX_PIECES = 8;
 /** A mark that ends a word or a phrase: no printed word runs on across it. A full stop does not count, because the reader often takes a syllable's hyphen for one («ук. лоны»). */
 const CLOSES = /[,;:!?…»)]$/u;
 
+/** A prefix in -з before a voiceless consonant, as the old spelling wrote it: «разсказать», now «рассказать». */
+const OLD_PREFIX = /^(ра|ро|во|в|и|ни|бе|чре|чере)з(?=[кпстфхцчшщ])/u;
+/** The modern spellings that put-together letters may stand for: the endings, the prefixes, and a hard sign read after a soft one. */
+function modernForms(letters: string): string[] {
+	const plain = letters.replace(/ьъ$/u, 'ь');
+	return [plain, plain.replace(OLD_PREFIX, '$1с'), ...oldEndingCandidates(letters).map(fold)];
+}
+
 /**
  * SYLLABLES PRINTED APART, READ AS WORDS (song trial, 2026-12-24). A score prints a word in syllables, and where the reader
  * misses the hyphens they arrive as words: «Комнат ка тесна я» for «Комнатка тесная», with the ending read as «я», "I".
@@ -361,7 +369,7 @@ export function joinPieces(input: Pick<JoinInput, 'lyrics' | 'poem' | 'by' | 'sl
 			if (next === '' || CLOSES.test(raw(k - 1)) || (input.by?.(k) ?? 'print') !== 'print') break;
 			letters += next;
 			if (letters.length > longest) break;
-			const word = whole.get(letters) ?? oldEndingCandidates(letters).map((c) => whole.get(fold(c))).find((j) => j !== undefined);
+			const word = whole.get(letters) ?? modernForms(letters).map((c) => whole.get(c)).find((j) => j !== undefined);
 			if (word !== undefined && !(k === i + 1 && apart.has(`${tokens[i].folded} ${next}`))) best = { end: k, word };
 		}
 		return best;
@@ -413,7 +421,8 @@ const VOWEL = /[аеиоуыэюя]/gu;
  *  3. the reading holds a word the dictionary lacks, the poem's are all words, and no real word of four letters or more in the
  *     reading is missing from the poem's letters, since that may be the composer's own change (tier 2);
  *  4. most vowels stand in the same place in both, so a note's vowel is not moved to its neighbour;
- *  5. every piece came from the print, and no piece of the same words is left standing beside it.
+ *  5. every piece came from the print, and no piece of the same words is left standing beside it;
+ *  6. no run of notes with no word cuts it, unless its letters are the poem's own, every one.
  * Exact joins have already been made (`joinPieces`), and equal numbers of words are left to the tiers.
  * WHEN IT FAILS: a composer's change is written over by the poet's words. It is marked as a repair, and Restore undoes it.
  */
@@ -436,7 +445,8 @@ export function mendStretches(input: Pick<JoinInput, 'lyrics' | 'poem' | 'by' | 
 			for (let b = a; b < l.length && b < a + STRETCH_WORDS; b++) {
 				const read = l.slice(a, b + 1);
 				const word = letters(read.map((i) => cmp.lyrics[i].folded).join(''));
-				if (word.length < STRETCH_LETTERS || cutsRun(l[a], l[b])) continue;
+				if (word.length < STRETCH_LETTERS) continue;
+				const cut = cutsRun(l[a], l[b]);
 				if (read.some((i) => (input.by?.(i) ?? 'print') !== 'print') || read.every((i) => input.isWord(cmp.lyrics[i].folded))) continue;
 				for (let c = 0; c < p.length; c++) {
 					for (let d = c; d < p.length && d < c + STRETCH_WORDS; d++) {
@@ -444,6 +454,8 @@ export function mendStretches(input: Pick<JoinInput, 'lyrics' | 'poem' | 'by' | 
 						const meant = p.slice(c, d + 1);
 						const line = letters(meant.map((j) => cmp.poem[j].folded).join(''));
 						if (Math.abs(line.length - word.length) > STRETCH * Math.max(line.length, word.length)) continue;
+						// The very same letters keep every syllable on its note, blank notes between them or not: «о недру гую» for «оне другую».
+						if (cut && word !== line) continue;
 						const far = normalized(word, line);
 						// Closest first; between two as close, the longer stretch, which leaves less unread beside it.
 						if (far > STRETCH || (found && (far > found.far || (far === found.far && b - a <= found.to - found.from)))) continue;

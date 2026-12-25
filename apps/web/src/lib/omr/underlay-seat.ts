@@ -77,8 +77,6 @@ export interface Token {
 	text: string;
 	x0: number;
 	x1: number;
-	/** A printed hyphen found in the row's ink (`underlay-hyphens.ts`): a joint whatever its width. */
-	hyphen?: true;
 	/**
 	 * The token was a hyphen-only box wider than half the row's ink height (`splitTokens`): a long dash, an empty mark for the row's
 	 * words, and a joint for the page's words where `dashJoins` (`underlay-dash-join.ts`) passes it. Read by that test and counted.

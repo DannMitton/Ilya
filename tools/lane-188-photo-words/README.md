@@ -63,31 +63,6 @@ One scanned page (song 3, page 4) still stands one syllable under the base: a ro
 the photographs stay at 1,181, so the test's floor does no harm to photographs. When the two lanes meet in `seatPage`, `countedRow`, `most` (the scrap share),
 and `fallbackRow` must all be given the Cyrillic rows only.
 
-### The test pages, and which of them were sealed
-
-The 42 photographs and the 16 scanned pages are the 1967 collection of `docs/memory/QUEUE.md` row 114, which is the test set. Printed pages 2 to 25 (its first file) were the
-desk's diagnosis half. Printed pages 26 to 45 (IMG_6489 to IMG_6508, 20 photographs, 340 of the 632 words) were sealed for the gate. This lane was measured and
-tuned on all 42 together before that was noticed, late on 2026-12-24, so those 20 pages are no longer a fair test of it. The numbers in `underlay-photo.ts`, `underlay-splinters.ts`,
-`underlay-fallback.ts` (`countedRow`), `underlay-gap-join.ts`, `natural-signs.ts`, `underlay-page.ts` (`SCRAP_SHARE`), and `underlay-hyphens.ts` were all chosen that way.
-DO NOT run the sealed pages again, and tune nothing more on the others, until Dann has ruled.
-
-### The hyphens found in the picture (`underlay-hyphens.ts`)
-
-Where every syllable of a word was right and the word still split, or ran into its neighbour, the cause was nearly always a printed hyphen that the word reader skipped, or took for a dash,
-a period, or a colon. The hyphen is plain in the row's ink, so it is now found there. Measured on lane 190 (`fe38e85f`), on the first file and IMG_6858 only:
-
-| | read right | on right note | whole words |
-|---|---|---|---|
-| 22 photographs, before | 606 of 643 | 587 | 234 of 292 |
-| 22 photographs, after | 607 | 588 | 254 |
-| 16 scanned pages, before | 417 of 455 | 402 | 186 of 234 |
-| 16 scanned pages, after | 419 | 404 | 196 |
-
-One photograph (IMG_6487) lost a syllable. The size limits of a hyphen were chosen on all 42 photographs.
-
-On pages nothing in this lane was tuned on, the gain is small. Four songs in other editions (15 pages of clean scans: Sunless no. 1, Tchaikovsky op. 38 nos. 2 and 4, and
-Rachmaninoff op. 4 no. 4), against the poem in the library: 170 of 272 words before, and 173 after. Sunless no. 1 lost two. No real photograph of another edition has been measured.
-
 ### Words set close, and «и» read as «н» (on `cloud-lane-207`, `ca406d53`)
 
 `underlay-close-set.ts` puts «вътѣ-нн березъто» right as «въ тѣни березъ то». Whole words right against the library's poems, on ordinary scans of other

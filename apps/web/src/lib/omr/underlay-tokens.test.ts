@@ -25,16 +25,6 @@ describe('splitTokens', () => {
 		expect(splitTokens([t('Ком–нат', 0, 70)]).map((o) => o.text)).toEqual(['Ком-', 'нат']);
 	});
 
-	it('ends a word at a comma with no space after it: «но,раз» is two words (lane 188)', () => {
-		expect(splitTokens([t('но,раз', 0, 60)]).map((o) => o.text)).toEqual(['но,', 'раз']);
-		expect(splitTokens([t('ка?Ах,где', 0, 90)]).map((o) => o.text)).toEqual(['ка?', 'Ах,', 'где']);
-	});
-
-	it('takes a hyphen found in the ink for a joint, however wide it is', () => {
-		expect(splitTokens([{ ...t('-', 0, 21), hyphen: true }], { inkHeight: 32 })[0]).toMatchObject({ text: '-' });
-		expect(splitTokens([t('-', 0, 21)], { inkHeight: 32 })[0]).toMatchObject({ text: '', longDash: true });
-	});
-
 	it('shares the box among the parts by their letters', () => {
 		const out = splitTokens([t('су-е', 0, 90)]);
 		expect(out).toEqual([t('су-', 0, 60), t('е', 60, 90)]);

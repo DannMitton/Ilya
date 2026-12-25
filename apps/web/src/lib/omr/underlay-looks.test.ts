@@ -80,15 +80,4 @@ describe('chooseLook', () => {
 		const first = look('wide', [w('мир', 0, 40), w('qq', 80, 120)], [w('мир', 0, 40), w('ты', 80, 120), w('бала', 160, 200)]);
 		expect(scoreLook(first, seams)).toEqual({ russian: true, known: 1 });
 	});
-
-	/* Lane 188: the hyphens found in the picture join «и ты мир» into a word no dictionary holds. The look still passes, behind one that is Russian with them. */
-	it('passes a look that is Russian only without the hyphens found in its picture, and prefers one that is Russian with them', () => {
-		const bars = [44, 124].map((x) => ({ x0: x + 26, x1: x + 37, y0: 38, y1: 41 }));
-		const joined = look('stretch', [w('и', 0, 40), w('ты', 80, 120), w('мир', 160, 200)]);
-		const barred: LookRead = { ...joined, layoutRows: joined.layoutRows.map((r) => ({ ...r, bars })) };
-		expect(scoreLook(joined, seams)).toEqual({ russian: true, known: 2 });
-		expect(scoreLook(barred, seams)).toEqual({ russian: true, known: 0 });
-		expect(chooseLook([barred, look('wide', [w('мир', 0, 40)])], seams)).toBe(1);
-		expect(chooseLook([look('down', [w('Wohl', 0, 40)]), barred], seams)).toBe(1);
-	});
 });

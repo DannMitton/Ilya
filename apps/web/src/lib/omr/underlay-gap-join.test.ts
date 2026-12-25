@@ -40,15 +40,6 @@ describe('joinGaps', () => {
 		expect(words('за', 'Ря')).toEqual(['за', 'Ря']);
 	});
 
-	it('leaves no hyphen over a syllable the page dropped: «на мѳ-ня» is never «наня»', () => {
-		const list = seats('на', '-', 'ня');
-		const text = (dropped: Set<Seat>) => sewWords(joinGaps(list, isWord, dropped).seats).map((w) => w.syllables.map((s) => s.text).join(''));
-		expect(text(new Set())).toEqual(['наня']);
-		expect(text(new Set([list[2]]))).toEqual(['на', 'ня']);
-		const carried = seats('вет-', 'ду');
-		expect(sewWords(joinGaps(carried, isWord, new Set([carried[1]])).seats)).toHaveLength(2);
-	});
-
 	it('does not join over a line that sustains a syllable, or over letters the page dropped', () => {
 		expect(words('за', '_', 'ря')).toEqual(['за', 'ря']);
 		const given = seats('за', 'ря');

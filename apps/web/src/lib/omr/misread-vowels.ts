@@ -17,7 +17,7 @@
  * 4. NO NAME. A word with a capital that does not begin the row is left alone.
  *
  * THE CHANGES, one to a word: й for и and и for й; ь for ы and ы for ь; о for с and с for о, е for с and с for е. These are pairs of
- * shapes a printed line confuses, and each changes the number of vowels. A Е before a whole word is the preposition В: «Етумане» is
+ * shapes a printed line confuses, and each changes the number of vowels. A б whose arm was lost reads as a capital «О» (`lostArm`). A Е before a whole word is the preposition В: «Етумане» is
  * «В тумане», in two tokens. A capital vowel inside a word («по-Обед.») was never printed, and is taken out where that makes the word.
  *
  * HALF A WORD PROVES NOTHING, so the halves are sewn first (`sewHalves`): «встре . чал» is «встречал», and never «ветре чал». A word at the
@@ -36,6 +36,7 @@ import { rowWordSpans } from './underlay-tokens';
 import { wordKnown } from './underlay-language';
 import { colonsAsStops, endsWord } from './word-ends';
 import { misreadEnding } from './misread-endings';
+import { runsOf } from './underlay-close-set';
 import RUNS from './letter-runs.json';
 
 const LETTER = /\p{L}/u;
@@ -67,6 +68,8 @@ export interface LetterRepair {
 	/** The place of the letter in the token's text, in characters. */
 	char: number;
 	letter: string;
+	/** The letter was read as a capital for its height alone, and is small. */
+	small?: boolean;
 	/** The letter is this preposition, run together with the word after it. */
 	preposition?: string;
 }
@@ -92,7 +95,7 @@ function withLetter(tokens: readonly Token[], r: LetterRepair): Token[] {
 		const chars = Array.from(t.text);
 		const nth = chars.slice(0, r.char).filter((c) => LETTER.test(c)).length;
 		const upper = chars[r.char] !== chars[r.char].toLowerCase();
-		const next = upper ? r.letter.toUpperCase() : r.letter;
+		const next = upper && !r.small ? r.letter.toUpperCase() : r.letter;
 		const text = [...chars.slice(0, r.char), next, ...chars.slice(r.char + 1)].join('');
 		if (r.preposition) return splitOff(t, r.char, r.preposition);
 		if (!t.syms) return [{ ...t, text }];
@@ -202,11 +205,11 @@ const lookAlike: Find = (tokens, at, word, excess, isWord) =>
 const ROUND = /[сое]/u;
 const ALPHABET = Array.from('абвгдежзийклмнопрстуфхцчшщъыьэюя');
 
-/** A word of the dictionary other than `to` is one letter from the word as read. */
-function hasRival(word: string, to: string, isWord: (word: string) => boolean): boolean {
+/** A word of the dictionary other than `to` is one letter from the word as read. `first`: the letters its first place could hold. */
+function hasRival(word: string, to: string, isWord: (word: string) => boolean, first = ALPHABET): boolean {
 	const chars = Array.from(word);
 	return chars.some((_, i) =>
-		ALPHABET.some((c) => {
+		(i === 0 ? first : ALPHABET).some((c) => {
 			const other = [...chars.slice(0, i), c, ...chars.slice(i + 1)].join('');
 			return other !== to && other !== word && wordKnown(other, isWord) === true;
 		}),
@@ -235,12 +238,23 @@ const neverPrinted: Find = (tokens, at, word, excess, isWord) => {
 	return readings(tokens, at, word, (l, i) => (i > 0 && small(at[i - 1]) && !small(l) && VOWEL_LETTER.test(l.c) ? [''] : []), excess, isWord);
 };
 
+/** The small letters as tall as a capital, or hanging below the line. */
+const TALL = Array.from('бдруфцщёй');
+
+/** «б» whose arm the reader lost is a round letter as tall as a capital: «Оерег» inside the line is «берег». Its height says that it is no «с», so «серег» is no rival. */
+function lostArm(at: readonly At[], word: string, excess: number, isWord: (word: string) => boolean): LetterRepair | null {
+	const to = `б${word.slice(1)}`;
+	if (at[0].c !== 'о' || excess <= 0 || wordKnown(to, isWord) !== true || hasRival(word, to, isWord, TALL)) return null;
+	return { from: word, to, token: at[0].token, char: at[0].char, letter: 'б', small: true };
+}
+
 /** The one change to this word that every witness accepts, or null. `first`: the word begins the row. */
 function repairOf(tokens: readonly Token[], span: readonly number[], excess: number, isWord: (word: string) => boolean, find: Find, first: boolean): LetterRepair | null {
 	const at = lettersAt(tokens, span);
 	const word = at.map((l) => l.c).join('');
 	if (at.length < MIN_LETTERS || wordKnown(word, isWord) !== false || hidesClitic(word, isWord)) return null;
-	if (!first && at[0].shown !== at[0].c) return null; // a capital inside the line is a name, and the dictionary holds few
+	// A capital inside the line is a name, and the dictionary holds few.
+	if (!first && at[0].shown !== at[0].c) return find === lookAlike ? lostArm(at, word, excess, isWord) : null;
 	const found = find(tokens, at, word, excess, isWord);
 	return found.length === 1 ? found[0] : null;
 }
@@ -312,8 +326,10 @@ export function repairMisreadVowels(tokens: readonly Token[], free: number | rea
 			sewn.push(...pieced.sewn);
 		}
 	}
+	// The pieces on the two sides of a wide hyphen are asked as one word: «Ое ― рег» is «берег».
+	const wholeWords = () => runsOf(now).map((own) => ({ tokens: own }));
 	for (const find of [lookAlike, neverPrinted]) {
-		for (let i = 0, spans = rowWordSpans(now); i < spans.length; i++) {
+		for (let i = 0, spans = wholeWords(); i < spans.length; i++) {
 			const excess = excessNow();
 			if (excess === 0) return { tokens: now, repairs, sewn };
 			if ((i === 0 && startsMid) || (i === spans.length - 1 && endsMid)) continue;
@@ -321,7 +337,7 @@ export function repairMisreadVowels(tokens: readonly Token[], free: number | rea
 			const repair = repairOf(now, spans[i].tokens, excess, isWord, find, i === 0);
 			if (!repair) continue;
 			now = withLetter(now, repair);
-			spans = rowWordSpans(now);
+			spans = wholeWords();
 			if (repair.preposition) i++;
 			repairs.push(repair);
 		}

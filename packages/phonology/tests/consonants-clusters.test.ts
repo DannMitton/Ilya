@@ -558,6 +558,11 @@ describe('Task 7b: Consonants and Clusters', () => {
       expect(transcribeWord('дуся').ipa.endsWith('sʲɑ')).toBe(true);
     });
 
+    it('гнуся́ (from гнусить) keeps its soft stem, though гнусь is a verb form the dictionary knows', () => {
+      setStressDictionary({ гнусь: { s: 0, p: 'verb', l: 'гнуться' } });
+      expect(GraysonEngine.transcribe('гнуся', 1).ipa.replace(/[ ]/g, '')).toBe('ɡnuˈsʲɑ');
+    });
+
     it('Дуся with no dictionary entry stays soft (an unknown vowel + ся is not treated as reflexive)', () => {
       setStressDictionary({});
       expect(transcribeWord('дуся').ipa).toBe('dusʲɑ');
