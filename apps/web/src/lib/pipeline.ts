@@ -99,7 +99,7 @@ interface PreTranscribeWord {
   rightBoundary: 'hard' | 'soft' | 'clitic';
   boundarySource: 'user' | 'auto' | 'punctuation' | 'score';
   /** Engine's original stress (before any user override). */
-  originalStress: number;
+  originalStress: number; printedReading?: boolean; // the edition's own accent chose this homograph (settled-stress.ts)
   /** Engine's original stress source (before any user override). */
   originalStressSource: string;
   /** Whether ё ↔ е toggle is available (both forms exist independently). */
@@ -338,7 +338,7 @@ export function processText(
         } else if (sense || tw.isProclitic || tw.isEnclitic) {
           gloss = extractGloss(sense ?? GraysonEngine.cliticData.get(tw.cleanWord.toLowerCase())?.gloss ?? null, language);
         } else {
-          ({ text: gloss, machine: glossMachine } = formatGlossWithSource(tw.wordData.gloss, tw.wordData.pos, tw.wordData.lemma, tw.cleanWord, language));
+          ({ text: gloss, machine: glossMachine } = formatGlossWithSource(tw.wordData.gloss, tw.wordData.pos, tw.wordData.lemma, tw.cleanWord, language, !tw.wordData.printedReading));
         }
 
         const stressedCyrillic = addStressMarkToCyrillic(tw.cleanWord, tw.syllables);

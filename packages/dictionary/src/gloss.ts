@@ -430,12 +430,12 @@ export function truncateGloss(
   // Remove trailing punctuation for cleaner appearance
   cleaned = cleaned.replace(/[,;:]+$/, '');
 
-  return isCutShort(whole, cleaned) ? dropCutSense(cleaned) : cleaned;
+  return dropRepeatedSense(isCutShort(whole, cleaned) ? dropCutSense(cleaned) : cleaned);
 }
 
 /** Words that no sense ends on when the text was cut after them: "news, piece of", "to weary, to make", « soif, besoin de ». */
 const CUT_AFTER = new Set(
-  ('to a an the of in on at for from with by into as or and not that be is being become have get give make cause take put one one’s one\'s someone same more very full ' +
+  ('to a an the of in on at for from with by into as or and not that be is being become have get give make cause take put one one’s one\'s someone same more very full usually ' +
     'de du des d’un d’une le la les un une et ou à au aux en dans par pour sur avec sans sous qui que dont où ne se ce son sa ses être avoir faire rendre mettre plus très pas a est').split(' '),
 );
 
@@ -443,6 +443,13 @@ const CUT_AFTER = new Set(
 function isCutShort(whole: string, printed: string): boolean {
   if (!whole.startsWith(printed)) return false;
   return /^\s*[^\s,;:]/.test(whole.slice(printed.length));
+}
+
+/** Lane 187: "to rush, to rush around" cut to "to rush, to rush" prints "to rush". */
+function dropRepeatedSense(printed: string): string {
+  const senses = printed.split(', ');
+  const last = senses.pop()!;
+  return senses.includes(last) ? senses.join(', ') : printed;
 }
 
 /** Lane 187: leaves out a last sense that was cut after a word it cannot end on, where a whole sense stands before it. */

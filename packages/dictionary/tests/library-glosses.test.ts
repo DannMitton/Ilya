@@ -86,3 +86,31 @@ describe('a gloss cut to the page column stops at a whole sense', () => {
     expect(truncateGloss('sotto voce )')).toBe('sotto voce');
   });
 });
+
+describe('meanings that lost their bracketed object', () => {
+  const embrace = entry('to come , to…', 'entourer, envelopper', 'verb', 'объять');
+  beforeAll(() => setGlossDictionary({ объять: embrace } as any));
+
+  it('«объять» and its forms open on the embrace, in both languages', () => {
+    for (const word of ['объять', 'обойми', 'объятый', 'обоймёт']) {
+      expect(page(embrace, word, 'en').text).toBe('to embrace, to seize');
+      expect(page(embrace, word, 'fr').text).toBe('étreindre, saisir');
+    }
+  });
+
+  it('prints a sense once where the cut made it read twice', () => {
+    expect(truncateGloss('to rush, to rush around, to run/drive around', 5)).toBe('to rush');
+    expect(truncateGloss('couronne, couronne…', 5)).toBe('couronne');
+    expect(truncateGloss('frequently, often', 5)).toBe('frequently, often');
+  });
+
+  it('leaves out a last sense cut after "usually"', () => {
+    expect(truncateGloss('icon, usually referring to images', 5)).toBe('icon');
+  });
+
+  it('gives за́мок its French, and leaves замо́к to the dictionary when the singer moves the stress', () => {
+    const lock = entry('lock', 'serrure', 'noun', 'замок');
+    expect(page(lock, 'замке', 'fr').text).toBe('château');
+    expect(page(lock, 'замке', 'fr', false).text).toBe('serrure');
+  });
+});

@@ -294,3 +294,94 @@ Together: 983 sung words change, 349 of them only by a stray space or bracket. N
 | тараторить | 1 | to speak very / déblatérer, parler | **to jabber, to babble / jacasser** | «Иль русалка тараторит» |
 | отбить | 1 | to beat off  / repousser un | **to beat off / repousser** | «Что отбила дурака» |
 | рябина | 1 | mountain ash, rowan / sorbier des | **mountain ash, rowan / sorbier** | «Чахлая рябина» |
+
+## Third batch, 25 December 2026: «объять» and the words that share its fault
+
+Measured on cloud-lane-207 8a8a085a merged into this lane. «Объять» printed "to come". English Wiktionary reads
+"to come (over), to envelop, to fill" for its first sense. The dictionary build removes the bracket, and the
+20-character cut leaves the verb without its sense. 141 of 32552 sung words change, and no stress or IPA changes.
+
+The search covered every library word whose first English sense had such a bracket, whose printed text named one sense
+twice, or whose French was cut or named another thing. Words outside the poem library were not searched. The old
+meaning stands before the new one, English then French. Fable read the choices, and 15 changed after that reading.
+The French is a draft until Dann rules on it.
+
+Not mended here, because the stress is wrong as well as the meaning: «полет» in "Пророк" (полёт), «вороты» in "Няне"
+(воро́ты), «звонки» in "Всю ночь ждала его понапрасну" (зво́нки), and «таю» in "Почудились мне будто голоса" (та́ю).
+The first two now print the right meaning.
+
+| Headword | Places | Before (EN / FR) | After (EN / FR) | Line |
+|---|---|---|---|---|
+| выпить | 6 | to drink, to drink / boire | **to drink / boire** | «Выпьем до дна» |
+| промчаться | 6 | to tear/ sweep / déchirer | **to rush past / passer en trombe** | «И промчался над княжной» |
+| десятина | 1 | dessiatina / dixième, dixième | **dessiatina / déciatine** | «Пашней десятиной» |
+| венец | 3 | crown / couronne, couronne | **crown / couronne** | «Как удручён своим венцом» |
+| являться | 4 | to report / apparaître | **to appear / apparaître** | «Являлся мне и помнил я» |
+| припасть | 5 | to fall down / se presser | **to press close to / se serrer contre** | «И снова я к земле припал» |
+| недалеко | 1 | not far, not far / près, proche | **not far / près, proche** | «Недалеко в прохладной мгле» |
+| сесть | 6 | to sit down / asseoir | **to sit down / s’asseoir** | «Я сел и вслушиваться стал» |
+| таковой | 2 | such, such / tel est | **such / tel** | «Оставила Таков цветок» |
+| замолкать | 1 | to become / fall / se taire | **to fall silent / se taire** | «И пел и снова замолкал» |
+| лук | 1 | onion, onions / ognon | **bow / arc** | «Жаждой ты стрелкам луки стянуло» |
+| сохранить | 5 | to save / protéger, défendre | **to keep, to preserve / conserver, garder** | «О да клялась я сохранить в душе» |
+| подгонять | 1 | to drive / to urge / presser, hâter | **to drive, to urge on / presser, hâter** | «И кораблик подгоняет» |
+| охлаждающий | 1 | to cool, to cool / refroidir | **cooling / rafraîchissant** | «Ни охлаждающая даль» |
+| пролететь | 4 | to fly, to fly / voler | **to fly by / passer en volant** | «Иль мимо пролетит она» |
+| оставлять | 1 | to leave, to leave / laisser, laisser | **to leave / laisser** | «У себя бы оставлял» |
+| закатиться | 3 | to roll, to roll / rouler | **to set, to roll away / se coucher, rouler** | «Ты закатилась навсегда» |
+| замуж | 4 | married / à un homme | **in marriage / en mariage** | «тому парубку что замуж» |
+| забавляться | 1 | to amuse oneself / amuser, divertir | **to amuse oneself / s’amuser** | «Веселилися забавлялися» |
+| свести | 1 | to lead, to take / conduire ensemble | **to bring together / réunir** | «И с Ваней опять свёл бог» |
+| донести | 1 | to carry / porter jusqu’à | **to carry, to bring / apporter** | «Донесите к милу другу» |
+| трубить | 1 | to blow / souffler | **to sound a trumpet / sonner, claironner** | «Чу кажется трубят» |
+| сводить | 2 | to lead, to take / mener, emmener | **to lead, to avert / mener, détourner** | «С меня очей бывало не сводил» |
+| длиться | 1 | to last / prolonger, durer | **to last / durer** | «Как томительно и вяло дни за днями длятся» |
+| исходить | 1 | to issue, to come / émaner | **to walk all over / parcourir** | «Исходила младёшенька» |
+| деваться | 4 | to disappear, to get / placer | **to get to, to vanish / passer, disparaître** | «Куда Садко девался запропал» |
+| согласный | 1 | ready / harmonieux | **in agreement / d’accord** | «Слышишь Я согласна» |
+| постоять | 3 | to stand / se dresser | **to wait, to stop / attendre** | «Постойте Как это Да вспомнила» |
+| пожаловать | 1 | to grant / octroyer, gratifier | **to come, to grant / venir, octroyer** | «Добро пожаловать мой сын» |
+| шапка | 1 | warm. soft / bonnet, chapka | **cap, hat / bonnet, chapka** | «Белые ножки шапкой прикрою» |
+| икона | 1 | icon, usually / icône, image | **icon / icône, image** | «Усадил бы иконы я жемчугом» |
+| ломаться | 1 | to break, to break / briser | **to clown about / faire le pitre** | «Кувыркайтесь ломайтесь дураки» |
+| попасть | 2 | to hit / atteindre, frapper | **to get to, to end up / se retrouver** | «И рад  не рад быть может в омут попаду» |
+| осветить | 1 | to light, to light / éclairer | **to light / éclairer** | «Лицо осветят» |
+| довериться | 1 | to trust / confier | **to trust / se confier, se fier** | «О милая доверьтесь мне» |
+| замок | 5 | castle / serrure | **castle / château** | «В замке дедов ожидая» |
+| зайти | 3 | to go / passer quelque | **to go in, to drop in / entrer, passer** | «зайди в собор Преображенья» |
+| подходить | 4 | to fit / approcher | **to approach / s’approcher** | «Он подходом подходил да под Казаньгородок» |
+| ворот | 1 | collar / col | **gate / portail** | «Глядишь в забытые вороты» |
+| внять | 1 | to listen / comprendre | **to hear, to heed / entendre, percevoir** | «И внял я неба содроганье» |
+| полоть | 1 | to weed, to weed / désherber | **flight / vol** | «И горний ангелов полет» |
+| менять | 2 | to swap, to barter / changer, échanger | **to change, to swap / changer, échanger** | «Меняя всё меняя нас» |
+| свести | 1 | to lead, to take / conduire ensemble | **to lead, to avert / mener, détourner** | «Свести очей с неё нет силы» |
+| уронить | 2 | to drop, usually / laisser tomber | **to drop, to let fall / laisser tomber** | «Урну с водой уронив об утёс её дева разбила» |
+| сякнуть | 1 | to dry out / absorber | **to dry up / tarir** | «Чудо не сякнет вода изливаясь из урны разбитой» |
+| ниспадать | 1 | to fall, to fall / tomber | **to fall / tomber** | «Не верь в глубину ниспадая» |
+| носиться | 1 | to rush, to rush / se ruer | **to rush, to float / courir, flotter** | «В вечерний тихий час носился предо мной» |
+| Шапкато | 1 | warm. soft / bonnet, chapka | **cap, hat / bonnet, chapka** | «Шапкато на нём во целу сажень» |
+| погаснуть | 3 | to go out / sortir | **to go out, to fade / s’éteindre** | «Ещё и солнце не погасло» |
+| тугой | 2 | tight, taut / dur | **tight, taut / tendu, serré** | «Теребя тугой аркан» |
+| зайти | 1 | to go / passer quelque | **to set, to go in / se coucher, entrer** | «Но лишь солнце за рощу зайдёт» |
+| выплыть | 1 | to swim out / nager au large | **to float out, emerge / émerger, surgir** | «Выплыл месяц вешний» |
+| ронять | 2 | to drop, usually / laisser tomber | **to drop, to let fall / laisser tomber** | «В пруд роняя слёзы» |
+| воспевать | 1 | to sing / chanter [les | **to sing, to glorify / chanter, glorifier** | «И я блажен и горд святыню воспевая» |
+| рождаться | 1 | to be born / naitre | **to be born / naître** | «Рождался ли сын он рыдал в тишине» |
+| задеть | 1 | to touch, to brush / agir sur, touche | **to touch, to brush / toucher, effleurer** | «И арфы шотландской струну бы задел» |
+| объять | 3 | to come / entourer, envelopper | **to embrace, to seize / étreindre, saisir** | «Обойми поцелуй» |
+| вещать | 3 | to broadcast / prédire, prophétiser | **to prophesy / prédire, prophétiser** | «Она вещает и поёт» |
+| член | 1 | limb / membre d’une | **limb / membre** | «Холодит мои члены то страсть то испуг» |
+| кутать | 1 | to muffle up / border les coins | **to wrap up / emmitoufler** | «Ты напрасно бережно кутаешь» |
+| венчик | 1 | Viennese / couronne, couronne | **corolla, small crown / corolle, couronne** | «На венчиках цветов дрожали как огни» |
+| вымытый | 1 | to wash, to wash / laver | **washed / lavé** | «Стёкла вымыты Опять тоска и тишь» |
+| редеть | 1 | to thin, to thin / s’éclaircir | **to thin / s’éclaircir** | «Редела ночь любовница Кефала» |
+| оглянуться | 1 | to look / glance / regarder | **to look back / se retourner** | «Оглянися я бог бог видений и грёз» |
+| хватить | 1 | to snatch and devour / saisir | **to be enough / suffire** | «Придёшь ли Да приду Но не хватило сил» |
+| податься | 6 | to move / donner, transmettre | **to move, to yield / bouger, céder** | «Грудью подайся» |
+| отдаваться | 1 | to give oneself up / rendre | **to yield, to echo / céder, résonner** | «И томной вдалеке свирелью отдавался» |
+| представление | 1 | introduction / présentation | **performance, idea / représentation, idée** | «Бывало после представленья» |
+| ладить | 1 | to get on / arranger | **to get on, to repeat / s’entendre, répéter** | «Так и ладят всё одно» |
+| браться | 1 | to take something / prendre quelque | **to undertake / entreprendre** | «Я передать не берусь» |
+| обводить | 1 | to lead / mener | **to encircle, to scan / entourer, parcourir** | «И обводили ровным взглядом» |
+| подходить | 1 | to approach / approcher | **to approach / s’approcher** | «Не подходите к ней с вопросами» |
+| донестись | 1 | to get / be worn / porter jusqu’à | **to reach the ear / parvenir** | «По ветру к тебе донеслось» |

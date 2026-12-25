@@ -248,4 +248,25 @@ export const CURATED_FORM_GLOSSES: Map<string, BilingualGloss> = new Map([
   ['забился', { en: 'to hide, to huddle', fr: 'se cacher, se tapir' }],  // EN truncated; FR: to agree
   ['грыз', { en: 'to gnaw', fr: 'ronger' }],  // EN and FR: hernia; past tense of грызть
   ['икры', { en: 'calves', fr: 'mollets' }],  // EN and FR: roe; the legs in the poem
+  // Lane 187, third batch (25 December 2026).
+  ['свёл', { en: 'to bring together', fr: 'réunir' }],  // EN: to lead; God brings the two together in the song
+  ['постойте', { en: 'to wait, to stop', fr: 'attendre' }],  // EN: to stand; "Wait!" in every library line
+  ['постой', { en: 'to wait, to stop', fr: 'attendre' }],  // As постойте
+  ['луки', { en: 'bow', fr: 'arc' }],  // EN: onion; the bows, since the onion has no plural in use
+  ['замок', { en: 'castle', fr: 'château' }],  // FR: serrure; the lock is замо́к
+  ['замка', { en: 'castle', fr: 'château' }],  // As замок
+  ['замку', { en: 'castle', fr: 'château' }],  // As замок
+  ['замке', { en: 'castle', fr: 'château' }],  // As замок
+  ['берусь', { en: 'to undertake', fr: 'entreprendre' }],  // EN: to take something; as in «не берусь»
+  ['исходила', { en: 'to walk all over', fr: 'parcourir' }],  // EN: to issue; the girl has walked every meadow in the song
+  ['ломайтесь', { en: 'to clown about', fr: 'faire le pitre' }],  // EN: to break; said to the clowns in the poem
+  ['таков', { en: 'such', fr: 'tel' }],  // FR: tel est
+  ['вымытый', { en: 'washed', fr: 'lavé' }],  // EN: to wash, to wash
+  ['вымыты', { en: 'washed', fr: 'lavé' }],  // As вымытый
+  ['охлаждающий', { en: 'cooling', fr: 'rafraîchissant' }],  // EN: to cool, to cool
+  ['охлаждающая', { en: 'cooling', fr: 'rafraîchissant' }],  // As охлаждающий
+  ['пожаловать', { en: 'to come, to grant', fr: 'venir, octroyer' }],  // EN: to grant; «Добро пожаловать»
+  ['полет', { en: 'flight', fr: 'vol' }],  // EN: to weed; полёт printed without its ё, in Pushkin's Prophet
+  ['вороты', { en: 'gate', fr: 'portail' }],  // EN: collar; the old plural of ворота, in Pushkin's To My Nanny
+  ['зайдёт', { en: 'to set, to go in', fr: 'se coucher, entrer' }],  // EN: to go; the sun in the poem
 ]);
