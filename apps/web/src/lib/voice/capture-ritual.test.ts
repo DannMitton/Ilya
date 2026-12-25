@@ -3,6 +3,7 @@
  * intervals are quoted here, not imported (2 s Breathe, 4 s Sing, 2 s Shape, 3 s sweep, 1.4 s dwell), so a silent change to the module or to
  * `count-in.ts` fails a test.
  */
+import { onQuiet } from '$lib/playback/quiet';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createCaptureRitual, errorCueKey, type CaptureRitual } from './capture-ritual.svelte';
 import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers } from './engine/session';
@@ -81,6 +82,14 @@ afterEach(() => {
 });
 
 describe('the count-in and the fry', () => {
+	it('pauses playback of the page before it listens, so no song is recorded with the vowel', () => {
+		const pause = vi.fn();
+		const release = onQuiet(pause);
+		rig().ritual.begin('a');
+		release();
+		expect(pause).toHaveBeenCalledTimes(1);
+	});
+
 	it('starts idle, with nothing to cancel', () => {
 		const r = rig();
 		expect([r.ritual.phase, r.ritual.vowel, r.ritual.progress, r.ritual.cancellable]).toEqual(['idle', null, 0, false]);

@@ -59,6 +59,7 @@
 	import { READINESS_CLICKS } from '$lib/voice/count-in';
 	import { t, type Language } from '$lib/i18n';
 	import VoiceTypeFirst from '$lib/voice/VoiceTypeFirst.svelte'; import Italics from '$lib/components/Italics.svelte'; import { ilyaItalic } from '$lib/italics';
+	import { quietPlayback } from '$lib/playback/quiet';
 	import type { CaptureSession } from '$lib/voice/engine/session';
 	import type { ReadinessResult } from '$lib/voice/engine/readiness';
 	import type { IntakeAnswers, Pitch } from '@ilya/score-parser';
@@ -587,6 +588,7 @@
 		readinessStep = 'quiet';
 		fryLine.quiet(); // inside the tap: the clicks' context, and Quiet's fill while Ilya listens to the room
 		visit.resume();
+		quietPlayback(); // the room is being measured
 		captureSession.startReadiness({
 			onQuiet: () => {
 				readinessStep = 'breathe'; // three clicks and three dots, then the fry on the fourth beat (lane 170)

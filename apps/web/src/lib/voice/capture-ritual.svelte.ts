@@ -22,6 +22,7 @@
  * ONE CHOICE BEYOND THE BRIEF, from N.199: a cancelled take is reported through `onFailed` with the `CaptureError` code `CANCELLED`, once, whether
  * the singer cancelled or the session did, so the take record can note cancels without a fourth event. A real failure is any other code.
  */
+import { quietPlayback } from '$lib/playback/quiet';
 import { runCountIn, BREATHE_MS, SING_MS, SHAPE_MS, type CountInStep } from './count-in';
 import type { TakePartId } from './take-line';
 import type { CaptureSession } from './engine/session';
@@ -207,6 +208,7 @@ export function createCaptureRitual(deps: CaptureRitualDeps): CaptureRitual {
 
 	function begin(v: Vowel): boolean {
 		if (destroyed || phase !== 'idle') return false;
+		quietPlayback(); // a song still playing would be recorded with the vowel
 		const id = ++takeId;
 		prepareTicks();
 		vowel = v;
