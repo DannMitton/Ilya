@@ -1,16 +1,6 @@
 /**
- * correction-keys.ts — the Correction Station's keyboard.
- *
- * MOVED OUT OF `+page.svelte` by the audit's phase 4, slice 6, 2026-10-15
- * (`docs/sessions/brief-code-audit-correction-station_r2_2026-09-27.md`,
- * `code-audit-correction-station-map_r1_2026-09-27.md` §4). A move, not a
- * change: the handler, the order of its guards, and every key it claims are
- * the ones the page held at `14e2ff8` (`+page.svelte`).
- *
- * LAST, BECAUSE IT CALLS EVERY OTHER SLICE. It holds no state of its own, so
- * it is a plain module: `createCorrectionKeys` is handed what to read and
- * what to call, and returns the one handler the window listens with. The
- * page wires the pieces slices 1 to 5 left it.
+ * The Corrections panel's keyboard. It holds no state: `createCorrectionKeys` is handed what to read and what to call, and
+ * returns the one handler the window listens with.
  */
 import type { NoteBase } from '@ilya/score-parser';
 import { DIGIT_BASE } from './correction';

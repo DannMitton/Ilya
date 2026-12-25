@@ -1,10 +1,6 @@
 /**
- * N.57's survival guard, lifted out of `+page.svelte` (row 108 B) to make room
- * on a page at its ceiling. Behaviour unchanged.
- *
- * The comparison is lowercased and yo-folded, because the dictionary is keyed
- * by lowercase word form (`curated-glosses.ts`) and a yo toggle re-spells a
- * word without making it a different word.
+ * Whether a gloss the singer typed still belongs to its word. The comparison is lowercased and ё-folded, because the
+ * dictionary is keyed by the lowercase word form, and a ё toggle re-spells a word without making it a different word.
  */
 import type { LineData } from '$lib/types';
 

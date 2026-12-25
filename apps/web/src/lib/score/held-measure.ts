@@ -1,6 +1,6 @@
 /**
- * The held measure's reads for the Loupe (N.92, the carets; N.187, grace stops): moved out of `+page.svelte` unchanged, to keep that file under
- * its ratchet ceiling. `line` is the corrected line with each grace note standing in it as a stop (`lineWithGraceStops`).
+ * The held measure's reads for the Loupe: its entries and its carets. `line` is the corrected line with each grace note
+ * standing in it as a stop (`lineWithGraceStops`).
  */
 import type { VocalLineEvent } from '@ilya/score-parser';
 import { positionsInMeasure, type Cursor } from './entry';

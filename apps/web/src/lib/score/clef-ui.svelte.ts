@@ -1,14 +1,7 @@
 /**
- * clef-ui.svelte.ts: the Clef choice the Input band's row, the chip on MELODY's
- * page 1, and the clef button share (QUEUE rows 127 and 144).
- *
- * The same shape as `tempo-ui.svelte.ts`, for the same reason: the row sits in the
- * drawer, which has no song, and `+page.svelte` is at its ceiling, so the page
- * calls `attach` once with closures over the song, the score it shows, and the
- * singer's range. One state, every door: the select, the chip, the clef button's
- * menu, and the octave line's tap all write `SongRecord.octaveReading`.
- *
- * Under vitest the runes are inert (`document.svelte.ts` records why).
+ * The clef choice that INPUT's row, the chip on MELODY's page 1, the clef button's menu, and the octave line's tap share. All
+ * write `SongRecord.octaveReading`. The row sits in the drawer, which has no song, so the page calls `attach` once with
+ * closures over the song, the score it shows, and the singer's range (as `tempo-ui.svelte.ts` does).
  */
 import type { ParsedScore, Pitch } from '@ilya/score-parser';
 import type { OctaveReading } from '$lib/library/types';

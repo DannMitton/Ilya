@@ -1,12 +1,6 @@
 /**
- * undo-wiring.svelte.ts: what the page hands the named Undo, lifted out of
- * `+page.svelte` so the page has room for the lines the Loupe's break button
- * adds (N.194 r5, step 0; `brief-code-n194-loupe-break-button_r5_2026-10-25.md`).
- *
- * A MOVE, NOT A CHANGE. The state an entry saves and the order it is written
- * back in are the ones the page held at `54c01bc` (`+page.svelte`).
- * `doc` arrives as a getter because the page reassigns it on a song switch
- * (`switchSong`), and an entry must read and write whichever document is open.
+ * What the page hands the named Undo: the state an entry saves, and the order it is written back in. `doc` arrives as a
+ * getter, because opening another song (`SongShelf.open`) replaces the document, and an entry must read and write the open one.
  */
 import type { SongDocument } from '$lib/library/document.svelte';
 import type { CorrectionCursor } from './correction-cursor.svelte';

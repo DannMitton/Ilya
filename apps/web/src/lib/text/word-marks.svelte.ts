@@ -1,20 +1,10 @@
 /**
- * word-marks.svelte.ts: ONE WITNESS'S WORD MARKS. ROWS 109 AND 110 (N.186),
- * review r2 amendment 1, on the `input-views.svelte.ts` class pattern.
+ * One text's word marks: the stress marks and ё toggles (inputs to `processText`), and the syllable boundaries and spot
+ * reconstitutions (applied when the word is drawn), keyed `"lineIndex-wordIndex"`, the ё toggles with `-charIndex`.
  *
- * A song has two texts Text can transcribe, Lyrics and Poem, and each keeps its
- * own marks: the stress marks and ё toggles (inputs to `processText`), the
- * syllable boundaries and spot reconstitutions (display-time). They were four
- * `$state` maps and their handlers in `+page.svelte`, all keyed
- * `"lineIndex-wordIndex"` (the ё toggles with `-charIndex`), which are the
- * words of ONE text. Held here, the page owns two instances (`lyricsMarks`,
- * `poemMarks`) and every tool works on the shown witness's, so a poem word's
- * key never lands in Lyrics' maps. THE SONG DOCUMENT OWNS THE TWO INSTANCES
- * (`doc.lyricsMarks`, `doc.poemMarks`) and saves them as rows with the song
- * (`SongRecord.wordMarks`), so they survive a switch, a reload, and a binder
- * (row 184 (word marks), ruled by Dann 2026-11-09 20:44, reversing the session-only form
- * of review r2, amendment 5). The poem join's scan-repair marks are not here
- * and stay session-only. The bodies are the page's own, moved unchanged.
+ * TEXT can transcribe Lyrics or Poem, so the song document owns two instances (`doc.lyricsMarks`, `doc.poemMarks`), every
+ * tool works on the shown text's, and both are saved with the song (`SongRecord.wordMarks`; Dann 2026-11-09). The poem join's
+ * scan-repair marks are not here, and last for the session only.
  */
 import type { UserStressSource } from '$lib/stress-source';
 import type { SyllableOverride, UserStressOverride, YoToggle } from '$lib/types';

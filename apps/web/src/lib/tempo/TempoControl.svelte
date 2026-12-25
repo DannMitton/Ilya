@@ -54,15 +54,15 @@
 	const band = $derived(!cur || !figure.includes('–') ? '' : inForce && beat && cur.range ? tempoFigure({ ...cur, range: [convertBpm(cur.range[0], inForce, beat), convertBpm(cur.range[1], inForce, beat)] }) : figure);
 	const shown = $derived(banded ? '' : figure);
 
+	/** Glyphs measured into the common box besides the chips shown. Empty: the box spans the chips. For Corrections' scale, set it to `[...LENGTH_CELLS.map((c) => c.glyph), DOT]` (from `$lib/score/correction` and `./beat-glyph`). */
+	const CHIP_BOX_EXTRA: readonly string[] = [];
 	/* THE CHIPS DRAW THEIR NOTE BY ITS MEASURED INK, as Corrections' duration
-	   cells do (`CorrectionSurface.svelte`, row 128; Dann 2026-10-19: the notes
+	   cells do (`CorrectionSurface.svelte`; Dann 2026-10-19: the notes
 	   sit too high in their buttons, and the buffer should be consistent). A
 	   SMuFL note's notehead sits on the baseline and its stem rises from it, so
 	   set as text it hangs off the chip's centre. The chips shown share one ink
 	   box (one scale, one margin) and each is drawn through a viewBox centred on
 	   its own ink. Until the face is measured, the chip shows its glyph as text. */
-	/** Glyphs measured into the common box besides the chips shown. Empty: the box spans the chips. For Corrections' scale, set it to `[...LENGTH_CELLS.map((c) => c.glyph), DOT]` (from `$lib/score/correction` and `./beat-glyph`). */
-	const CHIP_BOX_EXTRA: readonly string[] = [];
 	const CHIP_H = 26;
 	const chipGlyphs = $derived(chips.map((c) => beatGlyph(c.unit, c.dots)));
 	const boxGlyphs = $derived([...chipGlyphs, ...CHIP_BOX_EXTRA]);

@@ -1,22 +1,11 @@
 /**
- * bar-layer.ts — what the page reads of the barline and time signature layer.
+ * What the page reads of the barline and time signature layer: `applyCorrections` over the read, then `rebar` (`rebar.ts`).
  *
- * QUEUE row 138, B2. The page used to hold `correctedLine` as one
- * `applyCorrections` call over the read; it now asks this class, which runs
- * that call and then `rebar` (the layer: `rebar.ts`), once for each pair of
- * inputs it is handed. Moved here because `+page.svelte` is at its line ceiling
- * and a line of logic in a `.svelte` file has no test.
+ * The readings are getters, for the reason `correction-verbs.svelte.ts` gives. The result is kept for the identity of its two
+ * inputs, because a dozen places read the line.
  *
- * A GETTER CLASS, as `CorrectionVerbs` is: a getter reads the same answer under
- * vitest and in the browser, where reading `$state` through one is tracked, so
- * the page's `$derived` over it re-runs when the score or the corrections do.
- * The result is MEMOISED on the identity of the two inputs, because a dozen
- * places read the line and a rebar for each would be wasteful.
- *
- * TWO COORDINATES (`rebar.ts`): `line` and `score.measures` are in SONG bars;
- * `preLine`, the ingested score's own measures, the print strip, and the kept
- * bands are in READING bars. `readingLabelOf` is the conversion the Loupe's
- * strip needs.
+ * Two coordinates (`rebar.ts`): `line` and `score.measures` are in song bars; `preLine`, the ingested score's own measures,
+ * the print strip, and the kept bands are in reading bars. `readingLabelOf` converts for the Loupe's strip.
  */
 import { correctedGraceNotes } from './grace-layer';
 import { applyKeyLayer, heldKey, removeKey, setKey, type HeldKey, type KeySpec } from './key-signature';

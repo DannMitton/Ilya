@@ -1,13 +1,7 @@
 /**
- * witness-lines.ts: the pure half of "Text shows the witness there is". ROWS
- * 109 AND 110 (N.186), `brief-code-rows109-110-poem-and-lyrics-feed-text_r4`
- * with review r2 amendment 1.
- *
- * Text can transcribe either of the song's two texts: Lyrics (the sung words,
- * which seat) or Poem (the published poem, which seats nothing). `+page.svelte`
- * keeps Lyrics' transcription as `lines` and runs this beside it for the poem,
- * so no second engine is needed: `processText` is a pure function over the
- * module-level engine (`pipeline.ts`), as `derivedLines` already relies on.
+ * Which of the song's two texts TEXT transcribes, and its lines: Lyrics (the sung words, which seat on the notes) or Poem
+ * (the published poem, which seats nothing). `processText` is a pure function over the one engine (`pipeline.ts`), so the
+ * poem's transcription runs beside Lyrics' with no second engine.
  */
 import { glossesStillAt } from './gloss-survival';
 import { processText, wordGrid } from '$lib/pipeline';

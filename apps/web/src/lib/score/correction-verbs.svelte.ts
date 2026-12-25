@@ -1,29 +1,14 @@
 /**
- * correction-verbs.svelte.ts — the Correction Station's verbs, and the
- * readings of the taken entry they act on.
+ * The Corrections panel's verbs, and the readings of the taken entry they act on.
  *
- * MOVED OUT OF `+page.svelte` by the audit's phase 4, slice 5, 2026-10-15
- * (`docs/sessions/brief-code-audit-correction-station_r2_2026-09-27.md`,
- * `code-audit-correction-station-map_r1_2026-09-27.md` §4). A move, not a
- * change: every verb, every reading, and every undo sentence are the ones
- * the page held at `14e2ff8` (`+page.svelte`).
+ * The class owns one piece of state, the armed duration (`armedBase`, `armedDots`), so the DURATION row stays lit. The rest
+ * belongs to the song document, the cursor, or the score, and the page hands in closures over it.
  *
- * THE SEAM IS A CLASS, as `UndoHistory` and `CorrectionCursor` are. The only
- * state it owns is the armed duration (`armedBase`, `armedDots`), which is
- * `$state` so the DURATION row stays lit as it was. Everything else belongs
- * to the song document, the cursor, or the score, so the page hands in
- * closures over it and the class never learns where it lives. Under vitest
- * the runes are inert (`document.svelte.ts` records why), so the class is
- * tested as a plain class with a fake `doc`.
+ * The readings are getters, not `$derived` fields: a getter gives the same answer under vitest, where the runes are inert,
+ * as in the browser, where reading `$state` through it is tracked.
  *
- * THE READINGS ARE GETTERS, NOT `$derived` FIELDS, for the reason the cursor
- * gives: a getter reads the same answer under vitest and in the browser,
- * where reading `$state` through it is tracked. The page wraps each one the
- * page itself reads in its own `$derived`, so what depends on them re-runs
- * exactly when it did before the move.
- *
- * `pitchLabel` and the language switch come in as closures (`label`, `word`)
- * because `score/` may not import `voice/` or the page's language state.
+ * `pitchLabel` and the language come in as closures (`label`, `word`), because `score/` may not import `voice/` or the
+ * page's language.
  */
 import type { GraceNote, NoteBase, ParsedScore, Pitch, SpellingContext, VocalLineEvent } from '@ilya/score-parser';
 import { sameCorrections } from './correction-record';

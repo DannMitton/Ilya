@@ -1,20 +1,12 @@
 /**
- * N.179, clear placements by scope, and place from here (QUEUE row 14, brief
- * `brief-code-place-by-scope_r1_2026-10-01.md`). Dann, 2026-10-01 02:42: "My
- * instinct is to replicate Finale's functionality inasmuch as this is possible
- * in a scaled-down form for Ilya." Ruled ready for a brief at 02:43.
+ * Clear placements by scope, and place from here, after Finale's (Dann 2026-10-01: "My instinct is to replicate Finale's
+ * functionality inasmuch as this is possible in a scaled-down form for Ilya.").
  *
- * Pure, so a test can reach it without mounting the page. `+page.svelte` owns
- * the presses: it finds the selected note, pushes the undo entry, and writes.
- * The snapshot undo (`undo-history.svelte.ts`) saves the whole pairing map
- * before the write, so one press is one undo entry and nothing here has an
- * inverse to get wrong.
+ * `Placements` owns the presses: it finds the selected note, pushes the undo entry, and writes. The snapshot undo saves the
+ * whole pairing map before the write, so one press is one undo entry.
  *
- * WHAT CLEARING TOUCHES: `doc.pairings` and nothing else. The poem, its
- * glosses, and the word edits are not this file's business. A cleared note's
- * syllable returns to the tray because the tray is derived from the queue and
- * the map (`LoupeSyllables`: a slot is placed when some note carries a pairing
- * from it), so there is nothing to hand back.
+ * Clearing touches `doc.pairings` and nothing else. A cleared note's syllable returns to the tray because the tray is worked
+ * out from the queue and the map: a slot is placed when some note carries a pairing from it.
  */
 
 import { firstPass, slotKey, type PairingMap, type Slot } from './pairings';

@@ -1,47 +1,16 @@
 <script lang="ts">
 	/**
-	 * The Markup document's page (first built as the interim Voice Profile envelope pane).
+	 * The MELODY page: a fixed letter-size sheet with the same `TitleHeader` and `PageFooter` as TEXT, holding the singer's
+	 * score with its acoustic marks. The drawer holds the controls; this page displays and prints.
 	 *
-	 * Source of record: handover v30 §C.1 and §R (main-pane rulings,
-	 * 2026-07-11), plus Dann's same-day ruling in review: the envelope
-	 * carries the Paper system's page furniture for consistency — a fixed
-	 * letter-size page, the TitleHeader exactly as the Ilya setup renders
-	 * it (with a subtitle naming this a formant profile), and the full
-	 * PageFooter. Dann and Kimi's division of labour stands: the drawer is
-	 * the workshop (the wizard, the F1/F2 chart, the readings roster), the
-	 * main pane is the gallery. This page is the gallery's envelope — one
-	 * DRY container that today carries the interim message states and will
-	 * later host the marked-up score states (§B build order: MnxScoreParser
-	 * → overlay engine → Appendix B/C renderer), so the eventual score
-	 * pages inherit this exact page geometry and furniture with no
-	 * reframing.
+	 * With no score it draws the blank state (Dann 2026-11-19, `docs/sessions/ratified-blank-state-blurbs_2026-11-19.md`):
+	 * `BlankState` says what MELODY is for and what it still needs, and `melody/blank-notes.ts` holds what each voice state asks.
 	 *
-	 * The interim state with no score is the blank state (lane 78; Dann's
-	 * ruling of 2026-11-19, `docs/sessions/ratified-blank-state-blurbs_2026-11-19.md`):
-	 * one squircle anchored in this window, saying what MELODY is for and what it
-	 * still needs, with the section names as links, drawn by `BlankState`.
-	 * `melody/blank-notes.ts` holds what each voice state asks and what NOTES
-	 * says under it. It supersedes the two-paragraph copy of 2026-07-12 and the
-	 * single line of sheet line 30. Still no score-input CONTROL is wired here.
+	 * The title line belongs to the song. The line beneath it names the voice (`subtitle.ts`).
 	 *
-	 * Header content: the title line carries the active voice's name (the
-	 * page's subject, as the song title is the transcription page's), and
-	 * the metadata line beneath carries the formant-profile subtitle, its
-	 * wording drawn from the wizard's shipped Welcome copy ("a formant
-	 * profile, which is a map of your voice's resonances"). The "Your
-	 * voice" fallback title, shown only in the brief no-voice window before
-	 * first-launch naming, is placeholder copy pending Dann's eye.
-	 *
-	 * Data flow: the wizard in the drawer owns the profile store and
-	 * publishes the active voice's name and readings through the page shell
-	 * (CalibrationWizard's onVoiceChange); this pane only reads.
-	 * Stored readings are direct samples only (captured or provisional —
-	 * estimated previews are display-only in the workshop and never
-	 * persisted), so the trio's counts are counts of what was actually sung.
-	 *
-	 * Body copy now reads through the i18n dictionary (N.22 extraction), with
-	 * French values placeholder (English verbatim) pending Dann's copy pass;
-	 * the header and footer components were already bilingual through t().
+	 * The wizard in the drawer owns the profile store and publishes the active voice's name and readings through the page
+	 * shell; this pane only reads. Stored readings are what the singer sang, never an estimate, so the counts here are counts
+	 * of what was sung.
 	 */
 	import { onMount, untrack } from 'svelte';
 	import TitleHeader from '$lib/components/Paper/TitleHeader.svelte';
@@ -98,170 +67,89 @@
 		/** The active voice's stored readings (direct samples only). */
 		formants: Partial<Record<Vowel, CalibratedFormant>>;
 		/**
-		 * The active voice's typed range/tessitura/passaggio (E.5 slice 4).
-		 * Undefined when the singer skipped the Voice characteristics phase;
-		 * the adapter then fills each missing dimension with a permissive
-		 * default and the broad-analysis note appears (§A.31).
+		 * The active voice's typed range, tessitura, and passaggio. Undefined when the singer skipped them: the adapter then
+		 * fills each missing dimension with a permissive default, and the broad-analysis note appears.
 		 */
 		characteristics?: VoiceCharacteristics;
 		/** The active voice's name; undefined before first-launch naming. */
 		voiceName?: string;
 		language: Language;
-		/** Mirrors Paper.svelte's prop; the page shell passes letter today. */
+		/** The page size, as in `Paper.svelte`. */
 		pageSize?: PageSize;
 		/**
-		 * The accepted upload from the score uploader (live wiring, v36 §E.7).
-		 * When present, the envelope's content window carries the rendered
-		 * score pages instead of the interim copy: real systems and
-		 * underlay through paginateScore, with the acoustic marks
-		 * analyzeScore resolves against the active profile (see the overlay
-		 * block below). With no resolvable vowel or no fR1, analyzeScore
-		 * omits every event and the plain vocal line renders; that is the
-		 * engine's own semantics, not a bypass.
+		 * The accepted score, or null for the blank state. The page draws its systems and underlay with the marks
+		 * `analyzeScore` resolves against the active voice. With no resolvable vowel, or no fR1, the engine omits every event
+		 * and the plain vocal line renders.
 		 */
 		ingested?: IngestedScore | null;
-		/**
-		 * The song title for the page-1 header (the title slot belongs to
-		 * the SONG, per the header ruling). Sourced from the shared drawer
-		 * metadata today; parser-extracted titles and the score-wins
-		 * conflict rules are the deferred §A.6 behaviours.
-		 */
+		/** The song's title, for page 1's header. */
 		scoreTitle?: string;
-		/** The piece's composer and poet, for the running head (QUEUE row 64). */
+		/** The piece's composer and poet, for the running head. */
 		composer?: string;
 		poet?: string;
-		/** The declared voice type, which picks the stand-in vowels' starting staff (QUEUE row 17). */
+		/** The declared voice type, which picks the stand-in vowels' starting staff. */
 		voiceType?: string; voiceTypeChoice?: import('$lib/voice/profileStore').VoiceTypeChoice;
-		/**
-		 * Engraving preferences from the drawer panel (Dann's ruling,
-		 * 2026-07-13). Defaults to the Appendix-derived values so the
-		 * pane renders correctly standalone.
-		 */
+		/** The engraving preferences. The defaults are the engraver's own values, so the page draws correctly without a panel. */
 		engraving?: EngravingValues;
 		/**
-		 * Q3 wizard-collapse trigger (Kimi's §A.28 ruling, 2026-07-13):
-		 * fires once per ingested score when it has actually produced
-		 * rendered pages — loaded, parsed, AND rendered, never on failure
-		 * (failures stay in the uploader slot and this pane never sees
-		 * them). Engraving re-paginations of the same score do not
-		 * re-fire; a pane remount does, so the page shell dedupes by
-		 * score identity across mounts.
+		 * Fires once for each score that has produced rendered pages, never on a failure. Re-paginating the same score does
+		 * not fire it again; a remount does, so the page shell removes the repeat by score identity.
 		 */
 		onrendered?: () => void;
 		/**
-		 * The page's SVG has just been rebuilt, and `{@html page}` has replaced
-		 * it in the DOM.
-		 *
-		 * NOT `onrendered`, WHICH FIRES ONCE PER SCORE. This one fires on every
-		 * new pagination, which is what anything reading the page's DOM has to
-		 * know. The loupe is that reader: it clones the system it magnifies out
-		 * of this pane's own SVG, so a clone taken before a rebuild is a picture
-		 * of a page that is no longer on screen.
-		 *
-		 * WHY IT EXISTS AT ALL (the walk finding on `c574cf8`). The loupe was
-		 * given `correctedScore` as its invalidation token, which changes when a
-		 * NOTE correction lands and never when a pairing does, so seating a
-		 * syllable from inside the loupe redrew the page behind it and left the
-		 * loupe drawing the old cell. This pane's own selection mark had the
-		 * right dependency all along, `void scorePages` above, and could have it
-		 * because it lives in this file. The loupe does not, so the dependency
-		 * comes to it as this callback rather than as a list of values someone
-		 * has to remember to extend. THAT LIST IS HOW THE DEFECT HAPPENED.
+		 * The page's SVG has been rebuilt, and `{@html page}` has replaced it in the DOM. Unlike `onrendered`, this fires on
+		 * every new pagination. The Loupe reads it: it clones the system it magnifies from this pane's SVG, so a clone taken
+		 * before a rebuild shows a page that is gone. A callback covers every cause of a rebuild (a note, a pairing, a
+		 * preference), where a list of values to watch would have to be extended for each one.
 		 */
 		onpagesdrawn?: (bundle: LoupeRenderBundle | null) => void;
 		/**
-		 * The singer's notation preferences (N.5, 2026-08-05). Ilya's output
-		 * is ONE study document, and Transcribe already spells its IPA to
-		 * these preferences (`Paper/WordStack.svelte`), so the score pages
-		 * must use the same set or конь prints `ˈkonʲ` on one page and
-		 * `ˈkoɲ` on the next. Required rather than defaulted: a silent
-		 * default here is exactly the unlabelled preference set that
-		 * `DIRECTIVE-all-ipa-through-ilya.md` forbids on a printed page.
+		 * The singer's notation preferences, the set TEXT spells its IPA to, so that a word prints the same on both pages.
+		 * Required, not defaulted: a silent default would print a preference set the singer did not choose.
 		 */
 		notationPrefs: NotationPreferences;
 		/**
-		 * The singer's open-syllable preference (N.8, 2026-08-06). Applies to
-		 * the IPA line ONLY on this page: Dann's ruling is that the Cyrillic
-		 * keeps the engraver's hyphenation, as printed in the score they
-		 * perform from, so the two lines may legitimately differ here.
-		 * Transcribe is unaffected and continues to divide both lines.
+		 * The singer's open-syllable preference. On this page it divides the IPA line only: the Cyrillic keeps the engraver's
+		 * hyphenation, as printed in the score the singer performs from (Dann 2026-08-06). TEXT divides both lines.
 		 */
 		openSyllabification?: boolean;
-		/**
-		 * N.119: the Cyrillic acute on the stressed vowel, the same toggle
-		 * Transcription obeys. It governs the Cyrillic underlay ONLY; the IPA
-		 * line is spelled by `notationPrefs` and is not touched by this.
-		 */
+		/** The Cyrillic acute on the stressed vowel, the toggle TEXT obeys. It governs the Cyrillic underlay only; `notationPrefs` spells the IPA. */
 		showStressDiacritics?: boolean;
-		/**
-		 * N.92: the note the correction surface has selected, or null. DISPLAY
-		 * ONLY. It marks one note and nothing else lands on the paper.
-		 */
+		/** The note the Corrections panel has selected, or null. For display only. */
 		selectedEventId?: string | null;
 		/**
-		 * The singer's own transcription (N.10, Dann's ruling of 7 August:
-		 * "Fit consumes Transcription's output including the singer's stress
-		 * overrides").
-		 *
-		 * Markup and Transcribe share the pipeline and share no state (E.31 §1.2),
-		 * so before this prop existed a word the singer had corrected in
-		 * Transcribe printed here with the engine's original stress, and the
-		 * control that would fix it lived on a tab whose output never reached
-		 * this one. Where a score word pairs with a transcribed word the
-		 * singer's result is used; where it does not, Markup's own run stands for
-		 * that word alone (Path C, E.31 §1.5).
-		 *
-		 * Undefined, or an empty array, means no donor pass runs and the page
-		 * is exactly what it was before N.10.
+		 * The singer's own transcription, stress choices included (Dann 2026-08-07). Where a score word pairs with a
+		 * transcribed word, the singer's result prints; where it does not, this page's own run stands for that word alone.
+		 * Undefined or empty: every word is this page's own run.
 		 */
 		transcribedLines?: readonly LineData[];
-		/**
-		 * N.55b: the singer's pairing map, keyed by event id, owned by
-		 * `+page.svelte` and stored at `ilya:pairings` (R5). Absent means no
-		 * pairing exists and every derivation below takes its prior path.
-		 */
+		/** The singer's pairing map, keyed by event id. Absent: no pairing exists. */
 		pairings?: PairingMap;
 		/**
-		 * N.159: what each seated note DRAWS, worked out fresh from the live
-		 * poem under the singer's switches (`drawPairings`). Its IPA, vowel,
-		 * and acute outrank the stored pairing's. Absent means every note
-		 * draws its pairing as before.
+		 * What each seated note draws, worked out from the live poem under the singer's switches (`drawPairings`). Its IPA,
+		 * vowel, and acute outrank the stored pairing's. Absent: every note draws its pairing.
 		 */
 		drawnUnderlay?: DrawnUnderlay;
 		/**
-		 * N.111 increment 3: notes inside a seated clitic run that carry no
-		 * pairing and must draw NOTHING.
-		 *
-		 * On a lyric-bearing score an event with no pairing is not blank: the
-		 * renderer falls back to the file's own cell. Inside a run the seat has
-		 * just moved that text onto an earlier note, so what is left there is
-		 * stale rather than silent. RULED BY DANN 2026-09-04, on the `ка ка`
-		 * close he walked on `7875892`.
-		 *
-		 * A SET RATHER THAN A PAIRING, because Ilya may claim neither an `empty`
-		 * note nor a melisma (E.46). The note stays undecided; this says only
-		 * that the file has nothing true to say about it.
+		 * Notes inside a seated clitic run that carry no pairing and must draw nothing. On a score that carries words, a note
+		 * with no pairing falls back to the file's own cell, and inside a run the seat has moved that text to an earlier note
+		 * (Dann 2026-09-04). A set, not a pairing: Ilya may claim neither an `empty` note nor a melisma, so the note stays
+		 * undecided, and this says only that the file has nothing true to say about it.
 		 */
 		blankUnderlay?: ReadonlySet<string>;
-		/** N.55b R4: a click resolving to a note, by event id. */
+		/** A click that lands on a note, by event id. */
 		onnotepick?: (eventId: string, open?: boolean) => void;
-		/**
-		 * Portrait on a phone (N.73 C2). Mirrors Paper.svelte's prop of the
-		 * same name and is a WIDTH test, which on a phone is also the
-		 * portrait test. It does one thing here: it hands PageFit the word to
-		 * scale this document's pages, so both Studio documents miniaturize
-		 * through one implementation rather than through two.
-		 */
+		/** The phone's layout: a width test, as in `Paper.svelte`. It hands `PageFit` the word to scale this document's pages. */
 		phoneLayout?: boolean;
-		/** N.94: the song's key, and the Transposition ruler that floats over this page. */
+		/** The song's key, and the Transposition ruler that floats over this page. */
 		keyRuler?: TranspositionRulerState;
-		/** Rows 47 and 127: the singer's octave and clef choice for this song (`SongRecord.octaveReading`). */
+		/** The singer's octave and clef choice for this song (`SongRecord.octaveReading`). */
 		octaveReading?: OctaveReading | null;
-		/** Row 48: the singer's tempo for this song (`SongRecord.tempo`). */
+		/** The singer's tempo for this song (`SongRecord.tempo`). */
 		tempoChoice?: TempoChoice | null;
-		/** Lane 78: the blank state's links to INPUT and VOICE, which open those bands in the Drawer. */
+		/** The blank state's links to INPUT and VOICE, which open those bands in the drawer. */
 		links?: Partial<Record<'input' | 'voice', () => void>>;
-		/** Row 47: the octave line's tap, which flips that choice. */
+		/** The octave line's tap, which flips that choice. */
 		ontoggleoctave?: () => void;
 	}
 
@@ -296,11 +184,8 @@
 		ontoggleoctave = undefined,
 	}: Props = $props();
 
-	// N.55b R4. The score is injected as an SVG STRING, so there is no
-	// element here to hang a Svelte handler on, and putting one on the
-	// wrapper div would need a role and a tabindex it should not have. A
-	// delegated listener costs no markup and no a11y exception. The
-	// `data-hit` rectangles exist nowhere else in the app.
+	// The score is injected as an SVG string, so there is no element here to hang a Svelte handler on, and a handler on the
+	// wrapper div would need a role and a tabindex it should not have. A delegated listener costs neither.
 	$effect(() => {
 		const pick = onnotepick;
 		if (!pick) return;
@@ -312,38 +197,22 @@
 		document.addEventListener('click', handler);
 		return () => document.removeEventListener('click', handler);
 	});
-	// Must-fix 6 (2026-12-14): the notes from the keyboard, focus into the Loupe and back to the note (`note-keys.ts`).
+	// The notes from the keyboard, focus into the Loupe and back to the note (`note-keys.ts`).
 	let scoreEl: HTMLElement | null = $state(null), noteKeys: ReturnType<typeof createNoteKeys> | null = null;
 	$effect(() => { const pick = onnotepick; if (!scoreEl || !pick) return; const keys = (noteKeys = createNoteKeys(scoreEl, { pick })); return () => keys.destroy(); });
 	$effect(() => { const id = selectedEventId; if (id) noteKeys?.follow(id); else noteKeys?.back(); });
 
-	// N.92, the selection state. Applied to the INJECTED SVG from here rather
-	// than emitted by the renderer, for two reasons. The renderer is a package
-	// with its own byte-stable fixture gate, and a selection is not a property
-	// of the score: it is a property of what the singer is doing right now, and
-	// it must never print. Marking it here keeps `staff-renderer.ts` untouched
-	// and keeps the mark out of every exported artifact by construction.
-	//
-	// The mark rides the note's own group, found through the `data-hit`
-	// rectangle the correction UI already has, so there is ONE way to name a
-	// note on this page and no second id scheme.
+	// The selection's box, applied to the injected SVG from here and not by the renderer: a selection is what the singer is
+	// doing now, not a property of the score, and it must never print. It finds the note through the `data-hit` rectangle
+	// that corrections use, so one way names a note on this page.
 	$effect(() => {
 		const id = selectedEventId;
-		// Re-read on every re-render too: `{@html page}` replaces the whole SVG,
-		// which would otherwise silently drop the mark and leave the drawer
-		// claiming a selection the paper does not show.
+		// Read again on every render: `{@html page}` replaces the whole SVG, which would drop the box and leave the drawer
+		// naming a selection the page does not show.
 		void scorePages;
 		const root = document;
-		/* THE SWEEP IS THE PAGE'S, NOT THE DOCUMENT'S. Found on N.138's walk,
-		   2026-09-14: the loupe's clone carries this pane's ring as the FIRST node
-		   of its `{@html}` range, and a document-wide sweep removed it. Svelte then
-		   removes a replaced `{@html}` range by walking `nextSibling` from that
-		   first node (`remove_effect_dom`), which on a detached node is nothing,
-		   so every step left the old clone in place. MEASURED: 152 stacked system
-		   clones, 18,805 nodes, in each of the loupe's crops after one pass over
-		   Kabalevsky T05, and 14 after 30 steps on the shipped `Loupe.svelte`.
-		   The loupe rebuilds its own ring from the page on every selection, so
-		   it needs nothing from this sweep. */
+		/* The sweep covers this page, not the document. The Loupe holds its own copy of a system in a `{@html}` range, which
+		   Svelte removes by walking from the range's first node: a node taken out from here could leave the old copy in place. */
 		for (const page of root.querySelectorAll('.markup-paper-container')) {
 			for (const el of page.querySelectorAll('[data-note-selected]')) {
 				el.removeAttribute('data-note-selected');
@@ -353,7 +222,7 @@
 		if (!id) return;
 		const on = (hitId: string) => root.querySelector(`.markup-paper-container :is([data-hit="${CSS.escape(hitId)}"], [data-verse-hit="${CSS.escape(hitId)}"])`), hit = on(id) ?? on(sourceIdOf(id));
 		if (!hit) return;
-		const group = entryGroup(hit); // a note's, or a rest's (calm-loupe slice 7)
+		const group = entryGroup(hit); // a note's, or a rest's
 		if (!group) return;
 		group.setAttribute('data-note-selected', '');
 
@@ -369,36 +238,15 @@
 		ring.setAttribute('width', String(box.width));
 		ring.setAttribute('height', String(box.height));
 		ring.setAttribute('rx', String(RING_RADIUS));
-		/* ── IT GOES UNDER THE MUSIC ─────────────────────────────────────
-		   Ruled by Dann 2026-08-28, from the walk on `dae29f5`: the squircle
-		   draws BENEATH the notation ink. Appended last to the note's group, it
-		   painted over marks that come earlier in the system, and its edge read
-		   as slicing a neighbouring note's accidental. That was z-order, not
-		   geometry — SVG paints in document order and has no `z-index`.
-
-		   SO IT MOVES OUT OF THE GROUP, to the front of the SYSTEM, where every
-		   glyph and every drawn mark is painted after it and therefore over it.
-		   Inside the group it could only ever be under that one note's own
-		   parts, which is not what "beneath the music" means.
-
-		   AFTER ANY BACKDROP, THOUGH. The system used to open with a full-width
-		   rect that was the paper, and first-child put the ring behind it, where
-		   it drew nothing. N.133 took that rect out of the renderer, so today the
-		   ring goes to the front. `afterGround` in `system-ground.ts`
-		   finds the paper wherever it stands: this used to skip LEADING
-		   full-width rects only, and the loupe's held-measure rectangle, standing
-		   first, stopped the skip, so a note taken with the loupe up drew no box.
-
-		   NOTHING ELSE MOVES WITH IT. The ring still carries
-		   `data-note-selected`, so the loupe's clone still strips its stroke;
-		   it is still skipped by the loupe's ink survey; it is still removed by
-		   the same cleanup; its coordinates are the system's, and the group
-		   carries no transform, so leaving the group changes no number. */
-		sysEl.insertBefore(ring, selectionAnchor(sysEl)); // over any crossing ring it shares a box with (row 34)
+		/* The box draws beneath the notation (Dann 2026-08-28). SVG paints in document order, so the ring leaves the note's
+		   group for the front of the system, where every glyph is painted after it. `selectionAnchor` keeps it in front of
+		   any ground the system opens with, or it would draw nothing. The ring's coordinates are the system's, and the group
+		   carries no transform, so the move changes no number. */
+		sysEl.insertBefore(ring, selectionAnchor(sysEl)); // over any crossing ring it shares a box with
 	});
 
-	// QUEUE row 34: each crossing's red squircle takes the selection ring's box (`crossing-ring.ts`). Redrawn
-	// with the page, and once the fonts are in, since the box is measured from the glyphs' ink.
+	// Each crossing's red box takes the selection ring's box (`crossing-ring.ts`). It is redrawn with the page, and once the
+	// fonts are in, since the box is measured from the glyphs' ink.
 	$effect(() => {
 		void scorePages;
 		const crossings = Object.values(analyzed?.events ?? {}).filter((e) => e.crossing).map((e) => ({ id: e.eventId, placeholder: !!e.placeholder }));
@@ -409,70 +257,31 @@
 		return () => { live = false; };
 	});
 
-	// N.22: dictionary lookup, following ScoreUploader.svelte's convention.
+	// Dictionary lookup.
 	const T = (key: string) => t(key, language);
 
 	const dims = $derived(PAGE_SIZES[pageSize]);
 
-	// The header ruling (Dann, 2026-07-12): the title slot belongs to the
-	// SONG, verbatim as on the Ilya page — the italic "Aria or song title"
-	// placeholder until a real score arrives (which is exactly what this
-	// envelope awaits). The voice's identity lives in the qualifier line
-	// beneath (the composer/opus/poet slot on the Ilya page): "Formant
-	// profile: a map of <voice>'s resonances", with the voice name
-	// substituted, falling back to "your voice" in the brief window
-	// before first-launch naming. TitleHeader renders the line in its
-	// small-caps register.
-	// N.22 (E.40): one key per shape, so each language owns its own word
-	// order. The old form glued an English possessive onto the name and
-	// rendered "de Voix 1's" in French. The guillemets in the French also
-	// dodge elision: a bare "de {voice}" breaks on a vowel-initial name
-	// ("d’Anne", not "de Anne"). Dann's ruling, 2026-08-11.
+	// One dictionary key for each shape of the line, so that each language owns its word order. The guillemets in the French
+	// avoid elision: a bare "de {voice}" breaks on a name that opens with a vowel (Dann 2026-08-11).
 
-	// Every roster list below is in the tour's order (`TOUR_ORDER`), the one the singer meets.
+	// Every roster below is in the tour's order (`TOUR_ORDER`), the one the singer meets.
 
-	// The provisional roster still reads capture STATUS: it names which vowels
-	// the singer may want to re-take. That is a different question from what
-	// the singer sampled, which the status line counts (`sampledVowels`, §B.2).
+	// The provisional roster reads capture status: it names the vowels the singer may want to re-take. The status line counts
+	// what the singer sampled (`sampledVowels`), which is a different question.
 	let provisionalVowels = $derived(
 		TOUR_ORDER.filter((g) => isSung(formants[g]) && formants[g]?.reading === 'provisional')
 	);
 
-	/**
-	 * The Markup legend: one entry, the withheld-syllable sigla (N.10b). The
-	 * four voice-state entries that stood beside it were removed by Dann's
-	 * ruling of 2026-09-28 ("Remove the four"; see `legend.ts`).
-	 *
-	 * ONCE PER DOCUMENT, on the first page. Deliberately NOT the same placement
-	 * rule as `broadNote`, which repeats because it qualifies the analysis
-	 * printed on each sheet.
-	 * DECLARED BELOW, after `channels`, not here: the entry depends on the
-	 * render, and the withheld onsets cannot be known until `readingScore` and the
-	 * resolvers exist. A `$derived` reading a `const` declared later is a
-	 * temporal dead zone, and `svelte-check` does not see one.
-	 */
 
 
 	// ── Page geometry ── The header and footer are measured; the content layer lives between them, in the one frame (`pageFrame`, `page-config.ts`) that TEXT and
-	// INSIGHTS use: the gap under every rule and above every footer is `HEADER_GAP` (lane 80). The blank state takes the same frame (`blankFrame`, lane 79).
+	// INSIGHTS use: the gap under every rule and above every footer is `HEADER_GAP`. The blank state takes the same frame (`blankFrame`).
 	let headerHeight = $state(0);
 
 	/**
-	 * N.83: the footer is MEASURED, the same way the header is.
-	 *
-	 * A constant 80 once stood for it, and a Markup footer is not 80. It
-	 * carries the provenance legend, which wraps with its entry count and its
-	 * language, and the broad-analysis sentence, which no other document has.
-	 * Reserving 80 for a footer that measured 140.6 is what let the legend and
-	 * the last system's lyrics occupy the same y.
-	 *
-	 * FLOOR, NOT REPLACEMENT. The constant stays as the minimum, so a short
-	 * footer reserves exactly what it reserved before and no existing document
-	 * repaginates; only a footer taller than the constant moves the window.
-	 *
-	 * PAGE ONE REPORTS, and only page one: it is the tallest footer in the
-	 * document (it alone carries the legend), and one window geometry serves
-	 * every page here by the same rule the score pagination already follows.
+	 * The footer is measured, as the header is: its height changes with the broad-analysis sentence and the language. The
+	 * fallback stands until it reports. Only page 1's footer reports: it is the tallest, and one window serves every page.
 	 */
 	let footerHeight = $state(0);
 	const footerReserve = $derived(footerHeight || FOOTER_FALLBACK);
@@ -488,28 +297,21 @@
 		footerHeight = height;
 	}
 
-	// ── Score pages (live wiring slice 1: notation only) ─────────────────
-	// The parsed score paginates page 1 into its own window (the measured TitleHeader is the taller head) and every later page into the later window
-	// (`laterPageHeight`, row 79), so each page's systems fit the page that draws them.
-	// Row 48: the singer's tempo rides on the score (`ParsedScore.singerTempo`), so every reading below follows it.
+	// ── The score's pages ──
+	// Page 1 fills its own window, because the measured `TitleHeader` is the taller head; every later page fills the later
+	// window (`laterPageHeight`), so each page's systems fit the page that draws them. The singer's tempo rides on the score
+	// (`ParsedScore.singerTempo`), so every reading below follows it.
 	const parsed = $derived(withSingerTempo(ingested?.result.score ?? null, tempoChoice));
 	const contentWidth = $derived(dims.width - firstFrame.left - firstFrame.right);
-	// Later pages follow the header they draw (lane 80): a one-page score draws no running header and paginates before page 2 exists, so the measured height is
+	// Later pages follow the header they draw. A one-page score draws no running header, and it paginates before page 2 exists, so the measured height is
 	// `HEADER_HEIGHTS_AT_LETTER.subsequent` until one reports.
 	let runningHeight = $state(0);
 	const laterFrame = $derived(pageFrame(runningHeight || HEADER_HEIGHTS_AT_LETTER.subsequent, footerReserve));
 	const subsequentTop = $derived(laterFrame.top);
 
-	// `stripBackingRect` stood here and removed the white full-page rect
-	// `paginateScore` painted. N.133, Dann's ruling of 2026-09-13: the renderer
-	// paints no ground at all and every surface provides its own, so there is
-	// nothing left to strip. The Paper page's `--paper-cream` is this surface's.
 
-	// SMuFL font wiring (Dann's ruling, 2026-07-13): Finale Maestro is the
-	// default for ALL renderings. Loaded async through the shared loader;
-	// until it arrives (or if it fails) the render falls back to the
-	// package's primitive shapes, so a dropped score is never blocked on a
-	// font fetch.
+	// Finale Maestro is the default for every rendering (Dann 2026-07-13). Until it arrives, or if it fails, the page draws the
+	// package's primitive shapes, so a score never waits on a font.
 	let notationFont = $state<LoadedNotationFont | null>(null);
 	onMount(() => {
 		let alive = true;
@@ -525,61 +327,41 @@
 		};
 	});
 
-	// ── The acoustic overlay (E.5 slice 4) ───────────────────────────────
-	// The adapter builds the overlay engine's snapshot from the active
-	// voice's measured formants and typed characteristics, filling any
-	// missing dimension with a permissive default (see analyze-score-adapter
-	// for the sentinel proof). buildVowelResolver supplies Ilya's per-event
-	// sung vowel; a non-Russian score resolves nothing and renders notation
-	// only, correctly (§A.35). With no resolvable vowels or no fR1,
-	// analyzeScore omits every event, so the plain vocal line renders, no
-	// acoustic claim made.
+	// ── The acoustic marks ──
+	// The adapter builds the engine's snapshot from the voice's measured formants and typed characteristics, and fills any
+	// missing dimension with a permissive default (`analyze-score-adapter.ts`). The resolver supplies each note's sung vowel;
+	// a score that is not Russian resolves nothing and draws its notation alone.
 	const adapted = $derived(buildVoiceProfileSnapshot(formants, characteristics, voiceName, undefined, voiceType));
-	// The subtitle (see the N.22 note above, which still governs the two named forms; `subtitle.ts`) reads `adapted`, so it sits after it.
 	const subtitle = $derived(profileSubtitle({ generic: adapted.generic, voiceName, voiceType: voiceTypeChoice, language, noValues: !adapted.completeness.formants }));
 
 	/**
-	 * The vowels the singer SAMPLED, by the one test of "sung" (`isSung`,
-	 * `voice/engine/sung.ts:14-15`): the same count `usableReadingCount` makes
-	 * elsewhere (`voice/profileStore.ts:196-198`). Provisional and unstable takes
-	 * count; capture quality is the drawer's job (section B.2, Dann 2026-07-15,
-	 * recorded at `cfcd0ba6`). The snapshot is not read here: it holds stand-in
-	 * values for every unsampled vowel (QUEUE row 17), so counting it reports
-	 * values the singer never gave. This line prints on a page with no score, where
-	 * no marks are drawn for the count to match.
+	 * The vowels the singer sampled, by the one test of "sung" (`isSung`), as `usableReadingCount` counts them. Provisional
+	 * and unstable takes count; capture quality is the drawer's to say (Dann 2026-07-15). The snapshot is not read here: it
+	 * holds stand-in values for every vowel not sampled, and counting it would report values the singer never gave.
 	 */
 	const sampledVowels = $derived(TOUR_ORDER.filter((g) => isSung(formants[g])));
 
-	// ── Vocal reading octave (denigma treble-8vb repair) ─────────────────
-	// A treble-notated lower-voice line arrives an octave too high (denigma flattens the octave clef). The
-	// song's stored choice and the singer's range decide the octave and the clef, in `clef-choice.ts`
-	// (rows 47, 127, 144): the analysis and the render read the same place. Non-destructive.
+	// ── The octave and the clef ──
+	// A lower voice's line written in the octave treble clef arrives an octave high, because the Finale converter (denigma)
+	// flattens that clef. The song's stored choice and the singer's range decide the octave and the clef, in
+	// `clef-choice.ts`, so the analysis and the page read the same place. The score itself is not changed.
 	const reading = $derived(singersReading(parsed, adapted.snapshot.range, octaveReading, voiceType));
 	const { printedReading, octaveLine } = $derived(reading);
-	// N.94: the key, at the same seam, over the octave (`transposition-ruler-state.svelte.ts`).
+	// The key, laid over the octave (`transposition-ruler-state.svelte.ts`).
 	const readingScore = $derived(printedReading && (keyRuler?.draw(printedReading) ?? printedReading));
 
-	// ── Performance order for the analysis path (M0 jump-family wiring) ───
-	// analyzeScore and the watch list should see the score as it is actually
-	// SUNG: repeats taken, the D.C./D.S. jump family followed, and material after
-	// a Fine (or jumped over) absent, so a note earns an acoustic forecast only
-	// where the singer reaches it. The RENDER paginates `paginateMelody`'s render
-	// score where a strophic song prints its verses in sung order, and the notated
-	// `readingScore` otherwise (repeats and jumps as written). Where a structure
-	// cannot be unfolded this falls back to as-written and carries the unfolder's flags.
+	// ── The sung order ──
+	// The analysis and the watch list read the score as it is sung: repeats taken, D.C. and D.S. followed, and nothing after
+	// a Fine, so a note earns a forecast only where the singer reaches it. The page prints the repeats as written, except
+	// that a strophic song prints its verses in sung order. A structure that cannot be unfolded falls back to as written and
+	// carries the unfolder's flags.
 	const performanceOrder = $derived(readingScore ? scoreInPerformanceOrder(readingScore) : null);
 	const analysisScore = $derived(performanceOrder ? performanceOrder.score : null);
-	// Score-level notices for a later UI to read (§M0.3): the unfolder's flags for
-	// a jump structure it could not follow. Not rendered here — no new UI, and the
-	// flag copy is the unfolder's, awaiting Dann's sign-off before it is shown.
+	// The unfolder's flags for a structure it could not follow. The page draws nothing for them: the wording is not ruled.
 	const analysisNotices = $derived(performanceOrder ? performanceOrder.flags : []);
 
-	// The resolver is keyed by event id and built from the NOTATED line, so it
-	// resolves every sung occurrence (same ids) identically; feed analyzeScore the
-	// performance-order view so the overlay reflects the sung sequence.
-	// N.5: BOTH resolvers, from one reconstruction pass. `buildVowelResolver`
-	// is a wrapper that returns only `.vowel` (`vowel-resolver.ts:384`), so
-	// the display IPA was being computed and thrown away on every render.
+	// The resolvers are keyed by event id and built from the written line, so every sung occurrence of a note resolves alike.
+	// One pass gives both, the vowel and the IPA.
 	const underlayResolvers = $derived(
 		readingScore
 			? buildUnderlayResolvers(readingScore, 1, {
@@ -588,8 +370,7 @@
 				})
 			: null,
 	);
-	// N.55b R7/R8: a hand pairing outranks the resolver, its whole-word
-	// withhold included, and carries the vowel glyph the forecast needs.
+	// A pairing made by hand outranks the resolver, its withheld words included, and carries the vowel the forecast needs.
 	const vowelResolver = $derived(
 		underlayResolvers ? withPairedVowel(underlayResolvers.vowel, pairings, drawnUnderlay) : null,
 	);
@@ -600,77 +381,49 @@
 		readingScore && underlayResolvers ? verseOneChannels(readingScore, underlayResolvers, { ...placedWords, showStressDiacritics, transcribedLines }) : {},
 	);
 
-	// N.94: where the ruler opens, against the printed key's sung order.
-	// Must-fix 5 (2026-12-14): it searches every verse, as INSIGHTS does, through the sung reading's resolver.
+	// Where the ruler opens, against the printed key's sung order. It searches every verse, as INSIGHTS does.
 	$effect(() => keyRuler?.prepare((p, want) => printedReading && rulerOpening(printedReading, p, adapted.snapshot, watch?.sung.vowelResolver ?? vowelResolver, want, sungSearchScore(printedReading))));
 
-	// The advice resolver (§A.158 RULED A) is a PURE POST-PASS wrapped here, at the
-	// analysed seam, so `analyzed` carries the resolved `vowelModification` BEFORE
-	// `melodyWatch` reads it below. It leaves the pure engine content-free and
-	// only adds the sourced advice (v1: the [i]→[ɪ] crossing, §A.161/§A.169).
+	// The advice resolver only adds sourced advice (the [i] to [ɪ] crossing) to what the engine measured. It runs here so that
+	// `analyzed` carries `vowelModification` before `melodyWatch` reads it, and the engine holds no advice of its own.
 	const analyzed = $derived(
 		analysisScore && vowelResolver
 			? resolveAdvice(analyzeScore(analysisScore, adapted.snapshot, vowelResolver))
 			: null,
 	);
-	// ── The "For your consideration" list (design C) ─────────────────────
-	// The song as sung, every verse, INSIGHTS' own list (must-fix 5, 2026-12-14; `analysis/sung-reading.ts`,
-	// `melodyWatch`); a later pass names its bar by its verse. Silent on zero challenge (§7.3). Rendered AFTER
-	// the score (Dann's placement ruling, 2026-07-18). The transposition inputs (ruling A, 2026-07-20) run over
-	// the same sung order, so its forecast crossings match the marks on the page.
+	// ── The "For your consideration" list ──
+	// The song as sung, every verse: INSIGHTS' own list (`analysis/sung-reading.ts`, `melodyWatch`). A later pass names its
+	// bar by its verse. It is silent where nothing is demanding, and it stands after the score (Dann 2026-07-18). The
+	// transposition reads the same sung order, so its forecast matches the marks on the page.
 	const watch = $derived(readingScore && analyzed ? melodyWatch(readingScore, analyzed, { openSyllabification, pairings, drawnUnderlay, ...(transcribedLines ? { transcribedLines } : {}) }, adapted.snapshot, language) : null);
-	const noteNameMap = $derived(noteNames(watch?.sung.score ?? (readingScore ? renderScoreOf(readingScore).score : null), language)); // the notes' names (must-fix 6)
-	// QUEUE row 69: the vowels this page rests on that the singer never sampled, named under the title;
-	// Markup's line ends "drawn hollow or dashed" (row 78a, Dann 2026-10-11 20:06).
+	const noteNameMap = $derived(noteNames(watch?.sung.score ?? (readingScore ? renderScoreOf(readingScore).score : null), language)); // the notes' names
+	// The vowels this page rests on that the singer never sampled, named under the title. MELODY's line ends "drawn hollow or
+	// dashed" (Dann 2026-10-11).
 	const placeholderNote = $derived(placeholderLine(placeholderVowels(watch?.analyzed ?? analyzed), language, 'markup', { formants, analysed: !!analyzed }));
 
-	// Page-1 score window: the measured header sets contentTop; the score fills
-	// the window below it, undisplaced by the watch list.
+	// Page 1's window: the measured header sets the top, and the score fills what is under it.
 	const page1WindowHeight = $derived(dims.height - contentTop - contentBottom);
 
-	// The broad-analysis note fires only when the overlay actually carries
-	// acoustic marks (at least one resolved event) AND a characteristics
-	// dimension was left blank. A notation-only render (no marks) has nothing
-	// to qualify, so the note stays silent there.
+	// The broad-analysis note qualifies marks, so it shows only where the page carries at least one mark and the singer left
+	// a characteristic blank.
 	const hasAcousticMarks = $derived(!!analyzed && Object.keys(analyzed.events).length > 0);
-	// The Markup legend (N.10b, N.176): the withheld sigla needs `channels.withheldIpa`, and the stems key
-	// needs a note with a timbre analysis, so it sits here, after both.
+	// The legend, once in the document, on page 1. It needs `channels.withheldIpa` for the withheld syllables' sign and the
+	// analysis for the stems' key, so it stands after both: a `$derived` that reads a `const` declared later fails at run
+	// time, and svelte-check does not see it.
 	const showBroadNote = $derived(hasAcousticMarks && isBroadAnalysis(adapted.completeness));
 
-	// ── Item 1.8, the withheld statement (2026-08-05) ─────────────────────
-	// The clause this serves: "read or print a complete Fit result that never
-	// guesses where calibration is absent." The ENGINE already satisfies it, by
-	// Dann's Option A ruling of 2026-07-15: with no fR1 it omits every event and
-	// the render is notation-only (analyze-score-adapter.ts:60-64). What it does
-	// not do is SAY so, and a silent page is indistinguishable from a page whose
-	// analysis came back clean.
-	//
-	// THE CONDITION IS THE PROFILE, NOT THE EVENTS. `hasAcousticMarks` above is
-	// also false for a fully measured singer whose score happens to contain no
-	// crossings and no timbre turns, and telling that singer "nothing was
-	// checked" would be a lie in the opposite direction. `completeness.formants`
-	// (analyze-score-adapter.ts:76) is `Object.keys(fR1).length > 0`, so this
-	// fires only when no measured resonance exists and nothing COULD be
-	// forecast.
-	//
-	// VOCABULARY: Dann ruled 2026-08-05 that this app's verb is MEASURE, in both
-	// languages. `étalonner` is the accurate metrological term but reverses the
-	// relation, since Ilya is calibrated against the voice rather than the other
-	// way round, and `mesuré` was already shipped at legend.ts:76 and in
-	// i18n's `analysis.broad.body`. A vocabulary sweep of the older `calibrate`
-	// strings is recorded as its own item.
-	//
-	// N.22: migrated into i18n.ts under profile.withheld.*, preserving the
-	// French verbatim (it is Dann's, still flagged for his eye).
+	// ── The withheld statement ──
+	// With no measured resonance the engine omits every event (Dann 2026-07-15), and a silent page looks like a page whose
+	// analysis came back clean, so this page says which it is. It asks the profile (`completeness.formants`), not the
+	// events: a measured singer whose score holds no crossing and no turn also has no marks, and "nothing was checked"
+	// would be false there. The app's verb is "measure" in both languages (Dann 2026-08-05).
 	const showWithheld = $derived(!adapted.completeness.formants);
 	const withheld = $derived({
 		heading: T('profile.withheld.heading'),
 		lede: T('profile.withheld.lede')
 	});
 
-	// The broad-analysis legend text (§B.5): composed from localized parts by
-	// the adapter (EN and FR), rendered print-native in the PageFooter legend
-	// zone rather than as a banner above the score. Empty when nothing is broad.
+	// The broad-analysis text, composed by the adapter in both languages and printed in the footer. Empty when nothing is broad.
 	const broadNoteText = $derived(composeBroadNote(adapted.completeness, language, adapted.generic));
 
 	const paginated = $derived(
@@ -681,7 +434,7 @@
 					clef: reading.clef,
 					pageWidth: contentWidth,
 					pageHeight: page1WindowHeight,
-					laterPageHeight: dims.height - subsequentTop - contentBottom, // row 79: later pages pack against their own, taller window
+					laterPageHeight: dims.height - subsequentTop - contentBottom, // later pages pack against their own, taller window
 					engraving,
 					channels,
 					font: notationFont ? { prepared: notationFont.prepared, family: notationFont.family } : undefined,
@@ -689,14 +442,13 @@
 				})
 			: null,
 	);
-	// Row 78b: the turning-head entries; the hollow one only when a placeholder head is drawn.
+	// The turning-head entries; the hollow one only when a placeholder head is drawn.
 	const hollowHeads = $derived(!!analyzed && Object.values((paginated?.analyzed ?? analyzed).events).some((e) => e.placeholder));
 	let markupLegend = $derived(buildMarkupLegend(language, { withheldSyllables: !!(paginated ? paginated.withheld : channels.withheldIpa), stems: hasAcousticMarks, turningHeads: hasAcousticMarks, hollowHeads, filledHeads: !adapted.generic }));
 	const scorePages = $derived(paginated?.pages ?? null);
 
-	// The commentary (octave notice, watch list, withheld statement) follows the score (Dann 2026-07-18)
-	// and, since row 142, starts below the last system when it fits (`notes-pages.ts` says how).
-	// N.173: the box says only what passes the gates (`gates.ts`).
+	// The commentary (octave notice, watch list, withheld statement) follows the score (Dann 2026-07-18) and starts below the
+	// last system when it fits (`notes-pages.ts`). The box says only what passes the gates (`gates.ts`).
 	const watchBox = $derived(watch ? gateBand({ watchList: watch.watchList, analysisScore: watch.sung.analysisScore, readingScore: watch.sung.score, analyzed: watch.analyzed, profile: adapted.snapshot, vowelForEvent: watch.sung.vowelResolver }) : null);
 	const bandLines = $derived(watchBox ? gatedLines(watchBox.shown, language, (id) => !!watch?.analyzed.events[id]?.placeholder, adapted.generic) : []);
 	const hasCommentaryPage = $derived(octaveLine !== null || bandLines.length > 0 || showWithheld);
@@ -708,9 +460,7 @@
 	const notesSheets = $derived(notesPlan.sheets);
 	const totalPages = $derived(scorePages ? scorePages.length + notesSheets.length : 0);
 
-	// The Q3 render report (see the onrendered prop doc): once per score
-	// identity, only when pagination yielded at least one page. A plain
-	// variable, not state — it is compared, never rendered.
+	// The render report (`onrendered`): once per score, and only when it has a page. A plain variable: it is compared, never rendered.
 	let reportedRenderFor: IngestedScore | null = null;
 	$effect(() => {
 		if (ingested && scorePages && scorePages.length > 0 && reportedRenderFor !== ingested) {
@@ -719,22 +469,12 @@
 		}
 	});
 
-	/* THE PAGE-REBUILT REPORT, and it is a different report from the one above.
-	   `scorePages` is a `$derived`, so this effect runs exactly when the
-	   pagination changes identity and therefore exactly when `{@html page}`
-	   replaces the SVG. Svelte runs an effect after the DOM update for that
-	   render, so by the time this fires the new SVG is the one in the document
-	   and a reader can measure it.
+	/* The page-rebuilt report (`onpagesdrawn`). `scorePages` is a `$derived`, so this effect runs exactly when `{@html page}`
+	   replaces the SVG, and after the DOM update, so a reader can measure the new SVG.
 
-	   THE CALLBACK IS CALLED UNTRACKED, and that is not a precaution: without it
-	   this effect loops until Svelte kills it with `effect_update_depth_exceeded`.
-	   `onpagesdrawn` is a PROP, so reading it inside an effect makes its identity
-	   a dependency; the page shell re-renders when the counter changes, and an
-	   inline arrow would be a new function every time, so the effect would
-	   re-run, bump again, and never settle. MEASURED, on the first build of this
-	   fix: the loop fired the moment a transcription landed. The shell also
-	   passes a stable function declaration rather than an arrow, so both ends
-	   are closed; only `scorePages` may be a dependency here. */
+	   The callback is called untracked, or the effect loops until Svelte stops it (`effect_update_depth_exceeded`): reading
+	   the prop would make it a dependency, the page shell re-renders when its counter changes, and a new function identity
+	   would run this again. Only `scorePages` may be a dependency here. */
 	$effect(() => {
 		void scorePages;
 		untrack(() =>
@@ -760,9 +500,8 @@
 		);
 	});
 
-	// The running head for pages 2+: Text's "Composer | Poet — Title", one
-	// head for all three tabs (QUEUE row 64; Dann 2026-10-11 03:23). With no
-	// title it falls back to the profile subtitle, as it did before.
+	// The running head for pages 2 and on, "Composer | Poet — Title", as on TEXT and INSIGHTS (Dann 2026-10-11). With no
+	// title it falls back to the voice's line.
 	const runningHeader = $derived(formatRunningHeader(composer, scoreTitle ?? '', poet, language) || subtitle);
 	const tabName = $derived(T('tab.markedScore'));
 </script>
@@ -771,15 +510,8 @@
 <PageFit fit={phoneLayout} pageWidth={dims.width}>
 	{#snippet content()}
 {#if scorePages && scorePages.length > 0}
-	<!-- Score state (live wiring slice 1): the uploaded score's systems,
-	     paginated into the envelope's exact page geometry and furniture,
-	     mirroring Paper.svelte's TitlePage/SubsequentPage pattern. The
-	     SVG pages come from paginateScore over the analysed score; marks
-	     appear only where a vowel resolved against the profile, and an
-	     empty events map draws the plain vocal line. -->
-	<!-- data-analysis-notices carries the unfolder's flag codes (machine tags,
-	     not user copy) for a later notice UI to read; absent when the sung order
-	     was computed cleanly. No visible surface is built here (§M0.3). -->
+	<!-- data-analysis-notices carries the unfolder's flag codes (machine tags, not copy); absent when the sung order was
+	     computed cleanly. -->
 	<div
 		class="markup-paper-container" bind:this={scoreEl}
 		role="region"
@@ -830,10 +562,8 @@
 			</article>
 		{/each}
 		{#each notesSheets as sheet, j (j)}
-			<!-- The trailing notes: the octave notice and the "Places to
-			     watch" list on their own sheets AFTER the score (Dann's placement
-			     ruling, 2026-07-18) so they sit within the page boundary and
-			     expand freely without displacing the markup. -->
+			<!-- The notes that follow the score, on their own sheets after it (Dann 2026-07-18), so that they expand without
+			     moving the score. -->
 			<article
 				class="paper-page profile-page commentary-page"
 				style="width: {dims.width}px; height: {dims.height}px;"
@@ -847,41 +577,15 @@
 		{#if hasCommentaryPage}<div style="position: relative; width: {dims.width}px; height: 0;"><NotesColumn withheld={showWithheld ? withheld : null} octave={octaveLine} {language} {ontoggleoctave} bandHeader={T('watch.header')} lines={bandLines} onmeasure={(m) => (notesMeasure = m)} /></div>{/if}
 	</div>
 {:else}
-<!-- THE CENTRING WRAPPER (N.73 S3, second repair from Dann's walk of ship
-     one). `.main-content`'s `align-items: center` has nothing to centre,
-     because `PageFit`'s `.paper-fit` is `width: 100%` and fills the desk. What
-     centres a sheet is the page stack's own container, and the rule that does
-     it is `align-items: center` on a flex column. The score branch above
-     already carries it, as `.markup-paper-container`; this branch never did, so
-     the envelope sat at the flex start while the desk head stayed centred.
-
-     THE SAME RULE, NOT A SECOND MECHANISM: this is `.markup-paper-container`
-     itself, unchanged, the one the score branch uses, whose declarations are
-     byte-identical to `Paper.svelte`'s `.paper-container`. No `role="region"`
-     and no `aria-label` here: the article below already carries its own label,
-     and an unlabelled region is not exposed as a landmark, so adding one would
-     be noise rather than structure. -->
+<!-- `.markup-paper-container` centres the sheet here as it does the score's pages: `PageFit`'s `.paper-fit` fills the desk,
+     so the container's own `align-items: center` does the centring. No `role="region"`: the article carries its own label. -->
 <div class="markup-paper-container">
 <article
 	class="paper-page profile-page envelope-page"
 	style="width: {dims.width}px; height: {dims.height}px;"
 	aria-label={T('profile.emptyStateAria')}
 >
-	<!-- Header layer: the same TitleHeader the transcription page renders,
-	     pinned to the top margin. Title = the song's (placeholder until a
-	     score arrives, verbatim as on the Ilya page); the composer slot
-	     carries the voice-qualified formant-profile line (Dann's header
-	     ruling, 2026-07-12).
-
-	     Item 1.8, 2026-08-05: this passed `title=""` and had done since the
-	     envelope was written, so the comment above described an intent the
-	     code never carried out. A singer with «Gretchen am Spinnrade» in the
-	     drawer printed a Markup sheet that could not name its own subject.
-	     OBSERVED by Dann in a browser print preview on dc7cf09. The score
-	     branch at :503 was already passing `scoreTitle`; this is the envelope
-	     catching up to it, not a new decision. An empty title still falls
-	     through to TitleHeader's own placeholder, so the no-metadata state is
-	     unchanged. -->
+	<!-- The song's title (a placeholder until there is one), with the voice's line in the composer's slot. -->
 	<RunningHeader headerText="" {tabName} accentInk="var(--lavender-ink)" tabOnly />
 	<TitleHeader
 		title={scoreTitle ?? ''}
@@ -898,7 +602,7 @@
 		labelInk="var(--lavender-ink)"
 	/>
 
-	<!-- Content layer: the blank state, one squircle anchored below the title rule in the one shared frame (`blankFrame`, `BLANK_ANCHOR`, lane 79), drawn once both are measured (lane 78, `components/Paper/BlankState.svelte`; the words are `docs/sessions/ratified-blank-state-blurbs_2026-11-19.md`). It is drawn when there is no score, whatever the voice's state; `melody/blank-notes.ts` holds the table of what each state asks and says. The score branch above mounts its pages in this same window. -->
+	<!-- The blank state, one squircle below the title rule in the one shared frame (`blankFrame`), drawn once the header and the footer are measured. Its words are in `docs/sessions/ratified-blank-state-blurbs_2026-11-19.md`. -->
 	{#if headerHeight > 0 && footerHeight > 0}
 	<BlankState
 		{language}
@@ -911,9 +615,7 @@
 	/>
 	{/if}
 
-	<!-- Footer layer: the full PageFooter, pinned to the bottom margin. The
-	     Markup legend is drawn by the header, on the subtitle's line (walk
-	     finding 2026-10-09), so the footer's legend row stays empty. -->
+	<!-- The legend is drawn by the header, on the voice's line, so the footer's legend row stays empty. -->
 	<PageFooter pageNumber={1} totalPages={1} {language} legendItems={[]} hairlineAccent="var(--lavender)" {notationFont} onheightchange={handleFooterHeight} />
 </article>
 </div>
@@ -922,40 +624,15 @@
 </PageFit>
 
 <style>
-	/* N.92, the selection state. Display only, and it appears ONLY on the
-	   selected note, per the ship's own constraint against marks that appear on
-	   everything.
-
-	   LAVENDER, ruled by Dann 2026-09-08 on his walk of `00149c3`. It was sage,
-	   on the reasoning that sage is Studio's accent for the score document, and
-	   this is the same ruling he made against the same reasoning at
-	   `CorrectionSurface.svelte:845` on 2026-08-28: lavender codes music and
-	   voice, and a box on a notehead is a mark on the music. `--lavender`
-	   is the token the voice anchor, the Corrections station and the drawer's
-	   music stations already carry.
-
-	   ONE RULE PAINTS BOTH SURFACES, and that is why the loupe needs no edit.
-	   Since N.113a the loupe clones this rectangle rather than stripping it, in
-	   the block `Loupe.svelte` opens with THE PAGE'S OWN MARK STAYS, so the
-	   page's box on the taken note and the loupe's box on the taken note are the
-	   same mark drawn twice. Giving them two colours would say they were two
-	   things.
-
-	   `outline` rather than a painted shape: it adds no geometry to the SVG, so
-	   it cannot collide with a notehead, a stem, or the underlay, and it cannot
-	   shift a single coordinate the renderer computed.
-
-	   PRINT DROPS IT. A selection is what the singer is doing now, not part of
-	   the score, and the drawer manipulates while the page displays and prints. */
+	/* The selection's box, on the selected note only. Lavender codes music (Dann 2026-09-08). It adds no geometry the notation
+	   could collide with, and print drops it: a selection is what the singer is doing now. The Loupe draws its own. */
 	:global(rect[data-selection-ring]) {
 		fill: none;
 		stroke: var(--lavender);
 		stroke-width: 2;
 		pointer-events: none;
 	}
-	/* The loupe strips `data-note-selected` from its clone, so keying the
-	   stroke on it is what keeps the ring off that surface with no edit
-	   there. A ring that lost its attribute draws nothing. */
+	/* A box that lost its attribute draws nothing. */
 	:global(rect[data-selection-ring]:not([data-note-selected])) {
 		display: none;
 	}
@@ -965,8 +642,7 @@
 		}
 	}
 
-	/* The envelope page: TitlePage's .paper-page geometry, twinned so the
-	   eventual score pages replace the content window with no reframing. */
+	/* `TitlePage`'s sheet. */
 	.paper-page {
 		position: relative;
 		box-sizing: border-box;
@@ -975,10 +651,9 @@
 		flex-shrink: 0;
 	}
 
-	/* ── Score state (live wiring slice 1) ─────────────────── */
+	/* ── The score's pages ── */
 
-	/* Mirrors Paper.svelte's .paper-container so a multi-page score
-	   stacks with the same rhythm as the transcription document. */
+	/* `Paper.svelte`'s `.paper-container`, so the pages stack with the same rhythm. */
 	.markup-paper-container {
 		display: flex;
 		flex-direction: column;
@@ -988,67 +663,25 @@
 	}
 
 
-	/* The content window a score page renders into: the same left/right
-	   text column as the blank state's window, top set inline per page type. The
-	   SVG keeps its 1:1 scale (viewBox width equals the window width) and
-	   anchors to the top of the window. */
+	/* The window a score page draws into: the blank state's text column, its top set inline for each page type. The SVG keeps
+	   its 1:1 scale (the viewBox is as wide as the window) and sits at the top. */
 	.score-window {
 		position: absolute;
 		overflow: hidden;
 	}
 
-	/* THE PAGE'S SVG ONLY, never the systems inside it (QUEUE row 72). A bare
-	   descendant selector also matched each nested system `<svg>`, and CSS
-	   `height: auto` outranks its `height` attribute: every system grew to the
-	   page's full height and centred its staff inside it, which drew page 1's
-	   systems about 270 px low and cut the last ones off at the footer. */
+	/* The page's SVG only, never the systems inside it. A bare descendant selector also matches each nested system `<svg>`, and
+	   CSS `height: auto` outranks its `height` attribute: every system would grow to the page's height. */
 	.score-window > :global(svg) {
 		display: block;
 		width: 100%;
 		height: auto;
 	}
 
-	/* The trailing notes page's column and its styles live in
-	   `NotesColumn.svelte` (2026-09-28). */
+	/* The notes' column and its styles are in `NotesColumn.svelte`. */
 
-	/* N.73 C2 retires the N.44 reflow that stood here.
+	/* This page keeps 816 by 1056 on every display, and `PageFit` scales it: a phone draws the whole page (Dann 2026-08-25). */
 
-	   N.44 existed for one measured reason, recorded in its own comment: the
-	   phone's PageFooter went `position: static` under this breakpoint while
-	   this page kept its 816 by 1056 and its absolutely positioned content,
-	   so the footer was the only child left in the flow and rendered at the
-	   TOP of the sheet. N.73 portrait C deleted that footer rule, so the
-	   cause is gone, and the reflow it justified is now the thing making this
-	   page overflow on a phone: the title ran off the sheet and the empty
-	   state sat over it, which is what Dann walked on 2026-08-19.
-
-	   This page keeps 816 by 1056 on every display and PageFit scales it, so
-	   both Studio documents miniaturize identically. */
-
-	/* N.46 / E.44's portrait withholding IS DELETED HERE (mobile slice 1,
-	   Dann's ruling of 2026-08-25, walked on his own iPhone 2026-08-26).
-
-	   WHAT STOOD HERE. Under this breakpoint the block hid `.score-window` on
-	   every score page and hid every score page after the first, and it showed
-	   a `.rotate-notice` line in their place. Its premise was that the stave
-	   may not be scaled down, so portrait had to defer the notation to
-	   landscape. N.73 C2 had already retired the other half of the shape,
-	   leaving a page that was, in its own comment's words, mostly empty by
-	   construction.
-
-	   WHY IT GOES. Dann ruled the phone's paper to be the whole true page, an
-	   oversized thumbnail at full engraving resolution, and walked the
-	   legibility bet on a real engraved page at roughly 390 by 505 CSS points.
-	   The premise that the stave may not be scaled down is superseded for this
-	   view: PageFit scales the PAGE, uniformly, and re-breaks nothing, so no
-	   system is broken to the viewport and no second renderer exists. The
-	   page's own geometry is untouched, which is why nothing above this rule
-	   had to change to let the notation through.
-
-	   NOTHING REPLACES IT. There is no portrait-only declaration on this
-	   document any more: what a phone draws is what the desk draws, scaled.
-	   The rotate notice and its two dictionary keys are gone with it, because
-	   a page that renders needs no apology. */
 
 	/* ── Print rules (parity with TitlePage) ───────────────── */
 
@@ -1058,7 +691,7 @@
 			background: white;
 		}
 	}
-	/* Must-fix 6: a note focused from the keyboard draws the app's ring as a stroke (Safari draws no outline on SVG). */
+	/* A note focused from the keyboard draws the app's ring as a stroke (Safari draws no outline on SVG). */
 	.markup-paper-container :global([data-hit]:focus-visible) { stroke: var(--sage-jewel); stroke-width: 2px; outline: none; }
 	/* A note's hit box can rise past its system's and its page's SVG frames, which clipped the ring's top edge (desk, 2026-12-14): the SVGs and the window holding the focused note stop clipping while it has focus. */
 	.markup-paper-container :global(svg:focus-within), .score-window:focus-within { overflow: visible; }

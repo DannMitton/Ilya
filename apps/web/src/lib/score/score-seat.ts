@@ -1,51 +1,30 @@
 /**
- * score-seat.ts
+ * A score that arrives carrying words seats them on its own notes. Dann 2026-09-14 (`docs/memory/PRODUCT.md`): *"this saves
+ * the user the manual labour while they retain control of small inevitable fixes."* Ilya copies the mapping the file states,
+ * note by note. It does not count syllables from the top, as `firstPass` does.
  *
- * N.134: a score that arrives carrying words seats them on its own notes.
+ * It serves a song whose Lyrics are the score's words (`scoreWordsText`), so the two texts align one to one. A singer's own
+ * different poem would need an alignment between two texts, which is not built.
  *
- * RULED BY DANN 2026-09-14, in `docs/memory/PRODUCT.md`: *"this saves the user
- * the manual labour while they retain control of small inevitable fixes."* It
- * overturns the desk inference in `applyArrival` that held Ilya must not place
- * where the score already speaks. Ilya copies the mapping the file already
- * states, note by note. It does NOT count syllables from the top, which is what
- * `firstPass` does and why `firstPass` is not used here.
+ * The file's mapping: `collectScoreWords` gives every score word its cells (one for each sung syllable, at that syllable's
+ * first note) and its slots (one for each syllable with a vowel). The k-th slot of a word is its k-th cell with a vowel, so a
+ * nucleus goes on the note the file engraved the vowel under. A melisma's later notes, and a note carrying a syllable with no
+ * vowel such as «сь», receive nothing: Ilya never creates a melisma.
  *
- * INCREMENT 1 ONLY, a DESK DEFAULT in the brief: the poem box was EMPTY when
- * the score arrived, so the poem IS the score's words (`scoreWordsText`) and
- * the two texts align one to one. A singer's own different poem needs
- * alignment between two texts, which is increment 2 and is not built.
+ * What it refuses, leaving notes undecided:
  *
- * WHAT THE FILE'S MAPPING IS, EXACTLY. `collectScoreWords` gives every score
- * word its cells (one per sung syllable, at that syllable's onset note) and its
- * slots (one per vowel-bearing syllable). The k-th slot of a word is the k-th
- * vowel-bearing cell of that word, by construction in `close()`. So the note a
- * nucleus goes on is that cell's own note: the note the file engraved the vowel
- * under. A melisma continuation note, and a note carrying a vowelless syllable
- * such as «сь», receive nothing, which is what `firstPass` and the clitic seat
- * leave on such notes too (E.46: Ilya never creates a melisma).
- *
- * WHAT IT REFUSES, and each refusal leaves notes undecided rather than guessed:
- *
- * - A word whose two counts disagree, the score's slots against the poem
- *   queue's slots for the same word. The brief's own instruction.
- * - The whole seat, where the two walks lose sync (`pairVersesWithPipeline` returns null; a song
- *   whose verses are written out loses only the verse that lost it). Row 108
- *   A: the poem may be in several lines (the singer's, or the poem's own line
- *   breaks laid over Lyrics); the walk reads the lines as one run of words, and
- *   a line break changes no word.
+ * - A word whose counts disagree, the score's slots against the poem's slots for the same word.
+ * - The whole seat, where the two walks lose sync (`pairVersesWithPipeline` returns null; a song whose verses are written out
+ *   loses only the verse that lost it). The poem may be in several lines: the walk reads them as one run of words.
  * - A note that already carries a decision, whoever made it.
- * - A slot some note already carries. That is what makes this safe to run
- *   after `seatCliticFolds` has seated its run: the fold's slots are already
- *   placed, so the note the fold left blank is never given a second copy of
- *   the piece's last syllable.
+ * - A slot some note already carries, so this is safe after `seatCliticFolds`: the note the fold left blank is not given a
+ *   second copy of the piece's last syllable.
  *
- * THE CLITIC IS NOT THIS FILE'S BUSINESS. «в» owns no slot on either side, so
- * `бьющемся` counts 3 against 3 and its first slot, `в` + NBSP + `бью`, lands
- * on the `бью` note the file engraved. The ruled arrangement (Dann 2026-09-04,
- * the clitic's own note takes the fused slot and the tail closes up) is
- * `seatCliticFolds`', and the caller runs it first.
+ * A clitic is not this file's business. «в» owns no slot on either side, so `бьющемся` counts 3 against 3, and its first
+ * slot, `в` + NBSP + `бью`, lands on the `бью` note. `seatCliticFolds` makes the ruled arrangement (Dann 2026-09-04), and the
+ * caller runs it first.
  *
- * NOTHING IS MUTATED. A new map is returned, matching `clitic-seat.ts`.
+ * It returns a new map and changes nothing it is given.
  */
 
 import { pairVersesWithPipeline, carryPunctuation } from './clitic-seat';

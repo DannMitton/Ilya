@@ -65,12 +65,12 @@ export function pageName(input: PageNameInput): string {
 
 /* ── The tab's title ───────────────────────────────────────────── */
 
+/** The title the page was served with, captured once before anything here writes it. `document` is guarded as
+ * `print-sheet.ts` guards it, since `routes/+layout.ts` sets `prerender = true`. */
 let staticTitle: string | null = null;
 let studioName: string | null = null;
 let holds = 0;
 
-/** The title the page was served with, captured once before anything here writes it. `document` is guarded as
- * `print-sheet.ts` guards it, since `routes/+layout.ts` sets `prerender = true`. */
 /** The held sheet's name, or null where the static title stands. */
 let heldName: string | null = null;
 

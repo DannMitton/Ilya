@@ -1,13 +1,10 @@
 /**
- * time-signature-ui.svelte.ts — the time signature card's state (QUEUE row 138, T1).
+ * The time signature card's state. The Loupe's button and the card sit below the page in different components, so the page
+ * attaches once, with closures over the verbs (`CorrectionVerbs.heldBar`, `.handleTimeSignature`), as `clef-ui.svelte.ts` and
+ * `barline-ui.ts` do.
  *
- * THE SAME SHAPE AS `clef-ui.svelte.ts` AND `barline-ui.ts`, for the same reason: the Loupe's button and the card sit two components below
- * the page, and `+page.svelte`, `Loupe.svelte`, and `CorrectionSurface.svelte` are at their line ceilings. The page attaches once, with two
- * closures over the verbs (`CorrectionVerbs.heldBar`, `.handleTimeSignature`); everything else is here and in the card.
- *
- * THE FIELDS ARE TEXT until applied: a singer typing a 6 for "Number of beats" and then an 8 for "Beat duration" passes through states that are
- * not time signatures, and nothing is written until she presses the card's one button, so a change is one Undo step ("time signature changed")
- * and never a run of them. Under vitest the runes are inert (`document.svelte.ts` records why).
+ * The fields are text until applied. A 6 for "Number of beats" and then an 8 for "Beat duration" pass through states that are
+ * not time signatures, so nothing is written until the card's one button is pressed, and a change is one Undo step.
  */
 import { BEAT_TYPES, validSignature, type HeldBar, type Through } from './time-signature';
 

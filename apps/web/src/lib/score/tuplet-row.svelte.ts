@@ -1,26 +1,9 @@
 /**
- * tuplet-row.svelte.ts — the Correction Station's tuplet definition row.
+ * The Corrections panel's tuplet row. The DURATION station is swapped in place for it, and the definition applies live, with
+ * no confirm, as every other verb does.
  *
- * MOVED OUT OF `+page.svelte` by the audit's phase 4, slice 4, 2026-10-15
- * (`docs/sessions/brief-code-audit-correction-station_r2_2026-09-27.md`,
- * `code-audit-correction-station-map_r1_2026-09-27.md` §4). A move, not a
- * change: the two fields, the plain base, the fit test, and the three verbs
- * are the ones the page held at `14e2ff8` (`+page.svelte`).
- *
- * THE DURATION station is swapped in place for one definition row, and the
- * definition applies LIVE with no confirm, which is ruling 5 holding here as
- * it does on every other verb.
- *
- * ONE UNDO REVERSES THE WHOLE OPERATION, and that is what `#base` exists for.
- * Every nudge of a triangle re-applies the definition from the map as it
- * stood BEFORE the row was first applied, so ten nudges leave one change on
- * the stack rather than ten, and the pill reverses the tuplet rather than the
- * last nudge of it.
- *
- * `#base` IS A PLAIN FIELD, not `$state`, as it was a plain `let`: nothing
- * reads it for display, and making it reactive would only add re-runs. The
- * class holds none of the song's state; the page hands in what it reads and
- * the one function that writes the corrections, as `UndoHistory` is handed.
+ * One Undo reverses the whole operation. Each nudge applies the definition again from `#base`, the map as it stood before the
+ * row was first applied, so ten nudges leave one change on the stack. `#base` is a plain field: nothing draws it.
  */
 import type { VocalLineEvent } from '@ilya/score-parser';
 import type { CorrectionMap } from './correction';
