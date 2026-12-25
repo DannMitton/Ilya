@@ -24,17 +24,17 @@ const GRAYSON = [
 	'ɔ', // "Grayson explicitly excludes /ɔ/ as a notation option"
 	'ˈtrɛ mo lo', // p. 350
 	'lʲ', 'lʲ', // the passage quoted from p. 184
-	// The consonant-deletion table, in the words as Grayson prints them.
-	'sn', 'sʲɲ', 't', 'ˈstrɑ snɨj',
-	'zn', 'zʲɲ', 'd', 'ˈpo znʌ',
-	'sʲlʲ', 't', 'ʃʲʃʲɑ ˈsʲlʲi vʌ',
-	'sts', 't', 'd', 'is ˈtsɑ',
-	'nts', 'd', 't', 'ɡɑ ˈɫɑn tsɨ',
-	'rts', 'd', 'ˈsʲɛr tsɨ',
-	'sʲːkʲ', 't', 'mʌrk ˈsʲi sʲːkʲij',
-	'ɲsʲkʲ', 'd', 't', 'ɡɑ ˈɫɑɲ sʲkʲij',
-	'nts', 'l', 'ˈson tsɨ',
-	'stv', 'sʲtʲvʲ', 'v', 'ˈtʃʲu stvʌ',
+	// The consonant-deletion table, as pp. 243 and 246 print it. The silent letters are letters, ⟨т⟩, and wear no slashes.
+	'sn', 'sʲnʲ', 'ˈstrɑ snɨj',
+	'zn', 'zʲɲ', 'ˈpo znʌ',
+	'sʲlʲ', 'ʃʲʃʲɑ ˈsʲlʲi vʌ',
+	'sts', 'is ˈtsɑ',
+	'nts', 'ɡɑ ˈɫɑn tsɨ',
+	'rts', 'ˈsʲɛr tsɨ',
+	'sʲːkʲ', 'mʌrk ˈsʲi sʲːkʲij',
+	'ɲsʲkʲ', 'ɡɑ ˈɫɑɲ sʲkʲij',
+	'nts', 'ˈson tsɨ',
+	'stv', 'sʲtʲvʲ', 'ˈzdrɑ stvuj tʲɪ', // his чувство, /ˈtʃu stvʌ/, leaves out the ʲ he gives every other ⟨ч⟩
 	'sʲkʲij', // the ruled line under the table: "The table ends голландский in /sʲkʲij/"
 	'ˈru sʲkʲij', // p. 233
 	'si ˈtʃʲɑs', 'se ˈtʃʲɑs', // p. 288

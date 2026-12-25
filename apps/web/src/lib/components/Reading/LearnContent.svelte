@@ -1914,16 +1914,16 @@
 						<table>
 						<thead><tr><th>Groupe</th><th>Lecture</th><th>Effacé</th><th>Exemple</th></tr></thead>
 						<tbody>
-						<tr><td>⟨стн⟩</td><td><code>/sn/</code> ou <code>/sʲɲ/</code></td><td><code>/t/</code></td><td>страстный <code>/ˈstrɑ snɨj/</code></td></tr>
-						<tr><td>⟨здн⟩</td><td><code>/zn/</code> ou <code>/zʲɲ/</code></td><td><code>/d/</code></td><td>поздно <code>/ˈpo znʌ/</code></td></tr>
-						<tr><td>⟨стл⟩</td><td><code>/sʲlʲ/</code></td><td><code>/t/</code></td><td>счастливо <code>/ʃʲʃʲɑ ˈsʲlʲi vʌ/</code></td></tr>
-						<tr><td>⟨стц⟩, ⟨здц⟩</td><td><code>/sts/</code></td><td><code>/t/</code> ou <code>/d/</code></td><td>истца <code>/is ˈtsɑ/</code></td></tr>
-						<tr><td>⟨ндц⟩, ⟨нтц⟩</td><td><code>/nts/</code></td><td><code>/d/</code> ou <code>/t/</code></td><td>голландцы <code>/ɡɑ ˈɫɑn tsɨ/</code></td></tr>
-						<tr><td>⟨рдц⟩</td><td><code>/rts/</code></td><td><code>/d/</code></td><td>сердце <code>/ˈsʲɛr tsɨ/</code></td></tr>
-						<tr><td>⟨стск⟩</td><td><code>/sʲːkʲ/</code></td><td><code>/t/</code></td><td>марксистский <code>/mʌrk ˈsʲi sʲːkʲij/</code></td></tr>
-						<tr><td>⟨ндск⟩, ⟨нтск⟩</td><td><code>/ɲsʲkʲ/</code></td><td><code>/d/</code> ou <code>/t/</code></td><td>голландский <code>/ɡɑ ˈɫɑɲ sʲkʲij/</code></td></tr>
-						<tr><td>⟨лнц⟩</td><td><code>/nts/</code></td><td><code>/l/</code></td><td>солнце <code>/ˈson tsɨ/</code></td></tr>
-						<tr><td>⟨вств⟩</td><td><code>/stv/</code> ou <code>/sʲtʲvʲ/</code></td><td>premier <code>/v/</code></td><td>чувство <code>/ˈtʃʲu stvʌ/</code></td></tr>
+						<tr><td>⟨стн⟩</td><td><code>/sn/</code> ou <code>/sʲnʲ/</code></td><td>⟨т⟩</td><td>страстный <code>/ˈstrɑ snɨj/</code></td></tr>
+						<tr><td>⟨здн⟩</td><td><code>/zn/</code> ou <code>/zʲɲ/</code></td><td>⟨д⟩</td><td>поздно <code>/ˈpo znʌ/</code></td></tr>
+						<tr><td>⟨стл⟩</td><td><code>/sʲlʲ/</code></td><td>⟨т⟩</td><td>счастливо <code>/ʃʲʃʲɑ ˈsʲlʲi vʌ/</code></td></tr>
+						<tr><td>⟨стц⟩, ⟨здц⟩</td><td><code>/sts/</code></td><td>⟨т⟩ ou ⟨д⟩</td><td>истца <code>/is ˈtsɑ/</code></td></tr>
+						<tr><td>⟨ндц⟩, ⟨нтц⟩</td><td><code>/nts/</code></td><td>⟨д⟩ ou ⟨т⟩</td><td>голландцы <code>/ɡɑ ˈɫɑn tsɨ/</code></td></tr>
+						<tr><td>⟨рдц⟩</td><td><code>/rts/</code></td><td>⟨д⟩</td><td>сердце <code>/ˈsʲɛr tsɨ/</code></td></tr>
+						<tr><td>⟨стск⟩</td><td><code>/sʲːkʲ/</code></td><td>⟨т⟩</td><td>марксистский <code>/mʌrk ˈsʲi sʲːkʲij/</code></td></tr>
+						<tr><td>⟨ндск⟩, ⟨нтск⟩</td><td><code>/ɲsʲkʲ/</code></td><td>⟨д⟩ ou ⟨т⟩</td><td>голландский <code>/ɡɑ ˈɫɑɲ sʲkʲij/</code></td></tr>
+						<tr><td>⟨лнц⟩</td><td><code>/nts/</code></td><td>⟨л⟩</td><td>солнце <code>/ˈson tsɨ/</code></td></tr>
+						<tr><td>⟨вств⟩</td><td><code>/stv/</code> ou <code>/sʲtʲvʲ/</code></td><td>premier ⟨в⟩</td><td>здравствуйте <code>/ˈzdrɑ stvuj tʲɪ/</code></td></tr>
 						</tbody>
 						</table>
 
@@ -2058,6 +2058,8 @@
 						</div>
 
 						<p>La notation phonétique est paradigmatique, non absolue. Une comparaison de dix ressources imprimées de diction lyrique russe révèle dix approches différentes de la notation de la palatalisation seule, et des inventaires vocaliques allant de sept à dix symboles. Les choix API de Grayson représentent un ensemble cohérent et bien raisonné parmi plusieurs. Là où les autorités divergent (sur la transcription de ⟨щ⟩, sur la représentation des nasales palatalisées, sur les symboles de voyelles réduites), les différences reflètent des positions réfléchies, non des erreurs. Les sélecteurs de notation d’<em>Ilya</em>, dans LES COMMANDES, rendent ces choix visibles et réversibles&#160;: vous pouvez lire à leur sujet ici, puis les voir en action là-bas. Il ne s’agit pas de tribalisme; il s’agit de comprendre les principes sous-jacents aux symboles, afin de prendre des décisions éclairées dans votre propre pratique.</p>
+
+						<p><strong>Barres obliques ou crochets droits.</strong> La transcription du linguiste est descriptive&#160;: elle consigne exactement ce qu’une personne a dit, entre crochets droits [&#160;]. Celle du coach de diction lyrique est prescriptive&#160;: elle indique à l’interprète ce qu’il faut viser, et devrait sans doute figurer entre barres obliques /&#160;/ (Mitton 2020, p. 4). Les transcriptions d’<em>Ilya</em> sont prescriptives. Toutefois, l’usage des crochets droits pour les transcriptions API destinées au chant est si tenace dans les ouvrages de diction lyrique qu’on y voit aujourd’hui une convention, et <em>Ilya</em> la suit. Dans LEÇONS, les barres obliques signalent une citation directe de la transcription de Grayson.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEÇONS</a>
 						</section>
@@ -3936,16 +3938,16 @@
 						<table>
 						<thead><tr><th>Cluster</th><th>Reading</th><th>Deleted</th><th>Example</th></tr></thead>
 						<tbody>
-						<tr><td>⟨стн⟩</td><td><code>/sn/</code> or <code>/sʲɲ/</code></td><td><code>/t/</code></td><td>страстный <code>/ˈstrɑ snɨj/</code></td></tr>
-						<tr><td>⟨здн⟩</td><td><code>/zn/</code> or <code>/zʲɲ/</code></td><td><code>/d/</code></td><td>поздно <code>/ˈpo znʌ/</code></td></tr>
-						<tr><td>⟨стл⟩</td><td><code>/sʲlʲ/</code></td><td><code>/t/</code></td><td>счастливо <code>/ʃʲʃʲɑ ˈsʲlʲi vʌ/</code></td></tr>
-						<tr><td>⟨стц⟩, ⟨здц⟩</td><td><code>/sts/</code></td><td><code>/t/</code> or <code>/d/</code></td><td>истца <code>/is ˈtsɑ/</code></td></tr>
-						<tr><td>⟨ндц⟩, ⟨нтц⟩</td><td><code>/nts/</code></td><td><code>/d/</code> or <code>/t/</code></td><td>голландцы <code>/ɡɑ ˈɫɑn tsɨ/</code></td></tr>
-						<tr><td>⟨рдц⟩</td><td><code>/rts/</code></td><td><code>/d/</code></td><td>сердце <code>/ˈsʲɛr tsɨ/</code></td></tr>
-						<tr><td>⟨стск⟩</td><td><code>/sʲːkʲ/</code></td><td><code>/t/</code></td><td>марксистский <code>/mʌrk ˈsʲi sʲːkʲij/</code></td></tr>
-						<tr><td>⟨ндск⟩, ⟨нтск⟩</td><td><code>/ɲsʲkʲ/</code></td><td><code>/d/</code> or <code>/t/</code></td><td>голландский <code>/ɡɑ ˈɫɑɲ sʲkʲij/</code></td></tr>
-						<tr><td>⟨лнц⟩</td><td><code>/nts/</code></td><td><code>/l/</code></td><td>солнце <code>/ˈson tsɨ/</code></td></tr>
-						<tr><td>⟨вств⟩</td><td><code>/stv/</code> or <code>/sʲtʲvʲ/</code></td><td>first <code>/v/</code></td><td>чувство <code>/ˈtʃʲu stvʌ/</code></td></tr>
+						<tr><td>⟨стн⟩</td><td><code>/sn/</code> or <code>/sʲnʲ/</code></td><td>⟨т⟩</td><td>страстный <code>/ˈstrɑ snɨj/</code></td></tr>
+						<tr><td>⟨здн⟩</td><td><code>/zn/</code> or <code>/zʲɲ/</code></td><td>⟨д⟩</td><td>поздно <code>/ˈpo znʌ/</code></td></tr>
+						<tr><td>⟨стл⟩</td><td><code>/sʲlʲ/</code></td><td>⟨т⟩</td><td>счастливо <code>/ʃʲʃʲɑ ˈsʲlʲi vʌ/</code></td></tr>
+						<tr><td>⟨стц⟩, ⟨здц⟩</td><td><code>/sts/</code></td><td>⟨т⟩ or ⟨д⟩</td><td>истца <code>/is ˈtsɑ/</code></td></tr>
+						<tr><td>⟨ндц⟩, ⟨нтц⟩</td><td><code>/nts/</code></td><td>⟨д⟩ or ⟨т⟩</td><td>голландцы <code>/ɡɑ ˈɫɑn tsɨ/</code></td></tr>
+						<tr><td>⟨рдц⟩</td><td><code>/rts/</code></td><td>⟨д⟩</td><td>сердце <code>/ˈsʲɛr tsɨ/</code></td></tr>
+						<tr><td>⟨стск⟩</td><td><code>/sʲːkʲ/</code></td><td>⟨т⟩</td><td>марксистский <code>/mʌrk ˈsʲi sʲːkʲij/</code></td></tr>
+						<tr><td>⟨ндск⟩, ⟨нтск⟩</td><td><code>/ɲsʲkʲ/</code></td><td>⟨д⟩ or ⟨т⟩</td><td>голландский <code>/ɡɑ ˈɫɑɲ sʲkʲij/</code></td></tr>
+						<tr><td>⟨лнц⟩</td><td><code>/nts/</code></td><td>⟨л⟩</td><td>солнце <code>/ˈson tsɨ/</code></td></tr>
+						<tr><td>⟨вств⟩</td><td><code>/stv/</code> or <code>/sʲtʲvʲ/</code></td><td>first ⟨в⟩</td><td>здравствуйте <code>/ˈzdrɑ stvuj tʲɪ/</code></td></tr>
 						</tbody>
 						</table>
 
@@ -4080,6 +4082,8 @@
 						</div>
 
 						<p>Phonetic notation is paradigmatic, not absolute. A comparison of ten Russian lyric diction print resources reveals ten different approaches to the notation of palatalization alone, and vowel inventories ranging from seven to ten symbols. Grayson’s IPA choices are one well-reasoned set among several. Where authorities differ (on the transcription of ⟨щ⟩, on the representation of palatalized nasals, on reduced vowel symbols), the differences reflect considered positions, not errors. <em>Ilya</em>’s notation toggles, in CONTROLS, make these choices visible and reversible: you can read about them here, then see them in action there. This is not tribalism; it is understanding the principles beneath the symbols, so that you can make informed decisions in your own practice.</p>
+
+						<p><strong><em>Solidi</em> (slashes) versus square brackets.</strong> A linguist’s transcription is descriptive: it records exactly what a speaker said, captured in square brackets [&#160;]. A lyric diction coach’s is prescriptive: it tells a singer what to aim for, and should probably be captured in slashes used as brackets /&#160;/, also called <em>solidi</em> (Mitton 2020, p. 4). <em>Ilya</em>’s transcriptions are prescriptive. However, the use of square brackets for singers’ IPA transcriptions is so persistent in lyric diction print literature that it is now seen as a convention of this literature, and <em>Ilya</em> follows it. In LEARN, slashes mark a direct quotation of Grayson’s own transcription.</p>
 
 						<a class="screen-back" href="#learn-title"><span class="arrow" aria-hidden="true">←</span> LEARN</a>
 						</section>
