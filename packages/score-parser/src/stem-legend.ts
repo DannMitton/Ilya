@@ -10,15 +10,14 @@
  *
  * This module draws no mark of its own. The heads, the stem thickness, the
  * stem's side of the head, the stem length, the beam, and the ink colour are
- * the staff renderer's (`inkMetrics`, `headNameOf`, `STEM_LENGTH_SP`,
- * and the renderer's ink), so the legend and the stave cannot disagree. Where the music
+ * the staff renderer's (`ink-metrics.ts` and `ink.ts`), so the legend and the stave cannot disagree. Where the music
  * font has not loaded, the renderer's primitive ellipses stand in, as the
  * renderer's do.
  */
 
 import { round2 } from './round2';
-import { INK } from './ink';
-import { headNameOf, inkMetrics, STAVE_LINE_GAP, STEM_LENGTH_SP, TURNING_COLOUR, TURNING_HEAD_SCALE, type StaffRenderOptions } from './staff-renderer';
+import { INK, TURNING_COLOUR } from './ink';
+import { headNameOf, inkMetrics, STAVE_LINE_GAP, STEM_LENGTH_SP, TURNING_HEAD_SCALE, type InkOptions } from './ink-metrics';
 import { placeholderMark, rotatedEllipseHeight } from './placeholder-mark';
 import type { NoteBase } from './types';
 
@@ -44,7 +43,7 @@ const STEM_LEGEND_LINE_GAP = 3.5;
  * `options.fontFamily` are the page's own notation font; omit them for the
  * primitive shapes.
  */
-export function stemLegendDrawing(direction: StemLegendDirection, options: StaffRenderOptions = {}): StemLegendDrawing {
+export function stemLegendDrawing(direction: StemLegendDirection, options: InkOptions = {}): StemLegendDrawing {
   const L = STEM_LEGEND_LINE_GAP;
   const sp = (v: number): number => v * L;
   const smufl = options.font;
@@ -115,7 +114,7 @@ export const TURNING_LEGEND_LINE_GAP = 7;
  * placeholder. Filled is the renderer's head at its size and full opacity; hollow is `placeholderMark`'s circle, the same call the
  * stave makes, so the legend and the page cannot disagree.
  */
-export function turningHeadLegendDrawing(kind: TurningHeadLegendKind, options: StaffRenderOptions = {}): StemLegendDrawing {
+export function turningHeadLegendDrawing(kind: TurningHeadLegendKind, options: InkOptions = {}): StemLegendDrawing {
   const L = TURNING_LEGEND_LINE_GAP;
   const smufl = options.font;
   const k = L / STAVE_LINE_GAP;

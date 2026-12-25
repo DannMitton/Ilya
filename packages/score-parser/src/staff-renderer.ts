@@ -29,7 +29,7 @@
  *     noteheads, red crossing squircles, dual Cyrillic/IPA underlay) and the
  *     `#` phonation break. The turning layer (Mitton 2020, App. B pref.
  *     p. 206) renders in the lavender jewel (the `--lavender-jewel` app
- *     token; see the TURNING_COLOUR constant below), noteheads and
+ *     token; `TURNING_COLOUR`, `ink.ts`), noteheads and
  *     accidentals in one colour, with
  *     its own per-measure accidental carry state independent of the sung
  *     line (Dann's rulings, 2026-07-12);
@@ -45,7 +45,8 @@
  */
 
 import { round2 } from './round2';
-import { INK, IPA_INK, STAVE_INK } from './ink';
+import { INK, IPA_INK, STAVE_INK, TURNING_COLOUR } from './ink';
+import { ACCIDENTAL_GLYPH, ACCIDENTAL_SMUFL, headNameOf, inkMetrics, REST_SMUFL, STAVE_LINE_GAP, STEM_LENGTH_SP, TURNING_HEAD_SCALE, type InkMetrics } from './ink-metrics';
 import { closingBarlineStrokes, closingBarlineStrokeX } from './barline-geometry';
 import type { Fraction, NoteBase, ParsedScore, Pitch, TimeSignature, VocalLineEvent } from './types';
 import type { AnalyzedEvent, AnalyzedScore } from './analysis-types';
@@ -92,8 +93,6 @@ export { accidentalKey, accidentalStateAtEndOf, advanceAccidentalState, carryInt
  * `PageFooter` imports it for the legend circle, so the mark and its legend
  * entry cannot drift into being two different glyphs.
  *
- * `--lavender-jewel` in `app.css` (the value of `TURNING_COLOUR`, which is
- * declared below, so it is written out here; a test pins that they agree).
  * Markup's own accent, and a colour the underlay's ink and the acoustic marks leave alone.
  */
 export const WITHHELD_SIGLA = {
@@ -103,7 +102,7 @@ export const WITHHELD_SIGLA = {
 	w: 493,
 	h: 751,
 	path: 'M426.5 348.1c-53.8 4.4-96.8 20.7-133.1 50.3-29.3 23.9-51.8 62.6-59.9 103.1-2.1 10.7-4.5 30.4-4.5 37.7v2.8h125.9l.5-3.3c.3-1.7 1-6.6 1.6-10.7 2.7-18.4 10.2-33.1 23.5-46.6 16.8-16.8 34.3-24.3 61.2-26 38.3-2.5 72.4 14.5 86.7 43.1 5.9 11.7 7.1 17.9 7 35.5 0 16.9-1.7 25.8-6.8 37.4-7.6 17.3-25.5 34.2-57.4 54.6-41.3 26.4-54.8 36.7-66.3 50.6-25.5 30.8-32.8 56.2-31.3 108.6l.7 22.8h123.4l.6-18.8c.6-21.6 2.2-29.7 8.7-42.8 4.6-9.4 14.3-21.1 25.1-30.2 7.7-6.6 31.6-22.8 51-34.6 50.9-31.1 79.7-68 89.8-115.1 8.2-38 3.5-81.4-12.4-114-23.1-47.4-71.3-82.9-132.5-97.4-29.8-7.1-68.2-9.7-101.5-7m2 538c-18.7 1.7-38 12-50 26.7-11.4 13.7-15.9 26.8-15.9 45.7 0 8.3.6 14 1.8 18.5 6.2 22.6 23.2 41.1 45.5 49.4 9.8 3.6 15.9 4.6 29 4.6 13.8 0 24.8-2.6 36.2-8.6 38.6-20.3 51-69.7 26.3-105-11.7-16.7-32.4-29.1-51.4-30.9-3.6-.3-8.1-.7-10-.9s-7.1 0-11.5.5',
-	colour: '#6C4D8C',
+	colour: TURNING_COLOUR,
 
 	// THE RING, and it is the sigla's graphic identity rather than decoration.
 	// Dann, 8 August: "Our siglas are enclosed in a circle. This is a visual
@@ -324,9 +323,6 @@ export interface StaffRenderOptions extends UnderlayChannels {
   tieAcross?: TieAcross;
 }
 
-/** The stave space, in px, that every size is drawn for unless `lineGap` says otherwise. */
-export const STAVE_LINE_GAP = 12;
-
 // `finalBarline` joins font, clef, and the underlay channels in the Omit: it is read straight
 // off `options` rather than defaulted here, and leaving it out of the Omit
 // makes `Required` demand a default that would be meaningless.
@@ -350,34 +346,6 @@ const MIDDLE_LINE: Record<RenderClef, number> = {
   // line arrives at sounding pitch (`vocal-octave.ts`), so it is placed an
   // octave above where treble would put it, as the edition prints it.
   'treble-8vb': diatonicOf({ step: 'B', alter: 0, octave: 3 }),
-};
-
-/** Two decimals, the file's rounding for every coordinate it prints. */
-
-/** The notehead glyph a duration takes: open for half and longer, filled otherwise. */
-export function headNameOf(base: NoteBase): RequiredGlyphName {
-  return base === 'whole' || base === 'breve'
-    ? 'noteheadWhole'
-    : base === 'half'
-      ? 'noteheadHalf'
-      : 'noteheadBlack';
-}
-
-const ACCIDENTAL_GLYPH: Record<number, string> = { 1: '♯', [-1]: '♭', 0: '♮', 2: '𝄪', [-2]: '𝄫' };
-
-/** SMuFL glyph names by alteration. */
-const ACCIDENTAL_SMUFL: Record<number, RequiredGlyphName> = {
-  1: 'accidentalSharp',
-  [-1]: 'accidentalFlat',
-  0: 'accidentalNatural',
-  2: 'accidentalDoubleSharp',
-  [-2]: 'accidentalDoubleFlat',
-};
-
-/** SMuFL rest glyphs by note base (64th/128th clamp to 32nd for v1). */
-const REST_SMUFL: Record<NoteBase, RequiredGlyphName> = {
-  breve: 'restWhole', whole: 'restWhole', half: 'restHalf', quarter: 'restQuarter',
-  eighth: 'rest8th', '16th': 'rest16th', '32nd': 'rest32nd', '64th': 'rest32nd', '128th': 'rest32nd',
 };
 
 /**
@@ -597,29 +565,6 @@ const FLAG_SMUFL: Record<number, [RequiredGlyphName, RequiredGlyphName]> = {
   2: ['flag16thUp', 'flag16thDown'],
   3: ['flag32ndUp', 'flag32ndDown'],
 };
-
-/**
- * Turning-pitch layer colour: the lavender JEWEL step, `--lavender-jewel` in
- * app.css (ratified 2026-10-30, row 165). Baked as hex because this module is
- * pure and DOM-free; keep in sync with the app token. LAVENDER CODES MUSIC AND
- * VOICE, and the turning pitches are formant-derived VOICE DATA (it was sage
- * until 2026-08-27). The jewel and not the band, so a head stands apart from
- * the black notes: 6.82:1 on white and 2.64:1 against the notation ink.
- */
-export const TURNING_COLOUR = '#6C4D8C';
-
-/** The turning head is drawn at cue size: 82 percent of a notehead (Dann 2026-10-30 16:08). */
-export const TURNING_HEAD_SCALE = 0.82;
-
-/**
- * The width a primitive-mode turning accidental is treated as having, in px.
- * There is no font to measure, so this is the width the mode's own hard-coded
- * `nx - 19` implied before N.106 (against the 12.4 px head of that day): its half-width, then
- * the sung line's 1.5 px of head-to-accidental clearance. Stating it as a
- * width is what lets primitive mode run the same rule SMuFL mode runs, and
- * keeps an ALIGNED primitive turning accidental on the pixel it always had.
- */
-const PRIMITIVE_TURNING_ACC_W = 11.3;
 
 /**
  * The DRAWN centre thickness of a tie or a slur when no font is loaded, in
@@ -992,97 +937,6 @@ const TURNING_OFFSET_PX = 1.6;
  */
 function staveSteps(a: Pitch, b: Pitch): number {
   return Math.abs(diatonicOf(a) - diatonicOf(b));
-}
-
-/**
- * Every glyph width the ink rule needs, from the font in SMuFL mode and from
- * primitive mode's fixed numbers otherwise. All in px at this stave size.
- *
- * ONE definition, for the reason `advanceAccidentalState` is one definition:
- * `columnInk` measures a column and the draw loop draws it, and two copies of
- * "how wide is a flat" are two answers waiting to disagree. The draw loop reads
- * these same numbers.
- *
- * PRIMITIVE MODE HAS NO FONT, so its numbers are reconstructions of what the
- * mode's own hard-coded offsets already implied. They are marked where they are
- * defined and they are exact for the placements that already existed.
- */
-interface InkMetrics {
-  lineGap: number;
-  sp(v: number): number;
-  headHalfW(base: NoteBase): number;
-  ledgerHalf(base: NoteBase): number;
-  restHalfW(base: NoteBase): number;
-  /** 0 where the alteration has no glyph at all. */
-  accidentalW(alter: number): number;
-  /** A7: a parenthesized accidental: the face's one glyph (`PreparedSmuflFont.parens`), else the sign between the registry parentheses, abutting; 0 where none draws. */
-  parensW(alter: number): number;
-  dotW: number;
-  dotClear: number;
-  turningHeadW: number;
-  turningAccW(alter: number): number;
-  stemHalfUp: number;
-  stemHalfDown: number;
-  stemT: number;
-}
-
-export function inkMetrics(options: StaffRenderOptions = {}): InkMetrics {
-  const lineGap = options.lineGap ?? DEFAULTS.lineGap;
-  const smufl = options.font;
-  const sp = (v: number): number => v * lineGap;
-  const ed = smufl?.engravingDefaults;
-  const stemT = smufl ? sp(ed!.stemThickness) : 1.5;
-  let stemHalfUp = STEM_HALF;
-  let stemHalfDown = -STEM_HALF;
-  if (smufl) {
-    const nh = smufl.glyph('noteheadBlack');
-    const w = nh.widthSp;
-    stemHalfUp = sp((nh.anchors.stemUpSE?.[0] ?? w) - w / 2) - stemT / 2;
-    stemHalfDown = sp((nh.anchors.stemDownNW?.[0] ?? 0) - w / 2) + stemT / 2;
-  }
-  const headHalfW = (base: NoteBase): number =>
-    smufl ? sp(smufl.glyph(headNameOf(base)).widthSp / 2) : 6.2;
-  const accidentalW = (alter: number): number => {
-    if (smufl) {
-      const name = ACCIDENTAL_SMUFL[alter];
-      return name ? sp(smufl.glyph(name).widthSp) : 0;
-    }
-    /* The width the mode's own `nx - 20` implied: head half 6.2, then
-       `ACC_GAP_PX`, at font-size 15. */
-    return ACCIDENTAL_GLYPH[alter] ? 12.3 : 0;
-  };
-  return {
-    lineGap,
-    sp,
-    headHalfW,
-    ledgerHalf: (base) => (smufl ? round2(headHalfW(base) + sp(ed!.legerLineExtension)) : 11),
-    restHalfW: (base) => (smufl ? sp(smufl.glyph(REST_SMUFL[base]).widthSp / 2) : 5),
-    accidentalW,
-    parensW: (alter) => {
-      const name = ACCIDENTAL_SMUFL[alter];
-      if (smufl && name) {
-        const one = smufl.parens?.(alter);
-        return one ? sp(one.widthSp) : sp(smufl.glyph('accidentalParensLeft').widthSp + smufl.glyph(name).widthSp + smufl.glyph('accidentalParensRight').widthSp);
-      }
-      /* Primitive mode draws `(♮)` as one text run at `nx - 25`, which implies
-         this width against the same head half and `ACC_GAP_PX`. */
-      return smufl ? 0 : ACCIDENTAL_GLYPH[alter] ? 17.3 : 0;
-    },
-    dotW: smufl ? sp(smufl.glyph('augmentationDot').widthSp) : sp(0.4),
-    dotClear: sp(0.5),
-    // Twice a two-decimal HALF-width, so the unit's centre and both edges stay on the file's two-decimal grid.
-    turningHeadW: 2 * round2(((smufl ? sp(smufl.glyph('noteheadBlack').widthSp) : 12.4) * TURNING_HEAD_SCALE) / 2),
-    turningAccW: (alter) => {
-      if (smufl) {
-        const name = ACCIDENTAL_SMUFL[alter];
-        return name ? sp(smufl.glyph(name).widthSp) : 0;
-      }
-      return ACCIDENTAL_GLYPH[alter] ? PRIMITIVE_TURNING_ACC_W : 0;
-    },
-    stemHalfUp,
-    stemHalfDown,
-    stemT,
-  };
 }
 
 /** Where an augmentation dot sits: beside a head in a space, and in the space above a head on a line (an even number of half-spaces from the middle line). */
@@ -1517,22 +1371,6 @@ export function layoutColumns(
 // wherever the timbre changes, so source beams could not be honoured
 // verbatim regardless.
 
-const STEM_HALF = 5.5;   // primitive-mode stem x-offset from the notehead centre
-/**
- * Standard stem length, in STAVE-SPACES: an octave, 3.5 stave-spaces from
- * the notehead centre (Gould r86). Expressed in stave-spaces because the
- * stave-space is notation's base unit (r79), and because the production
- * stave is less than half the size of the test and font-lab default: the
- * hardcoded 26 and 30 px this replaces measured 4.7 and 5.45 stave-spaces
- * on the printed page, a stem longer than the staff is tall (Dann at the
- * browser, 2026-08-05).
- *
- * NOT implemented from r86, recorded for N.6: ledger-line notes' stems
- * reach the middle staff line; stems shorten progressively outside the
- * staff to a floor of 2.5 stave-spaces; and r87 lengthens the stem for
- * each beam past the second.
- */
-export const STEM_LENGTH_SP = 3.5;
 const BEAM_STROKE = 4;   // primitive-mode beam thickness
 const BEAM_GAP = 7;      // primitive-mode spacing between beam levels
 const BEAM_STUB = 9;     // length of a partial (stub) beam

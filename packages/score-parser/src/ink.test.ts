@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readdirSync, readFileSync } from 'node:fs';
-import { INK, IPA_INK, STAVE_INK } from './ink';
-import { TURNING_COLOUR } from './staff-renderer';
+import { INK, IPA_INK, STAVE_INK, TURNING_COLOUR } from './ink';
 
 const here = new URL('./', import.meta.url);
 

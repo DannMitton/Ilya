@@ -11,6 +11,8 @@
  * default) and SMuFL glyph mode against a synthetic font.
  */
 
+import { TURNING_COLOUR } from './ink';
+import { inkMetrics, TURNING_HEAD_SCALE } from './ink-metrics';
 import { describe, expect, it } from 'vitest';
 import {
   demoProfile,
@@ -46,11 +48,8 @@ import {
   METER_RUN_IN_SP,
   renderAnalyzedStaff,
   TURNING_CLEARANCE_SP,
-  TURNING_COLOUR,
-  TURNING_HEAD_SCALE,
   WITHHELD_SIGLA,
   columnInk,
-  inkMetrics,
   newAccidentalCarry,
   INK_CLEAR_SP,
   IPA_TO_CYR_BASELINE,
@@ -613,7 +612,6 @@ describe('staff renderer: turning-layer accidentals and tuplets (increment 3)', 
   it('draws the turning layer in the lavender jewel at cue size, and the withheld sigla agrees with it (row 165)', () => {
     expect(TURNING_COLOUR).toBe('#6C4D8C');
     expect(TURNING_HEAD_SCALE).toBe(0.82);
-    // WITHHELD_SIGLA is declared above TURNING_COLOUR, so it writes the value out; this keeps the two one colour.
     expect(WITHHELD_SIGLA.colour).toBe(TURNING_COLOUR);
   });
 
