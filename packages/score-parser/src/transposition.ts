@@ -27,7 +27,8 @@
  * shifted COPY, and `analyzeScore` (itself pure) does the acoustic count.
  */
 
-import { analyzeScore, pitchToMidi, STEP_SEMITONE, type VowelResolver } from './overlay-engine';
+import { analyzeScore, type VowelResolver } from './overlay-engine';
+import { diatonicOf, pitchToMidi, STEP_INDEX, STEP_SEMITONE, STEPS } from './pitch';
 import type { KeySignature, ParsedScore, Pitch, VocalLineEvent } from './types';
 import type { VoiceProfileSnapshot } from './analysis-types';
 import { accidentalDrawn, carryIntoMeasure, keyInForce, newAccidentalCarry, withoutPrint } from './accidental-carry';
@@ -83,8 +84,6 @@ export interface SpellingContext {
 /** The seven letters in fifths order: the first n take a key's n sharps. */
 const FIFTHS_ORDER: Pitch['step'][] = ['F', 'C', 'G', 'D', 'A', 'E', 'B'];
 
-/** Letter positions for interval arithmetic (C = 0 … B = 6). */
-const STEP_INDEX: Record<Pitch['step'], number> = { C: 0, D: 1, E: 2, F: 3, G: 4, A: 5, B: 6 };
 
 /**
  * Semitone spans each letter distance can carry and still be a plain interval:
@@ -133,7 +132,7 @@ function atOctave(spelling: { step: Pitch['step']; alter: number }, midi: number
 /** True when `a` to `b` is a perfect, major, or minor interval (any octave). */
 function isPlainInterval(a: Pitch, b: Pitch): boolean {
   let letters = Math.abs(
-    a.octave * 7 + STEP_INDEX[a.step] - (b.octave * 7 + STEP_INDEX[b.step]),
+    diatonicOf(a) - diatonicOf(b),
   );
   let semitones = Math.abs(pitchToMidi(a) - pitchToMidi(b));
   while (letters >= 7 && semitones >= 12) {
@@ -222,7 +221,7 @@ export function transposeScore(parsed: ParsedScore, semitones: number): ParsedSc
     vocalLine: parsed.vocalLine.map((e: VocalLineEvent) =>
       e.pitch ? { ...withoutPrint(e), pitch: transposePitch(e.pitch, semitones) } : e, // A7: a page in another key takes the rule whole
     ),
-    ...(parsed.graceNotes ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, pitch: transposePitch(g.pitch, semitones) })) } : {}),
+    ...(parsed.graceNotes ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, print: undefined, pitch: transposePitch(g.pitch, semitones) })) } : {}),
   };
 }
 
@@ -352,7 +351,7 @@ export function engraveInKey(parsed: ParsedScore, choice: KeyChoice): ParsedScor
     }),
     // N.187: a grace note is a sung pitch and moves with the rest.
     ...(parsed.graceNotes
-      ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, pitch: fewerAccidentals(carrySpelling(g.pitch, letters, pitchToMidi(g.pitch) + choice.semitones)) })) }
+      ? { graceNotes: parsed.graceNotes.map((g) => ({ ...g, print: undefined, pitch: fewerAccidentals(carrySpelling(g.pitch, letters, pitchToMidi(g.pitch) + choice.semitones)) })) }
       : {}),
   };
 }
@@ -376,9 +375,9 @@ function letterShift(source: KeySignature, choice: KeyChoice): number {
 
 /** `p` moved by `letters` letters, altered so it sounds at `midi`. */
 function carrySpelling(p: Pitch, letters: number, midi: number): Pitch {
-  const n = p.octave * 7 + STEP_INDEX[p.step] + letters;
+  const n = diatonicOf(p) + letters;
   const octave = Math.floor(n / 7);
-  const step = (Object.keys(STEP_INDEX) as Pitch['step'][])[n - octave * 7];
+  const step = STEPS[n - octave * 7];
   return { step, alter: midi - ((octave + 1) * 12 + STEP_SEMITONE[step]), octave };
 }
 

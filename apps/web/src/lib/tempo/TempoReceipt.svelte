@@ -23,7 +23,7 @@
 	 */
 	import { t, type Language } from '$lib/i18n';
 	import { beatGlyph, beatName } from './beat-glyph';
-	import { tempoSource } from './singer-tempo';
+	import { tempoFigure, tempoSource } from './singer-tempo';
 	import { tempoUi } from './tempo-ui.svelte';
 	import { loadNotationFont } from '$lib/score/notation-fonts';
 
@@ -37,17 +37,21 @@
 
 	const r = $derived(tempoUi.current);
 	const source = $derived(r ? tempoSource(r) : null);
-	const figure = $derived(
-		r ? (r.provenance === 'estimated' && r.range ? `${r.range[0]}–${r.range[1]}` : String(Math.round(r.bpm))) : '',
-	);
-	const label = $derived(r ? `${beatName(r.beatUnit, r.beatUnitDots, language)} = ${figure}` : '');
+	const figure = $derived(r ? tempoFigure(r) : '');
+	/* A printed WORD is what the score prints, so the row leads with it, and its band follows in brackets as Ilya's reading of it. */
+	const word = $derived(r?.provenance === 'inferred' ? (r.printedText ?? r.term ?? '') : '');
+	const label = $derived.by(() => {
+		if (!r) return '';
+		const mark = `${beatName(r.beatUnit, r.beatUnitDots, language)} = ${figure}`;
+		return word ? `${word} (${mark})` : mark;
+	});
 </script>
 
 {#if r && source}
 	<div class="intake-receipt receipt-tempo">
 		<span class="tag">{t('intake.tempo.label', language)}</span>
-		<span class="line" aria-label={label}>
-			<span class="mus" aria-hidden="true">{beatGlyph(r.beatUnit, r.beatUnitDots)}</span><span aria-hidden="true">{` = ${figure}`}</span>
+		<span class="line" class:worded={!!word} aria-label={label}>
+			{#if word}<span aria-hidden="true">{`${word} (`}</span>{/if}<span class="mus" aria-hidden="true">{beatGlyph(r.beatUnit, r.beatUnitDots)}</span><span aria-hidden="true">{` = ${figure}${word ? ')' : ''}`}</span>
 			<span class="source">
 				{#if source === 'estimated'}<span class="sigil" title={t('legend.tempo-estimated', language)} data-sigil="estimated">{'≈'}</span>
 				{:else if source === 'yours'}<svg class="sigil torso" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" data-sigil="torso"><title>{t('legend.user-override', language)}</title><path d="M8 1a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM3 14s-1 0-1-1 1-5 6-5 6 4 6 5-1 1-1 1H3z" /></svg>{/if}
@@ -85,6 +89,11 @@
 		font-size: 0.85rem;
 		color: var(--ink-primary);
 		white-space: nowrap;
+	}
+
+	/* A printed phrase can be long ("Andante con moto"), so its row wraps and hides nothing. */
+	.intake-receipt .line.worded {
+		white-space: normal;
 	}
 
 	.mus {

@@ -12,7 +12,8 @@
 
 import { describe, expect, it } from 'vitest';
 import { bandPosition, classifyCue, classifyGradualCue, feltBeat, rampSeconds, readModifiers, resolveTempo, tempoCaveats } from './tempo-seam';
-import { aggregatePhonation, hzOf, secondsFor, totalFoldCycles } from './phonation';
+import { aggregatePhonation, secondsFor, totalFoldCycles } from './phonation';
+import { hzOf } from './pitch';
 import { lexiconHeadTerms, lexiconSize } from './tempo-lexicon';
 import { resolveTempoTerm } from './tempo-terms';
 import type { Duration, Measure, ParsedScore, VocalLineEvent } from './types';
@@ -536,3 +537,12 @@ describe('no quantisation anywhere on the tempo path', () => {
 		expect(readModifiers('comodo assai e poco').deltaExact).toEqual({ numerator: 0, denominator: 1 });
 	});
 })
+
+describe('under the singer\'s own tempo, the printed text is a tempo or nothing (N.204 unit b, D12)', () => {
+	const printed = (words: string[]): string | undefined =>
+		resolveTempo(scoreOf({ words: words.map((text) => ({ measureIndex: 0, text })) }), { overrideBpm: 90 })!.printedText;
+	it('passes over an expression word and a gradual cue', () => {
+		expect(printed(['dolce', 'rit.', 'Andante cantabile'])).toBe('Andante cantabile');
+		expect(printed(['dolce'])).toBeUndefined();
+	});
+});

@@ -46,7 +46,7 @@ test.describe('the two VOICE stations', () => {
 	});
 
 	test('a voice that was never dated keeps the date it had: calibratedAt becomes the previous updatedAt and stays', async ({ page }) => {
-		await open(page, { calibratedAt: undefined });
+		await open(page, { calibratedAt: undefined, formants: { a: { f1: 700, f2: 1200, confidence: 'high', reading: 'captured', source: 'measured-user' } } });
 		await header(page, DESCRIBE).click();
 		const low = page.getByRole('group', { name: 'Lowest comfortable note' });
 		await low.getByLabel('Note letter').selectOption('C');

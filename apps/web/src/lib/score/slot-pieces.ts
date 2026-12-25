@@ -17,6 +17,7 @@
  *
  * Pure.
  */
+import { NBSP } from '$lib/text/break-glue';
 import { hasVowelLetter } from '$lib/omr/assert-vowel-per-note';
 
 const STRESS_MARK = 'ˈ';
@@ -33,8 +34,6 @@ export interface Rider {
 	cyrillic: string;
 	ipa: string;
 }
-
-const NBSP = '\u00A0';
 
 /**
  * The word's pieces with the vowelless ones folded. `cyr(k)` and `ipa(k)` are the
@@ -74,5 +73,5 @@ export function foldVowellessPieces(count: number, cyr: (k: number) => string, i
  * no nucleus follows (until N204-f-F4-3 those were lost). */
 export function closeSyllable(last: { cyrillic: string; ipa: string }, rest: { cyrillic: string; ipa: string }): void {
 	last.ipa += rest.ipa;
-	last.cyrillic += (/[-–—]$/.test(last.cyrillic) ? '' : '\u00a0') + rest.cyrillic;
+	last.cyrillic += (/[-–—]$/.test(last.cyrillic) ? '' : NBSP) + rest.cyrillic;
 }

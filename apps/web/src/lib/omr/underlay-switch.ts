@@ -5,24 +5,25 @@
  * colleagues as a preview). The words printed under the voice staff are always read on the scan path (`homr-reader.ts`,
  * `underlay-page.ts`), and `UNDERLAY_READER` is part of `READER_STAMP` (`stamp.ts`), so every scan kept before this change is
  * read again once on its next opening. What stays are the desk's measure switches below (`?looks=off`, `?extender=`), which
- * change no stamp and are not a singer's. `scanStamp` is kept as the one name the callers read the stamp by.
+ * mark the stamp of what they read and are not a singer's. `scanStamp` is kept as the one name the callers read the stamp by.
  */
 import { READER_STAMP } from './stamp';
 
-/** The stamp a reading is kept with, and compared with: the reader that is installed, with the underlay reader. */
-export function scanStamp(): string {
-	return READER_STAMP;
-}
-
 const here = (): string => (typeof location === 'undefined' ? '' : location.search);
+
+/** The stamp a reading is kept with, and compared with: the reader that is installed, with the underlay reader, and any measure switch in the address (N.204 k-D9: a reading made under one was kept as a singer's). */
+export function scanStamp(search: string = here()): string {
+	const arm = extenderArm(search);
+	return READER_STAMP + (arm === 'off' ? '' : `+extender-${arm}`) + (looksOn(search) ? '' : '+looks-off');
+}
 
 /** The query that turns the second look off (row 181): `?looks=off`. */
 export const LOOKS_QUERY = 'looks';
 
 /**
  * Whether the second look (`underlay-looks.ts`) is made: on, unless the address carries `?looks=off`. A measure switch like
- * `?extender=b`, not a singer's: the desk turns it off to separate step 1's count from step 2's on row 114. It changes no
- * stamp, so a reading kept with it off is current with it on; read the scan fresh for each arm.
+ * `?extender=b`, not a singer's: the desk turns it off to separate step 1's count from step 2's on row 114. It marks
+ * the stamp, so each arm reads the scan for itself.
  */
 export function looksOn(search: string = here()): boolean {
 	return new URLSearchParams(search).get(LOOKS_QUERY) !== 'off';

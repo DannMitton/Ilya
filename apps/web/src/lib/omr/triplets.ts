@@ -94,6 +94,7 @@
  * Works on the text of one measure's children, as `join-pages.ts` does,
  * so it runs the same in the browser and in vitest.
  */
+import { gcd, isNoteBase, NOTE_VALUES } from '@ilya/score-parser';
 
 import type { BeamCount } from './beam-count';
 
@@ -103,9 +104,8 @@ interface Frac {
 	d: number;
 }
 
-const gcd = (a: number, b: number): number => (b ? gcd(b, a % b) : Math.abs(a));
 const fr = (n: number, d: number): Frac => {
-	const g = gcd(n, d) || 1;
+	const g = gcd(n, d);
 	return { n: n / g, d: d / g };
 };
 const add = (a: Frac, b: Frac): Frac => fr(a.n * b.d + b.n * a.d, a.d * b.d);
@@ -115,16 +115,6 @@ const gt = (a: Frac, b: Frac): boolean => a.n * b.d > b.n * a.d;
 const ZERO: Frac = { n: 0, d: 1 };
 const THREE_HALVES: Frac = { n: 3, d: 2 };
 
-const TYPE: Record<string, Frac> = {
-	breve: { n: 2, d: 1 },
-	whole: { n: 1, d: 1 },
-	half: { n: 1, d: 2 },
-	quarter: { n: 1, d: 4 },
-	eighth: { n: 1, d: 8 },
-	'16th': { n: 1, d: 16 },
-	'32nd': { n: 1, d: 32 },
-	'64th': { n: 1, d: 64 },
-};
 
 const HALF_OF: Record<string, string> = { breve: 'whole', whole: 'half', half: 'quarter', quarter: 'eighth', eighth: '16th', '16th': '32nd', '32nd': '64th' };
 
@@ -181,8 +171,8 @@ const shrink = (r: Ratio): Frac => fr(r.m, r.halved ? 2 * r.n : r.n);
 
 function readNote(note: string): Read | null {
 	const type = /<type>\s*([^<\s]+)\s*<\/type>/.exec(note)?.[1];
-	const base = type ? TYPE[type] : undefined;
-	if (!base) return null;
+	if (!isNoteBase(type)) return null;
+	const base: Frac = { n: NOTE_VALUES[type].numerator, d: NOTE_VALUES[type].denominator };
 	const dots = (note.match(/<dot\s*\/>/g) ?? []).length;
 	let written = base;
 	let part = base;

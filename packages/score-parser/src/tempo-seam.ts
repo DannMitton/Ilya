@@ -78,7 +78,8 @@
  */
 
 import type { Fraction, NoteBase, ParsedScore, TempoMarking, TimeSignature } from './types';
-import { fractionToNumber, normalizeFraction } from './phonation';
+import { addFrac, fracCompare, fractionToNumber, mulFrac, normalizeFraction } from './fraction';
+import { NOTE_VALUES, withDots } from './note-values';
 import { resolveTempoTerm, TEMPO_TIER_BANDS, type TempoTier } from './tempo-terms';
 import { lookupTempoLexicon, type TempoLanguage } from './tempo-lexicon';
 
@@ -222,16 +223,6 @@ export interface FeltBeat {
 	ambiguous?: boolean;
 }
 
-const BEAT_IN_WHOLES: Record<string, Fraction> = {
-	breve: { numerator: 2, denominator: 1 },
-	whole: { numerator: 1, denominator: 1 },
-	half: { numerator: 1, denominator: 2 },
-	quarter: { numerator: 1, denominator: 4 },
-	eighth: { numerator: 1, denominator: 8 },
-	'16th': { numerator: 1, denominator: 16 },
-	'32nd': { numerator: 1, denominator: 32 },
-};
-
 /**
  * Duration of a felt beat in whole-note units, EXACT, dots included.
  *
@@ -241,11 +232,9 @@ const BEAT_IN_WHOLES: Record<string, Fraction> = {
  * becomes exactly 48 rather than 48 within rounding.
  */
 export function feltBeatInWholes(b: { unit: NoteBase; dots: number }): Fraction {
-	const base = BEAT_IN_WHOLES[b.unit];
+	const base = NOTE_VALUES[b.unit];
 	if (!base) throw new RangeError(`Unknown beat unit ${JSON.stringify(b.unit)}`);
-	return b.dots
-		? normalizeFraction({ numerator: base.numerator * 3, denominator: base.denominator * 2 })
-		: base;
+	return withDots(base, b.dots);
 }
 
 /**
@@ -270,8 +259,8 @@ export function feltBeat(ts: TimeSignature | undefined, tier?: TempoTier): FeltB
 	const DOTTED_Q = { unit: 'quarter' as NoteBase, dots: 1, glyph: '\u2669.' };
 	const EIGHTH = { unit: 'eighth' as NoteBase, dots: 0, glyph: '\u266A' };
 
-	if (beatType === 2) return { unit: 'half', dots: 0, glyph: '\u{1D15D}' };
-	if (beatType === 1) return { unit: 'whole', dots: 0, glyph: '\u{1D15D}\u{1D15D}' };
+	if (beatType === 2) return { unit: 'half', dots: 0, glyph: GLYPH_OF.half };
+	if (beatType === 1) return { unit: 'whole', dots: 0, glyph: GLYPH_OF.whole };
 	if (beatType === 8) {
 		// 6/8, 9/8, 12/8: the eighths group in threes, unambiguously.
 		if (beats % 3 === 0 && beats > 3) return { ...DOTTED_Q };
@@ -340,16 +329,6 @@ const MODIFIERS: Array<{ re: RegExp; delta: Fraction; label: string }> = [
 	{ re: uw('poco|un\\s+poco|etwas|un\\s+peu|немного'), delta: { numerator: -1, denominator: 10 }, label: 'poco' },
 ];
 
-const addFr = (a: Fraction, b: Fraction): Fraction =>
-	normalizeFraction({
-		numerator: a.numerator * b.denominator + b.numerator * a.denominator,
-		denominator: a.denominator * b.denominator,
-	});
-const mulFr = (a: Fraction, b: Fraction): Fraction =>
-	normalizeFraction({ numerator: a.numerator * b.numerator, denominator: a.denominator * b.denominator });
-/** Sign of a - b, exact. */
-const cmpFr = (a: Fraction, b: Fraction): number => a.numerator * b.denominator - b.numerator * a.denominator;
-
 export interface ModifierEffect {
 	/** Which modifiers were recognised, for display and for attestation. */
 	found: string[];
@@ -367,7 +346,7 @@ export function readModifiers(text: string): ModifierEffect {
 	for (const m of MODIFIERS) {
 		if (m.re.test(text)) {
 			found.push(m.label);
-			delta = addFr(delta, m.delta);
+			delta = addFrac(delta, m.delta);
 		}
 	}
 	return { found, delta: fractionToNumber(delta), deltaExact: delta };
@@ -470,6 +449,24 @@ function firstEncoded(markings: TempoMarking[] | undefined): TempoMarking | unde
 }
 
 /**
+ * The steady tempo a direction's words name, or null: a gradual cue (« rit. ») and an expression word (« dolce ») name none.
+ *
+ * The LEXICON is consulted first, then the native resolver. Order matters and it is not the obvious one.
+ * `resolveTempoTerm` carries a bounded fuzzy match (`editsAllowed`) and a few of its own foreign aliases, so it will
+ * happily resolve "Sehr langsam" via "langsam" alone and return *lento*, losing the "sehr" that makes it *adagio*. The
+ * lexicon matches longest-form-first, so it sees the whole marking. An Italian term carries no lexicon entry and falls
+ * through to the native resolver untouched.
+ */
+function steadyTerm(text: string): { r: NonNullable<ReturnType<typeof resolveTempoTerm>>; language?: TempoLanguage } | null {
+	if (classifyGradualCue(text)) return null;
+	const hit = lookupTempoLexicon(text);
+	const named = hit ? resolveTempoTerm(hit.head) : null;
+	if (hit && named) return { r: named, language: hit.language };
+	const r = resolveTempoTerm(text);
+	return r && { r };
+}
+
+/**
  * The tempo in force for the piece, with provenance.
  *
  * Never returns `undefined` since row 48 (2026-10-15): where the score states
@@ -509,6 +506,8 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 	const ovUnit = options.overrideBeatUnit ?? carried?.beatUnit;
 	const ovDots = options.overrideBeatUnitDots ?? carried?.beatUnitDots;
 	if (typeof ov === 'number' && Number.isFinite(ov) && ov > 0) {
+		// What the score itself says, if it says a tempo: its mark's own words, else the first word that names one. Never « dolce ».
+		const printed = firstEncoded(markings)?.text || words.find((w) => steadyTerm(w.text))?.text;
 		return {
 			bpm: ov,
 			provenance: 'user',
@@ -517,7 +516,7 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 			beatGlyph: ovUnit ? `${GLYPH_OF[ovUnit] ?? ovUnit}${'.'.repeat(ovDots ?? 0)}` : feltBeat(timeSignatureAt(parsed, 0)).glyph,
 			steadyMarkingCount,
 			gradualCues,
-			...(words[0]?.text ? { printedText: words[0].text } : {}),
+			...(printed ? { printedText: printed } : {}),
 		};
 	}
 
@@ -540,25 +539,9 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 	// Walk in document order and take the first STEADY term. A gradual cue is
 	// skipped rather than fed to the resolver, which would be a category error.
 	for (const w of words) {
-		if (classifyGradualCue(w.text)) continue;
-		// The LEXICON is consulted first, then the native resolver.
-		//
-		// Order matters and it is not the obvious one. `resolveTempoTerm` carries
-		// a bounded fuzzy match (Levenshtein <= 2) and a few of its own foreign
-		// aliases, so it will happily resolve "Sehr langsam" via "langsam" alone
-		// and return *lento* — losing the "sehr" that makes it *adagio*. The
-		// lexicon matches longest-form-first, so it sees the whole marking. An
-		// Italian term carries no lexicon entry and falls through to the native
-		// resolver untouched.
-		let language: TempoLanguage | undefined;
-		let r: ReturnType<typeof resolveTempoTerm> = null;
-		const hit = lookupTempoLexicon(w.text);
-		if (hit) {
-			r = resolveTempoTerm(hit.head);
-			if (r) language = hit.language;
-		}
-		if (!r) r = resolveTempoTerm(w.text);
-		if (!r) continue;
+		const found = steadyTerm(w.text);
+		if (!found) continue;
+		const { r, language } = found;
 		// Quantz/music21 tier values are QUARTER-anchored by construction, so the
 		// number must be converted into the metre's felt beat rather than relabelled.
 		// The speed is unchanged; only the unit the singer dials in changes.
@@ -588,10 +571,10 @@ export function resolveTempo(parsed: ParsedScore, options: ResolveTempoOptions =
 			positioned = whole(r.bpm);
 		} else {
 			const natural: Fraction = normalizeFraction({ numerator: r.bpm - band[0], denominator: width });
-			const p = addFr(natural, mods.deltaExact);
-			if (cmpFr(p, { numerator: 0, denominator: 1 }) <= 0) positioned = whole(band[0]);
-			else if (cmpFr(p, { numerator: 1, denominator: 1 }) >= 0) positioned = whole(band[1]);
-			else positioned = addFr(whole(r.bpm), mulFr(mods.deltaExact, whole(width)));
+			const p = addFrac(natural, mods.deltaExact);
+			if (fracCompare(p, { numerator: 0, denominator: 1 }) <= 0) positioned = whole(band[0]);
+			else if (fracCompare(p, { numerator: 1, denominator: 1 }) >= 0) positioned = whole(band[1]);
+			else positioned = addFrac(whole(r.bpm), mulFrac(mods.deltaExact, whole(width)));
 		}
 		const exact = scale(positioned);
 		return {

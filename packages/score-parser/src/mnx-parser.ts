@@ -56,7 +56,6 @@ import type {
 	KeySignatureChange,
 	Measure,
 	MnxScoreInput,
-	NoteBase,
 	ParseError,
 	ParseResult,
 	ParseWarning,
@@ -65,7 +64,6 @@ import type {
 	ScoreInput,
 	ScoreParser,
 	SyllableInfo,
-	SyllableSegment,
 	TempoMarking,
 	TimeSignature,
 	TimeSignatureChange,
@@ -73,6 +71,10 @@ import type {
 	VocalLineEvent,
 } from './types';
 import { adoptPickupMeter } from './pickup';
+import { accountForLength, assignWordContexts, chooseVocalPart, keepVerses, syllableId } from './parser-core';
+import { addFrac, frac, mulFrac, ZERO } from './fraction';
+import { isNoteBase, noteLength } from './note-values';
+import { isStep } from './pitch';
 
 // ── Loose raw shapes for the incoming JSON ─────────────────────────
 // These deliberately model only what the parser reads. Every access is
@@ -166,69 +168,8 @@ interface MnxNote {
 	ties?: Array<{ target?: unknown }>;
 }
 
-// ── Exact rational arithmetic ──────────────────────────────────────
-// Durations and positions are exact fractions of a whole note
-// (types.ts `Fraction`); float arithmetic would drift on dotted values
-// and tuplets, which is precisely where analysis needs exactness.
-
-function gcd(a: number, b: number): number {
-	let x = Math.abs(a);
-	let y = Math.abs(b);
-	while (y !== 0) {
-		const t = y;
-		y = x % y;
-		x = t;
-	}
-	return x === 0 ? 1 : x;
-}
-
-function frac(numerator: number, denominator: number): Fraction {
-	const g = gcd(numerator, denominator);
-	const sign = denominator < 0 ? -1 : 1;
-	return { numerator: (sign * numerator) / g, denominator: (sign * denominator) / g };
-}
-
-function addFrac(a: Fraction, b: Fraction): Fraction {
-	return frac(a.numerator * b.denominator + b.numerator * a.denominator, a.denominator * b.denominator);
-}
-
-function mulFrac(a: Fraction, b: Fraction): Fraction {
-	return frac(a.numerator * b.numerator, a.denominator * b.denominator);
-}
-
-function fracCompare(a: Fraction, b: Fraction): number {
-	return a.numerator * b.denominator - b.numerator * a.denominator;
-}
-
-const ZERO: Fraction = { numerator: 0, denominator: 1 };
+/** The tuplet ratio outside any tuplet. Lengths and positions are exact fractions of a whole note (`fraction.ts`). */
 const ONE: Fraction = { numerator: 1, denominator: 1 };
-
-/** Whole-note value of each note base (MusicXML/MNX shared vocabulary). */
-const BASE_VALUES: Record<NoteBase, Fraction> = {
-	breve: { numerator: 2, denominator: 1 },
-	whole: { numerator: 1, denominator: 1 },
-	half: { numerator: 1, denominator: 2 },
-	quarter: { numerator: 1, denominator: 4 },
-	eighth: { numerator: 1, denominator: 8 },
-	'16th': { numerator: 1, denominator: 16 },
-	'32nd': { numerator: 1, denominator: 32 },
-	'64th': { numerator: 1, denominator: 64 },
-	'128th': { numerator: 1, denominator: 128 },
-};
-
-function isNoteBase(x: unknown): x is NoteBase {
-	return typeof x === 'string' && x in BASE_VALUES;
-}
-
-/**
- * Sounding length of a base + dots, in whole notes. Dots follow the
- * standard geometric sum: n dots multiply by (2^(n+1) - 1) / 2^n.
- */
-function baseDotsFraction(base: NoteBase, dots: number): Fraction {
-	const b = BASE_VALUES[base];
-	const pow = 2 ** dots;
-	return frac(b.numerator * (2 * pow - 1), b.denominator * pow);
-}
 
 // ── Markings → articulations ───────────────────────────────────────
 // MNX marking keys mapped onto the canonical `Articulation` union.
@@ -249,19 +190,6 @@ const MARKING_TO_ARTICULATION: Record<string, Articulation> = {
 	stress: 'stress',
 	unstress: 'unstress',
 };
-
-const PITCH_STEPS = new Set(['A', 'B', 'C', 'D', 'E', 'F', 'G']);
-
-function syllableId(): string {
-	try {
-		if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-			return crypto.randomUUID();
-		}
-	} catch {
-		// fall through to the fallback
-	}
-	return `syl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
-}
 
 /** Internal note-side bookkeeping for the tie-resolution pass. */
 interface TieBookkeeping {
@@ -330,26 +258,7 @@ export class MnxScoreParser implements ScoreParser {
 		//    `lyrics.lines`. More than one candidate warns and takes the
 		//    first (spec TODO order); none falls back to the first part
 		//    with a `'no-lyrics-found'` warning.
-		const lyricParts: number[] = [];
-		for (let i = 0; i < parts.length; i++) {
-			if (partHasLyrics(parts[i])) lyricParts.push(i);
-		}
-		let vocalPartIndex: number;
-		if (lyricParts.length === 0) {
-			vocalPartIndex = 0;
-			warnings.push({
-				code: 'no-lyrics-found',
-				message: 'No part carries lyrics; using the first part as the vocal line.',
-			});
-		} else {
-			vocalPartIndex = lyricParts[0];
-			if (lyricParts.length > 1) {
-				warnings.push({
-					code: 'multiple-vocal-parts',
-					message: `${lyricParts.length} parts carry lyrics; using the first (index ${vocalPartIndex}).`,
-				});
-			}
-		}
+		const vocalPartIndex = chooseVocalPart(parts.map(partHasLyrics), warnings);
 		const vocalPart = parts[vocalPartIndex];
 		const partId = typeof vocalPart.id === 'string' ? vocalPart.id : `P${vocalPartIndex + 1}`;
 		const partName = typeof vocalPart.name === 'string' && vocalPart.name.length > 0 ? vocalPart.name : partId;
@@ -439,7 +348,7 @@ export class MnxScoreParser implements ScoreParser {
 			const gm = globalMeasures[mi] ?? {};
 
 			const time = gm.time;
-			if (time && typeof time === 'object' && typeof time.count === 'number' && typeof time.unit === 'number' && time.unit > 0) {
+			if (time && typeof time === 'object' && typeof time.count === 'number' && typeof time.unit === 'number' && time.count > 0 && time.unit > 0) {
 				currentTime = { beats: time.count, beatType: time.unit };
 				timeSignatures.push({ measureIndex: mi, signature: currentTime });
 			} else if (currentTime === null) {
@@ -695,22 +604,7 @@ export class MnxScoreParser implements ScoreParser {
 				verseLabelOf,
 			});
 
-			// Duration accounting: a measure whose content does not fill its
-			// time signature is either the anacrusis (measure 0, flagged as
-			// pickup below) or a source inconsistency worth a warning.
-			const expected = measures[mi].expectedDuration;
-			const cmp = fracCompare(cursor, expected);
-			if (cmp !== 0 && cursor.numerator > 0) {
-				if (mi === 0 && cmp < 0) {
-					measures[0].isPickup = true;
-				} else {
-					warnings.push({
-						code: 'measure-duration-mismatch',
-						message: `Measure ${mi} content lasts ${cursor.numerator}/${cursor.denominator} whole notes against an expected ${expected.numerator}/${expected.denominator}.`,
-						location: { measureIndex: mi, partId },
-					});
-				}
-			}
+			accountForLength(measures[mi], mi, cursor, partId, warnings);
 		}
 
 		// A pickup that arrives carrying its own length as a meter (`pickup.ts`).
@@ -732,11 +626,11 @@ export class MnxScoreParser implements ScoreParser {
 				});
 				continue;
 			}
-			sourceEvent.tied = sourceEvent.tied ?? { type: 'start', partnerEventId: targetEventId };
+			sourceEvent.tied = { type: sourceEvent.tied ? 'continue' : 'start', partnerEventId: targetEventId }; // a middle note points on, as in MusicXML
 			const targetEvent = vocalLine.find((e) => e.id === targetEventId);
 			if (targetEvent) {
 				targetEvent.tied = startsByEvent.has(targetEventId)
-					? { type: 'continue', partnerEventId: sourceEvent.id }
+					? { type: 'continue', partnerEventId: targetEvent.tied?.partnerEventId ?? sourceEvent.id }
 					: { type: 'stop', partnerEventId: sourceEvent.id };
 			}
 		}
@@ -784,7 +678,7 @@ export class MnxScoreParser implements ScoreParser {
 			...(carriesPrintedSlurs ? { carriesPrintedSlurs: true } : {}),
 		};
 
-		if (vocalLine.length > 0 && !vocalLine.some((e) => e.syllable) && lyricParts.length > 0) {
+		if (vocalLine.length > 0 && !vocalLine.some((e) => e.syllable) && partHasLyrics(vocalPart)) {
 			// Defensive: a lyric part whose syllables all failed to parse.
 			warnings.push({ code: 'no-lyrics-found', message: 'The vocal part produced no syllables.' });
 		}
@@ -851,8 +745,8 @@ export class MnxScoreParser implements ScoreParser {
 				) {
 					const innerDots = typeof item.inner?.duration?.dots === 'number' ? item.inner.duration.dots : 0;
 					const outerDots = typeof item.outer?.duration?.dots === 'number' ? item.outer.duration.dots : 0;
-					const innerTotal = mulFrac(frac(innerMultiple, 1), baseDotsFraction(innerBase, innerDots));
-					const outerTotal = mulFrac(frac(outerMultiple, 1), baseDotsFraction(outerBase, outerDots));
+					const innerTotal = mulFrac(frac(innerMultiple, 1), noteLength(innerBase, innerDots));
+					const outerTotal = mulFrac(frac(outerMultiple, 1), noteLength(outerBase, outerDots));
 					const ratio = frac(outerTotal.numerator * innerTotal.denominator, outerTotal.denominator * innerTotal.numerator);
 					const info: TupletInfo = {
 						actualNotes: innerMultiple,
@@ -907,7 +801,7 @@ export class MnxScoreParser implements ScoreParser {
 			}
 			const dotsRaw = (durationRaw as { dots?: unknown }).dots;
 			const dots = typeof dotsRaw === 'number' && dotsRaw > 0 ? Math.min(3, Math.floor(dotsRaw)) : 0;
-			const soundingFraction = mulFrac(baseDotsFraction(base, dots), scale);
+			const soundingFraction = mulFrac(noteLength(base, dots), scale);
 			const duration: Duration = {
 				base,
 				dots,
@@ -943,7 +837,7 @@ export class MnxScoreParser implements ScoreParser {
 				const n = notes[0];
 				const step = n.pitch?.step;
 				const octave = n.pitch?.octave;
-				if (typeof step !== 'string' || !PITCH_STEPS.has(step) || typeof octave !== 'number') {
+				if (!isStep(step) || typeof octave !== 'number') {
 					ctx.errors.push({
 						code: 'invalid-mnx-json',
 						message: 'Note without a readable pitch; event dropped.',
@@ -1016,11 +910,7 @@ export class MnxScoreParser implements ScoreParser {
 					};
 				}
 				if (primary) {
-					if (verseData.size > 1) {
-						const sorted = [...verseData.entries()].sort((a, b) => a[0] - b[0]);
-						primary.versesInfo = sorted.map(([verseNumber, d]) => ({ verseNumber, text: d.text, type: d.type }));
-						primary.verses = sorted.map(([, d]) => d.text);
-					}
+					keepVerses(primary, verseData);
 					syllable = primary;
 				}
 			}
@@ -1091,59 +981,6 @@ function forEachEvent(part: MnxPart, visit: (item: MnxContentItem) => void): voi
 			walk(seq?.content);
 		}
 	}
-}
-
-/**
- * The wordContext pass: for each verse, buffer contiguous start/middle
- * syllables until the word's end syllable arrives, then assign the
- * concatenation to every syllable in the word. `whole` syllables are
- * their own word. A `start` arriving while a word is open flushes the
- * open word first (malformed source; the flush keeps every syllable
- * carrying the best available context rather than dropping any).
- */
-function assignWordContexts(vocalLine: VocalLineEvent[], warnings: ParseWarning[]): void {
-	const open = new Map<number, SyllableInfo[]>();
-
-	const flush = (verse: number, malformed: boolean): void => {
-		const buffer = open.get(verse);
-		if (!buffer || buffer.length === 0) return;
-		const word = buffer.map((s) => s.text).join('');
-		for (const s of buffer) s.wordContext = word;
-		open.delete(verse);
-		if (malformed) {
-			warnings.push({
-				code: 'unrecognised-element',
-				message: `A lyric word in verse ${verse} was interrupted before its end syllable; context assigned from the partial word.`,
-			});
-		}
-	};
-
-	for (const event of vocalLine) {
-		const s = event.syllable;
-		if (!s) continue;
-		switch (s.type) {
-			case 'whole':
-				flush(s.verseNumber, true);
-				s.wordContext = s.text;
-				break;
-			case 'start':
-				flush(s.verseNumber, true);
-				open.set(s.verseNumber, [s]);
-				break;
-			case 'middle':
-			case 'end': {
-				const buffer = open.get(s.verseNumber);
-				if (buffer) {
-					buffer.push(s);
-				} else {
-					open.set(s.verseNumber, [s]);
-				}
-				if (s.type === 'end') flush(s.verseNumber, false);
-				break;
-			}
-		}
-	}
-	for (const verse of [...open.keys()]) flush(verse, true);
 }
 
 /** A minimal, honest empty score for the fatal-error path. */

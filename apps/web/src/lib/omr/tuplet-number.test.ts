@@ -291,6 +291,12 @@ describe('lookForTupletNumber', () => {
 		expect(lookForTupletNumber(p, NOTES, TEMPLATES).number).toBe(3);
 	});
 
+	it('finds the 3 on a pale scan, whose ink is lighter than the fixed level (N.204 k-D6)', () => {
+		const p = page(28, 300, [{ art: JURGENSON_3, x: 434, y: 440 }]);
+		const pale = { ...p, data: (p.data as Uint8Array).map((g) => (g === 0 ? 160 : g)) };
+		expect(lookOverNotes(pale, NOTES, TEMPLATES).numbers.map((n) => n.n)).toEqual([3]);
+	});
+
 	it('finds nothing where nothing is printed, and says no mark stood there', () => {
 		const looked = lookForTupletNumber(page(28, 300, []), NOTES, TEMPLATES);
 		expect(looked.number).toBeNull();

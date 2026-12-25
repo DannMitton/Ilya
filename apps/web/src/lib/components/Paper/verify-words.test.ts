@@ -37,7 +37,6 @@ describe('isVerifyWord', () => {
 	it('is false for a clitic, however it was marked', () => {
 		expect(isVerifyWord(word({ stressSource: 'inferred', isProclitic: true }))).toBe(false);
 		expect(isVerifyWord(word({ stressSource: 'inferred', isEnclitic: true }))).toBe(false);
-		expect(isVerifyWord(word({ stressSource: 'clitic' }))).toBe(false);
 	});
 	it('is false for a Latin word, which has no Russian stress to verify', () => {
 		expect(isVerifyWord(word({ stressSource: 'inferred', latin: true, cyrillic: 'amen' }))).toBe(false);

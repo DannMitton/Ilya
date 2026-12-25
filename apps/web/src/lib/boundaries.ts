@@ -15,7 +15,8 @@
  *    unit (N.194 step 2, Dann 2026-10-21 02:18). Only a placed # is `'user'`; a word ending in punctuation is
  *    `hard` with source `'punctuation'`, and the Loupe's break button reads the difference (step 4).
  * 5. A word ending in punctuation is `hard`.
- * 6. A proclitic, or a word before an enclitic, is `clitic`.
+ * 6. A word whose unit runs on is `clitic`: a proclitic, a word before an enclitic, and a host with its particle on a
+ *    hyphen («велит-ли»). The unit is `text/syntactic-break-unit.ts`'s, the one the Loupe's button and a typed # read.
  * 7. Otherwise `soft`.
  *
  * With no `phraseEnds` this is the rule set the pipeline always had, so a line
@@ -25,6 +26,8 @@
  * one file that imports the engine (the `typed-hyphens.ts` pattern).
  */
 
+import { endsInMark } from '@ilya/dictionary';
+import { wordKey } from './text-diff';
 import { unitEnd } from './text/syntactic-break-unit';
 import { unitWordsFromPre } from './text/syntactic-break-adapters';
 
@@ -42,8 +45,6 @@ export interface CliticSets {
 	proclitics: { has(word: string): boolean };
 	enclitics: { has(word: string): boolean };
 }
-
-const PUNCTUATION_AT_END = /[.,!?;:"""''–—«»\u2026()\u201C\u201D\u201E\u2018\u2019]$/;
 
 /**
  * A typed # takes effect at the end of the unit that holds the word it belongs to (N.194 step 2, Dann
@@ -66,6 +67,7 @@ export function autoDetectBoundaries(
 	lineIdx = 0,
 ): void {
 	moveBreaksToUnitEnds(words, sets);
+	const unit = unitWordsFromPre(words, sets);
 	words.forEach((word, i) => {
 		if (word.boundarySource === 'user') return;
 		if (word.syntacticBreak) {
@@ -75,15 +77,11 @@ export function autoDetectBoundaries(
 		}
 
 		const isLastWord = i === words.length - 1;
-		const hasPunctuation = PUNCTUATION_AT_END.test(word.cyrillic);
-		const isProclitic = sets.proclitics.has(word.cleanWord.toLowerCase()) && !word.promotedFromClitic;
-		const nextWord = words[i + 1];
-		const nextIsEnclitic =
-			nextWord !== undefined && sets.enclitics.has(nextWord.cleanWord.toLowerCase()) && !nextWord.promotedFromClitic;
-		const music = phraseEnds?.get(`${lineIdx}-${i}`);
+		const hasPunctuation = endsInMark(word.cyrillic);
+		const music = phraseEnds?.get(wordKey(lineIdx, i));
 
-		// A line end has no next word on its line, so the enclitic test cannot fire there.
-		const insideLine = (): 'hard' | 'soft' | 'clitic' => (isProclitic || nextIsEnclitic ? 'clitic' : 'soft');
+		// `clitic` where the next word belongs to this word's own unit. A line's last word has no next word, so it is `soft` here.
+		const insideLine = (): 'hard' | 'soft' | 'clitic' => (unitEnd(unit, i) !== i ? 'clitic' : 'soft');
 		if (music !== undefined && !hasPunctuation) {
 			word.rightBoundary = music ? 'hard' : insideLine();
 			word.boundarySource = 'score';

@@ -25,8 +25,10 @@
  * the mark between the notehead and the slur. Every number below that carries no
  * rule is JUDGEMENT, marked so.
  */
+import { INK } from './ink';
 import type { Articulation, ParsedScore, Pitch, VocalLineEvent } from './types';
-import type { PreparedSmuflFont, RequiredGlyphName } from './smufl-metadata';
+import type { PreparedSmuflFont, RequiredGlyphName, SmuflGlyphMetrics } from './smufl-metadata';
+import { primitiveMark } from './primitive-marks';
 import { drawsOnEvent } from './printed-marks';
 
 /** JUDGEMENT. Clear air between a notehead's edge and the first mark beside it, in stave spaces. */
@@ -140,8 +142,8 @@ const AFTER_NOTE: Partial<Record<Articulation, RequiredGlyphName>> = {
 
 export interface MarkingsContext {
   parsed: ParsedScore;
-  /** The notation font. Without one (primitive mode) nothing is drawn. */
-  font: PreparedSmuflFont;
+  /** The notation font. Without one, `primitive-marks.ts` gives every mark a plain shape. */
+  font: PreparedSmuflFont | undefined;
   fontFamily: string;
   /** The glyph size in px (`smuflFontSizePx`). */
   glyphSize: number;
@@ -166,8 +168,6 @@ export interface MarkingsResult {
   highest: number;
 }
 
-const INK = '#1a1612';
-
 export function drawMarkings(c: MarkingsContext): MarkingsResult {
   const out: MarkingsResult = { parts: [], top: new Map(), bottom: new Map(), lowest: -Infinity, highest: Infinity };
   const sp = (v: number): number => v * c.lineGap;
@@ -176,7 +176,14 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
   const staffBottom = c.staffMidY + 2 * c.lineGap;
   const tol = sp(SNAP_TOL_SP);
 
-  interface Laid { name: RequiredGlyphName; kind: string; text: string; top: number; bottom: number }
+  interface Laid { name: RequiredGlyphName; kind: string; x: number; y: number; top: number; bottom: number }
+
+  const metricsOf = (name: RequiredGlyphName): Pick<SmuflGlyphMetrics, 'bBoxNE' | 'bBoxSW' | 'widthSp'> => c.font?.glyph(name) ?? primitiveMark(name);
+
+  const markup = (l: Laid): string => {
+    if (c.font) return `<text data-marking="${l.kind}" x="${l.x}" y="${l.y}" font-size="${c.glyphSize}px" font-family="${c.fontFamily}" fill="${INK}" pointer-events="none">${c.font.glyph(l.name).char}</text>`;
+    return `<g data-marking="${l.kind}" transform="translate(${l.x} ${l.y}) scale(${c.lineGap})" color="${INK}" pointer-events="none">${primitiveMark(l.name).markup}</g>`;
+  };
 
   /**
    * One glyph, centred on `cx`, with its INK edge at `edge` and growing away
@@ -184,7 +191,7 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
    * nearest space centre, so it never lands on a line.
    */
   const lay = (name: RequiredGlyphName, kind: string, cx: number, edge: number, dir: 'up' | 'down', inSpace: boolean): Laid => {
-    const g = c.font.glyph(name);
+    const g = metricsOf(name);
     const inkH = sp(g.bBoxNE[1] - g.bBoxSW[1]);
     let bottom = dir === 'up' ? edge : edge + inkH;
     if (inSpace) {
@@ -197,18 +204,17 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
     const top = bottom - inkH;
     const baseline = bottom + sp(g.bBoxSW[1]);
     const x = cx - sp((g.bBoxSW[0] + g.bBoxNE[0]) / 2);
-    return { name, kind, top, bottom, text: `<text data-marking="${kind}" x="${r2(x)}" y="${r2(baseline)}" font-size="${c.glyphSize}px" font-family="${c.fontFamily}" fill="${INK}" pointer-events="none">${g.char}</text>` };
+    return { name, kind, x: r2(x), y: r2(baseline), top, bottom };
   };
 
   /** The band from the top line's ink to the bottom line's ink. */
-  const lineHalf = sp(c.font.engravingDefaults.staffLineThickness) / 2;
+  const lineHalf = (c.font ? sp(c.font.engravingDefaults.staffLineThickness) : 1) / 2;
   const onStave = (l: { top: number; bottom: number }): boolean => l.bottom > staffTop - lineHalf && l.top < staffBottom + lineHalf;
 
   /** A laid mark moved outward (in `dir`) by `dy` px. */
   const shift = (l: Laid, dy: number): Laid => {
     if (dy === 0) return l;
-    const y = Number(/ y="([^"]*)"/.exec(l.text)![1]);
-    return { ...l, top: l.top + dy, bottom: l.bottom + dy, text: l.text.replace(/ y="[^"]*"/, ` y="${r2(y + dy)}"`) };
+    return { ...l, y: r2(l.y + dy), top: l.top + dy, bottom: l.bottom + dy };
   };
 
   /**
@@ -254,7 +260,7 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
 
   const record = (id: string, laid: readonly Laid[]): void => {
     for (const l of laid) {
-      out.parts.push(l.text);
+      out.parts.push(markup(l));
       out.top.set(id, Math.min(out.top.get(id) ?? Infinity, l.top));
       out.bottom.set(id, Math.max(out.bottom.get(id) ?? -Infinity, l.bottom));
       out.highest = Math.min(out.highest, l.top);
@@ -287,10 +293,10 @@ export function drawMarkings(c: MarkingsContext): MarkingsResult {
       for (const a of ev.articulations ?? []) {
         const name = AFTER_NOTE[a];
         if (!name || !drawsOnEvent(c.parsed, ev, a)) continue;
-        const g = c.font.glyph(name);
+        const g = metricsOf(name);
         const cx = x + head.halfW + sp(BREATH_AFTER_SP) + sp(g.widthSp) / 2;
         const l = lay(name, a, cx, staffTop - sp(BREATH_ABOVE_STAFF_SP), 'up', false);
-        out.parts.push(l.text);
+        out.parts.push(markup(l));
         out.highest = Math.min(out.highest, l.top);
         out.lowest = Math.max(out.lowest, l.bottom);
       }

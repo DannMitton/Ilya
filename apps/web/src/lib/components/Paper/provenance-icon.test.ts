@@ -39,7 +39,7 @@ describe('row 148: the provenance frame', () => {
 		const zh = words('Ну-те ж все разом').find((w) => w.cyrillic.toLowerCase() === 'ж');
 		expect(zh).toBeDefined();
 		// The desk's reading of the code, confirmed: the word carries a source the frame has no icon for.
-		expect(zh!.isEnclitic || zh!.isProclitic || zh!.stressSource === 'clitic').toBe(true);
+		expect(zh!.isEnclitic || zh!.isProclitic).toBe(true);
 		expect(ICONED_SOURCES.has(zh!.stressSource)).toBe(false);
 		expect(hasProvenanceIcon(zh!.stressSource)).toBe(false);
 	});

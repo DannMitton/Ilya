@@ -28,6 +28,7 @@
 
 import type { CalibratedFormant, Vowel } from './types';
 import { expectedF1 } from './derivations';
+import { isSung } from './sung';
 
 export type Plausibility = NonNullable<CalibratedFormant['plausibility']>;
 
@@ -185,7 +186,7 @@ export function applyMargins(coreLo: number, coreHi: number): { low: number; hig
 export function anchorF1sFor(profile: Partial<Record<Vowel, CalibratedFormant>>): Partial<Record<Vowel, number>> {
 	const anchorF1s: Partial<Record<Vowel, number>> = {};
 	for (const [g, f] of Object.entries(profile) as [Vowel, CalibratedFormant][]) {
-		if (f && f.reading !== 'estimated') anchorF1s[g] = f.f1;
+		if (isSung(f)) anchorF1s[g] = f.f1;
 	}
 	return anchorF1s;
 }

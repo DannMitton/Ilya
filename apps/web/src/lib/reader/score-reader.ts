@@ -120,6 +120,13 @@ export class WorkerScoreReader implements ScoreReader {
 		this.worker.onerror = () => this.handleWorkerError();
 	}
 
+	/** Let a Worker that could not load go: the next `convert` starts another, so one lost connection does not end Finale files for the visit. */
+	private retire(): void {
+		this.worker?.terminate();
+		this.worker = null;
+		this.ready = null;
+	}
+
 	/** Terminate the current Worker and spawn a fresh warm one. No-op once disposed. */
 	private restart(): void {
 		if (this.disposed) return;
@@ -135,6 +142,7 @@ export class WorkerScoreReader implements ScoreReader {
 				return;
 			case 'load-error':
 				this.readyReject?.(message.error);
+				this.retire();
 				return;
 			case 'result': {
 				const entry = this.pending.get(message.id);
@@ -168,6 +176,8 @@ export class WorkerScoreReader implements ScoreReader {
 			entry.reject({ code: 'CONVERSION_FAILED', message: FAILURE_MESSAGE });
 		}
 		this.pending.clear();
-		this.restart();
+		// A Worker that never loaded is not started again until the singer asks: with no network it would fail in a loop.
+		if (this.currentWorkerReady) this.restart();
+		else this.retire();
 	}
 }

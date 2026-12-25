@@ -7,11 +7,11 @@
  * A token whose pieces hold two vowels or more is left as it is: there the print does ask for two syllables on one note, Ilya does not
  * choose between them, and the resolvers withhold the vowel. Pure. A score with no such token comes back by reference.
  */
+import { NBSP } from '../../text/break-glue';
 import { countVowelLetters } from '@ilya/dictionary';
 import type { ParsedScore, SyllableInfo } from '@ilya/score-parser';
 
 const UNDERTIE = /\s*‿\s*/gu;
-const NBSP = '\u00a0';
 
 const oneSyllable = (text: string): string => (text.includes('‿') && countVowelLetters(text) === 1 ? text.replace(UNDERTIE, NBSP) : text);
 

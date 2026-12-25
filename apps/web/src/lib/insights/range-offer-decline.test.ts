@@ -13,7 +13,7 @@ import {
 	recordRangeOfferDecline,
 	type KeyStore,
 } from './range-offer-decline';
-import { verdictLine } from './insights';
+import { verdictLine } from './verdict';
 
 function mapStore(): KeyStore & { map: Map<string, string> } {
 	const map = new Map<string, string>();

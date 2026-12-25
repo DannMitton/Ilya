@@ -245,7 +245,7 @@ import { STATION_IDS, type SectionSet } from './sections.svelte';
 		color: var(--stone-500);
 		background: transparent;
 		font-weight: 500;
-		border: 1px solid var(--stone-600, #57534e);
+		border: 1px solid var(--stone-600);
 	}
 
 	/* `.btn-primary` LEFT WITH TRANSCRIBE, N.108-5. It was the one filled

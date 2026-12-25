@@ -31,17 +31,17 @@
 
 import type { Fraction, ParsedScore, VocalLineEvent } from './types';
 import type { AnalyzedEvent, VoiceProfileSnapshot } from './analysis-types';
-import { CROSSING_TOLERANCE_CENTS, centsBetween, pitchToHz, pitchToMidi } from './overlay-engine';
+import { CROSSING_TOLERANCE_CENTS } from './overlay-engine';
+import { centsBetween, pitchToHz, pitchToMidi } from './pitch';
 import {
   aggregatePhonation,
-  fractionToNumber,
-  normalizeFraction,
   secondsFor,
   soundingFromFraction,
   soundingFromNotation,
 } from './phonation';
+import { addFrac, fractionToNumber, normalizeFraction } from './fraction';
 import { resolveTempo, type ResolveTempoOptions } from './tempo-seam';
-import { isLongSustain, SUSTAIN_SECONDS_THRESHOLD } from './sustain';
+import { isLongSustain, soundedNotes, SUSTAIN_SECONDS_THRESHOLD } from './sustain';
 
 /** The micro-turnings: n·fo meeting fR1. SOURCED, Dann 2026-07-20 (the ladder). */
 export const FR1_RUNGS = [3, 4, 5] as const;
@@ -291,41 +291,25 @@ export function noteConditions(
     if (!s.tieContinuation) chainStart = i;
     chainOf[i] = chainStart;
   });
+  const sounded = soundedNotes(parsed.vocalLine);
   const heldByChain = new Map<number, { held: boolean; basis: NoteCondition['heldBasis'] }>();
   for (let start = 0; start < sung.length; ) {
     let end = start;
     while (end + 1 < sung.length && chainOf[end + 1] === start) end++;
     const members = sung.slice(start, end + 1);
-    let fraction: Fraction = { numerator: 0, denominator: 1 };
-    let wholes: Fraction = { numerator: 0, denominator: 1 };
-    for (const m of members) {
-      const f = m.ev.duration.fraction;
-      fraction = normalizeFraction({
-        numerator: fraction.numerator * f.denominator + f.numerator * fraction.denominator,
-        denominator: fraction.denominator * f.denominator,
-      });
-      wholes = normalizeFraction({
-        numerator: wholes.numerator * m.wholes.denominator + m.wholes.numerator * wholes.denominator,
-        denominator: wholes.denominator * m.wholes.denominator,
-      });
-    }
+    const wholes = members.map((m) => m.wholes).reduce(addFrac);
     const fermata = members.some((m) => m.ev.fermata !== undefined);
     const head = members[0].ev;
     let held: boolean;
     let basis: NoteCondition['heldBasis'];
     if (tempo === 'stated' && resolution?.provenance !== 'user') {
-      // The overlay's own test, over one event spanning the chain.
-      const spanning: VocalLineEvent = {
-        ...head,
-        duration: { ...head.duration, fraction },
-        ...(fermata && !head.fermata ? { fermata: members.find((m) => m.ev.fermata)!.ev.fermata } : {}),
-      };
-      held = isLongSustain(spanning, parsed.tempoMarkings);
+      // The overlay's own test, over the note at the length it sounds.
+      held = isLongSustain(sounded.get(head.id) ?? head, parsed);
       basis = 'is-long-sustain';
     } else if (tempo === 'stated') {
-      // THE SINGER'S OWN TEMPO (row 48): a point with no printed mark behind it, which
-      // `isLongSustain` cannot read (it reads `parsed.tempoMarkings` alone), so the
-      // seam's seconds decide, as they do for a band.
+      // THE SINGER'S OWN TEMPO (row 48): the seam's seconds decide, as they do for a
+      // band, over the length each bar was found to hold. `isLongSustain` reads the
+      // same tempo off the score for the advice and the watch list.
       const s = secondsOfWholes(wholes);
       held = fermata || (s !== undefined && s >= SUSTAIN_SECONDS_THRESHOLD);
       basis = 'singer-tempo';

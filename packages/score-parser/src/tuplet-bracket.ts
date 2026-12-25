@@ -9,6 +9,9 @@
  * The markup is character for character what the pass built in place, so every
  * approved SVG that carries a `data-tuplet` group comes out identical.
  */
+import { INK } from './ink';
+import { NOTE_VALUES } from './note-values';
+
 export interface BracketRec {
   /** The placed indices of the run's first and last event (a rest inside the run belongs to it). */
   from: number;
@@ -88,7 +91,8 @@ export function bracketOver(
   return { from, to, ...span, yBr: Math.min(top - 8, ...inner.map((b) => b.yBr - OVER_INNER)), n, thickness };
 }
 
-const WHOLES: Record<string, number> = { breve: 2, whole: 1, half: 1 / 2, quarter: 1 / 4, eighth: 1 / 8, '16th': 1 / 16, '32nd': 1 / 32, '64th': 1 / 64, '128th': 1 / 128 };
+/** Each note value in whole notes, as a number. */
+const WHOLES: Record<string, number> = Object.fromEntries(Object.entries(NOTE_VALUES).map(([base, f]) => [base, f.numerator / f.denominator]));
 
 /** A triplet inside a triplet: nine in the space of four, and the number printed is 3. */
 export const isInnerTriplet = (t: { actualNotes: number; normalNotes: number; printed?: number } | undefined): boolean =>
@@ -183,14 +187,14 @@ function divided<T extends TupletNote>(run: T[], written: (p: T) => number): T[]
 
 export function bracketMarkup(b: BracketRec): string {
   const { xa, xb, midX, yBr, thickness: tupletT } = b;
-  const numeral = `<text x="${midX}" y="${yBr + 3.5}" text-anchor="middle" font-size="11" font-style="italic" fill="#1a1612">${b.n}</text>`;
+  const numeral = `<text x="${midX}" y="${yBr + 3.5}" text-anchor="middle" font-size="11" font-style="italic" fill="${INK}">${b.n}</text>`;
   if (b.bare) return `<g data-tuplet="${b.n}">${numeral}</g>`;
   return (
     `<g data-tuplet="${b.n}">` +
-    `<line x1="${xa}" y1="${yBr + 5}" x2="${xa}" y2="${yBr}" stroke="#1a1612" stroke-width="${tupletT}"/>` +
-    `<line x1="${xa}" y1="${yBr}" x2="${midX - 7}" y2="${yBr}" stroke="#1a1612" stroke-width="${tupletT}"/>` +
-    `<line x1="${midX + 7}" y1="${yBr}" x2="${xb}" y2="${yBr}" stroke="#1a1612" stroke-width="${tupletT}"/>` +
-    `<line x1="${xb}" y1="${yBr}" x2="${xb}" y2="${yBr + 5}" stroke="#1a1612" stroke-width="${tupletT}"/>` +
+    `<line x1="${xa}" y1="${yBr + 5}" x2="${xa}" y2="${yBr}" stroke="${INK}" stroke-width="${tupletT}"/>` +
+    `<line x1="${xa}" y1="${yBr}" x2="${midX - 7}" y2="${yBr}" stroke="${INK}" stroke-width="${tupletT}"/>` +
+    `<line x1="${midX + 7}" y1="${yBr}" x2="${xb}" y2="${yBr}" stroke="${INK}" stroke-width="${tupletT}"/>` +
+    `<line x1="${xb}" y1="${yBr}" x2="${xb}" y2="${yBr + 5}" stroke="${INK}" stroke-width="${tupletT}"/>` +
     numeral +
     `</g>`
   );

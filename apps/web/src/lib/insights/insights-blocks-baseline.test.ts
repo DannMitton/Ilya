@@ -63,7 +63,10 @@ import { commentsWithEvents } from './acoustic-event-page';
 import { renderComments, songSeed, speaks, type RenderedComment } from './comment-text';
 import { explainOnce } from './explain-once';
 import { sungReading, sungWatchList, verseBars } from '$lib/analysis/sung-reading';
-import { buildInsights, formatSeconds, formatSecondsFine, formatTempo, printsNoFindingsLine, secondsPerQuaver, verdictLine, type PhonationSection } from './insights';
+import { buildInsights } from './insights';
+import { formatSeconds, formatSecondsFine, secondsPerQuaver } from './seconds';
+import { printsNoFindingsLine, verdictLine } from './verdict';
+import type { PhonationSection } from './phonation-section';
 import { cycleDoseSplit } from './singing-measures';
 import { firstOutsideRange, longestAboveSecondo, vowelTurns } from './singer-page';
 import { suggestKeys } from './key-suggest';
@@ -198,7 +201,7 @@ function insightsBlocks(parsed: ParsedScore, voice: Voice, language: Language): 
 	const pricing = secondsPerQuaver(analysisScore);
 	const typedTess = adapted.snapshot.tessitura;
 	const untrusted = model.phonation.untrustedMeasures;
-	const headline = (ph: PhonationSection) => phonationHeadline(ph, { language, T, fill, formatSeconds, formatTempo });
+	const headline = (ph: PhonationSection) => phonationHeadline(ph, { language, T, fill, formatSeconds });
 
 	return singerBlocks(
 		{

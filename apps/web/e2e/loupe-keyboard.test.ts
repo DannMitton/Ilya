@@ -51,6 +51,22 @@ test.describe('MELODY from the keyboard', () => {
 		await expect(page.locator(`.score-page [data-hit="${second}"]`).first()).toBeFocused();
 	});
 
+	/* N.204 unit d, D3: the note stayed chosen after MELODY was left, so the arrow keys were claimed on every page. */
+	test('leaving MELODY with the Loupe up lets the note go', async ({ page }) => {
+		await melody(page);
+		await page.locator('.score-page [data-hit]').nth(1).focus();
+		await page.keyboard.press('Enter');
+		await expect(page.locator('.loupe')).toBeVisible();
+		await expect(page.locator('[data-selection-ring]')).not.toHaveCount(0);
+		await page.getByRole('tab', { name: 'TEXT' }).click();
+		await expect(page.locator('.loupe')).toHaveCount(0);
+		const claimed = await page.evaluate(() => !document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true })));
+		expect(claimed).toBe(false);
+		await page.getByRole('tab', { name: 'MELODY' }).click();
+		await page.locator('.score-page [data-hit]').first().waitFor({ state: 'attached' });
+		await expect(page.locator('[data-selection-ring]')).toHaveCount(0);
+	});
+
 	test('Escape from the Loupe mode pills closes the Loupe and brings focus back to the note (lane 178)', async ({ page }) => {
 		await melody(page);
 		const hits = page.locator('.score-page [data-hit]');

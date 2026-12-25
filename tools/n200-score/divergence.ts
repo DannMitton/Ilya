@@ -1,6 +1,7 @@
-import type { CalibratedFormant, Vowel } from './types';
+import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
 
 const TOL_F1_HZ = 50, TOL_F2_HZ = 100;
+/** Moved out of the app (N.204, entry 19): no screen reads it since `outside.ts` left; this tool still counts with it. */
 export interface IghReading extends CalibratedFormant { isDivergent?: boolean | null; }
 
 function usable(f?: IghReading): boolean {

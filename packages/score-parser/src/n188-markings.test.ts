@@ -178,7 +178,7 @@ describe('N.188 parser: fermatas on rests', () => {
 		const without = await parseText(quarters([N('C'), REST(), N('E'), N('F')]));
 		const { isLongSustain } = await import('./sustain');
 		const tempos = [{ measureIndex: 0, rhythmicPosition: { fraction: { numerator: 0, denominator: 1 } }, bpm: 60, beatUnit: 'quarter' as const, beatUnitDots: 0 }];
-		const held = (s: ParsedScore): boolean[] => s.vocalLine.filter((e) => e.type === 'note').map((e) => isLongSustain(e, tempos));
+		const held = (s: ParsedScore): boolean[] => s.vocalLine.filter((e) => e.type === 'note').map((e) => isLongSustain(e, { tempoMarkings: tempos }));
 		expect(held(withFermata.score)).toEqual(held(without.score));
 	});
 });
@@ -365,9 +365,12 @@ describe('N.188 renderer: note markings and fermatas', () => {
 		for (const m of svg.matchAll(/<text data-marking="[^"]*"[^>]*>/g)) expect(m[0]).toContain('pointer-events="none"');
 	});
 
-	it('draws no marking without a font (primitive mode has no glyphs)', async () => {
+	it('draws the same markings without a font, as plain shapes (c-D6)', async () => {
 		const { score } = await parseText(FIXTURE);
-		expect(renderAnalyzedStaff(score, analyse(score), {})).not.toContain('data-marking');
+		const kinds = (svg: string): string[] => [...svg.matchAll(/data-marking="([^"]*)"/g)].map((m) => m[1]);
+		const plain = renderAnalyzedStaff(score, analyse(score), {});
+		expect(kinds(plain)).toEqual(kinds(renderAnalyzedStaff(score, analyse(score), { font: maestro, fontFamily: 'Finale Maestro' })));
+		expect(kinds(plain).length).toBeGreaterThan(0);
 	});
 });
 

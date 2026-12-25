@@ -24,21 +24,11 @@ import {
 	type VoiceProfileSnapshot,
 } from '@ilya/score-parser';
 import { t } from '$lib/i18n';
-import {
-	buildInsights,
-	formatSeconds,
-	formatSecondsFine,
-	formatTempo,
-	groupFindings,
-	wholePercents,
-	tessituragram,
-	verdictOf,
-	verdictLine,
-	printsNoFindingsLine,
-	type Finding,
-	type RangeRow,
-	type TessituraRow,
-} from './insights';
+import { buildInsights, type RangeRow, type TessituraRow } from './insights';
+import { formatSeconds, formatSecondsFine, wholePercents } from './seconds';
+import { groupFindings, type Finding } from './findings';
+import { tessituragram } from './tessituragram';
+import { verdictOf, verdictLine, printsNoFindingsLine } from './verdict';
 import { buildWatchList, type WatchEntry } from '$lib/analysis/watchlist';
 import { gateBand, gatedLines } from '$lib/analysis/gates';
 import { resolveAdvice } from '$lib/analysis/advice-resolver';
@@ -212,7 +202,7 @@ describe('N.123 phonation time', () => {
 		expect(ph.timing).toBe('point');
 		expect(ph.phonation).toEqual({ kind: 'point', seconds: 12 });
 		expect(ph.length).toBe(16);
-		expect(formatTempo(ph.tempo!, 'en')).toBe('\u2669\u00a0=\u00a060');
+		expect(ph.tempo).toMatchObject({ bpm: 60, beatUnit: 'quarter' });
 	});
 
 	it('gives a range and no length when the tempo is inferred from a word', () => {

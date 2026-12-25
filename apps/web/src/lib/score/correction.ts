@@ -26,8 +26,13 @@
  */
 
 import {
+	addFrac,
+	frac,
+	noteLength,
 	pitchToMidi,
 	spellPitch,
+	STEPS,
+	subFrac,
 	type Fraction,
 	type GraceNote,
 	type NoteBase,
@@ -184,9 +189,6 @@ export const madeGrace = (c: NoteCorrection | undefined): boolean => !!c && c.gr
 /** Corrections by event id, the shape `PairingMap` already established. */
 export type CorrectionMap = Record<string, NoteCorrection>;
 
-/** The diatonic letters in order from C, for stepping. */
-const STEPS: Pitch['step'][] = ['C', 'D', 'E', 'F', 'G', 'A', 'B'];
-
 /**
  * The seven digits Finale's Speedy Entry binds, kept because Dann knows them in
  * his fingers. 2 and 1 (the 32nd and the 64th) joined at N.183, QUEUE row 75
@@ -222,22 +224,6 @@ export const LENGTH_CELLS: ReadonlyArray<{ base: NoteBase; glyph: string; key: s
 ];
 
 /** Whole-note units of each base, before dots. */
-const BASE_FRACTION: Record<NoteBase, Fraction> = {
-	breve: { numerator: 2, denominator: 1 },
-	whole: { numerator: 1, denominator: 1 },
-	half: { numerator: 1, denominator: 2 },
-	quarter: { numerator: 1, denominator: 4 },
-	eighth: { numerator: 1, denominator: 8 },
-	'16th': { numerator: 1, denominator: 16 },
-	'32nd': { numerator: 1, denominator: 32 },
-	'64th': { numerator: 1, denominator: 64 },
-	'128th': { numerator: 1, denominator: 128 }
-};
-
-function gcd(a: number, b: number): number {
-	return b === 0 ? Math.abs(a) : gcd(b, a % b);
-}
-
 /**
  * The sounding length of `base` with `dots`, in whole-note units, reduced.
  *
@@ -249,11 +235,7 @@ function gcd(a: number, b: number): number {
  * keeps it and keeps the parser's own fraction.
  */
 export function durationFraction(base: NoteBase, dots: number): Fraction {
-	const b = BASE_FRACTION[base];
-	const num = b.numerator * (2 ** (dots + 1) - 1);
-	const den = b.denominator * 2 ** dots;
-	const g = gcd(num, den) || 1;
-	return { numerator: num / g, denominator: den / g };
+	return noteLength(base, dots);
 }
 
 /**
@@ -504,6 +486,16 @@ export function settleAgainstRead(
 	return withCorrection({ ...map, [id]: next }, id, {});
 }
 
+/** The map with one field of an entry's record set, or removed where `value` is undefined; a record left saying nothing is dropped. */
+export function withField<K extends keyof NoteCorrection>(map: CorrectionMap, id: string, field: K, value: NoteCorrection[K] | undefined): CorrectionMap {
+	const next: NoteCorrection = { ...map[id] };
+	if (value === undefined) delete next[field];
+	else next[field] = value;
+	if (Object.values(next).some((v) => v !== undefined)) return { ...map, [id]: next };
+	const { [id]: _gone, ...others } = map;
+	return others;
+}
+
 /** Whether a record says anything about the NOTE, beyond the bar's own marks. */
 export function amendsNote(c: NoteCorrection | undefined): boolean {
 	if (!c) return false;
@@ -697,8 +689,8 @@ function reflowOnsets(
 		const length = summable(ev.duration.fraction) ? ev.duration.fraction : null;
 		readMeasure.set(ev.id, ev.measureIndex);
 		startOf.set(ev.id, { base: onset, before: sum });
-		sum = sum && length ? addFractions(sum, length) : null;
-		endOf.set(ev.id, { base: length ? addFractions(onset, length) : onset, before: sum });
+		sum = sum && length ? addFrac(sum, length) : null;
+		endOf.set(ev.id, { base: length ? addFrac(onset, length) : onset, before: sum });
 	}
 
 	/* The measure an anchor sits in, entered ones included (cause 1c). */
@@ -734,10 +726,10 @@ function reflowOnsets(
 			sum = ZERO;
 		}
 		const before = sum;
-		sum = sum && summable(ev.duration.fraction) ? addFractions(sum, ev.duration.fraction) : null;
+		sum = sum && summable(ev.duration.fraction) ? addFrac(sum, ev.duration.fraction) : null;
 		const slot = slotOf(ev.id);
 		if (!slot || !slot.before || !before) return ev;
-		let onset = addFractions(slot.base, subtractFractions(before, slot.before));
+		let onset = addFrac(slot.base, subFrac(before, slot.before));
 		// Never before the barline, the parser's own floor for a `<backup>`.
 		if (onset.numerator < 0) onset = ZERO;
 		const was = ev.rhythmicPosition.fraction;
@@ -832,7 +824,7 @@ function synthesize(
 	   opens the measure it names, so it starts on that downbeat. */
 	const onset =
 		anchor && measureIndex === anchorMeasure
-			? addFractions(anchor.rhythmicPosition.fraction, anchor.duration.fraction)
+			? addFrac(anchor.rhythmicPosition.fraction, anchor.duration.fraction)
 			: { numerator: 0, denominator: 1 };
 	return withForm(withMarks({
 		id,
@@ -854,27 +846,7 @@ function synthesize(
  */
 export function tupletFraction(t: TupletInfo): Fraction {
 	const unit = durationFraction(t.normalType, 0);
-	return reduceFraction(unit.numerator * t.normalNotes, unit.denominator * t.actualNotes);
-}
-
-function addFractions(a: Fraction, b: Fraction): Fraction {
-	return reduceFraction(
-		a.numerator * b.denominator + b.numerator * a.denominator,
-		a.denominator * b.denominator
-	);
-}
-
-function subtractFractions(a: Fraction, b: Fraction): Fraction {
-	return addFractions(a, { numerator: -b.numerator, denominator: b.denominator });
-}
-
-function reduceFraction(numerator: number, denominator: number): Fraction {
-	const g = greatestCommonDivisor(Math.abs(numerator), Math.abs(denominator));
-	return { numerator: numerator / g, denominator: denominator / g };
-}
-
-function greatestCommonDivisor(a: number, b: number): number {
-	return b === 0 ? a || 1 : greatestCommonDivisor(b, a % b);
+	return frac(unit.numerator * t.normalNotes, unit.denominator * t.actualNotes);
 }
 
 /**

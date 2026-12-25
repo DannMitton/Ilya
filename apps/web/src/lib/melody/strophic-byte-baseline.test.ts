@@ -20,6 +20,12 @@
  * barline no longer draws its sign inside a system (Dann's ruling; Gould rule 119, p. 81, recommends it, not requires).
  * Checked by rendering R, Y, k02, and k10 on the tree and on HEAD: R loses four ♮, k02 one ♭; in k10 and Y the tied note
  * loses its sign and a re-struck note of that pitch later in the bar gains one, which in Y moves one system break.
+ * LANE 199 (2026-12-24) retook it for the audit's engraving faults: 125 pages moved. Every page was drawn before and
+ * after and compared by element. The moves are ties (halves over a line break, clear of signs), 3/8 beamed by the bar,
+ * tuplet brackets on whole groups, syllable widths for Latin and old letters, and a second voice's own event id.
+ * LANE 198 (2026-12-24) retook 89: this test draws WITHOUT the music font, and that drawing now keeps its fermatas, breath
+ * marks, articulations, and lone grace flags (c-D6). The 89 are the 86 scores that print a marking and three with a lone grace
+ * note. Drawn with the font, no score moved.
  * LANE 195 (2026-12-24) retook 58 of 213: a dotted rest now prints its dot, and a tuplet group is told by its time, so a half
  * and a quarter under a 3 have their 3. Each of the 58 holds a dotted rest or a tuplet of mixed values.
  *

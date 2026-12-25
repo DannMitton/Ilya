@@ -20,7 +20,8 @@
  * `resolveGraces` gives each its principal once the whole line is read.
  */
 import type { NoteBase, ParsedScore, ParseWarning, Pitch, SlurEnd, VocalLineEvent } from './types';
-import { readSlurEnds } from './notations';
+import { readPrintedAccidental, readSlurEnds, type PrintedAccidental } from './notations';
+import { isStep } from './pitch';
 
 /** One grace note. */
 export interface GraceNote {
@@ -48,6 +49,29 @@ export interface GraceNote {
 	slash?: boolean;
 	/** A slur starts on the grace note. The slur itself is carried onto the next kept note, as before. */
 	slurred?: true;
+	/** A7: the sign the score prints on it, or `'none'`; absent where the part prints none, and in a page set in another key. */
+	print?: PrintedAccidental;
+}
+
+export interface GraceGroups {
+	before: GraceNote[];
+	after: GraceNote[];
+}
+
+const memo = new WeakMap<readonly GraceNote[], Map<string, GraceGroups>>();
+/** The grace notes of each principal, in the list's order. Memoised on the list. */
+export function graceGroupsOf(list: readonly GraceNote[] | undefined): Map<string, GraceGroups> {
+	const none = new Map<string, GraceGroups>();
+	if (!list || list.length === 0) return none;
+	const hit = memo.get(list);
+	if (hit) return hit;
+	for (const g of list) {
+		const e = none.get(g.principalId) ?? { before: [], after: [] };
+		(g.after ? e.after : e.before).push(g);
+		none.set(g.principalId, e);
+	}
+	memo.set(list, none);
+	return none;
 }
 
 /** What `keepGrace` reads off one `<note>`, before the line is complete and a principal can be named. */
@@ -59,6 +83,7 @@ export interface RawGrace {
 	base: NoteBase;
 	slash?: boolean;
 	slurred?: true;
+	print?: PrintedAccidental;
 }
 
 interface XmlEl {
@@ -71,8 +96,6 @@ const child = (el: XmlEl, tag: string): XmlEl | undefined => Array.from(el.child
 const text = (el: XmlEl, tag: string): string => child(el, tag)?.textContent?.trim() ?? '';
 
 const BASES: ReadonlySet<string> = new Set(['128th', '64th', '32nd', '16th', 'eighth', 'quarter', 'half', 'whole', 'breve']);
-const STEPS: ReadonlySet<string> = new Set(['C', 'D', 'E', 'F', 'G', 'A', 'B']);
-
 /**
  * A `<note>` that carries `<grace/>`. Returns nothing to the cursor: it must not
  * advance, so the bar-duration warning stays right. The grace note's slur ends
@@ -97,7 +120,7 @@ export function keepGrace(
 	const pitchEl = child(note, 'pitch');
 	const step = pitchEl ? text(pitchEl, 'step') : '';
 	const octave = pitchEl ? parseInt(text(pitchEl, 'octave'), 10) : NaN;
-	if (!pitchEl || !STEPS.has(step) || !Number.isFinite(octave)) {
+	if (!pitchEl || !isStep(step) || !Number.isFinite(octave)) {
 		ctx.warnings.push({ code: 'unrecognised-element', message: 'Grace note without a readable <pitch>; dropped.', location: { measureIndex } });
 		return;
 	}
@@ -111,6 +134,7 @@ export function keepGrace(
 		base: BASES.has(typeText) ? (typeText as NoteBase) : 'eighth',
 		...(slash === 'yes' ? { slash: true } : slash === 'no' ? { slash: false } : {}),
 		...(ends.some((e) => e.type === 'start') ? { slurred: true as const } : {}),
+		print: readPrintedAccidental(note, ctx.warnings, measureIndex, undefined),
 	});
 }
 
@@ -157,6 +181,7 @@ export function resolveGraces(raw: readonly RawGrace[], line: readonly VocalLine
 			base: g.base,
 			...(g.slash !== undefined ? { slash: g.slash } : {}),
 			...(g.slurred ? { slurred: true as const } : {}),
+			...(g.print !== undefined ? { print: g.print } : {}),
 		});
 	}
 	return out;

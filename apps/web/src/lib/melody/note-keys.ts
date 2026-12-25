@@ -22,7 +22,8 @@
  * under their line ceilings (`scripts/ratchets.json`).
  */
 
-import type { ParsedScore } from '@ilya/score-parser';
+import { barNumberOf, versePlaceOf, type ParsedScore } from '@ilya/score-parser';
+import { fillMarks } from '$lib/phrasing';
 import { t, type Language } from '$lib/i18n';
 import { spokenPitchLabel } from '$lib/voice/note-picker';
 
@@ -43,9 +44,9 @@ const idOf = (el: Element) => el.getAttribute('data-hit') ?? '';
 export function noteNames(score: ParsedScore | null, language: Language): Map<string, string> {
 	const names = new Map<string, string>();
 	for (const ev of score?.vocalLine ?? []) {
-		const bar = t('loupe.measureTagShort', language).replace('%m', score!.measures[ev.measureIndex]?.number ?? String(ev.measureIndex + 1));
-		const verse = /~v(\d+)/.exec(ev.id);
-		const where = verse ? t('markup.verseTag', language).replace('%m', bar).replace('%v', verse[1]) : bar;
+		const bar = fillMarks(t('loupe.measureTagShort', language), { m: barNumberOf(score, ev.measureIndex) });
+		const verse = versePlaceOf(ev.id);
+		const where = verse ? fillMarks(t('markup.verseTag', language), { m: bar, v: verse }) : bar;
 		names.set(ev.id, `${where}, ${ev.pitch ? spokenPitchLabel(ev.pitch, language) : t('loupe.rest', language)}`);
 	}
 	return names;

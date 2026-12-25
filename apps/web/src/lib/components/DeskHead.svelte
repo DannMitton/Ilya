@@ -54,7 +54,9 @@
 		let frame = 0;
 		const measure = () => {
 			frame = 0;
-			const next = head.nextElementSibling;
+			// The save notices stand between the head and the page and stick with the head, so they are not what slides beneath it.
+			let next = head.nextElementSibling;
+			if (next?.matches('.save-notices')) next = next.nextElementSibling;
 			covering = !!next && scroller.scrollTop > 0 && next.getBoundingClientRect().top < head.getBoundingClientRect().bottom - 0.5;
 		};
 		const onScroll = () => {

@@ -45,8 +45,10 @@ import {
 	type VocalLineEvent,
 	type VoiceProfileSnapshot,
 } from '@ilya/score-parser';
+import { fill } from '$lib/phrasing';
 import { t, type Language } from '$lib/i18n';
-import { isRare, watchEntryLine, WATCH_OPENERS, type WatchEntry, type WatchKind, type WatchList, type WatchOpener } from './watchlist';
+import { isRare, type WatchEntry, type WatchKind, type WatchList } from './watchlist';
+import { watchEntryLine, WATCH_OPENERS, type WatchOpener } from './watch-copy';
 import { placeholderCommentSentence } from './placeholder-line';
 
 // ── The numbers ──────────────────────────────────────────────────────
@@ -304,8 +306,8 @@ export function gatedLines(shown: readonly GatedEntry[], language: Language, pla
 	const render = (g: GatedEntry, opener: WatchOpener) => {
 		if (g.bars.length < 2) return watchEntryLine(g.entry, language, opener);
 		const line = watchEntryLine({ ...g.entry, word: undefined }, language, opener);
-		const one = t('watch.lead.one', language).replace('{bar}', g.entry.bar);
-		return line.startsWith(one) ? t('watch.lead.many', language).replace('{bars}', list.format(g.bars)) + line.slice(one.length) : line;
+		const one = fill(t('watch.lead.one', language), { bar: g.entry.bar });
+		return line.startsWith(one) ? fill(t('watch.lead.many', language), { bars: list.format(g.bars) }) + line.slice(one.length) : line;
 	};
 	// No duplicate line (Dann's look, 2026-09-28), compared at one opener as
 	// `watchBandLines` compares; then the openers rotate as they do there.

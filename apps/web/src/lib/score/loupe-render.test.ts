@@ -40,11 +40,7 @@ async function bundle(): Promise<LoupeRenderBundle> {
 		spacing: { lineGap: E.lineGap, pxPerWhole: E.pxPerWhole, minGap: E.minGap, leftMargin: E.leftMargin },
 		font: undefined,
 		fontFamily: undefined,
-		ipaPreview: undefined,
-		withheldIpa: undefined,
-		cyrPreview: undefined,
-		sylTypePreview: undefined,
-		melismaPreview: undefined,
+		channels: {},
 	};
 }
 

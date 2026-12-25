@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
+	import { fillSlots } from '$lib/phrasing';
 	import { updated } from '$app/state';
 	import { startUpdateChecks, refreshToNewVersion } from '$lib/update-check';
 	import type { NotationPreferences } from '@ilya/phonology';
@@ -24,6 +25,7 @@
 		shiftToNextOpenNote,
 		placeSyllable,
 		nextOpenSyllableTarget,
+		slotKey,
 		type PairingMap,
 		type ShiftDirection,
 		type Slot,
@@ -45,6 +47,7 @@
 	// longer called from here; the legacy driver writes the same key.
 	import { isDeskLayout } from '$lib/components/Drawer/layout';
 	import { calculateDrawerWidth } from '$lib/components/Drawer/drawer-width';
+	import { innerWidth } from 'svelte/reactivity/window';
 	import { SongDocument, LEGACY_SONG_ID } from '$lib/library/document.svelte';
 	import { Library } from '$lib/library/library';
 	import { createMemoryDriver, globalStore } from '$lib/library/driver';
@@ -53,9 +56,9 @@
 	// N.67 step 6, the sweep. WHICH SENTENCE, AND WHETHER, is decided in plain
 	// TypeScript where a gate can reach it. What is left in this file is looking
 	// the key up and drawing the paragraph.
-	import { bootNotices, drawerNotices, fillNotice, type NoticeLine } from '$lib/library/notices';
+	import { bootNotices, drawerNotices, fillNotice, splitNotices, type NoticeLine } from '$lib/library/notices';
 	import { hashBytes, fingerprintVocalLine } from '$lib/library/fingerprint';
-	import { arrivalDecision } from '$lib/library/library';
+	import { weighArrival } from '$lib/library/weigh-arrival';
 	import { readBinder } from '$lib/library/binder';
 	import { syncPageTitle } from '$lib/page-name';
 	// N.67 step 5, the remainder. Which songs go into a binder, and what happens
@@ -103,6 +106,7 @@ import InstallPrompt from '$lib/components/InstallPrompt.svelte';
 import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import ReadingPaper from '$lib/components/Paper/ReadingPaper.svelte';
 	import DeskHead from '$lib/components/DeskHead.svelte';
+	import SaveNotices from '$lib/components/SaveNotices.svelte';
 	import {
 		tabIdFor,
 		surfaceFor,
@@ -176,6 +180,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		diffWordGrid,
 		emptyDiff,
 		rekeyByWord,
+		wordKey as keyOfWord,
 		type TextDiff,
 	} from '$lib/text-diff';
 	import { reseatByDiff } from '$lib/score/reseat';
@@ -225,7 +230,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	import type { PageProvenance } from '$lib/library/types';
 	import { storedWithReading, type KeptReading } from '$lib/omr/restore';
 	import type { Vowel, CalibratedFormant, VoiceCharacteristics } from '$lib/voice/engine/types';
-	import { isReadScan, type IntakeAnswers } from '@ilya/score-parser';
+	import { isReadScan, sourceIdOf, type IntakeAnswers } from '@ilya/score-parser';
 	import { lineWithGraceStops } from '$lib/score/grace-layer';
 	import { heldMeasureReads } from '$lib/score/held-measure';
 	// Dictionary loading state
@@ -524,11 +529,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		const placed = new Set<string>();
 		for (const p of Object.values(shownPairings)) {
 			if (p.kind === 'syllable') {
-				placed.add(`${p.origin.lineIndex}-${p.origin.wordIndex}-${p.origin.slotIndex}`);
+				placed.add(slotKey(p.origin));
 			}
 		}
 		return slotQueue.filter(
-			(s) => placed.has(`${s.origin.lineIndex}-${s.origin.wordIndex}-${s.origin.slotIndex}`),
+			(s) => placed.has(slotKey(s.origin)),
 		).length;
 	});
 
@@ -1095,7 +1100,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			const name = gapAnchorName;
 			return name === null
 				? t('loupe.gapHead', language)
-				: t('loupe.gap', language).replace('%s', name);
+				: fillSlots(t('loupe.gap', language), [name]);
 		}
 		/* A REST LEADS WITH THE WORD AND SHOWS NO PITCH, and the readout names the
 		   dot STATE in words ("Dotted quarter", row 133), which is what makes the
@@ -1142,8 +1147,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		const beat = !b
 			? undefined
 			: b.pulse === undefined
-				? t('loupe.beat', language).replace('%b', String(b.beat))
-				: t('loupe.beatPulse', language).replace('%b', String(b.beat)).replace('%p', String(b.pulse));
+				? fillSlots(t('loupe.beat', language), [b.beat])
+				: fillSlots(t('loupe.beatPulse', language), [b.beat, b.pulse]);
 		const parts = valueParts({ isRest: selectedIsRest, label: selectedLabel, base: selectedBase, dots: selectedDots, language, word: durationWord, beat });
 		return parts.join(' \u00b7 ');
 	});
@@ -1386,7 +1391,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		const targets = [...sheet.querySelectorAll('[data-hit], [data-verse-hit]')].map((el) => {
 			const r = el.getBoundingClientRect();
 			return {
-				id: (el.getAttribute('data-hit') ?? el.getAttribute('data-verse-hit') ?? '').replace(/~v\d+/, ''), // a later-pass copy names its source note
+				id: sourceIdOf(el.getAttribute('data-hit') ?? el.getAttribute('data-verse-hit') ?? ''), // a later-pass copy names its source note
 				cx: r.left + r.width / 2,
 				cy: r.top + r.height / 2,
 				...tapBand(r.top, r.height, spaces),
@@ -1412,11 +1417,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	/* SWIPE DOWN, from anywhere on either, sends both away together (`loupe-swipe.svelte.ts`, moved out of this file in row 181 step 6, with the pointer count a pinch on the print strip needs). */
 	const swipe = new LoupeSwipe({ phone: () => isPhone, open: () => loupeOpen, dismiss: () => dismissLoupe() });
 
-	/* The loupe cannot stand without something to hold. Leaving the phone, the
-	   score document, or the selection closes it, so it never survives into a
-	   state where it would be drawing a measure nobody is working on. */
+	/* The loupe cannot stand without something to hold: leaving the score document
+	   or the selection closes it. Leaving the score document drops the selection
+	   too, or the arrow keys stay claimed on every page and a ring waits on MELODY. */
 	$effect(() => {
-		if (!loupeAvailable || !cursor) loupeOpen = false;
+		if (!loupeAvailable && cursor) dismissLoupe();
+		else if (!cursor) loupeOpen = false;
 	});
 
 	/* ONE SURFACE AT A TIME. Ruled by Dann 2026-08-26 on the deploy walk:
@@ -1598,7 +1604,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   widen a reading drawer. MEASURED both ways; the numbers are in the
 	   ship-two memo. */
 	const drawerWidth = $derived(
-		destination === 'studio' && selectedWord ? calculateDrawerWidth(selectedWord) : 520
+		destination === 'studio' && selectedWord ? calculateDrawerWidth(selectedWord, innerWidth.current) : 520
 	);
 	/* WHAT THE LOUPE MUST STAND CLEAR OF, on each modality.
 
@@ -1843,10 +1849,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			lines = result;
 			// Update selected word to reflect new pipeline results
 			if (selectedWord) {
-				// On a derived poem the selection lives in `derivedLines`, which
-				// has already recomputed from the marks this run was asked for.
-				const shown = result.length > 0 ? result : derivedLines;
-				const newWord = shown[selectedWord.lineIndex]?.words?.[selectedWord.wordIndex];
+				// The Poem's word is read from the Poem. On a derived poem the selection lives
+				// in `derivedLines`, already recomputed from the marks this run was asked for.
+				const from = shown === 'poem' ? poemLines : result.length > 0 ? result : derivedLines;
+				const newWord = from[selectedWord.lineIndex]?.words?.[selectedWord.wordIndex];
 				if (newWord) selectedWord = newWord;
 			}
 		} catch (e: unknown) {
@@ -1878,6 +1884,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	 */
 	function resetSessionState() {
 		resetTranscriptionView();
+		setCursor(null); // the outgoing song's note
 		lyricsMarks.clear();
 		transcribedGrid = [];
 	}
@@ -2229,8 +2236,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	   the word Text shows. A mark that changes the sound re-runs the shown text:
 	   Lyrics through `runPipeline`, the poem through its derived lines, from
 	   which the selected word is read afresh. */
-	const selectedKey = () => `${selectedWord!.lineIndex}-${selectedWord!.wordIndex}`;
-	const selectedWordKey = $derived(selectedWord ? `${selectedWord.lineIndex}-${selectedWord.wordIndex}` : null); // the page and the reading view mark the same word (lane 164)
+	const selectedKey = () => keyOfWord(selectedWord!.lineIndex, selectedWord!.wordIndex);
+	const selectedWordKey = $derived(selectedWord ? keyOfWord(selectedWord.lineIndex, selectedWord.wordIndex) : null); // the page and the reading view mark the same word (lane 164)
 	function rerunShown(): void {
 		if (shown === 'lyrics') return runPipeline();
 		const word = selectedWord && poemLines[selectedWord.lineIndex]?.words?.[selectedWord.wordIndex];
@@ -2279,7 +2286,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	}
 	// ── Per-word syllable override handler, and its removal (a null override) ──
 	function handleSyllableOverride(lineIndex: number, wordIndex: number, override: SyllableOverride | null) {
-		marks.setSyllable(`${lineIndex}-${wordIndex}`, override);
+		marks.setSyllable(keyOfWord(lineIndex, wordIndex), override);
 	}
 	// ── Per-word gloss override handler ───────────────────────────
 	function handleGlossOverride(gloss: string | null) {
@@ -2634,26 +2641,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			applyArrival(ingested, file, origin, false);
 			return;
 		}
-		const eventIds = ingested.result.score.vocalLine.filter((ev) => ev.type !== 'rest').map((ev) => ev.id);
-		const present = new Set(eventIds);
-		const stored = Object.keys(doc.pairings);
-		const orphaned = stored.filter((id) => !present.has(id)).length;
-
-		let incoming = '';
-		try {
-			incoming = await fingerprintVocalLine(ingested.result.score.vocalLine);
-		} catch {
-			// No fingerprint means no evidence, and an unprovable suspicion must
-			// not stand between a singer and their score.
-		}
+		const { incoming, orphaned, total, decision } = await weighArrival(ingested.result.score.vocalLine, doc);
 		if (leftHome()) return;
-		const decision = incoming
-			? arrivalDecision({
-					storedFingerprint: doc.source?.fingerprint,
-					incomingFingerprint: incoming,
-					orphanCount: orphaned,
-				})
-			: 'attach';
 
 		// DESIGN §2.6, SECOND BRANCH. From a NEUTRAL state, which is what New
 		// song creates, an arriving score is checked against the library before
@@ -2662,7 +2651,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// mutated until they give one. A song that already has a score is not
 		// neutral, and that path is `arrivalDecision`'s, untouched.
 		if (doc.source === null) {
-			const matches = await recognize(library.plural, incoming, doc.id); if (leftHome()) return;
+			const matches = await recognize(library.plural, incoming, doc.id);
+			if (leftHome()) return;
 			const match = matches[0];
 			if (match) {
 				void askToReplace(
@@ -2681,10 +2671,10 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		}
 
 		if (decision === 'ask') {
-			pendingArrival = { ingested, file, orphaned, total: stored.length };
+			pendingArrival = { ingested, file, orphaned, total };
 			void askToReplace(
 				t('replace.title', language),
-				t('replace.body', language).replace('%s', String(orphaned)).replace('%s', String(stored.length)),
+				fillSlots(t('replace.body', language), [orphaned, total]),
 				[
 					{
 						label: t('replace.replace', language),
@@ -2922,13 +2912,13 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 	// flag as it decides, which is what makes "once" survive a reload.
 	let bootLines = $state<NoticeLine[]>([]);
 	const storageLines = $derived(
-		drawerNotices({
+		splitNotices(drawerNotices({
 			boot: bootLines,
 			saveFailure: doc.saveFailure,
 			loadFailure: doc.loadFailure,
 			reading: storageReading,
 			profileSaveFailure: profileSave.failure,
-		}),
+		})),
 	);
 	$effect(() => {
 		// A REAL FIGURE OR NONE: the numbers worth showing are from the moment a write refused.
@@ -2988,7 +2978,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 			binderError = t(result.unread > 0 ? 'song.readFailed' : 'binder.err.damaged', language);
 			return;
 		}
-		if (result.unread > 0) binderNotice = t(result.unread === 1 ? 'binder.unreadOne' : 'binder.unreadMany', language).replace('%s', String(result.unread));
+		if (result.unread > 0) binderNotice = fillSlots(t(result.unread === 1 ? 'binder.unreadOne' : 'binder.unreadMany', language), [result.unread]);
 		const url = URL.createObjectURL(new Blob([result.bytes as BlobPart], { type: 'application/zip' }));
 		const anchor = document.createElement('a');
 		anchor.href = url;
@@ -3046,8 +3036,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		return new Promise((resolve) => {
 			collisionResolve = resolve;
 			void askToReplace(
-				t(`${prefix}.title`, language).replace('%s', name),
-				t(`${prefix}.body`, language).replace('%s', mineAt.slice(0, 10)).replace('%s', theirsAt.slice(0, 10)),
+				fillSlots(t(`${prefix}.title`, language), [name]),
+				fillSlots(t(`${prefix}.body`, language), [mineAt.slice(0, 10), theirsAt.slice(0, 10)]),
 				[
 					{ label: k('take'), destructive: true, run: () => settleCollision('take') },
 					{ label: k('both'), run: () => settleCollision('both') },
@@ -3100,7 +3090,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		// Ilya 2027: then the voices, glossary, and IPA preferences, by `backup.ts`'s rules (it adds and never quietly overwrites).
 		const kept = await restoreSettings({ settings: read.settings, storage: deviceStorage(), ask: askVoiceCollision, newId: newVoiceId });
 		if (outcome.failed || kept.failed) binderError = t('songs.err.write', language);
-		const said = [importNoticeKey(outcome), voiceNoticeKey(kept)].flatMap((n) => (n ? [t(n.key, language).replace('%s', String(n.count))] : []));
+		const said = [importNoticeKey(outcome), voiceNoticeKey(kept)].flatMap((n) => (n ? [fillSlots(t(n.key, language), [n.count])] : []));
 		binderNotice = said.length > 0 ? said.join(' ') : binderError ? null : t('binder.importedPlain', language);
 		if (kept.glossaryAdded > 0) glossary.reload();
 		if (kept.voicesChanged) voiceEpoch += 1; // the voice panel reads its store once, so it is remounted on the new one
@@ -3180,12 +3170,12 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		if (id === doc.id || switching) return;
 		switching = true;
 		try {
+			// The next song is read while this one is still open: what the singer typed meanwhile used to go to a closed document.
+			const next = await SongDocument.open(library, id), bytes = await library.loadSource(id);
 			await doc.flush(); // A song whose last write was refused stays open: its work is nowhere but on this page (N.204 unit m, D6).
-			if (doc.saveFailure && leaving === 'saved') { libraryError = t('songs.err.write', language); sections.reveal(BAND_IDS.repertoire); return; }
+			if (doc.saveFailure && leaving === 'saved') { await next.close(); libraryError = t('songs.err.write', language); sections.reveal(BAND_IDS.repertoire); return; }
 			libraryError = null; undoHistory.clear(); await doc.close();
 			writeActiveSongId(localStorage, id);
-			const next = await SongDocument.open(library, id);
-			const bytes = await library.loadSource(id);
 			// Everything belonging to the OUTGOING song, dropped before the new
 			// document lands, so nothing of one song is ever drawn against the
 			// other's music.
@@ -3269,7 +3259,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		if (!row) return;
 		void askToReplace(
 			t('songs.deleteTitle', language),
-			t('songs.deleteBody', language).replace('%s', row.label),
+			fillSlots(t('songs.deleteBody', language), [row.label]),
 			[
 				{ label: t('songs.deleteConfirm', language), destructive: true, run: () => void commitDelete(id) },
 				{ label: t('binder.exportFirst', language), run: () => void handleExport(id), keepOpen: true },
@@ -3993,7 +3983,6 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					{wordCount}
 					lineCount={poemLineCount}
 					{hasResults}
-					isMobile={isPhone}
 					score={ingestedScore ? { fileName: ingestedScore.fileName } : null}
 					poemFromScore={poemFromScore || derivedPoem !== ''}
 					onfile={(file) => void uploaderEl?.take(file)}
@@ -4090,7 +4079,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 				<AnalysisStation {loaderState} {language} {showInspector}>
 				{#snippet consoleContent()}
 					{#if selectedWord}
-						{@const wordKey = `${selectedWord.lineIndex}-${selectedWord.wordIndex}`}
+						{@const wordKey = keyOfWord(selectedWord.lineIndex, selectedWord.wordIndex)}
 						{@const wordYoToggles = (() => {
 							const prefix = `${wordKey}-`;
 							const m = new Map<number, import('$lib/types').YoToggle>();
@@ -4226,7 +4215,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 						     palette this re-cut replaces. -->
 						{#if orphanCount > 0}
 							<p>
-								{t('notation.orphans', language).replace('%s', String(orphanCount))}
+								{fillSlots(t('notation.orphans', language), [orphanCount])}
 							</p>
 						{/if}
 					{/if}
@@ -4236,7 +4225,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 						     the score just uploaded. Twins the drift surface in
 						     restraint, and unstyled on purpose like its neighbours. -->
 						<p>
-							{t('station.orphaned', language).replace('%s', String(orphanedCount))}
+							{fillSlots(t('station.orphaned', language), [orphanedCount])}
 						</p>
 					{/if}
 					<!-- START PLACEMENT OVER LEFT THIS BLOCK, N.114b item 3, RULED BY
@@ -4254,17 +4243,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 					     unreadable record, and a record from a newer Ilya. WHICH
 					     sentences and in WHAT ORDER is `notices.ts`, where a gate can
 					     reach it. Unstyled on purpose, matching its neighbours. -->
-					{#each storageLines as line}
+					{#each storageLines.quiet as line}
 						<p>{fillNotice(t(line.key, language), line.args)}</p>
 					{/each}
-					{#if doc.remoteChange}
-						<!-- N.67 step 1, socket §4.1. Last-write-wins WITH the notice.
-						     A clean tab reloads silently and never reaches here; this
-						     is only the tab that had unsaved work, and its work is
-						     kept. Placed beside the storage notice because that is
-						     where storage speaks today. -->
-						<p>{t('storage.otherTab', language)}</p>
-					{/if}
 					</div>
 				{/if}
 			{/snippet}
@@ -4282,6 +4263,8 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		     F4: with the tab bar living inside the drawer, closing the drawer
 		     took every destination with it. -->
 		<DeskHead {activeTab} {language} ontabchange={handleTabChange} />
+		<!-- `storage.otherTab` (N.67 step 1, socket §4.1): last write wins WITH the notice. A clean tab reloads silently; only the tab that had unsaved work, kept, says so. -->
+		<SaveNotices {language} lines={doc.remoteChange ? [...storageLines.urgent, { key: 'storage.otherTab' }] : storageLines.urgent} />
 		{#if destination === 'studio' && studioDocument === 'text'}
 			<!-- ONE Paper, rendered from one snippet in both branches. Two call
 			     sites for the same component drift, and a drifted prop list here
@@ -4629,7 +4612,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		margin: auto;
 		max-width: 32rem;
 		padding: 1.25rem 1.5rem;
-		border: 1px solid var(--stone-600, #57534e);
+		border: 1px solid var(--stone-600);
 		border-radius: 6px;
 		background: var(--paper-cream, #f5f0e6);
 		color: var(--ink-primary, #1a1612);
@@ -4671,7 +4654,7 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		font-weight: 600;
 		color: var(--ink-secondary);
 		background: white;
-		border: 1px solid var(--stone-600, #57534e);
+		border: 1px solid var(--stone-600);
 		border-radius: 999px;
 		cursor: pointer;
 	}
@@ -5490,14 +5473,11 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		padding: 0.2rem;
 	}
 
-	/* N.53 raised the toast to clear the fixed tab bar it was sitting on:
-	   the bar was bottom 0, height 56px, z-index 50, and the toast at bottom
-	   1.25rem covered its upper 36px. N.73 S1 deleted the bar, so the
-	   clearance has nothing left to clear and the toast sits where the phone
-	   has room for it. */
+	/* The phone's DRAWER pull is fixed at the bottom, 44 px tall (`Drawer.svelte`
+	   `.drawer-pull`): the toast stands clear above it. */
 	@media (max-width: 767px) {
 		.update-toast {
-			bottom: 0.75rem;
+			bottom: calc(44px + 0.75rem);
 		}
 	}
 

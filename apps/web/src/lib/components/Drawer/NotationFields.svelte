@@ -143,7 +143,7 @@
 			class:active={notationPrefs.reducedVowel}
 			role="switch"
 			aria-checked={notationPrefs.reducedVowel}
-			aria-label={t('cosmetic.reducedVowel.left', language)}
+			aria-label={t('cosmetic.reducedVowel.right', language)}
 			onclick={() => handleToggle('reducedVowel', !notationPrefs.reducedVowel)}
 		>
 			<span class="toggle-thumb"></span>
@@ -157,7 +157,7 @@
 			class:active={notationPrefs.palatalNasal}
 			role="switch"
 			aria-checked={notationPrefs.palatalNasal}
-			aria-label={t('cosmetic.palatalNasal.left', language)}
+			aria-label={t('cosmetic.palatalNasal.right', language)}
 			onclick={() => handleToggle('palatalNasal', !notationPrefs.palatalNasal)}
 		>
 			<span class="toggle-thumb"></span>
@@ -171,7 +171,7 @@
 			class:active={notationPrefs.geminate}
 			role="switch"
 			aria-checked={notationPrefs.geminate}
-			aria-label={t('cosmetic.geminates.left', language)}
+			aria-label={t('cosmetic.geminates.right', language)}
 			onclick={() => handleToggle('geminate', !notationPrefs.geminate)}
 		>
 			<span class="toggle-thumb"></span>
@@ -185,7 +185,7 @@
 			class:active={notationPrefs.shcha}
 			role="switch"
 			aria-checked={notationPrefs.shcha}
-			aria-label={t('cosmetic.shcha.left', language)}
+			aria-label={t('cosmetic.shcha.right', language)}
 			onclick={() => handleToggle('shcha', !notationPrefs.shcha)}
 		>
 			<span class="toggle-thumb"></span>
@@ -264,7 +264,6 @@
 		font-weight: 400;
 		font-variant-numeric: tabular-nums;
 		color: var(--ink-secondary);
-		white-space: nowrap;
 	}
 
 	/* ── Cosmetic toggle grid ────────────────────────────── */

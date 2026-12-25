@@ -29,7 +29,8 @@
 	}
 </script>
 
-<div class="loupe-place-row" role="group" aria-label={t('loupe.place.clear', language)}>
+<!-- No group name: each button names itself, and the row once took Clear's name for all three. -->
+<div class="loupe-place-row">
 	<button
 		type="button"
 		class="loupe-place-pill"

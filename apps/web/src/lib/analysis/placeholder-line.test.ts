@@ -9,7 +9,8 @@
  */
 import { describe, expect, it } from 'vitest';
 import type { AnalyzedScore } from '@ilya/score-parser';
-import { placeholderCommentSentence, placeholderLine, placeholderVowels, vowelList } from './placeholder-line';
+import { placeholderCommentSentence, placeholderLine, placeholderVowels } from './placeholder-line';
+import { vowelList } from '$lib/phrasing';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
 
 const analysed = (events: Array<[string, boolean]>): AnalyzedScore =>

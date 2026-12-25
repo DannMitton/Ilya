@@ -37,10 +37,8 @@ export interface CaptureHandlers {
 	/**
 	 * Extraction complete. CalibratedFormant.reading already encodes the
 	 * captured or provisional outcome, which comes from the take's own evidence
-	 * alone. A divergent velar-i does not change it (the divergence pass
-	 * describes and never demotes, `divergence.ts`), so the UI needs no
-	 * separate isDivergent flag; the §9 batch boundary keeps isDivergent
-	 * internally.
+	 * alone. A velar-i far from where [i] and [u] place it does not change it
+	 * (Dann 2026-11-13).
 	 */
 	onComplete(formant: CalibratedFormant): void;
 	onError(error: CaptureError): void;

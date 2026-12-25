@@ -12,6 +12,7 @@ import type {
   EngineConfig,
 } from '@ilya/phonology';
 import type { DisplayLogEntry } from '@ilya/blurb';
+import type { UserStressSource } from './stress-source';
 import type { GlossLanguage, DictionaryEntry } from '@ilya/dictionary';
 
 // ── User overrides ───────────────────────────────────────────────
@@ -19,14 +20,14 @@ import type { GlossLanguage, DictionaryEntry } from '@ilya/dictionary';
 /** User stress override for a specific word (keyed by "lineIndex-wordIndex"). */
 export interface UserStressOverride {
   stressIndex: number;
-  stressSource: 'user-dictionary' | 'user-composer' | 'user-override';
+  stressSource: UserStressSource;
   /** True when a clitic has been silently promoted to independent word status. */
   promotedFromClitic?: boolean;
 }
 
 /** Character-level ё toggle (keyed by "lineIndex-wordIndex-charIndex"). */
 export interface YoToggle {
-  source: 'user-dictionary' | 'user-composer' | 'user-override';
+  source: UserStressSource;
   /** The letter the singer chose. Absent on marks saved before lane 186, which only say "switched". */
   to?: 'е' | 'ё';
 }
@@ -66,7 +67,7 @@ export interface WordStackData {
   syntacticBreak?: boolean;
   /** Stress index (0-based syllable). -1 = clitic, -2 = unknown. */
   stressIndex: number;
-  /** Where stress came from: dictionary, supplement, yo-rule, yo-restored, inferred. */
+  /** Where stress came from: one of `STRESS_SOURCES` (`stress-source.ts`). */
   stressSource: string;
   /** Cyrillic with combining acute on stressed vowel. */
   stressedCyrillic: string;
@@ -124,8 +125,6 @@ export interface WordStackData {
   isVowellessClitic: boolean;
   /** True if word contains ё. */
   hasYo: boolean;
-  /** True if word is о used as interjection (not preposition). */
-  isOInterjection: boolean;
 
   /** Right boundary type: hard, soft, clitic. */
   rightBoundary: string | null;

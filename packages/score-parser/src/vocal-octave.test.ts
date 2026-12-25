@@ -6,7 +6,7 @@
  */
 
 import { describe, expect, it } from 'vitest';
-import { pitchToMidi } from './overlay-engine';
+import { pitchToMidi } from './pitch';
 import { resolveVocalReadingOctave, shiftVocalOctave } from './vocal-octave';
 import type { Clef, ParsedScore, Pitch, VocalLineEvent } from './types';
 

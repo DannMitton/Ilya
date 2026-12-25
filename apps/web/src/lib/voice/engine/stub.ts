@@ -19,6 +19,7 @@
  * file is evidence of anything.
  */
 
+import { SWEEP_MS } from './clock';
 import type { CaptureSession, CaptureHandlers, PrimeHandlers, ReadinessHandlers } from './session';
 import type { Vowel, VoiceType, CalibratedFormant } from './types';
 import {
@@ -65,8 +66,7 @@ function stubFormant(vowel: Vowel, outcome: Exclude<StubOutcome, 'error-no-audio
 	}
 	if (outcome === 'provisional-divergent') {
 		// A scripted state the engine no longer produces: a divergent velar-i
-		// used to resolve to provisional, and since lane 64 it does not (the
-		// divergence pass describes only). The stub keeps it as [ɨ]'s default
+		// used to resolve to provisional, and since lane 64 it does not. The stub keeps it as [ɨ]'s default
 		// so the screens that show a Provisional reading still have one to show.
 		return { ...base, reading: 'provisional' };
 	}
@@ -157,7 +157,7 @@ export class StubCaptureSession implements CaptureSession {
 		this.active = true;
 
 		const stableDelay = 500 + Math.random() * 500; // 500 to 1000 ms to stable fry
-		const completeDelay = stableDelay + 3000; // plus the fixed 3.0 s sweep
+		const completeDelay = stableDelay + SWEEP_MS; // plus the fixed sweep
 		const outcome = this.outcomeFor?.(vowel) ?? this.forced ?? defaultOutcome(vowel);
 
 		this.timers.push(

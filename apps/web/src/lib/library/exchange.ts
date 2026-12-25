@@ -148,7 +148,7 @@ export async function exportBinder(deps: ExportDeps): Promise<ExportResult> {
 		// song, so it wears the library's name even when the library is one song.
 		const fileName =
 			songs.length === 1 && !carriesSettings
-				? binderFileName(songs[0].name, deps.today)
+				? binderFileName(songs[0].name, deps.today, deps.untitled)
 				: binderFileName(libraryBinderName(deps.today), deps.today);
 		return { ok: true, bytes, fileName, songs: songs.length, unread };
 	} catch {

@@ -7,7 +7,7 @@ beforeAll(() => { loadRealDictionary(); }, 120_000);
 /** Library lines, each read through the whole pipeline: is the «о» marked «|о|» the exclamation, and what does it say? */
 const read = (line: string, at: number) => {
 	const w = processText(line)[0].words[at];
-	return [w.isOInterjection, w.isProclitic, w.gloss];
+	return [w.isProclitic, w.gloss];
 };
 
 describe('«о»: the preposition or the exclamation', () => {
@@ -22,14 +22,14 @@ describe('«о»: the preposition or the exclamation', () => {
 		['Память о солнце в сердце', 1],
 		['Но о Марии ты молчал…', 1],
 	])('%s is "about"', (line, at) => {
-		expect(read(line, at)).toEqual([false, true, 'about']);
+		expect(read(line, at)).toEqual([true, 'about']);
 	});
 	it.each([
 		['О сырую землю.', 0],
 		['волна бьётся о берег', 2],
 		['О скалы грозные дробятся с рёвом волны', 0],
 	])('%s is "against"', (line, at) => {
-		expect(read(line, at)).toEqual([false, true, 'against']);
+		expect(read(line, at)).toEqual([true, 'against']);
 	});
 	it.each([
 		['О милый мой! не утаю,', 0],
@@ -45,6 +45,6 @@ describe('«о»: the preposition or the exclamation', () => {
 		['Венчаемая о нежность!', 1],
 		['слаб, о сжалься надо мной!', 1],
 	])('%s is the exclamation', (line, at) => {
-		expect(read(line, at)).toEqual([true, false, 'oh, O']);
+		expect(read(line, at)).toEqual([false, 'oh, O']);
 	});
 });

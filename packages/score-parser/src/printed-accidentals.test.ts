@@ -53,10 +53,21 @@ describe('the parser keeps what the voice part prints (step 2)', () => {
 		expect(print['m0-1-2']).toEqual({ alter: -2, parens: false });
 		expect(print['m1-0-1']).toEqual({ alter: 0, parens: false }); // cautionary="yes" changes nothing drawn
 		expect(print['m1-1-4']).toEqual({ alter: 0, parens: true });
-		expect(print['m1-1-2']).toBe('none'); // natural-sharp
+		expect(print['m1-1-2']).toEqual({ alter: 1, parens: false }); // natural-sharp: the older cancelling form of a sharp
 		expect(print['m1-3-4']).toBe('none'); // no <accidental>: no sign, not an explicit natural
 		expect(print['m2-3-4']).toBe('none'); // print-object="no"
-		expect(warnings.filter((w) => w.message.includes("'natural-sharp'"))).toHaveLength(1);
+		expect(warnings.filter((w) => w.message.startsWith('Accidental'))).toEqual([]);
+	});
+
+	it.each([['sharp-sharp', 2], ['double-flat', -2], ['natural-flat', -1]])('reads %s as the sign it stands for', async (value, alter) => {
+		const { score } = await parseText(FIXTURE.replace('>natural-sharp<', `>${value}<`));
+		expect(score.vocalLine.find((e) => e.id === 'm1-1-2')!.accidentalDisplay?.print).toEqual({ alter, parens: false });
+	});
+
+	it('reads a sign it cannot draw as none, with a warning', async () => {
+		const { score, warnings } = await parseText(FIXTURE.replace('>natural-sharp<', '>quarter-sharp<'));
+		expect(score.vocalLine.find((e) => e.id === 'm1-1-2')!.accidentalDisplay?.print).toBe('none');
+		expect(warnings.filter((w) => w.message.includes("'quarter-sharp'"))).toHaveLength(1);
 	});
 
 	it('marks no note where the part prints no sign at all (a scan, the Tchaikovsky fixture)', async () => {
@@ -78,7 +89,7 @@ describe('MELODY draws what the part prints (step 3, done-when 2)', () => {
 			'm0-3-4': ['accidentalDoubleFlat'], // a redundant double flat, as printed
 			'm1-0-1': ['accidentalNatural'], // cautionary printed bare: bare, no parenthesis of either kind
 			'm1-1-4': ['accidentalNaturalParens'], // a parenthesized sign, one glyph
-			'm1-1-2': ['accidentalSharp'], // natural-sharp read as no sign: the rule's required sharp
+			'm1-1-2': ['accidentalSharp'], // natural-sharp: a sharp
 			'm2-1-8': ['accidentalNatural'], // `<accidental>natural</accidental>` on an unaltered D; the D beside it draws nothing
 			'm2-1-4': ['accidentalSharp'],
 			'm2-1-2': ['accidentalSharp'],

@@ -15,10 +15,9 @@ import { describe, expect, it } from 'vitest';
 import {
   analyzeScore,
   scoreContentId,
-  pitchToHz,
-  hzToPitch,
   type VowelResolver,
 } from './overlay-engine';
+import { hzToPitch, pitchToHz } from './pitch';
 import type {
   Fraction,
   Measure,
@@ -173,6 +172,19 @@ describe('overlay engine: analyzeScore', () => {
     expect(a.calibrationSnapshot.fR1.a).toBe(600);
     expect(a.calibrationSnapshot.passaggio?.primo.octave).toBe(3);
   });
+
+  it('copies every field of the profile, where each value came from and the intake among them (N204-b-D9)', () => {
+    const full: VoiceProfileSnapshot = {
+      ...profile, fR2: { a: 1100 }, fR1Source: { a: 'sung' }, fR2Source: { a: 'surrogate' },
+      intake: { top: 4, topics: { low: false } }, label: 'bass',
+    };
+    const a = analyzeScore(fixture, full, bySyllable);
+    expect(a.calibrationSnapshot).toEqual(full);
+    full.fR1Source!.a = 'derived';
+    full.intake!.topics!.low = true;
+    expect(a.calibrationSnapshot.fR1Source?.a).toBe('sung');
+    expect(a.calibrationSnapshot.intake?.topics?.low).toBe(false);
+  });
 });
 
 describe('overlay engine: melisma carries the sustained vowel', () => {
@@ -299,5 +311,24 @@ describe('overlay engine: [o] cover exposure (sustainedCeilingExposure)', () => 
     const a = analyze(fermata(note('x', P('E', 4), 'o')), noRange);
     expect(a.sustainedCeilingExposure).toBeUndefined();
     expect('sustainedCeilingExposure' in a).toBe(false);
+  });
+});
+
+describe('overlay engine: a tied note at the ceiling (N204-b-D6)', () => {
+  it('counts as one long note, on both sides of the barline', () => {
+    const E4: Pitch = { step: 'E', octave: 4, alter: 0 };
+    const half = { base: 'half' as const, dots: 0, fraction: { numerator: 1, denominator: 2 } };
+    const voice: VoiceProfileSnapshot = { fR1: { o: 451 }, range: { lowest: { step: 'E', octave: 2, alter: 0 }, highest: E4 } };
+    const exposed = (tied: boolean) => {
+      const score = buildScore([
+        { ...note('a', E4, 'o'), duration: half, ...(tied ? { tied: { type: 'start' as const } } : {}) },
+        { ...note('b', E4), duration: half, ...(tied ? { tied: { type: 'stop' as const } } : {}) },
+      ]);
+      score.tempoMarkings = [{ measureIndex: 0, rhythmicPosition: { fraction: { numerator: 0, denominator: 1 } }, bpm: 80, beatUnit: 'quarter', beatUnitDots: 0 }];
+      const { events } = analyzeScore(score, voice, () => 'o');
+      return [events.a.sustainedCeilingExposure, events.b.sustainedCeilingExposure];
+    };
+    expect(exposed(true)).toEqual([true, true]);
+    expect(exposed(false)).toEqual([false, false]);
   });
 });

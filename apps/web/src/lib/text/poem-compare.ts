@@ -33,6 +33,7 @@
  * unmatched on both sides, and a reordered passage shows as both, which is
  * the truth of it.
  */
+import { glossAnchorForm } from './gloss-survival';
 import { modernisePreReform, oldEndingCandidates } from '@ilya/dictionary';
 import { WORD_TOKEN } from './break-glue';
 
@@ -87,9 +88,10 @@ const MAX_CELLS = 4_000_000;
 const EDGE = /^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu;
 
 export function fold(word: string): string {
-	const stripped = word.replace(EDGE, '').replace(/[-‐‑]/g, '').toLowerCase().replace(/ё/g, 'е');
+	const stripped = glossAnchorForm(word.replace(EDGE, '').replace(/[-‐‑]/g, ''));
 	if (stripped === '') return '';
-	return modernisePreReform(stripped)?.toLowerCase().replace(/ё/g, 'е') ?? stripped;
+	const modern = modernisePreReform(stripped);
+	return modern == null ? stripped : glossAnchorForm(modern);
 }
 
 /** The old genitive endings' modern spellings, folded. */

@@ -383,7 +383,8 @@
 	/* ── N.94: the chosen key, in the document's label ink ─── */
 
 	.header-note .ipa {
-		font-family: var(--font-sans);
+		/* The staff's own vowel face, as the blank page sets the same vowel (`BlankState.svelte`). */
+		font-family: 'IPA Vowel Sans', var(--font-sans);
 	}
 
 	.header-note {

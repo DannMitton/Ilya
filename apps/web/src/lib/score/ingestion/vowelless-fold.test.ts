@@ -151,3 +151,34 @@ describe('foldVowelessSyllables: dividing the tokens of two vowels or more', () 
 		expect(out.verses[0].undivided).toHaveLength(1);
 	});
 });
+
+describe('an empty note stops the cascade (N204-f-D-delta1)', () => {
+	const empty = (id: string, extra: Record<string, unknown> = {}) => ({ ...note(id), ...extra }) as VocalLineEvent;
+	it('takes the divided syllable, and nothing after it moves', () => {
+		const out = foldVowelessSyllables(scoreOf(note('a', syl('моя')), empty('b'), note('c', syl('дом')), note('d', syl('сад'))));
+		expect(texts(out.score)).toEqual(['мо', 'я', 'дом', 'сад']);
+		expect(out.verses[0].overflow).toEqual([]);
+		expect(out.score.vocalLine.map((e) => e.syllable?.type)).toEqual(['start', 'end', 'whole', 'whole']);
+	});
+	it('stops it further on, where the next notes have words', () => {
+		const out = foldVowelessSyllables(scoreOf(note('a', syl('моя')), note('b', syl('дом')), empty('c'), note('d', syl('сад'))));
+		expect(texts(out.score)).toEqual(['мо', 'я', 'дом', 'сад']);
+	});
+	it('is not a note that a tie or an extender holds, nor one before the word', () => {
+		const tied = foldVowelessSyllables(scoreOf({ ...note('a', syl('моя')), tied: { type: 'start' } } as VocalLineEvent, empty('b', { tied: { type: 'stop' } }), note('c', syl('дом'))));
+		expect(texts(tied.score)).toEqual(['мо', null, 'я']);
+		const extended = foldVowelessSyllables(scoreOf(note('a', syl('моя')), empty('b'), note('c', syl('дом'))), new Set(['b']));
+		expect(texts(extended.score)).toEqual(['мо', null, 'я']);
+		const before = foldVowelessSyllables(scoreOf(empty('z'), note('a', syl('моя')), note('b', syl('дом'))));
+		expect(texts(before.score)).toEqual([null, 'мо', 'я']);
+	});
+	it('is given only the syllables with no note of their own', () => {
+		const out = foldVowelessSyllables(scoreOf(note('a', syl('моя')), empty('b'), empty('c'), note('d', syl('дом'))));
+		expect(texts(out.score)).toEqual(['мо', 'я', null, 'дом']);
+	});
+	it('in one verse leaves the other verse of the note as it was', () => {
+		const two = (one: string | null, other: string) => ({ ...syl(one ?? other), verseNumber: one ? 1 : 2, versesInfo: [...(one ? [{ verseNumber: 1, text: one, type: 'whole' }] : []), { verseNumber: 2, text: other, type: 'whole' }] }) as SyllableInfo;
+		const out = foldVowelessSyllables(scoreOf(note('a', two('моя', 'лес')), note('b', two(null, 'сон')), note('c', two('дом', 'день'))));
+		expect(out.score.vocalLine.map((e) => e.syllable?.versesInfo?.map((v) => `${v.verseNumber}${v.text}`).join(' '))).toEqual(['1мо 2лес', '1я 2сон', '1дом 2день']);
+	});
+});

@@ -26,6 +26,7 @@
 	 * moments here are the marks the score page draws.
 	 */
 	import { flushSync, tick, untrack } from 'svelte';
+	import { fillMarks } from '$lib/phrasing';
 	import TitleHeader from '$lib/components/Paper/TitleHeader.svelte';
 	import RunningHeader from '$lib/components/Paper/RunningHeader.svelte';
 	import PageFooter from '$lib/components/Paper/PageFooter.svelte';
@@ -41,7 +42,7 @@
 	import { type Vowel, type CalibratedFormant, type VoiceCharacteristics } from '$lib/voice/engine/types';
 	import type { IngestedScore } from '$lib/score/ingestion/ingest';
 	import {
-		analyzeScore,
+		barNumberOf, analyzeScore,
 		noteConditions,
 		keyAfterTransposition,
 		pitchToMidi,
@@ -60,17 +61,10 @@
 	import { sungReading, sungWatchList, verseBars } from '$lib/analysis/sung-reading';
 	import { placeholderLine, placeholderVowels } from '$lib/analysis/placeholder-line';
 	import { pitchName } from '$lib/voice/note-picker';
-	import {
-		buildInsights,
-		formatSeconds,
-		formatSecondsFine,
-		formatTempo,
-		secondsPerQuaver,
-		verdictLine,
-		printsNoFindingsLine,
-		type PhonationSection,
-		type SungKey,
-	} from '$lib/insights/insights';
+	import { buildInsights, type SungKey } from '$lib/insights/insights';
+	import { formatSeconds, formatSecondsFine, secondsPerQuaver } from '$lib/insights/seconds';
+	import { verdictLine, printsNoFindingsLine } from '$lib/insights/verdict';
+	import type { PhonationSection } from '$lib/insights/phonation-section';
 	import { cycleDoseSplit } from '$lib/insights/singing-measures';
 	import { firstOutsideRange, longestAboveSecondo, vowelTurns } from '$lib/insights/singer-page';
 	import { suggestKeys } from '$lib/insights/key-suggest';
@@ -219,7 +213,7 @@
 	/* Lane 120: the comments and the acoustic-event notes are chosen together (`acoustic-event-page.ts`): one cue per place, and the event notes share the budget. */
 	const commentRun = $derived(
 		commentNotes && analysisScore
-			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, score: analysisScore, language, barOf: (k) => verses.tag(analysisScore.measures[k]?.number || String(k + 1), k), placeholders, generic: adapted.generic, keep: (c) => !c.treble && speaks(c) })
+			? commentsWithEvents({ notes: commentNotes, profile: adapted.snapshot, intake, voiceType: voiceType?.voiceType, score: analysisScore, language, barOf: (k) => verses.tag(barNumberOf(analysisScore, k), k), placeholders, generic: adapted.generic, keep: (c) => !c.treble && speaks(c) })
 			: null,
 	);
 	const commentSelection = $derived(commentRun?.selection ?? null);
@@ -242,14 +236,14 @@
 	});
 
 	function commentTag(r: RenderedComment): string {
-		return [T('loupe.measureTagShort').replace('%m', commentBar(r)), commentPitch(r)].filter(Boolean).join(' · ');
+		return [fillMarks(T('loupe.measureTagShort'), { m: commentBar(r) }), commentPitch(r)].filter(Boolean).join(' · ');
 	}
 
 	const commentPitch = (r: RenderedComment): string => { const p = analysisScore?.vocalLine.find((e) => e.id === r.comment.eventId)?.pitch; return p ? P(p) : ''; };
 
 	/** The printed bar a comment sits in. */
 	function commentBar(r: RenderedComment): string {
-		return verses.tag(analysisScore?.measures[r.comment.measureIndex]?.number || String(r.comment.measureIndex + 1), r.comment.measureIndex);
+		return verses.tag(barNumberOf(analysisScore, r.comment.measureIndex), r.comment.measureIndex);
 	}
 
 	// ── The identity head (composed in `identity.ts`, voice type slice A) ──
@@ -280,7 +274,7 @@
 	const P = (p: Pitch) => pitchName(p, language);
 
 	/* The phonation sentence, by where the tempo came from (`phonation-headline.ts`, row 48). */
-	const headlineOf = (ph: PhonationSection): string => phonationHeadline(ph, { language, T, fill, formatSeconds, formatTempo });
+	const headlineOf = (ph: PhonationSection): string => phonationHeadline(ph, { language, T, fill, formatSeconds });
 
 	// ── The range offer (N.164) ────────────────────────────────────────
 	/* Read once per mount; the decline holds for every song and every reload. */

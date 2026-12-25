@@ -28,14 +28,13 @@ import {
 	systemHead,
 	renderAnalyzedStaff,
 	layoutColumns,
-	tacetRuns,
 	type StaffRenderOptions,
 } from './staff-renderer';
-import { unitEnd } from './tacet-run';
+import { tacetRuns, unitEnd } from './tacet-run';
 import { keepGraceNotes } from './grace';
 import { keyDeclaredAt, outgoingKeyAfter } from './accidental-carry';
 import { chooseClef } from './clef-select';
-import { slurEndsAcross, slursThrough } from './printed-marks';
+import { slurEndsAcross, slursThrough, tiesAcross } from './printed-marks';
 import type { SystemSeam } from './render-seam';
 
 export interface PageLayoutOptions extends StaffRenderOptions {
@@ -259,6 +258,8 @@ export function renderSystemSlice(
     printedSlurs: parsed.carriesPrintedSlurs === true,
     slurAcross: slurEndsAcross(parsed, fromMeasure, toMeasure),
     slurThrough: slursThrough(parsed, fromMeasure, toMeasure),
+    // A system draws its half of a tie over a line break; the Loupe's one bar has its own run-on.
+    ...(extra.courtesy !== false ? { tieAcross: tiesAcross(parsed, fromMeasure, toMeasure) } : {}),
     ...(extra.targetWidth !== undefined ? { targetWidth: extra.targetWidth } : {}),
   });
 }

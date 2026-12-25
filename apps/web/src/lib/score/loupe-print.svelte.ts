@@ -14,6 +14,7 @@
  * Session state only. Nothing here is stored.
  */
 import { t, type Language } from '$lib/i18n';
+import { fill, fillMarks } from '$lib/phrasing';
 import { measurePage, renderScanPage } from '$lib/omr/band-strip';
 import { placeBar, type KeptSystem, type Placement } from '$lib/omr/kept-bands';
 
@@ -119,12 +120,12 @@ export class LoupePrint {
 	tagFor(label: string | null, language: Language): string | null {
 		if (label === null) return null;
 		const at = this.position(Number.parseInt(this.readingLabelOf(label) ?? label, 10));
-		return at ? t('loupe.measureTagCheck', language).replace('%m', label).replace('%s', String(at.index)).replace('%t', String(at.total)) : null;
+		return at ? fillMarks(t('loupe.measureTagCheck', language), { m: label, s: at.index, t: at.total }) : null;
 	}
 
 	/** The alt text of the strip: what it is, and no pretence to read it. */
 	altFor(bar: number, language: Language): string {
-		return t('loupe.printAlt', language).replace('{bar}', String(bar));
+		return fill(t('loupe.printAlt', language), { bar });
 	}
 
 	/** The bar's page and where to open it, from the stored scan; the page is made once and kept for the session. Null where there is none to show. */
@@ -211,19 +212,14 @@ export function apertureScale(strip: Pick<PrintStrip, 'width' | 'spacePx' | 'foc
 }
 
 /**
- * The first sung note of a song bar, as the page names it: the measure whose number is the bar, else the bar-th measure; null where none.
- *
- * LANE A STEP 8 IS BLOCKED HERE, and this is left as it was. A bar of rests has events with ids (`type: 'rest'`), and `setCursor` DOES hold the
- * measure on a rest's id (`correction-verbs.svelte.ts:167-169`, `+page.svelte:1052-1053`). But the Loupe draws nothing for it: `heldMeasureReads`
- * keeps only non-rest ids (`held-measure.ts:9`, `:26`), the Loupe sets `frame = null` when `ownIds` is empty (`Loupe.svelte:508-511`), and it renders
- * only `{#if open && frame}` (`Loupe.svelte:2279`), while the page still raises `loupe-up` and blocks gestures on `loupeOpen` alone (`+page.svelte:4287`,
- * `:3887`). Returning a rest's id here would raise a Loupe-shaped nothing. Teaching the Loupe to draw a bar of rests is not this lane's.
- * `e2e/loupe-rest-bars.test.ts` holds the intended assertions, `fixme`, with the measurement.
+ * Where the Loupe stands to open a song bar, as the page names it: the bar's first sung note, or its first rest where it has none. The bar is
+ * the measure whose number it is, else the bar-th measure; null where there is no such measure, or it holds nothing.
  */
 export function firstNoteOfBar(measures: readonly { index: number; number: string }[], line: readonly { id: string; type: string; measureIndex: number }[], bar: number): string | null {
 	const measure = measures.find((m) => m.number.trim() === String(bar)) ?? measures.find((m) => m.index === bar - 1);
 	if (!measure) return null;
-	return line.find((ev) => ev.type !== 'rest' && ev.measureIndex === measure.index)?.id ?? null;
+	const own = line.filter((ev) => ev.measureIndex === measure.index);
+	return (own.find((ev) => ev.type !== 'rest') ?? own[0])?.id ?? null;
 }
 
 /** The bars of a song in the numbers the print carries, in order: a measure's own number, else its place (a pickup is `'0'` or `''`, `types.ts`). Each bar once. */

@@ -86,6 +86,7 @@
  * and resolve both vowels onto the one note; that is not built here.
  */
 
+import { NBSP } from '$lib/text/break-glue';
 import { VOWEL_LETTER as CYRILLIC_VOWEL } from '@ilya/dictionary';
 import { processText } from '$lib/pipeline';
 import { openSyllabify } from '$lib/syllable-utils';
@@ -103,7 +104,7 @@ const STRESS_MARK = 'ˈ';
 import type { SyllableData } from '@ilya/phonology';
 import type { LineData, WordStackData } from '$lib/types';
 import type { ParsedScore, VocalLineEvent, VowelResolver } from '@ilya/score-parser';
-import { vowelResolverAbstentions } from '@ilya/score-parser';
+import { verseEntryOf, vowelResolverAbstentions } from '@ilya/score-parser';
 
 /** The ten Russian sung vowels (engine/types.ts `Vowel`), as a lookup set. */
 const TEN_VOWELS: ReadonlySet<string> = new Set([
@@ -245,13 +246,7 @@ function verseSyllableOf(
 	ev: VocalLineEvent,
 	verseNumber: number
 ): { text: string; type: 'whole' | 'start' | 'middle' | 'end' } | undefined {
-	const syl = ev.syllable;
-	if (!syl) return undefined;
-	if (syl.versesInfo && syl.versesInfo.length > 0) {
-		const entry = syl.versesInfo.find((v) => v.verseNumber === verseNumber);
-		return entry ? { text: entry.text, type: entry.type } : undefined;
-	}
-	return syl.verseNumber === verseNumber ? { text: syl.text, type: syl.type } : undefined;
+	return verseEntryOf(ev.syllable, verseNumber);
 }
 
 /** Reconstruct the selected verse's words and their per-nucleus event slots. */
@@ -362,8 +357,6 @@ export function collectScoreWords(parsed: ParsedScore, verseNumber: number): Sco
 	const carried = verseNumber === 1 ? (parsed as ScoreWithUnseatedWords).unseatedWords : undefined;
 	return carried && carried.length > 0 ? withCarried(words, carried) : words;
 }
-
-const NBSP = '\u00a0';
 
 /**
  * The reading's words with the carried words among them. A carried word's `at` is the number of words that stand before it, where each

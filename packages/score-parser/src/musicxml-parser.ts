@@ -78,10 +78,16 @@ import type {
 	WorkMetadata,
 } from './types';
 import { adoptPickupMeter } from './pickup';
+import { accountForLength, assignWordContexts, chooseVocalPart, keepVerses, syllableId } from './parser-core';
+import { addFrac, frac, fracCompare, subFrac, ZERO } from './fraction';
+import { isNoteBase, NOTE_VALUES } from './note-values';
+import { isStep } from './pitch';
+import { READ_SCAN_ORIGIN } from './printed-marks';
 import { isUnprinted, pairSlurs, printedNumber, readNoteNotations, readPrintedAccidental, unmarkUnprintedPart, unprintedNotesWarning } from './notations';
 import { markDoubleBars } from './barline-style';
 import { extendHoldsLine, extenderNotes } from './extender-span';
 import { graceField, keepGrace, type RawGrace } from './grace';
+import { freeEventId } from './event-id';
 
 // ── Minimal DOM surface the parser reads ───────────────────────────
 
@@ -195,55 +201,12 @@ function directionHasPrintedJumpMark(direction: XmlEl): boolean {
 	return false;
 }
 
-// ── Exact rational arithmetic (mirrors mnx-parser.ts) ──────────────
-
-function gcd(a: number, b: number): number {
-	let x = Math.abs(a);
-	let y = Math.abs(b);
-	while (y !== 0) {
-		const t = y;
-		y = x % y;
-		x = t;
-	}
-	return x === 0 ? 1 : x;
-}
-function frac(numerator: number, denominator: number): Fraction {
-	if (denominator === 0) return { numerator: 0, denominator: 1 };
-	const g = gcd(numerator, denominator);
-	const sign = denominator < 0 ? -1 : 1;
-	return { numerator: (sign * numerator) / g, denominator: (sign * denominator) / g };
-}
-function addFrac(a: Fraction, b: Fraction): Fraction {
-	return frac(a.numerator * b.denominator + b.numerator * a.denominator, a.denominator * b.denominator);
-}
-function subFrac(a: Fraction, b: Fraction): Fraction {
-	return frac(a.numerator * b.denominator - b.numerator * a.denominator, a.denominator * b.denominator);
-}
-function fracCompare(a: Fraction, b: Fraction): number {
-	return a.numerator * b.denominator - b.numerator * a.denominator;
-}
-const ZERO: Fraction = { numerator: 0, denominator: 1 };
-
-const BASE_VALUES: Record<NoteBase, Fraction> = {
-	breve: { numerator: 2, denominator: 1 },
-	whole: { numerator: 1, denominator: 1 },
-	half: { numerator: 1, denominator: 2 },
-	quarter: { numerator: 1, denominator: 4 },
-	eighth: { numerator: 1, denominator: 8 },
-	'16th': { numerator: 1, denominator: 16 },
-	'32nd': { numerator: 1, denominator: 32 },
-	'64th': { numerator: 1, denominator: 64 },
-	'128th': { numerator: 1, denominator: 128 },
-};
-function isNoteBase(x: unknown): x is NoteBase {
-	return typeof x === 'string' && x in BASE_VALUES;
-}
 /** Nearest note base for a sounding fraction, when `<type>` is absent. */
 function baseFromFraction(f: Fraction): NoteBase {
 	let best: NoteBase = 'quarter';
 	let bestDiff = Infinity;
-	for (const b of Object.keys(BASE_VALUES) as NoteBase[]) {
-		const bf = BASE_VALUES[b];
+	for (const b of Object.keys(NOTE_VALUES) as NoteBase[]) {
+		const bf = NOTE_VALUES[b];
 		const diff = Math.abs(bf.numerator / bf.denominator - f.numerator / f.denominator);
 		if (diff < bestDiff) {
 			bestDiff = diff;
@@ -251,19 +214,6 @@ function baseFromFraction(f: Fraction): NoteBase {
 		}
 	}
 	return best;
-}
-
-const PITCH_STEPS = new Set(['A', 'B', 'C', 'D', 'E', 'F', 'G']);
-
-function syllableId(): string {
-	try {
-		if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
-			return crypto.randomUUID();
-		}
-	} catch {
-		// fall through
-	}
-	return `syl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
 function pitchKey(p: Pitch): string {
@@ -308,12 +258,12 @@ export class MusicXmlScoreParser implements ScoreParser {
 			return fail('invalid-musicxml', 'No <score-partwise> root found.');
 		}
 
-		// MusicXML version (attribute on the root). Newer than tested → warn, parse on.
+		// MusicXML version (attribute on the root). Older than tested → warn, parse on.
 		const version = scorePartwise.getAttribute('version');
 		if (version && /^(\d+)/.test(version) && parseInt(version, 10) < 3) {
 			warnings.push({
 				code: 'musicxml-pre-3-1-feature',
-				message: `MusicXML version ${version} predates 3.1; parsing the stable subset.`,
+				message: `MusicXML version ${version} predates 3.0; parsing the stable subset.`,
 			});
 		}
 
@@ -323,23 +273,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 		}
 
 		// 2. Vocal-part identification: the first part whose notes carry lyrics.
-		const lyricParts: number[] = [];
-		for (let i = 0; i < parts.length; i++) {
-			if (descendants(parts[i], 'lyric').length > 0) lyricParts.push(i);
-		}
-		let vocalIndex: number;
-		if (lyricParts.length === 0) {
-			vocalIndex = 0;
-			warnings.push({ code: 'no-lyrics-found', message: 'No part carries lyrics; using the first part as the vocal line.' });
-		} else {
-			vocalIndex = lyricParts[0];
-			if (lyricParts.length > 1) {
-				warnings.push({
-					code: 'multiple-vocal-parts',
-					message: `${lyricParts.length} parts carry lyrics; using the first (index ${vocalIndex}).`,
-				});
-			}
-		}
+		const vocalIndex = chooseVocalPart(parts.map((p) => descendants(p, 'lyric').length > 0), warnings);
 		const vocalPart = parts[vocalIndex];
 		const partId = vocalPart.getAttribute('id') ?? `P${vocalIndex + 1}`;
 		const partName = resolvePartName(scorePartwise, partId) ?? partId;
@@ -601,19 +535,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 				...(measureEnding ? { ending: measureEnding } : {}),
 				...(measureJump ? { jump: measureJump } : {}),
 			};
-			// Pickup / mismatch accounting.
-			const cmp = fracCompare(cursor, expected);
-			if (cmp !== 0 && cursor.numerator > 0) {
-				if (mi === 0 && cmp < 0) {
-					measure.isPickup = true;
-				} else {
-					warnings.push({
-						code: 'measure-duration-mismatch',
-						message: `Measure ${mi} content lasts ${cursor.numerator}/${cursor.denominator} whole notes against an expected ${expected.numerator}/${expected.denominator}.`,
-						location: { measureIndex: mi, partId },
-					});
-				}
-			}
+			accountForLength(measure, mi, cursor, partId, warnings);
 			measures.push(measure);
 		}
 
@@ -650,7 +572,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 		const carriesPrintedSlurs = pairSlurs(vocalLine, warnings);
 
 		// 6. wordContext per verse (mirrors the MNX pass).
-		assignWordContexts(vocalLine, warnings); unmarkUnprintedPart(vocalLine); // A7: a part that prints no sign keeps no mark
+		assignWordContexts(vocalLine, warnings); unmarkUnprintedPart(vocalLine, graces); // A7: a part that prints no sign keeps no mark
 
 		// 7. Provenance and work metadata (§A.6/§A.16).
 		const software = readSoftware(scorePartwise);
@@ -725,10 +647,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 		const soundingFraction = frac(durDivs, divisions * 4);
 		if (isUnprinted(note)) return addFrac(cursor, soundingFraction); // lane 125 step 1: hidden or cue, it takes its time and adds no event
 		const position = frac(cursor.numerator, cursor.denominator);
-		// N.97b: a supplied `<note id>` wins; the cursor id is the fallback, as every source without ids has always produced.
-		const cursorId = `m${measureIndex}-${position.numerator}-${position.denominator}`;
-		const suppliedId = ctx.honourSuppliedIds ? note.getAttribute('id') : null;
-		const eventId = suppliedId !== null && suppliedId.length > 0 ? suppliedId : cursorId;
+		const eventId = freeEventId(measureIndex, position, ctx.honourSuppliedIds ? note.getAttribute('id') : null, ctx.vocalLine);
 
 		const isRest = !!firstChild(note, 'rest');
 
@@ -758,7 +677,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 			const step = pitchEl ? childText(pitchEl, 'step') : '';
 			const octaveText = pitchEl ? childText(pitchEl, 'octave') : '';
 			const octave = parseInt(octaveText, 10);
-			if (!pitchEl || !PITCH_STEPS.has(step) || !Number.isFinite(octave)) {
+			if (!pitchEl || !isStep(step) || !Number.isFinite(octave)) {
 				ctx.errors.push({ code: 'invalid-musicxml', message: 'Note without a readable <pitch>; event dropped.', location: { measureIndex, eventId }, fatal: false });
 				return addFrac(cursor, soundingFraction);
 			}
@@ -827,11 +746,7 @@ export class MusicXmlScoreParser implements ScoreParser {
 				};
 			}
 			if (primary) {
-				if (verseData.size > 1) {
-					const sorted = [...verseData.entries()].sort((a, b) => a[0] - b[0]);
-					primary.versesInfo = sorted.map(([verseNumber, d]) => ({ verseNumber, text: d.text, type: d.type }));
-					primary.verses = sorted.map(([, d]) => d.text);
-				}
+				keepVerses(primary, verseData);
 				syllable = primary;
 			}
 		}
@@ -1094,56 +1009,10 @@ function readWorkMetadata(scorePartwise: XmlEl): WorkMetadata | undefined {
 function resolveOrigin(
 	software: string,
 ): { origin: ParsedScore['source']['origin']; fidelity: ParsedScore['source']['fidelity'] } {
-	if (software.includes('homr')) return { origin: 'homr-musicxml-from-image', fidelity: 'medium' };
+	if (software.includes('homr')) return { origin: READ_SCAN_ORIGIN, fidelity: 'medium' };
 	if (software.includes('pdftomusic')) return { origin: 'pdftomusic-pro-musicxml-from-vector-pdf', fidelity: 'high' };
 	if (software.includes('musescore')) return { origin: 'musescore-cli-musicxml-from-mscz', fidelity: 'high' };
 	return { origin: 'musicxml-direct', fidelity: 'native' };
-}
-
-/**
- * The wordContext pass (identical logic to the MNX parser): per verse,
- * contiguous start/middle syllables buffer until the word's end syllable,
- * then the concatenation is assigned to every syllable in the word. `whole`
- * syllables are their own word.
- */
-function assignWordContexts(vocalLine: VocalLineEvent[], warnings: ParseWarning[]): void {
-	const open = new Map<number, SyllableInfo[]>();
-	const flush = (verse: number, malformed: boolean): void => {
-		const buffer = open.get(verse);
-		if (!buffer || buffer.length === 0) return;
-		const word = buffer.map((s) => s.text).join('');
-		for (const s of buffer) s.wordContext = word;
-		open.delete(verse);
-		if (malformed) {
-			warnings.push({
-				code: 'unrecognised-element',
-				message: `A lyric word in verse ${verse} was interrupted before its end syllable; context assigned from the partial word.`,
-			});
-		}
-	};
-	for (const event of vocalLine) {
-		const s = event.syllable;
-		if (!s) continue;
-		switch (s.type) {
-			case 'whole':
-				flush(s.verseNumber, true);
-				s.wordContext = s.text;
-				break;
-			case 'start':
-				flush(s.verseNumber, true);
-				open.set(s.verseNumber, [s]);
-				break;
-			case 'middle':
-			case 'end': {
-				const buffer = open.get(s.verseNumber);
-				if (buffer) buffer.push(s);
-				else open.set(s.verseNumber, [s]);
-				if (s.type === 'end') flush(s.verseNumber, false);
-				break;
-			}
-		}
-	}
-	for (const verse of [...open.keys()]) flush(verse, true);
 }
 
 function emptyScore(input: MusicXmlScoreInput): ParsedScore {

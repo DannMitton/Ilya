@@ -4,7 +4,7 @@
 	import { isModernVowelLetter } from '@ilya/dictionary';
 	import { applyNotationPreferences } from '@ilya/phonology';
 	import type { NotationPreferences } from '@ilya/phonology';
-	import { t, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
+	import { t, tv, type Language } from '$lib/i18n'; import { savedFlag, settle } from '$lib/components/Field/settle-field'; import SavedNote from '$lib/components/Field/SavedNote.svelte';
 	import { glossToWrite, type GlossEdit, type ResolvedGloss } from '$lib/text/gloss-edit'; import DictionaryEntries from './DictionaryEntries.svelte'; import MachineGlossLine from './MachineGlossLine.svelte'; import GlossSigil from '$lib/components/Paper/GlossSigil.svelte'; import { glossSigilFor } from '$lib/components/Paper/gloss-sigil'; import type { GlossaryStore } from '$lib/text/glossary.svelte'; import GlossOffer from './GlossOffer.svelte'; import ReportLink from '$lib/components/ReportLink.svelte'; import YoSigil from './YoSigil.svelte'; import { markRussian } from '$lib/russian-spans.js'; import ReadingBoxes, { type ReadingBox } from './ReadingBoxes.svelte';
 
 	import { openSyllabify, buildCharToSyllableMap, rebuildIpaFromSyllables, applySyllableOverride, computeBoundaries } from '$lib/syllable-utils'; import { geminateOnset, letterIpas, lettersOf, ribbonCells } from '$lib/geminate-letters';
@@ -81,7 +81,7 @@
 	// word the singer set aside still draws it, ticked (rhyme lane 49, Fable amendment 4).
 	const readingBoxes = $derived<ReadingBox[]>([
 		...(canSpotToggle ? [{ id: 'spot' as const, label: spotCheckboxLabel, checked: spotReconstituted, onchange: () => onspotrecontoggle?.() }] : []),
-		...(word.rhymePartner !== undefined ? [{ id: 'rhyme' as const, label: t('inspector.rhyme.stage', language), note: t(rhymeSetAside ? 'inspector.rhyme.setAside' : 'inspector.rhyme.inForce', language).replace('{word}', word.rhymePartner), checked: rhymeSetAside, onchange: () => onrhymetoggle?.() }] : []),
+		...(word.rhymePartner !== undefined ? [{ id: 'rhyme' as const, label: t('inspector.rhyme.stage', language), note: tv(rhymeSetAside ? 'inspector.rhyme.setAside' : 'inspector.rhyme.inForce', language, { word: word.rhymePartner }), checked: rhymeSetAside, onchange: () => onrhymetoggle?.() }] : []),
 	]);
 
 	// Per-entry reconstituted IPA map (index → reconstituted IPA for entries that differ)
@@ -1296,7 +1296,6 @@
 	}
 
 	/* ═══ Word-change breath (sections 2–5) ══════════════════════ */
-
 	.word-content {
 		animation: breathIn 300ms cubic-bezier(0.4, 0, 0.2, 1);
 	}
@@ -1304,12 +1303,6 @@
 	@keyframes breathIn {
 		from { opacity: 0; transform: translateY(-2px); }
 		to   { opacity: 1; transform: translateY(0); }
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.word-content {
-			animation: none;
-		}
 	}
 
 	/* ═══ 2. Word header ═════════════════════════════════════════ */
@@ -1338,7 +1331,7 @@
 		display: inline-flex;
 		flex-direction: column;
 		align-items: flex-start;
-		border: 1.5px solid var(--stone-400, #a8a29e);
+		border: 1.5px solid var(--stone-400);
 		border-radius: 6px;
 		padding: 0.5rem 0.75rem;
 		background: var(--paper-cream);
@@ -1426,12 +1419,6 @@
 		to {
 			opacity: 1;
 			transform: translateY(0);
-		}
-	}
-
-	@media (prefers-reduced-motion: reduce) {
-		.dict-expansion {
-			animation: none;
 		}
 	}
 
@@ -1566,7 +1553,7 @@
 		display: flex;
 		gap: 2px;
 		padding: 3px;
-		border: 1.5px solid var(--stone-400, #a8a29e);
+		border: 1.5px solid var(--stone-400);
 		border-radius: 6px;
 		transition: border-color 150ms ease, box-shadow 150ms ease;
 	}
@@ -1588,7 +1575,7 @@
 
 	.yo-chooser-wrapper {
 		padding: 8px 0 4px;
-		border-top: 1px solid var(--stone-200, #e7e5e4);
+		border-top: 1px solid var(--stone-200);
 		margin-top: 8px;
 	}
 
@@ -1609,7 +1596,7 @@
 
 	.stress-chooser-wrapper {
 		padding: 8px 0 4px;
-		border-top: 1px solid var(--stone-200, #e7e5e4);
+		border-top: 1px solid var(--stone-200);
 		margin-top: 8px;
 	}
 
@@ -1833,7 +1820,7 @@
 		height: 100px;
 		padding: 10px 0;
 		background: transparent;
-		border: 1px solid var(--stone-200, #e7e5e4);
+		border: 1px solid var(--stone-200);
 		border-radius: 4px;
 		cursor: default;
 		display: flex;
@@ -1844,7 +1831,7 @@
 
 	.atom-arrow-icon {
 		font-size: 1.1rem;
-		color: var(--stone-400, #a8a29e);
+		color: var(--stone-400);
 		font-weight: 600;
 		line-height: 1;
 	}
@@ -1957,6 +1944,16 @@
 		z-index: 1;
 		overflow: visible;
 		transition: left 200ms ease;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.blurb-wrapper, .blurb-caret {
+			transition: none;
+		}
+
+		.word-content, .dict-expansion, .yo-chooser, .stress-chooser, .blurb-container {
+			animation: none;
+		}
 	}
 
 	.blurb-lip {
@@ -2082,7 +2079,7 @@
 		justify-content: center;
 		width: 22px;
 		height: 22px;
-		border: 1px solid var(--stone-400, #a8a29e);
+		border: 1px solid var(--stone-400);
 		border-radius: 50%;
 		background: var(--paper-cream);
 		color: var(--ink-secondary);
@@ -2112,10 +2109,9 @@
 	@media (pointer: coarse) {
 		.ordinal { position: relative; min-height: 44px; min-width: 44px; }
 		.stress-circle::before, .reset-button::before { content: ''; position: absolute; inset: 0 -5px; }
-		.stress-circle:not(.is-stressed), .yo-sigla { opacity: 0.7; } /* no hover to raise them */
+		.stress-circle:not(.is-stressed) { opacity: 0.7; } /* no hover to raise them */
 		.reset-button::before { inset: -12px; }
-		.atom:has(.yo-sigla) { position: relative; width: 44px; }
-		.yo-sigla::before { content: ''; position: absolute; inset: auto -1px -1px; height: 44px; }
+		.atom-cell:has(:global(.yo-sigla)) .atom { width: 44px; }
 		.provenance-choice { min-height: 44px; min-width: 44px; padding-inline: 12px; }
 	}
 </style>

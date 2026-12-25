@@ -22,6 +22,7 @@
  * points 4 to 5 take the terse form where one exists. The passaggi are named in
  * the Q7 register. The answers never change which keys are shown.
  */
+import { fill } from '$lib/phrasing';
 import type { IntakeAnswers, KeyChoice } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import { intakeBand, registerFor } from './comments';
@@ -48,9 +49,6 @@ export interface KeyWords {
 
 /** How a key is named: the key it lands in (the ruler's own naming), and the stop to try, when the score names its key. */
 export type NameKey = (semitones: number) => { keyName?: string; stop?: KeyChoice };
-
-const fill = (s: string, vars: Record<string, string | number>) =>
-	Object.entries(vars).reduce((out, [k, v]) => out.replaceAll(`{${k}}`, String(v)), s);
 
 /** An interval word starts lower case inside a sentence: English already does, French capitals do not. */
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1);

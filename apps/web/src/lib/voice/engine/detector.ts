@@ -86,8 +86,9 @@ export function detect(y: Float64Array, sr: number): DetectorResult {
 	if (peaks.length >= 2) {
 		const ipi: number[] = [];
 		for (let i = 1; i < peaks.length; i++) ipi.push((peaks[i] - peaks[i - 1]) / sr);
-		meanIpi = mean(ipi); cv = std(ipi) / meanIpi; rate = 1 / meanIpi;
-		medIpi = median(ipi); disp = median(ipi.map((x) => Math.abs(x - medIpi))) / medIpi;
+		meanIpi = mean(ipi); cv = std(ipi) / meanIpi;
+		// The rate is the median's, as c3 judges it: on the mean, a missed pulse or two read a normal fry as slow or out of range (N.204 unit i, D1).
+		medIpi = median(ipi); rate = 1 / medIpi; disp = median(ipi.map((x) => Math.abs(x - medIpi))) / medIpi;
 		const ratios: number[] = [];
 		for (let i = 0; i < peaks.length - 1; i++) {
 			let lo = Infinity;

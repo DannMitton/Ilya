@@ -15,6 +15,7 @@
 	 * sentence, and its way out `upload.ask.cancel`; no string was coined for it. DESK DEFAULT, to strike.
 	 */
 	import { t, type Language } from '$lib/i18n';
+	import { sourceIdOf } from '@ilya/score-parser';
 	import { tsUi } from './time-signature-ui.svelte';
 	import { COMMON_SIGNATURES } from './time-signature';
 	import { watchLayout } from './layout-watch';
@@ -43,7 +44,7 @@
 				const b = h.getBoundingClientRect();
 				const dx = b.left - r.right;
 				if (dx < -2 || b.bottom < r.top - 40 || b.top > r.bottom + 40) continue;
-				if (!best || dx < best.dx) best = { id: (h.getAttribute('data-hit') ?? h.getAttribute('data-verse-hit') ?? '').replace(/~v\d+/, ''), dx, left: b.left }; // a later-pass copy names its source bar
+				if (!best || dx < best.dx) best = { id: sourceIdOf(h.getAttribute('data-hit') ?? h.getAttribute('data-verse-hit') ?? ''), dx, left: b.left }; // a later-pass copy names its source bar
 			}
 			if (!best?.id) continue;
 			const min = coarse ? MIN_HIT : 24;
@@ -87,7 +88,10 @@
 
 	$effect(() => {
 		const query = window.matchMedia('(pointer: coarse)');
-		const sync = () => (coarse = query.matches);
+		const sync = () => {
+			coarse = query.matches;
+			schedule(); // the tap areas are sized by the pointer
+		};
 		sync();
 		query.addEventListener('change', sync);
 		return () => query.removeEventListener('change', sync);

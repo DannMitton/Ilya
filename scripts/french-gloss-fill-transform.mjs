@@ -59,6 +59,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { withShards } from './dictionary-manifest.mjs';
 
 // ── Frozen copies of the display rules (packages/dictionary/src/gloss.ts) ──
 // The transform is plain Node and cannot import the TypeScript package. The
@@ -810,7 +811,7 @@ function main() {
   console.log('written  homographs.json');
 
   // Patch the manifest: copy every key this script does not own.
-  const manifest = { ...oldManifest, version: new Date().toISOString().slice(0, 10), hash, files: out.slice(0, 2).map(([n]) => n), glossFiles: out.slice(2).map(([n]) => n) };
+  const manifest = withShards(oldManifest, { hash, files: out.slice(0, 2).map(([n]) => n), glossFiles: out.slice(2).map(([n]) => n) });
   fs.writeFileSync(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8');
   console.log('written  dictionary-manifest.json');
 

@@ -21,7 +21,7 @@
  * can express them without the parser or the renderer learning anything new.
  */
 
-import type { NoteBase, Pitch, TupletInfo, VocalLineEvent } from '@ilya/score-parser';
+import { gcd, type NoteBase, type Pitch, type TupletInfo, type VocalLineEvent } from '@ilya/score-parser';
 import { settleAgainstRead, type CorrectionMap, type NoteCorrection } from './correction';
 
 /**
@@ -461,7 +461,7 @@ export function measureFill(
 		if (!f || !(f.denominator > 0)) return null;
 		num = num * f.denominator + f.numerator * den;
 		den = den * f.denominator;
-		const g = gcd(Math.abs(num), den);
+		const g = gcd(num, den);
 		num /= g;
 		den /= g;
 	}
@@ -495,10 +495,6 @@ export function measureFill(
 	if (!Number.isFinite(actual)) return null;
 	if (actual === expected) return null;
 	return { actual, expected };
-}
-
-function gcd(a: number, b: number): number {
-	return b === 0 ? a || 1 : gcd(b, a % b);
 }
 
 /* ── The beat, N.113b item 2 ────────────────────────────────────────
@@ -629,7 +625,7 @@ export function beatOfEntry(
 		if (!f || !(f.denominator > 0)) return null;
 		num = num * f.denominator + f.numerator * den;
 		den = den * f.denominator;
-		const g = gcd(Math.abs(num), den);
+		const g = gcd(num, den);
 		num /= g;
 		den /= g;
 	}

@@ -63,7 +63,7 @@
 
 <div class="voice-type">
 	<fieldset class="vt-question">
-		<legend class="vt-legend">{T('voiceType.heading')}</legend>
+		<legend class="sr-only">{T('voiceType.heading')}</legend>
 		<p class="vt-hint">{T('voiceType.hint')}</p>
 		{#each TIER1 as id (id)}
 			<label class="vt-option">
@@ -201,7 +201,7 @@
 		background: #ffffff;
 	}
 	.vt-text:focus {
-		outline: 2px solid var(--sage);
+		outline: 2px solid var(--rose-jewel);
 		outline-offset: 1px;
 	}
 

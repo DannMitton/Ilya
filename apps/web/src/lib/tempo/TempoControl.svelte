@@ -11,6 +11,7 @@
 	 * it often is. Sometimes it can feel like a sprightly 3/4"). A tap on the
 	 * other chip changes the unit and KEEPS THE SPEED (`convertBpm`): ♩. = 60
 	 * becomes ♪ = 180, and the singer then sets the number as they feel it.
+	 * On an estimate the tap keeps the estimate too: 60–72 becomes 180–216.
 	 *
 	 * One opener or two (Insights' "Change the tempo" and the Input band's
 	 * receipt) both set `tempoUi.open`; the choice is stored on the song by
@@ -26,7 +27,7 @@
 	import { centredViewBox, commonInkBox, type InkBox } from '$lib/score/loupe';
 	import { MEASURE_PX, measureGlyphInkInBrowser } from '$lib/score/loupe-ink';
 	import { beatGlyph, beatName } from './beat-glyph';
-	import { beatChips, BPM_MAX, BPM_MIN, clampBpm, convertBpm, resetLabelKey, type Beat } from './singer-tempo';
+	import { beatChips, BPM_MAX, BPM_MIN, clampBpm, convertBpm, resetLabelKey, tempoFigure, type Beat } from './singer-tempo';
 	import { tempoUi } from './tempo-ui.svelte';
 	import { loadNotationFont } from '$lib/score/notation-fonts';
 
@@ -40,11 +41,18 @@
 	const T = (key: string) => t(key, language);
 
 	const cur = $derived(tempoUi.current);
-	const beat = $derived<Beat | null>(cur ? { unit: cur.beatUnit as Beat['unit'], dots: cur.beatUnitDots } : null);
-	const chips = $derived(tempoUi.score && beat ? beatChips(tempoUi.score, beat) : []);
-	const estimated = $derived(cur?.provenance === 'estimated');
-	const band = $derived(estimated && cur?.range ? `${cur.range[0]}–${cur.range[1]}` : '');
-	const shown = $derived(estimated ? '' : cur ? String(Math.round(cur.bpm)) : '');
+	const inForce = $derived<Beat | null>(cur ? { unit: cur.beatUnit as Beat['unit'], dots: cur.beatUnitDots } : null);
+	/* The beat a chip chose while the tempo is still a band. A band names no one speed, so the tap changes what the numbers count and
+	   nothing else: the page goes on saying "estimated" until the singer types or steps a number (N204-l-D6). */
+	let heldBeat = $state<Beat | null>(null);
+	/* A printed word or no tempo at all gives a band, which stands as the field's placeholder: only a printed figure or the singer's own fills it. */
+	const figure = $derived(cur ? tempoFigure(cur) : '');
+	const banded = $derived(cur?.provenance === 'estimated' || figure.includes('–'));
+	const beat = $derived(banded && heldBeat ? heldBeat : inForce);
+	/* The chips stand in the order of the beat in force, so a tap marks a chip and never moves it. */
+	const chips = $derived(tempoUi.score && inForce ? beatChips(tempoUi.score, inForce) : []);
+	const band = $derived(!cur || !figure.includes('–') ? '' : inForce && beat && cur.range ? tempoFigure({ ...cur, range: [convertBpm(cur.range[0], inForce, beat), convertBpm(cur.range[1], inForce, beat)] }) : figure);
+	const shown = $derived(banded ? '' : figure);
 
 	/* THE CHIPS DRAW THEIR NOTE BY ITS MEASURED INK, as Corrections' duration
 	   cells do (`CorrectionSurface.svelte`, row 128; Dann 2026-10-19: the notes
@@ -87,14 +95,24 @@
 	}
 
 	/** The number the steppers start from: the singer's, else the figure in force (an estimate's midpoint). */
-	const start = $derived(tempoUi.choice?.bpm ?? Math.round(cur?.bpm ?? 66));
+	const start = $derived.by(() => {
+		const bpm = tempoUi.choice?.bpm ?? Math.round(cur?.bpm ?? 66);
+		return inForce && beat ? convertBpm(bpm, inForce, beat) : bpm;
+	});
+
+	/* Held only while the control is open on this song's band: closing it, another song, or a number of the singer's lets it go. */
+	$effect(() => {
+		void tempoUi.score;
+		if (!tempoUi.open || !banded) untrack(() => (heldBeat = null));
+	});
 
 	function set(bpm: number, to: Beat) {
 		tempoUi.choose({ bpm: clampBpm(bpm), beatUnit: to.unit, beatUnitDots: to.dots });
 	}
 	function pickChip(to: Beat) {
 		if (!beat) return;
-		set(convertBpm(start, beat, to), to);
+		if (banded) heldBeat = to;
+		else set(convertBpm(start, beat, to), to);
 	}
 	function nudge(by: number) {
 		if (beat) set(start + by, beat);
@@ -157,7 +175,7 @@
 					bind:this={input}
 					class="bpm"
 					type="text"
-					inputmode="decimal"
+					inputmode="numeric"
 					autocomplete="off"
 					aria-labelledby="tempo-hint"
 					placeholder={band}

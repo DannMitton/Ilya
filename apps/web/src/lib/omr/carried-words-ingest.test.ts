@@ -17,7 +17,7 @@ import { voiceNotes } from './underlay-prepare';
 import { markCarriedWords, markNoteless } from './carried-words';
 import { seatPage, type PageLayout, type RowLayout, type Seams, type UnderlayPage, type WordBox } from './underlay-page';
 import { writeLyrics } from './underlay-words';
-import { setMiscField } from './unread-bars';
+import { setMiscField } from './misc-field';
 
 const musicxmlParser: ScoreParser = {
 	canParse: () => true,

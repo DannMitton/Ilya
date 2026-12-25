@@ -148,6 +148,7 @@ export function correctedGraceNotes(
 			base: g.base,
 			...(g.slash !== undefined ? { slash: g.slash } : {}),
 			...(g.slurred ? { slurred: true as const } : {}),
+			...(g.read?.print !== undefined ? { print: g.read.print } : {}),
 		});
 	});
 	return out.length ? out : undefined;

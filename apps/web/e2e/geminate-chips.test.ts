@@ -25,7 +25,7 @@ test('бесшумно: chips and IPA in both positions of the geminate toggle',
 	expect(doubled.groups).toBe(3);
 
 	await expandStation(page, 'IPA');
-	const toggle = page.getByRole('switch', { name: 'Separate geminates [tt]' });
+	const toggle = page.getByRole('switch', { name: 'Length markers [tː]' });
 	await toggle.click();
 	await expect(toggle).toHaveAttribute('aria-checked', 'true');
 	await expect(page.locator('.word-ipa').first()).toHaveText('bʲɪ ˈʃːum nʌ');
@@ -56,6 +56,6 @@ test('ванна on the page: the long consonant whole in the later syllable, in
 	await expect(word).toContainText('ванна');
 	await expect(word).toContainText('ˈvɑ nnɑ');
 	await expandStation(page, 'IPA');
-	await page.getByRole('switch', { name: 'Separate geminates [tt]' }).click();
+	await page.getByRole('switch', { name: 'Length markers [tː]' }).click();
 	await expect(word).toContainText('ˈvɑ nːɑ');
 });

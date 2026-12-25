@@ -41,15 +41,13 @@
  * rather than guesses; anything refused leaves the bar as homr wrote it.
  */
 
+import { paperTone } from './underlay-frame';
+import { INK_BELOW_PAPER } from './underlay-rows';
+import type { GreyPage } from './grey-page';
 import { countBeams, type BeamCount } from './beam-count';
 import { readDigit, type MarkMask, type TemplateMark } from './tuplet-digits';
 
-/** A greyscale page: one byte a pixel, 0 black, 255 white. */
-export interface GreyPage {
-	width: number;
-	height: number;
-	data: Uint8Array;
-}
+export type { GreyPage };
 
 /** A mark the size of a numeral, found in the band. */
 export interface Candidate {
@@ -70,7 +68,7 @@ export interface Looked {
 const INK = 140;
 
 /** The staff space near (x, y): the commonest distance between thin black runs in a few columns, or null. */
-export function staffSpace(page: GreyPage, xs: readonly number[], y: number): number | null {
+export function staffSpace(page: GreyPage, xs: readonly number[], y: number, ink = INK): number | null {
 	const counts = new Map<number, number>();
 	const top = Math.max(0, Math.round(y - 260));
 	const bottom = Math.min(page.height - 1, Math.round(y + 260));
@@ -81,7 +79,7 @@ export function staffSpace(page: GreyPage, xs: readonly number[], y: number): nu
 			const starts: number[] = [];
 			let run = 0;
 			for (let yy = top; yy <= bottom; yy++) {
-				const black = page.data[yy * page.width + x] < INK;
+				const black = page.data[yy * page.width + x] < ink;
 				if (black) run++;
 				else {
 					if (run > 0 && run <= 8) starts.push(yy - run);
@@ -135,6 +133,7 @@ export function markWords(
 	page: GreyPage,
 	notes: readonly { x: number; y: number }[],
 	space: number,
+	level = INK,
 ): { words: Word[]; centres: number[]; wide: number[]; numerals: Candidate[] } {
 	const xs = notes.map((n) => n.x);
 	const ys = notes.map((n) => n.y);
@@ -147,7 +146,7 @@ export function markWords(
 	const w = bx1 - bx0 + 1;
 	const h = by1 - by0 + 1;
 	const ink = new Uint8Array(w * h);
-	for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) ink[y * w + x] = page.data[(by0 + y) * page.width + bx0 + x] < INK ? 1 : 0;
+	for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) ink[y * w + x] = page.data[(by0 + y) * page.width + bx0 + x] < level ? 1 : 0;
 	// Take out the thin long strokes (staff lines, brackets, ledger lines,
 	// extender lines): ink in a horizontal run longer than one and a half
 	// spaces whose own column of ink is no thicker than a staff line. A
@@ -519,9 +518,16 @@ export function lookOverNotes(page: GreyPage, notes: readonly { x: number; y: nu
 	const nothing: OverNotes = { numbers: [], centres: [], wide: [], nested: [], beams: [], space: null };
 	if (notes.length === 0) return nothing;
 	const y = notes.reduce((s, n) => s + n.y, 0) / notes.length;
-	const space = staffSpace(page, notes.map((n) => n.x), y);
+	const xs = notes.map((n) => n.x);
+	// A pale scan has no staff at the fixed level, so its numbers were never looked for (N.204 k-D6): there, and only there, the paper sets the level.
+	let level = INK;
+	let space = staffSpace(page, xs, y);
+	if (space === null) {
+		level = paperTone(page.data) - INK_BELOW_PAPER;
+		if (level > INK) space = staffSpace(page, xs, y, level);
+	}
 	if (space === null) return nothing;
-	const { words, centres, wide, numerals } = markWords(page, notes, space);
+	const { words, centres, wide, numerals } = markWords(page, notes, space, level);
 	const box = (w: Word) => ({ x0: w.x0, x1: w.x1, y0: Math.min(...w.marks.map((k) => k.y0)), y1: Math.max(...w.marks.map((k) => k.y1)) });
 	const numbers: ReadNumber[] = [];
 	for (const word of words) {

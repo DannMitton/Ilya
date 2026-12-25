@@ -1,3 +1,4 @@
+import { fillSlots } from '$lib/phrasing';
 import { detectScoreFormat, isHeifImage, SNIFF_LENGTH } from './ingestion/format-detection';
 import type { IngestError } from './ingestion/ingest';
 
@@ -21,7 +22,7 @@ export function classify(err: IngestError, isMscz: boolean, T: (key: string) => 
 					return {
 						soon: false,
 						message: f.rootElement
-							? `${base} ${T('upload.err.xmlRootIs').replace('%s', f.rootElement)}`
+							? `${base} ${fillSlots(T('upload.err.xmlRootIs'), [f.rootElement])}`
 							: base,
 					};
 				}

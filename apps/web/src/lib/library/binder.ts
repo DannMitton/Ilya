@@ -129,9 +129,9 @@ export function safeFileName(name: string): string {
 	return capFileNameBytes(sanitizeFileName(name));
 }
 
-export function binderFileName(name: string, today: string): string {
+export function binderFileName(name: string, today: string, untitled = 'Untitled'): string {
 	let safe = sanitizeFileName(name);
-	if (!safe) safe = `Untitled, ${today}`;
+	if (!safe) safe = `${untitled}, ${today}`;
 	return capFileNameBytes(safe) + BINDER_EXTENSION;
 }
 

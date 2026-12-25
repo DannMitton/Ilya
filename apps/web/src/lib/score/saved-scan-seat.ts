@@ -26,6 +26,7 @@ import type { PairingMap } from './pairings';
 import { rekeySeatsToLines, seatScoreWords } from './score-seat';
 import { withExtenderMelismas } from './slur-seat';
 import { collectScoreWords, scoreWordsText } from './vowel-resolver';
+import { wordKey } from '$lib/text-diff';
 
 export interface SavedScanSong {
 	/** The song's Lyrics. */
@@ -58,7 +59,7 @@ function sameSeats(saved: PairingMap, earlier: PairingMap, changed: ReadonlySet<
 		if (p.kind !== 'syllable' || q.kind !== 'syllable') return true;
 		const [a, b] = [p.origin, q.origin];
 		if (a.lineIndex !== b.lineIndex || a.wordIndex !== b.wordIndex || a.slotIndex !== b.slotIndex) return false;
-		return changed.has(`${a.lineIndex}-${a.wordIndex}`) || (lettersOf(p.cyrillic) === lettersOf(q.cyrillic) && a.word === b.word);
+		return changed.has(wordKey(a.lineIndex, a.wordIndex)) || (lettersOf(p.cyrillic) === lettersOf(q.cyrillic) && a.word === b.word);
 	});
 }
 

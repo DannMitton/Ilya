@@ -10,6 +10,7 @@
  *
  * `staff-renderer.ts` sits at its ratchet ceiling, so the arithmetic and the element live here.
  */
+import { IPA_INK } from './ink';
 import { estimateIpaWidthPx } from './underlay-widths';
 
 const BREAK_CHAR = '#';
@@ -55,5 +56,5 @@ export function breakText(
 ): string {
   const hostW = estimateIpaWidthPx(u.ipa, fontPx);
   const x = Math.round((u.x + (u.align === 'start' ? hostW : hostW / 2) + estimateIpaWidthPx(' ', fontPx)) * 100) / 100;
-  return `<text data-ipa-break-of="${escapedId}" x="${x}" y="${y}" text-anchor="start" font-size="${fontPx}" fill="#6a655f" font-family="${family}">${BREAK_CHAR}</text>`;
+  return `<text data-ipa-break-of="${escapedId}" x="${x}" y="${y}" text-anchor="start" font-size="${fontPx}" fill="${IPA_INK}" font-family="${family}">${BREAK_CHAR}</text>`;
 }

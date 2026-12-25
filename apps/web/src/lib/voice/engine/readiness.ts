@@ -43,7 +43,7 @@ import { detect } from './detector';
 
 /**
  * The detector's own accept band, engine spec §3, implemented at
- * `detector.ts:51` as a mean inter-pulse interval of 0.0125 to 0.05 s
+ * `detector.ts` (`c3`) as a median inter-pulse interval of 0.0125 to 0.05 s
  * inclusive, which is 80 Hz down to 20 Hz. Restated here as a rate so the
  * range check reads in the units the singer's voice is described in.
  */

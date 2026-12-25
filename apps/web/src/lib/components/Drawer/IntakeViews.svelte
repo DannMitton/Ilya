@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { noteInput } from '$lib/arrival-close.svelte';
+	import { fill } from '$lib/phrasing';
 	import type { Snippet } from 'svelte';
 	import { t, tIfPresent, type Language } from '$lib/i18n';
 	import type { TextArrival } from '$lib/one-action';
@@ -88,7 +89,7 @@
 	   receipt with Revert. They stand while Lyrics still have the words the join left (`text/poem-join.svelte.ts`). */
 	const written = $derived(view === 'lyrics' ? poemJoin.marks(songId, lyricsText) : []);
 	const receipt = $derived(view === 'lyrics' ? poemJoin.receipt(songId, lyricsText) : null);
-	const receiptText = $derived(receipt ? (receipt.syllables === 1 ? t('lyrics.receipt.fromPoemOne', language) : t('lyrics.receipt.fromPoem', language).replace('{n}', String(receipt.syllables))) : '');
+	const receiptText = $derived(receipt ? (receipt.syllables === 1 ? t('lyrics.receipt.fromPoemOne', language) : fill(t('lyrics.receipt.fromPoem', language), { n: receipt.syllables })) : '');
 	let caret = $state<number | null>(null);
 	const noted = $derived(caret === null ? null : (written.find((m) => m.was !== '' && caret! >= m.start && caret! <= m.end) ?? null));
 	function onCaret(): void {
@@ -273,7 +274,7 @@
 		<p class="views-line receipt">{receiptText} <button type="button" class="revert" onclick={() => poemJoin.revert()}>{t('loupe.restore', language)}</button></p>
 	{/if}
 	{#if noted}
-		<p class="views-line">{t('lyrics.filled.note', language).replace('{scan}', noted.was)}</p>
+		<p class="views-line">{fill(t('lyrics.filled.note', language), { scan: noted.was })}</p>
 	{/if}
 </div>
 

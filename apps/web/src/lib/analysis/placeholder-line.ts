@@ -14,35 +14,19 @@
  *
  * PURE: an analysis and a language in, strings out.
  */
+import { fill, vowelList } from '$lib/phrasing';
 import type { AnalyzedScore } from '@ilya/score-parser';
 import { t, type Language } from '$lib/i18n';
 import type { CalibratedFormant, Vowel } from '$lib/voice/engine/types';
+import { TOUR_ORDER } from '$lib/voice/chart/tour';
 import { isPersonal } from '$lib/voice/engine/sung';
-
-/** Grayson's ten, in the roster's order (as `MarkupPane.svelte` lists them). */
-const ROSTER_ORDER = ['i', 'e', 'ɛ', 'a', 'ɑ', 'o', 'u', 'ɨ', 'ɪ', 'ʌ'];
 
 /** The vowels the page uses whose fR1 is a placeholder, in roster order. */
 export function placeholderVowels(analyzed: AnalyzedScore | null | undefined): string[] {
 	if (!analyzed) return [];
 	const used = new Set(Object.values(analyzed.events).filter((e) => e.placeholder).map((e) => e.vowel));
-	return [...ROSTER_ORDER.filter((v) => used.has(v)), ...[...used].filter((v) => !ROSTER_ORDER.includes(v)).sort()];
-}
-
-/** "[ɛ], [o], and [u]"; « [ɛ], [o] et [u] », on the profile's own separators. */
-export function vowelList(vowels: readonly string[], language: Language): string {
-	return vowels
-		.map((v, i) => {
-			if (i === 0) return `[${v}]`;
-			const sep =
-				vowels.length === 2
-					? 'profile.provisional.listSepPair'
-					: i === vowels.length - 1
-						? 'profile.provisional.listSepFinal'
-						: 'profile.provisional.listSepMedial';
-			return `${t(sep, language)}[${v}]`;
-		})
-		.join('');
+	const ten: readonly string[] = TOUR_ORDER; // Grayson's ten, in the order the tour asks them
+	return [...ten.filter((v) => used.has(v)), ...[...used].filter((v) => !ten.includes(v)).sort()];
 }
 
 /**
@@ -61,7 +45,7 @@ export function placeholderLine(
 	// voice type's research-based values, and its lede says so once (C1); the partial-profile sentence is retired (C5).
 	if (stored && !isPersonal(stored.formants)) return null;
 	if (vowels.length === 0) return null;
-	return t(`${prefix}.${vowels.length === 1 ? 'one' : 'many'}`, language).replace('{vowels}', vowelList(vowels, language));
+	return fill(t(`${prefix}.${vowels.length === 1 ? 'one' : 'many'}`, language), { vowels: vowelList(vowels, language) });
 }
 
 /** A comment's own sentences when its vowel is a placeholder: the finding, then the remedy (RATIFIED 19:49). */
@@ -72,5 +56,5 @@ export function placeholderCommentSentence(vowel: string, language: Language): s
 /** The vowel figure's sentence, or null when no row rests on a placeholder (RATIFIED). */
 export function placeholderTurnsSentence(vowels: readonly string[], language: Language): string | null {
 	if (vowels.length === 0) return null;
-	return t(vowels.length === 1 ? 'placeholder.turns.one' : 'placeholder.turns.many', language).replace('{vowels}', vowelList(vowels, language));
+	return fill(t(vowels.length === 1 ? 'placeholder.turns.one' : 'placeholder.turns.many', language), { vowels: vowelList(vowels, language) });
 }

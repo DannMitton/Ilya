@@ -53,18 +53,12 @@ export function systemMarkup(r: LoupeSystemRender, range: SystemRange): string {
 
 /**
  * The options `MarkupPane` gave `paginateScore`, rebuilt from the bundle.
- * An absent channel is left out rather than set to `undefined`, as the pane
- * does, so the renderer's own defaults stand.
  */
 export function bundleRenderOptions(bundle: LoupeRenderBundle): StaffRenderOptions {
 	return {
 		...bundle.spacing,
 		clef: bundle.clef,
-		...(bundle.ipaPreview ? { ipaPreview: bundle.ipaPreview } : {}),
-		...(bundle.withheldIpa ? { withheldIpa: bundle.withheldIpa } : {}),
-		...(bundle.cyrPreview ? { cyrPreview: bundle.cyrPreview } : {}),
-		...(bundle.sylTypePreview ? { sylTypePreview: bundle.sylTypePreview } : {}),
-		...(bundle.melismaPreview ? { melismaPreview: bundle.melismaPreview } : {}),
+		...bundle.channels,
 		...(bundle.font ? { font: bundle.font, fontFamily: bundle.fontFamily } : {}),
 	};
 }

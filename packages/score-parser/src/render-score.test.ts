@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { MusicXmlScoreParser } from './musicxml-parser';
 import { parseXml } from './mini-xml.test-support';
-import { derivedId, renderScoreOf } from './render-score';
+import { derivedId, renderScoreOf, sourceIdOf, versePlaceOf } from './render-score';
 import type { ParsedScore, VocalLineEvent } from './types';
 
 async function load(name: string): Promise<ParsedScore> {
@@ -246,5 +246,21 @@ describe('strophic-repeat-key.musicxml: a key change at a pass boundary', () => 
 		expect([key(9), key(10)]).toEqual([0, 0]); // pass 2 begins in C again
 		expect(r.score.measures[9].keySignature.fifths).not.toBe(r.score.measures[8].keySignature.fifths); // so the change stands at the seam
 		expect(r.bars[9].label).toBe(2);
+	});
+});
+
+describe('the verse tag on an event id (N.204, entry 9)', () => {
+	it('reads back what derivedId wrote', () => {
+		for (const id of ['m9-1', 'm17-1-2~g1', 'note 4']) {
+			expect(versePlaceOf(id)).toBeUndefined();
+			expect(sourceIdOf(id)).toBe(id);
+			for (const k of [2, 3, 12]) {
+				expect(versePlaceOf(derivedId(id, k))).toBe(k);
+				expect(sourceIdOf(derivedId(id, k))).toBe(id);
+			}
+		}
+	});
+	it('keeps the grace tag that follows a verse tag', () => {
+		expect(sourceIdOf(`${derivedId('m17-1-2', 2)}~g1`)).toBe('m17-1-2~g1');
 	});
 });

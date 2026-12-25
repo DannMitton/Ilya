@@ -24,6 +24,7 @@
  *
  * Reads `parsed.vocalLine` directly; the score package is unchanged.
  */
+import { wordKey } from '$lib/text-diff';
 import type { ParsedScore, VocalLineEvent } from '@ilya/score-parser';
 import { VOWEL_LETTER } from '@ilya/dictionary';
 import type { PairingMap } from './pairings';
@@ -55,7 +56,7 @@ export function musicPhraseEnds(
 		if (at === undefined) continue;
 		const { lineIndex, wordIndex, word } = p.origin;
 		if (word === undefined || grid[lineIndex]?.[wordIndex] !== word) continue;
-		const key = `${lineIndex}-${wordIndex}`;
+		const key = wordKey(lineIndex, wordIndex);
 		const s = span.get(key);
 		if (s) {
 			s.first = Math.min(s.first, at);
@@ -63,7 +64,7 @@ export function musicPhraseEnds(
 		} else span.set(key, { first: at, last: at });
 	}
 
-	const flat = grid.flatMap((line, l) => line.map((word, w) => ({ key: `${l}-${w}`, word })));
+	const flat = grid.flatMap((line, l) => line.map((word, w) => ({ key: wordKey(l, w), word })));
 	flat.forEach((a, i) => {
 		const mine = span.get(a.key);
 		if (!mine) return;

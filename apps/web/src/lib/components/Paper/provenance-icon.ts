@@ -11,8 +11,10 @@
  * `is-inferred`); this does not touch it.
  */
 
+import { MARKED_STRESS_SOURCES } from '$lib/stress-source';
+
 /** The four sources the frame has an icon for, one SVG each in `WordStack.svelte`. */
-export const ICONED_SOURCES: ReadonlySet<string> = new Set(['user-dictionary', 'user-composer', 'user-override', 'yo-restored']);
+export const ICONED_SOURCES: ReadonlySet<string> = new Set(MARKED_STRESS_SOURCES);
 
 export function hasProvenanceIcon(stressSource: string | undefined): boolean {
 	return stressSource !== undefined && ICONED_SOURCES.has(stressSource);

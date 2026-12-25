@@ -13,7 +13,7 @@
 
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_MARGIN, optimalRegion, pachecoTessitura, thresholdAsNumber } from './tessitura';
-import { midiOf } from './phonation';
+import { midiOf } from './pitch';
 import type { Fraction } from './types';
 
 const q = (n: number): Fraction => {

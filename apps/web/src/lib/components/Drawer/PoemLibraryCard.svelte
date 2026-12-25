@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { tick } from 'svelte';
+	import { fill } from '$lib/phrasing';
 	import Ru from '$lib/components/Ru.svelte';
 	import { t, type Language } from '$lib/i18n';
 	import IlyaName from '$lib/components/IlyaName.svelte';
@@ -53,8 +54,8 @@
 			title: `${open}${entry.title}${close}`,
 			// Row 182: an aria's role and opera stand beside its title, in the interface language (`operaLine`); a poem has none.
 			opera: entry.kind === 'libretto' && entry.opera ? operaLine(entry.opera, language) : null,
-			line: !showsLine(entry.title, card.resolved.firstLine, card.resolved.passage) ? null : card.resolved.passage ? t('intake.poemLibrary.passage', language).replace('{line}', () => quoted) : `${open}${quoted}${close}`,
-			poet: entry.translator ? t('intake.poemLibrary.by', language).replace('{author}', () => entry.author).replace('{translator}', () => entry.translator!) : entry.author,
+			line: !showsLine(entry.title, card.resolved.firstLine, card.resolved.passage) ? null : card.resolved.passage ? fill(t('intake.poemLibrary.passage', language), { line: quoted }) : `${open}${quoted}${close}`,
+			poet: entry.translator ? fill(t('intake.poemLibrary.by', language), { author: entry.author, translator: entry.translator! }) : entry.author,
 			// The ratified sentence, split around its `{site}`, so the site's name can be the link to the page (step 8, part 1, DESK DEFAULT):
 			// she can trust the text or check it (Dann 2026-11-04 09:40). The sentence around it is unchanged.
 			source: (() => {

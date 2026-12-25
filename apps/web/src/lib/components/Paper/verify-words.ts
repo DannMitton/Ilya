@@ -14,7 +14,7 @@ import { displayedWords } from './shown-ipa';
 
 /** A clitic has no independent stress, so it is never verified on its own. */
 export function isCliticWord(word: WordStackData): boolean {
-	return word.stressSource === 'clitic' || word.isProclitic || word.isEnclitic;
+	return word.isProclitic || word.isEnclitic;
 }
 
 /**

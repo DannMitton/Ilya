@@ -54,7 +54,7 @@
       phone_reason: 'It helps keep your songs and your voice profile on this phone.'
     },
     fr: {
-      heading: "Faites d'<em>Ilya</em> le vôtre",
+      heading: "Faites d’<em>Ilya</em> le vôtre",
       body: "Installez <em>Ilya</em> sur cet appareil pour disposer de votre propre espace de travail persistant. <em>Ilya</em> fonctionne aussi hors ligne.",
       install: 'Installer',
       dismiss: 'Plus tard',
@@ -221,7 +221,7 @@
     left: 50%;
     transform: translateX(-50%);
     width: min(480px, calc(100vw - 32px));
-    background: var(--paper, #f5f0e8);
+    background: var(--paper-light);
     border: 1px solid var(--sage);
     border-radius: 8px;
     box-shadow: 0 4px 24px rgba(0,0,0,0.12);
@@ -264,7 +264,7 @@
     font-family: 'Source Serif 4', serif;
     font-size: 15px;
     font-weight: 600;
-    color: var(--ink, #1a1612);
+    color: var(--ink-primary);
     margin: 0;
   }
 
@@ -304,13 +304,13 @@
     font-size: 13px;
     color: var(--ink-secondary, #5a5248);
     background: transparent;
-    border: 1px solid var(--border, #d4cec8);
+    border: 1px solid var(--stone-300);
     border-radius: 999px;
     padding: 7px 14px;
     cursor: pointer;
   }
 
-  .install-btn-ghost:hover { background: var(--surface-subtle, #ede8e0); }
+  .install-btn-ghost:hover { background: var(--paper-cream); }
 
   @media print { .install-prompt { display: none; } }
 </style>

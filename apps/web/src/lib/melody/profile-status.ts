@@ -8,6 +8,7 @@
  * whether the profile is complete) and a language in, strings out.
  */
 import { t, type Language } from '$lib/i18n';
+import { fill } from '$lib/phrasing';
 import type { Vowel } from '$lib/voice/engine/types';
 
 // Counts are spelled out in the locked copy's register ("Seven vowels
@@ -42,19 +43,5 @@ export function statusLineFor(
 	void core;
 	return !personal || sampledCount === 0
 		? T('profile.statusSetPlain')
-		: T('profile.statusSetMeasuredPlural').replace('{count}', countWord(sampledCount, language).toLowerCase());
-}
-
-/**
- * The separator before item `idx` in a natural-language list. N.34: the
- * joins are dictionary keys, because English takes the Oxford comma
- * ("a, b, and c") and French does not ("a, b et c"), which collapses the
- * French pair and final joins onto the same word.
- */
-export function listSep(idx: number, len: number, language: Language): string {
-	if (idx === 0) return '';
-	if (len === 2) return t('profile.provisional.listSepPair', language);
-	return idx === len - 1
-		? t('profile.provisional.listSepFinal', language)
-		: t('profile.provisional.listSepMedial', language);
+		: fill(T('profile.statusSetMeasuredPlural'), { count: countWord(sampledCount, language).toLowerCase() });
 }

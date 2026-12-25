@@ -49,6 +49,7 @@ import { setStressDictionary, setSingerSupplement } from '@ilya/phonology';
 import { setGlossDictionary, CompactDictionary, compactDictionaryRecord } from '@ilya/dictionary';
 import { setBlurbData } from '@ilya/blurb';
 import type { BlurbData } from '@ilya/blurb';
+import { messageOf } from './error-message';
 import { loadPoemLibrary, POEM_KEY_PREFIX, poemStoreKey, type LoadedPoemLibrary } from './text/poem-library';
 
 // -------------------------------------------------------------------
@@ -428,6 +429,12 @@ async function loadGlossBinary(ref: CompactFile, reader: CompactDictionary): Pro
 	if (fetched) void setStored(binKey(ref.file), bytes);
 }
 
+/** Run `start` once the app is interactive: on an idle callback (5 s at most), or after 1.5 s in a browser with none. */
+function whenIdle(start: () => void): void {
+	if (typeof requestIdleCallback === 'function') requestIdleCallback(start, { timeout: 5000 });
+	else setTimeout(start, 1500);
+}
+
 function scheduleGlossBinary(manifest: DictionaryManifest, reader: CompactDictionary): void {
 	const ref = manifest.compact?.gloss;
 	if (!ref) return;
@@ -438,11 +445,7 @@ function scheduleGlossBinary(manifest: DictionaryManifest, reader: CompactDictio
 		});
 	};
 
-	if (typeof requestIdleCallback === 'function') {
-		requestIdleCallback(start, { timeout: 5000 });
-	} else {
-		setTimeout(start, 1500);
-	}
+	whenIdle(start);
 }
 
 /**
@@ -467,11 +470,7 @@ function schedulePoemTier(manifest: DictionaryManifest): void {
 		loadPoemLibrary(manifest, { fetchFile: (url) => fetch(url), getStored, setStored }).then(settlePoemLibrary, () => settlePoemLibrary(null));
 	};
 
-	if (typeof requestIdleCallback === 'function') {
-		requestIdleCallback(start, { timeout: 5000 });
-	} else {
-		setTimeout(start, 1500);
-	}
+	whenIdle(start);
 }
 
 // -------------------------------------------------------------------
@@ -498,7 +497,8 @@ export async function loadDictionary(callbacks: LoaderCallbacks): Promise<void> 
 		totalBytes: null,
 		homographsReady: false
 	};
-	callbacks.onStateChange({ ...state });
+	const emit = () => callbacks.onStateChange({ ...state });
+	emit();
 
 	try {
 		// Step 1: Fetch manifest for current content hash
@@ -538,13 +538,13 @@ export async function loadDictionary(callbacks: LoaderCallbacks): Promise<void> 
 			state.progress = 1;
 			state.receivedBytes = core.gzBytes;
 			state.totalBytes = core.gzBytes;
-			callbacks.onStateChange({ ...state });
+			emit();
 		} else {
 			coreBytes = await fetchBinary(core, (received, total) => {
 				state.receivedBytes = received;
 				state.totalBytes = total;
 				state.progress = total ? Math.min(received / total, 1) : -1;
-				callbacks.onStateChange({ ...state });
+				emit();
 			});
 		}
 		const reader = CompactDictionary.open(coreBytes);
@@ -565,7 +565,12 @@ export async function loadDictionary(callbacks: LoaderCallbacks): Promise<void> 
 
 		const [supplementData, blurbData] = await Promise.all([
 			loadJsonFile(SUPPLEMENT_URL, SUPPLEMENT_STORE_KEY),
-			loadJsonFile<BlurbData>(BLURB_URL, BLURB_STORE_KEY)
+			// The notes on a word's card are worth less than the dictionary: without them the readings stand (N.204 n-D6). The
+			// supplement is not caught, because it holds stresses, and a reading made without it could be wrong with no sign.
+			loadJsonFile<BlurbData>(BLURB_URL, BLURB_STORE_KEY).catch((error: unknown) => {
+				console.warn('[Ilya] The card notes did not load:', error);
+				return null;
+			})
 		]);
 
 		// Step 4: Inject into Phase 1 packages. One record over the reader, held
@@ -574,26 +579,26 @@ export async function loadDictionary(callbacks: LoaderCallbacks): Promise<void> 
 		setStressDictionary(dictionary);
 		setSingerSupplement(supplementData);
 		setGlossDictionary(dictionary);
-		setBlurbData(blurbData);
+		if (blurbData) setBlurbData(blurbData);
 
 		state.isLoading = false;
 		state.entryCount = reader.size;
 		state.durationMs = Math.round(performance.now() - start);
 		state.progress = 1;
 		state.homographsReady = true;
-		callbacks.onStateChange({ ...state });
+		emit();
 
 		// Full glosses in idle time, then the poem library. Non-blocking; failures are non-fatal.
 		scheduleGlossBinary(manifest, reader);
 		schedulePoemTier(manifest);
 	} catch (error: unknown) {
-		const message = error instanceof Error ? error.message : String(error);
+		const message = messageOf(error);
 		console.error('[Ilya] Dictionary loading failed:', message);
 
 		state.isLoading = false;
 		state.error = message;
 		state.progress = 0;
-		callbacks.onStateChange({ ...state });
+		emit();
 		settlePoemLibrary(null);
 	}
 }

@@ -40,12 +40,13 @@ export interface StackUnitWord {
 }
 
 /** One line of words before the clitic flags exist, as the boundary pass sees it. */
-export function unitWordsFromPre(words: readonly PreUnitWord[], sets: CliticSets): UnitWord[] {
+export function unitWordsFromPre(words: readonly PreUnitWord[], sets: CliticSets): (UnitWord & { isOInterjection: boolean })[] {
 	const lineEndsWithQuestion = /\?$/.test(words[words.length - 1]?.cyrillic.trim() ?? '');
 	const clitic = (set: { has(word: string): boolean }, w: PreUnitWord) => set.has(w.cleanWord.toLowerCase()) && !w.promotedFromClitic;
 	return words.map((word, i) => {
 		const isOInterjection = isOExclamation(words, i, lineEndsWithQuestion);
 		return {
+			isOInterjection,
 			isProclitic: !isOInterjection && clitic(sets.proclitics, word),
 			isEnclitic: i > 0 && words[i - 1].punctuation.length === 0 && clitic(sets.enclitics, word),
 			hyphenToNext: JOINING_HYPHEN.test(word.punctuation),

@@ -39,7 +39,7 @@ import { countVowelLetters } from '@ilya/dictionary';
 const LETTER = /\p{L}/u;
 const CYRILLIC = /[Ѐ-ӿ]/u;
 /** Text that is only joints: hyphens and underscores, with spaces. */
-const JOINT_ONLY = /^[\s \-–—‐‑_]*$/u;
+const JOINT_ONLY = /^[\s\u00A0\-–—‐‑_]*$/u;
 
 /** What is under one note. */
 export interface NoteText {

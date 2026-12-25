@@ -18,6 +18,7 @@
  * given. Nothing persisted is ever binary.
  */
 
+import { messageOf } from '../error-message';
 import { isHeifImage } from './heif-brand';
 import type { HeicRgba } from './heic-decode';
 import { detectPageOrientation, type PageOrientation } from './page-orientation';
@@ -87,6 +88,9 @@ function pageCanvas(
 	const canvas = new OffscreenCanvas(w, h);
 	const ctx = canvas.getContext('2d', { willReadFrequently: true });
 	if (!ctx) throw new ImageUndecodableError('no 2d context for the page canvas');
+	// Paper first: a picture with a transparent background would otherwise turn black when its alpha is dropped.
+	ctx.fillStyle = '#ffffff';
+	ctx.fillRect(0, 0, w, h);
 	if (scale < 1) {
 		ctx.imageSmoothingEnabled = true;
 		ctx.imageSmoothingQuality = 'high';
@@ -96,8 +100,6 @@ function pageCanvas(
 	}
 	return { canvas, ctx };
 }
-
-const messageOf = (err: unknown): string => (err instanceof Error ? err.message : String(err));
 
 /**
  * One decode per picture. The score routes each ask for the ink of the same File
