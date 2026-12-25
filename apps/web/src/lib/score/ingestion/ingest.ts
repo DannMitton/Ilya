@@ -460,7 +460,7 @@ function withVowelPerNote(result: ParseResult, print = false, cut?: (word: strin
  * and French together, at `upload.banner.slurEvidenceUnchecked`. `{n}` is the verse's syllables and `{m}` EVERY sung note in the verse, pinned ones included: the notes that can begin a syllable in the bars this verse shows (a note tied into the one before is not counted, and for a later verse only the bars where that verse has words of its own). The carrier is a
  * `ParseWarning` whose `verse` and `counts` let Corrections fill the French; the message is the English. Nothing here puts it on a page.
  */
-export const slurUnchecked = (v: { verse: number; syllables: number; notes: number }): ParseWarning => ({
+export const slurUnchecked = (v: { verse: number; syllables: number; notes: number }): Extract<ParseWarning, { code: 'slur-evidence-unchecked' }> => ({
 	code: 'slur-evidence-unchecked',
 	message: fill(t('upload.banner.slurEvidenceUnchecked', 'en'), { n: v.syllables, m: v.notes }),
 	verse: v.verse,

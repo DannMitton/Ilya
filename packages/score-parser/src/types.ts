@@ -929,14 +929,31 @@ export interface ParseResult {
 
 // ── Parse diagnostics ────────────────────────────────────────────
 
-export interface ParseWarning {
-  code: ParseWarningCode;
+interface ParseWarningBase {
   message: string;
   location?: ParseLocation;
-  /** `words-partly-read`: the song's bars, first and last, whose printed words were not read. `pages-not-read`: the scan's pages. */
-  bars?: ReadonlyArray<readonly [number, number]>;
-  eventIds?: ReadonlyArray<string>; verse?: number; counts?: readonly [number, number]; // `slur-evidence-unchecked`: the verse, and its [syllables, sung notes]. Next, `eventIds`: `extender-notes` only: the sung notes a printed extender sustains
 }
+
+/** Bars of the song, first and last of each run. */
+type BarRuns = ReadonlyArray<readonly [number, number]>;
+
+/** The codes that carry more than their message, each with what it carries. */
+interface ParseWarningExtras {
+  /** The bars whose printed words were not read. */
+  'words-partly-read': { bars: BarRuns };
+  /** The scan's pages, not its bars. */
+  'pages-not-read': { bars: BarRuns };
+  /** The sung notes a printed extender sustains. */
+  'extender-notes': { eventIds: readonly string[] };
+  /** Where syllables and sung notes do not come out even. */
+  'underlay-count': { bars: BarRuns; eventIds: readonly string[] };
+  /** One verse, and its [syllables, sung notes]. */
+  'slur-evidence-unchecked': { verse: number; counts: readonly [number, number] };
+}
+
+export type ParseWarning = {
+  [C in ParseWarningCode]: ParseWarningBase & { code: C } & (C extends keyof ParseWarningExtras ? ParseWarningExtras[C] : unknown);
+}[ParseWarningCode];
 
 export interface ParseError {
   code: ParseErrorCode;
@@ -978,7 +995,7 @@ export type ParseWarningCode =
   /**
    * N.135 stage 2b, set by the application's ingestion and not by the parser:
    * a scanned song whose printed words were read on some systems and not
-   * others. `ParseWarning.bars` names the bars of the others.
+   * others. `bars` names the bars of the others.
    */
   | 'words-partly-read'
   | 'extender-notes' // a printed extender; `eventIds` names the sustained notes (the parser reads `<extend>`; ingestion reads a scan's)
