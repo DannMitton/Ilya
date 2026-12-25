@@ -9,7 +9,7 @@ async function refuseSaves(page: Page) {
 	});
 }
 
-for (const [language, words] of [['en', 'Ilya can’t save this song'], ['fr', 'Ilya ne peut pas enregistrer ce chant']] as const) {
+for (const [language, words] of [['en', 'Ilya could not save'], ['fr', 'Ilya n’a pas pu enregistrer']] as const) {
 	test(`a refused save is said over the page, with VOICE closed (${language})`, async ({ page }) => {
 		await page.addInitScript((l) => { localStorage.setItem('ilya:language', l); localStorage.setItem('ilya:welcomeSeen', '1'); }, language);
 		await page.goto('/');
