@@ -558,26 +558,25 @@ export function formatGlossWithSource(
       extractLemmaFromGloss(rawEnglishGloss) ||
       extractLemmaFromGloss(resolvedGloss);
 
-    if (effectiveLemma) {
-      const semanticGloss = getLemmaGloss(effectiveLemma, rawEnglishGloss);
-      if (semanticGloss) {
-        const resolved = extractGloss(semanticGloss, language);
-        if (resolved) {
-          // Guard: the lemma's own gloss may also be grammatical (circular reference,
-          // e.g., сделать's French gloss is "Perfectif de делать")
-          const cleanedResolved = extractCleanGloss(resolved);
-          if (!isGrammatical(cleanedResolved)) {
-            return { text: truncateGloss(cleanedResolved, 5), machine: isMachine(semanticGloss, language) };
-          }
-        }
-      }
-    }
     // Grammatical description with no semantic fallback: blank for pencil users
-    return plain('');
+    return (effectiveLemma && meaningOfLemma(effectiveLemma, rawEnglishGloss, language)) || plain('');
   }
 
   // Clean, semantic gloss — truncate to 5 words max for PDF display
   return { text: truncateGloss(cleanedGloss, 5), machine: isMachine(gloss, language) };
+}
+
+/**
+ * The lemma's own meaning from the dictionary, cut to five words, or null. The lemma's gloss may itself be
+ * grammatical (сделать's French is "Perfectif de делать"), and that is no meaning.
+ */
+function meaningOfLemma(lemma: string, rawEnglishGloss: string, language: GlossLanguage): DisplayedGloss | null {
+  const gloss = getLemmaGloss(lemma, rawEnglishGloss);
+  const resolved = gloss && extractGloss(gloss, language);
+  if (!resolved) return null;
+  const cleaned = extractCleanGloss(resolved);
+  if (isGrammatical(cleaned)) return null;
+  return { text: truncateGloss(cleaned, 5), machine: isMachine(gloss, language) };
 }
 
 /** The French of this gloss object is machine-translated (its entry carries `t`). */
@@ -620,18 +619,8 @@ function attemptLemmaFallback(
       if (curated) return { text: curated, machine: false };
     }
 
-    // Look up lemma's semantic gloss in the dictionary
-    const semanticGloss = getLemmaGloss(effectiveLemma, rawEnglishGloss);
-    if (semanticGloss) {
-      const resolved = extractGloss(semanticGloss, language);
-      if (resolved) {
-        // Guard: the lemma's own gloss may also be grammatical (circular reference)
-        const cleanedResolved = extractCleanGloss(resolved);
-        if (!isGrammatical(cleanedResolved)) {
-          return { text: truncateGloss(cleanedResolved, 5), machine: isMachine(semanticGloss, language) };
-        }
-      }
-    }
+    const meaning = meaningOfLemma(effectiveLemma, rawEnglishGloss, language);
+    if (meaning) return meaning;
   }
 
   // No fallback available — blank for pencil users
