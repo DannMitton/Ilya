@@ -5,6 +5,7 @@
  * the older Macintosh its own table, and none of them says so in the file. So each reading is scored by how Russian its letters look
  * (`likeness`), and the best is taken. UTF-8 and UTF-16 do show themselves and are asked first.
  */
+import { oneLineEnd } from '$lib/text/line-ends';
 
 /** Letters per thousand in running Russian, а to я, then ё. Rounded: only the order of size matters to the choice. */
 const PER_THOUSAND = [80, 16, 45, 17, 30, 85, 9, 16, 74, 12, 35, 44, 32, 67, 110, 28, 47, 55, 63, 26, 3, 10, 5, 14, 7, 4, 0.4, 19, 17, 3, 6, 20];
@@ -77,8 +78,7 @@ export function decodePoemBytes(bytes: Uint8Array): string {
  * lines before the first line or after the last. An accent the author wrote stays; й and ё become one character each, as they are typed.
  */
 export function tidyPoem(text: string): string {
-	return text
-		.replace(/\r\n?|[\v\f\u0085\u2028\u2029]/g, '\n')
+	return oneLineEnd(text.replace(/\r\n?/g, '\n'))
 		.replace(/[\u00ad\u200b\u2060\ufeff]|\x1a+$/g, '')
 		.normalize('NFC')
 		.replace(/[^\S\n]+$/gm, '')

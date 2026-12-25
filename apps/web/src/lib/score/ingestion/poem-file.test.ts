@@ -20,7 +20,7 @@ function utf16(text: string, little: boolean, mark: boolean): Uint8Array<ArrayBu
 	return new Uint8Array(view.buffer);
 }
 const read = async (name: string, ...parts: BlobPart[]) => {
-	const found = await readPoemFile(new File(parts, name));
+	const found = await readPoemFile(new File(parts, name), (key) => key);
 	return found?.kind === 'poem' ? found.text : found;
 };
 
@@ -74,9 +74,9 @@ describe('what is not a poem goes on to the score route', () => {
 		['song.musicxml', 'words'],
 		['empty.txt', ' \n'],
 	])('%s: %s', async (name, body) => {
-		expect(await readPoemFile(new File([body], name))).toBeNull();
+		expect(await readPoemFile(new File([body], name), (key) => key)).toBeNull();
 	});
 	it('a program renamed .txt', async () => {
-		expect(await readPoemFile(new File([Uint8Array.from([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1, 0, 0, 3])], 'a.txt'))).toBeNull();
+		expect(await readPoemFile(new File([Uint8Array.from([0x7f, 0x45, 0x4c, 0x46, 2, 1, 1, 0, 0, 3])], 'a.txt'), (key) => key)).toBeNull();
 	});
 });

@@ -5,21 +5,25 @@
  * file misnamed .txt is still a score. What it reads takes the road that a PDF's poem takes, to POEM, which asks before it replaces one.
  */
 import type { LateArrival } from '../late-arrival';
-import { detectScoreFormat } from './format-detection';
+import { detectScoreFormat, type DetectionFailure } from './format-detection';
+import { readPoemDocument } from './poem-documents';
 import { decodePoemBytes, isText, tidyPoem } from './poem-text';
 
 /** The names the file picker offers for a poem. */
-export const POEM_ACCEPT = '.txt,.text,.md,.markdown,text/plain';
+export const POEM_ACCEPT = '.txt,.text,.md,.markdown,.docx,.doc,.rtf,.odt,.fodt,.pages,.html,.htm,.gdoc,text/plain';
+/** A file that says it is a document: where its words cannot be had, the refusal says how to go on with them. */
+const DOCUMENTS = new Set(['docx', 'docm', 'dotx', 'doc', 'dot', 'rtf', 'odt', 'ott', 'fodt', 'pages', 'html', 'htm', 'xhtml']);
 
 const extensionOf = (name: string): string => /\.([^.]+)$/.exec(name)?.[1].toLowerCase() ?? '';
 
+/** The refusals of `detectScoreFormat` that leave open whether the file holds a poem. */
+const OPEN_QUESTIONS: ReadonlySet<DetectionFailure['kind']> = new Set(['unrecognised', 'zip-unrecognised', 'json-not-mnx', 'xml-not-musicxml']);
+
 /** A named refusal of `detectScoreFormat` that a poem can also earn: it opens with «<» or «{», and is no markup and no JSON. */
-function couldBeProse(name: string, bytes: Uint8Array): boolean {
-	const found = detectScoreFormat(name, bytes);
-	if (found.ok) return false;
-	if (found.failure.kind === 'unrecognised') return true;
-	if (found.failure.kind === 'xml-not-musicxml') return found.failure.rootElement === undefined;
-	if (found.failure.kind !== 'json-not-mnx') return false;
+function couldBeProse(failure: DetectionFailure, bytes: Uint8Array): boolean {
+	if (failure.kind === 'unrecognised') return true;
+	if (failure.kind === 'xml-not-musicxml') return failure.rootElement === undefined;
+	if (failure.kind !== 'json-not-mnx') return false;
 	try {
 		JSON.parse(decodePoemBytes(bytes));
 		return false;
@@ -37,13 +41,29 @@ const withoutMarkdown = (text: string): string =>
 		.replace(/\\$/gm, '')
 		.replace(/\\([!-/:-@[-`{-~])/g, '$1');
 
-/** The poem in this file, or null where the file is not a poem's: the score route then answers for it. */
-export async function readPoemFile(file: File): Promise<LateArrival | null> {
+/**
+ * The poem in this file, a refusal that says how to go on, or null where the file is not a poem's: the score route then answers for it.
+ */
+export async function readPoemFile(file: File, T: (key: string) => string): Promise<LateArrival | null> {
 	const ext = extensionOf(file.name);
+	// Google Drive's folder on a computer holds a link in place of the document, and may not even let it be opened.
+	if (ext === 'gdoc') return { kind: 'refused', message: T('upload.err.gdoc') };
+	let bytes: Uint8Array;
+	try {
+		bytes = new Uint8Array(await file.arrayBuffer());
+	} catch {
+		// Pages can save a document as a folder, which a browser cannot read as a file.
+		return DOCUMENTS.has(ext) ? { kind: 'refused', message: T('upload.err.document') } : null;
+	}
+	const found = detectScoreFormat(file.name, bytes);
+	if (found.ok || !OPEN_QUESTIONS.has(found.failure.kind)) return null;
+	const words = await readPoemDocument(bytes);
+	const poem = words === null ? '' : tidyPoem(words);
+	if (poem !== '') return { kind: 'poem', text: poem };
+	if (words !== null || DOCUMENTS.has(ext)) return { kind: 'refused', message: T('upload.err.document') };
 	const markdown = ext === 'md' || ext === 'markdown';
 	if (!markdown && ext !== 'txt' && ext !== 'text' && file.type !== 'text/plain') return null;
-	const bytes = new Uint8Array(await file.arrayBuffer());
-	if (!couldBeProse(file.name, bytes)) return null;
+	if (!couldBeProse(found.failure, bytes)) return null;
 	const decoded = decodePoemBytes(bytes);
 	if (!isText(decoded)) return null;
 	const text = tidyPoem(markdown ? withoutMarkdown(decoded) : decoded);

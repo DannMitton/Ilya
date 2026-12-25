@@ -267,7 +267,7 @@
 
 	/** A poem saved as text, or else a score file, converted and parsed. */
 	async function takeScore(file: File): Promise<LateArrival | null> {
-		const poem = await readPoemFile(file);
+		const poem = await readPoemFile(file, T);
 		if (poem) return poem;
 		await handleFile(file);
 		return ui.kind === 'arrived' ? { kind: 'score', file } : null;

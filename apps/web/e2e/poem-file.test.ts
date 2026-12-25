@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { readFileSync } from 'node:fs';
 import { waitForDictionary } from './helpers';
 
 /*
@@ -56,7 +57,54 @@ test('a score misnamed .txt is still a score, and what is neither is refused wit
 	await open(page);
 	await picker(page).setInputFiles({ name: 'photo.txt', mimeType: 'text/plain', buffer: Buffer.from([0x7f, 0x45, 0x4c, 0x46, 0, 0, 1]) });
 	await expect(page.locator('.uploader')).toContainText('To add a poem, paste its text.');
-	const { readFileSync } = await import('node:fs');
 	await picker(page).setInputFiles({ name: 'song.txt', mimeType: 'text/plain', buffer: readFileSync('src/lib/score/ingestion/fixtures/sunless-01-engraved.musicxml') });
 	await expect(page.locator('.receipt-score')).toBeVisible({ timeout: 30_000 });
+});
+
+test.describe('documents and web pages', () => {
+	const STANZAS = /^Сосна\n\nНа севере ди\u0301ком стоит одиноко\nНа голой вершине сосна,\n[^]*Одета, как ризой, она\.\n\nИ снится ей всё/;
+
+	for (const name of ['poem.docx', 'poem.doc', 'poem.odt', 'poem.rtf']) {
+		test(`${name} lands in POEM with its stanzas`, async ({ page }) => {
+			await open(page);
+			await drop(page, name, readFileSync(`src/lib/score/ingestion/fixtures/poem/${name}`));
+			await expect(field(page)).toHaveValue(STANZAS);
+			await expect(page.locator('[data-word-index="0-0"]').first()).toContainText('Сосна');
+		});
+	}
+
+	// The first is the shape Google Docs downloads: a paragraph to a line, letters as numbers, an empty paragraph for a blank line.
+	const PAGES: [string, string][] = [
+		['Google Docs', '<html><head><meta content="text/html; charset=UTF-8" http-equiv="content-type"><style>p{margin:0}</style></head><body class="doc-content"><h1><span>&#1057;&#1086;&#1089;&#1085;&#1072;</span></h1><p><span>«Раз»&nbsp;два</span></p><p><span>&#1058;&#1088;&#1080;&hellip;</span></p><p><span></span></p><p><span>Четыре</span></p></body></html>'],
+		['stanzas of one paragraph', '<!DOCTYPE html>\n<title>нет</title><nav>нет</nav><script>document.title = "ran"</script>\n<h1>Сосна</h1>\n<p>«Раз»\u00a0два<br>\nТри…</p>\n<p>Четыре</p>'],
+		['preformatted text', '<html><body><pre>Сосна\n\n«Раз»\u00a0два\nТри…\n\nЧетыре</pre></body></html>'],
+	];
+	for (const [name, html] of PAGES) {
+		test(`a web page: ${name}`, async ({ page }) => {
+			await open(page);
+			await drop(page, 'poem.html', Buffer.from(html));
+			await expect(field(page)).toHaveValue(/^Сосна\n+«Раз»\u00a0два\nТри…\n\nЧетыре$/);
+			expect(await page.title()).not.toBe('ran');
+		});
+	}
+
+	test('a link from Google Drive says how to go on, in both languages', async ({ page }) => {
+		await open(page);
+		await drop(page, 'Сосна.gdoc', Buffer.from('{"doc_id":"x"}'));
+		await expect(page.locator('.uploader')).toContainText('Open the document, copy the poem, and paste it here.');
+		await page.evaluate(() => localStorage.setItem('ilya:language', 'fr'));
+		await open(page);
+		await drop(page, 'Сосна.gdoc', Buffer.from('{"doc_id":"x"}'));
+		await expect(page.locator('.uploader')).toContainText('Ouvrez le document, copiez le poème et collez-le ici.');
+	});
+});
+
+test('a paste keeps the line breaks inside a paragraph, as Google Docs and Word send them', async ({ page, context }) => {
+	await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+	await open(page);
+	await page.evaluate(() => navigator.clipboard.writeText('На севере тихом\vНа голой вершине\u2028И дремлет'));
+	await field(page).focus();
+	await page.keyboard.press('ControlOrMeta+V');
+	await expect(field(page)).toHaveValue('На севере тихом\nНа голой вершине\nИ дремлет');
+	expect(await field(page).evaluate((el: HTMLTextAreaElement) => el.selectionStart)).toBe(42);
 });
