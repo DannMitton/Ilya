@@ -37,16 +37,16 @@
    cosmetic.      15  lib/components/Drawer/NotationFields.svelte
    dict.           4  lib/components/Paper/TitlePage.svelte, lib/components/Drawer/AnalysisStation.svelte, lib/one-action.ts
    display.        5  no literal consumer found
-   drawer.         4  lib/components/Drawer/Drawer.svelte, lib/score/CorrectionSurface.svelte
+   drawer.         4  lib/components/Drawer/DrawerPull.svelte, lib/score/CorrectionSurface.svelte
    engraving.      5  no literal consumer found
    field.          1  the quiet "Saved": lib/components/Field/SavedNote.svelte
    find.           7  the GUIDE and LEARN Find field (lane 138): lib/components/Reading/ReadingFind.svelte
    footer.         4  lib/components/Paper/PageFooter.svelte
    group.          3  the drawer's band names: lib/components/Drawer/Drawer.svelte (LEGACY KEY: `group.scoreMarkup`)
-   guide.          5  lib/components/Reading/GuideSources.svelte, lib/components/Drawer/Drawer.svelte
+   guide.          5  lib/components/Reading/GuideSources.svelte, lib/guide-outline.ts
    input.          8  lib/components/Drawer/IntakePanel.svelte
    insights.     229  the INSIGHTS document: lib/insights/singer-blocks.ts, lib/insights/acoustic-event-text.ts, lib/insights/InsightsPane.svelte, lib/insights/compass-stave.ts, lib/insights/PitchSeconds.svelte (LEGACY KEYS: `insights.fit.*`, mostly unread since lane 123)
-   inspector.     64  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/Drawer.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
+   inspector.     64  lib/components/Drawer/InspectorPanel.svelte, lib/components/Drawer/DictionaryEntries.svelte, lib/components/Drawer/TakeoverFrame.svelte, lib/components/Drawer/GlossOffer.svelte, lib/components/Drawer/ReadingBoxes.svelte
    install.        9  lib/components/InstallPrompt.svelte
    intake.        60  lib/components/Drawer/IntakePanel.svelte, lib/melody/KeyReceipt.svelte, lib/components/Drawer/IntakeViews.svelte, lib/components/Drawer/PoemLibraryCard.svelte, lib/text/input-line.ts, lib/components/Drawer/bandState.ts
    key.           34  the key ruler: lib/melody/transposition-ruler.ts, lib/melody/KeyReceipt.svelte, lib/melody/KeySignatureTap.svelte, lib/melody/TranspositionDock.svelte, lib/melody/TranspositionRuler.svelte
@@ -81,12 +81,12 @@
    tab.            5  lib/components/DeskHead.svelte, lib/components/Paper/RunningHeader.svelte, lib/insights/InsightsPane.svelte (LEGACY KEY: `tab.markedScore`)
    tempo.          4  lib/tempo/TempoControl.svelte, lib/tempo/TempoReceipt.svelte
    text.           2  lib/components/TextSourceLine.svelte
-   toc.           78  the tables of contents: lib/components/Drawer/Drawer.svelte
+   toc.           78  the tables of contents: lib/components/Reading/ReadingToc.svelte, lib/learn-outline.ts, lib/guide-outline.ts
    underlay.       1  read only by lib/names.ts, the record of names; no component reads it
    update.         4  routes/+page.svelte
    upload.        57  lib/score/ScoreUploader.svelte, lib/score/page-upload.ts, lib/score/ingest-error-copy.ts, lib/score/format-label.ts, lib/score/ingestion/ingest.ts, lib/omr/scan.ts
    verify.         1  lib/components/Paper/WordStack.svelte
-   voice.          2  lib/components/Drawer/bandState.ts, lib/components/Drawer/Drawer.svelte
+   voice.          2  lib/components/Drawer/bandState.ts, lib/components/Drawer/TakeoverFrame.svelte
    voiceIntake.   60  lib/voice/DescribeVoice.svelte, lib/voice/InsightsShares.svelte, lib/voice/IntakeScale.svelte, lib/voice/VoiceTypeIntake.svelte
    voiceType.     45  lib/voice/VoiceTypeIntake.svelte, lib/voice/voiceTypes.ts, lib/voice/VoiceTypeFirst.svelte
    vowel.         11  lib/voice/vowel-names.ts, lib/melody/legend.ts
@@ -2709,7 +2709,7 @@ const strings: Record<string, Record<Language, string>> = {
 	'insights.key.reveal.higher': { en: 'Show keys that reach higher', fr: 'Afficher les tonalités plus aiguës' },
 	'insights.key.reveal.lower': { en: 'Show keys that reach lower', fr: 'Afficher les tonalités plus graves' },
 	'insights.key.reveal.both': { en: 'Show keys that reach higher or lower', fr: 'Afficher les tonalités plus aiguës ou plus graves' },
-	// ── THE TABLES OF CONTENTS, drawn by Drawer.svelte ───────────────────
+	// ── THE TABLES OF CONTENTS, drawn by ReadingToc.svelte ───────────────────
 	//    Moved here verbatim from language ternaries typed into the component
 	//    (consistency batch 1, step 1). Each key is `toc.<learn|guide>.<heading id>`
 	//    with the `learn-` or `guide-` prefix of the heading id dropped. The labels

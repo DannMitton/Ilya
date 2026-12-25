@@ -6,6 +6,7 @@
 	import IntakeCamera, { pointer } from './IntakeCamera.svelte';
 	import IntakeViews from './IntakeViews.svelte';
 	import { inputViews } from '$lib/text/input-views.svelte';
+	import { verseLineCount } from '$lib/text/line-ends';
 	import type { TextArrival } from '$lib/one-action';
 	import TempoReceipt from '$lib/tempo/TempoReceipt.svelte';
 	import ClefReceipt from '$lib/score/ClefReceipt.svelte';
@@ -67,12 +68,7 @@
 		onclear: () => void;
 		/** The transcription's own count, shown once there has been one. */
 		wordCount: number;
-		/**
-		 * N.115. The poem's own measure, for its receipt. IT CAME FROM HERE and
-		 * went up to `+page.svelte`: Input's closed state line needs the same
-		 * number, and two derivations of one count are two answers waiting to
-		 * disagree. Blank lines are not lines of verse.
-		 */
+		/** How many lines of verse LYRICS shows, counted once in `+page.svelte`, whose state line says the same number. */
 		lineCount: number;
 		hasResults: boolean;
 		/** The ACCEPTED score, or null. Not a file mid-flight. */
@@ -129,7 +125,7 @@
 	const view = $derived(inputViews.view);
 	const shownText = $derived(view === 'poem' ? poemText : inputText);
 	const sourceIsEmpty = $derived(shownText === '');
-	const shownLines = $derived(view === 'poem' ? poemText.split('\n').filter((l) => l.trim() !== '').length : lineCount);
+	const shownLines = $derived(view === 'poem' ? verseLineCount(poemText) : lineCount);
 
 	const charCount = $derived(inputText.length);
 	const showWarning = $derived(charCount > 5000);
@@ -573,18 +569,6 @@
 		flex: none;
 	}
 
-	/* N.134. The provenance tag, in the drawer's existing `from score` voice:
-	   `.band-state-tag`'s values in `Drawer.svelte`, which is where the same
-	   string already stands on a band head. Italic tertiary, so it reads as a
-	   note on the receipt rather than a second tag beside `poem`. */
-	.intake-receipt .from-score {
-		flex: none;
-		font-size: var(--text-2);
-		font-style: italic;
-		color: var(--ink-tertiary);
-		white-space: nowrap;
-	}
-
 	/* Clear and Replace. Quiet, because a receipt is a statement and these are
 	   its two afterthoughts; the 44px is the prototype's thumb target. */
 	.receipt-btn {
@@ -664,19 +648,5 @@
 		font-size: var(--text-2);
 		color: var(--alert);
 		font-family: var(--font-sans);
-	}
-
-	/* ── The two action rows (N.65 ship one) ──────────────── */
-
-	/* A station's contents, as a box the header is NOT inside. That is what
-	   makes the header's own 0.4rem the whole gap to the first entry, which
-	   is Dann's ruling 2. Put the header in the flex column instead and the
-	   column's gap adds to it, which is exactly how SONGS came to measure
-	   12.39px where every other station measured 6.39px. Twinned on
-	   SongList's `.station-body`. */
-	.station-body {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
 	}
 </style>

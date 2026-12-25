@@ -74,7 +74,7 @@
 
 {#snippet keyLine(l: { text: string; stop?: KeyChoice })}<p class="forward">{@render rich(l.text)}{#if l.stop && ontry}{' '}<button type="button" class="try-key" onclick={() => ontry?.(l.stop!)}>{T('insights.tryKey')}</button>{/if}</p>{/snippet}
 
-{#snippet heading(text: string | undefined)}{#if text}<p class="section-head" role="heading" aria-level="2">{text}</p>{/if}{/snippet}
+{#snippet heading(text: string | undefined)}{#if text}<p class="section-head sheet-label" role="heading" aria-level="2">{text}</p>{/if}{/snippet}
 
 {#snippet comment(tag: string, c: RenderedComment, teacher: string | undefined, placeholder: string | undefined, extra: Run[] | undefined, dashed: boolean | undefined)}
 	<!-- QUEUE row 69: a comment resting on a placeholder fR1 is ruled dashed. Row 130: its sentence prints once per vowel on the page, so the rule reads its own flag. -->
@@ -226,14 +226,9 @@
 		margin: 0;
 	}
 
-	/* `TitleHeader`'s metadata line in rose, as the page's section heads were. */
 	.section-head {
-		font-family: var(--font-sans);
 		font-size: var(--text-3);
-		font-weight: 600;
-		letter-spacing: 1.5px;
 		line-height: 1.5;
-		font-variant-caps: all-small-caps;
 		color: var(--rose-ink);
 		margin-bottom: 2px !important;
 	}

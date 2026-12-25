@@ -138,51 +138,14 @@
 	--desk-surface: #D8D4C8;      /* Desk — global background beneath Paper */
 	--app-bg: var(--desk-surface); /* main content area behind paper */
 
-	/* ── The drawer's outer gutter ─────────────────────────── */
-	/* N.114b, RULED BY DANN 2026-09-10 walking `ec4fbe9`: the Redo pill
-	   overhung the drawer's DRAWN edge, because it was anchored to the
-	   column's width and the card inside that column is inset by this much on
-	   each side. The value is not new: it is `.drawer-content`'s own
-	   horizontal padding, the 1rem `.root-panel` and the two drawer anchors
-	   each spent before N.108 and which Dann ruled in 2026-08-20 as the one
-	   inset every drawer rule shares.
-
-	   IT IS A TOKEN NOW SO TWO BOXES CANNOT DISAGREE. `Drawer.svelte` spends
-	   it as the padding that draws the gutter and `HeaderBar.svelte` spends it
-	   to find the card's right edge, and there is one value rather than a copy
-	   in each file. Move it and the pills move with the card. */
+	/* ── The drawer's measures ─────────────────────────────── */
+	/* The desk that shows on each side of the drawer's groups. `HeaderBar.svelte` spends it too, to set Undo and Redo against the groups' right edge. */
 	--drawer-gutter: 16px;
 
-	/* ── The band's own inset ──────────────────────────────── */
-	/* N.114b item 5, RULED BY DANN 2026-09-10 walking `7665afa`. This is
-	   `.group-band`'s horizontal padding: the line its label sits on, so
-	   METADATA's right edge is one of these in from the card's edge.
+	/* The line a band's label sits on. Undo and Redo spend it as their own padding, so their words end on that line (Dann 2026-09-10). */
+	--band-inset: 16px;
 
-	   IT IS A TOKEN SO THE PILLS CAN SPEND IT AS THEIR OWN PADDING. That is
-	   the whole of the ruling: an Undo or Redo pill whose box is tangent to the
-	   card and whose horizontal padding is this value ends its WORD on the same
-	   content line the band's label ends on. Two edges, one number, and neither
-	   is a literal copied into the other's file.
-
-	   FOUR OTHER 16px LITERALS IN `Drawer.svelte` ARE THE SAME RULED INSET and
-	   are deliberately left alone: the station margin, `.band-body`'s margin,
-	   the takeover header and its body. They are the same measure but they are
-	   not what this ruling keys, and rewriting them is a wider ship than the
-	   one that was asked for. */
-	--band-inset: 16px; /* 18 until the spacing pass (2026-12-24), now on the 4 px grid */
-
-	/* ── The drawer's one motion (N.108) ───────────────────── */
-	/* ONE DURATION AND ONE CURVE, ruled by the N.108 build brief §2 from the
-	   ratified GUI spec of 2026-08-18, "~180 ms ease-out". It is spent on
-	   OPACITY AND TRANSFORM ONLY; height is never animated, because animating
-	   a height is what makes a drawer rearrange under a singer's hand while
-	   they are reading it.
-
-	   IT IS DECLARED HERE AND SPENT IN ONE PLACE, `Drawer.svelte`'s station
-	   bodies. The tree's other transitions are older and each carries its own
-	   ruling (the pull's 400 ms slide, the tab switch's 175 ms, the chevron's
-	   150 ms); none of them is folded into this and none should be without a
-	   ruling that says so. */
+	/* The drawer's one motion, on opacity and transform only. A height is never animated: it would rearrange the drawer under a singer's hand. */
 	--motion: 180ms ease-out;
 
 	/* ── The portrait gutter (N.73 C2) ─────────────────────── */
@@ -290,6 +253,58 @@ body {
 	clip: rect(0, 0, 0, 0);
 	white-space: nowrap;
 	border: 0;
+}
+
+/* ── Looks that several components share ──────────────────── */
+
+/* A label in the controls: a band's name, the pull, the Loupe's head, a table of contents. The element sets its own colour. */
+.caps-label {
+	font-family: var(--font-sans);
+	font-size: var(--text-1);
+	font-weight: 600;
+	letter-spacing: 0.12em;
+	text-transform: uppercase;
+}
+
+/* A label on the paper: a subtitle, a running head, the title of a box. The element sets its own colour, size, and leading. */
+.sheet-label {
+	font-family: var(--font-sans);
+	font-size: var(--text-2);
+	font-weight: 600;
+	letter-spacing: 1.5px;
+	font-variant-caps: all-small-caps;
+}
+
+/* The tag that says a title or a poem came from the score. */
+.from-score {
+	flex: none;
+	font-size: var(--text-2);
+	font-style: italic;
+	color: var(--ink-tertiary);
+	white-space: nowrap;
+}
+
+/* The drawer's quiet button: New song, Export, Import. Every button in the drawer has round ends (Dann 2026-09-03). */
+.quiet-pill {
+	padding: 0.5rem;
+	font-family: var(--font-sans);
+	font-size: var(--text-2);
+	font-weight: 500;
+	color: var(--stone-500);
+	background: transparent;
+	border: 1px solid var(--stone-600);
+	border-radius: 999px;
+	cursor: pointer;
+	transition: opacity 0.12s;
+}
+
+.quiet-pill:hover:not(:disabled) {
+	opacity: 0.85;
+}
+
+.quiet-pill:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
 }
 
 /* ── Print styles ─────────────────────────────────────────── */

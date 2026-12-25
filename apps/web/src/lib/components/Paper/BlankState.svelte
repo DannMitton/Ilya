@@ -61,7 +61,7 @@
 	{#if notes.length > 0 || (children && underneath)}
 		<div class="notes" data-blank-notes>
 			{#if notes.length > 0}
-				<p class="notes-head">{t('insights.r2.notes', language)}</p>
+				<p class="notes-head sheet-label">{t('insights.r2.notes', language)}</p>
 				{#each notes as paragraph, i (i)}
 					<p class="notes-line">{@render runs(paragraph)}</p>
 				{/each}
@@ -108,14 +108,9 @@
 		gap: 4px;
 	}
 
-	/* `SingerBlock`'s `.section-head`, in the page's accent. */
 	.notes-head {
-		font-family: var(--font-sans);
 		font-size: var(--text-3);
-		font-weight: 600;
-		letter-spacing: 1.5px;
 		line-height: 1.5;
-		font-variant-caps: all-small-caps;
 		color: var(--ink);
 		margin-bottom: 2px !important;
 	}

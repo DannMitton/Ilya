@@ -4,6 +4,7 @@
 	 * panel below. The pair is a tab list like the desk's own (`DeskHead.svelte`), but the two share one panel, so neither names a panel of its own.
 	 */
 	import { t, type Language } from '$lib/i18n';
+	import Chevron from '$lib/components/Chevron.svelte';
 	import { loupeZoom } from './loupe-fit.svelte';
 	import { releasesFocus, type LoupeMode } from './loupe-panel.svelte';
 	import { loupePrint } from './loupe-print.svelte';
@@ -72,19 +73,7 @@
 			aria-label={modeLabel(mode)}
 			onclick={ontoggle}
 		>
-			<svg
-				class="loupe-syl-chevron"
-				class:expanded={open}
-				width="10"
-				height="10"
-				viewBox="0 0 10 10"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="1.8"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				aria-hidden="true"
-			><polyline points="3,1.5 7,5 3,8.5" /></svg>
+			<Chevron point={open ? 'up' : 'down'} />
 		</button>
 	</div>
 </div>
@@ -203,15 +192,8 @@
 		cursor: pointer;
 		font: inherit;
 	}
-	/* Closed points down, open points up, as every station's chevron does. */
-	.loupe-syl-chevron {
-		flex-shrink: 0;
-		transform: rotate(90deg);
-		transition: transform 150ms ease;
+	.loupe-syl-toggle :global(.chevron) {
 		color: var(--ink-tertiary);
-	}
-	.loupe-syl-chevron.expanded {
-		transform: rotate(-90deg);
 	}
 	@media (pointer: coarse) {
 		.loupe-pair-member,

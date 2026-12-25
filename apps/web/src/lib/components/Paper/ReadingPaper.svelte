@@ -435,37 +435,6 @@
 		border-radius: 0;
 	}
 
-	/* ── The menu beside GUIDE and LEARN ───────────
-	   The sidebar is cream (`--paper-light`) on every screen, and the current item carries a 3px inset bar in the
-	   reference's jewel. Written here, with the rest of the two references' style, because `Drawer.svelte` serves
-	   every destination; these selectors reach only GUIDE and LEARN. */
-	:global(.app-content.tab-guide .drawer),
-	:global(.app-content.tab-learn .drawer) {
-		background: var(--paper-light);
-	}
-
-	:global(.app-content.tab-guide .learn-toc .toc-link.active),
-	:global(.app-content.tab-learn .learn-toc .toc-link.active) {
-		border-left: 3px solid var(--cobalt-jewel);
-		background: var(--cobalt-pale);
-		padding-left: 0.75rem;
-	}
-
-	:global(.app-content.tab-learn .learn-toc .toc-link.active) {
-		border-left-color: var(--ochre-jewel);
-		background: var(--ochre-step-1);
-	}
-
-	:global(.app-content.tab-guide .learn-toc .toc-link:focus-visible),
-	:global(.app-content.tab-guide .learn-toc .toc-chevron:focus-visible) {
-		outline: 3px solid var(--cobalt-jewel);
-	}
-
-	:global(.app-content.tab-learn .learn-toc .toc-link:focus-visible),
-	:global(.app-content.tab-learn .learn-toc .toc-chevron:focus-visible) {
-		outline: 3px solid var(--ochre-jewel);
-	}
-
 	/* ── Responsive ────────────────────────────────────────── */
 
 	@media (max-width: 767px) {

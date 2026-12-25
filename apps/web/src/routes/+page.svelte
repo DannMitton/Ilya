@@ -35,7 +35,7 @@
 	import type { PlacementControls } from '$lib/score/LoupePlacementRow.svelte';
 	import { applyHeal, dryRunLog, healLog, planHeal } from '$lib/score/heal';
 	import { seatedTextDiff } from '$lib/score/seated-text';
-	import { inputViews } from '$lib/text/input-views.svelte';
+	import { inputViews } from '$lib/text/input-views.svelte'; import { verseLineCount } from '$lib/text/line-ends';
 	import { resetWord } from '$lib/word-reset';
 	import { routePoemPage } from '$lib/text/poem-page';
 	import { sameWords } from '$lib/text/same-words';
@@ -1710,23 +1710,9 @@ import TextSourceLine from '$lib/components/TextSourceLine.svelte';
 		textLines.reduce((sum, l) => sum + l.words.length, 0)
 	);
 
-	/**
-	 * ── THE FOUR STATE LINES (N.115, the path pass) ──────────────────────
-	 *
-	 * RULED BY DANN 2026-09-10: "A closed band shows one line under it, its
-	 * state; an open band shows its content, and the content is the state."
-	 * The builders are `bandState.ts`, pure and tested; what lives here is the
-	 * READING, because every count they take is already here.
-	 *
-	 * THE POEM'S OWN MEASURE CAME UP FROM `IntakePanel`. It was that
-	 * component's `lineCount`, and Input's state line needs the same number,
-	 * so it is derived once and passed down rather than derived twice. Blank
-	 * lines are not lines of verse: a poem pasted with a trailing newline must
-	 * not report one more line than it has.
-	 */
-	const poemLineCount = $derived(
-		shownPoem.split('\n').filter((l) => l.trim() !== '').length
-	);
+	/* Each closed band's state line (Dann 2026-09-10). `bandState.ts` words them; every count they take is already here, and INPUT's line and its
+	   receipt show the one line count. */
+	const poemLineCount = $derived(verseLineCount(shownPoem));
 
 	const pieceStateText = $derived(pieceStateLine(doc.metadata.title, doc.metadata.composer, language));
 

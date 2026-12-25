@@ -29,13 +29,6 @@
 		 * only when a score header exists to revert to.
 		 */
 		onrevert?: () => void;
-		/* N.65 ship B's `expanded` and `ontoggle` LEFT AT N.108 increment 1.
-		   Piece retracted like every other header while staying pinned, on
-		   Dann's ruling of 2026-08-21 ("a retracted anchor is still pinned, it
-		   is just short"), and that was the header that gave the middle of the
-		   drawer its height back. There is no pinned anchor and no header
-		   here now: the Piece band carries the affordance, and this component
-		   renders only while it is open. */
 	}
 
 	let {
@@ -46,7 +39,7 @@
 		onrevert = undefined,
 	}: Props = $props();
 
-	// QUEUE row 62: Enter or leaving a field settles it, and a quiet "Saved" follows.
+	// Enter or leaving a field settles it, and a quiet "Saved" follows.
 	let titleSaved = $state(false);
 	let opusSaved = $state(false);
 	const titleFlag = savedFlag((v) => (titleSaved = v));
@@ -115,12 +108,12 @@
 	</div>
 	<div class="meta-reset-row">
 		{#if onrevert}
-			<button class="btn-reset" onclick={onrevert}>
+			<button class="btn-reset quiet-pill" onclick={onrevert}>
 				{t('meta.revertToScore', language)}
 			</button>
 		{/if}
 		<button
-			class="btn-reset"
+			class="btn-reset quiet-pill"
 			disabled={!hasMetadata}
 			onclick={resetMetadata}
 		>
@@ -185,26 +178,8 @@
 		margin-top: 0.25rem;
 	}
 
-	/* Pill ends, as ruled in `RepertoirePanel.svelte`. */
+	/* The quiet button, with no edge. */
 	.btn-reset {
-		padding: 0.5rem 0.5rem;
-		font-family: var(--font-sans);
-		font-size: var(--text-2);
-		font-weight: 500;
 		border: none;
-		border-radius: 999px;
-		background: transparent;
-		color: var(--stone-500);
-		cursor: pointer;
-		transition: opacity 0.12s;
-	}
-
-	.btn-reset:hover:not(:disabled) {
-		opacity: 0.85;
-	}
-
-	.btn-reset:disabled {
-		opacity: 0.45;
-		cursor: not-allowed;
 	}
 </style>

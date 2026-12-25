@@ -33,7 +33,7 @@ describe('the second paragraph, as drawn', () => {
 		expect(first).toBe('This [u] is sustained. First approach.');
 		expect(second).toBe('There is another way in. Second approach (Reid, Voice, 1975, p. 66).');
 		expect(h.indexOf('There is another way in.')).toBeLessThan(h.indexOf('Discuss this approach'));
-		expect(h).not.toContain('class="section-head"');
+		expect(h).not.toContain('class="section-head');
 	});
 	it('draws no second paragraph for an observation with nothing hidden', () => {
 		expect(bodies(html({ kind: 'comment', tag: 'm. 1 · E4', comment: rc('a', false) }))).toHaveLength(1);

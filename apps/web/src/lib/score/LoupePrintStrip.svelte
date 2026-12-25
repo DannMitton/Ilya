@@ -11,6 +11,7 @@
 	   further, up to the scan's own pixels. One finger or a mouse drags the page; a drag past `DRAG_SLOP_PX` is not a tap. */
 	import { onDestroy, untrack } from 'svelte';
 	import { t, type Language } from '$lib/i18n';
+	import Chevron from '$lib/components/Chevron.svelte';
 	import { apertureScale, loupePrint, type PrintStrip } from '$lib/score/loupe-print.svelte';
 	import { loupeZoom } from '$lib/score/loupe-fit.svelte';
 	import { loupeAperture } from '$lib/score/loupe-aperture.svelte';
@@ -269,10 +270,10 @@
 			<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 			<span class="twin" tabindex="-1" bind:this={counter}>{tag}</span>
 			<button type="button" class="step" aria-label={t('loupe.stepPrev', language)} disabled={prev === null} onclick={() => prev !== null && loupePrint.goto(prev)}>
-				{#if isPhone}<span aria-hidden="true">&lsaquo;</span>{:else}<svg class="chev back" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3,1.5 7,5 3,8.5" /></svg>{/if}
+				{#if isPhone}<span aria-hidden="true">&lsaquo;</span>{:else}<Chevron point="left" />{/if}
 			</button>
 			<button type="button" class="step" aria-label={t('loupe.stepNext', language)} disabled={next === null} onclick={() => next !== null && loupePrint.goto(next)}>
-				{#if isPhone}<span aria-hidden="true">&rsaquo;</span>{:else}<svg class="chev" width="10" height="10" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3,1.5 7,5 3,8.5" /></svg>{/if}
+				{#if isPhone}<span aria-hidden="true">&rsaquo;</span>{:else}<Chevron point="right" />{/if}
 			</button>
 			{#if canFill}
 				<button type="button" class="fill" onclick={() => bar !== null && poemJoin.fillBar(bar)}>{t('loupe.fillFromPoem', language)}</button>
@@ -402,13 +403,9 @@
 		margin-left: auto;
 	}
 
-	.chev {
+	.row.desk :global(.chevron) {
 		display: block;
 		margin: 0 auto;
-	}
-
-	.chev.back {
-		transform: rotate(180deg);
 	}
 
 	@media (pointer: coarse) {

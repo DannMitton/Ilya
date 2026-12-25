@@ -176,12 +176,12 @@
 		{#if composerLine || attributionLine}
 			{#if composerLine && legendItems.length > 0}
 				<div class="subtitle-row" class:below class:wraps bind:clientWidth={rowWidth}>
-					<div class="metadata-line">{composerLine}</div>
+					<div class="metadata-line sheet-label">{composerLine}</div>
 					<div class="header-legend" class:stacked class:below class:wraps>
 						<LegendItems items={legendItems} {notationFont} />
 					</div>
-					<div class="subtitle-probe wrap-probe" aria-hidden="true" bind:this={wrapProbe} style:width="{rowWidth}px">{composerLine}</div>
-					<span class="subtitle-probe" aria-hidden="true" bind:clientWidth={subtitleWidth}>{composerLine}</span>
+					<div class="subtitle-probe wrap-probe sheet-label" aria-hidden="true" bind:this={wrapProbe} style:width="{rowWidth}px">{composerLine}</div>
+					<span class="subtitle-probe sheet-label" aria-hidden="true" bind:clientWidth={subtitleWidth}>{composerLine}</span>
 					<div class="header-legend legend-probe" aria-hidden="true" bind:clientWidth={legendWidth}>
 						<LegendItems items={legendItems} {notationFont} />
 					</div>
@@ -190,13 +190,13 @@
 					</div>
 				</div>
 			{:else if composerLine}
-				<div class="metadata-line">{composerLine}</div>
+				<div class="metadata-line sheet-label">{composerLine}</div>
 			{/if}
 			{#if attributionLine}
-				<div class="metadata-line">{attributionLine}</div>
+				<div class="metadata-line sheet-label">{attributionLine}</div>
 			{/if}
 		{:else}
-			<div class="metadata-line">
+			<div class="metadata-line sheet-label">
 				<span class="placeholder-text">
 					{t('meta.placeholderLine', language)}
 				</span>
@@ -267,14 +267,9 @@
 	}
 
 	.metadata-line {
-		font-family: var(--font-sans);
-		font-size: var(--text-2);
-		font-weight: 600;
-		/* colour: inherited from `.metadata-block`, which carries `labelInk` */
-		letter-spacing: 1.5px;
+		/* The colour comes from `.metadata-block`, which carries `labelInk`. */
 		line-height: 1.6;
-		font-variant-caps: all-small-caps;
-		/* STEP 7 (row 166): a ratified subtitle is never cut. Where it does not fit it wraps onto a second line, with no ellipsis, in every form. */
+		/* A ratified subtitle is never cut. Where it does not fit it wraps onto a second line, with no ellipsis, in every form. */
 		white-space: normal;
 		overflow-wrap: break-word;
 		max-width: 100%;
@@ -364,11 +359,6 @@
 		visibility: hidden;
 		white-space: nowrap;
 		pointer-events: none;
-		font-family: var(--font-sans);
-		font-size: var(--text-2);
-		font-weight: 600;
-		letter-spacing: 1.5px;
-		font-variant-caps: all-small-caps;
 	}
 
 	.legend-probe {

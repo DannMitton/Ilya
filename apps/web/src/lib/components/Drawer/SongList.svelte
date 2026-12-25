@@ -1,21 +1,10 @@
 <script lang="ts">
 	/**
-	 * SongList.svelte: N.67 step 4b, the library door.
+	 * The songs on this device. Naming, order, and what each act does are in `$lib/library/songs.ts`, where a test can reach them; the rename draft is
+	 * the only state here.
 	 *
-	 * THE DOOR IS IN THE DRAWER, NOT ON THE PAPER (CONTRACT §8: the drawer
-	 * manipulates, the page displays and prints). It sits beside the binder row,
-	 * which is where song-level controls already live.
-	 *
-	 * NO LOGIC LIVES HERE. Vitest never compiles a `.svelte` file, so naming,
-	 * ordering, and the six operations are all in `$lib/library/songs.ts`, which
-	 * is plain TypeScript and gate-checked. What is left in this file is the
-	 * rename draft, which is a text box's own state and nothing else's.
-	 *
-	 * ON THE LEGACY DRIVER, New song and Delete DO NOT RENDER. Six localStorage
-	 * keys have no room for a second song, and a control that cannot work is
-	 * worse than no control. The door shows the one song it has, and since lane 185
-	 * it says why the others are out of sight (`closed`). Delete is withheld on the same rule when there
-	 * is only one song left, because there would be no survivor to open.
+	 * Where the browser gives Ilya no library, there is room for one song, so New song and Delete are not drawn and the list says why (`closed`).
+	 * Delete is also withheld from the last song, because there would be none to open.
 	 */
 	import { tick } from 'svelte';
 	import { fillSlots } from '$lib/phrasing';
@@ -30,14 +19,9 @@
 		plural: boolean;
 		/** The library would not open, so its songs are out of sight and this tab keeps one. */
 		closed: boolean;
-		/** Why the last act on the library did not happen. N.27: never silent. */
+		/** Why the last act on the library did not happen. Never silent. */
 		error: string | null;
-		/**
-		 * N.67 step 6, design §4. What a row says when its record could not be
-		 * read, and when it was written by a newer Ilya. Handed in rather than
-		 * looked up: this file holds no dictionary, for the same reason it holds
-		 * no logic.
-		 */
+		/** What a row says when its record could not be read, and when a newer Ilya wrote it. */
 		unreadable: string;
 		newerIlya: string;
 		language: Language;
@@ -107,13 +91,6 @@
 
 <!-- No header here: REPERTOIRE's band draws the name and the chevron (`Drawer.svelte`). -->
 <div class="station song-list">
-	<!-- N.65 ship one. THE BODY IS ITS OWN FLEX COLUMN. `.song-list` used to
-	     be the column, so its 6px gap landed between the header and the list
-	     ON TOP of the header's own 0.4rem, and SONGS measured 12.39px to its
-	     first entry where every other station measured 6.39px. That is Dann's
-	     ruling 2, and this is where it was broken. The 6px between the list,
-	     the error, and New song is unchanged; it just belongs to the body
-	     now instead of to the whole station. -->
 	<div class="station-body" id="station-songs">
 	<ul class="songs">
 		{#each songs as song (song.id)}
@@ -142,9 +119,7 @@
 					>
 						<Ru text={song.label} />
 					</button>
-					<!-- N.201: Rename and Delete show on the song in hand only; the
-					     other rows read as titles. A row that cannot be read keeps
-					     both (its recorded reason, below). -->
+					<!-- Rename and Delete show on the open song only; the other rows read as titles. A row that cannot be read keeps both (below). -->
 					{#if song.id === activeId || song.readFailure}
 						<button type="button" class="song-btn" onclick={() => void startRename(song)}>
 							{t('songs.rename', language)}
@@ -158,12 +133,8 @@
 				{/if}
 			</li>
 			{#if song.readFailure}
-				<!-- N.67 step 6, design §4. THE RECORD IS NEVER OVERWRITTEN AND NEVER
-				     DELETED, so the row stays and says what is wrong with it. The
-				     whole sentence rather than a mark, because its last clause is the
-				     salvage path and a badge cannot carry that. Rename and Delete are
-				     still drawn: a rename is a write this song refuses, and deleting
-				     it is the singer's own choice to make. -->
+				<!-- A record that cannot be read is never overwritten and never deleted by Ilya, so the row stays and says what is wrong, in a whole
+				     sentence, because its last clause is how to save the song. Deleting it stays the singer's own choice. -->
 				<li class="song-note-row">
 					<p class="song-note">{song.readFailure === 'newer-schema' ? newerIlya : song.readFailure === 'read-failed' ? t('song.readFailed', language) : unreadable}</p>
 					{#if song.readFailure === 'read-failed' && song.id === activeId}
@@ -179,36 +150,22 @@
 	{/if}
 
 	{#if error}
-		<!-- N.27: no act on the library is silent. Unstyled beyond its
-		     neighbours, like every other notice in this drawer. -->
+		<!-- No act on the library is silent. -->
 		<p class="song-error">{error}</p>
 	{/if}
 
 	{#if plural}
 		<div class="new-row">
-			<button type="button" class="new-btn" onclick={onnew}>{t('songs.new', language)}</button>
+			<button type="button" class="new-btn quiet-pill" onclick={onnew}>{t('songs.new', language)}</button>
 		</div>
 	{/if}
 	</div>
 </div>
 
 <style>
-	/* N.65 ship one. A plain block. The station's gap is the header's alone,
-	   and the body below keeps the 6px this rule used to spend on both.
-
-	   N.108 increment 1: the root also carries `station`, which is what
-	   `Drawer.svelte`'s group frame styles. The class is added rather than
-	   substituted because `.song-list` is this file's own name for its own
-	   box and `station` is the frame's name for the same box; one file must
-	   not have to know the other's rules, only its vocabulary. */
+	/* `station` beside it is the drawer frame's name for the same box (`Drawer.svelte`). */
 	.song-list {
 		display: block;
-	}
-
-	.station-body {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
 	}
 
 	.songs {
@@ -273,9 +230,8 @@
 		border-radius: 6px;
 	}
 
-	/* Pill ends, as ruled in `RepertoirePanel.svelte`. `.song-open` is not one of
-	   them: it is the row that names the song, and `.is-open` draws it with a rule
-	   down its left edge. */
+	/* A round-ended button, as every button in the drawer is. `.song-open` is not one: it is the row that names the song, and `.is-open` draws it
+	   with a rule down its left edge. */
 	.song-btn {
 		flex: 0 0 auto;
 		padding: 0.25rem 0.5rem;
@@ -292,31 +248,14 @@
 		border-color: var(--stone-600);
 	}
 
-	/* A finger's floor, 44 px (audit g-4.3). */
+	/* A finger's floor. */
 	@media (pointer: coarse) {
 		.song-btn { min-height: 44px; min-width: 44px; }
 	}
 
-	/* Export and Import's own rules (`RepertoirePanel.svelte`), repeated because Svelte
-	   scopes a rule to the file that writes the markup. One control here, not three
-	   columns. Change both together. */
 	.new-row {
 		margin-top: 4px;
 		margin-bottom: 0.5rem;
-	}
-
-	/* Pill ends, as ruled in `RepertoirePanel.svelte`. */
-	.new-btn {
-		padding: 0.5rem 0.5rem;
-		font-family: var(--font-sans);
-		font-size: var(--text-2);
-		font-weight: 500;
-		color: var(--stone-500);
-		background: transparent;
-		border: 1px solid var(--stone-600);
-		border-radius: 999px;
-		cursor: pointer;
-		transition: opacity 0.12s;
 	}
 
 	/* The unreadable sentence, in the drawer's own quiet register: the same

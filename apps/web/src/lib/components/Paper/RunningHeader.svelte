@@ -51,12 +51,12 @@
 </script>
 
 {#if tabOnly}
-	<p class="tab-mark" style="--tab-ink: {accentInk}; right: {MARGINS.horizontal}px;">{tabName}</p>
+	<p class="tab-mark sheet-label" style="--tab-ink: {accentInk}; right: {MARGINS.horizontal}px;">{tabName}</p>
 {:else}
 	<header class="running-header" style="--header-accent: {accent}; top: {MARGINS.vertical}px; left: {MARGINS.horizontal}px; right: {MARGINS.horizontal}px;" bind:offsetHeight={measuredHeight}>
 		<div class="header-line">
-			<span class="header-text"><Ru text={headerText} /></span>
-			{#if tabName}<span class="header-text header-tab">{tabName}</span>{/if}
+			<span class="header-text sheet-label"><Ru text={headerText} /></span>
+			{#if tabName}<span class="header-text header-tab sheet-label">{tabName}</span>{/if}
 		</div>
 		<div class="header-underline"></div>
 	</header>
@@ -78,13 +78,8 @@
 	}
 
 	.header-text {
-		font-family: var(--font-sans);
-		font-size: var(--text-2);
-		font-weight: 600;
 		color: var(--ink-secondary);
-		letter-spacing: 1.5px;
 		line-height: 1.4;
-		font-variant-caps: all-small-caps;
 		min-width: 0;
 		overflow: hidden;
 		white-space: nowrap;
@@ -108,13 +103,8 @@
 		position: absolute;
 		top: 24px;
 		margin: 0;
-		font-family: var(--font-sans);
-		font-size: var(--text-2);
-		font-weight: 600;
 		color: var(--tab-ink);
-		letter-spacing: 1.5px;
 		line-height: 1.4;
-		font-variant-caps: all-small-caps;
 	}
 
 	/* N.73 portrait C retires the N.45 rule that stood here. It hid this

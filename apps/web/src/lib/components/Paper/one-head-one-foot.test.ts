@@ -1,15 +1,9 @@
 /**
- * one-head-one-foot.test.ts: a guard on QUEUE row 64 (Dann 2026-10-11 03:22 to
- * 03:24, `OPEN.md` "ONE FOOTER FOR ALL THREE TABS").
+ * TEXT, MELODY, and INSIGHTS draw one running head and one footer, so a loose printed sheet names its piece and its tab (Dann 2026-10-11). A tab
+ * that draws its own fails here.
  *
- * Text, Markup, and Insights draw one running head and one footer, so a loose
- * printed sheet names its piece and its tab. The day a tab draws its own head or
- * foot again, the three drift apart without a test noticing, as they had before
- * this row: Insights drew both itself, and Markup's head named the title alone.
- * The first page of each document and Text's later pages are drawn and looked at.
- * MELODY and INSIGHTS draw a page 2 only once a browser has loaded the notation font
- * and measured the page, so those two are read from the source; the pictures in
- * `docs/sessions/head-foot-shots/` and `e2e/insights-page.test.ts` hold their render.
+ * MELODY and INSIGHTS draw a second page only once a browser has loaded the notation font and measured the page, so those two are read from the
+ * source; `e2e/insights-page.test.ts` holds their render.
  */
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
@@ -26,8 +20,8 @@ describe('one running head for all three tabs', () => {
 	it('names the tab on every page from page 2 on', () => {
 		for (const language of ['en', 'fr'] as const) {
 			const page = laterTextPage(language, 'RUNNING HEAD');
-			expect(page).toContain('<span class="header-text">RUNNING HEAD</span>');
-			expect(page).toContain(`<span class="header-text header-tab">${t('paper.headerLyrics', language)}</span>`);
+			expect(page).toContain('<span class="header-text sheet-label">RUNNING HEAD</span>');
+			expect(page).toContain(`<span class="header-text header-tab sheet-label">${t('paper.headerLyrics', language)}</span>`);
 		}
 		expect(markup).toMatch(/<RunningHeader headerText=\{runningHeader\} \{tabName\} accent="var\(--lavender\)"/);
 		expect(markup).toContain("const tabName = $derived(T('tab.markedScore'));");
@@ -40,7 +34,7 @@ describe('one running head for all three tabs', () => {
 		for (const [name, [key, ink]] of Object.entries(TABS)) {
 			for (const language of ['en', 'fr'] as const) {
 				const page = firstPages[name as keyof typeof firstPages](language);
-				expect(page.match(/<p class="tab-mark"[^>]*>[^<]*<\/p>/g), name).toEqual([`<p class="tab-mark" style="--tab-ink: var(${ink}); right: 96px;">${t(key, language)}</p>`]);
+				expect(page.match(/<p class="tab-mark sheet-label"[^>]*>[^<]*<\/p>/g), name).toEqual([`<p class="tab-mark sheet-label" style="--tab-ink: var(${ink}); right: 96px;">${t(key, language)}</p>`]);
 				expect(page, name).not.toContain('running-header');
 			}
 		}

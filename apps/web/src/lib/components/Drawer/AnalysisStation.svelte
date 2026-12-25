@@ -43,10 +43,7 @@
 	);
 </script>
 
-<!-- N.201: THE BAND HEAD REPLACES THE STATION HEADER, and "171ms" LEAVES
-     (brief r2 step 4.3; the machine's term, CONTRACT section 3 tether 22). ANALYSIS is
-     a band after INPUT; this is its body, drawn above NOTATION. The
-     dictionary loading bar stays here. -->
+<!-- ANALYSIS's contents, above NOTATION. The dictionary's loading bar stands here. -->
 <div class="station console-section">
 	<div class="station-body" id="station-analysis">
 		{#if showInspector && consoleContent}
@@ -79,15 +76,6 @@
 </div>
 
 <style>
-	/* As `RepertoirePanel`'s and `SongList`'s: the body is its own flex
-	   column and the header is not in it, so the header's own gap is the whole
-	   gap to the first entry. Dann's ruling 2 of 2026-08-20. */
-	.station-body {
-		display: flex;
-		flex-direction: column;
-		gap: 0.5rem;
-	}
-
 	/* Analysis takes the frame's station recipe and adds only
 	   `overflow: visible`, which the Inspector needs. Its border and padding
 	   are `Drawer.svelte`'s `.group :global(.station)`. */
@@ -111,7 +99,7 @@
 		color: var(--ink-tertiary);
 	}
 
-	/* ── Dictionary progress (lane 147: the shared progress line) ── */
+	/* ── Dictionary progress ── */
 
 	.dict-progress {
 		display: flex;

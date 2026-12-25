@@ -24,7 +24,7 @@ describe('fix 10: the VOICE first screen', () => {
 
 describe('fix 2: the pull names the tab it returns to', () => {
 	it('with the existing words, in both languages', () => {
-		expect(read('./components/Drawer/Drawer.svelte')).toContain("t(TAB_NAME_KEY[activeTab] ?? 'drawer.paper', language)");
+		expect(read('./components/Drawer/DrawerPull.svelte')).toContain("t(TAB_NAME_KEY[activeTab] ?? 'drawer.paper', language)");
 		expect(Object.values(TAB_NAME_KEY).map((k) => t(k, 'fr'))).toEqual(['Texte', 'Chant', 'Aperçus', 'Guide', 'Leçons']);
 	});
 	it('the reading view is READING VIEW, with the ruled phone notice', () => {

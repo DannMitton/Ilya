@@ -37,7 +37,7 @@
 <!-- A handle for the pointer only: the drag has no key, and the buttons stay the keyboard's way in (`loupe-place.svelte.ts`). -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-	class="loupe-header"
+	class="loupe-header caps-label"
 	class:phone={isPhone}
 	class:draggable={!isPhone}
 	class:grabbing={place.active}
@@ -80,11 +80,6 @@
 		border-radius: calc(var(--float-radius) - 1.4px) calc(var(--float-radius) - 1.4px) 0 0; /* shape: inside the Loupe's 1.4 px edge */
 		background: var(--lavender-head);
 		color: var(--lavender-ink);
-		font-family: var(--font-sans);
-		font-size: var(--text-1);
-		font-weight: 600;
-		letter-spacing: 0.12em;
-		text-transform: uppercase;
 		white-space: nowrap;
 	}
 

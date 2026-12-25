@@ -16,46 +16,15 @@
 		showStressDiacritics: boolean;
 		openSyllabification: boolean;
 		language: Language;
-		/**
-		 * Colour of the section label and of an engaged toggle. SAGE, on both
-		 * of Studio's documents. Twinned on TitleHeader.svelte and
-		 * PageFooter.svelte, which take their accents the same way rather than
-		 * inheriting one.
-		 *
-		 * N.73 S3 ship two settles what S2 named and left. The accent used to
-		 * follow the destination, sage on the transcription and
-		 * lavender on the marked score, under Dann's ruling of
-		 * 2026-08-06 that the colour follows the tab. Two later rulings ended
-		 * that: S2 gave Studio's two documents ONE drawer whose invariant is
-		 * that nothing in it appears, disappears, or moves when the singer
-		 * flips the pair, and a panel that changes colour on the flip breaks
-		 * it; and the S0 slate's ruling 3 of 2026-08-19 keeps lavender in
-		 * Studio to the voice anchor and the calibration surfaces alone.
-		 * NOTATION is sage, unconditionally, and the caller passes a literal.
-		 *
-		 * The prop stays a prop rather than becoming a constant, because
-		 * TitleHeader and PageFooter take their accents the same way and this
-		 * component should not be the one that stops.
-		 */
+		/** The hue of an engaged switch: sage, on both of Studio's documents, because nothing in the drawer changes when the singer turns the page. */
 		accent?: string;
 		onnotationchange: (prefs: NotationPreferences) => void;
 		onstressdiacriticschange: (value: boolean) => void;
 		onopensyllabificationchange: (value: boolean) => void;
-		/**
-		 * N.43. Collapsed state lives in +page.svelte, not here, so it
-		 * survives a trip to Learn and back: this component is destroyed
-		 * when the drawer's `isStudio` guard closes, which it does on Learn
-		 * and Guide. The cited line number was already stale before N.73 S3
-		 * moved the anchor, so the guard is NAMED here rather than numbered.
-		 */
+		/** Held in `+page.svelte`, so it survives a trip to LEARN and back, which takes this component down. */
 		expanded: boolean;
 		onexpandedchange: (value: boolean) => void;
-		/**
-		 * N.115 increment 3, RULED BY DANN 2026-09-10 late: `2 of 7 changed`
-		 * sits at the right end of this station's own row, open or shut, and
-		 * only once a toggle has moved. `notationStateLine`, already built by
-		 * `+page.svelte`, which holds the seven values; '' draws nothing.
-		 */
+		/** `2 of 7 changed`, at the right end of the station's row, open or closed (Dann 2026-09-10). '' while every switch is at its default. */
 		changed?: string;
 	}
 
@@ -97,14 +66,6 @@
 </script>
 
 <div class="station cosmetic-section" style="--notation-accent: {accent}">
-	<!-- N.115 increment 3, RULED BY DANN 2026-09-10 late: "if we're going to
-	     offer this courtesy message it should be on the Notation header, not
-	     the Text header." It takes `StationHeader`'s own status slot, the one
-	     that slot was built for, and it shows whether the station is open or
-	     shut, because it reports the state of the toggles rather than of the
-	     disclosure. Nothing is drawn at default: `notationStateLine` returns
-	     '' there, which is the same absence every state line in the drawer
-	     keeps. -->
 	<StationHeader
 		label={t('cosmetic.heading', language)}
 		expanded={expanded}

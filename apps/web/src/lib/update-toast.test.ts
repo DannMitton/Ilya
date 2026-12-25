@@ -5,6 +5,6 @@ import { expect, it } from 'vitest';
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8');
 
 it('clears the DRAWER pull by its whole height', () => {
-	expect(read('./components/Drawer/Drawer.svelte')).toMatch(/\.drawer-pull \{[^}]*height: var\(--pull-height\)/);
+	expect(read('./components/Drawer/DrawerPull.svelte')).toMatch(/\.drawer-pull \{[^}]*height: var\(--pull-height\)/);
 	expect(read('../routes/+page.svelte')).toMatch(/@media \(max-width: 767px\) \{\s*\.update-toast \{\s*bottom: calc\(var\(--pull-height\) \+ /);
 });

@@ -8,15 +8,15 @@ import { fileURLToPath } from 'node:url';
 
 const drawer = readFileSync(fileURLToPath(new URL('./Drawer.svelte', import.meta.url)), 'utf8');
 const style = drawer.slice(drawer.indexOf('<style'));
+const contents = readFileSync(fileURLToPath(new URL('../Reading/ReadingToc.svelte', import.meta.url)), 'utf8');
 
 describe('lane 137: the drawer bands take the tab hues', () => {
 	it('REPERTOIRE and PIECE bands are lavender', () => {
 		expect(style).toMatch(/\.group-repertoire \.group-band,\s*\.group-piece \.group-band \{\s*background: var\(--lavender-head\);\s*color: var\(--lavender-ink\);/);
 	});
-	it('no cobalt is drawn on the drawer outside the GUIDE contents', () => {
-		const cobalt = style.split('\n').filter((l) => /--cobalt/.test(l) && !/^\s*(\/\*|\*)/.test(l));
-		const rules = [...style.matchAll(/([^{}]+)\{([^}]*--cobalt[^}]*)\}/g)].map((m) => m[1].trim());
-		expect(cobalt.length).toBeGreaterThan(0);
-		for (const sel of rules) expect(sel, sel).toMatch(/guide/);
+	it('cobalt is the GUIDE’s alone, in its table of contents', () => {
+		expect(style).not.toMatch(/var\(--cobalt/);
+		const rules = [...contents.matchAll(/([^{}]+)\{([^}]*--cobalt[^}]*)\}/g)].map((m) => m[1].trim());
+		expect(rules).toEqual(['.toc.guide']);
 	});
 });
